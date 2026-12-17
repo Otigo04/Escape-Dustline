@@ -6,6 +6,7 @@ using Dustline.Player;
 using Dustline.Profile;
 using Dustline.Save;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Dustline.Hub
 {
@@ -43,6 +44,12 @@ namespace Dustline.Hub
 
         public event Action ModeChanged;
         public event Action NearestChanged;
+
+        // Fires when the player taps a building, stall or character in the world (not UI).
+        public event Action<HubInteractable> Tapped;
+
+        // Returns true if the screen position is over UI. Set by the hub screen.
+        public Func<Vector2, bool> IsOverUi { get; set; }
 
         void Awake() => Current = this;
 
@@ -149,6 +156,8 @@ namespace Dustline.Hub
             AddWall(parent, new Vector3(-0.5f, 2f, d * 0.5f), new Vector3(1f, 4f, d + 2f));
             AddWall(parent, new Vector3(w + 0.5f, 2f, d * 0.5f), new Vector3(1f, 4f, d + 2f));
 
+            BuildTrees(parent);
+
             if (config.Fence == null)
                 return;
 
@@ -157,6 +166,37 @@ namespace Dustline.Hub
                 Fence(parent, new Vector3(x, 0f, d), 90f);
             for (float z = 1f; z < d; z += 2f)
                 Fence(parent, new Vector3(w, 0f, z), 0f);
+        }
+
+        // A few trees outside the fence, so the hub does not end in the void.
+        void BuildTrees(Transform parent)
+        {
+            if (config.Tree == null)
+                return;
+
+            float w = state.Layout.Width;
+            float d = state.Layout.Depth;
+            var random = new System.Random(7);
+            for (int i = 0; i < 46; i++)
+            {
+                // along the far sides and the corners, 3 to 9 m outside
+                float t = (float)random.NextDouble();
+                float outside = 3f + (float)random.NextDouble() * 6f;
+                Vector3 p;
+                switch (i % 3)
+                {
+                    case 0: p = new Vector3(t * (w + 12f) - 6f, 0f, d + outside); break;
+                    case 1: p = new Vector3(w + outside, 0f, t * (d + 12f) - 6f); break;
+                    default: p = new Vector3(-outside, 0f, t * d); break;
+                }
+
+                GameObject tree = Instantiate(config.Tree, parent);
+                tree.transform.position = p;
+                tree.transform.localScale = Vector3.one * (1.4f + (float)random.NextDouble() * 1.2f);
+                tree.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f) * tree.transform.rotation;
+                foreach (Collider c in tree.GetComponentsInChildren<Collider>())
+                    Destroy(c);
+            }
         }
 
         void Fence(Transform parent, Vector3 position, float yaw)
@@ -209,6 +249,48 @@ namespace Dustline.Hub
                 return;
 
             SetNearest(HubInteractable.Nearest(player.transform.position, InteractRange));
+            CheckTap();
+        }
+
+        // A tap on something usable raises Tapped, so the screen can open it or say to walk closer.
+        void CheckTap()
+        {
+            Pointer pointer = Pointer.current;
+            if (pointer == null || !pointer.press.wasPressedThisFrame || Camera.main == null)
+                return;
+
+            Vector2 position = pointer.position.ReadValue();
+            if (IsOverUi != null && IsOverUi(position))
+                return;
+
+            Ray ray = Camera.main.ScreenPointToRay(position);
+            RaycastHit[] hits = Physics.RaycastAll(ray, 500f);
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (RaycastHit hit in hits)
+            {
+                HubInteractable target = hit.collider.GetComponentInParent<HubInteractable>();
+                if (target == null)
+                {
+                    HubNpc npc = hit.collider.GetComponentInParent<HubNpc>();
+                    if (npc != null)
+                        target = Find(npc.Place);
+                }
+
+                if (target != null)
+                {
+                    Tapped?.Invoke(target);
+                    return;
+                }
+            }
+        }
+
+        static HubInteractable Find(HubPlace place)
+        {
+            foreach (HubInteractable candidate in HubInteractable.All)
+                if (candidate.Place == place)
+                    return candidate;
+
+            return null;
         }
 
         void SetNearest(HubInteractable value)

@@ -115,6 +115,18 @@ Weiter offen:
 - Editor-Steuerung per Unity-CLI + Pipeline-Package statt Unity-MCP. Ein MCP-Eintrag für Claude Code ist optional (`claude mcp add unity -- ~/.unity/bin/unity mcp --project-path <Pfad>`), noch nicht gesetzt.
 - Unity-Version: 6000.7.0f1, bestätigt durch Orhan. Serialisierung: Force Text, Meta-Dateien sichtbar.
 
+## Stand Hub-Runde (2026-12-17)
+
+Orhan gab den großen Auftrag: begehbare Basis wie Clash of Clans und Escape from Duckov, Twin-Stick, komplettes Mobile-UI, modularer Spieler, Räume als Gebäude, Items und 5 Waffen, Wirtschaftskonzept. Alles nach `docs/hub-plan.md` umgesetzt und committet (nicht gepusht). Kurzfassung:
+
+- Daten: 20 Items, 5 Waffen (Scrap Pistol, Dust Revolver, Rattler SMG, Hunting Rifle, Dustline AR), 7 Rezepte, Händler-Stock, 23 Kosmetik-Teile, Profil mit Level und XP, Einstellungen, Tagesbonus, alles im Spielstand.
+- Raid: rechter Stick zielt und schießt gleichzeitig, Waffe und Rüstung aus der Ausrüstung, XP für Kills und Extraktion, Gegner mit Charaktermodell, Loot mit Item-Modellen.
+- Blender-Pipeline in `tools/blender/` (FBX-Export ohne `bake_space_transform`, sonst sind die Gelenke verdreht).
+- Basis: begehbar, UI Toolkit komplett in Code gebaut (`Scripts/UI/Hub`, Stil in `UI/Hub/HubScreen.uss`).
+- 6 neue Tests (`HubLayoutTests`), vorher 28 `HubDataTests`.
+
+Hinweise für Orhan beim Testen: Spiel ab Szene `Boot` oder `Base` starten. Laufen mit WASD oder dem Stick links, Interaktion mit E oder dem orangen Knopf, im Raid zielt die Maus (linke Taste halten) oder der rechte Stick. Der Spielstand liegt in `LocalLow/Otigo/Dustline/save.json`, löschen setzt alles zurück.
+
 ## Nächster Schritt
 
 Basis zuerst (Entscheidung 2026-12-17), nach `docs/base-plan.md`. Fertig und committet: B1 (Wirtschaft, JSON-Speicherstand, Basis-Screen in UI Toolkit, Loot verkaufen), B2 (Layout-Modell mit Raster, Platzieren, Drehen, Einlagern), das Speichern des Layouts im Spielstand (aus B4 vorgezogen) B3 (3D-Basis mit Kamera, Overlay-UI) und B4 (Deko-Shop, Auswählen per Tippen, Ziehen mit grünem/rotem Rahmen, Drehen, Einlagern, Meldungen). 130 EditMode-Tests grün. Beim Platzieren gibt es keinen eigenen Bestätigen-Knopf: Loslassen auf freier Fläche setzt das Objekt, sonst springt es zurück. Noch nicht mit echtem Touch auf dem Gerät getestet. Weiter mit: B5 Upgrades, B6 Raid-Vorbereitung, B7 Deko-Inhalte. Die Punkte unten sind der Stand davor und kommen danach.

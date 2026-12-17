@@ -120,6 +120,8 @@ namespace Dustline.UI
             placement.Message += ShowToast;
             hub.ModeChanged += OnModeChanged;
             hub.NearestChanged += OnNearestChanged;
+            hub.Tapped += OnTapped;
+            hub.IsOverUi = IsPointerOverUi;
 
             Refresh();
             OnModeChanged();
@@ -140,6 +142,8 @@ namespace Dustline.UI
             {
                 hub.ModeChanged -= OnModeChanged;
                 hub.NearestChanged -= OnNearestChanged;
+                hub.Tapped -= OnTapped;
+                hub.IsOverUi = null;
             }
 
             buildHud?.Dispose();
@@ -317,6 +321,18 @@ namespace Dustline.UI
         }
 
         // ----- Interaction -----
+
+        // Tapping a building or character: open it if the player is close, otherwise say so.
+        void OnTapped(HubInteractable target)
+        {
+            if (hub.Mode != HubMode.Explore || modal.IsOpen)
+                return;
+
+            if (hub.Nearest == target)
+                Interact();
+            else
+                ShowToast($"Walk closer to the {HubPlaceInfo.Title(target.Place)}");
+        }
 
         void Interact()
         {

@@ -10,6 +10,8 @@ namespace Dustline.Hub
         const float NoticeRange = 5.5f;
 
         CharacterVisual visual;
+
+        public HubPlace Place { get; private set; }
         Transform player;
         float restYaw;
 
@@ -20,6 +22,7 @@ namespace Dustline.Hub
             go.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // facing the camera side
             var npc = go.AddComponent<HubNpc>();
             npc.player = player;
+            npc.Place = data.Place;
             npc.restYaw = 180f;
 
             npc.visual = CharacterVisual.Create(characterModel, go.transform);

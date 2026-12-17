@@ -53,3 +53,31 @@ Rohstoffe (4, GDD): Scrap, Cloth, Metal, Electronics. Wertgegenstände (3): Old 
 | H12 | Notizen, Tests, Aufräumen | Testlauf |
 
 Was in diesem Durchlauf bewusst nicht kommt: Ton, echte Käufe, Server, Bosse, neue Maps, Forschung/Verteidigung. Skelett-Animation. Android-Build (erst auf Orhans Befehl).
+
+## Stand (2026-12-17, nach der ersten großen Arbeitsrunde)
+
+Alle Schritte H1 bis H12 sind umgesetzt (Details unten). Nicht auf echtem Touch-Gerät getestet.
+
+| Schritt | Stand |
+|---|---|
+| H1 bis H4 | fertig (Plan, Daten, Profil im Spielstand, Twin-Stick) |
+| H5 Modelle | fertig: Charakter (modular), 4 Gebäude als Schnitträume, 20 Item-Modelle plus Icons, 10 Deko-Modelle, Raid-Tor, Händlerstand, Schneiderzelt, Ältestenplatz, UI-Icons. Skripte in `tools/blender/` |
+| H6 Begehbare Basis | fertig: `HubController` baut Spieler, Strukturen, NPCs, Zaun; Kamera folgt dem Spieler (Laufmodus) und ist frei im Baumodus; Grundstück 32 x 32; feste Strukturen sind Hindernisse im `BaseLayout` |
+| H7 Modularer Spieler | fertig: `CharacterVisual` (Haare, Hut, Rucksack per Name, Tönung per Materialname, Waffe in der Hand, Code-Animation für Idle, Laufen, Zielen, Rückstoß, Ausweichrolle, Fallen), `PlayerAvatar`, `EnemyAvatar` |
+| H8 Hauptoberfläche | fertig: `HubScreen` (Profilkarte, Währungen, Rohstoffe, Tagesbonus- und Einstellungsknopf, Joystick, Interaktionsknopf, Menüleiste Storage, Gear, Look, Build) |
+| H9 Menüs | fertig: Lager (verkaufen, ausrüsten), Händler, Waffen- und Rüstungsschmiede, Ausrüstung mit Werten, Charakter mit 3D-Vorschau, Einstellungen, Profil, Tagesbonus, Raid-Briefing, Baumodus-Shop |
+| H10 NPCs | fertig: Torwächter, Quartiermeister, Schneider, Ältester mit Sprechblase und Schreibmaschinen-Effekt, drehen sich zum Spieler |
+| H11 Animationen | fertig: Pop-in der Fenster und Listen, Zähler für Coins und Kristalle, Bump, Toasts, Level-Up-Banner, Knopf-Druck |
+| H12 | Tests (HubLayoutTests) und Doku |
+
+Bewusst noch offen oder vereinfacht:
+
+- Quests gibt es noch nicht (kein System dahinter). Der Tagesbonus ist als Geschenk-Knopf und beim Ältesten erreichbar.
+- Fertigkeitspunkte werden angezeigt, aber noch nicht ausgegeben.
+- Musik und Effekt-Lautstärke werden gespeichert, es gibt noch keinen Ton. Zielempfindlichkeit wirkt noch nicht.
+- Verbrauchsgüter (Verbände usw.) kann man kaufen, aber im Raid noch nicht benutzen.
+- Raid-HUD ist noch uGUI und zeigt die Waffe nur in der Hand, nicht als Text.
+- Antippen von Gebäuden im Laufmodus öffnet noch nichts, man geht hin und drückt den Interaktionsknopf (am PC Taste E).
+- Gebäude haben einen festen Stand (keine Drehung), weil die offene Seite zur Kamera zeigt.
+- Upgrades mit Bauzeit (B5) und Versicherung gibt es noch nicht.
+

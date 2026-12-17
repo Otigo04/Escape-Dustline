@@ -46,13 +46,13 @@ namespace Dustline.UI
             else
                 body.Add(UiKit.Text($"Armor absorbs {Mathf.RoundToInt(equipment.DamageReduction * 100f)}% of damage.", "row-sub"));
 
-            body.Add(WindowParts.Section("Rules of the dust"));
-            body.Add(WindowParts.Hint("Aim with the right stick. It shoots while you aim.\nReach a green zone to extract and keep your loot.\nIf you go down, the loot you carried is lost. Your gear stays with you."));
-
             var go = UiKit.Btn("Deploy", () => SceneManager.LoadScene(SceneNames.Raid), "btn-primary", "btn-big");
             go.SetEnabled(weapon != null);
-            go.style.marginTop = 24;
+            go.style.marginTop = 18;
             body.Add(go);
+
+            body.Add(WindowParts.Section("Rules of the dust"));
+            body.Add(WindowParts.Hint("Aim with the right stick. It shoots while you aim.\nReach a green zone to extract and keep your loot.\nIf you go down, the loot you carried is lost. Your gear stays with you."));
         }
     }
 }
