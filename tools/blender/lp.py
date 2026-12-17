@@ -164,6 +164,47 @@ def export_fbx(path, objects):
         bake_space_transform=False,
         axis_forward='-Z', axis_up='Y',
         add_leaf_bones=False,
-        mesh_smooth_type='FACE',
+        mesh_smooth_type='EDGE',
         path_mode='STRIP',
     )
+
+
+def ellip(name, radii, loc, material, segs=18, parent=None, rot=(0, 0, 0), cut=None, thick=0.0, rings=None):
+    """Ellipsoid (weiche Form für Köpfe, Haare, Hüte). cut(x, y, z) -> True löscht den Punkt (lokale Koordinaten).
+    thick > 0 macht aus dem Rest eine dünne Schale (Haare, Mützen)."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings or max(8, segs // 2), radius=1.0)
+    for v in bm.verts:
+        v.co.x *= radii[0]
+        v.co.y *= radii[1]
+        v.co.z *= radii[2]
+    if cut is not None:
+        dead = [v for v in bm.verts if cut(v.co.x, v.co.y, v.co.z)]
+        bmesh.ops.delete(bm, geom=dead, context='VERTS')
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    _place(o, name, loc, rot, parent)
+    if material is not None:
+        o.data.materials.append(material)
+    if thick > 0:
+        mod = o.modifiers.new('Solid', 'SOLIDIFY')
+        mod.thickness = thick
+        mod.offset = -1
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    return o
+
+
+def torus(name, major, minor, loc, material, parent=None, rot=(0, 0, 0), scale=(1, 1, 1), major_seg=20, minor_seg=8):
+    bpy.ops.mesh.primitive_torus_add(major_radius=major, minor_radius=minor, major_segments=major_seg, minor_segments=minor_seg)
+    o = bpy.context.active_object
+    o.scale = scale
+    bpy.ops.object.transform_apply(scale=True)
+    _place(o, name, loc, rot, parent)
+    return _finish(o, material, 0, 1)

@@ -50,7 +50,7 @@ namespace Dustline.Hub
         {
             var tag = new GameObject("Name Tag");
             tag.transform.SetParent(transform, false);
-            tag.transform.localPosition = new Vector3(0f, 2.15f, 0f);
+            tag.transform.localPosition = new Vector3(0f, 2.25f, 0f);
             var mesh = tag.AddComponent<TextMesh>();
             mesh.text = text;
             mesh.font = font;

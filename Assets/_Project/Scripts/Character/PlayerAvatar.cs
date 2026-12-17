@@ -56,7 +56,11 @@ namespace Dustline.Characters
 
             if (weapon != null)
                 weapon.Fired += visual.Recoil;
+            if (health != null)
+                health.Damaged += OnDamaged;
         }
+
+        void OnDamaged(Health h, DamageInfo info) => visual.Flinch();
 
         void OnDestroy()
         {
@@ -68,6 +72,8 @@ namespace Dustline.Characters
 
             if (weapon != null && visual != null)
                 weapon.Fired -= visual.Recoil;
+            if (health != null)
+                health.Damaged -= OnDamaged;
         }
 
         void OnLookChanged() => visual.Apply(state.Wardrobe.Look, cosmetics);

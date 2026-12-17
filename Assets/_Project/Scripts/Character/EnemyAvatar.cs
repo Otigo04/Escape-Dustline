@@ -29,7 +29,17 @@ namespace Dustline.Characters
             visual.SetWeapon(weaponModel);
             visual.Apply(look, Resources.Load<CosmeticCatalog>("CosmeticCatalog"));
             GetComponent<HitFlash>()?.Refresh();
+            if (health != null)
+                health.Damaged += OnDamaged;
         }
+
+        void OnDestroy()
+        {
+            if (health != null)
+                health.Damaged -= OnDamaged;
+        }
+
+        void OnDamaged(Health h, DamageInfo info) => visual.Flinch();
 
         void Update()
         {
