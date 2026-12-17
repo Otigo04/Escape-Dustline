@@ -1722,7 +1722,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.CameraRig.IsometricFollowCamera
   target: {fileID: 217963528}
   smoothTime: 0.15
-  lookAhead: 0.28
+  lookAhead: 0.07
 --- !u!1 &1130535610
 GameObject:
   m_ObjectHideFlags: 0

@@ -149,8 +149,28 @@ def descendants(root):
     return out
 
 
+PUFF_PREFIXES = ("Deco_", "Wall_Post")
+
+
+def puff(obj, d=0.008):
+    """Schiebt jeden Punkt um d entlang seiner Normale nach außen. Bündige Zierteile (Latten, Streifen, Pfosten)
+    liegen sonst exakt in der Ebene der Fläche darunter und flackern (Z-Fighting)."""
+    if obj.type != 'MESH' or obj.get('puffed'):
+        return
+    me = obj.data
+    me.calc_normals() if hasattr(me, 'calc_normals') else None
+    for v in me.vertices:
+        v.co += v.normal * d
+    me.update()
+    obj['puffed'] = True
+
+
 def export_fbx(path, objects):
     """Exportiert die Objekte (mit Kindern) als FBX für Unity."""
+    for o in objects:
+        for d in [o] + list(descendants(o)):
+            if d.name.startswith(PUFF_PREFIXES):
+                puff(d)
     bpy.ops.object.select_all(action='DESELECT')
     for o in objects:
         o.select_set(True)
@@ -212,6 +232,10 @@ def torus(name, major, minor, loc, material, parent=None, rot=(0, 0, 0), scale=(
 
 # ---------------- Zusatz für Figuren (v3): kantige Low-Poly-Formen ----------------
 
+# SMOOTH = True: Charakter-Helfer (ico, loft, tube, slab) liefern weiche Normalen und mehr Segmente.
+SMOOTH = True
+
+
 def shade_flat(obj):
     for p in obj.data.polygons:
         p.use_smooth = False
@@ -228,6 +252,14 @@ def shade_auto(obj, angle=30):
     obj.select_set(False)
 
 
+def _shade(obj, flat, angle):
+    """flat: harte Facetten. Sonst weich, aber Kanten über angle Grad bleiben scharf (Kappen, Ecken)."""
+    if flat:
+        shade_flat(obj)
+    else:
+        shade_auto(obj, angle)
+
+
 def _obj_from_bm(bm, name, loc, rot, parent, material):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
@@ -241,9 +273,12 @@ def _obj_from_bm(bm, name, loc, rot, parent, material):
     return o
 
 
-def ico(name, radii, loc, material, subdiv=2, parent=None, rot=(0, 0, 0), deform=None, keep=None, thick=0.0, flat=True):
+def ico(name, radii, loc, material, subdiv=2, parent=None, rot=(0, 0, 0), deform=None, keep=None, thick=0.0, flat=None):
     """Ikosphäre (kantiger Ball). deform(v.co) darf Punkte nach dem Skalieren verschieben,
     keep(x, y, z) -> False löscht Flächen, deren Mittelpunkt (lokal) durchfällt. thick > 0: dünne Schale."""
+    flat = (not SMOOTH) if flat is None else flat
+    if SMOOTH and subdiv >= 2:
+        subdiv += 1
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
     for v in bm.verts:
@@ -264,13 +299,17 @@ def ico(name, radii, loc, material, subdiv=2, parent=None, rot=(0, 0, 0), deform
         mod.offset = 1
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.modifier_apply(modifier=mod.name)
+    flat = (not SMOOTH) if flat is None else flat
     for p in o.data.polygons:
         p.use_smooth = not flat
     return o
 
 
-def loft(name, sections, loc, material, parent=None, rot=(0, 0, 0), sides=10, caps=True, flat=True):
+def loft(name, sections, loc, material, parent=None, rot=(0, 0, 0), sides=10, caps=True, flat=None):
     """Körper aus Querschnitten. sections = [(z, rx, ry, cx, cy), ...] von unten nach oben (lokal)."""
+    flat = (not SMOOTH) if flat is None else flat
+    if SMOOTH:
+        sides = min(18, int(sides * 1.6))
     bm = bmesh.new()
     rings = []
     for (z, rx, ry, cx, cy) in sections:
@@ -288,18 +327,17 @@ def loft(name, sections, loc, material, parent=None, rot=(0, 0, 0), sides=10, ca
         bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     o = _obj_from_bm(bm, name, loc, rot, parent, material)
-    for p in o.data.polygons:
-        p.use_smooth = not flat
+    _shade(o, flat, 55)
     return o
 
 
-def tube(name, length, r_top, r_bottom, loc, material, parent=None, rot=(0, 0, 0), sides=8, flat=True, offset=(0, 0)):
+def tube(name, length, r_top, r_bottom, loc, material, parent=None, rot=(0, 0, 0), sides=8, flat=None, offset=(0, 0)):
     """Kegelstumpf entlang -Z ab dem Ursprung (oben = Gelenk). offset verschiebt das untere Ende in x/y."""
     sec = [(0.0, r_top, r_top, 0, 0), (-length, r_bottom, r_bottom, offset[0], offset[1])]
     return loft(name, sec, loc, material, parent, rot, sides, True, flat)
 
 
-def slab(name, size, loc, material, parent=None, rot=(0, 0, 0), taper=1.0, bevel=0.0, flat=True):
+def slab(name, size, loc, material, parent=None, rot=(0, 0, 0), taper=1.0, bevel=0.0, flat=None):
     """Quader, optional nach oben verjüngt (taper < 1) und mit Fase."""
     sx, sy, sz = size
     bm = bmesh.new()
@@ -318,6 +356,6 @@ def slab(name, size, loc, material, parent=None, rot=(0, 0, 0), taper=1.0, bevel
         mod.limit_method = 'ANGLE'
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.modifier_apply(modifier=mod.name)
-    for p in o.data.polygons:
-        p.use_smooth = not flat
+    flat = (not SMOOTH) if flat is None else flat
+    _shade(o, flat, 40)
     return o

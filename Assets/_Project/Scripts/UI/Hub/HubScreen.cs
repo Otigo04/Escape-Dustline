@@ -196,16 +196,18 @@ namespace Dustline.UI
             crystalsValue = AddChip(currencies, "ui_crystal", "crystals");
             top.Add(currencies);
 
-            var mats = UiKit.Div("chip-row", "materials");
+            // materials: one calm pill instead of four boxes
+            var mats = UiKit.Div("mat-pill");
             mats.pickingMode = PickingMode.Ignore;
             foreach (string id in Materials)
             {
-                var chip = UiKit.Div("chip", "small");
-                chip.Add(items != null && items.TryGet(id, out ItemDefinition item) ? UiKit.ItemIcon(item, "chip-icon") : UiKit.Div("chip-icon"));
-                var value = UiKit.Text("0", "chip-value");
-                chip.Add(value);
+                var entry = UiKit.Div("mat-item");
+                entry.pickingMode = PickingMode.Ignore;
+                entry.Add(items != null && items.TryGet(id, out ItemDefinition item) ? UiKit.ItemIcon(item, "mat-icon") : UiKit.Div("mat-icon"));
+                var value = UiKit.Text("0", "mat-value");
+                entry.Add(value);
                 materialLabels[id] = value;
-                mats.Add(chip);
+                mats.Add(entry);
             }
             top.Add(mats);
 

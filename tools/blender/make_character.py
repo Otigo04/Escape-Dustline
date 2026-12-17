@@ -21,7 +21,7 @@ white = mat("Mat_White", "#F6F6F6")
 top = mat("Mat_Top", "#8C9199")
 pants = mat("Mat_Pants", "#4B5563")
 shoes = mat("Mat_Shoes", "#2E2A28")
-sole = mat("Mat_Sole", "#CFC7B8")
+sole = mat("Mat_Sole", "#6B6056")
 belt = mat("Mat_Belt", "#4A3628")
 hair = mat("Mat_Hair", "#4A3020")
 acc1 = mat("Mat_Acc1", "#3F6FB5")
@@ -43,15 +43,15 @@ loft("Hips", [(-0.09, 0.150, 0.100, 0, 0), (-0.03, 0.180, 0.115, 0, 0), (0.05, 0
 # ---------------- Beine ----------------
 for side, sx in (("L", 1), ("R", -1)):
     leg = empty("Leg" + side, (0.098 * sx, 0, -0.05), pelvis)
-    tube("Thigh" + side, 0.33, 0.092, 0.072, (0, 0, 0.0), pants, leg, sides=8)
+    loft("Thigh" + side, [(0.0, 0.090, 0.092, 0, 0), (-0.09, 0.098, 0.100, 0, 0.004), (-0.20, 0.086, 0.088, 0, 0), (-0.33, 0.068, 0.070, 0, 0)], (0, 0, 0), pants, leg, sides=8)
     knee = empty("Knee" + side, (0, 0, -0.32), leg)
     slab("KneePad" + side, (0.105, 0.050, 0.110), (0, -0.066, 0.0), acc2, knee, bevel=0.014)
-    tube("Shin" + side, 0.27, 0.070, 0.056, (0, 0, 0.0), pants, knee, sides=8)
+    loft("Shin" + side, [(0.0, 0.066, 0.068, 0, 0), (-0.08, 0.070, 0.080, 0, 0.010), (-0.18, 0.058, 0.062, 0, 0.004), (-0.27, 0.050, 0.052, 0, 0)], (0, 0, 0), pants, knee, sides=8)
     foot = empty("Foot" + side, (0, 0, -0.29), knee)
     tube("BootShaft" + side, 0.12, 0.066, 0.070, (0, 0, 0.085), shoes, foot, sides=8)
-    slab("BootUpper" + side, (0.125, 0.250, 0.070), (0, -0.050, -0.050), shoes, foot, bevel=0.014)
-    slab("BootToe" + side, (0.116, 0.075, 0.056), (0, -0.160, -0.062), shoes, foot, taper=0.9, bevel=0.014)
-    slab("Sole" + side, (0.134, 0.280, 0.028), (0, -0.060, -0.086), sole, foot, bevel=0.007)
+    ico("BootUpper" + side, (0.066, 0.135, 0.050), (0, -0.045, -0.046), shoes, 2, foot)
+    ico("BootToe" + side, (0.060, 0.070, 0.042), (0, -0.140, -0.056), shoes, 2, foot)
+    slab("Sole" + side, (0.122, 0.262, 0.026), (0, -0.058, -0.092), sole, foot, bevel=0.012)
 
 # ---------------- Oberkörper ----------------
 spine = empty("Spine", (0, 0, 0.06), pelvis)
@@ -69,16 +69,16 @@ tube("Neck", 0.12, 0.058, 0.060, (0, 0, 0.360), skin, spine, sides=8)
 for side, sx in (("L", 1), ("R", -1)):
     arm = empty("Arm" + side, (0.274 * sx, 0, 0.245), spine)
     ico("Shoulder" + side, (0.078, 0.078, 0.072), (0, 0, 0.004), top, 1, arm)
-    tube("UpperArm" + side, 0.24, 0.062, 0.052, (0, 0, 0.0), top, arm, sides=8)
+    loft("UpperArm" + side, [(0.0, 0.058, 0.060, 0, 0), (-0.07, 0.064, 0.066, 0, 0), (-0.17, 0.056, 0.058, 0, 0), (-0.24, 0.050, 0.052, 0, 0)], (0, 0, 0), top, arm, sides=8)
     elbow = empty("Elbow" + side, (0, 0, -0.24), arm)
     ico("ElbowCap" + side, (0.054, 0.054, 0.054), (0, 0, 0), top, 1, elbow)
-    tube("Forearm" + side, 0.21, 0.052, 0.040, (0, 0, 0.0), skin, elbow, sides=8)
+    loft("Forearm" + side, [(0.0, 0.050, 0.052, 0, 0), (-0.05, 0.054, 0.056, 0, 0), (-0.14, 0.046, 0.046, 0, 0), (-0.21, 0.038, 0.038, 0, 0)], (0, 0, 0), skin, elbow, sides=8)
     tube("Cuff" + side, 0.060, 0.059, 0.056, (0, 0, -0.005), top, elbow, sides=8)
     tube("Wristband" + side, 0.035, 0.046, 0.046, (0, 0, -0.155), acc2, elbow, sides=8)
     hand = empty("Hand" + side, (0, 0, -0.215), elbow)
-    slab("Palm" + side, (0.078, 0.044, 0.066), (0, 0, -0.033), skin, hand, bevel=0.010)
-    slab("Fingers" + side, (0.080, 0.048, 0.044), (0, -0.010, -0.086), skin, hand, bevel=0.010)
-    slab("Thumb" + side, (0.028, 0.030, 0.056), (0.048 * (-sx), -0.018, -0.044), skin, hand, rot=(0, 0, 15 * sx), bevel=0.006)
+    ico("Palm" + side, (0.040, 0.025, 0.040), (0, 0, -0.034), skin, 2, hand)
+    ico("Fingers" + side, (0.040, 0.027, 0.034), (0, -0.010, -0.080), skin, 2, hand)
+    ico("Thumb" + side, (0.015, 0.016, 0.030), (0.040 * (-sx), -0.018, -0.046), skin, 1, hand, rot=(0, 0, 15 * sx))
     if side == "R":
         # Haltepunkt für Waffen, Griff zeigt nach vorn (-Y)
         empty("HandHold", (0, -0.014, -0.066), hand)
@@ -130,7 +130,7 @@ def hair_shell(name, scale, material, parent, front=0.075, side=0.045, back=-0.0
 
 def tuft(name, loc, length, width, rot, parent, material=hair):
     """Haarsträhne: Keil, der nach unten spitz zuläuft."""
-    return slab(name, (width, 0.05, length), loc, material, parent, rot=rot, taper=0.35, bevel=0.0)
+    return ico(name, (width * 0.55, 0.030, length * 0.60), loc, material, 1, parent, rot=(rot[0] - 180, rot[1], rot[2]))
 
 
 # ---------------- Haare ----------------
@@ -139,7 +139,7 @@ hair_shell("Cap", 1.075, hair, h, thick=0.016)
 for i, x in enumerate((-0.07, -0.02, 0.035, 0.085)):
     tuft("Fringe", (x, -0.128, HC + 0.085), 0.075, 0.062, (180 + (-12 if i % 2 else 10), 0, (x * 90)), h)
 for sx in (1, -1):
-    slab("Burn", (0.020, 0.040, 0.060), (0.118 * sx, -0.020, HC + 0.020), hair, h, taper=0.7)
+    ico("Burn", (0.014, 0.024, 0.036), (0.118 * sx, -0.020, HC + 0.020), hair, 1, h)
 
 h = part("Hair_Buzz", head)
 hair_shell("Cap", 1.035, hair, h, front=0.085, side=0.055, back=-0.07, thick=0.006)
@@ -148,9 +148,9 @@ h = part("Hair_Long", head)
 hair_shell("Cap", 1.085, hair, h, back=-0.07, thick=0.016)
 for i, x in enumerate((-0.07, -0.02, 0.035, 0.085)):
     tuft("Fringe", (x, -0.130, HC + 0.085), 0.085, 0.062, (180 + (-12 if i % 2 else 10), 0, (x * 90)), h)
-slab("Back", (0.250, 0.050, 0.290), (0, 0.126, HC - 0.075), hair, h, taper=0.78)
+ico("Back", (0.128, 0.040, 0.150), (0, 0.120, HC - 0.075), hair, 2, h)
 for sx in (1, -1):
-    slab("Lock", (0.042, 0.080, 0.220), (0.121 * sx, 0.020, HC - 0.060), hair, h, taper=0.6)
+    ico("Lock", (0.026, 0.044, 0.115), (0.121 * sx, 0.020, HC - 0.060), hair, 2, h)
 
 h = part("Hair_Mohawk", head)
 hair_shell("Cap", 1.05, hair, h, front=0.10, back=-0.05, thick=0.010, strip=0.045)
