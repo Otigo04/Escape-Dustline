@@ -66,6 +66,7 @@ Der MVP braucht etwa sechs KI-Gegnertypen. Namen, Werte und Verhalten sind noch 
 - [x] Waffenklassen festlegen (Nahkampf, Pistole, Gewehr)
 - [ ] Konkrete Balance-Werte (Loot-Raten, Container-Kosten, Schmiede-Level) festlegen
 - [ ] Offline-Speicherstand: vorerst akzeptiert, später ggf. Server für Premium-Käufe
+- [ ] Basis: Grundstücksgröße, Deko nur kosmetisch oder mit Wirkung, Baumeister-Limit, Preise (siehe `docs/base-plan.md`)
 
 ## Entscheidungen
 
@@ -76,6 +77,7 @@ Der MVP braucht etwa sechs KI-Gegnertypen. Namen, Werte und Verhalten sind noch 
 - Gegnertypen: 3 Fernkampf, 1 Tank, 1 Nahkampf, 1 Sprengstoff
 - Waffenklassen: Nahkampf, Pistole, Gewehr
 - Ausweichen: 0,6 Sekunden Bewegung, davon 0,3 Sekunden unverwundbar, 3 Sekunden Abklingzeit, keine Ausdauerkosten
+- Basis (Orhan, 2026-12-17): frei gestaltbar. Gebäude und Deko werden auf einem Raster platziert, verschoben, gedreht und eingelagert, das Layout wird gespeichert. Details und Vorschläge in `docs/base-plan.md`.
 
 ## Gebäude und Level (MVP)
 

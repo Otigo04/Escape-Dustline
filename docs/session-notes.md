@@ -95,6 +95,7 @@ Weiter offen:
 
 ## Getroffene Entscheidungen
 
+- Basis ist frei gestaltbar (Orhan, 2026-12-17): Gebäude und Deko auf Raster platzieren, verschieben, drehen, einlagern, Layout speichern. Plan in `docs/base-plan.md` (Vorschläge noch abzunehmen). Standalone bleibt das Build-Target, Android-Umstellung erst für den Gerätetest (Orhan, 2026-12-17).
 - Dodge ist ein leichter Dodge (Orhan): Geschwindigkeit 6 m/s, ca. 3,6 m Strecke. Annahmen (noch zu bestätigen): Abklingzeit zählt ab Start des Ausweichens, Richtung = Eingaberichtung, ohne Eingabe Blickrichtung.
 - Setting Post-Apokalypse, Stimmung ernst.
 - Maps: Valeria Village (leicht), Tungelheim Suburbs (mittel), Tungelheim Industrial Zone (schwer). Bosse an festen Stellen.
@@ -115,6 +116,8 @@ Weiter offen:
 - Unity-Version: 6000.7.0f1, bestätigt durch Orhan. Serialisierung: Force Text, Meta-Dateien sichtbar.
 
 ## Nächster Schritt
+
+Basis zuerst (Entscheidung 2026-12-17), nach `docs/base-plan.md`: B1 Wirtschaft und Speicherstand, B2 Layout-Modell, B3 Basis-Welt mit Kamera, B4 Platzieren und Dekorieren, B5 Upgrades, B6 Raid-Vorbereitung, B7 Deko-Inhalte. Die Punkte unten sind der Stand davor und kommen danach.
 
 1. Orhan testet den Slice auf dem PC (Raid ab `Boot` oder `Base` starten) und gibt Feedback zu Gegnerdichte, Schaden, Kamera am Kartenrand, Lage der Inventar-Leiste (sie liegt oben rechts im Spielfeld).
 2. Auf Android umstellen (Build-Target wechseln löst einen vollen Reimport aus, erst auf Orhans Kommando), ersten Build auf ein echtes Gerät bringen: Touch-Gefühl, Framerate, Stickgröße, Safe Area für Notch-Geräte.
