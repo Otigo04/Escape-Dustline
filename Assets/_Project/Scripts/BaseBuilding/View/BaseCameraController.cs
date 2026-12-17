@@ -19,14 +19,22 @@ namespace Dustline.BaseBuilding.View
         // How far past the plot edge the focus may go, in meters.
         [SerializeField] float margin = 3f;
 
+        // View sizes (half the visible height in meters): close while walking, wide while building.
+        [SerializeField] float followSize = 7.5f;
+        [SerializeField] float buildSize = 13f;
+
         // Mouse wheel: change of the view size per notch, as a fraction.
         [SerializeField] float wheelZoomStep = 0.1f;
 
         Camera cam;
         Vector3 focus;
-        Vector2 plotSize = new Vector2(24f, 24f);
+        Vector2 plotSize = new Vector2(32f, 32f);
         bool dragAllowed;
         Vector2 lastMousePosition;
+        Transform followTarget;
+        Vector3 followVelocity;
+        float targetSize;
+        float sizeVelocity;
 
         // The ground point in the middle of the screen.
         public Vector3 Focus => focus;
@@ -42,6 +50,7 @@ namespace Dustline.BaseBuilding.View
             cam = GetComponent<Camera>();
             cam.orthographic = true;
             cam.orthographicSize = Mathf.Clamp(startSize, minSize, maxSize);
+            targetSize = cam.orthographicSize;
             cam.nearClipPlane = 0.3f;
             cam.farClipPlane = 200f;
             transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
@@ -57,8 +66,39 @@ namespace Dustline.BaseBuilding.View
             Apply();
         }
 
+        // Walking mode: the camera stays on the target and the player cannot drag it.
+        public void Follow(Transform target)
+        {
+            followTarget = target;
+            targetSize = followSize;
+            if (target != null)
+                followVelocity = Vector3.zero;
+        }
+
+        // Building mode: the camera is free again, zoomed out.
+        public void Free()
+        {
+            followTarget = null;
+            HasUserZoomed = false;
+            targetSize = Mathf.Clamp(buildSize, minSize, maxSize);
+            dragAllowed = false;
+        }
+
+        public bool IsFollowing => followTarget != null;
+
         void Update()
         {
+            // glide to the wanted view size
+            if (!Mathf.Approximately(cam.orthographicSize, targetSize) && (followTarget != null || !HasUserZoomed))
+                cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, targetSize, ref sizeVelocity, 0.25f);
+
+            if (followTarget != null)
+            {
+                focus = Vector3.SmoothDamp(focus, new Vector3(followTarget.position.x, 0f, followTarget.position.z), ref followVelocity, 0.12f);
+                Apply();
+                return;
+            }
+
             if (InputBlocked)
             {
                 dragAllowed = false;
@@ -181,9 +221,12 @@ namespace Dustline.BaseBuilding.View
             Apply();
         }
 
+        bool HasUserZoomed;
+
         void Zoom(float factor)
         {
-            cam.orthographicSize = Mathf.Clamp(cam.orthographicSize * factor, minSize, maxSize);
+            HasUserZoomed = true;
+            targetSize = cam.orthographicSize = Mathf.Clamp(cam.orthographicSize * factor, minSize, maxSize);
             Apply();
         }
 

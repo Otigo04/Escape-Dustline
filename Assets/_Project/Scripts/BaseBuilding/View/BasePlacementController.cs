@@ -256,12 +256,18 @@ namespace Dustline.BaseBuilding.View
             // Objects may have moved this frame; make the colliders follow before the ray.
             Physics.SyncTransforms();
 
+            // Other colliders (player, characters, ground) must not hide an object behind them.
             Ray ray = cam.ScreenPointToRay(screenPosition);
-            if (!Physics.Raycast(ray, out RaycastHit hit, 500f))
-                return 0;
+            RaycastHit[] hits = Physics.RaycastAll(ray, 500f);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (RaycastHit hit in hits)
+            {
+                PlacedObjectView view = hit.collider.GetComponentInParent<PlacedObjectView>();
+                if (view != null)
+                    return view.Uid;
+            }
 
-            PlacedObjectView view = hit.collider.GetComponentInParent<PlacedObjectView>();
-            return view != null ? view.Uid : 0;
+            return 0;
         }
 
         bool TryGroundPoint(Vector2 screenPosition, out Vector2 point)

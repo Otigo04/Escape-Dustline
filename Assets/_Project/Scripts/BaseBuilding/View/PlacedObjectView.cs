@@ -2,8 +2,9 @@ using UnityEngine;
 
 namespace Dustline.BaseBuilding.View
 {
-    // The 3D stand-in of one placed object: a box in the definition's color with its name above it.
-    // Replaced by real models later. The root sits at the center of the footprint on the ground.
+    // The 3D look of one placed object: the definition's model (Blender FBX), or a colored box if it has none,
+    // with its name above it. The root sits at the center of the footprint on the ground.
+    // Parts of the model named Floor, Wall_* and Prop_* get colliders (walk-around and picking); Deco_* are visual only.
     // It can show a selection frame and a placement preview (green = fits, red = does not fit).
     public class PlacedObjectView : MonoBehaviour
     {
@@ -14,6 +15,8 @@ namespace Dustline.BaseBuilding.View
         public static readonly Color InvalidColor = new Color(0.95f, 0.3f, 0.3f);
 
         Transform box;
+        Renderer[] modelRenderers;
+        Color[] modelColors;
         TextMesh label;
         Renderer boxRenderer;
         Material material;
@@ -41,21 +44,29 @@ namespace Dustline.BaseBuilding.View
             Definition = definition;
             this.material = material;
 
-            // The box keeps its collider, so the placement tool can pick it with a ray.
-            GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            cube.name = "Box";
-            box = cube.transform;
-            box.SetParent(transform, false);
-            box.localScale = new Vector3(definition.Width, definition.Height, definition.Depth);
-            box.localPosition = new Vector3(0f, definition.Height * 0.5f, 0f);
+            float labelHeight = definition.Height;
+            if (definition.Model != null)
+            {
+                labelHeight = BuildModel(definition);
+            }
+            else
+            {
+                // The box keeps its collider, so the placement tool can pick it with a ray.
+                GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                cube.name = "Box";
+                box = cube.transform;
+                box.SetParent(transform, false);
+                box.localScale = new Vector3(definition.Width, definition.Height, definition.Depth);
+                box.localPosition = new Vector3(0f, definition.Height * 0.5f, 0f);
 
-            boxRenderer = cube.GetComponent<MeshRenderer>();
-            boxRenderer.sharedMaterial = material;
-            SetBoxColor(definition.Color);
+                boxRenderer = cube.GetComponent<MeshRenderer>();
+                boxRenderer.sharedMaterial = material;
+                SetBoxColor(definition.Color);
+            }
 
             var labelObject = new GameObject("Label");
             labelObject.transform.SetParent(transform, false);
-            labelObject.transform.localPosition = new Vector3(0f, definition.Height + 0.6f, 0f);
+            labelObject.transform.localPosition = new Vector3(0f, labelHeight + 0.6f, 0f);
             label = labelObject.AddComponent<TextMesh>();
             label.text = definition.DisplayName;
             label.font = font;
@@ -68,6 +79,50 @@ namespace Dustline.BaseBuilding.View
 
             BuildFrame(definition);
             frame.SetActive(false);
+        }
+
+        // Instantiates the model, adds colliders and the interaction point. Returns the model's height.
+        float BuildModel(PlaceableDefinition definition)
+        {
+            GameObject model = Instantiate(definition.Model, transform);
+            model.name = "Model";
+
+            float top = 0.5f;
+            var renderers = new System.Collections.Generic.List<Renderer>();
+            var colors = new System.Collections.Generic.List<Color>();
+            Transform interact = null;
+
+            foreach (Transform part in model.GetComponentsInChildren<Transform>(true))
+            {
+                if (part.name == "Interact")
+                    interact = part;
+
+                var meshFilter = part.GetComponent<MeshFilter>();
+                var meshRenderer = part.GetComponent<MeshRenderer>();
+                if (meshFilter == null || meshRenderer == null)
+                    continue;
+
+                renderers.Add(meshRenderer);
+                Material shared = meshRenderer.sharedMaterial;
+                colors.Add(shared != null && shared.HasProperty(BaseColorId) ? shared.GetColor(BaseColorId) : Color.white);
+                top = Mathf.Max(top, meshRenderer.bounds.max.y);
+
+                string n = part.name;
+                if (n.StartsWith("Floor") || n.StartsWith("Wall") || n.StartsWith("Prop"))
+                    part.gameObject.AddComponent<MeshCollider>().sharedMesh = meshFilter.sharedMesh;
+            }
+
+            modelRenderers = renderers.ToArray();
+            modelColors = colors.ToArray();
+
+            if (definition is BuildingDefinition)
+            {
+                Dustline.Hub.HubPlace place = Dustline.Hub.HubPlaceInfo.ForBuilding(definition.Id);
+                if (place != Dustline.Hub.HubPlace.None)
+                    Dustline.Hub.HubInteractable.Attach(gameObject, place, interact);
+            }
+
+            return top;
         }
 
         // Four thin bars around the footprint.
@@ -112,9 +167,34 @@ namespace Dustline.BaseBuilding.View
 
         void SetBoxColor(Color color)
         {
+            if (boxRenderer == null)
+                return;
+
             var block = new MaterialPropertyBlock();
             block.SetColor(BaseColorId, color);
             boxRenderer.SetPropertyBlock(block);
+        }
+
+        // Tints the model toward a color (preview), or back to its own colors with a transparent color (alpha 0).
+        void SetModelTint(Color tint)
+        {
+            if (modelRenderers == null)
+                return;
+
+            var block = new MaterialPropertyBlock();
+            for (int i = 0; i < modelRenderers.Length; i++)
+            {
+                modelRenderers[i].GetPropertyBlock(block);
+                block.SetColor(BaseColorId, tint.a <= 0f ? modelColors[i] : Color.Lerp(modelColors[i], tint, 0.45f));
+                modelRenderers[i].SetPropertyBlock(block);
+            }
+        }
+
+        // The name above the object is only useful while building.
+        public void SetLabelVisible(bool visible)
+        {
+            if (label != null)
+                label.gameObject.SetActive(visible);
         }
 
         // Puts the view on the footprint and turns it by the quarter turns.
@@ -144,6 +224,7 @@ namespace Dustline.BaseBuilding.View
             frame.SetActive(true);
             SetFrameColor(fits ? ValidColor : InvalidColor);
             SetBoxColor(Color.Lerp(Definition.Color, fits ? ValidColor : InvalidColor, 0.45f));
+            SetModelTint(fits ? ValidColor : InvalidColor);
         }
 
         // Ends the preview. The caller puts the view back on its real position (BaseWorld does that on its next sync).
@@ -151,6 +232,7 @@ namespace Dustline.BaseBuilding.View
         {
             previewing = false;
             SetBoxColor(Definition.Color);
+            SetModelTint(Color.clear);
             frame.SetActive(IsSelected);
             if (IsSelected)
                 SetFrameColor(SelectedColor);

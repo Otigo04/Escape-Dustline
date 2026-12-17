@@ -159,7 +159,7 @@ namespace Dustline.Save
             if (placeables != null)
             {
                 layout = new BaseLayout(PlaceableCatalog.DefaultPlotWidth, PlaceableCatalog.DefaultPlotDepth, placeables);
-                layout.SetObstacles(placeables.Obstacles);
+                layout.SetObstacles(Dustline.Hub.HubLayout.Obstacles);
 
                 var owned = new List<KeyValuePair<string, int>>();
                 foreach (SavedDecoration saved in data.ownedDecorations)

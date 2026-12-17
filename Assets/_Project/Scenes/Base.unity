@@ -201,6 +201,7 @@ GameObject:
   - component: {fileID: 561655305}
   - component: {fileID: 561655304}
   - component: {fileID: 561655306}
+  - component: {fileID: 561655307}
   m_Layer: 0
   m_Name: Base World
   m_TagString: Untagged
@@ -253,6 +254,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.BaseBuilding.View.BasePlacementController
   world: {fileID: 561655304}
   cameraController: {fileID: 1405950391}
+--- !u!114 &561655307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 561655303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91dc330678dab404b8cfb996a693528e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Hub.HubController
+  cameraController: {fileID: 1405950391}
+  placement: {fileID: 561655306}
+  world: {fileID: 561655304}
 --- !u!1 &1405950386
 GameObject:
   m_ObjectHideFlags: 0
@@ -410,6 +426,8 @@ MonoBehaviour:
   minSize: 5
   maxSize: 18
   margin: 3
+  followSize: 7.5
+  buildSize: 13
   wheelZoomStep: 0.1
 --- !u!1 &2049497466
 GameObject:

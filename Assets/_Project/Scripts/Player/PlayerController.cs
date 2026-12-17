@@ -22,6 +22,12 @@ namespace Dustline.Player
         float verticalVelocity;
         Vector3 horizontalVelocity;
 
+        // Input of an on-screen control that is not an Input System device (the hub's UI Toolkit stick).
+        public Vector2 ExternalInput { get; set; }
+
+        // Off while a menu or the build mode is open.
+        public bool InputEnabled { get; set; } = true;
+
         // World-space input direction of the last frame, zero when idle.
         public Vector3 MoveDirection { get; private set; }
 
@@ -60,7 +66,7 @@ namespace Dustline.Player
                 viewCamera = Camera.main.transform;
             }
 
-            Vector2 input = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
+            Vector2 input = InputEnabled ? Vector2.ClampMagnitude(move.ReadValue<Vector2>() + ExternalInput, 1f) : Vector2.zero;
             if (input.magnitude < inputDeadzone)
                 input = Vector2.zero;
 

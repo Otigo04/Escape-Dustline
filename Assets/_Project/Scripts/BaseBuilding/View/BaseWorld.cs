@@ -20,9 +20,24 @@ namespace Dustline.BaseBuilding.View
         BaseLayout layout;
         Font font;
         Texture2D gridTexture;
+        Texture2D flatTexture;
+        bool gridVisible;
+        bool labelsVisible;
         Material plotInstance;
 
         public BaseLayout Layout => layout;
+
+        // The grid and the object names are building aids; the walkable hub hides them.
+        public void SetBuildAidsVisible(bool visible)
+        {
+            gridVisible = visible;
+            labelsVisible = visible;
+            if (plotInstance != null)
+                plotInstance.mainTexture = visible ? gridTexture : flatTexture;
+
+            foreach (PlacedObjectView view in views.Values)
+                view.SetLabelVisible(visible);
+        }
 
         public PlacedObjectView GetView(int uid) => views.TryGetValue(uid, out PlacedObjectView view) ? view : null;
 
@@ -57,6 +72,8 @@ namespace Dustline.BaseBuilding.View
 
             if (gridTexture != null)
                 Destroy(gridTexture);
+            if (flatTexture != null)
+                Destroy(flatTexture);
             if (plotInstance != null)
                 Destroy(plotInstance);
         }
@@ -93,6 +110,7 @@ namespace Dustline.BaseBuilding.View
                         continue;
 
                     view = PlacedObjectView.Create(transform, placed, definition, objectMaterial, font);
+                    view.SetLabelVisible(labelsVisible);
                     views[placed.uid] = view;
                 }
 
@@ -106,8 +124,15 @@ namespace Dustline.BaseBuilding.View
             CreateQuad("Surroundings", surroundingMaterial, new Vector3(layout.Width * 0.5f, -0.02f, layout.Depth * 0.5f), 160f, 160f);
 
             // The plot itself: one repeating texture with a border line, so every cell shows as a square.
-            gridTexture = CreateGridTexture();
-            plotInstance = new Material(plotMaterial) { mainTexture = gridTexture, mainTextureScale = new Vector2(layout.Width, layout.Depth) };
+            gridTexture = CreateGridTexture(true);
+            flatTexture = CreateGridTexture(false);
+            plotInstance = new Material(plotMaterial) { mainTexture = gridVisible ? gridTexture : flatTexture, mainTextureScale = new Vector2(layout.Width, layout.Depth) };
+
+            // Something to stand on: the walking player and the characters need a collider.
+            var ground = new GameObject("Ground Collider");
+            ground.transform.SetParent(transform, false);
+            ground.transform.position = new Vector3(layout.Width * 0.5f, -0.5f, layout.Depth * 0.5f);
+            ground.AddComponent<BoxCollider>().size = new Vector3(160f, 1f, 160f);
             CreateQuad("Plot", plotInstance, new Vector3(layout.Width * 0.5f, 0f, layout.Depth * 0.5f), layout.Width, layout.Depth);
         }
 
@@ -123,7 +148,7 @@ namespace Dustline.BaseBuilding.View
             quad.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
-        static Texture2D CreateGridTexture()
+        static Texture2D CreateGridTexture(bool withLines)
         {
             const int size = 64;
             const int line = 2;
@@ -142,7 +167,7 @@ namespace Dustline.BaseBuilding.View
             {
                 for (int x = 0; x < size; x++)
                 {
-                    bool onLine = x < line || y < line;
+                    bool onLine = withLines && (x < line || y < line);
                     pixels[y * size + x] = onLine ? border : fill;
                 }
             }

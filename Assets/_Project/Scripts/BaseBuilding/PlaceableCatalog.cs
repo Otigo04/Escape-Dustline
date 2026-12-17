@@ -14,14 +14,10 @@ namespace Dustline.BaseBuilding
         [SerializeField] BuildingDefinition[] buildings = System.Array.Empty<BuildingDefinition>();
         [SerializeField] DecorationDefinition[] decorations = System.Array.Empty<DecorationDefinition>();
 
-        // Cells taken by fixed hub structures (raid gate, stalls). Nothing can be placed there.
-        [SerializeField] RectInt[] obstacles = System.Array.Empty<RectInt>();
-
         Dictionary<string, PlaceableDefinition> lookup;
 
         public IReadOnlyList<BuildingDefinition> Buildings => buildings;
         public IReadOnlyList<DecorationDefinition> Decorations => decorations;
-        public IReadOnlyList<RectInt> Obstacles => obstacles;
 
         public static PlaceableCatalog CreateRuntime(BuildingDefinition[] buildings, DecorationDefinition[] decorations)
         {
@@ -53,7 +49,7 @@ namespace Dustline.BaseBuilding
         public BaseLayout CreateStartLayout(int width = DefaultPlotWidth, int depth = DefaultPlotDepth)
         {
             var layout = new BaseLayout(width, depth, this);
-            layout.SetObstacles(obstacles);
+            layout.SetObstacles(Dustline.Hub.HubLayout.Obstacles);
             EnsureBuildings(layout);
             return layout;
         }

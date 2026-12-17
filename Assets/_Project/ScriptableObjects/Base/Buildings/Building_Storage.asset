@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.BaseBuilding.BuildingDefinition
   id: storage
   displayName: Storage
-  width: 3
-  depth: 3
+  width: 6
+  depth: 6
   color: {r: 0.6, g: 0.5, b: 0.3, a: 1}
-  height: 1.8
-  defaultX: 3
-  defaultZ: 10
+  height: 3.8
+  model: {fileID: 919132149155446097, guid: b20619e6f94f1e845b68453c9fe917c6, type: 3}
+  defaultX: 20
+  defaultZ: 2
   defaultRotation: 0
