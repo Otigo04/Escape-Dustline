@@ -15,9 +15,11 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 - Unity-Projekt ist aufgesetzt: Editor 6000.7.0f1, Universal Render Pipeline (Vorlage "URP Blank"), Input System, Produktname "Dustline". Projektwurzel = Repo-Wurzel (`Assets/`, `Packages/`, `ProjectSettings/` neben `docs/`).
 - Das Projekt lässt sich headless öffnen und importieren (ohne Fehler). Es gibt noch keinen eigenen Code und keine eigene Szene (nur `SampleScene` aus der Vorlage).
 - Auf dem Mac ist für 6000.7.0f1 nur das Modul "Mac Standalone" installiert. **Android- und iOS-Build-Support fehlen.** Installation über Unity Hub nötig, bevor ein Mobile-Build möglich ist.
-- Remote `main` ist bis Commit `680bc35` gepusht. Lokal liegen 7 Commits ohne Push (siehe `git log`).
+- Remote `main` ist bis Commit `680bc35` gepusht. Lokal liegen 10 Commits ohne Push (siehe `git log`).
+- `Packages/manifest.json` und `packages-lock.json` haben uncommittete Änderungen, die nicht von uns stammen: `com.unity.ai.assistant` 2.23.0-pre.2 und `com.unity.ai.inference` 2.6.1 sind wieder eingetragen (Änderung 17:42, kurz nach einem Update der Unity-CLI auf 1.0.1). Ursache ungeklärt, nicht committet.
 - Editor-Steuerung: Package `com.unity.pipeline` 1.1.0 ist installiert. Die Unity-CLI (`~/.unity/bin/unity`, 1.0.0-beta.13, eingeloggt) steuert den offenen Editor (`unity status`, `unity list`, `unity command ...`, `unity recompile`, `unity test`). Das alte Unity-MCP (`com.unity.ai.assistant`) ist laut Unity veraltet und wurde nicht übernommen.
 - PlayerSettings (Mobile) gesetzt: Company `Otigo`, Bundle-ID `com.otigo.dustline` (Android und iOS), nur Querformat, Android Min-API 29 / Target automatisch / IL2CPP / ARM64, iOS Min 16.0 / IL2CPP. Aktives Build-Target ist weiterhin StandaloneOSX, weil Android/iOS-Module fehlen.
+- Szenen `Raid` und `Base` haben je eine orthografische isometrische Kamera (Größe 8, Pitch 35,264°, Yaw 45°, Position (-11,547 / 11,547 / -11,547)), ein Directional Light mit weichen Schatten und eine Plane `Ground (Placeholder)` (40 x 40). Kamera per Game-View-Capture mit einem temporären Würfel geprüft. `Boot` ist weiter leer.
 - Struktur: `Assets/_Project/{Scripts,Art,Prefabs,Scenes,ScriptableObjects,UI,Audio}`. Szenen `Boot`, `Base`, `Raid` (leer, ohne Kamera und Licht) sind in dieser Reihenfolge im Build. `Assets/Scenes/SampleScene` aus der Vorlage liegt noch im Projekt, ist aber nicht im Build.
 
 ## Zuletzt erledigt (Session 2, 2026-12-17)
@@ -92,6 +94,6 @@ Weiter offen:
 
 1. Orhan nimmt die lokalen Commits ab. Danach Push.
 2. Orhan installiert Android- und iOS-Support im Unity Hub (danach Plattform auf Android umstellen und Mobile-Quality prüfen).
-3. Szenen füllen: isometrische Kamera und Licht in `Raid` (und `Base`), Boot-Logik zum Laden von `Base`.
+3. Boot-Logik zum Laden von `Base`. Kamera-Folgen des Spielers und Zoom-Werte beim Spielen feinjustieren.
 4. Erste Spielmechanik, voraussichtlich Spieler-Bewegung mit virtuellem Stick (New Input System) in `Raid`, als eigener Abschnitt. Dabei Assembly Definitions anlegen.
 5. Push erst nach Abnahme.
