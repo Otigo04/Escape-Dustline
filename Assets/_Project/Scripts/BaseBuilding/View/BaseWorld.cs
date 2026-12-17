@@ -24,6 +24,11 @@ namespace Dustline.BaseBuilding.View
 
         public BaseLayout Layout => layout;
 
+        public PlacedObjectView GetView(int uid) => views.TryGetValue(uid, out PlacedObjectView view) ? view : null;
+
+        // Puts every view back on its layout position, for example after a preview was dropped.
+        public void Resync() => Sync();
+
         void Start()
         {
             catalog = Resources.Load<PlaceableCatalog>("PlaceableCatalog");

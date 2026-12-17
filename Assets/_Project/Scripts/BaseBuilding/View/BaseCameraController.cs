@@ -28,6 +28,9 @@ namespace Dustline.BaseBuilding.View
         bool dragAllowed;
         Vector2 lastMousePosition;
 
+        // The ground point in the middle of the screen.
+        public Vector3 Focus => focus;
+
         // Set by the placement tool while it drags an object, so the camera stays still.
         public bool InputBlocked { get; set; }
 
@@ -198,7 +201,7 @@ namespace Dustline.BaseBuilding.View
             return false;
         }
 
-        bool IsPointerOverUi(Vector2 screenPosition) => IsOverUi != null && IsOverUi(screenPosition);
+        public bool IsPointerOverUi(Vector2 screenPosition) => IsOverUi != null && IsOverUi(screenPosition);
 
         void Apply()
         {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using Dustline.BaseBuilding;
 using Dustline.BaseBuilding.View;
 using Dustline.Core;
-using Dustline.Economy;
 using Dustline.Loot;
 using Dustline.Save;
 using UnityEngine;
@@ -11,28 +11,39 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // Base screen built with UI Toolkit (layout in UI/Base/BaseScreen.uxml, style in BaseScreen.uss).
-    // An overlay on the 3D base: shows the wallet, the storage (opens with a button), sells loot and starts the next raid.
-    // Texts are English (in-game labels).
+    // An overlay on the 3D base: wallet, storage (sell loot), decoration shop, the bar for the selected object
+    // and the Start Raid button. Texts are English (in-game labels).
     [RequireComponent(typeof(UIDocument))]
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class BaseScreen : MonoBehaviour
     {
+        const float ToastSeconds = 3f;
+
         // The screen that is on right now, so other code can ask whether a pointer is over UI.
         static BaseScreen active;
 
         [SerializeField] BaseCameraController cameraController;
+        [SerializeField] BasePlacementController placement;
 
         UIDocument document;
         GameState state;
+        BuildPanel buildPanel;
+
         VisualElement storagePanel;
+        VisualElement buildPanelElement;
+        VisualElement selectionBar;
         Button storageToggle;
+        Button buildToggle;
+        Button storeButton;
 
         Label coinsValue;
         Label crystalsValue;
         Label storageHeader;
         Label storageEmpty;
-        Label message;
+        Label selectionName;
+        Label toast;
         ScrollView storageList;
+        IVisualElementScheduledItem toastTimer;
 
         void Awake()
         {
@@ -49,21 +60,37 @@ namespace Dustline.UI
             crystalsValue = root.Q<Label>("crystals-value");
             storageHeader = root.Q<Label>("storage-header");
             storageEmpty = root.Q<Label>("storage-empty");
-            message = root.Q<Label>("message");
+            selectionName = root.Q<Label>("selection-name");
+            toast = root.Q<Label>("toast");
             storageList = root.Q<ScrollView>("storage-list");
             storagePanel = root.Q<VisualElement>("storage-panel");
+            buildPanelElement = root.Q<VisualElement>("build-panel");
+            selectionBar = root.Q<VisualElement>("selection-bar");
             storageToggle = root.Q<Button>("storage-toggle");
+            buildToggle = root.Q<Button>("build-toggle");
+            storeButton = root.Q<Button>("store-button");
 
             storageToggle.clicked += ToggleStorage;
+            buildToggle.clicked += ToggleBuild;
             root.Q<Button>("start-raid").clicked += StartRaid;
+            root.Q<Button>("rotate-button").clicked += placement.RotateSelected;
+            storeButton.clicked += placement.StoreSelected;
+            root.Q<Button>("done-button").clicked += placement.Deselect;
 
             active = this;
-            if (cameraController != null)
-                cameraController.IsOverUi = IsPointerOverUi;
+            cameraController.IsOverUi = IsPointerOverUi;
 
             state = GameSession.Current;
             state.Changed += Refresh;
+            placement.SelectionChanged += RefreshSelection;
+            placement.Message += ShowToast;
+
+            var catalog = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
+            if (catalog != null)
+                buildPanel = new BuildPanel(root.Q<ScrollView>("build-list"), state, catalog, placement, ShowToast, CloseBuild);
+
             Refresh();
+            RefreshSelection();
         }
 
         void OnDisable()
@@ -71,6 +98,14 @@ namespace Dustline.UI
             if (state != null)
                 state.Changed -= Refresh;
 
+            if (placement != null)
+            {
+                placement.SelectionChanged -= RefreshSelection;
+                placement.Message -= ShowToast;
+            }
+
+            buildPanel?.Dispose();
+            buildPanel = null;
             state = null;
 
             if (active == this)
@@ -94,12 +129,39 @@ namespace Dustline.UI
             return root.panel.Pick(panelPosition) != null;
         }
 
+        // ----- Panels -----
+
         void ToggleStorage()
         {
             bool open = !storagePanel.ClassListContains("open");
-            storagePanel.EnableInClassList("open", open);
-            storageToggle.text = open ? "Close Storage" : "Storage";
+            SetStorageOpen(open);
+            if (open)
+                SetBuildOpen(false);
         }
+
+        void ToggleBuild()
+        {
+            bool open = !buildPanelElement.ClassListContains("open");
+            SetBuildOpen(open);
+            if (open)
+                SetStorageOpen(false);
+        }
+
+        void CloseBuild() => SetBuildOpen(false);
+
+        void SetStorageOpen(bool open)
+        {
+            storagePanel.EnableInClassList("open", open);
+            storageToggle.text = open ? "Close" : "Storage";
+        }
+
+        void SetBuildOpen(bool open)
+        {
+            buildPanelElement.EnableInClassList("open", open);
+            buildToggle.text = open ? "Close" : "Build";
+        }
+
+        // ----- Content -----
 
         void Refresh()
         {
@@ -119,6 +181,31 @@ namespace Dustline.UI
                 storageList.Add(CreateRow(row));
 
             storageList.scrollOffset = scroll;
+        }
+
+        void RefreshSelection()
+        {
+            PlaceableDefinition definition = placement.SelectedDefinition;
+            bool selected = placement.SelectedUid != 0 && definition != null;
+
+            selectionBar.EnableInClassList("open", selected);
+            if (!selected)
+                return;
+
+            selectionName.text = definition.DisplayName;
+            storeButton.style.display = definition.Kind == PlaceableKind.Decoration ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        // Shows a short message above the bottom bar. A new message replaces the old one and restarts the timer.
+        void ShowToast(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return;
+
+            toast.text = text;
+            toastTimer?.Pause();
+            toastTimer = toast.schedule.Execute(() => toast.text = string.Empty);
+            toastTimer.ExecuteLater((long)(ToastSeconds * 1000f));
         }
 
         // Several stacks of one item become one row, so selling works on the item and not on a slot.
@@ -159,6 +246,7 @@ namespace Dustline.UI
 
             var name = new Label(item.DisplayName);
             name.AddToClassList("item-name");
+            name.style.flexGrow = 1;
             name.style.color = RarityColors.Get(item.Rarity);
             element.Add(name);
 
@@ -184,7 +272,8 @@ namespace Dustline.UI
         void Sell(ItemDefinition item, int count)
         {
             int paid = state.SellFromStorage(item, count);
-            message.text = paid > 0 ? $"Sold {item.DisplayName} for {paid} coins" : string.Empty;
+            if (paid > 0)
+                ShowToast($"Sold {item.DisplayName} for {paid} coins");
         }
 
         static void StartRaid() => SceneManager.LoadScene(SceneNames.Raid);

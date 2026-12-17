@@ -15,15 +15,32 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="storage-panel" class="panel storage-panel">
+        <ui:VisualElement name="storage-panel" class="panel side-panel">
             <ui:Label name="storage-header" text="Storage" class="panel-title" />
             <ui:Label name="storage-empty" text="Empty. Extract loot from a raid to fill it." class="hint" />
-            <ui:ScrollView name="storage-list" class="storage-list" />
-            <ui:Label name="message" text="" class="message" />
+            <ui:ScrollView name="storage-list" class="panel-list" />
         </ui:VisualElement>
+
+        <ui:VisualElement name="build-panel" class="panel side-panel">
+            <ui:Label text="Decorations" class="panel-title" />
+            <ui:Label text="Buy decorations and place them on your plot. They only change how your base looks." class="hint" />
+            <ui:ScrollView name="build-list" class="panel-list" />
+        </ui:VisualElement>
+
+        <ui:Label name="toast" text="" class="toast" picking-mode="Ignore" />
 
         <ui:VisualElement name="bottom-bar" class="bottom-bar" picking-mode="Ignore">
             <ui:Button name="storage-toggle" text="Storage" class="button wide" />
+            <ui:Button name="build-toggle" text="Build" class="button wide" />
+            <ui:VisualElement class="spacer" picking-mode="Ignore" />
+            <ui:VisualElement name="selection-bar" class="selection-bar">
+                <ui:Label name="selection-name" text="" class="selection-name" picking-mode="Ignore" />
+                <ui:VisualElement class="selection-buttons" picking-mode="Ignore">
+                    <ui:Button name="rotate-button" text="Rotate" class="button" />
+                    <ui:Button name="store-button" text="Store" class="button" />
+                    <ui:Button name="done-button" text="Done" class="button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:VisualElement class="spacer" picking-mode="Ignore" />
             <ui:Button name="start-raid" text="Start Raid" class="button primary" />
         </ui:VisualElement>

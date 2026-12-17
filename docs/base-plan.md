@@ -81,7 +81,7 @@ Die Basis braucht viele Listen und Panels (Shop, Inventar, Gebäudeinfo, Verkauf
 | B1 | Wirtschaft und Speicherstand: `Wallet`, `SaveData`, `SaveService`, `GameState`, `GameSession`, `ItemCatalog`, `sellValue`, Raid schreibt in den Spielstand. Basis-Oberfläche in UI Toolkit: Coins und Kristalle, Lager-Liste, Loot verkaufen, Raid starten | EditMode: Speichern und Laden Rundlauf, Wallet-Regeln, Migration, kaputte Datei |
 | B2 | Layout-Modell: `GridPlot`, `PlacementRules`, `BaseLayout`, Definitionen, Start-Layout | EditMode: Grenzen, Überlappung, Drehung, Verschieben, Einlagern, Besitzmenge |
 | B3 | Basis-Welt: Raster-Boden, Objekte aus dem Layout, Kamera mit Pan und Zoom (Touch und Maus), Platzhalter-Optik | Play Mode: Capture, Kamera-Grenzen |
-| B4 | Platzieren und Dekorieren: Shop, Vorschau mit gültig/ungültig, Bestätigen, Verschieben, Drehen, Einlagern (das Speichern des Layouts ist schon in B3 erledigt) | Play Mode: Ablauf, Neustart behält das Layout |
+| B4 | Platzieren und Dekorieren: Shop, Vorschau mit gültig/ungültig, Verschieben, Drehen, Einlagern (Loslassen setzt das Objekt, kein eigener Bestätigen-Knopf; das Speichern des Layouts ist schon in B3 erledigt) | **Fertig.** Play Mode: Ablauf, Neustart behält das Layout |
 | B5 | Upgrades: Kosten, Timer, Fertigstellung auch offline, Kristalle überspringen, Gebäudeinfo, Level wirken auf Kapazität (Container, Storage) | EditMode: Timer mit fester Uhrzeit, Kosten, Offline-Fortschritt |
 | B6 | Raid-Vorbereitung: Ausrüstung wählen, Weapon Forge stellt Waffen her, Container als sicherer Platz im Raid | wird vor Beginn separat geplant |
 | B7 | Deko-Inhalte und Feinschliff | Play Mode |

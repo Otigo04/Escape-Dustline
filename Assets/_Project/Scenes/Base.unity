@@ -150,6 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Dustline::Dustline.UI.BaseScreen
   cameraController: {fileID: 1405950391}
+  placement: {fileID: 561655306}
 --- !u!4 &177936269
 Transform:
   m_ObjectHideFlags: 0
@@ -199,6 +200,7 @@ GameObject:
   m_Component:
   - component: {fileID: 561655305}
   - component: {fileID: 561655304}
+  - component: {fileID: 561655306}
   m_Layer: 0
   m_Name: Base World
   m_TagString: Untagged
@@ -237,6 +239,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &561655306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 561655303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1c8860587a199745a6eec3d126205ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.BaseBuilding.View.BasePlacementController
+  world: {fileID: 561655304}
+  cameraController: {fileID: 1405950391}
 --- !u!1 &1405950386
 GameObject:
   m_ObjectHideFlags: 0

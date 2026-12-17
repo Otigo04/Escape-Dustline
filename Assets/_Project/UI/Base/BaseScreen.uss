@@ -56,8 +56,8 @@
     background-color: rgba(30, 33, 40, 0.94);
 }
 
-/* Floats over the left side between the top bar and the bottom bar. Hidden until the Storage button is pressed. */
-.storage-panel {
+/* Floats over the left side between the top bar and the bottom bar. Hidden until its button is pressed. */
+.side-panel {
     position: absolute;
     left: 60px;
     top: 170px;
@@ -66,7 +66,7 @@
     display: none;
 }
 
-.storage-panel.open {
+.side-panel.open {
     display: flex;
 }
 
@@ -82,7 +82,7 @@
     white-space: normal;
 }
 
-.storage-list {
+.panel-list {
     flex-grow: 1;
 }
 
@@ -176,10 +176,77 @@
     align-items: flex-end;
 }
 
-.message {
-    font-size: 30px;
+.toast {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 190px;
+    font-size: 34px;
     color: rgb(255, 214, 90);
-    min-height: 44px;
-    margin-top: 10px;
+    -unity-text-align: middle-center;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
     white-space: normal;
+}
+
+/* Sits in the bottom bar between the Build and Start Raid buttons while an object is selected. */
+.selection-bar {
+    flex-shrink: 1;
+    margin: 0 20px;
+    padding: 12px 16px 16px 16px;
+    border-radius: 20px;
+    background-color: rgba(30, 33, 40, 0.94);
+    align-items: center;
+    display: none;
+}
+
+.selection-bar.open {
+    display: flex;
+}
+
+.selection-name {
+    font-size: 36px;
+    color: rgb(255, 214, 90);
+    margin-bottom: 10px;
+}
+
+.selection-buttons {
+    flex-direction: row;
+}
+
+.selection-buttons .button {
+    min-width: 150px;
+    min-height: 76px;
+    margin: 0 6px;
+}
+
+.swatch {
+    width: 44px;
+    height: 44px;
+    margin-right: 18px;
+    border-radius: 8px;
+}
+
+.item-info {
+    flex-grow: 1;
+}
+
+.item-sub {
+    font-size: 24px;
+    color: rgb(160, 165, 175);
+}
+
+.item-price {
+    font-size: 28px;
+    color: rgb(255, 214, 90);
+    min-width: 130px;
+    -unity-text-align: middle-right;
+    margin-right: 20px;
+}
+
+.item-price.crystals {
+    color: rgb(120, 210, 255);
+}
+
+.button:disabled {
+    opacity: 0.4;
 }

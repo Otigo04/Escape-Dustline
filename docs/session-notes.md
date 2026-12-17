@@ -117,7 +117,7 @@ Weiter offen:
 
 ## Nächster Schritt
 
-Basis zuerst (Entscheidung 2026-12-17), nach `docs/base-plan.md`. Fertig und committet: B1 (Wirtschaft, JSON-Speicherstand, Basis-Screen in UI Toolkit, Loot verkaufen), B2 (Layout-Modell mit Raster, Platzieren, Drehen, Einlagern), das Speichern des Layouts im Spielstand (aus B4 vorgezogen) und B3 (3D-Basis mit Kamera, Overlay-UI). 118 EditMode-Tests grün. Weiter mit: B4 Shop, Vorschau und Platzier-Werkzeug, B5 Upgrades, B6 Raid-Vorbereitung, B7 Deko-Inhalte. Die Punkte unten sind der Stand davor und kommen danach.
+Basis zuerst (Entscheidung 2026-12-17), nach `docs/base-plan.md`. Fertig und committet: B1 (Wirtschaft, JSON-Speicherstand, Basis-Screen in UI Toolkit, Loot verkaufen), B2 (Layout-Modell mit Raster, Platzieren, Drehen, Einlagern), das Speichern des Layouts im Spielstand (aus B4 vorgezogen) B3 (3D-Basis mit Kamera, Overlay-UI) und B4 (Deko-Shop, Auswählen per Tippen, Ziehen mit grünem/rotem Rahmen, Drehen, Einlagern, Meldungen). 130 EditMode-Tests grün. Beim Platzieren gibt es keinen eigenen Bestätigen-Knopf: Loslassen auf freier Fläche setzt das Objekt, sonst springt es zurück. Noch nicht mit echtem Touch auf dem Gerät getestet. Weiter mit: B5 Upgrades, B6 Raid-Vorbereitung, B7 Deko-Inhalte. Die Punkte unten sind der Stand davor und kommen danach.
 
 1. Orhan testet den Slice auf dem PC (Raid ab `Boot` oder `Base` starten) und gibt Feedback zu Gegnerdichte, Schaden, Kamera am Kartenrand, Lage der Inventar-Leiste (sie liegt oben rechts im Spielfeld).
 2. Auf Android umstellen (Build-Target wechseln löst einen vollen Reimport aus, erst auf Orhans Kommando), ersten Build auf ein echtes Gerät bringen: Touch-Gefühl, Framerate, Stickgröße, Safe Area für Notch-Geräte.

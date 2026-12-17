@@ -4,16 +4,27 @@ namespace Dustline.BaseBuilding.View
 {
     // The 3D stand-in of one placed object: a box in the definition's color with its name above it.
     // Replaced by real models later. The root sits at the center of the footprint on the ground.
+    // It can show a selection frame and a placement preview (green = fits, red = does not fit).
     public class PlacedObjectView : MonoBehaviour
     {
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
+        public static readonly Color SelectedColor = new Color(1f, 0.85f, 0.3f);
+        public static readonly Color ValidColor = new Color(0.35f, 0.9f, 0.45f);
+        public static readonly Color InvalidColor = new Color(0.95f, 0.3f, 0.3f);
+
         Transform box;
         TextMesh label;
-        float labelHeight;
+        Renderer boxRenderer;
+        Material material;
+        GameObject frame;
+        Renderer[] frameRenderers;
+        MaterialPropertyBlock frameBlock;
+        bool previewing;
 
         public int Uid { get; private set; }
         public PlaceableDefinition Definition { get; private set; }
+        public bool IsSelected { get; private set; }
 
         public static PlacedObjectView Create(Transform parent, PlacedObject placed, PlaceableDefinition definition, Material material, Font font)
         {
@@ -28,8 +39,9 @@ namespace Dustline.BaseBuilding.View
         {
             Uid = uid;
             Definition = definition;
+            this.material = material;
 
-            // The box keeps its collider, so the placement tool can pick it later.
+            // The box keeps its collider, so the placement tool can pick it with a ray.
             GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
             cube.name = "Box";
             box = cube.transform;
@@ -37,16 +49,13 @@ namespace Dustline.BaseBuilding.View
             box.localScale = new Vector3(definition.Width, definition.Height, definition.Depth);
             box.localPosition = new Vector3(0f, definition.Height * 0.5f, 0f);
 
-            var renderer = cube.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            var block = new MaterialPropertyBlock();
-            block.SetColor(BaseColorId, definition.Color);
-            renderer.SetPropertyBlock(block);
+            boxRenderer = cube.GetComponent<MeshRenderer>();
+            boxRenderer.sharedMaterial = material;
+            SetBoxColor(definition.Color);
 
-            labelHeight = definition.Height + 0.6f;
             var labelObject = new GameObject("Label");
             labelObject.transform.SetParent(transform, false);
-            labelObject.transform.localPosition = new Vector3(0f, labelHeight, 0f);
+            labelObject.transform.localPosition = new Vector3(0f, definition.Height + 0.6f, 0f);
             label = labelObject.AddComponent<TextMesh>();
             label.text = definition.DisplayName;
             label.font = font;
@@ -56,13 +65,95 @@ namespace Dustline.BaseBuilding.View
             label.alignment = TextAlignment.Center;
             label.color = Color.white;
             labelObject.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+
+            BuildFrame(definition);
+            frame.SetActive(false);
+        }
+
+        // Four thin bars around the footprint.
+        void BuildFrame(PlaceableDefinition definition)
+        {
+            frame = new GameObject("Frame");
+            frame.transform.SetParent(transform, false);
+
+            float w = definition.Width;
+            float d = definition.Depth;
+            const float thickness = 0.16f;
+            const float margin = 0.1f;
+            const float height = 0.05f;
+
+            frameRenderers = new Renderer[4];
+            frameRenderers[0] = CreateBar(new Vector3(0f, height * 0.5f, -(d * 0.5f + margin)), new Vector3(w + 2f * margin + thickness, height, thickness));
+            frameRenderers[1] = CreateBar(new Vector3(0f, height * 0.5f, d * 0.5f + margin), new Vector3(w + 2f * margin + thickness, height, thickness));
+            frameRenderers[2] = CreateBar(new Vector3(-(w * 0.5f + margin), height * 0.5f, 0f), new Vector3(thickness, height, d + 2f * margin + thickness));
+            frameRenderers[3] = CreateBar(new Vector3(w * 0.5f + margin, height * 0.5f, 0f), new Vector3(thickness, height, d + 2f * margin + thickness));
+            frameBlock = new MaterialPropertyBlock();
+        }
+
+        Renderer CreateBar(Vector3 localPosition, Vector3 scale)
+        {
+            GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bar.name = "Bar";
+            Destroy(bar.GetComponent<Collider>());
+            bar.transform.SetParent(frame.transform, false);
+            bar.transform.localPosition = localPosition;
+            bar.transform.localScale = scale;
+            var renderer = bar.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            return renderer;
+        }
+
+        void SetFrameColor(Color color)
+        {
+            frameBlock.SetColor(BaseColorId, color);
+            foreach (Renderer renderer in frameRenderers)
+                renderer.SetPropertyBlock(frameBlock);
+        }
+
+        void SetBoxColor(Color color)
+        {
+            var block = new MaterialPropertyBlock();
+            block.SetColor(BaseColorId, color);
+            boxRenderer.SetPropertyBlock(block);
         }
 
         // Puts the view on the footprint and turns it by the quarter turns.
         public void Apply(RectInt bounds, int rotation)
         {
-            transform.position = new Vector3(bounds.x + bounds.width * 0.5f, 0f, bounds.y + bounds.height * 0.5f);
+            Vector2 center = PlacementMath.CenterOf(bounds);
+            transform.position = new Vector3(center.x, 0f, center.y);
             transform.rotation = Quaternion.Euler(0f, BaseLayout.NormalizeRotation(rotation) * 90f, 0f);
+        }
+
+        public void SetSelected(bool selected)
+        {
+            IsSelected = selected;
+            if (previewing)
+                return;
+
+            frame.SetActive(selected);
+            if (selected)
+                SetFrameColor(SelectedColor);
+        }
+
+        // Shows the object at a trial position, tinted by whether it would fit there.
+        public void ShowPreview(RectInt bounds, int rotation, bool fits)
+        {
+            previewing = true;
+            Apply(bounds, rotation);
+            frame.SetActive(true);
+            SetFrameColor(fits ? ValidColor : InvalidColor);
+            SetBoxColor(Color.Lerp(Definition.Color, fits ? ValidColor : InvalidColor, 0.45f));
+        }
+
+        // Ends the preview. The caller puts the view back on its real position (BaseWorld does that on its next sync).
+        public void EndPreview()
+        {
+            previewing = false;
+            SetBoxColor(Definition.Color);
+            frame.SetActive(IsSelected);
+            if (IsSelected)
+                SetFrameColor(SelectedColor);
         }
 
         // The label always faces the camera and stays upright, whatever the object's rotation.
