@@ -1,29 +1,31 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="BaseScreen.uss" />
-    <ui:VisualElement name="root" class="screen">
-        <ui:VisualElement name="top-bar" class="top-bar">
-            <ui:Label name="title" text="DUSTLINE" class="title" />
-            <ui:VisualElement class="spacer" />
+    <!-- The screen is an overlay on the 3D base. Containers ignore the pointer, so dragging on empty areas moves the camera. -->
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore">
+        <ui:VisualElement name="top-bar" class="top-bar" picking-mode="Ignore">
+            <ui:Label name="title" text="DUSTLINE" class="title" picking-mode="Ignore" />
+            <ui:VisualElement class="spacer" picking-mode="Ignore" />
             <ui:VisualElement class="chip">
-                <ui:Label text="Coins" class="chip-name" />
-                <ui:Label name="coins-value" text="0" class="chip-value" />
+                <ui:Label text="Coins" class="chip-name" picking-mode="Ignore" />
+                <ui:Label name="coins-value" text="0" class="chip-value" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:VisualElement class="chip">
-                <ui:Label text="Crystals" class="chip-name" />
-                <ui:Label name="crystals-value" text="0" class="chip-value crystals" />
+                <ui:Label text="Crystals" class="chip-name" picking-mode="Ignore" />
+                <ui:Label name="crystals-value" text="0" class="chip-value crystals" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement class="content">
-            <ui:VisualElement class="panel storage-panel">
-                <ui:Label name="storage-header" text="Storage" class="panel-title" />
-                <ui:Label name="storage-empty" text="Empty. Extract loot from a raid to fill it." class="hint" />
-                <ui:ScrollView name="storage-list" class="storage-list" />
-            </ui:VisualElement>
-            <ui:VisualElement class="side">
-                <ui:Label name="message" text="" class="message" />
-                <ui:Button name="start-raid" text="Start Raid" class="button primary" />
-            </ui:VisualElement>
+        <ui:VisualElement name="storage-panel" class="panel storage-panel">
+            <ui:Label name="storage-header" text="Storage" class="panel-title" />
+            <ui:Label name="storage-empty" text="Empty. Extract loot from a raid to fill it." class="hint" />
+            <ui:ScrollView name="storage-list" class="storage-list" />
+            <ui:Label name="message" text="" class="message" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="bottom-bar" class="bottom-bar" picking-mode="Ignore">
+            <ui:Button name="storage-toggle" text="Storage" class="button wide" />
+            <ui:VisualElement class="spacer" picking-mode="Ignore" />
+            <ui:Button name="start-raid" text="Start Raid" class="button primary" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dustline.BaseBuilding.View;
 using Dustline.Core;
 using Dustline.Economy;
 using Dustline.Loot;
@@ -10,12 +11,21 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // Base screen built with UI Toolkit (layout in UI/Base/BaseScreen.uxml, style in BaseScreen.uss).
-    // Shows the wallet and the storage, sells loot and starts the next raid. Texts are English (in-game labels).
+    // An overlay on the 3D base: shows the wallet, the storage (opens with a button), sells loot and starts the next raid.
+    // Texts are English (in-game labels).
     [RequireComponent(typeof(UIDocument))]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class BaseScreen : MonoBehaviour
     {
+        // The screen that is on right now, so other code can ask whether a pointer is over UI.
+        static BaseScreen active;
+
+        [SerializeField] BaseCameraController cameraController;
+
         UIDocument document;
         GameState state;
+        VisualElement storagePanel;
+        Button storageToggle;
 
         Label coinsValue;
         Label crystalsValue;
@@ -41,8 +51,15 @@ namespace Dustline.UI
             storageEmpty = root.Q<Label>("storage-empty");
             message = root.Q<Label>("message");
             storageList = root.Q<ScrollView>("storage-list");
+            storagePanel = root.Q<VisualElement>("storage-panel");
+            storageToggle = root.Q<Button>("storage-toggle");
 
+            storageToggle.clicked += ToggleStorage;
             root.Q<Button>("start-raid").clicked += StartRaid;
+
+            active = this;
+            if (cameraController != null)
+                cameraController.IsOverUi = IsPointerOverUi;
 
             state = GameSession.Current;
             state.Changed += Refresh;
@@ -55,6 +72,33 @@ namespace Dustline.UI
                 state.Changed -= Refresh;
 
             state = null;
+
+            if (active == this)
+                active = null;
+
+            if (cameraController != null)
+                cameraController.IsOverUi = null;
+        }
+
+        // True if the screen position (origin bottom left, like the Input System) is over a visible UI element.
+        public static bool IsPointerOverUi(Vector2 screenPosition)
+        {
+            if (active == null || active.document == null)
+                return false;
+
+            VisualElement root = active.document.rootVisualElement;
+            if (root == null || root.panel == null)
+                return false;
+
+            Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screenPosition.x, Screen.height - screenPosition.y));
+            return root.panel.Pick(panelPosition) != null;
+        }
+
+        void ToggleStorage()
+        {
+            bool open = !storagePanel.ClassListContains("open");
+            storagePanel.EnableInClassList("open", open);
+            storageToggle.text = open ? "Close Storage" : "Storage";
         }
 
         void Refresh()
