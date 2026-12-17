@@ -43,14 +43,18 @@ Aus dem GDD:
 - [ ] Offline-Speicherstand: vorerst akzeptiert, später ggf. Server für Premium-Käufe
 - [ ] Waffenklassen sind in "Entscheidungen" festgelegt (Melee, Pistol, Rifle). Checkbox im GDD ist veraltet. Konkrete Waffen noch offen.
 
-Beim Lesen aufgefallen (für Orhans Entscheidung):
+Beim Lesen aufgefallen, von Orhan geklärt (2026-12-17):
 
-- [ ] Seltenheits-Anteile summieren sich auf 98 % (45 + 25 + 15 + 8 + 4 + 1). Gewollt oder Rundungsfehler?
-- [ ] Entwicklungszeit: "ca. 3 Monate" im Abschnitt Zeitrahmen, aber "offen, Orhan schätzt selbst" in der MVP-Zusammenfassung. Welche Angabe gilt?
-- [ ] "Unity 6.7 LTS": Ist 6.7 tatsächlich eine LTS-Version? Vor Projektanlage gegen Unity Hub prüfen.
-- [ ] Kristalle "Map-Bosse (frei)": Gemeint ist vermutlich, dass Kristalle auch kostenlos erspielbar sind. Bitte bestätigen.
-- [ ] Mindestversionen Android 10 / iOS 16 gegen Unity-6.7-Support-Matrix prüfen (steht schon im GDD).
-- [ ] `.DS_Store` ist nicht in `.gitignore`. Soll das ergänzt werden? (Nicht ohne Auftrag geändert.)
+- Seltenheits-Anteile summierten sich auf 98 %. Korrigiert: Common 47 %, Rest unverändert, Summe 100 %.
+- Entwicklungszeit: egal, bleibt wie im GDD.
+- Veraltete Checkboxen (Maps, Waffenklassen) im GDD abgehakt.
+- Unity 6.7: stimmt so.
+- Kristalle aus Map-Bossen sind kostenlos erspielbar. Im GDD präzisiert.
+
+Weiter offen:
+
+- [ ] Mindestversionen Android 10 / iOS 16 gegen Unity-6.7-Support-Matrix prüfen (vor Release)
+- [ ] `.DS_Store` ist nicht in `.gitignore`. Ergänzen? (Nicht ohne Auftrag geändert.)
 
 ## Getroffene Entscheidungen
 
