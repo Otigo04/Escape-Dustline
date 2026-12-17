@@ -1,6 +1,7 @@
 using Dustline.Combat;
 using Dustline.Loot;
 using Dustline.Raid;
+using Dustline.Save;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -19,7 +20,7 @@ namespace Dustline.Tests
         [SetUp]
         public void SetUp()
         {
-            SessionStash.Reset();
+            GameSession.Use(GameState.CreateNew());
 
             scrap = ItemDefinition.CreateRuntime("Scrap", ItemCategory.Material, Rarity.Common, 20);
             watch = ItemDefinition.CreateRuntime("Old Watch", ItemCategory.Valuable, Rarity.Rare, 1);
@@ -45,7 +46,7 @@ namespace Dustline.Tests
             Object.DestroyImmediate(managerObject);
             Object.DestroyImmediate(scrap);
             Object.DestroyImmediate(watch);
-            SessionStash.Reset();
+            GameSession.Reset();
         }
 
         [Test]
@@ -62,8 +63,8 @@ namespace Dustline.Tests
 
             Assert.AreEqual(RaidState.Extracted, manager.State);
             Assert.AreEqual(0, inventory.Inventory.UsedSlots);
-            Assert.AreEqual(7, SessionStash.Storage.CountOf(scrap));
-            Assert.AreEqual(1, SessionStash.Storage.CountOf(watch));
+            Assert.AreEqual(7, GameSession.Current.Storage.CountOf(scrap));
+            Assert.AreEqual(1, GameSession.Current.Storage.CountOf(watch));
             Assert.AreEqual(RaidState.Extracted, manager.Result.Outcome);
             Assert.AreEqual(2, manager.Result.Items.Count);
             Assert.AreEqual(0, manager.Result.ItemsNotStored);
@@ -72,14 +73,14 @@ namespace Dustline.Tests
         [Test]
         public void Death_LosesInventoryAndKeepsStorage()
         {
-            SessionStash.Storage.Add(scrap, 3);   // already safe from an earlier raid
+            GameSession.Current.Storage.Add(scrap, 3);   // already safe from an earlier raid
 
             manager.EndRaid(RaidState.Died);
 
             Assert.AreEqual(RaidState.Died, manager.State);
             Assert.AreEqual(0, inventory.Inventory.UsedSlots);
-            Assert.AreEqual(3, SessionStash.Storage.CountOf(scrap));
-            Assert.AreEqual(0, SessionStash.Storage.CountOf(watch));
+            Assert.AreEqual(3, GameSession.Current.Storage.CountOf(scrap));
+            Assert.AreEqual(0, GameSession.Current.Storage.CountOf(watch));
             Assert.AreEqual(2, manager.Result.Items.Count);   // reported as lost
         }
 
@@ -95,7 +96,7 @@ namespace Dustline.Tests
 
             Assert.AreEqual(1, ended);
             Assert.AreEqual(RaidState.Extracted, manager.State);
-            Assert.AreEqual(7, SessionStash.Storage.CountOf(scrap));
+            Assert.AreEqual(7, GameSession.Current.Storage.CountOf(scrap));
         }
 
         [Test]

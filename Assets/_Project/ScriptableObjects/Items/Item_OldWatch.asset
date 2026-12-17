@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abd2259207c26e84883a2a3b491ec19e, type: 3}
   m_Name: Item_OldWatch
   m_EditorClassIdentifier: Dustline::Dustline.Loot.ItemDefinition
+  id: old_watch
   displayName: Old Watch
   category: 2
   rarity: 2
   maxStack: 1
+  sellValue: 40

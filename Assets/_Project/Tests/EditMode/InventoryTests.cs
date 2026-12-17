@@ -152,18 +152,55 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void SessionStash_DepositKeepsItemsAndReportsOverflow()
+        public void Remove_TakesFromLastStacksFirstAndReportsRemoved()
         {
-            SessionStash.Reset();
+            var inventory = new Inventory(4);
+            inventory.Add(scrap, 7);   // 5 + 2
 
-            int lost = SessionStash.Deposit(new[] { new ItemStack(scrap, 6), new ItemStack(watch, 1) });
+            int removed = inventory.Remove(scrap, 3);
 
-            Assert.AreEqual(0, lost);
-            Assert.AreEqual(6, SessionStash.Storage.CountOf(scrap));
-            Assert.AreEqual(1, SessionStash.Storage.CountOf(watch));
+            Assert.AreEqual(3, removed);
+            Assert.AreEqual(4, inventory.CountOf(scrap));
+            Assert.AreEqual(1, inventory.UsedSlots);   // the 2-stack is gone, 1 more came from the 5-stack
+            Assert.AreEqual(4, inventory.GetSlot(0).Count);
+        }
 
-            SessionStash.Reset();
-            Assert.AreEqual(0, SessionStash.Storage.UsedSlots);
+        [Test]
+        public void Remove_MoreThanOwned_RemovesOnlyWhatExists()
+        {
+            var inventory = new Inventory(4);
+            inventory.Add(scrap, 4);
+
+            Assert.AreEqual(4, inventory.Remove(scrap, 10));
+            Assert.AreEqual(0, inventory.UsedSlots);
+        }
+
+        [Test]
+        public void Remove_UnknownItemOrNonPositive_DoesNothingAndFiresNothing()
+        {
+            var inventory = new Inventory(4);
+            inventory.Add(scrap, 4);
+            int changed = 0;
+            inventory.Changed += () => changed++;
+
+            Assert.AreEqual(0, inventory.Remove(watch, 1));
+            Assert.AreEqual(0, inventory.Remove(scrap, 0));
+            Assert.AreEqual(0, inventory.Remove(null, 1));
+            Assert.AreEqual(0, changed);
+            Assert.AreEqual(4, inventory.CountOf(scrap));
+        }
+
+        [Test]
+        public void Remove_FiresChangedOnce()
+        {
+            var inventory = new Inventory(4);
+            inventory.Add(scrap, 9);
+            int changed = 0;
+            inventory.Changed += () => changed++;
+
+            inventory.Remove(scrap, 6);
+
+            Assert.AreEqual(1, changed);
         }
     }
 }

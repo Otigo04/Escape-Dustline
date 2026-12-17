@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="BaseScreen.uss" />
+    <ui:VisualElement name="root" class="screen">
+        <ui:VisualElement name="top-bar" class="top-bar">
+            <ui:Label name="title" text="DUSTLINE" class="title" />
+            <ui:VisualElement class="spacer" />
+            <ui:VisualElement class="chip">
+                <ui:Label text="Coins" class="chip-name" />
+                <ui:Label name="coins-value" text="0" class="chip-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="chip">
+                <ui:Label text="Crystals" class="chip-name" />
+                <ui:Label name="crystals-value" text="0" class="chip-value crystals" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="content">
+            <ui:VisualElement class="panel storage-panel">
+                <ui:Label name="storage-header" text="Storage" class="panel-title" />
+                <ui:Label name="storage-empty" text="Empty. Extract loot from a raid to fill it." class="hint" />
+                <ui:ScrollView name="storage-list" class="storage-list" />
+            </ui:VisualElement>
+            <ui:VisualElement class="side">
+                <ui:Label name="message" text="" class="message" />
+                <ui:Button name="start-raid" text="Start Raid" class="button primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

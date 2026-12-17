@@ -4,6 +4,7 @@ using Dustline.Combat;
 using Dustline.Core;
 using Dustline.Loot;
 using Dustline.Player;
+using Dustline.Save;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -61,11 +62,14 @@ namespace Dustline.Raid
             State = outcome;
 
             List<ItemStack> items = playerInventory != null ? playerInventory.Inventory.TakeAll() : new List<ItemStack>();
-            int notStored = outcome == RaidState.Extracted ? SessionStash.Deposit(items) : 0;
+            int notStored = outcome == RaidState.Extracted ? GameSession.Current.DepositToStorage(items) : 0;
 
             Result = new RaidResult(outcome, items, notStored);
             FreezePlayer();
             Ended?.Invoke(Result);
+
+            // The raid result is the biggest change of progress, so save right away.
+            GameSession.Flush();
         }
 
         public void ReturnToBase() => SceneManager.LoadScene(SceneNames.Base);

@@ -1,0 +1,171 @@
+/* Base screen. Colors match the raid HUD (UiFactory). Reference resolution is 1920x1080, see PanelSettings. */
+
+.screen {
+    flex-grow: 1;
+    padding: 40px 80px;
+    background-color: rgb(24, 26, 31);
+}
+
+.top-bar {
+    flex-direction: row;
+    align-items: center;
+    height: 120px;
+}
+
+.title {
+    font-size: 84px;
+    color: rgb(235, 235, 235);
+    -unity-font-style: bold;
+}
+
+.spacer {
+    flex-grow: 1;
+}
+
+.chip {
+    flex-direction: row;
+    align-items: center;
+    margin-left: 24px;
+    padding: 10px 28px;
+    border-radius: 14px;
+    background-color: rgb(40, 44, 52);
+}
+
+.chip-name {
+    font-size: 30px;
+    color: rgb(160, 165, 175);
+    margin-right: 16px;
+}
+
+.chip-value {
+    font-size: 44px;
+    color: rgb(255, 214, 90);
+    -unity-font-style: bold;
+    min-width: 90px;
+    -unity-text-align: middle-right;
+}
+
+.chip-value.crystals {
+    color: rgb(120, 210, 255);
+}
+
+.content {
+    flex-direction: row;
+    flex-grow: 1;
+    padding-top: 20px;
+}
+
+.panel {
+    padding: 28px 32px;
+    border-radius: 20px;
+    background-color: rgb(40, 44, 52);
+}
+
+.storage-panel {
+    width: 900px;
+    flex-shrink: 0;
+}
+
+.panel-title {
+    font-size: 44px;
+    color: rgb(235, 235, 235);
+    margin-bottom: 16px;
+}
+
+.hint {
+    font-size: 32px;
+    color: rgb(160, 165, 175);
+    white-space: normal;
+}
+
+.storage-list {
+    flex-grow: 1;
+}
+
+.item-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 88px;
+    margin-bottom: 10px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background-color: rgb(52, 57, 67);
+}
+
+.item-rarity {
+    width: 10px;
+    align-self: stretch;
+    margin-right: 18px;
+    border-radius: 5px;
+}
+
+.item-name {
+    flex-grow: 1;
+    font-size: 34px;
+    color: rgb(235, 235, 235);
+}
+
+.item-count {
+    font-size: 34px;
+    color: rgb(200, 205, 215);
+    min-width: 90px;
+    -unity-text-align: middle-right;
+    margin-right: 20px;
+}
+
+.item-value {
+    font-size: 28px;
+    color: rgb(255, 214, 90);
+    min-width: 110px;
+    -unity-text-align: middle-right;
+    margin-right: 20px;
+}
+
+.button {
+    font-size: 34px;
+    color: rgb(235, 235, 235);
+    min-height: 64px;
+    margin: 0 0 0 10px;
+    padding: 6px 22px;
+    border-width: 0;
+    border-radius: 12px;
+    background-color: rgb(78, 86, 102);
+}
+
+.button:hover {
+    background-color: rgb(98, 108, 126);
+}
+
+.button:active {
+    background-color: rgb(60, 66, 80);
+}
+
+.button.primary {
+    min-height: 150px;
+    margin: 0;
+    font-size: 56px;
+    background-color: rgb(46, 140, 80);
+}
+
+.button.primary:hover {
+    background-color: rgb(58, 164, 96);
+}
+
+.button.primary:active {
+    background-color: rgb(36, 110, 62);
+}
+
+.side {
+    flex-grow: 1;
+    justify-content: flex-end;
+    padding-left: 60px;
+}
+
+.message {
+    font-size: 34px;
+    color: rgb(255, 214, 90);
+    min-height: 50px;
+    margin-bottom: 20px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}

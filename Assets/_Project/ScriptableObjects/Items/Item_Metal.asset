@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abd2259207c26e84883a2a3b491ec19e, type: 3}
   m_Name: Item_Metal
   m_EditorClassIdentifier: Dustline::Dustline.Loot.ItemDefinition
+  id: metal
   displayName: Metal
   category: 1
   rarity: 1
   maxStack: 10
+  sellValue: 5

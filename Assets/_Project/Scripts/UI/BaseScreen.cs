@@ -1,75 +1,154 @@
 using System.Collections.Generic;
-using System.Text;
 using Dustline.Core;
+using Dustline.Economy;
 using Dustline.Loot;
+using Dustline.Save;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // Minimum base screen for the vertical slice: shows the storage and starts the next raid.
-    // The real base (buildings, upgrades) comes later. Texts are English (in-game labels).
+    // Base screen built with UI Toolkit (layout in UI/Base/BaseScreen.uxml, style in BaseScreen.uss).
+    // Shows the wallet and the storage, sells loot and starts the next raid. Texts are English (in-game labels).
+    [RequireComponent(typeof(UIDocument))]
     public class BaseScreen : MonoBehaviour
     {
-        const int MaxListedStacks = 14;
+        UIDocument document;
+        GameState state;
 
-        void Start()
+        Label coinsValue;
+        Label crystalsValue;
+        Label storageHeader;
+        Label storageEmpty;
+        Label message;
+        ScrollView storageList;
+
+        void Awake()
         {
+            document = GetComponent<UIDocument>();
+
+            // UI Toolkit needs an EventSystem with the Input System module to receive touch and mouse.
             UiFactory.EnsureEventSystem();
-
-            Canvas canvas = UiFactory.CreateCanvas("Base UI", 0);
-            canvas.transform.SetParent(transform, false);
-            Transform root = canvas.transform;
-
-            Text title = UiFactory.CreateLabel(root, "Title", "DUSTLINE", 110, TextAnchor.MiddleCenter, UiFactory.TextColor);
-            title.rectTransform.sizeDelta = new Vector2(1400f, 140f);
-            UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f));
-
-            BuildStorage(root);
-
-            Button start = UiFactory.CreateButton(root, "Start Raid", "Start Raid", new Vector2(600f, 160f), StartRaid);
-            UiFactory.Place((RectTransform)start.transform, new Vector2(1f, 0.5f), new Vector2(-140f, 0f));
         }
 
-        void BuildStorage(Transform root)
+        void OnEnable()
         {
-            Inventory storage = SessionStash.Storage;
+            VisualElement root = document.rootVisualElement;
+            coinsValue = root.Q<Label>("coins-value");
+            crystalsValue = root.Q<Label>("crystals-value");
+            storageHeader = root.Q<Label>("storage-header");
+            storageEmpty = root.Q<Label>("storage-empty");
+            message = root.Q<Label>("message");
+            storageList = root.Q<ScrollView>("storage-list");
 
-            RectTransform panel = UiFactory.CreatePanel(root, "Storage", UiFactory.PanelColor);
-            panel.sizeDelta = new Vector2(760f, 700f);
-            UiFactory.Place(panel, new Vector2(0f, 0.5f), new Vector2(100f, -40f));
+            root.Q<Button>("start-raid").clicked += StartRaid;
 
-            Text header = UiFactory.CreateLabel(panel, "Header", $"Storage  ({storage.UsedSlots} / {storage.Capacity} slots)", 44,
-                TextAnchor.UpperLeft, UiFactory.TextColor);
-            header.rectTransform.sizeDelta = new Vector2(700f, 60f);
-            UiFactory.Place(header.rectTransform, new Vector2(0f, 1f), new Vector2(30f, -24f));
-
-            Text list = UiFactory.CreateLabel(panel, "List", BuildStorageText(storage), 34, TextAnchor.UpperLeft, UiFactory.TextColor);
-            list.rectTransform.sizeDelta = new Vector2(700f, 570f);
-            UiFactory.Place(list.rectTransform, new Vector2(0f, 1f), new Vector2(30f, -100f));
+            state = GameSession.Current;
+            state.Changed += Refresh;
+            Refresh();
         }
 
-        static string BuildStorageText(Inventory storage)
+        void OnDisable()
         {
-            List<ItemStack> stacks = storage.Snapshot();
-            if (stacks.Count == 0)
-                return "Empty. Extract loot from a raid to fill it.";
+            if (state != null)
+                state.Changed -= Refresh;
 
-            var text = new StringBuilder();
-            for (int i = 0; i < stacks.Count && i < MaxListedStacks; i++)
+            state = null;
+        }
+
+        void Refresh()
+        {
+            coinsValue.text = state.Wallet.Coins.ToString();
+            crystalsValue.text = state.Wallet.Crystals.ToString();
+
+            Inventory storage = state.Storage;
+            storageHeader.text = $"Storage  ({storage.UsedSlots} / {storage.Capacity} slots)";
+
+            Vector2 scroll = storageList.scrollOffset;
+            storageList.Clear();
+
+            List<ItemRow> rows = Group(storage.Snapshot());
+            storageEmpty.style.display = rows.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+
+            foreach (ItemRow row in rows)
+                storageList.Add(CreateRow(row));
+
+            storageList.scrollOffset = scroll;
+        }
+
+        // Several stacks of one item become one row, so selling works on the item and not on a slot.
+        static List<ItemRow> Group(List<ItemStack> stacks)
+        {
+            var rows = new List<ItemRow>();
+            var indexOf = new Dictionary<ItemDefinition, int>();
+
+            foreach (ItemStack stack in stacks)
             {
-                ItemStack stack = stacks[i];
-                string hex = ColorUtility.ToHtmlStringRGB(RarityColors.Get(stack.Item.Rarity));
-                text.Append($"<color=#{hex}>{stack.Item.DisplayName}</color>  x{stack.Count}\n");
+                if (indexOf.TryGetValue(stack.Item, out int index))
+                {
+                    ItemRow existing = rows[index];
+                    existing.Count += stack.Count;
+                    rows[index] = existing;
+                }
+                else
+                {
+                    indexOf[stack.Item] = rows.Count;
+                    rows.Add(new ItemRow { Item = stack.Item, Count = stack.Count });
+                }
             }
 
-            if (stacks.Count > MaxListedStacks)
-                text.Append($"... and {stacks.Count - MaxListedStacks} more");
+            return rows;
+        }
 
-            return text.ToString();
+        VisualElement CreateRow(ItemRow row)
+        {
+            ItemDefinition item = row.Item;
+
+            var element = new VisualElement();
+            element.AddToClassList("item-row");
+
+            var rarity = new VisualElement();
+            rarity.AddToClassList("item-rarity");
+            rarity.style.backgroundColor = RarityColors.Get(item.Rarity);
+            element.Add(rarity);
+
+            var name = new Label(item.DisplayName);
+            name.AddToClassList("item-name");
+            name.style.color = RarityColors.Get(item.Rarity);
+            element.Add(name);
+
+            var count = new Label($"x{row.Count}");
+            count.AddToClassList("item-count");
+            element.Add(count);
+
+            var value = new Label($"{item.SellValue} c");
+            value.AddToClassList("item-value");
+            element.Add(value);
+
+            var sellOne = new Button(() => Sell(item, 1)) { text = "Sell 1" };
+            sellOne.AddToClassList("button");
+            element.Add(sellOne);
+
+            var sellAll = new Button(() => Sell(item, row.Count)) { text = "Sell all" };
+            sellAll.AddToClassList("button");
+            element.Add(sellAll);
+
+            return element;
+        }
+
+        void Sell(ItemDefinition item, int count)
+        {
+            int paid = state.SellFromStorage(item, count);
+            message.text = paid > 0 ? $"Sold {item.DisplayName} for {paid} coins" : string.Empty;
         }
 
         static void StartRaid() => SceneManager.LoadScene(SceneNames.Raid);
+
+        struct ItemRow
+        {
+            public ItemDefinition Item;
+            public int Count;
+        }
     }
 }

@@ -111,6 +111,33 @@ namespace Dustline.Loot
             return remaining;
         }
 
+        // Removes up to count of the item, emptying the last stacks first. Returns the amount actually removed.
+        public int Remove(ItemDefinition item, int count)
+        {
+            if (item == null || count <= 0)
+                return 0;
+
+            int remaining = count;
+            for (int i = slots.Length - 1; i >= 0 && remaining > 0; i--)
+            {
+                if (slots[i].IsEmpty || slots[i].Item != item)
+                    continue;
+
+                int taken = Mathf.Min(slots[i].Count, remaining);
+                slots[i].Count -= taken;
+                remaining -= taken;
+
+                if (slots[i].Count <= 0)
+                    slots[i] = default;
+            }
+
+            int removed = count - remaining;
+            if (removed > 0)
+                Changed?.Invoke();
+
+            return removed;
+        }
+
         // Non-empty stacks as a copy.
         public List<ItemStack> Snapshot()
         {

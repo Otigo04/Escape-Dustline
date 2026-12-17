@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+using Dustline.Loot;
+using UnityEngine;
+
+namespace Dustline.Save
+{
+    // The one place that holds the running game state. Loads it on first use, saves it when it changes.
+    // Saving is delayed a little so a burst of changes becomes one write. Pause and quit flush it right away.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public static class GameSession
+    {
+        const float SaveDelaySeconds = 1f;
+
+        static GameState current;
+        static SaveService service;
+        static bool dirty;
+        static float dirtySince;
+
+        public static GameState Current
+        {
+            get
+            {
+                if (current == null)
+                    LoadFromDisk();
+                return current;
+            }
+        }
+
+        public static bool IsDirty => dirty;
+
+        // Uses the given state. Without a service nothing is written to disk (tests, throwaway sessions).
+        public static void Use(GameState state, SaveService saveService = null)
+        {
+            Detach();
+            current = state;
+            service = saveService;
+            dirty = false;
+
+            if (current != null)
+                current.Changed += MarkDirty;
+        }
+
+        public static void MarkDirty()
+        {
+            if (service == null || dirty)
+                return;
+
+            dirty = true;
+            dirtySince = Time.unscaledTime;
+        }
+
+        // Writes now if there is something to write.
+        public static void Flush()
+        {
+            if (!dirty || service == null || current == null)
+                return;
+
+            try
+            {
+                service.Write(current.ToSaveData());
+                dirty = false;
+            }
+            catch (Exception exception)
+            {
+                // Keep the flag, the next flush tries again.
+                Debug.LogError($"Saving failed: {exception.Message}");
+            }
+        }
+
+        public static void FlushIfDue()
+        {
+            if (dirty && Time.unscaledTime - dirtySince >= SaveDelaySeconds)
+                Flush();
+        }
+
+        // Without a domain reload (fast enter play mode) statics survive between play sessions, so start clean.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetOnPlay() => Reset();
+
+        // Forgets everything. The next access loads from disk again.
+        public static void Reset()
+        {
+            Detach();
+            current = null;
+            service = null;
+            dirty = false;
+        }
+
+        static void Detach()
+        {
+            if (current != null)
+                current.Changed -= MarkDirty;
+        }
+
+        static void LoadFromDisk()
+        {
+            var diskService = new SaveService(Application.persistentDataPath);
+            var catalog = Resources.Load<ItemCatalog>("ItemCatalog");
+            SaveData data = diskService.Load(out string warning);
+
+            if (warning != null)
+                Debug.LogWarning(warning);
+
+            if (catalog == null)
+            {
+                // Without the catalog every item would count as unknown and be lost on the next save.
+                Debug.LogError("Resources/ItemCatalog is missing. The game runs without saving so the save file stays untouched.");
+                Use(data != null ? GameState.FromSaveData(data, null) : GameState.CreateNew());
+                return;
+            }
+
+            var problems = new List<string>();
+            GameState state = data != null ? GameState.FromSaveData(data, catalog, problems) : GameState.CreateNew();
+            foreach (string problem in problems)
+                Debug.LogWarning(problem);
+
+            Use(state, diskService);
+
+            // A new game gets its file right away, so a crash before the first change does not lose the start.
+            if (data == null)
+                MarkDirty();
+        }
+    }
+}
