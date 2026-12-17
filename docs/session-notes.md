@@ -59,11 +59,8 @@ Beim Lesen aufgefallen, von Orhan geklärt (2026-12-17):
 Weiter offen:
 
 - [ ] Mindestversionen Android 10 / iOS 16 gegen Unity-6.7-Support-Matrix prüfen (vor Release)
-- [ ] `.DS_Store` und `.vscode/` sind nicht in `.gitignore`. Ergänzen? (Nicht ohne Auftrag geändert.)
 - [ ] Android- und iOS-Modul im Unity Hub für 6000.7.0f1 installieren (Orhan).
-- [ ] Bildschirmausrichtung: Querformat, Hochformat oder beides? GDD sagt dazu nichts. Aktuell Unity-Standard (automatisch drehen).
 - [ ] Company-Name und Bundle-ID (z. B. `com.<name>.dustline`) festlegen. Aktuell Vorlagenwert "Unity Technologies" in den PlayerSettings, sollte vor dem ersten Build ersetzt werden.
-- [ ] Kamera-Perspektive im Raid (Top-down, isometrisch, Third-Person)? GDD sagt nur "stilisiertes 3D".
 - [ ] Ordnerstruktur unter `Assets/` und Namespaces festlegen (Vorschlag siehe "Nächster Schritt").
 
 ## Getroffene Entscheidungen
@@ -77,13 +74,16 @@ Weiter offen:
 - Versicherung per Premium-Währung, darf nie Pay-to-Win sein.
 - Tablets werden unterstützt, UI skaliert.
 - Dokumente auf Deutsch, In-Game-Labels auf Englisch.
+- Bildschirmausrichtung: Querformat (Orhan, 2026-12-17). Noch in den PlayerSettings zu setzen.
+- Kamera: isometrisch (Orhan, 2026-12-17). Gilt als Annahme für Raid und Basis, bei Bedarf später trennen.
+- `.gitignore` um `.DS_Store` und `.vscode/` ergänzt.
 - Render Pipeline: URP (Standard für Mobile, Vorlage enthält schon Mobile- und PC-Renderer-Assets).
 - Input: neues Input System (Package `com.unity.inputsystem`), passt zu Stick-Steuerung.
 - Unity-Version: 6000.7.0f1, bestätigt durch Orhan. Serialisierung: Force Text, Meta-Dateien sichtbar.
 
 ## Nächster Schritt
 
-1. Orhan nimmt den Unity-Commit ab. Danach Push.
+1. Unity-Commit ist abgenommen und gepusht.
 2. Orhan installiert Android- und iOS-Support im Unity Hub und beantwortet die offenen Punkte zu Ausrichtung, Company/Bundle-ID und Kamera.
 3. Dann Grundgerüst: Ordnerstruktur (Vorschlag: `Assets/_Project/{Scripts,Art,Prefabs,Scenes,ScriptableObjects,UI,Audio}`), Assembly Definitions, Szenen `Boot`, `Base`, `Raid`, Mobile-Player-Settings (Ausrichtung, Bundle-ID, Min-API 29 / iOS 16, IL2CPP, ARM64), Quality-Einstellungen für Mobile.
 4. Danach erste Spielmechanik, voraussichtlich Spieler-Bewegung mit virtuellem Stick, als eigener Abschnitt.
