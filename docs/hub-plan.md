@@ -81,3 +81,26 @@ Bewusst noch offen oder vereinfacht:
 - Gebäude haben einen festen Stand (keine Drehung), weil die offene Seite zur Kamera zeigt.
 - Upgrades mit Bauzeit (B5) und Versicherung gibt es noch nicht.
 
+
+## Verfeinerungsrunde (2026-12-17)
+
+Auftrag von Orhan: sauberere Low-Poly-Optik, Drag-Scrolling, Icon-Ablauf, näher gezoomte Kamera, Icons auf Knöpfen, schönerer Charakter, mehr Animation, größere Items, schönere UIs.
+
+| Punkt | Stand |
+|---|---|
+| Kamera | Laufmodus `followSize` 3,5 (vorher 7,5), Raid-Kamera 6,5 |
+| Drag-Scrolling | `DragScroll` (nur Maus, Schwelle 9 px, Trägheit, begrenzt) in Fenstern und Shop-Leiste. Touch nutzt das Scrollen von UI Toolkit |
+| Charakter v2 | Chibi-Modell mit Knien, Ellbogen, Augen (Blinzeln), Haarschalen, Hüten, Rucksäcken. Neue Animation: Gehzyklus mit Knie und Ellbogen, Torso-Drehung, Kurvenneigung, Zielhaltung, Rückstoß, Zusammenzucken, Atmung, Nachschwingen von Haar und Hut, Squash and Stretch |
+| Items und Gebäude | Neu exportiert mit Kantenglättung (`mesh_smooth_type='EDGE'`), mehr Bevel-Segmente, Abzugsbügel und Details an Waffen. Loot-Modelle in der Welt 2,6-fach |
+| Icons | Orhan legt Bilder in `Icon Dump/ErstellteIcons/`. `python tools/import_icons.py` schneidet zu, benennt um und legt sie nach `Resources/Icons` bzw. `UI/Icons`. Vollständige Liste: `Icon Dump/Anforderungen/ICON-LISTE.md` |
+| UI-Haut | `tools/make_ui_skin.py` erzeugt 9-Slice-Texturen nach `Resources/UI`. `HubScreen.uss` (Block "Skin") nutzt sie. Eigene KI-Bilder aus `Icon Dump/ui/` ersetzen sie 1:1 (siehe `UI-ANFORDERUNGEN.md`) |
+| Knopf-Icons | `UiKit.Btn()` setzt automatisch ein Icon, wenn der Text in der Tabelle `ButtonIcons` steht und die Datei `Resources/Icons/<name>.png` existiert |
+
+Noch offen aus dieser Runde:
+
+- Gebäude sollen später gebaut werden müssen (nicht von Anfang an da). Zum Testen bleibt der Start wie er ist. Gehört zu B5.
+- Mehr Icons, sobald Orhan sie liefert (Tabs, Slots, Statistik, Seltenheit, NPC-Porträts, Aktionen).
+- Dächer ausblenden, wenn der Spieler dahinter steht.
+- Kein Test auf echtem Gerät.
+
+Hinweis zur Arbeit mit Unity: Offene Szenen nie auf der Platte per Skript ändern, Unity zeigt sonst den Dialog "scene modified externally" und blockiert die MCP-Verbindung. Szenen über `script_eval` ändern und speichern.
