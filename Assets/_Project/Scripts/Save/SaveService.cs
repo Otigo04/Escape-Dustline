@@ -127,6 +127,8 @@ namespace Dustline.Save
         static void Migrate(SaveData data)
         {
             data.storage ??= new System.Collections.Generic.List<SavedStack>();
+            data.placed ??= new System.Collections.Generic.List<BaseBuilding.PlacedObject>();
+            data.ownedDecorations ??= new System.Collections.Generic.List<SavedDecoration>();
             data.version = SaveData.CurrentVersion;
         }
 

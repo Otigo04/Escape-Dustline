@@ -17,6 +17,10 @@ namespace Dustline.Save
         public int crystals;
         public List<SavedStack> storage = new List<SavedStack>();
 
+        // Base layout. Added after version 1 shipped to testers; a file without them just gets the start layout.
+        public List<BaseBuilding.PlacedObject> placed = new List<BaseBuilding.PlacedObject>();
+        public List<SavedDecoration> ownedDecorations = new List<SavedDecoration>();
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 
@@ -24,6 +28,13 @@ namespace Dustline.Save
     public class SavedStack
     {
         public string itemId;
+        public int count;
+    }
+
+    [Serializable]
+    public class SavedDecoration
+    {
+        public string definitionId;
         public int count;
     }
 }

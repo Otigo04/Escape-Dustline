@@ -58,17 +58,42 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void CreateStartLayout_OverlappingDefaults_SkipTheSecondOneInsteadOfThrowing()
+        public void CreateStartLayout_OverlappingDefaults_MovesTheSecondBuildingToTheNearestFreeSpot()
         {
-            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("could not be placed"));
             var clash = BuildingDefinition.CreateRuntime("clash", "Clash", 2, 2, 3, 3);   // inside the forge
             PlaceableCatalog bad = PlaceableCatalog.CreateRuntime(new[] { forge, clash }, null);
 
             BaseLayout layout = bad.CreateStartLayout();
 
-            Assert.AreEqual(1, layout.Objects.Count);
+            Assert.AreEqual(2, layout.Objects.Count);
+            Assert.AreEqual(1, layout.PlacedCount("clash"));
             Object.DestroyImmediate(bad);
             Object.DestroyImmediate(clash);
+        }
+
+        [Test]
+        public void EnsureBuildings_NoRoomAnywhere_WarnsInsteadOfThrowing()
+        {
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("no room"));
+            var layout = new BaseLayout(4, 4, catalog);   // the 4 x 4 forge fills it
+
+            catalog.EnsureBuildings(layout);
+
+            Assert.AreEqual(1, layout.Objects.Count);
+            Assert.AreEqual("forge", layout.Objects[0].definitionId);
+        }
+
+        [Test]
+        public void EnsureBuildings_LeavesPlacedBuildingsWhereTheyAre()
+        {
+            BaseLayout layout = catalog.CreateStartLayout();
+            PlacedObject movedForge = layout.Objects[0];
+            layout.TryMove(movedForge.uid, 0, 12);
+
+            catalog.EnsureBuildings(layout);
+
+            Assert.AreEqual(2, layout.Objects.Count);
+            Assert.AreEqual(12, movedForge.z);
         }
 
         [Test]

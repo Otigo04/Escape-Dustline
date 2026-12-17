@@ -49,18 +49,28 @@ namespace Dustline.BaseBuilding
         public BaseLayout CreateStartLayout(int width = DefaultPlotWidth, int depth = DefaultPlotDepth)
         {
             var layout = new BaseLayout(width, depth, this);
+            EnsureBuildings(layout);
+            return layout;
+        }
 
+        // Places every building that is not on the plot yet: on its default cell, or on the free spot closest to it.
+        // Used for new games and to repair saves that miss a building.
+        public void EnsureBuildings(BaseLayout layout)
+        {
             foreach (BuildingDefinition building in buildings)
             {
-                if (building == null)
+                if (building == null || layout.PlacedCount(building.Id) > 0)
                     continue;
 
                 PlacementResult result = layout.TryPlace(building.Id, building.DefaultX, building.DefaultZ, building.DefaultRotation, out _);
-                if (result != PlacementResult.Ok)
-                    Debug.LogWarning($"Start layout: '{building.Id}' could not be placed ({result}). Check its default cell.", building);
-            }
+                if (result == PlacementResult.Ok)
+                    continue;
 
-            return layout;
+                if (layout.TryFindFreeSpot(building.Id, building.DefaultRotation, building.DefaultX, building.DefaultZ, out int x, out int z))
+                    layout.TryPlace(building.Id, x, z, building.DefaultRotation, out _);
+                else
+                    Debug.LogWarning($"Base layout: there is no room for '{building.Id}' on the plot.", building);
+            }
         }
 
         Dictionary<string, PlaceableDefinition> BuildLookup()

@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Dustline.BaseBuilding;
 using Dustline.Economy;
 using Dustline.Loot;
 using Dustline.Save;
 using NUnit.Framework;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Dustline.Tests
 {
@@ -70,7 +72,7 @@ namespace Dustline.Tests
             data.storage.Add(new SavedStack { itemId = "removed_item", count = 2 });
             var problems = new List<string>();
 
-            GameState state = GameState.FromSaveData(data, catalog, problems);
+            GameState state = GameState.FromSaveData(data, catalog, null, problems);
 
             Assert.AreEqual(3, state.Storage.CountOf(scrap));
             Assert.AreEqual(1, state.Storage.UsedSlots);
@@ -194,6 +196,86 @@ namespace Dustline.Tests
 
             Assert.IsFalse(GameSession.IsDirty);
             Assert.AreEqual(2, GameSession.Current.Wallet.Coins);
+        }
+
+        // ----- Base layout in the save -----
+
+        PlaceableCatalog MakePlaceables(out BuildingDefinition forge, out DecorationDefinition crate)
+        {
+            forge = BuildingDefinition.CreateRuntime("forge", "Forge", 4, 4, 2, 2);
+            crate = DecorationDefinition.CreateRuntime("crate", "Crate", 1, 1);
+            return PlaceableCatalog.CreateRuntime(new[] { forge }, new[] { crate });
+        }
+
+        [Test]
+        public void Layout_SurvivesSaveRoundTrip_IncludingOwnedDecorations()
+        {
+            PlaceableCatalog placeables = MakePlaceables(out BuildingDefinition forge, out DecorationDefinition crate);
+            try
+            {
+                GameState state = GameState.CreateNew(placeables);
+                state.Layout.AddOwned("crate", 3);
+                state.Layout.TryPlace("crate", 10, 10, 0, out PlacedObject placedCrate);
+                state.Layout.TryMove(state.Layout.Objects[0].uid, 5, 6);
+
+                GameState copy = GameState.FromSaveData(state.ToSaveData(), catalog, placeables);
+
+                Assert.AreEqual(2, copy.Layout.Objects.Count);
+                Assert.AreEqual(5, copy.Layout.Find(state.Layout.Objects[0].uid).x);
+                Assert.AreEqual(6, copy.Layout.Find(state.Layout.Objects[0].uid).z);
+                Assert.AreEqual(3, copy.Layout.OwnedCount("crate"));
+                Assert.AreEqual(2, copy.Layout.AvailableCount("crate"));
+                Assert.IsNotNull(copy.Layout.Find(placedCrate.uid));
+            }
+            finally
+            {
+                Object.DestroyImmediate(placeables);
+                Object.DestroyImmediate(forge);
+                Object.DestroyImmediate(crate);
+            }
+        }
+
+        [Test]
+        public void FromSaveData_FileWithoutLayout_GetsTheStartBuildings()
+        {
+            PlaceableCatalog placeables = MakePlaceables(out BuildingDefinition forge, out DecorationDefinition crate);
+            try
+            {
+                SaveData oldFile = SaveData.CreateEmpty();   // like a save written before the layout existed
+                oldFile.coins = 77;
+
+                GameState state = GameState.FromSaveData(oldFile, catalog, placeables);
+
+                Assert.AreEqual(77, state.Wallet.Coins);
+                Assert.AreEqual(1, state.Layout.PlacedCount("forge"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(placeables);
+                Object.DestroyImmediate(forge);
+                Object.DestroyImmediate(crate);
+            }
+        }
+
+        [Test]
+        public void LayoutChange_MarksTheSessionDirty()
+        {
+            PlaceableCatalog placeables = MakePlaceables(out BuildingDefinition forge, out DecorationDefinition crate);
+            try
+            {
+                GameSession.Use(GameState.CreateNew(placeables), new SaveService(directory));
+
+                GameSession.Current.Layout.AddOwned("crate", 1);
+
+                Assert.IsTrue(GameSession.IsDirty);
+            }
+            finally
+            {
+                GameSession.Reset();
+                Object.DestroyImmediate(placeables);
+                Object.DestroyImmediate(forge);
+                Object.DestroyImmediate(crate);
+            }
         }
     }
 }

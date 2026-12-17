@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Dustline.BaseBuilding;
 using Dustline.Loot;
 using UnityEngine;
 
@@ -97,21 +98,22 @@ namespace Dustline.Save
         {
             var diskService = new SaveService(Application.persistentDataPath);
             var catalog = Resources.Load<ItemCatalog>("ItemCatalog");
+            var placeables = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
             SaveData data = diskService.Load(out string warning);
 
             if (warning != null)
                 Debug.LogWarning(warning);
 
-            if (catalog == null)
+            if (catalog == null || placeables == null)
             {
-                // Without the catalog every item would count as unknown and be lost on the next save.
-                Debug.LogError("Resources/ItemCatalog is missing. The game runs without saving so the save file stays untouched.");
-                Use(data != null ? GameState.FromSaveData(data, null) : GameState.CreateNew());
+                // Without the catalogs every item or object would count as unknown and be lost on the next save.
+                Debug.LogError("Resources/ItemCatalog or Resources/PlaceableCatalog is missing. The game runs without saving so the save file stays untouched.");
+                Use(data != null ? GameState.FromSaveData(data, catalog, placeables) : GameState.CreateNew(placeables));
                 return;
             }
 
             var problems = new List<string>();
-            GameState state = data != null ? GameState.FromSaveData(data, catalog, problems) : GameState.CreateNew();
+            GameState state = data != null ? GameState.FromSaveData(data, catalog, placeables, problems) : GameState.CreateNew(placeables);
             foreach (string problem in problems)
                 Debug.LogWarning(problem);
 
