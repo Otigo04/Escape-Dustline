@@ -9,13 +9,17 @@ namespace Dustline.Player
     public class PlayerController : MonoBehaviour
     {
         [SerializeField] float moveSpeed = 5f;
-        [SerializeField] float turnSpeed = 720f;
+        [SerializeField] float turnSpeed = 540f;
+        [SerializeField] float acceleration = 35f;
+        [SerializeField] float deceleration = 45f;
+        [SerializeField] float inputDeadzone = 0.1f;
 
         CharacterController controller;
         Transform viewCamera;
         InputAction move;
         DodgeAbility dodge;
         float verticalVelocity;
+        Vector3 horizontalVelocity;
 
         // World-space input direction of the last frame, zero when idle.
         public Vector3 MoveDirection { get; private set; }
@@ -55,6 +59,8 @@ namespace Dustline.Player
             }
 
             Vector2 input = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
+            if (input.magnitude < inputDeadzone)
+                input = Vector2.zero;
 
             Vector3 forward = Vector3.ProjectOnPlane(viewCamera.forward, Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
@@ -62,11 +68,19 @@ namespace Dustline.Player
             MoveDirection = direction;
 
             if (dodge != null && dodge.IsDodging)
+            {
+                horizontalVelocity = Vector3.zero;
                 return;
+            }
 
             verticalVelocity = controller.isGrounded ? -1f : verticalVelocity + Physics.gravity.y * Time.deltaTime;
 
-            controller.Move((direction * moveSpeed + Vector3.up * verticalVelocity) * Time.deltaTime);
+            // Accelerate towards the target velocity, brake faster than we accelerate for a precise stop.
+            Vector3 targetVelocity = direction * moveSpeed;
+            float rate = targetVelocity.sqrMagnitude > horizontalVelocity.sqrMagnitude ? acceleration : deceleration;
+            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, rate * Time.deltaTime);
+
+            controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
 
             if (direction.sqrMagnitude > 0.0001f)
             {

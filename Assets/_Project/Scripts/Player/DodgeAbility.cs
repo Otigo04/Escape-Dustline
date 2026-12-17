@@ -12,7 +12,7 @@ namespace Dustline.Player
         [SerializeField] float duration = 0.6f;
         [SerializeField] float invulnerableDuration = 0.3f;
         [SerializeField] float cooldown = 3f;
-        [SerializeField] float dodgeSpeed = 9f;
+        [SerializeField] float dodgeSpeed = 6f;
 
         CharacterController controller;
         PlayerController player;

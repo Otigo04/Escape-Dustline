@@ -15,7 +15,7 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 - Unity-Projekt ist aufgesetzt: Editor 6000.7.0f1, Universal Render Pipeline (Vorlage "URP Blank"), Input System, Produktname "Dustline". Projektwurzel = Repo-Wurzel (`Assets/`, `Packages/`, `ProjectSettings/` neben `docs/`).
 - Das Projekt lässt sich headless öffnen und importieren (ohne Fehler). Es gibt noch keinen eigenen Code und keine eigene Szene (nur `SampleScene` aus der Vorlage).
 - Auf dem Mac ist für 6000.7.0f1 nur das Modul "Mac Standalone" installiert. **Android- und iOS-Build-Support fehlen.** Installation über Unity Hub nötig, bevor ein Mobile-Build möglich ist.
-- Remote `main` ist bis Commit `22946ac` gepusht. Lokal liegen 8 Commits ohne Push (siehe `git log origin/main..`).
+- Remote `main` ist bis Commit `22946ac` gepusht. Alle Commits bis Dodge sind gepusht (`5e591db`). Danach lokal: Feintuning von Steuerung, Dodge und Kamera.
 - Die Unity-AI-Packages `com.unity.ai.assistant` und `com.unity.ai.inference` hat Orhan über das Banner im Editor selbst installiert. Sie sind im Repo, für die CLI-Steuerung aber nicht nötig.
 - Editor-Steuerung: Package `com.unity.pipeline` 1.1.0 ist installiert. Die Unity-CLI (`~/.unity/bin/unity`, 1.0.0-beta.13, eingeloggt) steuert den offenen Editor (`unity status`, `unity list`, `unity command ...`, `unity recompile`, `unity test`). Das alte Unity-MCP (`com.unity.ai.assistant`) ist laut Unity veraltet und wurde nicht übernommen.
 - PlayerSettings (Mobile) gesetzt: Company `Otigo`, Bundle-ID `com.otigo.dustline` (Android und iOS), nur Querformat, Android Min-API 29 / Target automatisch / IL2CPP / ARM64, iOS Min 16.0 / IL2CPP. Aktives Build-Target ist weiterhin StandaloneOSX, weil Android/iOS-Module fehlen.
@@ -23,6 +23,7 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 - `Boot` lädt per `BootLoader` die Szene `Base` (im Play Mode geprüft). Von `Base` gibt es noch keinen Weg nach `Raid`. Zum Testen `Raid` direkt öffnen.
 - Dodge in `Raid`: `DodgeAbility` mit GDD-Werten (0,6 s Bewegung, 0,3 s unverwundbar, 3 s Abklingzeit). Eingabe: Leertaste, Gamepad Süd, Button unten rechts. Im Play Mode per simulierter Taste gemessen: 0,30 s unverwundbar, 0,60 s Bewegung, 5,4 m Strecke, zweiter Druck während der Abklingzeit wird ignoriert. Ablauf der Abklingzeit selbst nicht separat getestet. `IsInvulnerable` ist bereit, es gibt aber noch kein Lebenspunkte-System, das es abfragt.
 - Code: `Assets/_Project/Scripts/` mit Assembly Definition `Dustline` (Namespace `Dustline`), `Player/PlayerController.cs`, `Camera/IsometricFollowCamera.cs`.
+- Feintuning nach Orhans Test: Kamera steiler und näher am Boden wie bei Escape from Duckov (Pitch 50°, Yaw 45°, Höhe 11,5 bleibt, Position (-6,85 / 11,547 / -6,85)). Steuerung geglättet: Beschleunigung 35 m/s², Bremsen 45 m/s², Totzone 0,1, Drehung 540°/s. Gemessen: 0 auf 5 m/s in ca. 0,15 s, Bremsweg ca. 0,25 m.
 - Szenen `Raid` und `Base` haben je eine orthografische isometrische Kamera (Größe 8, Pitch 35,264°, Yaw 45°, Position (-11,547 / 11,547 / -11,547)), ein Directional Light mit weichen Schatten und eine Plane `Ground (Placeholder)` (40 x 40). Kamera per Game-View-Capture mit einem temporären Würfel geprüft. `Boot` ist weiter leer.
 - Struktur: `Assets/_Project/{Scripts,Art,Prefabs,Scenes,ScriptableObjects,UI,Audio}`. Szenen `Boot`, `Base`, `Raid` (leer, ohne Kamera und Licht) sind in dieser Reihenfolge im Build. `Assets/Scenes/SampleScene` aus der Vorlage liegt noch im Projekt, ist aber nicht im Build.
 
@@ -76,7 +77,7 @@ Weiter offen:
 
 ## Getroffene Entscheidungen
 
-- Annahmen beim Dodge (bitte bestätigen): Ausweichgeschwindigkeit 9 m/s (ca. 5,4 m Strecke), Abklingzeit zählt ab Start des Ausweichens, Richtung = Eingaberichtung, ohne Eingabe Blickrichtung.
+- Dodge ist ein leichter Dodge (Orhan): Geschwindigkeit 6 m/s, ca. 3,6 m Strecke. Annahmen (noch zu bestätigen): Abklingzeit zählt ab Start des Ausweichens, Richtung = Eingaberichtung, ohne Eingabe Blickrichtung.
 - Setting Post-Apokalypse, Stimmung ernst.
 - Maps: Valeria Village (leicht), Tungelheim Suburbs (mittel), Tungelheim Industrial Zone (schwer). Bosse an festen Stellen.
 - Gegnertypen: 3 Ranged, 1 Tank, 1 Melee, 1 Explosive.
