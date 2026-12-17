@@ -18,6 +18,7 @@ namespace Dustline.Player
         Transform viewCamera;
         InputAction move;
         DodgeAbility dodge;
+        PlayerWeapon weapon;
         float verticalVelocity;
         Vector3 horizontalVelocity;
 
@@ -28,6 +29,7 @@ namespace Dustline.Player
         {
             controller = GetComponent<CharacterController>();
             dodge = GetComponent<DodgeAbility>();
+            weapon = GetComponent<PlayerWeapon>();
 
             move = new InputAction("Move", InputActionType.Value);
             move.AddCompositeBinding("2DVector")
@@ -82,7 +84,9 @@ namespace Dustline.Player
 
             controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
 
-            if (direction.sqrMagnitude > 0.0001f)
+            // While aiming, the weapon decides where the body looks (twin-stick).
+            bool aiming = weapon != null && weapon.IsAiming;
+            if (!aiming && direction.sqrMagnitude > 0.0001f)
             {
                 Quaternion target = Quaternion.LookRotation(direction, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);

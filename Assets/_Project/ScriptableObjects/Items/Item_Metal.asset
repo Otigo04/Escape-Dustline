@@ -16,5 +16,12 @@ MonoBehaviour:
   displayName: Metal
   category: 1
   rarity: 1
-  maxStack: 10
+  maxStack: 50
   sellValue: 5
+  description: Solid plates and pipes. Needed for weapons and armor.
+  buyPrice: 0
+  equipSlot: 0
+  weapon: {fileID: 0}
+  healAmount: 0
+  damageReduction: 0
+  worldModel: {fileID: 0}

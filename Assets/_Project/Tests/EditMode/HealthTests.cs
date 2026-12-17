@@ -45,6 +45,19 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void DamageTakenMultiplier_ScalesDamage_AndIsClamped()
+        {
+            health.DamageTakenMultiplier = 0.5f;
+            health.TakeDamage(FromPlayer(30f));
+            Assert.AreEqual(85f, health.Current, 0.0001f);
+
+            health.DamageTakenMultiplier = 5f;
+            Assert.AreEqual(1f, health.DamageTakenMultiplier);
+            health.DamageTakenMultiplier = -1f;
+            Assert.AreEqual(0f, health.DamageTakenMultiplier);
+        }
+
+        [Test]
         public void TakeDamage_SameTeam_IsIgnored()
         {
             bool applied = health.TakeDamage(new DamageInfo(30f, Team.Enemy));

@@ -16,5 +16,12 @@ MonoBehaviour:
   displayName: Scrap
   category: 1
   rarity: 0
-  maxStack: 20
+  maxStack: 50
   sellValue: 2
+  description: Bent metal and broken parts. Useful for almost everything.
+  buyPrice: 0
+  equipSlot: 0
+  weapon: {fileID: 0}
+  healAmount: 0
+  damageReduction: 0
+  worldModel: {fileID: 0}

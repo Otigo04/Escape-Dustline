@@ -1,95 +1,198 @@
+using System;
 using Dustline.Combat;
+using Dustline.Save;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 namespace Dustline.Player
 {
-    // Auto-aim weapon: shoots at the nearest living enemy in range, no aiming input needed (GDD).
-    // Does not fire while dodging. Line of sight is not checked yet, the slice map has no walls.
+    // Twin-stick weapon: you aim and shoot yourself (Orhan, 2026-12-17, replaces the auto-aim from the GDD).
+    // Right stick: pushing it aims, and as long as it is pushed the weapon fires. Gamepad right stick and the
+    // on-screen right stick share the same binding. On PC the mouse aims and the left button fires.
+    // The weapon comes from the equipment in the save. The serialized weapon is the fallback (tests, empty save).
     [RequireComponent(typeof(Health))]
     public class PlayerWeapon : MonoBehaviour
     {
+        const float AimDeadzone = 0.25f;
+
         [SerializeField] WeaponDefinition weapon;
         [SerializeField] float muzzleHeight = 0.3f;
         [SerializeField] float muzzleForward = 0.6f;
+        [SerializeField] float aimTurnSpeed = 1080f;
+        [SerializeField] Material aimLineMaterial;
 
         Health health;
         DodgeAbility dodge;
+        InputAction aim;
+        Camera viewCamera;
+        Transform aimLine;
         float nextFireTime;
+        Vector3 aimDirection = Vector3.forward;
 
         public WeaponDefinition Weapon => weapon;
 
-        // The enemy the weapon is currently aiming at, or null.
-        public Health Target { get; private set; }
+        // True while the player pushes the aim stick or holds the mouse button.
+        public bool IsAiming { get; private set; }
+
+        // World direction of the aim on the ground plane. Keeps the last value when not aiming.
+        public Vector3 AimDirection => aimDirection;
+
+        public event Action Fired;
 
         void Awake()
         {
             health = GetComponent<Health>();
             dodge = GetComponent<DodgeAbility>();
+
+            aim = new InputAction("Aim", InputActionType.Value);
+            aim.AddBinding("<Gamepad>/rightStick");
+
+            aimDirection = transform.forward;
+            CreateAimLine();
         }
 
-        void OnDisable() => Target = null;
+        void Start()
+        {
+            // Equipped weapon wins over the scene's fallback.
+            GameState state = GameSession.Current;
+            WeaponDefinition equipped = state?.Equipment.Weapon;
+            if (equipped != null)
+                weapon = equipped;
+
+            // Armor lowers the damage the player takes.
+            if (state != null)
+                health.DamageTakenMultiplier = 1f - state.Equipment.DamageReduction;
+        }
+
+        void OnEnable() => aim.Enable();
+
+        void OnDisable()
+        {
+            aim.Disable();
+            IsAiming = false;
+            if (aimLine != null)
+                aimLine.gameObject.SetActive(false);
+        }
+
+        void OnDestroy() => aim.Dispose();
 
         void Update()
         {
             if (weapon == null || health.IsDead)
             {
-                Target = null;
+                IsAiming = false;
+                UpdateAimLine();
                 return;
             }
 
-            Target = FindTarget();
-            if (Target == null)
-                return;
+            IsAiming = TryReadAim(out Vector3 direction);
+            if (IsAiming)
+            {
+                aimDirection = direction;
+                Quaternion target = Quaternion.LookRotation(direction, Vector3.up);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, aimTurnSpeed * Time.deltaTime);
+            }
 
-            if (dodge != null && dodge.IsDodging)
+            UpdateAimLine();
+
+            if (!IsAiming || (dodge != null && dodge.IsDodging))
                 return;
 
             if (Time.time < nextFireTime)
                 return;
 
-            Fire(Target);
+            Fire(direction);
             nextFireTime = Time.time + weapon.FireInterval;
         }
 
-        Health FindTarget()
+        bool TryReadAim(out Vector3 direction)
         {
-            Health best = null;
-            float bestSqr = weapon.Range * weapon.Range;
-            Vector3 position = transform.position;
-
-            var all = Health.Active;
-            for (int i = 0; i < all.Count; i++)
+            direction = default;
+            if (viewCamera == null)
             {
-                Health candidate = all[i];
-                if (candidate.Team == health.Team || candidate.IsDead)
-                    continue;
-
-                Vector3 offset = candidate.transform.position - position;
-                offset.y = 0f;
-                float sqr = offset.sqrMagnitude;
-                if (sqr > bestSqr)
-                    continue;
-
-                bestSqr = sqr;
-                best = candidate;
+                viewCamera = Camera.main;
+                if (viewCamera == null)
+                    return false;
             }
 
-            return best;
+            // Stick first. The vector is turned the same way as the movement stick: "up" is away from the camera.
+            Vector2 stick = aim.ReadValue<Vector2>();
+            if (stick.magnitude >= AimDeadzone)
+            {
+                Vector3 forward = Vector3.ProjectOnPlane(viewCamera.transform.forward, Vector3.up).normalized;
+                Vector3 right = Vector3.Cross(Vector3.up, forward);
+                direction = (forward * stick.y + right * stick.x).normalized;
+                return true;
+            }
+
+            // Mouse, for the editor and PC.
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.isPressed
+                && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
+            {
+                Ray ray = viewCamera.ScreenPointToRay(mouse.position.ReadValue());
+                var ground = new Plane(Vector3.up, new Vector3(0f, transform.position.y + muzzleHeight, 0f));
+                if (ground.Raycast(ray, out float enter))
+                {
+                    Vector3 toPoint = ray.GetPoint(enter) - transform.position;
+                    toPoint.y = 0f;
+                    if (toPoint.sqrMagnitude > 0.04f)
+                    {
+                        direction = toPoint.normalized;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
-        void Fire(Health target)
+        void Fire(Vector3 direction)
         {
-            Vector3 toTarget = target.transform.position - transform.position;
-            toTarget.y = 0f;
-            if (toTarget.sqrMagnitude < 0.0001f)
-                return;
-
-            Vector3 direction = toTarget.normalized;
-            float spread = Random.Range(-weapon.SpreadDegrees, weapon.SpreadDegrees) * 0.5f;
-            direction = Quaternion.AngleAxis(spread, Vector3.up) * direction;
+            float spread = UnityEngine.Random.Range(-weapon.SpreadDegrees, weapon.SpreadDegrees) * 0.5f;
+            Vector3 shot = Quaternion.AngleAxis(spread, Vector3.up) * direction;
 
             Vector3 origin = transform.position + Vector3.up * muzzleHeight + direction * muzzleForward;
-            Projectile.Spawn(weapon, health.Team, origin, direction, gameObject);
+            Projectile.Spawn(weapon, health.Team, origin, shot, gameObject);
+            Fired?.Invoke();
+        }
+
+        // A thin bar from the player towards the aim, as long as the weapon's range.
+        void CreateAimLine()
+        {
+            GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bar.name = "Aim Line";
+            Destroy(bar.GetComponent<Collider>());
+            aimLine = bar.transform;
+            aimLine.SetParent(transform, false);
+
+            var renderer = bar.GetComponent<MeshRenderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            if (aimLineMaterial != null)
+                renderer.sharedMaterial = aimLineMaterial;
+
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", new Color(1f, 0.9f, 0.5f));
+            renderer.SetPropertyBlock(block);
+            bar.SetActive(false);
+        }
+
+        void UpdateAimLine()
+        {
+            if (aimLine == null)
+                return;
+
+            bool show = IsAiming && weapon != null;
+            aimLine.gameObject.SetActive(show);
+            if (!show)
+                return;
+
+            float length = weapon.Range;
+            aimLine.position = transform.position + Vector3.up * 0.05f + aimDirection * (muzzleForward + length * 0.5f);
+            aimLine.rotation = Quaternion.LookRotation(aimDirection, Vector3.up);
+            aimLine.localScale = new Vector3(0.05f / Mathf.Max(0.01f, transform.lossyScale.x), 0.02f, length / Mathf.Max(0.01f, transform.lossyScale.z));
         }
     }
 }

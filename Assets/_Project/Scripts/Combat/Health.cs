@@ -15,6 +15,7 @@ namespace Dustline.Combat
         [SerializeField] float maxHealth = 100f;
 
         float current;
+        float damageTakenMultiplier = 1f;
         bool initialized;
         bool dead;
 
@@ -24,6 +25,13 @@ namespace Dustline.Combat
         public Team Team => team;
         public float Max => maxHealth;
         public bool IsDead => dead;
+
+        // 1 = full damage. Armor lowers it (0.2 = takes only 20 %). Clamped to 0..1.
+        public float DamageTakenMultiplier
+        {
+            get => damageTakenMultiplier;
+            set => damageTakenMultiplier = Mathf.Clamp01(value);
+        }
 
         public float Current
         {
@@ -84,7 +92,7 @@ namespace Dustline.Combat
             if (IsInvulnerable)
                 return false;
 
-            current = Mathf.Max(0f, current - info.Amount);
+            current = Mathf.Max(0f, current - info.Amount * damageTakenMultiplier);
             Damaged?.Invoke(this, info);
             Changed?.Invoke(this);
 

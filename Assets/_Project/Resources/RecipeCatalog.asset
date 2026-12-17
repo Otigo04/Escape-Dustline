@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6090d66f140a142b9bbf3a77b1c99a, type: 3}
+  m_Name: RecipeCatalog
+  m_EditorClassIdentifier: Dustline::Dustline.Crafting.RecipeCatalog
+  recipes:
+  - {fileID: 11400000, guid: 21e1ea15e57b814459041c33cae0d307, type: 2}
+  - {fileID: 11400000, guid: 0b2b3fa90290f864e84bfb8ff9478e98, type: 2}
+  - {fileID: 11400000, guid: 1ed5ddb58f176d54ea22111ae966d88d, type: 2}
+  - {fileID: 11400000, guid: cca9b77499f85324aa4c690305e89e8f, type: 2}
+  - {fileID: 11400000, guid: 6ef1685dbc9d69b43ab5a14936c9d40a, type: 2}
+  - {fileID: 11400000, guid: ae755373ea5852b4dbf21843229544c3, type: 2}
+  - {fileID: 11400000, guid: 847c89419fdabe743bac5a53a2aa49de, type: 2}
