@@ -26,6 +26,7 @@ namespace Dustline.Hub
             npc.restYaw = 180f;
 
             npc.visual = CharacterVisual.Create(characterModel, go.transform);
+            npc.visual.SetExtras(data.Extras ?? new string[0]);
             npc.visual.Apply(new Appearance
             {
                 skinTone = data.SkinTone,
@@ -38,9 +39,9 @@ namespace Dustline.Hub
             }, cosmetics);
 
             var capsule = go.AddComponent<CapsuleCollider>();
-            capsule.height = 1.8f;
+            capsule.height = 1.75f;
             capsule.radius = 0.4f;
-            capsule.center = new Vector3(0f, 0.9f, 0f);
+            capsule.center = new Vector3(0f, 0.88f, 0f);
 
             npc.CreateNameTag(data.DisplayName, font);
             return npc;
@@ -50,7 +51,7 @@ namespace Dustline.Hub
         {
             var tag = new GameObject("Name Tag");
             tag.transform.SetParent(transform, false);
-            tag.transform.localPosition = new Vector3(0f, 2.25f, 0f);
+            tag.transform.localPosition = new Vector3(0f, 2.05f, 0f);
             var mesh = tag.AddComponent<TextMesh>();
             mesh.text = text;
             mesh.font = font;

@@ -208,3 +208,116 @@ def torus(name, major, minor, loc, material, parent=None, rot=(0, 0, 0), scale=(
     bpy.ops.object.transform_apply(scale=True)
     _place(o, name, loc, rot, parent)
     return _finish(o, material, 0, 1)
+
+
+# ---------------- Zusatz für Figuren (v3): kantige Low-Poly-Formen ----------------
+
+def shade_flat(obj):
+    for p in obj.data.polygons:
+        p.use_smooth = False
+
+
+def shade_auto(obj, angle=30):
+    """Glatt, aber harte Kanten ab angle Grad (für runde Teile mit wenigen Segmenten)."""
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    try:
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(angle))
+    except Exception:
+        bpy.ops.object.shade_smooth()
+    obj.select_set(False)
+
+
+def _obj_from_bm(bm, name, loc, rot, parent, material):
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    _place(o, name, loc, rot, parent)
+    if material is not None:
+        o.data.materials.append(material)
+    return o
+
+
+def ico(name, radii, loc, material, subdiv=2, parent=None, rot=(0, 0, 0), deform=None, keep=None, thick=0.0, flat=True):
+    """Ikosphäre (kantiger Ball). deform(v.co) darf Punkte nach dem Skalieren verschieben,
+    keep(x, y, z) -> False löscht Flächen, deren Mittelpunkt (lokal) durchfällt. thick > 0: dünne Schale."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
+    for v in bm.verts:
+        v.co.x *= radii[0]
+        v.co.y *= radii[1]
+        v.co.z *= radii[2]
+        if deform is not None:
+            deform(v.co)
+    if keep is not None:
+        dead = [f for f in bm.faces if not keep(*f.calc_center_median())]
+        bmesh.ops.delete(bm, geom=dead, context='FACES')
+        loose = [v for v in bm.verts if not v.link_faces]
+        bmesh.ops.delete(bm, geom=loose, context='VERTS')
+    o = _obj_from_bm(bm, name, loc, rot, parent, material)
+    if thick > 0:
+        mod = o.modifiers.new('Solid', 'SOLIDIFY')
+        mod.thickness = thick
+        mod.offset = 1
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    for p in o.data.polygons:
+        p.use_smooth = not flat
+    return o
+
+
+def loft(name, sections, loc, material, parent=None, rot=(0, 0, 0), sides=10, caps=True, flat=True):
+    """Körper aus Querschnitten. sections = [(z, rx, ry, cx, cy), ...] von unten nach oben (lokal)."""
+    bm = bmesh.new()
+    rings = []
+    for (z, rx, ry, cx, cy) in sections:
+        ring = []
+        for i in range(sides):
+            a = 2 * math.pi * i / sides + math.pi / sides
+            ring.append(bm.verts.new((cx + math.cos(a) * rx, cy + math.sin(a) * ry, z)))
+        rings.append(ring)
+    for k in range(len(rings) - 1):
+        for i in range(sides):
+            j = (i + 1) % sides
+            bm.faces.new([rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]])
+    if caps:
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = _obj_from_bm(bm, name, loc, rot, parent, material)
+    for p in o.data.polygons:
+        p.use_smooth = not flat
+    return o
+
+
+def tube(name, length, r_top, r_bottom, loc, material, parent=None, rot=(0, 0, 0), sides=8, flat=True, offset=(0, 0)):
+    """Kegelstumpf entlang -Z ab dem Ursprung (oben = Gelenk). offset verschiebt das untere Ende in x/y."""
+    sec = [(0.0, r_top, r_top, 0, 0), (-length, r_bottom, r_bottom, offset[0], offset[1])]
+    return loft(name, sec, loc, material, parent, rot, sides, True, flat)
+
+
+def slab(name, size, loc, material, parent=None, rot=(0, 0, 0), taper=1.0, bevel=0.0, flat=True):
+    """Quader, optional nach oben verjüngt (taper < 1) und mit Fase."""
+    sx, sy, sz = size
+    bm = bmesh.new()
+    t = taper
+    pts = [(-sx / 2, -sy / 2, -sz / 2), (sx / 2, -sy / 2, -sz / 2), (sx / 2, sy / 2, -sz / 2), (-sx / 2, sy / 2, -sz / 2),
+           (-sx / 2 * t, -sy / 2 * t, sz / 2), (sx / 2 * t, -sy / 2 * t, sz / 2), (sx / 2 * t, sy / 2 * t, sz / 2), (-sx / 2 * t, sy / 2 * t, sz / 2)]
+    v = [bm.verts.new(p) for p in pts]
+    for f in [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]:
+        bm.faces.new([v[i] for i in f])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = _obj_from_bm(bm, name, loc, rot, parent, material)
+    if bevel > 0:
+        mod = o.modifiers.new('Bevel', 'BEVEL')
+        mod.width = bevel
+        mod.segments = 1
+        mod.limit_method = 'ANGLE'
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    for p in o.data.polygons:
+        p.use_smooth = not flat
+    return o

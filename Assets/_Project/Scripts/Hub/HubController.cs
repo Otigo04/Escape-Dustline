@@ -23,6 +23,7 @@ namespace Dustline.Hub
         const float InteractRange = 3.1f;
 
         [SerializeField] BaseCameraController cameraController;
+        Dustline.CameraRig.OcclusionFader occlusion;
         [SerializeField] BasePlacementController placement;
         [SerializeField] BaseWorld world;
 
@@ -234,6 +235,14 @@ namespace Dustline.Hub
                 cameraController.Follow(player.transform);
             else
                 cameraController.Free();
+
+            // walls and roofs in front of the player fade out while walking
+            if (occlusion == null)
+            {
+                occlusion = cameraController.gameObject.AddComponent<Dustline.CameraRig.OcclusionFader>();
+                occlusion.Init(player.transform);
+            }
+            occlusion.enabled = explore;
 
             if (!explore)
                 SetNearest(null);

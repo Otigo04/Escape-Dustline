@@ -133,6 +133,14 @@ namespace Dustline.UI
             var swatch = UiKit.Div("swatch");
             swatch.style.backgroundColor = c.Slot == CosmeticSlot.Hair ? CharacterPalette.Hair(Ctx.State.Wardrobe.Look.hairColor) : c.Color;
             swatch.style.borderBottomColor = swatch.style.borderTopColor = swatch.style.borderLeftColor = swatch.style.borderRightColor = Dustline.Loot.RarityColors.Get(c.Rarity);
+            // a painted icon replaces the plain color square
+            Sprite art = Resources.Load<Sprite>("Icons/" + c.Id);
+            if (art != null)
+            {
+                swatch.style.backgroundImage = new StyleBackground(art);
+                swatch.style.backgroundColor = new StyleColor(Color.clear);
+                swatch.AddToClassList("art");
+            }
             card.Add(swatch);
             card.Add(UiKit.Text(c.DisplayName, "card-name"));
 

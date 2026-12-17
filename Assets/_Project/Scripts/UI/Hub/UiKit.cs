@@ -31,7 +31,7 @@ namespace Dustline.UI
         static readonly (string label, string icon)[] ButtonIcons =
         {
             ("buy", "act_buy"), ("sell all valuables", "act_sell_all"), ("sell", "act_sell"), ("take off", "act_unequip"),
-            ("equip", "act_equip"), ("wear", "act_equip"), ("craft", "act_craft"), ("place", "act_place"), ("rotate", "act_rotate"),
+            ("equip", "act_equip"), ("craft", "act_craft"), ("place", "act_place"), ("rotate", "act_rotate"),
             ("store", "act_store"), ("deselect", "act_deselect"), ("done", "act_done"), ("shop", "ui_shop"), ("deploy", "act_deploy"),
             ("claim", "act_claim"), ("save name", "act_rename"), ("reset", "act_reset"), ("x", "ui_close"),
             ("all", "tab_all"), ("materials", "tab_materials"), ("valuables", "tab_valuables"), ("gear", "tab_armor"), ("supplies", "tab_consumables"),
@@ -62,7 +62,9 @@ namespace Dustline.UI
                 // a Button draws its own text, so with an icon the text moves into a child label next to it
                 b.text = "";
                 b.Add(Icon(sprite, "btn-icon"));
-                b.Add(Text(text, "btn-label"));
+                // the close button shows the painted X alone
+                if (iconName != "ui_close")
+                    b.Add(Text(text, "btn-label"));
                 b.AddToClassList("has-icon");
             }
 

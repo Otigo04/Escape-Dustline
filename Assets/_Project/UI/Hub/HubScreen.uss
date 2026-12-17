@@ -380,4 +380,28 @@
 .window-header { flex-shrink: 0; }
 .speech { flex-shrink: 0; }
 .window-body { flex-basis: 0; flex-shrink: 1; }
-.btn-label { font-size: inherit; -unity-font-style: bold; color: inherit; }
+.btn-label { margin: 0; padding: 0; }
+
+/* Speech bubble: a ghost label keeps the final height, the typed label is drawn on top of it */
+.speech-body { flex-grow: 1; flex-shrink: 1; }
+.speech-ghost { opacity: 0; }
+.speech-typed { position: absolute; left: 0; top: 0; right: 0; }
+.speech-name { align-self: flex-start; }
+
+/* Level badge with art: the shield replaces the round gold disc, the number sits in its dark middle */
+.level-badge.has-art { background-color: rgba(0,0,0,0); border-width: 0; border-radius: 0; -unity-background-scale-mode: scale-to-fit; width: 84px; height: 84px; padding-top: 6px; }
+.level-badge.has-art .level-number { color: rgb(255, 236, 190); font-size: 36px; }
+.level-badge.big.has-art { width: 170px; height: 170px; }
+.level-badge.big.has-art .level-number { font-size: 70px; }
+
+/* Painted cosmetic icons: big and square instead of the round color dot */
+.swatch.art { width: 128px; height: 128px; border-radius: 0; border-left-width: 0; border-right-width: 0; border-top-width: 0; border-bottom-width: 4px; -unity-background-scale-mode: scale-to-fit; }
+
+/* Interact button: painted icon on the left, place name and action on the right, smaller than before */
+.interact { flex-direction: row; align-items: center; min-width: 400px; padding: 14px 36px 24px 26px; }
+.interact-icon { width: 92px; height: 92px; margin-right: 20px; -unity-background-scale-mode: scale-to-fit; }
+.interact-text { align-items: flex-start; flex-shrink: 1; }
+.interact-title { font-size: 24px; }
+.interact-action { font-size: 42px; }
+
+.btn-close.has-icon .btn-icon { width: 60px; height: 60px; margin-right: 0; }

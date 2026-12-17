@@ -44,6 +44,8 @@ namespace Dustline.UI
         Button interactButton;
         Label interactTitle;
         Label interactAction;
+        VisualElement interactIcon;
+        HubPlace interactIconPlace = (HubPlace)(-1);
         VisualElement toasts;
         VisualElement banner;
         Label bannerText;
@@ -165,6 +167,12 @@ namespace Dustline.UI
             // top left: profile card
             var profile = UiKit.Div("profile-card");
             var badge = UiKit.Div("level-badge");
+            Sprite badgeArt = UiKit.UiIcon("ui_level");
+            if (badgeArt != null)
+            {
+                badge.style.backgroundImage = new StyleBackground(badgeArt);
+                badge.AddToClassList("has-art");
+            }
             levelNumber = UiKit.Text("1", "level-number");
             badge.Add(levelNumber);
             profile.Add(badge);
@@ -221,8 +229,14 @@ namespace Dustline.UI
             interactButton.AddToClassList("interact");
             interactTitle = UiKit.Text("", "interact-title");
             interactAction = UiKit.Text("", "interact-action");
-            interactButton.Add(interactTitle);
-            interactButton.Add(interactAction);
+            interactIcon = UiKit.Div("interact-icon");
+            interactIcon.pickingMode = PickingMode.Ignore;
+            var interactText = UiKit.Div("interact-text");
+            interactText.pickingMode = PickingMode.Ignore;
+            interactText.Add(interactTitle);
+            interactText.Add(interactAction);
+            interactButton.Add(interactIcon);
+            interactButton.Add(interactText);
             hud.Add(interactButton);
 
             var bar = UiKit.Div("menu-bar");
@@ -373,6 +387,22 @@ namespace Dustline.UI
 
         void OnNearestChanged() => RefreshInteract();
 
+        static string InteractIconName(HubPlace place)
+        {
+            switch (place)
+            {
+                case HubPlace.Storage: return "ui_storage";
+                case HubPlace.WeaponForge:
+                case HubPlace.ArmorForge: return "act_craft";
+                case HubPlace.Container: return "ui_gear";
+                case HubPlace.RaidGate: return "act_deploy";
+                case HubPlace.Quartermaster: return "act_trade";
+                case HubPlace.Tailor: return "ui_look";
+                case HubPlace.Elder: return "act_talk";
+                default: return "act_open";
+            }
+        }
+
         void RefreshInteract()
         {
             HubInteractable target = hub != null ? hub.Nearest : null;
@@ -383,6 +413,11 @@ namespace Dustline.UI
             {
                 interactTitle.text = HubPlaceInfo.Title(target.Place);
                 interactAction.text = HubPlaceInfo.Action(target.Place);
+                if (interactIconPlace != target.Place)
+                {
+                    interactIconPlace = target.Place;
+                    interactIcon.style.backgroundImage = new StyleBackground(UiKit.UiIcon(InteractIconName(target.Place)));
+                }
             }
 
             interactButton.EnableInClassList("visible", show);

@@ -54,6 +54,8 @@ namespace Dustline.UI
         readonly VisualElement speech;
         readonly Label speaker;
         readonly Label speechText;
+        readonly Label speechGhost;
+        bool rebuildQueued;
         readonly ScrollView body;
         readonly HubContext ctx;
 
@@ -86,9 +88,14 @@ namespace Dustline.UI
 
             speech = UiKit.Div("speech");
             speaker = UiKit.Text("", "speech-name");
-            speechText = UiKit.Text("", "speech-text");
+            speechText = UiKit.Text("", "speech-text", "speech-typed");
+            // invisible copy of the full text: it reserves the final height so the window never grows while typing
+            speechGhost = UiKit.Text("", "speech-text", "speech-ghost");
+            var speechBody = UiKit.Div("speech-body");
+            speechBody.Add(speechGhost);
+            speechBody.Add(speechText);
             speech.Add(speaker);
-            speech.Add(speechText);
+            speech.Add(speechBody);
             card.Add(speech);
 
             body = new ScrollView(ScrollViewMode.Vertical) { name = "window-body" };
@@ -161,6 +168,7 @@ namespace Dustline.UI
             speaker.text = window.Speaker ?? string.Empty;
             string full = window.Speech;
             speechText.text = string.Empty;
+            speechGhost.text = full;
             int shown = 0;
             typing = speechText.schedule.Execute(() =>
             {
@@ -177,16 +185,31 @@ namespace Dustline.UI
             if (current == null)
                 return;
 
+            RebuildNow();
+        }
+
+        void RebuildNow()
+        {
             Vector2 scroll = body.scrollOffset;
             body.Clear();
             current.Build(body.contentContainer);
             body.schedule.Execute(() => body.scrollOffset = scroll).StartingIn(1);
         }
 
+        // A click handler changes the state while its own button is still being pressed.
+        // Rebuilding right there removes the button mid-click, so the rebuild waits for the next tick.
         void OnStateChanged()
         {
-            if (current != null && current.RebuildOnChange)
-                Rebuild();
+            if (current == null || !current.RebuildOnChange || rebuildQueued)
+                return;
+
+            rebuildQueued = true;
+            body.schedule.Execute(() =>
+            {
+                rebuildQueued = false;
+                if (current != null && current.RebuildOnChange)
+                    RebuildNow();
+            }).StartingIn(0);
         }
     }
 }

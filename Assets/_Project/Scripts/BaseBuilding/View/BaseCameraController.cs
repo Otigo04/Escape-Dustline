@@ -20,8 +20,11 @@ namespace Dustline.BaseBuilding.View
         [SerializeField] float margin = 3f;
 
         // View sizes (half the visible height in meters): close while walking, wide while building.
-        [SerializeField] float followSize = 3.5f;
+        [SerializeField] float followSize = 5.2f;
         [SerializeField] float buildSize = 13f;
+
+        // While walking the view leans towards where the player looks, by this fraction of the view size.
+        [SerializeField] float lookAhead = 0.26f;
 
         // Mouse wheel: change of the view size per notch, as a fraction.
         [SerializeField] float wheelZoomStep = 0.1f;
@@ -35,6 +38,7 @@ namespace Dustline.BaseBuilding.View
         Vector3 followVelocity;
         float targetSize;
         float sizeVelocity;
+        readonly Dustline.CameraRig.LookAhead ahead = new Dustline.CameraRig.LookAhead();
 
         // The ground point in the middle of the screen.
         public Vector3 Focus => focus;
@@ -79,6 +83,7 @@ namespace Dustline.BaseBuilding.View
         public void Free()
         {
             followTarget = null;
+            ahead.Reset();
             HasUserZoomed = false;
             targetSize = Mathf.Clamp(buildSize, minSize, maxSize);
             dragAllowed = false;
@@ -94,7 +99,8 @@ namespace Dustline.BaseBuilding.View
 
             if (followTarget != null)
             {
-                focus = Vector3.SmoothDamp(focus, new Vector3(followTarget.position.x, 0f, followTarget.position.z), ref followVelocity, 0.12f);
+                Vector3 aheadOffset = ahead.Update(followTarget, lookAhead * cam.orthographicSize, Time.deltaTime);
+                focus = Vector3.SmoothDamp(focus, new Vector3(followTarget.position.x + aheadOffset.x, 0f, followTarget.position.z + aheadOffset.z), ref followVelocity, 0.12f);
                 Apply();
                 return;
             }
