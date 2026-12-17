@@ -61,9 +61,9 @@ Der MVP braucht etwa sechs KI-Gegnertypen. Namen, Werte und Verhalten sind noch 
 
 ## Offene Fragen
 
-- [ ] Namen und Größen der 3 Maps festlegen
+- [x] Namen und Größen der 3 Maps festlegen (siehe Entscheidungen und Map-Tabelle)
 - [ ] Namen, Verhalten und Werte der 6 Gegnertypen festlegen
-- [ ] Waffenklassen festlegen
+- [x] Waffenklassen festlegen (Nahkampf, Pistole, Gewehr)
 - [ ] Konkrete Balance-Werte (Loot-Raten, Container-Kosten, Schmiede-Level) festlegen
 - [ ] Offline-Speicherstand: vorerst akzeptiert, später ggf. Server für Premium-Käufe
 
@@ -126,7 +126,7 @@ Vorläufig, passt für den MVP. Werte und Mengen kommen beim Balancing.
 
 | Stufe | Name | Farbe | Anteil am Loot | Verhalten im Raid |
 | --- | --- | --- | --- | --- |
-| 1 | Gewöhnlich | Grau | 45 % | Häufig, wird meist verbraucht |
+| 1 | Gewöhnlich | Grau | 47 % | Häufig, wird meist verbraucht |
 | 2 | Ungewöhnlich | Grün | 25 % | Solide Materialien |
 | 3 | Selten | Blau | 15 % | Wertvoll, riskant beim Tod |
 | 4 | Episch | Lila | 8 % | Starke Ausrüstung, hohes Risiko |
@@ -151,7 +151,7 @@ Mittlerer Umfang pro Loot-Kategorie:
 | Währung | Typ | Quelle | Verwendung |
 | --- | --- | --- | --- |
 | Coins | Weiche Standardwährung | Verkauf von Loot, Quests | Kauf bei Händlern, Basis-Upgrades |
-| Kristalle | Premium-Währung | Quests, Raids, Map-Bosse (frei), oder Kauf | Container-Plätze, Timer-Skips, Versicherung, Kosmetik |
+| Kristalle | Premium-Währung | Quests, Raids, Map-Bosse (kostenlos erspielbar), oder Kauf | Container-Plätze, Timer-Skips, Versicherung, Kosmetik |
 | Schrott, Stoff, Metall, Elektronik | Rohstoffe | Raids, Quests | Crafting in der Schmiede |
 
 ## Plattformen (MVP)
