@@ -405,3 +405,37 @@
 .interact-action { font-size: 42px; }
 
 .btn-close.has-icon .btn-icon { width: 60px; height: 60px; margin-right: 0; }
+
+.stat-icon { width: 44px; height: 44px; margin-bottom: 2px; -unity-background-scale-mode: scale-to-fit; }
+.slot-icon.outline { opacity: 0.9; }
+
+/* ===== Raid backpack ===== */
+.bag-button { position: absolute; right: 36px; top: 168px; width: 132px; height: 132px; padding: 0; margin: 0; background-image: resource("UI/btn_round"); -unity-slice-left: 48; -unity-slice-right: 48; -unity-slice-top: 48; -unity-slice-bottom: 52; background-color: rgba(0,0,0,0); border-width: 0; align-items: center; justify-content: center; }
+.bag-button:active { background-image: resource("UI/btn_round_pressed"); scale: 0.94 0.94; }
+.bag-icon { width: 96px; height: 96px; -unity-background-scale-mode: scale-to-fit; }
+.bag-badge { position: absolute; right: -6px; top: -6px; min-width: 46px; height: 46px; border-radius: 23px; background-color: rgb(236, 150, 52); border-width: 3px; border-color: rgb(255, 230, 170); color: rgb(40, 28, 16); font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.bag-button.alert { scale: 1.06 1.06; }
+.raid-toast { position: absolute; left: 0; right: 0; top: 120px; align-self: center; -unity-text-align: middle-center; font-size: 40px; -unity-font-style: bold; color: rgb(255, 238, 205); opacity: 0; }
+.raid-toast.shown { opacity: 1; }
+
+.inv-header { flex-direction: row; align-items: center; margin-bottom: 14px; }
+.inv-header-icon { width: 52px; height: 52px; margin-right: 14px; -unity-background-scale-mode: scale-to-fit; }
+.inv-slots-label { font-size: 34px; color: rgb(220, 224, 236); -unity-font-style: bold; }
+.inv-layout { flex-direction: row; align-items: flex-start; }
+.inv-grid { flex-direction: row; flex-wrap: wrap; width: 700px; flex-shrink: 0; }
+.inv-slot { width: 148px; height: 148px; margin: 7px; background-image: resource("UI/panel_card"); -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; align-items: center; justify-content: center; }
+.inv-slot.empty { background-image: resource("UI/panel_inset"); opacity: 0.7; }
+.inv-slot.selected { background-image: resource("UI/panel_card_selected"); }
+.inv-slot:hover { scale: 1.04 1.04; }
+.inv-icon { width: 112px; height: 112px; -unity-background-scale-mode: scale-to-fit; }
+.inv-rarity { position: absolute; left: 14px; right: 14px; bottom: 10px; height: 6px; border-radius: 3px; }
+.inv-count { position: absolute; right: 12px; bottom: 16px; font-size: 30px; -unity-font-style: bold; color: rgb(255, 255, 255); }
+.inv-detail { flex-grow: 1; margin-left: 24px; padding: 20px 24px; background-image: resource("UI/panel_inset"); -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; align-items: center; min-height: 330px; }
+.inv-detail-icon { width: 150px; height: 150px; -unity-background-scale-mode: scale-to-fit; }
+.inv-detail-art { width: 120px; height: 120px; opacity: 0.45; -unity-background-scale-mode: scale-to-fit; }
+.inv-detail-name { font-size: 40px; -unity-font-style: bold; margin-top: 8px; }
+.inv-detail-hint { font-size: 36px; color: rgb(190, 196, 212); margin-top: 8px; }
+.inv-detail-sub { font-size: 24px; color: rgb(170, 176, 194); white-space: normal; -unity-text-align: middle-center; margin-top: 4px; }
+.inv-detail-text { font-size: 26px; color: rgb(220, 224, 236); white-space: normal; -unity-text-align: middle-center; margin-top: 10px; }
+.inv-buttons { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+.inv-buttons .btn { margin: 6px; }

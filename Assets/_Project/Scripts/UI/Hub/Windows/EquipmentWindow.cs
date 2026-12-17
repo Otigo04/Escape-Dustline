@@ -58,6 +58,9 @@ namespace Dustline.UI
             if (item == null)
             {
                 card.AddToClassList("empty");
+                Sprite outline = UiKit.UiIcon(SlotIconName(slot));
+                if (outline != null)
+                    card.Add(UiKit.Icon(outline, "slot-icon", "outline"));
                 card.Add(UiKit.Text("Empty", "slot-empty"));
                 return card;
             }
@@ -89,9 +92,37 @@ namespace Dustline.UI
             stats.Add(Stat("Range", $"{w.Range:0} m"));
         }
 
+        static string SlotIconName(EquipSlot slot)
+        {
+            switch (slot)
+            {
+                case EquipSlot.Weapon: return "slot_weapon";
+                case EquipSlot.Head: return "slot_head";
+                case EquipSlot.Body: return "slot_body";
+                default: return "slot_feet";
+            }
+        }
+
+        static string StatIconName(string label)
+        {
+            switch (label)
+            {
+                case "Damage": return "stat_damage";
+                case "Fire rate": return "stat_firerate";
+                case "Range": return "stat_range";
+                case "Armor": return "stat_armor";
+                case "DPS": return "stat_damage";
+                default: return null;
+            }
+        }
+
         static VisualElement Stat(string label, string value)
         {
             var e = UiKit.Div("stat");
+            string iconName = StatIconName(label);
+            Sprite icon = iconName != null ? UiKit.UiIcon(iconName) : null;
+            if (icon != null)
+                e.Add(UiKit.Icon(icon, "stat-icon"));
             e.Add(UiKit.Text(value, "stat-value"));
             e.Add(UiKit.Text(label, "stat-label"));
             return e;

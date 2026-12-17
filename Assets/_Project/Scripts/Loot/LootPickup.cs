@@ -49,6 +49,35 @@ namespace Dustline.Loot
             return pickup;
         }
 
+        // Drops an item from the backpack. It stays untouched for a while, so it is not picked up again at once.
+        public static LootPickup SpawnDropped(ItemDefinition item, int count, Vector3 position, float armSeconds = 2.5f)
+        {
+            if (item == null || count <= 0)
+                return null;
+
+            var go = new GameObject("Loot " + item.DisplayName);
+            go.transform.position = position + Vector3.up * 0.4f;
+            LootPickup pickup = go.AddComponent<LootPickup>();
+            pickup.item = item;
+            pickup.count = count;
+            pickup.armDelay = armSeconds;
+            return pickup;
+        }
+
+        // Takes as much as fits into the inventory (from the backpack screen). True if anything was taken.
+        public bool TakeInto(PlayerInventory player)
+        {
+            if (player == null)
+                return false;
+
+            int leftover = player.Collect(item, count);
+            bool took = leftover < count;
+            count = leftover;
+            if (leftover <= 0)
+                Destroy(gameObject);
+            return took;
+        }
+
         void Start()
         {
             armedAt = Time.time + armDelay;
