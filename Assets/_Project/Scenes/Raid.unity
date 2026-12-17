@@ -430,7 +430,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Dustline::Dustline.Player.PlayerWeapon
   weapon: {fileID: 11400000, guid: f6b036d7f48f0154bac6163bedb1ad3b, type: 2}
-  muzzleHeight: 1
+  muzzleHeight: 0.3
   muzzleForward: 0.6
 --- !u!114 &217963531
 MonoBehaviour:
@@ -457,8 +457,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a029ebbd6c9c9b240946ea6092df489c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Dustline::Dustline.Combat.HitFlash
-  flashColor: {r: 1, g: 1, b: 1, a: 1}
-  duration: 0.1
+  damageColor: {r: 1, g: 1, b: 1, a: 1}
+  damageDuration: 0.1
 --- !u!114 &217963533
 MonoBehaviour:
   m_ObjectHideFlags: 0

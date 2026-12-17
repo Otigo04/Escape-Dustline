@@ -9,7 +9,7 @@ namespace Dustline.Player
     public class PlayerWeapon : MonoBehaviour
     {
         [SerializeField] WeaponDefinition weapon;
-        [SerializeField] float muzzleHeight = 1f;
+        [SerializeField] float muzzleHeight = 0.3f;
         [SerializeField] float muzzleForward = 0.6f;
 
         Health health;

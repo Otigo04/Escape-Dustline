@@ -2,19 +2,21 @@ using UnityEngine;
 
 namespace Dustline.Combat
 {
-    // Briefly tints all renderers when the object takes damage. Uses property blocks, so shared materials stay untouched.
+    // Briefly tints all renderers: on damage, and on request (e.g. an enemy telegraphing its shot).
+    // Uses property blocks, so shared materials stay untouched.
     [RequireComponent(typeof(Health))]
     public class HitFlash : MonoBehaviour
     {
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
-        [SerializeField] Color flashColor = Color.white;
-        [SerializeField, Min(0.01f)] float duration = 0.1f;
+        [SerializeField] Color damageColor = Color.white;
+        [SerializeField, Min(0.01f)] float damageDuration = 0.1f;
 
         Health health;
         Renderer[] renderers;
         Color[] baseColors;
         MaterialPropertyBlock block;
+        Color currentColor;
         float flashUntil = float.NegativeInfinity;
         bool flashing;
 
@@ -38,25 +40,34 @@ namespace Dustline.Combat
         {
             health.Damaged -= OnDamaged;
             if (flashing)
-                Apply(false);
+                Restore();
         }
 
-        void OnDamaged(Health source, DamageInfo info)
+        // Tints everything with the color for the given time. A later call replaces an earlier one.
+        public void Flash(Color color, float seconds)
         {
-            flashUntil = Time.time + duration;
-            if (!flashing)
-                Apply(true);
+            currentColor = color;
+            flashUntil = Time.time + seconds;
+            flashing = true;
+            Tint(true);
         }
+
+        void OnDamaged(Health source, DamageInfo info) => Flash(damageColor, damageDuration);
 
         void Update()
         {
             if (flashing && Time.time >= flashUntil)
-                Apply(false);
+                Restore();
         }
 
-        void Apply(bool flash)
+        void Restore()
         {
-            flashing = flash;
+            flashing = false;
+            Tint(false);
+        }
+
+        void Tint(bool tinted)
+        {
             for (int i = 0; i < renderers.Length; i++)
             {
                 if (renderers[i] == null)
@@ -67,7 +78,7 @@ namespace Dustline.Combat
                     continue;
 
                 renderers[i].GetPropertyBlock(block);
-                block.SetColor(BaseColorId, flash ? flashColor : baseColors[i]);
+                block.SetColor(BaseColorId, tinted ? currentColor : baseColors[i]);
                 renderers[i].SetPropertyBlock(block);
             }
         }

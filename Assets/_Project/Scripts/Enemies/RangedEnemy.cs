@@ -1,0 +1,208 @@
+using Dustline.Combat;
+using UnityEngine;
+
+namespace Dustline.Enemies
+{
+    // Ranged enemy (GDD type 1): keeps its distance and shoots. The shot is telegraphed by a short windup, so the
+    // dodge can be timed. Idle until the player comes close or the enemy gets hurt, then it stays engaged.
+    // No cover and no pathfinding yet, the slice map is open ground.
+    [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(Health))]
+    public class RangedEnemy : MonoBehaviour
+    {
+        [SerializeField] EnemyDefinition definition;
+        [SerializeField] float muzzleHeight = 0.3f;
+        [SerializeField] float muzzleForward = 0.6f;
+        [SerializeField] Color telegraphColor = new Color(1f, 0.9f, 0.3f);
+        [SerializeField, Min(0f)] float deathDelay = 0.35f;
+
+        CharacterController controller;
+        Health health;
+        HitFlash flash;
+
+        Health target;
+        float nextTargetSearch;
+        bool engaged;
+
+        bool windingUp;
+        float windupEnd;
+        float nextShotTime;
+
+        float strafeSign = 1f;
+        float nextStrafeFlip;
+        float verticalVelocity;
+
+        public bool IsEngaged => engaged;
+
+        void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            health = GetComponent<Health>();
+            flash = GetComponent<HitFlash>();
+
+            if (definition != null)
+                health.Configure(Team.Enemy, definition.MaxHealth);
+        }
+
+        void OnEnable()
+        {
+            health.Damaged += OnDamaged;
+            health.Died += OnDied;
+        }
+
+        void OnDisable()
+        {
+            health.Damaged -= OnDamaged;
+            health.Died -= OnDied;
+        }
+
+        void Update()
+        {
+            if (health.IsDead || definition == null)
+                return;
+
+            if (Time.time >= nextTargetSearch)
+            {
+                target = FindPlayer();
+                nextTargetSearch = Time.time + 0.25f;
+            }
+
+            Vector3 desired = Vector3.zero;
+
+            if (target != null && !target.IsDead)
+            {
+                Vector3 offset = target.transform.position - transform.position;
+                offset.y = 0f;
+                float distance = offset.magnitude;
+
+                if (!engaged && distance <= definition.DetectionRange)
+                    engaged = true;
+
+                if (engaged && distance > 0.01f)
+                {
+                    Vector3 toward = offset / distance;
+                    FaceTowards(toward);
+                    UpdateShooting(toward, distance);
+
+                    // Stand still while winding up, so the shot is readable.
+                    if (!windingUp)
+                        desired = ChooseMovement(toward, distance);
+                }
+            }
+            else
+            {
+                windingUp = false;
+            }
+
+            Move(desired);
+        }
+
+        void UpdateShooting(Vector3 toward, float distance)
+        {
+            WeaponDefinition weapon = definition.Weapon;
+            if (weapon == null)
+                return;
+
+            if (windingUp)
+            {
+                if (Time.time < windupEnd)
+                    return;
+
+                windingUp = false;
+                Fire(weapon);
+                nextShotTime = Time.time + weapon.FireInterval;
+                return;
+            }
+
+            if (distance <= weapon.Range && Time.time >= nextShotTime)
+            {
+                windingUp = true;
+                windupEnd = Time.time + definition.WindupSeconds;
+                if (flash != null)
+                    flash.Flash(telegraphColor, definition.WindupSeconds);
+            }
+        }
+
+        Vector3 ChooseMovement(Vector3 toward, float distance)
+        {
+            float speed = definition.MoveSpeed;
+
+            if (distance > definition.PreferredMaxDistance)
+                return toward * speed;
+            if (distance < definition.PreferredMinDistance)
+                return -toward * speed;
+
+            // In the preferred band: drift sideways so the enemy is not a static target.
+            if (Time.time >= nextStrafeFlip)
+            {
+                strafeSign = Random.value < 0.5f ? -1f : 1f;
+                nextStrafeFlip = Time.time + Random.Range(1.5f, 3f);
+            }
+
+            return Vector3.Cross(Vector3.up, toward) * (strafeSign * speed * 0.4f);
+        }
+
+        void Move(Vector3 horizontal)
+        {
+            verticalVelocity = controller.isGrounded ? -1f : verticalVelocity + Physics.gravity.y * Time.deltaTime;
+            controller.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
+        }
+
+        void FaceTowards(Vector3 direction)
+        {
+            Quaternion wanted = Quaternion.LookRotation(direction, Vector3.up);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, wanted, definition.TurnSpeed * Time.deltaTime);
+        }
+
+        void Fire(WeaponDefinition weapon)
+        {
+            if (target == null || target.IsDead)
+                return;
+
+            Vector3 toTarget = target.transform.position - transform.position;
+            toTarget.y = 0f;
+            if (toTarget.sqrMagnitude < 0.0001f)
+                return;
+
+            Vector3 direction = toTarget.normalized;
+            float spread = Random.Range(-weapon.SpreadDegrees, weapon.SpreadDegrees) * 0.5f;
+            direction = Quaternion.AngleAxis(spread, Vector3.up) * direction;
+
+            Vector3 origin = transform.position + Vector3.up * muzzleHeight + direction * muzzleForward;
+            Projectile.Spawn(weapon, Team.Enemy, origin, direction, gameObject);
+        }
+
+        Health FindPlayer()
+        {
+            Health best = null;
+            float bestSqr = float.MaxValue;
+            var all = Health.Active;
+
+            for (int i = 0; i < all.Count; i++)
+            {
+                Health candidate = all[i];
+                if (candidate.Team != Team.Player || candidate.IsDead)
+                    continue;
+
+                float sqr = (candidate.transform.position - transform.position).sqrMagnitude;
+                if (sqr < bestSqr)
+                {
+                    bestSqr = sqr;
+                    best = candidate;
+                }
+            }
+
+            return best;
+        }
+
+        void OnDamaged(Health source, DamageInfo info) => engaged = true;
+
+        void OnDied(Health source)
+        {
+            windingUp = false;
+            controller.enabled = false;
+            Destroy(gameObject, deathDelay);
+            enabled = false;
+        }
+    }
+}
