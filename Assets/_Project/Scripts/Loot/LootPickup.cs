@@ -18,6 +18,7 @@ namespace Dustline.Loot
 
         float armedAt;
         float nextTry;
+        bool modelApplied;
 
         public ItemDefinition Item => item;
         public int Count => count;
@@ -44,6 +45,7 @@ namespace Dustline.Loot
             pickup.item = item;
             pickup.count = count;
             pickup.ApplyRarityColor();
+            pickup.ApplyModel();
             return pickup;
         }
 
@@ -51,6 +53,25 @@ namespace Dustline.Loot
         {
             armedAt = Time.time + armDelay;
             ApplyRarityColor();
+            ApplyModel();
+        }
+
+        // Shows the item's own model instead of the placeholder box.
+        void ApplyModel()
+        {
+            if (modelApplied || item == null || item.WorldModel == null)
+                return;
+
+            modelApplied = true;
+            foreach (Renderer r in GetComponentsInChildren<Renderer>())
+                r.enabled = false;
+
+            GameObject model = Instantiate(item.WorldModel, transform);
+            model.name = "Model";
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localScale = Vector3.one * 1.5f;
+            foreach (Collider c in model.GetComponentsInChildren<Collider>())
+                Destroy(c);
         }
 
         void Update()
@@ -83,7 +104,8 @@ namespace Dustline.Loot
 
         void ApplyRarityColor()
         {
-            if (item == null)
+            // a real model keeps its own colors
+            if (item == null || modelApplied)
                 return;
 
             var block = new MaterialPropertyBlock();

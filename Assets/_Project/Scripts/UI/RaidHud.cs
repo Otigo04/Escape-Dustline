@@ -291,6 +291,8 @@ namespace Dustline.UI
             string subtitle = extracted ? "Loot secured in storage" : "Raid inventory lost";
             if (result.ItemsNotStored > 0)
                 subtitle += $"  ({result.ItemsNotStored} did not fit)";
+            if (result.XpEarned > 0)
+                subtitle += $"\n+{result.XpEarned} XP  ({result.Kills} {(result.Kills == 1 ? "kill" : "kills")})";
             resultSubtitle.text = subtitle;
 
             var lines = new StringBuilder();

@@ -19,3 +19,4 @@ MonoBehaviour:
   elder: {fileID: 919132149155446097, guid: 525518bcbfdd0cb4f87c245f5d48008a, type: 3}
   fence: {fileID: 919132149155446097, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
   tree: {fileID: 919132149155446097, guid: 981a8fcca1dc0b745869620e0c594a66, type: 3}
+  quartermasterStock: {fileID: 11400000, guid: 5df1d012983fec0418bb217a062fae77, type: 2}

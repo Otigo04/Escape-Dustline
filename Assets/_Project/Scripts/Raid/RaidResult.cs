@@ -6,12 +6,19 @@ namespace Dustline.Raid
     // What the raid brought home (Extracted) or what was lost (Died).
     public sealed class RaidResult
     {
-        public RaidResult(RaidState outcome, IReadOnlyList<ItemStack> items, int itemsNotStored)
+        public RaidResult(RaidState outcome, IReadOnlyList<ItemStack> items, int itemsNotStored, int kills = 0, int xpEarned = 0)
         {
             Outcome = outcome;
             Items = items;
             ItemsNotStored = itemsNotStored;
+            Kills = kills;
+            XpEarned = xpEarned;
         }
+
+        public int Kills { get; }
+
+        // Experience the player got for the raid (already added to the profile).
+        public int XpEarned { get; }
 
         public RaidState Outcome { get; }
 

@@ -13,10 +13,12 @@ namespace Dustline.Hub
         [SerializeField] GameObject elder;
         [SerializeField] GameObject fence;
         [SerializeField] GameObject tree;
+        [SerializeField] Dustline.Trading.TraderStock quartermasterStock;
 
         public GameObject CharacterModel => characterModel;
         public GameObject Fence => fence;
         public GameObject Tree => tree;
+        public Dustline.Trading.TraderStock QuartermasterStock => quartermasterStock;
 
         public GameObject StructureModel(string key)
         {

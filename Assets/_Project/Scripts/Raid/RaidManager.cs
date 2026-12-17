@@ -25,6 +25,8 @@ namespace Dustline.Raid
         public Health Player => player;
         public PlayerInventory PlayerInventory => playerInventory;
 
+        public int Kills { get; private set; }
+
         public event Action<RaidResult> Ended;
 
         // For code and tests that build the manager at runtime.
@@ -35,6 +37,18 @@ namespace Dustline.Raid
         }
 
         void Awake() => Instance = this;
+
+        void Start()
+        {
+            // count the enemies the player brings down
+            foreach (Dustline.Enemies.RangedEnemy enemy in FindObjectsByType<Dustline.Enemies.RangedEnemy>())
+            {
+                if (enemy.TryGetComponent(out Health health))
+                    health.Died += OnEnemyDied;
+            }
+        }
+
+        void OnEnemyDied(Health source) => Kills++;
 
         void OnEnable()
         {
@@ -64,7 +78,9 @@ namespace Dustline.Raid
             List<ItemStack> items = playerInventory != null ? playerInventory.Inventory.TakeAll() : new List<ItemStack>();
             int notStored = outcome == RaidState.Extracted ? GameSession.Current.DepositToStorage(items) : 0;
 
-            Result = new RaidResult(outcome, items, notStored);
+            int xp = RaidRewards.Xp(outcome, Kills, items);
+            GameSession.Current.Profile.AddXp(xp);
+            Result = new RaidResult(outcome, items, notStored, Kills, xp);
             FreezePlayer();
             Ended?.Invoke(Result);
 

@@ -128,8 +128,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 177936269}
-  - component: {fileID: 177936268}
   - component: {fileID: 177936270}
+  - component: {fileID: 177936271}
   m_Layer: 0
   m_Name: Base Screen
   m_TagString: Untagged
@@ -137,20 +137,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &177936268
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 177936267}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 787506a0476400f40ae0abe6a5eb96bd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Dustline::Dustline.UI.BaseScreen
-  cameraController: {fileID: 1405950391}
-  placement: {fileID: 561655306}
 --- !u!4 &177936269
 Transform:
   m_ObjectHideFlags: 0
@@ -180,7 +166,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: ee9bca44446174d489f1c077856c0d33, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: c8719d5b28453364e9cf20b6b82d058d, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: f329d123bbae6bd4a89815f9d123f914, type: 3}
   m_SortingOrder: 0
   m_Position: 0
   m_WorldSpaceSizeMode: 1
@@ -190,6 +176,21 @@ MonoBehaviour:
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
   m_GenerateAccessibilityHierarchy: 1
+--- !u!114 &177936271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 177936267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ae31be56b4add54bb02a9a0e9e3ad12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.UI.HubScreen
+  cameraController: {fileID: 1405950391}
+  placement: {fileID: 561655306}
+  hub: {fileID: 561655307}
 --- !u!1 &561655303
 GameObject:
   m_ObjectHideFlags: 0

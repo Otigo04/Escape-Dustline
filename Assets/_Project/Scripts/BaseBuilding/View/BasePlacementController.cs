@@ -97,6 +97,13 @@ namespace Dustline.BaseBuilding.View
             if (selectedUid == 0)
                 return;
 
+            // Buildings are rooms with an open side toward the camera, so they keep their direction.
+            if (SelectedDefinition != null && SelectedDefinition.Kind == PlaceableKind.Building)
+            {
+                Message?.Invoke("Buildings cannot be rotated.");
+                return;
+            }
+
             RaiseIfFailed(layout.TryRotate(selectedUid));
         }
 

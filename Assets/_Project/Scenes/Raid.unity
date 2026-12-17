@@ -937,13 +937,44 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 562188003}
   m_SourcePrefab: {fileID: 100100000, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
 --- !u!4 &562188001 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
   m_PrefabInstance: {fileID: 562188000}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &562188002 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+  m_PrefabInstance: {fileID: 562188000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &562188003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 562188002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba5dae8696f3e549909090b10ea0830, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Characters.EnemyAvatar
+  characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
+  weaponModel: {fileID: 919132149155446097, guid: 8845f0469ba4b8344ba57e52e964e3f8, type: 3}
+  look:
+    skinTone: 3
+    hairColor: 1
+    hair: hair_buzz
+    hat: hat_helmet
+    top: top_red
+    pants: pants_black
+    backpack: 
+  runSpeed: 3.5
 --- !u!1 &613168758
 GameObject:
   m_ObjectHideFlags: 0
@@ -1825,13 +1856,44 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1182215086}
   m_SourcePrefab: {fileID: 100100000, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
 --- !u!4 &1182215084 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
   m_PrefabInstance: {fileID: 1182215083}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1182215085 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+  m_PrefabInstance: {fileID: 1182215083}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1182215086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1182215085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba5dae8696f3e549909090b10ea0830, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Characters.EnemyAvatar
+  characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
+  weaponModel: {fileID: 919132149155446097, guid: 8845f0469ba4b8344ba57e52e964e3f8, type: 3}
+  look:
+    skinTone: 1
+    hairColor: 3
+    hair: hair_mohawk
+    hat: 
+    top: top_black
+    pants: pants_black
+    backpack: 
+  runSpeed: 3.5
 --- !u!1 &1268632653
 GameObject:
   m_ObjectHideFlags: 0
@@ -2063,13 +2125,44 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1535459084}
   m_SourcePrefab: {fileID: 100100000, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
 --- !u!4 &1535459082 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
   m_PrefabInstance: {fileID: 1535459081}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1535459083 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+  m_PrefabInstance: {fileID: 1535459081}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1535459084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1535459083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba5dae8696f3e549909090b10ea0830, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Characters.EnemyAvatar
+  characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
+  weaponModel: {fileID: 919132149155446097, guid: 8845f0469ba4b8344ba57e52e964e3f8, type: 3}
+  look:
+    skinTone: 0
+    hairColor: 0
+    hair: hair_buzz
+    hat: 
+    top: top_red
+    pants: pants_black
+    backpack: 
+  runSpeed: 3.5
 --- !u!1 &1537030784
 GameObject:
   m_ObjectHideFlags: 0
@@ -2346,6 +2439,7 @@ GameObject:
   - component: {fileID: 1805638524}
   - component: {fileID: 1805638523}
   - component: {fileID: 1805638522}
+  - component: {fileID: 1805638526}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -2440,6 +2534,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1805638526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1805638521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c98b7a7cc8116a543b9c33bd688b1d14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.UI.StickSettingsApplier
+  sticks:
+  - {fileID: 1537030785}
+  - {fileID: 506072566}
 --- !u!114 &1848465411
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3236,13 +3345,44 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2092225662}
   m_SourcePrefab: {fileID: 100100000, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
 --- !u!4 &2092225660 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
   m_PrefabInstance: {fileID: 2092225659}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2092225661 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+  m_PrefabInstance: {fileID: 2092225659}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2092225662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2092225661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba5dae8696f3e549909090b10ea0830, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Characters.EnemyAvatar
+  characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
+  weaponModel: {fileID: 919132149155446097, guid: 8845f0469ba4b8344ba57e52e964e3f8, type: 3}
+  look:
+    skinTone: 2
+    hairColor: 6
+    hair: hair_short
+    hat: hat_beanie
+    top: top_green
+    pants: pants_black
+    backpack: 
+  runSpeed: 3.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="HubScreen.uss" />
+    <!-- The hub UI is built in code (HubScreen.cs). This file only loads the style sheet. -->
+    <ui:VisualElement name="root" class="screen" picking-mode="Ignore" />
+</ui:UXML>

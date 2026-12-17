@@ -71,7 +71,7 @@ namespace Dustline.BaseBuilding.View
             label.text = definition.DisplayName;
             label.font = font;
             label.fontSize = 64;
-            label.characterSize = 0.12f;
+            label.characterSize = 0.075f;
             label.anchor = TextAnchor.MiddleCenter;
             label.alignment = TextAlignment.Center;
             label.color = Color.white;

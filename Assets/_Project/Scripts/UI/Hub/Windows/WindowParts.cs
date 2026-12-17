@@ -1,0 +1,95 @@
+using Dustline.Loot;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Dustline.UI
+{
+    // Building blocks the windows share.
+    public static class WindowParts
+    {
+        public static VisualElement Section(string text)
+        {
+            var e = UiKit.Div("section");
+            e.Add(UiKit.Text(text, "section-title"));
+            return e;
+        }
+
+        public static Label Hint(string text) => UiKit.Text(text, "hint");
+
+        // Short stats line of an item: weapon numbers, armor value, healing, or its description.
+        public static string StatsText(ItemDefinition item)
+        {
+            if (item == null)
+                return string.Empty;
+
+            if (item.Weapon != null)
+            {
+                var w = item.Weapon;
+                float rate = w.FireInterval > 0f ? 1f / w.FireInterval : 0f;
+                return $"Damage {w.Damage:0}  |  {rate:0.0} shots/s  |  Range {w.Range:0} m";
+            }
+
+            if (item.EquipSlot != EquipSlot.None)
+                return $"Absorbs {Mathf.RoundToInt(item.DamageReduction * 100f)}% of damage";
+
+            if (item.HealAmount > 0)
+                return $"Heals {item.HealAmount} HP";
+
+            return item.Description ?? string.Empty;
+        }
+
+        // The standard row: rarity bar, icon, name and sub line on the left, content on the right.
+        public static VisualElement ItemRow(ItemDefinition item, string subLine, params VisualElement[] right)
+        {
+            var row = UiKit.Div("row");
+
+            var bar = UiKit.Div("row-rarity");
+            bar.style.backgroundColor = RarityColors.Get(item.Rarity);
+            row.Add(bar);
+
+            row.Add(UiKit.ItemIcon(item, "row-icon"));
+
+            var info = UiKit.Div("row-info");
+            var name = UiKit.Text(item.DisplayName, "row-name");
+            name.style.color = RarityColors.Get(item.Rarity);
+            info.Add(name);
+            if (!string.IsNullOrEmpty(subLine))
+                info.Add(UiKit.Text(subLine, "row-sub"));
+            row.Add(info);
+
+            var side = UiKit.Div("row-side");
+            foreach (VisualElement element in right)
+                side.Add(element);
+            row.Add(side);
+            return row;
+        }
+
+        // A price tag with the currency icon.
+        public static VisualElement Price(int coins, int crystals = 0, bool affordable = true)
+        {
+            var e = UiKit.Div("price");
+            if (!affordable)
+                e.AddToClassList("poor");
+
+            if (coins > 0 || crystals == 0)
+            {
+                e.Add(UiKit.Icon(UiKit.UiIcon("ui_coin"), "price-icon"));
+                e.Add(UiKit.Text(coins.ToString(), "price-value"));
+            }
+
+            if (crystals > 0)
+            {
+                e.Add(UiKit.Icon(UiKit.UiIcon("ui_crystal"), "price-icon"));
+                e.Add(UiKit.Text(crystals.ToString(), "price-value", "crystals"));
+            }
+
+            return e;
+        }
+
+        public static VisualElement Tag(string text, string cls)
+        {
+            var e = UiKit.Text(text, "tag", cls);
+            return e;
+        }
+    }
+}

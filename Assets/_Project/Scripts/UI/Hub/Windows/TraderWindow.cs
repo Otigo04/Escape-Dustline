@@ -1,0 +1,54 @@
+using Dustline.Economy;
+using Dustline.Loot;
+using Dustline.Trading;
+using UnityEngine.UIElements;
+
+namespace Dustline.UI
+{
+    // The quartermaster's stall: buy supplies with coins.
+    public class TraderWindow : HubWindow
+    {
+        readonly TraderStock stock;
+
+        public TraderWindow(TraderStock stock) => this.stock = stock;
+
+        public override string Title => stock != null ? stock.TraderName : "Trader";
+        public override string Speaker => "Quartermaster";
+        public override string Speech => "Fresh supplies, friend. Patch yourself up before you go out there. Coins first, always.";
+
+        public override void Build(VisualElement body)
+        {
+            if (stock == null)
+            {
+                body.Add(WindowParts.Hint("The stall is closed."));
+                return;
+            }
+
+            var list = UiKit.Div("list");
+            foreach (ItemDefinition item in stock.Items)
+            {
+                if (item == null)
+                    continue;
+
+                bool affordable = Ctx.State.Wallet.CanAfford(Currency.Coins, item.BuyPrice);
+                int owned = Ctx.State.Storage.CountOf(item);
+                var buy = UiKit.Btn("Buy", () => Buy(item), "btn-small", "btn-primary");
+                buy.SetEnabled(affordable);
+
+                list.Add(WindowParts.ItemRow(item, WindowParts.StatsText(item),
+                    UiKit.Text($"owned {owned}", "row-count"),
+                    WindowParts.Price(item.BuyPrice, 0, affordable),
+                    buy));
+            }
+
+            body.Add(list);
+            UiKit.PopChildren(list);
+        }
+
+        void Buy(ItemDefinition item)
+        {
+            TradeResult result = TradeService.Buy(Ctx.State, item, 1);
+            Ctx.Toast(result == TradeResult.Ok ? $"Bought {item.DisplayName}" : TradeService.Describe(result));
+        }
+    }
+}

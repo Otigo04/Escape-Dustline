@@ -1,0 +1,463 @@
+using System.Collections.Generic;
+using Dustline.BaseBuilding;
+using Dustline.BaseBuilding.View;
+using Dustline.Crafting;
+using Dustline.Hub;
+using Dustline.Loot;
+using Dustline.Profile;
+using Dustline.Save;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace Dustline.UI
+{
+    // The whole UI of the hub (UI Toolkit, style in HubScreen.uss, built in code).
+    // Walking: profile and currencies on top, stick bottom left, interact button and menu bar bottom right.
+    // Building: the decoration shop. Windows (storage, trader, forge ...) open on top of both.
+    // Texts are English (in-game labels).
+    [RequireComponent(typeof(UIDocument))]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public class HubScreen : MonoBehaviour
+    {
+        const float ToastSeconds = 2.6f;
+
+        // The screen that is on right now, so other code can ask whether a pointer is over UI.
+        static HubScreen active;
+
+        [SerializeField] BaseCameraController cameraController;
+        [SerializeField] BasePlacementController placement;
+        [SerializeField] HubController hub;
+
+        UIDocument document;
+        GameState state;
+        HubContext ctx;
+        ModalHost modal;
+        BuildHud buildHud;
+        ItemCatalog items;
+        RecipeCatalog recipes;
+        PlaceableCatalog placeables;
+
+        VisualElement hud;
+        VisualElement safeArea;
+        VirtualJoystick joystick;
+        Button interactButton;
+        Label interactTitle;
+        Label interactAction;
+        VisualElement toasts;
+        VisualElement banner;
+        Label bannerText;
+        VisualElement dailyDot;
+
+        Label levelNumber;
+        Label playerName;
+        VisualElement xpFill;
+        Label coinsValue;
+        Label crystalsValue;
+        readonly Dictionary<string, Label> materialLabels = new Dictionary<string, Label>();
+        int shownCoins = -1;
+        int shownCrystals = -1;
+        int shownLevel = -1;
+
+        static readonly string[] Materials = { "scrap", "cloth", "metal", "electronics" };
+
+        void Awake()
+        {
+            document = GetComponent<UIDocument>();
+            UiFactory.EnsureEventSystem();
+        }
+
+        void OnEnable()
+        {
+            state = GameSession.Current;
+            items = Resources.Load<ItemCatalog>("ItemCatalog");
+            recipes = Resources.Load<RecipeCatalog>("RecipeCatalog");
+            placeables = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
+
+            VisualElement root = document.rootVisualElement;
+            root.Clear();
+            root.AddToClassList("screen");
+            root.pickingMode = PickingMode.Ignore;
+            safeArea = UiKit.Div("safe-area");
+            safeArea.pickingMode = PickingMode.Ignore;
+            root.Add(safeArea);
+
+            ctx = new HubContext
+            {
+                State = state,
+                Items = items,
+                Cosmetics = Resources.Load<CosmeticCatalog>("CosmeticCatalog"),
+                Config = Resources.Load<HubConfig>("HubConfig"),
+                Toast = ShowToast
+            };
+
+            BuildHud(safeArea);
+            buildHud = new BuildHud(state, placeables, placement, ShowToast, () => hub.SetMode(HubMode.Explore));
+            buildHud.Root.style.display = DisplayStyle.None;
+            safeArea.Add(buildHud.Root);
+
+            toasts = UiKit.Div("toasts");
+            toasts.pickingMode = PickingMode.Ignore;
+            safeArea.Add(toasts);
+
+            banner = UiKit.Div("big-banner");
+            banner.pickingMode = PickingMode.Ignore;
+            bannerText = UiKit.Text("", "big-banner-text");
+            banner.Add(bannerText);
+            safeArea.Add(banner);
+
+            modal = new ModalHost(root, ctx);
+            modal.Opened += OnModalChanged;
+            modal.Closed += OnModalChanged;
+
+            root.RegisterCallback<GeometryChangedEvent>(e => ApplySafeArea());
+
+            active = this;
+            cameraController.IsOverUi = IsPointerOverUi;
+
+            state.Changed += Refresh;
+            state.Profile.LevelUp += OnLevelUp;
+            placement.Message += ShowToast;
+            hub.ModeChanged += OnModeChanged;
+            hub.NearestChanged += OnNearestChanged;
+
+            Refresh();
+            OnModeChanged();
+            OnNearestChanged();
+        }
+
+        void OnDisable()
+        {
+            if (state != null)
+            {
+                state.Changed -= Refresh;
+                state.Profile.LevelUp -= OnLevelUp;
+            }
+
+            if (placement != null)
+                placement.Message -= ShowToast;
+            if (hub != null)
+            {
+                hub.ModeChanged -= OnModeChanged;
+                hub.NearestChanged -= OnNearestChanged;
+            }
+
+            buildHud?.Dispose();
+            modal?.Dispose();
+            if (active == this)
+                active = null;
+            if (cameraController != null)
+                cameraController.IsOverUi = null;
+        }
+
+        // ----- Layout -----
+
+        void BuildHud(VisualElement parent)
+        {
+            hud = UiKit.Div("hud");
+            hud.pickingMode = PickingMode.Ignore;
+            parent.Add(hud);
+
+            // top left: profile card
+            var profile = UiKit.Div("profile-card");
+            var badge = UiKit.Div("level-badge");
+            levelNumber = UiKit.Text("1", "level-number");
+            badge.Add(levelNumber);
+            profile.Add(badge);
+            var info = UiKit.Div("profile-text");
+            playerName = UiKit.Text("Survivor", "profile-name");
+            info.Add(playerName);
+            var track = UiKit.Div("bar-track", "xp-track");
+            xpFill = UiKit.Div("bar-fill", "xp");
+            track.Add(xpFill);
+            info.Add(track);
+            profile.Add(info);
+            profile.RegisterCallback<ClickEvent>(e => OpenWindow(new ProfileWindow()));
+            hud.Add(profile);
+
+            // top right: currencies, materials, round buttons
+            var top = UiKit.Div("top-right");
+            top.pickingMode = PickingMode.Ignore;
+            var currencies = UiKit.Div("chip-row");
+            currencies.pickingMode = PickingMode.Ignore;
+            coinsValue = AddChip(currencies, "ui_coin", "coins");
+            crystalsValue = AddChip(currencies, "ui_crystal", "crystals");
+            top.Add(currencies);
+
+            var mats = UiKit.Div("chip-row", "materials");
+            mats.pickingMode = PickingMode.Ignore;
+            foreach (string id in Materials)
+            {
+                var chip = UiKit.Div("chip", "small");
+                chip.Add(items != null && items.TryGet(id, out ItemDefinition item) ? UiKit.ItemIcon(item, "chip-icon") : UiKit.Div("chip-icon"));
+                var value = UiKit.Text("0", "chip-value");
+                chip.Add(value);
+                materialLabels[id] = value;
+                mats.Add(chip);
+            }
+            top.Add(mats);
+
+            var round = UiKit.Div("round-row");
+            round.pickingMode = PickingMode.Ignore;
+            var daily = RoundButton("ui_gift", () => OpenWindow(new DailyWindow(false)));
+            dailyDot = UiKit.Div("dot-badge");
+            dailyDot.pickingMode = PickingMode.Ignore;
+            daily.Add(dailyDot);
+            round.Add(daily);
+            round.Add(RoundButton("ui_gear", () => OpenWindow(new SettingsWindow())));
+            top.Add(round);
+            hud.Add(top);
+
+            // bottom left: stick
+            joystick = new VirtualJoystick();
+            hud.Add(joystick);
+
+            // bottom right: interact + menu bar
+            interactButton = new Button(Interact) { name = "interact" };
+            interactButton.AddToClassList("interact");
+            interactTitle = UiKit.Text("", "interact-title");
+            interactAction = UiKit.Text("", "interact-action");
+            interactButton.Add(interactTitle);
+            interactButton.Add(interactAction);
+            hud.Add(interactButton);
+
+            var bar = UiKit.Div("menu-bar");
+            bar.Add(MenuButton("ui_crate", "Storage", () => OpenWindow(new StorageWindow())));
+            bar.Add(MenuButton("work_helmet", "Gear", () => OpenWindow(new EquipmentWindow()), true));
+            bar.Add(MenuButton("ui_person", "Look", () => OpenWindow(new CharacterWindow())));
+            bar.Add(MenuButton("ui_hammer", "Build", () => hub.SetMode(HubMode.Build)));
+            hud.Add(bar);
+        }
+
+        Label AddChip(VisualElement parent, string icon, string cls)
+        {
+            var chip = UiKit.Div("chip", cls);
+            chip.Add(UiKit.Icon(UiKit.UiIcon(icon), "chip-icon"));
+            var value = UiKit.Text("0", "chip-value", cls);
+            chip.Add(value);
+            parent.Add(chip);
+            return value;
+        }
+
+        static Button RoundButton(string icon, System.Action onClick)
+        {
+            var b = new Button(onClick);
+            b.AddToClassList("round");
+            b.Add(UiKit.Icon(UiKit.UiIcon(icon), "round-icon"));
+            return b;
+        }
+
+        Button MenuButton(string icon, string label, System.Action onClick, bool itemIcon = false)
+        {
+            var b = new Button(onClick);
+            b.AddToClassList("menu-button");
+            Sprite sprite = itemIcon && items != null && items.TryGet(icon, out ItemDefinition item) ? item.Icon : UiKit.UiIcon(icon);
+            b.Add(UiKit.Icon(sprite, "menu-icon"));
+            b.Add(UiKit.Text(label, "menu-label"));
+            return b;
+        }
+
+        // ----- Pointer -----
+
+        // True if the screen position (origin bottom left, like the Input System) is over a visible UI element.
+        public static bool IsPointerOverUi(Vector2 screenPosition)
+        {
+            if (active == null || active.document == null)
+                return false;
+
+            VisualElement root = active.document.rootVisualElement;
+            if (root == null || root.panel == null)
+                return false;
+
+            Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screenPosition.x, Screen.height - screenPosition.y));
+            return root.panel.Pick(panelPosition) != null;
+        }
+
+        void ApplySafeArea()
+        {
+            VisualElement root = document.rootVisualElement;
+            if (root.resolvedStyle.width <= 0f || Screen.width <= 0)
+                return;
+
+            Rect safe = Screen.safeArea;
+            float k = root.resolvedStyle.width / Screen.width;
+            // absolute children ignore padding, so the margins are the position of the safe area itself
+            safeArea.style.left = 36f + safe.xMin * k;
+            safeArea.style.right = 36f + (Screen.width - safe.xMax) * k;
+            safeArea.style.top = 24f + (Screen.height - safe.yMax) * k;
+            safeArea.style.bottom = 24f + safe.yMin * k;
+        }
+
+        // ----- Update -----
+
+        void Update()
+        {
+            if (hub == null || hub.Player == null)
+                return;
+
+            bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen;
+            hub.Player.ExternalInput = walking ? joystick.Value : Vector2.zero;
+            if (!walking)
+                joystick.Cancel();
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null)
+                return;
+
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                if (modal.IsOpen)
+                    modal.Close();
+                else if (hub.Mode == HubMode.Build)
+                    hub.SetMode(HubMode.Explore);
+            }
+
+            if (walking && keyboard.eKey.wasPressedThisFrame && hub.Nearest != null)
+                Interact();
+        }
+
+        // ----- Interaction -----
+
+        void Interact()
+        {
+            HubInteractable target = hub.Nearest;
+            if (target == null || modal.IsOpen)
+                return;
+
+            switch (target.Place)
+            {
+                case HubPlace.Storage: OpenWindow(new StorageWindow()); break;
+                case HubPlace.WeaponForge: OpenWindow(new ForgeWindow(Workshop.WeaponForge, recipes)); break;
+                case HubPlace.ArmorForge: OpenWindow(new ForgeWindow(Workshop.ArmorForge, recipes)); break;
+                case HubPlace.Container: OpenWindow(new EquipmentWindow()); break;
+                case HubPlace.RaidGate: OpenWindow(new RaidWindow()); break;
+                case HubPlace.Quartermaster: OpenWindow(new TraderWindow(ctx.Config != null ? ctx.Config.QuartermasterStock : null)); break;
+                case HubPlace.Tailor: OpenWindow(new CharacterWindow("Tailor", "Look sharp, look alive. Pick something that suits you.")); break;
+                case HubPlace.Elder: OpenWindow(new DailyWindow(true)); break;
+            }
+        }
+
+        void OpenWindow(HubWindow window)
+        {
+            if (modal.IsOpen && modal.Current != null && modal.Current.GetType() == window.GetType())
+                return;
+
+            modal.Open(window);
+        }
+
+        void OnModalChanged()
+        {
+            // joystick and interact button rest while a window is open
+            bool open = modal.IsOpen;
+            hud.EnableInClassList("dimmed", open);
+            if (hub.Player != null && !open)
+                hub.Player.ExternalInput = Vector2.zero;
+            RefreshInteract();
+        }
+
+        void OnNearestChanged() => RefreshInteract();
+
+        void RefreshInteract()
+        {
+            HubInteractable target = hub != null ? hub.Nearest : null;
+            bool show = target != null && hub.Mode == HubMode.Explore && !modal.IsOpen;
+            bool wasShown = interactButton.ClassListContains("visible");
+
+            if (target != null)
+            {
+                interactTitle.text = HubPlaceInfo.Title(target.Place);
+                interactAction.text = HubPlaceInfo.Action(target.Place);
+            }
+
+            interactButton.EnableInClassList("visible", show);
+            if (show && !wasShown)
+                UiKit.Bump(interactButton);
+        }
+
+        void OnModeChanged()
+        {
+            bool explore = hub.Mode == HubMode.Explore;
+            hud.style.display = explore ? DisplayStyle.Flex : DisplayStyle.None;
+            buildHud.Root.style.display = explore ? DisplayStyle.None : DisplayStyle.Flex;
+            if (!explore)
+                buildHud.OnShow();
+
+            ApplyControlSettings();
+            RefreshInteract();
+        }
+
+        void ApplyControlSettings()
+        {
+            GameSettings s = state.Settings;
+            joystick.Configure(s.floatingSticks, s.stickSize, s.stickOpacity);
+        }
+
+        // ----- Content -----
+
+        void Refresh()
+        {
+            ApplyControlSettings();
+
+            // wallet with counting animation
+            int coins = state.Wallet.Coins;
+            int crystals = state.Wallet.Crystals;
+            if (shownCoins < 0)
+            {
+                coinsValue.text = coins.ToString();
+                crystalsValue.text = crystals.ToString();
+            }
+            else
+            {
+                UiKit.CountTo(coinsValue, shownCoins, coins);
+                UiKit.CountTo(crystalsValue, shownCrystals, crystals);
+            }
+            shownCoins = coins;
+            shownCrystals = crystals;
+
+            foreach (string id in Materials)
+            {
+                if (items != null && items.TryGet(id, out ItemDefinition item) && materialLabels.TryGetValue(id, out Label label))
+                {
+                    string text = state.Storage.CountOf(item).ToString();
+                    if (label.text != text)
+                    {
+                        label.text = text;
+                        UiKit.Bump(label);
+                    }
+                }
+            }
+
+            PlayerProfile profile = state.Profile;
+            playerName.text = profile.Name;
+            levelNumber.text = profile.Level.ToString();
+            xpFill.style.width = Length.Percent(profile.Progress * 100f);
+            shownLevel = profile.Level;
+
+            dailyDot.style.display = state.Daily.CanClaim(DailyBonus.DayNumber(System.DateTime.UtcNow)) ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        // ----- Messages -----
+
+        public void ShowToast(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return;
+
+            var toast = UiKit.Text(text, "toast");
+            toasts.Add(toast);
+            UiKit.PopIn(toast);
+            while (toasts.childCount > 3)
+                toasts.RemoveAt(0);
+
+            toast.schedule.Execute(() => toast.AddToClassList("leaving")).StartingIn((long)(ToastSeconds * 1000f));
+            toast.schedule.Execute(() => toast.RemoveFromHierarchy()).StartingIn((long)(ToastSeconds * 1000f) + 300);
+        }
+
+        void OnLevelUp(int level)
+        {
+            bannerText.text = $"LEVEL UP!  {level}";
+            banner.AddToClassList("show");
+            banner.schedule.Execute(() => banner.RemoveFromClassList("show")).StartingIn(2200);
+        }
+    }
+}
