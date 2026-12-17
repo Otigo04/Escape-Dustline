@@ -123,6 +123,21 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void IsInvulnerable_ChecksEverySource_NotOnlyTheFirst()
+        {
+            var first = go.AddComponent<InvulnerabilityFlag>();
+            var second = go.AddComponent<InvulnerabilityFlag>();
+            first.Locked = false;
+            second.Locked = true;
+
+            Assert.IsTrue(health.IsInvulnerable);
+            Assert.IsFalse(health.TakeDamage(FromPlayer(30f)));
+
+            second.Locked = false;
+            Assert.IsFalse(health.IsInvulnerable);
+        }
+
+        [Test]
         public void Heal_ClampsToMaxAndReturnsHealedAmount()
         {
             health.TakeDamage(FromPlayer(30f));

@@ -274,6 +274,11 @@ GameObject:
   - component: {fileID: 217963525}
   - component: {fileID: 217963524}
   - component: {fileID: 217963529}
+  - component: {fileID: 217963534}
+  - component: {fileID: 217963533}
+  - component: {fileID: 217963532}
+  - component: {fileID: 217963531}
+  - component: {fileID: 217963530}
   m_Layer: 0
   m_Name: Player (Placeholder)
   m_TagString: Untagged
@@ -412,6 +417,74 @@ MonoBehaviour:
   invulnerableDuration: 0.3
   cooldown: 3
   dodgeSpeed: 6
+--- !u!114 &217963530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 217963523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 154dfd9bdaa2e7b4692ab6291ba051b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Player.PlayerWeapon
+  weapon: {fileID: 11400000, guid: f6b036d7f48f0154bac6163bedb1ad3b, type: 2}
+  muzzleHeight: 1
+  muzzleForward: 0.6
+--- !u!114 &217963531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 217963523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae923bf7bc9822647b6685b68945fb43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.PlayerInventory
+  capacity: 8
+--- !u!114 &217963532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 217963523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a029ebbd6c9c9b240946ea6092df489c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Combat.HitFlash
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  duration: 0.1
+--- !u!114 &217963533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 217963523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad0f0b4b479e8694b876b95292ebffa0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Combat.InvulnerabilityFlag
+--- !u!114 &217963534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 217963523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b0afbfd246bb0a4a874f5c0e20e4d67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Combat.Health
+  team: 0
+  maxHealth: 100
 --- !u!114 &411534136
 MonoBehaviour:
   m_ObjectHideFlags: 0

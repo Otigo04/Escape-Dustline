@@ -4,6 +4,7 @@ using UnityEngine;
 namespace Dustline.Loot
 {
     // Storage in the base for the slice. Lives only as long as the game runs; a save file comes later.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class SessionStash
     {
         // Placeholder size, the real storage size comes with the Storage building.

@@ -1,17 +1,25 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Dustline.Combat
 {
     // Hit points for the player and for enemies. All damage goes through TakeDamage.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class Health : MonoBehaviour
     {
+        static readonly List<Health> active = new List<Health>();
+        static readonly List<IInvulnerable> invulnerableBuffer = new List<IInvulnerable>();
+
         [SerializeField] Team team = Team.Enemy;
         [SerializeField] float maxHealth = 100f;
 
         float current;
         bool initialized;
         bool dead;
+
+        // All enabled Health components, used for target search. Do not modify.
+        public static IReadOnlyList<Health> Active => active;
 
         public Team Team => team;
         public float Max => maxHealth;
@@ -26,7 +34,25 @@ namespace Dustline.Combat
             }
         }
 
-        public bool IsInvulnerable => TryGetComponent(out IInvulnerable source) && source.IsInvulnerable;
+        // True if any IInvulnerable component on this object is currently active.
+        public bool IsInvulnerable
+        {
+            get
+            {
+                GetComponents(invulnerableBuffer);
+                for (int i = 0; i < invulnerableBuffer.Count; i++)
+                {
+                    if (invulnerableBuffer[i].IsInvulnerable)
+                    {
+                        invulnerableBuffer.Clear();
+                        return true;
+                    }
+                }
+
+                invulnerableBuffer.Clear();
+                return false;
+            }
+        }
 
         // Fraction between 0 and 1, for health bars.
         public float Fraction => maxHealth > 0f ? Mathf.Clamp01(Current / maxHealth) : 0f;
@@ -87,6 +113,13 @@ namespace Dustline.Combat
             Changed?.Invoke(this);
             return healed;
         }
+
+        void OnEnable() => active.Add(this);
+
+        void OnDisable() => active.Remove(this);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => active.Clear();
 
         void EnsureInitialized()
         {

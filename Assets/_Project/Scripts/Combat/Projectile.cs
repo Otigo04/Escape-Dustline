@@ -1,0 +1,93 @@
+using UnityEngine;
+
+namespace Dustline.Combat
+{
+    // A bullet. It moves in a straight line and sweeps a sphere each frame, so it cannot tunnel through targets.
+    // No collider or rigidbody is needed on the prefab.
+    public class Projectile : MonoBehaviour
+    {
+        const int HitBufferSize = 16;
+        static readonly RaycastHit[] hitBuffer = new RaycastHit[HitBufferSize];
+
+        [SerializeField, Min(0.01f)] float radius = 0.15f;
+
+        Team team;
+        float damage;
+        float speed;
+        float remainingDistance;
+        Vector3 direction;
+        GameObject source;
+        bool launched;
+
+        // Creates a projectile for the weapon. Returns null if the weapon has no projectile prefab.
+        public static Projectile Spawn(WeaponDefinition weapon, Team team, Vector3 origin, Vector3 direction, GameObject source)
+        {
+            if (weapon == null || weapon.ProjectilePrefab == null || direction.sqrMagnitude < 0.0001f)
+                return null;
+
+            Projectile projectile = Instantiate(weapon.ProjectilePrefab, origin, Quaternion.LookRotation(direction, Vector3.up));
+            projectile.Launch(team, weapon.Damage, direction.normalized, weapon.ProjectileSpeed, weapon.Range * 1.5f, source);
+            return projectile;
+        }
+
+        public void Launch(Team ownerTeam, float hitDamage, Vector3 travelDirection, float travelSpeed, float maxDistance, GameObject shooter)
+        {
+            team = ownerTeam;
+            damage = hitDamage;
+            direction = travelDirection;
+            speed = travelSpeed;
+            remainingDistance = maxDistance;
+            source = shooter;
+            launched = true;
+        }
+
+        void Update()
+        {
+            if (!launched)
+                return;
+
+            float step = Mathf.Min(speed * Time.deltaTime, remainingDistance);
+            if (step <= 0f)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Vector3 origin = transform.position;
+            int count = Physics.SphereCastNonAlloc(origin, radius, direction, hitBuffer, step, ~0, QueryTriggerInteraction.Ignore);
+
+            float nearest = float.MaxValue;
+            int nearestIndex = -1;
+            Health nearestHealth = null;
+
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = hitBuffer[i];
+                if (hit.distance >= nearest)
+                    continue;
+
+                Health target = hit.collider.GetComponentInParent<Health>();
+                if (target != null && (target.Team == team || target.IsDead))
+                    continue;
+
+                nearest = hit.distance;
+                nearestIndex = i;
+                nearestHealth = target;
+            }
+
+            if (nearestIndex >= 0)
+            {
+                if (nearestHealth != null)
+                    nearestHealth.TakeDamage(new DamageInfo(damage, team, hitBuffer[nearestIndex].point, source));
+
+                Destroy(gameObject);
+                return;
+            }
+
+            transform.position = origin + direction * step;
+            remainingDistance -= step;
+            if (remainingDistance <= 0f)
+                Destroy(gameObject);
+        }
+    }
+}
