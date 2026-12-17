@@ -4,7 +4,13 @@ Stand: 2026-12-17. Grundlage: `docs/Game-Design-Dokument MVP.md`, `docs/session-
 
 ## Entscheidung
 
-Orhan hat am 2026-12-17 entschieden: Die Basis ist im MVP frei gestaltbar. Gebäude und Deko werden auf einem Raster platziert, verschoben, gedreht und eingelagert. Das Layout wird gespeichert. Das GDD nennt bisher nur "Basisaufbau im Stil von Clash of Clans", 4 Gebäude mit je 5 Leveln und Kosmetik als Kristalle-Verwendung. Alles Weitere in diesem Dokument sind Vorschläge von Claude, die Orhan abnehmen oder ändern soll. Zahlen sind Platzhalter bis zum Balancing.
+Orhan hat am 2026-12-17 entschieden: Die Basis ist im MVP frei gestaltbar. Gebäude und Deko werden auf einem Raster platziert, verschoben, gedreht und eingelagert. Das Layout wird gespeichert. Das GDD nennt bisher nur "Basisaufbau im Stil von Clash of Clans", 4 Gebäude mit je 5 Leveln und Kosmetik als Kristalle-Verwendung. Am selben Tag hat Orhan drei Punkte festgelegt:
+
+- Deko ist nur kosmetisch und hat keine Wirkung.
+- Baumeister-Limit: zu Beginn 2 gleichzeitige Upgrades (wie bei Clash of Clans). Die Zahl ist ein Datenwert im Spielstand, mehr Baumeister können später dazukommen.
+- Die Basis-Oberfläche nutzt UI Toolkit (UXML und USS). Das Raid-HUD bleibt uGUI.
+
+Alles Weitere in diesem Dokument sind Vorschläge von Claude, die Orhan abnehmen oder ändern soll. Zahlen sind Platzhalter bis zum Balancing.
 
 ## Warum die Basis jetzt
 
@@ -36,7 +42,7 @@ Der Vertical Slice hat den Raid, aber der Loot im Lager hat keinen Zweck. Ohne A
 | Drehung | 90-Grad-Schritte. Gebäude und Deko haben eine Grundfläche in Zellen (Breite x Tiefe). |
 | Gebäude | Weapon Forge 4x4, Armor Forge 4x4, Container 2x2, Storage 3x3. Je eines, nicht entfernbar. |
 | Deko | 1x1, 1x2, 2x2 Platzhalter (Kiste, Fass, Zaunstück, Lampe, Zelt). Besitzmenge, Platzieren zählt nur gegen den Besitz. Kosten in Coins, einzelne Stücke in Kristallen (Kosmetik). |
-| Upgrade | Kosten in Coins und Rohstoffen, Bauzeit je Level (Platzhalter: 1 min, 5 min, 30 min, 2 h, 8 h). Ein Upgrade pro Gebäude gleichzeitig, mehrere Gebäude parallel (kein Baumeister-Limit im MVP). |
+| Upgrade | Kosten in Coins und Rohstoffen, Bauzeit je Level (Platzhalter: 1 min, 5 min, 30 min, 2 h, 8 h). Ein Upgrade pro Gebäude gleichzeitig. Insgesamt laufen höchstens so viele Upgrades parallel, wie Baumeister da sind (Start: 2, Orhan 2026-12-17). |
 | Timer überspringen | Kristalle, grob proportional zur Restzeit. Der Preis ist ein Platzhalter. |
 | Startwerte | Coins 200, Kristalle 20. Platzhalter zum Testen. |
 | Item-Verkaufswert | Neues Feld `sellValue` in `ItemDefinition`, nach Seltenheit gestaffelt. |
@@ -66,13 +72,13 @@ Regeln, damit wenig kaputtgeht:
 
 ### Entscheidung zur Oberfläche
 
-Die Basis braucht viele Listen und Panels (Shop, Inventar, Gebäudeinfo, Verkauf). Das HUD im Raid bleibt uGUI (Stick und Dodge-Button nutzen `OnScreenStick`). Für die Basis-Oberfläche empfehle ich UI Toolkit (UXML und USS): Orhan kann Layout und Stil ohne Code ändern, Scroll-Listen sind eingebaut und skalieren gut auf Tablets. Das ist ein Vorschlag, ab Schritt B4 relevant. Wenn Orhan lieber ein einziges UI-System will, bleibt uGUI mit `UiFactory`.
+Die Basis braucht viele Listen und Panels (Shop, Inventar, Gebäudeinfo, Verkauf). Das HUD im Raid bleibt uGUI (Stick und Dodge-Button nutzen `OnScreenStick`). Für die Basis-Oberfläche gilt UI Toolkit (UXML und USS), entschieden von Orhan am 2026-12-17: Layout und Stil lassen sich ohne Code ändern, Scroll-Listen sind eingebaut und skalieren gut auf Tablets. Die Basis-Oberfläche wird schon in B1 auf UI Toolkit umgestellt, damit nichts doppelt gebaut wird.
 
 ## Schritte (jeweils ein Commit, kein Push)
 
 | Schritt | Inhalt | Test |
 | --- | --- | --- |
-| B1 | Wirtschaft und Speicherstand: `Wallet`, `SaveData`, `SaveService`, `GameSession`, `sellValue`, Raid schreibt in den Spielstand, Basis zeigt Coins und Kristalle, Loot verkaufen (einfache Liste) | EditMode: Speichern und Laden Rundlauf, Wallet-Regeln, Migration, kaputte Datei |
+| B1 | Wirtschaft und Speicherstand: `Wallet`, `SaveData`, `SaveService`, `GameState`, `GameSession`, `ItemCatalog`, `sellValue`, Raid schreibt in den Spielstand. Basis-Oberfläche in UI Toolkit: Coins und Kristalle, Lager-Liste, Loot verkaufen, Raid starten | EditMode: Speichern und Laden Rundlauf, Wallet-Regeln, Migration, kaputte Datei |
 | B2 | Layout-Modell: `GridPlot`, `PlacementRules`, `BaseLayout`, Definitionen, Start-Layout | EditMode: Grenzen, Überlappung, Drehung, Verschieben, Einlagern, Besitzmenge |
 | B3 | Basis-Welt: Raster-Boden, Objekte aus dem Layout, Kamera mit Pan und Zoom (Touch und Maus), Platzhalter-Optik | Play Mode: Capture, Kamera-Grenzen |
 | B4 | Platzieren und Dekorieren: Shop, Vorschau mit gültig/ungültig, Bestätigen, Verschieben, Drehen, Einlagern, Layout wird gespeichert | Play Mode: Ablauf, Neustart behält das Layout |
@@ -93,9 +99,9 @@ B1 und B2 sind unabhängig und rein logisch. Sie sind der Teil, bei dem Fehler a
 
 ## Offene Punkte für Orhan
 
-- Deko: soll sie nur kosmetisch sein oder auch etwas bewirken (z. B. Lager-Bonus)? Vorschlag: nur kosmetisch.
 - Größe des Grundstücks und ob es sich später erweitern lässt (Vorschlag 24 x 24, erweiterbar).
-- Baumeister-Limit für Upgrades wie bei Clash of Clans (mehr Gründe für Kristalle) oder unbegrenzt parallel (Vorschlag für den MVP: unbegrenzt).
-- Ob man Gebäude ganz frei bewegen darf oder ob die Schmiede an feste Bereiche gebunden sind (Vorschlag: frei).
-- Verkaufspreise und Deko-Preise (Platzhalter bis zum Balancing).
-- UI-System für die Basis: UI Toolkit (Empfehlung) oder weiter uGUI.
+- Ob man Gebäude ganz frei bewegen darf oder ob die Schmieden an feste Bereiche gebunden sind (Vorschlag: frei).
+- Verkaufspreise, Deko-Preise, Upgrade-Kosten und Bauzeiten (Platzhalter bis zum Balancing).
+- Wie man weitere Baumeister bekommt (Kristalle? Level?), im MVP erst einmal fest 2.
+
+Geklärt am 2026-12-17: Deko nur kosmetisch, Baumeister-Limit 2, UI Toolkit für die Basis.
