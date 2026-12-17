@@ -16,7 +16,7 @@ namespace Dustline.Profile
 
         public static readonly Color[] HairColors =
         {
-            new Color(0.12f, 0.10f, 0.09f),
+            new Color(0.20f, 0.14f, 0.10f),
             new Color(0.35f, 0.22f, 0.12f),
             new Color(0.72f, 0.52f, 0.24f),
             new Color(0.88f, 0.76f, 0.46f),

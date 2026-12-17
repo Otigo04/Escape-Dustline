@@ -85,8 +85,15 @@ namespace Dustline.Combat
                 if (material == null || !material.HasProperty(BaseColorId))
                     continue;
 
+                if (!tinted)
+                {
+                    // clearing the block restores every material slot (a skinned character has several)
+                    renderers[i].SetPropertyBlock(null);
+                    continue;
+                }
+
                 renderers[i].GetPropertyBlock(block);
-                block.SetColor(BaseColorId, tinted ? currentColor : baseColors[i]);
+                block.SetColor(BaseColorId, currentColor);
                 renderers[i].SetPropertyBlock(block);
             }
         }
