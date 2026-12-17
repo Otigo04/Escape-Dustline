@@ -1,3 +1,4 @@
+using Dustline.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,7 +8,7 @@ namespace Dustline.Player
     // Distance is not specified in the GDD, so speed is a placeholder balance value.
     [RequireComponent(typeof(CharacterController))]
     [RequireComponent(typeof(PlayerController))]
-    public class DodgeAbility : MonoBehaviour
+    public class DodgeAbility : MonoBehaviour, IInvulnerable
     {
         [SerializeField] float duration = 0.6f;
         [SerializeField] float invulnerableDuration = 0.3f;
