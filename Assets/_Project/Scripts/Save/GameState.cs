@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Dustline.BaseBuilding;
 using Dustline.Economy;
 using Dustline.Loot;
+using Dustline.Profile;
 using UnityEngine;
 
 namespace Dustline.Save
@@ -14,6 +15,7 @@ namespace Dustline.Save
         public const int StartCoins = 200;
         public const int StartCrystals = 20;
         public const int StorageCapacity = 100;
+        public const string StartWeaponId = "scrap_pistol";
 
         // Used when no placeable catalog is given (tests): an empty plot that knows nothing.
         sealed class EmptyCatalog : IPlaceableCatalog
@@ -25,12 +27,21 @@ namespace Dustline.Save
             }
         }
 
-        public GameState(int coins, int crystals, BaseLayout layout = null)
+        public GameState(int coins, int crystals, BaseLayout layout = null, CosmeticCatalog cosmetics = null)
         {
             Wallet = new Wallet(coins, crystals);
             Storage = new Inventory(StorageCapacity);
             Layout = layout ?? new BaseLayout(PlaceableCatalog.DefaultPlotWidth, PlaceableCatalog.DefaultPlotDepth, new EmptyCatalog());
 
+            Profile = new PlayerProfile();
+            Equipment = new Equipment();
+            Wardrobe = new Wardrobe(cosmetics);
+            Settings = new GameSettings();
+            Daily = new DailyBonus();
+
+            Profile.Changed += RaiseChanged;
+            Equipment.Changed += RaiseChanged;
+            Wardrobe.Changed += RaiseChanged;
             Wallet.Changed += RaiseChanged;
             Storage.Changed += RaiseChanged;
             Layout.Changed += RaiseChanged;
@@ -44,13 +55,38 @@ namespace Dustline.Save
         // Buildings and decorations on the base plot.
         public BaseLayout Layout { get; }
 
+        public PlayerProfile Profile { get; }
+        public Equipment Equipment { get; }
+        public Wardrobe Wardrobe { get; }
+        public GameSettings Settings { get; }
+        public DailyBonus Daily { get; }
+
+        // Call after changing Settings so the game saves them.
+        public void NotifySettingsChanged()
+        {
+            Settings.Clamp();
+            RaiseChanged();
+        }
+
         // Fires when anything that gets saved has changed.
         public event Action Changed;
 
-        public static GameState CreateNew(PlaceableCatalog placeables = null)
+        public static GameState CreateNew(PlaceableCatalog placeables = null, ItemCatalog items = null, CosmeticCatalog cosmetics = null)
         {
             BaseLayout layout = placeables != null ? placeables.CreateStartLayout() : null;
-            return new GameState(StartCoins, StartCrystals, layout);
+            var state = new GameState(StartCoins, StartCrystals, layout, cosmetics);
+            state.EquipStartWeaponIfMissing(items);
+            return state;
+        }
+
+        // A new player starts with the Scrap Pistol in hand. Also heals old save files that have no weapon.
+        void EquipStartWeaponIfMissing(ItemCatalog items)
+        {
+            if (Equipment.WeaponItem != null || items == null)
+                return;
+
+            if (items.TryGet(StartWeaponId, out ItemDefinition pistol))
+                Equipment.Set(EquipSlot.Weapon, pistol);
         }
 
         // Puts stacks into storage. Returns how many items did not fit.
@@ -99,12 +135,25 @@ namespace Dustline.Save
             foreach (KeyValuePair<string, int> pair in Layout.OwnedCounts)
                 data.ownedDecorations.Add(new SavedDecoration { definitionId = pair.Key, count = pair.Value });
 
+            data.playerName = Profile.Name;
+            data.totalXp = Profile.TotalXp;
+
+            foreach (KeyValuePair<EquipSlot, ItemDefinition> pair in Equipment.All)
+                data.equipment.Add(new SavedEquip { slot = pair.Key.ToString(), itemId = pair.Value.Id });
+
+            data.ownedCosmetics.AddRange(Wardrobe.OwnedIds);
+            data.appearance = Wardrobe.Look.Copy();
+            data.settings = Settings.Copy();
+            data.lastDailyDay = Daily.LastClaimDay;
+            data.dailyStreak = Daily.Streak;
+
             return data;
         }
 
         // Builds the state from a save. Things the catalogs do not know are skipped and listed in problems.
         // Buildings that are missing from the save (old file, or a building added by an update) are added.
-        public static GameState FromSaveData(SaveData data, ItemCatalog items, PlaceableCatalog placeables = null, List<string> problems = null)
+        public static GameState FromSaveData(SaveData data, ItemCatalog items, PlaceableCatalog placeables = null, List<string> problems = null,
+            CosmeticCatalog cosmetics = null)
         {
             BaseLayout layout = null;
             if (placeables != null)
@@ -120,7 +169,7 @@ namespace Dustline.Save
                 placeables.EnsureBuildings(layout);
             }
 
-            var state = new GameState(data.coins, data.crystals, layout);
+            var state = new GameState(data.coins, data.crystals, layout, cosmetics);
 
             foreach (SavedStack saved in data.storage)
             {
@@ -138,6 +187,25 @@ namespace Dustline.Save
                     problems?.Add($"Storage is full, {leftover} of '{saved.itemId}' did not fit.");
             }
 
+            state.Profile.Rename(data.playerName);
+            state.Profile.AddXp(data.totalXp, silent: true);
+
+            foreach (SavedEquip saved in data.equipment)
+            {
+                if (saved == null || !Enum.TryParse(saved.slot, out EquipSlot slot))
+                    continue;
+
+                if (items != null && items.TryGet(saved.itemId, out ItemDefinition worn))
+                    state.Equipment.Set(slot, worn);
+                else
+                    problems?.Add($"Unknown equipped item '{saved.itemId}' was skipped.");
+            }
+
+            state.EquipStartWeaponIfMissing(items);
+
+            state.Wardrobe.Restore(data.appearance, data.ownedCosmetics);
+            state.Settings.CopyFrom(data.settings);
+            state.Daily.Restore(data.lastDailyDay, data.dailyStreak);
             return state;
         }
 

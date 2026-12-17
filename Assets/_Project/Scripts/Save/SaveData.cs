@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Dustline.Profile;
 
 namespace Dustline.Save
 {
@@ -21,6 +22,16 @@ namespace Dustline.Save
         public List<BaseBuilding.PlacedObject> placed = new List<BaseBuilding.PlacedObject>();
         public List<SavedDecoration> ownedDecorations = new List<SavedDecoration>();
 
+        // Profile, equipment, cosmetics, settings. Added after the first test builds; older files get the defaults.
+        public string playerName = "";
+        public int totalXp;
+        public List<SavedEquip> equipment = new List<SavedEquip>();
+        public List<string> ownedCosmetics = new List<string>();
+        public Appearance appearance = new Appearance();
+        public GameSettings settings = new GameSettings();
+        public int lastDailyDay = -1;
+        public int dailyStreak;
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 
@@ -29,6 +40,13 @@ namespace Dustline.Save
     {
         public string itemId;
         public int count;
+    }
+
+    [Serializable]
+    public class SavedEquip
+    {
+        public string slot;
+        public string itemId;
     }
 
     [Serializable]

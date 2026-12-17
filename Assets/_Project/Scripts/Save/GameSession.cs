@@ -99,6 +99,7 @@ namespace Dustline.Save
             var diskService = new SaveService(Application.persistentDataPath);
             var catalog = Resources.Load<ItemCatalog>("ItemCatalog");
             var placeables = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
+            var cosmetics = Resources.Load<Dustline.Profile.CosmeticCatalog>("CosmeticCatalog");
             SaveData data = diskService.Load(out string warning);
 
             if (warning != null)
@@ -108,12 +109,12 @@ namespace Dustline.Save
             {
                 // Without the catalogs every item or object would count as unknown and be lost on the next save.
                 Debug.LogError("Resources/ItemCatalog or Resources/PlaceableCatalog is missing. The game runs without saving so the save file stays untouched.");
-                Use(data != null ? GameState.FromSaveData(data, catalog, placeables) : GameState.CreateNew(placeables));
+                Use(data != null ? GameState.FromSaveData(data, catalog, placeables, null, cosmetics) : GameState.CreateNew(placeables, catalog, cosmetics));
                 return;
             }
 
             var problems = new List<string>();
-            GameState state = data != null ? GameState.FromSaveData(data, catalog, placeables, problems) : GameState.CreateNew(placeables);
+            GameState state = data != null ? GameState.FromSaveData(data, catalog, placeables, problems, cosmetics) : GameState.CreateNew(placeables, catalog, cosmetics);
             foreach (string problem in problems)
                 Debug.LogWarning(problem);
 
