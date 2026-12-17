@@ -127,6 +127,20 @@ Orhan gab den großen Auftrag: begehbare Basis wie Clash of Clans und Escape fro
 
 Hinweise für Orhan beim Testen: Spiel ab Szene `Boot` oder `Base` starten. Laufen mit WASD oder dem Stick links, Interaktion mit E oder dem orangen Knopf, im Raid zielt die Maus (linke Taste halten) oder der rechte Stick. Der Spielstand liegt in `LocalLow/Otigo/Dustline/save.json`, löschen setzt alles zurück.
 
+## Stand zweite Verfeinerungsrunde (2026-12-18)
+
+Auftrag von Orhan: Charaktere und NPCs schöner, kein Clipping beim Laufen, lebendigere Animation, Heimkamera weniger nah, Kamera lehnt sich in Blickrichtung, UI-Fehler (X, Scrollen, NPC-Sprechblase, totes Menü nach Kauf), Inventar, Icons einbinden, mehr Farbe.
+
+Erledigt und committet (nicht gepusht):
+- UI: Ursache für das tote Menü und das unzuverlässige X war ein ungültiger USS-Wert (`inherit`), der jeden Frame einen Style-Fehler warf. Entfernt. Zusätzlich baut `ModalHost` nach einem Klick verzögert neu auf, die Sprechblase reserviert ihre Endhöhe (unsichtbarer Geisttext), das Fenster wächst nicht mehr.
+- Kamera: Zuhause Größe 5.2, Raid wieder 8. `LookAhead` verschiebt den Fokus weich in Blickrichtung (Anteil der Kameragröße). `OcclusionFader` blendet Wände und Props zwischen Kamera und Spieler aus (nur Schatten bleiben), samt angehängter Fenster und Pflöcke.
+- Charakter v3: facettiertes Low-Poly (Kopf größer, Gesicht, Haarschalen, Hüte, Rucksäcke, NPC-Extras Bart, Schürze, Weste, Schal, Brille, Maßband, Stock). Laufen mit Zwei-Knochen-IK, Füße bleiben am Boden, Beckenabsenkung aus dem Standbein. Modell per `tools/blender/make_character.py` und `lp.py`.
+- Icons: Orhans gemalte Icons aus `Icon Dump/ErstellteIcons` (unbenannte `Slice-N.png`) werden nach `Icon Dump/Anforderungen/ICON-LISTE.md` umbenannt, dann `python tools/import_icons.py` und Unity-Refresh. Alle 147 Listeneinträge sind geliefert, die Liste ist leer. Eingebunden: Item-Icons, Kosmetik, Aktionsknöpfe, Leistenknöpfe, Level-Abzeichen, Interaktionsknopf (je nach Ort), Ausrüstungsslots (leer), Statwerte.
+- Inventar: `BackpackWindow` im Raid (Raster, Details, Heilitem benutzen, Fallenlassen, Loot vom Boden aufnehmen, alles aufnehmen), Rucksack-Knopf mit Zahl der Beute in der Nähe, Spiel pausiert beim Öffnen (`RaidInventoryScreen`, UIDocument in Raid.unity). Taste Tab oder B öffnet es am PC.
+- Look: `SceneLook` legt beim Laden jeder Szene ein globales Volume (Tonemapping, Kontrast, Sättigung, Bloom, Vignette) an und färbt Sonne und Umgebungslicht wärmer. Werte nur in dieser Datei.
+
+Noch offen: detailliertere Gebäude und Items (Blender), Raid-Szene optisch (Boden ist Platzhalter), alte uGUI-Leiste im Raid durch das neue Fenster ersetzen, Ausweichen-Icon (`act_dodge`) im Raid-HUD, Feinschliff der Laufanimation am Gerät. Gebäude-Audit: nur ein kleiner Treffer (Pfahl gegen Kiste in der Waffenschmiede), sonst keine Durchdringungen zwischen Props und Wänden.
+
 ## Nächster Schritt
 
 Basis zuerst (Entscheidung 2026-12-17), nach `docs/base-plan.md`. Fertig und committet: B1 (Wirtschaft, JSON-Speicherstand, Basis-Screen in UI Toolkit, Loot verkaufen), B2 (Layout-Modell mit Raster, Platzieren, Drehen, Einlagern), das Speichern des Layouts im Spielstand (aus B4 vorgezogen) B3 (3D-Basis mit Kamera, Overlay-UI) und B4 (Deko-Shop, Auswählen per Tippen, Ziehen mit grünem/rotem Rahmen, Drehen, Einlagern, Meldungen). 130 EditMode-Tests grün. Beim Platzieren gibt es keinen eigenen Bestätigen-Knopf: Loslassen auf freier Fläche setzt das Objekt, sonst springt es zurück. Noch nicht mit echtem Touch auf dem Gerät getestet. Weiter mit: B5 Upgrades, B6 Raid-Vorbereitung, B7 Deko-Inhalte. Die Punkte unten sind der Stand davor und kommen danach.
