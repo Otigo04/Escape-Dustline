@@ -69,7 +69,7 @@ namespace Dustline.Loot
             GameObject model = Instantiate(item.WorldModel, transform);
             model.name = "Model";
             model.transform.localPosition = Vector3.zero;
-            model.transform.localScale = Vector3.one * 1.5f;
+            model.transform.localScale = Vector3.one * 2.6f;
             foreach (Collider c in model.GetComponentsInChildren<Collider>())
                 Destroy(c);
         }

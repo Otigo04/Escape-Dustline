@@ -94,7 +94,8 @@ namespace Dustline.UI
             body = new ScrollView(ScrollViewMode.Vertical) { name = "window-body" };
             body.AddToClassList("window-body");
             body.verticalScrollerVisibility = ScrollerVisibility.Hidden;
-            body.touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic;
+            body.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(body);
             card.Add(body);
 
             layer.Add(card);
