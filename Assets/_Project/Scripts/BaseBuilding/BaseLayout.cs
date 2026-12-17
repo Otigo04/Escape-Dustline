@@ -17,6 +17,7 @@ namespace Dustline.BaseBuilding
         readonly IPlaceableCatalog catalog;
         readonly List<PlacedObject> objects = new List<PlacedObject>();
         readonly Dictionary<string, int> owned = new Dictionary<string, int>();
+        readonly List<RectInt> obstacles = new List<RectInt>();
         int nextUid = 1;
 
         public BaseLayout(int width, int depth, IPlaceableCatalog catalog)
@@ -30,6 +31,16 @@ namespace Dustline.BaseBuilding
         public int Depth { get; }
 
         public IReadOnlyList<PlacedObject> Objects => objects;
+
+        // Fixed structures of the hub (raid gate, stalls). Nothing can be placed on them.
+        public IReadOnlyList<RectInt> Obstacles => obstacles;
+
+        public void SetObstacles(IEnumerable<RectInt> rects)
+        {
+            obstacles.Clear();
+            if (rects != null)
+                obstacles.AddRange(rects);
+        }
 
         // Fires after every change of objects or ownership.
         public event Action Changed;
@@ -78,6 +89,12 @@ namespace Dustline.BaseBuilding
             RectInt rect = Bounds(info, x, z, rotation);
             if (rect.xMin < 0 || rect.yMin < 0 || rect.xMax > Width || rect.yMax > Depth)
                 return PlacementResult.OutOfBounds;
+
+            foreach (RectInt obstacle in obstacles)
+            {
+                if (rect.Overlaps(obstacle))
+                    return PlacementResult.Overlap;
+            }
 
             foreach (PlacedObject other in objects)
             {

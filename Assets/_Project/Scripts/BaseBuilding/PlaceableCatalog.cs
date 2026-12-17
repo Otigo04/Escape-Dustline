@@ -7,17 +7,21 @@ namespace Dustline.BaseBuilding
     [CreateAssetMenu(menuName = "Dustline/Base/Placeable Catalog", fileName = "PlaceableCatalog")]
     public class PlaceableCatalog : ScriptableObject, IPlaceableCatalog
     {
-        // The plot size is data (GDD plan: 24 x 24, can grow later).
-        public const int DefaultPlotWidth = 24;
-        public const int DefaultPlotDepth = 24;
+        // The plot size is data (32 x 32, can grow later).
+        public const int DefaultPlotWidth = 32;
+        public const int DefaultPlotDepth = 32;
 
         [SerializeField] BuildingDefinition[] buildings = System.Array.Empty<BuildingDefinition>();
         [SerializeField] DecorationDefinition[] decorations = System.Array.Empty<DecorationDefinition>();
+
+        // Cells taken by fixed hub structures (raid gate, stalls). Nothing can be placed there.
+        [SerializeField] RectInt[] obstacles = System.Array.Empty<RectInt>();
 
         Dictionary<string, PlaceableDefinition> lookup;
 
         public IReadOnlyList<BuildingDefinition> Buildings => buildings;
         public IReadOnlyList<DecorationDefinition> Decorations => decorations;
+        public IReadOnlyList<RectInt> Obstacles => obstacles;
 
         public static PlaceableCatalog CreateRuntime(BuildingDefinition[] buildings, DecorationDefinition[] decorations)
         {
@@ -49,6 +53,7 @@ namespace Dustline.BaseBuilding
         public BaseLayout CreateStartLayout(int width = DefaultPlotWidth, int depth = DefaultPlotDepth)
         {
             var layout = new BaseLayout(width, depth, this);
+            layout.SetObstacles(obstacles);
             EnsureBuildings(layout);
             return layout;
         }

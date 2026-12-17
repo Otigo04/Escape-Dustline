@@ -345,6 +345,7 @@ GameObject:
   - component: {fileID: 217963532}
   - component: {fileID: 217963531}
   - component: {fileID: 217963530}
+  - component: {fileID: 217963535}
   m_Layer: 0
   m_Name: Player (Placeholder)
   m_TagString: Untagged
@@ -553,6 +554,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Combat.Health
   team: 0
   maxHealth: 100
+--- !u!114 &217963535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 217963523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842c92a2d79f48442940760808c16412, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Characters.PlayerAvatar
+  characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
+  runSpeed: 5
 --- !u!1001 &352731670
 PrefabInstance:
   m_ObjectHideFlags: 0

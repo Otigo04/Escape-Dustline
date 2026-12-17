@@ -24,4 +24,5 @@ MonoBehaviour:
   weapon: {fileID: 11400000, guid: dbc7de255b0bacc42889e96948a0b503, type: 2}
   healAmount: 0
   damageReduction: 0
-  worldModel: {fileID: 0}
+  worldModel: {fileID: 919132149155446097, guid: 735a1822277ac6d4d9a86599a190ce83, type: 3}
+  icon: {fileID: -7919788017667106948, guid: 9ee07140a04eae84182bba6f7bee733a, type: 3}

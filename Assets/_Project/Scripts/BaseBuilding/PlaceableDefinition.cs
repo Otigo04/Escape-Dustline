@@ -17,12 +17,16 @@ namespace Dustline.BaseBuilding
         [SerializeField] Color color = Color.gray;
         [SerializeField, Min(0.1f)] float height = 1f;
 
+        // Real 3D model (Blender FBX). If empty, a colored box is used.
+        [SerializeField] GameObject model;
+
         public string Id => string.IsNullOrEmpty(id) ? name : id;
         public string DisplayName => displayName;
         public int Width => Mathf.Max(1, width);
         public int Depth => Mathf.Max(1, depth);
         public Color Color => color;
         public float Height => Mathf.Max(0.1f, height);
+        public GameObject Model => model;
 
         public abstract PlaceableKind Kind { get; }
 

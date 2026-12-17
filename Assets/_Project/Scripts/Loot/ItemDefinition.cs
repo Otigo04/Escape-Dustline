@@ -21,6 +21,7 @@ namespace Dustline.Loot
         [SerializeField, Min(0)] int healAmount;
         [SerializeField, Range(0f, 0.8f)] float damageReduction;
         [SerializeField] GameObject worldModel;
+        [SerializeField] Sprite icon;
 
         // Falls back to the asset name if no id was set.
         public string Id => string.IsNullOrEmpty(id) ? name : id;
@@ -50,6 +51,9 @@ namespace Dustline.Loot
 
         // Optional 3D model shown for pickups and previews.
         public GameObject WorldModel => worldModel;
+
+        // Icon for menus and the HUD.
+        public Sprite Icon => icon;
 
         public bool IsEquipment => equipSlot != EquipSlot.None;
 

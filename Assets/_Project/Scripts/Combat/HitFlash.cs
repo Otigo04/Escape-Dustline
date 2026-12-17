@@ -24,6 +24,14 @@ namespace Dustline.Combat
         {
             health = GetComponent<Health>();
             block = new MaterialPropertyBlock();
+            Refresh();
+        }
+
+        // Reads the renderers and their colors again. Call after the model or its colors changed (character appearance).
+        public void Refresh()
+        {
+            if (flashing)
+                Restore();
 
             renderers = GetComponentsInChildren<Renderer>();
             baseColors = new Color[renderers.Length];

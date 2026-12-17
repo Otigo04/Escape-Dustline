@@ -1,0 +1,96 @@
+using Dustline.Combat;
+using Dustline.Loot;
+using Dustline.Profile;
+using Dustline.Save;
+using UnityEngine;
+
+namespace Dustline.Characters
+{
+    // Puts the player's character model on the player object (hub and raid) and drives its animation
+    // from the movement, aiming and dodging of the player scripts. Follows changes of look and equipment.
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerAvatar : MonoBehaviour
+    {
+        [SerializeField] GameObject characterModel;
+        [SerializeField] float runSpeed = 5f;
+
+        CharacterController controller;
+        CharacterVisual visual;
+        Dustline.Player.PlayerWeapon weapon;
+        Dustline.Player.DodgeAbility dodge;
+        Health health;
+        GameState state;
+        CosmeticCatalog cosmetics;
+        bool wasDead;
+
+        public CharacterVisual Visual => visual;
+
+        void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            weapon = GetComponent<Dustline.Player.PlayerWeapon>();
+            dodge = GetComponent<Dustline.Player.DodgeAbility>();
+            health = GetComponent<Health>();
+
+            // the old placeholder capsule and marker are not needed any more
+            foreach (Renderer r in GetComponentsInChildren<Renderer>())
+                if (r.GetComponentInParent<CharacterVisual>() == null)
+                    r.enabled = false;
+
+            visual = CharacterVisual.Create(characterModel, transform);
+            if (health != null)
+                GetComponent<HitFlash>()?.Refresh();
+        }
+
+        void Start()
+        {
+            cosmetics = Resources.Load<CosmeticCatalog>("CosmeticCatalog");
+            state = GameSession.Current;
+            state.Wardrobe.Changed += OnLookChanged;
+            state.Equipment.Changed += OnEquipmentChanged;
+            OnLookChanged();
+            OnEquipmentChanged();
+
+            if (weapon != null)
+                weapon.Fired += visual.Recoil;
+        }
+
+        void OnDestroy()
+        {
+            if (state != null)
+            {
+                state.Wardrobe.Changed -= OnLookChanged;
+                state.Equipment.Changed -= OnEquipmentChanged;
+            }
+
+            if (weapon != null && visual != null)
+                weapon.Fired -= visual.Recoil;
+        }
+
+        void OnLookChanged() => visual.Apply(state.Wardrobe.Look, cosmetics);
+
+        void OnEquipmentChanged()
+        {
+            ItemDefinition item = state.Equipment.WeaponItem;
+            visual.SetWeapon(item != null ? item.WorldModel : null);
+        }
+
+        void Update()
+        {
+            Vector3 v = controller.velocity;
+            v.y = 0f;
+            float speed01 = Mathf.Clamp01(v.magnitude / runSpeed);
+            bool aiming = weapon != null && weapon.IsAiming;
+            bool armed = state != null && state.Equipment.WeaponItem != null;
+
+            if (health != null && health.IsDead != wasDead)
+            {
+                wasDead = health.IsDead;
+                visual.SetDead(wasDead);
+            }
+
+            visual.SetDodgeProgress(dodge != null && dodge.IsDodging ? dodge.DodgeProgress : -1f);
+            visual.Tick(Time.deltaTime, speed01, aiming, armed);
+        }
+    }
+}

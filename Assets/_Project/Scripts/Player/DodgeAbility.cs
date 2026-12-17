@@ -23,6 +23,8 @@ namespace Dustline.Player
 
         public bool IsDodging => Time.time - startTime < duration;
         public bool IsInvulnerable => Time.time - startTime < invulnerableDuration;
+        // 0..1 over the movement phase of the dodge.
+        public float DodgeProgress => Mathf.Clamp01((Time.time - startTime) / duration);
         public float CooldownRemaining => Mathf.Max(0f, startTime + cooldown - Time.time);
 
         void Awake()

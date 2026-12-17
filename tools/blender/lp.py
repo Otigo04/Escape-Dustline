@@ -161,7 +161,7 @@ def export_fbx(path, objects):
         use_selection=True,
         object_types={'MESH', 'EMPTY'},
         apply_scale_options='FBX_SCALE_ALL',
-        bake_space_transform=True,
+        bake_space_transform=False,
         axis_forward='-Z', axis_up='Y',
         add_leaf_bones=False,
         mesh_smooth_type='FACE',
