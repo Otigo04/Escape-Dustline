@@ -7,8 +7,23 @@ import bpy
 sys.path.insert(0, r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\tools\blender")
 import lp, props
 importlib.reload(lp); importlib.reload(props)
-from lp import box, cyl, sphere, wedge, empty, mat
+import lp as _lp
+from lp import cyl, sphere, wedge, empty, mat
 from props import P
+
+
+def box(name, size, loc, material, bevel=0.02, seg=2, **kw):
+    """Wie lp.box, aber immer mit weicheren Kanten (mind. 3 Segmente)."""
+    return _lp.box(name, size, loc, material, bevel, max(seg, 3), **kw)
+
+
+def guard(r, y=0.0, z=0.02, material=None):
+    """Abzugsbügel unter dem Gehäuse."""
+    m = material or P['metal_d']
+    box("GuardF", (0.018, 0.014, 0.06), (0, y - 0.045, z), m, 0.005, 1, parent=r)
+    box("GuardB", (0.018, 0.014, 0.06), (0, y + 0.045, z), m, 0.005, 1, parent=r)
+    box("GuardL", (0.018, 0.11, 0.014), (0, y, z - 0.03), m, 0.005, 1, parent=r)
+    box("Trigger", (0.012, 0.014, 0.04), (0, y + 0.005, z), P['black'], 0.003, 1, rot=(-15, 0, 0), parent=r)
 
 OUT = r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\Assets\_Project\Art\Models\Items"
 os.makedirs(OUT, exist_ok=True)
@@ -103,7 +118,8 @@ def bandage():
     cyl("Roll", 0.085, 0.14, (0, 0, 0.085), P['white'], 18, 0.015, 2, parent=r, rot=(90, 0, 0))
     cyl("Core", 0.03, 0.15, (0, 0, 0.085), P['plaster_d'], 10, 0, 1, parent=r, rot=(90, 0, 0))
     box("CrossH", (0.1, 0.145, 0.03), (0, 0, 0.17), P['red'], 0.005, 1, parent=r)
-    box("Tail", (0.1, 0.08, 0.012), (0, -0.12, 0.012), P['white'], 0.004, 1, parent=r)
+    box("Tail", (0.1, 0.1, 0.012), (0, -0.115, 0.016), P['white'], 0.004, 1, parent=r)
+    box("Tape", (0.102, 0.03, 0.014), (0, -0.16, 0.016), P['red'], 0.003, 1, parent=r)
     return r
 
 
@@ -119,7 +135,7 @@ def painkillers():
 def energy_bar():
     r = empty("energy_bar")
     box("Wrapper", (0.22, 0.08, 0.03), (0, 0, 0.03), P['green'], 0.012, 2, parent=r)
-    box("Stripe", (0.2, 0.082, 0.012), (0, 0, 0.03), P['yellow'], 0.004, 1, parent=r)
+    box("Stripe", (0.2, 0.086, 0.012), (0, 0, 0.033), P['yellow'], 0.004, 1, parent=r)
     box("EndA", (0.02, 0.09, 0.025), (0.115, 0, 0.03), P['green'], 0.006, 1, parent=r)
     box("EndB", (0.02, 0.09, 0.025), (-0.115, 0, 0.03), P['green'], 0.006, 1, parent=r)
     return r
@@ -155,6 +171,7 @@ def gun_scrap_pistol():
     box("Grip", (0.05, 0.07, 0.15), (0, 0.02, -0.02), P['wood'], 0.012, 2, rot=(-12, 0, 0), parent=r)
     box("Tape", (0.06, 0.045, 0.075), (0, -0.04, 0.07), P['orange'], 0.008, 1, parent=r)
     box("Sight", (0.015, 0.02, 0.02), (0, 0.03, 0.115), P['black'], 0.003, 1, parent=r)
+    guard(r, -0.07, 0.03)
     return r
 
 
@@ -166,6 +183,7 @@ def gun_revolver():
     box("Grip", (0.05, 0.075, 0.16), (0, 0.03, -0.02), P['wood_d'], 0.015, 2, rot=(-18, 0, 0), parent=r)
     box("Hammer", (0.02, 0.04, 0.045), (0, 0.04, 0.12), P['metal_d'], 0.005, 1, rot=(25, 0, 0), parent=r)
     cyl("Band", 0.052, 0.012, (0, -0.1, 0.07), P['gold'], 10, 0.003, 1, parent=r, rot=(90, 0, 0))
+    guard(r, -0.045, 0.02)
     return r
 
 
@@ -178,6 +196,8 @@ def gun_smg():
     box("Grip", (0.05, 0.07, 0.14), (0, 0.02, -0.02), P['rubber'], 0.012, 2, rot=(-15, 0, 0), parent=r)
     box("Stock", (0.04, 0.2, 0.05), (0, 0.17, 0.08), P['metal_d'], 0.01, 1, parent=r)
     box("Sight", (0.02, 0.03, 0.03), (0, -0.05, 0.15), P['black'], 0.004, 1, parent=r)
+    guard(r, -0.04, 0.02)
+    box("Vent", (0.072, 0.1, 0.02), (0, -0.3, 0.115), P['black'], 0.004, 1, parent=r)
     return r
 
 
@@ -191,6 +211,8 @@ def gun_hunting_rifle():
     cyl("Lens", 0.034, 0.03, (0, -0.19, 0.17), P['glass'], 12, 0.002, 1, parent=r, rot=(90, 0, 0))
     box("Mount", (0.02, 0.1, 0.05), (0, -0.06, 0.14), P['metal_d'], 0.004, 1, parent=r)
     box("Grip", (0.05, 0.07, 0.14), (0, 0.02, -0.02), P['wood'], 0.012, 2, rot=(-15, 0, 0), parent=r)
+    guard(r, -0.05, 0.03)
+    box("Bolt", (0.014, 0.05, 0.014), (0.045, -0.02, 0.105), P['metal'], 0.004, 1, parent=r)
     return r
 
 
@@ -205,6 +227,8 @@ def gun_ar():
     box("Rail", (0.03, 0.36, 0.02), (0, -0.12, 0.14), P['metal'], 0.004, 1, parent=r)
     box("Sight", (0.04, 0.07, 0.05), (0, -0.1, 0.17), P['red'], 0.01, 1, parent=r)
     box("Accent", (0.068, 0.05, 0.02), (0, -0.42, 0.115), P['gold'], 0.004, 1, parent=r)
+    guard(r, -0.01, 0.03)
+    box("Muzzle", (0.04, 0.06, 0.04), (0, -0.78, 0.08), P['black'], 0.008, 1, parent=r)
     return r
 
 
