@@ -1,0 +1,136 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Dustline.Loot
+{
+    public struct ItemStack
+    {
+        public ItemDefinition Item;
+        public int Count;
+
+        public ItemStack(ItemDefinition item, int count)
+        {
+            Item = item;
+            Count = count;
+        }
+
+        public bool IsEmpty => Item == null || Count <= 0;
+    }
+
+    // Fixed number of slots, stackable items. No Unity lifecycle, so it can be tested without a scene.
+    public class Inventory
+    {
+        readonly ItemStack[] slots;
+
+        public Inventory(int capacity)
+        {
+            slots = new ItemStack[Mathf.Max(1, capacity)];
+        }
+
+        public int Capacity => slots.Length;
+
+        public event Action Changed;
+
+        public ItemStack GetSlot(int index) => slots[index];
+
+        public int UsedSlots
+        {
+            get
+            {
+                int used = 0;
+                foreach (ItemStack slot in slots)
+                    if (!slot.IsEmpty)
+                        used++;
+                return used;
+            }
+        }
+
+        public int CountOf(ItemDefinition item)
+        {
+            int total = 0;
+            foreach (ItemStack slot in slots)
+                if (!slot.IsEmpty && slot.Item == item)
+                    total += slot.Count;
+            return total;
+        }
+
+        // True if the whole amount fits.
+        public bool CanFit(ItemDefinition item, int count)
+        {
+            if (item == null || count <= 0)
+                return true;
+
+            long room = 0;
+            foreach (ItemStack slot in slots)
+            {
+                if (slot.IsEmpty)
+                    room += item.MaxStack;
+                else if (slot.Item == item)
+                    room += item.MaxStack - slot.Count;
+            }
+
+            return room >= count;
+        }
+
+        // Fills existing stacks first, then empty slots. Returns the amount that did not fit.
+        public int Add(ItemDefinition item, int count)
+        {
+            if (item == null || count <= 0)
+                return Mathf.Max(0, count);
+
+            int remaining = count;
+
+            for (int i = 0; i < slots.Length && remaining > 0; i++)
+            {
+                if (slots[i].IsEmpty || slots[i].Item != item)
+                    continue;
+
+                int space = item.MaxStack - slots[i].Count;
+                if (space <= 0)
+                    continue;
+
+                int moved = Mathf.Min(space, remaining);
+                slots[i].Count += moved;
+                remaining -= moved;
+            }
+
+            for (int i = 0; i < slots.Length && remaining > 0; i++)
+            {
+                if (!slots[i].IsEmpty)
+                    continue;
+
+                int moved = Mathf.Min(item.MaxStack, remaining);
+                slots[i] = new ItemStack(item, moved);
+                remaining -= moved;
+            }
+
+            if (remaining != count)
+                Changed?.Invoke();
+
+            return remaining;
+        }
+
+        // Non-empty stacks as a copy.
+        public List<ItemStack> Snapshot()
+        {
+            var result = new List<ItemStack>();
+            foreach (ItemStack slot in slots)
+                if (!slot.IsEmpty)
+                    result.Add(slot);
+            return result;
+        }
+
+        // Removes everything and returns what was inside.
+        public List<ItemStack> TakeAll()
+        {
+            List<ItemStack> taken = Snapshot();
+            if (taken.Count == 0)
+                return taken;
+
+            Array.Clear(slots, 0, slots.Length);
+            Changed?.Invoke();
+            return taken;
+        }
+    }
+}
