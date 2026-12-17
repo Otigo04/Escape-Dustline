@@ -1,0 +1,169 @@
+"""Kleine Hilfsbibliothek für den Low-Poly-Stil von Dustline (Blender 4.x).
+
+Konventionen (per Export-Test geprüft)
+- Blender: Z oben. Nach FBX-Export und Unity-Import gilt: Unity x = -Blender x, Unity z = -Blender y, Unity y = Blender z.
+- Vorne ist Blender -Y (normale Blender-Front-Ansicht) = Unity +Z, die Blickrichtung von Figuren.
+- Die Unity-Kamera sitzt bei (-x, -z) und blickt nach (+x, +z). In Blender-Koordinaten heißt das: Die Kamera ist auf der
+  +X/+Y-Seite. Gebäude haben ihre Rückwände bei -X und -Y und sind bei +X/+Y offen (Schnittmodell).
+- Ursprung von Modellen: Mitte der Grundfläche am Boden.
+- Alle Maße in Metern. Weiche Kanten durch Bevel, flache Farben, keine Texturen.
+"""
+import bpy
+import bmesh
+import math
+from mathutils import Vector
+
+_mats = {}
+
+
+def reset():
+    """Szene komplett leeren (auch versteckte Objekte)."""
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for block in (bpy.data.meshes, bpy.data.materials, bpy.data.cameras, bpy.data.lights):
+        for item in list(block):
+            if item.users == 0:
+                block.remove(item)
+    _mats.clear()
+
+
+def hex_color(h):
+    h = h.lstrip('#')
+    r, g, b = (int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    # sRGB -> linear, damit die Farbe in Unity gleich aussieht
+    f = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    return (f(r), f(g), f(b), 1.0)
+
+
+def mat(name, hex_value, rough=0.75, metal=0.0):
+    key = name
+    if key in _mats:
+        return _mats[key]
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    bsdf = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    bsdf.inputs['Base Color'].default_value = hex_color(hex_value)
+    bsdf.inputs['Roughness'].default_value = rough
+    bsdf.inputs['Metallic'].default_value = metal
+    m.diffuse_color = hex_color(hex_value)
+    _mats[key] = m
+    return m
+
+
+def _finish(obj, material, bevel, segments, smooth=True, angle=35):
+    if material is not None:
+        obj.data.materials.clear()
+        obj.data.materials.append(material)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    if bevel and bevel > 0:
+        mod = obj.modifiers.new('Bevel', 'BEVEL')
+        mod.width = bevel
+        mod.segments = segments
+        mod.limit_method = 'ANGLE'
+        mod.angle_limit = math.radians(40)
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    if smooth:
+        try:
+            bpy.ops.object.shade_smooth_by_angle(angle=math.radians(angle))
+        except Exception:
+            bpy.ops.object.shade_smooth()
+    obj.select_set(False)
+    return obj
+
+
+def _place(obj, name, loc, rot, parent):
+    obj.name = name
+    obj.data.name = name
+    obj.location = loc
+    obj.rotation_euler = tuple(math.radians(a) for a in rot)
+    if parent is not None:
+        obj.parent = parent  # Position ist relativ zum Elternobjekt (keine Parent-Inverse)
+    return obj
+
+
+def box(name, size, loc, material, bevel=0.02, seg=2, rot=(0, 0, 0), parent=None, smooth=True):
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    o = bpy.context.active_object
+    o.scale = size
+    bpy.ops.object.transform_apply(scale=True)
+    _place(o, name, loc, rot, parent)
+    return _finish(o, material, bevel, seg, smooth)
+
+
+def cyl(name, r, h, loc, material, verts=14, bevel=0.01, seg=2, rot=(0, 0, 0), parent=None, r2=None):
+    if r2 is None:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=h)
+    else:
+        bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r, radius2=r2, depth=h)
+    o = bpy.context.active_object
+    _place(o, name, loc, rot, parent)
+    return _finish(o, material, bevel, seg)
+
+
+def sphere(name, r, loc, material, segs=14, scale=(1, 1, 1), parent=None, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=segs, ring_count=max(6, segs // 2), radius=r)
+    o = bpy.context.active_object
+    o.scale = scale
+    bpy.ops.object.transform_apply(scale=True)
+    _place(o, name, loc, rot, parent)
+    return _finish(o, material, 0, 1)
+
+
+def wedge(name, size, loc, material, bevel=0.01, rot=(0, 0, 0), parent=None):
+    """Keil (Dach): Grundfläche x/y, Höhe z, First entlang y."""
+    sx, sy, sz = size
+    bm = bmesh.new()
+    v = [bm.verts.new(p) for p in [
+        (-sx / 2, -sy / 2, 0), (sx / 2, -sy / 2, 0), (sx / 2, sy / 2, 0), (-sx / 2, sy / 2, 0),
+        (0, -sy / 2, sz), (0, sy / 2, sz)]]
+    for f in [(0, 1, 2, 3), (0, 4, 1), (3, 2, 5), (0, 3, 5, 4), (1, 4, 5, 2)]:
+        bm.faces.new([v[i] for i in f])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    _place(o, name, loc, rot, parent)
+    return _finish(o, material, bevel, 2)
+
+
+def empty(name, loc=(0, 0, 0), parent=None, rot=(0, 0, 0)):
+    o = bpy.data.objects.new(name, None)
+    bpy.context.collection.objects.link(o)
+    o.empty_display_size = 0.1
+    o.location = loc
+    o.rotation_euler = tuple(math.radians(a) for a in rot)
+    if parent is not None:
+        o.parent = parent
+    return o
+
+
+def descendants(root):
+    out = []
+    for c in root.children:
+        out.append(c)
+        out.extend(descendants(c))
+    return out
+
+
+def export_fbx(path, objects):
+    """Exportiert die Objekte (mit Kindern) als FBX für Unity."""
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objects:
+        o.select_set(True)
+        for d in descendants(o):
+            d.select_set(True)
+    bpy.ops.export_scene.fbx(
+        filepath=path,
+        use_selection=True,
+        object_types={'MESH', 'EMPTY'},
+        apply_scale_options='FBX_SCALE_ALL',
+        bake_space_transform=True,
+        axis_forward='-Z', axis_up='Y',
+        add_leaf_bones=False,
+        mesh_smooth_type='FACE',
+        path_mode='STRIP',
+    )
