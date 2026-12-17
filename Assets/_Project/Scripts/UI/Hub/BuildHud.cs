@@ -38,7 +38,7 @@ namespace Dustline.UI
             root.pickingMode = PickingMode.Ignore;
 
             var banner = UiKit.Div("build-banner");
-            banner.Add(UiKit.Icon(UiKit.UiIcon("ui_hammer"), "banner-icon"));
+            banner.Add(UiKit.Icon(UiKit.UiIcon("ui_build"), "banner-icon"));
             banner.Add(UiKit.Text("BUILD MODE", "banner-text"));
             banner.pickingMode = PickingMode.Ignore;
             root.Add(banner);
@@ -64,7 +64,8 @@ namespace Dustline.UI
             strip = new ScrollView(ScrollViewMode.Horizontal);
             strip.AddToClassList("shop-strip");
             strip.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            strip.touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic;
+            strip.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(strip);
             shop.Add(strip);
             root.Add(shop);
 

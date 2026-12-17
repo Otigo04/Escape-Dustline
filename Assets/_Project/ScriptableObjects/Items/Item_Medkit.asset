@@ -25,4 +25,4 @@ MonoBehaviour:
   healAmount: 70
   damageReduction: 0
   worldModel: {fileID: 919132149155446097, guid: 593c87a99b697cf4da402d78455d4814, type: 3}
-  icon: {fileID: 965360322618789697, guid: 47dae6aaacf3f77418f8bb13d1cae152, type: 3}
+  icon: {fileID: 21300000, guid: 47dae6aaacf3f77418f8bb13d1cae152, type: 3}

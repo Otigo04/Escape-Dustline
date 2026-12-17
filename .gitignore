@@ -140,3 +140,8 @@ crashlytics-build.properties
 # macOS / Editor
 .DS_Store
 .vscode/
+
+# Icon Dump: nur die Anforderungen sind versioniert, die großen Originalbilder bleiben lokal
+/Icon Dump/*
+!/Icon Dump/Anforderungen/
+tools/.icon_cache.json

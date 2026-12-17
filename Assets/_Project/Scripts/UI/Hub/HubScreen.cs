@@ -208,7 +208,7 @@ namespace Dustline.UI
             dailyDot.pickingMode = PickingMode.Ignore;
             daily.Add(dailyDot);
             round.Add(daily);
-            round.Add(RoundButton("ui_gear", () => OpenWindow(new SettingsWindow())));
+            round.Add(RoundButton("ui_settings", () => OpenWindow(new SettingsWindow())));
             top.Add(round);
             hud.Add(top);
 
@@ -226,10 +226,10 @@ namespace Dustline.UI
             hud.Add(interactButton);
 
             var bar = UiKit.Div("menu-bar");
-            bar.Add(MenuButton("ui_crate", "Storage", () => OpenWindow(new StorageWindow())));
-            bar.Add(MenuButton("work_helmet", "Gear", () => OpenWindow(new EquipmentWindow()), true));
-            bar.Add(MenuButton("ui_person", "Look", () => OpenWindow(new CharacterWindow())));
-            bar.Add(MenuButton("ui_hammer", "Build", () => hub.SetMode(HubMode.Build)));
+            bar.Add(MenuButton("ui_storage", "Storage", () => OpenWindow(new StorageWindow())));
+            bar.Add(MenuButton("ui_gear", "Gear", () => OpenWindow(new EquipmentWindow())));
+            bar.Add(MenuButton("ui_look", "Look", () => OpenWindow(new CharacterWindow())));
+            bar.Add(MenuButton("ui_build", "Build", () => hub.SetMode(HubMode.Build)));
             hud.Add(bar);
         }
 

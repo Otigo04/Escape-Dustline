@@ -27,6 +27,26 @@ namespace Dustline.UI
             return l;
         }
 
+        // Button labels that get an icon automatically (Resources/Icons/<name>.png). Without the file the button is text only.
+        static readonly (string label, string icon)[] ButtonIcons =
+        {
+            ("buy", "act_buy"), ("sell all valuables", "act_sell_all"), ("sell", "act_sell"), ("take off", "act_unequip"),
+            ("equip", "act_equip"), ("wear", "act_equip"), ("craft", "act_craft"), ("place", "act_place"), ("rotate", "act_rotate"),
+            ("store", "act_store"), ("deselect", "act_deselect"), ("done", "act_done"), ("shop", "ui_shop"), ("deploy", "act_deploy"),
+            ("claim", "act_claim"), ("save name", "act_rename"), ("reset", "act_reset"), ("x", "ui_close"),
+            ("all", "tab_all"), ("materials", "tab_materials"), ("valuables", "tab_valuables"), ("gear", "tab_armor"), ("supplies", "tab_consumables"),
+            ("hair", "tab_hair"), ("hat", "tab_hat"), ("top", "tab_top"), ("pants", "tab_pants"), ("backpack", "tab_backpack"), ("skin", "tab_skin"),
+        };
+
+        static string ButtonIconFor(string text)
+        {
+            string t = text.Trim().ToLowerInvariant();
+            foreach (var (label, icon) in ButtonIcons)
+                if (t == label || (label.Length > 3 && t.StartsWith(label)))
+                    return icon;
+            return null;
+        }
+
         public static Button Btn(string text, Action onClick, params string[] classes)
         {
             var b = new Button(onClick) { text = text };
@@ -34,6 +54,18 @@ namespace Dustline.UI
             foreach (string c in classes)
                 if (!string.IsNullOrEmpty(c))
                     b.AddToClassList(c);
+
+            string iconName = ButtonIconFor(text);
+            Sprite sprite = iconName != null ? Resources.Load<Sprite>("Icons/" + iconName) : null;
+            if (sprite != null)
+            {
+                // a Button draws its own text, so with an icon the text moves into a child label next to it
+                b.text = "";
+                b.Add(Icon(sprite, "btn-icon"));
+                b.Add(Text(text, "btn-label"));
+                b.AddToClassList("has-icon");
+            }
+
             return b;
         }
 
@@ -47,7 +79,19 @@ namespace Dustline.UI
             return e;
         }
 
-        public static Sprite UiIcon(string name) => Resources.Load<Sprite>("Icons/" + name);
+        // Old names keep working until a newer icon with the canonical name exists.
+        static readonly System.Collections.Generic.Dictionary<string, string> IconFallbacks = new System.Collections.Generic.Dictionary<string, string>
+        {
+            { "ui_storage", "ui_crate" }, { "ui_look", "ui_person" }, { "ui_build", "ui_hammer" }, { "ui_settings", "ui_gear" },
+        };
+
+        public static Sprite UiIcon(string name)
+        {
+            Sprite sprite = Resources.Load<Sprite>("Icons/" + name);
+            if (sprite == null && IconFallbacks.TryGetValue(name, out string fallback))
+                sprite = Resources.Load<Sprite>("Icons/" + fallback);
+            return sprite;
+        }
 
         // An item icon, or a gray tile with the item's first letter if it has none.
         public static VisualElement ItemIcon(ItemDefinition item, params string[] classes)
