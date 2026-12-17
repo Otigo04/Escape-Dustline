@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15edd0f9f46939c4292e87b9b35874c6, type: 3}
+  m_Name: PlaceableCatalog
+  m_EditorClassIdentifier: Dustline::Dustline.BaseBuilding.PlaceableCatalog
+  buildings:
+  - {fileID: 11400000, guid: 3453d16c6e17b574ab43646cf5315553, type: 2}
+  - {fileID: 11400000, guid: 5c3279096e825da41a34f6363b90caca, type: 2}
+  - {fileID: 11400000, guid: d4584a9636fc65e4bbbb314e35d63d44, type: 2}
+  - {fileID: 11400000, guid: a5abf90a8c4012141b0b0053f4120ea8, type: 2}
+  decorations:
+  - {fileID: 11400000, guid: 122b3beb9a699534fb1966026d5419bf, type: 2}
+  - {fileID: 11400000, guid: 8eaadb717c7d7fd42b41e9a900346022, type: 2}
+  - {fileID: 11400000, guid: a56bbe4317f87de49b935b840ab419c6, type: 2}
+  - {fileID: 11400000, guid: 7d7b1dd9e9ce3974ab5e563841c2ceef, type: 2}
+  - {fileID: 11400000, guid: ba0e97b1b252b944ab4b63079a3487ad, type: 2}
+  - {fileID: 11400000, guid: 73d8b44185ebc224ab99c47d3dba6e5b, type: 2}

@@ -1,0 +1,289 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Dustline.BaseBuilding
+{
+    // The grid plot of the base and everything placed on it. Plain C#, no scene, fully testable.
+    // 1 cell = 1 m. Cells are (x, z) with 0 <= x < Width and 0 <= z < Depth.
+    //
+    // Rules:
+    // - an object covers a rectangle of cells (its footprint, turned by rotation) that must lie inside the plot
+    //   and must not touch any other object
+    // - buildings exist once each and can be moved and rotated, but not stored
+    // - decorations are owned in numbers; a copy that is not placed can be placed, a placed one can be stored again
+    public class BaseLayout
+    {
+        readonly IPlaceableCatalog catalog;
+        readonly List<PlacedObject> objects = new List<PlacedObject>();
+        readonly Dictionary<string, int> owned = new Dictionary<string, int>();
+        int nextUid = 1;
+
+        public BaseLayout(int width, int depth, IPlaceableCatalog catalog)
+        {
+            Width = Mathf.Max(1, width);
+            Depth = Mathf.Max(1, depth);
+            this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+        }
+
+        public int Width { get; }
+        public int Depth { get; }
+
+        public IReadOnlyList<PlacedObject> Objects => objects;
+
+        // Fires after every change of objects or ownership.
+        public event Action Changed;
+
+        // ----- Queries -----
+
+        public PlacedObject Find(int uid)
+        {
+            foreach (PlacedObject placed in objects)
+                if (placed.uid == uid)
+                    return placed;
+
+            return null;
+        }
+
+        // Cells covered by the object at its current position.
+        public RectInt GetBounds(PlacedObject placed)
+        {
+            catalog.TryGet(placed.definitionId, out PlaceableInfo info);
+            return Bounds(info, placed.x, placed.z, placed.rotation);
+        }
+
+        public int OwnedCount(string definitionId) => owned.TryGetValue(definitionId ?? string.Empty, out int count) ? count : 0;
+
+        public int PlacedCount(string definitionId)
+        {
+            int count = 0;
+            foreach (PlacedObject placed in objects)
+                if (placed.definitionId == definitionId)
+                    count++;
+
+            return count;
+        }
+
+        // Decoration copies that are owned but not placed.
+        public int AvailableCount(string definitionId) => Math.Max(0, OwnedCount(definitionId) - PlacedCount(definitionId));
+
+        public IReadOnlyDictionary<string, int> OwnedCounts => owned;
+
+        // Would this object fit here? Ignores ownership. ignoreUid lets an object be checked against everything but itself.
+        public PlacementResult Check(string definitionId, int x, int z, int rotation, int ignoreUid = 0)
+        {
+            if (!catalog.TryGet(definitionId, out PlaceableInfo info))
+                return PlacementResult.UnknownDefinition;
+
+            RectInt rect = Bounds(info, x, z, rotation);
+            if (rect.xMin < 0 || rect.yMin < 0 || rect.xMax > Width || rect.yMax > Depth)
+                return PlacementResult.OutOfBounds;
+
+            foreach (PlacedObject other in objects)
+            {
+                if (other.uid == ignoreUid)
+                    continue;
+
+                if (rect.Overlaps(GetBounds(other)))
+                    return PlacementResult.Overlap;
+            }
+
+            return PlacementResult.Ok;
+        }
+
+        // Finds the free spot closest to the preferred cell. False if nothing fits anywhere.
+        public bool TryFindFreeSpot(string definitionId, int rotation, int preferredX, int preferredZ, out int x, out int z)
+        {
+            x = 0;
+            z = 0;
+            bool found = false;
+            long best = long.MaxValue;
+
+            for (int cz = 0; cz < Depth; cz++)
+            {
+                for (int cx = 0; cx < Width; cx++)
+                {
+                    if (Check(definitionId, cx, cz, rotation) != PlacementResult.Ok)
+                        continue;
+
+                    long dx = cx - preferredX;
+                    long dz = cz - preferredZ;
+                    long distance = dx * dx + dz * dz;
+                    if (distance >= best)
+                        continue;
+
+                    best = distance;
+                    x = cx;
+                    z = cz;
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        // ----- Changes -----
+
+        // Adds owned copies of a decoration (bought or won). Buildings and unknown ids are ignored.
+        public bool AddOwned(string definitionId, int count)
+        {
+            if (count <= 0 || !catalog.TryGet(definitionId, out PlaceableInfo info) || info.Kind != PlaceableKind.Decoration)
+                return false;
+
+            owned[definitionId] = (int)Math.Min((long)OwnedCount(definitionId) + count, int.MaxValue);
+            Changed?.Invoke();
+            return true;
+        }
+
+        public PlacementResult TryPlace(string definitionId, int x, int z, int rotation, out PlacedObject placed)
+        {
+            placed = null;
+
+            if (!catalog.TryGet(definitionId, out PlaceableInfo info))
+                return PlacementResult.UnknownDefinition;
+
+            if (info.Kind == PlaceableKind.Building && PlacedCount(definitionId) > 0)
+                return PlacementResult.AlreadyPlaced;
+
+            if (info.Kind == PlaceableKind.Decoration && AvailableCount(definitionId) <= 0)
+                return PlacementResult.NotOwned;
+
+            rotation = NormalizeRotation(rotation);
+            PlacementResult result = Check(definitionId, x, z, rotation);
+            if (result != PlacementResult.Ok)
+                return result;
+
+            placed = new PlacedObject { uid = nextUid++, definitionId = definitionId, x = x, z = z, rotation = rotation };
+            objects.Add(placed);
+            Changed?.Invoke();
+            return PlacementResult.Ok;
+        }
+
+        public PlacementResult TryMove(int uid, int x, int z)
+        {
+            PlacedObject placed = Find(uid);
+            if (placed == null)
+                return PlacementResult.NotFound;
+
+            PlacementResult result = Check(placed.definitionId, x, z, placed.rotation, uid);
+            if (result != PlacementResult.Ok)
+                return result;
+
+            if (placed.x != x || placed.z != z)
+            {
+                placed.x = x;
+                placed.z = z;
+                Changed?.Invoke();
+            }
+
+            return PlacementResult.Ok;
+        }
+
+        // Turns the object a quarter turn clockwise (seen from above) and keeps its lower-left cell.
+        // If that does not fit, the object stays as it is and the reason is returned.
+        public PlacementResult TryRotate(int uid)
+        {
+            PlacedObject placed = Find(uid);
+            if (placed == null)
+                return PlacementResult.NotFound;
+
+            int rotation = NormalizeRotation(placed.rotation + 1);
+            PlacementResult result = Check(placed.definitionId, placed.x, placed.z, rotation, uid);
+            if (result != PlacementResult.Ok)
+                return result;
+
+            placed.rotation = rotation;
+            Changed?.Invoke();
+            return PlacementResult.Ok;
+        }
+
+        // Takes a decoration off the plot. It stays owned and can be placed again.
+        public PlacementResult TryStore(int uid)
+        {
+            PlacedObject placed = Find(uid);
+            if (placed == null)
+                return PlacementResult.NotFound;
+
+            if (!catalog.TryGet(placed.definitionId, out PlaceableInfo info) || info.Kind != PlaceableKind.Decoration)
+                return PlacementResult.NotStorable;
+
+            objects.Remove(placed);
+            Changed?.Invoke();
+            return PlacementResult.Ok;
+        }
+
+        // Rebuilds the layout from saved data. Entries that are unknown, do not fit or exceed the owned copies are
+        // dropped and listed in problems, so a damaged or outdated save can never produce an impossible layout.
+        public void Restore(IEnumerable<PlacedObject> saved, IEnumerable<KeyValuePair<string, int>> ownedCounts, List<string> problems = null)
+        {
+            objects.Clear();
+            owned.Clear();
+            nextUid = 1;
+
+            if (ownedCounts != null)
+            {
+                foreach (KeyValuePair<string, int> pair in ownedCounts)
+                {
+                    if (pair.Value > 0 && catalog.TryGet(pair.Key, out PlaceableInfo info) && info.Kind == PlaceableKind.Decoration)
+                        owned[pair.Key] = pair.Value;
+                    else
+                        problems?.Add($"Ignored owned decoration '{pair.Key}' x{pair.Value}.");
+                }
+            }
+
+            if (saved != null)
+            {
+                // Buildings first, so they win against decorations if a save has an overlap.
+                var ordered = new List<PlacedObject>();
+                foreach (PlacedObject entry in saved)
+                    if (entry != null && catalog.TryGet(entry.definitionId, out PlaceableInfo info) && info.Kind == PlaceableKind.Building)
+                        ordered.Add(entry);
+                foreach (PlacedObject entry in saved)
+                    if (entry != null && !ordered.Contains(entry))
+                        ordered.Add(entry);
+
+                foreach (PlacedObject entry in ordered)
+                {
+                    PlacementResult result = TryRestoreEntry(entry);
+                    if (result != PlacementResult.Ok)
+                        problems?.Add($"Dropped '{entry.definitionId}' at ({entry.x},{entry.z}): {result}.");
+                }
+            }
+
+            Changed?.Invoke();
+        }
+
+        PlacementResult TryRestoreEntry(PlacedObject entry)
+        {
+            if (!catalog.TryGet(entry.definitionId, out PlaceableInfo info))
+                return PlacementResult.UnknownDefinition;
+
+            if (info.Kind == PlaceableKind.Building && PlacedCount(entry.definitionId) > 0)
+                return PlacementResult.AlreadyPlaced;
+
+            if (info.Kind == PlaceableKind.Decoration && AvailableCount(entry.definitionId) <= 0)
+                return PlacementResult.NotOwned;
+
+            int rotation = NormalizeRotation(entry.rotation);
+            PlacementResult result = Check(entry.definitionId, entry.x, entry.z, rotation);
+            if (result != PlacementResult.Ok)
+                return result;
+
+            // Keep saved uids when they are usable, so views can follow an object across a reload.
+            int uid = entry.uid > 0 && Find(entry.uid) == null ? entry.uid : nextUid;
+            objects.Add(new PlacedObject { uid = uid, definitionId = entry.definitionId, x = entry.x, z = entry.z, rotation = rotation });
+            nextUid = Math.Max(nextUid, uid + 1);
+            return PlacementResult.Ok;
+        }
+
+        // ----- Helpers -----
+
+        public static int NormalizeRotation(int rotation) => ((rotation % 4) + 4) % 4;
+
+        static RectInt Bounds(PlaceableInfo info, int x, int z, int rotation)
+        {
+            bool turned = NormalizeRotation(rotation) % 2 == 1;
+            return new RectInt(x, z, turned ? info.Depth : info.Width, turned ? info.Width : info.Depth);
+        }
+    }
+}
