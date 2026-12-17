@@ -15,10 +15,14 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 - Unity-Projekt ist aufgesetzt: Editor 6000.7.0f1, Universal Render Pipeline (Vorlage "URP Blank"), Input System, Produktname "Dustline". Projektwurzel = Repo-Wurzel (`Assets/`, `Packages/`, `ProjectSettings/` neben `docs/`).
 - Das Projekt lässt sich headless öffnen und importieren (ohne Fehler). Es gibt noch keinen eigenen Code und keine eigene Szene (nur `SampleScene` aus der Vorlage).
 - Auf dem Mac ist für 6000.7.0f1 nur das Modul "Mac Standalone" installiert. **Android- und iOS-Build-Support fehlen.** Installation über Unity Hub nötig, bevor ein Mobile-Build möglich ist.
-- Remote `main` ist bis Commit `104ab3c` gepusht (GDD, Notes). Der Unity-Commit `319ee78` ist lokal und noch nicht gepusht.
+- Remote `main` ist bis Commit `680bc35` gepusht. Lokal liegen noch 2 Commits (`.DS_Store` entfernt, Pipeline-Package), ohne Push.
+- Editor-Steuerung: Package `com.unity.pipeline` 1.1.0 ist installiert. Die Unity-CLI (`~/.unity/bin/unity`, 1.0.0-beta.13, eingeloggt) steuert den offenen Editor (`unity status`, `unity list`, `unity command ...`, `unity recompile`, `unity test`). Das alte Unity-MCP (`com.unity.ai.assistant`) ist laut Unity veraltet und wurde nicht übernommen.
+- Bundle-ID, Querformat und Min-API/iOS-Version sind noch nicht in den PlayerSettings gesetzt.
 
 ## Zuletzt erledigt (Session 2, 2026-12-17)
 
+- Editor-Anbindung: Package `com.unity.ai.assistant` getestet und wieder entfernt (MCP veraltet, Relay fehlte). Stattdessen `com.unity.pipeline` installiert, Editor über `unity status` erreichbar (Port 7800).
+- `Assets/.DS_Store` aus dem Index entfernt, `.gitignore` ergänzt.
 - GDD bereinigt: Seltenheitsanteile auf 100 % (Common 47 %), Checkboxen abgehakt, Kristalle-Quelle präzisiert.
 - Abnahme für Session 1 erhalten, Commits gepusht.
 - Unity-Projekt aus der URP-Blank-Vorlage des installierten Editors angelegt, Tutorial-Beispieldateien entfernt, Produktname gesetzt, einmal headless importiert. Commit `319ee78`.
@@ -60,7 +64,7 @@ Weiter offen:
 
 - [ ] Mindestversionen Android 10 / iOS 16 gegen Unity-6.7-Support-Matrix prüfen (vor Release)
 - [ ] Android- und iOS-Modul im Unity Hub für 6000.7.0f1 installieren (Orhan).
-- [ ] Company-Name und Bundle-ID (z. B. `com.<name>.dustline`) festlegen. Aktuell Vorlagenwert "Unity Technologies" in den PlayerSettings, sollte vor dem ersten Build ersetzt werden.
+- [ ] Company-Name und Bundle-ID (Vorschlag: `com.otigo.dustline`, noch nicht bestätigt) (z. B. `com.<name>.dustline`) festlegen. Aktuell Vorlagenwert "Unity Technologies" in den PlayerSettings, sollte vor dem ersten Build ersetzt werden.
 - [ ] Ordnerstruktur unter `Assets/` und Namespaces festlegen (Vorschlag siehe "Nächster Schritt").
 
 ## Getroffene Entscheidungen
@@ -79,12 +83,13 @@ Weiter offen:
 - `.gitignore` um `.DS_Store` und `.vscode/` ergänzt.
 - Render Pipeline: URP (Standard für Mobile, Vorlage enthält schon Mobile- und PC-Renderer-Assets).
 - Input: neues Input System (Package `com.unity.inputsystem`), passt zu Stick-Steuerung.
+- Editor-Steuerung per Unity-CLI + Pipeline-Package statt Unity-MCP. Ein MCP-Eintrag für Claude Code ist optional (`claude mcp add unity -- ~/.unity/bin/unity mcp --project-path <Pfad>`), noch nicht gesetzt.
 - Unity-Version: 6000.7.0f1, bestätigt durch Orhan. Serialisierung: Force Text, Meta-Dateien sichtbar.
 
 ## Nächster Schritt
 
-1. Unity-Commit ist abgenommen und gepusht.
-2. Orhan installiert Android- und iOS-Support im Unity Hub und beantwortet die offenen Punkte zu Ausrichtung, Company/Bundle-ID und Kamera.
-3. Dann Grundgerüst: Ordnerstruktur (Vorschlag: `Assets/_Project/{Scripts,Art,Prefabs,Scenes,ScriptableObjects,UI,Audio}`), Assembly Definitions, Szenen `Boot`, `Base`, `Raid`, Mobile-Player-Settings (Ausrichtung, Bundle-ID, Min-API 29 / iOS 16, IL2CPP, ARM64), Quality-Einstellungen für Mobile.
+1. Orhan nimmt die Commits `f62ae46` und `bbb59c2` ab. Danach Push.
+2. Orhan installiert Android- und iOS-Support im Unity Hub und bestätigt Bundle-ID (`com.otigo.dustline`?).
+3. Grundgerüst per Unity-CLI: Ordnerstruktur (Vorschlag: `Assets/_Project/{Scripts,Art,Prefabs,Scenes,ScriptableObjects,UI,Audio}`), Assembly Definitions, Szenen `Boot`, `Base`, `Raid`, Mobile-Player-Settings (Querformat, Bundle-ID, Min-API 29 / iOS 16, IL2CPP, ARM64), Quality-Einstellungen für Mobile, isometrische Kamera als Grundlage.
 4. Danach erste Spielmechanik, voraussichtlich Spieler-Bewegung mit virtuellem Stick, als eigener Abschnitt.
 5. Push erst nach Abnahme.
