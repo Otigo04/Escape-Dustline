@@ -12,18 +12,23 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 
 ## Aktueller Stand
 
-- Unity-Projekt ist noch nicht aufgesetzt. Es gibt keinen Code.
-- Remote `main` enthält nur den Initial-Commit mit `.gitignore` (Unity-Vorlage).
-- Lokal: Ordner `Escape_Dustline` ist als Git-Repo mit `origin/main` verknüpft.
-- `docs/` enthält das Game-Design-Dokument (MVP) und diese Datei.
+- Unity-Projekt ist aufgesetzt: Editor 6000.7.0f1, Universal Render Pipeline (Vorlage "URP Blank"), Input System, Produktname "Dustline". Projektwurzel = Repo-Wurzel (`Assets/`, `Packages/`, `ProjectSettings/` neben `docs/`).
+- Das Projekt lässt sich headless öffnen und importieren (ohne Fehler). Es gibt noch keinen eigenen Code und keine eigene Szene (nur `SampleScene` aus der Vorlage).
+- Auf dem Mac ist für 6000.7.0f1 nur das Modul "Mac Standalone" installiert. **Android- und iOS-Build-Support fehlen.** Installation über Unity Hub nötig, bevor ein Mobile-Build möglich ist.
+- Remote `main` ist bis Commit `104ab3c` gepusht (GDD, Notes). Der Unity-Commit `319ee78` ist lokal und noch nicht gepusht.
+
+## Zuletzt erledigt (Session 2, 2026-12-17)
+
+- GDD bereinigt: Seltenheitsanteile auf 100 % (Common 47 %), Checkboxen abgehakt, Kristalle-Quelle präzisiert.
+- Abnahme für Session 1 erhalten, Commits gepusht.
+- Unity-Projekt aus der URP-Blank-Vorlage des installierten Editors angelegt, Tutorial-Beispieldateien entfernt, Produktname gesetzt, einmal headless importiert. Commit `319ee78`.
+- Nicht committet: `.DS_Store`, `.vscode/` (von Unity erzeugt).
 
 ## Zuletzt erledigt (Session 1, 2026-12-17)
 
 - Repo und `docs/` gelesen, Zusammenfassung an Orhan geliefert.
 - Lokales Git-Repo eingerichtet und mit `origin/main` verbunden.
-- GDD als eigenen Commit aufgenommen (inhaltlich unverändert).
-- `docs/session-notes.md` angelegt.
-- Nichts gepusht.
+- GDD als eigenen Commit aufgenommen, `docs/session-notes.md` angelegt.
 
 ## Zusammenfassung des GDD (Kurzform)
 
@@ -37,11 +42,11 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 
 Aus dem GDD:
 
-- [ ] Namen und Größen der 3 Maps: Namen sind in "Entscheidungen" bereits festgelegt, Größen/Inhalte/Extraktionspunkte/Gegnertypen pro Map noch offen. Checkbox im GDD ist veraltet.
+- [ ] Map-Inhalte: Namen und Größen stehen fest. Layout, Zonen, Extraktionspunkte und Gegnertypen pro Map sind noch offen.
 - [ ] Namen, Verhalten und Werte der 6 Gegnertypen
 - [ ] Konkrete Balance-Werte (Loot-Raten, Container-Kosten, Schmiede-Level, Skill-Werte, Materialmengen)
 - [ ] Offline-Speicherstand: vorerst akzeptiert, später ggf. Server für Premium-Käufe
-- [ ] Waffenklassen sind in "Entscheidungen" festgelegt (Melee, Pistol, Rifle). Checkbox im GDD ist veraltet. Konkrete Waffen noch offen.
+- [ ] Konkrete Waffen pro Klasse (Melee, Pistol, Rifle) sind noch offen.
 
 Beim Lesen aufgefallen, von Orhan geklärt (2026-12-17):
 
@@ -54,7 +59,12 @@ Beim Lesen aufgefallen, von Orhan geklärt (2026-12-17):
 Weiter offen:
 
 - [ ] Mindestversionen Android 10 / iOS 16 gegen Unity-6.7-Support-Matrix prüfen (vor Release)
-- [ ] `.DS_Store` ist nicht in `.gitignore`. Ergänzen? (Nicht ohne Auftrag geändert.)
+- [ ] `.DS_Store` und `.vscode/` sind nicht in `.gitignore`. Ergänzen? (Nicht ohne Auftrag geändert.)
+- [ ] Android- und iOS-Modul im Unity Hub für 6000.7.0f1 installieren (Orhan).
+- [ ] Bildschirmausrichtung: Querformat, Hochformat oder beides? GDD sagt dazu nichts. Aktuell Unity-Standard (automatisch drehen).
+- [ ] Company-Name und Bundle-ID (z. B. `com.<name>.dustline`) festlegen. Aktuell Vorlagenwert "Unity Technologies" in den PlayerSettings, sollte vor dem ersten Build ersetzt werden.
+- [ ] Kamera-Perspektive im Raid (Top-down, isometrisch, Third-Person)? GDD sagt nur "stilisiertes 3D".
+- [ ] Ordnerstruktur unter `Assets/` und Namespaces festlegen (Vorschlag siehe "Nächster Schritt").
 
 ## Getroffene Entscheidungen
 
@@ -67,11 +77,14 @@ Weiter offen:
 - Versicherung per Premium-Währung, darf nie Pay-to-Win sein.
 - Tablets werden unterstützt, UI skaliert.
 - Dokumente auf Deutsch, In-Game-Labels auf Englisch.
+- Render Pipeline: URP (Standard für Mobile, Vorlage enthält schon Mobile- und PC-Renderer-Assets).
+- Input: neues Input System (Package `com.unity.inputsystem`), passt zu Stick-Steuerung.
+- Unity-Version: 6000.7.0f1, bestätigt durch Orhan. Serialisierung: Force Text, Meta-Dateien sichtbar.
 
 ## Nächster Schritt
 
-1. Orhan nimmt die Zusammenfassung und diese Notes ab (oder korrigiert sie) und beantwortet die Punkte unter "Beim Lesen aufgefallen".
-2. Danach nach Orhans Wahl, zum Beispiel:
-   - Unity-Projekt aufsetzen (Version, Render Pipeline, Ordnerstruktur, Packages) und Commit.
-   - oder offene GDD-Punkte (Maps, Gegner) ausarbeiten.
-3. Push erst nach Abnahme.
+1. Orhan nimmt den Unity-Commit ab. Danach Push.
+2. Orhan installiert Android- und iOS-Support im Unity Hub und beantwortet die offenen Punkte zu Ausrichtung, Company/Bundle-ID und Kamera.
+3. Dann Grundgerüst: Ordnerstruktur (Vorschlag: `Assets/_Project/{Scripts,Art,Prefabs,Scenes,ScriptableObjects,UI,Audio}`), Assembly Definitions, Szenen `Boot`, `Base`, `Raid`, Mobile-Player-Settings (Ausrichtung, Bundle-ID, Min-API 29 / iOS 16, IL2CPP, ARM64), Quality-Einstellungen für Mobile.
+4. Danach erste Spielmechanik, voraussichtlich Spieler-Bewegung mit virtuellem Stick, als eigener Abschnitt.
+5. Push erst nach Abnahme.
