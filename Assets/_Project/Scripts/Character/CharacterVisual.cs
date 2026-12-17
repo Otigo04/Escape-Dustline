@@ -21,6 +21,8 @@ namespace Dustline.Characters
 
         // Longest half step of the walk cycle (model units).
         const float MaxHalfStride = 0.30f;
+        // share of the walk cycle a foot spends on the ground
+        const float StanceShare = 0.58f;
 
         Transform pivot;
         Transform character;
@@ -29,6 +31,7 @@ namespace Dustline.Characters
         Quaternion pelvisRest, spineRest, headRest, armLRest, armRRest, legLRest, legRRest;
         Quaternion kneeLRest, kneeRRest, elbowLRest, elbowRRest, footLRest, footRRest;
         float thighLength = 0.32f, shinLength = 0.29f;
+        float cadence;
         Vector3 planarVelocity;
         readonly HashSet<string> extras = new HashSet<string>();
         readonly List<Transform> eyes = new List<Transform>();
@@ -266,16 +269,21 @@ namespace Dustline.Characters
                 return;
 
             time += dt;
-            walkBlend = Mathf.MoveTowards(walkBlend, Mathf.Clamp01(speed01), dt * 7f);
+            // exponential easing: starts and stops without a visible corner
+            walkBlend = Mathf.Lerp(walkBlend, Mathf.Clamp01(speed01), 1f - Mathf.Exp(-dt * 9f));
+            if (Mathf.Abs(walkBlend - Mathf.Clamp01(speed01)) < 0.003f)
+                walkBlend = Mathf.Clamp01(speed01);
             // real speed of the owner: the legs follow it, so the feet do not slide much
             Vector3 world = transform.position;
             planarVelocity = dt > 0f ? (world - lastPosition) / dt : Vector3.zero;
             planarVelocity.y = 0f;
             lastPosition = world;
             float vModel = Mathf.Min(planarVelocity.magnitude, 9f) / ModelScale;
-            float cadence = Mathf.Clamp(1.3f + 0.35f * vModel, 1.3f, 2.8f);
-            float halfStride = Mathf.Clamp(vModel / (4f * cadence), 0.05f, MaxHalfStride);
-            walkPhase += dt * cadence * Mathf.PI * 2f * (walkBlend > 0.02f ? 1f : 0f);
+            float wantedCadence = Mathf.Clamp(1.25f + 0.32f * vModel, 1.25f, 2.6f);
+            cadence = cadence <= 0f ? wantedCadence : Mathf.Lerp(cadence, wantedCadence, 1f - Mathf.Exp(-dt * 5f));
+            // stance lasts longer than the swing (a walk, not a hop): the stance foot moves back at body speed
+            float halfStride = Mathf.Clamp(vModel * StanceShare / (2f * cadence), 0.05f, MaxHalfStride);
+            walkPhase += dt * cadence * Mathf.PI * 2f * Mathf.Clamp01(walkBlend * 5f);
             aimBlend = Mathf.MoveTowards(aimBlend, aiming ? 1f : 0f, dt * 9f);
             recoil = Mathf.MoveTowards(recoil, 0f, dt * 7f);
             flinch = Mathf.MoveTowards(flinch, 0f, dt * 5f);
@@ -294,9 +302,12 @@ namespace Dustline.Characters
 
             // legs: two-bone IK keeps the feet on the ground while the hips move
             float stanceTotal = thighLength + shinLength;
-            LegTarget(walkPhase, halfStride, out float fL, out float liftL, out float toeL, out bool stanceL);
-            LegTarget(walkPhase + Mathf.PI, halfStride, out float fR, out float liftR, out float toeR, out bool stanceR);
-            float stanceF = stanceL ? fL : fR;
+            float unitL = Mathf.Repeat(walkPhase / (Mathf.PI * 2f), 1f);
+            float unitR = Mathf.Repeat(walkPhase / (Mathf.PI * 2f) + 0.5f, 1f);
+            LegTarget(unitL, halfStride, out float fL, out float liftL, out float toeL, out bool stanceL);
+            LegTarget(unitR, halfStride, out float fR, out float liftR, out float toeR, out bool stanceR);
+            // the hip has to be as low as the farthest reaching foot on the ground needs (continuous at the hand-over)
+            float stanceF = Mathf.Max(stanceL ? Mathf.Abs(fL) : 0f, stanceR ? Mathf.Abs(fR) : 0f);
             float reach = stanceTotal * 0.985f;
             float walkDip = -(stanceTotal - Mathf.Sqrt(Mathf.Max(reach * reach - stanceF * stanceF, 0.04f))) * 0.85f - 0.012f;
             float standDip = -0.055f * aimBlend;
@@ -333,8 +344,8 @@ namespace Dustline.Characters
             float idleSwing = Mathf.Sin(breathe * 0.9f) * 2.5f * idle;
             armR.localRotation = armRRest * Quaternion.Euler(rightBase + shoulderR + recoil * 16f + idleSwing, -5f * aimBlend, 0f);
             armL.localRotation = armLRest * Quaternion.Euler(leftBase + shoulderL - idleSwing, 5f * aimBlend, armed ? -aimBlend * 14f : 0f);
-            float elbowL = -(10f + Mathf.Max(0f, -s) * 40f * walkBlend) - (armed ? 28f + aimBlend * 18f : 0f);
-            float elbowR = -(10f + Mathf.Max(0f, s) * 40f * walkBlend * armedDamp) - (armed ? 14f * (1f - aimBlend) : 0f) + recoil * 10f;
+            float elbowL = -(10f + (0.5f - 0.5f * s) * 34f * walkBlend) - (armed ? 28f + aimBlend * 18f : 0f);
+            float elbowR = -(10f + (0.5f + 0.5f * s) * 34f * walkBlend * armedDamp) - (armed ? 14f * (1f - aimBlend) : 0f) + recoil * 10f;
             if (elbowLJoint != null) elbowLJoint.localRotation = elbowLRest * Quaternion.Euler(elbowL, 0f, 0f);
             if (elbowRJoint != null) elbowRJoint.localRotation = elbowRRest * Quaternion.Euler(elbowR, 0f, 0f);
 
@@ -391,26 +402,30 @@ namespace Dustline.Characters
 
         // Where one foot should be: forward distance from the hip (f), height above the ground (lift) and toe angle.
         // The first half of the cycle is the stance (foot slides back on the ground), the second half the swing.
-        static void LegTarget(float phase, float stride, out float f, out float lift, out float toe, out bool stance)
+        static void LegTarget(float unit, float stride, out float f, out float lift, out float toe, out bool stance)
         {
-            phase = Mathf.Repeat(phase, Mathf.PI * 2f);
-            if (phase < Mathf.PI)
+            if (unit < StanceShare)
             {
-                float t = phase / Mathf.PI;
+                float t = unit / StanceShare;
                 f = stride * (1f - 2f * t);
                 lift = 0f;
                 stance = true;
                 // heel strike (toe up) settles flat, then the heel rises for the push-off
-                toe = t < 0.2f ? Mathf.Lerp(-14f, 0f, t / 0.2f) : 28f * Mathf.Clamp01((t - 0.55f) / 0.45f);
+                float settle = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.2f));
+                float push = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.55f) / 0.45f));
+                toe = Mathf.Lerp(-14f, 0f, settle) + 28f * push;
             }
             else
             {
-                float t = (phase - Mathf.PI) / Mathf.PI;
-                float e = t * t * (3f - 2f * t);
-                f = Mathf.Lerp(-stride, stride, e);
-                lift = (0.085f + 0.12f * stride) * Mathf.Sin(t * Mathf.PI);
+                float t = (unit - StanceShare) / (1f - StanceShare);
+                // Hermite curve: leaves the ground moving back at stance speed, swings forward, lands moving back again,
+                // so the foot never jerks at lift-off or heel strike
+                float m = -2f * stride * (1f - StanceShare) / StanceShare;
+                float t2 = t * t, t3 = t2 * t;
+                f = (2f * t3 - 3f * t2 + 1f) * -stride + (t3 - 2f * t2 + t) * m + (-2f * t3 + 3f * t2) * stride + (t3 - t2) * m;
+                lift = (0.07f + 0.12f * stride) * Mathf.Sin(t * Mathf.PI);
                 stance = false;
-                toe = Mathf.Lerp(28f, -14f, e);
+                toe = Mathf.Lerp(28f, -14f, Mathf.SmoothStep(0f, 1f, t));
             }
         }
 

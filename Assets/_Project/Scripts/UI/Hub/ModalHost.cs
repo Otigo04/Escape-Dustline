@@ -57,6 +57,8 @@ namespace Dustline.UI
         readonly Label speechGhost;
         bool rebuildQueued;
         readonly ScrollView body;
+        readonly VisualElement popupLayer;
+        readonly VisualElement popupHolder;
         readonly HubContext ctx;
 
         HubWindow current;
@@ -105,6 +107,16 @@ namespace Dustline.UI
             DragScroll.Enable(body);
             card.Add(body);
 
+            // small pop-up on top of the window (item details and the like)
+            popupLayer = UiKit.Div("popup-layer");
+            popupLayer.style.display = DisplayStyle.None;
+            var popupDim = UiKit.Div("popup-dim");
+            popupDim.RegisterCallback<PointerDownEvent>(e => { HidePopup(); e.StopPropagation(); });
+            popupLayer.Add(popupDim);
+            popupHolder = UiKit.Div("popup");
+            popupLayer.Add(popupHolder);
+            card.Add(popupLayer);
+
             layer.Add(card);
             root.Add(layer);
 
@@ -124,6 +136,8 @@ namespace Dustline.UI
                 current.OnClose();
 
             current = window;
+            popupHost = null;
+            ShowPopup(null);
             window.Attach(ctx);
 
             title.text = window.Title;
@@ -146,6 +160,8 @@ namespace Dustline.UI
 
             current.OnClose();
             current = null;
+            popupHost = null;
+            ShowPopup(null);
             typing?.Pause();
 
             layer.RemoveFromClassList("open");
@@ -178,6 +194,31 @@ namespace Dustline.UI
                     typing.Pause();
             }).Every(18);
         }
+
+        // Shows content in a small pop-up over the window. Windows call this from Build, null hides it.
+        public void ShowPopup(VisualElement content)
+        {
+            popupHolder.Clear();
+            if (content == null)
+            {
+                popupLayer.style.display = DisplayStyle.None;
+                return;
+            }
+
+            popupHolder.Add(content);
+            popupLayer.style.display = DisplayStyle.Flex;
+        }
+
+        public void HidePopup()
+        {
+            popupHost?.Invoke();
+            ShowPopup(null);
+            Rebuild();
+        }
+
+        // set by a window so it can forget its selection when the pop-up is dismissed
+        Action popupHost;
+        public void OnPopupDismissed(Action callback) => popupHost = callback;
 
         // Rebuilds the page, keeping the scroll position.
         public void Rebuild()

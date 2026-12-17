@@ -1,82 +1,263 @@
 using System.Collections.Generic;
 using Dustline.Loot;
+using Dustline.Profile;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The storage building: see everything the player owns, sell it, or put gear on.
+    // The inventory at home: a grid of everything the player owns, the worn gear on the side.
+    // Tap an item for a small pop-up (details, equip, sell). Pages instead of scrolling.
     public class StorageWindow : HubWindow
     {
+        const int Columns = 8;
+        const int Rows = 4;
+        const int PageSize = Columns * Rows;
+
         enum Filter { All, Materials, Valuables, Gear, Supplies }
 
         Filter filter = Filter.All;
+        int page;
+        ItemDefinition selected;
+        EquipSlot selectedSlot = EquipSlot.None;
 
-        public override string Title => "Storage";
-        public override string Speaker => null;
+        public override string Title => "Inventory";
+        public override bool Wide => true;
+
+        public override void OnOpen()
+        {
+            selected = null;
+            selectedSlot = EquipSlot.None;
+        }
 
         public override void Build(VisualElement body)
         {
+            Ctx.Host.OnPopupDismissed(() => { selected = null; selectedSlot = EquipSlot.None; });
             Inventory storage = Ctx.State.Storage;
+            List<ItemStack> all = Group(storage.Snapshot());
 
-            // capacity
-            var cap = UiKit.Div("capacity");
-            cap.Add(UiKit.Text($"{storage.UsedSlots} / {storage.Capacity} slots", "capacity-text"));
+            // top line: capacity and the quick sell
+            var top = UiKit.Div("inv-top");
+            top.Add(UiKit.Icon(UiKit.UiIcon("ui_storage"), "inv-header-icon"));
+            var capBox = UiKit.Div("inv-cap");
+            capBox.Add(UiKit.Text($"{storage.UsedSlots} / {storage.Capacity} slots", "inv-slots-label"));
             var track = UiKit.Div("bar-track");
             var fill = UiKit.Div("bar-fill");
-            fill.style.width = Length.Percent(100f * storage.UsedSlots / System.Math.Max(1, storage.Capacity));
+            fill.style.width = Length.Percent(100f * storage.UsedSlots / Mathf.Max(1, storage.Capacity));
             if (storage.UsedSlots >= storage.Capacity * 0.9f)
                 fill.AddToClassList("danger");
             track.Add(fill);
-            cap.Add(track);
-            body.Add(cap);
+            capBox.Add(track);
+            top.Add(capBox);
+            top.Add(UiKit.Div("spacer"));
 
-            // filters
+            int valuableCoins = 0;
+            foreach (ItemStack s in all)
+                if (s.Item.Category == ItemCategory.Valuable)
+                    valuableCoins += s.Count * s.Item.SellValue;
+            if (valuableCoins > 0)
+                top.Add(UiKit.Btn($"Sell valuables  ({valuableCoins} c)", SellValuables, "btn-accent", "btn-small"));
+            body.Add(top);
+
+            // filters and page switch
+            var bar = UiKit.Div("inv-bar");
             var tabs = UiKit.Div("tabs");
             foreach (Filter f in System.Enum.GetValues(typeof(Filter)))
             {
                 Filter value = f;
-                var tab = UiKit.Btn(value == Filter.All ? "All" : value.ToString(), () => { filter = value; Ctx.Host.Rebuild(); }, "tab");
+                var tab = UiKit.Btn(value == Filter.All ? "All" : value.ToString(), () => { filter = value; page = 0; selected = null; Ctx.Host.Rebuild(); }, "tab");
                 tab.EnableInClassList("selected", value == filter);
                 tabs.Add(tab);
             }
-            body.Add(tabs);
+            bar.Add(tabs);
+            bar.Add(UiKit.Div("spacer"));
 
-            List<ItemStack> rows = Group(storage.Snapshot());
-            int valuables = 0;
-            int valuableCoins = 0;
-            foreach (ItemStack s in rows)
+            var shown = new List<ItemStack>();
+            foreach (ItemStack s in all)
+                if (Matches(s.Item))
+                    shown.Add(s);
+            int pages = Mathf.Max(1, Mathf.CeilToInt(shown.Count / (float)PageSize));
+            page = Mathf.Clamp(page, 0, pages - 1);
+            if (pages > 1)
             {
-                if (s.Item.Category == ItemCategory.Valuable)
-                {
-                    valuables += s.Count;
-                    valuableCoins += s.Count * s.Item.SellValue;
-                }
+                var pager = UiKit.Div("pager");
+                var prev = UiKit.Btn("<", () => { page--; Ctx.Host.Rebuild(); }, "btn-small");
+                prev.SetEnabled(page > 0);
+                var next = UiKit.Btn(">", () => { page++; Ctx.Host.Rebuild(); }, "btn-small");
+                next.SetEnabled(page < pages - 1);
+                pager.Add(prev);
+                pager.Add(UiKit.Text($"{page + 1} / {pages}", "pager-text"));
+                pager.Add(next);
+                bar.Add(pager);
             }
 
-            if (valuables > 0)
+            body.Add(bar);
+
+            // grid on the left, worn gear on the right
+            var layout = UiKit.Div("inv-layout");
+            var grid = UiKit.Div("inv-grid", "home");
+            for (int i = 0; i < PageSize; i++)
             {
-                var sellAll = UiKit.Btn($"Sell all valuables  ({valuableCoins} c)", SellValuables, "btn-accent");
-                sellAll.style.marginBottom = 14;
-                body.Add(sellAll);
+                int index = page * PageSize + i;
+                grid.Add(index < shown.Count ? CreateSlot(shown[index]) : EmptySlot());
             }
 
-            int shown = 0;
-            var list = UiKit.Div("list");
-            foreach (ItemStack stack in rows)
-            {
-                if (!Matches(stack.Item))
-                    continue;
+            layout.Add(grid);
+            layout.Add(CreateGear());
+            body.Add(layout);
 
-                list.Add(CreateRow(stack));
-                shown++;
-            }
+            if (all.Count == 0)
+                body.Add(WindowParts.Hint("Empty. Extract loot from a raid to fill it."));
 
-            body.Add(list);
-            if (shown == 0)
-                body.Add(WindowParts.Hint(storage.UsedSlots == 0 ? "Storage is empty. Extract loot from a raid to fill it." : "Nothing in this tab."));
-            else
-                UiKit.PopChildren(list);
+            Ctx.Host.ShowPopup(BuildPopup(all));
         }
+
+        VisualElement EmptySlot()
+        {
+            var slot = UiKit.Div("inv-slot", "empty");
+            slot.pickingMode = PickingMode.Ignore;
+            return slot;
+        }
+
+        VisualElement CreateSlot(ItemStack stack)
+        {
+            var slot = UiKit.Div("inv-slot");
+            ItemDefinition item = stack.Item;
+            slot.EnableInClassList("selected", item == selected);
+            var rarity = UiKit.Div("inv-rarity");
+            rarity.style.backgroundColor = RarityColors.Get(item.Rarity);
+            slot.Add(rarity);
+            slot.Add(UiKit.ItemIcon(item, "inv-icon"));
+            if (stack.Count > 1)
+                slot.Add(UiKit.Text("x" + stack.Count, "inv-count"));
+
+            slot.RegisterCallback<ClickEvent>(e =>
+            {
+                selected = item;
+                selectedSlot = EquipSlot.None;
+                Ctx.Host.Rebuild();
+            });
+            return slot;
+        }
+
+        VisualElement CreateGear()
+        {
+            var panel = UiKit.Div("gear-panel");
+            panel.Add(UiKit.Text("WORN", "slot-title"));
+            var grid = UiKit.Div("gear-grid");
+            AddGearSlot(grid, EquipSlot.Weapon, Ctx.State.Equipment.WeaponItem);
+            AddGearSlot(grid, EquipSlot.Head, Ctx.State.Equipment.Get(EquipSlot.Head));
+            AddGearSlot(grid, EquipSlot.Body, Ctx.State.Equipment.Get(EquipSlot.Body));
+            AddGearSlot(grid, EquipSlot.Feet, Ctx.State.Equipment.Get(EquipSlot.Feet));
+            panel.Add(grid);
+            panel.Add(UiKit.Text($"Armor {Mathf.RoundToInt(Ctx.State.Equipment.DamageReduction * 100f)}%", "gear-armor"));
+            return panel;
+        }
+
+        void AddGearSlot(VisualElement grid, EquipSlot slotKind, ItemDefinition item)
+        {
+            var slot = UiKit.Div("inv-slot", "gear");
+            slot.EnableInClassList("selected", selectedSlot == slotKind);
+            if (item == null)
+            {
+                slot.AddToClassList("empty");
+                Sprite outline = UiKit.UiIcon(SlotIconName(slotKind));
+                if (outline != null)
+                    slot.Add(UiKit.Icon(outline, "inv-icon", "outline"));
+            }
+            else
+            {
+                var rarity = UiKit.Div("inv-rarity");
+                rarity.style.backgroundColor = RarityColors.Get(item.Rarity);
+                slot.Add(rarity);
+                slot.Add(UiKit.ItemIcon(item, "inv-icon"));
+                slot.RegisterCallback<ClickEvent>(e =>
+                {
+                    selectedSlot = slotKind;
+                    selected = item;
+                    Ctx.Host.Rebuild();
+                });
+            }
+
+            grid.Add(slot);
+        }
+
+        static string SlotIconName(EquipSlot slot)
+        {
+            switch (slot)
+            {
+                case EquipSlot.Weapon: return "slot_weapon";
+                case EquipSlot.Head: return "slot_head";
+                case EquipSlot.Body: return "slot_body";
+                default: return "slot_feet";
+            }
+        }
+
+        // The pop-up for the chosen item (or null when nothing is chosen).
+        VisualElement BuildPopup(List<ItemStack> all)
+        {
+            if (selected == null)
+                return null;
+
+            ItemDefinition item = selected;
+            int owned = 0;
+            foreach (ItemStack s in all)
+                if (s.Item == item)
+                    owned = s.Count;
+
+            bool worn = selectedSlot != EquipSlot.None;
+            if (!worn && owned == 0)
+            {
+                selected = null;
+                return null;
+            }
+
+            var box = UiKit.Div("popup-card");
+            box.Add(UiKit.ItemIcon(item, "popup-icon"));
+            var name = UiKit.Text(item.DisplayName, "popup-name");
+            name.style.color = RarityColors.Get(item.Rarity);
+            box.Add(name);
+            box.Add(UiKit.Text($"{item.Rarity}  |  {item.Category}", "popup-sub"));
+            string stats = WindowParts.StatsText(item);
+            if (!string.IsNullOrEmpty(stats))
+                box.Add(UiKit.Text(stats, "popup-sub"));
+            if (!string.IsNullOrEmpty(item.Description) && item.Description != stats)
+                box.Add(UiKit.Text(item.Description, "popup-text"));
+
+            var info = UiKit.Div("popup-info");
+            if (!worn)
+                info.Add(UiKit.Text($"Owned x{owned}", "popup-owned"));
+            info.Add(WindowParts.Price(item.SellValue));
+            box.Add(info);
+
+            var buttons = UiKit.Div("popup-buttons");
+            if (worn)
+            {
+                EquipSlot slotKind = selectedSlot;
+                buttons.Add(UiKit.Btn("Take off", () => { Unequip(slotKind); Close(); }, "btn-primary"));
+            }
+            else
+            {
+                if (item.IsEquipment)
+                    buttons.Add(UiKit.Btn("Equip", () => { Equip(item); Close(); }, "btn-primary"));
+                buttons.Add(UiKit.Btn("Sell 1", () => { Sell(item, 1); Refresh(); }));
+                if (owned > 1)
+                    buttons.Add(UiKit.Btn("Sell all", () => { Sell(item, owned); Close(); }));
+            }
+
+            buttons.Add(UiKit.Btn("Close", Close, "btn-quiet"));
+            box.Add(buttons);
+            return box;
+        }
+
+        void Close()
+        {
+            selected = null;
+            selectedSlot = EquipSlot.None;
+            Ctx.Host.Rebuild();
+        }
+
+        void Refresh() => Ctx.Host.Rebuild();
 
         bool Matches(ItemDefinition item)
         {
@@ -88,24 +269,6 @@ namespace Dustline.UI
                 case Filter.Supplies: return item.Category == ItemCategory.Consumable;
                 default: return true;
             }
-        }
-
-        VisualElement CreateRow(ItemStack stack)
-        {
-            ItemDefinition item = stack.Item;
-            var buttons = new List<VisualElement>();
-
-            var count = UiKit.Text($"x{stack.Count}", "row-count");
-            buttons.Add(count);
-            buttons.Add(WindowParts.Price(item.SellValue));
-            if (item.IsEquipment)
-                buttons.Add(UiKit.Btn("Equip", () => Equip(item), "btn-small", "btn-primary"));
-
-            buttons.Add(UiKit.Btn("Sell 1", () => Sell(item, 1), "btn-small"));
-            if (stack.Count > 1)
-                buttons.Add(UiKit.Btn("Sell all", () => Sell(item, stack.Count), "btn-small"));
-
-            return WindowParts.ItemRow(item, WindowParts.StatsText(item), buttons.ToArray());
         }
 
         void Sell(ItemDefinition item, int count)
@@ -129,7 +292,14 @@ namespace Dustline.UI
         void Equip(ItemDefinition item)
         {
             var result = Ctx.State.Equipment.Equip(item, Ctx.State.Storage);
-            Ctx.Toast(result == Dustline.Profile.EquipResult.Ok ? $"Equipped {item.DisplayName}" : Dustline.Profile.Equipment.Describe(result));
+            Ctx.Toast(result == EquipResult.Ok ? $"Equipped {item.DisplayName}" : Equipment.Describe(result));
+        }
+
+        void Unequip(EquipSlot slot)
+        {
+            var result = Ctx.State.Equipment.Unequip(slot, Ctx.State.Storage);
+            if (result != EquipResult.Ok)
+                Ctx.Toast(Equipment.Describe(result));
         }
 
         // Several stacks of one item become one row.

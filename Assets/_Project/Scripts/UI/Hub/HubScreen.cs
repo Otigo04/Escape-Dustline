@@ -242,7 +242,7 @@ namespace Dustline.UI
             hud.Add(interactButton);
 
             var bar = UiKit.Div("menu-bar");
-            bar.Add(MenuButton("ui_storage", "Storage", () => OpenWindow(new StorageWindow())));
+            bar.Add(MenuButton("ui_storage", "Inventory", () => OpenWindow(new StorageWindow())));
             bar.Add(MenuButton("ui_gear", "Gear", () => OpenWindow(new EquipmentWindow())));
             bar.Add(MenuButton("ui_look", "Look", () => OpenWindow(new CharacterWindow())));
             bar.Add(MenuButton("ui_build", "Build", () => hub.SetMode(HubMode.Build)));

@@ -473,3 +473,33 @@
 
 .round { width: 128px; height: 128px; margin-left: 16px; padding: 20px; }
 .dot-badge { width: 34px; height: 34px; border-radius: 17px; right: 8px; top: 8px; }
+
+/* ===== Home inventory: grid, worn gear and the item pop-up ===== */
+.inv-top { flex-direction: row; align-items: center; margin-bottom: 10px; }
+.inv-cap { width: 420px; }
+.inv-bar { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.inv-bar .tabs { margin-bottom: 0; }
+.pager { flex-direction: row; align-items: center; }
+.pager-text { font-size: 30px; -unity-font-style: bold; margin: 0 14px; color: rgb(220, 224, 236); }
+.inv-grid.home { width: 1000px; }
+.inv-grid.home .inv-slot { width: 112px; height: 112px; margin: 5px; }
+.inv-grid.home .inv-icon { width: 84px; height: 84px; }
+.inv-grid.home .inv-count { font-size: 26px; right: 10px; bottom: 14px; }
+.inv-slot.gear { width: 116px; height: 116px; margin: 6px; }
+.inv-icon.outline { opacity: 0.5; }
+.gear-panel { margin-left: 16px; align-items: center; flex-grow: 1; padding: 12px 10px; background-image: resource("UI/panel_inset"); -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; }
+.gear-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 296px; }
+.gear-armor { font-size: 28px; color: rgb(170, 220, 255); -unity-font-style: bold; margin-top: 6px; }
+
+.popup-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; }
+.popup-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(6, 8, 14, 0.62); }
+.popup { max-width: 640px; }
+.popup-card { width: 560px; padding: 26px 30px 24px 30px; align-items: center; border-radius: 30px; background-image: resource("UI/panel_window"); -unity-slice-left: 72; -unity-slice-right: 72; -unity-slice-top: 72; -unity-slice-bottom: 72; background-color: rgba(0,0,0,0); }
+.popup-icon { width: 170px; height: 170px; -unity-background-scale-mode: scale-to-fit; }
+.popup-name { font-size: 44px; -unity-font-style: bold; margin-top: 6px; -unity-text-align: middle-center; }
+.popup-sub { font-size: 26px; color: rgb(176, 182, 200); margin-top: 4px; white-space: normal; -unity-text-align: middle-center; }
+.popup-text { font-size: 26px; color: rgb(224, 228, 240); margin-top: 10px; white-space: normal; -unity-text-align: middle-center; }
+.popup-info { flex-direction: row; align-items: center; justify-content: center; margin-top: 14px; }
+.popup-owned { font-size: 32px; -unity-font-style: bold; margin-right: 24px; color: rgb(255, 238, 205); }
+.popup-buttons { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+.popup-buttons .btn { margin: 6px; }
