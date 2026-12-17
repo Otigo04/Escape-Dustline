@@ -1,0 +1,69 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Dustline.Player
+{
+    // Moves the player relative to the camera, so "up" on the stick is "away from the camera".
+    // Input: on-screen stick (virtual gamepad), gamepad left stick, WASD and arrow keys.
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerController : MonoBehaviour
+    {
+        [SerializeField] float moveSpeed = 5f;
+        [SerializeField] float turnSpeed = 720f;
+
+        CharacterController controller;
+        Transform viewCamera;
+        InputAction move;
+        float verticalVelocity;
+
+        void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+
+            move = new InputAction("Move", InputActionType.Value);
+            move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
+            move.AddBinding("<Gamepad>/leftStick");
+        }
+
+        void OnEnable() => move.Enable();
+
+        void OnDisable() => move.Disable();
+
+        void OnDestroy() => move.Dispose();
+
+        void Update()
+        {
+            if (viewCamera == null)
+            {
+                if (Camera.main == null)
+                    return;
+                viewCamera = Camera.main.transform;
+            }
+
+            Vector2 input = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
+
+            Vector3 forward = Vector3.ProjectOnPlane(viewCamera.forward, Vector3.up).normalized;
+            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            Vector3 direction = forward * input.y + right * input.x;
+
+            verticalVelocity = controller.isGrounded ? -1f : verticalVelocity + Physics.gravity.y * Time.deltaTime;
+
+            controller.Move((direction * moveSpeed + Vector3.up * verticalVelocity) * Time.deltaTime);
+
+            if (direction.sqrMagnitude > 0.0001f)
+            {
+                Quaternion target = Quaternion.LookRotation(direction, Vector3.up);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
+            }
+        }
+    }
+}
