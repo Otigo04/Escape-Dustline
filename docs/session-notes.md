@@ -12,12 +12,12 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 
 ## Aktueller Stand
 
-- Unity-Projekt ist aufgesetzt: Editor 6000.7.0f1, Universal Render Pipeline (Vorlage "URP Blank"), Input System, Produktname "Dustline". Projektwurzel = Repo-Wurzel (`Assets/`, `Packages/`, `ProjectSettings/` neben `docs/`).
+- Unity-Projekt ist aufgesetzt: Editor 6000.7.1f1 (am PC, Upgrade von 6000.7.0f1 in Session 3, Commit `6013cfc`), Universal Render Pipeline (Vorlage "URP Blank"), Input System, Produktname "Dustline". Projektwurzel = Repo-Wurzel (`Assets/`, `Packages/`, `ProjectSettings/` neben `docs/`).
 - Das Projekt lässt sich headless öffnen und importieren (ohne Fehler). Es gibt noch keinen eigenen Code und keine eigene Szene (nur `SampleScene` aus der Vorlage).
-- Auf dem Mac ist für 6000.7.0f1 nur das Modul "Mac Standalone" installiert. **Android- und iOS-Build-Support fehlen.** Installation über Unity Hub nötig, bevor ein Mobile-Build möglich ist.
-- Remote `main` ist bis Commit `22946ac` gepusht. Alles ist gepusht (Stand `79b264a`, Ende Session 2). Orhan macht am PC weiter.
+- Am PC ist 6000.7.1f1 in `D:\Unity\6000.7.1f1` installiert, mit Android Support, Android SDK/NDK, OpenJDK und iOS Support. Das aktive Build-Target ist trotzdem noch Standalone, der Wechsel auf Android ist noch nicht gemacht. Auf dem Mac fehlen Android/iOS weiterhin.
+- Remote `main` steht auf `dfdf008` (Ende Session 2). Alles aus Session 3 (Upgrade, Plan, Vertical Slice) ist lokal committet und noch **nicht gepusht**, Push erst nach Abnahme.
 - Die Unity-AI-Packages `com.unity.ai.assistant` und `com.unity.ai.inference` hat Orhan über das Banner im Editor selbst installiert. Sie sind im Repo, für die CLI-Steuerung aber nicht nötig.
-- Editor-Steuerung: Package `com.unity.pipeline` 1.1.0 ist installiert. Die Unity-CLI (`~/.unity/bin/unity`, 1.0.0-beta.13, eingeloggt) steuert den offenen Editor (`unity status`, `unity list`, `unity command ...`, `unity recompile`, `unity test`). Das alte Unity-MCP (`com.unity.ai.assistant`) ist laut Unity veraltet und wurde nicht übernommen.
+- Editor-Steuerung: Package `com.unity.pipeline` 1.1.0 ist installiert. Die Unity-CLI (`~/.unity/bin/unity`, 1.0.0-beta.13, eingeloggt) steuert den offenen Editor (`unity status`, `unity list`, `unity command ...`, `unity recompile`, `unity test`). Das alte Unity-MCP (`com.unity.ai.assistant`) ist laut Unity veraltet und wurde nicht übernommen. Am PC: Unity CLI 1.3.0 per `winget install Unity.CLI`, Login erledigt, MCP-Server `unity-editor-mcp` per `unity mcp configure claude-code` in der User-Config von Claude Code eingetragen (Tools erscheinen nach Neustart von Claude Code, solange ein Editor mit dem Projekt offen ist).
 - PlayerSettings (Mobile) gesetzt: Company `Otigo`, Bundle-ID `com.otigo.dustline` (Android und iOS), nur Querformat, Android Min-API 29 / Target automatisch / IL2CPP / ARM64, iOS Min 16.0 / IL2CPP. Aktives Build-Target ist weiterhin StandaloneOSX, weil Android/iOS-Module fehlen.
 - `Raid` enthält einen Testspieler (Kapsel `Player (Placeholder)` mit Blickmarker), Follow-Kamera und einen On-Screen-Stick (unten links). Steuerung: Stick (Maus/Touch), Gamepad, WASD, Pfeiltasten, relativ zur Kamera. Im Play Mode per CLI geprüft: Stick nach oben bewegt die Kapsel diagonal in Kamerarichtung mit 5 m/s, Kamera folgt, keine Konsolenfehler.
 - `Boot` lädt per `BootLoader` die Szene `Base` (im Play Mode geprüft). Von `Base` gibt es noch keinen Weg nach `Raid`. Zum Testen `Raid` direkt öffnen.
@@ -26,6 +26,24 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 - Feintuning nach Orhans Test: Kamera steiler und näher am Boden wie bei Escape from Duckov (Pitch 50°, Yaw 45°, Höhe 11,5 bleibt, Position (-6,85 / 11,547 / -6,85)). Steuerung geglättet: Beschleunigung 35 m/s², Bremsen 45 m/s², Totzone 0,1, Drehung 540°/s. Gemessen: 0 auf 5 m/s in ca. 0,15 s, Bremsweg ca. 0,25 m.
 - Szenen `Raid` und `Base` haben je eine orthografische isometrische Kamera (Größe 8, Pitch 35,264°, Yaw 45°, Position (-11,547 / 11,547 / -11,547)), ein Directional Light mit weichen Schatten und eine Plane `Ground (Placeholder)` (40 x 40). Kamera per Game-View-Capture mit einem temporären Würfel geprüft. `Boot` ist weiter leer.
 - Struktur: `Assets/_Project/{Scripts,Art,Prefabs,Scenes,ScriptableObjects,UI,Audio}`. Szenen `Boot`, `Base`, `Raid` (leer, ohne Kamera und Licht) sind in dieser Reihenfolge im Build. `Assets/Scenes/SampleScene` aus der Vorlage liegt noch im Projekt, ist aber nicht im Build.
+
+## Zuletzt erledigt (Session 3, PC, 2026-12-17)
+
+- Unity-Projekt auf 6000.7.1f1 gehoben (ohne Cloud-Verknüpfung). Unity hat dabei die Xbox-GDK-Packages in `manifest.json` ergänzt, sie wurden wieder entfernt (Mobile-Spiel). Rider-Package auf 3.1.2.
+- Plan geschrieben: `docs/vertical-slice-plan.md` (Umfang, Architektur, Startwerte, Reihenfolge, Abnahmekriterien).
+- Vertical Slice gebaut, jeder Schritt als eigener Commit, kein Push:
+  - Kampf: `Health` (Team, Schaden, Heilung, Tod, Unverwundbarkeit über `IInvulnerable`), `DodgeAbility` ist jetzt `IInvulnerable`, `InvulnerabilityFlag`, `Projectile` (SphereCast pro Frame), `WeaponDefinition`, `PlayerWeapon` (Auto-Zielen, Pistol, schießt nicht beim Ausweichen), `HitFlash`.
+  - Gegner: `EnemyDefinition`, `RangedEnemy` (Erkennung ab 14 m, hält 6 bis 9 m Abstand, 0,35 s Vorwarnung vor jedem Schuss, driftet seitlich), `EnemyHealthBar`, Prefab `Enemy_Ranged`.
+  - Loot: `Rarity` mit GDD-Farben, `ItemCategory`, `ItemDefinition`, `Inventory` (8 Plätze, Stapel), `LootTable`, `LootPickup` (automatisch aufsammeln, bei vollem Inventar bleibt es liegen), `LootDropper`, `SessionStash` (Lager nur im Speicher, 100 Plätze als Platzhalter). 6 Items und eine Loot-Tabelle als Assets.
+  - Raid: `RaidManager` (Running, Extracted, Died), `ExtractionZone` (3 s halten, Verlassen setzt zurück), `RaidResult`.
+  - UI: `UiFactory`, `RaidHud` (Lebensbalken, 8 Inventar-Slots mit Rarity-Rahmen, Extraktionsbalken, Meldungen, roter Treffer-Blitz, Ergebnisbildschirm), `BaseScreen` (Lageranzeige, Start Raid).
+  - Szenen: `Raid` hat Startpunkt in der Ecke (-16, -16), 4 Gegner, 5 Pickups, Extraktionszone bei (16, 16). `Base` hat den Bildschirm.
+- 36 EditMode-Tests (`Assets/_Project/Tests/EditMode`) für Health, Inventar, Loot-Tabelle, Lager und RaidManager, alle grün. Konsole ohne eigene Warnungen.
+- Per Play Mode geprüft: `Boot` → `Base` → `Raid` → Extraktion → Ergebnis → `Base` mit Lager (8 Slots), zweiter Raid startet sauber (100 HP, 4 Gegner, leeres Inventar). Tod leert das Inventar, das Lager bleibt. Dodge: während der Bewegung kein Schaden, danach schon. Gegner stirbt nach 4 Treffern und lässt Loot fallen. Inventar voll zeigt "Inventory full". Extraktionsfortschritt wird beim Verlassen der Zone auf 0 gesetzt.
+- Nicht per echter Touch-/Tastatureingabe getestet: Bewegung und Dodge wurden über Teleport und Aufruf der Methoden geprüft. Das Spielgefühl ist offen.
+- Unity-6.7-Besonderheiten, die aufgefallen sind: Klassen mit statischen Feldern brauchen `[NoAutoStaticsCleanup]` (Analyzer UAL0010/0013), `FindObjectsSortMode` und `FindFirstObjectByType` sind veraltet. Reine Editor-Assemblies können ihre MonoBehaviours nicht an GameObjects hängen (deshalb kein Test-Helfer-Component).
+- Der Editor ist einmal abgestürzt (`d3d12: Unrecoverable GPU device error`, AMD-Treiber, Reshape des Fensters). Neustart mit `unity open --args "-force-d3d11" --until-ready`, danach stabil. Falls es wieder passiert, den Editor so starten.
+- Zeilenenden: `core.autocrlf=true` am PC. Unity schreibt einige Settings-Dateien (`ProjectAuditorSettings`, `ShaderGraphSettings`, `QualitySettings`, `EditorBuildSettings`, `URPProjectSettings`) immer wieder mit anderen Zeilenenden. Echte Änderungen sind das nicht, nicht committen.
 
 ## Zuletzt erledigt (Session 2, 2026-12-17)
 
@@ -98,11 +116,9 @@ Weiter offen:
 
 ## Nächster Schritt
 
-Für den Wechsel an einen anderen Rechner: Repo klonen, Unity 6000.7.0f1 installieren (mit Android- und iOS-Support inkl. OpenJDK und Android SDK & NDK), Projekt im Hub per "Add project from disk" öffnen. Die Unity-CLI (`~/.unity/bin/unity`) ist optional und wird nur für die Steuerung durch Claude gebraucht.
-
-1. Orhan testet Kamera (Pitch 50°) und Steuerung und gibt Feedback. Falls "mehr runter" anders gemeint war (flachere Kamera), Winkel anpassen.
-2. Android-Support installieren, Plattform auf Android umstellen, ersten Build auf ein echtes Gerät bringen (Touch-Gefühl, Framerate, Stickgröße prüfen).
-3. Kleinster spielbarer Raid-Ablauf: Lebenspunkte und Schaden (damit `IsInvulnerable` etwas abfragt), ein Gegner, ein Loot-Objekt, ein Extraktionspunkt. Vorschlag zur Reihenfolge von Claude, mit Orhan noch abzustimmen.
-4. Performance-Budget festlegen (z. B. 60 fps auf Mittelklasse-Handy), Items als ScriptableObjects, einfacher Speicherstand als JSON.
+1. Orhan testet den Slice auf dem PC (Raid ab `Boot` oder `Base` starten) und gibt Feedback zu Gegnerdichte, Schaden, Kamera am Kartenrand, Lage der Inventar-Leiste (sie liegt oben rechts im Spielfeld).
+2. Auf Android umstellen (Build-Target wechseln löst einen vollen Reimport aus, erst auf Orhans Kommando), ersten Build auf ein echtes Gerät bringen: Touch-Gefühl, Framerate, Stickgröße, Safe Area für Notch-Geräte.
+3. Danach nach GDD: Raid-Timer (3 bis 8 Minuten), Lärm, Boss, weitere Gegnertypen, Rifle und Melee, Karten-Layout mit Zonen, Hindernisse mit Navigation, Speicherstand als JSON, Container und Versicherung.
+4. Performance-Budget festlegen (z. B. 60 fps auf Mittelklasse-Handy), Projektil-Pooling.
 5. Basis, Menüs und Shop erst danach.
 6. Push erst nach Abnahme.

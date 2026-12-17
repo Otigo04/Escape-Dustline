@@ -1,6 +1,6 @@
 # Vertical Slice: kleinster spielbarer Raid
 
-Stand: 2026-12-17. Grundlage: `docs/Game-Design-Dokument MVP.md` und `docs/session-notes.md`.
+Stand: 2026-12-17 (umgesetzt in Session 3, siehe `docs/session-notes.md`). Grundlage: `docs/Game-Design-Dokument MVP.md` und `docs/session-notes.md`.
 
 ## Ziel
 
