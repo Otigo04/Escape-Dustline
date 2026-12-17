@@ -1,0 +1,55 @@
+# Plan: Begehbare Basis, Twin-Stick, komplettes Mobile-UI, Modelle
+
+Stand: 2026-12-17. Auftrag von Orhan: begehbare Basis im Stil von Escape from Duckov und Clash of Clans, selbst zielen mit rechtem Stick, komplettes Mobile-UI, modularer Spieler mit Animation, Gebäude als Räume, erste Items und Rohstoffe als Modelle, 5 Waffen, Wirtschaftskonzept, Einstellungen. Stil: smoother, cleaner Low Poly. Orhan ist 1 bis 2 Stunden weg, Claude arbeitet durchgehend nach diesem Plan.
+
+## Entscheidungen (aus Orhans Auftrag)
+
+- **Zielen ist manuell.** Der GDD-Punkt "Auto-Zielen" fällt weg. Rechter Stick: Richtung ziehen = zielen, solange der Stick draußen ist, wird geschossen ("man zielt und schießt gleichzeitig"). Am PC: Maus zielt, linke Taste schießt.
+- **Die Basis ist begehbar.** Der Spieler läuft mit dem linken Stick durch die Basis, Kamera näher dran als bisher. Gebäude, NPCs und das Raid-Tor löst man per Interaktionsknopf aus, wenn man davor steht, oder per Tippen auf das Gebäude.
+- **Baumodus bleibt** (Clash-of-Clans-Stil): Knopf unten wechselt von Laufen zu freier Kamera mit Platzieren und Verschieben. Der Baumodus ist der bestehende Stand aus B4.
+- **Gebäude sind Räume.** Offene Schnittmodelle mit Boden, Wänden hinten und seitlich, Möbeln, von der Isometrie aus einsehbar (die vorderen Wände fehlen). Modelliert in Blender, Export als FBX nach `Assets/_Project/Art/Models`.
+- **Spieler ist modular.** Teile (Kopf, Körper, Arme, Beine, Haare, Hut, Rucksack) als einzelne Meshes, Farben und Teile frei wählbar, animiert per Code (Idle, Laufen, Schießen, Ausweichen), weil ein Skelett für Low Poly mehr kostet als bringt.
+- **Texte im Spiel Englisch, Dokumente Deutsch.**
+
+## Wirtschaftskonzept (Platzhalterwerte, später Balancing)
+
+Kreislauf: Raid, Loot, Extraktion, Lager. Dann verkaufen (Coins), craften (Rohstoffe plus Coins), ausbauen (Coins plus Rohstoffe plus Zeit), schönbauen (Coins, Kristalle). Bessere Ausrüstung öffnet härtere Raids.
+
+| Währung | Quelle | Senke |
+| --- | --- | --- |
+| Coins | Loot verkaufen, Quests, Tagesbonus | Händler, Crafting-Gebühr, Upgrades, Deko |
+| Kristalle | Quests, Raid-Boni, Boss-Drops, Tagesbonus, Kauf | Timer überspringen, Kosmetik, Versicherung, Container-Plätze |
+| Rohstoffe | Raids, Zerlegen von Loot | Crafting, Upgrades |
+
+Preisregeln: Händler kauft Loot für den Verkaufswert, verkauft Verbrauchsgüter für etwa das 2,5-fache des Verkaufswerts. Waffen werden nicht gekauft, sondern in der Waffenschmiede gecraftet (Rohstoffe plus Coins), die Startpistole gibt es gratis. Versicherung kostet Kristalle und rettet beim Tod ein Item. Verlust beim Tod: das gesamte Raid-Inventar außer versichertem Item (GDD), das Lager ist sicher.
+
+Rohstoffe (4, GDD): Scrap, Cloth, Metal, Electronics. Wertgegenstände (3): Old Watch, Gold Ring, Silver Locket. Verbrauchsgüter (5): Bandage, Medkit, Painkillers, Energy Bar, Adrenaline Shot. Ausrüstung: 5 Waffen und 3 Rüstungsteile (Vest, Helmet, Boots).
+
+## Waffen (5, Platzhalterwerte)
+
+| Waffe | Klasse | Seltenheit | Schaden | Intervall | Reichweite | Streuung | Crafting |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Scrap Pistol | Pistol | Common | 10 | 0,45 s | 11 | 3° | Startwaffe |
+| Dust Revolver | Pistol | Uncommon | 26 | 0,80 s | 13 | 1,5° | 8 Scrap, 4 Metal, 150 Coins |
+| Rattler SMG | Pistol | Rare | 7 | 0,11 s | 10 | 8° | 12 Metal, 6 Electronics, 400 Coins |
+| Hunting Rifle | Rifle | Epic | 48 | 1,10 s | 21 | 0,5° | 20 Metal, 4 Cloth, 8 Electronics, 900 Coins |
+| Dustline AR | Rifle | Legendary | 15 | 0,14 s | 17 | 3° | 30 Metal, 15 Electronics, 1 Old Watch, 2500 Coins |
+
+## Reihenfolge
+
+| Schritt | Inhalt | Prüfung |
+| --- | --- | --- |
+| H1 | Plan, GDD-Anpassung (manuelles Zielen) | Dokument |
+| H2 | Daten: Items (Rohstoffe, Wertgegenstände, Verbrauch, Ausrüstung), 5 Waffen, Rezepte, Händler-Stock, Katalog-Assets | EditMode-Tests |
+| H3 | Profil im Spielstand: Name, Level, XP, ausgerüstete Waffe, Kosmetik, Einstellungen | EditMode-Tests |
+| H4 | Raid: Twin-Stick (rechter Stick zielt und schießt, Maus am PC), Waffe aus Ausrüstung | Play Mode |
+| H5 | Modelle in Blender: Spieler-Teile, Gebäude als Räume, Items, Rohstoffe, Waffen, NPCs, Raid-Tor | Blender-Ansicht, Unity-Import |
+| H6 | Begehbare Basis: Spieler, Kamera, Kollision, Wege, Interaktion, Gebäude-Räume, NPCs, Raid-Tor | Play Mode |
+| H7 | Modularer Spieler mit Kosmetik und Code-Animation | Play Mode, Capture |
+| H8 | Hauptoberfläche: Name, Level und XP links oben, Währungen und Rohstoffe rechts oben, unten Leiste (Storage, Build, Shop, Character, Quests, Settings), Interaktionsknopf, Joystick | Capture |
+| H9 | Menüs: Storage, Händler, Schmiede (Craften), Ausrüstung, Charakter/Kosmetik, Einstellungen, Profil, Quests/Tagesbonus | Play Mode |
+| H10 | NPCs und Dialoge | Play Mode |
+| H11 | UI-Animationen (Übergänge, Pop-ups, Zähler), Feinschliff | Capture |
+| H12 | Notizen, Tests, Aufräumen | Testlauf |
+
+Was in diesem Durchlauf bewusst nicht kommt: Ton, echte Käufe, Server, Bosse, neue Maps, Forschung/Verteidigung. Skelett-Animation. Android-Build (erst auf Orhans Befehl).

@@ -9,7 +9,7 @@ Mobile-Spiel für Android und iOS, von Orhan solo entwickelt, in Unity 6.7 LTS m
 - Genre-Mix: Basisaufbau im Stil von Clash of Clans, kombiniert mit Extraction-Raids im Stil von Escape from Duckov
 - Grafikstil: stilisiertes 3D
 - Modell: Free-to-Play mit Premium-Währung
-- Kampf: Halb-Action mit Stick-Bewegung, automatischem Zielen und Ausweichen als Skill
+- Kampf: Halb-Action mit Stick-Bewegung, manuellem Zielen und Schießen über den rechten Stick (Twin-Stick) und Ausweichen als Skill
 - Raids sind PvE gegen KI-Gegner und laufen offline
 
 ## Core Loop und Raid-Regeln
@@ -77,6 +77,8 @@ Der MVP braucht etwa sechs KI-Gegnertypen. Namen, Werte und Verhalten sind noch 
 - Gegnertypen: 3 Fernkampf, 1 Tank, 1 Nahkampf, 1 Sprengstoff
 - Waffenklassen: Nahkampf, Pistole, Gewehr
 - Ausweichen: 0,6 Sekunden Bewegung, davon 0,3 Sekunden unverwundbar, 3 Sekunden Abklingzeit, keine Ausdauerkosten
+- Zielen (Orhan, 2026-12-17): manuell mit dem rechten Stick, gleichzeitig zielen und schießen, kein Auto-Zielen. Am PC Maus.
+- Basis begehbar (Orhan, 2026-12-17): Der Spieler läuft durch die Basis, Gebäude sind Räume, es gibt NPCs, Händler und ein Raid-Tor. Wirtschaft, Items und 5 Waffen: `docs/hub-plan.md`.
 - Basis (Orhan, 2026-12-17): frei gestaltbar. Gebäude und Deko werden auf einem Raster platziert, verschoben, gedreht und eingelagert, das Layout wird gespeichert. Deko ist nur kosmetisch. Upgrades laufen in Echtzeit, anfangs höchstens 2 gleichzeitig (Baumeister). Details und Vorschläge in `docs/base-plan.md`.
 
 ## Gebäude und Level (MVP)
