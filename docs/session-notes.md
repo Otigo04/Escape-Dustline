@@ -15,10 +15,12 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 - Unity-Projekt ist aufgesetzt: Editor 6000.7.0f1, Universal Render Pipeline (Vorlage "URP Blank"), Input System, Produktname "Dustline". Projektwurzel = Repo-Wurzel (`Assets/`, `Packages/`, `ProjectSettings/` neben `docs/`).
 - Das Projekt lässt sich headless öffnen und importieren (ohne Fehler). Es gibt noch keinen eigenen Code und keine eigene Szene (nur `SampleScene` aus der Vorlage).
 - Auf dem Mac ist für 6000.7.0f1 nur das Modul "Mac Standalone" installiert. **Android- und iOS-Build-Support fehlen.** Installation über Unity Hub nötig, bevor ein Mobile-Build möglich ist.
-- Remote `main` ist bis Commit `680bc35` gepusht. Lokal liegen 10 Commits ohne Push (siehe `git log`).
-- `Packages/manifest.json` und `packages-lock.json` haben uncommittete Änderungen, die nicht von uns stammen: `com.unity.ai.assistant` 2.23.0-pre.2 und `com.unity.ai.inference` 2.6.1 sind wieder eingetragen (Änderung 17:42, kurz nach einem Update der Unity-CLI auf 1.0.1). Ursache ungeklärt, nicht committet.
+- Remote `main` ist bis Commit `22946ac` gepusht. Lokal liegen 4 Commits ohne Push (AI-Packages, Projekteinstellungen, Bewegung, Raid-Szene).
+- Die Unity-AI-Packages `com.unity.ai.assistant` und `com.unity.ai.inference` hat Orhan über das Banner im Editor selbst installiert. Sie sind im Repo, für die CLI-Steuerung aber nicht nötig.
 - Editor-Steuerung: Package `com.unity.pipeline` 1.1.0 ist installiert. Die Unity-CLI (`~/.unity/bin/unity`, 1.0.0-beta.13, eingeloggt) steuert den offenen Editor (`unity status`, `unity list`, `unity command ...`, `unity recompile`, `unity test`). Das alte Unity-MCP (`com.unity.ai.assistant`) ist laut Unity veraltet und wurde nicht übernommen.
 - PlayerSettings (Mobile) gesetzt: Company `Otigo`, Bundle-ID `com.otigo.dustline` (Android und iOS), nur Querformat, Android Min-API 29 / Target automatisch / IL2CPP / ARM64, iOS Min 16.0 / IL2CPP. Aktives Build-Target ist weiterhin StandaloneOSX, weil Android/iOS-Module fehlen.
+- `Raid` enthält einen Testspieler (Kapsel `Player (Placeholder)` mit Blickmarker), Follow-Kamera und einen On-Screen-Stick (unten links). Steuerung: Stick (Maus/Touch), Gamepad, WASD, Pfeiltasten, relativ zur Kamera. Im Play Mode per CLI geprüft: Stick nach oben bewegt die Kapsel diagonal in Kamerarichtung mit 5 m/s, Kamera folgt, keine Konsolenfehler.
+- Code: `Assets/_Project/Scripts/` mit Assembly Definition `Dustline` (Namespace `Dustline`), `Player/PlayerController.cs`, `Camera/IsometricFollowCamera.cs`.
 - Szenen `Raid` und `Base` haben je eine orthografische isometrische Kamera (Größe 8, Pitch 35,264°, Yaw 45°, Position (-11,547 / 11,547 / -11,547)), ein Directional Light mit weichen Schatten und eine Plane `Ground (Placeholder)` (40 x 40). Kamera per Game-View-Capture mit einem temporären Würfel geprüft. `Boot` ist weiter leer.
 - Struktur: `Assets/_Project/{Scripts,Art,Prefabs,Scenes,ScriptableObjects,UI,Audio}`. Szenen `Boot`, `Base`, `Raid` (leer, ohne Kamera und Licht) sind in dieser Reihenfolge im Build. `Assets/Scenes/SampleScene` aus der Vorlage liegt noch im Projekt, ist aber nicht im Build.
 
@@ -92,8 +94,8 @@ Weiter offen:
 
 ## Nächster Schritt
 
-1. Orhan nimmt die lokalen Commits ab. Danach Push.
-2. Orhan installiert Android- und iOS-Support im Unity Hub (danach Plattform auf Android umstellen und Mobile-Quality prüfen).
-3. Boot-Logik zum Laden von `Base`. Kamera-Folgen des Spielers und Zoom-Werte beim Spielen feinjustieren.
-4. Erste Spielmechanik, voraussichtlich Spieler-Bewegung mit virtuellem Stick (New Input System) in `Raid`, als eigener Abschnitt. Dabei Assembly Definitions anlegen.
+1. Orhan prüft die isometrische Kamera und Steuerung selbst (Raid öffnen, Play, WASD oder Maus auf den Stick) und gibt Feedback zu Kamerahöhe/-größe, Geschwindigkeit, Stickgröße und -position.
+2. Danach Push der lokalen Commits nach Abnahme.
+3. Boot-Logik zum Laden von `Base`. Android- und iOS-Support im Unity Hub installieren, Plattform umstellen und Stick auf einem echten Gerät prüfen.
+4. Weiter nach GDD: Ausweichen (Dodge), Auto-Zielen und Schießen, Gegner-KI, Raid-Inventar, Extraktionspunkt. Reihenfolge mit Orhan abstimmen.
 5. Push erst nach Abnahme.
