@@ -15,7 +15,7 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 - Unity-Projekt ist aufgesetzt: Editor 6000.7.0f1, Universal Render Pipeline (Vorlage "URP Blank"), Input System, Produktname "Dustline". Projektwurzel = Repo-Wurzel (`Assets/`, `Packages/`, `ProjectSettings/` neben `docs/`).
 - Das Projekt lässt sich headless öffnen und importieren (ohne Fehler). Es gibt noch keinen eigenen Code und keine eigene Szene (nur `SampleScene` aus der Vorlage).
 - Auf dem Mac ist für 6000.7.0f1 nur das Modul "Mac Standalone" installiert. **Android- und iOS-Build-Support fehlen.** Installation über Unity Hub nötig, bevor ein Mobile-Build möglich ist.
-- Remote `main` ist bis Commit `22946ac` gepusht. Alle Commits bis Dodge sind gepusht (`5e591db`). Danach lokal: Feintuning von Steuerung, Dodge und Kamera.
+- Remote `main` ist bis Commit `22946ac` gepusht. Alles ist gepusht (Stand `79b264a`, Ende Session 2). Orhan macht am PC weiter.
 - Die Unity-AI-Packages `com.unity.ai.assistant` und `com.unity.ai.inference` hat Orhan über das Banner im Editor selbst installiert. Sie sind im Repo, für die CLI-Steuerung aber nicht nötig.
 - Editor-Steuerung: Package `com.unity.pipeline` 1.1.0 ist installiert. Die Unity-CLI (`~/.unity/bin/unity`, 1.0.0-beta.13, eingeloggt) steuert den offenen Editor (`unity status`, `unity list`, `unity command ...`, `unity recompile`, `unity test`). Das alte Unity-MCP (`com.unity.ai.assistant`) ist laut Unity veraltet und wurde nicht übernommen.
 - PlayerSettings (Mobile) gesetzt: Company `Otigo`, Bundle-ID `com.otigo.dustline` (Android und iOS), nur Querformat, Android Min-API 29 / Target automatisch / IL2CPP / ARM64, iOS Min 16.0 / IL2CPP. Aktives Build-Target ist weiterhin StandaloneOSX, weil Android/iOS-Module fehlen.
@@ -98,8 +98,11 @@ Weiter offen:
 
 ## Nächster Schritt
 
-1. Orhan prüft die isometrische Kamera und Steuerung selbst (Raid öffnen, Play, WASD oder Maus auf den Stick) und gibt Feedback zu Kamerahöhe/-größe, Geschwindigkeit, Stickgröße und -position.
-2. Danach Push der lokalen Commits nach Abnahme.
-3. Boot-Logik zum Laden von `Base`. Android- und iOS-Support im Unity Hub installieren, Plattform umstellen und Stick auf einem echten Gerät prüfen.
-4. Weiter nach GDD (Dodge ist erledigt): Ausweichen (Dodge), Auto-Zielen und Schießen, Gegner-KI, Raid-Inventar, Extraktionspunkt. Reihenfolge mit Orhan abstimmen.
-5. Push erst nach Abnahme.
+Für den Wechsel an einen anderen Rechner: Repo klonen, Unity 6000.7.0f1 installieren (mit Android- und iOS-Support inkl. OpenJDK und Android SDK & NDK), Projekt im Hub per "Add project from disk" öffnen. Die Unity-CLI (`~/.unity/bin/unity`) ist optional und wird nur für die Steuerung durch Claude gebraucht.
+
+1. Orhan testet Kamera (Pitch 50°) und Steuerung und gibt Feedback. Falls "mehr runter" anders gemeint war (flachere Kamera), Winkel anpassen.
+2. Android-Support installieren, Plattform auf Android umstellen, ersten Build auf ein echtes Gerät bringen (Touch-Gefühl, Framerate, Stickgröße prüfen).
+3. Kleinster spielbarer Raid-Ablauf: Lebenspunkte und Schaden (damit `IsInvulnerable` etwas abfragt), ein Gegner, ein Loot-Objekt, ein Extraktionspunkt. Vorschlag zur Reihenfolge von Claude, mit Orhan noch abzustimmen.
+4. Performance-Budget festlegen (z. B. 60 fps auf Mittelklasse-Handy), Items als ScriptableObjects, einfacher Speicherstand als JSON.
+5. Basis, Menüs und Shop erst danach.
+6. Push erst nach Abnahme.
