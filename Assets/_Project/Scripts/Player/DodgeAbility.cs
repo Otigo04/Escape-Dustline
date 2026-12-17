@@ -1,0 +1,59 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Dustline.Player
+{
+    // Dodge as defined in the GDD: 0.6 s of movement, the first 0.3 s invulnerable, 3 s cooldown, no stamina.
+    // Distance is not specified in the GDD, so speed is a placeholder balance value.
+    [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(PlayerController))]
+    public class DodgeAbility : MonoBehaviour
+    {
+        [SerializeField] float duration = 0.6f;
+        [SerializeField] float invulnerableDuration = 0.3f;
+        [SerializeField] float cooldown = 3f;
+        [SerializeField] float dodgeSpeed = 9f;
+
+        CharacterController controller;
+        PlayerController player;
+        InputAction dodge;
+        Vector3 direction;
+        float startTime = float.NegativeInfinity;
+
+        public bool IsDodging => Time.time - startTime < duration;
+        public bool IsInvulnerable => Time.time - startTime < invulnerableDuration;
+        public float CooldownRemaining => Mathf.Max(0f, startTime + cooldown - Time.time);
+
+        void Awake()
+        {
+            controller = GetComponent<CharacterController>();
+            player = GetComponent<PlayerController>();
+
+            dodge = new InputAction("Dodge", InputActionType.Button);
+            dodge.AddBinding("<Keyboard>/space");
+            dodge.AddBinding("<Gamepad>/buttonSouth");
+        }
+
+        void OnEnable() => dodge.Enable();
+
+        void OnDisable() => dodge.Disable();
+
+        void OnDestroy() => dodge.Dispose();
+
+        void Update()
+        {
+            if (!IsDodging && CooldownRemaining <= 0f && dodge.WasPressedThisFrame())
+                StartDodge();
+
+            if (IsDodging)
+                controller.Move(direction * dodgeSpeed * Time.deltaTime);
+        }
+
+        void StartDodge()
+        {
+            direction = player.MoveDirection.sqrMagnitude > 0.0001f ? player.MoveDirection.normalized : transform.forward;
+            transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+            startTime = Time.time;
+        }
+    }
+}

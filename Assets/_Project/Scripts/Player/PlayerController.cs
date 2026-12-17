@@ -14,11 +14,16 @@ namespace Dustline.Player
         CharacterController controller;
         Transform viewCamera;
         InputAction move;
+        DodgeAbility dodge;
         float verticalVelocity;
+
+        // World-space input direction of the last frame, zero when idle.
+        public Vector3 MoveDirection { get; private set; }
 
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            dodge = GetComponent<DodgeAbility>();
 
             move = new InputAction("Move", InputActionType.Value);
             move.AddCompositeBinding("2DVector")
@@ -54,6 +59,10 @@ namespace Dustline.Player
             Vector3 forward = Vector3.ProjectOnPlane(viewCamera.forward, Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 direction = forward * input.y + right * input.x;
+            MoveDirection = direction;
+
+            if (dodge != null && dodge.IsDodging)
+                return;
 
             verticalVelocity = controller.isGrounded ? -1f : verticalVelocity + Physics.gravity.y * Time.deltaTime;
 
