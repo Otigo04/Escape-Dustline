@@ -105,6 +105,24 @@ GAITS = {
 }
 
 
+# Skalierung für andere Proportionen (Charakter v5: kürzere Beine). Standard ist 1.0 = v4.
+S = 1.0
+_GAITS0 = {k: dict(v) for k, v in GAITS.items()}
+
+
+def configure(s=1.0, head_scale=None):
+    """Beinlängen und Schrittmaße mit s skalieren. Muss vor build_all() aufgerufen werden."""
+    global L1, L2, LEG, S, HEAD_SCALE
+    S = s
+    L1, L2 = 0.32 * s, 0.29 * s
+    LEG = L1 + L2
+    if head_scale is not None:
+        HEAD_SCALE = head_scale
+    for k, g in GAITS.items():
+        for key in ("sh", "lift", "crouch", "sway"):
+            g[key] = _GAITS0[k][key] * s
+
+
 def legs(rig, ph, g, speed_scale=1.0):
     sh, duty = g["sh"], g["duty"]
     fl, ll, tl, sl = foot_path(ph, sh, duty, g["lift"])
@@ -227,7 +245,7 @@ def roll_action(rig, name="Roll"):
         rig.clear()
         # Vorwärtsrolle: ganzer Körper dreht +360 Grad um die X-Achse der Hüfte
         rig.add("Pelvis", rx=360.0 * smooth(t))
-        rig.pelvis_move = Vector((0, -0.10 * math.sin(t * math.pi), -0.30 * tuck))
+        rig.pelvis_move = Vector((0, -0.10 * S * math.sin(t * math.pi), -0.30 * S * tuck))
         rig.add("Spine", rx=38 * tuck)
         rig.add("Chest", rx=22 * tuck)
         rig.add("Neck", rx=14 * tuck)
@@ -253,7 +271,7 @@ def death_action(rig, name="Death"):
         rig.clear()
         # nach hinten umkippen: Becken liegt am Ende flach auf dem Rücken
         rig.add("Pelvis", rx=-88.0 * f)
-        rig.pelvis_move = Vector((0, 0.42 * f, -0.60 * f + 0.0))
+        rig.pelvis_move = Vector((0, 0.42 * S * f, -0.60 * S * f))
         rig.add("Spine", rx=-6 * f + 2 * settle)
         rig.add("Chest", rx=-4 * f)
         rig.add("Neck", rx=-10 * f)

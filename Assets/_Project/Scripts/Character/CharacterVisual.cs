@@ -7,7 +7,7 @@ using UnityEngine.Playables;
 namespace Dustline.Characters
 {
     // The look and the animation of a character (player, NPC, enemy, preview).
-    // The model comes from Blender (Assets/_Project/Art/Models/Character.fbx): one smooth skinned body plus parts that hang on bones.
+    // The model comes from Blender (Assets/_Project/Art/Models/Character.fbx, tools/blender/char5.py): chunky rigid parts on a skeleton, plus parts that are switched by name.
     // Hair, hats, backpacks and extras are switched by name, colors come from the materials' names (tools/blender/make_character.py).
     // The movement itself is keyed in Blender (tools/blender/char_anim.py) and played here through a PlayableGraph:
     // idle / walk / run clips are blended by speed, each in three stances (hands free, weapon carried, aiming),
@@ -21,8 +21,9 @@ namespace Dustline.Characters
         public const float ModelScale = 1.1f;
 
         // Distance one full walk / run cycle (two steps) covers, in world units. From the keyed stride (tools/blender/char_anim.py).
-        const float WalkCycleDistance = 0.903f * ModelScale;
-        const float RunCycleDistance = 2.353f * ModelScale;
+        // Character v5 has legs at 75 % of v4, so the keyed stride is 75 % as well (char_anim.configure(0.75)).
+        const float WalkCycleDistance = 0.677f * ModelScale;
+        const float RunCycleDistance = 1.765f * ModelScale;
         // Speed range (world units per second) in which idle fades into walk, and walk into run.
         const float IdleToWalkFrom = 0.10f, IdleToWalkTo = 0.50f;
         const float WalkToRunFrom = 2.7f, WalkToRunTo = 3.9f;
