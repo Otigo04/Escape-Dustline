@@ -11,6 +11,8 @@ namespace Dustline.Characters
         [SerializeField] GameObject characterModel;
         [SerializeField] GameObject weaponModel;
         [SerializeField] Appearance look = new Appearance { top = "top_red", pants = "pants_black", hair = "hair_buzz" };
+        // NPC-style extras worn on top of the look ("Extra_Hood", "Extra_Vest", "Extra_Scarf" ...), see CharacterVisual.SetExtras.
+        [SerializeField] string[] extras = new string[0];
         [SerializeField] float runSpeed = 3.5f;
 
         CharacterController controller;
@@ -27,6 +29,7 @@ namespace Dustline.Characters
 
             visual = CharacterVisual.Create(characterModel, transform);
             visual.SetWeapon(weaponModel);
+            visual.SetExtras(extras);
             visual.Apply(look, Resources.Load<CosmeticCatalog>("CosmeticCatalog"));
             GetComponent<HitFlash>()?.Refresh();
             if (health != null)

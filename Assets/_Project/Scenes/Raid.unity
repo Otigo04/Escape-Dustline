@@ -969,11 +969,14 @@ MonoBehaviour:
   look:
     skinTone: 3
     hairColor: 1
-    hair: hair_buzz
-    hat: hat_helmet
+    hair: hair_long
+    hat: hat_beanie
     top: top_red
     pants: pants_black
     backpack: 
+  extras:
+  - Extra_Beard
+  - Extra_Tape
   runSpeed: 3.5
 --- !u!1 &613168758
 GameObject:
@@ -3077,13 +3080,15 @@ MonoBehaviour:
   characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
   weaponModel: {fileID: 919132149155446097, guid: 8845f0469ba4b8344ba57e52e964e3f8, type: 3}
   look:
-    skinTone: 1
+    skinTone: 2
     hairColor: 3
     hair: hair_mohawk
-    hat: 
-    top: top_black
-    pants: pants_black
+    hat: hat_goggles
+    top: top_red
+    pants: pants_brown
     backpack: 
+  extras:
+  - Extra_Vest
   runSpeed: 3.5
 --- !u!1 &1268632653
 GameObject:
@@ -3346,13 +3351,16 @@ MonoBehaviour:
   characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
   weaponModel: {fileID: 919132149155446097, guid: 8845f0469ba4b8344ba57e52e964e3f8, type: 3}
   look:
-    skinTone: 0
+    skinTone: 3
     hairColor: 0
     hair: hair_buzz
     hat: 
     top: top_red
     pants: pants_black
     backpack: 
+  extras:
+  - Extra_Hood
+  - Extra_Vest
   runSpeed: 3.5
 --- !u!1 &1537030784
 GameObject:
@@ -4566,13 +4574,15 @@ MonoBehaviour:
   characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
   weaponModel: {fileID: 919132149155446097, guid: 8845f0469ba4b8344ba57e52e964e3f8, type: 3}
   look:
-    skinTone: 2
+    skinTone: 1
     hairColor: 6
     hair: hair_short
-    hat: hat_beanie
-    top: top_green
-    pants: pants_black
+    hat: hat_helmet
+    top: top_red
+    pants: pants_camo
     backpack: 
+  extras:
+  - Extra_Scarf
   runSpeed: 3.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
