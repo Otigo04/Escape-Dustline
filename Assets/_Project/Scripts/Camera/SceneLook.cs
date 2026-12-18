@@ -40,12 +40,12 @@ namespace Dustline.CameraRig
             tone.mode.Override(TonemappingMode.Neutral);
 
             var color = profile.Add<ColorAdjustments>();
-            color.postExposure.Override(0.05f);
-            color.contrast.Override(18f);
-            color.saturation.Override(18f);
+            color.postExposure.Override(-0.1f);
+            color.contrast.Override(22f);
+            color.saturation.Override(4f);
 
             var balance = profile.Add<WhiteBalance>();
-            balance.temperature.Override(3f);
+            balance.temperature.Override(8f);
             balance.tint.Override(-2f);
 
             var bloom = profile.Add<Bloom>();
@@ -54,7 +54,7 @@ namespace Dustline.CameraRig
             bloom.scatter.Override(0.6f);
 
             var vignette = profile.Add<Vignette>();
-            vignette.intensity.Override(0.22f);
+            vignette.intensity.Override(0.32f);
             vignette.smoothness.Override(0.5f);
 
             volume.sharedProfile = profile;
@@ -77,15 +77,18 @@ namespace Dustline.CameraRig
 
             if (sun != null)
             {
-                sun.color = new Color(1f, 0.95f, 0.87f);
-                sun.intensity = 1.35f;
-                sun.shadowStrength = 0.85f;
+                sun.color = new Color(1f, 0.86f, 0.66f);
+                sun.intensity = 1.5f;
+                sun.shadowStrength = 1f;
+                // low sun from the upper right: long shadows fall to the lower left of the screen (camera yaw 45)
+                sun.transform.rotation = Quaternion.Euler(48f, 285f, 0f);
             }
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.52f, 0.6f, 0.72f);
-            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.45f, 0.4f);
-            RenderSettings.ambientGroundColor = new Color(0.3f, 0.26f, 0.22f);
+            // cool teal shadows against the warm sun
+            RenderSettings.ambientSkyColor = new Color(0.36f, 0.49f, 0.53f);
+            RenderSettings.ambientEquatorColor = new Color(0.31f, 0.35f, 0.33f);
+            RenderSettings.ambientGroundColor = new Color(0.16f, 0.15f, 0.12f);
         }
     }
 }
