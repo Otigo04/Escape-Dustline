@@ -13,7 +13,13 @@ import bpy
 import bmesh
 from mathutils import Vector, Matrix
 
-sys.path.insert(0, r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\tools\blender")
+# Projektordner: aus __file__, sonst DUSTLINE_ROOT, sonst ~/Documents/GitHub/Escape-Dustline
+_cands = [os.path.join(os.path.dirname(globals().get("__file__") or ""), "..", ".."),
+          os.environ.get("DUSTLINE_ROOT"), os.path.expanduser("~/Documents/GitHub/Escape-Dustline")]
+PROJ = next((os.path.abspath(p) for p in _cands if p and os.path.isfile(os.path.join(p, "tools", "blender", "lp.py"))), None)
+if not PROJ:
+    raise RuntimeError("Projektordner nicht gefunden: DUSTLINE_ROOT setzen")
+sys.path.insert(0, os.path.join(PROJ, "tools", "blender"))
 import lp, char_body, char_anim
 importlib.reload(lp)
 importlib.reload(char_body)
@@ -244,7 +250,7 @@ rig = char_anim.Rig(arm)
 char_anim.build_all(rig)
 
 # ---------------- Export ----------------
-out = r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\Assets\_Project\Art\Models"
+out = os.path.join(PROJ, "Assets", "_Project", "Art", "Models")
 os.makedirs(out, exist_ok=True)
 for o in bpy.data.objects:
     o.select_set(False)

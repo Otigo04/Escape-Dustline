@@ -4,18 +4,24 @@ In Blender: exec(open(pfad).read()). Ergebnis: Assets/_Project/Resources/Icons/u
 import sys, os, math
 import bpy
 from mathutils import Vector
-sys.path.insert(0, r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\tools\blender")
+# Projektordner: aus __file__, sonst DUSTLINE_ROOT, sonst ~/Documents/GitHub/Escape-Dustline
+_cands = [os.path.join(os.path.dirname(globals().get("__file__") or ""), "..", ".."),
+          os.environ.get("DUSTLINE_ROOT"), os.path.expanduser("~/Documents/GitHub/Escape-Dustline")]
+PROJ = next((os.path.abspath(p) for p in _cands if p and os.path.isfile(os.path.join(p, "tools", "blender", "lp.py"))), None)
+if not PROJ:
+    raise RuntimeError("Projektordner nicht gefunden: DUSTLINE_ROOT setzen")
+sys.path.insert(0, os.path.join(PROJ, "tools", "blender"))
 
 _ICON_ONLY = globals().get("ICON_ONLY")
 # make_icons.py liefert Renderfunktionen und MAKERS für Items; wir laden nur dessen Helfer
-_src = open(r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\tools\blender\make_icons.py", encoding="utf-8").read()
+_src = open(os.path.join(PROJ, "tools", "blender", "make_icons.py"), encoding="utf-8").read()
 _src = _src.split("for _id in (ICON_TARGETS")[0]
 ICON_TARGETS = ["__none__"]
 exec(_src)
-ICON_DIR = r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\Assets\_Project\Resources\Icons"
+ICON_DIR = os.path.join(PROJ, "Assets", "_Project", "Resources", "Icons")
 os.makedirs(ICON_DIR, exist_ok=True)
 
-_hub_src = open(r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\tools\blender\make_hub.py", encoding="utf-8").read()
+_hub_src = open(os.path.join(PROJ, "tools", "blender", "make_hub.py"), encoding="utf-8").read()
 TARGETS = []
 exec(_hub_src)
 

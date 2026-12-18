@@ -4,7 +4,13 @@ Setze vorher TARGETS = [...] um nur einige zu bauen.
 """
 import sys, os, importlib, math
 import bpy
-sys.path.insert(0, r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\tools\blender")
+# Projektordner: aus __file__, sonst DUSTLINE_ROOT, sonst ~/Documents/GitHub/Escape-Dustline
+_cands = [os.path.join(os.path.dirname(globals().get("__file__") or ""), "..", ".."),
+          os.environ.get("DUSTLINE_ROOT"), os.path.expanduser("~/Documents/GitHub/Escape-Dustline")]
+PROJ = next((os.path.abspath(p) for p in _cands if p and os.path.isfile(os.path.join(p, "tools", "blender", "lp.py"))), None)
+if not PROJ:
+    raise RuntimeError("Projektordner nicht gefunden: DUSTLINE_ROOT setzen")
+sys.path.insert(0, os.path.join(PROJ, "tools", "blender"))
 import lp, props
 importlib.reload(lp); importlib.reload(props)
 import lp as _lp
@@ -25,7 +31,7 @@ def guard(r, y=0.0, z=0.02, material=None):
     box("GuardL", (0.018, 0.11, 0.014), (0, y, z - 0.03), m, 0.005, 1, parent=r)
     box("Trigger", (0.012, 0.014, 0.04), (0, y + 0.005, z), P['black'], 0.003, 1, rot=(-15, 0, 0), parent=r)
 
-OUT = r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\Assets\_Project\Art\Models\Items"
+OUT = os.path.join(PROJ, "Assets", "_Project", "Art", "Models", "Items")
 os.makedirs(OUT, exist_ok=True)
 
 

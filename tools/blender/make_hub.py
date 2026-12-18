@@ -4,14 +4,20 @@ Deko: Ursprung in der Mitte der Grundfläche. Vorderseite = Blender +Y (Unity -Z
 """
 import sys, os, importlib, math
 import bpy
-sys.path.insert(0, r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\tools\blender")
+# Projektordner: aus __file__, sonst DUSTLINE_ROOT, sonst ~/Documents/GitHub/Escape-Dustline
+_cands = [os.path.join(os.path.dirname(globals().get("__file__") or ""), "..", ".."),
+          os.environ.get("DUSTLINE_ROOT"), os.path.expanduser("~/Documents/GitHub/Escape-Dustline")]
+PROJ = next((os.path.abspath(p) for p in _cands if p and os.path.isfile(os.path.join(p, "tools", "blender", "lp.py"))), None)
+if not PROJ:
+    raise RuntimeError("Projektordner nicht gefunden: DUSTLINE_ROOT setzen")
+sys.path.insert(0, os.path.join(PROJ, "tools", "blender"))
 import lp, props
 importlib.reload(lp); importlib.reload(props)
 from lp import box, cyl, sphere, wedge, empty, mat
 from props import P
 
-OUT_DECO = r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\Assets\_Project\Art\Models\Deco"
-OUT_HUB = r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\Assets\_Project\Art\Models\Hub"
+OUT_DECO = os.path.join(PROJ, "Assets", "_Project", "Art", "Models", "Deco")
+OUT_HUB = os.path.join(PROJ, "Assets", "_Project", "Art", "Models", "Hub")
 os.makedirs(OUT_DECO, exist_ok=True)
 os.makedirs(OUT_HUB, exist_ok=True)
 

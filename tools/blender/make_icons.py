@@ -4,16 +4,22 @@ Nutzt make_items.py zum Aufbau. Ergebnis: Assets/_Project/UI/Icons/<id>.png
 import sys, os, math
 import bpy
 from mathutils import Vector
-sys.path.insert(0, r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\tools\blender")
+# Projektordner: aus __file__, sonst DUSTLINE_ROOT, sonst ~/Documents/GitHub/Escape-Dustline
+_cands = [os.path.join(os.path.dirname(globals().get("__file__") or ""), "..", ".."),
+          os.environ.get("DUSTLINE_ROOT"), os.path.expanduser("~/Documents/GitHub/Escape-Dustline")]
+PROJ = next((os.path.abspath(p) for p in _cands if p and os.path.isfile(os.path.join(p, "tools", "blender", "lp.py"))), None)
+if not PROJ:
+    raise RuntimeError("Projektordner nicht gefunden: DUSTLINE_ROOT setzen")
+sys.path.insert(0, os.path.join(PROJ, "tools", "blender"))
 
-ICON_DIR = r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\Assets\_Project\UI\Icons"
+ICON_DIR = os.path.join(PROJ, "Assets", "_Project", "UI", "Icons")
 os.makedirs(ICON_DIR, exist_ok=True)
 SIZE = 256
 
 TARGETS = globals().get("ICON_TARGETS")
 EXPORT = False
 _saved_targets = ["__none__"]
-exec(open(r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\tools\blender\make_items.py", encoding="utf-8").read().replace('_targets = globals().get("TARGETS")', '_targets = []'))
+exec(open(os.path.join(PROJ, "tools", "blender", "make_items.py"), encoding="utf-8").read().replace('_targets = globals().get("TARGETS")', '_targets = []'))
 # jetzt sind lp, props, MAKERS verfügbar
 
 def setup_render():

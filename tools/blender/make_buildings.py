@@ -5,13 +5,19 @@ Namen: Floor/Wall_*/Prop_* haben Kollision in Unity, Deco_* nicht. Das Empty 'In
 """
 import sys, os, importlib
 import bpy
-sys.path.insert(0, r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\tools\blender")
+# Projektordner: aus __file__, sonst DUSTLINE_ROOT, sonst ~/Documents/GitHub/Escape-Dustline
+_cands = [os.path.join(os.path.dirname(globals().get("__file__") or ""), "..", ".."),
+          os.environ.get("DUSTLINE_ROOT"), os.path.expanduser("~/Documents/GitHub/Escape-Dustline")]
+PROJ = next((os.path.abspath(p) for p in _cands if p and os.path.isfile(os.path.join(p, "tools", "blender", "lp.py"))), None)
+if not PROJ:
+    raise RuntimeError("Projektordner nicht gefunden: DUSTLINE_ROOT setzen")
+sys.path.insert(0, os.path.join(PROJ, "tools", "blender"))
 import lp, props
 importlib.reload(lp); importlib.reload(props)
 from lp import box, cyl, sphere, wedge, empty, mat
 from props import P
 
-OUT = r"C:\Users\Otigo\Documents\GitHub\Escape-Dustline\Assets\_Project\Art\Models\Buildings"
+OUT = os.path.join(PROJ, "Assets", "_Project", "Art", "Models", "Buildings")
 os.makedirs(OUT, exist_ok=True)
 WALL_H = 2.7
 FLOOR = 0.12
