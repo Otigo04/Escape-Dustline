@@ -106,7 +106,6 @@ GameObject:
   - component: {fileID: 7290097761911971608}
   - component: {fileID: 2098850341319742603}
   - component: {fileID: 6848806059020470004}
-  - component: {fileID: 7072364849592262879}
   m_Layer: 0
   m_Name: Enemy_Ranged
   m_TagString: Untagged
@@ -271,18 +270,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyHealthBar
   height: 1.6
   width: 1.2
---- !u!114 &7072364849592262879
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7296390703516134650}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4f3c069d0131cd54e83127835b5f30eb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Dustline::Dustline.Loot.LootDropper
-  table: {fileID: 11400000, guid: 38887114cdf585d42a41232821b024bd, type: 2}
-  pickupPrefab: {fileID: 9149240476567231644, guid: f8037d6683dca2340b4baca6db08819f, type: 3}
-  scatterRadius: 1.2

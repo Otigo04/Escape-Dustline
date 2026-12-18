@@ -33,5 +33,9 @@ MonoBehaviour:
     weight: 1.5
     minCount: 1
     maxCount: 1
+  - item: {fileID: 11400000, guid: 008d94ba8902cb84ea76476a9be6cce7, type: 2}
+    weight: 8
+    minCount: 6
+    maxCount: 14
   minRolls: 1
   maxRolls: 2

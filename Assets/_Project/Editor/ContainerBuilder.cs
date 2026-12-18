@@ -41,13 +41,15 @@ namespace Dustline.EditorTools
                 id = "supply_crate", name = "Supply Crate", model = "SupplyCrate", minItems = 2, maxItems = 5, searchSeconds = 2.0f,
                 description = "A battered wooden crate. Scrap, cloth and the odd bandage.",
                 entries = new[] { new Entry("scrap", 30, 1, 3), new Entry("cloth", 24, 1, 3), new Entry("metal", 20, 1, 2), new Entry("electronics", 8),
-                    new Entry("bandage", 10, 1, 2), new Entry("energy_bar", 8), new Entry("painkillers", 4), new Entry("scrap_vest", 1.5f), new Entry("work_helmet", 1.5f) }
+                    new Entry("bandage", 10, 1, 2), new Entry("energy_bar", 8), new Entry("painkillers", 4), new Entry("scrap_vest", 1.5f), new Entry("work_helmet", 1.5f),
+                    new Entry("ammo_pistol", 14, 8, 20), new Entry("ammo_rifle", 5, 5, 12), new Entry("pack_small", 1.5f) }
             },
             new Type
             {
                 id = "toolbox", name = "Toolbox", model = "Toolbox", minItems = 2, maxItems = 4, searchSeconds = 1.8f,
                 description = "Rusty tools and spare parts. Good for crafting.",
-                entries = new[] { new Entry("scrap", 28, 1, 3), new Entry("metal", 30, 1, 3), new Entry("electronics", 18, 1, 2), new Entry("old_watch", 2), new Entry("gold_ring", 1.5f) }
+                entries = new[] { new Entry("scrap", 28, 1, 3), new Entry("metal", 30, 1, 3), new Entry("electronics", 18, 1, 2), new Entry("old_watch", 2), new Entry("gold_ring", 1.5f),
+                    new Entry("ammo_pistol", 8, 6, 14) }
             },
             new Type
             {
@@ -61,7 +63,8 @@ namespace Dustline.EditorTools
                 id = "weapon_case", name = "Weapon Case", model = "WeaponCase", minItems = 2, maxItems = 3, searchSeconds = 3.0f,
                 description = "A hard case with foam cut-outs. Guns and armor, if you are lucky.",
                 entries = new[] { new Entry("scrap_pistol", 18), new Entry("dust_revolver", 16), new Entry("rattler_smg", 12), new Entry("hunting_rifle", 8), new Entry("dustline_ar", 4),
-                    new Entry("scrap_vest", 14), new Entry("work_helmet", 10), new Entry("trail_boots", 8), new Entry("metal", 12, 1, 2), new Entry("electronics", 8), new Entry("adrenaline", 5) }
+                    new Entry("scrap_vest", 14), new Entry("work_helmet", 10), new Entry("trail_boots", 8), new Entry("metal", 12, 1, 2), new Entry("electronics", 8), new Entry("adrenaline", 5),
+                    new Entry("ammo_pistol", 16, 15, 30), new Entry("ammo_rifle", 14, 10, 25), new Entry("frag_grenade", 10), new Entry("pack_big", 3) }
             },
             new Type
             {
@@ -75,7 +78,8 @@ namespace Dustline.EditorTools
                 description = "A stuffed military bag. A bit of everything.",
                 entries = new[] { new Entry("scrap", 14, 1, 2), new Entry("cloth", 14, 1, 2), new Entry("metal", 10), new Entry("electronics", 8), new Entry("bandage", 8), new Entry("painkillers", 5),
                     new Entry("energy_bar", 7), new Entry("old_watch", 4), new Entry("gold_ring", 2), new Entry("silver_locket", 3), new Entry("scrap_vest", 3), new Entry("trail_boots", 3),
-                    new Entry("medkit", 3), new Entry("rattler_smg", 2), new Entry("scrap_pistol", 3), new Entry("work_helmet", 2) }
+                    new Entry("medkit", 3), new Entry("rattler_smg", 2), new Entry("scrap_pistol", 3), new Entry("work_helmet", 2),
+                    new Entry("ammo_pistol", 12, 10, 24), new Entry("ammo_rifle", 6, 6, 14), new Entry("frag_grenade", 5), new Entry("pack_small", 3), new Entry("pack_scout", 2.5f) }
             }
         };
 

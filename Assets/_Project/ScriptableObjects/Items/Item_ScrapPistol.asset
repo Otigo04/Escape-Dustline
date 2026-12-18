@@ -26,3 +26,9 @@ MonoBehaviour:
   damageReduction: 0
   worldModel: {fileID: 919132149155446097, guid: 8845f0469ba4b8344ba57e52e964e3f8, type: 3}
   icon: {fileID: 21300000, guid: 5b60bc4a946e5c143bb91469306b7f11, type: 3}
+  size: {x: 2, y: 1}
+  ammoType: 0
+  grenade: {fileID: 0}
+  carrySize: {x: 0, y: 0}
+  wornModel: 
+  wornColor: {r: 1, g: 1, b: 1, a: 1}

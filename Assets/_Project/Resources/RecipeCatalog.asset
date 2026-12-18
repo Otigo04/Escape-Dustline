@@ -13,6 +13,12 @@ MonoBehaviour:
   m_Name: RecipeCatalog
   m_EditorClassIdentifier: Dustline::Dustline.Crafting.RecipeCatalog
   recipes:
+  - {fileID: 11400000, guid: 8cf305feb29c02b43ac674a075d5170c, type: 2}
+  - {fileID: 11400000, guid: 67e73ca26ab0c19439df8cb18295be09, type: 2}
+  - {fileID: 11400000, guid: c77bb3a5f28fe8348adc22f71a2be54e, type: 2}
+  - {fileID: 11400000, guid: 0e29ea586db5c554a943335b8eb5a8e9, type: 2}
+  - {fileID: 11400000, guid: 0bd12ece252d4ef46a208aa58ffc5622, type: 2}
+  - {fileID: 11400000, guid: 2ade2ad342a057b4d926b187adb92707, type: 2}
   - {fileID: 11400000, guid: 21e1ea15e57b814459041c33cae0d307, type: 2}
   - {fileID: 11400000, guid: 0b2b3fa90290f864e84bfb8ff9478e98, type: 2}
   - {fileID: 11400000, guid: 1ed5ddb58f176d54ea22111ae966d88d, type: 2}

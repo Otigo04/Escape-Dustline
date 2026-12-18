@@ -287,12 +287,94 @@ def trail_boots():
     return r
 
 
+# ---------------- Munition und Granate ----------------
+def cartridge(r, x, y, z, radius, length, lying=False):
+    """Eine Patrone: Messinghülse mit kupferner Spitze, stehend oder liegend."""
+    brass, tip = P['gold'], P['orange']
+    if lying:
+        cyl("Case", radius, length, (x, y, z), brass, 10, 0.003, 1, parent=r, rot=(90, 0, 0))
+        cyl("Tip", radius * 0.72, length * 0.34, (x, y - length * 0.62, z), tip, 10, radius * 0.4, 1, parent=r, rot=(90, 0, 0))
+    else:
+        cyl("Case", radius, length, (x, y, z + length / 2), brass, 10, 0.003, 1, parent=r)
+        cyl("Tip", radius * 0.72, length * 0.36, (x, y, z + length * 1.14), tip, 10, radius * 0.4, 1, parent=r)
+
+
+def ammo_pistol():
+    r = empty("ammo_pistol")
+    olive = mat("Mat_Olive", "#5B6B3A")
+    box("Box", (0.2, 0.13, 0.1), (0.0, 0.03, 0.05), olive, 0.014, 2, parent=r)
+    box("Label", (0.205, 0.135, 0.032), (0.0, 0.03, 0.05), P['orange'], 0.006, 1, parent=r)
+    for i in range(4):
+        cartridge(r, -0.06 + i * 0.04, 0.03, 0.098, 0.016, 0.045)
+    cartridge(r, -0.05, -0.085, 0.018, 0.017, 0.055, lying=True)
+    cartridge(r, 0.02, -0.09, 0.018, 0.017, 0.055, lying=True)
+    return r
+
+
+def ammo_rifle():
+    r = empty("ammo_rifle")
+    olive = mat("Mat_Olive", "#5B6B3A")
+    box("Box", (0.24, 0.12, 0.13), (0.0, 0.03, 0.065), olive, 0.014, 2, parent=r)
+    box("Label", (0.245, 0.125, 0.04), (0.0, 0.03, 0.065), P['blue'], 0.006, 1, parent=r)
+    for i in range(5):
+        cartridge(r, -0.082 + i * 0.041, 0.03, 0.126, 0.016, 0.075)
+    for i in range(2):
+        cartridge(r, -0.04 + i * 0.07, -0.085, 0.02, 0.019, 0.1, lying=True)
+    return r
+
+
+def frag_grenade():
+    r = empty("frag_grenade")
+    olive = mat("Mat_Olive", "#5B6B3A")
+    sphere("Body", 0.085, (0, 0, 0.095), olive, 14, (1, 1, 1.12), parent=r)
+    for z in (0.065, 0.095, 0.125):
+        torus("Groove", 0.085 if z == 0.095 else 0.078, 0.006, (0, 0, z), P['black'], r, segs=18, minor_segs=6)
+    cyl("Neck", 0.035, 0.035, (0, 0, 0.2), P['metal_d'], 10, 0.004, 1, parent=r)
+    cyl("Cap", 0.028, 0.02, (0, 0, 0.228), P['metal'], 10, 0.004, 1, parent=r)
+    box("Lever", (0.032, 0.02, 0.14), (0.085, 0, 0.165), P['metal'], 0.005, 1, rot=(0, -26, 0), parent=r)
+    box("LeverTop", (0.075, 0.022, 0.016), (0.035, 0, 0.225), P['metal'], 0.004, 1, parent=r)
+    torus("Ring", 0.028, 0.006, (-0.05, 0, 0.228), P['gold'], r, rot=(90, 0, 0), segs=16, minor_segs=6)
+    box("Stripe", (0.172, 0.03, 0.022), (0, 0, 0.095), P['yellow'], 0.004, 1, parent=r)
+    return r
+
+
+# ---------------- Rucksäcke (liegen am Boden, getragen wird der Teil am Charaktermodell) ----------------
+def _pack(item_id, color, w, d, h, roll=False, pockets=False):
+    r = empty(item_id)
+    body = mat("Mat_" + item_id, color)
+    box("Body", (w, d, h), (0, 0, h / 2), body, 0.04, 3, parent=r)
+    box("Flap", (w * 0.9, d * 0.3, h * 0.34), (0, -d / 2 - 0.01, h * 0.78), body, 0.02, 2, parent=r)
+    box("Pocket", (w * 0.64, d * 0.3, h * 0.36), (0, -d / 2 - 0.02, h * 0.3), P['canvas'], 0.02, 2, parent=r)
+    box("Buckle", (0.035, 0.025, 0.05), (0, -d / 2 - 0.055, h * 0.66), P['metal'], 0.006, 1, parent=r)
+    for sx in (-1, 1):
+        box("Strap", (0.045, 0.05, h * 0.8), (sx * w * 0.28, d / 2 + 0.015, h * 0.5), P['leather'], 0.012, 1, parent=r)
+        if pockets:
+            box("Side", (w * 0.2, d * 0.6, h * 0.45), (sx * (w / 2 + w * 0.08), 0, h * 0.3), P['canvas'], 0.02, 2, parent=r)
+    if roll:
+        cyl("Roll", h * 0.14, w * 1.08, (0, 0, h + h * 0.11), P['canvas_r'], 12, 0.01, 1, parent=r, rot=(0, 90, 0))
+    return r
+
+
+def pack_small():
+    return _pack("pack_small", "#8C6640", 0.26, 0.15, 0.24)
+
+
+def pack_scout():
+    return _pack("pack_scout", "#3E7D74", 0.32, 0.18, 0.34, roll=True)
+
+
+def pack_big():
+    return _pack("pack_big", "#57613D", 0.36, 0.22, 0.44, roll=True, pockets=True)
+
+
 MAKERS = {
     "scrap": scrap, "cloth": cloth, "metal": metal, "electronics": electronics,
     "old_watch": old_watch, "gold_ring": gold_ring, "silver_locket": silver_locket,
     "bandage": bandage, "painkillers": painkillers, "energy_bar": energy_bar, "medkit": medkit, "adrenaline": adrenaline,
     "scrap_pistol": gun_scrap_pistol, "dust_revolver": gun_revolver, "rattler_smg": gun_smg, "hunting_rifle": gun_hunting_rifle, "dustline_ar": gun_ar,
     "scrap_vest": scrap_vest, "work_helmet": work_helmet, "trail_boots": trail_boots,
+    "ammo_pistol": ammo_pistol, "ammo_rifle": ammo_rifle, "frag_grenade": frag_grenade,
+    "pack_small": pack_small, "pack_scout": pack_scout, "pack_big": pack_big,
 }
 
 _targets = globals().get("TARGETS")

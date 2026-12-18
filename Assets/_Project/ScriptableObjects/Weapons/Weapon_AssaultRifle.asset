@@ -20,3 +20,8 @@ MonoBehaviour:
   projectileSpeed: 32
   spreadDegrees: 3
   projectilePrefab: {fileID: 4824888066978380824, guid: 97bf15c01e40d494ea29b43c9c0de31e, type: 3}
+  ammoType: 2
+  magazineSize: 30
+  reloadSeconds: 2.1
+  burstCount: 1
+  burstInterval: 0.12
