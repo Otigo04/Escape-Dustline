@@ -1,4 +1,5 @@
 using Dustline.Combat;
+using Dustline.Fx;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -57,6 +58,7 @@ namespace Dustline.Player
             direction = player.MoveDirection.sqrMagnitude > 0.0001f ? player.MoveDirection.normalized : transform.forward;
             transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
             startTime = Time.time;
+            CombatFx.DodgeStarted(transform.position, direction);
         }
     }
 }

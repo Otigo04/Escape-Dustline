@@ -61,6 +61,46 @@ namespace Dustline.Fx
                 h.AttachTracer(projectile, team, damage, speed, direction);
         }
 
+        // A container opens: lid dust, a creak, a few sparks.
+        public static void ContainerOpened(Vector3 position)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.ContainerOpened(position);
+        }
+
+        // An item shows up in a container: a flash in the rarity color, a chime that gets higher with the rarity.
+        public static void LootRevealed(Vector3 position, Color color, int rarityIndex)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.LootRevealed(position, color, rarityIndex);
+        }
+
+        // A small twinkle, for loot that waits to be found.
+        public static void Sparkle(Vector3 position)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Sparkle(position);
+        }
+
+        // Rummaging noise while the player searches.
+        public static void Rustle(Vector3 position)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.PlaySound(FxSynth.Sound.Rustle, position, 0.55f, Random.Range(0.9f, 1.1f));
+        }
+
+        // The player dodges: a dust ring, streaks along the way and a whoosh.
+        public static void DodgeStarted(Vector3 position, Vector3 direction)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.DodgeStarted(position, direction);
+        }
+
         public static void Shake(float trauma, float punch = 0f)
         {
             FxHost h = Host;

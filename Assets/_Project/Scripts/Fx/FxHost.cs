@@ -20,7 +20,7 @@ namespace Dustline.Fx
         readonly HitStopModel stop = new HitStopModel();
 
         FxAssets assets;
-        ParticleSystem flash, glow, sparks, smoke, ring, casings, debris;
+        ParticleSystem flash, glow, sparks, smoke, ring, casings, debris, scorch;
 
         struct LightSlot { public Light light; public float age, duration, peak; }
         readonly LightSlot[] lights = new LightSlot[LightCount];
@@ -62,6 +62,7 @@ namespace Dustline.Fx
 
             if (assets != null)
                 BuildParticles();
+            BuildScreenLayer();
 
             for (int i = 0; i < LightCount; i++)
             {
@@ -124,6 +125,11 @@ namespace Dustline.Fx
             ring = MakeSystem("Ring", assets.ring, ParticleSystemRenderMode.HorizontalBillboard, 60, 0f);
             Fade(ring, 0f);
             Shrink(ring, 0.25f, 1f);
+
+            // scorch marks: flat dark spots on the ground that stay for a while and fade away slowly
+            scorch = MakeSystem("Scorch", assets.smoke, ParticleSystemRenderMode.HorizontalBillboard, 220, 0f);
+            Fade(scorch, 0.7f);
+            Shrink(scorch, 1f, 1f);
 
             casings = MakeSystem("Casings", assets.solid, ParticleSystemRenderMode.Mesh, 80, 3.2f);
             ConfigureMeshParticles(casings, 3f);
@@ -351,6 +357,10 @@ namespace Dustline.Fx
                         new Color(0.42f, 0.33f, 0.25f), Random.Range(0.8f, 1.4f));
             }
 
+            // a burn mark where the bullet hit the ground or a low object
+            if (assets != null)
+                Emit(scorch, new Vector3(point.x, 0.04f, point.z), Vector3.zero, Random.Range(0.35f, 0.55f), new Color(0.05f, 0.04f, 0.03f, 0.55f), 14f, Random.Range(0f, 360f));
+
             ShowLight(pos + normal * 0.2f, hot, 2.8f, 3.5f, 0.06f);
             Play(FxSynth.Sound.ImpactWorld, pos, 0.5f, Random.Range(0.85f, 1.2f));
         }
@@ -444,7 +454,237 @@ namespace Dustline.Fx
 
             ShowLight(position + Vector3.up * 0.3f, new Color(1f, 0.72f, 0.35f), 10f, 9f, 0.18f);
             Play(FxSynth.Sound.EnemyDeath, position, 1f, Random.Range(0.92f, 1.08f));
+            if (assets != null)
+                Emit(scorch, new Vector3(position.x, 0.04f, position.z), Vector3.zero, 1.9f, new Color(0.05f, 0.04f, 0.03f, 0.6f), 20f, Random.Range(0f, 360f));
+            RegisterKill();
         }
+
+        public void DodgeStarted(Vector3 position, Vector3 direction)
+        {
+            direction.y = 0f;
+            direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
+            if (assets != null)
+            {
+                Vector3 ground = new Vector3(position.x, 0.06f, position.z);
+                Emit(ring, ground, Vector3.zero, 1.8f, new Color(0.95f, 0.88f, 0.7f, 0.5f), 0.3f);
+                for (int i = 0; i < 6; i++)
+                    Emit(smoke, ground + Random.insideUnitSphere * 0.15f, -direction * Random.Range(0.6f, 1.6f) + Vector3.up * 0.4f, 0.45f,
+                        new Color(0.72f, 0.62f, 0.48f, 0.5f), Random.Range(0.4f, 0.7f), Random.Range(0f, 360f), Random.Range(-30f, 30f));
+                for (int i = 0; i < 7; i++)
+                {
+                    Vector3 side = Vector3.Cross(Vector3.up, direction) * Random.Range(-0.45f, 0.45f);
+                    Emit(sparks, position + Vector3.up * Random.Range(0.1f, 1.1f) + side, -direction * Random.Range(4f, 8f), Random.Range(0.03f, 0.06f),
+                        new Color(1f, 0.96f, 0.85f, 0.7f), Random.Range(0.12f, 0.22f));
+                }
+            }
+
+            Play(FxSynth.Sound.Whoosh, position, 0.55f, Random.Range(0.95f, 1.1f));
+            Shake.AddKick(direction * 0.06f);
+        }
+
+        // ---------- Kill streak ----------
+
+        int streak;
+        float streakExpire;
+
+        void RegisterKill()
+        {
+            streak = Time.time < streakExpire ? streak + 1 : 1;
+            streakExpire = Time.time + 4f;
+            if (streak < 2)
+                return;
+
+            string[] names = { "", "", "DOUBLE KILL", "TRIPLE KILL", "MEGA KILL", "RAMPAGE" };
+            string label = streak < names.Length ? names[streak] : "UNSTOPPABLE x" + streak;
+            ShowBanner(label, Color.Lerp(new Color(1f, 0.85f, 0.4f), new Color(1f, 0.35f, 0.25f), Mathf.Clamp01((streak - 2) / 4f)));
+            Play(FxSynth.Sound.Streak, Camera.main != null ? Camera.main.transform.position : Vector3.zero, 0.55f, 0.9f + 0.08f * Mathf.Min(streak, 6));
+            Shake.AddTrauma(0.1f + 0.04f * Mathf.Min(streak, 6));
+        }
+
+        // ---------- Screen layer: low-health vignette and banners ----------
+
+        UnityEngine.UI.Image vignette;
+        UnityEngine.UI.Text banner;
+        float bannerAge = 99f;
+        float nextHeartbeat;
+        Health watchedPlayer;
+
+        void BuildScreenLayer()
+        {
+            var canvasObject = new GameObject("FX Screen Layer");
+            canvasObject.transform.SetParent(transform, false);
+            var canvas = canvasObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 50;
+
+            var vignetteObject = new GameObject("Low Health");
+            vignetteObject.transform.SetParent(canvasObject.transform, false);
+            vignette = vignetteObject.AddComponent<UnityEngine.UI.Image>();
+            vignette.raycastTarget = false;
+            vignette.sprite = MakeVignetteSprite();
+            vignette.color = new Color(0.85f, 0.05f, 0.05f, 0f);
+            var vr = vignette.rectTransform;
+            vr.anchorMin = Vector2.zero;
+            vr.anchorMax = Vector2.one;
+            vr.offsetMin = vr.offsetMax = Vector2.zero;
+
+            var bannerObject = new GameObject("Banner");
+            bannerObject.transform.SetParent(canvasObject.transform, false);
+            banner = bannerObject.AddComponent<UnityEngine.UI.Text>();
+            banner.raycastTarget = false;
+            banner.font = font;
+            banner.fontSize = 84;
+            banner.fontStyle = FontStyle.BoldAndItalic;
+            banner.alignment = TextAnchor.MiddleCenter;
+            banner.horizontalOverflow = HorizontalWrapMode.Overflow;
+            banner.text = string.Empty;
+            var shadow = bannerObject.AddComponent<UnityEngine.UI.Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            shadow.effectDistance = new Vector2(4f, -4f);
+            var br = banner.rectTransform;
+            br.anchorMin = br.anchorMax = new Vector2(0.5f, 0.72f);
+            br.sizeDelta = new Vector2(1400f, 140f);
+        }
+
+        // A red ring that is transparent in the middle (generated once).
+        static Sprite MakeVignetteSprite()
+        {
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x + 0.5f) / size * 2f - 1f, dy = (y + 0.5f) / size * 2f - 1f;
+                    float r = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) * 0.55f + Mathf.Sqrt(dx * dx + dy * dy) * 0.45f;
+                    float a = Mathf.Pow(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.72f, 1.2f, r)), 1.3f);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, a);
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply();
+            return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        void ShowBanner(string text, Color color)
+        {
+            if (banner == null)
+                return;
+
+            banner.text = text;
+            banner.color = color;
+            bannerAge = 0f;
+        }
+
+        void UpdateScreenLayer(float dt)
+        {
+            if (vignette == null)
+                return;
+
+            if (watchedPlayer == null || watchedPlayer.IsDead)
+            {
+                watchedPlayer = null;
+                IReadOnlyList<Health> all = Health.Active;
+                for (int i = 0; i < all.Count; i++)
+                {
+                    if (all[i].Team == Team.Player && !all[i].IsDead)
+                    {
+                        watchedPlayer = all[i];
+                        break;
+                    }
+                }
+            }
+
+            float danger = 0f;
+            if (watchedPlayer != null && Time.timeScale > 0.01f)
+                danger = Mathf.InverseLerp(0.4f, 0.1f, watchedPlayer.Fraction);
+
+            Color c = vignette.color;
+            float pulse = danger > 0f ? 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * (4f + 4f * danger)) : 0f;
+            c.a = Mathf.MoveTowards(c.a, danger * pulse * 0.9f, dt * 3f);
+            vignette.color = c;
+
+            if (danger > 0.05f && Time.unscaledTime >= nextHeartbeat)
+            {
+                nextHeartbeat = Time.unscaledTime + Mathf.Lerp(1.1f, 0.55f, danger);
+                Play(FxSynth.Sound.Heartbeat, Camera.main != null ? Camera.main.transform.position : Vector3.zero, 0.5f + 0.4f * danger, 1f);
+            }
+
+            if (watchedPlayer == null)
+                bannerAge = 99f;   // dead player: the result screen owns the view
+
+            bannerAge += dt;
+            if (bannerAge < 1.8f)
+            {
+                float pop = bannerAge < 0.15f ? Mathf.Lerp(1.8f, 1f, bannerAge / 0.15f) : 1f + 0.04f * Mathf.Sin(bannerAge * 18f);
+                banner.rectTransform.localScale = Vector3.one * pop;
+                Color bc = banner.color;
+                bc.a = bannerAge < 1.3f ? 1f : 1f - (bannerAge - 1.3f) / 0.5f;
+                banner.color = bc;
+            }
+            else if (banner.text.Length > 0)
+            {
+                banner.text = string.Empty;
+            }
+        }
+
+        // ---------- Containers ----------
+
+        public void ContainerOpened(Vector3 position)
+        {
+            if (assets != null)
+            {
+                Emit(glow, position, Vector3.zero, 2.2f, new Color(1f, 0.85f, 0.5f, 0.7f), 0.16f);
+                Vector3 ground = new Vector3(position.x, position.y - 0.34f, position.z);
+                Emit(ring, ground, Vector3.zero, 2.4f, new Color(1f, 0.9f, 0.6f, 0.7f), 0.35f);
+                for (int i = 0; i < 5; i++)
+                    Emit(smoke, position + Random.insideUnitSphere * 0.25f, Random.insideUnitSphere * 0.8f + Vector3.up * 0.9f, 0.5f,
+                        new Color(0.68f, 0.58f, 0.44f, 0.45f), Random.Range(0.7f, 1.2f), Random.Range(0f, 360f), Random.Range(-30f, 30f));
+                for (int i = 0; i < 12; i++)
+                    Emit(sparks, position, Random.onUnitSphere * Random.Range(1.5f, 4f) + Vector3.up * 2.5f, Random.Range(0.04f, 0.075f),
+                        new Color(1f, 0.85f, 0.45f), Random.Range(0.3f, 0.6f));
+            }
+
+            ShowLight(position + Vector3.up * 0.3f, new Color(1f, 0.85f, 0.5f), 4f, 5f, 0.25f);
+            Play(FxSynth.Sound.ContainerOpen, position, 0.9f, Random.Range(0.92f, 1.08f));
+            Shake.AddTrauma(0.05f);
+        }
+
+        public void LootRevealed(Vector3 position, Color color, int rarityIndex)
+        {
+            float r = Mathf.Clamp(rarityIndex, 0, 5);
+            if (assets != null)
+            {
+                Emit(glow, position, Vector3.zero, 1.3f + 0.35f * r, new Color(color.r, color.g, color.b, 0.85f), 0.2f);
+                Emit(flash, position, Vector3.zero, 0.8f + 0.2f * r, Color.Lerp(color, Color.white, 0.5f), 0.12f, Random.Range(0f, 360f));
+                int count = 4 + 2 * (int)r;
+                for (int i = 0; i < count; i++)
+                    Emit(sparks, position, new Vector3(Random.Range(-1.6f, 1.6f), Random.Range(2.5f, 5f), Random.Range(-1.6f, 1.6f)), Random.Range(0.04f, 0.08f), color, Random.Range(0.35f, 0.7f));
+                if (r >= 3f)
+                {
+                    Vector3 ground = new Vector3(position.x, position.y - 0.5f, position.z);
+                    Emit(ring, ground, Vector3.zero, 2.2f + 0.3f * r, new Color(color.r, color.g, color.b, 0.8f), 0.4f);
+                }
+            }
+
+            ShowLight(position + Vector3.up * 0.5f, color, 2.5f + r * 0.8f, 4f, 0.2f);
+            Play(FxSynth.Sound.Reveal, position, 0.75f, 0.85f + 0.09f * r);
+            if (r >= 3f)
+                Shake.AddTrauma(0.06f + 0.02f * (r - 3f));
+        }
+
+        public void Sparkle(Vector3 position)
+        {
+            if (assets == null)
+                return;
+
+            Vector3 p = position + new Vector3(Random.Range(-0.35f, 0.35f), Random.Range(-0.1f, 0.3f), Random.Range(-0.35f, 0.35f));
+            Emit(flash, p, new Vector3(0f, 0.25f, 0f), 0.42f, new Color(1f, 0.93f, 0.7f), 0.45f, Random.Range(0f, 360f));
+        }
+
+        public void PlaySound(FxSynth.Sound sound, Vector3 position, float volume, float pitch) => Play(sound, position, volume, pitch);
 
         // ---------- Damage numbers ----------
 
@@ -732,6 +972,7 @@ namespace Dustline.Fx
             UpdateLights(real);
             UpdateNumbers(Time.deltaTime);
             UpdateTelegraphs();
+            UpdateScreenLayer(real);
         }
     }
 }
