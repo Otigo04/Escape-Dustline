@@ -223,3 +223,15 @@ Committet, **nicht gepusht** (Abnahme durch Orhan offen). 220 EditMode-Tests gr�
 1. Orhans Test: Tutorial am Stück, Preise (Lager gratis, Schmieden 100, Container 60), Kisten-Preise, Länge der Öffnungs-Animation.
 2. Verteidigung ist nur Aussehen, Angriffe auf die Base gibt es nicht.
 3. Falls Kristalle je für Echtgeld verkauft werden: Drop-Chancen müssen sichtbar bleiben (Knopf "Odds").
+
+## Session 7 (PC): Mobile-Texte, Overlays, Grind, leeres Camp, Camp-Tutorial
+
+- **Mobile-only:** keine Tasten mehr in Ingame-Texten ("or press E", "left mouse button" entfernt). Tastatur/Maus bleiben nur zum Testen.
+- **Overlays:** Tutorial-Hinweis als kleine Karte mit Maras Gesicht oben links (`GuideBanner`), wird durchsichtig, wenn das Ziel dahinter liegt. In Fenstern steht der Hinweis als eigene Zeile im Fenster (`ModalHost.SetHint`), Pfeile dort nur als Rahmen.
+- **Toter Maus-/Touch-Input:** `DragScroll` konnte den Pointer nach einem verlorenen Release festhalten. Behoben, plus Sicherheitsnetz `PointerGuard`. Der Moment beim Spielen selbst wurde nicht nachgestellt.
+- **Grind:** Level 2 = 600 XP, 3 = +1100, dann quadratisch steiler; Skills 300 / 560 / 940 ... Bestehende Spielstände bekommen dadurch ein niedrigeres Level.
+- **Leeres Camp:** nur eigenes Zelt (Mara daneben) und Wegweiser "Trail Out". Kein Stand, kein Deko, kein Feuer, bis man selbst baut. Neu im Shop: Trader Post (60) und Tailor Tent (120), erst damit ziehen Händler und Schneider ein. "Container" heißt jetzt "Locker".
+- **Camp-Tutorial:** 10 Schritte (`CampScript` = Regeln, `HubGuide` = UI), Mara erklärt jeden Schritt, Pfeile zu Shop/Gebäude/Knopf. Fehlende Münzen/Material legt Mara dazu. Fertige Gebäude werden übersprungen.
+- **NPC-Porträts:** `Dustline > Render NPC Portraits` -> `Resources/Portraits`. Nach Änderungen am NPC-Aussehen neu ausführen.
+- **Modelle:** `tools/blender/make_camp.py` (Zelt, Wegweiser, Shop-Icons).
+
