@@ -10,8 +10,12 @@ namespace Dustline.BaseBuilding
         [SerializeField, Min(0)] int coinCost = 50;
         [SerializeField, Min(0)] int crystalCost;
 
-        public int CoinCost => Mathf.Max(0, coinCost);
-        public int CrystalCost => Mathf.Max(0, crystalCost);
+        // Listed under Defense in the shop. Looks only for now, there are no attacks on the base yet.
+        [SerializeField] bool defense;
+
+        public bool Defense => defense;
+        public override int CoinCost => Mathf.Max(0, coinCost);
+        public override int CrystalCost => Mathf.Max(0, crystalCost);
 
         public override PlaceableKind Kind => PlaceableKind.Decoration;
 

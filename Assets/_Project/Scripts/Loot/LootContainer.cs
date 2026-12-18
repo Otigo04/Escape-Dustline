@@ -40,6 +40,11 @@ namespace Dustline.Loot
             isCorpse = true;
         }
 
+        // Fixed contents instead of a roll (tutorial). Call before the container is opened.
+        public void Preset(IEnumerable<ItemStack> stacks) => preset = new List<ItemStack>(stacks);
+
+        List<ItemStack> preset;
+
         // Still worth walking to: closed, or open with something left in it.
         public bool HasLootLeft => !opened || (loot != null && !loot.IsEmpty);
 
@@ -82,7 +87,9 @@ namespace Dustline.Loot
 
             opened = true;
             random = random ?? new System.Random(Random.Range(int.MinValue, int.MaxValue));
-            loot = definition != null
+            loot = preset != null
+                ? ContainerLoot.FromStacks(preset)
+                : definition != null
                 ? ContainerLoot.Roll(definition.Table, definition.MinItems, definition.MaxItems, random, definition.Guaranteed)
                 : new ContainerLoot();
             CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);

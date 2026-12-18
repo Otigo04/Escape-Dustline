@@ -88,6 +88,10 @@ namespace Dustline.UI
         public ModalHost Modal => modal;
         public HubContext Context { get; private set; }
         public void Toast(string text) => ShowToast(text);
+        public RaidHud Hud => hud;
+        public VisualElement BagButton => bag;
+        // The tutorial keeps the backpack button away until it is needed.
+        public bool BagHidden { get; set; }
 
         void ShowToast(string text)
         {
@@ -152,12 +156,12 @@ namespace Dustline.UI
 
             bool over = manager.Result != null;
             hud?.Tick(modal.IsOpen);
-            bag.style.display = over ? DisplayStyle.None : DisplayStyle.Flex;
+            bag.style.display = over || BagHidden ? DisplayStyle.None : DisplayStyle.Flex;
             if (over && modal.IsOpen)
                 modal.Close();
 
             Keyboard keyboard = Keyboard.current;
-            if (!over && keyboard != null && (keyboard.tabKey.wasPressedThisFrame || keyboard.bKey.wasPressedThisFrame))
+            if (!over && !BagHidden && keyboard != null && (keyboard.tabKey.wasPressedThisFrame || keyboard.bKey.wasPressedThisFrame))
                 Toggle();
 
             if (toastLabel.ClassListContains("shown") && Time.unscaledTime > toastUntil)

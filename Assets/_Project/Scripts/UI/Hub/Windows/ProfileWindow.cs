@@ -11,6 +11,8 @@ namespace Dustline.UI
 
         Page page;
 
+        public ProfileWindow(bool skillsFirst = false) => page = skillsFirst ? Page.Skills : Page.Overview;
+
         public override string Title => "Character";
         public override bool Wide => true;
         public override bool RebuildOnChange => false;
@@ -79,6 +81,10 @@ namespace Dustline.UI
         void BuildSkills(VisualElement body)
         {
             PlayerSkills skills = Ctx.State.Skills;
+            int free = Ctx.State.FreeSkillPoints;
+            var points = UiKit.Text(free > 0 ? $"SKILL POINTS: {free}   -   tap + to make a skill better" : "Skill points: 0   -   you get one with every level", "skill-points");
+            points.EnableInClassList("ready", free > 0);
+            body.Add(points);
             SkillRow(body, skills, Skill.Searching, "Searching", "Search crates and bodies, find items.",
                 $"Search time -{Percent(1f - skills.SearchTimeMultiplier)}");
             SkillRow(body, skills, Skill.Marksmanship, "Marksmanship", "Hit and take down enemies.",
@@ -91,7 +97,7 @@ namespace Dustline.UI
 
         static string Percent(float share) => $"{Mathf.RoundToInt(share * 100f)}%";
 
-        static void SkillRow(VisualElement body, PlayerSkills skills, Skill skill, string name, string how, string effect)
+        void SkillRow(VisualElement body, PlayerSkills skills, Skill skill, string name, string how, string effect)
         {
             var row = UiKit.Div("row", "skill-row");
 
@@ -112,7 +118,24 @@ namespace Dustline.UI
             info.Add(track);
             info.Add(UiKit.Text(skills.Maxed(skill) ? $"{how}  Max level." : $"{how}  {skills.XpInCurrentLevel(skill)} / {skills.XpToNext(skill)} XP", "row-sub"));
             row.Add(info);
+            if (Ctx.State.FreeSkillPoints > 0 && !skills.Maxed(skill))
+            {
+                var plus = UiKit.Btn("+", () => Spend(skill, name), "btn-primary", "skill-plus");
+                row.Add(plus);
+                plus.schedule.Execute(() => plus.ToggleInClassList("pulse")).Every(450);
+            }
+
             body.Add(row);
+        }
+
+        void Spend(Skill skill, string name)
+        {
+            if (!Ctx.State.TrySpendSkillPoint(skill))
+                return;
+
+            Ctx.Toast($"{name} is now level {Ctx.State.Skills.Level(skill)}!");
+            Ctx.State.MarkSkillTipSeen();
+            Ctx.Host.Rebuild();
         }
 
         void BuildStatistics(VisualElement body)

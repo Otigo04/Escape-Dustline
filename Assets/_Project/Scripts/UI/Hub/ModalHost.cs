@@ -151,6 +151,7 @@ namespace Dustline.UI
             title.text = window.Title;
             card.EnableInClassList("wide", window.Wide);
             card.EnableInClassList("full", window.FullScreen);
+            card.EnableInClassList("compact", window is StoryWindow);
             // full screen: the header is only the close button, floating in the corner above the content
             if (window.FullScreen)
                 header.BringToFront();

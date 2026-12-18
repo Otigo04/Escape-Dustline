@@ -191,7 +191,8 @@ namespace Dustline.UI
     {
         Dodge,
         Grenade,
-        Reload
+        Reload,
+        Heal
     }
 
     // A round touch button with a drawn icon, a cooldown sweep and an optional count. Reacts on press, not on release.
@@ -300,6 +301,24 @@ namespace Dustline.UI
                     p.MoveTo(c + new Vector2(1f, -34f) * u);
                     p.LineTo(c + new Vector2(21f, -22f) * u);
                     p.LineTo(c + new Vector2(1f, -10f) * u);
+                    p.ClosePath();
+                    p.Fill();
+                    break;
+                case HudIcon.Heal:
+                    p.fillColor = new Color(0.45f, 0.95f, 0.55f);
+                    p.BeginPath();
+                    p.MoveTo(c + new Vector2(-9f, -27f) * u);
+                    p.LineTo(c + new Vector2(9f, -27f) * u);
+                    p.LineTo(c + new Vector2(9f, -9f) * u);
+                    p.LineTo(c + new Vector2(27f, -9f) * u);
+                    p.LineTo(c + new Vector2(27f, 9f) * u);
+                    p.LineTo(c + new Vector2(9f, 9f) * u);
+                    p.LineTo(c + new Vector2(9f, 27f) * u);
+                    p.LineTo(c + new Vector2(-9f, 27f) * u);
+                    p.LineTo(c + new Vector2(-9f, 9f) * u);
+                    p.LineTo(c + new Vector2(-27f, 9f) * u);
+                    p.LineTo(c + new Vector2(-27f, -9f) * u);
+                    p.LineTo(c + new Vector2(-9f, -9f) * u);
                     p.ClosePath();
                     p.Fill();
                     break;

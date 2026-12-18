@@ -30,6 +30,10 @@ namespace Dustline.BaseBuilding
 
         public abstract PlaceableKind Kind { get; }
 
+        // Price in the shop.
+        public virtual int CoinCost => 0;
+        public virtual int CrystalCost => 0;
+
         public PlaceableInfo ToInfo() => new PlaceableInfo(Id, Width, Depth, Kind);
 
         protected void Setup(string id, string displayName, int width, int depth, Color color, float height)

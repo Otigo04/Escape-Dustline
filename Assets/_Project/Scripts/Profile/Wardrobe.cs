@@ -51,6 +51,17 @@ namespace Dustline.Profile
             return WardrobeResult.Ok;
         }
 
+        // A cosmetic that was won. False if it is owned already.
+        public bool Grant(CosmeticDefinition cosmetic)
+        {
+            if (cosmetic == null || Owns(cosmetic))
+                return false;
+
+            owned.Add(cosmetic.Id);
+            Changed?.Invoke();
+            return true;
+        }
+
         // Wears an owned cosmetic. For optional slots (hat, backpack, hair) Unwear takes it off.
         public WardrobeResult Wear(CosmeticDefinition cosmetic)
         {

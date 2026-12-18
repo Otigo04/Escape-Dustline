@@ -10,6 +10,13 @@ namespace Dustline.BaseBuilding
         [SerializeField] int defaultZ;
         [SerializeField, Range(0, 3)] int defaultRotation;
 
+        // What it costs to build it.
+        [SerializeField, Min(0)] int coinCost;
+        [SerializeField, TextArea] string purpose = "";
+
+        public override int CoinCost => Mathf.Max(0, coinCost);
+        public string Purpose => purpose;
+
         public int DefaultX => defaultX;
         public int DefaultZ => defaultZ;
         public int DefaultRotation => defaultRotation;

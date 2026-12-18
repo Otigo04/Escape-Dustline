@@ -14,7 +14,7 @@ namespace Dustline.UI
 {
     // The whole UI of the hub (UI Toolkit, style in HubScreen.uss, built in code).
     // Walking: profile and currencies on top, stick bottom left, interact button and menu bar bottom right.
-    // Building: the decoration shop. Windows (storage, trader, forge ...) open on top of both.
+    // Building: edit and placing bars. Windows (storage, trader, forge ...) open on top of both.
     // Texts are English (in-game labels).
     [RequireComponent(typeof(UIDocument))]
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -34,6 +34,9 @@ namespace Dustline.UI
         HubContext ctx;
         ModalHost modal;
         BuildHud buildHud;
+        HubGuide guide;
+        CrateShow crateShow;
+        Button shopButton;
         ItemCatalog items;
         RecipeCatalog recipes;
         PlaceableCatalog placeables;
@@ -94,7 +97,7 @@ namespace Dustline.UI
             };
 
             BuildHud(safeArea);
-            buildHud = new BuildHud(state, placeables, placement, ShowToast, () => hub.SetMode(HubMode.Explore));
+            buildHud = new BuildHud(state, placement, () => OpenShop(ShopTab.Buildings), () => hub.SetMode(HubMode.Explore));
             buildHud.Root.style.display = DisplayStyle.None;
             safeArea.Add(buildHud.Root);
 
@@ -111,6 +114,7 @@ namespace Dustline.UI
             modal = new ModalHost(root, ctx);
             modal.Opened += OnModalChanged;
             modal.Closed += OnModalChanged;
+            guide = new HubGuide(state, modal, root);
 
             root.RegisterCallback<GeometryChangedEvent>(e => ApplySafeArea());
 
@@ -120,6 +124,8 @@ namespace Dustline.UI
             state.Changed += Refresh;
             state.Profile.LevelUp += OnLevelUp;
             placement.Message += ShowToast;
+            placement.Placed += OnPlaced;
+            hub.Arrived += OnArrived;
             hub.ModeChanged += OnModeChanged;
             hub.NearestChanged += OnNearestChanged;
             hub.Tapped += OnTapped;
@@ -139,9 +145,14 @@ namespace Dustline.UI
             }
 
             if (placement != null)
+            {
                 placement.Message -= ShowToast;
+                placement.Placed -= OnPlaced;
+            }
+
             if (hub != null)
             {
+                hub.Arrived -= OnArrived;
                 hub.ModeChanged -= OnModeChanged;
                 hub.NearestChanged -= OnNearestChanged;
                 hub.Tapped -= OnTapped;
@@ -246,7 +257,8 @@ namespace Dustline.UI
             bar.Add(MenuButton("ui_gear", "Gear", () => OpenWindow(new EquipmentWindow())));
             bar.Add(MenuButton("ui_look", "Look", () => OpenWindow(new CharacterWindow())));
             bar.Add(MenuButton("raid_kills", "Character", () => OpenWindow(new ProfileWindow())));
-            bar.Add(MenuButton("ui_build", "Build", () => hub.SetMode(HubMode.Build)));
+            shopButton = MenuButton("ui_build", "Shop", () => OpenShop(ShopTab.Buildings));
+            bar.Add(shopButton);
             hud.Add(bar);
         }
 
@@ -316,19 +328,24 @@ namespace Dustline.UI
             if (hub == null || hub.Player == null)
                 return;
 
-            bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen;
+            bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && crateShow == null;
             hub.Player.ExternalInput = walking ? joystick.Value : Vector2.zero;
             if (!walking)
                 joystick.Cancel();
 
+            if (state.TutorialDone && crateShow == null)
+                guide.Tick(hub.Mode, placement, shopButton, buildHud.ConfirmButton);
+
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
+            if (keyboard == null || crateShow != null)
                 return;
 
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
                 if (modal.IsOpen)
                     modal.Close();
+                else if (placement.Pending != null)
+                    placement.CancelPending();
                 else if (hub.Mode == HubMode.Build)
                     hub.SetMode(HubMode.Explore);
             }
@@ -336,6 +353,58 @@ namespace Dustline.UI
             if (walking && keyboard.eKey.wasPressedThisFrame && hub.Nearest != null)
                 Interact();
         }
+
+        // ----- Shop -----
+
+        void OpenShop(ShopTab tab) => OpenWindow(new ShopWindow(placeables, StartPlacing, EditCamp, OpenCrate, tab));
+
+        void StartPlacing(BaseBuilding.PlaceableDefinition definition)
+        {
+            modal.Close();
+            hub.SetMode(HubMode.Build);
+            placement.BeginPlacing(definition);
+        }
+
+        void EditCamp()
+        {
+            modal.Close();
+            hub.SetMode(HubMode.Build);
+            ShowToast("Tap something to move, turn or store it");
+        }
+
+        void OpenCrate(Economy.CrateType crate)
+        {
+            var rewards = Economy.Crates.Open(crate, state, items, ctx.Cosmetics, new System.Random());
+            if (rewards == null)
+            {
+                ShowToast("Not enough crystals");
+                return;
+            }
+
+            // paid and booked: write it down before the show starts
+            GameSession.Flush();
+            modal.Close();
+            crateShow = new CrateShow(crate, rewards, items, ctx.Cosmetics, placeables, state.Wallet.CanAfford(Economy.Currency.Crystals, crate.Price), again =>
+            {
+                crateShow.RemoveFromHierarchy();
+                crateShow = null;
+                hud.style.visibility = Visibility.Visible;
+                if (again)
+                    OpenCrate(crate);
+                else
+                    OpenShop(ShopTab.Crates);
+            });
+            hud.style.visibility = Visibility.Hidden;
+            document.rootVisualElement.Add(crateShow);
+        }
+
+        void OnPlaced(BaseBuilding.PlaceableDefinition definition)
+        {
+            ShowToast(definition.Kind == BaseBuilding.PlaceableKind.Building ? $"{definition.DisplayName} built!" : $"{definition.DisplayName} placed");
+            Fx.CombatFx.PlaySound(Fx.FxSynth.Sound.Streak, cameraController.transform.position, 0.6f);
+        }
+
+        void OnArrived(HubPlace place) => ShowToast($"The {HubPlaceInfo.Title(place)} has moved into your camp!");
 
         // ----- Interaction -----
 

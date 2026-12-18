@@ -18,6 +18,9 @@ namespace Dustline.UI
 
         public Vector2 Value { get; private set; }
 
+        // The visible circle, for guidance that points at the stick.
+        public VisualElement Ring => ring;
+
         // Rest place in the lower right corner of the zone (the aim stick of the raid).
         public bool RightSide { get; set; }
 

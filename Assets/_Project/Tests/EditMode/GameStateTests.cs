@@ -233,6 +233,8 @@ namespace Dustline.Tests
                 GameState state = GameState.CreateNew(placeables);
                 state.Layout.AddOwned("crate", 3);
                 state.Layout.TryPlace("crate", 10, 10, 0, out PlacedObject placedCrate);
+                state.Layout.AddOwned("forge", 1);
+                state.Layout.TryPlace("forge", 2, 2, 0, out _);
                 state.Layout.TryMove(state.Layout.Objects[0].uid, 5, 6);
 
                 GameState copy = GameState.FromSaveData(state.ToSaveData(), catalog, placeables);
@@ -253,7 +255,7 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void FromSaveData_FileWithoutLayout_GetsTheStartBuildings()
+        public void FromSaveData_FileWithoutLayout_StartsWithAnEmptyCamp()
         {
             PlaceableCatalog placeables = MakePlaceables(out BuildingDefinition forge, out DecorationDefinition crate);
             try
@@ -264,7 +266,8 @@ namespace Dustline.Tests
                 GameState state = GameState.FromSaveData(oldFile, catalog, placeables);
 
                 Assert.AreEqual(77, state.Wallet.Coins);
-                Assert.AreEqual(1, state.Layout.PlacedCount("forge"));
+                Assert.AreEqual(0, state.Layout.Objects.Count);
+                Assert.IsFalse(state.TutorialDone);
             }
             finally
             {

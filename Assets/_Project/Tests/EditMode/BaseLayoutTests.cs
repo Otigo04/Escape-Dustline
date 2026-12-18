@@ -33,6 +33,9 @@ namespace Dustline.Tests
                 .Add("fence", 1, 3, PlaceableKind.Decoration);
 
             layout = new BaseLayout(10, 8, catalog);
+            // buildings have to be paid for before they can be placed
+            layout.AddOwned("forge", 1);
+            layout.AddOwned("container", 1);
         }
 
         PlacedObject Place(string id, int x, int z, int rotation = 0)
@@ -159,9 +162,10 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void AddOwned_RejectsBuildingsUnknownIdsAndNonPositiveCounts()
+        public void AddOwned_RejectsASecondBuildingUnknownIdsAndNonPositiveCounts()
         {
             Assert.IsFalse(layout.AddOwned("forge", 1));
+            Assert.AreEqual(1, layout.OwnedCount("forge"));
             Assert.IsFalse(layout.AddOwned("ghost", 1));
             Assert.IsFalse(layout.AddOwned("crate", 0));
             Assert.IsFalse(layout.AddOwned("crate", -3));
@@ -307,12 +311,14 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Store_Building_IsRefused()
+        public void Store_Building_KeepsItOwned_SoItCanBePlacedAgain()
         {
             PlacedObject forge = Place("forge", 0, 0);
 
-            Assert.AreEqual(PlacementResult.NotStorable, layout.TryStore(forge.uid));
-            Assert.AreEqual(1, layout.Objects.Count);
+            Assert.AreEqual(PlacementResult.Ok, layout.TryStore(forge.uid));
+            Assert.AreEqual(0, layout.Objects.Count);
+            Assert.AreEqual(1, layout.AvailableCount("forge"));
+            Assert.AreEqual(PlacementResult.Ok, layout.TryPlace("forge", 4, 2, 1, out _));
         }
 
         [Test]
@@ -372,6 +378,7 @@ namespace Dustline.Tests
         {
             // The forge fills the whole 4 x 4 plot, so even a single cell has no room left.
             var small = new BaseLayout(4, 4, new TestCatalog().Add("forge", 4, 4, PlaceableKind.Building).Add("crate", 1, 1, PlaceableKind.Decoration));
+            small.AddOwned("forge", 1);
             small.TryPlace("forge", 0, 0, 0, out _);
             small.AddOwned("crate", 1);
 
@@ -429,9 +436,9 @@ namespace Dustline.Tests
             Assert.IsNotNull(layout.Find(6));
             Assert.IsNull(layout.Find(7));
             Assert.AreEqual(2, layout.OwnedCount("crate"));
-            Assert.AreEqual(0, layout.OwnedCount("forge"));   // buildings are never "owned"
+            Assert.AreEqual(1, layout.OwnedCount("forge"));   // there is only ever one of a building
             Assert.AreEqual(0, layout.OwnedCount("ghost"));
-            Assert.GreaterOrEqual(problems.Count, 6);
+            Assert.GreaterOrEqual(problems.Count, 5);
         }
 
         [Test]

@@ -10,7 +10,7 @@ namespace Dustline.BaseBuilding
     // Rules:
     // - an object covers a rectangle of cells (its footprint, turned by rotation) that must lie inside the plot
     //   and must not touch any other object
-    // - buildings exist once each and can be moved and rotated, but not stored
+    // - buildings exist once each: owned once they are built, then moved, turned or put away like anything else
     // - decorations are owned in numbers; a copy that is not placed can be placed, a placed one can be stored again
     public class BaseLayout
     {
@@ -75,7 +75,7 @@ namespace Dustline.BaseBuilding
             return count;
         }
 
-        // Decoration copies that are owned but not placed.
+        // Copies that are owned but not placed.
         public int AvailableCount(string definitionId) => Math.Max(0, OwnedCount(definitionId) - PlacedCount(definitionId));
 
         public IReadOnlyDictionary<string, int> OwnedCounts => owned;
@@ -141,11 +141,18 @@ namespace Dustline.BaseBuilding
 
         // ----- Changes -----
 
-        // Adds owned copies of a decoration (bought or won). Buildings and unknown ids are ignored.
+        // Adds owned copies (bought or won). A building is only ever owned once. Unknown ids are ignored.
         public bool AddOwned(string definitionId, int count)
         {
-            if (count <= 0 || !catalog.TryGet(definitionId, out PlaceableInfo info) || info.Kind != PlaceableKind.Decoration)
+            if (count <= 0 || !catalog.TryGet(definitionId, out PlaceableInfo info))
                 return false;
+
+            if (info.Kind == PlaceableKind.Building)
+            {
+                if (OwnedCount(definitionId) > 0)
+                    return false;
+                count = 1;
+            }
 
             owned[definitionId] = (int)Math.Min((long)OwnedCount(definitionId) + count, int.MaxValue);
             Changed?.Invoke();
@@ -162,7 +169,7 @@ namespace Dustline.BaseBuilding
             if (info.Kind == PlaceableKind.Building && PlacedCount(definitionId) > 0)
                 return PlacementResult.AlreadyPlaced;
 
-            if (info.Kind == PlaceableKind.Decoration && AvailableCount(definitionId) <= 0)
+            if (AvailableCount(definitionId) <= 0)
                 return PlacementResult.NotOwned;
 
             rotation = NormalizeRotation(rotation);
@@ -214,15 +221,12 @@ namespace Dustline.BaseBuilding
             return PlacementResult.Ok;
         }
 
-        // Takes a decoration off the plot. It stays owned and can be placed again.
+        // Takes an object off the plot. It stays owned and can be placed again.
         public PlacementResult TryStore(int uid)
         {
             PlacedObject placed = Find(uid);
             if (placed == null)
                 return PlacementResult.NotFound;
-
-            if (!catalog.TryGet(placed.definitionId, out PlaceableInfo info) || info.Kind != PlaceableKind.Decoration)
-                return PlacementResult.NotStorable;
 
             objects.Remove(placed);
             Changed?.Invoke();
@@ -241,10 +245,10 @@ namespace Dustline.BaseBuilding
             {
                 foreach (KeyValuePair<string, int> pair in ownedCounts)
                 {
-                    if (pair.Value > 0 && catalog.TryGet(pair.Key, out PlaceableInfo info) && info.Kind == PlaceableKind.Decoration)
-                        owned[pair.Key] = pair.Value;
+                    if (pair.Value > 0 && catalog.TryGet(pair.Key, out PlaceableInfo info))
+                        owned[pair.Key] = info.Kind == PlaceableKind.Building ? 1 : pair.Value;
                     else
-                        problems?.Add($"Ignored owned decoration '{pair.Key}' x{pair.Value}.");
+                        problems?.Add($"Ignored owned object '{pair.Key}' x{pair.Value}.");
                 }
             }
 
@@ -270,6 +274,7 @@ namespace Dustline.BaseBuilding
             Changed?.Invoke();
         }
 
+        // A placed building counts as owned: files from before buildings were bought list no ownership for them.
         PlacementResult TryRestoreEntry(PlacedObject entry)
         {
             if (!catalog.TryGet(entry.definitionId, out PlaceableInfo info))
@@ -280,6 +285,9 @@ namespace Dustline.BaseBuilding
 
             if (info.Kind == PlaceableKind.Decoration && AvailableCount(entry.definitionId) <= 0)
                 return PlacementResult.NotOwned;
+
+            if (info.Kind == PlaceableKind.Building)
+                owned[entry.definitionId] = 1;
 
             int rotation = NormalizeRotation(entry.rotation);
             PlacementResult result = Check(entry.definitionId, entry.x, entry.z, rotation);

@@ -45,6 +45,17 @@ namespace Dustline.Save
         // 0 = a file from before ammunition existed: the player gets a first set of supplies once.
         public int loadoutVersion;
 
+        // Skill points spent per skill.
+        public int searchingBonus;
+        public int marksmanshipBonus;
+        public int reloadingBonus;
+        public int throwingBonus;
+
+        // Story progress. All false in older files, so they see the tutorial and the arrival once.
+        public bool tutorialDone;
+        public bool arrivalSeen;
+        public bool skillTipSeen;
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

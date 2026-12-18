@@ -6,6 +6,7 @@ using Dustline.Player;
 using Dustline.Raid;
 using Dustline.Save;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Dustline.UI
@@ -31,7 +32,16 @@ namespace Dustline.UI
         readonly Label bossName, goal, ammoName, ammoMag, ammoReserve, extractLabel;
         readonly AmmoPips pips;
         readonly VirtualJoystick moveStick, aimStick;
-        readonly HudButton dodgeButton, grenadeButton, reloadButton;
+        readonly HudButton dodgeButton, grenadeButton, reloadButton, healButton;
+        readonly PlayerHealer healer;
+
+        public PlayerHealer Healer => healer;
+
+        // The controls a tutorial can point at or hold back.
+        public VisualElement HealButton => healButton;
+        public VisualElement AimStick => aimStick.Ring;
+        public bool HealHidden { get; set; }
+        public bool Tutorial { get; set; }
 
         public RaidHud(VisualElement safeArea, RaidManager raid, System.Action<string> showToast)
         {
@@ -43,6 +53,10 @@ namespace Dustline.UI
             controller = health.GetComponent<PlayerController>();
             weapon = health.GetComponent<PlayerWeapon>();
             dodge = health.GetComponent<DodgeAbility>();
+            healer = health.GetComponent<PlayerHealer>();
+            if (healer == null)
+                healer = health.gameObject.AddComponent<PlayerHealer>();
+            healer.Init(health, inventory);
             zones = Object.FindObjectsByType<ExtractionZone>();
             foreach (RangedEnemy enemy in Object.FindObjectsByType<RangedEnemy>())
                 if (enemy.Definition != null && enemy.Definition.Rank == EnemyRank.Boss)
@@ -88,6 +102,9 @@ namespace Dustline.UI
             Place(grenadeButton, 340f, 214f);
             reloadButton = new HudButton(HudIcon.Reload, 124f, new Color(0.95f, 0.79f, 0.3f), () => weapon?.Reload());
             Place(reloadButton, 180f, 340f);
+
+            healButton = new HudButton(HudIcon.Heal, 140f, new Color(0.45f, 0.95f, 0.55f), Heal);
+            Place(healButton, 516f, 36f);
 
             ammoPanel = UiKit.Div("hud-ammo");
             ammoPanel.RegisterCallback<PointerDownEvent>(e => weapon?.Reload());
@@ -140,6 +157,15 @@ namespace Dustline.UI
             button.style.right = right;
             button.style.bottom = bottom;
             controls.Add(button);
+        }
+
+        void Heal()
+        {
+            switch (healer.TryHeal())
+            {
+                case PlayerHealer.StartResult.FullHealth: toast("Already at full health"); break;
+                case PlayerHealer.StartResult.NothingToUse: toast("No bandages or medkits left"); break;
+            }
         }
 
         public void Dispose()
@@ -200,13 +226,24 @@ namespace Dustline.UI
             if (weapon != null)
             {
                 weapon.ExternalAim = aimStick.Value;
-                weapon.Holstered = windowOpen || manager.Result != null;
+                weapon.Holstered = windowOpen || manager.Result != null || healer.IsHealing;
             }
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.hKey.wasPressedThisFrame && !windowOpen && manager.Result == null)
+                Heal();
+            healButton.SetCount(healer.Count);
+            healButton.SetCooldown(healer.IsHealing ? 1f - healer.Progress : 0f);
+            healButton.style.display = HealHidden ? DisplayStyle.None : DisplayStyle.Flex;
 
             UpdateAmmo();
             UpdateBoss();
             UpdateExtraction();
             UpdateGoal();
+            goal.style.display = Tutorial ? DisplayStyle.None : DisplayStyle.Flex;
+            dodgeButton.style.display = Tutorial ? DisplayStyle.None : DisplayStyle.Flex;
+            if (Tutorial)
+                grenadeButton.style.display = DisplayStyle.None;
 
             if (dodge != null)
                 dodgeButton.SetCooldown(dodge.CooldownRemaining / Mathf.Max(0.1f, dodge.Cooldown));
@@ -300,7 +337,8 @@ namespace Dustline.UI
             controls.style.display = DisplayStyle.None;
 
             var panel = UiKit.Div("result");
-            var title = UiKit.Text(extracted ? "EXTRACTED" : "YOU DIED", "result-title");
+            bool tutorialDone = extracted && manager.TutorialRun;
+            var title = UiKit.Text(tutorialDone ? "TUTORIAL COMPLETE" : extracted ? "EXTRACTED" : "YOU DIED", "result-title");
             title.style.color = extracted ? new Color(0.4f, 0.9f, 0.5f) : new Color(0.95f, 0.3f, 0.3f);
             panel.Add(title);
 
@@ -309,6 +347,9 @@ namespace Dustline.UI
                 subtitle += $"  ({result.ItemsNotStored} did not fit into storage)";
             if (result.XpEarned > 0)
                 subtitle += $"\n+{result.XpEarned} XP   |   {result.Kills} {(result.Kills == 1 ? "kill" : "kills")}";
+            if (tutorialDone)
+                subtitle = $"LEVEL UP!  You are level {GameSession.Current.Profile.Level}  |  +1 skill point\n" +
+                           $"+{RaidManager.TutorialCoins} coins   +{RaidManager.TutorialCrystals} crystals";
             panel.Add(UiKit.Text(subtitle, "result-sub"));
 
             var items = UiKit.Div("result-items");

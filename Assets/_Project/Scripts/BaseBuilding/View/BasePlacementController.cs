@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 
 namespace Dustline.BaseBuilding.View
 {
-    // Selecting, moving, rotating and storing objects on the base plot, with mouse or finger.
+    // Selecting, moving, rotating and storing objects on the base plot, with mouse or finger. Also placing new ones: the
+    // object follows the finger as a preview and is only bought and set down when the player confirms.
     //
     // - Tap an object to select it. Tap empty ground to deselect.
     // - Drag the selected object to move it. A frame shows green where it fits and red where it does not.
@@ -38,6 +39,12 @@ namespace Dustline.BaseBuilding.View
         int downUid;
         int selectedUid;
 
+        // The object being placed, and its preview.
+        PlaceableDefinition pending;
+        PlacedObjectView ghost;
+        Vector2Int pendingCell;
+        int pendingRotation;
+
         // Drag state.
         Vector2 grabOffset;
         Vector2Int previewCell;
@@ -45,6 +52,13 @@ namespace Dustline.BaseBuilding.View
 
         public event Action SelectionChanged;
         public event Action<string> Message;
+        public event Action PendingChanged;
+        // Fires when a new object was set down.
+        public event Action<PlaceableDefinition> Placed;
+
+        public PlaceableDefinition Pending => pending;
+        // True while the preview stands on a spot where it fits.
+        public bool CanConfirm => pending != null && layout.Check(pending.Id, pendingCell.x, pendingCell.y, pendingRotation) == PlacementResult.Ok;
 
         public int SelectedUid => selectedUid;
         public PlacedObject Selected => layout?.Find(selectedUid);
@@ -58,8 +72,14 @@ namespace Dustline.BaseBuilding.View
             }
         }
 
-        void Start()
+        void Start() => EnsureReady();
+
+        // The component is switched on only while building, so a command can arrive before Start ran.
+        void EnsureReady()
         {
+            if (layout != null)
+                return;
+
             cam = cameraController.GetComponent<Camera>();
             layout = GameSession.Current.Layout;
             layout.Changed += OnLayoutChanged;
@@ -73,6 +93,7 @@ namespace Dustline.BaseBuilding.View
 
         void OnDisable()
         {
+            CancelPending();
             if (cameraController != null)
                 cameraController.InputBlocked = false;
         }
@@ -97,13 +118,6 @@ namespace Dustline.BaseBuilding.View
             if (selectedUid == 0)
                 return;
 
-            // Buildings are rooms with an open side toward the camera, so they keep their direction.
-            if (SelectedDefinition != null && SelectedDefinition.Kind == PlaceableKind.Building)
-            {
-                Message?.Invoke("Buildings cannot be rotated.");
-                return;
-            }
-
             RaiseIfFailed(layout.TryRotate(selectedUid));
         }
 
@@ -120,35 +134,119 @@ namespace Dustline.BaseBuilding.View
                 RaiseIfFailed(result);
         }
 
-        // Puts a free copy of a decoration on the plot next to the middle of the screen and selects it.
-        public bool PlaceNew(DecorationDefinition decoration)
+        // ----- Placing something new -----
+
+        // Shows the preview of an object near the middle of the screen. Nothing is paid yet.
+        public bool BeginPlacing(PlaceableDefinition definition)
         {
-            if (layout.AvailableCount(decoration.Id) <= 0)
-            {
-                Message?.Invoke(PlacementMath.Describe(PlacementResult.NotOwned));
+            EnsureReady();
+            if (definition == null)
                 return false;
-            }
+
+            CancelPending();
+            Deselect();
 
             Vector3 focus = cameraController.Focus;
-            int preferredX = Mathf.RoundToInt(focus.x - decoration.Width * 0.5f);
-            int preferredZ = Mathf.RoundToInt(focus.z - decoration.Depth * 0.5f);
-
-            if (!layout.TryFindFreeSpot(decoration.Id, 0, preferredX, preferredZ, out int x, out int z))
+            int preferredX = Mathf.RoundToInt(focus.x - definition.Width * 0.5f);
+            int preferredZ = Mathf.RoundToInt(focus.z - definition.Depth * 0.5f);
+            if (!layout.TryFindFreeSpot(definition.Id, 0, preferredX, preferredZ, out int x, out int z))
             {
                 Message?.Invoke("There is no free space on your plot");
                 return false;
             }
 
-            PlacementResult result = layout.TryPlace(decoration.Id, x, z, 0, out PlacedObject placed);
-            if (result != PlacementResult.Ok)
+            pending = definition;
+            pendingCell = new Vector2Int(x, z);
+            pendingRotation = 0;
+            ghost = world.CreateGhost(definition);
+            ShowGhost();
+            return true;
+        }
+
+        public void RotatePending()
+        {
+            if (pending == null)
+                return;
+
+            pendingRotation = BaseLayout.NormalizeRotation(pendingRotation + 1);
+            ShowGhost();
+        }
+
+        // Buys (unless a stored copy is left) and sets the object down.
+        public void ConfirmPending()
+        {
+            if (pending == null)
+                return;
+
+            PlacementResult fits = layout.Check(pending.Id, pendingCell.x, pendingCell.y, pendingRotation);
+            if (fits != PlacementResult.Ok)
             {
-                RaiseIfFailed(result);
-                return false;
+                RaiseIfFailed(fits);
+                return;
             }
 
-            // The world creates the view as soon as the layout reports the change, so it can be selected right away.
-            Select(placed.uid);
-            return true;
+            PlaceableDefinition definition = pending;
+            if (layout.AvailableCount(definition.Id) <= 0)
+            {
+                PurchaseResult bought = DecorationShop.TryBuy(GameSession.Current.Wallet, layout, definition);
+                if (bought != PurchaseResult.Ok)
+                {
+                    Message?.Invoke(DecorationShop.Describe(bought));
+                    return;
+                }
+            }
+
+            // the preview goes first, the world builds the real view as soon as the layout changes
+            Vector2Int cell = pendingCell;
+            int rotation = pendingRotation;
+            CancelPending();
+            PlacementResult result = layout.TryPlace(definition.Id, cell.x, cell.y, rotation, out _);
+            if (result == PlacementResult.Ok)
+                Placed?.Invoke(definition);
+            else
+                RaiseIfFailed(result);
+        }
+
+        public void CancelPending()
+        {
+            if (pending == null)
+                return;
+
+            pending = null;
+            if (ghost != null)
+                Destroy(ghost.gameObject);
+            ghost = null;
+            if (cameraController != null)
+                cameraController.InputBlocked = false;
+            mode = PointerMode.Idle;
+            PendingChanged?.Invoke();
+        }
+
+        RectInt PendingBounds()
+        {
+            bool turned = pendingRotation % 2 == 1;
+            return new RectInt(pendingCell.x, pendingCell.y, turned ? pending.Depth : pending.Width, turned ? pending.Width : pending.Depth);
+        }
+
+        void ShowGhost()
+        {
+            RectInt bounds = PendingBounds();
+            ghost.ShowPreview(bounds, pendingRotation, CanConfirm);
+            PendingChanged?.Invoke();
+        }
+
+        // Moves the preview so that its middle is at the ground point (kept inside the plot).
+        void MoveGhost(Vector2 center)
+        {
+            RectInt bounds = PendingBounds();
+            Vector2Int cell = PlacementMath.SnapToCell(center.x, center.y, bounds.width, bounds.height);
+            cell.x = Mathf.Clamp(cell.x, 0, layout.Width - bounds.width);
+            cell.y = Mathf.Clamp(cell.y, 0, layout.Depth - bounds.height);
+            if (cell == pendingCell)
+                return;
+
+            pendingCell = cell;
+            ShowGhost();
         }
 
         // ----- Pointer -----
@@ -221,6 +319,26 @@ namespace Dustline.BaseBuilding.View
                 return;
 
             downPosition = position;
+
+            if (pending != null)
+            {
+                mode = PointerMode.Pending;
+                // grabbing the preview drags it, anywhere else moves the camera
+                if (TryGroundPoint(position, out Vector2 ground))
+                {
+                    RectInt bounds = PendingBounds();
+                    var grabbed = new Rect(bounds.x - 0.6f, bounds.y - 0.6f, bounds.width + 1.2f, bounds.height + 1.2f);
+                    if (grabbed.Contains(ground) || Pick(position) == ghost.Uid)
+                    {
+                        grabOffset = PlacementMath.CenterOf(bounds) - ground;
+                        cameraController.InputBlocked = true;
+                        mode = PointerMode.Dragging;
+                    }
+                }
+
+                return;
+            }
+
             downUid = Pick(position);
 
             mode = PointerMode.Pending;
@@ -247,6 +365,14 @@ namespace Dustline.BaseBuilding.View
                 case PointerMode.Pending:
                     if (Vector2.Distance(position, downPosition) <= TapMovePixels)
                     {
+                        if (pending != null)
+                        {
+                            // a tap puts the preview there
+                            if (TryGroundPoint(position, out Vector2 point))
+                                MoveGhost(point);
+                            break;
+                        }
+
                         if (downUid != 0)
                             Select(downUid);
                         else
@@ -311,6 +437,13 @@ namespace Dustline.BaseBuilding.View
 
         void UpdateDrag(Vector2 position)
         {
+            if (pending != null)
+            {
+                if (TryGroundPoint(position, out Vector2 point))
+                    MoveGhost(point + grabOffset);
+                return;
+            }
+
             PlacedObject placed = Selected;
             PlacedObjectView view = world.GetView(selectedUid);
             if (placed == null || view == null || !TryGroundPoint(position, out Vector2 ground))
@@ -327,6 +460,8 @@ namespace Dustline.BaseBuilding.View
         void FinishDrag()
         {
             cameraController.InputBlocked = false;
+            if (pending != null)
+                return;
 
             PlacedObject placed = Selected;
             world.GetView(selectedUid)?.EndPreview();

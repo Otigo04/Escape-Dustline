@@ -22,3 +22,5 @@ MonoBehaviour:
   defaultX: 2
   defaultZ: 2
   defaultRotation: 0
+  coinCost: 100
+  purpose: Craft weapons and ammo.

@@ -22,3 +22,5 @@ MonoBehaviour:
   defaultX: 20
   defaultZ: 2
   defaultRotation: 0
+  coinCost: 0
+  purpose: Holds your loot. The Quartermaster follows.

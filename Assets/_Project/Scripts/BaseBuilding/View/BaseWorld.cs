@@ -41,6 +41,15 @@ namespace Dustline.BaseBuilding.View
 
         public PlacedObjectView GetView(int uid) => views.TryGetValue(uid, out PlacedObjectView view) ? view : null;
 
+        // A view that is not part of the layout, for showing where something new would go.
+        public PlacedObjectView CreateGhost(PlaceableDefinition definition)
+        {
+            var placed = new PlacedObject { uid = -1, definitionId = definition.Id };
+            PlacedObjectView view = PlacedObjectView.Create(transform, placed, definition, objectMaterial, font);
+            view.SetLabelVisible(true);
+            return view;
+        }
+
         // Puts every view back on its layout position, for example after a preview was dropped.
         public void Resync() => Sync();
 

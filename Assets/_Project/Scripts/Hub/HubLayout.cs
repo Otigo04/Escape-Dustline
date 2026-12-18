@@ -48,7 +48,7 @@ namespace Dustline.Hub
             new Npc { Id = "gatekeeper", DisplayName = "Gatekeeper", Place = HubPlace.RaidGate, Offset = new Vector2(-1.1f, -0.9f), Hair = "hair_buzz", Hat = "hat_helmet", Top = "top_black", Pants = "pants_black", SkinTone = 2, HairColor = 0, Extras = new[] { "Extra_Vest" } },
             new Npc { Id = "quartermaster", DisplayName = "Quartermaster", Place = HubPlace.Quartermaster, Offset = new Vector2(0f, 0.3f), Hair = "hair_short", Hat = "hat_cap", Top = "top_green", Pants = "pants_brown", SkinTone = 1, HairColor = 2, Extras = new[] { "Extra_Apron" } },
             new Npc { Id = "tailor", DisplayName = "Tailor", Place = HubPlace.Tailor, Offset = new Vector2(0.65f, 0.1f), Hair = "hair_bun", Hat = "", Top = "top_gold", Pants = "pants_black", SkinTone = 3, HairColor = 4, Extras = new[] { "Extra_Tape", "Extra_Glasses" } },
-            new Npc { Id = "elder", DisplayName = "Camp Elder", Place = HubPlace.Elder, Offset = new Vector2(-0.9f, 0f), Hair = "hair_short", Hat = "hat_cowboy", Top = "top_basic", Pants = "pants_brown", SkinTone = 0, HairColor = 5, Extras = new[] { "Extra_Beard", "Extra_Scarf", "Extra_Cane" } },
+            new Npc { Id = "elder", DisplayName = "Mara", Place = HubPlace.Elder, Offset = new Vector2(-0.9f, 0f), Hair = "hair_short", Hat = "hat_cowboy", Top = "top_basic", Pants = "pants_brown", SkinTone = 0, HairColor = 5, Extras = new[] { "Extra_Beard", "Extra_Scarf", "Extra_Cane" } },
         };
 
         // The cells nothing can be built on. A margin of one cell keeps the walkways around the structures free.

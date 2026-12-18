@@ -5,7 +5,7 @@ namespace Dustline.BaseBuilding
 {
     public enum PlaceableKind
     {
-        // Fixed set of the four GDD buildings. Can be moved and rotated, never removed.
+        // The four GDD buildings, one of each. Built once, then moved, turned or stored.
         Building,
 
         // Owned in numbers, can be placed, moved, rotated and stored again. Cosmetic only.
@@ -43,10 +43,9 @@ namespace Dustline.BaseBuilding
         UnknownDefinition,
         OutOfBounds,
         Overlap,
-        NotOwned,        // decoration: no unplaced copy left
+        NotOwned,        // no unplaced copy left
         AlreadyPlaced,   // building: there is only one of each
-        NotFound,        // no object with that uid
-        NotStorable      // buildings cannot be stored
+        NotFound         // no object with that uid
     }
 
     // One object on the plot. Plain public fields so it can go into the save file as it is.

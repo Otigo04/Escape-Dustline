@@ -26,7 +26,6 @@ namespace Dustline.BaseBuilding
                 case PlacementResult.Overlap: return "Something is in the way";
                 case PlacementResult.NotOwned: return "You have no free copy of this";
                 case PlacementResult.AlreadyPlaced: return "This building is already placed";
-                case PlacementResult.NotStorable: return "Buildings cannot be stored";
                 case PlacementResult.NotFound:
                 case PlacementResult.UnknownDefinition: return "That object is not available";
                 default: return string.Empty;

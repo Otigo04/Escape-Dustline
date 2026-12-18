@@ -27,6 +27,8 @@ namespace Dustline.Profile
         public const int SkillCount = 4;
 
         readonly int[] xp = new int[SkillCount];
+        // Levels bought with skill points, on top of the levels earned by use.
+        readonly int[] bonus = new int[SkillCount];
 
         public event Action Changed;
         public event Action<Skill, int> LevelUp;
@@ -35,10 +37,12 @@ namespace Dustline.Profile
         // ----- Per skill -----
 
         public int TotalXp(Skill skill) => xp[(int)skill];
-        public int Level(Skill skill) => LevelFor(xp[(int)skill]);
+        public int Level(Skill skill) => Math.Min(MaxLevel, LevelFor(xp[(int)skill]) + bonus[(int)skill]);
+        public int Bonus(Skill skill) => bonus[(int)skill];
+        public int SpentPoints => bonus[0] + bonus[1] + bonus[2] + bonus[3];
         public bool Maxed(Skill skill) => Level(skill) >= MaxLevel;
         public int XpInCurrentLevel(Skill skill) => XpInLevel(xp[(int)skill]);
-        public int XpToNext(Skill skill) => Maxed(skill) ? 0 : XpForLevel(Level(skill));
+        public int XpToNext(Skill skill) => Maxed(skill) ? 0 : XpForLevel(LevelFor(xp[(int)skill]));
         public float Progress(Skill skill) => Maxed(skill) ? 1f : Mathf.Clamp01(XpInCurrentLevel(skill) / (float)XpToNext(skill));
 
         // Returns the levels gained.
@@ -64,6 +68,22 @@ namespace Dustline.Profile
 
             return gained;
         }
+
+        // One skill point is one level. Whether a point is free is up to the caller (GameState).
+        public bool AddBonusLevel(Skill skill)
+        {
+            if (Maxed(skill))
+                return false;
+
+            bonus[(int)skill]++;
+            if (skill == Skill.Searching)
+                SearchingLevelUp?.Invoke(Level(skill));
+            LevelUp?.Invoke(skill, Level(skill));
+            Changed?.Invoke();
+            return true;
+        }
+
+        public void RestoreBonus(Skill skill, int levels) => bonus[(int)skill] = Mathf.Clamp(levels, 0, MaxLevel - 1);
 
         // For loading a save.
         public void Restore(Skill skill, int totalXp) => xp[(int)skill] = Mathf.Max(0, totalXp);

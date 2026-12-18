@@ -107,7 +107,11 @@ namespace Dustline.UI
             var rightHead = UiKit.Div("gv-head");
             rightHead.Add(UiKit.Text(otherTitle, "gv-title"));
             if (TakeAllLabel != null)
-                rightHead.Add(UiKit.Btn(TakeAllLabel, TakeAll, "btn-small", "btn-accent"));
+            {
+                Button takeAll = UiKit.Btn(TakeAllLabel, TakeAll, "btn-small", "btn-accent");
+                takeAll.name = "take-all";
+                rightHead.Add(takeAll);
+            }
             right.Add(rightHead);
             otherGrid = CreateGrid(other);
             stashScroll = null;

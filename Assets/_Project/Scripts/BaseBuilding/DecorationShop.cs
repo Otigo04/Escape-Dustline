@@ -10,10 +10,10 @@ namespace Dustline.BaseBuilding
         UnknownDecoration
     }
 
-    // Buying decorations. The price is checked as a whole first, so a failed purchase never takes anything.
+    // Buying things for the plot (decorations, defenses, buildings). The price is checked as a whole first, so a failed purchase never takes anything.
     public static class DecorationShop
     {
-        public static PurchaseResult TryBuy(Wallet wallet, BaseLayout layout, DecorationDefinition decoration)
+        public static PurchaseResult TryBuy(Wallet wallet, BaseLayout layout, PlaceableDefinition decoration)
         {
             if (decoration == null)
                 return PurchaseResult.UnknownDecoration;

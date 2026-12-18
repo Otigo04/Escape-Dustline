@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Dustline.BaseBuilding;
 using Dustline.BaseBuilding.View;
 using Dustline.Characters;
@@ -7,6 +8,7 @@ using Dustline.Profile;
 using Dustline.Save;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace Dustline.Hub
 {
@@ -34,6 +36,11 @@ namespace Dustline.Hub
 
         PlayerController player;
         HubInteractable nearest;
+        Transform structures;
+        readonly HashSet<HubPlace> present = new HashSet<HubPlace>();
+
+        // Fires when a trader moves into the camp.
+        public event Action<HubPlace> Arrived;
 
         public static HubController Current { get; private set; }
 
@@ -56,6 +63,8 @@ namespace Dustline.Hub
 
         void OnDestroy()
         {
+            if (state != null)
+                state.Layout.Changed -= OnLayoutChanged;
             if (Current == this)
                 Current = null;
         }
@@ -72,11 +81,16 @@ namespace Dustline.Hub
             }
 
             state = GameSession.Current;
+            // a new survivor starts out on the road
+            if (!state.TutorialDone)
+                SceneManager.LoadScene(Core.SceneNames.Raid);
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             CreatePlayer();
             BuildStructures();
             BuildBorder();
+            gameObject.AddComponent<CampLife>().Init(state.Layout, config.CharacterModel, cosmetics);
+            state.Layout.Changed += OnLayoutChanged;
             SetMode(HubMode.Explore);
         }
 
@@ -101,45 +115,136 @@ namespace Dustline.Hub
 
         void BuildStructures()
         {
-            var parent = new GameObject("Hub Structures").transform;
-            parent.SetParent(transform, false);
+            structures = new GameObject("Hub Structures").transform;
+            structures.SetParent(transform, false);
+            SpawnUnlocked(false);
+        }
 
-            foreach (HubLayout.Structure structure in HubLayout.Structures)
+        // Gate and elder are there from the start, the traders move in once the camp has something to offer.
+        bool Unlocked(HubPlace place)
+        {
+            BaseLayout layout = state.Layout;
+            int built = layout.OwnedCount("storage") + layout.OwnedCount("weapon_forge") + layout.OwnedCount("armor_forge") + layout.OwnedCount("container");
+            switch (place)
             {
-                GameObject model = config.StructureModel(structure.ModelKey);
-                if (model == null)
-                    continue;
+                case HubPlace.Quartermaster: return built >= 1;
+                case HubPlace.Tailor: return built >= 2;
+                default: return true;
+            }
+        }
 
-                GameObject instance = Instantiate(model, parent);
-                instance.name = HubPlaceInfo.Title(structure.Place);
-                instance.transform.position = new Vector3(structure.Center.x, 0f, structure.Center.y);
+        void OnLayoutChanged() => SpawnUnlocked(true);
 
-                Transform interact = null;
-                foreach (Transform t in instance.GetComponentsInChildren<Transform>(true))
+        // Buildings can be put down on top of the player: step out to the nearest free cell.
+        void FreeThePlayer()
+        {
+            BaseLayout layout = state.Layout;
+            Vector3 p = player.transform.position;
+            var here = new Vector2Int(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.z));
+            if (!Occupied(layout, here))
+                return;
+
+            Vector2Int best = here;
+            float bestDistance = float.MaxValue;
+            for (int x = 1; x < layout.Width - 1; x++)
+                for (int z = 1; z < layout.Depth - 1; z++)
                 {
-                    if (t.name == "Interact")
-                        interact = t;
-
-                    var filter = t.GetComponent<MeshFilter>();
-                    if (filter != null && (t.name.StartsWith("Floor") || t.name.StartsWith("Wall") || t.name.StartsWith("Prop")))
-                        t.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                    var cell = new Vector2Int(x, z);
+                    float d = (cell - here).sqrMagnitude;
+                    if (d < bestDistance && !Occupied(layout, cell) && !Occupied(layout, cell + Vector2Int.down))
+                    {
+                        best = cell;
+                        bestDistance = d;
+                    }
                 }
 
-                HubInteractable.Attach(instance, structure.Place, interact);
+            var body = player.GetComponent<CharacterController>();
+            body.enabled = false;
+            player.transform.position = new Vector3(best.x + 0.5f, 0.1f, best.y + 0.5f);
+            body.enabled = true;
+        }
+
+        static bool Occupied(BaseLayout layout, Vector2Int cell)
+        {
+            foreach (PlacedObject placed in layout.Objects)
+                if (layout.GetBounds(placed).Contains(cell))
+                    return true;
+            return false;
+        }
+
+        void SpawnUnlocked(bool announce)
+        {
+            foreach (HubLayout.Structure structure in HubLayout.Structures)
+            {
+                if (present.Contains(structure.Place) || !Unlocked(structure.Place))
+                    continue;
+
+                present.Add(structure.Place);
+                Spawn(structure);
+                if (announce)
+                    Arrived?.Invoke(structure.Place);
             }
+
+            ShowDecor();
+        }
+
+        void Spawn(HubLayout.Structure structure)
+        {
+            GameObject model = config.StructureModel(structure.ModelKey);
+            if (model == null)
+                return;
+
+            GameObject instance = Instantiate(model, structures);
+            instance.name = HubPlaceInfo.Title(structure.Place);
+            instance.transform.position = new Vector3(structure.Center.x, 0f, structure.Center.y);
+
+            Transform interact = null;
+            foreach (Transform t in instance.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "Interact")
+                    interact = t;
+
+                var filter = t.GetComponent<MeshFilter>();
+                if (filter != null && (t.name.StartsWith("Floor") || t.name.StartsWith("Wall") || t.name.StartsWith("Prop")))
+                    t.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+            }
+
+            HubInteractable.Attach(instance, structure.Place, interact);
 
             foreach (HubLayout.Npc npc in HubLayout.Npcs)
             {
-                foreach (HubLayout.Structure structure in HubLayout.Structures)
+                if (npc.Place != structure.Place)
+                    continue;
+
+                var position = new Vector3(structure.Center.x + npc.Offset.x, 0f, structure.Center.y + npc.Offset.y);
+                HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform, font).transform.SetParent(structures, true);
+            }
+        }
+
+        // The crates and barrels next to a stall belong to its trader.
+        void ShowDecor()
+        {
+            GameObject decor = GameObject.Find("Hub Decor");
+            if (decor == null)
+                decor = hiddenDecor;
+            if (decor == null)
+                return;
+
+            hiddenDecor = decor;
+            foreach (Transform child in decor.transform)
+            {
+                var cell = new Vector2Int(Mathf.FloorToInt(child.position.x), Mathf.FloorToInt(child.position.z));
+                for (int i = 2; i <= 5; i++)
                 {
-                    if (structure.Place != npc.Place)
+                    if (!HubLayout.DecorAreas[i].Contains(cell))
                         continue;
 
-                    var position = new Vector3(structure.Center.x + npc.Offset.x, 0f, structure.Center.y + npc.Offset.y);
-                    HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform, font).transform.SetParent(parent, true);
+                    child.gameObject.SetActive(present.Contains(i <= 3 ? HubPlace.Quartermaster : HubPlace.Tailor));
                 }
             }
         }
+
+        GameObject hiddenDecor;
 
         // A fence around the plot, so the player cannot walk out of the hub.
         void BuildBorder()
@@ -224,6 +329,8 @@ namespace Dustline.Hub
             Mode = mode;
             bool explore = mode == HubMode.Explore;
 
+            if (explore)
+                FreeThePlayer();
             player.InputEnabled = explore;
             player.ExternalInput = Vector2.zero;
             placement.enabled = !explore;

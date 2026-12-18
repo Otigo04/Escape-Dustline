@@ -22,3 +22,5 @@ MonoBehaviour:
   defaultX: 2
   defaultZ: 11
   defaultRotation: 0
+  coinCost: 60
+  purpose: 'Your locker: change gear.'

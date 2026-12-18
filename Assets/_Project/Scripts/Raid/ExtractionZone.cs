@@ -11,6 +11,9 @@ namespace Dustline.Raid
 
         float heldFor;
 
+        // Closed for now, for example until the tutorial is through.
+        public bool Locked { get; set; }
+
         public float Radius => radius;
         public float HoldSeconds => holdSeconds;
         public bool PlayerInside { get; private set; }
@@ -25,7 +28,7 @@ namespace Dustline.Raid
         void Update()
         {
             RaidManager manager = RaidManager.Instance;
-            if (manager == null || manager.State != RaidState.Running || manager.Player == null || manager.Player.IsDead)
+            if (manager == null || manager.State != RaidState.Running || manager.Player == null || manager.Player.IsDead || Locked)
             {
                 PlayerInside = false;
                 heldFor = 0f;

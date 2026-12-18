@@ -21,3 +21,4 @@ MonoBehaviour:
   model: {fileID: 919132149155446097, guid: 7802b2fb5c835e2408a74c8cea28ed4b, type: 3}
   coinCost: 60
   crystalCost: 0
+  defense: 1

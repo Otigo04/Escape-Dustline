@@ -74,6 +74,18 @@ namespace Dustline.Save
         public PlayerSkills Skills { get; }
         public PlayerStats Stats { get; private set; }
 
+        public bool TutorialDone { get; private set; }
+        public bool ArrivalSeen { get; private set; }
+        public bool SkillTipSeen { get; private set; }
+
+        public void FinishTutorial() { TutorialDone = true; RaiseChanged(); }
+        public void MarkArrivalSeen() { ArrivalSeen = true; RaiseChanged(); }
+        public void MarkSkillTipSeen() { SkillTipSeen = true; RaiseChanged(); }
+
+        public int FreeSkillPoints => Math.Max(0, Profile.SkillPoints - Skills.SpentPoints);
+
+        public bool TrySpendSkillPoint(Skill skill) => FreeSkillPoints > 0 && Skills.AddBonusLevel(skill);
+
         // What is packed for the next raid. The size follows the worn backpack.
         public GridInventory Backpack { get; }
 
@@ -203,6 +215,13 @@ namespace Dustline.Save
             data.marksmanshipXp = Skills.TotalXp(Skill.Marksmanship);
             data.reloadingXp = Skills.TotalXp(Skill.Reloading);
             data.throwingXp = Skills.TotalXp(Skill.Throwing);
+            data.searchingBonus = Skills.Bonus(Skill.Searching);
+            data.marksmanshipBonus = Skills.Bonus(Skill.Marksmanship);
+            data.reloadingBonus = Skills.Bonus(Skill.Reloading);
+            data.throwingBonus = Skills.Bonus(Skill.Throwing);
+            data.tutorialDone = TutorialDone;
+            data.arrivalSeen = ArrivalSeen;
+            data.skillTipSeen = SkillTipSeen;
             data.stats = Stats.Copy();
             data.loadoutVersion = LoadoutVersion;
 
@@ -213,7 +232,6 @@ namespace Dustline.Save
         }
 
         // Builds the state from a save. Things the catalogs do not know are skipped and listed in problems.
-        // Buildings that are missing from the save (old file, or a building added by an update) are added.
         public static GameState FromSaveData(SaveData data, ItemCatalog items, PlaceableCatalog placeables = null, List<string> problems = null,
             CosmeticCatalog cosmetics = null)
         {
@@ -229,7 +247,6 @@ namespace Dustline.Save
                         owned.Add(new KeyValuePair<string, int>(saved.definitionId ?? string.Empty, saved.count));
 
                 layout.Restore(data.placed, owned, problems);
-                placeables.EnsureBuildings(layout);
             }
 
             var state = new GameState(data.coins, data.crystals, layout, cosmetics);
@@ -273,6 +290,13 @@ namespace Dustline.Save
             state.Skills.Restore(Skill.Marksmanship, data.marksmanshipXp);
             state.Skills.Restore(Skill.Reloading, data.reloadingXp);
             state.Skills.Restore(Skill.Throwing, data.throwingXp);
+            state.Skills.RestoreBonus(Skill.Searching, data.searchingBonus);
+            state.Skills.RestoreBonus(Skill.Marksmanship, data.marksmanshipBonus);
+            state.Skills.RestoreBonus(Skill.Reloading, data.reloadingBonus);
+            state.Skills.RestoreBonus(Skill.Throwing, data.throwingBonus);
+            state.TutorialDone = data.tutorialDone;
+            state.ArrivalSeen = data.arrivalSeen;
+            state.SkillTipSeen = data.skillTipSeen;
             if (data.stats != null)
                 state.Stats = data.stats.Copy();
 

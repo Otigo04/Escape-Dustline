@@ -22,6 +22,8 @@ namespace Dustline.Tests
             banner = DecorationDefinition.CreateRuntime("banner", "Banner", 1, 1, coinCost: 10, crystalCost: 5);
             catalog = PlaceableCatalog.CreateRuntime(new[] { forge }, new[] { crate, banner });
             layout = catalog.CreateStartLayout();
+            layout.AddOwned("forge", 1);
+            layout.TryPlace("forge", 2, 2, 0, out _);
         }
 
         [TearDown]

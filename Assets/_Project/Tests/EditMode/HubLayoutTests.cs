@@ -67,20 +67,17 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void RealCatalog_StartLayout_PlacesEveryBuildingOnItsDefaultCell()
+        public void RealCatalog_EveryBuildingFitsOnItsDefaultCell()
         {
             var catalog = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
             Assert.IsNotNull(catalog);
             BaseLayout layout = catalog.CreateStartLayout();
 
+            Assert.AreEqual(0, layout.Objects.Count, "a new camp is empty");
             foreach (BuildingDefinition b in catalog.Buildings)
             {
-                Assert.AreEqual(1, layout.PlacedCount(b.Id), b.Id);
-                bool atDefault = false;
-                foreach (PlacedObject o in layout.Objects)
-                    if (o.definitionId == b.Id)
-                        atDefault = o.x == b.DefaultX && o.z == b.DefaultZ;
-                Assert.IsTrue(atDefault, $"{b.Id} was moved from its default cell");
+                Assert.IsTrue(layout.AddOwned(b.Id, 1), b.Id);
+                Assert.AreEqual(PlacementResult.Ok, layout.TryPlace(b.Id, b.DefaultX, b.DefaultZ, b.DefaultRotation, out _), b.Id);
             }
         }
 

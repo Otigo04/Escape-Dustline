@@ -36,6 +36,11 @@ namespace Dustline.Raid
         public int Kills { get; private set; }
         int bossKills;
 
+        // The tutorial raid: extracting gives exactly one level and a starting reward.
+        public bool TutorialRun { get; set; }
+        public const int TutorialCoins = 150;
+        public const int TutorialCrystals = 30;
+
         public event Action<RaidResult> Ended;
 
         // For code and tests that build the manager at runtime.
@@ -55,13 +60,14 @@ namespace Dustline.Raid
 
             // count the enemies the player brings down
             foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
-            {
-                if (enemy.TryGetComponent(out Health health))
-                {
-                    RangedEnemy captured = enemy;
-                    health.Died += _ => OnEnemyDied(captured);
-                }
-            }
+                Register(enemy);
+        }
+
+        // For enemies that appear later in the raid.
+        public void Register(RangedEnemy enemy)
+        {
+            if (enemy != null && enemy.TryGetComponent(out Health health))
+                health.Died += _ => OnEnemyDied(enemy);
         }
 
         void OnDestroy() => GameSession.Hold(false);
@@ -191,6 +197,14 @@ namespace Dustline.Raid
             state.Stats.raids++;
 
             int xp = RaidRewards.Xp(outcome, Kills, loot) + bossKills * BossXp;
+            if (TutorialRun && extracted && !state.TutorialDone)
+            {
+                xp = state.Profile.XpToNext - state.Profile.Xp;
+                state.Wallet.Add(Dustline.Economy.Currency.Coins, TutorialCoins);
+                state.Wallet.Add(Dustline.Economy.Currency.Crystals, TutorialCrystals);
+                state.FinishTutorial();
+            }
+
             state.Profile.AddXp(xp);
             state.NotifyStatsChanged();
             Result = new RaidResult(outcome, items, notStored, Kills, xp);

@@ -293,24 +293,9 @@
 .banner-icon { width: 60px; height: 60px; margin-right: 14px; }
 .banner-text { font-size: 40px; -unity-font-style: bold; color: rgb(255, 214, 120); }
 .build-done { position: absolute; right: 0; top: 0; }
-.shop-toggle { position: absolute; right: 0; bottom: 350px; }
-.build-hud.shop-closed .shop-toggle { bottom: 0; }
-.shop {
-    position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 18px 20px; border-radius: 30px;
-    background-color: rgba(24, 27, 38, 0.95); border-width: 2px; border-color: rgba(255, 255, 255, 0.12);
-    translate: 0 420px; transition-property: translate; transition-duration: 0.3s; transition-timing-function: ease-out-back;
-}
-.shop.open { translate: 0 0; }
-.shop-title { font-size: 30px; -unity-font-style: bold; color: rgb(236, 150, 52); margin-bottom: 8px; }
-.shop-strip { height: 270px; }
-.shop-strip .unity-scroll-view__content-container { flex-direction: row; }
-.shop-card { width: 290px; margin-right: 14px; padding: 10px 10px 12px 10px; border-radius: 22px; background-color: rgb(42, 48, 66); align-items: center; flex-shrink: 0; }
-.shop-icon { width: 104px; height: 104px; }
-.shop-name { font-size: 28px; -unity-font-style: bold; }
-.shop-sub { font-size: 21px; color: rgb(160, 166, 182); }
-.shop-buttons { flex-direction: row; margin-top: 4px; }
+.shop-toggle { position: absolute; right: 0; bottom: 0; }
 .selection-bar {
-    position: absolute; left: 300px; right: 300px; bottom: 350px; flex-direction: row; justify-content: center; align-items: center;
+    position: absolute; left: 300px; right: 300px; bottom: 20px; flex-direction: row; justify-content: center; align-items: center;
     padding: 12px 26px; border-radius: 34px; background-color: rgba(24, 27, 38, 0.95);
     border-width: 2px; border-color: rgb(255, 214, 90);
     opacity: 0; translate: 0 40px; display: none;
@@ -583,3 +568,72 @@
 .skill-top { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .skill-effect { font-size: 26px; -unity-font-style: bold; color: rgb(140, 220, 160); }
 .stats { flex-wrap: wrap; }
+
+/* --- Guidance (tutorial and first steps in the base) --- */
+.guide-banner { position: absolute; left: 0; right: 0; top: 96px; align-items: center; }
+.guide-banner.low { top: auto; bottom: -22px; }
+.guide-banner.low .guide-step { display: none; }
+.guide-banner.low .guide-text { font-size: 28px; padding: 4px 22px; }
+.guide-step { font-size: 24px; -unity-font-style: bold; color: rgb(20, 14, 4); background-color: rgb(255, 212, 51); border-radius: 12px; padding: 2px 18px; margin-bottom: 4px; }
+.guide-text { font-size: 36px; -unity-font-style: bold; color: rgb(255, 242, 214); background-color: rgba(16, 18, 28, 0.88); border-width: 3px; border-color: rgb(255, 212, 51); border-radius: 18px; padding: 10px 30px; max-width: 1250px; white-space: normal; -unity-text-align: middle-center; }
+.story-row { align-items: center; margin-top: 12px; }
+.skill-points { font-size: 30px; -unity-font-style: bold; color: rgb(170, 176, 194); margin: 4px 0 10px 4px; }
+.skill-points.ready { color: rgb(255, 212, 51); }
+.skill-plus { width: 96px; height: 96px; font-size: 56px; margin-left: 18px; flex-shrink: 0; transition-duration: 0.35s; transition-property: scale; }
+.skill-plus.pulse { scale: 1.18 1.18; }
+.guide-banner.hub { top: 196px; }
+.window.compact { height: auto; }
+.window.compact .window-body { flex-grow: 0; flex-shrink: 0; flex-basis: auto; }
+.window.compact .speech-name { margin-right: 20px; }
+
+/* --- Placing something new --- */
+.placing-bar { position: absolute; left: 0; right: 0; bottom: 10px; flex-direction: row; justify-content: center; align-items: center; }
+.placing-text { background-color: rgba(16, 18, 28, 0.9); border-radius: 18px; padding: 10px 28px; margin-right: 24px; align-items: center; }
+.placing-price { font-size: 28px; -unity-font-style: bold; color: rgb(255, 212, 51); }
+.placing-price.short { color: rgb(255, 110, 90); }
+.round-action { width: 132px; height: 132px; border-radius: 66px; border-width: 5px; border-color: rgb(255, 245, 220); margin: 0 14px; font-size: 40px; -unity-font-style: bold; color: white; padding: 0; }
+.round-action.yes { background-color: rgb(64, 170, 90); }
+.round-action.no { background-color: rgb(196, 70, 62); }
+.round-action.turn { background-color: rgb(70, 110, 190); font-size: 32px; }
+.round-action:disabled { opacity: 0.4; }
+
+/* --- Shop --- */
+.shop-head { flex-direction: row; align-items: center; margin-bottom: 14px; padding-right: 110px; }
+.shop-heading { font-size: 56px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 30px; }
+.shop-money { flex-direction: row; align-items: center; margin-left: auto; }
+.shop-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.store-card { width: 340px; min-height: 420px; margin: 10px; padding: 14px 18px; align-items: center; justify-content: space-between; background-color: rgba(255, 255, 255, 0.07); border-width: 3px; border-color: rgba(255, 255, 255, 0.16); border-radius: 22px; }
+.store-card.done { opacity: 0.55; justify-content: flex-start; }
+.store-icon { width: 180px; height: 180px; }
+.store-name { font-size: 34px; -unity-font-style: bold; color: rgb(255, 236, 200); -unity-text-align: middle-center; white-space: normal; }
+.store-about { font-size: 23px; color: rgb(178, 184, 204); -unity-text-align: middle-center; white-space: normal; }
+.store-state { font-size: 28px; -unity-font-style: bold; color: rgb(120, 220, 140); margin: 6px 0; }
+.crate-card { width: 450px; min-height: 610px; border-width: 5px; }
+.crate-icon { width: 300px; height: 260px; }
+.crate-buttons { flex-direction: row; align-items: center; justify-content: center; }
+.odds { align-items: center; padding: 10px 30px; }
+.odds-line { font-size: 34px; -unity-font-style: bold; }
+
+/* --- Crate opening --- */
+.crate-show { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(6, 7, 12, 0.95); align-items: center; justify-content: center; overflow: hidden; }
+.crate-glow { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.crate-title { position: absolute; top: 40px; left: 0; right: 0; font-size: 64px; -unity-font-style: bold; -unity-text-align: middle-center; text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.7); }
+.crate-box { width: 460px; height: 460px; }
+.crate-hint { position: absolute; bottom: 60px; left: 0; right: 0; font-size: 44px; -unity-font-style: bold; color: rgb(255, 236, 200); -unity-text-align: middle-center; }
+.crate-flash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: white; }
+.crate-skip { position: absolute; right: 30px; top: 30px; }
+.reel { position: absolute; left: 0; right: 0; top: 50%; margin-top: -160px; height: 320px; overflow: hidden; background-color: rgba(0, 0, 0, 0.5); border-top-width: 4px; border-bottom-width: 4px; border-color: rgba(255, 255, 255, 0.2); }
+.reel-strip { flex-direction: row; position: absolute; left: 0; top: 26px; }
+.reel-marker { position: absolute; left: 50%; margin-left: -4px; top: 0; bottom: 0; width: 8px; background-color: rgb(255, 212, 51); }
+.reel-card { width: 210px; height: 260px; margin: 0 10px; flex-shrink: 0; align-items: center; justify-content: center; border-width: 4px; border-bottom-width: 14px; border-radius: 18px; transition-duration: 0.12s; transition-property: scale; }
+.card-icon { width: 140px; height: 140px; }
+.card-name { font-size: 24px; -unity-font-style: bold; color: white; -unity-text-align: middle-center; white-space: normal; }
+.prize-card { width: 330px; height: 380px; align-items: center; justify-content: center; border-width: 8px; border-radius: 28px; transition-duration: 0.3s; transition-property: scale; }
+.prize-card .card-icon { width: 230px; height: 230px; }
+.prize-card .card-name { font-size: 36px; }
+.crate-result { align-items: center; }
+.crate-rarity { font-size: 72px; -unity-font-style: bold; text-shadow: 3px 5px 0 rgba(0, 0, 0, 0.7); }
+.crate-cards { flex-direction: row; align-items: center; justify-content: center; margin: 6px 0; }
+.crate-result .reel-card { width: 180px; height: 190px; }
+.crate-result .reel-card .card-icon { width: 100px; height: 100px; }
+.crate-result .reel-card .card-name { font-size: 20px; }
