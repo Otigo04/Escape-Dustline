@@ -5,7 +5,8 @@ using UnityEngine.Rendering;
 namespace Dustline.CameraRig
 {
     // Hides walls, roofs and props that sit between the camera and the player, so the player is never covered.
-    // Hidden renderers still cast shadows, so the room keeps its look. They come back shortly after the way is free.
+    // Hidden walls and props still cast shadows, so the room keeps its look. Roofs vanish completely (no shadow either),
+    // otherwise the whole room below would stay dark. They come back shortly after the way is free.
     public class OcclusionFader : MonoBehaviour
     {
         const float RefreshSeconds = 1.0f;
@@ -37,8 +38,17 @@ namespace Dustline.CameraRig
         {
             foreach (var pair in hidden)
                 if (pair.Key != null)
-                    pair.Key.shadowCastingMode = pair.Value.mode;
+                    Restore(pair.Key, pair.Value.mode);
             hidden.Clear();
+        }
+
+        // Roof pieces (and their gables) of the buildings: "Deco_Roof*" / "Deco_Gable*".
+        static bool IsRoof(string n) => n.StartsWith("Deco_Roof") || n.StartsWith("Deco_Gable");
+
+        static void Restore(Renderer r, ShadowCastingMode mode)
+        {
+            r.shadowCastingMode = mode;
+            r.forceRenderingOff = false;
         }
 
         void Refresh()
@@ -111,7 +121,10 @@ namespace Dustline.CameraRig
                 if (!hidden.ContainsKey(r))
                 {
                     hidden[r] = new Hidden { mode = r.shadowCastingMode, lastBlocking = now };
-                    r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                    if (IsRoof(r.name))
+                        r.forceRenderingOff = true;
+                    else
+                        r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 }
                 else
                 {
@@ -129,7 +142,7 @@ namespace Dustline.CameraRig
             foreach (Renderer r in release)
             {
                 if (r != null)
-                    r.shadowCastingMode = hidden[r].mode;
+                    Restore(r, hidden[r].mode);
                 hidden.Remove(r);
             }
         }

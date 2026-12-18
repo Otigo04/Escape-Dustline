@@ -3,7 +3,7 @@ Rückwände bei Blender -X und -Y, offen bei +X/+Y (so steht die Unity-Kamera). 
 Exportiert je Gebäude eine FBX nach Assets/_Project/Art/Models/Buildings.
 Namen: Floor/Wall_*/Prop_* haben Kollision in Unity, Deco_* nicht. Das Empty 'Interact' ist der Interaktionspunkt.
 """
-import sys, os, importlib
+import sys, os, importlib, math
 import bpy
 # Projektordner: aus __file__, sonst DUSTLINE_ROOT, sonst ~/Documents/GitHub/Escape-Dustline
 _cands = [os.path.join(os.path.dirname(globals().get("__file__") or ""), "..", ".."),
@@ -23,25 +23,102 @@ WALL_H = 2.7
 FLOOR = 0.12
 
 
-def shell(root, W, D, wall, floor, accent, trim):
+T = 0.22          # Wandstärke
+DOOR_W, DOOR_H = 1.7, 2.15
+ROOF_RISE = 1.15  # Höhe des Dachfirsts über der Traufe
+EAVE = 0.35       # Dachüberstand
+
+
+def window(root, axis, pos, z, trim, w=1.05, h=0.9, wall_pos=0.0):
+    """Fenster in einer Wand. axis 'x': Wand verläuft entlang X (Front/Rückwand), 'y': entlang Y (Seitenwände).
+    pos = Mittelpunkt entlang der Wand, wall_pos = Mitte der Wand quer dazu. Rahmen und Glas ragen etwas heraus."""
+    if axis == 'x':
+        box("Deco_WinFrame", (w + 0.16, T + 0.08, h + 0.16), (pos, wall_pos, z), trim, 0.02, 1, parent=root)
+        box("Deco_WinGlass", (w, T + 0.1, h), (pos, wall_pos, z), P['glass'], 0.01, 1, parent=root)
+        box("Deco_WinSill", (w + 0.3, T + 0.16, 0.07), (pos, wall_pos, z - h / 2 - 0.1), trim, 0.01, 1, parent=root)
+    else:
+        box("Deco_WinFrame", (T + 0.08, w + 0.16, h + 0.16), (wall_pos, pos, z), trim, 0.02, 1, parent=root)
+        box("Deco_WinGlass", (T + 0.1, w, h), (wall_pos, pos, z), P['glass'], 0.01, 1, parent=root)
+        box("Deco_WinSill", (T + 0.16, w + 0.3, 0.07), (wall_pos, pos, z - h / 2 - 0.1), trim, 0.01, 1, parent=root)
+
+
+def roof_gable(root, W, D, material, ridge_material, z_wall_top):
+    """Satteldach mit First entlang X. Dachflächen und Giebel heißen Deco_Roof*/Deco_Gable*: nur Optik, werden in Unity
+    ausgeblendet, wenn sie zwischen Kamera und Spieler liegen (OcclusionFader)."""
+    s = D / 2 + EAVE
+    rise = ROOF_RISE
+    length = math.hypot(s, rise)
+    ang = math.degrees(math.atan2(rise, s))
+    z_e = z_wall_top - 0.05
+    for sign, name in ((1, "Deco_RoofFront"), (-1, "Deco_RoofBack")):
+        box(name, (W + 2 * EAVE, length + 0.05, 0.16), (0, sign * s / 2, z_e + rise / 2), material, 0.03, 1,
+            rot=(-sign * ang, 0, 0), parent=root)
+    box("Deco_RoofRidge", (W + 2 * EAVE + 0.06, 0.34, 0.14), (0, 0, z_e + rise + 0.03), ridge_material, 0.03, 1, parent=root)
+    # Giebelflächen: drei Stufen, die sich nach oben verjüngen
+    for sx in (-1, 1):
+        for k in range(3):
+            half = (D / 2) * (1.0 - (k + 0.5) / 3.0)
+            box("Deco_Gable", (T, 2 * half, rise / 3 + 0.02), (sx * (W / 2 - T / 2), 0, z_wall_top + k * rise / 3 + rise / 6),
+                material if k < 2 else ridge_material, 0.01, 1, parent=root)
+
+
+def shell(root, W, D, wall, floor, accent, trim, door_x=1.4, door_w=DOOR_W, roof=True):
+    """Geschlossenes Gebäude: vier Wände, Tür in der Frontwand (+Y, zur Kamera hin), Fenster, Sockel, Gesims, Satteldach.
+    Rückwand und linke Wand liegen hinten (-Y/-X), Front (+Y) und rechte Wand (+X) sind kameranah und werden in Unity
+    ausgeblendet, sobald sie den Spieler verdecken."""
+    H = WALL_H
+    z0 = FLOOR
+    zc = z0 + H / 2
     box("Floor", (W, D, FLOOR), (0, 0, FLOOR / 2), floor, 0.03, 2, parent=root)
-    box("Wall_Back", (W, 0.25, WALL_H), (0, -D / 2 + 0.125, FLOOR + WALL_H / 2), wall, 0.03, 2, parent=root)
-    box("Wall_Side", (0.25, D - 0.25, WALL_H), (-W / 2 + 0.125, 0.125, FLOOR + WALL_H / 2), wall, 0.03, 2, parent=root)
-    # Sockel und Dachkante in Akzentfarbe
-    box("Deco_TrimBack", (W + 0.1, 0.34, 0.16), (0, -D / 2 + 0.12, FLOOR + WALL_H + 0.05), accent, 0.04, 2, parent=root)
-    box("Deco_TrimSide", (0.34, D + 0.1, 0.16), (-W / 2 + 0.12, 0, FLOOR + WALL_H + 0.05), accent, 0.04, 2, parent=root)
-    box("Deco_SkirtBack", (W - 0.2, 0.05, 0.28), (0, -D / 2 + 0.275, FLOOR + 0.14), trim, 0.02, 1, parent=root)
-    box("Deco_SkirtSide", (0.05, D - 0.4, 0.28), (-W / 2 + 0.275, 0.1, FLOOR + 0.14), trim, 0.02, 1, parent=root)
-    # Eckpfosten an den offenen Ecken
-    for (x, y) in ((W / 2 - 0.1, -D / 2 + 0.1), (-W / 2 + 0.1, D / 2 - 0.1)):
-        box("Wall_Post", (0.2, 0.2, WALL_H), (x, y, FLOOR + WALL_H / 2), trim, 0.03, 2, parent=root)
-    # Fenster in den Rückwänden
-    for i, x in enumerate((-W / 4 - 0.4, W / 4 + 0.6)):
-        box("Deco_WinFrame", (1.1, 0.06, 0.9), (x, -D / 2 + 0.28, 1.75), trim, 0.02, 1, parent=root)
-        box("Deco_WinGlass", (0.92, 0.03, 0.72), (x, -D / 2 + 0.31, 1.75), P['glass'], 0.01, 1, parent=root)
+    box("Wall_Back", (W, T, H), (0, -D / 2 + T / 2, zc), wall, 0.03, 2, parent=root)
+    box("Wall_Side", (T, D - T, H), (-W / 2 + T / 2, T / 2, zc), wall, 0.03, 2, parent=root)
+    box("Wall_Right", (T, D - T, H), (W / 2 - T / 2, -T / 2, zc), wall, 0.03, 2, parent=root)
+    # Frontwand links und rechts der Tür, Sturz darüber
+    xl1 = door_x - door_w / 2
+    xr0 = door_x + door_w / 2
+    box("Wall_FrontL", (xl1 + W / 2, T, H), ((xl1 - W / 2) / 2, D / 2 - T / 2, zc), wall, 0.03, 2, parent=root)
+    box("Wall_FrontR", (W / 2 - xr0, T, H), ((xr0 + W / 2) / 2, D / 2 - T / 2, zc), wall, 0.03, 2, parent=root)
+    box("Wall_Lintel", (door_w, T, H - DOOR_H), (door_x, D / 2 - T / 2, z0 + DOOR_H + (H - DOOR_H) / 2), wall, 0.03, 2, parent=root)
+    # Türrahmen, offenes Türblatt innen, Schwelle
+    for sx in (-1, 1):
+        box("Deco_DoorPost", (0.16, T + 0.08, DOOR_H), (door_x + sx * (door_w / 2 + 0.04), D / 2 - T / 2, z0 + DOOR_H / 2), trim, 0.02, 1, parent=root)
+    box("Deco_DoorHead", (door_w + 0.32, T + 0.08, 0.16), (door_x, D / 2 - T / 2, z0 + DOOR_H + 0.04), trim, 0.02, 1, parent=root)
+    box("Deco_Threshold", (door_w, T + 0.04, 0.05), (door_x, D / 2 - T / 2, z0 + 0.025), trim, 0.01, 1, parent=root)
+    box("Deco_DoorLeaf", (0.07, door_w * 0.55, DOOR_H - 0.12), (door_x - door_w / 2 + 0.02, D / 2 - 0.55, z0 + DOOR_H / 2), accent, 0.02, 1,
+        rot=(0, 0, 8), parent=root)
+    # Eckpfosten an allen vier Ecken
+    for (x, y) in ((W / 2 - 0.11, -D / 2 + 0.11), (-W / 2 + 0.11, -D / 2 + 0.11), (W / 2 - 0.11, D / 2 - 0.11), (-W / 2 + 0.11, D / 2 - 0.11)):
+        box("Wall_Post", (0.26, 0.26, H + 0.04), (x, y, zc + 0.02), trim, 0.03, 2, parent=root)
+    # Sockel rundherum (nicht an der Tür) und Gesims in Akzentfarbe
+    box("Deco_SkirtBack", (W, 0.05, 0.34), (0, -D / 2 + 0.025, z0 + 0.17), trim, 0.02, 1, parent=root)
+    box("Deco_SkirtSide", (0.05, D, 0.34), (-W / 2 + 0.025, 0, z0 + 0.17), trim, 0.02, 1, parent=root)
+    box("Deco_SkirtRight", (0.05, D, 0.34), (W / 2 - 0.025, 0, z0 + 0.17), trim, 0.02, 1, parent=root)
+    box("Deco_SkirtFrontL", (xl1 + W / 2, 0.05, 0.34), ((xl1 - W / 2) / 2, D / 2 - 0.025, z0 + 0.17), trim, 0.02, 1, parent=root)
+    box("Deco_SkirtFrontR", (W / 2 - xr0, 0.05, 0.34), ((xr0 + W / 2) / 2, D / 2 - 0.025, z0 + 0.17), trim, 0.02, 1, parent=root)
+    box("Deco_CorniceBack", (W + 0.1, T + 0.14, 0.14), (0, -D / 2 + T / 2, z0 + H + 0.02), accent, 0.03, 1, parent=root)
+    box("Deco_CorniceFront", (W + 0.1, T + 0.14, 0.14), (0, D / 2 - T / 2, z0 + H + 0.02), accent, 0.03, 1, parent=root)
+    box("Deco_CorniceSide", (T + 0.14, D, 0.14), (-W / 2 + T / 2, 0, z0 + H + 0.02), accent, 0.03, 1, parent=root)
+    box("Deco_CorniceRight", (T + 0.14, D, 0.14), (W / 2 - T / 2, 0, z0 + H + 0.02), accent, 0.03, 1, parent=root)
+    # Fenster in allen Wänden
+    wz = z0 + 1.65
+    for x in (-W / 4 - 0.4, W / 4 + 0.6):
+        window(root, 'x', x, wz, trim, wall_pos=-D / 2 + T / 2)
     for y in (-D / 4 + 0.3, D / 4):
-        box("Deco_WinFrame", (0.06, 1.1, 0.9), (-W / 2 + 0.28, y, 1.75), trim, 0.02, 1, parent=root)
-        box("Deco_WinGlass", (0.03, 0.92, 0.72), (-W / 2 + 0.31, y, 1.75), P['glass'], 0.01, 1, parent=root)
+        window(root, 'y', y, wz, trim, wall_pos=-W / 2 + T / 2)
+        window(root, 'y', y - 0.3, wz, trim, wall_pos=W / 2 - T / 2)
+    front_l = xl1 + W / 2
+    if front_l > 2.2:
+        window(root, 'x', (xl1 - W / 2) / 2, wz, trim, wall_pos=D / 2 - T / 2)
+    if W / 2 - xr0 > 1.8:
+        window(root, 'x', (xr0 + W / 2) / 2, wz, trim, wall_pos=D / 2 - T / 2)
+    if roof:
+        roof_gable(root, W, D, accent, trim, z0 + H)
+
+
+def facade_sign(root, D, x, color, w=2.4, h=0.5, z=2.57):
+    """Schild an der Fassade (Frontwand, +Y), über den Fenstern. Gibt die Frontposition für Symbole zurück."""
+    props.sign("Deco_Sign", root, (x, D / 2 + 0.06, z), color, w, h)
+    return D / 2 + 0.15
 
 
 def partition(root, x, D, gap_from, gap_to, material, accent):
@@ -85,10 +162,10 @@ def build_weapon_forge():
     # Schleifstein
     cyl("Prop_WheelBase", 0.1, 0.9, (3.0, 1.9, FLOOR + 0.45), P['wood_d'], 8, 0, 1, parent=root)
     cyl("Deco_Wheel", 0.38, 0.12, (3.0, 1.9, FLOOR + 0.95), P['concrete'], 18, 0.02, 1, parent=root, rot=(0, 90, 0))
-    props.lamp_post("Deco_Lamp", root, (-W / 2 + 0.3, D / 2 - 0.3, FLOOR), 2.2)
-    props.sign("Deco_Sign", root, (0.4, -D / 2 + 0.38, FLOOR + WALL_H + 0.55), P['orange'], 3.0, 0.8)
-    box("Deco_SignGunA", (0.9, 0.05, 0.22), (0.4, -D / 2 + 0.46, FLOOR + WALL_H + 0.62), P['white'], 0.02, 1, parent=root)
-    box("Deco_SignGunB", (0.22, 0.05, 0.36), (0.1, -D / 2 + 0.46, FLOOR + WALL_H + 0.45), P['white'], 0.02, 1, parent=root)
+    props.lamp_post("Deco_Lamp", root, (-W / 2 + 0.6, D / 2 - 0.6, FLOOR), 2.2)
+    fy = facade_sign(root, D, -1.5, P['orange'], 2.6, 0.5)
+    box("Deco_SignGunA", (0.7, 0.04, 0.16), (-1.5, fy, FLOOR + 2.6), P['white'], 0.02, 1, parent=root)
+    box("Deco_SignGunB", (0.16, 0.04, 0.26), (-1.75, fy, FLOOR + 2.5), P['white'], 0.02, 1, parent=root)
     finish("WeaponForge", root, (1.2, 1.0, FLOOR))
 
 
@@ -117,9 +194,9 @@ def build_armor_forge():
     box("Prop_RackBar", (1.9, 0.08, 0.08), (1.2, 2.3, FLOOR + 1.75), P['wood_d'], 0.02, 1, parent=root)
     for i in range(3):
         box("Deco_Hide", (0.45, 0.04, 0.85), (0.7 + i * 0.5, 2.3, FLOOR + 1.3), P['leather'], 0.03, 2, parent=root)
-    props.lamp_post("Deco_Lamp", root, (W / 2 - 0.2, D / 2 - 0.2, FLOOR), 2.2)
-    props.sign("Deco_Sign", root, (0.4, -D / 2 + 0.38, FLOOR + WALL_H + 0.55), P['blue'], 3.0, 0.8)
-    box("Deco_SignShield", (0.5, 0.05, 0.5), (0.4, -D / 2 + 0.46, FLOOR + WALL_H + 0.55), P['white'], 0.1, 2, parent=root)
+    props.lamp_post("Deco_Lamp", root, (W / 2 - 0.6, D / 2 - 0.6, FLOOR), 2.2)
+    fy = facade_sign(root, D, -1.5, P['blue'], 2.6, 0.5)
+    box("Deco_SignShield", (0.34, 0.04, 0.34), (-1.5, fy, FLOOR + 2.57), P['white'], 0.06, 2, parent=root)
     finish("ArmorForge", root, (1.4, 1.0, FLOOR))
 
 
@@ -141,35 +218,60 @@ def build_storage():
     props.crate("Prop_CrateC", root, (2.5, -0.9, FLOOR + 1.0), 0.7, 20)
     props.barrel("Prop_BarrelA", root, (2.6, 1.0, FLOOR), 0.36, 0.9, P['green'])
     props.barrel("Prop_BarrelB", root, (2.2, 1.7, FLOOR), 0.36, 0.9, P['yellow'])
-    props.lamp_post("Deco_Lamp", root, (W / 2 - 0.2, D / 2 - 0.2, FLOOR), 2.2)
-    props.sign("Deco_Sign", root, (0.0, -D / 2 + 0.38, FLOOR + WALL_H + 0.55), P['green'], 2.8, 0.8)
-    box("Deco_SignBox", (0.5, 0.05, 0.4), (0.0, -D / 2 + 0.46, FLOOR + WALL_H + 0.55), P['white'], 0.04, 2, parent=root)
+    props.lamp_post("Deco_Lamp", root, (W / 2 - 0.6, D / 2 - 0.6, FLOOR), 2.2)
+    fy = facade_sign(root, D, -1.2, P['green'], 2.4, 0.5)
+    box("Deco_SignBox", (0.34, 0.04, 0.26), (-1.2, fy, FLOOR + 2.57), P['white'], 0.04, 2, parent=root)
     finish("Storage", root, (1.4, 1.5, FLOOR))
 
 
 def build_container():
+    """Frachtcontainer als begehbarer Tresorraum: geschlossener Stahlkasten mit Tür vorn (+Y), Wellblechrippen, flaches Dach."""
     W, D = 4.0, 4.0
+    H = 2.5
+    door_x, door_w, door_h = 0.9, 1.4, 2.05
     root = empty("Container")
     steel = mat("Mat_Steel", "#6C8F7E", 0.55, 0.35)
+    t = 0.2
+    z0 = FLOOR
+    zc = z0 + H / 2
     box("Floor", (W, D, FLOOR), (0, 0, FLOOR / 2), P['metal_d'], 0.03, 2, parent=root)
-    box("Wall_Back", (W, 0.2, 2.5), (0, -D / 2 + 0.1, FLOOR + 1.25), steel, 0.03, 2, parent=root)
-    box("Wall_Side", (0.2, D - 0.2, 2.5), (-W / 2 + 0.1, 0.1, FLOOR + 1.25), steel, 0.03, 2, parent=root)
-    for i in range(7):  # Wellblech-Rippen
+    box("Wall_Back", (W, t, H), (0, -D / 2 + t / 2, zc), steel, 0.03, 2, parent=root)
+    box("Wall_Side", (t, D - t, H), (-W / 2 + t / 2, t / 2, zc), steel, 0.03, 2, parent=root)
+    box("Wall_Right", (t, D - t, H), (W / 2 - t / 2, -t / 2, zc), steel, 0.03, 2, parent=root)
+    xl1, xr0 = door_x - door_w / 2, door_x + door_w / 2
+    box("Wall_FrontL", (xl1 + W / 2, t, H), ((xl1 - W / 2) / 2, D / 2 - t / 2, zc), steel, 0.03, 2, parent=root)
+    box("Wall_FrontR", (W / 2 - xr0, t, H), ((xr0 + W / 2) / 2, D / 2 - t / 2, zc), steel, 0.03, 2, parent=root)
+    box("Wall_Lintel", (door_w, t, H - door_h), (door_x, D / 2 - t / 2, z0 + door_h + (H - door_h) / 2), steel, 0.03, 2, parent=root)
+    # Rahmen der Tür und aufgeschwungene Stahltür innen
+    for sx in (-1, 1):
+        box("Deco_DoorPost", (0.14, t + 0.06, door_h), (door_x + sx * (door_w / 2 + 0.03), D / 2 - t / 2, z0 + door_h / 2), P['yellow'], 0.02, 1, parent=root)
+    box("Deco_DoorHead", (door_w + 0.28, t + 0.06, 0.14), (door_x, D / 2 - t / 2, z0 + door_h + 0.03), P['yellow'], 0.02, 1, parent=root)
+    box("Deco_DoorLeaf", (0.07, door_w * 0.5, door_h - 0.1), (door_x - door_w / 2 + 0.02, D / 2 + 0.2, z0 + door_h / 2), steel, 0.02, 1, rot=(0, 0, -70), parent=root)
+    # Wellblech-Rippen an allen Außenseiten
+    for i in range(7):
         x = -W / 2 + 0.35 + i * 0.55
-        box("Deco_RibBack", (0.12, 0.06, 2.4), (x, -D / 2 - 0.02, FLOOR + 1.25), steel, 0.02, 1, parent=root)
+        box("Deco_RibBack", (0.12, 0.06, H - 0.1), (x, -D / 2 - 0.02, zc), steel, 0.02, 1, parent=root)
     for i in range(7):
         y = -D / 2 + 0.55 + i * 0.5
-        box("Deco_RibSide", (0.06, 0.12, 2.4), (-W / 2 - 0.02, y, FLOOR + 1.25), steel, 0.02, 1, parent=root)
-    box("Deco_Roof", (W + 0.1, 0.5, 0.14), (0, -D / 2 + 0.2, FLOOR + 2.55), P['yellow'], 0.03, 2, parent=root)
-    box("Deco_RoofS", (0.5, D + 0.1, 0.14), (-W / 2 + 0.2, 0, FLOOR + 2.55), P['yellow'], 0.03, 2, parent=root)
+        box("Deco_RibSide", (0.06, 0.12, H - 0.1), (-W / 2 - 0.02, y, zc), steel, 0.02, 1, parent=root)
+        box("Deco_RibRight", (0.06, 0.12, H - 0.1), (W / 2 + 0.02, y, zc), steel, 0.02, 1, parent=root)
+    for x in (-W / 2 + 0.55, -W / 2 + 1.1, W / 2 - 0.55):
+        if abs(x - door_x) > door_w / 2 + 0.2:
+            box("Deco_RibFront", (0.12, 0.06, H - 0.1), (x, D / 2 + 0.02, zc), steel, 0.02, 1, parent=root)
+    # flaches Dach mit gelber Einfassung (Deco_Roof: wird ausgeblendet, wenn es den Spieler verdeckt)
+    box("Deco_Roof", (W + 0.16, D + 0.16, 0.16), (0, 0, z0 + H + 0.06), steel, 0.03, 1, parent=root)
+    for sy in (-1, 1):
+        box("Deco_RoofEdgeY", (W + 0.3, 0.14, 0.22), (0, sy * (D / 2 + 0.08), z0 + H + 0.14), P['yellow'], 0.03, 1, parent=root)
+    for sx in (-1, 1):
+        box("Deco_RoofEdgeX", (0.14, D + 0.3, 0.22), (sx * (W / 2 + 0.08), 0, z0 + H + 0.14), P['yellow'], 0.03, 1, parent=root)
     # Tresore und Schließfächer im Inneren
     props.locker_row("Prop_Lockers", root, (0.2, -D / 2 + 0.5, FLOOR), 4)
     box("Prop_Safe", (0.9, 0.8, 1.0), (-W / 2 + 0.7, 0.6, FLOOR + 0.5), P['metal_d'], 0.05, 3, parent=root)
     cyl("Deco_SafeDial", 0.16, 0.06, (-W / 2 + 1.12, 0.6, FLOOR + 0.65), P['silver'], 14, 0.01, 1, parent=root, rot=(0, 90, 0))
-    box("Prop_Chest", (0.9, 0.55, 0.5), (1.2, 0.9, FLOOR + 0.25), P['wood_d'], 0.04, 2, parent=root)
-    box("Deco_ChestBand", (0.1, 0.57, 0.52), (1.2, 0.9, FLOOR + 0.25), P['gold'], 0.02, 1, parent=root)
-    props.lamp_post("Deco_Lamp", root, (W / 2 - 0.2, D / 2 - 0.2, FLOOR), 2.2)
-    props.sign("Deco_Sign", root, (0.0, -D / 2 + 0.25, FLOOR + 2.95), P['yellow'], 2.0, 0.5)
+    box("Prop_Chest", (0.9, 0.55, 0.5), (1.2, 0.2, FLOOR + 0.25), P['wood_d'], 0.04, 2, parent=root)
+    box("Deco_ChestBand", (0.1, 0.57, 0.52), (1.2, 0.2, FLOOR + 0.25), P['gold'], 0.02, 1, parent=root)
+    props.lamp_post("Deco_Lamp", root, (W / 2 - 0.5, D / 2 - 0.55, FLOOR), 2.0)
+    props.sign("Deco_Sign", root, (-1.0, D / 2 + 0.06, FLOOR + 2.1), P['yellow'], 1.5, 0.4)
     finish("Container", root, (0.9, 1.2, FLOOR))
 
 
