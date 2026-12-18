@@ -145,3 +145,7 @@ crashlytics-build.properties
 /Icon Dump/*
 !/Icon Dump/Anforderungen/
 tools/.icon_cache.json
+
+# Python bytecode (Blender scripts)
+__pycache__/
+*.pyc
