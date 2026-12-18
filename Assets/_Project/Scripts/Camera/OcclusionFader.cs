@@ -93,6 +93,9 @@ namespace Dustline.CameraRig
                     continue;
                 if (r.name.StartsWith("Floor") || r.name.StartsWith("Ground"))
                     continue;
+                // the forest around the map stands behind the walls and never covers the player
+                if (r.name.StartsWith("Forest"))
+                    continue;
                 // merged scenery (grass, terrain) spans the whole level: as a blocker it would hide everything it touches
                 if (b.size.x > MaxBlockerSize || b.size.z > MaxBlockerSize)
                     continue;

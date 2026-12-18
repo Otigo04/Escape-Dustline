@@ -91,7 +91,9 @@ namespace Dustline.Enemies
                 offset.y = 0f;
                 float distance = offset.magnitude;
 
-                if (!engaged && distance <= definition.DetectionRange)
+                // only what the player can see may notice, shoot or throw
+                bool seen = IsOnScreen(Camera.main, transform.position);
+                if (!engaged && seen && distance <= definition.DetectionRange)
                     engaged = true;
 
                 // the first grenade comes a little after the fight starts
@@ -102,12 +104,23 @@ namespace Dustline.Enemies
                 {
                     Vector3 toward = offset / distance;
                     FaceTowards(toward);
-                    if (!UpdateThrowing(distance))
-                        UpdateShooting(toward, distance);
+                    if (seen)
+                    {
+                        if (!UpdateThrowing(distance))
+                            UpdateShooting(toward, distance);
 
-                    // Stand still while winding up, so the shot is readable.
-                    if (!windingUp && !throwing)
-                        desired = ChooseMovement(toward, distance);
+                        // Stand still while winding up, so the shot is readable.
+                        if (!windingUp && !throwing)
+                            desired = ChooseMovement(toward, distance);
+                    }
+                    else
+                    {
+                        // out of the picture: no shots from nowhere, come closer first
+                        windingUp = false;
+                        throwing = false;
+                        burstLeft = 0;
+                        desired = toward * definition.MoveSpeed;
+                    }
                 }
             }
             else
@@ -118,6 +131,16 @@ namespace Dustline.Enemies
             }
 
             Move(desired);
+        }
+
+        // True if the position is inside the picture of this camera, a little away from the edge. Without a camera: true.
+        public static bool IsOnScreen(Camera camera, Vector3 position, float margin = 0.03f)
+        {
+            if (camera == null)
+                return true;
+
+            Vector3 p = camera.WorldToViewportPoint(position);
+            return p.z > 0f && p.x > margin && p.x < 1f - margin && p.y > margin && p.y < 1f - margin;
         }
 
         void UpdateShooting(Vector3 toward, float distance)
