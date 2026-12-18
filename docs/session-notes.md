@@ -202,5 +202,5 @@ Alles committet, **nicht gepusht** (Abnahme durch Orhan offen). 216 EditMode-Tes
 - Jeder Ausgang hat eine grüne Rauchfackel mit Licht und pulsierenden Ringen (`ExtractionFlare`, Modell `ExtractFlare.fbx`), die alte grüne Scheibe ist aus. Gesetzt von `Dustline > Build Raid Scenery`.
 - Tutorial-Ausgang zusätzlich mit Tor, Wachhäuschen und Sandsäcken (Teil von `make_raid_props.py`). Auf späteren Maps: Fackel immer, Gebäude nur manchmal.
 - Rotes Aufblitzen beim Raid-Start behoben.
-- Stolperfalle: Nach Neukompilieren oder USS-Import kann der Editor alle UI-Texte oder das ganze HUD nicht zeichnen. `EditorUtility.RequestScriptReload()` hilft.
+- Stolperfalle (nur Editor): Nach Neukompilieren können alle UI-Texte fehlen, `EditorUtility.RequestScriptReload()` hilft. Direkt nach dem Import von USS/UXML kann beim ersten Play das HUD fehlen und `ContainerInteraction.cs:117` jeden Frame werfen: Play stoppen und neu starten.
 - Offen: Am Handy prüfen, ob die Größe passt. Im Build-Modus ragen Buy/Place aus den Karten (war schon vorher so). Die Fackel ist außerhalb des Bildschirms nicht zu sehen; ein Richtungspfeil am Rand ist noch nicht gebaut.
