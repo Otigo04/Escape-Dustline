@@ -32,7 +32,7 @@ namespace Dustline.Characters
 
         static readonly string[] Gaits = { "Idle", "Walk", "Run" };
         static readonly string[] Stances = { "U", "A", "Aim" };
-        const int RollInput = 9, DeathInput = 10;
+        const int RollInput = 9, DeathInput = 10, SearchInput = 11;
 
         Transform character;
         Transform spine, chest, head, armR, handHold;
@@ -66,6 +66,8 @@ namespace Dustline.Characters
         float dodgeProgress = -1f;
         float deathTime;
         bool dead;
+        bool searching;
+        float searchWeight, searchTime;
 
         public Transform HandHold => handHold;
 
@@ -170,14 +172,15 @@ namespace Dustline.Characters
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             graph = PlayableGraph.Create("Character " + name);
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
-            mixer = AnimationMixerPlayable.Create(graph, DeathInput + 1);
-            playables = new AnimationClipPlayable[DeathInput + 1];
-            clipLength = new float[DeathInput + 1];
+            mixer = AnimationMixerPlayable.Create(graph, SearchInput + 1);
+            playables = new AnimationClipPlayable[SearchInput + 1];
+            clipLength = new float[SearchInput + 1];
             for (int g = 0; g < 3; g++)
                 for (int s = 0; s < 3; s++)
                     AddClip(set, g * 3 + s, Gaits[g] + "_" + Stances[s]);
             AddClip(set, RollInput, "Roll");
             AddClip(set, DeathInput, "Death");
+            AddClip(set, SearchInput, "Search");
 
             var output = AnimationPlayableOutput.Create(graph, "Character", animator);
             output.SetSourcePlayable(mixer);
@@ -322,6 +325,7 @@ namespace Dustline.Characters
                 return;
 
             weaponInstance = Instantiate(weaponModel, handHold);
+            weaponInstance.SetActive(!searching);
             foreach (Transform t in weaponInstance.GetComponentsInChildren<Transform>(true))
             {
                 if (t.name == "MuzzlePoint")
@@ -389,7 +393,10 @@ namespace Dustline.Characters
                     rollWeight = Mathf.Clamp01(Mathf.Min(dodgeProgress / 0.06f, (1f - dodgeProgress) / 0.06f));
             }
 
-            float rest = (1f - deathWeight) * (1f - rollWeight);
+            // searching: crouched, rummaging; blends in and out, roll and death win
+            searchWeight = Mathf.MoveTowards(searchWeight, searching && !dead && dodgeProgress < 0f ? 1f : 0f, dt * 6f);
+            searchTime += dt;
+            float rest = (1f - deathWeight) * (1f - rollWeight) * (1f - searchWeight);
             for (int g = 0; g < 3; g++)
             {
                 float phase = g == 0 ? idlePhase : gaitPhase;
@@ -403,6 +410,9 @@ namespace Dustline.Characters
                 }
             }
 
+            mixer.SetInputWeight(SearchInput, searchWeight * (1f - deathWeight) * (1f - rollWeight));
+            if (searchWeight > 0f)
+                playables[SearchInput].SetTime(Mathf.Repeat(searchTime, clipLength[SearchInput]));
             mixer.SetInputWeight(RollInput, rollWeight * (1f - deathWeight));
             if (rollWeight > 0f)
                 playables[RollInput].SetTime(Mathf.Clamp01(dodgeProgress) * clipLength[RollInput]);
@@ -514,6 +524,21 @@ namespace Dustline.Characters
 
         // 0..1 while the dodge roll runs, negative when not rolling.
         public void SetDodgeProgress(float progress) => dodgeProgress = progress;
+
+        // The character crouches and rummages (container search). The weapon is put out of sight meanwhile.
+        public void SetSearching(bool value)
+        {
+            if (searching == value)
+                return;
+
+            searching = value;
+            if (value)
+                searchTime = 0f;
+            if (weaponInstance != null)
+                weaponInstance.SetActive(!value);
+        }
+
+        public bool IsSearching => searching;
 
         public void SetDead(bool value)
         {

@@ -63,12 +63,27 @@ namespace Dustline.UI
             safe.Add(toastLabel);
 
             modal = new ModalHost(safe, ctx);
-            modal.Opened += Pause;
+            modal.Opened += () =>
+            {
+                if (modal.Current == null || modal.Current.PausesGame)
+                    Pause();
+            };
             modal.Closed += Resume;
+            Safe = safe;
+            Context = ctx;
+
+            if (GetComponent<ContainerInteraction>() == null)
+                gameObject.AddComponent<ContainerInteraction>().Init(this, manager);
         }
 
         Label toastLabel;
         float toastUntil;
+
+        // For the container interaction, which lives next to this screen and uses its UI layer.
+        public VisualElement Safe { get; private set; }
+        public ModalHost Modal => modal;
+        public HubContext Context { get; private set; }
+        public void Toast(string text) => ShowToast(text);
 
         void ShowToast(string text)
         {

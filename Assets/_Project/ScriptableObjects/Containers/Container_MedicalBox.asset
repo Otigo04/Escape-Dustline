@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9033bf117dd44132ba144a203555901, type: 3}
+  m_Name: Container_MedicalBox
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.ContainerDefinition
+  id: medical_box
+  displayName: Medical Box
+  description: A white first aid box with a red cross.
+  table: {fileID: 11400000, guid: ed991f41f5cce436883d8aeb316eaa37, type: 2}
+  minItems: 2
+  maxItems: 4
+  searchSeconds: 2
+  revealSeconds: 1

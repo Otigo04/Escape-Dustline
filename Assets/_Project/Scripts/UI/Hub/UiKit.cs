@@ -84,7 +84,7 @@ namespace Dustline.UI
         // Old names keep working until a newer icon with the canonical name exists.
         static readonly System.Collections.Generic.Dictionary<string, string> IconFallbacks = new System.Collections.Generic.Dictionary<string, string>
         {
-            { "ui_storage", "ui_crate" }, { "ui_look", "ui_person" }, { "ui_build", "ui_hammer" }, { "ui_settings", "ui_gear" },
+            { "ui_storage", "ui_crate" }, { "act_search", "ui_crate" }, { "ui_look", "ui_person" }, { "ui_build", "ui_hammer" }, { "ui_settings", "ui_gear" },
         };
 
         public static Sprite UiIcon(string name)

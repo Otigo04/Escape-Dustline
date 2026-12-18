@@ -37,6 +37,9 @@ namespace Dustline.UI
         // False if Build keeps its own state (for example while typing in a text field).
         public virtual bool RebuildOnChange => true;
 
+        // True: the raid stops while this window is open. A container window leaves the game running (searching is risky).
+        public virtual bool PausesGame => true;
+
         public abstract void Build(VisualElement body);
 
         public virtual void OnOpen() { }

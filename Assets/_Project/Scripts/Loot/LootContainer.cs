@@ -1,0 +1,97 @@
+using System.Collections.Generic;
+using Dustline.Fx;
+using UnityEngine;
+
+namespace Dustline.Loot
+{
+    // A container standing in the level. The player walks up, searches it (animation, a few seconds), the lid opens and the
+    // items show up one by one (see ContainerLoot). Opened containers stay open for the rest of the raid.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public class LootContainer : MonoBehaviour
+    {
+        static readonly List<LootContainer> active = new List<LootContainer>();
+
+        [SerializeField] ContainerDefinition definition;
+        // The hinge of the lid: a child named "Lid" if left empty. It turns by openRotation when the container opens.
+        [SerializeField] Transform lid;
+        [SerializeField] Vector3 openRotation = new Vector3(-105f, 0f, 0f);
+
+        ContainerLoot loot;
+        bool opened;
+        float lidOpen;
+        Quaternion lidClosedRotation;
+        float nextSparkle;
+
+        public static IReadOnlyList<LootContainer> Active => active;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => active.Clear();
+
+        public ContainerDefinition Definition => definition;
+        public bool IsOpened => opened;
+        public ContainerLoot Loot => loot;
+
+        // Still worth walking to: closed, or open with something left in it.
+        public bool HasLootLeft => !opened || (loot != null && !loot.IsEmpty);
+
+        // Distance on the ground from a point to the nearest edge of the container (the player cannot stand inside it).
+        public float DistanceFrom(Vector3 point)
+        {
+            Collider c = GetComponentInChildren<Collider>();
+            Vector3 nearest = c != null ? c.ClosestPoint(new Vector3(point.x, c.bounds.center.y, point.z)) : transform.position;
+            nearest.y = point.y;
+            return Vector3.Distance(nearest, point);
+        }
+
+        void Awake()
+        {
+            if (lid == null)
+                lid = transform.Find("Lid") ?? FindDeep(transform, "Lid");
+            if (lid != null)
+                lidClosedRotation = lid.localRotation;
+            nextSparkle = Time.time + Random.Range(0f, 3f);
+        }
+
+        void OnEnable() => active.Add(this);
+
+        void OnDisable() => active.Remove(this);
+
+        static Transform FindDeep(Transform root, string name)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == name)
+                    return t;
+            return null;
+        }
+
+        // Rolls the contents and opens the lid. Does nothing a second time.
+        public void Open(System.Random random = null)
+        {
+            if (opened)
+                return;
+
+            opened = true;
+            random = random ?? new System.Random(Random.Range(int.MinValue, int.MaxValue));
+            loot = definition != null ? ContainerLoot.Roll(definition.Table, definition.MinItems, definition.MaxItems, random) : new ContainerLoot();
+            CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);
+        }
+
+        void Update()
+        {
+            if (lid != null)
+            {
+                float target = opened ? 1f : 0f;
+                lidOpen = Mathf.MoveTowards(lidOpen, target, Time.deltaTime * 4f);
+                float eased = lidOpen * lidOpen * (3f - 2f * lidOpen);
+                lid.localRotation = lidClosedRotation * Quaternion.Euler(openRotation * eased);
+            }
+
+            // unopened containers twinkle now and then, so they are easy to spot in the grass
+            if (!opened && Time.time >= nextSparkle)
+            {
+                nextSparkle = Time.time + Random.Range(2.2f, 4.2f);
+                CombatFx.Sparkle(transform.position + Vector3.up * 0.5f);
+            }
+        }
+    }
+}

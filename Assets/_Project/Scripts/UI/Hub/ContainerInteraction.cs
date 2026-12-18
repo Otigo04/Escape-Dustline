@@ -1,0 +1,297 @@
+using Dustline.Characters;
+using Dustline.Combat;
+using Dustline.Fx;
+using Dustline.Loot;
+using Dustline.Player;
+using Dustline.Profile;
+using Dustline.Raid;
+using Dustline.Save;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace Dustline.UI
+{
+    // Searching containers in the raid: a "Search" button shows up near a container, tapping it starts the search (the player
+    // crouches and rummages, a bar fills), then the lid opens and the container window shows what is inside, item by item.
+    // Walking away, aiming or getting killed cancels a search. Created by RaidInventoryScreen, uses its UI layer.
+    public class ContainerInteraction : MonoBehaviour
+    {
+        const float PromptRange = 1.7f;    // metres from the container's edge
+        const float CancelRange = 2.6f;
+        const float CloseRange = 3.4f;
+
+        RaidInventoryScreen screen;
+        RaidManager manager;
+        PlayerInventory inventory;
+        PlayerSkills skills;
+        PlayerAvatar avatar;
+        PlayerController controller;
+        PlayerWeapon weapon;
+        Health health;
+
+        Button prompt;
+        Label promptTitle, promptAction;
+        VisualElement searchBox, searchFill;
+        Label searchLabel;
+
+        LootContainer nearest;
+        LootContainer searching;
+        float elapsed, duration, nextRustle;
+
+        ContainerWindow window;
+        LootContainer windowContainer;
+
+        public void Init(RaidInventoryScreen owner, RaidManager raid)
+        {
+            screen = owner;
+            manager = raid;
+            inventory = raid.PlayerInventory;
+            health = raid.Player;
+            skills = GameSession.Current.Skills;
+            avatar = health != null ? health.GetComponent<PlayerAvatar>() : null;
+            controller = health != null ? health.GetComponent<PlayerController>() : null;
+            weapon = health != null ? health.GetComponent<PlayerWeapon>() : null;
+
+            skills.SearchingLevelUp += OnLevelUp;
+            BuildUi(owner.Safe);
+        }
+
+        void OnDestroy()
+        {
+            if (skills != null)
+                skills.SearchingLevelUp -= OnLevelUp;
+        }
+
+        void BuildUi(VisualElement safe)
+        {
+            prompt = new Button(Interact) { name = "container-prompt" };
+            prompt.AddToClassList("interact");
+            prompt.AddToClassList("raid-interact");
+            var icon = UiKit.Div("interact-icon");
+            icon.pickingMode = PickingMode.Ignore;
+            icon.style.backgroundImage = new StyleBackground(UiKit.UiIcon("act_search"));
+            var text = UiKit.Div("interact-text");
+            text.pickingMode = PickingMode.Ignore;
+            promptTitle = UiKit.Text("", "interact-title");
+            promptAction = UiKit.Text("Search", "interact-action");
+            text.Add(promptTitle);
+            text.Add(promptAction);
+            prompt.Add(icon);
+            prompt.Add(text);
+            safe.Add(prompt);
+
+            searchBox = UiKit.Div("search-box");
+            searchBox.pickingMode = PickingMode.Ignore;
+            searchLabel = UiKit.Text("Searching...", "search-label");
+            var track = UiKit.Div("bar-track", "tall");
+            searchFill = UiKit.Div("bar-fill", "search-fill");
+            track.Add(searchFill);
+            searchBox.Add(searchLabel);
+            searchBox.Add(track);
+            searchBox.style.display = DisplayStyle.None;
+            safe.Add(searchBox);
+        }
+
+        void Update()
+        {
+            if (screen == null || manager == null || health == null)
+                return;
+
+            bool over = manager.Result != null || health.IsDead;
+            if (over)
+            {
+                CancelSearch();
+                prompt.RemoveFromClassList("visible");
+                return;
+            }
+
+            UpdateWindow();
+
+            if (searching != null)
+            {
+                UpdateSearch();
+                return;
+            }
+
+            nearest = screen.Modal.IsOpen ? null : FindNearest();
+            bool show = nearest != null;
+            bool was = prompt.ClassListContains("visible");
+            if (show)
+            {
+                promptTitle.text = nearest.Definition != null ? nearest.Definition.DisplayName : "Container";
+                promptAction.text = nearest.IsOpened ? "Open" : "Search";
+            }
+
+            prompt.EnableInClassList("visible", show);
+            if (show && !was)
+                UiKit.Bump(prompt);
+
+            Keyboard keyboard = Keyboard.current;
+            if (show && keyboard != null && keyboard.eKey.wasPressedThisFrame)
+                Interact();
+        }
+
+        LootContainer FindNearest()
+        {
+            LootContainer best = null;
+            float bestDistance = PromptRange;
+            Vector3 position = health.transform.position;
+            foreach (LootContainer c in LootContainer.Active)
+            {
+                if (c == null || !c.HasLootLeft)
+                    continue;
+
+                float d = c.DistanceFrom(position);
+                if (d < bestDistance)
+                {
+                    bestDistance = d;
+                    best = c;
+                }
+            }
+
+            return best;
+        }
+
+        void Interact()
+        {
+            if (nearest == null || searching != null || screen.Modal.IsOpen)
+                return;
+
+            if (nearest.IsOpened)
+                OpenWindow(nearest);
+            else
+                StartSearch(nearest);
+        }
+
+        // ----- Search -----
+
+        void StartSearch(LootContainer container)
+        {
+            searching = container;
+            elapsed = 0f;
+            duration = container.Definition.SearchSeconds * skills.SearchTimeMultiplier;
+            nextRustle = 0f;
+            if (avatar != null && avatar.Visual != null)
+                avatar.Visual.SetSearching(true);
+
+            prompt.RemoveFromClassList("visible");
+            searchLabel.text = container.Definition.DisplayName;
+            searchFill.style.width = Length.Percent(0f);
+            searchBox.style.display = DisplayStyle.Flex;
+        }
+
+        void UpdateSearch()
+        {
+            // face the container
+            Vector3 toContainer = searching.transform.position - health.transform.position;
+            toContainer.y = 0f;
+            if (toContainer.sqrMagnitude > 0.01f)
+            {
+                Quaternion want = Quaternion.LookRotation(toContainer, Vector3.up);
+                health.transform.rotation = Quaternion.RotateTowards(health.transform.rotation, want, 540f * Time.deltaTime);
+            }
+
+            bool moved = controller != null && controller.MoveDirection.sqrMagnitude > 0.25f;
+            bool aiming = weapon != null && weapon.IsAiming;
+            if (moved || aiming || searching.DistanceFrom(health.transform.position) > CancelRange)
+            {
+                CancelSearch();
+                return;
+            }
+
+            elapsed += Time.deltaTime;
+            searchFill.style.width = Length.Percent(Mathf.Clamp01(elapsed / duration) * 100f);
+            if (Time.time >= nextRustle)
+            {
+                nextRustle = Time.time + 0.45f;
+                CombatFx.Rustle(searching.transform.position);
+            }
+
+            if (elapsed >= duration)
+                FinishSearch();
+        }
+
+        void FinishSearch()
+        {
+            LootContainer container = searching;
+            EndSearchVisuals();
+            container.Open();
+            skills.AddSearchingXp(PlayerSkills.XpForOpening);
+            OpenWindow(container);
+        }
+
+        void CancelSearch()
+        {
+            if (searching == null)
+                return;
+
+            EndSearchVisuals();
+            screen.Toast("Search interrupted");
+        }
+
+        void EndSearchVisuals()
+        {
+            searching = null;
+            searchBox.style.display = DisplayStyle.None;
+            if (avatar != null && avatar.Visual != null)
+                avatar.Visual.SetSearching(false);
+        }
+
+        // ----- Window -----
+
+        void OpenWindow(LootContainer container)
+        {
+            if (container.Loot == null)
+                return;
+
+            windowContainer = container;
+            container.Loot.Revealed += OnRevealed;
+            window = new ContainerWindow(container, inventory, skills);
+            screen.Modal.Open(window);
+        }
+
+        // Runs every frame: lets the items show up while the window is open and closes it when the player walks away.
+        void UpdateWindow()
+        {
+            if (windowContainer == null)
+                return;
+
+            bool stillOpen = screen.Modal.IsOpen && screen.Modal.Current == window;
+            bool tooFar = windowContainer.DistanceFrom(health.transform.position) > CloseRange;
+            if (!stillOpen || tooFar)
+            {
+                windowContainer.Loot.Revealed -= OnRevealed;
+                if (stillOpen)
+                {
+                    screen.Modal.Close();
+                    screen.Toast("Too far away");
+                }
+
+                windowContainer = null;
+                window = null;
+                return;
+            }
+
+            float seconds = windowContainer.Definition.RevealSeconds * skills.RevealTimeMultiplier;
+            windowContainer.Loot.Tick(Time.deltaTime, seconds);
+        }
+
+        void OnRevealed(int index)
+        {
+            if (windowContainer == null)
+                return;
+
+            ItemStack stack = windowContainer.Loot.Slots[index].Stack;
+            Rarity rarity = stack.Item != null ? stack.Item.Rarity : Rarity.Common;
+            skills.AddSearchingXp(PlayerSkills.XpForFind(rarity));
+            CombatFx.LootRevealed(windowContainer.transform.position + Vector3.up * 0.6f, RarityColors.Get(rarity), (int)rarity);
+        }
+
+        void OnLevelUp(int level)
+        {
+            screen.Toast($"Searching level {level}! Faster search");
+            CombatFx.Shake(0.05f);
+        }
+    }
+}

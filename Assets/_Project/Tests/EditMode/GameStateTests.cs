@@ -65,6 +65,23 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void SearchingSkill_SurvivesSaveRoundTrip_AndOldFilesStartAtLevelOne()
+        {
+            GameState state = new GameState(10, 1);
+            state.Skills.AddSearchingXp(300);
+            int level = state.Skills.SearchingLevel;
+            Assert.Greater(level, 1);
+
+            GameState copy = GameState.FromSaveData(state.ToSaveData(), catalog);
+            Assert.AreEqual(300, copy.Skills.SearchingTotalXp);
+            Assert.AreEqual(level, copy.Skills.SearchingLevel);
+
+            // a file from before the skill existed has no value (0) and must not break
+            SaveData old = SaveData.CreateEmpty();
+            Assert.AreEqual(1, GameState.FromSaveData(old, catalog).Skills.SearchingLevel);
+        }
+
+        [Test]
         public void FromSaveData_UnknownItemIsSkippedAndReported()
         {
             SaveData data = SaveData.CreateEmpty();

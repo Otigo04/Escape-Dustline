@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ea6dfcfb8a84f488870215959fca92, type: 3}
+  m_Name: Loot_WeaponCase
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.LootTable
+  entries:
+  - item: {fileID: 11400000, guid: ca67b9413d9f3d74781e1fb87a6d0980, type: 2}
+    weight: 18
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 3823a3ee33b87234a91d678f139d6eba, type: 2}
+    weight: 16
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 1fc9ba12caf8e8543b5a95e871dee2b0, type: 2}
+    weight: 12
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 3c3e96e3ebada7f458d67d5de0bb227a, type: 2}
+    weight: 8
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 0a8013878244cd24a89b9377f1875d5e, type: 2}
+    weight: 4
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 58af1ae0ad25aa74492d210ffc0fb243, type: 2}
+    weight: 14
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: b0323535a728a294ca55f3391066fcbc, type: 2}
+    weight: 10
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: fe694f100b576b448ad9a6733909227c, type: 2}
+    weight: 8
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+    weight: 12
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+    weight: 8
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 6172d34d0eb718041833024041e00cd1, type: 2}
+    weight: 5
+    minCount: 1
+    maxCount: 1
+  minRolls: 1
+  maxRolls: 2

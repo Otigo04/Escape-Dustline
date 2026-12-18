@@ -32,6 +32,9 @@ namespace Dustline.Save
         public int lastDailyDay = -1;
         public int dailyStreak;
 
+        // Skills (added with the lootable containers; older files start at level 1).
+        public int searchingXp;
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

@@ -503,3 +503,26 @@
 .popup-owned { font-size: 32px; -unity-font-style: bold; margin-right: 24px; color: rgb(255, 238, 205); }
 .popup-buttons { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
 .popup-buttons .btn { margin: 6px; }
+
+
+/* --- Lootable containers (raid) --- */
+.raid-interact { position: absolute; right: 56px; bottom: 380px; }
+.search-box { position: absolute; left: 50%; bottom: 300px; width: 640px; margin-left: -320px; align-items: stretch; }
+.search-label { font-size: 36px; -unity-font-style: bold; color: rgb(255, 238, 205); -unity-text-align: middle-center; margin-bottom: 10px; }
+.search-fill { background-color: rgb(255, 204, 90); transition-duration: 0s; }
+.ct-header { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.ct-skill { flex-grow: 1; margin-right: 28px; max-width: 420px; }
+.ct-skill-row { flex-direction: row; justify-content: space-between; margin-bottom: 6px; }
+.ct-skill-name { font-size: 30px; -unity-font-style: bold; color: rgb(220, 224, 236); }
+.ct-skill-level { font-size: 30px; -unity-font-style: bold; color: rgb(255, 204, 90); }
+.ct-status { font-size: 32px; -unity-font-style: bold; color: rgb(190, 196, 214); }
+.ct-desc { font-size: 26px; color: rgb(170, 176, 196); margin-bottom: 10px; white-space: normal; }
+.ct-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.ct-grid .inv-slot { transition-property: scale, opacity; transition-duration: 0.22s; transition-timing-function: ease-out-back; }
+.ct-grid .inv-slot.ct-fresh { scale: 0.45 0.45; opacity: 0; }
+.ct-mark { font-size: 76px; -unity-font-style: bold; color: rgba(190, 196, 214, 0.45); }
+.ct-hidden.ct-next { opacity: 1; }
+.ct-hidden.ct-next .ct-mark { color: rgb(255, 214, 120); }
+.ct-progress { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 0; background-color: rgba(255, 204, 90, 0.38); border-radius: 18px; }
+.ct-name { position: absolute; left: 4px; right: 4px; bottom: 4px; font-size: 20px; color: rgb(235, 238, 248); -unity-text-align: lower-center; text-shadow: 1px 1px 2px rgb(0, 0, 0); }
+.ct-buttons { flex-direction: row; justify-content: center; margin-top: 18px; }

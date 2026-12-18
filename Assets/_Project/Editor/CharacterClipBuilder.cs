@@ -25,7 +25,7 @@ namespace Dustline.EditorTools
                 if (d.name.StartsWith("__preview__"))
                     continue;
                 string clipName = d.name.Contains("|") ? d.name.Substring(d.name.IndexOf('|') + 1) : d.name;
-                bool loop = clipName.StartsWith("Idle") || clipName.StartsWith("Walk") || clipName.StartsWith("Run");
+                bool loop = clipName.StartsWith("Idle") || clipName.StartsWith("Walk") || clipName.StartsWith("Run") || clipName.StartsWith("Search");
                 d.name = clipName;
                 d.loopTime = loop;
                 d.loopPose = loop;

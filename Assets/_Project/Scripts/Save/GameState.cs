@@ -38,10 +38,12 @@ namespace Dustline.Save
             Wardrobe = new Wardrobe(cosmetics);
             Settings = new GameSettings();
             Daily = new DailyBonus();
+            Skills = new PlayerSkills();
 
             Profile.Changed += RaiseChanged;
             Equipment.Changed += RaiseChanged;
             Wardrobe.Changed += RaiseChanged;
+            Skills.Changed += RaiseChanged;
             Wallet.Changed += RaiseChanged;
             Storage.Changed += RaiseChanged;
             Layout.Changed += RaiseChanged;
@@ -60,6 +62,7 @@ namespace Dustline.Save
         public Wardrobe Wardrobe { get; }
         public GameSettings Settings { get; }
         public DailyBonus Daily { get; }
+        public PlayerSkills Skills { get; }
 
         // Call after changing Settings so the game saves them.
         public void NotifySettingsChanged()
@@ -146,6 +149,7 @@ namespace Dustline.Save
             data.settings = Settings.Copy();
             data.lastDailyDay = Daily.LastClaimDay;
             data.dailyStreak = Daily.Streak;
+            data.searchingXp = Skills.SearchingTotalXp;
 
             return data;
         }
@@ -207,6 +211,7 @@ namespace Dustline.Save
             state.Wardrobe.Restore(data.appearance, data.ownedCosmetics);
             state.Settings.CopyFrom(data.settings);
             state.Daily.Restore(data.lastDailyDay, data.dailyStreak);
+            state.Skills.RestoreSearching(data.searchingXp);
             return state;
         }
 

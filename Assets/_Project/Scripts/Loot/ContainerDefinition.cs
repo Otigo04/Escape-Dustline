@@ -1,0 +1,42 @@
+using UnityEngine;
+
+namespace Dustline.Loot
+{
+    // One kind of lootable container (crate, suitcase, weapon case ...): what it is called, what is inside it, how long it takes.
+    [CreateAssetMenu(menuName = "Dustline/Container", fileName = "Container")]
+    public class ContainerDefinition : ScriptableObject
+    {
+        [SerializeField] string id;
+        [SerializeField] string displayName = "Container";
+        [SerializeField, TextArea] string description = "";
+        [SerializeField] LootTable table;
+        [SerializeField, Min(1)] int minItems = 2;
+        [SerializeField, Min(1)] int maxItems = 5;
+        // Seconds the search animation takes at Searching level 1.
+        [SerializeField, Min(0.2f)] float searchSeconds = 2f;
+        // Seconds each item needs to show up at Searching level 1.
+        [SerializeField, Min(0.1f)] float revealSeconds = 1f;
+
+        public string Id => string.IsNullOrEmpty(id) ? name : id;
+        public string DisplayName => displayName;
+        public string Description => description;
+        public LootTable Table => table;
+        public int MinItems => Mathf.Max(1, minItems);
+        public int MaxItems => Mathf.Max(MinItems, maxItems);
+        public float SearchSeconds => Mathf.Max(0.2f, searchSeconds);
+        public float RevealSeconds => Mathf.Max(0.1f, revealSeconds);
+
+        public static ContainerDefinition CreateRuntime(string displayName, LootTable table, int minItems, int maxItems, float searchSeconds = 2f, float revealSeconds = 1f)
+        {
+            var def = CreateInstance<ContainerDefinition>();
+            def.name = displayName;
+            def.displayName = displayName;
+            def.table = table;
+            def.minItems = Mathf.Max(1, minItems);
+            def.maxItems = Mathf.Max(def.minItems, maxItems);
+            def.searchSeconds = searchSeconds;
+            def.revealSeconds = revealSeconds;
+            return def;
+        }
+    }
+}

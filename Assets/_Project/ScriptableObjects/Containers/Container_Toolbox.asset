@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9033bf117dd44132ba144a203555901, type: 3}
+  m_Name: Container_Toolbox
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.ContainerDefinition
+  id: toolbox
+  displayName: Toolbox
+  description: Rusty tools and spare parts. Good for crafting.
+  table: {fileID: 11400000, guid: 4a6c9abd2df5f4c32b5af6282185b372, type: 2}
+  minItems: 2
+  maxItems: 4
+  searchSeconds: 1.8
+  revealSeconds: 1

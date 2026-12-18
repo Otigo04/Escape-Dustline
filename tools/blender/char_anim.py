@@ -249,6 +249,38 @@ def idle_action(rig, name, stance):
     return act
 
 
+def search_action(rig, name="Search"):
+    """Durchsuchen: tief in der Hocke, Oberkörper nach vorn, beide Hände wühlen abwechselnd vor dem Körper. Schleife von 1,2 s."""
+    n = 72
+    act = new_action(rig, name)
+    hip, knee = 65.0, 115.0
+    a1, a2 = math.radians(hip), math.radians(knee - hip)
+    drop = LEG - (L1 * math.cos(a1) + L2 * math.cos(a2))      # so tief sinkt die Hüfte
+    back = L1 * math.sin(a1) - L2 * math.sin(a2)              # so weit ist der Fuß vor der Hüfte: Becken nach hinten schieben
+    for i in range(n + 1):
+        ph = (i % n) / n
+        w = 2 * math.pi * 2 * ph
+        s1, s2 = math.sin(w), math.sin(w + math.pi)
+        rig.clear()
+        rig.pelvis_move = Vector((0, back, -drop + 0.004 * math.sin(w * 0.5)))
+        rig.add("Pelvis", rx=0.0)
+        rig.add("Spine", rx=26 + 2 * math.sin(w * 0.5))
+        rig.add("Chest", rx=18 + 3 * math.sin(w * 0.5 + 1.0))
+        rig.add("Neck", rx=12)
+        rig.add("Head", rx=4 + 3 * math.sin(w * 0.5 + 2.0))
+        for side in ("L", "R"):
+            rig.add("Leg" + side, rx=-hip, ry=(-7 if side == "L" else 7))
+            rig.add("Knee" + side, rx=knee)
+            rig.add("Foot" + side, rx=-(-hip + knee))   # Fuß bleibt flach auf dem Boden (Hüfte vorn = negativ, wie in den Gangzyklen)
+        rig.add("ArmL", rx=-58 + 20 * s1, rz=-8)
+        rig.add("ElbowL", rx=-48 - 24 * s2)
+        rig.add("ArmR", rx=-58 + 20 * s2, rz=8)
+        rig.add("ElbowR", rx=-48 - 24 * s1)
+        rig.apply()
+        rig.key(i)
+    return act
+
+
 def roll_action(rig, name="Roll"):
     n = 36
     act = new_action(rig, name)
@@ -308,6 +340,7 @@ def build_all(rig):
         gait_action(rig, "Run_" + tag, "Run", stance)
     roll_action(rig)
     death_action(rig)
+    search_action(rig)
     rig.clear()
     rig.apply()
     rig.o.animation_data.action = bpy.data.actions.get("Idle_U")

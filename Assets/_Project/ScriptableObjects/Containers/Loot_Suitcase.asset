@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ea6dfcfb8a84f488870215959fca92, type: 3}
+  m_Name: Loot_Suitcase
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.LootTable
+  entries:
+  - item: {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
+    weight: 30
+    minCount: 2
+    maxCount: 4
+  - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
+    weight: 8
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: cfa0c71999e4f3d4b8ec9a695cccac17, type: 2}
+    weight: 5
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 85766b9cf154d94488e4f634a97f17ed, type: 2}
+    weight: 6
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: dff19a8a93ac01444b14217142bc63b7, type: 2}
+    weight: 10
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 1daf098c268529d4bbbaf516e90f1ef9, type: 2}
+    weight: 8
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: f6b6e89d8d374aa4ead5b94a07b9f414, type: 2}
+    weight: 5
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: fe694f100b576b448ad9a6733909227c, type: 2}
+    weight: 3
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+    weight: 5
+    minCount: 1
+    maxCount: 1
+  minRolls: 1
+  maxRolls: 2
