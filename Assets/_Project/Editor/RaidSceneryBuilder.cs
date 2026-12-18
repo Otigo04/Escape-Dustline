@@ -1,3 +1,4 @@
+using Dustline.Raid;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace Dustline.EditorTools
     public static class RaidSceneryBuilder
     {
         const string ModelPath = "Assets/_Project/Art/Models/Environment/Raid_Props.fbx";
+        const string FlarePath = "Assets/_Project/Art/Models/Environment/ExtractFlare.fbx";
         const string RootName = "Raid Props";
 
         [MenuItem("Dustline/Build Raid Scenery")]
@@ -54,9 +56,33 @@ namespace Dustline.EditorTools
                 }
             }
 
+            MarkExits(scene);
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log($"Raid scenery built, {colliders} colliders.");
+        }
+
+        // Every way out gets the green smoke flare instead of the flat disc.
+        static void MarkExits(Scene scene)
+        {
+            var flare = AssetDatabase.LoadAssetAtPath<GameObject>(FlarePath);
+            foreach (GameObject go in scene.GetRootGameObjects())
+            {
+                foreach (ExtractionZone zone in go.GetComponentsInChildren<ExtractionZone>(true))
+                {
+                    var marker = zone.GetComponent<ExtractionFlare>();
+                    if (marker == null)
+                        marker = zone.gameObject.AddComponent<ExtractionFlare>();
+                    var so = new SerializedObject(marker);
+                    so.FindProperty("flareModel").objectReferenceValue = flare;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+
+                    Transform disc = zone.transform.Find("Visual");
+                    if (disc != null)
+                        disc.gameObject.SetActive(false);
+                }
+            }
         }
     }
 }

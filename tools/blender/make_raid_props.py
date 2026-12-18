@@ -1,4 +1,5 @@
-"""Setpieces für die Tutorial-Map: Autowrack, Ruine, Lager, Wachturm, Straßensperre, Schilder, Büsche und Kleinkram.
+"""Setpieces für die Tutorial-Map: Autowrack, Ruine, Lager, Wachturm, Straßensperre, Kontrollposten am Ausgang, Büsche und
+Kleinkram. Außerdem ExtractFlare.fbx, die Leuchtfackel für jeden Ausgang.
 
 In Blender: exec(open(pfad).read()). Schreibt Assets/_Project/Art/Models/Environment/Raid_Props.fbx.
 Danach in Unity: Dustline > Build Raid Scenery (baut aus den COL_-Quadern die Kollision, Kugeln werden gestoppt).
@@ -256,13 +257,53 @@ def sign(x, z, rot, color):
     v(r, "Tip", (0.22, 0.13, 0.22), (0.42, 0, 1.75), color, rot=(0, 45, 0))
 
 
-def beacon(x, z):
-    """Grüne Lampe an der Extraktionszone."""
-    r = piece(f"Beacon{int(x)}_{int(z)}", x, z, 0)
-    c(r, "Post", 0.09, 3.0, (0, 0, 1.5), "metal", verts=8)
-    c(r, "Foot", 0.28, 0.2, (0, 0, 0.1), "concrete", verts=8)
-    v(r, "Lamp", (0.42, 0.42, 0.34), (0, 0, 3.1), "green_glow", bevel=0.08)
-    v(r, "Cap", (0.56, 0.56, 0.1), (0, 0, 3.34), "metal")
+# ---------------- Ausgang: Kontrollposten ----------------
+def gate(x, z, rot):
+    r = piece("Gate", x, z, rot)
+    for side in (-1, 1):
+        v(r, "Post", (0.34, 0.34, 3.5), (side * 2.6, 0, 1.75), "beam")
+        v(r, "Foot", (0.75, 0.75, 0.3), (side * 2.6, 0, 0.15), "concrete")
+        v(r, "Brace", (0.14, 0.14, 1.2), (side * 2.25, 0, 3.0), "wood", rot=(0, -side * 45, 0))
+        v(r, "Cloth", (0.5, 0.07, 1.25), (side * 2.6, -0.22, 2.35), "green_glow", bevel=0.01)
+        v(r, "Tip", (0.36, 0.08, 0.36), (side * 2.6, -0.22, 1.7), "green_glow", rot=(0, 45, 0), bevel=0.01)
+        col(r, (0.5, 0.5, 3.0), (side * 2.6, 0, 1.5))
+    v(r, "Beam", (6.0, 0.3, 0.32), (0, 0, 3.55), "beam")
+    v(r, "Board", (2.6, 0.16, 0.8), (0, -0.14, 3.0), "rust_d", bevel=0.05)
+    for i in (-0.7, 0.0, 0.7):
+        v(r, "ChevronA", (0.16, 0.06, 0.4), (i, -0.24, 3.11), "green_glow", rot=(0, 40, 0), bevel=0.01)
+        v(r, "ChevronB", (0.16, 0.06, 0.4), (i, -0.24, 2.89), "green_glow", rot=(0, -40, 0), bevel=0.01)
+
+
+def shack(x, z, rot):
+    """Wachhäuschen, vorne (+x) offen."""
+    r = piece("Shack", x, z, rot)
+    v(r, "Floor", (2.6, 3.0, 0.12), (0, 0, 0.06), "floor", bevel=0.01)
+    v(r, "Back", (0.2, 3.0, 2.3), (-1.2, 0, 1.15), "paint")
+    col(r, (0.25, 3.0, 2.3), (-1.2, 0, 1.15))
+    for side in (-1, 1):
+        v(r, "Side", (2.4, 0.2, 2.3), (0, side * 1.45, 1.15), "paint")
+        col(r, (2.4, 0.25, 2.3), (0, side * 1.45, 1.15))
+        for i in range(5):
+            v(r, "Rib", (0.09, 0.26, 2.3), (-1.0 + i * 0.5, side * 1.47, 1.15), "canvas_d", bevel=0.008)
+        v(r, "Jamb", (0.16, 0.22, 2.3), (1.2, side * 1.42, 1.15), "beam")
+    v(r, "Window", (0.08, 1.1, 0.6), (-1.08, 0, 1.5), "green_glow", bevel=0.01)
+    v(r, "Roof", (3.1, 3.5, 0.14), (0.1, 0, 2.55), "rust", rot=(0, 9, 0))
+    for i in range(6):
+        v(r, "RoofRib", (3.1, 0.12, 0.08), (0.1, -1.5 + i * 0.6, 2.66), "rust_d", rot=(0, 9, 0), bevel=0.008)
+    v(r, "Desk", (0.55, 1.4, 0.75), (-0.8, 0, 0.45), "wood")
+    v(r, "Radio", (0.3, 0.5, 0.3), (-0.8, -0.2, 0.98), "metal")
+    c(r, "Mast", 0.05, 2.4, (-1.0, 1.0, 3.7), "metal", verts=6)
+    for h, w in ((3.9, 0.9), (4.35, 0.65), (4.75, 0.4)):
+        v(r, "Antenna", (0.06, w, 0.06), (-1.0, 1.0, h), "metal", bevel=0.005)
+
+
+def sandbags(x, z, rot):
+    r = piece("Sandbags", x, z, rot)
+    for row in range(3):
+        for i in range(4 - row % 2):
+            v(r, "Bag", (0.66, 0.42, 0.3), (-1.0 + i * 0.68 + (0.34 if row % 2 else 0), 0, 0.16 + row * 0.28), "canvas",
+              rot=(0, 0, rng.uniform(-5, 5)), bevel=0.12)
+    col(r, (2.75, 0.5, 0.95), (0, 0, 0.47))
 
 
 car(-2.9, -11.6, 35, "paint")
@@ -277,14 +318,15 @@ stack(9.0, 0.0, 65)
 sign(-13.0, -17.5, 20, "red")
 sign(-6.0, -4.5, -30, "stripe")
 sign(12.5, 15.5, 40, "green_glow")
-beacon(19.0, 13.0)
-beacon(13.0, 19.0)
+gate(18.5, 18.5, -45)
+shack(12.6, 19.2, 134)
+sandbags(19.4, 13.6, 58)
 
 # ---------------- Büsche, Steine, Blumen ----------------
 PATH = [(-17, -17), (-13, -10.5), (-8.5, -8), (-4.5, -1.5), (1, 3), (5.5, 9), (10.5, 11), (17, 17)]
 BUSY = [(-12, -9), (-6, -14), (-14, -2), (-9, 3), (-5, -2), (0, -9), (8, 5), (2, 2), (-10, 11), (-2, 13), (5, 16), (12, 9), (14, 3),
         (11, -6), (-15, 13), (11, 15), (-2, -11), (17, 6.5), (5.5, -13), (-15.5, 6.5), (15.5, -14.5), (-4, 9.8), (4.5, 12.8),
-        (-10.5, -5), (9, 0), (-16, -16), (16, 16)]
+        (-10.5, -5), (9, 0), (-16, -16), (16, 16), (18.5, 18.5), (12.6, 19.2), (19.4, 13.6)]
 
 
 def path_distance(x, z):
@@ -393,3 +435,31 @@ bpy.ops.export_scene.fbx(
     filepath=out, use_selection=True, object_types={"MESH", "EMPTY"}, apply_scale_options="FBX_SCALE_ALL",
     bake_space_transform=False, axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE", path_mode="STRIP", bake_anim=False)
 print("raid props:", len(pieces), "pieces,", tris, "triangles,", sum(1 for o in bpy.data.objects if o.name.startswith("COL_")), "colliders")
+
+
+# ---------------- Leuchtfackel (steht an jedem Ausgang, eigene Datei) ----------------
+lp.reset()
+colors()
+pieces.clear()
+r = empty("ExtractFlare", (0, 0, 0))
+pieces.append(r)
+for i in range(7):
+    a = math.tau * i / 7
+    ico(r, "Stone", 0.17, (math.cos(a) * 0.42, math.sin(a) * 0.42, 0.07), "stone", (1.1, 1.1, 0.8))
+for i in range(3):
+    a = math.tau * i / 3
+    v(r, "Leg", (0.06, 0.06, 0.62), (math.cos(a) * 0.17, math.sin(a) * 0.17, 0.27), "metal",
+      rot=(math.degrees(0.52 * math.sin(a)), math.degrees(-0.52 * math.cos(a)), 0), bevel=0.008)
+c(r, "Tube", 0.11, 0.52, (0, 0, 0.66), "green_glow", verts=10)
+c(r, "Band", 0.125, 0.09, (0, 0, 0.55), "metal", verts=10)
+c(r, "Band2", 0.125, 0.07, (0, 0, 0.88), "metal", verts=10)
+c(r, "Nozzle", 0.07, 0.08, (0, 0, 0.95), "tire", verts=8)
+join(r)
+flare_out = os.path.join(PROJ, "Assets", "_Project", "Art", "Models", "Environment", "ExtractFlare.fbx")
+bpy.ops.object.select_all(action="DESELECT")
+for o in bpy.data.objects:
+    o.select_set(True)
+bpy.ops.export_scene.fbx(
+    filepath=flare_out, use_selection=True, object_types={"MESH", "EMPTY"}, apply_scale_options="FBX_SCALE_ALL",
+    bake_space_transform=False, axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE", path_mode="STRIP", bake_anim=False)
+print("flare exported")

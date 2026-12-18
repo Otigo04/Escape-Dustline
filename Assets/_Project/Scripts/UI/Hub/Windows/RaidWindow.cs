@@ -68,7 +68,7 @@ namespace Dustline.UI
             body.Add(buttons);
 
             body.Add(WindowParts.Section("Rules of the dust"));
-            body.Add(WindowParts.Hint("Aim with the right stick. It shoots while you aim.\nReach a green zone to extract and keep your loot.\nIf you go down, everything in your backpack is lost. Your worn gear stays with you."));
+            body.Add(WindowParts.Hint("Aim with the right stick. It shoots while you aim.\nFollow the green smoke to extract and keep your loot.\nIf you go down, everything in your backpack is lost. Your worn gear stays with you."));
         }
     }
 }
