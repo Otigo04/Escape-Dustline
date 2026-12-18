@@ -141,7 +141,7 @@ Erledigt und committet (nicht gepusht):
 
 Noch offen: detailliertere Gebäude und Items (Blender), Raid-Szene optisch (Boden ist Platzhalter), alte uGUI-Leiste im Raid durch das neue Fenster ersetzen, Ausweichen-Icon (`act_dodge`) im Raid-HUD, Feinschliff der Laufanimation am Gerät. Gebäude-Audit: nur ein kleiner Treffer (Pfahl gegen Kiste in der Waffenschmiede), sonst keine Durchdringungen zwischen Props und Wänden.
 
-## Stand Session 4 (Mac, 2026-12-18) – hier weitermachen
+## Stand Session 4 (Mac, 2026-12-18)
 
 Alles committet und gepusht. 191 EditMode-Tests grün, Konsole ohne Fehler. Orhan testet im Editor und gibt Feedback.
 
@@ -173,3 +173,26 @@ Alles committet und gepusht. 191 EditMode-Tests grün, Konsole ohne Fehler. Orha
 - Nach Neukompilieren war der Editor-UI-Text mehrfach verzogen (Fenster ohne Fokus). Nicht untersucht, aber nicht im Spiel selbst belegt.
 - Bei geänderten Modellen: `asset refresh`, warten bis `compiling: false`, bei Charakter zusätzlich `Dustline > Build Character Clips`.
 - Nicht committet, weil unklar welche Fassung gewollt ist: 24 `.meta`-Dateien der UI-Texturen (Mipmaps/Wrap) und eine Float-Rundung in `Mat_EnemyMarker.mat`. Am PC prüfen.
+
+## Stand Session 5 (PC, 2026-12-18) – hier weitermachen
+
+Alles committet, **nicht gepusht** (Abnahme durch Orhan offen). 216 EditMode-Tests grün. Loot-Fenster, Leichen, Boss, Extraktion, Character-Fenster, Rucksack packen und Raid-Briefing im Play Mode per Screenshot geprüft. Nicht mit echter Touch-Eingabe gespielt, Spielgefühl und Balance sind offen.
+
+**Neu:**
+- Durchsuchen-Animation lief nicht (Clip `Search` fehlte im Import), per `Dustline > Build Character Clips` behoben, Test `CharacterClipTests` sichert alle Clips.
+- Raster-Inventar (`GridInventory`, `InventoryWindow`): links der eigene Rucksack, rechts Kiste, Leiche, Boden oder Lager. Antippen, dann Ziel antippen, doppelt antippen schickt auf die andere Seite.
+- Rucksäcke als Items: ohne Rucksack 5x3 Taschen, Small 5x4, Scout 6x5, Hauler 6x7.
+- Munition (Pistol, Rifle), Magazine, Nachladen (R), Handgranate (G). Alles muss vor dem Raid gepackt werden. Craftbar in den Schmieden, Händler verkauft Munition in 20er-Paketen. Neue und alte Spielstände bekommen einmalig 60 Schuss, 2 Verbände, 1 Granate.
+- Gegner: Scavenger, Raider (MP, Salven), Scrap Warlord (520 HP, Salven, Granaten). Jede Leiche ist lootbar.
+- Raid-HUD und Joysticks komplett neu in UI Toolkit (`RaidHud`, `HudParts`), alte uGUI-Objekte aus `Raid` entfernt.
+- Character-Fenster (Überblick, Skills, Statistik). Skills: Searching, Marksmanship, Reloading, Throwing.
+- Tutorial-Map: Ruine, Lager, Wachturm, Autowracks, Straßensperre, Kistendeckung, Büsche und Blumen. Deckung hat Kollision und stoppt Kugeln.
+
+**Builder (beliebig oft ausführbar):** `Dustline > Build Combat Content`, `Dustline > Build Containers`, `Dustline > Set Up Raid Enemies` (Raid offen), `Dustline > Build Raid Scenery` (Raid offen). Blender: `tools/blender/make_items.py`, `make_raid_props.py`.
+
+**Offen:**
+1. Orhans Test: Balance (Munitionsmenge, Warlord-Leben und Schaden, Granaten), Größe der Rasterzellen am Handy.
+2. Gegner haben keine Wegfindung, sie können an Wänden hängen bleiben und schießen auch auf Deckung.
+3. Zwei neue Maps: Orhan liefert Kartenentwürfe (Draufsicht, Start, Extraktionen, Gebäude, Gefahrenzonen, Bossplatz). Die jetzige Map bleibt Tutorial.
+4. Performance am Gerät messen (Android-Modul und Umstellung stehen aus).
+5. Liste aus Session 4 (Raid-Timer, Skill-Baum, Upgrades) bleibt.
