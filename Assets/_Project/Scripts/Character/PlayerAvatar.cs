@@ -12,7 +12,7 @@ namespace Dustline.Characters
     public class PlayerAvatar : MonoBehaviour
     {
         [SerializeField] GameObject characterModel;
-        [SerializeField] float runSpeed = 5f;
+        [SerializeField] float runSpeed = 4f;
 
         CharacterController controller;
         CharacterVisual visual;

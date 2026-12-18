@@ -8,7 +8,7 @@ namespace Dustline.Player
     [RequireComponent(typeof(CharacterController))]
     public class PlayerController : MonoBehaviour
     {
-        [SerializeField] float moveSpeed = 5f;
+        [SerializeField] float moveSpeed = 4f;
         [SerializeField] float turnSpeed = 540f;
         [SerializeField] float acceleration = 35f;
         [SerializeField] float deceleration = 45f;

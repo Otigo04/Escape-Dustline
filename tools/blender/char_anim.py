@@ -100,12 +100,13 @@ GAITS = {
     # sh: halbe Schrittweite, duty: Standanteil, lift: Fußhöhe, crouch: Grundabsenkung der Hüfte, bob: zusätzliche Hüftbewegung
     "Walk": dict(frames=48, sh=0.28, duty=0.62, lift=0.08, crouch=0.012, lean=3.0, arm=26.0, elbow=14.0, elbow_add=18.0,
                  pelvis_yaw=4.0, chest_yaw=5.0, sway=0.016, roll=2.5, head_stab=0.7),
-    "Run": dict(frames=30, sh=0.40, duty=0.34, lift=0.20, crouch=0.050, lean=13.0, arm=52.0, elbow=60.0, elbow_add=40.0,
+    "Run": dict(frames=30, sh=0.40, duty=0.34, lift=0.16, crouch=0.030, lean=13.0, arm=52.0, elbow=60.0, elbow_add=40.0,
                 pelvis_yaw=6.0, chest_yaw=8.0, sway=0.010, roll=2.0, head_stab=0.8),
 }
 
 
 # Skalierung für andere Proportionen (Charakter v5: kürzere Beine). Standard ist 1.0 = v4.
+BOB_DAMP = 0.75   # 0 = Hüfte folgt der Beinstreckung voll, 1 = konstante Höhe
 S = 1.0
 _GAITS0 = {k: dict(v) for k, v in GAITS.items()}
 
@@ -129,9 +130,13 @@ def legs(rig, ph, g, speed_scale=1.0):
     fr, lr, tr, sr = foot_path(ph + 0.5, sh, duty, g["lift"])
     reach = max(abs(fl) if sl else 0.0, abs(fr) if sr else 0.0)
     drop = LEG - math.sqrt(max((LEG * 0.985) ** 2 - reach * reach, 0.04)) + g["crouch"]
+    # Die Hüfte folgt der Beinstreckung nur zu einem kleinen Teil: sonst hüpft die Figur bei jedem Schritt (14 cm Bob).
+    # Mit konstanter Absenkung bleibt das Standbein in der Mitte leicht gebeugt, das wirkt weicher.
+    drop_max = LEG - math.sqrt(max((LEG * 0.985) ** 2 - g["sh"] ** 2, 0.04)) + g["crouch"]
+    drop = drop + (drop_max - drop) * BOB_DAMP
     # beim Laufen: in der Flugphase die Hüfte leicht anheben
     if not sl and not sr:
-        drop -= 0.01
+        drop -= 0.005
     for side, f, lift, toe in (("L", fl, ll, tl), ("R", fr, lr, tr)):
         hip, knee = solve_leg(f, LEG - drop - lift)
         rig.add("Leg" + side, rx=hip)

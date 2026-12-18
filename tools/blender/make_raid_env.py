@@ -35,7 +35,7 @@ rng = random.Random(21)
 lp.reset()
 for c in list(bpy.data.collections):
     bpy.data.collections.remove(c)
-ground = ld["make_ground"](half=27.0, seg=72, amp=0.14, patches=((10, -8, 2.4), (-9, 9, 2.0), (-14, -3, 1.5), (3, 14, 1.6)))
+ground = ld["make_ground"](half=27.0, seg=72, amp=0.03, patches=((10, -8, 2.4), (-9, 9, 2.0), (-14, -3, 1.5), (3, 14, 1.6)))
 
 # Gras: viele Büschel einsammeln, danach zu EINEM Mesh verschmelzen (ein Draw Call statt tausender Objekte)
 placed = ld["scatter_tufts"](2600, area=22.0, height_scale=0.62, min_path=1.7)

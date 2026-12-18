@@ -24,6 +24,8 @@ namespace Dustline.Characters
         // Character v5 has legs at 75 % of v4, so the keyed stride is 75 % as well (char_anim.configure(0.75)).
         const float WalkCycleDistance = 0.677f * ModelScale;
         const float RunCycleDistance = 1.765f * ModelScale;
+        // How much longer than the keyed stride one cycle is played (1 = no sliding).
+        const float WalkSlide = 1.4f, RunSlide = 1.25f;
         // Speed range (world units per second) in which idle fades into walk, and walk into run.
         const float IdleToWalkFrom = 0.10f, IdleToWalkTo = 0.50f;
         const float WalkToRunFrom = 2.7f, WalkToRunTo = 3.9f;
@@ -328,7 +330,7 @@ namespace Dustline.Characters
         // aiming: weapon raised (only matters with armed). armed: a weapon is carried.
         public void Tick(float dt, float speed01, bool aiming, bool armed)
         {
-            if (!graphReady)
+            if (!graphReady || !graph.IsValid())
                 return;
 
             // real speed of the owner, smoothed a little
@@ -345,8 +347,10 @@ namespace Dustline.Characters
             float moving = Smooth(IdleToWalkFrom, IdleToWalkTo, speed);
             float run = Smooth(WalkToRunFrom, WalkToRunTo, speed);
             float[] gait = { 1f - moving, moving * (1f - run), moving * run };
-            float cycleDistance = Mathf.Lerp(WalkCycleDistance, RunCycleDistance, run);
-            float hz = Mathf.Min(speed / cycleDistance, 4.5f);
+            // The legs are short for the speed, so the keyed stride would make 5 to 7 steps per second. The cycle is played
+            // slower than the stride asks for: the feet slide a little on the ground, but the gait stays calm.
+            float cycleDistance = Mathf.Lerp(WalkCycleDistance * WalkSlide, RunCycleDistance * RunSlide, run);
+            float hz = Mathf.Min(speed / cycleDistance, 3.2f);
             gaitPhase = Mathf.Repeat(gaitPhase + hz * dt, 1f);
             idlePhase = Mathf.Repeat(idlePhase + dt / clipLength[0], 1f);
 
