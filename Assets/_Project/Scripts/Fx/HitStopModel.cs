@@ -11,6 +11,10 @@ namespace Dustline.Fx
         public float Remaining { get; private set; }
         public bool Active { get; private set; }
 
+        // The time scale a pause has to go back to: never the frozen one, which nobody would release anymore.
+        public static float AfterPause(float scaleBeforePause) =>
+            Mathf.Approximately(scaleBeforePause, FrozenScale) ? 1f : scaleBeforePause;
+
         // True if a new stop begins now (the caller sets the time scale), false if it was merged or refused.
         public bool Request(float seconds, float currentTimeScale)
         {

@@ -4,27 +4,39 @@ using UnityEngine.Rendering;
 
 namespace Dustline.CameraRig
 {
-    // Hides walls, roofs and props that sit between the camera and the player, so the player is never covered.
-    // Hidden walls and props still cast shadows, so the room keeps its look. Roofs vanish completely (no shadow either),
-    // otherwise the whole room below would stay dark. They come back shortly after the way is free.
+    // Keeps the player visible behind walls, roofs and props: whatever stands between the camera and the player turns
+    // see-through (Dustline/Ghost), and with it the whole set piece it belongs to, so a building never loses just one half.
     public class OcclusionFader : MonoBehaviour
     {
         const float RefreshSeconds = 1.0f;
         const float ReleaseDelay = 0.18f;
         const float MaxBlockerSize = 14f;
+        const float GhostOpacity = 0.22f;
+        const float FadeSpeed = 6f;
+
+        static readonly int FadeId = Shader.PropertyToID("_Fade");
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
 
         Transform target;
         Camera cam;
+        Material ghostTemplate;
         float nextRefresh;
         readonly List<Renderer> candidates = new List<Renderer>();
-        readonly Dictionary<Renderer, Hidden> hidden = new Dictionary<Renderer, Hidden>();
-        readonly List<Renderer> release = new List<Renderer>();
-        readonly List<Renderer> blockers = new List<Renderer>();
-        readonly HashSet<Renderer> wanted = new HashSet<Renderer>();
+        readonly Dictionary<Renderer, Transform> groupOf = new Dictionary<Renderer, Transform>();
+        readonly Dictionary<Transform, List<Renderer>> members = new Dictionary<Transform, List<Renderer>>();
+        readonly Dictionary<Transform, Faded> faded = new Dictionary<Transform, Faded>();
+        readonly Dictionary<Material, Material> ghosts = new Dictionary<Material, Material>();
+        readonly HashSet<Transform> blocking = new HashSet<Transform>();
+        readonly List<Transform> release = new List<Transform>();
+        MaterialPropertyBlock block;
 
-        struct Hidden
+        sealed class Faded
         {
-            public ShadowCastingMode mode;
+            public readonly List<Renderer> renderers = new List<Renderer>();
+            public readonly List<Material[]> materials = new List<Material[]>();
+            public readonly List<ShadowCastingMode> shadows = new List<ShadowCastingMode>();
+            public float opacity = 1f;
             public float lastBlocking;
         }
 
@@ -32,30 +44,42 @@ namespace Dustline.CameraRig
         {
             target = player;
             cam = GetComponent<Camera>();
+            ghostTemplate = Resources.Load<Material>("Fx/Ghost");
             Refresh();
         }
 
         void OnDisable()
         {
-            foreach (var pair in hidden)
-                if (pair.Key != null)
-                    Restore(pair.Key, pair.Value.mode);
-            hidden.Clear();
+            foreach (var pair in faded)
+                Restore(pair.Value);
+            faded.Clear();
+        }
+
+        void OnDestroy()
+        {
+            foreach (var pair in ghosts)
+                if (pair.Value != null)
+                    Destroy(pair.Value);
+            ghosts.Clear();
         }
 
         // Roof pieces (and their gables) of the buildings: "Deco_Roof*" / "Deco_Gable*".
         static bool IsRoof(string n) => n.StartsWith("Deco_Roof") || n.StartsWith("Deco_Gable");
 
-        static void Restore(Renderer r, ShadowCastingMode mode)
+        // The set piece a renderer belongs to: the child of a scene root it sits under ("Raid Props/Ruin").
+        static Transform GroupOf(Transform t)
         {
-            r.shadowCastingMode = mode;
-            r.forceRenderingOff = false;
+            while (t.parent != null && t.parent.parent != null)
+                t = t.parent;
+            return t;
         }
 
         void Refresh()
         {
             nextRefresh = Time.time + RefreshSeconds;
             candidates.Clear();
+            groupOf.Clear();
+            members.Clear();
             foreach (MeshRenderer r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
             {
                 if (r.GetComponentInParent<Dustline.Characters.CharacterVisual>() != null)
@@ -72,13 +96,19 @@ namespace Dustline.CameraRig
                 // merged scenery (grass, terrain) spans the whole level: as a blocker it would hide everything it touches
                 if (b.size.x > MaxBlockerSize || b.size.z > MaxBlockerSize)
                     continue;
+
                 candidates.Add(r);
+                Transform group = GroupOf(r.transform);
+                groupOf[r] = group;
+                if (!members.TryGetValue(group, out List<Renderer> list))
+                    members[group] = list = new List<Renderer>();
+                list.Add(r);
             }
         }
 
         void LateUpdate()
         {
-            if (target == null || cam == null)
+            if (target == null || cam == null || ghostTemplate == null)
                 return;
 
             if (Time.time >= nextRefresh)
@@ -89,69 +119,107 @@ namespace Dustline.CameraRig
             Vector3 center = target.position + Vector3.up * 0.9f;
             float now = Time.time;
 
-            blockers.Clear();
+            blocking.Clear();
             foreach (Renderer r in candidates)
             {
-                if (r == null || !r.enabled)
-                    continue;
-
-                if (Blocks(r.bounds, center, toCamera, right))
-                    blockers.Add(r);
+                if (r != null && r.enabled && Blocks(r.bounds, center, toCamera, right))
+                    blocking.Add(groupOf[r]);
             }
 
-            // windows, pegs and signs on a hidden wall go with it, so nothing floats in the air
-            wanted.Clear();
-            foreach (Renderer r in blockers)
-                wanted.Add(r);
-            foreach (Renderer r in candidates)
+            foreach (Transform group in blocking)
             {
-                if (r == null || !r.enabled || wanted.Contains(r))
+                if (group == null)
                     continue;
-
-                Bounds rb = r.bounds;
-                rb.Expand(0.05f);
-                foreach (Renderer blocker in blockers)
-                {
-                    if (blocker.bounds.Intersects(rb) && rb.center.y > 0.25f && IsAttachment(r.name))
-                    {
-                        wanted.Add(r);
-                        break;
-                    }
-                }
-            }
-
-            foreach (Renderer r in wanted)
-            {
-                if (!hidden.ContainsKey(r))
-                {
-                    hidden[r] = new Hidden { mode = r.shadowCastingMode, lastBlocking = now };
-                    if (IsRoof(r.name))
-                        r.forceRenderingOff = true;
-                    else
-                        r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-                }
-                else
-                {
-                    Hidden h = hidden[r];
-                    h.lastBlocking = now;
-                    hidden[r] = h;
-                }
+                if (!faded.TryGetValue(group, out Faded f))
+                    faded[group] = f = Ghost(members[group]);
+                f.lastBlocking = now;
             }
 
             release.Clear();
-            foreach (var pair in hidden)
-                if (pair.Key == null || now - pair.Value.lastBlocking > ReleaseDelay)
-                    release.Add(pair.Key);
-
-            foreach (Renderer r in release)
+            foreach (var pair in faded)
             {
-                if (r != null)
-                    Restore(r, hidden[r].mode);
-                hidden.Remove(r);
+                Faded f = pair.Value;
+                bool wanted = pair.Key != null && now - f.lastBlocking <= ReleaseDelay;
+                f.opacity = Mathf.MoveTowards(f.opacity, wanted ? GhostOpacity : 1f, FadeSpeed * Time.unscaledDeltaTime);
+                if (!wanted && f.opacity >= 1f)
+                    release.Add(pair.Key);
+                else
+                    Apply(f);
+            }
+
+            foreach (Transform group in release)
+            {
+                Restore(faded[group]);
+                faded.Remove(group);
             }
         }
 
-        static bool IsAttachment(string n) => n.StartsWith("Deco") || n.StartsWith("Prop") || n.StartsWith("Window") || n.StartsWith("Peg") || n.StartsWith("Sign") || n.StartsWith("Rack");
+        Faded Ghost(List<Renderer> renderers)
+        {
+            var f = new Faded();
+            foreach (Renderer r in renderers)
+            {
+                if (r == null)
+                    continue;
+
+                Material[] original = r.sharedMaterials;
+                var swapped = new Material[original.Length];
+                for (int i = 0; i < original.Length; i++)
+                    swapped[i] = GhostOf(original[i]);
+
+                f.renderers.Add(r);
+                f.materials.Add(original);
+                f.shadows.Add(r.shadowCastingMode);
+                r.sharedMaterials = swapped;
+                // a faded roof lets the light in, otherwise the room below stays dark
+                if (IsRoof(r.name))
+                    r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+
+            return f;
+        }
+
+        Material GhostOf(Material source)
+        {
+            if (source == null)
+                return ghostTemplate;
+            if (ghosts.TryGetValue(source, out Material ghost))
+                return ghost;
+
+            ghost = new Material(ghostTemplate) { name = source.name + " (ghost)" };
+            if (source.HasProperty(BaseColorId))
+                ghost.SetColor(BaseColorId, source.GetColor(BaseColorId));
+            if (source.HasProperty(BaseMapId))
+                ghost.SetTexture(BaseMapId, source.GetTexture(BaseMapId));
+            ghosts[source] = ghost;
+            return ghost;
+        }
+
+        void Apply(Faded f)
+        {
+            block ??= new MaterialPropertyBlock();
+            foreach (Renderer r in f.renderers)
+            {
+                if (r == null)
+                    continue;
+                r.GetPropertyBlock(block);
+                block.SetFloat(FadeId, f.opacity);
+                r.SetPropertyBlock(block);
+            }
+        }
+
+        static void Restore(Faded f)
+        {
+            for (int i = 0; i < f.renderers.Count; i++)
+            {
+                Renderer r = f.renderers[i];
+                if (r == null)
+                    continue;
+                r.sharedMaterials = f.materials[i];
+                r.shadowCastingMode = f.shadows[i];
+                r.SetPropertyBlock(null);
+            }
+        }
 
         // True if the line from the player towards the camera passes through the bounds (three lines side by side).
         static bool Blocks(Bounds bounds, Vector3 center, Vector3 toCamera, Vector3 right)

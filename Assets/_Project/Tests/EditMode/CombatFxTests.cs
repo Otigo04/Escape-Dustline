@@ -79,6 +79,14 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void HitStop_APauseInTheMiddle_GoesBackToNormalSpeed()
+        {
+            Assert.AreEqual(1f, HitStopModel.AfterPause(HitStopModel.FrozenScale));
+            Assert.AreEqual(1f, HitStopModel.AfterPause(1f));
+            Assert.AreEqual(0.5f, HitStopModel.AfterPause(0.5f));
+        }
+
+        [Test]
         public void HitStop_NeverTouchesAPauseOrSlowMotion()
         {
             var stop = new HitStopModel();

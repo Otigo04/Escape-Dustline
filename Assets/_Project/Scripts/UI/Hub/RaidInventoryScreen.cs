@@ -131,7 +131,8 @@ namespace Dustline.UI
                 return;
 
             paused = true;
-            pausedScale = Time.timeScale;
+            // opening the backpack during a hit stop must not keep the game in slow motion afterwards
+            pausedScale = Dustline.Fx.HitStopModel.AfterPause(Time.timeScale);
             Time.timeScale = 0f;
         }
 

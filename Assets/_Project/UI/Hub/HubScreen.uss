@@ -407,7 +407,7 @@
 .bag-icon { width: 96px; height: 96px; -unity-background-scale-mode: scale-to-fit; }
 .bag-badge { position: absolute; right: -6px; top: -6px; min-width: 46px; height: 46px; border-radius: 23px; background-color: rgb(236, 150, 52); border-width: 3px; border-color: rgb(255, 230, 170); color: rgb(40, 28, 16); font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-center; }
 .bag-button.alert { scale: 1.06 1.06; }
-.raid-toast { position: absolute; left: 0; right: 0; top: 190px; align-self: center; -unity-text-align: middle-center; font-size: 40px; -unity-font-style: bold; color: rgb(255, 238, 205); opacity: 0; }
+.raid-toast { position: absolute; left: 0; right: 0; top: 110px; align-self: center; -unity-text-align: middle-center; font-size: 40px; -unity-font-style: bold; color: rgb(255, 238, 205); opacity: 0; }
 .raid-toast.shown { opacity: 1; }
 
 .inv-header { flex-direction: row; align-items: center; margin-bottom: 14px; }
@@ -547,9 +547,10 @@
 .hud-hp-value { position: absolute; left: 118px; top: 2px; font-size: 46px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.6); margin: 0; padding: 0; }
 .hud-hp-armor { position: absolute; left: 300px; top: 18px; width: 236px; font-size: 24px; -unity-font-style: bold; color: rgb(150, 214, 255); -unity-text-align: middle-right; text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.6); margin: 0; padding: 0; }
 .hud-goal { position: absolute; left: 6px; top: 116px; padding: 8px 20px; border-radius: 14px; background-color: rgba(20, 23, 34, 0.7); border-left-width: 6px; border-left-color: rgb(242, 163, 58); font-size: 26px; color: rgb(238, 232, 214); }
-.hud-boss { position: absolute; left: 50%; top: 92px; width: 680px; margin-left: -340px; align-items: center; display: none; }
-.hud-boss-name { font-size: 34px; -unity-font-style: bold; color: rgb(255, 120, 90); text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.7); margin: 0; }
-.hud-boss-bar { width: 680px; height: 30px; }
+/* at the very top, between the health block on the left and the backpack button on the right */
+.hud-boss { position: absolute; left: 600px; right: 600px; top: 0; align-items: stretch; display: none; }
+.hud-boss-name { -unity-text-align: middle-center; font-size: 24px; -unity-font-style: bold; color: rgb(255, 120, 90); text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.7); margin: 0; }
+.hud-boss-bar { height: 20px; margin: 0 8px; }
 .hud-ammo { position: absolute; left: 50%; bottom: 0; width: 440px; margin-left: -220px; padding: 8px 22px 10px 22px; border-radius: 22px; background-color: rgba(20, 23, 34, 0.82); border-width: 3px; border-color: rgba(242, 201, 76, 0.45); }
 .hud-ammo:active { scale: 0.97 0.97; }
 .hud-ammo.empty { border-color: rgb(217, 83, 79); }

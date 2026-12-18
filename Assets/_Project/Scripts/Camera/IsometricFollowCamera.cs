@@ -27,6 +27,9 @@ namespace Dustline.CameraRig
                 weapon = target.GetComponentInParent<Dustline.Player.PlayerWeapon>();
             if (target != null)
                 offset = transform.position - target.position;
+            // whatever covers the player turns see-through
+            if (target != null && GetComponent<OcclusionFader>() == null)
+                gameObject.AddComponent<OcclusionFader>().Init(target);
         }
 
         void LateUpdate()

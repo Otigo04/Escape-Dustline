@@ -21,6 +21,7 @@ namespace Dustline.Player
         PlayerWeapon weapon;
         float verticalVelocity;
         Vector3 horizontalVelocity;
+        Vector3 lastSafePosition;
 
         // Input of an on-screen control that is not an Input System device (the hub's UI Toolkit stick).
         public Vector2 ExternalInput { get; set; }
@@ -51,11 +52,30 @@ namespace Dustline.Player
             move.AddBinding("<Gamepad>/leftStick");
         }
 
+        void Start() => lastSafePosition = transform.position;
+
         void OnEnable() => move.Enable();
 
         void OnDisable() => move.Disable();
 
         void OnDestroy() => move.Dispose();
+
+        // Last line of defence: whoever slips below the world comes back to where they last stood.
+        void LateUpdate()
+        {
+            if (transform.position.y < -3f)
+            {
+                controller.enabled = false;
+                transform.position = lastSafePosition;
+                controller.enabled = true;
+                verticalVelocity = 0f;
+                horizontalVelocity = Vector3.zero;
+            }
+            else if (controller.isGrounded && transform.position.y > 0f)
+            {
+                lastSafePosition = transform.position;
+            }
+        }
 
         void Update()
         {

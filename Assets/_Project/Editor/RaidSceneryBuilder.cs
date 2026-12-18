@@ -57,10 +57,39 @@ namespace Dustline.EditorTools
             }
 
             MarkExits(scene);
+            FenceTheMap(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log($"Raid scenery built, {colliders} colliders.");
+        }
+
+        const string BoundsName = "Raid Bounds";
+        const float HalfSize = 19.5f;   // the ground plane ends at 20 m, the painted terrain goes on to 27 m
+
+        // Invisible walls around the playable square and a thick floor, so nobody walks or gets pushed off the map.
+        static void FenceTheMap(Scene scene)
+        {
+            foreach (GameObject go in scene.GetRootGameObjects())
+                if (go.name == BoundsName)
+                    Object.DestroyImmediate(go);
+
+            var root = new GameObject(BoundsName);
+            SceneManager.MoveGameObjectToScene(root, scene);
+            AddBox(root, "Floor", new Vector3(0f, -1.02f, 0f), new Vector3(44f, 2f, 44f));
+            float middle = HalfSize + 0.5f;
+            AddBox(root, "Wall North", new Vector3(0f, 2f, middle), new Vector3(42f, 4f, 1f));
+            AddBox(root, "Wall South", new Vector3(0f, 2f, -middle), new Vector3(42f, 4f, 1f));
+            AddBox(root, "Wall East", new Vector3(middle, 2f, 0f), new Vector3(1f, 4f, 42f));
+            AddBox(root, "Wall West", new Vector3(-middle, 2f, 0f), new Vector3(1f, 4f, 42f));
+        }
+
+        static void AddBox(GameObject root, string name, Vector3 position, Vector3 size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root.transform, false);
+            go.transform.localPosition = position;
+            go.AddComponent<BoxCollider>().size = size;
         }
 
         // Every way out gets the green smoke flare instead of the flat disc.
