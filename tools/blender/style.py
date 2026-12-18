@@ -21,6 +21,8 @@ OVERRIDE = {
     "Mat_Orange": "#A9602F", "Mat_Brick": "#8A4F3B", "Mat_BrickDark": "#683A2D",
     "Mat_Concrete": "#8B887F", "Mat_Tile": "#7A776F", "Mat_TileDark": "#5E5C56",
     "Mat_Cloth": "#BCAE90", "Mat_Canvas": "#B09E75",
+    # Holz dunkler als die Erde des Bauplatzes (#9E7A54), sonst verschwinden Bänke und Kisten auf dem Boden
+    "Mat_Wood": "#6E4B2F", "Mat_WoodDark": "#44301F", "Mat_WoodLight": "#8E6A42",
     "Mat_Metal": "#7D7B76", "Mat_MetalDark": "#504D49", "Mat_Steel": "#6E8478",
 }
 
@@ -57,12 +59,17 @@ def finish(objects, seed=5):
             p.use_smooth = False
         if o.name.startswith("Floor") or JITTER <= 0:
             continue
+        # kleine Teile (Items, Griffe) bekommen weniger Versatz: höchstens 12 % ihrer kleinsten Abmessung
+        dims = sorted(o.dimensions)
+        jit = min(JITTER, 0.12 * dims[0]) if dims[0] > 0 else 0.0
+        if jit <= 0:
+            continue
         # gleicher Versatz für Vertices an derselben Stelle, damit keine Löcher entstehen
         cache = {}
         for v in me.vertices:
             key = (round(v.co.x, 4), round(v.co.y, 4), round(v.co.z, 4))
             if key not in cache:
-                cache[key] = (rng.uniform(-JITTER, JITTER), rng.uniform(-JITTER, JITTER), rng.uniform(-JITTER, JITTER))
+                cache[key] = (rng.uniform(-jit, jit), rng.uniform(-jit, jit), rng.uniform(-jit, jit))
             dx, dy, dz = cache[key]
             v.co.x += dx
             v.co.y += dy

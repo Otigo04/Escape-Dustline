@@ -63,9 +63,22 @@ namespace Dustline.Hub
             return new RectInt(x, z, s.Width, s.Depth);
         }
 
+        // Scenery props that stand on the plot (scene object "Hub Decor" in Base.unity: sandbags, lamps, crates, barrels, campfire).
+        // Their cells are obstacles as well, so the player cannot build into them. Keep in step with the scene.
+        public static readonly RectInt[] DecorAreas =
+        {
+            new RectInt(9, 26, 3, 5),    // left of the raid gate
+            new RectInt(20, 26, 3, 5),   // right of the raid gate
+            new RectInt(2, 20, 2, 4),    // left of the quartermaster
+            new RectInt(9, 20, 2, 4),    // right of the quartermaster
+            new RectInt(29, 20, 2, 4),   // right of the tailor
+            new RectInt(22, 21, 2, 3),   // left of the tailor
+            new RectInt(20, 15, 4, 4),   // camp fire with benches
+        };
+
         static List<RectInt> BuildObstacles()
         {
-            var list = new List<RectInt>();
+            var list = new List<RectInt>(DecorAreas);
             foreach (Structure s in Structures)
             {
                 RectInt r = FootprintOf(s);
