@@ -80,8 +80,9 @@ namespace Dustline.CameraRig
                 sun.color = new Color(1f, 0.86f, 0.66f);
                 sun.intensity = 1.5f;
                 sun.shadowStrength = 1f;
-                // low sun from the upper right: long shadows fall to the lower left of the screen (camera yaw 45)
-                sun.transform.rotation = Quaternion.Euler(48f, 285f, 0f);
+                // low sun from the left: shadows fall to the right of the screen, away from the cut-away rooms.
+                // (The back walls stand on the far side, so a sun behind them would put every room in shadow.)
+                sun.transform.rotation = Quaternion.Euler(50f, 100f, 0f);
             }
 
             RenderSettings.ambientMode = AmbientMode.Trilight;

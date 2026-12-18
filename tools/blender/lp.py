@@ -12,6 +12,7 @@ import bpy
 import bmesh
 import math
 from mathutils import Vector
+import style  # Stilschalter (tools/blender/style.py); bleibt beim Neuladen von lp erhalten
 
 _mats = {}
 
@@ -39,6 +40,7 @@ def mat(name, hex_value, rough=0.75, metal=0.0):
     key = name
     if key in _mats:
         return _mats[key]
+    hex_value = style.color(name, hex_value)
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
     bsdf = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
@@ -167,6 +169,7 @@ def puff(obj, d=0.008):
 
 def export_fbx(path, objects):
     """Exportiert die Objekte (mit Kindern) als FBX für Unity."""
+    style.finish(objects)
     for o in objects:
         for d in [o] + list(descendants(o)):
             if d.name.startswith(PUFF_PREFIXES):
@@ -184,7 +187,7 @@ def export_fbx(path, objects):
         bake_space_transform=False,
         axis_forward='-Z', axis_up='Y',
         add_leaf_bones=False,
-        mesh_smooth_type='EDGE',
+        mesh_smooth_type='FACE' if style.ACTIVE else 'EDGE',
         path_mode='STRIP',
     )
 
