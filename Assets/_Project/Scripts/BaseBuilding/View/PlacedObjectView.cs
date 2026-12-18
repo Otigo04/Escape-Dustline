@@ -70,8 +70,8 @@ namespace Dustline.BaseBuilding.View
             label = labelObject.AddComponent<TextMesh>();
             label.text = definition.DisplayName;
             label.font = font;
-            label.fontSize = 64;
-            label.characterSize = 0.075f;
+            label.fontSize = 128; // rasterized at double size, scaled down by characterSize: crisp when zoomed in
+            label.characterSize = 0.0375f;
             label.anchor = TextAnchor.MiddleCenter;
             label.alignment = TextAlignment.Center;
             label.color = Color.white;

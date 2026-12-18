@@ -47,21 +47,32 @@ namespace Dustline.Hub
             return npc;
         }
 
+        // Name above the head. The glyphs are rasterized at double size and scaled down (crisp when the camera is zoomed in),
+        // and a dark copy behind the text keeps it readable on bright roofs and awnings.
         void CreateNameTag(string text, Font font)
         {
             var tag = new GameObject("Name Tag");
             tag.transform.SetParent(transform, false);
-            tag.transform.localPosition = new Vector3(0f, 2.05f, 0f);
-            var mesh = tag.AddComponent<TextMesh>();
+            tag.transform.localPosition = new Vector3(0f, 2.2f, 0f);
+            AddTagText(tag.transform, "Shadow", text, font, new Color(0.05f, 0.04f, 0.03f, 0.9f), new Vector3(0.02f, -0.02f, 0.01f));
+            AddTagText(tag.transform, "Text", text, font, new Color(1f, 0.95f, 0.8f), Vector3.zero);
+            nameTag = tag.transform;
+        }
+
+        static void AddTagText(Transform parent, string objectName, string text, Font font, Color color, Vector3 offset)
+        {
+            var go = new GameObject(objectName);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = offset;
+            var mesh = go.AddComponent<TextMesh>();
             mesh.text = text;
             mesh.font = font;
-            mesh.fontSize = 48;
-            mesh.characterSize = 0.07f;
+            mesh.fontSize = 96;
+            mesh.characterSize = 0.035f;
             mesh.anchor = TextAnchor.MiddleCenter;
             mesh.alignment = TextAlignment.Center;
-            mesh.color = new Color(1f, 0.95f, 0.8f);
-            tag.GetComponent<MeshRenderer>().sharedMaterial = font.material;
-            nameTag = tag.transform;
+            mesh.color = color;
+            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
         }
 
         Transform nameTag;

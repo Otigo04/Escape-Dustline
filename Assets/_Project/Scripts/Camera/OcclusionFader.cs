@@ -11,6 +11,7 @@ namespace Dustline.CameraRig
     {
         const float RefreshSeconds = 1.0f;
         const float ReleaseDelay = 0.18f;
+        const float MaxBlockerSize = 14f;
 
         Transform target;
         Camera cam;
@@ -67,6 +68,9 @@ namespace Dustline.CameraRig
                 if (b.size.y < 0.35f && b.max.y < 1.2f)
                     continue;
                 if (r.name.StartsWith("Floor") || r.name.StartsWith("Ground"))
+                    continue;
+                // merged scenery (grass, terrain) spans the whole level: as a blocker it would hide everything it touches
+                if (b.size.x > MaxBlockerSize || b.size.z > MaxBlockerSize)
                     continue;
                 candidates.Add(r);
             }
