@@ -70,12 +70,17 @@ namespace Dustline.BaseBuilding.View
             if (layout != null)
                 layout.Changed -= Sync;
 
-            if (gridTexture != null)
-                Destroy(gridTexture);
-            if (flatTexture != null)
-                Destroy(flatTexture);
+            // the ground textures are project assets (Resources); only a generated fallback belongs to this object
+            DestroyIfGenerated(gridTexture);
+            DestroyIfGenerated(flatTexture);
             if (plotInstance != null)
                 Destroy(plotInstance);
+        }
+
+        static void DestroyIfGenerated(Texture2D texture)
+        {
+            if (texture != null && texture.name.EndsWith("(fallback)"))
+                Destroy(texture);
         }
 
         void LateUpdate()
@@ -120,13 +125,14 @@ namespace Dustline.BaseBuilding.View
 
         void BuildGround()
         {
-            // Large dark ground around the plot so the camera never looks into the void.
-            CreateQuad("Surroundings", surroundingMaterial, new Vector3(layout.Width * 0.5f, -0.02f, layout.Depth * 0.5f), 160f, 160f);
+            // Large dark ground around the plot so the camera never looks into the void (the modelled scenery replaces it).
+            if (!BaseEnvironment.Exists())
+                CreateQuad("Surroundings", surroundingMaterial, new Vector3(layout.Width * 0.5f, -0.02f, layout.Depth * 0.5f), 160f, 160f);
 
             // The plot itself: one repeating texture with a border line, so every cell shows as a square.
             gridTexture = CreateGridTexture(true);
             flatTexture = CreateGridTexture(false);
-            plotInstance = new Material(plotMaterial) { mainTexture = gridVisible ? gridTexture : flatTexture, mainTextureScale = new Vector2(layout.Width, layout.Depth) };
+            plotInstance = new Material(plotMaterial) { mainTexture = gridVisible ? gridTexture : flatTexture, mainTextureScale = new Vector2(layout.Width / (float)TileCells, layout.Depth / (float)TileCells) };
 
             // Something to stand on: the walking player and the characters need a collider.
             var ground = new GameObject("Ground Collider");
@@ -148,33 +154,21 @@ namespace Dustline.BaseBuilding.View
             quad.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
+        // One tile covers TileCells x TileCells cells (1 cell = 1 m). The earth textures are baked in the editor
+        // (Dustline > Build Base Ground Textures, Resources/Textures/BaseGround*.png), so nothing is generated at runtime.
+        const int TileCells = 8;
+
         static Texture2D CreateGridTexture(bool withLines)
         {
-            const int size = 64;
-            const int line = 2;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
-            {
-                name = "Base Grid",
-                wrapMode = TextureWrapMode.Repeat,
-                filterMode = FilterMode.Bilinear,
-                anisoLevel = 4
-            };
+            var texture = Resources.Load<Texture2D>(withLines ? "Textures/BaseGround_Grid" : "Textures/BaseGround_Flat");
+            if (texture != null)
+                return texture;
 
-            var fill = new Color(0.78f, 0.74f, 0.64f);
-            var border = new Color(0.66f, 0.62f, 0.53f);
-            var pixels = new Color[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    bool onLine = withLines && (x < line || y < line);
-                    pixels[y * size + x] = onLine ? border : fill;
-                }
-            }
-
-            texture.SetPixels(pixels);
-            texture.Apply(true);
-            return texture;
+            // fallback when the baked textures are missing: one flat earth color
+            var fallback = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "Base Ground (fallback)", wrapMode = TextureWrapMode.Repeat };
+            fallback.SetPixels(new[] { new Color(0.62f, 0.48f, 0.33f), new Color(0.62f, 0.48f, 0.33f), new Color(0.62f, 0.48f, 0.33f), new Color(0.62f, 0.48f, 0.33f) });
+            fallback.Apply(false);
+            return fallback;
         }
     }
 }

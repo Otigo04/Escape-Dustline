@@ -172,7 +172,7 @@ namespace Dustline.Hub
         // A few trees outside the fence, so the hub does not end in the void.
         void BuildTrees(Transform parent)
         {
-            if (config.Tree == null)
+            if (config.Tree == null || BaseEnvironment.Exists())
                 return;
 
             float w = state.Layout.Width;

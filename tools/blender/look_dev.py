@@ -28,9 +28,9 @@ rng = random.Random(7)
 
 # ---------------- Palette ----------------
 P = {
-    "grass_a": "#587432", "grass_b": "#486028", "grass_c": "#66823A",
+    "grass_a": "#6C8C3A", "grass_b": "#58742F", "grass_c": "#7C9E46",
     "dirt_a": "#9C7550", "dirt_b": "#876444",
-    "tuft_a": "#7A9C3E", "tuft_b": "#5E7F30",
+    "tuft_a": "#98BC4C", "tuft_b": "#789C3C",
     "pine_dark": "#40693A", "pine_mid": "#58853F", "pine_light": "#7FA84B",
     "bark": "#5A3F2B",
     "rock": "#7C7B74", "rock_dark": "#5F5E5A",
@@ -80,7 +80,7 @@ def dist_to_path(x, y):
     return best
 
 
-def make_ground(half=22.0, seg=56, amp=1.0, patches=((-7.0, 6.5, 2.3),)):
+def make_ground(half=22.0, seg=56, amp=1.0, patches=((-7.0, 6.5, 2.3),), flat_rect=None):
     """amp skaliert die Geländehöhe (für das Spiel flach halten), patches = Erdflecken (x, y, Radius)."""
     bm = bmesh.new()
     bmesh.ops.create_grid(bm, x_segments=seg, y_segments=seg, size=1.0)
@@ -99,6 +99,12 @@ def make_ground(half=22.0, seg=56, amp=1.0, patches=((-7.0, 6.5, 2.3),)):
         h *= amp
         d = dist_to_path(v.co.x, v.co.y)
         h -= max(0.0, 1.0 - d / 2.4) * 0.10 * amp  # Weg liegt leicht tiefer
+        if flat_rect:
+            # flat_rect = (x0, x1, y0, y1, margin): innen leicht unter 0, außen weich ins Gelände übergehend
+            x0, x1, y0, y1, mg = flat_rect
+            dd = math.hypot(max(x0 - v.co.x, 0.0, v.co.x - x1), max(y0 - v.co.y, 0.0, v.co.y - y1))
+            t = max(0.0, min(1.0, dd / mg))
+            h = h * t + (-0.06) * (1.0 - t)
         v.co.z = h
     # Quads in Dreiecke teilen: grobe, kristalline Facetten
     bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='LONG_EDGE', ngon_method='BEAUTY')
@@ -144,7 +150,7 @@ def tuft_mesh(name, height, blades, material):
     return mesh_object(name, bm, material)
 
 
-def scatter_tufts(count, area=19.0, height_scale=1.0, min_path=1.9):
+def scatter_tufts(count, area=19.0, height_scale=1.0, min_path=1.9, exclude=None, center=(0.0, 0.0)):
     m_a = mat("Mat_Tuft_A", P["tuft_a"], 0.9)
     m_b = mat("Mat_Tuft_B", P["tuft_b"], 0.9)
     protos = [tuft_mesh("Tuft_A", 0.62, 7, m_a), tuft_mesh("Tuft_B", 0.46, 6, m_b), tuft_mesh("Tuft_C", 0.78, 8, m_a)]
@@ -160,8 +166,10 @@ def scatter_tufts(count, area=19.0, height_scale=1.0, min_path=1.9):
     tries = 0
     while placed < count and tries < count * 6:
         tries += 1
-        x, y = rng.uniform(-area, area), rng.uniform(-area, area)
+        x, y = center[0] + rng.uniform(-area, area), center[1] + rng.uniform(-area, area)
         if dist_to_path(x, y) < min_path:
+            continue
+        if exclude and exclude[0] <= x <= exclude[1] and exclude[2] <= y <= exclude[3]:
             continue
         # dichtere Gruppen statt gleichmäßiger Verteilung
         if noise.noise(Vector((x * 0.28, y * 0.28, 11.0))) < -0.25:
