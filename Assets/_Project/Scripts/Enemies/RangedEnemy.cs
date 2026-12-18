@@ -1,4 +1,6 @@
+using Dustline.Characters;
 using Dustline.Combat;
+using Dustline.Fx;
 using UnityEngine;
 
 namespace Dustline.Enemies
@@ -19,6 +21,7 @@ namespace Dustline.Enemies
         CharacterController controller;
         Health health;
         HitFlash flash;
+        EnemyAvatar avatar;
 
         Health target;
         float nextTargetSearch;
@@ -34,11 +37,14 @@ namespace Dustline.Enemies
 
         public bool IsEngaged => engaged;
 
+        Transform MuzzleTransform => avatar != null && avatar.Visual != null ? avatar.Visual.Muzzle : null;
+
         void Awake()
         {
             controller = GetComponent<CharacterController>();
             health = GetComponent<Health>();
             flash = GetComponent<HitFlash>();
+            avatar = GetComponent<EnemyAvatar>();
 
             if (definition != null)
                 health.Configure(Team.Enemy, definition.MaxHealth);
@@ -120,6 +126,7 @@ namespace Dustline.Enemies
                 windupEnd = Time.time + definition.WindupSeconds;
                 if (flash != null)
                     flash.Flash(telegraphColor, definition.WindupSeconds);
+                CombatFx.Telegraph(MuzzleTransform, definition.WindupSeconds);
             }
         }
 
@@ -159,7 +166,12 @@ namespace Dustline.Enemies
             if (target == null || target.IsDead)
                 return;
 
-            Vector3 toTarget = target.transform.position - transform.position;
+            Transform muzzle = MuzzleTransform;
+            Vector3 flat = (target.transform.position - transform.position).normalized;
+            Vector3 origin = muzzle != null ? muzzle.position : transform.position + Vector3.up * muzzleHeight + flat * muzzleForward;
+
+            // from the gun towards the player, so a gun held to the side still points at the target
+            Vector3 toTarget = target.transform.position - origin;
             toTarget.y = 0f;
             if (toTarget.sqrMagnitude < 0.0001f)
                 return;
@@ -168,8 +180,8 @@ namespace Dustline.Enemies
             float spread = Random.Range(-weapon.SpreadDegrees, weapon.SpreadDegrees) * 0.5f;
             direction = Quaternion.AngleAxis(spread, Vector3.up) * direction;
 
-            Vector3 origin = transform.position + Vector3.up * muzzleHeight + direction * muzzleForward;
             Projectile.Spawn(weapon, Team.Enemy, origin, direction, gameObject);
+            CombatFx.Muzzle(origin, direction, Team.Enemy, weapon);
         }
 
         Health FindPlayer()

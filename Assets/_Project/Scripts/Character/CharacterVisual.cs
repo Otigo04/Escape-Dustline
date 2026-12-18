@@ -69,6 +69,9 @@ namespace Dustline.Characters
 
         public Transform HandHold => handHold;
 
+        // The tip of the barrel of the weapon in the hand (empty "MuzzlePoint" in the weapon model), null without a weapon.
+        public Transform Muzzle { get; private set; }
+
         // Instantiates the character model below parent and returns the component.
         public static CharacterVisual Create(GameObject characterModel, Transform parent)
         {
@@ -313,11 +316,21 @@ namespace Dustline.Characters
             if (weaponInstance != null)
                 Destroy(weaponInstance);
             weaponInstance = null;
+            Muzzle = null;
 
             if (weaponModel == null || handHold == null)
                 return;
 
             weaponInstance = Instantiate(weaponModel, handHold);
+            foreach (Transform t in weaponInstance.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "MuzzlePoint")
+                {
+                    Muzzle = t;
+                    break;
+                }
+            }
+
             Quaternion modelRotation = weaponInstance.transform.localRotation;
             weaponInstance.transform.localPosition = Vector3.zero;
             // In the bind pose the arm hangs down, so the gun points down along the arm. The animation raises the arm and the gun with it.

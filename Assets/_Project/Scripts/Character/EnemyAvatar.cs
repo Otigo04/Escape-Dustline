@@ -19,6 +19,8 @@ namespace Dustline.Characters
         CharacterVisual visual;
         Health health;
 
+        public CharacterVisual Visual => visual;
+
         void Awake()
         {
             controller = GetComponent<CharacterController>();

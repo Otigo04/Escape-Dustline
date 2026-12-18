@@ -1,3 +1,4 @@
+using Dustline.Fx;
 using UnityEngine;
 
 namespace Dustline.Combat
@@ -17,6 +18,7 @@ namespace Dustline.Combat
         float remainingDistance;
         Vector3 direction;
         GameObject source;
+        TracerVisual tracer;
         bool launched;
 
         // Creates a projectile for the weapon. Returns null if the weapon has no projectile prefab.
@@ -39,6 +41,8 @@ namespace Dustline.Combat
             remainingDistance = maxDistance;
             source = shooter;
             launched = true;
+            CombatFx.AttachTracer(this, ownerTeam, hitDamage, travelSpeed, travelDirection);
+            tracer = GetComponent<TracerVisual>();
         }
 
         void Update()
@@ -49,7 +53,7 @@ namespace Dustline.Combat
             float step = Mathf.Min(speed * Time.deltaTime, remainingDistance);
             if (step <= 0f)
             {
-                Destroy(gameObject);
+                End();
                 return;
             }
 
@@ -77,17 +81,31 @@ namespace Dustline.Combat
 
             if (nearestIndex >= 0)
             {
+                RaycastHit hit = hitBuffer[nearestIndex];
+                bool applied = false;
                 if (nearestHealth != null)
-                    nearestHealth.TakeDamage(new DamageInfo(damage, team, hitBuffer[nearestIndex].point, source));
+                    applied = nearestHealth.TakeDamage(new DamageInfo(damage, team, hit.point, source));
 
-                Destroy(gameObject);
+                // The effects need the result: damaged (numbers, shove), killed (burst), or ignored (a dodge: sparks only).
+                CombatFx.Impact(hit.point, hit.normal, direction, team, damage, applied ? nearestHealth : null, applied && nearestHealth.IsDead);
+                transform.position = origin + direction * hit.distance;
+                End();
                 return;
             }
 
             transform.position = origin + direction * step;
             remainingDistance -= step;
             if (remainingDistance <= 0f)
-                Destroy(gameObject);
+                End();
+        }
+
+        // Removes the bullet; its trail stays behind for a moment and fades.
+        void End()
+        {
+            launched = false;
+            if (tracer != null)
+                tracer.Detach();
+            Destroy(gameObject);
         }
     }
 }

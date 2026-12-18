@@ -42,7 +42,24 @@ def torus(name, major, minor, loc, material, parent, rot=(0, 0, 0), segs=20, min
     return lp._finish(o, material, 0, 1)
 
 
+GUNS = ("scrap_pistol", "dust_revolver", "rattler_smg", "hunting_rifle", "dustline_ar")
+
+
+def add_muzzle_point(root):
+    """Leeres Objekt "MuzzlePoint" an der Laufspitze (Lauf zeigt nach -Y): Unity setzt dort Mündungsfeuer und Geschoss an.
+    Position: kleinstes Y aller Teile, Höhe und Breite vom Teil "Barrel"."""
+    from mathutils import Vector
+    parts = [o for o in lp.descendants(root) if o.type == 'MESH']
+    min_y = min((o.matrix_world @ Vector(c)).y for o in parts for c in o.bound_box)
+    barrel = next((o for o in parts if o.name.startswith("Barrel")), None)
+    z = barrel.matrix_world.translation.z if barrel else 0.09
+    x = barrel.matrix_world.translation.x if barrel else 0.0
+    empty("MuzzlePoint", (x, min_y - 0.01, z), root)
+
+
 def finish(item_id, root):
+    if item_id in GUNS:
+        add_muzzle_point(root)
     lp.export_fbx(os.path.join(OUT, item_id + ".fbx"), [root])
 
 

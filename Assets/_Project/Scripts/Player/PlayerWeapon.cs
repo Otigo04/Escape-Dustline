@@ -1,5 +1,7 @@
 using System;
+using Dustline.Characters;
 using Dustline.Combat;
+using Dustline.Fx;
 using Dustline.Save;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -15,6 +17,9 @@ namespace Dustline.Player
     public class PlayerWeapon : MonoBehaviour
     {
         const float AimDeadzone = 0.25f;
+        // Distance (m) ahead on the aim line that the shot converges on. The gun sits beside the body, so without this the bullet
+        // would fly parallel to the aim line and miss what the aim line points at.
+        const float AimConvergence = 9f;
 
         [SerializeField] WeaponDefinition weapon;
         [SerializeField] float muzzleHeight = 0.3f;
@@ -24,6 +29,7 @@ namespace Dustline.Player
 
         Health health;
         DodgeAbility dodge;
+        PlayerAvatar avatar;
         InputAction aim;
         Camera viewCamera;
         Transform aimLine;
@@ -44,6 +50,7 @@ namespace Dustline.Player
         {
             health = GetComponent<Health>();
             dodge = GetComponent<DodgeAbility>();
+            avatar = GetComponent<PlayerAvatar>();
 
             aim = new InputAction("Aim", InputActionType.Value);
             aim.AddBinding("<Gamepad>/rightStick");
@@ -150,11 +157,25 @@ namespace Dustline.Player
 
         void Fire(Vector3 direction)
         {
-            float spread = UnityEngine.Random.Range(-weapon.SpreadDegrees, weapon.SpreadDegrees) * 0.5f;
-            Vector3 shot = Quaternion.AngleAxis(spread, Vector3.up) * direction;
-
             Vector3 origin = transform.position + Vector3.up * muzzleHeight + direction * muzzleForward;
+            Vector3 aimed = direction;
+
+            // the real muzzle of the weapon in the hand, if the model has one
+            Transform muzzle = avatar != null && avatar.Visual != null ? avatar.Visual.Muzzle : null;
+            if (muzzle != null)
+            {
+                origin = muzzle.position;
+                Vector3 toAimPoint = transform.position + direction * AimConvergence - origin;
+                toAimPoint.y = 0f;
+                if (toAimPoint.sqrMagnitude > 0.01f)
+                    aimed = toAimPoint.normalized;
+            }
+
+            float spread = UnityEngine.Random.Range(-weapon.SpreadDegrees, weapon.SpreadDegrees) * 0.5f;
+            Vector3 shot = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
+
             Projectile.Spawn(weapon, health.Team, origin, shot, gameObject);
+            CombatFx.Muzzle(origin, shot, health.Team, weapon);
             Fired?.Invoke();
         }
 
