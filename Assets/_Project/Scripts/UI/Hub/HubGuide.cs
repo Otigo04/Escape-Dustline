@@ -1,56 +1,65 @@
 using Dustline.BaseBuilding;
 using Dustline.BaseBuilding.View;
+using Dustline.Fx;
 using Dustline.Hub;
+using Dustline.Loot;
 using Dustline.Save;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The first steps in the base: the story of the arrival, how to spend a skill point, and building the Storage.
-    // Ticked by HubScreen.
+    // The guided camp: Mara's story, how to spend a skill point, and then building the camp up one step at a time,
+    // with arrows to where to go and what to tap. The rules are in CampScript. Ticked by HubScreen.
     public class HubGuide
     {
-        const string FirstBuilding = "storage";
+        const string ArrivalText =
+            "You made it. Sit down, breathe. That tent is yours, and it is all there is left: raiders took the rest. " +
+            "We build this camp again, piece by piece. Start with a Storage, I still have the wood for it.";
 
         readonly GameState state;
         readonly ModalHost modal;
         readonly VisualElement root;
-        readonly VisualElement banner;
-        readonly Label text;
-        readonly GuidePointer pointer;
+        readonly PlaceableCatalog catalog;
+        readonly GuideBanner banner;
+        readonly GuidePointer pointer, edge;
+        GuideMarkers markers;
+
+        // the window of the current step was open
+        bool visited;
+        int craftedBefore;
+        CampStep? shown;
 
         public HubGuide(GameState state, ModalHost modal, VisualElement root)
         {
             this.state = state;
             this.modal = modal;
             this.root = root;
+            catalog = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
 
-            banner = UiKit.Div("guide-banner", "hub");
-            banner.pickingMode = PickingMode.Ignore;
-            text = UiKit.Text("", "guide-text");
-            banner.Add(text);
-            banner.style.display = DisplayStyle.None;
+            banner = new GuideBanner();
+            banner.AddToClassList("hub");
             root.Add(banner);
+            // below the windows and their dimmed background
+            banner.SendToBack();
+
             pointer = new GuidePointer();
+            edge = new GuidePointer();
             root.Add(pointer);
+            root.Add(edge);
         }
 
-        bool StorageBuilt => state.Layout.OwnedCount(FirstBuilding) > 0 || state.Layout.PlacedCount(FirstBuilding) > 0;
+        bool Built(string id) => state.Layout.OwnedCount(id) > 0 || state.Layout.PlacedCount(id) > 0;
 
-        // an older save arrives with buildings already standing, so Mara says something else then
-        string ArrivalText => CampHasBuildings
-            ? "You made it. Sit down, breathe. The camp kept your buildings safe while you were gone. " +
-              "Every building brings new faces, and the Shop has new things for you."
-            : "You made it. Sit down, breathe. Not much to see, I know: raiders took everything but the gate and the fire. " +
-              "Stay and help me build this camp again. Every building brings new faces.";
+        string NameOf(string id) => catalog != null && catalog.TryGetDefinition(id, out PlaceableDefinition d) ? d.DisplayName : id;
 
-        bool CampHasBuildings => StorageBuilt || state.Layout.OwnedCount("container") > 0 ||
-            state.Layout.OwnedCount("weapon_forge") > 0 || state.Layout.OwnedCount("armor_forge") > 0;
-
-        public void Tick(HubMode mode, BasePlacementController placement, VisualElement shopButton, VisualElement confirmButton)
+        public void Tick(HubController hub, BasePlacementController placement, VisualElement shopButton, BuildHud build,
+            VisualElement interactButton)
         {
             pointer.Hide();
-            banner.style.display = DisplayStyle.None;
+            edge.Hide();
+            markers?.Hide();
+            banner.Hide();
 
             if (!state.ArrivalSeen)
             {
@@ -63,42 +72,279 @@ namespace Dustline.UI
             if (modal.Current is ProfileWindow)
             {
                 VisualElement plus = root.Q(className: "skill-plus");
-                if (plus != null)
-                    Say("Pick a skill and tap +", plus);
+                bool spend = plus != null && state.FreeSkillPoints > 0;
+                modal.SetHint(spend ? "Pick a skill and tap +" : null);
+                if (spend)
+                    pointer.PointAt(plus);
                 return;
             }
 
-            if (state.FreeSkillPoints > 0 && !state.SkillTipSeen && !modal.IsOpen && mode == HubMode.Explore)
+            if (state.FreeSkillPoints > 0 && !state.SkillTipSeen && !modal.IsOpen && hub.Mode == HubMode.Explore)
             {
                 state.MarkSkillTipSeen();
                 modal.Open(new ProfileWindow(skillsFirst: true));
                 return;
             }
 
-            if (StorageBuilt)
-                return;
+            var step = (CampStep)Mathf.Clamp(state.CampStep, 0, (int)CampStep.Done);
+            if (shown != step)
+                Enter(step);
 
-            if (modal.Current is ShopWindow)
-                Say("Build the Storage", root.Q("shop-" + FirstBuilding));
-            else if (modal.IsOpen)
-                return;
-            else if (mode == HubMode.Build)
+            CampStep next = CampScript.Advance(step, Built, Did(step));
+            if (next != step)
             {
-                if (placement.Pending != null)
-                    Say("Drag it where you like, then tap OK", confirmButton);
-                else
-                    Say("Open the Shop", null);
+                step = next;
+                state.SetCampStep((int)step);
+                Enter(step);
             }
-            else
-                Say("Open the Shop and build your first building: the Storage", shopButton);
+
+            // Mara explains every new step once, in the camp and not on top of another window
+            if (state.CampTold <= (int)step && !modal.IsOpen && hub.Mode == HubMode.Explore)
+            {
+                state.SetCampTold((int)step + 1);
+                Tell(step);
+                return;
+            }
+
+            if (step != CampStep.Done)
+                Show(step, hub, placement, shopButton, build, interactButton);
         }
 
-        void Say(string message, VisualElement target)
+        void Enter(CampStep step)
         {
-            text.text = message;
-            banner.style.display = DisplayStyle.Flex;
-            banner.BringToFront();
-            pointer.PointAt(target);
+            shown = step;
+            visited = false;
+            craftedBefore = state.CraftedCount;
+        }
+
+        // Whether the player just did what the current step asks for (build steps are read from the layout).
+        bool Did(CampStep step)
+        {
+            switch (step)
+            {
+                case CampStep.OpenStorage: return Visited(modal.Current is StorageWindow);
+                case CampStep.OpenLocker: return Visited(modal.Current is EquipmentWindow);
+                case CampStep.Trade: return Visited(modal.Current is TraderWindow);
+                case CampStep.Craft: return state.CraftedCount > craftedBefore && !modal.IsOpen;
+                case CampStep.Raid: return modal.Current is RaidWindow;
+                default: return false;
+            }
+        }
+
+        // Done once the window has been opened and closed again.
+        bool Visited(bool open)
+        {
+            visited |= open;
+            return visited && !modal.IsOpen;
+        }
+
+        // ----- Dialogs -----
+
+        void Tell(CampStep step)
+        {
+            string speaker = "Mara (Camp Elder)";
+            string title, text;
+            switch (step)
+            {
+                case CampStep.OpenStorage:
+                    title = "Four walls and a lock";
+                    text = "Look at that. Walk over and open it: everything you bring back from a raid is kept in there.";
+                    break;
+                case CampStep.WeaponForge:
+                    title = "Bullets are life";
+                    text = "Next we need a Weapon Forge. Without it you will run dry out there. Build it from the Shop, " +
+                           "I scraped some coins together for you.";
+                    break;
+                case CampStep.Craft:
+                    title = "Fire up the forge";
+                    text = "The forge is hot. Walk over and craft a box of pistol ammo. If you are short on metal or scrap, " +
+                           "I put some in your storage.";
+                    break;
+                case CampStep.ArmorForge:
+                    title = "Stay in one piece";
+                    text = "Bullets fly both ways. Build an Armor Forge, so a vest can stop them instead of your ribs.";
+                    break;
+                case CampStep.Locker:
+                    title = "Your own corner";
+                    text = "Gear lying in the sand gets stolen. Build a Locker for it.";
+                    break;
+                case CampStep.OpenLocker:
+                    title = "Dress for the dust";
+                    text = "Open the Locker and check what you are wearing. What you wear goes with you on the raid.";
+                    break;
+                case CampStep.TraderPost:
+                    title = "Word travels";
+                    text = "A trader I know is looking for a safe spot. Build a Trader Post and they will come.";
+                    break;
+                case CampStep.Trade:
+                    speaker = "Quartermaster";
+                    title = "A new neighbour";
+                    text = "Nice spot. You bring me junk, I pay coins. You need supplies, I have them. Come and have a look.";
+                    break;
+                case CampStep.Raid:
+                    title = "Back into the dust";
+                    text = "You are set. The signpost at the far end is your way out. Walk there, loot what you can, " +
+                           "and leave through the green smoke to keep it.";
+                    break;
+                case CampStep.Done:
+                    title = "A real camp";
+                    text = "That is a camp again. Build more, craft better and do not die out there. " +
+                           "And if you fancy a new outfit, there is a Tailor Tent in the Shop.";
+                    break;
+                default:
+                    return;
+            }
+
+            Supply(step);
+            modal.Open(new StoryWindow(title, speaker, text, "Got it"));
+        }
+
+        // Nobody gets stuck: Mara tops up what the step needs.
+        void Supply(CampStep step)
+        {
+            string building = CampScript.BuildingFor(step);
+            if (building != null && !Built(building) && catalog != null && catalog.TryGetDefinition(building, out PlaceableDefinition definition))
+                TopUpCoins(definition.CoinCost);
+
+            if (step != CampStep.Craft)
+                return;
+
+            var items = Resources.Load<ItemCatalog>("ItemCatalog");
+            TopUp(items, "metal", 1);
+            TopUp(items, "scrap", 2);
+            TopUpCoins(10);
+        }
+
+        void TopUpCoins(int wanted)
+        {
+            if (state.Wallet.Coins < wanted)
+                state.Wallet.Add(Economy.Currency.Coins, wanted - state.Wallet.Coins);
+        }
+
+        void TopUp(ItemCatalog items, string id, int wanted)
+        {
+            if (items != null && items.TryGet(id, out ItemDefinition item) && state.Storage.CountOf(item) < wanted)
+                state.Storage.Add(item, wanted - state.Storage.CountOf(item));
+        }
+
+        // ----- Arrows and instructions -----
+
+        void Show(CampStep step, HubController hub, BasePlacementController placement, VisualElement shopButton, BuildHud build,
+            VisualElement interactButton)
+        {
+            string building = CampScript.BuildingFor(step);
+            HubPlace place = CampScript.PlaceFor(step);
+            HubInteractable target = place == HubPlace.None ? null : Find(place);
+            // a building that was put away again has to come back first
+            if (building == null && target == null)
+                building = BuildingOf(place);
+
+            if (modal.IsOpen)
+            {
+                InWindow(step, building);
+                return;
+            }
+
+            string message;
+            if (hub.Mode == HubMode.Build)
+            {
+                if (placement.Pending != null)
+                {
+                    message = "Drag it where you like, then tap OK";
+                    pointer.PointAt(build.ConfirmButton);
+                }
+                else
+                {
+                    // back to the camp: Mara has something to say, or there is somewhere to walk to
+                    message = "Tap Done to go back to your camp";
+                    pointer.PointAt(build.DoneButton);
+                }
+            }
+            else if (building != null)
+            {
+                message = $"Open the Shop and build the {NameOf(building)}";
+                pointer.PointAt(shopButton);
+            }
+            else
+            {
+                if (target == null)
+                    return;
+
+                if (hub.Nearest == target)
+                {
+                    message = $"Tap \"{HubPlaceInfo.Action(place)}\"";
+                    pointer.PointAt(interactButton);
+                }
+                else
+                {
+                    message = $"Walk to the {HubPlaceInfo.Title(place)}";
+                    Guide(hub, target.Point);
+                }
+            }
+
+            banner.Show(message, $"CAMP {(int)step + 1} / {(int)CampStep.Done}");
+        }
+
+        static string BuildingOf(HubPlace place)
+        {
+            switch (place)
+            {
+                case HubPlace.Storage: return "storage";
+                case HubPlace.WeaponForge: return "weapon_forge";
+                case HubPlace.Container: return "container";
+                case HubPlace.Quartermaster: return "trader_post";
+                default: return null;
+            }
+        }
+
+        void InWindow(CampStep step, string building)
+        {
+            if (modal.Current is ShopWindow)
+            {
+                if (building == null)
+                    return;
+
+                VisualElement button = root.Q("shop-" + building);
+                modal.SetHint(button != null ? $"Tap Build on the {NameOf(building)}" : $"Open Buildings and pick the {NameOf(building)}");
+                pointer.PointAt(button);
+            }
+            else if (step == CampStep.OpenStorage && modal.Current is StorageWindow)
+                modal.SetHint("Your loot is safe in here. Close with X when you are done");
+            else if (step == CampStep.OpenLocker && modal.Current is EquipmentWindow)
+                modal.SetHint("Tap a slot to change your gear. Close with X when you are done");
+            else if (step == CampStep.Trade && modal.Current is TraderWindow)
+                modal.SetHint("Sell what you don't need. Close with X when you are done");
+            else if (step == CampStep.Craft && modal.Current is ForgeWindow)
+            {
+                bool crafted = state.CraftedCount > craftedBefore;
+                modal.SetHint(crafted ? "Well done! Close the window with X" : "Tap Craft on the pistol ammo");
+                pointer.PointAt(crafted ? root.Q(className: "btn-close") : root.Q("craft-ammo_pistol"));
+            }
+        }
+
+        static HubInteractable Find(HubPlace place)
+        {
+            foreach (HubInteractable interactable in HubInteractable.All)
+                if (interactable.Place == place)
+                    return interactable;
+            return null;
+        }
+
+        // Arrow and ring on the spot, a trail from the player, and an arrow at the screen edge while it is out of view.
+        void Guide(HubController hub, Vector3 target)
+        {
+            if (markers == null)
+                markers = GuideMarkers.Create();
+            markers.Show(target, 2.6f, 1f, hub.Player.transform.position);
+
+            Camera camera = Camera.main;
+            IPanel panel = root.panel;
+            if (camera == null || panel == null)
+                return;
+
+            Vector3 point = camera.WorldToScreenPoint(target + Vector3.up);
+            Vector2 local = root.WorldToLocal(RuntimePanelUtils.ScreenToPanel(panel, new Vector2(point.x, Screen.height - point.y)));
+            edge.PointOffScreen(local, 130f, 260f);
         }
     }
 }

@@ -154,6 +154,7 @@ namespace Dustline.UI
             if (bag == null || modal == null)
                 return;
 
+            PointerGuard.Tick(document.rootVisualElement.panel);
             bool over = manager.Result != null;
             hud?.Tick(modal.IsOpen);
             bag.style.display = over || BagHidden ? DisplayStyle.None : DisplayStyle.Flex;

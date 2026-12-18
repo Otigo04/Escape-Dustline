@@ -47,6 +47,13 @@ namespace Dustline.Hub
             return npc;
         }
 
+        // Moves the character, for one who belongs to a building that was moved or turned.
+        public void Stand(Vector3 position, float yaw)
+        {
+            transform.position = position;
+            restYaw = 180f + yaw;
+        }
+
         // Name above the head. The glyphs are rasterized at double size and scaled down (crisp when the camera is zoomed in),
         // and a dark copy behind the text keeps it readable on bright roofs and awnings.
         void CreateNameTag(string text, Font font)

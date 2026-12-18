@@ -82,6 +82,15 @@ namespace Dustline.Save
         public void MarkArrivalSeen() { ArrivalSeen = true; RaiseChanged(); }
         public void MarkSkillTipSeen() { SkillTipSeen = true; RaiseChanged(); }
 
+        public int CampStep { get; private set; }
+        public int CampTold { get; private set; }
+        public void SetCampStep(int step) { CampStep = step; RaiseChanged(); }
+        public void SetCampTold(int told) { CampTold = told; RaiseChanged(); }
+
+        // How often something was crafted since the game started (not saved).
+        public int CraftedCount { get; private set; }
+        public void NoteCrafted() => CraftedCount++;
+
         public int FreeSkillPoints => Math.Max(0, Profile.SkillPoints - Skills.SpentPoints);
 
         public bool TrySpendSkillPoint(Skill skill) => FreeSkillPoints > 0 && Skills.AddBonusLevel(skill);
@@ -222,6 +231,8 @@ namespace Dustline.Save
             data.tutorialDone = TutorialDone;
             data.arrivalSeen = ArrivalSeen;
             data.skillTipSeen = SkillTipSeen;
+            data.campStep = CampStep;
+            data.campTold = CampTold;
             data.stats = Stats.Copy();
             data.loadoutVersion = LoadoutVersion;
 
@@ -297,6 +308,8 @@ namespace Dustline.Save
             state.TutorialDone = data.tutorialDone;
             state.ArrivalSeen = data.arrivalSeen;
             state.SkillTipSeen = data.skillTipSeen;
+            state.CampStep = data.campStep;
+            state.CampTold = data.campTold;
             if (data.stats != null)
                 state.Stats = data.stats.Copy();
 

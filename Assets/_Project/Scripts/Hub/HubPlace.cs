@@ -24,7 +24,7 @@ namespace Dustline.Hub
                 case HubPlace.WeaponForge: return "Weapon Forge";
                 case HubPlace.ArmorForge: return "Armor Forge";
                 case HubPlace.Container: return "Locker";
-                case HubPlace.RaidGate: return "Raid Gate";
+                case HubPlace.RaidGate: return "Trail Out";
                 case HubPlace.Quartermaster: return "Quartermaster";
                 case HubPlace.Tailor: return "Tailor";
                 case HubPlace.Elder: return "Camp Elder";
@@ -58,6 +58,8 @@ namespace Dustline.Hub
                 case "weapon_forge": return HubPlace.WeaponForge;
                 case "armor_forge": return HubPlace.ArmorForge;
                 case "container": return HubPlace.Container;
+                case "trader_post": return HubPlace.Quartermaster;
+                case "tailor_tent": return HubPlace.Tailor;
                 default: return HubPlace.None;
             }
         }

@@ -6,11 +6,11 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The gate to the raids: a last look at the loadout, then out you go.
+    // The way out to the raids: a last look at the loadout, then out you go.
     public class RaidWindow : HubWindow
     {
         public override string Title => "Raid Briefing";
-        public override string Speaker => "Gatekeeper";
+        public override string Speaker => "Mara (radio)";
         public override string Speech => "Out there it is you against the dust. Check your gear. What you carry out is yours, what you leave behind is gone.";
 
         public override void Build(VisualElement body)

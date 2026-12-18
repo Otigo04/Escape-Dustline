@@ -37,7 +37,8 @@ namespace Dustline.Hub
         PlayerController player;
         HubInteractable nearest;
         Transform structures;
-        readonly HashSet<HubPlace> present = new HashSet<HubPlace>();
+        // the people who moved in with a building, by the building's uid
+        readonly Dictionary<int, HubNpc> staff = new Dictionary<int, HubNpc>();
 
         // Fires when a trader moves into the camp.
         public event Action<HubPlace> Arrived;
@@ -117,23 +118,58 @@ namespace Dustline.Hub
         {
             structures = new GameObject("Hub Structures").transform;
             structures.SetParent(transform, false);
-            SpawnUnlocked(false);
+            foreach (HubLayout.Structure structure in HubLayout.Structures)
+                Spawn(structure);
+            SyncStaff(false);
+
+            // the old camp's ready-made props: a new camp has nothing but the tent
+            GameObject decor = GameObject.Find("Hub Decor");
+            if (decor != null)
+                decor.SetActive(false);
         }
 
-        // Gate and elder are there from the start, the traders move in once the camp has something to offer.
-        bool Unlocked(HubPlace place)
+        void OnLayoutChanged() => SyncStaff(true);
+
+        // The trader and the tailor live where their buildings stand.
+        void SyncStaff(bool announce)
         {
             BaseLayout layout = state.Layout;
-            int built = layout.OwnedCount("storage") + layout.OwnedCount("weapon_forge") + layout.OwnedCount("armor_forge") + layout.OwnedCount("container");
-            switch (place)
+            var gone = new List<int>();
+            foreach (int uid in staff.Keys)
+                if (layout.Find(uid) == null)
+                    gone.Add(uid);
+
+            foreach (int uid in gone)
             {
-                case HubPlace.Quartermaster: return built >= 1;
-                case HubPlace.Tailor: return built >= 2;
-                default: return true;
+                if (staff[uid] != null)
+                    Destroy(staff[uid].gameObject);
+                staff.Remove(uid);
+            }
+
+            foreach (PlacedObject placed in layout.Objects)
+            {
+                HubPlace place = HubPlaceInfo.ForBuilding(placed.definitionId);
+                foreach (HubLayout.Npc npc in HubLayout.Staff)
+                {
+                    if (npc.Place != place)
+                        continue;
+
+                    Vector2 center = layout.GetBounds(placed).center;
+                    float yaw = placed.rotation * 90f;
+                    Vector3 position = new Vector3(center.x, 0f, center.y) + Quaternion.Euler(0f, yaw, 0f) * new Vector3(npc.Offset.x, 0f, npc.Offset.y);
+                    if (!staff.TryGetValue(placed.uid, out HubNpc person))
+                    {
+                        person = HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform, font);
+                        person.transform.SetParent(structures, true);
+                        staff[placed.uid] = person;
+                        if (announce)
+                            Arrived?.Invoke(place);
+                    }
+
+                    person.Stand(position, yaw);
+                }
             }
         }
-
-        void OnLayoutChanged() => SpawnUnlocked(true);
 
         // Buildings can be put down on top of the player: step out to the nearest free cell.
         void FreeThePlayer()
@@ -172,22 +208,6 @@ namespace Dustline.Hub
             return false;
         }
 
-        void SpawnUnlocked(bool announce)
-        {
-            foreach (HubLayout.Structure structure in HubLayout.Structures)
-            {
-                if (present.Contains(structure.Place) || !Unlocked(structure.Place))
-                    continue;
-
-                present.Add(structure.Place);
-                Spawn(structure);
-                if (announce)
-                    Arrived?.Invoke(structure.Place);
-            }
-
-            ShowDecor();
-        }
-
         void Spawn(HubLayout.Structure structure)
         {
             GameObject model = config.StructureModel(structure.ModelKey);
@@ -220,31 +240,6 @@ namespace Dustline.Hub
                 HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform, font).transform.SetParent(structures, true);
             }
         }
-
-        // The crates and barrels next to a stall belong to its trader.
-        void ShowDecor()
-        {
-            GameObject decor = GameObject.Find("Hub Decor");
-            if (decor == null)
-                decor = hiddenDecor;
-            if (decor == null)
-                return;
-
-            hiddenDecor = decor;
-            foreach (Transform child in decor.transform)
-            {
-                var cell = new Vector2Int(Mathf.FloorToInt(child.position.x), Mathf.FloorToInt(child.position.z));
-                for (int i = 2; i <= 5; i++)
-                {
-                    if (!HubLayout.DecorAreas[i].Contains(cell))
-                        continue;
-
-                    child.gameObject.SetActive(present.Contains(i <= 3 ? HubPlace.Quartermaster : HubPlace.Tailor));
-                }
-            }
-        }
-
-        GameObject hiddenDecor;
 
         // A fence around the plot, so the player cannot walk out of the hub.
         void BuildBorder()

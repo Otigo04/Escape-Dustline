@@ -95,7 +95,7 @@ namespace Dustline.UI
 
         void Update()
         {
-            if (screen == null || manager == null || health == null)
+            if (screen == null || screen.Modal == null || manager == null || health == null)
                 return;
 
             bool over = manager.Result != null || health.IsDead;

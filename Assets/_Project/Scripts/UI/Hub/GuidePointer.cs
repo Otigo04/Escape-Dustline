@@ -12,6 +12,7 @@ namespace Dustline.UI
         Vector2 ring;    // half size of the frame around the target, zero = none
         float angle;     // direction the arrow points to, degrees, 0 = right, 90 = down
         Vector2 offset;  // arrow tip relative to the middle of this element
+        bool arrow = true;
 
         public GuidePointer()
         {
@@ -41,6 +42,8 @@ namespace Dustline.UI
             bool fromAbove = center.y > parent.layout.height * 0.35f;
             float bounce = Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f)) * 22f;
             ring = size * 0.5f + Vector2.one * (10f + Mathf.Sin(Time.unscaledTime * 6f) * 6f);
+            // inside a window the arrow would cover texts, the pulsing frame is enough there
+            arrow = !InWindow(target);
             angle = fromAbove ? 90f : -90f;
             offset = new Vector2(0f, fromAbove ? -(radius + 26f + bounce) : radius + 26f + bounce);
             Show(center);
@@ -64,10 +67,19 @@ namespace Dustline.UI
             float scale = Mathf.Min((w * 0.5f - margin) / Mathf.Max(1f, Mathf.Abs(direction.x)),
                 (h - margin - middle.y) / Mathf.Max(1f, Mathf.Abs(direction.y)));
             ring = Vector2.zero;
+            arrow = true;
             angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
             offset = direction.normalized * (Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f)) * 18f);
             Show(middle + direction * scale);
             return true;
+        }
+
+        static bool InWindow(VisualElement element)
+        {
+            for (VisualElement e = element; e != null; e = e.parent)
+                if (e.ClassListContains("window"))
+                    return true;
+            return false;
         }
 
         void Show(Vector2 position)
@@ -97,6 +109,9 @@ namespace Dustline.UI
                 p.ClosePath();
                 p.Stroke();
             }
+
+            if (!arrow)
+                return;
 
             float r = angle * Mathf.Deg2Rad;
             var forward = new Vector2(Mathf.Cos(r), Mathf.Sin(r));

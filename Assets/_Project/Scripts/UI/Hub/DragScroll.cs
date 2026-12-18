@@ -52,6 +52,10 @@ namespace Dustline.UI
             if (evt.pointerType != UnityEngine.UIElements.PointerType.mouse || evt.button != 0)
                 return;
 
+            // a release that never arrived (finger or mouse left the screen) must not keep the pointer
+            if (target.HasPointerCapture(evt.pointerId))
+                target.ReleasePointer(evt.pointerId);
+
             inertia?.Pause();
             pressed = true;
             dragging = false;
@@ -92,11 +96,12 @@ namespace Dustline.UI
                 return;
 
             pressed = false;
+            if (target.HasPointerCapture(pointerId))
+                target.ReleasePointer(pointerId);
             if (!dragging)
                 return;
 
             dragging = false;
-            target.ReleasePointer(pointerId);
             evt.StopPropagation();
 
             if (velocity.sqrMagnitude > 400f)

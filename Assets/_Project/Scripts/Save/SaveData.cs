@@ -55,6 +55,9 @@ namespace Dustline.Save
         public bool tutorialDone;
         public bool arrivalSeen;
         public bool skillTipSeen;
+        // the guided camp (CampScript): the open step, and up to which step Mara has explained things
+        public int campStep;
+        public int campTold;
 
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }

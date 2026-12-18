@@ -72,6 +72,7 @@ namespace Dustline.UI
             var side = UiKit.Div("row-side", "column");
             side.Add(WindowParts.Price(recipe.CoinCost, 0, Ctx.State.Wallet.Coins >= recipe.CoinCost));
             var craft = UiKit.Btn("Craft", () => Craft(recipe), "btn-primary");
+            craft.name = "craft-" + output.Id;
             craft.SetEnabled(check == CraftResult.Ok);
             side.Add(craft);
             if (check != CraftResult.Ok)
@@ -83,6 +84,8 @@ namespace Dustline.UI
         void Craft(CraftingRecipe recipe)
         {
             CraftResult result = CraftingService.Craft(Ctx.State, recipe);
+            if (result == CraftResult.Ok)
+                Ctx.State.NoteCrafted();
             Ctx.Toast(result == CraftResult.Ok ? $"Crafted {recipe.Output.DisplayName}" : CraftingService.Describe(result));
         }
     }

@@ -62,6 +62,9 @@ namespace Dustline.UI
         readonly Label speaker;
         readonly Label speechText;
         readonly Label speechGhost;
+        readonly VisualElement face;
+        readonly VisualElement hint;
+        readonly Label hintText;
         bool rebuildQueued;
         readonly ScrollView body;
         readonly VisualElement popupLayer;
@@ -104,9 +107,24 @@ namespace Dustline.UI
             var speechBody = UiKit.Div("speech-body");
             speechBody.Add(speechGhost);
             speechBody.Add(speechText);
-            speech.Add(speaker);
+            // who is talking: the face with the name below it
+            var who = UiKit.Div("speech-who");
+            face = UiKit.Div("speech-face");
+            who.Add(face);
+            who.Add(speaker);
+            speech.Add(who);
             speech.Add(speechBody);
             card.Add(speech);
+
+            // guidance inside a window takes its own line, so it never lies on top of other texts
+            hint = UiKit.Div("window-hint");
+            var hintFace = UiKit.Div("window-hint-face");
+            Portraits.Apply(hintFace, "Mara");
+            hint.Add(hintFace);
+            hintText = UiKit.Text("", "window-hint-text");
+            hint.Add(hintText);
+            hint.style.display = DisplayStyle.None;
+            card.Add(hint);
 
             body = new ScrollView(ScrollViewMode.Vertical) { name = "window-body" };
             body.AddToClassList("window-body");
@@ -146,6 +164,7 @@ namespace Dustline.UI
             current = window;
             popupHost = null;
             ShowPopup(null);
+            SetHint(null);
             window.Attach(ctx);
 
             title.text = window.Title;
@@ -197,6 +216,7 @@ namespace Dustline.UI
                 return;
 
             speaker.text = window.Speaker ?? string.Empty;
+            face.style.display = Portraits.Apply(face, window.Speaker) ? DisplayStyle.Flex : DisplayStyle.None;
             string full = window.Speech;
             speechText.text = string.Empty;
             speechGhost.text = full;
@@ -208,6 +228,13 @@ namespace Dustline.UI
                 if (shown >= full.Length)
                     typing.Pause();
             }).Every(18);
+        }
+
+        // A line of guidance at the top of the open window, null hides it.
+        public void SetHint(string message)
+        {
+            hint.style.display = string.IsNullOrEmpty(message) ? DisplayStyle.None : DisplayStyle.Flex;
+            hintText.text = message ?? string.Empty;
         }
 
         // Shows content in a small pop-up over the window. Windows call this from Build, null hides it.

@@ -7,10 +7,8 @@ namespace Dustline.Hub
     public class HubConfig : ScriptableObject
     {
         [SerializeField] GameObject characterModel;
-        [SerializeField] GameObject raidGate;
-        [SerializeField] GameObject stall;
-        [SerializeField] GameObject tailor;
-        [SerializeField] GameObject elder;
+        [SerializeField] GameObject homeTent;
+        [SerializeField] GameObject signpost;
         [SerializeField] GameObject fence;
         [SerializeField] GameObject tree;
         [SerializeField] Dustline.Trading.TraderStock quartermasterStock;
@@ -24,10 +22,8 @@ namespace Dustline.Hub
         {
             switch (key)
             {
-                case "raid_gate": return raidGate;
-                case "stall": return stall;
-                case "tailor": return tailor;
-                case "elder": return elder;
+                case "home_tent": return homeTent;
+                case "signpost": return signpost;
                 default: return null;
             }
         }

@@ -328,13 +328,14 @@ namespace Dustline.UI
             if (hub == null || hub.Player == null)
                 return;
 
+            PointerGuard.Tick(document.rootVisualElement.panel);
             bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && crateShow == null;
             hub.Player.ExternalInput = walking ? joystick.Value : Vector2.zero;
             if (!walking)
                 joystick.Cancel();
 
             if (state.TutorialDone && crateShow == null)
-                guide.Tick(hub.Mode, placement, shopButton, buildHud.ConfirmButton);
+                guide.Tick(hub, placement, shopButton, buildHud, interactButton);
 
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || crateShow != null)

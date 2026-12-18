@@ -22,6 +22,7 @@ namespace Dustline.UI
 
         // The tick, for guidance.
         public VisualElement ConfirmButton => confirm;
+        public VisualElement DoneButton => root.Q(className: "build-done");
 
         public BuildHud(GameState state, BasePlacementController placement, System.Action openShop, System.Action done)
         {

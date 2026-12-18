@@ -67,7 +67,17 @@ namespace Dustline.Hub
             Destroy(stoneMaterial);
         }
 
-        int Buildings => layout.OwnedCount("storage") + layout.OwnedCount("weapon_forge") + layout.OwnedCount("armor_forge") + layout.OwnedCount("container");
+        int Buildings
+        {
+            get
+            {
+                int count = 0;
+                foreach (PlacedObject placed in layout.Objects)
+                    if (HubPlaceInfo.ForBuilding(placed.definitionId) != HubPlace.None)
+                        count++;
+                return count;
+            }
+        }
 
         // Clutter disappears under whatever is built on it, and every building brings somebody along.
         void Refresh()
@@ -90,15 +100,34 @@ namespace Dustline.Hub
                     if (rect.Contains(new Vector2Int((int)s.Root.position.x, (int)s.Root.position.z)))
                         s.Root.position = s.Target = FireSpot + new Vector3(-2f, 0f, -1f);
 
-            int wanted = Mathf.Min(MaxSettlers, 1 + Buildings);
+            // the fire only burns once the player has put up a camp fire
+            PlacedObject campfire = null;
+            foreach (PlacedObject placed in layout.Objects)
+                if (placed.definitionId == "campfire")
+                    campfire = placed;
+            if (fireRoot != null)
+            {
+                fireRoot.gameObject.SetActive(campfire != null);
+                if (campfire != null)
+                {
+                    Vector2 center = layout.GetBounds(campfire).center;
+                    fireRoot.position = new Vector3(center.x, 0f, center.y) - FireSpot;
+                }
+            }
+
+            int wanted = Mathf.Min(MaxSettlers, Buildings);
             while (settlers.Count < wanted && model != null)
                 AddSettler();
         }
 
         // ----- Fire and air -----
 
+        Transform fireRoot;
+
         void BuildFire()
         {
+            fireRoot = new GameObject("Fire").transform;
+            fireRoot.SetParent(transform, false);
             Particles("Flames", FireSpot + Vector3.up * 0.25f, 18f, 0.7f, 0.9f, 0.45f, new Color(1f, 0.55f, 0.12f, 0.9f), new Vector3(0.45f, 0.1f, 0.45f));
             Particles("Sparks", FireSpot + Vector3.up * 0.5f, 6f, 1.6f, 1.5f, 0.08f, new Color(1f, 0.8f, 0.3f, 1f), new Vector3(0.4f, 0.1f, 0.4f));
             Particles("Smoke", FireSpot + Vector3.up * 1.1f, 5f, 5f, 0.8f, 0.9f, new Color(0.55f, 0.53f, 0.5f, 0.28f), new Vector3(0.3f, 0.1f, 0.3f));
@@ -107,6 +136,7 @@ namespace Dustline.Hub
 
             var go = new GameObject("Fire Light");
             go.transform.SetParent(transform, false);
+            go.transform.SetParent(fireRoot, false);
             go.transform.position = FireSpot + Vector3.up * 1.2f;
             fireLight = go.AddComponent<Light>();
             fireLight.type = LightType.Point;
@@ -119,7 +149,7 @@ namespace Dustline.Hub
         {
             var go = new GameObject(particleName);
             go.SetActive(false);
-            go.transform.SetParent(transform, false);
+            go.transform.SetParent(fireRoot, false);
             go.transform.position = position;
 
             var system = go.AddComponent<ParticleSystem>();

@@ -14,8 +14,8 @@ namespace Dustline.Tests
         public void Obstacles_BlockPlacement_AndDoNotOverlapEachOther()
         {
             IReadOnlyList<RectInt> obstacles = HubLayout.Obstacles;
-            // one strip per fixed structure, plus the cells of the scenery props (HubLayout.DecorAreas)
-            Assert.AreEqual(HubLayout.Structures.Length + HubLayout.DecorAreas.Length, obstacles.Count);
+            // one strip per fixed structure
+            Assert.AreEqual(HubLayout.Structures.Length, obstacles.Count);
 
             for (int i = 0; i < obstacles.Count; i++)
                 for (int j = i + 1; j < obstacles.Count; j++)
@@ -33,16 +33,19 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void DecorAreas_StayInsideThePlot()
+        public void SpawnPoint_IsFree_AndEveryStaffMemberHasABuilding()
         {
-            foreach (RectInt area in HubLayout.DecorAreas)
+            var spawn = new Vector2Int(Mathf.FloorToInt(HubLayout.SpawnPoint.x), Mathf.FloorToInt(HubLayout.SpawnPoint.z));
+            foreach (RectInt area in HubLayout.Obstacles)
+                Assert.IsFalse(area.Contains(spawn));
+
+            var catalog = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
+            foreach (HubLayout.Npc npc in HubLayout.Staff)
             {
-                Assert.GreaterOrEqual(area.xMin, 0);
-                Assert.GreaterOrEqual(area.yMin, 0);
-                Assert.LessOrEqual(area.xMax, PlaceableCatalog.DefaultPlotWidth);
-                Assert.LessOrEqual(area.yMax, PlaceableCatalog.DefaultPlotDepth);
-                // the player must still be able to spawn
-                Assert.IsFalse(area.Contains(new Vector2Int(Mathf.FloorToInt(HubLayout.SpawnPoint.x), Mathf.FloorToInt(HubLayout.SpawnPoint.z))));
+                bool found = false;
+                foreach (BuildingDefinition b in catalog.Buildings)
+                    found |= HubPlaceInfo.ForBuilding(b.Id) == npc.Place;
+                Assert.IsTrue(found, $"{npc.Id} has no building");
             }
         }
 

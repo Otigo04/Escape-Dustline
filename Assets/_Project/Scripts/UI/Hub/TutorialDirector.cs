@@ -3,6 +3,7 @@ using Dustline.Combat;
 using Dustline.Enemies;
 using Dustline.Fx;
 using Dustline.Loot;
+using Dustline.Player;
 using Dustline.Raid;
 using Dustline.Save;
 using UnityEngine;
@@ -33,10 +34,9 @@ namespace Dustline.UI
         RaidInventoryScreen screen;
         GuideMarkers markers;
         GuidePointer pointer, edge;
-        VisualElement banner;
-        Label bannerText, bannerStep;
+        GuideBanner banner;
+        string say;
         bool backpackSeen;
-        float stepStarted;
 
         public bool Running => running;
         public TutorialStep Step => step;
@@ -133,13 +133,10 @@ namespace Dustline.UI
             screen.Hud.HealHidden = true;
             screen.BagHidden = true;
 
-            banner = UiKit.Div("guide-banner");
-            banner.pickingMode = PickingMode.Ignore;
-            bannerStep = UiKit.Text("", "guide-step");
-            bannerText = UiKit.Text("", "guide-text");
-            banner.Add(bannerStep);
-            banner.Add(bannerText);
+            banner = new GuideBanner();
             screen.Safe.Add(banner);
+            // below the windows and their dimmed background
+            banner.SendToBack();
 
             pointer = new GuidePointer();
             edge = new GuidePointer();
@@ -161,7 +158,7 @@ namespace Dustline.UI
 
             if (manager.Result != null)
             {
-                banner.style.display = DisplayStyle.None;
+                banner.Hide();
                 pointer.Hide();
                 edge.Hide();
                 markers.Hide();
@@ -202,7 +199,6 @@ namespace Dustline.UI
         void Enter(TutorialStep next)
         {
             step = next;
-            stepStarted = Time.time;
             UiKit.Bump(banner);
             CombatFx.PlaySound(FxSynth.Sound.Reveal, manager.Player.transform.position, 0.8f);
 
@@ -262,8 +258,8 @@ namespace Dustline.UI
             pointer.Hide();
             edge.Hide();
             markers.Hide();
-            banner.style.display = step == TutorialStep.Story ? DisplayStyle.None : DisplayStyle.Flex;
-            bannerStep.text = $"STEP {(int)step} / {(int)TutorialStep.Exit}";
+            say = null;
+            Vector2? watch = null;
 
             bool window = screen.Modal.IsOpen;
             VisualElement search = screen.Safe.Q("container-prompt");
@@ -288,13 +284,14 @@ namespace Dustline.UI
                     break;
 
                 case TutorialStep.Fight:
-                    bannerText.text = Application.isMobilePlatform
-                        ? "A raider! Hold the RIGHT stick towards the raider to shoot"
-                        : "A raider! Hold the right stick (or the left mouse button) towards the raider to shoot";
+                    say = "Raider! Drag the RIGHT stick toward the raider to shoot";
                     if (enemy != null)
                     {
                         Guide(enemy.transform.position, 2.6f, 1f);
-                        if (Time.time - stepStarted < 5f)
+                        watch = ToPanel(enemy.transform.position + Vector3.up);
+                        // the hint on the stick goes away for good once the player has used it
+                        aimed |= manager.Player.TryGetComponent(out PlayerWeapon weapon) && weapon.IsAiming;
+                        if (!aimed)
                             pointer.PointAt(screen.Hud.AimStick);
                     }
 
@@ -306,30 +303,37 @@ namespace Dustline.UI
 
                 case TutorialStep.Backpack:
                     bool open = screen.Modal.Current is InventoryWindow && window;
-                    bannerText.text = open
-                        ? "Tap an item, then tap an empty cell to move it. Close with X when you are done"
+                    say = open
+                        ? "Tap an item, then an empty cell to move it. Close with X when done"
                         : "Open your backpack and sort it";
                     if (!open)
                         pointer.PointAt(screen.BagButton);
                     break;
 
                 case TutorialStep.Heal:
-                    bannerText.text = "You are hurt. Tap the green + to bandage yourself";
+                    say = "You are hurt. Tap the green + to bandage yourself";
                     if (!screen.Hud.Healer.IsHealing)
                         pointer.PointAt(screen.Hud.HealButton);
                     break;
 
                 case TutorialStep.Exit:
-                    bannerText.text = "Follow the green smoke and stand in it to get out!";
+                    say = "Follow the green smoke and stand in it to get out!";
                     if (exit != null)
                         Guide(exit.transform.position, 3.4f, exit.Radius);
                     break;
             }
 
-            // inside a window the banner stays out of the way of the grids
-            banner.EnableInClassList("low", window);
-            if (window)
-                banner.BringToFront();
+            // in a window the words move into the window, otherwise they sit at the left edge
+            screen.Modal.SetHint(window && step != TutorialStep.Story ? say : null);
+            if (window || step == TutorialStep.Story || say == null)
+                banner.Hide();
+            else
+                banner.Show(say, $"STEP {(int)step} / {(int)TutorialStep.Exit}");
+
+            if (watch == null && markers.gameObject.activeSelf && target.HasValue)
+                watch = ToPanel(target.Value);
+            banner.KeepClear(watch);
+            target = null;
         }
 
         void Loot(LootContainer target, string walking, bool canSearch, VisualElement searchButton, bool window)
@@ -337,7 +341,7 @@ namespace Dustline.UI
             if (window)
             {
                 bool left = screen.Modal.Current is InventoryWindow && target != null && target.HasLootLeft;
-                bannerText.text = left ? "Tap \"Take all\" to grab your loot" : "Got it! Close the window with the X";
+                say = left ? "Tap \"Take all\" to grab your loot" : "Got it! Close the window with the X";
                 VisualElement next = left
                     ? screen.Safe.Q("take-all")
                     : screen.Safe.Q(className: "btn-close");
@@ -347,25 +351,40 @@ namespace Dustline.UI
 
             if (target == null)
             {
-                bannerText.text = walking;
+                say = walking;
                 return;
             }
 
             if (canSearch)
             {
-                bannerText.text = "Tap SEARCH (or press E)";
+                say = "Tap SEARCH";
                 pointer.PointAt(searchButton);
             }
             else
-                bannerText.text = walking;
+                say = walking;
 
             Guide(target.transform.position, target.IsCorpse ? 1.6f : 2f, 1.1f);
+        }
+
+        bool aimed;
+        Vector3? target;
+
+        Vector2? ToPanel(Vector3 world)
+        {
+            Camera camera = Camera.main;
+            IPanel panel = screen.Safe.panel;
+            if (camera == null || panel == null)
+                return null;
+
+            Vector3 point = camera.WorldToScreenPoint(world);
+            return RuntimePanelUtils.ScreenToPanel(panel, new Vector2(point.x, Screen.height - point.y));
         }
 
         // Arrow in the world, a trail from the player and, while the target is out of view, an arrow at the screen edge.
         void Guide(Vector3 target, float height, float radius)
         {
             markers.Show(target, height, radius, manager.Player.transform.position);
+            this.target = target + Vector3.up;
 
             Camera camera = Camera.main;
             IPanel panel = screen.Safe.panel;

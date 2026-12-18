@@ -13,10 +13,8 @@ MonoBehaviour:
   m_Name: HubConfig
   m_EditorClassIdentifier: Dustline::Dustline.Hub.HubConfig
   characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
-  raidGate: {fileID: 919132149155446097, guid: c17acf54af11624439a7d82b8cc57276, type: 3}
-  stall: {fileID: 919132149155446097, guid: 9e78c07295eb7bb47bf65efd433e8495, type: 3}
-  tailor: {fileID: 919132149155446097, guid: 32be4511b53d2a347af03355bdb7822c, type: 3}
-  elder: {fileID: 919132149155446097, guid: 525518bcbfdd0cb4f87c245f5d48008a, type: 3}
+  homeTent: {fileID: 919132149155446097, guid: bcf8879d488ed724c8a3192f33b11f7e, type: 3}
+  signpost: {fileID: 919132149155446097, guid: 5aa531388601bd346bffa2b9363725d8, type: 3}
   fence: {fileID: 919132149155446097, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
   tree: {fileID: 919132149155446097, guid: 981a8fcca1dc0b745869620e0c594a66, type: 3}
   quartermasterStock: {fileID: 11400000, guid: 5df1d012983fec0418bb217a062fae77, type: 2}

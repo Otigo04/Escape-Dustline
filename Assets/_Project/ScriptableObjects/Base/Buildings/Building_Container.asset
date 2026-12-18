@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Building_Container
   m_EditorClassIdentifier: Dustline::Dustline.BaseBuilding.BuildingDefinition
   id: container
-  displayName: Container
+  displayName: Locker
   width: 4
   depth: 4
   color: {r: 0.3, g: 0.55, b: 0.4, a: 1}

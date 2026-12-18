@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Dustline.Hub
 {
-    // The fixed part of the hub: raid gate, trader stalls and the elder stand where they always stand.
+    // The fixed part of the hub: the player's tent and the signpost stand where they always stand.
     // The player's buildings and decorations go around them (their cells are obstacles of the base layout).
     // Coordinates are in meters on the plot, 1 cell = 1 m; the camera looks from (0,0) toward (+x,+z).
     public static class HubLayout
@@ -34,24 +34,28 @@ namespace Dustline.Hub
             public string[] Extras;
         }
 
-        // ModelKey is the name of the model slot in HubConfig.
+        // ModelKey is the name of the model slot in HubConfig. A new camp is only the player's tent (with Mara beside it)
+        // and the signpost that leads out to the raids; everything else has to be built.
         public static readonly Structure[] Structures =
         {
-            new Structure { Place = HubPlace.RaidGate, ModelKey = "raid_gate", Center = new Vector2(16f, 29.5f), Width = 8, Depth = 3 },
-            new Structure { Place = HubPlace.Quartermaster, ModelKey = "stall", Center = new Vector2(6f, 21.5f), Width = 4, Depth = 3 },
-            new Structure { Place = HubPlace.Tailor, ModelKey = "tailor", Center = new Vector2(26f, 21.5f), Width = 4, Depth = 3 },
-            new Structure { Place = HubPlace.Elder, ModelKey = "elder", Center = new Vector2(16f, 22f), Width = 4, Depth = 4 },
+            new Structure { Place = HubPlace.RaidGate, ModelKey = "signpost", Center = new Vector2(16f, 29.5f), Width = 2, Depth = 1 },
+            new Structure { Place = HubPlace.Elder, ModelKey = "home_tent", Center = new Vector2(19f, 19f), Width = 6, Depth = 4 },
         };
 
+        // Who stands at the fixed structures.
         public static readonly Npc[] Npcs =
         {
-            new Npc { Id = "gatekeeper", DisplayName = "Gatekeeper", Place = HubPlace.RaidGate, Offset = new Vector2(-1.1f, -0.9f), Hair = "hair_buzz", Hat = "hat_helmet", Top = "top_black", Pants = "pants_black", SkinTone = 2, HairColor = 0, Extras = new[] { "Extra_Vest" } },
-            new Npc { Id = "quartermaster", DisplayName = "Quartermaster", Place = HubPlace.Quartermaster, Offset = new Vector2(0f, 0.3f), Hair = "hair_short", Hat = "hat_cap", Top = "top_green", Pants = "pants_brown", SkinTone = 1, HairColor = 2, Extras = new[] { "Extra_Apron" } },
-            new Npc { Id = "tailor", DisplayName = "Tailor", Place = HubPlace.Tailor, Offset = new Vector2(0.65f, 0.1f), Hair = "hair_bun", Hat = "", Top = "top_gold", Pants = "pants_black", SkinTone = 3, HairColor = 4, Extras = new[] { "Extra_Tape", "Extra_Glasses" } },
-            new Npc { Id = "elder", DisplayName = "Mara", Place = HubPlace.Elder, Offset = new Vector2(-0.9f, 0f), Hair = "hair_short", Hat = "hat_cowboy", Top = "top_basic", Pants = "pants_brown", SkinTone = 0, HairColor = 5, Extras = new[] { "Extra_Beard", "Extra_Scarf", "Extra_Cane" } },
+            new Npc { Id = "elder", DisplayName = "Mara", Place = HubPlace.Elder, Offset = new Vector2(2.4f, -1.2f), Hair = "hair_short", Hat = "hat_cowboy", Top = "top_basic", Pants = "pants_brown", SkinTone = 0, HairColor = 5, Extras = new[] { "Extra_Beard", "Extra_Scarf", "Extra_Cane" } },
         };
 
-        // The cells nothing can be built on. A margin of one cell keeps the walkways around the structures free.
+        // Who moves in with a building the player puts up. Offset is from the building's center, before rotation.
+        public static readonly Npc[] Staff =
+        {
+            new Npc { Id = "quartermaster", DisplayName = "Quartermaster", Place = HubPlace.Quartermaster, Offset = new Vector2(0f, 0.3f), Hair = "hair_short", Hat = "hat_cap", Top = "top_green", Pants = "pants_brown", SkinTone = 1, HairColor = 2, Extras = new[] { "Extra_Apron" } },
+            new Npc { Id = "tailor", DisplayName = "Tailor", Place = HubPlace.Tailor, Offset = new Vector2(0.65f, 0.1f), Hair = "hair_bun", Hat = "", Top = "top_gold", Pants = "pants_black", SkinTone = 3, HairColor = 4, Extras = new[] { "Extra_Tape", "Extra_Glasses" } },
+        };
+
+        // The cells nothing can be built on. A margin in front of each structure keeps the way to it free.
         public static IReadOnlyList<RectInt> Obstacles => obstacles ??= BuildObstacles();
 
         static List<RectInt> obstacles;
@@ -59,26 +63,13 @@ namespace Dustline.Hub
         public static RectInt FootprintOf(Structure s)
         {
             int x = Mathf.RoundToInt(s.Center.x - s.Width * 0.5f);
-            int z = Mathf.RoundToInt(s.Center.y - s.Depth * 0.5f);
+            int z = Mathf.FloorToInt(s.Center.y - s.Depth * 0.5f);
             return new RectInt(x, z, s.Width, s.Depth);
         }
 
-        // Scenery props that stand on the plot (scene object "Hub Decor" in Base.unity: sandbags, lamps, crates, barrels, campfire).
-        // Their cells are obstacles as well, so the player cannot build into them. Keep in step with the scene.
-        public static readonly RectInt[] DecorAreas =
-        {
-            new RectInt(9, 26, 3, 5),    // left of the raid gate
-            new RectInt(20, 26, 3, 5),   // right of the raid gate
-            new RectInt(2, 20, 2, 4),    // left of the quartermaster
-            new RectInt(9, 20, 2, 4),    // right of the quartermaster
-            new RectInt(29, 20, 2, 4),   // right of the tailor
-            new RectInt(22, 21, 2, 3),   // left of the tailor
-            new RectInt(20, 15, 4, 4),   // camp fire with benches
-        };
-
         static List<RectInt> BuildObstacles()
         {
-            var list = new List<RectInt>(DecorAreas);
+            var list = new List<RectInt>();
             foreach (Structure s in Structures)
             {
                 RectInt r = FootprintOf(s);
@@ -89,6 +80,6 @@ namespace Dustline.Hub
         }
 
         // Where the player appears when the hub opens.
-        public static readonly Vector3 SpawnPoint = new Vector3(16f, 0.1f, 15f);
+        public static readonly Vector3 SpawnPoint = new Vector3(16f, 0.1f, 14f);
     }
 }
