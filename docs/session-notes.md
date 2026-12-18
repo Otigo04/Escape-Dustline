@@ -204,3 +204,22 @@ Alles committet, **nicht gepusht** (Abnahme durch Orhan offen). 216 EditMode-Tes
 - Rotes Aufblitzen beim Raid-Start behoben.
 - Stolperfalle (nur Editor): Nach Neukompilieren können alle UI-Texte fehlen, `EditorUtility.RequestScriptReload()` hilft. Direkt nach dem Import von USS/UXML kann beim ersten Play das HUD fehlen und `ContainerInteraction.cs:117` jeden Frame werfen: Play stoppen und neu starten.
 - Offen: Am Handy prüfen, ob die Größe passt. Im Build-Modus ragen Buy/Place aus den Karten (war schon vorher so). Die Fackel ist außerhalb des Bildschirms nicht zu sehen; ein Richtungspfeil am Rand ist noch nicht gebaut.
+
+## Stand Session 6 (PC, 2026-12-18) – hier weitermachen
+
+Committet, **nicht gepusht** (Abnahme durch Orhan offen). 220 EditMode-Tests grün. Tutorial (alle 7 Schritte bis Level-up), leere Base, Ankunft, Shop, Bauen, Händler-Einzug und Kisten im Play Mode per Screenshot geprüft, Aktionen per Skript ausgelöst. Nicht mit echter Touch-Eingabe gespielt. Plan: `docs/plan-session-6.md`.
+
+**Neu:**
+- Bugs: Durchfallen am Kartenrand, Zeitlupen-Freeze, Boss-Leiste, Gebäude werden durchsichtig.
+- Schnellheilung (grünes +, Taste H).
+- Geführtes Tutorial (`TutorialDirector`, `TutorialScript`, Inhalt per `Dustline > Build Tutorial`, Raid offen).
+- Shop (Gebäude, Verteidigung, Deko, Kisten), Platzieren mit OK / Drehen / Abbrechen, Einlagern. Preise in den Building-Assets (`coinCost`).
+- Leere Start-Base, Geschichte mit Mara, Händler ziehen ein, Lagerfeuer, Rauch, Bewohner (`CampLife`).
+- Drei Kisten für Kristalle (`Crates.cs`, `CrateShow.cs`, Icons aus `tools/blender/make_crates.py`).
+
+**Neues Spiel zum Testen:** `Dustline > New Game (keeps a backup)` (Play gestoppt). Der alte Stand landet in einem `backup-...`-Ordner neben `save.json`. Alte Spielstände spielen das Tutorial einmal und behalten ihre Gebäude.
+
+**Offen:**
+1. Orhans Test: Tutorial am Stück, Preise (Lager gratis, Schmieden 100, Container 60), Kisten-Preise, Länge der Öffnungs-Animation.
+2. Verteidigung ist nur Aussehen, Angriffe auf die Base gibt es nicht.
+3. Falls Kristalle je für Echtgeld verkauft werden: Drop-Chancen müssen sichtbar bleiben (Knopf "Odds").
