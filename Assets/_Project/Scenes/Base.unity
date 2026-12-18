@@ -3721,7 +3721,7 @@ MonoBehaviour:
   minSize: 5
   maxSize: 18
   margin: 3
-  followSize: 5.2
+  followSize: 7
   buildSize: 13
   wheelZoomStep: 0.1
 --- !u!1001 &1495142830

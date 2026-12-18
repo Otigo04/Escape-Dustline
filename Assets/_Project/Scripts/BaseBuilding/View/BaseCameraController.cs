@@ -20,7 +20,7 @@ namespace Dustline.BaseBuilding.View
         [SerializeField] float margin = 3f;
 
         // View sizes (half the visible height in meters): close while walking, wide while building.
-        [SerializeField] float followSize = 5.2f;
+        [SerializeField] float followSize = 7f;
         [SerializeField] float buildSize = 13f;
 
         // While walking the view leans towards where the player looks, by this fraction of the view size.
