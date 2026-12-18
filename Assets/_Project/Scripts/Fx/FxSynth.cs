@@ -14,7 +14,8 @@ namespace Dustline.Fx
         {
             ShotPistol, ShotRevolver, ShotSmg, ShotRifle, ShotEnemy,
             ImpactWorld, ImpactBody, PlayerHurt, EnemyDeath, Casing,
-            ContainerOpen, Reveal, Rustle, Whoosh, Heartbeat, Streak
+            ContainerOpen, Reveal, Rustle, Whoosh, Heartbeat, Streak,
+            Explosion, Reload, DryFire
         }
 
         public static AudioClip Create(Sound sound)
@@ -36,8 +37,30 @@ namespace Dustline.Fx
                 case Sound.Whoosh: return Whoosh();
                 case Sound.Heartbeat: return Heartbeat();
                 case Sound.Streak: return Streak();
+                case Sound.Explosion: return Gun("explosion", 1.1f, 46f, 1.2f, 0.85f, 4.2f);
+                case Sound.Reload: return Clicks("reload", 0.55f, 0.02f, 0.3f, 0.42f);
+                case Sound.DryFire: return Clicks("dry_fire", 0.12f, 0.01f);
                 default: return Casing();
             }
+        }
+
+        // Short metallic clicks at the given times (magazine out, magazine in, slide).
+        static AudioClip Clicks(string name, float seconds, params float[] times)
+        {
+            var rng = new System.Random(name.GetHashCode());
+            return Build(name, seconds, (t, i) =>
+            {
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                float value = 0f;
+                foreach (float at in times)
+                {
+                    float d = t - at;
+                    if (d >= 0f)
+                        value += (noise * 0.35f + Mathf.Sin(2f * Mathf.PI * 2100f * d) * 0.3f) * Mathf.Exp(-d * 140f);
+                }
+
+                return value;
+            });
         }
 
         // A gunshot: a sharp crack of high noise, a low thump that sinks in pitch, and a short rumbling tail.

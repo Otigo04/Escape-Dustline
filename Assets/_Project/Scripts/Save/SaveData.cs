@@ -34,8 +34,28 @@ namespace Dustline.Save
 
         // Skills (added with the lootable containers; older files start at level 1).
         public int searchingXp;
+        public int marksmanshipXp;
+        public int reloadingXp;
+        public int throwingXp;
+
+        // What is packed in the backpack, and the statistics of the character screen.
+        public List<SavedCell> backpack = new List<SavedCell>();
+        public PlayerStats stats = new PlayerStats();
+
+        // 0 = a file from before ammunition existed: the player gets a first set of supplies once.
+        public int loadoutVersion;
 
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
+    }
+
+    [Serializable]
+    public class SavedCell
+    {
+        public string itemId;
+        public int count;
+        public int x;
+        public int y;
+        public bool rotated;
     }
 
     [Serializable]

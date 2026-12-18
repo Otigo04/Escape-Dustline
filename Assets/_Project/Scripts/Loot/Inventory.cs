@@ -148,6 +148,27 @@ namespace Dustline.Loot
             return result;
         }
 
+        // Replaces the whole content in one step (the stash view writes itself back). Returns what did not fit.
+        public List<ItemStack> ReplaceAll(IEnumerable<ItemStack> stacks)
+        {
+            var overflow = new List<ItemStack>();
+            Array.Clear(slots, 0, slots.Length);
+            int i = 0;
+            foreach (ItemStack stack in stacks)
+            {
+                if (stack.IsEmpty)
+                    continue;
+
+                if (i < slots.Length)
+                    slots[i++] = stack;
+                else
+                    overflow.Add(stack);
+            }
+
+            Changed?.Invoke();
+            return overflow;
+        }
+
         // Removes everything and returns what was inside.
         public List<ItemStack> TakeAll()
         {

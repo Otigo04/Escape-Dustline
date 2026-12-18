@@ -2,17 +2,20 @@ using System;
 using Dustline.Characters;
 using Dustline.Combat;
 using Dustline.Fx;
+using Dustline.Loot;
+using Dustline.Profile;
 using Dustline.Save;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Dustline.Player
 {
     // Twin-stick weapon: you aim and shoot yourself (Orhan, 2026-12-17, replaces the auto-aim from the GDD).
     // Right stick: pushing it aims, and as long as it is pushed the weapon fires. Gamepad right stick and the
-    // on-screen right stick share the same binding. On PC the mouse aims and the left button fires.
+    // on-screen right stick (ExternalAim) behave the same. On PC the mouse aims and the left button fires.
     // The weapon comes from the equipment in the save. The serialized weapon is the fallback (tests, empty save).
+    // Ammunition: the magazine is filled from the backpack, without rounds there the weapon clicks empty.
+    // Grenades are thrown from the backpack as well (G key or the HUD button).
     [RequireComponent(typeof(Health))]
     public class PlayerWeapon : MonoBehaviour
     {
@@ -20,6 +23,7 @@ namespace Dustline.Player
         // Distance (m) ahead on the aim line that the shot converges on. The gun sits beside the body, so without this the bullet
         // would fly parallel to the aim line and miss what the aim line points at.
         const float AimConvergence = 9f;
+        const float GrenadeCooldown = 1f;
 
         [SerializeField] WeaponDefinition weapon;
         [SerializeField] float muzzleHeight = 0.3f;
@@ -30,11 +34,20 @@ namespace Dustline.Player
         Health health;
         DodgeAbility dodge;
         PlayerAvatar avatar;
+        PlayerInventory inventory;
+        GameState state;
         InputAction aim;
         Camera viewCamera;
         Transform aimLine;
         float nextFireTime;
+        float nextThrowTime;
+        float nextDryClick;
         Vector3 aimDirection = Vector3.forward;
+
+        int magazine;
+        ItemDefinition loadedAmmo;
+        bool firstLoadDone;
+        float reloadStart, reloadEnd;
 
         public WeaponDefinition Weapon => weapon;
 
@@ -44,13 +57,45 @@ namespace Dustline.Player
         // World direction of the aim on the ground plane. Keeps the last value when not aiming.
         public Vector3 AimDirection => aimDirection;
 
+        // The on-screen aim stick: x right, y forward (away from the camera).
+        public Vector2 ExternalAim { get; set; }
+
+        // True if a screen position is on the HUD, then a mouse click there does not shoot.
+        public Func<Vector2, bool> PointerBlocked { get; set; }
+
+        // True while a window is open.
+        public bool Holstered { get; set; }
+
+        public bool UsesAmmo => weapon != null && weapon.AmmoType != AmmoType.None && inventory != null;
+        public int Magazine => magazine;
+        public int Reserve => UsesAmmo ? inventory.Inventory.CountAmmo(weapon.AmmoType) : 0;
+        public bool IsReloading => reloadEnd > 0f;
+        public float ReloadProgress => IsReloading ? Mathf.InverseLerp(reloadStart, reloadEnd, Time.time) : 0f;
+
+        public int GrenadeCount
+        {
+            get
+            {
+                if (inventory == null)
+                    return 0;
+
+                int n = 0;
+                foreach (GridInventory.Entry e in inventory.Inventory.Entries)
+                    if (e.Item.Grenade != null)
+                        n += e.Count;
+                return n;
+            }
+        }
+
         public event Action Fired;
+        public event Action OutOfAmmo;
 
         void Awake()
         {
             health = GetComponent<Health>();
             dodge = GetComponent<DodgeAbility>();
             avatar = GetComponent<PlayerAvatar>();
+            inventory = GetComponent<PlayerInventory>();
 
             aim = new InputAction("Aim", InputActionType.Value);
             aim.AddBinding("<Gamepad>/rightStick");
@@ -62,7 +107,7 @@ namespace Dustline.Player
         void Start()
         {
             // Equipped weapon wins over the scene's fallback.
-            GameState state = GameSession.Current;
+            state = GameSession.Current;
             WeaponDefinition equipped = state?.Equipment.Weapon;
             if (equipped != null)
                 weapon = equipped;
@@ -93,6 +138,13 @@ namespace Dustline.Player
                 return;
             }
 
+            // all Start calls are done by now (the raid has packed the backpack): the raid starts with a full magazine
+            if (!firstLoadDone)
+            {
+                firstLoadDone = true;
+                FillMagazine();
+            }
+
             IsAiming = TryReadAim(out Vector3 direction);
             if (IsAiming)
             {
@@ -102,12 +154,32 @@ namespace Dustline.Player
             }
 
             UpdateAimLine();
+            UpdateReload();
+
+            Keyboard keyboard = Keyboard.current;
+            Gamepad pad = Gamepad.current;
+            if (!Holstered && ((keyboard != null && keyboard.rKey.wasPressedThisFrame) || (pad != null && pad.buttonWest.wasPressedThisFrame)))
+                Reload();
+            if (!Holstered && ((keyboard != null && keyboard.gKey.wasPressedThisFrame) || (pad != null && pad.buttonNorth.wasPressedThisFrame)))
+                ThrowGrenade();
 
             if (!IsAiming || (dodge != null && dodge.IsDodging))
                 return;
 
-            if (Time.time < nextFireTime)
+            if (Time.time < nextFireTime || IsReloading)
                 return;
+
+            if (UsesAmmo && magazine <= 0)
+            {
+                if (!Reload() && Time.time >= nextDryClick)
+                {
+                    nextDryClick = Time.time + 0.6f;
+                    CombatFx.PlaySound(FxSynth.Sound.DryFire, transform.position, 0.8f);
+                    OutOfAmmo?.Invoke();
+                }
+
+                return;
+            }
 
             Fire(direction);
             nextFireTime = Time.time + weapon.FireInterval;
@@ -116,6 +188,9 @@ namespace Dustline.Player
         bool TryReadAim(out Vector3 direction)
         {
             direction = default;
+            if (Holstered)
+                return false;
+
             if (viewCamera == null)
             {
                 viewCamera = Camera.main;
@@ -124,7 +199,7 @@ namespace Dustline.Player
             }
 
             // Stick first. The vector is turned the same way as the movement stick: "up" is away from the camera.
-            Vector2 stick = aim.ReadValue<Vector2>();
+            Vector2 stick = ExternalAim.sqrMagnitude > 0.0001f ? ExternalAim : aim.ReadValue<Vector2>();
             if (stick.magnitude >= AimDeadzone)
             {
                 Vector3 forward = Vector3.ProjectOnPlane(viewCamera.transform.forward, Vector3.up).normalized;
@@ -135,10 +210,13 @@ namespace Dustline.Player
 
             // Mouse, for the editor and PC.
             Mouse mouse = Mouse.current;
-            if (mouse != null && mouse.leftButton.isPressed
-                && !(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
+            if (mouse != null && mouse.leftButton.isPressed)
             {
-                Ray ray = viewCamera.ScreenPointToRay(mouse.position.ReadValue());
+                Vector2 pointer = mouse.position.ReadValue();
+                if (PointerBlocked != null && PointerBlocked(pointer))
+                    return false;
+
+                Ray ray = viewCamera.ScreenPointToRay(pointer);
                 var ground = new Plane(Vector3.up, new Vector3(0f, transform.position.y + muzzleHeight, 0f));
                 if (ground.Raycast(ray, out float enter))
                 {
@@ -153,6 +231,53 @@ namespace Dustline.Player
             }
 
             return false;
+        }
+
+        // ----- Ammunition -----
+
+        // Starts a reload. False if there is nothing to do or no ammunition.
+        public bool Reload()
+        {
+            if (!UsesAmmo || IsReloading || health.IsDead || magazine >= weapon.MagazineSize || Reserve <= 0)
+                return false;
+
+            float multiplier = state != null ? state.Skills.ReloadTimeMultiplier : 1f;
+            reloadStart = Time.time;
+            reloadEnd = Time.time + weapon.ReloadSeconds * multiplier;
+            CombatFx.PlaySound(FxSynth.Sound.Reload, transform.position, 0.8f);
+            return true;
+        }
+
+        void UpdateReload()
+        {
+            if (!IsReloading || Time.time < reloadEnd)
+                return;
+
+            reloadEnd = 0f;
+            FillMagazine();
+            state?.Skills.AddXp(Skill.Reloading, 4);
+        }
+
+        void FillMagazine()
+        {
+            if (!UsesAmmo)
+                return;
+
+            int taken = inventory.Inventory.TakeAmmo(weapon.AmmoType, weapon.MagazineSize - magazine, out ItemDefinition ammo);
+            if (taken > 0)
+            {
+                magazine += taken;
+                loadedAmmo = ammo;
+            }
+        }
+
+        // Empties the magazine at the end of a raid. The rounds go back to the owner.
+        public ItemStack Unload()
+        {
+            var rounds = new ItemStack(loadedAmmo, loadedAmmo != null ? magazine : 0);
+            magazine = 0;
+            reloadEnd = 0f;
+            return rounds;
         }
 
         void Fire(Vector3 direction)
@@ -171,12 +296,99 @@ namespace Dustline.Player
                     aimed = toAimPoint.normalized;
             }
 
-            float spread = UnityEngine.Random.Range(-weapon.SpreadDegrees, weapon.SpreadDegrees) * 0.5f;
+            float spreadDegrees = weapon.SpreadDegrees * (state != null ? state.Skills.SpreadMultiplier : 1f);
+            float spread = UnityEngine.Random.Range(-spreadDegrees, spreadDegrees) * 0.5f;
             Vector3 shot = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
 
-            Projectile.Spawn(weapon, health.Team, origin, shot, gameObject);
+            Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject);
+            if (projectile != null)
+                projectile.HitTarget += OnHit;
             CombatFx.Muzzle(origin, shot, health.Team, weapon);
+
+            if (UsesAmmo)
+                magazine--;
+            if (state != null)
+                state.Stats.shotsFired++;
             Fired?.Invoke();
+
+            if (UsesAmmo && magazine <= 0)
+                Reload();
+        }
+
+        void OnHit(Health target)
+        {
+            if (state == null)
+                return;
+
+            state.Stats.shotsHit++;
+            state.Skills.AddXp(Skill.Marksmanship, target.IsDead ? 12 : 2);
+        }
+
+        // ----- Grenades -----
+
+        public void ThrowGrenade()
+        {
+            if (inventory == null || health.IsDead || Time.time < nextThrowTime || (dodge != null && dodge.IsDodging))
+                return;
+
+            GridInventory.Entry entry = inventory.Inventory.Find(i => i.Grenade != null);
+            if (entry == null)
+                return;
+
+            GrenadeDefinition grenade = entry.Item.Grenade;
+            float range = grenade.ThrowRange * (state != null ? state.Skills.ThrowRangeMultiplier : 1f);
+            Vector3 to = ThrowTarget(range);
+            Vector3 toward = to - transform.position;
+            toward.y = 0f;
+            if (toward.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.LookRotation(toward, Vector3.up);
+
+            Grenade thrown = Grenade.Throw(grenade, health.Team, transform.position + Vector3.up * 0.7f, to, gameObject);
+            if (thrown != null)
+                thrown.Hit += OnGrenadeHit;
+            inventory.Inventory.TakeFrom(entry, 1);
+            nextThrowTime = Time.time + GrenadeCooldown;
+            CombatFx.PlaySound(FxSynth.Sound.Whoosh, transform.position, 0.6f);
+
+            if (state != null)
+            {
+                state.Stats.grenadesThrown++;
+                state.Skills.AddXp(Skill.Throwing, 8);
+            }
+        }
+
+        // While aiming the grenade goes where the aim points, otherwise at the nearest enemy in range.
+        Vector3 ThrowTarget(float range)
+        {
+            Vector3 position = transform.position;
+            if (!IsAiming)
+            {
+                Health best = null;
+                float bestDistance = range;
+                foreach (Health other in Health.Active)
+                {
+                    if (other.Team == health.Team || other.IsDead)
+                        continue;
+
+                    float d = Vector3.Distance(other.transform.position, position);
+                    if (d < bestDistance)
+                    {
+                        bestDistance = d;
+                        best = other;
+                    }
+                }
+
+                if (best != null)
+                    return best.transform.position;
+            }
+
+            Vector3 direction = IsAiming ? aimDirection : transform.forward;
+            return position + direction * (range * 0.75f);
+        }
+
+        void OnGrenadeHit(Health target)
+        {
+            state?.Skills.AddXp(Skill.Throwing, target.IsDead ? 20 : 10);
         }
 
         // A thin bar from the player towards the aim, as long as the weapon's range.

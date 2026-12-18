@@ -10,7 +10,9 @@ namespace Dustline.Loot
         [SerializeField] string displayName = "Container";
         [SerializeField, TextArea] string description = "";
         [SerializeField] LootTable table;
-        [SerializeField, Min(1)] int minItems = 2;
+        // Entries that are rolled on their own, the weight is the chance (0 to 1). For the weapon and ammo of a body.
+        [SerializeField] LootEntry[] guaranteed = new LootEntry[0];
+        [SerializeField, Min(0)] int minItems = 2;
         [SerializeField, Min(1)] int maxItems = 5;
         // Seconds the search animation takes at Searching level 1.
         [SerializeField, Min(0.2f)] float searchSeconds = 2f;
@@ -21,7 +23,8 @@ namespace Dustline.Loot
         public string DisplayName => displayName;
         public string Description => description;
         public LootTable Table => table;
-        public int MinItems => Mathf.Max(1, minItems);
+        public LootEntry[] Guaranteed => guaranteed;
+        public int MinItems => Mathf.Max(0, minItems);
         public int MaxItems => Mathf.Max(MinItems, maxItems);
         public float SearchSeconds => Mathf.Max(0.2f, searchSeconds);
         public float RevealSeconds => Mathf.Max(0.1f, revealSeconds);

@@ -30,14 +30,15 @@ namespace Dustline.UI
                 if (item == null)
                     continue;
 
-                bool affordable = Ctx.State.Wallet.CanAfford(Currency.Coins, item.BuyPrice);
+                int bundle = Bundle(item);
+                bool affordable = Ctx.State.Wallet.CanAfford(Currency.Coins, item.BuyPrice * bundle);
                 int owned = Ctx.State.Storage.CountOf(item);
-                var buy = UiKit.Btn("Buy", () => Buy(item), "btn-small", "btn-primary");
+                var buy = UiKit.Btn(bundle > 1 ? $"Buy {bundle}" : "Buy", () => Buy(item), "btn-small", "btn-primary");
                 buy.SetEnabled(affordable);
 
                 list.Add(WindowParts.ItemRow(item, WindowParts.StatsText(item),
                     UiKit.Text($"owned {owned}", "row-count"),
-                    WindowParts.Price(item.BuyPrice, 0, affordable),
+                    WindowParts.Price(item.BuyPrice * bundle, 0, affordable),
                     buy));
             }
 
@@ -45,9 +46,12 @@ namespace Dustline.UI
             UiKit.PopChildren(list);
         }
 
+        // Ammunition is sold by the box.
+        static int Bundle(ItemDefinition item) => item.Category == ItemCategory.Ammo ? 20 : 1;
+
         void Buy(ItemDefinition item)
         {
-            TradeResult result = TradeService.Buy(Ctx.State, item, 1);
+            TradeResult result = TradeService.Buy(Ctx.State, item, Bundle(item));
             Ctx.Toast(result == TradeResult.Ok ? $"Bought {item.DisplayName}" : TradeService.Describe(result));
         }
     }

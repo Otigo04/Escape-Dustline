@@ -9,7 +9,7 @@ namespace Dustline.UI
     // The locker: what the character wears into the raid, with the numbers that follow from it.
     public class EquipmentWindow : HubWindow
     {
-        static readonly EquipSlot[] Slots = { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet };
+        static readonly EquipSlot[] Slots = { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
 
         public override string Title => "Equipment";
         public override bool Wide => true;
@@ -99,6 +99,7 @@ namespace Dustline.UI
                 case EquipSlot.Weapon: return "slot_weapon";
                 case EquipSlot.Head: return "slot_head";
                 case EquipSlot.Body: return "slot_body";
+                case EquipSlot.Backpack: return "tab_backpack";
                 default: return "slot_feet";
             }
         }
@@ -130,12 +131,24 @@ namespace Dustline.UI
 
         void Equip(ItemDefinition item)
         {
+            if (item.EquipSlot == EquipSlot.Backpack && !Ctx.State.CanSwitchBackpack(item))
+            {
+                Ctx.Toast("Empty your backpack first");
+                return;
+            }
+
             EquipResult result = Ctx.State.Equipment.Equip(item, Ctx.State.Storage);
             Ctx.Toast(result == EquipResult.Ok ? $"Equipped {item.DisplayName}" : Equipment.Describe(result));
         }
 
         void Unequip(EquipSlot slot)
         {
+            if (slot == EquipSlot.Backpack && !Ctx.State.CanSwitchBackpack(null))
+            {
+                Ctx.Toast("Empty your backpack first");
+                return;
+            }
+
             EquipResult result = Ctx.State.Equipment.Unequip(slot, Ctx.State.Storage);
             if (result != EquipResult.Ok)
                 Ctx.Toast(Equipment.Describe(result));

@@ -25,8 +25,8 @@ namespace Dustline.Tests
             Assert.AreEqual(0, loot.Tick(0.9f, 1f), "0.9 s is not enough for the first");
             Assert.AreEqual(1, loot.Tick(0.2f, 1f));
             Assert.AreEqual(1, loot.AvailableCount);
-            Assert.IsTrue(loot.Slots[0].Revealed);
-            Assert.IsFalse(loot.Slots[1].Revealed);
+            Assert.IsFalse(loot.Items[0].Hidden);
+            Assert.IsTrue(loot.Items[1].Hidden);
         }
 
         [Test]
@@ -39,13 +39,13 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Revealed_FiresWithTheSlotIndex_InOrder()
+        public void Revealed_FiresWithTheEntry_InOrder()
         {
             var loot = ContainerLoot.FromStacks(Three());
-            var order = new List<int>();
+            var order = new List<GridInventory.Entry>();
             loot.Revealed += order.Add;
             loot.Tick(3.1f, 1f);
-            CollectionAssert.AreEqual(new[] { 0, 1, 2 }, order);
+            CollectionAssert.AreEqual(loot.Items, order);
         }
 
         [Test]
@@ -53,57 +53,57 @@ namespace Dustline.Tests
         {
             var loot = ContainerLoot.FromStacks(Three());
             Assert.DoesNotThrow(() => loot.Tick(1f, 0f));
-            Assert.AreEqual(3, loot.Slots.Count);
+            Assert.AreEqual(3, loot.Items.Count);
         }
 
         [Test]
         public void Take_MovesOnlyRevealedItems()
         {
             var loot = ContainerLoot.FromStacks(Three());
-            var bag = new Inventory(8);
-            Assert.IsFalse(loot.Take(0, bag), "not revealed yet");
+            var bag = new GridInventory(4, 2);
+            Assert.IsFalse(loot.Take(loot.Items[0], bag), "not revealed yet");
             Assert.AreEqual(0, bag.UsedSlots);
 
             loot.Tick(1f, 1f);
-            Assert.IsTrue(loot.Take(0, bag));
+            Assert.IsTrue(loot.Take(loot.Items[0], bag));
             Assert.AreEqual(1, bag.UsedSlots);
-            Assert.IsFalse(loot.Take(0, bag), "cannot take twice");
+            Assert.IsFalse(loot.Take(loot.Items[0], bag), "cannot take twice");
         }
 
         [Test]
         public void Take_WithAFullBackpack_LeavesTheItemInTheContainer()
         {
             var filler = Item("filler", stack: 1);
-            var bag = new Inventory(1);
+            var bag = new GridInventory(1, 1);
             bag.Add(filler, 1);
 
             var loot = ContainerLoot.FromStacks(Three());
             loot.Tick(1f, 1f);
-            Assert.IsFalse(loot.Take(0, bag));
-            Assert.IsTrue(loot.Slots[0].IsAvailable, "still there");
+            Assert.IsFalse(loot.Take(loot.Items[0], bag));
+            Assert.IsTrue(loot.Grid.Contains(loot.Items[0]), "still there");
             Assert.AreEqual(1, loot.AvailableCount);
         }
 
         [Test]
-        public void Take_PartialFit_KeepsTheRestInTheSlot()
+        public void Take_PartialFit_KeepsTheRestInTheContainer()
         {
             var stackable = Item("ammo", stack: 5);
-            var bag = new Inventory(1);
+            var bag = new GridInventory(1, 1);
             bag.Add(stackable, 3);
 
             var loot = ContainerLoot.FromStacks(new[] { new ItemStack(stackable, 4) });
             loot.Tick(1f, 1f);
-            Assert.IsFalse(loot.Take(0, bag), "only 2 fit");
+            Assert.IsFalse(loot.Take(loot.Items[0], bag), "only 2 fit");
             Assert.AreEqual(5, bag.CountOf(stackable));
-            Assert.AreEqual(2, loot.Slots[0].Stack.Count);
-            Assert.IsTrue(loot.Slots[0].IsAvailable);
+            Assert.AreEqual(2, loot.Items[0].Count);
+            Assert.IsTrue(loot.Grid.Contains(loot.Items[0]));
         }
 
         [Test]
         public void TakeAll_TakesEverythingThatIsShownAndFits()
         {
             var loot = ContainerLoot.FromStacks(Three());
-            var bag = new Inventory(8);
+            var bag = new GridInventory(4, 2);
             loot.Tick(2.1f, 1f);                       // two of three shown
             Assert.AreEqual(2, loot.TakeAll(bag));
             Assert.IsFalse(loot.IsEmpty, "the third is still hidden");
@@ -125,16 +125,32 @@ namespace Dustline.Tests
             for (int seed = 0; seed < 60; seed++)
             {
                 ContainerLoot loot = ContainerLoot.Roll(table, 2, 5, new System.Random(seed));
-                Assert.GreaterOrEqual(loot.Slots.Count, 2, "seed " + seed);
-                Assert.LessOrEqual(loot.Slots.Count, 5, "seed " + seed);
+                Assert.GreaterOrEqual(loot.Items.Count, 2, "seed " + seed);
+                Assert.LessOrEqual(loot.Items.Count, 5, "seed " + seed);
             }
+        }
+
+        [Test]
+        public void Roll_GuaranteedEntries_ComeOnTopOfTheTable()
+        {
+            var gun = Item("gun", stack: 1);
+            var never = Item("never", stack: 1);
+            var guaranteed = new[]
+            {
+                new LootEntry { item = gun, weight = 1f, minCount = 1, maxCount = 1 },
+                new LootEntry { item = never, weight = 0f, minCount = 1, maxCount = 1 }
+            };
+
+            ContainerLoot loot = ContainerLoot.Roll(null, 0, 0, new System.Random(3), guaranteed);
+            Assert.AreEqual(1, loot.Items.Count);
+            Assert.AreSame(gun, loot.Items[0].Item);
         }
 
         [Test]
         public void Roll_WithoutATable_IsEmptyButSafe()
         {
             ContainerLoot loot = ContainerLoot.Roll(null, 2, 4, new System.Random(1));
-            Assert.AreEqual(0, loot.Slots.Count);
+            Assert.AreEqual(0, loot.Items.Count);
             Assert.IsTrue(loot.IsEmpty);
             Assert.IsTrue(loot.FullyRevealed);
         }

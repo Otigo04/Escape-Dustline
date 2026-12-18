@@ -18,8 +18,8 @@ namespace Dustline.UI
             var equipment = Ctx.State.Equipment;
 
             body.Add(WindowParts.Section("Your loadout"));
-            var slots = UiKit.Div("slot-row");
-            foreach (EquipSlot slot in new[] { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet })
+            var slots = UiKit.Div("slot-row", "compact");
+            foreach (EquipSlot slot in new[] { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack })
             {
                 ItemDefinition item = equipment.Get(slot);
                 var card = UiKit.Div("slot");
@@ -41,18 +41,34 @@ namespace Dustline.UI
             body.Add(slots);
 
             var weapon = equipment.Weapon;
-            if (weapon == null)
-                body.Add(UiKit.Text("No weapon equipped. Open the locker first!", "row-warn"));
-            else
-                body.Add(UiKit.Text($"Armor absorbs {Mathf.RoundToInt(equipment.DamageReduction * 100f)}% of damage.", "row-sub"));
+
+            // what is packed
+            GridInventory pack = Ctx.State.Backpack;
+            int rounds = weapon != null ? pack.CountAmmo(weapon.AmmoType) : 0;
+            int grenades = 0, meds = 0;
+            foreach (GridInventory.Entry e in pack.Entries)
+            {
+                if (e.Item.Grenade != null)
+                    grenades += e.Count;
+                if (e.Item.HealAmount > 0)
+                    meds += e.Count;
+            }
+
+            string summary = weapon == null
+                ? "No weapon equipped. Open the locker first!"
+                : $"Armor {Mathf.RoundToInt(equipment.DamageReduction * 100f)}%   |   Backpack {pack.UsedCells}/{pack.Capacity}   |   {rounds} rounds   |   {grenades} grenades   |   {meds} meds";
+            body.Add(UiKit.Text(summary, weapon == null || rounds == 0 ? "row-warn" : "row-sub"));
+
+            var buttons = UiKit.Div("raid-buttons");
+            buttons.Add(UiKit.Btn("Pack backpack", () => Ctx.Host.Open(InventoryWindow.Loadout(Ctx)), "btn-accent", "btn-big"));
 
             var go = UiKit.Btn("Deploy", () => SceneManager.LoadScene(SceneNames.Raid), "btn-primary", "btn-big");
             go.SetEnabled(weapon != null);
-            go.style.marginTop = 18;
-            body.Add(go);
+            buttons.Add(go);
+            body.Add(buttons);
 
             body.Add(WindowParts.Section("Rules of the dust"));
-            body.Add(WindowParts.Hint("Aim with the right stick. It shoots while you aim.\nReach a green zone to extract and keep your loot.\nIf you go down, the loot you carried is lost. Your gear stays with you."));
+            body.Add(WindowParts.Hint("Aim with the right stick. It shoots while you aim.\nReach a green zone to extract and keep your loot.\nIf you go down, everything in your backpack is lost. Your worn gear stays with you."));
         }
     }
 }

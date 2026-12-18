@@ -21,6 +21,9 @@ namespace Dustline.Combat
         TracerVisual tracer;
         bool launched;
 
+        // Fires when this bullet hurt someone.
+        public event System.Action<Health> HitTarget;
+
         // Creates a projectile for the weapon. Returns null if the weapon has no projectile prefab.
         public static Projectile Spawn(WeaponDefinition weapon, Team team, Vector3 origin, Vector3 direction, GameObject source)
         {
@@ -85,6 +88,8 @@ namespace Dustline.Combat
                 bool applied = false;
                 if (nearestHealth != null)
                     applied = nearestHealth.TakeDamage(new DamageInfo(damage, team, hit.point, source));
+                if (applied)
+                    HitTarget?.Invoke(nearestHealth);
 
                 // The effects need the result: damaged (numbers, shove), killed (burst), or ignored (a dodge: sparks only).
                 CombatFx.Impact(hit.point, hit.normal, direction, team, damage, applied ? nearestHealth : null, applied && nearestHealth.IsDead);

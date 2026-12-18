@@ -19,6 +19,8 @@ namespace Dustline.Loot
         float armedAt;
         float nextTry;
         bool modelApplied;
+        // Dropped by the player: it is only picked up again after the player walked away from it once.
+        bool waitForExit;
 
         public ItemDefinition Item => item;
         public int Count => count;
@@ -61,6 +63,7 @@ namespace Dustline.Loot
             pickup.item = item;
             pickup.count = count;
             pickup.armDelay = armSeconds;
+            pickup.waitForExit = true;
             return pickup;
         }
 
@@ -117,6 +120,12 @@ namespace Dustline.Loot
             Vector3 offset = player.transform.position - transform.position;
             offset.y = 0f;
             if (offset.sqrMagnitude > pickupRadius * pickupRadius)
+            {
+                waitForExit = false;
+                return;
+            }
+
+            if (waitForExit)
                 return;
 
             int leftover = player.Collect(item, count);

@@ -19,6 +19,7 @@ namespace Dustline.Player
         CharacterController controller;
         PlayerController player;
         InputAction dodge;
+        bool requested;
         Vector3 direction;
         float startTime = float.NegativeInfinity;
 
@@ -46,12 +47,18 @@ namespace Dustline.Player
 
         void Update()
         {
-            if (!IsDodging && CooldownRemaining <= 0f && dodge.WasPressedThisFrame())
+            if (!IsDodging && CooldownRemaining <= 0f && (requested || dodge.WasPressedThisFrame()))
                 StartDodge();
+            requested = false;
 
             if (IsDodging)
                 controller.Move(direction * dodgeSpeed * Time.deltaTime);
         }
+
+        // For the on-screen button.
+        public void RequestDodge() => requested = true;
+
+        public float Cooldown => cooldown;
 
         void StartDodge()
         {

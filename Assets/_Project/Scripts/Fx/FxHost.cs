@@ -630,6 +630,37 @@ namespace Dustline.Fx
             }
         }
 
+        // ---------- Explosions ----------
+
+        public void Explosion(Vector3 position, float radius)
+        {
+            if (assets != null)
+            {
+                Vector3 ground = new Vector3(position.x, 0.06f, position.z);
+                Emit(glow, position + Vector3.up * 0.4f, Vector3.zero, radius * 1.9f, new Color(1f, 0.75f, 0.35f, 0.95f), 0.18f);
+                Emit(flash, position + Vector3.up * 0.4f, Vector3.zero, radius * 1.3f, new Color(1f, 0.93f, 0.7f), 0.14f, Random.Range(0f, 360f));
+                Emit(ring, ground, Vector3.zero, radius * 2.3f, new Color(1f, 0.8f, 0.45f, 0.85f), 0.38f);
+                for (int i = 0; i < 40; i++)
+                {
+                    Vector3 v = Random.onUnitSphere * Random.Range(4f, 11f);
+                    v.y = Mathf.Abs(v.y) * 0.8f + 1.5f;
+                    Emit(sparks, position + Vector3.up * 0.2f, v, Random.Range(0.05f, 0.11f), new Color(1f, 0.7f, 0.25f), Random.Range(0.25f, 0.65f));
+                }
+
+                for (int i = 0; i < 16; i++)
+                    Emit(smoke, position + Random.insideUnitSphere * radius * 0.35f, Random.insideUnitSphere * 1.8f + Vector3.up * 1.2f, Random.Range(0.9f, 1.6f),
+                        new Color(0.24f, 0.22f, 0.2f, 0.65f), Random.Range(0.9f, 1.7f), Random.Range(0f, 360f), Random.Range(-40f, 40f));
+                for (int i = 0; i < 12; i++)
+                    EmitSolid(debris, position, Random.onUnitSphere * Random.Range(3f, 7f) + Vector3.up * 3.5f, Vector3.one * Random.Range(0.05f, 0.13f),
+                        i % 2 == 0 ? new Color(0.42f, 0.33f, 0.22f) : new Color(0.2f, 0.19f, 0.18f), Random.Range(1f, 1.8f));
+                Emit(scorch, new Vector3(position.x, 0.045f, position.z), Vector3.zero, radius * 1.1f, new Color(0.05f, 0.04f, 0.03f, 0.7f), 20f, Random.Range(0f, 360f));
+            }
+
+            ShowLight(position + Vector3.up * 0.6f, new Color(1f, 0.65f, 0.3f), radius * 3.5f, 12f, 0.28f);
+            Play(FxSynth.Sound.Explosion, position, 1f, Random.Range(0.9f, 1.05f));
+            Shake.AddTrauma(0.55f);
+        }
+
         // ---------- Containers ----------
 
         public void ContainerOpened(Vector3 position)

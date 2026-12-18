@@ -6,6 +6,8 @@ namespace Dustline.Loot
         Consumable,
         Material,
         Valuable,
-        Equipment
+        Equipment,
+        Ammo,
+        Throwable
     }
 }

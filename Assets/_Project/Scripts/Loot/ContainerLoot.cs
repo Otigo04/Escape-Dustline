@@ -4,89 +4,100 @@ using UnityEngine;
 
 namespace Dustline.Loot
 {
-    // The contents of one container while it is searched: the items are rolled once, then they show up one after another
-    // (Tarkov style), each after the reveal time, and the player takes what shows up. Plain C#, so it is tested without a scene.
+    // The contents of one container or body: the items are rolled once and lie in a grid. They are hidden at first and show
+    // up one after another while the player looks (Tarkov style). Items can be moved out and in. Plain C#, tested without a scene.
     public class ContainerLoot
     {
-        public sealed class Slot
-        {
-            public ItemStack Stack;
-            public bool Revealed;
-            public bool Taken;
+        public const int Columns = 6;
+        public const int Rows = 6;
 
-            public bool IsAvailable => Revealed && !Taken && !Stack.IsEmpty;
-        }
-
-        readonly List<Slot> slots = new List<Slot>();
+        readonly List<GridInventory.Entry> order = new List<GridInventory.Entry>();
         int nextToReveal;
         float progress;
 
-        public IReadOnlyList<Slot> Slots => slots;
+        public ContainerLoot(int columns = Columns, int rows = Rows)
+        {
+            Grid = new GridInventory(columns, rows);
+        }
+
+        public GridInventory Grid { get; }
+
+        // The rolled items in the order they show up.
+        public IReadOnlyList<GridInventory.Entry> Items => order;
 
         // Reveal time passed for the item that is shown next (seconds).
         public float Progress => progress;
 
-        public bool FullyRevealed => nextToReveal >= slots.Count;
+        public bool FullyRevealed => nextToReveal >= order.Count;
 
-        // Number of items that are shown and not taken yet.
+        // The item that shows up next, or null.
+        public GridInventory.Entry Next => FullyRevealed ? null : order[nextToReveal];
+
+        // Stacks that are visible and can be taken.
         public int AvailableCount
         {
             get
             {
                 int n = 0;
-                foreach (Slot slot in slots)
-                    if (slot.IsAvailable)
+                foreach (GridInventory.Entry e in Grid.Entries)
+                    if (!e.Hidden)
                         n++;
                 return n;
             }
         }
 
-        // True when everything is revealed and taken.
-        public bool IsEmpty
+        public bool IsEmpty => Grid.UsedSlots == 0;
+
+        // Fires when an item shows up.
+        public event Action<GridInventory.Entry> Revealed;
+
+        // Rolls the table until between minItems and maxItems stacks are there, plus the guaranteed entries
+        // (their weight is the chance from 0 to 1).
+        public static ContainerLoot Roll(LootTable table, int minItems, int maxItems, System.Random random,
+            IReadOnlyList<LootEntry> guaranteed = null, int columns = Columns, int rows = Rows)
         {
-            get
-            {
-                foreach (Slot slot in slots)
-                    if (!slot.Taken && !slot.Stack.IsEmpty)
-                        return false;
-                return true;
-            }
-        }
-
-        // Fires with the slot index when an item shows up.
-        public event Action<int> Revealed;
-        public event Action Changed;
-
-        // Rolls the table until between minItems and maxItems stacks are there (never fewer than minItems).
-        public static ContainerLoot Roll(LootTable table, int minItems, int maxItems, System.Random random)
-        {
-            var loot = new ContainerLoot();
-            if (table == null)
-                return loot;
-
-            minItems = Mathf.Max(1, minItems);
-            maxItems = Mathf.Max(minItems, maxItems);
-            int wanted = random.Next(minItems, maxItems + 1);
-
             var rolled = new List<ItemStack>();
-            int guard = 0;
-            while (rolled.Count < wanted && guard++ < 40)
-                table.Roll(random, rolled);
 
-            if (rolled.Count > wanted)
-                rolled.RemoveRange(wanted, rolled.Count - wanted);
+            if (guaranteed != null)
+            {
+                foreach (LootEntry entry in guaranteed)
+                {
+                    if (entry.item == null || random.NextDouble() > entry.weight)
+                        continue;
 
-            foreach (ItemStack stack in rolled)
-                loot.slots.Add(new Slot { Stack = stack });
-            return loot;
+                    int min = Mathf.Max(1, entry.minCount);
+                    rolled.Add(new ItemStack(entry.item, random.Next(min, Mathf.Max(min, entry.maxCount) + 1)));
+                }
+            }
+
+            if (table != null && maxItems > 0)
+            {
+                minItems = Mathf.Max(0, minItems);
+                maxItems = Mathf.Max(minItems, maxItems);
+                int wanted = rolled.Count + random.Next(minItems, maxItems + 1);
+                int guard = 0;
+                while (rolled.Count < wanted && guard++ < 40)
+                    table.Roll(random, rolled);
+
+                if (rolled.Count > wanted)
+                    rolled.RemoveRange(wanted, rolled.Count - wanted);
+            }
+
+            return FromStacks(rolled, columns, rows);
         }
 
-        // For tests and fixed contents.
-        public static ContainerLoot FromStacks(IEnumerable<ItemStack> stacks)
+        // For tests and fixed contents. Stacks that find no space are left out.
+        public static ContainerLoot FromStacks(IEnumerable<ItemStack> stacks, int columns = Columns, int rows = Rows)
         {
-            var loot = new ContainerLoot();
+            var loot = new ContainerLoot(columns, rows);
             foreach (ItemStack stack in stacks)
-                loot.slots.Add(new Slot { Stack = stack });
+            {
+                if (stack.IsEmpty || !loot.Grid.TryFindSpace(stack.Item, out int x, out int y, out bool rotated))
+                    continue;
+
+                loot.order.Add(loot.Grid.Place(stack.Item, stack.Count, x, y, rotated, hidden: true));
+            }
+
             return loot;
         }
 
@@ -103,51 +114,33 @@ namespace Dustline.Loot
             while (!FullyRevealed && progress >= revealSeconds)
             {
                 progress -= revealSeconds;
-                int index = nextToReveal++;
-                slots[index].Revealed = true;
+                GridInventory.Entry entry = order[nextToReveal++];
+                entry.Hidden = false;
                 revealed++;
-                Revealed?.Invoke(index);
+                Revealed?.Invoke(entry);
             }
 
             if (FullyRevealed)
                 progress = 0f;
-            if (revealed > 0)
-                Changed?.Invoke();
             return revealed;
         }
 
-        // Moves a revealed item into the inventory. Returns true if everything fitted (a partial take leaves the rest in the slot).
-        public bool Take(int index, Inventory inventory)
+        // Moves a visible stack into the inventory. True if all of it fitted.
+        public bool Take(GridInventory.Entry entry, GridInventory inventory)
         {
-            if (index < 0 || index >= slots.Count || inventory == null)
+            if (entry == null || inventory == null || !Grid.Contains(entry) || entry.Hidden)
                 return false;
 
-            Slot slot = slots[index];
-            if (!slot.IsAvailable)
-                return false;
-
-            int left = inventory.Add(slot.Stack.Item, slot.Stack.Count);
-            if (left >= slot.Stack.Count)
-                return false;
-
-            if (left > 0)
-            {
-                slot.Stack.Count = left;
-                Changed?.Invoke();
-                return false;
-            }
-
-            slot.Taken = true;
-            Changed?.Invoke();
-            return true;
+            Grid.MoveTo(entry, inventory);
+            return !Grid.Contains(entry);
         }
 
-        // Takes every available item that fits. Returns how many slots were emptied.
-        public int TakeAll(Inventory inventory)
+        // Takes every visible item that fits. Returns how many stacks were emptied.
+        public int TakeAll(GridInventory inventory)
         {
             int taken = 0;
-            for (int i = 0; i < slots.Count; i++)
-                if (slots[i].IsAvailable && Take(i, inventory))
+            foreach (GridInventory.Entry entry in new List<GridInventory.Entry>(Grid.Entries))
+                if (Take(entry, inventory))
                     taken++;
             return taken;
         }

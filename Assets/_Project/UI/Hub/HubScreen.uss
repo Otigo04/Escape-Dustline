@@ -137,16 +137,8 @@
 
 /* --- Joystick --- */
 .joystick-zone { position: absolute; left: 0; bottom: 0; width: 900px; height: 700px; }
-.joystick-ring {
-    position: absolute; width: 220px; height: 220px; border-radius: 110px;
-    background-color: rgba(255, 255, 255, 0.12); border-width: 4px; border-color: rgba(255, 255, 255, 0.35);
-    transition-property: background-color; transition-duration: 0.1s;
-}
-.joystick-ring.held { background-color: rgba(255, 255, 255, 0.2); }
-.joystick-knob {
-    position: absolute; left: 60px; top: 60px; width: 100px; height: 100px; border-radius: 50px;
-    background-color: rgba(255, 255, 255, 0.75); border-width: 3px; border-color: rgba(255, 255, 255, 0.95);
-}
+.joystick-ring { position: absolute; width: 220px; height: 220px; }
+.joystick-knob { position: absolute; left: 60px; top: 60px; width: 100px; height: 100px; }
 
 /* --- Toasts and banner --- */
 .toasts { position: absolute; left: 0; right: 0; top: 130px; align-items: center; }
@@ -410,7 +402,7 @@
 .slot-icon.outline { opacity: 0.9; }
 
 /* ===== Raid backpack ===== */
-.bag-button { position: absolute; right: 36px; top: 168px; width: 132px; height: 132px; padding: 0; margin: 0; background-image: resource("UI/btn_round"); -unity-slice-left: 48; -unity-slice-right: 48; -unity-slice-top: 48; -unity-slice-bottom: 52; background-color: rgba(0,0,0,0); border-width: 0; align-items: center; justify-content: center; }
+.bag-button { position: absolute; right: 0; top: 0; width: 132px; height: 132px; padding: 0; margin: 0; background-image: resource("UI/btn_round"); -unity-slice-left: 48; -unity-slice-right: 48; -unity-slice-top: 48; -unity-slice-bottom: 52; background-color: rgba(0,0,0,0); border-width: 0; align-items: center; justify-content: center; }
 .bag-button:active { background-image: resource("UI/btn_round_pressed"); scale: 0.94 0.94; }
 .bag-icon { width: 96px; height: 96px; -unity-background-scale-mode: scale-to-fit; }
 .bag-badge { position: absolute; right: -6px; top: -6px; min-width: 46px; height: 46px; border-radius: 23px; background-color: rgb(236, 150, 52); border-width: 3px; border-color: rgb(255, 230, 170); color: rgb(40, 28, 16); font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-center; }
@@ -506,23 +498,82 @@
 
 
 /* --- Lootable containers (raid) --- */
-.raid-interact { position: absolute; right: 56px; bottom: 380px; }
+.raid-interact { position: absolute; right: 0; bottom: 500px; }
 .search-box { position: absolute; left: 50%; bottom: 300px; width: 640px; margin-left: -320px; align-items: stretch; }
 .search-label { font-size: 36px; -unity-font-style: bold; color: rgb(255, 238, 205); -unity-text-align: middle-center; margin-bottom: 10px; }
 .search-fill { background-color: rgb(255, 204, 90); transition-duration: 0s; }
-.ct-header { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.ct-skill { flex-grow: 1; margin-right: 28px; max-width: 420px; }
-.ct-skill-row { flex-direction: row; justify-content: space-between; margin-bottom: 6px; }
-.ct-skill-name { font-size: 30px; -unity-font-style: bold; color: rgb(220, 224, 236); }
-.ct-skill-level { font-size: 30px; -unity-font-style: bold; color: rgb(255, 204, 90); }
-.ct-status { font-size: 32px; -unity-font-style: bold; color: rgb(190, 196, 214); }
-.ct-desc { font-size: 26px; color: rgb(170, 176, 196); margin-bottom: 10px; white-space: normal; }
-.ct-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-.ct-grid .inv-slot { transition-property: scale, opacity; transition-duration: 0.22s; transition-timing-function: ease-out-back; }
-.ct-grid .inv-slot.ct-fresh { scale: 0.45 0.45; opacity: 0; }
-.ct-mark { font-size: 76px; -unity-font-style: bold; color: rgba(190, 196, 214, 0.45); }
-.ct-hidden.ct-next { opacity: 1; }
-.ct-hidden.ct-next .ct-mark { color: rgb(255, 214, 120); }
-.ct-progress { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 0; background-color: rgba(255, 204, 90, 0.38); border-radius: 18px; }
-.ct-name { position: absolute; left: 4px; right: 4px; bottom: 4px; font-size: 20px; color: rgb(235, 238, 248); -unity-text-align: lower-center; text-shadow: 1px 1px 2px rgb(0, 0, 0); }
-.ct-buttons { flex-direction: row; justify-content: center; margin-top: 18px; }
+/* ===== Grid inventory ===== */
+.gv-columns { flex-direction: row; justify-content: center; align-items: flex-start; }
+.gv-column { margin: 0 18px; align-items: flex-start; }
+.gv-head { flex-direction: row; align-items: center; height: 58px; margin-bottom: 8px; align-self: stretch; }
+.gv-head-icon { width: 50px; height: 50px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; }
+.gv-title { font-size: 34px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 18px; }
+.gv-info { font-size: 28px; color: rgb(170, 176, 194); -unity-font-style: bold; margin-right: 14px; flex-grow: 1; }
+.gv-grid { border-width: 2px; border-color: rgba(255, 255, 255, 0.14); border-radius: 8px; background-color: rgba(8, 10, 16, 0.6); flex-shrink: 0; }
+.gv-scroll { flex-grow: 0; }
+.gv-cell { position: absolute; border-width: 1px; border-color: rgba(255, 255, 255, 0.09); background-color: rgba(255, 255, 255, 0.025); }
+.gv-item { position: absolute; border-width: 3px; border-radius: 10px; overflow: hidden; }
+.gv-item.selected { border-width: 6px; border-top-color: rgb(255, 255, 255); border-bottom-color: rgb(255, 255, 255); border-left-color: rgb(255, 255, 255); border-right-color: rgb(255, 255, 255); }
+.gv-item.hidden { background-color: rgb(34, 38, 54); border-color: rgba(255, 255, 255, 0.16); align-items: center; justify-content: center; }
+.gv-item.hidden.next { border-color: rgb(255, 204, 90); }
+.gv-reveal { position: absolute; left: 0; right: 0; bottom: 0; background-color: rgba(255, 204, 90, 0.3); }
+.gv-unknown { font-size: 48px; -unity-font-style: bold; color: rgba(255, 255, 255, 0.4); }
+.gv-icon { position: absolute; -unity-background-scale-mode: scale-to-fit; }
+.gv-name { position: absolute; left: 6px; top: 2px; right: 6px; font-size: 18px; -unity-font-style: bold; color: rgba(255, 255, 255, 0.8); overflow: hidden; margin: 0; padding: 0; }
+.gv-count { position: absolute; right: 6px; bottom: 2px; font-size: 28px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 1px 2px 0 rgb(0, 0, 0); margin: 0; padding: 0; }
+.gv-detail { flex-direction: row; align-items: center; margin-top: 10px; height: 110px; flex-shrink: 0; padding: 6px 20px; border-radius: 18px; background-color: rgba(0, 0, 0, 0.3); }
+.gv-hint { flex-grow: 1; font-size: 30px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; }
+.gv-detail-icon { width: 96px; height: 96px; margin-right: 20px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.gv-detail-text { flex-grow: 1; flex-shrink: 1; }
+.gv-detail-name { font-size: 34px; -unity-font-style: bold; }
+.gv-detail-sub { font-size: 22px; color: rgb(184, 190, 208); white-space: normal; }
+.gv-buttons { flex-direction: row; align-items: center; flex-shrink: 0; }
+
+/* Raid briefing: low gear cards, so the buttons stay on screen */
+.slot-row.compact .slot { min-height: 178px; padding: 10px; }
+.slot-row.compact .slot-icon { width: 92px; height: 92px; margin: 2px 0; }
+.slot-row.compact .slot-name { font-size: 24px; }
+.slot-row.compact .slot-empty { margin-top: 30px; }
+.raid-buttons { flex-direction: row; justify-content: center; align-items: center; margin-top: 8px; }
+.raid-buttons .btn { margin: 0 12px; }
+
+/* ===== Raid HUD ===== */
+.hud-hp { position: absolute; left: 0; top: 0; width: 560px; height: 108px; }
+.hud-hp-value { position: absolute; left: 118px; top: 2px; font-size: 46px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.6); margin: 0; padding: 0; }
+.hud-hp-armor { position: absolute; left: 300px; top: 18px; width: 236px; font-size: 24px; -unity-font-style: bold; color: rgb(150, 214, 255); -unity-text-align: middle-right; text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.6); margin: 0; padding: 0; }
+.hud-goal { position: absolute; left: 6px; top: 116px; padding: 8px 20px; border-radius: 14px; background-color: rgba(20, 23, 34, 0.7); border-left-width: 6px; border-left-color: rgb(242, 163, 58); font-size: 26px; color: rgb(238, 232, 214); }
+.hud-boss { position: absolute; left: 50%; top: 0; width: 760px; margin-left: -380px; align-items: center; display: none; }
+.hud-boss-name { font-size: 34px; -unity-font-style: bold; color: rgb(255, 120, 90); text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.7); margin: 0; }
+.hud-boss-bar { width: 760px; height: 30px; }
+.hud-ammo { position: absolute; left: 50%; bottom: 0; width: 440px; margin-left: -220px; padding: 8px 22px 10px 22px; border-radius: 22px; background-color: rgba(20, 23, 34, 0.82); border-width: 3px; border-color: rgba(242, 201, 76, 0.45); }
+.hud-ammo:active { scale: 0.97 0.97; }
+.hud-ammo.empty { border-color: rgb(217, 83, 79); }
+.hud-ammo-row { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+.hud-ammo-name { font-size: 24px; -unity-font-style: bold; color: rgb(184, 190, 208); margin-bottom: 8px; }
+.hud-ammo-count { flex-direction: row; align-items: flex-end; }
+.hud-ammo-mag { font-size: 62px; -unity-font-style: bold; color: rgb(255, 236, 190); margin: 0; padding: 0; }
+.hud-ammo-reserve { font-size: 32px; -unity-font-style: bold; color: rgb(170, 176, 194); margin: 0 0 9px 8px; padding: 0; }
+.hud-ammo-pips { height: 22px; margin-top: 2px; }
+.hud-button { position: absolute; }
+.hud-button:active { scale: 0.92 0.92; }
+.hud-button-count { position: absolute; right: -2px; bottom: -2px; min-width: 48px; height: 48px; border-radius: 24px; background-color: rgb(242, 163, 58); color: rgb(36, 24, 12); font-size: 30px; -unity-font-style: bold; -unity-text-align: middle-center; margin: 0; }
+.hud-extract { position: absolute; left: 50%; bottom: 190px; width: 700px; margin-left: -350px; align-items: stretch; display: none; }
+.hud-flash { position: absolute; left: -40px; top: -30px; right: -40px; bottom: -30px; background-color: rgb(204, 14, 14); opacity: 0; }
+.stick-left { width: 480px; height: 440px; }
+.stick-right { position: absolute; left: auto; right: 0; width: 440px; height: 440px; }
+.result { position: absolute; left: -40px; top: -30px; right: -40px; bottom: -30px; background-color: rgba(8, 9, 14, 0.86); align-items: center; justify-content: center; }
+.result-title { font-size: 120px; -unity-font-style: bold; text-shadow: 4px 6px 0 rgba(0, 0, 0, 0.6); margin: 0; }
+.result-sub { font-size: 40px; color: rgb(232, 228, 214); -unity-text-align: middle-center; white-space: normal; margin-bottom: 20px; }
+.result-items { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 1300px; max-height: 430px; overflow: hidden; margin-bottom: 30px; }
+.result-item { width: 150px; height: 150px; margin: 8px; align-items: center; justify-content: center; border-radius: 18px; border-width: 3px; background-color: rgba(30, 34, 48, 0.95); }
+.result-item-icon { width: 104px; height: 104px; -unity-background-scale-mode: scale-to-fit; }
+.result-item-count { position: absolute; right: 10px; bottom: 4px; font-size: 30px; -unity-font-style: bold; }
+
+/* ===== Character screen ===== */
+.skill-row { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.skill-level { width: 110px; align-items: center; margin-right: 18px; flex-shrink: 0; }
+.skill-level-number { font-size: 58px; -unity-font-style: bold; color: rgb(255, 204, 90); margin: 0; padding: 0; }
+.skill-level-label { font-size: 20px; -unity-font-style: bold; color: rgb(170, 176, 194); margin: 0; padding: 0; }
+.skill-top { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.skill-effect { font-size: 26px; -unity-font-style: bold; color: rgb(140, 220, 160); }
+.stats { flex-wrap: wrap; }

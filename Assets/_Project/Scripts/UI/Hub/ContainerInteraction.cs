@@ -39,7 +39,7 @@ namespace Dustline.UI
         LootContainer searching;
         float elapsed, duration, nextRustle;
 
-        ContainerWindow window;
+        InventoryWindow window;
         LootContainer windowContainer;
 
         public void Init(RaidInventoryScreen owner, RaidManager raid)
@@ -217,6 +217,11 @@ namespace Dustline.UI
             LootContainer container = searching;
             EndSearchVisuals();
             container.Open();
+            PlayerStats stats = GameSession.Current.Stats;
+            if (container.IsCorpse)
+                stats.bodiesSearched++;
+            else
+                stats.containersSearched++;
             skills.AddSearchingXp(PlayerSkills.XpForOpening);
             OpenWindow(container);
         }
@@ -247,7 +252,13 @@ namespace Dustline.UI
 
             windowContainer = container;
             container.Loot.Revealed += OnRevealed;
-            window = new ContainerWindow(container, inventory, skills);
+            string name = container.Definition != null ? container.Definition.DisplayName : "Container";
+            window = new InventoryWindow(name, inventory.Inventory, container.Loot.Grid, name)
+            {
+                Loot = container.Loot,
+                Health = health,
+                Pauses = false,
+            };
             screen.Modal.Open(window);
         }
 
@@ -275,15 +286,16 @@ namespace Dustline.UI
 
             float seconds = windowContainer.Definition.RevealSeconds * skills.RevealTimeMultiplier;
             windowContainer.Loot.Tick(Time.deltaTime, seconds);
+            window.Tick(seconds);
         }
 
-        void OnRevealed(int index)
+        void OnRevealed(GridInventory.Entry entry)
         {
             if (windowContainer == null)
                 return;
 
-            ItemStack stack = windowContainer.Loot.Slots[index].Stack;
-            Rarity rarity = stack.Item != null ? stack.Item.Rarity : Rarity.Common;
+            Rarity rarity = entry.Item.Rarity;
+            GameSession.Current.Stats.itemsLooted++;
             skills.AddSearchingXp(PlayerSkills.XpForFind(rarity));
             CombatFx.LootRevealed(windowContainer.transform.position + Vector3.up * 0.6f, RarityColors.Get(rarity), (int)rarity);
         }

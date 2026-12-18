@@ -51,7 +51,6 @@ namespace Dustline.Characters
             state = GameSession.Current;
             state.Wardrobe.Changed += OnLookChanged;
             state.Equipment.Changed += OnEquipmentChanged;
-            OnLookChanged();
             OnEquipmentChanged();
 
             if (weapon != null)
@@ -82,6 +81,9 @@ namespace Dustline.Characters
         {
             ItemDefinition item = state.Equipment.WeaponItem;
             visual.SetWeapon(item != null ? item.WorldModel : null);
+            ItemDefinition pack = state.Equipment.Get(EquipSlot.Backpack);
+            visual.SetGearPack(pack != null ? pack.WornModel : null, pack != null ? pack.WornColor : Color.white);
+            OnLookChanged();
         }
 
         void Update()

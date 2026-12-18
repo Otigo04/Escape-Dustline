@@ -1,6 +1,7 @@
 using Dustline.Characters;
 using Dustline.Combat;
 using Dustline.Fx;
+using Dustline.Loot;
 using UnityEngine;
 
 namespace Dustline.Enemies
@@ -31,11 +32,20 @@ namespace Dustline.Enemies
         float windupEnd;
         float nextShotTime;
 
+        int burstLeft;
+        float nextBurstShot;
+
+        float nextGrenadeTime = float.PositiveInfinity;
+        float throwEnd;
+        bool throwing;
+
         float strafeSign = 1f;
         float nextStrafeFlip;
         float verticalVelocity;
 
         public bool IsEngaged => engaged;
+        public EnemyDefinition Definition => definition;
+        public Health Health => health;
 
         Transform MuzzleTransform => avatar != null && avatar.Visual != null ? avatar.Visual.Muzzle : null;
 
@@ -84,20 +94,27 @@ namespace Dustline.Enemies
                 if (!engaged && distance <= definition.DetectionRange)
                     engaged = true;
 
+                // the first grenade comes a little after the fight starts
+                if (engaged && float.IsPositiveInfinity(nextGrenadeTime))
+                    nextGrenadeTime = Time.time + definition.GrenadeCooldown * 0.6f;
+
                 if (engaged && distance > 0.01f)
                 {
                     Vector3 toward = offset / distance;
                     FaceTowards(toward);
-                    UpdateShooting(toward, distance);
+                    if (!UpdateThrowing(distance))
+                        UpdateShooting(toward, distance);
 
                     // Stand still while winding up, so the shot is readable.
-                    if (!windingUp)
+                    if (!windingUp && !throwing)
                         desired = ChooseMovement(toward, distance);
                 }
             }
             else
             {
                 windingUp = false;
+                throwing = false;
+                burstLeft = 0;
             }
 
             Move(desired);
@@ -109,14 +126,27 @@ namespace Dustline.Enemies
             if (weapon == null)
                 return;
 
+            if (burstLeft > 0)
+            {
+                if (Time.time < nextBurstShot)
+                    return;
+
+                burstLeft--;
+                nextBurstShot = Time.time + weapon.BurstInterval;
+                Fire(weapon);
+                if (burstLeft == 0)
+                    nextShotTime = Time.time + weapon.FireInterval;
+                return;
+            }
+
             if (windingUp)
             {
                 if (Time.time < windupEnd)
                     return;
 
                 windingUp = false;
-                Fire(weapon);
-                nextShotTime = Time.time + weapon.FireInterval;
+                burstLeft = weapon.BurstCount;
+                nextBurstShot = Time.time;
                 return;
             }
 
@@ -128,6 +158,37 @@ namespace Dustline.Enemies
                     flash.Flash(telegraphColor, definition.WindupSeconds);
                 CombatFx.Telegraph(MuzzleTransform, definition.WindupSeconds);
             }
+        }
+
+        // Winds up and throws a grenade at the player. True while busy with it.
+        bool UpdateThrowing(float distance)
+        {
+            GrenadeDefinition grenade = definition.Grenade;
+            if (grenade == null)
+                return false;
+
+            if (throwing)
+            {
+                if (Time.time < throwEnd)
+                    return true;
+
+                throwing = false;
+                nextGrenadeTime = Time.time + definition.GrenadeCooldown;
+                Vector2 scatter = Random.insideUnitCircle * 0.8f;
+                Vector3 to = target.transform.position + new Vector3(scatter.x, 0f, scatter.y);
+                Grenade.Throw(grenade, Team.Enemy, transform.position + Vector3.up * 1.2f, to, gameObject);
+                CombatFx.PlaySound(FxSynth.Sound.Whoosh, transform.position, 0.8f);
+                return false;
+            }
+
+            if (windingUp || burstLeft > 0 || Time.time < nextGrenadeTime || distance > grenade.ThrowRange || distance < grenade.Radius)
+                return false;
+
+            throwing = true;
+            throwEnd = Time.time + 0.6f;
+            if (flash != null)
+                flash.Flash(new Color(1f, 0.45f, 0.15f), 0.6f);
+            return true;
         }
 
         Vector3 ChooseMovement(Vector3 toward, float distance)
@@ -212,9 +273,19 @@ namespace Dustline.Enemies
         void OnDied(Health source)
         {
             windingUp = false;
+            throwing = false;
+            burstLeft = 0;
             controller.enabled = false;
-            Destroy(gameObject, deathDelay);
             enabled = false;
+
+            // the body stays and can be searched like a container
+            if (definition != null && definition.Corpse != null)
+            {
+                gameObject.AddComponent<LootContainer>().SetupCorpse(definition.Corpse);
+                return;
+            }
+
+            Destroy(gameObject, deathDelay);
         }
     }
 }

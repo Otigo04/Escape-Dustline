@@ -8,7 +8,8 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The backpack button and window of the raid (UI Toolkit, same look as the hub). The game pauses while it is open.
+    // The screen layer of the raid (UI Toolkit, same look as the hub): the HUD, the backpack button and the windows.
+    // The game pauses while the backpack is open, not while searching a container or a body.
     [RequireComponent(typeof(UIDocument))]
     public class RaidInventoryScreen : MonoBehaviour
     {
@@ -22,6 +23,7 @@ namespace Dustline.UI
         float pausedScale = 1f;
         bool paused;
         float nextBadge;
+        RaidHud hud;
 
         // Start, not OnEnable: the RaidManager registers itself in its own Awake/OnEnable.
         void Start()
@@ -41,6 +43,8 @@ namespace Dustline.UI
             var safe = UiKit.Div("safe-area");
             safe.pickingMode = PickingMode.Ignore;
             root.Add(safe);
+            // the HUD lies below the buttons and windows added after it
+            hud = new RaidHud(safe, manager, ShowToast);
 
             var ctx = new HubContext
             {
@@ -95,6 +99,8 @@ namespace Dustline.UI
         void OnDisable()
         {
             Resume();
+            hud?.Dispose();
+            hud = null;
             modal?.Dispose();
             modal = null;
         }
@@ -104,7 +110,19 @@ namespace Dustline.UI
             if (modal.IsOpen)
                 modal.Close();
             else if (manager.Result == null)
-                modal.Open(new BackpackWindow(inventory, health));
+                OpenBackpack();
+        }
+
+        // Backpack on the left, what lies on the ground around you on the right.
+        void OpenBackpack()
+        {
+            Transform player = inventory.transform;
+            GridInventory ground = GroundLoot.Gather(player.position);
+            modal.Open(new InventoryWindow("Backpack", inventory.Inventory, ground, "On the ground")
+            {
+                Health = health,
+                Closed = () => GroundLoot.Scatter(ground, player),
+            });
         }
 
         void Pause()
@@ -132,6 +150,7 @@ namespace Dustline.UI
                 return;
 
             bool over = manager.Result != null;
+            hud?.Tick(modal.IsOpen);
             bag.style.display = over ? DisplayStyle.None : DisplayStyle.Flex;
             if (over && modal.IsOpen)
                 modal.Close();
@@ -146,7 +165,7 @@ namespace Dustline.UI
             if (Time.unscaledTime >= nextBadge)
             {
                 nextBadge = Time.unscaledTime + 0.25f;
-                int near = BackpackWindow.NearbyCount(inventory);
+                int near = GroundLoot.NearbyCount(inventory.transform.position);
                 badge.text = near > 0 ? near.ToString() : string.Empty;
                 badge.style.display = near > 0 ? DisplayStyle.Flex : DisplayStyle.None;
                 bag.EnableInClassList("alert", near > 0);

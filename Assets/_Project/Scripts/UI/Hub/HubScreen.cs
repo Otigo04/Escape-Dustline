@@ -245,6 +245,7 @@ namespace Dustline.UI
             bar.Add(MenuButton("ui_storage", "Inventory", () => OpenWindow(new StorageWindow())));
             bar.Add(MenuButton("ui_gear", "Gear", () => OpenWindow(new EquipmentWindow())));
             bar.Add(MenuButton("ui_look", "Look", () => OpenWindow(new CharacterWindow())));
+            bar.Add(MenuButton("raid_kills", "Character", () => OpenWindow(new ProfileWindow())));
             bar.Add(MenuButton("ui_build", "Build", () => hub.SetMode(HubMode.Build)));
             hud.Add(bar);
         }

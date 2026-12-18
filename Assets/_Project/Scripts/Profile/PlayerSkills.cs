@@ -4,35 +4,94 @@ using UnityEngine;
 
 namespace Dustline.Profile
 {
-    // Skills that level up by use. Plain C#. For now: Searching (faster container search and faster reveal of what is inside).
-    // The bonus is a multiplier on the times: 7 % faster per level, never below 40 % of the base time.
+    public enum Skill
+    {
+        Searching,
+        Marksmanship,
+        Reloading,
+        Throwing
+    }
+
+    // Skills that level up by use (Tarkov style). Plain C#.
+    // Searching: faster container search and reveal. Marksmanship: less spread. Reloading: faster reload.
+    // Throwing: grenades fly further.
     public class PlayerSkills
     {
         public const int MaxLevel = 10;
         public const float SpeedBonusPerLevel = 0.07f;
         public const float MinTimeMultiplier = 0.4f;
+        public const float SpreadBonusPerLevel = 0.05f;
+        public const float ReloadBonusPerLevel = 0.05f;
+        public const float ThrowBonusPerLevel = 0.04f;
 
-        int searchingXp;
+        public const int SkillCount = 4;
 
-        public PlayerSkills() { }
+        readonly int[] xp = new int[SkillCount];
 
-        public int SearchingTotalXp => searchingXp;
-        public int SearchingLevel => LevelFor(searchingXp);
-        public bool SearchingMaxed => SearchingLevel >= MaxLevel;
+        public event Action Changed;
+        public event Action<Skill, int> LevelUp;
+        public event Action<int> SearchingLevelUp;
 
-        // XP collected inside the current level, and what the level needs.
-        public int SearchingXpInLevel => XpInLevel(searchingXp);
-        public int SearchingXpToNext => SearchingMaxed ? 0 : XpForLevel(SearchingLevel);
-        public float SearchingProgress => SearchingMaxed ? 1f : Mathf.Clamp01(SearchingXpInLevel / (float)SearchingXpToNext);
+        // ----- Per skill -----
+
+        public int TotalXp(Skill skill) => xp[(int)skill];
+        public int Level(Skill skill) => LevelFor(xp[(int)skill]);
+        public bool Maxed(Skill skill) => Level(skill) >= MaxLevel;
+        public int XpInCurrentLevel(Skill skill) => XpInLevel(xp[(int)skill]);
+        public int XpToNext(Skill skill) => Maxed(skill) ? 0 : XpForLevel(Level(skill));
+        public float Progress(Skill skill) => Maxed(skill) ? 1f : Mathf.Clamp01(XpInCurrentLevel(skill) / (float)XpToNext(skill));
+
+        // Returns the levels gained.
+        public int AddXp(Skill skill, int amount, bool silent = false)
+        {
+            if (amount <= 0 || Maxed(skill))
+                return 0;
+
+            int before = Level(skill);
+            xp[(int)skill] = (int)Math.Min((long)xp[(int)skill] + amount, int.MaxValue);
+            int gained = Level(skill) - before;
+            if (!silent)
+            {
+                if (gained > 0)
+                {
+                    LevelUp?.Invoke(skill, Level(skill));
+                    if (skill == Skill.Searching)
+                        SearchingLevelUp?.Invoke(Level(skill));
+                }
+
+                Changed?.Invoke();
+            }
+
+            return gained;
+        }
+
+        // For loading a save.
+        public void Restore(Skill skill, int totalXp) => xp[(int)skill] = Mathf.Max(0, totalXp);
+
+        // ----- Effects -----
+
+        float Steps(Skill skill) => Level(skill) - 1;
 
         // Multiplier for the time a container needs to open (1 = base time).
-        public float SearchTimeMultiplier => Mathf.Max(MinTimeMultiplier, 1f - SpeedBonusPerLevel * (SearchingLevel - 1));
+        public float SearchTimeMultiplier => Mathf.Max(MinTimeMultiplier, 1f - SpeedBonusPerLevel * Steps(Skill.Searching));
 
         // Multiplier for the time each item needs to show up.
         public float RevealTimeMultiplier => SearchTimeMultiplier;
 
-        public event Action Changed;
-        public event Action<int> SearchingLevelUp;
+        public float SpreadMultiplier => 1f - SpreadBonusPerLevel * Steps(Skill.Marksmanship);
+        public float ReloadTimeMultiplier => 1f - ReloadBonusPerLevel * Steps(Skill.Reloading);
+        public float ThrowRangeMultiplier => 1f + ThrowBonusPerLevel * Steps(Skill.Throwing);
+
+        // ----- Searching (kept short, it is used a lot) -----
+
+        public int SearchingTotalXp => TotalXp(Skill.Searching);
+        public int SearchingLevel => Level(Skill.Searching);
+        public bool SearchingMaxed => Maxed(Skill.Searching);
+        public int SearchingXpInLevel => XpInCurrentLevel(Skill.Searching);
+        public int SearchingXpToNext => XpToNext(Skill.Searching);
+        public float SearchingProgress => Progress(Skill.Searching);
+        public int AddSearchingXp(int amount, bool silent = false) => AddXp(Skill.Searching, amount, silent);
+        public void RestoreSearching(int totalXp) => Restore(Skill.Searching, totalXp);
 
         // XP that level -> level + 1 needs.
         public static int XpForLevel(int level) => 60 + 40 * (Mathf.Max(1, level) - 1);
@@ -79,27 +138,5 @@ namespace Dustline.Profile
 
         // For finishing the search of a container.
         public const int XpForOpening = 12;
-
-        // Returns the levels gained.
-        public int AddSearchingXp(int amount, bool silent = false)
-        {
-            if (amount <= 0 || SearchingMaxed)
-                return 0;
-
-            int before = SearchingLevel;
-            searchingXp = (int)Math.Min((long)searchingXp + amount, int.MaxValue);
-            int gained = SearchingLevel - before;
-            if (!silent)
-            {
-                if (gained > 0)
-                    SearchingLevelUp?.Invoke(SearchingLevel);
-                Changed?.Invoke();
-            }
-
-            return gained;
-        }
-
-        // For loading a save.
-        public void RestoreSearching(int totalXp) => searchingXp = Mathf.Max(0, totalXp);
     }
 }

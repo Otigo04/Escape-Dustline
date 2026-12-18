@@ -22,6 +22,16 @@ namespace Dustline.Loot
         [SerializeField, Range(0f, 0.8f)] float damageReduction;
         [SerializeField] GameObject worldModel;
         [SerializeField] Sprite icon;
+        // Cells the item takes in a grid inventory (width x height).
+        [SerializeField] Vector2Int size = new Vector2Int(1, 1);
+        // Ammunition: which weapons it feeds. None for everything else.
+        [SerializeField] AmmoType ammoType = AmmoType.None;
+        // Grenades: what happens when it is thrown.
+        [SerializeField] GrenadeDefinition grenade;
+        // Backpacks: the size of the inventory grid while it is worn, and the model part shown on the character.
+        [SerializeField] Vector2Int carrySize;
+        [SerializeField] string wornModel = "";
+        [SerializeField] Color wornColor = Color.white;
 
         // Falls back to the asset name if no id was set.
         public string Id => string.IsNullOrEmpty(id) ? name : id;
@@ -57,10 +67,22 @@ namespace Dustline.Loot
 
         public bool IsEquipment => equipSlot != EquipSlot.None;
 
+        public int Width => Mathf.Max(1, size.x);
+        public int Height => Mathf.Max(1, size.y);
+        public AmmoType AmmoType => ammoType;
+        public GrenadeDefinition Grenade => grenade;
+        public Vector2Int CarrySize => carrySize;
+        public string WornModel => wornModel;
+        public Color WornColor => wornColor;
+
+        // Items the player keeps in the backpack after a raid instead of putting them into storage.
+        public bool IsSupply => category == ItemCategory.Consumable || category == ItemCategory.Ammo || category == ItemCategory.Throwable;
+
         // Creates an item at runtime (tests, generated content). Assets are normally authored in the editor.
         public static ItemDefinition CreateRuntime(string displayName, ItemCategory category, Rarity rarity, int maxStack,
             string id = null, int sellValue = 0, int buyPrice = 0, EquipSlot equipSlot = EquipSlot.None,
-            WeaponDefinition weapon = null, float damageReduction = 0f, int healAmount = 0)
+            WeaponDefinition weapon = null, float damageReduction = 0f, int healAmount = 0, Vector2Int? size = null,
+            AmmoType ammoType = AmmoType.None, Vector2Int carrySize = default)
         {
             var item = CreateInstance<ItemDefinition>();
             item.name = displayName;
@@ -75,6 +97,9 @@ namespace Dustline.Loot
             item.weapon = weapon;
             item.damageReduction = Mathf.Clamp(damageReduction, 0f, 0.8f);
             item.healAmount = Mathf.Max(0, healAmount);
+            item.size = size ?? new Vector2Int(1, 1);
+            item.ammoType = ammoType;
+            item.carrySize = carrySize;
             return item;
         }
     }

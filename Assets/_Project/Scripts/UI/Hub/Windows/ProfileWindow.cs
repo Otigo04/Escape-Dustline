@@ -1,17 +1,45 @@
 using Dustline.Profile;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // Name, level and progress of the player.
+    // The character screen: name and level, the skills and their levels, and everything the survivor has done so far.
     public class ProfileWindow : HubWindow
     {
-        public override string Title => "Profile";
+        enum Page { Overview, Skills, Statistics }
+
+        Page page;
+
+        public override string Title => "Character";
+        public override bool Wide => true;
         public override bool RebuildOnChange => false;
 
         public override void Build(VisualElement body)
         {
+            var tabs = UiKit.Div("tabs");
+            foreach (Page p in System.Enum.GetValues(typeof(Page)))
+            {
+                Page value = p;
+                var tab = UiKit.Btn(value.ToString(), () => { page = value; Ctx.Host.Rebuild(); }, "tab");
+                tab.EnableInClassList("selected", value == page);
+                tabs.Add(tab);
+            }
+
+            body.Add(tabs);
+
+            switch (page)
+            {
+                case Page.Skills: BuildSkills(body); break;
+                case Page.Statistics: BuildStatistics(body); break;
+                default: BuildOverview(body); break;
+            }
+        }
+
+        void BuildOverview(VisualElement body)
+        {
             PlayerProfile profile = Ctx.State.Profile;
+            PlayerStats s = Ctx.State.Stats;
 
             var header = UiKit.Div("profile-header");
             var badge = UiKit.Div("level-badge", "big");
@@ -42,10 +70,82 @@ namespace Dustline.UI
 
             var stats = UiKit.Div("stats");
             stats.Add(Stat("Level", profile.Level.ToString()));
-            stats.Add(Stat("Total XP", profile.TotalXp.ToString()));
-            stats.Add(Stat("Skill points", profile.SkillPoints.ToString()));
+            stats.Add(Stat("Raids", s.raids.ToString()));
+            stats.Add(Stat("Survived", $"{Mathf.RoundToInt(s.SurvivalRate * 100f)}%"));
+            stats.Add(Stat("Kills", s.Kills.ToString()));
             body.Add(stats);
-            body.Add(WindowParts.Hint("Earn XP by clearing enemies and extracting loot. Skill points will unlock upgrades in a later update."));
+        }
+
+        void BuildSkills(VisualElement body)
+        {
+            PlayerSkills skills = Ctx.State.Skills;
+            SkillRow(body, skills, Skill.Searching, "Searching", "Search crates and bodies, find items.",
+                $"Search time -{Percent(1f - skills.SearchTimeMultiplier)}");
+            SkillRow(body, skills, Skill.Marksmanship, "Marksmanship", "Hit and take down enemies.",
+                $"Bullet spread -{Percent(1f - skills.SpreadMultiplier)}");
+            SkillRow(body, skills, Skill.Reloading, "Reloading", "Reload your weapon.",
+                $"Reload time -{Percent(1f - skills.ReloadTimeMultiplier)}");
+            SkillRow(body, skills, Skill.Throwing, "Throwing", "Throw grenades and hit with them.",
+                $"Throw range +{Percent(skills.ThrowRangeMultiplier - 1f)}");
+        }
+
+        static string Percent(float share) => $"{Mathf.RoundToInt(share * 100f)}%";
+
+        static void SkillRow(VisualElement body, PlayerSkills skills, Skill skill, string name, string how, string effect)
+        {
+            var row = UiKit.Div("row", "skill-row");
+
+            var level = UiKit.Div("skill-level");
+            level.Add(UiKit.Text(skills.Level(skill).ToString(), "skill-level-number"));
+            level.Add(UiKit.Text("LVL", "skill-level-label"));
+            row.Add(level);
+
+            var info = UiKit.Div("row-info");
+            var top = UiKit.Div("skill-top");
+            top.Add(UiKit.Text(name, "row-name"));
+            top.Add(UiKit.Text(effect, "skill-effect"));
+            info.Add(top);
+            var track = UiKit.Div("bar-track");
+            var fill = UiKit.Div("bar-fill", "xp");
+            fill.style.width = Length.Percent(skills.Progress(skill) * 100f);
+            track.Add(fill);
+            info.Add(track);
+            info.Add(UiKit.Text(skills.Maxed(skill) ? $"{how}  Max level." : $"{how}  {skills.XpInCurrentLevel(skill)} / {skills.XpToNext(skill)} XP", "row-sub"));
+            row.Add(info);
+            body.Add(row);
+        }
+
+        void BuildStatistics(VisualElement body)
+        {
+            PlayerStats s = Ctx.State.Stats;
+
+            body.Add(WindowParts.Section("Raids"));
+            Tiles(body,
+                ("Raids", s.raids.ToString()), ("Extracted", s.extractions.ToString()), ("Died", s.deaths.ToString()),
+                ("Survival rate", Percent(s.SurvivalRate)), ("Loot value", s.lootValue + " c"));
+
+            body.Add(WindowParts.Section("Kills"));
+            Tiles(body,
+                ("Total", s.Kills.ToString()), ("Scavengers", s.scavengerKills.ToString()), ("Raiders", s.raiderKills.ToString()),
+                ("Bosses", s.bossKills.ToString()));
+
+            body.Add(WindowParts.Section("Looting"));
+            Tiles(body,
+                ("Crates searched", s.containersSearched.ToString()), ("Bodies searched", s.bodiesSearched.ToString()),
+                ("Items found", s.itemsLooted.ToString()));
+
+            body.Add(WindowParts.Section("Combat"));
+            Tiles(body,
+                ("Shots fired", s.shotsFired.ToString()), ("Hits", s.shotsHit.ToString()), ("Accuracy", Percent(s.Accuracy)),
+                ("Grenades thrown", s.grenadesThrown.ToString()));
+        }
+
+        static void Tiles(VisualElement body, params (string label, string value)[] tiles)
+        {
+            var row = UiKit.Div("stats");
+            foreach (var (label, value) in tiles)
+                row.Add(Stat(label, value));
+            body.Add(row);
         }
 
         static VisualElement Stat(string label, string value)

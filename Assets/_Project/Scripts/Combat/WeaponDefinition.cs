@@ -10,6 +10,14 @@ namespace Dustline.Combat
         Rifle
     }
 
+    // Which ammunition a weapon uses. None means it never runs dry (enemies).
+    public enum AmmoType
+    {
+        None,
+        Pistol,
+        Rifle
+    }
+
     // Static weapon data. Enemies use the same asset type, so their shots are tuned the same way.
     [CreateAssetMenu(menuName = "Dustline/Weapon", fileName = "Weapon")]
     public class WeaponDefinition : ScriptableObject
@@ -22,6 +30,12 @@ namespace Dustline.Combat
         [SerializeField, Min(1f)] float projectileSpeed = 20f;
         [SerializeField, Range(0f, 45f)] float spreadDegrees = 2f;
         [SerializeField] Projectile projectilePrefab;
+        [SerializeField] AmmoType ammoType = AmmoType.None;
+        [SerializeField, Min(1)] int magazineSize = 12;
+        [SerializeField, Min(0.1f)] float reloadSeconds = 1.6f;
+        // Enemies only: several shots per trigger pull.
+        [SerializeField, Min(1)] int burstCount = 1;
+        [SerializeField, Min(0.02f)] float burstInterval = 0.12f;
 
         public string DisplayName => displayName;
         public WeaponClass WeaponClass => weaponClass;
@@ -31,5 +45,10 @@ namespace Dustline.Combat
         public float ProjectileSpeed => projectileSpeed;
         public float SpreadDegrees => spreadDegrees;
         public Projectile ProjectilePrefab => projectilePrefab;
+        public AmmoType AmmoType => ammoType;
+        public int MagazineSize => Mathf.Max(1, magazineSize);
+        public float ReloadSeconds => Mathf.Max(0.1f, reloadSeconds);
+        public int BurstCount => Mathf.Max(1, burstCount);
+        public float BurstInterval => Mathf.Max(0.02f, burstInterval);
     }
 }

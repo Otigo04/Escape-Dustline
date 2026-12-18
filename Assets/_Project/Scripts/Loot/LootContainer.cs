@@ -17,6 +17,7 @@ namespace Dustline.Loot
         [SerializeField] Vector3 openRotation = new Vector3(-105f, 0f, 0f);
 
         ContainerLoot loot;
+        bool isCorpse;
         bool opened;
         float lidOpen;
         Quaternion lidClosedRotation;
@@ -30,6 +31,14 @@ namespace Dustline.Loot
         public ContainerDefinition Definition => definition;
         public bool IsOpened => opened;
         public ContainerLoot Loot => loot;
+        public bool IsCorpse => isCorpse;
+
+        // Turns a fallen enemy into a searchable body.
+        public void SetupCorpse(ContainerDefinition corpse)
+        {
+            definition = corpse;
+            isCorpse = true;
+        }
 
         // Still worth walking to: closed, or open with something left in it.
         public bool HasLootLeft => !opened || (loot != null && !loot.IsEmpty);
@@ -37,7 +46,8 @@ namespace Dustline.Loot
         // Distance on the ground from a point to the nearest edge of the container (the player cannot stand inside it).
         public float DistanceFrom(Vector3 point)
         {
-            Collider c = GetComponentInChildren<Collider>();
+            // a body has no collider any more, its centre counts
+            Collider c = isCorpse ? null : GetComponentInChildren<Collider>();
             Vector3 nearest = c != null ? c.ClosestPoint(new Vector3(point.x, c.bounds.center.y, point.z)) : transform.position;
             nearest.y = point.y;
             return Vector3.Distance(nearest, point);
@@ -72,7 +82,9 @@ namespace Dustline.Loot
 
             opened = true;
             random = random ?? new System.Random(Random.Range(int.MinValue, int.MaxValue));
-            loot = definition != null ? ContainerLoot.Roll(definition.Table, definition.MinItems, definition.MaxItems, random) : new ContainerLoot();
+            loot = definition != null
+                ? ContainerLoot.Roll(definition.Table, definition.MinItems, definition.MaxItems, random, definition.Guaranteed)
+                : new ContainerLoot();
             CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);
         }
 

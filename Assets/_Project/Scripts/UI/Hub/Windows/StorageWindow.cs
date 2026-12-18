@@ -57,6 +57,8 @@ namespace Dustline.UI
                     valuableCoins += s.Count * s.Item.SellValue;
             if (valuableCoins > 0)
                 top.Add(UiKit.Btn($"Sell valuables  ({valuableCoins} c)", SellValuables, "btn-accent", "btn-small"));
+            var pack = UiKit.Btn("Backpack", () => Ctx.Host.Open(InventoryWindow.Loadout(Ctx)), "btn-primary", "btn-small");
+            top.Add(pack);
             body.Add(top);
 
             // filters and page switch
@@ -149,6 +151,7 @@ namespace Dustline.UI
             AddGearSlot(grid, EquipSlot.Head, Ctx.State.Equipment.Get(EquipSlot.Head));
             AddGearSlot(grid, EquipSlot.Body, Ctx.State.Equipment.Get(EquipSlot.Body));
             AddGearSlot(grid, EquipSlot.Feet, Ctx.State.Equipment.Get(EquipSlot.Feet));
+            AddGearSlot(grid, EquipSlot.Backpack, Ctx.State.Equipment.Get(EquipSlot.Backpack));
             panel.Add(grid);
             panel.Add(UiKit.Text($"Armor {Mathf.RoundToInt(Ctx.State.Equipment.DamageReduction * 100f)}%", "gear-armor"));
             return panel;
@@ -189,6 +192,7 @@ namespace Dustline.UI
                 case EquipSlot.Weapon: return "slot_weapon";
                 case EquipSlot.Head: return "slot_head";
                 case EquipSlot.Body: return "slot_body";
+                case EquipSlot.Backpack: return "tab_backpack";
                 default: return "slot_feet";
             }
         }
@@ -266,7 +270,7 @@ namespace Dustline.UI
                 case Filter.Materials: return item.Category == ItemCategory.Material;
                 case Filter.Valuables: return item.Category == ItemCategory.Valuable;
                 case Filter.Gear: return item.IsEquipment;
-                case Filter.Supplies: return item.Category == ItemCategory.Consumable;
+                case Filter.Supplies: return item.IsSupply;
                 default: return true;
             }
         }
@@ -291,12 +295,24 @@ namespace Dustline.UI
 
         void Equip(ItemDefinition item)
         {
+            if (item.EquipSlot == EquipSlot.Backpack && !Ctx.State.CanSwitchBackpack(item))
+            {
+                Ctx.Toast("Empty your backpack first");
+                return;
+            }
+
             var result = Ctx.State.Equipment.Equip(item, Ctx.State.Storage);
             Ctx.Toast(result == EquipResult.Ok ? $"Equipped {item.DisplayName}" : Equipment.Describe(result));
         }
 
         void Unequip(EquipSlot slot)
         {
+            if (slot == EquipSlot.Backpack && !Ctx.State.CanSwitchBackpack(null))
+            {
+                Ctx.Toast("Empty your backpack first");
+                return;
+            }
+
             var result = Ctx.State.Equipment.Unequip(slot, Ctx.State.Storage);
             if (result != EquipResult.Ok)
                 Ctx.Toast(Equipment.Describe(result));

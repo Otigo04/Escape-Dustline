@@ -101,6 +101,21 @@ namespace Dustline.Fx
                 h.DodgeStarted(position, direction);
         }
 
+        // A grenade goes off.
+        public static void Explosion(Vector3 position, float radius)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Explosion(position, radius);
+        }
+
+        public static void PlaySound(FxSynth.Sound sound, Vector3 position, float volume = 1f, float pitch = 1f)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.PlaySound(sound, position, volume, pitch);
+        }
+
         public static void Shake(float trauma, float punch = 0f)
         {
             FxHost h = Host;

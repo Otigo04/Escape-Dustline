@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using Dustline.Combat;
 using Dustline.Core;
+using Dustline.Enemies;
 using Dustline.Loot;
 using Dustline.Player;
+using Dustline.Profile;
 using Dustline.Save;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -11,12 +13,18 @@ using UnityEngine.SceneManagement;
 namespace Dustline.Raid
 {
     // Owns the state of one raid. The raid ends when the player extracts or dies.
-    // Extraction secures the raid inventory in storage, death loses it (GDD).
+    // The player takes the packed backpack in. Extraction secures the loot in storage and keeps the supplies (ammo, meds,
+    // grenades) packed; death loses everything in the backpack. Worn gear stays.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class RaidManager : MonoBehaviour
     {
         [SerializeField] Health player;
         [SerializeField] PlayerInventory playerInventory;
+
+        // Given at the start of a raid if there is no round for the weapon at all, so nobody is stuck.
+        const int EmergencyRounds = 30;
+        const int BossXp = 60;
+
 
         public static RaidManager Instance { get; private set; }
 
@@ -26,6 +34,7 @@ namespace Dustline.Raid
         public PlayerInventory PlayerInventory => playerInventory;
 
         public int Kills { get; private set; }
+        int bossKills;
 
         public event Action<RaidResult> Ended;
 
@@ -40,15 +49,66 @@ namespace Dustline.Raid
 
         void Start()
         {
+            PackBackpack();
+            // nothing is written while the raid runs: closing the game in the middle leaves the save as before the raid
+            GameSession.Hold(true);
+
             // count the enemies the player brings down
-            foreach (Dustline.Enemies.RangedEnemy enemy in FindObjectsByType<Dustline.Enemies.RangedEnemy>())
+            foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
             {
                 if (enemy.TryGetComponent(out Health health))
-                    health.Died += OnEnemyDied;
+                {
+                    RangedEnemy captured = enemy;
+                    health.Died += _ => OnEnemyDied(captured);
+                }
             }
         }
 
-        void OnEnemyDied(Health source) => Kills++;
+        void OnDestroy() => GameSession.Hold(false);
+
+        void PackBackpack()
+        {
+            if (playerInventory == null)
+                return;
+
+            GameState state = GameSession.Current;
+            playerInventory.Inventory.CopyFrom(state.Backpack);
+
+            WeaponDefinition weapon = state.Equipment.Weapon;
+            if (weapon == null && player != null && player.TryGetComponent(out PlayerWeapon carried))
+                weapon = carried.Weapon;
+            if (weapon == null || weapon.AmmoType == AmmoType.None || playerInventory.Inventory.CountAmmo(weapon.AmmoType) > 0)
+                return;
+
+            var items = Resources.Load<ItemCatalog>("ItemCatalog");
+            if (items == null)
+                return;
+
+            foreach (ItemDefinition item in items.Items)
+            {
+                if (item != null && item.AmmoType == weapon.AmmoType)
+                {
+                    playerInventory.Inventory.Add(item, EmergencyRounds);
+                    break;
+                }
+            }
+        }
+
+        void OnEnemyDied(RangedEnemy enemy)
+        {
+            Kills++;
+            PlayerStats stats = GameSession.Current.Stats;
+            EnemyRank rank = enemy != null && enemy.Definition != null ? enemy.Definition.Rank : EnemyRank.Scavenger;
+            if (rank == EnemyRank.Boss)
+            {
+                stats.bossKills++;
+                bossKills++;
+            }
+            else if (rank == EnemyRank.Raider)
+                stats.raiderKills++;
+            else
+                stats.scavengerKills++;
+        }
 
         void OnEnable()
         {
@@ -75,16 +135,70 @@ namespace Dustline.Raid
 
             State = outcome;
 
-            List<ItemStack> items = playerInventory != null ? playerInventory.Inventory.TakeAll() : new List<ItemStack>();
-            int notStored = outcome == RaidState.Extracted ? GameSession.Current.DepositToStorage(items) : 0;
+            GameState state = GameSession.Current;
+            bool extracted = outcome == RaidState.Extracted;
+            GridInventory carried = playerInventory != null ? playerInventory.Inventory : null;
 
-            int xp = RaidRewards.Xp(outcome, Kills, items);
-            GameSession.Current.Profile.AddXp(xp);
+            // the rounds in the magazine count as carried
+            ItemStack rounds = player != null && player.TryGetComponent(out PlayerWeapon weapon) ? weapon.Unload() : default;
+
+            var items = new List<ItemStack>();
+            var loot = new List<ItemStack>();
+            var kept = new GridInventory(state.Backpack.Width, state.Backpack.Height);
+            if (carried != null)
+            {
+                kept.CopyFrom(carried);
+                foreach (GridInventory.Entry e in new List<GridInventory.Entry>(kept.Entries))
+                {
+                    if (e.Item.IsSupply)
+                        continue;
+
+                    loot.Add(e.Stack);
+                    kept.RemoveEntry(e);
+                }
+
+                items = carried.TakeAll();
+            }
+
+            int notStored = 0;
+            if (extracted)
+            {
+                foreach (ItemStack stack in loot)
+                {
+                    state.Stats.lootValue += stack.Item.SellValue * stack.Count;
+                    int left = state.Storage.Add(stack.Item, stack.Count);
+                    // a full storage keeps the rest packed
+                    if (left > 0)
+                        notStored += left - kept.Add(stack.Item, left);
+                }
+
+                if (!rounds.IsEmpty)
+                {
+                    int left = kept.Add(rounds.Item, rounds.Count);
+                    if (left > 0)
+                        state.Storage.Add(rounds.Item, left);
+                }
+
+                state.Stats.extractions++;
+            }
+            else
+            {
+                kept.TakeAll();
+                state.Stats.deaths++;
+            }
+
+            state.Backpack.CopyFrom(kept);
+            state.Stats.raids++;
+
+            int xp = RaidRewards.Xp(outcome, Kills, loot) + bossKills * BossXp;
+            state.Profile.AddXp(xp);
+            state.NotifyStatsChanged();
             Result = new RaidResult(outcome, items, notStored, Kills, xp);
             FreezePlayer();
             Ended?.Invoke(Result);
 
             // The raid result is the biggest change of progress, so save right away.
+            GameSession.Hold(false);
             GameSession.Flush();
         }
 

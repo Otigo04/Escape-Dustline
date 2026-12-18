@@ -29,6 +29,12 @@ namespace Dustline.UI
                 return $"Damage {w.Damage:0}  |  {rate:0.0} shots/s  |  Range {w.Range:0} m";
             }
 
+            if (item.EquipSlot == EquipSlot.Backpack)
+                return $"Carries {item.CarrySize.x} x {item.CarrySize.y} cells";
+
+            if (item.Grenade != null)
+                return $"Blast damage {item.Grenade.Damage:0}  |  radius {item.Grenade.Radius:0.#} m";
+
             if (item.EquipSlot != EquipSlot.None)
                 return $"Absorbs {Mathf.RoundToInt(item.DamageReduction * 100f)}% of damage";
 

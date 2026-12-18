@@ -67,6 +67,8 @@ namespace Dustline.Characters
         float deathTime;
         bool dead;
         bool searching;
+        string gearPack;
+        Color gearPackColor = Color.white;
         float searchWeight, searchTime;
 
         public Transform HandHold => handHold;
@@ -232,6 +234,13 @@ namespace Dustline.Characters
 
         // ----- Look -----
 
+        // A carried backpack (the item) replaces the cosmetic one while it is worn. Empty name = none.
+        public void SetGearPack(string modelName, Color color)
+        {
+            gearPack = modelName;
+            gearPackColor = color;
+        }
+
         public void Apply(Appearance look, CosmeticCatalog catalog)
         {
             if (look == null)
@@ -245,7 +254,12 @@ namespace Dustline.Characters
 
             foreach (var pair in parts)
                 pair.Value.SetActive(false);
-            Show(hair); Show(hat); Show(pack);
+            Show(hair); Show(hat);
+            bool carried = !string.IsNullOrEmpty(gearPack) && parts.ContainsKey(gearPack);
+            if (carried)
+                parts[gearPack].SetActive(true);
+            else
+                Show(pack);
             foreach (string extra in extras)
                 if (parts.TryGetValue(extra, out GameObject extraPart))
                     extraPart.SetActive(true);
@@ -268,6 +282,7 @@ namespace Dustline.Characters
                         case "Mat_Hair": tint = hairColor; break;
                         case "Mat_Acc1":
                             if (IsUnder(r.transform, "Hat_") && hat != null) tint = hat.Color;
+                            else if (IsUnder(r.transform, "Backpack_") && carried) tint = gearPackColor;
                             else if (IsUnder(r.transform, "Backpack_") && pack != null) tint = pack.Color;
                             break;
                     }

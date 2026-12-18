@@ -3,16 +3,14 @@ using UnityEngine;
 
 namespace Dustline.Loot
 {
-    // The raid inventory of the player. 8 slots to start with (GDD).
-    // Pickups go through Collect, so the HUD can react to what was taken or turned down.
+    // The raid inventory of the player: the grid of the backpack (or just the pockets). In a raid it is a copy of what was
+    // packed at home; it is written back when the raid ends. Pickups go through Collect, so the HUD can react.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class PlayerInventory : MonoBehaviour
     {
-        [SerializeField, Min(1)] int capacity = 8;
+        GridInventory inventory;
 
-        Inventory inventory;
-
-        public Inventory Inventory => inventory ??= new Inventory(capacity);
+        public GridInventory Inventory => inventory ??= new GridInventory(Loadout.Pockets.x, Loadout.Pockets.y);
 
         // The player's inventory in the current scene, or null.
         public static PlayerInventory Instance { get; private set; }

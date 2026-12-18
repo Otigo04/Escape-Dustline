@@ -16,6 +16,10 @@ namespace Dustline.Save
         public const int StartCrystals = 20;
         public const int StorageCapacity = 100;
         public const string StartWeaponId = "scrap_pistol";
+        public const int LoadoutVersion = 1;
+
+        // Supplies a new player finds in the backpack (also given once to older saves).
+        static readonly (string id, int count)[] StarterSupplies = { ("ammo_pistol", 60), ("bandage", 2), ("frag_grenade", 1) };
 
         // Used when no placeable catalog is given (tests): an empty plot that knows nothing.
         sealed class EmptyCatalog : IPlaceableCatalog
@@ -39,7 +43,12 @@ namespace Dustline.Save
             Settings = new GameSettings();
             Daily = new DailyBonus();
             Skills = new PlayerSkills();
+            Stats = new PlayerStats();
+            Backpack = new GridInventory(Loadout.Pockets.x, Loadout.Pockets.y);
 
+            // before RaiseChanged, so listeners see the new size
+            Equipment.Changed += ResizeBackpack;
+            Backpack.Changed += RaiseChanged;
             Profile.Changed += RaiseChanged;
             Equipment.Changed += RaiseChanged;
             Wardrobe.Changed += RaiseChanged;
@@ -63,6 +72,46 @@ namespace Dustline.Save
         public GameSettings Settings { get; }
         public DailyBonus Daily { get; }
         public PlayerSkills Skills { get; }
+        public PlayerStats Stats { get; private set; }
+
+        // What is packed for the next raid. The size follows the worn backpack.
+        public GridInventory Backpack { get; }
+
+        // Items that no longer fit after a change of backpack go to storage.
+        void ResizeBackpack()
+        {
+            Vector2Int size = Loadout.SizeFor(Equipment.Get(EquipSlot.Backpack));
+            foreach (ItemStack stack in Backpack.Resize(size.x, size.y))
+                Storage.Add(stack.Item, stack.Count);
+        }
+
+        // True if everything packed still fits (backpack or stash) after changing to this backpack (null = none).
+        public bool CanSwitchBackpack(ItemDefinition next)
+        {
+            Vector2Int size = Loadout.SizeFor(next);
+            var scratch = new Inventory(Storage.Capacity);
+            foreach (ItemStack stack in Storage.Snapshot())
+                scratch.Add(stack.Item, stack.Count);
+
+            foreach (ItemStack stack in Backpack.Clone().Resize(size.x, size.y))
+                if (scratch.Add(stack.Item, stack.Count) > 0)
+                    return false;
+
+            return true;
+        }
+
+        // Called when something counted on the statistics page changed.
+        public void NotifyStatsChanged() => RaiseChanged();
+
+        void AddStarterSupplies(ItemCatalog items)
+        {
+            if (items == null)
+                return;
+
+            foreach (var (id, count) in StarterSupplies)
+                if (items.TryGet(id, out ItemDefinition item))
+                    Backpack.Add(item, count);
+        }
 
         // Call after changing Settings so the game saves them.
         public void NotifySettingsChanged()
@@ -79,6 +128,7 @@ namespace Dustline.Save
             BaseLayout layout = placeables != null ? placeables.CreateStartLayout() : null;
             var state = new GameState(StartCoins, StartCrystals, layout, cosmetics);
             state.EquipStartWeaponIfMissing(items);
+            state.AddStarterSupplies(items);
             return state;
         }
 
@@ -150,6 +200,14 @@ namespace Dustline.Save
             data.lastDailyDay = Daily.LastClaimDay;
             data.dailyStreak = Daily.Streak;
             data.searchingXp = Skills.SearchingTotalXp;
+            data.marksmanshipXp = Skills.TotalXp(Skill.Marksmanship);
+            data.reloadingXp = Skills.TotalXp(Skill.Reloading);
+            data.throwingXp = Skills.TotalXp(Skill.Throwing);
+            data.stats = Stats.Copy();
+            data.loadoutVersion = LoadoutVersion;
+
+            foreach (GridInventory.Entry e in Backpack.Entries)
+                data.backpack.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated });
 
             return data;
         }
@@ -212,6 +270,37 @@ namespace Dustline.Save
             state.Settings.CopyFrom(data.settings);
             state.Daily.Restore(data.lastDailyDay, data.dailyStreak);
             state.Skills.RestoreSearching(data.searchingXp);
+            state.Skills.Restore(Skill.Marksmanship, data.marksmanshipXp);
+            state.Skills.Restore(Skill.Reloading, data.reloadingXp);
+            state.Skills.Restore(Skill.Throwing, data.throwingXp);
+            if (data.stats != null)
+                state.Stats = data.stats.Copy();
+
+            // after the equipment, so the grid already has the size of the backpack
+            if (data.backpack != null)
+            {
+                foreach (SavedCell cell in data.backpack)
+                {
+                    if (cell == null || cell.count <= 0)
+                        continue;
+
+                    if (items == null || !items.TryGet(cell.itemId, out ItemDefinition item))
+                    {
+                        problems?.Add($"Unknown item '{cell.itemId}' x{cell.count} in the backpack was skipped.");
+                        continue;
+                    }
+
+                    if (state.Backpack.Place(item, cell.count, cell.x, cell.y, cell.rotated) == null)
+                    {
+                        int left = state.Backpack.Add(item, cell.count);
+                        if (left > 0)
+                            state.Storage.Add(item, left);
+                    }
+                }
+            }
+
+            if (data.loadoutVersion < LoadoutVersion)
+                state.AddStarterSupplies(items);
             return state;
         }
 

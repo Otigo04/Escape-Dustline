@@ -16,6 +16,7 @@ namespace Dustline.Save
         static GameState current;
         static SaveService service;
         static bool dirty;
+        static bool held;
         static float dirtySince;
 
         public static GameState Current
@@ -29,6 +30,9 @@ namespace Dustline.Save
         }
 
         public static bool IsDirty => dirty;
+
+        // While a raid runs nothing is written: quitting in the middle of it leaves the save as it was before the raid.
+        public static void Hold(bool value) => held = value;
 
         // Uses the given state. Without a service nothing is written to disk (tests, throwaway sessions).
         public static void Use(GameState state, SaveService saveService = null)
@@ -54,7 +58,7 @@ namespace Dustline.Save
         // Writes now if there is something to write.
         public static void Flush()
         {
-            if (!dirty || service == null || current == null)
+            if (!dirty || held || service == null || current == null)
                 return;
 
             try
@@ -86,6 +90,7 @@ namespace Dustline.Save
             current = null;
             service = null;
             dirty = false;
+            held = false;
         }
 
         static void Detach()
