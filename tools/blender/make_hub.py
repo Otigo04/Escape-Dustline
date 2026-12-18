@@ -134,25 +134,77 @@ def hub_raid_gate():
                 box("Prop_Bag", (0.7, 0.45, 0.28), (sx * 2.4 + (i - 0.5) * 0.74, 1.15, 0.26 + row * 0.26), sand, 0.09, 3, parent=r)
     return r
 
+def awning_roof(r, W, y_back, y_front, z_back, z_front, colors, overhang=0.3, n=8, fringe=True):
+    """Durchgehendes schräges Stoffdach aus n Streifen, hinten hoch, vorn niedrig, mit Fransen an der Vorderkante.
+    Teile heißen Deco_Roof*: In Unity verschwinden sie, wenn sie den Spieler verdecken (OcclusionFader)."""
+    dy, dz = y_front - y_back, z_front - z_back
+    length = math.hypot(dy, dz)
+    ang = math.degrees(math.atan2(dz, dy))
+    cy, cz = (y_front + y_back) / 2, (z_front + z_back) / 2
+    total = W + 2 * overhang
+    for i in range(n):
+        x = -total / 2 + (i + 0.5) * total / n
+        box("Deco_RoofCloth", (total / n + 0.01, length + 0.05, 0.07), (x, cy, cz), colors[i % len(colors)], 0.012, 1, rot=(ang, 0, 0), parent=r)
+    if fringe:
+        m = n * 2
+        for i in range(m):
+            x = -total / 2 + (i + 0.5) * total / m
+            box("Deco_RoofFringe", (total / m - 0.02, 0.04, 0.22), (x, y_front + 0.02, z_front - 0.12), colors[(i // 2) % len(colors)], 0.01, 1, parent=r)
+    box("Deco_RoofBeam", (total, 0.12, 0.12), (0, y_back, z_back - 0.08), P['wood_d'], 0.02, 1, parent=r)
+    box("Deco_RoofBeam", (total, 0.12, 0.12), (0, y_front, z_front - 0.1), P['wood_d'], 0.02, 1, parent=r)
+
+
+def planks_wall(r, W, y, h, material, dark, z0=0.1, t=0.14, name="Wall_Back"):
+    """Rückwand aus senkrechten Brettern (leicht unterschiedlich hoch) mit einem Querbalken."""
+    box(name, (W, t, h), (0, y, z0 + h / 2), dark, 0.02, 1, parent=r)
+    n = int(W / 0.28)
+    for i in range(n):
+        x = -W / 2 + (i + 0.5) * W / n
+        box("Deco_Board", (W / n - 0.03, t + 0.04, h - 0.1 - 0.06 * ((i * 7) % 3)), (x, y + 0.01, z0 + (h - 0.1 - 0.06 * ((i * 7) % 3)) / 2 + 0.03), material, 0.01, 1, parent=r)
+    box("Deco_Rail", (W, t + 0.08, 0.12), (0, y + 0.02, z0 + h * 0.55), dark, 0.01, 1, parent=r)
+
+
+def sack(r, x, y, z, c, rot=0):
+    box("Deco_Sack", (0.5, 0.36, 0.3), (x, y, z + 0.15), c, 0.09, 3, rot=(0, 0, rot), parent=r)
+    box("Deco_SackTop", (0.22, 0.2, 0.1), (x, y, z + 0.34), c, 0.04, 2, rot=(0, 0, rot + 15), parent=r)
+
+
 def hub_stall():
+    """Händlerstand: Bretterwand mit Regal, Seitenwände, Pfosten, durchgehendes Stoffdach, Theke mit Waren, Vorräte."""
     r = empty("QuartermasterStall")
     W, D = 4.0, 3.0
     box("Floor", (W, D, 0.1), (0, 0, 0.05), P['wood_l'], 0.02, 1, parent=r)
+    for i in range(6):
+        box("Deco_Plank", (W - 0.1, 0.03, 0.012), (0, -D / 2 + 0.25 + i * 0.5, 0.106), P['wood'], 0.004, 1, parent=r)
+    planks_wall(r, W - 0.1, -D / 2 + 0.1, 2.4, P['wood'], P['wood_d'])
     for sx in (-1, 1):
-        box("Prop_Post", (0.14, 0.14, 2.6), (sx * (W / 2 - 0.15), -D / 2 + 0.2, 1.4), P['wood_d'], 0.03, 1, parent=r)
-    # Markise nur über der hinteren Hälfte, damit man den Stand von oben sieht
-    for i in range(8):
-        c = P['canvas_r'] if i % 2 == 0 else P['white']
-        box("Deco_Awning", (W / 8 + 0.01, 1.3, 0.08), (-W / 2 + (i + 0.5) * W / 8, -0.8, 2.75), c, 0.015, 1, rot=(-8, 0, 0), parent=r)
-    box("Prop_Counter", (3.4, 0.8, 1.0), (0, 0.8, 0.6), P['wood'], 0.04, 2, parent=r)
-    box("Deco_CounterTop", (3.5, 0.9, 0.08), (0, 0.8, 1.14), P['wood_l'], 0.02, 1, parent=r)
-    for c, x in ((P['white'], -1.2), (P['green'], -0.6), (P['red'], 0.0), (P['yellow'], 0.7), (P['canvas_b'], 1.3)):
-        box("Deco_Goods", (0.3, 0.3, 0.25), (x, 0.85, 1.3), c, 0.04, 2, parent=r)
-    props.shelf("Prop_Shelf", r, (0, -D / 2 + 0.45, 0.1), 3.2, 0.5, 2.3, 4)
-    props.crate("Prop_Crate", r, (-1.6, -0.2, 0.1), 0.7, 10)
-    props.barrel("Prop_Barrel", r, (1.65, -0.3, 0.1), 0.34, 0.85, P['green'])
-    box("Deco_Lantern", (0.2, 0.2, 0.28), (1.2, 1.2, 1.5), P['glow'], 0.05, 2, parent=r)
-    props.sign("Deco_Sign", r, (0, -D / 2 + 0.1, 3.15), P['red'], 2.2, 0.45)
+        box("Wall_Side", (0.12, 1.3, 1.25), (sx * (W / 2 - 0.08), -0.75, 0.72), P['wood_d'], 0.02, 1, parent=r)
+        box("Prop_Post", (0.16, 0.16, 2.55), (sx * (W / 2 - 0.1), 0.0, 1.37), P['wood_d'], 0.03, 1, parent=r)
+        box("Prop_Post", (0.16, 0.16, 3.0), (sx * (W / 2 - 0.1), -D / 2 + 0.2, 1.6), P['wood_d'], 0.03, 1, parent=r)
+    awning_roof(r, W, -D / 2 - 0.15, -0.25, 3.0, 2.75, [P['canvas_r'], P['white']])
+    props.shelf("Prop_Shelf", r, (0, -D / 2 + 0.45, 0.1), 3.2, 0.5, 2.1, 4)
+    for c, x, z in ((P['green'], -1.15, 0.95), (P['yellow'], -0.4, 1.5), (P['canvas_b'], 0.35, 0.95), (P['red'], 1.1, 1.5)):
+        box("Deco_Goods", (0.36, 0.3, 0.26), (x, -D / 2 + 0.55, z), c, 0.05, 2, parent=r)
+    # Theke vorn mit Waren und Preisschild
+    box("Prop_Counter", (3.4, 0.8, 1.0), (0, 0.95, 0.6), P['wood'], 0.04, 2, parent=r)
+    box("Deco_CounterTop", (3.55, 0.95, 0.08), (0, 0.95, 1.14), P['wood_l'], 0.02, 1, parent=r)
+    box("Deco_CounterTrim", (3.5, 0.05, 0.16), (0, 1.38, 0.9), P['wood_d'], 0.02, 1, parent=r)
+    box("Deco_PriceTag", (0.9, 0.04, 0.3), (-0.9, 1.4, 0.7), P['white'], 0.01, 1, parent=r)
+    box("Deco_PriceTagB", (0.7, 0.04, 0.3), (0.9, 1.4, 0.7), P['yellow'], 0.01, 1, parent=r)
+    for c, x in ((P['white'], -1.3), (P['green'], -0.75), (P['red'], -0.1), (P['yellow'], 0.6), (P['canvas_b'], 1.2)):
+        box("Deco_Goods", (0.3, 0.3, 0.25), (x, 1.0, 1.31), c, 0.04, 2, parent=r)
+    box("Deco_AmmoBox", (0.5, 0.3, 0.22), (1.45, 0.85, 1.29), P['green'], 0.03, 1, parent=r)
+    # Vorräte links und rechts
+    props.crate("Prop_Crate", r, (-1.55, -0.45, 0.1), 0.75, 8)
+    props.crate("Prop_CrateTop", r, (-1.55, -0.45, 0.85), 0.55, -14)
+    props.barrel("Prop_Barrel", r, (1.62, -0.35, 0.1), 0.34, 0.85, P['green'])
+    sack(r, 1.45, -0.95, 0.1, P['canvas'], 10)
+    sack(r, 1.1, -0.85, 0.1, P['canvas'], -20)
+    # Laternen am Dach und Schild
+    for sx in (-1, 1):
+        box("Deco_Chain", (0.025, 0.025, 0.35), (sx * 1.1, 0.12, 2.35), P['metal_d'], 0.005, 1, parent=r)
+        box("Deco_Lantern", (0.22, 0.22, 0.3), (sx * 1.1, 0.12, 2.1), P['glow'], 0.05, 2, parent=r)
+    props.sign("Deco_Sign", r, (0, -D / 2 - 0.05, 3.45), P['red'], 2.4, 0.5)
     return r
 
 def hub_tailor():
@@ -182,20 +234,42 @@ def hub_tailor():
     return r
 
 def hub_elder():
+    """Platz des Lagerältesten: Bretterwand mit Anschlagbrett, Seitenwände, Stoffdach über dem hinteren Teil, Schreibtisch mit
+    Karte, Teppich, Truhe, Hocker, Schlafrolle und ein Flaggenmast."""
     r = empty("ElderPlace")
     W, D = 4.0, 4.0
     box("Floor", (W, D, 0.1), (0, 0, 0.05), P['wood_l'], 0.02, 1, parent=r)
+    for i in range(8):
+        box("Deco_Plank", (W - 0.1, 0.03, 0.012), (0, -D / 2 + 0.25 + i * 0.5, 0.106), P['wood'], 0.004, 1, parent=r)
+    rug = mat("Mat_Rug", "#8E3B32")
+    box("Deco_Rug", (2.4, 1.7, 0.02), (0, -0.55, 0.11), rug, 0.01, 1, parent=r)
+    box("Deco_RugBorder", (2.6, 1.9, 0.015), (0, -0.55, 0.105), P['yellow'], 0.01, 1, parent=r)
+    planks_wall(r, W - 0.1, -D / 2 + 0.1, 2.5, P['wood'], P['wood_d'])
     for sx in (-1, 1):
-        box("Prop_Post", (0.18, 0.18, 2.7), (sx * (W / 2 - 0.2), -D / 2 + 0.25, 1.45), P['wood_d'], 0.03, 1, parent=r)
-    box("Deco_Roof", (W + 0.6, 1.9, 0.14), (0, -D / 2 + 1.0, 2.8), P['brick_d'], 0.03, 2, rot=(-8, 0, 0), parent=r)
+        box("Wall_Side", (0.12, 2.0, 1.2), (sx * (W / 2 - 0.08), -0.95, 0.7), P['wood_d'], 0.02, 1, parent=r)
+        box("Prop_Post", (0.18, 0.18, 2.7), (sx * (W / 2 - 0.1), 0.3, 1.45), P['wood_d'], 0.03, 1, parent=r)
+        box("Prop_Post", (0.18, 0.18, 3.2), (sx * (W / 2 - 0.1), -D / 2 + 0.2, 1.7), P['wood_d'], 0.03, 1, parent=r)
+    awning_roof(r, W, -D / 2 - 0.15, -0.9, 3.25, 2.95, [P['canvas_b'], P['canvas'], P['canvas_b'], P['cloth']], overhang=0.3, n=8)
     props.table("Prop_Desk", r, (0, -1.2, 0.1), (2.0, 0.9), 0.85, P['wood'])
     box("Deco_Map", (1.1, 0.8, 0.02), (0.0, -1.2, 0.98), P['canvas'], 0.01, 1, parent=r)
     box("Deco_MapPin", (0.06, 0.06, 0.12), (0.2, -1.1, 1.05), P['red'], 0.01, 1, parent=r)
+    box("Deco_MapPin", (0.06, 0.06, 0.12), (-0.25, -1.3, 1.05), P['blue'], 0.01, 1, parent=r)
     box("Prop_Chair", (0.5, 0.5, 0.55), (-1.4, 0.2, 0.38), P['wood_d'], 0.05, 2, parent=r)
-    props.lamp_post("Deco_Lamp", r, (1.6, 1.6, 0.1), 2.4)
-    box("Deco_Board", (1.6, 0.1, 1.1), (1.4, -D / 2 + 0.2, 1.4), P['wood_d'], 0.03, 1, parent=r)
-    box("Deco_Note", (0.4, 0.04, 0.5), (1.1, -D / 2 + 0.28, 1.45), P['white'], 0.01, 1, parent=r)
-    box("Deco_Note", (0.35, 0.04, 0.4), (1.65, -D / 2 + 0.28, 1.35), P['yellow'], 0.01, 1, parent=r)
+    box("Deco_ChairBack", (0.5, 0.08, 0.6), (-1.4, 0.43, 0.95), P['wood_d'], 0.03, 1, parent=r)
+    cyl("Prop_Stool", 0.24, 0.45, (1.15, 0.1, 0.33), P['wood'], 10, 0.02, 1, parent=r)
+    box("Prop_Chest", (0.9, 0.55, 0.5), (1.45, -1.5, 0.38), P['wood_d'], 0.04, 2, parent=r)
+    box("Deco_ChestBand", (0.1, 0.57, 0.52), (1.45, -1.5, 0.38), P['gold'], 0.02, 1, parent=r)
+    cyl("Deco_Bedroll", 0.17, 0.9, (-1.45, -1.55, 0.3), P['green'], 10, 0.02, 1, rot=(0, 90, 0), parent=r)
+    # Anschlagbrett an der Wand
+    box("Deco_Board", (1.6, 0.1, 1.1), (1.1, -D / 2 + 0.22, 1.5), P['wood_d'], 0.03, 1, parent=r)
+    box("Deco_Note", (0.4, 0.04, 0.5), (0.8, -D / 2 + 0.3, 1.55), P['white'], 0.01, 1, parent=r)
+    box("Deco_Note", (0.35, 0.04, 0.4), (1.35, -D / 2 + 0.3, 1.45), P['yellow'], 0.01, 1, parent=r)
+    # Flaggenmast vorn rechts und Laternen
+    cyl("Prop_FlagPole", 0.06, 4.4, (1.75, 1.6, 2.3), P['wood_d'], 8, 0.01, 1, parent=r)
+    box("Deco_Flag", (1.0, 0.04, 0.65), (2.25, 1.6, 3.9), P['red'], 0.02, 1, parent=r)
+    box("Deco_FlagStripe", (1.0, 0.045, 0.14), (2.25, 1.6, 3.9), P['yellow'], 0.01, 1, parent=r)
+    props.lamp_post("Deco_Lamp", r, (1.6, 1.0, 0.1), 2.4)
+    props.lamp_post("Deco_Lamp", r, (-1.6, 1.0, 0.1), 2.4)
     return r
 
 HUBS = {"raid_gate": (hub_raid_gate, (0, 2.0, 0.12)), "stall": (hub_stall, (0, 2.2, 0.1)), "tailor": (hub_tailor, (0, 2.0, 0.08)), "elder": (hub_elder, (0, 0.6, 0.1))}
