@@ -162,7 +162,7 @@
 .modal-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(8, 10, 16, 0); transition-property: background-color; transition-duration: 0.2s; }
 .modal-layer.open .modal-dim { background-color: rgba(8, 10, 16, 0.72); }
 .window {
-    width: 1240px; max-width: 94%; height: 860px; max-height: 92%;
+    width: 1240px; max-width: 94%; height: 860px; max-height: 97%;
     border-radius: 36px; padding: 28px 36px 32px 36px;
     background-color: rgb(30, 34, 48); border-width: 3px; border-color: rgba(255, 255, 255, 0.16);
     opacity: 0; scale: 0.88 0.88; translate: 0 30px;
@@ -407,7 +407,7 @@
 .bag-icon { width: 96px; height: 96px; -unity-background-scale-mode: scale-to-fit; }
 .bag-badge { position: absolute; right: -6px; top: -6px; min-width: 46px; height: 46px; border-radius: 23px; background-color: rgb(236, 150, 52); border-width: 3px; border-color: rgb(255, 230, 170); color: rgb(40, 28, 16); font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-center; }
 .bag-button.alert { scale: 1.06 1.06; }
-.raid-toast { position: absolute; left: 0; right: 0; top: 120px; align-self: center; -unity-text-align: middle-center; font-size: 40px; -unity-font-style: bold; color: rgb(255, 238, 205); opacity: 0; }
+.raid-toast { position: absolute; left: 0; right: 0; top: 190px; align-self: center; -unity-text-align: middle-center; font-size: 40px; -unity-font-style: bold; color: rgb(255, 238, 205); opacity: 0; }
 .raid-toast.shown { opacity: 1; }
 
 .inv-header { flex-direction: row; align-items: center; margin-bottom: 14px; }
@@ -503,7 +503,11 @@
 .search-label { font-size: 36px; -unity-font-style: bold; color: rgb(255, 238, 205); -unity-text-align: middle-center; margin-bottom: 10px; }
 .search-fill { background-color: rgb(255, 204, 90); transition-duration: 0s; }
 /* ===== Grid inventory ===== */
-.gv-columns { flex-direction: row; justify-content: center; align-items: flex-start; }
+.window.full { width: 98%; max-width: 98%; height: 97%; max-height: 97%; padding: 22px 30px 28px 30px; }
+.window.full .window-header { position: absolute; right: 24px; top: 16px; margin-bottom: 0; }
+.window.full .window-title { display: none; }
+.gv-root { flex-direction: row; align-items: flex-start; justify-content: center; }
+.gv-columns { flex-direction: row; justify-content: center; align-items: flex-start; flex-grow: 1; }
 .gv-column { margin: 0 18px; align-items: flex-start; }
 .gv-head { flex-direction: row; align-items: center; height: 58px; margin-bottom: 8px; align-self: stretch; }
 .gv-head-icon { width: 50px; height: 50px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; }
@@ -519,15 +523,16 @@
 .gv-reveal { position: absolute; left: 0; right: 0; bottom: 0; background-color: rgba(255, 204, 90, 0.3); }
 .gv-unknown { font-size: 48px; -unity-font-style: bold; color: rgba(255, 255, 255, 0.4); }
 .gv-icon { position: absolute; -unity-background-scale-mode: scale-to-fit; }
-.gv-name { position: absolute; left: 6px; top: 2px; right: 6px; font-size: 18px; -unity-font-style: bold; color: rgba(255, 255, 255, 0.8); overflow: hidden; margin: 0; padding: 0; }
-.gv-count { position: absolute; right: 6px; bottom: 2px; font-size: 28px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 1px 2px 0 rgb(0, 0, 0); margin: 0; padding: 0; }
-.gv-detail { flex-direction: row; align-items: center; margin-top: 10px; height: 110px; flex-shrink: 0; padding: 6px 20px; border-radius: 18px; background-color: rgba(0, 0, 0, 0.3); }
-.gv-hint { flex-grow: 1; font-size: 30px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; }
-.gv-detail-icon { width: 96px; height: 96px; margin-right: 20px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
-.gv-detail-text { flex-grow: 1; flex-shrink: 1; }
-.gv-detail-name { font-size: 34px; -unity-font-style: bold; }
-.gv-detail-sub { font-size: 22px; color: rgb(184, 190, 208); white-space: normal; }
-.gv-buttons { flex-direction: row; align-items: center; flex-shrink: 0; }
+.gv-name { position: absolute; left: 6px; top: 2px; right: 6px; font-size: 22px; -unity-font-style: bold; color: rgba(255, 255, 255, 0.85); overflow: hidden; margin: 0; padding: 0; }
+.gv-count { position: absolute; right: 6px; bottom: 2px; font-size: 34px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 1px 2px 0 rgb(0, 0, 0); margin: 0; padding: 0; }
+.gv-detail { width: 340px; flex-shrink: 0; align-self: stretch; margin-top: 90px; min-height: 420px; align-items: center; justify-content: center; padding: 16px 18px; border-radius: 18px; background-color: rgba(0, 0, 0, 0.3); }
+.gv-hint { font-size: 30px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; }
+.gv-detail-icon { width: 130px; height: 130px; margin-bottom: 8px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.gv-detail-text { align-self: stretch; align-items: center; flex-shrink: 1; }
+.gv-detail-name { font-size: 34px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: normal; }
+.gv-detail-sub { font-size: 24px; color: rgb(184, 190, 208); white-space: normal; -unity-text-align: middle-center; }
+.gv-buttons { align-self: stretch; flex-shrink: 0; margin-top: 12px; }
+.gv-buttons .btn { margin: 6px 0 0 0; }
 
 /* Raid briefing: low gear cards, so the buttons stay on screen */
 .slot-row.compact .slot { min-height: 178px; padding: 10px; }
@@ -542,9 +547,9 @@
 .hud-hp-value { position: absolute; left: 118px; top: 2px; font-size: 46px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.6); margin: 0; padding: 0; }
 .hud-hp-armor { position: absolute; left: 300px; top: 18px; width: 236px; font-size: 24px; -unity-font-style: bold; color: rgb(150, 214, 255); -unity-text-align: middle-right; text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.6); margin: 0; padding: 0; }
 .hud-goal { position: absolute; left: 6px; top: 116px; padding: 8px 20px; border-radius: 14px; background-color: rgba(20, 23, 34, 0.7); border-left-width: 6px; border-left-color: rgb(242, 163, 58); font-size: 26px; color: rgb(238, 232, 214); }
-.hud-boss { position: absolute; left: 50%; top: 0; width: 760px; margin-left: -380px; align-items: center; display: none; }
+.hud-boss { position: absolute; left: 50%; top: 92px; width: 680px; margin-left: -340px; align-items: center; display: none; }
 .hud-boss-name { font-size: 34px; -unity-font-style: bold; color: rgb(255, 120, 90); text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.7); margin: 0; }
-.hud-boss-bar { width: 760px; height: 30px; }
+.hud-boss-bar { width: 680px; height: 30px; }
 .hud-ammo { position: absolute; left: 50%; bottom: 0; width: 440px; margin-left: -220px; padding: 8px 22px 10px 22px; border-radius: 22px; background-color: rgba(20, 23, 34, 0.82); border-width: 3px; border-color: rgba(242, 201, 76, 0.45); }
 .hud-ammo:active { scale: 0.97 0.97; }
 .hud-ammo.empty { border-color: rgb(217, 83, 79); }

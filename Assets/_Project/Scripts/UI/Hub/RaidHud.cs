@@ -23,6 +23,7 @@ namespace Dustline.UI
         readonly System.Action<string> toast;
         readonly ExtractionZone[] zones;
         readonly List<RangedEnemy> bosses = new List<RangedEnemy>();
+        float flashAlpha;
 
         readonly VisualElement safe, controls, flash, bossBox, extractBox, ammoPanel, extractFill;
         readonly HealthDisplay healthDisplay;
@@ -181,8 +182,12 @@ namespace Dustline.UI
         {
             healthDisplay.Tick(Time.unscaledDeltaTime);
             bossBar.Tick(Time.unscaledDeltaTime);
-            if (flash.resolvedStyle.opacity > 0f)
-                flash.style.opacity = Mathf.Max(0f, flash.resolvedStyle.opacity - Time.deltaTime * 0.8f);
+            if (flashAlpha > 0f)
+            {
+                // own value: resolvedStyle reads 1 before the first style pass, which painted the screen red at raid start
+                flashAlpha = Mathf.Max(0f, flashAlpha - Time.deltaTime * 0.8f);
+                flash.style.opacity = flashAlpha;
+            }
 
             if (windowOpen)
             {
@@ -270,12 +275,16 @@ namespace Dustline.UI
 
             goal.text = !searched && manager.Kills == 0 ? "Walk up to a crate and search it"
                 : manager.Kills == 0 ? "Take out a scavenger. Watch your ammo!"
-                : "Loot what you can, then reach the green zone";
+                : "Loot what you can, then follow the green smoke";
         }
 
         void RefreshHealth(Health source) => healthDisplay.Set(source.Current, source.Max);
 
-        void OnDamaged(Health source, DamageInfo info) => flash.style.opacity = 0.3f;
+        void OnDamaged(Health source, DamageInfo info)
+        {
+            flashAlpha = 0.3f;
+            flash.style.opacity = flashAlpha;
+        }
 
         void OnCollected(ItemDefinition item, int count) => toast($"+{count} {item.DisplayName}");
 

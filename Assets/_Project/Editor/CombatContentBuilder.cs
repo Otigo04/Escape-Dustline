@@ -33,6 +33,7 @@ namespace Dustline.EditorTools
         const string ItemIconFolder = "Assets/_Project/UI/Icons";
         const string EnemyPrefabFolder = "Assets/_Project/Prefabs/Enemies";
 
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
         static Dictionary<string, ItemDefinition> items;
 
         [MenuItem("Dustline/Build Combat Content")]

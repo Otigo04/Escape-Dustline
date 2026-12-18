@@ -34,6 +34,9 @@ namespace Dustline.UI
         // Wider window for lists with many columns.
         public virtual bool Wide => false;
 
+        // Nearly the whole screen (inventory grids need the room on a phone).
+        public virtual bool FullScreen => false;
+
         // False if Build keeps its own state (for example while typing in a text field).
         public virtual bool RebuildOnChange => true;
 
@@ -53,6 +56,7 @@ namespace Dustline.UI
         readonly VisualElement layer;
         readonly VisualElement dim;
         readonly VisualElement card;
+        readonly VisualElement header;
         readonly Label title;
         readonly VisualElement speech;
         readonly Label speaker;
@@ -84,7 +88,8 @@ namespace Dustline.UI
             layer.Add(dim);
 
             card = UiKit.Div("window");
-            var header = UiKit.Div("window-header");
+            header = UiKit.Div("window-header");
+            header.pickingMode = PickingMode.Ignore;
             title = UiKit.Text("", "window-title");
             header.Add(title);
             header.Add(UiKit.Div("spacer"));
@@ -145,6 +150,12 @@ namespace Dustline.UI
 
             title.text = window.Title;
             card.EnableInClassList("wide", window.Wide);
+            card.EnableInClassList("full", window.FullScreen);
+            // full screen: the header is only the close button, floating in the corner above the content
+            if (window.FullScreen)
+                header.BringToFront();
+            else
+                header.SendToBack();
             ShowSpeech(window);
 
             window.OnOpen();

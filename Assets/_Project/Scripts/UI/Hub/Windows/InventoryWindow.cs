@@ -11,10 +11,12 @@ namespace Dustline.UI
     // ground or stash). Tap an item, then tap the place it should go. Tap the chosen item again to send it to the other side.
     public class InventoryWindow : HubWindow
     {
-        const float MaxCell = 88f;
-        const float GridHeight = 470f;
-        const float GridWidth = 1340f;
-        const int VisibleRows = 7;
+        const float MaxCell = 128f;
+        const float DefaultCell = 92f;
+        const float HeadHeight = 66f;
+        const float SideWidth = 340f;
+        const float ColumnGaps = 80f;
+        const int VisibleRows = 6;   // stash rows on screen
 
         readonly string title;
         readonly GridInventory mine;
@@ -35,7 +37,9 @@ namespace Dustline.UI
         public Action Closed;
 
         GridInventory.Entry selected;
-        float cell = MaxCell;
+        float cell = DefaultCell;
+        VisualElement viewport;
+        ScrollView stashScroll;
         VisualElement mineGrid, otherGrid, detail, revealFill;
         Label mineInfo;
 
@@ -49,6 +53,7 @@ namespace Dustline.UI
 
         public override string Title => title;
         public override bool Wide => true;
+        public override bool FullScreen => true;
         public override bool RebuildOnChange => false;
         public override bool PausesGame => Pauses;
 
@@ -61,6 +66,9 @@ namespace Dustline.UI
 
         public override void OnClose()
         {
+            viewport?.UnregisterCallback<GeometryChangedEvent>(OnViewportResized);
+            viewport = null;
+
             if (Loot != null)
                 Loot.Revealed -= OnRevealed;
             Closed?.Invoke();
@@ -79,9 +87,7 @@ namespace Dustline.UI
 
         public override void Build(VisualElement body)
         {
-            int rows = Mathf.Max(mine.Height, OtherScrolls ? VisibleRows : other.Height);
-            cell = Mathf.Floor(Mathf.Min(MaxCell, GridHeight / rows, GridWidth / (mine.Width + other.Width)));
-
+            var root = UiKit.Div("gv-root");
             var columns = UiKit.Div("gv-columns");
 
             var left = UiKit.Div("gv-column");
@@ -104,12 +110,12 @@ namespace Dustline.UI
                 rightHead.Add(UiKit.Btn(TakeAllLabel, TakeAll, "btn-small", "btn-accent"));
             right.Add(rightHead);
             otherGrid = CreateGrid(other);
+            stashScroll = null;
             if (OtherScrolls)
             {
-                var scroll = new ScrollView(ScrollViewMode.Vertical);
+                var scroll = stashScroll = new ScrollView(ScrollViewMode.Vertical);
                 scroll.AddToClassList("gv-scroll");
                 scroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
-                scroll.style.height = cell * VisibleRows + 4;
                 scroll.Add(otherGrid);
                 DragScroll.Enable(scroll);
                 right.Add(scroll);
@@ -120,11 +126,44 @@ namespace Dustline.UI
             }
 
             columns.Add(right);
-            body.Add(columns);
+            root.Add(columns);
 
             detail = UiKit.Div("gv-detail");
-            body.Add(detail);
+            root.Add(detail);
+            body.Add(root);
+
+            // the cells grow with the room the window really has
+            viewport?.UnregisterCallback<GeometryChangedEvent>(OnViewportResized);
+            viewport = body.parent;
+            viewport.RegisterCallback<GeometryChangedEvent>(OnViewportResized);
+            Fit();
             Repaint();
+        }
+
+        void OnViewportResized(GeometryChangedEvent e)
+        {
+            if (Fit())
+                Repaint();
+        }
+
+        // Picks the biggest cell that shows both grids without scrolling. True if it changed.
+        bool Fit()
+        {
+            float width = viewport != null ? viewport.layout.width : float.NaN;
+            float height = viewport != null ? viewport.layout.height : float.NaN;
+            float best = DefaultCell;
+            if (width > 0f && height > 0f)
+            {
+                int rows = OtherScrolls ? Mathf.Max(mine.Height, VisibleRows) : Mathf.Max(mine.Height, other.Height);
+                int columns = mine.Width + other.Width;
+                best = Mathf.Floor(Mathf.Min(MaxCell, (height - HeadHeight - 8f) / rows, (width - SideWidth - ColumnGaps) / columns));
+            }
+
+            bool changed = !Mathf.Approximately(best, cell);
+            cell = best;
+            if (stashScroll != null)
+                stashScroll.style.height = cell * VisibleRows + 4;
+            return changed;
         }
 
         // The grid element stays for the life of the window, so a repaint never swallows a click.
