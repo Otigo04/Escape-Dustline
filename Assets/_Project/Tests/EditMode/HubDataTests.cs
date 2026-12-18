@@ -226,12 +226,12 @@ namespace Dustline.Tests
         public void Profile_AddXp_LevelsUpAndKeepsTheRest()
         {
             var profile = new PlayerProfile();
-            int gained = profile.AddXp(100);   // level 1 needs 100
+            int gained = profile.AddXp(600);   // level 1 needs 600
             Assert.AreEqual(1, gained);
             Assert.AreEqual(2, profile.Level);
             Assert.AreEqual(0, profile.Xp);
 
-            profile.AddXp(160 + 10);           // level 2 needs 160
+            profile.AddXp(1100 + 10);          // level 2 needs 1100
             Assert.AreEqual(3, profile.Level);
             Assert.AreEqual(10, profile.Xp);
         }
@@ -263,7 +263,7 @@ namespace Dustline.Tests
             int levelUps = 0;
             profile.LevelUp += _ => levelUps++;
             Assert.AreEqual(0, profile.AddXp(-50));
-            profile.AddXp(100);
+            profile.AddXp(600);
             Assert.AreEqual(1, levelUps);
         }
 

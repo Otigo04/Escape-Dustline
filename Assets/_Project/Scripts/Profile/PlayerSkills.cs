@@ -114,7 +114,11 @@ namespace Dustline.Profile
         public void RestoreSearching(int totalXp) => Restore(Skill.Searching, totalXp);
 
         // XP that level -> level + 1 needs.
-        public static int XpForLevel(int level) => 60 + 40 * (Mathf.Max(1, level) - 1);
+        public static int XpForLevel(int level)
+        {
+            int step = Mathf.Max(1, level) - 1;
+            return 300 + 200 * step + 60 * step * step;
+        }
 
         public static int LevelFor(int totalXp)
         {

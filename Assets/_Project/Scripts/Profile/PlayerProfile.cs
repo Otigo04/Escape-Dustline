@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Dustline.Profile
 {
     // Name, level and experience of the player. Plain C#.
-    // XP needed for the next level grows linearly: 100 at level 1, then +60 per level (placeholder balance).
+    // Levelling is meant to be a grind: 600 XP for level 2, and every level asks for clearly more than the one before.
     // Every level gives 1 skill point (GDD); the skill tree itself is not built yet.
     public class PlayerProfile
     {
@@ -38,7 +38,11 @@ namespace Dustline.Profile
         public event Action Changed;
         public event Action<int> LevelUp;
 
-        public static int XpForLevel(int level) => 100 + 60 * (Mathf.Max(1, level) - 1);
+        public static int XpForLevel(int level)
+        {
+            int step = Mathf.Max(1, level) - 1;
+            return 600 + 400 * step + 100 * step * step;
+        }
 
         // All XP ever earned, used for the save file.
         public int TotalXp
