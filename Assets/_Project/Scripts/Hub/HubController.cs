@@ -101,6 +101,8 @@ namespace Dustline.Hub
         {
             var go = new GameObject("Player");
             go.SetActive(false);
+            // the test switch for a new game sits on the player
+            go.AddComponent<Dustline.Core.FreshStartSwitch>();
             go.transform.position = HubLayout.SpawnPoint;
 
             var controller = go.AddComponent<CharacterController>();
