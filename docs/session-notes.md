@@ -15,7 +15,7 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
 - Unity-Projekt ist aufgesetzt: Editor 6000.7.1f1 (am PC, Upgrade von 6000.7.0f1 in Session 3, Commit `6013cfc`), Universal Render Pipeline (Vorlage "URP Blank"), Input System, Produktname "Dustline". Projektwurzel = Repo-Wurzel (`Assets/`, `Packages/`, `ProjectSettings/` neben `docs/`).
 - Das Projekt lässt sich headless öffnen und importieren (ohne Fehler). Es gibt noch keinen eigenen Code und keine eigene Szene (nur `SampleScene` aus der Vorlage).
 - Am PC ist 6000.7.1f1 in `D:\Unity\6000.7.1f1` installiert, mit Android Support, Android SDK/NDK, OpenJDK und iOS Support. Das aktive Build-Target ist trotzdem noch Standalone, der Wechsel auf Android ist noch nicht gemacht. Auf dem Mac fehlen Android/iOS weiterhin.
-- Remote `main` steht auf `dfdf008` (Ende Session 2). Alles aus Session 3 (Upgrade, Plan, Vertical Slice) ist lokal committet und noch **nicht gepusht**, Push erst nach Abnahme.
+- Remote `main` ist auf dem Stand von Session 4 (Mac, 2026-12-18), Details im Abschnitt "Stand Session 4" weiter unten.
 - Die Unity-AI-Packages `com.unity.ai.assistant` und `com.unity.ai.inference` hat Orhan über das Banner im Editor selbst installiert. Sie sind im Repo, für die CLI-Steuerung aber nicht nötig.
 - Editor-Steuerung: Package `com.unity.pipeline` 1.1.0 ist installiert. Die Unity-CLI (`~/.unity/bin/unity`, 1.0.0-beta.13, eingeloggt) steuert den offenen Editor (`unity status`, `unity list`, `unity command ...`, `unity recompile`, `unity test`). Das alte Unity-MCP (`com.unity.ai.assistant`) ist laut Unity veraltet und wurde nicht übernommen. Am PC: Unity CLI 1.3.0 per `winget install Unity.CLI`, Login erledigt, MCP-Server `unity-editor-mcp` per `unity mcp configure claude-code` in der User-Config von Claude Code eingetragen (Tools erscheinen nach Neustart von Claude Code, solange ein Editor mit dem Projekt offen ist).
 - PlayerSettings (Mobile) gesetzt: Company `Otigo`, Bundle-ID `com.otigo.dustline` (Android und iOS), nur Querformat, Android Min-API 29 / Target automatisch / IL2CPP / ARM64, iOS Min 16.0 / IL2CPP. Aktives Build-Target ist weiterhin StandaloneOSX, weil Android/iOS-Module fehlen.
@@ -141,13 +141,35 @@ Erledigt und committet (nicht gepusht):
 
 Noch offen: detailliertere Gebäude und Items (Blender), Raid-Szene optisch (Boden ist Platzhalter), alte uGUI-Leiste im Raid durch das neue Fenster ersetzen, Ausweichen-Icon (`act_dodge`) im Raid-HUD, Feinschliff der Laufanimation am Gerät. Gebäude-Audit: nur ein kleiner Treffer (Pfahl gegen Kiste in der Waffenschmiede), sonst keine Durchdringungen zwischen Props und Wänden.
 
-## Nächster Schritt
+## Stand Session 4 (Mac, 2026-12-18) – hier weitermachen
 
-Basis zuerst (Entscheidung 2026-12-17), nach `docs/base-plan.md`. Fertig und committet: B1 (Wirtschaft, JSON-Speicherstand, Basis-Screen in UI Toolkit, Loot verkaufen), B2 (Layout-Modell mit Raster, Platzieren, Drehen, Einlagern), das Speichern des Layouts im Spielstand (aus B4 vorgezogen) B3 (3D-Basis mit Kamera, Overlay-UI) und B4 (Deko-Shop, Auswählen per Tippen, Ziehen mit grünem/rotem Rahmen, Drehen, Einlagern, Meldungen). 130 EditMode-Tests grün. Beim Platzieren gibt es keinen eigenen Bestätigen-Knopf: Loslassen auf freier Fläche setzt das Objekt, sonst springt es zurück. Noch nicht mit echtem Touch auf dem Gerät getestet. Weiter mit: B5 Upgrades, B6 Raid-Vorbereitung, B7 Deko-Inhalte. Die Punkte unten sind der Stand davor und kommen danach.
+Alles committet und gepusht. 191 EditMode-Tests grün, Konsole ohne Fehler. Orhan testet im Editor und gibt Feedback.
 
-1. Orhan testet den Slice auf dem PC (Raid ab `Boot` oder `Base` starten) und gibt Feedback zu Gegnerdichte, Schaden, Kamera am Kartenrand, Lage der Inventar-Leiste (sie liegt oben rechts im Spielfeld).
-2. Auf Android umstellen (Build-Target wechseln löst einen vollen Reimport aus, erst auf Orhans Kommando), ersten Build auf ein echtes Gerät bringen: Touch-Gefühl, Framerate, Stickgröße, Safe Area für Notch-Geräte.
-3. Danach nach GDD: Raid-Timer (3 bis 8 Minuten), Lärm, Boss, weitere Gegnertypen, Rifle und Melee, Karten-Layout mit Zonen, Hindernisse mit Navigation, Speicherstand als JSON, Container und Versicherung.
-4. Performance-Budget festlegen (z. B. 60 fps auf Mittelklasse-Handy), Projektil-Pooling.
-5. Basis, Menüs und Shop erst danach.
-6. Push erst nach Abnahme.
+**Umgebung am Mac:** Unity 6000.7.1f1 ist installiert (Android/iOS-Module fehlen, Lizenzfrage liegt bei Orhan). Editor-Steuerung per `~/.unity/bin/unity command ...` (Version 1.0.1 der CLI: `unity test` braucht einen geschlossenen Editor, bei offenem Editor `unity command test run --mode editor`). Menüs per `unity command editor invoke_menu --path "Dustline/..."`, Screenshots per `unity command capture game_view --output-path ...`, C# per `unity command script eval --file ...`. Blender 4.3 mit MCP, Skripte in `tools/blender/` (immer `exec(open(pfad).read())`, Export-Schalter `EXPORT_FBX = True`).
+
+**Was neu ist (in Reihenfolge):**
+- Neuer Stil (Referenz: Duckov-artiges Top-Down, grob facettiert, warme Erdpalette, türkise Schatten). `look_dev.py` (Gelände, Gras, Kiefern, Felsen), `make_raid_env.py`, `make_hub_env.py`, `style.py` (Schalter für verwitterte Farben, flach, 1 cm Versatz; `style.ACTIVE = True` vor den Bauskripten).
+- Charakter v5: `char5.py` (klobig, 75 % Beinlänge, 21 benannte Kosmetik-Teile, Clips aus `char_anim.py`). `char_anim.configure(0.75)`. Becken-Bob gedämpft, Spieler 4 m/s, Zyklus langsamer als der Schritt (Füße rutschen leicht).
+- Gebäude: geschlossene Häuser mit vier Wänden, Satteldach, zwei Eingängen (`make_buildings.py`). `OcclusionFader` blendet Dächer komplett aus. Hub-Stände (Quartermaster, Ältester), Tor und Schneiderzelt neu (`make_hub.py`). Deko im Hub (`Hub Decor` in `Base.unity`, `HubLayout.DecorAreas` sperrt die Zellen).
+- Kamera: Hub `followSize` 7, Raid 6,2. Hub-Kamera folgt in `LateUpdate`. URP: MSAA 4x, Schatten 2 Cascades 2048 über 34 m.
+- Kampf-Feeling: `Scripts/Fx` (`CombatFx` als Fassade, `FxHost`, `ShakeModel`, `HitStopModel`, `FxSynth` für synthetisierte Sounds, `TracerVisual`, `KnockbackReceiver`). Materialien aus `Dustline > Build Combat FX Assets`. Waffenmodelle haben `MuzzlePoint`. Dazu Brandflecken, rote Rand-Warnung mit Herzschlag, Kill-Serien, Ausweich-Effekt.
+- Lootbare Container: `LootContainer`, `ContainerLoot`, `ContainerDefinition`, `ContainerWindow`, `ContainerInteraction`. Sechs Typen (`make_containers.py`, `Dustline > Build Containers`, `Dustline > Place Raid Containers`, 16 Plätze fest). Durchsuchen-Animation `Search` im Rig. Skill `PlayerSkills` (Searching, Stufe 1 bis 10), gespeichert in `SaveData.searchingXp`.
+- Doku: `docs/inhalt-und-gemini-liste.md` (Bestandsliste, Gemini-Aufträge, Lücken).
+
+**Offen, in dieser Reihenfolge angehen:**
+1. Orhans Feedback zu Container-Ablauf (Zeiten, Fenster), Effekten (Stärke ist Zahlenwerk in `FxHost.cs`), Gehgefühl, Kamerastand prüfen.
+2. Gemini-Grafiken einbauen, sobald geliefert (`item_scrap.png` zuerst, `act_search.png`, `skill_searching.png`, `ui_slot_hidden.png`): in `Icon Dump/...` ablegen, mit `tools/import_icons.py` importieren, Scrap-Item-Asset auf das neue Sprite setzen.
+3. Weitere Gegnertypen, Nahkampf, Bosse (siehe Abschnitt 4 in der Gemini-Liste), Wegfindung, Kollision für Bäume und Container.
+4. Raid-Aufbau nach GDD: Timer, Maps, mehrere Extraktionspunkte, Lärm. Skill-Baum mit mehr als Searching.
+5. Basis: B5 Upgrades, B6 Raid-Vorbereitung.
+6. Android umstellen und Gerätetest (Module im Hub nachinstallieren), Performance messen.
+
+**Stolpersteine, die uns Zeit gekostet haben:**
+- Szenen nie auf der Platte ändern, solange sie im Editor offen sind (Dialog "extern geändert" blockiert den Editor komplett, dann hilft nur `unity close <pfad> --force`). Änderungen an Szenen per `unity command script eval` im Editor und danach `EditorSceneManager.SaveScene`.
+- FBX-Wurzeln tragen eine Drehung (Blender Z-up): beim Platzieren die Rotation multiplizieren, nicht überschreiben. Die Umgebungs-FBX liegt am Platzmittelpunkt (16, 0, 16).
+- `OcclusionFader`: Renderer breiter als 14 m sind keine Blocker (das verschmolzene Gras hat sonst alles ausgeblendet).
+- Szenen-Objekte nur mit `BatchingStatic`, nicht "Contribute GI" (keine Lightmaps im Projekt).
+- Zur Laufzeit erzeugte Texturen für den Bauplatz haben den UI-Text zerschossen: die Erde wird im Editor gebacken (`Dustline > Build Base Ground Textures`).
+- Nach Neukompilieren war der Editor-UI-Text mehrfach verzogen (Fenster ohne Fokus). Nicht untersucht, aber nicht im Spiel selbst belegt.
+- Bei geänderten Modellen: `asset refresh`, warten bis `compiling: false`, bei Charakter zusätzlich `Dustline > Build Character Clips`.
+- Nicht committet, weil unklar welche Fassung gewollt ist: 24 `.meta`-Dateien der UI-Texturen (Mipmaps/Wrap) und eine Float-Rundung in `Mat_EnemyMarker.mat`. Am PC prüfen.
