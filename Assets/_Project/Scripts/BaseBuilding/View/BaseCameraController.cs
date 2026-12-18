@@ -94,12 +94,9 @@ namespace Dustline.BaseBuilding.View
             if (!Mathf.Approximately(cam.orthographicSize, targetSize) && (followTarget != null || !HasUserZoomed))
                 cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, targetSize, ref sizeVelocity, 0.25f);
 
+            // following happens in LateUpdate, after the player has moved this frame
             if (followTarget != null)
-            {
-                focus = Vector3.SmoothDamp(focus, new Vector3(followTarget.position.x, 0f, followTarget.position.z), ref followVelocity, 0.12f);
-                Apply();
                 return;
-            }
 
             if (InputBlocked)
             {
@@ -109,6 +106,16 @@ namespace Dustline.BaseBuilding.View
 
             if (!HandleTouch())
                 HandleMouse();
+        }
+
+        // Walking mode: follow after all movement of the frame, so the player does not wobble against the view.
+        void LateUpdate()
+        {
+            if (followTarget == null)
+                return;
+
+            focus = Vector3.SmoothDamp(focus, new Vector3(followTarget.position.x, 0f, followTarget.position.z), ref followVelocity, 0.10f);
+            Apply();
         }
 
         // ----- Touch -----

@@ -168,21 +168,26 @@ def upper_body(rig, ph, g, stance, drop):
         # kleine Mitbewegung vom Lauf
         k = 0.06 * swing / 26.0
         rig.add("ArmR", rx=-k * 8 * s)
-        rig.add("ArmL", rx=-k * 8 * s)
+        if stance == "A":
+            # freier linker Arm schwingt gegen das rechte Bein wie ohne Waffe
+            rig.add("ArmL", rx=swing * c * 0.85, ry=-4)
+            rig.add("ElbowL", rx=-(elbow + eadd * fwdL))
+        else:
+            rig.add("ArmL", rx=-k * 8 * s)
 
 
 def armed_arms(rig, stance):
     """Arme mit Waffe: A = getragen (Lauf zeigt nach vorn-unten), Aim = angelegt (waagerecht nach vorn)."""
+    # Die Waffe sitzt nur in der rechten Hand (HandHold), deshalb hängt der linke Arm frei: kein erhobener Stützarm.
     if stance == "A":
         rig.add("ArmR", rx=-34, rz=6)
         rig.add("ElbowR", rx=-52)
-        rig.add("ArmL", rx=-30, rz=-16)
-        rig.add("ElbowL", rx=-64)
     else:
         rig.add("ArmR", rx=-80, rz=4)
         rig.add("ElbowR", rx=-12)
-        rig.add("ArmL", rx=-72, rz=-24)
-        rig.add("ElbowL", rx=-42)
+        # beim Zielen bleibt der linke Arm leicht angewinkelt zur Balance seitlich am Körper
+        rig.add("ArmL", rx=-14, ry=-6)
+        rig.add("ElbowL", rx=-30)
 
 
 def gait_action(rig, name, kind, stance):
@@ -227,7 +232,11 @@ def idle_action(rig, name, stance):
         else:
             armed_arms(rig, stance)
             rig.add("ArmR", rx=0.8 * breath)
-            rig.add("ArmL", rx=0.8 * breath)
+            if stance == "A":
+                rig.add("ArmL", rx=2.0 * breath + 1.0, ry=-4)
+                rig.add("ElbowL", rx=-10 - 2 * breath)
+            else:
+                rig.add("ArmL", rx=0.8 * breath)
             if stance == "Aim":
                 rig.add("Spine", rx=-2)
         rig.apply()

@@ -7,7 +7,7 @@ namespace Dustline.CameraRig
     public class IsometricFollowCamera : MonoBehaviour
     {
         [SerializeField] Transform target;
-        [SerializeField] float smoothTime = 0.15f;
+        [SerializeField] float smoothTime = 0.10f;
 
         // While the player aims or shoots, the view leans a little that way (fraction of the view size).
         // Kept small on purpose: a camera that moves a lot is tiring to look at.
