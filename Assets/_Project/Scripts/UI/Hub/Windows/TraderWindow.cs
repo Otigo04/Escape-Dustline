@@ -32,6 +32,9 @@ namespace Dustline.UI
             }
 
             var head = UiKit.Div("trade-head");
+            var face = UiKit.Div("trade-face");
+            face.style.display = Portraits.Apply(face, stock.TraderName) ? DisplayStyle.Flex : DisplayStyle.None;
+            head.Add(face);
             head.Add(UiKit.Text(stock.TraderName, "trade-name-big"));
             foreach (bool sell in new[] { false, true })
             {
@@ -86,12 +89,12 @@ namespace Dustline.UI
             foreach (Quest quest in next.quests)
             {
                 int done = TraderService.Done(Ctx.State, stock, quest);
-                needs.Add(Need(quest.kind == QuestKind.HandIn ? quest.item : null, $"{TraderService.Describe(quest)}  {done}/{quest.count}", done >= quest.count));
+                needs.Add(Need(quest.kind == QuestKind.HandIn ? quest.item : null, QuestIcon(quest), $"{TraderService.Describe(quest)}  {done}/{quest.count}", done >= quest.count));
             }
             foreach (Ingredient material in next.materials)
             {
                 int have = Ctx.State.Storage.CountOf(material.item);
-                needs.Add(Need(material.item, $"{System.Math.Min(have, material.count)}/{material.count}", have >= material.count));
+                needs.Add(Need(material.item, null, $"{System.Math.Min(have, material.count)}/{material.count}", have >= material.count));
             }
             jobs.Add(needs);
             post.Add(jobs);
@@ -106,12 +109,31 @@ namespace Dustline.UI
             return post;
         }
 
-        static VisualElement Need(Dustline.Loot.ItemDefinition item, string text, bool met)
+        // the picture of a job: the goods to hand in, else a symbol for the kind of job
+        static string QuestIcon(Quest quest)
+        {
+            switch (quest.kind)
+            {
+                case QuestKind.Extract: return "quest_extract";
+                case QuestKind.SearchCrates:
+                case QuestKind.SearchBodies: return "quest_search";
+                case QuestKind.DefeatEnemies:
+                case QuestKind.DefeatRaiders: return "quest_kill";
+                case QuestKind.DefeatBoss: return "quest_boss";
+                case QuestKind.LootValue: return "ui_coin";
+                case QuestKind.ThrowGrenades: return "act_deploy";
+                default: return "quest_handin";
+            }
+        }
+
+        static VisualElement Need(Dustline.Loot.ItemDefinition item, string questIcon, string text, bool met)
         {
             var chip = UiKit.Div("need", "quest");
             chip.EnableInClassList("met", met);
             if (item != null)
                 chip.Add(UiKit.ItemIcon(item, "need-icon"));
+            else if (questIcon != null)
+                chip.Add(UiKit.Icon(UiKit.UiIcon(questIcon), "need-icon"));
             chip.Add(UiKit.Text(text, "need-text"));
             return chip;
         }

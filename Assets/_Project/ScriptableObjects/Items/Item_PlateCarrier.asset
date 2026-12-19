@@ -21,11 +21,12 @@ MonoBehaviour:
   description: Steel plates in a canvas vest. Heavy and honest. Absorbs 26% damage.
   buyPrice: 900
   equipSlot: 3
+  ammoDamage: 1
   weapon: {fileID: 0}
   healAmount: 0
   damageReduction: 0.26
   worldModel: {fileID: 919132149155446097, guid: 50513e129fb0e924295c2ff2363abc71, type: 3}
-  icon: {fileID: 21300000, guid: a882081fc36a6d849928a58f026acbfc, type: 3}
+  icon: {fileID: 21300000, guid: 3ddf296ac4f7c4dc887558ccfb5edbe3, type: 3}
   size: {x: 2, y: 2}
   ammoType: 0
   grenade: {fileID: 0}

@@ -21,6 +21,7 @@ MonoBehaviour:
   description: A hard hat that took some hits. Absorbs 8% damage.
   buyPrice: 180
   equipSlot: 2
+  ammoDamage: 1
   weapon: {fileID: 0}
   healAmount: 0
   damageReduction: 0.08

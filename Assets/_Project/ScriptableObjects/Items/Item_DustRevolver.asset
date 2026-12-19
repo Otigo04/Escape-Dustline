@@ -21,6 +21,7 @@ MonoBehaviour:
   description: Slow, loud and hits hard.
   buyPrice: 380
   equipSlot: 1
+  ammoDamage: 1
   weapon: {fileID: 11400000, guid: 21b409e7c38b5034b81bcdb9c6303c7e, type: 2}
   healAmount: 0
   damageReduction: 0

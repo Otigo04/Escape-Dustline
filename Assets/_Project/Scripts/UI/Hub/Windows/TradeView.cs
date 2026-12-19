@@ -35,6 +35,21 @@ namespace Dustline.UI
                 bool locked = offer.RequiredLevel > level;
                 var tile = Tile(offer.Item, offer.Count > 1 ? "x" + offer.Count : null, selectedOffer == i, locked);
                 tile.name = "offer-" + offer.Item.Id + (offer.IsBarter ? "-barter" : "");
+                if (locked)
+                {
+                    var padlock = UiKit.Icon(UiKit.UiIcon("ui_lock"), "trade-padlock");
+                    padlock.pickingMode = PickingMode.Ignore;
+                    tile.Add(padlock);
+                }
+
+                // goods for goods: a swap symbol in the corner
+                if (offer.IsBarter)
+                {
+                    var swap = UiKit.Icon(UiKit.UiIcon("act_barter"), "trade-swap");
+                    swap.pickingMode = PickingMode.Ignore;
+                    tile.Add(swap);
+                }
+
                 tile.Add(locked ? UiKit.Text("Level " + offer.RequiredLevel, "trade-lock") : CostLine(ctx, offer, 1));
                 tile.RegisterCallback<ClickEvent>(e =>
                 {

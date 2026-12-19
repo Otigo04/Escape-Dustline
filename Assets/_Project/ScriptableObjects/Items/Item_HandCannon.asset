@@ -21,6 +21,7 @@ MonoBehaviour:
   description: Kicks like a mule, hits like two.
   buyPrice: 950
   equipSlot: 1
+  ammoDamage: 1
   weapon: {fileID: 11400000, guid: b85e4eef47d617b4ab82fb2c89920b08, type: 2}
   healAmount: 0
   damageReduction: 0

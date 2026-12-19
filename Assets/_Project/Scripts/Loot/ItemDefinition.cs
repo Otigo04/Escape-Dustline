@@ -17,6 +17,8 @@ namespace Dustline.Loot
         [SerializeField, TextArea] string description = "";
         [SerializeField, Min(0)] int buyPrice;
         [SerializeField] EquipSlot equipSlot = EquipSlot.None;
+        // Ammunition only: how much harder a round hits than the plain one (armor piercing 1.3, hollow point 1.6).
+        [SerializeField] float ammoDamage = 1f;
         [SerializeField] WeaponDefinition weapon;
         [SerializeField, Min(0)] int healAmount;
         [SerializeField, Range(0f, 0.8f)] float damageReduction;
@@ -70,6 +72,7 @@ namespace Dustline.Loot
         public int Width => Mathf.Max(1, size.x);
         public int Height => Mathf.Max(1, size.y);
         public AmmoType AmmoType => ammoType;
+        public float AmmoDamage => ammoDamage > 0f ? ammoDamage : 1f;
         public GrenadeDefinition Grenade => grenade;
         public Vector2Int CarrySize => carrySize;
         public string WornModel => wornModel;
@@ -82,7 +85,7 @@ namespace Dustline.Loot
         public static ItemDefinition CreateRuntime(string displayName, ItemCategory category, Rarity rarity, int maxStack,
             string id = null, int sellValue = 0, int buyPrice = 0, EquipSlot equipSlot = EquipSlot.None,
             WeaponDefinition weapon = null, float damageReduction = 0f, int healAmount = 0, Vector2Int? size = null,
-            AmmoType ammoType = AmmoType.None, Vector2Int carrySize = default)
+            AmmoType ammoType = AmmoType.None, Vector2Int carrySize = default, float ammoDamage = 1f)
         {
             var item = CreateInstance<ItemDefinition>();
             item.name = displayName;
@@ -100,6 +103,7 @@ namespace Dustline.Loot
             item.size = size ?? new Vector2Int(1, 1);
             item.ammoType = ammoType;
             item.carrySize = carrySize;
+            item.ammoDamage = ammoDamage;
             return item;
         }
     }

@@ -880,7 +880,7 @@
 .cat-tile:hover { background-color: rgba(255, 204, 90, 0.18); scale: 1.02 1.02; }
 .cat-tile:active { background-color: rgba(255, 204, 90, 0.3); }
 .cat-icon { width: 240px; height: 240px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
-.cat-name { font-size: 56px; -unity-font-style: bold; color: rgb(255, 214, 120); -unity-text-align: middle-center; }
+.cat-name { font-size: 46px; -unity-font-style: bold; color: rgb(255, 214, 120); -unity-text-align: middle-center; }
 .cat-about { min-height: 72px; font-size: 28px; color: rgb(200, 205, 222); white-space: normal; -unity-text-align: middle-center; }
 .cat-count { font-size: 30px; color: rgb(150, 220, 150); -unity-font-style: bold; margin-top: 8px; }
 .shop-back { margin: 0 24px 0 0; }
@@ -964,3 +964,9 @@
 .level-badge.has-art .level-number { top: 15px; font-size: 38px; }
 .profile-text { margin-left: 8px; min-width: 150px; }
 .profile-name { font-size: 36px; margin-bottom: 0; }
+
+/* Painted symbols in the trade screen */
+.trade-face { width: 112px; height: 112px; margin-right: 16px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.trade-head { min-height: 112px; }
+.trade-padlock { position: absolute; right: 8px; top: 8px; width: 58px; height: 58px; -unity-background-scale-mode: scale-to-fit; }
+.trade-swap { position: absolute; left: 6px; top: 6px; width: 54px; height: 54px; -unity-background-scale-mode: scale-to-fit; }

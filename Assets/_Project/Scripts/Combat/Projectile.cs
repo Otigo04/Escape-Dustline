@@ -25,15 +25,15 @@ namespace Dustline.Combat
         public event System.Action<Health> HitTarget;
 
         // Creates a projectile for the weapon. Returns null if the weapon has no projectile prefab.
-        public static Projectile Spawn(WeaponDefinition weapon, Team team, Vector3 origin, Vector3 direction, GameObject source)
+        public static Projectile Spawn(WeaponDefinition weapon, Team team, Vector3 origin, Vector3 direction, GameObject source, float damageScale = 1f)
         {
             if (weapon == null || weapon.ProjectilePrefab == null || direction.sqrMagnitude < 0.0001f)
                 return null;
 
             Projectile projectile = Instantiate(weapon.ProjectilePrefab, origin, Quaternion.LookRotation(direction, Vector3.up));
-            projectile.Launch(team, weapon.Damage, direction.normalized, weapon.ProjectileSpeed, weapon.Range * 1.5f, source);
+            projectile.Launch(team, weapon.Damage * damageScale, direction.normalized, weapon.ProjectileSpeed, weapon.Range * 1.5f, source);
             if (weapon.HasBeam)
-                CombatFx.AttachTracer(projectile, team, weapon.Damage, weapon.ProjectileSpeed, direction.normalized, weapon.BeamColor);
+                CombatFx.AttachTracer(projectile, team, weapon.Damage * damageScale, weapon.ProjectileSpeed, direction.normalized, weapon.BeamColor);
             return projectile;
         }
 

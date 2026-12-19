@@ -83,7 +83,7 @@ namespace Dustline.UI
                 ShopTab value = t;
                 var tile = new Button(() => { tab = value; Ctx.Host.Rebuild(); }) { name = "cat-" + value };
                 tile.AddToClassList("cat-tile");
-                tile.Add(UiKit.Icon(Resources.Load<Sprite>("Icons/" + TileIcon(value)), "cat-icon"));
+                tile.Add(UiKit.Icon(TileArt(value), "cat-icon"));
                 tile.Add(UiKit.Text(TileName(value), "cat-name"));
                 tile.Add(UiKit.Text(TileAbout(value), "cat-about"));
                 tile.Add(UiKit.Text(Count(value) + " things", "cat-count"));
@@ -94,6 +94,13 @@ namespace Dustline.UI
         }
 
         static string TileName(ShopTab value) => value == ShopTab.Crates ? "Crates" : value.ToString();
+
+        // the painted scene of the category (cat_*.png), or a building when there is none yet
+        static Sprite TileArt(ShopTab value)
+        {
+            Sprite art = Resources.Load<Sprite>("Icons/cat_" + value.ToString().ToLowerInvariant());
+            return art != null ? art : Resources.Load<Sprite>("Icons/" + TileIcon(value));
+        }
 
         static string TileIcon(ShopTab value)
         {

@@ -21,6 +21,7 @@ MonoBehaviour:
   description: A wall of small bullets.
   buyPrice: 750
   equipSlot: 1
+  ammoDamage: 1
   weapon: {fileID: 11400000, guid: 3062673b93bae0a4f8cdf632eae94476, type: 2}
   healAmount: 0
   damageReduction: 0

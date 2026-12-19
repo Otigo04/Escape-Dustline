@@ -21,6 +21,7 @@ MonoBehaviour:
   description: One shot. That is usually enough.
   buyPrice: 9000
   equipSlot: 1
+  ammoDamage: 1
   weapon: {fileID: 11400000, guid: f01665037d8b6544786f3938d183dacc, type: 2}
   healAmount: 0
   damageReduction: 0

@@ -69,6 +69,13 @@ Händler (`Trading/Dealers.cs`, Shop > Trading): Quartermaster (Trader Post, kau
 - **Rucksack im Look:** der Reiter ist weg, der Charakter trägt nur den Rucksack aus dem Gear (auch in der Vorschau). Kosmetische Rucksäcke gibt es nicht mehr, alte Looks werden bereinigt, die Crates geben dafür andere Kosmetik.
 - **Profilkarte oben links:** nur Name und Level in einer kleinen Pille, der Erfahrungsbalken steht nur im Character-Fenster.
 
+## Stand 19.12., Mac (nachts): neue Grafiken eingebaut
+
+- Alle Bilder aus dem Icon Dump von heute sind zugeschnitten (512 x 512) und eingebaut (die Zuordnung steht oben in `Icon Dump/Anforderungen/ICON-LISTE.md`): Rüstungs-Icons, Aktions-Icons (`act_*`, `ui_lock`), Shop-Kategorie-Bilder (`cat_*`), Händlerstände, Händler-Porträts (auch im Kopf des Händlerfensters), Quest-Symbole, dazu Munition und Visiere.
+- **Munitionsarten sind jetzt im Spiel:** `ItemDefinition.AmmoDamage` (Standard 1, AP 1,3, HP 1,6), neun Items (plain, AP, HP für Pistole, Gewehr, Energie). Die Waffe nimmt die stärkste Munition im Rucksack zuerst (`GridInventory.TakeAmmo`), der Schaden skaliert über `Projectile.Spawn(..., damageScale)`. Der Weapon Dealer verkauft AP ab Stufe 3 und HP ab Stufe 4, Armory-Crates geben sie auch. Die Notmunition zu Raidbeginn ist immer die einfachste Sorte. Tests: `AmmoTierTests`.
+- **Visiere:** Icons liegen bereit (`scope_*`), das System fehlt noch.
+- Händlerfenster: Porträt, Quest-Symbole, Schloss auf gesperrten Angeboten, Tausch-Zeichen auf Barter-Angeboten.
+
 ## Später (angekündigt, jetzt noch nicht bauen)
 
 - Bauarbeiterhäuser: 2 kann man bauen, weitere kosten Kristalle.

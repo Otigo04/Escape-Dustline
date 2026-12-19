@@ -111,14 +111,14 @@ namespace Dustline.Raid
             if (items == null)
                 return;
 
+            // the plainest kind of round for this weapon
+            ItemDefinition plain = null;
             foreach (ItemDefinition item in items.Items)
-            {
-                if (item != null && item.AmmoType == weapon.AmmoType)
-                {
-                    playerInventory.Inventory.Add(item, EmergencyRounds);
-                    break;
-                }
-            }
+                if (item != null && item.AmmoType == weapon.AmmoType && (plain == null || item.AmmoDamage < plain.AmmoDamage))
+                    plain = item;
+
+            if (plain != null)
+                playerInventory.Inventory.Add(plain, EmergencyRounds);
         }
 
         void OnEnemyDied(RangedEnemy enemy)

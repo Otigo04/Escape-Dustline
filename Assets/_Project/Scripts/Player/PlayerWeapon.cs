@@ -317,7 +317,7 @@ namespace Dustline.Player
             {
                 float spread = UnityEngine.Random.Range(-spreadDegrees, spreadDegrees) * 0.5f;
                 shot = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
-                Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject);
+                Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject, loadedAmmo != null ? loadedAmmo.AmmoDamage : 1f);
                 if (projectile != null)
                     projectile.HitTarget += OnHit;
             }

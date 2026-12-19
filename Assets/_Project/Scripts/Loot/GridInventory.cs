@@ -247,22 +247,30 @@ namespace Dustline.Loot
         }
 
         // Takes up to count rounds. ammo is the item that was taken (null if none).
+        // Takes rounds of one kind of weapon, the hardest hitting first (hollow points before armor piercing before plain).
+        // ammo is the first kind that was taken.
         public int TakeAmmo(AmmoType type, int count, out ItemDefinition ammo)
         {
             ammo = null;
             int remaining = count;
-            for (int i = entries.Count - 1; i >= 0 && remaining > 0; i--)
-            {
-                Entry e = entries[i];
-                if (e.Hidden || type == AmmoType.None || e.Item.AmmoType != type)
-                    continue;
+            var candidates = new List<Entry>();
+            foreach (Entry e in entries)
+                if (!e.Hidden && type != AmmoType.None && e.Item.AmmoType == type)
+                    candidates.Add(e);
+            candidates.Sort((a, b) => b.Item.AmmoDamage.CompareTo(a.Item.AmmoDamage));
 
-                ammo = e.Item;
+            foreach (Entry e in candidates)
+            {
+                if (remaining <= 0)
+                    break;
+
+                if (ammo == null)
+                    ammo = e.Item;
                 int taken = Mathf.Min(e.Count, remaining);
                 e.Count -= taken;
                 remaining -= taken;
                 if (e.Count <= 0)
-                    entries.RemoveAt(i);
+                    entries.Remove(e);
             }
 
             if (remaining != count)

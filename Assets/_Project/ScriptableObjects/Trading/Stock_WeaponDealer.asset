@@ -43,6 +43,9 @@ MonoBehaviour:
     items:
     - {fileID: 11400000, guid: f52bee0dd0f8ced44b2d49e48c233d35, type: 2}
     - {fileID: 11400000, guid: 3c3e96e3ebada7f458d67d5de0bb227a, type: 2}
+    - {fileID: 11400000, guid: 51398d6624e9e4caea36f512ec9e765c, type: 2}
+    - {fileID: 11400000, guid: c28262cc211d34374844164f2417e938, type: 2}
+    - {fileID: 11400000, guid: cd0b43c05315f43f9a0ad6f9eb53798c, type: 2}
     quests:
     - kind: 3
       item: {fileID: 0}
@@ -60,6 +63,9 @@ MonoBehaviour:
     items:
     - {fileID: 11400000, guid: 4736c244a7948b748a6b40cec036f7a0, type: 2}
     - {fileID: 11400000, guid: 0a8013878244cd24a89b9377f1875d5e, type: 2}
+    - {fileID: 11400000, guid: 854a2bc9ab4344a51ac82871f93b8760, type: 2}
+    - {fileID: 11400000, guid: 9094358e97962426883306e5ed4de000, type: 2}
+    - {fileID: 11400000, guid: 12ec0f0295b144dbeae764a4e895d11a, type: 2}
     quests:
     - kind: 4
       item: {fileID: 0}

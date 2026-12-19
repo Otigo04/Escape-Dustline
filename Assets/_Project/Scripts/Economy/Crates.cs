@@ -130,7 +130,9 @@ namespace Dustline.Economy
                 Drops = new[]
                 {
                     I("ammo_pistol", 40, 90, Rarity.Common, 10), I("ammo_rifle", 30, 60, Rarity.Uncommon, 10), I("energy_cell", 20, 40, Rarity.Uncommon, 8),
-                    I("frag_grenade", 2, 5, Rarity.Uncommon, 10), I("sawed_off", 1, 1, Rarity.Uncommon, 8), I("dust_revolver", 1, 1, Rarity.Uncommon, 8),
+                    I("frag_grenade", 2, 5, Rarity.Uncommon, 10), I("ammo_pistol_ap", 30, 60, Rarity.Uncommon, 6), I("ammo_rifle_ap", 30, 60, Rarity.Uncommon, 6),
+                    I("ammo_rifle_hp", 20, 40, Rarity.Rare, 6), I("ammo_pistol_hp", 20, 40, Rarity.Rare, 5), I("energy_cell_hp", 15, 30, Rarity.Rare, 4),
+                    I("sawed_off", 1, 1, Rarity.Uncommon, 8), I("dust_revolver", 1, 1, Rarity.Uncommon, 8),
                     I("rattler_smg", 1, 1, Rarity.Rare, 10), I("hand_cannon", 1, 1, Rarity.Rare, 9), I("arc_pistol", 1, 1, Rarity.Rare, 8),
                     I("hunting_rifle", 1, 1, Rarity.Epic, 7), I("ridge_dmr", 1, 1, Rarity.Epic, 6), I("grinder_lmg", 1, 1, Rarity.Epic, 5),
                     I("tesla_scatter", 1, 1, Rarity.Epic, 5), I("plasma_rifle", 1, 1, Rarity.Epic, 3),

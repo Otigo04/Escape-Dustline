@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Dustline.Combat;
 using Dustline.Crafting;
 using Dustline.Hub;
 using Dustline.Loot;
@@ -44,11 +45,33 @@ namespace Dustline.EditorTools
                 slot = EquipSlot.Feet, rarity = Rarity.Rare, reduction = 0.16f, sell = 200, buy = 1300, size = new Vector2Int(2, 2) },
         };
 
+        struct Ammo
+        {
+            public string id, asset, name, about;
+            public AmmoType type;
+            public Rarity rarity;
+            public float damage;
+            public int buy;
+        }
+
+        // Rounds in three grades: plain (the old items), armor piercing (green) and hollow point (blue). Better rounds hit harder,
+        // the weapon takes the best ones in the backpack first.
+        static readonly Ammo[] AmmoTiers =
+        {
+            new Ammo { id = "ammo_pistol_ap", asset = "AmmoPistolAp", name = "Pistol Ammo AP", about = "Armor piercing. Hits 30% harder.", type = AmmoType.Pistol, rarity = Rarity.Uncommon, damage = 1.3f, buy = 4 },
+            new Ammo { id = "ammo_pistol_hp", asset = "AmmoPistolHp", name = "Pistol Ammo HP", about = "Hollow point. Hits 60% harder.", type = AmmoType.Pistol, rarity = Rarity.Rare, damage = 1.6f, buy = 8 },
+            new Ammo { id = "ammo_rifle_ap", asset = "AmmoRifleAp", name = "Rifle Ammo AP", about = "Armor piercing. Hits 30% harder.", type = AmmoType.Rifle, rarity = Rarity.Uncommon, damage = 1.3f, buy = 8 },
+            new Ammo { id = "ammo_rifle_hp", asset = "AmmoRifleHp", name = "Rifle Ammo HP", about = "Hollow point. Hits 60% harder.", type = AmmoType.Rifle, rarity = Rarity.Rare, damage = 1.6f, buy = 15 },
+            new Ammo { id = "energy_cell_ap", asset = "EnergyCellAp", name = "Charged Cell", about = "A stronger charge. Hits 30% harder.", type = AmmoType.Energy, rarity = Rarity.Uncommon, damage = 1.3f, buy = 10 },
+            new Ammo { id = "energy_cell_hp", asset = "EnergyCellHp", name = "Overcharged Cell", about = "Runs hot. Hits 60% harder.", type = AmmoType.Energy, rarity = Rarity.Rare, damage = 1.6f, buy = 20 },
+        };
+
         [MenuItem("Dustline/Build Traders")]
         public static void Build()
         {
             LoadItems();
             MakeArmor();
+            MakeAmmo();
             Prices();
 
             var quartermaster = AssetDatabase.LoadAssetAtPath<TraderStock>($"{Root}/Trading/Stock_Quartermaster.asset");
@@ -112,10 +135,10 @@ namespace Dustline.EditorTools
                     new[] { "rattler_smg", "hand_cannon" }, 400,
                     new[] { Want(QuestKind.DefeatEnemies, 10), Want(QuestKind.Extract, 2) }),
                 Rank("Raider Bounty", "The raiders took good guns from good people. Take them back, and show me you can handle a grenade.",
-                    new[] { "arc_pistol", "hunting_rifle" }, 1200,
+                    new[] { "arc_pistol", "hunting_rifle", "ammo_pistol_ap", "ammo_rifle_ap", "energy_cell_ap" }, 1200,
                     new[] { Want(QuestKind.DefeatRaiders, 6), Want(QuestKind.ThrowGrenades, 3), Want(QuestKind.HandIn, 10, "metal") }),
                 Rank("The Collector", "I know a man who pays well for the Warlord's head. I pay better. And I trade the rare ones for shiny things.",
-                    new[] { "ridge_dmr", "dustline_ar" }, 3000,
+                    new[] { "ridge_dmr", "dustline_ar", "ammo_pistol_hp", "ammo_rifle_hp", "energy_cell_hp" }, 3000,
                     new[] { Want(QuestKind.DefeatBoss, 1), Want(QuestKind.Extract, 4) }, ("electronics", 8)),
                 Rank("Legends", "Plasma, rails, lightning. The guns people whisper about. They go to the one who ends the Warlord twice.",
                     new[] { "plasma_rifle", "rail_gun" }, 8000,
@@ -226,8 +249,57 @@ namespace Dustline.EditorTools
                     so.FindProperty("equipSlot").intValue = (int)a.slot;
                     so.FindProperty("damageReduction").floatValue = a.reduction;
                     so.FindProperty("size").vector2IntValue = a.size;
-                    so.FindProperty("icon").objectReferenceValue = look.FindProperty("icon").objectReferenceValue;
+                    so.FindProperty("icon").objectReferenceValue = Sprite(a.id) ?? (Object)look.FindProperty("icon").objectReferenceValue;
                     so.FindProperty("worldModel").objectReferenceValue = look.FindProperty("worldModel").objectReferenceValue;
+                });
+                items[a.id] = item;
+                made.Add(item);
+            }
+
+            var catalog = AssetDatabase.LoadAssetAtPath<ItemCatalog>("Assets/_Project/Resources/ItemCatalog.asset");
+            var all = catalog.Items.Where(i => i != null).ToList();
+            all.AddRange(made.Where(i => !all.Contains(i)));
+            Set(catalog, so =>
+            {
+                SerializedProperty list = so.FindProperty("items");
+                list.arraySize = all.Count;
+                for (int i = 0; i < all.Count; i++)
+                    list.GetArrayElementAtIndex(i).objectReferenceValue = all[i];
+            });
+        }
+
+        static Sprite Sprite(string id) => AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/_Project/UI/Icons/{id}.png");
+
+        static void MakeAmmo()
+        {
+            var made = new List<ItemDefinition>();
+            foreach (Ammo a in AmmoTiers)
+            {
+                string path = $"{Root}/Items/Item_{a.asset}.asset";
+                var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
+                if (item == null)
+                {
+                    item = ScriptableObject.CreateInstance<ItemDefinition>();
+                    AssetDatabase.CreateAsset(item, path);
+                }
+
+                Set(item, so =>
+                {
+                    so.FindProperty("id").stringValue = a.id;
+                    so.FindProperty("displayName").stringValue = a.name;
+                    so.FindProperty("category").intValue = (int)ItemCategory.Ammo;
+                    so.FindProperty("rarity").intValue = (int)a.rarity;
+                    so.FindProperty("maxStack").intValue = 60;
+                    so.FindProperty("sellValue").intValue = 1;
+                    so.FindProperty("buyPrice").intValue = a.buy;
+                    so.FindProperty("description").stringValue = a.about;
+                    so.FindProperty("ammoType").intValue = (int)a.type;
+                    so.FindProperty("ammoDamage").floatValue = a.damage;
+                    so.FindProperty("size").vector2IntValue = Vector2Int.one;
+                    so.FindProperty("icon").objectReferenceValue = Sprite(a.id);
+                    // the dropped box looks like the plain one
+                    string plain = a.type == AmmoType.Pistol ? "ammo_pistol" : a.type == AmmoType.Rifle ? "ammo_rifle" : "energy_cell";
+                    so.FindProperty("worldModel").objectReferenceValue = new SerializedObject(items[plain]).FindProperty("worldModel").objectReferenceValue;
                 });
                 items[a.id] = item;
                 made.Add(item);

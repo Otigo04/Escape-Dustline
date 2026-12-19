@@ -21,6 +21,7 @@ MonoBehaviour:
   description: Bent metal and broken parts. Useful for almost everything.
   buyPrice: 6
   equipSlot: 0
+  ammoDamage: 1
   weapon: {fileID: 0}
   healAmount: 0
   damageReduction: 0

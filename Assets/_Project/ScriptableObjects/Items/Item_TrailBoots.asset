@@ -21,6 +21,7 @@ MonoBehaviour:
   description: Good soles, good grip. Absorbs 5% damage.
   buyPrice: 260
   equipSlot: 4
+  ammoDamage: 1
   weapon: {fileID: 0}
   healAmount: 0
   damageReduction: 0.05
