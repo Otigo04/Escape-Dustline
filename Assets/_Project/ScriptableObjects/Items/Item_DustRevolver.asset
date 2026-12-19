@@ -19,7 +19,7 @@ MonoBehaviour:
   maxStack: 1
   sellValue: 90
   description: Slow, loud and hits hard.
-  buyPrice: 0
+  buyPrice: 380
   equipSlot: 1
   weapon: {fileID: 11400000, guid: 21b409e7c38b5034b81bcdb9c6303c7e, type: 2}
   healAmount: 0

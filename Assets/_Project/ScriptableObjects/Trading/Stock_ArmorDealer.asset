@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfb9a07bf4e199649b449faf295c9dac, type: 3}
+  m_Name: Stock_ArmorDealer
+  m_EditorClassIdentifier: Dustline::Dustline.Trading.TraderStock
+  traderName: Armor Dealer
+  items: []
+  id: armor_dealer
+  ranks:
+  - title: Hand-Me-Downs
+    story: Dented, patched, but it stops a bullet now and then. That is more than a shirt does.
+    items:
+    - {fileID: 11400000, guid: b0323535a728a294ca55f3391066fcbc, type: 2}
+    - {fileID: 11400000, guid: 58af1ae0ad25aa74492d210ffc0fb243, type: 2}
+    - {fileID: 11400000, guid: fe694f100b576b448ad9a6733909227c, type: 2}
+    - {fileID: 11400000, guid: edd4a8c78ba79c446ab776df3788a218, type: 2}
+    quests: []
+    coins: 0
+    materials: []
+  - title: Padded and Patched
+    story: Cloth and a steady hand keep a man alive. Bring me cloth, and show me you can walk out of a raid on your own legs.
+    items:
+    - {fileID: 11400000, guid: 5cc9c8b573ab843da8f1950ffe997df3, type: 2}
+    - {fileID: 11400000, guid: e95d382a8df2d4a8bb7122bce0b330ed, type: 2}
+    - {fileID: 11400000, guid: aad3946e03475f04ab61b9809168a0e5, type: 2}
+    quests:
+    - kind: 0
+      item: {fileID: 0}
+      count: 3
+    - kind: 1
+      item: {fileID: 0}
+      count: 10
+    - kind: 5
+      item: {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
+      count: 12
+    coins: 350
+    materials: []
+  - title: Plated
+    story: Steel plates, riveted. Heavy but honest. The raiders wear them, so take them off the raiders.
+    items:
+    - {fileID: 11400000, guid: ffe2e666b8e8e4e35b617e226944c497, type: 2}
+    - {fileID: 11400000, guid: 1217f2959076f4e4d902217d290ca2a1, type: 2}
+    - {fileID: 11400000, guid: 18517e94d87d1d5418399b16962337ca, type: 2}
+    quests:
+    - kind: 3
+      item: {fileID: 0}
+      count: 5
+    - kind: 6
+      item: {fileID: 0}
+      count: 8
+    - kind: 5
+      item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+      count: 12
+    coins: 1100
+    materials: []
+  - title: Warlord's Weight
+    story: I want the plate off the Warlord's back. Bring me his hide, and I will make you one just like it.
+    items:
+    - {fileID: 11400000, guid: a2a40cc810b1d4b3ba7cdbe83c6fe495, type: 2}
+    - {fileID: 11400000, guid: e3b606473db2a433fb979b23c3fe9d87, type: 2}
+    quests:
+    - kind: 4
+      item: {fileID: 0}
+      count: 1
+    - kind: 0
+      item: {fileID: 0}
+      count: 5
+    coins: 3500
+    materials:
+    - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
+      count: 10
+  barters:
+  - item: {fileID: 11400000, guid: 1217f2959076f4e4d902217d290ca2a1, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+      count: 6
+    - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+      count: 8
+    level: 3
+  - item: {fileID: 11400000, guid: ffe2e666b8e8e4e35b617e226944c497, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+      count: 18
+    - item: {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
+      count: 12
+    level: 3

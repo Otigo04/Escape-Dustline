@@ -25,23 +25,22 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 13dfb23eb8e0c924d8c0d828e8db85ef, type: 2}
   id: quartermaster
   ranks:
-  - items:
+  - title: Open Shelves
+    story: A few bandages, a few boxes of rounds. It is not much, but it keeps people alive.
+    items:
     - {fileID: 11400000, guid: 008d94ba8902cb84ea76476a9be6cce7, type: 2}
     - {fileID: 11400000, guid: 1daf098c268529d4bbbaf516e90f1ef9, type: 2}
     - {fileID: 11400000, guid: dff19a8a93ac01444b14217142bc63b7, type: 2}
     - {fileID: 11400000, guid: f6b6e89d8d374aa4ead5b94a07b9f414, type: 2}
-    - {fileID: 11400000, guid: edd4a8c78ba79c446ab776df3788a218, type: 2}
     quests: []
     coins: 0
     materials: []
-  - items:
+  - title: Paying Dues
+    story: Everyone wants bullets, nobody wants to pay the freight. Prove you can bring something home and I will stock the real supplies.
+    items:
     - {fileID: 11400000, guid: 6b7dbd4df35073548ba8f715bd60112a, type: 2}
     - {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
     - {fileID: 11400000, guid: 71d1f8118917d2e45b48401da7b3a69d, type: 2}
-    - {fileID: 11400000, guid: 58af1ae0ad25aa74492d210ffc0fb243, type: 2}
-    - {fileID: 11400000, guid: b0323535a728a294ca55f3391066fcbc, type: 2}
-    - {fileID: 11400000, guid: 6a7e722ea9d2dda4cbcc02e0bae39344, type: 2}
-    - {fileID: 11400000, guid: 1fc9ba12caf8e8543b5a95e871dee2b0, type: 2}
     quests:
     - kind: 0
       item: {fileID: 0}
@@ -53,21 +52,18 @@ MonoBehaviour:
     materials:
     - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
       count: 6
-  - items:
+  - title: Dead Men's Pockets
+    story: The raiders carry what we need and they do not mind being asked. Go through their pockets. And bring wire.
+    items:
     - {fileID: 11400000, guid: 13dfb23eb8e0c924d8c0d828e8db85ef, type: 2}
-    - {fileID: 11400000, guid: f52bee0dd0f8ced44b2d49e48c233d35, type: 2}
-    - {fileID: 11400000, guid: 6e792a23d0bae694e8d5e22ab01b675e, type: 2}
-    - {fileID: 11400000, guid: 3c3e96e3ebada7f458d67d5de0bb227a, type: 2}
-    - {fileID: 11400000, guid: fe694f100b576b448ad9a6733909227c, type: 2}
-    - {fileID: 11400000, guid: aad3946e03475f04ab61b9809168a0e5, type: 2}
     - {fileID: 11400000, guid: 6172d34d0eb718041833024041e00cd1, type: 2}
     quests:
-    - kind: 0
+    - kind: 6
       item: {fileID: 0}
-      count: 3
-    - kind: 3
+      count: 6
+    - kind: 2
       item: {fileID: 0}
-      count: 3
+      count: 12
     - kind: 5
       item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
       count: 3
@@ -75,22 +71,42 @@ MonoBehaviour:
     materials:
     - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
       count: 8
-  - items:
-    - {fileID: 11400000, guid: 18517e94d87d1d5418399b16962337ca, type: 2}
-    - {fileID: 11400000, guid: 4736c244a7948b748a6b40cec036f7a0, type: 2}
-    - {fileID: 11400000, guid: 0a8013878244cd24a89b9377f1875d5e, type: 2}
-    - {fileID: 11400000, guid: cddc853f09ad3a645a0e8059e63c293c, type: 2}
-    - {fileID: 11400000, guid: 6530e6aa3601f8f4a8409aa3db5fe7b7, type: 2}
+  - title: Warehouse Rights
+    story: Keep the roads quiet and I can run a real warehouse. Then people trade with me for goods, not only for coins.
+    items: []
     quests:
     - kind: 0
       item: {fileID: 0}
       count: 5
-    - kind: 4
+    - kind: 7
       item: {fileID: 0}
+      count: 5
+    - kind: 8
+      item: {fileID: 0}
+      count: 2000
+    coins: 1500
+    materials: []
+  barters:
+  - item: {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
+    count: 2
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 85766b9cf154d94488e4f634a97f17ed, type: 2}
       count: 1
-    coins: 2000
-    materials:
+    level: 4
+  - item: {fileID: 11400000, guid: 6172d34d0eb718041833024041e00cd1, type: 2}
+    count: 2
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
+      count: 1
+    level: 4
+  - item: {fileID: 11400000, guid: 71d1f8118917d2e45b48401da7b3a69d, type: 2}
+    count: 4
+    coins: 0
+    pay:
     - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
-      count: 15
-    - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
       count: 6
+    - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
+      count: 10
+    level: 4

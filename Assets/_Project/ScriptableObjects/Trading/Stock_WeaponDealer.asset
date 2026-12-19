@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfb9a07bf4e199649b449faf295c9dac, type: 3}
+  m_Name: Stock_WeaponDealer
+  m_EditorClassIdentifier: Dustline::Dustline.Trading.TraderStock
+  traderName: Weapon Dealer
+  items: []
+  id: weapon_dealer
+  ranks:
+  - title: Open for Business
+    story: A table, a cloth and what I could carry. Cheap iron for people with more courage than coins.
+    items:
+    - {fileID: 11400000, guid: 3823a3ee33b87234a91d678f139d6eba, type: 2}
+    - {fileID: 11400000, guid: 6a7e722ea9d2dda4cbcc02e0bae39344, type: 2}
+    quests: []
+    coins: 0
+    materials: []
+  - title: Proof of Steel
+    story: Talk is cheap. Bring down ten of them and I will believe you can hold a gun without shooting your own foot.
+    items:
+    - {fileID: 11400000, guid: 1fc9ba12caf8e8543b5a95e871dee2b0, type: 2}
+    - {fileID: 11400000, guid: 6e792a23d0bae694e8d5e22ab01b675e, type: 2}
+    quests:
+    - kind: 2
+      item: {fileID: 0}
+      count: 10
+    - kind: 0
+      item: {fileID: 0}
+      count: 2
+    coins: 400
+    materials: []
+  - title: Raider Bounty
+    story: The raiders took good guns from good people. Take them back, and show me you can handle a grenade.
+    items:
+    - {fileID: 11400000, guid: f52bee0dd0f8ced44b2d49e48c233d35, type: 2}
+    - {fileID: 11400000, guid: 3c3e96e3ebada7f458d67d5de0bb227a, type: 2}
+    quests:
+    - kind: 3
+      item: {fileID: 0}
+      count: 6
+    - kind: 7
+      item: {fileID: 0}
+      count: 3
+    - kind: 5
+      item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+      count: 10
+    coins: 1200
+    materials: []
+  - title: The Collector
+    story: I know a man who pays well for the Warlord's head. I pay better. And I trade the rare ones for shiny things.
+    items:
+    - {fileID: 11400000, guid: 4736c244a7948b748a6b40cec036f7a0, type: 2}
+    - {fileID: 11400000, guid: 0a8013878244cd24a89b9377f1875d5e, type: 2}
+    quests:
+    - kind: 4
+      item: {fileID: 0}
+      count: 1
+    - kind: 0
+      item: {fileID: 0}
+      count: 4
+    coins: 3000
+    materials:
+    - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+      count: 8
+  - title: Legends
+    story: Plasma, rails, lightning. The guns people whisper about. They go to the one who ends the Warlord twice.
+    items:
+    - {fileID: 11400000, guid: cddc853f09ad3a645a0e8059e63c293c, type: 2}
+    - {fileID: 11400000, guid: 6530e6aa3601f8f4a8409aa3db5fe7b7, type: 2}
+    quests:
+    - kind: 4
+      item: {fileID: 0}
+      count: 2
+    - kind: 3
+      item: {fileID: 0}
+      count: 15
+    - kind: 8
+      item: {fileID: 0}
+      count: 6000
+    coins: 8000
+    materials:
+    - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+      count: 20
+  barters:
+  - item: {fileID: 11400000, guid: 65aaaea0adb3a914da1a35919ea0d06c, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: cfa0c71999e4f3d4b8ec9a695cccac17, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+      count: 10
+    level: 4
+  - item: {fileID: 11400000, guid: 9d8085f43ffbcae499e7a5cb8f4daef4, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+      count: 12
+    level: 5

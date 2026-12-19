@@ -24,9 +24,12 @@ namespace Dustline.Trading
         public readonly string Name;
         public readonly TradeGoods Buys;
         public readonly string Greeting;
+        // the id of his stock asset (and of his progress in the save)
+        public readonly string StockId;
 
-        public Dealer(string buildingId, string name, TradeGoods buys, string greeting)
+        public Dealer(string buildingId, string name, TradeGoods buys, string greeting, string stockId)
         {
+            StockId = stockId;
             BuildingId = buildingId;
             Name = name;
             Buys = buys;
@@ -39,10 +42,10 @@ namespace Dustline.Trading
         // The Quartermaster of the Trader Post also sells (see TraderWindow); the others only buy.
         public static readonly Dealer[] All =
         {
-            new Dealer("trader_post", "Quartermaster", TradeGoods.Supplies, "Bandages, ammo, grenades: bring me what you can spare."),
-            new Dealer("weapon_dealer", "Weapon Dealer", TradeGoods.Weapons, "Guns, any state. If it shoots, I pay."),
-            new Dealer("armor_dealer", "Armor Dealer", TradeGoods.Armor, "Vests, helmets, boots and packs. Dented is fine."),
-            new Dealer("scrap_dealer", "Scrap Dealer", TradeGoods.Materials | TradeGoods.Valuables, "Scrap, parts and shiny things. I take it all."),
+            new Dealer("trader_post", "Quartermaster", TradeGoods.Supplies, "Bandages, ammo, grenades: bring me what you can spare.", "quartermaster"),
+            new Dealer("weapon_dealer", "Weapon Dealer", TradeGoods.Weapons, "Guns, any state. If it shoots, I pay.", "weapon_dealer"),
+            new Dealer("armor_dealer", "Armor Dealer", TradeGoods.Armor, "Vests, helmets, boots and packs. Dented is fine.", "armor_dealer"),
+            new Dealer("scrap_dealer", "Scrap Dealer", TradeGoods.Materials | TradeGoods.Valuables, "Scrap, parts and shiny things. I take it all.", "scrap_dealer"),
         };
 
         public static Dealer For(string buildingId)

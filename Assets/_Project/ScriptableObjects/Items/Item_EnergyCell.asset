@@ -19,7 +19,7 @@ MonoBehaviour:
   maxStack: 60
   sellValue: 1
   description: Charge for energy weapons.
-  buyPrice: 3
+  buyPrice: 5
   equipSlot: 0
   weapon: {fileID: 0}
   healAmount: 0

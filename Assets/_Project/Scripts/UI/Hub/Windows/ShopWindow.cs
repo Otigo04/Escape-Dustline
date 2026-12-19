@@ -26,15 +26,17 @@ namespace Dustline.UI
         readonly Action<PlaceableDefinition> place;
         readonly Action editCamp;
         readonly Action<CrateType> openCrate;
+        readonly Action<string> openTrader;
         // null = the overview with the category tiles
         ShopTab? tab;
 
-        public ShopWindow(PlaceableCatalog catalog, Action<PlaceableDefinition> place, Action editCamp, Action<CrateType> openCrate, ShopTab? tab = null)
+        public ShopWindow(PlaceableCatalog catalog, Action<PlaceableDefinition> place, Action editCamp, Action<CrateType> openCrate, Action<string> openTrader, ShopTab? tab = null)
         {
             this.catalog = catalog;
             this.place = place;
             this.editCamp = editCamp;
             this.openCrate = openCrate;
+            this.openTrader = openTrader;
             this.tab = tab;
         }
 
@@ -198,6 +200,15 @@ namespace Dustline.UI
             {
                 card.AddToClassList("done");
                 card.Add(UiKit.Text("BUILT", "store-state"));
+                // a built trader can be talked to right here, no walking over to his stall
+                if (isBuilding && Dealers.IsDealer(definition.Id) && openTrader != null)
+                {
+                    card.RemoveFromClassList("done");
+                    var trade = UiKit.Btn("Trade", () => openTrader(definition.Id), "btn-primary");
+                    trade.name = "trade-" + definition.Id;
+                    card.Add(trade);
+                }
+
                 return card;
             }
 

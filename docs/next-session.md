@@ -55,6 +55,14 @@ Händler (`Trading/Dealers.cs`, Shop > Trading): Quartermaster (Trader Post, kau
 - **Händler (`TradeView`, `TraderWindow`, `DealerWindow`):** Angebote als Kachelraster mit Preis, rechts Seitenfeld mit Mengenwahl (−, +, Max), Kaufen. Das Gekaufte landet direkt im Storage. Sell-Seite mit Raster und Menge. **Barter** ist vorbereitet: `TradeOffer` (Münzen und/oder Tauschware), `BarterDeal` im `TraderStock` (Feld `barters`), `TradeService.BuyOffer` und `MaxDeals` (mit Tests, `TradeOfferTests`). Es gibt noch keine Barter-Daten in den Assets. Die drei Spezialhändler kaufen nur, haben noch keine Waren (gleiche Oberfläche, wenn Waren dazukommen).
 - Listen für Grafiken: `Icon Dump/Anforderungen/ICON-LISTE.md` und Nachtrag in `UI-ANFORDERUNGEN.md` (nicht im Git).
 
+## Stand 19.12., Mac (spät): Händler-Questlines, Crates, Raid-Auswahl
+
+- **Vier Händler mit Questlines** (`Editor/TraderContentBuilder.cs`, Menü `Dustline > Build Traders`, schon gelaufen, sicher wiederholbar): Quartermaster (4 Stufen: Vorräte, Munition, Medizin, Granaten; Barter ab Stufe 4), Weapon Dealer (5 Stufen von der Sawed-Off bis Rail Gun, Barter für Grinder LMG und Tesla Scatter), Armor Dealer (4 Stufen, sechs neue Rüstungsteile, Rucksäcke), Scrap Dealer (4 Stufen, Material, viele Barter-Deals). Jede Stufe hat Titel, Geschichte (`TraderRank.title/story`) und Aufgaben. Neue Aufgabenarten: `SearchBodies`, `ThrowGrenades`, `LootValue`. Alle Händler benutzen dasselbe Fenster (`TraderWindow`), `DealerWindow` ist weg. Tests: `TraderContentTests`.
+- **Handeln ohne Laufen:** Im Shop unter Trading steht bei jedem gebauten Händler ein „Trade“-Knopf (`ShopWindow` → `HubScreen.OpenTrader`). Am Stand geht es wie vorher.
+- **Mehr Crates:** insgesamt 8 (neu: Medic, Armory, Plate, Outfit, Treasure Chest) mit eigenen Drop-Tabellen (`Crates.cs`, Test `CrateContentTests`) und Icons aus Blender (`make_crates.py`, Argument `ONLY`).
+- **Raid-Auswahl:** `RaidWindow` ist ein Vollbild „Select Raid“ (`RaidMaps.cs`): drei Karten, nur Valeria Village ist spielbar, die anderen zeigen „Coming soon“. Hintergrund `Resources/UI/bg_raid_select` und Kartenbilder `UI/map_<id>`, solange sie fehlen, steht das Ladebild abgedunkelt da.
+- **Keine Soundeffekte:** neu kommt keiner dazu (Wunsch von Orhan). Die synthetisierten Kampfgeräusche aus früheren Sessions sind noch drin; nachfragen, ob sie raus sollen.
+
 ## Später (angekündigt, jetzt noch nicht bauen)
 
 - Bauarbeiterhäuser: 2 kann man bauen, weitere kosten Kristalle.

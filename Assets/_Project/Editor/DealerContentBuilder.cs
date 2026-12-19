@@ -13,9 +13,9 @@ namespace Dustline.EditorTools
 
         static readonly (string id, string name, int coins, string purpose, int x, int z, string model)[] Dealers =
         {
-            ("weapon_dealer", "Weapon Dealer", 120, "Sell the guns you find.", 10, 20, "dealer_weapon"),
-            ("armor_dealer", "Armor Dealer", 120, "Sell vests, helmets, boots and packs.", 10, 11, "dealer_armor"),
-            ("scrap_dealer", "Scrap Dealer", 80, "Sell scrap, parts and valuables.", 26, 11, "dealer_scrap"),
+            ("weapon_dealer", "Weapon Dealer", 120, "Guns from sawed-off to rail gun. Buys yours.", 10, 20, "dealer_weapon"),
+            ("armor_dealer", "Armor Dealer", 120, "Armor and packs, plated up. Buys yours.", 10, 11, "dealer_armor"),
+            ("scrap_dealer", "Scrap Dealer", 80, "Scrap, parts and swaps. Goods for goods.", 26, 11, "dealer_scrap"),
         };
 
         [MenuItem("Dustline/Build Dealers")]

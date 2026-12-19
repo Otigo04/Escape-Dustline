@@ -76,6 +76,12 @@ namespace Dustline.UI
                 return post;
             }
 
+            // the next job of the quest line: its name, what the trader says, and what he wants done
+            var jobs = UiKit.Div("post-jobs");
+            string title = string.IsNullOrEmpty(next.title) ? $"Level {level + 1}" : $"Level {level + 1}: {next.title}";
+            jobs.Add(UiKit.Text(title, "post-title"));
+            if (!string.IsNullOrEmpty(next.story))
+                jobs.Add(UiKit.Text("\"" + next.story + "\"", "post-story"));
             var needs = UiKit.Div("post-needs");
             foreach (Quest quest in next.quests)
             {
@@ -87,7 +93,8 @@ namespace Dustline.UI
                 int have = Ctx.State.Storage.CountOf(material.item);
                 needs.Add(Need(material.item, $"{System.Math.Min(have, material.count)}/{material.count}", have >= material.count));
             }
-            post.Add(needs);
+            jobs.Add(needs);
+            post.Add(jobs);
 
             var side = UiKit.Div("post-side");
             side.Add(WindowParts.Price(next.coins, 0, Ctx.State.Wallet.Coins >= next.coins));

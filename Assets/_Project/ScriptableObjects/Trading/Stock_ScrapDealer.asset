@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfb9a07bf4e199649b449faf295c9dac, type: 3}
+  m_Name: Stock_ScrapDealer
+  m_EditorClassIdentifier: Dustline::Dustline.Trading.TraderStock
+  traderName: Scrap Dealer
+  items: []
+  id: scrap_dealer
+  ranks:
+  - title: Open Heap
+    story: Scrap by the bucket, cloth by the roll. Coins are fine. Soon I will want better things than coins.
+    items:
+    - {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
+    - {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
+    quests: []
+    coins: 0
+    materials: []
+  - title: Fair Weights
+    story: A scale never lies. Fill my crates and I will sell you metal at fair weight, and trade a grenade or two.
+    items:
+    - {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+    quests:
+    - kind: 1
+      item: {fileID: 0}
+      count: 15
+    - kind: 0
+      item: {fileID: 0}
+      count: 2
+    coins: 150
+    materials: []
+  - title: Wire and Sparks
+    story: People pay silly money for circuits. I do not ask where you got them. I only ask for more.
+    items:
+    - {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+    quests:
+    - kind: 6
+      item: {fileID: 0}
+      count: 10
+    - kind: 0
+      item: {fileID: 0}
+      count: 3
+    - kind: 5
+      item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
+      count: 20
+    coins: 500
+    materials: []
+  - title: The Black Market
+    story: 'Now I trade in things that have no price tag: goods for goods. Rings, watches, lockets. You know where to look.'
+    items: []
+    quests:
+    - kind: 8
+      item: {fileID: 0}
+      count: 3000
+    - kind: 5
+      item: {fileID: 11400000, guid: cfa0c71999e4f3d4b8ec9a695cccac17, type: 2}
+      count: 1
+    - kind: 2
+      item: {fileID: 0}
+      count: 15
+    coins: 1500
+    materials: []
+  barters:
+  - item: {fileID: 11400000, guid: 71d1f8118917d2e45b48401da7b3a69d, type: 2}
+    count: 3
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
+      count: 6
+    level: 2
+  - item: {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
+    count: 2
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
+      count: 10
+    - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
+      count: 6
+    level: 3
+  - item: {fileID: 11400000, guid: 6172d34d0eb718041833024041e00cd1, type: 2}
+    count: 2
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 85766b9cf154d94488e4f634a97f17ed, type: 2}
+      count: 1
+    level: 4
+  - item: {fileID: 11400000, guid: aad3946e03475f04ab61b9809168a0e5, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+      count: 8
+    level: 4
+  - item: {fileID: 11400000, guid: 6e792a23d0bae694e8d5e22ab01b675e, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+      count: 6
+    level: 4
+  - item: {fileID: 11400000, guid: 6a7e722ea9d2dda4cbcc02e0bae39344, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
+      count: 30
+    - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+      count: 6
+    level: 3

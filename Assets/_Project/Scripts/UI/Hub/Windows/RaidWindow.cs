@@ -1,50 +1,149 @@
+using Dustline.Combat;
 using Dustline.Core;
 using Dustline.Loot;
+using Dustline.Raid;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The way out to the raids: a last look at the loadout, then out you go.
+    // The way out to the raids: pick the map, take a last look at the loadout, deploy. Full screen over a painted backdrop
+    // (Resources/UI/bg_raid_select if it exists, else the loading picture) and a card per map.
     public class RaidWindow : HubWindow
     {
         const int StorageWarning = 12;
 
-        public override string Title => "Raid Briefing";
-        public override string Speaker => "Mara (radio)";
-        public override string Speech => "Check your gear. What you carry out is yours.";
+        RaidMap selected = RaidMaps.All[0];
+
+        public override string Title => "Raid";
+        public override bool FullScreen => true;
 
         public override void Build(VisualElement body)
         {
-            var equipment = Ctx.State.Equipment;
+            var root = UiKit.Div("rs-root");
+            var background = UiKit.Div("rs-bg");
+            Texture2D picture = Resources.Load<Texture2D>("UI/bg_raid_select") ?? Resources.Load<Texture2D>("UI/splash");
+            if (picture != null)
+                background.style.backgroundImage = new StyleBackground(picture);
+            background.pickingMode = PickingMode.Ignore;
+            root.Add(background);
+            var shade = UiKit.Div("rs-shade");
+            shade.pickingMode = PickingMode.Ignore;
+            root.Add(shade);
 
-            body.Add(WindowParts.Section("Your loadout"));
-            var slots = UiKit.Div("slot-row", "compact");
+            var content = UiKit.Div("rs-content");
+            content.Add(UiKit.Text("SELECT RAID", "rs-heading"));
+
+            var columns = UiKit.Div("rs-columns");
+            columns.Add(MapList());
+            columns.Add(Detail());
+            content.Add(columns);
+            root.Add(content);
+            body.Add(root);
+        }
+
+        VisualElement MapList()
+        {
+            var list = UiKit.Div("rs-list");
+            foreach (RaidMap map in RaidMaps.All)
+            {
+                RaidMap value = map;
+                var card = new Button(() => { selected = value; Ctx.Host.Rebuild(); }) { name = "map-" + map.Id };
+                card.AddToClassList("rs-card");
+                card.EnableInClassList("selected", map == selected);
+                card.EnableInClassList("locked", !map.Available);
+
+                var thumb = UiKit.Div("rs-thumb");
+                Texture2D art = Resources.Load<Texture2D>("UI/map_" + map.Id) ?? Resources.Load<Texture2D>("UI/splash");
+                if (art != null)
+                    thumb.style.backgroundImage = new StyleBackground(art);
+                thumb.pickingMode = PickingMode.Ignore;
+                card.Add(thumb);
+
+                var text = UiKit.Div("rs-card-text");
+                text.pickingMode = PickingMode.Ignore;
+                text.Add(UiKit.Text(map.Name, "rs-name"));
+                text.Add(UiKit.Text(map.Available ? map.Tagline : map.UnlockText, "rs-tag"));
+                card.Add(text);
+                card.Add(Difficulty(map));
+                list.Add(card);
+            }
+
+            return list;
+        }
+
+        static VisualElement Difficulty(RaidMap map)
+        {
+            var chip = UiKit.Text(map.Difficulty.ToString().ToUpperInvariant(), "rs-diff", "rs-diff-" + map.Difficulty.ToString().ToLowerInvariant());
+            chip.pickingMode = PickingMode.Ignore;
+            return chip;
+        }
+
+        VisualElement Detail()
+        {
+            var detail = UiKit.Div("rs-detail");
+            RaidMap map = selected;
+
+            var head = UiKit.Div("rs-detail-head");
+            head.Add(UiKit.Text(map.Name, "rs-title"));
+            head.Add(Difficulty(map));
+            detail.Add(head);
+            detail.Add(UiKit.Text(map.Description, "rs-desc"));
+
+            var facts = UiKit.Div("rs-facts");
+            facts.Add(Fact("Enemies", map.Enemies));
+            facts.Add(Fact("Boss", map.Boss));
+            facts.Add(Fact("Loot", map.Loot));
+            detail.Add(facts);
+
+            detail.Add(Loadout());
+
+            var equipment = Ctx.State.Equipment;
+            bool armed = equipment.Weapon != null;
+            var go = UiKit.Btn(map.Available ? "Deploy" : "Coming soon", () => LoadingScreen.Load(map.Scene), "btn-primary", "btn-big");
+            go.name = "deploy";
+            go.SetEnabled(armed && map.Available);
+            detail.Add(go);
+            return detail;
+        }
+
+        static VisualElement Fact(string label, string value)
+        {
+            var row = UiKit.Div("rs-fact");
+            row.Add(UiKit.Text(label.ToUpperInvariant(), "rs-fact-label"));
+            row.Add(UiKit.Text(value, "rs-fact-value"));
+            return row;
+        }
+
+        // What you take along, and what is wrong with it.
+        VisualElement Loadout()
+        {
+            var equipment = Ctx.State.Equipment;
+            var box = UiKit.Div("rs-loadout");
+            var slots = UiKit.Div("rs-slots");
             foreach (EquipSlot slot in new[] { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack })
             {
                 ItemDefinition item = equipment.Get(slot);
-                var card = UiKit.Div("slot");
-                card.Add(UiKit.Text(slot.ToString().ToUpperInvariant(), "slot-title"));
+                var cell = UiKit.Div("inv-slot", "gear", "rs-slot");
                 if (item == null)
                 {
-                    card.AddToClassList("empty");
-                    card.Add(UiKit.Text("Empty", "slot-empty"));
+                    cell.AddToClassList("empty");
+                    Sprite outline = UiKit.UiIcon(StorageWindow.SlotIconName(slot));
+                    if (outline != null)
+                        cell.Add(UiKit.Icon(outline, "inv-icon", "outline"));
                 }
                 else
                 {
-                    card.Add(UiKit.ItemIcon(item, "slot-icon"));
-                    var name = UiKit.Text(item.DisplayName, "slot-name");
-                    name.style.color = RarityColors.Get(item.Rarity);
-                    card.Add(name);
+                    UiKit.Frame(cell, item.Rarity);
+                    cell.Add(UiKit.ItemIcon(item, "inv-icon"));
                 }
-                slots.Add(card);
+
+                slots.Add(cell);
             }
-            body.Add(slots);
+
+            box.Add(slots);
 
             var weapon = equipment.Weapon;
-
-            // what is packed
             GridInventory pack = Ctx.State.Backpack;
             int rounds = weapon != null ? pack.CountAmmo(weapon.AmmoType) : 0;
             int grenades = 0, meds = 0;
@@ -57,25 +156,24 @@ namespace Dustline.UI
             }
 
             string summary = weapon == null
-                ? "No weapon equipped. Open the locker first!"
-                : $"Armor {Mathf.RoundToInt(equipment.DamageReduction * 100f)}%   |   Backpack {pack.UsedCells}/{pack.Capacity}   |   {rounds} rounds   |   {grenades} grenades   |   {meds} meds";
-            body.Add(UiKit.Text(summary, weapon == null || rounds == 0 ? "row-warn" : "row-sub"));
+                ? "No weapon equipped. Open the storage and put one on first."
+                : $"Armor {Mathf.RoundToInt(equipment.DamageReduction * 100f)}%   |   {rounds} rounds   |   {grenades} {(grenades == 1 ? "grenade" : "grenades")}   |   {meds} {(meds == 1 ? "med" : "meds")}   |   backpack {pack.UsedCells}/{pack.Capacity}";
+            box.Add(UiKit.Text(summary, weapon == null || rounds == 0 ? "row-warn" : "rs-summary"));
+            if (weapon != null && rounds == 0 && weapon.AmmoType != AmmoType.None)
+                box.Add(UiKit.Text("No rounds packed for this weapon.", "row-warn"));
 
             // loot that finds no room at the end is only kept as far as the backpack goes
             GridInventory storage = Ctx.State.Storage;
             int free = storage.Capacity - storage.UsedCells;
             if (free <= StorageWarning)
-                body.Add(UiKit.Text(free <= 0
+                box.Add(UiKit.Text(free <= 0
                     ? "Storage is full! Loot has to stay in your backpack or is left behind. Sell something at a trader first."
                     : $"Storage almost full: {free} cells left. Sell loot at a trader before you go.", "row-warn"));
 
-            var buttons = UiKit.Div("raid-buttons");
-            buttons.Add(UiKit.Btn("Pack backpack", () => Ctx.Host.Open(InventoryWindow.Loadout(Ctx)), "btn-accent", "btn-big"));
-
-            var go = UiKit.Btn("Deploy", () => LoadingScreen.Load(SceneNames.Raid), "btn-primary", "btn-big");
-            go.SetEnabled(weapon != null);
-            buttons.Add(go);
-            body.Add(buttons);
+            var pick = UiKit.Btn("Pack backpack", () => Ctx.Host.Open(InventoryWindow.Loadout(Ctx)), "btn-accent", "btn-small");
+            pick.name = "pack-backpack";
+            box.Add(pick);
+            return box;
         }
     }
 }

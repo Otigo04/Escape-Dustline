@@ -1,4 +1,4 @@
-"""Rendert die drei Kristall-Kisten (Scrap, Raider, Warlord) als Icons mit Workbench.
+"""Rendert die Kristall-Kisten (Scrap, Raider, Warlord, Medic, Armory, Plate, Outfit, Treasure) als Icons mit Workbench.
 In Blender: exec(open(pfad).read()). Ergebnis: Assets/_Project/Resources/Icons/crate_<id>.png (512x512, transparent).
 Arbeitet in einer eigenen Szene, die offene Szene bleibt unberuehrt.
 """
@@ -123,6 +123,47 @@ def warlord():
             cone((x, y, z), (lean, 0, 1), 0.07, 0.24, bone)
 
 
+def medic():
+    chest(mat("med_body", (0.88, 0.89, 0.88)), mat("med_lid", (0.95, 0.96, 0.95)), mat("med_band", (0.12, 0.58, 0.3)),
+          mat("med_silver", (0.7, 0.74, 0.78)), mat("med_red", (0.85, 0.08, 0.08)))
+    red = mat("med_red", (0.85, 0.08, 0.08))
+    box((-0.535, 0, 0.36), (0.02, 0.4, 0.12), red, 0.0)
+    box((-0.535, 0, 0.36), (0.02, 0.12, 0.4), red, 0.0)
+
+
+def armory():
+    chest(mat("arm_body", (0.2, 0.28, 0.12)), mat("arm_lid", (0.28, 0.37, 0.17)), mat("arm_band", (0.12, 0.13, 0.12)),
+          mat("arm_silver", (0.66, 0.7, 0.72)), mat("arm_yellow", (0.95, 0.78, 0.1)))
+    yellow = mat("arm_yellow", (0.95, 0.78, 0.1))
+    for y in (-0.27, 0.27):
+        box((-0.535, y, 0.36), (0.02, 0.09, 0.5), yellow, 0.0)
+
+
+def plate():
+    chest(mat("plt_body", (0.3, 0.33, 0.38)), mat("plt_lid", (0.44, 0.48, 0.55)), mat("plt_band", (0.1, 0.11, 0.13)),
+          mat("plt_silver", (0.78, 0.8, 0.84)), mat("plt_orange", (0.95, 0.5, 0.1)))
+    steel = mat("plt_rivet", (0.82, 0.84, 0.88))
+    for y in (-0.62, -0.31, 0.0, 0.31, 0.62):
+        box((-0.535, y, 0.58), (0.02, 0.07, 0.07), steel, 0.01)
+
+
+def outfit():
+    chest(mat("out_body", (0.42, 0.2, 0.58)), mat("out_lid", (0.57, 0.31, 0.74)), mat("out_band", (0.95, 0.75, 0.2)),
+          mat("out_gold", (1.0, 0.8, 0.25)), mat("out_teal", (0.2, 0.82, 0.78)))
+    ribbon = mat("out_ribbon", (0.2, 0.82, 0.78))
+    box((0, 0, 1.2), (0.28, 0.5, 0.1), ribbon, 0.02)
+    box((0, -0.28, 1.2), (0.28, 0.26, 0.1), ribbon, 0.02)
+    box((0, 0.28, 1.2), (0.28, 0.26, 0.1), ribbon, 0.02)
+
+
+def treasure():
+    chest(mat("trs_body", (0.74, 0.48, 0.1)), mat("trs_lid", (0.96, 0.72, 0.16)), mat("trs_band", (0.3, 0.17, 0.04)),
+          mat("trs_gold", (1.0, 0.86, 0.3)), mat("trs_gem", (0.1, 0.8, 0.4)))
+    for x, y, z, c in ((0.05, -0.3, 1.2, (0.9, 0.1, 0.15)), (-0.05, 0.1, 1.25, (0.1, 0.55, 0.95)), (0.1, 0.4, 1.17, (0.1, 0.8, 0.4)),
+                       (-0.1, -0.05, 1.3, (1.0, 0.86, 0.3))):
+        box((x, y, z), (0.16, 0.16, 0.16), mat("trs_gem_%d" % int(c[0] * 10), c), 0.04)
+
+
 def setup(cam_objects):
     scene.render.engine = 'BLENDER_WORKBENCH'
     scene.render.resolution_x = 512
@@ -150,7 +191,10 @@ cam.rotation_euler = (center - cam.location).to_track_quat('-Z', 'Y').to_euler()
 scene.camera = cam
 setup(cam)
 
-for name, build in (("scrap", scrap), ("raider", raider), ("warlord", warlord)):
+for name, build in (("scrap", scrap), ("raider", raider), ("warlord", warlord), ("medic", medic), ("armory", armory),
+                    ("plate", plate), ("outfit", outfit), ("treasure", treasure)):
+    if globals().get("ONLY") and name not in ONLY:
+        continue
     build()
     scene.render.filepath = os.path.join(OUT, "crate_" + name + ".png")
     bpy.ops.render.render(write_still=True)

@@ -18,3 +18,7 @@ MonoBehaviour:
   fence: {fileID: 919132149155446097, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
   tree: {fileID: 919132149155446097, guid: 981a8fcca1dc0b745869620e0c594a66, type: 3}
   quartermasterStock: {fileID: 11400000, guid: 5df1d012983fec0418bb217a062fae77, type: 2}
+  dealerStocks:
+  - {fileID: 11400000, guid: f97c68404ba344719a5e13665afd1696, type: 2}
+  - {fileID: 11400000, guid: e9fcbfb18fac74c4b994dec51b725ec0, type: 2}
+  - {fileID: 11400000, guid: 74759b5eb1eac441bb1d65ca3b847289, type: 2}

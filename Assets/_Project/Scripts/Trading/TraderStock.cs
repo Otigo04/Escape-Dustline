@@ -74,7 +74,7 @@ namespace Dustline.Trading
             ranks = levels;
         }
 
-        public void SetBartersForTests(params BarterDeal[] deals) => barters = deals;
+        public void SetBarters(params BarterDeal[] deals) => barters = deals;
 
         public static TraderStock CreateRuntime(string traderName, params ItemDefinition[] items)
         {

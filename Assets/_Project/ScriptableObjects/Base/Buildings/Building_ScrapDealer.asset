@@ -23,4 +23,4 @@ MonoBehaviour:
   defaultZ: 11
   defaultRotation: 0
   coinCost: 80
-  purpose: Sell scrap, parts and valuables.
+  purpose: Scrap, parts and swaps. Goods for goods.

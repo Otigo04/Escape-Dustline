@@ -49,7 +49,7 @@ namespace Dustline.Tests
         public void Offers_IncludeBarterDeals()
         {
             TraderStock stock = TraderStock.CreateRuntime("Trader", ammo);
-            stock.SetBartersForTests(new BarterDeal { item = rifle, count = 1, pay = new[] { new Ingredient(watch, 2) }, level = 2 });
+            stock.SetBarters(new BarterDeal { item = rifle, count = 1, pay = new[] { new Ingredient(watch, 2) }, level = 2 });
 
             var offers = stock.Offers();
 

@@ -23,4 +23,4 @@ MonoBehaviour:
   defaultZ: 20
   defaultRotation: 0
   coinCost: 60
-  purpose: 'A trader moves in: sell loot, buy supplies.'
+  purpose: 'Supplies, ammo and grenades. Buys yours.'

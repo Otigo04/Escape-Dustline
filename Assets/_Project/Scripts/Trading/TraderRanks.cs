@@ -13,7 +13,11 @@ namespace Dustline.Trading
         DefeatEnemies,
         DefeatRaiders,
         DefeatBoss,
-        HandIn
+        HandIn,
+        SearchBodies,
+        ThrowGrenades,
+        // count is coins: the value of the loot brought home from raids
+        LootValue
     }
 
     [Serializable]
@@ -29,6 +33,9 @@ namespace Dustline.Trading
     [Serializable]
     public class TraderRank
     {
+        // the name of the level and what the trader says about the job
+        public string title = "";
+        [UnityEngine.TextArea] public string story = "";
         public ItemDefinition[] items = Array.Empty<ItemDefinition>();
         public Quest[] quests = Array.Empty<Quest>();
         public int coins;
@@ -46,6 +53,9 @@ namespace Dustline.Trading
         public int baseKills;
         public int baseRaiders;
         public int baseBosses;
+        public int baseBodies;
+        public int baseGrenades;
+        public int baseLootValue;
 
         public void CountFrom(Profile.PlayerStats stats)
         {
@@ -54,6 +64,9 @@ namespace Dustline.Trading
             baseKills = stats.Kills;
             baseRaiders = stats.raiderKills;
             baseBosses = stats.bossKills;
+            baseBodies = stats.bodiesSearched;
+            baseGrenades = stats.grenadesThrown;
+            baseLootValue = stats.lootValue;
         }
     }
 
@@ -78,6 +91,9 @@ namespace Dustline.Trading
                 case QuestKind.DefeatEnemies: done = stats.Kills - from.baseKills; break;
                 case QuestKind.DefeatRaiders: done = stats.raiderKills - from.baseRaiders; break;
                 case QuestKind.DefeatBoss: done = stats.bossKills - from.baseBosses; break;
+                case QuestKind.SearchBodies: done = stats.bodiesSearched - from.baseBodies; break;
+                case QuestKind.ThrowGrenades: done = stats.grenadesThrown - from.baseGrenades; break;
+                case QuestKind.LootValue: done = stats.lootValue - from.baseLootValue; break;
                 default: done = quest.item != null ? state.Storage.CountOf(quest.item) : 0; break;
             }
 
@@ -93,6 +109,9 @@ namespace Dustline.Trading
                 case QuestKind.DefeatEnemies: return "Defeat enemies";
                 case QuestKind.DefeatRaiders: return "Defeat raiders";
                 case QuestKind.DefeatBoss: return "Defeat the Warlord";
+                case QuestKind.SearchBodies: return "Search bodies";
+                case QuestKind.ThrowGrenades: return "Throw grenades";
+                case QuestKind.LootValue: return "Bring home loot worth (coins)";
                 default: return "Hand in " + (quest.item != null ? quest.item.DisplayName : "goods");
             }
         }

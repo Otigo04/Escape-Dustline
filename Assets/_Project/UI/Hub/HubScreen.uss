@@ -916,3 +916,44 @@
 .trade-qty { flex-direction: row; align-items: center; justify-content: center; margin: 10px 0 8px 0; }
 .trade-qty .btn { margin: 0 6px; min-width: 76px; }
 .trade-qty-value { font-size: 46px; -unity-font-style: bold; color: white; min-width: 90px; -unity-text-align: middle-center; }
+
+/* Quest line of a trader: the name of the next level and what he says */
+.post-jobs { flex-grow: 1; flex-shrink: 1; }
+.post-title { font-size: 32px; -unity-font-style: bold; color: rgb(255, 214, 120); margin: 0; }
+.post-story { font-size: 24px; color: rgb(214, 218, 232); -unity-font-style: italic; white-space: normal; margin: 2px 0 4px 0; }
+
+/* Raid map screen */
+.rs-root { flex-grow: 1; min-height: 0; border-radius: 22px; overflow: hidden; }
+.rs-bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; }
+.rs-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(10, 13, 22, 0.86); }
+.rs-content { flex-grow: 1; padding: 6px 12px 10px 12px; }
+.rs-heading { font-size: 56px; -unity-font-style: bold; color: rgb(255, 214, 120); letter-spacing: 4px; margin: 0 0 8px 8px; }
+.rs-columns { flex-direction: row; flex-grow: 1; min-height: 0; }
+.rs-list { width: 560px; flex-shrink: 0; margin-right: 18px; }
+.rs-card { flex-direction: row; align-items: center; margin: 0 0 12px 0; padding: 10px 14px 10px 10px; border-radius: 20px; border-width: 4px; border-color: rgba(255, 255, 255, 0.12); background-color: rgba(20, 24, 38, 0.82); }
+.rs-card:hover { background-color: rgba(40, 46, 70, 0.9); }
+.rs-card.selected { border-color: rgb(255, 204, 90); background-color: rgba(56, 48, 30, 0.9); }
+.rs-card.locked { opacity: 0.72; }
+.rs-thumb { width: 150px; height: 104px; border-radius: 14px; margin-right: 14px; -unity-background-scale-mode: scale-and-crop; flex-shrink: 0; }
+.rs-card.locked .rs-thumb { -unity-background-image-tint-color: rgb(110, 110, 120); }
+.rs-card-text { flex-grow: 1; flex-shrink: 1; }
+.rs-name { font-size: 34px; -unity-font-style: bold; color: white; white-space: normal; }
+.rs-tag { font-size: 22px; color: rgb(180, 186, 206); white-space: normal; }
+.rs-diff { font-size: 22px; -unity-font-style: bold; padding: 4px 14px; border-radius: 14px; color: rgb(20, 22, 30); margin: 0; }
+.rs-diff-easy { background-color: rgb(94, 217, 123); }
+.rs-diff-medium { background-color: rgb(242, 163, 58); }
+.rs-diff-hard { background-color: rgb(217, 83, 79); }
+.rs-detail { flex-grow: 1; flex-shrink: 1; padding: 16px 22px; border-radius: 22px; background-color: rgba(14, 17, 28, 0.82); border-width: 3px; border-color: rgba(255, 255, 255, 0.1); margin-right: 100px; }
+.rs-detail-head { flex-direction: row; align-items: center; }
+.rs-title { font-size: 46px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 18px; }
+.rs-desc { font-size: 26px; color: rgb(212, 216, 230); white-space: normal; margin: 6px 0 10px 0; }
+.rs-facts { margin-bottom: 8px; }
+.rs-fact { flex-direction: row; align-items: center; margin: 2px 0; }
+.rs-fact-label { font-size: 22px; -unity-font-style: bold; color: rgb(150, 158, 182); width: 150px; }
+.rs-fact-value { font-size: 26px; color: white; white-space: normal; flex-shrink: 1; }
+.rs-loadout { margin: 10px 0 12px 0; padding: 10px 14px; border-radius: 18px; background-color: rgba(255, 255, 255, 0.06); }
+.rs-slots { flex-direction: row; margin-bottom: 6px; }
+.inv-slot.gear.rs-slot { width: 96px; height: 96px; margin: 3px; }
+.rs-summary { font-size: 24px; color: rgb(212, 216, 230); }
+
+#pack-backpack { align-self: flex-start; }

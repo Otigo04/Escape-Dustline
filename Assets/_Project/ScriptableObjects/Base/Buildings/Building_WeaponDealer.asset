@@ -23,4 +23,4 @@ MonoBehaviour:
   defaultZ: 20
   defaultRotation: 0
   coinCost: 120
-  purpose: Sell the guns you find.
+  purpose: Guns from sawed-off to rail gun. Buys yours.

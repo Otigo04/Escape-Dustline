@@ -446,7 +446,19 @@ namespace Dustline.UI
 
         // ----- Shop -----
 
-        void OpenShop(ShopTab? tab) => OpenWindow(new ShopWindow(placeables, StartPlacing, EditCamp, OpenCrate, tab));
+        void OpenShop(ShopTab? tab) => OpenWindow(new ShopWindow(placeables, StartPlacing, EditCamp, OpenCrate, OpenTrader, tab));
+
+        // The trader of a built stall, from the Trading page of the shop or when walking up to him.
+        void OpenTrader(string buildingId)
+        {
+            Trading.Dealer dealer = Trading.Dealers.For(buildingId);
+            if (dealer == null)
+                return;
+
+            Trading.TraderStock stock = ctx.Config != null ? ctx.Config.StockFor(dealer.StockId) : null;
+            modal.Close();
+            OpenWindow(new TraderWindow(stock, dealer));
+        }
 
         void StartPlacing(BaseBuilding.PlaceableDefinition definition)
         {
@@ -523,11 +535,11 @@ namespace Dustline.UI
                 case HubPlace.ArmorForge: OpenWindow(new ForgeWindow(Workshop.ArmorForge, recipes)); break;
                 case HubPlace.Container: OpenWindow(new EquipmentWindow()); break;
                 case HubPlace.RaidGate: OpenWindow(new RaidWindow()); break;
-                case HubPlace.Quartermaster: OpenWindow(new TraderWindow(ctx.Config != null ? ctx.Config.QuartermasterStock : null)); break;
+                case HubPlace.Quartermaster: OpenTrader("trader_post"); break;
                 case HubPlace.Tailor: OpenWindow(new CharacterWindow("Tailor", "Look sharp, look alive. Pick something that suits you.")); break;
                 case HubPlace.WeaponDealer:
                 case HubPlace.ArmorDealer:
-                case HubPlace.ScrapDealer: OpenWindow(new DealerWindow(HubPlaceInfo.DealerAt(target.Place))); break;
+                case HubPlace.ScrapDealer: OpenTrader(HubPlaceInfo.DealerAt(target.Place).BuildingId); break;
                 case HubPlace.Elder: OpenWindow(new DailyWindow(true)); break;
             }
         }

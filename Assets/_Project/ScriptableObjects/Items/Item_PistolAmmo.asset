@@ -19,7 +19,7 @@ MonoBehaviour:
   maxStack: 60
   sellValue: 0
   description: For pistols and SMGs.
-  buyPrice: 1
+  buyPrice: 2
   equipSlot: 0
   weapon: {fileID: 0}
   healAmount: 0
