@@ -70,7 +70,6 @@ Das UI ist bisher komplett per Stylesheet gezeichnet (Farbflächen mit runden Ec
 
 - **Schrift:** wenn dir eine Schrift gefällt (kostenlos nutzbar, TTF oder OTF), lege sie in `Icon Dump/fonts/` ab. Aktuell nutze ich eine Standardschrift.
 - **Referenzbilder:** Screenshots von UIs, die dir gefallen (Clash of Clans, Duckov …), in `Icon Dump/referenz/`. Ich schaue sie an und passe den Stil an.
-- **Sounds:** wenn du welche hast (Klick, Kauf, Schuss, Musik), in `Icon Dump/audio/`. Das Spiel hat bisher keinen Ton.
 
 ## Reihenfolge, wenn du Zeit sparen willst
 
@@ -78,3 +77,65 @@ Das UI ist bisher komplett per Stylesheet gezeichnet (Farbflächen mit runden Ec
 2. Währungs- und Menü-Icons aus `ICON-LISTE.md`
 3. Slots, Leisten, Stick
 4. Logo, Splash, App-Icon
+
+---
+
+# Nachtrag 19.12.2026: Was jetzt gebraucht wird (nach Wichtigkeit)
+
+Der Rest dieser Datei ist größtenteils geliefert (Panels, Knöpfe, Slots, Logo, Splash, App-Icon sind eingebaut). Neu und wichtig:
+
+## P1: Inventar, Loot und Händler (das Hauptbild für Handy)
+
+Der Spieler hat angemerkt: zu viel „Graufläche“, die Raster wirken flach. Der größte Gewinn kommt von gemalten Rastern statt flacher Farbe.
+
+| Datei | Größe | Ecken | Inhalt |
+|---|---|---|---|
+| `grid_cell.png` | 128 x 128 | – | Eine einzelne leere Rasterzelle, kachelbar: dunkelblaues Metall mit feinem hellerem Innenrand, ganz leichte Struktur, keine Muster in der Mitte. Ersetzt die graue Fläche der leeren Zellen. |
+| `panel_grid.png` | 256 x 256 | 24 px | Rückwand hinter einem Raster (Rucksack, Kiste, Lager): dunkles Metall mit genieteter Kante. 9-Slice. |
+| `panel_detail.png` | 256 x 160 | 28 px | Kasten für „gewähltes Item“ unter dem Rucksack, etwas heller als das Fenster, abgerundet. 9-Slice. |
+| `panel_trade_side.png` | 256 x 256 | 32 px | Seitenfeld beim Händler (Preis, Menge, Kaufen). 9-Slice. |
+| `trade_tile.png` | 128 x 160 | 24 px | Kachel eines Händlerangebots, Rahmen neutral (Seltenheit färbt das Spiel ein). 9-Slice. |
+| `price_tag.png` | 192 x 72 | 24 px | Preisschild-Band am unteren Rand einer Kachel, Gold-Anmutung, Platz links für eine Münze. 9-Slice. |
+| `btn_qty.png` / `btn_qty_pressed.png` | 96 x 96 | – | Runder Knopf für Plus und Minus bei der Mengenwahl, ohne Zeichen (Zeichen setzt das Spiel). |
+| `slot_gear.png` | 192 x 192 | 28 px | Rahmen für die getragene Ausrüstung (Waffe, Kopf, Körper, Füße, Rucksack), etwas edler als `slot_empty`. 9-Slice. |
+| `bg_inventory.png` | 1920 x 1080 | – | Ruhiger Hintergrund für die großen Fenster (Inventar, Händler): dunkle Metallwand mit sehr leiser Struktur, Vignette an den Rändern, keine Details in der Mitte. |
+
+## P2: Ladebildschirm und HUD
+
+| Datei | Größe | Inhalt |
+|---|---|---|
+| `loading_bar_frame.png` | 1024 x 64, Ecken 28 | Rahmen des Ladebalkens, Gold und Dunkelblau, Metall-Optik. Der Balken ist jetzt per Code gezeichnet und kann ersetzt werden. |
+| `loading_bar_fill.png` | 256 x 64, Ecken 28 | Füllung, orange mit hellem Glanz oben, nahtlos wiederholbar. |
+| `hud_ammo_panel.png` | 440 x 160, Ecken 32 | Hintergrund der Munitionsanzeige unten Mitte, dunkel mit goldenem Rand. 9-Slice. |
+| `hud_heal_ring.png` | 256 x 256 | Ring für den Heilen-Knopf, grün, mit Platz für das Symbol in der Mitte. |
+
+## P2: Shop
+
+| Datei | Größe | Inhalt |
+|---|---|---|
+| `panel_category.png` | 384 x 512, Ecken 40 | Große Kachel für die Shop-Kategorien (Buildings, Trading, Defense, Decorations, Crates): Holz-Metall-Schild mit goldenem Rand, Mitte frei. 9-Slice. |
+| `panel_card_locked.png` | 128 x 128, Ecken 24 | Wie `panel_card`, grau, mit leichtem Schloss-Wasserzeichen. |
+
+## Schrift (wichtig fürs Handy)
+
+Aktuell: Bebas Neue für Überschriften und Zahlen, für Fließtext eine Standardschrift, die auf dem Handy dünn wirkt. Bitte eine kostenlose, gut lesbare Schrift für Fließtext aussuchen (Vorschläge: Rubik, Nunito, Barlow Semi Condensed) und als TTF in `Icon Dump/fonts/` legen, plus die Lizenzdatei.
+
+## Referenzbilder (sehr hilfreich)
+
+In `Icon Dump/referenz/`: Screenshots vom Tarkov-Händlerfenster (Angebotsraster, Mengenwahl, Barter-Deals), vom Tarkov-Stash und vom Clash-of-Clans-Shop. Ich passe dann Abstände, Größen und Rahmen daran an.
+
+## Ton
+
+Es gibt keine neuen Soundeffekte und es werden keine verlangt (Wunsch von Orhan: nirgends Soundeffekte). Bitte keine Audiodateien liefern.
+
+## Raid-Auswahl (neu, P1)
+
+Der Bildschirm „Select Raid“ benutzt im Moment das Ladebild mit starkem Abdunkeln, weil nichts Besseres da ist. Das Logo scheint dadurch leicht durch. Mit eigenen Bildern wird er richtig schön.
+
+| Datei | Größe | Inhalt |
+|---|---|---|
+| `bg_raid_select.png` | 1920 x 1080 | Ruhiger, malerischer Hintergrund ohne Logo und ohne Figuren: Blick über eine staubige Ebene bei Abendlicht, am Horizont Silhouetten von Dorf, Vorstadt und Fabrik, links und rechts dunkler Rand (Vignette), in der Mitte wenig Detail, damit Text darauf lesbar bleibt. Ablage `Icon Dump/ui/`. |
+| `map_valeria.png` | 640 x 420 | Vorschaubild „Valeria Village“: ein ruhiges Dorf mit Feldweg, Scheune und Wachturm, Tageslicht, freundlich. |
+| `map_suburbs.png` | 640 x 420 | „Tungelheim Suburbs“: Reihenhäuser, ausgebrannte Autos, Gärten, Dämmerlicht. |
+| `map_industrial.png` | 640 x 420 | „Tungelheim Industrial Zone“: Fabrikhallen, Schornsteine, Bahngleise, orange-roter Rauchhimmel, bedrohlich. |
+
