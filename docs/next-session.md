@@ -38,16 +38,15 @@ Neu:
 - Munitionsarten wie in Escape from Tarkov (grau = Standard, ungewöhnlich, selten: mehr Schaden).
 - Visiere, mit denen man weiter sieht.
 
-## Stand (19.12., ca. 1 Uhr)
+## Stand (19.12., Nacht)
 
-- Fertig und gepusht: Frisch-Start-Haken, Wald um die Karte, Kamera 5.4, Raider nur im Bild.
-- Geschrieben, kompiliert, aber noch **nicht getestet** (WIP-Commit): seitliche Kartenreihen (Shop, Schmiede, Händler, Spind, Look, Skills, Lager) und Crafting mit Zeit (3 Plätze pro Schmiede, Abholen, `CraftJob`).
+Geschrieben, aber **noch nicht in Unity geladen/kompiliert** (Editor lief im Play-Modus, Auto-Refresh gesperrt):
+Fenster ohne Runterscrollen, Lager mit „dabei“-Anzeige, Verkaufs-Münzen, Schmiede (Zeit, Sortieren, Abbrechen), Händler-Stufen, neue Waffen, Ladebildschirm, kleine Gebäude, Tragen-Leiste in der Basis, Raid-Hinweis entfernt.
 
-Als Nächstes:
-1. EditMode-Tests laufen lassen, Fenster per Screenshot prüfen.
-2. Zeiten und Mengen in den Rezepten setzen (noch überall 10 s; Pistolenmunition soll 10 Stück / 10 s werden, sie steht noch auf 30): RifleAmmo 10 Stück/15 s, SmallPack 20 s, TrailBoots 30 s, FragGrenade 30 s, WorkHelmet 45 s, ScoutPack 45 s, ScrapVest 60 s, DustRevolver 60 s, HaulerPack 2 min, RattlerSmg 3 min, HuntingRifle 5 min, DustlineAr 10 min.
-3. Neue Waffen: abgesägte Flinte (mehrere Projektile pro Schuss, neues Feld `pellets`), schwere Pistole, DMR, LMG; Sci-Fi: Laserpistole, Plasmagewehr, Railgun, Tesla-Streuer (neue Munition „Energy Cell“, `AmmoType.Energy`). Modelle: `tools/blender/make_items.py`, Inhalte: `Editor/CombatContentBuilder.cs`.
-4. Überlappungs-Prüfung aller Tutorial-Schritte (Camp, Raid, Fenster, Bau-Modus).
+Nach dem Laden in dieser Reihenfolge:
+1. Sperre lösen: `AssetDatabase.AllowAutoRefresh(); AssetDatabase.Refresh();`, Kompilierfehler beheben.
+2. Menüs ausführen: `Dustline/Build Weapon Pack`, dann `Dustline/Build Camp Content`.
+3. EditMode-Tests, Screenshots aller Fenster, Überlappungen prüfen, committen, pushen.
 
 ## Wichtig beim Testen
 
