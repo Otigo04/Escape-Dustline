@@ -9,6 +9,8 @@ namespace Dustline.UI
     // The way out to the raids: a last look at the loadout, then out you go.
     public class RaidWindow : HubWindow
     {
+        const int StorageWarning = 10;
+
         public override string Title => "Raid Briefing";
         public override string Speaker => "Mara (radio)";
         public override string Speech => "Check your gear. What you carry out is yours.";
@@ -58,6 +60,14 @@ namespace Dustline.UI
                 ? "No weapon equipped. Open the locker first!"
                 : $"Armor {Mathf.RoundToInt(equipment.DamageReduction * 100f)}%   |   Backpack {pack.UsedCells}/{pack.Capacity}   |   {rounds} rounds   |   {grenades} grenades   |   {meds} meds";
             body.Add(UiKit.Text(summary, weapon == null || rounds == 0 ? "row-warn" : "row-sub"));
+
+            // loot that finds no room at the end is only kept as far as the backpack goes
+            Inventory storage = Ctx.State.Storage;
+            int free = storage.Capacity - storage.UsedSlots;
+            if (free <= StorageWarning)
+                body.Add(UiKit.Text(free <= 0
+                    ? "Storage is full! Loot has to stay in your backpack or is left behind. Sell something at a trader first."
+                    : $"Storage almost full: {free} places left. Sell loot at a trader before you go.", "row-warn"));
 
             var buttons = UiKit.Div("raid-buttons");
             buttons.Add(UiKit.Btn("Pack backpack", () => Ctx.Host.Open(InventoryWindow.Loadout(Ctx)), "btn-accent", "btn-big"));

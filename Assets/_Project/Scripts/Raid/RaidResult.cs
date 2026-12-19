@@ -6,11 +6,12 @@ namespace Dustline.Raid
     // What the raid brought home (Extracted) or what was lost (Died).
     public sealed class RaidResult
     {
-        public RaidResult(RaidState outcome, IReadOnlyList<ItemStack> items, int itemsNotStored, int kills = 0, int xpEarned = 0)
+        public RaidResult(RaidState outcome, IReadOnlyList<ItemStack> items, int itemsNotStored, int kills = 0, int xpEarned = 0, int itemsLost = 0)
         {
             Outcome = outcome;
             Items = items;
             ItemsNotStored = itemsNotStored;
+            ItemsLost = itemsLost;
             Kills = kills;
             XpEarned = xpEarned;
         }
@@ -25,7 +26,10 @@ namespace Dustline.Raid
         // Everything that was in the raid inventory at the end.
         public IReadOnlyList<ItemStack> Items { get; }
 
-        // Items that did not fit into storage (only after extraction).
+        // Items that did not fit into storage (only after extraction). They stay in the backpack if it has room.
         public int ItemsNotStored { get; }
+
+        // The part of those that did not fit into the backpack either and was left behind.
+        public int ItemsLost { get; }
     }
 }

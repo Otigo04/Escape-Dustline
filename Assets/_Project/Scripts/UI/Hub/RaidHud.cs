@@ -100,8 +100,11 @@ namespace Dustline.UI
             reloadButton = new HudButton(HudIcon.Reload, 124f, new Color(0.95f, 0.79f, 0.3f), () => weapon?.Reload());
             Place(reloadButton, 180f, 340f);
 
-            healButton = new HudButton(HudIcon.Heal, 140f, new Color(0.45f, 0.95f, 0.55f), Heal);
-            Place(healButton, 516f, 36f);
+            // left of the ammo panel, next to the move stick: on the right it lay on top of the ammo on every screen shape
+            healButton = new HudButton(HudIcon.Heal, 124f, new Color(0.45f, 0.95f, 0.55f), Heal);
+            healButton.style.left = 366f;
+            healButton.style.bottom = 36f;
+            controls.Add(healButton);
 
             ammoPanel = UiKit.Div("hud-ammo");
             ammoPanel.RegisterCallback<PointerDownEvent>(e => weapon?.Reload());
@@ -334,7 +337,11 @@ namespace Dustline.UI
 
             string subtitle = extracted ? "Loot secured in storage, supplies stay packed" : "Everything in your backpack is lost";
             if (result.ItemsNotStored > 0)
-                subtitle += $"  ({result.ItemsNotStored} did not fit into storage)";
+            {
+                int packed = result.ItemsNotStored - result.ItemsLost;
+                subtitle += $"\nStorage full: {(packed > 0 ? $"{packed} stay in your backpack" : "")}" +
+                            $"{(packed > 0 && result.ItemsLost > 0 ? ", " : "")}{(result.ItemsLost > 0 ? $"{result.ItemsLost} left behind" : "")}";
+            }
             if (result.XpEarned > 0)
                 subtitle += $"\n+{result.XpEarned} XP   |   {result.Kills} {(result.Kills == 1 ? "kill" : "kills")}";
             if (tutorialDone)

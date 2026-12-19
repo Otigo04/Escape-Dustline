@@ -5,18 +5,17 @@ using UnityEngine;
 namespace Dustline.EditorTools
 {
     // The three dealers' stalls: buildings the player puts up to sell loot (Shop > Trading). Safe to run again.
-    // Until they have their own models they look like the Trader Post and use its shop icon (copied under their own name,
-    // so a real icon only has to replace the file).
+    // Models and shop icons come from tools/blender/make_dealers.py (Art/Models/Hub/dealer_*.fbx, Resources/Icons/bld_*_dealer.png).
+    // Without the model the stall falls back to the Trader Post model.
     public static class DealerContentBuilder
     {
         const string Root = "Assets/_Project/ScriptableObjects/Base/Buildings";
-        const string Icons = "Assets/_Project/Resources/Icons";
 
-        static readonly (string id, string name, int coins, string purpose, int x, int z)[] Dealers =
+        static readonly (string id, string name, int coins, string purpose, int x, int z, string model)[] Dealers =
         {
-            ("weapon_dealer", "Weapon Dealer", 120, "Sell the guns you find.", 10, 20),
-            ("armor_dealer", "Armor Dealer", 120, "Sell vests, helmets, boots and packs.", 10, 11),
-            ("scrap_dealer", "Scrap Dealer", 80, "Sell scrap, parts and valuables.", 26, 11),
+            ("weapon_dealer", "Weapon Dealer", 120, "Sell the guns you find.", 10, 20, "dealer_weapon"),
+            ("armor_dealer", "Armor Dealer", 120, "Sell vests, helmets, boots and packs.", 10, 11, "dealer_armor"),
+            ("scrap_dealer", "Scrap Dealer", 80, "Sell scrap, parts and valuables.", 26, 11, "dealer_scrap"),
         };
 
         [MenuItem("Dustline/Build Dealers")]
@@ -33,7 +32,7 @@ namespace Dustline.EditorTools
             var catalogSo = new SerializedObject(catalog);
             SerializedProperty list = catalogSo.FindProperty("buildings");
 
-            foreach (var (id, name, coins, purpose, x, z) in Dealers)
+            foreach (var (id, name, coins, purpose, x, z, modelName) in Dealers)
             {
                 string path = $"{Root}/Building_{name.Replace(" ", "")}.asset";
                 var building = AssetDatabase.LoadAssetAtPath<BuildingDefinition>(path);
@@ -51,7 +50,8 @@ namespace Dustline.EditorTools
                 so.FindProperty("depth").intValue = source.FindProperty("depth").intValue;
                 so.FindProperty("height").floatValue = source.FindProperty("height").floatValue;
                 so.FindProperty("color").colorValue = source.FindProperty("color").colorValue;
-                so.FindProperty("model").objectReferenceValue = source.FindProperty("model").objectReferenceValue;
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/Hub/{modelName}.fbx");
+                so.FindProperty("model").objectReferenceValue = model != null ? model : source.FindProperty("model").objectReferenceValue;
                 so.FindProperty("defaultX").intValue = x;
                 so.FindProperty("defaultZ").intValue = z;
                 so.FindProperty("coinCost").intValue = coins;
@@ -64,10 +64,6 @@ namespace Dustline.EditorTools
                     list.arraySize++;
                     list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = building;
                 }
-
-                string icon = $"{Icons}/bld_{id}.png";
-                if (AssetDatabase.LoadAssetAtPath<Object>(icon) == null)
-                    AssetDatabase.CopyAsset($"{Icons}/bld_trader_post.png", icon);
             }
 
             catalogSo.ApplyModifiedPropertiesWithoutUndo();

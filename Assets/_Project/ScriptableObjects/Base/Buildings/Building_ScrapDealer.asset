@@ -18,7 +18,7 @@ MonoBehaviour:
   depth: 3
   color: {r: 0.6, g: 0.4, b: 0.3, a: 1}
   height: 3.6
-  model: {fileID: 919132149155446097, guid: 9e78c07295eb7bb47bf65efd433e8495, type: 3}
+  model: {fileID: 919132149155446097, guid: be3e96bb22c754ec2848ff6647447e28, type: 3}
   defaultX: 26
   defaultZ: 11
   defaultRotation: 0

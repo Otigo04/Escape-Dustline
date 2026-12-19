@@ -13,7 +13,7 @@ namespace Dustline.UI
                 return null;
             if (speaker.StartsWith("Mara") || speaker == "Camp Elder")
                 return "elder";
-            return speaker.ToLowerInvariant();
+            return speaker.ToLowerInvariant().Replace(' ', '_');
         }
 
         // Sets the face as the element's background. False if there is none for this speaker.

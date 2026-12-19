@@ -243,5 +243,30 @@ namespace Dustline.Tests
             Object.DestroyImmediate(newHelmet);
             Object.DestroyImmediate(bigPack);
         }
+
+        // ----- Full storage -----
+
+        ItemDefinition FillStorage()
+        {
+            ItemDefinition filler = ItemDefinition.CreateRuntime("Filler", ItemCategory.Material, Rarity.Common, 1, id: "filler");
+            GameSession.Current.Storage.Add(filler, GameSession.Current.Storage.Capacity);
+            return filler;
+        }
+
+        [Test]
+        public void Extract_FullStorage_KeepsTheLootInTheBackpack_AndSaysSo()
+        {
+            ItemDefinition filler = FillStorage();
+
+            manager.Extract();
+
+            GameState state = GameSession.Current;
+            Assert.AreEqual(0, state.Storage.CountOf(watch));
+            Assert.AreEqual(1, state.Backpack.CountOf(watch));
+            Assert.AreEqual(7, state.Backpack.CountOf(scrap));
+            Assert.AreEqual(8, manager.Result.ItemsNotStored);
+            Assert.AreEqual(0, manager.Result.ItemsLost);
+            Object.DestroyImmediate(filler);
+        }
     }
 }

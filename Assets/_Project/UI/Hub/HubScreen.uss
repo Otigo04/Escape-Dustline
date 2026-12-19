@@ -493,10 +493,12 @@
 .gv-root { flex-direction: column; align-items: stretch; justify-content: flex-start; }
 .gv-columns { flex-direction: row; justify-content: center; align-items: flex-start; }
 .gv-column { margin: 0 18px; align-items: flex-start; }
-.gv-gear { margin: 0 6px 0 18px; align-items: center; flex-shrink: 0; }
-.gv-gear .gv-title { font-size: 26px; margin: 0 0 6px 0; height: 52px; -unity-text-align: middle-center; }
-.inv-slot.gear.raid-gear { margin: 4px; }
-.gv-gear .gear-armor { font-size: 24px; margin-top: 4px; }
+.gv-gear { align-self: stretch; margin-top: 10px; }
+.gv-gear-label { flex-direction: row; align-items: center; justify-content: space-between; height: 38px; margin: 0 4px; }
+.gv-gear-title { font-size: 28px; -unity-font-style: bold; color: rgb(255, 214, 120); }
+.gv-gear-row { flex-direction: row; }
+.inv-slot.gear.raid-gear { margin: 3px; }
+.gv-gear .gear-armor { font-size: 26px; margin: 0; }
 .gv-head { flex-direction: row; align-items: center; height: 58px; margin-bottom: 8px; align-self: stretch; }
 .gv-head-icon { width: 50px; height: 50px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; }
 .gv-title { font-size: 34px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 18px; }
@@ -513,14 +515,15 @@
 .gv-icon { position: absolute; -unity-background-scale-mode: scale-to-fit; }
 .gv-name { position: absolute; left: 6px; top: 2px; right: 6px; font-size: 22px; -unity-font-style: bold; color: rgba(255, 255, 255, 0.85); overflow: hidden; margin: 0; padding: 0; }
 .gv-count { position: absolute; right: 6px; bottom: 2px; font-size: 34px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 1px 2px 0 rgb(0, 0, 0); margin: 0; padding: 0; }
-.gv-detail { flex-shrink: 0; align-self: stretch; flex-direction: row; align-items: center; height: 68px; margin: 4px 18px 0 18px; padding: 4px 16px; border-radius: 16px; background-color: rgba(0, 0, 0, 0.3); }
-.gv-hint { font-size: 26px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; flex-grow: 1; }
-.gv-detail-icon { width: 56px; height: 56px; margin-right: 14px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.gv-detail { flex-shrink: 0; align-self: stretch; flex-grow: 1; min-height: 140px; margin-top: 10px; padding: 8px 14px; border-radius: 16px; background-color: rgba(0, 0, 0, 0.3); justify-content: center; }
+.gv-hint { font-size: 26px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; }
+.gv-detail-head { flex-direction: row; align-items: center; }
+.gv-detail-icon { width: 64px; height: 64px; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
 .gv-detail-text { flex-grow: 1; flex-shrink: 1; align-items: flex-start; justify-content: center; }
 .gv-detail-name { font-size: 32px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: nowrap; }
-.gv-detail-sub { font-size: 22px; color: rgb(184, 190, 208); white-space: nowrap; overflow: hidden; -unity-text-align: middle-left; }
-.gv-buttons { flex-direction: row; flex-shrink: 0; align-items: center; margin-left: 12px; }
-.gv-buttons .btn { margin: 0 0 0 10px; }
+.gv-detail-sub { font-size: 22px; color: rgb(184, 190, 208); white-space: normal; -unity-text-align: middle-left; }
+.gv-buttons { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.gv-buttons .btn { margin: 4px 10px 4px 0; }
 
 /* Raid briefing: low gear cards, so the buttons stay on screen */
 .slot-row.compact .slot { min-height: 178px; padding: 10px; }
@@ -704,7 +707,7 @@
 .window.compact .speech-text { font-size: 30px; }
 
 /* ===== What you carry ===== */
-.carry { position: absolute; left: 290px; bottom: 0; flex-direction: row; align-items: center; margin: 0; padding: 10px 18px; border-radius: 24px; border-width: 2px; border-color: rgba(255, 255, 255, 0.14); background-color: rgba(24, 27, 38, 0.92); }
+.carry { position: absolute; left: 24px; bottom: 330px; flex-direction: row; align-items: center; margin: 0; padding: 10px 18px; border-radius: 24px; border-width: 2px; border-color: rgba(255, 255, 255, 0.14); background-color: rgba(24, 27, 38, 0.92); }
 .carry:active { scale: 0.95 0.95; }
 .carry-weapon { width: 96px; height: 96px; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; }
 .carry-item { flex-direction: row; align-items: center; margin-left: 10px; }

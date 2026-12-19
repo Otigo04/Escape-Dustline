@@ -230,23 +230,27 @@ namespace Dustline.Raid
                 items = carried.TakeAll();
             }
 
-            int notStored = 0;
+            int notStored = 0, lost = 0;
             if (extracted)
             {
                 foreach (ItemStack stack in loot)
                 {
                     state.Stats.lootValue += stack.Item.SellValue * stack.Count;
                     int left = state.Storage.Add(stack.Item, stack.Count);
-                    // a full storage keeps the rest packed
+                    // a full storage keeps the rest packed, and what does not fit there either is left behind
                     if (left > 0)
-                        notStored += left - kept.Add(stack.Item, left);
+                    {
+                        int behind = kept.Add(stack.Item, left);
+                        notStored += left;
+                        lost += behind;
+                    }
                 }
 
                 if (!rounds.IsEmpty)
                 {
                     int left = kept.Add(rounds.Item, rounds.Count);
                     if (left > 0)
-                        state.Storage.Add(rounds.Item, left);
+                        lost += state.Storage.Add(rounds.Item, left);
                 }
 
                 // The gear worn at the end is the saved gear now. Everything packed is in kept already and the size of the
@@ -281,7 +285,7 @@ namespace Dustline.Raid
 
             state.Profile.AddXp(xp);
             state.NotifyStatsChanged();
-            Result = new RaidResult(outcome, items, notStored, Kills, xp);
+            Result = new RaidResult(outcome, items, notStored, Kills, xp, lost);
             FreezePlayer();
             Ended?.Invoke(Result);
 
