@@ -63,7 +63,7 @@ namespace Dustline.EditorTools
         static void Items(GrenadeDefinition frag)
         {
             Item("ammo_pistol", "Item_PistolAmmo", "Pistol Ammo", ItemCategory.Ammo, Rarity.Common, 60, 0, 1,
-                "Rounds for pistols, revolvers and submachine guns.", ammo: AmmoType.Pistol);
+                "For pistols and SMGs.", ammo: AmmoType.Pistol);
             Item("ammo_rifle", "Item_RifleAmmo", "Rifle Ammo", ItemCategory.Ammo, Rarity.Uncommon, 40, 1, 2,
                 "Long rounds for rifles.", ammo: AmmoType.Rifle);
             Item("frag_grenade", "Item_FragGrenade", "Frag Grenade", ItemCategory.Throwable, Rarity.Rare, 3, 15, 60,

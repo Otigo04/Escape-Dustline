@@ -343,9 +343,7 @@ namespace Dustline.UI
                 return box;
             }
 
-            Color rarity = RarityColors.Get(entry.Item.Rarity);
-            box.style.backgroundColor = new Color(rarity.r * 0.28f, rarity.g * 0.28f, rarity.b * 0.28f, 0.95f);
-            box.style.borderTopColor = box.style.borderBottomColor = box.style.borderLeftColor = box.style.borderRightColor = rarity;
+            UiKit.Frame(box, entry.Item.Rarity);
             box.EnableInClassList("selected", entry == selected);
 
             var icon = UiKit.ItemIcon(entry.Item, "gv-icon");

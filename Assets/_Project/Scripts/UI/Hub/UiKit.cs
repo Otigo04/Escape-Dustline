@@ -103,6 +103,13 @@ namespace Dustline.UI
             return e;
         }
 
+        // The painted frame of an item's rarity behind a card or slot.
+        public static void Frame(VisualElement e, Rarity rarity)
+        {
+            e.AddToClassList("frame");
+            e.AddToClassList("frame-" + (rarity > Rarity.Legendary ? Rarity.Legendary : rarity).ToString().ToLowerInvariant());
+        }
+
         public static string Plural(int count, string one, string many) => count == 1 ? one : many;
 
         // ----- Animation -----

@@ -74,7 +74,7 @@ namespace Dustline.UI
         public static VisualElement ItemCard(ItemDefinition item, string subLine, params VisualElement[] bottom)
         {
             var card = UiKit.Div("item-card");
-            card.style.borderTopColor = RarityColors.Get(item.Rarity);
+            UiKit.Frame(card, item.Rarity);
             card.Add(UiKit.ItemIcon(item, "item-card-icon"));
             var name = UiKit.Text(item.DisplayName, "item-card-name");
             name.style.color = RarityColors.Get(item.Rarity);

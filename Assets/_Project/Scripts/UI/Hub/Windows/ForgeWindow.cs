@@ -92,7 +92,7 @@ namespace Dustline.UI
             ItemDefinition output = recipe.Output;
 
             var card = UiKit.Div("item-card", "craft");
-            card.style.borderTopColor = RarityColors.Get(output.Rarity);
+            UiKit.Frame(card, output.Rarity);
             card.Add(UiKit.ItemIcon(output, "item-card-icon"));
             var name = UiKit.Text(recipe.OutputCount > 1 ? $"{output.DisplayName} x{recipe.OutputCount}" : output.DisplayName, "item-card-name");
             name.style.color = RarityColors.Get(output.Rarity);
@@ -110,11 +110,16 @@ namespace Dustline.UI
                 needs.Add(chip);
             }
 
+            // the coins sit with the materials and the time on the button: the card stays flat enough for big letters
+            var coins = UiKit.Div("need");
+            coins.EnableInClassList("missing", Ctx.State.Wallet.Coins < recipe.CoinCost);
+            coins.Add(UiKit.Icon(UiKit.UiIcon("ui_coin"), "need-icon"));
+            coins.Add(UiKit.Text(recipe.CoinCost.ToString(), "need-text"));
+            needs.Add(coins);
+
             var foot = UiKit.Div("item-card-foot");
-            foot.Add(UiKit.Text($"Takes {Duration(recipe.Seconds)}", "item-card-sub"));
             foot.Add(needs);
-            foot.Add(WindowParts.Price(recipe.CoinCost, 0, Ctx.State.Wallet.Coins >= recipe.CoinCost));
-            var craft = UiKit.Btn("Craft", () => Craft(recipe), "btn-primary");
+            var craft = UiKit.Btn($"Craft  {Duration(recipe.Seconds)}", () => Craft(recipe), "btn-primary");
             craft.name = "craft-" + output.Id;
             craft.SetEnabled(check == CraftResult.Ok);
             foot.Add(craft);

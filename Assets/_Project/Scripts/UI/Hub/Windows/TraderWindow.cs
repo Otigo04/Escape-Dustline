@@ -19,8 +19,6 @@ namespace Dustline.UI
         public TraderWindow(TraderStock stock) => this.stock = stock;
 
         public override string Title => stock != null ? stock.TraderName : "Trader";
-        public override string Speaker => "Quartermaster";
-        public override string Speech => "Fresh supplies, friend. Coins first, always.";
         public override bool Wide => true;
 
         public override void Build(VisualElement body)
@@ -82,10 +80,10 @@ namespace Dustline.UI
             var buy = UiKit.Btn(bundle > 1 ? $"Buy {bundle}" : "Buy", () => Buy(item), "btn-primary");
             buy.name = "buy-" + item.Id;
             buy.SetEnabled(affordable);
-            return WindowParts.ItemCard(item, WindowParts.StatsText(item),
-                UiKit.Text($"owned {Ctx.State.Storage.CountOf(item)}", "row-count"),
-                WindowParts.Price(price, 0, affordable),
-                buy);
+            var deal = UiKit.Div("deal");
+            deal.Add(WindowParts.Price(price, 0, affordable));
+            deal.Add(UiKit.Text($"own {Ctx.State.Storage.CountOf(item)}", "row-count"));
+            return WindowParts.ItemCard(item, WindowParts.StatsText(item), deal, buy);
         }
 
         // Level of the post and the list of what the next one asks for.

@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 0
   maxStack: 60
   sellValue: 0
-  description: Rounds for pistols, revolvers and submachine guns.
+  description: For pistols and SMGs.
   buyPrice: 1
   equipSlot: 0
   weapon: {fileID: 0}

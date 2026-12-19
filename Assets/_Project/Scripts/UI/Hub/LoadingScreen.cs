@@ -51,13 +51,11 @@ namespace Dustline.UI
             running.StartCoroutine(running.Run(document.rootVisualElement, scene));
         }
 
-        // The name settles in and keeps breathing, the dots hop one after the other.
-        static void Animate(VisualElement title, VisualElement dots, float time)
+        // The picture slowly comes closer, the dots hop one after the other.
+        static void Animate(VisualElement art, VisualElement dots, float time)
         {
-            float intro = Mathf.Clamp01(time / 0.5f);
-            float breathe = 1f + 0.015f * Mathf.Sin(time * 2.4f);
-            float size = Mathf.Lerp(0.9f, 1f, 1f - (1f - intro) * (1f - intro)) * breathe;
-            title.style.scale = new Scale(new Vector3(size, size, 1f));
+            float size = 1f + 0.05f * Mathf.Clamp01(time / Seconds);
+            art.style.scale = new Scale(new Vector3(size, size, 1f));
 
             for (int i = 0; i < dots.childCount; i++)
             {
@@ -81,7 +79,8 @@ namespace Dustline.UI
                 root.styleSheets.Add(styles);
 
             var page = UiKit.Div("loading");
-            var title = UiKit.Text("ESCAPE DUSTLINE", "loading-title");
+            // the painted loading picture carries the logo
+            var art = UiKit.Div("loading-art");
             var track = UiKit.Div("loading-track");
             var fill = UiKit.Div("loading-fill");
             track.Add(fill);
@@ -90,11 +89,13 @@ namespace Dustline.UI
             var dots = UiKit.Div("loading-dots");
             for (int i = 0; i < Dots; i++)
                 dots.Add(UiKit.Div("loading-dot"));
-            page.Add(title);
-            page.Add(track);
-            page.Add(percent);
-            page.Add(dots);
-            page.Add(tip);
+            var bottom = UiKit.Div("loading-bottom");
+            bottom.Add(track);
+            bottom.Add(percent);
+            bottom.Add(dots);
+            bottom.Add(tip);
+            page.Add(art);
+            page.Add(bottom);
             root.Add(page);
 
             page.style.opacity = 0f;
@@ -119,7 +120,7 @@ namespace Dustline.UI
                     shown = Mathf.Max(shown, wanted);
                     fill.style.width = Length.Percent(shown * 100f);
                     percent.text = $"{Mathf.RoundToInt(shown * 100f)}%";
-                    Animate(title, dots, time);
+                    Animate(art, dots, time);
                     yield return null;
                 }
 

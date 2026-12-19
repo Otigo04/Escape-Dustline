@@ -18,7 +18,7 @@ namespace Dustline.UI
         {
             Equipment equipment = Ctx.State.Equipment;
 
-            var slotRow = UiKit.Div("slot-row");
+            var slotRow = UiKit.Div("slot-row", "compact");
             foreach (EquipSlot slot in Slots)
                 slotRow.Add(CreateSlot(slot, equipment.Get(slot)));
             body.Add(slotRow);
@@ -30,8 +30,8 @@ namespace Dustline.UI
             stats.Add(Stat("Armor", $"{Mathf.RoundToInt(equipment.DamageReduction * 100f)}%"));
             body.Add(stats);
 
-            body.Add(WindowParts.Section("In storage"));
             var list = DragScroll.Carousel("locker-row");
+            list.AddToClassList("locker");
             int count = 0;
             foreach (ItemStack stack in StorageWindow.Group(Ctx.State.Storage.Snapshot()))
             {
@@ -40,7 +40,7 @@ namespace Dustline.UI
                     continue;
 
                 list.Add(WindowParts.ItemCard(item, WindowParts.StatsText(item),
-                    UiKit.Text($"x{stack.Count}", "row-count"),
+                    UiKit.Text(stack.Count > 1 ? $"x{stack.Count}" : "", "row-count"),
                     UiKit.Btn("Equip", () => Equip(item), "btn-small", "btn-primary")));
                 count++;
             }
@@ -65,6 +65,7 @@ namespace Dustline.UI
                 return card;
             }
 
+            UiKit.Frame(card, item.Rarity);
             card.Add(UiKit.ItemIcon(item, "slot-icon"));
             var name = UiKit.Text(item.DisplayName, "slot-name");
             name.style.color = RarityColors.Get(item.Rarity);

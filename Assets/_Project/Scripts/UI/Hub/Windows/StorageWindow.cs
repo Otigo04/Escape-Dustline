@@ -116,9 +116,7 @@ namespace Dustline.UI
             var slot = UiKit.Div("inv-slot");
             ItemDefinition item = stack.Item;
             slot.EnableInClassList("selected", item == selected);
-            var rarity = UiKit.Div("inv-rarity");
-            rarity.style.backgroundColor = RarityColors.Get(item.Rarity);
-            slot.Add(rarity);
+            UiKit.Frame(slot, item.Rarity);
             slot.Add(UiKit.ItemIcon(item, "inv-icon"));
             if (stack.Count > 1)
                 slot.Add(UiKit.Text("x" + stack.Count, "inv-count"));
@@ -155,6 +153,7 @@ namespace Dustline.UI
             {
                 var slot = UiKit.Div("inv-slot", "packed");
                 slot.pickingMode = PickingMode.Ignore;
+                UiKit.Frame(slot, pair.Key.Rarity);
                 slot.Add(UiKit.ItemIcon(pair.Key, "inv-icon"));
                 if (pair.Value > 1)
                     slot.Add(UiKit.Text("x" + pair.Value, "inv-count"));
@@ -179,9 +178,7 @@ namespace Dustline.UI
             }
             else
             {
-                var rarity = UiKit.Div("inv-rarity");
-                rarity.style.backgroundColor = RarityColors.Get(item.Rarity);
-                slot.Add(rarity);
+                UiKit.Frame(slot, item.Rarity);
                 slot.Add(UiKit.ItemIcon(item, "inv-icon"));
                 slot.RegisterCallback<ClickEvent>(e =>
                 {

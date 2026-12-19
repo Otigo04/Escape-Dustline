@@ -746,3 +746,124 @@
 .tab { min-height: 66px; }
 .inv-bar { flex-shrink: 0; margin-top: 4px; }
 .inv-bar .tabs { flex-wrap: nowrap; flex-shrink: 0; }
+
+/* ===== Rarity frames ===== */
+.frame { -unity-slice-left: 50; -unity-slice-right: 50; -unity-slice-top: 50; -unity-slice-bottom: 50; -unity-slice-scale: 1px; background-color: rgba(0, 0, 0, 0); border-radius: 0; border-width: 0; }
+.frame-common { background-image: resource("UI/slot_common"); }
+.frame-uncommon { background-image: resource("UI/slot_uncommon"); }
+.frame-rare { background-image: resource("UI/slot_rare"); }
+.frame-epic { background-image: resource("UI/slot_epic"); }
+.frame-legendary { background-image: resource("UI/slot_legendary"); }
+.item-card.frame { background-color: rgba(0, 0, 0, 0); border-width: 0; border-top-width: 0; border-radius: 0; padding: 26px 22px 24px 22px; }
+.inv-slot.frame { -unity-slice-scale: 0.5px; }
+.inv-slot.frame.gear, .inv-slot.frame.packed { -unity-slice-scale: 0.36px; }
+.gv-item.frame { -unity-slice-scale: 0.34px; }
+.inv-slot.frame.selected, .gv-item.frame.selected { border-width: 5px; border-color: rgb(255, 222, 80); border-radius: 16px; }
+.slot.frame { padding: 22px 18px; }
+.inv-slot.frame.frame-common { background-image: resource("UI/slot_common"); }
+.inv-slot.frame.frame-uncommon { background-image: resource("UI/slot_uncommon"); }
+.inv-slot.frame.frame-rare { background-image: resource("UI/slot_rare"); }
+.inv-slot.frame.frame-epic { background-image: resource("UI/slot_epic"); }
+.inv-slot.frame.frame-legendary { background-image: resource("UI/slot_legendary"); }
+.slot.frame.frame-common { background-image: resource("UI/slot_common"); }
+.slot.frame.frame-uncommon { background-image: resource("UI/slot_uncommon"); }
+.slot.frame.frame-rare { background-image: resource("UI/slot_rare"); }
+.slot.frame.frame-epic { background-image: resource("UI/slot_epic"); }
+.slot.frame.frame-legendary { background-image: resource("UI/slot_legendary"); }
+
+/* ===== Bigger text and icons, less empty card ===== */
+.item-card { width: 324px; }
+.item-card-icon { width: 140px; height: 140px; }
+.item-card-name { font-size: 33px; }
+.item-card-sub { font-size: 27px; color: rgb(206, 212, 230); }
+.item-card-foot .row-count { font-size: 32px; }
+.need-icon { width: 52px; height: 52px; }
+.need-text { font-size: 32px; -unity-font-style: bold; }
+.price-icon { width: 50px; height: 50px; }
+.price-value { font-size: 40px; }
+.item-card-foot .btn { font-size: 34px; }
+.item-card-foot .btn .btn-label { font-size: 34px; }
+.chip.small .chip-value { font-size: 44px; min-width: 66px; }
+.chip.small .chip-icon { width: 56px; height: 56px; }
+.job-name { font-size: 30px; }
+
+/* notification dot */
+.dot-badge { background-image: resource("UI/badge_new"); background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0; width: 38px; height: 38px; }
+
+/* ===== Painted buttons (Icon Dump) ===== */
+.btn { -unity-slice-left: 30; -unity-slice-right: 30; -unity-slice-top: 30; -unity-slice-bottom: 30; padding: 12px 30px 16px 30px; }
+.btn-close { -unity-slice-left: 40; -unity-slice-right: 40; -unity-slice-top: 40; -unity-slice-bottom: 44; padding: 0 0 8px 0; }
+.btn-small { padding: 8px 22px 12px 22px; }
+.btn-big { padding: 20px 64px 26px 64px; }
+.job-cancel { padding: 0 0 4px 0; -unity-slice-left: 24; -unity-slice-right: 24; -unity-slice-top: 24; -unity-slice-bottom: 24; }
+.btn-primary:disabled, .btn-accent:disabled { background-image: resource("UI/btn_primary_disabled"); opacity: 0.8; }
+.interact { -unity-slice-left: 30; -unity-slice-right: 30; -unity-slice-top: 30; -unity-slice-bottom: 30; }
+
+/* the painted line under a window's title */
+.window-header { background-image: resource("UI/divider"); background-size: 100% 14px; background-position: bottom; background-repeat: no-repeat; padding-bottom: 14px; }
+.window.compact .window-header { background-image: none; padding-bottom: 0; }
+
+/* ===== Bebas Neue for names, numbers and buttons ===== */
+.window-title, .item-card-name, .item-card-sub, .btn, .btn-label, .menu-label, .chip-value, .need-text, .price-value, .row-count, .row-warn, .profile-name, .level-number, .banner-text, .big-banner-text, .section-title, .row-name, .slot-name, .slot-title, .slot-sub, .slot-empty, .stat-value, .day-value, .tag, .post-number, .post-label, .job-name, .inv-count, .inv-slots-label, .gv-title, .gv-count, .gv-name, .gv-info, .gear-armor, .interact-action, .speech-name, .speech-who, .result-title, .loading-percent, .coin-counter-value, .hud-ammo-reserve {
+    -unity-font-definition: resource("UI/BebasNeue-Regular");
+    -unity-font-style: normal;
+    letter-spacing: 2px;
+}
+.window-title { font-size: 60px; }
+.item-card-name { font-size: 40px; }
+.item-card-sub { font-size: 31px; color: rgb(214, 220, 236); }
+.need-text { font-size: 38px; }
+.price-value { font-size: 48px; }
+.item-card-foot .row-count { font-size: 34px; }
+.btn, .btn .btn-label, .item-card-foot .btn, .item-card-foot .btn .btn-label { font-size: 38px; }
+.btn-small, .btn-small .btn-label { font-size: 34px; }
+.tab, .tab .btn-label { font-size: 36px; }
+.menu-label { font-size: 36px; }
+.chip.small .chip-value { font-size: 52px; }
+.job-name { font-size: 34px; }
+.section-title { font-size: 40px; margin-top: 0; }
+
+/* ===== Flatter pages, so the bigger letters are not scaled away again ===== */
+.item-card-icon { width: 118px; height: 118px; }
+.item-card-name { margin-top: 0; }
+.item-card-sub { margin-top: 0; }
+.item-card-foot { margin-top: 2px; }
+.item-card-foot .btn { margin-top: 6px; margin-bottom: 0; }
+.item-card-foot .needs { margin-top: 0; margin-bottom: 0; }
+.item-card-foot .need { margin: 0 6px 6px 0; padding: 2px 10px 2px 4px; min-height: 52px; }
+.need-icon { width: 46px; height: 46px; }
+.deal { flex-direction: row; align-items: center; justify-content: center; }
+.deal .price { margin-right: 16px; }
+.job { min-height: 84px; padding: 4px 14px; }
+.job-icon { width: 60px; height: 60px; }
+.jobs { margin-bottom: 4px; }
+.locker .item-card-icon { width: 92px; height: 92px; }
+.slot-row.compact .slot { min-height: 210px; }
+.slot-row.compact .slot-name { font-size: 32px; }
+.stats { margin: 0; }
+.stat { padding: 2px 18px; margin-bottom: 4px; min-width: 130px; }
+.stat-value { font-size: 40px; }
+.gear-grid { width: 400px; }
+
+/* two lines of description at most, smaller picture, wider card: the page needs almost no scaling */
+.item-card { width: 356px; }
+.item-card.frame { padding: 18px 20px 16px 20px; }
+.item-card-icon { width: 100px; height: 100px; }
+.item-card .item-card-sub { flex-shrink: 0; }
+.item-card-foot .need { padding: 0 8px 0 2px; min-height: 48px; margin: 0 4px 4px 0; }
+.need-icon { width: 40px; height: 40px; margin-right: 4px; }
+.need-text { font-size: 34px; }
+.tab { min-height: 60px; }
+.tabs { margin-bottom: 8px; }
+.post { padding: 4px 18px; margin-bottom: 6px; }
+.post-number { font-size: 50px; }
+.locker .item-card { width: 300px; }
+.locker .item-card-icon { width: 80px; height: 80px; }
+.slot-row { margin-bottom: 6px; }
+.slot-row.compact .slot { min-height: 190px; padding: 8px 10px; }
+.slot-row.compact .slot.frame { padding: 14px 16px; }
+.slot-row.compact .slot-icon { width: 76px; height: 76px; }
+.slot-row.compact .slot-sub { display: none; }
+.stat { padding: 0 18px; }
+.gear-panel { flex-shrink: 0; width: 436px; }
+.inv-carousel { flex-shrink: 1; min-width: 0; }
