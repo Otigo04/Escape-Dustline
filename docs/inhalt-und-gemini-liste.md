@@ -1,4 +1,6 @@
-# Bestandsliste, Gemini-Aufträge und Lücken (Stand 2026-12-18)
+# Bestandsliste, Gemini-Aufträge und Lücken (Stand 2026-12-18, Nachtrag 2026-12-19)
+
+> **Nachtrag 19.12.:** Die aktuelle, nach Wichtigkeit sortierte Liste von dem, was ich (Claude) von dir brauche, steht in `Icon Dump/Anforderungen/ICON-LISTE.md` (Icons, Händler-Porträts, Shop-Kacheln, Munition, Visiere) und am Ende von `Icon Dump/Anforderungen/UI-ANFORDERUNGEN.md` (gemalte Raster, Händlerfenster, HUD, Schrift, Referenzbilder, Audio). Dieser Abschnitt unten ist der Stand vom 18.12. und teils überholt: Rucksäcke und Munition gibt es inzwischen, Händler (Quartermaster plus drei Spezialhändler, Barter vorbereitet), Lager als Raster, Trading-Shop. Offen bleiben Munitionsarten, Visiere, Gebäude-Level, Gegnertypen, Karten.
 
 Alle Namen im Spiel sind englisch, diese Doku ist deutsch. Zahlen stammen aus den Assets (`Assets/_Project/ScriptableObjects`).
 

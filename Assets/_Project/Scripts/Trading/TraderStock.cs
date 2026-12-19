@@ -15,6 +15,8 @@ namespace Dustline.Trading
         [SerializeField] string id = "trader";
         // level 1 first; empty for a stall without levels
         [SerializeField] TraderRank[] ranks = Array.Empty<TraderRank>();
+        // deals paid with goods instead of (or besides) coins
+        [SerializeField] BarterDeal[] barters = Array.Empty<BarterDeal>();
 
         public string TraderName => traderName;
         public string Id => id;
@@ -35,6 +37,29 @@ namespace Dustline.Trading
             }
         }
 
+        // Ammunition is sold by the box.
+        public static int BundleOf(ItemDefinition item) => item != null && item.Category == ItemCategory.Ammo ? 20 : 1;
+
+        // Everything this trader offers: his goods for coins, then the barter deals.
+        public System.Collections.Generic.List<TradeOffer> Offers()
+        {
+            var offers = new System.Collections.Generic.List<TradeOffer>();
+            foreach (ItemDefinition item in Items)
+            {
+                if (item == null || item.BuyPrice <= 0)
+                    continue;
+
+                int bundle = BundleOf(item);
+                offers.Add(new TradeOffer { Item = item, Count = bundle, Coins = item.BuyPrice * bundle, RequiredLevel = LevelOf(item) });
+            }
+
+            foreach (BarterDeal deal in barters)
+                if (deal != null && deal.item != null && deal.count > 0)
+                    offers.Add(new TradeOffer { Item = deal.item, Count = deal.count, Coins = deal.coins, Pay = deal.pay, RequiredLevel = Math.Max(1, deal.level) });
+
+            return offers;
+        }
+
         public int LevelOf(ItemDefinition item)
         {
             for (int i = 0; i < ranks.Length; i++)
@@ -48,6 +73,8 @@ namespace Dustline.Trading
             id = traderId;
             ranks = levels;
         }
+
+        public void SetBartersForTests(params BarterDeal[] deals) => barters = deals;
 
         public static TraderStock CreateRuntime(string traderName, params ItemDefinition[] items)
         {

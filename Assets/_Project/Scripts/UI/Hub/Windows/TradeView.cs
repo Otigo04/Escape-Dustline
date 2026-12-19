@@ -1,0 +1,273 @@
+using System.Collections.Generic;
+using Dustline.Crafting;
+using Dustline.Economy;
+using Dustline.Loot;
+using Dustline.Trading;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Dustline.UI
+{
+    // The trade screen as in Tarkov: the goods as a grid of tiles with their price, a side panel for the chosen one with the
+    // number of deals, and the button. What you buy goes straight into the storage. Barter deals (goods for goods) look the same
+    // and show what you hand over. Remembers what is chosen while the window is rebuilt.
+    public sealed class TradeView
+    {
+        int selectedOffer = -1;
+        ItemDefinition selectedSale;
+        int quantity = 1;
+
+        // ----- Buying -----
+
+        public void BuildBuy(VisualElement body, HubContext ctx, TraderStock stock, int level)
+        {
+            List<TradeOffer> offers = stock.Offers();
+            offers.Sort((a, b) => a.RequiredLevel != b.RequiredLevel ? a.RequiredLevel.CompareTo(b.RequiredLevel) : a.Coins.CompareTo(b.Coins));
+            if (selectedOffer >= offers.Count)
+                selectedOffer = -1;
+
+            var root = UiKit.Div("trade");
+            var list = TileList();
+            for (int i = 0; i < offers.Count; i++)
+            {
+                int index = i;
+                TradeOffer offer = offers[i];
+                bool locked = offer.RequiredLevel > level;
+                var tile = Tile(offer.Item, offer.Count > 1 ? "x" + offer.Count : null, selectedOffer == i, locked);
+                tile.name = "offer-" + offer.Item.Id + (offer.IsBarter ? "-barter" : "");
+                tile.Add(locked ? UiKit.Text("Level " + offer.RequiredLevel, "trade-lock") : CostLine(ctx, offer, 1));
+                tile.RegisterCallback<ClickEvent>(e =>
+                {
+                    selectedOffer = index;
+                    quantity = 1;
+                    ctx.Host.Rebuild();
+                });
+                list.Add(tile);
+            }
+
+            if (offers.Count == 0)
+                list.Add(WindowParts.Hint("Nothing for sale yet."));
+
+            root.Add(list);
+
+            var side = UiKit.Div("trade-side");
+            if (selectedOffer < 0)
+            {
+                side.Add(UiKit.Text("Pick something to buy. What you buy goes straight into your storage.", "gv-hint"));
+            }
+            else
+            {
+                TradeOffer offer = offers[selectedOffer];
+                bool locked = offer.RequiredLevel > level;
+                int max = TradeService.MaxDeals(ctx.State, offer, level);
+                quantity = Mathf.Clamp(quantity, 1, Mathf.Max(1, max));
+                Details(side, offer.Item, ctx.State.Storage.CountOf(offer.Item));
+                side.Add(UiKit.Text(offer.IsBarter ? "You hand over" : "Price", "trade-label"));
+                side.Add(CostLine(ctx, offer, quantity));
+                if (offer.Count > 1)
+                    side.Add(UiKit.Text($"{offer.Count * quantity} pieces", "trade-label"));
+                side.Add(Stepper(ctx, max));
+
+                string label = locked ? "Locked" : max <= 0 ? Reason(ctx, offer, level) : "Buy";
+                var buy = UiKit.Btn(label, () => Buy(ctx, offer, level), "btn-primary", "btn-big");
+                buy.name = "trade-buy";
+                buy.SetEnabled(!locked && max > 0);
+                side.Add(buy);
+            }
+
+            root.Add(side);
+            body.Add(root);
+        }
+
+        void Buy(HubContext ctx, TradeOffer offer, int level)
+        {
+            TradeResult result = TradeService.BuyOffer(ctx.State, offer, quantity, level);
+            ctx.Toast(result == TradeResult.Ok ? $"Bought {offer.Item.DisplayName} x{offer.Count * quantity}, now in your storage" : TradeService.Describe(result));
+            quantity = 1;
+            ctx.Host.Rebuild();
+        }
+
+        static string Reason(HubContext ctx, TradeOffer offer, int level)
+        {
+            TradeResult why = TradeService.BuyOffer(ctx.State, offer, 1, level);
+            return why == TradeResult.NotEnoughCoins ? "Not enough coins" : why == TradeResult.NotEnoughItems ? "Goods missing" : why == TradeResult.StorageFull ? "Storage full" : "Buy";
+        }
+
+        // The price of the deals: coins and the goods that are handed over, red where something is missing.
+        static VisualElement CostLine(HubContext ctx, TradeOffer offer, int deals)
+        {
+            var line = UiKit.Div("trade-cost");
+            if (offer.Coins > 0 || !offer.IsBarter)
+                line.Add(WindowParts.Price(offer.Coins * deals, 0, ctx.State.Wallet.CanAfford(Currency.Coins, offer.Coins * deals)));
+
+            foreach (Ingredient pay in offer.Pay)
+            {
+                if (pay.item == null)
+                    continue;
+
+                int need = pay.count * deals;
+                var chip = UiKit.Div("trade-pay");
+                chip.EnableInClassList("short", ctx.State.Storage.CountOf(pay.item) < need);
+                chip.Add(UiKit.ItemIcon(pay.item, "trade-pay-icon"));
+                chip.Add(UiKit.Text("x" + need, "trade-pay-count"));
+                line.Add(chip);
+            }
+
+            return line;
+        }
+
+        // ----- Selling -----
+
+        public void BuildSell(VisualElement body, HubContext ctx, Dealer dealer)
+        {
+            var owned = new Dictionary<ItemDefinition, int>();
+            var order = new List<ItemDefinition>();
+            foreach (ItemStack stack in ctx.State.Storage.Snapshot())
+            {
+                if (!Dealers.Accepts(dealer, stack.Item))
+                    continue;
+
+                if (!owned.ContainsKey(stack.Item))
+                {
+                    owned[stack.Item] = 0;
+                    order.Add(stack.Item);
+                }
+
+                owned[stack.Item] += stack.Count;
+            }
+
+            order.Sort((a, b) => (b.SellValue * owned[b]).CompareTo(a.SellValue * owned[a]));
+            if (selectedSale != null && !owned.ContainsKey(selectedSale))
+                selectedSale = null;
+
+            var root = UiKit.Div("trade");
+            var list = TileList();
+            foreach (ItemDefinition item in order)
+            {
+                ItemDefinition picked = item;
+                var tile = Tile(item, "x" + owned[item], selectedSale == item, false);
+                tile.name = "sale-" + item.Id;
+                tile.Add(WindowParts.Price(item.SellValue));
+                tile.RegisterCallback<ClickEvent>(e =>
+                {
+                    selectedSale = picked;
+                    quantity = 1;
+                    ctx.Host.Rebuild();
+                });
+                list.Add(tile);
+            }
+
+            if (order.Count == 0)
+                list.Add(WindowParts.Hint($"Nothing in your storage that I buy. Bring me {Dealers.Describe(dealer.Buys)}."));
+            root.Add(list);
+
+            var side = UiKit.Div("trade-side");
+            int worth = Dealers.ValueOfAll(ctx.State, dealer);
+            side.Add(UiKit.Text($"Buys {Dealers.Describe(dealer.Buys)}", "trade-title"));
+            if (selectedSale == null)
+            {
+                side.Add(UiKit.Text(order.Count > 0 ? "Pick what you want to sell." : "", "gv-hint"));
+            }
+            else
+            {
+                int have = owned[selectedSale];
+                quantity = Mathf.Clamp(quantity, 1, have);
+                Details(side, selectedSale, have);
+                side.Add(UiKit.Text("You get", "trade-label"));
+                side.Add(WindowParts.Price(selectedSale.SellValue * quantity));
+                side.Add(Stepper(ctx, have));
+                var sell = UiKit.Btn("Sell", () =>
+                {
+                    Paid(ctx, Dealers.Sell(ctx.State, dealer, selectedSale, quantity));
+                    quantity = 1;
+                    ctx.Host.Rebuild();
+                }, "btn-primary", "btn-big");
+                sell.name = "trade-sell";
+                side.Add(sell);
+            }
+
+            if (worth > 0)
+            {
+                var all = UiKit.Btn($"Sell everything  ({worth} c)", () =>
+                {
+                    Paid(ctx, Dealers.SellAll(ctx.State, dealer));
+                    selectedSale = null;
+                    ctx.Host.Rebuild();
+                }, "btn-accent", "btn-small");
+                all.name = "sell-everything";
+                side.Add(all);
+            }
+
+            root.Add(side);
+            body.Add(root);
+        }
+
+        static void Paid(HubContext ctx, int coins)
+        {
+            if (coins > 0)
+                ctx.CoinBurst?.Invoke(coins);
+        }
+
+        // ----- Parts -----
+
+        static ScrollView TileList()
+        {
+            var list = new ScrollView(ScrollViewMode.Vertical) { name = "trade-list" };
+            list.AddToClassList("trade-list");
+            list.contentContainer.AddToClassList("trade-flow");
+            list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            list.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            list.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(list);
+            return list;
+        }
+
+        // One item of the grid: its picture in the rarity frame, name and count.
+        static VisualElement Tile(ItemDefinition item, string count, bool selected, bool locked)
+        {
+            var tile = UiKit.Div("trade-tile");
+            UiKit.Frame(tile, item.Rarity);
+            tile.EnableInClassList("selected", selected);
+            tile.EnableInClassList("locked", locked);
+            tile.Add(UiKit.ItemIcon(item, "trade-icon"));
+            if (count != null)
+                tile.Add(UiKit.Text(count, "trade-count"));
+            var name = UiKit.Text(item.DisplayName, "trade-name");
+            name.style.color = RarityColors.Get(item.Rarity);
+            tile.Add(name);
+            return tile;
+        }
+
+        static void Details(VisualElement side, ItemDefinition item, int owned)
+        {
+            side.Add(UiKit.ItemIcon(item, "trade-big-icon"));
+            var name = UiKit.Text(item.DisplayName, "trade-title");
+            name.style.color = RarityColors.Get(item.Rarity);
+            side.Add(name);
+            string stats = WindowParts.StatsText(item);
+            if (!string.IsNullOrEmpty(stats))
+                side.Add(UiKit.Text(stats, "gv-detail-sub"));
+            side.Add(UiKit.Text($"In your storage: {owned}", "trade-label"));
+        }
+
+        // minus, the number of deals, plus and the most that is possible
+        VisualElement Stepper(HubContext ctx, int max)
+        {
+            var row = UiKit.Div("trade-qty");
+            var minus = UiKit.Btn("-", () => { quantity = Mathf.Max(1, quantity - 1); ctx.Host.Rebuild(); }, "btn-small");
+            minus.name = "qty-minus";
+            minus.SetEnabled(quantity > 1);
+            var plus = UiKit.Btn("+", () => { quantity = Mathf.Min(Mathf.Max(1, max), quantity + 1); ctx.Host.Rebuild(); }, "btn-small");
+            plus.name = "qty-plus";
+            plus.SetEnabled(quantity < max);
+            var most = UiKit.Btn("Max", () => { quantity = Mathf.Max(1, max); ctx.Host.Rebuild(); }, "btn-small", "btn-accent");
+            most.name = "qty-max";
+            most.SetEnabled(quantity < max);
+            row.Add(minus);
+            row.Add(UiKit.Text(quantity.ToString(), "trade-qty-value"));
+            row.Add(plus);
+            row.Add(most);
+            return row;
+        }
+    }
+}

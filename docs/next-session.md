@@ -49,6 +49,12 @@ Händler (`Trading/Dealers.cs`, Shop > Trading): Quartermaster (Trader Post, kau
 - **Tutorial überspringen, Spielstand bleibt:** `Dustline > Skip Tutorial` (Haken) oder der zweite Haken am `FreshStartSwitch` auf dem Player (`EditorPrefs` `Dustline.SkipTutorial`, pro Rechner). Beim Laden zählen Tutorial, Ankunftsgeschichte und Camp-Führung als erledigt (`FreshStartSwitch.SkipTutorialIfAsked`, gerufen aus `GameSession`). „Komplett neu starten“ (`Dustline.FreshStart`) löscht weiter den Spielstand: für Fortschritt aus lassen. Am Mac sind beide gesetzt: Fresh aus, Skip an.
 - **Loot-Fenster:** Boden und Kisten zeigen nur die Zeilen, die sie brauchen (Inhalt + 1, mindestens 3, höchstens 6) und wachsen um eine Zeile, wenn etwas nicht passt (`OtherGrows`). Das Detailfeld sitzt in der kürzeren Spalte. Die Zellen sind dadurch etwa 15 % größer, Breite und Höhe sind fast ausgereizt.
 
+## Stand 19.12., Mac: Inventar-Layout, Händler im Tarkov-Stil
+
+- **Inventar-Fenster (`InventoryWindow`):** drei Spalten. Links die getragene Ausrüstung von oben nach unten (Waffe, Kopf, Körper, Füße, Rucksack), in der Mitte der Rucksack, rechts Boden, Kiste oder Storage. Der Rucksack zeigt immer 5 Spalten und scrollt in beide Richtungen (`DragScroll`), wenn er größer ist. Die Zellengröße hängt **nicht** von der Rucksackgröße ab (getestet mit dem 6x7-Hauler-Pack). Das Detailfeld sitzt unter dem Rucksack.
+- **Händler (`TradeView`, `TraderWindow`, `DealerWindow`):** Angebote als Kachelraster mit Preis, rechts Seitenfeld mit Mengenwahl (−, +, Max), Kaufen. Das Gekaufte landet direkt im Storage. Sell-Seite mit Raster und Menge. **Barter** ist vorbereitet: `TradeOffer` (Münzen und/oder Tauschware), `BarterDeal` im `TraderStock` (Feld `barters`), `TradeService.BuyOffer` und `MaxDeals` (mit Tests, `TradeOfferTests`). Es gibt noch keine Barter-Daten in den Assets. Die drei Spezialhändler kaufen nur, haben noch keine Waren (gleiche Oberfläche, wenn Waren dazukommen).
+- Listen für Grafiken: `Icon Dump/Anforderungen/ICON-LISTE.md` und Nachtrag in `UI-ANFORDERUNGEN.md` (nicht im Git).
+
 ## Später (angekündigt, jetzt noch nicht bauen)
 
 - Bauarbeiterhäuser: 2 kann man bauen, weitere kosten Kristalle.

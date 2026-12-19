@@ -17,10 +17,13 @@ namespace Dustline.UI
         const float DefaultCell = 92f;
         const float HeadHeight = 66f;
         const float DetailMin = 124f;    // the box under the backpack: hint, or the chosen item with its buttons
-        const float GearLabelHeight = 38f;
-        const float ColumnGaps = 80f;
+        const float GearFoot = 40f;      // the armor line under the worn gear
+        const float ColumnGaps = 24f;
+        const float PerColumn = 22f;     // margins around each column
         const int StashRows = 6;       // the stash grows sideways, so all of its height is on screen
-        const int StashColumns = 8;    // stash columns on screen
+        const int StashColumns = 7;    // stash columns on screen
+        // The backpack always shows this many columns, whatever its size: a bigger one scrolls instead of shrinking everything.
+        const int BackpackViewColumns = 5;
 
         readonly string title;
         readonly GridInventory mine;
@@ -56,7 +59,9 @@ namespace Dustline.UI
 
         GridInventory.Entry selected;
         EquipSlot selectedSlot;
-        VisualElement gearBox, leftColumn, rightColumn;
+        VisualElement gearColumn, leftColumn, rightColumn;
+        ScrollView backpackScroll;
+        int backpackRows = 3;
         float cell = DefaultCell;
         VisualElement viewport;
         ScrollView stashScroll;
@@ -110,6 +115,14 @@ namespace Dustline.UI
             var root = UiKit.Div("gv-root");
             var columns = UiKit.Div("gv-columns");
 
+            // what is worn: a column of its own, one slot under the other, as big as the cells
+            gearColumn = null;
+            if (Gear != null)
+            {
+                gearColumn = UiKit.Div("gv-gear");
+                columns.Add(gearColumn);
+            }
+
             var left = UiKit.Div("gv-column");
             leftColumn = left;
             var leftHead = UiKit.Div("gv-head");
@@ -121,14 +134,16 @@ namespace Dustline.UI
                 leftHead.Add(UiKit.Btn(PutAllLabel, PutAll, "btn-small"));
             left.Add(leftHead);
             mineGrid = CreateGrid(mine);
-            left.Add(mineGrid);
-            // under the backpack: what is worn, and the chosen item. This is where the screen had room to spare.
-            gearBox = null;
-            if (Gear != null)
-            {
-                gearBox = UiKit.Div("gv-gear");
-                left.Add(gearBox);
-            }
+            // the backpack has a fixed view and scrolls: a big one must not make the whole screen smaller
+            backpackScroll = new ScrollView(ScrollViewMode.VerticalAndHorizontal) { name = "backpack" };
+            backpackScroll.AddToClassList("gv-scroll");
+            backpackScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            backpackScroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            backpackScroll.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            backpackScroll.nestedInteractionKind = ScrollView.NestedInteractionKind.ForwardScrolling;
+            DragScroll.Enable(backpackScroll);
+            backpackScroll.Add(mineGrid);
+            left.Add(backpackScroll);
 
             detail = UiKit.Div("gv-detail");
             left.Add(detail);
@@ -189,11 +204,8 @@ namespace Dustline.UI
                 Repaint();
         }
 
-        // The box with the hint or the chosen item sits in the column that has room: under the gear on the left, or under the
-        // crate on the right when that one is the shorter.
-        bool DetailRight => OtherGrows && other.Height <= mine.Height + (Gear != null ? 1 : 0);
-
-        // Picks the biggest cell that shows both grids without scrolling. True if it changed.
+        // Picks the biggest cell that shows everything without the window scrolling. True if it changed.
+        // The size of the backpack does not count: it is a window onto the backpack that scrolls when the pack is bigger.
         bool Fit()
         {
             float width = viewport != null ? viewport.layout.width : float.NaN;
@@ -202,11 +214,14 @@ namespace Dustline.UI
             if (width > 0f && height > 0f)
             {
                 float room = height - HeadHeight - 14f;
-                int leftRows = mine.Height + (Gear != null ? 1 : 0);
-                float leftExtra = (DetailRight ? 0f : DetailMin) + (Gear != null ? GearLabelHeight + 12f : 0f);
-                float rightExtra = DetailRight ? DetailMin : 0f;
-                int columns = mine.Width + (OtherScrolls ? StashColumns : other.Width);
-                best = Mathf.Floor(Mathf.Min(MaxCell, (room - leftExtra) / leftRows, (room - rightExtra) / other.Height, (width - ColumnGaps) / columns));
+                int otherColumns = OtherScrolls ? StashColumns : other.Width;
+                int columns = (Gear != null ? 1 : 0) + BackpackViewColumns + otherColumns;
+                int panels = Gear != null ? 3 : 2;
+                float byGear = Gear != null ? (room - GearFoot) / 5f : MaxCell;
+                best = Mathf.Floor(Mathf.Min(MaxCell, byGear, room / other.Height, (width - ColumnGaps - panels * PerColumn) / columns));
+
+                // the rows of the backpack that fit above the box with the chosen item
+                backpackRows = Mathf.Clamp(Mathf.FloorToInt((room - DetailMin) / Mathf.Max(1f, best)), 2, Mathf.Max(2, mine.Height));
             }
 
             bool changed = !Mathf.Approximately(best, cell);
@@ -350,13 +365,13 @@ namespace Dustline.UI
                 selected = null;
 
             revealFill = null;
-            // the column is as wide as the backpack: the box under it must not push the grids apart
-            leftColumn.style.width = mine.Width * cell + 4;
+            // fixed view onto the backpack; the box under it takes the rest of the column
+            float viewWidth = BackpackViewColumns * cell + 4;
+            leftColumn.style.width = viewWidth;
+            backpackScroll.style.width = viewWidth;
+            backpackScroll.style.height = Mathf.Min(mine.Height, backpackRows) * cell + 4;
             if (!OtherScrolls)
                 rightColumn.style.width = other.Width * cell + 4;
-            VisualElement home = DetailRight ? rightColumn : leftColumn;
-            if (detail.parent != home)
-                home.Add(detail);
             PaintGear();
             Paint(mineGrid, mine, mine.Width);
             int columns = other.Width;
@@ -520,16 +535,15 @@ namespace Dustline.UI
 
         void PaintGear()
         {
-            if (gearBox == null)
+            if (gearColumn == null)
                 return;
 
-            gearBox.Clear();
-            var label = UiKit.Div("gv-gear-label");
-            label.Add(UiKit.Text("Wearing", "gv-gear-title"));
-            label.Add(UiKit.Text($"Armor {Mathf.RoundToInt(Gear.DamageReduction * 100f)}%", "gear-armor"));
-            gearBox.Add(label);
+            gearColumn.Clear();
+            gearColumn.style.width = cell + 8f;
+            var head = UiKit.Div("gv-head", "gv-gear-head");
+            head.Add(UiKit.Text("Wearing", "gv-gear-title"));
+            gearColumn.Add(head);
 
-            var row = UiKit.Div("gv-gear-row");
             float size = cell - 6f;
             foreach (EquipSlot slotKind in GearSlots)
             {
@@ -558,10 +572,10 @@ namespace Dustline.UI
                     });
                 }
 
-                row.Add(slot);
+                gearColumn.Add(slot);
             }
 
-            gearBox.Add(row);
+            gearColumn.Add(UiKit.Text($"Armor {Mathf.RoundToInt(Gear.DamageReduction * 100f)}%", "gear-armor"));
         }
 
         // the icon fills the slot
