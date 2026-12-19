@@ -3,60 +3,48 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
-## Auftrag vom 2026-12-18 (Abend)
+## Stand 19.12., nachts (PC)
 
-- [x] Haken am Player im Inspector: beim Play komplett neues Spiel (Spielstand weg), zum Testen
-- [ ] Tutorial-Texte, Pfeile, Ringe dürfen nirgends etwas überlappen (wirklich prüfen)
-- [ ] Shop (und andere Kartenlisten) seitlich scrollen wie Clash of Clans, nicht nach unten
-- [x] Raid-/Tutorial-Karte: außen dichter Wald (nur Baumkronen) plus unsichtbare Wand
-- [x] Kamera im Raid etwas näher
-- [x] Raider reagieren nicht, solange sie außerhalb des sichtbaren Bildes sind (Visiere mit mehr Sicht: später)
-- [ ] Craften dauert Zeit (9-mm-Standardmunition: 10 Stück in 10 Sekunden)
-- [ ] Mehr Waffen, gern auch Sci-Fi
+Alles geladen, committet und gepusht. Kompiliert fehlerfrei, EditMode-Tests 228/228.
 
-## Auftrag vom 19.12. (nachts, nach dem Spieltest), kommt nach dem obigen
+Erledigt: Spielstand-Haken am Player, Fenster ohne Runterscrollen (nur seitlich), Lager mit „dabei“-Anzeige, Verkaufs-Münzen, Schmiede mit Zeit/Sortieren/Abbrechen, Händler-Stufen mit Quests, neue Waffen, kleine eigene Gebäude, dezente Mara-Sätze, Raid-Hinweis weg, Ladebildschirm (immer 3 s, gemaltes Bild), Wald um die Karte, Kamera näher, Raider nur im Bild aktiv, größere Schrift (Bebas Neue), neue Knöpfe, Seltenheits-Rahmen, App-Icon.
 
-Fenster (gehört zum seitlichen Scrollen, gleich mit fixen):
-- [ ] Alle Fenster passen komplett auf den Bildschirm, nie nach unten scrollen, nur seitlich wischen (Schmiede, Skills, alle)
-- [ ] Lager: grauer Balken unten weg, Ansicht allgemein fixen
-- [ ] Fenster bauen sich nicht mehr sichtbar neu auf, wenn etwas fertig wird oder man ausrüstet (Schmiede, Ausrüstung)
+## Als Nächstes, in dieser Reihenfolge
 
-Neu:
-- [ ] Verkaufen: Münz-Animation und sauberes gelbes Aufblitzen
-- [ ] Schmiede sortierbar nach Stufe und Art
-- [ ] Aufträge in der Schmiede abbrechen können (Material zurück)
-- [ ] Lager, Rüstungsschmiede, Waffenschmiede kleiner und klar unterschiedlich (eigene Formen, nicht ähnlich)
-- [ ] Händler (später mehrere) mit Stufen und Kategorien zum Sortieren; jede Stufe bringt mehr und bessere Ware; Stufe braucht erledigte Quests und Gebäude-Level
-- [ ] In der Basis sehen, was man gerade dabei hat (auch im Inventar), aufgeräumt
-- [ ] Wiederkehrende Mara-Sätze (z. B. beim 2. Raid) klein und dezent, kein großer Textblock
-- [ ] Im Raid den Dauerhinweis („Loot what you can …“) weg
-- [ ] Sauberer Ladebildschirm für die kurzen Ladezeiten
+### 1. Kurz nachprüfen (nach dem Grafik-Umbau noch nicht angesehen)
+- [ ] Raid-HUD, Rucksack im Raid, Tutorial-Fenster: neue Knöpfe und Schrift, nichts überlappt
+- [ ] Shop, Look, Charakter, Skills, Tagesbonus, Einstellungen, Raid-Briefing
+- [ ] Schmiede und Händler nach der letzten Änderung (Beschreibung nicht mehr abgeschnitten)
+- [ ] Tutorial im Camp: Pfeile und Ringe im Bau-Modus überlappen nichts (alter Auftrag, nur zum Teil geprüft)
 
-## Später (von Orhan angekündigt, jetzt noch nicht bauen)
+### 2. C3: Ausrüstung im Raid bearbeiten (noch kein Code)
+Wunsch: im Rucksack neben dem Inventar das angelegte Gear sehen und ändern; gefundene größere Rucksäcke und Waffen direkt ausrüsten.
 
-- Gebäude upgraden. Dafür Bauarbeiterhäuser: 2 kann man bauen, weitere kosten Kristalle.
+Geplanter Weg:
+- `RaidManager` bekommt `Gear` (eigene `Equipment`-Kopie, beim ersten Zugriff aus dem Spielstand gefüllt). **Nicht** während des Raids `GameState.Equipment` ändern: `ResizeBackpack` würde Sachen aus dem gepackten Rucksack ins Lager legen und damit verdoppeln.
+- Neue reine Logik `RaidGear.Equip(gear, backpack, other, entry)` und `TakeOff(...)`: erst auf `GridInventory.Clone()` probieren (nichts darf verloren gehen), dann auf den echten Grids. Altes Teil in den Rucksack, sonst auf die andere Seite (Boden/Kiste). Rucksack-Wechsel über `Resize`, Überhang auf die andere Seite. Die andere Seite nie mit `CopyFrom` ersetzen (`ContainerLoot` hält Verweise auf die Einträge).
+- Waffenwechsel: `PlayerWeapon.Unload()`, Patronen zurück, neue Waffe lädt normal nach. Rüstung: `Health.DamageTakenMultiplier`. Aussehen: `PlayerAvatar` liest dann das Raid-Gear. `RaidHud` (Waffenname, Rüstung) ebenfalls.
+- `RaidManager.EndRaid`: Extraktion = zuerst `state.Backpack.TakeAll()`, dann Gear in den Spielstand, dann `kept` (Größe wie der Raid-Rucksack) zurück. Tod = mitgebrachtes Gear bleibt, Gefundenes ist weg, `state.Backpack` behält seine Größe (heute kommt die Größe per `CopyFrom` vom getragenen Grid).
+- `InventoryWindow`: Gear-Spalte links, Knopf „Equip“ bzw. „Take off“ (Waffe und Rucksack nur tauschen). Aufrufer: `RaidInventoryScreen` und `ContainerInteraction`.
+- Tests: Tausch ohne Verlust, kein Platz = nichts ändert sich, Tod und Extraktion.
+
+### 3. C2: Gebäude upgraden
+Viel Gold, dazu Voraussetzungen (Anzahl überlebter Raids, erledigte Quests; `Quest`/`QuestKind` aus `TraderRanks.cs` wiederverwenden). Sinnvolle Wirkung: mehr Lagerplatz, schnelleres Craften, höhere Stufen. Speichern in `SaveData`.
+
+## Später (angekündigt, jetzt noch nicht bauen)
+
+- Bauarbeiterhäuser: 2 kann man bauen, weitere kosten Kristalle.
 - Munitionsarten wie in Escape from Tarkov (grau = Standard, ungewöhnlich, selten: mehr Schaden).
 - Visiere, mit denen man weiter sieht.
 
-## Stand (19.12., Nacht)
+## Grafiken
 
-Geschrieben und committet, kompiliert fehlerfrei (außerhalb von Unity geprüft), aber **noch nicht in Unity geladen und nicht getestet** (Editor lief im Play-Modus, Auto-Refresh gesperrt). `.meta`-Dateien der neuen Assets entstehen erst beim Laden und müssen dann mit committet werden:
-Fenster ohne Runterscrollen, Lager mit „dabei“-Anzeige, Verkaufs-Münzen, Schmiede (Zeit, Sortieren, Abbrechen), Händler-Stufen, neue Waffen, Ladebildschirm, kleine Gebäude, Tragen-Leiste in der Basis, Raid-Hinweis entfernt.
-
-Nach dem Laden in dieser Reihenfolge:
-1. Sperre lösen: `AssetDatabase.AllowAutoRefresh(); AssetDatabase.Refresh();`, Kompilierfehler beheben.
-2. Menüs ausführen: `Dustline/Build Weapon Pack`, dann `Dustline/Build Camp Content`.
-3. EditMode-Tests, Screenshots aller Fenster, Überlappungen prüfen, committen, pushen.
-
-## Neu vom 19.12. nachts (nach dem Schmiede-Test: „passt jetzt definitiv")
-
-- [ ] C1 Schrift und Ressourcen-Anzeigen größer, weniger grauer Leerraum in Karten.
-- [ ] C2 Gebäude-Upgrades: viel Gold, dazu Voraussetzungen (z. B. Anzahl überlebter Raids, abgeschlossene Quests).
-- [ ] C3 Im Raid Ausrüstung bearbeiten: im Rucksack neben dem Inventar auch das angelegte Gear; gefundene größere Rucksäcke und Waffen direkt ausrüsten.
-- [ ] C4 Neue Icons aus Downloads (Seltenheits-Rahmen + roter Knopf) umbenennen und einbauen.
-- [ ] C5 Ladebildschirm immer 3 Sekunden mit sauberer Animation.
+- Neue Bilder legt Orhan in `Icon Dump/ErstellteIcons/` (nicht im Git). Namen nach `Icon Dump/Anforderungen/UI-ANFORDERUNGEN.md`. Eingebaut liegen sie verkleinert in `Assets/_Project/Resources/UI/`.
+- Noch ungenutzt: `logo.png` (das Ladebild hat das Logo schon) und `bg_menu.jpeg`.
 
 ## Wichtig beim Testen
 
-- Vor jedem Play-Test den Spielstand sichern und danach zurückspielen: `%USERPROFILE%\AppData\LocalLow\Otigo\Dustline\save.json` und `save.bak`.
-- Stolpersteine: siehe `session-notes.md`.
+- Der Haken „komplett neu starten“ steht in den `EditorPrefs` (`Dustline.FreshStart`, am PC an): er löscht den Spielstand bei jedem Play. Vor eigenen Play-Tests den Stand sichern (`%USERPROFILE%\AppData\LocalLow\Otigo\Dustline\save.json` und `save.bak`), Haken aus, danach zurückspielen und wieder an.
+- In `Boot.unity` ist die Komponente `FreshStartSwitch` derzeit deaktiviert (Stand aus Orhans Editor).
+- Play per Werkzeug nur mit „run in background“, sonst sind die Screenshots veraltet.
+- Weitere Stolpersteine: siehe `session-notes.md`.
