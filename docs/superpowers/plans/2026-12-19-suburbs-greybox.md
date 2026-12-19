@@ -821,22 +821,18 @@ using System.Linq;
 using Dustline.Core;
 using Dustline.Raid;
 using NUnit.Framework;
-using UnityEditor;
 
 namespace Dustline.Tests
 {
     public class RaidMapsTests
     {
         [Test]
-        public void Suburbs_IsPlayable_AndItsSceneIsInTheBuildSettings()
+        public void Suburbs_IsPlayable()
         {
             RaidMap map = RaidMaps.Get("suburbs");
             Assert.IsTrue(map.Available);
             Assert.AreEqual(SceneNames.RaidSuburbs, map.Scene);
             Assert.AreEqual("Raid_Suburbs", SceneNames.RaidSuburbs);
-
-            bool inBuild = EditorBuildSettings.scenes.Any(s => s.enabled && s.path.EndsWith("/Raid_Suburbs.unity"));
-            Assert.IsTrue(inBuild, "run Dustline > Build Suburbs (Greybox), it adds the scene to the build settings");
         }
 
         [Test]
@@ -882,7 +878,7 @@ Also change the class comment above `RaidMap` from "Only the first one exists as
 - [ ] **Step 4: Run tests**
 
 Run: `~/.unity/bin/unity recompile`, then the test run.
-Expected: `OnlyTheIndustrialZone_IsStillAnnounced` passes. `Suburbs_IsPlayable_AndItsSceneIsInTheBuildSettings` still **fails** on the build settings assertion until Task 5 has run. That is expected, do not skip it.
+Expected: both `RaidMapsTests` pass. (That the scene is in the build settings is tested in Task 5.)
 
 - [ ] **Step 5: Commit**
 
@@ -961,8 +957,10 @@ Create `Assets/_Project/Tests/EditMode/SuburbsSceneTests.cs`:
 
 ```csharp
 using System.IO;
+using System.Linq;
 using Dustline.Raid;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 
 namespace Dustline.Tests
@@ -970,6 +968,13 @@ namespace Dustline.Tests
     public class SuburbsSceneTests
     {
         const string ScenePath = "Assets/_Project/Scenes/Raid_Suburbs.unity";
+
+        [Test]
+        public void Greybox_SceneIsInTheBuildSettings()
+        {
+            Assert.IsTrue(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == ScenePath),
+                "run Dustline > Build Suburbs (Greybox), it adds the scene to the build settings");
+        }
 
         [Test]
         public void Greybox_EverythingIsReachableFromTheStart()
@@ -993,12 +998,11 @@ namespace Dustline.Tests
 }
 ```
 
-Add `using UnityEditor.SceneManagement;` is already present; `OpenSceneMode` lives in `UnityEditor.SceneManagement`, so no further using is needed.
 
 - [ ] **Step 3: Run to verify failure**
 
 Run: `~/.unity/bin/unity recompile`, then the test run.
-Expected: `Greybox_EverythingIsReachableFromTheStart` fails with "Raid_Suburbs.unity is missing".
+Expected: `Greybox_EverythingIsReachableFromTheStart` fails with "Raid_Suburbs.unity is missing" and `Greybox_SceneIsInTheBuildSettings` fails.
 
 - [ ] **Step 4: Write the builder**
 
@@ -1330,7 +1334,7 @@ Expected console: `Suburbs greybox built, everything reachable.` If a warning li
 - [ ] **Step 6: Run all tests**
 
 Run: the test run.
-Expected: all green, including `SuburbsSceneTests` and `RaidMapsTests.Suburbs_IsPlayable_AndItsSceneIsInTheBuildSettings`.
+Expected: all green, including both `SuburbsSceneTests`.
 
 - [ ] **Step 7: Commit**
 
