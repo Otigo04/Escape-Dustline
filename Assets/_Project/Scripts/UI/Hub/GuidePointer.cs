@@ -29,7 +29,7 @@ namespace Dustline.UI
         // Points at a button or any other element.
         public void PointAt(VisualElement target)
         {
-            if (target == null || parent == null || target.resolvedStyle.display == DisplayStyle.None || float.IsNaN(target.worldBound.width) || target.worldBound.width <= 0f)
+            if (target == null || parent == null || !IsShown(target))
             {
                 Hide();
                 return;
@@ -71,6 +71,27 @@ namespace Dustline.UI
             angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
             offset = direction.normalized * (Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f)) * 18f);
             Show(middle + direction * scale);
+            return true;
+        }
+
+        // False for a target that is not really on screen: hidden (itself or a parent), faded out, not laid out yet, or
+        // scrolled out of the visible part of a scroll view. Pointing at those drew the ring and arrow into empty space.
+        static bool IsShown(VisualElement target)
+        {
+            Rect box = target.worldBound;
+            if (float.IsNaN(box.width) || float.IsNaN(box.x) || box.width <= 1f || box.height <= 1f || target.panel == null)
+                return false;
+
+            for (VisualElement e = target; e != null; e = e.parent)
+            {
+                IResolvedStyle style = e.resolvedStyle;
+                if (style.display == DisplayStyle.None || style.visibility == Visibility.Hidden || style.opacity < 0.05f)
+                    return false;
+
+                if (e != target && e is ScrollView scroll && !scroll.contentViewport.worldBound.Contains(box.center))
+                    return false;
+            }
+
             return true;
         }
 

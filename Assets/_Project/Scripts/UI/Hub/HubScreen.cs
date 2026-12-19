@@ -331,7 +331,7 @@ namespace Dustline.UI
             bar.Add(MenuButton("ui_gear", "Gear", () => OpenWindow(new EquipmentWindow())));
             bar.Add(MenuButton("ui_look", "Look", () => OpenWindow(new CharacterWindow())));
             bar.Add(MenuButton("raid_kills", "Character", () => OpenWindow(new ProfileWindow())));
-            shopButton = MenuButton("ui_build", "Shop", () => OpenShop(ShopTab.Buildings));
+            shopButton = MenuButton("ui_build", "Shop", () => OpenShop(null));
             bar.Add(shopButton);
             hud.Add(bar);
         }
@@ -446,7 +446,7 @@ namespace Dustline.UI
 
         // ----- Shop -----
 
-        void OpenShop(ShopTab tab) => OpenWindow(new ShopWindow(placeables, StartPlacing, EditCamp, OpenCrate, tab));
+        void OpenShop(ShopTab? tab) => OpenWindow(new ShopWindow(placeables, StartPlacing, EditCamp, OpenCrate, tab));
 
         void StartPlacing(BaseBuilding.PlaceableDefinition definition)
         {

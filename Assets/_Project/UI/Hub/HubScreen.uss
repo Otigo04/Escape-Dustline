@@ -838,8 +838,8 @@
 .need-icon { width: 46px; height: 46px; }
 .deal { flex-direction: row; align-items: center; justify-content: center; }
 .deal .price { margin-right: 16px; }
-.job { min-height: 84px; padding: 4px 14px; }
-.job-icon { width: 60px; height: 60px; }
+.job { min-height: 120px; padding: 4px 14px; }
+.job-icon { width: 104px; height: 104px; margin-right: 12px; }
 .jobs { margin-bottom: 4px; }
 .locker .item-card-icon { width: 92px; height: 92px; }
 .slot-row.compact .slot { min-height: 210px; }
@@ -864,10 +864,21 @@
 .locker .item-card { width: 300px; }
 .locker .item-card-icon { width: 80px; height: 80px; }
 .slot-row { margin-bottom: 6px; }
-.slot-row.compact .slot { min-height: 190px; padding: 8px 10px; }
+.slot-row.compact .slot { min-height: 236px; padding: 8px 10px; }
 .slot-row.compact .slot.frame { padding: 14px 16px; }
-.slot-row.compact .slot-icon { width: 76px; height: 76px; }
+.slot-row.compact .slot-icon { width: 128px; height: 128px; margin: 0; }
 .slot-row.compact .slot-sub { display: none; }
 .stat { padding: 0 18px; }
 .gear-panel { flex-shrink: 0; width: 436px; }
 .inv-carousel { flex-shrink: 1; min-width: 0; }
+
+/* Shop: category tiles */
+.cat-row { flex-direction: row; justify-content: center; align-items: stretch; min-height: 520px; padding-bottom: 20px; }
+.cat-tile { flex-grow: 1; flex-basis: 0; max-width: 420px; margin: 0 12px; padding: 22px 16px; align-items: center; justify-content: space-between; background-color: rgba(255, 255, 255, 0.08); border-width: 4px; border-color: rgb(255, 204, 90); border-radius: 26px; }
+.cat-tile:hover { background-color: rgba(255, 204, 90, 0.18); scale: 1.02 1.02; }
+.cat-tile:active { background-color: rgba(255, 204, 90, 0.3); }
+.cat-icon { width: 240px; height: 240px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.cat-name { font-size: 56px; -unity-font-style: bold; color: rgb(255, 214, 120); -unity-text-align: middle-center; }
+.cat-about { min-height: 72px; font-size: 28px; color: rgb(200, 205, 222); white-space: normal; -unity-text-align: middle-center; }
+.cat-count { font-size: 30px; color: rgb(150, 220, 150); -unity-font-style: bold; margin-top: 8px; }
+.shop-back { margin: 0 24px 0 0; }

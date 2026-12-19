@@ -16,7 +16,7 @@ namespace Dustline.UI
         Crates
     }
 
-    // The shop: everything that can be built, sorted by kind, and the crates that are bought with crystals.
+    // The shop, as in Clash of Clans: first the categories as big tiles, then the things of the picked category.
     // Picking an object closes the shop and shows its preview on the plot; it is paid when the player confirms the spot.
     public class ShopWindow : HubWindow
     {
@@ -24,9 +24,10 @@ namespace Dustline.UI
         readonly Action<PlaceableDefinition> place;
         readonly Action editCamp;
         readonly Action<CrateType> openCrate;
-        ShopTab tab;
+        // null = the overview with the category tiles
+        ShopTab? tab;
 
-        public ShopWindow(PlaceableCatalog catalog, Action<PlaceableDefinition> place, Action editCamp, Action<CrateType> openCrate, ShopTab tab = ShopTab.Buildings)
+        public ShopWindow(PlaceableCatalog catalog, Action<PlaceableDefinition> place, Action editCamp, Action<CrateType> openCrate, ShopTab? tab = null)
         {
             this.catalog = catalog;
             this.place = place;
@@ -40,15 +41,23 @@ namespace Dustline.UI
 
         public override void Build(VisualElement body)
         {
+            if (tab == null)
+                BuildOverview(body);
+            else
+                BuildCategory(body, tab.Value);
+        }
+
+        VisualElement Head(string heading, bool back)
+        {
             var head = UiKit.Div("shop-head");
-            head.Add(UiKit.Text("SHOP", "shop-heading"));
-            foreach (ShopTab t in Enum.GetValues(typeof(ShopTab)))
+            if (back)
             {
-                ShopTab value = t;
-                var button = UiKit.Btn(value.ToString(), () => { tab = value; Ctx.Host.Rebuild(); }, "tab");
-                button.EnableInClassList("selected", value == tab);
+                var button = UiKit.Btn("Shop", () => { tab = null; Ctx.Host.Rebuild(); }, "btn-small", "shop-back");
+                button.name = "shop-back";
                 head.Add(button);
             }
+
+            head.Add(UiKit.Text(heading, "shop-heading"));
 
             var money = UiKit.Div("shop-money");
             money.Add(UiKit.Icon(UiKit.UiIcon("ui_coin"), "price-icon"));
@@ -56,10 +65,82 @@ namespace Dustline.UI
             money.Add(UiKit.Icon(UiKit.UiIcon("ui_crystal"), "price-icon"));
             money.Add(UiKit.Text(Ctx.State.Wallet.Crystals.ToString(), "price-value", "crystals"));
             head.Add(money);
-            body.Add(head);
+            return head;
+        }
 
-            var grid = DragScroll.Carousel("shop-" + tab + "-row");
-            switch (tab)
+        // The categories, big and tappable.
+        void BuildOverview(VisualElement body)
+        {
+            body.Add(Head("SHOP", false));
+
+            var row = UiKit.Div("cat-row");
+            foreach (ShopTab t in Enum.GetValues(typeof(ShopTab)))
+            {
+                ShopTab value = t;
+                var tile = new Button(() => { tab = value; Ctx.Host.Rebuild(); }) { name = "cat-" + value };
+                tile.AddToClassList("cat-tile");
+                tile.Add(UiKit.Icon(Resources.Load<Sprite>("Icons/" + TileIcon(value)), "cat-icon"));
+                tile.Add(UiKit.Text(TileName(value), "cat-name"));
+                tile.Add(UiKit.Text(TileAbout(value), "cat-about"));
+                tile.Add(UiKit.Text(Count(value) + " things", "cat-count"));
+                row.Add(tile);
+            }
+
+            body.Add(row);
+        }
+
+        static string TileName(ShopTab value) => value == ShopTab.Crates ? "Crates" : value.ToString();
+
+        static string TileIcon(ShopTab value)
+        {
+            switch (value)
+            {
+                case ShopTab.Buildings: return "bld_weapon_forge";
+                case ShopTab.Defense: return "deco_sandbags";
+                case ShopTab.Decorations: return "deco_campfire";
+                default: return "crate_raider";
+            }
+        }
+
+        static string TileAbout(ShopTab value)
+        {
+            switch (value)
+            {
+                case ShopTab.Buildings: return "Forges, storage and stalls for your camp";
+                case ShopTab.Defense: return "Walls and cover";
+                case ShopTab.Decorations: return "Make the camp feel like home";
+                default: return "Outfits and more, bought with crystals";
+            }
+        }
+
+        int Count(ShopTab value)
+        {
+            int n = 0;
+            switch (value)
+            {
+                case ShopTab.Buildings:
+                    foreach (BuildingDefinition b in catalog.Buildings)
+                        n += b != null ? 1 : 0;
+                    break;
+                case ShopTab.Defense:
+                case ShopTab.Decorations:
+                    foreach (DecorationDefinition d in catalog.Decorations)
+                        n += d != null && d.Defense == (value == ShopTab.Defense) ? 1 : 0;
+                    break;
+                default:
+                    n = Crates.All.Length;
+                    break;
+            }
+
+            return n;
+        }
+
+        void BuildCategory(VisualElement body, ShopTab current)
+        {
+            body.Add(Head(TileName(current).ToUpperInvariant(), true));
+
+            var grid = DragScroll.Carousel("shop-" + current + "-row");
+            switch (current)
             {
                 case ShopTab.Buildings:
                     var buildings = new List<BuildingDefinition>();
@@ -75,7 +156,7 @@ namespace Dustline.UI
                 case ShopTab.Defense:
                 case ShopTab.Decorations:
                     foreach (DecorationDefinition d in catalog.Decorations)
-                        if (d != null && d.Defense == (tab == ShopTab.Defense))
+                        if (d != null && d.Defense == (current == ShopTab.Defense))
                             grid.Add(Card(d, "deco_" + d.Id, $"{d.Width}x{d.Depth} cells"));
                     break;
 
@@ -87,7 +168,7 @@ namespace Dustline.UI
 
             body.Add(grid);
 
-            if (tab != ShopTab.Crates)
+            if (current != ShopTab.Crates)
             {
                 var row = UiKit.Div("story-row");
                 row.Add(UiKit.Btn("Move things around", editCamp, "btn-small"));
