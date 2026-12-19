@@ -129,7 +129,8 @@ namespace Dustline.Profile
             Look.hat = Validate(Look.hat, CosmeticSlot.Hat, "");
             Look.top = Validate(Look.top, CosmeticSlot.Top, defaults.top);
             Look.pants = Validate(Look.pants, CosmeticSlot.Pants, defaults.pants);
-            Look.backpack = Validate(Look.backpack, CosmeticSlot.Backpack, "");
+            // backpacks are gear now, an old cosmetic one is dropped
+            Look.backpack = "";
         }
 
         string Validate(string id, CosmeticSlot slot, string fallback)

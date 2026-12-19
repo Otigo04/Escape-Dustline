@@ -6,10 +6,10 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // Change the look: hair, hat, top, pants, backpack, skin and hair color, with a live 3D preview.
+    // Change the look: hair, hat, top, pants, skin and hair color, with a live 3D preview. Backpacks are gear, not looks.
     public class CharacterWindow : HubWindow
     {
-        enum Tab { Hair, Hat, Top, Pants, Backpack, Skin }
+        enum Tab { Hair, Hat, Top, Pants, Skin }
 
         readonly string speaker;
         readonly string speech;
@@ -94,8 +94,7 @@ namespace Dustline.UI
                 case Tab.Hair: return CosmeticSlot.Hair;
                 case Tab.Hat: return CosmeticSlot.Hat;
                 case Tab.Top: return CosmeticSlot.Top;
-                case Tab.Pants: return CosmeticSlot.Pants;
-                default: return CosmeticSlot.Backpack;
+                default: return CosmeticSlot.Pants;
             }
         }
 
@@ -103,7 +102,7 @@ namespace Dustline.UI
         {
             Wardrobe wardrobe = Ctx.State.Wardrobe;
 
-            if (slot == CosmeticSlot.Hair || slot == CosmeticSlot.Hat || slot == CosmeticSlot.Backpack)
+            if (slot == CosmeticSlot.Hair || slot == CosmeticSlot.Hat)
             {
                 bool none = string.IsNullOrEmpty(wardrobe.WornId(slot));
                 var card = UiKit.Div("card");

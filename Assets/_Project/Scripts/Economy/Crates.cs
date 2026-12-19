@@ -107,7 +107,7 @@ namespace Dustline.Economy
                 {
                     I("electronics", 10, 20, Rarity.Rare, 14), I("medkit", 4, 6, Rarity.Rare, 12), I("adrenaline", 2, 4, Rarity.Rare, 10),
                     I("ammo_rifle", 90, 180, Rarity.Rare, 10), C(500, 1200, Rarity.Rare, 10), I("hunting_rifle", 1, 1, Rarity.Epic, 12),
-                    I("gold_ring", 2, 4, Rarity.Epic, 10), K("hat_goggles", Rarity.Epic, 8), K("backpack_scout", Rarity.Epic, 8),
+                    I("gold_ring", 2, 4, Rarity.Epic, 10), K("hat_goggles", Rarity.Epic, 8), K("hat_cowboy", Rarity.Epic, 8),
                     I("dustline_ar", 1, 1, Rarity.Legendary, 6), K("top_gold", Rarity.Legendary, 5), C(2500, 4000, Rarity.Legendary, 3)
                 }
             },
@@ -146,7 +146,7 @@ namespace Dustline.Economy
                     I("metal", 8, 16, Rarity.Common, 10), I("cloth", 8, 16, Rarity.Common, 10), C(60, 140, Rarity.Common, 6),
                     I("raider_helmet", 1, 1, Rarity.Uncommon, 9), I("runner_boots", 1, 1, Rarity.Uncommon, 9), I("pack_scout", 1, 1, Rarity.Uncommon, 7),
                     I("plate_carrier", 1, 1, Rarity.Rare, 9), I("riot_helmet", 1, 1, Rarity.Rare, 8), I("heavy_boots", 1, 1, Rarity.Rare, 8),
-                    I("pack_big", 1, 1, Rarity.Rare, 6), I("warlord_plate", 1, 1, Rarity.Epic, 5), K("backpack_scout", Rarity.Epic, 3),
+                    I("pack_big", 1, 1, Rarity.Rare, 6), I("warlord_plate", 1, 1, Rarity.Epic, 5), K("hat_helmet", Rarity.Epic, 3),
                     K("top_gold", Rarity.Legendary, 1), C(3000, 5000, Rarity.Legendary, 1.5f)
                 }
             },
@@ -160,7 +160,7 @@ namespace Dustline.Economy
                     K("hat_beanie", Rarity.Uncommon, 10), K("hair_bun", Rarity.Uncommon, 8), K("top_red", Rarity.Uncommon, 9), K("top_blue", Rarity.Uncommon, 9),
                     K("pants_camo", Rarity.Uncommon, 7), D("campfire", Rarity.Uncommon, 6), D("bench", Rarity.Uncommon, 6),
                     K("hair_mohawk", Rarity.Rare, 8), K("hat_cowboy", Rarity.Rare, 8), K("top_black", Rarity.Rare, 8), D("lamp", Rarity.Rare, 5),
-                    K("hat_goggles", Rarity.Epic, 6), K("hat_helmet", Rarity.Epic, 6), K("backpack_scout", Rarity.Epic, 5),
+                    K("hat_goggles", Rarity.Epic, 6), K("hat_helmet", Rarity.Epic, 6), K("hair_long", Rarity.Epic, 5),
                     K("top_gold", Rarity.Legendary, 3)
                 }
             },

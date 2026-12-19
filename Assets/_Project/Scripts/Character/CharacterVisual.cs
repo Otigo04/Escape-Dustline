@@ -250,16 +250,17 @@ namespace Dustline.Characters
             CosmeticDefinition hat = Lookup(catalog, look.hat);
             CosmeticDefinition top = Lookup(catalog, look.top);
             CosmeticDefinition pants = Lookup(catalog, look.pants);
-            CosmeticDefinition pack = Lookup(catalog, look.backpack);
 
             foreach (var pair in parts)
                 pair.Value.SetActive(false);
-            Show(hair); Show(hat);
+            // hair that would poke through the hat stays hidden under it
+            if (!HairHiddenBy(hair, hat))
+                Show(hair);
+            Show(hat);
+            // a backpack is only seen when one is worn as gear (no cosmetic one)
             bool carried = !string.IsNullOrEmpty(gearPack) && parts.ContainsKey(gearPack);
             if (carried)
                 parts[gearPack].SetActive(true);
-            else
-                Show(pack);
             foreach (string extra in extras)
                 if (parts.TryGetValue(extra, out GameObject extraPart))
                     extraPart.SetActive(true);
@@ -283,7 +284,6 @@ namespace Dustline.Characters
                         case "Mat_Acc1":
                             if (IsUnder(r.transform, "Hat_") && hat != null) tint = hat.Color;
                             else if (IsUnder(r.transform, "Backpack_") && carried) tint = gearPackColor;
-                            else if (IsUnder(r.transform, "Backpack_") && pack != null) tint = pack.Color;
                             break;
                     }
 
@@ -294,6 +294,24 @@ namespace Dustline.Characters
 
             // keep damage flashes in step with the new colors
             GetComponentInParent<Dustline.Combat.HitFlash>()?.Refresh();
+        }
+
+        // Which hair does not fit under which hat: the spikes of the mohawk and the bun stick out of every hat, the closed
+        // hats (helmet, beanie) leave no room for any hair but the long one hanging out behind. Goggles sit on the forehead
+        // and leave the hair alone.
+        public static bool HairHiddenBy(CosmeticDefinition hair, CosmeticDefinition hat)
+        {
+            if (hair == null || hat == null || string.IsNullOrEmpty(hair.ModelName) || string.IsNullOrEmpty(hat.ModelName))
+                return false;
+
+            string h = hair.ModelName, t = hat.ModelName;
+            if (t == "Hat_Goggles")
+                return false;
+
+            if (h == "Hair_Mohawk" || h == "Hair_Bun")
+                return true;
+
+            return (t == "Hat_Helmet" || t == "Hat_Beanie") && h != "Hair_Long";
         }
 
         // Extra clothes and props for NPCs ("Extra_Beard", "Extra_Apron" ...). They stay on through Apply().

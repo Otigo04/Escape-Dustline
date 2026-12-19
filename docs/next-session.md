@@ -63,6 +63,12 @@ Händler (`Trading/Dealers.cs`, Shop > Trading): Quartermaster (Trader Post, kau
 - **Raid-Auswahl:** `RaidWindow` ist ein Vollbild „Select Raid“ (`RaidMaps.cs`): drei Karten, nur Valeria Village ist spielbar, die anderen zeigen „Coming soon“. Hintergrund `Resources/UI/bg_raid_select` und Kartenbilder `UI/map_<id>`, solange sie fehlen, steht das Ladebild abgedunkelt da.
 - **Keine Soundeffekte:** neu kommt keiner dazu (Wunsch von Orhan). Die synthetisierten Kampfgeräusche aus früheren Sessions sind noch drin; nachfragen, ob sie raus sollen.
 
+## Stand 19.12., Mac (spät): Look und Profilkarte
+
+- **Haare und Hüte:** `CharacterVisual.HairHiddenBy`: Irokese und Dutt werden unter jedem Hut ausgeblendet (außer Brille), unter Helm und Mütze auch Short und Buzz. Long bleibt (hängt hinten heraus). Sechs Kombinationen im Look-Fenster angesehen.
+- **Rucksack im Look:** der Reiter ist weg, der Charakter trägt nur den Rucksack aus dem Gear (auch in der Vorschau). Kosmetische Rucksäcke gibt es nicht mehr, alte Looks werden bereinigt, die Crates geben dafür andere Kosmetik.
+- **Profilkarte oben links:** nur Name und Level in einer kleinen Pille, der Erfahrungsbalken steht nur im Character-Fenster.
+
 ## Später (angekündigt, jetzt noch nicht bauen)
 
 - Bauarbeiterhäuser: 2 kann man bauen, weitere kosten Kristalle.

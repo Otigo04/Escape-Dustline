@@ -1,4 +1,5 @@
 using Dustline.Characters;
+using Dustline.Loot;
 using Dustline.Profile;
 using Dustline.Save;
 using UnityEngine;
@@ -49,6 +50,9 @@ namespace Dustline.UI
         // Applies the current look and weapon.
         public void Refresh()
         {
+            // only a backpack that is worn as gear is seen on the character
+            ItemDefinition pack = state.Equipment.Get(EquipSlot.Backpack);
+            visual.SetGearPack(pack != null ? pack.WornModel : null, pack != null ? pack.WornColor : Color.white);
             visual.Apply(state.Wardrobe.Look, catalog);
             var weapon = state.Equipment.WeaponItem;
             visual.SetWeapon(weapon != null ? weapon.WorldModel : null);

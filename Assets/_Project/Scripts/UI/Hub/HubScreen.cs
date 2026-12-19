@@ -57,7 +57,6 @@ namespace Dustline.UI
 
         Label levelNumber;
         Label playerName;
-        VisualElement xpFill;
         Label coinsValue;
         Label crystalsValue;
         readonly Dictionary<string, Label> materialLabels = new Dictionary<string, Label>();
@@ -259,10 +258,7 @@ namespace Dustline.UI
             var info = UiKit.Div("profile-text");
             playerName = UiKit.Text("Survivor", "profile-name");
             info.Add(playerName);
-            var track = UiKit.Div("bar-track", "xp-track");
-            xpFill = UiKit.Div("bar-fill", "xp");
-            track.Add(xpFill);
-            info.Add(track);
+            // name and level only, as in Clash of Clans: the experience bar is on the Character screen
             profile.Add(info);
             profile.RegisterCallback<ClickEvent>(e => OpenWindow(new ProfileWindow()));
             hud.Add(profile);
@@ -661,7 +657,6 @@ namespace Dustline.UI
             PlayerProfile profile = state.Profile;
             playerName.text = profile.Name;
             levelNumber.text = profile.Level.ToString();
-            xpFill.style.width = Length.Percent(profile.Progress * 100f);
             shownLevel = profile.Level;
 
             RefreshCarried();
