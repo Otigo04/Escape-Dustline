@@ -16,7 +16,8 @@ namespace Dustline.UI
         const float HeadHeight = 66f;
         const float SideWidth = 340f;
         const float ColumnGaps = 80f;
-        const int VisibleRows = 6;   // stash rows on screen
+        const int StashRows = 6;       // the stash grows sideways, so all of its height is on screen
+        const int StashColumns = 8;    // stash columns on screen
 
         readonly string title;
         readonly GridInventory mine;
@@ -28,7 +29,7 @@ namespace Dustline.UI
         // Set for containers and bodies: items show up one by one.
         public ContainerLoot Loot;
         public bool Pauses = true;
-        // Right side scrolls and grows (the stash).
+        // Right side is swiped sideways and grows (the stash).
         public bool OtherScrolls;
         public string TakeAllLabel = "Take all";
         public string PutAllLabel;
@@ -117,12 +118,10 @@ namespace Dustline.UI
             stashScroll = null;
             if (OtherScrolls)
             {
-                var scroll = stashScroll = new ScrollView(ScrollViewMode.Vertical);
-                scroll.AddToClassList("gv-scroll");
-                scroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
-                scroll.Add(otherGrid);
-                DragScroll.Enable(scroll);
-                right.Add(scroll);
+                stashScroll = DragScroll.Carousel("stash");
+                stashScroll.AddToClassList("gv-scroll");
+                stashScroll.Add(otherGrid);
+                right.Add(stashScroll);
             }
             else
             {
@@ -158,15 +157,18 @@ namespace Dustline.UI
             float best = DefaultCell;
             if (width > 0f && height > 0f)
             {
-                int rows = OtherScrolls ? Mathf.Max(mine.Height, VisibleRows) : Mathf.Max(mine.Height, other.Height);
-                int columns = mine.Width + other.Width;
+                int rows = Mathf.Max(mine.Height, other.Height);
+                int columns = mine.Width + (OtherScrolls ? StashColumns : other.Width);
                 best = Mathf.Floor(Mathf.Min(MaxCell, (height - HeadHeight - 8f) / rows, (width - SideWidth - ColumnGaps) / columns));
             }
 
             bool changed = !Mathf.Approximately(best, cell);
             cell = best;
             if (stashScroll != null)
-                stashScroll.style.height = cell * VisibleRows + 4;
+            {
+                stashScroll.style.width = cell * StashColumns + 4;
+                stashScroll.style.height = cell * other.Height + 4;
+            }
             return changed;
         }
 
@@ -275,31 +277,31 @@ namespace Dustline.UI
                 selected = null;
 
             revealFill = null;
-            Paint(mineGrid, mine, mine.Height);
-            int rows = other.Height;
+            Paint(mineGrid, mine, mine.Width);
+            int columns = other.Width;
             if (OtherScrolls)
             {
-                // the stash shows its content and a few free rows
+                // the stash shows its content and a few free columns
                 int used = 0;
                 foreach (GridInventory.Entry e in other.Entries)
-                    used = Mathf.Max(used, e.Y + e.Height);
-                rows = Mathf.Min(other.Height, Mathf.Max(VisibleRows, used + 3));
+                    used = Mathf.Max(used, e.X + e.Width);
+                columns = Mathf.Min(other.Width, Mathf.Max(StashColumns, used + 3));
             }
 
-            Paint(otherGrid, other, rows);
+            Paint(otherGrid, other, columns);
             mineInfo.text = $"{mine.UsedCells} / {mine.Capacity}";
             PaintDetail();
         }
 
-        void Paint(VisualElement element, GridInventory grid, int rows)
+        void Paint(VisualElement element, GridInventory grid, int columns)
         {
             element.Clear();
-            element.style.width = grid.Width * cell + 4;
-            element.style.height = rows * cell + 4;
+            element.style.width = columns * cell + 4;
+            element.style.height = grid.Height * cell + 4;
 
-            for (int y = 0; y < rows; y++)
+            for (int y = 0; y < grid.Height; y++)
             {
-                for (int x = 0; x < grid.Width; x++)
+                for (int x = 0; x < columns; x++)
                 {
                     var back = UiKit.Div("gv-cell");
                     back.pickingMode = PickingMode.Ignore;
@@ -447,7 +449,7 @@ namespace Dustline.UI
         public static InventoryWindow Loadout(HubContext ctx)
         {
             var state = ctx.State;
-            var stash = new GridInventory(8, 130);
+            var stash = new GridInventory(174, StashRows) { FillColumns = true };
             foreach (ItemStack stack in state.Storage.Snapshot())
                 stash.Add(stack.Item, stack.Count);
 

@@ -37,6 +37,9 @@ namespace Dustline.Loot
         public int Width { get; private set; }
         public int Height { get; private set; }
 
+        // Looks for room column by column instead of row by row: for grids that are swiped sideways.
+        public bool FillColumns { get; set; }
+
         // Number of cells.
         public int Capacity => Width * Height;
 
@@ -103,10 +106,17 @@ namespace Dustline.Loot
                 if (rotated && item.Width == item.Height)
                     break;
 
-                for (y = 0; y < Height; y++)
-                    for (x = 0; x < Width; x++)
+                int lines = FillColumns ? Width : Height, cells = FillColumns ? Height : Width;
+                for (int line = 0; line < lines; line++)
+                {
+                    for (int cell = 0; cell < cells; cell++)
+                    {
+                        x = FillColumns ? line : cell;
+                        y = FillColumns ? cell : line;
                         if (Fits(item, x, y, rotated))
                             return true;
+                    }
+                }
             }
 
             x = y = 0;
@@ -420,7 +430,7 @@ namespace Dustline.Loot
 
         public GridInventory Clone()
         {
-            var copy = new GridInventory(Width, Height);
+            var copy = new GridInventory(Width, Height) { FillColumns = FillColumns };
             foreach (Entry e in entries)
                 copy.entries.Add(new Entry { Item = e.Item, Count = e.Count, X = e.X, Y = e.Y, Rotated = e.Rotated, Hidden = e.Hidden });
             return copy;

@@ -38,7 +38,7 @@ namespace Dustline.UI
             foreach (Kind value in System.Enum.GetValues(typeof(Kind)))
             {
                 Kind wanted = value;
-                var tab = UiKit.Btn(wanted.ToString(), () => { kind = wanted; Ctx.Host.Rebuild(); }, "tab");
+                var tab = UiKit.Btn(wanted.ToString(), () => { kind = wanted; Ctx.Host.Rebuild(); }, "tab", "plain");
                 tab.EnableInClassList("selected", wanted == kind);
                 tabs.Add(tab);
             }

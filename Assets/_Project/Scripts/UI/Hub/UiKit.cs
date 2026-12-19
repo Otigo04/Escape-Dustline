@@ -42,7 +42,7 @@ namespace Dustline.UI
         {
             string t = text.Trim().ToLowerInvariant();
             foreach (var (label, icon) in ButtonIcons)
-                if (t == label || (label.Length > 3 && t.StartsWith(label)))
+                if (t == label || (label.Length > 3 && t.StartsWith(label)) || (label == "buy" && t.StartsWith("buy ")))
                     return icon;
             return null;
         }
@@ -55,7 +55,8 @@ namespace Dustline.UI
                 if (!string.IsNullOrEmpty(c))
                     b.AddToClassList(c);
 
-            string iconName = ButtonIconFor(text);
+            // "plain" buttons stay without a picture, so a row of tabs looks the same
+            string iconName = b.ClassListContains("plain") ? null : ButtonIconFor(text);
             Sprite sprite = iconName != null ? Resources.Load<Sprite>("Icons/" + iconName) : null;
             if (sprite != null)
             {

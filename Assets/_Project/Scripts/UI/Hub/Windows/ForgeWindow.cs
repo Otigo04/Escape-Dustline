@@ -75,7 +75,7 @@ namespace Dustline.UI
                 if (wanted != Kind.All && !list.Exists(r => KindOf(r.Output) == wanted))
                     continue;
 
-                var tab = UiKit.Btn(wanted.ToString(), () => { kind = wanted; Ctx.Host.Rebuild(); }, "tab");
+                var tab = UiKit.Btn(wanted.ToString(), () => { kind = wanted; Ctx.Host.Rebuild(); }, "tab", "plain");
                 tab.EnableInClassList("selected", wanted == kind);
                 tabs.Add(tab);
             }

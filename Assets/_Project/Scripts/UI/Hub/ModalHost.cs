@@ -289,6 +289,8 @@ namespace Dustline.UI
             content.Query<ScrollView>(className: "carousel").ForEach(row => rows[row.name] = row.scrollOffset);
             content.Clear();
             current.Build(content);
+            // rows find their height a frame later
+            content.schedule.Execute(Fit).StartingIn(60);
             content.Query<ScrollView>(className: "carousel").ForEach(row =>
             {
                 if (!rows.TryGetValue(row.name, out Vector2 offset))
@@ -310,6 +312,10 @@ namespace Dustline.UI
         {
             float room = body.layout.height;
             float needed = content.layout.height;
+            // a row of cards can stick out of the page it sits in: the lowest edge counts
+            foreach (VisualElement child in content.Children())
+                if (child.resolvedStyle.position == Position.Relative)
+                    needed = Mathf.Max(needed, child.layout.yMax);
             if (room <= 0f || needed <= 0f || float.IsNaN(room) || float.IsNaN(needed))
                 return;
 

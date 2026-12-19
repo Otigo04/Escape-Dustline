@@ -141,7 +141,7 @@
 .joystick-knob { position: absolute; left: 60px; top: 60px; width: 100px; height: 100px; }
 
 /* --- Toasts and banner --- */
-.toasts { position: absolute; left: 0; right: 0; top: 130px; align-items: center; }
+.toasts { position: absolute; left: 0; right: 0; top: 236px; align-items: center; }
 .toast {
     margin-top: 10px; padding: 12px 34px; border-radius: 30px;
     background-color: rgba(24, 27, 38, 0.95); border-width: 2px; border-color: rgb(236, 150, 52);
@@ -713,7 +713,7 @@
 
 /* ===== Money coming in ===== */
 .effects { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.coin-flash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(255, 214, 70, 0.32); transition-property: opacity; transition-duration: 0.4s; }
+.coin-flash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(255, 232, 110, 0.28); border-width: 16px; border-color: rgb(255, 214, 51); transition-property: opacity; transition-duration: 0.4s; }
 .coin-flash.gone { opacity: 0; }
 .coin-counter { position: absolute; top: 60px; left: 50%; translate: -50% 0; flex-direction: row; align-items: center; padding: 8px 30px; border-radius: 36px; border-width: 4px; border-color: rgb(255, 212, 51); background-color: rgba(24, 27, 38, 0.96); transition-property: opacity, scale; transition-duration: 0.3s; }
 .coin-counter.gone { opacity: 0; }
@@ -741,3 +741,8 @@
 .post-side .btn { margin: 6px 0 0 0; }
 .item-card.locked { opacity: 0.45; }
 .tag-locked { font-size: 24px; -unity-font-style: bold; color: rgb(20, 14, 4); background-color: rgb(236, 150, 52); border-radius: 12px; padding: 4px 18px; }
+
+/* tabs keep their height without a picture and stay in one line next to the sort button */
+.tab { min-height: 66px; }
+.inv-bar { flex-shrink: 0; margin-top: 4px; }
+.inv-bar .tabs { flex-wrap: nowrap; flex-shrink: 0; }

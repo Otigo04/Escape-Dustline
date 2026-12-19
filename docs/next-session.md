@@ -48,6 +48,14 @@ Nach dem Laden in dieser Reihenfolge:
 2. Menüs ausführen: `Dustline/Build Weapon Pack`, dann `Dustline/Build Camp Content`.
 3. EditMode-Tests, Screenshots aller Fenster, Überlappungen prüfen, committen, pushen.
 
+## Neu vom 19.12. nachts (nach dem Schmiede-Test: „passt jetzt definitiv")
+
+- [ ] C1 Schrift und Ressourcen-Anzeigen größer, weniger grauer Leerraum in Karten.
+- [ ] C2 Gebäude-Upgrades: viel Gold, dazu Voraussetzungen (z. B. Anzahl überlebter Raids, abgeschlossene Quests).
+- [ ] C3 Im Raid Ausrüstung bearbeiten: im Rucksack neben dem Inventar auch das angelegte Gear; gefundene größere Rucksäcke und Waffen direkt ausrüsten.
+- [ ] C4 Neue Icons aus Downloads (Seltenheits-Rahmen + roter Knopf) umbenennen und einbauen.
+- [ ] C5 Ladebildschirm immer 3 Sekunden mit sauberer Animation.
+
 ## Wichtig beim Testen
 
 - Vor jedem Play-Test den Spielstand sichern und danach zurückspielen: `%USERPROFILE%\AppData\LocalLow\Otigo\Dustline\save.json` und `save.bak`.

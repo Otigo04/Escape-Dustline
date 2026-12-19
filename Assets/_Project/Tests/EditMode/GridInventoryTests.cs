@@ -14,6 +14,19 @@ namespace Dustline.Tests
             ItemDefinition.CreateRuntime(name, category, Rarity.Common, stack, id: name, size: new Vector2Int(w, h), ammoType: ammo);
 
         [Test]
+        public void FillColumns_FillsDownFirst_SoAStashGrowsSideways()
+        {
+            var grid = new GridInventory(10, 2) { FillColumns = true };
+            ItemDefinition item = Item("Scrap");
+            grid.Add(item, 3);
+
+            Assert.IsNotNull(grid.EntryAt(0, 1));
+            Assert.IsNotNull(grid.EntryAt(1, 0));
+            Assert.IsNull(grid.EntryAt(1, 1));
+            Assert.IsTrue(grid.Clone().FillColumns);
+        }
+
+        [Test]
         public void Items_TakeTheirCells_AndCannotOverlap()
         {
             var grid = new GridInventory(4, 3);
