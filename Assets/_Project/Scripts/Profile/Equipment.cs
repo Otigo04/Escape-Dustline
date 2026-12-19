@@ -45,7 +45,7 @@ namespace Dustline.Profile
         public IEnumerable<KeyValuePair<EquipSlot, ItemDefinition>> All => slots;
 
         // Moves one piece from storage into its slot. A piece that was worn there goes back into storage.
-        public EquipResult Equip(ItemDefinition item, Inventory storage)
+        public EquipResult Equip(ItemDefinition item, GridInventory storage)
         {
             if (item == null || !item.IsEquipment)
                 return EquipResult.NotEquipment;
@@ -57,9 +57,7 @@ namespace Dustline.Profile
             if (previous != null)
             {
                 // The new piece frees a slot first, so test with it removed.
-                var scratch = new Inventory(storage.Capacity);
-                foreach (ItemStack stack in storage.Snapshot())
-                    scratch.Add(stack.Item, stack.Count);
+                GridInventory scratch = storage.Clone();
                 scratch.Remove(item, 1);
                 if (!scratch.CanFit(previous, 1))
                     return EquipResult.StorageFull;
@@ -74,7 +72,7 @@ namespace Dustline.Profile
             return EquipResult.Ok;
         }
 
-        public EquipResult Unequip(EquipSlot slot, Inventory storage)
+        public EquipResult Unequip(EquipSlot slot, GridInventory storage)
         {
             ItemDefinition item = Get(slot);
             if (item == null)

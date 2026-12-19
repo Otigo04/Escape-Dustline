@@ -88,9 +88,7 @@ namespace Dustline.Crafting
             if (job.IsReady(now))
                 return CraftResult.NotReady;
 
-            var scratch = new Inventory(state.Storage.Capacity);
-            foreach (ItemStack stack in state.Storage.Snapshot())
-                scratch.Add(stack.Item, stack.Count);
+            GridInventory scratch = state.Storage.Clone();
             foreach (Ingredient ingredient in recipe.Ingredients)
             {
                 if (!scratch.CanFit(ingredient.item, ingredient.count))
@@ -137,10 +135,7 @@ namespace Dustline.Crafting
         static bool FitsAfterTakingIngredients(GameState state, CraftingRecipe recipe)
         {
             // Rebuild a scratch inventory with the same content, take the ingredients, test the result.
-            var scratch = new Inventory(state.Storage.Capacity);
-            foreach (ItemStack stack in state.Storage.Snapshot())
-                scratch.Add(stack.Item, stack.Count);
-
+            GridInventory scratch = state.Storage.Clone();
             foreach (Ingredient ingredient in recipe.Ingredients)
                 scratch.Remove(ingredient.item, ingredient.count);
 

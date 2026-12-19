@@ -38,6 +38,12 @@ Händler (`Trading/Dealers.cs`, Shop > Trading): Quartermaster (Trader Post, kau
 - Preise: Weapon und Armor Dealer 120, Scrap Dealer 80 Münzen. Zahlen sind geschätzt.
 - Offen von Orhans Liste: der Satz „ebenfalls kann man soweit ich getestet habe im raid.“ war abgeschnitten.
 
+## Stand 19.12., Mac: Storage als Raster, Cheat-Modus
+
+- **Storage ist jetzt ein `GridInventory`** (24 x 6 Zellen, wächst seitlich wie der Stash, `FillColumns`). Items haben ihren Platz und liegen so im Spielstand (`SaveData.stash`; ältere Saves mit `storage`-Stapeln werden weiter gelesen und finden selbst Platz). `StorageWindow` ist jetzt ein `InventoryWindow` auf dem echten Raster: Rucksack und „Wearing“-Reihe links, Storage rechts mit „Sort“, Belegung `x / 144`. Anlegen und Ablegen von Rüstung geht dort über `RaidGear` wie im Raid. Das alte Fenster mit Liste und Filtern ist weg, `Inventory` (Stapel-Slots) gibt es nur noch in den Tests.
+- Raid-Fenster: der Verschieben-Knopf heißt „Drop“ / „Pick up“ (Boden) und „Put in“ / „Take“ (Kisten). Worn Rüstung: „Take off“, dann „Drop“. Waffe und Rucksack werden nur getauscht, nicht abgelegt.
+- **Cheat-Modus (provisorisch):** In Editor und Development-Builds gibt es ein Objekt „Cheat Mode“ in der Hierarchie (`Core/CheatMode.cs`). Im Play Mode auswählen, im Inspector „Give Gems“ und „Give Coins“ (Menge einstellbar). Nicht in Release-Builds.
+
 ## Später (angekündigt, jetzt noch nicht bauen)
 
 - Bauarbeiterhäuser: 2 kann man bauen, weitere kosten Kristalle.

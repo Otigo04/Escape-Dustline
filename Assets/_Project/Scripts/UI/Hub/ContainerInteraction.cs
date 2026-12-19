@@ -258,6 +258,8 @@ namespace Dustline.UI
                 Loot = container.Loot,
                 Health = health,
                 Gear = manager.Gear,
+                MoveToOtherLabel = "Put in",
+                MoveToMineLabel = "Take",
                 Equip = entry => manager.EquipGear(entry, container.Loot.Grid),
                 TakeOff = slot => manager.TakeOffGear(slot, container.Loot.Grid),
                 Pauses = false,

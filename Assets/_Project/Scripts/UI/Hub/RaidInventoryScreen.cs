@@ -126,6 +126,8 @@ namespace Dustline.UI
             {
                 Health = health,
                 Gear = manager.Gear,
+                MoveToOtherLabel = "Drop",
+                MoveToMineLabel = "Pick up",
                 Equip = entry => manager.EquipGear(entry, ground),
                 TakeOff = slot => manager.TakeOffGear(slot, ground),
                 Closed = () => GroundLoot.Scatter(ground, player),

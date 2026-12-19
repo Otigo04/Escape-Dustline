@@ -297,5 +297,43 @@ namespace Dustline.Tests
                 Object.DestroyImmediate(crate);
             }
         }
+
+        // ----- The storage is a grid -----
+
+        [Test]
+        public void StorageGrid_KeepsThePlaceOfItsItems_ThroughASave()
+        {
+            ItemDefinition rifle = ItemDefinition.CreateRuntime("Rifle", ItemCategory.Equipment, Rarity.Common, 1, id: "rifle", size: new Vector2Int(3, 1));
+            ItemDefinition scrap = ItemDefinition.CreateRuntime("Scrap", ItemCategory.Material, Rarity.Common, 20, id: "scrap");
+            ItemCatalog catalog = ItemCatalog.CreateRuntime(rifle, scrap);
+            var state = GameState.CreateNew();
+            state.Storage.Place(rifle, 1, 7, 3, false);
+            state.Storage.Place(scrap, 12, 15, 0, false);
+
+            GameState loaded = GameState.FromSaveData(state.ToSaveData(), catalog);
+
+            Assert.AreEqual(2, loaded.Storage.UsedSlots);
+            Assert.AreSame(rifle, loaded.Storage.EntryAt(8, 3).Item);
+            Assert.AreEqual(7, loaded.Storage.EntryAt(8, 3).X);
+            Assert.AreEqual(12, loaded.Storage.EntryAt(15, 0).Count);
+            Object.DestroyImmediate(catalog);
+            Object.DestroyImmediate(rifle);
+            Object.DestroyImmediate(scrap);
+        }
+
+        [Test]
+        public void StorageGrid_LoadsAnOlderSaveThatOnlyKnewStacks()
+        {
+            ItemDefinition scrap = ItemDefinition.CreateRuntime("Scrap", ItemCategory.Material, Rarity.Common, 20, id: "scrap");
+            ItemCatalog catalog = ItemCatalog.CreateRuntime(scrap);
+            SaveData data = SaveData.CreateEmpty();
+            data.storage.Add(new SavedStack { itemId = "scrap", count = 35 });
+
+            GameState loaded = GameState.FromSaveData(data, catalog);
+
+            Assert.AreEqual(35, loaded.Storage.CountOf(scrap));
+            Object.DestroyImmediate(catalog);
+            Object.DestroyImmediate(scrap);
+        }
     }
 }

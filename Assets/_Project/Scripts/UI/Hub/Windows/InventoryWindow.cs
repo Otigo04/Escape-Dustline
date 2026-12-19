@@ -35,6 +35,11 @@ namespace Dustline.UI
         // Right side is swiped sideways and grows (the stash).
         public bool OtherScrolls;
         public string TakeAllLabel = "Take all";
+        // The storage can be sorted: big things first, then by kind.
+        public bool CanSortOther;
+        // The word on the move button, by the side the item is on (drop in the raid, store at home).
+        public string MoveToOtherLabel = "Move";
+        public string MoveToMineLabel = "Move";
         public string PutAllLabel;
         // After something moved (the stash view writes itself back here).
         public Action Moved;
@@ -53,7 +58,7 @@ namespace Dustline.UI
         VisualElement viewport;
         ScrollView stashScroll;
         VisualElement mineGrid, otherGrid, detail, revealFill;
-        Label mineInfo;
+        Label mineInfo, otherInfo;
 
         public InventoryWindow(string title, GridInventory mine, GridInventory other, string otherTitle)
         {
@@ -129,6 +134,18 @@ namespace Dustline.UI
             var right = UiKit.Div("gv-column");
             var rightHead = UiKit.Div("gv-head");
             rightHead.Add(UiKit.Text(otherTitle, "gv-title"));
+            otherInfo = UiKit.Text("", "gv-info");
+            // the sort button follows the count and stays clear of the close button on the right
+            otherInfo.style.flexGrow = 0f;
+            if (OtherScrolls)
+                rightHead.Add(otherInfo);
+            if (CanSortOther)
+            {
+                Button sort = UiKit.Btn("Sort", SortOther, "btn-small");
+                sort.name = "sort-other";
+                rightHead.Add(sort);
+            }
+
             if (TakeAllLabel != null)
             {
                 Button takeAll = UiKit.Btn(TakeAllLabel, TakeAll, "btn-small", "btn-accent");
@@ -316,6 +333,7 @@ namespace Dustline.UI
 
             Paint(otherGrid, other, columns);
             mineInfo.text = $"{mine.UsedCells} / {mine.Capacity}";
+            otherInfo.text = $"{other.UsedCells} / {other.Capacity}";
             PaintDetail();
         }
 
@@ -433,7 +451,7 @@ namespace Dustline.UI
 
             if (item.Width != item.Height)
                 buttons.Add(UiKit.Btn("Rotate", Rotate, "btn-small"));
-            buttons.Add(UiKit.Btn("Move", () =>
+            buttons.Add(UiKit.Btn(inMine ? MoveToOtherLabel : MoveToMineLabel, () =>
             {
                 GridInventory source = selected != null ? GridOf(selected) : null;
                 if (source != null)
@@ -561,6 +579,30 @@ namespace Dustline.UI
             }
         }
 
+        // Packs the right side again: big things first, then by kind, rarity and name. Stacks that fit together merge.
+        void SortOther()
+        {
+            List<ItemStack> stacks = other.TakeAll();
+            stacks.Sort((a, b) =>
+            {
+                int byArea = (b.Item.Width * b.Item.Height).CompareTo(a.Item.Width * a.Item.Height);
+                if (byArea != 0)
+                    return byArea;
+                int byKind = a.Item.Category.CompareTo(b.Item.Category);
+                if (byKind != 0)
+                    return byKind;
+                int byRarity = b.Item.Rarity.CompareTo(a.Item.Rarity);
+                return byRarity != 0 ? byRarity : string.Compare(a.Item.DisplayName, b.Item.DisplayName, System.StringComparison.Ordinal);
+            });
+
+            foreach (ItemStack stack in stacks)
+                other.Add(stack.Item, stack.Count);
+
+            selected = null;
+            Moved?.Invoke();
+            Repaint();
+        }
+
         void Rotate()
         {
             GridInventory source = selected != null ? GridOf(selected) : null;
@@ -594,32 +636,7 @@ namespace Dustline.UI
             Repaint();
         }
 
-        // The packing screen at home: backpack left, stash right. Changes are written back to the storage at once.
-        public static InventoryWindow Loadout(HubContext ctx)
-        {
-            var state = ctx.State;
-            var stash = new GridInventory(174, StashRows) { FillColumns = true };
-            foreach (ItemStack stack in state.Storage.Snapshot())
-                stash.Add(stack.Item, stack.Count);
-
-            var window = new InventoryWindow("Pack your backpack", state.Backpack, stash, "Stash")
-            {
-                Pauses = false,
-                OtherScrolls = true,
-                TakeAllLabel = null,
-                PutAllLabel = "Store loot",
-            };
-            window.Moved = () =>
-            {
-                foreach (ItemStack left in state.Storage.ReplaceAll(stash.Snapshot()))
-                {
-                    // the stash is full: it comes back into the backpack
-                    stash.Remove(left.Item, left.Count);
-                    state.Backpack.Add(left.Item, left.Count);
-                    ctx.Toast("Stash is full");
-                }
-            };
-            return window;
-        }
+        // The packing screen at home is the storage window: backpack, worn gear and storage on one screen.
+        public static InventoryWindow Loadout(HubContext ctx) => new StorageWindow(ctx);
     }
 }

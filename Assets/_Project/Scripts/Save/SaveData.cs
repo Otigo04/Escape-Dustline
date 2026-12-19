@@ -16,7 +16,10 @@ namespace Dustline.Save
 
         public int coins;
         public int crystals;
+        // older saves: stacks without a place. New saves write stash.
         public List<SavedStack> storage = new List<SavedStack>();
+        // the storage grid with the place of every item
+        public List<SavedCell> stash = new List<SavedCell>();
 
         // Base layout. Added after version 1 shipped to testers; a file without them just gets the start layout.
         public List<BaseBuilding.PlacedObject> placed = new List<BaseBuilding.PlacedObject>();

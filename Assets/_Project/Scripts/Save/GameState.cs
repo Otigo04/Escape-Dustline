@@ -14,7 +14,10 @@ namespace Dustline.Save
         // Placeholder values until balancing (docs/base-plan.md).
         public const int StartCoins = 200;
         public const int StartCrystals = 20;
-        public const int StorageCapacity = 100;
+        // The storage is a grid like the backpack, as in Tarkov: it grows sideways, six cells high, so 144 cells in all.
+        public const int StorageColumns = 24;
+        public const int StorageRows = 6;
+        public const int StorageCapacity = StorageColumns * StorageRows;
         public const string StartWeaponId = "scrap_pistol";
         public const int LoadoutVersion = 1;
 
@@ -34,7 +37,7 @@ namespace Dustline.Save
         public GameState(int coins, int crystals, BaseLayout layout = null, CosmeticCatalog cosmetics = null)
         {
             Wallet = new Wallet(coins, crystals);
-            Storage = new Inventory(StorageCapacity);
+            Storage = new GridInventory(StorageColumns, StorageRows) { FillColumns = true };
             Layout = layout ?? new BaseLayout(PlaceableCatalog.DefaultPlotWidth, PlaceableCatalog.DefaultPlotDepth, new EmptyCatalog());
 
             Profile = new PlayerProfile();
@@ -61,7 +64,7 @@ namespace Dustline.Save
         public Wallet Wallet { get; }
 
         // The storage in the base (GDD: Storage building).
-        public Inventory Storage { get; }
+        public GridInventory Storage { get; }
 
         // Buildings and decorations on the base plot.
         public BaseLayout Layout { get; }
@@ -142,10 +145,7 @@ namespace Dustline.Save
         public bool CanSwitchBackpack(ItemDefinition next)
         {
             Vector2Int size = Loadout.SizeFor(next);
-            var scratch = new Inventory(Storage.Capacity);
-            foreach (ItemStack stack in Storage.Snapshot())
-                scratch.Add(stack.Item, stack.Count);
-
+            GridInventory scratch = Storage.Clone();
             foreach (ItemStack stack in Backpack.Clone().Resize(size.x, size.y))
                 if (scratch.Add(stack.Item, stack.Count) > 0)
                     return false;
@@ -223,8 +223,8 @@ namespace Dustline.Save
             data.coins = Wallet.Coins;
             data.crystals = Wallet.Crystals;
 
-            foreach (ItemStack stack in Storage.Snapshot())
-                data.storage.Add(new SavedStack { itemId = stack.Item.Id, count = stack.Count });
+            foreach (GridInventory.Entry e in Storage.Entries)
+                data.stash.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated });
 
             foreach (PlacedObject placed in Layout.Objects)
             {
@@ -297,6 +297,27 @@ namespace Dustline.Save
 
             var state = new GameState(data.coins, data.crystals, layout, cosmetics);
 
+            // the storage grid keeps the places of its items
+            foreach (SavedCell saved in data.stash)
+            {
+                if (saved == null || saved.count <= 0)
+                    continue;
+
+                if (items == null || !items.TryGet(saved.itemId, out ItemDefinition item))
+                {
+                    problems?.Add($"Unknown item '{saved.itemId}' x{saved.count} was skipped.");
+                    continue;
+                }
+
+                if (state.Storage.Place(item, saved.count, saved.x, saved.y, saved.rotated) == null)
+                {
+                    int left = state.Storage.Add(item, saved.count);
+                    if (left > 0)
+                        problems?.Add($"Storage is full, {left} of '{saved.itemId}' did not fit.");
+                }
+            }
+
+            // older saves only knew stacks: they find their place on their own
             foreach (SavedStack saved in data.storage)
             {
                 if (saved == null || saved.count <= 0)

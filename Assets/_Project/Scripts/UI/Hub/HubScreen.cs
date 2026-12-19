@@ -327,7 +327,7 @@ namespace Dustline.UI
             hud.Add(interactButton);
 
             var bar = UiKit.Div("menu-bar");
-            bar.Add(MenuButton("ui_storage", "Inventory", () => OpenWindow(new StorageWindow())));
+            bar.Add(MenuButton("ui_storage", "Inventory", () => OpenWindow(new StorageWindow(ctx))));
             bar.Add(MenuButton("ui_gear", "Gear", () => OpenWindow(new EquipmentWindow())));
             bar.Add(MenuButton("ui_look", "Look", () => OpenWindow(new CharacterWindow())));
             bar.Add(MenuButton("raid_kills", "Character", () => OpenWindow(new ProfileWindow())));
@@ -518,7 +518,7 @@ namespace Dustline.UI
 
             switch (target.Place)
             {
-                case HubPlace.Storage: OpenWindow(new StorageWindow()); break;
+                case HubPlace.Storage: OpenWindow(new StorageWindow(ctx)); break;
                 case HubPlace.WeaponForge: OpenWindow(new ForgeWindow(Workshop.WeaponForge, recipes)); break;
                 case HubPlace.ArmorForge: OpenWindow(new ForgeWindow(Workshop.ArmorForge, recipes)); break;
                 case HubPlace.Container: OpenWindow(new EquipmentWindow()); break;

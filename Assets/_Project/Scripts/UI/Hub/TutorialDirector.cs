@@ -165,6 +165,10 @@ namespace Dustline.UI
                 return;
             }
 
+            // the screen is gone while the scene is torn down
+            if (screen == null || screen.Modal == null)
+                return;
+
             Gather();
             TutorialStep next = TutorialScript.Next(step, facts);
             if (next != step)
