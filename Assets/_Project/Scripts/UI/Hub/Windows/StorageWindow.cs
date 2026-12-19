@@ -191,7 +191,7 @@ namespace Dustline.UI
             grid.Add(slot);
         }
 
-        static string SlotIconName(EquipSlot slot)
+        internal static string SlotIconName(EquipSlot slot)
         {
             switch (slot)
             {

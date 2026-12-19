@@ -257,6 +257,9 @@ namespace Dustline.UI
             {
                 Loot = container.Loot,
                 Health = health,
+                Gear = manager.Gear,
+                Equip = entry => manager.EquipGear(entry, container.Loot.Grid),
+                TakeOff = slot => manager.TakeOffGear(slot, container.Loot.Grid),
                 Pauses = false,
             };
             screen.Modal.Open(window);

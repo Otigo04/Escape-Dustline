@@ -493,6 +493,10 @@
 .gv-root { flex-direction: row; align-items: flex-start; justify-content: center; }
 .gv-columns { flex-direction: row; justify-content: center; align-items: flex-start; flex-grow: 1; }
 .gv-column { margin: 0 18px; align-items: flex-start; }
+.gv-gear { margin: 0 6px 0 18px; align-items: center; width: 130px; flex-shrink: 0; }
+.gv-gear .gv-title { font-size: 26px; margin: 0 0 6px 0; height: 52px; -unity-text-align: middle-center; }
+.inv-slot.gear.raid-gear { width: 104px; height: 104px; margin: 4px; }
+.gv-gear .gear-armor { font-size: 24px; margin-top: 4px; }
 .gv-head { flex-direction: row; align-items: center; height: 58px; margin-bottom: 8px; align-self: stretch; }
 .gv-head-icon { width: 50px; height: 50px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; }
 .gv-title { font-size: 34px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 18px; }

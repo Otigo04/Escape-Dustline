@@ -43,6 +43,27 @@ namespace Dustline.Raid
 
         public event Action<RaidResult> Ended;
 
+        Equipment gear;
+
+        // What the player wears in this raid: a copy of the saved equipment. The save is not touched while the raid runs,
+        // because a new backpack would push the packed items into storage and so duplicate them. Extraction writes it back.
+        public Equipment Gear
+        {
+            get
+            {
+                if (gear == null)
+                {
+                    gear = new Equipment();
+                    gear.CopyFrom(GameSession.Current.Equipment);
+                }
+
+                return gear;
+            }
+        }
+
+        // The gear that counts right now: the raid's copy during a raid, the saved one everywhere else.
+        public static Equipment Worn => Instance != null ? Instance.Gear : GameSession.Current?.Equipment;
+
         // For code and tests that build the manager at runtime.
         public void Configure(Health playerHealth, PlayerInventory inventory)
         {
@@ -80,7 +101,7 @@ namespace Dustline.Raid
             GameState state = GameSession.Current;
             playerInventory.Inventory.CopyFrom(state.Backpack);
 
-            WeaponDefinition weapon = state.Equipment.Weapon;
+            WeaponDefinition weapon = Gear.Weapon;
             if (weapon == null && player != null && player.TryGetComponent(out PlayerWeapon carried))
                 weapon = carried.Weapon;
             if (weapon == null || weapon.AmmoType == AmmoType.None || playerInventory.Inventory.CountAmmo(weapon.AmmoType) > 0)
@@ -132,6 +153,49 @@ namespace Dustline.Raid
         }
 
         public void Extract() => EndRaid(RaidState.Extracted);
+
+        // Puts on a piece from the backpack or from the other side (ground, container). The old piece takes its place.
+        public RaidGearResult EquipGear(GridInventory.Entry entry, GridInventory other)
+        {
+            if (State != RaidState.Running || playerInventory == null || entry == null)
+                return RaidGearResult.NotEquipment;
+
+            EquipSlot slot = entry.Item != null ? entry.Item.EquipSlot : EquipSlot.None;
+            GridInventory pack = playerInventory.Inventory;
+            RaidGearResult result = RaidGear.Equip(Gear, pack, other, entry);
+            if (result == RaidGearResult.Ok)
+                ApplyGear(slot, pack, other);
+            return result;
+        }
+
+        public RaidGearResult TakeOffGear(EquipSlot slot, GridInventory other)
+        {
+            if (State != RaidState.Running || playerInventory == null)
+                return RaidGearResult.NotRemovable;
+
+            GridInventory pack = playerInventory.Inventory;
+            RaidGearResult result = RaidGear.TakeOff(Gear, pack, other, slot);
+            if (result == RaidGearResult.Ok)
+                ApplyGear(slot, pack, other);
+            return result;
+        }
+
+        // The player object follows the gear: armor lowers the damage, a new weapon gives its rounds back and loads.
+        void ApplyGear(EquipSlot slot, GridInventory pack, GridInventory other)
+        {
+            if (player == null)
+                return;
+
+            player.DamageTakenMultiplier = 1f - Gear.DamageReduction;
+
+            if (slot == EquipSlot.Weapon && player.TryGetComponent(out PlayerWeapon weapon))
+            {
+                // the loaded rounds go back into the backpack, else to the other side (the weapon left a place free there)
+                ItemStack rounds = weapon.ChangeWeapon(Gear.Weapon);
+                if (!rounds.IsEmpty && pack.Add(rounds.Item, rounds.Count) > 0)
+                    other.Add(rounds.Item, rounds.Count);
+            }
+        }
 
         // Ends the raid once. Later calls are ignored.
         public void EndRaid(RaidState outcome)
@@ -185,11 +249,21 @@ namespace Dustline.Raid
                         state.Storage.Add(rounds.Item, left);
                 }
 
+                // The gear worn at the end is the saved gear now. Everything packed is in kept already and the size of the
+                // backpack follows the gear, so the old content is cleared first (it would be put into storage a second time).
+                if (gear != null)
+                {
+                    state.Backpack.TakeAll();
+                    state.Equipment.CopyFrom(gear);
+                }
+
                 state.Stats.extractions++;
             }
             else
             {
+                // what was brought in stays, so the backpack keeps the size of the saved gear
                 kept.TakeAll();
+                kept.Resize(state.Backpack.Width, state.Backpack.Height);
                 state.Stats.deaths++;
             }
 

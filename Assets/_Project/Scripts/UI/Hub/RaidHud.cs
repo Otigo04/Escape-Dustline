@@ -143,7 +143,8 @@ namespace Dustline.UI
             inventory.NoRoom += OnNoRoom;
             manager.Ended += ShowResult;
 
-            healthDisplay.SetArmor(GameSession.Current.Equipment.DamageReduction);
+            manager.Gear.Changed += RefreshArmor;
+            RefreshArmor();
             RefreshHealth(health);
             if (manager.Result != null)
                 ShowResult(manager.Result);
@@ -164,6 +165,8 @@ namespace Dustline.UI
                 case PlayerHealer.StartResult.NothingToUse: toast("No bandages or medkits left"); break;
             }
         }
+
+        void RefreshArmor() => healthDisplay.SetArmor(manager.Gear.DamageReduction);
 
         public void Dispose()
         {
@@ -186,7 +189,10 @@ namespace Dustline.UI
             }
 
             if (manager != null)
+            {
                 manager.Ended -= ShowResult;
+                manager.Gear.Changed -= RefreshArmor;
+            }
         }
 
         // A click on a button or a stick must not fire the weapon.
@@ -256,7 +262,7 @@ namespace Dustline.UI
                 return;
 
             int reserve = weapon.Reserve;
-            var item = GameSession.Current.Equipment.WeaponItem;
+            var item = manager.Gear.WeaponItem;
             ammoName.text = weapon.IsReloading ? "RELOADING..." : (item != null ? item.DisplayName : w.name).ToUpperInvariant();
             ammoMag.text = weapon.Magazine.ToString();
             ammoReserve.text = "/ " + reserve;

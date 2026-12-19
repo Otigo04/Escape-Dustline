@@ -4,6 +4,7 @@ using Dustline.Combat;
 using Dustline.Fx;
 using Dustline.Loot;
 using Dustline.Profile;
+using Dustline.Raid;
 using Dustline.Save;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -108,13 +109,14 @@ namespace Dustline.Player
         {
             // Equipped weapon wins over the scene's fallback.
             state = GameSession.Current;
-            WeaponDefinition equipped = state?.Equipment.Weapon;
+            Equipment worn = RaidManager.Worn;
+            WeaponDefinition equipped = worn?.Weapon;
             if (equipped != null)
                 weapon = equipped;
 
             // Armor lowers the damage the player takes.
-            if (state != null)
-                health.DamageTakenMultiplier = 1f - state.Equipment.DamageReduction;
+            if (worn != null)
+                health.DamageTakenMultiplier = 1f - worn.DamageReduction;
         }
 
         void OnEnable() => aim.Enable();
@@ -277,6 +279,18 @@ namespace Dustline.Player
             var rounds = new ItemStack(loadedAmmo, loadedAmmo != null ? magazine : 0);
             magazine = 0;
             reloadEnd = 0f;
+            return rounds;
+        }
+
+        // Changes the weapon in the middle of a raid. Returns the rounds that were in the magazine, the new weapon
+        // loads from the backpack on the next frame.
+        public ItemStack ChangeWeapon(WeaponDefinition next)
+        {
+            ItemStack rounds = Unload();
+            weapon = next;
+            loadedAmmo = null;
+            firstLoadDone = false;
+            nextFireTime = 0f;
             return rounds;
         }
 

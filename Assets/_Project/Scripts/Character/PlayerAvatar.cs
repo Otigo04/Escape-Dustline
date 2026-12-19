@@ -20,6 +20,8 @@ namespace Dustline.Characters
         Dustline.Player.DodgeAbility dodge;
         Health health;
         GameState state;
+        // what is worn: the raid's own gear during a raid, else the saved one
+        Equipment worn;
         CosmeticCatalog cosmetics;
         bool wasDead;
 
@@ -50,7 +52,8 @@ namespace Dustline.Characters
             cosmetics = Resources.Load<CosmeticCatalog>("CosmeticCatalog");
             state = GameSession.Current;
             state.Wardrobe.Changed += OnLookChanged;
-            state.Equipment.Changed += OnEquipmentChanged;
+            worn = Dustline.Raid.RaidManager.Worn ?? state.Equipment;
+            worn.Changed += OnEquipmentChanged;
             OnEquipmentChanged();
 
             if (weapon != null)
@@ -64,10 +67,9 @@ namespace Dustline.Characters
         void OnDestroy()
         {
             if (state != null)
-            {
                 state.Wardrobe.Changed -= OnLookChanged;
-                state.Equipment.Changed -= OnEquipmentChanged;
-            }
+            if (worn != null)
+                worn.Changed -= OnEquipmentChanged;
 
             if (weapon != null && visual != null)
                 weapon.Fired -= visual.Recoil;
@@ -79,9 +81,9 @@ namespace Dustline.Characters
 
         void OnEquipmentChanged()
         {
-            ItemDefinition item = state.Equipment.WeaponItem;
+            ItemDefinition item = worn.WeaponItem;
             visual.SetWeapon(item != null ? item.WorldModel : null);
-            ItemDefinition pack = state.Equipment.Get(EquipSlot.Backpack);
+            ItemDefinition pack = worn.Get(EquipSlot.Backpack);
             visual.SetGearPack(pack != null ? pack.WornModel : null, pack != null ? pack.WornColor : Color.white);
             OnLookChanged();
         }
@@ -92,7 +94,7 @@ namespace Dustline.Characters
             v.y = 0f;
             float speed01 = Mathf.Clamp01(v.magnitude / runSpeed);
             bool aiming = weapon != null && weapon.IsAiming;
-            bool armed = state != null && state.Equipment.WeaponItem != null;
+            bool armed = worn != null && worn.WeaponItem != null;
 
             if (health != null && health.IsDead != wasDead)
             {

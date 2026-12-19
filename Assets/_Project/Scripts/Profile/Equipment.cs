@@ -102,6 +102,17 @@ namespace Dustline.Profile
             Changed?.Invoke();
         }
 
+        // Wears exactly what another set wears, with one Changed event. The raid works on such a copy.
+        public void CopyFrom(Equipment other)
+        {
+            slots.Clear();
+            foreach (var pair in other.slots)
+                if (pair.Value != null)
+                    slots[pair.Key] = pair.Value;
+
+            Changed?.Invoke();
+        }
+
         public static string Describe(EquipResult result)
         {
             switch (result)

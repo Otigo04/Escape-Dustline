@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Dustline.Combat;
 using Dustline.Loot;
+using Dustline.Profile;
+using Dustline.Raid;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -15,6 +17,7 @@ namespace Dustline.UI
         const float DefaultCell = 92f;
         const float HeadHeight = 66f;
         const float SideWidth = 340f;
+        const float GearWidth = 150f;
         const float ColumnGaps = 80f;
         const int StashRows = 6;       // the stash grows sideways, so all of its height is on screen
         const int StashColumns = 8;    // stash columns on screen
@@ -36,8 +39,16 @@ namespace Dustline.UI
         // After something moved (the stash view writes itself back here).
         public Action Moved;
         public Action Closed;
+        // Raid: the worn gear is shown left of the backpack and can be changed (null at home).
+        public Equipment Gear;
+        public Func<GridInventory.Entry, RaidGearResult> Equip;
+        public Func<EquipSlot, RaidGearResult> TakeOff;
+
+        static readonly EquipSlot[] GearSlots = { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
 
         GridInventory.Entry selected;
+        EquipSlot selectedSlot;
+        VisualElement gearColumn;
         float cell = DefaultCell;
         VisualElement viewport;
         ScrollView stashScroll;
@@ -90,6 +101,13 @@ namespace Dustline.UI
         {
             var root = UiKit.Div("gv-root");
             var columns = UiKit.Div("gv-columns");
+
+            gearColumn = null;
+            if (Gear != null)
+            {
+                gearColumn = UiKit.Div("gv-gear");
+                columns.Add(gearColumn);
+            }
 
             var left = UiKit.Div("gv-column");
             var leftHead = UiKit.Div("gv-head");
@@ -159,7 +177,8 @@ namespace Dustline.UI
             {
                 int rows = Mathf.Max(mine.Height, other.Height);
                 int columns = mine.Width + (OtherScrolls ? StashColumns : other.Width);
-                best = Mathf.Floor(Mathf.Min(MaxCell, (height - HeadHeight - 8f) / rows, (width - SideWidth - ColumnGaps) / columns));
+                float side = SideWidth + (Gear != null ? GearWidth : 0f);
+                best = Mathf.Floor(Mathf.Min(MaxCell, (height - HeadHeight - 8f) / rows, (width - side - ColumnGaps) / columns));
             }
 
             bool changed = !Mathf.Approximately(best, cell);
@@ -195,6 +214,7 @@ namespace Dustline.UI
             if (clicked != null && clicked.Hidden)
                 return;
 
+            selectedSlot = EquipSlot.None;
             GridInventory source = selected != null ? GridOf(selected) : null;
             if (source == null)
             {
@@ -277,6 +297,7 @@ namespace Dustline.UI
                 selected = null;
 
             revealFill = null;
+            PaintGear();
             Paint(mineGrid, mine, mine.Width);
             int columns = other.Width;
             if (OtherScrolls)
@@ -368,6 +389,20 @@ namespace Dustline.UI
         void PaintDetail()
         {
             detail.Clear();
+            ItemDefinition worn = Gear != null && selectedSlot != EquipSlot.None ? Gear.Get(selectedSlot) : null;
+            if (worn != null)
+            {
+                PaintItemInfo(worn, 1);
+                var gearButtons = UiKit.Div("gv-buttons");
+                if (TakeOff != null && selectedSlot != EquipSlot.Weapon && selectedSlot != EquipSlot.Backpack)
+                    gearButtons.Add(UiKit.Btn("Take off", TakeOffSelected, "btn-small", "btn-accent"));
+                else
+                    gearButtons.Add(UiKit.Text("Tap another one to swap it", "gv-detail-sub"));
+                detail.Add(gearButtons);
+                return;
+            }
+
+            selectedSlot = EquipSlot.None;
             if (selected == null)
             {
                 detail.Add(UiKit.Text(Loot != null && !Loot.FullyRevealed
@@ -378,20 +413,11 @@ namespace Dustline.UI
 
             ItemDefinition item = selected.Item;
             bool inMine = mine.Contains(selected);
-            detail.Add(UiKit.ItemIcon(item, "gv-detail-icon"));
-
-            var text = UiKit.Div("gv-detail-text");
-            var name = UiKit.Text(selected.Count > 1 ? $"{item.DisplayName}  x{selected.Count}" : item.DisplayName, "gv-detail-name");
-            name.style.color = RarityColors.Get(item.Rarity);
-            text.Add(name);
-            text.Add(UiKit.Text($"{item.Rarity}  |  {item.Category}  |  {item.Width}x{item.Height}  |  worth {item.SellValue} c", "gv-detail-sub"));
-            string stats = WindowParts.StatsText(item);
-            string about = string.IsNullOrEmpty(stats) || stats == item.Description ? item.Description : stats;
-            if (!string.IsNullOrEmpty(about))
-                text.Add(UiKit.Text(about, "gv-detail-sub"));
-            detail.Add(text);
+            PaintItemInfo(item, selected.Count);
 
             var buttons = UiKit.Div("gv-buttons");
+            if (item.IsEquipment && Equip != null)
+                buttons.Add(UiKit.Btn("Equip", EquipSelected, "btn-small", "btn-primary"));
             if (item.HealAmount > 0 && Health != null && inMine)
             {
                 var use = UiKit.Btn("Use", () => Use(item), "btn-small", "btn-primary");
@@ -408,6 +434,107 @@ namespace Dustline.UI
                     Transfer(source);
             }, "btn-small", "btn-accent"));
             detail.Add(buttons);
+        }
+
+        void PaintItemInfo(ItemDefinition item, int count)
+        {
+            detail.Add(UiKit.ItemIcon(item, "gv-detail-icon"));
+
+            var text = UiKit.Div("gv-detail-text");
+            var name = UiKit.Text(count > 1 ? $"{item.DisplayName}  x{count}" : item.DisplayName, "gv-detail-name");
+            name.style.color = RarityColors.Get(item.Rarity);
+            text.Add(name);
+            text.Add(UiKit.Text($"{item.Rarity}  |  {item.Category}  |  {item.Width}x{item.Height}  |  worth {item.SellValue} c", "gv-detail-sub"));
+            string stats = WindowParts.StatsText(item);
+            string about = string.IsNullOrEmpty(stats) || stats == item.Description ? item.Description : stats;
+            if (!string.IsNullOrEmpty(about))
+                text.Add(UiKit.Text(about, "gv-detail-sub"));
+            detail.Add(text);
+        }
+
+        // ----- Worn gear (raid) -----
+
+        void PaintGear()
+        {
+            if (gearColumn == null)
+                return;
+
+            gearColumn.Clear();
+            gearColumn.Add(UiKit.Text("Wearing", "gv-title"));
+            foreach (EquipSlot slotKind in GearSlots)
+            {
+                ItemDefinition item = Gear.Get(slotKind);
+                var slot = UiKit.Div("inv-slot", "gear", "raid-gear");
+                slot.EnableInClassList("selected", selectedSlot == slotKind && item != null);
+                if (item == null)
+                {
+                    slot.AddToClassList("empty");
+                    Sprite outline = UiKit.UiIcon(StorageWindow.SlotIconName(slotKind));
+                    if (outline != null)
+                        slot.Add(UiKit.Icon(outline, "inv-icon", "outline"));
+                }
+                else
+                {
+                    UiKit.Frame(slot, item.Rarity);
+                    slot.Add(UiKit.ItemIcon(item, "inv-icon"));
+                    EquipSlot kind = slotKind;
+                    slot.RegisterCallback<ClickEvent>(e =>
+                    {
+                        selected = null;
+                        selectedSlot = kind;
+                        Repaint();
+                    });
+                }
+
+                gearColumn.Add(slot);
+            }
+
+            gearColumn.Add(UiKit.Text($"Armor {Mathf.RoundToInt(Gear.DamageReduction * 100f)}%", "gear-armor"));
+        }
+
+        void EquipSelected()
+        {
+            if (selected == null || Equip == null)
+                return;
+
+            RaidGearResult result = Equip(selected);
+            AfterGearChange(result);
+        }
+
+        void TakeOffSelected()
+        {
+            if (TakeOff == null || selectedSlot == EquipSlot.None)
+                return;
+
+            RaidGearResult result = TakeOff(selectedSlot);
+            AfterGearChange(result);
+        }
+
+        void AfterGearChange(RaidGearResult result)
+        {
+            if (result != RaidGearResult.Ok)
+            {
+                Ctx.Toast(GearMessage(result));
+                return;
+            }
+
+            selected = null;
+            selectedSlot = EquipSlot.None;
+            // a new backpack changes the size of the grid
+            Fit();
+            Moved?.Invoke();
+            Repaint();
+        }
+
+        static string GearMessage(RaidGearResult result)
+        {
+            switch (result)
+            {
+                case RaidGearResult.NoRoom: return "No room for the old piece";
+                case RaidGearResult.NotRemovable: return "Swap it for another one";
+                case RaidGearResult.NothingWorn: return "Nothing worn there";
+                default: return "This cannot be equipped";
+            }
         }
 
         void Rotate()

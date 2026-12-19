@@ -125,6 +125,9 @@ namespace Dustline.UI
             modal.Open(new InventoryWindow("Backpack", inventory.Inventory, ground, "On the ground")
             {
                 Health = health,
+                Gear = manager.Gear,
+                Equip = entry => manager.EquipGear(entry, ground),
+                TakeOff = slot => manager.TakeOffGear(slot, ground),
                 Closed = () => GroundLoot.Scatter(ground, player),
             });
         }
