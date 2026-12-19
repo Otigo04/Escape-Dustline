@@ -1,0 +1,75 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Dustline.Enemies
+{
+    // The pure part of path following: which way to walk, given the corners of a path.
+    public static class PathSteering
+    {
+        // corners[0] is the start of the path, so following begins at index 1. Corners closer than `reach` are skipped.
+        // Flat and normalized. Without a corner left it points straight at the goal.
+        public static Vector3 Steer(Vector3 from, Vector3[] corners, ref int index, float reach, Vector3 goal)
+        {
+            while (corners != null && index < corners.Length)
+            {
+                Vector3 to = corners[index] - from;
+                to.y = 0f;
+                if (to.sqrMagnitude > reach * reach)
+                    return to.normalized;
+                index++;
+            }
+
+            Vector3 straight = goal - from;
+            straight.y = 0f;
+            return straight.sqrMagnitude > 1e-6f ? straight.normalized : Vector3.zero;
+        }
+    }
+
+    // Lets an enemy walk around walls: asks the NavMesh for a path now and then and hands out the direction to the next
+    // corner. It does not move anything itself (the enemy has a CharacterController, so no NavMeshAgent). Without a
+    // baked NavMesh, as in Valeria, or without a path, it points straight at the goal and HasPath stays false.
+    public sealed class EnemyNavigator
+    {
+        const float RepathSeconds = 0.4f;
+        const float CornerReach = 0.6f;
+        const float SnapDistance = 3f;
+        const float GoalMovedSqr = 4f;
+
+        readonly NavMeshPath path = new NavMeshPath();
+        Vector3[] corners = new Vector3[0];
+        int next = 1;
+        float nextRepath;
+        Vector3 pathGoal;
+
+        public bool HasPath { get; private set; }
+
+        public Vector3 Direction(Vector3 from, Vector3 goal, float time)
+        {
+            if (time >= nextRepath || (goal - pathGoal).sqrMagnitude > GoalMovedSqr)
+            {
+                Repath(from, goal);
+                nextRepath = time + RepathSeconds;
+            }
+
+            return PathSteering.Steer(from, corners, ref next, CornerReach, goal);
+        }
+
+        void Repath(Vector3 from, Vector3 goal)
+        {
+            pathGoal = goal;
+            HasPath = false;
+            corners = new Vector3[0];
+            next = 1;
+
+            if (!NavMesh.SamplePosition(from, out NavMeshHit a, SnapDistance, NavMesh.AllAreas))
+                return;
+            if (!NavMesh.SamplePosition(goal, out NavMeshHit b, SnapDistance, NavMesh.AllAreas))
+                return;
+            if (!NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) || path.status == NavMeshPathStatus.PathInvalid)
+                return;
+
+            corners = path.corners;
+            HasPath = corners.Length > 1;
+        }
+    }
+}
