@@ -253,11 +253,13 @@ namespace Dustline.UI
             windowContainer = container;
             container.Loot.Revealed += OnRevealed;
             string name = container.Definition != null ? container.Definition.DisplayName : "Container";
+            InventoryWindow.FitRows(container.Loot.Grid, 3, ContainerLoot.Rows);
             window = new InventoryWindow(name, inventory.Inventory, container.Loot.Grid, name)
             {
                 Loot = container.Loot,
                 Health = health,
                 Gear = manager.Gear,
+                OtherGrows = true,
                 MoveToOtherLabel = "Put in",
                 MoveToMineLabel = "Take",
                 Equip = entry => manager.EquipGear(entry, container.Loot.Grid),

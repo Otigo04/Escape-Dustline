@@ -16,7 +16,7 @@ namespace Dustline.UI
         const float MaxCell = 190f;
         const float DefaultCell = 92f;
         const float HeadHeight = 66f;
-        const float DetailMin = 150f;    // the box under the backpack: hint, or the chosen item with its buttons
+        const float DetailMin = 124f;    // the box under the backpack: hint, or the chosen item with its buttons
         const float GearLabelHeight = 38f;
         const float ColumnGaps = 80f;
         const int StashRows = 6;       // the stash grows sideways, so all of its height is on screen
@@ -35,6 +35,9 @@ namespace Dustline.UI
         // Right side is swiped sideways and grows (the stash).
         public bool OtherScrolls;
         public string TakeAllLabel = "Take all";
+        // The right grid (ground, crate) only has the rows it needs and grows by a row when something does not fit, up to this many.
+        public bool OtherGrows;
+        public int OtherMaxHeight = 6;
         // The storage can be sorted: big things first, then by kind.
         public bool CanSortOther;
         // The word on the move button, by the side the item is on (drop in the raid, store at home).
@@ -53,7 +56,7 @@ namespace Dustline.UI
 
         GridInventory.Entry selected;
         EquipSlot selectedSlot;
-        VisualElement gearBox, leftColumn;
+        VisualElement gearBox, leftColumn, rightColumn;
         float cell = DefaultCell;
         VisualElement viewport;
         ScrollView stashScroll;
@@ -132,6 +135,7 @@ namespace Dustline.UI
             columns.Add(left);
 
             var right = UiKit.Div("gv-column");
+            rightColumn = right;
             var rightHead = UiKit.Div("gv-head");
             rightHead.Add(UiKit.Text(otherTitle, "gv-title"));
             otherInfo = UiKit.Text("", "gv-info");
@@ -185,8 +189,11 @@ namespace Dustline.UI
                 Repaint();
         }
 
+        // The box with the hint or the chosen item sits in the column that has room: under the gear on the left, or under the
+        // crate on the right when that one is the shorter.
+        bool DetailRight => OtherGrows && other.Height <= mine.Height + (Gear != null ? 1 : 0);
+
         // Picks the biggest cell that shows both grids without scrolling. True if it changed.
-        // Left: backpack, the worn gear (one cell high) and the detail box. Right: the other grid.
         bool Fit()
         {
             float width = viewport != null ? viewport.layout.width : float.NaN;
@@ -196,9 +203,10 @@ namespace Dustline.UI
             {
                 float room = height - HeadHeight - 14f;
                 int leftRows = mine.Height + (Gear != null ? 1 : 0);
-                float leftExtra = DetailMin + (Gear != null ? GearLabelHeight + 12f : 0f);
+                float leftExtra = (DetailRight ? 0f : DetailMin) + (Gear != null ? GearLabelHeight + 12f : 0f);
+                float rightExtra = DetailRight ? DetailMin : 0f;
                 int columns = mine.Width + (OtherScrolls ? StashColumns : other.Width);
-                best = Mathf.Floor(Mathf.Min(MaxCell, (room - leftExtra) / leftRows, room / other.Height, (width - ColumnGaps) / columns));
+                best = Mathf.Floor(Mathf.Min(MaxCell, (room - leftExtra) / leftRows, (room - rightExtra) / other.Height, (width - ColumnGaps) / columns));
             }
 
             bool changed = !Mathf.Approximately(best, cell);
@@ -209,6 +217,29 @@ namespace Dustline.UI
                 stashScroll.style.height = cell * other.Height + 4;
             }
             return changed;
+        }
+
+        // Gives the grid the rows its content needs plus one free one, never fewer than min or more than max.
+        public static void FitRows(GridInventory grid, int min, int max)
+        {
+            int used = 0;
+            foreach (GridInventory.Entry e in grid.Entries)
+                used = Mathf.Max(used, e.Y + e.Height);
+
+            int rows = Mathf.Clamp(used + 1, min, max);
+            if (rows != grid.Height)
+                grid.Resize(grid.Width, rows);
+        }
+
+        // One more row for the right grid. False if it is as tall as it may get.
+        bool GrowOther()
+        {
+            if (!OtherGrows || other.Height >= OtherMaxHeight)
+                return false;
+
+            other.Resize(other.Width, other.Height + 1);
+            Fit();
+            return true;
         }
 
         // The grid element stays for the life of the window, so a repaint never swallows a click.
@@ -267,6 +298,8 @@ namespace Dustline.UI
             GridInventory target = source == mine ? other : mine;
             int before = selected.Count;
             int moved = source.MoveTo(selected, target);
+            while (moved <= 0 && target == other && GrowOther())
+                moved = source.MoveTo(selected, target);
             if (moved <= 0)
                 Ctx.Toast(target == mine ? "Backpack is full" : "No room");
             else if (moved < before)
@@ -319,6 +352,11 @@ namespace Dustline.UI
             revealFill = null;
             // the column is as wide as the backpack: the box under it must not push the grids apart
             leftColumn.style.width = mine.Width * cell + 4;
+            if (!OtherScrolls)
+                rightColumn.style.width = other.Width * cell + 4;
+            VisualElement home = DetailRight ? rightColumn : leftColumn;
+            if (detail.parent != home)
+                home.Add(detail);
             PaintGear();
             Paint(mineGrid, mine, mine.Width);
             int columns = other.Width;
@@ -431,7 +469,7 @@ namespace Dustline.UI
             {
                 detail.Add(UiKit.Text(Loot != null && !Loot.FullyRevealed
                     ? "Searching the contents..."
-                    : "Tap an item, then tap where it should go. Tap it twice to move it across.", "gv-hint"));
+                    : "Tap an item, then where it should go. Tap it twice to move it across.", "gv-hint"));
                 return;
             }
 

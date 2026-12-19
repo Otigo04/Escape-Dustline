@@ -114,7 +114,9 @@ namespace Dustline.Save
             {
                 // Without the catalogs every item or object would count as unknown and be lost on the next save.
                 Debug.LogError("Resources/ItemCatalog or Resources/PlaceableCatalog is missing. The game runs without saving so the save file stays untouched.");
-                Use(data != null ? GameState.FromSaveData(data, catalog, placeables, null, cosmetics) : GameState.CreateNew(placeables, catalog, cosmetics));
+                GameState unsaved = data != null ? GameState.FromSaveData(data, catalog, placeables, null, cosmetics) : GameState.CreateNew(placeables, catalog, cosmetics);
+                Dustline.Core.FreshStartSwitch.SkipTutorialIfAsked(unsaved);
+                Use(unsaved);
                 return;
             }
 
@@ -123,10 +125,11 @@ namespace Dustline.Save
             foreach (string problem in problems)
                 Debug.LogWarning(problem);
 
+            Dustline.Core.FreshStartSwitch.SkipTutorialIfAsked(state);
             Use(state, diskService);
 
             // A new game gets its file right away, so a crash before the first change does not lose the start.
-            if (data == null)
+            if (data == null || (state.TutorialDone && !data.tutorialDone))
                 MarkDirty();
         }
     }

@@ -515,14 +515,14 @@
 .gv-icon { position: absolute; -unity-background-scale-mode: scale-to-fit; }
 .gv-name { position: absolute; left: 6px; top: 2px; right: 6px; font-size: 22px; -unity-font-style: bold; color: rgba(255, 255, 255, 0.85); overflow: hidden; margin: 0; padding: 0; }
 .gv-count { position: absolute; right: 6px; bottom: 2px; font-size: 34px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 1px 2px 0 rgb(0, 0, 0); margin: 0; padding: 0; }
-.gv-detail { flex-shrink: 0; align-self: stretch; flex-grow: 1; min-height: 140px; margin-top: 10px; padding: 8px 14px; border-radius: 16px; background-color: rgba(0, 0, 0, 0.3); justify-content: center; }
-.gv-hint { font-size: 26px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; }
+.gv-detail { flex-shrink: 0; align-self: stretch; flex-grow: 1; min-height: 112px; margin-top: 10px; padding: 6px 14px; border-radius: 16px; background-color: rgba(0, 0, 0, 0.3); justify-content: center; }
+.gv-hint { font-size: 24px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; }
 .gv-detail-head { flex-direction: row; align-items: center; }
-.gv-detail-icon { width: 64px; height: 64px; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.gv-detail-icon { width: 56px; height: 56px; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
 .gv-detail-text { flex-grow: 1; flex-shrink: 1; align-items: flex-start; justify-content: center; }
-.gv-detail-name { font-size: 32px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: nowrap; }
-.gv-detail-sub { font-size: 22px; color: rgb(184, 190, 208); white-space: normal; -unity-text-align: middle-left; }
-.gv-buttons { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.gv-detail-name { font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: nowrap; }
+.gv-detail-sub { font-size: 20px; color: rgb(184, 190, 208); white-space: normal; -unity-text-align: middle-left; }
+.gv-buttons { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 4px; }
 .gv-buttons .btn { margin: 4px 10px 4px 0; }
 
 /* Raid briefing: low gear cards, so the buttons stay on screen */

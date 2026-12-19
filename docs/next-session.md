@@ -44,6 +44,11 @@ Händler (`Trading/Dealers.cs`, Shop > Trading): Quartermaster (Trader Post, kau
 - Raid-Fenster: der Verschieben-Knopf heißt „Drop“ / „Pick up“ (Boden) und „Put in“ / „Take“ (Kisten). Worn Rüstung: „Take off“, dann „Drop“. Waffe und Rucksack werden nur getauscht, nicht abgelegt.
 - **Cheat-Modus (provisorisch):** In Editor und Development-Builds gibt es ein Objekt „Cheat Mode“ in der Hierarchie (`Core/CheatMode.cs`). Im Play Mode auswählen, im Inspector „Give Gems“ und „Give Coins“ (Menge einstellbar). Nicht in Release-Builds.
 
+## Stand 19.12., Mac: Tutorial-Skip, größeres Loot-Fenster
+
+- **Tutorial überspringen, Spielstand bleibt:** `Dustline > Skip Tutorial` (Haken) oder der zweite Haken am `FreshStartSwitch` auf dem Player (`EditorPrefs` `Dustline.SkipTutorial`, pro Rechner). Beim Laden zählen Tutorial, Ankunftsgeschichte und Camp-Führung als erledigt (`FreshStartSwitch.SkipTutorialIfAsked`, gerufen aus `GameSession`). „Komplett neu starten“ (`Dustline.FreshStart`) löscht weiter den Spielstand: für Fortschritt aus lassen. Am Mac sind beide gesetzt: Fresh aus, Skip an.
+- **Loot-Fenster:** Boden und Kisten zeigen nur die Zeilen, die sie brauchen (Inhalt + 1, mindestens 3, höchstens 6) und wachsen um eine Zeile, wenn etwas nicht passt (`OtherGrows`). Das Detailfeld sitzt in der kürzeren Spalte. Die Zellen sind dadurch etwa 15 % größer, Breite und Höhe sind fast ausgereizt.
+
 ## Später (angekündigt, jetzt noch nicht bauen)
 
 - Bauarbeiterhäuser: 2 kann man bauen, weitere kosten Kristalle.

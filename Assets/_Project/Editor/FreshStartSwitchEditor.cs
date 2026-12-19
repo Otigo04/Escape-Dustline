@@ -23,6 +23,14 @@ namespace Dustline.EditorTools
 
             if (wanted)
                 EditorGUILayout.HelpBox("Every Play now begins a completely new game, starting with the tutorial.", MessageType.Warning);
+
+            bool skip = EditorPrefs.GetBool(FreshStartSwitch.SkipKey, false);
+            bool skipWanted = EditorGUILayout.ToggleLeft("Skip the tutorial (keeps the save)", skip, EditorStyles.boldLabel);
+            if (skipWanted != skip)
+                EditorPrefs.SetBool(FreshStartSwitch.SkipKey, skipWanted);
+
+            if (skipWanted)
+                EditorGUILayout.HelpBox("Plays start straight in the camp: tutorial, arrival story and camp guide count as done. Your progress is saved as usual.", MessageType.Info);
         }
 
         static void Backup()
@@ -41,6 +49,16 @@ namespace Dustline.EditorTools
 
             if (Directory.Exists(backup))
                 Debug.Log($"Your save was copied to {backup}");
+        }
+
+        [MenuItem("Dustline/Skip Tutorial")]
+        static void ToggleSkip() => EditorPrefs.SetBool(FreshStartSwitch.SkipKey, !EditorPrefs.GetBool(FreshStartSwitch.SkipKey, false));
+
+        [MenuItem("Dustline/Skip Tutorial", true)]
+        static bool ToggleSkipCheck()
+        {
+            Menu.SetChecked("Dustline/Skip Tutorial", EditorPrefs.GetBool(FreshStartSwitch.SkipKey, false));
+            return true;
         }
     }
 }
