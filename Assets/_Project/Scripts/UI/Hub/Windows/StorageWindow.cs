@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // The inventory at home: a grid of everything the player owns, the worn gear on the side.
-    // Tap an item for a small pop-up (details, equip, sell). The grid is swiped sideways.
+    // Tap an item for a small pop-up (details, equip). The grid is swiped sideways.
     public class StorageWindow : HubWindow
     {
         const int Rows = 3;
@@ -49,12 +49,7 @@ namespace Dustline.UI
             top.Add(capBox);
             top.Add(UiKit.Div("spacer"));
 
-            int valuableCoins = 0;
-            foreach (ItemStack s in all)
-                if (s.Item.Category == ItemCategory.Valuable)
-                    valuableCoins += s.Count * s.Item.SellValue;
-            if (valuableCoins > 0)
-                top.Add(UiKit.Btn($"Sell valuables  ({valuableCoins} c)", SellValuables, "btn-accent", "btn-small"));
+            // selling happens at the traders: Shop > Trading
             var pack = UiKit.Btn("Backpack", () => Ctx.Host.Open(InventoryWindow.Loadout(Ctx)), "btn-primary", "btn-small");
             top.Add(pack);
             body.Add(top);
@@ -250,9 +245,6 @@ namespace Dustline.UI
             {
                 if (item.IsEquipment)
                     buttons.Add(UiKit.Btn("Equip", () => { Equip(item); Close(); }, "btn-primary"));
-                buttons.Add(UiKit.Btn("Sell 1", () => { Sell(item, 1); Refresh(); }));
-                if (owned > 1)
-                    buttons.Add(UiKit.Btn("Sell all", () => { Sell(item, owned); Close(); }));
             }
 
             buttons.Add(UiKit.Btn("Close", Close, "btn-quiet"));
@@ -267,8 +259,6 @@ namespace Dustline.UI
             Ctx.Host.Rebuild();
         }
 
-        void Refresh() => Ctx.Host.Rebuild();
-
         bool Matches(ItemDefinition item)
         {
             switch (filter)
@@ -279,24 +269,6 @@ namespace Dustline.UI
                 case Filter.Supplies: return item.IsSupply;
                 default: return true;
             }
-        }
-
-        void Sell(ItemDefinition item, int count)
-        {
-            int paid = Ctx.State.SellFromStorage(item, count);
-            if (paid > 0)
-                Ctx.CoinBurst?.Invoke(paid);
-        }
-
-        void SellValuables()
-        {
-            int total = 0;
-            foreach (ItemStack s in Ctx.State.Storage.Snapshot())
-                if (s.Item.Category == ItemCategory.Valuable)
-                    total += Ctx.State.SellFromStorage(s.Item, s.Count);
-
-            if (total > 0)
-                Ctx.CoinBurst?.Invoke(total);
         }
 
         void Equip(ItemDefinition item)

@@ -305,9 +305,10 @@ namespace Dustline.UI
                     return;
 
                 VisualElement button = root.Q("shop-" + building);
-                // not in the category yet: first the Buildings tile
-                modal.SetHint(button != null ? $"Tap Build on the {NameOf(building)}" : $"Open Buildings and pick the {NameOf(building)}");
-                pointer.PointAt(button ?? root.Q("cat-Buildings"));
+                string category = Trading.Dealers.IsDealer(building) ? "Trading" : "Buildings";
+                // not in the category yet: first its tile, inside another category the way back
+                modal.SetHint(button != null ? $"Tap Build on the {NameOf(building)}" : $"Open {category} and pick the {NameOf(building)}");
+                pointer.PointAt(button ?? root.Q("cat-" + category) ?? root.Q("shop-back"));
             }
             else if (step == CampStep.OpenStorage && modal.Current is StorageWindow)
                 modal.SetHint("Your loot is safe in here. Close with X when you are done");

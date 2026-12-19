@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Dustline.BaseBuilding;
 using Dustline.Economy;
 using Dustline.Loot;
+using Dustline.Trading;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -11,6 +12,7 @@ namespace Dustline.UI
     public enum ShopTab
     {
         Buildings,
+        Trading,
         Defense,
         Decorations,
         Crates
@@ -96,6 +98,7 @@ namespace Dustline.UI
             switch (value)
             {
                 case ShopTab.Buildings: return "bld_weapon_forge";
+                case ShopTab.Trading: return "bld_trader_post";
                 case ShopTab.Defense: return "deco_sandbags";
                 case ShopTab.Decorations: return "deco_campfire";
                 default: return "crate_raider";
@@ -106,7 +109,8 @@ namespace Dustline.UI
         {
             switch (value)
             {
-                case ShopTab.Buildings: return "Forges, storage and stalls for your camp";
+                case ShopTab.Buildings: return "Forges, storage and a locker for your camp";
+                case ShopTab.Trading: return "Traders who buy your loot";
                 case ShopTab.Defense: return "Walls and cover";
                 case ShopTab.Decorations: return "Make the camp feel like home";
                 default: return "Outfits and more, bought with crystals";
@@ -119,8 +123,9 @@ namespace Dustline.UI
             switch (value)
             {
                 case ShopTab.Buildings:
+                case ShopTab.Trading:
                     foreach (BuildingDefinition b in catalog.Buildings)
-                        n += b != null ? 1 : 0;
+                        n += b != null && Dealers.IsDealer(b.Id) == (value == ShopTab.Trading) ? 1 : 0;
                     break;
                 case ShopTab.Defense:
                 case ShopTab.Decorations:
@@ -143,9 +148,10 @@ namespace Dustline.UI
             switch (current)
             {
                 case ShopTab.Buildings:
+                case ShopTab.Trading:
                     var buildings = new List<BuildingDefinition>();
                     foreach (BuildingDefinition building in catalog.Buildings)
-                        if (building != null)
+                        if (building != null && Dealers.IsDealer(building.Id) == (current == ShopTab.Trading))
                             buildings.Add(building);
                     // cheapest first: the free Storage is where everybody starts
                     buildings.Sort((a, b) => a.CoinCost.CompareTo(b.CoinCost));

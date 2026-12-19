@@ -19,6 +19,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a5abf90a8c4012141b0b0053f4120ea8, type: 2}
   - {fileID: 11400000, guid: 9029eb0551e83de42a2754005c7b3e1c, type: 2}
   - {fileID: 11400000, guid: 00032edd3c819c94bbaf422efbc9ff2f, type: 2}
+  - {fileID: 11400000, guid: 773f148b165ea457891cabb6a433e0c8, type: 2}
+  - {fileID: 11400000, guid: 976c652188164495db4b8bd47ccc8557, type: 2}
+  - {fileID: 11400000, guid: 5e3208b127e3047f4aa623580c669bec, type: 2}
   decorations:
   - {fileID: 11400000, guid: 122b3beb9a699534fb1966026d5419bf, type: 2}
   - {fileID: 11400000, guid: 8eaadb717c7d7fd42b41e9a900346022, type: 2}

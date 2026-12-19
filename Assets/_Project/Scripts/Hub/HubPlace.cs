@@ -11,7 +11,10 @@ namespace Dustline.Hub
         RaidGate,
         Quartermaster,
         Tailor,
-        Elder
+        Elder,
+        WeaponDealer,
+        ArmorDealer,
+        ScrapDealer
     }
 
     public static class HubPlaceInfo
@@ -28,6 +31,9 @@ namespace Dustline.Hub
                 case HubPlace.Quartermaster: return "Quartermaster";
                 case HubPlace.Tailor: return "Tailor";
                 case HubPlace.Elder: return "Camp Elder";
+                case HubPlace.WeaponDealer: return "Weapon Dealer";
+                case HubPlace.ArmorDealer: return "Armor Dealer";
+                case HubPlace.ScrapDealer: return "Scrap Dealer";
                 default: return string.Empty;
             }
         }
@@ -45,6 +51,9 @@ namespace Dustline.Hub
                 case HubPlace.Quartermaster: return "Trade";
                 case HubPlace.Tailor: return "Change Look";
                 case HubPlace.Elder: return "Talk";
+                case HubPlace.WeaponDealer:
+                case HubPlace.ArmorDealer:
+                case HubPlace.ScrapDealer: return "Sell";
                 default: return string.Empty;
             }
         }
@@ -60,7 +69,23 @@ namespace Dustline.Hub
                 case "container": return HubPlace.Container;
                 case "trader_post": return HubPlace.Quartermaster;
                 case "tailor_tent": return HubPlace.Tailor;
+                case "weapon_dealer": return HubPlace.WeaponDealer;
+                case "armor_dealer": return HubPlace.ArmorDealer;
+                case "scrap_dealer": return HubPlace.ScrapDealer;
                 default: return HubPlace.None;
+            }
+        }
+
+        // The trader at a place, or null. Quartermaster and the three dealers buy loot.
+        public static Dustline.Trading.Dealer DealerAt(HubPlace place)
+        {
+            switch (place)
+            {
+                case HubPlace.Quartermaster: return Dustline.Trading.Dealers.For("trader_post");
+                case HubPlace.WeaponDealer: return Dustline.Trading.Dealers.For("weapon_dealer");
+                case HubPlace.ArmorDealer: return Dustline.Trading.Dealers.For("armor_dealer");
+                case HubPlace.ScrapDealer: return Dustline.Trading.Dealers.For("scrap_dealer");
+                default: return null;
             }
         }
     }

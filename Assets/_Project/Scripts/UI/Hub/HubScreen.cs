@@ -525,6 +525,9 @@ namespace Dustline.UI
                 case HubPlace.RaidGate: OpenWindow(new RaidWindow()); break;
                 case HubPlace.Quartermaster: OpenWindow(new TraderWindow(ctx.Config != null ? ctx.Config.QuartermasterStock : null)); break;
                 case HubPlace.Tailor: OpenWindow(new CharacterWindow("Tailor", "Look sharp, look alive. Pick something that suits you.")); break;
+                case HubPlace.WeaponDealer:
+                case HubPlace.ArmorDealer:
+                case HubPlace.ScrapDealer: OpenWindow(new DealerWindow(HubPlaceInfo.DealerAt(target.Place))); break;
                 case HubPlace.Elder: OpenWindow(new DailyWindow(true)); break;
             }
         }
@@ -559,6 +562,9 @@ namespace Dustline.UI
                 case HubPlace.Container: return "ui_gear";
                 case HubPlace.RaidGate: return "act_deploy";
                 case HubPlace.Quartermaster: return "act_trade";
+                case HubPlace.WeaponDealer:
+                case HubPlace.ArmorDealer:
+                case HubPlace.ScrapDealer: return "act_sell";
                 case HubPlace.Tailor: return "ui_look";
                 case HubPlace.Elder: return "act_talk";
                 default: return "act_open";

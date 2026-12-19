@@ -15,6 +15,7 @@ namespace Dustline.UI
 
         readonly TraderStock stock;
         Kind kind = Kind.All;
+        bool selling;
 
         public TraderWindow(TraderStock stock) => this.stock = stock;
 
@@ -26,6 +27,23 @@ namespace Dustline.UI
             if (stock == null)
             {
                 body.Add(WindowParts.Hint("The stall is closed."));
+                return;
+            }
+
+            var modes = UiKit.Div("tabs");
+            foreach (bool sell in new[] { false, true })
+            {
+                bool value = sell;
+                var tab = UiKit.Btn(value ? "Sell" : "Buy", () => { selling = value; Ctx.Host.Rebuild(); }, "tab", "plain");
+                tab.name = value ? "mode-sell" : "mode-buy";
+                tab.EnableInClassList("selected", value == selling);
+                modes.Add(tab);
+            }
+
+            body.Add(modes);
+            if (selling)
+            {
+                SellPanel.Build(body, Ctx, Dealers.For("trader_post"));
                 return;
             }
 

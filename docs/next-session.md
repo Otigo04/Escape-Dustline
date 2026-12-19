@@ -27,6 +27,15 @@ Offene Kleinigkeit: abgelegtes mitgebrachtes Gear zählt bei der Extraktion als 
 ### 3. C2: Gebäude upgraden
 Viel Gold, dazu Voraussetzungen (Anzahl überlebter Raids, erledigte Quests; `Quest`/`QuestKind` aus `TraderRanks.cs` wiederverwenden). Sinnvolle Wirkung: mehr Lagerplatz, schnelleres Craften, höhere Stufen. Speichern in `SaveData`.
 
+## Stand 19.12., Mac: Playtest-Anpassungen (Reihenfolge von Orhans Liste)
+
+Erledigt und gepusht: Loot-/Rucksack-Fenster ohne großes Seitenpanel (schmale Leiste unten, größere Zellen), statischer Ladebildschirm mit neuem Balken, XP etwa auf ein Drittel (Level 2 = 600, Level 3 = 1300 XP, ein Raid gibt 30 bis 60), Tutorial-Zeiger ignoriert Ziele, die nicht wirklich sichtbar sind, Shop mit Kategorie-Kacheln (Shop / Kategorie / Dinge), größere Icons in der Schmiede-Warteschlange und bei den Ausrüstungs-Slots.
+
+Händler (`Trading/Dealers.cs`, Shop > Trading): Quartermaster (Trader Post, kauft Verbrauchsgüter und Munition, verkauft wie bisher) plus drei neue baubare Händler, die nur kaufen: Weapon Dealer (Waffen), Armor Dealer (Rüstung, Rucksäcke), Scrap Dealer (Material, Wertsachen). Verkaufen im Lager ist weg. `Dustline > Build Dealers` legt die Gebäude an (schon gelaufen).
+- **Noch Platzhalter:** die drei Händler-Gebäude benutzen das Modell und das Shop-Icon des Trader Post. Eigene Modelle (Blender, `tools/blender`) und Icons (`Resources/Icons/bld_weapon_dealer.png` usw. ersetzen) fehlen, ebenso Portraits (`Dustline > Render NPC Portraits`).
+- Preise: Weapon und Armor Dealer 120, Scrap Dealer 80 Münzen. Zahlen sind geschätzt.
+- Offen von Orhans Liste: der Satz „ebenfalls kann man soweit ich getestet habe im raid.“ war abgeschnitten.
+
 ## Später (angekündigt, jetzt noch nicht bauen)
 
 - Bauarbeiterhäuser: 2 kann man bauen, weitere kosten Kristalle.

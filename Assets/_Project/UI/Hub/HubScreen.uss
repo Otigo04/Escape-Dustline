@@ -882,3 +882,7 @@
 .cat-about { min-height: 72px; font-size: 28px; color: rgb(200, 205, 222); white-space: normal; -unity-text-align: middle-center; }
 .cat-count { font-size: 30px; color: rgb(150, 220, 150); -unity-font-style: bold; margin-top: 8px; }
 .shop-back { margin: 0 24px 0 0; }
+
+/* Dealers: what a trader buys */
+.sell-top { flex-direction: row; align-items: center; margin: 4px 0 8px 0; }
+.sell-title { font-size: 34px; -unity-font-style: bold; color: rgb(255, 214, 120); }
