@@ -19,7 +19,7 @@ MonoBehaviour:
   maxStack: 1
   sellValue: 1500
   description: The best the forge can make.
-  buyPrice: 0
+  buyPrice: 4500
   equipSlot: 1
   weapon: {fileID: 11400000, guid: 1001a83b10dc0e440a160b023b7ab86f, type: 2}
   healAmount: 0

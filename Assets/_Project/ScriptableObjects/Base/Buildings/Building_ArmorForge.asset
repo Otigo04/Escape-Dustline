@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.BaseBuilding.BuildingDefinition
   id: armor_forge
   displayName: Armor Forge
-  width: 7
-  depth: 6
+  width: 4
+  depth: 4
   color: {r: 0.45, g: 0.5, b: 0.65, a: 1}
   height: 3.8
   model: {fileID: 919132149155446097, guid: c0b4aacde88f0734fafefbf5bc7fb281, type: 3}

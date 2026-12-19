@@ -19,7 +19,7 @@ MonoBehaviour:
   maxStack: 1
   sellValue: 110
   description: A military hauler. Carry everything.
-  buyPrice: 0
+  buyPrice: 800
   equipSlot: 5
   weapon: {fileID: 0}
   healAmount: 0

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a8e27877e2f9d1459f0d4950a70090a, type: 3}
+  m_Name: Weapon_PlasmaRifle
+  m_EditorClassIdentifier: Dustline::Dustline.Combat.WeaponDefinition
+  displayName: Plasma Rifle
+  weaponClass: 2
+  damage: 40
+  fireInterval: 0.35
+  range: 15
+  projectileSpeed: 20
+  spreadDegrees: 2
+  projectilePrefab: {fileID: 4824888066978380824, guid: 97bf15c01e40d494ea29b43c9c0de31e, type: 3}
+  ammoType: 3
+  magazineSize: 24
+  reloadSeconds: 2
+  pellets: 1
+  beamColor: {r: 0.45, g: 1, b: 0.3, a: 1}
+  burstCount: 1
+  burstInterval: 0.12

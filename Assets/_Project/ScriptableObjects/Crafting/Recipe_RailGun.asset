@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fee99f68a4edac4a9771e917548a41a, type: 3}
+  m_Name: Recipe_RailGun
+  m_EditorClassIdentifier: Dustline::Dustline.Crafting.CraftingRecipe
+  workshop: 0
+  output: {fileID: 11400000, guid: 6530e6aa3601f8f4a8409aa3db5fe7b7, type: 2}
+  outputCount: 1
+  coinCost: 3500
+  seconds: 900
+  ingredients:
+  - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+    count: 16
+  - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+    count: 14

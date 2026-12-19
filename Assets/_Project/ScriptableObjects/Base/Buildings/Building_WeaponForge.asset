@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.BaseBuilding.BuildingDefinition
   id: weapon_forge
   displayName: Weapon Forge
-  width: 7
-  depth: 6
+  width: 4
+  depth: 4
   color: {r: 0.75, g: 0.4, b: 0.2, a: 1}
   height: 3.8
   model: {fileID: 919132149155446097, guid: 8c4e7d3aaeeb2fc4990b04c2ba1a52e9, type: 3}

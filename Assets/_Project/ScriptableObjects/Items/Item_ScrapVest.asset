@@ -19,7 +19,7 @@ MonoBehaviour:
   maxStack: 1
   sellValue: 25
   description: Plates sewn onto an old jacket. Absorbs 12% damage.
-  buyPrice: 0
+  buyPrice: 220
   equipSlot: 3
   weapon: {fileID: 0}
   healAmount: 0

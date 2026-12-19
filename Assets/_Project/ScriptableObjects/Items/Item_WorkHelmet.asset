@@ -19,7 +19,7 @@ MonoBehaviour:
   maxStack: 1
   sellValue: 20
   description: A hard hat that took some hits. Absorbs 8% damage.
-  buyPrice: 0
+  buyPrice: 180
   equipSlot: 2
   weapon: {fileID: 0}
   healAmount: 0

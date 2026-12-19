@@ -16,6 +16,7 @@ MonoBehaviour:
   output: {fileID: 11400000, guid: 58af1ae0ad25aa74492d210ffc0fb243, type: 2}
   outputCount: 1
   coinCost: 80
+  seconds: 60
   ingredients:
   - item: {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
     count: 10

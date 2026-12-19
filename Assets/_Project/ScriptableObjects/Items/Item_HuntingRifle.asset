@@ -19,7 +19,7 @@ MonoBehaviour:
   maxStack: 1
   sellValue: 600
   description: One shot, long range. Make it count.
-  buyPrice: 0
+  buyPrice: 1800
   equipSlot: 1
   weapon: {fileID: 11400000, guid: dbc7de255b0bacc42889e96948a0b503, type: 2}
   healAmount: 0

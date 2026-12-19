@@ -19,10 +19,16 @@ MonoBehaviour:
   maxStack: 3
   sellValue: 45
   description: One sharp breath. Heals 50 at once.
-  buyPrice: 0
+  buyPrice: 140
   equipSlot: 0
   weapon: {fileID: 0}
   healAmount: 50
   damageReduction: 0
   worldModel: {fileID: 919132149155446097, guid: 3c077dcb32c8e314cb91098eb8687815, type: 3}
   icon: {fileID: 21300000, guid: 523fa9489299add4aa8b0561443e3a0b, type: 3}
+  size: {x: 1, y: 1}
+  ammoType: 0
+  grenade: {fileID: 0}
+  carrySize: {x: 0, y: 0}
+  wornModel: 
+  wornColor: {r: 1, g: 1, b: 1, a: 1}

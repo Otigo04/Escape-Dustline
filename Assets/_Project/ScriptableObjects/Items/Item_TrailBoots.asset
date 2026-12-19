@@ -19,7 +19,7 @@ MonoBehaviour:
   maxStack: 1
   sellValue: 30
   description: Good soles, good grip. Absorbs 5% damage.
-  buyPrice: 0
+  buyPrice: 260
   equipSlot: 4
   weapon: {fileID: 0}
   healAmount: 0
