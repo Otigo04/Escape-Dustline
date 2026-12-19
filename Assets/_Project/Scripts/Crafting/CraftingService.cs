@@ -80,6 +80,44 @@ namespace Dustline.Crafting
             return CraftResult.Ok;
         }
 
+        // Gives up a job that is not finished: coins and materials come back, the jobs behind it move up.
+        public static CraftResult Cancel(GameState state, CraftJob job, CraftingRecipe recipe, long now)
+        {
+            if (job == null || recipe == null || recipe.Output != job.Item || !System.Linq.Enumerable.Contains(state.CraftJobs, job))
+                return CraftResult.InvalidRecipe;
+            if (job.IsReady(now))
+                return CraftResult.NotReady;
+
+            var scratch = new Inventory(state.Storage.Capacity);
+            foreach (ItemStack stack in state.Storage.Snapshot())
+                scratch.Add(stack.Item, stack.Count);
+            foreach (Ingredient ingredient in recipe.Ingredients)
+            {
+                if (!scratch.CanFit(ingredient.item, ingredient.count))
+                    return CraftResult.StorageFull;
+                scratch.Add(ingredient.item, ingredient.count);
+            }
+
+            state.RemoveCraftJob(job);
+            foreach (Ingredient ingredient in recipe.Ingredients)
+                state.Storage.Add(ingredient.item, ingredient.count);
+            state.Wallet.Add(Currency.Coins, recipe.CoinCost);
+
+            long free = now;
+            foreach (CraftJob other in state.CraftJobs)
+            {
+                if (other.Workshop != job.Workshop)
+                    continue;
+                // only jobs that have not started yet can start earlier
+                if (other.StartAt > now && other.StartAt > free)
+                    other.Reschedule(free);
+                if (other.ReadyAt > free)
+                    free = other.ReadyAt;
+            }
+
+            return CraftResult.Ok;
+        }
+
         // Moves a finished job into the storage.
         public static CraftResult Collect(GameState state, CraftJob job, long now)
         {
@@ -118,7 +156,7 @@ namespace Dustline.Crafting
                 case CraftResult.StorageFull: return "Your storage is full";
                 case CraftResult.InvalidRecipe: return "This recipe is not available";
                 case CraftResult.QueueFull: return "The forge is busy. Collect something first";
-                case CraftResult.NotReady: return "Still in the works";
+                case CraftResult.NotReady: return "It is already done. Collect it";
                 default: return string.Empty;
             }
         }

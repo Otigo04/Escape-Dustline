@@ -297,13 +297,18 @@ namespace Dustline.Player
             }
 
             float spreadDegrees = weapon.SpreadDegrees * (state != null ? state.Skills.SpreadMultiplier : 1f);
-            float spread = UnityEngine.Random.Range(-spreadDegrees, spreadDegrees) * 0.5f;
-            Vector3 shot = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
+            Vector3 shot = aimed;
+            hitCounted = false;
+            for (int i = 0; i < weapon.Pellets; i++)
+            {
+                float spread = UnityEngine.Random.Range(-spreadDegrees, spreadDegrees) * 0.5f;
+                shot = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
+                Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject);
+                if (projectile != null)
+                    projectile.HitTarget += OnHit;
+            }
 
-            Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject);
-            if (projectile != null)
-                projectile.HitTarget += OnHit;
-            CombatFx.Muzzle(origin, shot, health.Team, weapon);
+            CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : shot, health.Team, weapon);
 
             if (UsesAmmo)
                 magazine--;
@@ -315,12 +320,17 @@ namespace Dustline.Player
                 Reload();
         }
 
+        bool hitCounted;
+
         void OnHit(Health target)
         {
             if (state == null)
                 return;
 
-            state.Stats.shotsHit++;
+            // a shot with several pellets counts as one hit
+            if (!hitCounted)
+                state.Stats.shotsHit++;
+            hitCounted = true;
             state.Skills.AddXp(Skill.Marksmanship, target.IsDead ? 12 : 2);
         }
 

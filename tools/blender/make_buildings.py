@@ -304,8 +304,10 @@ def build_container():
     finish("Container", root, (0.9, 1.2, FLOOR))
 
 
+# Lager und Schmieden baut inzwischen make_camp_buildings.py (kleiner, eigene Silhouetten); hier nur noch der Container.
+# Die alten Bauten lassen sich mit TARGETS weiter erzeugen, überschreiben dann aber die neuen FBX.
 BUILDERS = {"WeaponForge": build_weapon_forge, "ArmorForge": build_armor_forge, "Storage": build_storage, "Container": build_container}
-for _name in (globals().get("TARGETS") or list(BUILDERS)):
+for _name in (globals().get("TARGETS") or ["Container"]):
     lp.reset()
     props.palette()
     BUILDERS[_name]()

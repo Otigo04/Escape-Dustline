@@ -135,7 +135,7 @@ namespace Dustline.UI
         VisualElement CreateGear()
         {
             var panel = UiKit.Div("gear-panel");
-            panel.Add(UiKit.Text("WORN", "slot-title"));
+            panel.Add(UiKit.Text("WEARING", "slot-title"));
             var grid = UiKit.Div("gear-grid");
             AddGearSlot(grid, EquipSlot.Weapon, Ctx.State.Equipment.WeaponItem);
             AddGearSlot(grid, EquipSlot.Head, Ctx.State.Equipment.Get(EquipSlot.Head));
@@ -144,6 +144,25 @@ namespace Dustline.UI
             AddGearSlot(grid, EquipSlot.Backpack, Ctx.State.Equipment.Get(EquipSlot.Backpack));
             panel.Add(grid);
             panel.Add(UiKit.Text($"Armor {Mathf.RoundToInt(Ctx.State.Equipment.DamageReduction * 100f)}%", "gear-armor"));
+
+            // and what is packed for the next raid
+            panel.Add(UiKit.Text("IN YOUR BACKPACK", "slot-title"));
+            var packed = UiKit.Div("gear-grid");
+            var carried = new Dictionary<ItemDefinition, int>();
+            foreach (GridInventory.Entry e in Ctx.State.Backpack.Entries)
+                carried[e.Item] = (carried.TryGetValue(e.Item, out int n) ? n : 0) + e.Count;
+            foreach (var pair in carried)
+            {
+                var slot = UiKit.Div("inv-slot", "packed");
+                slot.pickingMode = PickingMode.Ignore;
+                slot.Add(UiKit.ItemIcon(pair.Key, "inv-icon"));
+                if (pair.Value > 1)
+                    slot.Add(UiKit.Text("x" + pair.Value, "inv-count"));
+                packed.Add(slot);
+            }
+            panel.Add(packed);
+            if (carried.Count == 0)
+                panel.Add(UiKit.Text("Nothing packed", "item-card-sub"));
             return panel;
         }
 
@@ -269,7 +288,7 @@ namespace Dustline.UI
         {
             int paid = Ctx.State.SellFromStorage(item, count);
             if (paid > 0)
-                Ctx.Toast($"Sold {item.DisplayName} for {paid} coins");
+                Ctx.CoinBurst?.Invoke(paid);
         }
 
         void SellValuables()
@@ -280,7 +299,7 @@ namespace Dustline.UI
                     total += Ctx.State.SellFromStorage(s.Item, s.Count);
 
             if (total > 0)
-                Ctx.Toast($"Sold valuables for {total} coins");
+                Ctx.CoinBurst?.Invoke(total);
         }
 
         void Equip(ItemDefinition item)

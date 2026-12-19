@@ -183,6 +183,52 @@ namespace Dustline.Tests
             Object.DestroyImmediate(recipe);
         }
 
+        [Test]
+        public void Craft_Cancel_GivesEverythingBack_AndMovesTheQueueUp()
+        {
+            GameState state = State();
+            state.Storage.Add(scrap, 16);
+            state.Storage.Add(metal, 8);
+            CraftingRecipe recipe = RevolverRecipe().WithSeconds(10);
+            CraftingService.Start(state, recipe, Then);
+            CraftingService.Start(state, recipe, Then);
+
+            Assert.AreEqual(CraftResult.Ok, CraftingService.Cancel(state, state.CraftJobs[0], recipe, Then + 3));
+
+            Assert.AreEqual(1, state.CraftJobs.Count);
+            Assert.AreEqual(8, state.Storage.CountOf(scrap));
+            Assert.AreEqual(4, state.Storage.CountOf(metal));
+            Assert.AreEqual(850, state.Wallet.Coins);
+            Assert.AreEqual(Then + 13, state.CraftJobs[0].ReadyAt);
+            Assert.AreEqual(CraftResult.NotReady, CraftingService.Cancel(state, state.CraftJobs[0], recipe, Then + 13));
+            Object.DestroyImmediate(recipe);
+        }
+
+        [Test]
+        public void TraderExpand_NeedsQuestsCoinsAndMaterials()
+        {
+            GameState state = State();
+            var stock = TraderStock.CreateRuntime("Test");
+            stock.SetRanks("test", new[]
+            {
+                new TraderRank(),
+                new TraderRank { coins = 100, quests = new[] { new Quest { kind = QuestKind.Extract, count = 2 } }, materials = new[] { new Ingredient(scrap, 5) } }
+            });
+            state.Stats.extractions = 7;   // before the first visit, does not count
+            state.Storage.Add(scrap, 5);
+            Assert.AreEqual(1, state.Trader("test").level);
+            Assert.IsFalse(TraderService.Expand(state, stock));
+
+            state.Stats.extractions = 9;
+            Assert.IsTrue(TraderService.Expand(state, stock));
+
+            Assert.AreEqual(2, state.Trader("test").level);
+            Assert.AreEqual(0, state.Storage.CountOf(scrap));
+            Assert.AreEqual(900, state.Wallet.Coins);
+            Assert.IsNull(TraderService.Next(state, stock));
+            Object.DestroyImmediate(stock);
+        }
+
         // ----- Trading -----
 
         [Test]

@@ -54,11 +54,11 @@ namespace Dustline.Fx
         }
 
         // Builds the look of a bullet: bright core, glowing trail. Called by Projectile when it is launched.
-        public static void AttachTracer(Projectile projectile, Team team, float damage, float speed, Vector3 direction)
+        public static void AttachTracer(Projectile projectile, Team team, float damage, float speed, Vector3 direction, Color? beam = null)
         {
             FxHost h = Host;
             if (h != null)
-                h.AttachTracer(projectile, team, damage, speed, direction);
+                h.AttachTracer(projectile, team, damage, speed, direction, beam);
         }
 
         // A container opens: lid dust, a creak, a few sparks.

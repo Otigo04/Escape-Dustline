@@ -1,3 +1,4 @@
+using Dustline.Economy;
 using System.Collections.Generic;
 using Dustline.Crafting;
 using Dustline.Loot;
@@ -9,8 +10,12 @@ namespace Dustline.UI
     // Weapon and armor forge: turn materials and coins into gear.
     public class ForgeWindow : HubWindow
     {
+        enum Kind { All, Ammo, Weapons, Grenades, Armor, Packs }
+
         readonly Workshop workshop;
         readonly RecipeCatalog recipes;
+        Kind kind = Kind.All;
+        bool bestFirst;
 
         public ForgeWindow(Workshop workshop, RecipeCatalog recipes)
         {
@@ -23,14 +28,22 @@ namespace Dustline.UI
 
         public override void Build(VisualElement body)
         {
-            body.Add(WindowParts.Hint(workshop == Workshop.WeaponForge
-                ? "Bring scrap, metal and electronics from the raids. Better guns need rarer parts."
-                : "Armor soaks up a part of every hit. Combine pieces for more protection."));
-
             BuildQueue(body);
 
             List<CraftingRecipe> list = recipes != null ? recipes.For(workshop) : new List<CraftingRecipe>();
-            var column = DragScroll.Carousel("forge-row");
+            body.Add(CreateFilter(list));
+            list.RemoveAll(r => kind != Kind.All && KindOf(r.Output) != kind);
+            // by tier; the order of the catalog stays inside a tier
+            var order = new List<CraftingRecipe>(list);
+            list.Sort((a, b) =>
+            {
+                int tier = a.Output.Rarity.CompareTo(b.Output.Rarity);
+                if (bestFirst)
+                    tier = -tier;
+                return tier != 0 ? tier : order.IndexOf(a).CompareTo(order.IndexOf(b));
+            });
+
+            var column = DragScroll.Carousel("forge-" + kind + bestFirst);
             foreach (CraftingRecipe recipe in list)
                 column.Add(CreateCard(recipe));
 
@@ -39,6 +52,38 @@ namespace Dustline.UI
                 body.Add(WindowParts.Hint("Nothing to craft yet."));
             else
                 UiKit.PopChildren(column);
+        }
+
+        static Kind KindOf(ItemDefinition item)
+        {
+            if (item.Category == ItemCategory.Ammo)
+                return Kind.Ammo;
+            if (item.Category == ItemCategory.Throwable)
+                return Kind.Grenades;
+            if (item.EquipSlot == EquipSlot.Weapon)
+                return Kind.Weapons;
+            return item.EquipSlot == EquipSlot.Backpack ? Kind.Packs : Kind.Armor;
+        }
+
+        VisualElement CreateFilter(List<CraftingRecipe> list)
+        {
+            var bar = UiKit.Div("inv-bar");
+            var tabs = UiKit.Div("tabs");
+            foreach (Kind value in System.Enum.GetValues(typeof(Kind)))
+            {
+                Kind wanted = value;
+                if (wanted != Kind.All && !list.Exists(r => KindOf(r.Output) == wanted))
+                    continue;
+
+                var tab = UiKit.Btn(wanted.ToString(), () => { kind = wanted; Ctx.Host.Rebuild(); }, "tab");
+                tab.EnableInClassList("selected", wanted == kind);
+                tabs.Add(tab);
+            }
+
+            bar.Add(tabs);
+            bar.Add(UiKit.Div("spacer"));
+            bar.Add(UiKit.Btn(bestFirst ? "Tier: best first" : "Tier: low first", () => { bestFirst = !bestFirst; Ctx.Host.Rebuild(); }, "tab"));
+            return bar;
         }
 
         VisualElement CreateCard(CraftingRecipe recipe)
@@ -128,6 +173,9 @@ namespace Dustline.UI
             var time = UiKit.Text("", "item-card-sub");
             info.Add(time);
             box.Add(info);
+            var cancel = UiKit.Btn("X", () => Cancel(job), "job-cancel");
+            cancel.name = "cancel-" + job.Item.Id;
+            box.Add(cancel);
 
             void Update()
             {
@@ -163,6 +211,13 @@ namespace Dustline.UI
         {
             CraftResult result = CraftingService.Collect(Ctx.State, job, CraftingService.Now);
             Ctx.Toast(result == CraftResult.Ok ? $"Collected {job.Item.DisplayName}" : CraftingService.Describe(result));
+        }
+
+        void Cancel(CraftJob job)
+        {
+            CraftingRecipe recipe = recipes != null ? recipes.For(workshop).Find(r => r.Output == job.Item) : null;
+            CraftResult result = CraftingService.Cancel(Ctx.State, job, recipe, CraftingService.Now);
+            Ctx.Toast(result == CraftResult.Ok ? "Cancelled, materials are back" : CraftingService.Describe(result));
         }
 
         void Craft(CraftingRecipe recipe)

@@ -29,7 +29,7 @@ namespace Dustline.UI
         readonly VisualElement safe, controls, flash, bossBox, extractBox, ammoPanel, extractFill;
         readonly HealthDisplay healthDisplay;
         readonly SegmentBar bossBar;
-        readonly Label bossName, goal, ammoName, ammoMag, ammoReserve, extractLabel;
+        readonly Label bossName, ammoName, ammoMag, ammoReserve, extractLabel;
         readonly AmmoPips pips;
         readonly VirtualJoystick moveStick, aimStick;
         readonly HudButton dodgeButton, grenadeButton, reloadButton, healButton;
@@ -83,9 +83,6 @@ namespace Dustline.UI
 
             healthDisplay = new HealthDisplay();
             controls.Add(healthDisplay);
-
-            goal = UiKit.Text("", "hud-goal");
-            controls.Add(goal);
 
             bossBox = UiKit.Div("hud-boss");
             bossBox.pickingMode = PickingMode.Ignore;
@@ -239,8 +236,6 @@ namespace Dustline.UI
             UpdateAmmo();
             UpdateBoss();
             UpdateExtraction();
-            UpdateGoal();
-            goal.style.display = Tutorial ? DisplayStyle.None : DisplayStyle.Flex;
             dodgeButton.style.display = Tutorial ? DisplayStyle.None : DisplayStyle.Flex;
             if (Tutorial)
                 grenadeButton.style.display = DisplayStyle.None;
@@ -304,17 +299,6 @@ namespace Dustline.UI
         }
 
         // Small steps that teach the first map.
-        void UpdateGoal()
-        {
-            bool searched = false;
-            foreach (LootContainer container in LootContainer.Active)
-                searched |= container != null && container.IsOpened;
-
-            goal.text = !searched && manager.Kills == 0 ? "Walk up to a crate and search it"
-                : manager.Kills == 0 ? "Take out a scavenger. Watch your ammo!"
-                : "Loot what you can, then follow the green smoke";
-        }
-
         void RefreshHealth(Health source) => healthDisplay.Set(source.Current, source.Max);
 
         void OnDamaged(Health source, DamageInfo info)

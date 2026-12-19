@@ -87,6 +87,22 @@ namespace Dustline.Save
         public void SetCampStep(int step) { CampStep = step; RaiseChanged(); }
         public void SetCampTold(int told) { CampTold = told; RaiseChanged(); }
 
+        // Where the player stands with each trader.
+        readonly List<Trading.TraderProgress> traders = new List<Trading.TraderProgress>();
+
+        public Trading.TraderProgress Trader(string id)
+        {
+            foreach (Trading.TraderProgress progress in traders)
+                if (progress.id == id)
+                    return progress;
+
+            // quests count from the first visit
+            var fresh = new Trading.TraderProgress { id = id };
+            fresh.CountFrom(Stats);
+            traders.Add(fresh);
+            return fresh;
+        }
+
         // What the forges are working on.
         readonly List<Crafting.CraftJob> craftJobs = new List<Crafting.CraftJob>();
         public IReadOnlyList<Crafting.CraftJob> CraftJobs => craftJobs;
@@ -249,6 +265,7 @@ namespace Dustline.Save
             data.skillTipSeen = SkillTipSeen;
             data.campStep = CampStep;
             data.campTold = CampTold;
+            data.traders.AddRange(traders);
             foreach (Crafting.CraftJob job in craftJobs)
                 data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
             data.stats = Stats.Copy();
@@ -328,6 +345,8 @@ namespace Dustline.Save
             state.SkillTipSeen = data.skillTipSeen;
             state.CampStep = data.campStep;
             state.CampTold = data.campTold;
+            if (data.traders != null)
+                state.traders.AddRange(data.traders);
             if (data.crafting != null)
             {
                 foreach (SavedCraftJob job in data.crafting)

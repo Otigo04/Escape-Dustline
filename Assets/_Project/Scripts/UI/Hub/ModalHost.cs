@@ -15,6 +15,8 @@ namespace Dustline.UI
         public CosmeticCatalog Cosmetics;
         public Dustline.Hub.HubConfig Config;
         public Action<string> Toast;
+        // coins fly and the screen flashes, for money coming in
+        public Action<int> CoinBurst;
         public ModalHost Host;
     }
 
@@ -66,7 +68,10 @@ namespace Dustline.UI
         readonly VisualElement hint;
         readonly Label hintText;
         bool rebuildQueued;
-        readonly ScrollView body;
+        // the page: never scrolls down. Too tall content is scaled to fit, rows of cards are swiped sideways.
+        readonly VisualElement body;
+        readonly VisualElement content;
+        float fit = 1f;
         readonly VisualElement popupLayer;
         readonly VisualElement popupHolder;
         readonly HubContext ctx;
@@ -126,11 +131,13 @@ namespace Dustline.UI
             hint.style.display = DisplayStyle.None;
             card.Add(hint);
 
-            body = new ScrollView(ScrollViewMode.Vertical) { name = "window-body" };
+            body = new VisualElement { name = "window-body" };
             body.AddToClassList("window-body");
-            body.verticalScrollerVisibility = ScrollerVisibility.Hidden;
-            body.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
-            DragScroll.Enable(body);
+            content = UiKit.Div("window-content");
+            content.style.transformOrigin = new TransformOrigin(0f, 0f);
+            body.Add(content);
+            body.RegisterCallback<GeometryChangedEvent>(e => Fit());
+            content.RegisterCallback<GeometryChangedEvent>(e => Fit());
             card.Add(body);
 
             // small pop-up on top of the window (item details and the like)
@@ -179,7 +186,11 @@ namespace Dustline.UI
             ShowSpeech(window);
 
             window.OnOpen();
-            Rebuild();
+            SetFit(1f);
+            // cards pop in when a window opens, not every time it is rebuilt
+            UiKit.Animate = true;
+            RebuildNow();
+            UiKit.Animate = false;
 
             layer.AddToClassList("shown");
             // two steps, so the transition starts from the closed state
@@ -262,28 +273,57 @@ namespace Dustline.UI
         Action popupHost;
         public void OnPopupDismissed(Action callback) => popupHost = callback;
 
-        // Rebuilds the page, keeping the scroll position.
+        // Rebuilds the page, keeping the places of the swiped rows.
         public void Rebuild()
         {
             if (current == null)
                 return;
 
+            UiKit.Animate = false;
             RebuildNow();
         }
 
         void RebuildNow()
         {
-            Vector2 scroll = body.scrollOffset;
             var rows = new System.Collections.Generic.Dictionary<string, Vector2>();
-            body.contentContainer.Query<ScrollView>(className: "carousel").ForEach(row => rows[row.name] = row.scrollOffset);
-            body.Clear();
-            current.Build(body.contentContainer);
-            body.contentContainer.Query<ScrollView>(className: "carousel").ForEach(row =>
+            content.Query<ScrollView>(className: "carousel").ForEach(row => rows[row.name] = row.scrollOffset);
+            content.Clear();
+            current.Build(content);
+            content.Query<ScrollView>(className: "carousel").ForEach(row =>
             {
-                if (rows.TryGetValue(row.name, out Vector2 offset))
-                    row.schedule.Execute(() => row.scrollOffset = offset).StartingIn(30);
+                if (!rows.TryGetValue(row.name, out Vector2 offset))
+                    return;
+
+                // as soon as the row has its size, and before it is drawn
+                void Restore(GeometryChangedEvent e)
+                {
+                    row.scrollOffset = offset;
+                    row.contentContainer.UnregisterCallback<GeometryChangedEvent>(Restore);
+                }
+
+                row.contentContainer.RegisterCallback<GeometryChangedEvent>(Restore);
             });
-            body.schedule.Execute(() => body.scrollOffset = scroll).StartingIn(1);
+        }
+
+        // Shrinks a page that is taller than the window, so nothing ever hides below the edge.
+        void Fit()
+        {
+            float room = body.layout.height;
+            float needed = content.layout.height;
+            if (room <= 0f || needed <= 0f || float.IsNaN(room) || float.IsNaN(needed))
+                return;
+
+            // only ever smaller while a window is open, so it cannot swing back and forth
+            float wanted = Mathf.Min(1f, room / needed);
+            if (wanted < fit - 0.005f)
+                SetFit(wanted);
+        }
+
+        void SetFit(float value)
+        {
+            fit = value;
+            content.style.scale = new Scale(new Vector3(value, value, 1f));
+            content.style.width = Length.Percent(100f / value);
         }
 
         // A click handler changes the state while its own button is still being pressed.

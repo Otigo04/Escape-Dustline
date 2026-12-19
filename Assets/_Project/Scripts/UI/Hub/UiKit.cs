@@ -143,9 +143,15 @@ namespace Dustline.UI
             Bump(label);
         }
 
+        // Off while a window rebuilds itself, so it does not blink every time something changes.
+        public static bool Animate { get; set; } = true;
+
         // Staggered pop-in for the children of a list.
         public static void PopChildren(VisualElement parent, long stepMs = 35)
         {
+            if (!Animate)
+                return;
+
             long delay = 0;
             foreach (VisualElement child in parent.Children())
             {

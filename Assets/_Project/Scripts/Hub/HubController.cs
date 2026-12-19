@@ -84,7 +84,7 @@ namespace Dustline.Hub
             state = GameSession.Current;
             // a new survivor starts out on the road
             if (!state.TutorialDone)
-                SceneManager.LoadScene(Core.SceneNames.Raid);
+                Dustline.UI.LoadingScreen.Load(Core.SceneNames.Raid);
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             CreatePlayer();

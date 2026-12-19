@@ -8,7 +8,7 @@ namespace Dustline.Core
     {
         void Start()
         {
-            SceneManager.LoadScene(SceneNames.Base);
+            Dustline.UI.LoadingScreen.Load(SceneNames.Base);
         }
     }
 }

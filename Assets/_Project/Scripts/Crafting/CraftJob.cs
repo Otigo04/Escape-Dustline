@@ -8,8 +8,8 @@ namespace Dustline.Crafting
         public readonly ItemDefinition Item;
         public readonly int Count;
         public readonly Workshop Workshop;
-        public readonly long StartAt;
-        public readonly long ReadyAt;
+        public long StartAt { get; private set; }
+        public long ReadyAt { get; private set; }
 
         public CraftJob(ItemDefinition item, int count, Workshop workshop, long startAt, long readyAt)
         {
@@ -18,6 +18,14 @@ namespace Dustline.Crafting
             Workshop = workshop;
             StartAt = startAt;
             ReadyAt = readyAt;
+        }
+
+        // moved up when the job before it is cancelled
+        public void Reschedule(long startAt)
+        {
+            long length = ReadyAt - StartAt;
+            StartAt = startAt;
+            ReadyAt = startAt + length;
         }
 
         public bool IsReady(long now) => now >= ReadyAt;

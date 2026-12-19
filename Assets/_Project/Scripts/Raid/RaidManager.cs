@@ -216,7 +216,7 @@ namespace Dustline.Raid
             GameSession.Flush();
         }
 
-        public void ReturnToBase() => SceneManager.LoadScene(SceneNames.Base);
+        public void ReturnToBase() => Dustline.UI.LoadingScreen.Load(SceneNames.Base);
 
         void OnPlayerDied(Health source) => EndRaid(RaidState.Died);
 

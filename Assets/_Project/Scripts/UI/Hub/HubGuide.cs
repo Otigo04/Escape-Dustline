@@ -179,7 +179,7 @@ namespace Dustline.UI
                 case CampStep.Trade:
                     speaker = "Quartermaster";
                     title = "A new neighbour";
-                    text = "Nice spot. You bring me junk, I pay coins. You need supplies, I have them. Come and have a look.";
+                    text = "Nice spot. You need supplies, I have them. Help me grow this post and I will stock better things.";
                     break;
                 case CampStep.Raid:
                     title = "Back into the dust";
@@ -313,7 +313,7 @@ namespace Dustline.UI
             else if (step == CampStep.OpenLocker && modal.Current is EquipmentWindow)
                 modal.SetHint("Tap a slot to change your gear. Close with X when you are done");
             else if (step == CampStep.Trade && modal.Current is TraderWindow)
-                modal.SetHint("Sell what you don't need. Close with X when you are done");
+                modal.SetHint("New goods come when the post grows. Close with X when you are done");
             else if (step == CampStep.Craft && modal.Current is ForgeWindow)
             {
                 bool crafted = state.CraftedCount > craftedBefore;

@@ -61,6 +61,7 @@ namespace Dustline.Save
 
         // what the forges are working on
         public List<SavedCraftJob> crafting = new List<SavedCraftJob>();
+        public List<Trading.TraderProgress> traders = new List<Trading.TraderProgress>();
 
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }

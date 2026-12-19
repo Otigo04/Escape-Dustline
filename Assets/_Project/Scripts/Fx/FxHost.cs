@@ -261,6 +261,11 @@ namespace Dustline.Fx
             bool player = team == Team.Player;
             Color hot = player ? PlayerHot : EnemyHot;
             Color core = player ? new Color(1f, 0.97f, 0.8f) : new Color(1f, 0.78f, 0.6f);
+            if (weapon.HasBeam)
+            {
+                hot = weapon.BeamColor;
+                core = Color.Lerp(weapon.BeamColor, Color.white, 0.55f);
+            }
             direction.y = 0f;
             direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
 
@@ -287,11 +292,14 @@ namespace Dustline.Fx
                 // the shell flies out to the right, up and a little back
                 Vector3 side = Vector3.Cross(Vector3.up, direction);
                 Vector3 eject = side * Random.Range(1.8f, 3f) + Vector3.up * Random.Range(2.2f, 3.4f) - direction * Random.Range(0.2f, 0.9f);
-                EmitSolid(casings, position - direction * 0.2f, eject, new Vector3(0.05f, 0.05f, 0.11f), new Color(0.93f, 0.72f, 0.28f), 2.2f);
+                if (!weapon.HasBeam)
+                    EmitSolid(casings, position - direction * 0.2f, eject, new Vector3(0.05f, 0.05f, 0.11f), new Color(0.93f, 0.72f, 0.28f), 2.2f);
             }
 
             ShowLight(position + direction * 0.3f + Vector3.up * 0.2f, Color.Lerp(hot, Color.white, 0.25f), 11f * s, 7.5f, 0.08f);
-            Play(MuzzleSound(team, weapon), position, player ? 0.9f : 0.75f, Random.Range(0.93f, 1.07f) * (weapon.WeaponClass == WeaponClass.Rifle && weapon.FireInterval < 0.2f ? 0.88f : 1f));
+            // energy weapons sound higher, shotguns deeper
+            float voice = weapon.HasBeam ? 1.55f : weapon.Pellets > 1 ? 0.75f : 1f;
+            Play(MuzzleSound(team, weapon), position, player ? 0.9f : 0.75f, voice * Random.Range(0.93f, 1.07f) * (weapon.WeaponClass == WeaponClass.Rifle && weapon.FireInterval < 0.2f ? 0.88f : 1f));
 
             if (player)
             {
@@ -791,7 +799,7 @@ namespace Dustline.Fx
 
         // ---------- Tracer ----------
 
-        public void AttachTracer(Projectile projectile, Team team, float damage, float speed, Vector3 direction)
+        public void AttachTracer(Projectile projectile, Team team, float damage, float speed, Vector3 direction, Color? beam = null)
         {
             if (assets == null)
                 return;
@@ -801,6 +809,14 @@ namespace Dustline.Fx
             Color glowColor = player ? new Color(1f, 0.62f, 0.15f) : new Color(1f, 0.2f, 0.1f);
             float width = Mathf.Lerp(0.07f, 0.14f, Mathf.InverseLerp(6f, 50f, damage));
             float length = Mathf.Clamp(speed * 0.045f, 0.7f, 2.4f);
+
+            if (beam.HasValue)
+            {
+                // energy bolts: their own color, thicker
+                core = Color.Lerp(beam.Value, Color.white, 0.6f);
+                glowColor = beam.Value;
+                width *= 1.7f;
+            }
 
             var tracer = projectile.gameObject.GetComponent<TracerVisual>();
             if (tracer == null)

@@ -11,7 +11,7 @@ namespace Dustline.UI
     {
         public override string Title => "Raid Briefing";
         public override string Speaker => "Mara (radio)";
-        public override string Speech => "Out there it is you against the dust. Check your gear. What you carry out is yours, what you leave behind is gone.";
+        public override string Speech => "Check your gear. What you carry out is yours.";
 
         public override void Build(VisualElement body)
         {
@@ -62,13 +62,10 @@ namespace Dustline.UI
             var buttons = UiKit.Div("raid-buttons");
             buttons.Add(UiKit.Btn("Pack backpack", () => Ctx.Host.Open(InventoryWindow.Loadout(Ctx)), "btn-accent", "btn-big"));
 
-            var go = UiKit.Btn("Deploy", () => SceneManager.LoadScene(SceneNames.Raid), "btn-primary", "btn-big");
+            var go = UiKit.Btn("Deploy", () => LoadingScreen.Load(SceneNames.Raid), "btn-primary", "btn-big");
             go.SetEnabled(weapon != null);
             buttons.Add(go);
             body.Add(buttons);
-
-            body.Add(WindowParts.Section("Rules of the dust"));
-            body.Add(WindowParts.Hint("Aim with the right stick. It shoots while you aim.\nFollow the green smoke to extract and keep your loot.\nIf you go down, everything in your backpack is lost. Your worn gear stays with you."));
         }
     }
 }

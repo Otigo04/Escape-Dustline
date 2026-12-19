@@ -32,6 +32,8 @@ namespace Dustline.Combat
 
             Projectile projectile = Instantiate(weapon.ProjectilePrefab, origin, Quaternion.LookRotation(direction, Vector3.up));
             projectile.Launch(team, weapon.Damage, direction.normalized, weapon.ProjectileSpeed, weapon.Range * 1.5f, source);
+            if (weapon.HasBeam)
+                CombatFx.AttachTracer(projectile, team, weapon.Damage, weapon.ProjectileSpeed, direction.normalized, weapon.BeamColor);
             return projectile;
         }
 

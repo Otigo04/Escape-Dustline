@@ -15,7 +15,8 @@ namespace Dustline.Combat
     {
         None,
         Pistol,
-        Rifle
+        Rifle,
+        Energy
     }
 
     // Static weapon data. Enemies use the same asset type, so their shots are tuned the same way.
@@ -33,6 +34,10 @@ namespace Dustline.Combat
         [SerializeField] AmmoType ammoType = AmmoType.None;
         [SerializeField, Min(1)] int magazineSize = 12;
         [SerializeField, Min(0.1f)] float reloadSeconds = 1.6f;
+        // Shotguns: several projectiles leave at once, one round is used.
+        [SerializeField, Min(1)] int pellets = 1;
+        // Energy weapons: the color of the beam. Fully transparent means an ordinary bullet.
+        [SerializeField] Color beamColor = new Color(0f, 0f, 0f, 0f);
         // Enemies only: several shots per trigger pull.
         [SerializeField, Min(1)] int burstCount = 1;
         [SerializeField, Min(0.02f)] float burstInterval = 0.12f;
@@ -48,6 +53,9 @@ namespace Dustline.Combat
         public AmmoType AmmoType => ammoType;
         public int MagazineSize => Mathf.Max(1, magazineSize);
         public float ReloadSeconds => Mathf.Max(0.1f, reloadSeconds);
+        public int Pellets => Mathf.Max(1, pellets);
+        public bool HasBeam => beamColor.a > 0f;
+        public Color BeamColor => beamColor;
         public int BurstCount => Mathf.Max(1, burstCount);
         public float BurstInterval => Mathf.Max(0.02f, burstInterval);
     }

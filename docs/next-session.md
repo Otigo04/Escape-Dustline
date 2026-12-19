@@ -40,7 +40,7 @@ Neu:
 
 ## Stand (19.12., Nacht)
 
-Geschrieben, aber **noch nicht in Unity geladen/kompiliert** (Editor lief im Play-Modus, Auto-Refresh gesperrt):
+Geschrieben und committet, kompiliert fehlerfrei (außerhalb von Unity geprüft), aber **noch nicht in Unity geladen und nicht getestet** (Editor lief im Play-Modus, Auto-Refresh gesperrt). `.meta`-Dateien der neuen Assets entstehen erst beim Laden und müssen dann mit committet werden:
 Fenster ohne Runterscrollen, Lager mit „dabei“-Anzeige, Verkaufs-Münzen, Schmiede (Zeit, Sortieren, Abbrechen), Händler-Stufen, neue Waffen, Ladebildschirm, kleine Gebäude, Tragen-Leiste in der Basis, Raid-Hinweis entfernt.
 
 Nach dem Laden in dieser Reihenfolge:

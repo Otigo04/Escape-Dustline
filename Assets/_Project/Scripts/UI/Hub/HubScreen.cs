@@ -1,3 +1,4 @@
+using Dustline.Combat;
 using System.Collections.Generic;
 using Dustline.BaseBuilding;
 using Dustline.BaseBuilding.View;
@@ -93,7 +94,8 @@ namespace Dustline.UI
                 Items = items,
                 Cosmetics = Resources.Load<CosmeticCatalog>("CosmeticCatalog"),
                 Config = Resources.Load<HubConfig>("HubConfig"),
-                Toast = ShowToast
+                Toast = ShowToast,
+                CoinBurst = BurstCoins
             };
 
             BuildHud(safeArea);
@@ -114,6 +116,12 @@ namespace Dustline.UI
             modal = new ModalHost(root, ctx);
             modal.Opened += OnModalChanged;
             modal.Closed += OnModalChanged;
+            // messages and effects lie above the windows
+            toasts.RemoveFromHierarchy();
+            root.Add(toasts);
+            effects = UiKit.Div("effects");
+            effects.pickingMode = PickingMode.Ignore;
+            root.Add(effects);
             guide = new HubGuide(state, modal, root);
 
             root.RegisterCallback<GeometryChangedEvent>(e => ApplySafeArea());
@@ -165,6 +173,67 @@ namespace Dustline.UI
                 active = null;
             if (cameraController != null)
                 cameraController.IsOverUi = null;
+        }
+
+        VisualElement effects;
+        VisualElement carry;
+        string carryShown;
+
+        void BurstCoins(int amount)
+        {
+            VisualElement root = document.rootVisualElement;
+            Vector2 from = new Vector2(root.layout.width * 0.5f, root.layout.height * 0.5f);
+            Pointer pointer = Pointer.current;
+            if (pointer != null && root.panel != null)
+            {
+                Vector2 screen = pointer.position.ReadValue();
+                from = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
+            }
+
+            CoinFx.Play(effects, from, amount);
+        }
+
+        // What the character has on them right now: weapon, rounds, grenades and things to heal with.
+        void RefreshCarried()
+        {
+            if (carry == null)
+                return;
+
+            WeaponDefinition weapon = state.Equipment.Weapon;
+            int rounds = weapon != null ? state.Backpack.CountAmmo(weapon.AmmoType) : 0;
+            int grenades = 0, meds = 0;
+            foreach (Loot.GridInventory.Entry e in state.Backpack.Entries)
+            {
+                if (e.Item.Grenade != null)
+                    grenades += e.Count;
+                if (e.Item.HealAmount > 0)
+                    meds += e.Count;
+            }
+
+            ItemDefinition worn = state.Equipment.WeaponItem;
+            string key = $"{(worn != null ? worn.Id : "-")} {rounds} {grenades} {meds}";
+            if (key == carryShown)
+                return;
+
+            carryShown = key;
+            carry.Clear();
+            carry.Add(UiKit.ItemIcon(worn, "carry-weapon"));
+            AddCarried("ammo_pistol", weapon != null && weapon.AmmoType != AmmoType.None ? AmmoIcon(weapon.AmmoType) : null, rounds);
+            AddCarried("frag_grenade", null, grenades);
+            AddCarried("bandage", null, meds);
+        }
+
+        static string AmmoIcon(AmmoType type) => type == AmmoType.Rifle ? "ammo_rifle" : type == AmmoType.Energy ? "energy_cell" : "ammo_pistol";
+
+        void AddCarried(string fallback, string id, int count)
+        {
+            var entry = UiKit.Div("carry-item");
+            entry.pickingMode = PickingMode.Ignore;
+            entry.Add(items != null && items.TryGet(id ?? fallback, out ItemDefinition item) ? UiKit.ItemIcon(item, "carry-icon") : UiKit.Div("carry-icon"));
+            var value = UiKit.Text(count.ToString(), "carry-value");
+            value.EnableInClassList("none", count == 0);
+            entry.Add(value);
+            carry.Add(entry);
         }
 
         // ----- Layout -----
@@ -236,6 +305,11 @@ namespace Dustline.UI
             // bottom left: stick
             joystick = new VirtualJoystick();
             hud.Add(joystick);
+
+            // bottom middle: what you take with you, tap to pack
+            carry = new Button(() => OpenWindow(InventoryWindow.Loadout(ctx))) { name = "carry" };
+            carry.AddToClassList("carry");
+            hud.Add(carry);
 
             // bottom right: interact + menu bar
             interactButton = new Button(Interact) { name = "interact" };
@@ -572,6 +646,7 @@ namespace Dustline.UI
             xpFill.style.width = Length.Percent(profile.Progress * 100f);
             shownLevel = profile.Level;
 
+            RefreshCarried();
             dailyDot.style.display = state.Daily.CanClaim(DailyBonus.DayNumber(System.DateTime.UtcNow)) ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
