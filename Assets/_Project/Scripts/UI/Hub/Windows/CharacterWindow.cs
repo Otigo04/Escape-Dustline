@@ -75,7 +75,7 @@ namespace Dustline.UI
             }
             right.Add(tabs);
 
-            var grid = UiKit.Div("grid");
+            var grid = DragScroll.Carousel("look-" + tab);
             if (tab == Tab.Skin)
                 BuildSkin(right);
             else
@@ -116,9 +116,6 @@ namespace Dustline.UI
 
             foreach (CosmeticDefinition cosmetic in Ctx.Cosmetics.InSlot(slot))
                 grid.Add(CreateCard(cosmetic));
-
-            if (slot == CosmeticSlot.Hair)
-                return;
         }
 
         VisualElement CreateCard(CosmeticDefinition c)

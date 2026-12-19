@@ -31,6 +31,19 @@ namespace Dustline.UI
             view.AddManipulator(new DragScroll(view));
         }
 
+        // A row of cards that is swiped from left to right. The name keeps its place when the window is rebuilt.
+        public static ScrollView Carousel(string name)
+        {
+            var row = new ScrollView(ScrollViewMode.Horizontal) { name = name };
+            row.AddToClassList("carousel");
+            row.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            row.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            row.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            row.nestedInteractionKind = ScrollView.NestedInteractionKind.ForwardScrolling;
+            Enable(row);
+            return row;
+        }
+
         protected override void RegisterCallbacksOnTarget()
         {
             target.RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
@@ -75,8 +88,10 @@ namespace Dustline.UI
                 Vector2 moved = position - startPosition;
                 bool vertical = view.mode != ScrollViewMode.Horizontal;
                 bool horizontal = view.mode != ScrollViewMode.Vertical;
+                // a row inside a page: each only takes the drag that goes its own way
+                bool ours = vertical && horizontal || (vertical ? Mathf.Abs(moved.y) >= Mathf.Abs(moved.x) : Mathf.Abs(moved.x) >= Mathf.Abs(moved.y));
                 float along = Mathf.Max(vertical ? Mathf.Abs(moved.y) : 0f, horizontal ? Mathf.Abs(moved.x) : 0f);
-                if (along < Threshold)
+                if (!ours || along < Threshold)
                     return;
 
                 dragging = true;

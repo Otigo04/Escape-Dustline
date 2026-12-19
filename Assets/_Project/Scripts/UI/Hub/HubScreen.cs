@@ -323,12 +323,27 @@ namespace Dustline.UI
 
         // ----- Update -----
 
+        readonly System.Collections.Generic.HashSet<Crafting.CraftJob> announced = new System.Collections.Generic.HashSet<Crafting.CraftJob>();
+
+        // A word when a forge is done, so nobody has to sit and watch the bar.
+        void AnnounceFinishedCrafts()
+        {
+            if (modal.IsOpen || crateShow != null)
+                return;
+
+            long now = Crafting.CraftingService.Now;
+            foreach (Crafting.CraftJob job in state.CraftJobs)
+                if (job.IsReady(now) && announced.Add(job))
+                    ShowToast($"{job.Item.DisplayName} is ready at the {(job.Workshop == Crafting.Workshop.WeaponForge ? "Weapon" : "Armor")} Forge");
+        }
+
         void Update()
         {
             if (hub == null || hub.Player == null)
                 return;
 
             PointerGuard.Tick(document.rootVisualElement.panel);
+            AnnounceFinishedCrafts();
             bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && crateShow == null;
             hub.Player.ExternalInput = walking ? joystick.Value : Vector2.zero;
             if (!walking)

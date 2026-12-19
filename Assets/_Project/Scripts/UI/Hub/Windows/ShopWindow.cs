@@ -58,7 +58,7 @@ namespace Dustline.UI
             head.Add(money);
             body.Add(head);
 
-            var grid = UiKit.Div("shop-grid");
+            var grid = DragScroll.Carousel("shop-" + tab + "-row");
             switch (tab)
             {
                 case ShopTab.Buildings:

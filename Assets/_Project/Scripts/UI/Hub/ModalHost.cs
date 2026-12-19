@@ -274,8 +274,15 @@ namespace Dustline.UI
         void RebuildNow()
         {
             Vector2 scroll = body.scrollOffset;
+            var rows = new System.Collections.Generic.Dictionary<string, Vector2>();
+            body.contentContainer.Query<ScrollView>(className: "carousel").ForEach(row => rows[row.name] = row.scrollOffset);
             body.Clear();
             current.Build(body.contentContainer);
+            body.contentContainer.Query<ScrollView>(className: "carousel").ForEach(row =>
+            {
+                if (rows.TryGetValue(row.name, out Vector2 offset))
+                    row.schedule.Execute(() => row.scrollOffset = offset).StartingIn(30);
+            });
             body.schedule.Execute(() => body.scrollOffset = scroll).StartingIn(1);
         }
 

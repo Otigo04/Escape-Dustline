@@ -70,6 +70,24 @@ namespace Dustline.UI
             return row;
         }
 
+        // The same as a standing card, for rows that are swiped sideways.
+        public static VisualElement ItemCard(ItemDefinition item, string subLine, params VisualElement[] bottom)
+        {
+            var card = UiKit.Div("item-card");
+            card.style.borderTopColor = RarityColors.Get(item.Rarity);
+            card.Add(UiKit.ItemIcon(item, "item-card-icon"));
+            var name = UiKit.Text(item.DisplayName, "item-card-name");
+            name.style.color = RarityColors.Get(item.Rarity);
+            card.Add(name);
+            if (!string.IsNullOrEmpty(subLine))
+                card.Add(UiKit.Text(subLine, "item-card-sub"));
+            var foot = UiKit.Div("item-card-foot");
+            foreach (VisualElement element in bottom)
+                foot.Add(element);
+            card.Add(foot);
+            return card;
+        }
+
         // A price tag with the currency icon.
         public static VisualElement Price(int coins, int crystals = 0, bool affordable = true)
         {

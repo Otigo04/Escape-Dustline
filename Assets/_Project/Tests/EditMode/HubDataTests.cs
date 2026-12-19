@@ -60,7 +60,7 @@ namespace Dustline.Tests
             state.Storage.Add(metal, 5);
             CraftingRecipe recipe = RevolverRecipe();
 
-            Assert.AreEqual(CraftResult.Ok, CraftingService.Craft(state, recipe));
+            Assert.AreEqual(CraftResult.Ok, CraftNow(state, recipe));
 
             Assert.AreEqual(2, state.Storage.CountOf(scrap));
             Assert.AreEqual(1, state.Storage.CountOf(metal));
@@ -77,7 +77,7 @@ namespace Dustline.Tests
             state.Storage.Add(metal, 3);
             CraftingRecipe recipe = RevolverRecipe();
 
-            Assert.AreEqual(CraftResult.MissingIngredients, CraftingService.Craft(state, recipe));
+            Assert.AreEqual(CraftResult.MissingIngredients, CraftNow(state, recipe));
             Assert.AreEqual(10, state.Storage.CountOf(scrap));
             Assert.AreEqual(3, state.Storage.CountOf(metal));
             Assert.AreEqual(1000, state.Wallet.Coins);
@@ -92,7 +92,7 @@ namespace Dustline.Tests
             state.Storage.Add(metal, 4);
             CraftingRecipe recipe = RevolverRecipe();
 
-            Assert.AreEqual(CraftResult.NotEnoughCoins, CraftingService.Craft(state, recipe));
+            Assert.AreEqual(CraftResult.NotEnoughCoins, CraftNow(state, recipe));
             Assert.AreEqual(8, state.Storage.CountOf(scrap));
             Assert.AreEqual(100, state.Wallet.Coins);
             Object.DestroyImmediate(recipe);
@@ -112,7 +112,7 @@ namespace Dustline.Tests
             CraftingRecipe recipe = RevolverRecipe();
 
             // Taking the ingredients frees two slots, so the revolver fits.
-            Assert.AreEqual(CraftResult.Ok, CraftingService.Craft(state, recipe));
+            Assert.AreEqual(CraftResult.Ok, CraftNow(state, recipe));
 
             // Now it is full again and an extra craft with different ingredients that free nothing is refused.
             state.Storage.Add(scrap, 8);
@@ -125,10 +125,62 @@ namespace Dustline.Tests
         public void Craft_NullOrBrokenRecipe_IsInvalid()
         {
             GameState state = State();
-            Assert.AreEqual(CraftResult.InvalidRecipe, CraftingService.Craft(state, null));
+            Assert.AreEqual(CraftResult.InvalidRecipe, CraftNow(state, null));
             var empty = CraftingRecipe.CreateRuntime(Workshop.WeaponForge, null, 1, 0);
-            Assert.AreEqual(CraftResult.InvalidRecipe, CraftingService.Craft(state, empty));
+            Assert.AreEqual(CraftResult.InvalidRecipe, CraftNow(state, empty));
             Object.DestroyImmediate(empty);
+        }
+
+        const long Then = 1000;
+
+        // starts a job and collects it right when it is done
+        static CraftResult CraftNow(GameState state, CraftingRecipe recipe)
+        {
+            CraftResult result = CraftingService.Start(state, recipe, Then);
+            if (result != CraftResult.Ok)
+                return result;
+
+            CraftJob job = state.CraftJobs[state.CraftJobs.Count - 1];
+            return CraftingService.Collect(state, job, job.ReadyAt);
+        }
+
+        [Test]
+        public void Craft_TakesItsTime_AndJobsRunOneAfterTheOther()
+        {
+            GameState state = State();
+            state.Storage.Add(scrap, 40);
+            state.Storage.Add(metal, 20);
+            state.Wallet.Add(Currency.Coins, 1000);
+            CraftingRecipe recipe = RevolverRecipe().WithSeconds(10);
+
+            Assert.AreEqual(CraftResult.Ok, CraftingService.Start(state, recipe, Then));
+            Assert.AreEqual(CraftResult.Ok, CraftingService.Start(state, recipe, Then + 2));
+            Assert.AreEqual(Then + 10, state.CraftJobs[0].ReadyAt);
+            Assert.AreEqual(Then + 20, state.CraftJobs[1].ReadyAt);
+
+            Assert.AreEqual(CraftResult.NotReady, CraftingService.Collect(state, state.CraftJobs[0], Then + 9));
+            Assert.AreEqual(0, state.Storage.CountOf(revolver));
+            Assert.AreEqual(CraftResult.Ok, CraftingService.Collect(state, state.CraftJobs[0], Then + 10));
+            Assert.AreEqual(1, state.Storage.CountOf(revolver));
+            Assert.AreEqual(1, state.CraftJobs.Count);
+            Object.DestroyImmediate(recipe);
+        }
+
+        [Test]
+        public void Craft_ForgeHasThreePlaces()
+        {
+            GameState state = State();
+            state.Storage.Add(scrap, 40);
+            state.Storage.Add(metal, 20);
+            state.Wallet.Add(Currency.Coins, 1000);
+            CraftingRecipe recipe = RevolverRecipe();
+
+            for (int i = 0; i < CraftingService.SlotsPerWorkshop; i++)
+                Assert.AreEqual(CraftResult.Ok, CraftingService.Start(state, recipe, Then));
+            int left = state.Storage.CountOf(scrap);
+            Assert.AreEqual(CraftResult.QueueFull, CraftingService.Start(state, recipe, Then));
+            Assert.AreEqual(left, state.Storage.CountOf(scrap));
+            Object.DestroyImmediate(recipe);
         }
 
         // ----- Trading -----

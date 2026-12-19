@@ -24,7 +24,7 @@ namespace Dustline.UI
                 return;
             }
 
-            var list = UiKit.Div("list");
+            var list = DragScroll.Carousel("trader-row");
             foreach (ItemDefinition item in stock.Items)
             {
                 if (item == null)
@@ -36,7 +36,7 @@ namespace Dustline.UI
                 var buy = UiKit.Btn(bundle > 1 ? $"Buy {bundle}" : "Buy", () => Buy(item), "btn-small", "btn-primary");
                 buy.SetEnabled(affordable);
 
-                list.Add(WindowParts.ItemRow(item, WindowParts.StatsText(item),
+                list.Add(WindowParts.ItemCard(item, WindowParts.StatsText(item),
                     UiKit.Text($"owned {owned}", "row-count"),
                     WindowParts.Price(item.BuyPrice * bundle, 0, affordable),
                     buy));

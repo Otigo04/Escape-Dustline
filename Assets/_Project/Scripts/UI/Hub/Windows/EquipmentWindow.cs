@@ -31,7 +31,7 @@ namespace Dustline.UI
             body.Add(stats);
 
             body.Add(WindowParts.Section("In storage"));
-            var list = UiKit.Div("list");
+            var list = DragScroll.Carousel("locker-row");
             int count = 0;
             foreach (ItemStack stack in StorageWindow.Group(Ctx.State.Storage.Snapshot()))
             {
@@ -39,7 +39,7 @@ namespace Dustline.UI
                 if (!item.IsEquipment)
                     continue;
 
-                list.Add(WindowParts.ItemRow(item, WindowParts.StatsText(item),
+                list.Add(WindowParts.ItemCard(item, WindowParts.StatsText(item),
                     UiKit.Text($"x{stack.Count}", "row-count"),
                     UiKit.Btn("Equip", () => Equip(item), "btn-small", "btn-primary")));
                 count++;

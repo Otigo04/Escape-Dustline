@@ -59,7 +59,20 @@ namespace Dustline.Save
         public int campStep;
         public int campTold;
 
+        // what the forges are working on
+        public List<SavedCraftJob> crafting = new List<SavedCraftJob>();
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
+    }
+
+    [Serializable]
+    public class SavedCraftJob
+    {
+        public string itemId;
+        public int count;
+        public int workshop;
+        public long startAt;
+        public long readyAt;
     }
 
     [Serializable]

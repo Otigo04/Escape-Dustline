@@ -32,6 +32,8 @@ namespace Dustline.Crafting
         [SerializeField] ItemDefinition output;
         [SerializeField, Min(1)] int outputCount = 1;
         [SerializeField, Min(0)] int coinCost;
+        // how long the forge needs
+        [SerializeField, Min(0)] int seconds = 10;
         [SerializeField] Ingredient[] ingredients = Array.Empty<Ingredient>();
 
         public Workshop Workshop => workshop;
@@ -39,6 +41,13 @@ namespace Dustline.Crafting
         public int OutputCount => Mathf.Max(1, outputCount);
         public int CoinCost => Mathf.Max(0, coinCost);
         public Ingredient[] Ingredients => ingredients;
+        public int Seconds => Mathf.Max(0, seconds);
+
+        public CraftingRecipe WithSeconds(int value)
+        {
+            seconds = Mathf.Max(0, value);
+            return this;
+        }
 
         public static CraftingRecipe CreateRuntime(Workshop workshop, ItemDefinition output, int outputCount, int coinCost, params Ingredient[] ingredients)
         {

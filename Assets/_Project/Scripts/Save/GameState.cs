@@ -87,6 +87,22 @@ namespace Dustline.Save
         public void SetCampStep(int step) { CampStep = step; RaiseChanged(); }
         public void SetCampTold(int told) { CampTold = told; RaiseChanged(); }
 
+        // What the forges are working on.
+        readonly List<Crafting.CraftJob> craftJobs = new List<Crafting.CraftJob>();
+        public IReadOnlyList<Crafting.CraftJob> CraftJobs => craftJobs;
+
+        public void AddCraftJob(Crafting.CraftJob job)
+        {
+            craftJobs.Add(job);
+            RaiseChanged();
+        }
+
+        public void RemoveCraftJob(Crafting.CraftJob job)
+        {
+            if (craftJobs.Remove(job))
+                RaiseChanged();
+        }
+
         // How often something was crafted since the game started (not saved).
         public int CraftedCount { get; private set; }
         public void NoteCrafted() => CraftedCount++;
@@ -233,6 +249,8 @@ namespace Dustline.Save
             data.skillTipSeen = SkillTipSeen;
             data.campStep = CampStep;
             data.campTold = CampTold;
+            foreach (Crafting.CraftJob job in craftJobs)
+                data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
             data.stats = Stats.Copy();
             data.loadoutVersion = LoadoutVersion;
 
@@ -310,6 +328,21 @@ namespace Dustline.Save
             state.SkillTipSeen = data.skillTipSeen;
             state.CampStep = data.campStep;
             state.CampTold = data.campTold;
+            if (data.crafting != null)
+            {
+                foreach (SavedCraftJob job in data.crafting)
+                {
+                    if (job == null || job.count <= 0)
+                        continue;
+                    if (items == null || !items.TryGet(job.itemId, out ItemDefinition made))
+                    {
+                        problems?.Add($"Unknown item '{job.itemId}' in a forge was skipped.");
+                        continue;
+                    }
+
+                    state.craftJobs.Add(new Crafting.CraftJob(made, job.count, (Crafting.Workshop)job.workshop, job.startAt, job.readyAt));
+                }
+            }
             if (data.stats != null)
                 state.Stats = data.stats.Copy();
 

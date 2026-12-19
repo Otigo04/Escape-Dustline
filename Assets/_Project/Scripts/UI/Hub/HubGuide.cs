@@ -317,8 +317,31 @@ namespace Dustline.UI
             else if (step == CampStep.Craft && modal.Current is ForgeWindow)
             {
                 bool crafted = state.CraftedCount > craftedBefore;
-                modal.SetHint(crafted ? "Well done! Close the window with X" : "Tap Craft on the pistol ammo");
-                pointer.PointAt(crafted ? root.Q(className: "btn-close") : root.Q("craft-ammo_pistol"));
+                VisualElement collect = root.Q("collect-ammo_pistol");
+                bool working = false;
+                foreach (Crafting.CraftJob job in state.CraftJobs)
+                    working |= job.Item.Id == "ammo_pistol";
+
+                if (crafted)
+                {
+                    modal.SetHint("Well done! Close the window with X");
+                    pointer.PointAt(root.Q(className: "btn-close"));
+                }
+                else if (collect != null)
+                {
+                    modal.SetHint("Done! Tap Collect");
+                    pointer.PointAt(collect);
+                }
+                else if (working)
+                {
+                    modal.SetHint("Good things take a moment. Wait for the bar to fill");
+                    pointer.Hide();
+                }
+                else
+                {
+                    modal.SetHint("Tap Craft on the pistol ammo");
+                    pointer.PointAt(root.Q("craft-ammo_pistol"));
+                }
             }
         }
 

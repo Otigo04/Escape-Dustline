@@ -7,17 +7,15 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // The inventory at home: a grid of everything the player owns, the worn gear on the side.
-    // Tap an item for a small pop-up (details, equip, sell). Pages instead of scrolling.
+    // Tap an item for a small pop-up (details, equip, sell). The grid is swiped sideways.
     public class StorageWindow : HubWindow
     {
-        const int Columns = 8;
-        const int Rows = 4;
-        const int PageSize = Columns * Rows;
+        const int Rows = 3;
+        const int MinColumns = 8;
 
         enum Filter { All, Materials, Valuables, Gear, Supplies }
 
         Filter filter = Filter.All;
-        int page;
         ItemDefinition selected;
         EquipSlot selectedSlot = EquipSlot.None;
 
@@ -67,7 +65,7 @@ namespace Dustline.UI
             foreach (Filter f in System.Enum.GetValues(typeof(Filter)))
             {
                 Filter value = f;
-                var tab = UiKit.Btn(value == Filter.All ? "All" : value.ToString(), () => { filter = value; page = 0; selected = null; Ctx.Host.Rebuild(); }, "tab");
+                var tab = UiKit.Btn(value == Filter.All ? "All" : value.ToString(), () => { filter = value; selected = null; Ctx.Host.Rebuild(); }, "tab");
                 tab.EnableInClassList("selected", value == filter);
                 tabs.Add(tab);
             }
@@ -78,30 +76,22 @@ namespace Dustline.UI
             foreach (ItemStack s in all)
                 if (Matches(s.Item))
                     shown.Add(s);
-            int pages = Mathf.Max(1, Mathf.CeilToInt(shown.Count / (float)PageSize));
-            page = Mathf.Clamp(page, 0, pages - 1);
-            if (pages > 1)
-            {
-                var pager = UiKit.Div("pager");
-                var prev = UiKit.Btn("<", () => { page--; Ctx.Host.Rebuild(); }, "btn-small");
-                prev.SetEnabled(page > 0);
-                var next = UiKit.Btn(">", () => { page++; Ctx.Host.Rebuild(); }, "btn-small");
-                next.SetEnabled(page < pages - 1);
-                pager.Add(prev);
-                pager.Add(UiKit.Text($"{page + 1} / {pages}", "pager-text"));
-                pager.Add(next);
-                bar.Add(pager);
-            }
-
             body.Add(bar);
 
             // grid on the left, worn gear on the right
             var layout = UiKit.Div("inv-layout");
-            var grid = UiKit.Div("inv-grid", "home");
-            for (int i = 0; i < PageSize; i++)
+            var grid = DragScroll.Carousel("storage-" + filter);
+            grid.AddToClassList("inv-carousel");
+            int columns = Mathf.Max(MinColumns, Mathf.CeilToInt(shown.Count / (float)Rows));
+            for (int x = 0; x < columns; x++)
             {
-                int index = page * PageSize + i;
-                grid.Add(index < shown.Count ? CreateSlot(shown[index]) : EmptySlot());
+                var column = UiKit.Div("inv-column");
+                for (int y = 0; y < Rows; y++)
+                {
+                    int index = x * Rows + y;
+                    column.Add(index < shown.Count ? CreateSlot(shown[index]) : EmptySlot());
+                }
+                grid.Add(column);
             }
 
             layout.Add(grid);

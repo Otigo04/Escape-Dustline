@@ -10,16 +10,36 @@ namespace Dustline.Crafting
         InvalidRecipe,
         MissingIngredients,
         NotEnoughCoins,
-        StorageFull
+        StorageFull,
+        QueueFull,
+        NotReady
     }
 
     // Crafting from storage. All checks happen first, so a failed craft never takes anything.
+    // Every craft takes time: the forge works through its jobs one after the other, the result is collected when done.
     public static class CraftingService
     {
+        // jobs a forge holds at once, the finished ones that still wait to be collected included
+        public const int SlotsPerWorkshop = 3;
+
+        public static long Now => System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        public static int JobCount(GameState state, Workshop workshop)
+        {
+            int n = 0;
+            foreach (CraftJob job in state.CraftJobs)
+                if (job.Workshop == workshop)
+                    n++;
+            return n;
+        }
+
         public static CraftResult Check(GameState state, CraftingRecipe recipe)
         {
             if (recipe == null || recipe.Output == null)
                 return CraftResult.InvalidRecipe;
+
+            if (JobCount(state, recipe.Workshop) >= SlotsPerWorkshop)
+                return CraftResult.QueueFull;
 
             foreach (Ingredient ingredient in recipe.Ingredients)
             {
@@ -41,7 +61,8 @@ namespace Dustline.Crafting
             return CraftResult.Ok;
         }
 
-        public static CraftResult Craft(GameState state, CraftingRecipe recipe)
+        // Takes the materials and puts the job at the end of the forge's queue.
+        public static CraftResult Start(GameState state, CraftingRecipe recipe, long now)
         {
             CraftResult check = Check(state, recipe);
             if (check != CraftResult.Ok)
@@ -51,7 +72,27 @@ namespace Dustline.Crafting
                 state.Storage.Remove(ingredient.item, ingredient.count);
 
             state.Wallet.TrySpend(Currency.Coins, recipe.CoinCost);
-            state.Storage.Add(recipe.Output, recipe.OutputCount);
+            long start = now;
+            foreach (CraftJob job in state.CraftJobs)
+                if (job.Workshop == recipe.Workshop && job.ReadyAt > start)
+                    start = job.ReadyAt;
+            state.AddCraftJob(new CraftJob(recipe.Output, recipe.OutputCount, recipe.Workshop, start, start + recipe.Seconds));
+            return CraftResult.Ok;
+        }
+
+        // Moves a finished job into the storage.
+        public static CraftResult Collect(GameState state, CraftJob job, long now)
+        {
+            if (job == null || !System.Linq.Enumerable.Contains(state.CraftJobs, job))
+                return CraftResult.InvalidRecipe;
+            if (!job.IsReady(now))
+                return CraftResult.NotReady;
+            if (!state.Storage.CanFit(job.Item, job.Count))
+                return CraftResult.StorageFull;
+
+            state.RemoveCraftJob(job);
+            state.Storage.Add(job.Item, job.Count);
+            state.NoteCrafted();
             return CraftResult.Ok;
         }
 
@@ -76,6 +117,8 @@ namespace Dustline.Crafting
                 case CraftResult.NotEnoughCoins: return "Not enough coins";
                 case CraftResult.StorageFull: return "Your storage is full";
                 case CraftResult.InvalidRecipe: return "This recipe is not available";
+                case CraftResult.QueueFull: return "The forge is busy. Collect something first";
+                case CraftResult.NotReady: return "Still in the works";
                 default: return string.Empty;
             }
         }

@@ -85,13 +85,15 @@ namespace Dustline.UI
             var points = UiKit.Text(free > 0 ? $"SKILL POINTS: {free}   -   tap + to make a skill better" : "Skill points: 0   -   you get one with every level", "skill-points");
             points.EnableInClassList("ready", free > 0);
             body.Add(points);
-            SkillRow(body, skills, Skill.Searching, "Searching", "Search crates and bodies, find items.",
+            var row = DragScroll.Carousel("skill-row");
+            body.Add(row);
+            SkillRow(row, skills, Skill.Searching, "Searching", "Search crates and bodies, find items.",
                 $"Search time -{Percent(1f - skills.SearchTimeMultiplier)}");
-            SkillRow(body, skills, Skill.Marksmanship, "Marksmanship", "Hit and take down enemies.",
+            SkillRow(row, skills, Skill.Marksmanship, "Marksmanship", "Hit and take down enemies.",
                 $"Bullet spread -{Percent(1f - skills.SpreadMultiplier)}");
-            SkillRow(body, skills, Skill.Reloading, "Reloading", "Reload your weapon.",
+            SkillRow(row, skills, Skill.Reloading, "Reloading", "Reload your weapon.",
                 $"Reload time -{Percent(1f - skills.ReloadTimeMultiplier)}");
-            SkillRow(body, skills, Skill.Throwing, "Throwing", "Throw grenades and hit with them.",
+            SkillRow(row, skills, Skill.Throwing, "Throwing", "Throw grenades and hit with them.",
                 $"Throw range +{Percent(skills.ThrowRangeMultiplier - 1f)}");
         }
 
@@ -99,33 +101,31 @@ namespace Dustline.UI
 
         void SkillRow(VisualElement body, PlayerSkills skills, Skill skill, string name, string how, string effect)
         {
-            var row = UiKit.Div("row", "skill-row");
-
+            var card = UiKit.Div("item-card", "skill-card");
             var level = UiKit.Div("skill-level");
             level.Add(UiKit.Text(skills.Level(skill).ToString(), "skill-level-number"));
             level.Add(UiKit.Text("LVL", "skill-level-label"));
-            row.Add(level);
+            card.Add(level);
+            card.Add(UiKit.Text(name, "item-card-name"));
+            card.Add(UiKit.Text(how, "item-card-sub"));
 
-            var info = UiKit.Div("row-info");
-            var top = UiKit.Div("skill-top");
-            top.Add(UiKit.Text(name, "row-name"));
-            top.Add(UiKit.Text(effect, "skill-effect"));
-            info.Add(top);
-            var track = UiKit.Div("bar-track");
+            var foot = UiKit.Div("item-card-foot");
+            foot.Add(UiKit.Text(effect, "skill-effect"));
+            var track = UiKit.Div("bar-track", "skill-track");
             var fill = UiKit.Div("bar-fill", "xp");
             fill.style.width = Length.Percent(skills.Progress(skill) * 100f);
             track.Add(fill);
-            info.Add(track);
-            info.Add(UiKit.Text(skills.Maxed(skill) ? $"{how}  Max level." : $"{how}  {skills.XpInCurrentLevel(skill)} / {skills.XpToNext(skill)} XP", "row-sub"));
-            row.Add(info);
+            foot.Add(track);
+            foot.Add(UiKit.Text(skills.Maxed(skill) ? "Max level" : $"{skills.XpInCurrentLevel(skill)} / {skills.XpToNext(skill)} XP", "item-card-sub"));
             if (Ctx.State.FreeSkillPoints > 0 && !skills.Maxed(skill))
             {
                 var plus = UiKit.Btn("+", () => Spend(skill, name), "btn-primary", "skill-plus");
-                row.Add(plus);
+                foot.Add(plus);
                 plus.schedule.Execute(() => plus.ToggleInClassList("pulse")).Every(450);
             }
 
-            body.Add(row);
+            card.Add(foot);
+            body.Add(card);
         }
 
         void Spend(Skill skill, string name)
