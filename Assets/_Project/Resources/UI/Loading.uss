@@ -1,9 +1,11 @@
 .loading { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(18, 21, 32); overflow: hidden; }
 .loading-art { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: resource("UI/splash"); -unity-background-scale-mode: scale-and-crop; }
-.loading-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 0 28px 0; align-items: center; background-color: rgba(18, 21, 32, 0.62); }
-.loading-track { width: 820px; height: 22px; border-radius: 11px; background-color: rgba(255, 255, 255, 0.18); border-width: 2px; border-color: rgb(30, 34, 48); overflow: hidden; }
-.loading-fill { width: 0; height: 22px; border-radius: 9px; background-color: rgb(242, 163, 58); }
-.loading-percent { font-size: 40px; color: rgb(255, 212, 100); margin-top: 6px; -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 2px; }
-.loading-dots { flex-direction: row; height: 34px; align-items: flex-end; }
-.loading-dot { width: 16px; height: 16px; border-radius: 8px; margin: 0 8px; background-color: rgb(255, 204, 90); }
-.loading-tip { font-size: 34px; color: rgb(236, 238, 245); margin-top: 10px; max-width: 1400px; white-space: normal; -unity-text-align: middle-center; -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 2px; }
+.loading-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 0 30px 0; align-items: center; background-color: rgba(18, 21, 32, 0.62); }
+.loading-track { width: 980px; height: 52px; border-radius: 26px; background-color: rgb(12, 14, 24); border-width: 4px; border-color: rgb(255, 204, 90); overflow: hidden; }
+.loading-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 22px; background-color: rgb(236, 120, 28); overflow: hidden; }
+.loading-stripes { position: absolute; left: 0; top: 0; bottom: 0; width: 1600px; }
+.loading-stripe { position: absolute; top: -30px; width: 22px; height: 120px; background-color: rgba(255, 214, 120, 0.32); rotate: 28deg; }
+.loading-shine { position: absolute; left: 0; right: 0; top: 0; height: 42%; background-color: rgba(255, 255, 255, 0.26); }
+.loading-spark { position: absolute; top: 9px; width: 24px; height: 24px; margin-left: -14px; border-radius: 12px; background-color: rgb(255, 250, 225); }
+.loading-percent { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: 0; padding: 0; font-size: 34px; color: rgb(255, 255, 255); -unity-text-align: middle-center; -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 3px; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9); }
+.loading-tip { font-size: 34px; color: rgb(236, 238, 245); margin-top: 16px; max-width: 1400px; white-space: normal; -unity-text-align: middle-center; -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 2px; }

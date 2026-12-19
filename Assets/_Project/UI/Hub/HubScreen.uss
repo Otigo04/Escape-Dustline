@@ -490,12 +490,12 @@
 .window.full { width: 98%; max-width: 98%; height: 97%; max-height: 97%; padding: 22px 30px 28px 30px; }
 .window.full .window-header { position: absolute; right: 24px; top: 16px; margin-bottom: 0; }
 .window.full .window-title { display: none; }
-.gv-root { flex-direction: row; align-items: flex-start; justify-content: center; }
-.gv-columns { flex-direction: row; justify-content: center; align-items: flex-start; flex-grow: 1; }
+.gv-root { flex-direction: column; align-items: stretch; justify-content: flex-start; }
+.gv-columns { flex-direction: row; justify-content: center; align-items: flex-start; }
 .gv-column { margin: 0 18px; align-items: flex-start; }
-.gv-gear { margin: 0 6px 0 18px; align-items: center; width: 130px; flex-shrink: 0; }
+.gv-gear { margin: 0 6px 0 18px; align-items: center; flex-shrink: 0; }
 .gv-gear .gv-title { font-size: 26px; margin: 0 0 6px 0; height: 52px; -unity-text-align: middle-center; }
-.inv-slot.gear.raid-gear { width: 104px; height: 104px; margin: 4px; }
+.inv-slot.gear.raid-gear { margin: 4px; }
 .gv-gear .gear-armor { font-size: 24px; margin-top: 4px; }
 .gv-head { flex-direction: row; align-items: center; height: 58px; margin-bottom: 8px; align-self: stretch; }
 .gv-head-icon { width: 50px; height: 50px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; }
@@ -513,14 +513,14 @@
 .gv-icon { position: absolute; -unity-background-scale-mode: scale-to-fit; }
 .gv-name { position: absolute; left: 6px; top: 2px; right: 6px; font-size: 22px; -unity-font-style: bold; color: rgba(255, 255, 255, 0.85); overflow: hidden; margin: 0; padding: 0; }
 .gv-count { position: absolute; right: 6px; bottom: 2px; font-size: 34px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 1px 2px 0 rgb(0, 0, 0); margin: 0; padding: 0; }
-.gv-detail { width: 340px; flex-shrink: 0; align-self: stretch; margin-top: 90px; min-height: 420px; align-items: center; justify-content: center; padding: 16px 18px; border-radius: 18px; background-color: rgba(0, 0, 0, 0.3); }
-.gv-hint { font-size: 30px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; }
-.gv-detail-icon { width: 130px; height: 130px; margin-bottom: 8px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
-.gv-detail-text { align-self: stretch; align-items: center; flex-shrink: 1; }
-.gv-detail-name { font-size: 34px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: normal; }
-.gv-detail-sub { font-size: 24px; color: rgb(184, 190, 208); white-space: normal; -unity-text-align: middle-center; }
-.gv-buttons { align-self: stretch; flex-shrink: 0; margin-top: 12px; }
-.gv-buttons .btn { margin: 6px 0 0 0; }
+.gv-detail { flex-shrink: 0; align-self: stretch; flex-direction: row; align-items: center; height: 68px; margin: 4px 18px 0 18px; padding: 4px 16px; border-radius: 16px; background-color: rgba(0, 0, 0, 0.3); }
+.gv-hint { font-size: 26px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; flex-grow: 1; }
+.gv-detail-icon { width: 56px; height: 56px; margin-right: 14px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.gv-detail-text { flex-grow: 1; flex-shrink: 1; align-items: flex-start; justify-content: center; }
+.gv-detail-name { font-size: 32px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: nowrap; }
+.gv-detail-sub { font-size: 22px; color: rgb(184, 190, 208); white-space: nowrap; overflow: hidden; -unity-text-align: middle-left; }
+.gv-buttons { flex-direction: row; flex-shrink: 0; align-items: center; margin-left: 12px; }
+.gv-buttons .btn { margin: 0 0 0 10px; }
 
 /* Raid briefing: low gear cards, so the buttons stay on screen */
 .slot-row.compact .slot { min-height: 178px; padding: 10px; }

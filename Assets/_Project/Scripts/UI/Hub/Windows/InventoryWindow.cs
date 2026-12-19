@@ -13,11 +13,11 @@ namespace Dustline.UI
     // ground or stash). Tap an item, then tap the place it should go. Tap the chosen item again to send it to the other side.
     public class InventoryWindow : HubWindow
     {
-        const float MaxCell = 128f;
+        const float MaxCell = 170f;
         const float DefaultCell = 92f;
         const float HeadHeight = 66f;
-        const float SideWidth = 340f;
-        const float GearWidth = 150f;
+        const float BarHeight = 76f;     // the line with the hint or the chosen item at the bottom
+        const float MaxGearSlot = 150f;
         const float ColumnGaps = 80f;
         const int StashRows = 6;       // the stash grows sideways, so all of its height is on screen
         const int StashColumns = 8;    // stash columns on screen
@@ -49,6 +49,7 @@ namespace Dustline.UI
         GridInventory.Entry selected;
         EquipSlot selectedSlot;
         VisualElement gearColumn;
+        float gearSlot = 104f;
         float cell = DefaultCell;
         VisualElement viewport;
         ScrollView stashScroll;
@@ -175,10 +176,18 @@ namespace Dustline.UI
             float best = DefaultCell;
             if (width > 0f && height > 0f)
             {
+                float room = height - HeadHeight - BarHeight - 16f;
+                // the worn gear column takes what it needs: five slots below each other
+                float side = 0f;
+                if (Gear != null)
+                {
+                    gearSlot = Mathf.Clamp(Mathf.Floor((room - 70f) / 5f) - 8f, 70f, MaxGearSlot);
+                    side = gearSlot + 40f;
+                }
+
                 int rows = Mathf.Max(mine.Height, other.Height);
                 int columns = mine.Width + (OtherScrolls ? StashColumns : other.Width);
-                float side = SideWidth + (Gear != null ? GearWidth : 0f);
-                best = Mathf.Floor(Mathf.Min(MaxCell, (height - HeadHeight - 8f) / rows, (width - side - ColumnGaps) / columns));
+                best = Mathf.Floor(Mathf.Min(MaxCell, room / rows, (width - side - ColumnGaps) / columns));
             }
 
             bool changed = !Mathf.Approximately(best, cell);
@@ -386,6 +395,7 @@ namespace Dustline.UI
             return box;
         }
 
+        // One slim line at the bottom: a hint, or the chosen item with its buttons. The grids get all the room.
         void PaintDetail()
         {
             detail.Clear();
@@ -444,11 +454,11 @@ namespace Dustline.UI
             var name = UiKit.Text(count > 1 ? $"{item.DisplayName}  x{count}" : item.DisplayName, "gv-detail-name");
             name.style.color = RarityColors.Get(item.Rarity);
             text.Add(name);
-            text.Add(UiKit.Text($"{item.Rarity}  |  {item.Category}  |  {item.Width}x{item.Height}  |  worth {item.SellValue} c", "gv-detail-sub"));
             string stats = WindowParts.StatsText(item);
             string about = string.IsNullOrEmpty(stats) || stats == item.Description ? item.Description : stats;
-            if (!string.IsNullOrEmpty(about))
-                text.Add(UiKit.Text(about, "gv-detail-sub"));
+            text.Add(UiKit.Text(string.IsNullOrEmpty(about)
+                ? $"{item.Rarity}  |  worth {item.SellValue} c"
+                : $"{item.Rarity}  |  worth {item.SellValue} c  |  {about}", "gv-detail-sub"));
             detail.Add(text);
         }
 
@@ -460,23 +470,26 @@ namespace Dustline.UI
                 return;
 
             gearColumn.Clear();
+            gearColumn.style.width = gearSlot + 30f;
             gearColumn.Add(UiKit.Text("Wearing", "gv-title"));
             foreach (EquipSlot slotKind in GearSlots)
             {
                 ItemDefinition item = Gear.Get(slotKind);
                 var slot = UiKit.Div("inv-slot", "gear", "raid-gear");
+                slot.style.width = gearSlot;
+                slot.style.height = gearSlot;
                 slot.EnableInClassList("selected", selectedSlot == slotKind && item != null);
                 if (item == null)
                 {
                     slot.AddToClassList("empty");
                     Sprite outline = UiKit.UiIcon(StorageWindow.SlotIconName(slotKind));
                     if (outline != null)
-                        slot.Add(UiKit.Icon(outline, "inv-icon", "outline"));
+                        slot.Add(GearIcon(UiKit.Icon(outline, "inv-icon", "outline")));
                 }
                 else
                 {
                     UiKit.Frame(slot, item.Rarity);
-                    slot.Add(UiKit.ItemIcon(item, "inv-icon"));
+                    slot.Add(GearIcon(UiKit.ItemIcon(item, "inv-icon")));
                     EquipSlot kind = slotKind;
                     slot.RegisterCallback<ClickEvent>(e =>
                     {
@@ -490,6 +503,14 @@ namespace Dustline.UI
             }
 
             gearColumn.Add(UiKit.Text($"Armor {Mathf.RoundToInt(Gear.DamageReduction * 100f)}%", "gear-armor"));
+        }
+
+        // the icon fills the slot
+        VisualElement GearIcon(VisualElement icon)
+        {
+            icon.style.width = gearSlot - 14f;
+            icon.style.height = gearSlot - 14f;
+            return icon;
         }
 
         void EquipSelected()

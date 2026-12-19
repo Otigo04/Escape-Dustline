@@ -4,7 +4,8 @@ using UnityEngine;
 namespace Dustline.Profile
 {
     // Name, level and experience of the player. Plain C#.
-    // Levelling is meant to be a grind: 600 XP for level 2, and every level asks for clearly more than the one before.
+    // Levelling is meant to be a grind: 600 XP for level 2, and every level asks for clearly more than the one before
+    // (1300 for level 3, 2200 for level 4, ...). A raid gives roughly 30 to 60 XP.
     // Every level gives 1 skill point (GDD); the skill tree itself is not built yet.
     public class PlayerProfile
     {
@@ -41,7 +42,7 @@ namespace Dustline.Profile
         public static int XpForLevel(int level)
         {
             int step = Mathf.Max(1, level) - 1;
-            return 600 + 400 * step + 100 * step * step;
+            return 600 + 500 * step + 200 * step * step;
         }
 
         // All XP ever earned, used for the save file.

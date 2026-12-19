@@ -10,7 +10,8 @@ namespace Dustline.UI
     {
         const float FadeSeconds = 0.25f;
         const float Seconds = 3f;
-        const int Dots = 3;
+        const int Stripes = 28;
+        const float StripeGap = 52f;
 
         static readonly string[] Tips =
         {
@@ -51,18 +52,12 @@ namespace Dustline.UI
             running.StartCoroutine(running.Run(document.rootVisualElement, scene));
         }
 
-        // The picture slowly comes closer, the dots hop one after the other.
-        static void Animate(VisualElement art, VisualElement dots, float time)
+        // The picture stands still. Only the bar lives: its stripes run and the spark at the tip pulses.
+        static void Animate(VisualElement stripes, VisualElement spark, float time)
         {
-            float size = 1f + 0.05f * Mathf.Clamp01(time / Seconds);
-            art.style.scale = new Scale(new Vector3(size, size, 1f));
-
-            for (int i = 0; i < dots.childCount; i++)
-            {
-                float hop = Mathf.Max(0f, Mathf.Sin(time * 6f - i * 0.9f));
-                dots[i].style.translate = new Translate(0f, -16f * hop);
-                dots[i].style.opacity = 0.35f + 0.65f * hop;
-            }
+            stripes.style.translate = new Translate(time * 46f % StripeGap, 0f);
+            float pulse = 0.8f + 0.2f * Mathf.Sin(time * 9f);
+            spark.style.scale = new Scale(new Vector3(pulse, pulse, 1f));
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -83,16 +78,25 @@ namespace Dustline.UI
             var art = UiKit.Div("loading-art");
             var track = UiKit.Div("loading-track");
             var fill = UiKit.Div("loading-fill");
+            var stripes = UiKit.Div("loading-stripes");
+            for (int i = 0; i < Stripes; i++)
+            {
+                var stripe = UiKit.Div("loading-stripe");
+                stripe.style.left = (i - 1) * StripeGap;
+                stripes.Add(stripe);
+            }
+
+            fill.Add(stripes);
+            fill.Add(UiKit.Div("loading-shine"));
             track.Add(fill);
-            var tip = UiKit.Text(Tips[Random.Range(0, Tips.Length)], "loading-tip");
+            var spark = UiKit.Div("loading-spark");
+            track.Add(spark);
             var percent = UiKit.Text("0%", "loading-percent");
-            var dots = UiKit.Div("loading-dots");
-            for (int i = 0; i < Dots; i++)
-                dots.Add(UiKit.Div("loading-dot"));
+            percent.pickingMode = PickingMode.Ignore;
+            track.Add(percent);
+            var tip = UiKit.Text(Tips[Random.Range(0, Tips.Length)], "loading-tip");
             var bottom = UiKit.Div("loading-bottom");
             bottom.Add(track);
-            bottom.Add(percent);
-            bottom.Add(dots);
             bottom.Add(tip);
             page.Add(art);
             page.Add(bottom);
@@ -119,8 +123,9 @@ namespace Dustline.UI
                     float wanted = Mathf.Min(real, Mathf.SmoothStep(0f, 1f, time / Seconds));
                     shown = Mathf.Max(shown, wanted);
                     fill.style.width = Length.Percent(shown * 100f);
+                    spark.style.left = Length.Percent(shown * 100f);
                     percent.text = $"{Mathf.RoundToInt(shown * 100f)}%";
-                    Animate(art, dots, time);
+                    Animate(stripes, spark, time);
                     yield return null;
                 }
 
@@ -131,6 +136,7 @@ namespace Dustline.UI
 
             percent.text = "100%";
             fill.style.width = Length.Percent(100f);
+            spark.style.left = Length.Percent(100f);
             for (float t = FadeSeconds; t > 0f; t -= Time.unscaledDeltaTime)
             {
                 page.style.opacity = t / FadeSeconds;

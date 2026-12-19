@@ -329,7 +329,7 @@ namespace Dustline.Tests
             Assert.AreEqual(2, profile.Level);
             Assert.AreEqual(0, profile.Xp);
 
-            profile.AddXp(1100 + 10);          // level 2 needs 1100
+            profile.AddXp(PlayerProfile.XpForLevel(2) + 10);
             Assert.AreEqual(3, profile.Level);
             Assert.AreEqual(10, profile.Xp);
         }

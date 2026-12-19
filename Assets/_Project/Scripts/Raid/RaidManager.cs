@@ -23,7 +23,7 @@ namespace Dustline.Raid
 
         // Given at the start of a raid if there is no round for the weapon at all, so nobody is stuck.
         const int EmergencyRounds = 30;
-        const int BossXp = 60;
+        const int BossXp = 25;
 
 
         public static RaidManager Instance { get; private set; }

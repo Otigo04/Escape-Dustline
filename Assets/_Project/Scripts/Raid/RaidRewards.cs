@@ -4,12 +4,13 @@ using Dustline.Loot;
 namespace Dustline.Raid
 {
     // How much experience a raid gives. Pure numbers, so it can be tested and balanced in one place.
+    // Playtest 2026-12-19: levelling was far too fast, the numbers are about a third of what they were.
     public static class RaidRewards
     {
-        public const int XpPerKill = 15;
-        public const int XpExtractBonus = 40;
-        public const int XpSurviveConsolation = 10;
-        public const int LootValueDivisor = 10;
+        public const int XpPerKill = 5;
+        public const int XpExtractBonus = 15;
+        public const int XpSurviveConsolation = 3;
+        public const int LootValueDivisor = 30;
 
         public static int Xp(RaidState outcome, int kills, IEnumerable<ItemStack> items)
         {
