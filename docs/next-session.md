@@ -14,6 +14,24 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - [ ] Craften dauert Zeit (9-mm-Standardmunition: 10 Stück in 10 Sekunden)
 - [ ] Mehr Waffen, gern auch Sci-Fi
 
+## Auftrag vom 19.12. (nachts, nach dem Spieltest), kommt nach dem obigen
+
+Fenster (gehört zum seitlichen Scrollen, gleich mit fixen):
+- [ ] Alle Fenster passen komplett auf den Bildschirm, nie nach unten scrollen, nur seitlich wischen (Schmiede, Skills, alle)
+- [ ] Lager: grauer Balken unten weg, Ansicht allgemein fixen
+- [ ] Fenster bauen sich nicht mehr sichtbar neu auf, wenn etwas fertig wird oder man ausrüstet (Schmiede, Ausrüstung)
+
+Neu:
+- [ ] Verkaufen: Münz-Animation und sauberes gelbes Aufblitzen
+- [ ] Schmiede sortierbar nach Stufe und Art
+- [ ] Aufträge in der Schmiede abbrechen können (Material zurück)
+- [ ] Lager, Rüstungsschmiede, Waffenschmiede kleiner und klar unterschiedlich (eigene Formen, nicht ähnlich)
+- [ ] Händler (später mehrere) mit Stufen und Kategorien zum Sortieren; jede Stufe bringt mehr und bessere Ware; Stufe braucht erledigte Quests und Gebäude-Level
+- [ ] In der Basis sehen, was man gerade dabei hat (auch im Inventar), aufgeräumt
+- [ ] Wiederkehrende Mara-Sätze (z. B. beim 2. Raid) klein und dezent, kein großer Textblock
+- [ ] Im Raid den Dauerhinweis („Loot what you can …“) weg
+- [ ] Sauberer Ladebildschirm für die kurzen Ladezeiten
+
 ## Später (von Orhan angekündigt, jetzt noch nicht bauen)
 
 - Gebäude upgraden. Dafür Bauarbeiterhäuser: 2 kann man bauen, weitere kosten Kristalle.
