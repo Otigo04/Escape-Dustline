@@ -81,6 +81,7 @@ namespace Dustline.Raid
 
             FindVolumeOverrides();
             RenderSettings.ambientMode = AmbientMode.Trilight;
+            AttachNightGlows();
             Apply(true);
         }
 
@@ -115,6 +116,21 @@ namespace Dustline.Raid
 
             return null;
         }
+
+        // Everything already in the scene that should glow at night. Loot dropped later attaches itself (LootPickup),
+        // enemies that appear later come through the RangedEnemy spawn hook (added once fc frees RangedEnemy).
+        static void AttachNightGlows()
+        {
+            foreach (Dustline.Loot.LootContainer container in FindObjectsByType<Dustline.Loot.LootContainer>())
+                NightGlow.Attach(container.gameObject, NightGlowKind.Container, Color.white);
+            foreach (Dustline.Loot.LootPickup pickup in FindObjectsByType<Dustline.Loot.LootPickup>())
+                NightGlow.Attach(pickup.gameObject, NightGlowKind.Loot, LootTint(pickup));
+            foreach (Dustline.Enemies.RangedEnemy enemy in FindObjectsByType<Dustline.Enemies.RangedEnemy>())
+                NightGlow.Attach(enemy.gameObject, NightGlowKind.Enemy, Color.white);
+        }
+
+        public static Color LootTint(Dustline.Loot.LootPickup pickup) =>
+            pickup.Item != null ? Dustline.Loot.RarityColors.Get(pickup.Item.Rarity) : Color.white;
 
         void FindVolumeOverrides()
         {

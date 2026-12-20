@@ -1,0 +1,121 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Dustline.Raid
+{
+    // Makes an enemy, container or loot item glow faintly in its own colours at night, so it can be found in the dark.
+    // Works on its own copies of the materials (shared materials such as the Suburbs palette are never touched), and
+    // only while it is dark: by day the renderers get their shared materials back and the copies are freed.
+    // Updates when the darkness changes (about once per game minute), not every frame.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public sealed class NightGlow : MonoBehaviour
+    {
+        static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+        static readonly int EmissionMapId = Shader.PropertyToID("_EmissionMap");
+        static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly HashSet<Shader> warned = new HashSet<Shader>();
+
+        NightGlowKind kind;
+        Color tint = Color.white;
+        // our copy -> the shared material it was made from
+        readonly Dictionary<Material, Material> copies = new Dictionary<Material, Material>();
+        readonly List<Renderer> renderers = new List<Renderer>();
+
+        public static NightGlow Attach(GameObject target, NightGlowKind kind, Color tint)
+        {
+            NightGlow glow = target.GetComponent<NightGlow>();
+            if (glow == null)
+                glow = target.AddComponent<NightGlow>();
+            glow.kind = kind;
+            glow.tint = tint;
+            glow.Refresh(DayNightCycle.CurrentDarkness);
+            return glow;
+        }
+
+        void OnEnable() => DayNightCycle.DarknessChanged += Refresh;
+
+        void OnDisable() => DayNightCycle.DarknessChanged -= Refresh;
+
+        void OnDestroy()
+        {
+            foreach (Material copy in copies.Keys)
+                Destroy(copy);
+            copies.Clear();
+        }
+
+        void Refresh(float darkness)
+        {
+            float strength = NightGlowStrength.For(kind, darkness);
+            // collected every time: loot swaps its placeholder for a model, characters get baked, both after Attach
+            GetComponentsInChildren(renderers);
+            foreach (Renderer r in renderers)
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer)
+                    continue;
+
+                Material[] slots = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    Material m = slots[i];
+                    if (m == null)
+                        continue;
+
+                    bool ours = copies.TryGetValue(m, out Material shared);
+                    if (strength <= 0.001f)
+                    {
+                        // day: back to the shared material, free the copy
+                        if (ours)
+                        {
+                            slots[i] = shared;
+                            copies.Remove(m);
+                            Destroy(m);
+                            changed = true;
+                        }
+
+                        continue;
+                    }
+
+                    if (!ours)
+                    {
+                        if (!m.HasProperty(EmissionColorId))
+                        {
+                            Warn(m);
+                            continue;
+                        }
+
+                        var copy = new Material(m) { name = m.name + " (Night Glow)" };
+                        copies[copy] = m;
+                        slots[i] = copy;
+                        m = copy;
+                        changed = true;
+                    }
+
+                    SetEmission(m, strength);
+                }
+
+                if (changed)
+                    r.sharedMaterials = slots;
+            }
+        }
+
+        // glows in its own colours: the base texture doubles as the emission map
+        void SetEmission(Material m, float strength)
+        {
+            Texture baseMap = m.HasProperty(BaseMapId) ? m.GetTexture(BaseMapId) : null;
+            Color baseColor = m.HasProperty(BaseColorId) ? m.GetColor(BaseColorId) : Color.white;
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            if (baseMap != null && m.HasProperty(EmissionMapId))
+                m.SetTexture(EmissionMapId, baseMap);
+            m.SetColor(EmissionColorId, tint * baseColor * strength);
+        }
+
+        static void Warn(Material m)
+        {
+            if (m.shader != null && warned.Add(m.shader))
+                Debug.LogWarning($"Night Glow: shader {m.shader.name} has no emission, skipped.");
+        }
+    }
+}
