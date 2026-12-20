@@ -96,3 +96,9 @@ Taschenlampe, Laternen und Feuertonnen mit Licht, dunklere Nacht (Teil 2). Stär
 - Schatten bei niedriger Sonne (15° bis 25°) können lange Streifen über Wege legen. Wird in der Play-Mode-Prüfung beurteilt, notfalls Minimum anheben.
 - Nacht muss mit dem Bloom und der Vignette aus `SceneLook` lesbar bleiben. Bei Bedarf wird die Exposure der Nacht angehoben.
 - Die Peers bauen vermutlich am Suburbs-Dorf. Teil 1 fasst keine Szene an, `RaidWindow.cs` und `CheatMode.cs` sind die einzigen geteilten Dateien. Vor dem Bauen auf Änderungen an diesen zwei Dateien prüfen.
+
+## Nachtrag 20.12. (nach dem Play-Mode-Test)
+
+- `SceneLook` läuft nur für die zuerst geladene Szene. Im echten Ablauf Boot → Camp → Raid gibt es deshalb in Raids kein "Scene Look Volume" und kein Post-Processing. Orhan hat entschieden: Post bleibt aus. `Exposure` und `Temperature` sind dort wirkungslos, die Keyframes sind für diesen Fall nur über Sonnenfarbe, Intensität und Ambient abgestimmt (Dawn 0,85 und Dusk 0,65 statt 0,7 und 0,6, Abend- und Morgenfarben weichen von der Tabelle oben ab). Der Abschnitt "Zusammenspiel mit `SceneLook`" gilt nur, wenn ein Raid die erste Szene ist (z. B. direkt im Editor geöffnet).
+- `DayNightCycle` legt sich bei jedem Szenenwechsel an (`sceneLoaded`), nicht nur nach dem ersten Laden, sonst gäbe es ihn im echten Ablauf nie.
+- Details und Stand: Abschnitt "Tag-Nacht-Zyklus, Teil 1" in `docs/next-session.md`.

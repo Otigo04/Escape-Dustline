@@ -25,10 +25,11 @@ Spec: `docs/superpowers/specs/2026-12-20-day-night-cycle-design.md`
 
 ## Abweichungen vom Spec (zur Kenntnis)
 
-- Zwei zusätzliche kleine Änderungen an geteilten Dateien, die der Spec nicht nennt: `HubController.cs` (Tutorial-Raid setzt die Wahl auf `Day`, sonst könnte eine frühere Nacht-Wahl hineinleaken, weil die Wahl statisch bleibt), `CheatModeEditor.cs` (Knopf "Set Hour") und `HubScreen.uss` (Stil der Umschaltzeile).
+- Drei zusätzliche kleine Änderungen an geteilten Dateien, die der Spec nicht nennt: `HubController.cs` (Tutorial-Raid setzt die Wahl auf `Day`, sonst könnte eine frühere Nacht-Wahl hineinleaken, weil die Wahl statisch bleibt), `CheatModeEditor.cs` (Knopf "Set Hour") und `HubScreen.uss` (Stil der Umschaltzeile).
 - Der Tag-Anker-Test pinnt die Keyframe-Werte an die `SceneLook`-Zahlen als Literale. Er fängt Drift auf der Keyframe-Seite. Ändert jemand `SceneLook`, merkt der Test das nicht, weil `SceneLook` seine Werte privat im Code hält und der Spec es unverändert lassen will.
 - `IsNight` ist definiert als 22:00 bis 05:00 (Nacht-Keyframes 22:00 und 04:00, Morgengrauen-Keyframe 05:00).
 - Exposure und Temperatur sind absolute Werte (Tag: −0,1 und 8), keine Offsets. Der Spec nennt je Zeile nur einen der beiden Werte, der andere ist von den Nachbarn abgeleitet. Alles Startwerte für die Abstimmung im Play Mode.
+- Nach dem Play-Mode-Test (20.12.): `DayNightCycle` legt sich zusätzlich bei jedem Szenenwechsel an (`sceneLoaded`), weil `AfterSceneLoad` nur einmal feuert. Post-Processing bleibt in Raids aus (Entscheidung von Orhan), die Keyframes wurden dafür neu abgestimmt. Siehe Nachtrag im Spec.
 
 ## Dateistruktur
 
