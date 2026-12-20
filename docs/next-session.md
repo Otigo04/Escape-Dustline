@@ -3,6 +3,17 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., Mac: Tungelheim Suburbs, Greybox (Meilenstein 1)
+
+- Neue Map `Raid_Suburbs.unity`, 110 x 110 m, in der Raid-Auswahl spielbar. Spezifikation: `docs/superpowers/specs/2026-12-19-suburbs-map-design.md`, Plan: `docs/superpowers/plans/2026-12-19-suburbs-greybox.md`. Branch `suburbs-greybox`, **nicht gepusht**. EditMode-Tests 298/298.
+- Alle festen Daten in `Scripts/Raid/Maps/SuburbsLayout.cs` (Gebäude, Blocker, 3 Ausgänge, 8 Trupps, 25 Container). `Dustline > Build Suburbs (Greybox)` baut die Szene neu (kopiert `Raid.unity`, leert Valeria, Boxen und hohle Häuser, Start, Ausgänge, Container, Gegner, NavMesh). Sicher wiederholbar. Bricht mit Fehlermeldung ab, wenn eine offene Szene ungespeichert ist (kein Dialog, der die CLI blockiert). Szene nie auf der Platte ändern, solange sie offen ist.
+- Gegner laufen jetzt um Wände (`EnemyNavigator`, NavMesh) und schießen nur mit freier Linie. Ohne NavMesh (Valeria) unverändert. Im Play Mode geprüft: Trupp im Haus läuft durch die Tür ums Haus und schießt erst mit freier Sicht.
+- NavMesh wird nur aus Objekten unter `Suburbs Level` gebacken. Feste Objekte brauchen einen `NavMeshModifier` (Area „Not Walkable"), sonst entstehen begehbare Inseln auf Dächern.
+- Stolpersteine: `NavMeshPath` darf nicht im Feld-Initializer eines MonoBehaviour entstehen (deshalb legt `EnemyNavigator` ihn erst beim ersten Pfad an). Die Follow-Kamera übernimmt ihren Abstand aus der Szene, deshalb verschiebt der Builder sie mit dem Spieler. Scavenger-Prefab hat kein Aussehen, der Builder kopiert es von einem Valeria-Scavenger.
+- Laufwege vom Start (NavMesh-Pfadlänge bei 4 m/s, nicht von Hand gelaufen): Bus Hall 26 m ≈ 7 s, Drain 109 m ≈ 27 s, Rail Crossing 147 m ≈ 37 s. **Offen für Orhan:** Bus Hall liegt laut Spezifikation „nah am Start“, mit 7 s ist sie aber fast ein Sofort-Ausgang. Der Plan nannte 25 bis 60 s.
+- Der Boss ist vorerst der Scrap Warlord als Platzhalter (`SuburbsLayout.BossPrefab`). Block Captain kommt in Meilenstein 4.
+- Nächste Meilensteine (je eigener Plan): 2 Baukasten in Blender, 3 Innenräume mit Cutaway und Landmarks, 4 Inhalt (Loot, Trupps, Block Captain, Balance), 5 Performance-Durchgang.
+
 ## Stand 19.12., nachts (PC)
 
 Alles geladen, committet und gepusht. Kompiliert fehlerfrei, EditMode-Tests 228/228.
