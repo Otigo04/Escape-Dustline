@@ -10,6 +10,15 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - Code: `Scripts/UI/Minimap/` (`MinimapMath`, `MinimapData`, `MinimapView`), `Editor/MinimapBaker.cs`, 3 Zeilen in `RaidHud`. Tests `MinimapMathTests` (8).
 - Geprüft im Play Mode bei 2340 x 1080 (Suburbs klein und groß, Valeria klein): kein Überlappen mit Lampen-Knopf (Abstand knapp 15 px) und Rucksack; Pfeil zeigt richtig. Die große Karte deckt die Munitionsanzeige teilweise ab. Antippen selbst nicht mit echtem Touch getestet (per Skript geöffnet). Auf 21:9-Handys (2520 x 1080) rückt der Lampen-Knopf an die Karte heran, dort prüfen.
 
+## Stand 20.12., PC: Fixes nach Orhans Test (Nachtleuchten, Inventar, Cutaway, Laternen)
+
+- **Nachtleuchten entfernt** (Spec `docs/superpowers/specs/2026-12-20-remove-night-glow.md`): `NightGlow`, `NightGlowKind`/`NightGlowStrength`, die Haken in `DayNightCycle` und `LootPickup` sowie `RangedEnemy.Spawned`/`AnnounceSpawned` sind weg. Taschenlampe, Dunkelheit, Laternen und `NightSight` bleiben. Damit entfällt auch das `_EMISSION`-Build-Risiko aus Teil 2.
+- **Inventar springt nicht mehr:** Die Detailbox unter dem Rucksack hat eine feste Höhe (`InventoryWindow.DetailMin` 160), Beschreibung einzeilig mit "...", Knöpfe in einer Zeile. Vorher wuchs die Seite beim Antippen, `ModalHost.Fit` skalierte sie, die Zellen änderten die Größe. Im Play Mode geprüft (2340 x 1080): Zelle 118 vor und nach Auswahl.
+- **Cutaway:** Teile im Raum höher als 2,5 m (`CutawayMath.RoomMaxHeight`) gehören jetzt zum Dach: Kirchturm samt Spitze, Balkenband der Kneipe, Gesimsband der Schule. Die blieben vorher als "Inside" fest stehen und verdeckten den Spieler. Dazu blendet `OcclusionFader` Gebäude mit `FadeGroup` auch über 14 m aus (Kirche, Schule, Supermarkt). Suburbs neu gebaut. Neuer Test `Greybox_EveryCutaway_OpensInTheMiddle_AndItsRoomStaysLow`. Im Play Mode gesehen: Kirche, Schule, Supermarkt, Kneipe, Bäckerei, Haus h07.
+- **Gegner-Beute:** funktioniert. Gegner lassen nichts fallen, die Leiche wird wie eine Kiste durchsucht. In Suburbs alle 5 Gegnertypen getötet, jede Leiche hatte 3 bis 10 Items. Valeria nutzt dieselben Leichen-Daten (nur in den Assets geprüft).
+- **Laternen** in Suburbs: Intensität 12, Reichweite 11 (vorher 3,5 / 8,5), um 23:00 per Screenshot geprüft. Auf dunklem Asphalt bleibt der Lichtfleck schwach. Hinweis: Der Mobile-Renderer ist Forward mit 4 Zusatzlichtern pro Objekt, große Boden-Meshes bekommen am Handy evtl. nicht jede Laterne ab.
+- Minimap nach dem Suburbs-Neubau neu gebacken. EditMode-Tests: 443/447, die 4 roten sind `EconomyTests` der laufenden Wirtschafts-Arbeit (nicht von diesem Block).
+
 ## Stand 20.12., Mac: Wirtschaft, Phase W1 (Baustelle)
 
 - **Weitermachen mit `docs/baustelle-wirtschaft.md`**: Stand, Entscheidungen, offene Frage (Questline-Katalog gegen Wirtschaft, vor W2 klären) und der genaue Plan für W2. Kein Nahkampf, nur Schießen (Orhan). Entwurfsdaten und Generatoren in `tools/economy/`.
