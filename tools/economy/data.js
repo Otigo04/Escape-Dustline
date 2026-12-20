@@ -178,7 +178,7 @@ const ECON = {
     { id: "weapon_dealer", name: "Weapon Dealer", building: "Weapon Dealer", buys: ["Equipment (Waffen)"], likes: ["Tools", "Fuel"] },
     { id: "armor_dealer", name: "Armor Dealer", building: "Armor Dealer", buys: ["Equipment (Rüstung, Rucksäcke)", "Component"], likes: ["Chemical"] },
     { id: "scrap_dealer", name: "Scrap Dealer", building: "Scrap Dealer", buys: ["Material", "Valuable", "Barter (alle, 100 %)"], likes: ["Electric", "Valuable"] },
-    { id: "caravan", name: "Dust Caravan", building: "Wanderhändler", buys: ["nur Intel und Trophy"], likes: ["Intel", "Trophy"] }
+    { id: "caravan", name: "Dust Caravan", building: "Wanderhändler", buys: ["nur Intel und Trophy"], likes: ["Intel", "Trophy"], crystalWeeklyCap: 20 }
   ],
   ranks: [
     { lvl: 1, buy: 0, sell: 0 }, { lvl: 2, buy: 3, sell: 2 }, { lvl: 3, buy: 6, sell: 4 }, { lvl: 4, buy: 9, sell: 6 }, { lvl: 5, buy: 12, sell: 8 }

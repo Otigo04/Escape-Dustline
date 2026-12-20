@@ -3,6 +3,14 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., PC: Progression T1, T2, T6, T7 (aus `docs/analyse-progression.md`)
+
+- **T1 XP-Kurve:** `PlayerProfile.XpForLevel` = `350 + 160·s + 18·s²` (s = Level − 1). Level 10 = 12,6k, Level 50 = 890k XP gesamt (vorher 8,2 Mio.). Spielstände speichern nur die Gesamt-XP: alte Spieler steigen beim Laden auf, nichts geht verloren.
+- **T2 Level-Tore:** `TraderRank.minLevel` (0 = Tabelle `TraderLevelGates` in `Trading/TraderRanks.cs`). Weapon Dealer 5/12/20/30, Armor Dealer 5/13/22, Quartermaster 2/6/12, Scrap Dealer 2/5/10. `TraderStock.SetRanks` schreibt die Werte beim nächsten Builder-Lauf ins Asset; bis dahin greift die Tabelle (kein Builder gelaufen). Händlerfenster zeigt „Requires level X“ als Bedingung mit Schloss, Ausbau-Knopf bleibt bis dahin gesperrt.
+- **T6 Tagesbonus:** Fehltag hält die Serie an statt sie neu zu starten; Tag 7 gibt 10 statt 5 Kristalle.
+- **T7 Karawane:** Kristall-Deckel 20 pro Woche (Orhan bestätigt). Karawane gibt es im Code noch nicht: nur `crystalWeeklyCap` in `tools/economy/data.js`, Spec, Katalog, Masterplan, LiveOps-Konzept angepasst.
+- Simulation `fix` unverändert (stimmt mit der Analyse überein), `validate.js` OK. EditMode-Tests 451/451 grün. Nicht im Play Mode geprüft. Nicht gepusht.
+
 ## Stand 20.12., PC: Wirtschaft, Phase W2 (Tauschwaren, Loot, Trophäen)
 
 - **Weitermachen mit `docs/baustelle-wirtschaft.md`.** Entscheidung: die Wirtschaft gilt (Coins, Kristalle, 4 Händler, Katalog-IDs).

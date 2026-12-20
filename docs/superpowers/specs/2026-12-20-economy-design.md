@@ -308,7 +308,7 @@ Im Schnitt verliert man etwa 20 % Wert. Dafür bekommt man gezielt, was man brau
 
 ## 11. Dust Caravan
 
-Ein Wanderhändler kommt nach jedem 4. Raid (egal ob überlebt) und bleibt 2 Raids lang. Er bringt 4 Angebote aus einem Pool, gewürfelt mit der Raid-Nummer als Seed. Er kauft Intel zu 130 % und Trophäen zu 100 %, sonst nichts. Kristalle gibt es höchstens 40 pro Woche über die Karawane (GDD: Kristalle sind erspielbar, dürfen aber nicht ausufern).
+Ein Wanderhändler kommt nach jedem 4. Raid (egal ob überlebt) und bleibt 2 Raids lang. Er bringt 4 Angebote aus einem Pool, gewürfelt mit der Raid-Nummer als Seed. Er kauft Intel zu 130 % und Trophäen zu 100 %, sonst nichts. Kristalle gibt es höchstens 20 pro Woche über die Karawane (GDD: Kristalle sind erspielbar, dürfen aber nicht ausufern; Orhan hat am 20.12. die Senkung von 40 auf 20 nach `docs/analyse-progression.md` F7 bestätigt, Wert `crystalWeeklyCap` in `data.js`).
 
 | Händler | Stufe | Bekommt | Zahlt | Warenwert | Erlaubt | Limit | Prüfung |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -418,7 +418,7 @@ Icons: 40 neue Item-Icons nach dem Vorspann in `inhalt-und-gemini-liste.md`. Bis
 - Werkbank: eigenes Gebäude.
 - Rüstung und Rucksäcke: Aufschlag 4× (in W1 umgesetzt).
 - Wertsachen: Silver Locket 40, Old Watch 110, Gold Ring 260 (in W1 umgesetzt).
-- Karawane alle 4 Raids, höchstens 40 Kristalle pro Woche: passt.
+- Karawane alle 4 Raids, höchstens 20 Kristalle pro Woche (vorher 40, gesenkt nach Analyse F7): passt.
 - Sammlungs-Boni: ja, aber nur auf Zeit (10 Raids, Wert von Claude), danach neu füllen.
 - Boss-Drops etwas seltener: Trophäe nach dem ersten Sieg 25 % statt 35 %, Boss-Unikate 5 % statt 8 % (Werte von Claude).
 

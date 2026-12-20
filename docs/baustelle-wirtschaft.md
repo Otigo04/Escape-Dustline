@@ -24,7 +24,8 @@ Hier weitermachen, wenn es um Wirtschaft, Items, Händler oder Loot geht. Zuerst
 - Werkbank als eigenes Gebäude.
 - Rüstung und Rucksäcke 4× Verkaufswert, Wertsachen 40 / 110 / 260.
 - Präfixe kommen. Schlüssel haben viele Nutzungen (20 / 15 / 10 / 5, Lockpick 10) und verschwinden bei 0.
-- Karawane alle 4 Raids, höchstens 40 Kristalle pro Woche.
+- Karawane alle 4 Raids, höchstens 20 Kristalle pro Woche (20.12. von 40 gesenkt, Analyse F7; Wert `crystalWeeklyCap` in `tools/economy/data.js`, Karawane selbst noch nicht im Code).
+- Progression nach `docs/analyse-progression.md` (20.12. bestätigt, umgesetzt T1/T2/T6): XP je Level `350 + 160·s + 18·s²` (s = Level − 1, Level 50 = 890k XP gesamt), Händler-Ränge 2/3/4/5 ab Spieler-Level: Weapon Dealer 5/12/20/30, Armor Dealer 5/13/22, Quartermaster 2/6/12, Scrap Dealer 2/5/10. Tagesbonus: Fehltag hält die Serie an, Tag 7 gibt 10 Kristalle.
 - Sammlungs-Boni nur auf Zeit (10 Raids), dann neu füllen.
 - Boss-Drops: Trophäe beim ersten Sieg sicher, danach 25 %; Boss-Unikate 5 %.
 - Icons: Orhan macht sie mit Gemini nach der Liste, Claude setzt bis dahin Platzhalter.

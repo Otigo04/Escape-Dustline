@@ -761,7 +761,7 @@ Werte in eckigen Klammern werden beim Ziehen gewürfelt und wachsen mit dem Rang
 
 Jeder Wochenauftrag gibt zusätzlich XP XL (2000) (aus `docs/analyse-progression.md`, Empfehlung F9).
 
-Die Dust Caravan hat ihr eigenes Kristall-Limit (40 pro Woche, Spec 11). Wöchentliche Aufträge zählen dazu nicht; zusammen bleibt die Menge klein genug, um die Kristall-Crates (25 bis 220) nicht zu entwerten.
+Die Dust Caravan hat ihr eigenes Kristall-Limit (20 pro Woche, Spec 11; vorher 40, gesenkt nach Analyse F7). Wöchentliche Aufträge zählen dazu nicht; zusammen bleibt die Menge klein genug, um die Kristall-Crates (25 bis 220) nicht zu entwerten.
 
 ### 11.3 Events (Vorlagen, kein Teil des ersten Umfangs)
 
@@ -925,7 +925,7 @@ Davon brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-SD-04-02`, `Q-M
 - Reicht ein Boss-Kill, der gleichzeitig drei Händler-Quests und eine Hauptstory-Quest abschließt (Block Captain), oder sollen die Quests getrennte Kämpfe verlangen?
 - Sollen Zeigers Elektrik-Quests im Kapitel 3 des Scrap Dealers bleiben, auch wenn Zeiger später einzieht? (Vorschlag: ja, sie bleiben, Zeiger bekommt eigene.)
 - Die Namen der Kosmetik (Medic Armband, Dealer’s Apron, Guard Cap, Night Cap, Scrap Mask) sind Platzhalter, die der Tailor-Katalog noch nicht hat.
-- Sind 110 Kristalle aus Quests richtig, oder soll es weniger sein (die Caravan gibt schon 40 pro Woche)?
+- Sind 110 Kristalle aus Quests richtig, oder soll es weniger sein (die Caravan gibt schon bis zu 20 pro Woche)?
 
 ## 15. Später und offen (nicht im aktuellen Umfang)
 

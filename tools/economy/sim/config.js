@@ -50,7 +50,7 @@ const base = {
   // ---------- XP [code: PlayerProfile.XpForLevel, RaidRewards] ----------
   xp: {
     maxLevel: 50,
-    curve: { a: 600, b: 500, c: 200 },   // XpForLevel(L) = a + b*s + c*s², s = L-1
+    curve: { a: 600, b: 500, c: 200 },   // XpForLevel(L) = a + b*s + c*s², s = L-1; Stand vor T1 (Code nutzt seit T1 die fix-Kurve)
     perKill: 5, extractBonus: 15, deathConsolation: 3, lootDivisor: 30,
   },
 
@@ -129,7 +129,7 @@ const base = {
   // ---------- Kristalle ----------
   startCrystals: 20,        // [spec base-plan]
   tutorialCrystals: 30,     // [code: RaidManager.TutorialCrystals]
-  dailyBonus: { coins: d => 50 + 25 * (d - 1), crystals: d => (d === 7 ? 5 : 0), resetOnMiss: true }, // [code: DailyBonus]
+  dailyBonus: { coins: d => 50 + 25 * (d - 1), crystals: d => (d === 7 ? 5 : 0), resetOnMiss: true }, // [code: DailyBonus] Stand vor T6 (Code wie fix seit T6)
   caravan: null,            // { every, offerChance, crystals, weeklyCap, surveyDrop }
   startCoins: 200,          // [spec base-plan]
 
@@ -180,7 +180,7 @@ const fix = {
     levelGate: L => [0, 0, 2, 4, 7, 10, 14, 19, 25, 31, 38][L],
   },
   dailyBonus: { coins: d => 50 + 25 * (d - 1), crystals: d => (d === 7 ? 10 : 0), resetOnMiss: false }, // F6
-  caravan: { ...plan.caravan, weeklyCap: 20 },                         // F7
+  caravan: { ...plan.caravan, weeklyCap: 20 },                         // F7, von Orhan bestätigt (Spec 11 jetzt 20)
   dailies: { ...plan.dailies, xp: 400 },                                // F9 Aufträge tragen das Spätspiel (XP M)
   weeklies: { ...plan.weeklies, xp: 2000 },                             // F9 (XP XL)
   mastery: { costBase: 1500, growth: 1.12, sellBonusEach: 0.003, keepGoals: 3 }, // F8 Endlos-Senke (Ansehen)

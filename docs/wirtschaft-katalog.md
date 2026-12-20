@@ -841,7 +841,7 @@ Erlaubt: Warenwert zwischen 1,1× Verkaufswert des Ergebnisses und 0,7× Münzpr
 | Epic | Legendary | 350 Münzen |
 
 ## Dust Caravan
-Kommt nach jedem 4. Raid und bleibt 2 Raids (Raid 5–6, 9–10, 13–14 …). 4 Angebote aus dem Pool oben, Seed = Raid-Nummer. Kristalle höchstens 40 pro Woche.
+Kommt nach jedem 4. Raid und bleibt 2 Raids (Raid 5–6, 9–10, 13–14 …). 4 Angebote aus dem Pool oben, Seed = Raid-Nummer. Kristalle höchstens 20 pro Woche.
 
 ## Sammlungen
 Am Ältestenplatz. Je ein Stück abgeben (wird verbraucht). Der Bonus hält 10 Raids, danach lässt sich die Sammlung neu füllen. Nur über Funde, nie für Kristalle.

@@ -82,7 +82,7 @@ for (const t of E.traders) P(`### ${t.name}`, bt(E.barters.filter(b => b.t === t
 
 P("## Tauschbrett", "3 Tauschwaren derselben Seltenheit mit gemeinsamem Tag → 1 zufällige der nächsten Stufe mit diesem Tag. Höchstens 5 am Tag, nie zu Unique. Im Schnitt etwa 20 % Wertverlust, dafür gezielt.",
   table(["Von", "Nach", "Gebühr"], E.swap.map(s => [R[s.from].key, R[s.from + 1].key, s.fee + " Münzen"])));
-P("## Dust Caravan", "Kommt nach jedem 4. Raid und bleibt 2 Raids (Raid 5–6, 9–10, 13–14 …). 4 Angebote aus dem Pool oben, Seed = Raid-Nummer. Kristalle höchstens 40 pro Woche.");
+P("## Dust Caravan", `Kommt nach jedem 4. Raid und bleibt 2 Raids (Raid 5–6, 9–10, 13–14 …). 4 Angebote aus dem Pool oben, Seed = Raid-Nummer. Kristalle höchstens ${E.traders.find(t => t.id === "caravan").crystalWeeklyCap} pro Woche.`);
 P("## Sammlungen", `Am Ältestenplatz. Je ein Stück abgeben (wird verbraucht). Der Bonus hält ${E.collectionRaids} Raids, danach lässt sich die Sammlung neu füllen. Nur über Funde, nie für Kristalle.`,
   table(["Sammlung", "Abgeben", "Bonus", "Gebundener Wert"], E.collections.map(c => [c.name, c.need.map(N).join(", "), c.bonus, c.need.reduce((s, id) => s + by[id].sell, 0)])));
 
