@@ -252,7 +252,7 @@ namespace Dustline.CameraRig
             foreach (Renderer r in candidates)
             {
                 // a building the player stands in is handled by its cutaway alone
-                if (r != null && r.enabled && Blocks(r.bounds, center, toCamera, right) && (held.Count == 0 || !IsHeld(r)))
+                if (r != null && r.enabled && (Blocks(r.bounds, center, toCamera, right) || UnderRoof(r, target.position)) && (held.Count == 0 || !IsHeld(r)))
                     blocking.Add(groupOf[r]);
             }
 
@@ -349,6 +349,16 @@ namespace Dustline.CameraRig
                 r.shadowCastingMode = f.shadows[i];
                 r.SetPropertyBlock(null);
             }
+        }
+
+        // A roof always gives way while the player stands under it. The line to the camera can leave the house under the
+        // eaves when the player is close to the wall on the camera side, and then the roof would stay.
+        static bool UnderRoof(Renderer r, Vector3 player)
+        {
+            if (!IsRoof(r.name))
+                return false;
+            Bounds b = r.bounds;
+            return player.x >= b.min.x && player.x <= b.max.x && player.z >= b.min.z && player.z <= b.max.z && player.y < b.max.y;
         }
 
         // True if the line from the player towards the camera passes through the bounds (three lines side by side).
