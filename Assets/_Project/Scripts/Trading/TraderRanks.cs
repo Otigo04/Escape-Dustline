@@ -40,6 +40,30 @@ namespace Dustline.Trading
         public Quest[] quests = Array.Empty<Quest>();
         public int coins;
         public Ingredient[] materials = Array.Empty<Ingredient>();
+        // Player level needed to expand to this rank. 0 = use TraderLevelGates (the built-in table).
+        public int minLevel;
+    }
+
+    // Player level each trader rank asks for (docs/analyse-progression.md, F2), so levels matter and the best
+    // goods do not arrive in the first week. Index 0 is rank 1 (always open); new traders without an entry have no gate.
+    public static class TraderLevelGates
+    {
+        static readonly System.Collections.Generic.Dictionary<string, int[]> Table = new System.Collections.Generic.Dictionary<string, int[]>
+        {
+            { "weapon_dealer", new[] { 0, 5, 12, 20, 30 } },
+            { "armor_dealer", new[] { 0, 5, 13, 22 } },
+            { "quartermaster", new[] { 0, 2, 6, 12 } },
+            { "scrap_dealer", new[] { 0, 2, 5, 10 } },
+        };
+
+        // rank is 1-based (the level of the post the player expands to)
+        public static int For(string traderId, int rank)
+        {
+            if (traderId == null || !Table.TryGetValue(traderId, out int[] levels))
+                return 0;
+            int index = rank - 1;
+            return index >= 0 && index < levels.Length ? levels[index] : 0;
+        }
     }
 
     // Where the player stands with one trader. Quests count from the last level up, so the old numbers are kept.
@@ -79,6 +103,17 @@ namespace Dustline.Trading
             return level < stock.Ranks.Length ? stock.Ranks[level] : null;
         }
 
+        // Player level the next rank asks for, 0 if none (or at the top).
+        public static int RequiredLevel(GameState state, TraderStock stock)
+        {
+            TraderRank next = Next(state, stock);
+            if (next == null)
+                return 0;
+            return next.minLevel > 0 ? next.minLevel : TraderLevelGates.For(stock.Id, state.Trader(stock.Id).level + 1);
+        }
+
+        public static bool LevelMet(GameState state, TraderStock stock) => state.Profile.Level >= RequiredLevel(state, stock);
+
         public static int Done(GameState state, TraderStock stock, Quest quest)
         {
             TraderProgress from = state.Trader(stock.Id);
@@ -116,11 +151,11 @@ namespace Dustline.Trading
             }
         }
 
-        // Everything the next level asks for is there: quests done, coins and materials in the camp.
+        // Everything the next level asks for is there: player level, quests done, coins and materials in the camp.
         public static bool CanExpand(GameState state, TraderStock stock)
         {
             TraderRank next = Next(state, stock);
-            if (next == null || state.Wallet.Coins < next.coins)
+            if (next == null || state.Wallet.Coins < next.coins || !LevelMet(state, stock))
                 return false;
 
             foreach (Quest quest in next.quests)

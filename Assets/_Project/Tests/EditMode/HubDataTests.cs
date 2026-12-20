@@ -229,6 +229,39 @@ namespace Dustline.Tests
             Object.DestroyImmediate(stock);
         }
 
+        [Test]
+        public void TraderExpand_WaitsForThePlayerLevel()
+        {
+            GameState state = State();
+            var stock = TraderStock.CreateRuntime("Weapons");
+            stock.SetRanks("weapon_dealer", new[] { new TraderRank(), new TraderRank(), new TraderRank() });
+            Assert.AreEqual(5, stock.Ranks[1].minLevel);    // written from TraderLevelGates
+            Assert.AreEqual(12, stock.Ranks[2].minLevel);
+            Assert.AreEqual(5, TraderService.RequiredLevel(state, stock));
+            Assert.IsFalse(TraderService.CanExpand(state, stock));
+
+            int need = 0;
+            for (int l = 1; l < 5; l++)
+                need += PlayerProfile.XpForLevel(l);
+            state.Profile.AddXp(need);
+            Assert.AreEqual(5, state.Profile.Level);
+            Assert.IsTrue(TraderService.Expand(state, stock));
+            Assert.AreEqual(12, TraderService.RequiredLevel(state, stock));
+            Assert.IsFalse(TraderService.CanExpand(state, stock));
+            Object.DestroyImmediate(stock);
+        }
+
+        [Test]
+        public void TraderLevelGates_MatchTheProgressionAnalysis()
+        {
+            Assert.AreEqual(0, TraderLevelGates.For("weapon_dealer", 1));
+            Assert.AreEqual(30, TraderLevelGates.For("weapon_dealer", 5));
+            Assert.AreEqual(22, TraderLevelGates.For("armor_dealer", 4));
+            Assert.AreEqual(12, TraderLevelGates.For("quartermaster", 4));
+            Assert.AreEqual(10, TraderLevelGates.For("scrap_dealer", 4));
+            Assert.AreEqual(0, TraderLevelGates.For("unknown", 3));
+        }
+
         // ----- Trading -----
 
         [Test]

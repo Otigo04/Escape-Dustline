@@ -86,6 +86,9 @@ namespace Dustline.UI
             if (!string.IsNullOrEmpty(next.story))
                 jobs.Add(UiKit.Text("\"" + next.story + "\"", "post-story"));
             var needs = UiKit.Div("post-needs");
+            int minLevel = TraderService.RequiredLevel(Ctx.State, stock);
+            if (minLevel > 1)
+                needs.Add(Need(null, "ui_lock", $"Requires level {minLevel}", TraderService.LevelMet(Ctx.State, stock)));
             foreach (Quest quest in next.quests)
             {
                 int done = TraderService.Done(Ctx.State, stock, quest);

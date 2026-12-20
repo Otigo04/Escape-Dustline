@@ -72,6 +72,10 @@ namespace Dustline.Trading
         {
             id = traderId;
             ranks = levels;
+            // the builders write the level gates into the asset, so a modder sees and can change them per rank
+            for (int i = 0; ranks != null && i < ranks.Length; i++)
+                if (ranks[i] != null && ranks[i].minLevel <= 0)
+                    ranks[i].minLevel = TraderLevelGates.For(traderId, i + 1);
         }
 
         public void SetBarters(params BarterDeal[] deals) => barters = deals;
