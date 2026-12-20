@@ -59,17 +59,31 @@ namespace Dustline.Profile
             Changed?.Invoke();
         }
 
-        // Total share of damage absorbed by the worn armor, capped at 0.8.
+        // The most damage the worn armor can absorb. 60 %: full late gear (plate, riot helmet, heavy boots) still more than
+        // doubles the time to die (x2.5), but a raider squad stays a threat; at 80 % it took a raider 78 s (docs/mvp-check.md).
+        public const float ArmorCap = 0.6f;
+
+        // Share of damage absorbed by the worn armor. The pieces stack multiplicatively (each absorbs its share of what the
+        // others let through), so every piece still counts on the way to the cap: 0.42, 0.22, 0.16 -> 62 % -> 60 %.
         public float DamageReduction
         {
             get
             {
-                float total = 0f;
+                float through = 1f;
                 foreach (var pair in slots)
                     if (pair.Key != EquipSlot.Weapon && pair.Value != null && !GearWear.IsBroken(WearOf(pair.Key)))
-                        total += pair.Value.DamageReduction;
-                return Mathf.Min(total, 0.8f);
+                        through *= 1f - Mathf.Clamp01(pair.Value.DamageReduction);
+                return Mathf.Min(1f - through, ArmorCap);
             }
+        }
+
+        // The stacking rule on its own, for balance math: 1 - (1 - a)(1 - b)..., capped at ArmorCap.
+        public static float Stack(params float[] pieces)
+        {
+            float through = 1f;
+            foreach (float piece in pieces)
+                through *= 1f - Mathf.Clamp01(piece);
+            return Mathf.Min(1f - through, ArmorCap);
         }
 
         public IEnumerable<KeyValuePair<EquipSlot, ItemDefinition>> All => slots;

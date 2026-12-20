@@ -74,6 +74,9 @@ namespace Dustline.Characters
         float searchWeight, searchTime;
 
         public Transform HandHold => handHold;
+        // bones for attachments (enemy armor plates, tier marks)
+        public Transform Chest => chest;
+        public Transform Head => head;
 
         // The tip of the barrel of the weapon in the hand (empty "MuzzlePoint" in the weapon model), null without a weapon.
         public Transform Muzzle { get; private set; }

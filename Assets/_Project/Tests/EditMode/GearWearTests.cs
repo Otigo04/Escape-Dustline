@@ -78,7 +78,8 @@ namespace Dustline.Tests
             var gear = new Equipment();
             gear.Set(EquipSlot.Head, helmet);
             gear.Set(EquipSlot.Body, vest, 0.99f);
-            Assert.AreEqual(0.4f, gear.DamageReduction, 1e-4f, "worn but not broken still protects fully");
+            // pieces stack multiplicatively: 1 - 0.9 * 0.7
+            Assert.AreEqual(0.37f, gear.DamageReduction, 1e-4f, "worn but not broken still protects fully");
 
             gear.SetWear(EquipSlot.Body, 1f);
             Assert.AreEqual(0.1f, gear.DamageReduction, 1e-4f);

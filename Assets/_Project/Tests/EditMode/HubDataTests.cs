@@ -347,7 +347,8 @@ namespace Dustline.Tests
 
             var big = ItemDefinition.CreateRuntime("Big", ItemCategory.Equipment, Rarity.Epic, 1, "big", 1, equipSlot: EquipSlot.Head, damageReduction: 0.8f);
             equipment.Set(EquipSlot.Head, big);
-            Assert.AreEqual(0.8f, equipment.DamageReduction, 0.0001f);
+            // 1 - 0.75 * 0.2 = 0.85, capped at 0.6
+            Assert.AreEqual(Equipment.ArmorCap, equipment.DamageReduction, 0.0001f);
             Object.DestroyImmediate(big);
         }
 

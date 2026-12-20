@@ -10,6 +10,7 @@ namespace Dustline.Combat
     {
         static readonly List<Health> active = new List<Health>();
         static readonly List<IInvulnerable> invulnerableBuffer = new List<IInvulnerable>();
+        static readonly List<IDamageModifier> modifierBuffer = new List<IDamageModifier>();
 
         [SerializeField] Team team = Team.Enemy;
         [SerializeField] float maxHealth = 100f;
@@ -92,7 +93,8 @@ namespace Dustline.Combat
             if (IsInvulnerable)
                 return false;
 
-            current = Mathf.Max(0f, current - Dustline.Cheats.CheatFlags.PlayerDamage(info.Amount, info.SourceTeam, team) * damageTakenMultiplier);
+            float amount = Dustline.Cheats.CheatFlags.PlayerDamage(info.Amount, info.SourceTeam, team) * damageTakenMultiplier * ModifierFactor(info);
+            current = Mathf.Max(0f, current - amount);
             Damaged?.Invoke(this, info);
             Changed?.Invoke(this);
 
@@ -103,6 +105,17 @@ namespace Dustline.Combat
             }
 
             return true;
+        }
+
+        // The product of all IDamageModifier components on this object for this hit (1 without any).
+        public float ModifierFactor(in DamageInfo info)
+        {
+            GetComponents(modifierBuffer);
+            float factor = 1f;
+            for (int i = 0; i < modifierBuffer.Count; i++)
+                factor *= Mathf.Max(0f, modifierBuffer[i].DamageFactor(info));
+            modifierBuffer.Clear();
+            return factor;
         }
 
         // Returns the amount that was actually healed.

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f06cd4af93eff94b9a724c958aec4e1, type: 3}
+  m_Name: Enemy_Stormer
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyDefinition
+  displayName: "St\xFCrmer"
+  rank: 1
+  maxHealth: 90
+  moveSpeed: 4.6
+  detectionRange: 14
+  preferredMinDistance: 1.5
+  preferredMaxDistance: 3.5
+  windupSeconds: 0.3
+  turnSpeed: 360
+  weapon: {fileID: 11400000, guid: bd7e42fc4767096468be86c30b57e548, type: 2}
+  grenade: {fileID: 0}
+  grenadeCooldown: 7
+  corpse: {fileID: 11400000, guid: 805cb3a228a7e084ab08ff82c3c1a929, type: 2}
+  role: 3
+  aimLead: 0.4
+  aimNoise: 0.3
+  aimLockSeconds: 0
+  aimLine: 0
+  flankChance: 0.6
+  grenadeOnlyAtCover: 0

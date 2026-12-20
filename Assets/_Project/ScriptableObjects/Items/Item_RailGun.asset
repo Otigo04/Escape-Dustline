@@ -19,7 +19,7 @@ MonoBehaviour:
   tags: 0
   maxStack: 1
   sellValue: 2200
-  description: One shot. That is usually enough.
+  description: Through the plate, through him, through the one behind.
   buyPrice: 9000
   equipSlot: 1
   ammoDamage: 1

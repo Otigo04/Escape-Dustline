@@ -112,7 +112,7 @@ namespace Dustline.Combat
                 Vector3 offset = health.transform.position - to;
                 offset.y = 0f;
                 float damage = definition.DamageAt(offset.magnitude);
-                if (damage > 0f && health.TakeDamage(new DamageInfo(damage, team, health.transform.position, source)))
+                if (damage > 0f && health.TakeDamage(new DamageInfo(damage, team, health.transform.position, source, DamageFlags.Explosive)))
                     Hit?.Invoke(health);
             }
 

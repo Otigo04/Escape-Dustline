@@ -64,9 +64,10 @@ namespace Dustline.EditorTools
                 kind = WeaponClass.Rifle, rarity = Rarity.Epic, damage = 40f, interval = 0.35f, range = 15f, speed = 20f, spread = 2f,
                 reload = 2f, ammo = AmmoType.Energy, magazine = 24, pellets = 1, sell = 1300, coins = 2200, seconds = 480,
                 beam = new Color(0.45f, 1f, 0.3f, 1f), size = new Vector2Int(4, 2), parts = new[] { ("electronics", 10), ("metal", 10) } },
-            new Gun { id = "rail_gun", asset = "RailGun", name = "Rail Gun", about = "One shot. That is usually enough.",
-                kind = WeaponClass.Rifle, rarity = Rarity.Legendary, damage = 140f, interval = 1.6f, range = 22f, speed = 80f, spread = 0f,
-                reload = 2.8f, ammo = AmmoType.Energy, magazine = 4, pellets = 1, sell = 2200, coins = 3500, seconds = 900,
+            // pierces two bodies and the tank's plate (pierce = 2, set by Dustline > Build Enemy Roster); no longer one-shots raiders
+            new Gun { id = "rail_gun", asset = "RailGun", name = "Rail Gun", about = "Through the plate, through him, through the one behind.",
+                kind = WeaponClass.Rifle, rarity = Rarity.Legendary, damage = 52f, interval = 0.6f, range = 22f, speed = 80f, spread = 0f,
+                reload = 2.8f, ammo = AmmoType.Energy, magazine = 6, pellets = 1, sell = 2200, coins = 3500, seconds = 900,
                 beam = new Color(1f, 0.3f, 0.75f, 1f), size = new Vector2Int(5, 2), parts = new[] { ("electronics", 16), ("metal", 14) } },
         };
 

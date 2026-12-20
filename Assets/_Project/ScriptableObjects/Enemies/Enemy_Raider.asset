@@ -22,6 +22,13 @@ MonoBehaviour:
   windupSeconds: 0.45
   turnSpeed: 360
   weapon: {fileID: 11400000, guid: 31a8418018479484396a02e58190f253, type: 2}
-  grenade: {fileID: 0}
-  grenadeCooldown: 7
+  grenade: {fileID: 11400000, guid: 121e74638830c9f47a0545a08507a3b0, type: 2}
+  grenadeCooldown: 12
   corpse: {fileID: 11400000, guid: 805cb3a228a7e084ab08ff82c3c1a929, type: 2}
+  role: 0
+  aimLead: 0.6
+  aimNoise: 0.3
+  aimLockSeconds: 0
+  aimLine: 1
+  flankChance: 0.5
+  grenadeOnlyAtCover: 1

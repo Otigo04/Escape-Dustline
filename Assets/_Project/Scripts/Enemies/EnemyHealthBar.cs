@@ -101,5 +101,12 @@ namespace Dustline.Enemies
         }
 
         void OnDied(Health source) => root.SetActive(false);
+
+        // The fill color: red for standard enemies, the tier color for veterans and champions (EnemyTiers).
+        public void SetColor(Color color)
+        {
+            if (fill != null)
+                fill.GetComponent<Image>().color = color;
+        }
     }
 }

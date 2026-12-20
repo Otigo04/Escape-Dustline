@@ -41,6 +41,8 @@ namespace Dustline.Combat
         // Enemies only: several shots per trigger pull.
         [SerializeField, Min(1)] int burstCount = 1;
         [SerializeField, Min(0.02f)] float burstInterval = 0.12f;
+        // How many bodies a shot goes through after the first (Rail Gun). Above 0 the shot also ignores armor plates.
+        [SerializeField, Min(0)] int pierce;
 
         public string DisplayName => displayName;
         public WeaponClass WeaponClass => weaponClass;
@@ -58,5 +60,6 @@ namespace Dustline.Combat
         public Color BeamColor => beamColor;
         public int BurstCount => Mathf.Max(1, burstCount);
         public float BurstInterval => Mathf.Max(0.02f, burstInterval);
+        public int Pierce => Mathf.Max(0, pierce);
     }
 }

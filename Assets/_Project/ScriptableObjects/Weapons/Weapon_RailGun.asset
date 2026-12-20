@@ -14,16 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Combat.WeaponDefinition
   displayName: Rail Gun
   weaponClass: 2
-  damage: 140
-  fireInterval: 1.6
+  damage: 52
+  fireInterval: 0.6
   range: 22
   projectileSpeed: 80
   spreadDegrees: 0
   projectilePrefab: {fileID: 4824888066978380824, guid: 97bf15c01e40d494ea29b43c9c0de31e, type: 3}
   ammoType: 3
-  magazineSize: 4
+  magazineSize: 6
   reloadSeconds: 2.8
   pellets: 1
   beamColor: {r: 1, g: 0.3, b: 0.75, a: 1}
   burstCount: 1
   burstInterval: 0.12
+  pierce: 2

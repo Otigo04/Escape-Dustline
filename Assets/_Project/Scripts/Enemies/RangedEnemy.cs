@@ -21,6 +21,8 @@ namespace Dustline.Enemies
         [SerializeField] float muzzleForward = 0.6f;
         [SerializeField] Color telegraphColor = new Color(1f, 0.9f, 0.3f);
         [SerializeField, Min(0f)] float deathDelay = 0.35f;
+        // Standard, Veteran or Champion (EnemyTiers); maps and spawners set it with SetTier
+        [SerializeField] EnemyTier tier = EnemyTier.Standard;
 
         CharacterController controller;
         Health health;
@@ -45,6 +47,27 @@ namespace Dustline.Enemies
         float strafeSign = 1f;
         float nextStrafeFlip;
         float verticalVelocity;
+
+        // aim: the player's body for its velocity, a locked direction (marksman), the thin aim line of the telegraph
+        CharacterController targetBody;
+        Health bodyOf;
+        bool aimLocked;
+        Vector3 lockedDirection;
+        LineRenderer aimLine;
+
+        // squad tactics: circling to the side, grenades at a player who hides behind cover
+        bool flanking;
+        float nextFlankThink;
+        float coveredSince = float.PositiveInfinity;
+        const float CoverGrenadeAfter = 2.5f;
+
+        // the bomber's vest, null for all others
+        ExplosiveVest vest;
+        const float FuseDistance = 2.2f;
+
+        bool started;
+        float zigzagPhase;
+        EnemyTiers.Stats tierStats = EnemyTiers.For(EnemyTier.Standard);
 
         // walks around walls when the scene has a NavMesh, points straight at the player otherwise
         readonly EnemyNavigator navigator = new EnemyNavigator();
@@ -89,6 +112,9 @@ namespace Dustline.Enemies
         public bool IsEngaged => engaged;
         public EnemyDefinition Definition => definition;
         public Health Health => health;
+        public EnemyTier Tier => tier;
+        public bool IsFlanking => flanking;
+        public string Title => definition != null ? EnemyTiers.Title(tier, definition.DisplayName) : name;
 
         Transform MuzzleTransform => avatar != null && avatar.Visual != null ? avatar.Visual.Muzzle : null;
 
@@ -98,9 +124,48 @@ namespace Dustline.Enemies
             health = GetComponent<Health>();
             flash = GetComponent<HitFlash>();
             avatar = GetComponent<EnemyAvatar>();
+            vest = GetComponent<ExplosiveVest>();
+            zigzagPhase = Random.Range(0f, 6.3f);
+            tierStats = EnemyTiers.For(tier);
 
             if (definition != null)
-                health.Configure(Team.Enemy, definition.MaxHealth);
+                health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health);
+            health.DamageTakenMultiplier = tierStats.DamageTaken;
+            if (tier != EnemyTier.Standard)
+                transform.localScale *= tierStats.Scale;
+        }
+
+        void Start()
+        {
+            started = true;
+            ShowTier();
+        }
+
+        // Makes this enemy a veteran or champion (or back to standard, before the fight): health, armor, size, aim, marks
+        // and loot. Call right after spawning or placing it, before it was hurt.
+        public void SetTier(EnemyTier newTier)
+        {
+            if (newTier == tier || health == null || health.IsDead)
+                return;
+
+            float oldScale = tierStats.Scale;
+            tier = newTier;
+            tierStats = EnemyTiers.For(tier);
+            if (definition != null)
+                health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health);
+            health.DamageTakenMultiplier = tierStats.DamageTaken;
+            transform.localScale *= tierStats.Scale / oldScale;
+            if (started)
+                ShowTier();
+        }
+
+        void ShowTier()
+        {
+            if (tier == EnemyTier.Standard)
+                return;
+            EnemyAccents.AddTierMarks(gameObject, tier);
+            GetComponent<EnemyHealthBar>()?.SetColor(tierStats.Color);
+            flash?.Refresh();
         }
 
         void OnEnable()
@@ -148,6 +213,21 @@ namespace Dustline.Enemies
                 if (engaged && float.IsPositiveInfinity(nextGrenadeTime))
                     nextGrenadeTime = Time.time + definition.GrenadeCooldown * 0.6f;
 
+                if (engaged && Time.time >= nextFlankThink)
+                {
+                    flanking = definition.FlankChance > 0f && Random.value < definition.FlankChance && MatesFighting() > 0;
+                    if (flanking)
+                        strafeSign = Random.value < 0.5f ? -1f : 1f;
+                    nextFlankThink = Time.time + Random.Range(4f, 6f);
+                }
+
+                if (engaged && vest != null)
+                {
+                    desired = UpdateBomber(offset, distance, seen);
+                    Move(desired);
+                    return;
+                }
+
                 if (engaged && distance > 0.01f)
                 {
                     Vector3 toward = offset / distance;
@@ -160,7 +240,8 @@ namespace Dustline.Enemies
                     FaceTowards(openShot ? toward : walk);
                     if (seen && openShot)
                     {
-                        if (!UpdateThrowing(distance))
+                        coveredSince = float.PositiveInfinity;
+                        if (definition.GrenadeOnlyAtCover || !UpdateThrowing(distance))
                             UpdateShooting(toward, distance);
 
                         // Stand still while winding up, so the shot is readable.
@@ -169,16 +250,30 @@ namespace Dustline.Enemies
                     }
                     else
                     {
+                        // a player who hides behind cover for a while gets a grenade (seen, but no line to shoot)
+                        if (seen && float.IsPositiveInfinity(coveredSince))
+                            coveredSince = Time.time;
+                        bool camping = seen && Time.time - coveredSince >= CoverGrenadeAfter;
+                        if (!seen)
+                            coveredSince = float.PositiveInfinity;
+
                         // out of the picture or behind a wall: no shots from nowhere, come closer first
+                        StopAim();
                         windingUp = false;
-                        throwing = false;
                         burstLeft = 0;
-                        desired = walk * definition.MoveSpeed;
+                        if (camping && UpdateThrowing(distance))
+                            desired = Vector3.zero;
+                        else
+                        {
+                            throwing = false;
+                            desired = walk * definition.MoveSpeed;
+                        }
                     }
                 }
             }
             else
             {
+                StopAim();
                 windingUp = false;
                 throwing = false;
                 burstLeft = 0;
@@ -186,6 +281,7 @@ namespace Dustline.Enemies
 
             if (mind != null && !engaged)
             {
+                StopAim();
                 windingUp = false;
                 throwing = false;
                 burstLeft = 0;
@@ -303,15 +399,20 @@ namespace Dustline.Enemies
                 nextBurstShot = Time.time + weapon.BurstInterval;
                 Fire(weapon);
                 if (burstLeft == 0)
+                {
                     nextShotTime = Time.time + weapon.FireInterval;
+                    aimLocked = false;
+                }
                 return;
             }
 
             if (windingUp)
             {
+                UpdateAim(weapon);
                 if (Time.time < windupEnd)
                     return;
 
+                StopAim();
                 windingUp = false;
                 burstLeft = weapon.BurstCount;
                 nextBurstShot = Time.time;
@@ -320,6 +421,7 @@ namespace Dustline.Enemies
 
             if (distance <= weapon.Range && Time.time >= nextShotTime)
             {
+                aimLocked = false;
                 windingUp = true;
                 windupEnd = Time.time + definition.WindupSeconds;
                 if (flash != null)
@@ -362,11 +464,21 @@ namespace Dustline.Enemies
         Vector3 ChooseMovement(Vector3 toward, Vector3 walk, float distance)
         {
             float speed = definition.MoveSpeed;
+            Vector3 side = Vector3.Cross(Vector3.up, toward);
 
             if (distance > definition.PreferredMaxDistance)
+            {
+                // the stormer comes in zigzag, harder to hit on the way
+                if (definition.Role == EnemyRole.Stormer)
+                    return (walk + side * (Mathf.Sin(Time.time * 4.5f + zigzagPhase) * 0.8f)).normalized * speed;
                 return walk * speed;
+            }
             if (distance < definition.PreferredMinDistance)
                 return -toward * speed;
+
+            // a flanker keeps circling one way, so the squad ends up on two sides of the player
+            if (flanking)
+                return (side * strafeSign + KeepRoom()).normalized * (speed * 0.85f);
 
             // In the preferred band: drift sideways so the enemy is not a static target.
             if (Time.time >= nextStrafeFlip)
@@ -375,7 +487,127 @@ namespace Dustline.Enemies
                 nextStrafeFlip = Time.time + Random.Range(1.5f, 3f);
             }
 
-            return Vector3.Cross(Vector3.up, toward) * (strafeSign * speed * 0.4f);
+            return side * (strafeSign * speed * 0.4f);
+        }
+
+        // How many other enemies within 15 m are fighting right now.
+        int MatesFighting()
+        {
+            int count = 0;
+            foreach (RangedEnemy other in active)
+                if (other != this && other.engaged && !other.health.IsDead && (other.transform.position - transform.position).sqrMagnitude < 225f)
+                    count++;
+            return count;
+        }
+
+        // The bomber runs straight at the player and lights its vest next to it, then staggers on slowly until it goes off.
+        Vector3 UpdateBomber(Vector3 offset, float distance, bool seen)
+        {
+            Vector3 walk = navigator.Direction(transform.position, target.transform.position, Time.time);
+            if (walk == Vector3.zero)
+                walk = distance > 0.01f ? offset / distance : transform.forward;
+            FaceTowards(walk);
+
+            if (!vest.IsLit && seen && distance <= FuseDistance)
+                vest.LightFuse();
+
+            return walk * definition.MoveSpeed * (vest.IsLit ? 0.3f : 1f);
+        }
+
+        // The player's velocity (its CharacterController), zero for anything else.
+        Vector3 TargetVelocity()
+        {
+            if (target == null)
+                return Vector3.zero;
+            if (bodyOf != target)
+            {
+                bodyOf = target;
+                targetBody = target.GetComponent<CharacterController>();
+            }
+            return targetBody != null ? targetBody.velocity : Vector3.zero;
+        }
+
+        float Lead() => EnemyAim.RollLead(Mathf.Min(1f, definition.AimLead + (definition.AimLead > 0f ? tierStats.LeadBonus : 0f)),
+            definition.AimNoise * tierStats.Noise, EnemyAim.Gaussian);
+
+        // Where the next bullet goes, from origin: the locked direction, else the lead point of the moving player.
+        Vector3 AimDirection(Vector3 origin, WeaponDefinition weapon, float extraSeconds = 0f)
+        {
+            if (aimLocked)
+                return lockedDirection;
+            Vector3 point = EnemyAim.LeadPoint(origin, target.transform.position, TargetVelocity(), weapon.ProjectileSpeed, Lead(), extraSeconds);
+            Vector3 to = point - origin;
+            to.y = 0f;
+            return to.sqrMagnitude > 0.0001f ? to.normalized : Vector3.zero;
+        }
+
+        // During the windup: locks the aim for the last moments (marksman) and shows the aim line at the end (or the
+        // whole windup for a marksman). The line is the readable warning on a phone screen.
+        void UpdateAim(WeaponDefinition weapon)
+        {
+            if (target == null)
+                return;
+
+            float left = windupEnd - Time.time;
+            Vector3 origin = MuzzleOrigin();
+            if (!aimLocked && definition.AimLockSeconds > 0f && left <= definition.AimLockSeconds)
+            {
+                lockedDirection = AimDirection(origin, weapon, Mathf.Max(0f, left));
+                aimLocked = lockedDirection != Vector3.zero;
+            }
+
+            bool marksman = definition.Role == EnemyRole.Marksman;
+            if (!definition.AimLine || (!marksman && left > 0.3f))
+            {
+                StopAim();
+                return;
+            }
+
+            Vector3 direction = aimLocked ? lockedDirection : AimDirection(origin, weapon, Mathf.Max(0f, left));
+            if (direction == Vector3.zero)
+                return;
+            ShowAimLine(origin, direction, weapon.Range, aimLocked);
+        }
+
+        void ShowAimLine(Vector3 origin, Vector3 direction, float range, bool locked)
+        {
+            if (aimLine == null)
+            {
+                var go = new GameObject("Aim Line");
+                go.transform.SetParent(transform, false);
+                aimLine = go.AddComponent<LineRenderer>();
+                aimLine.useWorldSpace = true;
+                aimLine.positionCount = 2;
+                aimLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                aimLine.receiveShadows = false;
+                aimLine.numCapVertices = 2;
+            }
+
+            bool marksman = definition.Role == EnemyRole.Marksman;
+            Color color = locked ? new Color(1f, 0.95f, 0.9f) : new Color(1f, 0.15f, 0.1f);
+            aimLine.sharedMaterial = EnemyAccents.MaterialFor(color);
+            aimLine.widthMultiplier = (marksman ? 0.06f : 0.035f) * (locked ? 1.5f : 1f);
+            Vector3 start = origin;
+            start.y = Mathf.Max(0.15f, origin.y - 0.2f);
+            aimLine.SetPosition(0, start);
+            aimLine.SetPosition(1, start + direction * range);
+            aimLine.enabled = true;
+        }
+
+        void StopAim()
+        {
+            if (aimLine != null && aimLine.enabled)
+                aimLine.enabled = false;
+        }
+
+        Vector3 MuzzleOrigin()
+        {
+            Transform muzzle = MuzzleTransform;
+            if (muzzle != null)
+                return muzzle.position;
+            Vector3 flat = target != null ? (target.transform.position - transform.position) : transform.forward;
+            flat.y = 0f;
+            return transform.position + Vector3.up * muzzleHeight + flat.normalized * muzzleForward;
         }
 
         // True if nothing solid stands between this enemy and the player. Looked up five times a second, only when a
@@ -414,8 +646,12 @@ namespace Dustline.Enemies
 
         void FaceTowards(Vector3 direction)
         {
+            if (direction.sqrMagnitude < 0.0001f)
+                return;
             Quaternion wanted = Quaternion.LookRotation(direction, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, wanted, definition.TurnSpeed * Time.deltaTime);
+            // a tank in the middle of a burst swings round only half as fast: the moment to get to its back
+            float turn = definition.TurnSpeed * (definition.Role == EnemyRole.Tank && burstLeft > 0 ? 0.5f : 1f);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, wanted, turn * Time.deltaTime);
         }
 
         void Fire(WeaponDefinition weapon)
@@ -433,14 +669,18 @@ namespace Dustline.Enemies
             if (toTarget.sqrMagnitude < 0.0001f)
                 return;
 
-            Vector3 aimed = toTarget.normalized;
+            // where the player will be when the bullet gets there (EnemyAim), or the locked marksman line
+            Vector3 aimed = AimDirection(origin, weapon);
+            if (aimed == Vector3.zero)
+                aimed = toTarget.normalized;
             Vector3 direction = aimed;
+            float spreadDegrees = weapon.SpreadDegrees * tierStats.Spread;
             // a shotgun fires several pellets at once, each with its own spread
             for (int i = 0; i < weapon.Pellets; i++)
             {
-                float spread = Random.Range(-weapon.SpreadDegrees, weapon.SpreadDegrees) * 0.5f;
+                float spread = Random.Range(-spreadDegrees, spreadDegrees) * 0.5f;
                 direction = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
-                Projectile.Spawn(weapon, Team.Enemy, origin, direction, gameObject);
+                Projectile.Spawn(weapon, Team.Enemy, origin, direction, gameObject, tierStats.Damage);
             }
 
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : direction, Team.Enemy, weapon);
@@ -478,6 +718,7 @@ namespace Dustline.Enemies
 
         void OnDied(Health source)
         {
+            StopAim();
             windingUp = false;
             throwing = false;
             burstLeft = 0;
@@ -487,7 +728,12 @@ namespace Dustline.Enemies
             // the body stays and can be searched like a container
             if (definition != null && definition.Corpse != null)
             {
-                gameObject.AddComponent<LootContainer>().SetupCorpse(definition.Corpse);
+                var body = gameObject.AddComponent<LootContainer>();
+                body.SetupCorpse(definition.Corpse);
+                // veterans and champions carry something better (existing tier tables, EnemyContent)
+                EnemyContent content = tier != EnemyTier.Standard ? EnemyContent.Load() : null;
+                if (content != null && content.LootFor(tier) != null)
+                    body.SetBonus(content.LootFor(tier), tierStats.BonusMin, tierStats.BonusMax);
                 return;
             }
 

@@ -11,6 +11,18 @@ namespace Dustline.Enemies
         Boss
     }
 
+    // How a type fights (RangedEnemy): the gunner keeps its distance, the tank walks in behind a plate and sprays long bursts,
+    // the bomber runs at the player and goes off, the stormer rushes in zigzag with a scattergun, the marksman shoots far
+    // after a long laser telegraph.
+    public enum EnemyRole
+    {
+        Gunner,
+        Tank,
+        Bomber,
+        Stormer,
+        Marksman
+    }
+
     // Static data of one enemy type. Values are placeholders until balancing (GDD).
     [CreateAssetMenu(menuName = "Dustline/Enemy", fileName = "Enemy")]
     public class EnemyDefinition : ScriptableObject
@@ -30,6 +42,29 @@ namespace Dustline.Enemies
         [SerializeField, Min(1f)] float grenadeCooldown = 7f;
         // What the body holds. Without it the enemy just disappears.
         [SerializeField] ContainerDefinition corpse;
+
+        [Header("Behaviour")]
+        [SerializeField] EnemyRole role = EnemyRole.Gunner;
+        // 0 aims where the player stands, 1 leads a player running straight perfectly (EnemyAim)
+        [SerializeField, Range(0f, 1f)] float aimLead;
+        // error of the lead per shot, 0.3 = about 30 % off
+        [SerializeField, Range(0f, 1f)] float aimNoise = 0.3f;
+        // the last seconds of the windup the aim no longer follows the player (marksman): a late side step beats it
+        [SerializeField, Min(0f)] float aimLockSeconds;
+        // shows a thin aim line at the end of the windup (the whole windup for a marksman)
+        [SerializeField] bool aimLine;
+        // chance to circle around the player instead of drifting, when a squad mate fights too
+        [SerializeField, Range(0f, 1f)] float flankChance;
+        // the grenade is only thrown at a player who hides behind cover for a while
+        [SerializeField] bool grenadeOnlyAtCover;
+
+        public EnemyRole Role => role;
+        public float AimLead => aimLead;
+        public float AimNoise => aimNoise;
+        public float AimLockSeconds => Mathf.Min(aimLockSeconds, windupSeconds);
+        public bool AimLine => aimLine;
+        public float FlankChance => flankChance;
+        public bool GrenadeOnlyAtCover => grenadeOnlyAtCover;
 
         public string DisplayName => displayName;
         public EnemyRank Rank => rank;

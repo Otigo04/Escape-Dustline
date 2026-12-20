@@ -1,0 +1,84 @@
+using Dustline.Raid;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Dustline.Enemies
+{
+    // Hands out veterans and champions at the start of a raid, so the same map is not the same fight every time.
+    // AssignSquad works for any map (one champion per squad at most, a boss's escort is at least veteran).
+    // For Tungelheim Suburbs it runs by itself: the difficulty comes from the zone of each squad (SuburbsLayout), the inner
+    // zones and Sunset Heights get more elites.
+    public static class SquadTiers
+    {
+        public const string SuburbsScene = "Raid_Suburbs";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Hook()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != SuburbsScene)
+                return;
+
+            var random = new System.Random(System.Environment.TickCount);
+            foreach (GameObject root in scene.GetRootGameObjects())
+                foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
+                {
+                    SuburbsLayout.Squad squad = FindSquad(brain.name);
+                    if (squad != null)
+                        AssignSquad(brain, ZoneDifficulty(squad.Zone), squad.Boss, random);
+                }
+        }
+
+        static SuburbsLayout.Squad FindSquad(string brainName)
+        {
+            foreach (SuburbsLayout.Squad squad in SuburbsLayout.Squads)
+                if (brainName == "Squad " + squad.Id)
+                    return squad;
+            return null;
+        }
+
+        // 0 at the entrance, 0.9 in the boss quarter behind the fence.
+        public static float ZoneDifficulty(SuburbsZone zone)
+        {
+            switch (zone)
+            {
+                case SuburbsZone.Entrance: return 0.05f;
+                case SuburbsZone.LindenAllee: return 0.3f;
+                case SuburbsZone.Park: return 0.4f;
+                case SuburbsZone.Supermarket: return 0.55f;
+                case SuburbsZone.School: return 0.65f;
+                case SuburbsZone.SunsetHeights: return 0.9f;
+                default: return 0.3f;
+            }
+        }
+
+        // Rolls a tier for every member of the squad (bosses stay as they are). Returns the number of elites.
+        public static int AssignSquad(SquadBrain brain, float difficulty, bool bossSquad, System.Random random)
+        {
+            int elites = 0;
+            bool champion = false;
+            foreach (RangedEnemy member in brain.Members)
+            {
+                if (member == null || member.Definition == null || member.Definition.Rank == EnemyRank.Boss)
+                    continue;
+
+                EnemyTier tier = EnemyTiers.Roll(difficulty, random);
+                if (tier == EnemyTier.Champion && (champion || difficulty < 0.2f))
+                    tier = EnemyTier.Veteran;
+                if (bossSquad && tier == EnemyTier.Standard)
+                    tier = EnemyTier.Veteran;
+                champion |= tier == EnemyTier.Champion;
+                if (tier != EnemyTier.Standard)
+                    elites++;
+                member.SetTier(tier);
+            }
+
+            return elites;
+        }
+    }
+}

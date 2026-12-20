@@ -20,6 +20,9 @@ namespace Dustline.Combat
         GameObject source;
         TracerVisual tracer;
         bool launched;
+        int pierceLeft;
+        DamageFlags flags;
+        readonly System.Collections.Generic.List<Health> alreadyHit = new System.Collections.Generic.List<Health>(2);
 
         // Fires when this bullet hurt someone.
         public event System.Action<Health> HitTarget;
@@ -32,6 +35,8 @@ namespace Dustline.Combat
 
             Projectile projectile = Instantiate(weapon.ProjectilePrefab, origin, Quaternion.LookRotation(direction, Vector3.up));
             projectile.Launch(team, weapon.Damage * damageScale, direction.normalized, weapon.ProjectileSpeed, weapon.Range * 1.5f, source);
+            projectile.pierceLeft = weapon.Pierce;
+            projectile.flags = weapon.Pierce > 0 ? DamageFlags.Piercing : DamageFlags.None;
             if (weapon.HasBeam)
                 CombatFx.AttachTracer(projectile, team, weapon.Damage * damageScale, weapon.ProjectileSpeed, direction.normalized, weapon.BeamColor);
             return projectile;
@@ -76,7 +81,7 @@ namespace Dustline.Combat
                     continue;
 
                 Health target = hit.collider.GetComponentInParent<Health>();
-                if (target != null && (target.Team == team || target.IsDead))
+                if (target != null && (target.Team == team || target.IsDead || alreadyHit.Contains(target)))
                     continue;
 
                 nearest = hit.distance;
@@ -89,12 +94,21 @@ namespace Dustline.Combat
                 RaycastHit hit = hitBuffer[nearestIndex];
                 bool applied = false;
                 if (nearestHealth != null)
-                    applied = nearestHealth.TakeDamage(new DamageInfo(damage, team, hit.point, source));
+                    applied = nearestHealth.TakeDamage(new DamageInfo(damage, team, hit.point, source, flags));
                 if (applied)
                     HitTarget?.Invoke(nearestHealth);
 
                 // The effects need the result: damaged (numbers, shove), killed (burst), or ignored (a dodge: sparks only).
                 CombatFx.Impact(hit.point, hit.normal, direction, team, damage, applied ? nearestHealth : null, applied && nearestHealth.IsDead);
+
+                // a piercing shot flies on through the body (never through a wall)
+                if (nearestHealth != null && pierceLeft > 0)
+                {
+                    pierceLeft--;
+                    alreadyHit.Add(nearestHealth);
+                    return;
+                }
+
                 transform.position = origin + direction * hit.distance;
                 End();
                 return;

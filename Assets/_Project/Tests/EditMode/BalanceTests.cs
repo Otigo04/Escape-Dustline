@@ -16,6 +16,9 @@ namespace Dustline.Tests
         static float DamagePerSecond(EnemyDefinition enemy)
         {
             WeaponDefinition gun = enemy.Weapon;
+            // the bomber has no gun: its blast is a one-off (CombatBalanceTests)
+            if (gun == null)
+                return 0f;
             float cycle = gun.FireInterval + enemy.WindupSeconds + gun.BurstCount * gun.BurstInterval;
             return gun.Damage * gun.Pellets * gun.BurstCount / cycle;
         }

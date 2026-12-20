@@ -17,7 +17,7 @@ MonoBehaviour:
   damage: 4
   fireInterval: 1.7
   range: 12
-  projectileSpeed: 13
+  projectileSpeed: 18
   spreadDegrees: 9
   projectilePrefab: {fileID: 2563532438241159105, guid: 2238962d2cc753c42b9cad69957b158b, type: 3}
   ammoType: 0
@@ -27,3 +27,4 @@ MonoBehaviour:
   beamColor: {r: 0, g: 0, b: 0, a: 0}
   burstCount: 4
   burstInterval: 0.12
+  pierce: 0

@@ -25,3 +25,10 @@ MonoBehaviour:
   grenade: {fileID: 0}
   grenadeCooldown: 7
   corpse: {fileID: 11400000, guid: 805cb3a228a7e084ab08ff82c3c1a929, type: 2}
+  role: 0
+  aimLead: 0.85
+  aimNoise: 0.2
+  aimLockSeconds: 0
+  aimLine: 1
+  flankChance: 0
+  grenadeOnlyAtCover: 0

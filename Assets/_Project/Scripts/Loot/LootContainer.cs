@@ -48,6 +48,14 @@ namespace Dustline.Loot
             isCorpse = true;
         }
 
+        // An extra roll on a table for this one container (a veteran or champion body). Call before it is opened.
+        public void SetBonus(LootTable table, int min, int max)
+        {
+            bonusTable = table;
+            bonusMin = Mathf.Max(0, min);
+            bonusMax = Mathf.Max(bonusMin, max);
+        }
+
         // Fixed contents instead of a roll (tutorial). Call before the container is opened.
         public void Preset(IEnumerable<ItemStack> stacks) => preset = new List<ItemStack>(stacks);
 

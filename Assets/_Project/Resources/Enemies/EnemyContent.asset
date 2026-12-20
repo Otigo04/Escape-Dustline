@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4df2c0bfa5785ad409bdf87e9237fa04, type: 3}
+  m_Name: EnemyContent
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyContent
+  prefabs:
+  - {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+  - {fileID: 8821417332774078244, guid: d8bdc71023ab8224fbc30fa62d1352e7, type: 3}
+  - {fileID: 1817786610220458812, guid: 324718e78437e4c9a8f3738feea5c169, type: 3}
+  - {fileID: 6968002791249964852, guid: 4f280a473888341978f4c2e87690d542, type: 3}
+  - {fileID: 3114273882887214390, guid: 03456ee603d2c4d4cb42035d7eda8b28, type: 3}
+  - {fileID: 2475716665709525033, guid: 439db4fc45350c14ebb8ec58682b4127, type: 3}
+  - {fileID: 9042879422219809768, guid: 7fb1b9a11473a9243a0d713075d0631a, type: 3}
+  - {fileID: 705331738630210353, guid: 7cfbf92a82bf5d84aa629798a653f6d2, type: 3}
+  - {fileID: 5907609141751604996, guid: d9fb7b1b80e6d2c409ff42b4c26f0e97, type: 3}
+  - {fileID: 5616498961775090480, guid: aa0885fd9570e4149bb8a584c597d34d, type: 3}
+  veteranLoot: {fileID: 11400000, guid: 2892682868c044fcfabbc11ce2bc1a9e, type: 2}
+  championLoot: {fileID: 11400000, guid: 1679b3d2c4dc54a5eb753cc4cd353ab3, type: 2}
