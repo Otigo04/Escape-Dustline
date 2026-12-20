@@ -124,7 +124,10 @@ namespace Dustline.EditorTools
                 }
                 else
                 {
-                    Slab(level, b.Id, r.center.x, r.center.y, r.width, r.height, 1f, Material("Greybox_Stone", new Color(0.62f, 0.6f, 0.56f)));
+                    GameObject slab = Slab(level, b.Id, r.center.x, r.center.y, r.width, r.height, 1f, Material("Greybox_Stone", new Color(0.62f, 0.6f, 0.56f)));
+                    // a kit model of the same name stands in it (the fountain), the box only blocks
+                    if (AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf(char.ToUpper(b.Id[0]) + b.Id.Substring(1))) != null)
+                        slab.GetComponent<Renderer>().enabled = false;
                 }
             }
         }

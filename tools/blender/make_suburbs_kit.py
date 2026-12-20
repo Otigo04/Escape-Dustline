@@ -441,5 +441,6 @@ def build_all():
     lp.reset()
 
 
-if __name__ == "__main__" or globals().get("RUN_ALL", True):
+# exec() in Blender baut alles; als Modul importiert (make_suburbs_props.py) nur die Hilfsfunktionen
+if globals().get("RUN_ALL", __name__ == "__main__"):
     build_all()
