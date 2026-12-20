@@ -3,6 +3,18 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., Mac: Tag-Nacht-Zyklus, Teil 1 (Zyklus und Optik)
+
+- Spec: `docs/superpowers/specs/2026-12-20-day-night-cycle-design.md`, Plan: `docs/superpowers/plans/2026-12-20-day-night-cycle.md`. Nicht gepusht. EditMode-Tests 351/351.
+- Im Raid-Fenster wählt der Spieler "Day" (Start 13:00) oder "Night" (Start 22:00), Zeile "TIME" über "Deploy". Die Uhr läuft im Raid weiter (1 Min real = 30 Min Spiel) und steuert Sonne/Mond und Ambient. Gilt für Valeria und Suburbs, nicht fürs Camp. Tutorial-Raid ist immer Tag (`HubController` setzt die Wahl zurück). Die Wahl gilt nur für die Sitzung, nicht im Spielstand.
+- Code: `Scripts/Raid/DayNight/` (`TimeOfDay`, `SkyKeyframes`, `RaidTimeChoice`, `DayNightCycle`). `DayNightCycle` legt sich bei **jedem** Szenenwechsel selbst an (`sceneLoaded`-Haken), aber nur wo ein `RaidManager` ist, und schreibt jede Spielminute Licht und Ambient. Keine Szene wurde geändert.
+- Prüfen: im Play Mode am Objekt "Cheat Mode" das Feld "Hour" einstellen und "Set Hour" drücken (oder `DayNightCycle.Instance.SetHour(h)`).
+- **Wichtig, Vorläufer-Lücke:** `SceneLook` läuft nur für die erste geladene Szene. Im echten Ablauf Boot → Camp → Raid gibt es in Raids deshalb kein "Scene Look Volume" und kein Post-Processing (Tonemapping, Bloom, Vignette; Kamera `renderPostProcessing = false`). Entscheidung von Orhan: Post bleibt aus (Handy-Performance). Darum sind die Werte `Exposure` und `Temperature` in `SkyKeyframes` im echten Ablauf wirkungslos (sie wirken nur, wenn ein Raid die erste Szene ist, z. B. beim direkten Öffnen im Editor). Die Keyframes sind für den Fall ohne Post-Processing per Augenmaß abgestimmt, nur über Sonnenfarbe, Intensität und Ambient. Wer SceneLook später für jede Szene laufen lässt, muss die Keyframes neu abstimmen. Auch der Tag-Anker (13:00) übernimmt die SceneLook-Sonne und -Ambientwerte, die im echten Ablauf bisher nicht galten.
+- Look (Valeria, Suburbs): Tag wie SceneLook, Abend rot-braun mit langen Schatten (der Pfad wirkt dabei stark gesättigt rot, Geschmackssache), Morgen malvenrosa und klar anders als der Abend, Nacht blau und lesbar mit etwas mehr Pfadkontrast.
+- Nicht getestet: Tutorial-Raid im Spiel (braucht frischen Spielstand), 2340 x 1080 (getestet bei 1280 x 720), Cutaway-Räume und Wege in Suburbs bei tiefer Sonne.
+- Der Tag-Anker-Test pinnt die Keyframe-Werte an die `SceneLook`-Zahlen als Literale. Ändert jemand `SceneLook.cs`, muss `SkyKeyframes.Day` von Hand nachgezogen werden.
+- **Offen:** Teil 2 (Taschenlampe, Laternen und Feuertonnen nachts, dunklere Nacht) und Teil 3 (stärkere Gegner, besserer Loot, XP-Aufschlag bei Nacht) brauchen je einen eigenen Spec. Keine Uhr im HUD.
+
 ## Stand 20.12., Mac: Tungelheim Suburbs, Dorf und Baukasten (Meilenstein 2)
 
 - Map auf 160 x 160 m vergrößert und als Dorf angelegt: gekrümmte Straßen, Dorfplatz mit Kirche, Brunnen, Kneipe und Bäckerei, 14 Häuser auf Grundstücken (zur Straße gedreht), Park mit Teich, Supermarkt mit Parkplatz, Schule mit Turnhalle, Villen hinter dem Tor, Feld mit Scheune, Schrebergärten, Bahndamm, Waldrand. Spezifikation `docs/superpowers/specs/2026-12-20-suburbs-village-design.md`, Plan `docs/superpowers/plans/2026-12-20-suburbs-village.md`. Branch `suburbs-greybox`, **nicht gepusht**.
