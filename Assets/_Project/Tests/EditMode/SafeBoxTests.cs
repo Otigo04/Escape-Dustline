@@ -77,6 +77,17 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void ALockerUpgrade_AddsACell()
+        {
+            GameState state = GameSession.Current;
+            state.Buildings.Begin("container", 100, 60);
+            state.Buildings.Complete(1000);
+
+            Assert.AreEqual(2, state.Buildings.Level("container"));
+            Assert.AreEqual(SafeBox.Slots(2), state.SafeBox.Width);
+        }
+
+        [Test]
         public void OnlyLootGoesIn()
         {
             Assert.IsTrue(SafeBox.Allows(watch));
