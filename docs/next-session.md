@@ -3,6 +3,20 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., PC: Camp-Performance (Draw Calls)
+
+- **Gemessen** im Play Mode bei 2340 x 1080 (`UnityStats`, Editor mit `PC_RPAsset`, dieselben Punkte vorher/nachher): Spawn 456 → 200, Mara/Zelt 394 → 180, Händlerreihe (4 Gebäude) 826 → 250 (SetPass 175 → 62), Händlerreihe mit offenem Lager-Fenster 847 → 266. Mit dem Handy-Asset (`Mobile_RPAsset`, zur Laufzeit umgeschaltet) nachher: 114 / 100 / 152 / etwa 170, also unter 200. Ein „vorher“ mit Handy-Asset wurde nicht gemessen (grob geschätzt 500 an der Händlerreihe). Am Gerät nicht gemessen.
+- **Der Editor misst doppelt:** `PC_RPAsset` hat Depth- und Opaque-Texture an (kein Shader nutzt sie), dadurch zeichnet URP alles ein zweites Mal vor. Das Handy-Asset hat beides aus. Nicht angefasst (globale Einstellung); wer im Editor ehrlich messen will, schaltet `QualitySettings.renderPipeline` auf `Mobile_RPAsset`.
+- **Gebäude, Stände, Zelt, Wegweiser** (`Scripts/Hub/CampMerge.cs`): die vielen Teile eines Modells (45 bis 100 Renderer) werden beim Aufbau zu einem Mesh je Aussehen verschmolzen (Shader, Farbe, Glätte, Textur, Schatten, Klasse), 10 bis 26 je Gebäude. Collider, `Interact`, Namen, Auswahl, Vorschau-Tönung (`PlacedObjectView`) und `HubInteractable` bleiben. Teile mit Animator werden nie angefasst.
+- **OcclusionFader bleibt gleich:** Böden/flache Teile heißen danach `Floor Merged ...` (blenden nicht mit aus), Dächer `Deco_Roof Merged ...` (weichen aus, wenn der Spieler darunter steht), und `MergedBoundsHint` merkt sich die Kästen der Einzelteile, damit nur Teile ausblenden, die wirklich zwischen Kamera und Spieler stehen (kleiner Haken in `OcclusionFader.Refresh/LateUpdate`). Vorher/nachher-Screenshot der Händlerreihe verglichen: Boden bleibt fest, Dach wird durchsichtig wie vorher.
+- **Szenerie:** `BaseEnvironment` (Kiefern, Felsen, Container, Sandsäcke) und Zaun (`Border`) werden zu 12/16-m-Chunks verschmolzen. Die großen Boden-Meshes bleiben, werfen aber keinen Schatten mehr (auch die Boden-Quads in `BaseWorld`). Teile unter 0,7 m werfen im Szenenkram keinen Schatten.
+- **Gras und Kiesel** (`CampClutter`, aus `CampLife`): 170 einzelne Objekte → je 16-m-Chunk ein Mesh pro Sorte, unter Gebäuden ausgeblendet (baut nur geänderte Chunks neu). Gleiche Streuung wie vorher.
+- **Animation nur im Bild:** Siedler und NPCs rufen `CharacterVisual.Tick` nur noch auf, wenn sie im Kamera-Frustum sind (`CampCulling.InView`, ein Frustum pro Frame).
+- **Voraussetzung:** Alle Camp-FBX (`Buildings`, `Hub`, `Deco`, `Hub_Environment`) sind jetzt lesbar importiert (Read/Write), sonst bleibt ein Teil unverschmolzen und `CampMerge` warnt einmal. Das war auch für die Runtime-`MeshCollider` im Build nötig.
+- **UI:** UI Toolkit macht im Camp nur etwa 6 bis 20 Draw Calls (offenes Lager-Fenster +18), kein Handlungsbedarf.
+- Neu zu Gebäuden: Neue Modelle brauchen nichts, `PlacedObjectView` verschmilzt jedes. Teile, die später animiert werden sollen, bekommen einen `Animator`/`Animation` im Elternobjekt, dann bleiben sie einzeln.
+- Tests `CampMergeTests` (13); EditMode 612/616, die 4 roten sind `RaidClockTests`/`ValeriaSceneTests` (Valeria-Arbeit, nicht von diesem Block). Nicht gepusht.
+
 ## Stand 20.12., PC: Suburbs lebendiger, Wege nach Sunset Heights, Schaukel
 
 - **Bugs:** Die alte Schaukel hatte 2-cm-Ketten (aus der Spielkamera unsichtbar, Sitze schwebten); ersetzt durch `Swing_Fixed` aus `suburbs_life.fbx`, Sitze pendeln (`Anim_SwingSeat*`). Sunset Heights: Zaun hat jetzt 4 Öffnungen (`SuburbsLayout.FenceOpenings`): Haupttor 8 m mit Wrack-Van quer (Lücke ca. 3 m), Barrikaden, Wachposten (Schuppen, Sandsäcke, Laterne), schwingender Torflügel; Breschen West (x -53), Park (x -20, mit Trampelpfad `side_path` vom Park) und Ost (x 46). NavMesh: alle Öffnungen begehbar, Start bis Boss-Villa 175 m ≈ 44 s, Ausgänge unverändert (28 / 46 / 57 s).

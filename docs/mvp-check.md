@@ -293,3 +293,4 @@ Am Ende ehrlich in einem Satz je Frage: „Wollte ich noch einen Raid spielen?�
 - **Simuliert**: heutiger Stand und zwei Gegenproben mit `tools/economy/sim/sim.js`. Spielertypen, Todesraten, Funde je Raid und Hub-Zeit sind Annahmen der Simulation.
 - **Aus den Notizen übernommen, nicht selbst gesehen**: alles mit [Play], Draw-Call-Zahlen, Laufzeiten in Suburbs.
 - **Geschätzt**: Dauer von Tutorial und Camp-Tutorial, XP der ersten 30 Minuten, Treffer-Wirkung beim Seitwärtslaufen in echt, Spaß-Prognose.
+- **P0-1 Camp-Performance erledigt (20.12.):** Draw Calls im Camp (Editor, PC-Asset) 456/394/826/847 → 200/180/250/266, mit Handy-Asset 100 bis 170; Kleinkram, Gebäude-Teile, Zaun, Szenerie und Gras verschmolzen, Animation nur im Bild (Details `next-session.md`). Am Gerät weiter ungemessen: der Handy-Build (P0-1) bleibt offen.
