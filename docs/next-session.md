@@ -3,6 +3,13 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., PC: Cheat-Menü, Arena und Aufnahme-Modus
+
+- **Anleitung: `docs/cheat-menue.md`.** Nur Editor und Development Build. Öffnen mit F1, drei Fingern oder dem kleinen DEV-Knopf oben in der Mitte. Reiter Player (God mode, Infinite ammo/grenades, No reload, One-hit kill, Speed, Münzen/Kristalle/XP/Level, alles freischalten, Loadouts), Items (jedes Item geben/anziehen), Enemies (alle 6 Gegnertypen vor dem Spieler, Trupp, Kill all), World (Uhrzeit, Taschenlampe, Zeitlupe, Extraktion, Teleport), Arena, Record (Clean recording).
+- **Arena:** Kampf-Sandbox auf Valeria oder Suburbs mit Loadout-Preset, Gegnerwellen (endlos möglich). Läuft auf einer Kopie des Spielstands ohne `SaveService` (`Cheats/ArenaSession`), der echte Spielstand wird nie geschrieben; die Raid-Szene beendet die Sitzung beim Verlassen. Auch `Dustline > Open Arena`.
+- Code: `Scripts/Cheats/` (neu), Einzeiler in `PlayerWeapon` (Munition, Nachladen, Granaten), `PlayerController` (Tempo), `Health` (One-hit kill), `CheatMode` hängt das Menü an. Gegnerliste `Resources/Cheats/CheatContent.asset`. Tests `CheatTests` (10).
+- Im Play Mode bei 2340 x 1080 geprüft: Menü im Camp, Arena in Suburbs (Wellen, God mode hält gegen Captain, Kill all, Nacht + Taschenlampe), Clean recording, Verlassen der Arena (Münzen der Arena nicht im Spielstand). Mit echtem Touch (drei Finger) nicht getestet.
+
 ## Stand 20.12., PC: Skill-Baum (T9)
 
 - **Baum** (`Profile/SkillTree.cs`, `GameState.Tree`): 3 Zweige (Combat, Survival, Scavenger) × 4 Skills × 5 Stufen, Werte und Tabelle im GDD (Abschnitt Skill-Baum). 1 Punkt je Level, Stufe 5 kostet 2 → voller Baum 72, Level 50 füllt 68 %. Reihe t eines Zweigs braucht 3·t Punkte in diesem Zweig. Alle Effekte klein und gedeckelt (Plateau).

@@ -5,8 +5,9 @@ using UnityEngine;
 
 namespace Dustline.Core
 {
-    // Provisional cheat mode for testing: a "Cheat Mode" object appears in the Hierarchy in the editor and in development
-    // builds. Select it in Play Mode and use the buttons in the Inspector. Not in release builds.
+    // Cheat mode for testing and recording: a "Cheat Mode" object appears in the Hierarchy in the editor and in development
+    // builds. It carries the in-game cheat menu (Cheats/CheatMenu: DEV button, F1, three fingers) and keeps the old
+    // Inspector buttons. Not in release builds. Guide: docs/cheat-menue.md.
     public class CheatMode : MonoBehaviour
     {
         public int amount = 1000;
@@ -23,8 +24,20 @@ namespace Dustline.Core
 
             var go = new GameObject("Cheat Mode");
             go.AddComponent<CheatMode>();
+            go.AddComponent<Dustline.Cheats.CheatMenu>();
             DontDestroyOnLoad(go);
+
+#if UNITY_EDITOR
+            // Dustline > Open Arena: Play Mode was started to go straight into the arena
+            if (UnityEditor.SessionState.GetBool(OpenArenaKey, false))
+            {
+                UnityEditor.SessionState.EraseBool(OpenArenaKey);
+                Dustline.Cheats.ArenaSession.Start(new Dustline.Cheats.ArenaConfig());
+            }
+#endif
         }
+
+        public const string OpenArenaKey = "Dustline.OpenArena";
 
         public void GiveGems() => Give(Currency.Crystals);
         public void GiveCoins() => Give(Currency.Coins);

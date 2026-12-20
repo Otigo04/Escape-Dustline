@@ -92,7 +92,7 @@ namespace Dustline.Combat
             if (IsInvulnerable)
                 return false;
 
-            current = Mathf.Max(0f, current - info.Amount * damageTakenMultiplier);
+            current = Mathf.Max(0f, current - Dustline.Cheats.CheatFlags.PlayerDamage(info.Amount, info.SourceTeam, team) * damageTakenMultiplier);
             Damaged?.Invoke(this, info);
             Changed?.Invoke(this);
 

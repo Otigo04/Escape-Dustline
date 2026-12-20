@@ -104,7 +104,7 @@ namespace Dustline.Player
             verticalVelocity = controller.isGrounded ? -1f : verticalVelocity + Physics.gravity.y * Time.deltaTime;
 
             // Accelerate towards the target velocity, brake faster than we accelerate for a precise stop.
-            Vector3 targetVelocity = direction * moveSpeed;
+            Vector3 targetVelocity = direction * moveSpeed * Dustline.Cheats.CheatFlags.Speed;
             float rate = targetVelocity.sqrMagnitude > horizontalVelocity.sqrMagnitude ? acceleration : deceleration;
             horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, rate * Time.deltaTime);
 

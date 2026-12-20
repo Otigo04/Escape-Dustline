@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c3e5a91d2b84f6e9a1c0d4e8f2b6a37, type: 3}
+  m_Name: CheatContent
+  m_EditorClassIdentifier: 
+  enemies:
+  - {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+  - {fileID: 8821417332774078244, guid: d8bdc71023ab8224fbc30fa62d1352e7, type: 3}
+  - {fileID: 1817786610220458812, guid: 324718e78437e4c9a8f3738feea5c169, type: 3}
+  - {fileID: 6968002791249964852, guid: 4f280a473888341978f4c2e87690d542, type: 3}
+  - {fileID: 5907609141751604996, guid: d9fb7b1b80e6d2c409ff42b4c26f0e97, type: 3}
+  - {fileID: 5616498961775090480, guid: aa0885fd9570e4149bb8a584c597d34d, type: 3}

@@ -245,7 +245,7 @@ namespace Dustline.Player
 
             float multiplier = state != null ? state.ReloadTimeMultiplier : 1f;
             reloadStart = Time.time;
-            reloadEnd = Time.time + weapon.ReloadSeconds * multiplier;
+            reloadEnd = Time.time + (Dustline.Cheats.CheatFlags.NoReload ? 0f : weapon.ReloadSeconds * multiplier);
             CombatFx.PlaySound(FxSynth.Sound.Reload, transform.position, 0.8f);
             return true;
         }
@@ -327,7 +327,7 @@ namespace Dustline.Player
             // a shot is heard by the squads around
             NoiseBus.Emit(transform.position, NoiseBus.PlayerShot * (state != null ? state.Tree.NoiseMultiplier : 1f));
 
-            if (UsesAmmo)
+            if (UsesAmmo && !Dustline.Cheats.CheatFlags.InfiniteAmmo)
                 magazine--;
             if (state != null)
                 state.Stats.shotsFired++;
@@ -373,7 +373,8 @@ namespace Dustline.Player
             Grenade thrown = Grenade.Throw(grenade, health.Team, transform.position + Vector3.up * 0.7f, to, gameObject);
             if (thrown != null)
                 thrown.Hit += OnGrenadeHit;
-            inventory.Inventory.TakeFrom(entry, 1);
+            if (!Dustline.Cheats.CheatFlags.InfiniteGrenades)
+                inventory.Inventory.TakeFrom(entry, 1);
             nextThrowTime = Time.time + GrenadeCooldown;
             CombatFx.PlaySound(FxSynth.Sound.Whoosh, transform.position, 0.6f);
 
