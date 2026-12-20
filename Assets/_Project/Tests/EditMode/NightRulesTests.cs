@@ -26,16 +26,5 @@ namespace Dustline.Tests
         {
             Assert.AreEqual(expected, NightSight.Scale(darkness, lamp), 1e-4f);
         }
-
-        [TestCase(NightGlowKind.Loot, 1f, 0.6f)]
-        [TestCase(NightGlowKind.Container, 1f, 0.3f)]
-        [TestCase(NightGlowKind.Enemy, 1f, 0.3f)]
-        [TestCase(NightGlowKind.Loot, 0.5f, 0.3f)]
-        [TestCase(NightGlowKind.Enemy, 0f, 0f)]
-        [TestCase(NightGlowKind.Container, 3f, 0.3f)]
-        public void GlowStrengthPerKind(NightGlowKind kind, float darkness, float expected)
-        {
-            Assert.AreEqual(expected, NightGlowStrength.For(kind, darkness), 1e-4f);
-        }
     }
 }

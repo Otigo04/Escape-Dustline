@@ -48,8 +48,6 @@ namespace Dustline.Loot
             pickup.count = count;
             pickup.ApplyRarityColor();
             pickup.ApplyModel();
-            Dustline.Raid.NightGlow.Attach(pickup.gameObject, Dustline.Raid.NightGlowKind.Loot,
-                Dustline.Raid.DayNightCycle.LootTint(pickup));
             return pickup;
         }
 
@@ -66,8 +64,6 @@ namespace Dustline.Loot
             pickup.count = count;
             pickup.armDelay = armSeconds;
             pickup.waitForExit = true;
-            Dustline.Raid.NightGlow.Attach(pickup.gameObject, Dustline.Raid.NightGlowKind.Loot,
-                Dustline.Raid.DayNightCycle.LootTint(pickup));
             return pickup;
         }
 

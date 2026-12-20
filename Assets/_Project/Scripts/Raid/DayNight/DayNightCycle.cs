@@ -30,7 +30,7 @@ namespace Dustline.Raid
         // Darkness of the running raid; 0 where there is no cycle (camp, boot).
         public static float CurrentDarkness => Instance != null ? Instance.Darkness : 0f;
 
-        // Fires about once per game minute with the new darkness (lamps, fire lights, night glow listen to it).
+        // Fires about once per game minute with the new darkness (lamps and fire lights listen to it).
         // static: subscribe in OnEnable, unsubscribe in OnDisable
         public static event System.Action<float> DarknessChanged;
 
@@ -66,7 +66,6 @@ namespace Dustline.Raid
             clock = new TimeOfDay(RaidTimeChoice.StartHour);
             darkness = SkyKeyframes.Evaluate(clock.Hour).Darkness;
             Dustline.Enemies.RangedEnemy.DetectionScale = NightDetectionScale;
-            Dustline.Enemies.RangedEnemy.Spawned += OnEnemySpawned;
         }
 
         void OnDestroy()
@@ -75,16 +74,12 @@ namespace Dustline.Raid
             {
                 Instance = null;
                 Dustline.Enemies.RangedEnemy.DetectionScale = () => 1f;
-                Dustline.Enemies.RangedEnemy.Spawned -= OnEnemySpawned;
             }
         }
 
         // How far enemies see: 1 by day (and without a cycle), farther at night with the flashlight on, shorter with it off.
         // Called per enemy per decision, so it is a cached method group and reads the cached darkness.
         static float NightDetectionScale() => NightSight.Scale(CurrentDarkness, PlayerFlashlight.IsOn);
-
-        static void OnEnemySpawned(Dustline.Enemies.RangedEnemy enemy) =>
-            NightGlow.Attach(enemy.gameObject, NightGlowKind.Enemy, Color.white);
 
         void Start()
         {
@@ -99,7 +94,6 @@ namespace Dustline.Raid
 
             FindVolumeOverrides();
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            AttachNightGlows();
             Apply(true);
         }
 
@@ -135,21 +129,6 @@ namespace Dustline.Raid
 
             return null;
         }
-
-        // Everything already in the scene that should glow at night. Loot dropped later attaches itself (LootPickup),
-        // enemies that appear later come through the RangedEnemy.Spawned hook (OnEnemySpawned).
-        static void AttachNightGlows()
-        {
-            foreach (Dustline.Loot.LootContainer container in FindObjectsByType<Dustline.Loot.LootContainer>())
-                NightGlow.Attach(container.gameObject, NightGlowKind.Container, Color.white);
-            foreach (Dustline.Loot.LootPickup pickup in FindObjectsByType<Dustline.Loot.LootPickup>())
-                NightGlow.Attach(pickup.gameObject, NightGlowKind.Loot, LootTint(pickup));
-            foreach (Dustline.Enemies.RangedEnemy enemy in FindObjectsByType<Dustline.Enemies.RangedEnemy>())
-                NightGlow.Attach(enemy.gameObject, NightGlowKind.Enemy, Color.white);
-        }
-
-        public static Color LootTint(Dustline.Loot.LootPickup pickup) =>
-            pickup.Item != null ? Dustline.Loot.RarityColors.Get(pickup.Item.Rarity) : Color.white;
 
         void FindVolumeOverrides()
         {

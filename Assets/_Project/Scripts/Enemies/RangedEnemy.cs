@@ -55,17 +55,10 @@ namespace Dustline.Enemies
         // Set by Tag-Nacht part 2 (DayNightCycle): how far enemies see, as a factor on the detection range.
         public static System.Func<float> DetectionScale = () => 1f;
 
-        // Fires for enemies created while the raid runs (reinforcements), once they are fully set up.
-        // Enemies placed in the scene are not announced.
-        public static event System.Action<RangedEnemy> Spawned;
-
-        public static void AnnounceSpawned(RangedEnemy enemy) => Spawned?.Invoke(enemy);
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             DetectionScale = () => 1f;
-            Spawned = null;
             active.Clear();
         }
 
