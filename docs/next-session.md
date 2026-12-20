@@ -24,7 +24,11 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - Leben (`SuburbsLife`): Rauch aus jedem dritten Schornstein, flackernde Laternen, Feuertonnen, wehende Wäsche, Laub und Staub, Krähen fliegen bei weniger als 6 m auf, Katzen und Hunde streunen. Nur was im Bild ist, wird bewegt. Im Play Mode gesehen: Hund, Laub, Rauch, 18 Krähen (fliegen auf), 7 Katzen, 4 Hunde.
 - Laufzeiten vom Start (NavMesh, 4 m/s): Bus Hall 113 m ≈ 28 s, Drain Outlet 185 m ≈ 46 s, Rail Crossing 227 m ≈ 57 s. Ein Test hält sie in ihren Fenstern.
 - EditMode-Tests 343/343 grün (inklusive der Tag-Nacht-Tests aus der anderen Session).
-- **Offen, Performance (Meilenstein 5):** Stichprobe im Editor 340 bis 820 Draw Calls, 57 bis 64 SetPass, 53k bis 208k Dreiecke. Ziel war unter etwa 150 Draw Calls. Ursachen: viele Materialien pro Haus (jede FBX bringt eigene mit), einzeln stehende Bäume, Schatten. Am Gerät nicht gemessen.
+- **Performance-Durchgang (20.12., vor Meilenstein 3):** Im Editor gemessen an Start, Platz, Allee, Markt, Schule, mit Gegnern und Schatten: vorher 340 bis 918 Draw Calls, jetzt 84 bis 152 (SetPass 32 bis 53, Schattenwerfer 12 bis 37). Maßnahmen:
+  - Häuser und Landmarks: je Dach, vier Wandseiten, Innen ein Renderer (`SuburbsMeshMerge`). Hohe Einzelteile (Bäume, Laternen) ein Renderer pro Teil, niedriger Kleinkram ein Mesh pro 16-m-Chunk. Alle Kit-Farben in einer Palette (`SuburbsPalette`, 32x32-Textur, ein Material). Kleinkram unter 1,4 m wirft keinen Schatten.
+  - Schatten global: 24 m, 1 Kaskade (vorher 34 m, 2), in Camp und Valeria per Screenshot geprüft.
+  - Figuren: alle Teile zur Laufzeit zu einem SkinnedMesh mit eigener Mini-Farbtextur gebacken (`CharacterBake`, aufgerufen von `CharacterVisual.Apply`/`SetExtras`), Waffen ebenso. Animation, Blinzeln, Kosmetik und Treffer-Blitz (setzt dafür eine weiße Textur) laufen weiter. Im Editor außerhalb von Play bleiben die Einzelteile (Vorschauen, Porträts). `Character.fbx` und die Item-Modelle sind dafür lesbar importiert.
+  - Das Camp hat noch etwa 500 Draw Calls (Camp-Kleinkram, UI), nicht Teil dieser Runde. Am Gerät nicht gemessen.
 - Nicht geprüft: Valeria nach diesen Änderungen (nur `OcclusionFader` und `CampLife` wurden angefasst, `CampLife` mit gleichen Werten), echte Touch-Eingabe, Gegner in den neuen Häusern.
 - Nächste Meilensteine: 3 Innenräume mit Cutaway (Wände heißen `Wall_Front/Back/Left/Right`, Dächer `Deco_Roof*`), 4 Inhalt und Block Captain, 5 Performance.
 
