@@ -154,6 +154,18 @@ namespace Dustline.UI
             Refresh();
             OnModeChanged();
             OnNearestChanged();
+
+            if (state.AbandonedRaidNotice)
+            {
+                state.AbandonedRaidNotice = false;
+                ShowToast("Your last raid never ended. It counts as lost: the backpack is gone");
+            }
+            if (OpenOnArrival.HasValue)
+            {
+                Progression.Goal goal = OpenOnArrival.Value;
+                OpenOnArrival = null;
+                OpenGoal(goal);
+            }
         }
 
         void OnDisable()
@@ -277,6 +289,10 @@ namespace Dustline.UI
             profile.RegisterCallback<ClickEvent>(e => OpenWindow(new ProfileWindow()));
             hud.Add(profile);
             profileCard = profile;
+
+            // under the profile: the one next goal, tap to open the window that leads there (MVP check P1-2)
+            goalLine = NextGoalLine(() => OpenGoal(shownGoal));
+            hud.Add(goalLine);
 
             // top right: currencies, round buttons
             var top = UiKit.Div("top-right");
@@ -717,6 +733,84 @@ namespace Dustline.UI
             int gifts = GiftWindow.Pending(state);
             dailyDot.style.display = gifts > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             dailyCount.text = gifts > 1 ? gifts.ToString() : "";
+            RefreshGoal();
+        }
+
+        // ----- Next goal -----
+
+        // Set by the raid result: the goal line there was tapped, open its window when the camp is back.
+        public static Progression.Goal? OpenOnArrival;
+
+        Button goalLine;
+        Progression.Goal shownGoal;
+
+        // The goal line: icon, one line of text, a thin bar. Fixed size, so a longer text is cut, never moves things.
+        public static Button NextGoalLine(System.Action onClick)
+        {
+            var line = new Button(onClick) { name = "next-goal" };
+            line.AddToClassList("next-goal");
+            var icon = UiKit.Icon(UiKit.UiIcon("quest_extract"), "next-goal-icon");
+            icon.pickingMode = PickingMode.Ignore;
+            line.Add(icon);
+            var text = UiKit.Text("", "next-goal-text");
+            text.pickingMode = PickingMode.Ignore;
+            line.Add(text);
+            var track = UiKit.Div("next-goal-track");
+            track.pickingMode = PickingMode.Ignore;
+            track.Add(UiKit.Div("next-goal-fill"));
+            line.Add(track);
+            return line;
+        }
+
+        public static void ShowGoal(Button line, Progression.Goal goal)
+        {
+            line.Q<Label>(className: "next-goal-text").text = goal.Text;
+            line.Q(className: "next-goal-icon").style.backgroundImage = new StyleBackground(UiKit.UiIcon(GoalIcon(goal.Target)));
+            VisualElement track = line.Q(className: "next-goal-track");
+            track.style.visibility = goal.Progress >= 0f ? Visibility.Visible : Visibility.Hidden;
+            line.Q(className: "next-goal-fill").style.width = Length.Percent(Mathf.Clamp01(goal.Progress) * 100f);
+        }
+
+        static string GoalIcon(Progression.GoalTarget target)
+        {
+            switch (target)
+            {
+                case Progression.GoalTarget.Orders: return "quest_handin";
+                case Progression.GoalTarget.Pass: return "ui_gift";
+                case Progression.GoalTarget.Trader: return "act_trade";
+                case Progression.GoalTarget.Building: return "ui_upgrade";
+                case Progression.GoalTarget.SkillTree: return "ui_level";
+                default: return "act_deploy";
+            }
+        }
+
+        public static Progression.Goal CurrentGoal(GameState state, HubConfig config) =>
+            Progression.NextGoal.Pick(state, id => config != null ? config.StockFor(id) : null, Dustline.Orders.DailyOrders.Current, Dustline.Pass.SeasonPass.Current);
+
+        void RefreshGoal()
+        {
+            if (goalLine == null)
+                return;
+            // not before the camp tutorial is through: Mara's steps lead the way there
+            bool show = state.TutorialDone && state.CampStep >= (int)CampStep.Done;
+            goalLine.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!show)
+                return;
+            shownGoal = CurrentGoal(state, ctx.Config);
+            ShowGoal(goalLine, shownGoal);
+        }
+
+        void OpenGoal(Progression.Goal goal)
+        {
+            switch (goal.Target)
+            {
+                case Progression.GoalTarget.Orders: OpenWindow(new GiftWindow(GiftWindow.Tab.Orders)); break;
+                case Progression.GoalTarget.Pass: OpenWindow(new GiftWindow(GiftWindow.Tab.Pass)); break;
+                case Progression.GoalTarget.Trader: OpenTrader(goal.Id); break;
+                case Progression.GoalTarget.Building: OpenWindow(new CampWindow(CampWindow.Page.Buildings, goal.Id)); break;
+                case Progression.GoalTarget.SkillTree: OpenWindow(new ProfileWindow(skillsFirst: true)); break;
+                default: OpenWindow(new RaidWindow()); break;
+            }
         }
 
         // ----- Messages -----

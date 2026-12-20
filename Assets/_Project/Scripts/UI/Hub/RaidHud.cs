@@ -347,6 +347,23 @@ namespace Dustline.UI
 
         void OnOutOfAmmo() => toast("Out of ammo!");
 
+        // The camp's next goal under the result (MVP check P1-2): tapping it goes home and opens the window there.
+        void AddNextGoal(VisualElement panel)
+        {
+            GameState state = GameSession.Current;
+            if (state == null || !state.TutorialDone)
+                return;
+            Progression.Goal goal = HubScreen.CurrentGoal(state, Resources.Load<Dustline.Hub.HubConfig>("HubConfig"));
+            Button line = HubScreen.NextGoalLine(() =>
+            {
+                HubScreen.OpenOnArrival = goal;
+                manager.ReturnToBase();
+            });
+            line.AddToClassList("in-result");
+            HubScreen.ShowGoal(line, goal);
+            panel.Add(line);
+        }
+
         void ShowResult(RaidResult result)
         {
             bool extracted = result.Outcome == RaidState.Extracted;
@@ -373,6 +390,8 @@ namespace Dustline.UI
                 subtitle = $"LEVEL UP!  You are level {GameSession.Current.Profile.Level}  |  +1 skill point\n" +
                            $"+{RaidManager.TutorialCoins} coins   +{RaidManager.TutorialCrystals} crystals";
             panel.Add(UiKit.Text(subtitle, "result-sub"));
+            if (!manager.TutorialRun)
+                AddNextGoal(panel);
 
             var items = UiKit.Div("result-items");
             foreach (ItemStack stack in StorageWindow.Group(new List<ItemStack>(result.Items)))

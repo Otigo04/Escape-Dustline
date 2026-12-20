@@ -989,3 +989,14 @@
 .gv-safe-title { font-size: 22px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 12px; }
 .gv-safe-info { font-size: 20px; color: rgb(170, 176, 194); white-space: nowrap; }
 .gv-grid.gv-safe { border-color: rgba(255, 204, 90, 0.55); background-color: rgba(40, 32, 10, 0.55); }
+
+/* Next goal (MVP check P1-2): one tappable line under the profile card and in the raid result. Fixed size, text is cut. */
+.next-goal { position: absolute; left: 6px; top: 178px; width: 800px; height: 66px; margin: 0; padding: 6px 18px 6px 8px; flex-direction: row; align-items: center; border-radius: 33px; border-width: 2px; border-color: rgba(255, 214, 120, 0.55); background-color: rgba(20, 22, 32, 0.9); }
+.next-goal:hover { background-color: rgba(34, 38, 54, 0.95); }
+.next-goal:active { background-color: rgba(60, 50, 24, 0.95); }
+.next-goal-icon { width: 50px; height: 50px; flex-shrink: 0; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; }
+.next-goal-text { flex-grow: 1; flex-shrink: 1; font-size: 28px; -unity-font-style: bold; color: rgb(255, 242, 214); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; margin: 0; padding: 0; }
+.next-goal-track { position: absolute; left: 70px; right: 26px; bottom: 6px; height: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.12); }
+.next-goal-fill { height: 100%; width: 0; border-radius: 3px; background-color: rgb(255, 196, 70); }
+.next-goal.in-result { position: relative; left: 0; top: 0; width: 1100px; height: 76px; margin-bottom: 24px; }
+.next-goal.in-result .next-goal-text { font-size: 32px; }

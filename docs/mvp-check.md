@@ -293,6 +293,15 @@ Am Ende ehrlich in einem Satz je Frage: „Wollte ich noch einen Raid spielen?�
 - **Simuliert**: heutiger Stand und zwei Gegenproben mit `tools/economy/sim/sim.js`. Spielertypen, Todesraten, Funde je Raid und Hub-Zeit sind Annahmen der Simulation.
 - **Aus den Notizen übernommen, nicht selbst gesehen**: alles mit [Play], Draw-Call-Zahlen, Laufzeiten in Suburbs.
 - **Geschätzt**: Dauer von Tutorial und Camp-Tutorial, XP der ersten 30 Minuten, Treffer-Wirkung beim Seitwärtslaufen in echt, Spaß-Prognose.
+
+## 8. Status (20.12.)
+
+- **P0-3 erledigt:** Raid-XP 12 / 50 / Lootwert ÷ 15. Simulation Regelmäßig mit Aufträgen: Level 10 an Tag 7, Waffe T3 an Tag 11, Wand-Tage 46 (vorher 32 / 49 / 85).
+- **P1-1 erledigt:** 3 Tages- und 4 Wochenaufträge (`Scripts/Orders`, `Resources/Orders`), Reiter „Orders“ im Geschenk-Fenster, `quest_daily`/`quest_weekly` an den Pass.
+- **P1-2 erledigt:** Zeile „Nächstes Ziel“ im Camp und im Raid-Ergebnis (nicht im laufenden Raid-HUD).
+- **P1-6 erledigt:** App schließen im Raid zählt beim nächsten Start als Tod (harte Variante).
+- **P1-7 bleibt** (Entscheidung Orhan: Kisten dürfen Top-Waffen ohne Level-Tor geben).
+- P2-1 (Nacht-Bonus) nicht gebaut: braucht Gegner-HP und Lootwert, also Kampf-Bereich.
 - **P0-1 Camp-Performance erledigt (20.12.):** Draw Calls im Camp (Editor, PC-Asset) 456/394/826/847 → 200/180/250/266, mit Handy-Asset 100 bis 170; Kleinkram, Gebäude-Teile, Zaun, Szenerie und Gras verschmolzen, Animation nur im Bild (Details `next-session.md`). Am Gerät weiter ungemessen: der Handy-Build (P0-1) bleibt offen.
 
 - **Befund 2, P1-3, P1-4 erledigt (Kampf):** Gegner halten vor, Kugeln 14–32 m/s, Ziel-Linie als Vorwarnung, Flanke im Trupp, Raider-Granate gegen Deckungs-Camper; Rüstung multiplikativ, höchstens 60 %; Rail Gun durchschlägt statt One-Shot (52 / 0,6 s). Zahlen in `next-session.md`.
