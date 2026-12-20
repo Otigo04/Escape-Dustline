@@ -462,14 +462,14 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 ### Schlüssel & Karten · Schlüssel (8)
 | Item | id | Seltenheit | Tags | Werte | Größe | Stapel | Verkauf | Kauf | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Barn Key (Valeria) | `valeria_barn_key` | Common | – | Scheunentor Valeria · 5 Nutzungen | 1x1 | 1 | 6 | – | **neu** |
-| Locker Room Key | `industrial_locker_key` | Uncommon | – | Umkleide Industriezone · 5 Nutzungen | 1x1 | 1 | 16 | – | **neu** |
-| Chapel Key (Valeria) | `valeria_chapel_key` | Uncommon | – | Kapelle Valeria · 5 Nutzungen | 1x1 | 1 | 18 | – | **neu** |
-| Supermarket Office Key | `suburbs_office_key` | Uncommon | – | Büro im Supermarkt · 5 Nutzungen | 1x1 | 1 | 20 | – | **neu** |
-| Pharmacy Key | `suburbs_pharmacy_key` | Rare | – | Apotheke Suburbs · 3 Nutzungen | 1x1 | 1 | 60 | – | **neu** |
-| Control Room Keycard | `control_keycard` | Rare | Elektrik | Leitstand Industriezone · 3 Nutzungen | 1x1 | 1 | 65 | – | **neu** |
-| Villa Safe Code | `villa_safe_code` | Epic | Info | Tresor der Boss-Villa · 1 Nutzung | 1x1 | 1 | 170 | – | **neu** |
-| Smelter Vault Keycard | `smelter_vault_card` | Legendary | Elektrik | Tresor in der Schmelze · 1 Nutzung | 1x1 | 1 | 500 | – | **neu** |
+| Barn Key (Valeria) | `valeria_barn_key` | Common | – | Scheunentor Valeria · 20/20 Nutzungen | 1x1 | 1 | 6 | – | **neu** |
+| Locker Room Key | `industrial_locker_key` | Uncommon | – | Umkleide Industriezone · 20/20 Nutzungen | 1x1 | 1 | 16 | – | **neu** |
+| Chapel Key (Valeria) | `valeria_chapel_key` | Uncommon | – | Kapelle Valeria · 20/20 Nutzungen | 1x1 | 1 | 18 | – | **neu** |
+| Supermarket Office Key | `suburbs_office_key` | Uncommon | – | Büro im Supermarkt · 20/20 Nutzungen | 1x1 | 1 | 20 | – | **neu** |
+| Pharmacy Key | `suburbs_pharmacy_key` | Rare | – | Apotheke Suburbs · 15/15 Nutzungen | 1x1 | 1 | 60 | – | **neu** |
+| Control Room Keycard | `control_keycard` | Rare | Elektrik | Leitstand Industriezone · 15/15 Nutzungen | 1x1 | 1 | 65 | – | **neu** |
+| Villa Safe Code | `villa_safe_code` | Epic | Info | Tresor der Boss-Villa · 10/10 Nutzungen | 1x1 | 1 | 170 | – | **neu** |
+| Smelter Vault Keycard | `smelter_vault_card` | Legendary | Elektrik | Tresor in der Schmelze · 5/5 Nutzungen | 1x1 | 1 | 500 | – | **neu** |
 
 - *Barn Key (Valeria):* „Rusty, heavy, smells like hay.“
 - *Locker Room Key:* „Number 13. Of course.“
@@ -483,7 +483,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 ### Schlüssel & Karten · Werkzeug (1)
 | Item | id | Seltenheit | Tags | Werte | Größe | Stapel | Verkauf | Kauf | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lockpick Set | `lockpick_set` | Uncommon | Werkzeug | Öffnet Common- und Uncommon-Schlösser · 3 Nutzungen | 1x1 | 1 | 22 | 90 | **neu** |
+| Lockpick Set | `lockpick_set` | Uncommon | Werkzeug | Öffnet Common- und Uncommon-Schlösser · 10/10 Nutzungen | 1x1 | 1 | 22 | 90 | **neu** |
 
 - *Lockpick Set:* „Patience in a leather wrap.“
 
@@ -844,7 +844,7 @@ Am Ältestenplatz. Je ein Stück abgeben (wird verbraucht), Bonus bleibt. Nur ü
 | Collector's Shelf | Vinyl Record, Mint Comic, Tin Robot Toy, Old Painting, Jeweled Egg | Storage +1 Spalte (6 Zellen) | 1225 |
 | Survivalist's Pantry | Bottled Water, Canned Beans, Dried Jerky, Field Ration, Salt Pack, Sugar Sack | Essen heilt 25 % mehr | 47 |
 | Arsenal Rack | Combat Knife, Machete, Fire Axe, Shock Baton, Sledgehammer | +10 % Nahkampfschaden | 1065 |
-| Locksmith's Board | Lockpick Set, Barn Key (Valeria), Supermarket Office Key, Locker Room Key | Schlüssel halten 1 Nutzung länger | 64 |
+| Locksmith's Board | Lockpick Set, Barn Key (Valeria), Supermarket Office Key, Locker Room Key | Neue Schlüssel bekommen +5 Nutzungen | 64 |
 
 ## Loot
 | Map | Common | Uncommon | Rare | Epic | Legendary | Unique | Münzen je Raid |
@@ -877,16 +877,16 @@ Was die neuen Items an Mechanik brauchen.
 | System | Stand | Für | Umsetzung |
 | --- | --- | --- | --- |
 | Effekte (Buffs über Zeit) | teilweise | Essen, Stims, Phoenix Shot, Rüstungs-Spezialwerte | Heilen gibt es, Effekte mit Dauer fehlen. Eine `StatusEffects`-Liste am Spieler deckt alles ab. |
-| Nahkampf | fehlt | 10 Nahkampfwaffen | GDD-Waffenklasse, noch nicht gebaut. Schlag im Bogen vor dem Spieler, gleicher rechter Stick. |
+| Nahkampf | fehlt | 10 Nahkampfwaffen | GDD-Waffenklasse, noch nicht gebaut. Annahme: kein eigener Knopf, Schlag im Bogen automatisch, wenn ein Gegner in Reichweite ist (Bestätigung offen). |
 | Waffenmods | teilweise | 14 Mods in 5 Slots | Visier-Icons liegen bereit. Mods ändern Werte der WeaponDefinition beim Ausrüsten. |
 | Neue Munitionsarten | teilweise | Nails, Bolts, Shells, Flares, Fuel, .50 | AmmoType um 6 Werte erweitern, am Ende anhängen. |
-| Schlüssel und Schlösser | fehlt | 9 Schlüssel, Lockpick, Crowbar | Verschlossene Türen und Container mit Schloss-Stufe, Schlüssel mit Nutzungen. |
+| Schlüssel und Schlösser | fehlt | 9 Schlüssel, Lockpick, Crowbar | Verschlossene Türen und Container mit Schloss-Stufe. Schlüssel zeigen ihre Nutzungen (z. B. 20/20) und verschwinden bei 0. Nutzungen nach Seltenheit: Common und Uncommon 20, Rare 15, Epic 10, Legendary 5, Lockpick 10. Stash-Karten bleiben einmalig. |
 | Stash-Karten | fehlt | 3 Karten | Merkt sich im Spielstand ein verstecktes Lager für den nächsten Raid auf der Map. |
 | Baupläne | fehlt | 9 Baupläne | Lernen verbraucht das Item, das Rezept bleibt im Spielstand. Händler-Ränge schalten weiter normal frei. |
 | Fallen und Lärm-Items | teilweise | Noise Maker, Bear Trap, Tripwire | NoiseBus ist da. Fallen sind abgelegte Objekte mit Auslöser. |
 | Feuer, Rauch, Blenden | teilweise | Molotov, Smoke, Flashbang, Flare, Dust Torch | Granaten-System ist da, braucht Flächeneffekte. |
 | Tarnung und Lärm an Rüstung | teilweise | Ghillie, Silent Soles, Shadow Stim | Haken `RangedEnemy.DetectionScale` ist da. |
-| Präfixe | fehlt | alle Waffen und Rüstungen aus Raids | Präfix wird beim Fund gewürfelt und im Spielstand am Item gespeichert. |
+| Präfixe (beschlossen) | fehlt | alle Waffen und Rüstungen aus Raids | Präfix wird beim Fund gewürfelt und im Spielstand am Item gespeichert. |
 | Boss-Unikate | teilweise | 8 Unique-Items | Bosse und Leichen-Loot sind da, Unique-Drops fehlen. |
 
 ### Präfixe

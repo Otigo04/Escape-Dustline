@@ -460,4 +460,8 @@ Dazu: 68 Rezepte, 38 Barter-Deals, 8 Zerlegen-Zeilen, 4 Sammlungen, 8 Container-
 
 Icons: insgesamt 184 neue Item-Icons. Vorschlag: zuerst ein Platzhalter-Icon je Art und Tag, echte Icons in Paketen nach Phase.
 
-Weitere offene Fragen: Präfixe ja oder nein (mehr Vielfalt, mehr UI-Aufwand)? Nahkampf mit eigenem Knopf oder automatisch bei Nähe? Sollen Schlüssel nach den Nutzungen verschwinden (Vorschlag ja)?
+### Entscheidungen (Orhan, 2026-12-20)
+
+- Präfixe kommen ins Spiel (Phase W13).
+- Schlüssel verschwinden, wenn ihre Nutzungen aufgebraucht sind. Sie haben aber viele Nutzungen und zeigen sie an (z. B. 20/20). Vorschlag für die Werte: Common und Uncommon 20, Rare 15, Epic 10, Legendary 5, Lockpick Set 10. Stash-Karten bleiben einmalig. Die Sammlung „Locksmith's Board“ gibt deshalb +5 Nutzungen für neue Schlüssel statt +1.
+- Nahkampf: Orhan hat die Frage „eigener Knopf oder automatisch bei Nähe“ mit „nein“ beantwortet. Annahme von Claude: kein eigener Knopf, der Schlag kommt automatisch, wenn ein Gegner in Reichweite ist. Bestätigung offen.
