@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Dustline.Loot;
+using Dustline.Orders;
 using Dustline.Pass;
 using Dustline.Profile;
 using UnityEngine;
@@ -12,7 +13,8 @@ namespace Dustline.UI
     // The layout has fixed sizes so nothing jumps when a reward is claimed. Style in Resources/UI/Pass.uss.
     public class GiftWindow : HubWindow
     {
-        public enum Tab { Daily, Pass, Challenges }
+        // new values go at the end: the last tab is saved as a number (SavedPass.lastTab)
+        public enum Tab { Daily, Pass, Challenges, Orders }
 
         Tab tab;
         readonly bool withElder;
@@ -27,11 +29,20 @@ namespace Dustline.UI
             if (tab.HasValue)
                 this.tab = tab.Value;
             else if (pass != null && pass.Save.lastTab >= 0)
-                this.tab = (Tab)Mathf.Clamp(pass.Save.lastTab, 0, 2);
+                this.tab = (Tab)Mathf.Clamp(pass.Save.lastTab, 0, 3);
             else
                 this.tab = pass != null && pass.Phase == PassPhase.Active && !Save.GameSession.Current.Daily.CanClaim(Today) ? Tab.Pass : Tab.Daily;
-            if (pass == null)
-                this.tab = Tab.Daily;
+            this.tab = Available(this.tab, pass, DailyOrders.Current);
+        }
+
+        // Pass tabs need a season, the orders tab the order files; else the daily bonus.
+        static Tab Available(Tab tab, PassService pass, OrderBoard orders)
+        {
+            if (tab == Tab.Orders)
+                return orders != null ? tab : Tab.Daily;
+            if (tab == Tab.Pass || tab == Tab.Challenges)
+                return pass != null ? tab : Tab.Daily;
+            return tab;
         }
 
         public override string Title => "Gifts";
@@ -55,19 +66,22 @@ namespace Dustline.UI
         {
             int n = state.Daily.CanClaim(Today) ? 1 : 0;
             PassService pass = SeasonPass.Current;
-            return n + (pass != null ? pass.PendingCount : 0);
+            OrderBoard orders = DailyOrders.Current;
+            return n + (pass != null ? pass.PendingCount : 0) + (orders != null ? orders.Pending : 0);
         }
 
         public override void Build(VisualElement body)
         {
             body.AddToClassList("gift-body");
             PassService pass = SeasonPass.Current;
-            if (pass == null)
-                tab = Tab.Daily;
+            OrderBoard orders = DailyOrders.Current;
+            tab = Available(tab, pass, orders);
 
             var bar = UiKit.Div("inv-bar", "gift-bar");
             var tabs = UiKit.Div("tabs");
             AddTab(tabs, Tab.Daily, "Daily Bonus", Ctx.State.Daily.CanClaim(Today) ? 1 : 0);
+            if (orders != null)
+                AddTab(tabs, Tab.Orders, "Orders", orders.Pending);
             if (pass != null)
             {
                 int tasks = pass.TasksPending;
@@ -84,6 +98,7 @@ namespace Dustline.UI
             {
                 case Tab.Pass: BuildPass(body, pass); break;
                 case Tab.Challenges: BuildChallenges(body, pass); break;
+                case Tab.Orders: BuildOrders(body, orders); break;
                 default: BuildDaily(body, pass); break;
             }
 
@@ -564,34 +579,109 @@ namespace Dustline.UI
         VisualElement ChallengeRow(PassService pass, PassTask task, PassChallenge c)
         {
             bool open = pass.Unlocked(c);
+            Action claim = task.done && !task.claimed && pass.CanClaimPhase ? () => Report(pass.ClaimTask(task.id), $"+{c.sp} SP") : (Action)null;
+            VisualElement row = TaskRow(c, task, null, open ? $"{task.count} / {c.count}" : $"from week {c.weeks[0]}", new[] { $"+{c.sp} SP" }, claim);
+            row.EnableInClassList("locked", !open);
+            return row;
+        }
+
+        // One task row, the same for season challenges and orders: icon, text, bar, count, rewards, claim button.
+        static VisualElement TaskRow(PassChallenge c, PassTask task, string title, string count, string[] rewards, Action claim)
+        {
             var row = UiKit.Div("ch-row");
             row.name = "ch-" + c.id;
             row.EnableInClassList("done", task.done);
-            row.EnableInClassList("locked", !open);
             row.Add(UiKit.Icon(UiKit.UiIcon(ChallengeIcon(c.@event)), "ch-icon"));
 
             var info = UiKit.Div("ch-info");
+            if (!string.IsNullOrEmpty(title))
+                info.Add(UiKit.Text(title, "ch-name"));
             info.Add(UiKit.Text(ChallengeText(c), "ch-text"));
             var track = UiKit.Div("bar-track", "ch-track");
             var fill = UiKit.Div("bar-fill", "ch-fill");
             fill.style.width = Length.Percent(Mathf.Clamp01(task.count / (float)Mathf.Max(1, c.count)) * 100f);
             track.Add(fill);
             info.Add(track);
-            info.Add(UiKit.Text(open ? $"{task.count} / {c.count}" : $"from week {c.weeks[0]}", "ch-count"));
+            info.Add(UiKit.Text(count, "ch-count"));
             row.Add(info);
 
             var right = UiKit.Div("ch-right");
-            right.Add(UiKit.Text($"+{c.sp} SP", "ch-sp"));
+            foreach (string reward in rewards)
+                right.Add(UiKit.Text(reward, "ch-sp"));
             if (task.claimed)
                 right.Add(WindowParts.Tag("Claimed", "tag-ok"));
-            else if (task.done && pass.CanClaimPhase)
+            else if (claim != null)
             {
-                var claim = UiKit.Btn("Claim", () => Report(pass.ClaimTask(task.id), $"+{c.sp} SP"), "btn-small", "btn-primary", "plain", "pass-claim");
-                claim.name = "ch-claim-" + c.id;
-                right.Add(claim);
+                var button = UiKit.Btn("Claim", claim, "btn-small", "btn-primary", "plain", "pass-claim");
+                button.name = "ch-claim-" + c.id;
+                right.Add(button);
             }
             row.Add(right);
             return row;
+        }
+
+        // ----- Orders (daily and weekly, all year; questline masterplan 11.1/11.2) -----
+
+        void BuildOrders(VisualElement body, OrderBoard orders)
+        {
+            body.AddToClassList("orders-body");
+            var head = UiKit.Div("ch-head");
+            head.Add(UiKit.Text($"New orders in {Duration(orders.UntilNextDay)}", "ch-next"));
+            head.Add(UiKit.Div("spacer"));
+            if (orders.Pending > 1)
+            {
+                var all = UiKit.Btn("Claim all", () =>
+                {
+                    int xp = 0;
+                    foreach (PassTask t in orders.Save.tasks)
+                        if (t.done && !t.claimed && orders.Def(t.id) != null)
+                            xp += orders.Def(t.id).xp;
+                    if (orders.ClaimAll() > 0)
+                        Ctx.Toast($"+{xp} XP");
+                    Ctx.Host.Rebuild();
+                }, "btn-small", "btn-primary", "plain", "pass-claim");
+                all.name = "orders-claim-all";
+                head.Add(all);
+            }
+            body.Add(head);
+
+            var columns = UiKit.Div("ch-columns");
+            columns.Add(OrderColumn(orders, "daily", "TODAY", null));
+            columns.Add(OrderColumn(orders, "weekly", "THIS WEEK", $"ends in {Duration(orders.UntilNextWeek)}"));
+            body.Add(columns);
+        }
+
+        VisualElement OrderColumn(OrderBoard orders, string scope, string title, string note)
+        {
+            var col = UiKit.Div("ch-col");
+            var head = UiKit.Div("ch-col-head");
+            head.Add(UiKit.Text(title, "ch-title"));
+            if (note != null)
+                head.Add(UiKit.Text(note, "ch-note"));
+            col.Add(head);
+            foreach (PassTask task in orders.Tasks(scope))
+            {
+                OrderDef o = orders.Def(task.id);
+                if (o == null)
+                    continue;
+                Action claim = task.done && !task.claimed ? () => ClaimOrder(orders, o) : (Action)null;
+                string coins = o.crystals > 0 ? $"{o.coins} c  {o.crystals} crystals" : $"{o.coins} coins";
+                VisualElement row = TaskRow(o, task, o.name, $"{task.count} / {o.count}", new[] { $"+{o.xp} XP", coins }, claim);
+                row.AddToClassList("order");
+                col.Add(row);
+            }
+            return col;
+        }
+
+        void ClaimOrder(OrderBoard orders, OrderDef o)
+        {
+            if (orders.Claim(o.id) == OrderResult.Ok)
+            {
+                Ctx.Toast($"{o.name}: {OrderBoard.RewardText(o)}");
+                if (o.coins > 0)
+                    Ctx.CoinBurst?.Invoke(o.coins);
+            }
+            Ctx.Host.Rebuild();
         }
 
         static string ChallengeIcon(string ev)
@@ -609,25 +699,8 @@ namespace Dustline.UI
             }
         }
 
-        public static string ChallengeText(PassChallenge c)
-        {
-            int n = c.count;
-            switch (c.@event)
-            {
-                case "raid_extract": return $"Extract from {n} {UiKit.Plural(n, "raid", "raids")}";
-                case "raid_extract_night": return $"Extract from {n} night {UiKit.Plural(n, "raid", "raids")}";
-                case "raid_extract_value": return $"Extract with loot worth {c.minLoot}+ coins";
-                case "raid_extract_streak": return $"Extract {n} raids in a row";
-                case "kill": return $"Defeat {n} {UiKit.Plural(n, "enemy", "enemies")}";
-                case "boss_kill": return $"Defeat {n} {UiKit.Plural(n, "boss", "bosses")}";
-                case "search": return $"Search {n} containers";
-                case "handin_tag": return $"Sell {n} {c.tag} items";
-                case "handin_cat": return $"Sell {n} {c.cat} items";
-                case "sell_coins": return $"Sell goods worth {n} coins";
-                case "craft": return $"Craft {n} {UiKit.Plural(n, "item", "items")}";
-                default: return c.id;
-            }
-        }
+        // one wording for challenges, orders and the goal line
+        public static string ChallengeText(PassChallenge c) => Progression.NextGoal.TaskText(c);
 
         static string Duration(TimeSpan span)
         {

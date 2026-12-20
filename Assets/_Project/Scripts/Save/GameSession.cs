@@ -126,10 +126,14 @@ namespace Dustline.Save
                 Debug.LogWarning(problem);
 
             Dustline.Core.FreshStartSwitch.SkipTutorialIfAsked(state);
+            // the app was closed in the middle of a raid: that raid counts as a death
+            bool abandoned = state.ResolveAbandonedRaid();
+            if (abandoned)
+                Debug.Log("The last raid did not end (app closed or crashed). It counts as a death.");
             Use(state, diskService);
 
             // A new game gets its file right away, so a crash before the first change does not lose the start.
-            if (data == null || (state.TutorialDone && !data.tutorialDone))
+            if (data == null || abandoned || (state.TutorialDone && !data.tutorialDone))
                 MarkDirty();
         }
     }

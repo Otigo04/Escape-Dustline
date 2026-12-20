@@ -95,12 +95,25 @@ namespace Dustline.Raid
             int bonusHealth = GameSession.Current != null ? GameSession.Current.Tree.BonusHealth : 0;
             if (player != null && bonusHealth > 0)
                 player.Configure(player.Team, player.Max + bonusHealth);
-            // nothing is written while the raid runs: closing the game in the middle leaves the save as before the raid
-            GameSession.Hold(true);
+            BeginRaidSave();
 
             // count the enemies the player brings down
             foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
                 Register(enemy);
+        }
+
+        // Nothing is written while the raid runs, except one mark right at the start: closing the game in the middle leaves
+        // the save as before the raid plus that mark, and the next start counts the raid as a death
+        // (GameState.ResolveAbandonedRaid). Not in the tutorial raid. The arena session has no save file, so it never writes.
+        public void BeginRaidSave()
+        {
+            GameState state = GameSession.Current;
+            if (state != null && state.TutorialDone && !TutorialRun)
+            {
+                state.MarkRaidStarted();
+                GameSession.Flush();
+            }
+            GameSession.Hold(true);
         }
 
         // For enemies that appear later in the raid.
@@ -306,6 +319,8 @@ namespace Dustline.Raid
             if (safe != null)
                 state.SafeBox.CopyFrom(safe);
             state.Stats.raids++;
+            // the raid ended properly: no penalty on the next start (written by the flush below)
+            state.MarkRaidEnded();
             if (!TutorialRun)
                 Pass.Progress.RaidEnded(extracted, Kills, bossKills, loot, RaidTimeChoice.Current == RaidTime.Night);
 

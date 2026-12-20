@@ -84,6 +84,46 @@ namespace Dustline.Save
         public List<Pass.SavedPassResult> PassHistory { get; } = new List<Pass.SavedPassResult>();
         public Pass.LiveClock Clock { get; } = new Pass.LiveClock();
 
+        // Daily and weekly orders (Dustline.Orders.OrderBoard works on this block).
+        public Orders.SavedOrders OrdersSave { get; private set; } = new Orders.SavedOrders();
+
+        // A raid has started and not ended yet (saved once at the start of a raid, see RaidManager).
+        public bool RaidInProgress { get; private set; }
+        // Set by ResolveAbandonedRaid for the camp to tell the player once (not saved).
+        public bool AbandonedRaidNotice { get; set; }
+
+        public void MarkRaidStarted()
+        {
+            RaidInProgress = true;
+            RaiseChanged();
+        }
+
+        public void MarkRaidEnded()
+        {
+            if (!RaidInProgress)
+                return;
+            RaidInProgress = false;
+            RaiseChanged();
+        }
+
+        // A raid that never ended (the app was closed or crashed in it) counts as a death, as in RaidManager.EndRaid:
+        // the packed backpack is lost, the worn gear wears down, the safe container keeps what it had before the raid.
+        // Returns true if there was such a raid.
+        public bool ResolveAbandonedRaid()
+        {
+            if (!RaidInProgress)
+                return false;
+
+            RaidInProgress = false;
+            Backpack.TakeAll();
+            Equipment.ApplyWear(GearWear.PerDeath);
+            Stats.deaths++;
+            Stats.raids++;
+            AbandonedRaidNotice = true;
+            RaiseChanged();
+            return true;
+        }
+
         // A bigger storage after an upgrade. The grid only ever grows.
         void ApplyBuildingLevels()
         {
@@ -391,6 +431,8 @@ namespace Dustline.Save
             data.seasonPass = PassSave;
             data.passHistory.AddRange(PassHistory);
             data.clockSeenUtc = Clock.LastSeenUtc;
+            data.orders = OrdersSave;
+            data.raidInProgress = RaidInProgress;
             foreach (Crafting.CraftJob job in craftJobs)
                 data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
             data.stats = Stats.Copy();
@@ -435,6 +477,9 @@ namespace Dustline.Save
             if (data.passHistory != null)
                 state.PassHistory.AddRange(data.passHistory);
             state.Clock.Restore(data.clockSeenUtc);
+            if (data.orders != null)
+                state.OrdersSave = data.orders;
+            state.RaidInProgress = data.raidInProgress;
 
             // the storage grid keeps the places of its items
             foreach (SavedCell saved in data.stash)

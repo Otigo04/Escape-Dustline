@@ -264,42 +264,11 @@ namespace Dustline.Pass
                 PassChallenge c = Pack.Challenge(t.id);
                 if (c == null || !Unlocked(c))
                     continue;
-
-                if (c.@event == "raid_extract_streak" && e.Name == "raid_extract")
-                {
-                    t.count = Math.Max(t.count, Save.extractStreak);
-                    dirty = true;
-                }
-                else if (Matches(c, e))
-                {
-                    t.count += c.@event == "raid_extract_value" ? 1 : e.Count;
-                    dirty = true;
-                }
-                else
-                    continue;
-
-                if (t.count >= c.count)
-                {
-                    t.count = c.count;
-                    t.done = true;
-                }
+                dirty |= ChallengeCount.Apply(c, t, e, Save.extractStreak);
             }
 
             if (dirty)
                 changed?.Invoke();
-        }
-
-        static bool Matches(PassChallenge c, ProgressEvent e)
-        {
-            if (c.@event != e.Name || e.Count <= 0)
-                return false;
-            if (c.@event == "handin_tag" && !e.HasTag(c.tag))
-                return false;
-            if (c.@event == "handin_cat" && !e.HasTag(c.cat))
-                return false;
-            if (c.@event == "raid_extract_value" && e.Value < c.minLoot)
-                return false;
-            return true;
         }
 
         // Adds SP. Capped SP respect the daily cap (with catch-up), the total never passes the last overflow level.

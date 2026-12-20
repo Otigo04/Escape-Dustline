@@ -124,3 +124,11 @@
 
 /* the count on the gift button when more than one thing waits */
 .dot-count { position: absolute; left: 0; top: 0; right: 0; bottom: 0; font-size: 22px; color: rgb(255, 255, 255); -unity-text-align: middle-center; -unity-font-style: bold; }
+
+/* ----- orders (daily and weekly, gift window) ----- */
+.ch-col-head { flex-direction: row; align-items: center; height: 52px; }
+.ch-note { font-size: 22px; color: rgb(176, 182, 200); margin-left: 16px; }
+.ch-name { font-size: 22px; color: rgb(255, 214, 120); -unity-font-style: bold; white-space: nowrap; overflow: hidden; }
+.ch-row.order { height: 128px; }
+.ch-row.order .ch-right { width: 230px; }
+.ch-row.order .ch-sp { font-size: 22px; }
