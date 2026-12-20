@@ -59,6 +59,21 @@ namespace Dustline.Save
             Wallet.Changed += RaiseChanged;
             Storage.Changed += RaiseChanged;
             Layout.Changed += RaiseChanged;
+
+            Buildings = new BuildingUpgrades();
+            Buildings.Changed += ApplyBuildingLevels;
+            Buildings.Changed += RaiseChanged;
+        }
+
+        // Levels and running upgrades of the camp buildings (B5).
+        public BuildingUpgrades Buildings { get; }
+
+        // A bigger storage after an upgrade. The grid only ever grows.
+        void ApplyBuildingLevels()
+        {
+            int columns = BuildingLevels.StorageColumns(Buildings.Level("storage"));
+            if (columns > Storage.Width)
+                Storage.Resize(columns, Storage.Height);
         }
 
         public Wallet Wallet { get; }
@@ -277,6 +292,8 @@ namespace Dustline.Save
             data.campTold = CampTold;
             data.traders.AddRange(traders);
             data.trophiesDropped.AddRange(trophiesDropped);
+            data.buildings = Buildings.ToSave();
+            data.builders = Buildings.Builders;
             foreach (Crafting.CraftJob job in craftJobs)
                 data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
             data.stats = Stats.Copy();
@@ -307,6 +324,10 @@ namespace Dustline.Save
             }
 
             var state = new GameState(data.coins, data.crystals, layout, cosmetics);
+
+            // before the stash, so a bigger storage has room for every saved place
+            state.Buildings.Restore(data.buildings, data.builders);
+            state.ApplyBuildingLevels();
 
             // the storage grid keeps the places of its items
             foreach (SavedCell saved in data.stash)

@@ -69,6 +69,10 @@ namespace Dustline.Save
         // Ids of the boss trophies that dropped at least once. Older files lack it: no trophy has dropped yet.
         public List<string> trophiesDropped = new List<string>();
 
+        // Building levels and running upgrades (B5). Older files lack them: every building at level 1, 2 builders.
+        public List<BaseBuilding.SavedBuilding> buildings = new List<BaseBuilding.SavedBuilding>();
+        public int builders;
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

@@ -19,10 +19,20 @@ namespace Dustline.Crafting
     // Every craft takes time: the forge works through its jobs one after the other, the result is collected when done.
     public static class CraftingService
     {
-        // jobs a forge holds at once, the finished ones that still wait to be collected included
+        // jobs a forge at level 1 holds at once, the finished ones that still wait to be collected included
         public const int SlotsPerWorkshop = 3;
 
         public static long Now => System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        // The building of a forge (upgrades make it faster and give it more places, BuildingLevels).
+        public static string BuildingId(Workshop workshop) => workshop == Workshop.WeaponForge ? "weapon_forge" : "armor_forge";
+
+        public static int Slots(GameState state, Workshop workshop) =>
+            BaseBuilding.BuildingLevels.CraftSlots(state.Buildings.Level(BuildingId(workshop)));
+
+        // How long a recipe takes in this camp's forge.
+        public static int Seconds(GameState state, CraftingRecipe recipe) =>
+            BaseBuilding.BuildingLevels.CraftSeconds(recipe.Seconds, state.Buildings.Level(BuildingId(recipe.Workshop)));
 
         public static int JobCount(GameState state, Workshop workshop)
         {
@@ -38,7 +48,7 @@ namespace Dustline.Crafting
             if (recipe == null || recipe.Output == null)
                 return CraftResult.InvalidRecipe;
 
-            if (JobCount(state, recipe.Workshop) >= SlotsPerWorkshop)
+            if (JobCount(state, recipe.Workshop) >= Slots(state, recipe.Workshop))
                 return CraftResult.QueueFull;
 
             foreach (Ingredient ingredient in recipe.Ingredients)
@@ -76,7 +86,7 @@ namespace Dustline.Crafting
             foreach (CraftJob job in state.CraftJobs)
                 if (job.Workshop == recipe.Workshop && job.ReadyAt > start)
                     start = job.ReadyAt;
-            state.AddCraftJob(new CraftJob(recipe.Output, recipe.OutputCount, recipe.Workshop, start, start + recipe.Seconds));
+            state.AddCraftJob(new CraftJob(recipe.Output, recipe.OutputCount, recipe.Workshop, start, start + Seconds(state, recipe)));
             return CraftResult.Ok;
         }
 
