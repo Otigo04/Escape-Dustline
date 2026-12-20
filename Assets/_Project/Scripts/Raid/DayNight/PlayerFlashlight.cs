@@ -25,14 +25,14 @@ namespace Dustline.Raid
             var go = new GameObject("Flashlight");
             go.transform.SetParent(transform, false);
             go.transform.localPosition = new Vector3(0f, 1.4f, 0.3f);
-            go.transform.localRotation = Quaternion.Euler(25f, 0f, 0f);
+            go.transform.localRotation = Quaternion.Euler(15f, 0f, 0f);
 
             beam = go.AddComponent<Light>();
             beam.type = LightType.Spot;
             beam.range = Range;
             beam.spotAngle = Angle;
             beam.innerSpotAngle = Angle * 0.6f;
-            beam.intensity = 3f;
+            beam.intensity = 8f;
             beam.color = new Color(1f, 0.95f, 0.85f);
             beam.shadows = LightShadows.None;
             beam.enabled = false;

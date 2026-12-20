@@ -32,7 +32,7 @@ namespace Dustline.Raid
     {
         public const float Loot = 0.6f;
         public const float Container = 0.3f;
-        public const float Enemy = 0.2f;
+        public const float Enemy = 0.3f;
 
         public static float For(NightGlowKind kind, float darkness)
         {

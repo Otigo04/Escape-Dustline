@@ -29,7 +29,7 @@ namespace Dustline.Tests
 
         [TestCase(NightGlowKind.Loot, 1f, 0.6f)]
         [TestCase(NightGlowKind.Container, 1f, 0.3f)]
-        [TestCase(NightGlowKind.Enemy, 1f, 0.2f)]
+        [TestCase(NightGlowKind.Enemy, 1f, 0.3f)]
         [TestCase(NightGlowKind.Loot, 0.5f, 0.3f)]
         [TestCase(NightGlowKind.Enemy, 0f, 0f)]
         [TestCase(NightGlowKind.Container, 3f, 0.3f)]
