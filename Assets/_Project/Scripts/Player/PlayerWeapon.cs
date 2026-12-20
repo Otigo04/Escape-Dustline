@@ -323,6 +323,8 @@ namespace Dustline.Player
             }
 
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : shot, health.Team, weapon);
+            // a shot is heard by the squads around
+            NoiseBus.Emit(transform.position, NoiseBus.PlayerShot);
 
             if (UsesAmmo)
                 magazine--;

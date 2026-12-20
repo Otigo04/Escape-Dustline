@@ -154,6 +154,23 @@ namespace Dustline.Tests
                 Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Enemies/{prefab}.prefab"), prefab);
         }
 
+        [Test]
+        public void Patrols_HaveARound_OnFreeGround()
+        {
+            Assert.GreaterOrEqual(SuburbsLayout.Squads.Count(s => s.Routine == Dustline.Enemies.SquadRoutine.Patrol), 3);
+            foreach (Squad s in SuburbsLayout.Squads.Where(x => x.Routine == Dustline.Enemies.SquadRoutine.Patrol))
+            {
+                Assert.GreaterOrEqual(s.Waypoints.Length, 2, s.Id);
+                foreach (Vector3 w in s.Waypoints)
+                {
+                    Assert.IsFalse(SuburbsLayout.IsSolid(w), $"{s.Id} {w}");
+                    Assert.IsFalse(SuburbsLayout.Plots.Any(p => p.InsideHouse(w, 0.5f)), $"{s.Id} {w} in a house");
+                    Assert.LessOrEqual(Mathf.Abs(w.x), SuburbsLayout.Half - 2f, s.Id);
+                    Assert.LessOrEqual(Mathf.Abs(w.z), SuburbsLayout.Half - 2f, s.Id);
+                }
+            }
+        }
+
         [TestCase(SuburbsZone.Entrance, 0)]
         [TestCase(SuburbsZone.LindenAllee, 1)]
         [TestCase(SuburbsZone.Park, 1)]

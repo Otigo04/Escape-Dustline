@@ -19,7 +19,11 @@ namespace Dustline.Raid
             foreach (SuburbsLayout.Extraction e in SuburbsLayout.Extractions)
                 Check(report, start.position, "extraction " + e.Id, e.Position);
             foreach (SuburbsLayout.Squad s in SuburbsLayout.Squads)
+            {
                 Check(report, start.position, "squad " + s.Id, s.Position);
+                for (int i = 0; i < s.Waypoints.Length; i++)
+                    Check(report, start.position, $"squad {s.Id} waypoint {i}", s.Waypoints[i]);
+            }
             foreach (SuburbsLayout.ContainerSpot c in SuburbsLayout.Containers)
                 Check(report, start.position, $"container {c.Model} at {c.X},{c.Z}", new Vector3(c.X, 0f, c.Z));
 

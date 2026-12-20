@@ -7,8 +7,10 @@ using UnityEngine;
 namespace Dustline.Enemies
 {
     // Ranged enemy (GDD type 1): keeps its distance and shoots. The shot is telegraphed by a short windup, so the
-    // dodge can be timed. Idle until the player comes close or the enemy gets hurt, then it stays engaged.
-    // With a NavMesh in the scene it walks around walls and waits for a clear line before it shoots.
+    // dodge can be timed. With a NavMesh in the scene it walks around walls and waits for a clear line before it shoots.
+    // On its own (Valeria) it stands idle until the player comes close or it gets hurt, then it stays engaged.
+    // In a squad (SquadBrain) an EnemyMind decides instead: guard, camp or patrol, go where the squad heard something,
+    // fight, search where the player was last seen, and go back.
     [RequireComponent(typeof(CharacterController))]
     [RequireComponent(typeof(Health))]
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -50,6 +52,47 @@ namespace Dustline.Enemies
         bool lineOpen = true;
         static readonly RaycastHit[] lineHits = new RaycastHit[8];
 
+        // Set by Tag-Nacht part 2 (DayNightCycle): how far enemies see, as a factor on the detection range.
+        public static System.Func<float> DetectionScale = () => 1f;
+
+        // Fires for enemies created while the raid runs (reinforcements), once they are fully set up.
+        // Enemies placed in the scene are not announced.
+        public static event System.Action<RangedEnemy> Spawned;
+
+        public static void AnnounceSpawned(RangedEnemy enemy) => Spawned?.Invoke(enemy);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            DetectionScale = () => 1f;
+            Spawned = null;
+            active.Clear();
+        }
+
+        // The distance at which this enemy notices the player, used for every "do I see the player" decision.
+        public float EffectiveDetectionRange() => definition != null ? definition.DetectionRange * Mathf.Max(0f, DetectionScale()) : 0f;
+
+        EnemyMind mind;
+        bool wasHit;
+        float lookYaw;
+        float nextLookTurn;
+        // how long this enemy has wanted to walk without getting anywhere (squad mates or a car in the way)
+        float stuckFor;
+
+        // every enemy in the raid, to keep some room between squad mates
+        static readonly System.Collections.Generic.List<RangedEnemy> active = new System.Collections.Generic.List<RangedEnemy>();
+        const float Personal = 1.2f;
+        const float StuckSeconds = 2f;
+
+        // Puts this enemy under the orders of a squad (SquadBrain). Without it the enemy acts on its own as before.
+        public void JoinSquad(EnemyMind squadMind)
+        {
+            mind = squadMind;
+            lookYaw = transform.eulerAngles.y;
+        }
+
+        public EnemyMind Mind => mind;
+
         public bool IsEngaged => engaged;
         public EnemyDefinition Definition => definition;
         public Health Health => health;
@@ -71,12 +114,14 @@ namespace Dustline.Enemies
         {
             health.Damaged += OnDamaged;
             health.Died += OnDied;
+            active.Add(this);
         }
 
         void OnDisable()
         {
             health.Damaged -= OnDamaged;
             health.Died -= OnDied;
+            active.Remove(this);
         }
 
         void Update()
@@ -92,6 +137,9 @@ namespace Dustline.Enemies
 
             Vector3 desired = Vector3.zero;
 
+            if (mind != null)
+                Think();
+
             if (target != null && !target.IsDead)
             {
                 Vector3 offset = target.transform.position - transform.position;
@@ -100,7 +148,7 @@ namespace Dustline.Enemies
 
                 // only what the player can see may notice, shoot or throw
                 bool seen = IsOnScreen(Camera.main, transform.position);
-                if (!engaged && seen && distance <= definition.DetectionRange)
+                if (mind == null && !engaged && seen && distance <= EffectiveDetectionRange())
                     engaged = true;
 
                 // the first grenade comes a little after the fight starts
@@ -143,7 +191,98 @@ namespace Dustline.Enemies
                 burstLeft = 0;
             }
 
+            if (mind != null && !engaged)
+            {
+                windingUp = false;
+                throwing = false;
+                burstLeft = 0;
+                desired = FollowMind();
+            }
+
             Move(desired);
+        }
+
+        // What the squad member noticed this frame goes to its mind; the mind's fight state is this enemy's engaged.
+        void Think()
+        {
+            var sense = new MindSense { Time = Time.time, Position = transform.position, WasHit = wasHit, Blocked = stuckFor >= StuckSeconds };
+            wasHit = false;
+            if (sense.Blocked)
+                stuckFor = 0f;
+            if (target != null && !target.IsDead)
+            {
+                sense.PlayerPosition = target.transform.position;
+                Vector3 offset = target.transform.position - transform.position;
+                offset.y = 0f;
+                sense.SeesPlayer = IsOnScreen(Camera.main, transform.position) && offset.magnitude <= EffectiveDetectionRange()
+                                   && (!navigator.HasPath || HasClearShot());
+            }
+
+            mind.Tick(sense);
+            engaged = mind.State == MindState.Engaged;
+        }
+
+        // Walking for routine, alarm, search and the way back: slow on a round, quick to an alarm.
+        Vector3 FollowMind()
+        {
+            if (!mind.HasDestination)
+            {
+                stuckFor = 0f;
+                LookAround();
+                return Vector3.zero;
+            }
+
+            Vector3 walk = navigator.Direction(transform.position, mind.Destination, Time.time);
+            if (walk == Vector3.zero)
+                return Vector3.zero;
+
+            walk = (walk + KeepRoom()).normalized;
+            FaceTowards(walk);
+            lookYaw = transform.eulerAngles.y;
+
+            // wanted to walk last frame but hardly moved: count up, the mind takes a long block as "arrived"
+            Vector3 moved = controller.velocity;
+            moved.y = 0f;
+            stuckFor = moved.sqrMagnitude < 0.04f ? stuckFor + Time.deltaTime : 0f;
+
+            float pace = mind.State == MindState.Alerted ? 0.9f : mind.State == MindState.Search ? 0.65f : 0.45f;
+            return walk * definition.MoveSpeed * pace;
+        }
+
+        // A push away from enemies standing closer than an arm's length, so a squad does not jam in a doorway.
+        Vector3 KeepRoom()
+        {
+            Vector3 push = Vector3.zero;
+            Vector3 here = transform.position;
+            foreach (RangedEnemy other in active)
+            {
+                if (other == this || other.health.IsDead)
+                    continue;
+                Vector3 away = here - other.transform.position;
+                away.y = 0f;
+                float distance = away.magnitude;
+                if (distance > 0.01f && distance < Personal)
+                    push += away / distance * (Personal - distance);
+            }
+
+            return push * 1.5f;
+        }
+
+        // A guard turns its head now and then, a searcher looks around more often; by the fire nobody moves.
+        void LookAround()
+        {
+            bool searching = mind.State == MindState.Search;
+            if (mind.Routine == SquadRoutine.Camp && !searching)
+                return;
+
+            if (Time.time >= nextLookTurn)
+            {
+                lookYaw += Random.Range(-1f, 1f) * (searching ? 110f : 60f);
+                nextLookTurn = Time.time + (searching ? Random.Range(1f, 2f) : Random.Range(3f, 6f));
+            }
+
+            Quaternion wanted = Quaternion.Euler(0f, lookYaw, 0f);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, wanted, definition.TurnSpeed * 0.35f * Time.deltaTime);
         }
 
         // True if the position is inside the picture of this camera, a little away from the edge. Without a camera: true.
@@ -307,6 +446,7 @@ namespace Dustline.Enemies
 
             Projectile.Spawn(weapon, Team.Enemy, origin, direction, gameObject);
             CombatFx.Muzzle(origin, direction, Team.Enemy, weapon);
+            NoiseBus.Emit(transform.position, NoiseBus.EnemyShot);
         }
 
         Health FindPlayer()
@@ -332,7 +472,11 @@ namespace Dustline.Enemies
             return best;
         }
 
-        void OnDamaged(Health source, DamageInfo info) => engaged = true;
+        void OnDamaged(Health source, DamageInfo info)
+        {
+            engaged = true;
+            wasHit = true;
+        }
 
         void OnDied(Health source)
         {

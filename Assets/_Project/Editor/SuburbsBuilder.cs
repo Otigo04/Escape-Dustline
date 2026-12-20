@@ -313,6 +313,7 @@ namespace Dustline.EditorTools
             {
                 int total = squad.Members.Sum(m => m.Count);
                 int index = 0;
+                var squadMembers = new System.Collections.Generic.List<Enemies.RangedEnemy>();
                 foreach (SuburbsLayout.Member member in squad.Members)
                 {
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyFolder}/{member.Prefab}.prefab");
@@ -329,8 +330,15 @@ namespace Dustline.EditorTools
                         instance.transform.rotation = Quaternion.Euler(0f, 210f, 0f);
                         if (look != null && instance.GetComponent<Characters.EnemyAvatar>() == null)
                             EditorUtility.CopySerialized(look, instance.AddComponent<Characters.EnemyAvatar>());
+                        squadMembers.Add(instance.GetComponent<Enemies.RangedEnemy>());
                     }
                 }
+
+                // the squad's brain: routine, round and alarms (EnemyMind, SquadBrain)
+                var brain = new GameObject("Squad " + squad.Id);
+                brain.transform.SetParent(group.transform, false);
+                brain.transform.position = squad.Position;
+                brain.AddComponent<Enemies.SquadBrain>().Setup(squad.Routine, squad.Waypoints, squadMembers.ToArray());
             }
 
             if (keep != null)

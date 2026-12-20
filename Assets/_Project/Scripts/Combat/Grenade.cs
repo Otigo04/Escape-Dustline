@@ -103,6 +103,7 @@ namespace Dustline.Combat
         {
             Vector3 centre = to;
             centre.y = 0.3f;
+            NoiseBus.Emit(to, NoiseBus.Explosion);
             foreach (Health health in new List<Health>(Health.Active))
             {
                 if (health == null || health.IsDead || health.Team == team)

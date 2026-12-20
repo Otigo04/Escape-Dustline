@@ -1,3 +1,4 @@
+using Dustline.Enemies;
 using UnityEngine;
 
 namespace Dustline.Raid
@@ -246,6 +247,26 @@ namespace Dustline.Raid
                 Boss = boss;
                 Members = members;
             }
+
+            // what the squad does at its post (EnemyMind): guard by default
+            public SquadRoutine Routine { get; private set; } = SquadRoutine.Guard;
+            public Vector3[] Waypoints { get; private set; } = new Vector3[0];
+
+            public Squad Camp()
+            {
+                Routine = SquadRoutine.Camp;
+                return this;
+            }
+
+            // walks the points (x, z pairs) in a loop
+            public Squad Patrol(params float[] xz)
+            {
+                Routine = SquadRoutine.Patrol;
+                Waypoints = new Vector3[xz.Length / 2];
+                for (int i = 0; i < Waypoints.Length; i++)
+                    Waypoints[i] = new Vector3(xz[i * 2], 0f, xz[i * 2 + 1]);
+                return this;
+            }
         }
 
         public readonly struct ContainerSpot
@@ -366,13 +387,15 @@ namespace Dustline.Raid
 
         public static readonly Squad[] Squads =
         {
-            new Squad("entrance", SuburbsZone.Entrance, -48f, -60f, false, new Member(Scavenger, 2)),
-            new Squad("allee_west", Allee, -30f, -36f, false, new Member(Raider, 2)),
+            // by the fire at the way in and on the main road, on guard in the church, the market and behind the gate,
+            // on a round along the Linden Allee, through the park and around the schoolyard
+            new Squad("entrance", SuburbsZone.Entrance, -48f, -60f, false, new Member(Scavenger, 2)).Camp(),
+            new Squad("allee_west", Allee, -30f, -36f, false, new Member(Raider, 2)).Camp(),
             new Squad("church", Allee, -22f, -8f, false, new Member(Scavenger, 2)),
-            new Squad("allee_east", Allee, 36f, -14f, false, new Member(Raider, 2)),
-            new Squad("park", SuburbsZone.Park, -40f, 18f, false, new Member(Raider, 1), new Member(Scavenger, 1)),
+            new Squad("allee_east", Allee, 36f, -14f, false, new Member(Raider, 2)).Patrol(22f, -14f, 44f, -14f, 58f, -11f),
+            new Squad("park", SuburbsZone.Park, -40f, 18f, false, new Member(Raider, 1), new Member(Scavenger, 1)).Patrol(-26f, 8f, -46f, 14f, -56f, 22f, -36f, 18f),
             new Squad("market", SuburbsZone.Supermarket, 24f, 18f, false, new Member(Raider, 3)),
-            new Squad("school", SuburbsZone.School, 60f, 14f, false, new Member(Raider, 3)),
+            new Squad("school", SuburbsZone.School, 60f, 14f, false, new Member(Raider, 3)).Patrol(57f, 6f, 63f, 8f, 63f, 18f, 57f, 18f),
             new Squad("boss", SuburbsZone.SunsetHeights, 24f, 61f, true, new Member(BossPrefab, 1), new Member(Raider, 2)),
         };
 

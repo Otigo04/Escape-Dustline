@@ -128,8 +128,14 @@ namespace Dustline.Raid
                 if (Near(p, e.Position, clear))
                     return false;
             foreach (var s in SuburbsLayout.Squads)
+            {
                 if (Near(p, s.Position, clear))
                     return false;
+                // nothing on a patrol's round, it would walk into it forever
+                foreach (Vector3 w in s.Waypoints)
+                    if (Near(p, w, clear + 1f))
+                        return false;
+            }
             foreach (var c in SuburbsLayout.Containers)
                 if (Near(p, new Vector3(c.X, 0f, c.Z), clear))
                     return false;
