@@ -22,6 +22,16 @@ namespace Dustline.Raid
 
         public float Hour => clock.Hour;
 
+        // 0 by day, 1 at full night. Computed from the clock, so it is valid from Awake on.
+        public float Darkness => SkyKeyframes.Evaluate(clock.Hour).Darkness;
+        public bool LightsOn => NightLights.On(Darkness);
+
+        // Darkness of the running raid; 0 where there is no cycle (camp, boot).
+        public static float CurrentDarkness => Instance != null ? Instance.Darkness : 0f;
+
+        // Fires about once per game minute with the new darkness (lamps, fire lights, night glow listen to it).
+        public static event System.Action<float> DarknessChanged;
+
         TimeOfDay clock;
         Light sun;
         ColorAdjustments color;
@@ -141,6 +151,8 @@ namespace Dustline.Raid
                 color.postExposure.value = s.Exposure;
             if (balance != null)
                 balance.temperature.value = s.Temperature;
+
+            DarknessChanged?.Invoke(s.Darkness);
         }
     }
 }
