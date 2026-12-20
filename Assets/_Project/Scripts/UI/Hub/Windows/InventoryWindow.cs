@@ -16,7 +16,9 @@ namespace Dustline.UI
         const float MaxCell = 190f;
         const float DefaultCell = 92f;
         const float HeadHeight = 66f;
-        const float DetailMin = 124f;    // the box under the backpack: hint, or the chosen item with its buttons
+        // The box under the backpack: hint, or the chosen item with its buttons. Always this tall (with its 10 px margin),
+        // whatever it shows, so picking an item never changes the height of the page and with it the size of the cells.
+        const float DetailMin = 160f;
         const float GearFoot = 40f;      // the armor line under the worn gear
         const float ColumnGaps = 24f;
         const float PerColumn = 22f;     // margins around each column
@@ -146,6 +148,7 @@ namespace Dustline.UI
             left.Add(backpackScroll);
 
             detail = UiKit.Div("gv-detail");
+            detail.style.height = DetailMin - 10f;
             left.Add(detail);
             columns.Add(left);
 
