@@ -3,6 +3,19 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., Mac: Tungelheim Suburbs, Dorf und Baukasten (Meilenstein 2)
+
+- Map auf 160 x 160 m vergrößert und als Dorf angelegt: gekrümmte Straßen, Dorfplatz mit Kirche, Brunnen, Kneipe und Bäckerei, 14 Häuser auf Grundstücken (zur Straße gedreht), Park mit Teich, Supermarkt mit Parkplatz, Schule mit Turnhalle, Villen hinter dem Tor, Feld mit Scheune, Schrebergärten, Bahndamm, Waldrand. Spezifikation `docs/superpowers/specs/2026-12-20-suburbs-village-design.md`, Plan `docs/superpowers/plans/2026-12-20-suburbs-village.md`. Branch `suburbs-greybox`, **nicht gepusht**.
+- Daten: `SuburbsLayout` (Grundstücke, Landmarks, Straßen, Flächen), `SuburbsKit` (Modellnamen und Maße), `SuburbsDressing` (Seed 1312: rund 790 Zäune, Hecken, Bäume, Autos, Laternen, Bänke, Spielplatz, Schuppen, Feuertonnen, Straßensperren; nie auf Straßen, vor Türen oder an Containern, Ausgängen und Trupps).
+- Blender: `tools/blender/make_suburbs_kit.py` (3 Haustypen x 4 Farbsets, 12 Landmarks) und `make_suburbs_props.py` (25 Props, Katze, Hund, Krähe), je Teil eine FBX in `Art/Models/Suburbs/`. In Blender per `exec(open(pfad).read())`, danach `asset refresh` und `Dustline > Build Suburbs (Greybox)`. Fehlt ein Modell, setzt der Builder eine Greybox-Box ein.
+- Builder in Teilen: `SuburbsGeometry` (Boden, Straßen, Blocker, Wald), `SuburbsKitPlacer` (FBX, `COL_` → Collider), `SuburbsChunkMerger` (niedriger Kleinkram pro 16-m-Chunk und Material verschmolzen; hohe Teile wie Bäume bleiben einzeln, damit der `OcclusionFader` sie einzeln ausblendet; der Fader überspringt `Chunk `-Objekte).
+- Leben (`SuburbsLife`): Rauch aus jedem dritten Schornstein, flackernde Laternen, Feuertonnen, wehende Wäsche, Laub und Staub, Krähen fliegen bei weniger als 6 m auf, Katzen und Hunde streunen. Nur was im Bild ist, wird bewegt. Im Play Mode gesehen: Hund, Laub, Rauch, 18 Krähen (fliegen auf), 7 Katzen, 4 Hunde.
+- Laufzeiten vom Start (NavMesh, 4 m/s): Bus Hall 113 m ≈ 28 s, Drain Outlet 185 m ≈ 46 s, Rail Crossing 227 m ≈ 57 s. Ein Test hält sie in ihren Fenstern.
+- EditMode-Tests 343/343 grün (inklusive der Tag-Nacht-Tests aus der anderen Session).
+- **Offen, Performance (Meilenstein 5):** Stichprobe im Editor 340 bis 820 Draw Calls, 57 bis 64 SetPass, 53k bis 208k Dreiecke. Ziel war unter etwa 150 Draw Calls. Ursachen: viele Materialien pro Haus (jede FBX bringt eigene mit), einzeln stehende Bäume, Schatten. Am Gerät nicht gemessen.
+- Nicht geprüft: Valeria nach diesen Änderungen (nur `OcclusionFader` und `CampLife` wurden angefasst, `CampLife` mit gleichen Werten), echte Touch-Eingabe, Gegner in den neuen Häusern.
+- Nächste Meilensteine: 3 Innenräume mit Cutaway (Wände heißen `Wall_Front/Back/Left/Right`, Dächer `Deco_Roof*`), 4 Inhalt und Block Captain, 5 Performance.
+
 ## Stand 20.12., Mac: Tungelheim Suburbs, Greybox (Meilenstein 1)
 
 - Neue Map `Raid_Suburbs.unity`, 110 x 110 m, in der Raid-Auswahl spielbar. Spezifikation: `docs/superpowers/specs/2026-12-19-suburbs-map-design.md`, Plan: `docs/superpowers/plans/2026-12-19-suburbs-greybox.md`. Branch `suburbs-greybox`, **nicht gepusht**. EditMode-Tests 298/298.
