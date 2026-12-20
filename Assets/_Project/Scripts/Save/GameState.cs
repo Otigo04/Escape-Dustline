@@ -256,15 +256,24 @@ namespace Dustline.Save
             return notStored;
         }
 
+        // The one place that prices a sale: base value of up to count pieces from storage, with the renown bonus (once).
+        public int SalePrice(ItemDefinition item, int count)
+        {
+            if (item == null || count <= 0)
+                return 0;
+
+            long coins = Renown.ApplySellBonus((long)Math.Min(count, Storage.CountOf(item)) * item.SellValue);
+            return (int)Math.Min(coins, int.MaxValue);
+        }
+
         // Sells up to count pieces from storage. Returns the coins that were paid.
         public int SellFromStorage(ItemDefinition item, int count)
         {
             if (item == null || count <= 0)
                 return 0;
 
-            int sold = Storage.Remove(item, count);
-            long coins = Renown.ApplySellBonus((long)sold * item.SellValue);
-            int paid = (int)Math.Min(coins, int.MaxValue);
+            int paid = SalePrice(item, count);
+            Storage.Remove(item, count);
             Wallet.Add(Currency.Coins, paid);
             return paid;
         }

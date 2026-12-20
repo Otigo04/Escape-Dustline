@@ -2,6 +2,7 @@ using Dustline.Economy;
 using Dustline.Loot;
 using Dustline.Save;
 using Dustline.Trading;
+using Dustline.UI;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -117,6 +118,30 @@ namespace Dustline.Tests
             Assert.AreEqual(0, state.Storage.CountOf(watch));
             Assert.AreEqual(1, state.Storage.CountOf(pistol));
             Assert.AreEqual(3, state.Storage.CountOf(bandage));
+        }
+
+        [Test]
+        public void Renown_RaisesEverySalePrice_Once()
+        {
+            state.Renown.Restore(10, 0, 0);   // +3 %
+            Dealer scrapper = Dealers.For("scrap_dealer");
+            Assert.AreEqual(92, state.SalePrice(watch, 1), "90 + 3 %");
+            Assert.AreEqual(30, state.SalePrice(scrap, 10), "small sums round down to the base price");
+            Assert.AreEqual("+3 % Renown", TradeView.SellHint(state, scrap, 1));
+
+            int expected = state.SalePrice(scrap, 10) + state.SalePrice(watch, 1);
+            Assert.AreEqual(expected, Dealers.ValueOfAll(state, scrapper));
+            int before = state.Wallet.Coins;
+            Assert.AreEqual(expected, Dealers.SellAll(state, scrapper));
+            Assert.AreEqual(before + expected, state.Wallet.Coins);
+        }
+
+        [Test]
+        public void NoRenown_NoHint_AndBasePrice()
+        {
+            Assert.AreEqual(30, state.SalePrice(scrap, 10));
+            Assert.IsNull(TradeView.SellHint(state, scrap, 1));
+            Assert.AreEqual(30, state.SalePrice(scrap, 100), "never more than owned");
         }
 
         [Test]

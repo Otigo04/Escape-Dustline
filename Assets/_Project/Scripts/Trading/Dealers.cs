@@ -85,9 +85,10 @@ namespace Dustline.Trading
         public static int SellAll(GameState state, Dealer dealer)
         {
             int total = 0;
+            var sold = new System.Collections.Generic.HashSet<ItemDefinition>();
             foreach (ItemStack stack in state.Storage.Snapshot())
-                if (Accepts(dealer, stack.Item))
-                    total += state.SellFromStorage(stack.Item, stack.Count);
+                if (Accepts(dealer, stack.Item) && sold.Add(stack.Item))
+                    total += state.SellFromStorage(stack.Item, int.MaxValue);
             return total;
         }
 
@@ -95,9 +96,10 @@ namespace Dustline.Trading
         public static int ValueOfAll(GameState state, Dealer dealer)
         {
             long total = 0;
+            var counted = new System.Collections.Generic.HashSet<ItemDefinition>();
             foreach (ItemStack stack in state.Storage.Snapshot())
-                if (Accepts(dealer, stack.Item))
-                    total += (long)stack.Item.SellValue * stack.Count;
+                if (Accepts(dealer, stack.Item) && counted.Add(stack.Item))
+                    total += state.SalePrice(stack.Item, int.MaxValue);
             return (int)Math.Min(total, int.MaxValue);
         }
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Dustline.Crafting;
 using Dustline.Economy;
 using Dustline.Loot;
+using Dustline.Save;
 using Dustline.Trading;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -162,7 +163,7 @@ namespace Dustline.UI
                 ItemDefinition picked = item;
                 var tile = Tile(item, "x" + owned[item], selectedSale == item, false);
                 tile.name = "sale-" + item.Id;
-                tile.Add(WindowParts.Price(item.SellValue));
+                tile.Add(WindowParts.Price(ctx.State.SalePrice(item, 1)));
                 tile.RegisterCallback<ClickEvent>(e =>
                 {
                     selectedSale = picked;
@@ -189,7 +190,10 @@ namespace Dustline.UI
                 quantity = Mathf.Clamp(quantity, 1, have);
                 Details(side, selectedSale, have);
                 side.Add(UiKit.Text("You get", "trade-label"));
-                side.Add(WindowParts.Price(selectedSale.SellValue * quantity));
+                side.Add(WindowParts.Price(ctx.State.SalePrice(selectedSale, quantity)));
+                string hint = SellHint(ctx.State, selectedSale, quantity);
+                if (!string.IsNullOrEmpty(hint))
+                    side.Add(UiKit.Text(hint, "gv-hint"));
                 side.Add(Stepper(ctx, have));
                 var sell = UiKit.Btn("Sell", () =>
                 {
@@ -215,6 +219,13 @@ namespace Dustline.UI
 
             root.Add(side);
             body.Add(root);
+        }
+
+        // "+0.9 % Renown" when the camp's renown raises the price.
+        public static string SellHint(GameState state, ItemDefinition item, int count)
+        {
+            int permille = state.Renown.SellBonus;
+            return permille > 0 ? $"+{permille / 10f:0.#} % Renown" : null;
         }
 
         static void Paid(HubContext ctx, int coins)
