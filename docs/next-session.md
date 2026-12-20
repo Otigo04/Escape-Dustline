@@ -16,6 +16,17 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - Der Tag-Anker-Test pinnt die Keyframe-Werte an die `SceneLook`-Zahlen als Literale. Ändert jemand `SceneLook.cs`, muss `SkyKeyframes.Day` von Hand nachgezogen werden.
 - **Offen:** Teil 2 (Taschenlampe, Laternen und Feuertonnen nachts, dunklere Nacht) und Teil 3 (stärkere Gegner, besserer Loot, XP-Aufschlag bei Nacht) brauchen je einen eigenen Spec. Keine Uhr im HUD.
 
+## Stand 20.12., Mac: Tungelheim Suburbs, Inhalt und Gegnerleben (Meilenstein 4)
+
+- Spec `docs/superpowers/specs/2026-12-20-suburbs-content-design.md`, Plan `docs/superpowers/plans/2026-12-20-suburbs-content.md`. EditMode-Tests 418/418 (inklusive der Tag-Nacht-Tests). Nicht gepusht.
+- Beute nach Zone: Kisten bekommen Bonus-Items aus `Loot_Tier1` bis `Loot_Tier3` (`SuburbsLayout.LootTier`: Ortseingang 0, Altdorf und Park 1, Supermarkt und Schule 2, Sunset Heights 3). Neuer Menüpunkt `Dustline > Build Suburbs Content` baut Stufen-Tabellen und Captain. **Achtung:** `Dustline > Build Combat Content` setzt Preise, Rezepte und Händler-Bestand auf seine alten Startwerte zurück, nur gezielt benutzen.
+- Block Captain (`Enemy_Captain`): 650 Lebenspunkte, Sturmgewehr mit 3er-Salven, Granaten, Mütze und Brille, Leiche mit 1 bis 2 Items ab Epic. Zwei Raider bewachen ihn.
+- Gegnerleben (Schicht 1 der Lebendig-Spec): `EnemyMind` (Routine, Alarm, Kampf, Suche 8 s, Rückkehr), `SquadBrain` pro Trupp, `NoiseBus` (Spielerschuss 22 m, Gegnerschuss 14 m, Explosion 28 m). Routinen: Lager am Feuer (Ortseingang, Allee West), Wache (Kirche, Supermarkt, Boss), Patrouille (Linden Allee, Park, Schulhof). Gegner halten Abstand zueinander; wer blockiert ist, gilt als angekommen. Valeria ohne Trupps unverändert.
+- Im Play Mode gesehen: Patrouille läuft die Runde mit Pausen, ein Schuss holt den Supermarkt-Trupp, der sucht und kehrt zurück; Kampf, dann Spieler weg: Nachsetzen, Suche, Rückkehr.
+- Balance: Raider-MP 4 statt 5 Schaden pro Kugel (drei Raider brauchen rechnerisch 5,5 s für 100 Lebenspunkte). Gilt auch in Valeria.
+- Haken für Tag-Nacht Teil 2: `RangedEnemy.DetectionScale`, `RangedEnemy.Spawned`. Laternen und Feuertonnen in den Suburbs leuchten nur nachts (`NightLights.On`).
+- Offen: echtes Durchspielen mit Touch, Spielgefühl der Gegner (Abstände, Tempo), ob die Captain-Beute zu großzügig ist.
+
 ## Stand 20.12., Mac: Tungelheim Suburbs, Innenräume und Cutaway (Meilenstein 3)
 
 - Spec `docs/superpowers/specs/2026-12-20-suburbs-interiors-design.md`, Plan `docs/superpowers/plans/2026-12-20-suburbs-interiors.md`. Branch `suburbs-greybox`, **nicht gepusht**. EditMode-Tests 359/359.
