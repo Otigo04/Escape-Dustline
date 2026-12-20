@@ -5,9 +5,11 @@ using UnityEngine.SceneManagement;
 
 namespace Dustline.Raid
 {
-    // Runs the time of day in a raid: ticks the clock and writes the matching look into the sun, the ambient light and
-    // the "Scene Look Volume". Created automatically whenever a scene with a RaidManager has loaded, so the camp
-    // and the boot scene are untouched. Writes every update after SceneLook's one-time setup, so it always wins.
+    // Runs the time of day in a raid: ticks the clock and writes the sun and ambient light about once per game minute.
+    // It also writes exposure and white balance into the "Scene Look Volume" if that exists. In the normal Boot, Camp,
+    // Raid flow it does not (SceneLook only runs for the first scene), so those two writes do nothing; when it does exist
+    // (a raid opened as the first scene) the cycle's writes win over SceneLook's one-time values. Created automatically
+    // whenever a scene with a RaidManager has loaded, so the camp and the boot scene are untouched.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class DayNightCycle : MonoBehaviour
     {

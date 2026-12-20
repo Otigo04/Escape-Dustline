@@ -13,7 +13,8 @@ namespace Dustline.Raid
         public Color AmbientSky;
         public Color AmbientEquator;
         public Color AmbientGround;
-        // absolute values for the ColorAdjustments and WhiteBalance overrides of "Scene Look Volume"
+        // absolute values for the ColorAdjustments and WhiteBalance overrides of "Scene Look Volume"; these only take
+        // effect when that volume exists (not in the normal raid flow), so they are not tuned
         public float Exposure;
         public float Temperature;
 
