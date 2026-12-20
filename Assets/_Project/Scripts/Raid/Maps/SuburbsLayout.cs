@@ -29,6 +29,8 @@ namespace Dustline.Raid
 
         public const string Scavenger = "Enemy_Ranged";
         public const string Raider = "Enemy_Raider";
+        public const string Rifleman = "Enemy_Rifleman";
+        public const string Shotgunner = "Enemy_Shotgunner";
         // the Block Captain, built by Dustline > Build Suburbs Content
         public const string BossPrefab = "Enemy_Captain";
 
@@ -349,12 +351,13 @@ namespace Dustline.Raid
 
         public static readonly Road[] Roads =
         {
-            new Road("main", RoadKind.Street, 7f, -80f, -64f, -58f, -58f, -36f, -44f, -18f, -28f, -12f, -16f),
-            new Road("allee", RoadKind.Street, 7f, 12f, -12f, 32f, -16f, 52f, -12f, 80f, -8f),
+            new Road("main", RoadKind.Street, 7f, -100f, -69.4f, -80f, -64f, -58f, -58f, -36f, -44f, -18f, -28f, -12f, -16f),
+            new Road("allee", RoadKind.Street, 7f, 12f, -12f, 32f, -16f, 52f, -12f, 80f, -8f, 100f, -5.2f),
             new Road("market", RoadKind.Street, 6f, 4f, 0f, 8f, 12f, 12f, 20f, 6f, 30f, 4f, 44f, 10f, 52f, 10f, 62f),
             new Road("school", RoadKind.Street, 6f, 52f, -12f, 56f, 2f, 60f, 12f),
-            new Road("heights", RoadKind.Street, 6f, -62f, 60f, -20f, 59f, 10f, 60f, 40f, 60f, 68f, 62f),
-            new Road("park", RoadKind.Path, 3f, -12f, 0f, -28f, 8f, -46f, 14f, -60f, 24f),
+            // roads at the edge run on into the forest, so no end shows; the park path ends at the water tower
+            new Road("heights", RoadKind.Street, 6f, -100f, 60f, -80f, 60f, -62f, 60f, -20f, 59f, 10f, 60f, 40f, 60f, 68f, 62f, 80f, 64f, 100f, 67.3f),
+            new Road("park", RoadKind.Path, 3f, -12f, 0f, -28f, 8f, -46f, 14f, -60f, 24f, -71f, 31f, -74f, 43f),
             new Road("field", RoadKind.Path, 4f, -50f, -53f, -40f, -68f, -14f, -66f, 10f, -70f, 40f, -74f),
         };
 
@@ -390,13 +393,13 @@ namespace Dustline.Raid
             // by the fire at the way in and on the main road, on guard in the church, the market and behind the gate,
             // on a round along the Linden Allee, through the park and around the schoolyard
             new Squad("entrance", SuburbsZone.Entrance, -48f, -60f, false, new Member(Scavenger, 2)).Camp(),
-            new Squad("allee_west", Allee, -30f, -36f, false, new Member(Raider, 2)).Camp(),
+            new Squad("allee_west", Allee, -30f, -36f, false, new Member(Raider, 1), new Member(Shotgunner, 1)).Camp(),
             new Squad("church", Allee, -22f, -8f, false, new Member(Scavenger, 2)),
-            new Squad("allee_east", Allee, 36f, -14f, false, new Member(Raider, 2)).Patrol(22f, -14f, 44f, -14f, 58f, -11f),
-            new Squad("park", SuburbsZone.Park, -40f, 18f, false, new Member(Raider, 1), new Member(Scavenger, 1)).Patrol(-26f, 8f, -46f, 14f, -56f, 22f, -36f, 18f),
-            new Squad("market", SuburbsZone.Supermarket, 24f, 18f, false, new Member(Raider, 3)),
-            new Squad("school", SuburbsZone.School, 60f, 14f, false, new Member(Raider, 3)).Patrol(57f, 6f, 63f, 8f, 63f, 18f, 57f, 18f),
-            new Squad("boss", SuburbsZone.SunsetHeights, 24f, 61f, true, new Member(BossPrefab, 1), new Member(Raider, 2)),
+            new Squad("allee_east", Allee, 36f, -14f, false, new Member(Raider, 1), new Member(Rifleman, 1)).Patrol(22f, -14f, 44f, -14f, 58f, -11f),
+            new Squad("park", SuburbsZone.Park, -40f, 18f, false, new Member(Rifleman, 1), new Member(Scavenger, 1)).Patrol(-26f, 8f, -46f, 14f, -56f, 22f, -36f, 18f),
+            new Squad("market", SuburbsZone.Supermarket, 24f, 18f, false, new Member(Raider, 1), new Member(Shotgunner, 1), new Member(Rifleman, 1)),
+            new Squad("school", SuburbsZone.School, 60f, 14f, false, new Member(Raider, 2), new Member(Rifleman, 1)).Patrol(57f, 6f, 63f, 8f, 63f, 18f, 57f, 18f),
+            new Squad("boss", SuburbsZone.SunsetHeights, 24f, 61f, true, new Member(BossPrefab, 1), new Member(Raider, 1), new Member(Shotgunner, 1)),
         };
 
         public static readonly ContainerSpot[] Containers =

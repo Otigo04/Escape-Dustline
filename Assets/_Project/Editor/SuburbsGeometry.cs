@@ -33,8 +33,10 @@ namespace Dustline.EditorTools
             foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
                 Quad(level, "Ground Garden " + plot.Id, plot.Area, 0.006f, Material("Ground_Garden", new Color(0.47f, 0.55f, 0.28f)));
 
+            // the square, the parking lots and the schoolyard lie on top of the roads: a road that ends on them ends
+            // under their clean edge instead of with a slanted cut
             foreach (SuburbsLayout.Patch patch in SuburbsLayout.Patches)
-                Quad(level, "Ground " + patch.Id, patch.Area, 0.008f, PatchMaterial(patch.Kind));
+                Quad(level, "Ground " + patch.Id, patch.Area, 0.02f, PatchMaterial(patch.Kind));
 
             foreach (SuburbsLayout.Road road in SuburbsLayout.Roads)
             {
@@ -113,7 +115,8 @@ namespace Dustline.EditorTools
                 }
                 else if (b.Id == "rail_embankment")
                 {
-                    Slab(level, b.Id, r.center.x, r.center.y, r.width, r.height, 1.4f, Material("Greybox_Gravel", new Color(0.5f, 0.47f, 0.42f)));
+                    Slab(level, b.Id, r.center.x, r.center.y, r.width, r.height, 1.4f, Material("Ground_Gravel", new Color(0.46f, 0.42f, 0.37f)));
+                    RailTrack(level, r, 1.4f);
                 }
                 else
                 {
@@ -123,6 +126,47 @@ namespace Dustline.EditorTools
                         slab.GetComponent<Renderer>().enabled = false;
                 }
             }
+        }
+
+        // two rails on sleepers along the top of the embankment, out into the forest on both sides
+        static void RailTrack(Transform level, Rect bank, float top)
+        {
+            var track = new GameObject("Rail Track").transform;
+            track.SetParent(level, false);
+            Material steel = Material("Ground_Rail", new Color(0.33f, 0.32f, 0.31f));
+            Material wood = Material("Ground_Sleeper", new Color(0.36f, 0.27f, 0.2f));
+            float z = bank.center.y, from = bank.xMin - 20f, to = bank.xMax + 40f;
+            foreach (float side in new[] { -0.72f, 0.72f })
+                Deco(track, "Rail", new Vector3((from + to) * 0.5f, top + 0.16f, z + side), new Vector3(to - from, 0.12f, 0.1f), steel);
+
+            // the sleepers as one mesh, not a hundred cubes
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Mesh unit = cube.GetComponent<MeshFilter>().sharedMesh;
+            Object.DestroyImmediate(cube);
+            var parts = new System.Collections.Generic.List<CombineInstance>();
+            for (float x = from; x <= to; x += 1.6f)
+                parts.Add(new CombineInstance { mesh = unit, transform = Matrix4x4.TRS(new Vector3(x, top + 0.05f, z), Quaternion.identity, new Vector3(0.3f, 0.1f, 2.2f)) });
+            var sleepers = new Mesh { name = "Ground Sleepers", indexFormat = IndexFormat.UInt32 };
+            sleepers.CombineMeshes(parts.ToArray(), true, true);
+            SuburbsAssetStore.Add(groundStore, sleepers);
+            var go = new GameObject("Sleepers");
+            go.transform.SetParent(track, false);
+            go.AddComponent<MeshFilter>().sharedMesh = sleepers;
+            go.AddComponent<MeshRenderer>().sharedMaterial = wood;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+        }
+
+        // a box without collider, only to be seen
+        static void Deco(Transform parent, string name, Vector3 center, Vector3 size, Material material)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = center;
+            go.transform.localScale = size;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
         }
 
         public static void BuildBoundary(Transform level)
