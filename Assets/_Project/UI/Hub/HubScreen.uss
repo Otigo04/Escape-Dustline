@@ -974,3 +974,12 @@
 .trade-head { min-height: 112px; }
 .trade-padlock { position: absolute; right: 8px; top: 8px; width: 58px; height: 58px; -unity-background-scale-mode: scale-to-fit; }
 .trade-swap { position: absolute; left: 6px; top: 6px; width: 54px; height: 54px; -unity-background-scale-mode: scale-to-fit; }
+
+/* Gear wear: durability bar (cards, worn slots, grid items) */
+.dura-track { height: 10px; align-self: stretch; margin: 4px 0; border-radius: 5px; background-color: rgba(0, 0, 0, 0.55); overflow: hidden; flex-shrink: 0; }
+.dura-track.overlay { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 8px; margin: 0; }
+.dura-track.broken { background-color: rgba(200, 40, 40, 0.75); }
+.dura-fill { height: 100%; background-color: rgb(120, 210, 110); }
+.dura-fill.low { background-color: rgb(240, 200, 70); }
+.dura-fill.bad { background-color: rgb(235, 80, 60); }
+.gv-broken { position: absolute; left: 0; right: 0; top: 30%; font-size: 22px; -unity-font-style: bold; color: rgb(255, 110, 90); -unity-text-align: middle-center; text-shadow: 1px 2px 0 rgb(0, 0, 0); margin: 0; padding: 0; }

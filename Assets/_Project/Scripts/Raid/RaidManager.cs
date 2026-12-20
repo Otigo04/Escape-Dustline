@@ -236,11 +236,11 @@ namespace Dustline.Raid
                 foreach (ItemStack stack in loot)
                 {
                     state.Stats.lootValue += stack.Item.SellValue * stack.Count;
-                    int left = state.Storage.Add(stack.Item, stack.Count);
+                    int left = state.Storage.Add(stack);
                     // a full storage keeps the rest packed, and what does not fit there either is left behind
                     if (left > 0)
                     {
-                        int behind = kept.Add(stack.Item, left);
+                        int behind = kept.Add(new ItemStack(stack.Item, left, stack.Wear));
                         notStored += left;
                         lost += behind;
                     }
@@ -261,6 +261,9 @@ namespace Dustline.Raid
                     state.Equipment.CopyFrom(gear);
                 }
 
+                if (!TutorialRun)
+                    state.Equipment.ApplyWear(GearWear.PerExtraction);
+
                 state.Stats.extractions++;
             }
             else
@@ -268,6 +271,9 @@ namespace Dustline.Raid
                 // what was brought in stays, so the backpack keeps the size of the saved gear
                 kept.TakeAll();
                 kept.Resize(state.Backpack.Width, state.Backpack.Height);
+                // the gear that was brought in stays, worn down (GearWear: never lost, repaired in the forge)
+                if (!TutorialRun)
+                    state.Equipment.ApplyWear(GearWear.PerDeath);
                 state.Stats.deaths++;
             }
 

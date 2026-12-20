@@ -9,7 +9,9 @@ namespace Dustline.Raid
         NotEquipment,
         NotRemovable,
         NothingWorn,
-        NoRoom
+        NoRoom,
+        // added with gear wear: a broken piece cannot be put on
+        Broken
     }
 
     // Changing gear in the middle of a raid. Pure logic on the grids: nothing may get lost, so every change is first tried on
@@ -27,19 +29,25 @@ namespace Dustline.Raid
             if (!inBackpack && !other.Contains(entry))
                 return RaidGearResult.NotEquipment;
 
+            if (GearWear.IsBroken(entry.Wear))
+                return RaidGearResult.Broken;
+
             int index = IndexOf(inBackpack ? backpack : other, entry);
 
             ItemDefinition item = entry.Item;
             ItemDefinition previous = gear.Get(item.EquipSlot);
+            // the piece keeps its wear in both directions
+            var old = new ItemStack(previous, 1, gear.WearOf(item.EquipSlot));
+            float wear = entry.Wear;
 
             GridInventory testPack = backpack.Clone();
             GridInventory testOther = other.Clone();
             GridInventory.Entry testEntry = (inBackpack ? testPack : testOther).Entries[index];
-            if (!Swap(testPack, testOther, testEntry, previous))
+            if (!Swap(testPack, testOther, testEntry, old))
                 return RaidGearResult.NoRoom;
 
-            Swap(backpack, other, entry, previous);
-            gear.Set(item.EquipSlot, item);
+            Swap(backpack, other, entry, old);
+            gear.Set(item.EquipSlot, item, wear);
             return RaidGearResult.Ok;
         }
 
@@ -53,16 +61,17 @@ namespace Dustline.Raid
             if (worn == null)
                 return RaidGearResult.NothingWorn;
 
-            if (!Store(backpack.Clone(), other.Clone(), worn))
+            var piece = new ItemStack(worn, 1, gear.WearOf(slot));
+            if (!Store(backpack.Clone(), other.Clone(), piece))
                 return RaidGearResult.NoRoom;
 
-            Store(backpack, other, worn);
+            Store(backpack, other, piece);
             gear.Set(slot, null);
             return RaidGearResult.Ok;
         }
 
         // Takes the entry out of its grid, resizes the backpack if it is one, then stores the piece that was worn.
-        static bool Swap(GridInventory backpack, GridInventory other, GridInventory.Entry entry, ItemDefinition previous)
+        static bool Swap(GridInventory backpack, GridInventory other, GridInventory.Entry entry, ItemStack previous)
         {
             ItemDefinition item = entry.Item;
             (backpack.Contains(entry) ? backpack : other).TakeFrom(entry, 1);
@@ -71,15 +80,15 @@ namespace Dustline.Raid
             {
                 var size = Loadout.SizeFor(item);
                 foreach (ItemStack stack in backpack.Resize(size.x, size.y))
-                    if (other.Add(stack.Item, stack.Count) > 0)
+                    if (other.Add(stack) > 0)
                         return false;
             }
 
-            return previous == null || Store(backpack, other, previous);
+            return previous.Item == null || Store(backpack, other, previous);
         }
 
-        static bool Store(GridInventory backpack, GridInventory other, ItemDefinition item) =>
-            backpack.Add(item, 1) == 0 || other.Add(item, 1) == 0;
+        static bool Store(GridInventory backpack, GridInventory other, ItemStack piece) =>
+            backpack.Add(piece) == 0 || other.Add(piece) == 0;
 
         static int IndexOf(GridInventory grid, GridInventory.Entry entry)
         {

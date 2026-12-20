@@ -24,6 +24,8 @@ namespace Dustline.Loot
 
         public ItemDefinition Item => item;
         public int Count => count;
+        // Used-up durability of a dropped piece of gear (0 = like new), so dropping and taking it again does not repair it.
+        public float Wear { get; set; }
 
         // Creates a pickup on the ground at the position.
         public static LootPickup Spawn(LootPickup prefab, ItemDefinition item, int count, Vector3 position)
@@ -73,7 +75,7 @@ namespace Dustline.Loot
             if (player == null)
                 return false;
 
-            int leftover = player.Collect(item, count);
+            int leftover = player.Collect(item, count, Wear);
             bool took = leftover < count;
             count = leftover;
             if (leftover <= 0)
@@ -128,7 +130,7 @@ namespace Dustline.Loot
             if (waitForExit)
                 return;
 
-            int leftover = player.Collect(item, count);
+            int leftover = player.Collect(item, count, Wear);
             if (leftover <= 0)
             {
                 Destroy(gameObject);

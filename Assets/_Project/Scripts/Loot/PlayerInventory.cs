@@ -30,9 +30,9 @@ namespace Dustline.Loot
         }
 
         // Returns the amount that did not fit.
-        public int Collect(ItemDefinition item, int count)
+        public int Collect(ItemDefinition item, int count, float wear = 0f)
         {
-            int leftover = Inventory.Add(item, count);
+            int leftover = Inventory.Add(new ItemStack(item, count, wear));
             int taken = count - leftover;
 
             if (taken > 0)

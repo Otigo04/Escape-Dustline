@@ -148,7 +148,7 @@ namespace Dustline.Save
         {
             Vector2Int size = Loadout.SizeFor(Equipment.Get(EquipSlot.Backpack));
             foreach (ItemStack stack in Backpack.Resize(size.x, size.y))
-                Storage.Add(stack.Item, stack.Count);
+                Storage.Add(stack);
         }
 
         // True if everything packed still fits (backpack or stash) after changing to this backpack (null = none).
@@ -157,7 +157,7 @@ namespace Dustline.Save
             Vector2Int size = Loadout.SizeFor(next);
             GridInventory scratch = Storage.Clone();
             foreach (ItemStack stack in Backpack.Clone().Resize(size.x, size.y))
-                if (scratch.Add(stack.Item, stack.Count) > 0)
+                if (scratch.Add(stack) > 0)
                     return false;
 
             return true;
@@ -210,7 +210,7 @@ namespace Dustline.Save
         {
             int notStored = 0;
             foreach (ItemStack stack in stacks)
-                notStored += Storage.Add(stack.Item, stack.Count);
+                notStored += Storage.Add(stack);
             return notStored;
         }
 
@@ -234,7 +234,7 @@ namespace Dustline.Save
             data.crystals = Wallet.Crystals;
 
             foreach (GridInventory.Entry e in Storage.Entries)
-                data.stash.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated });
+                data.stash.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated, wear = e.Wear });
 
             foreach (PlacedObject placed in Layout.Objects)
             {
@@ -255,7 +255,7 @@ namespace Dustline.Save
             data.totalXp = Profile.TotalXp;
 
             foreach (KeyValuePair<EquipSlot, ItemDefinition> pair in Equipment.All)
-                data.equipment.Add(new SavedEquip { slot = pair.Key.ToString(), itemId = pair.Value.Id });
+                data.equipment.Add(new SavedEquip { slot = pair.Key.ToString(), itemId = pair.Value.Id, wear = Equipment.WearOf(pair.Key) });
 
             data.ownedCosmetics.AddRange(Wardrobe.OwnedIds);
             data.appearance = Wardrobe.Look.Copy();
@@ -283,7 +283,7 @@ namespace Dustline.Save
             data.loadoutVersion = LoadoutVersion;
 
             foreach (GridInventory.Entry e in Backpack.Entries)
-                data.backpack.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated });
+                data.backpack.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated, wear = e.Wear });
 
             return data;
         }
@@ -320,9 +320,12 @@ namespace Dustline.Save
                     continue;
                 }
 
-                if (state.Storage.Place(item, saved.count, saved.x, saved.y, saved.rotated) == null)
+                GridInventory.Entry placed = state.Storage.Place(item, saved.count, saved.x, saved.y, saved.rotated);
+                if (placed != null)
+                    placed.Wear = GearWear.Clamp(saved.wear);
+                else
                 {
-                    int left = state.Storage.Add(item, saved.count);
+                    int left = state.Storage.Add(new ItemStack(item, saved.count, GearWear.Clamp(saved.wear)));
                     if (left > 0)
                         problems?.Add($"Storage is full, {left} of '{saved.itemId}' did not fit.");
                 }
@@ -354,7 +357,7 @@ namespace Dustline.Save
                     continue;
 
                 if (items != null && items.TryGet(saved.itemId, out ItemDefinition worn))
-                    state.Equipment.Set(slot, worn);
+                    state.Equipment.Set(slot, worn, saved.wear);
                 else
                     problems?.Add($"Unknown equipped item '{saved.itemId}' was skipped.");
             }
@@ -413,11 +416,15 @@ namespace Dustline.Save
                         continue;
                     }
 
-                    if (state.Backpack.Place(item, cell.count, cell.x, cell.y, cell.rotated) == null)
+                    var stack = new ItemStack(item, cell.count, GearWear.Clamp(cell.wear));
+                    GridInventory.Entry packed = state.Backpack.Place(item, cell.count, cell.x, cell.y, cell.rotated);
+                    if (packed != null)
+                        packed.Wear = stack.Wear;
+                    else
                     {
-                        int left = state.Backpack.Add(item, cell.count);
+                        int left = state.Backpack.Add(stack);
                         if (left > 0)
-                            state.Storage.Add(item, left);
+                            state.Storage.Add(new ItemStack(item, left, stack.Wear));
                     }
                 }
             }

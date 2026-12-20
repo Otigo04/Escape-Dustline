@@ -19,9 +19,12 @@ namespace Dustline.Loot
             // Not searched yet: the item is not visible and cannot be moved.
             public bool Hidden;
 
+            // Used-up share of the durability (gear only, 0 = like new). Worn pieces never merge with others.
+            public float Wear;
+
             public int Width => Rotated ? Item.Height : Item.Width;
             public int Height => Rotated ? Item.Width : Item.Height;
-            public ItemStack Stack => new ItemStack(Item, Count);
+            public ItemStack Stack => new ItemStack(Item, Count, Wear);
 
             public bool Covers(int x, int y) => x >= X && y >= Y && x < X + Width && y < Y + Height;
         }
@@ -147,7 +150,7 @@ namespace Dustline.Loot
             {
                 if (remaining <= 0)
                     break;
-                if (e.Item != item || e.Hidden)
+                if (e.Item != item || e.Hidden || e.Wear > 0f)
                     continue;
 
                 int space = item.MaxStack - e.Count;
@@ -167,6 +170,27 @@ namespace Dustline.Loot
             }
 
             if (remaining != count)
+                Changed?.Invoke();
+
+            return remaining;
+        }
+
+        // Adds a stack and keeps its wear: a worn piece gets a place of its own. Returns the amount that did not fit.
+        public int Add(ItemStack stack)
+        {
+            if (stack.Wear <= 0f)
+                return Add(stack.Item, stack.Count);
+            if (stack.Item == null || stack.Count <= 0)
+                return Mathf.Max(0, stack.Count);
+
+            int remaining = stack.Count;
+            while (remaining > 0 && TryFindSpace(stack.Item, out int x, out int y, out bool rotated))
+            {
+                entries.Add(new Entry { Item = stack.Item, Count = 1, X = x, Y = y, Rotated = rotated, Wear = stack.Wear });
+                remaining--;
+            }
+
+            if (remaining != stack.Count)
                 Changed?.Invoke();
 
             return remaining;
@@ -301,7 +325,7 @@ namespace Dustline.Loot
             if (other != null && other.Hidden)
                 return false;
 
-            if (other != null && other != entry && other.Item == entry.Item && other.Count < entry.Item.MaxStack)
+            if (other != null && other != entry && other.Item == entry.Item && other.Count < entry.Item.MaxStack && other.Wear <= 0f && entry.Wear <= 0f)
             {
                 int moved = Mathf.Min(entry.Item.MaxStack - other.Count, entry.Count);
                 other.Count += moved;
@@ -394,7 +418,7 @@ namespace Dustline.Loot
                 return 0;
 
             int before = entry.Count;
-            int left = target.Add(entry.Item, entry.Count);
+            int left = target.Add(entry.Stack);
             int moved = before - left;
             if (moved <= 0)
                 return 0;
@@ -440,7 +464,7 @@ namespace Dustline.Loot
         {
             var copy = new GridInventory(Width, Height) { FillColumns = FillColumns };
             foreach (Entry e in entries)
-                copy.entries.Add(new Entry { Item = e.Item, Count = e.Count, X = e.X, Y = e.Y, Rotated = e.Rotated, Hidden = e.Hidden });
+                copy.entries.Add(new Entry { Item = e.Item, Count = e.Count, X = e.X, Y = e.Y, Rotated = e.Rotated, Hidden = e.Hidden, Wear = e.Wear });
             return copy;
         }
 
@@ -470,7 +494,7 @@ namespace Dustline.Loot
             Height = source.Height;
             entries.Clear();
             foreach (Entry e in source.entries)
-                entries.Add(new Entry { Item = e.Item, Count = e.Count, X = e.X, Y = e.Y, Rotated = e.Rotated, Hidden = e.Hidden });
+                entries.Add(new Entry { Item = e.Item, Count = e.Count, X = e.X, Y = e.Y, Rotated = e.Rotated, Hidden = e.Hidden, Wear = e.Wear });
             Changed?.Invoke();
         }
 

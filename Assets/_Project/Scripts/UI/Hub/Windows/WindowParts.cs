@@ -16,6 +16,24 @@ namespace Dustline.UI
 
         public static Label Hint(string text) => UiKit.Text(text, "hint");
 
+        // Thin durability bar of worn gear (GearWear). Green, yellow under 50 %, red under 25 %, empty and red when broken.
+        // Absolute inside slots and grid items (class "overlay"), so it never changes the size of what it sits on.
+        public static VisualElement DurabilityBar(float wear, bool overlay = false)
+        {
+            float left = 1f - Mathf.Clamp01(wear);
+            var track = UiKit.Div("dura-track");
+            track.EnableInClassList("overlay", overlay);
+            track.pickingMode = PickingMode.Ignore;
+            var fill = UiKit.Div("dura-fill");
+            fill.pickingMode = PickingMode.Ignore;
+            fill.style.width = Length.Percent(left * 100f);
+            fill.EnableInClassList("low", left < 0.5f);
+            fill.EnableInClassList("bad", left < 0.25f);
+            track.EnableInClassList("broken", Dustline.Profile.GearWear.IsBroken(wear));
+            track.Add(fill);
+            return track;
+        }
+
         // Short stats line of an item: weapon numbers, armor value, healing, or its description.
         public static string StatsText(ItemDefinition item)
         {

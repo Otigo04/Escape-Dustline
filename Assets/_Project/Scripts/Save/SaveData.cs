@@ -90,6 +90,8 @@ namespace Dustline.Save
         public int x;
         public int y;
         public bool rotated;
+        // used-up durability of gear (added with gear wear; older files: 0 = like new)
+        public float wear;
     }
 
     [Serializable]
@@ -104,6 +106,8 @@ namespace Dustline.Save
     {
         public string slot;
         public string itemId;
+        // used-up durability (added with gear wear; older files: 0 = like new)
+        public float wear;
     }
 
     [Serializable]

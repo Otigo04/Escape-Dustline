@@ -8,11 +8,14 @@ namespace Dustline.Loot
     {
         public ItemDefinition Item;
         public int Count;
+        // Share of the durability that is used up (gear only): 0 = like new, 1 = broken. See Profile/GearWear.
+        public float Wear;
 
-        public ItemStack(ItemDefinition item, int count)
+        public ItemStack(ItemDefinition item, int count, float wear = 0f)
         {
             Item = item;
             Count = count;
+            Wear = wear;
         }
 
         public bool IsEmpty => Item == null || Count <= 0;

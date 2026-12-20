@@ -1,0 +1,38 @@
+using Dustline.Loot;
+using UnityEngine;
+
+namespace Dustline.Profile
+{
+    // Wear of the worn gear (docs/analyse-progression.md, F3 and T3). The weapon and the armor pieces lose durability with every
+    // raid; the backpack does not. Wear is the used-up share (0 = like new, 1 = broken), so a save without it means "like new".
+    // A broken piece is never lost: it stays where it is, gives nothing (no armor, the weapon is not used) and cannot be put on
+    // until it is repaired in the forge.
+    public static class GearWear
+    {
+        public const float PerExtraction = 0.01f;
+        public const float PerDeath = 0.25f;
+        // Repair costs this share of the buy price for the whole durability.
+        public const float RepairShare = 0.2f;
+
+        public static bool Wears(EquipSlot slot) =>
+            slot == EquipSlot.Weapon || slot == EquipSlot.Head || slot == EquipSlot.Body || slot == EquipSlot.Feet;
+
+        public static bool Wears(ItemDefinition item) => item != null && item.IsEquipment && Wears(item.EquipSlot);
+
+        public static bool IsBroken(float wear) => wear >= 0.999f;
+
+        public static float Clamp(float wear) => Mathf.Clamp01(wear);
+
+        // Durability in whole percent, as shown to the player.
+        public static int Percent(float wear) => Mathf.Clamp(Mathf.RoundToInt((1f - Clamp(wear)) * 100f), 0, 100);
+
+        // Coins to make the piece like new: ceil(buy price x lost share x 0.2). Nothing worn costs nothing.
+        public static int RepairCost(ItemDefinition item, float wear)
+        {
+            if (item == null || wear <= 0f)
+                return 0;
+
+            return Mathf.Max(1, Mathf.CeilToInt(item.BuyPrice * Clamp(wear) * RepairShare - 0.0001f));
+        }
+    }
+}

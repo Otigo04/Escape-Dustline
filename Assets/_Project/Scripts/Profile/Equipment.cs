@@ -11,7 +11,9 @@ namespace Dustline.Profile
         Ok,
         NotEquipment,
         NotInStorage,
-        StorageFull
+        StorageFull,
+        // added with gear wear: the piece is broken and must be repaired first
+        Broken
     }
 
     // What the player wears and carries into a raid: one item per slot. The item left storage when it was equipped.
@@ -19,6 +21,8 @@ namespace Dustline.Profile
     public class Equipment
     {
         readonly Dictionary<EquipSlot, ItemDefinition> slots = new Dictionary<EquipSlot, ItemDefinition>();
+        // used-up durability per slot (GearWear); a slot without an entry is like new
+        readonly Dictionary<EquipSlot, float> wear = new Dictionary<EquipSlot, float>();
 
         public event Action Changed;
 
@@ -26,8 +30,34 @@ namespace Dustline.Profile
 
         public ItemDefinition WeaponItem => Get(EquipSlot.Weapon);
 
-        // The weapon data for the raid, or null if nothing (valid) is equipped.
-        public WeaponDefinition Weapon => WeaponItem != null ? WeaponItem.Weapon : null;
+        // The weapon data for the raid, or null if nothing (valid) is equipped. A broken weapon is not used.
+        public WeaponDefinition Weapon => WeaponItem != null && !IsBroken(EquipSlot.Weapon) ? WeaponItem.Weapon : null;
+
+        public float WearOf(EquipSlot slot) => wear.TryGetValue(slot, out float w) ? w : 0f;
+
+        public bool IsBroken(EquipSlot slot) => Get(slot) != null && GearWear.IsBroken(WearOf(slot));
+
+        public void SetWear(EquipSlot slot, float value)
+        {
+            value = GearWear.Clamp(value);
+            if (Get(slot) == null || value <= 0f)
+                wear.Remove(slot);
+            else
+                wear[slot] = value;
+            Changed?.Invoke();
+        }
+
+        // Wears out the weapon and the armor (not the backpack) by this share, after a raid.
+        public void ApplyWear(float amount)
+        {
+            if (amount <= 0f)
+                return;
+
+            foreach (var pair in slots)
+                if (pair.Value != null && GearWear.Wears(pair.Key))
+                    wear[pair.Key] = GearWear.Clamp(WearOf(pair.Key) + amount);
+            Changed?.Invoke();
+        }
 
         // Total share of damage absorbed by the worn armor, capped at 0.8.
         public float DamageReduction
@@ -36,7 +66,7 @@ namespace Dustline.Profile
             {
                 float total = 0f;
                 foreach (var pair in slots)
-                    if (pair.Key != EquipSlot.Weapon && pair.Value != null)
+                    if (pair.Key != EquipSlot.Weapon && pair.Value != null && !GearWear.IsBroken(WearOf(pair.Key)))
                         total += pair.Value.DamageReduction;
                 return Mathf.Min(total, 0.8f);
             }
@@ -50,25 +80,43 @@ namespace Dustline.Profile
             if (item == null || !item.IsEquipment)
                 return EquipResult.NotEquipment;
 
-            if (storage.CountOf(item) < 1)
-                return EquipResult.NotInStorage;
+            // the least worn piece of this kind
+            GridInventory.Entry entry = null;
+            int index = -1;
+            for (int i = 0; i < storage.Entries.Count; i++)
+            {
+                GridInventory.Entry e = storage.Entries[i];
+                if (e.Item == item && !e.Hidden && (entry == null || e.Wear < entry.Wear))
+                {
+                    entry = e;
+                    index = i;
+                }
+            }
 
-            ItemDefinition previous = Get(item.EquipSlot);
+            if (entry == null)
+                return EquipResult.NotInStorage;
+            if (GearWear.IsBroken(entry.Wear))
+                return EquipResult.Broken;
+
+            EquipSlot slot = item.EquipSlot;
+            ItemDefinition previous = Get(slot);
+            var old = new ItemStack(previous, 1, WearOf(slot));
             if (previous != null)
             {
                 // The new piece frees a slot first, so test with it removed.
                 GridInventory scratch = storage.Clone();
-                scratch.Remove(item, 1);
-                if (!scratch.CanFit(previous, 1))
+                scratch.TakeFrom(scratch.Entries[index], 1);
+                if (scratch.Add(old) > 0)
                     return EquipResult.StorageFull;
             }
 
-            storage.Remove(item, 1);
+            float newWear = entry.Wear;
+            storage.TakeFrom(entry, 1);
             if (previous != null)
-                storage.Add(previous, 1);
+                storage.Add(old);
 
-            slots[item.EquipSlot] = item;
-            Changed?.Invoke();
+            slots[slot] = item;
+            SetWear(slot, newWear);
             return EquipResult.Ok;
         }
 
@@ -78,17 +126,20 @@ namespace Dustline.Profile
             if (item == null)
                 return EquipResult.NotEquipment;
 
-            if (!storage.CanFit(item, 1))
+            var stack = new ItemStack(item, 1, WearOf(slot));
+            if (storage.Clone().Add(stack) > 0)
                 return EquipResult.StorageFull;
 
-            storage.Add(item, 1);
+            storage.Add(stack);
             slots.Remove(slot);
+            wear.Remove(slot);
             Changed?.Invoke();
             return EquipResult.Ok;
         }
 
         // Sets a slot directly (loading a save, new game). Ignores items that do not belong in the slot.
-        public void Set(EquipSlot slot, ItemDefinition item)
+        // The piece is like new, or worn by the given share.
+        public void Set(EquipSlot slot, ItemDefinition item, float wornShare = 0f)
         {
             if (item == null)
                 slots.Remove(slot);
@@ -97,6 +148,12 @@ namespace Dustline.Profile
             else
                 return;
 
+            wornShare = GearWear.Clamp(wornShare);
+            if (item == null || wornShare <= 0f)
+                wear.Remove(slot);
+            else
+                wear[slot] = wornShare;
+
             Changed?.Invoke();
         }
 
@@ -104,9 +161,13 @@ namespace Dustline.Profile
         public void CopyFrom(Equipment other)
         {
             slots.Clear();
+            wear.Clear();
             foreach (var pair in other.slots)
                 if (pair.Value != null)
                     slots[pair.Key] = pair.Value;
+            foreach (var pair in other.wear)
+                if (slots.ContainsKey(pair.Key))
+                    wear[pair.Key] = pair.Value;
 
             Changed?.Invoke();
         }
@@ -118,6 +179,7 @@ namespace Dustline.Profile
                 case EquipResult.NotEquipment: return "This cannot be equipped";
                 case EquipResult.NotInStorage: return "You do not have this";
                 case EquipResult.StorageFull: return "Your storage is full";
+                case EquipResult.Broken: return "It is broken, repair it in the forge";
                 default: return string.Empty;
             }
         }

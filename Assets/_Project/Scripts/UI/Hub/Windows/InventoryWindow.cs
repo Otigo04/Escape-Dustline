@@ -462,6 +462,7 @@ namespace Dustline.UI
                 box.Add(UiKit.Text(entry.Item.DisplayName, "gv-name"));
             if (entry.Item.MaxStack > 1)
                 box.Add(UiKit.Text(entry.Count.ToString(), "gv-count"));
+            AddWear(box, entry.Item, entry.Wear);
             return box;
         }
 
@@ -472,7 +473,7 @@ namespace Dustline.UI
             ItemDefinition worn = Gear != null && selectedSlot != EquipSlot.None ? Gear.Get(selectedSlot) : null;
             if (worn != null)
             {
-                PaintItemInfo(worn, 1);
+                PaintItemInfo(worn, 1, Gear.WearOf(selectedSlot));
                 var gearButtons = UiKit.Div("gv-buttons");
                 if (TakeOff != null && selectedSlot != EquipSlot.Weapon && selectedSlot != EquipSlot.Backpack)
                     gearButtons.Add(UiKit.Btn("Take off", TakeOffSelected, "btn-small", "btn-accent"));
@@ -493,7 +494,7 @@ namespace Dustline.UI
 
             ItemDefinition item = selected.Item;
             bool inMine = mine.Contains(selected);
-            PaintItemInfo(item, selected.Count);
+            PaintItemInfo(item, selected.Count, selected.Wear);
 
             var buttons = UiKit.Div("gv-buttons");
             if (item.IsEquipment && Equip != null)
@@ -516,7 +517,7 @@ namespace Dustline.UI
             detail.Add(buttons);
         }
 
-        void PaintItemInfo(ItemDefinition item, int count)
+        void PaintItemInfo(ItemDefinition item, int count, float wear = 0f)
         {
             var head = UiKit.Div("gv-detail-head");
             head.Add(UiKit.ItemIcon(item, "gv-detail-icon"));
@@ -527,9 +528,13 @@ namespace Dustline.UI
             text.Add(name);
             string stats = WindowParts.StatsText(item);
             string about = string.IsNullOrEmpty(stats) || stats == item.Description ? item.Description : stats;
+            // durability first, so the one line cuts the description and not the state of the piece
+            string durability = !GearWear.Wears(item) ? ""
+                : GearWear.IsBroken(wear) ? "  |  BROKEN, repair in the forge"
+                : $"  |  durability {GearWear.Percent(wear)}%";
             text.Add(UiKit.Text(string.IsNullOrEmpty(about)
-                ? $"{item.Rarity}  |  worth {item.SellValue} c"
-                : $"{item.Rarity}  |  worth {item.SellValue} c  |  {about}", "gv-detail-sub"));
+                ? $"{item.Rarity}  |  worth {item.SellValue} c{durability}"
+                : $"{item.Rarity}  |  worth {item.SellValue} c{durability}  |  {about}", "gv-detail-sub"));
             head.Add(text);
             detail.Add(head);
         }
@@ -566,6 +571,7 @@ namespace Dustline.UI
                 {
                     UiKit.Frame(slot, item.Rarity);
                     slot.Add(GearIcon(UiKit.ItemIcon(item, "inv-icon"), size));
+                    AddWear(slot, item, Gear.WearOf(slotKind));
                     EquipSlot kind = slotKind;
                     slot.RegisterCallback<ClickEvent>(e =>
                     {
@@ -579,6 +585,21 @@ namespace Dustline.UI
             }
 
             gearColumn.Add(UiKit.Text($"Armor {Mathf.RoundToInt(Gear.DamageReduction * 100f)}%", "gear-armor"));
+        }
+
+        // A worn piece shows a thin durability bar at its bottom edge, a broken one says so. Both lie on top: no size changes.
+        static void AddWear(VisualElement box, ItemDefinition item, float wear)
+        {
+            if (wear <= 0f || !GearWear.Wears(item))
+                return;
+
+            box.Add(WindowParts.DurabilityBar(wear, overlay: true));
+            if (GearWear.IsBroken(wear))
+            {
+                Label broken = UiKit.Text("BROKEN", "gv-broken");
+                broken.pickingMode = PickingMode.Ignore;
+                box.Add(broken);
+            }
         }
 
         // the icon fills the slot
@@ -630,6 +651,7 @@ namespace Dustline.UI
                 case RaidGearResult.NoRoom: return "No room for the old piece";
                 case RaidGearResult.NotRemovable: return "Swap it for another one";
                 case RaidGearResult.NothingWorn: return "Nothing worn there";
+                case RaidGearResult.Broken: return "It is broken, repair it in the forge";
                 default: return "This cannot be equipped";
             }
         }
@@ -651,7 +673,7 @@ namespace Dustline.UI
             });
 
             foreach (ItemStack stack in stacks)
-                other.Add(stack.Item, stack.Count);
+                other.Add(stack);
 
             selected = null;
             Moved?.Invoke();

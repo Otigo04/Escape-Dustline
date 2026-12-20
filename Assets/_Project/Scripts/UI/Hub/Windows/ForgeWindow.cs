@@ -2,6 +2,7 @@ using Dustline.Economy;
 using System.Collections.Generic;
 using Dustline.Crafting;
 using Dustline.Loot;
+using Dustline.Profile;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,7 +11,7 @@ namespace Dustline.UI
     // Weapon and armor forge: turn materials and coins into gear.
     public class ForgeWindow : HubWindow
     {
-        enum Kind { All, Ammo, Weapons, Grenades, Armor, Packs }
+        enum Kind { All, Ammo, Weapons, Grenades, Armor, Packs, Repair }
 
         readonly Workshop workshop;
         readonly RecipeCatalog recipes;
@@ -29,6 +30,13 @@ namespace Dustline.UI
         public override void Build(VisualElement body)
         {
             BuildQueue(body);
+
+            if (kind == Kind.Repair)
+            {
+                body.Add(CreateFilter(recipes != null ? recipes.For(workshop) : new List<CraftingRecipe>()));
+                BuildRepair(body);
+                return;
+            }
 
             List<CraftingRecipe> list = recipes != null ? recipes.For(workshop) : new List<CraftingRecipe>();
             body.Add(CreateFilter(list));
@@ -72,7 +80,7 @@ namespace Dustline.UI
             foreach (Kind value in System.Enum.GetValues(typeof(Kind)))
             {
                 Kind wanted = value;
-                if (wanted != Kind.All && !list.Exists(r => KindOf(r.Output) == wanted))
+                if (wanted == Kind.Repair || (wanted != Kind.All && !list.Exists(r => KindOf(r.Output) == wanted)))
                     continue;
 
                 var tab = UiKit.Btn(wanted.ToString(), () => { kind = wanted; Ctx.Host.Rebuild(); }, "tab", "plain");
@@ -80,8 +88,17 @@ namespace Dustline.UI
                 tabs.Add(tab);
             }
 
+            // the repair tab is always there: worn gear comes back from every raid
+            int damaged = GearRepair.Damaged(Ctx.State, workshop).Count;
+            var repair = UiKit.Btn(damaged > 0 ? $"Repair ({damaged})" : "Repair", () => { kind = Kind.Repair; Ctx.Host.Rebuild(); }, "tab", "plain");
+            repair.name = "tab-repair";
+            repair.EnableInClassList("selected", kind == Kind.Repair);
+            tabs.Add(repair);
+
             bar.Add(tabs);
             bar.Add(UiKit.Div("spacer"));
+            if (kind == Kind.Repair)
+                return bar;
             bar.Add(UiKit.Btn(bestFirst ? "Tier: best first" : "Tier: low first", () => { bestFirst = !bestFirst; Ctx.Host.Rebuild(); }, "tab"));
             return bar;
         }
@@ -119,7 +136,7 @@ namespace Dustline.UI
 
             var foot = UiKit.Div("item-card-foot");
             foot.Add(needs);
-            var craft = UiKit.Btn($"Craft  {Duration(recipe.Seconds)}", () => Craft(recipe), "btn-primary");
+            var craft = UiKit.Btn($"Craft  {Duration(CraftingService.Seconds(Ctx.State, recipe))}", () => Craft(recipe), "btn-primary");
             craft.name = "craft-" + output.Id;
             craft.SetEnabled(check == CraftResult.Ok);
             foot.Add(craft);
@@ -127,6 +144,68 @@ namespace Dustline.UI
                 foot.Add(UiKit.Text(CraftingService.Describe(check), "row-warn"));
             card.Add(foot);
             return card;
+        }
+
+        // Worn gear this forge repairs: durability and price, one tap makes it like new.
+        void BuildRepair(VisualElement body)
+        {
+            List<GearRepair.Piece> pieces = GearRepair.Damaged(Ctx.State, workshop);
+            if (pieces.Count == 0)
+            {
+                body.Add(WindowParts.Hint(workshop == Workshop.WeaponForge
+                    ? "Your weapons are in good shape. Every raid wears them down a little, a death a lot."
+                    : "Your armor is in good shape. Every raid wears it down a little, a death a lot."));
+                return;
+            }
+
+            var column = DragScroll.Carousel("forge-repair");
+            foreach (GearRepair.Piece piece in pieces)
+                column.Add(CreateRepairCard(piece));
+            body.Add(column);
+            UiKit.PopChildren(column);
+        }
+
+        VisualElement CreateRepairCard(GearRepair.Piece piece)
+        {
+            ItemDefinition item = piece.Item;
+            int cost = piece.Cost;
+            bool broken = GearWear.IsBroken(piece.Wear);
+
+            var card = UiKit.Div("item-card", "craft");
+            UiKit.Frame(card, item.Rarity);
+            card.Add(UiKit.ItemIcon(item, "item-card-icon"));
+            var name = UiKit.Text(item.DisplayName, "item-card-name");
+            name.style.color = RarityColors.Get(item.Rarity);
+            card.Add(name);
+            string where = piece.IsWorn ? "worn" : piece.Grid == Ctx.State.Backpack ? "in the backpack" : "in storage";
+            var state = UiKit.Text(broken ? $"Broken  |  {where}" : $"Durability {GearWear.Percent(piece.Wear)}%  |  {where}", "item-card-sub");
+            if (broken)
+                state.AddToClassList("row-warn");
+            card.Add(state);
+            card.Add(WindowParts.DurabilityBar(piece.Wear));
+
+            var needs = UiKit.Div("needs");
+            var coins = UiKit.Div("need");
+            coins.EnableInClassList("missing", Ctx.State.Wallet.Coins < cost);
+            coins.Add(UiKit.Icon(UiKit.UiIcon("ui_coin"), "need-icon"));
+            coins.Add(UiKit.Text(cost.ToString(), "need-text"));
+            needs.Add(coins);
+
+            var foot = UiKit.Div("item-card-foot");
+            foot.Add(needs);
+            var button = UiKit.Btn("Repair", () => Repair(piece), "btn-primary");
+            button.name = "repair-" + item.Id;
+            button.SetEnabled(Ctx.State.Wallet.Coins >= cost);
+            foot.Add(button);
+            card.Add(foot);
+            return card;
+        }
+
+        void Repair(GearRepair.Piece piece)
+        {
+            RepairResult result = GearRepair.Repair(Ctx.State, piece);
+            Ctx.Toast(result == RepairResult.Ok ? $"{piece.Item.DisplayName} is like new" : GearRepair.Describe(result));
+            Ctx.Host.Rebuild();
         }
 
         // The places in the forge: what is being made, with the time left, or the button to take it out.
@@ -144,7 +223,7 @@ namespace Dustline.UI
                 queue.Add(CreateJob(job, now));
             }
 
-            for (int i = used; i < CraftingService.SlotsPerWorkshop; i++)
+            for (int i = used; i < CraftingService.Slots(Ctx.State, workshop); i++)
             {
                 var free = UiKit.Div("job", "free");
                 free.Add(UiKit.Text("Free place", "item-card-sub"));

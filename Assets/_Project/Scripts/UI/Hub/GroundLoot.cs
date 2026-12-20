@@ -28,7 +28,7 @@ namespace Dustline.UI
                 if (!InRange(pickup, position) || !grid.CanFit(pickup.Item, pickup.Count))
                     continue;
 
-                grid.Add(pickup.Item, pickup.Count);
+                grid.Add(new ItemStack(pickup.Item, pickup.Count, pickup.Wear));
                 pickup.gameObject.SetActive(false);
                 Object.Destroy(pickup.gameObject);
             }
@@ -46,7 +46,9 @@ namespace Dustline.UI
                 Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * player.forward;
                 Vector3 position = player.position + direction * 1.4f;
                 position.y = player.position.y;
-                LootPickup.SpawnDropped(stack.Item, stack.Count, position);
+                LootPickup dropped = LootPickup.SpawnDropped(stack.Item, stack.Count, position);
+                if (dropped != null)
+                    dropped.Wear = stack.Wear;
             }
         }
 
