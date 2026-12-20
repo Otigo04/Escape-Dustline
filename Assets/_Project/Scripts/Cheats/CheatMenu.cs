@@ -18,7 +18,7 @@ namespace Dustline.Cheats
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class CheatMenu : MonoBehaviour
     {
-        static readonly string[] Tabs = { "Player", "Items", "Enemies", "World", "Arena", "Record" };
+        static readonly string[] Tabs = { "Player", "Items", "Enemies", "World", "Arena", "Record", "Audio" };
         static readonly int[] Amounts = { 1, 10, 50, 100, 500, 999 };
 
         UIDocument document;
@@ -289,6 +289,7 @@ namespace Dustline.Cheats
                 case "World": WorldTab(); break;
                 case "Arena": ArenaTab(); break;
                 case "Record": RecordTab(); break;
+                case "Audio": CheatAudioTab.Build(body, Say, () => ShowTab("Audio")); break;
             }
         }
 
