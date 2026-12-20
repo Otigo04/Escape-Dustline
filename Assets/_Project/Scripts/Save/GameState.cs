@@ -63,10 +63,16 @@ namespace Dustline.Save
             Buildings = new BuildingUpgrades();
             Buildings.Changed += ApplyBuildingLevels;
             Buildings.Changed += RaiseChanged;
+            Renown = new Renown();
+            Renown.Changed += RaiseChanged;
+            Renown.LevelUp += GiveRenownDecoration;
         }
 
         // Levels and running upgrades of the camp buildings (B5).
         public BuildingUpgrades Buildings { get; }
+
+        // The endless coin sink (T8).
+        public Renown Renown { get; }
 
         // A bigger storage after an upgrade. The grid only ever grows.
         void ApplyBuildingLevels()
@@ -74,6 +80,13 @@ namespace Dustline.Save
             int columns = BuildingLevels.StorageColumns(Buildings.Level("storage"));
             if (columns > Storage.Width)
                 Storage.Resize(columns, Storage.Height);
+        }
+
+        void GiveRenownDecoration(int level)
+        {
+            string decoration = Renown.DecorationFor(level);
+            if (decoration != null)
+                Layout.AddOwned(decoration, 1);
         }
 
         public Wallet Wallet { get; }
@@ -236,7 +249,7 @@ namespace Dustline.Save
                 return 0;
 
             int sold = Storage.Remove(item, count);
-            long coins = (long)sold * item.SellValue;
+            long coins = Renown.ApplySellBonus((long)sold * item.SellValue);
             int paid = (int)Math.Min(coins, int.MaxValue);
             Wallet.Add(Currency.Coins, paid);
             return paid;
@@ -294,6 +307,9 @@ namespace Dustline.Save
             data.trophiesDropped.AddRange(trophiesDropped);
             data.buildings = Buildings.ToSave();
             data.builders = Buildings.Builders;
+            data.renownLevel = Renown.Level;
+            data.renownProgress = Renown.Progress;
+            data.renownDonated = Renown.TotalDonated;
             foreach (Crafting.CraftJob job in craftJobs)
                 data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
             data.stats = Stats.Copy();
@@ -328,6 +344,7 @@ namespace Dustline.Save
             // before the stash, so a bigger storage has room for every saved place
             state.Buildings.Restore(data.buildings, data.builders);
             state.ApplyBuildingLevels();
+            state.Renown.Restore(data.renownLevel, data.renownProgress, data.renownDonated);
 
             // the storage grid keeps the places of its items
             foreach (SavedCell saved in data.stash)

@@ -54,6 +54,11 @@ namespace Dustline.UI
         VisualElement banner;
         Label bannerText;
         VisualElement dailyDot;
+        VisualElement campDot;
+        VisualElement profileCard;
+        Button upgradeHere;
+        Label upgradeHereText;
+        float nextBuildingTick;
 
         Label levelNumber;
         Label playerName;
@@ -82,6 +87,9 @@ namespace Dustline.UI
             VisualElement root = document.rootVisualElement;
             root.Clear();
             root.AddToClassList("screen");
+            var campStyle = Resources.Load<StyleSheet>("UI/Camp");
+            if (campStyle != null && !root.styleSheets.Contains(campStyle))
+                root.styleSheets.Add(campStyle);
             root.pickingMode = PickingMode.Ignore;
             safeArea = UiKit.Div("safe-area");
             safeArea.pickingMode = PickingMode.Ignore;
@@ -130,6 +138,7 @@ namespace Dustline.UI
 
             state.Changed += Refresh;
             state.Profile.LevelUp += OnLevelUp;
+            state.Buildings.Finished += OnBuildingFinished;
             placement.Message += ShowToast;
             placement.Placed += OnPlaced;
             hub.Arrived += OnArrived;
@@ -149,6 +158,7 @@ namespace Dustline.UI
             {
                 state.Changed -= Refresh;
                 state.Profile.LevelUp -= OnLevelUp;
+                state.Buildings.Finished -= OnBuildingFinished;
             }
 
             if (placement != null)
@@ -262,6 +272,7 @@ namespace Dustline.UI
             profile.Add(info);
             profile.RegisterCallback<ClickEvent>(e => OpenWindow(new ProfileWindow()));
             hud.Add(profile);
+            profileCard = profile;
 
             // top right: currencies, materials, round buttons
             var top = UiKit.Div("top-right");
@@ -294,6 +305,13 @@ namespace Dustline.UI
             dailyDot.pickingMode = PickingMode.Ignore;
             daily.Add(dailyDot);
             round.Add(daily);
+            // the camp: building upgrades and renown (the gift button stays for the daily reward and a later pass)
+            var camp = RoundButton("ui_upgrade", () => OpenWindow(new CampWindow()));
+            camp.name = "camp";
+            campDot = UiKit.Div("dot-badge");
+            campDot.pickingMode = PickingMode.Ignore;
+            camp.Add(campDot);
+            round.Add(camp);
             round.Add(RoundButton("ui_settings", () => OpenWindow(new SettingsWindow())));
             top.Add(round);
             hud.Add(top);
@@ -321,6 +339,14 @@ namespace Dustline.UI
             interactButton.Add(interactIcon);
             interactButton.Add(interactText);
             hud.Add(interactButton);
+
+            // above the interact button at a building that can grow: opens its upgrade card
+            upgradeHere = new Button(OpenUpgradeHere) { name = "upgrade-here" };
+            upgradeHere.AddToClassList("upgrade-here");
+            upgradeHere.Add(UiKit.Icon(UiKit.UiIcon("ui_upgrade"), "upgrade-here-icon"));
+            upgradeHereText = UiKit.Text("Upgrade", "upgrade-here-text");
+            upgradeHere.Add(upgradeHereText);
+            hud.Add(upgradeHere);
 
             var bar = UiKit.Div("menu-bar");
             bar.Add(MenuButton("ui_storage", "Inventory", () => OpenWindow(new StorageWindow(ctx))));
@@ -414,6 +440,12 @@ namespace Dustline.UI
 
             PointerGuard.Tick(document.rootVisualElement.panel);
             AnnounceFinishedCrafts();
+            if (Time.unscaledTime >= nextBuildingTick)
+            {
+                // upgrades run on real time, so they also finish while the game was closed
+                nextBuildingTick = Time.unscaledTime + 1f;
+                state.Buildings.Complete(BaseBuilding.BuildingService.Now);
+            }
             bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && crateShow == null;
             hub.Player.ExternalInput = walking ? joystick.Value : Vector2.zero;
             if (!walking)
@@ -560,6 +592,20 @@ namespace Dustline.UI
 
         void OnNearestChanged() => RefreshInteract();
 
+        void OpenUpgradeHere()
+        {
+            HubInteractable target = hub.Nearest;
+            string building = target != null ? CampWindow.BuildingAt(target.Place) : null;
+            if (building != null && !modal.IsOpen)
+                OpenWindow(new CampWindow(CampWindow.Page.Buildings, building));
+        }
+
+        void OnBuildingFinished(string id, int level)
+        {
+            ShowToast($"The {CampWindow.NameOf(id)} reached level {level}!");
+            RefreshInteract();
+        }
+
         static string InteractIconName(HubPlace place)
         {
             switch (place)
@@ -597,6 +643,14 @@ namespace Dustline.UI
             }
 
             interactButton.EnableInClassList("visible", show);
+            string building = target != null ? CampWindow.BuildingAt(target.Place) : null;
+            bool upgradable = show && building != null;
+            upgradeHere.EnableInClassList("visible", upgradable);
+            if (upgradable)
+            {
+                BaseBuilding.BuildingUpgrades b = state.Buildings;
+                upgradeHereText.text = b.IsUpgrading(building) ? "Upgrading" : b.Level(building) >= BaseBuilding.BuildingLevels.MaxLevel ? $"Level {b.Level(building)}" : $"Upgrade  Lv {b.Level(building)}";
+            }
             if (show && !wasShown)
                 UiKit.Bump(interactButton);
         }
@@ -660,6 +714,10 @@ namespace Dustline.UI
             shownLevel = profile.Level;
 
             RefreshCarried();
+            campDot.style.display = CampWindow.AnyUpgradeReady(state) ? DisplayStyle.Flex : DisplayStyle.None;
+            foreach (string frame in new[] { "renown-none", "renown-rope", "renown-bronze", "renown-silver", "renown-gold", "renown-legend" })
+                profileCard.RemoveFromClassList(frame);
+            profileCard.AddToClassList(CampWindow.FrameClass(state.Renown.Level));
             dailyDot.style.display = state.Daily.CanClaim(DailyBonus.DayNumber(System.DateTime.UtcNow)) ? DisplayStyle.Flex : DisplayStyle.None;
         }
 

@@ -1,0 +1,78 @@
+/* Camp screen (building upgrades, renown) and the camp parts of the hub HUD. Loaded by HubScreen after HubScreen.uss. */
+
+.camp-builders-text, .camp-level, .camp-effect, .camp-next, .camp-running, .camp-time, .renown-level, .renown-sub,
+.renown-goal-when, .renown-goal-what, .upgrade-here-text {
+    -unity-font-definition: resource("UI/BebasNeue-Regular");
+    -unity-font-style: normal;
+    letter-spacing: 2px;
+}
+
+/* ----- Buildings ----- */
+.camp-builders { flex-direction: row; align-items: center; padding: 4px 18px 4px 8px; border-radius: 26px; background-color: rgba(0, 0, 0, 0.35); }
+.camp-builders-icon { width: 58px; height: 58px; margin-right: 8px; -unity-background-scale-mode: scale-to-fit; }
+.camp-builders-text { font-size: 34px; color: rgb(236, 226, 200); }
+
+.item-card.camp-card { width: 352px; }
+.camp-card-icon { -unity-background-scale-mode: scale-to-fit; }
+.camp-pips { flex-direction: row; justify-content: center; margin: 4px 0 2px 0; }
+.camp-pip { width: 26px; height: 26px; margin: 0 1px; -unity-background-scale-mode: scale-to-fit; }
+.item-card-sub.camp-level { color: rgb(255, 214, 120); font-size: 30px; }
+.item-card-sub.camp-effect { color: rgb(255, 255, 255); font-size: 30px; }
+.item-card-sub.camp-next { color: rgb(130, 220, 150); font-size: 28px; }
+.item-card-sub.camp-running { color: rgb(120, 200, 255); font-size: 28px; }
+.camp-track { align-self: stretch; margin: 6px 4px 2px 4px; }
+.item-card-sub.camp-time { font-size: 30px; color: rgb(255, 255, 255); }
+.item-card-foot .camp-skip { margin-top: 8px; }
+
+/* ----- Renown ----- */
+.renown { padding: 4px 8px; }
+.renown-head { flex-direction: row; align-items: center; }
+.renown-badge {
+    width: 190px; height: 190px; border-radius: 95px; margin-right: 30px; flex-shrink: 0;
+    align-items: center; justify-content: center;
+    background-color: rgba(0, 0, 0, 0.4); border-width: 8px; border-color: rgb(110, 100, 86);
+}
+.renown-badge.renown-rope { border-color: rgb(176, 146, 100); }
+.renown-badge.renown-bronze { border-color: rgb(205, 127, 50); }
+.renown-badge.renown-silver { border-color: rgb(210, 216, 228); }
+.renown-badge.renown-gold { border-color: rgb(255, 205, 70); }
+.renown-badge.renown-legend { border-color: rgb(200, 120, 255); }
+.renown-flag { position: absolute; top: 18px; width: 64px; height: 64px; -unity-background-scale-mode: scale-to-fit; opacity: 0.85; }
+.renown-level { font-size: 84px; color: rgb(255, 240, 200); margin-top: 46px; }
+.renown-info { flex-grow: 1; flex-shrink: 1; }
+.renown-sub { font-size: 32px; color: rgb(214, 220, 236); white-space: normal; }
+.renown-track { margin: 10px 0 8px 0; }
+.renown-fill { background-color: rgb(255, 196, 80); }
+
+.renown-goals { flex-direction: row; margin: 22px 0 6px 0; }
+.renown-goal {
+    flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; margin-right: 14px; padding: 10px 16px;
+    border-radius: 20px; background-color: rgba(255, 255, 255, 0.07); border-width: 2px; border-color: rgba(255, 255, 255, 0.14);
+}
+.renown-goal-icon { width: 62px; height: 62px; margin-right: 12px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.renown-goal-when { font-size: 30px; color: rgb(255, 214, 120); margin-right: 12px; flex-shrink: 0; }
+.renown-goal-what { font-size: 30px; color: rgb(255, 255, 255); white-space: normal; flex-shrink: 1; }
+.renown-buttons { flex-direction: row; justify-content: center; margin: 18px 0 8px 0; }
+.renown-buttons .btn { margin: 0 10px; }
+
+/* ----- HUD ----- */
+.upgrade-here {
+    position: absolute; right: 0; bottom: 372px;
+    flex-direction: row; align-items: center; margin: 0; padding: 8px 26px 8px 12px;
+    border-radius: 30px; border-width: 3px; border-color: rgba(255, 214, 120, 0.7);
+    background-color: rgba(24, 27, 38, 0.92);
+    display: none; opacity: 0;
+    transition-property: opacity, scale; transition-duration: 0.2s;
+}
+.upgrade-here.visible { display: flex; opacity: 1; }
+.upgrade-here:active { scale: 0.94 0.94; }
+.upgrade-here-icon { width: 64px; height: 64px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; }
+.upgrade-here-text { font-size: 36px; color: rgb(255, 236, 190); }
+.hud.dimmed .upgrade-here { opacity: 0; }
+
+/* the renown frame around the profile card */
+.profile-card.renown-rope { border-width: 4px; border-radius: 46px; border-color: rgb(176, 146, 100); }
+.profile-card.renown-bronze { border-width: 4px; border-radius: 46px; border-color: rgb(205, 127, 50); }
+.profile-card.renown-silver { border-width: 4px; border-radius: 46px; border-color: rgb(210, 216, 228); }
+.profile-card.renown-gold { border-width: 5px; border-radius: 46px; border-color: rgb(255, 205, 70); }
+.profile-card.renown-legend { border-width: 5px; border-radius: 46px; border-color: rgb(200, 120, 255); }

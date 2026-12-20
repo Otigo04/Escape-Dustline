@@ -73,6 +73,11 @@ namespace Dustline.Save
         public List<BaseBuilding.SavedBuilding> buildings = new List<BaseBuilding.SavedBuilding>();
         public int builders;
 
+        // Renown, the endless coin sink (T8). Older files start at 0.
+        public int renownLevel;
+        public long renownProgress;
+        public long renownDonated;
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 
