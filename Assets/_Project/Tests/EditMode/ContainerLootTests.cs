@@ -154,6 +154,49 @@ namespace Dustline.Tests
             Assert.IsTrue(loot.IsEmpty);
             Assert.IsTrue(loot.FullyRevealed);
         }
+
+        static LootTable OneOf(ItemDefinition item) =>
+            LootTable.CreateRuntime(new[] { new LootEntry { item = item, weight = 1f, minCount = 1, maxCount = 1 } }, 1, 1);
+
+        [Test]
+        public void Roll_BonusTable_AddsBetweenMinAndMaxItems_OnTopOfTheNormalRoll()
+        {
+            var common = Item("common", stack: 1);
+            var epic = Item("epic", Rarity.Epic, stack: 1);
+            for (int seed = 0; seed < 40; seed++)
+            {
+                ContainerLoot loot = ContainerLoot.Roll(OneOf(common), 2, 2, new System.Random(seed), null,
+                    new LootBonus(OneOf(epic), 1, 2));
+                int bonus = 0;
+                foreach (GridInventory.Entry e in loot.Items)
+                    if (e.Item == epic)
+                        bonus++;
+                Assert.AreEqual(2, loot.Items.Count - bonus, "seed " + seed);
+                Assert.That(bonus, Is.InRange(1, 2), "seed " + seed);
+            }
+        }
+
+        [Test]
+        public void Roll_WithoutBonus_IsTheSameAsBefore()
+        {
+            var table = LootTable.CreateRuntime(new[]
+            {
+                new LootEntry { item = Item("x"), weight = 1f, minCount = 1, maxCount = 3 },
+                new LootEntry { item = Item("y"), weight = 2f, minCount = 1, maxCount = 1 }
+            }, 1, 2);
+
+            for (int seed = 0; seed < 20; seed++)
+            {
+                ContainerLoot plain = ContainerLoot.Roll(table, 2, 4, new System.Random(seed));
+                ContainerLoot none = ContainerLoot.Roll(table, 2, 4, new System.Random(seed), null, default);
+                Assert.AreEqual(plain.Items.Count, none.Items.Count);
+                for (int i = 0; i < plain.Items.Count; i++)
+                {
+                    Assert.AreSame(plain.Items[i].Item, none.Items[i].Item);
+                    Assert.AreEqual(plain.Items[i].Count, none.Items[i].Count);
+                }
+            }
+        }
     }
 
     public class PlayerSkillsTests

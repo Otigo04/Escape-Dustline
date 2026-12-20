@@ -36,6 +36,18 @@ namespace Dustline.EditorTools
         [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
         static Dictionary<string, ItemDefinition> items;
 
+        // Only what the suburbs add: the loot tier tables (and the Block Captain). Leaves items, prices, recipes and
+        // trader stock alone, which Build Combat Content would set back to its first values.
+        [MenuItem("Dustline/Build Suburbs Content")]
+        public static void BuildSuburbsContent()
+        {
+            Directory.CreateDirectory(TableFolder);
+            LoadItems();
+            TierTables();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Suburbs content built.");
+        }
+
         [MenuItem("Dustline/Build Combat Content")]
         public static void Build()
         {
@@ -215,6 +227,39 @@ namespace Dustline.EditorTools
             var list = catalog.Items.Where(i => i != null).ToList();
             list.AddRange(items.Values.Where(i => !list.Contains(i)).OrderBy(i => i.Id));
             SetArray(new SerializedObject(catalog), "items", list);
+        }
+
+        // Extra loot deeper in a map: tier 1 uncommon and rare, tier 2 rare and some epic, tier 3 epic and a little
+        // legendary. Built from the items by their rarity, so new items join by themselves.
+        const string TableFolder = Root + "/LootTables";
+
+        static void TierTables()
+        {
+            TierTable(1, (Rarity.Uncommon, 3f), (Rarity.Rare, 1f));
+            TierTable(2, (Rarity.Rare, 3f), (Rarity.Epic, 0.6f));
+            TierTable(3, (Rarity.Epic, 3f), (Rarity.Legendary, 0.35f));
+        }
+
+        static void TierTable(int tier, params (Rarity rarity, float weight)[] shares)
+        {
+            var entries = new List<LootEntry>();
+            foreach (var (rarity, weight) in shares)
+            {
+                ItemDefinition[] pool = items.Values.Where(i => i.Rarity == rarity).OrderBy(i => i.Id).ToArray();
+                foreach (ItemDefinition item in pool)
+                {
+                    // the share of a rarity is split over its items; stackable things come in small piles
+                    int max = item.MaxStack > 1 ? Mathf.Min(3, item.MaxStack) : 1;
+                    entries.Add(new LootEntry { item = item, weight = weight / pool.Length * 10f, minCount = 1, maxCount = max });
+                }
+            }
+
+            var table = LoadOrCreate<LootTable>($"{TableFolder}/Loot_Tier{tier}.asset");
+            var so = new SerializedObject(table);
+            SetEntries(so.FindProperty("entries"), entries.ToArray());
+            so.FindProperty("minRolls").intValue = 1;
+            so.FindProperty("maxRolls").intValue = 1;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void Corpses()

@@ -14,6 +14,10 @@ namespace Dustline.Loot
         [SerializeField] LootEntry[] guaranteed = new LootEntry[0];
         [SerializeField, Min(0)] int minItems = 2;
         [SerializeField, Min(1)] int maxItems = 5;
+        // Extra stacks from a second table, e.g. a boss' guaranteed rare drop.
+        [SerializeField] LootTable bonusTable;
+        [SerializeField, Min(0)] int bonusMin;
+        [SerializeField, Min(0)] int bonusMax;
         // Seconds the search animation takes at Searching level 1.
         [SerializeField, Min(0.2f)] float searchSeconds = 2f;
         // Seconds each item needs to show up at Searching level 1.
@@ -26,6 +30,7 @@ namespace Dustline.Loot
         public LootEntry[] Guaranteed => guaranteed;
         public int MinItems => Mathf.Max(0, minItems);
         public int MaxItems => Mathf.Max(MinItems, maxItems);
+        public LootBonus Bonus => new LootBonus(bonusTable, bonusMin, bonusMax);
         public float SearchSeconds => Mathf.Max(0.2f, searchSeconds);
         public float RevealSeconds => Mathf.Max(0.1f, revealSeconds);
 

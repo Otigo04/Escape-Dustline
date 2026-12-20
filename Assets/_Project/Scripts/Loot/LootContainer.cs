@@ -12,6 +12,10 @@ namespace Dustline.Loot
         static readonly List<LootContainer> active = new List<LootContainer>();
 
         [SerializeField] ContainerDefinition definition;
+        // Extra stacks on top of the container's own table, set per place in a map (better loot deeper in).
+        [SerializeField] LootTable bonusTable;
+        [SerializeField, Min(0)] int bonusMin;
+        [SerializeField, Min(0)] int bonusMax;
         // The hinge of the lid: a child named "Lid" if left empty. It turns by openRotation when the container opens.
         [SerializeField] Transform lid;
         [SerializeField] Vector3 openRotation = new Vector3(-105f, 0f, 0f);
@@ -29,6 +33,10 @@ namespace Dustline.Loot
         static void ResetStatics() => active.Clear();
 
         public ContainerDefinition Definition => definition;
+
+        // The bonus of this place, else the one of the container type (a boss body).
+        public LootBonus Bonus => bonusTable != null ? new LootBonus(bonusTable, bonusMin, bonusMax)
+            : definition != null ? definition.Bonus : default;
         public bool IsOpened => opened;
         public ContainerLoot Loot => loot;
         public bool IsCorpse => isCorpse;
@@ -90,7 +98,7 @@ namespace Dustline.Loot
             loot = preset != null
                 ? ContainerLoot.FromStacks(preset)
                 : definition != null
-                ? ContainerLoot.Roll(definition.Table, definition.MinItems, definition.MaxItems, random, definition.Guaranteed)
+                ? ContainerLoot.Roll(definition.Table, definition.MinItems, definition.MaxItems, random, definition.Guaranteed, Bonus)
                 : new ContainerLoot();
             CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);
         }

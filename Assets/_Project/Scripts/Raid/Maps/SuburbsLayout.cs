@@ -399,6 +399,21 @@ namespace Dustline.Raid
             new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 44f, 70f), new ContainerSpot("SupplyCrate", SuburbsZone.SunsetHeights, -30f, 70f),
         };
 
+        // How good the loot is: 0 at the way in, up to 3 behind the gate (GDD: Uncommon to Epic in the suburbs).
+        // Containers of a zone with tier 1 to 3 get extra items from the tier table Loot_Tier<n>.
+        public static int LootTier(SuburbsZone zone)
+        {
+            switch (zone)
+            {
+                case SuburbsZone.LindenAllee:
+                case SuburbsZone.Park: return 1;
+                case SuburbsZone.Supermarket:
+                case SuburbsZone.School: return 2;
+                case SuburbsZone.SunsetHeights: return 3;
+                default: return 0;
+            }
+        }
+
         // True if the point is inside a blocker or a building nobody can enter.
         public static bool IsSolid(Vector3 p)
         {

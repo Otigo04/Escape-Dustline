@@ -117,6 +117,26 @@ namespace Dustline.Tests
             });
         }
 
+        [Test]
+        public void Greybox_Containers_CarryTheLootTierOfTheirZone()
+        {
+            InScene(() =>
+            {
+                var containers = GameObject.Find("Containers").GetComponentsInChildren<Dustline.Loot.LootContainer>();
+                Assert.AreEqual(SuburbsLayout.Containers.Length, containers.Length);
+                foreach (SuburbsLayout.ContainerSpot spot in SuburbsLayout.Containers)
+                {
+                    var c = containers.OrderBy(x => (x.transform.position - new Vector3(spot.X, 0f, spot.Z)).sqrMagnitude).First();
+                    int tier = SuburbsLayout.LootTier(spot.Zone);
+                    Dustline.Loot.LootBonus bonus = c.Bonus;
+                    if (tier == 0)
+                        Assert.IsFalse(bonus.Active, $"{spot.Model} at {spot.X},{spot.Z}");
+                    else
+                        Assert.AreEqual("Loot_Tier" + tier, bonus.Table.name, $"{spot.Model} at {spot.X},{spot.Z}");
+                }
+            });
+        }
+
         static void InScene(System.Action check)
         {
             if (!File.Exists(ScenePath))

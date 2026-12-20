@@ -269,7 +269,29 @@ namespace Dustline.EditorTools
                 instance.transform.SetParent(group.transform, false);
                 instance.transform.position = new Vector3(spot.X, 0.02f, spot.Z);
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
+                SetLootTier(instance, SuburbsLayout.LootTier(spot.Zone));
             }
+        }
+
+        // Containers deeper in the map roll extra items from the tier table (see SuburbsLayout.LootTier).
+        static void SetLootTier(GameObject container, int tier)
+        {
+            var loot = container.GetComponentInChildren<Loot.LootContainer>();
+            if (loot == null || tier <= 0)
+                return;
+
+            var table = AssetDatabase.LoadAssetAtPath<Loot.LootTable>($"Assets/_Project/ScriptableObjects/LootTables/Loot_Tier{tier}.asset");
+            if (table == null)
+            {
+                Debug.LogWarning($"Loot_Tier{tier} is missing. Run Dustline > Build Combat Content first.");
+                return;
+            }
+
+            var so = new SerializedObject(loot);
+            so.FindProperty("bonusTable").objectReferenceValue = table;
+            so.FindProperty("bonusMin").intValue = 1;
+            so.FindProperty("bonusMax").intValue = tier == 1 ? 1 : 2;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void PlaceEnemies(Scene scene)

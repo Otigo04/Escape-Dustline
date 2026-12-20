@@ -4,6 +4,22 @@ using UnityEngine;
 
 namespace Dustline.Loot
 {
+    // Extra items from a second table on top of a container's own roll: better loot deeper in a map, the boss' rare drop.
+    public readonly struct LootBonus
+    {
+        public readonly LootTable Table;
+        public readonly int Min, Max;
+
+        public LootBonus(LootTable table, int min, int max)
+        {
+            Table = table;
+            Min = Mathf.Max(0, min);
+            Max = Mathf.Max(Min, max);
+        }
+
+        public bool Active => Table != null && Max > 0;
+    }
+
     // The contents of one container or body: the items are rolled once and lie in a grid. They are hidden at first and show
     // up one after another while the player looks (Tarkov style). Items can be moved out and in. Plain C#, tested without a scene.
     public class ContainerLoot
@@ -52,9 +68,10 @@ namespace Dustline.Loot
         public event Action<GridInventory.Entry> Revealed;
 
         // Rolls the table until between minItems and maxItems stacks are there, plus the guaranteed entries
-        // (their weight is the chance from 0 to 1).
+        // (their weight is the chance from 0 to 1), plus between bonus.Min and bonus.Max stacks from the bonus table.
+        // Without a bonus the result for a seed is the same as before bonuses existed.
         public static ContainerLoot Roll(LootTable table, int minItems, int maxItems, System.Random random,
-            IReadOnlyList<LootEntry> guaranteed = null, int columns = Columns, int rows = Rows)
+            IReadOnlyList<LootEntry> guaranteed = null, LootBonus bonus = default, int columns = Columns, int rows = Rows)
         {
             var rolled = new List<ItemStack>();
 
@@ -79,6 +96,16 @@ namespace Dustline.Loot
                 while (rolled.Count < wanted && guard++ < 40)
                     table.Roll(random, rolled);
 
+                if (rolled.Count > wanted)
+                    rolled.RemoveRange(wanted, rolled.Count - wanted);
+            }
+
+            if (bonus.Active)
+            {
+                int wanted = rolled.Count + random.Next(bonus.Min, bonus.Max + 1);
+                int guard = 0;
+                while (rolled.Count < wanted && guard++ < 40)
+                    bonus.Table.Roll(random, rolled);
                 if (rolled.Count > wanted)
                     rolled.RemoveRange(wanted, rolled.Count - wanted);
             }

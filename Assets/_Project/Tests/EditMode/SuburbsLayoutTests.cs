@@ -154,6 +154,17 @@ namespace Dustline.Tests
                 Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Enemies/{prefab}.prefab"), prefab);
         }
 
+        [TestCase(SuburbsZone.Entrance, 0)]
+        [TestCase(SuburbsZone.LindenAllee, 1)]
+        [TestCase(SuburbsZone.Park, 1)]
+        [TestCase(SuburbsZone.Supermarket, 2)]
+        [TestCase(SuburbsZone.School, 2)]
+        [TestCase(SuburbsZone.SunsetHeights, 3)]
+        public void LootGetsBetter_DeeperIn(SuburbsZone zone, int tier)
+        {
+            Assert.AreEqual(tier, SuburbsLayout.LootTier(zone));
+        }
+
         [Test]
         public void TheGate_IsTheOnlyWayNorth()
         {
