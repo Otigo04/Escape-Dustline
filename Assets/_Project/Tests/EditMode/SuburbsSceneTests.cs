@@ -23,6 +23,9 @@ namespace Dustline.Tests
         {
             if (!File.Exists(ScenePath))
                 Assert.Fail("Raid_Suburbs.unity is missing, run Dustline > Build Suburbs (Greybox)");
+            // opening the map would throw away unsaved work in the open scene
+            if (EditorSceneManager.GetActiveScene().isDirty)
+                Assert.Inconclusive("save the open scene first");
 
             string previous = EditorSceneManager.GetActiveScene().path;
             try

@@ -34,8 +34,16 @@ namespace Dustline.EditorTools
         [MenuItem("Dustline/Build Suburbs (Greybox)")]
         public static void Build()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-                return;
+            // no save dialog: it would block the Editor when the builder runs from the command line
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                if (SceneManager.GetSceneAt(i).isDirty)
+                {
+                    Debug.LogError($"Save or discard the changes in {SceneManager.GetSceneAt(i).name} first, then build the Suburbs again.");
+                    return;
+                }
+            }
+
             if (!File.Exists(TargetScene) && !AssetDatabase.CopyAsset(SourceScene, TargetScene))
             {
                 Debug.LogError("Could not copy " + SourceScene);
@@ -208,7 +216,13 @@ namespace Dustline.EditorTools
             }
 
             Vector3 p = player.transform.position;
-            player.transform.position = new Vector3(SuburbsLayout.PlayerStart.x, p.y, SuburbsLayout.PlayerStart.z);
+            Vector3 moved = new Vector3(SuburbsLayout.PlayerStart.x, p.y, SuburbsLayout.PlayerStart.z);
+            player.transform.position = moved;
+
+            // the follow camera keeps the offset it has in the scene, so it moves along with the player
+            GameObject camera = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "Main Camera");
+            if (camera != null)
+                camera.transform.position += moved - p;
         }
 
         // the first Extraction Zone of the copied scene is the template, the others are clones of it
@@ -265,6 +279,9 @@ namespace Dustline.EditorTools
                 SceneManager.MoveGameObjectToScene(group, scene);
             }
 
+            GameObject keep = ScavengerLook();
+            Characters.EnemyAvatar look = keep != null ? keep.GetComponent<Characters.EnemyAvatar>() : null;
+
             foreach (Transform child in group.transform.Cast<Transform>().ToArray())
                 Object.DestroyImmediate(child.gameObject);
 
@@ -284,9 +301,47 @@ namespace Dustline.EditorTools
                         float height = member.Prefab == "Enemy_Warlord" ? EnemyHeight * 1.45f : EnemyHeight;
                         instance.transform.position = squad.Position + new Vector3((index - (total - 1) * 0.5f) * 1.6f, height, 0f);
                         instance.transform.rotation = Quaternion.Euler(0f, 210f, 0f);
+                        if (look != null && instance.GetComponent<Characters.EnemyAvatar>() == null)
+                            EditorUtility.CopySerialized(look, instance.AddComponent<Characters.EnemyAvatar>());
                     }
                 }
             }
+
+            if (keep != null)
+                Object.DestroyImmediate(keep);
+        }
+
+        // The scavenger prefab has no avatar, the scavengers in Valeria carry it (see CombatContentBuilder). Copies the
+        // look of one of them onto a temporary object, which the caller destroys. Null if Valeria has none.
+        static GameObject ScavengerLook()
+        {
+            Scene valeria = EditorSceneManager.OpenScene(SourceScene, OpenSceneMode.Additive);
+            try
+            {
+                Characters.EnemyAvatar source = valeria.GetRootGameObjects()
+                    .Where(g => g.name == "Enemies")
+                    .SelectMany(g => g.GetComponentsInChildren<Characters.EnemyAvatar>(true))
+                    .FirstOrDefault(a => IsPrefab(a.gameObject, SuburbsLayout.Scavenger));
+                if (source == null)
+                {
+                    Debug.LogWarning("No scavenger with an avatar in Valeria, the new scavengers stay plain capsules.");
+                    return null;
+                }
+
+                var keep = new GameObject("Avatar Template");
+                EditorUtility.CopySerialized(source, keep.AddComponent<Characters.EnemyAvatar>());
+                return keep;
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(valeria, true);
+            }
+        }
+
+        static bool IsPrefab(GameObject instance, string prefabName)
+        {
+            GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(instance);
+            return source != null && source.name == prefabName;
         }
 
         // ----- NavMesh and settings -----
