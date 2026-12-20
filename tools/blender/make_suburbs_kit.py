@@ -44,6 +44,33 @@ PALETTES = [
 ]
 
 
+class _Flat:
+    """Die Grundkörper von lp, aber ohne Abrundung: Der Kit wird hundertfach gesetzt, abgerundete Kanten kosten dort
+    ein Vielfaches an Vertices (eine Kiefer 1100 statt 120), sehen aus der Iso-Kamera aber gleich aus."""
+
+    @staticmethod
+    def box(*a, **k):
+        k["bevel"] = 0
+        return lp.box(*a, **k)
+
+    @staticmethod
+    def cyl(*a, **k):
+        k["bevel"] = 0
+        return lp.cyl(*a, **k)
+
+    @staticmethod
+    def wedge(*a, **k):
+        k["bevel"] = 0
+        return lp.wedge(*a, **k)
+
+    @staticmethod
+    def sphere(*a, **k):
+        return lp.sphere(*a, **k)
+
+
+fp = _Flat()
+
+
 def U(x, y, z):
     return (-x, -z, y)
 
@@ -51,7 +78,7 @@ def U(x, y, z):
 def ubox(name, size, center, material, parent, rot_y=0.0, bevel=0.02):
     """Quader mit Unity-Größe (x, Höhe, z) und Unity-Mitte."""
     sx, sy, sz = size
-    return lp.box(name, (sx, sz, sy), U(*center), material, bevel=bevel, rot=(0, 0, -rot_y), parent=parent)
+    return fp.box(name, (sx, sz, sy), U(*center), material, rot=(0, 0, -rot_y), parent=parent)
 
 
 def col(name, size, center, parent):
@@ -121,8 +148,8 @@ def shell(root, W, D, H, wall, door_w, wall2=None, cx=0.0, cz=0.0, door=True):
 def gable(root, W, D, H, rh, roof, over=0.45, along_x=True, cx=0.0, cz=0.0, name="Deco_Roof"):
     """Satteldach. along_x: First entlang der Breite."""
     if along_x:
-        return lp.wedge(name, (D + over * 2, W + over * 2, rh), U(cx, H, cz), roof, rot=(0, 0, 90), parent=root)
-    return lp.wedge(name, (W + over * 2, D + over * 2, rh), U(cx, H, cz), roof, parent=root)
+        return fp.wedge(name, (D + over * 2, W + over * 2, rh), U(cx, H, cz), roof, rot=(0, 0, 90), parent=root)
+    return fp.wedge(name, (W + over * 2, D + over * 2, rh), U(cx, H, cz), roof, parent=root)
 
 
 def flat_roof(root, W, D, H, roof, parapet=0.4, cx=0.0, cz=0.0):
@@ -319,7 +346,7 @@ def church():
     tx, tz = W / 2 - 1.9, 0.0
     ubox("Tower", (3.6, 11.0, 3.6), (tx, 5.5, tz), stone, root)
     col("Tower", (3.6, 11.0, 3.6), (tx, 5.5, tz), root)
-    lp.cyl("Deco_Spire", 2.6, 5.0, U(tx, 13.5, tz), M("slate", "#4B4C52"), verts=4, r2=0.0, rot=(0, 0, 45), parent=root)
+    fp.cyl("Deco_Spire", 2.6, 5.0, U(tx, 13.5, tz), M("slate", "#4B4C52"), verts=4, r2=0.0, rot=(0, 0, 45), parent=root)
     ubox("Deco_Clock", (1.2, 1.2, 0.08), (tx, 9.0, tz + 1.84), M("trim_white", "#DDD6C6"), root)
     for x in (-4.8, -2.4, 2.4):
         window(root, "front", x, 2.6, 0.9, 2.4, W, D, glass="#3B4E6B")
@@ -354,12 +381,12 @@ def pub():
     # Fässer drinnen hinten und Tresen
     piece(root, "Counter", (4.0, 1.05, 0.7), (-1.0, 0.55, -2.7), "#4A3424", solid=True)
     for x in (-3.2, 3.0):
-        lp.cyl("Table", 0.45, 0.75, U(x, 0.38, 1.6), M("wood", "#8A6440"), verts=10, parent=root)
+        fp.cyl("Table", 0.45, 0.75, U(x, 0.38, 1.6), M("wood", "#8A6440"), verts=10, parent=root)
         col("Table", (0.9, 0.75, 0.9), (x, 0.38, 1.6), root)
         chair(root, x - 0.7, 1.6)
         chair(root, x + 0.7, 1.6)
     for x in (2.8, 3.6):
-        lp.cyl("Deco_Barrel", 0.35, 0.9, U(x, 0.45, -3.0), M("wood", "#8A6440"), parent=root)
+        fp.cyl("Deco_Barrel", 0.35, 0.9, U(x, 0.45, -3.0), M("wood", "#8A6440"), parent=root)
     export(root)
 
 
@@ -391,13 +418,13 @@ def pavilion():
     lp.reset()
     root = lp.empty("Pavilion")
     wood = M("wood_white", "#D9D2C2")
-    lp.cyl("Floor", 2.9, 0.3, U(0, 0.15, 0), M("wood", "#8A6440"), verts=8, parent=root)
+    fp.cyl("Floor", 2.9, 0.3, U(0, 0.15, 0), M("wood", "#8A6440"), verts=8, parent=root)
     for i in range(8):
         a = i * math.pi / 4
         x, z = 2.6 * math.cos(a), 2.6 * math.sin(a)
         ubox("Post", (0.18, 2.6, 0.18), (x, 1.6, z), wood, root)
     ubox("Deco_Rail", (5.0, 0.1, 0.1), (0, 1.0, -2.5), wood, root)
-    lp.cyl("Deco_Roof", 3.4, 1.8, U(0, 3.8, 0), M("roof_green", "#4F6A55"), verts=8, r2=0.0, parent=root)
+    fp.cyl("Deco_Roof", 3.4, 1.8, U(0, 3.8, 0), M("roof_green", "#4F6A55"), verts=8, r2=0.0, parent=root)
     col("Pavilion", (6.0, 3.0, 6.0), (0, 1.5, 0), root)
     export(root)
 
@@ -517,8 +544,8 @@ def water_tower():
         ubox("Deco_Brace", (4.6, 0.15, 0.15), (0, y, 2.2), steel, root)
         ubox("Deco_Brace", (0.15, 0.15, 4.6), (-2.2, y, 0), steel, root)
         ubox("Deco_Brace", (0.15, 0.15, 4.6), (2.2, y, 0), steel, root)
-    lp.cyl("Tank", 2.8, 4.0, U(0, 11.0, 0), M("tower_tank", "#8E9A8C"), verts=14, parent=root)
-    lp.cyl("Deco_Roof", 3.0, 1.4, U(0, 13.7, 0), M("tower_roof", "#55504A"), verts=14, r2=0.3, parent=root)
+    fp.cyl("Tank", 2.8, 4.0, U(0, 11.0, 0), M("tower_tank", "#8E9A8C"), verts=14, parent=root)
+    fp.cyl("Deco_Roof", 3.0, 1.4, U(0, 13.7, 0), M("tower_roof", "#55504A"), verts=14, r2=0.3, parent=root)
     ubox("Deco_Band", (5.7, 0.3, 5.7), (0, 9.4, 0), M("rust", "#7A4A32"), root, bevel=0)
     ubox("Ladder", (0.5, 9.0, 0.08), (0, 4.5, 2.45), steel, root, bevel=0)
     col("Legs", (4.8, 9.0, 4.8), (0, 4.5, 0), root)

@@ -15,7 +15,7 @@ namespace Dustline.EditorTools
         const string RoadMeshAsset = "Assets/_Project/Art/Models/Suburbs/Generated/SuburbsGround.asset";
         public const float WallThickness = 0.3f;
 
-        static Mesh firstMesh;
+        static Dustline.Raid.SuburbsMeshStore groundStore;
 
         public static void BuildGround(Transform level)
         {
@@ -28,9 +28,7 @@ namespace Dustline.EditorTools
             go.GetComponent<Renderer>().sharedMaterial = Material("Ground_Grass", new Color(0.42f, 0.47f, 0.26f));
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
 
-            firstMesh = null;
-            AssetDatabase.DeleteAsset(RoadMeshAsset);
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(RoadMeshAsset));
+            groundStore = SuburbsAssetStore.Create(RoadMeshAsset);
 
             foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
                 Quad(level, "Ground Garden " + plot.Id, plot.Area, 0.006f, Material("Ground_Garden", new Color(0.47f, 0.55f, 0.28f)));
@@ -80,15 +78,7 @@ namespace Dustline.EditorTools
 
             var mesh = new Mesh { name = name, vertices = vertices, triangles = triangles, normals = normals };
             mesh.RecalculateBounds();
-            if (firstMesh == null)
-            {
-                firstMesh = mesh;
-                AssetDatabase.CreateAsset(mesh, RoadMeshAsset);
-            }
-            else
-            {
-                AssetDatabase.AddObjectToAsset(mesh, firstMesh);
-            }
+            SuburbsAssetStore.Add(groundStore, mesh);
 
             var go = new GameObject(name);
             go.transform.SetParent(level, false);
@@ -146,7 +136,7 @@ namespace Dustline.EditorTools
         const string ForestFloorPath = "Assets/_Project/Art/Materials/ForestFloor.mat";
         const float ForestEnd = 98f, TreeSpacing = 2.8f, ForestChunk = 16f;
 
-        // A dense pine wood beyond the edge, merged per patch, without shadows. On the camera side (-x/-z) the trees stay
+        // A dense pine wood beyond the edge, merged per patch into one palette-colored mesh, without shadows. On the camera side (-x/-z) the trees stay
         // low next to the edge, so they never hide the player, as in Valeria.
         public static void PlantForest(Transform level)
         {
@@ -166,7 +156,7 @@ namespace Dustline.EditorTools
                 return;
 
             float start = SuburbsLayout.Half + 1.2f;
-            var chunks = new System.Collections.Generic.Dictionary<(int, int, Material), System.Collections.Generic.List<CombineInstance>>();
+            var chunks = new System.Collections.Generic.Dictionary<(int, int), System.Collections.Generic.Dictionary<Material, System.Collections.Generic.List<CombineInstance>>>();
             var random = new System.Random(41);
             float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
             int steps = Mathf.CeilToInt(2f * ForestEnd / TreeSpacing);
@@ -187,10 +177,12 @@ namespace Dustline.EditorTools
                     Matrix4x4 place = Matrix4x4.TRS(new Vector3(x, 0f, z), Quaternion.Euler(0f, Next(0f, 360f), 0f), Vector3.one * scale) *
                                       Matrix4x4.Rotate(pine.transform.rotation);
                     var key = (Mathf.FloorToInt(x / ForestChunk), Mathf.FloorToInt(z / ForestChunk));
+                    if (!chunks.TryGetValue(key, out var byMaterial))
+                        chunks[key] = byMaterial = new System.Collections.Generic.Dictionary<Material, System.Collections.Generic.List<CombineInstance>>();
                     foreach (var (mesh, local, material) in parts)
                     {
-                        if (!chunks.TryGetValue((key.Item1, key.Item2, material), out var list))
-                            chunks[(key.Item1, key.Item2, material)] = list = new System.Collections.Generic.List<CombineInstance>();
+                        if (!byMaterial.TryGetValue(material, out var list))
+                            byMaterial[material] = list = new System.Collections.Generic.List<CombineInstance>();
                         list.Add(new CombineInstance { mesh = mesh, transform = place * local });
                     }
                 }
@@ -198,29 +190,18 @@ namespace Dustline.EditorTools
 
             var root = new GameObject("Forest").transform;
             root.SetParent(level, false);
-            AssetDatabase.DeleteAsset(ForestMeshAsset);
-            Mesh first = null;
+            var store = SuburbsAssetStore.Create(ForestMeshAsset);
             foreach (var pair in chunks)
             {
-                var mesh = new Mesh { name = $"Forest {pair.Key.Item1} {pair.Key.Item2} {pair.Key.Item3.name}", indexFormat = IndexFormat.UInt32 };
-                mesh.CombineMeshes(pair.Value.ToArray(), true, true);
-                string name = mesh.name;
-                if (first == null)
-                {
-                    first = mesh;
-                    AssetDatabase.CreateAsset(mesh, ForestMeshAsset);
-                }
-                else
-                {
-                    AssetDatabase.AddObjectToAsset(mesh, first);
-                }
+                string name = $"Forest {pair.Key.Item1} {pair.Key.Item2}";
+                Mesh mesh = SuburbsPalette.Flatten(name, pair.Value);
+                SuburbsAssetStore.Add(store, mesh);
 
-                // CreateAsset renames the first mesh after the asset, so the object takes the name from before
                 var go = new GameObject(name);
                 go.transform.SetParent(root, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = pair.Key.Item3;
+                renderer.sharedMaterial = SuburbsPalette.Material;
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
             }

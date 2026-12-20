@@ -74,10 +74,19 @@ namespace Dustline.EditorTools
                 parts.Add(new CombineInstance { mesh = part, transform = Matrix4x4.identity });
             }
 
-            var merged = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
-            merged.CombineMeshes(parts.ToArray(), true, false);
+            var combined = new Mesh { indexFormat = IndexFormat.UInt32 };
+            combined.CombineMeshes(parts.ToArray(), true, false);
             foreach (CombineInstance part in parts)
                 Object.DestroyImmediate(part.mesh);
+
+            // only what the flat-colored Lit material reads: no tangents (no normal maps), no second uv set
+            var merged = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
+            merged.SetVertices(combined.vertices);
+            merged.SetNormals(combined.normals);
+            merged.SetUVs(0, combined.uv);
+            merged.SetTriangles(combined.triangles, 0);
+            merged.RecalculateBounds();
+            Object.DestroyImmediate(combined);
             return merged;
         }
 

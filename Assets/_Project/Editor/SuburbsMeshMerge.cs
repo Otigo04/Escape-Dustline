@@ -15,27 +15,15 @@ namespace Dustline.EditorTools
     {
         public const string MeshAsset = "Assets/_Project/Art/Models/Suburbs/Generated/SuburbsPieces.asset";
 
-        static Mesh container;
+        static Dustline.Raid.SuburbsMeshStore container;
 
         public static void Begin()
         {
-            AssetDatabase.DeleteAsset(MeshAsset);
-            container = null;
+            container = SuburbsAssetStore.Create(MeshAsset);
             SuburbsPalette.Begin();
         }
 
-        public static void Store(Mesh mesh)
-        {
-            string name = mesh.name;
-            if (container == null)
-            {
-                container = new Mesh { name = "Suburbs Pieces" };
-                AssetDatabase.CreateAsset(container, MeshAsset);
-            }
-
-            AssetDatabase.AddObjectToAsset(mesh, container);
-            mesh.name = name;
-        }
+        public static void Store(Mesh mesh) => SuburbsAssetStore.Add(container, mesh);
 
         public static void End()
         {

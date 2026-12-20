@@ -69,21 +69,12 @@ namespace Dustline.EditorTools
 
             var root = new GameObject(ChunksRoot).transform;
             root.SetParent(level, false);
-            AssetDatabase.DeleteAsset(MeshAsset);
-            Mesh first = null;
+            var store = SuburbsAssetStore.Create(MeshAsset);
             foreach (var pair in chunks.OrderBy(p => p.Key.Item1).ThenBy(p => p.Key.Item2).ThenBy(p => p.Key.shadows))
             {
                 string name = $"Chunk {pair.Key.Item1} {pair.Key.Item2}" + (pair.Key.shadows ? "" : " flat");
                 Mesh mesh = SuburbsPalette.Flatten(name, pair.Value);
-                if (first == null)
-                {
-                    first = mesh;
-                    AssetDatabase.CreateAsset(mesh, MeshAsset);
-                }
-                else
-                {
-                    AssetDatabase.AddObjectToAsset(mesh, first);
-                }
+                SuburbsAssetStore.Add(store, mesh);
 
                 var go = new GameObject(name);
                 go.transform.SetParent(root, false);
