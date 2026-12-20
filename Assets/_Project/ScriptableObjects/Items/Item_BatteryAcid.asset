@@ -27,7 +27,7 @@ MonoBehaviour:
   healAmount: 0
   damageReduction: 0
   worldModel: {fileID: 919132149155446097, guid: a4bec96aa702fa44ca851e40b754df56, type: 3}
-  icon: {fileID: 21300000, guid: 8d8bb5e286d8d5644b8b1a01bedd31c3, type: 3}
+  icon: {fileID: 21300000, guid: d79d9c2925815a547a2b99c47cbf7a90, type: 3}
   size: {x: 1, y: 1}
   ammoType: 0
   grenade: {fileID: 0}

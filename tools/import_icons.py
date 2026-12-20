@@ -33,6 +33,23 @@ ITEMS |= {"gold_bar", "rusty_bolts", "duct_tape", "tin_can", "matchbox", "candle
          "seed_packets", "diesel_jug", "raider_orders", "hand_drill", "transmitter", "propane_tank", "thermite_powder",
          "encrypted_phone", "toolkit", "solar_panel", "defibrillator"}
 
+# Wirtschaft W3 bis W11 (Raster-Sheets, tools/slice_sheets.py): Komponenten, Essen/Stims, Waffen/Mods/Munition,
+# Schluessel, Karten, Bauplaene, Questitems (q_*)
+ITEMS |= {"fabric_roll", "gun_parts", "gunpowder", "metal_plate", "charge_coil", "optic_lens", "wiring_harness",
+    "composite_plate", "precision_parts", "power_core", "water_bottle", "canned_beans", "jerky", "mre", "rush_soda",
+    "healing_salve", "antibiotics", "nightshade", "trauma_kit", "combat_stim", "focus_stim", "scav_stim", "iron_stim",
+    "shadow_stim", "phoenix_shot", "ammo_bolt", "nail_gun", "ammo_nail", "padded_stock", "soda_suppressor",
+    "tactical_light", "ammo_shell", "compensator", "extended_mag", "flare_pistol", "ammo_flare", "laser_sight",
+    "scrap_crossbow", "service_pistol", "burst_carbine", "pump_shotgun", "ammo_slug", "speed_loader", "suppressor",
+    "ammo_fuel", "ammo_50", "breacher", "drum_mag", "dust_torch", "gyro_stabilizer", "longshot", "valeria_barn_key",
+    "q_final_notice", "q_dog_tag", "q_nurse_logbook", "q_badge", "q_dispatch_crate", "q_supply_ledger", "bp_molotov",
+    "bp_crossbow", "q_icon_crate", "valeria_chapel_key", "industrial_locker_key", "lockpick_set", "q_patrol_plan",
+    "q_ammo_case", "q_shipping_papers", "q_pocket_watch", "q_smuggler_book", "stash_map_valeria",
+    "suburbs_office_key", "bp_ghillie", "bp_suppressor", "bp_tripwire", "q_captain_iou", "control_keycard",
+    "q_cooler_box", "q_foreman_dispatch", "suburbs_pharmacy_key", "stash_map_suburbs", "bp_assault_rig",
+    "bp_drum_mag", "q_stolen_list", "q_medical_reserve", "q_red_notebook", "stash_map_industrial", "villa_safe_code",
+    "bp_longshot", "bp_mule_frame", "smelter_vault_card"}
+
 # Orhans Dateinamen -> Zielnamen
 ALIASES = {
     "coins": "ui_coin", "coin": "ui_coin", "crystals": "ui_crystal", "crystal": "ui_crystal",
@@ -80,6 +97,8 @@ def main():
                     cache[path] = digest
                     done.append(os.path.relpath(out, ROOT))
                 continue
+            if name.lower().startswith("gemini_generated_image"):
+                continue  # Raster-Sheets: werden von tools/slice_sheets.py geschnitten
             stem = os.path.splitext(name)[0].lower().replace(" ", "_")
             target = ALIASES.get(stem, stem)
             digest = hashlib.md5(open(path, "rb").read()).hexdigest()
