@@ -757,7 +757,7 @@ namespace Dustline.UI
             if (selected == null || Health == null || Health.IsDead)
                 return;
 
-            float healed = Health.Heal(item.HealAmount);
+            float healed = Health.Heal(Dustline.Player.PlayerHealer.HealAmountOf(item));
             if (healed <= 0f)
             {
                 Ctx.Toast("Already at full health");

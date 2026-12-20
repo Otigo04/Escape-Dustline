@@ -72,13 +72,14 @@ namespace Dustline.Tests
         {
             var state = new GameState(0, 0);
             Assert.AreEqual(0, state.FreeSkillPoints);
-            Assert.IsFalse(state.TrySpendSkillPoint(Skill.Searching));
+            Assert.IsFalse(state.TrySpendSkillPoint(TreeSkill.Reload));
 
             state.Profile.AddXp(state.Profile.XpToNext);
 
             Assert.AreEqual(1, state.FreeSkillPoints);
-            Assert.IsTrue(state.TrySpendSkillPoint(Skill.Reloading));
-            Assert.AreEqual(2, state.Skills.Level(Skill.Reloading));
+            Assert.IsTrue(state.TrySpendSkillPoint(TreeSkill.Reload));
+            Assert.AreEqual(1, state.Tree.Rank(TreeSkill.Reload));
+            Assert.AreEqual(1, state.Skills.Level(Skill.Reloading), "points no longer raise the use-based skills");
             Assert.AreEqual(0, state.FreeSkillPoints);
         }
 
@@ -87,7 +88,7 @@ namespace Dustline.Tests
         {
             var state = new GameState(0, 0);
             state.Profile.AddXp(state.Profile.XpToNext);
-            state.TrySpendSkillPoint(Skill.Throwing);
+            state.TrySpendSkillPoint(TreeSkill.Health);
             state.FinishTutorial();
             state.MarkArrivalSeen();
 
@@ -96,7 +97,7 @@ namespace Dustline.Tests
             Assert.IsTrue(copy.TutorialDone);
             Assert.IsTrue(copy.ArrivalSeen);
             Assert.IsFalse(copy.SkillTipSeen);
-            Assert.AreEqual(2, copy.Skills.Level(Skill.Throwing));
+            Assert.AreEqual(1, copy.Tree.Rank(TreeSkill.Health));
             Assert.AreEqual(0, copy.FreeSkillPoints);
         }
 

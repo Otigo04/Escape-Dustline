@@ -88,20 +88,26 @@ namespace Dustline.Loot
         }
 
         // Rolls the contents and opens the lid. Does nothing a second time.
-        public void Open(System.Random random = null)
+        // extraItemChance (skill tree, Lucky find): the chance that one more item than the roll says is inside.
+        public void Open(System.Random random = null, float extraItemChance = 0f)
         {
             if (opened)
                 return;
 
             opened = true;
             random = random ?? new System.Random(Random.Range(int.MinValue, int.MaxValue));
+            int extra = ExtraItems(random, extraItemChance);
             loot = preset != null
                 ? ContainerLoot.FromStacks(preset)
                 : definition != null
-                ? ContainerLoot.Roll(definition.Table, definition.MinItems, definition.MaxItems, random, GuaranteedWithTrophy(random), Bonus)
+                ? ContainerLoot.Roll(definition.Table, definition.MinItems + extra, definition.MaxItems + extra, random, GuaranteedWithTrophy(random), Bonus)
                 : new ContainerLoot();
             CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);
         }
+
+        // One extra item with the given chance (capped at 50 %). Draws no random number without a chance, so seeds stay the same.
+        public static int ExtraItems(System.Random random, float chance) =>
+            chance > 0f && random.NextDouble() < Mathf.Min(chance, 0.5f) ? 1 : 0;
 
         // A boss body adds its trophy to the guaranteed loot: always on the first win, then by chance (Economy.BossTrophies).
         IReadOnlyList<LootEntry> GuaranteedWithTrophy(System.Random random)

@@ -61,6 +61,10 @@ namespace Dustline.Save
             Storage.Changed += RaiseChanged;
             Layout.Changed += RaiseChanged;
 
+            Tree = new SkillTree();
+            Tree.Changed += ApplyBuildingLevels;
+            Tree.Changed += RaiseChanged;
+
             Buildings = new BuildingUpgrades();
             Buildings.Changed += ApplyBuildingLevels;
             Buildings.Changed += RaiseChanged;
@@ -87,9 +91,14 @@ namespace Dustline.Save
             if (columns > Storage.Width)
                 Storage.Resize(columns, Storage.Height);
 
-            // the container building gives the safe container its cells (T5)
-            ResizeSafeBox(BuildingLevels.SafeSlots(Buildings.Level("container")));
+            // the container building gives the safe container its cells (T5), the skill "Hidden pocket" a few more (T9)
+            ResizeSafeBox(SafeSlotsWanted);
         }
+
+        int SafeSlotsWanted => BuildingLevels.SafeSlots(Buildings.Level("container")) + Tree.BonusSafeSlots;
+
+        // The skill tree (T9). Points come from the character level, see FreeSkillPoints.
+        public SkillTree Tree { get; }
 
         void GiveRenownDecoration(int level)
         {
@@ -173,9 +182,30 @@ namespace Dustline.Save
         public int CraftedCount { get; private set; }
         public void NoteCrafted() => CraftedCount++;
 
-        public int FreeSkillPoints => Math.Max(0, Profile.SkillPoints - Skills.SpentPoints);
+        // Skill points go into the skill tree (T9). The use-based skills (Skills) only grow by use.
+        public int FreeSkillPoints => Math.Max(0, Profile.SkillPoints - Tree.Spent);
 
-        public bool TrySpendSkillPoint(Skill skill) => FreeSkillPoints > 0 && Skills.AddBonusLevel(skill);
+        public bool TrySpendSkillPoint(TreeSkill skill) => Tree.Raise(skill, FreeSkillPoints);
+
+        // Takes every tree point back for coins (SkillTree.RespecCost). A smaller safe container hands its overflow to storage.
+        public bool TryRespec()
+        {
+            int cost = Tree.RespecCost;
+            if (Tree.Spent <= 0 || !Wallet.TrySpend(Currency.Coins, cost))
+                return false;
+
+            Tree.Reset();
+            int slots = Math.Max(SafeSlotsWanted, 1);
+            if (SafeBox.Width > slots)
+                foreach (ItemStack stack in SafeBox.Resize(slots, Loot.SafeBox.Rows))
+                    Storage.Add(stack);
+            return true;
+        }
+
+        // Use-based skill and tree together, with a floor so the two never stack into silly values.
+        public float ReloadTimeMultiplier => SkillTree.Combine(Skills.ReloadTimeMultiplier, Tree.ReloadMultiplier, SkillTree.ReloadFloor);
+        public float SpreadMultiplier => SkillTree.Combine(Skills.SpreadMultiplier, Tree.SpreadMultiplier, SkillTree.SpreadFloor);
+        public float SearchTimeMultiplier => SkillTree.Combine(Skills.SearchTimeMultiplier, Tree.SearchMultiplier, SkillTree.SearchFloor);
 
         // What is packed for the next raid. The size follows the worn backpack.
         public GridInventory Backpack { get; }
@@ -344,6 +374,8 @@ namespace Dustline.Save
             data.marksmanshipBonus = Skills.Bonus(Skill.Marksmanship);
             data.reloadingBonus = Skills.Bonus(Skill.Reloading);
             data.throwingBonus = Skills.Bonus(Skill.Throwing);
+            data.treeRanks = Tree.ToSave();
+            data.treeRespecs = Tree.Respecs;
             data.tutorialDone = TutorialDone;
             data.arrivalSeen = ArrivalSeen;
             data.skillTipSeen = SkillTipSeen;
@@ -393,7 +425,8 @@ namespace Dustline.Save
 
             var state = new GameState(data.coins, data.crystals, layout, cosmetics);
 
-            // before the stash, so a bigger storage has room for every saved place
+            // before the stash, so a bigger storage has room for every saved place; the tree first, it adds safe cells
+            state.Tree.Restore(data.treeRanks, data.treeRespecs);
             state.Buildings.Restore(data.buildings, data.builders);
             state.ApplyBuildingLevels();
             state.Renown.Restore(data.renownLevel, data.renownProgress, data.renownDonated);
@@ -466,10 +499,7 @@ namespace Dustline.Save
             state.Skills.Restore(Skill.Marksmanship, data.marksmanshipXp);
             state.Skills.Restore(Skill.Reloading, data.reloadingXp);
             state.Skills.Restore(Skill.Throwing, data.throwingXp);
-            state.Skills.RestoreBonus(Skill.Searching, data.searchingBonus);
-            state.Skills.RestoreBonus(Skill.Marksmanship, data.marksmanshipBonus);
-            state.Skills.RestoreBonus(Skill.Reloading, data.reloadingBonus);
-            state.Skills.RestoreBonus(Skill.Throwing, data.throwingBonus);
+            // Points that older files spent on the use-based skills (searchingBonus ...) come back as free tree points (T9).
             state.TutorialDone = data.tutorialDone;
             state.ArrivalSeen = data.arrivalSeen;
             state.SkillTipSeen = data.skillTipSeen;

@@ -4,14 +4,18 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The character screen: name and level, the skills and their levels, and everything the survivor has done so far.
+    // The character screen: name and level, the skill tree (T9), the skills that grow by use, and everything the survivor
+    // has done so far. The tree is styled in Resources/UI/SkillTree.uss.
     public class ProfileWindow : HubWindow
     {
-        enum Page { Overview, Skills, Statistics }
+        enum Page { Overview, Tree, Practice, Statistics }
 
         Page page;
+        bool respecArmed;
 
-        public ProfileWindow(bool skillsFirst = false) => page = skillsFirst ? Page.Skills : Page.Overview;
+        public ProfileWindow(bool skillsFirst = false) => page = skillsFirst ? Page.Tree : Page.Overview;
+
+        static string TabName(Page p) => p == Page.Tree ? "Skill tree" : p.ToString();
 
         public override string Title => "Character";
         public override bool Wide => true;
@@ -19,11 +23,15 @@ namespace Dustline.UI
 
         public override void Build(VisualElement body)
         {
+            var style = Resources.Load<StyleSheet>("UI/SkillTree");
+            if (style != null && !body.styleSheets.Contains(style))
+                body.styleSheets.Add(style);
+
             var tabs = UiKit.Div("tabs");
             foreach (Page p in System.Enum.GetValues(typeof(Page)))
             {
                 Page value = p;
-                var tab = UiKit.Btn(value.ToString(), () => { page = value; Ctx.Host.Rebuild(); }, "tab");
+                var tab = UiKit.Btn(TabName(value), () => { page = value; respecArmed = false; Ctx.Host.Rebuild(); }, "tab");
                 tab.EnableInClassList("selected", value == page);
                 tabs.Add(tab);
             }
@@ -32,7 +40,8 @@ namespace Dustline.UI
 
             switch (page)
             {
-                case Page.Skills: BuildSkills(body); break;
+                case Page.Tree: BuildTree(body); break;
+                case Page.Practice: BuildSkills(body); break;
                 case Page.Statistics: BuildStatistics(body); break;
                 default: BuildOverview(body); break;
             }
@@ -81,10 +90,7 @@ namespace Dustline.UI
         void BuildSkills(VisualElement body)
         {
             PlayerSkills skills = Ctx.State.Skills;
-            int free = Ctx.State.FreeSkillPoints;
-            var points = UiKit.Text(free > 0 ? $"SKILL POINTS: {free}   -   tap + to make a skill better" : "Skill points: 0   -   you get one with every level", "skill-points");
-            points.EnableInClassList("ready", free > 0);
-            body.Add(points);
+            body.Add(UiKit.Text("These grow by doing. Skill points go into the skill tree.", "skill-points"));
             var row = DragScroll.Carousel("skill-row");
             body.Add(row);
             SkillRow(row, skills, Skill.Searching, "Searching", "Search crates and bodies, find items.",
@@ -117,24 +123,127 @@ namespace Dustline.UI
             track.Add(fill);
             foot.Add(track);
             foot.Add(UiKit.Text(skills.Maxed(skill) ? "Max level" : $"{skills.XpInCurrentLevel(skill)} / {skills.XpToNext(skill)} XP", "item-card-sub"));
-            if (Ctx.State.FreeSkillPoints > 0 && !skills.Maxed(skill))
-            {
-                var plus = UiKit.Btn("+", () => Spend(skill, name), "btn-primary", "skill-plus");
-                foot.Add(plus);
-                plus.schedule.Execute(() => plus.ToggleInClassList("pulse")).Every(450);
-            }
-
             card.Add(foot);
             body.Add(card);
         }
 
-        void Spend(Skill skill, string name)
+        // ----- Skill tree (T9) -----
+
+        void BuildTree(VisualElement body)
+        {
+            Save.GameState state = Ctx.State;
+            SkillTree tree = state.Tree;
+            int free = state.FreeSkillPoints;
+
+            var bar = UiKit.Div("tree-bar");
+            var points = UiKit.Text(free > 0 ? $"SKILL POINTS: {free}" : "Skill points: 0", "tree-points");
+            points.EnableInClassList("ready", free > 0);
+            bar.Add(points);
+            bar.Add(UiKit.Text($"Spent {tree.Spent} / {SkillTree.FullTreeCost}   -   1 point per level, rank 5 costs 2", "tree-spent"));
+            bar.Add(UiKit.Div("spacer"));
+
+            int cost = tree.RespecCost;
+            string respecText = tree.Spent <= 0 ? "Reset tree"
+                : respecArmed ? $"Tap again: {cost} coins" : $"Reset tree: {cost} coins";
+            var respec = UiKit.Btn(respecText, Respec, "btn-small", "tree-respec");
+            respec.EnableInClassList("armed", respecArmed);
+            respec.SetEnabled(tree.Spent > 0 && state.Wallet.CanAfford(Economy.Currency.Coins, cost));
+            bar.Add(respec);
+            body.Add(bar);
+
+            var columns = UiKit.Div("tree-columns");
+            foreach (TreeBranch branch in System.Enum.GetValues(typeof(TreeBranch)))
+            {
+                var column = UiKit.Div("tree-branch", "tree-" + branch.ToString().ToLowerInvariant());
+                var head = UiKit.Div("tree-branch-head");
+                head.Add(UiKit.Text(SkillTree.BranchName(branch), "tree-branch-name"));
+                head.Add(UiKit.Text($"{tree.SpentIn(branch)} pts", "tree-branch-pts"));
+                column.Add(head);
+                foreach (SkillTree.Node node in SkillTree.Nodes)
+                    if (node.Branch == branch)
+                        column.Add(TreeNode(node, tree, free));
+                columns.Add(column);
+            }
+
+            body.Add(columns);
+        }
+
+        VisualElement TreeNode(SkillTree.Node node, SkillTree tree, int free)
+        {
+            int rank = tree.Rank(node.Skill);
+            bool unlocked = tree.Unlocked(node.Skill);
+            bool maxed = tree.Maxed(node.Skill);
+
+            var card = UiKit.Div("tree-node");
+            card.EnableInClassList("locked", !unlocked);
+            card.EnableInClassList("maxed", maxed);
+            card.Add(UiKit.Icon(UiKit.UiIcon(unlocked ? node.Icon : "ui_lock"), "tree-node-icon"));
+
+            var info = UiKit.Div("tree-node-info");
+            var top = UiKit.Div("tree-node-top");
+            top.Add(UiKit.Text(node.Name, "tree-node-name"));
+            var pips = UiKit.Div("tree-pips");
+            for (int r = 1; r <= SkillTree.MaxRank; r++)
+            {
+                var pip = UiKit.Div("tree-pip");
+                pip.EnableInClassList("on", r <= rank);
+                pip.EnableInClassList("double", r == SkillTree.MaxRank);
+                pips.Add(pip);
+            }
+            top.Add(pips);
+            info.Add(top);
+
+            string now = rank > 0 ? SkillTree.EffectText(node.Skill, rank) : "Not learned";
+            info.Add(UiKit.Text(now, "tree-node-now"));
+            string next;
+            if (!unlocked)
+                next = $"Needs {SkillTree.TierRequirement(node.Tier)} pts in {SkillTree.BranchName(node.Branch)}";
+            else if (maxed)
+                next = "Max rank";
+            else
+                next = $"Next: {SkillTree.EffectText(node.Skill, rank + 1)}" + (tree.NextCost(node.Skill) > 1 ? "  (2 pts)" : "");
+            info.Add(UiKit.Text(next, "tree-node-next"));
+            card.Add(info);
+
+            // always there, only hidden: the cards never change their size
+            TreeSkill skill = node.Skill;
+            var plus = UiKit.Btn("+", () => Raise(skill, node.Name), "btn-primary", "skill-plus", "tree-plus");
+            bool can = tree.CanRaise(skill, free);
+            plus.style.visibility = can ? Visibility.Visible : Visibility.Hidden;
+            if (can)
+                plus.schedule.Execute(() => plus.ToggleInClassList("pulse")).Every(450);
+            else
+                plus.RemoveFromClassList("skill-plus");
+            card.Add(plus);
+            return card;
+        }
+
+        void Raise(TreeSkill skill, string name)
         {
             if (!Ctx.State.TrySpendSkillPoint(skill))
                 return;
 
-            Ctx.Toast($"{name} is now level {Ctx.State.Skills.Level(skill)}!");
+            respecArmed = false;
+            Ctx.Toast($"{name}: rank {Ctx.State.Tree.Rank(skill)}!");
             Ctx.State.MarkSkillTipSeen();
+            Ctx.Host.Rebuild();
+        }
+
+        void Respec()
+        {
+            if (!respecArmed)
+            {
+                respecArmed = true;
+                Ctx.Host.Rebuild();
+                return;
+            }
+
+            respecArmed = false;
+            int cost = Ctx.State.Tree.RespecCost;
+            if (Ctx.State.TryRespec())
+                Ctx.Toast($"Skill tree reset for {cost} coins. All points are free again.");
+            else
+                Ctx.Toast("Not enough coins");
             Ctx.Host.Rebuild();
         }
 

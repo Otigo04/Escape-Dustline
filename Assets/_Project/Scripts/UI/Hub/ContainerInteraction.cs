@@ -170,7 +170,7 @@ namespace Dustline.UI
         {
             searching = container;
             elapsed = 0f;
-            duration = container.Definition.SearchSeconds * skills.SearchTimeMultiplier;
+            duration = container.Definition.SearchSeconds * GameSession.Current.SearchTimeMultiplier;
             nextRustle = 0f;
             if (avatar != null && avatar.Visual != null)
                 avatar.Visual.SetSearching(true);
@@ -216,7 +216,7 @@ namespace Dustline.UI
         {
             LootContainer container = searching;
             EndSearchVisuals();
-            container.Open();
+            container.Open(null, GameSession.Current.Tree.ExtraItemChance);
             PlayerStats stats = GameSession.Current.Stats;
             if (container.IsCorpse)
                 stats.bodiesSearched++;
@@ -293,7 +293,7 @@ namespace Dustline.UI
                 return;
             }
 
-            float seconds = windowContainer.Definition.RevealSeconds * skills.RevealTimeMultiplier;
+            float seconds = windowContainer.Definition.RevealSeconds * GameSession.Current.SearchTimeMultiplier;
             windowContainer.Loot.Tick(Time.deltaTime, seconds);
             window.Tick(seconds);
         }

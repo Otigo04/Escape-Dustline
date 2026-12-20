@@ -116,7 +116,24 @@ Jeder Charakter-Level gibt 1 Skillpunkt. Der MVP hat 3 Zweige mit je 4 Skills, j
 | Plünderer | Inventar | Mehr Raid-Plätze |
 | Plünderer | Extraktion | Schnellere Extraktion |
 
-Die Werte werden beim Balancing festgelegt.
+Gebaut am 20.12. (`Profile/SkillTree.cs`, Reiter „Skill tree“ im Charakterfenster). Stufe 5 kostet 2 Punkte, der volle Baum also 72; mit Level 50 (49 Punkte) füllt man etwa 68 %. Innerhalb eines Zweigs öffnen die Skills nacheinander (Reihe t braucht 3·t Punkte im Zweig). Werte bei Stufe 5:
+
+| Skill (im Spiel) | Wirkung Stufe 5 |
+| --- | --- |
+| Reloading | Nachladen −20 % (zusammen mit dem Übungs-Skill nie unter 45 %) |
+| Accuracy | Streuung −20 % (Untergrenze 45 %) |
+| Fire rate | Zeit zwischen Schüssen −10 % |
+| Damage | Schaden +10 % |
+| Toughness | +20 maximale Lebenspunkte |
+| First aid | Heilung +25 % |
+| Evasion | Ausweich-Abklingzeit −0,75 s (3 → 2,25 s) |
+| Silent | Schuss-Lärmradius −20 % |
+| Quick hands | Durchsuchen −20 % (Untergrenze 32 %) |
+| Escape artist | Extraktion −40 % (3 → 1,8 s) |
+| Lucky find | 20 % Chance auf ein Item mehr je Kiste/Leiche |
+| Hidden pocket | +5 Zellen im sicheren Container |
+
+Zurücksetzen kostet 100 Münzen je ausgegebenem Punkt, verdoppelt sich mit jedem Reset, höchstens 15 000. Die Übungs-Skills (Searching, Marksmanship, Reloading, Throwing) wachsen nur noch durch Benutzen.
 
 ## Materialien (MVP, vorläufig)
 

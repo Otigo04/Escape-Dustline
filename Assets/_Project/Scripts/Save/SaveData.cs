@@ -81,6 +81,11 @@ namespace Dustline.Save
         public long renownProgress;
         public long renownDonated;
 
+        // Skill tree ranks in the order of Profile.TreeSkill, and how often it was reset (T9). Older files: all 0,
+        // every level's point is free to spend.
+        public List<int> treeRanks = new List<int>();
+        public int treeRespecs;
+
         // Season pass (battle pass spec, section 9): progress of the running season, finished seasons, and the latest time the
         // game has seen (LiveClock). Older files lack them: no progress, the clock starts at the device time.
         public Pass.SavedPass seasonPass = new Pass.SavedPass();

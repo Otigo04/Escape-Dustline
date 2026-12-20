@@ -15,11 +15,12 @@ namespace Dustline.Raid
         public bool Locked { get; set; }
 
         public float Radius => radius;
-        public float HoldSeconds => holdSeconds;
+        // The skill tree (Escape artist) makes it up to 40 % shorter.
+        public float HoldSeconds => holdSeconds * (Save.GameSession.Current != null ? Save.GameSession.Current.Tree.ExtractionMultiplier : 1f);
         public bool PlayerInside { get; private set; }
 
         // 0 to 1, how far the extraction has come.
-        public float Progress01 => Mathf.Clamp01(heldFor / holdSeconds);
+        public float Progress01 => Mathf.Clamp01(heldFor / HoldSeconds);
 
         void Awake() => ApplyVisualScale();
 
@@ -46,9 +47,9 @@ namespace Dustline.Raid
             }
 
             heldFor += Time.deltaTime;
-            if (heldFor >= holdSeconds)
+            if (heldFor >= HoldSeconds)
             {
-                heldFor = holdSeconds;
+                heldFor = HoldSeconds;
                 manager.Extract();
             }
         }

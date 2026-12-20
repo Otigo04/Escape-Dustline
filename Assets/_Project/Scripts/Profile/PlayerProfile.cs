@@ -7,7 +7,7 @@ namespace Dustline.Profile
     // Levelling is a long grind but not a wall (docs/analyse-progression.md, F1): 350 XP for level 2,
     // then 528, 742, ... (350 + 160·s + 18·s², s = level - 1). Level 10 needs 12.6k XP in total, level 20 72k,
     // level 50 about 890k. Raids give roughly 30 to 120 XP, quests and contracts the rest.
-    // Levels open trader ranks (TraderRank.minLevel). Every level gives 1 skill point (GDD); the skill tree is not built yet.
+    // Levels open trader ranks (TraderRank.minLevel). Every level gives 1 skill point (GDD) for the skill tree (SkillTree).
     // The save stores only the total XP, so a curve change recomputes the level on load and never loses XP.
     public class PlayerProfile
     {

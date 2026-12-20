@@ -91,6 +91,10 @@ namespace Dustline.Raid
         void Start()
         {
             PackBackpack();
+            // the skill tree (Toughness) adds a little max health, the raid starts at full health
+            int bonusHealth = GameSession.Current != null ? GameSession.Current.Tree.BonusHealth : 0;
+            if (player != null && bonusHealth > 0)
+                player.Configure(player.Team, player.Max + bonusHealth);
             // nothing is written while the raid runs: closing the game in the middle leaves the save as before the raid
             GameSession.Hold(true);
 

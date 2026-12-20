@@ -184,7 +184,7 @@ namespace Dustline.Player
             }
 
             Fire(direction);
-            nextFireTime = Time.time + weapon.FireInterval;
+            nextFireTime = Time.time + weapon.FireInterval * (state != null ? state.Tree.FireIntervalMultiplier : 1f);
         }
 
         bool TryReadAim(out Vector3 direction)
@@ -243,7 +243,7 @@ namespace Dustline.Player
             if (!UsesAmmo || IsReloading || health.IsDead || magazine >= weapon.MagazineSize || Reserve <= 0)
                 return false;
 
-            float multiplier = state != null ? state.Skills.ReloadTimeMultiplier : 1f;
+            float multiplier = state != null ? state.ReloadTimeMultiplier : 1f;
             reloadStart = Time.time;
             reloadEnd = Time.time + weapon.ReloadSeconds * multiplier;
             CombatFx.PlaySound(FxSynth.Sound.Reload, transform.position, 0.8f);
@@ -310,21 +310,22 @@ namespace Dustline.Player
                     aimed = toAimPoint.normalized;
             }
 
-            float spreadDegrees = weapon.SpreadDegrees * (state != null ? state.Skills.SpreadMultiplier : 1f);
+            float spreadDegrees = weapon.SpreadDegrees * (state != null ? state.SpreadMultiplier : 1f);
+            float damage = (loadedAmmo != null ? loadedAmmo.AmmoDamage : 1f) * (state != null ? state.Tree.DamageMultiplier : 1f);
             Vector3 shot = aimed;
             hitCounted = false;
             for (int i = 0; i < weapon.Pellets; i++)
             {
                 float spread = UnityEngine.Random.Range(-spreadDegrees, spreadDegrees) * 0.5f;
                 shot = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
-                Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject, loadedAmmo != null ? loadedAmmo.AmmoDamage : 1f);
+                Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject, damage);
                 if (projectile != null)
                     projectile.HitTarget += OnHit;
             }
 
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : shot, health.Team, weapon);
             // a shot is heard by the squads around
-            NoiseBus.Emit(transform.position, NoiseBus.PlayerShot);
+            NoiseBus.Emit(transform.position, NoiseBus.PlayerShot * (state != null ? state.Tree.NoiseMultiplier : 1f));
 
             if (UsesAmmo)
                 magazine--;

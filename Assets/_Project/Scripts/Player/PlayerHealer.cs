@@ -76,6 +76,10 @@ namespace Dustline.Player
             return enough ?? strongest;
         }
 
+        // What an item heals with the skill tree (First aid).
+        public static float HealAmountOf(ItemDefinition item) =>
+            item.HealAmount * (Save.GameSession.Current != null ? Save.GameSession.Current.Tree.HealMultiplier : 1f);
+
         public StartResult TryHeal()
         {
             if (health == null || health.IsDead || IsHealing || (dodge != null && dodge.IsDodging))
@@ -133,7 +137,7 @@ namespace Dustline.Player
             if (entry == null)
                 return;
 
-            float healed = health.Heal(used.HealAmount);
+            float healed = health.Heal(HealAmountOf(used));
             if (healed <= 0f)
                 return;
 

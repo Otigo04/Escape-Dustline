@@ -39,8 +39,8 @@ const base = {
     low:  { valeria: 0.68, suburbs: 0.52, industrial: 0.38 },
   },
   survivalPerGearStep: 0.05,     // je Ausrüstungsstufe über der Map-Anforderung [geschätzt]
-  survivalPerSkillPoint: 0.0025, // je Skillpunkt aus Charakter-Level (Skill-Baum GDD, noch nicht gebaut) [geschätzt]
-  lootPerSkillPoint: 0.004,      // Loot-Glück je Skillpunkt [geschätzt]
+  survivalPerSkillPoint: 0.0025, // je Skillpunkt (Skill-Baum gebaut, T9: +20 HP, Heilung, Ausweichen, Extraktion; obere Schätzung) [geschätzt]
+  lootPerSkillPoint: 0.004,      // je Skillpunkt; gebaut ist weniger (Lucky find max. 20 % Chance auf +1 Item, Hidden pocket +5 Safe-Zellen): obere Grenze [geschätzt]
   survivalMin: 0.15, survivalMax: 0.95,
   comfortSurvival: 0.6,          // schwerere Map nur, wenn die Extraktions-Chance mindestens so hoch ist (Spieler meiden Frust) [geschätzt]
 

@@ -3,6 +3,16 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., PC: Skill-Baum (T9)
+
+- **Baum** (`Profile/SkillTree.cs`, `GameState.Tree`): 3 Zweige (Combat, Survival, Scavenger) × 4 Skills × 5 Stufen, Werte und Tabelle im GDD (Abschnitt Skill-Baum). 1 Punkt je Level, Stufe 5 kostet 2 → voller Baum 72, Level 50 füllt 68 %. Reihe t eines Zweigs braucht 3·t Punkte in diesem Zweig. Alle Effekte klein und gedeckelt (Plateau).
+- **Verdrahtet:** Schaden, Feuerrate, Streuung, Nachladen (`PlayerWeapon`), Lärm (`NoiseBus`-Radius), Max-HP (`RaidManager.Start`), Heilung (`PlayerHealer.HealAmountOf`, auch Inventar), Ausweich-Abklingzeit (`DodgeAbility.Cooldown`), Durchsuchen/Aufdecken (`GameState.SearchTimeMultiplier`), Extraktionszeit (`ExtractionZone.HoldSeconds`), +1 Item mit Chance (`LootContainer.Open(random, chance)`), Safe-Zellen (`ApplyBuildingLevels`). Übungs-Skills und Baum werden multipliziert, mit Untergrenze (`SkillTree.*Floor`).
+- **Punkte gehen nur noch in den Baum.** Die Übungs-Skills wachsen nur durch Benutzen (Reiter „Practice“, ohne +). Alte Spielstände: früher gekaufte Bonus-Level (`searchingBonus` ...) werden nicht mehr geladen, die Punkte sind wieder frei. `SaveData.treeRanks`, `treeRespecs` (fehlend = 0).
+- **Reset:** 100 Münzen je Punkt, ×2 je Reset, max. 15 000; zweimal tippen. Ein kleinerer Safe schiebt Überzähliges ins Lager.
+- UI: Reiter „Skill tree“ (Stil `Resources/UI/SkillTree.uss`, feste Kartengröße, + nur unsichtbar statt entfernt). Per Screenshot bei 2340 × 1080 geprüft. HubGuide öffnet bei freien Punkten den Baum.
+- Tests `SkillTreeTests` (10), `Session6Tests` angepasst. Simulation: Konstanten (`survivalPerSkillPoint`, `lootPerSkillPoint`) bleiben als obere Schätzung, nicht neu gerechnet.
+- Offen: Effekte nicht im echten Raid gespielt (nur EditMode + Screenshot). Kein Hinweis im HUD auf kürzere Extraktion. Nach Level 50 gibt es keine weiteren Punkte (Meister-Punkte aus dem LiveOps-Konzept wären der nächste Schritt).
+
 ## Stand 20.12., PC: Season Pass hinter dem Geschenk-Button (Mindestweg)
 
 - **Spielbar:** Geschenk-Button öffnet `GiftWindow` (Tabs Daily Bonus | Season Pass | Challenges, ersetzt `DailyWindow`, Tagesbonus unverändert, Elder öffnet Daily-Tab). Punkt am Button zeigt die Zahl wartender Dinge (Tagesbonus, Stufen, Aufgaben). Stil `Resources/UI/Pass.uss`, feste Größen, per Screenshot bei 2340 × 1080 geprüft.

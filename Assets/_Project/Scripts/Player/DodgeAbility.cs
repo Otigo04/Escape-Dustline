@@ -1,5 +1,6 @@
 using Dustline.Combat;
 using Dustline.Fx;
+using Dustline.Save;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -27,7 +28,7 @@ namespace Dustline.Player
         public bool IsInvulnerable => Time.time - startTime < invulnerableDuration;
         // 0..1 over the movement phase of the dodge.
         public float DodgeProgress => Mathf.Clamp01((Time.time - startTime) / duration);
-        public float CooldownRemaining => Mathf.Max(0f, startTime + cooldown - Time.time);
+        public float CooldownRemaining => Mathf.Max(0f, startTime + Cooldown - Time.time);
 
         void Awake()
         {
@@ -58,7 +59,8 @@ namespace Dustline.Player
         // For the on-screen button.
         public void RequestDodge() => requested = true;
 
-        public float Cooldown => cooldown;
+        // The skill tree (Evasion) takes up to 0.75 s off; never below 1 s.
+        public float Cooldown => Mathf.Max(1f, cooldown - (GameSession.Current != null ? GameSession.Current.Tree.DodgeCooldownCut : 0f));
 
         void StartDodge()
         {
