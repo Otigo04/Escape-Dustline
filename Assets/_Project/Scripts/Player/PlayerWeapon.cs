@@ -40,6 +40,7 @@ namespace Dustline.Player
         InputAction aim;
         Camera viewCamera;
         Transform aimLine;
+        static readonly bool ShowAimLine = false;
         float nextFireTime;
         float nextThrowTime;
         float nextDryClick;
@@ -445,7 +446,8 @@ namespace Dustline.Player
             if (aimLine == null)
                 return;
 
-            bool show = IsAiming && weapon != null;
+            // owner: the permanent yellow line while aiming/firing is gone (flip ShowAimLine to bring it back)
+            bool show = ShowAimLine && IsAiming && weapon != null;
             aimLine.gameObject.SetActive(show);
             if (!show)
                 return;
