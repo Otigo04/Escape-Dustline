@@ -23,13 +23,15 @@ namespace Dustline.Raid
         public float Hour => clock.Hour;
 
         // 0 by day, 1 at full night. Computed from the clock, so it is valid from Awake on.
-        public float Darkness => SkyKeyframes.Evaluate(clock.Hour).Darkness;
+        // Cached (set in Awake, Apply and SetHour) because enemies read it every frame through DetectionScale.
+        public float Darkness => darkness;
         public bool LightsOn => NightLights.On(Darkness);
 
         // Darkness of the running raid; 0 where there is no cycle (camp, boot).
         public static float CurrentDarkness => Instance != null ? Instance.Darkness : 0f;
 
         // Fires about once per game minute with the new darkness (lamps, fire lights, night glow listen to it).
+        // static: subscribe in OnEnable, unsubscribe in OnDisable
         public static event System.Action<float> DarknessChanged;
 
         TimeOfDay clock;
@@ -37,6 +39,7 @@ namespace Dustline.Raid
         ColorAdjustments color;
         WhiteBalance balance;
         float applied = float.NaN;
+        float darkness;
 
         // The entry point fires once, for the first scene; raids load later, so listen to every scene load too.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -61,13 +64,27 @@ namespace Dustline.Raid
         {
             Instance = this;
             clock = new TimeOfDay(RaidTimeChoice.StartHour);
+            darkness = SkyKeyframes.Evaluate(clock.Hour).Darkness;
+            Dustline.Enemies.RangedEnemy.DetectionScale = NightDetectionScale;
+            Dustline.Enemies.RangedEnemy.Spawned += OnEnemySpawned;
         }
 
         void OnDestroy()
         {
             if (Instance == this)
+            {
                 Instance = null;
+                Dustline.Enemies.RangedEnemy.DetectionScale = () => 1f;
+                Dustline.Enemies.RangedEnemy.Spawned -= OnEnemySpawned;
+            }
         }
+
+        // How far enemies see: 1 by day (and without a cycle), farther at night with the flashlight on, shorter with it off.
+        // Called per enemy per decision, so it is a cached method group and reads the cached darkness.
+        static float NightDetectionScale() => NightSight.Scale(CurrentDarkness, PlayerFlashlight.IsOn);
+
+        static void OnEnemySpawned(Dustline.Enemies.RangedEnemy enemy) =>
+            NightGlow.Attach(enemy.gameObject, NightGlowKind.Enemy, Color.white);
 
         void Start()
         {
@@ -100,6 +117,7 @@ namespace Dustline.Raid
         public void SetHour(float hour)
         {
             clock.Set(hour);
+            darkness = SkyKeyframes.Evaluate(clock.Hour).Darkness;
             if (sun != null)
                 Apply(true);
         }
@@ -118,7 +136,7 @@ namespace Dustline.Raid
         }
 
         // Everything already in the scene that should glow at night. Loot dropped later attaches itself (LootPickup),
-        // enemies that appear later come through the RangedEnemy spawn hook (added once fc frees RangedEnemy).
+        // enemies that appear later come through the RangedEnemy.Spawned hook (OnEnemySpawned).
         static void AttachNightGlows()
         {
             foreach (Dustline.Loot.LootContainer container in FindObjectsByType<Dustline.Loot.LootContainer>())
@@ -168,6 +186,7 @@ namespace Dustline.Raid
             if (balance != null)
                 balance.temperature.value = s.Temperature;
 
+            darkness = s.Darkness;
             DarknessChanged?.Invoke(s.Darkness);
         }
     }
