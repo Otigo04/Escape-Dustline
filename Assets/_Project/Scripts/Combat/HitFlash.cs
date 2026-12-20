@@ -8,6 +8,7 @@ namespace Dustline.Combat
     public class HitFlash : MonoBehaviour
     {
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
 
         [SerializeField] Color damageColor = Color.white;
         [SerializeField, Min(0.01f)] float damageDuration = 0.1f;
@@ -94,6 +95,9 @@ namespace Dustline.Combat
 
                 renderers[i].GetPropertyBlock(block);
                 block.SetColor(BaseColorId, currentColor);
+                // baked characters take their colors from a texture: white under the flash, so it shows in full
+                if (material.GetTexture(BaseMapId) != null)
+                    block.SetTexture(BaseMapId, Texture2D.whiteTexture);
                 renderers[i].SetPropertyBlock(block);
             }
         }

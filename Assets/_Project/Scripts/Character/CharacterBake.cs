@@ -6,8 +6,9 @@ namespace Dustline.Characters
 {
     // A character is some fifty rigid parts (boots, belt, hands, eyes, hair...), each its own draw call. This bakes the
     // visible ones into one skinned mesh: every part becomes a bone of itself, so the animation, the blinking (scaled
-    // eyes) and the swinging hair keep working untouched. One submesh per color (material name and tint), so the
-    // character's colors and the hit flash still work through the materials. The parts stay in place, just hidden.
+    // eyes) and the swinging hair keep working untouched. The colors of the parts go into a tiny texture, one pixel
+    // per color, so the whole character is one material: one draw call (and one for its shadow). A new look means a new
+    // bake. The parts stay in place, just hidden.
     public static class CharacterBake
     {
         public static SkinnedMeshRenderer Bake(Transform root, List<Renderer> parts, SkinnedMeshRenderer previous)
@@ -34,7 +35,8 @@ namespace Dustline.Characters
                 if (part == null || part is SkinnedMeshRenderer || !part.gameObject.activeInHierarchy)
                     continue;
                 var filter = part.GetComponent<MeshFilter>();
-                if (filter == null || filter.sharedMesh == null)
+                // a mesh imported without Read/Write cannot be read in a build: it stays a part of its own
+                if (filter == null || filter.sharedMesh == null || !filter.sharedMesh.isReadable)
                     continue;
 
                 Mesh mesh = filter.sharedMesh;
@@ -57,12 +59,12 @@ namespace Dustline.Characters
                 Material[] materials = part.sharedMaterials;
                 for (int sub = 0; sub < mesh.subMeshCount; sub++)
                 {
-                    Material material = materials[Mathf.Min(sub, materials.Length - 1)];
-                    string key = Key(material);
+                    Material source = materials[Mathf.Min(sub, materials.Length - 1)];
+                    string key = Key(source);
                     int g = groups.FindIndex(x => x.key == key);
                     if (g < 0)
                     {
-                        groups.Add((key, material, new List<int>()));
+                        groups.Add((key, source, new List<int>()));
                         g = groups.Count - 1;
                     }
 
@@ -73,34 +75,70 @@ namespace Dustline.Characters
                 part.enabled = false;
             }
 
+            // one pixel per color, every vertex looks at the pixel of its part's color
+            int size = 2;
+            while (size * size < groups.Count)
+                size *= 2;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = root.name + " (baked colors)" };
+            var pixels = new Color[size * size];
+            var uv = new Vector2[vertices.Count];
+            var triangles = new List<int>();
+            for (int g = 0; g < groups.Count; g++)
+            {
+                Material m = groups[g].material;
+                pixels[g] = m == null ? Color.magenta : m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
+                var cell = new Vector2((g % size + 0.5f) / size, (g / size + 0.5f) / size);
+                foreach (int index in groups[g].triangles)
+                    uv[index] = cell;
+                triangles.AddRange(groups[g].triangles);
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply(false, false);
+
             var baked = new Mesh { name = root.name + " (baked)", indexFormat = IndexFormat.UInt32 };
             baked.SetVertices(vertices);
             baked.SetNormals(normals);
+            baked.uv = uv;
             baked.boneWeights = weights.ToArray();
             baked.bindposes = bindposes.ToArray();
-            baked.subMeshCount = groups.Count;
-            for (int i = 0; i < groups.Count; i++)
-                baked.SetTriangles(groups[i].triangles, i);
+            baked.SetTriangles(triangles, 0);
             baked.RecalculateBounds();
 
             Mesh old = target.sharedMesh;
+            Material material = target.sharedMaterial;
+            Texture oldTexture = material != null ? material.GetTexture("_BaseMap") : null;
+            if (material == null && groups.Count > 0)
+            {
+                // a copy of the first part's material keeps its shader settings (matte, no highlights)
+                material = groups[0].material != null ? new Material(groups[0].material) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                material.name = root.name + " (baked)";
+            }
+
+            if (material != null)
+            {
+                material.SetTexture("_BaseMap", texture);
+                material.SetColor("_BaseColor", Color.white);
+            }
+
             target.bones = bones.ToArray();
             target.rootBone = root;
             target.sharedMesh = baked;
-            var used = new Material[groups.Count];
-            for (int i = 0; i < used.Length; i++)
-                used[i] = groups[i].material;
-            target.sharedMaterials = used;
+            target.sharedMaterial = material;
 
-            if (old != null)
-            {
-                if (Application.isPlaying)
-                    Object.Destroy(old);
-                else
-                    Object.DestroyImmediate(old);
-            }
-
+            Discard(old);
+            Discard(oldTexture);
             return target;
+        }
+
+        static void Discard(Object thing)
+        {
+            if (thing == null)
+                return;
+            if (Application.isPlaying)
+                Object.Destroy(thing);
+            else
+                Object.DestroyImmediate(thing);
         }
 
         static string Key(Material material)

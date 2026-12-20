@@ -41,7 +41,7 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Bake_MakesOneSkinnedRenderer_WithOneSubmeshPerColor_AndHidesTheParts()
+        public void Bake_MakesOneSkinnedRenderer_WithOneMaterial_AndHidesTheParts()
         {
             var parts = new List<Renderer> { Part("Torso", Vector3.zero, red), Part("ArmL", Vector3.left, red), Part("Leg", Vector3.down, blue) };
 
@@ -49,11 +49,30 @@ namespace Dustline.Tests
 
             Assert.IsNotNull(baked);
             Assert.AreEqual(3, baked.bones.Length);
-            Assert.AreEqual(2, baked.sharedMesh.subMeshCount);
-            Assert.AreEqual(2, baked.sharedMaterials.Length);
+            Assert.AreEqual(1, baked.sharedMesh.subMeshCount);
+            Assert.AreEqual(1, baked.sharedMaterials.Length);
             Assert.AreEqual(24 * 3, baked.sharedMesh.vertexCount);
             foreach (Renderer part in parts)
                 Assert.IsFalse(part.enabled);
+        }
+
+        [Test]
+        public void Bake_PutsEachColorIntoTheTexture_WhereItsVerticesLook()
+        {
+            var parts = new List<Renderer> { Part("Torso", Vector3.zero, red), Part("Leg", Vector3.down, blue) };
+            SkinnedMeshRenderer baked = CharacterBake.Bake(root.transform, parts, null);
+
+            var texture = (Texture2D)baked.sharedMaterial.GetTexture("_BaseMap");
+            Assert.AreEqual(Color.white, baked.sharedMaterial.GetColor("_BaseColor"));
+            Vector2[] uv = baked.sharedMesh.uv;
+            // point filtered in the game: the pixel under the uv
+            Color Under(Vector2 p) => texture.GetPixel((int)(p.x * texture.width), (int)(p.y * texture.height));
+            Color torso = Under(uv[0]);
+            Color leg = Under(uv[uv.Length - 1]);
+            Assert.AreEqual(1f, torso.r, 0.01f);
+            Assert.AreEqual(0f, torso.b, 0.01f);
+            Assert.AreEqual(1f, leg.b, 0.01f);
+            Assert.AreEqual(0f, leg.r, 0.01f);
         }
 
         [Test]

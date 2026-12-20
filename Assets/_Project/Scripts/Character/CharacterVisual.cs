@@ -380,6 +380,10 @@ namespace Dustline.Characters
                 }
             }
 
+            // the gun's parts as one mesh too
+            if (Application.isPlaying)
+                CharacterBake.Bake(weaponInstance.transform, new List<Renderer>(weaponInstance.GetComponentsInChildren<Renderer>(true)), null);
+
             Quaternion modelRotation = weaponInstance.transform.localRotation;
             weaponInstance.transform.localPosition = Vector3.zero;
             // In the bind pose the arm hangs down, so the gun points down along the arm. The animation raises the arm and the gun with it.
