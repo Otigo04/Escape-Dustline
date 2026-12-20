@@ -28,8 +28,8 @@ namespace Dustline.Raid
 
         public const string Scavenger = "Enemy_Ranged";
         public const string Raider = "Enemy_Raider";
-        // stands in for the Block Captain until milestone 4 adds his own prefab
-        public const string BossPrefab = "Enemy_Warlord";
+        // the Block Captain, built by Dustline > Build Suburbs Content
+        public const string BossPrefab = "Enemy_Captain";
 
         // A landmark: one building with a fixed footprint. Its model is built with the door on the local front (+z),
         // so a door to the east means the model is turned by 90 degrees and its local width runs along world z.

@@ -106,7 +106,10 @@ namespace Dustline.EditorTools
                 }
                 else if (b.Id.StartsWith("fence"))
                 {
-                    Slab(level, b.Id, r.center.x, r.center.y, r.width, r.height, 2.2f, Material("Greybox_Fence", new Color(0.45f, 0.45f, 0.42f)));
+                    // the wire fence pieces of the dressing show it, the box only blocks
+                    GameObject slab = Slab(level, b.Id, r.center.x, r.center.y, r.width, r.height, 2.2f, Material("Greybox_Fence", new Color(0.45f, 0.45f, 0.42f)));
+                    if (AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf("Fence_Wire")) != null)
+                        slab.GetComponent<Renderer>().enabled = false;
                 }
                 else if (b.Id == "rail_embankment")
                 {

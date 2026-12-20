@@ -75,6 +75,7 @@ namespace Dustline.Raid
         public static List<PropSpot> Generate(int seed = Seed)
         {
             var village = new Village(seed);
+            FenceLine(village);
             Fences(village);
             Mailboxes(village);
             Lamps(village);
@@ -158,6 +159,18 @@ namespace Dustline.Raid
         }
 
         // ----- the parts -----
+
+        // the wire fence in front of Sunset Heights: the blocker keeps people out, these pieces show it
+        static void FenceLine(Village v)
+        {
+            foreach (SuburbsLayout.Blocker b in SuburbsLayout.Blockers)
+            {
+                if (!b.Id.StartsWith("fence"))
+                    continue;
+                for (float x = b.Area.xMin + 1f; x <= b.Area.xMax - 1f + 0.01f; x += 2f)
+                    v.Spots.Add(new PropSpot("Fence_Wire", new Vector3(x, 0f, b.Area.center.y), 0f));
+            }
+        }
 
         // 2 m pieces along every plot edge, a little inside; the door corridor leaves the gate open
         static void Fences(Village v)

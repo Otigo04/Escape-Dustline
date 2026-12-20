@@ -321,8 +321,10 @@ namespace Dustline.EditorTools
                         var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
                         instance.transform.SetParent(group.transform, false);
                         instance.name = $"{squad.Id}_{member.Prefab}_{index}";
-                        // spread along x, centered on the post, the warlord model stands taller (see CombatContentBuilder.SetUpRaid)
-                        float height = member.Prefab == "Enemy_Warlord" ? EnemyHeight * 1.45f : EnemyHeight;
+                        // spread along x, centered on the post; the bosses are scaled up and stand taller
+                        // (see CombatContentBuilder.SetUpRaid and Captain)
+                        float height = member.Prefab == "Enemy_Warlord" ? EnemyHeight * 1.45f
+                            : member.Prefab == "Enemy_Captain" ? EnemyHeight * 1.35f : EnemyHeight;
                         instance.transform.position = squad.Position + new Vector3((index - (total - 1) * 0.5f) * 1.6f, height, 0f);
                         instance.transform.rotation = Quaternion.Euler(0f, 210f, 0f);
                         if (look != null && instance.GetComponent<Characters.EnemyAvatar>() == null)

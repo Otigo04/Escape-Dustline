@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f06cd4af93eff94b9a724c958aec4e1, type: 3}
+  m_Name: Enemy_Captain
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyDefinition
+  displayName: Block Captain
+  rank: 2
+  maxHealth: 650
+  moveSpeed: 2.8
+  detectionRange: 15
+  preferredMinDistance: 5
+  preferredMaxDistance: 10
+  windupSeconds: 0.5
+  turnSpeed: 360
+  weapon: {fileID: 11400000, guid: 9a73cc9a7a2a8470799a3b2d29bcc06b, type: 2}
+  grenade: {fileID: 11400000, guid: 121e74638830c9f47a0545a08507a3b0, type: 2}
+  grenadeCooldown: 7
+  corpse: {fileID: 11400000, guid: 366f82d999ee646d9b64a66e742be704, type: 2}

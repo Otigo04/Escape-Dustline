@@ -44,8 +44,34 @@ namespace Dustline.EditorTools
             Directory.CreateDirectory(TableFolder);
             LoadItems();
             TierTables();
+            Captain();
             AssetDatabase.SaveAssets();
             Debug.Log("Suburbs content built.");
+        }
+
+        // The boss of Tungelheim Suburbs: an officer with an assault rifle firing bursts of three, grenades, and a body
+        // that always holds one or two items of tier 3 (epic or better, GDD: map bosses give at least tier 4).
+        static void Captain()
+        {
+            EnemyGun("Weapon_CaptainRifle", "Captain Rifle", damage: 8f, interval: 1.6f, range: 15f, spread: 6f, burst: 3, burstInterval: 0.11f);
+
+            Corpse("CorpseCaptain", "Block Captain", 2.2f, 2, 3,
+                new[]
+                {
+                    G("ammo_rifle", 1f, 30, 45), G("frag_grenade", 1f, 1, 2), G("medkit", 1f), G("gold_ring", 0.8f), G("pack_big", 0.4f)
+                },
+                new[] { E("electronics", 20, 2, 4), E("metal", 20, 3, 5), E("adrenaline", 15), E("old_watch", 15), E("work_helmet", 8) });
+            var body = new SerializedObject(Load<ContainerDefinition>($"{ContainerFolder}/Container_CorpseCaptain.asset"));
+            body.FindProperty("bonusTable").objectReferenceValue = Load<LootTable>($"{TableFolder}/Loot_Tier3.asset");
+            body.FindProperty("bonusMin").intValue = 1;
+            body.FindProperty("bonusMax").intValue = 2;
+            body.ApplyModifiedPropertiesWithoutUndo();
+
+            Enemy("Enemy_Captain", "Block Captain", EnemyRank.Boss, health: 650f, speed: 2.8f, detection: 15f, min: 5f, max: 10f, windup: 0.5f,
+                weapon: "Weapon_CaptainRifle", corpse: "CorpseCaptain", grenade: "Grenade_Enemy", cooldown: 7f);
+            EnemyPrefab("Enemy_Captain", "dustline_ar", 1.35f, 2.1f,
+                new Appearance { skinTone = 1, hairColor = 1, hair = "hair_short", hat = "hat_cap", top = "top_black", pants = "pants_black" },
+                "Extra_Vest", "Extra_Glasses");
         }
 
         [MenuItem("Dustline/Build Combat Content")]

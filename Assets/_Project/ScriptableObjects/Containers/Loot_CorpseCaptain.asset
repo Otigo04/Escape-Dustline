@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ea6dfcfb8a84f488870215959fca92, type: 3}
+  m_Name: Loot_CorpseCaptain
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.LootTable
+  entries:
+  - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+    weight: 20
+    minCount: 2
+    maxCount: 4
+  - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+    weight: 20
+    minCount: 3
+    maxCount: 5
+  - item: {fileID: 11400000, guid: 6172d34d0eb718041833024041e00cd1, type: 2}
+    weight: 15
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
+    weight: 15
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: b0323535a728a294ca55f3391066fcbc, type: 2}
+    weight: 8
+    minCount: 1
+    maxCount: 1
+  minRolls: 1
+  maxRolls: 2
