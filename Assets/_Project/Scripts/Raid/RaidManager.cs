@@ -246,8 +246,13 @@ namespace Dustline.Raid
             }
 
             int notStored = 0, lost = 0;
+            // loot put into the safe stays there, but still counts for this extraction (state.SafeBox is the content from before the raid)
+            List<ItemStack> inSafe = extracted && safe != null ? SafeBox.Gained(state.SafeBox, safe) : new List<ItemStack>();
             if (extracted)
             {
+                foreach (ItemStack stack in inSafe)
+                    state.Stats.lootValue += stack.Item.SellValue * stack.Count;
+
                 foreach (ItemStack stack in loot)
                 {
                     state.Stats.lootValue += stack.Item.SellValue * stack.Count;
@@ -298,7 +303,7 @@ namespace Dustline.Raid
                 state.SafeBox.CopyFrom(safe);
             state.Stats.raids++;
 
-            int xp = RaidRewards.Xp(outcome, Kills, loot) + bossKills * BossXp;
+            int xp = RaidRewards.Xp(outcome, Kills, extracted ? Concat(loot, inSafe) : loot) + bossKills * BossXp;
             if (TutorialRun && extracted && !state.TutorialDone)
             {
                 xp = state.Profile.XpToNext - state.Profile.Xp;
@@ -316,6 +321,13 @@ namespace Dustline.Raid
             // The raid result is the biggest change of progress, so save right away.
             GameSession.Hold(false);
             GameSession.Flush();
+        }
+
+        static List<ItemStack> Concat(List<ItemStack> a, List<ItemStack> b)
+        {
+            var all = new List<ItemStack>(a);
+            all.AddRange(b);
+            return all;
         }
 
         public void ReturnToBase() => Dustline.UI.LoadingScreen.Load(SceneNames.Base);

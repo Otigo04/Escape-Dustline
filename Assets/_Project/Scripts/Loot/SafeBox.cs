@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Dustline.Loot
 {
     // The safe container (GDD: "Tod: Items im sicheren Container bleiben erhalten", T5 in docs/analyse-progression.md).
@@ -13,5 +15,27 @@ namespace Dustline.Loot
 
         // Loot only: worn gear (weapons, armor, backpacks) does not go in. Gear is never lost anyway.
         public static bool Allows(ItemDefinition item) => item != null && !item.IsEquipment;
+
+        // What the raid added to the safe: per item, the count after minus the count before (never negative). It stays in the safe,
+        // but counts as loot of the extraction (lootValue, XP). Supplies never count as loot.
+        public static List<ItemStack> Gained(GridInventory before, GridInventory after)
+        {
+            var gained = new List<ItemStack>();
+            if (after == null)
+                return gained;
+
+            var seen = new HashSet<ItemDefinition>();
+            foreach (GridInventory.Entry e in after.Entries)
+            {
+                if (e.Hidden || e.Item == null || e.Item.IsSupply || !seen.Add(e.Item))
+                    continue;
+
+                int extra = after.CountOf(e.Item) - (before != null ? before.CountOf(e.Item) : 0);
+                if (extra > 0)
+                    gained.Add(new ItemStack(e.Item, extra));
+            }
+
+            return gained;
+        }
     }
 }

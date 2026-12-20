@@ -129,6 +129,41 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Extraction_CountsLootInTheSafe_ForLootValueAndXp_NotTwice()
+        {
+            ItemDefinition gem = ItemDefinition.CreateRuntime("Gem", ItemCategory.Valuable, Rarity.Rare, 1, id: "safe_gem", sellValue: 300);
+            created.Add(gem);
+            GameSession.Current.SafeBox.Add(gem, 1);   // earlier raid: must not count again
+            RaidManager manager = StartRaid(out PlayerInventory inventory);
+            manager.Safe.Add(gem, 1);                  // this raid
+            manager.Safe.Add(scrap, 2);
+            int xpBefore = GameSession.Current.Profile.Xp;
+
+            manager.Extract();
+
+            GameState state = GameSession.Current;
+            Assert.AreEqual(2, state.SafeBox.CountOf(gem));
+            Assert.AreEqual(300, state.Stats.lootValue, "only the new gem (scrap is worth 0)");
+            Assert.AreEqual(RaidRewards.XpExtractBonus + 300 / RaidRewards.LootValueDivisor, state.Profile.Xp - xpBefore);
+            Assert.AreEqual(0, state.Storage.CountOf(gem));
+        }
+
+        [Test]
+        public void Death_GivesNoXpForTheSafeLoot()
+        {
+            ItemDefinition gem = ItemDefinition.CreateRuntime("Gem", ItemCategory.Valuable, Rarity.Rare, 1, id: "safe_gem2", sellValue: 300);
+            created.Add(gem);
+            RaidManager manager = StartRaid(out PlayerInventory inventory);
+            manager.Safe.Add(gem, 1);
+            int xpBefore = GameSession.Current.Profile.Xp;
+
+            manager.EndRaid(RaidState.Died);
+
+            Assert.AreEqual(RaidRewards.XpSurviveConsolation, GameSession.Current.Profile.Xp - xpBefore);
+            Assert.AreEqual(0, GameSession.Current.Stats.lootValue);
+        }
+
+        [Test]
         public void TheRaidWorksOnACopy_UntilItEnds()
         {
             RaidManager manager = StartRaid(out PlayerInventory inventory);
