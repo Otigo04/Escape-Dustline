@@ -50,6 +50,8 @@ namespace Dustline.Characters
         readonly Dictionary<string, Quaternion> partRest = new Dictionary<string, Quaternion>();
         readonly Dictionary<string, GameObject> parts = new Dictionary<string, GameObject>();
         readonly List<Renderer> renderers = new List<Renderer>();
+        // all visible parts as one skinned mesh (CharacterBake), rebuilt when the look changes
+        SkinnedMeshRenderer baked;
         GameObject weaponInstance;
         Quaternion handHoldBind;
 
@@ -292,8 +294,17 @@ namespace Dustline.Characters
                 }
             }
 
+            Rebake();
             // keep damage flashes in step with the new colors
             GetComponentInParent<Dustline.Combat.HitFlash>()?.Refresh();
+        }
+
+        // Fifty parts would be fifty draw calls; in the game they are drawn as one skinned mesh. The editor keeps the
+        // single parts (previews and portraits render outside Play Mode).
+        void Rebake()
+        {
+            if (Application.isPlaying)
+                baked = CharacterBake.Bake(character, renderers, baked);
         }
 
         // Which hair does not fit under which hat: the spikes of the mohawk and the bun stick out of every hat, the closed
@@ -323,6 +334,7 @@ namespace Dustline.Characters
             foreach (var pair in parts)
                 if (pair.Key.StartsWith("Extra_"))
                     pair.Value.SetActive(extras.Contains(pair.Key));
+            Rebake();
         }
 
         CosmeticDefinition Lookup(CosmeticCatalog catalog, string id)
