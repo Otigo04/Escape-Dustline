@@ -38,6 +38,8 @@ namespace Dustline.Raid
             inside = room;
         }
 
+        // true while the player stands inside and the roof is gone (SuburbsLife hides the window glow then)
+        public bool IsOpen => open;
         public Renderer Roof => roof;
         public Renderer Room => inside;
 

@@ -19,6 +19,23 @@ namespace Dustline.EditorTools
             instance.transform.SetParent(parent, false);
             instance.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f) * prefab.transform.rotation);
 
+            // a piece of the shared life FBX: keep only the child of that name, where it stands in the world
+            if (SuburbsKit.IsLifeProp(model))
+            {
+                PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                Transform piece = instance.transform.Find(model);
+                if (piece == null)
+                {
+                    Debug.LogWarning($"{model} is missing in {SuburbsKit.PathOf(model)}");
+                    Object.DestroyImmediate(instance);
+                    return null;
+                }
+
+                piece.SetParent(parent, true);
+                Object.DestroyImmediate(instance);
+                instance = piece.gameObject;
+            }
+
             foreach (Transform t in instance.GetComponentsInChildren<Transform>(true))
             {
                 if (t.name.StartsWith("COL_"))
@@ -31,13 +48,22 @@ namespace Dustline.EditorTools
                         renderer.enabled = false;
                     SuburbsGeometry.NotWalkable(t.gameObject);
                 }
-                else
+                else if (!Moves(t))
                 {
                     GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
                 }
             }
 
             return instance;
+        }
+
+        // Anim_ parts (laundry, rotors, swing seats) are moved by SuburbsLife: a static batch would freeze them
+        static bool Moves(Transform t)
+        {
+            for (; t != null; t = t.parent)
+                if (t.name.StartsWith("Anim_"))
+                    return true;
+            return false;
         }
 
         // a prop, or its stand-in box when the model is missing

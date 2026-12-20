@@ -11,6 +11,9 @@ namespace Dustline.Raid
     {
         public const string Folder = "Assets/_Project/Art/Models/Suburbs";
         public const int Palettes = 4;
+        // one FBX for all the props that tell stories (tools/blender/make_suburbs_life.py, docs/suburbs-life-props.md):
+        // every piece is a root object of its own in it, all at the origin; the placer takes the child by name
+        public const string LifeFile = "suburbs_life";
 
         public readonly struct Piece
         {
@@ -31,7 +34,11 @@ namespace Dustline.Raid
 
         public static string HouseModel(HouseType type, int palette) => $"House_{type}_{palette}";
         public static string LandmarkModel(BuildingKind kind) => kind.ToString();
-        public static string PathOf(string model) => $"{Folder}/{model}.fbx";
+        public static string PathOf(string model) => $"{Folder}/{(IsLifeProp(model) ? LifeFile : model)}.fbx";
+
+        static readonly HashSet<string> lifeProps = new HashSet<string>();
+
+        public static bool IsLifeProp(string model) => lifeProps.Contains(model);
 
         static readonly Dictionary<string, Piece> props = new Dictionary<string, Piece>();
 
@@ -66,6 +73,50 @@ namespace Dustline.Raid
             Add("FireBarrel", 0.7f, 0.7f, 1f, true);
             Add("Shed", 3f, 2.5f, 2.4f, true);
             Add("Fountain", 3f, 3f, 1.6f, true);
+
+            void Life(string name, float w, float d, float h, bool solid)
+            {
+                Add(name, w, d, h, solid);
+                lifeProps.Add(name);
+            }
+
+            Life("Wreck_Burned", 1.9f, 3.8f, 1.9f, true);
+            Life("Wreck_Flipped", 2.0f, 4.2f, 1.7f, true);
+            Life("Wreck_Pickup", 1.9f, 5.2f, 1.5f, true);
+            Life("Cart_Overturned", 1.2f, 1.1f, 0.7f, false);
+            Life("Mattress", 2.1f, 1.6f, 0.35f, false);
+            Life("Sandbags", 2.4f, 0.4f, 0.8f, true);
+            Life("Tent_Small", 2.5f, 2.9f, 1.3f, true);
+            Life("Tarp_Shelter", 3.2f, 2.4f, 2.1f, true);
+            Life("Campfire", 2.3f, 1.4f, 0.4f, false);
+            Life("Crates_Stack", 2.2f, 1.3f, 1.6f, true);
+            Life("Barrels_Group", 1.5f, 2.3f, 0.9f, true);
+            Life("JerryCans", 1.3f, 0.8f, 0.5f, false);
+            Life("RoadSign_Bent", 0.6f, 0.6f, 2.5f, false);
+            Life("Cones", 0.7f, 0.5f, 0.6f, false);
+            Life("Dumpster", 2.0f, 1.9f, 1.6f, true);
+            Life("BusStop_Wreck", 3.3f, 1.6f, 2.7f, true);
+            Life("Billboard_Torn", 3.9f, 0.7f, 4.7f, true);
+            Life("Clothesline_Colorful", 4.0f, 0.1f, 1.9f, false);
+            Life("Toys_Pile", 1.0f, 0.9f, 0.3f, false);
+            Life("Bike_KidsFallen", 1.2f, 0.7f, 0.4f, false);
+            Life("Gnome_Green", 0.6f, 0.3f, 0.6f, false);
+            Life("Gnome_Fallen", 0.5f, 0.5f, 0.25f, false);
+            Life("BirdFeeder", 0.4f, 0.4f, 2.1f, false);
+            Life("Scarecrow", 1.7f, 0.6f, 2.0f, false);
+            Life("Couch_Outdoor", 2.3f, 1.8f, 0.9f, true);
+            Life("Fridge_Dumped", 0.9f, 0.8f, 1.7f, true);
+            Life("Graffiti_Tag", 1.8f, 0.04f, 1.2f, false);
+            Life("Graffiti_Face", 1.2f, 0.04f, 1.4f, false);
+            Life("Graffiti_Poster", 1.0f, 0.03f, 1.5f, false);
+            Life("Board_Graffiti", 2.2f, 0.2f, 1.9f, true);
+            Life("StringLights", 4.1f, 0.1f, 2.6f, false);
+            Life("Lantern_Post", 0.3f, 0.7f, 2.2f, false);
+            Life("Trash_Burnt", 1.6f, 1.6f, 0.6f, false);
+            Life("Tree_Fallen", 5.2f, 2.2f, 1.8f, true);
+            Life("Planter_Overgrown", 1.3f, 0.7f, 1.1f, false);
+            Life("Swing_Fixed", 3.5f, 1.7f, 2.5f, true);
+            Life("Seesaw_Fixed", 0.7f, 3.0f, 0.8f, true);
         }
 
         public static readonly string[] Animals = { "Cat", "Dog", "Crow" };

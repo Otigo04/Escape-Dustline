@@ -5,6 +5,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using Blocker = Dustline.Raid.SuburbsLayout.Blocker;
+using FenceOpening = Dustline.Raid.SuburbsLayout.FenceOpening;
 using Plot = Dustline.Raid.SuburbsLayout.Plot;
 using Squad = Dustline.Raid.SuburbsLayout.Squad;
 
@@ -183,17 +184,38 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void TheGate_IsTheOnlyWayNorth()
+        public void TheFence_RunsEdgeToEdge_WithAGateAndBreachesToWalkThrough()
         {
             Blocker[] fence = SuburbsLayout.Blockers.Where(b => b.Id.StartsWith("fence")).OrderBy(b => b.Area.xMin).ToArray();
-            Assert.AreEqual(2, fence.Length);
+            FenceOpening[] openings = SuburbsLayout.FenceOpenings;
+            Assert.AreEqual(openings.Length + 1, fence.Length);
+            Assert.AreEqual(1, openings.Count(o => o.Gate));
+            Assert.GreaterOrEqual(openings.Length, 3, "the gate and at least two breaches");
             Assert.AreEqual(-SuburbsLayout.Half, fence[0].Area.xMin, 0.01f);
-            Assert.AreEqual(SuburbsLayout.Half, fence[1].Area.xMax, 0.01f);
-            Assert.AreEqual(SuburbsLayout.GateWidth, fence[1].Area.xMin - fence[0].Area.xMax, 0.01f);
-            Assert.AreEqual(SuburbsLayout.FenceZ, fence[0].Area.yMin, 0.01f);
-            Assert.AreEqual(fence[0].Area.yMin, fence[1].Area.yMin, 0.01f);
+            Assert.AreEqual(SuburbsLayout.Half, fence[fence.Length - 1].Area.xMax, 0.01f);
+            for (int i = 0; i < openings.Length; i++)
+            {
+                Assert.AreEqual(openings[i].XMin, fence[i].Area.xMax, 0.01f, openings[i].Id);
+                Assert.AreEqual(openings[i].XMax, fence[i + 1].Area.xMin, 0.01f, openings[i].Id);
+                Assert.GreaterOrEqual(openings[i].Width, 3f, openings[i].Id + " is too narrow to walk through");
+            }
+            foreach (Blocker b in fence)
+                Assert.AreEqual(SuburbsLayout.FenceZ, b.Area.yMin, 0.01f);
+            Assert.AreEqual(SuburbsLayout.GateWidth, openings.First(o => o.Gate).Width, 0.01f);
 
             Assert.Greater(SuburbsLayout.Extractions.First(e => e.Id == "rail").Position.z, fence[0].Area.yMax);
+        }
+
+        [Test]
+        public void EveryBody_LiesNextToItsContainer()
+        {
+            var last = SuburbsLayout.Containers.Skip(SuburbsLayout.Containers.Length - SuburbsLayout.Bodies.Length).ToArray();
+            for (int i = 0; i < SuburbsLayout.Bodies.Length; i++)
+            {
+                var (x, z, _) = SuburbsLayout.Bodies[i];
+                float d = Vector2.Distance(new Vector2(x, z), new Vector2(last[i].X, last[i].Z));
+                Assert.That(d, Is.InRange(1.6f, 3f), "body " + i);
+            }
         }
     }
 }

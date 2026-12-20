@@ -23,7 +23,7 @@ namespace Dustline.Raid
     public static class SuburbsLayout
     {
         public const float Half = 80f;
-        public const float GateWidth = 4f;
+        public const float GateWidth = 8f;
         public const float FenceZ = 55f;
         public static readonly Vector3 PlayerStart = new Vector3(-72f, 0f, -72f);
 
@@ -359,6 +359,8 @@ namespace Dustline.Raid
             new Road("heights", RoadKind.Street, 6f, -100f, 60f, -80f, 60f, -62f, 60f, -20f, 59f, 10f, 60f, 40f, 60f, 68f, 62f, 80f, 64f, 100f, 67.3f),
             new Road("park", RoadKind.Path, 3f, -12f, 0f, -28f, 8f, -46f, 14f, -60f, 24f, -71f, 31f, -74f, 43f),
             new Road("field", RoadKind.Path, 4f, -50f, -53f, -40f, -68f, -14f, -66f, 10f, -70f, 40f, -74f),
+            // a trodden way from the park up to the torn fence (breach_park) and on to the villas
+            new Road("side_path", RoadKind.Path, 3f, -20f, 4.5f, -19f, 20f, -18f, 40f, -18f, 59f),
         };
 
         public static readonly Patch[] Patches =
@@ -370,16 +372,60 @@ namespace Dustline.Raid
             new Patch("field", PatchKind.Field, -48f, -80f, 30f, 9f),
         };
 
-        // things you cannot cross and that are not buildings: the pond, the fountain, the fence with its gate
-        // (x 8 to 12) and the rail embankment at the north edge
-        public static readonly Blocker[] Blockers =
+        // A way through the fence of Sunset Heights, from x XMin to XMax. The main gate is half blocked by a wrecked van
+        // (the gap beside it stays walkable), the breaches are torn wire where people got in on foot.
+        public readonly struct FenceOpening
         {
-            new Blocker("pond", -68f, -7f, 16f, 14f),
-            new Blocker("fountain", -1.5f, -11.5f, 3f, 3f),
-            new Blocker("fence_west", -Half, FenceZ, Half + 8f, 1f),
-            new Blocker("fence_east", 12f, FenceZ, Half - 12f, 1f),
-            new Blocker("rail_embankment", -Half, 77f, 140f, 3f),
+            public readonly string Id;
+            public readonly float XMin, XMax;
+            public readonly bool Gate;
+
+            public FenceOpening(string id, float xMin, float xMax, bool gate = false)
+            {
+                Id = id;
+                XMin = xMin;
+                XMax = xMax;
+                Gate = gate;
+            }
+
+            public float Width => XMax - XMin;
+            public Vector3 Center => new Vector3((XMin + XMax) * 0.5f, 0f, FenceZ + 0.5f);
+        }
+
+        // west to east: a breach by the water tower, the side path from the park, the main gate on the market road,
+        // a cut in the wire behind the supermarket
+        public static readonly FenceOpening[] FenceOpenings =
+        {
+            new FenceOpening("breach_west", -53f, -49.5f),
+            new FenceOpening("breach_park", -20f, -16f),
+            new FenceOpening("gate", 6f, 6f + GateWidth, true),
+            new FenceOpening("breach_east", 46f, 49.5f),
         };
+
+        // things you cannot cross and that are not buildings: the pond, the fountain, the fence pieces between its
+        // openings and the rail embankment at the north edge
+        public static readonly Blocker[] Blockers = BuildBlockers();
+
+        static Blocker[] BuildBlockers()
+        {
+            var list = new System.Collections.Generic.List<Blocker>
+            {
+                new Blocker("pond", -68f, -7f, 16f, 14f),
+                new Blocker("fountain", -1.5f, -11.5f, 3f, 3f),
+            };
+
+            float from = -Half;
+            for (int i = 0; i <= FenceOpenings.Length; i++)
+            {
+                float to = i < FenceOpenings.Length ? FenceOpenings[i].XMin : Half;
+                list.Add(new Blocker("fence_" + i, from, FenceZ, to - from, 1f));
+                if (i < FenceOpenings.Length)
+                    from = FenceOpenings[i].XMax;
+            }
+
+            list.Add(new Blocker("rail_embankment", -Half, 77f, 140f, 3f));
+            return list.ToArray();
+        }
 
         public static readonly Extraction[] Extractions =
         {
@@ -423,6 +469,20 @@ namespace Dustline.Raid
 
             new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 24f, 70f), new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, 0f, 70f),
             new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 44f, 70f), new ContainerSpot("SupplyCrate", SuburbsZone.SunsetHeights, -30f, 70f),
+
+            // the dead tell what happened (SuburbsDressing.Vignettes puts a body next to each): someone who tried the
+            // west breach, a medic's bag left outside the gym (the field hospital), a traveller shot on the main road
+            new ContainerSpot("DuffelBag", SuburbsZone.Park, -47f, 52.5f),
+            new ContainerSpot("MedicalBox", SuburbsZone.School, 63f, -1f),
+            new ContainerSpot("Suitcase", SuburbsZone.Entrance, -33f, -52f),
+        };
+
+        // a body beside each of the last three containers: x, z, yaw
+        public static readonly (float x, float z, float yaw)[] Bodies =
+        {
+            (-48.8f, 52.2f, 80f),
+            (64.9f, -0.4f, 200f),
+            (-31.4f, -53.3f, 135f),
         };
 
         // How good the loot is: 0 at the way in, up to 3 behind the gate (GDD: Uncommon to Epic in the suburbs).

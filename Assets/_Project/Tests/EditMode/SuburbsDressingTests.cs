@@ -101,6 +101,28 @@ namespace Dustline.Tests
                 Assert.IsFalse(SuburbsLayout.IsSolid(l.Position), l.Kind + " at " + l.Position);
         }
 
+        [Test]
+        public void CarsOnTheRoads_KeepOneLaneFree()
+        {
+            List<PropSpot> onRoads = SuburbsDressing.OnRoads();
+            Assert.GreaterOrEqual(onRoads.Count(p => p.Piece.StartsWith("Car") || p.Piece.StartsWith("Wreck")), 6);
+            foreach (PropSpot p in onRoads)
+            {
+                Assert.IsTrue(SuburbsKit.Props.ContainsKey(p.Piece), p.Piece);
+                var flat = new Vector2(p.Position.x, p.Position.z);
+                foreach (SuburbsLayout.Road road in SuburbsLayout.Roads)
+                    if (road.DistanceTo(flat) < road.Width * 0.5f && p.Piece != "Wreck_Van" && p.Piece != "Roadblock")
+                        Assert.GreaterOrEqual(road.DistanceTo(flat), SuburbsDressing.LaneOffset - 0.05f, $"{p.Piece} at {p.Position} blocks both lanes of {road.Id}");
+            }
+        }
+
+        [Test]
+        public void ThePlayground_UsesTheSwingThatHangsFromItsBar()
+        {
+            Assert.IsTrue(Props.Any(p => p.Piece == "Swing_Fixed"));
+            Assert.IsFalse(Props.Any(p => p.Piece == "Swing"), "the old swing's chains do not show, its seats float");
+        }
+
         // 8 m in front of a door, 3 m wide
         static bool InCorridor(Vector3 door, Vector3 front, Vector3 p)
         {

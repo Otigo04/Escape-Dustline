@@ -108,7 +108,7 @@ namespace Dustline.EditorTools
         static bool IsAnimated(Transform t)
         {
             for (; t != null; t = t.parent)
-                if (t.name.StartsWith("Anim_"))
+                if (t.name.StartsWith("Anim_") || t.name.StartsWith("Glow_"))
                     return true;
             return false;
         }

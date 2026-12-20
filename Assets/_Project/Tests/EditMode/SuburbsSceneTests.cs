@@ -74,7 +74,7 @@ namespace Dustline.Tests
                 // only tall pieces and moving cloth keep their own renderers
                 foreach (Transform piece in dressing.transform)
                 {
-                    MeshRenderer[] own = piece.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled && !r.name.StartsWith("Anim_")).ToArray();
+                    MeshRenderer[] own = piece.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled && !Moves(r.transform)).ToArray();
                     if (own.Length > 0)
                         Assert.Greater(own.Max(r => r.bounds.max.y), 2f, piece.name + " is low but was not merged");
                 }
@@ -162,6 +162,15 @@ namespace Dustline.Tests
                         Assert.AreEqual("Loot_Tier" + tier, bonus.Table.name, $"{spot.Model} at {spot.X},{spot.Z}");
                 }
             });
+        }
+
+        // parts under an Anim_ pivot (seats, cloth, the seesaw board) keep their own renderers
+        static bool Moves(Transform t)
+        {
+            for (; t != null; t = t.parent)
+                if (t.name.StartsWith("Anim_"))
+                    return true;
+            return false;
         }
 
         static void InScene(System.Action check)

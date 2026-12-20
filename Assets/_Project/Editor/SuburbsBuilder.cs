@@ -111,7 +111,9 @@ namespace Dustline.EditorTools
                 {
                     placed.name = b.Id;
                     RoomOf(b, out Vector3 roomCenter, out Vector2 roomSize);
+                    var panes = SuburbsWindowGlow.Collect(placed);
                     SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(roomCenter, b.Yaw, roomSize));
+                    SuburbsWindowGlow.Attach(placed, panes);
                     placed.AddComponent<CameraRig.FadeGroup>();
                     if (b.Enterable)
                         AddCutaway(placed, roomCenter, b.Yaw, roomSize);
@@ -128,7 +130,9 @@ namespace Dustline.EditorTools
                 if (placed != null)
                 {
                     placed.name = p.Id;
+                    var panes = SuburbsWindowGlow.Collect(placed);
                     SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(p.Center, p.Yaw, p.HouseSize));
+                    SuburbsWindowGlow.Attach(placed, panes);
                     placed.AddComponent<CameraRig.FadeGroup>();
                     AddCutaway(placed, p.Center, p.Yaw, p.HouseSize);
                 }
@@ -174,15 +178,58 @@ namespace Dustline.EditorTools
             foreach (var (field, model) in new[] { ("catModel", "Cat"), ("dogModel", "Dog"), ("crowModel", "Crow") })
                 life.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf(model));
             life.ApplyModifiedPropertiesWithoutUndo();
+
+            // beacon, wind wheel, gate leaf, neon signs, idling van, distant flashes (SuburbsAmbience)
+            var ambience = new SerializedObject(level.AddComponent<SuburbsAmbience>());
+            ambience.FindProperty("glowMaterial").objectReferenceValue = SuburbsWindowGlow.GlowMaterial();
+            ambience.FindProperty("darkMaterial").objectReferenceValue = SuburbsGeometry.Material("Ambience_Dark", new Color(0.2f, 0.2f, 0.21f));
+            ambience.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static Transform PlaceDressing(Transform level)
         {
             var root = new GameObject(DressingRoot).transform;
             root.SetParent(level, false);
-            foreach (PropSpot spot in SuburbsDressing.Generate())
-                SuburbsKitPlacer.PlaceProp(spot.Piece, spot.Position, spot.Yaw, root);
+            foreach (PropSpot spot in SuburbsDressing.Generate().Concat(SuburbsDressing.OnRoads()))
+            {
+                GameObject placed = SuburbsKitPlacer.PlaceProp(spot.Piece, spot.Position, spot.Yaw, root);
+                if (SuburbsKit.IsLifeProp(spot.Piece))
+                    SuburbsWindowGlow.AttachNightGlow(placed);
+            }
+            PlaceBodies(root);
             return root;
+        }
+
+        // The dead of the vignettes (SuburbsLayout.Bodies): a body under a tarp, boots sticking out, a dark stain.
+        // Low, so the chunk merger folds them into the ground clutter. No collider.
+        static void PlaceBodies(Transform root)
+        {
+            Material tarp = SuburbsGeometry.Material("Body_Tarp", new Color(0.33f, 0.4f, 0.45f));
+            Material boots = SuburbsGeometry.Material("Body_Boots", new Color(0.16f, 0.13f, 0.11f));
+            Material stain = SuburbsGeometry.Material("Body_Stain", new Color(0.24f, 0.12f, 0.1f));
+            int n = 0;
+            foreach (var (x, z, yaw) in SuburbsLayout.Bodies)
+            {
+                var body = new GameObject("Body " + n++);
+                body.transform.SetParent(root, false);
+                body.transform.SetPositionAndRotation(new Vector3(x, 0f, z), Quaternion.Euler(0f, yaw, 0f));
+                void Part(PrimitiveType type, Vector3 at, Vector3 size, Vector3 euler, Material material)
+                {
+                    GameObject go = GameObject.CreatePrimitive(type);
+                    Object.DestroyImmediate(go.GetComponent<Collider>());
+                    go.transform.SetParent(body.transform, false);
+                    go.transform.localPosition = at;
+                    go.transform.localRotation = Quaternion.Euler(euler);
+                    go.transform.localScale = size;
+                    go.GetComponent<Renderer>().sharedMaterial = material;
+                }
+
+                Part(PrimitiveType.Cube, new Vector3(0.1f, 0.006f, 0f), new Vector3(1.2f, 0.01f, 2.1f), Vector3.zero, stain);
+                Part(PrimitiveType.Capsule, new Vector3(0f, 0.16f, 0.1f), new Vector3(0.55f, 0.85f, 0.3f), new Vector3(90f, 0f, 0f), tarp);
+                Part(PrimitiveType.Cube, new Vector3(0f, 0.05f, 0.15f), new Vector3(0.9f, 0.08f, 1.7f), new Vector3(0f, 4f, 0f), tarp);
+                Part(PrimitiveType.Cube, new Vector3(-0.12f, 0.08f, -0.88f), new Vector3(0.13f, 0.16f, 0.26f), new Vector3(0f, -8f, 0f), boots);
+                Part(PrimitiveType.Cube, new Vector3(0.14f, 0.08f, -0.86f), new Vector3(0.13f, 0.16f, 0.26f), new Vector3(0f, 12f, 0f), boots);
+            }
         }
 
         static float Height(BuildingKind kind)
