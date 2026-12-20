@@ -439,13 +439,13 @@ namespace Dustline.Raid
             // by the fire at the way in and on the main road, on guard in the church, the market and behind the gate,
             // on a round along the Linden Allee, through the park and around the schoolyard
             new Squad("entrance", SuburbsZone.Entrance, -48f, -60f, false, new Member(Scavenger, 2)).Camp(),
-            new Squad("allee_west", Allee, -30f, -36f, false, new Member(Raider, 1), new Member(Shotgunner, 1)).Camp(),
-            new Squad("church", Allee, -22f, -8f, false, new Member(Scavenger, 2)),
+            new Squad("allee_west", Allee, -30f, -36f, false, new Member(Raider, 1), new Member(Dustline.Enemies.EnemyRoster.Stormer, 1)).Camp(),
+            new Squad("church", Allee, -22f, -8f, false, new Member(Scavenger, 2), new Member(Dustline.Enemies.EnemyRoster.Bomber, 1)),
             new Squad("allee_east", Allee, 36f, -14f, false, new Member(Raider, 1), new Member(Rifleman, 1)).Patrol(22f, -14f, 44f, -14f, 58f, -11f),
-            new Squad("park", SuburbsZone.Park, -40f, 18f, false, new Member(Rifleman, 1), new Member(Scavenger, 1)).Patrol(-26f, 8f, -46f, 14f, -56f, 22f, -36f, 18f),
-            new Squad("market", SuburbsZone.Supermarket, 24f, 18f, false, new Member(Raider, 1), new Member(Shotgunner, 1), new Member(Rifleman, 1)),
-            new Squad("school", SuburbsZone.School, 60f, 14f, false, new Member(Raider, 2), new Member(Rifleman, 1)).Patrol(57f, 6f, 63f, 8f, 63f, 18f, 57f, 18f),
-            new Squad("boss", SuburbsZone.SunsetHeights, 24f, 61f, true, new Member(BossPrefab, 1), new Member(Raider, 1), new Member(Shotgunner, 1)),
+            new Squad("park", SuburbsZone.Park, -40f, 18f, false, new Member(Dustline.Enemies.EnemyRoster.Marksman, 1), new Member(Scavenger, 1)).Patrol(-26f, 8f, -46f, 14f, -56f, 22f, -36f, 18f),
+            new Squad("market", SuburbsZone.Supermarket, 24f, 18f, false, new Member(Raider, 1), new Member(Shotgunner, 1), new Member(Rifleman, 1), new Member(Dustline.Enemies.EnemyRoster.Bomber, 1)),
+            new Squad("school", SuburbsZone.School, 60f, 14f, false, new Member(Dustline.Enemies.EnemyRoster.Tank, 1), new Member(Raider, 1), new Member(Rifleman, 1)).Patrol(57f, 6f, 63f, 8f, 63f, 18f, 57f, 18f),
+            new Squad("boss", SuburbsZone.SunsetHeights, 24f, 61f, true, new Member(BossPrefab, 1), new Member(Raider, 1), new Member(Dustline.Enemies.EnemyRoster.Stormer, 1)),
         };
 
         public static readonly ContainerSpot[] Containers =
