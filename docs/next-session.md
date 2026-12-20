@@ -16,6 +16,15 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - Der Tag-Anker-Test pinnt die Keyframe-Werte an die `SceneLook`-Zahlen als Literale. Ändert jemand `SceneLook.cs`, muss `SkyKeyframes.Day` von Hand nachgezogen werden.
 - **Offen:** Teil 2 (Taschenlampe, Laternen und Feuertonnen nachts, dunklere Nacht) und Teil 3 (stärkere Gegner, besserer Loot, XP-Aufschlag bei Nacht) brauchen je einen eigenen Spec. Keine Uhr im HUD.
 
+## Stand 20.12., Mac: Tungelheim Suburbs, Innenräume und Cutaway (Meilenstein 3)
+
+- Spec `docs/superpowers/specs/2026-12-20-suburbs-interiors-design.md`, Plan `docs/superpowers/plans/2026-12-20-suburbs-interiors.md`. Branch `suburbs-greybox`, **nicht gepusht**. EditMode-Tests 359/359.
+- Cutaway: Steht der Spieler in einem Gebäude, verschwindet das Dach, die zwei zur Kamera zeigenden Wände werden halb durchsichtig, die hinteren bleiben (`BuildingCutaway`, `CutawayMath`, neu `OcclusionFader.Hold/Release`). Bei der Tankstelle gilt nur der Shop als Raum.
+- Fader-Fix: `FadeGroup` markiert ein Set-Piece. Vorher wurden in den Suburbs alle Häuser bzw. alle Bäume gemeinsam durchsichtig, weil sie unter demselben Elternobjekt hängen.
+- Möbel an den Wänden aller Häuser (Bett, Schrank, Küche, Tisch, Sofa, Regal, Fernseher), Supermarkt mit Regalreihen und Kassen, Kirche mit Bänken und Altar, Schule mit Tischen und Tafel, Turnhalle mit Matten und Kasten, Kneipe, Bäckerei, Tankstellen-Shop, Villen mit Kamin, Boss-Villa mit Tresor und Barrikaden, Scheune mit Heuballen. Große Möbel haben Kollision (Deckung). Wasserturm bei (-74, 48).
+- Im Play Mode gesehen: Haus h07 innen, Supermarkt. Draw Calls in Gebäuden 175 bis 207 (leicht über dem Ziel 160).
+- Nächster Meilenstein: 4 Inhalt (Loot-Stufen pro Zone, Trupps mit Wache und Patrouille, Block Captain, Balance).
+
 ## Stand 20.12., Mac: Tungelheim Suburbs, Dorf und Baukasten (Meilenstein 2)
 
 - Map auf 160 x 160 m vergrößert und als Dorf angelegt: gekrümmte Straßen, Dorfplatz mit Kirche, Brunnen, Kneipe und Bäckerei, 14 Häuser auf Grundstücken (zur Straße gedreht), Park mit Teich, Supermarkt mit Parkplatz, Schule mit Turnhalle, Villen hinter dem Tor, Feld mit Scheune, Schrebergärten, Bahndamm, Waldrand. Spezifikation `docs/superpowers/specs/2026-12-20-suburbs-village-design.md`, Plan `docs/superpowers/plans/2026-12-20-suburbs-village.md`. Branch `suburbs-greybox`, **nicht gepusht**.
