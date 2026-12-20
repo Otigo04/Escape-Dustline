@@ -14,18 +14,18 @@ namespace Dustline.Enemies
         public const float FrontHalfAngle = 60f;
         public const float BackHalfAngle = 50f;
 
-        static readonly Color Steel = new Color(0.22f, 0.24f, 0.26f);
+        static readonly Color Steel = new Color(0.56f, 0.6f, 0.64f);
         static readonly Color Hazard = new Color(1f, 0.78f, 0.1f);
         static readonly Color Canister = new Color(1f, 0.35f, 0.12f);
 
         void Start()
         {
             Transform chest = EnemyAccents.Chest(gameObject);
-            EnemyAccents.Attach(gameObject, chest, "Plate", PrimitiveType.Cube, new Vector3(0f, -0.08f, 0.2f), new Vector3(0.62f, 0.7f, 0.07f), Steel);
-            EnemyAccents.Attach(gameObject, chest, "Plate Stripe", PrimitiveType.Cube, new Vector3(0f, 0.2f, 0.24f), new Vector3(0.62f, 0.07f, 0.02f), Hazard);
-            EnemyAccents.Attach(gameObject, chest, "Pauldron L", PrimitiveType.Cube, new Vector3(-0.3f, 0.12f, 0.02f), new Vector3(0.2f, 0.12f, 0.3f), Steel);
-            EnemyAccents.Attach(gameObject, chest, "Pauldron R", PrimitiveType.Cube, new Vector3(0.3f, 0.12f, 0.02f), new Vector3(0.2f, 0.12f, 0.3f), Steel);
-            Transform can = EnemyAccents.Attach(gameObject, chest, "Fuel Canister", PrimitiveType.Cylinder, new Vector3(0f, -0.02f, -0.24f), new Vector3(0.2f, 0.2f, 0.2f), Canister);
+            EnemyAccents.Attach(gameObject, chest, "Plate", PrimitiveType.Cube, new Vector3(0f, -0.08f, 0.24f), new Vector3(0.78f, 0.8f, 0.08f), Steel);
+            EnemyAccents.Attach(gameObject, chest, "Plate Stripe", PrimitiveType.Cube, new Vector3(0f, 0.24f, 0.29f), new Vector3(0.78f, 0.08f, 0.02f), Hazard);
+            EnemyAccents.Attach(gameObject, chest, "Pauldron L", PrimitiveType.Cube, new Vector3(-0.36f, 0.16f, 0.02f), new Vector3(0.26f, 0.14f, 0.36f), Steel);
+            EnemyAccents.Attach(gameObject, chest, "Pauldron R", PrimitiveType.Cube, new Vector3(0.36f, 0.16f, 0.02f), new Vector3(0.26f, 0.14f, 0.36f), Steel);
+            Transform can = EnemyAccents.Attach(gameObject, chest, "Fuel Canister", PrimitiveType.Cylinder, new Vector3(0f, 0f, -0.3f), new Vector3(0.26f, 0.26f, 0.26f), Canister);
             can.localScale = Vector3.Scale(can.localScale, new Vector3(1f, 1.4f, 1f));
             GetComponent<HitFlash>()?.Refresh();
         }

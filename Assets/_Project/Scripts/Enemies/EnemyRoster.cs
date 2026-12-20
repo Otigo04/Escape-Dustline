@@ -65,8 +65,8 @@ namespace Dustline.Enemies
             return (chosen, EnemyTiers.Roll(difficulty, random));
         }
 
-        // Spawns a picked enemy at a point (reinforcements). Null if the prefab is unknown. The caller adds it to a squad
-        // (SquadBrain) or lets it fight on its own.
+        // Spawns a picked enemy at a point (reinforcements) and registers it with the raid. Null if the prefab is unknown.
+        // The caller adds it to a squad (SquadBrain.Setup, or JoinSquad with its own EnemyMind) or lets it fight alone.
         public static RangedEnemy Spawn(string prefab, EnemyTier tier, Vector3 position, Quaternion rotation)
         {
             EnemyContent content = EnemyContent.Load();
@@ -77,7 +77,11 @@ namespace Dustline.Enemies
             GameObject instance = Object.Instantiate(source, position, rotation);
             var enemy = instance.GetComponent<RangedEnemy>();
             if (enemy != null)
+            {
                 enemy.SetTier(tier);
+                // counts for kills, XP and the raid result
+                Dustline.Raid.RaidManager.Instance?.Register(enemy);
+            }
             return enemy;
         }
     }

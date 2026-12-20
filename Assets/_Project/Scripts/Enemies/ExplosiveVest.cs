@@ -19,7 +19,7 @@ namespace Dustline.Enemies
         [SerializeField, Min(0f)] float chainDelay = 0.15f;
 
         static readonly Color VestColor = new Color(0.95f, 0.75f, 0.1f);
-        static readonly Color Charge = new Color(0.55f, 0.2f, 0.15f);
+        static readonly Color Charge = new Color(0.85f, 0.15f, 0.1f);
         static readonly Color LightOn = new Color(1f, 0.1f, 0.05f);
 
         Health health;
@@ -48,10 +48,10 @@ namespace Dustline.Enemies
         void Start()
         {
             Transform chest = EnemyAccents.Chest(gameObject);
-            EnemyAccents.Attach(gameObject, chest, "Vest", PrimitiveType.Cube, new Vector3(0f, -0.05f, 0.03f), new Vector3(0.5f, 0.45f, 0.34f), VestColor);
-            EnemyAccents.Attach(gameObject, chest, "Charge L", PrimitiveType.Cylinder, new Vector3(-0.13f, -0.05f, 0.2f), new Vector3(0.1f, 0.16f, 0.1f), Charge);
-            EnemyAccents.Attach(gameObject, chest, "Charge R", PrimitiveType.Cylinder, new Vector3(0.13f, -0.05f, 0.2f), new Vector3(0.1f, 0.16f, 0.1f), Charge);
-            blinker = EnemyAccents.Attach(gameObject, chest, "Vest Light", PrimitiveType.Sphere, new Vector3(0f, 0.12f, 0.22f), Vector3.one * 0.1f, LightOn);
+            EnemyAccents.Attach(gameObject, chest, "Vest", PrimitiveType.Cube, new Vector3(0f, -0.04f, 0.02f), new Vector3(0.68f, 0.52f, 0.5f), VestColor);
+            EnemyAccents.Attach(gameObject, chest, "Charge L", PrimitiveType.Cylinder, new Vector3(-0.15f, -0.04f, 0.29f), new Vector3(0.13f, 0.2f, 0.13f), Charge);
+            EnemyAccents.Attach(gameObject, chest, "Charge R", PrimitiveType.Cylinder, new Vector3(0.15f, -0.04f, 0.29f), new Vector3(0.13f, 0.2f, 0.13f), Charge);
+            blinker = EnemyAccents.Attach(gameObject, chest, "Vest Light", PrimitiveType.Sphere, new Vector3(0f, 0.2f, 0.28f), Vector3.one * 0.15f, LightOn);
             flash?.Refresh();
         }
 
