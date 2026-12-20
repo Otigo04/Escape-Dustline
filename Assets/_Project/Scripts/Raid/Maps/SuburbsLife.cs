@@ -163,9 +163,9 @@ namespace Dustline.Raid
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = fire ? new Color(1f, 0.6f, 0.25f) : new Color(1f, 0.86f, 0.6f);
-            // street lamps strong enough to throw a pool of light against the dark night (moon 0.22)
-            light.range = fire ? 6f : 8.5f;
-            light.intensity = fire ? 2.2f : 3.5f;
+            // street lamps strong enough to throw a clear pool of light against the dark night (moon 0.22); checked at 23:00
+            light.range = fire ? 6f : 11f;
+            light.intensity = fire ? 2.2f : 12f;
             light.shadows = LightShadows.None;
             light.enabled = false;
             lamps.Add(new Lamp { Light = light, Base = light.intensity, Seed = lamps.Count + 1 });
