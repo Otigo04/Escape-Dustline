@@ -1,0 +1,278 @@
+using System.Collections.Generic;
+using Dustline.Raid;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Dustline.UI
+{
+    // The raid minimap (UI Toolkit, styles in code): a small player-centered window at the top right and, on a tap,
+    // the whole map large in the middle. Shows the player, where he looks and the exits, never enemies or loot.
+    // The picture is baked in the editor (Dustline > Bake Minimaps), so the map costs no extra camera at runtime.
+    public class MinimapView
+    {
+        const float SmallSize = 180f;
+        const float SmallMeters = 60f;
+        const float BigSize = 680f;
+        const float Dot = 18f;
+        const float Border = 3f;
+        // the inside of the frames, where children are placed
+        const float SmallInner = SmallSize - 2f * Border;
+        const float BigInner = BigSize - 2f * Border;
+        static readonly Color Frame = new Color(0.95f, 0.79f, 0.3f, 0.8f);
+        static readonly Color Back = new Color(0.08f, 0.09f, 0.13f, 0.9f);
+        static readonly Color ExitColor = new Color(0.35f, 0.95f, 0.45f);
+        static readonly Color LockedColor = new Color(0.55f, 0.57f, 0.62f);
+        static readonly Color PlayerColor = new Color(1f, 0.85f, 0.25f);
+
+        readonly MinimapData data;
+        readonly Transform player;
+        readonly ExtractionZone[] zones;
+        readonly VisualElement small, smallMap, smallArrow, big, bigArrow;
+        readonly List<VisualElement> smallDots = new List<VisualElement>();
+        readonly List<VisualElement> bigDots = new List<VisualElement>();
+        readonly float smallMapPx;
+
+        public VisualElement Root => small;
+        public bool BigOpen => big.style.display == DisplayStyle.Flex;
+
+        // null if the scene has no baked map
+        public static MinimapView Create(VisualElement parent, string sceneName, Transform player, ExtractionZone[] zones)
+        {
+            MinimapData data = MinimapData.Load(sceneName);
+            if (data == null || data.Map == null || player == null)
+                return null;
+            return new MinimapView(parent, data, player, zones);
+        }
+
+        MinimapView(VisualElement parent, MinimapData data, Transform player, ExtractionZone[] zones)
+        {
+            this.data = data;
+            this.player = player;
+            this.zones = zones ?? new ExtractionZone[0];
+            // a small map fits the window whole
+            smallMapPx = SmallInner * data.Size / Mathf.Min(SmallMeters, data.Size);
+
+            // small: left of the backpack button (132 wide at right 0, top 0)
+            small = Panel(SmallSize);
+            small.name = "minimap";
+            small.style.right = 150f;
+            small.style.top = 0f;
+            small.style.overflow = Overflow.Hidden;
+            small.RegisterCallback<PointerDownEvent>(e =>
+            {
+                SetBig(true);
+                e.StopPropagation();
+            });
+
+            smallMap = MapImage(smallMapPx);
+            small.Add(smallMap);
+            foreach (ExtractionZone _ in this.zones)
+                smallDots.Add(AddDot(small));
+            smallArrow = new Arrow(PlayerColor);
+            Center(smallArrow, 30f, SmallInner * 0.5f, SmallInner * 0.5f);
+            small.Add(smallArrow);
+            parent.Add(small);
+
+            // big: the whole map in the middle, the game goes on underneath
+            big = Panel(BigSize);
+            big.name = "minimap-big";
+            big.style.left = new Length(50f, LengthUnit.Percent);
+            big.style.top = new Length(50f, LengthUnit.Percent);
+            big.style.marginLeft = -BigSize * 0.5f;
+            big.style.marginTop = -BigSize * 0.5f;
+            big.style.display = DisplayStyle.None;
+            big.RegisterCallback<PointerDownEvent>(e =>
+            {
+                SetBig(false);
+                e.StopPropagation();
+            });
+            big.Add(MapImage(BigInner));
+            foreach (ExtractionZone zone in this.zones)
+            {
+                VisualElement dot = AddDot(big);
+                var label = new Label(ExitName(zone)) { pickingMode = PickingMode.Ignore };
+                label.style.position = Position.Absolute;
+                label.style.left = Dot + 4f;
+                label.style.top = -8f;
+                label.style.fontSize = 22f;
+                label.style.unityFontStyleAndWeight = FontStyle.Bold;
+                label.style.color = new Color(0.9f, 1f, 0.9f);
+                label.style.textShadow = new TextShadow { offset = new Vector2(2f, 2f), color = new Color(0f, 0f, 0f, 0.8f) };
+                label.style.whiteSpace = WhiteSpace.NoWrap;
+                dot.Add(label);
+                bigDots.Add(dot);
+            }
+
+            bigArrow = new Arrow(PlayerColor);
+            Center(bigArrow, 34f, 0f, 0f);
+            big.Add(bigArrow);
+            var hint = new Label("Tap to close") { pickingMode = PickingMode.Ignore };
+            hint.style.position = Position.Absolute;
+            hint.style.bottom = 8f;
+            hint.style.right = 14f;
+            hint.style.fontSize = 22f;
+            hint.style.color = new Color(1f, 1f, 1f, 0.7f);
+            big.Add(hint);
+            parent.Add(big);
+
+            PlaceBigDots();
+        }
+
+        public void SetVisible(bool visible)
+        {
+            small.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!visible)
+                SetBig(false);
+        }
+
+        public void SetBig(bool open)
+        {
+            big.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            if (open)
+                big.BringToFront();
+        }
+
+        public void Tick()
+        {
+            if (player == null)
+                return;
+
+            Vector2 p = MinimapMath.WorldToMap(player.position, data.Center, data.Size, data.Yaw);
+            float heading = MinimapMath.Heading(player.forward, data.Yaw);
+
+            // the map slides under the arrow in the middle of the small window
+            float half = SmallInner * 0.5f;
+            smallMap.style.translate = new Translate(half - p.x * smallMapPx, half - (1f - p.y) * smallMapPx);
+            smallArrow.style.rotate = new Rotate(heading);
+
+            for (int i = 0; i < zones.Length; i++)
+            {
+                ExtractionZone zone = zones[i];
+                VisualElement dot = smallDots[i];
+                if (zone == null)
+                {
+                    dot.style.display = DisplayStyle.None;
+                    continue;
+                }
+
+                Vector2 z = MinimapMath.WorldToMap(zone.transform.position, data.Center, data.Size, data.Yaw);
+                var offset = new Vector2((z.x - p.x) * smallMapPx, -(z.y - p.y) * smallMapPx);
+                offset = MinimapMath.ClampToSquare(offset, half - Dot * 0.5f - 2f, out bool clamped);
+                dot.style.translate = new Translate(half + offset.x - Dot * 0.5f, half + offset.y - Dot * 0.5f);
+                dot.style.backgroundColor = zone.Locked ? LockedColor : ExitColor;
+                dot.style.opacity = clamped ? 0.75f : 1f;
+            }
+
+            if (BigOpen)
+            {
+                bigArrow.style.translate = new Translate(p.x * BigInner, (1f - p.y) * BigInner);
+                bigArrow.style.rotate = new Rotate(heading);
+                for (int i = 0; i < zones.Length; i++)
+                    if (zones[i] != null)
+                        bigDots[i].style.backgroundColor = zones[i].Locked ? LockedColor : ExitColor;
+            }
+        }
+
+        void PlaceBigDots()
+        {
+            for (int i = 0; i < zones.Length; i++)
+            {
+                if (zones[i] == null)
+                    continue;
+                Vector2 z = MinimapMath.WorldToMap(zones[i].transform.position, data.Center, data.Size, data.Yaw);
+                bigDots[i].style.translate = new Translate(z.x * BigInner - Dot * 0.5f, (1f - z.y) * BigInner - Dot * 0.5f);
+            }
+        }
+
+        static string ExitName(ExtractionZone zone)
+        {
+            string name = zone != null ? zone.gameObject.name.Replace("Extraction Zone", "").Trim() : "";
+            return string.IsNullOrEmpty(name) ? "Exit" : name;
+        }
+
+        static VisualElement Panel(float size)
+        {
+            var e = new VisualElement();
+            e.style.position = Position.Absolute;
+            e.style.width = size;
+            e.style.height = size;
+            e.style.backgroundColor = Back;
+            SetBorder(e, Border, Frame, 16f);
+            return e;
+        }
+
+        VisualElement MapImage(float px)
+        {
+            var e = new VisualElement { pickingMode = PickingMode.Ignore };
+            e.style.position = Position.Absolute;
+            e.style.left = 0f;
+            e.style.top = 0f;
+            e.style.width = px;
+            e.style.height = px;
+            e.style.backgroundImage = new StyleBackground(data.Map);
+            return e;
+        }
+
+        static VisualElement AddDot(VisualElement parent)
+        {
+            var dot = new VisualElement { pickingMode = PickingMode.Ignore };
+            dot.style.position = Position.Absolute;
+            dot.style.left = 0f;
+            dot.style.top = 0f;
+            dot.style.width = Dot;
+            dot.style.height = Dot;
+            dot.style.backgroundColor = ExitColor;
+            SetBorder(dot, 2f, new Color(0.05f, 0.2f, 0.08f), Dot * 0.5f);
+            parent.Add(dot);
+            return dot;
+        }
+
+        static void Center(VisualElement e, float size, float x, float y)
+        {
+            e.pickingMode = PickingMode.Ignore;
+            e.style.position = Position.Absolute;
+            e.style.width = size;
+            e.style.height = size;
+            e.style.left = x - size * 0.5f;
+            e.style.top = y - size * 0.5f;
+        }
+
+        static void SetBorder(VisualElement e, float width, Color color, float radius)
+        {
+            e.style.borderTopWidth = e.style.borderBottomWidth = e.style.borderLeftWidth = e.style.borderRightWidth = width;
+            e.style.borderTopColor = e.style.borderBottomColor = e.style.borderLeftColor = e.style.borderRightColor = color;
+            e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = radius;
+        }
+
+        // An arrow pointing up, turned by style.rotate around its center.
+        sealed class Arrow : VisualElement
+        {
+            readonly Color color;
+
+            public Arrow(Color color)
+            {
+                this.color = color;
+                generateVisualContent += Draw;
+            }
+
+            void Draw(MeshGenerationContext ctx)
+            {
+                Rect r = contentRect;
+                float w = r.width, h = r.height;
+                Painter2D p = ctx.painter2D;
+                p.fillColor = color;
+                p.strokeColor = new Color(0.1f, 0.08f, 0.02f);
+                p.lineWidth = 2.5f;
+                p.lineJoin = LineJoin.Round;
+                p.BeginPath();
+                p.MoveTo(new Vector2(w * 0.5f, h * 0.06f));
+                p.LineTo(new Vector2(w * 0.9f, h * 0.92f));
+                p.LineTo(new Vector2(w * 0.5f, h * 0.7f));
+                p.LineTo(new Vector2(w * 0.1f, h * 0.92f));
+                p.ClosePath();
+                p.Fill();
+                p.Stroke();
+            }
+        }
+    }
+}

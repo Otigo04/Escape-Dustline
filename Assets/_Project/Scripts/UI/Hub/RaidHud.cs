@@ -36,6 +36,7 @@ namespace Dustline.UI
         readonly PlayerHealer healer;
         readonly HudButton flashlightButton;
         readonly Dustline.Raid.PlayerFlashlight flashlight;
+        readonly MinimapView minimap;
 
         public PlayerHealer Healer => healer;
 
@@ -97,6 +98,9 @@ namespace Dustline.UI
             bossBox.Add(bossName);
             bossBox.Add(bossBar);
             controls.Add(bossBox);
+
+            // top right next to the backpack; before the buttons, so they stay on top on very wide screens
+            minimap = MinimapView.Create(controls, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, health.transform, zones);
 
             dodgeButton = new HudButton(HudIcon.Dodge, 156f, new Color(0.36f, 0.78f, 1f), () => dodge?.RequestDodge());
             Place(dodgeButton, 330f, 30f);
@@ -261,6 +265,13 @@ namespace Dustline.UI
             {
                 grenadeButton.style.display = DisplayStyle.None;
                 flashlightButton.style.display = DisplayStyle.None;
+            }
+
+            if (minimap != null)
+            {
+                minimap.SetVisible(!Tutorial);
+                if (!Tutorial)
+                    minimap.Tick();
             }
 
             if (dodge != null)

@@ -3,6 +3,13 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., PC: Minimap im Raid-HUD
+
+- Spec `docs/superpowers/specs/2026-12-20-minimap-design.md`. Kleine Karte oben rechts links neben dem Rucksack (Valeria und Suburbs, nicht im Tutorial-Raid). Zeigt Spieler mit Blickrichtung und die Ausgänge, nie Gegner oder Beute. Ausgänge außerhalb des Ausschnitts kleben am Rand (Richtung). Antippen öffnet die ganze Karte groß mit Namen der Ausgänge, nochmal antippen schließt sie; das Spiel läuft weiter.
+- Kein zweites Kamerabild zur Laufzeit: `Dustline > Bake Minimaps` rendert jede Raid-Map einmal von oben nach `Resources/Minimap/<Szene>.png` + `.asset` (`MinimapData`). Gegner, Kisten, Beute, Spieler und Fackeln werden dabei ausgeblendet, die Szenen bleiben unverändert. **Nach Änderungen an einer Map neu backen.** Ausrichtung wie die Spielkamera (45°), nicht nach Norden. Nachts bleibt die Karte hell (UI).
+- Code: `Scripts/UI/Minimap/` (`MinimapMath`, `MinimapData`, `MinimapView`), `Editor/MinimapBaker.cs`, 3 Zeilen in `RaidHud`. Tests `MinimapMathTests` (8).
+- Geprüft im Play Mode bei 2340 x 1080 (Suburbs klein und groß, Valeria klein): kein Überlappen mit Lampen-Knopf (Abstand knapp 15 px) und Rucksack; Pfeil zeigt richtig. Die große Karte deckt die Munitionsanzeige teilweise ab. Antippen selbst nicht mit echtem Touch getestet (per Skript geöffnet). Auf 21:9-Handys (2520 x 1080) rückt der Lampen-Knopf an die Karte heran, dort prüfen.
+
 ## Stand 20.12., Mac: Wirtschaft, Phase W1 (Baustelle)
 
 - **Weitermachen mit `docs/baustelle-wirtschaft.md`**: Stand, Entscheidungen, offene Frage (Questline-Katalog gegen Wirtschaft, vor W2 klären) und der genaue Plan für W2. Kein Nahkampf, nur Schießen (Orhan). Entwurfsdaten und Generatoren in `tools/economy/`.
