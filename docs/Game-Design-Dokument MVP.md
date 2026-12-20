@@ -54,9 +54,9 @@ Der MVP braucht etwa sechs KI-Gegnertypen. Namen, Werte und Verhalten sind noch 
 | --- | --- | --- | --- |
 | 1 | Fernkampf A | Hält Abstand und schiesst aus der Deckung | Offen |
 | 2 | Fernkampf B | Schnell, schiesst in Salven | Offen |
-| 3 | Fernkampf C | Zielt auf den Spieler, weicht Nahkampf aus | Offen |
+| 3 | Fernkampf C | Zielt auf den Spieler, weicht Stürmern aus | Offen |
 | 4 | Tank | Viel Leben, langsam, drückt nach vorn | Offen |
-| 5 | Nahkampf | Stürmt auf den Spieler zu | Offen |
+| 5 | Stürmer | Stürmt auf den Spieler zu und schiesst aus kurzer Distanz (Schrotflinte) | Offen |
 | 6 | Sprengstoff | Explodiert bei Nähe, lockt Gegner an | Offen |
 
 ## Offene Fragen
@@ -64,7 +64,7 @@ Der MVP braucht etwa sechs KI-Gegnertypen. Namen, Werte und Verhalten sind noch 
 - [x] Namen und Größen der 3 Maps festlegen (siehe Entscheidungen und Map-Tabelle)
 - [ ] Namen, Verhalten und Werte der 6 Gegnertypen festlegen
 - [x] Waffenklassen festlegen (Pistole, Gewehr; Nahkampf gestrichen am 2026-12-20)
-- [ ] Skill "Nahkampf-Treffer" im Zweig Kampf ersetzen (es gibt keinen Nahkampf mehr)
+- [x] Skill "Nahkampf-Treffer" im Zweig Kampf durch "Nachladen" ersetzt (2026-12-20)
 - [ ] Konkrete Balance-Werte (Loot-Raten, Container-Kosten, Schmiede-Level) festlegen
 - [ ] Offline-Speicherstand: vorerst akzeptiert, später ggf. Server für Premium-Käufe
 - [ ] Basis: Grundstücksgröße, Preise, Bauzeiten, weitere Baumeister (siehe `docs/base-plan.md`)
@@ -75,7 +75,7 @@ Der MVP braucht etwa sechs KI-Gegnertypen. Namen, Werte und Verhalten sind noch 
 - Grundstimmung: ernst
 - Maps: Dorf Valeria (leicht), Vorstadt Tungelheim (mittel), Industriezone Tungelheim (schwer)
 - Map-Bosse: an festen Stellen auf der Map, erreichbar durch Erkundung
-- Gegnertypen: 3 Fernkampf, 1 Tank, 1 Nahkampf, 1 Sprengstoff
+- Gegnertypen: 3 Fernkampf, 1 Tank, 1 Stürmer, 1 Sprengstoff
 - Waffenklassen: Pistole, Gewehr. Kein Nahkampf für den Spieler, nur Schießen (Orhan, 2026-12-20)
 - Ausweichen: 0,6 Sekunden Bewegung, davon 0,3 Sekunden unverwundbar, 3 Sekunden Abklingzeit, keine Ausdauerkosten
 - Zielen (Orhan, 2026-12-17): manuell mit dem rechten Stick, gleichzeitig zielen und schießen, kein Auto-Zielen. Am PC Maus.
@@ -106,7 +106,7 @@ Jeder Charakter-Level gibt 1 Skillpunkt. Der MVP hat 3 Zweige mit je 4 Skills, j
 | Kampf | Schaden | Mehr Schaden pro Treffer |
 | Kampf | Feuerrate | Schneller schiessen |
 | Kampf | Zielgenauigkeit | Bessere Trefferquote |
-| Kampf | Nahkampf-Treffer | Mehr Schaden im Nahkampf |
+| Kampf | Nachladen | Schnelleres Nachladen |
 | Überleben | Lebenspunkte | Mehr maximale Lebenspunkte |
 | Überleben | Heilung | Mehr Heilung im Raid |
 | Überleben | Ausweichen | Verbessert den Ausweich-Skill |
@@ -177,7 +177,7 @@ Die Entwicklungszeit ist ein Richtwert, der sich mit dem Fortschritt verschiebt.
 ## MVP-Umfang (Zusammenfassung)
 
 - 3 Maps: Dorf Valeria, Vorstadt Tungelheim, Industriezone Tungelheim, mit Map-Bossen an festen Stellen
-- 6 Gegnertypen: 3 Fernkampf, 1 Tank, 1 Nahkampf, 1 Sprengstoff
+- 6 Gegnertypen: 3 Fernkampf, 1 Tank, 1 Stürmer, 1 Sprengstoff
 - Waffenklassen: Pistole, Gewehr (kein Nahkampf, Orhan 2026-12-20)
 - Ausweichen als Skill mit 0,6 Sekunden Bewegung, 0,3 Sekunden unverwundbar, 3 Sekunden Abklingzeit
 - 4 Gebäude mit je 5 Leveln: Waffenschmiede, Rüstungsschmiede, Container, Lager
@@ -207,7 +207,7 @@ All in-game labels use these English names. The planning text above stays in Ger
 | Lager | Storage |
 | Coins | Coins |
 | Kristalle | Crystals |
-| Nahkampf | Melee |
+| Stürmer | Rusher |
 | Pistole | Pistol |
 | Gewehr | Rifle |
 | Ausweichen | Dodge |

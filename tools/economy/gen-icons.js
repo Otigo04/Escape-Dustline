@@ -11,14 +11,14 @@ const pk = i =>
   i.cat === "Component" ? "P2" :
   i.cat === "Consumable" ? "P3" :
   i.sub === "Waffe" || i.cat === "Mod" || i.cat === "Ammo" ? "P4" :
-  i.cat === "Key" || i.cat === "Blueprint" ? "P5" :
+  i.cat === "Key" || i.cat === "Blueprint" || i.cat === "Quest" ? "P5" :
   i.cat === "Throwable" ? "P6" : "P7";
 const PK = {
   P1: ["Tauschwaren und Wertsachen", "W2", "Kommen als Erstes ins Spiel. Sie liegen im Raid überall, deshalb sind sie am wichtigsten."],
   P2: ["Komponenten", "W3", "Für die Werkbank."],
   P3: ["Essen, Medizin, Stims", "W8", "Stims haben alle dieselbe Form (dicker Autoinjektor), nur Farbe und Symbol wechseln."],
   P4: ["Schusswaffen, Mods, Munition", "W10", "Waffen wie die bisherigen Waffen-Icons, diagonal. Die vier Visiere gibt es schon (`scope_*`)."],
-  P5: ["Schlüssel, Karten, Baupläne", "W11", "Baupläne alle gleich aufgebaut: eingerollte Blaupause mit weißer Zeichnung des Items, Randfarbe nach Seltenheit."],
+  P5: ["Schlüssel, Karten, Baupläne, Questitems", "W11 und Q", "Baupläne alle gleich aufgebaut: eingerollte Blaupause mit weißer Zeichnung des Items, Randfarbe nach Seltenheit. Questitems sind Dokumente und Kisten, alle ohne Seltenheits-Leuchten, nur mit dünnem gelbem Rand als Questzeichen."],
   P6: ["Granaten, Fallen, Lärm", "W12", ""],
   P7: ["Rüstung und Rucksäcke", "W10 bis W12", "Wie die bisherigen Rüstungs-Icons."],
   P8: ["Boss-Unikate und Trophäen", "W2 und W13", "Einzigartig: dezentes rotes Leuchten am Rand, wirken wertvoll und bedrohlich."]

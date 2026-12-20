@@ -5,8 +5,8 @@ Status in den Tabellen: **neu** = neues Item, **geändert** = bestehendes Asset 
 ## Überblick
 | Kennzahl | Wert |
 | --- | --- |
-| Items gesamt | 222 |
-| davon neu | 175 |
+| Items gesamt | 240 |
+| davon neu | 193 |
 | Tauschwaren | 59 |
 | Rezepte | 88 |
 | Barter-Deals neu | 76 |
@@ -47,6 +47,7 @@ Verkaufswert = Basiswert × Kategorie-Faktor × Item-Faktor (0,5 bis 2).
 | Schlüssel & Karten (neu) | `Key` | 1 | 4× |
 | Waffenmod (neu) | `Mod` | 1.5 | 4× |
 | Bauplan (neu) | `Blueprint` | 1.2 | nicht käuflich |
+| Questitem (neu) | `Quest` | 0 | nicht käuflich |
 Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`Medical`), Haushalt (`Household`), Treibstoff (`Fuel`), Wertsache (`Valuable`), Info (`Intel`), Trophäe (`Trophy`).
 
 ## Item-Katalog
@@ -530,6 +531,47 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 | Blueprint: Mule Frame | `bp_mule_frame` | Legendary | Info | Schaltet Mule Frame frei | 1x1 | 1 | 560 | – | **neu** |
 | Blueprint: Longshot .50 | `bp_longshot` | Legendary | Info | Schaltet Longshot .50 frei | 1x1 | 1 | 580 | – | **neu** |
 
+### Questitem · Quest (18)
+| Item | id | Seltenheit | Tags | Werte | Größe | Stapel | Verkauf | Kauf | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Supply Ledger | `q_supply_ledger` | Common | – | Questitem · Valeria, Ruine | 1x1 | 1 | 0 | – | **neu** |
+| Nurse's Logbook | `q_nurse_logbook` | Common | – | Questitem · Valeria, Bauernhaus | 1x1 | 1 | 0 | – | **neu** |
+| Old Police Badge | `q_badge` | Common | – | Questitem · Valeria, Wachposten | 1x1 | 1 | 0 | – | **neu** |
+| Guard Dog Tag | `q_dog_tag` | Common | – | Questitem · Suburbs, 4 Fundorte | 1x1 | 4 | 0 | – | **neu** |
+| Sealed Crate | `q_dispatch_crate` | Common | – | Questitem · wird bei Annahme ausgegeben | 2x2 | 1 | 0 | – | **neu** |
+| Final Notice | `q_final_notice` | Common | – | Questitem · wird bei Annahme ausgegeben | 1x1 | 1 | 0 | – | **neu** |
+| Signalman's Pocket Watch | `q_pocket_watch` | Uncommon | – | Questitem · Valeria, Ruine | 1x1 | 1 | 0 | – | **neu** |
+| Smuggler's Green Book | `q_smuggler_book` | Uncommon | Info | Questitem · Valeria, Scheune (Barn Key) | 1x1 | 1 | 0 | – | **neu** |
+| Chapel Icon Crate | `q_icon_crate` | Uncommon | – | Questitem · Valeria, Kapelle (Chapel Key), schwer: -15 % Tempo | 2x2 | 1 | 0 | – | **neu** |
+| Shipping Papers | `q_shipping_papers` | Uncommon | Info | Questitem · Suburbs, Supermarkt-Büro (Office Key) | 1x1 | 1 | 0 | – | **neu** |
+| Sealed Ammo Case | `q_ammo_case` | Uncommon | – | Questitem · Suburbs, Supermarkt-Lager | 2x2 | 1 | 0 | – | **neu** |
+| Patrol Plan | `q_patrol_plan` | Uncommon | Info | Questitem · Suburbs, Supermarkt-Büro (Office Key) | 1x1 | 1 | 0 | – | **neu** |
+| Captain's IOU | `q_captain_iou` | Rare | Info | Questitem · Suburbs, Sunset Heights (Villa Safe Code) | 1x1 | 1 | 0 | – | **neu** |
+| Cooler Box | `q_cooler_box` | Rare | Medizin | Questitem · Suburbs, Kühlschrank, verdirbt 4 min nach dem Aufheben | 2x2 | 1 | 0 | – | **neu** |
+| Foreman's Dispatch | `q_foreman_dispatch` | Rare | Info | Questitem · je ein Fund pro Map (3 Stück) | 1x1 | 3 | 0 | – | **neu** |
+| Red Notebook | `q_red_notebook` | Epic | Info | Questitem · Suburbs, Sunset Heights, Villa | 1x1 | 1 | 0 | – | **neu** |
+| Medical Reserve Case | `q_medical_reserve` | Epic | Medizin | Questitem · Suburbs, Sunset Heights, Villa | 2x1 | 1 | 0 | – | **neu** |
+| Ledger of Stolen Goods | `q_stolen_list` | Epic | Info | Questitem · Industrial, Foreman-Büro (Smelter Vault Keycard) | 1x1 | 1 | 0 | – | **neu** |
+
+- *Supply Ledger:* „A tradesman's book with a dozen crates marked in pencil.“
+- *Nurse's Logbook:* „Nine names on the last page. Someone circled them twice.“
+- *Old Police Badge:* „Scratched, bent, still polished on the inside.“
+- *Guard Dog Tag:* „A stamped tag on a bootlace. Somebody's mother wants it back.“
+- *Sealed Crate:* „Nailed shut. The trader says do not ask.“
+- *Final Notice:* „A letter in block capitals. It ends with a date.“
+- *Signalman's Pocket Watch:* „Stopped at ten past four. The chain is wound round the lid.“
+- *Smuggler's Green Book:* „Names, weights, debts. Half of them are crossed out.“
+- *Chapel Icon Crate:* „Painted saints in straw. Heavier than it looks.“
+- *Shipping Papers:* „Crates of rifles, serial numbers from 4400 up.“
+- *Sealed Ammo Case:* „Lot 77. The best batch the dealer ever had.“
+- *Patrol Plan:* „Who walks where, and when they change shifts.“
+- *Captain's IOU:* „Eight hundred guns, one signature, no payment.“
+- *Cooler Box:* „Samples on ice. The ice does not last.“
+- *Foreman's Dispatch:* „Orders signed with a rivet-head stamp. Same hand every time.“
+- *Red Notebook:* „Every name the Captain ever owed. The last page says Smelter.“
+- *Medical Reserve Case:* „A locked case with a red cross, kept like a treasure.“
+- *Ledger of Stolen Goods:* „Everything the raiders took from the camp, and who bought it.“
+
 ## Werkbank und Schmieden
 Neues Gebäude Workbench (entschieden; Vorschlag 100 Münzen, 5 Level). „Raus / rein“ = Verkaufswert des Ergebnisses gegen Zutaten plus Gebühr, raus ist nie größer.
 
@@ -878,5 +920,5 @@ Nur auf Waffen und Rüstung aus Raids. Chance: Common 0 %, Uncommon 15 %, Rare 2
 | 2 | Jeder Barter-Deal liegt im erlaubten Band (ohne ersetzte) | 80 / 80 |
 | 3 | Kein Rezept bringt beim Verkauf mehr als Zutaten plus Gebühr | 88 / 88 |
 | 4 | Zerlegen einer Tauschware gibt 40 bis 60 % | 19 / 19 |
-| 5 | Mittlerer Verkaufswert steigt je Kategorie mit der Seltenheit | 11 / 11 |
+| 5 | Mittlerer Verkaufswert steigt je Kategorie mit der Seltenheit | 12 / 12 |
 | 6 | Jede id existiert im Katalog | 703 / 703 |

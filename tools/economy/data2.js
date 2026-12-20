@@ -7,11 +7,14 @@
     const A = (st, d) => ({ sub: "Rüstung", st, d });
   const P = (st, d) => ({ sub: "Rucksack", st, d });
   const X = (st, d, sub) => ({ st, d, sub });
+  const Q = (st, d) => ({ st, d, sub: "Quest" });
 
   Object.assign(E.categories, {
     Key: { de: "Schlüssel & Karten", K: 1, markup: 4, isNew: true },
     Mod: { de: "Waffenmod", K: 1.5, markup: 4, isNew: true },
-    Blueprint: { de: "Bauplan", K: 1.2, markup: 0, isNew: true }
+    Blueprint: { de: "Bauplan", K: 1.2, markup: 0, isNew: true },
+    // Quest items (docs/questline-masterplan.md): no price, not for sale, gone after the hand-in. K 0 = outside the value formula.
+    Quest: { de: "Questitem", K: 0, markup: 0, isNew: true }
   });
 
   // stats for existing items (from the asset tables in the docs)
@@ -184,7 +187,28 @@
     // ---- More components ----
     I("optic_lens", "Optic Lens", "Component", 2, [], "1x1", 5, 58, 0, X("", "Ground glass, salvaged clarity.")),
     I("charge_coil", "Charge Coil", "Component", 2, ["Electric"], "1x1", 5, 60, 0, X("", "Copper, acid and a spark.")),
-    I("composite_plate", "Composite Plate", "Component", 3, [], "1x1", 5, 180, 0, X("", "Lighter than steel, meaner than steel."))
+    I("composite_plate", "Composite Plate", "Component", 3, [], "1x1", 5, 180, 0, X("", "Lighter than steel, meaner than steel.")),
+
+    // ---- Quest items: only what the traders' story quests really need (everything else uses catalog items) ----
+    // Price 0: cannot be sold, bought or dismantled; handed in once, then gone. Where they lie: docs/questline-masterplan.md, 5.2.
+    I("q_supply_ledger", "Supply Ledger", "Quest", 0, [], "1x1", 1, 0, 0, Q("Questitem · Valeria, Ruine", "A tradesman's book with a dozen crates marked in pencil.")),
+    I("q_nurse_logbook", "Nurse's Logbook", "Quest", 0, [], "1x1", 1, 0, 0, Q("Questitem · Valeria, Bauernhaus", "Nine names on the last page. Someone circled them twice.")),
+    I("q_badge", "Old Police Badge", "Quest", 0, [], "1x1", 1, 0, 0, Q("Questitem · Valeria, Wachposten", "Scratched, bent, still polished on the inside.")),
+    I("q_dog_tag", "Guard Dog Tag", "Quest", 0, [], "1x1", 4, 0, 0, Q("Questitem · Suburbs, 4 Fundorte", "A stamped tag on a bootlace. Somebody's mother wants it back.")),
+    I("q_pocket_watch", "Signalman's Pocket Watch", "Quest", 1, [], "1x1", 1, 0, 0, Q("Questitem · Valeria, Ruine", "Stopped at ten past four. The chain is wound round the lid.")),
+    I("q_smuggler_book", "Smuggler's Green Book", "Quest", 1, ["Intel"], "1x1", 1, 0, 0, Q("Questitem · Valeria, Scheune (Barn Key)", "Names, weights, debts. Half of them are crossed out.")),
+    I("q_icon_crate", "Chapel Icon Crate", "Quest", 1, [], "2x2", 1, 0, 0, Q("Questitem · Valeria, Kapelle (Chapel Key), schwer: -15 % Tempo", "Painted saints in straw. Heavier than it looks.")),
+    I("q_dispatch_crate", "Sealed Crate", "Quest", 0, [], "2x2", 1, 0, 0, Q("Questitem · wird bei Annahme ausgegeben", "Nailed shut. The trader says do not ask.")),
+    I("q_shipping_papers", "Shipping Papers", "Quest", 1, ["Intel"], "1x1", 1, 0, 0, Q("Questitem · Suburbs, Supermarkt-Büro (Office Key)", "Crates of rifles, serial numbers from 4400 up.")),
+    I("q_ammo_case", "Sealed Ammo Case", "Quest", 1, [], "2x2", 1, 0, 0, Q("Questitem · Suburbs, Supermarkt-Lager", "Lot 77. The best batch the dealer ever had.")),
+    I("q_final_notice", "Final Notice", "Quest", 0, [], "1x1", 1, 0, 0, Q("Questitem · wird bei Annahme ausgegeben", "A letter in block capitals. It ends with a date.")),
+    I("q_captain_iou", "Captain's IOU", "Quest", 2, ["Intel"], "1x1", 1, 0, 0, Q("Questitem · Suburbs, Sunset Heights (Villa Safe Code)", "Eight hundred guns, one signature, no payment.")),
+    I("q_red_notebook", "Red Notebook", "Quest", 3, ["Intel"], "1x1", 1, 0, 0, Q("Questitem · Suburbs, Sunset Heights, Villa", "Every name the Captain ever owed. The last page says Smelter.")),
+    I("q_patrol_plan", "Patrol Plan", "Quest", 1, ["Intel"], "1x1", 1, 0, 0, Q("Questitem · Suburbs, Supermarkt-Büro (Office Key)", "Who walks where, and when they change shifts.")),
+    I("q_cooler_box", "Cooler Box", "Quest", 2, ["Medical"], "2x2", 1, 0, 0, Q("Questitem · Suburbs, Kühlschrank, verdirbt 4 min nach dem Aufheben", "Samples on ice. The ice does not last.")),
+    I("q_medical_reserve", "Medical Reserve Case", "Quest", 3, ["Medical"], "2x1", 1, 0, 0, Q("Questitem · Suburbs, Sunset Heights, Villa", "A locked case with a red cross, kept like a treasure.")),
+    I("q_foreman_dispatch", "Foreman's Dispatch", "Quest", 2, ["Intel"], "1x1", 3, 0, 0, Q("Questitem · je ein Fund pro Map (3 Stück)", "Orders signed with a rivet-head stamp. Same hand every time.")),
+    I("q_stolen_list", "Ledger of Stolen Goods", "Quest", 3, ["Intel"], "1x1", 1, 0, 0, Q("Questitem · Industrial, Foreman-Büro (Smelter Vault Keycard)", "Everything the raiders took from the camp, and who bought it."))
   );
 
   const R = (out, n, st, lvl, inp, coins, min, bp) => ({ out, n, st, lvl, in: inp, coins, min, bp });

@@ -1,1669 +1,944 @@
-# Questline-Masterplan: Sperrzone Kaltenbruch
+# Questline-Masterplan: Dustline
 
-Dec 20, 2026 · @Orhan
+Stand 2026-12-20 · Orhan · überarbeitet nach der Entscheidung „Wirtschaft gilt, Questline wird eingepasst“ (Optionen a und c)
 
-## 1. Überblick & Konventionen
+Dieser Plan beschreibt die Händler-Questlines, die Hauptstory und die wiederholbaren Aufträge für Escape Dustline. Er baut auf dem Spiel auf, wie es ist: Camp, die vier Händler, die drei Maps, die drei Bosse, Coins und Kristalle. Der erste Entwurf (Welt „Kaltenbruch“, sechs andere Händler, Kron und Dollar) ist ersetzt. Alle Dialoge sind deutsche Entwürfe; im Spiel stehen die Texte englisch (Konvention aus `docs/hub-plan.md`).
 
-Die Questline umfasst **6 Händler, 8 Zonen, 128 feste Quests (103 bei Händlern, 19 Story in 5 Akten, 6 geheim)** plus wiederholbare Aufträge und ein Endgame. Jede Quest, jedes Item und jeder Dialog hat eine feste ID, damit neue Inhalte ohne Umbau eingehängt werden können.
+## Abgleich mit der Wirtschaft
+
+Entscheidung von Orhan (2026-12-20): Die Wirtschaft aus `docs/superpowers/specs/2026-12-20-economy-design.md` und `docs/wirtschaft-katalog.md` ist verbindlich (Option a), dazu wird die Questline eingepasst (Option c). Was in der Wirtschaft schon steht, wird benutzt. Was fehlt und die Quests wirklich brauchen, wird hinzugefügt. Es wird nichts Neues erfunden, was nicht aus dem Spiel oder dem alten Plan kommt.
+
+### Währung
+
+| Alt | Neu | Regel |
+| --- | --- | --- |
+| ₭ Kron (Hauptwährung) | **Coins** | Beträge nicht umgerechnet, sondern nach Kapitelband gesetzt (14.1). Ein Preis wie 400.000 ₭ passt nicht zu einem Verbandspäckchen für 12 Coins. |
+| $ Dollar | entfällt | Wolhas Dollar-Geschäfte laufen in Coins. |
+| Graumarken | **Kristalle** | 1 Graumarke = 2 Kristalle, nur an Kapitel-Finalen, Bossen und Enden. Kristalle gibt es nur einmalig und gedeckelt (14.1). |
+| Händlerumsatz (400.000 ₭ …) | Rang-Kosten in Coins | Die Kosten stehen in `TraderContentBuilder.cs` (zum Beispiel Weapon Dealer 400 / 1200 / 3000 / 8000). |
+| Ruf (REP, LL1 bis LL4) | **Händler-Rang 1 bis 4 (Weapon Dealer 5)** | Der Rang kommt aus den Rang-Quests der Händler (`TraderRanks.cs`), nicht aus Ruf. Rabatt und Verkaufsbonus je Rang stehen in der Spec (8.2). |
+| XP in Zehntausenden | Spiel-XP | `PlayerProfile.XpForLevel`: Level 1 zu 2 kostet 600 XP, Level 10 zu 11 etwa 21.300. Hier als Stufen S 150 / M 400 / L 900 / XL 2000 / Boss 4000. |
+
+Preisregeln für Belohnungen: Eine Abgabe-Quest zahlt Coins plus Itemwert (Verkaufswert laut Katalog) höchstens das 1,5-Fache des Abgabewerts. Sonst druckt die Quest Geld und bricht Invariante 3 der Spec. Fund-Quests (ein Questitem bergen) haben keinen Abgabewert und zahlen nach dem Kapitelband.
+
+### Die sechs alten Händler auf die vier Händler im Spiel
+
+Die Namen im Spiel bleiben (Quartermaster, Weapon Dealer, Armor Dealer, Scrap Dealer). Von den alten Figuren kommen Vorgeschichte, Stimme, Geheimnis und Quests, nicht die Eigennamen.
+
+| Alter Händler | Wird | Übernommen | Entfällt oder wartet |
+| --- | --- | --- | --- |
+| Konrad „Der Brauer“ Hagel (Waffen, Munition, Mods) | **Weapon Dealer** | brummige Stimme, Waffenlager-Vergangenheit, Geheimnis „hat die Raider mitbewaffnet“, Gegenspieler Block Captain, Quest-Bogen | Bier-Brennerei und Bier-Craft (Versteck-Module gibt es nicht) |
+| Schwester Ilka Morand (Medizin, Proviant) | **Quartermaster** | ruhige, genaue Stimme, Schuld an den neun zurückgelassenen Patienten, Medizin-Quests | Gegenmittel, Kontamination, Hebamme, Strahlung |
+| Kommandant Elias Rask (Rüstung Klasse 5 bis 6, Elite-Ausrüstung) | **Armor Dealer** | knappe Militär-Stimme, ehemaliger Polizeichef, Plan „das Tor von Sunset Heights fällt“, Gegenspieler Block Captain | Damm und Flutentscheidung, Wache als Fraktion |
+| Mütterchen Wolha (Tauschhandel, Raritäten) | **Scrap Dealer** | Sprichwörter, „Kindchen“, harte Verhandlerin, Schmugglerrouten, Schwarzmarkt-Kapitel | Enkel-Zwillinge, Graumarken-Währung |
+| „Zeiger“ (Elektronik, Intel, Optiken, Schlüssel) | **später freischaltbar** (nicht jetzt) | seine Elektrik-Quests laufen vorläufig im Kapitel 3 des Scrap Dealers („Wire and Sparks“, Rang 3 passt zu seinem Elektronik-Sortiment) | eigener Händler mit Schlüsseln, Stash-Karten, Mods und Intel: Abschnitt 3.4 |
+| Förster Matthis Brandt (Jagd, Fallen) | **später freischaltbar** (nicht jetzt) | Abschnitt 3.4 | alles bis dahin |
+
+Die beiden späteren Händler sind nur vorgemerkt. Es gibt dafür kein Gebäude, keinen Stand und keinen Platz in den Zahlen unten.
+
+### Items
+
+| Alt | Neu |
+| --- | --- |
+| Tauschwaren `IT-BAR-xxx`, Wertsachen `IT-VAL-xxx`, Medizin `IT-MED-xxx`, Elektronik `IT-TEC-xxx`, Dokumente `IT-DOC-xxx`, Schlüssel `KEY-Zxx-xx`, Ausrüstung und Werkzeug | **IDs aus dem Katalog** (`cigarettes`, `circuit_board`, `valeria_barn_key`, `bp_suppressor` …), Zuordnung in 5.1 |
+| Questitems `IT-QST-xxx` (51 Stück) | **18 neue Questitems** in der Kategorie `Quest` (`q_…`, 5.2). Sie stehen jetzt in `tools/economy/data2.js`, im Katalog und in der Icon-Liste. Der Rest entfällt oder nutzt Katalog-Items. |
+| Waffen und Munition der alten Welt | Waffen, Munition und Mods aus dem Katalog (zum Beispiel Habicht = Blueprint: Longshot .50, Valks Sturmgewehr = Captain's Burst Rifle) |
+
+### Entfernt
+
+- **PvP und Konkurrenz um Questitems:** Fraktion „Andere Berger“, `shared_spawn`, Wettlauf um Fundstücke. Das Spiel ist offline PvE (GDD).
+- **Nahkampf:** `cond.weapon=melee`, Nahkampf-Gegner als Quest-Ziel („Die Grauen: Nahkampf“), alle Nahkampf-Items. Es gibt nur Schießen (Orhan, 2026-12-20).
+- **Blutung, Schmerz, Vergiftung:** `cond.status=bleeding/pain`, Atropin, Wundklammer-Set, Giftpfeile der Hebamme, Strahlung, Gasfilter. Weder GDD noch Wirtschaft sehen diese Zustände vor. Sie stehen in der Später-Liste (Abschnitt 15).
+- **Server-Dinge:** Saison, Community-Abstimmung für das Ende, Prestige-Reset, serverweite Flags. Das Spiel läuft offline, ein Ende wird pro Spielstand gewählt.
+- **Alte Maps und ihre Welt:** Velmor-Chemiewerk, Staudamm, Klinikum, Moorwald, Bunker, Prototyp K-7, ORDNA, Graufalter. Ersatz: Valeria, Suburbs, Industrial (Abschnitt 2).
+- **Neue Figuren:** Dr. Sieg, Pater Anselm, Lotte, Echo-3, Kalle Ruß, die Zwillinge Hartung, die Hebamme und Oberst Valk als eigene NPCs kommen nicht vor. Ihre Rollen übernehmen vorhandene Figuren (Mara, die drei Bosse) oder sie fallen weg.
+
+### Was an der Wirtschaft hängt
+
+- Quest-Belohnungen und Abgaben nutzen nur Katalog-Items und die Preise aus der Spec. Kein Quest-Item hat einen Preis.
+- Blaupausen aus dem Katalog (`bp_…`) sind die Belohnungen für Kapitel-Finale. Alle 9 sind verteilt (Abschnitt 5.3).
+- Die Rang-Quests der Händler bleiben, wie sie in `TraderContentBuilder.cs` stehen. Die Story-Quests aus diesem Plan sind **zusätzliche Aufträge**: Sie öffnen mit dem Rang ihres Kapitels, sind freiwillig und blockieren keinen Rang.
+
+## 1. Überblick und Konventionen
+
+Der Plan umfasst **4 Händler mit 73 Story-Quests in 17 Kapiteln, 14 Hauptstory-Quests in 5 Akten, 3 Geheimquests**, dazu wiederholbare Aufträge und ein Endgame. Jede Quest, jedes Item und jeder Dialog hat eine feste ID, damit neue Inhalte ohne Umbau dazukommen.
 
 ### 1.1 Designziele
 
-- **Extraction-Gefühl:** Questitems müssen gefunden, *überlebt* und rausgebracht werden. Tod = Item weg (außer markiert als `quest_protected`).
-- **Zwei Sorten Arbeit:** Fetch/Hand-in (Items abgeben) und Aktion vor Ort (markieren, platzieren, eliminieren, erkunden).
-- **Händler als Menschen:** Jeder Händler hat Motiv, Geheimnis und Gegenspieler. Dialoge verraten nach und nach die Hauptstory.
-- **Entscheidungen mit Gewicht:** Ab Akt III schließen sich einige Quests gegenseitig aus (Fraktionswahl).
-- **Modular:** Neue Händler, Kapitel oder Items = neue Datei/Abschnitt mit eigenem Präfix, keine Änderung an bestehenden IDs.
+- **Extraction-Gefühl:** Questitems müssen gefunden, *überlebt* und rausgebracht werden. Tod mit dem Item = das Item geht verloren wie alles im Raid-Inventar, liegt aber beim nächsten Raid wieder am Fundort (kein Questitem geht dauerhaft verloren).
+- **Zwei Sorten Arbeit:** Abgeben (Items aus dem Lager) und Handeln vor Ort (finden, ablegen, besuchen, besiegen).
+- **Händler als Menschen:** Jeder Händler hat Motiv, Geheimnis und Gegenspieler. Die Dialoge verraten nach und nach, wie Camp, Raider und die drei Bosse zusammenhängen.
+- **Entscheidungen ohne Sackgasse:** Es gibt Wahlen mit Folgen für Text, Belohnung und Ende, aber nie eine, die Fortschritt sperrt.
+- **Modular:** Neue Händler, Kapitel oder Items sind neue Abschnitte mit eigenem Kürzel, ohne Änderung an bestehenden IDs.
 
 ### 1.2 ID-Schema
 
 | Objekt | Schema | Beispiel |
 | --- | --- | --- |
-| Händler | `TR-<KÜRZEL>` | `TR-BRA` (Brauer) |
-| Zone/Map | `Z<NN>` | `Z02` Velmor-Chemiewerk |
-| Quest | `Q-<KÜRZEL>-<KAPITEL>-<NR>` | `Q-BRA-02-04` |
+| Händler | Stock-ID aus dem Spiel, Kürzel `QM`, `WD`, `AD`, `SD` (später `ZEI`, `FOR`) | `weapon_dealer`, `WD` |
+| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `industrial` |
+| Quest | `Q-<KÜRZEL>-<KAPITEL>-<NR>` | `Q-WD-02-02` |
 | Hauptstory-Quest | `Q-MAIN-<AKT>-<NR>` | `Q-MAIN-3-02` |
-| Wiederholbare Quest | `R-<KÜRZEL>-<NR>` | `R-ILK-03` |
-| Item | `IT-<KATEGORIE>-<NR>` | `IT-QST-017` |
-| Schlüssel | `KEY-<ZONE>-<NR>` | `KEY-Z04-03` |
-| Dialog | `DLG-<QUEST-ID>-<PHASE>` | `DLG-Q-BRA-02-04-OFFER` |
-| Flag/Weltzustand | `FLAG_<NAME>` | `FLAG_DAMM_GEFLUTET` |
+| Wiederholbare Quest | `R-<KÜRZEL>-<NR>`, `R-WEEK-<NR>` | `R-QM-01` |
+| Geheimquest | `Q-SEC-<NR>` | `Q-SEC-01` |
+| Item | ID aus dem Katalog (`snake_case`); Questitems `q_…` | `cigarettes`, `q_captain_iou` |
+| Dialog | `DLG-<QUEST-ID>-<PHASE>` | `DLG-Q-WD-02-02-OFFER` |
+| Flag | `FLAG_<NAME>` | `FLAG_AD_TOR_LAUT` |
+| Event | `EV-<NR>` | `EV-01` |
 
-**Dialogphasen:** `OFFER` (Angebot), `ACCEPT`, `DECLINE`, `PROGRESS` (Zwischenstand), `TURNIN` (Abgabe), `FAIL`, `AFTER` (Nachgespräch, optional).
+Dialogphasen: `OFFER` (Angebot), `ACCEPT`, `DECLINE`, `PROGRESS` (Zwischenstand), `TURNIN` (Abgabe), `FAIL`, `AFTER` (Nachgespräch, optional).
 
-### 1.3 Itemkategorien
+### 1.3 Item-Kategorien
 
-`QST` Questitem (nur Quest) · `VAL` Wertsache · `MED` Medizin · `TEC` Elektronik · `BAR` Tauschware · `DOC` Dokument/Intel · `KEY` Schlüssel · `GEA` Ausrüstung · `WPN` Waffe · `MOD` Waffenmod · `AMM` Munition · `PRV` Proviant · `TOL` Werkzeug.
+Es gelten die Kategorien der Wirtschaft: Verbrauchsgut, Rohstoff, Wertsache, Ausrüstung, Munition, Wurfwaffe, Tauschware, Komponente, Schlüssel und Karten, Waffenmod, Bauplan und neu **Questitem** (`Quest`, nicht käuflich, nicht verkäuflich, nicht zerlegbar).
 
 ### 1.4 Wie dieses Dokument erweitert wird
 
-1. Neuer Händler → neuer Abschnitt nach Kapitel 9, Kürzel in Tabelle 3.1 eintragen.
-2. Neues Kapitel eines Händlers → Unterabschnitt `X.N` anhängen, Quests mit nächster freier Kapitelnummer.
-3. Neue Items → ans Ende der passenden Tabelle in Kapitel 5, nächste freie Nummer, nie Nummern wiederverwenden.
-4. Jede Quest folgt dem Template aus Kapitel 13.
-5. Gelöschte Inhalte werden als `DEPRECATED` markiert, nicht entfernt (Savegames referenzieren IDs).
+1. Neuer Händler → neuer Abschnitt hinter Kapitel 9, Kürzel in Tabelle 3.1 eintragen. Die späteren Händler (3.4) haben ihre Kürzel schon.
+2. Neues Kapitel eines Händlers → Unterabschnitt anhängen, nächste freie Kapitelnummer.
+3. Neues Item → zuerst im Katalog suchen. Nur wenn nichts passt: `tools/economy/data2.js` (Kategorie `Quest`), `node tools/economy/validate.js`, dann die Generatoren.
+4. Jede Quest folgt dem Muster aus Kapitel 13.
+5. Gestrichene Inhalte werden als `DEPRECATED` markiert, nicht gelöscht (Spielstände verweisen auf IDs).
 
-## 2. Welt & Zonen
+## 2. Welt und Zonen
 
-Kaltenbruch ist ein abgeriegelter Landkreis in Mitteleuropa, 14 Monate nach dem **Velmor-Zwischenfall**: Im Chemiewerk Velmor entwich ein experimenteller Kampfstoff (Projektname *GRAUFALTER*). Die Regierung zog sich zurück, private Sicherheitsfirmen kamen. Die Spieler sind „Berger“ – Plünderer, die im Auftrag von Händlern in die Zone gehen und wieder raus.
+### 2.1 Die Welt
 
-### 2.1 Fraktionen in der Zone
+Die **Dustline** ist die staubige Grenzzone zwischen den verlassenen Ortschaften Valeria und Tungelheim. Raider-Banden halten die Gegend. Wer hier strandet, sammelt sich im **Camp**, das Mara (die Älteste) zusammenhält: Dein Truck ist hin, die Raider haben dem Camp fast alles genommen, und es wird Stück für Stück neu aufgebaut. Das ist der Stand aus dem Spiel (Mara per Funk im Tutorial, `HubGuide`, Camp-Führung).
+
+Die Spieler sind namenlose Läufer: Sie gehen im Auftrag der Händler hinaus, holen, was das Camp braucht, und kommen über die Extraktion zurück.
+
+### 2.2 Fraktionen
 
 | Fraktion | Wer | Verhalten | Rolle in Quests |
 | --- | --- | --- | --- |
-| **ORDNA Security** | Private Militärfirma, im Auftrag des Velmor-Konzerns | Gut ausgerüstet, patrouilliert, schießt auf Sicht | Hauptgegner, hält Labore und Damm |
-| **Die Grauen** | Ehemalige Werksarbeiter, teils kontaminiert | Territorial, Fallen, Nahkampf | Feinde, später verhandelbar (Akt IV) |
-| **Kaltenbrucher Wache** | Bürgermiliz der letzten Einwohner | Neutral, wird bei Beschuss feindlich | Questgeber-Unterstützung, Fraktionswahl |
-| **Plünderer (Scavs-ähnlich)** | Lokale Banden | Schwach, zahlreich | Füllmaterial, Eliminierungsziele |
-| **Andere Berger (PvP)** | Spieler | – | Konkurrenz um Questitems |
+| **Camp** | Mara und die Händler | friedlich, auf Läufer angewiesen | Questgeber, Ziel der Lieferungen |
+| **Raider** | Scavenger, Raider (MP, Salven), Tank, Sprengstoff, Elite-Raider | feindlich, Lärm lockt sie an, Routinen am Lagerfeuer und auf Wache | Ziele der Eliminieren-Quests |
+| **Die drei Bosse** | Scrap Warlord, Block Captain, The Foreman | feste Plätze, mindestens Loot-Stufe Epic | Meilensteine der Story |
 
-### 2.2 Zonen
+Mehr Fraktionen gibt es nicht. Die alten Gruppen (Graue, Wache, ORDNA) fallen weg oder stehen in Abschnitt 15.
 
-| ID | Zone | Größe | Schwierigkeit | Besonderheit | Freischaltung |
-| --- | --- | --- | --- | --- | --- |
-| Z01 | **Altstadt Kaltenbruch** | mittel | ★☆☆ | Marktplatz, Rathaus, Apotheke, Kirche St. Veit | Start |
-| Z02 | **Velmor-Chemiewerk** | groß | ★★★ | Labortrakt B, Kontaminationszonen (Gasmaske nötig) | Spielerlevel 15 |
-| Z03 | **Güterbahnhof Nord** | groß | ★★☆ | Stellwerk, Waggon-Labyrinth, Zollamt | Start |
-| Z04 | **Klinikum St. Aurel** | mittel | ★★☆ | Mehrstöckig, Keller-Leichenhalle, Isolierstation | Spielerlevel 8 |
-| Z05 | **Moorwald Grimmach** | sehr groß | ★★☆ | Nebel, Jägerstände, Schmugglerhütten | Spielerlevel 5 |
-| Z06 | **Staudamm Eisental** | mittel | ★★★ | Turbinenhalle, ORDNA-Basis, flutbar | Quest `Q-RAS-01-05` |
-| Z07 | **Funkstation Hohe Warte** | klein | ★★★ | Bergspitze, Schneesturm-Wetter, Scharfschützen | Quest `Q-ZEI-03-02` |
-| Z08 | **Bunker Kellerfalter** | klein | ★★★★ | Endgame-Raid, 3 Ebenen, Boss | Quest `Q-MAIN-5-01` |
+### 2.3 Maps und Orte
 
-### 2.3 Bosse
+Quests benutzen nur Orte, die es in den Map-Specs gibt.
 
-| Boss | Zone | Gefolge | Signature-Loot |
-| --- | --- | --- | --- |
-| **Oberst Valk** (ORDNA-Kommandant) | Z06 Staudamm | 4 Elitesoldaten | `IT-QST-061` Valks Befehlstablet, Valks Sturmgewehr |
-| **Der Pfarrer** (Anführer der Grauen) | Z02 Chemiewerk | 6 Graue mit Molotows | `IT-QST-044` Rosenkranz mit Mikrofilm |
-| **Zwillinge Hartung** | Z03 Bahnhof | 2 Brüder, Schrotflinten | `KEY-Z03-09` Zollkammer-Schlüssel |
-| **Die Hebamme** | Z04 Klinikum | Allein, Giftpfeile, Tarnung | `IT-MED-030` Serum „Nachtschatten“ |
-| **Prototyp K-7** (Endboss) | Z08 Bunker | Automaten-Geschütze | `IT-QST-090` Graufalter-Kern |
-
-### 2.4 Weltzustands-Flags
-
-Quests können die Welt dauerhaft verändern. Flags gelten pro Spieler (Instanz-Phasing) oder pro Wipe/Saison (globale Events).
-
-| Flag | Ausgelöst durch | Wirkung |
-| --- | --- | --- |
-| `FLAG_DAMM_GEFLUTET` | `Q-RAS-04-03` (Option A) | Z06 Turbinenhalle unter Wasser, neue Tauch-Route, ORDNA-Basis verlassen |
-| `FLAG_FUNK_AKTIV` | `Q-ZEI-03-05` | Funkgeräte zeigen Airdrop-Positionen, Hohe Warte besetzt |
-| `FLAG_GRAUE_FRIEDEN` | `Q-MAIN-4-03` (Option B) | Graue in Z02 neutral, neuer Händler-Stand im Werk |
-| `FLAG_KLINIK_SAUBER` | `Q-ILK-04-04` | Isolierstation Z04 ohne Gas, aber ORDNA-Patrouille |
-| `FLAG_WACHE_VERRATEN` | `Q-WOL-04-02` | Wache in Z01 feindlich, Wolha-Preise -15 % |
-
-## 3. Händler & NPCs
-
-Sechs Händler geben Quests; jeder hat 4 Loyalitätsstufen (LL1–LL4), ein eigenes Sortiment und ein Geheimnis, das seine Questline aufdeckt.
-
-### 3.1 Händlerübersicht
-
-| Kürzel | Name | Standort | Sortiment | Freischaltung |
+| ID | Map | Schwierigkeit | Orte, die Quests brauchen | Stand |
 | --- | --- | --- | --- | --- |
-| `TR-BRA` | **Konrad „Der Brauer“ Hagel** | Brauereikeller, Versteck | Waffen, Munition, Mods | Start |
-| `TR-ILK` | **Schwester Ilka Morand** | Feldlazarett in der Turnhalle | Medizin, Stimulanzien, Proviant | Start |
-| `TR-ZEI` | **„Zeiger“** (echter Name unbekannt) | Funkbude im Wasserturm | Elektronik, Intel, Optiken, Schlüssel | Start |
-| `TR-WOL` | **Mütterchen Wolha** | Bauwagen am Bahndamm | Tauschhandel, Rüstung, Raritäten | `Q-BRA-01-03` |
-| `TR-RAS` | **Kommandant Elias Rask** | Bunkerstellung der Wache | Elite-Ausrüstung, Rüstung Kl. 5–6 | Spielerlevel 12 + `Q-ILK-02-01` |
-| `TR-FOR` | **Förster Matthis Brandt** | Jagdhütte im Moorwald | Jagdwaffen, Fallen, Survival | Quest `Q-ZEI-01-05` (Funksignal) |
+| `valeria` | Valeria Village | leicht | Ruine, alter Wachposten, Bauernhaus, Scheune, Kapelle, Waldrand, Absturzstelle deines Trucks (aus dem Tutorial, Lage offen) | spielbar |
+| `suburbs` | Tungelheim Suburbs | mittel | Ortseingang mit Tankstelle, Altdorf (Linden Allee, Kirche, Kneipe, Bäckerei), Stadtpark, Supermarkt (Büro, Lager, Kühlschrank), Grundschule mit Turnhalle, Apotheke, Sunset Heights (Villen, Tor, Pool, Boss), Ausgänge Bus Hall, Drain Outlet, Rail Crossing | spielbar |
+| `industrial` | Tungelheim Industrial Zone | schwer | Werktor, Lagerhallen, Rail Yard, Kraftwerk, Raffinerie, Fabrikhalle, Schrottplatz, Schmelze mit Foreman-Büro und Tresor | geplant, „Coming soon“ |
+
+Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Die Maps haben nach GDD keine Level-Sperre, deshalb gibt es keinen `UNLOCK_ZONE`.
+
+### 2.4 Bosse
+
+| Boss | Map | Gefolge | Beute (Wirtschaft) | Rolle im Plan |
+| --- | --- | --- | --- | --- |
+| **Scrap Warlord** (ca. 520 LP, Salven, Granaten) | Valeria | 2 Raider | Warlord's Crown (erster Sieg sicher, danach 25 %), Warlord's Scattergun und Moonshine (5 %) | Akt II, Scrap Dealer, Armor Dealer |
+| **Block Captain** (ca. 650 LP, Sturmgewehr in 3er-Salven, Granaten) | Suburbs, Sunset Heights | 2 Raider | Captain's Signet, Captain's Burst Rifle (5 %) | Akt III, Gegenspieler von Weapon Dealer, Quartermaster und Armor Dealer |
+| **The Foreman** (Phasen, ruft Verstärkung, Ofen als Gefahrenzone) | Industrial, Schmelze | Elite-Raider | Foreman's Master Key, Rivet Cannon und Welding Mask (5 %) | Akt IV, Weapon Dealer Kapitel 5 |
+
+### 2.5 Weltzustands-Flags
+
+Flags gelten pro Spielstand. Sie ändern Dialoge, Belohnungen und das Ende, nie den Zugang.
+
+| Flag | Gesetzt durch | Wirkung |
+| --- | --- | --- |
+| `FLAG_QM_VERGEBEN` / `FLAG_QM_ARMOR_INFORMIERT` / `FLAG_QM_SCHWEIGEN` | `Q-QM-03-04` | Dialog des Quartermasters in `Q-QM-04-04` |
+| `FLAG_WD_BEICHTE` / `FLAG_WD_GEHEIM` | `Q-WD-03-05` | Dialog des Armor Dealers, kleine Belohnung |
+| `FLAG_AD_TOR_LAUT` / `FLAG_AD_TOR_LEISE` | `Q-AD-04-03` | Sunset-Heights-Tor gesprengt oder geöffnet (Text und Belohnung) |
+| `FLAG_SD_LISTE_CAMP` / `FLAG_SD_LISTE_BEHALTEN` | `Q-SD-04-03` | Dialog der Scrap-Dealer-Enden, Maras Reaktion |
+| `FLAG_END_QM` / `_WD` / `_AD` / `_SD` | `Q-MAIN-5-02` | gewähltes Ende (10.6) |
+
+## 3. Händler und NPCs
+
+Vier Händler geben Quests. Jeder hat einen Rang (1 bis 4, der Weapon Dealer bis 5), ein Sortiment aus `TraderContentBuilder.cs` und ein Geheimnis, das seine Questline aufdeckt. Das Kapitel n öffnet mit Rang n.
+
+### 3.1 Übersicht
+
+| Kürzel | Händler im Spiel | Standort | Sortiment und Ankauf (Wirtschaft) | Vorbild im alten Plan | Rang-Titel (Kapitel) |
+| --- | --- | --- | --- | --- | --- |
+| `QM` | **Quartermaster** | Trader Post (60 Münzen) | Verbandszeug, Munition, Granaten, Energiezellen; kauft Verbrauchsgüter, Munition, Wurfwaffen | Schwester Ilka | Open Shelves, Paying Dues, Dead Men's Pockets, Warehouse Rights |
+| `WD` | **Weapon Dealer** | Weapon Dealer (120 Münzen) | Waffen von der Sawed-Off bis zur Rail Gun, AP- und HP-Munition; kauft Waffen | Der Brauer | Open for Business, Proof of Steel, Raider Bounty, The Collector, Legends |
+| `AD` | **Armor Dealer** | Armor Dealer (120 Münzen) | Helme, Westen, Stiefel, Rucksäcke bis zur Warlord Plate; kauft Rüstung, Rucksäcke, Komponenten | Kommandant Rask | Hand-Me-Downs, Padded and Patched, Plated, Warlord's Weight |
+| `SD` | **Scrap Dealer** | Scrap Dealer (80 Münzen) | Scrap, Cloth, Metal, Electronics, viele Barter-Deals; kauft Rohstoffe, Wertsachen, alle Tauschwaren | Mütterchen Wolha (und Zeigers Elektrik) | Open Heap, Fair Weights, Wire and Sparks, The Black Market |
+
+Dazu bleiben die Figuren des Camps unverändert: **Mara** (Älteste, Erzählerin, Funk), **Gatekeeper** (Raid-Tor), **Tailor** (Kosmetik) und die **Dust Caravan** (Wanderhändler alle 4 Raids).
 
 ### 3.2 Profile
 
-**Konrad „Der Brauer“ Hagel (`TR-BRA`)**
+**Quartermaster (Vorbild: Ilka)**
 
-- *Vorgeschichte:* Ehemaliger Quartiermeister der Bundeswehr-Reserve, blieb nach der Räumung, weil im Brauereikeller sein „Altersvorsorge“-Waffenlager lag.
-- *Stimme:* Brummig, trockener Humor, redet in Bier-Metaphern. Nennt den Spieler „Jungspund“ bis LL3, dann beim Namen.
-- *Geheimnis:* Hat ORDNA anfangs Waffen verkauft – und damit indirekt die Abriegelung ermöglicht.
-- *Gegenspieler:* Oberst Valk (ORDNA), der ihm Geld schuldet.
-- *Typischer Satz:* „Gutes Bier braucht Zeit. Gute Munition braucht Geld. Du hast keins von beidem, also lauf.“
-
-**Schwester Ilka Morand (`TR-ILK`)**
-
-- *Vorgeschichte:* Krankenschwester im Klinikum St. Aurel, war in der Nacht des Zwischenfalls im Dienst. Hat 31 Patienten evakuiert, 9 zurücklassen müssen.
-- *Stimme:* Ruhig, präzise, medizinische Fachsprache, wird scharf bei Respektlosigkeit.
-- *Geheimnis:* Hat Proben von Patienten an Velmor-Forscher gegeben, weil man ihr ein Gegenmittel versprach.
-- *Gegenspieler:* Die Hebamme (Boss Z04), ihre ehemalige Kollegin.
+- *Vorgeschichte:* Krankenschwester in Tungelheim, führte in der Turnhalle der Grundschule ein Notlazarett. 31 Patienten hat sie hinausgebracht, 9 musste sie zurücklassen. Im Camp versorgt sie alle mit dem, was fehlt.
+- *Stimme:* Ruhig, genau, medizinisch trocken, wird scharf bei Respektlosigkeit. Sagt „Läufer“.
+- *Geheimnis:* Sie hat dem Block Captain Medikamente überlassen, damit seine Leute die Turnhalle in Ruhe ließen. Die neun starben trotzdem.
+- *Gegenspieler:* Block Captain.
 - *Typischer Satz:* „Ich frage nicht, woher du das hast. Ich frage, ob es steril ist.“
 
-**„Zeiger“ (`TR-ZEI`)**
+**Weapon Dealer (Vorbild: der Brauer)**
 
-- *Vorgeschichte:* Ex-Systemadministrator bei Velmor, floh mit einem Laptop voller Daten. Kommuniziert nur über Funk und Monitor.
-- *Stimme:* Schnell, sarkastisch, Nerd-Referenzen, nennt den Spieler „Node“ oder „Paket“.
-- *Geheimnis:* Er hat die Sicherheitssysteme des Labors falsch konfiguriert – der Zwischenfall ist teilweise seine Schuld.
-- *Gegenspieler:* ORDNA-Cyberabteilung („Wachhund“).
-- *Typischer Satz:* „Ich hab’s nicht kaputt gemacht. Ich hab’s nur … nicht verhindert.“
+- *Vorgeschichte:* Früher Waffenhändler und Lagerhalter der Gegend. Sein Lager hat er nie verlassen.
+- *Stimme:* Brummig, trockener Humor, Vergleiche aus dem Brauhandwerk (Waffen „lagern“, Munition „reift“). Nennt den Läufer „Jungspund“, ab Rang 4 „Stammgast“.
+- *Geheimnis:* Vor dem Zusammenbruch hat er dem Block Captain achthundert Gewehre verkauft, Seriennummern ab 4400. Der Captain hat nie bezahlt und die Waffen gegen das Camp gewendet.
+- *Gegenspieler:* Block Captain.
+- *Typischer Satz:* „Gutes Bier braucht Zeit. Gute Munition braucht Geld. Du hast keins von beidem, also lauf.“
 
-**Mütterchen Wolha (`TR-WOL`)**
+**Armor Dealer (Vorbild: Rask)**
 
-- *Vorgeschichte:* Alte Schmugglerin, schon vor der Katastrophe im Grenzhandel aktiv. Kennt jeden, schuldet niemandem etwas.
-- *Stimme:* Sprichwörter, nennt alle „Kindchen“, handelt hart.
-- *Geheimnis:* Die Zwillinge Hartung sind ihre Enkel.
-- *Gegenspieler:* Die Kaltenbrucher Wache, die ihre Routen blockiert.
-- *Typischer Satz:* „Alles hat seinen Preis, Kindchen. Nur Dummheit gibt’s umsonst.“
-
-**Kommandant Elias Rask (`TR-RAS`)**
-
-- *Vorgeschichte:* Ehemaliger Polizeichef, führt jetzt die Bürgermiliz. Will Kaltenbruch zurückerobern.
-- *Stimme:* Militärisch knapp, Ehrbegriffe, Misstrauen gegenüber Bergern.
-- *Geheimnis:* Plant, den Staudamm zu sprengen und die ORDNA-Basis zu fluten – mit Kollateralschaden für Moorwald-Bewohner.
-- *Gegenspieler:* Oberst Valk.
+- *Vorgeschichte:* Früher Polizeichef von Tungelheim. Das Tor und die Barrikaden von Sunset Heights hat er selbst planen lassen, als es noch Schutz bedeutete. Heute will er die Suburbs zurückholen.
+- *Stimme:* Knapp, militärisch, misstrauisch gegenüber Läufern, lobt selten. Sagt „Rekrut“, ab Rang 3 „Soldat“.
+- *Geheimnis:* Das Tor ist sein Entwurf. Der Block Captain hat es nur übernommen. Er weiß, wo seine Schwachstelle liegt, und das hat er dem Camp lange verschwiegen.
+- *Gegenspieler:* Block Captain.
 - *Typischer Satz:* „Ich bezahle nicht für Versuche. Ich bezahle für Ergebnisse.“
 
-**Förster Matthis Brandt (`TR-FOR`)**
+**Scrap Dealer (Vorbild: Wolha, dazu Zeigers Elektrik)**
 
-- *Vorgeschichte:* Revierförster, lebt allein im Moorwald, beobachtet Mutationen bei Wildtieren.
-- *Stimme:* Wortkarg, Naturvergleiche, Abneigung gegen „Stadtleute“.
-- *Geheimnis:* Seine Tochter ist eine der Grauen.
-- *Typischer Satz:* „Der Wald vergisst nichts. Du solltest auch nichts vergessen.“
+- *Vorgeschichte:* Alte Schmugglerin, schon vor dem Zusammenbruch im Grenzhandel. Kennt jeden Pfad und jedes Versteck. Ihr Mann war Signalwärter am Bahnübergang (Rail Crossing).
+- *Stimme:* Sprichwörter, „Kindchen“, handelt hart und gern.
+- *Geheimnis:* Sie hat jahrelang Beute der Raider aufgekauft („Ich nehme alles“) und erst spät begriffen, dass ein Teil davon dem Camp gehörte.
+- *Gegenspieler:* The Foreman, der Mann hinter den Raidern, der die Beute weiterverkauft.
+- *Typischer Satz:* „Alles hat seinen Preis, Kindchen. Nur Dummheit gibt’s umsonst.“
 
-### 3.3 Nicht-Händler-NPCs (Questrelevanz)
+### 3.3 Nicht-Händler-Figuren
 
-| NPC | Ort | Funktion |
+| Figur | Ort | Funktion |
 | --- | --- | --- |
-| **Dr. Leonhard Sieg** | verschollen, Z02 / Z08 | Velmor-Chefwissenschaftler, Ziel der Hauptstory |
-| **Pater Anselm** („Der Pfarrer“) | Z02 | Boss, später Verhandlungspartner |
-| **Lotte Brandt** | Z02, bei den Grauen | Tochter des Försters, Schlüsselfigur Akt IV |
-| **Funker „Echo-3“** | nur Funk | ORDNA-Deserteur, gibt Hinweise |
-| **Kalle Ruß** | Z01, Marktplatz | Schrotthändler-Kind, verkauft Gerüchte (Hinweis-System) |
+| **Mara** | Camp, Ältestenplatz; per Funk im Tutorial | Erzählerin der Hauptstory, Ziel der Hauptstory-Abgaben, Tagesbonus |
+| **Gatekeeper** | Raid-Tor | Raid-Start, ein Satz zu jedem Akt |
+| **Tailor** | Schneiderzelt | Kosmetik-Belohnungen und Titel-Anzeige |
+| **Dust Caravan** | Camp, alle 4 Raids | nimmt Trophäen und Intel, Tausch-Deals |
 
-## 4. Systeme: Reputation, Questtypen, Belohnungen
+Es werden keine neuen Figuren angelegt. Bosse sind keine Dialogpartner.
 
-Quests sind der Hauptweg zu Händlerstufen: Ruf (REP) kommt fast nur aus Quests, Umsatz und Spielerlevel kommen aus normalem Spielen.
+### 3.4 Später freischaltbar (nicht Teil dieses Umfangs)
 
-### 4.1 Loyalitätsstufen (gilt für alle Händler)
+Diese zwei bleiben aus dem alten Plan übrig. Sie sind **ausdrücklich nicht jetzt**: kein Gebäude, kein Stand, keine Quests in den Zahlen dieses Dokuments. Sie sind als Erweiterung gedacht, die ohne Umbau einhängt.
 
-| Stufe | Spielerlevel | Ruf (REP) | Umsatz bei Händler | Schaltet frei |
+| Kürzel | Händler | Idee | Reservierte Quests | Voraussetzung |
 | --- | --- | --- | --- | --- |
-| LL1 | 1 | 0,00 | 0 ₭ | Grundsortiment, Kapitel 1 |
-| LL2 | 15 | 0,20 | 400.000 ₭ | Kapitel 2, bessere Preise (-5 %) |
-| LL3 | 26 | 0,45 | 1.200.000 ₭ | Kapitel 3, Spezialmunition/-items |
-| LL4 | 38 | 0,80 | 2.800.000 ₭ | Kapitel 4, Top-Sortiment, Händler-Endquest |
+| `ZEI` | „Zeiger“, ehemaliger Funker, nur per Funk | Händler für Schlüssel, Stash-Karten, Bauplan-Rezepte, Waffenmods (Visiere) und Intel. Stimme: schnell, sarkastisch, sagt „Node“ zum Läufer. Geheimnis: Er hat die Funk-Warnung vor dem Zusammenbruch nicht weitergegeben. | `Q-ZEI-01-01` bis `Q-ZEI-04-05` (20 Quests, noch nicht ausgearbeitet; erste Idee: Sender auf Kirchturm, Supermarktdach und Schuldach, siehe `Q-SD-03-01`) | Schlüssel-System (W11) und Mod-System (W10) im Spiel; ein Gebäude „Radio Shack“ |
+| `FOR` | Förster | Händler für Fallen (Bear Trap, Tripwire Mine), Ghillie Poncho, Armbrust-Munition. Stimme: wortkarg, Naturvergleiche. Geheimnis offen. | `Q-FOR-01-01` bis `Q-FOR-01-05` (5 Quests, Muster für kleine Händler) | Fallen und Armbrust (W12) im Spiel; Platz im Camp |
 
-**Währungen:** ₭ Kron (Zonenwährung, Hauptwährung) · $ Dollar (Rask, Wolha) · **Graumarken** (seltene Spezialwährung aus Endgame-Quests, nur bei Zeiger und Wolha).
+## 4. Systeme: Rang, Quest-Arten, Belohnungen
 
-### 4.2 Questtypen
+Rang und Preise bleiben bei den Händlern (Spec 8). Quests sind der erzählte Teil: Sie schalten Dialog, Blaupausen, Schlüssel, einzelne Deals und Titel frei.
 
-| Typ-Code | Name | Ziel | Beispiel |
+### 4.1 Rang und Kapitel
+
+| Rang | Kapitel | Rang-Kosten | Rabatt beim Kaufen | Bonus beim Verkaufen |
+| --- | --- | --- | --- | --- |
+| 1 | Kapitel 1 | 0 | 0 % | 0 % |
+| 2 | Kapitel 2 | Münzen und Rang-Quests laut `TraderContentBuilder.cs` | 3 % | 2 % |
+| 3 | Kapitel 3 | wie oben | 6 % | 4 % |
+| 4 | Kapitel 4 | wie oben | 9 % | 6 % |
+| 5 (nur Weapon Dealer) | Kapitel 5 | 8000 Münzen und Rang-Quests | 12 % | 8 % |
+
+Story-Quests eines Kapitels sind verfügbar, sobald der Rang erreicht ist und die Map spielbar ist. Sie müssen nicht in der Reihenfolge der Tabelle gespielt werden, außer bei „Voraussetzung“.
+
+### 4.2 Quest-Arten
+
+Die Arten, die das Spiel schon zählt (`QuestKind` in `TraderRanks.cs`), und die, die neu gebaut werden müssen.
+
+| Art | Ziel | Im Spiel heute | Neu zu bauen |
 | --- | --- | --- | --- |
-| `HANDIN_FIR` | Abgabe (in Raid gefunden) | Items mit FIR-Status abgeben | 3× Pervitin-Ampullen |
-| `HANDIN_ANY` | Abgabe (beliebig) | Items abgeben, auch gekauft | 500.000 ₭ |
-| `FIND_EXTRACT` | Finden & rausbringen | Questitem an festem Ort finden, überleben | Ilkas Dienstbuch |
-| `PLACE` | Platzieren | Item an Ort ablegen (Marker, Kamera, Sender) | Peilsender am ORDNA-LKW |
-| `MARK` | Markieren | Ort mit Markierungsspray/MS-Gerät kennzeichnen | Tanklager markieren |
-| `VISIT` | Erkunden | Ort betreten, ggf. bei Bedingung (Nacht) | Kirchturm St. Veit |
-| `KILL` | Eliminieren | X Gegner, optional mit Bedingungen | 10 ORDNA mit Schalldämpfer |
-| `SURVIVE` | Überleben | X Raids in Zone überleben | 3× Moorwald überleben |
-| `CRAFT` | Herstellen | Item im Versteck bauen | Gasfilter improvisieren |
-| `ESCORT` | Begleiten | NPC sicher zum Ausgang | Dr. Sieg evakuieren |
-| `DIALOG` | Gespräch/Wahl | Entscheidung bei NPC treffen | Pfarrer verhandeln |
-| `MULTI` | Kombiniert | mehrere Teilziele | fast alle Story-Quests |
+| `HANDIN` | Items aus dem Lager abgeben | ja (`HandIn`) | Abgabe an einen anderen Händler |
+| `KILL` | Gegner besiegen | ja (`DefeatEnemies`, `DefeatRaiders`) | Filter: Map, Waffe, Munitionsart, Nacht, Entfernung, Kopfschuss, leise |
+| `SEARCH` | Container oder Leichen durchsuchen | ja (`SearchCrates`, `SearchBodies`) | Filter nach Containerart (Weapon Case, Apothekenregal, Kühlschrank) |
+| `BOSS` | Boss besiegen | ja (`DefeatBoss`) | welcher Boss, Tageszeit |
+| `EXTRACT` | Raid überleben und extrahieren | ja (`Extract`) | Serie ohne Tod (`STREAK`) |
+| `FETCH` | Questitem finden und herausbringen | nein | Questitem-Kategorie, Fundort-Spawn, Wiederkehr bei Tod |
+| `PLACE` | Questitem an einem Ort ablegen | nein | Interaktionspunkt im Raid |
+| `VISIT` | Ort betreten oder beobachten | nein | Trigger-Zonen, Haltezeit |
+| `MULTI` | mehrere Teilziele | nein | Ziel-Liste je Quest |
+| `CHOICE` | Entscheidung im Dialog | nein | Dialogbaum und Flags |
+| `DIALOG` | Gespräch ohne Wahl | nein | Dialogfenster mit Sprechblase (gibt es im Camp schon) |
 
-**Bedingungs-Modifikatoren für KILL/VISIT/SURVIVE:** `cond.time=night` · `cond.weapon=suppressed|shotgun|bolt|melee` · `cond.armor=none` · `cond.distance>=100m` · `cond.headshot` · `cond.gear=gasmask|ordna_uniform` · `cond.status=pain|bleeding` · `cond.in_zone=Zxx` · `cond.no_death` (Kette resettet bei Tod).
+**Bedingungen:** `night` (Tageszeit „Night“ im Raid-Fenster gibt es schon), `map=<id>`, `weapon=<id>`, `class=pistol|rifle`, `ammo=energy`, `distance>=<m>`, `headshot`, `silent` (Suppressor oder Scrap Crossbow), `no_death` (Serie), `raid_minutes<=<n>` (Zeitlimit ⏱). **Gestrichen:** `melee`, `status=bleeding/pain`, `armor=none`, `gear=gasmask`, `in_zone` (ersetzt durch `map`).
 
 ### 4.3 Belohnungs-Bausteine
 
-Jede Quest kombiniert Bausteine aus dieser Liste. Richtwerte stehen in Kapitel 14.
-
 | Baustein | Code | Beschreibung |
 | --- | --- | --- |
-| Erfahrung | `XP` | 1.500 – 60.000 |
-| Geld | `CUR` | ₭ / $ / Graumarken |
-| Ruf | `REP` | +0,01 bis +0,15 beim Questgeber, ggf. -0,05 bei Rivalen |
-| Items | `ITEM` | Ausrüstung, Munition, Medizin |
-| Freischaltung im Sortiment | `UNLOCK_SHOP` | Item dauerhaft kaufbar ab LL x |
-| Bauplan | `UNLOCK_CRAFT` | Herstellungsrezept im Versteck |
-| Versteck-Ausbau | `UNLOCK_HIDE` | Modul im Versteck freigeschaltet |
-| Neuer Ausgang | `UNLOCK_EXIT` | Extract-Punkt dauerhaft verfügbar |
-| Händler | `UNLOCK_TRADER` | Neuer Händler |
-| Zone | `UNLOCK_ZONE` | Neue Map |
-| Weltzustand | `SET_FLAG` | Flag aus 2.4 |
-| Kosmetik | `COSMETIC` | Patch, Abzeichen, Erkennungsmarke |
-| Titel | `TITLE` | Anzeige-Titel im Profil |
+| Erfahrung | `XP` | Stufen S 150 / M 400 / L 900 / XL 2000 / Boss 4000 |
+| Münzen | `COINS` | nach Kapitelband (14.1) |
+| Kristalle | `CRYSTALS` | nur Kapitel-Finale, Bosse, Enden; höchstens 110 aus allen Festquests zusammen |
+| Item | `ITEM` | Katalog-Item |
+| Früher Deal | `DEAL` | schaltet einen Barter-Deal aus Spec 9.2 vor seinem Rang frei |
+| Bauplan | `BLUEPRINT` | `bp_…` aus dem Katalog; Rezept lernen verbraucht das Item |
+| Schlüssel | `KEY` | Schlüssel mit Nutzungen laut Spec |
+| Kosmetik | `COSMETIC` | Look beim Tailor, Camp-Dekoration |
+| Titel | `TITLE` | Anzeige im Profil |
+| Flag | `SET_FLAG` | Flag aus 2.5 |
+
+Gestrichen: `UNLOCK_ZONE` (Maps sind frei), `UNLOCK_HIDE` (Versteck-Module; das ersetzt die Werkbank in W3), `REP`.
 
 ### 4.4 Questitem-Regeln
 
-- `quest_protected=true`: Item geht bei Tod **nicht** verloren, sondern erscheint neu am Fundort (für Story-kritische Items).
-- `quest_unique=true`: Nur ein Exemplar im Inventar möglich, belegt eigenen Slot im “Questtaschen”-Container.
-- `fir_required=true`: Muss im Raid gefunden sein (Kauf zählt nicht).
-- `shared_spawn=true`: Mehrere Spieler können dasselbe Item im selben Raid sehen; nur der erste bekommt es → bewusstes PvP-Konfliktpotenzial.
-- **Zeitlimit-Quests:** einige Quests (markiert ⏱) müssen innerhalb von X Echtzeit-Stunden nach Annahme erfüllt werden, sonst `FAIL` mit Rufverlust und Neustart nach Cooldown.
+- Kategorie `Quest`: kein Preis, nicht verkäuflich, nicht zerlegbar, nicht im sicheren Container, nach der Abgabe weg.
+- Stirbt der Läufer mit einem Questitem, erscheint es wieder am Fundort (alle Questitems sind „geschützt“). Ausnahme: ausgegebene Items (`q_dispatch_crate`, `q_final_notice`) bekommt man neu beim Händler.
+- Ein Questitem pro Exemplar gleichzeitig (Stapel nur bei `q_dog_tag` und `q_foreman_dispatch`).
+- Zeitlimit ⏱: nur auf Raid-Minuten, nie auf Echtzeit-Stunden. Die Raids dauern 3 bis 8 Minuten, ein Limit darunter ist ein Aufpasser, kein Rätsel.
+- Tragen: `q_icon_crate` (2x2, schwer) macht langsamer (−15 % Tempo), sonst nichts.
+- Abgaben nehmen Items **aus dem Lager**. Damit man nicht beim Händler kauft und gleich zurückgibt, verlangen Abgaben keine Items, die der Händler gegen Münzen verkauft. Items, die er nur gegen Tausch herausgibt, sind erlaubt (Prüfung beim Schreiben jeder Quest, Regeln in 14.1).
 
 ### 4.5 Gesperrte und alternative Quests
 
-- `exclusive_with=[Q-…]`: Annahme einer Quest sperrt die anderen dauerhaft (Fraktionswahl).
-- `fail_on=[Q-…]`: Wenn die andere Quest abgeschlossen wird, schlägt diese fehl.
-- `requires_flag` / `blocks_flag`: Quest nur sichtbar, wenn Flag gesetzt / nicht gesetzt.
-- `repeatable_after=Xh`: Nach Abschluss wieder annehmbar (Kapitel 11).
+- `exclusive_with` gibt es nur noch in Entscheidungen innerhalb einer Quest (Option A oder B). Keine Quest sperrt eine andere Questline.
+- `fail_on`: nur für Zeitlimit (Raid-Minuten) und `STREAK`.
+- `requires_flag`: nur für Dialogvarianten, nie für Zugang.
+- `repeatable_after`: Wiederholbare Aufträge (Kapitel 11) werden täglich neu gewürfelt, mit dem Datum als Seed (wie das Tagesgesuch).
 
 ## 5. Item-Katalog
 
-Alle Items in dieser Liste sind neu erfunden und noch nicht implementiert. Größe in Inventar-Slots (B×H), Wert in ₭ als Richtpreis beim Händler.
+Die Wirtschaft hat Vorrang. Dieses Kapitel sagt nur, welches Katalog-Item welches alte Item ersetzt und welche Questitems neu sind.
 
-### 5.1 Questitems (`QST`)
+### 5.1 Zuordnung alt auf Katalog
 
-Questitems sind nicht verkaufbar und verschwinden nach Abgabe.
+| Alter Plan | Katalog-ID | Anmerkung |
+| --- | --- | --- |
+| Zigaretten „Kaltstern“ | `cigarettes` | Lagerwährung, fast jeder Händler nimmt sie |
+| Kaffeebohnen | `coffee_tin` | |
+| Wodka „Moorgeist“ | `whiskey` (Old Whiskey) | |
+| Brauer-Pils-Kiste | `q_dispatch_crate` | neutrale Lieferkiste statt Bier |
+| Zucker, Salz, Streichhölzer, Kerzen | `sugar`, `salt`, `matchbox`, `candle` | |
+| Panzerband, Schrauben, Waffenöl | `duct_tape`, `rusty_bolts`, `oil_can` | |
+| Hopfen, Kupferbrennblase | entfällt | Brennerei gibt es nicht |
+| Bernsteinkette, Münzsammlung, Ehering, Taschenuhr „Chronex“ | `pearl_necklace`, `gold_bar`, `gold_ring`, `old_watch` | |
+| Abendmahlskelch, Ikone, Schellackplatte | `silver_cutlery`, `old_painting`, `vinyl_record` | |
+| Bernsteinfigur „Falter“ | `jeweled_egg` | die große Wertsache der Scrap-Dealer-Linie |
+| Verbandspäckchen, Erste-Hilfe-Tasche | `bandage`, `medkit` | |
+| Wundklammer-Set, Chirurgie-Set, Blutkonserve | `trauma_kit`, `surgical_kit`, `saline` | |
+| Antibiotikum „Aurelin“, Morphin | `antibiotics`, `painkillers` | |
+| Wachmacher-Ampulle | `rush_soda`, `combat_stim` | |
+| Atropin, Jodtabletten, Gegenmittel, Gasfilter | entfällt | Vergiftung und Strahlung gibt es nicht |
+| Serum „Nachtschatten“ | `nightshade` (Nightshade Drops) | Nachtsicht, keine Vergiftung |
+| Leiterplatte, Kondensatorbündel, Funkmodul, Glasfaserrolle | `circuit_board`, `battery_pack`, `transmitter`, `copper_wire` | |
+| Militärakku, Wärmesensor, Rechenkern, Festplatte, Richtantenne | `car_battery`, `scope_thermal`, `prototype_chip`, `survey_drive`, `military_radio` | |
+| Dosimeter-Platine, Handfunkgerät | `gas_analyzer`, `transmitter` | |
+| Intel-Mappe, Dienstplan | `raider_ledger`, `raider_orders` | |
+| Schlüssel `KEY-Zxx-xx` | `valeria_barn_key`, `valeria_chapel_key`, `suburbs_office_key`, `suburbs_pharmacy_key`, `industrial_locker_key`, `control_keycard`, `villa_safe_code`, `smelter_vault_card` | passen zu den Orten der Maps |
+| Habicht-Repetierer | Blueprint: Longshot .50 (`bp_longshot`) | |
+| Valks Sturmgewehr | `captain_burst` | Boss-Unikat des Block Captain |
+| Los 77 panzerbrechend | `ammo_rifle_ap` | |
+| Plattenträger „Hagel“, Ghillie „Moorgeist“ | `plate_carrier`, `ghillie_poncho` | |
+| Markierungsspray, Funkmarker, Bolzenschneider, Dosimeter, Gasmaske | entfällt | `PLACE` und `VISIT` brauchen kein Werkzeug; `lockpick_set` übernimmt Schlösser |
+| Händler-Abzeichen | Kosmetik und Titel | über den Tailor |
 
-| ID | Name | Größe | Fundort | Quest | Flags |
+### 5.2 Neue Questitems (18)
+
+Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`), im Katalog und in der Icon-Liste. Seltenheit gibt die Farbe des Rahmens an, hat aber keinen Wert.
+
+| ID | Name | Größe | Seltenheit | Fundort | Quest |
 | --- | --- | --- | --- | --- | --- |
-| `IT-QST-001` | Lagerbuch des Brauers | 1×1 | Z01 Rathauskeller, Schrank hinter Akten | `Q-BRA-01-02` | protected |
-| `IT-QST-002` | Versiegelte ORDNA-Frachtpapiere | 1×1 | Z03 Zollamt, Tresorraum | `Q-BRA-01-04` | shared\_spawn |
-| `IT-QST-003` | Valks Schuldschein | 1×1 | Z06 Offiziersbaracke, Spind 3 | `Q-BRA-03-02` | protected |
-| `IT-QST-004` | Prototyp-Verschluss „Habicht“ | 2×1 | Z02 Werkschutz-Waffenkammer | `Q-BRA-02-05` | shared\_spawn |
-| `IT-QST-005` | Munitionskiste „Los 77“ | 2×2 | Z03 Waggon 14 (verschlossen) | `Q-BRA-02-02` | – |
-| `IT-QST-006` | Rotes Notizbuch (Hagel) | 1×1 | Z06 Valks Büro | `Q-BRA-04-02` | protected |
-| `IT-QST-010` | Ilkas Dienstbuch | 1×1 | Z04 Schwesternzimmer 2. OG | `Q-ILK-01-02` | protected |
-| `IT-QST-011` | Patientenakte M-19 | 1×1 | Z04 Archiv (`KEY-Z04-03`) | `Q-ILK-02-03` | – |
-| `IT-QST-012` | Kühlbox mit Blutproben | 2×2 | Z04 Labor, Kühlraum | `Q-ILK-02-04` | ⏱ verdirbt nach 30 Min. Raidzeit |
-| `IT-QST-013` | Gegenmittel „Charge 0“ | 1×1 | Z02 Labortrakt B, Tresor | `Q-ILK-03-03` | protected, unique |
-| `IT-QST-014` | Foto der Station 4 | 1×1 | Z04 Station 4, Pinnwand | `Q-ILK-01-04` | – |
-| `IT-QST-015` | Brief der Hebamme | 1×1 | Z04 Kapelle, Altar | `Q-ILK-04-01` | protected |
-| `IT-QST-017` – `020` | Siegs Forschungsnotizen, Teil 1–4 | je 1×1 | verteilt, siehe Kapitel 10 | `Q-MAIN-2-xx` | protected |
-| `IT-QST-021` | Festplatte „Mnemosyne“ | 1×2 | Z02 Serverraum (`KEY-Z02-02`) | `Q-ZEI-01-03` | protected |
-| `IT-QST-022` | Defekte ORDNA-Schlüsselkarte | 1×1 | Drop von ORDNA-Offizieren (12 %) | `Q-ZEI-02-01` | – |
-| `IT-QST-023` | USB-Stick „Wachhund“ | 1×1 | Z06 Kommunikationsraum | `Q-ZEI-02-04` | shared\_spawn |
-| `IT-QST-024` | Funkcodebuch „Echo“ | 1×1 | Z07 Funkraum | `Q-ZEI-03-03` | – |
-| `IT-QST-025` | Zeigers Peilsender | 1×1 | wird bei Annahme ausgegeben | `Q-ZEI-01-04` | Platzierungsitem |
-| `IT-QST-026` | Relaiskomponente RK-3 | 2×1 | Z07 Antennenmast, Schaltkasten | `Q-ZEI-03-04` | – |
-| `IT-QST-030` | Wolhas Taschenuhr | 1×1 | Z03 Stellwerk, Leiche am Fenster | `Q-WOL-01-02` | protected |
-| `IT-QST-031` | Schmuggelbuch „Grünes Heft“ | 1×1 | Z05 Schmugglerhütte (`KEY-Z05-01`) | `Q-WOL-02-02` | – |
-| `IT-QST-032` | Foto der Zwillinge | 1×1 | Z03 Stellwerk, Schreibtisch | `Q-WOL-03-01` | – |
-| `IT-QST-033` | Kiste Ikonen | 2×2 | Z01 Kirche St. Veit, Krypta | `Q-WOL-02-04` | sehr schwer (+8 kg) |
-| `IT-QST-040` | Rasks alte Dienstmarke | 1×1 | Z01 Polizeirevier, Asservatenkammer | `Q-RAS-01-01` | – |
-| `IT-QST-041` | Damm-Bauplan | 1×1 | Z06 Verwaltung, Planschrank | `Q-RAS-02-03` | protected |
-| `IT-QST-042` | Sprengsatz „C-Kit“ | 2×1 | wird bei Annahme ausgegeben | `Q-RAS-04-03` | Platzierungsitem |
-| `IT-QST-043` | ORDNA-Patrouillenplan | 1×1 | Z06 Wachstube | `Q-RAS-02-02` | – |
-| `IT-QST-044` | Rosenkranz mit Mikrofilm | 1×1 | Boss „Der Pfarrer“ | `Q-MAIN-3-03` | protected |
-| `IT-QST-050` | Wildkamera-Speicherkarte | 1×1 | Z05, 4 Kameras an Hochständen | `Q-FOR-01-02` | – |
-| `IT-QST-051` | Gewebeprobe (mutierter Hirsch) | 1×1 | Z05, Kadaver am Torfstich | `Q-FOR-01-03` | ⏱ |
-| `IT-QST-052` | Lottes Halstuch | 1×1 | Z02 Lager der Grauen | `Q-FOR-01-05` | protected |
-| `IT-QST-061` | Valks Befehlstablet | 1×1 | Boss Oberst Valk | `Q-RAS-04-01` | protected |
-| `IT-QST-070` – `072` | Zugangscode Kellerfalter, Fragment A–C | je 1×1 | Endgame, Kapitel 12 | `Q-MAIN-5-01` | protected |
-| `IT-QST-090` | Graufalter-Kern | 1×1 | Endboss Prototyp K-7 | `Q-MAIN-5-04` | protected, unique |
+| `q_supply_ledger` | Supply Ledger | 1x1 | Common | Valeria, Ruine (Keller) | `Q-WD-01-02` |
+| `q_nurse_logbook` | Nurse's Logbook | 1x1 | Common | Valeria, Bauernhaus | `Q-QM-01-02` |
+| `q_badge` | Old Police Badge | 1x1 | Common | Valeria, Wachposten | `Q-AD-01-01` |
+| `q_dog_tag` | Guard Dog Tag | 1x1 (4 Stück) | Common | Suburbs: Ortseingang, Linden Allee, Stadtpark, Schulhof | `Q-AD-02-03` |
+| `q_pocket_watch` | Signalman's Pocket Watch | 1x1 | Uncommon | Valeria, Ruine | `Q-SD-01-02` |
+| `q_smuggler_book` | Smuggler's Green Book | 1x1 | Uncommon | Valeria, Scheune (`valeria_barn_key`) | `Q-SD-02-02` |
+| `q_icon_crate` | Chapel Icon Crate | 2x2 | Uncommon | Valeria, Kapelle (`valeria_chapel_key`) | `Q-SD-02-04` |
+| `q_dispatch_crate` | Sealed Crate | 2x2 | Common | ausgegeben | `Q-WD-01-03`, `Q-SD-02-03` |
+| `q_shipping_papers` | Shipping Papers | 1x1 | Uncommon | Suburbs, Supermarkt-Büro (`suburbs_office_key`) | `Q-WD-02-03` |
+| `q_ammo_case` | Sealed Ammo Case | 2x2 | Uncommon | Suburbs, Supermarkt-Lager | `Q-WD-02-02` |
+| `q_final_notice` | Final Notice | 1x1 | Common | ausgegeben | `Q-WD-03-03` |
+| `q_captain_iou` | Captain's IOU | 1x1 | Rare | Suburbs, Sunset Heights, Villa-Safe (`villa_safe_code`) | `Q-WD-03-02` |
+| `q_red_notebook` | Red Notebook | 1x1 | Epic | Suburbs, Sunset Heights, Villa | `Q-WD-04-02` |
+| `q_patrol_plan` | Patrol Plan | 1x1 | Uncommon | Suburbs, Supermarkt-Büro (`suburbs_office_key`) | `Q-AD-02-02` |
+| `q_cooler_box` | Cooler Box | 2x2 | Rare | Suburbs, Kühlschrank im Supermarkt; verdirbt 4 Minuten nach dem Aufheben | `Q-QM-02-04` |
+| `q_medical_reserve` | Medical Reserve Case | 2x1 | Epic | Suburbs, Sunset Heights, Villa (`villa_safe_code`) | `Q-QM-03-03` |
+| `q_foreman_dispatch` | Foreman's Dispatch | 1x1 (3 Stück) | Rare | je ein Fund auf Valeria, Suburbs, Industrial | `Q-MAIN-2-01`, `3-01`, `4-01` |
+| `q_stolen_list` | Ledger of Stolen Goods | 1x1 | Epic | Industrial, Foreman-Büro (`smelter_vault_card`) | `Q-SD-04-02` |
 
-### 5.2 Wertsachen (`VAL`) – häufig für Abgabe-Quests
+Die Gemini-Motive stehen in `tools/economy/motifs.js`, die Liste in `Icon Dump/Anforderungen/ICON-LISTE-WIRTSCHAFT.md` (Paket P5).
 
-| ID | Name | Größe | Wert | Typischer Fundort | Seltenheit |
-| --- | --- | --- | --- | --- | --- |
-| `IT-VAL-001` | Bernsteinkette | 1×1 | 28.000 ₭ | Schmuckkästchen, Z01 | selten |
-| `IT-VAL-002` | Silberner Abendmahlskelch | 1×2 | 45.000 ₭ | Kirche St. Veit | sehr selten |
-| `IT-VAL-003` | Goldkrone (Zahn) | 1×1 | 9.000 ₭ | Leichen, Z04 Leichenhalle | häufig |
-| `IT-VAL-004` | Velmor-Ehrennadel 25 Jahre | 1×1 | 14.000 ₭ | Büros Z02 | mittel |
-| `IT-VAL-005` | Sammler-Bierkrug „Kaltenbrucher 1888“ | 1×2 | 32.000 ₭ | Brauerei, Wohnungen Z01 | selten |
-| `IT-VAL-006` | Alte Münzsammlung | 2×1 | 60.000 ₭ | Tresore | sehr selten |
-| `IT-VAL-007` | Heiligen-Ikone (klein) | 1×1 | 22.000 ₭ | Kirche, Wolhas Routen | selten |
-| `IT-VAL-008` | Schellackplatte „Moorlied“ | 2×2 | 18.000 ₭ | Wohnungen | mittel |
-| `IT-VAL-009` | Kupferbrennblase | 2×2 | 40.000 ₭ | Schmugglerhütten Z05 | selten |
-| `IT-VAL-010` | Ehering mit Gravur | 1×1 | 11.000 ₭ | Leichen | häufig |
-| `IT-VAL-011` | Taschenrechner-Uhr „Chronex“ | 1×1 | 16.000 ₭ | Büros | mittel |
-| `IT-VAL-012` | Bernsteinfigur „Falter“ | 1×1 | 95.000 ₭ | Boss-Loot, Tresore | legendär |
+### 5.3 Blaupausen und Schlüssel als Belohnung
 
-### 5.3 Medizin (`MED`)
+Alle neun Blaupausen und alle Schlüssel des Katalogs sind in den Quests verteilt, damit die Systeme W10 und W11 ein Ziel haben.
 
-| ID | Name | Effekt | Größe | Wert |
+| Katalog-Item | Seltenheit | Belohnung in |
+| --- | --- | --- |
+| `bp_molotov` | Uncommon | `Q-QM-01-04` |
+| `bp_tripwire` | Rare | `Q-QM-02-05` |
+| `bp_crossbow` | Uncommon | `Q-WD-01-04` |
+| `bp_suppressor` | Rare | `Q-WD-03-02` |
+| `bp_drum_mag` | Epic | `Q-WD-04-04` |
+| `bp_longshot` | Legendary | `Q-WD-05-02` |
+| `bp_ghillie` | Rare | `Q-AD-02-04` |
+| `bp_assault_rig` | Epic | `Q-AD-03-04` |
+| `bp_mule_frame` | Legendary | `Q-AD-04-04` |
+| `valeria_chapel_key` | Uncommon | `Q-QM-01-02` |
+| `suburbs_pharmacy_key` | Rare | `Q-QM-02-02` |
+| `valeria_barn_key` | Common | `Q-SD-02-01` |
+| `control_keycard` | Rare | `Q-SD-03-02` |
+| `stash_map_valeria`, `stash_map_suburbs`, `stash_map_industrial` | Uncommon, Rare, Epic | `Q-SD-02-01`, `Q-SD-03-01`, `Q-WD-04-02` |
+| `lockpick_set` | Uncommon | `Q-WD-02-04` |
+| `suburbs_office_key`, `villa_safe_code` | Uncommon, Epic | Fund im Raid (Loot), nicht als Belohnung |
+| `industrial_locker_key`, `control_keycard`, `smelter_vault_card` | Uncommon, Rare, Legendary | als Schlüsselkette im Raid gefunden, gebraucht in `Q-MAIN-4-02` und `Q-SD-04-02` |
+
+## 6. Questline Quartermaster (`QM`) – „Neun Betten“
+
+18 Quests in 4 Kapiteln. Roter Faden: Der Quartermaster sucht die Namen der neun Patienten, die er in der Turnhalle zurückließ, und muss sich dem stellen, was er dem Block Captain dafür gab. Die Rang-Quests aus `TraderContentBuilder.cs` (Extract, Container und Leichen durchsuchen, Gegner, Granaten, Beute-Wert) bleiben das Tor zum nächsten Rang.
+
+Reihenfolge der Spalten: ID · Name · Art · Ziele · Belohnung. Abkürzungen: XP S/M/L/XL/Boss siehe 4.3.
+
+### 6.1 Kapitel 1 – „Erstversorgung“ (Rang 1, Open Shelves, Valeria)
+
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `IT-MED-001` | Verbandspäckchen „Feld“ | stoppt leichte Blutung | 1×1 | 2.500 ₭ |
-| `IT-MED-002` | Wundklammer-Set | stoppt schwere Blutung | 1×1 | 9.000 ₭ |
-| `IT-MED-003` | Morphin-Autoinjektor | Schmerz weg 240 s | 1×1 | 14.000 ₭ |
-| `IT-MED-004` | Atropin-Autoinjektor | heilt Vergiftung (Gas) | 1×1 | 18.000 ₭ |
-| `IT-MED-005` | Jodtabletten | -50 % Strahlung/Kontamination 10 Min. | 1×1 | 6.000 ₭ |
-| `IT-MED-006` | Blutkonserve 0 neg. | +HP, entfernt Erschöpfung | 1×2 | 30.000 ₭ |
-| `IT-MED-007` | Chirurgie-Set „Aurel“ | repariert zerstörte Gliedmaßen | 2×1 | 55.000 ₭ |
-| `IT-MED-008` | Antibiotikum „Aurelin“ | heilt Infektion | 1×1 | 12.000 ₭ |
-| `IT-MED-009` | Wachmacher-Ampulle M-4 | +Ausdauer, +Tempo, danach Zittern | 1×1 | 25.000 ₭ |
-| `IT-MED-010` | Erste-Hilfe-Tasche „Schwester“ | 400 HP, Blutung | 2×1 | 20.000 ₭ |
-| `IT-MED-030` | Serum „Nachtschatten“ | 60 s Wahrnehmung + Tarnung, danach Vergiftung | 1×1 | nur Boss |
-| `IT-MED-031` | Gegenmittel G-1 (stabil) | Immunität gegen Graufalter-Gas 15 Min. | 1×1 | Belohnung `Q-ILK-04-05` |
+| `Q-QM-01-01` | Erste Hilfe | `HANDIN` | 3× `medical_tape`, 2× `antiseptic` (Abgabewert 55) | 40 Coins · 1× `medkit` · XP S |
+| `Q-QM-01-02` | Das Dienstbuch | `FETCH` | `q_nurse_logbook` im Bauernhaus von Valeria bergen | 50 Coins · `valeria_chapel_key` · XP M |
+| `Q-QM-01-03` | Nachtwache | `KILL` | 8 Gegner in `valeria`, Bedingung `night` | 60 Coins · 2× `healing_salve` · XP M |
+| `Q-QM-01-04` | Das Kapellen-Depot | `MULTI` | Voraussetzung `Q-QM-01-02`. Mit dem Kapellenschlüssel 3 Container in der Kapelle durchsuchen, extrahieren | 80 Coins · 3 Kristalle · `bp_molotov` · XP L |
 
-### 5.4 Elektronik (`TEC`)
+> **OFFER `Q-QM-01-02` – Quartermaster:** „In der Nacht, als alles brach, habe ich meine Schicht stehen lassen. Mein Dienstbuch auch. Darin stehen die Namen. Alle Namen. Ich will sie nicht vergessen. Ich habe es auf der Flucht im Bauernhaus liegen lassen.“\
+> **TURNIN `Q-QM-01-02` – Quartermaster:** *(schlägt die letzte Seite auf, Finger auf einer Liste mit neun Namen)* „Neun Betten in der Turnhalle. Ich hatte nur zwei Hände. Danke. Geh bitte, ich brauche einen Moment. Hier, der Schlüssel zur Kapelle. Dort liegt mein erstes Depot.“\
+> **OFFER `Q-QM-01-04` – Quartermaster:** „Verbandszeug, Spritzen, ein paar Ampullen. Die Raider haben die Tür aufgebrochen, aber nicht alles gefunden. Sieh nach. Und sei leise.“
 
-| ID | Name | Größe | Wert | Verwendung |
+### 6.2 Kapitel 2 – „Visite“ (Rang 2, Paying Dues, Valeria und Suburbs)
+
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `IT-TEC-001` | Leiterplatte | 1×1 | 7.000 ₭ | Crafting, Zeiger-Quests |
-| `IT-TEC-002` | Kondensatorbündel | 1×1 | 5.000 ₭ | Crafting |
-| `IT-TEC-003` | Funkmodul FM-12 | 1×1 | 19.000 ₭ | Zeiger, Funkstation |
-| `IT-TEC-004` | Glasfaserkabel-Rolle | 1×2 | 15.000 ₭ | Zeiger |
-| `IT-TEC-005` | Militärakku MB-40 | 1×2 | 24.000 ₭ | Rask, Versteck-Generator |
-| `IT-TEC-006` | Wärmesensor-Modul | 1×1 | 48.000 ₭ | Zeiger LL3 |
-| `IT-TEC-007` | Rechenkern „Velmor V3“ | 1×1 | 120.000 ₭ | Zeiger LL4, Krypto-Rig |
-| `IT-TEC-008` | Festplatte (beschriftet) | 1×1 | 12.000 ₭ | Intel-Quests |
-| `IT-TEC-009` | Richtantenne | 1×3 | 33.000 ₭ | Funkstation |
-| `IT-TEC-010` | Dosimeter-Platine | 1×1 | 9.500 ₭ | Ilka, Förster |
+| `Q-QM-02-01` | Verwundete der Wache | `HANDIN` | 2× `surgical_kit`, 2× `saline` (188) | 160 Coins · XP M |
+| `Q-QM-02-02` | Kaltes Gold | `SEARCH` + `HANDIN` | 8 Leichen durchsuchen, 4× `silver_locket` abgeben (160) | 150 Coins · `suburbs_pharmacy_key` · XP M |
+| `Q-QM-02-03` | Die Apotheke | `MULTI` | Voraussetzung `Q-QM-02-02`. Mit dem Apothekenschlüssel 3 Apothekenregale in `suburbs` durchsuchen, extrahieren | 180 Coins · XP L |
+| `Q-QM-02-04` | Kühlkette ⏱ | `FETCH` | `q_cooler_box` aus dem Kühlschrank im Supermarkt bergen und innerhalb von 4 Minuten nach dem Aufheben extrahieren | 220 Coins · XP L |
+| `Q-QM-02-05` | Kreidezeichen | `VISIT` | Turnhalle, Kirche und Zaun von Sunset Heights: je ein Kreidezeichen finden, Raid ohne Tod | 200 Coins · 3 Kristalle · `bp_tripwire` · XP L |
 
-### 5.5 Tauschwaren (`BAR`)
+> **OFFER `Q-QM-02-01` – Quartermaster:** „Der Armor Dealer hat letzte Nacht sechs Leute verloren und acht Verletzte. Er ist ein Sturkopf, aber seine Leute verbluten mir sonst im Vorraum. Bring Material, und er hört von dir.“\
+> **TURNIN `Q-QM-02-01` – Quartermaster:** „Er lässt ausrichten, du sollst vorbeikommen. Er sagt nicht danke. Das ist bei ihm das Gleiche.“\
+> **OFFER `Q-QM-02-02` – Quartermaster:** „Auf den Toten liegen Anhänger, die sie nicht mehr brauchen. Die Apotheke gibt ihr Hinterzimmer nur gegen Silber frei. Ich weiß, wie das klingt. Lebende gehen vor.“\
+> **DECLINE – Spieler:** „Das mach ich nicht.“ → **Quartermaster:** „Respektiere ich. Dann bleibt das Regal leer. Komm wieder, wenn du deine Meinung änderst.“\
+> **OFFER `Q-QM-02-05` – Quartermaster:** „Läufer erzählen von Kreidezeichen: ein Kreis mit einem Kreuz darin. So haben wir in der Turnhalle die Kisten markiert. Jemand benutzt mein Zeichen. Finde es.“\
+> **TURNIN `Q-QM-02-05` – Quartermaster:** „Drei Zeichen, alle nach Norden gerichtet. Zum Villenviertel. Das kann kein Zufall sein.“
 
-| ID | Name | Größe | Wert |
-| --- | --- | --- | --- |
-| `IT-BAR-001` | Zigaretten „Kaltstern“ | 1×1 | 3.000 ₭ |
-| `IT-BAR-002` | Kaffeebohnen (500 g) | 1×1 | 8.000 ₭ |
-| `IT-BAR-003` | Wodka „Moorgeist“ | 1×2 | 11.000 ₭ |
-| `IT-BAR-004` | Brauer-Pils (Kiste) | 2×2 | 26.000 ₭ |
-| `IT-BAR-005` | Zucker (1 kg) | 1×1 | 4.000 ₭ |
-| `IT-BAR-006` | Salz (Sack) | 1×2 | 3.500 ₭ |
-| `IT-BAR-007` | Sturmstreichhölzer | 1×1 | 1.500 ₭ |
-| `IT-BAR-008` | Panzerband | 1×1 | 6.500 ₭ |
-| `IT-BAR-009` | Schraubensortiment | 1×1 | 4.500 ₭ |
-| `IT-BAR-010` | Waffenöl „Gleit“ | 1×1 | 7.500 ₭ |
-| `IT-BAR-011` | Hopfen-Pellets | 1×1 | 9.000 ₭ |
-| `IT-BAR-012` | Kerzenpaket | 1×1 | 2.000 ₭ |
+### 6.3 Kapitel 3 – „Diagnose“ (Rang 3, Dead Men's Pockets, Suburbs)
 
-### 5.6 Dokumente & Intel (`DOC`)
-
-| ID | Name | Fundort | Nutzen |
-| --- | --- | --- | --- |
-| `IT-DOC-001` | Intel-Mappe | Büros, ORDNA-Zelte | Abgabe Zeiger/Rask |
-| `IT-DOC-002` | ORDNA-Dienstplan | Z06, Z03 | Abgabe Rask |
-| `IT-DOC-003` | Velmor-Personalakte | Z02 Verwaltung | Abgabe Zeiger, Lore |
-| `IT-DOC-004` | Karte „Grimmach“ (handgezeichnet) | Z05 | zeigt Schmugglerverstecke |
-| `IT-DOC-005` | Tagebuch eines Grauen | Z02 | Lore, Akt IV |
-
-### 5.7 Schlüssel (`KEY`)
-
-| ID | Name | Öffnet | Quelle | Questrelevanz |
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `KEY-Z01-01` | Rathauskeller | Archiv + Lagerbuch | Rathaus-Pförtner (Leiche) | `Q-BRA-01-02` |
-| `KEY-Z01-02` | Apotheke Hinterzimmer | Medizinlager | Ilka LL1 kaufbar | `Q-ILK-01-01` |
-| `KEY-Z01-03` | Polizeirevier Asservate | Asservatenkammer | Rask schenkt ihn | `Q-RAS-01-01` |
-| `KEY-Z02-01` | Schlüsselkarte Labor B (rot) | Labortrakt B | Belohnung `Q-ZEI-02-02` | Hauptstory |
-| `KEY-Z02-02` | Serverraum | Serverraum | Velmor-Wachleiche | `Q-ZEI-01-03` |
-| `KEY-Z03-04` | Stellwerk | Stellwerk OG | Bahnarbeiter-Spind | `Q-WOL-01-02` |
-| `KEY-Z03-09` | Zollkammer | Zolltresor | Boss Zwillinge Hartung | `Q-WOL-03-04` |
-| `KEY-Z04-03` | Archiv | Patientenarchiv | Ilka (Belohnung) | `Q-ILK-02-03` |
-| `KEY-Z04-05` | Isolierstation | Isolierstation | Chefarzt-Büro | `Q-ILK-04-04` |
-| `KEY-Z05-01` | Schmugglerhütte | Hütte + Keller | Wolha (Belohnung) | `Q-WOL-02-02` |
-| `KEY-Z06-01` | Offiziersbaracke | Spinde, Valks Büro | ORDNA-Offiziere (4 %) | `Q-BRA-03-02` |
-| `KEY-Z06-02` | Turbinensteuerung | Steuerraum | Belohnung `Q-RAS-03-04` | `Q-RAS-04-03` |
-| `KEY-Z07-01` | Funkraum | Funkraum Hohe Warte | Zeiger | `Q-ZEI-03-03` |
+| `Q-QM-03-01` | Fieberkurve | `HANDIN` | 3× `battery_pack`, 2× `circuit_board`, 1× `car_battery` (244) | 260 Coins · XP L |
+| `Q-QM-03-02` | Ruhige Hand | `KILL` | 8 Gegner in `suburbs`, Bedingungen `night` und `silent` | 280 Coins · XP L |
+| `Q-QM-03-03` | Der Medizinkoffer | `FETCH` | `q_medical_reserve` in der Villa von Sunset Heights (Safe, `villa_safe_code`) bergen, extrahieren | 250 Coins · 3× `trauma_kit` · 1× `adrenaline` · XP XL |
+| `Q-QM-03-04` | Geständnis | `CHOICE` | Voraussetzung `Q-QM-03-03`, Dialog siehe unten | A 3 Kristalle · B 200 Coins · C keine |
+| `Q-QM-03-05` | Probelauf | `MULTI` | im Raid 10× heilen, 3 Raids extrahieren | 250 Coins · 1× `trauma_kit` · XP L |
 
-### 5.8 Ausrüstung, Werkzeug & Unique-Belohnungen
+> **OFFER `Q-QM-03-01` – Quartermaster:** „Ich will ein Messgerät bauen, das mir sagt, wie es dem Camp geht, bevor es krank wird. Teile habe ich keine. Du schon.“\
+> **TURNIN `Q-QM-03-03` – Quartermaster:** *(dreht den Koffer um, auf dem Deckel ein Kreis mit einem Kreuz)* „Das Zeichen. Es ist meine Handschrift. Ich habe diese Kisten selbst beschriftet. Setz dich bitte.“\
+> **`Q-QM-03-04` – Quartermaster:** „Der Block Captain kam in den ersten Tagen zur Turnhalle und wollte die Medikamente. Ich habe ihm die Hälfte gegeben, damit er meine Patienten in Ruhe ließ. Die neun sind trotzdem gestorben. Ich zähle es jeden Abend.“\
+> **Option A – Verzeihen:** „Du hast versucht, sie zu retten.“ → „Das sage ich mir jeden Abend. Es hilft nicht. Aber dass du es sagst, hilft ein bisschen.“ (Flag `FLAG_QM_VERGEBEN`)\
+> **Option B – Armor Dealer informieren:** „Der Armor Dealer muss das wissen.“ → „Ja. Wahrscheinlich. Ich werde nicht weglaufen.“ (Flag `FLAG_QM_ARMOR_INFORMIERT`, der Armor Dealer zahlt 200 Coins für die Auskunft)\
+> **Option C – Schweigen:** *(geht)* → „Verstehe.“ (Flag `FLAG_QM_SCHWEIGEN`)
 
-| ID | Name | Typ | Besonderheit | Herkunft |
+### 6.4 Kapitel 4 – „Neun Betten“ (Rang 4, Warehouse Rights, Suburbs und Industrial)
+
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `IT-GEA-001` | Gasmaske GM-90 „Falter“ | Gesicht | Pflicht in Kontaminationszonen | Ilka LL1 |
-| `IT-GEA-002` | Gasfilter F-3 | Verbrauch | 8 Min. Schutz | Ilka/Craft |
-| `IT-GEA-003` | Questtasche „Kurier“ | Container 2×2 | nur Questitems | Belohnung `Q-BRA-01-05` |
-| `IT-GEA-004` | ORDNA-Uniform | Verkleidung | ORDNA schießt erst bei < 15 m | Belohnung `Q-RAS-02-04` |
-| `IT-GEA-005` | Plattenträger „Hagel“ Kl. 5 | Rüstung | Unique, reparierbar | `Q-BRA-04-05` |
-| `IT-GEA-006` | Ghillie „Moorgeist“ | Tarnung | -40 % Sichtbarkeit im Moor | `Q-FOR-01-05` |
-| `IT-TOL-001` | Markierungsspray | Werkzeug | für `MARK`-Quests | alle Händler LL1 |
-| `IT-TOL-002` | Funkmarker MS-2 | Werkzeug | für `MARK` mit Fernortung | Zeiger LL1 |
-| `IT-TOL-003` | Bolzenschneider | Werkzeug | öffnet Ketten/Zäune an Spezialstellen | Brauer LL2 |
-| `IT-TOL-004` | Dosimeter „Geiger-K“ | Werkzeug | zeigt Kontamination | Ilka LL2 |
-| `IT-WPN-101` | Repetierer „Habicht“ | Waffe | Prototyp-Verschluss, Unique | `Q-BRA-02-05` (Bauplan) |
-| `IT-WPN-102` | Valks Sturmgewehr | Waffe | Boss-Drop | Oberst Valk |
-| `IT-AMM-077` | 7,62 „Los 77“ Panzerbrechend | Munition | nur nach `Q-BRA-02-02` kaufbar | Brauer LL3 |
-| `IT-COS-001` – `006` | Händler-Abzeichen (je Händler) | Kosmetik | Profil-Patch | Händler-Endquest |
+| `Q-QM-04-01` | Nachtschicht | `BOSS` | Block Captain bei Nacht besiegen. Der Kampf zählt auch für `Q-WD-04-03` und `Q-AD-04-01`, wenn sie offen sind | 500 Coins · 5 Kristalle · Titel „Nachtschicht“ · XP Boss |
+| `Q-QM-04-02` | Großbestellung | `HANDIN` | 1× `defibrillator`, 2× `surgical_kit`, 3× `saline`, 2× `antibiotics` (517) | 600 Coins · XP XL |
+| `Q-QM-04-03` | Hausrecht | `STREAK` | 3 Raids in Folge in `suburbs` oder `industrial` ohne Tod | 400 Coins · XP XL |
+| `Q-QM-04-04` | Neun Betten | `HANDIN` | je 1× `bandage`, `painkillers`, `healing_salve`, `medkit`, `adrenaline`, `antiseptic`, `saline`, `syringe`, `antibiotics` (184, Ausnahme von 4.4: Finale) | 250 Coins · 10 Kristalle · Titel „Sanitäter“ · Kosmetik „Medic Armband“ · XP Boss |
 
-## 6. Questline Brauer (`TR-BRA`) – „Das Fass ist nie leer“
+> **OFFER `Q-QM-04-04` – Quartermaster:** „Ich will Betten beziehen. Neun, wie damals, jedes mit dem, was ein Kranker braucht. Nicht für die Toten. Damit es wieder einen Ort gibt, an dem jemand gesund werden darf.“\
+> **TURNIN `Q-QM-04-04` – Quartermaster (nach Option A):** „Du hast mir einmal verziehen, als ich es nicht verdient hatte. Heute verdiene ich es vielleicht. Danke, Läufer.“\
+> **TURNIN `Q-QM-04-04` – Quartermaster (nach Option B oder C):** „Es steht. Das ist alles, was zählt. Was zwischen uns war, zählt weniger.“
 
-20 Quests in 4 Kapiteln. Roter Faden: Der Spieler deckt auf, dass Hagel ORDNA einst bewaffnet hat, und hilft ihm, das wiedergutzumachen – oder es zu vertuschen.
+Geheimquest dazu: `Q-SEC-01` (Abschnitt 12.2).
 
-### 6.1 Kapitel 1 – „Frisch angezapft“ (LL1)
+## 7. Questline Weapon Dealer (`WD`) – „Das Fass ist nie leer“
 
-#### Q-BRA-01-01 · Erster Ausschank
+20 Quests in 5 Kapiteln (der Weapon Dealer hat 5 Ränge). Roter Faden: Der Läufer findet heraus, dass der Weapon Dealer den Block Captain bewaffnet hat, und hilft ihm, das wiedergutzumachen oder es zu vertuschen. Die Kapitel-Namen: Frisch angezapft, Gärzeit, Trübes Fass, Letzte Runde, Legenden.
 
-- **Typ:** MULTI · **Zone:** Z01 · **Voraussetzung:** keine
-- **Ziele:** 5 Plünderer in Z01 eliminieren · 2× `IT-BAR-001` Zigaretten „Kaltstern“ (FIR) abgeben
-- **Belohnung:** 2.000 XP · 12.000 ₭ · REP +0,02 · Pistole PM-K + 2 Magazine
+### 7.1 Kapitel 1 – „Frisch angezapft“ (Rang 1, Open for Business, Valeria)
 
-> **OFFER – Brauer:** „Neu hier, was? Riechst noch nach Stadt. Pass auf: Unten auf dem Marktplatz hocken fünf Halunken und klauen meinen Lieferanten die Kippen. Mach sie kalt und bring mir zwei Schachteln mit. Dann reden wir übers Geld.“\
-**ACCEPT – Spieler:** „Fünf Halunken, zwei Schachteln. Klingt machbar.“\
-**DECLINE – Brauer:** „Auch gut. Durst kommt später von allein.“\
-**TURNIN – Brauer:** „Ha! Und noch nicht mal ein Loch im Hemd. Hier, eine Pistole. Behandle sie wie ein gutes Bier: kalt lagern, nicht schütteln.“
-
-#### Q-BRA-01-02 · Das Lagerbuch
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z01 · **Voraussetzung:** `Q-BRA-01-01`
-- **Ziele:** `KEY-Z01-01` beim toten Pförtner im Rathaus finden · `IT-QST-001` Lagerbuch im Rathauskeller finden · überleben und abgeben
-- **Belohnung:** 3.500 XP · 20.000 ₭ · REP +0,03 · `UNLOCK_SHOP` 9×19 AP (LL1)
-
-> **OFFER – Brauer:** „Bevor das hier alles den Bach runterging, hab ich mein Lagerbuch im Rathaus abgegeben. Zollkontrolle, frag nicht. Da steht drin, wo meine Vorräte liegen. Der Pförtner hatte den Kellerschlüssel – und der Pförtner liegt seit einem Jahr im Treppenhaus.“\
-**PROGRESS – Brauer:** „Keller gefunden? Nein? Der Pförtner hatte immer eine Thermoskanne dabei. Such die Kanne, dann findest du ihn.“\
-**TURNIN – Brauer:** „Mein Buch! Seite 14 – Fass 7 ist noch da. Du hast mir gerade die Rente gerettet, Jungspund.“
-
-#### Q-BRA-01-03 · Alte Freundin
-
-- **Typ:** PLACE · **Zone:** Z03 · **Voraussetzung:** `Q-BRA-01-02`
-- **Ziele:** ausgegebene Kiste `IT-BAR-004` Brauer-Pils am Briefkasten des Bahnwärterhäuschens ablegen · 2× `IT-BAR-003` Wodka „Moorgeist“ abgeben
-- **Belohnung:** 4.000 XP · REP +0,02 · `UNLOCK_TRADER` `TR-WOL`
-
-> **OFFER – Brauer:** „Am Bahndamm wohnt eine alte Dame. Wolha. Wenn sie dich fragt, ob du von mir kommst: ja. Wenn sie fragt, ob ich ihr noch Geld schulde: weiß nicht. Bring ihr die Kiste, und bring mir ihren Wodka. Sie weiß Bescheid.“\
-**TURNIN – Brauer:** „Hat sie geflucht? Gut. Wenn Wolha flucht, mag sie dich. Sie wird dir Geschäfte anbieten. Zähl danach deine Finger.“
-
-#### Q-BRA-01-04 · Papierkram
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z03 · **Voraussetzung:** `Q-BRA-01-02`
-- **Ziele:** `IT-QST-002` ORDNA-Frachtpapiere im Zollamt-Tresorraum finden (shared\_spawn) · abgeben
-- **Belohnung:** 5.000 XP · 25.000 ₭ · REP +0,03 · `UNLOCK_SHOP` `IT-TOL-003` Bolzenschneider (LL2)
-
-> **OFFER – Brauer:** „ORDNA schickt Züge durch den Güterbahnhof. Ich will wissen, was drin ist. Im Zollamt liegen die Frachtpapiere. Andere Berger wollen die auch – sei schneller.“\
-**TURNIN – Brauer:** *(liest, wird still)* „Sturmgewehre. Seriennummern 4400 aufwärts … Kenn ich. Nichts. Gute Arbeit. Geh jetzt.“\
-*Hinweis:* Erster Hinweis auf sein Geheimnis. Seriennummern tauchen in `Q-BRA-03-01` wieder auf.
-
-#### Q-BRA-01-05 · Leergut
-
-- **Typ:** HANDIN\_FIR · **Voraussetzung:** `Q-BRA-01-03`, `Q-BRA-01-04`
-- **Abgabe:** 3× `IT-BAR-010` Waffenöl · 2× `IT-BAR-008` Panzerband · 1× `IT-BAR-009` Schraubensortiment
-- **Belohnung:** 6.000 XP · REP +0,04 · `IT-GEA-003` Questtasche „Kurier“ · `UNLOCK_CRAFT` Waffenöl
-
-> **OFFER – Brauer:** „Mein Werkzeug rostet. Bring mir Öl, Band und Schrauben, und ich geb dir was, worin du deine wichtigen Sachen nicht verlierst.“\
-**TURNIN – Brauer:** „Die Tasche hat schon drei Kuriere überlebt. Die Kuriere nicht. Sei der vierte, der beides schafft.“
-
-### 6.2 Kapitel 2 – „Gärzeit“ (LL2)
-
-#### Q-BRA-02-01 · Probeschießen
-
-- **Typ:** KILL · **Zone:** Z03 · **Bedingung:** `cond.weapon=shotgun`
-- **Ziele:** 15 Gegner mit Schrotflinte eliminieren
-- **Belohnung:** 8.000 XP · 40.000 ₭ · REP +0,03 · Schrotflinte „Bockdoppel“
-
-> **OFFER – Brauer:** „Ich hab Posten Schrotpatronen gekriegt, Herkunft fragwürdig. Teste sie. Im Bahnhof gibt’s genug enge Ecken.“\
-**TURNIN – Brauer:** „Kein Rohrkrepierer? Dann kann ich sie verkaufen. Dein Name kommt aufs Etikett. Kleingedruckt.“
-
-#### Q-BRA-02-02 · Los 77
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z03 · **Benötigt:** `IT-TOL-003` Bolzenschneider
-- **Ziele:** Waggon 14 aufbrechen · `IT-QST-005` Munitionskiste „Los 77“ bergen · extrahieren
-- **Belohnung:** 12.000 XP · REP +0,05 · `UNLOCK_SHOP` `IT-AMM-077` (LL3)
-
-> **OFFER – Brauer:** „Los 77. Die beste Charge, die ich je hatte. Panzerbrechend. Steht in Waggon 14, mit Kette gesichert. Nimm den Bolzenschneider mit, sonst stehst du da wie bestellt und nicht abgeholt.“\
-**FAIL (Tod mit Kiste) – Brauer:** „Und jetzt hat irgendein Plünderer meine beste Munition. Großartig. Hol sie dir zurück – sie respawnt nicht, aber der Plünderer hat sie noch.“ *(Kiste droppt bei Spieler-Leiche und wird zu Lootziel)*\
-**TURNIN – Brauer:** „Riech mal. Riecht nach Ordnung. Ab jetzt kannst du die bei mir kaufen – wenn wir gute Freunde bleiben.“
-
-#### Q-BRA-02-03 · Schwarze Schafe
-
-- **Typ:** MARK · **Zone:** Z03 · **Benötigt:** `IT-TOL-002` Funkmarker MS-2 ×3
-- **Ziele:** 3 ORDNA-Lieferwagen am Laderampe Ost markieren
-- **Belohnung:** 10.000 XP · 55.000 ₭ · REP +0,04 · REP Rask +0,02
-
-> **OFFER – Brauer:** „Diese Lieferwagen bringen Waffen ins Werk. Ich will wissen, wohin genau. Kleb einen Marker dran, Zeiger verfolgt das Signal. Und ja, ich arbeite mit diesem Funkfreak zusammen. Sag’s keinem.“\
-**TURNIN – Brauer:** „Zeiger sagt, sie fahren zum Staudamm. Valk sitzt also da oben. Interessant.“
-
-#### Q-BRA-02-04 · Familiensilber
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 1× `IT-VAL-005` Sammler-Bierkrug „Kaltenbrucher 1888“ · 2× `IT-VAL-004` Velmor-Ehrennadel
-- **Belohnung:** 14.000 XP · REP +0,05 · `UNLOCK_HIDE` Brauereiecke (Bier-Craft im Versteck)
-
-> **OFFER – Brauer:** „Mein Großvater hat den Krug 1888 gemacht. Es gibt noch drei im Landkreis. Bring mir einen zurück. Und die Velmor-Nadeln? Die schmelz ich ein. Persönliche Gründe.“\
-**TURNIN – Brauer:** *(lange Pause)* „Der hat meinem Onkel gehört, siehst du die Delle? … Danke. Ich zeig dir, wie man Bier braut. Wird Zeit, dass jemand das weiß, der jung genug ist.“
-
-#### Q-BRA-02-05 · Habicht
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z02 · **Voraussetzung:** Spielerlevel 18
-- **Ziele:** Werkschutz-Waffenkammer im Verwaltungsgebäude finden · `IT-QST-004` Prototyp-Verschluss „Habicht“ bergen
-- **Belohnung:** 18.000 XP · REP +0,06 · `UNLOCK_CRAFT` `IT-WPN-101` Repetierer „Habicht“
-
-> **OFFER – Brauer:** „Velmor hatte einen eigenen Werkschutz. Und eine Waffenschmiede, von der keiner wissen sollte. Der Habicht-Verschluss ist das Beste, was da je rausgekommen ist. Hol ihn, und ich bau dir das Gewehr drumherum.“\
-**TURNIN – Brauer:** „Schau dir die Toleranzen an. Wer so was baut, plant keinen Werkschutz. Der plant einen Krieg.“
-
-### 6.3 Kapitel 3 – „Trübes Fass“ (LL3)
-
-#### Q-BRA-03-01 · Gerüchteküche
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 3× `IT-DOC-001` Intel-Mappe · 1× `IT-DOC-002` ORDNA-Dienstplan
-- **Belohnung:** 16.000 XP · 70.000 ₭ · REP +0,04
-
-> **OFFER – Brauer:** „Es gibt Gerüchte, dass ORDNA-Gewehre aus alten Bundeswehrbeständen kommen. Ich will wissen, wer das erzählt. Bring mir alles, was sie aufschreiben.“\
-**TURNIN – Brauer:** *(blättert, Seriennummer 4400 springt ins Auge)* „Da ist es. Okay. Setz dich. Ich muss dir was erzählen … nein. Noch nicht. Erst brauch ich einen Schuldschein zurück.“
-
-#### Q-BRA-03-02 · Der Schuldschein
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z06 · **Benötigt:** `KEY-Z06-01` Offiziersbaracke
-- **Ziele:** Spind 3 öffnen · `IT-QST-003` Valks Schuldschein bergen · extrahieren
-- **Belohnung:** 20.000 XP · REP +0,06 · 1× `IT-GEA-004` ORDNA-Uniform (Leihgabe, 3 Raids)
-
-> **OFFER – Brauer:** „Valk hat mir vor dem Zwischenfall 800 Gewehre abgekauft. Bezahlt hat er mit einem Schuldschein. Den will ich wiederhaben – nicht wegen des Geldes. Wegen meiner Unterschrift drauf.“\
-**ACCEPT – Spieler (Option):** „Du hast ORDNA bewaffnet?“ → **Brauer:** „Ich hab Kunden bewaffnet. Dass die Kunden Monster werden, stand nicht auf der Rechnung.“\
-**TURNIN – Brauer:** *(verbrennt den Schein in der Sudpfanne)* „So. Jetzt kann mich keiner mehr erpressen. Außer dir. Wirst du?“
-
-#### Q-BRA-03-03 · Mahnung
-
-- **Typ:** PLACE + KILL · **Zone:** Z06
-- **Ziele:** ausgegebenen Brief („Letzte Mahnung“) auf Valks Schreibtisch legen · 3 ORDNA-Offiziere mit Kopfschuss eliminieren
-- **Belohnung:** 22.000 XP · 90.000 ₭ · REP +0,05 · REP Rask +0,03
-
-> **OFFER – Brauer:** „Ich will, dass Valk weiß, dass ich weiß, wo er schläft. Leg ihm den Brief hin. Und für den Nachdruck: drei seiner Offiziere. Sauber.“\
-**TURNIN – Brauer:** „Echo-3 hat gefunkt: Valk hat den Brief gelesen und seinen Becher an die Wand geschmissen. Bestes Ergebnis seit Jahren.“
-
-#### Q-BRA-03-04 · Rückruf
-
-- **Typ:** MARK · **Zone:** Z06, Z02 · **Benötigt:** `IT-TOL-001` Markierungsspray ×4
-- **Ziele:** 4 Waffenkisten mit Seriennummern ab 4400 finden und markieren (2 in Z06 Waffenlager, 2 in Z02 Werkschutz)
-- **Belohnung:** 24.000 XP · REP +0,05 · `UNLOCK_SHOP` Gewehrgranaten (LL3)
-
-> **OFFER – Brauer:** „Ich kann nicht zurücknehmen, was ich verkauft habe. Aber Rasks Leute können die Kisten hochjagen, wenn sie wissen, wo sie stehen. Markier sie.“\
-**TURNIN – Brauer:** „Vier Kisten weniger. Sechshundert Gewehre sind noch draußen. Ich weiß. Ich zähle mit.“
-
-#### Q-BRA-03-05 · Beichte (Entscheidung)
-
-- **Typ:** DIALOG · **Voraussetzung:** `Q-BRA-03-04`, `TR-RAS` freigeschaltet
-- **Ziel:** Entscheiden, ob Rask die Wahrheit über Hagels Waffenhandel erfährt
-- **Option A – Wahrheit sagen:** REP Rask +0,08 · REP Brauer -0,03 · `SET_FLAG` `FLAG_BRA_BEICHTE` · Rask gibt später Rabatt auf Sprengstoff
-- **Option B – Schweigen:** REP Brauer +0,08 · `SET_FLAG` `FLAG_BRA_GEHEIM` · Brauer verkauft ab LL4 Schwarzmarkt-Granaten
-
-> **Brauer:** „Rask wird fragen, woher ORDNA seine Waffen hat. Er ist kein Dummkopf. Ich bitte dich nicht, zu lügen. Ich bitte dich nur … nicht freiwillig zu reden.“\
-**Option A – Spieler:** „Er hat ein Recht, es zu wissen.“ → **Brauer:** „Ja. Hat er. Dann geh. Und sag ihm, er kann mich gern besuchen. Ich hab Bier.“\
-**Option B – Spieler:** „Von mir erfährt er nichts.“ → **Brauer:** „Du bist ein schlechter Mensch, Jungspund. Gut, dass du auf meiner Seite bist.“
-
-### 6.4 Kapitel 4 – „Letzte Runde“ (LL4)
-
-#### Q-BRA-04-01 · Der lange Atem
-
-- **Typ:** KILL · **Bedingung:** `cond.weapon=bolt` · `cond.distance>=100m`
-- **Ziele:** 20 ORDNA-Soldaten eliminieren (beliebige Zone)
-- **Belohnung:** 30.000 XP · 150.000 ₭ · REP +0,04
-
-> **OFFER – Brauer:** „Der Habicht ist kein Spielzeug. Zeig mir, dass er tut, wofür er gebaut wurde. Aus Distanz. Mit Geduld. Wie beim Lagern.“
-
-#### Q-BRA-04-02 · Das rote Notizbuch
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z06 · **Voraussetzung:** `Q-BRA-03-03`
-- **Ziele:** Valks Büro im Turbinenhaus finden · `IT-QST-006` Rotes Notizbuch bergen
-- **Belohnung:** 28.000 XP · REP +0,05 · Hinweis auf `IT-QST-070` (Kellerfalter-Fragment A)
-
-> **OFFER – Brauer:** „Valk hat Buch geführt über jeden, der ihm was verkauft hat. Ein rotes Notizbuch. Mein Name steht drin. Und wahrscheinlich viele andere Namen, die uns interessieren.“\
-**TURNIN – Brauer:** „Hier, letzte Seite: ‚Kellerfalter – Ebene 3 – Sieg.‘ Sieg ist der Chefchemiker von Velmor. Der lebt also noch. Bring das Zeiger. Und dann bring mir einen Schnaps.“
-
-#### Q-BRA-04-03 · Der große Sud
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 1× `IT-VAL-009` Kupferbrennblase · 2× `IT-TEC-005` Militärakku · 5× `IT-BAR-011` Hopfen-Pellets · 3× `IT-BAR-005` Zucker
-- **Belohnung:** 25.000 XP · REP +0,05 · `UNLOCK_HIDE` Brennerei (Craft `IT-BAR-003` und Desinfektionsalkohol)
-
-> **OFFER – Brauer:** „Wenn das hier vorbei ist, will ich wieder Bier machen. Richtig. Für alle. Dafür brauch ich eine Brennblase, Strom und Hopfen. Und Zucker. Viel Zucker.“\
-**TURNIN – Brauer:** „Der erste Sud seit dem Zwischenfall. Du kriegst das erste Glas. Und das zweite. Das dritte kriegt Valk – über den Kopf.“
-
-#### Q-BRA-04-04 · Zapfenstreich
-
-- **Typ:** KILL (Boss) · **Zone:** Z06 · **Teilt Fortschritt mit:** `Q-RAS-04-01`
-- **Ziele:** Oberst Valk eliminieren · `IT-WPN-102` Valks Sturmgewehr abgeben (Seriennummer 4401)
-- **Belohnung:** 45.000 XP · 300.000 ₭ · REP +0,08 · `TITLE` „Zapfenstreich“
-
-> **OFFER – Brauer:** „Seriennummer 4401. Das erste Gewehr, das ich ihm verkauft hab. Er trägt es immer noch. Ich will es zurück. Was mit Valk passiert, ist mir egal. Nein. Ist es nicht.“\
-**TURNIN – Brauer:** *(legt das Gewehr auf den Tresen, lädt es nicht)* „Das hängt jetzt über der Theke. Damit ich jeden Tag sehe, was ich angerichtet hab. Danke, dass du es mir gebracht hast.“
-
-#### Q-BRA-04-05 · Stammgast
-
-- **Typ:** SURVIVE · **Bedingung:** `cond.no_death` (Kette resettet bei Tod)
-- **Ziele:** 5 Raids in Folge in Z02 oder Z06 überleben
-- **Belohnung:** 50.000 XP · REP +0,10 · `IT-GEA-005` Plattenträger „Hagel“ · `IT-COS-001` Abzeichen „Brauerei Hagel“ · `TITLE` „Stammgast“
-
-> **OFFER – Brauer:** „Ich hab eine letzte Weste. Meine eigene. Die geb ich nur jemandem, der zurückkommt. Fünfmal. Am Stück.“\
-**TURNIN – Brauer:** „Ab heute hast du hier einen Stammplatz. Und einen Deckel, der nie bezahlt werden muss. Na ja. Fast nie.“
-
-## 7. Questline Schwester Ilka (`TR-ILK`) – „Neun Betten“
-
-20 Quests in 4 Kapiteln. Roter Faden: Ilka sucht ein Gegenmittel gegen Graufalter und muss sich ihrer Schuld an den neun zurückgelassenen Patienten stellen. Patientin **M-19** ist Lotte Brandt, die Tochter des Försters.
-
-### 7.1 Kapitel 1 – „Erstversorgung“ (LL1)
-
-#### Q-ILK-01-01 · Hinterzimmer
-
-- **Typ:** HANDIN\_FIR · **Zone:** Z01 · **Benötigt:** `KEY-Z01-02` (bei Ilka kaufbar)
-- **Abgabe:** 3× `IT-MED-001` Verbandspäckchen · 2× `IT-MED-008` Antibiotikum „Aurelin“
-- **Belohnung:** 2.000 XP · 10.000 ₭ · REP +0,02 · 2× `IT-MED-010` Erste-Hilfe-Tasche
-
-> **OFFER – Ilka:** „Die Apotheke am Markt hat ein Hinterzimmer. Der Apotheker hat dort gehortet, was ich brauche. Er braucht es nicht mehr. Du kannst ihn grüßen, er liegt hinter der Theke.“\
-**TURNIN – Ilka:** „Alles noch versiegelt. Gut. Ich frage nicht, woher du das hast. Ich frage, ob es steril ist – und das ist es.“
-
-#### Q-ILK-01-02 · Das Dienstbuch
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z04 · **Voraussetzung:** Spielerlevel 8
-- **Ziele:** Schwesternzimmer im 2. OG des Klinikums finden · `IT-QST-010` Ilkas Dienstbuch bergen
-- **Belohnung:** 4.000 XP · 25.000 ₭ · REP +0,03 · `UNLOCK_SHOP` Morphin-Autoinjektor (LL2)
-
-> **OFFER – Ilka:** „In der Nacht des Zwischenfalls habe ich alles stehen und liegen gelassen. Auch mein Dienstbuch. Darin stehen die Namen. Alle Namen. Ich will sie nicht vergessen.“\
-**TURNIN – Ilka:** *(schlägt die letzte Seite auf, Finger auf einer Liste mit neun Namen)* „Neun Betten auf Station 4. Ich hatte nur zwei Hände. Danke. Geh bitte, ich brauche einen Moment.“
-
-#### Q-ILK-01-03 · Sterile Hände
-
-- **Typ:** HANDIN\_ANY
-- **Abgabe:** 2× `IT-BAR-003` Wodka „Moorgeist“ · 2× `IT-BAR-008` Panzerband · 1× `IT-MED-010` Erste-Hilfe-Tasche
-- **Belohnung:** 5.000 XP · REP +0,03 · `IT-GEA-001` Gasmaske GM-90 „Falter“ · 3× `IT-GEA-002` Gasfilter F-3
-
-> **OFFER – Ilka:** „Der Wodka ist zum Desinfizieren. Wenn du ihn trinkst, verkaufe ich dir keine Gasmaske. Ohne Gasmaske stirbst du im Chemiewerk in vier Minuten. Ich habe nachgezählt.“\
-**TURNIN – Ilka:** „Die Maske hat einem Feuerwehrmann gehört. Er hat sie mir gegeben, bevor er wieder reinging. Sie ist besser als jede, die du kaufen kannst.“
-
-#### Q-ILK-01-04 · Station 4
-
-- **Typ:** VISIT + FIND\_EXTRACT · **Zone:** Z04 · **Bedingung:** `cond.time=night`
-- **Ziele:** Station 4 nachts betreten · `IT-QST-014` Foto von der Pinnwand nehmen · extrahieren
-- **Belohnung:** 6.000 XP · REP +0,04 · `UNLOCK_SHOP` Atropin-Autoinjektor (LL2)
-
-> **OFFER – Ilka:** „Station 4. Ich gehe da nicht mehr hin. Auf der Pinnwand hing ein Foto vom Team, Weihnachten. Bring es mir. Und geh nachts – tagsüber hält sich dort jemand auf. Jemand, den ich kannte.“\
-**PROGRESS – Ilka:** „Du hast Pfeile gehört? Kleine, gefiederte? Dann ist sie noch da. Bleib in Bewegung.“\
-**TURNIN – Ilka:** *(zeigt auf eine Frau am Rand des Fotos)* „Das ist Edda. Hebamme auf der Geburtsstation. Sie ist geblieben, als ich gegangen bin. Ich glaube, sie ist immer noch da.“
-
-#### Q-ILK-01-05 · Atemnot
-
-- **Typ:** VISIT · **Zone:** Z02 · **Benötigt:** `IT-TOL-004` Dosimeter (ausgeliehen), `cond.gear=gasmask`
-- **Ziele:** 3 Messpunkte in Kontaminationszonen ablesen (Tanklager, Kühlturm, Klärbecken) · extrahieren
-- **Belohnung:** 7.000 XP · 30.000 ₭ · REP +0,04 · `UNLOCK_CRAFT` Gasfilter F-3
-
-> **OFFER – Ilka:** „Ich brauche Messwerte aus dem Werk. Wo das Gas am dichtesten ist, finden wir vielleicht die Quelle. Nimm mein Dosimeter. Bring es zurück. Und dich auch.“\
-**TURNIN – Ilka:** „Kühlturm: 340 ppm. Das ist nicht Restgas. Da produziert noch jemand.“
-
-### 7.2 Kapitel 2 – „Visite“ (LL2)
-
-#### Q-ILK-02-01 · Rasks Verwundete
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 2× `IT-MED-007` Chirurgie-Set „Aurel“ · 3× `IT-MED-002` Wundklammer-Set
-- **Belohnung:** 9.000 XP · REP +0,04 · REP Rask +0,05 · `UNLOCK_TRADER` `TR-RAS` (mit Spielerlevel 12)
-
-> **OFFER – Ilka:** „Die Wache hat letzte Nacht sechs Leute verloren und acht Verletzte. Rask ist ein Sturkopf, aber seine Leute verbluten. Bring mir Material, und ich sorge dafür, dass er von dir hört.“\
-**TURNIN – Ilka:** „Rask lässt ausrichten, du sollst ihn besuchen. Er sagt nicht danke. Das ist bei ihm das Gleiche.“
-
-#### Q-ILK-02-02 · Kaltes Gold
-
-- **Typ:** HANDIN\_FIR · **Zone:** Z04
-- **Abgabe:** 5× `IT-VAL-003` Goldkrone (aus der Leichenhalle)
-- **Belohnung:** 10.000 XP · 60.000 ₭ · REP +0,03 · `KEY-Z04-03` Archivschlüssel
-
-> **OFFER – Ilka:** „Wolha tauscht Antibiotika nur gegen Gold. Im Keller des Klinikums liegen Tote mit Goldzähnen. Ich weiß, wie das klingt. Lebende gehen vor.“\
-**DECLINE – Spieler:** „Das mach ich nicht.“ → **Ilka:** „Respektiere ich. Dann sterben eben drei Kinder an Lungenentzündung. Komm wieder, wenn du deine Meinung änderst.“\
-**TURNIN – Ilka:** „Danke. Ich habe für jeden von ihnen eine Kerze angezündet. Nimm den Archivschlüssel – du wirst ihn brauchen.“
-
-#### Q-ILK-02-03 · Akte M-19
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z04 · **Benötigt:** `KEY-Z04-03`
-- **Ziele:** `IT-QST-011` Patientenakte M-19 im Archiv finden · extrahieren
-- **Belohnung:** 12.000 XP · REP +0,05 · `UNLOCK_SHOP` Jodtabletten (LL2)
-
-> **OFFER – Ilka:** „Patientin M-19 war die erste. Sie kam vier Tage vor dem Zwischenfall mit Symptomen. Vier Tage. Das heißt, Velmor wusste es vorher.“\
-**TURNIN – Ilka:** „Lotte Brandt, 19 Jahre, Laborpraktikantin bei Velmor. Brandt … Der Förster heißt Brandt. Weiß er, dass seine Tochter Patientin Null war?“\
-*Hinweis:* Verbindet Ilka-Line mit `TR-FOR` und `Q-MAIN-4-xx`.
-
-#### Q-ILK-02-04 · Kühlkette ⏱
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z04 · **Zeitlimit:** Box verdirbt nach 30 Min. Raidzeit
-- **Ziele:** `IT-QST-012` Kühlbox mit Blutproben im Laborkühlraum bergen · innerhalb von 30 Minuten extrahieren
-- **Belohnung:** 14.000 XP · 70.000 ₭ · REP +0,05
-
-> **OFFER – Ilka:** „Im Kühlraum steht eine Box mit Blutproben der neun Patienten. Das Notstromaggregat läuft noch, aber sobald du die Box rausnimmst, tickt die Uhr. Dreißig Minuten. Lauf.“\
-**FAIL – Ilka:** „Verdorben. Die waren nicht zu ersetzen. … Es gibt noch eine zweite Box im Isolierlabor. Diesmal schneller.“ *(Retry nach 12 h, Fundort wechselt)*\
-**TURNIN – Ilka:** „Kalt. Perfekt. Wenn in diesen Proben Antikörper sind, haben die neun vielleicht doch nicht umsonst …“ *(bricht ab)*
-
-#### Q-ILK-02-05 · Die Spur der Hebamme
-
-- **Typ:** VISIT · **Zone:** Z04 · **Bedingung:** `cond.no_death`
-- **Ziele:** Kapelle, Kreißsaal und Dachgarten betreten · an jedem Ort die Kreidezeichen finden · Raid überleben
-- **Belohnung:** 15.000 XP · REP +0,04 · Lore-Eintrag „Edda Kessler“
-
-> **OFFER – Ilka:** „Berger erzählen von einer Frau, die mit Giftpfeilen jagt. Ich glaube, es ist Edda. Sie hinterlässt Zeichen – Kreide, wie wir früher auf der Station. Finde sie. Aber stell dich ihr nicht.“\
-**TURNIN – Ilka:** „Drei Zeichen: ‚Mutter‘, ‚Wiege‘, ‚Schuld‘. Sie spricht mit mir. Sie weiß, dass ich zuhöre.“
-
-### 7.3 Kapitel 3 – „Diagnose“ (LL3)
-
-#### Q-ILK-03-01 · Fieberkurve
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 3× `IT-TEC-010` Dosimeter-Platine · 2× `IT-TEC-001` Leiterplatte · 1× `IT-TEC-005` Militärakku
-- **Belohnung:** 16.000 XP · REP +0,04 · `UNLOCK_HIDE` Analyse-Labor (Versteck)
-
-> **OFFER – Ilka:** „Ich will einen Analysator bauen. Zeiger hat mir gezeigt wie. Er redet zu viel, aber er weiß, was er tut.“\
-**TURNIN – Ilka:** „Er piept. Das heißt, er lebt. Wie wir alle.“
-
-#### Q-ILK-03-02 · Hausbesuch
-
-- **Typ:** PLACE · **Zone:** Z02 · **Bedingung:** kein Grauer darf im Raid getötet werden
-- **Ziele:** 3× ausgegebene `IT-MED-010` Erste-Hilfe-Tasche in den Lagern der Grauen ablegen (Kantine, Pförtnerhaus, Kesselhaus)
-- **Belohnung:** 18.000 XP · REP +0,05 · `SET_FLAG` `FLAG_GRAUE_HILFE_1` (Graue greifen 1 Raid lang nicht zuerst an)
-
-> **OFFER – Ilka:** „Die Grauen sind keine Monster. Es sind Arbeiter, Nachbarn, Patienten. Bring ihnen Medizin. Ohne Schuss. Wenn du schießt, ist alles umsonst.“\
-**FAIL – Ilka:** „Du hast geschossen. Ich weiß, sie haben angefangen. Trotzdem. Versuch es nochmal.“\
-**TURNIN – Ilka:** „Einer hat ein Zeichen an die Wand gemalt, nachdem du weg warst. Ein Kreuz in einem Kreis. Das ist das Zeichen für ‚Arzt‘ bei denen.“
-
-#### Q-ILK-03-03 · Charge 0
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z02 · **Benötigt:** `KEY-Z02-01` Schlüsselkarte Labor B (von `Q-ZEI-02-02`)
-- **Ziele:** Tresor in Labortrakt B öffnen · `IT-QST-013` Gegenmittel „Charge 0“ bergen
-- **Belohnung:** 25.000 XP · 120.000 ₭ · REP +0,06
-
-> **OFFER – Ilka:** „Velmor hatte ein Gegenmittel. Charge 0, nie getestet. Es liegt in einem Tresor im Labor B. Zeiger hat eine Karte für die Tür. Ich habe Velmor einmal vertraut. Ich muss dir etwas sagen, wenn du zurückkommst.“\
-**TURNIN – Ilka:** „Eine Ampulle. Eine einzige. Setz dich bitte.“ → leitet direkt zu `Q-ILK-03-04`
-
-#### Q-ILK-03-04 · Geständnis (Entscheidung)
-
-- **Typ:** DIALOG
-- **Ziel:** Ilkas Geständnis anhören und reagieren
-- **Option A – Verzeihen:** REP Ilka +0,06 · Ilka-Preise -5 %
-- **Option B – Rask informieren:** REP Rask +0,05 · REP Ilka -0,04 · Ilka-Preise +10 % bis `Q-ILK-04-05` · `SET_FLAG` `FLAG_ILK_VERRATEN`
-- **Option C – Schweigen und gehen:** keine Änderung, Dialog in `Q-ILK-04-05` verändert sich
-
-> **Ilka:** „Velmor-Leute kamen nach dem Zwischenfall zu mir. Sie wollten Proben der neun Patienten. Sie versprachen mir ein Gegenmittel. Ich habe ihnen die Proben gegeben. Und dann habe ich die Patienten zurückgelassen, weil ich dachte, das Gegenmittel kommt. Es kam nie.“\
-**Option A – Spieler:** „Du hast versucht, sie zu retten.“ → **Ilka:** „Das sage ich mir jeden Abend. Es hilft nicht. Aber dass du es sagst … hilft ein bisschen.“\
-**Option B – Spieler:** „Rask muss das erfahren.“ → **Ilka:** „Ja. Wahrscheinlich. Ich werde nicht weglaufen.“\
-**Option C – Spieler:** *(schweigt, geht)* → **Ilka:** *(leise)* „Verstehe.“
-
-#### Q-ILK-03-05 · Feldtest
-
-- **Typ:** SURVIVE · **Zone:** Z02 · **Benötigt:** `IT-QST-016` Testserum T-1 (ausgegeben)
-- **Ziele:** Testserum in der Kontaminationszone Kühlturm injizieren · 10 Minuten ohne Gasmaske in der Zone überleben · extrahieren
-- **Belohnung:** 28.000 XP · REP +0,06 · `UNLOCK_SHOP` `IT-MED-004` Atropin in Großpackung
-
-> **OFFER – Ilka:** „Ich habe Charge 0 analysiert und eine Testversion gemischt. Ich teste es nicht an den Grauen. Ich teste es nicht an Kindern. Ich frage dich. Du darfst Nein sagen.“\
-**TURNIN – Ilka:** „Zehn Minuten. Deine Werte sind stabil. Es wirkt. Nicht lange, nicht gut, aber es wirkt.“
-
-### 7.4 Kapitel 4 – „Heilung“ (LL4)
-
-#### Q-ILK-04-01 · Brief an Ilka
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z04
-- **Ziele:** `IT-QST-015` Brief der Hebamme am Altar der Kapelle bergen
-- **Belohnung:** 22.000 XP · REP +0,04
-
-> **OFFER – Ilka:** „In der Kapelle liegt ein Brief mit meinem Namen. Kreide auf dem Umschlag. Ich habe Angst, ihn selbst zu holen.“\
-**TURNIN – Ilka:** *(liest vor)* „‚Ich habe die neun gepflegt, bis sieben gestorben sind. Zwei leben. Ich habe die Formel, die Velmor nie fertig hatte. Komm selbst, Ilka.‘ … Zwei leben.“
-
-#### Q-ILK-04-02 · Nachtschicht (Entscheidung)
-
-- **Typ:** MULTI · **Zone:** Z04 · **Bedingung:** `cond.time=night`
-- **Ziele:** Die Hebamme im Kreißsaal finden · dann **entweder** töten **oder** ohne gezogene Waffe 30 Sekunden in ihrer Nähe bleiben (Gespräch)
-- **Ausgang Töten:** 35.000 XP · `IT-MED-030` Serum „Nachtschatten“ · Formel teilweise (Ilka braucht in 04-05 zusätzlich 3× `IT-TEC-007`) · REP Ilka -0,02
-- **Ausgang Gespräch:** 35.000 XP · Formel vollständig · REP Ilka +0,08 · Hebamme wird seltener Wander-NPC (tauscht Seren gegen Ikonen) · `SET_FLAG` `FLAG_HEBAMME_LEBT`
-
-> **Hebamme (Gespräch):** „Du riechst nach ihr. Nach Desinfektion und schlechtem Gewissen. Sag Ilka: Die zwei, die leben, sind Kinder. Sie sind bei den Grauen. Und die Formel … nimm. Ich bin müde.“\
-**TURNIN – Ilka (nach Gespräch):** „Sie lebt. Und zwei von meinen neun auch. Ich … ich weiß nicht, was ich sagen soll. Das ist neu für mich.“\
-**TURNIN – Ilka (nach Töten):** „Ich habe dich gebeten, sie zu finden. Nicht … Gut. Es ist geschehen. Gib mir, was sie hatte.“
-
-#### Q-ILK-04-03 · Großbestellung
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 2× `IT-MED-006` Blutkonserve · 3× `IT-MED-004` Atropin · 4× `IT-MED-005` Jodtabletten · 1× `IT-MED-007` Chirurgie-Set
-- **Belohnung:** 25.000 XP · 200.000 ₭ · REP +0,05
-
-> **OFFER – Ilka:** „Wenn das Gegenmittel funktioniert, brauche ich ein Feldlazarett für hundert Menschen. Bring mir alles, was du findest. Alles.“
-
-#### Q-ILK-04-04 · Saubere Luft
-
-- **Typ:** PLACE · **Zone:** Z04 · **Benötigt:** `KEY-Z04-05` Isolierstation
-- **Ziele:** 3 ausgegebene Luftfilter-Kartuschen in den Lüftungsschächten der Isolierstation einsetzen
-- **Belohnung:** 30.000 XP · REP +0,05 · `SET_FLAG` `FLAG_KLINIK_SAUBER` (Isolierstation ohne Gas, neuer Lootbereich)
-
-> **OFFER – Ilka:** „Ich will zurück ins Klinikum. Auf meine Station. Dafür muss die Luft sauber sein.“\
-**TURNIN – Ilka:** „Ich war heute auf Station 4. Zum ersten Mal seit vierzehn Monaten. Ich habe die Betten neu bezogen. Alle neun.“
-
-#### Q-ILK-04-05 · Gegenmittel G-1
-
-- **Typ:** SURVIVE · **Zone:** Z02 (Labortrakt B) · **Voraussetzung:** `Q-ILK-04-02`, `Q-ILK-04-03`
-- **Ziele:** stabiles Gegenmittel G-1 injizieren · Labortrakt B komplett durchqueren (3 Checkpoints) · extrahieren
-- **Belohnung:** 50.000 XP · REP +0,10 · `UNLOCK_CRAFT` `IT-MED-031` Gegenmittel G-1 · `IT-COS-002` Abzeichen „Rotes Kreuz Kaltenbruch“ · `TITLE` „Sanitäter“
-
-> **OFFER – Ilka:** „G-1. Stabil, fünfzehn Minuten Immunität. Wenn du damit durch Labor B kommst, kann ich es allen geben. Den Grauen auch. Vor allem den Grauen.“\
-**TURNIN – Ilka (Option A verziehen):** „Du hast mir einmal verziehen, als ich es nicht verdient hatte. Heute verdiene ich es vielleicht. Danke, Berger.“\
-**TURNIN – Ilka (Option B/C):** „Es funktioniert. Das ist alles, was zählt. Was zwischen uns war, zählt weniger.“
-
-## 8. Questline Zeiger (`TR-ZEI`) – „Root-Zugriff“
-
-20 Quests in 4 Kapiteln. Roter Faden: Zeiger baut ein Funknetz über die Zone, jagt die Velmor-Daten – und gesteht am Ende, dass sein Konfigurationsfehler den Zwischenfall erst möglich machte.
-
-### 8.1 Kapitel 1 – „Handshake“ (LL1)
-
-#### Q-ZEI-01-01 · Ping
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 2× `IT-TEC-001` Leiterplatte · 2× `IT-TEC-002` Kondensatorbündel
-- **Belohnung:** 2.500 XP · 12.000 ₭ · REP +0,02 · 3× `IT-TOL-002` Funkmarker MS-2
-
-> **OFFER – Zeiger:** „Ping. Ping? Ah, du empfängst. Hallo, Paket. Ich brauche Hardware. Platinen, Kondensatoren. Nichts Exotisches. Noch nicht.“\
-**TURNIN – Zeiger:** „Pong. Latenz okay, Lieferung okay. Du bist offiziell ein Node in meinem Netzwerk. Herzlichen Glückwunsch, das ist eine Ehre, die du noch nicht verstehst.“
-
-#### Q-ZEI-01-02 · Antennenwald
-
-- **Typ:** PLACE · **Zone:** Z01
-- **Ziele:** je 1× `IT-TEC-003` Funkmodul FM-12 auf Kirchturm St. Veit, Rathausdach und Wasserturm platzieren
-- **Belohnung:** 5.000 XP · REP +0,03 · `UNLOCK_EXIT` „Kanalisation Nord“ (Z01) · Zonenkarte zeigt aktive Extracts
-
-> **OFFER – Zeiger:** „Drei hohe Punkte, drei Module, ein Netz. Und bevor du fragst: Ja, auf dem Kirchturm gibt’s einen Scharfschützen. Nein, das ist nicht mein Problem.“\
-**TURNIN – Zeiger:** „Signal steht. Ich sehe jetzt die Kanalisation – da ist ein Ausgang, den keiner kennt. Jetzt du schon.“
-
-#### Q-ZEI-01-03 · Mnemosyne
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z02 · **Benötigt:** `KEY-Z02-02` Serverraum (Velmor-Wachleiche, Pförtnerhaus)
-- **Ziele:** `IT-QST-021` Festplatte „Mnemosyne“ aus Rack 4 ausbauen · extrahieren
-- **Belohnung:** 8.000 XP · 40.000 ₭ · REP +0,04
-
-> **OFFER – Zeiger:** „Mnemosyne, griechische Göttin der Erinnerung, und zufällig auch das Backup-System von Velmor. Rack 4, unterste Einheit. Fass nichts anderes an. Wirklich. Nichts.“\
-**TURNIN – Zeiger:** „Verschlüsselt. AES-256. Ich liebe es, wenn sie sich Mühe geben. Gib mir ein paar Wochen.“
-
-#### Q-ZEI-01-04 · Peilsender
-
-- **Typ:** PLACE · **Zone:** Z03 · **Benötigt:** `IT-QST-025` Peilsender (ausgegeben)
-- **Ziele:** Peilsender unter dem Fahrgestell des ORDNA-Konvoi-LKW (fährt 12–18 Min. nach Raidstart durch das Osttor) anbringen
-- **Belohnung:** 7.000 XP · REP +0,03 · REP Brauer +0,02
-
-> **OFFER – Zeiger:** „Der Konvoi kommt einmal pro Raid. Du hast etwa 40 Sekunden, während sie am Tor kontrollieren. Klebe, renn, lebe. In der Reihenfolge.“\
-**TURNIN – Zeiger:** „Signal läuft. Bahnhof, Moorwald, Damm. Valk hat da oben ein Nest. Sag’s dem Brauer, der zahlt für so was.“
-
-#### Q-ZEI-01-05 · Funkstille
-
-- **Typ:** VISIT · **Zone:** Z05
-- **Ziele:** 3 Hochstände im Moorwald besuchen und mit dem Funkgerät peilen (je 15 s Interaktion) · überleben
-- **Belohnung:** 9.000 XP · REP +0,04 · `UNLOCK_TRADER` `TR-FOR`
-
-> **OFFER – Zeiger:** „Da sendet jemand im Moorwald. Morsezeichen. Analog. Wer macht heute noch Morse? Entweder ein Genie oder ein Opa. Find es raus.“\
-**TURNIN – Zeiger:** „Ein Förster. Natürlich ein Förster. Er will nicht mit mir reden, aber mit dir. Er sagt, du ‚läufst wie jemand, der zuhört‘. Was auch immer das heißt.“
-
-### 8.2 Kapitel 2 – „Exploit“ (LL2)
-
-#### Q-ZEI-02-01 · Tote Karten
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 3× `IT-QST-022` defekte ORDNA-Schlüsselkarte (12 % Drop bei ORDNA-Offizieren)
-- **Belohnung:** 12.000 XP · 60.000 ₭ · REP +0,04
-
-> **OFFER – Zeiger:** „ORDNA-Offiziere tragen Schlüsselkarten. Kaputte Karten sind für mich wie offene Bücher. Bring mir drei.“
-
-#### Q-ZEI-02-02 · Klonkrieger
-
-- **Typ:** HANDIN\_ANY
-- **Abgabe:** 2× `IT-TEC-003` Funkmodul FM-12 · 1× `IT-TEC-004` Glasfaserkabel-Rolle
-- **Belohnung:** 14.000 XP · REP +0,05 · `KEY-Z02-01` Schlüsselkarte Labor B (rot)
-
-> **OFFER – Zeiger:** „Ich hab die Karten ausgelesen. Jetzt brauch ich Hardware, um eine eigene zu schreiben. Rote Karte, Labor B. Da will jeder hin. Ilka auch.“\
-**TURNIN – Zeiger:** „Frisch geklont. Funktioniert genau dreimal pro Raid. Danach musst du improvisieren.“
-
-#### Q-ZEI-02-03 · Datenleck
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 4× `IT-DOC-003` Velmor-Personalakte
-- **Belohnung:** 15.000 XP · REP +0,04 · startet `Q-MAIN-2-01`
-
-> **OFFER – Zeiger:** „Mnemosyne will ein Passwort. Velmor-Leute haben ihre Passwörter auf Zettel geschrieben, in ihre Personalakten geheftet. Ich wünschte, ich würde Witze machen.“\
-**TURNIN – Zeiger:** „Passwort von Dr. Leonhard Sieg: ‚Falter1988‘. Ein Chefchemiker. Unfassbar. Und weißt du, was das Erste ist, was ich auf Mnemosyne finde? Sein Tagebuch. Er lebt. Oder lebte.“
-
-#### Q-ZEI-02-04 · Wachhund
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z06
-- **Ziele:** `IT-QST-023` USB-Stick „Wachhund“ im Kommunikationsraum finden (shared\_spawn) · extrahieren
-- **Belohnung:** 18.000 XP · 80.000 ₭ · REP +0,05
-
-> **OFFER – Zeiger:** „ORDNA hat eine Cyber-Abteilung. Sie nennen sich ‚Wachhund‘. Sie suchen mich. Ihr Werkzeug liegt auf einem Stick im Damm. Ich will ihn, bevor sie mich finden.“\
-**TURNIN – Zeiger:** „Sie hatten meine IP. Fast. Jetzt haben sie eine IP in Kasachstan. Danke, Paket.“
-
-#### Q-ZEI-02-05 · Gegenangriff ⏱
-
-- **Typ:** MULTI · **Zone:** Z06 · **Zeitlimit:** 24 Echtzeit-Stunden
-- **Ziele:** 3 ORDNA-Terminals (Wachstube, Turbinenhalle, Verwaltung) je 20 s hacken · überleben
-- **Belohnung:** 20.000 XP · REP +0,05 · `UNLOCK_SHOP` Wärmebild-Monokular (LL3)
-
-> **OFFER – Zeiger:** „Sie haben ein Update eingespielt. Ich hab ein Zeitfenster von 24 Stunden, bevor meine Hintertür zu ist. Drei Terminals, zwanzig Sekunden pro Stück. Sei ein Virus.“\
-**FAIL – Zeiger:** „Patch durch. Hintertür zu. Ich such eine neue. Morgen. Vielleicht.“
-
-### 8.3 Kapitel 3 – „Höhenluft“ (LL3)
-
-#### Q-ZEI-03-01 · Bergfunk
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 2× `IT-TEC-009` Richtantenne · 1× `IT-TEC-005` Militärakku
-- **Belohnung:** 20.000 XP · REP +0,04
-
-> **OFFER – Zeiger:** „Mein Netz ist zu flach. Ich brauche Höhe. Die Hohe Warte. Alter Funkturm auf dem Berg. Aber erstmal Antennen.“
-
-#### Q-ZEI-03-02 · Echo
-
-- **Typ:** VISIT + DIALOG · **Zone:** Z03 · **Bedingung:** `cond.time=night`
-- **Ziele:** Funkgerät im Stellwerk benutzen · Gespräch mit Echo-3 führen
-- **Belohnung:** 22.000 XP · REP +0,05 · `UNLOCK_ZONE` Z07 Funkstation Hohe Warte
-
-> **Echo-3 (Funk):** „Wer ist da? … Ein Berger. Hör zu, ich habe die Zugangsroute zur Hohen Warte. Der Pass ist vermint, außer am Bachlauf. Sag deinem Funkfreund, ich will raus aus ORDNA. Und ich will Garantien.“\
-**TURNIN – Zeiger:** „Ein Deserteur. Großartig. Menschen sind unberechenbarer als Code, aber wir nehmen, was wir kriegen.“
-
-#### Q-ZEI-03-03 · Codebuch
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z07 · **Benötigt:** `KEY-Z07-01` (ausgegeben)
-- **Ziele:** `IT-QST-024` Funkcodebuch „Echo“ im Funkraum bergen
-- **Belohnung:** 24.000 XP · 100.000 ₭ · REP +0,05
-
-> **OFFER – Zeiger:** „Ab hier wird’s kalt. Schneesturm, Scharfschützen, schlechte Laune. Im Funkraum liegt das Codebuch, mit dem ORDNA Airdrops anfordert.“\
-**TURNIN – Zeiger:** „Jetzt kann ich mitlesen, wenn sie Kisten abwerfen. Bald kannst du das auch.“
-
-#### Q-ZEI-03-04 · Relais
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z07
-- **Ziele:** `IT-QST-026` Relaiskomponente RK-3 aus dem Schaltkasten am Antennenmast ausbauen · extrahieren
-- **Belohnung:** 22.000 XP · REP +0,04
-
-> **OFFER – Zeiger:** „Das Relais ist durchgeschmort. Bring es mir, ich flicke es. Ja, ich weiß, du musst danach nochmal hoch. Fitness ist gesund.“
-
-#### Q-ZEI-03-05 · Sendemast
-
-- **Typ:** PLACE + SURVIVE · **Zone:** Z07
-- **Ziele:** repariertes Relais einsetzen · 3 Minuten am Mast verteidigen (2 ORDNA-Wellen) · extrahieren
-- **Belohnung:** 35.000 XP · REP +0,07 · `SET_FLAG` `FLAG_FUNK_AKTIV` · `UNLOCK_SHOP` Funkscanner (zeigt Airdrops)
-
-> **OFFER – Zeiger:** „Wenn das Relais läuft, sehen wir alles. Airdrops, Patrouillen, Konvois. ORDNA wird das merken. Und sie werden kommen. Halt drei Minuten durch.“\
-**TURNIN – Zeiger:** „Wir sind live. Die ganze Zone auf einem Bildschirm. Ich fühl mich wie ein Gott. Ein sehr müder, sehr paranoider Gott.“
-
-### 8.4 Kapitel 4 – „Kernel Panic“ (LL4)
-
-#### Q-ZEI-04-01 · Commit-Log (Entscheidung)
-
-- **Typ:** DIALOG
-- **Ziel:** Zeigers Geständnis anhören, entscheiden, was mit dem Beweis-Log passiert
-- **Option A – Log an Ilka weitergeben:** REP Ilka +0,05 · REP Zeiger -0,03 · Ilka kann G-1 schneller herstellen (Craftzeit -30 %)
-- **Option B – Log löschen:** REP Zeiger +0,07 · `SET_FLAG` `FLAG_ZEI_LOG_WEG`
-
-> **Zeiger:** „Mnemosyne hat ein Commit-Log. Am Tag des Zwischenfalls habe ich eine Firewall-Regel geändert. Eine Zeile. Die Zeile hat die Notabschaltung im Labor blockiert. Ich hab’s nicht kaputt gemacht. Ich hab’s nur … nicht verhindert. Was machen wir jetzt mit dem Log?“\
-**Option A – Spieler:** „Ilka braucht diese Daten. Die Wahrheit hilft ihr beim Gegenmittel.“ → **Zeiger:** „… Okay. Okay. Schick es. Ich geh dann mal ein paar Tage nicht ans Funkgerät.“\
-**Option B – Spieler:** „Lösch es. Das bringt keinen zurück.“ → **Zeiger:** „Gelöscht. Unwiderruflich. Danke. Ich glaube, ich hasse mich jetzt ein bisschen weniger. Nur ein bisschen.“
-
-#### Q-ZEI-04-02 · Wärmebild
-
-- **Typ:** HANDIN\_FIR
-- **Abgabe:** 2× `IT-TEC-006` Wärmesensor-Modul · 1× `IT-TEC-007` Rechenkern „Velmor V3“
-- **Belohnung:** 30.000 XP · REP +0,05 · `UNLOCK_CRAFT` Wärmebild-Zielfernrohr „Glutauge“
-
-> **OFFER – Zeiger:** „Ich baue dir ein Zielfernrohr, das Herzschläge sieht. Fast. Wärme jedenfalls. Dafür brauche ich die teuersten Teile der Zone. Viel Glück.“
-
-#### Q-ZEI-04-03 · Fragment B
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z07 (Notstrom-Bunker unter dem Mast)
-- **Ziele:** Notstrom-Bunker finden (nur mit `FLAG_FUNK_AKTIV` sichtbar) · `IT-QST-071` Zugangscode Kellerfalter, Fragment B bergen
-- **Belohnung:** 35.000 XP · REP +0,05 · Fortschritt `Q-MAIN-5-01`
-
-> **OFFER – Zeiger:** „Seit der Mast sendet, sehe ich ein zweites Signal. Unter dem Mast. Ein Bunker. Kellerfalter-Protokoll. Das ist dasselbe Wort aus Valks Notizbuch.“
-
-#### Q-ZEI-04-04 · Der Hund beißt
-
-- **Typ:** KILL · **Zone:** Z06, Z07
-- **Ziele:** 3 ORDNA-Signalaufklärer (Elite-Gegner mit Peilantenne auf dem Rücken) eliminieren · ihre Antennen zerstören
-- **Belohnung:** 32.000 XP · 150.000 ₭ · REP +0,05
-
-> **OFFER – Zeiger:** „Wachhund hat Leute losgeschickt. Mit Peilantennen. Sie suchen meinen Standort. Wenn sie ihn finden, habt ihr keinen Zeiger mehr. Und niemanden, der eure Schlüssel klont.“
-
-#### Q-ZEI-04-05 · Root
-
-- **Typ:** PLACE · **Zone:** Z06 (Turbinenhalle, Ebene -2)
-- **Ziele:** Trojaner-Stick in den ORDNA-Hauptserver einstecken · 60 s Upload abwarten · extrahieren
-- **Belohnung:** 50.000 XP · REP +0,10 · `SET_FLAG` `FLAG_ORDNA_BLIND` (ORDNA-Funk gestört: keine Verstärkungen für den Rest der Saison) · `IT-COS-003` Abzeichen „Root“ · `TITLE` „Root“ · 5 Graumarken
-
-> **OFFER – Zeiger:** „Letzter Schritt. Ich will nicht nur mitlesen. Ich will die Kontrolle. Steck den Stick in ihren Hauptserver, und ORDNA ist taub und blind.“\
-**TURNIN – Zeiger:** „sudo rm -rf ORDNA. Nur Spaß. Aber fast. Danke, Node. Du bist nicht mehr ‚Paket‘. Du bist Admin.“
-
-## 9. Questlines Wolha, Rask & Förster
-
-Drei Händler mit 43 Quests. Wolha und Rask stehen gegeneinander: Ihre Endquests (`Q-WOL-04-02` und `Q-RAS-04-05`) schließen sich aus. Der Förster ist ein kurzer Kapitel-1-Händler und das Muster für künftige Erweiterungs-Händler.
-
-### 9.1 Mütterchen Wolha (`TR-WOL`) – „Alles hat seinen Preis“
-
-Roter Faden: Wolha will ihre Enkel, die Zwillinge Hartung, aus der Zone holen – und dafür ist ihr jedes Mittel recht.
-
-**Kapitel 1 – „Kindchen“ (LL1)**
-
-#### Q-WOL-01-01 · Probepackung
-
-- **Typ:** HANDIN\_FIR · **Abgabe:** 5× `IT-BAR-001` Zigaretten · 3× `IT-BAR-005` Zucker · 2× `IT-BAR-007` Sturmstreichhölzer
-- **Belohnung:** 3.000 XP · REP +0,02 · Tauschangebot „Zucker → Verband“
-
-> **OFFER – Wolha:** „Der Brauer schickt dich? Dann bist du entweder ehrlich oder dumm. Wir finden es heraus. Bring mir Kleinkram, Kindchen. Mal sehen, ob du zählen kannst.“\
-**TURNIN – Wolha:** „Alles da, nichts geklaut. Hm. Ehrlich also. Schade, Dumme verdienen mehr.“
-
-#### Q-WOL-01-02 · Die Taschenuhr
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z03 · **Benötigt:** `KEY-Z03-04` Stellwerk (Bahnarbeiter-Spind)
-- **Ziele:** `IT-QST-030` Wolhas Taschenuhr bei der Leiche am Stellwerksfenster bergen
-- **Belohnung:** 5.000 XP · 30.000 ₭ · REP +0,04
-
-> **OFFER – Wolha:** „Mein Mann war Stellwerker. Er ist noch da oben. Die Uhr an seiner Weste war ein Hochzeitsgeschenk. Er braucht sie nicht mehr. Ich schon.“\
-**TURNIN – Wolha:** *(zieht sie auf, sie tickt)* „Läuft noch. Er hat sie jeden Sonntag geputzt. … Was guckst du? Raus, Kindchen.“
-
-#### Q-WOL-01-03 · Kundenwunsch
-
-- **Typ:** HANDIN\_FIR · **Abgabe:** 2× `IT-VAL-007` Heiligen-Ikone · 1× `IT-VAL-008` Schellackplatte „Moorlied“
-- **Belohnung:** 6.000 XP · 50.000 ₭ · REP +0,03
-
-> **OFFER – Wolha:** „Ich habe einen Kunden draußen, jenseits der Sperre. Er sammelt Ikonen und alte Musik. Er zahlt in Dollar. Ich zahle dich in Kron. So ist das Leben.“
-
-#### Q-WOL-01-04 · Wegezoll
-
-- **Typ:** KILL + MARK · **Zone:** Z03
-- **Ziele:** 8 Plünderer im Waggon-Labyrinth eliminieren · 2 Straßensperren mit `IT-TOL-001` markieren
-- **Belohnung:** 7.000 XP · REP +0,03 · `UNLOCK_SHOP` Weste Kl. 4 (LL2)
-
-> **OFFER – Wolha:** „Banditen auf meiner Route. Sie nehmen Wegezoll. Ich nehme jetzt Wegezoll von ihnen. Du bist der Zolleintreiber.“
-
-#### Q-WOL-01-05 · Gefälligkeit
-
-- **Typ:** HANDIN\_FIR · **Abgabe:** 1× `IT-VAL-001` Bernsteinkette
-- **Belohnung:** 8.000 XP · REP +0,05 · Tausch-Tier 2 (Waffen gegen Wertsachen)
-
-> **OFFER – Wolha:** „Bernstein. Für meine Schwester. Frag nicht, ob ich eine Schwester habe.“
-
-**Kapitel 2 – „Grenzgänger“ (LL2)**
-
-#### Q-WOL-02-01 · Nebelpfad
-
-- **Typ:** VISIT · **Zone:** Z05
-- **Ziele:** 4 Schmuggler-Wegmarken (geschnitzte Eulen an Bäumen) finden · überleben
-- **Belohnung:** 10.000 XP · REP +0,04 · `KEY-Z05-01` Schmugglerhütte · `IT-DOC-004` Karte „Grimmach“
-
-> **OFFER – Wolha:** „Im Moorwald gibt es einen Pfad. Wer ihn kennt, kommt raus aus der Zone. Wer ihn nicht kennt, kommt ins Moor. Folge den Eulen.“
-
-#### Q-WOL-02-02 · Das grüne Heft
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z05 · **Benötigt:** `KEY-Z05-01`
-- **Ziele:** `IT-QST-031` Schmuggelbuch aus dem Keller der Schmugglerhütte bergen
-- **Belohnung:** 12.000 XP · 70.000 ₭ · REP +0,04
-
-> **OFFER – Wolha:** „In dem grünen Heft steht, wer mir was schuldet. Viele Namen. Manche tot, manche nicht. Die Lebenden werden sich freuen, von mir zu hören.“
-
-#### Q-WOL-02-03 · Zollfrei
-
-- **Typ:** PLACE · **Zone:** Z03, Z05 · **Benötigt:** 2× `IT-QST-034` Schmuggelkiste (ausgegeben)
-- **Ziele:** Kiste 1 unter dem Brückenpfeiler am Bahndamm ablegen · Kiste 2 im Hochstand „Alte Kanzel“ ablegen
-- **Belohnung:** 14.000 XP · REP +0,05 · 90.000 ₭
-
-> **OFFER – Wolha:** „Zwei Kisten, zwei Verstecke. Was drin ist? Liebe, Kindchen. Und ein bisschen Munition.“
-
-#### Q-WOL-02-04 · Heilige Ware
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z01
-- **Ziele:** `IT-QST-033` Kiste Ikonen aus der Krypta von St. Veit bergen (+8 kg, Ausdauer!)
-- **Belohnung:** 16.000 XP · REP +0,05 · 1× `IT-VAL-002` Abendmahlskelch
-
-> **OFFER – Wolha:** „Der Pfarrer von St. Veit hat die Ikonen vor der Evakuierung versteckt. Er ist jetzt der Anführer der Grauen, sagt man. Er wird sie nicht vermissen.“\
-**TURNIN – Wolha:** „Schwer, was? Sünden wiegen immer mehr als Gold.“
-
-#### Q-WOL-02-05 · Freie Fahrt (Entscheidung)
-
-- **Typ:** DIALOG / HANDIN / KILL
-- **Option A – Bestechen:** 250.000 ₭ an Wolha abgeben, sie besticht die Wache · REP Wolha +0,03 · REP Rask +0,02
-- **Option B – Posten ausschalten:** 3 Wache-Posten am Bahndamm eliminieren · REP Wolha +0,07 · REP Rask -0,10 · `SET_FLAG` `FLAG_WOL_BLUT`
-
-> **Wolha:** „Rasks Leute blockieren meinen Bahndamm. Ich kann sie bezahlen oder … entfernen lassen. Du entscheidest, Kindchen. Ich bin alt. Ich habe keine Zeit für Gewissen.“
-
-**Kapitel 3 – „Blut ist dicker“ (LL3)**
-
-#### Q-WOL-03-01 · Familienfoto
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z03
-- **Ziele:** `IT-QST-032` Foto der Zwillinge vom Schreibtisch im Stellwerk bergen
-- **Belohnung:** 18.000 XP · REP +0,04
-
-> **OFFER – Wolha:** „Du hast die Zwillinge Hartung gesehen? Die mit den Schrotflinten? … Das sind meine Enkel. Jonas und Tobi. Auf dem Stellwerk liegt ein Foto von uns dreien. Bring es mir.“
-
-#### Q-WOL-03-02 · Wiedersehen
-
-- **Typ:** VISIT + DIALOG · **Zone:** Z03 · **Benötigt:** `IT-QST-032` im Inventar
-- **Ziele:** Keller des Zollamts betreten · nicht schießen · Foto vorzeigen
-- **Belohnung:** 20.000 XP · REP +0,05 · Zwillinge Hartung werden für diesen Spieler neutral (bis Spieler schießt)
-
-> **Jonas Hartung:** „Waffe runter, oder du frisst Schrot. … Woher hast du das Foto? Oma? Oma lebt?“\
-**Tobi Hartung:** „Sag ihr, wir kommen nicht. Hier unten sind wir wer. Draußen sind wir zwei Kinder ohne Eltern.“
-
-#### Q-WOL-03-03 · Ausrüstung für die Jungs
-
-- **Typ:** HANDIN\_ANY · **Abgabe:** 2× Weste Kl. 4 (beliebig) · 60× Schrotmunition 12/70 Flechette · 4× `IT-MED-010`
-- **Belohnung:** 22.000 XP · REP +0,04
-
-> **OFFER – Wolha:** „Wenn sie nicht kommen wollen, sollen sie wenigstens nicht sterben. Westen, Munition, Verband. Alles, was eine Großmutter so schickt.“
-
-#### Q-WOL-03-04 · Die Zollkammer
-
-- **Typ:** FIND\_EXTRACT · **Zone:** Z03 · **Benötigt:** `KEY-Z03-09` (Geschenk der Zwillinge nach 03-02, oder Drop vom Boss)
-- **Ziele:** Zolltresor öffnen · Wolhas alten Schmuggelvorrat bergen (Kiste mit 3× `IT-VAL-006`, Inhalt bleibt beim Spieler)
-- **Belohnung:** 25.000 XP · REP +0,05
-
-> **OFFER – Wolha:** „In der Zollkammer liegt mein Notgroschen von vor dreizehn Jahren. Behalte ihn. Ich will nur wissen, dass ihn niemand anders hat.“
-
-#### Q-WOL-03-05 · Heimkehr
-
-- **Typ:** ESCORT · **Zone:** Z03 · **Voraussetzung:** Zwillinge neutral (nicht getötet)
-- **Ziele:** Jonas Hartung vom Zollamt zum Extract „Bahndamm-Durchlass“ begleiten · Jonas muss überleben
-- **Belohnung:** 30.000 XP · REP +0,08 · `IT-COS-004` Abzeichen „Eulenpfad“ · `TITLE` „Kindchen“
-- **Alternative bei getöteten Zwillingen:** Quest wird zu „Trauerfall“: Erkennungsmarken beider abgeben → halbe Belohnung, REP +0,02, Wolha-Preise dauerhaft +5 %
-
-> **TURNIN – Wolha:** *(umarmt Jonas, schaut über seine Schulter)* „Einer ist da. Einer bleibt. Das ist mehr, als ich gestern hatte. Du bist kein Kindchen mehr. Du bist Familie. Das ist teurer.“
-
-**Kapitel 4 – „Letzter Handel“ (LL4)**
-
-#### Q-WOL-04-01 · Rarität
-
-- **Typ:** HANDIN\_FIR · **Abgabe:** 1× `IT-VAL-012` Bernsteinfigur „Falter“
-- **Belohnung:** 40.000 XP · 3 Graumarken · REP +0,05
-
-> **OFFER – Wolha:** „Es gibt eine Figur aus Bernstein, ein Falter. Velmor hat sie ihren Direktoren geschenkt. Wer sie hat, kann damit jeden ORDNA-Offizier bestechen. Ich will eine.“
-
-#### Q-WOL-04-02 · Der große Deal (Entscheidung, exklusiv)
-
-- **Typ:** PLACE · **Zone:** Z01 · `exclusive_with: [Q-RAS-04-05]`
-- **Ziele:** Rasks Patrouillenplan (aus seinem Bunker kopiert) in den ORDNA-Briefkasten am Rathaus legen
-- **Belohnung:** 60.000 XP · 10 Graumarken · 500.000 ₭ · `SET_FLAG` `FLAG_WACHE_VERRATEN` (Wache feindlich in Z01, Wolha-Preise -15 %) · Tobi Hartung darf ausreisen (Lore)
-
-> **Wolha:** „ORDNA bietet mir eine Ausreise für Tobi. Dafür will Valks Nachfolger Rasks Patrouillenplan. Ich weiß, was das heißt. Ich bin eine alte Frau mit einem Enkel in der Hölle. Machst du es?“\
-**ACCEPT – Spieler:** „Für Tobi.“ → **Wolha:** „Für Tobi. Und der Rest von uns muss damit leben.“\
-**DECLINE – Spieler:** „Nicht auf Kosten der Wache.“ → **Wolha:** „Dann finde ich einen anderen Weg. Oder einen anderen Berger.“ *(Quest wird gesperrt, `Q-RAS-04-05` bleibt offen)*
-
-#### Q-WOL-04-03 · Graumarkt
-
-- **Typ:** HANDIN\_ANY · **Abgabe:** 20 Graumarken (kumulativ, über Endgame)
-- **Belohnung:** `UNLOCK_SHOP` Graumarkt (rotierendes Unique-Sortiment) · `TITLE` „Schmuggelkönig/in“
-
-> **OFFER – Wolha:** „Jetzt, wo du Familie bist, zeige ich dir den Graumarkt. Dort kaufen nur Leute, die es sich verdient haben. Und die zahlen nicht in Kron.“
-
-### 9.2 Kommandant Elias Rask (`TR-RAS`) – „Hochwasser“
-
-Roter Faden: Rask will ORDNA vom Staudamm vertreiben. Sein Plan, den Damm zu sprengen, würde den Moorwald fluten. Der Spieler entscheidet in `Q-RAS-04-03`.
-
-**Kapitel 1 – „Vereidigung“ (LL1)**
-
-| ID | Name | Typ | Ziele | Belohnung |
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `Q-RAS-01-01` | Dienstmarke | FIND\_EXTRACT, Z01 | `KEY-Z01-03` (ausgegeben), `IT-QST-040` aus der Asservatenkammer | 8.000 XP · REP +0,03 |
-| `Q-RAS-01-02` | Nachtstreife | KILL, Z01, `cond.time=night` | 12 Plünderer | 10.000 XP · 50.000 ₭ · REP +0,03 |
-| `Q-RAS-01-03` | Nachschub | HANDIN\_FIR | 2× `IT-TEC-005` · 3× `IT-BAR-008` · 2× `IT-MED-007` | 12.000 XP · REP +0,04 · Helm Kl. 4 |
-| `Q-RAS-01-04` | Vorposten | MARK, Z05 | 3 ORDNA-Posten am Waldrand | 12.000 XP · REP +0,04 |
-| `Q-RAS-01-05` | Damm in Sicht | VISIT, Z05 | Aussichtspunkt „Eisentaler Kanzel“, 60 s mit Fernglas beobachten | 15.000 XP · `UNLOCK_ZONE` Z06 |
+| `Q-WD-01-01` | Erster Ausschank | `MULTI` | 5 Gegner in `valeria` besiegen, 2× `cigarettes` abgeben (18) | 40 Coins · 40× `ammo_pistol` · XP S |
+| `Q-WD-01-02` | Das Lagerbuch | `FETCH` | `q_supply_ledger` im Keller der Ruine von Valeria bergen | 50 Coins · XP M |
+| `Q-WD-01-03` | Alte Freundin | `HANDIN` (an den Scrap Dealer) | `q_dispatch_crate` (ausgegeben) dem Scrap Dealer bringen | 30 Coins · 4× `rusty_bolts` · XP S |
+| `Q-WD-01-04` | Leergut | `HANDIN` | 3× `oil_can`, 2× `duct_tape`, 1× `rusty_bolts` (36) | 25 Coins · `bp_crossbow` · 3 Kristalle · XP M |
 
-> **OFFER Q-RAS-01-01 – Rask:** „Ilka sagt, du bist brauchbar. Ich entscheide das selbst. Meine alte Dienstmarke liegt im Revier. Hol sie. Das ist kein Gefallen. Das ist ein Test.“\
-**TURNIN Q-RAS-01-01 – Rask:** „Die hat mir der Bürgermeister an die Brust gesteckt. Zwanzig Jahre Dienst. … Test bestanden. Weggetreten.“\
-**OFFER Q-RAS-01-05 – Rask:** „Von der Kanzel aus siehst du den Damm. Zähl die Wachen, merk dir die Türme. Ab morgen gehst du da rein.“
+Hinweis zu `Q-WD-01-03`: Die Quest setzt den gebauten Scrap Dealer voraus. Ohne ihn legt Mara die Kiste im Camp ab und die Quest wird übersprungen (Belohnung bleibt).
 
-**Kapitel 2 – „Frontlinie“ (LL2)**
+> **OFFER `Q-WD-01-01` – Weapon Dealer:** „Neu hier, was? Riechst noch nach Straße. Pass auf: Unten haben sich fünf Halunken eingenistet und klauen meinen Lieferanten die Kippen. Mach sie kalt und bring mir zwei Schachteln. Dann reden wir übers Geld.“\
+> **TURNIN `Q-WD-01-01` – Weapon Dealer:** „Ha! Und kein Loch im Hemd. Hier, ein paar Patronen. Behandle sie wie ein gutes Bier: kalt lagern, nicht schütteln.“\
+> **OFFER `Q-WD-01-02` – Weapon Dealer:** „Mein Lagerbuch liegt in der Ruine, im Keller. Da steht drin, wo meine Vorräte liegen. Ich traue mich seit Wochen nicht hin.“\
+> **OFFER `Q-WD-01-03` – Weapon Dealer:** „Am Camp wohnt eine alte Dame, die alles nimmt. Bring ihr die Kiste. Wenn sie fragt, ob du von mir kommst: ja. Wenn sie fragt, ob ich ihr noch Geld schulde: weiß nicht.“\
+> **TURNIN `Q-WD-01-03` – Weapon Dealer:** „Hat sie geflucht? Gut. Wenn sie flucht, mag sie dich. Sie wird dir Geschäfte anbieten. Zähl danach deine Finger.“
 
-| ID | Name | Typ | Ziele | Belohnung |
+### 7.2 Kapitel 2 – „Gärzeit“ (Rang 2, Proof of Steel, Suburbs)
+
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `Q-RAS-02-01` | Erstschlag | KILL, Z06 | 15 ORDNA-Soldaten | 18.000 XP · 80.000 ₭ · REP +0,04 |
-| `Q-RAS-02-02` | Dienstplan | FIND\_EXTRACT, Z06 | `IT-QST-043` aus der Wachstube | 18.000 XP · REP +0,04 |
-| `Q-RAS-02-03` | Baupläne | FIND\_EXTRACT, Z06 | `IT-QST-041` aus dem Planschrank der Verwaltung | 20.000 XP · REP +0,05 |
-| `Q-RAS-02-04` | Maskerade | MULTI, Z06 | 3× `IT-DOC-002` abgeben · 5 ORDNA-Offiziere mit Schalldämpfer | 22.000 XP · `UNLOCK_CRAFT` `IT-GEA-004` ORDNA-Uniform |
-| `Q-RAS-02-05` | Gefallene | FIND\_EXTRACT, Z06 | 4× `IT-QST-045` Erkennungsmarke der Wache | 20.000 XP · REP +0,05 · `TITLE` „Heimbringer“ |
+| `Q-WD-02-01` | Probeschießen | `KILL` | 15 Gegner mit der Sawed-Off (`weapon=sawed_off`) | 120 Coins · 20× `ammo_shell` · XP M |
+| `Q-WD-02-02` | Los 77 | `FETCH` | `q_ammo_case` im Lager des Supermarkts (Suburbs) bergen | 150 Coins · früher Deal „20× Rifle Ammo AP“ (Spec 9.2, Stufe 3) · XP L |
+| `Q-WD-02-03` | Kundschafter | `MULTI` | Die Raider-Lager am Ortseingang, in der Allee West und am Schulhof besuchen; dazu `q_shipping_papers` im Supermarkt-Büro (`suburbs_office_key`) bergen | 130 Coins · XP L |
+| `Q-WD-02-04` | Familiensilber | `HANDIN` | 1× `silver_cutlery`, 2× `brass_lighter` (48) | 45 Coins · `lockpick_set` · XP M |
 
-> **OFFER Q-RAS-02-05 – Rask:** „Vier meiner Leute liegen am Damm. Ich will ihre Marken. Ihre Mütter wollen wissen, dass sie nicht weggelaufen sind.“\
-**TURNIN Q-RAS-02-05 – Rask:** *(legt die Marken in eine Munitionskiste mit vielen anderen)* „Siebenundvierzig. Jetzt einundfünfzig. Danke, Berger.“
+> **OFFER `Q-WD-02-02` – Weapon Dealer:** „Los 77. Die beste Charge, die ich je hatte. Panzerbrechend, in einer Kiste im Supermarkt. Wenn du sie bringst, verkaufe ich dir davon, bevor es meine Regeln erlauben.“\
+> **TURNIN `Q-WD-02-03` – Weapon Dealer:** *(liest, wird still)* „Gewehre. Seriennummern ab 4400 aufwärts … Kenn ich. Nichts. Gute Arbeit. Geh jetzt.“ *(Erster Hinweis auf sein Geheimnis; die Nummern kommen in `Q-WD-03-01` wieder.)*\
+> **TURNIN `Q-WD-02-04` – Weapon Dealer:** *(lange Pause)* „Das Besteck hat meinem Großvater gehört, siehst du die Delle? … Danke. Ich zeig dir, wie man Munition richtig lagert. Wird Zeit, dass es jemand weiß, der jung genug ist.“
 
-**Kapitel 3 – „Belagerung“ (LL3)**
+### 7.3 Kapitel 3 – „Trübes Fass“ (Rang 3, Raider Bounty, Suburbs)
 
-| ID | Name | Typ | Ziele | Belohnung |
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `Q-RAS-03-01` | Sprengmeister | HANDIN\_FIR | 4× Handgranate · 2× `IT-TEC-005` · 1× `IT-TEC-001` | 24.000 XP · REP +0,04 |
-| `Q-RAS-03-02` | Brückenkopf | SURVIVE, Z06 | 3 Raids überleben mit je ≥ 5 ORDNA-Kills | 28.000 XP · 150.000 ₭ · REP +0,05 |
-| `Q-RAS-03-03` | Echo-3 | ESCORT, Z06 | Echo-3 aus dem Gefangenenzelt zum Extract „Schleuse“ bringen | 30.000 XP · REP +0,06 · Echo-3 wird Funk-NPC |
-| `Q-RAS-03-04` | Schaltzentrale | VISIT, Z06, `cond.gear=ordna_uniform` | Turbinensteuerung unentdeckt betreten | 28.000 XP · `KEY-Z06-02` |
-| `Q-RAS-03-05` | Rasks Plan | DIALOG | Rasks Plan anhören | 10.000 XP · schaltet `Q-RAS-04-xx` frei |
+| `Q-WD-03-01` | Gerüchteküche | `HANDIN` | 3× `raider_orders`, 1× `raider_ledger` (225) | 250 Coins · XP L |
+| `Q-WD-03-02` | Der Schuldschein | `FETCH` | `q_captain_iou` im Villa-Safe von Sunset Heights bergen (`villa_safe_code`) | 220 Coins · `bp_suppressor` · XP XL |
+| `Q-WD-03-03` | Mahnung | `MULTI` | `q_final_notice` (ausgegeben) auf den Schreibtisch des Captains in der Villa legen (`PLACE`), 3 Raider mit Kopfschuss besiegen (`headshot`) | 260 Coins · XP XL |
+| `Q-WD-03-04` | Rückruf | `SEARCH` | 4 Weapon Cases in `suburbs` durchsuchen (Seriennummern ab 4400) | 200 Coins · 20× `ammo_rifle_ap` · XP L |
+| `Q-WD-03-05` | Beichte | `CHOICE` | Voraussetzung `Q-WD-03-04`, Dialog siehe unten | A 2 Kristalle · B `scope_4x` |
 
-> **Rask (Q-RAS-03-05):** „Ich will ehrlich sein. Wir können Valk nicht vertreiben. Aber wir können den Damm aufmachen. Das Wasser spült die Basis weg. Und ja, der Moorwald wird geflutet. Brandt hat seine Hütte da unten. Und die Schmuggler. Ich bin kein Heiliger. Ich bin Polizist. Ich will, dass es aufhört.“\
-**Spieler (Option):** „Und die Leute im Moor?“ → **Rask:** „Warnen wir sie. Wenn du willst. Das ist dein Teil.“
+> **OFFER `Q-WD-03-01` – Weapon Dealer:** „Gerüchte sagen, die Gewehre der Raider kämen aus einem alten Lager. Ich will wissen, wer das erzählt. Bring mir alles, was sie aufschreiben.“\
+> **TURNIN `Q-WD-03-01` – Weapon Dealer:** *(Seriennummer 4400 springt ihm ins Auge)* „Da ist es. Okay. Setz dich. Ich muss dir was erzählen … nein. Noch nicht. Erst brauch ich einen Schuldschein zurück.“\
+> **OFFER `Q-WD-03-02` – Weapon Dealer:** „Vor dem Zusammenbruch hat der Captain mir achthundert Gewehre abgekauft. Bezahlt hat er mit einem Schuldschein. Den will ich wiederhaben, nicht wegen des Geldes. Wegen meiner Unterschrift darauf.“\
+> **ACCEPT – Spieler (Option):** „Du hast die Raider bewaffnet?“ → **Weapon Dealer:** „Ich hab Kunden bewaffnet. Dass die Kunden Raider werden, stand nicht auf der Rechnung.“\
+> **TURNIN `Q-WD-03-02` – Weapon Dealer:** *(verbrennt den Schein im Ofen)* „So. Jetzt kann mich keiner mehr damit erpressen. Außer dir. Wirst du?“\
+> **`Q-WD-03-05` – Weapon Dealer:** „Der Armor Dealer wird fragen, woher die Raider ihre Waffen haben. Er ist kein Dummkopf. Ich bitte dich nicht zu lügen. Ich bitte dich nur, nicht freiwillig zu reden.“\
+> **Option A – Wahrheit sagen:** „Er hat ein Recht, es zu wissen.“ → „Ja. Hat er. Dann geh. Und sag ihm, er kann mich besuchen. Ich hab noch Munition.“ (Flag `FLAG_WD_BEICHTE`, der Armor Dealer schaltet seinen Deal „Riot Helmet“ sofort frei)\
+> **Option B – Schweigen:** „Von mir erfährt er nichts.“ → „Du bist ein schlechter Mensch, Jungspund. Gut, dass du auf meiner Seite bist.“ (Flag `FLAG_WD_GEHEIM`)
 
-**Kapitel 4 – „Hochwasser“ (LL4)**
+### 7.4 Kapitel 4 – „Letzte Runde“ (Rang 4, The Collector, Suburbs und Industrial)
 
-#### Q-RAS-04-01 · Valk
-
-- **Typ:** KILL (Boss) · **Zone:** Z06 · teilt Fortschritt mit `Q-BRA-04-04`
-- **Ziele:** Oberst Valk eliminieren · `IT-QST-061` Befehlstablet bergen
-- **Belohnung:** 45.000 XP · 300.000 ₭ · REP +0,08 · Fortschritt `Q-MAIN-4-01`
-
-> **OFFER – Rask:** „Valk. Ich will ihn nicht lebend. Ich will sein Tablet. Darauf ist alles, was ORDNA hier geplant hat.“
-
-#### Q-RAS-04-02 · Warnung
-
-- **Typ:** HANDIN\_ANY · **an `TR-FOR` abgeben** · optional (beeinflusst 04-03)
-- **Abgabe:** 3× `IT-TEC-011` Handfunkgerät an Förster Brandt
-- **Belohnung:** 15.000 XP · REP Förster +0,06 · Moorwald-Bewohner werden evakuiert (halbiert Strafen aus Option A)
-
-> **Förster:** „Rask will das Tal fluten. Und schickt mir Funkgeräte. Wie aufmerksam. … Ich nehme sie. Für die anderen. Ich bleibe.“
-
-#### Q-RAS-04-03 · Der Damm (Entscheidung)
-
-- **Typ:** PLACE · **Zone:** Z06 · **Benötigt:** `IT-QST-042` Sprengsatz „C-Kit“ ×3, `KEY-Z06-02`
-- **Option A – Fluten:** 3 Sprengsätze an den Turbinenpfeilern · `SET_FLAG` `FLAG_DAMM_GEFLUTET` · REP Rask +0,10 · REP Förster -0,15 (-0,05 wenn `Q-RAS-04-02` erledigt) · Z05 Südteil überflutet (neue Tauch-Lootspots)
-- **Option B – Turbinen sabotieren:** 3 Sprengsätze im Steuerraum · ORDNA verliert Strom und zieht ab, kein Hochwasser · REP Rask +0,03 · REP Förster +0,08 · `SET_FLAG` `FLAG_DAMM_DUNKEL`
-- **Belohnung (beide):** 50.000 XP · 400.000 ₭
-
-> **TURNIN – Rask (A):** „Das Wasser kam in vier Minuten. Die Basis ist weg. … Ich habe Brandts Hütte von hier aus gesehen. Sie stand noch. Gerade so.“\
-**TURNIN – Rask (B):** „Du hast es anders gemacht als befohlen. Es hat funktioniert. Ich hasse es, wenn Leute recht haben, die nicht auf mich hören.“
-
-#### Q-RAS-04-04 · Aufräumen
-
-- **Typ:** KILL · **Zone:** Z06 · **Voraussetzung:** `Q-RAS-04-03`
-- **Ziele:** 10 ORDNA-Elitesoldaten (Restkommando) eliminieren
-- **Belohnung:** 40.000 XP · REP +0,05 · Rüstung Kl. 6 „Schleusenwärter“ im Sortiment
-
-#### Q-RAS-04-05 · Ehrenwache (exklusiv)
-
-- **Typ:** SURVIVE · `exclusive_with: [Q-WOL-04-02]` · **Bedingung:** `cond.no_death`
-- **Ziele:** 3 Raids in Folge in Z01 überleben, dabei je 1 Wache-Patrouille begleiten (in Nähe bleiben)
-- **Belohnung:** 60.000 XP · REP +0,10 · `IT-COS-005` Abzeichen „Kaltenbrucher Wache“ · `TITLE` „Wachmann/-frau“ · Wache wird in Z01 Verbündeter (feuert auf Spielerfeinde)
-
-> **OFFER – Rask:** „Ich will dich vereidigen. Nicht als Berger. Als einen von uns. Geh drei Nächte mit meinen Leuten Streife. Wenn sie danach sagen, du gehörst dazu, dann gehörst du dazu.“\
-**TURNIN – Rask:** „Sie sagen, du gehörst dazu. Ich sage: Willkommen zu Hause.“
-
-### 9.3 Förster Matthis Brandt (`TR-FOR`) – „Der Wald vergisst nichts“
-
-Kurz-Questline (Kapitel 1, 5 Quests) als Vorlage für Erweiterungs-Händler. Kapitel 2–4 sind als Slots reserviert (`Q-FOR-02-xx` ff.).
-
-| ID | Name | Typ | Ziele | Belohnung |
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `Q-FOR-01-01` | Wildwechsel | VISIT, Z05, Morgendämmerung | 3 Wildwechsel besuchen, Spuren untersuchen | 10.000 XP · REP +0,04 |
-| `Q-FOR-01-02` | Wildkamera | FIND\_EXTRACT, Z05 | 4× `IT-QST-050` von Hochständen | 14.000 XP · REP +0,05 · Jagdgewehr |
-| `Q-FOR-01-03` | Probe ⏱ | FIND\_EXTRACT, Z05 | `IT-QST-051` innerhalb 20 Min. extrahieren | 16.000 XP · REP +0,05 |
-| `Q-FOR-01-04` | Fallensteller | CRAFT + PLACE | 3 Tellereisen craften, an markierten Stellen auslegen | 15.000 XP · `UNLOCK_CRAFT` Tellereisen |
-| `Q-FOR-01-05` | Lottes Tuch | FIND\_EXTRACT, Z02 | `IT-QST-052` aus dem Lager der Grauen | 25.000 XP · REP +0,08 · `IT-GEA-006` Ghillie „Moorgeist“ · startet `Q-MAIN-4-02` |
+| `Q-WD-04-01` | Der lange Atem | `KILL` | 20 Raider mit einem Gewehr (`class=rifle`) aus mindestens 15 m (`distance>=15`) besiegen | 500 Coins · XP XL |
+| `Q-WD-04-02` | Das rote Notizbuch | `FETCH` | `q_red_notebook` in der Villa von Sunset Heights bergen (nach `Q-WD-03-03`) | 400 Coins · `stash_map_industrial` · XP XL |
+| `Q-WD-04-03` | Zapfenstreich | `BOSS` | Block Captain besiegen (zählt auch für `Q-QM-04-01` und `Q-AD-04-01`) | 600 Coins · 5 Kristalle · Titel „Zapfenstreich“ · XP Boss |
+| `Q-WD-04-04` | Stammgast | `STREAK` | 5 Raids in Folge in `suburbs` oder `industrial` ohne Tod | 800 Coins · `bp_drum_mag` · Titel „Stammgast“ · XP XL |
 
-> **OFFER Q-FOR-01-01 – Förster:** „Die Hirsche laufen falsch. Seit dem Gas. Erst im Kreis, dann ins Moor. Sieh dir die Spuren an. Morgens, wenn der Boden weich ist.“\
-**OFFER Q-FOR-01-05 – Förster:** „Meine Tochter heißt Lotte. Sie hat bei Velmor gearbeitet. Sie ist eine von denen jetzt. Den Grauen. Sie trägt ein rotes Halstuch, das ich ihr geschenkt habe. Wenn du es findest, weiß ich, wo sie schläft. Tu ihr nichts.“\
-**TURNIN Q-FOR-01-05 – Förster:** *(riecht am Tuch, schweigt lange)* „Sie lebt. Sie riecht nach Rauch und nach Werk. Aber sie lebt. Nimm den Umhang. Im Moor sieht dich damit keiner mehr.“
+> **OFFER `Q-WD-04-02` – Weapon Dealer:** „Der Captain hat Buch geführt über jeden, der ihm was verkauft hat. Ein rotes Notizbuch. Mein Name steht drin. Und viele andere Namen, die uns interessieren.“\
+> **TURNIN `Q-WD-04-02` – Weapon Dealer:** „Letzte Seite: ‚Schmelze – Vorarbeiter – Befehl.‘ Es gibt also einen über dem Captain. Den Mann an der Schmelze. Das erklärt, warum die Raider nie weniger werden.“\
+> **OFFER `Q-WD-04-03` – Weapon Dealer:** „Seriennummer 4401. Das erste Gewehr, das ich ihm verkauft habe. Er trägt es immer noch. Ich will, dass es aufhört zu schießen. Was mit dem Captain passiert, ist mir egal. Nein. Ist es nicht.“\
+> **TURNIN `Q-WD-04-03` – Weapon Dealer:** *(sagt lange nichts)* „Seriennummer 4401 liegt jetzt irgendwo im Staub. Gut so. Danke, Stammgast.“
 
-## 10. Hauptstory – „Graufalter“ (5 Akte, 19 Quests)
+### 7.5 Kapitel 5 – „Legenden“ (Rang 5, Legends, [IND])
 
-Die Hauptstory verbindet alle Händlerlines: Der Spieler findet Dr. Leonhard Sieg, den Erfinder von Graufalter, im Bunker Kellerfalter und entscheidet am Ende, wer den Graufalter-Kern bekommt. Vier Enden, jedes verändert die nächste Saison.
+Alle drei Quests brauchen die Industrial Zone.
+
+| ID | Name | Art | Ziele | Belohnung |
+| --- | --- | --- | --- | --- |
+| `Q-WD-05-01` | Schmelzprobe | `KILL` | 15 Gegner in `industrial` mit Energiewaffen (`ammo=energy`) besiegen | 1000 Coins · XP XL |
+| `Q-WD-05-02` | Der Sammler | `HANDIN` | 1× `prototype_chip`, 1× `fusion_cell` (1080) | 900 Coins · `bp_longshot` · XP XL |
+| `Q-WD-05-03` | Schlussrunde | `BOSS` | The Foreman beim ersten Mal besiegen | 1500 Coins · 10 Kristalle · Titel „Waffenmeister“ · Kosmetik „Dealer’s Apron“ · XP Boss |
+
+> **OFFER `Q-WD-05-03` – Weapon Dealer:** „Der Mann hinter dem Captain, hinter dem Warlord, hinter allem. Wenn du ihm den Schlüssel abnimmst, hängt die Rail Gun nicht mehr an der Wand, sondern an dir. Das ist meine Rente. Mach sie wahr.“
+
+Geheimquest dazu: `Q-SEC-02` (Abschnitt 12.2).
+
+
+## 8. Questline Armor Dealer (`AD`) – „Das Tor“
+
+17 Quests in 4 Kapiteln. Roter Faden: Der Armor Dealer will die Suburbs zurückholen. Das Tor von Sunset Heights ist sein eigener Entwurf, und er kennt seine Schwachstelle. Der Läufer entscheidet, wie das Tor fällt.
+
+### 8.1 Kapitel 1 – „Vereidigung“ (Rang 1, Hand-Me-Downs, Valeria)
+
+| ID | Name | Art | Ziele | Belohnung |
+| --- | --- | --- | --- | --- |
+| `Q-AD-01-01` | Dienstmarke | `FETCH` | `q_badge` im alten Wachposten von Valeria bergen | 40 Coins · XP M |
+| `Q-AD-01-02` | Streife | `KILL` | 12 Gegner in `valeria` besiegen | 50 Coins · XP M |
+| `Q-AD-01-03` | Nachschub | `HANDIN` | 3× `sewing_kit`, 2× `duct_tape`, 2× `rubber_hose` (80) | 55 Coins · 1× `work_helmet` · XP M |
+| `Q-AD-01-04` | Vorposten | `VISIT` | Das Lager des Scrap Warlord in Valeria 30 Sekunden aus der Deckung beobachten und überleben | 80 Coins · 3 Kristalle · XP L |
+
+> **OFFER `Q-AD-01-01` – Armor Dealer:** „Der Quartermaster sagt, du bist brauchbar. Ich entscheide das selbst. Meine alte Dienstmarke liegt im Wachposten. Hol sie. Das ist kein Gefallen. Das ist ein Test.“\
+> **TURNIN `Q-AD-01-01` – Armor Dealer:** „Die hat mir der Bürgermeister an die Brust gesteckt. Zwanzig Jahre Dienst. … Test bestanden. Weggetreten.“\
+> **OFFER `Q-AD-01-04` – Armor Dealer:** „Beobachte das Lager des Warlords. Zähl die Wachen, merk dir die Posten. Ab morgen gehst du da hinein.“
+
+### 8.2 Kapitel 2 – „Frontlinie“ (Rang 2, Padded and Patched, Suburbs)
+
+| ID | Name | Art | Ziele | Belohnung |
+| --- | --- | --- | --- | --- |
+| `Q-AD-02-01` | Erstschlag | `KILL` | 10 Raider in `suburbs` besiegen | 130 Coins · XP M |
+| `Q-AD-02-02` | Dienstplan | `FETCH` | `q_patrol_plan` im Supermarkt-Büro bergen (`suburbs_office_key`) | 140 Coins · XP L |
+| `Q-AD-02-03` | Gefallene | `FETCH` | 4× `q_dog_tag` einsammeln (Ortseingang, Linden Allee, Stadtpark, Schulhof) | 180 Coins · Titel „Heimbringer“ · XP L |
+| `Q-AD-02-04` | Lagebild | `HANDIN` | 1× `binoculars`, 1× `transmitter`, 2× `raider_orders` (132) | 120 Coins · `bp_ghillie` · 3 Kristalle · XP L |
+
+> **OFFER `Q-AD-02-03` – Armor Dealer:** „Vier meiner Leute liegen in den Suburbs. Ich will ihre Marken. Ihre Mütter sollen wissen, dass sie nicht weggelaufen sind.“\
+> **TURNIN `Q-AD-02-03` – Armor Dealer:** *(legt die Marken in eine Munitionskiste mit vielen anderen)* „Siebenundvierzig. Jetzt einundfünfzig. Danke, Rekrut.“
+
+### 8.3 Kapitel 3 – „Belagerung“ (Rang 3, Plated, Suburbs)
+
+| ID | Name | Art | Ziele | Belohnung |
+| --- | --- | --- | --- | --- |
+| `Q-AD-03-01` | Sprengmeister | `HANDIN` | 2× `sticky_bomb`, 2× `battery_pack`, 1× `circuit_board` (131) | 170 Coins · XP L |
+| `Q-AD-03-02` | Brückenkopf | `MULTI` | 3 Raids in `suburbs`, in jedem mindestens 5 Raider besiegen und extrahieren | 300 Coins · XP XL |
+| `Q-AD-03-03` | Torhaus | `VISIT` | Das Torhaus von Sunset Heights mit der `control_keycard` (zum Beispiel aus `Q-SD-03-02`) betreten | 280 Coins · XP XL |
+| `Q-AD-03-04` | Der Plan | `DIALOG` | Den Plan anhören; Voraussetzung für Kapitel 4 | 100 Coins · `bp_assault_rig` · XP M |
+
+> **`Q-AD-03-04` – Armor Dealer:** „Ich will ehrlich sein. Wir können den Captain nicht aushungern. Aber ich kenne sein Tor. Ich habe es planen lassen, als es noch Schutz war. Es hat zwei Schwachstellen: den Sprengpunkt am Pfeiler und das Torhaus mit dem Schalter. Eins davon hilft uns. Du entscheidest.“\
+> **Spieler (Option):** „Und wenn das Tor nachgibt, wer steht dahinter?“ → **Armor Dealer:** „Der Captain. Seine Leute. Und alles, was er sich genommen hat. Wir holen es zurück.“
+
+### 8.4 Kapitel 4 – „Das Tor“ (Rang 4, Warlord's Weight, Suburbs und Industrial)
+
+| ID | Name | Art | Ziele | Belohnung |
+| --- | --- | --- | --- | --- |
+| `Q-AD-04-01` | Der Captain | `BOSS` | Block Captain besiegen (zählt auch für `Q-QM-04-01` und `Q-WD-04-03`) | 500 Coins · XP Boss |
+| `Q-AD-04-02` | Funkgeräte | `HANDIN` | 3× `transmitter` (186) | 220 Coins · XP L |
+| `Q-AD-04-03` | Das Tor | `CHOICE` + `PLACE` | Option A: 3× `sticky_bomb` am Torpfeiler anbringen (laut, alle Trupps in Sunset Heights werden alarmiert). Option B: das Tor über den Schalter im Torhaus öffnen (leise, `control_keycard`) | 500 Coins · 5 Kristalle · A: 3× `sticky_bomb` zurück · B: `lockpick_set` |
+| `Q-AD-04-04` | Aufräumen | `KILL` | 10 Elite-Raider in Sunset Heights besiegen, nachdem das Tor gefallen ist | 600 Coins · `bp_mule_frame` · XP XL |
+| `Q-AD-04-05` | Ehrenwache | `STREAK` | 3 Raids in Folge in `suburbs` ohne Tod, in jedem mindestens 1 Gegner im Bereich von Sunset Heights besiegen | 800 Coins · 5 Kristalle · Titel „Wachmann“ · Kosmetik „Guard Cap“ · XP XL |
+
+> **OFFER `Q-AD-04-03` – Armor Dealer:** „Das Tor oder der Schalter. Laut oder leise. Der Captain hat es nie gemerkt, dass sein Tor von mir kommt. Es ist an der Zeit, dass er es merkt.“\
+> **TURNIN (A) – Armor Dealer:** „Es hat in vier Sekunden nachgegeben. Ich habe das Tor von hier aus gehört. Es stand, solange ich es gebaut habe. Gut so.“\
+> **TURNIN (B) – Armor Dealer:** „Du hast es anders gemacht, als ich befohlen hätte. Es hat funktioniert. Ich hasse es, wenn Leute recht haben, die nicht auf mich hören.“\
+> **TURNIN `Q-AD-04-05` – Armor Dealer:** „Sie sagen, du gehörst dazu. Ich sage: Willkommen zu Hause.“
+
+## 9. Questline Scrap Dealer (`SD`) – „Alles hat seinen Preis“
+
+18 Quests in 4 Kapiteln. Roter Faden: Der Scrap Dealer nimmt alles an, und das hat sie selbst verfolgt: Ein Teil der Beute gehörte dem Camp. Am Ende steht die Frage, ob sie das wiedergutmacht oder für sich behält. Das Kapitel 3 trägt die Elektrik-Aufträge aus dem alten Plan von „Zeiger“ (3.4).
+
+### 9.1 Kapitel 1 – „Kindchen“ (Rang 1, Open Heap, Valeria)
+
+| ID | Name | Art | Ziele | Belohnung |
+| --- | --- | --- | --- | --- |
+| `Q-SD-01-01` | Probepackung | `HANDIN` | 5× `cigarettes`, 3× `sugar`, 2× `matchbox` (94) | 70 Coins · XP S |
+| `Q-SD-01-02` | Die Taschenuhr | `FETCH` | `q_pocket_watch` in der Ruine von Valeria bergen | 50 Coins · XP M |
+| `Q-SD-01-03` | Kundenwunsch | `HANDIN` | 2× `vinyl_record`, 1× `brass_lighter` (28) | 35 Coins · XP S |
+| `Q-SD-01-04` | Wegezoll | `KILL` | 8 Gegner in `valeria` besiegen | 60 Coins · XP M |
+| `Q-SD-01-05` | Gefälligkeit | `HANDIN` | 1× `pearl_necklace` (95) | 100 Coins · 3 Kristalle · XP M |
+
+> **OFFER `Q-SD-01-01` – Scrap Dealer:** „Der Weapon Dealer schickt dich? Dann bist du entweder ehrlich oder dumm. Wir finden es heraus. Bring mir Kleinkram, Kindchen. Mal sehen, ob du zählen kannst.“\
+> **TURNIN `Q-SD-01-01` – Scrap Dealer:** „Alles da, nichts geklaut. Hm. Ehrlich also. Schade, Dumme verdienen mehr.“\
+> **OFFER `Q-SD-01-02` – Scrap Dealer:** „Mein Mann war Signalwärter am Bahnübergang. Er liegt noch in der Ruine, wo er sich versteckt hat. Die Uhr an seiner Weste war ein Hochzeitsgeschenk. Er braucht sie nicht mehr. Ich schon.“\
+> **TURNIN `Q-SD-01-02` – Scrap Dealer:** *(zieht sie auf, sie tickt)* „Läuft noch. Er hat sie jeden Sonntag geputzt. … Was guckst du? Raus, Kindchen.“
+
+### 9.2 Kapitel 2 – „Grenzgänger“ (Rang 2, Fair Weights, Valeria und Suburbs)
+
+| ID | Name | Art | Ziele | Belohnung |
+| --- | --- | --- | --- | --- |
+| `Q-SD-02-01` | Eulenpfad | `VISIT` | 4 Schmuggler-Wegmarken (geschnitzte Eulen) in `suburbs` finden: Ortseingang, Linden Allee, Bahndamm, Feld mit Scheune | 100 Coins · `valeria_barn_key` · `stash_map_valeria` · XP M |
+| `Q-SD-02-02` | Das grüne Heft | `FETCH` | `q_smuggler_book` in der Scheune von Valeria bergen (`valeria_barn_key`) | 140 Coins · XP L |
+| `Q-SD-02-03` | Zollfrei | `PLACE` | 2× `q_dispatch_crate` (ausgegeben) ablegen: eine am Rail Crossing, eine am Drain Outlet | 150 Coins · XP L |
+| `Q-SD-02-04` | Heilige Ware | `FETCH` | `q_icon_crate` aus der Kapelle von Valeria bergen (`valeria_chapel_key`, schwer) | 180 Coins · 1× `silver_cutlery` · XP L |
+| `Q-SD-02-05` | Freie Fahrt | `CHOICE` | Entscheidung über die Zöllner (siehe unten) | A 120 Coins · B 220 Coins |
+
+> **OFFER `Q-SD-02-01` – Scrap Dealer:** „Es gibt einen Pfad, der an den Raidern vorbei zu den Ausgängen führt. Wer ihn kennt, kommt raus. Wer ihn nicht kennt, läuft den Raidern in die Arme. Folge den Eulen.“\
+> **OFFER `Q-SD-02-04` – Scrap Dealer:** „Jemand hat die Ikonen vor dem Zusammenbruch in der Kapelle versteckt. Er braucht sie nicht mehr. Ich kenne einen Kunden, der Heilige sammelt.“\
+> **TURNIN `Q-SD-02-04` – Scrap Dealer:** „Schwer, was? Sünden wiegen immer mehr als Gold.“\
+> **`Q-SD-02-05` – Scrap Dealer:** „Die Zöllner an meinem Bahndamm nehmen Wegezoll. Ich kann sie bezahlen oder … entfernen lassen. Du entscheidest, Kindchen. Ich bin alt. Ich habe keine Zeit für Gewissen.“\
+> **Option A – Bezahlen:** 4× `cigarettes` abgeben (36). → 120 Coins.\
+> **Option B – Ausschalten:** 6 Raider am Ortseingang besiegen. → 220 Coins.
+
+### 9.3 Kapitel 3 – „Wire and Sparks“ (Rang 3, Suburbs, Zeigers Elektrik)
+
+| ID | Name | Art | Ziele | Belohnung |
+| --- | --- | --- | --- | --- |
+| `Q-SD-03-01` | Antennenwald | `PLACE` | 3× `transmitter` (ausgegeben) auf Kirchturm, Supermarktdach und Schuldach anbringen | 220 Coins · `stash_map_suburbs` · XP XL |
+| `Q-SD-03-02` | Klonkrieger | `HANDIN` | 2× `circuit_board`, 1× `transmitter`, 2× `copper_wire` (204) | 180 Coins · `control_keycard` · XP L |
+| `Q-SD-03-03` | Datenleck | `HANDIN` | 3× `raider_orders`, 1× `encrypted_phone` (145) | 200 Coins · XP L |
+| `Q-SD-03-04` | Terminals ⏱ | `MULTI` | In einem Raid 3 Funkterminals je 20 Sekunden bedienen (Supermarkt-Büro, Schulbüro, Kneipe), `raid_minutes<=6` | 320 Coins · `scope_thermal` · XP XL |
+
+> **OFFER `Q-SD-03-01` – Scrap Dealer:** „Drei hohe Punkte, drei Sender, ein Netz. Ich seh dann, wer sich im Raid wohin bewegt, und kann dich besser bezahlen. Und bevor du fragst: Auf dem Kirchturm sitzt ein Schütze. Nicht mein Problem.“\
+> **TURNIN `Q-SD-03-01` – Scrap Dealer:** „Das Signal steht. Jetzt weiß ich, wo die Kisten liegen, bevor die Raider sie finden. Kindchen, ich muss dich öfter einladen.“\
+> **OFFER `Q-SD-03-04` – Scrap Dealer:** „Die Raider haben Funkterminals für ihre Befehle. Drei Stück, zwanzig Sekunden pro Stück. Wenn du schnell bist, ist alles vorbei, bevor sie die Lage kapieren.“
+
+### 9.4 Kapitel 4 – „Der Schwarzmarkt“ (Rang 4, The Black Market, Suburbs und Industrial)
+
+| ID | Name | Art | Ziele | Belohnung |
+| --- | --- | --- | --- | --- |
+| `Q-SD-04-01` | Rarität | `HANDIN` | 1× `jeweled_egg` (800) | 700 Coins · 5 Kristalle · XP XL |
+| `Q-SD-04-02` | Die Hehlerliste [IND] | `FETCH` | `q_stolen_list` im Foreman-Büro der Schmelze bergen (`smelter_vault_card`) | 700 Coins · XP XL |
+| `Q-SD-04-03` | Wiedergutmachung | `CHOICE` | Voraussetzung `Q-SD-04-02`, Dialog siehe unten | A 5 Kristalle · Titel „Ehrlich“ · B 600 Coins |
+| `Q-SD-04-04` | Karawanen-Freund | `HANDIN` | 3× `gold_ring` (780) | 700 Coins · 5 Kristalle · Titel „Schmuggelkönig“ · die nächste Dust Caravan kommt sofort (einmalig) · XP XL |
+
+> **OFFER `Q-SD-04-02` – Scrap Dealer:** „In der Schmelze sitzt der Mann, der alles kauft, was die Raider stehlen, und es weiterverkauft. Er führt Buch. Ich will dieses Buch. Ich muss wissen, wie viel davon durch meine Hände ging.“\
+> **`Q-SD-04-03` – Scrap Dealer:** *(liest die Liste, lange)* „Dreihundertvierzehn Posten. Siebzig davon habe ich selbst gekauft. Das Zeug gehörte dem Camp. Ich habe es erkannt und trotzdem gezahlt. … Was machen wir damit, Kindchen?“\
+> **Option A – Liste an Mara:** „Mara muss das wissen.“ → „Ja. Muss sie. Ich gehe selbst hin. Mit dem, was ich noch habe.“ (`FLAG_SD_LISTE_CAMP`, der Scrap Dealer gibt dem Camp ihre Waren zurück)\
+> **Option B – Behalten:** „Vergiss die Liste.“ → „Ich vergesse nie etwas. Ich bin nur sehr gut im Schweigen.“ (`FLAG_SD_LISTE_BEHALTEN`)\
+> **TURNIN `Q-SD-04-04` – Scrap Dealer:** „Jetzt, wo du Familie bist, zeige ich dir meinen Schwarzmarkt. Dort kaufen nur Leute, die es sich verdient haben.“
+
+Geheimquest dazu: keiner. Die Dust Caravan gehört zum Scrap Dealer als Kontakt.
+
+## 10. Hauptstory – „Die Dustline“ (5 Akte, 14 Quests)
+
+Die Hauptstory verbindet die vier Händler-Linien mit Mara und den drei Bossen. Der rote Faden: Die Raider sind keine zufälligen Banden. Auf Befehlsblättern mit einem Nietenkopf-Stempel steht eine Hand, die den Scrap Warlord, den Block Captain und alles dahinter führt. Der Läufer folgt den Blättern von Map zu Map bis zur Schmelze. Am Ende entscheidet er, wem die Beute des Foreman nützen soll.
 
 ```mermaid
 flowchart TD
-  A1["Akt I · Ankunft"] --> A2["Akt II · Spuren (4 Notizen)"]
-  A2 --> A3a["Akt III · Zuhören"]
-  A2 --> A3b["Akt III · Angreifen"]
-  A3a --> A4a["Akt IV · Frieden (G-1 an Lotte)"]
-  A3a --> A4b["Akt IV · Feuer (Grauen-Nest)"]
-  A3b --> A4b
-  A3b -. "nur über Lotte" .-> A4a
-  A4a --> A5["Akt V · Bunker Kellerfalter"]
-  A4b --> A5
-  A5 -->|Q-MAIN-5-05| E1["Morgenrot – Kern an Ilka"]
-  A5 --> E2["Offenlegung – Kern an Zeiger"]
-  A5 --> E3["Graumarkt – Kern an Wolha"]
-  A5 --> E4["Asche – Kern an Rask"]
+  A1["Akt I · Ankunft (Tutorial)"] --> A2["Akt II · Die Krone (Valeria, Scrap Warlord)"]
+  A2 --> A3["Akt III · Sunset Heights (Suburbs, Block Captain)"]
+  A3 --> A4["Akt IV · Die Schmelze (Industrial, The Foreman)"]
+  A4 --> A5["Akt V · Die Dustline (Tresor, Wahl)"]
+  A5 --> E1["Morgenrot (Quartermaster)"]
+  A5 --> E2["Schmiedefeuer (Weapon Dealer)"]
+  A5 --> E3["Schildwall (Armor Dealer)"]
+  A5 --> E4["Schwarzmarkt (Scrap Dealer)"]
 ```
 
-Wer in Akt III zuhört, kann in Akt IV noch beide Wege wählen; wer angreift, kommt zum Frieden nur über Lotte. Alle Wege laufen in Kellerfalter zusammen, erst dort entscheidet sich das Ende.
+Die Akte II bis IV sind im Spiel an die drei Maps gebunden. Die Händler-Quests laufen frei daneben; Mara fragt nach jedem Akt, was die Händler wissen.
 
-### 10.1 Akt I – „Ankunft“ (Tutorial, Level 1–5)
+### 10.1 Akt I – „Ankunft“ (Tutorial, bestehende Führung)
 
-| ID | Name | Typ | Ziele | Belohnung |
+Das Tutorial gibt es schon (`TutorialDirector`, `CampScript`, `HubGuide`). Die Quests hängen sich nur als Namen und Belohnung dran.
+
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `Q-MAIN-1-01` | Erster Atemzug | SURVIVE, Z01 | ersten Raid überleben und extrahieren | 1.000 XP · Startrucksack |
-| `Q-MAIN-1-02` | Der Junge am Markt | DIALOG, Z01 | Kalle Ruß finden, 1× `IT-BAR-002` Kaffee geben | 1.500 XP · Hinweis-System freigeschaltet |
-| `Q-MAIN-1-03` | Drei Türen | META | je 1 Quest bei Brauer, Ilka und Zeiger abschließen | 3.000 XP · `TITLE` „Berger“ |
+| `Q-MAIN-1-01` | Erster Atemzug | `EXTRACT` | Den Tutorial-Raid in Valeria überleben und extrahieren | wie das Tutorial |
+| `Q-MAIN-1-02` | Ein Dach über dem Kopf | `MULTI` | Camp-Führung bis zum Storage abschließen | wie das Tutorial |
+| `Q-MAIN-1-03` | Drei Türen | `MULTI` | Trader Post und zwei weitere Händler bauen, bei drei Händlern Rang 2 erreichen | 200 Coins · 3 Kristalle · Titel „Läufer“ · XP L |
 
-> **Kalle Ruß:** „Du bist neu. Neue sterben schnell. Aber für Kaffee erzähl ich dir, wer hier was weiß. Der Brauer weiß Waffen. Die Schwester weiß Medizin. Der Zeiger weiß alles, aber er sagt’s nicht umsonst.“
+> **Mara (Funk):** „Hey! Dein Truck ist hin, ich hab den Rauch gesehen. Mein Camp ist nicht weit. Nimm unterwegs mit, was du findest. Folge den gelben Pfeilen, ich führe dich.“ *(bestehender Text aus dem Spiel)*
 
-### 10.2 Akt II – „Spuren“ (ab `Q-ZEI-02-03`)
+### 10.2 Akt II – „Die Krone“ (Valeria)
 
-Vier Notizen von Dr. Sieg, verteilt über die Zonen. Jede Notiz enthält einen lesbaren Lore-Text (Kapitel 12.3).
-
-| ID | Name | Typ | Ziele | Belohnung |
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `Q-MAIN-2-01` | Erste Seite | FIND\_EXTRACT, Z02 | `IT-QST-017` in Siegs Büro (Verwaltung, 3. OG) | 12.000 XP |
-| `Q-MAIN-2-02` | Visite beim Chefarzt | FIND\_EXTRACT, Z04 | `IT-QST-018` im Chefarztbüro | 12.000 XP |
-| `Q-MAIN-2-03` | Fracht | FIND\_EXTRACT, Z03 | `IT-QST-019` im Zollamt-Archiv | 12.000 XP |
-| `Q-MAIN-2-04` | Fluchtweg | FIND\_EXTRACT, Z05 | `IT-QST-020` in der Schmugglerhütte (Wolhas Route!) | 12.000 XP |
-| `Q-MAIN-2-05` | Zusammensetzen | DIALOG | alle 4 Notizen Zeiger zeigen, dann Ilka | 20.000 XP · enthüllt „Kellerfalter“ |
+| `Q-MAIN-2-01` | Erste Depesche | `FETCH` | `q_foreman_dispatch` in der Zeltkiste im Lager des Scrap Warlord bergen | 150 Coins · XP M |
+| `Q-MAIN-2-02` | Der Warlord | `BOSS` | Scrap Warlord besiegen (erster Sieg: Warlord's Crown sicher) | 300 Coins · XP Boss |
+| `Q-MAIN-2-03` | Maras Frage | `DIALOG` | Depesche und Krone zu Mara bringen | 5 Kristalle · XP L |
 
-> **Zeiger (2-05):** „Sieg hat Graufalter nicht als Waffe entwickelt. Als Dünger. Gegen Schädlinge. Velmor hat’s dann an ORDNA verkauft. Und als es ausgelaufen ist, ist Sieg in einen Bunker namens Kellerfalter abgehauen. Mit dem einzigen stabilen Kern.“\
-**Ilka (2-05):** „Wenn Sieg den Kern hat, hat er auch die Heilung. Oder die nächste Katastrophe. Wahrscheinlich beides.“
+> **Mara (`Q-MAIN-2-03`):** „Ein Nietenkopf als Stempel. Auf jedem Blatt derselbe. Wer immer das schreibt, schickt dem Warlord Befehle wie einem Angestellten. Die Krone gehört an die Wand der Trophäen, hier am Platz. Und frag die Händler. Einer von ihnen hat mehr gesehen, als er sagt.“
 
-### 10.3 Akt III – „Der Pfarrer“ (LL3)
+### 10.3 Akt III – „Sunset Heights“ (Suburbs)
 
-| ID | Name | Typ | Ziele | Belohnung |
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `Q-MAIN-3-01` | Graue Zone | VISIT, Z02 | Kesselhaus (Kirche der Grauen) erreichen | 15.000 XP |
-| `Q-MAIN-3-02` | Predigt | DIALOG, Z02 | Pater Anselm anhören **oder** angreifen | 20.000 XP |
-| `Q-MAIN-3-03` | Mikrofilm | MULTI | `IT-QST-044` erhalten (Geschenk nach Zuhören + 3× `IT-MED-010` **oder** Boss-Kill) | 25.000 XP |
+| `Q-MAIN-3-01` | Zweite Depesche | `FETCH` | `q_foreman_dispatch` im Schulbüro der Grundschule bergen | 250 Coins · XP L |
+| `Q-MAIN-3-02` | Der Captain | `BOSS` | Block Captain besiegen (erster Sieg: Captain's Signet sicher; zählt auch für die Boss-Quests der Händler) | 500 Coins · XP Boss |
+| `Q-MAIN-3-03` | Maras Plan | `DIALOG` | Beide Depeschen und das Signet zu Mara bringen | 5 Kristalle · XP L |
 
-> **Pater Anselm:** „Du kommst mit Waffen in mein Haus. Alle kommen mit Waffen. Wir waren Schlosser, Laboranten, Köchinnen. Velmor hat uns vergiftet und ORDNA hat uns gejagt. Und jetzt kommst du. Was willst du, Berger?“\
-**Spieler – Zuhören:** „Ich suche Dr. Sieg.“ → **Anselm:** „Dann suchen wir dasselbe. Bring Medizin für meine Leute, und ich gebe dir, was ich von ihm habe.“\
-**Spieler – Angreifen:** → Bossfight startet, alle Grauen in Z02 für 3 Raids aggressiv, Option „Frieden“ in Akt IV nur noch über Lotte möglich (schwerer).
+> **Mara (`Q-MAIN-3-03`):** „Die Depesche sagt: ‚Alle zehn Tage Ladung zur Schmelze.‘ Die Schmelze liegt in der Industrial Zone, hinter den Lagerhallen. Dort sitzt der, der die Raider zusammenhält. Dort gibt es auch einen Ofen, der nie ausgeht. Geh nicht ohne Rüstung.“
 
-### 10.4 Akt IV – „Die Wahl“ (LL3–LL4)
+### 10.4 Akt IV – „Die Schmelze“ ([IND])
 
-| ID | Name | Typ | Ziele | Belohnung |
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `Q-MAIN-4-01` | Valks Tablet | HANDIN + FIND\_EXTRACT, Z06 | `IT-QST-061` an Zeiger · Valks Safe öffnen · `IT-QST-070` Fragment A bergen | 30.000 XP |
-| `Q-MAIN-4-02` | Lotte | DIALOG, Z02 | Lotte Brandt im Lager der Grauen treffen (Halstuch `IT-QST-052` mitnehmen) | 25.000 XP |
-| `Q-MAIN-4-03` | Frieden oder Feuer | Entscheidung | siehe unten | 50.000 XP |
+| `Q-MAIN-4-01` | Dritte Depesche | `FETCH` | `q_foreman_dispatch` im Stellwerk am Rail Yard bergen | 400 Coins · XP XL |
+| `Q-MAIN-4-02` | Drei Schlüssel | `FETCH` | Die Schlüsselkette: `industrial_locker_key` (Werktor-Pförtnerhaus) öffnet die Umkleide (Fabrikhalle), dort liegt die `control_keycard`, sie öffnet den Kontrollraum (Kraftwerk), dort liegt die `smelter_vault_card` | 600 Coins · XP XL |
+| `Q-MAIN-4-03` | The Foreman | `BOSS` | The Foreman besiegen (erster Sieg: Foreman's Master Key sicher) | 1000 Coins · 5 Kristalle · XP Boss |
 
-**Q-MAIN-4-03 – Optionen**
+### 10.5 Akt V – „Die Dustline“ ([IND])
 
-- **Option A – Feuer:** Grauen-Nest im Kesselhaus zerstören (15 Graue + Pater Anselm, falls lebend) · `IT-QST-072` Fragment C aus Anselms Truhe · REP Rask +0,08 · REP Förster -0,20 · REP Ilka -0,08
-- **Option B – Frieden:** 5× `IT-MED-031` Gegenmittel G-1 an Lotte übergeben (benötigt `Q-ILK-04-05`) · Lotte gibt `IT-QST-072` · `SET_FLAG` `FLAG_GRAUE_FRIEDEN` · REP Ilka +0,08 · REP Förster +0,10 · REP Rask -0,03
-
-> **Lotte Brandt:** „Mein Vater schickt dich. Er hat mir das Tuch zum Achtzehnten geschenkt. … Ich bin keine Gefangene. Ich bin hier, weil ich hier gebraucht werde. Ich habe bei Velmor die Proben beschriftet. Ich wusste, was drin war. Wenn ihr ein Gegenmittel habt, gebt es uns. Dann gebe ich euch den letzten Code.“
-
-### 10.5 Akt V – „Kellerfalter“ (Endgame, LL4)
-
-| ID | Name | Typ | Ziele | Belohnung |
+| ID | Name | Art | Ziele | Belohnung |
 | --- | --- | --- | --- | --- |
-| `Q-MAIN-5-01` | Drei Schlüssel | HANDIN | `IT-QST-070`, `071`, `072` an Zeiger | 40.000 XP · `UNLOCK_ZONE` Z08 |
-| `Q-MAIN-5-02` | Abstieg | VISIT, Z08 | Ebene 1 und 2 durchqueren, Aufzug zu Ebene 3 aktivieren | 40.000 XP |
-| `Q-MAIN-5-03` | Der Chemiker | DIALOG / ESCORT, Z08 | Dr. Sieg finden, entscheiden | 50.000 XP |
-| `Q-MAIN-5-04` | Herz des Falters | KILL (Endboss), Z08 | Prototyp K-7 zerstören, `IT-QST-090` bergen und extrahieren | 80.000 XP |
-| `Q-MAIN-5-05` | Wem gehört der Kern? | DIALOG, Ende | Graufalter-Kern einem Händler übergeben | Saison-Ende (10.6) |
+| `Q-MAIN-5-01` | Der Tresor | `MULTI` | Den Schmelztresor mit `smelter_vault_card` und `foreman_key` öffnen und die Beute bergen | `gold_bar`, `power_core`, `survey_drive` (Itemwert 1730) |
+| `Q-MAIN-5-02` | Wem gehört die Beute? | `CHOICE` | Der Läufer entscheidet bei Mara, welcher Händler die Beute des Foreman nutzen darf (Enden in 10.6) | 10 Kristalle · Titel und Kosmetik laut Ende |
 
-**Q-MAIN-5-03 – Dr. Sieg**
+> **Mara (`Q-MAIN-5-02`):** „Da liegt, was dem Camp gestohlen wurde, und was der Foreman für sich behielt. Es reicht nicht für alle. Wem soll es zuerst helfen? Du hast jeden von ihnen kennengelernt. Du entscheidest.“
 
-> **Dr. Sieg:** „Sie sind also der Berger, der meine Notizen gesammelt hat. Ordentliche Arbeit. Ich habe vierzehn Monate in diesem Bunker gesessen und versucht, das Gegenmittel zu vollenden. Der Kern ist da unten, in K-7. K-7 lässt niemanden ran. Nicht einmal mich.“\
-**Option A – Evakuieren (ESCORT):** Sieg zum Extract bringen → er hilft Ilka (Crafting G-1 ohne `IT-QST-013`) · REP Ilka +0,05\
-**Option B – Zurücklassen:** „Sie bleiben hier.“ → keine Folgen außer Lore\
-**Option C – Hinrichten:** Sieg erschießen → REP Rask +0,05 · REP Ilka -0,10 · Sieg droppt `IT-DOC-006` „Siegs letzte Formel“
+### 10.6 Die vier Enden
 
-### 10.6 Die vier Enden (`Q-MAIN-5-05`)
+Ein Spielstand hat genau ein Ende. Die Wahl ändert Dialoge, Camp-Dekoration und Titel, aber nichts, was Fortschritt sperrt.
 
-| Ende | Kern geht an | Weltfolge nächste Saison | Belohnung |
-| --- | --- | --- | --- |
-| **Morgenrot** | Ilka | Kontaminationszonen schrumpfen um 50 %, Graue werden Händler-Fraktion | `TITLE` „Morgenrot“ · Unique-Gasmaske „Sonnenfalter“ |
-| **Offenlegung** | Zeiger | Velmor-Konzern verklagt, ORDNA zieht Truppen ab, aber neue PMC „HALDE“ kommt | `TITLE` „Whistleblower“ · Funkscanner Stufe 2 |
-| **Graumarkt** | Wolha | Graufalter wird verkauft, neue gefährlichere Kontaminationsevents, riesiger Graumarkt | 25 Graumarken · 2.000.000 ₭ · `TITLE` „Sündenbock“ |
-| **Asche** | Rask (vernichten) | Bunker Kellerfalter versiegelt, Wache kontrolliert Z01 und Z06 | `TITLE` „Asche“ · Rüstung Kl. 6 „Aschenwache“ |
+| Ende | Händler | Camp-Folge | Titel | Kosmetik / Deko | Flag |
+| --- | --- | --- | --- | --- | --- |
+| **Morgenrot** | Quartermaster | Im Camp steht ein Lazarett-Zelt, Mara nennt den Quartermaster „unsere Hoffnung“ | „Morgenrot“ | Deko „Infirmary Tent“ | `FLAG_END_QM` |
+| **Schmiedefeuer** | Weapon Dealer | Am Stand des Weapon Dealers hängt ein Banner, die Raider im Camp-Zaun sind seltener (nur Dialog) | „Schmiedefeuer“ | Deko „Forge Banner“ | `FLAG_END_WD` |
+| **Schildwall** | Armor Dealer | Das Camp bekommt einen Wachturm, der Armor Dealer führt eine Wache | „Schildwall“ | Deko „Watchtower“ | `FLAG_END_AD` |
+| **Schwarzmarkt** | Scrap Dealer | Die Dust Caravan hat im Camp einen Platz, der Scrap Dealer zahlt Mara ihre Schuld | „Schwarzmarkt“ | Deko „Caravan Banner“ | `FLAG_END_SD` |
 
-Das Ende, das die meisten Spieler eines Servers wählen, wird zum **kanonischen Ende** der nächsten Saison (Community-Event, Kapitel 11.3).
+## 11. Wiederholbare Quests und Events
 
-## 11. Wiederholbare Quests & Events
+Wiederholbare Aufträge halten das Spiel nach den Questlines am Laufen. Sie sind kein Ersatz für das Tagesgesuch der Händler (Spec 8.3): Das Tagesgesuch ist ein besserer Preis, die Aufträge hier sind Aufgaben. Alles wird offline mit dem Datum als Seed gewürfelt.
 
-Wiederholbare Aufträge halten das Spiel nach den Questlines am Laufen: täglich 3 Aufträge pro freigeschaltetem Händler, wöchentlich 1 großer Auftrag, dazu zeitlich begrenzte Events.
+### 11.1 Tägliche Aufträge (Pool, 1 Auftrag je freigeschaltetem Händler, 4 am Tag)
 
-### 11.1 Tägliche Aufträge (Pool, zufällig gezogen)
-
-Werte in eckigen Klammern werden beim Ziehen gewürfelt und skalieren mit Spielerlevel.
+Werte in eckigen Klammern werden beim Ziehen gewürfelt und wachsen mit dem Rang des Händlers.
 
 | ID | Händler | Name | Ziel | Belohnung |
 | --- | --- | --- | --- | --- |
-| `R-BRA-01` | Brauer | Schießstand | \[8–20\] Gegner mit \[Waffenklasse\] in \[Zone\] | XP, ₭, 1 Munitionspack |
-| `R-BRA-02` | Brauer | Leergut | \[2–4\]× `IT-BAR-010` oder `IT-BAR-008` | ₭, REP +0,01 |
-| `R-BRA-03` | Brauer | Zielwasser | \[3–6\] Kopfschüsse auf ORDNA | Waffenmod (zufällig) |
-| `R-ILK-01` | Ilka | Sanitätskoffer | \[3–6\] Medizin-Items (FIR) beliebiger Art | ₭, Medizin |
-| `R-ILK-02` | Ilka | Messfahrt | Dosimeter an \[2–3\] Messpunkten in Z02/Z04 | XP, REP +0,01 |
-| `R-ILK-03` | Ilka | Erste Hilfe | \[5–10\] Mal sich selbst oder Teammitglied heilen im Raid | XP |
-| `R-ZEI-01` | Zeiger | Altmetall | \[2–5\] `TEC`-Items | ₭, Funkmarker |
-| `R-ZEI-02` | Zeiger | Lauschposten | Funkmarker an \[Ort\] in \[Zone\] platzieren | XP, Intel-Mappe |
-| `R-ZEI-03` | Zeiger | Stromausfall | \[1–2\] Generatoren in \[Zone\] einschalten | XP, REP +0,01 |
-| `R-WOL-01` | Wolha | Tauschgeschäft | \[1–3\] `VAL`-Items | $ oder Graumarke (5 %) |
-| `R-WOL-02` | Wolha | Paket | Paket in \[Zone\] am \[Ort\] ablegen | ₭ |
-| `R-RAS-01` | Rask | Streife | \[10–25\] ORDNA in \[Z06/Z03\] | XP, Munition |
-| `R-RAS-02` | Rask | Aufklärung | \[Ort\] in \[Zone\] 30 s beobachten | Intel, REP +0,01 |
-| `R-FOR-01` | Förster | Jagdschein | \[2–4\] Wildtiere (mutiert) in Z05 erlegen | Fleisch (Proviant), Fell (Tausch) |
+| `R-QM-01` | Quartermaster | Sanitätskoffer | [3–6] Items mit Tag Medical abgeben | Coins in Höhe von 1,3× Abgabewert |
+| `R-QM-02` | Quartermaster | Erste Hilfe | [5–10] Mal im Raid heilen | 40–80 Coins · XP M |
+| `R-WD-01` | Weapon Dealer | Schießstand | [8–20] Gegner mit [Pistole oder Gewehr] in [Map] besiegen | 60–200 Coins · 20× Munition |
+| `R-WD-02` | Weapon Dealer | Zielwasser | [3–6] Kopfschüsse auf Raider | 80–160 Coins · ein zufälliger Common-Mod |
+| `R-AD-01` | Armor Dealer | Streife | [10–25] Raider in [Suburbs oder Industrial] besiegen | 100–300 Coins · XP L |
+| `R-AD-02` | Armor Dealer | Lagebild | [Ort] in [Map] 30 Sekunden beobachten | 60–140 Coins |
+| `R-SD-01` | Scrap Dealer | Tauschgeschäft | [1–3] Items mit Tag Valuable abgeben | Coins in Höhe von 1,2× Abgabewert |
+| `R-SD-02` | Scrap Dealer | Paket | `q_dispatch_crate` an [Extraktion] in [Map] ablegen | 80–180 Coins |
+| `R-SD-03` | Scrap Dealer | Altmetall | [2–5] Items mit Tag Electric abgeben | Coins in Höhe von 1,2× Abgabewert |
 
-**Regeln:** Reroll kostet 10 % der Belohnung in ₭. Abbruch kostet REP -0,01. Nach 7 Tagen in Folge erledigten Dailys gibt es eine **Treuekiste** (zufällige Wertsache + 1 Graumarke).
+**Regeln:** Neu würfeln kostet 10 % der Belohnung in Coins. Abbrechen kostet nichts (Rang gibt es nicht zu verlieren). Nach 7 Tagen in Folge gibt es eine **Treuekiste**: eine zufällige Wertsache (Common bis Rare). Der Tagesbonus mit 5 Kristallen am 7. Tag (`DailyBonus`) bleibt davon getrennt.
 
-### 11.2 Wöchentliche Aufträge
+### 11.2 Wöchentliche Aufträge (je 2 Kristalle, höchstens 8 pro Woche)
 
 | ID | Name | Ziel | Belohnung |
 | --- | --- | --- | --- |
-| `R-WEEK-01` | Großreinemachen | 50 ORDNA in beliebigen Zonen | 1 Graumarke · Rüstungskiste |
-| `R-WEEK-02` | Der Sammler | 5 verschiedene `VAL`-Items abgeben | 2 Graumarken |
-| `R-WEEK-03` | Bosshatz | 1 Boss eliminieren (beliebig) | Boss-Loot-Kiste · 1 Graumarke |
-| `R-WEEK-04` | Überlebenskünstler | 5 Raids überleben ohne Tod | 1 Graumarke · Medizinkiste |
-| `R-WEEK-05` | Lieferkette | je 1 Daily bei 4 verschiedenen Händlern | REP +0,02 bei allen 4 |
+| `R-WEEK-01` | Großreinemachen | 50 Gegner in beliebigen Maps | 500 Coins · 2 Kristalle |
+| `R-WEEK-02` | Der Sammler | 5 verschiedene Valuable-Items abgeben | 2 Kristalle · Coins 1,2× Abgabewert |
+| `R-WEEK-03` | Bosshatz | 1 Boss besiegen | 600 Coins · 2 Kristalle |
+| `R-WEEK-04` | Überlebenskünstler | 5 Raids ohne Tod | 400 Coins · 2 Kristalle |
+| `R-WEEK-05` | Lieferkette | je 1 Tagesauftrag bei 4 Händlern | 200 Coins |
 
-### 11.3 Saison-Events (Vorlagen)
+Die Dust Caravan hat ihr eigenes Kristall-Limit (40 pro Woche, Spec 11). Wöchentliche Aufträge zählen dazu nicht; zusammen bleibt die Menge klein genug, um die Kristall-Crates (25 bis 220) nicht zu entwerten.
+
+### 11.3 Events (Vorlagen, kein Teil des ersten Umfangs)
+
+Events laufen über das Datum und geben nur Kosmetik. So schaden Zeitsprünge am Gerät nichts.
 
 | Event-ID | Name | Dauer | Ablauf | Belohnung |
 | --- | --- | --- | --- | --- |
-| `EV-01` | **Gasnacht** | 3 Tage | Graufalter-Wolke zieht über Z01. Alle müssen Gasmasken tragen. Community-Ziel: 10.000 Gasfilter an Ilka. | Unique-Filter „Nachtluft“, Ilka-Preise -10 % |
-| `EV-02` | **Konvoi-Woche** | 7 Tage | Doppelte ORDNA-Konvois in Z03. Peilsender-Quest wiederholbar. | Konvoi-Kisten, Graumarken |
-| `EV-03` | **Hochwasser** | 5 Tage | Nur bei `FLAG_DAMM_GEFLUTET`: Tauchgang zur versunkenen ORDNA-Waffenkammer. | Unique-Waffe „Schleuse“ |
-| `EV-04` | **Sankt-Veit-Messe** | 2 Tage | Waffenruhe in Z01: kein PvP am Marktplatz, Wanderhändler, Schießwettbewerb | Kosmetik „Kirmes“ |
-| `EV-05` | **Der Falter fliegt** | Saisonfinale | Community wählt per Abgaben (`Q-MAIN-5-05`) das kanonische Ende | Titel + Weltzustand nächste Saison |
-| `EV-06` | **Wildes Jagen** | 4 Tage | Mutierte Hirsche in Z05, Förster zahlt doppelt | Ghillie-Variante |
+| `EV-01` | **Dunkle Woche** | 7 Tage | Nacht-Raids zählen doppelt für Serien-Quests; Raider-Routinen am Lagerfeuer (Spec Lebendig-Baukasten) | Kosmetik „Night Cap“ |
+| `EV-02` | **Altmetall-Woche** | 5 Tage | Tagesgesuch wird +75 % statt +50 % | Kosmetik „Scrap Mask“ |
+| `EV-03` | **Maras Fest** | 2 Tage | Camp-Feuer, Tagesbonus doppelt, keine Quests | Camp-Deko „Festival Lights“ |
 
-## 12. Endgame & Geheimnisse
+## 12. Endgame und Geheimnisse
 
-Das Endgame besteht aus dem Raid Bunker Kellerfalter (Z08), dem Endboss Prototyp K-7 und versteckten Geheimquests, die nirgends angekündigt werden.
+### 12.1 Der Schmelztresor (Akt V)
 
-### 12.1 Bunker Kellerfalter (Z08)
+Das Endgame ist kein eigener Bunker, sondern die Schmelze der Industrial Zone mit dem Tresor des Foreman. Er öffnet nur mit `smelter_vault_card` und `foreman_key` (Foreman's Master Key). Beute: `gold_bar`, `power_core`, `survey_drive`. Danach ist die Schmelze ein normaler Raid-Ort: The Foreman kehrt jede Woche zurück (Boss-Regeln der Wirtschaft: Trophäe 25 %, Unikate 5 %).
 
-| Ebene | Name | Inhalt | Gefahr |
-| --- | --- | --- | --- |
-| 1 | **Schleuse** | Dekontaminationskammern, Wachräume, ORDNA-Restkommando | ORDNA-Elite, Gasfallen |
-| 2 | **Archiv & Labore** | Velmor-Akten, Laborloot (`IT-TEC-007`, `IT-MED-007`), Schlüsselkarten-Türen | Selbstschussanlagen, Stromausfälle |
-| 3 | **Kernhalle** | Dr. Sieg (Wohnquartier), Prototyp K-7, Graufalter-Kern | Endboss, permanentes Gas (G-1 oder Maske Pflicht) |
-
-- **Zugang:** nur mit allen 3 Fragmenten (`IT-QST-070` – `072`); nach Abschluss von `Q-MAIN-5-01` dauerhaft betretbar.
-- **Raiddauer:** 35 Minuten, 1 Extract (Aufzugschacht) + 1 Geheimextract (siehe 12.4).
-- **Gruppengröße:** empfohlen 2–4 Spieler, max. 5.
-
-### 12.2 Endboss Prototyp K-7
-
-K-7 ist eine automatisierte Schutzanlage um den Graufalter-Kern: drei Geschütztürme, ein zentrales Steuerungsmodul und Gasdüsen.
-
-| Phase | Auslöser | Verhalten | Lösung |
-| --- | --- | --- | --- |
-| 1 – Wacht | Halle betreten | 3 Geschütztürme drehen langsam, Lichtkegel | Türme an Kabelverteilern einzeln abschalten (Interaktion 10 s) |
-| 2 – Panik | 2 Türme aus | Gasdüsen fluten Halle, Sicht −60 % | G-1 nutzen oder Filter wechseln, Wärmebild hilft |
-| 3 – Kern frei | alle Türme aus | Steuermodul fährt Panzerplatten hoch, Drohnen spawnen (4) | Steuermodul an 3 Schwachstellen treffen (Panzerbrechend, `IT-AMM-077`) |
-| Abschluss | Modul zerstört | Kern-Behälter öffnet sich | `IT-QST-090` nehmen, 5 Minuten bis Notverriegelung |
-
-### 12.3 Lore-Texte: Siegs Notizen
-
-> **Notiz 1 (`IT-QST-017`):** „GF-Serie, Versuch 41. Die Verbindung zerlegt Chitin binnen Sekunden. Kein Schädling überlebt. Bei Säugetieren: Hautreizung, Desorientierung. Vertretbar. Der Vorstand ist begeistert. Ich bin es nicht mehr.“\
-**Notiz 2 (`IT-QST-018`):** „Die Praktikantin Brandt hat Symptome. Ich habe sie ins Klinikum geschickt und die Akte fälschen lassen. Ich hätte es melden müssen. Vier Tage. Ich hatte vier Tage.“\
-**Notiz 3 (`IT-QST-019`):** „ORDNA holt 40 Behälter über den Güterbahnhof. Als Dünger deklariert. Sie wissen genau, was es ist. Ich habe Valk die Hand geschüttelt. Seine Hand war kalt.“\
-**Notiz 4 (`IT-QST-020`):** „Die Schmugglerin am Bahndamm bringt mich in den Moorwald. Von dort nach Kellerfalter. Ich nehme den einzigen stabilen Kern mit. Wenn ihn jemand findet: Er kann heilen. Oder alles beenden. Ich weiß nicht mehr, was davon besser wäre.“
-
-*Hinweis:* Notiz 4 verrät, dass Wolha Sieg geholfen hat. Sie streitet es ab, außer der Spieler hat `Q-WOL-03-05` erfüllt (dann gesteht sie in einem `AFTER`-Dialog).
-
-### 12.4 Geheimquests (nirgends angekündigt)
+### 12.2 Geheimquests (nirgends angekündigt)
 
 | ID | Name | Auslöser | Ziel | Belohnung |
 | --- | --- | --- | --- | --- |
-| `Q-SEC-01` | Das neunte Bett | Nach `FLAG_KLINIK_SAUBER` nachts auf Station 4 in Bett 9 „schlafen“ (Interaktion 30 s) | Traumsequenz, Kreidezeichen führen zu verstecktem Raum | Unique-Kette „Neun Perlen“ (Kosmetik), Lore |
-| `Q-SEC-02` | Bierprobe | 5 verschiedene Bierflaschen-Sorten (versteckt in allen Zonen) zum Brauer bringen, ohne Quest | Brauer erkennt sie und erzählt Familiengeschichte | Rezept „Hagels Dunkles“ (+Ausdauer-Buff) |
-| `Q-SEC-03` | Morsecode | Im Moorwald die Taschenlampe in Morse „SOS“ auf den Hochstand „Alte Kanzel“ richten | Förster antwortet, zeigt geheimen Extract „Wildschweinpfad“ | `UNLOCK_EXIT` dauerhaft |
-| `Q-SEC-04` | Falter1988 | Siegs Passwort in einem beliebigen Terminal in Z08 eingeben | öffnet Siegs Privatsafe auf Ebene 2 | `IT-VAL-012` + Siegs Brille (Kosmetik) |
-| `Q-SEC-05` | Glocken von St. Veit | Alle 3 Kirchenglocken in Z01 innerhalb von 60 s läuten (Schuss auf Glocke) | Graue in Z01 versammeln sich friedlich | Titel „Glöckner“ |
-| `Q-SEC-06` | Echo-3s Geburtstag | Am 14. März (Echtzeit) mit Funkscanner Kanal 3 anhören | Echo-3 erzählt, wer er wirklich ist | Lore + Patch „Echo“ |
+| `Q-SEC-01` | Das neunte Bett | Nach `Q-QM-04-04`: nachts in der Turnhalle der Grundschule (Suburbs) das neunte Bett 30 Sekunden untersuchen | Kreidezeichen führen zu einem versteckten Raum mit einem Satz Notizen des Quartermasters | Titel „Zeuge“ · Lore |
+| `Q-SEC-02` | Fünf Flaschen | Ohne Anzeige: 5× `whiskey` aus 5 verschiedenen Container-Arten finden und dem Weapon Dealer bringen | Er erzählt die Geschichte seines Großvaters | 300 Coins · 2 Kristalle · Titel „Kenner“ |
+| `Q-SEC-03` | Das Handschuhfach | Nach `Q-MAIN-2-02`: das Truck-Wrack (Absturzstelle aus dem Tutorial) in Valeria bei Nacht untersuchen | Dein eigener Truck. Im Handschuhfach liegt, was du vor dem Absturz versteckt hast | 1× `old_watch` · Lore · Titel „Überlebender“ |
 
-### 12.5 Prestige (nach Saisonende)
+### 12.3 Lore-Texte: die drei Depeschen
 
-Nach Abschluss von `Q-MAIN-5-05` kann der Spieler **Prestige** wählen: Level, Inventar und Händlerstufen werden zurückgesetzt. Behalten werden Titel, Kosmetik, Wissen (Lore-Einträge) und 1 frei gewähltes Unique-Item. Jede Prestige-Stufe (P1–P5) schaltet eine zusätzliche Dialogzeile pro Händler frei („Du schon wieder? Ich hätte schwören können, du bist gestorben.“).
+> **Depesche 1 (`q_foreman_dispatch`, Valeria, Warlord-Lager):** „W. Der Truck an der Landstraße gehört euch. Die Fahrer lebend lassen. Wer laufen kann, kommt wieder und bringt mehr. [Nietenkopf]“\
+> **Depesche 2 (Suburbs, Schulbüro):** „C. Sunset Heights hält. Die Schwester vom Camp bleibt nützlich, solange sie liefert. Gewehre für den Zaun, Ladung zur Schmelze alle zehn Tage. [Nietenkopf]“\
+> **Depesche 3 (Industrial, Rail Yard):** „V. Die Läufer werden mehr, das Camp wächst. Ofen auf volle Leistung. Wer die Schlüssel hat, hat die Dustline. [Nietenkopf]“
 
-## 13. Datenformat, Templates & Erweiterung
+*Hinweis:* Depesche 2 verrät, dass die Quartermaster-Ware beim Captain landete (`Q-QM-03-04`). Der Quartermaster liest sie nur, wenn `FLAG_QM_SCHWEIGEN` nicht gesetzt ist.
 
-Jede Quest, jedes Item und jeder Dialog wird als eigene JSON-Datei gespeichert. Die Engine lädt alle Dateien aus den Ordnern; neue Inhalte brauchen keinen Code, nur neue Dateien.
+## 13. Datenformat, Muster und Erweiterung
 
-### 13.1 Ordnerstruktur
+Vorschlag für die Daten: eine Datei je Quest, Item und Dialog, später von einem Editor-Menü (`Dustline > Build Quests`) in Assets umgesetzt, nach dem Muster von `TraderContentBuilder`. Items stehen nie hier, sondern im Katalog (`tools/economy/data*.js`).
 
-```
-data/
-  traders/        TR-BRA.json, TR-ILK.json …
-  zones/          Z01.json … Z08.json
-  items/
-    qst/          IT-QST-001.json …
-    val/ med/ tec/ bar/ doc/ key/ gea/ …
-  quests/
-    bra/          Q-BRA-01-01.json …
-    ilk/ zei/ wol/ ras/ for/
-    main/         Q-MAIN-1-01.json …
-    repeatable/   R-BRA-01.json …
-    secret/       Q-SEC-01.json …
-  dialogs/
-    de/           DLG-Q-BRA-01-01.json …
-    en/           (Übersetzung, gleiche Keys)
-  flags.json
-  events/         EV-01.json …
-```
-
-### 13.2 Quest-Template (JSON)
+### 13.1 Quest-Muster (JSON)
 
 ```json
 {
-  "id": "Q-BRA-02-02",
-  "trader": "TR-BRA",
+  "id": "Q-WD-02-02",
+  "trader": "weapon_dealer",
   "chapter": 2,
-  "name_key": "quest.bra.02.02.name",
-  "type": "FIND_EXTRACT",
-  "zone": ["Z03"],
-  "requires": {
-    "quests": ["Q-BRA-02-01"],
-    "level": 15,
-    "loyalty": { "TR-BRA": 2 },
-    "flags": [],
-    "blocks_flags": []
-  },
-  "exclusive_with": [],
-  "fail_on": [],
-  "time_limit_h": null,
+  "name_key": "quest.wd.02.02.name",
+  "kind": "FETCH",
+  "map": ["suburbs"],
+  "requires": { "rank": { "weapon_dealer": 2 }, "quests": [], "flags": [] },
+  "time_limit_raid_min": null,
   "objectives": [
-    { "id": "o1", "kind": "INTERACT", "target": "Z03_WAGGON_14_CHAIN", "needs_item": "IT-TOL-003" },
-    { "id": "o2", "kind": "FIND_EXTRACT", "item": "IT-QST-005", "count": 1 }
+    { "id": "o1", "kind": "FETCH", "item": "q_ammo_case", "count": 1 }
   ],
   "conditions": [],
   "rewards": [
-    { "kind": "XP", "value": 12000 },
-    { "kind": "REP", "trader": "TR-BRA", "value": 0.05 },
-    { "kind": "UNLOCK_SHOP", "item": "IT-AMM-077", "loyalty": 3 }
+    { "kind": "COINS", "value": 150 },
+    { "kind": "XP", "tier": "L" },
+    { "kind": "DEAL", "trader": "weapon_dealer", "out": "ammo_rifle_ap" }
   ],
   "choices": [],
-  "dialog": "DLG-Q-BRA-02-02",
+  "dialog": "DLG-Q-WD-02-02",
   "status": "DESIGN"
 }
 ```
 
-**Entscheidungs-Quests** nutzen `choices`: jede Option hat `id`, `label_key`, eigene `rewards` und optional `set_flags`, `exclusive_with`.
+Entscheidungs-Quests haben `choices`: jede Option hat `id`, `label_key`, eigene `rewards` und `set_flags`.
 
-```json
-"choices": [
-  { "id": "A", "label_key": "quest.ras.04.03.a", "set_flags": ["FLAG_DAMM_GEFLUTET"],
-    "rewards": [{ "kind": "REP", "trader": "TR-RAS", "value": 0.10 },
-                { "kind": "REP", "trader": "TR-FOR", "value": -0.15 }] },
-  { "id": "B", "label_key": "quest.ras.04.03.b", "set_flags": ["FLAG_DAMM_DUNKEL"],
-    "rewards": [{ "kind": "REP", "trader": "TR-RAS", "value": 0.03 },
-                { "kind": "REP", "trader": "TR-FOR", "value": 0.08 }] }
-]
-```
-
-### 13.3 Item-Template (JSON)
+### 13.2 Dialog-Muster (JSON)
 
 ```json
 {
-  "id": "IT-QST-005",
-  "category": "QST",
-  "name_key": "item.qst.005.name",
-  "desc_key": "item.qst.005.desc",
-  "size": [2, 2],
-  "weight_kg": 6.5,
-  "base_price": 0,
-  "flags": { "quest_protected": false, "quest_unique": true, "fir_required": true, "shared_spawn": false },
-  "spawns": [{ "zone": "Z03", "spawn_point": "Z03_WAGGON_14", "chance": 1.0 }],
-  "decay_minutes": null,
-  "icon": "icons/qst/ammo_crate_77.png",
-  "status": "DESIGN"
-}
-```
-
-### 13.4 Dialog-Template (JSON)
-
-```json
-{
-  "id": "DLG-Q-BRA-03-05",
-  "speaker": "TR-BRA",
+  "id": "DLG-Q-WD-03-05",
+  "speaker": "weapon_dealer",
   "nodes": [
-    { "id": "OFFER", "text_key": "dlg.bra.03.05.offer",
+    { "id": "OFFER", "text_key": "dlg.wd.03.05.offer",
       "options": [
-        { "text_key": "dlg.bra.03.05.opt_a", "next": "A", "choice": "A" },
-        { "text_key": "dlg.bra.03.05.opt_b", "next": "B", "choice": "B" }
+        { "text_key": "dlg.wd.03.05.opt_a", "next": "A", "choice": "A" },
+        { "text_key": "dlg.wd.03.05.opt_b", "next": "B", "choice": "B" }
       ] },
-    { "id": "A", "text_key": "dlg.bra.03.05.reply_a", "end": true },
-    { "id": "B", "text_key": "dlg.bra.03.05.reply_b", "end": true }
-  ],
-  "conditions": [
-    { "node": "OFFER", "variant_if_flag": "FLAG_ILK_VERRATEN", "text_key": "dlg.bra.03.05.offer_alt" }
+    { "id": "A", "text_key": "dlg.wd.03.05.reply_a", "end": true },
+    { "id": "B", "text_key": "dlg.wd.03.05.reply_b", "end": true }
   ]
 }
 ```
 
-Texte liegen getrennt in `lang/de.json` (`"dlg.bra.03.05.offer": "Rask wird fragen …"`), damit Übersetzungen und Sprachaufnahmen dieselben Keys nutzen.
+Texte liegen getrennt in einer Sprachdatei, damit der englische Spieltext dieselben Schlüssel nutzt.
 
-### 13.5 Status-Werte
+### 13.3 Status-Werte
 
-`DESIGN` (nur im Dokument) → `DATA` (JSON angelegt) → `IMPL` (Mechanik eingebaut) → `VO` (vertont) → `QA` (getestet) → `LIVE` → ggf. `DEPRECATED`.
+`DESIGN` (nur im Dokument) → `DATA` (Datei angelegt) → `IMPL` (Mechanik eingebaut) → `QA` (getestet) → `LIVE` → ggf. `DEPRECATED`.
 
-### 13.6 Checkliste für neue Inhalte
+### 13.4 Checkliste für neue Inhalte
 
-**Neuer Händler**
+**Neue Quest:** nächste freie Nummer im Kapitel, Art aus 4.2, Belohnung aus 4.3 und Band aus 14.1, Abgabe-Items nicht aus dem eigenen Sortiment des Händlers, mindestens `OFFER` und `TURNIN`, Status `DESIGN`.
 
-1. Kürzel wählen (3 Buchstaben, frei in Tabelle 3.1).
-2. Profil nach Muster 3.2 schreiben: Vorgeschichte, Stimme, Geheimnis, Gegenspieler, typischer Satz.
-3. Freischalt-Quest bei einem bestehenden Händler anlegen (`UNLOCK_TRADER`).
-4. Kapitel 1 mit 5 Quests nach Muster 9.3 (Förster) anlegen.
-5. Mindestens 1 Verbindung zur Hauptstory oder zu einem anderen Händler.
-6. Daily-Pool mit 1–3 `R-<KÜRZEL>-xx` ergänzen.
+**Neues Item:** erst im Katalog suchen. Fehlt es, in `tools/economy/data2.js` eintragen (Kategorie `Quest`, Preis 0), Motiv in `motifs.js`, dann `validate.js` und die Generatoren laufen lassen.
 
-**Neue Quest**
+**Neuer Händler:** Kürzel, Profil nach 3.2, Gebäude und Stand im Spiel, Kapitel 1 mit 4 bis 5 Quests, mindestens 1 Verbindung zur Hauptstory.
 
-1. Nächste freie Nummer im Kapitel.
-2. Typ aus 4.2, Bedingungen aus 4.2, Belohnung aus 4.3 und Richtwerte aus 14.1.
-3. Mindestens `OFFER` + `TURNIN`-Dialog.
-4. Neue Items zuerst in Kapitel 5 eintragen.
-5. Status `DESIGN` setzen.
-
-**Neues Item**
-
-1. Nächste freie Nummer in der Kategorie, Nummern nie wiederverwenden.
-2. Größe, Wert, Fundort, Seltenheit, Flags festlegen.
-3. Bei Questitems: Quest-ID eintragen.
-
-## 14. Balancing, Roadmap & offene Punkte
-
-Questlines liefern etwa 80 % des Rufs, der für die nächste Loyalitätsstufe nötig ist; die restlichen 20 % kommen aus Dailys. So bleibt die Questline der Hauptweg, ohne dass Spieler bei schlechtem Loot hängen bleiben.
+## 14. Balancing, Roadmap und offene Punkte
 
 ### 14.1 Belohnungs-Richtwerte pro Kapitel
 
-| Kapitel | Spielerlevel | XP pro Quest | ₭ pro Quest | REP pro Quest | Abgabewert (Items) |
-| --- | --- | --- | --- | --- | --- |
-| K1 (LL1) | 1–14 | 2.000–9.000 | 10.000–50.000 | +0,02–0,04 | ≤ 40.000 ₭ |
-| K2 (LL2) | 15–25 | 8.000–20.000 | 40.000–120.000 | +0,03–0,06 | ≤ 150.000 ₭ |
-| K3 (LL3) | 26–37 | 16.000–35.000 | 70.000–200.000 | +0,04–0,08 | ≤ 400.000 ₭ |
-| K4 (LL4) | 38+ | 25.000–60.000 | 150.000–500.000 | +0,05–0,10 | ≤ 1.000.000 ₭ |
-| Story Akt V | 40+ | 40.000–80.000 | Saisonbelohnung | – | – |
+| Kapitel | Rang | Maps | Coins pro Quest | XP-Stufe | Kristalle (nur Finale und Wahl) | Abgabewert (Items) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | Valeria | 25 bis 100 | S bis M | 3 | bis 100 |
+| 2 | 2 | Valeria, Suburbs | 100 bis 220 | M bis L | 3 | bis 250 |
+| 3 | 3 | Suburbs | 170 bis 320 | L bis XL | 0 bis 3 | bis 250 |
+| 4 | 4 | Suburbs, Industrial | 220 bis 800 | XL bis Boss | 5 bis 10 | bis 800 |
+| 5 (nur Weapon Dealer) | 5 | Industrial | 900 bis 1500 | XL bis Boss | 10 | bis 1100 |
+| Hauptstory | – | alle | 150 bis 1000 | L bis Boss | 3 bis 10 | – |
 
-**Faustregeln**
+Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 300 bis 650, in der Industrial Zone 700 bis 1500 (Spec 13). Eine Kapitel-Quest ist also etwa einen halben Raid wert, ein Kapitel-Finale ein bis zwei.
 
-- Belohnung (₭ + Item-Marktwert) = 1,5–2,5 × Abgabewert, damit sich Abgaben lohnen.
-- Pro Kapitel max. 1 Zeitlimit-Quest und max. 1 `cond.no_death`-Quest.
-- `shared_spawn`-Items nur in Zonen mit ≥ 3 möglichen Spawnpunkten oder als Respawn nach 15 Min.
-- Boss-Kills nie als einzige Bedingung einer Pflicht-Quest für die Hauptstory ohne Alternative (siehe `Q-MAIN-3-03`).
-- Entscheidungs-Quests: die „moralisch bequeme“ Option gibt weniger Ruf, aber nie einen Spielnachteil, der Progression blockiert.
+**Regeln**
 
-### 14.2 Questanzahl (Stand dieses Dokuments)
+- Abgabe-Quests: Coins plus Itemwert höchstens 1,5× Abgabewert. Abgaben verlangen keine Items, die der Händler selbst gegen Münzen verkauft. Items, die er nur gegen Tausch herausgibt, sind erlaubt, weil der Tausch (Spec 9) teurer ist als die Belohnung. Ausnahme: das Finale `Q-QM-04-04`.
+- Kristalle aus allen Festquests zusammen: höchstens 110 (Händler 78, Hauptstory 28, Geheimquest 2, Rest Reserve). Wöchentlich höchstens 8 aus Aufträgen.
+- Pro Kapitel höchstens ein Zeitlimit (⏱) und eine Serie (`STREAK`).
+- Boss-Quests nie als einzige Bedingung einer Pflicht-Quest der Hauptstory ohne Alternative (Mara kann alternativ nach dem Boss-Kill der Händler-Quest fragen).
+- Entscheidungen: die „bequeme“ Option gibt weniger Belohnung, aber nie einen Nachteil, der Fortschritt blockiert.
+- Questitems belegen Rucksack-Zellen wie alles andere. Eine Quest verlangt nie mehr als 6 Zellen Questitems gleichzeitig.
+
+### 14.2 Questanzahl
 
 | Bereich | Quests |
 | --- | --- |
-| Brauer | 20 |
-| Ilka | 20 |
-| Zeiger | 20 |
-| Wolha | 18 |
-| Rask | 20 |
-| Förster | 5 |
-| Hauptstory | 19 |
-| Geheimquests | 6 |
-| **Summe fest** | **128** |
-| Dailys (Pool) | 14 |
-| Weeklys (Pool) | 5 |
-| Events | 6 |
+| Quartermaster | 18 |
+| Weapon Dealer | 20 |
+| Armor Dealer | 17 |
+| Scrap Dealer | 18 |
+| Hauptstory | 14 |
+| Geheimquests | 3 |
+| **Summe fest** | **90** |
+| Tägliche Aufträge (Pool) | 9 |
+| Wöchentliche Aufträge (Pool) | 5 |
+| Events (Vorlagen) | 3 |
+
+Davon brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-SD-04-02`, `Q-MAIN-4-01` bis `4-03`, `Q-MAIN-5-01` und `5-02` (9 Quests).
 
 ### 14.3 Erweiterungs-Roadmap
 
-| Phase | Inhalt | Neue IDs (reserviert) |
+| Phase | Inhalt | Abhängigkeit |
 | --- | --- | --- |
-| 1 – Grundspiel | Kapitel 1 aller Händler, Akt I–II, Z01, Z03, Z04, Z05 | wie oben |
-| 2 – Mittelspiel | Kapitel 2–3, Akt III, Z02, Z06 | wie oben |
-| 3 – Endspiel | Kapitel 4, Akt IV–V, Z07, Z08, Bosse | wie oben |
-| 4 – Förster komplett | `Q-FOR-02` – `04`, Lotte als Nebenfigur, Mutanten-Jagd | `IT-QST-053` – `059` |
-| 5 – Die Grauen als Händler | neuer Händler `TR-GRA` (Pater Anselm oder Lotte, je nach Ende) | `Q-GRA-xx`, `IT-QST-100` – `119` |
-| 6 – Neue Zone „Salzbergwerk Tannfeld“ | Z09, unterirdisch, Dunkelheit-Mechanik | `KEY-Z09-xx` |
-| 7 – Rivalen-PMC „HALDE“ | Folgesaison nach Ende „Offenlegung“ | `Q-HAL-xx` |
+| Q1 Kern | Kategorie `Quest` (Enum-Wert 8, ans Ende), Quest-Arten `FETCH`, `PLACE`, `VISIT`, `MULTI`, `CHOICE`, `DIALOG`, `STREAK`, Filter für `KILL` und `SEARCH`, Questitem-Spawn mit Wiederkehr bei Tod, Dialogfenster | W2 (Items im Spiel) |
+| Q2 Kapitel 1 und 2, Akt I und II | Quartermaster, Weapon Dealer, Armor Dealer, Scrap Dealer, Valeria, Akt II, 4 Dialogtexte je Händler | Q1 |
+| Q3 Kapitel 3, Akt III | Suburbs, `villa_safe_code`, Blaupausen als Belohnung | Q2, W10 und W11 für Blaupausen und Schlüssel |
+| Q4 Kapitel 4 und 5, Akt IV und V | Industrial Zone | Q3, Industrial Zone und The Foreman gebaut |
+| Q5 Wiederholbare, Geheimquests, Events | Tages- und Wochenaufträge, 3 Geheimquests, EV-01 bis EV-03 | Q2 |
+| später | die Erweiterungen aus Abschnitt 15 | siehe dort |
 
-### 14.4 Nachträge zum Item-Katalog
+### 14.4 Stand der Items in der Wirtschaft
 
-Diese Items werden in den Questlines verwendet und gehören in Kapitel 5:
+- Die 18 Questitems (5.2) stehen in `tools/economy/data2.js` (Kategorie `Quest`, Status „neu“), im Katalog (`docs/wirtschaft-katalog.md`) und in der Icon-Liste (Paket P5, 18 neue Motive in `motifs.js`).
+- Alles andere sind Katalog-Items. Es wurden keine Items der Wirtschaft verändert.
+- Die Wirtschafts-Invarianten bleiben grün (`node tools/economy/validate.js`): Questitems haben Preis 0 und fallen aus den Preisprüfungen.
+- Im Spiel gibt es die Kategorie `Quest` noch nicht (`ItemCategory`, Q1). Bis dahin bauen `EconomyContentBuilder` und `gen-cs.js` nur Tauschwaren und Wertsachen und ignorieren Questitems.
 
-| ID | Name | Typ | Quest |
-| --- | --- | --- | --- |
-| `IT-QST-007` | Brief „Letzte Mahnung“ | ausgegeben | `Q-BRA-03-03` |
-| `IT-QST-008` | Trojaner-Stick | ausgegeben | `Q-ZEI-04-05` |
-| `IT-QST-009` | Luftfilter-Kartusche (×3) | ausgegeben | `Q-ILK-04-04` |
-| `IT-QST-016` | Testserum T-1 | ausgegeben | `Q-ILK-03-05` |
-| `IT-QST-034` | Schmuggelkiste (×2) | ausgegeben | `Q-WOL-02-03` |
-| `IT-QST-045` | Erkennungsmarke der Wache | Fund, Z06 | `Q-RAS-02-05` |
-| `IT-TEC-011` | Handfunkgerät | Fund/Kauf, 1×2, 8.000 ₭ | `Q-RAS-04-02` |
-| `IT-DOC-006` | Siegs letzte Formel | Drop Dr. Sieg | `Q-MAIN-5-03` (Option C) |
+### 14.5 Offene Fragen an Orhan
 
-### 14.5 Offene Fragen
+- Dürfen die Händler im Spiel Vornamen bekommen (zum Beispiel für die Dialoge), oder bleiben sie bei Quartermaster, Weapon Dealer, Armor Dealer und Scrap Dealer?
+- Reicht ein Boss-Kill, der gleichzeitig drei Händler-Quests und eine Hauptstory-Quest abschließt (Block Captain), oder sollen die Quests getrennte Kämpfe verlangen?
+- Sollen Zeigers Elektrik-Quests im Kapitel 3 des Scrap Dealers bleiben, auch wenn Zeiger später einzieht? (Vorschlag: ja, sie bleiben, Zeiger bekommt eigene.)
+- Die Namen der Kosmetik (Medic Armband, Dealer’s Apron, Guard Cap, Night Cap, Scrap Mask) sind Platzhalter, die der Tailor-Katalog noch nicht hat.
+- Sind 110 Kristalle aus Quests richtig, oder soll es weniger sein (die Caravan gibt schon 40 pro Woche)?
 
-- PvP-Modus oder PvE-only? `shared_spawn` und Konkurrenz um Questitems setzen PvP voraus.
-- Gilt der Weltzustand (Flags) pro Spieler oder serverweit? Empfehlung: pro Spieler, außer Saisonfinale.
-- Wie viele Stunden soll eine komplette Saison dauern? Richtwert: 120–180 Spielstunden bis Akt V.
-- Sprachaufnahmen für alle Dialoge oder nur Schlüsselszenen (Entscheidungen, Enden)?
-- Währungssymbol ₭ (Kron) final oder eigenes Icon?
+## 15. Später und offen (nicht im aktuellen Umfang)
+
+Diese Inhalte aus dem alten Plan sind **nicht** gestrichen, sondern warten auf Systeme oder Entscheidungen, die es noch nicht gibt.
+
+| Thema | Was aus dem alten Plan | Warum nicht jetzt |
+| --- | --- | --- |
+| Händler „Zeiger“ (`ZEI`) | Funk-Händler für Schlüssel, Stash-Karten, Mods, Intel; 20 Quests | kein Gebäude, braucht W10 und W11 (3.4) |
+| Händler „Förster“ (`FOR`) | Fallen, Ghillie, Armbrust; 5 Quests | braucht W12 (Fallen), Platz im Camp (3.4) |
+| Blutung und Vergiftung | `cond.status`, Atropin, Giftpfeile, Wundklammer | weder GDD noch Wirtschaft sehen sie vor; Giftbecken der Raffinerie (Industrial) sind nur Umweltschaden |
+| Strahlung, Kontamination, Gasmaske als Pflicht | Gasmasken-Zonen, Dosimeter | gibt es nur als Gefahrenzone der Raffinerie (Spec Industrial), kein Quest-Bedingungssystem |
+| Nahkampf | Nahkampf-Waffen und -Quests | gestrichen (Orhan, 2026-12-20) |
+| PvP | Konkurrenz um Questitems, `shared_spawn` | gestrichen, das Spiel ist offline PvE |
+| Saison, Community-Ende, Prestige | Server-Abstimmung, Reset, Prestige-Stufen | brauchen einen Server; offline gibt es ein Ende pro Spielstand. Möglich später als „Neues Spiel+“ |
+| Neue Figuren aus dem alten Plan | Dr. Sieg, Pater Anselm, Lotte, Echo-3, Kalle Ruß, Zwillinge Hartung, Hebamme | keine neuen Figuren ohne Orhans Wunsch |
+| Neue Orte aus dem alten Plan | Chemiewerk, Klinikum, Staudamm, Moorwald, Bunker Kellerfalter, Prototyp K-7 | gehören zur alten Welt; Valeria, Suburbs und Industrial tragen die Story |
+| Hinweis-System (Gerüchte kaufen) | Kalle Ruß verkauft Gerüchte | keine Figur dafür |
+| Versteck-Module (Brennerei, Analyse-Labor) | `UNLOCK_HIDE` | die Werkbank (W3) ersetzt sie |
+| Sprachaufnahmen und neue Sounds | alle Dialoge vertont | keine neuen Sounds (Orhan) |
+| Mehr Hauptstory-Enden und Wiederspielbarkeit | Kern-Wahl, vier Enden pro Saison | ein Ende pro Spielstand reicht fürs Erste |

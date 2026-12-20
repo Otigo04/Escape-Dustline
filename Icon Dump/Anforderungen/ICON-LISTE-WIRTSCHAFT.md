@@ -1,6 +1,6 @@
 # Icon-Liste Wirtschaft (Stand 20.12.2026)
 
-Neue Items aus `docs/wirtschaft-katalog.md`, in Paketen nach Bau-Reihenfolge. 171 Item-Icons plus 18 UI-Symbole. Die vier Visiere (`scope_reddot`, `scope_2x`, `scope_4x`, `scope_thermal`) sind schon geliefert und fehlen deshalb hier.
+Neue Items aus `docs/wirtschaft-katalog.md`, in Paketen nach Bau-Reihenfolge. 189 Item-Icons plus 18 UI-Symbole. Die vier Visiere (`scope_reddot`, `scope_2x`, `scope_4x`, `scope_thermal`) sind schon geliefert und fehlen deshalb hier.
 
 **Dateiname = Spalte „Datei“**, genau so (Item-ID). Dann ordnet `tools/import_icons.py` sie ohne Raten zu. Ablage wie immer in `Icon Dump/ErstellteIcons/`. Ein Paket reicht, bevor die passende Phase gebaut wird; bis dahin springt ein Platzhalter ein.
 
@@ -24,7 +24,7 @@ Tipp: Mehrere Icons pro Anfrage gehen schneller, wenn du Gemini ein Raster beste
 | P2 | Komponenten | W3 | 10 |
 | P3 | Essen, Medizin, Stims | W8 | 15 |
 | P4 | Schusswaffen, Mods, Munition | W10 | 26 |
-| P5 | Schlüssel, Karten, Baupläne | W11 | 21 |
+| P5 | Schlüssel, Karten, Baupläne, Questitems | W11 und Q | 39 |
 | P6 | Granaten, Fallen, Lärm | W12 | 9 |
 | P7 | Rüstung und Rucksäcke | W10 bis W12 | 16 |
 | P8 | Boss-Unikate und Trophäen | W2 und W13 | 8 |
@@ -175,28 +175,46 @@ Waffen wie die bisherigen Waffen-Icons, diagonal. Die vier Visiere gibt es schon
 | `gyro_stabilizer.png` | Gyro Stabilizer | Legendary | Kompakter Kreisel-Stabilisator mit drehenden Ringen, leuchtende blaue Achse. | |
 | `longshot.png` | Longshot .50 | Legendary | Langes Scharfschützengewehr Kaliber .50, Zweibein ausgeklappt, großes Zielfernrohr. | |
 
-## P5: Schlüssel, Karten, Baupläne (W11, 21 Icons)
+## P5: Schlüssel, Karten, Baupläne, Questitems (W11 und Q, 39 Icons)
 
-Baupläne alle gleich aufgebaut: eingerollte Blaupause mit weißer Zeichnung des Items, Randfarbe nach Seltenheit.
+Baupläne alle gleich aufgebaut: eingerollte Blaupause mit weißer Zeichnung des Items, Randfarbe nach Seltenheit. Questitems sind Dokumente und Kisten, alle ohne Seltenheits-Leuchten, nur mit dünnem gelbem Rand als Questzeichen.
 
 | Datei | Item | Seltenheit | Beschreibung für Gemini | DONE |
 |---|---|---|---|---|
 | `valeria_barn_key.png` | Barn Key (Valeria) | Common | Großer rostiger Bartschlüssel mit Ring und einem kleinen Holzanhänger mit Strohhalm. | |
+| `q_final_notice.png` | Final Notice | Common | Weißer Briefumschlag mit rotem Rand und einem schwarzen Ausrufezeichen, Siegel gebrochen. | |
+| `q_dog_tag.png` | Guard Dog Tag | Common | Ovale Erkennungsmarke aus Metall mit gestanzter Zahlenreihe (nur Striche, keine Schrift), an einem braunen Schnürsenkel. | |
+| `q_nurse_logbook.png` | Nurse's Logbook | Common | Dünnes dunkelblaues Dienstbuch mit weißem Kreuz-Symbol auf dem Einband, Eselsohren, ein Bändchen hängt heraus. | |
+| `q_badge.png` | Old Police Badge | Common | Zerkratzte, leicht verbogene Dienstmarke in Schildform, Silber mit einem Stern, ein Stück Leder-Clip dahinter. | |
+| `q_dispatch_crate.png` | Sealed Crate | Common | Zugenagelte Holzkiste mit Seilgriffen und einem roten Wachssiegel, drei Nägel quer, neutral und unauffällig. | |
+| `q_supply_ledger.png` | Supply Ledger | Common | Schmales Geschäftsbuch mit abgewetztem braunem Leineneinband und Gummiband, Bleistift steckt im Rücken, ein Zettel ragt heraus. | |
 | `bp_molotov.png` | Blueprint: Molotov | Uncommon | Eingerolltes blaues Blaupausen-Papier, weiße Linienzeichnung einer Brandflasche, Ecke mit Klebeband. | |
 | `bp_crossbow.png` | Blueprint: Scrap Crossbow | Uncommon | Blaupause mit weißer Linienzeichnung einer Armbrust. | |
+| `q_icon_crate.png` | Chapel Icon Crate | Uncommon | Flache Holzkiste mit Stroh, aus der eine goldgerahmte Heiligen-Ikone mit Strahlenkranz herausschaut, schwer wirkend. | |
 | `valeria_chapel_key.png` | Chapel Key (Valeria) | Uncommon | Verzierter alter Messingschlüssel mit Kreuz im Griff. | |
 | `industrial_locker_key.png` | Locker Room Key | Uncommon | Kleiner Spindschlüssel mit Gummikappe und Nummernplakette (nur Form, keine Zahl). | |
 | `lockpick_set.png` | Lockpick Set | Uncommon | Ledertasche, aufgerollt, mit fünf Dietrichen und einem Spanner. | |
+| `q_patrol_plan.png` | Patrol Plan | Uncommon | Zusammengefaltete Papierkarte mit Pfeilen und kleinen Kreisen in Rot, Reißzwecken-Löcher an den Ecken. | |
+| `q_ammo_case.png` | Sealed Ammo Case | Uncommon | Olivgrüne Metallkiste mit Klappgriff und aufgemalter gelber Zahl-Markierung als Balken, Verschlüsse zu. | |
+| `q_shipping_papers.png` | Shipping Papers | Uncommon | Stapel gelblicher Frachtpapiere mit Klemme, ein roter Stempelabdruck, Zahlenkolonnen als Striche angedeutet. | |
+| `q_pocket_watch.png` | Signalman's Pocket Watch | Uncommon | Alte Taschenuhr aus Messing mit aufgeklapptem Deckel, stehengebliebene Zeiger, Kette mehrfach um den Deckel gewickelt. | |
+| `q_smuggler_book.png` | Smuggler's Green Book | Uncommon | Kleines grünes Heft mit fleckigem Einband, Seiten voller Striche und durchgestrichener Spalten (nur Striche, keine Buchstaben). | |
 | `stash_map_valeria.png` | Stash Map: Valeria | Uncommon | Zerknitterte Karte auf Papier, Dorf mit Kirche, rotes X, Kaffeefleck. | |
 | `suburbs_office_key.png` | Supermarket Office Key | Uncommon | Moderner Sicherheitsschlüssel mit blauer Kunststoffkappe am Schlüsselring. | |
 | `bp_ghillie.png` | Blueprint: Ghillie Poncho | Rare | Blaupause mit weißer Linienzeichnung eines Tarnumhangs. | |
 | `bp_suppressor.png` | Blueprint: Suppressor | Rare | Blaupause mit weißer Linienzeichnung eines Schalldämpfers. | |
 | `bp_tripwire.png` | Blueprint: Tripwire Mine | Rare | Blaupause mit weißer Linienzeichnung einer Stolperdrahtmine. | |
+| `q_captain_iou.png` | Captain's IOU | Rare | Zerknittertes Papier mit großer Unterschrift-Schlaufe unten und einer Reihe kleiner Gewehr-Symbole, Eselsohr, Kaffeeflecken. | |
 | `control_keycard.png` | Control Room Keycard | Rare | Plastik-Schlüsselkarte mit blauem Streifen und Chip, Ecke gesprungen. | |
+| `q_cooler_box.png` | Cooler Box | Rare | Weiße Kühlbox mit blauem Deckel und Reifbelag, ein kleines Thermometer-Symbol, Eisstücke am Boden. | |
+| `q_foreman_dispatch.png` | Foreman's Dispatch | Rare | Zusammengerolltes Befehlsblatt mit Schnur und einem runden Stempel in Form eines Nietenkopfes, rostrot. | |
 | `suburbs_pharmacy_key.png` | Pharmacy Key | Rare | Schlüssel mit grüner Kappe und kleinem Apothekenkreuz-Anhänger. | |
 | `stash_map_suburbs.png` | Stash Map: Suburbs | Rare | Karte auf der Rückseite einer Pizzakarte gezeichnet, Straßen, rotes X. | |
 | `bp_assault_rig.png` | Blueprint: Assault Rig | Epic | Blaupause mit weißer Linienzeichnung eines Plattenträgers, violetter Rand (Episch). | |
 | `bp_drum_mag.png` | Blueprint: Drum Mag | Epic | Blaupause mit weißer Linienzeichnung eines Trommelmagazins, violetter Rand (Episch). | |
+| `q_stolen_list.png` | Ledger of Stolen Goods | Epic | Dickes schwarzes Hauptbuch mit Metallecken, daneben ein loser Zettel mit Häkchen-Spalten, Siegelwachs in Rot. | |
+| `q_medical_reserve.png` | Medical Reserve Case | Epic | Weißer Metallkoffer mit rotem Kreuz und Vorhängeschloss, flach und kantig, leicht goldener Rand. | |
+| `q_red_notebook.png` | Red Notebook | Epic | Kleines rotes Notizbuch mit Gummiband, Ecken abgegriffen, ein schwarzer Schmelzofen als Prägung auf dem Deckel. | |
 | `stash_map_industrial.png` | Stash Map: Industrial | Epic | Blaupause-Papier mit Fabrikgrundriss, rote Kreise. | |
 | `villa_safe_code.png` | Villa Safe Code | Epic | Serviette mit sechs Punkten in einer Reihe (keine Zahlen) und einem kleinen Tresorsymbol. | |
 | `bp_longshot.png` | Blueprint: Longshot .50 | Legendary | Blaupause mit weißer Linienzeichnung eines Scharfschützengewehrs, goldener Rand (Legendär). | |
