@@ -3,6 +3,13 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., Mac: Wirtschaft, Phase W1
+
+- Spec `docs/superpowers/specs/2026-12-20-economy-design.md` (Entscheidungen in Abschnitt 18 und 19), voller Katalog mit 231 Items `docs/wirtschaft-katalog.md`, Artifact https://claude.ai/artifact/8T2gK6o8G96d3trepNhLmN (privat). Nicht gepusht.
+- W1 gebaut: `ItemTag` (Flags) am `ItemDefinition`, `ItemCategory.Barter` und `.Component` am Ende, `Economy/PriceRules` (Basiswerte, Bonus-Obergrenzen, `Baseline`-Preise und -Tags), `Economy/EconomyChecks` (Barter-Band, Aufschlag, Rezepte, Seltenheits-Reihenfolge). Menü `Dustline > Apply Economy Baseline`; `Build Traders`, `Build Weapon Pack` und `Build Combat Content` rufen es am Ende auf, damit sie die Preise nicht zurücksetzen. Neue Preise bei Wertsachen (40 / 110 / 260) und Rüstung (4× Verkaufswert). Die 9 Barter-Deals, die Geld druckten, zahlen jetzt genug (vorerst nur mit vorhandenen Items). `EconomyTests` (13), alle 436 EditMode-Tests grün.
+- Die Gemini-Liste für die 180 neuen Icons liegt in `Icon Dump/Anforderungen/ICON-LISTE-WIRTSCHAFT.md`, nach Paketen und Phasen sortiert. Für neue Items muss `tools/import_icons.py` die IDs in `ITEMS` kennen, sonst landen sie in `Resources/Icons`. Das in W2 mit den Items erweitern.
+- Nächster Schritt: W2 (Tauschwaren als Assets, Loot-Tabellen mit Tags, Boss-Trophäen), dann W3 (Werkbank als eigenes Gebäude).
+
 ## Stand 20.12., Mac: Tag-Nacht-Zyklus, Teil 2 (Licht und Hervorhebung)
 
 - Spec: `docs/superpowers/specs/2026-12-20-day-night-part2-light-design.md`, Plan: `docs/superpowers/plans/2026-12-20-day-night-part2-light.md`. EditMode-Tests 436/436, nicht gepusht.
