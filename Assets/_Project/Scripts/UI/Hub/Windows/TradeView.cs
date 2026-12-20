@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Dustline.Crafting;
 using Dustline.Economy;
 using Dustline.Loot;
+using Dustline.Profile;
 using Dustline.Save;
 using Dustline.Trading;
 using UnityEngine;
@@ -225,7 +226,23 @@ namespace Dustline.UI
         public static string SellHint(GameState state, ItemDefinition item, int count)
         {
             int permille = state.Renown.SellBonus;
-            return permille > 0 ? $"+{permille / 10f:0.#} % Renown" : null;
+            string renown = permille > 0 ? $"+{permille / 10f:0.#} % Renown" : null;
+            float wear = WornWear(state, item);
+            if (wear <= 0f)
+                return renown;
+
+            string worn = $"worn: -{Mathf.RoundToInt((1f - GearWear.SellFactor(wear)) * 100f)} %";
+            return renown == null ? worn : renown + ", " + worn;
+        }
+
+        // The wear of the piece that would be sold first (0 when new or not gear).
+        static float WornWear(GameState state, ItemDefinition item)
+        {
+            IReadOnlyList<GridInventory.Entry> entries = state.Storage.Entries;
+            for (int i = entries.Count - 1; i >= 0; i--)
+                if (entries[i].Item == item && !entries[i].Hidden)
+                    return entries[i].Wear;
+            return 0f;
         }
 
         static void Paid(HubContext ctx, int coins)

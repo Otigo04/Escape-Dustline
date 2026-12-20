@@ -262,7 +262,22 @@ namespace Dustline.Save
             if (item == null || count <= 0)
                 return 0;
 
-            long coins = Renown.ApplySellBonus((long)Math.Min(count, Storage.CountOf(item)) * item.SellValue);
+            // pieces go in the order Storage.Remove takes them (last first); worn gear is worth less (GearWear.SellFactor)
+            double worth = 0;
+            int left = count;
+            IReadOnlyList<GridInventory.Entry> entries = Storage.Entries;
+            for (int i = entries.Count - 1; i >= 0 && left > 0; i--)
+            {
+                GridInventory.Entry e = entries[i];
+                if (e.Item != item || e.Hidden)
+                    continue;
+
+                int taken = Math.Min(e.Count, left);
+                worth += (double)item.SellValue * taken * GearWear.SellFactor(e.Wear);
+                left -= taken;
+            }
+
+            long coins = Renown.ApplySellBonus((long)Math.Round(worth, MidpointRounding.AwayFromZero));
             return (int)Math.Min(coins, int.MaxValue);
         }
 

@@ -137,6 +137,26 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void WornGear_SellsForLess_BrokenForHalf()
+        {
+            Assert.AreEqual(1f, Dustline.Profile.GearWear.SellFactor(0f));
+            Assert.AreEqual(0.75f, Dustline.Profile.GearWear.SellFactor(0.5f), 1e-5f);
+            Assert.AreEqual(0.5f, Dustline.Profile.GearWear.SellFactor(1f), 1e-5f);
+
+            var worn = state.Storage.Entries[0];   // the pistol, 40 c
+            Assert.AreSame(pistol, worn.Item);
+            worn.Wear = 0.5f;
+            Assert.AreEqual(30, state.SalePrice(pistol, 1));
+            Assert.AreEqual("worn: -25 %", TradeView.SellHint(state, pistol, 1));
+            worn.Wear = 1f;
+            Assert.AreEqual(20, state.SalePrice(pistol, 1));
+
+            int before = state.Wallet.Coins;
+            Assert.AreEqual(20, Dealers.Sell(state, Dealers.For("weapon_dealer"), pistol, 1));
+            Assert.AreEqual(before + 20, state.Wallet.Coins);
+        }
+
+        [Test]
         public void NoRenown_NoHint_AndBasePrice()
         {
             Assert.AreEqual(30, state.SalePrice(scrap, 10));

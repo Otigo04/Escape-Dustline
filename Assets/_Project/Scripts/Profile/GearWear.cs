@@ -23,6 +23,10 @@ namespace Dustline.Profile
 
         public static float Clamp(float wear) => Mathf.Clamp01(wear);
 
+        // Worn gear sells for less: price x (1 - 0.5 x wear). Broken still gets half.
+        public const float SellLossAtBroken = 0.5f;
+        public static float SellFactor(float wear) => 1f - SellLossAtBroken * Clamp(wear);
+
         // Durability in whole percent, as shown to the player.
         public static int Percent(float wear) => Mathf.Clamp(Mathf.RoundToInt((1f - Clamp(wear)) * 100f), 0, 100);
 
