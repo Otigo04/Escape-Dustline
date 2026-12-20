@@ -47,6 +47,40 @@ namespace Dustline.Tests
             });
         }
 
+        [Test]
+        public void Kit_EveryModelExists()
+        {
+            foreach (string model in SuburbsKit.AllModels())
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf(model)), model);
+        }
+
+        [Test]
+        public void Greybox_DressingIsMerged_OneMeshPerChunkAndMaterial()
+        {
+            InScene(() =>
+            {
+                GameObject chunks = GameObject.Find("Suburbs Chunks");
+                Assert.IsNotNull(chunks, "no merged chunks in the scene");
+                var seen = new System.Collections.Generic.HashSet<string>();
+                foreach (MeshRenderer r in chunks.GetComponentsInChildren<MeshRenderer>())
+                {
+                    Assert.AreEqual(1, r.sharedMaterials.Length, r.name);
+                    string[] parts = r.name.Split(' ');
+                    Assert.IsTrue(seen.Add($"{parts[1]} {parts[2]} {r.sharedMaterial.name}"), "twice: " + r.name);
+                }
+
+                Assert.Greater(seen.Count, 20);
+                GameObject dressing = GameObject.Find("Suburbs Dressing");
+                // only tall pieces and moving cloth keep their own renderers
+                foreach (Transform piece in dressing.transform)
+                {
+                    MeshRenderer[] own = piece.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled && !r.name.StartsWith("Anim_")).ToArray();
+                    if (own.Length > 0)
+                        Assert.Greater(own.Max(r => r.bounds.max.y), 2f, piece.name + " is low but was not merged");
+                }
+            });
+        }
+
         static void InScene(System.Action check)
         {
             if (!File.Exists(ScenePath))

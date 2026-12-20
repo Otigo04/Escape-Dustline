@@ -96,6 +96,10 @@ namespace Dustline.CameraRig
                 // the forest around the map stands behind the walls and never covers the player
                 if (r.name.StartsWith("Forest"))
                     continue;
+                // merged low clutter of the suburbs (fences, cars, beds): fading a whole 16 m chunk would look broken,
+                // the tall things that can hide the player stay single and fade on their own
+                if (r.name.StartsWith("Chunk "))
+                    continue;
                 // merged scenery (grass, terrain) spans the whole level: as a blocker it would hide everything it touches
                 if (b.size.x > MaxBlockerSize || b.size.z > MaxBlockerSize)
                     continue;

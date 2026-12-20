@@ -140,6 +140,104 @@ namespace Dustline.EditorTools
                 Slab(level, "Boundary_" + name, x, z, sx, sz, 4f, Material("Greybox_Wall", Color.grey)).GetComponent<Renderer>().enabled = false;
         }
 
+        // ----- forest around the map -----
+
+        const string ForestMeshAsset = "Assets/_Project/Art/Models/Suburbs/Generated/SuburbsForest.asset";
+        const string ForestFloorPath = "Assets/_Project/Art/Materials/ForestFloor.mat";
+        const float ForestEnd = 104f, TreeSpacing = 2.1f, ForestChunk = 16f;
+
+        // A dense pine wood beyond the edge, merged per patch, without shadows. On the camera side (-x/-z) the trees stay
+        // low next to the edge, so they never hide the player, as in Valeria.
+        public static void PlantForest(Transform level)
+        {
+            var pine = AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf("Tree_Pine"));
+            if (pine == null)
+            {
+                Debug.LogWarning("Forest: Tree_Pine.fbx is missing, no forest around the suburbs.");
+                return;
+            }
+
+            var parts = new System.Collections.Generic.List<(Mesh mesh, Matrix4x4 local, Material material)>();
+            foreach (MeshFilter filter in pine.GetComponentsInChildren<MeshFilter>(true))
+                if (!filter.name.StartsWith("COL_"))
+                    parts.Add((filter.sharedMesh, pine.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix,
+                        filter.GetComponent<MeshRenderer>().sharedMaterial));
+            if (parts.Count == 0)
+                return;
+
+            float start = SuburbsLayout.Half + 1.2f;
+            var chunks = new System.Collections.Generic.Dictionary<(int, int, Material), System.Collections.Generic.List<CombineInstance>>();
+            var random = new System.Random(41);
+            float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            int steps = Mathf.CeilToInt(2f * ForestEnd / TreeSpacing);
+            for (int i = 0; i <= steps; i++)
+            {
+                for (int j = 0; j <= steps; j++)
+                {
+                    float x = -ForestEnd + i * TreeSpacing + Next(-0.7f, 0.7f);
+                    float z = -ForestEnd + j * TreeSpacing + Next(-0.7f, 0.7f);
+                    if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) < start)
+                        continue;
+
+                    float height = Next(5f, 8f);
+                    float nearSide = Mathf.Max(-x, -z) - start;
+                    if (nearSide > 0f && Mathf.Max(x, z) < start)
+                        height = Mathf.Min(height, 1.2f + nearSide * 0.9f);
+                    float scale = height / 6.5f;
+                    Matrix4x4 place = Matrix4x4.TRS(new Vector3(x, 0f, z), Quaternion.Euler(0f, Next(0f, 360f), 0f), Vector3.one * scale) *
+                                      Matrix4x4.Rotate(pine.transform.rotation);
+                    var key = (Mathf.FloorToInt(x / ForestChunk), Mathf.FloorToInt(z / ForestChunk));
+                    foreach (var (mesh, local, material) in parts)
+                    {
+                        if (!chunks.TryGetValue((key.Item1, key.Item2, material), out var list))
+                            chunks[(key.Item1, key.Item2, material)] = list = new System.Collections.Generic.List<CombineInstance>();
+                        list.Add(new CombineInstance { mesh = mesh, transform = place * local });
+                    }
+                }
+            }
+
+            var root = new GameObject("Forest").transform;
+            root.SetParent(level, false);
+            AssetDatabase.DeleteAsset(ForestMeshAsset);
+            Mesh first = null;
+            foreach (var pair in chunks)
+            {
+                var mesh = new Mesh { name = $"Forest {pair.Key.Item1} {pair.Key.Item2} {pair.Key.Item3.name}", indexFormat = IndexFormat.UInt32 };
+                mesh.CombineMeshes(pair.Value.ToArray(), true, true);
+                string name = mesh.name;
+                if (first == null)
+                {
+                    first = mesh;
+                    AssetDatabase.CreateAsset(mesh, ForestMeshAsset);
+                }
+                else
+                {
+                    AssetDatabase.AddObjectToAsset(mesh, first);
+                }
+
+                // CreateAsset renames the first mesh after the asset, so the object takes the name from before
+                var go = new GameObject(name);
+                go.transform.SetParent(root, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = pair.Key.Item3;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+            }
+
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            floor.name = "Forest Floor";
+            Object.DestroyImmediate(floor.GetComponent<Collider>());
+            floor.transform.SetParent(root, false);
+            floor.transform.SetPositionAndRotation(new Vector3(0f, -0.05f, 0f), Quaternion.Euler(90f, 0f, 0f));
+            floor.transform.localScale = new Vector3(ForestEnd * 2f + 60f, ForestEnd * 2f + 60f, 1f);
+            var floorMaterial = AssetDatabase.LoadAssetAtPath<Material>(ForestFloorPath);
+            if (floorMaterial != null)
+                floor.GetComponent<MeshRenderer>().sharedMaterial = floorMaterial;
+            floor.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            AssetDatabase.SaveAssets();
+        }
+
         // ----- greybox pieces -----
 
         // four walls, the front one (local +z) with a door gap in the middle, no roof (the greybox is looked into from

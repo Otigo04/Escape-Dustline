@@ -59,7 +59,9 @@ namespace Dustline.EditorTools
             SuburbsGeometry.BuildBlockers(level.transform);
 
             PlaceBuildings(level.transform);
-            PlaceDressing(level.transform);
+            Transform dressing = PlaceDressing(level.transform);
+            SuburbsChunkMerger.Merge(dressing, level.transform);
+            SuburbsGeometry.PlantForest(level.transform);
 
             PlaceStart(scene);
             PlaceExtractions(scene);
@@ -124,12 +126,13 @@ namespace Dustline.EditorTools
             SuburbsKitPlacer.TryPlace("Fountain", new Vector3(fountain.Area.center.x, 0f, fountain.Area.center.y), 0f, root);
         }
 
-        static void PlaceDressing(Transform level)
+        static Transform PlaceDressing(Transform level)
         {
             var root = new GameObject(DressingRoot).transform;
             root.SetParent(level, false);
             foreach (PropSpot spot in SuburbsDressing.Generate())
                 SuburbsKitPlacer.PlaceProp(spot.Piece, spot.Position, spot.Yaw, root);
+            return root;
         }
 
         static float Height(BuildingKind kind)
