@@ -46,6 +46,7 @@ namespace Dustline.EditorTools
             TierTables();
             Captain();
             RaiderVariants();
+            EconomyLoot.Apply();
             AssetDatabase.SaveAssets();
             Debug.Log("Suburbs content built.");
         }
@@ -134,6 +135,7 @@ namespace Dustline.EditorTools
             Trader();
 
             EconomyBaseline.Apply();
+            EconomyLoot.Apply();
             AssetDatabase.SaveAssets();
             Debug.Log("Combat content built.");
         }

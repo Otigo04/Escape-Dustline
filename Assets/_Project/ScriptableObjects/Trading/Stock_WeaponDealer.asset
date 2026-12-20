@@ -119,3 +119,12 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
       count: 12
     level: 5
+  - item: {fileID: 11400000, guid: 008d94ba8902cb84ea76476a9be6cce7, type: 2}
+    count: 40
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: af0786281176c5e498b80ed8dd5a9369, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 5ed62da9dd8726543be9fbbbf54d21d4, type: 2}
+      count: 2
+    level: 1

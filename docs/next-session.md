@@ -3,6 +3,12 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., PC: Wirtschaft, Phase W2 (Tauschwaren, Loot, Trophäen)
+
+- **Weitermachen mit `docs/baustelle-wirtschaft.md`.** Entscheidung: die Wirtschaft gilt (Coins, Kristalle, 4 Händler, Katalog-IDs).
+- 69 neue Items (59 Tauschwaren inklusive der 3 Boss-Trophäen, 10 Wertsachen inklusive Gold Bar), 20 neue Barter-Deals, Tauschwaren in 10 Container- und Leichen-Tabellen, Trophäe beim ersten Boss-Sieg sicher, danach 25 % (im Spielstand `trophiesDropped`). Menü `Dustline > Build Economy Content`. Datenquelle: `node tools/economy/gen-cs.js` erzeugt `Scripts/Economy/EconomyContent.cs`.
+- Icons und Weltmodelle sind geliehen (Platzhalter). EditMode-Tests 447/447 grün. Nicht im Play Mode geprüft. Nicht gepusht.
+
 ## Stand 20.12., PC: Minimap im Raid-HUD
 
 - Spec `docs/superpowers/specs/2026-12-20-minimap-design.md`. Kleine Karte oben rechts links neben dem Rucksack (Valeria und Suburbs, nicht im Tutorial-Raid). Zeigt Spieler mit Blickrichtung und die Ausgänge, nie Gegner oder Beute. Ausgänge außerhalb des Ausschnitts kleben am Rand (Richtung). Antippen öffnet die ganze Karte groß mit Namen der Ausgänge, nochmal antippen schließt sie; das Spiel läuft weiter.

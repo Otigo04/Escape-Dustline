@@ -106,6 +106,16 @@ namespace Dustline.Save
             return fresh;
         }
 
+        // Boss trophies that have dropped at least once (the first win always drops one, later wins only sometimes).
+        readonly HashSet<string> trophiesDropped = new HashSet<string>();
+        public IReadOnlyCollection<string> TrophiesDropped => trophiesDropped;
+
+        public void MarkTrophyDropped(string itemId)
+        {
+            if (!string.IsNullOrEmpty(itemId) && trophiesDropped.Add(itemId))
+                RaiseChanged();
+        }
+
         // What the forges are working on.
         readonly List<Crafting.CraftJob> craftJobs = new List<Crafting.CraftJob>();
         public IReadOnlyList<Crafting.CraftJob> CraftJobs => craftJobs;
@@ -266,6 +276,7 @@ namespace Dustline.Save
             data.campStep = CampStep;
             data.campTold = CampTold;
             data.traders.AddRange(traders);
+            data.trophiesDropped.AddRange(trophiesDropped);
             foreach (Crafting.CraftJob job in craftJobs)
                 data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
             data.stats = Stats.Copy();
@@ -368,6 +379,8 @@ namespace Dustline.Save
             state.CampTold = data.campTold;
             if (data.traders != null)
                 state.traders.AddRange(data.traders);
+            if (data.trophiesDropped != null)
+                state.trophiesDropped.UnionWith(data.trophiesDropped);
             if (data.crafting != null)
             {
                 foreach (SavedCraftJob job in data.crafting)

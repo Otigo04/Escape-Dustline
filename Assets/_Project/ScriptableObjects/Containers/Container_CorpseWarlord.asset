@@ -47,5 +47,9 @@ MonoBehaviour:
     maxCount: 1
   minItems: 2
   maxItems: 3
+  bonusTable: {fileID: 0}
+  bonusMin: 0
+  bonusMax: 0
+  trophy: {fileID: 11400000, guid: 92515799ea1929d4bb90564260a8e117, type: 2}
   searchSeconds: 2
   revealSeconds: 0.6

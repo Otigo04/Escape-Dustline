@@ -18,6 +18,8 @@ namespace Dustline.Loot
         [SerializeField] LootTable bonusTable;
         [SerializeField, Min(0)] int bonusMin;
         [SerializeField, Min(0)] int bonusMax;
+        // Boss bodies: the trophy (sure on the first win, then sometimes, see Economy.BossTrophies). Empty for everything else.
+        [SerializeField] ItemDefinition trophy;
         // Seconds the search animation takes at Searching level 1.
         [SerializeField, Min(0.2f)] float searchSeconds = 2f;
         // Seconds each item needs to show up at Searching level 1.
@@ -31,6 +33,7 @@ namespace Dustline.Loot
         public int MinItems => Mathf.Max(0, minItems);
         public int MaxItems => Mathf.Max(MinItems, maxItems);
         public LootBonus Bonus => new LootBonus(bonusTable, bonusMin, bonusMax);
+        public ItemDefinition Trophy => trophy;
         public float SearchSeconds => Mathf.Max(0.2f, searchSeconds);
         public float RevealSeconds => Mathf.Max(0.1f, revealSeconds);
 

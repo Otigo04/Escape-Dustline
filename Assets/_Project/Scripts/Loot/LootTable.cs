@@ -21,6 +21,7 @@ namespace Dustline.Loot
         [SerializeField, Min(0)] int minRolls = 1;
         [SerializeField, Min(0)] int maxRolls = 2;
 
+        public IReadOnlyList<LootEntry> Entries => entries;
         public int MinRolls => Mathf.Max(0, minRolls);
         public int MaxRolls => Mathf.Max(MinRolls, maxRolls);
 

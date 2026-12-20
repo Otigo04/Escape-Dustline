@@ -98,9 +98,25 @@ namespace Dustline.Loot
             loot = preset != null
                 ? ContainerLoot.FromStacks(preset)
                 : definition != null
-                ? ContainerLoot.Roll(definition.Table, definition.MinItems, definition.MaxItems, random, definition.Guaranteed, Bonus)
+                ? ContainerLoot.Roll(definition.Table, definition.MinItems, definition.MaxItems, random, GuaranteedWithTrophy(random), Bonus)
                 : new ContainerLoot();
             CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);
+        }
+
+        // A boss body adds its trophy to the guaranteed loot: always on the first win, then by chance (Economy.BossTrophies).
+        IReadOnlyList<LootEntry> GuaranteedWithTrophy(System.Random random)
+        {
+            ItemDefinition trophy = definition.Trophy;
+            if (trophy == null)
+                return definition.Guaranteed;
+
+            Save.GameState state = Save.GameSession.Current;
+            if (!Economy.BossTrophies.Roll(trophy, state?.TrophiesDropped, random, out LootEntry entry))
+                return definition.Guaranteed;
+
+            state?.MarkTrophyDropped(trophy.Id);
+            var list = new List<LootEntry>(definition.Guaranteed) { entry };
+            return list;
         }
 
         void Update()

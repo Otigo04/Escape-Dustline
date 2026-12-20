@@ -42,5 +42,6 @@ MonoBehaviour:
   bonusTable: {fileID: 11400000, guid: 1679b3d2c4dc54a5eb753cc4cd353ab3, type: 2}
   bonusMin: 1
   bonusMax: 2
+  trophy: {fileID: 11400000, guid: 56055e413e67d3c4caf8d2e61654d01e, type: 2}
   searchSeconds: 2.2
   revealSeconds: 0.6

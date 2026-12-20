@@ -19,6 +19,7 @@ node tools/economy/gen-spec.js tools/economy/spec.tpl.md docs/superpowers/specs/
 node tools/economy/gen-md.js docs/wirtschaft-katalog.md
 node tools/economy/gen-icons.js "Icon Dump/Anforderungen/ICON-LISTE-WIRTSCHAFT.md"
 node tools/economy/build-artifact.js                # schreibt tools/economy/dustline-economy.html
+node tools/economy/gen-cs.js                        # schreibt Assets/_Project/Scripts/Economy/EconomyContent.cs (Spiel-Daten, dann Dustline > Build Economy Content)
 ```
 
 Das Artifact liegt unter https://claude.ai/artifact/8T2gK6o8G96d3trepNhLmN (privat, gehört Orhan). Neu veröffentlichen: in Claude Code die erzeugte HTML mit dem Artifact-Werkzeug und dieser URL hochladen (vorher lesen). Für die Render-Prüfung beim Bauen: `cd tools/economy && npm i jsdom@24` (nicht im Git).

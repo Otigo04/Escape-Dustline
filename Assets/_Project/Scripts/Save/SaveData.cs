@@ -66,6 +66,9 @@ namespace Dustline.Save
         public List<SavedCraftJob> crafting = new List<SavedCraftJob>();
         public List<Trading.TraderProgress> traders = new List<Trading.TraderProgress>();
 
+        // Ids of the boss trophies that dropped at least once. Older files lack it: no trophy has dropped yet.
+        public List<string> trophiesDropped = new List<string>();
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

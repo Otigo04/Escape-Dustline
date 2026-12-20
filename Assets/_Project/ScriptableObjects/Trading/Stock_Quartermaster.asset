@@ -110,3 +110,57 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
       count: 10
     level: 4
+  - item: {fileID: 11400000, guid: dff19a8a93ac01444b14217142bc63b7, type: 2}
+    count: 4
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: f7fe68f204cc3db44bda34e12206542b, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: 1a2e3e47a7d65ea46ae1b7e5c073be50, type: 2}
+      count: 1
+    level: 1
+  - item: {fileID: 11400000, guid: 1daf098c268529d4bbbaf516e90f1ef9, type: 2}
+    count: 4
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 41fea121798f4bd45b4a984ad88909bb, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 347ef01457bad0545adb7d0cc9163d6c, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: f7fe68f204cc3db44bda34e12206542b, type: 2}
+      count: 1
+    level: 1
+  - item: {fileID: 11400000, guid: f6b6e89d8d374aa4ead5b94a07b9f414, type: 2}
+    count: 3
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: c7bf9fe4a4e2a1945bd15c6f865adf99, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: f7fe68f204cc3db44bda34e12206542b, type: 2}
+      count: 2
+    level: 2
+  - item: {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
+    count: 2
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 1117ab14adaa2334484ad06672ab60a8, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: 41fea121798f4bd45b4a984ad88909bb, type: 2}
+      count: 1
+    level: 2
+  - item: {fileID: 11400000, guid: 6172d34d0eb718041833024041e00cd1, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 2fbf3675ec2675e4da4ffeed23fe5f6b, type: 2}
+      count: 1
+    level: 3
+  - item: {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
+    count: 4
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 6ad6cc3b742a1274abba73c080f91fa3, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 1117ab14adaa2334484ad06672ab60a8, type: 2}
+      count: 1
+    level: 4

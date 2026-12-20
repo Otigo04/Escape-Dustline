@@ -16,7 +16,7 @@ Hier weitermachen, wenn es um Wirtschaft, Items, Händler oder Loot geht. Zuerst
 ## Stand
 
 - **W1 fertig** (Commits `1b3b8ce`, `e6cfda8`): Tags, Kategorien `Barter` und `Component`, Preisregeln, Invarianten als Tests, neue Preise für Wertsachen und Rüstung, die 9 geldruckenden Barter-Deals ersetzt (vorerst mit vorhandenen Items). Alle 436 EditMode-Tests grün.
-- **W2 kann beginnen.** Die Frage zur Questline ist entschieden (siehe unten).
+- **W2 fertig** (20.12., PC), Details im Abschnitt „W2: umgesetzt“. Alle 447 EditMode-Tests grün.
 
 ## Entscheidungen von Orhan (alle in der Spec, Abschnitt 18 und 19)
 
@@ -41,7 +41,23 @@ Die Wirtschaft gilt (Option a), gemischt mit Zusammenführen (Option c). `docs/q
 
 Für W2 ändert sich nichts: Die Questitems kommen erst mit Phase Q. `gen-cs.js` baut nur Tauschwaren und Wertsachen und ignoriert die Kategorie `Quest`.
 
-## Nächster Schritt: W2 (Plan)
+## W2: umgesetzt (20.12., PC)
+
+- **Daten:** `node tools/economy/gen-cs.js` erzeugt aus `data.js`/`data2.js` die Datei `Scripts/Economy/EconomyContent.cs` (Items, Deals, Loot-Anteile, Trophäen). Nie von Hand ändern: Daten ändern, `validate.js`, Generator, dann `Dustline > Build Economy Content`.
+- **Items:** 69 neue Assets in `ScriptableObjects/Items` und im `ItemCatalog`: alle 59 Tauschwaren (Kategorie `Barter`, inklusive Warlord's Crown, Captain's Signet, Foreman's Master Key) und 10 neue Wertsachen (Gold Bar und die 9 aus der Erweiterung). Die 66 im Plan waren zu knapp gezählt. Icon und Weltmodell sind von einem Item mit passendem Tag geliehen (Elektrik/Info → Electronics, Wertsache → Locket/Watch/Ring je Seltenheit, Medizin → Bandage, Chemie → Painkillers, Werkzeug/Treibstoff → Metal, Haushalt → Energy Bar, Trophäe → Gold Ring). Liegt ein eigenes Icon unter `UI/Icons/<id>.png`, nimmt der Builder das. `tools/import_icons.py` kennt die neuen IDs.
+- **Deals:** 20 Deals aus Abschnitt 9.2, bei denen es Waren und Ergebnis schon gibt (Quartermaster 6, Weapon Dealer 1, Scrap Dealer 13; der Armor Dealer braucht Komponenten, kommt mit W3). Ohne Karawane und ohne Limits (gibt es im Spiel noch nicht). Der Builder ersetzt nur Deals, die ein Wirtschafts-Item geben oder nehmen; die Ersatz-Deals aus W1 bleiben. `Build Traders` ruft am Ende `EconomyContentBuilder.ApplyDeals()` auf, damit die Deals nicht verloren gehen.
+- **Loot:** `Editor/EconomyLoot.Apply()` mischt die Waren in `Loot_SupplyCrate`, `Toolbox`, `Suitcase`, `WeaponCase`, `MedicalBox`, `DuffelBag` und die vier Leichen-Tabellen, mit dem Anteil aus dem Katalog (z. B. Toolbox 55 %). Gewichte je Seltenheit wie Valeria (55/27/12/5/1), beim Captain wie Suburbs; Waren mit bevorzugtem Tag kommen 3× so oft (`Economy/LootShares`). Trophäen nie aus Kisten. Wiederholbar. Hook am Ende von `Build Combat Content` und `Build Suburbs Content`.
+- **Trophäen:** neues Feld `ContainerDefinition.trophy` (Warlord-Leiche: Crown, Captain-Leiche: Signet). `LootContainer.Open` würfelt mit `Economy/BossTrophies`: erster Sieg sicher, danach 25 %. Sie gilt als gefallen, sobald sie in der Leiche liegt (auch wenn der Spieler danach stirbt). Spielstand: `SaveData.trophiesDropped` (fehlt in alten Dateien = leer, keine neue Version nötig).
+- **Tests:** 8 neue in `EconomyTests` (Items mit Daten im Katalog, Deals bei den Händlern, Loot-Anteil je Tabelle, Mischregel, Trophäen-Regel mit festem Zufall, Speichern und Laden, Trophäe an den Boss-Leichen).
+
+**Offen nach W2:**
+
+- **Stufentabellen:** `Loot_Tier1-3` sind noch nicht neu gebaut (das macht `Build Suburbs Content`, der auch Gegner-Prefabs neu schreibt, darum nicht mitlaufen lassen). Danach wären Wirtschafts-Items etwa 59 % (Uncommon), 46 % (Rare), 56 % (Epic) und 75 % (Legendary) der Stufen-Beute, weil `TierTables` gleich pro Item verteilt. Vorschlag: dort Barter und Valuable mit Faktor 0,5 gewichten. Mit der Suburbs-Session entscheiden.
+- Nicht im Play Mode geprüft (Funde im Raid, Trophäe am Boss, Deals im Händlerfenster).
+- Im Lager haben Tauschwaren keinen eigenen Reiter; der Scrap Dealer kauft sie (zählen als Material).
+- Foreman's Master Key gibt es als Item, er fällt erst mit der Industriezone.
+
+## W2-Plan (erledigt, zum Nachlesen)
 
 1. **Items anlegen:** 66 Items, alle `Barter` aus dem Katalog plus die neuen Wertsachen und Gold Bar, inklusive der 3 Boss-Trophäen. Neues Editor-Menü `Dustline > Build Economy Content` (`Editor/EconomyContentBuilder.cs`), sicher wiederholbar, nach dem Muster von `TraderContentBuilder`. Die Item-Tabelle im C# aus `tools/economy/data*.js` erzeugen, nicht abtippen. Neue Items in `Resources/ItemCatalog.asset` eintragen.
 2. **Platzhalter:** Icon und Weltmodell von einem vorhandenen Item mit passendem Tag leihen (z. B. Elektrik → Electronics, Wertsache → Old Watch), wie `TraderContentBuilder` es bei neuer Rüstung macht. `tools/import_icons.py`: neue IDs in `ITEMS` aufnehmen, sonst landen die Gemini-Icons in `Resources/Icons` statt `UI/Icons`.

@@ -21,6 +21,18 @@ ITEMS = {"adrenaline", "bandage", "cloth", "dust_revolver", "dustline_ar", "elec
          "hunting_rifle", "medkit", "metal", "old_watch", "painkillers", "rattler_smg", "scrap", "scrap_pistol",
          "scrap_vest", "silver_locket", "trail_boots", "work_helmet"}
 
+# Wirtschaft W2: Tauschwaren und neue Wertsachen (tools/economy, gleiche IDs wie EconomyContent.cs)
+ITEMS |= {"gold_bar", "rusty_bolts", "duct_tape", "tin_can", "matchbox", "candle", "rubber_hose", "fertilizer",
+         "cigarettes", "copper_wire", "battery_pack", "lighter_fluid", "antiseptic", "coffee_tin", "spark_plug",
+         "sewing_kit", "circuit_board", "fuel_canister", "car_battery", "pressure_gauge", "surgical_kit", "whiskey",
+         "military_radio", "gas_analyzer", "nv_tube", "reloading_press", "raider_ledger", "fusion_cell",
+         "survey_drive", "prototype_chip", "warlord_crown", "captain_signet", "foreman_key", "brass_lighter",
+         "vinyl_record", "comic_book", "silver_cutlery", "tin_robot", "pearl_necklace", "old_painting", "cut_diamond",
+         "jeweled_egg", "light_bulb", "toothpaste", "old_fuse", "soap", "bleach", "medical_tape", "screwdriver_set",
+         "salt", "oil_can", "sugar", "pipe_wrench", "syringe", "battery_acid", "saltpeter", "saline", "binoculars",
+         "seed_packets", "diesel_jug", "raider_orders", "hand_drill", "transmitter", "propane_tank", "thermite_powder",
+         "encrypted_phone", "toolkit", "solar_panel", "defibrillator"}
+
 # Orhans Dateinamen -> Zielnamen
 ALIASES = {
     "coins": "ui_coin", "coin": "ui_coin", "crystals": "ui_crystal", "crystal": "ui_crystal",

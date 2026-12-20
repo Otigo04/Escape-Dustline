@@ -94,6 +94,7 @@ namespace Dustline.EditorTools
             });
 
             EconomyBaseline.Apply();
+            EconomyContentBuilder.ApplyDeals();
             AssetDatabase.SaveAssets();
             Debug.Log("Traders built: Quartermaster, Weapon, Armor and Scrap Dealer with quest lines.");
         }
