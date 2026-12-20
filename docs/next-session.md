@@ -3,6 +3,14 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., PC: Gebäude-Upgrades (T4/B5) und Ansehen (T8)
+
+- **Gebäude bis Level 10** (`BaseBuilding/BuildingLevels.cs` Tabelle, `BuildingUpgrades` Zustand, `BuildingService` Prüfen/Bezahlen/Skip): Storage, Weapon Forge, Armor Forge, Locker. Kosten `500 × 1,75^(L−2)` Münzen plus etwa 10 % als Metall (6 %) und Elektronik (4 %), Bauzeit 5 min bis 24 h in Echtzeit (läuft offline weiter, `HubScreen` ruft jede Sekunde `Complete`), Spieler-Level 2/4/7/10/14/19/25/31/38, 2 Baumeister, Skip 1 Kristall je angefangene 15 min. Wirkung (eigener Vorschlag, Doku hatte keine): Storage +4 Spalten je Level (144 → 360 Zellen), Schmieden je Level 5 % schneller und ab Level 4/7/10 ein Platz mehr in der Warteschlange (3 → 6), Locker `SafeSlots` = 4 + 1 je Level (für T5). Händler wachsen weiter über ihre Ränge. Workbench (W3) kommt in `BuildingLevels.Upgradable` dazu, sobald es sie gibt.
+- **Ansehen** (`Profile/Renown.cs`): Münzen spenden, Stufe n kostet `1500 × 1,12^n`, Teilspenden bleiben stehen. Belohnung ohne Kraft: +0,3 % Verkaufspreis je Stufe bis Stufe 50 (+15 %, in `GameState.SellFromStorage`), Rahmen um die Profilkarte (Rope 1, Bronze 10, Silver 20, Gold 35, Legend 50), alle 10 Stufen eine Camp-Deko (banner, campfire, tent, lamp, bench, tree). Die Preisanzeige im Händlerfenster zeigt noch den Grundpreis.
+- **Oberfläche:** runder Hammer-Knopf oben rechts neben dem Geschenk (rot, wenn ein Upgrade startbar ist) öffnet `CampWindow` mit den Reitern Buildings und Renown. An einem upgradebaren Gebäude erscheint über dem Interact-Knopf „Upgrade Lv N“ und öffnet dessen Karte zuerst. Stil in `Resources/UI/Camp.uss`. Geschenk-Knopf bleibt frei für den Battle Pass. Per Screenshot bei 2340 × 1080 geprüft (beide Reiter, HUD an der Weapon Forge); Upgrade und Spende selbst nicht im Play Mode ausgelöst (nur EditMode-Tests).
+- Spielstand: `SaveData.buildings`, `builders`, `renownLevel`, `renownProgress`, `renownDonated` (fehlend = Level 1 / 0). Tests `BuildingUpgradeTests` (11), `RenownTests` (6), EditMode 481/481 grün.
+- Simulation `tools/economy/sim/config.js` (`fix`) auf die gebauten Werte gesetzt (Rohstoffe als Münzwert, Verkaufsbonus-Deckel 50): alle Gebäude Regelmäßig Tag 161 statt 151, Hardcore Tag 70 statt 69, Tage ohne Ziel bleiben 0 für Gelegenheit und Regelmäßig.
+
 ## Stand 20.12., PC: Progression T1, T2, T6, T7 (aus `docs/analyse-progression.md`)
 
 - **T1 XP-Kurve:** `PlayerProfile.XpForLevel` = `350 + 160·s + 18·s²` (s = Level − 1). Level 10 = 12,6k, Level 50 = 890k XP gesamt (vorher 8,2 Mio.). Spielstände speichern nur die Gesamt-XP: alte Spieler steigen beim Laden auf, nichts geht verloren.

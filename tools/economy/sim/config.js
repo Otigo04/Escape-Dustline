@@ -173,9 +173,11 @@ const fix = {
   rankLevelGate: { weapon: [5, 12, 20, 30], armor: [5, 13, 22], quarter: [2, 6, 12], scrap: [2, 5, 10] }, // F2 Level-Tore
   deathGear: "durability",                                              // F3 Verschleiß + Reparatur
   durability: { extractWear: 0.01, deathWear: 0.25, repairFactor: 0.2 }, // Tod = 5 % vom Kaufwert der getragenen Ausrüstung
-  buildings: {                                                          // F4: 10 Level, Level-Tore, echte Timer
+  buildings: {                                                          // F4: 10 Level, Level-Tore, echte Timer [code: BaseBuilding/BuildingLevels.cs, T4]
+    // Code: 4 Gebäude (Storage, Weapon Forge, Armor Forge, Locker); die Workbench (W3) kommt dazu, deshalb hier 5
     count: 5, levels: 10, builders: 2,
-    cost: L => Math.round(500 * Math.pow(1.75, L - 2)),
+    // Münzen plus Rohstoffe: 6 % Metall (5 c) + 4 % Elektronik (12 c) vom Münzpreis, gerundet wie im Code
+    cost: L => { const c = Math.round(500 * Math.pow(1.75, L - 2)); return c + Math.max(1, Math.round(c * 0.06 / 5)) * 5 + Math.max(1, Math.round(c * 0.04 / 12)) * 12; },
     timerMin: L => [0, 0, 5, 30, 120, 240, 480, 720, 960, 1200, 1440][L],
     levelGate: L => [0, 0, 2, 4, 7, 10, 14, 19, 25, 31, 38][L],
   },
@@ -183,7 +185,7 @@ const fix = {
   caravan: { ...plan.caravan, weeklyCap: 20 },                         // F7, von Orhan bestätigt (Spec 11 jetzt 20)
   dailies: { ...plan.dailies, xp: 400 },                                // F9 Aufträge tragen das Spätspiel (XP M)
   weeklies: { ...plan.weeklies, xp: 2000 },                             // F9 (XP XL)
-  mastery: { costBase: 1500, growth: 1.12, sellBonusEach: 0.003, keepGoals: 3 }, // F8 Endlos-Senke (Ansehen)
+  mastery: { costBase: 1500, growth: 1.12, sellBonusEach: 0.003, sellBonusCap: 50, keepGoals: 3 }, // F8 Endlos-Senke (Ansehen) [code: Profile/Renown.cs, T8; Verkaufsbonus bis Stufe 50]
 };
 
 module.exports = { base, scenarios: { ist: {}, plan, fix } };

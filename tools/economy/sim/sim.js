@@ -62,7 +62,7 @@ function simulate(cfg, arch, seed, pools) {
   const skillPts = () => P.level - 1;
   const gear = () => cfg.gearScore(P.w, P.a);
   const gearValue = () => cfg.weapons[P.w].buy + cfg.armor[P.a].value;
-  const sellMult = () => (cfg.quests ? 1 + 0.02 * (P.rank.scrap - 1) : 1) * (P.collLeft > 0 ? 1 + cfg.collections.bonusSell : 1) * (1 + (cfg.mastery ? cfg.mastery.sellBonusEach * P.mastery : 0));
+  const sellMult = () => (cfg.quests ? 1 + 0.02 * (P.rank.scrap - 1) : 1) * (P.collLeft > 0 ? 1 + cfg.collections.bonusSell : 1) * (1 + (cfg.mastery ? cfg.mastery.sellBonusEach * Math.min(P.mastery, cfg.mastery.sellBonusCap || Infinity) : 0));
   const buyMult = t => (cfg.quests ? 1 - 0.03 * (P.rank[t] - 1) : 1);
   const addXp = x => {
     if (P.level >= cfg.xp.maxLevel) return;
