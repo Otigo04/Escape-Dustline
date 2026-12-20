@@ -488,7 +488,7 @@ namespace Dustline.Tests
         // ----- Daily bonus -----
 
         [Test]
-        public void Daily_ClaimOncePerDay_StreakGrowsAndResets()
+        public void Daily_ClaimOncePerDay_StreakGrows_AndAMissedDayOnlyPauses()
         {
             var daily = new DailyBonus();
             var wallet = new Wallet(0, 0);
@@ -498,7 +498,8 @@ namespace Dustline.Tests
             Assert.AreEqual(50, wallet.Coins);
 
             Assert.AreEqual(2, daily.Claim(101, wallet));
-            Assert.AreEqual(1, daily.Claim(103, wallet));   // a day was skipped
+            Assert.AreEqual(3, daily.Claim(103, wallet));   // a day was skipped: the streak waits
+            Assert.AreEqual(4, daily.Claim(120, wallet));   // even after a long break
         }
 
         [Test]
@@ -509,7 +510,7 @@ namespace Dustline.Tests
             for (int d = 0; d < 7; d++)
                 daily.Claim(10 + d, wallet);
 
-            Assert.AreEqual(5, wallet.Crystals);
+            Assert.AreEqual(10, wallet.Crystals);
             Assert.AreEqual(1, daily.Claim(17, wallet));
         }
 
