@@ -52,6 +52,7 @@ namespace Dustline.Save
             // before RaiseChanged, so listeners see the new size
             Equipment.Changed += ResizeBackpack;
             Backpack.Changed += RaiseChanged;
+            SafeBox.Changed += RaiseChanged;
             Profile.Changed += RaiseChanged;
             Equipment.Changed += RaiseChanged;
             Wardrobe.Changed += RaiseChanged;
@@ -80,6 +81,9 @@ namespace Dustline.Save
             int columns = BuildingLevels.StorageColumns(Buildings.Level("storage"));
             if (columns > Storage.Width)
                 Storage.Resize(columns, Storage.Height);
+
+            // the container building gives the safe container its cells (T5)
+            ResizeSafeBox(BuildingLevels.SafeSlots(Buildings.Level("container")));
         }
 
         void GiveRenownDecoration(int level)
@@ -170,6 +174,16 @@ namespace Dustline.Save
 
         // What is packed for the next raid. The size follows the worn backpack.
         public GridInventory Backpack { get; }
+
+        // The safe container (T5): goes into every raid and keeps its content on death. One row, grows with the container.
+        public GridInventory SafeBox { get; } = new GridInventory(Loot.SafeBox.Slots(1), Loot.SafeBox.Rows);
+
+        // A bigger safe container (building level). It only ever grows, so nothing inside is pushed out.
+        public void ResizeSafeBox(int slots)
+        {
+            if (slots > SafeBox.Width)
+                SafeBox.Resize(slots, Loot.SafeBox.Rows);
+        }
 
         // Items that no longer fit after a change of backpack go to storage.
         void ResizeBackpack()
@@ -317,6 +331,9 @@ namespace Dustline.Save
 
             foreach (GridInventory.Entry e in Backpack.Entries)
                 data.backpack.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated, wear = e.Wear });
+
+            foreach (GridInventory.Entry e in SafeBox.Entries)
+                data.safeBox.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated, wear = e.Wear });
 
             return data;
         }
@@ -467,9 +484,42 @@ namespace Dustline.Save
                 }
             }
 
+            state.RestoreSafeBox(data.safeBox, items, problems);
+
             if (data.loadoutVersion < LoadoutVersion)
                 state.AddStarterSupplies(items);
             return state;
+        }
+
+        // The safe container keeps the places of its items. It is at least as wide as the saved content (a bigger container
+        // level); what does not fit goes to storage. Older files have no safe container: it starts empty.
+        void RestoreSafeBox(List<SavedCell> cells, ItemCatalog items, List<string> problems)
+        {
+            if (cells == null)
+                return;
+
+            foreach (SavedCell cell in cells)
+                if (cell != null && items != null && items.TryGet(cell.itemId, out ItemDefinition item))
+                    ResizeSafeBox(cell.x + (cell.rotated ? item.Height : item.Width));
+
+            foreach (SavedCell cell in cells)
+            {
+                if (cell == null || cell.count <= 0)
+                    continue;
+
+                if (items == null || !items.TryGet(cell.itemId, out ItemDefinition item))
+                {
+                    problems?.Add($"Unknown item '{cell.itemId}' x{cell.count} in the safe container was skipped.");
+                    continue;
+                }
+
+                var stack = new ItemStack(item, cell.count, GearWear.Clamp(cell.wear));
+                GridInventory.Entry placed = SafeBox.Place(item, cell.count, cell.x, cell.y, cell.rotated);
+                if (placed != null)
+                    placed.Wear = stack.Wear;
+                else if (SafeBox.Add(stack) > 0)
+                    Storage.Add(stack);
+            }
         }
 
         void RaiseChanged() => Changed?.Invoke();

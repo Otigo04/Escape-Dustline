@@ -127,6 +127,7 @@ namespace Dustline.UI
             {
                 Health = health,
                 Gear = manager.Gear,
+                Safe = manager.Safe,
                 OtherGrows = true,
                 MoveToOtherLabel = "Drop",
                 MoveToMineLabel = "Pick up",

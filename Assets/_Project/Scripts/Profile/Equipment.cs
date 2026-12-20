@@ -40,7 +40,7 @@ namespace Dustline.Profile
         public void SetWear(EquipSlot slot, float value)
         {
             value = GearWear.Clamp(value);
-            if (Get(slot) == null || value <= 0f)
+            if (Get(slot) == null || value <= 0f || !GearWear.Wears(slot))
                 wear.Remove(slot);
             else
                 wear[slot] = value;

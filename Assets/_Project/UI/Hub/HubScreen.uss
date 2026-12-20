@@ -982,4 +982,10 @@
 .dura-fill { height: 100%; background-color: rgb(120, 210, 110); }
 .dura-fill.low { background-color: rgb(240, 200, 70); }
 .dura-fill.bad { background-color: rgb(235, 80, 60); }
-.gv-broken { position: absolute; left: 0; right: 0; top: 30%; font-size: 22px; -unity-font-style: bold; color: rgb(255, 110, 90); -unity-text-align: middle-center; text-shadow: 1px 2px 0 rgb(0, 0, 0); margin: 0; padding: 0; }
+.gv-broken { position: absolute; left: 0; right: 0; top: 30%; font-size: 17px; -unity-font-style: bold; color: rgb(255, 110, 90); -unity-text-align: middle-center; text-shadow: 1px 2px 0 rgb(0, 0, 0); margin: 0; padding: 0; }
+
+/* Safe container (T5): a strip under the backpack */
+.gv-safe-head { flex-direction: row; align-items: center; height: 30px; margin-top: 8px; flex-shrink: 0; }
+.gv-safe-title { font-size: 22px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 12px; }
+.gv-safe-info { font-size: 20px; color: rgb(170, 176, 194); white-space: nowrap; }
+.gv-grid.gv-safe { border-color: rgba(255, 204, 90, 0.55); background-color: rgba(40, 32, 10, 0.55); }

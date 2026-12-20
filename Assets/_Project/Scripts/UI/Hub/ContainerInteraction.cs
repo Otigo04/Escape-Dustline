@@ -259,6 +259,7 @@ namespace Dustline.UI
                 Loot = container.Loot,
                 Health = health,
                 Gear = manager.Gear,
+                Safe = manager.Safe,
                 OtherGrows = true,
                 MoveToOtherLabel = "Put in",
                 MoveToMineLabel = "Take",

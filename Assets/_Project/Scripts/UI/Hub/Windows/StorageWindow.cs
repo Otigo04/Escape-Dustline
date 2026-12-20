@@ -22,6 +22,7 @@ namespace Dustline.UI
             Gear = state.Equipment;
             Equip = entry => RaidGear.Equip(state.Equipment, state.Backpack, state.Storage, entry);
             TakeOff = slot => RaidGear.TakeOff(state.Equipment, state.Backpack, state.Storage, slot);
+            Safe = state.SafeBox;
         }
 
         // Several stacks of one item become one row.

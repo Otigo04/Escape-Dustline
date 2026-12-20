@@ -20,6 +20,7 @@ namespace Dustline.UI
         // whatever it shows, so picking an item never changes the height of the page and with it the size of the cells.
         const float DetailMin = 160f;
         const float GearFoot = 40f;      // the armor line under the worn gear
+        const float SafeHead = 38f;      // the line above the safe container (with its margin)
         const float ColumnGaps = 24f;
         const float PerColumn = 22f;     // margins around each column
         const int StashRows = 6;       // the stash grows sideways, so all of its height is on screen
@@ -56,6 +57,8 @@ namespace Dustline.UI
         public Equipment Gear;
         public Func<GridInventory.Entry, RaidGearResult> Equip;
         public Func<EquipSlot, RaidGearResult> TakeOff;
+        // The safe container (T5): a strip under the backpack whose content survives death. Null where it has no place.
+        public GridInventory Safe;
 
         static readonly EquipSlot[] GearSlots = { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
 
@@ -66,9 +69,9 @@ namespace Dustline.UI
         int backpackRows = 3;
         float cell = DefaultCell;
         VisualElement viewport;
-        ScrollView stashScroll;
-        VisualElement mineGrid, otherGrid, detail, revealFill;
-        Label mineInfo, otherInfo;
+        ScrollView stashScroll, safeScroll;
+        VisualElement mineGrid, otherGrid, safeGrid, detail, revealFill;
+        Label mineInfo, otherInfo, safeInfo;
 
         public InventoryWindow(string title, GridInventory mine, GridInventory other, string otherTitle)
         {
@@ -147,6 +150,29 @@ namespace Dustline.UI
             backpackScroll.Add(mineGrid);
             left.Add(backpackScroll);
 
+            // the safe container: one row under the backpack, scrolls sideways when it is wider than the backpack view
+            safeGrid = null;
+            safeScroll = null;
+            if (Safe != null)
+            {
+                var safeHead = UiKit.Div("gv-safe-head");
+                safeHead.Add(UiKit.Text("Safe container", "gv-safe-title"));
+                safeInfo = UiKit.Text("", "gv-safe-info");
+                safeHead.Add(safeInfo);
+                left.Add(safeHead);
+                safeGrid = CreateGrid(Safe);
+                safeGrid.AddToClassList("gv-safe");
+                safeScroll = new ScrollView(ScrollViewMode.Horizontal) { name = "safe" };
+                safeScroll.AddToClassList("gv-scroll");
+                safeScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+                safeScroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+                safeScroll.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+                safeScroll.nestedInteractionKind = ScrollView.NestedInteractionKind.ForwardScrolling;
+                DragScroll.Enable(safeScroll);
+                safeScroll.Add(safeGrid);
+                left.Add(safeScroll);
+            }
+
             detail = UiKit.Div("gv-detail");
             detail.style.height = DetailMin - 10f;
             left.Add(detail);
@@ -224,7 +250,8 @@ namespace Dustline.UI
                 best = Mathf.Floor(Mathf.Min(MaxCell, byGear, room / other.Height, (width - ColumnGaps - panels * PerColumn) / columns));
 
                 // the rows of the backpack that fit above the box with the chosen item
-                backpackRows = Mathf.Clamp(Mathf.FloorToInt((room - DetailMin) / Mathf.Max(1f, best)), 2, Mathf.Max(2, mine.Height));
+                float safeRoom = Safe != null ? SafeHead + best + 4f : 0f;
+                backpackRows = Mathf.Clamp(Mathf.FloorToInt((room - DetailMin - safeRoom) / Mathf.Max(1f, best)), 2, Mathf.Max(2, mine.Height));
             }
 
             bool changed = !Mathf.Approximately(best, cell);
@@ -272,7 +299,8 @@ namespace Dustline.UI
             return element;
         }
 
-        GridInventory GridOf(GridInventory.Entry entry) => mine.Contains(entry) ? mine : other.Contains(entry) ? other : null;
+        GridInventory GridOf(GridInventory.Entry entry) =>
+            mine.Contains(entry) ? mine : other.Contains(entry) ? other : Safe != null && Safe.Contains(entry) ? Safe : null;
 
         void OnCell(GridInventory grid, int x, int y)
         {
@@ -298,6 +326,10 @@ namespace Dustline.UI
             {
                 selected = clicked;
             }
+            else if (grid == Safe && source != Safe && !SafeBox.Allows(selected.Item))
+            {
+                Ctx.Toast("Gear does not go into the safe container");
+            }
             else if (source.MoveToCell(selected, grid, x, y))
             {
                 selected = null;
@@ -320,6 +352,24 @@ namespace Dustline.UI
                 moved = source.MoveTo(selected, target);
             if (moved <= 0)
                 Ctx.Toast(target == mine ? "Backpack is full" : "No room");
+            else if (moved < before)
+                Ctx.Toast("Only part of it fits");
+
+            selected = null;
+            Moved?.Invoke();
+            Repaint();
+        }
+
+        void ToSafe()
+        {
+            GridInventory source = selected != null ? GridOf(selected) : null;
+            if (source == null || Safe == null)
+                return;
+
+            int before = selected.Count;
+            int moved = source.MoveTo(selected, Safe);
+            if (moved <= 0)
+                Ctx.Toast("The safe container is full");
             else if (moved < before)
                 Ctx.Toast("Only part of it fits");
 
@@ -377,6 +427,13 @@ namespace Dustline.UI
                 rightColumn.style.width = other.Width * cell + 4;
             PaintGear();
             Paint(mineGrid, mine, mine.Width);
+            if (safeGrid != null)
+            {
+                safeScroll.style.width = viewWidth;
+                safeScroll.style.height = Safe.Height * cell + 4;
+                Paint(safeGrid, Safe, Safe.Width);
+                safeInfo.text = $"{Safe.UsedCells} / {Safe.Capacity}  |  kept if you die";
+            }
             int columns = other.Width;
             if (OtherScrolls)
             {
@@ -506,6 +563,8 @@ namespace Dustline.UI
                 buttons.Add(use);
             }
 
+            if (Safe != null && !Safe.Contains(selected) && SafeBox.Allows(item))
+                buttons.Add(UiKit.Btn("To safe", ToSafe, "btn-small"));
             if (item.Width != item.Height)
                 buttons.Add(UiKit.Btn("Rotate", Rotate, "btn-small"));
             buttons.Add(UiKit.Btn(inMine ? MoveToOtherLabel : MoveToMineLabel, () =>

@@ -14,7 +14,8 @@ namespace Dustline.Raid
 {
     // Owns the state of one raid. The raid ends when the player extracts or dies.
     // The player takes the packed backpack in. Extraction secures the loot in storage and keeps the supplies (ammo, meds,
-    // grenades) packed; death loses everything in the backpack. Worn gear stays.
+    // grenades) packed; death loses everything in the backpack. Worn gear stays (worn down,
+    // GearWear), and the safe container keeps its content either way.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class RaidManager : MonoBehaviour
     {
@@ -58,6 +59,20 @@ namespace Dustline.Raid
                 }
 
                 return gear;
+            }
+        }
+
+        GridInventory safe;
+
+        // The safe container in this raid: a copy of the saved one, written back when the raid ends, on death as on
+        // extraction (T5). A raid left without an end leaves the saved one as it was, so nothing is doubled.
+        public GridInventory Safe
+        {
+            get
+            {
+                if (safe == null)
+                    safe = GameSession.Current.SafeBox.Clone();
+                return safe;
             }
         }
 
@@ -278,6 +293,9 @@ namespace Dustline.Raid
             }
 
             state.Backpack.CopyFrom(kept);
+            // the safe container keeps everything, whatever the outcome
+            if (safe != null)
+                state.SafeBox.CopyFrom(safe);
             state.Stats.raids++;
 
             int xp = RaidRewards.Xp(outcome, Kills, loot) + bossKills * BossXp;
