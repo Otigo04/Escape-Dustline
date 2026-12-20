@@ -294,3 +294,6 @@ Am Ende ehrlich in einem Satz je Frage: „Wollte ich noch einen Raid spielen?�
 - **Aus den Notizen übernommen, nicht selbst gesehen**: alles mit [Play], Draw-Call-Zahlen, Laufzeiten in Suburbs.
 - **Geschätzt**: Dauer von Tutorial und Camp-Tutorial, XP der ersten 30 Minuten, Treffer-Wirkung beim Seitwärtslaufen in echt, Spaß-Prognose.
 - **P0-1 Camp-Performance erledigt (20.12.):** Draw Calls im Camp (Editor, PC-Asset) 456/394/826/847 → 200/180/250/266, mit Handy-Asset 100 bis 170; Kleinkram, Gebäude-Teile, Zaun, Szenerie und Gras verschmolzen, Animation nur im Bild (Details `next-session.md`). Am Gerät weiter ungemessen: der Handy-Build (P0-1) bleibt offen.
+
+- **Befund 2, P1-3, P1-4 erledigt (Kampf):** Gegner halten vor, Kugeln 14–32 m/s, Ziel-Linie als Vorwarnung, Flanke im Trupp, Raider-Granate gegen Deckungs-Camper; Rüstung multiplikativ, höchstens 60 %; Rail Gun durchschlägt statt One-Shot (52 / 0,6 s). Zahlen in `next-session.md`.
+- **Befund 4, P2-3 erledigt:** Tank, Bomber (Sprengstoff), Stürmer, Marksman mit eigenem Verhalten, Veteran- und Champion-Stufen; in Suburbs verteilt, Haken `EnemyRoster`/`EnemyTiers`/`SquadTiers` für Valeria. P2-4 nur für die Rail Gun (Hunting Rifle unverändert).
