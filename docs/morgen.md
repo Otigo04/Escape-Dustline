@@ -1,0 +1,52 @@
+# Morgen weitermachen (Stand 20.12. nachts)
+
+Zuerst `git pull`, dann diese Datei, dann `docs/next-session.md` (Details je Bereich). Alles ist auf `main` gepusht.
+
+## 1. Zuerst von Hand prüfen (Orhan, Play Mode)
+
+Nichts davon wurde von einem Menschen gespielt, nur Tests und Screenshots:
+
+- **Geschossene Kugeln:** Tracer sind wieder da (wie vorher). Die dauerhafte gelbe Ziellinie ist aus (`PlayerWeapon.ShowAimLine = false`). Bitte bestätigen, dass es jetzt stimmt.
+- **Valeria (neu, `Raid.unity`):** Start, Kamera, Wege, Trupps, Ausgänge (immer offen / ab Minute 4 / Call-in), Raid-Uhr 12 min (Banner, Verstärkung ab 60 %, Sturm), Totenköpfe der Bosse auf der Minimap, Windmühlen-Rotor, Cutaway-Räume, Draw Calls. Tutorial läuft separat über `Raid_Tutorial.unity` und ist unverändert (Test schützt es).
+- **Suburbs:** Schaukel (hängt jetzt), Tor von Sunset Heights (Öffnungen), Camps, Nacht (Fensterlicht), Draw Calls Westbresche (208, Ziel 160).
+- **Kampf:** Vorhalt der Gegner, Ziel-Linie (rot), Tank, Bomber, Stürmer, Marksman, Veteran/Champion lesbar? Stürmer zu hart? Rail Gun (52 Schaden, 0,6 s).
+- **Sound:** `Dustline > Audio Preview`. Schritte liegen bei −50/−48 LUFS (vermutlich zu leise), Schüsse −14 dBFS. Regler in `tools/audio/params.py`, neu bauen mit `python tools/audio/build_all.py`.
+- **Meta:** Skill-Baum (Charakterfenster), Season Pass + Orders (Geschenk-Button), „Requires level X“ im Händlerfenster, Ziel-Zeile unter der Profilkarte, Raid-Abbruch zählt als Tod (Editor: Play Mode mitten im Raid stoppen = Tod beim nächsten Start), Reparatur-Reiter in den Schmieden, Safe-Leiste, Gebäude-Upgrades und Ansehen (Hammer-Knopf), Cheat-Menü (F1, O blendet DEV-Knopf aus), Arena.
+- **Material-Anzeige oben rechts im Camp** ist entfernt: Stimmt das so?
+
+## 2. Entscheidungen offen
+
+- Depth/Opaque-Texture im `PC_RPAsset` ausschalten (Editor misst sonst alles doppelt)?
+- Lore-Annahme: Block Captain war Sicherheitschef von Sunset Heights (`docs/questline-masterplan.md` 14.5). GDD: Gegnertyp „Nahkampf“ heißt jetzt „Stürmer“.
+- Battle Pass: Defaults gelten (Premium 180 Kristalle, Skip 15, Deckel 10, Karawane 20/Woche, Echtgeld später). Rest der 10 Live-Ops-Fragen in `docs/liveops-konzept.md` Abschnitt 8.
+- Kristall-Kisten mit Top-Waffen bleiben (bewusst etwas Pay-to-Win).
+
+## 3. Als Nächstes bauen (nach Priorität)
+
+**P0**
+- **Handy-Build** (Development Build) und Test mit echtem Touch (Zielen, Cheat-Menü mit 3 Fingern, Minimap-Tippen). MVP-Check P0-1.
+- Musik und Umgebungsgeräusche (Phase 2 des Sound-Agents, nicht angefangen; Auftrag: sehr leise, Base chillig, Raid Action mit Ebenen explore/alert/combat; Details in `docs/sound-design.md`).
+
+**P1**
+- Icons: P6 (9), P7 (16), P8 (8) und 18 UI-Symbole per `tools/slice_sheets.py`; die 90 importierten Icons aus P2–P5 brauchen noch ihre Items im Spiel; `q_badge` hat „POLICE“-Text im Bild (neu generieren).
+- Wirtschaft W3: Werkbank als eigenes Gebäude, Komponenten, Zerlegen; Armor-Dealer-Deals brauchen Komponenten; Item-Kategorie `Quest` und neue Quest-Arten (FETCH, PLACE, VISIT, CHOICE, STREAK) für die 73 Händler-Quests (`docs/questline-masterplan.md`); Tages-/Wochenaufträge sind schon da.
+- Stufentabellen `Loot_Tier1-3`: Tauschwaren mit Faktor 0,5 gewichten (sonst 46–75 % der Beute), danach `Build Suburbs Content` UND danach `Dustline > Build Enemy Roster`.
+- Trophäen-Regel: erst bei Extraktion als „gefallen“ zählen (heute schon in der Leiche).
+- Raid-HUD: Auftrags-Zeile im laufenden Raid; „worth X c“ im Inventar zeigt Grundpreis (nicht Ansehen/Verschleiß).
+- Season Pass: Kosmetik-Vorschau am Charakter, Teaser vor Saisonstart, Texte in `strings.json`, Titel/Rahmen/Deko als Belohnungen; Raid über 04:00 soll zum Tag des Raid-Starts zählen.
+- Aufträge: Neu-Würfeln für 10 % und Treuekiste (Masterplan 11.1).
+
+**P2**
+- Kampf: Champion-Namen anzeigen, Schadenszahlen nach Platte, gespawnte Scavenger ohne Avatar, Nacht-Bonus (mvp-check P2-1).
+- Suburbs: Bäume wiegen, Graffiti an Wänden, Laternenglow schwingt mit.
+- Extraktions-Piepen (erzeugt, nicht angeschlossen), Gegner-Sound auf Handy prüfen.
+- `docs/mvp-check.md` abhaken (Valeria, XP, Aufträge etc.), Progressions-Simulation nach Quests neu laufen lassen (`tools/economy/sim`).
+- Industrial Zone (T10) erst, wenn Suburbs und Valeria sitzen.
+
+## 4. Stolperfallen
+
+- `Build Combat Content`, `Build Traders`, `Build Economy Content`, `Build Suburbs Content` setzen Werte zurück bzw. schreiben Prefabs neu. Nach Combat/Suburbs-Content immer `Build Enemy Roster`.
+- Menüs `Set Up Raid Enemies`, `ContainerBuilder`, `RaidSceneryBuilder` zielen auf Szene „Raid“ = jetzt die NEUE Valeria. Nicht laufen lassen.
+- Mehrere Agents im selben Editor: Unity-Sperre `scratchpad/unity.lock` (mkdir-Mutex) benutzen. Immer nur eigene Pfade committen (nie `git add -A`).
+- Nicht im Repo, nicht von uns: `tools/Shorts/`, `Editor/Shorts/`, `ShowcaseCamera.cs`, `AgentScripts/`, Package-Dateien, geänderte `.png.meta`, `UI-ANFORDERUNGEN.md`, `Mat_EnemyMarker.mat`, `Stock_*.asset` (nur `minLevel: 0`).
+- Spielstand vor Play-Mode-Tests sichern (`%USERPROFILE%\AppData\LocalLow\Otigo\Dustline\save.json` / `save.bak`), `Dustline.FreshStart` prüfen.
