@@ -98,6 +98,25 @@ namespace Dustline.Tests
             });
         }
 
+        [Test]
+        public void Greybox_EveryEnterableBuilding_HasACutaway_WithRoofAndFourWalls()
+        {
+            InScene(() =>
+            {
+                var ids = SuburbsLayout.Plots.Select(p => p.Id).Concat(SuburbsLayout.Buildings.Where(b => b.Enterable).Select(b => b.Id));
+                foreach (string id in ids)
+                {
+                    GameObject building = GameObject.Find("Buildings/" + id);
+                    Assert.IsNotNull(building, id);
+                    var cutaway = building.GetComponent<BuildingCutaway>();
+                    Assert.IsNotNull(cutaway, id + " has no cutaway");
+                    Assert.IsNotNull(cutaway.Roof, id + " roof");
+                    foreach (WallSide side in System.Enum.GetValues(typeof(WallSide)))
+                        Assert.IsNotNull(cutaway.Wall(side), $"{id} {side}");
+                }
+            });
+        }
+
         static void InScene(System.Action check)
         {
             if (!File.Exists(ScenePath))

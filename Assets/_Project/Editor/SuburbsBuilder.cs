@@ -110,7 +110,11 @@ namespace Dustline.EditorTools
                 if (placed != null)
                 {
                     placed.name = b.Id;
-                    SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(b.Center, b.Yaw, b.LocalSize));
+                    RoomOf(b, out Vector3 roomCenter, out Vector2 roomSize);
+                    SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(roomCenter, b.Yaw, roomSize));
+                    placed.AddComponent<CameraRig.FadeGroup>();
+                    if (b.Enterable)
+                        AddCutaway(placed, roomCenter, b.Yaw, roomSize);
                 }
                 else if (b.Enterable)
                     SuburbsGeometry.BuildHollow(root, b.Id, b.Center, b.LocalSize, b.Yaw, Height(b.Kind), DoorWidth(b.Kind));
@@ -125,6 +129,8 @@ namespace Dustline.EditorTools
                 {
                     placed.name = p.Id;
                     SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(p.Center, p.Yaw, p.HouseSize));
+                    placed.AddComponent<CameraRig.FadeGroup>();
+                    AddCutaway(placed, p.Center, p.Yaw, p.HouseSize);
                 }
                 else
                     SuburbsGeometry.BuildHollow(root, p.Id, p.Center, p.HouseSize, p.Yaw, 3f, 2f);
@@ -135,6 +141,30 @@ namespace Dustline.EditorTools
             GameObject well = SuburbsKitPlacer.TryPlace("Fountain", new Vector3(fountain.Area.center.x, 0f, fountain.Area.center.y), 0f, root);
             if (well != null)
                 SuburbsMeshMerge.Merge(well, r => "Piece");
+        }
+
+        // The room you can walk into. Mostly the whole footprint; the gas station's shop sits in the back left corner
+        // under its canopy (see make_suburbs_kit.py, gas_station).
+        static void RoomOf(SuburbsLayout.Building b, out Vector3 center, out Vector2 size)
+        {
+            center = b.Center;
+            size = b.LocalSize;
+            if (b.Kind != BuildingKind.GasStation)
+                return;
+            center = b.Center + Quaternion.Euler(0f, b.Yaw, 0f) * new Vector3(-2.5f, 0f, -2f);
+            size = new Vector2(7f, 6f);
+        }
+
+        static void AddCutaway(GameObject building, Vector3 center, float yaw, Vector2 size)
+        {
+            Renderer Part(string name)
+            {
+                Transform t = building.transform.Find(name);
+                return t != null ? t.GetComponent<Renderer>() : null;
+            }
+
+            building.AddComponent<BuildingCutaway>().Setup(center, yaw, size, Part("Deco_Roof"),
+                Part("Wall_Front"), Part("Wall_Back"), Part("Wall_Left"), Part("Wall_Right"), Part("Inside"));
         }
 
         // smoke, lamps, laundry, leaves, crows, cats and dogs (SuburbsLife), with the animal models from the kit
@@ -168,6 +198,7 @@ namespace Dustline.EditorTools
                 case BuildingKind.VillaLarge:
                 case BuildingKind.Barn: return 4f;
                 case BuildingKind.BusShelter: return 2.5f;
+                case BuildingKind.WaterTower: return 9f;
                 default: return 3f;
             }
         }

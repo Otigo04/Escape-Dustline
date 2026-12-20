@@ -4,7 +4,7 @@ namespace Dustline.Raid
 {
     public enum SuburbsZone { Entrance, LindenAllee, Park, Supermarket, School, SunsetHeights }
 
-    public enum BuildingKind { GasStation, BusShelter, Barn, Church, Pub, Bakery, Pavilion, Supermarket, School, Gym, Villa, VillaLarge }
+    public enum BuildingKind { GasStation, BusShelter, Barn, Church, Pub, Bakery, Pavilion, Supermarket, School, Gym, Villa, VillaLarge, WaterTower }
 
     public enum HouseType { Single, Double, Bungalow }
 
@@ -293,6 +293,8 @@ namespace Dustline.Raid
 
             // zone 3: park
             new Building("pavilion", BuildingKind.Pavilion, SuburbsZone.Park, -40f, 26f, 6f, 6f, false, DoorSide.South),
+            // a landmark to find your way by, seen from far
+            new Building("water_tower", BuildingKind.WaterTower, SuburbsZone.Park, -74f, 48f, 6f, 6f, false, DoorSide.South),
 
             // zone 4: supermarket, parking lot to the south
             new Building("supermarket", BuildingKind.Supermarket, SuburbsZone.Supermarket, 27f, 32f, 28f, 14f, true, DoorSide.South),

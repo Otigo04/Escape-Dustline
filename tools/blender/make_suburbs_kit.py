@@ -138,6 +138,23 @@ def chimney(root, x, y, z, brick="#7E4A3A"):
     lp.empty("Chimney", U(x, y + 0.9, z), parent=root)
 
 
+def piece(root, name, size, center, hex_value, solid=False, rot_y=0.0):
+    """Möbelstück (Gruppe Inside). solid: mit COL_-Quader, gibt Deckung und blockiert den Weg."""
+    o = ubox(name, size, center, M("furn_" + hex_value.lstrip("#"), hex_value), root, rot_y=rot_y)
+    if solid:
+        col(name, size, center, root)
+    return o
+
+
+def chair(root, x, z, rot_y=0.0):
+    piece(root, "Chair", (0.45, 0.45, 0.45), (x, 0.23, z), "#7A5A3A", rot_y=rot_y)
+    piece(root, "ChairBack", (0.45, 0.5, 0.06), (x, 0.7, z - 0.2), "#7A5A3A", rot_y=rot_y)
+
+
+def rug(root, x, z, w, d, hex_value):
+    ubox("Deco_Rug", (w, 0.02, d), (x, 0.11, z), M("rug_" + hex_value.lstrip("#"), hex_value), root, bevel=0)
+
+
 def export(root):
     lp.export_fbx(os.path.join(OUT, root.name + ".fbx"), [root])
     print("exported", root.name)
@@ -183,7 +200,38 @@ def house(kind, palette_index):
         ubox("Deco_Canopy", (2.4, 0.12, 0.8), (0, DOOR_H + 0.2, D / 2 + 0.4), shutters, root)
     for side in ("left", "right"):
         window(root, side, 0.0, wy, 1.0, 1.1, W, D, shutters)
+    furnish(root, kind, palette_index)
     export(root)
+
+
+def furnish(root, kind, palette_index):
+    """Möbel an den Wänden; die Mitte (Kiste) und der Weg von der Tür bleiben frei."""
+    accent = PALETTES[palette_index]["accent"]
+    if kind == "Single":
+        piece(root, "Bed", (2.0, 0.55, 1.4), (-3.0, 0.33, -2.9), "#8C7B6A", solid=True)
+        piece(root, "Deco_Blanket", (1.4, 0.12, 1.42), (-2.7, 0.62, -2.9), accent)
+        piece(root, "Wardrobe", (1.3, 2.0, 0.6), (2.8, 1.0, -3.35), "#6E5038", solid=True)
+        piece(root, "Kitchen", (0.65, 0.9, 2.4), (3.85, 0.45, 0.4), "#B8B2A6", solid=True)
+        piece(root, "Table", (1.2, 0.75, 0.8), (2.6, 0.38, 2.4), "#8A6440", solid=True)
+        chair(root, 2.2, 1.7)
+        chair(root, 3.0, 1.7)
+        rug(root, -2.6, 0.6, 2.0, 1.4, accent)
+    elif kind == "Double":
+        for s_ in (-1, 1):
+            piece(root, "Sofa", (2.0, 0.8, 0.85), (s_ * 4.4, 0.4, -3.2), accent, solid=True)
+            piece(root, "Shelf", (0.4, 1.8, 1.6), (s_ * 5.85, 0.9, -0.4), "#6E5038", solid=True)
+        piece(root, "Kitchen", (2.4, 0.9, 0.65), (0.0, 0.45, -3.45), "#B8B2A6", solid=True)
+        piece(root, "Table", (1.2, 0.75, 0.8), (-3.2, 0.38, 2.0), "#8A6440", solid=True)
+        chair(root, -3.6, 1.3)
+        chair(root, -2.8, 1.3)
+    else:
+        piece(root, "Sofa", (2.2, 0.8, 0.85), (-3.5, 0.4, -2.65), accent, solid=True)
+        piece(root, "TvTable", (1.4, 0.5, 0.45), (-3.5, 0.25, 0.9), "#5B4632", solid=True)
+        piece(root, "Deco_Tv", (1.0, 0.6, 0.08), (-3.5, 0.82, 0.95), "#25272B")
+        piece(root, "Table", (1.4, 0.75, 0.9), (3.2, 0.38, -1.9), "#8A6440", solid=True)
+        chair(root, 2.7, -1.1)
+        chair(root, 3.7, -1.1)
+        rug(root, -3.5, -0.9, 2.4, 1.6, accent)
 
 
 # ----- Landmarks -----
@@ -198,6 +246,9 @@ def gas_station():
     # Schaufenster neben der Tür
     for x in (-5.0, 0.0):
         ubox("Deco_Window", (1.6, 1.5, 0.07), (x, 1.6, -2.0 + 3.0 + 0.03), M("Glass_dark", "#2E3A44"), root)
+    # Shop innen: Regale hinten, Tresen links
+    piece(root, "Shelf", (3.0, 1.6, 0.5), (-3.2, 0.8, -4.55), "#9AA3A8", solid=True)
+    piece(root, "Counter", (1.6, 1.0, 0.6), (-5.0, 0.5, -0.9), "#A2463A", solid=True)
     # Tankdach auf vier Säulen, rechts vorne
     steel = M("steel", "#8A8F96")
     for x in (1.0, 6.0):
@@ -252,7 +303,8 @@ def barn():
     # Heuballen innen
     hay = M("hay", "#C9A85A")
     for x, z in ((-4.5, -2.6), (-3.2, -2.6), (-4.0, -1.4)):
-        ubox("Deco_Hay", (1.2, 0.9, 1.0), (x, 0.55, z), hay, root)
+        ubox("Hay", (1.2, 0.9, 1.0), (x, 0.55, z), hay, root)
+        col("Hay", (1.2, 0.9, 1.0), (x, 0.55, z), root)
     export(root)
 
 
@@ -272,11 +324,14 @@ def church():
     for x in (-4.8, -2.4, 2.4):
         window(root, "front", x, 2.6, 0.9, 2.4, W, D, glass="#3B4E6B")
         window(root, "back", x, 2.6, 0.9, 2.4, W, D, glass="#3B4E6B")
-    # Bänke innen
-    wood = M("wood", "#8A6440")
-    for i in range(4):
-        for s in (-1, 1):
-            ubox("Deco_Pew", (2.6, 0.5, 0.45), (-3.0 + s * 1.9 - 1.0, 0.35, -3.0 + i * 1.4), wood, root)
+    # Bänke zum Altar (+x), Mittelgang entlang x; vor der Tür (z > 0, x um 0) bleibt frei
+    for x in (-3.2, -1.9, -0.6, 0.7):
+        for z in (-2.6, 2.6):
+            if z > 0 and x > -1.6:
+                continue
+            piece(root, "Pew", (0.5, 0.9, 2.6), (x, 0.45, z), "#7A5A3A", solid=True)
+    piece(root, "Altar", (1.2, 1.0, 0.7), (2.4, 0.5, -3.3), "#D8D0C0", solid=True)
+    piece(root, "Deco_AltarCloth", (1.25, 0.05, 0.4), (2.4, 1.02, -3.3), "#8A2E2E")
     export(root)
 
 
@@ -297,7 +352,12 @@ def pub():
     ubox("Deco_SignArm", (0.1, 0.1, 1.0), (2.0, 2.9, D / 2 + 0.5), M("iron", "#3A3A3C"), root)
     ubox("Deco_Sign", (0.08, 0.8, 0.9), (2.0, 2.35, D / 2 + 0.75), M("sign_gold", "#B38B3A"), root)
     # Fässer drinnen hinten und Tresen
-    ubox("Deco_Counter", (4.0, 1.05, 0.7), (-1.0, 0.55, -2.4), M("wood_dark", "#4A3424"), root)
+    piece(root, "Counter", (4.0, 1.05, 0.7), (-1.0, 0.55, -2.7), "#4A3424", solid=True)
+    for x in (-3.2, 3.0):
+        lp.cyl("Table", 0.45, 0.75, U(x, 0.38, 1.6), M("wood", "#8A6440"), verts=10, parent=root)
+        col("Table", (0.9, 0.75, 0.9), (x, 0.38, 1.6), root)
+        chair(root, x - 0.7, 1.6)
+        chair(root, x + 0.7, 1.6)
     for x in (2.8, 3.6):
         lp.cyl("Deco_Barrel", 0.35, 0.9, U(x, 0.45, -3.0), M("wood", "#8A6440"), parent=root)
     export(root)
@@ -320,7 +380,10 @@ def bakery():
         x = -W / 2 + 0.5 + i * 1.0
         ubox("Deco_Awning", (1.0, 0.08, 1.2), (x, 2.75, D / 2 + 0.55), red if i % 2 == 0 else white, root, bevel=0.005)
     ubox("Deco_Sign", (3.0, 0.45, 0.08), (0, 3.0, D / 2 + 0.05), M("sign_brown", "#5B3A26"), root)
-    ubox("Deco_Counter", (3.4, 1.0, 0.7), (0, 0.5, -1.6), M("wood", "#8A6440"), root)
+    piece(root, "Counter", (3.4, 1.0, 0.7), (0.4, 0.5, -2.45), "#8A6440", solid=True)
+    piece(root, "Shelf", (0.45, 1.9, 2.2), (-3.55, 0.95, -1.4), "#6E5038", solid=True)
+    for i in range(3):
+        piece(root, "Deco_Bread", (0.3, 0.15, 1.8), (-3.4, 0.6 + i * 0.55, -1.4), "#C08A4A")
     export(root)
 
 
@@ -353,8 +416,13 @@ def supermarket():
         ubox("Deco_Glass", (3.8, 2.8, 0.08), (x, 1.6, D / 2 + 0.02), glass, root, bevel=0)
     # Regalreihen
     shelf = M("shelf", "#9AA3A8")
-    for x in (-9.0, -4.5, 0.0, 4.5, 9.0):
-        ubox("Deco_Shelf", (0.9, 1.8, 7.5), (x, 0.9, -2.0), shelf, root)
+    for x in (-9.0, -4.5, 4.5, 9.0):
+        ubox("Shelf", (0.9, 1.8, 6.0), (x, 0.9, -2.5), shelf, root)
+        col("Shelf", (0.9, 1.8, 6.0), (x, 0.9, -2.5), root)
+        for k, hex_value in enumerate(("#B0473A", "#D2B048", "#4F7A9A", "#6E9A4A")):
+            ubox("Deco_Goods", (0.95, 0.25, 5.6), (x, 0.45 + k * 0.42, -2.5), M("goods" + str(k), hex_value), root, bevel=0.01)
+    for x, z, r in ((-2.2, 2.5, 30), (2.6, 3.4, -60), (-11.5, 3.0, 80)):
+        piece(root, "Deco_Cart", (0.6, 0.5, 0.9), (x, 0.25, z), "#9AA3A8", rot_y=r)
     ubox("Deco_Checkout", (2.4, 0.9, 0.8), (-6.0, 0.45, 3.8), M("market_red", "#B23C32"), root)
     ubox("Deco_Checkout", (2.4, 0.9, 0.8), (6.0, 0.45, 3.8), M("market_red", "#B23C32"), root)
     export(root)
@@ -375,10 +443,12 @@ def school():
         window(root, "back", x, 1.5, 1.6, 1.2, W, D)
         window(root, "back", x, 4.4, 1.6, 1.2, W, D)
     ubox("Deco_Clock", (1.0, 1.0, 0.08), (0, 4.6, D / 2 + 0.05), M("trim_white", "#DDD6C6"), root)
-    desk = M("wood", "#8A6440")
-    for i in range(3):
-        for j in range(2):
-            ubox("Deco_Desk", (1.2, 0.75, 0.6), (-7.0 + i * 2.0, 0.4, -2.2 + j * 1.6), desk, root)
+    for x in (-2.0, 0.0, 2.0):
+        for z in (-2.9, -1.7):
+            piece(root, "Desk", (1.2, 0.75, 0.6), (x, 0.38, z), "#8A6440")
+            chair(root, x, z + 0.55)
+    piece(root, "TeacherDesk", (1.6, 0.8, 0.8), (-8.5, 0.4, -2.8), "#6E5038", solid=True)
+    piece(root, "Deco_Blackboard", (4.0, 1.4, 0.08), (0.0, 1.8, -4.33), "#2F4A3A")
     export(root)
 
 
@@ -395,6 +465,10 @@ def gym():
     window(root, "right", 0, 5.6, 2.2, 1.0, W, D)
     ubox("Deco_Floorlines", (W - 1.0, 0.02, 0.1), (0, 0.11, 0), M("trim_white", "#DDD6C6"), root, bevel=0)
     ubox("Deco_Hoop", (1.2, 0.9, 0.08), (0, 3.2, -D / 2 + 0.4), M("trim_white", "#DDD6C6"), root)
+    for x in (-4.5, -2.0, 2.0):
+        piece(root, "Deco_Mat", (2.0, 0.12, 1.0), (x, 0.17, -3.2), "#3F6A93")
+    piece(root, "VaultBox", (1.4, 1.1, 0.8), (5.0, 0.55, 3.0), "#B9925E", solid=True)
+    piece(root, "Bench", (3.0, 0.45, 0.4), (-3.5, 0.23, 3.6), "#8A6440", solid=True)
     export(root)
 
 
@@ -416,9 +490,38 @@ def villa(name, W, D):
     for s in (-1, 1):
         ubox("Pillar", (0.3, 2.9, 0.3), (s * 1.6, 1.45, D / 2 + 1.0), wall, root)
     ubox("Deco_Roof_Porch", (4.0, 0.2, 1.6), (0, 2.95, D / 2 + 0.7), dark, root)
+    hx, hz = W / 2, D / 2
+    piece(root, "Sofa", (2.2, 0.8, 0.9), (-hx + 1.8, 0.4, -hz + 0.75), "#5E4A6A", solid=True)
+    piece(root, "Bed", (2.0, 0.55, 1.5), (hx - 1.4, 0.33, -hz + 1.2), "#8C7B6A", solid=True)
+    piece(root, "Fireplace", (0.6, 1.2, 1.6), (-hx + 0.45, 0.6, 0.6), "#8B8378", solid=True)
+    piece(root, "Deco_Fire", (0.1, 0.4, 0.9), (-hx + 0.78, 0.35, 0.6), "#E07A30")
+    piece(root, "Table", (1.2, 0.75, 0.9), (hx - 1.5, 0.38, hz - 1.6), "#8A6440", solid=True)
     if W > 12:
-        # große Villa: Pool hinten links im Haus wäre falsch, also ein Wintergarten an der Seite
+        # Boss-Villa: Tresor und Barrikaden aus umgekippten Möbeln an den vorderen Ecken
         ubox("Deco_Glass", (0.06, 2.0, 3.0), (W / 2 + 0.04, 1.2, -1.5), M("Glass_light", "#8FA9B3"), root, bevel=0)
+        piece(root, "Safe", (0.8, 1.0, 0.8), (0.0, 0.5, -hz + 0.6), "#3A3D42", solid=True)
+        for x in (-hx + 1.6, hx - 1.6):
+            piece(root, "Barricade", (1.8, 1.0, 0.5), (x, 0.5, hz - 1.2), "#6E5038", solid=True, rot_y=15 if x < 0 else -15)
+    export(root)
+
+
+def water_tower():
+    lp.reset()
+    root = lp.empty("WaterTower")
+    steel = M("tower_steel", "#6E7378")
+    for x in (-2.2, 2.2):
+        for z in (-2.2, 2.2):
+            ubox("Leg", (0.35, 9.0, 0.35), (x, 4.5, z), steel, root)
+    for y in (3.0, 6.0):
+        ubox("Deco_Brace", (4.6, 0.15, 0.15), (0, y, -2.2), steel, root)
+        ubox("Deco_Brace", (4.6, 0.15, 0.15), (0, y, 2.2), steel, root)
+        ubox("Deco_Brace", (0.15, 0.15, 4.6), (-2.2, y, 0), steel, root)
+        ubox("Deco_Brace", (0.15, 0.15, 4.6), (2.2, y, 0), steel, root)
+    lp.cyl("Tank", 2.8, 4.0, U(0, 11.0, 0), M("tower_tank", "#8E9A8C"), verts=14, parent=root)
+    lp.cyl("Deco_Roof", 3.0, 1.4, U(0, 13.7, 0), M("tower_roof", "#55504A"), verts=14, r2=0.3, parent=root)
+    ubox("Deco_Band", (5.7, 0.3, 5.7), (0, 9.4, 0), M("rust", "#7A4A32"), root, bevel=0)
+    ubox("Ladder", (0.5, 9.0, 0.08), (0, 4.5, 2.45), steel, root, bevel=0)
+    col("Legs", (4.8, 9.0, 4.8), (0, 4.5, 0), root)
     export(root)
 
 
@@ -438,6 +541,7 @@ def build_all():
     gym()
     villa("Villa", 9.0, 8.0)
     villa("VillaLarge", 14.0, 10.0)
+    water_tower()
     lp.reset()
 
 
