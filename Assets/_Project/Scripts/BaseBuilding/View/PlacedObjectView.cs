@@ -112,6 +112,20 @@ namespace Dustline.BaseBuilding.View
                     part.gameObject.AddComponent<MeshCollider>().sharedMesh = meshFilter.sharedMesh;
             }
 
+            // The model is a pile of small parts: one mesh per look instead, so a building costs a handful of draw calls.
+            // Colliders and the interaction point stay on their parts. The tint (preview) works on the merged renderers.
+            Dustline.Hub.CampMerge.Merge(model.transform, model.transform, Dustline.Hub.CampMerge.Options.Object);
+            renderers.Clear();
+            colors.Clear();
+            foreach (MeshRenderer merged in model.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!merged.enabled)
+                    continue;
+                renderers.Add(merged);
+                Material shared = merged.sharedMaterial;
+                colors.Add(shared != null && shared.HasProperty(BaseColorId) ? shared.GetColor(BaseColorId) : Color.white);
+            }
+
             modelRenderers = renderers.ToArray();
             modelColors = colors.ToArray();
 

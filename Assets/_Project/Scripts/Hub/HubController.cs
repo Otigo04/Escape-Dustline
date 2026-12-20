@@ -87,7 +87,7 @@ namespace Dustline.Hub
             {
                 // the tutorial raid is always by day, whatever was picked before
                 Dustline.Raid.RaidTimeChoice.Current = Dustline.Raid.RaidTime.Day;
-                Dustline.UI.LoadingScreen.Load(Core.SceneNames.Raid);
+                Dustline.UI.LoadingScreen.Load(Core.SceneNames.RaidTutorial);
             }
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -236,6 +236,7 @@ namespace Dustline.Hub
             }
 
             HubInteractable.Attach(instance, structure.Place, interact);
+            CampMerge.Merge(instance.transform, instance.transform, CampMerge.Options.Object);
 
             foreach (HubLayout.Npc npc in HubLayout.Npcs)
             {
@@ -273,6 +274,9 @@ namespace Dustline.Hub
                 Fence(parent, new Vector3(x, 0f, d), 90f);
             for (float z = 1f; z < d; z += 2f)
                 Fence(parent, new Vector3(w, 0f, z), 0f);
+
+            // 32 fence pieces of 8 parts each become a few meshes (chunks along the fence)
+            CampMerge.Merge(parent, parent, CampMerge.Options.Scenery(16f));
         }
 
         // A few trees outside the fence, so the hub does not end in the void.

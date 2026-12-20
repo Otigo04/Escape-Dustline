@@ -160,7 +160,9 @@ namespace Dustline.BaseBuilding.View
             quad.transform.position = center;
             quad.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             quad.transform.localScale = new Vector3(width, depth, 1f);
-            quad.GetComponent<MeshRenderer>().sharedMaterial = material;
+            var renderer = quad.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // flat ground: nothing to cast
         }
 
         // One tile covers TileCells x TileCells cells (1 cell = 1 m). The earth textures are baked in the editor

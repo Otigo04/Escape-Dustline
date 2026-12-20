@@ -30,7 +30,7 @@ namespace Dustline.Hub
         Material particleMaterial, grassMaterial, stoneMaterial;
         Light fireLight;
         readonly List<Settler> settlers = new List<Settler>();
-        readonly List<(Transform t, Vector2Int cell)> clutter = new List<(Transform, Vector2Int)>();
+        CampClutter clutter;
         System.Random random = new System.Random(11);
 
         public void Init(BaseLayout baseLayout, GameObject characterModel, CosmeticCatalog catalog)
@@ -62,6 +62,7 @@ namespace Dustline.Hub
         {
             if (layout != null)
                 layout.Changed -= Refresh;
+            clutter?.Destroy();
             Destroy(particleMaterial);
             Destroy(grassMaterial);
             Destroy(stoneMaterial);
@@ -86,13 +87,7 @@ namespace Dustline.Hub
             foreach (PlacedObject placed in layout.Objects)
                 occupied.Add(layout.GetBounds(placed));
 
-            foreach (var (t, cell) in clutter)
-            {
-                bool free = true;
-                foreach (RectInt rect in occupied)
-                    free &= !rect.Contains(cell);
-                t.gameObject.SetActive(free);
-            }
+            clutter?.Apply(occupied);
 
             // nobody stays walled in: whoever stands where something was built moves to the fire
             foreach (Settler s in settlers)
@@ -159,24 +154,8 @@ namespace Dustline.Hub
 
             var parent = new GameObject("Clutter").transform;
             parent.SetParent(transform, false);
-            for (int i = 0; i < Tufts; i++)
-            {
-                float x = (float)random.NextDouble() * layout.Width;
-                float z = (float)random.NextDouble() * layout.Depth;
-                bool stone = i % 4 == 0;
-
-                var go = new GameObject(stone ? "Pebble" : "Tuft");
-                go.transform.SetParent(parent, false);
-                go.transform.position = new Vector3(x, stone ? 0.02f : 0f, z);
-                go.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
-                float s = 0.6f + (float)random.NextDouble() * 0.8f;
-                go.transform.localScale = stone ? new Vector3(0.3f, 0.14f, 0.24f) * s : Vector3.one * s;
-                go.AddComponent<MeshFilter>().sharedMesh = stone ? pebble : tuft;
-                var renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = stone ? stoneMaterial : grassMaterial;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                clutter.Add((go.transform, new Vector2Int((int)x, (int)z)));
-            }
+            // one mesh per map chunk and kind instead of one object per tuft (see CampClutter)
+            clutter = new CampClutter(parent, CampClutter.Scatter(Tufts, layout.Width, layout.Depth, random), tuft, pebble, grassMaterial, stoneMaterial);
         }
 
         // A few upright blades, seen from both sides.
@@ -285,7 +264,9 @@ namespace Dustline.Hub
                         s.Target = next;
                 }
 
-                s.Visual.Tick(Time.deltaTime, walking ? 0.35f : 0f, false, false);
+                // the walk animation costs real CPU (skinning graph): only what is on screen is animated
+                if (CampCulling.InView(s.Root.position))
+                    s.Visual.Tick(Time.deltaTime, walking ? 0.35f : 0f, false, false);
             }
         }
     }

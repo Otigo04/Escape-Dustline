@@ -23,6 +23,9 @@ namespace Dustline.CameraRig
         Material ghostTemplate;
         float nextRefresh;
         readonly List<Renderer> candidates = new List<Renderer>();
+        // merged camp meshes: the boxes of the parts that can block the view (see Dustline.Hub.MergedBoundsHint)
+        readonly Dictionary<Renderer, Bounds[]> partBounds = new Dictionary<Renderer, Bounds[]>();
+        readonly List<Bounds> boundsScratch = new List<Bounds>();
         readonly Dictionary<Renderer, Transform> groupOf = new Dictionary<Renderer, Transform>();
         readonly Dictionary<Transform, List<Renderer>> members = new Dictionary<Transform, List<Renderer>>();
         readonly Dictionary<Transform, Faded> faded = new Dictionary<Transform, Faded>();
@@ -198,6 +201,7 @@ namespace Dustline.CameraRig
         {
             nextRefresh = Time.time + RefreshSeconds;
             candidates.Clear();
+            partBounds.Clear();
             groupOf.Clear();
             members.Clear();
             foreach (MeshRenderer r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
@@ -208,10 +212,38 @@ namespace Dustline.CameraRig
                     continue;
 
                 Bounds b = r.bounds;
+                if (r.name.StartsWith("Floor") || r.name.StartsWith("Ground"))
+                    continue;
+                // a merged mesh keeps the boxes of its parts: only the parts that could hide the player count
+                if (r.TryGetComponent(out Dustline.Hub.MergedBoundsHint hint))
+                {
+                    boundsScratch.Clear();
+                    hint.WorldBounds(boundsScratch);
+                    bool marked = r.GetComponentInParent<FadeGroup>() != null;
+                    var blockers = new List<Bounds>();
+                    foreach (Bounds part in boundsScratch)
+                    {
+                        if (part.size.y < 0.35f && part.max.y < 1.2f)
+                            continue;
+                        if ((part.size.x > MaxBlockerSize || part.size.z > MaxBlockerSize) && !marked)
+                            continue;
+                        blockers.Add(part);
+                    }
+
+                    if (blockers.Count == 0)
+                        continue;
+                    partBounds[r] = blockers.ToArray();
+                    candidates.Add(r);
+                    Transform mergedGroup = GroupOf(r.transform);
+                    groupOf[r] = mergedGroup;
+                    if (!members.TryGetValue(mergedGroup, out List<Renderer> mergedList))
+                        members[mergedGroup] = mergedList = new List<Renderer>();
+                    mergedList.Add(r);
+                    continue;
+                }
+
                 // the ground and flat floor pieces never hide anything
                 if (b.size.y < 0.35f && b.max.y < 1.2f)
-                    continue;
-                if (r.name.StartsWith("Floor") || r.name.StartsWith("Ground"))
                     continue;
                 // the forest around the map stands behind the walls and never covers the player
                 if (r.name.StartsWith("Forest"))
@@ -253,7 +285,7 @@ namespace Dustline.CameraRig
             foreach (Renderer r in candidates)
             {
                 // a building the player stands in is handled by its cutaway alone
-                if (r != null && r.enabled && (Blocks(r.bounds, center, toCamera, right) || UnderRoof(r, target.position)) && (held.Count == 0 || !IsHeld(r)))
+                if (r != null && r.enabled && (BlocksView(r, center, toCamera, right) || UnderRoof(r, target.position)) && (held.Count == 0 || !IsHeld(r)))
                     blocking.Add(groupOf[r]);
             }
 
@@ -354,12 +386,33 @@ namespace Dustline.CameraRig
 
         // A roof always gives way while the player stands under it. The line to the camera can leave the house under the
         // eaves when the player is close to the wall on the camera side, and then the roof would stay.
-        static bool UnderRoof(Renderer r, Vector3 player)
+        bool UnderRoof(Renderer r, Vector3 player)
         {
             if (!IsRoof(r.name))
                 return false;
-            Bounds b = r.bounds;
-            return player.x >= b.min.x && player.x <= b.max.x && player.z >= b.min.z && player.z <= b.max.z && player.y < b.max.y;
+            if (partBounds.TryGetValue(r, out Bounds[] parts))
+            {
+                foreach (Bounds part in parts)
+                    if (UnderBounds(part, player))
+                        return true;
+                return false;
+            }
+
+            return UnderBounds(r.bounds, player);
+        }
+
+        static bool UnderBounds(Bounds b, Vector3 player) =>
+            player.x >= b.min.x && player.x <= b.max.x && player.z >= b.min.z && player.z <= b.max.z && player.y < b.max.y;
+
+        bool BlocksView(Renderer r, Vector3 center, Vector3 toCamera, Vector3 right)
+        {
+            if (!partBounds.TryGetValue(r, out Bounds[] parts))
+                return Blocks(r.bounds, center, toCamera, right);
+
+            foreach (Bounds part in parts)
+                if (Blocks(part, center, toCamera, right))
+                    return true;
+            return false;
         }
 
         // True if the line from the player towards the camera passes through the bounds (three lines side by side).

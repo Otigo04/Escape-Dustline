@@ -102,7 +102,9 @@ namespace Dustline.Hub
             }
 
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, yaw, 0f), 240f * Time.deltaTime);
-            visual.Tick(Time.deltaTime, 0f, false, false);
+            // breathing is only worth its CPU while the character is on screen
+            if (CampCulling.InView(transform.position))
+                visual.Tick(Time.deltaTime, 0f, false, false);
         }
     }
 }
