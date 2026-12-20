@@ -51,8 +51,8 @@ namespace Dustline.Raid
             -0.1f, 8f, 0f);
 
         public static readonly SkyState Night = Make(
-            new Color(0.50f, 0.55f, 0.95f), 0.45f, 40f, 0.6f,
-            new Color(0.13f, 0.15f, 0.29f), new Color(0.10f, 0.11f, 0.21f), new Color(0.05f, 0.05f, 0.09f),
+            new Color(0.50f, 0.55f, 0.95f), 0.22f, 40f, 0.6f,
+            new Color(0.065f, 0.075f, 0.145f), new Color(0.05f, 0.055f, 0.105f), new Color(0.025f, 0.025f, 0.045f),
             0.2f, -18f, 1f);
 
         public static readonly SkyState Dawn = Make(
