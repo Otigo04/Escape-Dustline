@@ -42,7 +42,7 @@ Der Vertical Slice hat den Raid, aber der Loot im Lager hat keinen Zweck. Ohne A
 | Drehung | 90-Grad-Schritte. Gebäude und Deko haben eine Grundfläche in Zellen (Breite x Tiefe). |
 | Gebäude | Weapon Forge 4x4, Armor Forge 4x4, Container 2x2, Storage 3x3. Je eines, nicht entfernbar. |
 | Deko | 1x1, 1x2, 2x2 Platzhalter (Kiste, Fass, Zaunstück, Lampe, Zelt). Besitzmenge, Platzieren zählt nur gegen den Besitz. Kosten in Coins, einzelne Stücke in Kristallen (Kosmetik). |
-| Upgrade | Kosten in Coins und Rohstoffen, Bauzeit je Level (Platzhalter: 1 min, 5 min, 30 min, 2 h, 8 h). Ein Upgrade pro Gebäude gleichzeitig. Insgesamt laufen höchstens so viele Upgrades parallel, wie Baumeister da sind (Start: 2, Orhan 2026-12-17). |
+| Upgrade | Kosten in Coins und Rohstoffen, Bauzeit je Level (Platzhalter: 1 min, 5 min, 30 min, 2 h, 8 h; Vorschlag mit Kosten, Level-Toren und Leveln 6 bis 10 als spätere Inhalte: `docs/analyse-progression.md`, Empfehlung F4). Ein Upgrade pro Gebäude gleichzeitig. Insgesamt laufen höchstens so viele Upgrades parallel, wie Baumeister da sind (Start: 2, Orhan 2026-12-17). |
 | Timer überspringen | Kristalle, grob proportional zur Restzeit. Der Preis ist ein Platzhalter. |
 | Startwerte | Coins 200, Kristalle 20. Platzhalter zum Testen. |
 | Item-Verkaufswert | Neues Feld `sellValue` in `ItemDefinition`, nach Seltenheit gestaffelt. |

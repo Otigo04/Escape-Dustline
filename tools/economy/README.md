@@ -20,7 +20,11 @@ node tools/economy/gen-md.js docs/wirtschaft-katalog.md
 node tools/economy/gen-icons.js "Icon Dump/Anforderungen/ICON-LISTE-WIRTSCHAFT.md"
 node tools/economy/build-artifact.js                # schreibt tools/economy/dustline-economy.html
 node tools/economy/gen-cs.js                        # schreibt Assets/_Project/Scripts/Economy/EconomyContent.cs (Spiel-Daten, dann Dustline > Build Economy Content)
+node tools/economy/sim/sim.js all --md tools/economy/sim/ergebnis.md   # Progressions-Simulation (180 Tage, 4 Spielertypen, Szenarien ist/plan/fix)
+node tools/economy/sim/sim.js fix --runs 100 --set xp.curve.c=14       # einzelnes Szenario, Werte aus sim/config.js überschreiben
 ```
+
+Die Simulation (`sim/`) liest die Loot-Werte aus `data.js`/`data2.js`, alle anderen Annahmen stehen in `sim/config.js` (jede Zahl mit Quelle: code, spec oder geschätzt). Auswertung und Empfehlungen: `docs/analyse-progression.md`.
 
 Das Artifact liegt unter https://claude.ai/artifact/8T2gK6o8G96d3trepNhLmN (privat, gehört Orhan). Neu veröffentlichen: in Claude Code die erzeugte HTML mit dem Artifact-Werkzeug und dieser URL hochladen (vorher lesen). Für die Render-Prüfung beim Bauen: `cd tools/economy && npm i jsdom@24` (nicht im Git).
 

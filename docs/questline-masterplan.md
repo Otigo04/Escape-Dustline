@@ -747,6 +747,8 @@ Werte in eckigen Klammern werden beim Ziehen gewürfelt und wachsen mit dem Rang
 
 **Regeln:** Neu würfeln kostet 10 % der Belohnung in Coins. Abbrechen kostet nichts (Rang gibt es nicht zu verlieren). Nach 7 Tagen in Folge gibt es eine **Treuekiste**: eine zufällige Wertsache (Common bis Rare). Der Tagesbonus mit 5 Kristallen am 7. Tag (`DailyBonus`) bleibt davon getrennt.
 
+**XP (2026-12-20, aus `docs/analyse-progression.md`):** Jeder Tagesauftrag gibt zusätzlich zu seiner Belohnung mindestens XP M (400). Wenn die 90 festen Quests durch sind (Simulation: Regelmäßig nach etwa 52 Tagen), tragen die Aufträge das Level-Tempo, sonst fällt es auf ein Drittel.
+
 ### 11.2 Wöchentliche Aufträge (je 2 Kristalle, höchstens 8 pro Woche)
 
 | ID | Name | Ziel | Belohnung |
@@ -756,6 +758,8 @@ Werte in eckigen Klammern werden beim Ziehen gewürfelt und wachsen mit dem Rang
 | `R-WEEK-03` | Bosshatz | 1 Boss besiegen | 600 Coins · 2 Kristalle |
 | `R-WEEK-04` | Überlebenskünstler | 5 Raids ohne Tod | 400 Coins · 2 Kristalle |
 | `R-WEEK-05` | Lieferkette | je 1 Tagesauftrag bei 4 Händlern | 200 Coins |
+
+Jeder Wochenauftrag gibt zusätzlich XP XL (2000) (aus `docs/analyse-progression.md`, Empfehlung F9).
 
 Die Dust Caravan hat ihr eigenes Kristall-Limit (40 pro Woche, Spec 11). Wöchentliche Aufträge zählen dazu nicht; zusammen bleibt die Menge klein genug, um die Kristall-Crates (25 bis 220) nicht zu entwerten.
 
