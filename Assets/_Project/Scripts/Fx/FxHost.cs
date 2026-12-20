@@ -6,12 +6,11 @@ using UnityEngine.Rendering;
 namespace Dustline.Fx
 {
     // The one object behind CombatFx (created on first use, survives scene changes). Owns the shared particle systems, the light
-    // pool, the audio sources, the damage numbers, the camera shake and the hit stop.
+    // pool, the damage numbers, the camera shake and the hit stop. Sound goes to Dustline.Audio (AudioService / Sfx).
     internal sealed class FxHost : MonoBehaviour
     {
         const int LightCount = 6;
         const int NumberCount = 14;
-        const int SourceCount = 10;
 
         static readonly Color PlayerHot = new Color(1f, 0.68f, 0.22f);
         static readonly Color EnemyHot = new Color(1f, 0.28f, 0.14f);
@@ -31,9 +30,6 @@ namespace Dustline.Fx
         int nextNumber;
         Font font;
 
-        AudioSource[] sources;
-        int nextSource;
-        readonly Dictionary<FxSynth.Sound, AudioClip> clips = new Dictionary<FxSynth.Sound, AudioClip>();
 
         class TelegraphState { public Transform muzzle; public float start, end; public Light light; }
         readonly List<TelegraphState> telegraphs = new List<TelegraphState>();
@@ -43,8 +39,6 @@ namespace Dustline.Fx
         float savedSize;
         bool applied;
 
-        Transform playerTransform;
-        float nextPlayerSearch;
 
         public static FxHost Create()
         {
@@ -73,17 +67,6 @@ namespace Dustline.Fx
                 l.shadows = LightShadows.None;
                 l.enabled = false;
                 lights[i].light = l;
-            }
-
-            sources = new AudioSource[SourceCount];
-            for (int i = 0; i < SourceCount; i++)
-            {
-                var go = new GameObject("FX Audio " + i);
-                go.transform.SetParent(transform, false);
-                AudioSource a = go.AddComponent<AudioSource>();
-                a.playOnAwake = false;
-                a.spatialBlend = 0f;
-                sources[i] = a;
             }
 
             RenderPipelineManager.beginCameraRendering += OnBeginCamera;
@@ -297,9 +280,7 @@ namespace Dustline.Fx
             }
 
             ShowLight(position + direction * 0.3f + Vector3.up * 0.2f, Color.Lerp(hot, Color.white, 0.25f), 11f * s, 7.5f, 0.08f);
-            // energy weapons sound higher, shotguns deeper
-            float voice = weapon.HasBeam ? 1.55f : weapon.Pellets > 1 ? 0.75f : 1f;
-            Play(MuzzleSound(team, weapon), position, player ? 0.9f : 0.75f, voice * Random.Range(0.93f, 1.07f) * (weapon.WeaponClass == WeaponClass.Rifle && weapon.FireInterval < 0.2f ? 0.88f : 1f));
+            Dustline.Audio.Sfx.Shot(weapon, team, position);
 
             if (player)
             {
@@ -307,17 +288,6 @@ namespace Dustline.Fx
                 Shake.AddKick(-direction * (0.05f + weapon.Damage * 0.0035f));
                 Shake.AddPunch(0.004f + weapon.Damage * 0.0002f);
             }
-        }
-
-        static FxSynth.Sound MuzzleSound(Team team, WeaponDefinition weapon)
-        {
-            if (team != Team.Player)
-                return FxSynth.Sound.ShotEnemy;
-            if (weapon.FireInterval < 0.2f)
-                return FxSynth.Sound.ShotSmg;
-            if (weapon.WeaponClass == WeaponClass.Rifle)
-                return FxSynth.Sound.ShotRifle;
-            return weapon.Damage >= 20f ? FxSynth.Sound.ShotRevolver : FxSynth.Sound.ShotPistol;
         }
 
         // ---------- Impacts ----------
@@ -370,7 +340,7 @@ namespace Dustline.Fx
                 Emit(scorch, new Vector3(point.x, 0.04f, point.z), Vector3.zero, Random.Range(0.35f, 0.55f), new Color(0.05f, 0.04f, 0.03f, 0.55f), 14f, Random.Range(0f, 360f));
 
             ShowLight(pos + normal * 0.2f, hot, 2.8f, 3.5f, 0.06f);
-            Play(FxSynth.Sound.ImpactWorld, pos, 0.5f, Random.Range(0.85f, 1.2f));
+            Dustline.Audio.Sfx.WorldImpact(point, normal);
         }
 
         void BodyImpact(Vector3 point, Vector3 bulletDirection, Color hot, Health target)
@@ -413,7 +383,7 @@ namespace Dustline.Fx
                 return;
             }
 
-            Play(FxSynth.Sound.ImpactBody, point, 0.8f, Random.Range(0.9f, 1.15f));
+            Dustline.Audio.Sfx.BodyHit(point, target.Team);
             Shake.AddTrauma(killed ? 0.34f : Mathf.Clamp(0.09f + damage * 0.003f, 0f, 0.22f));
             Shake.AddPunch(killed ? 0.03f : 0.006f);
             RequestHitStop(killed ? 0.085f : 0.035f);
@@ -486,7 +456,7 @@ namespace Dustline.Fx
                 }
             }
 
-            Play(FxSynth.Sound.Whoosh, position, 0.55f, Random.Range(0.95f, 1.1f));
+            Dustline.Audio.Sfx.Dodge(position);
             Shake.AddKick(direction * 0.06f);
         }
 
@@ -665,7 +635,7 @@ namespace Dustline.Fx
             }
 
             ShowLight(position + Vector3.up * 0.6f, new Color(1f, 0.65f, 0.3f), radius * 3.5f, 12f, 0.28f);
-            Play(FxSynth.Sound.Explosion, position, 1f, Random.Range(0.9f, 1.05f));
+            Dustline.Audio.Sfx.Explosion(position);
             Shake.AddTrauma(0.55f);
         }
 
@@ -801,6 +771,7 @@ namespace Dustline.Fx
 
         public void AttachTracer(Projectile projectile, Team team, float damage, float speed, Vector3 direction, Color? beam = null)
         {
+            Dustline.Audio.Sfx.TrackBullet(projectile, team);
             if (assets == null)
                 return;
 
@@ -916,45 +887,8 @@ namespace Dustline.Fx
             }
         }
 
-        void Play(FxSynth.Sound sound, Vector3 position, float volume, float pitch)
-        {
-            if (!clips.TryGetValue(sound, out AudioClip clip))
-            {
-                clip = FxSynth.Create(sound);
-                clips[sound] = clip;
-            }
-
-            // far away shots are quieter
-            if (Time.time >= nextPlayerSearch)
-            {
-                nextPlayerSearch = Time.time + 0.5f;
-                playerTransform = null;
-                IReadOnlyList<Health> all = Health.Active;
-                for (int i = 0; i < all.Count; i++)
-                {
-                    if (all[i].Team == Team.Player && !all[i].IsDead)
-                    {
-                        playerTransform = all[i].transform;
-                        break;
-                    }
-                }
-            }
-
-            if (playerTransform != null)
-            {
-                float distance = Vector3.Distance(position, playerTransform.position);
-                volume *= Mathf.Clamp01(1.25f - distance / 28f);
-            }
-
-            if (volume <= 0.02f)
-                return;
-
-            AudioSource source = sources[nextSource];
-            nextSource = (nextSource + 1) % SourceCount;
-            source.pitch = pitch;
-            source.volume = Mathf.Clamp01(volume);
-            source.PlayOneShot(clip);
-        }
+        // the old synth names, now played from the recorded set (Dustline.Audio)
+        static void Play(FxSynth.Sound sound, Vector3 position, float volume, float pitch) => Dustline.Audio.Sfx.Legacy(sound, position, volume, pitch);
 
         // ---------- Camera ----------
 

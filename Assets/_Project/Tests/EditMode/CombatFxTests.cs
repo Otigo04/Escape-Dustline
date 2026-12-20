@@ -103,23 +103,5 @@ namespace Dustline.Tests
             Assert.AreEqual(1.6f, Dustline.Fx.CombatFx.Strength(500f), 0.0001f);
             Assert.Greater(Dustline.Fx.CombatFx.Strength(48f), Dustline.Fx.CombatFx.Strength(10f));
         }
-
-        [Test]
-        public void Synth_MakesNonSilentClipsOfTheRightLength()
-        {
-            foreach (FxSynth.Sound sound in System.Enum.GetValues(typeof(FxSynth.Sound)))
-            {
-                AudioClip clip = FxSynth.Create(sound);
-                Assert.Greater(clip.length, 0.05f, sound.ToString());
-                var data = new float[clip.samples];
-                clip.GetData(data, 0);
-                float peak = 0f;
-                foreach (float f in data)
-                    peak = Mathf.Max(peak, Mathf.Abs(f));
-                Assert.Greater(peak, 0.05f, sound + " is silent");
-                Assert.LessOrEqual(peak, 1f, sound + " clips");
-                Object.DestroyImmediate(clip);
-            }
-        }
     }
 }

@@ -49,6 +49,7 @@ namespace Dustline.Profile
                 return;
 
             AudioListener.volume = Mathf.Clamp01(settings.masterVolume);
+            Dustline.Audio.AudioService.SetSfxVolume(settings.sfxVolume);
             Application.targetFrameRate = settings.targetFps;
 
             int levels = QualitySettings.names.Length;

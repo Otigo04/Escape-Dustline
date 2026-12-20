@@ -247,7 +247,7 @@ namespace Dustline.Player
             float multiplier = state != null ? state.ReloadTimeMultiplier : 1f;
             reloadStart = Time.time;
             reloadEnd = Time.time + (Dustline.Cheats.CheatFlags.NoReload ? 0f : weapon.ReloadSeconds * multiplier);
-            CombatFx.PlaySound(FxSynth.Sound.Reload, transform.position, 0.8f);
+            Dustline.Audio.Sfx.Reload(weapon, reloadEnd - reloadStart, transform);
             return true;
         }
 
@@ -289,6 +289,7 @@ namespace Dustline.Player
         {
             ItemStack rounds = Unload();
             weapon = next;
+            Dustline.Audio.Sfx.WeaponSwap(transform.position);
             loadedAmmo = null;
             firstLoadDone = false;
             nextFireTime = 0f;
@@ -377,7 +378,7 @@ namespace Dustline.Player
             if (!Dustline.Cheats.CheatFlags.InfiniteGrenades)
                 inventory.Inventory.TakeFrom(entry, 1);
             nextThrowTime = Time.time + GrenadeCooldown;
-            CombatFx.PlaySound(FxSynth.Sound.Whoosh, transform.position, 0.6f);
+            Dustline.Audio.Sfx.GrenadeThrow(transform.position);
 
             if (state != null)
             {

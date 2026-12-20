@@ -9,7 +9,7 @@ namespace Dustline.Profile
     {
         public float masterVolume = 1f;
         public float musicVolume = 0.7f;
-        public float sfxVolume = 1f;
+        public float sfxVolume = 0.7f;
         public bool vibration = true;
 
         // 0 = Low, 1 = Medium, 2 = High.
