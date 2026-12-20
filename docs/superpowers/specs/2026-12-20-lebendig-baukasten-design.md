@@ -38,7 +38,7 @@ Der bisherige Zustand "engaged" bleibt der Kampfzustand und ersetzt nichts, er w
 Billige Bausteine ohne eigene Shader, alle mit Distanz-Culling:
 
 - `AmbientSway`: Transform-Pendeln für Äste, Schilder, Ketten, Wäsche.
-- `LightFlicker`: flackernde Lampen, Feuerlicht.
+- `LightFlicker`: lässt die Intensität von Lampen und Feuerlicht flackern. Ob ein Licht an ist (Laternen, Feuertonnen nachts), entscheidet nicht dieser Baustein, das kommt aus Tag-Nacht Teil 2.
 - Partikel: Rauch, Dampf, Funken, Staub (vorhandene Rauch-Prefabs wiederverwenden).
 - Kleintiere (Vögel, Ratten) mit Fluchtverhalten, wenn der Spieler nah kommt.
 
@@ -49,8 +49,9 @@ Event-Tabelle pro Map, seed-basierter Zufall, pro Raid ein Seed.
 - **Airdrop:** Fackel plus umkämpfte Kiste. Zieht Trupps an.
 - **Alarm:** eine Sirene (nur sichtbar, Licht und Rauch) zieht Trupps zu einem Ort.
 - **Konvoi:** ein Fahrzeug fährt eine Route ab, Gegner begleiten es.
-- **Wetterumschwung:** Staubsturm über URP-Nebel (Sicht sinkt).
-- **Lichtverlauf (optional):** sanfter Farb- und Winkelwechsel des Lichts über die Raid-Dauer, kein Tag-Nacht-Wechsel.
+- **Wetterumschwung:** Staubsturm über URP-Nebel (Sicht sinkt). Schreibt nur in die Nebel-Einstellungen, nie in Sonne, Ambient oder "Scene Look Volume" (die gehören `DayNightCycle`).
+
+**Tageszeit ist nicht Teil dieses Specs.** Uhr, Sonne/Mond, Ambient und Nachtlook kommen aus dem Tag-Nacht-Zyklus (`2026-12-20-day-night-cycle-design.md`, Teile 1 bis 3: Zyklus und Optik, Licht, Nacht-Balance). Der Baukasten wartet nicht darauf und überschreibt nichts davon. Events laufen in echten Sekunden, nicht in Spielstunden (1 Min real = 30 Min Spiel). Ein Haken `TimeOfDay.IsNight` für nachtabhängige Events oder Routinen ist erst nach Tag-Nacht Teil 3 sinnvoll.
 
 Regeln: kein Event in den ersten 30 s, nie näher als 25 m am Spieler, höchstens ein Event gleichzeitig.
 
@@ -63,7 +64,7 @@ Mini-Szenen als Daten im Layout: Camp, Hinterhalt, Barrikade, Leiche mit Notiz. 
 1. Gegnerleben in Tungelheim Suburbs (NavMesh und Greybox stehen schon).
 2. Umwelt-Bausteine, zuerst Tungelheim Suburbs, dann Valeria Village.
 3. Geschichten für Valeria Village und Tungelheim Suburbs.
-4. `RaidDirector`: zuerst Airdrop und Alarm, danach Wetter und Lichtverlauf.
+4. `RaidDirector`: zuerst Airdrop und Alarm, danach Wetter. Das Wetter erst, wenn Tag-Nacht Teil 1 steht, damit klar ist, welche Render-Einstellungen wem gehören.
 5. Tungelheim Industrial Zone (eigenes Spec).
 
 ## Handy-Budget (Richtwerte, Gerätetest steht aus)
@@ -82,11 +83,13 @@ Mini-Szenen als Daten im Layout: Camp, Hinterhalt, Barrikade, Leiche mit Notiz. 
 
 ## Nicht in diesem Umfang
 
-Neue Soundeffekte, Obergeschosse, Zerstörbares, echter Tag-Nacht-Wechsel, weitere Maps.
+Neue Soundeffekte, Obergeschosse, Zerstörbares, weitere Maps. Tag-Nacht-Wechsel, Taschenlampe, Laternen nachts und Nacht-Balance (eigener Spec, eigene Teile).
 
 ## Risiken
 
 - Alarm und Suche können in Innenräumen hängen bleiben: zuerst in den Suburbs testen.
 - Zu viele aktive Trupps: Balance und Handy-Last hängen zusammen.
 - Zufalls-Events können einen Raid unfair machen: Seed, Mindestabstand, Sperrzeit am Anfang.
+- Wetter und Tag-Nacht schreiben beide in die Render-Einstellungen. Aufteilung: Wetter nur Nebel, Tag-Nacht Licht, Ambient und Volume. Vor dem Bau des Wetters mit Tag-Nacht Teil 1 abgleichen, sonst überschreiben sie sich jeden Frame.
+- Mit Nacht kommen mehr Lichtquellen (Teil 2 des Tag-Nacht-Specs). Handy-Budget für Lichter und Partikel gemeinsam prüfen, nicht getrennt.
 - **Abstimmung:** Schicht 1 ändert `RangedEnemy.cs` und `SuburbsLayout.cs`. Start erst, wenn die Arbeit an den Suburbs abgeschlossen ist und Orhan freigibt.

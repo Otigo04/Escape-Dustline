@@ -1181,6 +1181,7 @@ Open `Raid_Industrial.unity`, enter Play Mode, and walk (or let Orhan walk) from
 - Where enemies get stuck (door gaps of 4 m and 2.4 m, corners of tanks and wagons) and whether the Warlord (scaled 1.45x) fits through the hall doors.
 - Whether the camera sees enough around the tall blockers (cooling towers 14 m, tanks 8 m): can the player be shot from outside the picture? Does `OcclusionFader` hide what it should?
 - Whether 11 squads on 220 x 220 m feel empty or crowded, and whether the foundry wall gate makes the boss area feel like a place of its own.
+- Day and night: the day-night cycle (`docs/superpowers/specs/2026-12-20-day-night-cycle-design.md`) starts by itself in every scene with a `RaidManager`. If it is already in the project, set the hour with the "Hour" field of `CheatMode` to 13:00, 19:30, 23:00 and 05:30 and check that the sun moves, the map stays readable and nothing from the builder fights the light. If it is not in the project yet, skip this and note it in the handoff.
 - Take screenshots of start, rail yard, factory hall, foundry hall and each extraction.
 
 - [ ] **Step 2: Adjust the layout if needed**

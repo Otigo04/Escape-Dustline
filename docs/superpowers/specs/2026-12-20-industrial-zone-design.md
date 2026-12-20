@@ -72,7 +72,13 @@ Dritte und schwerste Raid-Map (GDD: 8 Zonen, 9 bis 12 Gegnertrupps, 7 bis 8 Min.
 
 ## Nicht in diesem Umfang
 
-Obergeschosse, Zerstörbares, Tag-Nacht-Wechsel, neue Soundeffekte, Android-Build, weitere Maps.
+Obergeschosse, Zerstörbares, neue Soundeffekte, Android-Build, weitere Maps.
+
+## Tag und Nacht
+
+Der Tag-Nacht-Zyklus (`2026-12-20-day-night-cycle-design.md`) nennt als Geltungsbereich Valeria Village und Tungelheim Suburbs. Er legt sich aber selbst in jeder Szene an, in der ein `RaidManager` existiert, und `Raid_Industrial.unity` ist eine Kopie von `Raid.unity` und hat damit die "Directional Light" und einen `RaidManager`. Das "Scene Look Volume" steht nicht in der Szene, `SceneLook` legt es zur Laufzeit an. Die Tungelheim Industrial Zone bekommt den Zyklus also ohne eigene Arbeit mit, solange der Builder die Sonne und den `RaidManager` nicht löscht. Das wird beim Ablaufen der Greybox bei vier Uhrzeiten geprüft.
+
+Ein Raid dauert hier 7 bis 8 Minuten, das sind bei 1 Min real = 30 Min Spiel etwa 3,5 bis 4 Spielstunden. Wer "Night" (22:00) wählt, bleibt also die ganze Zeit in der Nacht, wer "Day" (13:00) kommt höchstens in den frühen Abend. Licht aus Hallen, Ofen und Sirene (Eigenleben) ist erst mit Tag-Nacht Teil 2 sinnvoll sichtbar.
 
 ## Risiken
 
