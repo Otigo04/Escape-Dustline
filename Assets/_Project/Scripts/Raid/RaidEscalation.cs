@@ -1,0 +1,277 @@
+using System.Collections.Generic;
+using Dustline.Enemies;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+
+namespace Dustline.Raid
+{
+    // Drives the raid clock (RaidClock) of a raid map: puts up short banners, sends reinforcements in from the edge of the
+    // map that look for the player, alerts the patrols near the player, and opens every exit when the storm comes.
+    // Creates itself in raid scenes whose map has a clock (RaidMaps), never in the tutorial or the cheat arena.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public sealed class RaidEscalation : MonoBehaviour
+    {
+        const float SpawnMinDistance = 22f;
+        const float HuntEvery = 3f;
+        const float AlertRadius = 40f;
+        const float Spread = 1.6f;
+
+        static RaidEscalation current;
+
+        public static RaidEscalation Current => current;
+        // Seconds since the raid started, for timed exits. Without a clock: the time since the scene loaded.
+        public static float Elapsed => current != null ? current.clock.Elapsed : Time.timeSinceLevelLoad;
+        public static bool ExitsForced => current != null && current.clock.ExitsForced;
+        // a short line for the HUD (RaidClockView): banner text
+        public static event System.Action<string> Banner;
+
+        RaidClock clock;
+        RaidMap map;
+        System.Random random;
+        readonly List<RangedEnemy> reinforcements = new List<RangedEnemy>();
+        float nextHunt;
+
+        public RaidClock Clock => clock;
+        public int AliveReinforcements => reinforcements.Count;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Hook()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            Create(SceneManager.GetActiveScene());
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            current = null;
+            Banner = null;
+        }
+
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Create(scene);
+
+        static void Create(Scene scene)
+        {
+            RaidMap raidMap = RaidMaps.ForScene(scene.name);
+            if (raidMap == null || raidMap.Clock == null || Cheats.ArenaSession.Active)
+                return;
+            if (FindAnyObjectByType<RaidManager>() == null || FindAnyObjectByType<RaidEscalation>() != null)
+                return;
+
+            var go = new GameObject("Raid Escalation");
+            SceneManager.MoveGameObjectToScene(go, scene);
+            go.AddComponent<RaidEscalation>().Init(raidMap);
+        }
+
+        public void Init(RaidMap raidMap)
+        {
+            map = raidMap;
+            clock = new RaidClock(raidMap.Clock);
+            random = new System.Random();
+            current = this;
+            if (raidMap.Id == "valeria")
+                AssignValeriaTiers(random);
+        }
+
+        // Veterans and champions in Valeria: none by the road, a few at the guard post, the Warlord's guard at least
+        // Veteran (SquadTiers, like Suburbs). Each squad's zone comes from the layout entry nearest to its brain.
+        static void AssignValeriaTiers(System.Random random)
+        {
+            foreach (SquadBrain brain in FindObjectsByType<SquadBrain>())
+            {
+                ValeriaLayout.Squad squad = ValeriaLayout.Nearest(brain.transform.position);
+                if (squad != null)
+                    SquadTiers.AssignSquad(brain, ValeriaLayout.Difficulty(squad.Zone), squad.Boss, random);
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (current == this)
+                current = null;
+        }
+
+        void Update()
+        {
+            RaidManager manager = RaidManager.Instance;
+            if (clock == null || manager == null || manager.State != RaidState.Running)
+                return;
+            // the guided first raid has no clock
+            if (manager.TutorialRun)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            foreach (RaidClockEvent e in clock.Advance(Time.deltaTime))
+                Handle(e, manager);
+
+            reinforcements.RemoveAll(r => r == null || r.Health == null || r.Health.IsDead);
+            if (Time.time >= nextHunt)
+            {
+                nextHunt = Time.time + HuntEvery;
+                Hunt(manager);
+            }
+        }
+
+        void Handle(RaidClockEvent e, RaidManager manager)
+        {
+            switch (e.Kind)
+            {
+                case RaidClockEventKind.Warning:
+                    Say($"Dust storm in {ExitRules.Clock(clock.Remaining)}. Head for an exit");
+                    break;
+                case RaidClockEventKind.Phase when e.Phase == RaidPhase.Reinforcements:
+                    Say("They heard you. Reinforcements incoming");
+                    break;
+                case RaidClockEventKind.Phase when e.Phase == RaidPhase.LastCall:
+                    Say("The storm is closing in. Every exit is open, get out!");
+                    break;
+                case RaidClockEventKind.Phase when e.Phase == RaidPhase.Overtime:
+                    Say("The storm is here. They are hunting you");
+                    break;
+                case RaidClockEventKind.Wave:
+                    int count = clock.Allowed(e.Count, reinforcements.Count);
+                    if (count > 0 && SpawnWave(manager, count, e.Phase == RaidPhase.Overtime) > 0 && e.Phase == RaidPhase.Reinforcements && clock.Elapsed > clock.ReinforceTime + 1f)
+                        Say("More of them are coming");
+                    AlertNearby(manager);
+                    break;
+            }
+        }
+
+        static void Say(string text) => Banner?.Invoke(text);
+
+        int SpawnWave(RaidManager manager, int count, bool overtime)
+        {
+            if (manager.Player == null || !TryPickSpot(manager.Player.transform.position, out Vector3 at))
+                return 0;
+
+            var spawned = new List<RangedEnemy>();
+            Vector3 toPlayer = manager.Player.transform.position - at;
+            toPlayer.y = 0f;
+            Quaternion look = toPlayer.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toPlayer.normalized) : Quaternion.identity;
+            Vector3 side = look * Vector3.right;
+            float difficulty = ReinforcementDifficulty(map, clock.Elapsed / 60f, overtime);
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 point = at + side * ((i - (count - 1) * 0.5f) * Spread);
+                if (NavMesh.SamplePosition(point, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+                    point = hit.position;
+
+                (string prefab, EnemyTier tier) = PickReinforcement(difficulty, random);
+                RangedEnemy enemy = EnemyRoster.Spawn(prefab, tier, point, look);
+                if (enemy == null)
+                {
+                    // without the roster asset: a copy of a living raider of the map
+                    GameObject copy = FallbackEnemy();
+                    if (copy == null)
+                        break;
+                    GameObject go = Instantiate(copy, point, look);
+                    go.SetActive(true);
+                    if (!go.TryGetComponent(out enemy))
+                        continue;
+                    manager.Register(enemy);
+                }
+
+                enemy.name = prefab + " (Reinforcement)";
+                spawned.Add(enemy);
+            }
+
+            if (spawned.Count > 0)
+            {
+                var brain = new GameObject("Squad (Reinforcements)").AddComponent<SquadBrain>();
+                brain.transform.position = at;
+                brain.Setup(SquadRoutine.Guard, null, spawned.ToArray());
+                reinforcements.AddRange(spawned);
+            }
+
+            return spawned.Count;
+        }
+
+        // How hard the reinforcements are: the map's base, harder the longer the raid runs (EnemyTiers.Escalation), harder
+        // still in the storm.
+        public static float ReinforcementDifficulty(RaidMap map, float minutes, bool overtime) =>
+            Mathf.Clamp01(map.ReinforcementDifficulty + EnemyTiers.Escalation(minutes) + (overtime ? 0.2f : 0f));
+
+        // A type and tier from the roster. Never a scavenger: the prefab has no look of its own (it would be a capsule).
+        public static (string prefab, EnemyTier tier) PickReinforcement(float difficulty, System.Random random)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                var pick = EnemyRoster.Pick(difficulty, random);
+                if (pick.prefab != EnemyRoster.Scavenger)
+                    return pick;
+            }
+
+            return (EnemyRoster.Raider, EnemyTiers.Roll(difficulty, random));
+        }
+
+        // A spot at the map edge out of the player's sight, as close to the player as allowed, so they arrive soon.
+        bool TryPickSpot(Vector3 player, out Vector3 spot)
+        {
+            spot = default;
+            float best = float.MaxValue;
+            bool found = false;
+            Camera camera = Camera.main;
+            foreach (Vector2 xz in map.ReinforcementSpots)
+            {
+                var point = new Vector3(xz.x, 0f, xz.y);
+                if (!NavMesh.SamplePosition(point, out NavMeshHit hit, 8f, NavMesh.AllAreas))
+                    continue;
+                float distance = Vector3.Distance(hit.position, player);
+                if (distance < SpawnMinDistance || (camera != null && RangedEnemy.IsOnScreen(camera, hit.position + Vector3.up, 0.05f)))
+                    continue;
+                if (distance < best)
+                {
+                    best = distance;
+                    spot = hit.position;
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        // When the data list has nothing that exists: a copy of a living raider of the map.
+        static GameObject FallbackEnemy()
+        {
+            foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
+                if (enemy.Definition != null && enemy.Definition.Rank == EnemyRank.Raider && enemy.Health != null && !enemy.Health.IsDead)
+                    return enemy.gameObject;
+            return null;
+        }
+
+        // The patrols and guards close to the player go and look where the player is. Bosses stay home.
+        static void AlertNearby(RaidManager manager)
+        {
+            if (manager.Player == null)
+                return;
+            Vector3 player = manager.Player.transform.position;
+            foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
+            {
+                if (enemy.Mind == null || enemy.Health == null || enemy.Health.IsDead || enemy.Mind.State != MindState.Routine)
+                    continue;
+                if (enemy.Definition != null && enemy.Definition.Rank == EnemyRank.Boss)
+                    continue;
+                if (Vector3.Distance(enemy.transform.position, player) <= AlertRadius)
+                    enemy.Mind.Alarm(player);
+            }
+        }
+
+        // Reinforcements keep coming towards the player until they find the player.
+        void Hunt(RaidManager manager)
+        {
+            if (manager.Player == null)
+                return;
+            Vector3 player = manager.Player.transform.position;
+            foreach (RangedEnemy enemy in reinforcements)
+                if (enemy.Mind != null && enemy.Mind.State != MindState.Engaged)
+                    enemy.Mind.Alarm(player);
+            // in the storm everybody hunts
+            if (clock.Phase == RaidPhase.Overtime)
+                AlertNearby(manager);
+        }
+    }
+}

@@ -6,7 +6,8 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // The raid minimap (UI Toolkit, styles in code): a small player-centered window at the top right and, on a tap,
-    // the whole map large in the middle. Shows the player, where he looks and the exits, never enemies or loot.
+    // the whole map large in the middle. Shows the player, where he looks, the exits (grey while closed) and where the
+    // bosses live (a red skull at their home while they are alive, MapBosses); never other enemies or loot.
     // The picture is baked in the editor (Dustline > Bake Minimaps), so the map costs no extra camera at runtime.
     public class MinimapView
     {
@@ -23,6 +24,8 @@ namespace Dustline.UI
         static readonly Color ExitColor = new Color(0.35f, 0.95f, 0.45f);
         static readonly Color LockedColor = new Color(0.55f, 0.57f, 0.62f);
         static readonly Color PlayerColor = new Color(1f, 0.85f, 0.25f);
+        static readonly Color BossColor = new Color(0.92f, 0.2f, 0.16f);
+        const float Skull = 26f;
 
         readonly MinimapData data;
         readonly Transform player;
@@ -30,6 +33,11 @@ namespace Dustline.UI
         readonly VisualElement small, smallMap, smallArrow, big, bigArrow;
         readonly List<VisualElement> smallDots = new List<VisualElement>();
         readonly List<VisualElement> bigDots = new List<VisualElement>();
+        readonly List<Label> bigLabels = new List<Label>();
+        readonly List<Vector3> bossHomes = new List<Vector3>();
+        readonly List<Dustline.Combat.Health> bossHealth = new List<Dustline.Combat.Health>();
+        readonly List<VisualElement> smallBosses = new List<VisualElement>();
+        readonly List<VisualElement> bigBosses = new List<VisualElement>();
         readonly float smallMapPx;
 
         public VisualElement Root => small;
@@ -41,14 +49,15 @@ namespace Dustline.UI
             MinimapData data = MinimapData.Load(sceneName);
             if (data == null || data.Map == null || player == null)
                 return null;
-            return new MinimapView(parent, data, player, zones);
+            return new MinimapView(parent, data, player, zones, sceneName);
         }
 
-        MinimapView(VisualElement parent, MinimapData data, Transform player, ExtractionZone[] zones)
+        MinimapView(VisualElement parent, MinimapData data, Transform player, ExtractionZone[] zones, string sceneName)
         {
             this.data = data;
             this.player = player;
             this.zones = zones ?? new ExtractionZone[0];
+            FindBosses(sceneName);
             // a small map fits the window whole
             smallMapPx = SmallInner * data.Size / Mathf.Min(SmallMeters, data.Size);
 
@@ -68,6 +77,8 @@ namespace Dustline.UI
             small.Add(smallMap);
             foreach (ExtractionZone _ in this.zones)
                 smallDots.Add(AddDot(small));
+            foreach (Vector3 _ in bossHomes)
+                smallBosses.Add(AddSkull(small));
             smallArrow = new Arrow(PlayerColor);
             Center(smallArrow, 30f, SmallInner * 0.5f, SmallInner * 0.5f);
             small.Add(smallArrow);
@@ -101,7 +112,11 @@ namespace Dustline.UI
                 label.style.whiteSpace = WhiteSpace.NoWrap;
                 dot.Add(label);
                 bigDots.Add(dot);
+                bigLabels.Add(label);
             }
+
+            foreach (Vector3 _ in bossHomes)
+                bigBosses.Add(AddSkull(big));
 
             bigArrow = new Arrow(PlayerColor);
             Center(bigArrow, 34f, 0f, 0f);
@@ -159,8 +174,22 @@ namespace Dustline.UI
                 var offset = new Vector2((z.x - p.x) * smallMapPx, -(z.y - p.y) * smallMapPx);
                 offset = MinimapMath.ClampToSquare(offset, half - Dot * 0.5f - 2f, out bool clamped);
                 dot.style.translate = new Translate(half + offset.x - Dot * 0.5f, half + offset.y - Dot * 0.5f);
-                dot.style.backgroundColor = zone.Locked ? LockedColor : ExitColor;
+                dot.style.backgroundColor = zone.IsOpen ? ExitColor : LockedColor;
                 dot.style.opacity = clamped ? 0.75f : 1f;
+            }
+
+            for (int i = 0; i < bossHomes.Count; i++)
+            {
+                VisualElement skull = smallBosses[i];
+                bool alive = bossHealth[i] != null && !bossHealth[i].IsDead;
+                skull.style.display = alive ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!alive)
+                    continue;
+                Vector2 b = MinimapMath.WorldToMap(bossHomes[i], data.Center, data.Size, data.Yaw);
+                var offset = new Vector2((b.x - p.x) * smallMapPx, -(b.y - p.y) * smallMapPx);
+                offset = MinimapMath.ClampToSquare(offset, half - Skull * 0.5f - 2f, out bool clamped);
+                skull.style.translate = new Translate(half + offset.x - Skull * 0.5f, half + offset.y - Skull * 0.5f);
+                skull.style.opacity = clamped ? 0.75f : 1f;
             }
 
             if (BigOpen)
@@ -168,8 +197,16 @@ namespace Dustline.UI
                 bigArrow.style.translate = new Translate(p.x * BigInner, (1f - p.y) * BigInner);
                 bigArrow.style.rotate = new Rotate(heading);
                 for (int i = 0; i < zones.Length; i++)
-                    if (zones[i] != null)
-                        bigDots[i].style.backgroundColor = zones[i].Locked ? LockedColor : ExitColor;
+                {
+                    if (zones[i] == null)
+                        continue;
+                    bigDots[i].style.backgroundColor = zones[i].IsOpen ? ExitColor : LockedColor;
+                    string status = zones[i].Status;
+                    bigLabels[i].text = string.IsNullOrEmpty(status) ? ExitName(zones[i]) : $"{ExitName(zones[i])} ({status})";
+                }
+
+                for (int i = 0; i < bossHomes.Count; i++)
+                    bigBosses[i].style.display = bossHealth[i] != null && !bossHealth[i].IsDead ? DisplayStyle.Flex : DisplayStyle.None;
             }
         }
 
@@ -182,10 +219,53 @@ namespace Dustline.UI
                 Vector2 z = MinimapMath.WorldToMap(zones[i].transform.position, data.Center, data.Size, data.Yaw);
                 bigDots[i].style.translate = new Translate(z.x * BigInner - Dot * 0.5f, (1f - z.y) * BigInner - Dot * 0.5f);
             }
+
+            for (int i = 0; i < bossHomes.Count; i++)
+            {
+                Vector2 b = MinimapMath.WorldToMap(bossHomes[i], data.Center, data.Size, data.Yaw);
+                bigBosses[i].style.translate = new Translate(b.x * BigInner - Skull * 0.5f, (1f - b.y) * BigInner - Skull * 0.5f);
+            }
+        }
+
+        // The homes from the layout, each with the boss standing there at the start. A home without its boss shows nothing.
+        void FindBosses(string sceneName)
+        {
+            var bosses = new List<Dustline.Enemies.RangedEnemy>();
+            foreach (var enemy in Object.FindObjectsByType<Dustline.Enemies.RangedEnemy>())
+                if (enemy.Definition != null && enemy.Definition.Rank == Dustline.Enemies.EnemyRank.Boss && enemy.Health != null && !enemy.Health.IsDead)
+                    bosses.Add(enemy);
+            var positions = new List<Vector3>();
+            foreach (var boss in bosses)
+                positions.Add(boss.transform.position);
+
+            List<Vector3> homes = MapBosses.HomesFor(sceneName);
+            int[] match = MapBosses.Match(homes, positions);
+            for (int i = 0; i < homes.Count; i++)
+            {
+                if (match[i] < 0)
+                    continue;
+                bossHomes.Add(homes[i]);
+                bossHealth.Add(bosses[match[i]].Health);
+            }
+        }
+
+        static VisualElement AddSkull(VisualElement parent)
+        {
+            var skull = new SkullMark();
+            skull.pickingMode = PickingMode.Ignore;
+            skull.style.position = Position.Absolute;
+            skull.style.left = 0f;
+            skull.style.top = 0f;
+            skull.style.width = Skull;
+            skull.style.height = Skull;
+            parent.Add(skull);
+            return skull;
         }
 
         static string ExitName(ExtractionZone zone)
         {
+            if (zone != null && !string.IsNullOrEmpty(zone.DisplayName))
+                return zone.DisplayName;
             string name = zone != null ? zone.gameObject.name.Replace("Extraction Zone", "").Trim() : "";
             return string.IsNullOrEmpty(name) ? "Exit" : name;
         }
@@ -242,6 +322,41 @@ namespace Dustline.UI
             e.style.borderTopWidth = e.style.borderBottomWidth = e.style.borderLeftWidth = e.style.borderRightWidth = width;
             e.style.borderTopColor = e.style.borderBottomColor = e.style.borderLeftColor = e.style.borderRightColor = color;
             e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = radius;
+        }
+
+        // A small red skull: round head, jaw, two dark eyes.
+        sealed class SkullMark : VisualElement
+        {
+            public SkullMark() => generateVisualContent += Draw;
+
+            void Draw(MeshGenerationContext ctx)
+            {
+                Rect r = contentRect;
+                float w = r.width, h = r.height;
+                Painter2D p = ctx.painter2D;
+                p.fillColor = BossColor;
+                p.strokeColor = new Color(0.15f, 0.02f, 0.02f);
+                p.lineWidth = 2f;
+                p.BeginPath();
+                p.Arc(new Vector2(w * 0.5f, h * 0.42f), w * 0.4f, 0f, 360f);
+                p.Fill();
+                p.Stroke();
+                p.BeginPath();
+                p.MoveTo(new Vector2(w * 0.3f, h * 0.7f));
+                p.LineTo(new Vector2(w * 0.7f, h * 0.7f));
+                p.LineTo(new Vector2(w * 0.66f, h * 0.95f));
+                p.LineTo(new Vector2(w * 0.34f, h * 0.95f));
+                p.ClosePath();
+                p.Fill();
+                p.Stroke();
+                p.fillColor = new Color(0.12f, 0.02f, 0.02f);
+                foreach (float x in new[] { 0.34f, 0.66f })
+                {
+                    p.BeginPath();
+                    p.Arc(new Vector2(w * x, h * 0.45f), w * 0.1f, 0f, 360f);
+                    p.Fill();
+                }
+            }
         }
 
         // An arrow pointing up, turned by style.rotate around its center.

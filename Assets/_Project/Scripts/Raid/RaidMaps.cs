@@ -21,6 +21,12 @@ namespace Dustline.Raid
         // null until the map exists
         public string Scene;
         public string UnlockText = "";
+        // the raid clock and its escalation (RaidClock); null = no clock
+        public RaidClockSettings Clock;
+        // where reinforcements walk in (x, z), snapped to the NavMesh at runtime
+        public UnityEngine.Vector2[] ReinforcementSpots = new UnityEngine.Vector2[0];
+        // how hard the reinforcements start (EnemyRoster difficulty 0..1), rising with the raid time
+        public float ReinforcementDifficulty = 0.3f;
 
         public bool Available => !string.IsNullOrEmpty(Scene);
     }
@@ -31,11 +37,14 @@ namespace Dustline.Raid
         {
             new RaidMap
             {
-                Id = "valeria", Name = "Valeria Village", Tagline = "Farms, a ruin and an old guard post",
-                Description = "A quiet village the raiders have not finished picking clean. Narrow lanes, a few ruins and a trail of crates. " +
-                              "Good ground to learn the dust. The Scrap Warlord keeps a camp at the far end.",
+                Id = "valeria", Name = "Valeria Village", Tagline = "A farm, a chapel and an old guard post",
+                Description = "A farming village in the valley, where your truck went off the road. Scavengers by the crash, a farm and a chapel, " +
+                              "the ruin with its cellar and an old guard post. The Scrap Warlord keeps a camp at the far end.",
                 Difficulty = RaidDifficulty.Easy, Enemies = "Scavengers and a few raiders", Loot = "Common to rare", Boss = "Scrap Warlord",
-                Scene = Dustline.Core.SceneNames.Raid
+                Scene = Dustline.Core.SceneNames.Raid,
+                Clock = new RaidClockSettings { Minutes = 12f, WaveEvery = 90f, WaveSize = 2, OvertimeEvery = 30f, OvertimeWaveSize = 3, MaxAlive = 8 },
+                ReinforcementSpots = ValeriaLayout.ReinforcementSpots,
+                ReinforcementDifficulty = 0.2f
             },
             new RaidMap
             {
@@ -43,7 +52,15 @@ namespace Dustline.Raid
                 Description = "Streets and gardens, a lot of cover and a lot of raiders. Houses you can walk into, a supermarket, a school and a gated block at the far end where the Block Captain sits. " +
                               "Better crates, tougher fights.",
                 Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads", Loot = "Uncommon to epic", Boss = "Block Captain",
-                Scene = Dustline.Core.SceneNames.RaidSuburbs
+                Scene = Dustline.Core.SceneNames.RaidSuburbs,
+                Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
+                // the ends of the streets and the edge of the park, the school and the heights, away from the start
+                ReinforcementDifficulty = 0.45f,
+                ReinforcementSpots = new[]
+                {
+                    new UnityEngine.Vector2(-62f, 36f), new UnityEngine.Vector2(66f, -28f), new UnityEngine.Vector2(-10f, -70f),
+                    new UnityEngine.Vector2(66f, 0f), new UnityEngine.Vector2(-4f, 64f), new UnityEngine.Vector2(72f, 60f)
+                }
             },
             new RaidMap
             {
@@ -55,5 +72,8 @@ namespace Dustline.Raid
         };
 
         public static RaidMap Get(string id) => System.Array.Find(All, m => m.Id == id) ?? All[0];
+
+        // The map of a scene, null for scenes that are no raid map (the tutorial).
+        public static RaidMap ForScene(string scene) => string.IsNullOrEmpty(scene) ? null : System.Array.Find(All, m => m.Scene == scene);
     }
 }

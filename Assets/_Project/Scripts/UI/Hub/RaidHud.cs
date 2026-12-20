@@ -37,6 +37,7 @@ namespace Dustline.UI
         readonly HudButton flashlightButton;
         readonly Dustline.Raid.PlayerFlashlight flashlight;
         readonly MinimapView minimap;
+        readonly RaidClockView clockView;
 
         public PlayerHealer Healer => healer;
 
@@ -101,6 +102,8 @@ namespace Dustline.UI
 
             // top right next to the backpack; before the buttons, so they stay on top on very wide screens
             minimap = MinimapView.Create(controls, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, health.transform, zones);
+            // the raid clock left of the minimap, its banners under the top edge (RaidEscalation)
+            clockView = new RaidClockView(controls);
 
             dodgeButton = new HudButton(HudIcon.Dodge, 156f, new Color(0.36f, 0.78f, 1f), () => dodge?.RequestDodge());
             Place(dodgeButton, 330f, 30f);
@@ -185,6 +188,7 @@ namespace Dustline.UI
 
         public void Dispose()
         {
+            clockView?.Dispose();
             if (weapon != null)
             {
                 weapon.PointerBlocked = null;
@@ -274,6 +278,8 @@ namespace Dustline.UI
                     minimap.Tick();
             }
 
+            clockView.Tick(!Tutorial && manager.State == RaidState.Running);
+
             if (dodge != null)
                 dodgeButton.SetCooldown(dodge.CooldownRemaining / Mathf.Max(0.1f, dodge.Cooldown));
         }
@@ -329,7 +335,13 @@ namespace Dustline.UI
                 return;
 
             extractFill.style.width = Length.Percent(active.Progress01 * 100f);
-            extractLabel.text = $"EXTRACTING  {active.HoldSeconds * (1f - active.Progress01):0.0}s";
+            // a closed exit says when it opens, a call-in warns that it is loud
+            if (!active.IsOpen)
+                extractLabel.text = $"CLOSED  {active.Status.ToUpperInvariant()}";
+            else if (active.Rule == ExitRule.CallIn && !RaidEscalation.ExitsForced)
+                extractLabel.text = $"SIGNALLING  {active.HoldSeconds * (1f - active.Progress01):0.0}s  THEY CAN HEAR YOU";
+            else
+                extractLabel.text = $"EXTRACTING  {active.HoldSeconds * (1f - active.Progress01):0.0}s";
         }
 
         // Small steps that teach the first map.

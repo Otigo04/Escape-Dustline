@@ -8,15 +8,35 @@ namespace Dustline.Raid
         [SerializeField, Min(0.5f)] float radius = 2.5f;
         [SerializeField, Min(0.1f)] float holdSeconds = 3f;
         [SerializeField] Transform visual;
+        // how this exit works (ExitRules); set by the map builders, Always on the old maps
+        [SerializeField] ExitRule rule = ExitRule.Always;
+        [SerializeField, Min(0f)] float opensAfter;
+        // the name on the minimap; empty = taken from the object name
+        [SerializeField] string displayName = "";
 
         float heldFor;
+        float nextNoise;
 
         // Closed for now, for example until the tutorial is through.
         public bool Locked { get; set; }
 
         public float Radius => radius;
+        public ExitRule Rule => rule;
+        public string DisplayName => displayName;
         // The skill tree (Escape artist) makes it up to 40 % shorter.
-        public float HoldSeconds => holdSeconds * (Save.GameSession.Current != null ? Save.GameSession.Current.Tree.ExtractionMultiplier : 1f);
+        public float HoldSeconds => ExitRules.HoldSeconds(rule, holdSeconds, RaidEscalation.ExitsForced) *
+                                    (Save.GameSession.Current != null ? Save.GameSession.Current.Tree.ExtractionMultiplier : 1f);
+        // Open now: not locked (tutorial) and past its time, or the storm opened every exit.
+        public bool IsOpen => !Locked && ExitRules.IsOpen(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced);
+        // "opens in 2:13", "call-in, loud" or empty
+        public string Status => Locked ? "closed" : ExitRules.Status(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced);
+
+        public void Configure(ExitRule exitRule, float openAfterSeconds, string name)
+        {
+            rule = exitRule;
+            opensAfter = openAfterSeconds;
+            displayName = name ?? "";
+        }
         public bool PlayerInside { get; private set; }
 
         // 0 to 1, how far the extraction has come.
@@ -40,10 +60,17 @@ namespace Dustline.Raid
             offset.y = 0f;
             PlayerInside = offset.sqrMagnitude <= radius * radius;
 
-            if (!PlayerInside)
+            if (!PlayerInside || !IsOpen)
             {
                 heldFor = 0f;
                 return;
+            }
+
+            // a call-in is loud: whoever is near comes to have a look
+            if (rule == ExitRule.CallIn && !RaidEscalation.ExitsForced && Time.time >= nextNoise)
+            {
+                nextNoise = Time.time + ExitRules.CallInNoiseEvery;
+                Combat.NoiseBus.Emit(transform.position, ExitRules.CallInNoiseRadius);
             }
 
             heldFor += Time.deltaTime;
