@@ -47,13 +47,13 @@ namespace Dustline.Raid
             -0.1f, 8f);
 
         public static readonly SkyState Night = Make(
-            new Color(0.45f, 0.58f, 0.95f), 0.45f, 40f, 0.6f,
-            new Color(0.12f, 0.16f, 0.28f), new Color(0.10f, 0.12f, 0.20f), new Color(0.05f, 0.06f, 0.09f),
+            new Color(0.50f, 0.55f, 0.95f), 0.45f, 40f, 0.6f,
+            new Color(0.13f, 0.15f, 0.29f), new Color(0.10f, 0.11f, 0.21f), new Color(0.05f, 0.05f, 0.09f),
             0.2f, -18f);
 
         public static readonly SkyState Dawn = Make(
-            new Color(1f, 0.6f, 0.4f), 0.7f, 15f, 0.8f,
-            new Color(0.28f, 0.27f, 0.42f), new Color(0.22f, 0.22f, 0.32f), new Color(0.10f, 0.09f, 0.12f),
+            new Color(1f, 0.44f, 0.60f), 0.85f, 15f, 0.8f,
+            new Color(0.64f, 0.34f, 0.70f), new Color(0.50f, 0.27f, 0.50f), new Color(0.20f, 0.11f, 0.18f),
             -0.1f, 12f);
 
         public static readonly SkyState Morning = Make(
@@ -62,13 +62,13 @@ namespace Dustline.Raid
             -0.1f, 9f);
 
         public static readonly SkyState Evening = Make(
-            new Color(1f, 0.62f, 0.35f), 1.1f, 25f, 1f,
-            new Color(0.40f, 0.40f, 0.45f), new Color(0.34f, 0.30f, 0.28f), new Color(0.14f, 0.12f, 0.10f),
+            new Color(1f, 0.46f, 0.17f), 1.1f, 25f, 1f,
+            new Color(0.68f, 0.28f, 0.38f), new Color(0.56f, 0.22f, 0.24f), new Color(0.24f, 0.10f, 0.08f),
             -0.1f, 14f);
 
         public static readonly SkyState Dusk = Make(
-            new Color(0.8f, 0.5f, 0.6f), 0.6f, 20f, 0.8f,
-            new Color(0.22f, 0.24f, 0.40f), new Color(0.18f, 0.18f, 0.30f), new Color(0.08f, 0.08f, 0.12f),
+            new Color(0.68f, 0.25f, 0.70f), 0.65f, 20f, 0.8f,
+            new Color(0.46f, 0.24f, 0.70f), new Color(0.34f, 0.17f, 0.50f), new Color(0.14f, 0.07f, 0.18f),
             -0.2f, 0f);
 
         // Ascending hours. Night comes first and last, so the table wraps around midnight on its own.
