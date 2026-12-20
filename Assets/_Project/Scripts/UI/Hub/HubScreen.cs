@@ -54,6 +54,7 @@ namespace Dustline.UI
         VisualElement banner;
         Label bannerText;
         VisualElement dailyDot;
+        Label dailyCount;
         VisualElement campDot;
         VisualElement profileCard;
         Button upgradeHere;
@@ -90,6 +91,9 @@ namespace Dustline.UI
             var campStyle = Resources.Load<StyleSheet>("UI/Camp");
             if (campStyle != null && !root.styleSheets.Contains(campStyle))
                 root.styleSheets.Add(campStyle);
+            var passStyle = Resources.Load<StyleSheet>("UI/Pass");
+            if (passStyle != null && !root.styleSheets.Contains(passStyle))
+                root.styleSheets.Add(passStyle);
             root.pickingMode = PickingMode.Ignore;
             safeArea = UiKit.Div("safe-area");
             safeArea.pickingMode = PickingMode.Ignore;
@@ -300,10 +304,13 @@ namespace Dustline.UI
 
             var round = UiKit.Div("round-row");
             round.pickingMode = PickingMode.Ignore;
-            var daily = RoundButton("ui_gift", () => OpenWindow(new DailyWindow(false)));
+            var daily = RoundButton("ui_gift", () => OpenWindow(new GiftWindow()));
             dailyDot = UiKit.Div("dot-badge");
             dailyDot.pickingMode = PickingMode.Ignore;
             daily.Add(dailyDot);
+            dailyCount = UiKit.Text("", "dot-count");
+            dailyCount.pickingMode = PickingMode.Ignore;
+            dailyDot.Add(dailyCount);
             round.Add(daily);
             // the camp: building upgrades and renown (the gift button stays for the daily reward and a later pass)
             var camp = RoundButton("ui_upgrade", () => OpenWindow(new CampWindow()));
@@ -568,7 +575,7 @@ namespace Dustline.UI
                 case HubPlace.WeaponDealer:
                 case HubPlace.ArmorDealer:
                 case HubPlace.ScrapDealer: OpenTrader(HubPlaceInfo.DealerAt(target.Place).BuildingId); break;
-                case HubPlace.Elder: OpenWindow(new DailyWindow(true)); break;
+                case HubPlace.Elder: OpenWindow(new GiftWindow(GiftWindow.Tab.Daily, true)); break;
             }
         }
 
@@ -718,7 +725,10 @@ namespace Dustline.UI
             foreach (string frame in new[] { "renown-none", "renown-rope", "renown-bronze", "renown-silver", "renown-gold", "renown-legend" })
                 profileCard.RemoveFromClassList(frame);
             profileCard.AddToClassList(CampWindow.FrameClass(state.Renown.Level));
-            dailyDot.style.display = state.Daily.CanClaim(DailyBonus.DayNumber(System.DateTime.UtcNow)) ? DisplayStyle.Flex : DisplayStyle.None;
+            // the gift button: daily reward, season pass tiers and challenges (a number when more than one thing waits)
+            int gifts = GiftWindow.Pending(state);
+            dailyDot.style.display = gifts > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            dailyCount.text = gifts > 1 ? gifts.ToString() : "";
         }
 
         // ----- Messages -----

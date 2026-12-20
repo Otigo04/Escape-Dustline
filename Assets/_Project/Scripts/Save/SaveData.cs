@@ -81,6 +81,12 @@ namespace Dustline.Save
         public long renownProgress;
         public long renownDonated;
 
+        // Season pass (battle pass spec, section 9): progress of the running season, finished seasons, and the latest time the
+        // game has seen (LiveClock). Older files lack them: no progress, the clock starts at the device time.
+        public Pass.SavedPass seasonPass = new Pass.SavedPass();
+        public List<Pass.SavedPassResult> passHistory = new List<Pass.SavedPassResult>();
+        public long clockSeenUtc;
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

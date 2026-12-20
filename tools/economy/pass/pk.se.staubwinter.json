@@ -13,8 +13,8 @@
   "maps": []
  },
  "window": {
-  "start": "2027-03-01T04:00:00",
-  "end": "2027-04-26T04:00:00",
+  "start": "2026-12-14T04:00:00",
+  "end": "2027-02-08T04:00:00",
   "tz": "local",
   "grace_hours": 72,
   "archive": "rerun"
@@ -95,42 +95,43 @@
      "count": 80
     },
     {
-     "kind": "PROSPERITY",
-     "count": 1
+     "kind": "ITEM",
+     "id": "scrap",
+     "count": 10
     }
    ]
   },
   "tiers": [
-   {"tier":1,"sp":600,"free":[{"kind":"COINS","count":50}],"premium":[{"kind":"COSMETIC","id":"jacket_winter_patched","count":1}]},
+   {"tier":1,"sp":600,"free":[{"kind":"COINS","count":50}],"premium":[{"kind":"COSMETIC","id":"top_black","count":1}]},
    {"tier":2,"sp":600,"free":[{"kind":"ITEM","id":"scrap","count":20}],"premium":[{"kind":"COINS","count":100}]},
    {"tier":3,"sp":600,"free":[{"kind":"ITEM","id":"bandage","count":5}],"premium":[{"kind":"CRYSTALS","count":12}]},
-   {"tier":4,"sp":600,"free":[{"kind":"COSMETIC","id":"hat_frost_beanie","count":1}],"premium":[{"kind":"ITEM","id":"metal","count":25}]},
-   {"tier":5,"sp":600,"free":[{"kind":"ITEM","id":"cloth","count":20}],"premium":[{"kind":"COSMETIC","id":"hat_scrap_ushanka","count":1}]},
+   {"tier":4,"sp":600,"free":[{"kind":"COSMETIC","id":"hat_beanie","count":1}],"premium":[{"kind":"ITEM","id":"metal","count":25}]},
+   {"tier":5,"sp":600,"free":[{"kind":"ITEM","id":"cloth","count":20}],"premium":[{"kind":"COSMETIC","id":"hat_cowboy","count":1}]},
    {"tier":6,"sp":1000,"free":[{"kind":"COINS","count":80}],"premium":[{"kind":"CRYSTALS","count":12}]},
    {"tier":7,"sp":1000,"free":[{"kind":"ITEM","id":"metal","count":15}],"premium":[{"kind":"COINS","count":100}]},
    {"tier":8,"sp":1000,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"electronics","count":8}]},
    {"tier":9,"sp":1000,"free":[{"kind":"ITEM","id":"medkit","count":3}],"premium":[{"kind":"CRYSTALS","count":12}]},
-   {"tier":10,"sp":1000,"free":[{"kind":"COSMETIC","id":"scarf_dust_grey","count":1}],"premium":[{"kind":"WEAPON_SKIN","id":"skin_rattler_frostbite","count":1}]},
+   {"tier":10,"sp":1000,"free":[{"kind":"COSMETIC","id":"top_red","count":1}],"premium":[{"kind":"COSMETIC","id":"hat_goggles","count":1}]},
    {"tier":11,"sp":1000,"free":[{"kind":"COINS","count":80}],"premium":[{"kind":"ITEM","id":"medkit","count":4}]},
    {"tier":12,"sp":1000,"free":[{"kind":"ITEM","id":"electronics","count":4}],"premium":[{"kind":"CRYSTALS","count":12}]},
    {"tier":13,"sp":1000,"free":[{"kind":"ITEM","id":"ammo_rifle","count":60}],"premium":[{"kind":"COINS","count":150}]},
-   {"tier":14,"sp":1000,"free":[{"kind":"ITEM","id":"metal","count":20}],"premium":[{"kind":"DECO","id":"deco_lantern_frost","count":1}]},
-   {"tier":15,"sp":1000,"free":[{"kind":"COSMETIC","id":"pants_winter_work","count":1}],"premium":[{"kind":"CRYSTALS","count":12}]},
-   {"tier":16,"sp":1000,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"metal_plate","count":4}]},
+   {"tier":14,"sp":1000,"free":[{"kind":"ITEM","id":"metal","count":20}],"premium":[{"kind":"ITEM","id":"electronics","count":6}]},
+   {"tier":15,"sp":1000,"free":[{"kind":"COSMETIC","id":"pants_camo","count":1}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":16,"sp":1000,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"electronics","count":4}]},
    {"tier":17,"sp":1000,"free":[{"kind":"COINS","count":100}],"premium":[{"kind":"COINS","count":150}]},
    {"tier":18,"sp":1000,"free":[{"kind":"ITEM","id":"adrenaline","count":1}],"premium":[{"kind":"CRYSTALS","count":12}]},
-   {"tier":19,"sp":1000,"free":[{"kind":"ITEM","id":"cloth","count":30}],"premium":[{"kind":"COSMETIC","id":"scarf_red_dust","count":1}]},
-   {"tier":20,"sp":1000,"free":[{"kind":"TITLE","id":"title_winter_runner","count":1}],"premium":[{"kind":"FRAME","id":"frame_ice_stamp","count":1}]},
+   {"tier":19,"sp":1000,"free":[{"kind":"ITEM","id":"cloth","count":30}],"premium":[{"kind":"COSMETIC","id":"hair_mohawk","count":1}]},
+   {"tier":20,"sp":1000,"free":[{"kind":"ITEM","id":"medkit","count":2}],"premium":[{"kind":"ITEM","id":"metal","count":30}]},
    {"tier":21,"sp":1000,"free":[{"kind":"ITEM","id":"electronics","count":6}],"premium":[{"kind":"CRYSTALS","count":12}]},
    {"tier":22,"sp":1000,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"electronics","count":10}]},
    {"tier":23,"sp":1000,"free":[{"kind":"COINS","count":100}],"premium":[{"kind":"COINS","count":150}]},
-   {"tier":24,"sp":1000,"free":[{"kind":"ITEM","id":"metal_plate","count":2}],"premium":[{"kind":"CRYSTALS","count":12}]},
-   {"tier":25,"sp":1000,"free":[{"kind":"COSMETIC","id":"backpack_skin_frost","count":1}],"premium":[{"kind":"WEAPON_SKIN","id":"skin_hunting_rifle_frostbite","count":1}]},
+   {"tier":24,"sp":1000,"free":[{"kind":"ITEM","id":"electronics","count":3}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":25,"sp":1000,"free":[{"kind":"COSMETIC","id":"backpack_big","count":1}],"premium":[{"kind":"COSMETIC","id":"backpack_scout","count":1}]},
    {"tier":26,"sp":1000,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"adrenaline","count":3}]},
    {"tier":27,"sp":1500,"free":[{"kind":"COINS","count":100}],"premium":[{"kind":"CRYSTALS","count":12}]},
    {"tier":28,"sp":1500,"free":[{"kind":"ITEM","id":"fuel_canister","count":1}],"premium":[{"kind":"COINS","count":200}]},
-   {"tier":29,"sp":1500,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"DECO","id":"deco_snowman_scrap","count":1}]},
-   {"tier":30,"sp":1500,"free":[{"kind":"DECO","id":"deco_fire_barrel_winter","count":1},{"kind":"COINS","count":150}],"premium":[{"kind":"CRYSTALS","count":12},{"kind":"TITLE","id":"title_winter_veteran","count":1},{"kind":"COSMETIC","id":"outfit_set_staubwinter","count":1}]}
+   {"tier":29,"sp":1500,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"fuel_canister","count":2}]},
+   {"tier":30,"sp":1500,"free":[{"kind":"ITEM","id":"electronics","count":5},{"kind":"COINS","count":150}],"premium":[{"kind":"CRYSTALS","count":12},{"kind":"COSMETIC","id":"top_gold","count":1}]}
   ],
   "challenges": [
    {"id":"CH-D-E1","scope":"daily","diff":"easy","sp":100,"event":"raid_extract","count":1},

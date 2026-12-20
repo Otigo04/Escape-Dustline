@@ -1,0 +1,162 @@
+{
+ "schema": 1,
+ "id": "pk.se.staubwinter",
+ "version": "1.0.0",
+ "kind": "season",
+ "minApp": "0.9.0",
+ "delivery": "bundled",
+ "name_key": "pk.se.staubwinter.name",
+ "requires": {
+  "packs": [],
+  "flags": [],
+  "rank": [],
+  "maps": []
+ },
+ "window": {
+  "start": "2026-12-14T04:00:00",
+  "end": "2027-02-08T04:00:00",
+  "tz": "local",
+  "grace_hours": 72,
+  "archive": "rerun"
+ },
+ "budget": {
+  "coins_in_max": 2000,
+  "crystals_in_max": 150,
+  "crystals_out_min": 180,
+  "value_in_max": 3000,
+  "coins_sink_min": 0
+ },
+ "season_pass": {
+  "sp": {
+   "daily_cap": 400,
+   "catchup": {
+    "behind_tiers": 3,
+    "mult": 1.25
+   },
+   "sources": [
+    {
+     "event": "raid_extract",
+     "sp": 40,
+     "capped": true
+    },
+    {
+     "event": "raid_death",
+     "sp": 10,
+     "capped": true
+    },
+    {
+     "event": "daily_claim",
+     "sp": 50,
+     "capped": true
+    },
+    {
+     "event": "quest_daily",
+     "sp": 25,
+     "capped": true
+    },
+    {
+     "event": "quest_story",
+     "sp": 40,
+     "capped": true
+    },
+    {
+     "event": "quest_weekly",
+     "sp": 150,
+     "capped": false
+    }
+   ],
+   "daily_draw": {
+    "easy": 1,
+    "medium": 1,
+    "hard": 1
+   },
+   "weekly_draw": 4,
+   "seed": "season_id+day"
+  },
+  "premium": {
+   "price": {
+    "crystals": 180
+   },
+   "iap_sku": null,
+   "retroactive": true,
+   "sp_boost": 0
+  },
+  "skip": {
+   "price_crystals": 15,
+   "max_per_season": 10,
+   "max_tier": 25
+  },
+  "overflow": {
+   "every_sp": 2500,
+   "max": 5,
+   "reward": [
+    {
+     "kind": "COINS",
+     "count": 80
+    },
+    {
+     "kind": "ITEM",
+     "id": "scrap",
+     "count": 10
+    }
+   ]
+  },
+  "tiers": [
+   {"tier":1,"sp":600,"free":[{"kind":"COINS","count":50}],"premium":[{"kind":"COSMETIC","id":"top_black","count":1}]},
+   {"tier":2,"sp":600,"free":[{"kind":"ITEM","id":"scrap","count":20}],"premium":[{"kind":"COINS","count":100}]},
+   {"tier":3,"sp":600,"free":[{"kind":"ITEM","id":"bandage","count":5}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":4,"sp":600,"free":[{"kind":"COSMETIC","id":"hat_beanie","count":1}],"premium":[{"kind":"ITEM","id":"metal","count":25}]},
+   {"tier":5,"sp":600,"free":[{"kind":"ITEM","id":"cloth","count":20}],"premium":[{"kind":"COSMETIC","id":"hat_cowboy","count":1}]},
+   {"tier":6,"sp":1000,"free":[{"kind":"COINS","count":80}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":7,"sp":1000,"free":[{"kind":"ITEM","id":"metal","count":15}],"premium":[{"kind":"COINS","count":100}]},
+   {"tier":8,"sp":1000,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"electronics","count":8}]},
+   {"tier":9,"sp":1000,"free":[{"kind":"ITEM","id":"medkit","count":3}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":10,"sp":1000,"free":[{"kind":"COSMETIC","id":"top_red","count":1}],"premium":[{"kind":"COSMETIC","id":"hat_goggles","count":1}]},
+   {"tier":11,"sp":1000,"free":[{"kind":"COINS","count":80}],"premium":[{"kind":"ITEM","id":"medkit","count":4}]},
+   {"tier":12,"sp":1000,"free":[{"kind":"ITEM","id":"electronics","count":4}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":13,"sp":1000,"free":[{"kind":"ITEM","id":"ammo_rifle","count":60}],"premium":[{"kind":"COINS","count":150}]},
+   {"tier":14,"sp":1000,"free":[{"kind":"ITEM","id":"metal","count":20}],"premium":[{"kind":"ITEM","id":"electronics","count":6}]},
+   {"tier":15,"sp":1000,"free":[{"kind":"COSMETIC","id":"pants_camo","count":1}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":16,"sp":1000,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"electronics","count":4}]},
+   {"tier":17,"sp":1000,"free":[{"kind":"COINS","count":100}],"premium":[{"kind":"COINS","count":150}]},
+   {"tier":18,"sp":1000,"free":[{"kind":"ITEM","id":"adrenaline","count":1}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":19,"sp":1000,"free":[{"kind":"ITEM","id":"cloth","count":30}],"premium":[{"kind":"COSMETIC","id":"hair_mohawk","count":1}]},
+   {"tier":20,"sp":1000,"free":[{"kind":"ITEM","id":"medkit","count":2}],"premium":[{"kind":"ITEM","id":"metal","count":30}]},
+   {"tier":21,"sp":1000,"free":[{"kind":"ITEM","id":"electronics","count":6}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":22,"sp":1000,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"electronics","count":10}]},
+   {"tier":23,"sp":1000,"free":[{"kind":"COINS","count":100}],"premium":[{"kind":"COINS","count":150}]},
+   {"tier":24,"sp":1000,"free":[{"kind":"ITEM","id":"electronics","count":3}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":25,"sp":1000,"free":[{"kind":"COSMETIC","id":"backpack_big","count":1}],"premium":[{"kind":"COSMETIC","id":"backpack_scout","count":1}]},
+   {"tier":26,"sp":1000,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"adrenaline","count":3}]},
+   {"tier":27,"sp":1500,"free":[{"kind":"COINS","count":100}],"premium":[{"kind":"CRYSTALS","count":12}]},
+   {"tier":28,"sp":1500,"free":[{"kind":"ITEM","id":"fuel_canister","count":1}],"premium":[{"kind":"COINS","count":200}]},
+   {"tier":29,"sp":1500,"free":[{"kind":"CRYSTALS","count":5}],"premium":[{"kind":"ITEM","id":"fuel_canister","count":2}]},
+   {"tier":30,"sp":1500,"free":[{"kind":"ITEM","id":"electronics","count":5},{"kind":"COINS","count":150}],"premium":[{"kind":"CRYSTALS","count":12},{"kind":"COSMETIC","id":"top_gold","count":1}]}
+  ],
+  "challenges": [
+   {"id":"CH-D-E1","scope":"daily","diff":"easy","sp":100,"event":"raid_extract","count":1},
+   {"id":"CH-D-E2","scope":"daily","diff":"easy","sp":100,"event":"kill","count":8},
+   {"id":"CH-D-E3","scope":"daily","diff":"easy","sp":100,"event":"search","count":6},
+   {"id":"CH-D-M1","scope":"daily","diff":"medium","sp":150,"event":"raid_extract","count":2,"needs":["map:suburbs"]},
+   {"id":"CH-D-M2","scope":"daily","diff":"medium","sp":150,"event":"handin_tag","count":15,"tag":"Material"},
+   {"id":"CH-D-M3","scope":"daily","diff":"medium","sp":150,"event":"kill","count":15},
+   {"id":"CH-D-H1","scope":"daily","diff":"hard","sp":250,"event":"raid_extract_value","count":1,"minLoot":300,"needs":["map:suburbs"]},
+   {"id":"CH-D-H2","scope":"daily","diff":"hard","sp":250,"event":"raid_extract_streak","count":3},
+   {"id":"CH-D-H3","scope":"daily","diff":"hard","sp":250,"event":"handin_cat","count":5,"cat":"Valuable"},
+   {"id":"CH-W-1","scope":"weekly","diff":"weekly","sp":500,"event":"raid_extract","count":12},
+   {"id":"CH-W-2","scope":"weekly","diff":"weekly","sp":500,"event":"boss_kill","count":1},
+   {"id":"CH-W-3","scope":"weekly","diff":"weekly","sp":500,"event":"handin_tag","count":40,"tag":"Material"},
+   {"id":"CH-W-4","scope":"weekly","diff":"weekly","sp":500,"event":"sell_coins","count":1500},
+   {"id":"CH-W-5","scope":"weekly","diff":"weekly","sp":500,"event":"raid_extract_night","count":3},
+   {"id":"CH-W-6","scope":"weekly","diff":"weekly","sp":500,"event":"kill","count":60},
+   {"id":"CH-W-7","scope":"weekly","diff":"weekly","sp":500,"event":"craft","count":5},
+   {"id":"CH-W-8","scope":"weekly","diff":"weekly","sp":500,"event":"search","count":40},
+   {"id":"CH-S-1","scope":"season","diff":"season","sp":800,"event":"raid_extract","count":10,"weeks":[1,8]},
+   {"id":"CH-S-2","scope":"season","diff":"season","sp":800,"event":"boss_kill","count":3,"weeks":[2,8]},
+   {"id":"CH-S-3","scope":"season","diff":"season","sp":800,"event":"raid_extract","count":40,"weeks":[3,8]},
+   {"id":"CH-S-4","scope":"season","diff":"season","sp":800,"event":"handin_tag","count":150,"tag":"Material","weeks":[3,8]},
+   {"id":"CH-S-5","scope":"season","diff":"season","sp":800,"event":"raid_extract_night","count":10,"weeks":[5,8]},
+   {"id":"CH-S-6","scope":"season","diff":"season","sp":800,"event":"kill","count":150,"weeks":[6,8]}
+  ]
+ }
+}

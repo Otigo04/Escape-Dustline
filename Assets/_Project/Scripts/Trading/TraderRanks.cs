@@ -194,10 +194,15 @@ namespace Dustline.Trading
 
             foreach (Quest quest in next.quests)
                 if (quest.kind == QuestKind.HandIn && quest.item != null)
+                {
                     state.Storage.Remove(quest.item, quest.count);
+                    Pass.Progress.HandIn(quest.item, quest.count);
+                }
             foreach (Ingredient material in next.materials)
                 state.Storage.Remove(material.item, material.count);
             state.Wallet.TrySpend(Economy.Currency.Coins, next.coins);
+            // a trader level is the story quest of the season pass
+            Pass.Progress.Emit("quest_story");
             state.NotifyStatsChanged();
             return true;
         }

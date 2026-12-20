@@ -52,7 +52,7 @@ for (const t of tiers) {
       if (["COSMETIC", "DECO", "TITLE", "FRAME", "WEAPON_SKIN"].includes(r.kind)) {
         tot[track].cos++;
         if (ids.has(r.id)) err("Kosmetik-ID doppelt: " + r.id); ids.add(r.id);
-        if (!/^(hat|jacket|scarf|pants|backpack|outfit|deco|title|frame|skin|hair)_/.test(r.id)) warn(`ID ${r.id} folgt nicht dem Namensschema`);
+        if (!/^(hat|jacket|top|scarf|pants|backpack|outfit|deco|title|frame|skin|hair)_/.test(r.id)) warn(`ID ${r.id} folgt nicht dem Namensschema`);
       }
     }
   }

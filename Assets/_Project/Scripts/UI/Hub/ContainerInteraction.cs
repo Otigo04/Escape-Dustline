@@ -222,6 +222,7 @@ namespace Dustline.UI
                 stats.bodiesSearched++;
             else
                 stats.containersSearched++;
+            Pass.Progress.Emit("search");
             skills.AddSearchingXp(PlayerSkills.XpForOpening);
             OpenWindow(container);
         }

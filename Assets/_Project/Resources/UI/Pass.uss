@@ -1,0 +1,126 @@
+/* Gift window: daily bonus, season pass, challenges (GiftWindow.cs). Loaded by HubScreen after HubScreen.uss.
+   Every box has a fixed size, so claiming a reward never moves anything. */
+
+.pass-season, .pass-tier-caption, .pass-tier-number, .pass-label-text, .pass-col-number, .pass-overflow-title, .ch-title,
+.gift-chip-text, .gift-tab-count {
+    -unity-font-definition: resource("UI/BebasNeue-Regular");
+    -unity-font-style: normal;
+    letter-spacing: 2px;
+}
+
+/* ----- tabs and bar ----- */
+.gift-bar { height: 84px; }
+.gift-tab { position: relative; flex-direction: row; }
+.gift-tab-count {
+    position: absolute; right: 0; top: -12px; min-width: 40px; height: 40px; border-radius: 20px; padding: 0 8px;
+    background-color: rgb(236, 70, 60); border-width: 3px; border-color: rgb(255, 255, 255);
+    color: rgb(255, 255, 255); font-size: 28px; -unity-text-align: middle-center;
+}
+.gift-chip { flex-direction: row; align-items: center; height: 60px; padding: 0 20px 0 8px; border-radius: 30px; background-color: rgba(0, 0, 0, 0.35); }
+.gift-chip-icon { width: 48px; height: 48px; margin-right: 8px; -unity-background-scale-mode: scale-to-fit; }
+.gift-chip-text { font-size: 36px; color: rgb(236, 226, 200); }
+
+.gift-daily-head { flex-direction: row; align-items: center; }
+.gift-daily-sp { font-size: 28px; color: rgb(120, 214, 255); -unity-font-style: bold; }
+
+/* ----- pass head ----- */
+.pass-head { flex-direction: row; align-items: center; height: 150px; padding: 0 6px; }
+.pass-title { width: 330px; flex-shrink: 0; }
+.pass-season { font-size: 64px; color: rgb(190, 226, 255); }
+.pass-time { font-size: 26px; color: rgb(214, 220, 236); }
+.pass-tier-badge {
+    width: 132px; height: 132px; border-radius: 66px; flex-shrink: 0; margin-right: 26px; align-items: center; justify-content: center;
+    background-color: rgba(0, 0, 0, 0.4); border-width: 6px; border-color: rgb(140, 200, 255);
+}
+.pass-tier-caption { font-size: 24px; color: rgb(190, 226, 255); margin-bottom: -10px; }
+.pass-tier-number { font-size: 66px; color: rgb(255, 255, 255); }
+.pass-progress { flex-grow: 1; flex-shrink: 1; margin-right: 22px; }
+.pass-track { margin-bottom: 6px; }
+.pass-fill { background-color: rgb(120, 200, 255); }
+.pass-sp { font-size: 28px; color: rgb(255, 255, 255); -unity-font-style: bold; }
+.pass-today { font-size: 26px; color: rgb(255, 214, 120); }
+.pass-buttons { flex-direction: column; align-items: stretch; width: 330px; flex-shrink: 0; }
+.pass-buttons .btn { margin: 4px 0; }
+.btn-icon-after { margin-left: 10px; margin-right: 0; }
+.btn.has-icon .btn-icon-after { margin-left: 10px; margin-right: 0; width: 40px; height: 40px; }
+.pass-premium-on { justify-content: center; background-color: rgba(255, 196, 80, 0.25); }
+
+/* ----- ladder ----- */
+.pass-ladder { flex-direction: row; height: 470px; margin-top: 8px; }
+.pass-labels { width: 150px; flex-shrink: 0; margin-right: 8px; }
+.pass-label-gap { height: 46px; }
+.pass-label {
+    height: 196px; margin-bottom: 12px; border-radius: 20px; align-items: center; justify-content: center;
+    background-color: rgba(0, 0, 0, 0.3);
+}
+.pass-label.premium { background-color: rgba(255, 196, 80, 0.18); }
+.pass-label-text { font-size: 34px; color: rgb(255, 240, 200); }
+.pass-label-lock { width: 52px; height: 52px; -unity-background-scale-mode: scale-to-fit; margin-bottom: 4px; }
+.pass-row { flex-grow: 1; flex-shrink: 1; }
+
+.pass-col { width: 206px; margin-right: 18px; flex-shrink: 0; }
+.pass-col-number { height: 46px; font-size: 36px; color: rgb(150, 156, 172); -unity-text-align: middle-center; }
+.pass-col.reached .pass-col-number { color: rgb(190, 226, 255); }
+.pass-col.milestone .pass-col-number { color: rgb(255, 214, 120); }
+
+.pass-cell {
+    height: 196px; margin-bottom: 12px; padding: 10px 8px; border-radius: 20px; align-items: center; justify-content: space-between;
+    background-color: rgba(255, 255, 255, 0.06); border-width: 3px; border-color: rgba(255, 255, 255, 0.12);
+}
+.pass-cell.premium { background-color: rgba(255, 196, 80, 0.1); }
+.pass-cell.reached { border-color: rgb(255, 214, 90); background-color: rgba(255, 214, 90, 0.2); }
+.pass-cell.claimed { opacity: 0.55; }
+.pass-cell.locked .pass-rewards { opacity: 0.45; }
+.pass-col.milestone .pass-cell { border-color: rgba(255, 214, 120, 0.5); }
+.pass-col.milestone .pass-cell.reached { border-color: rgb(255, 214, 90); }
+
+.pass-rewards { flex-direction: row; justify-content: center; align-items: center; }
+.pass-reward { min-width: 92px; max-width: 190px; margin: 0 2px; align-items: center; }
+.pass-reward-icon { width: 84px; height: 84px; -unity-background-scale-mode: scale-to-fit; }
+.pass-reward-text { font-size: 24px; color: rgb(255, 255, 255); -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; max-width: 190px; }
+.pass-reward.rarity-epic .pass-reward-text { color: rgb(214, 160, 255); }
+.pass-reward.rarity-rare .pass-reward-text { color: rgb(120, 200, 255); }
+.pass-cell-state { height: 56px; align-items: center; justify-content: center; }
+.pass-state-icon { width: 44px; height: 44px; -unity-background-scale-mode: scale-to-fit; }
+.pass-claim { margin: 0; font-size: 26px; }
+
+.overflow-cell { height: 404px; justify-content: center; }
+.pass-overflow-title { font-size: 34px; color: rgb(190, 226, 255); margin-bottom: 8px; }
+.pass-pips { flex-direction: row; margin: 10px 0 4px 0; }
+.pass-pip { width: 28px; height: 28px; margin: 0 1px; -unity-background-scale-mode: scale-to-fit; }
+.pass-overflow-sub { font-size: 22px; color: rgb(176, 182, 200); margin-bottom: 10px; }
+
+.pass-foot { flex-direction: row; align-items: center; height: 96px; margin-top: 4px; }
+.pass-hint { font-size: 24px; color: rgb(176, 182, 200); margin-left: 24px; }
+
+/* ----- popups ----- */
+.pass-popup { width: 760px; }
+.pass-popup-buttons { flex-direction: row; justify-content: center; margin-top: 18px; }
+.pass-popup-buttons .btn { margin: 0 10px; }
+.pass-missing { color: rgb(255, 140, 120); }
+.pass-summary { flex-wrap: wrap; margin: 12px 0; }
+
+/* ----- challenges ----- */
+.ch-head { flex-direction: row; align-items: center; height: 56px; }
+.ch-next { font-size: 26px; color: rgb(214, 220, 236); }
+.ch-columns { flex-direction: row; height: 660px; }
+.ch-col { flex-grow: 1; flex-basis: 0; margin: 0 8px; }
+.ch-title { font-size: 40px; color: rgb(236, 150, 52); height: 52px; }
+.ch-row {
+    flex-direction: row; align-items: center; height: 94px; margin-bottom: 8px; padding: 6px 12px; border-radius: 18px;
+    background-color: rgba(255, 255, 255, 0.06); border-width: 2px; border-color: rgba(255, 255, 255, 0.1);
+}
+.ch-row.done { border-color: rgb(255, 214, 90); background-color: rgba(255, 214, 90, 0.14); }
+.ch-row.locked { opacity: 0.5; }
+.ch-icon { width: 60px; height: 60px; flex-shrink: 0; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; }
+.ch-info { flex-grow: 1; flex-shrink: 1; }
+.ch-text { font-size: 24px; color: rgb(255, 255, 255); white-space: nowrap; overflow: hidden; }
+.ch-track { height: 12px; margin: 4px 0 2px 0; }
+.ch-fill { background-color: rgb(120, 200, 255); }
+.ch-row.done .ch-fill { background-color: rgb(255, 214, 90); }
+.ch-count { font-size: 20px; color: rgb(176, 182, 200); }
+.ch-right { width: 130px; flex-shrink: 0; align-items: center; margin-left: 8px; }
+.ch-sp { font-size: 24px; color: rgb(120, 214, 255); -unity-font-style: bold; }
+
+/* the count on the gift button when more than one thing waits */
+.dot-count { position: absolute; left: 0; top: 0; right: 0; bottom: 0; font-size: 22px; color: rgb(255, 255, 255); -unity-text-align: middle-center; -unity-font-style: bold; }

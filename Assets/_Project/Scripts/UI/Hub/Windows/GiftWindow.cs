@@ -1,0 +1,643 @@
+using System;
+using System.Collections.Generic;
+using Dustline.Loot;
+using Dustline.Pass;
+using Dustline.Profile;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Dustline.UI
+{
+    // The gift button: the daily reward, the season pass and its challenges in one window (battle pass spec, section 7).
+    // The layout has fixed sizes so nothing jumps when a reward is claimed. Style in Resources/UI/Pass.uss.
+    public class GiftWindow : HubWindow
+    {
+        public enum Tab { Daily, Pass, Challenges }
+
+        Tab tab;
+        readonly bool withElder;
+        bool jumped;
+        bool summaryShown;
+
+        // withElder: opened at the camp elder (speech bubble, daily tab). Without a tab: the one that was open last.
+        public GiftWindow(Tab? tab = null, bool withElder = false)
+        {
+            this.withElder = withElder;
+            PassService pass = SeasonPass.Current;
+            if (tab.HasValue)
+                this.tab = tab.Value;
+            else if (pass != null && pass.Save.lastTab >= 0)
+                this.tab = (Tab)Mathf.Clamp(pass.Save.lastTab, 0, 2);
+            else
+                this.tab = pass != null && pass.Phase == PassPhase.Active && !Save.GameSession.Current.Daily.CanClaim(Today) ? Tab.Pass : Tab.Daily;
+            if (pass == null)
+                this.tab = Tab.Daily;
+        }
+
+        public override string Title => "Gifts";
+        public override bool Wide => true;
+        public override string Speaker => withElder ? "Camp Elder" : null;
+
+        public override string Speech
+        {
+            get
+            {
+                if (!withElder)
+                    return null;
+                return Ctx.State.Daily.CanClaim(Today) ? "Back again? Good. Take what the camp owes you today." : "Come back tomorrow. The camp gives to those who keep showing up.";
+            }
+        }
+
+        static int Today => DailyBonus.DayNumber(DateTime.UtcNow);
+
+        // The number on the gift button: daily reward, claimable tiers and finished challenges.
+        public static int Pending(Save.GameState state)
+        {
+            int n = state.Daily.CanClaim(Today) ? 1 : 0;
+            PassService pass = SeasonPass.Current;
+            return n + (pass != null ? pass.PendingCount : 0);
+        }
+
+        public override void Build(VisualElement body)
+        {
+            body.AddToClassList("gift-body");
+            PassService pass = SeasonPass.Current;
+            if (pass == null)
+                tab = Tab.Daily;
+
+            var bar = UiKit.Div("inv-bar", "gift-bar");
+            var tabs = UiKit.Div("tabs");
+            AddTab(tabs, Tab.Daily, "Daily Bonus", Ctx.State.Daily.CanClaim(Today) ? 1 : 0);
+            if (pass != null)
+            {
+                int tasks = pass.TasksPending;
+                AddTab(tabs, Tab.Pass, "Season Pass", pass.PendingCount - tasks);
+                AddTab(tabs, Tab.Challenges, "Challenges", tasks);
+            }
+            bar.Add(tabs);
+            bar.Add(UiKit.Div("spacer"));
+            if (pass != null && pass.Phase == PassPhase.Active)
+                bar.Add(Chip("ui_crystal", Ctx.State.Wallet.Crystals.ToString(), "gift-crystals"));
+            body.Add(bar);
+
+            switch (tab)
+            {
+                case Tab.Pass: BuildPass(body, pass); break;
+                case Tab.Challenges: BuildChallenges(body, pass); break;
+                default: BuildDaily(body, pass); break;
+            }
+
+            if (pass != null && !summaryShown && pass.LastSettlement.Count > 0)
+            {
+                summaryShown = true;
+                ShowSettlement(pass);
+            }
+        }
+
+        void AddTab(VisualElement tabs, Tab value, string label, int count)
+        {
+            var b = UiKit.Btn(label, () =>
+            {
+                tab = value;
+                PassService pass = SeasonPass.Current;
+                if (pass != null)
+                    pass.Save.lastTab = (int)value;
+                Ctx.Host.Rebuild();
+            }, "tab", "plain");
+            b.name = "gift-tab-" + value.ToString().ToLowerInvariant();
+            b.EnableInClassList("selected", value == tab);
+            // the count sits next to the button, not inside it: a child would change the size of the tab
+            var holder = UiKit.Div("gift-tab");
+            holder.Add(b);
+            if (count > 0)
+            {
+                var badge = UiKit.Text(count.ToString(), "gift-tab-count");
+                badge.pickingMode = PickingMode.Ignore;
+                holder.Add(badge);
+            }
+            tabs.Add(holder);
+        }
+
+        static VisualElement Chip(string icon, string text, params string[] classes)
+        {
+            var chip = UiKit.Div(classes);
+            chip.AddToClassList("gift-chip");
+            chip.Add(UiKit.Icon(UiKit.UiIcon(icon), "gift-chip-icon"));
+            chip.Add(UiKit.Text(text, "gift-chip-text"));
+            return chip;
+        }
+
+        // ----- Daily bonus (the old daily window, behaviour unchanged) -----
+
+        void BuildDaily(VisualElement body, PassService pass)
+        {
+            DailyBonus daily = Ctx.State.Daily;
+            bool canClaim = daily.CanClaim(Today);
+            int next = daily.NextDay(Today);
+
+            var head = UiKit.Div("gift-daily-head");
+            head.Add(UiKit.Text($"Streak: {daily.Streak} {UiKit.Plural(daily.Streak, "day", "days")}", "section-title"));
+            head.Add(UiKit.Div("spacer"));
+            if (pass != null && pass.Phase == PassPhase.Active && SourceSp(pass, "daily_claim") > 0)
+                head.Add(UiKit.Text($"+{SourceSp(pass, "daily_claim")} SP Season Pass", "gift-daily-sp"));
+            body.Add(head);
+
+            var days = UiKit.Div("days");
+            for (int day = 1; day <= DailyBonus.CycleLength; day++)
+            {
+                var card = UiKit.Div("day");
+                bool done = canClaim ? day < next : day <= daily.Streak;
+                bool today = canClaim && day == next;
+                card.EnableInClassList("done", done);
+                card.EnableInClassList("today", today);
+
+                card.Add(UiKit.Text($"Day {day}", "day-title"));
+                card.Add(UiKit.Icon(UiKit.UiIcon(DailyBonus.CrystalsFor(day) > 0 ? "ui_crystal" : "ui_coin"), "day-icon"));
+                card.Add(UiKit.Text(DailyBonus.CoinsFor(day).ToString(), "day-value"));
+                if (DailyBonus.CrystalsFor(day) > 0)
+                    card.Add(UiKit.Text($"+{DailyBonus.CrystalsFor(day)} crystals", "day-bonus"));
+                if (done)
+                    card.Add(WindowParts.Tag("Claimed", "tag-ok"));
+                days.Add(card);
+            }
+            body.Add(days);
+            UiKit.PopChildren(days, 45);
+
+            var claim = UiKit.Btn(canClaim ? "Claim reward" : "Come back tomorrow", ClaimDaily, "btn-primary", "btn-big");
+            claim.name = "gift-daily-claim";
+            claim.SetEnabled(canClaim);
+            claim.style.marginTop = 24;
+            body.Add(claim);
+        }
+
+        static int SourceSp(PassService pass, string ev)
+        {
+            foreach (PassSource s in pass.Pack.season_pass.sp.sources)
+                if (s.@event == ev)
+                    return s.sp;
+            return 0;
+        }
+
+        void ClaimDaily()
+        {
+            int day = Ctx.State.Daily.Claim(Today, Ctx.State.Wallet);
+            if (day <= 0)
+                return;
+
+            int crystals = DailyBonus.CrystalsFor(day);
+            Ctx.Toast(crystals > 0 ? $"Day {day}: +{DailyBonus.CoinsFor(day)} coins and +{crystals} crystals" : $"Day {day}: +{DailyBonus.CoinsFor(day)} coins");
+            Progress.Emit("daily_claim");
+            Ctx.State.NotifySettingsChanged();
+        }
+
+        // ----- Season pass -----
+
+        void BuildPass(VisualElement body, PassService pass)
+        {
+            PassPhase phase = pass.Phase;
+            var head = UiKit.Div("pass-head");
+
+            var title = UiKit.Div("pass-title");
+            title.Add(UiKit.Text(pass.Pack.DisplayName.ToUpperInvariant(), "pass-season"));
+            title.Add(UiKit.Text(phase == PassPhase.Upcoming ? "Starts in " + Duration(pass.UntilStart)
+                : phase == PassPhase.Grace ? "Ended. Claim within " + Duration(pass.TimeLeft)
+                : phase == PassPhase.Over ? "Season over" : Duration(pass.TimeLeft) + " left", "pass-time"));
+            head.Add(title);
+
+            var tierBadge = UiKit.Div("pass-tier-badge");
+            tierBadge.Add(UiKit.Text("TIER", "pass-tier-caption"));
+            tierBadge.Add(UiKit.Text(pass.Tier.ToString(), "pass-tier-number"));
+            head.Add(tierBadge);
+
+            var progress = UiKit.Div("pass-progress");
+            var (into, size) = pass.TierProgress;
+            bool finished = pass.Tier >= pass.Pack.TierCount;
+            var track = UiKit.Div("bar-track", "tall", "pass-track");
+            var fill = UiKit.Div("bar-fill", "pass-fill");
+            fill.style.width = Length.Percent(size > 0 ? Mathf.Clamp01(into / (float)size) * 100f : 0f);
+            track.Add(fill);
+            progress.Add(track);
+            string next = finished ? $"Overflow {pass.Overflow} / {pass.Pack.season_pass.overflow.max}" : $"to tier {pass.Tier + 1}";
+            progress.Add(UiKit.Text($"{into} / {size} SP  {next}", "pass-sp"));
+            string today = $"Today {pass.TodaySp} / {pass.DailyCap} SP";
+            if (pass.CatchingUp)
+                today += "   catch-up x" + pass.Pack.season_pass.sp.catchup.mult.ToString("0.##");
+            progress.Add(UiKit.Text(today, "pass-today"));
+            head.Add(progress);
+
+            var buttons = UiKit.Div("pass-buttons");
+            if (!pass.Save.premium)
+            {
+                var unlock = IconBtn($"Premium  {pass.PremiumPrice}", "ui_crystal", () => ShowPremium(pass), "btn-accent");
+                unlock.name = "pass-premium";
+                unlock.SetEnabled(pass.CanBuyPremium);
+                buttons.Add(unlock);
+            }
+            else
+                buttons.Add(Chip("ui_check", "PREMIUM", "pass-premium-on"));
+
+            var skip = IconBtn($"Skip tier  {pass.SkipPrice}", "ui_crystal", () => ShowSkip(pass), "btn-small");
+            skip.name = "pass-skip";
+            skip.SetEnabled(pass.CheckSkip() == PassResult.Ok);
+            buttons.Add(skip);
+            head.Add(buttons);
+            body.Add(head);
+
+            // the two tracks: labels on the left, one column per tier, swiped sideways
+            var ladder = UiKit.Div("pass-ladder");
+            var labels = UiKit.Div("pass-labels");
+            labels.Add(UiKit.Div("pass-label-gap"));
+            var premiumLabel = UiKit.Div("pass-label", "premium");
+            if (!pass.Save.premium)
+                premiumLabel.Add(UiKit.Icon(UiKit.UiIcon("ui_lock"), "pass-label-lock"));
+            premiumLabel.Add(UiKit.Text("PREMIUM", "pass-label-text"));
+            labels.Add(premiumLabel);
+            var freeLabel = UiKit.Div("pass-label", "free");
+            freeLabel.Add(UiKit.Text("FREE", "pass-label-text"));
+            labels.Add(freeLabel);
+            ladder.Add(labels);
+
+            ScrollView row = DragScroll.Carousel("pass-tiers");
+            row.AddToClassList("pass-row");
+            int firstOpen = 0;
+            for (int t = 1; t <= pass.Pack.TierCount; t++)
+            {
+                row.Add(TierColumn(pass, t));
+                if (firstOpen == 0 && (pass.Claimable(t, false) || pass.Claimable(t, true) || !pass.Reached(t)))
+                    firstOpen = t;
+            }
+            row.Add(OverflowColumn(pass));
+            ladder.Add(row);
+            body.Add(ladder);
+
+            // jump to the first open tier once (rebuilds keep the swiped place)
+            if (!jumped)
+            {
+                jumped = true;
+                int index = Mathf.Max(0, firstOpen - 2);
+                row.RegisterCallback<GeometryChangedEvent>(e =>
+                {
+                    if (row.userData != null)
+                        return;
+                    row.userData = true;
+                    row.scrollOffset = new Vector2(index * ColumnWidth, 0f);
+                });
+            }
+
+            var foot = UiKit.Div("pass-foot");
+            int pending = pass.PendingCount - pass.TasksPending;
+            var all = UiKit.Btn("Claim all", () => ClaimAll(pass), "btn-primary");
+            all.name = "pass-claim-all";
+            all.SetEnabled(pending > 0);
+            foot.Add(all);
+            foot.Add(UiKit.Text(phase == PassPhase.Active ? "Daily limit resets at 04:00. Rewards you reach are never lost." : "Everything reached is paid out when the season closes.", "pass-hint"));
+            body.Add(foot);
+        }
+
+        // column width incl. margin, see .pass-col in Pass.uss
+        const float ColumnWidth = 224f;
+
+        VisualElement TierColumn(PassService pass, int t)
+        {
+            PassTier tier = pass.Pack.season_pass.tiers[t - 1];
+            bool reached = pass.Reached(t);
+            var col = UiKit.Div("pass-col");
+            col.name = "pass-tier-" + t;
+            col.EnableInClassList("reached", reached);
+            col.EnableInClassList("milestone", t % 5 == 0);
+            col.Add(UiKit.Text(t.ToString(), "pass-col-number"));
+            col.Add(Cell(pass, t, tier.premium, true));
+            col.Add(Cell(pass, t, tier.free, false));
+            return col;
+        }
+
+        VisualElement Cell(PassService pass, int t, List<PassReward> rewards, bool premium)
+        {
+            var cell = UiKit.Div("pass-cell", premium ? "premium" : "free");
+            bool claimed = pass.Claimed(t, premium);
+            bool locked = premium && !pass.Save.premium;
+            bool reached = pass.Reached(t);
+            cell.EnableInClassList("claimed", claimed);
+            cell.EnableInClassList("locked", locked);
+            cell.EnableInClassList("reached", reached && !claimed && !locked);
+
+            var rewardRow = UiKit.Div("pass-rewards");
+            foreach (PassReward r in rewards)
+                rewardRow.Add(RewardView(r));
+            cell.Add(rewardRow);
+
+            var state = UiKit.Div("pass-cell-state");
+            if (claimed)
+                state.Add(UiKit.Icon(UiKit.UiIcon("ui_check"), "pass-state-icon"));
+            else if (locked)
+                state.Add(UiKit.Icon(UiKit.UiIcon("ui_lock"), "pass-state-icon"));
+            else if (reached && pass.CanClaimPhase)
+            {
+                var claim = UiKit.Btn("Claim", () => ClaimTier(pass, t, premium), "btn-small", "btn-primary", "plain", "pass-claim");
+                claim.name = $"pass-claim-{t}-{(premium ? "p" : "f")}";
+                state.Add(claim);
+            }
+            cell.Add(state);
+
+            if (locked)
+                cell.RegisterCallback<ClickEvent>(_ => ShowPremium(pass));
+            return cell;
+        }
+
+        VisualElement OverflowColumn(PassService pass)
+        {
+            PassOverflow o = pass.Pack.season_pass.overflow;
+            var col = UiKit.Div("pass-col", "pass-overflow");
+            col.Add(UiKit.Text("+", "pass-col-number"));
+            var card = UiKit.Div("pass-cell", "overflow-cell");
+            card.Add(UiKit.Text("OVERFLOW", "pass-overflow-title"));
+            var rewards = UiKit.Div("pass-rewards");
+            foreach (PassReward r in o.reward)
+                rewards.Add(RewardView(r));
+            card.Add(rewards);
+            var pips = UiKit.Div("pass-pips");
+            for (int i = 1; i <= o.max; i++)
+                pips.Add(UiKit.Icon(UiKit.UiIcon(i <= pass.Overflow ? "ui_level_pip_on" : "ui_level_pip_off"), "pass-pip"));
+            card.Add(pips);
+            card.Add(UiKit.Text($"every {o.every_sp} SP", "pass-overflow-sub"));
+            if (pass.OverflowClaimable > 0)
+                card.Add(UiKit.Btn("Claim", () => Report(pass.ClaimOverflow(), "Overflow reward claimed"), "btn-small", "btn-primary", "plain", "pass-claim"));
+            col.Add(card);
+            return col;
+        }
+
+        VisualElement RewardView(PassReward r)
+        {
+            var view = UiKit.Div("pass-reward");
+            Sprite icon = null;
+            string text = r.count.ToString();
+            Rarity rarity = Rarity.Common;
+            switch (r.kind)
+            {
+                case "COINS": icon = UiKit.UiIcon("ui_coin"); break;
+                case "CRYSTALS": icon = UiKit.UiIcon("ui_crystal"); rarity = Rarity.Rare; break;
+                case "ITEM":
+                    if (Ctx.Items != null && Ctx.Items.TryGet(r.id, out ItemDefinition item))
+                    {
+                        icon = item.Icon;
+                        rarity = item.Rarity;
+                    }
+                    text = "x" + r.count;
+                    break;
+                case "COSMETIC":
+                    icon = UiKit.UiIcon(r.id);
+                    text = CosmeticName(r.id);
+                    rarity = Rarity.Epic;
+                    break;
+            }
+            view.AddToClassList("rarity-" + rarity.ToString().ToLowerInvariant());
+            view.Add(UiKit.Icon(icon, "pass-reward-icon"));
+            view.Add(UiKit.Text(text, "pass-reward-text"));
+            return view;
+        }
+
+        string CosmeticName(string id) =>
+            Ctx.Cosmetics != null && Ctx.Cosmetics.TryGet(id, out CosmeticDefinition c) ? c.DisplayName : id;
+
+        string Describe(PassReward r)
+        {
+            switch (r.kind)
+            {
+                case "COINS": return $"{r.count} coins";
+                case "CRYSTALS": return $"{r.count} crystals";
+                case "ITEM": return Ctx.Items != null && Ctx.Items.TryGet(r.id, out ItemDefinition item) ? $"{r.count} {item.DisplayName}" : r.id;
+                case "COSMETIC": return CosmeticName(r.id);
+                default: return r.id;
+            }
+        }
+
+        static Button IconBtn(string text, string icon, Action onClick, params string[] classes)
+        {
+            var b = UiKit.Btn("", onClick, classes);
+            b.AddToClassList("has-icon");
+            b.Add(UiKit.Text(text, "btn-label"));
+            b.Add(UiKit.Icon(UiKit.UiIcon(icon), "btn-icon", "btn-icon-after"));
+            return b;
+        }
+
+        void ClaimTier(PassService pass, int t, bool premium)
+        {
+            List<PassReward> rewards = premium ? pass.Pack.season_pass.tiers[t - 1].premium : pass.Pack.season_pass.tiers[t - 1].free;
+            Report(pass.Claim(t, premium), "Tier " + t + ": " + string.Join(", ", rewards.ConvertAll(Describe)), rewards);
+        }
+
+        void ClaimAll(PassService pass)
+        {
+            int coins = Ctx.State.Wallet.Coins;
+            int n = pass.ClaimAll();
+            if (n <= 0)
+            {
+                Ctx.Toast(PassService.Describe(PassResult.StorageFull));
+                return;
+            }
+            Ctx.Toast($"{n} {UiKit.Plural(n, "reward", "rewards")} claimed");
+            if (Ctx.State.Wallet.Coins > coins)
+                Ctx.CoinBurst?.Invoke(Ctx.State.Wallet.Coins - coins);
+        }
+
+        void Report(PassResult result, string ok, List<PassReward> rewards = null)
+        {
+            if (result != PassResult.Ok)
+            {
+                Ctx.Toast(PassService.Describe(result));
+                return;
+            }
+            Ctx.Toast(ok);
+            if (rewards != null)
+                foreach (PassReward r in rewards)
+                    if (r.kind == "COINS")
+                        Ctx.CoinBurst?.Invoke(r.count);
+        }
+
+        void ShowPremium(PassService pass)
+        {
+            var panel = UiKit.Div("popup-card", "pass-popup");
+            panel.Add(UiKit.Text("Season Pass Premium", "popup-name"));
+            if (pass.Save.premium)
+            {
+                panel.Add(UiKit.Text("Premium is unlocked for this season.", "popup-text"));
+                panel.Add(UiKit.Btn("OK", Ctx.Host.HidePopup, "btn-small", "btn-primary", "plain"));
+                Ctx.Host.ShowPopup(panel);
+                return;
+            }
+
+            int back = pass.RetroactiveCrystals;
+            int total = 0;
+            foreach (PassTier t in pass.Pack.season_pass.tiers)
+                foreach (PassReward r in t.premium)
+                    if (r.kind == "CRYSTALS")
+                        total += r.count;
+            panel.Add(UiKit.Text($"A second reward on every tier: outfits, coins, materials and {total} crystals back over the season. No power, only looks and comfort.", "popup-text"));
+            panel.Add(UiKit.Text(back > 0 ? $"You get {back} crystals back right away for the tiers you already reached." : "Tiers you reach later pay out as you go.", "popup-sub"));
+            panel.Add(UiKit.Text($"Price {pass.PremiumPrice} crystals, {pass.PremiumPrice - total} after the crystals in the track.", "popup-sub"));
+
+            int crystals = Ctx.State.Wallet.Crystals;
+            var buttons = UiKit.Div("pass-popup-buttons");
+            buttons.Add(UiKit.Btn("Not now", Ctx.Host.HidePopup, "btn-small", "plain"));
+            if (crystals >= pass.PremiumPrice)
+            {
+                var buy = IconBtn($"Unlock  {pass.PremiumPrice}", "ui_crystal", () =>
+                {
+                    PassResult result = pass.BuyPremium(new CrystalPurchase());
+                    Ctx.Host.HidePopup();
+                    Report(result, back > 0 ? $"Premium unlocked! +{back} crystals back" : "Premium unlocked!");
+                }, "btn-accent");
+                buy.name = "pass-premium-buy";
+                buttons.Add(buy);
+            }
+            else
+                panel.Add(UiKit.Text($"You need {pass.PremiumPrice - crystals} more crystals.", "popup-text", "pass-missing"));
+            panel.Add(buttons);
+            Ctx.Host.ShowPopup(panel);
+        }
+
+        void ShowSkip(PassService pass)
+        {
+            int tier = pass.Tier + 1;
+            var panel = UiKit.Div("popup-card", "pass-popup");
+            panel.Add(UiKit.Text($"Skip to tier {tier}?", "popup-name"));
+            panel.Add(UiKit.Text($"Costs {pass.SkipPrice} crystals. {pass.SkipsLeft} skips left this season, up to tier {pass.Pack.season_pass.skip.max_tier}. Its rewards are paid at once.", "popup-text"));
+            var buttons = UiKit.Div("pass-popup-buttons");
+            buttons.Add(UiKit.Btn("Not now", Ctx.Host.HidePopup, "btn-small", "plain"));
+            var go = IconBtn($"Skip  {pass.SkipPrice}", "ui_crystal", () =>
+            {
+                PassResult result = pass.Skip();
+                Ctx.Host.HidePopup();
+                Report(result, $"Tier {tier} reached");
+            }, "btn-accent");
+            go.name = "pass-skip-buy";
+            buttons.Add(go);
+            panel.Add(buttons);
+            Ctx.Host.ShowPopup(panel);
+        }
+
+        void ShowSettlement(PassService pass)
+        {
+            var panel = UiKit.Div("popup-card", "pass-popup");
+            panel.Add(UiKit.Text(pass.Pack.DisplayName + " is over", "popup-name"));
+            panel.Add(UiKit.Text("Everything you reached and did not claim was paid out:", "popup-text"));
+            var rewards = UiKit.Div("pass-rewards", "pass-summary");
+            foreach (PassReward r in pass.LastSettlement)
+                rewards.Add(RewardView(r));
+            panel.Add(rewards);
+            panel.Add(UiKit.Btn("OK", () => { pass.LastSettlement.Clear(); Ctx.Host.HidePopup(); }, "btn-small", "btn-primary", "plain"));
+            Ctx.Host.ShowPopup(panel);
+        }
+
+        // ----- Challenges -----
+
+        void BuildChallenges(VisualElement body, PassService pass)
+        {
+            var head = UiKit.Div("ch-head");
+            head.Add(UiKit.Text(pass.Phase == PassPhase.Active ? $"New daily challenges in {Duration(pass.UntilNextDay)}" : "The season is not running", "ch-next"));
+            head.Add(UiKit.Div("spacer"));
+            head.Add(UiKit.Text($"Today {pass.TodaySp} / {pass.DailyCap} SP", "pass-today"));
+            body.Add(head);
+
+            var columns = UiKit.Div("ch-columns");
+            columns.Add(ChallengeColumn(pass, "daily", "TODAY"));
+            columns.Add(ChallengeColumn(pass, "weekly", "THIS WEEK"));
+            columns.Add(ChallengeColumn(pass, "season", "SEASON"));
+            body.Add(columns);
+        }
+
+        VisualElement ChallengeColumn(PassService pass, string scope, string title)
+        {
+            var col = UiKit.Div("ch-col");
+            col.Add(UiKit.Text(title, "ch-title"));
+            foreach (PassTask task in pass.Save.tasks)
+            {
+                if (task.scope != scope)
+                    continue;
+                PassChallenge c = pass.Pack.Challenge(task.id);
+                if (c != null)
+                    col.Add(ChallengeRow(pass, task, c));
+            }
+            return col;
+        }
+
+        VisualElement ChallengeRow(PassService pass, PassTask task, PassChallenge c)
+        {
+            bool open = pass.Unlocked(c);
+            var row = UiKit.Div("ch-row");
+            row.name = "ch-" + c.id;
+            row.EnableInClassList("done", task.done);
+            row.EnableInClassList("locked", !open);
+            row.Add(UiKit.Icon(UiKit.UiIcon(ChallengeIcon(c.@event)), "ch-icon"));
+
+            var info = UiKit.Div("ch-info");
+            info.Add(UiKit.Text(ChallengeText(c), "ch-text"));
+            var track = UiKit.Div("bar-track", "ch-track");
+            var fill = UiKit.Div("bar-fill", "ch-fill");
+            fill.style.width = Length.Percent(Mathf.Clamp01(task.count / (float)Mathf.Max(1, c.count)) * 100f);
+            track.Add(fill);
+            info.Add(track);
+            info.Add(UiKit.Text(open ? $"{task.count} / {c.count}" : $"from week {c.weeks[0]}", "ch-count"));
+            row.Add(info);
+
+            var right = UiKit.Div("ch-right");
+            right.Add(UiKit.Text($"+{c.sp} SP", "ch-sp"));
+            if (task.claimed)
+                right.Add(WindowParts.Tag("Claimed", "tag-ok"));
+            else if (task.done && pass.CanClaimPhase)
+            {
+                var claim = UiKit.Btn("Claim", () => Report(pass.ClaimTask(task.id), $"+{c.sp} SP"), "btn-small", "btn-primary", "plain", "pass-claim");
+                claim.name = "ch-claim-" + c.id;
+                right.Add(claim);
+            }
+            row.Add(right);
+            return row;
+        }
+
+        static string ChallengeIcon(string ev)
+        {
+            switch (ev)
+            {
+                case "kill": return "quest_kill";
+                case "boss_kill": return "quest_boss";
+                case "search": return "quest_search";
+                case "handin_tag":
+                case "handin_cat":
+                case "sell_coins": return "quest_handin";
+                case "craft": return "act_craft";
+                default: return "quest_extract";
+            }
+        }
+
+        public static string ChallengeText(PassChallenge c)
+        {
+            int n = c.count;
+            switch (c.@event)
+            {
+                case "raid_extract": return $"Extract from {n} {UiKit.Plural(n, "raid", "raids")}";
+                case "raid_extract_night": return $"Extract from {n} night {UiKit.Plural(n, "raid", "raids")}";
+                case "raid_extract_value": return $"Extract with loot worth {c.minLoot}+ coins";
+                case "raid_extract_streak": return $"Extract {n} raids in a row";
+                case "kill": return $"Defeat {n} {UiKit.Plural(n, "enemy", "enemies")}";
+                case "boss_kill": return $"Defeat {n} {UiKit.Plural(n, "boss", "bosses")}";
+                case "search": return $"Search {n} containers";
+                case "handin_tag": return $"Sell {n} {c.tag} items";
+                case "handin_cat": return $"Sell {n} {c.cat} items";
+                case "sell_coins": return $"Sell goods worth {n} coins";
+                case "craft": return $"Craft {n} {UiKit.Plural(n, "item", "items")}";
+                default: return c.id;
+            }
+        }
+
+        static string Duration(TimeSpan span)
+        {
+            if (span.TotalSeconds <= 0)
+                return "0m";
+            if (span.TotalDays >= 1)
+                return $"{(int)span.TotalDays}d {span.Hours}h";
+            if (span.TotalHours >= 1)
+                return $"{(int)span.TotalHours}h {span.Minutes}m";
+            return $"{Math.Max(1, span.Minutes)}m";
+        }
+    }
+}

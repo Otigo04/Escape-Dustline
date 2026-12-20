@@ -302,6 +302,8 @@ namespace Dustline.Raid
             if (safe != null)
                 state.SafeBox.CopyFrom(safe);
             state.Stats.raids++;
+            if (!TutorialRun)
+                Pass.Progress.RaidEnded(extracted, Kills, bossKills, loot, RaidTimeChoice.Current == RaidTime.Night);
 
             int xp = RaidRewards.Xp(outcome, Kills, extracted ? Concat(loot, inSafe) : loot) + bossKills * BossXp;
             if (TutorialRun && extracted && !state.TutorialDone)

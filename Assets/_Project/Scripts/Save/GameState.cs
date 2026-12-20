@@ -75,6 +75,11 @@ namespace Dustline.Save
         // The endless coin sink (T8).
         public Renown Renown { get; }
 
+        // Season pass progress, finished seasons and the live clock's high-water mark (battle pass spec, sections 9 and 10).
+        public Pass.SavedPass PassSave { get; private set; } = new Pass.SavedPass();
+        public List<Pass.SavedPassResult> PassHistory { get; } = new List<Pass.SavedPassResult>();
+        public Pass.LiveClock Clock { get; } = new Pass.LiveClock();
+
         // A bigger storage after an upgrade. The grid only ever grows.
         void ApplyBuildingLevels()
         {
@@ -290,6 +295,9 @@ namespace Dustline.Save
             int paid = SalePrice(item, count);
             Storage.Remove(item, count);
             Wallet.Add(Currency.Coins, paid);
+            // the season pass counts sales (sell_coins) and goods given to traders (handin)
+            Pass.Progress.Emit("sell_coins", paid);
+            Pass.Progress.HandIn(item, count);
             return paid;
         }
 
@@ -348,6 +356,9 @@ namespace Dustline.Save
             data.renownLevel = Renown.Level;
             data.renownProgress = Renown.Progress;
             data.renownDonated = Renown.TotalDonated;
+            data.seasonPass = PassSave;
+            data.passHistory.AddRange(PassHistory);
+            data.clockSeenUtc = Clock.LastSeenUtc;
             foreach (Crafting.CraftJob job in craftJobs)
                 data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
             data.stats = Stats.Copy();
@@ -386,6 +397,11 @@ namespace Dustline.Save
             state.Buildings.Restore(data.buildings, data.builders);
             state.ApplyBuildingLevels();
             state.Renown.Restore(data.renownLevel, data.renownProgress, data.renownDonated);
+            if (data.seasonPass != null)
+                state.PassSave = data.seasonPass;
+            if (data.passHistory != null)
+                state.PassHistory.AddRange(data.passHistory);
+            state.Clock.Restore(data.clockSeenUtc);
 
             // the storage grid keeps the places of its items
             foreach (SavedCell saved in data.stash)

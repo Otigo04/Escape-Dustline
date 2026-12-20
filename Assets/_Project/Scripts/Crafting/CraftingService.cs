@@ -139,6 +139,7 @@ namespace Dustline.Crafting
             state.RemoveCraftJob(job);
             state.Storage.Add(job.Item, job.Count);
             state.NoteCrafted();
+            Pass.Progress.Emit("craft", job.Count);
             return CraftResult.Ok;
         }
 
