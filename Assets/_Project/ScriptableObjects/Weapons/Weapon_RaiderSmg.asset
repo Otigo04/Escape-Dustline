@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Combat.WeaponDefinition
   displayName: Raider SMG
   weaponClass: 1
-  damage: 5
+  damage: 4
   fireInterval: 1.7
   range: 12
   projectileSpeed: 13
@@ -23,5 +23,7 @@ MonoBehaviour:
   ammoType: 0
   magazineSize: 12
   reloadSeconds: 1.6
+  pellets: 1
+  beamColor: {r: 0, g: 0, b: 0, a: 0}
   burstCount: 4
   burstInterval: 0.12

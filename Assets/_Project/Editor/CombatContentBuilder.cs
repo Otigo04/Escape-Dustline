@@ -200,7 +200,7 @@ namespace Dustline.EditorTools
             Magazine("Weapon_AssaultRifle", AmmoType.Rifle, 30, 2.1f);
 
             // enemy guns: no ammunition, bursts
-            EnemyGun("Weapon_RaiderSmg", "Raider SMG", damage: 5f, interval: 1.7f, range: 12f, spread: 9f, burst: 4, burstInterval: 0.12f);
+            EnemyGun("Weapon_RaiderSmg", "Raider SMG", damage: 4f, interval: 1.7f, range: 12f, spread: 9f, burst: 4, burstInterval: 0.12f);
             EnemyGun("Weapon_WarlordSmg", "Warlord SMG", damage: 6f, interval: 1.5f, range: 13f, spread: 12f, burst: 8, burstInterval: 0.09f);
         }
 
