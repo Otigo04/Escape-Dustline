@@ -5,6 +5,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using Blocker = Dustline.Raid.SuburbsLayout.Blocker;
+using Plot = Dustline.Raid.SuburbsLayout.Plot;
 using Squad = Dustline.Raid.SuburbsLayout.Squad;
 
 namespace Dustline.Tests
@@ -22,12 +23,15 @@ namespace Dustline.Tests
                 yield return ($"container {c.Model} at {c.X},{c.Z}", new Vector3(c.X, 0f, c.Z));
         }
 
-        [Test]
-        public void Buildings_StayInsideTheMap_AndDoNotOverlap()
-        {
-            var all = SuburbsLayout.Buildings.Select(b => (b.Id, b.Footprint))
+        static List<(string id, Rect rect)> Solids() =>
+            SuburbsLayout.Plots.Select(p => (p.Id, p.Area))
+                .Concat(SuburbsLayout.Buildings.Select(b => (b.Id, b.Footprint)))
                 .Concat(SuburbsLayout.Blockers.Select(b => (b.Id, b.Area))).ToList();
 
+        [Test]
+        public void Plots_Landmarks_AndBlockers_StayInsideTheMap_AndDoNotOverlap()
+        {
+            var all = Solids();
             foreach (var (id, rect) in all)
             {
                 Assert.GreaterOrEqual(rect.xMin, -SuburbsLayout.Half, id);
@@ -38,7 +42,56 @@ namespace Dustline.Tests
 
             for (int i = 0; i < all.Count; i++)
                 for (int j = i + 1; j < all.Count; j++)
-                    Assert.IsFalse(all[i].Item2.Overlaps(all[j].Item2), $"{all[i].Item1} overlaps {all[j].Item1}");
+                    Assert.IsFalse(all[i].rect.Overlaps(all[j].rect), $"{all[i].id} overlaps {all[j].id}");
+        }
+
+        [Test]
+        public void EveryHouse_FitsInItsPlot()
+        {
+            foreach (Plot plot in SuburbsLayout.Plots)
+            {
+                Vector2 half = plot.HouseSize * 0.5f;
+                Quaternion turn = Quaternion.Euler(0f, plot.Yaw, 0f);
+                foreach (var corner in new[] { new Vector3(-half.x, 0f, -half.y), new Vector3(half.x, 0f, -half.y), new Vector3(half.x, 0f, half.y), new Vector3(-half.x, 0f, half.y) })
+                {
+                    Vector3 p = plot.Center + turn * corner;
+                    Assert.IsTrue(plot.Area.Contains(new Vector2(p.x, p.z)), $"{plot.Id}: corner {p} sticks out of the plot");
+                }
+            }
+        }
+
+        [Test]
+        public void Roads_DoNotCutIntoPlotsOrBuildings()
+        {
+            var rects = SuburbsLayout.Plots.Select(p => (p.Id, p.Area)).Concat(SuburbsLayout.Buildings.Select(b => (b.Id, b.Footprint)));
+            foreach (var (id, r) in rects)
+            {
+                var probes = new[]
+                {
+                    new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax),
+                    new Vector2(r.center.x, r.yMin), new Vector2(r.center.x, r.yMax), new Vector2(r.xMin, r.center.y), new Vector2(r.xMax, r.center.y), r.center
+                };
+                foreach (SuburbsLayout.Road road in SuburbsLayout.Roads)
+                    foreach (Vector2 p in probes)
+                        Assert.Greater(road.DistanceTo(p), road.Width * 0.5f, $"road {road.Id} cuts into {id} at {p}");
+            }
+        }
+
+        [Test]
+        public void Plot_DoorFacesItsPoint()
+        {
+            Plot h07 = SuburbsLayout.Plots.First(p => p.Id == "h07");
+            Assert.Less(h07.Front.z, -0.99f);
+            Assert.AreEqual(h07.Center.z - h07.HouseSize.y * 0.5f, h07.Door.z, 0.01f);
+        }
+
+        [Test]
+        public void Road_DistanceTo_MeasuresToTheNearestSegment()
+        {
+            var road = new SuburbsLayout.Road("r", RoadKind.Street, 4f, 0f, 0f, 10f, 0f, 10f, 10f);
+            Assert.AreEqual(3f, road.DistanceTo(new Vector2(5f, 3f)), 0.001f);
+            Assert.AreEqual(2f, road.DistanceTo(new Vector2(12f, 5f)), 0.001f);
+            Assert.AreEqual(5f, road.DistanceTo(new Vector2(-3f, -4f)), 0.001f);
         }
 
         [Test]
@@ -71,6 +124,7 @@ namespace Dustline.Tests
             Squad[] bosses = SuburbsLayout.Squads.Where(s => s.Boss).ToArray();
             Assert.AreEqual(1, bosses.Length);
             Assert.AreEqual(SuburbsZone.SunsetHeights, bosses[0].Zone);
+            Assert.Greater(bosses[0].Position.z, SuburbsLayout.FenceZ + 1f);
             foreach (Squad s in SuburbsLayout.Squads)
             {
                 Assert.IsNotEmpty(s.Members, s.Id);
@@ -83,9 +137,11 @@ namespace Dustline.Tests
         {
             foreach (SuburbsZone zone in System.Enum.GetValues(typeof(SuburbsZone)))
             {
-                Assert.IsTrue(SuburbsLayout.Buildings.Any(b => b.Zone == zone), zone + " has no building");
+                Assert.IsTrue(SuburbsLayout.Buildings.Any(b => b.Zone == zone) || SuburbsLayout.Plots.Any(p => p.Zone == zone), zone + " has no building");
                 Assert.GreaterOrEqual(SuburbsLayout.Containers.Count(c => c.Zone == zone), 3, zone + " has too few containers");
             }
+
+            Assert.GreaterOrEqual(SuburbsLayout.Containers.Length, 25);
         }
 
         [Test]
@@ -106,11 +162,10 @@ namespace Dustline.Tests
             Assert.AreEqual(-SuburbsLayout.Half, fence[0].Area.xMin, 0.01f);
             Assert.AreEqual(SuburbsLayout.Half, fence[1].Area.xMax, 0.01f);
             Assert.AreEqual(SuburbsLayout.GateWidth, fence[1].Area.xMin - fence[0].Area.xMax, 0.01f);
+            Assert.AreEqual(SuburbsLayout.FenceZ, fence[0].Area.yMin, 0.01f);
             Assert.AreEqual(fence[0].Area.yMin, fence[1].Area.yMin, 0.01f);
 
-            // everything past the fence lies north of it
-            float fenceZ = fence[0].Area.yMax;
-            Assert.Greater(SuburbsLayout.Extractions.First(e => e.Id == "rail").Position.z, fenceZ);
+            Assert.Greater(SuburbsLayout.Extractions.First(e => e.Id == "rail").Position.z, fence[0].Area.yMax);
         }
     }
 }

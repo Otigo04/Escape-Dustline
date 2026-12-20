@@ -57,13 +57,17 @@ namespace Dustline.EditorTools
             SceneManager.MoveGameObjectToScene(level, scene);
             BuildGround(level.transform);
             BuildBoundary(level.transform);
+            Material wall = Grey("Wall", new Color(0.62f, 0.6f, 0.56f));
             foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings)
             {
                 if (b.Enterable)
-                    BuildHollow(level.transform, b, Grey("Wall", new Color(0.62f, 0.6f, 0.56f)));
+                    BuildHollow(level.transform, b.Id, b.Center, b.LocalSize, b.Yaw, Height(b.Kind), DoorWidth(b.Kind), wall);
                 else
-                    BuildSolid(level.transform, b.Id, b.Footprint, Height(b.Kind), Grey("Wall", new Color(0.62f, 0.6f, 0.56f)));
+                    BuildSolid(level.transform, b.Id, b.Footprint, Height(b.Kind), wall);
             }
+
+            foreach (SuburbsLayout.Plot p in SuburbsLayout.Plots)
+                BuildHollow(level.transform, p.Id, p.Center, p.HouseSize, p.Yaw, 3f, 2f, wall);
 
             foreach (SuburbsLayout.Blocker b in SuburbsLayout.Blockers)
                 BuildSolid(level.transform, b.Id, b.Area, b.Id == "pond" ? 0.8f : 2f, Grey("Blocker", new Color(0.35f, 0.45f, 0.55f)));
@@ -127,40 +131,25 @@ namespace Dustline.EditorTools
         static void BuildSolid(Transform parent, string name, Rect area, float height, Material material) =>
             Slab(parent, name, area.center.x, area.center.y, area.width, area.height, height, material);
 
-        // four walls, one of them with a door gap in the middle, no roof (the greybox is looked into from above)
-        static void BuildHollow(Transform parent, SuburbsLayout.Building b, Material material)
+        // four walls, the front one (local +z) with a door gap in the middle, no roof (the greybox is looked into from
+        // above). The walls hang under one object that carries the position and the turn.
+        static void BuildHollow(Transform parent, string id, Vector3 center, Vector2 size, float yaw, float h, float door, Material material)
         {
-            Rect r = b.Footprint;
-            float h = Height(b.Kind), t = WallThickness;
-            float door = b.Kind == BuildingKind.Supermarket || b.Kind == BuildingKind.School ? 4f : 2.4f;
+            var group = new GameObject(id).transform;
+            group.SetParent(parent, false);
+            group.SetPositionAndRotation(center, Quaternion.Euler(0f, yaw, 0f));
+            float t = WallThickness, hx = size.x * 0.5f, hz = size.y * 0.5f;
 
-            void Segment(string name, bool alongX, float fixedAt, float from, float to)
-            {
-                float mid = (from + to) * 0.5f, length = to - from;
-                if (alongX)
-                    Slab(parent, $"{b.Id}_{name}", mid, fixedAt, length, t, h, material);
-                else
-                    Slab(parent, $"{b.Id}_{name}", fixedAt, mid, t, length, h, material);
-            }
-
-            void Wall(string name, bool alongX, float fixedAt, float from, float to, bool hasDoor)
-            {
-                if (!hasDoor)
-                {
-                    Segment(name, alongX, fixedAt, from, to);
-                    return;
-                }
-
-                float mid = (from + to) * 0.5f;
-                Segment(name + "_a", alongX, fixedAt, from, mid - door * 0.5f);
-                Segment(name + "_b", alongX, fixedAt, mid + door * 0.5f, to);
-            }
-
-            Wall("S", true, r.yMin + t * 0.5f, r.xMin, r.xMax, b.Door == DoorSide.South);
-            Wall("N", true, r.yMax - t * 0.5f, r.xMin, r.xMax, b.Door == DoorSide.North);
-            Wall("W", false, r.xMin + t * 0.5f, r.yMin, r.yMax, b.Door == DoorSide.West);
-            Wall("E", false, r.xMax - t * 0.5f, r.yMin, r.yMax, b.Door == DoorSide.East);
+            Slab(group, id + "_Back", 0f, -hz + t * 0.5f, size.x, t, h, material);
+            Slab(group, id + "_Left", -hx + t * 0.5f, 0f, t, size.y, h, material);
+            Slab(group, id + "_Right", hx - t * 0.5f, 0f, t, size.y, h, material);
+            float piece = (size.x - door) * 0.5f;
+            Slab(group, id + "_Front_a", -hx + piece * 0.5f, hz - t * 0.5f, piece, t, h, material);
+            Slab(group, id + "_Front_b", hx - piece * 0.5f, hz - t * 0.5f, piece, t, h, material);
         }
+
+        static float DoorWidth(BuildingKind kind) =>
+            kind == BuildingKind.Supermarket || kind == BuildingKind.School || kind == BuildingKind.Gym || kind == BuildingKind.Barn ? 4f : 2f;
 
         // a solid box that is never walkable, not even on its top, so no NavMesh islands form on roofs and walls
         static GameObject Slab(Transform parent, string name, float cx, float cz, float sx, float sz, float height, Material material)
@@ -168,7 +157,8 @@ namespace Dustline.EditorTools
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
             go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(cx, height * 0.5f, cz);
+            go.transform.localPosition = new Vector3(cx, height * 0.5f, cz);
+            go.transform.localRotation = Quaternion.identity;
             go.transform.localScale = new Vector3(sx, height, sz);
             go.GetComponent<Renderer>().sharedMaterial = material;
             var modifier = go.AddComponent<NavMeshModifier>();
@@ -184,8 +174,12 @@ namespace Dustline.EditorTools
             {
                 case BuildingKind.GasStation: return 4f;
                 case BuildingKind.Supermarket:
-                case BuildingKind.School: return 5f;
-                case BuildingKind.Villa: return 4f;
+                case BuildingKind.School:
+                case BuildingKind.Gym:
+                case BuildingKind.Church: return 5f;
+                case BuildingKind.Villa:
+                case BuildingKind.VillaLarge:
+                case BuildingKind.Barn: return 4f;
                 case BuildingKind.BusShelter: return 2.5f;
                 default: return 3f;
             }
