@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.UI.MinimapData
   Map: {fileID: 2800000, guid: 1842ce408e64e45448ccacf5afc735bb, type: 3}
   Center: {x: 0, y: 0}
-  Size: 70.2254
+  Size: 166.39192
   Yaw: 45.000008

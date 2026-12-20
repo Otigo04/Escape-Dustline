@@ -22,7 +22,7 @@ namespace Dustline.EditorTools
         const string Folder = "Assets/_Project/Resources/" + MinimapData.Folder;
         const int Resolution = 1024;
         const float Margin = 4f;
-        static readonly string[] Scenes = { SceneNames.Raid, SceneNames.RaidSuburbs };
+        static readonly string[] Scenes = { SceneNames.Raid, SceneNames.RaidSuburbs, SceneNames.RaidTutorial };
 
         [MenuItem("Dustline/Bake Minimaps")]
         public static void BakeAll()
@@ -36,6 +36,14 @@ namespace Dustline.EditorTools
             Directory.CreateDirectory(Folder);
             foreach (string scene in Scenes)
                 Bake(scene);
+            AssetDatabase.SaveAssets();
+        }
+
+        // one map only, without touching the others (Dustline > Build Valeria uses it)
+        public static void BakeOne(string sceneName)
+        {
+            Directory.CreateDirectory(Folder);
+            Bake(sceneName);
             AssetDatabase.SaveAssets();
         }
 
@@ -152,11 +160,13 @@ namespace Dustline.EditorTools
                 }
         }
 
-        // The playable area: Suburbs from its layout, else the "Raid Bounds" walls (Valeria), else the "Ground..." renderers.
+        // The playable area: Suburbs and Valeria from their layouts, else the "Raid Bounds" walls (the tutorial map), else the "Ground..." renderers.
         static Bounds MapBounds(Scene scene, string sceneName)
         {
             if (sceneName == SceneNames.RaidSuburbs)
                 return new Bounds(Vector3.zero, new Vector3(SuburbsLayout.Half * 2f, 1f, SuburbsLayout.Half * 2f));
+            if (sceneName == SceneNames.Raid)
+                return new Bounds(Vector3.zero, new Vector3(ValeriaLayout.Half * 2f, 1f, ValeriaLayout.Half * 2f));
 
             bool any = false;
             var bounds = new Bounds();
