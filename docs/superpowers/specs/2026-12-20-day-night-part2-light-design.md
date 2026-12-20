@@ -88,3 +88,10 @@ Stärkere Gegner, besserer Loot, XP-Aufschlag bei Nacht (Teil 3). Batterie oder 
 - Emission kann Charaktere flach aussehen lassen. Die Stärken sind Startwerte und werden im Play Mode abgestimmt.
 - Viele Laternen nahe am Spieler plus Lampe können das Limit von 4 Zusatzlichtern pro Objekt überschreiten. Dann fällt das schwächste Licht auf dem Objekt weg. Im Play Mode an der Dorfplatz-Stelle prüfen.
 - fc ändert parallel Charaktere und Suburbs-Dateien. Abstimmung vor jedem Task, der fremde Dateien berührt.
+
+## Nachtrag 20.12. (nach der Abstimmung)
+
+- Abgestimmt im Play Mode: Taschenlampe Intensität 8 (statt 3) und 15° nach unten (statt 25°), Leuchtstärke Gegner 0,3 (statt 0,2). Beute 0,6 und Container 0,3 bleiben.
+- Nur der Nacht-Keyframe wurde dunkler (Mond 0,22, Ambient halbiert). Dämmerung und Morgengrauen blieben unverändert, weil sie im Test ausreichend wirkten.
+- `DarknessChanged` feuert nur noch, wenn sich die Dunkelheit wirklich ändert (und beim Start), damit `NightGlow` tagsüber keine Arbeit macht.
+- `NightGlow` nimmt Materialien schon beim Anhängen und einmal nach allen `Start`-Methoden (nicht erst beim ersten `DarknessChanged`). Gegner werden vorher gebacken (`EnemyAvatar.Awake`), das ist also unkritisch.

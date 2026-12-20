@@ -15,7 +15,7 @@ Spec: `docs/superpowers/specs/2026-12-20-day-night-part2-light-design.md`
 - Darkness je Keyframe: Day 0, Morning 0, Evening 0,2, Dusk 0,6, Dawn 0,5, Night 1. `LightsOn` ab Darkness 0,5.
 - Lampe: Spotlicht, Reichweite 12 m, Kegel 50°, ohne Schatten, keine Batterie. Knopf im Raid-HUD, am PC Taste F. Beim Raid-Start an, wenn `LightsOn`.
 - Erkennung: Faktor `Lerp(1, Lampe an ? 1,5 : 0,7, Darkness)` auf die Sichtweite der Gegner. Tagsüber 1.
-- Leuchtstärken bei voller Dunkelheit: Beute 0,6 (getönt in Seltenheitsfarbe), Container 0,3, Gegner 0,2. Bei Darkness 0 kein Leuchten und keine Materialkopie.
+- Leuchtstärken bei voller Dunkelheit: Beute 0,6 (getönt in Seltenheitsfarbe), Container 0,3, Gegner 0,2 (nach Abstimmung 0,3, siehe Nachtrag im Spec). Bei Darkness 0 kein Leuchten und keine Materialkopie.
 - Geteilte Materialien werden nie verändert, nur eigene Kopien.
 - Dunklere Nacht: Mond etwa halb so hell (0,45 → etwa 0,22), Ambient etwa halbiert. Endwerte nach Augenmaß im Play Mode (Task 7).
 - Post-Processing bleibt in Raids aus. Keine neuen Sounds.
