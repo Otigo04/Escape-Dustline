@@ -3,6 +3,15 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., PC: Suburbs lebendiger, Wege nach Sunset Heights, Schaukel
+
+- **Bugs:** Die alte Schaukel hatte 2-cm-Ketten (aus der Spielkamera unsichtbar, Sitze schwebten); ersetzt durch `Swing_Fixed` aus `suburbs_life.fbx`, Sitze pendeln (`Anim_SwingSeat*`). Sunset Heights: Zaun hat jetzt 4 Öffnungen (`SuburbsLayout.FenceOpenings`): Haupttor 8 m mit Wrack-Van quer (Lücke ca. 3 m), Barrikaden, Wachposten (Schuppen, Sandsäcke, Laterne), schwingender Torflügel; Breschen West (x -53), Park (x -20, mit Trampelpfad `side_path` vom Park) und Ost (x 46). NavMesh: alle Öffnungen begehbar, Start bis Boss-Villa 175 m ≈ 44 s, Ausgänge unverändert (28 / 46 / 57 s).
+- **Leben (Daten in `SuburbsDressing`/`SuburbsLayout`, Laufzeit in `SuburbsLife` und neu `SuburbsAmbience`):** 37 Props verdrahtet (`SuburbsKit.IsLifeProp`, Placer nimmt das Kind aus der FBX): Lager an den Camp-Trupps und drei verlassene Lager (Zelt, Plane, Feuer, Matratze, Laterne), Autoschlangen in einer Spur (Heights West, Allee Ost; `OnRoads`), Graffiti an Wänden, bunte Wäsche, Spielzeug, Wippe, Vogelscheuchen, Billboard, Bushaltestelle, Müllcontainer, Einkaufswagen, umgestürzte Bäume, Lichterketten am Platz. Tauben (heben als Schwarm ab), Ratten, Vogelschwärme starten ab und zu von selbst, Rauchsäulen (Villa, Allee, Scheune), Dampf, fliegendes Papier, roter Blinker auf dem Wasserturm, Windrad am Feld, flackernde Neonschilder (Kneipe, Tankstelle), laufender Van hinter dem Supermarkt, ferne Mündungsblitze am Kartenrand. Nachts: warmes Licht in etwa 45 % der Fenster (`Glow_Windows`, aus im Cutaway), Glühbirnen/Glut/Laternen (`Glow_Night`), alles unlit (kein Emission-Risiko). Drei Tote unter Planen mit Behälter (Bresche West, Lazarett vor der Turnhalle, Reisender an der Hauptstraße).
+- Fix nebenbei: `Anim_*` bekommen kein `BatchingStatic` mehr (sonst würde Wäsche/Schaukel im Build einfrieren).
+- **Draw Calls** (Editor, 2340 x 1080, ohne Gegner): Start 79, Platz 140 Tag / 145 Nacht (vorher mit 12 Tauben 234, deshalb kleine Tiere ohne Schatten), Allee 139, Markt 143, Schule 153, Heights 163, Kirche 187, Bresche West 208. SetPass 35 bis 50.
+- Geprüft im Play Mode (Screenshots): Platz Tag/Nacht, Tor, Spielplatz, Lager Tag/Nacht, Villen nachts, Tote. Minimap neu gebacken. EditMode 539/539.
+- **Offen:** Bäume wiegen sich nicht (statisch gebatcht). Graffiti nur grob an Hauswände gesetzt. Nicht am Handy gemessen.
+
 ## Stand 20.12., PC: Cheat-Menü, Arena und Aufnahme-Modus
 
 - **Anleitung: `docs/cheat-menue.md`.** Nur Editor und Development Build. Öffnen mit F1, drei Fingern oder dem kleinen DEV-Knopf oben in der Mitte. Reiter Player (God mode, Infinite ammo/grenades, No reload, One-hit kill, Speed, Münzen/Kristalle/XP/Level, alles freischalten, Loadouts), Items (jedes Item geben/anziehen), Enemies (alle 6 Gegnertypen vor dem Spieler, Trupp, Kill all), World (Uhrzeit, Taschenlampe, Zeitlupe, Extraktion, Teleport), Arena, Record (Clean recording).
