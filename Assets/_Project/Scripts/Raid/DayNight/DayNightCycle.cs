@@ -1,11 +1,12 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 
 namespace Dustline.Raid
 {
     // Runs the time of day in a raid: ticks the clock and writes the matching look into the sun, the ambient light and
-    // the "Scene Look Volume". Created automatically after a scene loads, but only where a RaidManager exists, so the camp
+    // the "Scene Look Volume". Created automatically whenever a scene with a RaidManager has loaded, so the camp
     // and the boot scene are untouched. Writes every update after SceneLook's one-time setup, so it always wins.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class DayNightCycle : MonoBehaviour
@@ -25,7 +26,17 @@ namespace Dustline.Raid
         WhiteBalance balance;
         float applied = float.NaN;
 
+        // The entry point fires once, for the first scene; raids load later, so listen to every scene load too.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Hook()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            Create();
+        }
+
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Create();
+
         static void Create()
         {
             if (FindAnyObjectByType<RaidManager>() == null || FindAnyObjectByType<DayNightCycle>() != null)
