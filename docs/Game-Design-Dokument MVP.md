@@ -63,7 +63,8 @@ Der MVP braucht etwa sechs KI-Gegnertypen. Namen, Werte und Verhalten sind noch 
 
 - [x] Namen und Größen der 3 Maps festlegen (siehe Entscheidungen und Map-Tabelle)
 - [ ] Namen, Verhalten und Werte der 6 Gegnertypen festlegen
-- [x] Waffenklassen festlegen (Nahkampf, Pistole, Gewehr)
+- [x] Waffenklassen festlegen (Pistole, Gewehr; Nahkampf gestrichen am 2026-12-20)
+- [ ] Skill "Nahkampf-Treffer" im Zweig Kampf ersetzen (es gibt keinen Nahkampf mehr)
 - [ ] Konkrete Balance-Werte (Loot-Raten, Container-Kosten, Schmiede-Level) festlegen
 - [ ] Offline-Speicherstand: vorerst akzeptiert, später ggf. Server für Premium-Käufe
 - [ ] Basis: Grundstücksgröße, Preise, Bauzeiten, weitere Baumeister (siehe `docs/base-plan.md`)
@@ -75,7 +76,7 @@ Der MVP braucht etwa sechs KI-Gegnertypen. Namen, Werte und Verhalten sind noch 
 - Maps: Dorf Valeria (leicht), Vorstadt Tungelheim (mittel), Industriezone Tungelheim (schwer)
 - Map-Bosse: an festen Stellen auf der Map, erreichbar durch Erkundung
 - Gegnertypen: 3 Fernkampf, 1 Tank, 1 Nahkampf, 1 Sprengstoff
-- Waffenklassen: Nahkampf, Pistole, Gewehr
+- Waffenklassen: Pistole, Gewehr. Kein Nahkampf für den Spieler, nur Schießen (Orhan, 2026-12-20)
 - Ausweichen: 0,6 Sekunden Bewegung, davon 0,3 Sekunden unverwundbar, 3 Sekunden Abklingzeit, keine Ausdauerkosten
 - Zielen (Orhan, 2026-12-17): manuell mit dem rechten Stick, gleichzeitig zielen und schießen, kein Auto-Zielen. Am PC Maus.
 - Basis begehbar (Orhan, 2026-12-17): Der Spieler läuft durch die Basis, Gebäude sind Räume, es gibt NPCs, Händler und ein Raid-Tor. Wirtschaft, Items und 5 Waffen: `docs/hub-plan.md`.
@@ -177,7 +178,7 @@ Die Entwicklungszeit ist ein Richtwert, der sich mit dem Fortschritt verschiebt.
 
 - 3 Maps: Dorf Valeria, Vorstadt Tungelheim, Industriezone Tungelheim, mit Map-Bossen an festen Stellen
 - 6 Gegnertypen: 3 Fernkampf, 1 Tank, 1 Nahkampf, 1 Sprengstoff
-- Waffenklassen: Nahkampf, Pistole, Gewehr
+- Waffenklassen: Pistole, Gewehr (kein Nahkampf, Orhan 2026-12-20)
 - Ausweichen als Skill mit 0,6 Sekunden Bewegung, 0,3 Sekunden unverwundbar, 3 Sekunden Abklingzeit
 - 4 Gebäude mit je 5 Leveln: Waffenschmiede, Rüstungsschmiede, Container, Lager
 - Skill-Baum mit 3 Zweigen à 4 Skills, je 5 Stufen

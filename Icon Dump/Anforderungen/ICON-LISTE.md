@@ -1,6 +1,6 @@
 # Icon-Liste für Escape Dustline (Stand 19.12.2026, spät)
 
-> Neue Wirtschafts-Items (180 Icons in Paketen): siehe `ICON-LISTE-WIRTSCHAFT.md` im selben Ordner.
+> Neue Wirtschafts-Items (171 Icons in Paketen): siehe `ICON-LISTE-WIRTSCHAFT.md` im selben Ordner.
 
 ## GELIEFERT UND EINGEBAUT (19.12.)
 

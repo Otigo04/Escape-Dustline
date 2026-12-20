@@ -5,11 +5,11 @@ Status in den Tabellen: **neu** = neues Item, **geändert** = bestehendes Asset 
 ## Überblick
 | Kennzahl | Wert |
 | --- | --- |
-| Items gesamt | 231 |
-| davon neu | 184 |
+| Items gesamt | 222 |
+| davon neu | 175 |
 | Tauschwaren | 59 |
-| Rezepte | 93 |
-| Barter-Deals neu | 78 |
+| Rezepte | 88 |
+| Barter-Deals neu | 76 |
 | Alte Deals, die Geld drucken | 9 von 13 |
 
 ### Stufenkette
@@ -148,31 +148,6 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 - *Cut Diamond:* „Fits in a tooth. Ask the Warlord.“
 - *Jeweled Egg:* „Gold, enamel and a tiny clockwork bird.“
 
-### Ausrüstung · Nahkampf (10)
-| Item | id | Seltenheit | Tags | Werte | Größe | Stapel | Verkauf | Kauf | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Rusty Pipe | `rusty_pipe` | Common | – | 18 Schaden · 0,6 s · 1,6 m | 3x1 | 1 | 8 | – | **neu** |
-| Combat Knife | `combat_knife` | Common | – | 14 Schaden · 0,35 s · 1,2 m | 2x1 | 1 | 15 | 60 | **neu** |
-| Crowbar | `crowbar` | Uncommon | Werkzeug | 26 Schaden · 0,6 s · öffnet Holzkisten ohne Schlüssel | 3x1 | 1 | 55 | 220 | **neu** |
-| Machete | `machete` | Uncommon | – | 30 Schaden · 0,55 s · 1,8 m | 3x1 | 1 | 60 | 240 | **neu** |
-| Fire Axe | `fire_axe` | Rare | – | 52 Schaden · 0,9 s · 2,0 m | 3x1 | 1 | 200 | 750 | **neu** |
-| Shock Baton | `shock_baton` | Rare | Elektrik | 22 Schaden · 0,5 s · betäubt 0,8 s | 2x1 | 1 | 230 | 850 | **neu** |
-| Sledgehammer | `sledgehammer` | Epic | – | 95 Schaden · 1,4 s · stößt zurück | 4x1 | 1 | 560 | 2200 | **neu** |
-| Scrap Katana | `scrap_katana` | Epic | – | 48 Schaden · 0,45 s · 2,1 m | 4x1 | 1 | 620 | – | **neu** |
-| The Ripper | `the_ripper` | Legendary | Treibstoff | 12 Schaden alle 0,1 s · sehr laut | 4x2 | 1 | 1700 | – | **neu** |
-| Warlord's Cleaver | `warlord_cleaver` | Unique | Trophäe | 110 Schaden · 0,8 s · Treffer heilt 5 LP | 4x1 | 1 | 5000 | – | **neu** |
-
-- *Rusty Pipe:* „Bent just right.“
-- *Combat Knife:* „Quiet, quick, close.“
-- *Crowbar:* „The universal key.“
-- *Machete:* „Clears brush. And raiders.“
-- *Fire Axe:* „Red handle, dark history.“
-- *Shock Baton:* „Crackles when it's happy.“
-- *Sledgehammer:* „Every problem is a nail.“
-- *Scrap Katana:* „Folded from a car door. Eleven times.“
-- *The Ripper:* „Starts on the third pull.“
-- *Warlord's Cleaver:* „Still warm.“
-
 ### Ausrüstung · Rucksack (7)
 | Item | id | Seltenheit | Tags | Werte | Größe | Stapel | Verkauf | Kauf | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -229,7 +204,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 - *Juggernaut Suit:* „Walk slowly. Carry nothing small.“
 - *Foreman's Welding Mask:* „The last thing many workers saw.“
 
-### Ausrüstung · Waffe (24)
+### Ausrüstung · Waffe (25)
 | Item | id | Seltenheit | Tags | Werte | Größe | Stapel | Verkauf | Kauf | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Scrap Pistol | `scrap_pistol` | Common | – | 10 Schaden · 0,45 s · 11 m · 3° | 2x1 | 1 | 10 | – |  |
@@ -254,6 +229,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 | Dustline AR | `dustline_ar` | Legendary | – | 15 Schaden · 0,14 s · 17 m · 3° | 4x2 | 1 | 1500 | 4500 |  |
 | Longshot .50 | `longshot` | Legendary | – | 140 Schaden · 2,2 s · 30 m · 0° | 6x1 | 1 | 1800 | 7000 | **neu** |
 | Rail Gun | `rail_gun` | Legendary | – | – | 5x2 | 1 | 2200 | 9000 |  |
+| Warlord's Scattergun | `warlord_scattergun` | Unique | Trophäe | 10 × 10 Schaden · 0,8 s · 10 m · Kugeln prallen ab | 4x1 | 1 | 5000 | – | **neu** |
 | Captain's Burst Rifle | `captain_burst` | Unique | Trophäe | 3 × 22 Schaden · 0,45 s · 19 m | 4x2 | 1 | 5200 | – | **neu** |
 | Foreman's Rivet Cannon | `rivet_cannon` | Unique | Trophäe, Werkzeug | 70 Schaden · 0,7 s · 14 m · durchschlägt | 5x2 | 1 | 5600 | – | **neu** |
 
@@ -266,6 +242,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 - *Dust Torch:* „Bring your own marshmallows.“
 - *Breacher Auto-Shotgun:* „Doors are a suggestion.“
 - *Longshot .50:* „Reach out and end someone.“
+- *Warlord's Scattergun:* „Loaded with bolts, glass and grudges.“
 - *Captain's Burst Rifle:* „Engraved: ORDER IS MERCY.“
 - *Foreman's Rivet Cannon:* „Built to hold a bridge together.“
 
@@ -597,9 +574,6 @@ Neues Gebäude Workbench (entschieden; Vorschlag 100 Münzen, 5 Level). „Raus 
 | --- | --- | --- | --- | --- | --- | --- |
 | 20× Pistol Ammo | 1 | 1 Gunpowder, 4 Scrap | 10 | 1 min | – | 0 / 36 |
 | Dust Revolver | 1 | 2 Gun Parts, 4 Scrap | 150 | 5 min | – | 90 / 202 |
-| Combat Knife | 1 | 1 Metal Plate, 1 Duct Tape | 20 | 2 min | – | 15 / 47 |
-| Machete | 1 | 2 Metal Plate, 1 Fabric Roll, 1 Duct Tape | 60 | 5 min | – | 60 / 121 |
-| Crowbar | 1 | 6 Metal, 1 Pipe Wrench | 50 | 5 min | – | 55 / 95 |
 | Nail Gun | 1 | 1 Gun Parts, 1 Battery Pack | 30 | 3 min | – | 18 / 70 |
 | 20× Rifle Ammo | 2 | 2 Gunpowder, 2 Metal | 20 | 2 min | – | 20 / 66 |
 | 2× Frag Grenade | 2 | 1 Gunpowder, 1 Metal Plate, 1 Duct Tape | 20 | 3 min | – | 30 / 65 |
@@ -608,7 +582,6 @@ Neues Gebäude Workbench (entschieden; Vorschlag 100 Münzen, 5 Level). „Raus 
 | Red Dot | 2 | 1 Battery Pack, 1 Light Bulb, 1 Metal Plate | 20 | 4 min | – | 25 / 61 |
 | Compensator | 2 | 1 Metal Plate, 1 Gun Parts | 15 | 4 min | – | 26 / 57 |
 | Extended Mag | 2 | 2 Metal Plate, 1 Rusty Bolts | 20 | 4 min | – | 28 / 64 |
-| Fire Axe | 2 | 4 Metal Plate, 1 Pipe Wrench, 2 Fabric Roll | 150 | 12 min | – | 200 / 273 |
 | Scrap Crossbow | 2 | 2 Gun Parts, 1 Rubber Hose, 2 Fabric Roll | 80 | 8 min | Blueprint: Scrap Crossbow | 85 / 158 |
 | Flare Pistol | 2 | 2 Gun Parts, 1 Metal Plate | 80 | 8 min | – | 70 / 144 |
 | 10× Flares | 2 | 1 Gunpowder, 1 Matchbox | 10 | 2 min | – | 10 / 33 |
@@ -623,7 +596,7 @@ Neues Gebäude Workbench (entschieden; Vorschlag 100 Münzen, 5 Level). „Raus 
 | Speed Loader | 3 | 2 Gun Parts, 2 Metal Plate | 40 | 8 min | – | 75 / 124 |
 | 4x Scope | 3 | 1 Optic Lens, 2 Metal Plate | 60 | 10 min | – | 85 / 158 |
 | Suppressor | 3 | 2 Metal Plate, 1 Gun Parts, 1 Hand Drill | 60 | 10 min | Blueprint: Suppressor | 90 / 180 |
-| Shock Baton | 3 | 2 Charge Coil, 2 Metal Plate, 1 Battery Pack | 200 | 15 min | – | 230 / 378 |
+| 20× Charged Cell | 3 | 1 Charge Coil, 1 Battery Pack | 20 | 3 min | – | 20 / 98 |
 | Pump Shotgun | 3 | 4 Gun Parts, 2 Metal Plate, 1 Pipe Wrench | 500 | 25 min | – | 270 / 643 |
 | 20× Slug Shells | 3 | 1 Gunpowder, 1 Metal Plate | 15 | 3 min | – | 20 / 53 |
 | Burst Carbine | 3 | 4 Gun Parts, 1 Wiring Harness, 1 Metal Plate | 700 | 30 min | – | 300 / 868 |
@@ -631,7 +604,6 @@ Neues Gebäude Workbench (entschieden; Vorschlag 100 Münzen, 5 Level). „Raus 
 | Dustline AR | 4 | 2 Precision Parts, 4 Gun Parts, 1 Old Watch | 2500 | 120 min | – | 1500 / 3078 |
 | Cluster Grenade | 4 | 2 Frag Grenade, 1 Gunpowder, 1 Metal Plate | 40 | 10 min | – | 60 / 108 |
 | Drum Mag | 4 | 1 Precision Parts, 3 Metal Plate, 1 Gun Parts | 150 | 30 min | Blueprint: Drum Mag | 230 / 422 |
-| Sledgehammer | 4 | 6 Metal Plate, 1 Precision Parts, 2 Fabric Roll | 600 | 40 min | – | 560 / 938 |
 | Breacher Auto-Shotgun | 4 | 2 Precision Parts, 4 Gun Parts, 2 Metal Plate | 1500 | 60 min | – | 720 / 2008 |
 | Dust Torch | 4 | 1 Propane Tank, 2 Precision Parts, 2 Rubber Hose, 1 Fuel Canister | 1200 | 60 min | – | 680 / 1726 |
 | 10× .50 Rounds | 4 | 2 Gunpowder, 1 Metal Plate | 30 | 5 min | – | 30 / 86 |
@@ -689,7 +661,7 @@ Nur ab Uncommon. Tauschwaren geben 40 bis 60 % ihres Werts. Ausrüstung gibt die
 | Händler | Ort | Kauft an | Vorliebe (+15 %) |
 | --- | --- | --- | --- |
 | Quartermaster | Trader Post | Consumable, Ammo, Throwable, Essen, Stims | Medizin, Haushalt |
-| Weapon Dealer | Weapon Dealer | Equipment (Waffen), Nahkampf, Mod | Werkzeug, Treibstoff |
+| Weapon Dealer | Weapon Dealer | Equipment (Waffen), Mod | Werkzeug, Treibstoff |
 | Armor Dealer | Armor Dealer | Equipment (Rüstung, Rucksäcke), Component | Chemie |
 | Scrap Dealer | Scrap Dealer | Material, Valuable, Barter (alle, 100 %), Key, Blueprint | Elektrik, Wertsache |
 | Dust Caravan | Wanderhändler | nur Intel und Trophy | Info, Trophäe |
@@ -733,7 +705,6 @@ Erlaubt: Warenwert zwischen 1,1× Verkaufswert des Ergebnisses und 0,7× Münzpr
 | Stufe | Bekommt | Zahlt | Warenwert | Erlaubt | Limit | Prüfung | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 40× Pistol Ammo | 1 Matchbox, 2 Rusty Bolts | 13 | 0–56 | frei | ok | neu |
-| 1 | Combat Knife | 1 Pipe Wrench, 1 Duct Tape | 22 | 17–42 | frei | ok | neu |
 | 1 | 60× Nails | 2 Rusty Bolts | 8 | 0–42 | frei | ok | neu |
 | 2 | 40× Rifle Ammo | 1 Gunpowder, 2 Spark Plug | 46 | 44–112 | frei | ok | neu |
 | 2 | Sawed-Off | 4 Gun Parts, 1 Fuel Canister | 158 | 154–294 | frei | ok | neu |
@@ -746,7 +717,6 @@ Erlaubt: Warenwert zwischen 1,1× Verkaufswert des Ergebnisses und 0,7× Münzpr
 | 4 | Grinder LMG | 2 Gold Ring, 10 Metal | 570 | 991–∞ | frei | **druckt Geld: Waren 570 < 991** | wird ersetzt |
 | 4 | Grinder LMG | 1 Gold Bar, 2 Precision Parts | 1030 | 991–∞ | 1 je Nachschub | ok | neu |
 | 4 | Hunting Rifle | 1 Night Vision Tube, 2 Precision Parts, 1 Fuel Canister | 690 | 660–1260 | 1 je Nachschub | ok | neu |
-| 4 | Scrap Katana | 1 Old Painting, 2 Precision Parts, 1 Metal Plate | 700 | 682–∞ | 1 je Nachschub | ok | neu |
 | 4 | Longshot .50 | 1 Jeweled Egg, 1 Gold Bar, 3 Precision Parts | 2020 | 1981–4900 | 1 je Nachschub | ok | neu |
 | 5 | Tesla Scatter | 2 Old Watch, 12 Electronics | 364 | 1100–∞ | frei | **druckt Geld: Waren 364 < 1100** | wird ersetzt |
 | 5 | Tesla Scatter | 1 Prototype Chip, 1 Fusion Cell, 1 Wiring Harness | 1140 | 1100–∞ | 1 je Nachschub | ok | neu |
@@ -843,7 +813,7 @@ Am Ältestenplatz. Je ein Stück abgeben (wird verbraucht). Der Bonus hält 10 R
 | Trophy Hall | Warlord's Crown, Captain's Signet, Foreman's Master Key | +1 Locker-Platz und Titel "Dustline Legend" | 4700 |
 | Collector's Shelf | Vinyl Record, Mint Comic, Tin Robot Toy, Old Painting, Jeweled Egg | Storage +1 Spalte (6 Zellen) | 1225 |
 | Survivalist's Pantry | Bottled Water, Canned Beans, Dried Jerky, Field Ration, Salt Pack, Sugar Sack | Essen heilt 25 % mehr | 47 |
-| Arsenal Rack | Combat Knife, Machete, Fire Axe, Shock Baton, Sledgehammer | +10 % Nahkampfschaden | 1065 |
+| Gunsmith's Rack | Nail Gun, Service Pistol, Flare Pistol, Scrap Crossbow, Pump Shotgun | +5 % Waffenschaden | 518 |
 | Locksmith's Board | Lockpick Set, Barn Key (Valeria), Supermarket Office Key, Locker Room Key | Neue Schlüssel bekommen +5 Nutzungen | 64 |
 
 ## Loot
@@ -877,10 +847,9 @@ Was die neuen Items an Mechanik brauchen.
 | System | Stand | Für | Umsetzung |
 | --- | --- | --- | --- |
 | Effekte (Buffs über Zeit) | teilweise | Essen, Stims, Phoenix Shot, Rüstungs-Spezialwerte | Heilen gibt es, Effekte mit Dauer fehlen. Eine `StatusEffects`-Liste am Spieler deckt alles ab. |
-| Nahkampf | fehlt | 10 Nahkampfwaffen | GDD-Waffenklasse, noch nicht gebaut. Entschieden: kein eigener Knopf, der Schlag im Bogen kommt automatisch, wenn ein Gegner in Reichweite ist. |
 | Waffenmods | teilweise | 14 Mods in 5 Slots | Visier-Icons liegen bereit. Mods ändern Werte der WeaponDefinition beim Ausrüsten. |
 | Neue Munitionsarten | teilweise | Nails, Bolts, Shells, Flares, Fuel, .50 | AmmoType um 6 Werte erweitern, am Ende anhängen. |
-| Schlüssel und Schlösser | fehlt | 9 Schlüssel, Lockpick, Crowbar | Verschlossene Türen und Container mit Schloss-Stufe. Schlüssel zeigen ihre Nutzungen (z. B. 20/20) und verschwinden bei 0. Nutzungen nach Seltenheit: Common und Uncommon 20, Rare 15, Epic 10, Legendary 5, Lockpick 10. Stash-Karten bleiben einmalig. |
+| Schlüssel und Schlösser | fehlt | 9 Schlüssel, Lockpick | Verschlossene Türen und Container mit Schloss-Stufe. Schlüssel zeigen ihre Nutzungen (z. B. 20/20) und verschwinden bei 0. Nutzungen nach Seltenheit: Common und Uncommon 20, Rare 15, Epic 10, Legendary 5, Lockpick 10. Stash-Karten bleiben einmalig. |
 | Stash-Karten | fehlt | 3 Karten | Merkt sich im Spielstand ein verstecktes Lager für den nächsten Raid auf der Map. |
 | Baupläne | fehlt | 9 Baupläne | Lernen verbraucht das Item, das Rezept bleibt im Spielstand. Händler-Ränge schalten weiter normal frei. |
 | Fallen und Lärm-Items | teilweise | Noise Maker, Bear Trap, Tripwire | NoiseBus ist da. Fallen sind abgelegte Objekte mit Auslöser. |
@@ -905,9 +874,9 @@ Nur auf Waffen und Rüstung aus Raids. Chance: Common 0 %, Uncommon 15 %, Rare 2
 ## Invarianten
 | # | Regel | Erfüllt |
 | --- | --- | --- |
-| 1 | Kaufpreis mindestens 1,6× Verkaufswert, auch mit Rang, Vorliebe, Tagesgesuch und Old World zusammen | 113 / 113 |
-| 2 | Jeder Barter-Deal liegt im erlaubten Band (ohne ersetzte) | 82 / 82 |
-| 3 | Kein Rezept bringt beim Verkauf mehr als Zutaten plus Gebühr | 93 / 93 |
+| 1 | Kaufpreis mindestens 1,6× Verkaufswert, auch mit Rang, Vorliebe, Tagesgesuch und Old World zusammen | 107 / 107 |
+| 2 | Jeder Barter-Deal liegt im erlaubten Band (ohne ersetzte) | 80 / 80 |
+| 3 | Kein Rezept bringt beim Verkauf mehr als Zutaten plus Gebühr | 88 / 88 |
 | 4 | Zerlegen einer Tauschware gibt 40 bis 60 % | 19 / 19 |
 | 5 | Mittlerer Verkaufswert steigt je Kategorie mit der Seltenheit | 11 / 11 |
-| 6 | Jede id existiert im Katalog | 729 / 729 |
+| 6 | Jede id existiert im Katalog | 703 / 703 |

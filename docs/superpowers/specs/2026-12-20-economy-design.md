@@ -424,7 +424,7 @@ Icons: 40 neue Item-Icons nach dem Vorspann in `inhalt-und-gemini-liste.md`. Bis
 
 ## 19. Erweiterung: mehr Items und mehr Arten (2026-12-20, zweiter Auftrag)
 
-Auftrag von Orhan: deutlich mehr Items und mehr Vielfalt, damit es ein fertiges Spiel werden kann. Der vollständige Katalog mit allen 231 Items, Rezepten und Deals steht in `docs/wirtschaft-katalog.md` (Export des Artifacts). Die Abschnitte oben beschreiben die erste Welle, die Regeln gelten für alles.
+Auftrag von Orhan: deutlich mehr Items und mehr Vielfalt, damit es ein fertiges Spiel werden kann. Der vollständige Katalog mit allen 222 Items, Rezepten und Deals steht in `docs/wirtschaft-katalog.md` (Export des Artifacts). Die Abschnitte oben beschreiben die erste Welle, die Regeln gelten für alles.
 
 Neu dazu (alle Invarianten aus Abschnitt 15 weiter erfüllt):
 
@@ -433,7 +433,6 @@ Neu dazu (alle Invarianten aus Abschnitt 15 weiter erfüllt):
 | Essen und Getränke | 5 | Bottled Water, Field Ration, Rush Soda |
 | Medizin und Stims (Effekte mit Dauer) | 10 | Trauma Kit, Combat Stim, Shadow Stim, Phoenix Shot |
 | Granaten, Fallen, Lärm | 9 | Noise Maker, Molotov, Flashbang, Bear Trap, Tripwire Mine |
-| Nahkampf (GDD-Klasse) | 9 | Crowbar (öffnet Holzkisten), Fire Axe, Shock Baton, The Ripper |
 | Schusswaffen | 9 | Nail Gun, Scrap Crossbow (lautlos), Pump Shotgun, Longshot .50 |
 | Rüstung und Rucksäcke | 16 | Ghillie Poncho (Tarnung), Silent Soles, Night Ops Helmet, Mule Frame |
 | Waffenmods in 5 Slots | 14 | Red Dot, 4x Scope, Suppressor, Drum Mag, Thermal Scope |
@@ -443,25 +442,24 @@ Neu dazu (alle Invarianten aus Abschnitt 15 weiter erfüllt):
 | Wertsachen und Sammlerstücke | 9 | Old Painting (3×2), Jeweled Egg, Tin Robot Toy |
 | Tauschwaren | 27 | Saltpeter, Hand Drill, Encrypted Phone, Defibrillator |
 | Komponenten | 3 | Optic Lens, Charge Coil, Composite Plate |
-| Boss-Unikate | 5 | Warlord's Cleaver, Warlord's Moonshine, Captain's Burst Rifle, Foreman's Rivet Cannon, Foreman's Welding Mask |
+| Boss-Unikate | 5 | Warlord's Scattergun, Warlord's Moonshine, Captain's Burst Rifle, Foreman's Rivet Cannon, Foreman's Welding Mask |
 
-Dazu: 68 Rezepte, 38 Barter-Deals, 8 Zerlegen-Zeilen, 4 Sammlungen, 8 Container-Arten (Safe, Apothekenregal, Kühlschrank, Werkzeugwand, Kasse, Jacke, Militärkiste, Serverschrank) und 8 Präfixe für Waffen und Rüstung aus Raids.
+Dazu: 63 Rezepte, 36 Barter-Deals, 8 Zerlegen-Zeilen, 4 Sammlungen, 8 Container-Arten (Safe, Apothekenregal, Kühlschrank, Werkzeugwand, Kasse, Jacke, Militärkiste, Serverschrank) und 8 Präfixe für Waffen und Rüstung aus Raids.
 
 ### Neue Systeme und weitere Phasen
 
 | Phase | System | Stand heute |
 | --- | --- | --- |
 | W8 Effekte | `StatusEffects` am Spieler: Heilung über Zeit, Tempo, Schaden, Schutz, Lärm, Erkennung, Nachtsicht, Suchtempo | Heilen da, Dauer-Effekte fehlen |
-| W9 Nahkampf | Schlag im Bogen vor dem Spieler, gleicher rechter Stick | fehlt |
 | W10 Mods und Munition | Slots Optik, Mündung, Magazin, Licht, Schaft; `AmmoType` um 6 Werte am Ende erweitern | Visier-Icons da |
 | W11 Schlösser, Karten, Baupläne | Schloss-Stufen an Türen und Containern, Schlüssel mit Nutzungen, Stash für den nächsten Raid, gelernte Rezepte im Spielstand | fehlt |
 | W12 Wurfzeug und Fallen | Flächeneffekte (Feuer, Rauch, Blenden), abgelegte Fallen mit Auslöser, Noise Maker über `NoiseBus` | Granaten und NoiseBus da |
 | W13 Präfixe und Boss-Unikate | Präfix beim Fund würfeln und am Item speichern, Unique-Drops (5 %) | fehlt |
 
-Icons: insgesamt 184 neue Item-Icons. Vorschlag: zuerst ein Platzhalter-Icon je Art und Tag, echte Icons in Paketen nach Phase.
+Icons: 175 neue Items, davon brauchen 171 ein Icon (die 4 Visiere sind schon geliefert). Liste: `Icon Dump/Anforderungen/ICON-LISTE-WIRTSCHAFT.md`. Vorschlag: zuerst ein Platzhalter-Icon je Art und Tag, echte Icons in Paketen nach Phase.
 
 ### Entscheidungen (Orhan, 2026-12-20)
 
 - Präfixe kommen ins Spiel (Phase W13).
 - Schlüssel verschwinden, wenn ihre Nutzungen aufgebraucht sind. Sie haben aber viele Nutzungen und zeigen sie an (z. B. 20/20). Werte (bestätigt): Common und Uncommon 20, Rare 15, Epic 10, Legendary 5, Lockpick Set 10. Stash-Karten bleiben einmalig. Die Sammlung „Locksmith's Board“ gibt deshalb +5 Nutzungen für neue Schlüssel statt +1.
-- Nahkampf: kein eigener Knopf, der Schlag kommt automatisch, wenn ein Gegner in Reichweite ist (bestätigt).
+- **Kein Nahkampf, nur Schießen** (Orhan, 2026-12-20, ersetzt die frühere Antwort zum Nahkampf-Knopf). Die 10 Nahkampfwaffen sind gestrichen, ihre Rezepte, Deals und die Sammlung „Arsenal Rack“ ebenso. Der Scrap Warlord bekommt statt des Hackbeils die Warlord's Scattergun. Die Sammlung „Gunsmith's Rack“ ersetzt „Arsenal Rack“. Die Komponente Charge Coil geht jetzt in Charged Cells (Energiemunition).

@@ -1,6 +1,6 @@
 # Icon-Liste Wirtschaft (Stand 20.12.2026)
 
-Neue Items aus `docs/wirtschaft-katalog.md`, in Paketen nach Bau-Reihenfolge. 180 Item-Icons plus 18 UI-Symbole. Die vier Visiere (`scope_reddot`, `scope_2x`, `scope_4x`, `scope_thermal`) sind schon geliefert und fehlen deshalb hier.
+Neue Items aus `docs/wirtschaft-katalog.md`, in Paketen nach Bau-Reihenfolge. 171 Item-Icons plus 18 UI-Symbole. Die vier Visiere (`scope_reddot`, `scope_2x`, `scope_4x`, `scope_thermal`) sind schon geliefert und fehlen deshalb hier.
 
 **Dateiname = Spalte „Datei“**, genau so (Item-ID). Dann ordnet `tools/import_icons.py` sie ohne Raten zu. Ablage wie immer in `Icon Dump/ErstellteIcons/`. Ein Paket reicht, bevor die passende Phase gebaut wird; bis dahin springt ein Platzhalter ein.
 
@@ -23,12 +23,11 @@ Tipp: Mehrere Icons pro Anfrage gehen schneller, wenn du Gemini ein Raster beste
 | P1 | Tauschwaren und Wertsachen | W2 | 66 |
 | P2 | Komponenten | W3 | 10 |
 | P3 | Essen, Medizin, Stims | W8 | 15 |
-| P4 | Nahkampf | W9 | 9 |
-| P5 | Schusswaffen, Mods, Munition | W10 | 26 |
-| P6 | Schlüssel, Karten, Baupläne | W11 | 21 |
-| P7 | Granaten, Fallen, Lärm | W12 | 9 |
-| P8 | Rüstung und Rucksäcke | W9 bis W12 | 16 |
-| P9 | Boss-Unikate und Trophäen | W2 und W13 | 8 |
+| P4 | Schusswaffen, Mods, Munition | W10 | 26 |
+| P5 | Schlüssel, Karten, Baupläne | W11 | 21 |
+| P6 | Granaten, Fallen, Lärm | W12 | 9 |
+| P7 | Rüstung und Rucksäcke | W10 bis W12 | 16 |
+| P8 | Boss-Unikate und Trophäen | W2 und W13 | 8 |
 | UI | Gebäude, Systeme, Tag-Abzeichen | W2 bis W7 | 18 |
 
 ## P1: Tauschwaren und Wertsachen (W2, 66 Icons)
@@ -143,23 +142,7 @@ Stims haben alle dieselbe Form (dicker Autoinjektor), nur Farbe und Symbol wechs
 | `shadow_stim.png` | Shadow Stim | Epic | Autoinjektor mit schwarzem Band und Rauch-Symbol, dunkelgraue wabernde Flüssigkeit. | |
 | `phoenix_shot.png` | Phoenix Shot | Legendary | Goldener Autoinjektor mit Flügel-Symbol, orange-goldene leuchtende Flüssigkeit, kleine Funken. | |
 
-## P4: Nahkampf (W9, 9 Icons)
-
-Seitenansicht leicht schräg, Waffe diagonal von unten links nach oben rechts.
-
-| Datei | Item | Seltenheit | Beschreibung für Gemini | DONE |
-|---|---|---|---|---|
-| `combat_knife.png` | Combat Knife | Common | Kampfmesser mit schwarzer Klinge, Wellenschliff am Rücken, schwarzer Griff. | |
-| `rusty_pipe.png` | Rusty Pipe | Common | Verbogenes rostiges Eisenrohr, ein Ende mit Klebeband als Griff umwickelt. | |
-| `crowbar.png` | Crowbar | Uncommon | Rotes Brecheisen mit gekrümmtem Ende, Farbe abgeplatzt. | |
-| `machete.png` | Machete | Uncommon | Machete mit breiter, leicht gebogener Klinge und Holzgriff mit Lederband. | |
-| `fire_axe.png` | Fire Axe | Rare | Feuerwehraxt mit roter Klinge, silberner Schneide und gelbem Stiel. | |
-| `shock_baton.png` | Shock Baton | Rare | Schlagstock mit Metallkopf, blaue Blitze zucken um die Spitze, schwarzer Griff. | |
-| `scrap_katana.png` | Scrap Katana | Epic | Katana mit Klinge aus gefaltetem Autoblech (sichtbare Schichten, ein Rest roter Lack), Griff mit Stoff umwickelt. | |
-| `sledgehammer.png` | Sledgehammer | Epic | Großer Vorschlaghammer mit schwerem Stahlkopf und langem Holzstiel. | |
-| `the_ripper.png` | The Ripper | Legendary | Kettensäge, gelb-schwarz, Kette mit Zähnen, Abgaswölkchen. | |
-
-## P5: Schusswaffen, Mods, Munition (W10, 26 Icons)
+## P4: Schusswaffen, Mods, Munition (W10, 26 Icons)
 
 Waffen wie die bisherigen Waffen-Icons, diagonal. Die vier Visiere gibt es schon (`scope_*`).
 
@@ -192,7 +175,7 @@ Waffen wie die bisherigen Waffen-Icons, diagonal. Die vier Visiere gibt es schon
 | `gyro_stabilizer.png` | Gyro Stabilizer | Legendary | Kompakter Kreisel-Stabilisator mit drehenden Ringen, leuchtende blaue Achse. | |
 | `longshot.png` | Longshot .50 | Legendary | Langes Scharfschützengewehr Kaliber .50, Zweibein ausgeklappt, großes Zielfernrohr. | |
 
-## P6: Schlüssel, Karten, Baupläne (W11, 21 Icons)
+## P5: Schlüssel, Karten, Baupläne (W11, 21 Icons)
 
 Baupläne alle gleich aufgebaut: eingerollte Blaupause mit weißer Zeichnung des Items, Randfarbe nach Seltenheit.
 
@@ -220,7 +203,7 @@ Baupläne alle gleich aufgebaut: eingerollte Blaupause mit weißer Zeichnung des
 | `bp_mule_frame.png` | Blueprint: Mule Frame | Legendary | Blaupause mit weißer Linienzeichnung eines Tragegestells, goldener Rand (Legendär). | |
 | `smelter_vault_card.png` | Smelter Vault Keycard | Legendary | Schwarze Schlüsselkarte mit goldenem Streifen, leicht glühend warm (orange Kante). | |
 
-## P7: Granaten, Fallen, Lärm (W12, 9 Icons)
+## P6: Granaten, Fallen, Lärm (W12, 9 Icons)
 
 | Datei | Item | Seltenheit | Beschreibung für Gemini | DONE |
 |---|---|---|---|---|
@@ -234,7 +217,7 @@ Baupläne alle gleich aufgebaut: eingerollte Blaupause mit weißer Zeichnung des
 | `cluster_grenade.png` | Cluster Grenade | Epic | Große Granate, die aus fünf kleinen Granaten zusammengesetzt ist, olivgrün mit gelben Streifen. | |
 | `mortar_beacon.png` | Mortar Beacon | Legendary | Kleiner Peilsender mit Antenne und rotem Blinklicht, darüber drei angedeutete fallende Granaten. | |
 
-## P8: Rüstung und Rucksäcke (W9 bis W12, 16 Icons)
+## P7: Rüstung und Rucksäcke (W10 bis W12, 16 Icons)
 
 Wie die bisherigen Rüstungs-Icons.
 
@@ -257,7 +240,7 @@ Wie die bisherigen Rüstungs-Icons.
 | `juggernaut_suit.png` | Juggernaut Suit | Legendary | Sehr schwerer Schutzanzug aus dicken Stahlplatten über Stoff, wuchtige Schultern. | |
 | `mule_frame.png` | Mule Frame | Legendary | Tragegestell aus Metallrohr, beladen mit Kisten und Säcken, festgezurrt. | |
 
-## P9: Boss-Unikate und Trophäen (W2 und W13, 8 Icons)
+## P8: Boss-Unikate und Trophäen (W2 und W13, 8 Icons)
 
 Einzigartig: dezentes rotes Leuchten am Rand, wirken wertvoll und bedrohlich.
 
@@ -268,9 +251,9 @@ Einzigartig: dezentes rotes Leuchten am Rand, wirken wertvoll und bedrohlich.
 | `foreman_key.png` | Foreman's Master Key | Unique | Großer altmodischer Generalschlüssel aus Stahl mit Zahnrad als Griff, rot glühende Kante (Einzigartig). | |
 | `rivet_cannon.png` | Foreman's Rivet Cannon | Unique | Schwere Nietkanone aus Industrieteilen, Druckluftflasche, glühende Niete in der Mündung, roter Schimmer (Einzigartig). | |
 | `welding_mask.png` | Foreman's Welding Mask | Unique | Schweißermaske aus Stahl, dunkles Sichtglas, Brandspuren, roter Schimmer (Einzigartig). | |
-| `warlord_cleaver.png` | Warlord's Cleaver | Unique | Riesiges Hackbeil aus Schrottstahl mit Zähnen in der Schneide, rot glühende Kante (Einzigartig). | |
 | `warlord_crown.png` | Warlord's Crown | Unique | Grobe Krone, aus Radkappen, Schrauben und Zähnen zusammengeschweißt, rot glühende Schweißnähte. Rotes Leuchten (Einzigartig). | |
 | `warlord_moonshine.png` | Warlord's Moonshine | Unique | Verbeulte Metallflasche, aus Motorteilen geschweißt, Korken mit Draht, roter Schimmer (Einzigartig). | |
+| `warlord_scattergun.png` | Warlord's Scattergun | Unique | Abgesägte Schrotflinte aus Schrott, Lauf mit Draht umwickelt, Schrauben und Glassplitter in der Trommel, roter Schimmer (Einzigartig). | |
 
 ## UI: Gebäude, Systeme, Tag-Abzeichen (18)
 
