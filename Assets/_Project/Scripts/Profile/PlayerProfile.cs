@@ -4,9 +4,11 @@ using UnityEngine;
 namespace Dustline.Profile
 {
     // Name, level and experience of the player. Plain C#.
-    // Levelling is meant to be a grind: 600 XP for level 2, and every level asks for clearly more than the one before
-    // (1300 for level 3, 2200 for level 4, ...). A raid gives roughly 30 to 60 XP.
-    // Every level gives 1 skill point (GDD); the skill tree itself is not built yet.
+    // Levelling is a long grind but not a wall (docs/analyse-progression.md, F1): 350 XP for level 2,
+    // then 528, 742, ... (350 + 160·s + 18·s², s = level - 1). Level 10 needs 12.6k XP in total, level 20 72k,
+    // level 50 about 890k. Raids give roughly 30 to 120 XP, quests and contracts the rest.
+    // Levels open trader ranks (TraderRank.minLevel). Every level gives 1 skill point (GDD); the skill tree is not built yet.
+    // The save stores only the total XP, so a curve change recomputes the level on load and never loses XP.
     public class PlayerProfile
     {
         public const int MaxLevel = 50;
@@ -42,7 +44,7 @@ namespace Dustline.Profile
         public static int XpForLevel(int level)
         {
             int step = Mathf.Max(1, level) - 1;
-            return 600 + 500 * step + 200 * step * step;
+            return 350 + 160 * step + 18 * step * step;
         }
 
         // All XP ever earned, used for the save file.
