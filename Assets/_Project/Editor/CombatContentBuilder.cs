@@ -45,8 +45,49 @@ namespace Dustline.EditorTools
             LoadItems();
             TierTables();
             Captain();
+            RaiderVariants();
             AssetDatabase.SaveAssets();
             Debug.Log("Suburbs content built.");
+        }
+
+        // Raiders that are dressed at random (RaiderLooks), so a squad never looks like clones.
+        static readonly HashSet<string> RandomLook = new HashSet<string> { "Enemy_Raider", "Enemy_Rifleman", "Enemy_Shotgunner" };
+
+        // Two more kinds of raider: the rifleman shoots far, slow and hard and stays back, the shotgunner rushes in and
+        // fires a spread of pellets up close. Plus the random look for the old raider.
+        static void RaiderVariants()
+        {
+            EnemyGun("Weapon_RiflemanRifle", "Rifleman Rifle", damage: 12f, interval: 2.4f, range: 18f, spread: 2.5f, burst: 1, burstInterval: 0.1f);
+            EnemyGun("Weapon_RaiderShotgun", "Raider Shotgun", damage: 3.5f, interval: 2.0f, range: 7.5f, spread: 22f, burst: 1, burstInterval: 0.1f);
+            var shotgun = new SerializedObject(Load<WeaponDefinition>($"{WeaponFolder}/Weapon_RaiderShotgun.asset"));
+            shotgun.FindProperty("pellets").intValue = 6;
+            shotgun.ApplyModifiedPropertiesWithoutUndo();
+
+            Enemy("Enemy_Rifleman", "Rifleman", EnemyRank.Raider, health: 70f, speed: 3.0f, detection: 18f, min: 10f, max: 14f, windup: 0.7f,
+                weapon: "Weapon_RiflemanRifle", corpse: "CorpseRaider", grenade: null, cooldown: 7f);
+            Enemy("Enemy_Shotgunner", "Shotgunner", EnemyRank.Raider, health: 100f, speed: 3.8f, detection: 12f, min: 2.5f, max: 5f, windup: 0.4f,
+                weapon: "Weapon_RaiderShotgun", corpse: "CorpseRaider", grenade: null, cooldown: 7f);
+
+            EnemyPrefab("Enemy_Rifleman", "hunting_rifle", 1.06f, 1.65f,
+                new Appearance { skinTone = 0, hairColor = 1, hair = "hair_short", hat = "hat_goggles", top = "top_green", pants = "pants_brown" },
+                "Extra_Scarf");
+            EnemyPrefab("Enemy_Shotgunner", "sawed_off", 1.12f, 1.7f,
+                new Appearance { skinTone = 2, hairColor = 0, hair = "", hat = "hat_helmet", top = "top_red", pants = "pants_black" },
+                "Extra_Vest", "Extra_Tape");
+
+            // the old raider keeps its values, only its look turns random
+            GameObject raider = PrefabUtility.LoadPrefabContents($"{EnemyPrefabFolder}/Enemy_Raider.prefab");
+            try
+            {
+                var avatar = new SerializedObject(raider.GetComponent<EnemyAvatar>());
+                avatar.FindProperty("randomLook").boolValue = true;
+                avatar.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(raider, $"{EnemyPrefabFolder}/Enemy_Raider.prefab");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(raider);
+            }
         }
 
         // The boss of Tungelheim Suburbs: an officer with an assault rifle firing bursts of three, grenades, and a body
@@ -425,6 +466,7 @@ namespace Dustline.EditorTools
                 list.arraySize = extras.Length;
                 for (int i = 0; i < extras.Length; i++)
                     list.GetArrayElementAtIndex(i).stringValue = extras[i];
+                avatar.FindProperty("randomLook").boolValue = RandomLook.Contains(asset);
                 avatar.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(root, $"{EnemyPrefabFolder}/{asset}.prefab");

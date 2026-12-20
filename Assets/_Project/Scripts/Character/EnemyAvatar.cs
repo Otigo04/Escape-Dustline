@@ -13,6 +13,8 @@ namespace Dustline.Characters
         [SerializeField] Appearance look = new Appearance { top = "top_red", pants = "pants_black", hair = "hair_buzz" };
         // NPC-style extras worn on top of the look ("Extra_Hood", "Extra_Vest", "Extra_Scarf" ...), see CharacterVisual.SetExtras.
         [SerializeField] string[] extras = new string[0];
+        // raiders: dressed at random from the gang's wardrobe (RaiderLooks), the look and extras above are the signature
+        [SerializeField] bool randomLook;
         [SerializeField] float runSpeed = 3.5f;
 
         CharacterController controller;
@@ -29,10 +31,15 @@ namespace Dustline.Characters
             foreach (Renderer r in GetComponentsInChildren<Renderer>())
                 r.enabled = false;
 
+            Appearance wear = look;
+            string[] worn = extras;
+            if (randomLook)
+                RaiderLooks.Pick(RaiderLooks.SeedFor(transform.position), look, extras, out wear, out worn);
+
             visual = CharacterVisual.Create(characterModel, transform);
             visual.SetWeapon(weaponModel);
-            visual.SetExtras(extras);
-            visual.Apply(look, Resources.Load<CosmeticCatalog>("CosmeticCatalog"));
+            visual.SetExtras(worn);
+            visual.Apply(wear, Resources.Load<CosmeticCatalog>("CosmeticCatalog"));
             GetComponent<HitFlash>()?.Refresh();
             if (health != null)
                 health.Damaged += OnDamaged;

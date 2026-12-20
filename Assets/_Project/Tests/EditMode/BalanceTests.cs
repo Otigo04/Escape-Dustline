@@ -1,7 +1,9 @@
 using Dustline.Combat;
 using Dustline.Enemies;
+using Dustline.Raid;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace Dustline.Tests
 {
@@ -15,7 +17,7 @@ namespace Dustline.Tests
         {
             WeaponDefinition gun = enemy.Weapon;
             float cycle = gun.FireInterval + enemy.WindupSeconds + gun.BurstCount * gun.BurstInterval;
-            return gun.Damage * gun.BurstCount / cycle;
+            return gun.Damage * gun.Pellets * gun.BurstCount / cycle;
         }
 
         [Test]
@@ -33,6 +35,24 @@ namespace Dustline.Tests
             var captain = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{EnemyFolder}/Enemy_Captain.asset");
             float seconds = 100f / (2f * DamagePerSecond(raider) + DamagePerSecond(captain));
             Assert.GreaterOrEqual(seconds, 3f, $"{seconds:F1} s");
+        }
+
+        // every suburbs squad: at least 5 s for a standing player with 100 health, the boss squad at least 3 s
+        [Test]
+        public void EverySuburbsSquad_LeavesTimeToReact()
+        {
+            foreach (SuburbsLayout.Squad squad in SuburbsLayout.Squads)
+            {
+                float dps = 0f;
+                foreach (SuburbsLayout.Member member in squad.Members)
+                {
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Enemies/{member.Prefab}.prefab");
+                    dps += member.Count * DamagePerSecond(prefab.GetComponent<RangedEnemy>().Definition);
+                }
+
+                float seconds = 100f / dps;
+                Assert.GreaterOrEqual(seconds, squad.Boss ? 3f : 5f, $"{squad.Id}: {seconds:F1} s");
+            }
         }
     }
 }

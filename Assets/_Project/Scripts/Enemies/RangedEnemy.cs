@@ -440,12 +440,17 @@ namespace Dustline.Enemies
             if (toTarget.sqrMagnitude < 0.0001f)
                 return;
 
-            Vector3 direction = toTarget.normalized;
-            float spread = Random.Range(-weapon.SpreadDegrees, weapon.SpreadDegrees) * 0.5f;
-            direction = Quaternion.AngleAxis(spread, Vector3.up) * direction;
+            Vector3 aimed = toTarget.normalized;
+            Vector3 direction = aimed;
+            // a shotgun fires several pellets at once, each with its own spread
+            for (int i = 0; i < weapon.Pellets; i++)
+            {
+                float spread = Random.Range(-weapon.SpreadDegrees, weapon.SpreadDegrees) * 0.5f;
+                direction = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
+                Projectile.Spawn(weapon, Team.Enemy, origin, direction, gameObject);
+            }
 
-            Projectile.Spawn(weapon, Team.Enemy, origin, direction, gameObject);
-            CombatFx.Muzzle(origin, direction, Team.Enemy, weapon);
+            CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : direction, Team.Enemy, weapon);
             NoiseBus.Emit(transform.position, NoiseBus.EnemyShot);
         }
 

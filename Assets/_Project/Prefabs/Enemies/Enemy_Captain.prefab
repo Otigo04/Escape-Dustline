@@ -296,4 +296,5 @@ MonoBehaviour:
   extras:
   - Extra_Vest
   - Extra_Glasses
+  randomLook: 0
   runSpeed: 3.5
