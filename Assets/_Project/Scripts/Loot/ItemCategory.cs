@@ -8,6 +8,9 @@ namespace Dustline.Loot
         Valuable,
         Equipment,
         Ammo,
-        Throwable
+        Throwable,
+        // Added for the economy. New values only ever go at the end: Unity saves enums as numbers.
+        Barter,
+        Component
     }
 }

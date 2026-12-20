@@ -92,6 +92,7 @@ namespace Dustline.EditorTools
             Recipes();
             Trader();
 
+            EconomyBaseline.Apply();
             AssetDatabase.SaveAssets();
             Debug.Log("Combat content built.");
         }

@@ -12,6 +12,8 @@ namespace Dustline.Loot
         [SerializeField] string displayName = "Item";
         [SerializeField] ItemCategory category = ItemCategory.Material;
         [SerializeField] Rarity rarity = Rarity.Common;
+        // What kind of thing it is for traders, loot spots, the swap board and collections.
+        [SerializeField] ItemTag tags;
         [SerializeField, Min(1)] int maxStack = 1;
         [SerializeField, Min(0)] int sellValue;
         [SerializeField, TextArea] string description = "";
@@ -40,6 +42,8 @@ namespace Dustline.Loot
         public string DisplayName => displayName;
         public ItemCategory Category => category;
         public Rarity Rarity => rarity;
+        public ItemTag Tags => tags;
+        public bool HasTag(ItemTag tag) => (tags & tag) != 0;
         public int MaxStack => Mathf.Max(1, maxStack);
 
         // Coins for selling one piece.
@@ -85,7 +89,7 @@ namespace Dustline.Loot
         public static ItemDefinition CreateRuntime(string displayName, ItemCategory category, Rarity rarity, int maxStack,
             string id = null, int sellValue = 0, int buyPrice = 0, EquipSlot equipSlot = EquipSlot.None,
             WeaponDefinition weapon = null, float damageReduction = 0f, int healAmount = 0, Vector2Int? size = null,
-            AmmoType ammoType = AmmoType.None, Vector2Int carrySize = default, float ammoDamage = 1f)
+            AmmoType ammoType = AmmoType.None, Vector2Int carrySize = default, float ammoDamage = 1f, ItemTag tags = ItemTag.None)
         {
             var item = CreateInstance<ItemDefinition>();
             item.name = displayName;
@@ -104,6 +108,7 @@ namespace Dustline.Loot
             item.ammoType = ammoType;
             item.carrySize = carrySize;
             item.ammoDamage = ammoDamage;
+            item.tags = tags;
             return item;
         }
     }

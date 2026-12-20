@@ -32,17 +32,17 @@ namespace Dustline.EditorTools
         static readonly Armor[] NewArmor =
         {
             new Armor { id = "raider_helmet", asset = "RaiderHelmet", name = "Raider Helmet", about = "Taken off a raider who no longer needs it.", icon = "work_helmet",
-                slot = EquipSlot.Head, rarity = Rarity.Uncommon, reduction = 0.14f, sell = 70, buy = 420, size = new Vector2Int(2, 2) },
+                slot = EquipSlot.Head, rarity = Rarity.Uncommon, reduction = 0.14f, sell = 70, buy = 280, size = new Vector2Int(2, 2) },
             new Armor { id = "riot_helmet", asset = "RiotHelmet", name = "Riot Helmet", about = "Thick plastic and a visor. Stops most things.", icon = "work_helmet",
-                slot = EquipSlot.Head, rarity = Rarity.Rare, reduction = 0.22f, sell = 160, buy = 1100, size = new Vector2Int(2, 2) },
+                slot = EquipSlot.Head, rarity = Rarity.Rare, reduction = 0.22f, sell = 160, buy = 640, size = new Vector2Int(2, 2) },
             new Armor { id = "plate_carrier", asset = "PlateCarrier", name = "Plate Carrier", about = "Steel plates in a canvas vest. Heavy and honest.", icon = "scrap_vest",
-                slot = EquipSlot.Body, rarity = Rarity.Rare, reduction = 0.26f, sell = 120, buy = 900, size = new Vector2Int(2, 2) },
+                slot = EquipSlot.Body, rarity = Rarity.Rare, reduction = 0.26f, sell = 120, buy = 480, size = new Vector2Int(2, 2) },
             new Armor { id = "warlord_plate", asset = "WarlordPlate", name = "Warlord Plate", about = "Made from what the Scrap Warlord wore.", icon = "scrap_vest",
-                slot = EquipSlot.Body, rarity = Rarity.Epic, reduction = 0.42f, sell = 600, buy = 3800, size = new Vector2Int(2, 3) },
+                slot = EquipSlot.Body, rarity = Rarity.Epic, reduction = 0.42f, sell = 600, buy = 2400, size = new Vector2Int(2, 3) },
             new Armor { id = "runner_boots", asset = "RunnerBoots", name = "Dust Runner Boots", about = "Light soles and a tight lace. Made for running.", icon = "trail_boots",
-                slot = EquipSlot.Feet, rarity = Rarity.Uncommon, reduction = 0.10f, sell = 80, buy = 520, size = new Vector2Int(2, 2) },
+                slot = EquipSlot.Feet, rarity = Rarity.Uncommon, reduction = 0.10f, sell = 80, buy = 320, size = new Vector2Int(2, 2) },
             new Armor { id = "heavy_boots", asset = "HeavyBoots", name = "Heavy Boots", about = "Steel toes, steel soles, steel nerves.", icon = "trail_boots",
-                slot = EquipSlot.Feet, rarity = Rarity.Rare, reduction = 0.16f, sell = 200, buy = 1300, size = new Vector2Int(2, 2) },
+                slot = EquipSlot.Feet, rarity = Rarity.Rare, reduction = 0.16f, sell = 200, buy = 800, size = new Vector2Int(2, 2) },
         };
 
         struct Ammo
@@ -93,6 +93,7 @@ namespace Dustline.EditorTools
                 list.GetArrayElementAtIndex(2).objectReferenceValue = scrap;
             });
 
+            EconomyBaseline.Apply();
             AssetDatabase.SaveAssets();
             Debug.Log("Traders built: Quartermaster, Weapon, Armor and Scrap Dealer with quest lines.");
         }
@@ -119,7 +120,7 @@ namespace Dustline.EditorTools
             stock.SetBarters(
                 Deal("medkit", 2, 0, 4, ("silver_locket", 1)),
                 Deal("adrenaline", 2, 0, 4, ("old_watch", 1)),
-                Deal("frag_grenade", 4, 0, 4, ("metal", 6), ("scrap", 10)));
+                Deal("frag_grenade", 3, 0, 4, ("metal", 6), ("scrap", 10)));
             EditorUtility.SetDirty(stock);
         }
 
@@ -146,8 +147,8 @@ namespace Dustline.EditorTools
             });
             SetName(stock, "Weapon Dealer");
             stock.SetBarters(
-                Deal("grinder_lmg", 1, 0, 4, ("gold_ring", 2), ("metal", 10)),
-                Deal("tesla_scatter", 1, 0, 5, ("old_watch", 2), ("electronics", 12)));
+                Deal("grinder_lmg", 1, 0, 4, ("gold_ring", 3), ("metal", 20), ("electronics", 10)),
+                Deal("tesla_scatter", 1, 0, 5, ("old_watch", 4), ("gold_ring", 2), ("electronics", 12)));
             EditorUtility.SetDirty(stock);
         }
 
@@ -171,8 +172,8 @@ namespace Dustline.EditorTools
             });
             SetName(stock, "Armor Dealer");
             stock.SetBarters(
-                Deal("riot_helmet", 1, 0, 3, ("electronics", 6), ("metal", 8)),
-                Deal("plate_carrier", 1, 0, 3, ("metal", 18), ("cloth", 12)));
+                Deal("riot_helmet", 1, 0, 3, ("electronics", 10), ("metal", 12)),
+                Deal("plate_carrier", 1, 0, 3, ("metal", 20), ("cloth", 12)));
             EditorUtility.SetDirty(stock);
         }
 
@@ -196,12 +197,12 @@ namespace Dustline.EditorTools
             });
             SetName(stock, "Scrap Dealer");
             stock.SetBarters(
-                Deal("frag_grenade", 3, 0, 2, ("metal", 4), ("scrap", 6)),
+                Deal("frag_grenade", 2, 0, 2, ("metal", 4), ("scrap", 8)),
                 Deal("medkit", 2, 0, 3, ("cloth", 10), ("scrap", 6)),
-                Deal("adrenaline", 2, 0, 4, ("silver_locket", 1)),
+                Deal("adrenaline", 2, 0, 4, ("old_watch", 1)),
                 Deal("pack_scout", 1, 0, 4, ("cloth", 20), ("metal", 8)),
-                Deal("hand_cannon", 1, 0, 4, ("old_watch", 2), ("electronics", 6)),
-                Deal("sawed_off", 1, 0, 3, ("scrap", 30), ("metal", 6)));
+                Deal("hand_cannon", 1, 0, 4, ("old_watch", 2), ("electronics", 12)),
+                Deal("sawed_off", 1, 0, 3, ("scrap", 30), ("metal", 20)));
             EditorUtility.SetDirty(stock);
         }
 
@@ -213,7 +214,7 @@ namespace Dustline.EditorTools
             {
                 { "dust_revolver", 380 }, { "sawed_off", 420 }, { "rattler_smg", 750 }, { "hand_cannon", 950 }, { "arc_pistol", 1150 },
                 { "hunting_rifle", 1800 }, { "ridge_dmr", 2600 }, { "dustline_ar", 4500 }, { "plasma_rifle", 5200 }, { "rail_gun", 9000 },
-                { "scrap_vest", 220 }, { "work_helmet", 180 }, { "trail_boots", 260 }, { "pack_small", 80 }, { "pack_scout", 320 }, { "pack_big", 800 },
+                // armor and backpacks: PriceRules.Baseline (EconomyBaseline runs at the end of Build)
                 { "scrap", 6 }, { "cloth", 9 }, { "metal", 15 }, { "electronics", 40 },
                 { "ammo_pistol", 2 }, { "ammo_rifle", 4 }, { "energy_cell", 5 },
             };

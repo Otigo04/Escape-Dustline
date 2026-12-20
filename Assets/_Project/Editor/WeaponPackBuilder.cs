@@ -120,6 +120,7 @@ namespace Dustline.EditorTools
 
             Times();
             AddToCatalogs(made, recipes, cell);
+            EconomyBaseline.Apply();
             AssetDatabase.SaveAssets();
             Debug.Log($"Weapon pack built: {Guns.Length} weapons and energy cells.");
         }
