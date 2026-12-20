@@ -39,6 +39,10 @@ namespace Dustline.Raid
         }
 
         public Renderer Roof => roof;
+        public Renderer Room => inside;
+
+        // True if a player standing here opens the building.
+        public bool Contains(Vector3 point) => CutawayMath.Inside(center, yaw, size, point, Margin);
 
         public Renderer Wall(WallSide side)
         {

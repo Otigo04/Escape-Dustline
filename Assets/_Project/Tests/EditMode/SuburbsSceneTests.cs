@@ -117,6 +117,33 @@ namespace Dustline.Tests
             });
         }
 
+        // The cutaway hides the roof and ghosts the near walls; the room stays solid. So the room must open when the player
+        // stands in the middle, the roof must cover that spot, and nothing in the room may reach above head height
+        // (the church tower once sat in the room group and hid the player).
+        [Test]
+        public void Greybox_EveryCutaway_OpensInTheMiddle_AndItsRoomStaysLow()
+        {
+            InScene(() =>
+            {
+                var cutaways = GameObject.Find("Buildings").GetComponentsInChildren<BuildingCutaway>();
+                int expected = SuburbsLayout.Plots.Length + SuburbsLayout.Buildings.Count(b => b.Enterable);
+                Assert.AreEqual(expected, cutaways.Length);
+                foreach (BuildingCutaway cutaway in cutaways)
+                {
+                    string id = cutaway.name;
+                    Assert.IsNotNull(cutaway.Room, id + " room");
+                    Bounds room = cutaway.Room.bounds;
+                    Vector3 middle = new Vector3(room.center.x, 0f, room.center.z);
+                    Assert.IsTrue(cutaway.Contains(middle), id + ": the middle of the room does not open the building");
+                    Bounds roof = cutaway.Roof.bounds;
+                    Assert.IsTrue(middle.x > roof.min.x && middle.x < roof.max.x && middle.z > roof.min.z && middle.z < roof.max.z,
+                        id + ": the roof does not cover the room");
+                    Assert.LessOrEqual(room.max.y, CutawayMath.RoomMaxHeight + 0.01f,
+                        id + ": something in the room reaches above head height and would hide the player");
+                }
+            });
+        }
+
         [Test]
         public void Greybox_Containers_CarryTheLootTierOfTheirZone()
         {

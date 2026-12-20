@@ -9,6 +9,11 @@ namespace Dustline.Raid
     // Local +z is the front (the door side), +x the right side, as in the kit models.
     public static class CutawayMath
     {
+        // The room stays solid in the cutaway, so nothing in it may reach higher than this (furniture stays below).
+        // Taller parts standing in the footprint, like the church tower or a ceiling beam band (pub, school), would cover
+        // the player; they are merged with the roof and hidden with it.
+        public const float RoomMaxHeight = 2.5f;
+
         static readonly WallSide[] Sides = { WallSide.Front, WallSide.Back, WallSide.Left, WallSide.Right };
 
         public static Vector3 Normal(WallSide side)

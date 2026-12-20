@@ -220,8 +220,9 @@ namespace Dustline.CameraRig
                 // the tall things that can hide the player stay single and fade on their own
                 if (r.name.StartsWith("Chunk "))
                     continue;
-                // merged scenery (grass, terrain) spans the whole level: as a blocker it would hide everything it touches
-                if (b.size.x > MaxBlockerSize || b.size.z > MaxBlockerSize)
+                // merged scenery (grass, terrain) spans the whole level: as a blocker it would hide everything it touches.
+                // A marked set piece (a suburbs building) may be bigger: the church, school and supermarket walls must fade too.
+                if ((b.size.x > MaxBlockerSize || b.size.z > MaxBlockerSize) && r.GetComponentInParent<FadeGroup>() == null)
                     continue;
 
                 candidates.Add(r);

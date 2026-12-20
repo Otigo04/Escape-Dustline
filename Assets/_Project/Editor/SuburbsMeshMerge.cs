@@ -94,7 +94,10 @@ namespace Dustline.EditorTools
                 if (n.StartsWith("Deco_Roof") || n.StartsWith("Deco_Gable"))
                     return "Deco_Roof";
                 Vector3 local = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * (r.bounds.center - center);
-                if (n.StartsWith("Floor") || (Mathf.Abs(local.x) < hx - 0.6f && Mathf.Abs(local.z) < hz - 0.6f))
+                bool inRoom = Mathf.Abs(local.x) < hx - 0.6f && Mathf.Abs(local.z) < hz - 0.6f;
+                if (inRoom && !n.StartsWith("Floor") && r.bounds.max.y - center.y > Dustline.Raid.CutawayMath.RoomMaxHeight)
+                    return "Deco_Roof";
+                if (n.StartsWith("Floor") || inRoom)
                     return "Inside";
                 if (Mathf.Abs(local.z) / hz >= Mathf.Abs(local.x) / hx)
                     return local.z > 0f ? "Wall_Front" : "Wall_Back";
