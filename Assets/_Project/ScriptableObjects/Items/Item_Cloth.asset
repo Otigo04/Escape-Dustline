@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Cloth
   category: 1
   rarity: 0
+  tags: 0
   maxStack: 50
   sellValue: 3
   description: Torn fabric. Good for bandages and armor.

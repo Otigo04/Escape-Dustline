@@ -102,7 +102,7 @@ MonoBehaviour:
       count: 1
     level: 4
   - item: {fileID: 11400000, guid: 71d1f8118917d2e45b48401da7b3a69d, type: 2}
-    count: 4
+    count: 3
     coins: 0
     pay:
     - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}

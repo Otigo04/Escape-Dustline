@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Hauler Pack
   category: 3
   rarity: 2
+  tags: 0
   maxStack: 1
   sellValue: 110
   description: A military hauler. Carry everything.
-  buyPrice: 800
+  buyPrice: 440
   equipSlot: 5
   ammoDamage: 1
   weapon: {fileID: 0}

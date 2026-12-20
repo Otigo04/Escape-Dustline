@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Electronics
   category: 1
   rarity: 2
+  tags: 2
   maxStack: 30
   sellValue: 12
   description: Circuit boards from the old world. Weapon modules need them.

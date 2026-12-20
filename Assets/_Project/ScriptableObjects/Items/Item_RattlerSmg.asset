@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Rattler SMG
   category: 3
   rarity: 2
+  tags: 0
   maxStack: 1
   sellValue: 250
   description: A wall of small bullets.

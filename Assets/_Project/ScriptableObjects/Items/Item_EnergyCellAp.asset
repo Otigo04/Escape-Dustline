@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Charged Cell
   category: 4
   rarity: 1
+  tags: 0
   maxStack: 60
   sellValue: 1
   description: A stronger charge. Hits 30% harder.

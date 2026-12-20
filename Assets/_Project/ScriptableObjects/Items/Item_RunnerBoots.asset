@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Dust Runner Boots
   category: 3
   rarity: 1
+  tags: 0
   maxStack: 1
   sellValue: 80
   description: Light soles and a tight lace. Made for running. Absorbs 10% damage.
-  buyPrice: 520
+  buyPrice: 320
   equipSlot: 4
   ammoDamage: 1
   weapon: {fileID: 0}

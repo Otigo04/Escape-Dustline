@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Dustline AR
   category: 3
   rarity: 4
+  tags: 0
   maxStack: 1
   sellValue: 1500
   description: The best the forge can make.

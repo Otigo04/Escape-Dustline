@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Scrap Vest
   category: 3
   rarity: 0
+  tags: 0
   maxStack: 1
   sellValue: 25
   description: Plates sewn onto an old jacket. Absorbs 12% damage.
-  buyPrice: 220
+  buyPrice: 100
   equipSlot: 3
   ammoDamage: 1
   weapon: {fileID: 0}

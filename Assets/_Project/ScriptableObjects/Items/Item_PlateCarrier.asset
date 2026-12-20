@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Plate Carrier
   category: 3
   rarity: 2
+  tags: 0
   maxStack: 1
   sellValue: 120
   description: Steel plates in a canvas vest. Heavy and honest. Absorbs 26% damage.
-  buyPrice: 900
+  buyPrice: 480
   equipSlot: 3
   ammoDamage: 1
   weapon: {fileID: 0}

@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Raider Helmet
   category: 3
   rarity: 1
+  tags: 0
   maxStack: 1
   sellValue: 70
   description: Taken off a raider who no longer needs it. Absorbs 14% damage.
-  buyPrice: 420
+  buyPrice: 280
   equipSlot: 2
   ammoDamage: 1
   weapon: {fileID: 0}

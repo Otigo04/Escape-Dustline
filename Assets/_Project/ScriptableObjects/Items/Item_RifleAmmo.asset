@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Rifle Ammo
   category: 4
   rarity: 1
+  tags: 0
   maxStack: 40
   sellValue: 1
   description: Long rounds for rifles.

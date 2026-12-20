@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Heavy Boots
   category: 3
   rarity: 2
+  tags: 0
   maxStack: 1
   sellValue: 200
   description: Steel toes, steel soles, steel nerves. Absorbs 16% damage.
-  buyPrice: 1300
+  buyPrice: 800
   equipSlot: 4
   ammoDamage: 1
   weapon: {fileID: 0}

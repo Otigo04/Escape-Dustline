@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Hand Cannon
   category: 3
   rarity: 2
+  tags: 0
   maxStack: 1
   sellValue: 320
   description: Kicks like a mule, hits like two.

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Hunting Rifle
   category: 3
   rarity: 3
+  tags: 0
   maxStack: 1
   sellValue: 600
   description: One shot, long range. Make it count.

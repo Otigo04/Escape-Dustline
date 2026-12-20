@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Warlord Plate
   category: 3
   rarity: 3
+  tags: 0
   maxStack: 1
   sellValue: 600
   description: Made from what the Scrap Warlord wore. Absorbs 42% damage.
-  buyPrice: 3800
+  buyPrice: 2400
   equipSlot: 3
   ammoDamage: 1
   weapon: {fileID: 0}

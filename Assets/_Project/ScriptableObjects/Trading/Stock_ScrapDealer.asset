@@ -70,13 +70,13 @@ MonoBehaviour:
     materials: []
   barters:
   - item: {fileID: 11400000, guid: 71d1f8118917d2e45b48401da7b3a69d, type: 2}
-    count: 3
+    count: 2
     coins: 0
     pay:
     - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
       count: 4
     - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
-      count: 6
+      count: 8
     level: 2
   - item: {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
     count: 2
@@ -91,7 +91,7 @@ MonoBehaviour:
     count: 2
     coins: 0
     pay:
-    - item: {fileID: 11400000, guid: 85766b9cf154d94488e4f634a97f17ed, type: 2}
+    - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
       count: 1
     level: 4
   - item: {fileID: 11400000, guid: aad3946e03475f04ab61b9809168a0e5, type: 2}
@@ -110,7 +110,7 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
       count: 2
     - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
-      count: 6
+      count: 12
     level: 4
   - item: {fileID: 11400000, guid: 6a7e722ea9d2dda4cbcc02e0bae39344, type: 2}
     count: 1
@@ -119,5 +119,5 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
       count: 30
     - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
-      count: 6
+      count: 20
     level: 3

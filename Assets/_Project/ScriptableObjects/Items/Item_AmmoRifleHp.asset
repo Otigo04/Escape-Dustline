@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Rifle Ammo HP
   category: 4
   rarity: 2
+  tags: 0
   maxStack: 60
   sellValue: 1
   description: Hollow point. Hits 60% harder.

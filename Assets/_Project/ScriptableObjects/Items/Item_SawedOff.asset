@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Sawed-Off
   category: 3
   rarity: 1
+  tags: 0
   maxStack: 1
   sellValue: 140
   description: Two barrels, no manners. Deadly up close.

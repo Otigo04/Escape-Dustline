@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Dust Revolver
   category: 3
   rarity: 1
+  tags: 0
   maxStack: 1
   sellValue: 90
   description: Slow, loud and hits hard.

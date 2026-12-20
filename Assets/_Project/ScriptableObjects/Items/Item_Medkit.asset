@@ -16,11 +16,13 @@ MonoBehaviour:
   displayName: Medkit
   category: 0
   rarity: 1
+  tags: 8
   maxStack: 5
   sellValue: 18
   description: Proper medical supplies. Heals 70.
   buyPrice: 45
   equipSlot: 0
+  ammoDamage: 1
   weapon: {fileID: 0}
   healAmount: 70
   damageReduction: 0

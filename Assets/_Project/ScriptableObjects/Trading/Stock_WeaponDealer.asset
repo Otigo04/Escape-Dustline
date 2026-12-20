@@ -102,8 +102,10 @@ MonoBehaviour:
     coins: 0
     pay:
     - item: {fileID: 11400000, guid: cfa0c71999e4f3d4b8ec9a695cccac17, type: 2}
-      count: 2
+      count: 3
     - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+      count: 20
+    - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
       count: 10
     level: 4
   - item: {fileID: 11400000, guid: 9d8085f43ffbcae499e7a5cb8f4daef4, type: 2}
@@ -111,6 +113,8 @@ MonoBehaviour:
     coins: 0
     pay:
     - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: cfa0c71999e4f3d4b8ec9a695cccac17, type: 2}
       count: 2
     - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
       count: 12

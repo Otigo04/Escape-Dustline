@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Rail Gun
   category: 3
   rarity: 4
+  tags: 0
   maxStack: 1
   sellValue: 2200
   description: One shot. That is usually enough.

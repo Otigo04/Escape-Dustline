@@ -86,16 +86,16 @@ MonoBehaviour:
     coins: 0
     pay:
     - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
-      count: 6
+      count: 10
     - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
-      count: 8
+      count: 12
     level: 3
   - item: {fileID: 11400000, guid: ffe2e666b8e8e4e35b617e226944c497, type: 2}
     count: 1
     coins: 0
     pay:
     - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
-      count: 18
+      count: 20
     - item: {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
       count: 12
     level: 3

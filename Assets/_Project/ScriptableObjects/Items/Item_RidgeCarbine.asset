@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Ridge Carbine
   category: 3
   rarity: 3
+  tags: 0
   maxStack: 1
   sellValue: 700
   description: One careful shot after another.

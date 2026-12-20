@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Trail Boots
   category: 3
   rarity: 1
+  tags: 0
   maxStack: 1
   sellValue: 30
   description: Good soles, good grip. Absorbs 5% damage.
-  buyPrice: 260
+  buyPrice: 120
   equipSlot: 4
   ammoDamage: 1
   weapon: {fileID: 0}

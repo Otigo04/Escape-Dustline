@@ -16,13 +16,21 @@ MonoBehaviour:
   displayName: Energy Bar
   category: 0
   rarity: 0
+  tags: 16
   maxStack: 10
   sellValue: 6
   description: Dry but filling. Heals 15.
   buyPrice: 15
   equipSlot: 0
+  ammoDamage: 1
   weapon: {fileID: 0}
   healAmount: 15
   damageReduction: 0
   worldModel: {fileID: 919132149155446097, guid: 8ec3a7b96a1563d4697344b63d9e28e3, type: 3}
   icon: {fileID: 21300000, guid: b2768e186b2f1704f9fe0f92586eee89, type: 3}
+  size: {x: 1, y: 1}
+  ammoType: 0
+  grenade: {fileID: 0}
+  carrySize: {x: 0, y: 0}
+  wornModel: 
+  wornColor: {r: 1, g: 1, b: 1, a: 1}

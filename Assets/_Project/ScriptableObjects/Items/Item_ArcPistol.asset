@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Arc Pistol
   category: 3
   rarity: 2
+  tags: 0
   maxStack: 1
   sellValue: 380
   description: Old-world tech. Spits charged light.

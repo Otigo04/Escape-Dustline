@@ -16,13 +16,21 @@ MonoBehaviour:
   displayName: Bandage
   category: 0
   rarity: 0
+  tags: 8
   maxStack: 10
   sellValue: 5
   description: Stops the bleeding. Heals 25.
   buyPrice: 12
   equipSlot: 0
+  ammoDamage: 1
   weapon: {fileID: 0}
   healAmount: 25
   damageReduction: 0
   worldModel: {fileID: 919132149155446097, guid: a1aff39f608ae81458b6a9d1fcfafc0f, type: 3}
   icon: {fileID: 21300000, guid: 7714e48d6f026f846aa726cadd085e48, type: 3}
+  size: {x: 1, y: 1}
+  ammoType: 0
+  grenade: {fileID: 0}
+  carrySize: {x: 0, y: 0}
+  wornModel: 
+  wornColor: {r: 1, g: 1, b: 1, a: 1}

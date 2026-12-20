@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Scout Pack
   category: 3
   rarity: 1
+  tags: 0
   maxStack: 1
   sellValue: 50
   description: Light frame, bed roll, plenty of room.
-  buyPrice: 320
+  buyPrice: 200
   equipSlot: 5
   ammoDamage: 1
   weapon: {fileID: 0}

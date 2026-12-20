@@ -16,11 +16,13 @@ MonoBehaviour:
   displayName: Adrenaline Shot
   category: 0
   rarity: 2
+  tags: 8
   maxStack: 3
   sellValue: 45
   description: One sharp breath. Heals 50 at once.
   buyPrice: 140
   equipSlot: 0
+  ammoDamage: 1
   weapon: {fileID: 0}
   healAmount: 50
   damageReduction: 0

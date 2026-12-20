@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Pistol Ammo
   category: 4
   rarity: 0
+  tags: 0
   maxStack: 60
   sellValue: 0
   description: For pistols and SMGs.

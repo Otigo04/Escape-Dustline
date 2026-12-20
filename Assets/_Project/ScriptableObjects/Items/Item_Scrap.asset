@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Scrap
   category: 1
   rarity: 0
+  tags: 0
   maxStack: 50
   sellValue: 2
   description: Bent metal and broken parts. Useful for almost everything.

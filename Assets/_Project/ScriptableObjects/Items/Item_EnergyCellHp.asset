@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Overcharged Cell
   category: 4
   rarity: 2
+  tags: 0
   maxStack: 60
   sellValue: 1
   description: Runs hot. Hits 60% harder.

@@ -16,10 +16,11 @@ MonoBehaviour:
   displayName: Riot Helmet
   category: 3
   rarity: 2
+  tags: 0
   maxStack: 1
   sellValue: 160
   description: Thick plastic and a visor. Stops most things. Absorbs 22% damage.
-  buyPrice: 1100
+  buyPrice: 640
   equipSlot: 2
   ammoDamage: 1
   weapon: {fileID: 0}

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Metal
   category: 1
   rarity: 1
+  tags: 0
   maxStack: 50
   sellValue: 5
   description: Solid plates and pipes. Needed for weapons and armor.

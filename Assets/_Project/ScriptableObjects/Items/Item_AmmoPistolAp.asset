@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Pistol Ammo AP
   category: 4
   rarity: 1
+  tags: 0
   maxStack: 60
   sellValue: 1
   description: Armor piercing. Hits 30% harder.
