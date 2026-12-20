@@ -129,7 +129,7 @@ namespace Dustline.Cheats
             head.Add(close);
             panel.Add(head);
 
-            status = Text("F1 or three fingers open this menu.", "cheat-status");
+            status = Text("F1 or three fingers open this menu. O shows/hides the DEV button.", "cheat-status");
             panel.Add(status);
 
             tabRow = Row("cheat-tabs");
@@ -191,11 +191,24 @@ namespace Dustline.Cheats
             return panel.worldBound.Contains(local);
         }
 
+        bool TypingInTextField()
+        {
+            return panel != null && panel.panel != null
+                   && panel.panel.focusController?.focusedElement is TextField;
+        }
+
         void Update()
         {
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f1Key.wasPressedThisFrame)
                 SetOpen(!open);
+
+            // O shows or hides the DEV button (not while typing in a text field)
+            if (keyboard != null && keyboard.oKey.wasPressedThisFrame && !TypingInTextField())
+            {
+                hideToggle = !hideToggle;
+                RefreshToggle();
+            }
 
             // three fingers at once toggle the menu
             Touchscreen touch = Touchscreen.current;
