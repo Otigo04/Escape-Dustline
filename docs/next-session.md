@@ -3,6 +3,13 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., PC: Soundeffekte (neu), Musik/Ambience noch offen
+
+- **Soundeffekte** (Orhan wollte jetzt doch welche): 341 selbst synthetisierte WAVs (77 Sounds mit Varianten) in `Assets/_Project/Audio/Sfx` (Schüsse je Waffenklasse nah/fern, Explosion, Nachladen in Teilen, Hülsen, Einschläge je Material, Kugel-Vorbeiflug, Schritte gehen/rennen auf 7 Böden, Ausweichrolle, Treffer, UI-Tick). Sehr leise abgemischt (Schuss -14 dBFS Spitze, Schritte ca. -50 LUFS), Effekte-Regler Standard 70 %. Details, Pegeltabelle und Neubau: `docs/sound-design.md`.
+- **Nicht angehört** (ich kann nicht hören, nur messen): Orhan bitte im Editor **Dustline > Audio Preview** oder im Cheat-Menü-Tab **Audio** durchhören und sagen, was zu laut/leise/künstlich ist. Änderungen: `tools/audio/params.py`, dann `python tools/audio/build_all.py`.
+- Code: `Scripts/Audio` (AudioService, Sfx, FootstepTracker, SurfaceMap, UiSounds), die alte Laufzeit-Synthese (`FxSynth`) ist raus, `FxSynth.Sound`-Namen laufen über `Sfx.Legacy`. Tests: `AudioTests`.
+- **Offen (Phase 2, noch nicht angefangen):** Musik (Base chillig, Raid mit Ebenen explore/alert/combat) und Umgebungsgeräusche (Tag/Nacht/innen/Camp), eigene Regler Musik 0,5 / Ambience 0,6 mit Stumm-Schalter. Weitermachen: Generator `tools/audio/music.py` + `ambience.py` (gleiche dsp.py), Ausgabe `Assets/_Project/Audio/Music|Ambience` (Importregeln stehen schon in `Editor/Audio/SoundLibraryBuilder.cs`: Musik Streaming, Ambience Compressed In Memory), Abspielen als eigener Teil im AudioService (Loops mit Überblendung), Zustandslogik als reine Klasse mit Tests. Extraktions-Piepen (`extract_beep`) liegt bereit, ist aber noch nicht angeschlossen.
+
 ## Stand 20.12. abends, PC: Valeria neu (WIP), Raid-Uhr, Boss-Totenköpfe auf der Minimap
 
 - **Tutorial unverändert:** Die alte Valeria-Karte liegt byte-gleich als `Scenes/Raid_Tutorial.unity` (Kopie des Originals), der Tutorial-Raid lädt nur sie (`SceneNames.RaidTutorial`, HubController). Keine Uhr, keine Trupps, keine neuen Props dort. Test `ValeriaSceneTests.TutorialScene_IsTheUnchangedOriginalMap` (Start, Ausgang, 7 Gegner, 16 Kisten, Tutorial-Objekt) schützt sie.
