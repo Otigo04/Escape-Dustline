@@ -1,0 +1,184 @@
+// Season-Pass: Prüfung (validate) und Abschluss-Simulation.
+//   node tools/economy/pass/pass.js                      # Prüfung + Simulation der Beispiel-Saison
+//   node tools/economy/pass/pass.js path/zu/pack.json    # eine andere Saison
+//   node tools/economy/pass/pass.js --runs 2000 --md out.md
+// Alle Spieler-Annahmen stehen unten in ARCH [geschätzt, abgeleitet aus tools/economy/sim, Szenario fix].
+// Spec: docs/superpowers/specs/2026-12-20-battle-pass-design.md
+
+global.ECON = require("../data.js"); require("../data2.js"); const E = global.ECON;
+const fs = require("fs");
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf("--" + n); return i >= 0 ? args[i + 1] : d; };
+const file = args.find((a, i) => a.endsWith(".json") && args[i - 1] !== "--md") || __dirname + "/pk.se.staubwinter.json";
+const pack = JSON.parse(fs.readFileSync(file, "utf8"));
+const P = pack.season_pass;
+const byId = Object.fromEntries(E.items.map(i => [i.id, i]));
+
+// ---------- Prüfung ----------
+const errs = [], warns = [];
+const err = m => errs.push(m), warn = m => warns.push(m);
+const KNOWN_EVENTS = ["raid_extract", "raid_death", "daily_claim", "quest_daily", "quest_story", "quest_weekly", "kill", "search", "boss_kill", "handin_tag", "handin_cat", "sell_coins", "craft", "raid_extract_night", "raid_extract_value", "raid_extract_streak"];
+const KNOWN_KINDS = ["ITEM", "COINS", "CRYSTALS", "COSMETIC", "DECO", "TITLE", "FRAME", "WEAPON_SKIN", "PROSPERITY"];
+const POWER_KINDS = ["WEAPON", "ARMOR", "BACKPACK", "XP_BOOST", "SP_BOOST", "TIMER_SKIP"]; // dürfen nie in einer Spur stehen
+const ALLOWED_ITEM_CATS = ["Material", "Consumable", "Ammo", "Component", "Barter"]; // Material/Verbrauch/Munition/Komponente/Tauschware, nie Equipment
+const MAX_ITEM_RARITY = 2; // r: 0 Common .. 5; Spur-Items höchstens Rare (r=2: Adrenaline, Electronics)
+
+const tiers = P.tiers;
+const tierId = new Set();
+tiers.forEach((t, k) => { if (t.tier !== k + 1) err(`Tier ${t.tier}: Reihenfolge/Lücke (erwartet ${k + 1})`); if (tierId.has(t.tier)) err("Tier doppelt " + t.tier); tierId.add(t.tier); if (!(t.sp > 0)) err(`Tier ${t.tier}: sp <= 0`); });
+
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const valueOf = r => r.kind === "ITEM" ? (byId[r.id] ? byId[r.id].sell * r.count : 0) : 0;
+const tot = { free: { coins: 0, crystals: 0, value: 0, cos: 0 }, premium: { coins: 0, crystals: 0, value: 0, cos: 0 } };
+let maxTierCrystals = 0;
+const ids = new Set();
+for (const t of tiers) {
+  let tc = 0;
+  for (const track of ["free", "premium"]) {
+    if (!t[track] || !t[track].length) err(`Tier ${t.tier} ${track}: leer`);
+    for (const r of t[track] || []) {
+      if (!KNOWN_KINDS.includes(r.kind)) err(`Tier ${t.tier} ${track}: unbekannte Art ${r.kind}`);
+      if (POWER_KINDS.includes(r.kind)) err(`Tier ${t.tier} ${track}: Macht-Belohnung ${r.kind}`);
+      if (!(r.count >= 1)) err(`Tier ${t.tier} ${track}: count < 1`);
+      if (r.kind === "ITEM") {
+        const it = byId[r.id];
+        if (!it) { err(`Tier ${t.tier} ${track}: Item ${r.id} nicht im Katalog`); continue; }
+        if (!ALLOWED_ITEM_CATS.includes(it.cat)) err(`Tier ${t.tier} ${track}: ${r.id} Kategorie ${it.cat} nicht erlaubt (Macht)`);
+        if (it.r > MAX_ITEM_RARITY) err(`Tier ${t.tier} ${track}: ${r.id} Seltenheit ${it.r} über Klemme`);
+        tot[track].value += valueOf(r);
+      }
+      if (r.kind === "COINS") tot[track].coins += r.count;
+      if (r.kind === "CRYSTALS") { tot[track].crystals += r.count; tc += r.count; }
+      if (["COSMETIC", "DECO", "TITLE", "FRAME", "WEAPON_SKIN"].includes(r.kind)) {
+        tot[track].cos++;
+        if (ids.has(r.id)) err("Kosmetik-ID doppelt: " + r.id); ids.add(r.id);
+        if (!/^(hat|jacket|scarf|pants|backpack|outfit|deco|title|frame|skin|hair)_/.test(r.id)) warn(`ID ${r.id} folgt nicht dem Namensschema`);
+      }
+    }
+  }
+  maxTierCrystals = Math.max(maxTierCrystals, tc);
+}
+const spTotal = sum(tiers, t => t.sp);
+const ov = P.overflow, ovCoins = sum(ov.reward.filter(r => r.kind === "COINS"), r => r.count) * ov.max;
+const coinsIn = tot.free.coins + tot.premium.coins + ovCoins;
+const crystalsIn = tot.free.crystals + tot.premium.crystals;
+const valueIn = tot.free.value + tot.premium.value;
+const B = pack.budget;
+if (coinsIn > B.coins_in_max) err(`Coins ${coinsIn} > Budget ${B.coins_in_max}`);
+if (crystalsIn > B.crystals_in_max) err(`Kristalle ${crystalsIn} > Budget ${B.crystals_in_max}`);
+if (valueIn > B.value_in_max) err(`Itemwert ${valueIn} > Budget ${B.value_in_max}`);
+// Kristall-Regeln
+const price = P.premium.price.crystals;
+const netPremium = price - tot.premium.crystals; // was der Käufer netto zahlt, ohne Gratis-Spur
+if (netPremium < 0) err(`Premium zahlt mehr Kristalle zurück (${tot.premium.crystals}) als es kostet (${price}): Geldschleife`);
+if (netPremium > price * 0.5) warn(`Netto-Kosten ${netPremium} über 50 % des Preises: Premium wirkt teuer`);
+if (P.skip.price_crystals <= maxTierCrystals) err(`Skip-Preis ${P.skip.price_crystals} <= Kristalle je Tier ${maxTierCrystals}: Geldschleife`);
+if (P.premium.sp_boost !== 0) err("Premium darf keinen SP-Boost haben");
+if (P.skip.max_tier > tiers.length - 4) err("Skip darf die letzten 4 Tiers nicht überspringen");
+// SP-Quellen und Aufgaben
+for (const s of P.sp.sources) if (!KNOWN_EVENTS.includes(s.event)) err("Unbekanntes Ereignis " + s.event);
+const cid = new Set();
+for (const c of P.challenges) {
+  if (cid.has(c.id)) err("Aufgabe doppelt " + c.id); cid.add(c.id);
+  if (!KNOWN_EVENTS.includes(c.event)) err(`${c.id}: unbekanntes Ereignis ${c.event}`);
+  if (c.event === "handin_tag" && !c.tag) err(`${c.id}: tag fehlt`);
+  if (!(c.count >= 1) || !(c.sp > 0)) err(`${c.id}: count/sp`);
+  for (const n of c.needs || []) { const m = /^map:(\w+)$/.exec(n); if (!m) err(`${c.id}: unbekannte Bedingung ${n}`); else if (!["valeria", "suburbs"].includes(m[1]) && !(pack.requires.maps || []).includes(m[1])) err(`${c.id}: Karte ${m[1]} nicht verfügbar (requires.maps)`); }
+}
+const by = (s, d) => P.challenges.filter(c => c.scope === s && (!d || c.diff === d));
+for (const d of ["easy", "medium", "hard"]) if (by("daily", d).length < 3) err(`Tages-Pool ${d}: mindestens 3 Aufgaben (sonst Wiederholung binnen 3 Tagen)`);
+if (by("weekly").length < P.sp.weekly_draw * 2) err("Wochen-Pool kleiner als 2x Ziehung");
+for (const d of ["easy", "medium", "hard"]) if (by("daily", d).filter(c => !(c.needs || []).length).length < 2) err(`Tages-Pool ${d}: mindestens 2 Aufgaben ohne Bedingung (Neulinge sonst ohne Aufgabe)`);
+const dailyMax = sum(["easy", "medium", "hard"], d => Math.max(...by("daily", d).map(c => c.sp)));
+const weeklyMax = P.sp.weekly_draw * Math.max(...by("weekly").map(c => c.sp));
+const seasonSp = sum(by("season"), c => c.sp);
+const weeks = Math.round((new Date(pack.window.end) - new Date(pack.window.start)) / 6048e5);
+// SP-Budget: das Maximum, das ein Spieler holen kann, muss Tier 30 erlauben, aber nicht in unter 70 % der Laufzeit
+const maxSp = weeks * (7 * P.sp.daily_cap + weeklyMax + P.sp.sources.find(s => s.event === "quest_weekly").sp * 4) + seasonSp;
+if (maxSp < spTotal + ov.every_sp * ov.max) warn(`Maximal holbare SP ${maxSp} < Tiers+Überlauf ${spTotal + ov.every_sp * ov.max}: Überlauf nicht ausschöpfbar`);
+const earliestDay = (() => { // Obergrenze: jeden Tag Tageslimit, jede Woche alle Wochenaufgaben, Saison-Aufgaben sofort
+  let sp = 0, d = 0; const wk = weeklyMax + 600; const ms = seasonSp;
+  while (sp < spTotal && d < weeks * 7) { d++; sp += P.sp.daily_cap; if (d % 7 === 0) sp += wk; if (d % 7 === 0 && d / 7 >= 2) sp += ms / 6; }
+  return d;
+})();
+if (earliestDay < weeks * 7 * 0.45) err(`Frühestes Ende Tag ${earliestDay} < 45 % der Laufzeit: Tageslimit zu hoch oder Tiers zu billig`);
+
+// ---------- Simulation ----------
+// Spielertypen [geschätzt aus sim/ergebnis.md Szenario fix: Raids je Spieltag, Tod-Quote]
+const ARCH = {
+  "Gelegenheit light (20 min, 3 Tage/Woche)": { pd: 3 / 7, raids: 2.4, ext: 0.72, qd: 2, qwk: 2, story: 0.8, dch: [0.9, 0.55, 0.10], wch: 0.6, ms: 0.18, cry: 14 },
+  "Gelegenheit (20 min, 5 Tage/Woche)": { pd: 5 / 7, raids: 2.4, ext: 0.72, qd: 2, qwk: 3, story: 0.8, dch: [0.9, 0.55, 0.10], wch: 0.7, ms: 0.25, cry: 18 },
+  "Regelmäßig (60 min, 6 Tage/Woche)": { pd: 6 / 7, raids: 6.3, ext: 0.69, qd: 3, qwk: 4, story: 0.8, dch: [0.98, 0.9, 0.6], wch: 0.95, ms: 0.5, cry: 40 },
+  "Hardcore (180 min, 7 Tage/Woche)": { pd: 1, raids: 18.4, ext: 0.84, qd: 4, qwk: 4, story: 0.5, dch: [1, 1, 0.9], wch: 1, ms: 0.7, cry: 42 },
+};
+let seed = 1337; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const poisson = l => { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; };
+const src = Object.fromEntries(P.sp.sources.map(s => [s.event, s.sp]));
+const dsp = { easy: 100, medium: 150, hard: 250 };
+const days = weeks * 7;
+const tierOfSp = sp => { let a = 0, t = 0; for (const x of tiers) { if (a + x.sp <= sp) { a += x.sp; t = x.tier; } else break; } return t; };
+const cum = []; { let a = 0; for (const x of tiers) { a += x.sp; cum.push(a); } }
+
+function life(a, premiumFrom) {
+  let sp = 0, skips = 0, crystals = 0;
+  const finish = { day: null };
+  const tierAt = [];
+  const ms = by("season").map(c => ({ sp: c.sp, from: (c.weeks || [1, weeks])[0], done: false }));
+  for (let d = 0; d < days; d++) {
+    const wk = Math.floor(d / 7) + 1;
+    const playing = rnd() < a.pd;
+    if (playing) {
+      const raids = poisson(a.raids);
+      let ext = 0; for (let i = 0; i < raids; i++) if (rnd() < a.ext) ext++;
+      let act = ext * src.raid_extract + (raids - ext) * src.raid_death + src.daily_claim + Math.round(a.qd * (0.7 + 0.3 * rnd())) * src.quest_daily + Math.round(raids * 0.3 * a.story * 0.8) * src.quest_story;
+      let ch = 0; ["easy", "medium", "hard"].forEach((k, i) => { if (rnd() < a.dch[i]) ch += dsp[k]; });
+      let gain = act + ch;
+      const behind = (d / days) * tiers.length - tierOfSp(sp) >= P.sp.catchup.behind_tiers;
+      if (behind) gain *= P.sp.catchup.mult;
+      sp += Math.min(P.sp.daily_cap * (behind ? P.sp.catchup.mult : 1), gain);
+    }
+    if (d % 7 === 6) { // Wochenende: Wochenaufgaben, Wochenaufträge, Saison-Aufgaben
+      for (let i = 0; i < P.sp.weekly_draw; i++) if (rnd() < a.wch) sp += 600;
+      sp += Math.round(a.qwk * a.pd * 1.2) * src.quest_weekly * 0.7;
+      for (const m of ms) if (!m.done && wk >= m.from && rnd() < a.ms) { m.done = true; sp += m.sp; }
+    }
+    tierAt[d] = tierOfSp(sp);
+    if (finish.day === null && sp >= cum[cum.length - 1]) finish.day = d + 1;
+  }
+  const raw = tierOfSp(sp);
+  // Kristall-Skip: ein Spieler, der zum Ende noch < Tier 30 ist, kauft Skips (bis Deckel), falls er das kann
+  let tier = raw, spent = 0;
+  const canSpend = a.cry * weeks; // grobe Kristall-Einnahme der Saison (sim fix), ohne Premium
+  while (tier < tiers.length && tier < P.skip.max_tier && skips < P.skip.max_per_season && spent + P.skip.price_crystals <= canSpend * 0.5) { tier++; skips++; spent += P.skip.price_crystals; }
+  return { sp, tier: raw, tierSkip: tier, finish: finish.day, skips, ovStages: Math.min(ov.max, Math.max(0, Math.floor((sp - cum[cum.length - 1]) / ov.every_sp))), tierAt };
+}
+const pct = (arr, p) => { const a = arr.filter(x => x !== null).sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : null; };
+const runs = +opt("runs", 1000);
+const rows = [];
+for (const [name, a] of Object.entries(ARCH)) {
+  const R = []; for (let i = 0; i < runs; i++) R.push(life(a));
+  const fin = R.map(r => r.finish);
+  const done = fin.filter(x => x !== null).length / runs;
+  const tiersAt = k => pct(R.map(r => r.tierAt[Math.min(days - 1, k)]), 0.5);
+  rows.push({ name, done, p25: pct(fin, 0.25), p50: pct(fin.map(x => x === null ? 1e9 : x), 0.5), tier28: tiersAt(27), tier56: tiersAt(55), end: pct(R.map(r => r.tier), 0.5), endP10: pct(R.map(r => r.tier), 0.1), skipEnd: pct(R.map(r => r.tierSkip), 0.1), ov: pct(R.map(r => r.ovStages), 0.5) });
+}
+
+// ---------- Ausgabe ----------
+const out = [];
+out.push(`Datei: ${file}`);
+out.push(`Saison ${pack.id} v${pack.version}: ${weeks} Wochen, ${tiers.length} Tiers, ${spTotal} SP, Tageslimit ${P.sp.daily_cap} SP`);
+out.push(`Free: Coins ${tot.free.coins}, Kristalle ${tot.free.crystals}, Itemwert ${tot.free.value}, Kosmetik ${tot.free.cos}`);
+out.push(`Premium: Coins ${tot.premium.coins}, Kristalle ${tot.premium.crystals}, Itemwert ${tot.premium.value}, Kosmetik ${tot.premium.cos}; Preis ${price} (netto ${netPremium})`);
+out.push(`Überlauf: ${ov.max} x ${ov.every_sp} SP, Coins ${ovCoins}. Coins gesamt ${coinsIn}/${B.coins_in_max}, Kristalle ${crystalsIn}/${B.crystals_in_max}, Itemwert ${valueIn}/${B.value_in_max}`);
+out.push(`Kristalle: max je Tier ${maxTierCrystals}, Skip ${P.skip.price_crystals}/Tier (max ${P.skip.max_per_season}, bis Tier ${P.skip.max_tier})`);
+out.push(`Aufgaben: Tages-Maximum ${dailyMax} SP, Wochen-Maximum ${weeklyMax} SP, Saison-Aufgaben ${seasonSp} SP; frühestes Ende (Obergrenze) Tag ${earliestDay} von ${days}`);
+out.push("");
+out.push("| Spielertyp | fertig (Tier 30) | Median Tag fertig | schnellste 25 % | Tier Tag 28 | Tier Tag 56 | Tier Ende, 10. Perzentil | +Skip, 10. Perzentil | Überlauf-Stufen |");
+out.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+for (const r of rows) out.push(`| ${r.name} | ${(r.done * 100).toFixed(0)} % | ${r.p50 >= 1e9 ? "-" : r.p50} | ${r.p25 ?? "-"} | ${r.tier28} | ${r.tier56} | ${r.endP10} | ${r.skipEnd} | ${r.ov} |`);
+if (warns.length) out.push("", ...warns.map(w => "WARN " + w));
+out.push("", errs.length ? errs.map(e => "FEHLER " + e).join("\n") + `\nFAIL ${errs.length}` : "OK");
+const text = out.join("\n");
+const md = opt("md", null);
+if (md) { fs.writeFileSync(md, text + "\n"); console.log("geschrieben:", md); } else console.log(text);
+process.exitCode = errs.length ? 1 : 0;
