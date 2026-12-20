@@ -34,6 +34,8 @@ namespace Dustline.UI
         readonly VirtualJoystick moveStick, aimStick;
         readonly HudButton dodgeButton, grenadeButton, reloadButton, healButton;
         readonly PlayerHealer healer;
+        readonly HudButton flashlightButton;
+        readonly Dustline.Raid.PlayerFlashlight flashlight;
 
         public PlayerHealer Healer => healer;
 
@@ -57,6 +59,9 @@ namespace Dustline.UI
             if (healer == null)
                 healer = health.gameObject.AddComponent<PlayerHealer>();
             healer.Init(health, inventory);
+            flashlight = health.GetComponent<Dustline.Raid.PlayerFlashlight>();
+            if (flashlight == null)
+                flashlight = health.gameObject.AddComponent<Dustline.Raid.PlayerFlashlight>();
             zones = Object.FindObjectsByType<ExtractionZone>();
             foreach (RangedEnemy enemy in Object.FindObjectsByType<RangedEnemy>())
                 if (enemy.Definition != null && enemy.Definition.Rank == EnemyRank.Boss)
@@ -99,6 +104,9 @@ namespace Dustline.UI
             Place(grenadeButton, 340f, 214f);
             reloadButton = new HudButton(HudIcon.Reload, 124f, new Color(0.95f, 0.79f, 0.3f), () => weapon?.Reload());
             Place(reloadButton, 180f, 340f);
+            // above the reload button, under the backpack; the position is checked in the play test
+            flashlightButton = new HudButton(HudIcon.Flashlight, 112f, new Color(1f, 0.92f, 0.6f), () => flashlight.Toggle());
+            Place(flashlightButton, 190f, 490f);
 
             // left of the ammo panel, next to the move stick: on the right it lay on top of the ammo on every screen shape
             healButton = new HudButton(HudIcon.Heal, 124f, new Color(0.45f, 0.95f, 0.55f), Heal);
@@ -238,6 +246,9 @@ namespace Dustline.UI
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.hKey.wasPressedThisFrame && !windowOpen && manager.Result == null)
                 Heal();
+            if (keyboard != null && keyboard.fKey.wasPressedThisFrame && !windowOpen && manager.Result == null)
+                flashlight.Toggle();
+            flashlightButton.style.opacity = flashlight.On ? 1f : 0.5f;
             healButton.SetCount(healer.Count);
             healButton.SetCooldown(healer.IsHealing ? 1f - healer.Progress : 0f);
             healButton.style.display = HealHidden ? DisplayStyle.None : DisplayStyle.Flex;
