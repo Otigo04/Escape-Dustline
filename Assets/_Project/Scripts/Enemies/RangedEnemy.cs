@@ -8,9 +8,10 @@ namespace Dustline.Enemies
 {
     // Ranged enemy (GDD type 1): keeps its distance and shoots. The shot is telegraphed by a short windup, so the
     // dodge can be timed. Idle until the player comes close or the enemy gets hurt, then it stays engaged.
-    // No cover and no pathfinding yet, the slice map is open ground.
+    // With a NavMesh in the scene it walks around walls and waits for a clear line before it shoots.
     [RequireComponent(typeof(CharacterController))]
     [RequireComponent(typeof(Health))]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class RangedEnemy : MonoBehaviour
     {
         [SerializeField] EnemyDefinition definition;
@@ -42,6 +43,12 @@ namespace Dustline.Enemies
         float strafeSign = 1f;
         float nextStrafeFlip;
         float verticalVelocity;
+
+        // walks around walls when the scene has a NavMesh, points straight at the player otherwise
+        readonly EnemyNavigator navigator = new EnemyNavigator();
+        float nextLineCheck;
+        bool lineOpen = true;
+        static readonly RaycastHit[] lineHits = new RaycastHit[8];
 
         public bool IsEngaged => engaged;
         public EnemyDefinition Definition => definition;
@@ -103,23 +110,29 @@ namespace Dustline.Enemies
                 if (engaged && distance > 0.01f)
                 {
                     Vector3 toward = offset / distance;
-                    FaceTowards(toward);
-                    if (seen)
+                    // around walls when there is a NavMesh, straight at the player when not
+                    Vector3 walk = navigator.Direction(transform.position, target.transform.position, Time.time);
+                    if (walk == Vector3.zero)
+                        walk = toward;
+                    // with a NavMesh: no shots into stone, walk until there is a line to the player
+                    bool openShot = !navigator.HasPath || HasClearShot();
+                    FaceTowards(openShot ? toward : walk);
+                    if (seen && openShot)
                     {
                         if (!UpdateThrowing(distance))
                             UpdateShooting(toward, distance);
 
                         // Stand still while winding up, so the shot is readable.
                         if (!windingUp && !throwing)
-                            desired = ChooseMovement(toward, distance);
+                            desired = ChooseMovement(toward, walk, distance);
                     }
                     else
                     {
-                        // out of the picture: no shots from nowhere, come closer first
+                        // out of the picture or behind a wall: no shots from nowhere, come closer first
                         windingUp = false;
                         throwing = false;
                         burstLeft = 0;
-                        desired = toward * definition.MoveSpeed;
+                        desired = walk * definition.MoveSpeed;
                     }
                 }
             }
@@ -214,12 +227,12 @@ namespace Dustline.Enemies
             return true;
         }
 
-        Vector3 ChooseMovement(Vector3 toward, float distance)
+        Vector3 ChooseMovement(Vector3 toward, Vector3 walk, float distance)
         {
             float speed = definition.MoveSpeed;
 
             if (distance > definition.PreferredMaxDistance)
-                return toward * speed;
+                return walk * speed;
             if (distance < definition.PreferredMinDistance)
                 return -toward * speed;
 
@@ -231,6 +244,34 @@ namespace Dustline.Enemies
             }
 
             return Vector3.Cross(Vector3.up, toward) * (strafeSign * speed * 0.4f);
+        }
+
+        // True if nothing solid stands between this enemy and the player. Looked up five times a second, only when a
+        // NavMesh exists (so never in Valeria).
+        bool HasClearShot()
+        {
+            if (Time.time < nextLineCheck)
+                return lineOpen;
+
+            nextLineCheck = Time.time + 0.2f;
+            Vector3 delta = target.transform.position - transform.position;
+            float length = delta.magnitude;
+            lineOpen = true;
+            if (length < 0.01f)
+                return true;
+
+            int count = Physics.RaycastNonAlloc(transform.position, delta / length, lineHits, length, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                // bodies of the player and other enemies do not block, walls, houses and cover do
+                if (lineHits[i].collider.GetComponentInParent<Health>() == null)
+                {
+                    lineOpen = false;
+                    break;
+                }
+            }
+
+            return lineOpen;
         }
 
         void Move(Vector3 horizontal)

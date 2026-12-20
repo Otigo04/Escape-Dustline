@@ -35,7 +35,8 @@ namespace Dustline.Enemies
         const float SnapDistance = 3f;
         const float GoalMovedSqr = 4f;
 
-        readonly NavMeshPath path = new NavMeshPath();
+        // created on first use: Unity forbids NavMeshPath in a MonoBehaviour field initializer, where enemies keep this
+        NavMeshPath path;
         Vector3[] corners = new Vector3[0];
         int next = 1;
         float nextRepath;
@@ -65,6 +66,7 @@ namespace Dustline.Enemies
                 return;
             if (!NavMesh.SamplePosition(goal, out NavMeshHit b, SnapDistance, NavMesh.AllAreas))
                 return;
+            path ??= new NavMeshPath();
             if (!NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) || path.status == NavMeshPathStatus.PathInvalid)
                 return;
 
