@@ -3,6 +3,15 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., PC: Season Pass hinter dem Geschenk-Button (Mindestweg)
+
+- **Spielbar:** Geschenk-Button öffnet `GiftWindow` (Tabs Daily Bonus | Season Pass | Challenges, ersetzt `DailyWindow`, Tagesbonus unverändert, Elder öffnet Daily-Tab). Punkt am Button zeigt die Zahl wartender Dinge (Tagesbonus, Stufen, Aufgaben). Stil `Resources/UI/Pass.uss`, feste Größen, per Screenshot bei 2340 × 1080 geprüft.
+- **Code** `Scripts/Pass/`: `LiveClock` (Hochwassermarke im Spielstand `clockSeenUtc`, Tag ab 04:00 lokal, Woche ab Montag), `PassPack` (JsonUtility + Validator: V1–V9, Macht-Arten, Klemmen; ungültig = Pass unsichtbar, Warnung im Log), `PassMath`, `PassService` (SP, Tageslimit 400, Aufholen ×1,25, Aufgaben-Ziehung deterministisch, Abholen, Premium 180 Kristalle rückwirkend, Skip 15 bis Tier 25 max. 10, Überlauf, 72 h Gnadenfrist, Auto-Gutschrift, Saisonwechsel → `passHistory`), `Progress` (Ereignis-Bus), `SeasonPass` (Laufzeit-Klebstoff, `GameStateRewards`). `IPassPurchase` mit `CrystalPurchase`/`GrantPurchase`, Echtgeld nur Steckplatz (`iap_sku`).
+- **Ereignisse verdrahtet:** Raid-Ende (`raid_extract`, `_value`, `_night`, `raid_death`, `kill`, `boss_kill`; nicht im Tutorial), Durchsuchen, Verkauf (`sell_coins` + `handin_tag/cat`), Händler-Rang (`quest_story` + Abgaben), Craft-Abholen, Tagesbonus (`daily_claim`).
+- **Saison-Daten:** `tools/economy/pass/pk.se.staubwinter.json` = `Resources/Packs/` (Test prüft Gleichheit). Fenster jetzt **2026-12-14 bis 2027-02-08**, damit sie läuft. 10 Kosmetik (vorhandene Shop-Kosmetik als Platzhalter), keine Titel/Rahmen/Deko/Waffen-Looks, `metal_plate` (nicht im Spiel) ersetzt, Überlauf 80 Coins + 10 Scrap statt Wohlstand. `pass.js` OK.
+- Tests `SeasonPassTests` (21), ganze EditMode-Suite grün (536).
+- **Offen:** `quest_daily`/`quest_weekly` werden nie gesendet (gibt noch keine Tages-/Wochenaufträge). Raid über die Tagesgrenze zählt zum End-Tag. Kosmetik-Vorschau am Charakter, Teaser-Karte, Texte in `strings.json` (Name aus Pack-ID), Titel/Rahmen/Deko-Belohnungen (P9), Echtgeld (P14). Neue Saison: JSON in `Resources/Packs` legen, sonst kein Code.
+
 ## Stand 20.12., PC: Verschleiß (T3) und sicherer Container (T5)
 
 - **Verschleiß** (`Profile/GearWear.cs`): Waffe und Rüstung (nicht der Rucksack) verlieren 1 % je Extraktion und 25 % je Tod (nicht im Tutorial-Raid). Gespeichert wird der verbrauchte Anteil `wear` (0 = neu), deshalb sind alte Spielstände automatisch 100 %. Der Wert hängt am einzelnen Stück: `GridInventory.Entry.Wear`, `ItemStack.Wear`, pro Slot in `Equipment`, auch beim Tauschen im Raid, Fallenlassen/Aufheben (`LootPickup.Wear`), Sortieren und in `SavedCell`/`SavedEquip`. Abgenutzte Stücke stapeln nie.

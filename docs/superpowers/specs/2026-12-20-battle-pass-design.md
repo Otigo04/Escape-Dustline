@@ -383,21 +383,21 @@ Größen: **S** unter einem Tag, **M** 1 bis 3 Tage, **L** mehr als 3 Tage. „U
 | --- | --- | --- | --- | --- |
 | P1 | Schema, Beispiel-Saison, Prüfung und Simulation (`tools/economy/pass`) | S | nein | **erledigt** |
 | P2 | Texte (`strings.json` Englisch) und Namensliste der Kosmetik für Icons und Art (Gemini-Liste ergänzen) | S | nein | P1 |
-| P3 | `LiveClock` (Hochwassermarke, 04:00 Tag, Montag-Woche) | S | ja | – (Liveops Paket 1) |
-| P4 | `SaveData` v2: Block `seasonPass`, `passHistory`, Fixture-Test | M | ja | P3 |
-| P5 | `PassMath` (Tier aus SP, Tageslimit, Aufholen, Ziehung, Überlauf), reine Logik mit Tests | M | ja (Tests laufen) | P1 |
-| P6 | Fortschritts-Bus `Progress.Emit` und Adapter (Raid-Ende, Tagesbonus, Quests, Handin, Craft, Verkauf) | M | ja | Quest-Kern Q1; **Hinweis:** fasst `RaidManager`, `DailyBonus`, Händler an, nicht mit T1 bis T9 vermischen |
-| P7 | `PassService`: SP gutschreiben, Abholen, Premium (Kristalle, rückwirkend), Skip, Saison-Wechsel, Gnadenfrist, Auto-Gutschrift | L | ja | P4, P5, P6 |
-| P8 | Pack-Lader für `season_pass` (gebündeltes JSON aus `Resources`, später `ContentRegistry`) | M | ja | P5; Liveops Paket 3 |
-| P9 | Belohnungs-Ziele: Kosmetik-Freischaltung (vorhandene `Cosmetic`-Assets), Deko, `PROSPERITY`; **Titel und Profilrahmen fehlen noch im Spiel** (Profil-Fenster) | M | ja | P7 |
-| P10 | `GiftWindow` mit drei Tabs (Daily-Tab aus `DailyWindow` verschieben), Stufenleiste, Aufgaben-Tab, `dailyDot`-Logik in `HubScreen` | L | ja | P7 |
+| P3 | `LiveClock` (Hochwassermarke, 04:00 Tag, Montag-Woche) | S | ja | – (Liveops Paket 1); **erledigt** |
+| P4 | `SaveData` v2: Block `seasonPass`, `passHistory`, Fixture-Test | M | ja | P3; **erledigt** (SaveData ohne Versionssprung, nur Felder) |
+| P5 | `PassMath` (Tier aus SP, Tageslimit, Aufholen, Ziehung, Überlauf), reine Logik mit Tests | M | ja (Tests laufen) | P1; **erledigt** |
+| P6 | Fortschritts-Bus `Progress.Emit` und Adapter (Raid-Ende, Tagesbonus, Quests, Handin, Craft, Verkauf) | M | ja | Quest-Kern Q1; **Hinweis:** fasst `RaidManager`, `DailyBonus`, Händler an, nicht mit T1 bis T9 vermischen; **erledigt** |
+| P7 | `PassService`: SP gutschreiben, Abholen, Premium (Kristalle, rückwirkend), Skip, Saison-Wechsel, Gnadenfrist, Auto-Gutschrift | L | ja | P4, P5, P6; **erledigt** |
+| P8 | Pack-Lader für `season_pass` (gebündeltes JSON aus `Resources`, später `ContentRegistry`) | M | ja | P5; Liveops Paket 3; **erledigt** |
+| P9 | Belohnungs-Ziele: Kosmetik-Freischaltung (vorhandene `Cosmetic`-Assets), Deko, `PROSPERITY`; **Titel und Profilrahmen fehlen noch im Spiel** (Profil-Fenster) | M | ja | P7; **erledigt** (nur Kosmetik, Items, Coins, Kristalle) |
+| P10 | `GiftWindow` mit drei Tabs (Daily-Tab aus `DailyWindow` verschieben), Stufenleiste, Aufgaben-Tab, `dailyDot`-Logik in `HubScreen` | L | ja | P7; **erledigt** |
 | P11 | UI-Feinschliff: Vorschau am Charakter, Toasts, Münz-/Crate-Effekt, Teaser vor Beginn, „Skip“-Dialog | M | ja | P10 |
 | P12 | Art: Icons und Umfärbungen, 3 Deko-Modelle (Blender), Banner für den Pass | L | ja (Import) | P2 |
 | P13 | Balancing mit Test-Daten, SP-Werte nachziehen (Daten), `pass.js` auf Tester-Verläufe eichen | S | nein | P7 |
 | P14 | **Später:** Store-Anbieter (Echtgeld), Belege prüfen, Preise je Region | M | ja | Entscheidung Orhan |
 | P15 | **Später:** Benachrichtigung „Tier erreicht, Tageslimit zurück“ (Opt-in), Wiederkehr-Saison aus `archive: rerun` | S | ja | Liveops Paket 22 |
 
-Mindestweg für eine erste spielbare Version ohne Titel, Rahmen und Deko: P3, P4, P5, P6, P7, P8, P9 (nur Kosmetik, Items, Coins, Kristalle), P10. Das sind etwa 2 L, 4 M, 1 S. Der Rest ist Politur und Art.
+Mindestweg für eine erste spielbare Version ohne Titel, Rahmen und Deko: P3, P4, P5, P6, P7, P8, P9 (nur Kosmetik, Items, Coins, Kristalle), P10. **Umgesetzt am 20.12.2026** (Entscheidungen Abschnitt 16: Empfehlungen angenommen, aber kein Einführungspreis, 10 Kosmetik ohne Titel/Rahmen, Kristall-Deckel 60 mit Karawane 20). Das sind etwa 2 L, 4 M, 1 S. Der Rest ist Politur und Art.
 
 **Abstimmung mit den anderen Aufgaben:** Die Sessions für T1 bis T9 ändern `PlayerProfile`, `DailyBonus`, `TraderRanks`, `TraderStock`, `TraderWindow`, Inventare. Dieser Plan fasst davon nichts an, außer P6 (dort nur Aufrufe von `Progress.Emit`, ein Zweizeiler je Stelle, nach dem Merge von T1 bis T9). Die SP-Werte hängen nicht an der Spieler-XP (T1), nur die Tagesaufgaben mit `needs: map:suburbs` an der Kartenfreischaltung. Industrial Zone (T10) ist **nicht nötig**: Saison 1 fordert keine Industrial-Aufgabe (V9).
 
