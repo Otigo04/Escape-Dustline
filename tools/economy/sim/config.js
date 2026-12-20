@@ -51,7 +51,7 @@ const base = {
   xp: {
     maxLevel: 50,
     curve: { a: 600, b: 500, c: 200 },   // XpForLevel(L) = a + b*s + c*s², s = L-1; Stand vor T1 (Code nutzt seit T1 die fix-Kurve)
-    perKill: 5, extractBonus: 15, deathConsolation: 3, lootDivisor: 30,
+    perKill: 5, extractBonus: 15, deathConsolation: 3, lootDivisor: 30, // Stand der Analyse; Code seit MVP-Check P0-3: 12 / 50 / 15 (--set xp.perKill=12 ...)
   },
 
   // ---------- Ausrüstung [code: Item-Assets buyPrice, TraderContentBuilder Ränge] ----------
