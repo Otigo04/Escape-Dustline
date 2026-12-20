@@ -62,6 +62,7 @@ namespace Dustline.EditorTools
             Transform dressing = PlaceDressing(level.transform);
             SuburbsChunkMerger.Merge(dressing, level.transform);
             SuburbsGeometry.PlantForest(level.transform);
+            AddLife(level);
 
             PlaceStart(scene);
             PlaceExtractions(scene);
@@ -124,6 +125,15 @@ namespace Dustline.EditorTools
             // the fountain on the square stands in the fountain blocker
             SuburbsLayout.Blocker fountain = System.Array.Find(SuburbsLayout.Blockers, x => x.Id == "fountain");
             SuburbsKitPlacer.TryPlace("Fountain", new Vector3(fountain.Area.center.x, 0f, fountain.Area.center.y), 0f, root);
+        }
+
+        // smoke, lamps, laundry, leaves, crows, cats and dogs (SuburbsLife), with the animal models from the kit
+        static void AddLife(GameObject level)
+        {
+            var life = new SerializedObject(level.AddComponent<SuburbsLife>());
+            foreach (var (field, model) in new[] { ("catModel", "Cat"), ("dogModel", "Dog"), ("crowModel", "Crow") })
+                life.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf(model));
+            life.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static Transform PlaceDressing(Transform level)

@@ -145,50 +145,8 @@ namespace Dustline.Hub
             fireLight.intensity = 3f;
         }
 
-        void Particles(string particleName, Vector3 position, float rate, float life, float speed, float size, Color color, Vector3 box)
-        {
-            var go = new GameObject(particleName);
-            go.SetActive(false);
-            go.transform.SetParent(fireRoot, false);
-            go.transform.position = position;
-
-            var system = go.AddComponent<ParticleSystem>();
-            var main = system.main;
-            main.startLifetime = life;
-            main.startSpeed = 0f;
-            main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size * 1.3f);
-            main.startColor = color;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 150;
-            main.prewarm = true;
-            main.loop = true;
-
-            var emission = system.emission;
-            emission.rateOverTime = rate;
-
-            var shape = system.shape;
-            shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = box;
-
-            var velocity = system.velocityOverLifetime;
-            velocity.enabled = true;
-            velocity.space = ParticleSystemSimulationSpace.World;
-            velocity.x = new ParticleSystem.MinMaxCurve(0.05f, 0.35f);
-            velocity.y = new ParticleSystem.MinMaxCurve(speed * 0.5f, speed);
-            velocity.z = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
-
-            var fade = system.colorOverLifetime;
-            fade.enabled = true;
-            var gradient = new Gradient();
-            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0f, 1f) });
-            fade.color = gradient;
-
-            var renderer = go.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = particleMaterial;
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            go.SetActive(true);
-        }
+        void Particles(string particleName, Vector3 position, float rate, float life, float speed, float size, Color color, Vector3 box) =>
+            Dustline.Fx.AmbientParticles.Create(fireRoot, particleName, position, rate, life, speed, size, color, box, particleMaterial);
 
         // ----- Ground clutter -----
 
