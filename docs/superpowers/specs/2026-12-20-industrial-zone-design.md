@@ -8,11 +8,11 @@ Dritte und schwerste Raid-Map (GDD: 8 Zonen, 9 bis 12 Gegnertrupps, 7 bis 8 Min.
 
 ## Entscheidungen
 
-- **Größe:** etwa 180 x 180 m (Valeria Village 40 x 40, Tungelheim Suburbs 110 x 110), mittig um (0, 0). Start unten links (-x/-z), weil die Kamera von dort schaut.
+- **Größe:** etwa 220 x 220 m (Valeria Village 40 x 40, Tungelheim Suburbs 160 x 160 laut Milestone 2 der Suburbs), mittig um (0, 0). Start unten links (-x/-z), weil die Kamera von dort schaut.
 - **Gelände flach** (`CharacterController`). Relief nur über Blocker: Containerstapel, Tanks, Gleisdämme, Mauern.
 - **Szene:** neue `Raid_Industrial.unity`. Die ID in `RaidMaps` bleibt `industrial`, der Name "Tungelheim Industrial Zone".
 - **Bauweise:** wie bei den Suburbs: Layout-Daten in C#, Editor-Builder, Greybox zuerst, danach Blender-Baukasten.
-- **NavMesh in Kacheln:** ein einziger Bake wäre bei 180 x 180 m zu groß. Kacheln pro Chunk, Chunks werden entfernungsabhängig geladen.
+- **NavMesh in Kacheln:** ein einziger Bake wäre bei 220 x 220 m zu groß. Kacheln pro Chunk, Chunks werden entfernungsabhängig geladen.
 - Keine neuen Soundeffekte.
 
 ## Zonen (Skizze, Zahlen bewegen sich nach dem Ablaufen der Greybox)
@@ -67,7 +67,7 @@ Dritte und schwerste Raid-Map (GDD: 8 Zonen, 9 bis 12 Gegnertrupps, 7 bis 8 Min.
 - Layout: keine überlappenden Gebäude, alle Posten, Container und Extraktionen auf dem NavMesh und vom Start erreichbar.
 - Zahlen: Trupp- und Containeranzahl im GDD-Rahmen (9 bis 12 Trupps, 8 Zonen).
 - `RaidMaps`: `industrial` verfügbar, Szene in den Build Settings.
-- Wegzeit: Start bis zur entferntesten Extraktion als Zahl im Test festgehalten (Ziel etwa 90 s zu Fuß, nach der Greybox anpassen).
+- Wegzeit: Start bis zur entferntesten Extraktion als Zahl im Test festgehalten (Ziel etwa 110 s zu Fuß, geschätzt, nach der Greybox anpassen).
 - Sicht: Play-Mode-Screenshots von Start, Rail Yard, Fabrikhalle, Schmelze und je einer Extraktion.
 
 ## Nicht in diesem Umfang
@@ -76,7 +76,7 @@ Obergeschosse, Zerstörbares, Tag-Nacht-Wechsel, neue Soundeffekte, Android-Buil
 
 ## Risiken
 
-- 180 x 180 m: NavMesh-Größe und Laufzeit, früh mit der Greybox messen.
+- 220 x 220 m: NavMesh-Größe und Laufzeit, früh mit der Greybox messen.
 - Wege und Raid-Dauer: 7 bis 8 Min. kann bei dieser Größe zu lang oder zu leer werden, Greybox liefert die ersten Laufzeiten.
 - Hitze- und Giftzonen müssen für Handy-Spieler klar lesbar sein.
 - Handy-Performance ist nur geschätzt, bis ein Gerätetest da ist.
