@@ -19,6 +19,8 @@ namespace Dustline.EditorTools
                     cheat.GiveGems();
                 if (GUILayout.Button("Give Coins", GUILayout.Height(24)))
                     cheat.GiveCoins();
+                if (GUILayout.Button("Set Hour (raid clock)", GUILayout.Height(24)))
+                    cheat.SetHour();
             }
 
             if (!Application.isPlaying)

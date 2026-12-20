@@ -1,4 +1,5 @@
 using Dustline.Economy;
+using Dustline.Raid;
 using Dustline.Save;
 using UnityEngine;
 
@@ -9,6 +10,7 @@ namespace Dustline.Core
     public class CheatMode : MonoBehaviour
     {
         public int amount = 1000;
+        [Range(0f, 24f)] public float hour = 13f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Create()
@@ -26,6 +28,20 @@ namespace Dustline.Core
 
         public void GiveGems() => Give(Currency.Crystals);
         public void GiveCoins() => Give(Currency.Coins);
+
+        // Jumps the raid clock to "hour" (only while a raid runs).
+        public void SetHour()
+        {
+            DayNightCycle cycle = DayNightCycle.Instance;
+            if (cycle == null)
+            {
+                Debug.LogWarning("Cheat Mode: no raid is running, so there is no day-night cycle.");
+                return;
+            }
+
+            cycle.SetHour(hour);
+            Debug.Log($"Cheat Mode: raid clock set to {hour:0.0}.");
+        }
 
         void Give(Currency currency)
         {
