@@ -805,6 +805,9 @@ namespace Dustline.Fx
                 return;
 
             bool player = team == Team.Player;
+            // owner: no yellow tracer line on the player's normal bullets (energy bolts keep their colored beam)
+            if (player && !beam.HasValue)
+                return;
             Color core = player ? new Color(1f, 0.97f, 0.78f) : new Color(1f, 0.82f, 0.7f);
             Color glowColor = player ? new Color(1f, 0.62f, 0.15f) : new Color(1f, 0.2f, 0.1f);
             float width = Mathf.Lerp(0.07f, 0.14f, Mathf.InverseLerp(6f, 50f, damage));
