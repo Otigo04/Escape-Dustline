@@ -240,7 +240,7 @@ namespace Dustline.EditorTools
         }
 
         // Every way out gets the green smoke flare instead of the flat disc.
-        static void MarkExits(Scene scene)
+        public static void MarkExits(Scene scene)
         {
             var flare = AssetDatabase.LoadAssetAtPath<GameObject>(FlarePath);
             foreach (GameObject go in scene.GetRootGameObjects())

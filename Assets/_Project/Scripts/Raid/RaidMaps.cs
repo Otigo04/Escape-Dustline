@@ -7,7 +7,7 @@ namespace Dustline.Raid
         Hard
     }
 
-    // A place to raid, as shown on the map screen. Only the first one exists as a scene so far; the others are announced.
+    // A place to raid, as shown on the map screen. The first two exist as scenes; the others are announced.
     public sealed class RaidMap
     {
         public string Id;
@@ -40,9 +40,10 @@ namespace Dustline.Raid
             new RaidMap
             {
                 Id = "suburbs", Name = "Tungelheim Suburbs", Tagline = "Rows of houses, cars and crossfire",
-                Description = "Streets and gardens, a lot of cover and a lot of raiders. Better crates, tougher fights. Not on the map yet.",
+                Description = "Streets and gardens, a lot of cover and a lot of raiders. Houses you can walk into, a supermarket, a school and a gated block at the far end where the Block Captain sits. " +
+                              "Better crates, tougher fights.",
                 Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads", Loot = "Uncommon to epic", Boss = "Block Captain",
-                UnlockText = "Coming soon"
+                Scene = Dustline.Core.SceneNames.RaidSuburbs
             },
             new RaidMap
             {
