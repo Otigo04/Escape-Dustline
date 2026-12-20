@@ -92,6 +92,7 @@ namespace Dustline.Raid
             if (sun == null)
             {
                 Debug.LogWarning("Day Night Cycle: no directional light in the scene, the cycle is off.");
+                darkness = 0f;
                 enabled = false;
                 return;
             }
@@ -186,8 +187,11 @@ namespace Dustline.Raid
             if (balance != null)
                 balance.temperature.value = s.Temperature;
 
+            float previous = darkness;
             darkness = s.Darkness;
-            DarknessChanged?.Invoke(s.Darkness);
+            // listeners only need to know when the darkness really moved (and on every forced apply)
+            if (force || Mathf.Abs(s.Darkness - previous) > 0.0005f)
+                DarknessChanged?.Invoke(s.Darkness);
         }
     }
 }

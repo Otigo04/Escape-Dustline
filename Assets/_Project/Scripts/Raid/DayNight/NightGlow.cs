@@ -14,6 +14,7 @@ namespace Dustline.Raid
         static readonly int EmissionMapId = Shader.PropertyToID("_EmissionMap");
         static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        const string GhostShaderName = "Dustline/Ghost";
         static readonly HashSet<Shader> warned = new HashSet<Shader>();
 
         NightGlowKind kind;
@@ -21,6 +22,7 @@ namespace Dustline.Raid
         // our copy -> the shared material it was made from
         readonly Dictionary<Material, Material> copies = new Dictionary<Material, Material>();
         readonly List<Renderer> renderers = new List<Renderer>();
+        readonly List<Material> slotBuffer = new List<Material>();
         bool pendingFirstRefresh;
 
         public static NightGlow Attach(GameObject target, NightGlowKind kind, Color tint)
@@ -61,6 +63,11 @@ namespace Dustline.Raid
         void Refresh(float darkness)
         {
             float strength = NightGlowStrength.For(kind, darkness);
+            bool night = strength > 0.001f;
+            // by day with nothing to give back there is nothing to do
+            if (!night && copies.Count == 0)
+                return;
+
             // collected every time: loot swaps its placeholder for a model, characters get baked, both after Attach
             GetComponentsInChildren(true, renderers);
             foreach (Renderer r in renderers)
@@ -69,32 +76,33 @@ namespace Dustline.Raid
                 if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer)
                     continue;
 
-                Material[] slots = r.sharedMaterials;
-                bool changed = false;
-                for (int i = 0; i < slots.Length; i++)
+                // night: skip disabled or inactive renderers before touching their materials
+                // (by day they are still visited, so copies are restored and freed)
+                if (night && (!r.enabled || !r.gameObject.activeInHierarchy))
+                    continue;
+
+                r.GetSharedMaterials(slotBuffer);
+                Material[] slots = null;
+                for (int i = 0; i < slotBuffer.Count; i++)
                 {
-                    Material m = slots[i];
+                    Material m = slotBuffer[i];
                     if (m == null)
                         continue;
 
                     bool ours = copies.TryGetValue(m, out Material shared);
-                    if (strength <= 0.001f)
+                    if (!night)
                     {
                         // day: back to the shared material, free the copy
                         if (ours)
                         {
+                            slots ??= slotBuffer.ToArray();
                             slots[i] = shared;
                             copies.Remove(m);
                             Destroy(m);
-                            changed = true;
                         }
 
                         continue;
                     }
-
-                    // night: skip disabled or inactive renderers
-                    if (!r.enabled || !r.gameObject.activeInHierarchy)
-                        continue;
 
                     if (!ours)
                     {
@@ -106,15 +114,16 @@ namespace Dustline.Raid
 
                         var copy = new Material(m) { name = m.name + " (Night Glow)" };
                         copies[copy] = m;
+                        slots ??= slotBuffer.ToArray();
                         slots[i] = copy;
                         m = copy;
-                        changed = true;
                     }
 
                     SetEmission(m, strength);
                 }
 
-                if (changed)
+                // the array is only built, and assigned, when a slot actually changed
+                if (slots != null)
                     r.sharedMaterials = slots;
             }
         }
@@ -133,7 +142,8 @@ namespace Dustline.Raid
 
         static void Warn(Material m)
         {
-            if (m.shader != null && warned.Add(m.shader))
+            // the occlusion fader swaps in its ghost shader on purpose, no need to warn about it
+            if (m.shader != null && m.shader.name != GhostShaderName && warned.Add(m.shader))
                 Debug.LogWarning($"Night Glow: shader {m.shader.name} has no emission, skipped.");
         }
     }

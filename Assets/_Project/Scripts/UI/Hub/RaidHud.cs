@@ -258,7 +258,10 @@ namespace Dustline.UI
             UpdateExtraction();
             dodgeButton.style.display = Tutorial ? DisplayStyle.None : DisplayStyle.Flex;
             if (Tutorial)
+            {
                 grenadeButton.style.display = DisplayStyle.None;
+                flashlightButton.style.display = DisplayStyle.None;
+            }
 
             if (dodge != null)
                 dodgeButton.SetCooldown(dodge.CooldownRemaining / Mathf.Max(0.1f, dodge.Cooldown));
