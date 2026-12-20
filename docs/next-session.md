@@ -3,7 +3,9 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
-## Stand 20.12., Mac: Wirtschaft, Phase W1
+## Stand 20.12., Mac: Wirtschaft, Phase W1 (Baustelle)
+
+- **Weitermachen mit `docs/baustelle-wirtschaft.md`**: Stand, Entscheidungen, offene Frage (Questline-Katalog gegen Wirtschaft, vor W2 klären) und der genaue Plan für W2. Kein Nahkampf, nur Schießen (Orhan). Entwurfsdaten und Generatoren in `tools/economy/`.
 
 - Spec `docs/superpowers/specs/2026-12-20-economy-design.md` (Entscheidungen in Abschnitt 18 und 19), voller Katalog mit 231 Items `docs/wirtschaft-katalog.md`, Artifact https://claude.ai/artifact/8T2gK6o8G96d3trepNhLmN (privat). Nicht gepusht.
 - W1 gebaut: `ItemTag` (Flags) am `ItemDefinition`, `ItemCategory.Barter` und `.Component` am Ende, `Economy/PriceRules` (Basiswerte, Bonus-Obergrenzen, `Baseline`-Preise und -Tags), `Economy/EconomyChecks` (Barter-Band, Aufschlag, Rezepte, Seltenheits-Reihenfolge). Menü `Dustline > Apply Economy Baseline`; `Build Traders`, `Build Weapon Pack` und `Build Combat Content` rufen es am Ende auf, damit sie die Preise nicht zurücksetzen. Neue Preise bei Wertsachen (40 / 110 / 260) und Rüstung (4× Verkaufswert). Die 9 Barter-Deals, die Geld druckten, zahlen jetzt genug (vorerst nur mit vorhandenen Items). `EconomyTests` (13), alle 436 EditMode-Tests grün.

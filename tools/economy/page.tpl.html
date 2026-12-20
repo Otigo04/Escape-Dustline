@@ -1,0 +1,611 @@
+<title>Dustline Economy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: camp ledger board. Sticky tab rail, content panels like in-game windows; single dark look on purpose (matches the game UI). */
+:root {
+  --ink: #151821; --panel: #1e2230; --panel2: #262b3f; --line: #363d58; --fg: #ebe6d9; --mute: #9aa1b9;
+  --accent: #f2a33a; --gold: #f2c94c; --crystal: #5cc8ff; --good: #5ed97b; --bad: #e0605b; --warn: #f2c94c;
+  --display: "Bebas Neue", "Oswald", Impact, "Arial Narrow", sans-serif;
+  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--ink); color: var(--fg); font: 15px/1.5 var(--body); margin: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: 16px; padding-block: 0 48px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: .04em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(44px, 8vw, 84px); line-height: .9; color: var(--fg); }
+h1 span { color: var(--accent); }
+h2 { font-size: 30px; line-height: 1; }
+h3 { font-size: 21px; line-height: 1.05; }
+p { margin: 0; max-width: 68ch; }
+.mute { color: var(--mute); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font: 600 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+
+header.top { padding-block: 36px 22px; display: grid; gap: 14px; border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(-45deg, transparent 0 22px, rgba(242,163,58,.035) 22px 24px); }
+.top .lede { color: var(--mute); font-size: 16px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 6px; }
+.kpi b { font: 400 34px/1 var(--display); color: var(--fg); display: block; letter-spacing: .03em; }
+.kpi b.bad { color: var(--bad); }
+.kpi span { font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .1em; }
+
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--ink); border-bottom: 1px solid var(--line);
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs button { font: 400 19px/1 var(--display); letter-spacing: .06em; color: var(--mute); background: none; border: 0;
+  padding: 14px 12px 12px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+nav.tabs button:hover { color: var(--fg); }
+nav.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--crystal); outline-offset: 2px; }
+
+section.tab { display: grid; gap: 28px; padding-top: 26px; }
+.block { display: grid; gap: 14px; }
+.block > header { display: grid; gap: 6px; }
+
+/* stage chain */
+.chain { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; position: relative; }
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 8px; align-content: start; position: relative; }
+.stage .n { font: 400 46px/.8 var(--display); color: var(--accent); }
+.stage ul { margin: 0; padding-left: 16px; color: var(--mute); font-size: 13.5px; }
+.stage:not(:last-child)::after { content: "▶"; position: absolute; right: -10px; top: 22px; color: var(--accent); font-size: 12px; z-index: 1; }
+.backflow { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13.5px; color: var(--mute); padding: 10px 14px; border: 1px dashed var(--line); border-radius: 6px; }
+.backflow b { color: var(--fg); font-weight: 600; }
+
+/* rarity ladder */
+.ladder { display: grid; gap: 6px; }
+.rung { display: grid; grid-template-columns: 130px 1fr 70px 56px; gap: 12px; align-items: center; font-size: 14px; }
+.rung .bar { height: 18px; border-radius: 3px; background: var(--panel2); position: relative; overflow: hidden; }
+.rung .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; }
+.rung .nm { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.finding { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--bad); border-radius: 4px; padding: 12px 14px; display: grid; gap: 4px; }
+.finding.warn { border-left-color: var(--warn); }
+.finding.ok { border-left-color: var(--good); }
+.finding b { font-family: var(--display); font-size: 22px; font-weight: 400; letter-spacing: .03em; }
+.finding p { font-size: 13.5px; color: var(--mute); }
+
+/* filters */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font: 600 12.5px/1 var(--body); letter-spacing: .03em; color: var(--mute); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; padding: 7px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.chip[aria-pressed="true"] { color: var(--ink); background: var(--fg); border-color: var(--fg); }
+.chip.tag { cursor: default; padding: 4px 8px; font-size: 11.5px; }
+input[type=search], select { font: 500 14px var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+input[type=search] { min-width: 0; width: 220px; max-width: 100%; }
+.sep { width: 1px; height: 22px; background: var(--line); }
+
+/* item grid */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 10px; cursor: pointer; text-align: left; color: var(--fg);
+  display: grid; gap: 6px; border-top: 3px solid var(--rc); font: inherit; }
+.card:hover { background: var(--panel2); }
+.card[aria-current="true"] { outline: 2px solid var(--rc); outline-offset: 1px; }
+.card .nm { font-weight: 700; font-size: 14px; line-height: 1.2; }
+.card .meta { display: flex; justify-content: space-between; align-items: end; gap: 6px; }
+.card .val { font-family: var(--mono); font-size: 13px; color: var(--gold); }
+.badge { font: 700 10px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; padding: 3px 5px; border-radius: 3px; }
+.b-neu { background: var(--crystal); color: var(--ink); }
+.b-anders { background: var(--warn); color: var(--ink); }
+.b-ist { background: var(--panel2); color: var(--mute); }
+.b-ersetzt { background: var(--bad); color: var(--ink); }
+.foot { display: inline-grid; gap: 1px; }
+.foot i { width: 7px; height: 7px; background: var(--rc); opacity: .85; border-radius: 1px; display: block; }
+
+.detail { position: sticky; top: 64px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 14px; max-height: calc(100vh - 80px); overflow: auto; }
+.detail .head { display: grid; gap: 6px; border-left: 4px solid var(--rc); padding-left: 12px; }
+.detail .blurb { font-style: italic; color: var(--mute); font-size: 14px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13.5px; }
+.kv dt { color: var(--mute); }
+.kv dd { margin: 0; }
+.uses { display: grid; gap: 6px; }
+.uses h4 { margin: 0; font: 600 11.5px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.uses ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13.5px; }
+.uses li { background: var(--panel2); border-radius: 4px; padding: 6px 8px; }
+.uses li small { color: var(--mute); display: block; }
+.empty { color: var(--mute); font-size: 13px; }
+.lnk { color: var(--fg); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; border-bottom: 1px dotted var(--mute); }
+.lnk:hover { color: var(--accent); }
+
+/* tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 11.5px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); background: var(--panel); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td.r, th.r { text-align: right; }
+
+/* barter */
+.traders { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; align-items: start; }
+.trader { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 10px; }
+.trader > header { display: grid; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.deal { background: var(--panel2); border-radius: 5px; padding: 10px; display: grid; gap: 7px; border-left: 3px solid var(--good); }
+.deal.bad { border-left-color: var(--bad); }
+.deal .row1 { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.deal .get { font-weight: 700; }
+.deal .pay { font-size: 13px; color: var(--mute); }
+.band { position: relative; height: 8px; background: var(--ink); border-radius: 4px; }
+.band .ok { position: absolute; top: 0; bottom: 0; background: rgba(94,217,123,.28); border-radius: 4px; }
+.band .mk { position: absolute; top: -3px; width: 3px; height: 14px; border-radius: 2px; background: var(--fg); }
+.deal .chk { font-size: 12px; font-family: var(--mono); color: var(--mute); }
+.deal.bad .chk { color: var(--bad); }
+.lvl { font: 400 15px/1 var(--display); letter-spacing: .05em; color: var(--accent); }
+
+/* calc */
+.calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; align-items: end; }
+.calc label { display: grid; gap: 4px; font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .08em; }
+.calc select { width: 100%; }
+.calc .res { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 18px 34px; border-top: 1px solid var(--line); padding-top: 12px; }
+.calc .res b { font: 400 34px/1 var(--display); display: block; }
+.calc .res span { font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .08em; }
+.check { display: flex; align-items: center; gap: 6px; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--fg); }
+
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 9px; display: grid; gap: 4px; font-size: 12.5px; }
+.day.today { border-color: var(--accent); }
+.day b { font-family: var(--display); font-weight: 400; font-size: 17px; letter-spacing: .04em; }
+
+/* swap */
+.swap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.slots { display: flex; gap: 8px; flex-wrap: wrap; }
+.slot { width: 92px; min-height: 92px; border: 2px dashed var(--line); border-radius: 6px; display: grid; place-items: center; text-align: center; font-size: 12px; padding: 6px; }
+.slot.full { border-style: solid; border-color: var(--rc); background: var(--panel2); }
+.btn { font: 400 19px/1 var(--display); letter-spacing: .06em; background: var(--accent); color: var(--ink); border: 0; border-radius: 5px; padding: 11px 16px 9px; cursor: pointer; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.ghost { background: none; color: var(--fg); border: 1px solid var(--line); }
+.pool { display: flex; flex-wrap: wrap; gap: 6px; }
+.pool button { font: 600 12.5px var(--body); color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--rc); border-radius: 4px; padding: 6px 8px; cursor: pointer; }
+.result { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 8px; }
+
+.raids { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; }
+.raids div { height: 34px; border-radius: 3px; background: var(--panel); border: 1px solid var(--line); display: grid; place-items: center; font: 11px var(--mono); color: var(--mute); }
+.raids div.on { background: var(--accent); color: var(--ink); border-color: var(--accent); font-weight: 600; }
+
+.colls { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.coll { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 10px; align-content: start; }
+.coll .bonus { color: var(--good); font-weight: 600; }
+.mini { display: flex; flex-wrap: wrap; gap: 5px; }
+.mini span { font-size: 12px; padding: 3px 7px; border-radius: 3px; background: var(--panel2); border-left: 3px solid var(--rc); }
+
+.stack { display: grid; gap: 10px; }
+.sbar { display: flex; height: 30px; border-radius: 4px; overflow: hidden; }
+.sbar i { display: grid; place-items: center; font: 600 11px var(--mono); color: var(--ink); min-width: 0; overflow: hidden; }
+
+.rules { display: grid; gap: 8px; counter-reset: r; }
+.rule { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; }
+.rule .n { font: 400 32px/1 var(--display); color: var(--accent); }
+.pill { font: 700 12px/1 var(--mono); padding: 6px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.ok { background: rgba(94,217,123,.16); color: var(--good); }
+.pill.no { background: rgba(224,96,91,.18); color: var(--bad); }
+
+footer { margin-top: 40px; color: var(--mute); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+
+@media (max-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .detail { position: static; max-height: none; }
+  .chain { grid-template-columns: minmax(0, 1fr); }
+  .stage:not(:last-child)::after { content: "▼"; right: auto; left: 50%; top: auto; bottom: -13px; }
+  .swap { grid-template-columns: minmax(0, 1fr); }
+  .week { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .raids { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .rung { grid-template-columns: 104px 1fr 52px; }
+  .rung .sh { display: none; }
+  .week { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rule { grid-template-columns: 30px 1fr; }
+  .rule .pill { grid-column: 2; justify-self: start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card, .chip, nav.tabs button { transition: background .15s, color .15s, border-color .15s; }
+  .result.flash { animation: flash .5s ease-out; }
+  @keyframes flash { from { box-shadow: 0 0 0 3px var(--accent); } to { box-shadow: 0 0 0 0 transparent; } }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Escape: Dustline · Wirtschaftsentwurf · 20.12.2026</span>
+    <h1>Dustline <span>Economy</span></h1>
+    <p class="lede">Tauschwaren, Werkbank, Händler 2.0, Tauschbrett, Karawane und Sammlungen. Alles hängt an den sechs Seltenheitsstufen aus dem GDD. Zahlen sind Vorschläge bis zum Balancing; jede Prüfung auf dieser Seite rechnet live über dieselben Daten wie die Spec.</p>
+    <div class="kpis" id="kpis"></div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <section class="tab" id="t-ueberblick" role="tabpanel"></section>
+  <section class="tab" id="t-items" role="tabpanel" hidden></section>
+  <section class="tab" id="t-barter" role="tabpanel" hidden></section>
+  <section class="tab" id="t-werkbank" role="tabpanel" hidden></section>
+  <section class="tab" id="t-haendler" role="tabpanel" hidden></section>
+  <section class="tab" id="t-tauschbrett" role="tabpanel" hidden></section>
+  <section class="tab" id="t-karawane" role="tabpanel" hidden></section>
+  <section class="tab" id="t-loot" role="tabpanel" hidden></section>
+  <section class="tab" id="t-systeme" role="tabpanel" hidden></section>
+  <section class="tab" id="t-regeln" role="tabpanel" hidden></section>
+
+  <footer>Quelle: <span class="num">docs/superpowers/specs/2026-12-20-economy-design.md</span>. Ingame-Namen englisch, Planung deutsch. Bestehende Quests und Händler-Ränge bleiben unverändert.</footer>
+</div>
+
+<script>
+/*DATA*/
+</script>
+<script>
+(function () {
+const E = ECON, C = makeChecks(E), R = E.rarities, by = C.byId;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const rc = r => R[r].color;
+const tag = k => E.tags.find(t => t.key === k);
+const nm = id => by[id] ? by[id].name : id === "crystals" ? "Crystals" : id === "top_duster" ? "Caravan Duster" : id;
+const trader = id => E.traders.find(t => t.id === id);
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("de-DE");
+const chipTag = k => { const t = tag(k); return `<span class="chip tag" style="border-color:${t.color};color:${t.color}">${esc(t.de)}</span>`; };
+const itemLink = (id, n) => by[id] ? `<button class="lnk" data-go="${id}" style="--rc:${rc(by[id].r)}">${n ? n + "× " : ""}${esc(by[id].name)}</button>` : `${n ? n + "× " : ""}${esc(nm(id))}`;
+const footprint = sz => { const [w, h] = sz.split("x").map(Number); return `<span class="foot" style="grid-template-columns:repeat(${w},7px)" title="${w}×${h} Zellen">${"<i></i>".repeat(w * h)}</span>`; };
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+// ---------- trading math ----------
+const TRADERS4 = E.traders.filter(t => t.id !== "caravan");
+function accepts(t, i) {
+  const has = arr => i.tags.some(x => arr.includes(x));
+  if (i.tags.includes("Trophy")) return t.id === "caravan";
+  switch (t.id) {
+    case "quartermaster": return ["Consumable", "Ammo", "Throwable"].includes(i.cat) || (i.cat === "Barter" && has(["Medical", "Household"]));
+    case "weapon_dealer": return i.sub === "Waffe" || i.sub === "Nahkampf" || i.cat === "Mod" || (i.cat === "Barter" && has(["Tools", "Fuel"]));
+    case "armor_dealer": return i.sub === "Rüstung" || i.sub === "Rucksack" || i.cat === "Component" || (i.cat === "Barter" && has(["Chemical"]));
+    case "scrap_dealer": return ["Material", "Valuable", "Barter", "Key", "Blueprint"].includes(i.cat);
+    case "caravan": return has(["Intel"]);
+  }
+  return false;
+}
+function likeFactor(t, i) {
+  if (t.id === "caravan") return i.tags.includes("Intel") ? 1.3 : 1;
+  return i.tags.some(x => t.likes.includes(x)) ? 1.15 : 1;
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const DEMAND_TAGS = E.tags.filter(t => t.key !== "Trophy" && t.key !== "Intel");
+function demandFor(date) {
+  const seed = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+  const r = rng(seed);
+  return { trader: TRADERS4[Math.floor(r() * TRADERS4.length)], tag: DEMAND_TAGS[Math.floor(r() * DEMAND_TAGS.length)] };
+}
+function sellPrice(i, t, rank, demand, oldWorld) {
+  if (!accepts(t, i)) return null;
+  let p = i.sell * likeFactor(t, i) * (1 + E.ranks[rank - 1].sell / 100);
+  if (demand && demand.trader.id === t.id && i.tags.includes(demand.tag.key)) p *= 1.5;
+  if (oldWorld) p *= 1.05;
+  return Math.round(p);
+}
+
+// ---------- KPIs ----------
+const oldDeals = E.barters.filter(b => b.st !== "neu");
+const badOld = oldDeals.filter(b => !C.barter(b).ok).length;
+const newItems = E.items.filter(i => i.status === "neu").length;
+$("#kpis").innerHTML = [
+  [E.items.length, "Items gesamt"], [newItems, "neue Items"], [E.items.filter(i => i.cat === "Barter").length, "Tauschwaren"],
+  [E.barters.filter(b => b.st === "neu").length, "neue Barter-Deals"], [E.recipes.length, "Rezepte"], [`${badOld}/${oldDeals.length}`, "alte Deals drucken Geld", "bad"]
+].map(([v, l, c]) => `<div class="kpi"><b class="${c || ""}">${v}</b><span>${l}</span></div>`).join("");
+
+// ---------- tabs ----------
+const TABS = [["ueberblick", "Überblick"], ["items", "Items"], ["barter", "Barter"], ["werkbank", "Werkbank"], ["haendler", "Händler"], ["tauschbrett", "Tauschbrett"], ["karawane", "Karawane & Sammlungen"], ["loot", "Loot"], ["systeme", "Systeme"], ["regeln", "Regeln"]];
+$("#tabs").innerHTML = TABS.map(([k, l]) => `<button role="tab" id="tab-${k}" aria-controls="t-${k}" aria-selected="false" data-tab="${k}">${l}</button>`).join("");
+function show(k) {
+  TABS.forEach(([t]) => { $("#t-" + t).hidden = t !== k; $("#tab-" + t).setAttribute("aria-selected", t === k); });
+  store.set("dl-econ-tab", k);
+}
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) { show(b.dataset.tab); window.scrollTo({ top: $("#tabs").offsetTop - 2 }); } });
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) { selectItem(g.dataset.go); show("items"); } });
+
+// ---------- Überblick ----------
+const maxLog = Math.log(R[5].base);
+$("#t-ueberblick").innerHTML = `
+<div class="block"><header><span class="eyebrow">Kern</span><h2>Die Stufenkette</h2>
+<p class="mute">Jedes Item hat genau einen Platz. Funde aus dem Raid werden über Stufen zu Ausrüstung. Veredeln lohnt sich zum Benutzen, nie zum Verkaufen.</p></header>
+<div class="chain">
+  ${[
+    ["0", "Fund", ["Container, Leichen, Bosse", "Seltenheit nach Map und Nacht", "Tags steuern den Fundort"]],
+    ["1", "Rohstoff & Tauschware", ["Scrap, Cloth, Metal, Electronics", E.items.filter(i => i.cat === "Barter").length + " Tauschwaren in 9 Tags", "Zigaretten als Lagerwährung"]],
+    ["2", "Komponente", ["7 Bauteile, nur Werkbank", "Metal Plate bis Power Core", "Eingang für die Schmieden"]],
+    ["3", "Produkt", ["Waffen, Rüstung, Rucksäcke", "Munition, Medizin, Granaten", "Schmiede, Händler, Barter"]],
+    ["4", "Prestige", ["Legendary und Unique", "Karawanen-Deals", "Sammlungen mit Bonus für 10 Raids"]]
+  ].map(([n, t, l]) => `<div class="stage"><span class="n">${n}</span><h3>${t}</h3><ul>${l.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("")}
+</div>
+<div class="backflow"><span><b>◀ Zerlegen</b> Stufe 2–3 zurück zu Stufe 1, 40–60 % Wert</span><span><b>⇄ Tauschbrett</b> 3 gleiche Stufe → 1 nächste Stufe, gleicher Tag</span><span><b>✕ Senken</b> Rezepte, Barter, Sammlungen, Tod im Raid</span></div>
+</div>
+
+<div class="block"><header><span class="eyebrow">GDD</span><h2>Seltenheit und Basiswert</h2>
+<p class="mute">Wert = Basiswert × Kategorie-Faktor × Item-Faktor (0,5–2). Jede Stufe ist etwa dreimal so viel wert wie die vorige. Balken logarithmisch.</p></header>
+<div class="ladder">${R.map(r => `<div class="rung"><span class="nm"><span class="dot" style="background:${r.color}"></span>${r.key}</span>
+<span class="bar"><i style="width:${(Math.log(r.base) / maxLog * 100).toFixed(1)}%;background:${r.color}"></i></span>
+<span class="num r">${fmt(r.base)}</span><span class="num mute sh">${r.share} %</span></div>`).join("")}</div>
+</div>
+
+<div class="block"><header><span class="eyebrow">Befund</span><h2>Was heute im Spiel klemmt</h2></header>
+<div class="findings">
+  <div class="finding ok"><b>${badOld} von ${oldDeals.length} Deals druckten Geld</b><p>Waren waren weniger wert als der Verkauf des Ergebnisses. Grinder LMG: 2 Gold Ring + 10 Metal rein, 900 Münzen beim Verkauf raus. Seit W1 behoben, vorerst mit vorhandenen Items.</p></div>
+  <div class="finding"><b>Werte-Inversion</b><p>Silver Locket (Uncommon) brachte 60, Old Watch (Rare) nur 40. Neu: 40 / 110 / 260 / 650 von Uncommon bis Legendary. Seit W1 im Spiel.</p></div>
+  <div class="finding warn"><b>Aufschlag 2,5× bis 9×</b><p>Waffen kosten ~3× Verkaufswert, Rüstung bis 9×. Vorschlag: Rüstung und Rucksäcke einheitlich 4×.</p></div>
+  <div class="finding ok"><b>Barter-Code steht schon</b><p>TradeOffer, BarterDeal, TradeService.BuyOffer und MaxDeals sind fertig und getestet. Es fehlten nur Tauschwaren und faire Deals.</p></div>
+</div></div>`;
+
+// ---------- Items ----------
+const F = { q: "", cat: new Set(), r: new Set(), tag: new Set(), st: new Set() };
+let current = store.get("dl-econ-item") && by[store.get("dl-econ-item")] ? store.get("dl-econ-item") : "car_battery";
+const cats = Object.keys(E.categories);
+$("#t-items").innerHTML = `
+<div class="block"><header><span class="eyebrow">Katalog</span><h2>Alle Items</h2><p class="mute">Antippen zeigt Herkunft, Verwendung und Verkaufspreise je Händler. Fußabdruck = Zellen im Rucksack-Raster.</p></header>
+<div class="filters" id="f1"><input type="search" id="q" placeholder="Suchen…" aria-label="Items suchen"><span class="sep"></span>
+${cats.map(c => `<button class="chip" data-f="cat" data-v="${c}" aria-pressed="false">${E.categories[c].de}</button>`).join("")}</div>
+<div class="filters">${R.map(r => `<button class="chip" data-f="r" data-v="${r.id}" aria-pressed="false"><span class="dot" style="background:${r.color}"></span>${r.key}</button>`).join("")}<span class="sep"></span>
+${["neu", "anders", "ist"].map(s => `<button class="chip" data-f="st" data-v="${s}" aria-pressed="false">${{ neu: "Neu", anders: "Geändert", ist: "Unverändert" }[s]}</button>`).join("")}</div>
+<div class="filters">${E.tags.map(t => `<button class="chip" data-f="tag" data-v="${t.key}" aria-pressed="false"><span class="dot" style="background:${t.color}"></span>${t.de}</button>`).join("")}</div>
+<div class="split"><div><p class="mute num" id="cnt" style="margin-bottom:8px"></p><div class="grid" id="grid"></div></div><aside class="detail" id="detail" aria-live="polite"></aside></div></div>`;
+function renderGrid() {
+  const q = F.q.toLowerCase();
+  const list = E.items.filter(i => (!q || i.name.toLowerCase().includes(q) || i.id.includes(q))
+    && (!F.cat.size || F.cat.has(i.cat)) && (!F.r.size || F.r.has(String(i.r))) && (!F.st.size || F.st.has(i.status))
+    && (!F.tag.size || i.tags.some(t => F.tag.has(t))))
+    .sort((a, b) => cats.indexOf(a.cat) - cats.indexOf(b.cat) || a.r - b.r || a.sell - b.sell);
+  $("#cnt").textContent = `${list.length} von ${E.items.length} Items`;
+  $("#grid").innerHTML = list.map(i => `<button class="card" style="--rc:${rc(i.r)}" data-item="${i.id}" aria-current="${i.id === current}">
+    <span class="nm">${esc(i.name)}</span>
+    <span class="mute" style="font-size:12px">${R[i.r].key} · ${i.sub || E.categories[i.cat].de}</span>
+    <span class="meta">${footprint(i.size)}<span style="display:grid;justify-items:end;gap:4px">${i.status !== "ist" ? `<span class="badge b-${i.status}">${i.status === "neu" ? "neu" : "geändert"}</span>` : ""}<span class="val">${i.sell ? fmt(i.sell) + " ⛁" : "–"}</span></span></span>
+  </button>`).join("") || `<p class="empty">Keine Items für diese Filter.</p>`;
+}
+$("#t-items").addEventListener("click", e => {
+  const c = e.target.closest("[data-f]");
+  if (c) { const s = F[c.dataset.f]; s.has(c.dataset.v) ? s.delete(c.dataset.v) : s.add(c.dataset.v); c.setAttribute("aria-pressed", s.has(c.dataset.v)); renderGrid(); return; }
+  const k = e.target.closest("[data-item]"); if (k) selectItem(k.dataset.item);
+});
+$("#q").addEventListener("input", e => { F.q = e.target.value; renderGrid(); });
+
+function usesOf(id) {
+  const u = { made: [], gives: [], disFrom: [], inRec: [], inBarter: [], coll: [], disTo: null, bp: E.recipes.some(r => r.bp === id) };
+  E.recipes.forEach(r => { if (r.out === id) u.made.push(r); if (r.in.some(x => x[0] === id)) u.inRec.push(r); });
+  E.barters.forEach(b => { if (b.out === id && b.st !== "ersetzt") u.gives.push(b); if (b.pay.some(x => x[0] === id) && b.st !== "ersetzt") u.inBarter.push(b); });
+  E.dismantle.forEach(d => { if (d.out.some(x => x[0] === id)) u.disFrom.push(d); if (d.item === id) u.disTo = d; });
+  E.collections.forEach(c => { if (c.need.includes(id)) u.coll.push(c); });
+  return u;
+}
+const li = (main, sub) => `<li>${main}${sub ? `<small>${sub}</small>` : ""}</li>`;
+const list2 = l => l.map(([id, n]) => itemLink(id, n)).join(", ");
+function selectItem(id) {
+  current = id; store.set("dl-econ-item", id);
+  document.querySelectorAll("#grid .card").forEach(c => c.setAttribute("aria-current", c.dataset.item === id));
+  const i = by[id], u = usesOf(id), today = demandFor(new Date());
+  const where = E.containers.filter(c => i.cat === "Barter" && (c.tags[0] === "*" || i.tags.some(t => c.tags.includes(t)))).map(c => c.name);
+  const sells = E.traders.map(t => [t, sellPrice(i, t, 1, null, false)]).filter(x => x[1] != null);
+  $("#detail").style.setProperty("--rc", rc(i.r));
+  $("#detail").innerHTML = `
+  <div class="head"><span class="eyebrow" style="color:${rc(i.r)}">${R[i.r].key} · ${E.categories[i.cat].de}${i.sub ? " · " + i.sub : ""}</span><h2>${esc(i.name)}</h2>
+  <div class="filters">${i.tags.map(chipTag).join("")}${i.status !== "ist" ? `<span class="badge b-${i.status}">${i.status === "neu" ? "neu" : "geändert"}</span>` : ""}</div></div>
+  ${i.d ? `<p class="blurb">„${esc(i.d)}“</p>` : ""}
+  <dl class="kv">${i.st ? `<dt>Werte</dt><dd>${esc(i.st)}</dd>` : ""}<dt>id</dt><dd class="num">${i.id}</dd><dt>Größe</dt><dd>${footprint(i.size)} <span class="num">${i.size}</span>, Stapel <span class="num">${i.stack}</span></dd>
+  <dt>Verkauf</dt><dd class="num">${fmt(i.sell)}${i.was && i.was.sell !== i.sell ? ` <span class="mute">(war ${fmt(i.was.sell)})</span>` : ""}</dd>
+  <dt>Kaufpreis</dt><dd class="num">${i.buy ? fmt(i.buy) : "nicht käuflich"}${i.was && i.was.buy !== i.buy ? ` <span class="mute">(war ${fmt(i.was.buy)})</span>` : ""}</dd>
+  ${i.boss ? `<dt>Boss</dt><dd>${esc(i.boss)}, ${i.cat === "Barter" ? "erster Sieg sicher, danach 25 %" : "5 % je Sieg"}</dd>` : ""}</dl>
+  <div class="uses"><h4>Herkunft</h4><ul>
+    ${where.length ? li("Raid: " + where.join(", ")) : ""}
+    ${u.made.map(r => li(`${r.st} Lv ${r.lvl}${r.n > 1 ? `, ${r.n} Stück` : ""}${r.bp ? " · braucht " + itemLink(r.bp) : ""}`, list2(r.in) + ` + ${r.coins} ⛁`)).join("")}
+    ${u.gives.map(b => li(`Barter: ${trader(b.t).name}${b.t !== "caravan" ? " Stufe " + b.lvl : ""}${b.n > 1 ? `, ${b.n} Stück` : ""}`, list2(b.pay))).join("")}
+    ${u.disFrom.map(d => li("Zerlegen von " + itemLink(d.item))).join("")}
+    ${i.buy ? li(`Händler für ${fmt(i.buy)} ⛁`) : ""}
+    ${i.cat === "Barter" && i.r > 0 && i.r < 5 ? li("Tauschbrett aus 3× " + R[i.r - 1].key) : ""}
+  </ul></div>
+  <div class="uses"><h4>Verwendung</h4><ul>
+    ${u.inRec.map(r => li(`${itemLink(r.out, r.n > 1 ? r.n : 0)} · ${r.st} Lv ${r.lvl}`, "braucht " + r.in.find(x => x[0] === id)[1] + " Stück")).join("")}
+    ${u.inBarter.map(b => li(`${itemLink(b.out, b.n > 1 ? b.n : 0)} · Barter ${trader(b.t).name}`, "zahlt " + b.pay.find(x => x[0] === id)[1] + " Stück")).join("")}
+    ${u.coll.map(c => li(`Sammlung ${esc(c.name)}`, c.bonus + ", " + E.collectionRaids + " Raids")).join("")}
+    ${E.recipes.filter(r => r.bp === id).map(r => li(`Lernen schaltet ${itemLink(r.out)} frei`, r.st + " Lv " + r.lvl)).join("")}
+    ${u.disTo ? li("Zerlegen ergibt " + list2(u.disTo.out), C.dismantle(u.disTo).pct + " % des Werts") : ""}
+  </ul>${!u.inRec.length && !u.inBarter.length && !u.coll.length && !u.disTo && !u.bp ? `<p class="empty">Nur zum Verkaufen oder Benutzen.</p>` : ""}</div>
+  <div class="uses"><h4>Verkaufen, Stufe 1</h4>${sells.length ? `<ul>${sells.map(([t, p]) => li(`${t.name}: <span class="num">${fmt(p)} ⛁</span>${likeFactor(t, i) > 1 ? " · Vorliebe" : ""}`)).join("")}</ul>` : `<p class="empty">Kein Händler kauft das.</p>`}
+  ${today.tag && i.tags.includes(today.tag.key) ? `<p style="font-size:13px;color:var(--good)">Heute gesucht: ${today.trader.name} zahlt +50 % für ${today.tag.de}.</p>` : ""}</div>`;
+}
+
+// ---------- Barter ----------
+const BF = { st: new Set(["neu", "ist", "ersetzt"]), onlyBad: false };
+$("#t-barter").innerHTML = `
+<div class="block"><header><span class="eyebrow">Tauschhandel</span><h2>Barter-Deals je Händler</h2>
+<p class="mute">Erlaubtes Band (grün): Warenwert zwischen 1,1× Verkaufswert des Ergebnisses und 0,7× Münzpreis. Weißer Strich = dieser Deal. Links vom Band druckt der Deal Geld.</p></header>
+<div class="filters" id="bf">${[["neu", "Neu"], ["ist", "Bleibt"], ["ersetzt", "Wird ersetzt"]].map(([k, l]) => `<button class="chip" data-b="${k}" aria-pressed="true">${l}</button>`).join("")}<span class="sep"></span><button class="chip" data-b="bad" aria-pressed="false">Nur Probleme</button></div>
+<div class="traders" id="tlist"></div></div>`;
+function dealHTML(b) {
+  const x = C.barter(b), out = by[b.out];
+  let band = "";
+  if (x.floor != null) {
+    const hi = Math.max(x.ceil ?? x.floor * 2.2, x.goods) * 1.1;
+    const p = v => Math.min(100, v / hi * 100).toFixed(1);
+    band = `<div class="band" title="Band ${x.floor}–${x.ceil ?? "∞"}"><span class="ok" style="left:${p(x.floor)}%;right:${x.ceil != null ? (100 - p(x.ceil)) : 0}%"></span><span class="mk" style="left:calc(${p(x.goods)}% - 1px)"></span></div>`;
+  }
+  return `<div class="deal ${x.ok ? "" : "bad"}">
+    <div class="row1"><span class="get" style="color:${out ? rc(out.r) : "var(--crystal)"}">${out ? itemLink(b.out, b.n > 1 ? b.n : 0) : `${b.n} ${esc(b.special || nm(b.out))}`}</span><span class="badge b-${b.st}">${{ neu: "neu", ist: "bleibt", ersetzt: "ersetzt" }[b.st]}</span></div>
+    <div class="pay">für ${list2(b.pay)}${b.limit ? ` · Limit ${b.limit}` : ""}</div>
+    ${band}<div class="chk">Waren ${fmt(x.goods)}${x.floor != null ? ` · Band ${fmt(x.floor)}–${x.ceil != null ? fmt(x.ceil) : "∞"}` : ""} ${x.ok ? "· ok" : "· " + esc(x.note)}</div></div>`;
+}
+function renderBarter() {
+  $("#tlist").innerHTML = E.traders.map(t => {
+    const ds = E.barters.filter(b => b.t === t.id && BF.st.has(b.st) && (!BF.onlyBad || !C.barter(b).ok)).sort((a, b) => a.lvl - b.lvl);
+    if (!ds.length) return "";
+    let lvl = 0;
+    return `<div class="trader"><header><h3>${t.name}</h3><span class="mute" style="font-size:13px">Vorliebe: ${t.likes.map(k => tag(k).de).join(", ")}</span></header>
+    ${ds.map(b => { const h = t.id !== "caravan" && b.lvl !== lvl ? `<span class="lvl">Stufe ${b.lvl}</span>` : ""; lvl = b.lvl; return h + dealHTML(b); }).join("")}</div>`;
+  }).join("") || `<p class="empty">Keine Deals für diese Auswahl.</p>`;
+}
+$("#bf").addEventListener("click", e => {
+  const c = e.target.closest("[data-b]"); if (!c) return;
+  if (c.dataset.b === "bad") BF.onlyBad = !BF.onlyBad, c.setAttribute("aria-pressed", BF.onlyBad);
+  else { BF.st.has(c.dataset.b) ? BF.st.delete(c.dataset.b) : BF.st.add(c.dataset.b); c.setAttribute("aria-pressed", BF.st.has(c.dataset.b)); }
+  renderBarter();
+});
+
+// ---------- Werkbank ----------
+const stations = [...new Set(E.recipes.map(r => r.st))];
+$("#t-werkbank").innerHTML = `
+<div class="block"><header><span class="eyebrow">Stufe 1 → 2 → 3</span><h2>Werkbank und Schmieden</h2>
+<p class="mute">Neues Gebäude Workbench (entschieden; Vorschlag 100 ⛁, 5 Level). „Raus / rein“: Verkaufswert des Ergebnisses gegen Zutaten plus Gebühr. Raus ist nie größer.</p></header>
+${stations.map(st => `<h3>${st}</h3><div class="tbl"><table><thead><tr><th>Ergebnis</th><th>Lv</th><th>Zutaten</th><th class="r">Gebühr</th><th class="r">Zeit</th><th class="r">Raus / rein</th></tr></thead><tbody>
+${E.recipes.filter(r => r.st === st).sort((a, b) => a.lvl - b.lvl).map(r => { const x = C.recipe(r); return `<tr><td>${itemLink(r.out, r.n > 1 ? r.n : 0)}${r.bp ? `<br><span class="badge b-anders">Bauplan</span>` : ""}</td><td class="num">${r.lvl}</td><td>${list2(r.in)}</td><td class="r num">${r.coins}</td><td class="r num">${r.min} min</td><td class="r num" style="color:${x.ok ? "var(--good)" : "var(--bad)"}">${x.out} / ${x.cost}</td></tr>`; }).join("")}
+</tbody></table></div>`).join("")}
+</div>
+<div class="block"><header><span class="eyebrow">Rückwärts</span><h2>Zerlegen</h2><p class="mute">Nur ab Uncommon. Tauschwaren geben 40–60 % ihres Werts als Rohstoffe. Ausrüstung gibt die Hälfte der Rezept-Zutaten (meist 15–30 %).</p></header>
+<div class="tbl"><table><thead><tr><th>Item</th><th>Ergibt</th><th class="r">Anteil</th></tr></thead><tbody>
+${E.dismantle.map(d => { const x = C.dismantle(d); return `<tr><td>${itemLink(d.item)}</td><td>${list2(d.out)}</td><td class="r num" style="color:${x.ok ? "var(--good)" : "var(--bad)"}">${x.pct} %</td></tr>`; }).join("")}
+</tbody></table></div></div>`;
+
+// ---------- Händler ----------
+const sellable = E.items.filter(i => i.sell > 0).sort((a, b) => a.name.localeCompare(b.name));
+const today = new Date();
+$("#t-haendler").innerHTML = `
+<div class="block"><header><span class="eyebrow">Händler 2.0</span><h2>Wer kauft was</h2><p class="mute">Der Scrap Dealer nimmt alle Tauschwaren zu 100 %. Ein Händler mit passender Vorliebe zahlt 115 %. Trophäen kauft nur die Karawane.</p></header>
+<div class="tbl"><table><thead><tr><th>Händler</th><th>Kauft an</th><th>Vorliebe</th></tr></thead><tbody>
+${E.traders.map(t => `<tr><td><b>${t.name}</b><br><span class="mute">${t.building}</span></td><td>${t.buys.join(", ")}</td><td><div class="filters">${t.likes.map(chipTag).join("")}</div></td></tr>`).join("")}
+</tbody></table></div></div>
+
+<div class="block"><header><span class="eyebrow">Rechner</span><h2>Verkaufspreis</h2><p class="mute">Rang-Bonus, Vorliebe, Tagesgesuch und die Sammlung „Old World“ stapeln sich. Die Prüfung zeigt, dass Kaufen und Wiederverkaufen trotzdem nie Gewinn bringt.</p></header>
+<div class="calc">
+  <label for="c-item">Item<select id="c-item">${sellable.map(i => `<option value="${i.id}"${i.id === "coffee_tin" ? " selected" : ""}>${esc(i.name)}</option>`).join("")}</select></label>
+  <label for="c-tr">Händler<select id="c-tr">${E.traders.map(t => `<option value="${t.id}"${t.id === "quartermaster" ? " selected" : ""}>${t.name}</option>`).join("")}</select></label>
+  <label for="c-rank">Händlerstufe<select id="c-rank">${E.ranks.map(r => `<option value="${r.lvl}">${r.lvl} (Kauf −${r.buy} %, Verkauf +${r.sell} %)</option>`).join("")}</select></label>
+  <div style="display:grid;gap:6px"><label class="check" for="c-dem"><input type="checkbox" id="c-dem"> Tagesgesuch passt (+50 %)</label><label class="check" for="c-ow"><input type="checkbox" id="c-ow"> Sammlung Old World (+5 %)</label></div>
+  <div class="res" id="c-res"></div>
+</div></div>
+
+<div class="block"><header><span class="eyebrow">Ohne Server</span><h2>Tagesgesuch, nächste 7 Tage</h2><p class="mute">Händler und Tag aus dem Datum gewürfelt. +50 % für höchstens 10 Stück. Kein Quest, nur ein besserer Preis.</p></header>
+<div class="week">${Array.from({ length: 7 }, (_, k) => { const d = new Date(today); d.setDate(d.getDate() + k); const x = demandFor(d);
+  return `<div class="day ${k === 0 ? "today" : ""}"><span class="mute">${k === 0 ? "Heute" : d.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" })}</span><b>${x.trader.name}</b><span><span class="dot" style="background:${x.tag.color}"></span> ${x.tag.de} +50 %</span></div>`; }).join("")}</div></div>
+
+<div class="block"><header><span class="eyebrow">Quests bleiben</span><h2>Rang-Rabatt</h2><p class="mute">Die Stufe kommt aus den bestehenden Händler-Quests. Neu ist nur, dass sie Preise und Deals beeinflusst. Bestand ab Rare: 5 / 2 / 1 je Nachschub (6 h oder 3 Raids).</p></header>
+<div class="tbl"><table><thead><tr><th>Stufe</th><th class="r">Rabatt Kaufen</th><th class="r">Bonus Verkaufen</th></tr></thead><tbody>${E.ranks.map(r => `<tr><td class="num">${r.lvl}</td><td class="r num">${r.buy} %</td><td class="r num">${r.sell} %</td></tr>`).join("")}</tbody></table></div></div>`;
+function calc() {
+  const i = by[$("#c-item").value], t = trader($("#c-tr").value), rank = +$("#c-rank").value;
+  const dem = $("#c-dem").checked ? { trader: t, tag: { key: i.tags[0] } } : null;
+  const p = sellPrice(i, t, rank, dem && i.tags.length ? dem : null, $("#c-ow").checked);
+  const buy = i.buy ? Math.round(i.buy * (1 - E.ranks[rank - 1].buy / 100)) : null;
+  const best = TRADERS4.concat(trader("caravan")).map(x => [x, sellPrice(i, x, rank, null, false)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1])[0];
+  $("#c-res").innerHTML = p == null
+    ? `<div><b style="color:var(--bad)">nimmt er nicht</b><span>${best ? "Besser: " + best[0].name + " für " + fmt(best[1]) + " ⛁" : "Niemand kauft das"}</span></div>`
+    : `<div><b>${fmt(p)} ⛁</b><span>Verkauf an ${t.name}</span></div>
+       <div><b>${buy ? fmt(buy) + " ⛁" : "–"}</b><span>Kaufpreis bei Stufe ${rank}</span></div>
+       <div><b style="color:${!buy || buy > p ? "var(--good)" : "var(--bad)"}">${buy ? (buy / p).toFixed(2) + "×" : "–"}</b><span>Kauf / Verkauf, muss über 1 bleiben</span></div>
+       ${dem && !i.tags.length ? `<div><b class="mute">kein Tag</b><span>Tagesgesuch greift nur bei Items mit Tag</span></div>` : ""}`;
+}
+["#c-item", "#c-tr", "#c-rank", "#c-dem", "#c-ow"].forEach(s => $(s).addEventListener("change", calc));
+
+// ---------- Tauschbrett ----------
+const SW = { r: 0, tag: "Household", picks: [] };
+$("#t-tauschbrett").innerHTML = `
+<div class="block"><header><span class="eyebrow">Seitwärts</span><h2>Tauschbrett</h2>
+<p class="mute">3 Tauschwaren derselben Seltenheit mit gemeinsamem Tag ablegen, Tag wählen, 1 zufällige Tauschware der nächsten Stufe mit diesem Tag bekommen. Höchstens 5 am Tag, nie zu Unique. Im Schnitt etwa 20 % Wertverlust, dafür gezielt.</p></header>
+<div class="filters" id="sw-r">${R.slice(0, 4).map(r => `<button class="chip" data-r="${r.id}" aria-pressed="${r.id === 0}"><span class="dot" style="background:${r.color}"></span>${r.key} → ${R[r.id + 1].key} · ${E.swap[r.id].fee} ⛁</button>`).join("")}</div>
+<div class="filters" id="sw-t"></div>
+<div class="swap"><div class="result"><h3>Dein Einsatz</h3><div class="slots" id="sw-slots"></div><p class="mute" style="font-size:13px">Antippen zum Ablegen:</p><div class="pool" id="sw-pool"></div></div>
+<div class="result" id="sw-out"></div></div></div>`;
+function swapPool(r, t) { return E.items.filter(i => i.cat === "Barter" && i.r === r && i.tags.includes(t)); }
+function renderSwap() {
+  const tags = E.tags.filter(t => swapPool(SW.r, t.key).length && swapPool(SW.r + 1, t.key).length);
+  if (!tags.some(t => t.key === SW.tag)) SW.tag = tags[0] ? tags[0].key : null;
+  $("#sw-t").innerHTML = tags.map(t => `<button class="chip" data-t="${t.key}" aria-pressed="${t.key === SW.tag}"><span class="dot" style="background:${t.color}"></span>${t.de}</button>`).join("");
+  const pool = SW.tag ? swapPool(SW.r, SW.tag) : [], next = SW.tag ? swapPool(SW.r + 1, SW.tag) : [];
+  $("#sw-slots").innerHTML = [0, 1, 2].map(k => { const i = by[SW.picks[k]]; return i ? `<button class="slot full" style="--rc:${rc(i.r)}" data-un="${k}">${esc(i.name)}</button>` : `<div class="slot mute">frei</div>`; }).join("");
+  $("#sw-pool").innerHTML = pool.map(i => `<button style="--rc:${rc(i.r)}" data-pick="${i.id}">${esc(i.name)} <span class="num mute">${i.sell}</span></button>`).join("");
+  const inV = SW.picks.reduce((s, id) => s + by[id].sell, 0), fee = E.swap[SW.r].fee;
+  const ev = next.length ? Math.round(next.reduce((s, i) => s + i.sell, 0) / next.length) : 0;
+  $("#sw-out").innerHTML = `<h3>Mögliches Ergebnis</h3><div class="mini">${next.map(i => `<span style="--rc:${rc(i.r)}">${esc(i.name)} · ${i.sell}</span>`).join("")}</div>
+  <dl class="kv"><dt>Einsatz</dt><dd class="num">${fmt(inV)} + ${fee} Gebühr</dd><dt>Erwartet</dt><dd class="num">${fmt(ev)}</dd>
+  <dt>Bilanz</dt><dd class="num" style="color:${SW.picks.length === 3 ? (ev >= inV + fee ? "var(--good)" : "var(--warn)") : "var(--mute)"}">${SW.picks.length === 3 ? (ev - inV - fee >= 0 ? "+" : "") + fmt(ev - inV - fee) : "3 Items ablegen"}</dd></dl>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="sw-go" ${SW.picks.length === 3 ? "" : "disabled"}>Tauschen</button><button class="btn ghost" id="sw-clear">Leeren</button></div><div id="sw-res"></div>`;
+}
+$("#t-tauschbrett").addEventListener("click", e => {
+  const r = e.target.closest("[data-r]"), t = e.target.closest("[data-t]"), p = e.target.closest("[data-pick]"), u = e.target.closest("[data-un]");
+  if (r) { SW.r = +r.dataset.r; SW.picks = []; document.querySelectorAll("#sw-r .chip").forEach(c => c.setAttribute("aria-pressed", c === r)); }
+  else if (t) { SW.tag = t.dataset.t; SW.picks = []; }
+  else if (p && SW.picks.length < 3) SW.picks.push(p.dataset.pick);
+  else if (u) SW.picks.splice(+u.dataset.un, 1);
+  else if (e.target.id === "sw-clear") SW.picks = [];
+  else if (e.target.id === "sw-go") {
+    const next = swapPool(SW.r + 1, SW.tag), got = next[Math.floor(Math.random() * next.length)];
+    SW.picks = []; renderSwap();
+    const box = $("#sw-out"); box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+    $("#sw-res").innerHTML = `<p style="margin-top:6px">Erhalten: <b style="color:${rc(got.r)}">${esc(got.name)}</b> <span class="num mute">(${got.sell} ⛁)</span></p>`;
+    return;
+  } else return;
+  renderSwap();
+});
+
+// ---------- Karawane & Sammlungen ----------
+const cv = E.barters.filter(b => b.t === "caravan");
+$("#t-karawane").innerHTML = `
+<div class="block"><header><span class="eyebrow">Wanderhändler</span><h2>Dust Caravan</h2>
+<p class="mute">Kommt nach jedem 4. Raid, egal ob überlebt, und bleibt 2 Raids. Bringt 4 Angebote aus dem Pool (Seed = Raid-Nummer). Kauft nur Intel (130 %) und Trophäen (100 %). Kristalle höchstens 40 pro Woche.</p></header>
+<div class="raids" aria-label="Raids 1 bis 16, Karawane markiert">${Array.from({ length: 16 }, (_, k) => { const n = k + 1, on = n > 4 && ((n - 1) % 4 === 0 || (n - 2) % 4 === 0); return `<div class="${on ? "on" : ""}" title="Raid ${n}${on ? ", Karawane da" : ""}">${n}</div>`; }).join("")}</div>
+<div class="traders">${cv.map(dealHTML).map(h => `<div>${h}</div>`).join("")}</div></div>
+<div class="block"><header><span class="eyebrow">Senke für Seltenes, Bonus auf Zeit</span><h2>Sammlungen am Ältestenplatz</h2>
+<p class="mute">Je ein Stück abgeben, es wird verbraucht. Der Bonus hält ${E.collectionRaids} Raids, danach lässt sich die Sammlung neu füllen. So bleibt sie eine Senke für seltene Funde und wird nie dauerhaft zu stark. Nur über Funde, nie für Kristalle (GDD: kein Pay-to-Win).</p></header>
+<div class="colls">${E.collections.map(c => { const v = c.need.reduce((s, id) => s + by[id].sell, 0);
+  return `<div class="coll"><h3>${esc(c.name)}</h3><div class="mini">${c.need.map(id => `<span style="--rc:${rc(by[id].r)}">${itemLink(id)}</span>`).join("")}</div><p class="bonus">${esc(c.bonus)} · ${E.collectionRaids} Raids</p><p class="mute num" style="font-size:12.5px">Gebundener Wert: ${fmt(v)} ⛁</p></div>`; }).join("")}</div></div>`;
+
+// ---------- Loot ----------
+$("#t-loot").innerHTML = `
+<div class="block"><header><span class="eyebrow">Raid</span><h2>Seltenheit je Map</h2><p class="mute">Gewichte für Item-Würfe in Containern. Unique nur vom Boss, Bosse geben mindestens Epic. Nachts: Gewichte ab Rare × 1,3.</p></header>
+<div class="stack">${E.lootByMap.map(m => `<div style="display:grid;gap:5px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${m.map}</b><span class="mute num">${m.coins} ⛁ je Raid</span></div>
+<div class="sbar">${m.w.map((w, k) => w ? `<i style="width:${w}%;background:${R[k].color}" title="${R[k].key} ${w} %">${w >= 6 ? w + "%" : ""}</i>` : "").join("")}</div></div>`).join("")}
+<div class="filters">${R.slice(0, 5).map(r => `<span class="chip tag"><span class="dot" style="background:${r.color}"></span>${r.key}</span>`).join("")}</div></div></div>
+<div class="block"><header><span class="eyebrow">Tags</span><h2>Was wo liegt</h2><p class="mute">Container bevorzugen Tags. Ein Teil jedes Wurfs ist eine Tauschware, der Rest bleibt wie heute.</p></header>
+<div class="tbl"><table><thead><tr><th>Container</th><th>Bevorzugte Tags</th><th class="r">Anteil Tauschwaren</th></tr></thead><tbody>
+${E.containers.map(c => `<tr><td>${c.name}</td><td><div class="filters">${c.tags[0] === "*" ? '<span class="mute">alle</span>' : c.tags.map(chipTag).join("")}</div></td><td class="r num">${c.barter} %</td></tr>`).join("")}
+</tbody></table></div></div>`;
+
+// ---------- Systeme ----------
+const groups = {};
+E.items.forEach(i => { const k = i.sub ? `${E.categories[i.cat].de} · ${i.sub}` : E.categories[i.cat].de; (groups[k] = groups[k] || [0, 0, 0, 0, 0, 0])[i.r]++; });
+const gmax = Math.max(...Object.values(groups).map(a => a.reduce((x, y) => x + y, 0)));
+const stCol = { da: "var(--good)", teilweise: "var(--warn)", fehlt: "var(--bad)" };
+$("#t-systeme").innerHTML = `
+<div class="block"><header><span class="eyebrow">Vielfalt</span><h2>${E.items.length} Items nach Art und Seltenheit</h2><p class="mute">Jeder Balken ist eine Item-Art, gefärbt nach Seltenheit.</p></header>
+<div class="stack">${Object.entries(groups).sort((a, b) => b[1].reduce((x, y) => x + y) - a[1].reduce((x, y) => x + y)).map(([k, a]) => { const t = a.reduce((x, y) => x + y, 0);
+  return `<div style="display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13.5px"><span>${esc(k)}</span><div class="sbar" style="height:16px;width:${(t / gmax * 100).toFixed(1)}%">${a.map((n, r) => n ? `<i style="width:${n / t * 100}%;background:${R[r].color}" title="${R[r].key}: ${n}"></i>` : "").join("")}</div><span class="num r">${t}</span></div>`; }).join("")}</div></div>
+<div class="block"><header><span class="eyebrow">Was gebaut werden muss</span><h2>Mechaniken hinter den Items</h2><p class="mute">Neue Items brauchen diese Systeme. Grün da, gelb teilweise, rot fehlt.</p></header>
+<div class="tbl"><table><thead><tr><th>System</th><th>Stand</th><th>Für</th><th>Umsetzung</th></tr></thead><tbody>
+${E.mechanics.map(m => `<tr><td><b>${esc(m.name)}</b></td><td><span class="pill" style="color:${stCol[m.state]};background:var(--panel2)">${m.state}</span></td><td>${esc(m.need)}</td><td class="mute">${esc(m.note).replace(/`([^`]+)`/g, '<span class="num">$1</span>')}</td></tr>`).join("")}
+</tbody></table></div></div>
+<div class="block"><header><span class="eyebrow">Mehr aus jedem Fund</span><h2>Präfixe</h2><p class="mute">Waffen und Rüstung aus Raids bekommen manchmal ein Präfix, nie gekaufte oder gecraftete. Chance je Seltenheit: ${E.affixChance.slice(0, 5).map((c, r) => `${R[r].key} ${c} %`).join(", ")}. Der Wert wirkt auf den Verkaufspreis; der Kaufpreis bleibt, weil Händler keine Präfix-Items anbieten.</p></header>
+<div class="tbl"><table><thead><tr><th>Präfix</th><th>Wirkung</th><th class="r">Wert</th><th>Ab</th></tr></thead><tbody>
+${E.affixes.map(a => `<tr><td><b>${a.name}</b> <span class="mute">Hunting Rifle</span></td><td>${esc(a.fx)}</td><td class="r num">× ${String(a.value).replace(".", ",")}</td><td>${a.from}</td></tr>`).join("")}
+</tbody></table></div></div>`;
+
+// ---------- Regeln ----------
+const allB = E.barters.filter(b => b.st !== "ersetzt"), okB = allB.filter(b => C.barter(b).ok).length;
+const okR = E.recipes.filter(r => C.recipe(r).ok).length, okD = E.dismantle.filter(d => C.dismantle(d).ok).length;
+const mk = E.items.filter(i => i.buy && i.sell), okM = mk.filter(i => C.markup(i).ok).length;
+const ro = C.rarityOrder();
+const refs = [...E.recipes.flatMap(r => [r.out, ...r.in.map(x => x[0])]), ...E.barters.flatMap(b => [b.out, ...b.pay.map(x => x[0])]), ...E.collections.flatMap(c => c.need), ...E.dismantle.flatMap(d => [d.item, ...d.out.map(x => x[0])])].filter(id => !["crystals", "top_duster"].includes(id));
+const okRef = refs.filter(id => by[id]).length;
+$("#t-regeln").innerHTML = `
+<div class="block"><header><span class="eyebrow">Werden EditMode-Tests</span><h2>Sechs Invarianten</h2><p class="mute">Live gerechnet über die Daten dieser Seite. Ersetzte Deals zählen nicht mit.</p></header>
+<div class="rules">${[
+  ["Kaufpreis mindestens 1,6× Verkaufswert, auch wenn Rang, Vorliebe, Tagesgesuch und Old World zusammenkommen.", okM, mk.length],
+  ["Jeder Barter-Deal liegt im erlaubten Band.", okB, allB.length],
+  ["Kein Rezept bringt beim Verkauf mehr als Zutaten plus Gebühr.", okR, E.recipes.length],
+  ["Zerlegen einer Tauschware gibt 40–60 % ihres Werts.", okD, E.dismantle.length],
+  ["Der mittlere Verkaufswert steigt in jeder Kategorie mit der Seltenheit.", Object.keys(E.categories).length - ro.length, Object.keys(E.categories).length],
+  ["Jede id in Rezepten, Deals, Sammlungen und Zerlegen gibt es im Katalog.", okRef, refs.length]
+].map(([t, a, b], k) => `<div class="rule"><span class="n">${k + 1}</span><p>${t}</p><span class="pill ${a === b ? "ok" : "no"}">${a} / ${b}</span></div>`).join("")}</div></div>
+<div class="block"><header><span class="eyebrow">Reihenfolge</span><h2>Phasen W1 bis W7</h2></header>
+<div class="tbl"><table><thead><tr><th>Phase</th><th>Inhalt</th></tr></thead><tbody>
+${[["W1 Fundament", "ItemTag, Kategorien Barter und Component, PriceRules, EconomyChecks, Preise der Wertsachen und Rüstung, kaputte Deals ersetzen"], ["W2 Tauschwaren", "Neue Items, Loot-Tabellen mit Tags je Container und Map, Boss-Trophäen"], ["W3 Werkbank", "Gebäude, 7 Komponenten, Rezepte, Zerlegen"], ["W4 Händler 2.0", "Vorlieben, Rang-Rabatt, Tagesgesuch, Bestand und Nachschub, neue Deals"], ["W5 Tauschbrett", "Brett, Fenster, Tageslimit"], ["W6 Karawane", "Besuchsplan, Pool, Kristall-Deckel"], ["W7 Sammlungen", "Wand am Ältestenplatz, Boni"]].map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join("")}
+</tbody></table></div></div>`;
+
+renderGrid(); selectItem(current); renderBarter(); calc(); renderSwap();
+const saved = store.get("dl-econ-tab"); const hash = (location.hash || "").slice(1);
+show(TABS.some(t => t[0] === hash) ? hash : TABS.some(t => t[0] === saved) ? saved : "ueberblick");
+})();
+</script>
