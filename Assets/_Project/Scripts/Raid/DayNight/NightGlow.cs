@@ -21,6 +21,7 @@ namespace Dustline.Raid
         // our copy -> the shared material it was made from
         readonly Dictionary<Material, Material> copies = new Dictionary<Material, Material>();
         readonly List<Renderer> renderers = new List<Renderer>();
+        bool pendingFirstRefresh;
 
         public static NightGlow Attach(GameObject target, NightGlowKind kind, Color tint)
         {
@@ -30,12 +31,25 @@ namespace Dustline.Raid
             glow.kind = kind;
             glow.tint = tint;
             glow.Refresh(DayNightCycle.CurrentDarkness);
+            glow.pendingFirstRefresh = true;
             return glow;
         }
 
-        void OnEnable() => DayNightCycle.DarknessChanged += Refresh;
+        void OnEnable()
+        {
+            DayNightCycle.DarknessChanged += Refresh;
+            pendingFirstRefresh = true;
+        }
 
         void OnDisable() => DayNightCycle.DarknessChanged -= Refresh;
+
+        void LateUpdate()
+        {
+            if (!pendingFirstRefresh)
+                return;
+            pendingFirstRefresh = false;
+            Refresh(DayNightCycle.CurrentDarkness);
+        }
 
         void OnDestroy()
         {
@@ -48,10 +62,11 @@ namespace Dustline.Raid
         {
             float strength = NightGlowStrength.For(kind, darkness);
             // collected every time: loot swaps its placeholder for a model, characters get baked, both after Attach
-            GetComponentsInChildren(renderers);
+            GetComponentsInChildren(true, renderers);
             foreach (Renderer r in renderers)
             {
-                if (!r.enabled || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer)
+                // skip special renderers always
+                if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer)
                     continue;
 
                 Material[] slots = r.sharedMaterials;
@@ -76,6 +91,10 @@ namespace Dustline.Raid
 
                         continue;
                     }
+
+                    // night: skip disabled or inactive renderers
+                    if (!r.enabled || !r.gameObject.activeInHierarchy)
+                        continue;
 
                     if (!ours)
                     {
