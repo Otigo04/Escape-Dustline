@@ -21,6 +21,7 @@ namespace Dustline.EditorTools
         const string ContainerFolder = "Assets/_Project/Prefabs/Containers";
         const string EnemyFolder = "Assets/_Project/Prefabs/Enemies";
         const string LevelRoot = "Suburbs Level";
+        const string DressingRoot = "Suburbs Dressing";
         const float EnemyHeight = 1.1f;
 
         // Valeria content that does not belong into the new scene
@@ -57,17 +58,8 @@ namespace Dustline.EditorTools
             SuburbsGeometry.BuildBoundary(level.transform);
             SuburbsGeometry.BuildBlockers(level.transform);
 
-            Material wall = SuburbsGeometry.Material("Greybox_Wall", new Color(0.62f, 0.6f, 0.56f));
-            foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings)
-            {
-                if (b.Enterable)
-                    SuburbsGeometry.BuildHollow(level.transform, b.Id, b.Center, b.LocalSize, b.Yaw, Height(b.Kind), DoorWidth(b.Kind));
-                else
-                    SuburbsGeometry.Slab(level.transform, b.Id, b.Center.x, b.Center.z, b.Footprint.width, b.Footprint.height, Height(b.Kind), wall);
-            }
-
-            foreach (SuburbsLayout.Plot p in SuburbsLayout.Plots)
-                SuburbsGeometry.BuildHollow(level.transform, p.Id, p.Center, p.HouseSize, p.Yaw, 3f, 2f);
+            PlaceBuildings(level.transform);
+            PlaceDressing(level.transform);
 
             PlaceStart(scene);
             PlaceExtractions(scene);
@@ -98,6 +90,46 @@ namespace Dustline.EditorTools
             if (loot != null)
                 foreach (Transform child in loot.transform.Cast<Transform>().ToArray())
                     Object.DestroyImmediate(child.gameObject);
+        }
+
+        // landmarks and houses from the kit, greybox walls where a model is still missing
+        static void PlaceBuildings(Transform level)
+        {
+            var root = new GameObject("Buildings").transform;
+            root.SetParent(level, false);
+            Material wall = SuburbsGeometry.Material("Greybox_Wall", new Color(0.62f, 0.6f, 0.56f));
+
+            foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings)
+            {
+                GameObject placed = SuburbsKitPlacer.TryPlace(SuburbsKit.LandmarkModel(b.Kind), b.Center, b.Yaw, root);
+                if (placed != null)
+                    placed.name = b.Id;
+                else if (b.Enterable)
+                    SuburbsGeometry.BuildHollow(root, b.Id, b.Center, b.LocalSize, b.Yaw, Height(b.Kind), DoorWidth(b.Kind));
+                else
+                    SuburbsGeometry.Slab(root, b.Id, b.Center.x, b.Center.z, b.Footprint.width, b.Footprint.height, Height(b.Kind), wall);
+            }
+
+            foreach (SuburbsLayout.Plot p in SuburbsLayout.Plots)
+            {
+                GameObject placed = SuburbsKitPlacer.TryPlace(SuburbsKit.HouseModel(p.House, p.Palette), p.Center, p.Yaw, root);
+                if (placed != null)
+                    placed.name = p.Id;
+                else
+                    SuburbsGeometry.BuildHollow(root, p.Id, p.Center, p.HouseSize, p.Yaw, 3f, 2f);
+            }
+
+            // the fountain on the square stands in the fountain blocker
+            SuburbsLayout.Blocker fountain = System.Array.Find(SuburbsLayout.Blockers, x => x.Id == "fountain");
+            SuburbsKitPlacer.TryPlace("Fountain", new Vector3(fountain.Area.center.x, 0f, fountain.Area.center.y), 0f, root);
+        }
+
+        static void PlaceDressing(Transform level)
+        {
+            var root = new GameObject(DressingRoot).transform;
+            root.SetParent(level, false);
+            foreach (PropSpot spot in SuburbsDressing.Generate())
+                SuburbsKitPlacer.PlaceProp(spot.Piece, spot.Position, spot.Yaw, root);
         }
 
         static float Height(BuildingKind kind)
