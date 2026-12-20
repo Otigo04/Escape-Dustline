@@ -11,7 +11,9 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Anzeige**: dünner Balken unten im Item und im getragenen Slot (grün/gelb/rot, "BROKEN"), in der einzeiligen Detailzeile "durability 38%". Die Detailbox behält ihre feste Höhe.
 - **Sicherer Container** (`Loot/SafeBox.cs`, `GameState.SafeBox`, `RaidManager.Safe`): eine Reihe, 4 Plätze + 1 je Locker-Level (`BuildingLevels.SafeSlots`, über `ApplyBuildingLevels` nach jedem Upgrade und beim Laden). Der Inhalt bleibt bei Tod und Extraktion und auch zwischen den Raids drin. Der Raid arbeitet auf einer Kopie, die erst beim Raid-Ende zurückgeschrieben wird. Nur Beute, keine Ausrüstung. Leiste unter dem Rucksack (Raid-Inventar, Kisten, Lager) mit Knopf "To safe"; der Rucksack zeigt dafür eine Reihe weniger, die Zellgröße bleibt.
 - Tests `GearWearTests` (13), `SafeBoxTests` (8), EditMode 489/489 grün. Lager-Fenster im Play Mode bei 2340 x 1080 angesehen (Balken, BROKEN, Safe-Leiste, Detailzeile, Zellgröße unverändert). **Nicht im Play Mode geprüft:** Repair-Reiter in der Schmiede, Safe-Leiste im echten Raid und im Kisten-Fenster, Antippen von "To safe".
-- Offen: Der Verkaufspreis sinkt nicht mit dem Verschleiß. Beute, die im Raid in den Safe gelegt wird, zählt nicht als `lootValue`/XP der Extraktion. Das Raid-Briefing warnt noch nicht vor kaputter Ausrüstung. Die Simulationswerte (`tools/economy/sim/config.js`, `fix.durability`) passten schon, nichts neu gerechnet.
+- Erledigt (Nachtrag): Ein Preis für alle Verkäufe in `GameState.SalePrice` (Ansehen-Bonus einmal, Verschleiß `price × (1 − 0,5 × wear)`, kaputt = halb); Händlerfenster zeigt den echten Preis plus Hinweis "+x % Renown, worn: -y %".
+- Erledigt: Raid-Briefing warnt (nicht blockierend) bei Ausrüstung unter 30 % oder kaputt (`GearWear.Warnings`); Beute im Raid-Safe zählt bei Extraktion für `lootValue`/XP (nur der Zuwachs, `SafeBox.Gained`), bei Tod nicht.
+- Nicht im Play Mode geprüft: Hinweiszeilen im Händler- und Raid-Fenster (nur EditMode-Tests).
 
 ## Stand 20.12., PC: Gebäude-Upgrades (T4/B5) und Ansehen (T8)
 
