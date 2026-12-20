@@ -14,6 +14,8 @@ namespace Dustline.UI
         const int StorageWarning = 12;
 
         RaidMap selected = RaidMaps.All[0];
+        // starts from the last pick of this session
+        RaidTime time = RaidTimeChoice.Current;
 
         public override string Title => "Raid";
         public override bool FullScreen => true;
@@ -98,14 +100,52 @@ namespace Dustline.UI
 
             detail.Add(Loadout());
 
+            detail.Add(TimeChoice());
+
             var equipment = Ctx.State.Equipment;
             bool armed = equipment.Weapon != null;
-            var go = UiKit.Btn(map.Available ? "Deploy" : "Coming soon", () => LoadingScreen.Load(map.Scene), "btn-primary", "btn-big");
+            var go = UiKit.Btn(map.Available ? "Deploy" : "Coming soon", () =>
+            {
+                RaidTimeChoice.Current = time;
+                LoadingScreen.Load(map.Scene);
+            }, "btn-primary", "btn-big");
             go.name = "deploy";
             go.SetEnabled(armed && map.Available);
             detail.Add(go);
             return detail;
         }
+
+        // Day or night for the raid that is about to start.
+        VisualElement TimeChoice()
+        {
+            var row = UiKit.Div("rs-time");
+            row.Add(UiKit.Text("TIME", "rs-fact-label"));
+
+            var hint = UiKit.Text(StartsAt(time), "rs-fact-value");
+            var group = UiKit.Div("segments");
+            RaidTime[] options = { RaidTime.Day, RaidTime.Night };
+            var buttons = new Button[options.Length];
+            for (int i = 0; i < options.Length; i++)
+            {
+                RaidTime option = options[i];
+                int index = i;
+                buttons[i] = UiKit.Btn(option.ToString(), () =>
+                {
+                    time = option;
+                    for (int k = 0; k < buttons.Length; k++)
+                        buttons[k].EnableInClassList("selected", k == index);
+                    hint.text = StartsAt(option);
+                }, "segment");
+                buttons[i].EnableInClassList("selected", option == time);
+                group.Add(buttons[i]);
+            }
+
+            row.Add(group);
+            row.Add(hint);
+            return row;
+        }
+
+        static string StartsAt(RaidTime option) => $"Starts {RaidTimeChoice.StartHourOf(option):00}:00";
 
         static VisualElement Fact(string label, string value)
         {

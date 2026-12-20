@@ -948,6 +948,10 @@
 .rs-title { font-size: 46px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 18px; }
 .rs-desc { font-size: 26px; color: rgb(212, 216, 230); white-space: normal; margin: 6px 0 10px 0; }
 .rs-facts { margin-bottom: 8px; }
+.rs-time { flex-direction: row; align-items: center; margin-bottom: 10px; }
+.rs-time .rs-fact-label { margin-right: 16px; }
+.rs-time .segments .segment:first-child { margin-left: 0; }
+.rs-time .rs-fact-value { margin-left: 18px; }
 .rs-fact { flex-direction: row; align-items: center; margin: 2px 0; }
 .rs-fact-label { font-size: 22px; -unity-font-style: bold; color: rgb(150, 158, 182); width: 150px; }
 .rs-fact-value { font-size: 26px; color: white; white-space: normal; flex-shrink: 1; }

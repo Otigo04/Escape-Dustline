@@ -84,7 +84,11 @@ namespace Dustline.Hub
             state = GameSession.Current;
             // a new survivor starts out on the road
             if (!state.TutorialDone)
+            {
+                // the tutorial raid is always by day, whatever was picked before
+                Dustline.Raid.RaidTimeChoice.Current = Dustline.Raid.RaidTime.Day;
                 Dustline.UI.LoadingScreen.Load(Core.SceneNames.Raid);
+            }
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             CreatePlayer();
