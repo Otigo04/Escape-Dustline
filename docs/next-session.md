@@ -3,6 +3,19 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
+## Stand 20.12., Mac: Tag-Nacht-Zyklus, Teil 2 (Licht und Hervorhebung)
+
+- Spec: `docs/superpowers/specs/2026-12-20-day-night-part2-light-design.md`, Plan: `docs/superpowers/plans/2026-12-20-day-night-part2-light.md`. EditMode-Tests 418/418.
+- **Taschenlampe** (`PlayerFlashlight`): Spotlicht am Spieler (12 m, 50°, Intensität 8, 15° nach unten), ohne Schatten, ohne Batterie. Knopf im Raid-HUD über dem Nachladen-Knopf (gedimmt = aus), am PC Taste F. Geht beim Raid-Start an, wenn es dunkel ist (`NightLights.On`, ab Darkness 0,5).
+- **Dunkelheit:** neues Feld `SkyState.Darkness` (Tag 0, Abend 0,2, Dämmerung 0,6, Morgengrauen 0,5, Nacht 1). `DayNightCycle.Darkness`/`LightsOn`/`CurrentDarkness` und das statische Event `DarknessChanged` (etwa einmal pro Spielminute; in OnEnable abonnieren, in OnDisable abmelden). Die Nacht ist deutlich dunkler (Mond 0,22, Ambient halbiert).
+- **Nachtleuchten** (`NightGlow`): Gegner (0,3), Container (0,3) und Beute (0,6, in Seltenheitsfarbe) leuchten nachts leicht in ihren eigenen Farben, über eigene Materialkopien mit Emission. Geteilte Materialien bleiben unberührt, tags gibt es keine Kopien. Hängt sich beim Raid-Start an alles in der Szene, an gespawnte Beute (`LootPickup`) und an später erscheinende Gegner (`RangedEnemy.Spawned`).
+- **Gegner-Sicht:** `RangedEnemy.DetectionScale` (Hook von fc) = `NightSight.Scale`: nachts mit Lampe × 1,5, ohne Lampe × 0,7, tags × 1. Gemessen: 13 / 19,5 / 9,1 m bei Grundwert 13.
+- **Laternen und Feuertonnen** in Suburbs (fc, `SuburbsLife`) gehen über `LightsOn` nachts an. Die Lichtkegel der Straßenlaternen sind zu schwach (Intensität 1,4), Hinweis an fc ist raus.
+- **Abnahme im Play Mode** (echter Ablauf, Valeria und Suburbs): Beute und Container ohne Lampe am Leuchten gut erkennbar. Gegner ohne Lampe grenzwertig (bis etwa 8 m über roten Schal oder Helm). Mit Lampe ist im Kegel alles klar. Um 13:00 leuchtet nichts. Keine Konsolenfehler.
+- **Risiko vor Geräte-Build:** `NightGlow` schaltet `_EMISSION` zur Laufzeit ein. URP kann diese Shader-Variante im Build weglassen, dann leuchtet auf dem Handy nichts. Prüfen, Gegenmittel steht im Plan (Material mit Emission unter `Resources/` oder Shader-Variant-Collection).
+- Nicht getestet: Verhaltenstest der Gegner-Reaktion mit und ohne Lampe (Gegner über 10 m sind außerhalb des Bildes), Tutorial-Raid, 2340 x 1080.
+- **Offen:** Teil 3 (stärkere Gegner, besserer Loot, XP-Aufschlag bei Nacht) braucht einen eigenen Spec.
+
 ## Stand 20.12., Mac: Tag-Nacht-Zyklus, Teil 1 (Zyklus und Optik)
 
 - Spec: `docs/superpowers/specs/2026-12-20-day-night-cycle-design.md`, Plan: `docs/superpowers/plans/2026-12-20-day-night-cycle.md`. Nicht gepusht. EditMode-Tests 351/351.
