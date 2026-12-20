@@ -202,6 +202,9 @@ namespace Dustline.UI
             if (weapon != null && rounds == 0 && weapon.AmmoType != AmmoType.None)
                 box.Add(UiKit.Text("No rounds packed for this weapon.", "row-warn"));
 
+            foreach (string line in Dustline.Profile.GearWear.Warnings(equipment))
+                box.Add(UiKit.Text(line, "row-warn"));
+
             // loot that finds no room at the end is only kept as far as the backpack goes
             GridInventory storage = Ctx.State.Storage;
             int free = storage.Capacity - storage.UsedCells;

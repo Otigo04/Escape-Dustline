@@ -27,6 +27,24 @@ namespace Dustline.Profile
         public const float SellLossAtBroken = 0.5f;
         public static float SellFactor(float wear) => 1f - SellLossAtBroken * Clamp(wear);
 
+        // The raid briefing warns below this durability (share left).
+        public const float WarnBelowDurability = 0.3f;
+
+        public static bool IsWornOut(float wear) => 1f - Clamp(wear) < WarnBelowDurability;
+
+        // One line per worn piece that is broken or below 30 % durability. Never blocks the raid.
+        public static System.Collections.Generic.List<string> Warnings(Equipment equipment)
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            if (equipment == null)
+                return lines;
+
+            foreach (var pair in equipment.All)
+                if (Wears(pair.Key) && pair.Value != null && IsWornOut(equipment.WearOf(pair.Key)))
+                    lines.Add($"Your {pair.Value.DisplayName} is worn out - repair at the Forge");
+            return lines;
+        }
+
         // Durability in whole percent, as shown to the player.
         public static int Percent(float wear) => Mathf.Clamp(Mathf.RoundToInt((1f - Clamp(wear)) * 100f), 0, 100);
 

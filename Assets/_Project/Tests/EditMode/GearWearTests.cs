@@ -273,5 +273,29 @@ namespace Dustline.Tests
             Assert.AreEqual(0.25f, saved.WearOf(EquipSlot.Weapon), 1e-4f);
             Assert.AreEqual(0.35f, saved.WearOf(EquipSlot.Body), 1e-4f);
         }
+
+        [Test]
+        public void Briefing_WarnsBelow30Percent_AndWhenBroken_NotBefore()
+        {
+            var gear = new Equipment();
+            var storage = new GridInventory(10, 6);
+            storage.Add(helmet, 1);
+            storage.Add(vest, 1);
+            storage.Add(rifle, 1);
+            gear.Equip(helmet, storage);
+            gear.Equip(vest, storage);
+            gear.Equip(rifle, storage);
+            Assert.AreEqual(0, GearWear.Warnings(gear).Count);
+
+            gear.SetWear(EquipSlot.Head, 0.69f);   // 31 % left
+            Assert.AreEqual(0, GearWear.Warnings(gear).Count);
+            gear.SetWear(EquipSlot.Head, 0.71f);   // 29 % left
+            gear.SetWear(EquipSlot.Weapon, 1f);    // broken
+            var lines = GearWear.Warnings(gear);
+            Assert.AreEqual(2, lines.Count);
+            StringAssert.Contains("wear_helmet is worn out", string.Join("|", lines));
+            StringAssert.Contains("repair at the Forge", lines[0]);
+            Assert.AreEqual(0, GearWear.Warnings(null).Count);
+        }
     }
 }
