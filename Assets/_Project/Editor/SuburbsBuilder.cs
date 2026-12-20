@@ -18,11 +18,9 @@ namespace Dustline.EditorTools
         const string SourceScene = "Assets/_Project/Scenes/Raid.unity";
         const string TargetScene = "Assets/_Project/Scenes/Raid_Suburbs.unity";
         const string NavMeshAsset = "Assets/_Project/Scenes/Raid_Suburbs_NavMesh.asset";
-        const string MaterialFolder = "Assets/_Project/Art/Materials";
         const string ContainerFolder = "Assets/_Project/Prefabs/Containers";
         const string EnemyFolder = "Assets/_Project/Prefabs/Enemies";
         const string LevelRoot = "Suburbs Level";
-        const float WallThickness = 0.3f;
         const float EnemyHeight = 1.1f;
 
         // Valeria content that does not belong into the new scene
@@ -55,22 +53,21 @@ namespace Dustline.EditorTools
 
             var level = new GameObject(LevelRoot);
             SceneManager.MoveGameObjectToScene(level, scene);
-            BuildGround(level.transform);
-            BuildBoundary(level.transform);
-            Material wall = Grey("Wall", new Color(0.62f, 0.6f, 0.56f));
+            SuburbsGeometry.BuildGround(level.transform);
+            SuburbsGeometry.BuildBoundary(level.transform);
+            SuburbsGeometry.BuildBlockers(level.transform);
+
+            Material wall = SuburbsGeometry.Material("Greybox_Wall", new Color(0.62f, 0.6f, 0.56f));
             foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings)
             {
                 if (b.Enterable)
-                    BuildHollow(level.transform, b.Id, b.Center, b.LocalSize, b.Yaw, Height(b.Kind), DoorWidth(b.Kind), wall);
+                    SuburbsGeometry.BuildHollow(level.transform, b.Id, b.Center, b.LocalSize, b.Yaw, Height(b.Kind), DoorWidth(b.Kind));
                 else
-                    BuildSolid(level.transform, b.Id, b.Footprint, Height(b.Kind), wall);
+                    SuburbsGeometry.Slab(level.transform, b.Id, b.Center.x, b.Center.z, b.Footprint.width, b.Footprint.height, Height(b.Kind), wall);
             }
 
             foreach (SuburbsLayout.Plot p in SuburbsLayout.Plots)
-                BuildHollow(level.transform, p.Id, p.Center, p.HouseSize, p.Yaw, 3f, 2f, wall);
-
-            foreach (SuburbsLayout.Blocker b in SuburbsLayout.Blockers)
-                BuildSolid(level.transform, b.Id, b.Area, b.Id == "pond" ? 0.8f : 2f, Grey("Blocker", new Color(0.35f, 0.45f, 0.55f)));
+                SuburbsGeometry.BuildHollow(level.transform, p.Id, p.Center, p.HouseSize, p.Yaw, 3f, 2f);
 
             PlaceStart(scene);
             PlaceExtractions(scene);
@@ -103,71 +100,6 @@ namespace Dustline.EditorTools
                     Object.DestroyImmediate(child.gameObject);
         }
 
-        // ----- geometry -----
-
-        static void BuildGround(Transform parent)
-        {
-            float size = SuburbsLayout.Half * 2f + 4f;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "Ground";
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(0f, -0.1f, 0f);
-            go.transform.localScale = new Vector3(size, 0.2f, size);
-            go.GetComponent<Renderer>().sharedMaterial = Grey("Ground", new Color(0.55f, 0.47f, 0.35f));
-            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
-        }
-
-        static void BuildBoundary(Transform parent)
-        {
-            float h = SuburbsLayout.Half, span = h * 2f + 2f;
-            var sides = new[] { ("N", 0f, h + 0.5f, span, 1f), ("S", 0f, -h - 0.5f, span, 1f), ("E", h + 0.5f, 0f, 1f, span), ("W", -h - 0.5f, 0f, 1f, span) };
-            foreach (var (name, x, z, sx, sz) in sides)
-            {
-                GameObject wall = Slab(parent, "Boundary_" + name, x, z, sx, sz, 4f, Grey("Wall", Color.grey));
-                wall.GetComponent<Renderer>().enabled = false;
-            }
-        }
-
-        static void BuildSolid(Transform parent, string name, Rect area, float height, Material material) =>
-            Slab(parent, name, area.center.x, area.center.y, area.width, area.height, height, material);
-
-        // four walls, the front one (local +z) with a door gap in the middle, no roof (the greybox is looked into from
-        // above). The walls hang under one object that carries the position and the turn.
-        static void BuildHollow(Transform parent, string id, Vector3 center, Vector2 size, float yaw, float h, float door, Material material)
-        {
-            var group = new GameObject(id).transform;
-            group.SetParent(parent, false);
-            group.SetPositionAndRotation(center, Quaternion.Euler(0f, yaw, 0f));
-            float t = WallThickness, hx = size.x * 0.5f, hz = size.y * 0.5f;
-
-            Slab(group, id + "_Back", 0f, -hz + t * 0.5f, size.x, t, h, material);
-            Slab(group, id + "_Left", -hx + t * 0.5f, 0f, t, size.y, h, material);
-            Slab(group, id + "_Right", hx - t * 0.5f, 0f, t, size.y, h, material);
-            float piece = (size.x - door) * 0.5f;
-            Slab(group, id + "_Front_a", -hx + piece * 0.5f, hz - t * 0.5f, piece, t, h, material);
-            Slab(group, id + "_Front_b", hx - piece * 0.5f, hz - t * 0.5f, piece, t, h, material);
-        }
-
-        static float DoorWidth(BuildingKind kind) =>
-            kind == BuildingKind.Supermarket || kind == BuildingKind.School || kind == BuildingKind.Gym || kind == BuildingKind.Barn ? 4f : 2f;
-
-        // a solid box that is never walkable, not even on its top, so no NavMesh islands form on roofs and walls
-        static GameObject Slab(Transform parent, string name, float cx, float cz, float sx, float sz, float height, Material material)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = name;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(cx, height * 0.5f, cz);
-            go.transform.localRotation = Quaternion.identity;
-            go.transform.localScale = new Vector3(sx, height, sz);
-            go.GetComponent<Renderer>().sharedMaterial = material;
-            var modifier = go.AddComponent<NavMeshModifier>();
-            modifier.overrideArea = true;
-            modifier.area = 1; // built-in "Not Walkable"
-            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
-            return go;
-        }
-
         static float Height(BuildingKind kind)
         {
             switch (kind)
@@ -185,18 +117,8 @@ namespace Dustline.EditorTools
             }
         }
 
-        static Material Grey(string name, Color color)
-        {
-            string path = $"{MaterialFolder}/Greybox_{name}.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null)
-                return material;
-
-            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            material.SetColor("_BaseColor", color);
-            AssetDatabase.CreateAsset(material, path);
-            return material;
-        }
+        static float DoorWidth(BuildingKind kind) =>
+            kind == BuildingKind.Supermarket || kind == BuildingKind.School || kind == BuildingKind.Gym || kind == BuildingKind.Barn ? 4f : 2f;
 
         // ----- content -----
 
