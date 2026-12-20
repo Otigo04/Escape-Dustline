@@ -10,11 +10,11 @@ using UnityEngine;
 
 namespace Dustline.EditorTools
 {
-    // Puts the guided first raid into Raid.unity: an object "Tutorial" with three crates (ruin and guard post) and one
+    // Puts the guided first raid into Raid_Tutorial.unity: an object "Tutorial" with three crates (ruin and guard post) and one
     // weak pistol raider. Run again after moving the ruin or the watchtower; the old object is replaced.
     public static class TutorialBuilder
     {
-        const string ScenePath = "Assets/_Project/Scenes/Raid.unity";
+        const string ScenePath = "Assets/_Project/Scenes/Raid_Tutorial.unity";
         const string EnemyPath = "Assets/_Project/ScriptableObjects/Enemies/Enemy_Tutorial.asset";
         const string WeaponPath = "Assets/_Project/ScriptableObjects/Weapons/Weapon_Tutorial.asset";
 
