@@ -58,11 +58,13 @@ namespace Dustline.EditorTools
             SuburbsGeometry.BuildBoundary(level.transform);
             SuburbsGeometry.BuildBlockers(level.transform);
 
+            SuburbsMeshMerge.Begin();
             PlaceBuildings(level.transform);
             Transform dressing = PlaceDressing(level.transform);
             SuburbsChunkMerger.Merge(dressing, level.transform);
             SuburbsGeometry.PlantForest(level.transform);
             AddLife(level);
+            SuburbsMeshMerge.End();
 
             PlaceStart(scene);
             PlaceExtractions(scene);
@@ -106,7 +108,10 @@ namespace Dustline.EditorTools
             {
                 GameObject placed = SuburbsKitPlacer.TryPlace(SuburbsKit.LandmarkModel(b.Kind), b.Center, b.Yaw, root);
                 if (placed != null)
+                {
                     placed.name = b.Id;
+                    SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(b.Center, b.Yaw, b.LocalSize));
+                }
                 else if (b.Enterable)
                     SuburbsGeometry.BuildHollow(root, b.Id, b.Center, b.LocalSize, b.Yaw, Height(b.Kind), DoorWidth(b.Kind));
                 else
@@ -117,14 +122,19 @@ namespace Dustline.EditorTools
             {
                 GameObject placed = SuburbsKitPlacer.TryPlace(SuburbsKit.HouseModel(p.House, p.Palette), p.Center, p.Yaw, root);
                 if (placed != null)
+                {
                     placed.name = p.Id;
+                    SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(p.Center, p.Yaw, p.HouseSize));
+                }
                 else
                     SuburbsGeometry.BuildHollow(root, p.Id, p.Center, p.HouseSize, p.Yaw, 3f, 2f);
             }
 
             // the fountain on the square stands in the fountain blocker
             SuburbsLayout.Blocker fountain = System.Array.Find(SuburbsLayout.Blockers, x => x.Id == "fountain");
-            SuburbsKitPlacer.TryPlace("Fountain", new Vector3(fountain.Area.center.x, 0f, fountain.Area.center.y), 0f, root);
+            GameObject well = SuburbsKitPlacer.TryPlace("Fountain", new Vector3(fountain.Area.center.x, 0f, fountain.Area.center.y), 0f, root);
+            if (well != null)
+                SuburbsMeshMerge.Merge(well, r => "Piece");
         }
 
         // smoke, lamps, laundry, leaves, crows, cats and dogs (SuburbsLife), with the animal models from the kit

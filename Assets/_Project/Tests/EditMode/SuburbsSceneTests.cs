@@ -66,7 +66,7 @@ namespace Dustline.Tests
                 {
                     Assert.AreEqual(1, r.sharedMaterials.Length, r.name);
                     string[] parts = r.name.Split(' ');
-                    Assert.IsTrue(seen.Add($"{parts[1]} {parts[2]} {r.sharedMaterial.name}"), "twice: " + r.name);
+                    Assert.IsTrue(seen.Add($"{parts[1]} {parts[2]} {r.sharedMaterial.name} {r.shadowCastingMode}"), "twice: " + r.name);
                 }
 
                 Assert.Greater(seen.Count, 20);
@@ -77,6 +77,23 @@ namespace Dustline.Tests
                     MeshRenderer[] own = piece.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled && !r.name.StartsWith("Anim_")).ToArray();
                     if (own.Length > 0)
                         Assert.Greater(own.Max(r => r.bounds.max.y), 2f, piece.name + " is low but was not merged");
+                }
+            });
+        }
+
+        [Test]
+        public void Greybox_EveryHouse_HasItsRoofAndWallSides_AsFewRenderers()
+        {
+            InScene(() =>
+            {
+                foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
+                {
+                    GameObject house = GameObject.Find("Buildings/" + plot.Id);
+                    Assert.IsNotNull(house, plot.Id);
+                    string[] names = house.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled).Select(r => r.name).ToArray();
+                    foreach (string part in new[] { "Deco_Roof", "Wall_Front", "Wall_Back", "Wall_Left", "Wall_Right" })
+                        CollectionAssert.Contains(names, part, plot.Id);
+                    Assert.LessOrEqual(names.Length, 6, plot.Id + ": " + string.Join(", ", names));
                 }
             });
         }

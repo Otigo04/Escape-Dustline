@@ -144,7 +144,7 @@ namespace Dustline.EditorTools
 
         const string ForestMeshAsset = "Assets/_Project/Art/Models/Suburbs/Generated/SuburbsForest.asset";
         const string ForestFloorPath = "Assets/_Project/Art/Materials/ForestFloor.mat";
-        const float ForestEnd = 104f, TreeSpacing = 2.1f, ForestChunk = 16f;
+        const float ForestEnd = 98f, TreeSpacing = 2.8f, ForestChunk = 16f;
 
         // A dense pine wood beyond the edge, merged per patch, without shadows. On the camera side (-x/-z) the trees stay
         // low next to the edge, so they never hide the player, as in Valeria.
