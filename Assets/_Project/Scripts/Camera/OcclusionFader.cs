@@ -53,6 +53,15 @@ namespace Dustline.CameraRig
             foreach (var pair in faded)
                 Restore(pair.Value);
             faded.Clear();
+            foreach (var pair in held)
+            {
+                if (pair.Value.Ghosts != null)
+                    Restore(pair.Value.Ghosts);
+                foreach (Renderer r in pair.Value.Hidden)
+                    if (r != null)
+                        r.enabled = true;
+            }
+            held.Clear();
         }
 
         void OnDestroy()
@@ -66,12 +75,123 @@ namespace Dustline.CameraRig
         // Roof pieces (and their gables) of the buildings: "Deco_Roof*" / "Deco_Gable*".
         static bool IsRoof(string n) => n.StartsWith("Deco_Roof") || n.StartsWith("Deco_Gable");
 
-        // The set piece a renderer belongs to: the child of a scene root it sits under ("Raid Props/Ruin").
+        // The set piece a renderer belongs to: the nearest FadeGroup above it, else the child of a scene root it sits
+        // under ("Raid Props/Ruin").
         static Transform GroupOf(Transform t)
         {
+            FadeGroup marked = t.GetComponentInParent<FadeGroup>();
+            if (marked != null)
+                return marked.transform;
             while (t.parent != null && t.parent.parent != null)
                 t = t.parent;
             return t;
+        }
+
+        // ----- held renderers (the cutaway of a building the player stands in) -----
+
+        sealed class Held
+        {
+            public Faded Ghosts;
+            public readonly List<Renderer> Hidden = new List<Renderer>();
+            public readonly HashSet<Renderer> Keep = new HashSet<Renderer>();
+            public bool Active = true;
+        }
+
+        readonly Dictionary<object, Held> held = new Dictionary<object, Held>();
+        readonly List<object> heldDone = new List<object>();
+
+        // While held: hidden renderers are switched off, ghosted ones fade like a blocker, kept ones never fade.
+        // The same owner can call again every frame; Release lets everything come back.
+        public void Hold(object owner, IEnumerable<Renderer> hidden, IEnumerable<Renderer> ghosted, IEnumerable<Renderer> keep)
+        {
+            if (held.TryGetValue(owner, out Held h) && h.Active)
+                return;
+            if (h != null)
+                Restore(h.Ghosts);
+
+            h = new Held();
+            var ghostList = new List<Renderer>();
+            foreach (Renderer r in ghosted)
+                if (r != null)
+                    ghostList.Add(r);
+            var hiddenList = new List<Renderer>(hidden);
+
+            // a group the normal fading already ghosted gives its renderers back first, so nothing is swapped twice
+            release.Clear();
+            foreach (var pair in faded)
+                if (pair.Value.renderers.Exists(r => ghostList.Contains(r) || hiddenList.Contains(r)))
+                    release.Add(pair.Key);
+            foreach (Transform group in release)
+            {
+                Restore(faded[group]);
+                faded.Remove(group);
+            }
+            if (ghostTemplate != null)
+                h.Ghosts = Ghost(ghostList);
+            foreach (Renderer r in hiddenList)
+            {
+                if (r == null)
+                    continue;
+                r.enabled = false;
+                h.Hidden.Add(r);
+            }
+
+            foreach (Renderer r in ghostList)
+                h.Keep.Add(r);
+            foreach (Renderer r in keep)
+                if (r != null)
+                    h.Keep.Add(r);
+            foreach (Renderer r in h.Hidden)
+                h.Keep.Add(r);
+            held[owner] = h;
+        }
+
+        public void Release(object owner)
+        {
+            if (!held.TryGetValue(owner, out Held h) || !h.Active)
+                return;
+            h.Active = false;
+            foreach (Renderer r in h.Hidden)
+                if (r != null)
+                    r.enabled = true;
+        }
+
+        // also while a released cutaway is still fading back, so the normal fading does not grab the same renderers
+        bool IsHeld(Renderer r)
+        {
+            foreach (var pair in held)
+                if (pair.Value.Keep.Contains(r))
+                    return true;
+            return false;
+        }
+
+        void UpdateHeld()
+        {
+            heldDone.Clear();
+            foreach (var pair in held)
+            {
+                Held h = pair.Value;
+                if (h.Ghosts == null)
+                {
+                    if (!h.Active)
+                        heldDone.Add(pair.Key);
+                    continue;
+                }
+
+                h.Ghosts.opacity = Mathf.MoveTowards(h.Ghosts.opacity, h.Active ? GhostOpacity : 1f, FadeSpeed * Time.unscaledDeltaTime);
+                if (!h.Active && h.Ghosts.opacity >= 1f)
+                {
+                    Restore(h.Ghosts);
+                    heldDone.Add(pair.Key);
+                }
+                else
+                {
+                    Apply(h.Ghosts);
+                }
+            }
+
+            foreach (object owner in heldDone)
+                held.Remove(owner);
         }
 
         void Refresh()
@@ -126,10 +246,13 @@ namespace Dustline.CameraRig
             Vector3 center = target.position + Vector3.up * 0.9f;
             float now = Time.time;
 
+            UpdateHeld();
+
             blocking.Clear();
             foreach (Renderer r in candidates)
             {
-                if (r != null && r.enabled && Blocks(r.bounds, center, toCamera, right))
+                // a building the player stands in is handled by its cutaway alone
+                if (r != null && r.enabled && Blocks(r.bounds, center, toCamera, right) && (held.Count == 0 || !IsHeld(r)))
                     blocking.Add(groupOf[r]);
             }
 

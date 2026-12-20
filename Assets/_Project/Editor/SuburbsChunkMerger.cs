@@ -61,7 +61,11 @@ namespace Dustline.EditorTools
             // what stayed single (the tall pieces) becomes one renderer per piece
             foreach (Transform piece in dressing.Cast<Transform>().ToArray())
                 if (piece.GetComponentsInChildren<MeshRenderer>().Any(r => r.enabled && !r.name.StartsWith("COL_")))
+                {
                     SuburbsMeshMerge.Merge(piece.gameObject, r => "Piece");
+                    // each tall piece fades on its own, not the whole dressing
+                    piece.gameObject.AddComponent<CameraRig.FadeGroup>();
+                }
 
             var root = new GameObject(ChunksRoot).transform;
             root.SetParent(level, false);

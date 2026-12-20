@@ -1,0 +1,97 @@
+using Dustline.CameraRig;
+using Dustline.Player;
+using UnityEngine;
+
+namespace Dustline.Raid
+{
+    // Opens a building while the player stands in it: the roof goes, the two walls on the camera side turn to ghosts,
+    // the far walls and the room stay solid. The fading itself is done by the camera's OcclusionFader.
+    // Set up by the suburbs builder with the building's footprint and its merged roof, wall and inside renderers.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public class BuildingCutaway : MonoBehaviour
+    {
+        const float Margin = 0.2f;
+
+        [SerializeField] Vector3 center;
+        [SerializeField] float yaw;
+        [SerializeField] Vector2 size;
+        [SerializeField] Renderer roof;
+        [SerializeField] Renderer front, back, left, right;
+        [SerializeField] Renderer inside;
+
+        static Transform player;
+        static OcclusionFader fader;
+        static Camera cam;
+        bool open;
+
+        public void Setup(Vector3 footprintCenter, float footprintYaw, Vector2 footprintSize, Renderer roofRenderer,
+            Renderer frontWall, Renderer backWall, Renderer leftWall, Renderer rightWall, Renderer room)
+        {
+            center = footprintCenter;
+            yaw = footprintYaw;
+            size = footprintSize;
+            roof = roofRenderer;
+            front = frontWall;
+            back = backWall;
+            left = leftWall;
+            right = rightWall;
+            inside = room;
+        }
+
+        public Renderer Roof => roof;
+
+        public Renderer Wall(WallSide side)
+        {
+            switch (side)
+            {
+                case WallSide.Front: return front;
+                case WallSide.Back: return back;
+                case WallSide.Left: return left;
+                default: return right;
+            }
+        }
+
+        void Update()
+        {
+            if (player == null)
+            {
+                PlayerController controller = FindAnyObjectByType<PlayerController>();
+                player = controller != null ? controller.transform : null;
+            }
+
+            if (cam == null || fader == null)
+            {
+                cam = Camera.main;
+                fader = cam != null ? cam.GetComponent<OcclusionFader>() : null;
+            }
+
+            if (player == null || fader == null)
+                return;
+
+            bool inNow = CutawayMath.Inside(center, yaw, size, player.position, Margin);
+            if (inNow == open)
+                return;
+
+            open = inNow;
+            if (!open)
+            {
+                fader.Release(this);
+                return;
+            }
+
+            var near = CutawayMath.NearSides(yaw, -cam.transform.forward);
+            var ghosted = new System.Collections.Generic.List<Renderer>();
+            var keep = new System.Collections.Generic.List<Renderer> { inside };
+            foreach (WallSide side in new[] { WallSide.Front, WallSide.Back, WallSide.Left, WallSide.Right })
+                (near.Contains(side) ? ghosted : keep).Add(Wall(side));
+            fader.Hold(this, new[] { roof }, ghosted, keep);
+        }
+
+        void OnDisable()
+        {
+            if (open && fader != null)
+                fader.Release(this);
+            open = false;
+        }
+    }
+}
