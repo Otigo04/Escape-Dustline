@@ -38,7 +38,7 @@ namespace Dustline.Raid
     }
 
     // What makes Tungelheim feel lived in although nobody lives there any more: smoke from a few chimneys, failing street
-    // lamps, fire barrels at the raider posts, laundry moving in the wind, leaves and dust blowing over the streets, crows
+    // lamps that come on at night, fire barrels at the raider posts, laundry moving in the wind, leaves and dust blowing over the streets, crows
     // that lift off when you come close, cats and dogs roaming about. No sounds, no collision, no effect on the fight.
     // Only what the camera sees gets updated.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -79,6 +79,8 @@ namespace Dustline.Raid
         readonly List<Walker> walkers = new List<Walker>();
         readonly List<Crow> crows = new List<Crow>();
         readonly List<Lamp> lamps = new List<Lamp>();
+        // street lamps and barrel fires light up once it is dark enough (Tag-Nacht part 2, NightLights)
+        bool lightsOn;
         readonly List<Transform> cloths = new List<Transform>();
         readonly List<Quaternion> clothRest = new List<Quaternion>();
         Material particleMaterial;
@@ -91,6 +93,7 @@ namespace Dustline.Raid
             if (particle != null)
                 particleMaterial = new Material(particle);
             cam = Camera.main;
+            lightsOn = NightLights.On(DayNightCycle.CurrentDarkness);
             PlayerController controller = FindAnyObjectByType<PlayerController>();
             player = controller != null ? controller.transform : null;
 
@@ -134,6 +137,12 @@ namespace Dustline.Raid
                 AmbientParticles.Create(transform, "Dust", new Vector3(0f, 1.6f, 0f), 60f, 7f, 0.12f, 0.09f,
                     new Color(1f, 0.9f, 0.65f, 0.45f), new Vector3(SuburbsLayout.Half * 2f, 2.5f, SuburbsLayout.Half * 2f), particleMaterial);
         }
+
+        void OnEnable() => DayNightCycle.DarknessChanged += OnDarkness;
+
+        void OnDisable() => DayNightCycle.DarknessChanged -= OnDarkness;
+
+        void OnDarkness(float darkness) => lightsOn = NightLights.On(darkness);
 
         void OnDestroy()
         {
@@ -200,7 +209,7 @@ namespace Dustline.Raid
 
             foreach (Lamp lamp in lamps)
             {
-                bool seen = Seen(lamp.Light.transform.position);
+                bool seen = lightsOn && Seen(lamp.Light.transform.position);
                 lamp.Light.enabled = seen;
                 if (seen)
                     lamp.Light.intensity = lamp.Base * LifeMath.Flicker(time, lamp.Seed);
