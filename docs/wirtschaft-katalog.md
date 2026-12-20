@@ -521,7 +521,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 ### Waffenmod · Optik (4)
 | Item | id | Seltenheit | Tags | Werte | Größe | Stapel | Verkauf | Kauf | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Red Dot | `red_dot` | Uncommon | Elektrik | Optik · Streuung −10 %, Reichweite +10 % | 1x1 | 1 | 25 | 100 | **neu** |
+| Red Dot | `scope_reddot` | Uncommon | Elektrik | Optik · Streuung −10 %, Reichweite +10 % | 1x1 | 1 | 25 | 100 | **neu** |
 | 2x Scope | `scope_2x` | Uncommon | – | Optik · Reichweite +20 %, Kamera weiter | 1x1 | 1 | 30 | 120 | **neu** |
 | 4x Scope | `scope_4x` | Rare | – | Optik · Reichweite +35 %, Kamera weiter | 1x1 | 1 | 85 | 340 | **neu** |
 | Thermal Scope | `scope_thermal` | Epic | Elektrik | Optik · Gegner leuchten nachts · Reichweite +25 % | 1x1 | 1 | 260 | – | **neu** |
@@ -554,7 +554,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 | Blueprint: Longshot .50 | `bp_longshot` | Legendary | Info | Schaltet Longshot .50 frei | 1x1 | 1 | 580 | – | **neu** |
 
 ## Werkbank und Schmieden
-Neues Gebäude Workbench (Vorschlag 100 Münzen, 5 Level). „Raus / rein“ = Verkaufswert des Ergebnisses gegen Zutaten plus Gebühr, raus ist nie größer.
+Neues Gebäude Workbench (entschieden; Vorschlag 100 Münzen, 5 Level). „Raus / rein“ = Verkaufswert des Ergebnisses gegen Zutaten plus Gebühr, raus ist nie größer.
 
 ### Workbench
 | Ergebnis | Level | Zutaten | Gebühr | Zeit | Bauplan | Raus / rein |
@@ -832,7 +832,7 @@ Erlaubt: Warenwert zwischen 1,1× Verkaufswert des Ergebnisses und 0,7× Münzpr
 Kommt nach jedem 4. Raid und bleibt 2 Raids (Raid 5–6, 9–10, 13–14 …). 4 Angebote aus dem Pool oben, Seed = Raid-Nummer. Kristalle höchstens 40 pro Woche.
 
 ## Sammlungen
-Am Ältestenplatz. Je ein Stück abgeben (wird verbraucht), Bonus bleibt. Nur über Funde, nie für Kristalle.
+Am Ältestenplatz. Je ein Stück abgeben (wird verbraucht). Der Bonus hält 10 Raids, danach lässt sich die Sammlung neu füllen. Nur über Funde, nie für Kristalle.
 | Sammlung | Abgeben | Bonus | Gebundener Wert |
 | --- | --- | --- | --- |
 | Old World | Silver Locket, Old Watch, Gold Ring, Old Whiskey, Gold Bar | +5 % Verkaufspreis bei allen Händlern | 1120 |
@@ -852,7 +852,7 @@ Am Ältestenplatz. Je ein Stück abgeben (wird verbraucht), Bonus bleibt. Nur ü
 | Valeria Village | 55 % | 27 % | 12 % | 5 % | 1 % | 0 % | 120–250 |
 | Tungelheim Suburbs | 45 % | 27 % | 16 % | 8 % | 4 % | 0 % | 300–650 |
 | Tungelheim Industrial Zone | 34 % | 26 % | 20 % | 13 % | 7 % | 0 % | 700–1500 |
-Unique nur vom Boss (Trophäe beim ersten Sieg sicher, danach 35 %; Boss-Waffen und -Rüstung 8 % je Sieg). Nachts Gewichte ab Rare × 1,3.
+Unique nur vom Boss (Trophäe beim ersten Sieg sicher, danach 25 %; Boss-Waffen, -Rüstung und Moonshine 5 % je Sieg). Nachts Gewichte ab Rare × 1,3.
 | Container | Bevorzugte Tags | Anteil Tauschwaren |
 | --- | --- | --- |
 | Supply Crate | Haushalt, Treibstoff | 40 % |
@@ -877,7 +877,7 @@ Was die neuen Items an Mechanik brauchen.
 | System | Stand | Für | Umsetzung |
 | --- | --- | --- | --- |
 | Effekte (Buffs über Zeit) | teilweise | Essen, Stims, Phoenix Shot, Rüstungs-Spezialwerte | Heilen gibt es, Effekte mit Dauer fehlen. Eine `StatusEffects`-Liste am Spieler deckt alles ab. |
-| Nahkampf | fehlt | 10 Nahkampfwaffen | GDD-Waffenklasse, noch nicht gebaut. Annahme: kein eigener Knopf, Schlag im Bogen automatisch, wenn ein Gegner in Reichweite ist (Bestätigung offen). |
+| Nahkampf | fehlt | 10 Nahkampfwaffen | GDD-Waffenklasse, noch nicht gebaut. Entschieden: kein eigener Knopf, der Schlag im Bogen kommt automatisch, wenn ein Gegner in Reichweite ist. |
 | Waffenmods | teilweise | 14 Mods in 5 Slots | Visier-Icons liegen bereit. Mods ändern Werte der WeaponDefinition beim Ausrüsten. |
 | Neue Munitionsarten | teilweise | Nails, Bolts, Shells, Flares, Fuel, .50 | AmmoType um 6 Werte erweitern, am Ende anhängen. |
 | Schlüssel und Schlösser | fehlt | 9 Schlüssel, Lockpick, Crowbar | Verschlossene Türen und Container mit Schloss-Stufe. Schlüssel zeigen ihre Nutzungen (z. B. 20/20) und verschwinden bei 0. Nutzungen nach Seltenheit: Common und Uncommon 20, Rare 15, Epic 10, Legendary 5, Lockpick 10. Stash-Karten bleiben einmalig. |
@@ -887,7 +887,7 @@ Was die neuen Items an Mechanik brauchen.
 | Feuer, Rauch, Blenden | teilweise | Molotov, Smoke, Flashbang, Flare, Dust Torch | Granaten-System ist da, braucht Flächeneffekte. |
 | Tarnung und Lärm an Rüstung | teilweise | Ghillie, Silent Soles, Shadow Stim | Haken `RangedEnemy.DetectionScale` ist da. |
 | Präfixe (beschlossen) | fehlt | alle Waffen und Rüstungen aus Raids | Präfix wird beim Fund gewürfelt und im Spielstand am Item gespeichert. |
-| Boss-Unikate | teilweise | 8 Unique-Items | Bosse und Leichen-Loot sind da, Unique-Drops fehlen. |
+| Boss-Unikate | teilweise | 8 Unique-Items | Bosse und Leichen-Loot sind da, Unique-Drops fehlen. Trophäe beim ersten Sieg sicher, danach 25 %; Boss-Waffen, -Rüstung und Moonshine 5 % je Sieg. |
 
 ### Präfixe
 Nur auf Waffen und Rüstung aus Raids. Chance: Common 0 %, Uncommon 15 %, Rare 25 %, Epic 40 %, Legendary 60 %.

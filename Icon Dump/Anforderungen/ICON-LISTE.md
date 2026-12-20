@@ -1,5 +1,7 @@
 # Icon-Liste für Escape Dustline (Stand 19.12.2026, spät)
 
+> Neue Wirtschafts-Items (180 Icons in Paketen): siehe `ICON-LISTE-WIRTSCHAFT.md` im selben Ordner.
+
 ## GELIEFERT UND EINGEBAUT (19.12.)
 
 Aus dem Dump von heute Nachmittag ist alles drin und benannt: `act_search`, `act_barter`, `ui_lock`, `act_sort`, `act_drop`, `act_pickup`, die fünf `cat_*` (Shop-Kacheln), die drei Händlerstände (`bld_*_dealer`), die vier Händler-Porträts (`Resources/Portraits`), die fünf Quest-Symbole, `ui_upgrade`, `ui_build_time`, `bld_builder_house`, `ui_level_pip_on/off`, sechs neue Rüstungsteile, neun Munitionsbilder (plain, AP, HP für Pistole, Gewehr und Energie) und vier Visiere (`scope_*`). Dateien ohne Namen im Dump (zum Beispiel `2451231.png`, `4123.png`, `Slice-12.png`) sind leer und wurden ignoriert.

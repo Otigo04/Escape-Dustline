@@ -100,7 +100,7 @@ Tauschwaren haben drei Zwecke: Verkaufen, Barter, Werkbank. Zigaretten sind die 
 | Warlord's Crown | `warlord_crown` | Unique | Trophäe | 2x2 | 1 | 1500 | – |
 | Foreman's Master Key | `foreman_key` | Unique | Trophäe | 1x1 | 1 | 1800 | – |
 
-Einzigartige Tauschwaren fallen nur beim Boss: beim ersten Sieg sicher, danach mit 35 %. Normale Händler kaufen sie nicht, nur die Karawane, die Sammlung „Trophy Hall“ und Top-Deals nehmen sie.
+Einzigartige Tauschwaren fallen nur beim Boss: beim ersten Sieg sicher, danach mit 25 % (Orhan: etwas seltener als zuerst vorgeschlagen). Normale Händler kaufen sie nicht, nur die Karawane, die Sammlung „Trophy Hall“ und Top-Deals nehmen sie.
 
 | Trophäe | Boss |
 | --- | --- |
@@ -145,7 +145,7 @@ Gold Bar (`gold_bar`, Legendary, Wertsache, Verkauf 650) kommt als neue Wertsach
 
 ## 6. Werkbank und Rezepte
 
-Neues Gebäude **Workbench** im Camp (Vorschlag: 100 Münzen, 5 Level wie die Schmieden). Sie macht Komponenten und einfache Medizin. Die Schmieden stellen ihre Rezepte nach und nach auf Komponenten um. Die Zeiten laufen über die bestehende Schmiede-Warteschlange.
+Neues Gebäude **Workbench** im Camp (entschieden von Orhan; Vorschlag: 100 Münzen, 5 Level wie die Schmieden). Sie macht Komponenten und einfache Medizin. Die Schmieden stellen ihre Rezepte nach und nach auf Komponenten um. Die Zeiten laufen über die bestehende Schmiede-Warteschlange.
 
 | Ergebnis | Station | Level | Zutaten | Münzen | Zeit | Wert raus / rein |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -322,9 +322,9 @@ Ein Wanderhändler kommt nach jedem 4. Raid (egal ob überlebt) und bleibt 2 Rai
 
 ## 12. Sammlungen
 
-Am Ältestenplatz gibt es eine Wand mit Sammlungen. Man gibt je ein Stück ab (es wird verbraucht) und bekommt einen dauerhaften Bonus. Das ist die große Senke für seltene Items und gibt Funden einen Wert über Münzen hinaus. Kein Quest: die Wand zeigt, was fehlt, mehr nicht.
+Am Ältestenplatz gibt es eine Wand mit Sammlungen. Man gibt je ein Stück ab (es wird verbraucht) und bekommt einen Bonus für 10 Raids. Danach lässt sich die Sammlung neu füllen (Orhan: Boni nur auf Zeit, sonst zu stark). Das ist die große Senke für seltene Items und gibt Funden einen Wert über Münzen hinaus. Kein Quest: die Wand zeigt, was fehlt, mehr nicht.
 
-| Sammlung | Abgeben (je 1, wird verbraucht) | Dauerhafter Bonus |
+| Sammlung | Abgeben (je 1, wird verbraucht) | Bonus (10 Raids) |
 | --- | --- | --- |
 | Old World | Silver Locket, Old Watch, Gold Ring, Old Whiskey, Gold Bar | +5 % Verkaufspreis bei allen Händlern |
 | Electrician's Box | Copper Wire, Battery Pack, Circuit Board, Car Battery, Military Radio, Fusion Cell | Werkbank und Schmieden 15 % schneller |
@@ -409,18 +409,18 @@ Icons: 40 neue Item-Icons nach dem Vorspann in `inhalt-und-gemini-liste.md`. Bis
 | W4 Händler 2.0 | Vorlieben, Rang-Rabatt, Tagesgesuch, Bestand und Nachschub, neue Deals | EditMode: Preise mit fester Uhrzeit, Nachschub |
 | W5 Tauschbrett | Brett, Fenster, Tageslimit | EditMode: Tags, Gebühr, Limit |
 | W6 Karawane | Besuchsplan, Pool, Fenster, Kristall-Deckel | EditMode: Plan, Seed |
-| W7 Sammlungen | Wand am Ältestenplatz, Boni | EditMode: Boni wirken, Items verbraucht |
+| W7 Sammlungen | Wand am Ältestenplatz, Boni für 10 Raids, neu füllen | EditMode: Boni wirken und laufen ab, Items verbraucht |
 
-W1 zuerst: es repariert die Geldschleifen, die heute schon im Spiel sind.
+**W1 ist umgesetzt** (2026-12-20, Commits `1b3b8ce` und `e6cfda8`): `ItemTag`, Kategorien `Barter` und `Component`, `PriceRules` mit `Baseline`, `EconomyChecks`, Menü `Dustline > Apply Economy Baseline` (die drei Builder rufen es am Ende auf), neue Preise für Wertsachen und Rüstung, die 9 kaputten Deals ersetzt. Weil die neuen Tauschwaren erst mit W2 kommen, bezahlen die Ersatz-Deals vorerst mit vorhandenen Items (mehr Rohstoffe, Uhren, Ringe). Die Deals aus Abschnitt 9.2 kommen mit W2 bis W4. 13 neue EditMode-Tests, alle 436 grün.
 
-## 18. Annahmen und offene Fragen für Orhan
+## 18. Entscheidungen (Orhan, 2026-12-20)
 
-- Werkbank als **neues Gebäude** (Vorschlag) oder als Teil der Weapon Forge?
-- Rüstung billiger machen (Aufschlag 4× statt bis 9×)? Wenn der hohe Preis Absicht war, um Craften zu fördern, bleibt er, und die Barter-Grenzen werden angepasst.
-- Wertsachen neu: Silver Locket 40, Old Watch 110, Gold Ring 260. Das ändert die Einnahmen in Valeria leicht nach unten (Locket) und weiter oben nach oben.
-- Karawane alle 4 Raids und 40 Kristalle pro Woche: passt das zur Premium-Planung?
-- Sammlungs-Boni wirken aufs Spiel (Heilung +10 %, Locker +1). Laut GDD nie Pay-to-Win: die Boni gibt es nur über Funde, nie für Kristalle. Einverstanden?
-- Trophäen 35 % ab dem zweiten Boss-Sieg, oder seltener?
+- Werkbank: eigenes Gebäude.
+- Rüstung und Rucksäcke: Aufschlag 4× (in W1 umgesetzt).
+- Wertsachen: Silver Locket 40, Old Watch 110, Gold Ring 260 (in W1 umgesetzt).
+- Karawane alle 4 Raids, höchstens 40 Kristalle pro Woche: passt.
+- Sammlungs-Boni: ja, aber nur auf Zeit (10 Raids, Wert von Claude), danach neu füllen.
+- Boss-Drops etwas seltener: Trophäe nach dem ersten Sieg 25 % statt 35 %, Boss-Unikate 5 % statt 8 % (Werte von Claude).
 
 ## 19. Erweiterung: mehr Items und mehr Arten (2026-12-20, zweiter Auftrag)
 
@@ -456,12 +456,12 @@ Dazu: 68 Rezepte, 38 Barter-Deals, 8 Zerlegen-Zeilen, 4 Sammlungen, 8 Container-
 | W10 Mods und Munition | Slots Optik, Mündung, Magazin, Licht, Schaft; `AmmoType` um 6 Werte am Ende erweitern | Visier-Icons da |
 | W11 Schlösser, Karten, Baupläne | Schloss-Stufen an Türen und Containern, Schlüssel mit Nutzungen, Stash für den nächsten Raid, gelernte Rezepte im Spielstand | fehlt |
 | W12 Wurfzeug und Fallen | Flächeneffekte (Feuer, Rauch, Blenden), abgelegte Fallen mit Auslöser, Noise Maker über `NoiseBus` | Granaten und NoiseBus da |
-| W13 Präfixe und Boss-Unikate | Präfix beim Fund würfeln und am Item speichern, Unique-Drops (8 %) | fehlt |
+| W13 Präfixe und Boss-Unikate | Präfix beim Fund würfeln und am Item speichern, Unique-Drops (5 %) | fehlt |
 
 Icons: insgesamt 184 neue Item-Icons. Vorschlag: zuerst ein Platzhalter-Icon je Art und Tag, echte Icons in Paketen nach Phase.
 
 ### Entscheidungen (Orhan, 2026-12-20)
 
 - Präfixe kommen ins Spiel (Phase W13).
-- Schlüssel verschwinden, wenn ihre Nutzungen aufgebraucht sind. Sie haben aber viele Nutzungen und zeigen sie an (z. B. 20/20). Vorschlag für die Werte: Common und Uncommon 20, Rare 15, Epic 10, Legendary 5, Lockpick Set 10. Stash-Karten bleiben einmalig. Die Sammlung „Locksmith's Board“ gibt deshalb +5 Nutzungen für neue Schlüssel statt +1.
-- Nahkampf: Orhan hat die Frage „eigener Knopf oder automatisch bei Nähe“ mit „nein“ beantwortet. Annahme von Claude: kein eigener Knopf, der Schlag kommt automatisch, wenn ein Gegner in Reichweite ist. Bestätigung offen.
+- Schlüssel verschwinden, wenn ihre Nutzungen aufgebraucht sind. Sie haben aber viele Nutzungen und zeigen sie an (z. B. 20/20). Werte (bestätigt): Common und Uncommon 20, Rare 15, Epic 10, Legendary 5, Lockpick Set 10. Stash-Karten bleiben einmalig. Die Sammlung „Locksmith's Board“ gibt deshalb +5 Nutzungen für neue Schlüssel statt +1.
+- Nahkampf: kein eigener Knopf, der Schlag kommt automatisch, wenn ein Gegner in Reichweite ist (bestätigt).
