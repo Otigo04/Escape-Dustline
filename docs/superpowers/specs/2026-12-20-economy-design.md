@@ -421,3 +421,43 @@ W1 zuerst: es repariert die Geldschleifen, die heute schon im Spiel sind.
 - Karawane alle 4 Raids und 40 Kristalle pro Woche: passt das zur Premium-Planung?
 - Sammlungs-Boni wirken aufs Spiel (Heilung +10 %, Locker +1). Laut GDD nie Pay-to-Win: die Boni gibt es nur über Funde, nie für Kristalle. Einverstanden?
 - Trophäen 35 % ab dem zweiten Boss-Sieg, oder seltener?
+
+## 19. Erweiterung: mehr Items und mehr Arten (2026-12-20, zweiter Auftrag)
+
+Auftrag von Orhan: deutlich mehr Items und mehr Vielfalt, damit es ein fertiges Spiel werden kann. Der vollständige Katalog mit allen 231 Items, Rezepten und Deals steht in `docs/wirtschaft-katalog.md` (Export des Artifacts). Die Abschnitte oben beschreiben die erste Welle, die Regeln gelten für alles.
+
+Neu dazu (alle Invarianten aus Abschnitt 15 weiter erfüllt):
+
+| Art | Anzahl neu | Beispiele |
+| --- | --- | --- |
+| Essen und Getränke | 5 | Bottled Water, Field Ration, Rush Soda |
+| Medizin und Stims (Effekte mit Dauer) | 10 | Trauma Kit, Combat Stim, Shadow Stim, Phoenix Shot |
+| Granaten, Fallen, Lärm | 9 | Noise Maker, Molotov, Flashbang, Bear Trap, Tripwire Mine |
+| Nahkampf (GDD-Klasse) | 9 | Crowbar (öffnet Holzkisten), Fire Axe, Shock Baton, The Ripper |
+| Schusswaffen | 9 | Nail Gun, Scrap Crossbow (lautlos), Pump Shotgun, Longshot .50 |
+| Rüstung und Rucksäcke | 16 | Ghillie Poncho (Tarnung), Silent Soles, Night Ops Helmet, Mule Frame |
+| Waffenmods in 5 Slots | 14 | Red Dot, 4x Scope, Suppressor, Drum Mag, Thermal Scope |
+| Schlüssel, Lockpick, Stash-Karten | 12 | Pharmacy Key, Smelter Vault Keycard, Stash Map: Suburbs |
+| Baupläne | 9 | Blueprint: Suppressor, Blueprint: Longshot .50 |
+| Munition | 7 | Nails, Bolts, Buckshot, Slugs, Flares, Torch Fuel, .50 |
+| Wertsachen und Sammlerstücke | 9 | Old Painting (3×2), Jeweled Egg, Tin Robot Toy |
+| Tauschwaren | 27 | Saltpeter, Hand Drill, Encrypted Phone, Defibrillator |
+| Komponenten | 3 | Optic Lens, Charge Coil, Composite Plate |
+| Boss-Unikate | 5 | Warlord's Cleaver, Warlord's Moonshine, Captain's Burst Rifle, Foreman's Rivet Cannon, Foreman's Welding Mask |
+
+Dazu: 68 Rezepte, 38 Barter-Deals, 8 Zerlegen-Zeilen, 4 Sammlungen, 8 Container-Arten (Safe, Apothekenregal, Kühlschrank, Werkzeugwand, Kasse, Jacke, Militärkiste, Serverschrank) und 8 Präfixe für Waffen und Rüstung aus Raids.
+
+### Neue Systeme und weitere Phasen
+
+| Phase | System | Stand heute |
+| --- | --- | --- |
+| W8 Effekte | `StatusEffects` am Spieler: Heilung über Zeit, Tempo, Schaden, Schutz, Lärm, Erkennung, Nachtsicht, Suchtempo | Heilen da, Dauer-Effekte fehlen |
+| W9 Nahkampf | Schlag im Bogen vor dem Spieler, gleicher rechter Stick | fehlt |
+| W10 Mods und Munition | Slots Optik, Mündung, Magazin, Licht, Schaft; `AmmoType` um 6 Werte am Ende erweitern | Visier-Icons da |
+| W11 Schlösser, Karten, Baupläne | Schloss-Stufen an Türen und Containern, Schlüssel mit Nutzungen, Stash für den nächsten Raid, gelernte Rezepte im Spielstand | fehlt |
+| W12 Wurfzeug und Fallen | Flächeneffekte (Feuer, Rauch, Blenden), abgelegte Fallen mit Auslöser, Noise Maker über `NoiseBus` | Granaten und NoiseBus da |
+| W13 Präfixe und Boss-Unikate | Präfix beim Fund würfeln und am Item speichern, Unique-Drops (8 %) | fehlt |
+
+Icons: insgesamt 184 neue Item-Icons. Vorschlag: zuerst ein Platzhalter-Icon je Art und Tag, echte Icons in Paketen nach Phase.
+
+Weitere offene Fragen: Präfixe ja oder nein (mehr Vielfalt, mehr UI-Aufwand)? Nahkampf mit eigenem Knopf oder automatisch bei Nähe? Sollen Schlüssel nach den Nutzungen verschwinden (Vorschlag ja)?
