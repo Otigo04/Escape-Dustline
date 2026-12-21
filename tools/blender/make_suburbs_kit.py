@@ -182,7 +182,14 @@ def rug(root, x, z, w, d, hex_value):
     ubox("Deco_Rug", (w, 0.02, d), (x, 0.11, z), M("rug_" + hex_value.lstrip("#"), hex_value), root, bevel=0)
 
 
+# KIT_EXPORT=False in den Exec-Globals (oder Umgebung DUSTLINE_KIT_EXPORT=0): alles bauen, aber keine FBX schreiben
+KIT_EXPORT = bool(globals().get("KIT_EXPORT", os.environ.get("DUSTLINE_KIT_EXPORT", "1") != "0"))
+
+
 def export(root):
+    if not KIT_EXPORT:
+        print("export off:", root.name)
+        return
     lp.export_fbx(os.path.join(OUT, root.name + ".fbx"), [root])
     print("exported", root.name)
 
@@ -572,6 +579,33 @@ def build_all():
     lp.reset()
 
 
-# exec() in Blender baut alles; als Modul importiert (make_suburbs_props.py) nur die Hilfsfunktionen
+def _use_kit2_houses():
+    """kit2/houses.py baut alle Hausarten (auch die neuen) über house(kind, p); seine PROPS-Schlüssel heißen
+    House_<kind>_<p> und treffen keine Funktion hier, darum wird house() von Hand ersetzt und HOUSES erweitert."""
+    try:
+        import kit2.houses as kh
+    except ImportError:
+        return
+    importlib.reload(kh)
+
+    def house_kit2(kind, palette_index):
+        lp.reset()
+        export(kh._checked(kind, palette_index))
+    globals()["house"] = house_kit2
+    HOUSES.clear()
+    HOUSES.update({k: v for k, v in kh.KINDS.items()})
+
+
+# exec() in Blender baut alles; als Modul importiert (make_suburbs_props.py, kit2/houses.py, kit2/buildings.py) nur
+# die Hilfsfunktionen. Der kit2-Haken läuft nur hier, sonst importierten sich Familie und Skript gegenseitig.
 if globals().get("RUN_ALL", __name__ == "__main__"):
+    # kit2: neue Bauten aus tools/blender/kit2/<familie>.py ersetzen gleichnamige Funktionen (Landmarken aus
+    # buildings.py); KIT2_OVERRIDES=False in den Exec-Globals baut das alte Kit
+    if globals().get("KIT2_OVERRIDES", True):
+        # erst das Modul laden (die Familien importieren es): sein reload(lp) setzt lp.PRE_EXPORT sonst zurück
+        import make_suburbs_kit  # noqa: E402,F401
+        import kit2.overrides  # noqa: E402
+        importlib.reload(kit2.overrides)
+        kit2.overrides.apply(globals())
+        _use_kit2_houses()
     build_all()
