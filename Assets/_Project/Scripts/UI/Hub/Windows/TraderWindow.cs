@@ -57,6 +57,8 @@ namespace Dustline.UI
             }
 
             head.Add(UiKit.Div("spacer"));
+            if (mode == Mode.Buy)
+                head.Add(RestockClock());
             var money = UiKit.Div("shop-money");
             money.Add(UiKit.Icon(UiKit.UiIcon("ui_coin"), "price-icon"));
             money.Add(UiKit.Text(Ctx.State.Wallet.Coins.ToString(), "price-value"));
@@ -77,7 +79,38 @@ namespace Dustline.UI
 
             int level = Ctx.State.Trader(stock.Id).level;
             body.Add(CreatePost(level));
-            view.BuildBuy(body, Ctx, stock, level);
+            view.BuildBuy(body, Ctx, stock, level, News(level));
+        }
+
+        // Counts down to the moment the shelves are full again, then shows them.
+        VisualElement RestockClock()
+        {
+            var clock = UiKit.Text("Restock in " + TraderRestock.Countdown(stock.Id), "trade-restock");
+            clock.name = "trade-restock";
+            long before = TraderRestock.SecondsLeft(stock.Id);
+            clock.schedule.Execute(() =>
+            {
+                long left = TraderRestock.SecondsLeft(stock.Id);
+                clock.text = "Restock in " + TraderRestock.Countdown(stock.Id);
+                bool full = left > before;
+                before = left;
+                if (full)
+                    Ctx.Host.Rebuild();
+            }).Every(1000);
+            return clock;
+        }
+
+        // What the trader says about the next level, in the side panel while nothing is picked.
+        VisualElement News(int level)
+        {
+            TraderRank next = TraderService.Next(Ctx.State, stock);
+            if (next == null || string.IsNullOrEmpty(next.story))
+                return null;
+
+            var news = UiKit.Div("trade-news");
+            news.Add(UiKit.Text(string.IsNullOrEmpty(next.title) ? $"Level {level + 1}" : next.title, "trade-title"));
+            news.Add(UiKit.Text("\"" + next.story + "\"", "post-story"));
+            return news;
         }
 
         // Level of the post and the list of what the next one asks for.
@@ -100,8 +133,6 @@ namespace Dustline.UI
             var jobs = UiKit.Div("post-jobs");
             string title = string.IsNullOrEmpty(next.title) ? $"Level {level + 1}" : $"Level {level + 1}: {next.title}";
             jobs.Add(UiKit.Text(title, "post-title"));
-            if (!string.IsNullOrEmpty(next.story))
-                jobs.Add(UiKit.Text("\"" + next.story + "\"", "post-story"));
             var needs = UiKit.Div("post-needs");
             int minLevel = TraderService.RequiredLevel(Ctx.State, stock);
             if (minLevel > 1)

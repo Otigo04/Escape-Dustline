@@ -81,6 +81,10 @@ namespace Dustline.Trading
         public int baseGrenades;
         public int baseLootValue;
 
+        // the restock the shelves were last filled at, and what was bought since (TraderRestock)
+        public long restock;
+        public System.Collections.Generic.List<SoldDeal> sold = new System.Collections.Generic.List<SoldDeal>();
+
         public void CountFrom(Profile.PlayerStats stats)
         {
             baseExtractions = stats.extractions;

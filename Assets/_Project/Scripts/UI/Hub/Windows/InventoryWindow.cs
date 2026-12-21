@@ -570,13 +570,17 @@ namespace Dustline.UI
             box.EnableInClassList("selected", entry == selected);
 
             var icon = UiKit.ItemIcon(entry.Item, "gv-icon");
-            // the icon keeps its shape and is turned with the item
-            float w = entry.Item.Width * cell - 14, h = entry.Item.Height * cell - 14;
-            float side = Mathf.Max(w, h);
+            // the icon keeps its shape and is turned with the item; what is painted fits the cells, frame included
+            Rect art = UiKit.ArtRect(entry.Item.Icon);
+            float w = entry.Item.Width * cell - 20, h = entry.Item.Height * cell - 20;
+            float side = Mathf.Min(Mathf.Max(w, h) + 6, Mathf.Min(w / art.width, h / art.height));
+            Vector2 off = (art.center - new Vector2(0.5f, 0.5f)) * side;
+            if (entry.Rotated)
+                off = new Vector2(-off.y, off.x);
             icon.style.width = side;
             icon.style.height = side;
-            icon.style.left = (entry.Width * cell - side) * 0.5f - 3;
-            icon.style.top = (entry.Height * cell - side) * 0.5f - 3;
+            icon.style.left = (entry.Width * cell - side) * 0.5f - 3 - off.x;
+            icon.style.top = (entry.Height * cell - side) * 0.5f - 3 - off.y;
             if (entry.Rotated)
                 icon.style.rotate = new Rotate(90f);
             box.Add(icon);

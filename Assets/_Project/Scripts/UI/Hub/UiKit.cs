@@ -103,6 +103,31 @@ namespace Dustline.UI
             return e;
         }
 
+        static readonly System.Collections.Generic.Dictionary<Sprite, Rect> artRects = new System.Collections.Generic.Dictionary<Sprite, Rect>();
+
+        // The part of a sprite that is really painted, 0 to 1 from the top left, taken from its outline mesh.
+        public static Rect ArtRect(Sprite sprite)
+        {
+            if (sprite == null)
+                return new Rect(0f, 0f, 1f, 1f);
+            if (artRects.TryGetValue(sprite, out Rect known))
+                return known;
+
+            Bounds all = sprite.bounds;
+            Vector2 min = all.max, max = all.min;
+            foreach (Vector2 v in sprite.vertices)
+            {
+                min = Vector2.Min(min, v);
+                max = Vector2.Max(max, v);
+            }
+
+            var art = max.x > min.x && max.y > min.y
+                ? new Rect((min.x - all.min.x) / all.size.x, (all.max.y - max.y) / all.size.y, (max.x - min.x) / all.size.x, (max.y - min.y) / all.size.y)
+                : new Rect(0f, 0f, 1f, 1f);
+            artRects[sprite] = art;
+            return art;
+        }
+
         // The painted frame of an item's rarity behind a card or slot.
         public static void Frame(VisualElement e, Rarity rarity)
         {

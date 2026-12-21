@@ -21,7 +21,7 @@ namespace Dustline.UI
 
         // ----- Buying -----
 
-        public void BuildBuy(VisualElement body, HubContext ctx, TraderStock stock, int level)
+        public void BuildBuy(VisualElement body, HubContext ctx, TraderStock stock, int level, VisualElement news = null)
         {
             List<TradeOffer> offers = stock.Offers();
             offers.Sort((a, b) => a.RequiredLevel != b.RequiredLevel ? a.RequiredLevel.CompareTo(b.RequiredLevel) : a.Coins.CompareTo(b.Coins));
@@ -29,7 +29,8 @@ namespace Dustline.UI
                 selectedOffer = -1;
 
             var root = UiKit.Div("trade");
-            var list = TileList("trade-buy-" + stock.Id);
+            PageFit.Fill(body, root, 290f);
+            var list = TileList("trade-buy-" + stock.Id, out VisualElement tiles);
             for (int i = 0; i < offers.Count; i++)
             {
                 int index = i;
@@ -53,23 +54,31 @@ namespace Dustline.UI
                 }
 
                 tile.Add(locked ? UiKit.Text("Level " + offer.RequiredLevel, "trade-lock") : CostLine(ctx, offer, 1));
+                if (!locked && offer.Limit > 0)
+                {
+                    int left = TraderRestock.Left(ctx.State, offer, level);
+                    tile.EnableInClassList("sold-out", left == 0);
+                    tile.Add(UiKit.Text(left == 0 ? "Sold out" : $"{left} left", "trade-stock"));
+                }
                 tile.RegisterCallback<ClickEvent>(e =>
                 {
                     selectedOffer = index;
                     quantity = 1;
                     ctx.Host.Rebuild();
                 });
-                list.Add(tile);
+                tiles.Add(tile);
             }
 
             if (offers.Count == 0)
-                list.Add(WindowParts.Hint("Nothing for sale yet."));
+                tiles.Add(WindowParts.Hint("Nothing for sale yet."));
 
             root.Add(list);
 
             var side = UiKit.Div("trade-side");
             if (selectedOffer < 0)
             {
+                if (news != null)
+                    side.Add(news);
                 side.Add(UiKit.Text("Pick something to buy. What you buy goes straight into your storage.", "gv-hint"));
             }
             else
@@ -79,10 +88,14 @@ namespace Dustline.UI
                 int max = TradeService.MaxDeals(ctx.State, offer, level);
                 quantity = Mathf.Clamp(quantity, 1, Mathf.Max(1, max));
                 Details(side, offer.Item, ctx.State.Storage.CountOf(offer.Item));
-                side.Add(UiKit.Text(offer.IsBarter ? "You hand over" : "Price", "trade-label"));
+                if (offer.IsBarter)
+                    side.Add(UiKit.Text("You hand over", "trade-label"));
                 side.Add(CostLine(ctx, offer, quantity));
                 if (offer.Count > 1)
                     side.Add(UiKit.Text($"{offer.Count * quantity} pieces", "trade-label"));
+                int limit = TraderRestock.LimitOf(offer, level);
+                if (!locked && limit > 0)
+                    side.Add(UiKit.Text($"In stock: {TraderRestock.Left(ctx.State, offer, level)} of {limit}", "trade-label"));
                 side.Add(Stepper(ctx, max));
 
                 string label = locked ? "Locked" : max <= 0 ? Reason(ctx, offer, level) : "Buy";
@@ -106,8 +119,8 @@ namespace Dustline.UI
 
         static string Reason(HubContext ctx, TradeOffer offer, int level)
         {
-            TradeResult why = TradeService.BuyOffer(ctx.State, offer, 1, level);
-            return why == TradeResult.NotEnoughCoins ? "Not enough coins" : why == TradeResult.NotEnoughItems ? "Goods missing" : why == TradeResult.StorageFull ? "Storage full" : "Buy";
+            TradeResult why = TradeService.Check(ctx.State, offer, 1, level);
+            return why == TradeResult.SoldOut ? "Sold out" : why == TradeResult.NotEnoughCoins ? "Not enough coins" : why == TradeResult.NotEnoughItems ? "Goods missing" : why == TradeResult.StorageFull ? "Storage full" : "Buy";
         }
 
         // The price of the deals: coins and the goods that are handed over, red where something is missing.
@@ -158,7 +171,8 @@ namespace Dustline.UI
                 selectedSale = null;
 
             var root = UiKit.Div("trade");
-            var list = TileList("trade-sell-" + dealer.BuildingId);
+            PageFit.Fill(body, root, 128f);
+            var list = TileList("trade-sell-" + dealer.BuildingId, out VisualElement tiles);
             foreach (ItemDefinition item in order)
             {
                 ItemDefinition picked = item;
@@ -171,11 +185,11 @@ namespace Dustline.UI
                     quantity = 1;
                     ctx.Host.Rebuild();
                 });
-                list.Add(tile);
+                tiles.Add(tile);
             }
 
             if (order.Count == 0)
-                list.Add(WindowParts.Hint($"Nothing in your storage that I buy. Bring me {Dealers.Describe(dealer.Buys)}."));
+                tiles.Add(WindowParts.Hint($"Nothing in your storage that I buy. Bring me {Dealers.Describe(dealer.Buys)}."));
             root.Add(list);
 
             var side = UiKit.Div("trade-side");
@@ -254,16 +268,18 @@ namespace Dustline.UI
         // ----- Parts -----
 
         // picking a tile rebuilds the window: the list keeps its place (one per trader and buy/sell)
-        static ScrollView TileList(string key)
+        static ScrollView TileList(string key, out VisualElement tiles)
         {
             var list = new ScrollView(ScrollViewMode.Vertical);
             DragScroll.Keep(list, key);
             list.AddToClassList("trade-list");
-            list.contentContainer.AddToClassList("trade-flow");
             list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             list.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             list.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
             DragScroll.Enable(list);
+            // the wrapping rows need their own element: right in the scroll view they are squeezed into its height and cannot scroll
+            tiles = UiKit.Div("trade-flow");
+            list.Add(tiles);
             return list;
         }
 
@@ -283,16 +299,21 @@ namespace Dustline.UI
             return tile;
         }
 
+        // The chosen item: picture, name and how many the player has in one row, its values below.
         static void Details(VisualElement side, ItemDefinition item, int owned)
         {
-            side.Add(UiKit.ItemIcon(item, "trade-big-icon"));
+            var head = UiKit.Div("trade-pick");
+            head.Add(UiKit.ItemIcon(item, "trade-big-icon"));
+            var text = UiKit.Div("trade-pick-text");
             var name = UiKit.Text(item.DisplayName, "trade-title");
             name.style.color = RarityColors.Get(item.Rarity);
-            side.Add(name);
+            text.Add(name);
+            text.Add(UiKit.Text($"In your storage: {owned}", "trade-label"));
+            head.Add(text);
+            side.Add(head);
             string stats = WindowParts.StatsText(item);
             if (!string.IsNullOrEmpty(stats))
-                side.Add(UiKit.Text(stats, "gv-detail-sub"));
-            side.Add(UiKit.Text($"In your storage: {owned}", "trade-label"));
+                side.Add(UiKit.Text(stats, "gv-detail-sub", "trade-stats"));
         }
 
         // minus, the number of deals, plus and the most that is possible

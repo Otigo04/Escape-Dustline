@@ -17,6 +17,23 @@ namespace Dustline.Trading
         // the level the trader needs before he offers it
         public int RequiredLevel = 1;
 
+        // Whose shelf it is on and how many deals he has per restock (TraderRestock). 0: no limit.
+        public string TraderId;
+        public int Limit;
+
+        // tells the deals of one trader apart in the save
+        public string Key
+        {
+            get
+            {
+                string key = Item.Id;
+                foreach (Ingredient pay in Pay)
+                    if (pay.item != null)
+                        key += "+" + pay.item.Id;
+                return key;
+            }
+        }
+
         public bool IsBarter => Pay != null && Pay.Length > 0;
     }
 

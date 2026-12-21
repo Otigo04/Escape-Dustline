@@ -147,30 +147,7 @@ namespace Dustline.UI
         // whole page (ModalHost scales content that is too tall). Above it: the trader's head or the Character tabs.
         void FitHeight(VisualElement body, VisualElement root)
         {
-            VisualElement window = body;
-            while (window != null && !window.ClassListContains("window-body"))
-                window = window.parent;
-            float room = window != null ? window.layout.height : float.NaN;
-            if (float.IsNaN(room) || room <= 0f)
-            {
-                float panel = body.panel != null ? body.panel.visualTree.layout.height : float.NaN;
-                room = float.IsNaN(panel) || panel <= 0f ? 0f : panel * 0.97f - (journal ? 150f : 60f);
-            }
-            if (room <= 0f)
-                return;
-            float above = journal ? JournalTop : TraderTop;
-            root.style.height = Mathf.Max(300f, room - above);
-            root.style.flexGrow = 0f;
-            root.style.flexShrink = 0f;
-            // once laid out: exactly the room below where the page really starts (the guess above stays on the safe side)
-            root.RegisterCallback<GeometryChangedEvent>(e =>
-            {
-                if (window == null || root.parent == null)
-                    return;
-                float exact = window.layout.height - root.layout.y - 6f;
-                if (!float.IsNaN(exact) && exact > 300f && Mathf.Abs(exact - root.layout.height) > 2f)
-                    root.style.height = exact;
-            });
+            PageFit.Fill(body, root, journal ? JournalTop : TraderTop, journal ? 150f : 60f);
         }
 
         // what sits above the page: the Character tabs, the trader's head (with margins)

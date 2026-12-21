@@ -1,0 +1,38 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Dustline.UI
+{
+    // Makes the last part of a page as tall as the room the window has left for it, so a long list scrolls instead of the
+    // window shrinking the whole page (ModalHost scales content that is too tall).
+    public static class PageFit
+    {
+        // above: a guess of what sits above the part, used until the page is laid out; margin: the header of the window
+        public static void Fill(VisualElement body, VisualElement root, float above, float margin = 60f)
+        {
+            VisualElement window = body;
+            while (window != null && !window.ClassListContains("window-body"))
+                window = window.parent;
+            float room = window != null ? window.layout.height : float.NaN;
+            if (float.IsNaN(room) || room <= 0f)
+            {
+                float panel = body.panel != null ? body.panel.visualTree.layout.height : float.NaN;
+                room = float.IsNaN(panel) || panel <= 0f ? 0f : panel * 0.97f - margin;
+            }
+            if (room <= 0f)
+                return;
+            root.style.height = Mathf.Max(300f, room - above);
+            root.style.flexGrow = 0f;
+            root.style.flexShrink = 0f;
+            // once laid out: exactly the room below where the page really starts (the guess above stays on the safe side)
+            root.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                if (window == null || root.parent == null)
+                    return;
+                float exact = window.layout.height - root.layout.y - 6f;
+                if (!float.IsNaN(exact) && exact > 300f && Mathf.Abs(exact - root.layout.height) > 2f)
+                    root.style.height = exact;
+            });
+        }
+    }
+}

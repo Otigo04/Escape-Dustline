@@ -56,12 +56,12 @@ namespace Dustline.Trading
                     continue;
 
                 int bundle = BundleOf(item);
-                offers.Add(new TradeOffer { Item = item, Count = bundle, Coins = item.BuyPrice * bundle, RequiredLevel = RequiredFor(item, LevelOf(item)) });
+                offers.Add(new TradeOffer { Item = item, Count = bundle, Coins = item.BuyPrice * bundle, RequiredLevel = RequiredFor(item, LevelOf(item)), TraderId = id, Limit = TraderRestock.CoinLimit(item) });
             }
 
             foreach (BarterDeal deal in barters)
                 if (deal != null && deal.item != null && deal.count > 0)
-                    offers.Add(new TradeOffer { Item = deal.item, Count = deal.count, Coins = deal.coins, Pay = deal.pay, RequiredLevel = RequiredFor(deal.item, Math.Max(1, deal.level)) });
+                    offers.Add(new TradeOffer { Item = deal.item, Count = deal.count, Coins = deal.coins, Pay = deal.pay, RequiredLevel = RequiredFor(deal.item, Math.Max(1, deal.level)), TraderId = id, Limit = TraderRestock.BarterLimit(deal.item) });
 
             return offers;
         }

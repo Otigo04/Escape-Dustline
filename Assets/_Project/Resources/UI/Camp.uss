@@ -71,8 +71,8 @@
 .hud.dimmed .upgrade-here { opacity: 0; }
 
 /* the renown frame around the profile card */
-.profile-card.renown-rope { border-width: 4px; border-radius: 46px; border-color: rgb(176, 146, 100); }
-.profile-card.renown-bronze { border-width: 4px; border-radius: 46px; border-color: rgb(205, 127, 50); }
-.profile-card.renown-silver { border-width: 4px; border-radius: 46px; border-color: rgb(210, 216, 228); }
-.profile-card.renown-gold { border-width: 5px; border-radius: 46px; border-color: rgb(255, 205, 70); }
-.profile-card.renown-legend { border-width: 5px; border-radius: 46px; border-color: rgb(200, 120, 255); }
+.profile-card.renown-rope { border-width: 4px; border-color: rgb(176, 146, 100); }
+.profile-card.renown-bronze { border-width: 4px; border-color: rgb(205, 127, 50); }
+.profile-card.renown-silver { border-width: 4px; border-color: rgb(210, 216, 228); }
+.profile-card.renown-gold { border-width: 5px; border-color: rgb(255, 205, 70); }
+.profile-card.renown-legend { border-width: 5px; border-color: rgb(200, 120, 255); }
