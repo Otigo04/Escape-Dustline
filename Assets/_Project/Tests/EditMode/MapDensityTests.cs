@@ -193,7 +193,7 @@ namespace Dustline.Tests
             Assert.That(all.Count(c => c.Model == "WeaponCase"), Is.LessThanOrEqualTo(2), "not more of the best loot");
             Assert.That(SuburbsLayout.Squads.Count(s => s.Variant == null), Is.GreaterThanOrEqualTo(12));
             Assert.IsTrue(SuburbsLayout.Squads.Where(s => s.Boss).All(s => s.Variant == null));
-            Assert.That(SuburbsLayout.Buildings.Length + SuburbsLayout.Plots.Length, Is.GreaterThanOrEqualTo(35));
+            Assert.That(SuburbsLayout.Buildings.Length + SuburbsLayout.Plots.Length, Is.GreaterThanOrEqualTo(55));
         }
 
         [Test]
@@ -214,6 +214,25 @@ namespace Dustline.Tests
                 foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings)
                     Assert.IsFalse(b.Footprint.Contains(new Vector2(p.X, p.Z)), $"{p.Piece} at {p.X},{p.Z} in {b.Id}");
             }
+        }
+
+        [Test]
+        public void Suburbs_GroundPatches_DoNotLieUnderBuildings()
+        {
+            // a patch at the floor's height under a floor would flicker
+            foreach (SuburbsLayout.Patch patch in SuburbsLayout.Patches)
+                for (float x = patch.Area.xMin; x <= patch.Area.xMax; x += 0.5f)
+                for (float z = patch.Area.yMin; z <= patch.Area.yMax; z += 0.5f)
+                {
+                    var p = new Vector3(x, 0f, z);
+                    foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
+                        Assert.IsFalse(plot.InsideHouse(p, -0.3f), $"{patch.Id} under {plot.Id}");
+                    foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings.Where(b => b.Enterable))
+                    {
+                        Rect f = b.Footprint;
+                        Assert.IsFalse(x > f.xMin + 0.3f && x < f.xMax - 0.3f && z > f.yMin + 0.3f && z < f.yMax - 0.3f, $"{patch.Id} under {b.Id}");
+                    }
+                }
         }
 
         [Test]

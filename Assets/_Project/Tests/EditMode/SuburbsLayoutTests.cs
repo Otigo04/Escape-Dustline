@@ -46,44 +46,106 @@ namespace Dustline.Tests
                     Assert.IsFalse(all[i].rect.Overlaps(all[j].rect), $"{all[i].id} overlaps {all[j].id}");
         }
 
+        // with a meter of garden (or forecourt) on every side
         [Test]
         public void EveryHouse_FitsInItsPlot()
         {
+            const float margin = 1f, rounding = 0.01f;
             foreach (Plot plot in SuburbsLayout.Plots)
             {
                 Vector2 half = plot.HouseSize * 0.5f;
+                Rect lot = plot.Area;
                 Quaternion turn = Quaternion.Euler(0f, plot.Yaw, 0f);
                 foreach (var corner in new[] { new Vector3(-half.x, 0f, -half.y), new Vector3(half.x, 0f, -half.y), new Vector3(half.x, 0f, half.y), new Vector3(-half.x, 0f, half.y) })
                 {
                     Vector3 p = plot.Center + turn * corner;
-                    Assert.IsTrue(plot.Area.Contains(new Vector2(p.x, p.z)), $"{plot.Id}: corner {p} sticks out of the plot");
+                    float toEdge = Mathf.Min(Mathf.Min(p.x - lot.xMin, lot.xMax - p.x), Mathf.Min(p.z - lot.yMin, lot.yMax - p.z));
+                    Assert.GreaterOrEqual(toEdge, margin - rounding, $"{plot.Id}: corner {p} is too close to the edge of the plot");
                 }
             }
         }
 
+        // The lots begin where the sidewalk ends, so touching is fine (within a centimeter of rounding). Probes every meter
+        // along the edges: a lot can be longer than a road is wide.
         [Test]
         public void Roads_DoNotCutIntoPlotsOrBuildings()
         {
+            const float rounding = 0.01f;
             var rects = SuburbsLayout.Plots.Select(p => (p.Id, p.Area)).Concat(SuburbsLayout.Buildings.Select(b => (b.Id, b.Footprint)));
             foreach (var (id, r) in rects)
-            {
-                var probes = new[]
-                {
-                    new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax),
-                    new Vector2(r.center.x, r.yMin), new Vector2(r.center.x, r.yMax), new Vector2(r.xMin, r.center.y), new Vector2(r.xMax, r.center.y), r.center
-                };
                 foreach (SuburbsLayout.Road road in SuburbsLayout.Roads)
-                    foreach (Vector2 p in probes)
-                        Assert.Greater(road.DistanceTo(p), road.OuterHalfWidth, $"road {road.Id} cuts into {id} at {p}");
+                    foreach (Vector2 p in EdgeProbes(r).Append(r.center))
+                        Assert.GreaterOrEqual(road.DistanceTo(p), road.Width * 0.5f + road.Sidewalk - rounding, $"road {road.Id} cuts into {id} at {p}");
+        }
+
+        static IEnumerable<Vector2> EdgeProbes(Rect r)
+        {
+            int across = Mathf.CeilToInt(r.width), up = Mathf.CeilToInt(r.height);
+            for (int i = 0; i <= across; i++)
+            {
+                float x = Mathf.Lerp(r.xMin, r.xMax, (float)i / across);
+                yield return new Vector2(x, r.yMin);
+                yield return new Vector2(x, r.yMax);
+            }
+
+            for (int i = 0; i <= up; i++)
+            {
+                float z = Mathf.Lerp(r.yMin, r.yMax, (float)i / up);
+                yield return new Vector2(r.xMin, z);
+                yield return new Vector2(r.xMax, z);
             }
         }
 
+        // The door is 2 to 5 m from a carriageway and looks at it; the shops on the square look at the square.
         [Test]
-        public void Plot_DoorFacesItsPoint()
+        public void Houses_FaceTheirStreet()
         {
-            Plot h07 = SuburbsLayout.Plots.First(p => p.Id == "h07");
-            Assert.Less(h07.Front.z, -0.99f);
-            Assert.AreEqual(h07.Center.z - h07.HouseSize.y * 0.5f, h07.Door.z, 0.01f);
+            Rect square = SuburbsLayout.Patches.First(p => p.Id == "plaza").Area;
+            foreach (Plot plot in SuburbsLayout.Plots)
+            {
+                Vector2 door = Flat(plot.Door), front = Flat(plot.Front);
+                bool toStreet = SuburbsLayout.Roads.Where(r => r.Kind == RoadKind.Street).Any(r =>
+                {
+                    float gap = r.DistanceTo(door) - r.HalfWidth;
+                    return gap >= 2f && gap <= 5f && r.DistanceTo(door + front) < r.DistanceTo(door) - 0.9f;
+                });
+                bool toSquare = plot.House == HouseType.Shop && square.Contains(door + front * 5f);
+                Assert.IsTrue(toStreet || toSquare, $"{plot.Id}: the door at {door} looks at no street");
+            }
+        }
+
+        static Vector2 Flat(Vector3 v) => new Vector2(v.x, v.z);
+
+        // Room for a fight and for the NavMesh: 4.5 m between buildings and blockers along every street, the lane past the
+        // square, the loading way and the two passages by the gym. The fence is left out, its openings have their own test.
+        [Test]
+        public void MainWays_AreAtLeast4_5mWide()
+        {
+            var ways = SuburbsLayout.Roads.Where(r => r.Kind == RoadKind.Street || r.Id == "kirchgasse" || r.Id == "ladehof").ToList();
+            // between gym and school, and past h28 and the gym to the drain
+            ways.Add(new SuburbsLayout.Road("gym passage", RoadKind.Path, 4.5f, 60f, 20.25f, 77.5f, 20.25f));
+            ways.Add(new SuburbsLayout.Road("drain passage", RoadKind.Path, 4.5f, 77.5f, -9f, 77.5f, 16f));
+
+            var solids = SuburbsLayout.Plots.Select(p => (p.Id, Rect: HouseRect(p)))
+                .Concat(SuburbsLayout.Buildings.Select(b => (b.Id, Rect: b.Footprint)))
+                .Concat(SuburbsLayout.Blockers.Where(b => !b.Id.StartsWith("fence")).Select(b => (b.Id, Rect: b.Area))).ToList();
+            foreach (SuburbsLayout.Road way in ways)
+                for (float d = 0f; d <= way.Length; d += 0.5f)
+                {
+                    way.Sample(d, out Vector2 p, out _);
+                    foreach (var (id, r) in solids)
+                    {
+                        var nearest = new Vector2(Mathf.Clamp(p.x, r.xMin, r.xMax), Mathf.Clamp(p.y, r.yMin, r.yMax));
+                        Assert.GreaterOrEqual(Vector2.Distance(p, nearest), 2.24f, $"{way.Id} is too narrow at {p}, {id} is in the way");
+                    }
+                }
+        }
+
+        // the houses stand along the axes, so a turned one is a rectangle again
+        static Rect HouseRect(Plot plot)
+        {
+            Vector2 size = Mathf.Abs(plot.Front.x) > 0.5f ? new Vector2(plot.HouseSize.y, plot.HouseSize.x) : plot.HouseSize;
+            return new Rect(Flat(plot.Center) - size * 0.5f, size);
         }
 
         // Orhan, 21.12.: roads never just end. Every end is at the edge, on another way, on a patch, at a door or an exit,
