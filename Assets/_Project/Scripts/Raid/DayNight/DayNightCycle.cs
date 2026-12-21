@@ -95,6 +95,8 @@ namespace Dustline.Raid
             FindVolumeOverrides();
             RenderSettings.ambientMode = AmbientMode.Trilight;
             Apply(true);
+            // after FindSun, so the fill is never taken for the sun
+            NightFill.Create(transform);
         }
 
         void Update()
