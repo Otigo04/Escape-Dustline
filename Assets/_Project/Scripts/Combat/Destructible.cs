@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Dustline.Fx;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Combat
@@ -239,10 +240,11 @@ namespace Dustline.Combat
         public static int BlastAll(Vector3 at, float damage, float radius, GameObject source, IReadOnlyList<Destructible> props)
         {
             int hit = 0;
+            float ground = Storeys.GroundAt(at, 0f);
             for (int i = 0; i < props.Count; i++)
             {
                 Destructible prop = props[i];
-                if (prop == null || prop.IsBroken || (source != null && prop.gameObject == source))
+                if (prop == null || prop.IsBroken || (source != null && prop.gameObject == source) || !Storeys.Same(ground, prop.transform.position.y))
                     continue;
 
                 // to the nearest point of the prop, so a long fence next to a barrel breaks too

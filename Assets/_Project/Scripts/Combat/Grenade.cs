@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dustline.Fx;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Combat
@@ -34,10 +35,22 @@ namespace Dustline.Combat
             grenade.source = source;
             grenade.faction = faction;
             grenade.from = from;
-            grenade.to = to;
+            grenade.to = Landing(to);
             grenade.Build();
             return grenade;
         }
+
+        // Where it comes down: over the edge of a gallery that is the hall below. Unchanged on flat maps.
+        static Vector3 Landing(Vector3 to)
+        {
+            if (Storeys.Active)
+                to.y = Storeys.GroundAt(to, 0f) + Storeys.CentreHeight;
+            return to;
+        }
+
+        // Heights of the warning ring and of the blast, over the ground below the target.
+        public static float RingHeight(Vector3 to) => Storeys.GroundAt(to, 0f) + 0.07f;
+        public static float BlastHeight(Vector3 to) => Storeys.GroundAt(to, 0f) + 0.3f;
 
         void Build()
         {
@@ -77,10 +90,11 @@ namespace Dustline.Combat
 
             const int Points = 40;
             ring.positionCount = Points;
+            float height = RingHeight(to);
             for (int i = 0; i < Points; i++)
             {
                 float a = i * Mathf.PI * 2f / Points;
-                ring.SetPosition(i, new Vector3(to.x + Mathf.Cos(a) * definition.Radius, 0.07f, to.z + Mathf.Sin(a) * definition.Radius));
+                ring.SetPosition(i, new Vector3(to.x + Mathf.Cos(a) * definition.Radius, height, to.z + Mathf.Sin(a) * definition.Radius));
             }
         }
 
@@ -105,13 +119,14 @@ namespace Dustline.Combat
         void Explode()
         {
             Vector3 centre = to;
-            centre.y = 0.3f;
+            centre.y = BlastHeight(to);
             NoiseBus.Emit(to, NoiseBus.Explosion);
             var all = new List<Health>(Health.Active);
             var thrown = new List<Health>(all.Count);
+            float ground = Storeys.GroundAt(to, 0f);
             foreach (Health health in all)
             {
-                if (health == null || health.IsDead || !Factions.CanHurt(team, faction, health.Team, health.Faction))
+                if (health == null || health.IsDead || !Factions.CanHurt(team, faction, health.Team, health.Faction) || !Storeys.Same(ground, Storeys.Feet(health.transform)))
                     continue;
 
                 thrown.Add(health);

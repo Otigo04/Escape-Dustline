@@ -6,6 +6,7 @@ using Dustline.Loot;
 using Dustline.Profile;
 using Dustline.Raid;
 using Dustline.Save;
+using Dustline.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -267,7 +268,7 @@ namespace Dustline.Player
             assistTargets.Clear();
             foreach (Health other in Health.Active)
             {
-                if (other == null || other.IsDead || other.Team == health.Team)
+                if (other == null || other.IsDead || other.Team == health.Team || !Storeys.SameFeet(transform, other.transform))
                     continue;
                 Vector3 target = other.transform.position + Vector3.up * 0.9f;
                 if (Physics.Linecast(eye, target, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)
@@ -339,6 +340,31 @@ namespace Dustline.Player
             return rounds;
         }
 
+        // On a stair the shot leans towards the enemy the aim points at. Unchanged on flat maps.
+        Vector3 Leaned(Vector3 shot)
+        {
+            if (!Storeys.Active)
+                return shot;
+
+            Vector3 from = transform.position, best = default;
+            from.y = Storeys.Feet(transform);
+            float bestDistance = weapon.Range;
+            foreach (Health other in Health.Active)
+            {
+                if (other == null || other.IsDead || other.Team == health.Team || !Storeys.SameFeet(transform, other.transform))
+                    continue;
+                Vector3 to = other.transform.position;
+                to.y = Storeys.Feet(other.transform);
+                Vector3 flat = new Vector3(to.x - from.x, 0f, to.z - from.z);
+                if (flat.magnitude >= bestDistance || Vector3.Angle(shot, flat) > AimAssist.MaxAngle)
+                    continue;
+                bestDistance = flat.magnitude;
+                best = to;
+            }
+
+            return bestDistance < weapon.Range ? Storeys.Tilt(shot, from, best) : shot;
+        }
+
         void Fire(Vector3 direction)
         {
             Vector3 origin = transform.position + Vector3.up * muzzleHeight + direction * muzzleForward;
@@ -355,6 +381,7 @@ namespace Dustline.Player
                     aimed = toAimPoint.normalized;
             }
 
+            aimed = Leaned(aimed);
             float spreadDegrees = weapon.SpreadDegrees * (state != null ? state.SpreadMultiplier : 1f);
             float damage = (loadedAmmo != null ? loadedAmmo.AmmoDamage : 1f) * (state != null ? state.Tree.DamageMultiplier : 1f);
             Vector3 shot = aimed;
@@ -370,6 +397,7 @@ namespace Dustline.Player
 
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : shot, health.Team, weapon);
             // a shot is heard by the squads around
+            // P4: * weapon.NoiseScale
             NoiseBus.Emit(transform.position, NoiseBus.PlayerShot * (state != null ? state.Tree.NoiseMultiplier : 1f));
 
             if (UsesAmmo && !Dustline.Cheats.CheatFlags.InfiniteAmmo)
@@ -440,7 +468,7 @@ namespace Dustline.Player
                 float bestDistance = range;
                 foreach (Health other in Health.Active)
                 {
-                    if (other.Team == health.Team || other.IsDead)
+                    if (other.Team == health.Team || other.IsDead || !Storeys.SameFeet(transform, other.transform))
                         continue;
 
                     float d = Vector3.Distance(other.transform.position, position);

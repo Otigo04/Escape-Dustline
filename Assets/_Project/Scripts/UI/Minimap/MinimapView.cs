@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dustline.Raid;
+using Dustline.World;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -50,6 +51,11 @@ namespace Dustline.UI
         List<Dustline.Quests.QuestRaidDirector.Waypoint> quests = new List<Dustline.Quests.QuestRaidDirector.Waypoint>();
         float nextQuestScan;
 
+        // maps with upper floors: marks on another storey are faint, a badge shows the player's own (hidden on the ground)
+        const float OtherStorey = 0.35f;
+        readonly Label floorBadge;
+        int shownFloor;
+
         public VisualElement Root => small;
         public bool BigOpen => big.style.display == DisplayStyle.Flex;
 
@@ -92,6 +98,8 @@ namespace Dustline.UI
             smallArrow = new Arrow(PlayerColor);
             Center(smallArrow, 30f, SmallInner * 0.5f, SmallInner * 0.5f);
             small.Add(smallArrow);
+            floorBadge = FloorBadge();
+            small.Add(floorBadge);
             parent.Add(small);
 
             // big: the whole map in the middle, the game goes on underneath
@@ -185,7 +193,7 @@ namespace Dustline.UI
                 offset = MinimapMath.ClampToSquare(offset, half - Dot * 0.5f - 2f, out bool clamped);
                 dot.style.translate = new Translate(half + offset.x - Dot * 0.5f, half + offset.y - Dot * 0.5f);
                 dot.style.backgroundColor = zone.IsOpen ? ExitColor : LockedColor;
-                dot.style.opacity = clamped ? 0.75f : 1f;
+                dot.style.opacity = (clamped ? 0.75f : 1f) * StoreyOpacity(zone.transform.position);
             }
 
             for (int i = 0; i < bossHomes.Count; i++)
@@ -199,10 +207,11 @@ namespace Dustline.UI
                 var offset = new Vector2((b.x - p.x) * smallMapPx, -(b.y - p.y) * smallMapPx);
                 offset = MinimapMath.ClampToSquare(offset, half - Skull * 0.5f - 2f, out bool clamped);
                 skull.style.translate = new Translate(half + offset.x - Skull * 0.5f, half + offset.y - Skull * 0.5f);
-                skull.style.opacity = clamped ? 0.75f : 1f;
+                skull.style.opacity = (clamped ? 0.75f : 1f) * StoreyOpacity(bossHomes[i]);
             }
 
             TickQuests(p, half);
+            TickFloor();
 
             if (BigOpen)
             {
@@ -220,6 +229,36 @@ namespace Dustline.UI
                 for (int i = 0; i < bossHomes.Count; i++)
                     bigBosses[i].style.display = bossHealth[i] != null && !bossHealth[i].IsDead ? DisplayStyle.Flex : DisplayStyle.None;
             }
+        }
+
+        // 1 on the player's storey (and always on flat maps), faint above and below. Marks lie on the ground.
+        float StoreyOpacity(Vector3 mark) => Storeys.Same(mark.y, Storeys.Feet(player)) ? 1f : OtherStorey;
+
+        void TickFloor()
+        {
+            int floor = FloorTracker.Current != null ? FloorTracker.Current.Floor : 0;
+            if (floor == shownFloor)
+                return;
+            shownFloor = floor;
+            floorBadge.text = "F" + floor;
+            floorBadge.style.display = floor > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        static Label FloorBadge()
+        {
+            var badge = new Label { pickingMode = PickingMode.Ignore };
+            badge.style.position = Position.Absolute;
+            badge.style.left = 8f;
+            badge.style.bottom = 8f;
+            badge.style.paddingLeft = badge.style.paddingRight = 10f;
+            badge.style.paddingTop = badge.style.paddingBottom = 2f;
+            badge.style.fontSize = 24f;
+            badge.style.unityFontStyleAndWeight = FontStyle.Bold;
+            badge.style.color = PlayerColor;
+            badge.style.backgroundColor = Back;
+            SetBorder(badge, 2f, Frame, 8f);
+            badge.style.display = DisplayStyle.None;
+            return badge;
         }
 
         // The yellow "!" marks of the open quest spots, on both maps (the big one with the quest name).
@@ -261,7 +300,7 @@ namespace Dustline.UI
                 offset = MinimapMath.ClampToSquare(offset, half - QuestMark * 0.5f - 2f, out bool clamped);
                 smallQuests[i].style.translate = new Translate(half + offset.x - QuestMark * 0.5f, half + offset.y - QuestMark * 0.5f);
                 // pulses at the edge, so the way out of the small window is easy to spot
-                smallQuests[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : 1f;
+                smallQuests[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : StoreyOpacity(quests[i].Position);
 
                 if (BigOpen)
                 {

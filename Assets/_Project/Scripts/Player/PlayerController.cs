@@ -1,3 +1,4 @@
+using Dustline.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -101,7 +102,7 @@ namespace Dustline.Player
                 return;
             }
 
-            verticalVelocity = controller.isGrounded ? -1f : verticalVelocity + Physics.gravity.y * Time.deltaTime;
+            verticalVelocity = controller.isGrounded ? Storeys.GroundPull(horizontalVelocity) : verticalVelocity + Physics.gravity.y * Time.deltaTime;
 
             // Accelerate towards the target velocity, brake faster than we accelerate for a precise stop.
             Vector3 targetVelocity = direction * moveSpeed * Dustline.Cheats.CheatFlags.Speed;

@@ -24,7 +24,7 @@ namespace Dustline.Quests
         public string place = "";
         // FETCH: where the item lies, one piece per place
         public List<string> places = new List<string>();
-        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman) or any
+        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor) or any
         public string target = "";
         // KILL and BOSS: night, day, pistol, rifle, energy, weapon:<item id>, dist:<meters>
         public List<string> cond = new List<string>();
@@ -162,6 +162,14 @@ namespace Dustline.Quests
         public float r = 4f;
         public float w;
         public float d;
+        // the storey on a map with upper floors (0, 1, 2); -1 = any
+        public int floor = -1;
+
+        // the height of the place's floor
+        public float Height => floor > 0 ? floor * World.Storeys.Height : 0f;
+
+        // Is a character with its feet at this height on the storey of the place? Always on flat maps.
+        public bool OnFloor(float feetY) => floor < 0 || !World.Storeys.Active || World.Storeys.FloorOf(feetY) == floor;
 
         public bool Contains(float px, float pz)
         {
@@ -202,7 +210,7 @@ namespace Dustline.Quests
 
         public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy" };
         public static readonly string[] Targets = { "", "any", "raider", "scavenger", "elite" };
-        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman" };
+        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor" };
         public static readonly string[] States = { "tutorial", "camp", "built", "rank2" };
         public static readonly string[] Givers = { "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer", Mara };
 

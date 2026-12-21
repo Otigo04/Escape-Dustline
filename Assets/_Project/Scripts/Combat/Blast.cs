@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dustline.Fx;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Combat
@@ -103,10 +104,11 @@ namespace Dustline.Combat
         {
             NoiseBus.Emit(at, NoiseBus.Explosion);
             int hurt = 0;
+            float ground = Storeys.GroundAt(at, 0f);
             for (int i = 0; i < victims.Count; i++)
             {
                 Health victim = victims[i];
-                if (victim == null || victim == except || victim.IsDead)
+                if (victim == null || victim == except || victim.IsDead || !Storeys.Same(ground, Storeys.Feet(victim.transform)))
                     continue;
 
                 Vector3 offset = victim.transform.position - at;
@@ -128,10 +130,11 @@ namespace Dustline.Combat
         // through it (invulnerable) is not thrown either.
         public static void Throw(Vector3 at, float radius, IReadOnlyList<Health> bodies)
         {
+            float ground = Storeys.GroundAt(at, 0f);
             for (int i = 0; i < bodies.Count; i++)
             {
                 Health body = bodies[i];
-                if (body == null || body.IsDead || body.IsInvulnerable)
+                if (body == null || body.IsDead || body.IsInvulnerable || !Storeys.Same(ground, Storeys.Feet(body.transform)))
                     continue;
 
                 Vector3 position = body.transform.position;

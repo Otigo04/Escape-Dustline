@@ -1,3 +1,4 @@
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Enemies
@@ -12,6 +13,8 @@ namespace Dustline.Enemies
     {
         public float Time;
         public Vector3 Position;
+        // height of the feet on a map with storeys, 0 on flat maps
+        public float Feet;
         // the player is in the picture, close enough and not behind a wall
         public bool SeesPlayer;
         public Vector3 PlayerPosition;
@@ -60,6 +63,8 @@ namespace Dustline.Enemies
         public bool HasDestination { get; private set; }
         public Vector3 Destination { get; private set; }
         public Vector3 LastKnown { get; private set; }
+        // going about its routine, no alarm waiting (EnemySleep)
+        public bool IsIdle => State == MindState.Routine && !alarmPending;
 
         // Noise heard or a squad mate in a fight: go and look. Taken into account on the next Tick.
         public void Alarm(Vector3 position)
@@ -103,7 +108,7 @@ namespace Dustline.Enemies
                     break;
 
                 case MindState.Alerted:
-                    if (s.Blocked || Arrived(s.Position, LastKnown, AlarmReach))
+                    if (s.Blocked || Arrived(s, LastKnown, AlarmReach))
                     {
                         State = MindState.Search;
                         searchUntil = s.Time + SearchSeconds;
@@ -122,7 +127,7 @@ namespace Dustline.Enemies
                         State = MindState.Return;
                         Go(HomeFrom(s.Position));
                     }
-                    else if (HasDestination && (s.Blocked || Arrived(s.Position, Destination, AlarmReach)))
+                    else if (HasDestination && (s.Blocked || Arrived(s, Destination, AlarmReach)))
                     {
                         // there: look around
                         Stand();
@@ -131,7 +136,7 @@ namespace Dustline.Enemies
                     break;
 
                 case MindState.Return:
-                    if (s.Blocked || Arrived(s.Position, Destination))
+                    if (s.Blocked || Arrived(s, Destination))
                     {
                         State = MindState.Routine;
                         waiting = false;
@@ -156,7 +161,7 @@ namespace Dustline.Enemies
             {
                 if (s.Blocked)
                     post = s.Position;
-                if (Arrived(s.Position, post))
+                if (Arrived(s, post))
                     Stand();
                 else
                     Go(post);
@@ -175,7 +180,7 @@ namespace Dustline.Enemies
                 waypoint = (waypoint + 1) % waypoints.Length;
             }
 
-            if (s.Blocked || Arrived(s.Position, waypoints[waypoint]))
+            if (s.Blocked || Arrived(s, waypoints[waypoint]))
             {
                 waiting = true;
                 waitUntil = s.Time + PatrolPause;
@@ -209,7 +214,9 @@ namespace Dustline.Enemies
 
         void Stand() => HasDestination = false;
 
-        static bool Arrived(Vector3 position, Vector3 target, float reach = ArriveDistance) => Flat(target - position).sqrMagnitude <= reach * reach;
+        // below or above the target is not there yet
+        static bool Arrived(in MindSense s, Vector3 target, float reach = ArriveDistance) =>
+            Flat(target - s.Position).sqrMagnitude <= reach * reach && Storeys.Same(s.Feet, target.y);
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
     }

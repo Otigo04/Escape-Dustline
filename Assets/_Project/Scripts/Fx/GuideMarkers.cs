@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Fx
@@ -55,13 +56,16 @@ namespace Dustline.Fx
                 t.gameObject.SetActive(false);
         }
 
+        // Always the ground at 0, except on a map with storeys: there the target's own height is its floor.
+        static float Ground(Vector3 target) => Storeys.Active ? target.y : 0f;
+
         // Only the pulsing ring on the ground: where to stand, without pointing the way (quest places in a raid).
         public void ShowArea(Vector3 target, float radius)
         {
             arrow.gameObject.SetActive(false);
             foreach (Transform t in trail)
                 t.gameObject.SetActive(false);
-            target.y = 0f;
+            target.y = Ground(target);
             ring.gameObject.SetActive(true);
             ring.position = target + Vector3.up * 0.08f;
             ring.localScale = Vector3.one * (radius * (1f + 0.15f * Mathf.Sin(Time.unscaledTime * 5f)));
@@ -71,7 +75,7 @@ namespace Dustline.Fx
         public void Show(Vector3 target, float height, float radius, Vector3? from)
         {
             float time = Time.unscaledTime;
-            target.y = 0f;
+            target.y = Ground(target);
 
             arrow.gameObject.SetActive(true);
             arrow.position = target + Vector3.up * (height + Mathf.Abs(Mathf.Sin(time * 4f)) * 0.45f);
@@ -95,7 +99,7 @@ namespace Dustline.Fx
                     continue;
 
                 Vector3 start = from.Value;
-                start.y = 0f;
+                start.y = Storeys.FeetOf(start);
                 trail[i].position = start + direction * along + Vector3.up * 0.07f;
                 trail[i].rotation = Quaternion.LookRotation(direction, Vector3.up);
                 // the first and the last one fade by size

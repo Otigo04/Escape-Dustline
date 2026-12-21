@@ -1,6 +1,7 @@
 using Dustline.Combat;
 using Dustline.Fx;
 using Dustline.Save;
+using Dustline.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -53,7 +54,13 @@ namespace Dustline.Player
             requested = false;
 
             if (IsDodging)
-                controller.Move(direction * dodgeSpeed * Time.deltaTime);
+            {
+                Vector3 velocity = direction * dodgeSpeed;
+                // a roll follows a stair down instead of flying off it
+                if (Storeys.Active && controller.isGrounded)
+                    velocity.y = Storeys.GroundPull(velocity);
+                controller.Move(velocity * Time.deltaTime);
+            }
         }
 
         // For the on-screen button.

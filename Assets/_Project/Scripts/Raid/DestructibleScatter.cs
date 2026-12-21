@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Dustline.Combat;
 using Dustline.Enemies;
 using Dustline.Loot;
+using Dustline.World;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
@@ -18,6 +19,7 @@ namespace Dustline.Raid
     {
         const int Candidates = 700;
         const float CoverProbe = 4f;
+        const float GroundFloorTop = 1f;
 
         static readonly Collider[] probe = new Collider[24];
 
@@ -86,7 +88,9 @@ namespace Dustline.Raid
             for (int t = 0; t < triangles; t++)
             {
                 Vector3 a = mesh.vertices[mesh.indices[t * 3]], b = mesh.vertices[mesh.indices[t * 3 + 1]], c = mesh.vertices[mesh.indices[t * 3 + 2]];
-                total += Vector3.Cross(b - a, c - a).magnitude * 0.5f;
+                // with storeys only the ground floor: nothing in the middle of a stair or a gallery
+                if (!Storeys.Active || Mathf.Max(a.y, Mathf.Max(b.y, c.y)) < GroundFloorTop)
+                    total += Vector3.Cross(b - a, c - a).magnitude * 0.5f;
                 cumulative[t] = total;
             }
 

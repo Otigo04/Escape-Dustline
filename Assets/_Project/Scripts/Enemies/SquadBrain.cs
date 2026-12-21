@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dustline.Combat;
+using Dustline.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -124,6 +125,15 @@ namespace Dustline.Enemies
             return new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 1.8f;
         }
 
+        // The spot of one member around an alarm. On an upper floor only where there is floor, else the alarm itself.
+        static Vector3 SpotAround(Vector3 at, int index, int count)
+        {
+            Vector3 spot = at + SpreadAround(index, count);
+            if (!Storeys.Active)
+                return spot;
+            return Storeys.Sample(spot, at.y, Storeys.CentreHeight + 0.4f, out Vector3 floor) ? floor : at;
+        }
+
         // Members alive, and whether all of them are going about their routine (nobody fighting, alarmed or searching).
         public int Alive(out bool idle)
         {
@@ -147,7 +157,7 @@ namespace Dustline.Enemies
             {
                 RangedEnemy member = members[i];
                 if (member != null && member.Mind != null && member.Mind.State != MindState.Engaged && !member.Health.IsDead)
-                    member.Mind.Alarm(at + SpreadAround(i, members.Length));
+                    member.Mind.Alarm(SpotAround(at, i, members.Length));
             }
         }
 
@@ -172,7 +182,7 @@ namespace Dustline.Enemies
                 {
                     RangedEnemy member = members[i];
                     if (member != null && member.Mind != null && member.Mind.State != MindState.Engaged && !member.Health.IsDead)
-                        member.Mind.Alarm(at + SpreadAround(i, members.Length));
+                        member.Mind.Alarm(SpotAround(at, i, members.Length));
                 }
             }
 
@@ -225,6 +235,9 @@ namespace Dustline.Enemies
                 if (member == null || member.Health == null || member.Health.IsDead || member.Mind == null)
                     continue;
                 if (member.Mind.State != MindState.Engaged || !member.TargetIsPlayer || member.Target == null)
+                    continue;
+                // no flanking from another storey
+                if (!Storeys.SameFeet(member.transform, member.Target.transform))
                     continue;
                 fighting.Add(member);
                 centre += member.transform.position;
@@ -300,14 +313,14 @@ namespace Dustline.Enemies
         static bool TryFlankPoint(Vector3 player, Vector3 centre, int side, out Vector3 point)
         {
             point = FlankPlanner.FlankPoint(player, centre, side);
-            if (!NavMesh.SamplePosition(point, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+            if (!Storeys.Sample(point, Storeys.FeetOf(point), 2.5f, out Vector3 spot))
                 return false;
-            if (!NavMesh.SamplePosition(centre, out NavMeshHit from, 3f, NavMesh.AllAreas))
+            if (!Storeys.Sample(centre, Storeys.FeetOf(centre), 3f, out Vector3 from))
                 return false;
             path ??= new NavMeshPath();
-            if (!NavMesh.CalculatePath(from.position, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete)
+            if (!NavMesh.CalculatePath(from, spot, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete)
                 return false;
-            point = hit.position;
+            point = spot;
             return true;
         }
     }
