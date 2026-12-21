@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abd2259207c26e84883a2a3b491ec19e, type: 3}
+  m_Name: Item_ScrapLauncher
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.ItemDefinition
+  id: scrap_launcher
+  displayName: Compactor's Scrap Launcher
+  category: 3
+  rarity: 5
+  tags: 257
+  maxStack: 1
+  sellValue: 5400
+  description: Everything is ammunition if you press hard enough.
+  buyPrice: 0
+  equipSlot: 1
+  ammoDamage: 1
+  weapon: {fileID: 11400000, guid: 31ad99ab2df8ddc4e82e93c03b861bea, type: 2}
+  healAmount: 0
+  damageReduction: 0
+  fireProof: 0
+  worldModel: {fileID: 919132149155446097, guid: c6a0822943dd2c344a4cb99fb5e9dae9, type: 3}
+  icon: {fileID: 21300000, guid: 2c61b66d0b304e443b4097a5f392e8b3, type: 3}
+  size: {x: 5, y: 2}
+  ammoType: 0
+  grenade: {fileID: 0}
+  carrySize: {x: 0, y: 0}
+  wornModel: 
+  wornColor: {r: 1, g: 1, b: 1, a: 1}

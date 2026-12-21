@@ -24,6 +24,7 @@ MonoBehaviour:
     quests: []
     coins: 0
     materials: []
+    minLevel: 0
   - title: Fair Weights
     story: A scale never lies. Fill my crates and I will sell you metal at fair weight, and trade a grenade or two.
     items:
@@ -37,6 +38,7 @@ MonoBehaviour:
       count: 2
     coins: 150
     materials: []
+    minLevel: 0
   - title: Wire and Sparks
     story: People pay silly money for circuits. I do not ask where you got them. I only ask for more.
     items:
@@ -53,6 +55,7 @@ MonoBehaviour:
       count: 20
     coins: 500
     materials: []
+    minLevel: 0
   - title: The Black Market
     story: 'Now I trade in things that have no price tag: goods for goods. Rings, watches, lockets. You know where to look.'
     items: []
@@ -68,6 +71,7 @@ MonoBehaviour:
       count: 15
     coins: 1500
     materials: []
+    minLevel: 0
   barters:
   - item: {fileID: 11400000, guid: 71d1f8118917d2e45b48401da7b3a69d, type: 2}
     count: 2
@@ -200,6 +204,15 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: f7fe68f204cc3db44bda34e12206542b, type: 2}
       count: 2
     level: 1
+  - item: {fileID: 11400000, guid: bd1dfef7d358817468f9a6f7b4b9aa84, type: 2}
+    count: 2
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 0349c6e59b089c64db1010e53bbac57f, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: af0786281176c5e498b80ed8dd5a9369, type: 2}
+      count: 1
+    level: 2
   - item: {fileID: 11400000, guid: 631c8b39e2f5fb74bb5a95ed9c511646, type: 2}
     count: 1
     coins: 0

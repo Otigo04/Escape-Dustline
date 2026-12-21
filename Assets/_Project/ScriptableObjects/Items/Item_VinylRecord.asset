@@ -26,6 +26,7 @@ MonoBehaviour:
   weapon: {fileID: 0}
   healAmount: 0
   damageReduction: 0
+  fireProof: 0
   worldModel: {fileID: 919132149155446097, guid: e605197cb12fc7843a3c43cc479cc74d, type: 3}
   icon: {fileID: 21300000, guid: 1c844be70d6d8124e82c3666be7fa289, type: 3}
   size: {x: 2, y: 2}

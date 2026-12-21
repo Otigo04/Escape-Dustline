@@ -35,12 +35,14 @@ MonoBehaviour:
     quests: []
     coins: 0
     materials: []
+    minLevel: 0
   - title: Paying Dues
     story: Everyone wants bullets, nobody wants to pay the freight. Prove you can bring something home and I will stock the real supplies.
     items:
     - {fileID: 11400000, guid: 6b7dbd4df35073548ba8f715bd60112a, type: 2}
     - {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
     - {fileID: 11400000, guid: 71d1f8118917d2e45b48401da7b3a69d, type: 2}
+    - {fileID: 11400000, guid: bd1dfef7d358817468f9a6f7b4b9aa84, type: 2}
     quests:
     - kind: 0
       item: {fileID: 0}
@@ -52,6 +54,7 @@ MonoBehaviour:
     materials:
     - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
       count: 6
+    minLevel: 0
   - title: Dead Men's Pockets
     story: The raiders carry what we need and they do not mind being asked. Go through their pockets. And bring wire.
     items:
@@ -71,6 +74,7 @@ MonoBehaviour:
     materials:
     - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
       count: 8
+    minLevel: 0
   - title: Warehouse Rights
     story: Keep the roads quiet and I can run a real warehouse. Then people trade with me for goods, not only for coins.
     items: []
@@ -86,6 +90,7 @@ MonoBehaviour:
       count: 2000
     coins: 1500
     materials: []
+    minLevel: 0
   barters:
   - item: {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
     count: 2

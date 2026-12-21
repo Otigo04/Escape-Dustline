@@ -21,9 +21,11 @@ MonoBehaviour:
     items:
     - {fileID: 11400000, guid: 3823a3ee33b87234a91d678f139d6eba, type: 2}
     - {fileID: 11400000, guid: 6a7e722ea9d2dda4cbcc02e0bae39344, type: 2}
+    - {fileID: 11400000, guid: 65db745b926c3fb40b71626baa858564, type: 2}
     quests: []
     coins: 0
     materials: []
+    minLevel: 0
   - title: Proof of Steel
     story: Talk is cheap. Bring down ten of them and I will believe you can hold a gun without shooting your own foot.
     items:
@@ -38,6 +40,7 @@ MonoBehaviour:
       count: 2
     coins: 400
     materials: []
+    minLevel: 0
   - title: Raider Bounty
     story: The raiders took good guns from good people. Take them back, and show me you can handle a grenade.
     items:
@@ -46,6 +49,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 51398d6624e9e4caea36f512ec9e765c, type: 2}
     - {fileID: 11400000, guid: c28262cc211d34374844164f2417e938, type: 2}
     - {fileID: 11400000, guid: cd0b43c05315f43f9a0ad6f9eb53798c, type: 2}
+    - {fileID: 11400000, guid: 04bd8d1c9a7c387459089043ee68132d, type: 2}
     quests:
     - kind: 3
       item: {fileID: 0}
@@ -58,6 +62,7 @@ MonoBehaviour:
       count: 10
     coins: 1200
     materials: []
+    minLevel: 0
   - title: The Collector
     story: I know a man who pays well for the Warlord's head. I pay better. And I trade the rare ones for shiny things.
     items:
@@ -77,6 +82,7 @@ MonoBehaviour:
     materials:
     - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
       count: 8
+    minLevel: 0
   - title: Legends
     story: Plasma, rails, lightning. The guns people whisper about. They go to the one who ends the Warlord twice.
     items:
@@ -96,6 +102,7 @@ MonoBehaviour:
     materials:
     - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
       count: 20
+    minLevel: 0
   barters:
   - item: {fileID: 11400000, guid: 65aaaea0adb3a914da1a35919ea0d06c, type: 2}
     count: 1

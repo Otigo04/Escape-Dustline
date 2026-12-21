@@ -397,8 +397,7 @@ namespace Dustline.Player
 
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : shot, health.Team, weapon);
             // a shot is heard by the squads around
-            // P4: * weapon.NoiseScale
-            NoiseBus.Emit(transform.position, NoiseBus.PlayerShot * (state != null ? state.Tree.NoiseMultiplier : 1f));
+            NoiseBus.Emit(transform.position, NoiseBus.PlayerShot * weapon.NoiseScale * (state != null ? state.Tree.NoiseMultiplier : 1f));
 
             if (UsesAmmo && !Dustline.Cheats.CheatFlags.InfiniteAmmo)
                 magazine--;

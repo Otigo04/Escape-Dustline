@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9033bf117dd44132ba144a203555901, type: 3}
+  m_Name: Container_CorpseCompactor
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.ContainerDefinition
+  id: corpsecompactor
+  displayName: The Compactor
+  description: The Compactor will not give orders again.
+  table: {fileID: 11400000, guid: 45272ab6a7d3e754aa255cc2ad4a6322, type: 2}
+  guaranteed:
+  - item: {fileID: 11400000, guid: 6b7dbd4df35073548ba8f715bd60112a, type: 2}
+    weight: 1
+    minCount: 40
+    maxCount: 60
+  - item: {fileID: 11400000, guid: 13dfb23eb8e0c924d8c0d828e8db85ef, type: 2}
+    weight: 1
+    minCount: 20
+    maxCount: 40
+  - item: {fileID: 11400000, guid: 71d1f8118917d2e45b48401da7b3a69d, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: cfa0c71999e4f3d4b8ec9a695cccac17, type: 2}
+    weight: 0.8
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 18517e94d87d1d5418399b16962337ca, type: 2}
+    weight: 0.4
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: c0f0ac15b3c625d4ab44bd9208bc034f, type: 2}
+    weight: 0.05
+    minCount: 1
+    maxCount: 1
+  minItems: 2
+  maxItems: 3
+  bonusTable: {fileID: 11400000, guid: 1679b3d2c4dc54a5eb753cc4cd353ab3, type: 2}
+  bonusMin: 1
+  bonusMax: 2
+  trophy: {fileID: 11400000, guid: 2546cc9afbe679b4ab887edec96593ac, type: 2}
+  searchSeconds: 2.2
+  revealSeconds: 0.6
