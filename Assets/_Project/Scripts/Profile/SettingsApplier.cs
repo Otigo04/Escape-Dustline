@@ -54,6 +54,7 @@ namespace Dustline.Profile
 
             AudioListener.volume = Mathf.Clamp01(settings.masterVolume);
             Dustline.Audio.AudioService.SetSfxVolume(settings.sfxVolume);
+            Dustline.Audio.MusicPlayer.SetVolume(settings.musicVolume);
             Application.targetFrameRate = settings.targetFps;
 
             // Graphics: Auto/Low/Medium/High on the platform's own quality level. (It used to switch quality levels, so

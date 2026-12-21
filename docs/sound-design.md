@@ -1,5 +1,7 @@
 # Sound-Design: Soundeffekte
 
+> **Überholt seit 21.12.:** Die synthetisierten Sounds sind auf Orhans Wunsch gelöscht (letzter Stand in `b8a2a86`). Orhan sucht freie Aufnahmen, die Liste steht in `Icon Dump/Anforderungen/SOUND-LISTE.md`. IDs: `Scripts/Audio/SoundIds.cs`. Musik und Ambience spielt `MusicPlayer`, die Auswahl trifft `MusicDirector`. Der Abschnitt „Im Spiel“ gilt weiter, `tools/audio` nicht mehr benutzen.
+
 Stand: 2026-12-20. Alle Sounds sind **selbst synthetisiert** (Python, keine Samples, keine Lizenzfragen) und liegen als
 WAV (44,1 kHz, mono, 16 bit) in `Assets/_Project/Audio/Sfx/<Kategorie>/<id>_<NN>.wav`.
 

@@ -121,12 +121,16 @@ namespace Dustline.Enemies
         public static System.Func<float> DetectionScale = () => 1f;
         // Set by NightRaid: a factor on the health of every enemy, read when its health is set (Awake, SetTier).
         public static System.Func<float> HealthScale = () => 1f;
+        // Time.time at which an enemy (a boss) last fought the player. The music listens to this.
+        public static float PlayerEngagedAt { get; private set; } = float.NegativeInfinity;
+        public static float BossEngagedAt { get; private set; } = float.NegativeInfinity;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             DetectionScale = () => 1f;
             HealthScale = () => 1f;
+            PlayerEngagedAt = BossEngagedAt = float.NegativeInfinity;
             active.Clear();
             sharedGrenade = null;
         }
@@ -486,6 +490,13 @@ namespace Dustline.Enemies
 
             mind.Tick(sense);
             engaged = mind.State == MindState.Engaged;
+            if (engaged && targetIsPlayer)
+            {
+                PlayerEngagedAt = Time.time;
+                if (definition.Rank == EnemyRank.Boss)
+                    BossEngagedAt = Time.time;
+            }
+
             BarkOnChange(mind.State);
         }
 

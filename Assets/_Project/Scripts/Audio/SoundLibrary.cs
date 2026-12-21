@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Dustline.Audio
 {
     // Every sound of the game: id -> variations. Built by Dustline > Audio > Rebuild Sound Library (and automatically after
-    // the WAVs under Assets/_Project/Audio change). The file name gives the id ("shot_rifle_03.wav" -> "shot_rifle"),
+    // the files under Assets/_Project/Audio change). The file name gives the id ("shot_rifle_03.wav" -> "shot_rifle"),
     // the folder gives the category.
     [CreateAssetMenu(menuName = "Dustline/Sound Library", fileName = "SoundLibrary")]
     public sealed class SoundLibrary : ScriptableObject

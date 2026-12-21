@@ -12,7 +12,7 @@ namespace Dustline.EditorTools
     //   Memory. Preloaded. Mobile: footsteps, foley and UI at 32 kHz (they carry nothing above 16 kHz), weapons and impacts
     //   keep 44.1 kHz for the transients.
     //   Music: stereo, Streaming, load in background. Ambience: stereo beds, Compressed In Memory.
-    // The library is rebuilt automatically after WAVs there change (python tools/audio/build_all.py).
+    // The library is rebuilt automatically after files there change (WAV, OGG or MP3; names see Scripts/Audio/SoundIds.cs).
     public class SoundLibraryBuilder : AssetPostprocessor
     {
         public const string AudioRoot = "Assets/_Project/Audio";
@@ -21,6 +21,12 @@ namespace Dustline.EditorTools
         static bool scheduled;
 
         static bool IsOurs(string path) => path.Replace('\\', '/').StartsWith(AudioRoot + "/");
+
+        static bool IsAudio(string path)
+        {
+            string ending = Path.GetExtension(path).ToLowerInvariant();
+            return ending == ".wav" || ending == ".ogg" || ending == ".mp3";
+        }
 
         void OnPreprocessAudio()
         {
@@ -66,7 +72,7 @@ namespace Dustline.EditorTools
         {
             if (scheduled)
                 return;
-            if (!imported.Concat(deleted).Concat(moved).Concat(movedFrom).Any(p => IsOurs(p) && p.EndsWith(".wav")))
+            if (!imported.Concat(deleted).Concat(moved).Concat(movedFrom).Any(p => IsOurs(p) && IsAudio(p)))
                 return;
             scheduled = true;
             EditorApplication.delayCall += () =>

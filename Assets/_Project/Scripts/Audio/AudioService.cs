@@ -125,6 +125,7 @@ namespace Dustline.Audio
 
             Footsteps = new FootstepTracker(this);
             Flybys = new FlybyTracker(this);
+            gameObject.AddComponent<MusicPlayer>().Use(library);
             SceneManager.sceneLoaded += OnSceneLoaded;
             UiSounds.Hook();
         }

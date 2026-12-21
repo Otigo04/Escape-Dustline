@@ -1,0 +1,134 @@
+# Sound-Liste für Escape Dustline (Stand 21.12.2026)
+
+Die alten, selbst erzeugten Sounds sind gelöscht. Das Spiel ist jetzt **stumm**, bis hier Dateien ankommen. Fehlt eine Datei, passiert nichts Schlimmes, der Sound bleibt nur still.
+
+## So lieferst du
+
+1. Datei genau so nennen wie in der Liste, dahinter `_01`, `_02`, … für Varianten. Beispiel: `shot_rifle_01.wav`, `shot_rifle_02.wav`. Musik braucht keine Nummer, außer du hast mehrere Stücke für dieselbe Stelle.
+2. In den Ordner aus der Überschrift legen, zum Beispiel `Assets/_Project/Audio/Sfx/Weapons/`. Unity baut die Sounds dann selbst ein.
+3. Format: **WAV, OGG oder MP3**. Effekte kurz schneiden (keine Stille am Anfang, sonst wirkt der Schuss verspätet), Musik mindestens 1:30 lang und ohne Einblenden, damit sie sauber im Kreis läuft.
+4. Varianten sind wichtig bei allem, was oft kommt (Schüsse, Schritte, Einschläge). Mit nur einer Datei klingt es nach Maschine.
+
+**Kostenlose Quellen:** freesound.org (Filter „Creative Commons 0“), kenney.nl (alles CC0), pixabay.com (Sounds und Musik), Sonniss GDC Audio Bundle (große Waffen- und Geräuschpakete), opengameart.org, mixkit.co. Bitte bei jeder Datei Link und Lizenz notieren, am besten in `Assets/_Project/Audio/QUELLEN.md`. CC0 ist am einfachsten. „CC BY“ geht, dann muss der Name in die Credits. „NC“ (nicht kommerziell) **nicht** nehmen.
+
+**Stil:** satt und trocken, nicht zu laut, keine Comic-Sounds, keine echten Schreie.
+
+**Reihenfolge:** P1 zuerst (hört man ständig), dann P2, dann P3.
+
+
+## Waffen (`Assets/_Project/Audio/Sfx/Weapons/`)
+
+| Datei | Varianten | Prio | Beschreibung |
+|---|---|---|---|
+| `shot_pistol` | 4–5 | P1 | Pistole, kurz und trocken. **Nur ein Schuss**, keine Salve. |
+| `shot_revolver` | 4–5 | P2 | schwerer Revolver, dicker Knall. **Nur ein Schuss**, keine Salve. |
+| `shot_smg` | 4–5 | P1 | Maschinenpistole, ein einzelner Schuss, hell und schnell. **Nur ein Schuss**, keine Salve. |
+| `shot_rifle` | 4–5 | P1 | Sturmgewehr, ein einzelner Schuss, kräftig. **Nur ein Schuss**, keine Salve. |
+| `shot_lmg` | 4–5 | P2 | schweres MG, ein einzelner Schuss, tief. **Nur ein Schuss**, keine Salve. |
+| `shot_shotgun` | 4–5 | P1 | Pumpgun, breiter Wumms. **Nur ein Schuss**, keine Salve. |
+| `shot_sawedoff` | 4–5 | P2 | abgesägte Schrotflinte, noch dreckiger und kürzer. **Nur ein Schuss**, keine Salve. |
+| `shot_sniper` | 4–5 | P2 | Scharfschützengewehr, harter Knall mit Nachhall. **Nur ein Schuss**, keine Salve. |
+| `shot_energy` | 4–5 | P2 | Energiewaffe, elektrischer Impuls. **Nur ein Schuss**, keine Salve. |
+| `shot_railgun` | 4–5 | P2 | Railgun, Aufladen und harter Schlag. **Nur ein Schuss**, keine Salve. |
+| `shot_pistol_far` | 3 | P3 | Dieselbe Waffe aus der Ferne: dumpf, mit Echo. |
+| `shot_revolver_far` | 3 | P3 | Dieselbe Waffe aus der Ferne: dumpf, mit Echo. |
+| `shot_smg_far` | 3 | P3 | Dieselbe Waffe aus der Ferne: dumpf, mit Echo. |
+| `shot_rifle_far` | 3 | P3 | Dieselbe Waffe aus der Ferne: dumpf, mit Echo. |
+| `shot_lmg_far` | 3 | P3 | Dieselbe Waffe aus der Ferne: dumpf, mit Echo. |
+| `shot_shotgun_far` | 3 | P3 | Dieselbe Waffe aus der Ferne: dumpf, mit Echo. |
+| `shot_sawedoff_far` | 3 | P3 | Dieselbe Waffe aus der Ferne: dumpf, mit Echo. |
+| `shot_sniper_far` | 3 | P3 | Dieselbe Waffe aus der Ferne: dumpf, mit Echo. |
+| `shot_energy_far` | 3 | P3 | Dieselbe Waffe aus der Ferne: dumpf, mit Echo. |
+| `shot_railgun_far` | 3 | P3 | Dieselbe Waffe aus der Ferne: dumpf, mit Echo. |
+| `explosion` | 3 | P1 | Explosion nah (Granate, Fass) |
+| `explosion_far` | 3 | P3 | Explosion weit weg, dumpfes Grollen |
+| `reload_mag_out` | 3 | P1 | Magazin herausziehen |
+| `reload_mag_in` | 3 | P1 | Magazin einrasten |
+| `reload_slide` | 3 | P1 | Pistolenschlitten zurück und vor |
+| `reload_bolt` | 3 | P1 | Ladehebel am Gewehr |
+| `reload_shell` | 4 | P2 | eine Schrotpatrone einschieben |
+| `reload_pump` | 2 | P2 | Pumpgun durchladen (klack-klack) |
+| `reload_cell_out` | 2 | P3 | Energiezelle herausnehmen, leises Zischen |
+| `reload_cell_in` | 2 | P3 | Energiezelle einsetzen, kurzes Hochsummen |
+| `dry_fire` | 2 | P1 | Klick, Magazin leer |
+| `weapon_swap` | 3 | P1 | Waffe wechseln, Stoff und Metall |
+| `grenade_pin` | 2 | P1 | Splint ziehen |
+| `grenade_throw` | 3 | P1 | Wurf, kurzes Wusch |
+| `casing_concrete` | 3 | P3 | Hülse fällt auf Beton |
+| `casing_dirt` | 3 | P3 | Hülse fällt auf Erde |
+| `casing_grass` | 3 | P3 | Hülse fällt ins Gras, fast nichts |
+
+## Einschläge (`Assets/_Project/Audio/Sfx/Impacts/`)
+
+| Datei | Varianten | Prio | Beschreibung |
+|---|---|---|---|
+| `impact_flesh` | 4 | P1 | Treffer am Körper, dumpfer Schlag, nicht eklig |
+| `impact_concrete` | 4 | P1 | Kugel in Beton oder Stein |
+| `impact_metal` | 4 | P1 | Kugel auf Blech, kurzes Ping |
+| `impact_wood` | 4 | P1 | Kugel in Holz |
+| `impact_dirt` | 4 | P2 | Kugel in Erde |
+| `impact_grass` | 4 | P3 | Kugel in Gras, weich |
+| `impact_glass` | 3 | P2 | Scheibe splittert |
+| `bullet_whiz` | 4 | P1 | Kugel fliegt knapp am Kopf vorbei |
+
+## Schritte (`Assets/_Project/Audio/Sfx/Footsteps/`)
+
+| Datei | Varianten | Prio | Beschreibung |
+|---|---|---|---|
+| `step_grass_walk` | 6 | P1 | Ein einzelner Schritt, gehen, Gras |
+| `step_grass_run` | 6 | P1 | Ein einzelner Schritt, rennen, Gras |
+| `step_dirt_walk` | 6 | P2 | Ein einzelner Schritt, gehen, Erde |
+| `step_dirt_run` | 6 | P2 | Ein einzelner Schritt, rennen, Erde |
+| `step_gravel_walk` | 6 | P2 | Ein einzelner Schritt, gehen, Kies |
+| `step_gravel_run` | 6 | P2 | Ein einzelner Schritt, rennen, Kies |
+| `step_concrete_walk` | 6 | P1 | Ein einzelner Schritt, gehen, Beton und Asphalt |
+| `step_concrete_run` | 6 | P1 | Ein einzelner Schritt, rennen, Beton und Asphalt |
+| `step_wood_walk` | 6 | P2 | Ein einzelner Schritt, gehen, Holzboden |
+| `step_wood_run` | 6 | P2 | Ein einzelner Schritt, rennen, Holzboden |
+| `step_metal_walk` | 6 | P2 | Ein einzelner Schritt, gehen, Metall, Gitterrost |
+| `step_metal_run` | 6 | P2 | Ein einzelner Schritt, rennen, Metall, Gitterrost |
+| `step_sand_walk` | 6 | P2 | Ein einzelner Schritt, gehen, Sand |
+| `step_sand_run` | 6 | P2 | Ein einzelner Schritt, rennen, Sand |
+
+## Körper, Loot, Umgebung (`Assets/_Project/Audio/Sfx/Foley/`)
+
+| Datei | Varianten | Prio | Beschreibung |
+|---|---|---|---|
+| `player_hurt` | 4 | P1 | Spieler wird getroffen: Schlag und kurzes Ausatmen |
+| `body_fall` | 3 | P1 | Gegner fällt um |
+| `dodge_roll` | 3 | P1 | Ausweichrolle, Stoff und Boden |
+| `heartbeat` | 1 | P2 | Ein Herzschlag bei wenig Leben |
+| `crate_open` | 3 | P1 | Kiste oder Schrank aufmachen |
+| `loot_rummage` | 4 | P1 | in einer Kiste wühlen |
+| `loot_reveal` | 2 | P1 | ein Gegenstand taucht auf, kleiner schöner Ton |
+| `kill_streak` | 2 | P2 | mehrere Gegner hintereinander, kurzer Belohnungston |
+
+## Bedienung (`Assets/_Project/Audio/Sfx/UI/`)
+
+| Datei | Varianten | Prio | Beschreibung |
+|---|---|---|---|
+| `ui_tap` | 3 | P1 | jeder Knopf, sehr leiser kurzer Tick |
+
+## Musik (`Assets/_Project/Audio/Music/`)
+
+Läuft im Kreis, das Spiel blendet selbst über. Ohne Gesang. Lautstärke regelt der Spieler unter Einstellungen, „Music“. Fehlt ein Stück, nimmt das Spiel das nächstbeste (Boss → Kampf → Erkunden).
+
+| Datei | Länge | Prio | Wo und wie |
+|---|---|---|---|
+| `music_base` | 2–3 min, gern 2–3 Stücke | P1 | Im Camp. Warm, ruhig, Akustikgitarre, leichte Percussion, Lagerfeuer nach dem Ende der Welt. Suchwörter: post apocalyptic calm, acoustic campfire, lofi western |
+| `music_explore` | 2–4 min, gern 2–3 Stücke | P1 | Im Raid, wenn nichts los ist. Leise, angespannt, viel Raum, wenig Melodie. Suchwörter: dark ambient, tension underscore, survival exploration |
+| `music_night` | 2–4 min | P2 | Im Raid bei Nacht. Wie oben, dunkler und kälter. Suchwörter: night drone, horror ambient |
+| `music_combat` | 1:30–2:30 | P1 | Sobald Gegner den Spieler angreifen. Treibende Drums, Bass, nicht zu voll, damit man Schüsse hört. Suchwörter: action percussion loop, combat drums, industrial action |
+| `music_boss` | 1:30–2:30 | P2 | Bosskampf. Schwerer und größer als der normale Kampf. Suchwörter: boss battle industrial, epic hybrid |
+
+## Hintergrundgeräusche (`Assets/_Project/Audio/Ambience/`)
+
+Laufen leise unter der Musik, 1–3 min lang, ohne auffällige Einzelgeräusche (die würde man beim Wiederholen merken).
+
+| Datei | Prio | Beschreibung |
+|---|---|---|
+| `amb_camp` | P2 | Lagerfeuer, leichter Wind, fernes Werkeln |
+| `amb_day` | P2 | Wind, vereinzelte Vögel und Insekten |
+| `amb_night` | P2 | Grillen, Wind, ab und zu eine Eule |
+| `amb_industrial` | P2 | Tiefes Brummen, tropfendes Wasser, knarrendes Metall, Wind in leeren Hallen |
+

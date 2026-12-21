@@ -11,143 +11,84 @@ namespace Dustline.Tests
 {
     public class AudioTests
     {
-        static readonly string SfxFolder = Path.Combine(Application.dataPath, "_Project", "Audio", "Sfx");
+        static readonly string[] Endings = { ".wav", ".ogg", ".mp3" };
 
-        // ---------- generated files ----------
-
-        static float[] ReadWav16(string path, out int sampleRate)
+        static IEnumerable<string> AudioFiles()
         {
-            byte[] b = File.ReadAllBytes(path);
-            Assert.AreEqual("RIFF", System.Text.Encoding.ASCII.GetString(b, 0, 4), path);
-            sampleRate = 0;
-            int channels = 1, bits = 16, pos = 12;
-            while (pos + 8 <= b.Length)
-            {
-                string id = System.Text.Encoding.ASCII.GetString(b, pos, 4);
-                int size = BitConverter.ToInt32(b, pos + 4);
-                if (id == "fmt ")
-                {
-                    channels = BitConverter.ToInt16(b, pos + 10);
-                    sampleRate = BitConverter.ToInt32(b, pos + 12);
-                    bits = BitConverter.ToInt16(b, pos + 22);
-                }
-                else if (id == "data")
-                {
-                    Assert.AreEqual(16, bits, path);
-                    Assert.AreEqual(1, channels, path + " should be mono");
-                    var data = new float[size / 2];
-                    for (int i = 0; i < data.Length; i++)
-                        data[i] = BitConverter.ToInt16(b, pos + 8 + i * 2) / 32768f;
-                    return data;
-                }
-
-                pos += 8 + size + (size & 1);
-            }
-
-            Assert.Fail("no data chunk in " + path);
-            return null;
+            string root = Path.Combine(Application.dataPath, "_Project", "Audio");
+            foreach (string file in Directory.GetFiles(root, "*.*", SearchOption.AllDirectories))
+                if (Array.IndexOf(Endings, Path.GetExtension(file).ToLowerInvariant()) >= 0)
+                    yield return file;
         }
 
-        static float Db(float v) => 20f * Mathf.Log10(Mathf.Max(v, 1e-9f));
+        // ---------- files and the shopping list ----------
 
-        static IEnumerable<string> Wavs()
+        // a misspelled file would never be heard and nobody would notice
+        [Test]
+        public void EverySoundFile_HasANameOfTheSoundList()
         {
-            if (!Directory.Exists(SfxFolder))
-                yield break;
-            foreach (string f in Directory.GetFiles(SfxFolder, "*.wav", SearchOption.AllDirectories))
-                yield return f;
+            string list = File.ReadAllText(ListPath);
+            var unknown = new List<string>();
+            foreach (string file in AudioFiles())
+            {
+                string id = SoundLibrary.IdFromFileName(Path.GetFileNameWithoutExtension(file));
+                if (!list.Contains("`" + id + "`"))
+                    unknown.Add(Path.GetFileName(file));
+            }
+
+            Assert.IsEmpty(unknown, "not in SOUND-LISTE.md: " + string.Join(", ", unknown));
+        }
+
+        static string ListPath => Path.Combine(Application.dataPath, "..", "Icon Dump", "Anforderungen", "SOUND-LISTE.md");
+
+        [Test]
+        public void SoundList_NamesEverySoundTheCodeAsksFor()
+        {
+            string list = File.ReadAllText(ListPath);
+            var missing = new List<string>();
+            foreach (string id in SoundIds.Effects())
+                if (!list.Contains("`" + id + "`"))
+                    missing.Add(id);
+            foreach (string id in SoundIds.Loops())
+                if (!list.Contains("`" + id + "`"))
+                    missing.Add(id);
+            Assert.IsEmpty(missing, string.Join(", ", missing));
         }
 
         [Test]
-        public void GeneratedSounds_AreMono44k_NotClipped_NotSilent_NoDcOffset()
-        {
-            int count = 0;
-            foreach (string path in Wavs())
-            {
-                float[] x = ReadWav16(path, out int sr);
-                Assert.AreEqual(44100, sr, path);
-                float peak = 0f;
-                double sum = 0;
-                foreach (float v in x)
-                {
-                    peak = Mathf.Max(peak, Mathf.Abs(v));
-                    sum += v;
-                }
-
-                string name = Path.GetFileName(path);
-                Assert.Less(Db(peak), -10f, name + " is too loud / clipping");
-                Assert.Greater(Db(peak), -40f, name + " is silent");
-                Assert.Less(Math.Abs(sum / x.Length), 0.002, name + " has DC offset");
-                Assert.Less(Mathf.Abs(x[0]), 0.01f, name + " starts with a click");
-                Assert.Less(Mathf.Abs(x[x.Length - 1]), 0.01f, name + " ends with a click");
-                count++;
-            }
-
-            Assert.Greater(count, 100, "the generated sound set is missing (python tools/audio/build_all.py)");
-        }
-
-        [Test]
-        public void GeneratedSounds_FollowTheLoudnessPlan()
-        {
-            foreach (string path in Wavs())
-            {
-                string id = SoundLibrary.IdFromFileName(Path.GetFileNameWithoutExtension(path));
-                float[] x = ReadWav16(path, out _);
-                float peak = 0f;
-                foreach (float v in x)
-                    peak = Mathf.Max(peak, Mathf.Abs(v));
-                float db = Db(peak);
-
-                if (id.StartsWith("shot_") && !id.EndsWith("_far"))
-                    Assert.That(db, Is.InRange(-16f, -13.5f), id + " (shots peak about -14 dBFS)");
-                else if (id.EndsWith("_far"))
-                    Assert.That(db, Is.InRange(-24f, -21f), id + " (distant)");
-                else if (id.StartsWith("step_"))
-                    Assert.That(db, Is.InRange(-36f, -23.5f), id + " (footsteps: matched by loudness, peaks -35..-24 dBFS)");
-                else if (id.StartsWith("impact_"))
-                    Assert.That(db, Is.InRange(-31f, -16.5f), id + " (impacts: matched by loudness, peaks -30..-17 dBFS)");
-                else if (id.StartsWith("ui_") || id == "kill_streak" || id == "loot_reveal" || id == "extract_beep")
-                    Assert.That(db, Is.InRange(-30f, -27.5f), id + " (UI -28 dBFS)");
-                else
-                    Assert.LessOrEqual(db, -13.5f, id + " is louder than a shot");
-            }
-        }
-
-        [Test]
-        public void Library_HasEverySoundTheCodeAsksFor()
+        public void MissingSounds_AreSilent_NotAnError()
         {
             var library = Resources.Load<SoundLibrary>(SoundLibrary.ResourcePath);
-            Assert.IsNotNull(library, "Resources/Audio/SoundLibrary missing (Dustline > Audio > Rebuild Sound Library)");
+            Assert.IsNotNull(library);
+            Assert.IsNull(library.Find("no_such_sound"));
+            foreach (SoundLibrary.Entry e in library.Entries)
+                CollectionAssert.DoesNotContain(e.clips, null, e.id);
+        }
 
-            var ids = new List<string>
+        // ---------- music ----------
+
+        [Test]
+        public void Music_FollowsTheMoment()
+        {
+            Assert.AreEqual(MusicMood.Base, MusicDirector.Mood("Base", 0f, 0f, 1f));
+            Assert.AreEqual(MusicMood.None, MusicDirector.Mood("Boot", 99f, 99f, 0f));
+            Assert.AreEqual(MusicMood.Explore, MusicDirector.Mood("Raid", 99f, 99f, 0f));
+            Assert.AreEqual(MusicMood.Night, MusicDirector.Mood("Raid_Suburbs", 99f, 99f, 1f));
+            Assert.AreEqual(MusicMood.Combat, MusicDirector.Mood("Raid", 3f, 99f, 1f));
+            Assert.AreEqual(MusicMood.Boss, MusicDirector.Mood("Raid", 3f, 3f, 0f));
+            Assert.AreEqual("amb_industrial", MusicDirector.Ambience("Raid_Industrial", 0f));
+        }
+
+        [Test]
+        public void Music_FallbacksEnd()
+        {
+            foreach (MusicMood start in (MusicMood[])Enum.GetValues(typeof(MusicMood)))
             {
-                "bullet_whiz", "explosion", "explosion_far", "dry_fire", "weapon_swap", "grenade_pin", "grenade_throw",
-                "reload_mag_out", "reload_mag_in", "reload_slide", "reload_bolt", "reload_shell", "reload_pump",
-                "reload_cell_out", "reload_cell_in", "casing_concrete", "casing_dirt", "casing_grass", "impact_flesh",
-                "impact_glass", "player_hurt", "body_fall", "crate_open", "loot_reveal", "loot_rummage", "heartbeat",
-                "kill_streak", "dodge_roll", "ui_tap"
-            };
-            foreach (string kind in new[] { "pistol", "revolver", "smg", "rifle", "lmg", "shotgun", "sawedoff", "sniper", "energy", "railgun" })
-            {
-                ids.Add("shot_" + kind);
-                ids.Add("shot_" + kind + "_far");
+                MusicMood mood = start;
+                for (int i = 0; i < 5 && mood != MusicMood.None; i++)
+                    mood = MusicDirector.Fallback(mood);
+                Assert.AreEqual(MusicMood.None, mood, start.ToString());
             }
-
-            foreach (Surface s in (Surface[])Enum.GetValues(typeof(Surface)))
-            {
-                ids.Add(FootstepTracker.StepId(s, false));
-                ids.Add(FootstepTracker.StepId(s, true));
-                ids.Add(Sfx.ImpactIdFor(s));
-            }
-
-            foreach (string id in ids)
-            {
-                SoundLibrary.Entry e = library.Find(id);
-                Assert.IsNotNull(e, id + " is not in the library");
-                Assert.Greater(e.clips.Length, 0, id);
-            }
-
-            Assert.GreaterOrEqual(library.Find("step_grass_walk").clips.Length, 6, "footsteps need 6-8 variations");
         }
 
         // ---------- selection logic ----------
