@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9033bf117dd44132ba144a203555901, type: 3}
+  m_Name: Container_Footlocker
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.ContainerDefinition
+  id: footlocker
+  displayName: Footlocker
+  description: A soldier's chest at the foot of a bed. Clothes, snacks, the odd keepsake.
+  table: {fileID: 11400000, guid: 5444acb189f124aa390357a792bc8fd6, type: 2}
+  guaranteed: []
+  minItems: 1
+  maxItems: 3
+  bonusTable: {fileID: 0}
+  bonusMin: 0
+  bonusMax: 0
+  trophy: {fileID: 0}
+  searchSeconds: 1.6
+  revealSeconds: 1
