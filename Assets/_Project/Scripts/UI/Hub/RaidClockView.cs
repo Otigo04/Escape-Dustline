@@ -11,6 +11,8 @@ namespace Dustline.UI
     {
         // the minimap sits at right 150, 180 wide (MinimapView)
         const float Right = 346f;
+        // under the health bar (108 high, top left) and the toast line (top 110, 40 px): a long banner reaches the bar
+        const float BannerTop = 170f;
         const float BannerSeconds = 3.5f;
 
         static readonly Color Calm = new Color(0.93f, 0.91f, 0.84f);
@@ -48,7 +50,7 @@ namespace Dustline.UI
 
             banner = new Label("") { name = "raid-clock-banner", pickingMode = PickingMode.Ignore };
             banner.style.position = Position.Absolute;
-            banner.style.top = 62f;
+            banner.style.top = BannerTop;
             banner.style.alignSelf = Align.Center;
             banner.style.left = new Length(50f, LengthUnit.Percent);
             banner.style.translate = new Translate(new Length(-50f, LengthUnit.Percent), 0f);
