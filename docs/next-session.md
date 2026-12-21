@@ -5,6 +5,13 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## Stand 21.12., Mac: Inventar zeigt den ganzen Rucksack (Orhans POCO-Test)
+
+- **Ganzer Rucksack sichtbar, kein Scrollen mehr** (Raid-Inventar, Kiste/Leiche, Lager): Die Zellgröße richtet sich jetzt nach dem Rucksack (`InventoryWindow.PickCell`), gleich für alle Raster. Bei 2400 x 1080: Hauler 6x7 = 78 px Zelle (ca. 6,5 mm am POCO X3), kleine Packs bis ca. 100 px. Untergrenze `MinCell` 72; erst darunter scrollt der Rucksack wieder (kommt bei den heutigen Packs nicht vor).
+- **Detailbox wandert nach rechts:** feste Spalte `DetailWidth` 290 rechts neben den Rastern (Icon, Name, Seltenheit/Wert, Haltbarkeit, Beschreibung, Knöpfe untereinander). Feste Breite und Höhe, die Zellen springen weiterhin nicht. Die alte feste Höhe `DetailMin` 160 unter dem Rucksack ist weg (sie fraß die Zeilen).
+- Kopf zeigt den getragenen Rucksack mit Füllstand ("HAULER PACK 18 / 42", rot bei voll; "Pockets" ohne Rucksack). Safe-Leiste bleibt unter dem Rucksack. Inventar-Fenster nutzen die volle Breite (`.window.wide.full.inventory`, Klasse aus `ModalHost`), andere Vollbild-Fenster unverändert.
+- Tests `InventoryLayoutTests` (9), EditMode 675/675 grün. Im Play Mode bei 2400 x 1080 und 2340 x 1080 angesehen: Lager mit Small und Hauler Pack, Raid-Rucksack (Arena) mit Small und Hauler, Kiste mit Hauler. Leichenfenster nicht extra (gleicher Code wie die Kiste). Mit echtem Touch am Handy noch nicht geprüft.
+
 ## Stand 21.12., Mac: Nacht-Raid, Loot-Stufen, kleinerer Safe
 
 - **Nacht-Raid** (`Raid/DayNight/NightRaid.cs`, Wahl „Night“ im Raid-Fenster, nicht Tutorial/Arena), Orhan: „nachts soll wirklich schwer sein“: +1 Gegner je Trupp (gespawnt beim Szenenladen vor `SquadBrain.Start`, keine Scavenger, nicht extra registriert, `RaidManager.Start` zählt alle), Stufen-Würfe +0,15 Schwierigkeit, Gegner-HP ×1,2 (`RangedEnemy.HealthScale`), Verstärkung ab 45 % statt 60 %, Wellen alle 0,75×, +1 je Welle, max. +3 gleichzeitig. Belohnung: Kisten/Leichen +25 % Items (`NightRaid.ExtraItems`), Raid-XP +25 %. Play Mode Suburbs: Tag 21 Gegner / 7 Elite, Nacht 29 / 15, keine Fehler. Tests `NightRaidTests`.
