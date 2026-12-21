@@ -1,10 +1,8 @@
 {
  "family": "industrial_yard",
- "ok": false,
+ "ok": true,
  "count": 92,
- "failed": [
-  "Valve_Station"
- ],
+ "failed": [],
  "props": [
   {
    "name": "Container_Stack_B",
@@ -2455,7 +2453,7 @@
   {
    "name": "Valve_Station",
    "budget": 500,
-   "tris_new": 502,
+   "tris_new": 494,
    "size_new": [
     2.4,
     1.6,
@@ -2478,10 +2476,8 @@
      "COL_Body"
     ]
    },
-   "ok": false,
-   "errors": [
-    "budget: 502 tris > 500"
-   ],
+   "ok": true,
+   "errors": [],
    "warnings": [
     "new prop"
    ],
