@@ -10,19 +10,19 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich, Platzierung zufällig. Spec `docs/superpowers/specs/2026-12-21-lebendige-maps-design.md` (mit Abschnitt „Glaubwürdigkeit“: Straßen enden nie einfach, Boden detaillierter, low poly aber schön). Drei Teile:
 
 - **A – Prop-Kit neu: fertig.** Plan `docs/superpowers/plans/2026-12-21-prop-kit-neu.md`. Musterstücke `docs/devlog/props-muster/` (von Orhan abgenommen, Maßstab für alles). Neue Bauten in `tools/blender/kit2/` (vehicles, plants, street, life, landmarks, houses, buildings), Basis `bev.py`, Prüfer `contract.py`, Haken `overrides.py`, Anleitung `TEMPLATE.md`. Vergleichsblätter und Messung in `docs/devlog/props-kit2/`. In Unity exportiert, Maps neu gebaut, 776 Tests grün, Draw Calls etwa gleich (`messung.md`).
-- **B – Layout verdichten: läuft, B3 pausiert (siehe unten).** Plan `docs/superpowers/plans/2026-12-21-layout-verdichten.md`. Abgenommene Entwürfe: `docs/superpowers/specs/2026-12-21-layout-valeria-entwurf.md/.png` und `…-layout-suburbs-entwurf.md/.png` (Orhan: Zaun Sunset Heights z 55 → 44 ok). Reihenfolge: B3 fertig machen → B4 Suburbs → B5 Valeria → B6 Abnahme mit Handy-Build und CHANGELOG. Bekannte stumpfe Wegenden aus den Entwürfen: Valeria „Obergasse“ und „Teichweg“, Suburbs Gartenstraße West und Schulstraße Nord.
+- **B – Layout verdichten: gebaut, Abnahme durch Orhan offen.** Plan `docs/superpowers/plans/2026-12-21-layout-verdichten.md`, Stand im nächsten Abschnitt.
 - **C – Dressing mit Sinn, Bodendetails, mehr Leben: noch nicht begonnen.** Kommt nach B. Eigener Plan nötig.
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
-## Stand 21.12., Mac: Teil B3 pausiert
+## Stand 21.12., PC: Layout B gebaut (B3 bis B5), Branch `layout-verdichten`
 
-Plan `docs/superpowers/plans/2026-12-21-layout-verdichten.md`, Task B3. Commits `4fe1e68` (Export), `f93809b` (wip Code und Tests). Nicht gepusht.
-
-- **Fertig:** Häuser aus `kit2/houses.py` (10 Arten x 4 Paletten) und Landmarken aus `kit2/buildings.py` exportiert (`make_suburbs_kit.py` hat jetzt den kit2-Haken und `KIT_EXPORT`; der Haken läuft nur, wenn das Skript direkt läuft). Unity: `HouseType` mit den neuen Arten, `SizeOf`, `DoorsOf`/`MainDoorOf` (`HouseDoor`), `HasUpperFloor`, `Plot(id, zone, house, palette, x, z, DoorSide, SuburbsLayout.Lot(xMin, xMax, zMin, zMax))`, `Plot.Doors`, Valeria `Structure.HouseAt(.., yaw)`/`Doors`/`DoorXs`. `Road.WithSidewalk(w)`/`WithVerge(w)`, `OuterHalfWidth`, `Blocks(p, r, streetEdge)`, `CapStart`/`CapEnd(EndCap.TurningCircle|Barrier|Gate|FieldGate)`. `RoadEnds` (OpenEnds, Cap-Teile, OnSidewalk), `RoadMesh` (runde Enden, Wendeplatz, Gehweg 0,12 m mit Bordstein und Collider). Dressing: Gehweg nur für Lampen/Masten/Tonnen/Briefkästen am Außenrand (`SuburbsKit.IsStreetEdge`), Cap-Teile werden gesetzt. Innenraum hält eine Gasse je Tür frei.
-- **Tests:** EditMode 793/794. Neu: `LayoutModelTests` (16, grün) und `Roads_NeverEndInTheOpen` für beide Maps. **Rot:** `ValeriaLayoutTests.Roads_NeverEndInTheOpen` (`farm_lane` Ende (46,-32), `post_track` Ende (52,14), `village_path` Ende (-50,30) brauchen ein EndCap). Suburbs ist grün.
-- **Abweichung:** Ein Ende an einem Ausgang zählt auch (der Suburbs-Feldweg endet am Bus Hall).
-- **Offen für B3:** 1) In `ValeriaLayout.Roads` `.CapEnd(EndCap.FieldGate)` an `farm_lane` und `village_path`, `.CapEnd(EndCap.Barrier)` an `post_track`. 2) Beide Maps über die Builder neu bauen (Valeria-Dressing hat dann 3 neue Teile, Straßenenden sind jetzt rund). 3) Ganze Suite (Soll 794 grün). 4) Screenshots von Gehweg und Straßenende nach `docs/devlog/layout-b/`. Gehwege und Wendeplätze kommen erst mit B4/B5 in die Daten, darum braucht der Screenshot dafür eine Teststraße oder wartet auf B4.
+- **Valeria** (`ValeriaLayout`): 26 Gebäude nach Entwurf, Wege `village_street`, `obergasse`, `teichweg` neu, Mauern/Zäune/Hecken als `ValeriaLayout.Walls` (Lücken = Tore), 82 Kisten. Ausgänge 28,8 / 14,7 / 22,3 s.
+- **Suburbs** (`SuburbsLayout`): Straßenraster mit Gehwegen, 35 Häuser auf Rechteck-Grundstücken, 10 Villen, Zaun auf z 44, 92 Kisten. Ausgänge bus 28,7 / drain 47,5 / rail 56,9 s (Untergrenze rail 55).
+- **Bilder und Messung:** `docs/devlog/layout-b/`. Draw Calls ohne Gegner höchstens 127 (Valeria) und 130 (Suburbs).
+- **Mesh-Format:** `SuburbsPalette.Flatten` packt Vertices auf 20 Byte. `ValeriaPieces.asset` war 106 MB, jetzt 65 MB. GitHub nimmt keine Datei über 100 MB, es gibt kein LFS: bei dichteren Maps die Größe im Blick behalten.
+- **Tests:** EditMode 800/800. NavCheck beider Maps ohne Befund.
+- **Offen:** 1) Neun Gartenflächen in den Suburbs (8 bis 63 m²) sind ringsum eingezäunt und nicht erreichbar, ohne Kiste oder Trupp darin; der Entwurf will ein Tor je Garten. 2) Nicht mit Gegnern durchgespielt, nicht am Handy gemessen. 3) Kies-Boden für den Maschinenhof (jetzt Pflaster). 4) Dann Teil C: Gräber, Geschichten-Orte aus den Entwürfen, Bodendetails.
 
 ## Stand 21.12., Mac: Prop-Kit 2 exportiert (Task 6)
 

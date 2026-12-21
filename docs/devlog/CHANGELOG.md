@@ -5,6 +5,20 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Build 6 – 21.12.2026
+
+**Thema: Zwei Orte statt zwei Wiesen**
+
+- **Valeria ist jetzt ein richtiges Dorf.** Eine Dorfstraße mit Häuserzeilen, ein Platz mit Brunnen, Kapelle und Laden, ein großer Bauernhof mit Mauern, Friedhof, Obstwiese und Waldrand.
+- **Die Suburbs sind eine Kleinstadt.** Straßenraster mit Gehwegen, Häuser mit Vorgärten auf beiden Seiten, Läden am Marktplatz, Park mit Weiher, Kleingärten und Sportplatz.
+- **Neue Häuser:** Stadthäuser, Reihenhäuser, Läden mit Wohnung darüber, Bungalows mit Garage, ein Bauernhaus.
+- **Straßen enden nicht mehr im Nichts.** Jeder Weg führt irgendwohin: zu einer anderen Straße, einem Platz, einem Tor oder aus der Karte.
+- **Sunset Heights ist größer.** Der Zaun steht weiter südlich, Villen stehen auf beiden Straßenseiten. Der Block Captain wohnt jetzt südlich der Straße.
+- **Mehr zu durchsuchen:** 82 Kistenplätze in Valeria (vorher 72), 92 in den Suburbs (vorher 72).
+- **Hintergrund:** Beim Build-5-Test wirkten die Maps leer und zufällig. Darum gab es erst einen gezeichneten Grundriss, dann den Umbau.
+
+---
+
 ## Build 5 – 21.12.2026
 
 **Thema: Volle Maps, Kämpfe mit Krawall, Postfach und Quest-Marker**
