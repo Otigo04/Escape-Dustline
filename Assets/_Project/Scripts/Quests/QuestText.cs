@@ -23,7 +23,7 @@ namespace Dustline.Quests
                 case QuestKinds.Boss: return $"Defeat {Boss(o.target)}{cond}";
                 case QuestKinds.Extract: return n == 1 ? $"Extract{on}" : $"Extract {n} times{on}";
                 case QuestKinds.Search: return $"Search {Container(o.container, n)}{at}{on}";
-                case QuestKinds.Fetch: return $"Find {item} and extract{on}";
+                case QuestKinds.Fetch: return $"Find {item}{FetchAt(pack, o)} and extract{on}";
                 case QuestKinds.HandIn: return $"Hand in {item}";
                 case QuestKinds.Deliver: return $"Bring {item} to the {QuestKinds.GiverName(o.to)}";
                 case QuestKinds.Visit: return o.hold > 0 ? $"Hold {place} for {o.hold:0} s, extract" : $"Reach {place}, extract";
@@ -135,6 +135,15 @@ namespace Dustline.Quests
                 if (words[i].Length > 0)
                     words[i] = char.ToUpperInvariant(words[i][0]) + words[i].Substring(1);
             return string.Join("-", words);
+        }
+
+        // where a quest item lies: the place when there is one, so the player knows where to go (the map marks it too)
+        static string FetchAt(QuestPack pack, QuestObjective o)
+        {
+            if (o.places == null || o.places.Count != 1)
+                return "";
+            string place = PlaceName(pack, o.places[0]);
+            return place != null ? " at " + place : "";
         }
 
         static string PlaceName(QuestPack pack, string placeId)

@@ -85,6 +85,47 @@ namespace Dustline.Quests
             public GuideMarkers Marker;
         }
 
+        // A quest item hidden for this raid: where it lies, until it is in the backpack.
+        sealed class Find
+        {
+            public QuestDef Quest;
+            public ItemDefinition Item;
+            public Vector3 At;
+            public bool Done;
+            public GuideMarkers Marker;
+        }
+
+        readonly List<Find> finds = new List<Find>();
+
+        // A spot the HUD marks on the minimap and the big map: a quest item to find or a place to reach.
+        public readonly struct Waypoint
+        {
+            public readonly Vector3 Position;
+            public readonly string Label;
+
+            public Waypoint(Vector3 position, string label)
+            {
+                Position = position;
+                Label = label;
+            }
+        }
+
+        // The open quest spots of this raid (secret quests are found, not shown).
+        public List<Waypoint> Waypoints
+        {
+            get
+            {
+                var list = new List<Waypoint>();
+                foreach (Find find in finds)
+                    if (!find.Done && !find.Quest.secret)
+                        list.Add(new Waypoint(find.At, find.Quest.name));
+                foreach (Zone zone in zones)
+                    if (!zone.Done && !zone.Quest.secret)
+                        list.Add(new Waypoint(new Vector3(zone.Place.x, 0f, zone.Place.z), zone.Quest.name));
+                return list;
+            }
+        }
+
         void Begin(RaidManager raid, string map)
         {
             Current = this;
@@ -110,6 +151,9 @@ namespace Dustline.Quests
             foreach (Zone zone in zones)
                 if (zone.Marker != null)
                     Destroy(zone.Marker.gameObject);
+            foreach (Find find in finds)
+                if (find.Marker != null)
+                    Destroy(find.Marker.gameObject);
             if (Current == this)
                 Current = null;
         }
@@ -148,7 +192,8 @@ namespace Dustline.Quests
                         // one piece per place, even if two quests ask for the same item there
                         if (place == null || place.map != mapId || !used.Add(o.item + "@" + placeId))
                             continue;
-                        Hide(item, place);
+                        Vector3 at = Hide(item, place);
+                        finds.Add(new Find { Quest = quest, Item = item, At = at, Marker = quest.secret ? null : GuideMarkers.Create() });
                     }
                 }
                 else if (o.kind == QuestKinds.Visit || o.kind == QuestKinds.Place)
@@ -168,8 +213,8 @@ namespace Dustline.Quests
             }
         }
 
-        // Into the nearest closed container around the place, else on the ground at the place.
-        static void Hide(ItemDefinition item, QuestPlace place)
+        // Into the nearest closed container around the place, else on the ground at the place. Returns where it is.
+        static Vector3 Hide(ItemDefinition item, QuestPlace place)
         {
             var at = new Vector3(place.x, 0f, place.z);
             LootContainer best = null;
@@ -188,9 +233,12 @@ namespace Dustline.Quests
             }
 
             if (best != null)
+            {
                 best.AddExtra(new ItemStack(item, 1));
-            else
-                LootPickup.SpawnDropped(item, 1, at, 0f);
+                return best.transform.position;
+            }
+            LootPickup.SpawnDropped(item, 1, at, 0f);
+            return at;
         }
 
         // ----- during the raid -----
@@ -220,6 +268,41 @@ namespace Dustline.Quests
             }
 
             UpdateZones();
+            UpdateFinds();
+        }
+
+        // A hidden item stays marked until it is in the backpack; the nearest one also gets the trail of chevrons
+        // from the player.
+        void UpdateFinds()
+        {
+            GridInventory pack = manager.PlayerInventory != null ? manager.PlayerInventory.Inventory : null;
+            Vector3? player = manager.Player != null ? manager.Player.transform.position : (Vector3?)null;
+            Find nearest = null;
+            float nearestDistance = float.MaxValue;
+            foreach (Find find in finds)
+                if (!find.Done && find.Marker != null && player.HasValue)
+                {
+                    float d = Vector3.Distance(find.At, player.Value);
+                    if (d < nearestDistance)
+                    {
+                        nearestDistance = d;
+                        nearest = find;
+                    }
+                }
+            foreach (Find find in finds)
+            {
+                if (find.Done)
+                    continue;
+                if (pack != null && pack.CountOf(find.Item) > 0)
+                {
+                    find.Done = true;
+                    find.Marker?.Hide();
+                    if (!find.Quest.secret)
+                        Tell($"{find.Quest.name}: {find.Item.DisplayName} found, now extract");
+                    continue;
+                }
+                find.Marker?.Show(find.At, MarkerHeight, 1.4f, find == nearest ? player : null);
+            }
         }
 
         void UpdateZones()

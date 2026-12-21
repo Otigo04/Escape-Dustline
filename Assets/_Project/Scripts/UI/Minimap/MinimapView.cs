@@ -7,7 +7,8 @@ namespace Dustline.UI
 {
     // The raid minimap (UI Toolkit, styles in code): a small player-centered window at the top right and, on a tap,
     // the whole map large in the middle. Shows the player, where he looks, the exits (grey while closed) and where the
-    // bosses live (a red skull at their home while they are alive, MapBosses); never other enemies or loot.
+    // bosses live (a red skull at their home while they are alive, MapBosses) and the open quest spots (a yellow "!",
+    // QuestRaidDirector.Waypoints); never other enemies or loot.
     // The picture is baked in the editor (Dustline > Bake Minimaps), so the map costs no extra camera at runtime.
     public class MinimapView
     {
@@ -26,6 +27,10 @@ namespace Dustline.UI
         static readonly Color PlayerColor = new Color(1f, 0.85f, 0.25f);
         static readonly Color BossColor = new Color(0.92f, 0.2f, 0.16f);
         const float Skull = 26f;
+        // quest spots: a yellow "!" like a quest giver, refreshed a few times a second
+        static readonly Color QuestColor = new Color(1f, 0.82f, 0.1f);
+        const float QuestMark = 30f;
+        const float QuestScanSeconds = 0.25f;
 
         readonly MinimapData data;
         readonly Transform player;
@@ -39,6 +44,11 @@ namespace Dustline.UI
         readonly List<VisualElement> smallBosses = new List<VisualElement>();
         readonly List<VisualElement> bigBosses = new List<VisualElement>();
         readonly float smallMapPx;
+        readonly List<VisualElement> smallQuests = new List<VisualElement>();
+        readonly List<VisualElement> bigQuests = new List<VisualElement>();
+        readonly List<Label> bigQuestLabels = new List<Label>();
+        List<Dustline.Quests.QuestRaidDirector.Waypoint> quests = new List<Dustline.Quests.QuestRaidDirector.Waypoint>();
+        float nextQuestScan;
 
         public VisualElement Root => small;
         public bool BigOpen => big.style.display == DisplayStyle.Flex;
@@ -192,6 +202,8 @@ namespace Dustline.UI
                 skull.style.opacity = clamped ? 0.75f : 1f;
             }
 
+            TickQuests(p, half);
+
             if (BigOpen)
             {
                 bigArrow.style.translate = new Translate(p.x * BigInner, (1f - p.y) * BigInner);
@@ -208,6 +220,87 @@ namespace Dustline.UI
                 for (int i = 0; i < bossHomes.Count; i++)
                     bigBosses[i].style.display = bossHealth[i] != null && !bossHealth[i].IsDead ? DisplayStyle.Flex : DisplayStyle.None;
             }
+        }
+
+        // The yellow "!" marks of the open quest spots, on both maps (the big one with the quest name).
+        void TickQuests(Vector2 p, float half)
+        {
+            if (Time.unscaledTime >= nextQuestScan)
+            {
+                nextQuestScan = Time.unscaledTime + QuestScanSeconds;
+                var director = Dustline.Quests.QuestRaidDirector.Current;
+                quests = director != null ? director.Waypoints : new List<Dustline.Quests.QuestRaidDirector.Waypoint>();
+                while (smallQuests.Count < quests.Count)
+                {
+                    smallQuests.Add(AddQuestMark(small, smallArrow));
+                    VisualElement mark = AddQuestMark(big, bigArrow);
+                    var label = new Label { pickingMode = PickingMode.Ignore };
+                    label.style.position = Position.Absolute;
+                    label.style.left = QuestMark + 4f;
+                    label.style.top = -2f;
+                    label.style.fontSize = 22f;
+                    label.style.color = QuestColor;
+                    label.style.textShadow = new TextShadow { offset = new Vector2(2f, 2f), color = new Color(0f, 0f, 0f, 0.8f) };
+                    label.style.whiteSpace = WhiteSpace.NoWrap;
+                    mark.Add(label);
+                    bigQuests.Add(mark);
+                    bigQuestLabels.Add(label);
+                }
+            }
+
+            for (int i = 0; i < smallQuests.Count; i++)
+            {
+                bool shown = i < quests.Count;
+                smallQuests[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                bigQuests[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!shown)
+                    continue;
+
+                Vector2 q = MinimapMath.WorldToMap(quests[i].Position, data.Center, data.Size, data.Yaw);
+                var offset = new Vector2((q.x - p.x) * smallMapPx, -(q.y - p.y) * smallMapPx);
+                offset = MinimapMath.ClampToSquare(offset, half - QuestMark * 0.5f - 2f, out bool clamped);
+                smallQuests[i].style.translate = new Translate(half + offset.x - QuestMark * 0.5f, half + offset.y - QuestMark * 0.5f);
+                // pulses at the edge, so the way out of the small window is easy to spot
+                smallQuests[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : 1f;
+
+                if (BigOpen)
+                {
+                    bigQuests[i].style.translate = new Translate(q.x * BigInner - QuestMark * 0.5f, (1f - q.y) * BigInner - QuestMark * 0.5f);
+                    bigQuestLabels[i].text = quests[i].Label;
+                }
+            }
+        }
+
+        // under the player arrow, so the arrow stays on top when the player stands on the spot
+        static VisualElement AddQuestMark(VisualElement parent, VisualElement below)
+        {
+            var mark = new VisualElement { pickingMode = PickingMode.Ignore };
+            mark.style.position = Position.Absolute;
+            mark.style.left = 0f;
+            mark.style.top = 0f;
+            mark.style.width = QuestMark;
+            mark.style.height = QuestMark;
+            mark.style.backgroundColor = QuestColor;
+            mark.style.alignItems = Align.Center;
+            mark.style.justifyContent = Justify.Center;
+            SetBorder(mark, 3f, new Color(0.25f, 0.16f, 0f), QuestMark * 0.5f);
+            var bang = new Label("!") { pickingMode = PickingMode.Ignore };
+            bang.style.fontSize = 24f;
+            bang.style.unityFontStyleAndWeight = FontStyle.Bold;
+            bang.style.color = new Color(0.15f, 0.1f, 0f);
+            bang.style.marginLeft = 0f;
+            bang.style.marginRight = 0f;
+            bang.style.marginTop = 0f;
+            bang.style.marginBottom = 0f;
+            bang.style.paddingLeft = 0f;
+            bang.style.paddingRight = 0f;
+            bang.style.paddingTop = 0f;
+            bang.style.paddingBottom = 0f;
+            bang.style.unityTextAlign = TextAnchor.MiddleCenter;
+            mark.Add(bang);
+            int index = below != null && below.parent == parent ? parent.IndexOf(below) : parent.childCount;
+            parent.Insert(index, mark);
+            return mark;
         }
 
         void PlaceBigDots()
