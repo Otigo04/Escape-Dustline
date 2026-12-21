@@ -196,8 +196,13 @@ namespace Dustline.EditorTools
                 {
                     GameObject slab = SuburbsGeometry.Slab(level, b.Id, r.center.x, r.center.y, r.width, r.height, 1f, Mat("Valeria_Stone", new Color(0.6f, 0.57f, 0.52f)));
                     // the old well is the fountain of the kit, the box only blocks
-                    if (b.Id == "well" && Place("Well", new Vector3(r.center.x, 0f, r.center.y), 0f, level) != null)
+                    GameObject well = b.Id == "well" ? Place("Well", new Vector3(r.center.x, 0f, r.center.y), 0f, level) : null;
+                    if (well != null)
+                    {
                         slab.GetComponent<Renderer>().enabled = false;
+                        // stands outside the chunks: one palette renderer instead of one per part (kit2 well has ~28)
+                        Merge(well, _ => "Piece");
+                    }
                 }
             }
         }
@@ -497,10 +502,16 @@ namespace Dustline.EditorTools
             var pine = AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf("Tree_Pine"));
             if (pine == null)
                 return;
-            var parts = new List<(Mesh mesh, Matrix4x4 local, Material material)>();
+            // every submesh with its own material (kit2 parts carry several materials in one mesh)
+            var parts = new List<(Mesh mesh, int sub, Matrix4x4 local, Material material)>();
             foreach (MeshFilter filter in pine.GetComponentsInChildren<MeshFilter>(true))
-                if (!filter.name.StartsWith("COL_"))
-                    parts.Add((filter.sharedMesh, pine.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix, filter.GetComponent<MeshRenderer>().sharedMaterial));
+            {
+                if (filter.name.StartsWith("COL_"))
+                    continue;
+                Material[] own = filter.GetComponent<MeshRenderer>().sharedMaterials;
+                for (int sub = 0; sub < filter.sharedMesh.subMeshCount; sub++)
+                    parts.Add((filter.sharedMesh, sub, pine.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix, own[Mathf.Min(sub, own.Length - 1)]));
+            }
 
             float start = ValeriaLayout.Half + 1.2f;
             var chunks = new Dictionary<(int, int), Dictionary<Material, List<CombineInstance>>>();
@@ -523,31 +534,28 @@ namespace Dustline.EditorTools
                 var key = (Mathf.FloorToInt(x / ForestChunk), Mathf.FloorToInt(z / ForestChunk));
                 if (!chunks.TryGetValue(key, out var byMaterial))
                     chunks[key] = byMaterial = new Dictionary<Material, List<CombineInstance>>();
-                foreach (var (mesh, local, material) in parts)
+                foreach (var (mesh, sub, local, material) in parts)
                 {
                     if (!byMaterial.TryGetValue(material, out var list))
                         byMaterial[material] = list = new List<CombineInstance>();
-                    list.Add(new CombineInstance { mesh = mesh, transform = place * local });
+                    list.Add(new CombineInstance { mesh = mesh, subMeshIndex = sub, transform = place * local });
                 }
             }
 
             var root = new GameObject("Forest").transform;
             root.SetParent(level, false);
+            // one palette mesh per patch (like the Suburbs forest), not one per material
             foreach (var pair in chunks)
             {
-                foreach (var byMaterial in pair.Value)
-                {
-                    var mesh = new Mesh { name = $"Forest {pair.Key.Item1} {pair.Key.Item2} {byMaterial.Key.name}", indexFormat = IndexFormat.UInt32 };
-                    mesh.CombineMeshes(byMaterial.Value.ToArray(), true, true);
-                    SuburbsAssetStore.Add(store, mesh);
-                    var go = new GameObject(mesh.name);
-                    go.transform.SetParent(root, false);
-                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                    var renderer = go.AddComponent<MeshRenderer>();
-                    renderer.sharedMaterial = byMaterial.Key;
-                    renderer.shadowCastingMode = ShadowCastingMode.Off;
-                    GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
-                }
+                Mesh mesh = SuburbsPalette.Flatten($"Forest {pair.Key.Item1} {pair.Key.Item2}", pair.Value);
+                SuburbsAssetStore.Add(store, mesh);
+                var go = new GameObject(mesh.name);
+                go.transform.SetParent(root, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = SuburbsPalette.Material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
             }
 
             var floor = GameObject.CreatePrimitive(PrimitiveType.Quad);

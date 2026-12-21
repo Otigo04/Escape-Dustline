@@ -194,11 +194,17 @@ namespace Dustline.EditorTools
                 return;
             }
 
-            var parts = new System.Collections.Generic.List<(Mesh mesh, Matrix4x4 local, Material material)>();
+            // every submesh with its own material (kit2 parts carry several materials in one mesh)
+            var parts = new System.Collections.Generic.List<(Mesh mesh, int sub, Matrix4x4 local, Material material)>();
             foreach (MeshFilter filter in pine.GetComponentsInChildren<MeshFilter>(true))
-                if (!filter.name.StartsWith("COL_"))
-                    parts.Add((filter.sharedMesh, pine.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix,
-                        filter.GetComponent<MeshRenderer>().sharedMaterial));
+            {
+                if (filter.name.StartsWith("COL_"))
+                    continue;
+                Material[] own = filter.GetComponent<MeshRenderer>().sharedMaterials;
+                for (int sub = 0; sub < filter.sharedMesh.subMeshCount; sub++)
+                    parts.Add((filter.sharedMesh, sub, pine.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix,
+                        own[Mathf.Min(sub, own.Length - 1)]));
+            }
             if (parts.Count == 0)
                 return;
 
@@ -226,11 +232,11 @@ namespace Dustline.EditorTools
                     var key = (Mathf.FloorToInt(x / ForestChunk), Mathf.FloorToInt(z / ForestChunk));
                     if (!chunks.TryGetValue(key, out var byMaterial))
                         chunks[key] = byMaterial = new System.Collections.Generic.Dictionary<Material, System.Collections.Generic.List<CombineInstance>>();
-                    foreach (var (mesh, local, material) in parts)
+                    foreach (var (mesh, sub, local, material) in parts)
                     {
                         if (!byMaterial.TryGetValue(material, out var list))
                             byMaterial[material] = list = new System.Collections.Generic.List<CombineInstance>();
-                        list.Add(new CombineInstance { mesh = mesh, transform = place * local });
+                        list.Add(new CombineInstance { mesh = mesh, subMeshIndex = sub, transform = place * local });
                     }
                 }
             }
