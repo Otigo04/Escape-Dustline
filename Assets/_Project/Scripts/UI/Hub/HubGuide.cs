@@ -277,7 +277,7 @@ namespace Dustline.UI
                 }
                 else
                 {
-                    message = $"Walk to the {HubPlaceInfo.Title(place)}";
+                    message = $"Walk to {HubPlaceInfo.Named(place)}";
                     Guide(hub, target.Point);
                 }
             }

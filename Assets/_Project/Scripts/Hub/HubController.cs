@@ -221,7 +221,7 @@ namespace Dustline.Hub
                 return;
 
             GameObject instance = Instantiate(model, structures);
-            instance.name = HubPlaceInfo.Title(structure.Place);
+            instance.name = structure.ModelKey == "home_tent" ? "Home Tent" : HubPlaceInfo.Title(structure.Place);
             instance.transform.position = new Vector3(structure.Center.x, 0f, structure.Center.y);
 
             Transform interact = null;
@@ -235,17 +235,26 @@ namespace Dustline.Hub
                     t.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
             }
 
-            HubInteractable.Attach(instance, structure.Place, interact);
             CampMerge.Merge(instance.transform, instance.transform, CampMerge.Options.Object);
 
+            // Whoever stands at a fixed structure is the one to talk to (Mara at the home tent): the interaction sits on
+            // the character, not on the tent beside her. Before, the tent's door point was the target, so next to Mara
+            // the button either did not show up or named the tent ("Camp Elder").
+            bool staffed = false;
             foreach (HubLayout.Npc npc in HubLayout.Npcs)
             {
                 if (npc.Place != structure.Place)
                     continue;
 
                 var position = new Vector3(structure.Center.x + npc.Offset.x, 0f, structure.Center.y + npc.Offset.y);
-                HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform, font).transform.SetParent(structures, true);
+                HubNpc person = HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform, font);
+                person.transform.SetParent(structures, true);
+                HubInteractable.Attach(person.gameObject, structure.Place, null);
+                staffed = true;
             }
+
+            if (!staffed)
+                HubInteractable.Attach(instance, structure.Place, interact);
         }
 
         // A fence around the plot, so the player cannot walk out of the hub.
@@ -369,7 +378,7 @@ namespace Dustline.Hub
             if (Mode != HubMode.Explore || player == null)
                 return;
 
-            SetNearest(HubInteractable.Nearest(player.transform.position, InteractRange));
+            SetNearest(HubInteractable.Nearest(player.transform.position, player.transform.forward, InteractRange, nearest));
             CheckTap();
         }
 

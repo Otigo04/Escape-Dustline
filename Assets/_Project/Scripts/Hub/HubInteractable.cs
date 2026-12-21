@@ -39,21 +39,47 @@ namespace Dustline.Hub
         }
 
         // The usable place closest to the position, or null if none is within range.
-        public static HubInteractable Nearest(Vector3 position, float range)
+        public static HubInteractable Nearest(Vector3 position, float range) => Nearest(position, Vector3.zero, range, null);
+
+        // The place the player means: within range, the one he looks at and stands closest to wins (Score). The one
+        // picked before keeps its turn until another is clearly better, so the button does not flicker between two
+        // neighbors (a trader in front of his stall, Mara beside the tent).
+        public static HubInteractable Nearest(Vector3 position, Vector3 forward, float range, HubInteractable current)
         {
             HubInteractable best = null;
-            float bestDistance = range;
+            float bestScore = float.MaxValue;
             foreach (HubInteractable candidate in all)
             {
-                float distance = candidate.DistanceTo(position);
-                if (distance <= bestDistance)
+                if (candidate.DistanceTo(position) > range)
+                    continue;
+
+                float score = Score(position, forward, candidate.Point);
+                if (candidate == current)
+                    score -= Stickiness;
+                if (score < bestScore)
                 {
                     best = candidate;
-                    bestDistance = distance;
+                    bestScore = score;
                 }
             }
 
             return best;
+        }
+
+        public const float FacingBonus = 1.2f;
+        public const float Stickiness = 0.35f;
+
+        // Flat distance, less up to FacingBonus meters when the point lies straight ahead. Lower is better.
+        public static float Score(Vector3 position, Vector3 forward, Vector3 point)
+        {
+            Vector3 d = point - position;
+            d.y = 0f;
+            forward.y = 0f;
+            float distance = d.magnitude;
+            if (distance < 0.001f || forward.sqrMagnitude < 0.001f)
+                return distance;
+            float facing = Mathf.Max(0f, Vector3.Dot(d / distance, forward.normalized));
+            return distance - FacingBonus * facing;
         }
     }
 }

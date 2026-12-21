@@ -47,7 +47,7 @@ namespace Dustline.UI
 
         public override string Title => "Gifts";
         public override bool Wide => true;
-        public override string Speaker => withElder ? "Camp Elder" : null;
+        public override string Speaker => withElder ? "Mara (Camp Elder)" : null;
 
         public override string Speech
         {

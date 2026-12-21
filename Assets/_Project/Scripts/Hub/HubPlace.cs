@@ -30,13 +30,16 @@ namespace Dustline.Hub
                 case HubPlace.RaidGate: return "Trail Out";
                 case HubPlace.Quartermaster: return "Quartermaster";
                 case HubPlace.Tailor: return "Tailor";
-                case HubPlace.Elder: return "Camp Elder";
+                case HubPlace.Elder: return "Mara";
                 case HubPlace.WeaponDealer: return "Weapon Dealer";
                 case HubPlace.ArmorDealer: return "Armor Dealer";
                 case HubPlace.ScrapDealer: return "Scrap Dealer";
                 default: return string.Empty;
             }
         }
+
+        // The place in a sentence: "Mara", "the Storage".
+        public static string Named(HubPlace place) => place == HubPlace.Elder ? Title(place) : "the " + Title(place);
 
         // Text of the interact button while the player stands at the place.
         public static string Action(HubPlace place)

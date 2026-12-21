@@ -582,7 +582,7 @@ namespace Dustline.UI
             if (hub.Nearest == target)
                 Interact();
             else
-                ShowToast($"Walk closer to the {HubPlaceInfo.Title(target.Place)}");
+                ShowToast($"Walk closer to {HubPlaceInfo.Named(target.Place)}");
         }
 
         void Interact()
@@ -607,20 +607,14 @@ namespace Dustline.UI
             }
         }
 
-        // Mara is the camp elder and tells the main story: a story quest to turn in comes first, then today's gift, then
-        // whatever of her story is open; without any, the gifts as before.
+        // Mara is the camp elder and tells the main story: a story quest to turn in comes first, then today's gift, and
+        // otherwise her story in the journal (what is open, what comes next); the gifts only without a quest book.
         void TalkToMara()
         {
             Quests.QuestBook book = Quests.QuestRuntime.Current;
             bool ready = book != null && book.ReadyCount(Quests.QuestKinds.Mara) > 0;
-            bool open = false;
-            if (book != null)
-                foreach (Quests.QuestDef q in book.Visible(Quests.QuestKinds.Mara))
-                {
-                    Quests.QuestStatus status = book.Status(q);
-                    open |= status == Quests.QuestStatus.Available || status == Quests.QuestStatus.Active;
-                }
-            if (ready || (open && !state.Daily.CanClaim(DailyBonus.DayNumber(System.DateTime.UtcNow))))
+            bool gift = state.Daily.CanClaim(DailyBonus.DayNumber(System.DateTime.UtcNow));
+            if (ready || (book != null && !gift))
                 OpenWindow(ProfileWindow.Journal(story: true));
             else
                 OpenWindow(new GiftWindow(GiftWindow.Tab.Daily, true));
