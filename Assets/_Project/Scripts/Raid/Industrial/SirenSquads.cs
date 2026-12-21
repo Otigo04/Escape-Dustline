@@ -10,6 +10,7 @@ namespace Dustline.Raid
     public sealed class SirenSquads : MonoBehaviour
     {
         public const float SirenSeconds = 6f;
+        const float Reached = 5f;
         // the end of the locker room, between the two rows of lockers
         public static readonly Vector3 CasePoint = new Vector3(26f, 0f, -20.4f);
 
@@ -30,7 +31,8 @@ namespace Dustline.Raid
         sealed class March
         {
             public SquadBrain Brain;
-            public Vector3 End;
+            public Vector3[] Way;
+            public int Step;
         }
 
         readonly List<March> marches = new List<March>();
@@ -68,49 +70,61 @@ namespace Dustline.Raid
             if (marches.Count > 0 && Time.time >= nextCheck)
             {
                 nextCheck = Time.time + 1f;
-                CheckArrivals();
+                Lead();
             }
         }
 
         void Send(string[] prefabs, Vector3 at, Vector3[] way)
         {
-            SquadBrain brain = EventSquads.Spawn("Squad (Shift Change)", prefabs, at, 0.6f, SquadRoutine.Patrol, way);
+            SquadBrain brain = EventSquads.Spawn("Squad (Shift Change)", prefabs, at, 0.6f, SquadRoutine.Guard, null);
             if (brain != null)
-                marches.Add(new March { Brain = brain, End = way[way.Length - 1] });
+                marches.Add(new March { Brain = brain, Way = way });
         }
 
-        // A patrol would walk its round again: whoever is there stays and guards the foundry's south gates.
-        void CheckArrivals()
+        // Leads the squads from point to point. An order and not a patrol: patrols far from the player sleep (EnemySleep),
+        // and they would walk back again. Whoever meets the player fights and catches up later.
+        void Lead()
         {
             for (int i = marches.Count - 1; i >= 0; i--)
             {
                 March march = marches[i];
+                IReadOnlyList<RangedEnemy> members = march.Brain != null ? march.Brain.Members : null;
                 bool alive = false, there = false;
-                if (march.Brain != null)
-                    foreach (RangedEnemy member in march.Brain.Members)
-                    {
-                        if (member == null || member.Health == null || member.Health.IsDead)
-                            continue;
-                        alive = true;
-                        Vector3 d = member.transform.position - march.End;
-                        d.y = 0f;
-                        there |= d.sqrMagnitude < 16f && (member.Mind == null || member.Mind.State == MindState.Routine);
-                    }
-                if (alive && !there)
-                    continue;
-                if (there)
+                for (int m = 0; members != null && m < members.Count; m++)
                 {
-                    int count = march.Brain.Members.Count;
-                    for (int m = 0; m < count; m++)
-                    {
-                        RangedEnemy member = march.Brain.Members[m];
-                        if (member != null && member.Health != null && !member.Health.IsDead && (member.Mind == null || member.Mind.State == MindState.Routine))
-                            member.JoinSquad(new EnemyMind(march.End + SquadBrain.SpreadAround(m, count), SquadRoutine.Guard, null));
-                    }
+                    if (!Walks(members[m]))
+                        continue;
+                    alive = true;
+                    Vector3 d = members[m].transform.position - march.Way[march.Step];
+                    d.y = 0f;
+                    there |= d.sqrMagnitude < Reached * Reached;
                 }
-                marches.RemoveAt(i);
+                if (!alive)
+                {
+                    marches.RemoveAt(i);
+                    continue;
+                }
+
+                bool last = march.Step == march.Way.Length - 1;
+                if (there && last)
+                {
+                    // here they stay and guard the foundry's south gates
+                    for (int m = 0; m < members.Count; m++)
+                        if (Walks(members[m]) && members[m].Mind.State != MindState.Engaged)
+                            members[m].JoinSquad(new EnemyMind(march.Way[march.Step] + SquadBrain.SpreadAround(m, members.Count), SquadRoutine.Guard, null));
+                    marches.RemoveAt(i);
+                    continue;
+                }
+
+                if (there)
+                    march.Step++;
+                for (int m = 0; m < members.Count; m++)
+                    if (Walks(members[m]) && (there || members[m].Mind.State != MindState.Alerted) && members[m].Mind.State != MindState.Engaged)
+                        members[m].Mind.Alarm(march.Way[march.Step] + SquadBrain.SpreadAround(m, members.Count));
             }
         }
+
+        static bool Walks(RangedEnemy member) => member != null && member.Mind != null && member.Health != null && !member.Health.IsDead;
     }
 
     // Enemies that an event brings along: spawned from the roster on the NavMesh, with a squad brain of their own.
