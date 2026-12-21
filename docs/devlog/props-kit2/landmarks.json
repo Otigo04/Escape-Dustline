@@ -1,0 +1,173 @@
+{
+ "family": "landmarks",
+ "ok": true,
+ "count": 3,
+ "failed": [],
+ "props": [
+  {
+   "name": "Windmill",
+   "budget": 3000,
+   "tris_new": 2160,
+   "size_new": [
+    8.33,
+    11.765,
+    5.37
+   ],
+   "centre_new": [
+    -0.0,
+    0.165
+   ],
+   "ground_new": -0.001,
+   "tris_old": 216,
+   "size_old": [
+    8.344,
+    11.772,
+    4.95
+   ],
+   "centre_old": [
+    -0.0,
+    0.175
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "Anim_Rotor",
+     "COL_Tower",
+     "Deco_Roof"
+    ],
+    "new": [
+     "Anim_Rotor",
+     "COL_Tower",
+     "Deco_Roof",
+     "Deco_RoofFinial",
+     "Deco_RoofPatch",
+     "Deco_RoofRim",
+     "Deco_RoofRow"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_RoofFinial",
+     "Deco_RoofPatch",
+     "Deco_RoofRim",
+     "Deco_RoofRow"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "windmill"
+  },
+  {
+   "name": "Silo",
+   "budget": 3000,
+   "tris_new": 1808,
+   "size_new": [
+    5.08,
+    11.025,
+    5.369
+   ],
+   "centre_new": [
+    0.136,
+    0.285
+   ],
+   "ground_new": -0.024,
+   "tris_old": 284,
+   "size_old": [
+    4.868,
+    10.4,
+    4.925
+   ],
+   "centre_old": [
+    0.191,
+    0.163
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Body",
+     "Deco_Roof"
+    ],
+    "new": [
+     "COL_Body",
+     "Deco_Roof",
+     "Deco_RoofHatch",
+     "Deco_RoofRail",
+     "Deco_RoofRim",
+     "Deco_RoofRust",
+     "Deco_RoofVent",
+     "Deco_RoofVentCap"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_RoofHatch",
+     "Deco_RoofRail",
+     "Deco_RoofRim",
+     "Deco_RoofRust",
+     "Deco_RoofVent",
+     "Deco_RoofVentCap"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "silo"
+  },
+  {
+   "name": "Watchtower",
+   "budget": 3000,
+   "tris_new": 2808,
+   "size_new": [
+    3.562,
+    8.1,
+    3.781
+   ],
+   "centre_new": [
+    -0.0,
+    0.109
+   ],
+   "ground_new": -0.005,
+   "tris_old": 180,
+   "size_old": [
+    3.6,
+    7.475,
+    3.6
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Leg",
+     "Deco_Roof",
+     "Deco_RoofPost",
+     "Light"
+    ],
+    "new": [
+     "COL_Leg",
+     "Deco_Roof",
+     "Deco_RoofBeam",
+     "Deco_RoofCap",
+     "Deco_RoofPost",
+     "Deco_RoofRib",
+     "Deco_RoofRust",
+     "Deco_RoofSheet",
+     "Light"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_RoofBeam",
+     "Deco_RoofCap",
+     "Deco_RoofRib",
+     "Deco_RoofRust",
+     "Deco_RoofSheet"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "watchtower"
+  }
+ ]
+}
