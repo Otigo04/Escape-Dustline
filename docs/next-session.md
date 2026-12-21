@@ -5,6 +5,13 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## Stand 21.12., Mac: Prop-Kit 2 exportiert (Task 6)
+
+- Alle kit2-Familien exportiert (`make_suburbs_props/life`, `make_valeria_kit`, Export ohne Fenster mit `__file__` gesetzt: `--python-expr "__file__='<abs>'; exec(compile(open(__file__).read(), __file__, 'exec'))"`, sonst greift `ADD_TO` nicht), Valeria und Suburbs neu gebaut, EditMode 776/776.
+- Draw Calls (ohne Gegner, fester Varianten-/Scatter-Seed, Messpunkte und Tabelle in `docs/devlog/props-kit2/messung.md`): meist gleich oder weniger (Heights 104 → 88), Unfall +6, Spielplatz +7 (Rauschen durch Tiere ±8).
+- Behoben: bewegte Teile/Tiere werden beim Export je Pivot zu einem Mesh (`kit2/overrides.compact`), Wald nahm nur Submesh 0, Valeria-Brunnen und -Wald über die Palette.
+- Messen im Editor ohne Fokus: `Application.runInBackground = true` nach Play setzen, sonst läuft kein Frame.
+
 ## Stand 21.12., Mac: Mehr Action im Kampf (Orhan: „monoton, nicht spektakulär“)
 
 - **Paket 1, Umgebung kämpft mit:** Explosive Fässer und Gaskanister (`ExplosiveProp`): angeschossen brennen sie, zeigen 0,7 s (Kanister 0,45 s) einen roten Explosionsring, dann Explosion (Fass 75 Schaden / 4,5 m, Kanister 48 / 3,2 m) für Spieler *und* Gegner, Feuerball, Rauchsäule, Wackeln nach Entfernung, Nachbarn gehen 0,14 s + 0,05 s je Glied später hoch (Kette). Kisten, Bretterzäune, Sandsackwände (`Destructible`) nehmen Kugeln und Explosionen nach Material (Sandsack 30 % Kugeln, Holz doppelt bei Explosion), wackeln bei Treffern, brechen zu flachem Schutt ohne Kollision (NavMesh-Hindernis aus), Splitter/Staub/Geräusch. Explosionen (Fass, Granate, Bomber-Weste) werfen Körper ~2 m weg (`KnockbackReceiver.AddThrow`, über den CharacterController, keine Physik), Gegner sind solange benommen. Lichter/Partikel laufen über FxHost (Effekt-Licht-Deckel, Partikeldichte, Low ohne Mesh-Splitter).
