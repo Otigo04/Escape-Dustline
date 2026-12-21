@@ -1,0 +1,366 @@
+{
+ "family": "plants",
+ "ok": true,
+ "count": 9,
+ "failed": [],
+ "props": [
+  {
+   "name": "Tree_Leaf",
+   "budget": 600,
+   "tris_new": 456,
+   "size_new": [
+    3.25,
+    5.232,
+    3.366
+   ],
+   "centre_new": [
+    -0.09,
+    -0.016
+   ],
+   "ground_new": -0.031,
+   "tris_old": 214,
+   "size_old": [
+    3.319,
+    5.5,
+    3.1
+   ],
+   "centre_old": [
+    0.093,
+    -0.05
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Trunk",
+     "Crown"
+    ],
+    "new": [
+     "COL_Trunk",
+     "Crown"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "Crown: 1x (old 3x)"
+   ],
+   "key": "tree_leaf"
+  },
+  {
+   "name": "Tree_Pine",
+   "budget": 600,
+   "tris_new": 280,
+   "size_new": [
+    2.71,
+    5.8,
+    2.624
+   ],
+   "centre_new": [
+    -0.0,
+    -0.068
+   ],
+   "ground_new": -0.022,
+   "tris_old": 56,
+   "size_old": [
+    2.535,
+    5.8,
+    2.471
+   ],
+   "centre_old": [
+    -0.0,
+    -0.064
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Trunk",
+     "Crown"
+    ],
+    "new": [
+     "COL_Trunk",
+     "Crown"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "Crown: 4x (old 3x)"
+   ],
+   "key": "tree_pine"
+  },
+  {
+   "name": "Bush",
+   "budget": 350,
+   "tris_new": 348,
+   "size_new": [
+    1.456,
+    0.996,
+    1.386
+   ],
+   "centre_new": [
+    0.035,
+    -0.065
+   ],
+   "ground_new": 0.0,
+   "tris_old": 130,
+   "size_old": [
+    1.472,
+    1.0,
+    1.35
+   ],
+   "centre_old": [
+    0.054,
+    -0.025
+   ],
+   "ground_old": -0.04,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "bush"
+  },
+  {
+   "name": "Hedge",
+   "budget": 400,
+   "tris_new": 380,
+   "size_new": [
+    2.015,
+    1.458,
+    0.861
+   ],
+   "centre_new": [
+    -0.0,
+    0.007
+   ],
+   "ground_new": 0.0,
+   "tris_old": 24,
+   "size_old": [
+    2.0,
+    1.3,
+    0.8
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.025,
+   "special_children": {
+    "old": [
+     "COL_Hedge"
+    ],
+    "new": [
+     "COL_Hedge"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "hedge"
+  },
+  {
+   "name": "Tree_Fallen",
+   "budget": 600,
+   "tris_new": 584,
+   "size_new": [
+    5.586,
+    1.688,
+    2.275
+   ],
+   "centre_new": [
+    0.398,
+    0.183
+   ],
+   "ground_new": 0.0,
+   "tris_old": 252,
+   "size_old": [
+    5.239,
+    1.8,
+    2.2
+   ],
+   "centre_old": [
+    0.26,
+    0.2
+   ],
+   "ground_old": -0.07,
+   "special_children": {
+    "old": [
+     "COL_Trunk",
+     "Crown"
+    ],
+    "new": [
+     "COL_Trunk",
+     "Crown"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Tree_Fallen"
+  },
+  {
+   "name": "Planter_Overgrown",
+   "budget": 600,
+   "tris_new": 510,
+   "size_new": [
+    1.36,
+    1.131,
+    0.726
+   ],
+   "centre_new": [
+    -0.035,
+    0.014
+   ],
+   "ground_new": 0.0,
+   "tris_old": 378,
+   "size_old": [
+    1.325,
+    1.1,
+    0.7
+   ],
+   "centre_old": [
+    -0.022,
+    -0.0
+   ],
+   "ground_old": 0.005,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Planter_Overgrown"
+  },
+  {
+   "name": "VegBed",
+   "budget": 600,
+   "tris_new": 552,
+   "size_new": [
+    2.02,
+    0.581,
+    1.22
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": -0.026,
+   "tris_old": 384,
+   "size_old": [
+    2.0,
+    0.56,
+    1.2
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "veg_bed"
+  },
+  {
+   "name": "HayBale",
+   "budget": 600,
+   "tris_new": 450,
+   "size_new": [
+    1.286,
+    1.557,
+    1.442
+   ],
+   "centre_new": [
+    0.028,
+    0.009
+   ],
+   "ground_new": -0.012,
+   "tris_old": 44,
+   "size_old": [
+    1.2,
+    1.4,
+    1.4
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": -0.0,
+   "special_children": {
+    "old": [
+     "COL_Bale"
+    ],
+    "new": [
+     "COL_Bale"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "hay_bale"
+  },
+  {
+   "name": "Haystack",
+   "budget": 600,
+   "tris_new": 439,
+   "size_new": [
+    2.705,
+    1.913,
+    1.084
+   ],
+   "centre_new": [
+    -0.003,
+    0.015
+   ],
+   "ground_new": 0.0,
+   "tris_old": 36,
+   "size_old": [
+    2.5,
+    1.8,
+    1.0
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Bales"
+    ],
+    "new": [
+     "COL_Bales"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "haystack"
+  }
+ ]
+}
