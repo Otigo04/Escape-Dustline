@@ -31,6 +31,16 @@ namespace Dustline.UI
             view.AddManipulator(new DragScroll(view));
         }
 
+        public const string KeepClass = "keep-scroll";
+
+        // A list that keeps its scroll position when the window is rebuilt (picking an entry rebuilds the page).
+        // The key tells lists apart: a list of another tab or mode starts at the top.
+        public static void Keep(ScrollView view, string key)
+        {
+            view.name = key;
+            view.AddToClassList(KeepClass);
+        }
+
         // A row of cards that is swiped from left to right. The name keeps its place when the window is rebuilt.
         public static ScrollView Carousel(string name)
         {

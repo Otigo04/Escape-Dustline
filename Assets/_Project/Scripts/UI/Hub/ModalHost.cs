@@ -198,6 +198,8 @@ namespace Dustline.UI
 
             window.OnOpen();
             SetFit(1f);
+            // a window that opens starts at the top of its lists: only its own rebuilds keep their places
+            content.Clear();
             // cards pop in when a window opens, not every time it is rebuilt
             UiKit.Animate = true;
             RebuildNow();
@@ -284,7 +286,7 @@ namespace Dustline.UI
         Action popupHost;
         public void OnPopupDismissed(Action callback) => popupHost = callback;
 
-        // Rebuilds the page, keeping the places of the swiped rows.
+        // Rebuilds the page, keeping the places of the swiped rows and the kept lists (DragScroll.Keep).
         public void Rebuild()
         {
             if (current == null)
@@ -297,12 +299,12 @@ namespace Dustline.UI
         void RebuildNow()
         {
             var rows = new System.Collections.Generic.Dictionary<string, Vector2>();
-            content.Query<ScrollView>(className: "carousel").ForEach(row => rows[row.name] = row.scrollOffset);
+            content.Query<ScrollView>().Where(Kept).ForEach(row => rows[row.name] = row.scrollOffset);
             content.Clear();
             current.Build(content);
             // rows find their height a frame later
             content.schedule.Execute(Fit).StartingIn(60);
-            content.Query<ScrollView>(className: "carousel").ForEach(row =>
+            content.Query<ScrollView>().Where(Kept).ForEach(row =>
             {
                 if (!rows.TryGetValue(row.name, out Vector2 offset))
                     return;
@@ -317,6 +319,10 @@ namespace Dustline.UI
                 row.contentContainer.RegisterCallback<GeometryChangedEvent>(Restore);
             });
         }
+
+        // a swiped row or a list that keeps its place across rebuilds, found again by its name
+        static bool Kept(ScrollView view) =>
+            !string.IsNullOrEmpty(view.name) && (view.ClassListContains("carousel") || view.ClassListContains(DragScroll.KeepClass));
 
         // Shrinks a page that is taller than the window, so nothing ever hides below the edge.
         void Fit()

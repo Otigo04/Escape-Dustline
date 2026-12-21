@@ -23,6 +23,8 @@ namespace Dustline.UI
         string reply;
         // the quest whose Abandon button was tapped once
         string abandonArmed;
+        // the list was moved to the picked quest once (opened at a quest further down); rebuilds keep the swiped place
+        bool revealed;
         // quests that were new when this view first showed them: they keep their NEW while the window is open
         readonly HashSet<string> fresh = new HashSet<string>();
 
@@ -79,7 +81,9 @@ namespace Dustline.UI
 
             var root = UiKit.Div("trade", "quests");
             FitHeight(body, root);
-            var list = new ScrollView(ScrollViewMode.Vertical) { name = "quest-list" };
+            var list = new ScrollView(ScrollViewMode.Vertical);
+            // picking a quest rebuilds the window: the list stays where it was scrolled to (one place per page)
+            DragScroll.Keep(list, "quest-list-" + (journal ? "journal" : stock.Id) + (story ? "-story" : ""));
             list.AddToClassList("trade-list");
             list.AddToClassList("quest-list");
             list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
@@ -125,6 +129,7 @@ namespace Dustline.UI
             if (quests.Count == 0 && deliveries.Count == 0 && !(journal && !story))
                 list.Add(WindowParts.Hint(story ? "Mara has nothing for you yet." : "Nothing for you yet. Come back with a higher rank."));
             root.Add(list);
+            RevealPick(list, pick);
 
             var side = UiKit.Div("trade-side", "quest-side");
             if (pick == null)
@@ -172,6 +177,31 @@ namespace Dustline.UI
         const float JournalTop = 96f;
         const float TraderTop = 128f;
 
+        // The first time a page shows, the picked card is scrolled into view (the journal opened at a quest far down).
+        // After that the list keeps the place the player scrolled to (ModalHost restores it on every rebuild).
+        void RevealPick(ScrollView list, QuestDef pick)
+        {
+            if (revealed || pick == null)
+                return;
+            revealed = true;
+            var card = list.Q("quest-" + pick.id);
+            if (card == null)
+                return;
+
+            void Reveal(GeometryChangedEvent e)
+            {
+                list.contentContainer.UnregisterCallback<GeometryChangedEvent>(Reveal);
+                // a frame later, once the page has its final height (FitHeight)
+                list.schedule.Execute(() =>
+                {
+                    if (card.panel != null && !list.contentViewport.worldBound.Contains(card.worldBound.center))
+                        list.ScrollTo(card);
+                }).StartingIn(30);
+            }
+
+            list.contentContainer.RegisterCallback<GeometryChangedEvent>(Reveal);
+        }
+
         // The quest that needs the player most: ready, then running, then new.
         static QuestDef FirstOpen(QuestBook book, List<QuestDef> quests)
         {
@@ -195,6 +225,7 @@ namespace Dustline.UI
                     story = value;
                     selected = null;
                     reply = null;
+                    revealed = false;
                     ctx.Host.Rebuild();
                 }, "tab", "plain", "quest-chip");
                 chip.name = value ? "quests-story" : journal ? "quests-open" : "quests-trader";
@@ -314,6 +345,8 @@ namespace Dustline.UI
             side.Add(UiKit.Text(chapter + where, "trade-label", "quest-meta"));
 
             var scroll = new ScrollView(ScrollViewMode.Vertical);
+            // buttons like Track rebuild the window: the text stays where it was read, another quest starts at the top
+            DragScroll.Keep(scroll, "quest-detail-" + q.id);
             scroll.AddToClassList("quest-detail");
             scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;

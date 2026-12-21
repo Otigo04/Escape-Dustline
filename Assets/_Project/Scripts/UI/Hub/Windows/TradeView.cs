@@ -29,7 +29,7 @@ namespace Dustline.UI
                 selectedOffer = -1;
 
             var root = UiKit.Div("trade");
-            var list = TileList();
+            var list = TileList("trade-buy-" + stock.Id);
             for (int i = 0; i < offers.Count; i++)
             {
                 int index = i;
@@ -158,7 +158,7 @@ namespace Dustline.UI
                 selectedSale = null;
 
             var root = UiKit.Div("trade");
-            var list = TileList();
+            var list = TileList("trade-sell-" + dealer.BuildingId);
             foreach (ItemDefinition item in order)
             {
                 ItemDefinition picked = item;
@@ -253,9 +253,11 @@ namespace Dustline.UI
 
         // ----- Parts -----
 
-        static ScrollView TileList()
+        // picking a tile rebuilds the window: the list keeps its place (one per trader and buy/sell)
+        static ScrollView TileList(string key)
         {
-            var list = new ScrollView(ScrollViewMode.Vertical) { name = "trade-list" };
+            var list = new ScrollView(ScrollViewMode.Vertical);
+            DragScroll.Keep(list, key);
             list.AddToClassList("trade-list");
             list.contentContainer.AddToClassList("trade-flow");
             list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;

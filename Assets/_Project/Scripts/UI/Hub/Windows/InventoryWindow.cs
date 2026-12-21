@@ -146,7 +146,9 @@ namespace Dustline.UI
             mineGrid = CreateGrid(mine);
             // The whole backpack is on screen: Fit shrinks the cells for a big pack. Only if that would make them
             // smaller than MinCell does this view cut the pack and scroll.
-            backpackScroll = new ScrollView(ScrollViewMode.Vertical) { name = "backpack" };
+            backpackScroll = new ScrollView(ScrollViewMode.Vertical);
+            // picking an item rebuilds the window: a backpack too tall for the screen keeps its place
+            DragScroll.Keep(backpackScroll, "backpack");
             backpackScroll.AddToClassList("gv-scroll");
             backpackScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             backpackScroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
@@ -168,7 +170,8 @@ namespace Dustline.UI
                 left.Add(safeHead);
                 safeGrid = CreateGrid(Safe);
                 safeGrid.AddToClassList("gv-safe");
-                safeScroll = new ScrollView(ScrollViewMode.Horizontal) { name = "safe" };
+                safeScroll = new ScrollView(ScrollViewMode.Horizontal);
+                DragScroll.Keep(safeScroll, "safe");
                 safeScroll.AddToClassList("gv-scroll");
                 safeScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
                 safeScroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
