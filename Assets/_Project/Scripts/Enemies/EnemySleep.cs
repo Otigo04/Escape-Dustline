@@ -1,0 +1,57 @@
+using Dustline.Raid;
+using UnityEngine;
+
+namespace Dustline.Enemies
+{
+    // Big maps with many enemies: squad members that go about their routine far from the player stand still, their figure
+    // and animation switched off. Twice a second it looks who has to wake up: the player comes closer, or the squad sends
+    // them somewhere (noise and a mate's fight arrive that way). Damage wakes at once (RangedEnemy). One for the scene,
+    // added by World.FloorTracker, so the flat maps have none.
+    public sealed class EnemySleep : MonoBehaviour
+    {
+        public const float SleepFrom = 45f;
+        public const float WakeWithin = 40f;
+        const float CheckSeconds = 0.5f;
+
+        float nextCheck;
+
+        public int Sleeping { get; private set; }
+
+        // The rule: whoever has something to do is awake; between the two distances it stays as it is.
+        public static bool ShouldSleep(bool asleep, bool idle, float distance) =>
+            idle && distance > (asleep ? WakeWithin : SleepFrom);
+
+        void Update()
+        {
+            if (Time.time < nextCheck)
+                return;
+            nextCheck = Time.time + CheckSeconds;
+
+            RaidManager manager = RaidManager.Instance;
+            if (manager == null || manager.Player == null)
+                return;
+
+            Vector3 player = manager.Player.transform.position;
+            Sleeping = 0;
+            for (int i = 0; i < RangedEnemy.Active.Count; i++)
+            {
+                RangedEnemy enemy = RangedEnemy.Active[i];
+                // no mind: a lone enemy, or the squad has not started yet
+                if (enemy == null || enemy.Mind == null || enemy.Health.IsDead)
+                    continue;
+                Vector3 offset = enemy.transform.position - player;
+                offset.y = 0f;
+                enemy.Asleep = ShouldSleep(enemy.Asleep, enemy.Mind.IsIdle && !enemy.IsEngaged, offset.magnitude);
+                if (enemy.Asleep)
+                    Sleeping++;
+            }
+        }
+
+        void OnDisable()
+        {
+            for (int i = 0; i < RangedEnemy.Active.Count; i++)
+                if (RangedEnemy.Active[i] != null)
+                    RangedEnemy.Active[i].Asleep = false;
+        }
+    }
+}

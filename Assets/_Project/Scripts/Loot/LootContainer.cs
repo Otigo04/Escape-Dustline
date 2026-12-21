@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dustline.Fx;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Loot
@@ -75,9 +76,16 @@ namespace Dustline.Loot
         // Still worth walking to: closed, or open with something left in it.
         public bool HasLootLeft => !opened || (loot != null && !loot.IsEmpty);
 
+        // The ground it stands on; a body's position is its middle, not its feet.
+        public float GroundHeight => isCorpse ? Storeys.Feet(transform) : transform.position.y;
+
         // Distance on the ground from a point to the nearest edge of the container (the player cannot stand inside it).
+        // From another storey it is out of reach. The point is the middle of the player.
         public float DistanceFrom(Vector3 point)
         {
+            if (!Storeys.Same(GroundHeight, Storeys.FeetOf(point)))
+                return float.PositiveInfinity;
+
             // a body has no collider any more, its centre counts
             Collider c = isCorpse ? null : GetComponentInChildren<Collider>();
             Vector3 nearest = c != null ? c.ClosestPoint(new Vector3(point.x, c.bounds.center.y, point.z)) : transform.position;

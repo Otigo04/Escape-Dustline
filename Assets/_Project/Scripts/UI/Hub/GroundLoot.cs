@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dustline.Loot;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.UI
@@ -59,7 +60,7 @@ namespace Dustline.UI
 
             Vector3 offset = pickup.transform.position - position;
             offset.y = 0f;
-            return offset.sqrMagnitude <= Range * Range;
+            return offset.sqrMagnitude <= Range * Range && Storeys.Same(pickup.transform.position.y, Storeys.FeetOf(position));
         }
     }
 }

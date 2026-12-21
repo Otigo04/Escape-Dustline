@@ -1,12 +1,16 @@
+using System.Collections.Generic;
 using Dustline.Combat;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Loot
 {
     // An item lying in the world. Walking close picks it up (no button needed on mobile).
     // The color follows the rarity. If the inventory is full the item stays where it is.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class LootPickup : MonoBehaviour
     {
+        static readonly List<LootPickup> active = new List<LootPickup>();
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] ItemDefinition item;
@@ -22,6 +26,16 @@ namespace Dustline.Loot
         // Dropped by the player: it is only picked up again after the player walked away from it once.
         bool waitForExit;
 
+        // everything lying around (World.FloorTracker)
+        public static IReadOnlyList<LootPickup> Active => active;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => active.Clear();
+
+        void OnEnable() => active.Add(this);
+
+        void OnDisable() => active.Remove(this);
+
         public ItemDefinition Item => item;
         public int Count => count;
         // Used-up durability of a dropped piece of gear (0 = like new), so dropping and taking it again does not repair it.
@@ -34,7 +48,8 @@ namespace Dustline.Loot
                 return null;
 
             // Rest on the ground if there is one below. Characters (anything with Health) do not count as ground.
-            RaycastHit[] hits = Physics.RaycastAll(position + Vector3.up * 3f, Vector3.down, 10f, ~0, QueryTriggerInteraction.Ignore);
+            // With storeys the search starts lower, else the loot lands on the floor above.
+            RaycastHit[] hits = Physics.RaycastAll(position + Vector3.up * (Storeys.Active ? 1f : 3f), Vector3.down, 10f, ~0, QueryTriggerInteraction.Ignore);
             float nearest = float.MaxValue;
             foreach (RaycastHit hit in hits)
             {
@@ -121,7 +136,7 @@ namespace Dustline.Loot
 
             Vector3 offset = player.transform.position - transform.position;
             offset.y = 0f;
-            if (offset.sqrMagnitude > pickupRadius * pickupRadius)
+            if (offset.sqrMagnitude > pickupRadius * pickupRadius || !Storeys.Same(transform.position.y, Storeys.Feet(player.transform)))
             {
                 waitForExit = false;
                 return;

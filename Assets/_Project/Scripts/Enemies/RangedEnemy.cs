@@ -2,6 +2,7 @@ using Dustline.Characters;
 using Dustline.Combat;
 using Dustline.Fx;
 using Dustline.Loot;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Enemies
@@ -121,6 +122,8 @@ namespace Dustline.Enemies
         public static System.Func<float> DetectionScale = () => 1f;
         // Set by NightRaid: a factor on the health of every enemy, read when its health is set (Awake, SetTier).
         public static System.Func<float> HealthScale = () => 1f;
+        // Set by a map (the power cut of the industrial zone): one more factor on how far enemies see.
+        public static System.Func<float> SightScale = () => 1f;
         // Time.time at which an enemy (a boss) last fought the player. The music listens to this.
         public static float PlayerEngagedAt { get; private set; } = float.NegativeInfinity;
         public static float BossEngagedAt { get; private set; } = float.NegativeInfinity;
@@ -130,13 +133,14 @@ namespace Dustline.Enemies
         {
             DetectionScale = () => 1f;
             HealthScale = () => 1f;
+            SightScale = () => 1f;
             PlayerEngagedAt = BossEngagedAt = float.NegativeInfinity;
             active.Clear();
             sharedGrenade = null;
         }
 
         // The distance at which this enemy notices the player, used for every "do I see the player" decision.
-        public float EffectiveDetectionRange() => definition != null ? definition.DetectionRange * Mathf.Max(0f, DetectionScale()) : 0f;
+        public float EffectiveDetectionRange() => definition != null ? definition.DetectionRange * Mathf.Max(0f, DetectionScale()) * Mathf.Max(0f, SightScale()) : 0f;
 
         EnemyMind mind;
         bool wasHit;
@@ -149,6 +153,68 @@ namespace Dustline.Enemies
         static readonly System.Collections.Generic.List<RangedEnemy> active = new System.Collections.Generic.List<RangedEnemy>();
         const float Personal = 1.2f;
         const float StuckSeconds = 2f;
+
+        // every living enemy that is switched on
+        public static System.Collections.Generic.IReadOnlyList<RangedEnemy> Active => active;
+
+        // a special way of fighting (IEnemyAbility), null for most
+        IEnemyAbility ability;
+        bool abilityMoved;
+        bool asleep;
+
+        // How fast it shoots and reloads: 1 = normal, 1.25 = a quarter faster (boss phases).
+        public float WeaponPace { get; set; } = 1f;
+        // After every shot of its own weapon, with the target.
+        public System.Action<Health> OnFired;
+
+        // Far away with nothing to do (EnemySleep): Update rests, figure and animation are off.
+        public bool Asleep
+        {
+            get => asleep;
+            set
+            {
+                if (asleep == value)
+                    return;
+                asleep = value;
+                if (avatar == null)
+                    return;
+                avatar.enabled = !value;
+                if (avatar.Visual != null)
+                    avatar.Visual.gameObject.SetActive(!value);
+            }
+        }
+
+        // Walks this way for this frame (m/s, flat). Only inside IEnemyAbility.Tick, once.
+        public void AbilityMove(Vector3 flatVelocity)
+        {
+            flatVelocity.y = 0f;
+            abilityMoved = true;
+            Move(flatVelocity);
+        }
+
+        // Turns towards a direction as fast as this type turns.
+        public void AbilityFace(Vector3 flatDirection, float dt)
+        {
+            flatDirection.y = 0f;
+            if (flatDirection.sqrMagnitude < 0.0001f)
+                return;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(flatDirection, Vector3.up), definition.TurnSpeed * dt);
+        }
+
+        // True if the point is on this storey and nothing solid stands in between (bodies do not count). A new look every
+        // call, so not for every frame.
+        public bool ClearShotTo(Vector3 point)
+        {
+            if (!Storeys.Same(Storeys.Feet(transform), point.y))
+                return false;
+            // up to chest height, so the ground at a spot on the ground is not in the way
+            Vector3 from = transform.position;
+            point.y = Mathf.Max(point.y, Storeys.GroundAt(point, 0f) + 0.6f);
+            return Open(from, point);
+        }
+
+        // No shot, throw or flank reaches another storey.
+        bool SameStorey(Component other) => Storeys.SameFeet(transform, other.transform);
 
         // Puts this enemy under the orders of a squad (SquadBrain). Without it the enemy acts on its own as before.
         public void JoinSquad(EnemyMind squadMind)
@@ -215,6 +281,7 @@ namespace Dustline.Enemies
             flash = GetComponent<HitFlash>();
             avatar = GetComponent<EnemyAvatar>();
             vest = GetComponent<ExplosiveVest>();
+            TryGetComponent(out ability);
             zigzagPhase = Random.Range(0f, 6.3f);
             tierStats = EnemyTiers.For(tier);
 
@@ -308,7 +375,7 @@ namespace Dustline.Enemies
 
         void Update()
         {
-            if (health.IsDead || definition == null)
+            if (health.IsDead || definition == null || asleep)
                 return;
 
             if (Time.time >= nextTargetSearch)
@@ -350,7 +417,8 @@ namespace Dustline.Enemies
 
                 // only what the player can see may notice, shoot or throw at him; a fight with the other faction goes on
                 // anywhere (that is how the player comes across one)
-                bool seen = !targetIsPlayer || IsOnScreen(Camera.main, transform.position);
+                bool level = SameStorey(target);
+                bool seen = level && (!targetIsPlayer || IsOnScreen(Camera.main, transform.position));
                 if (mind == null && !engaged && seen && distance <= EffectiveDetectionRange())
                     engaged = true;
 
@@ -366,6 +434,22 @@ namespace Dustline.Enemies
                     nextFlankThink = Time.time + Random.Range(4f, 6f);
                 }
 
+                if (engaged && level && ability != null)
+                {
+                    abilityMoved = false;
+                    if (ability.Tick(this, target, distance, seen && HasClearShot(), Time.deltaTime))
+                    {
+                        StopAim();
+                        StopArc();
+                        windingUp = false;
+                        throwing = false;
+                        burstLeft = 0;
+                        if (!abilityMoved)
+                            Move(Vector3.zero);
+                        return;
+                    }
+                }
+
                 if (engaged && vest != null)
                 {
                     desired = UpdateBomber(offset, distance, seen);
@@ -378,7 +462,7 @@ namespace Dustline.Enemies
                 {
                     Vector3 to = flankPoint - transform.position;
                     to.y = 0f;
-                    if (Time.time >= flankUntil || to.sqrMagnitude < 2.25f || stuckFor >= StuckSeconds)
+                    if (Time.time >= flankUntil || to.sqrMagnitude < 2.25f || stuckFor >= StuckSeconds || !level)
                     {
                         flankOrder = false;
                         stuckFor = 0f;
@@ -411,7 +495,7 @@ namespace Dustline.Enemies
                     if (walk == Vector3.zero)
                         walk = toward;
                     // with a NavMesh: no shots into stone, walk until there is a line to the player
-                    bool openShot = !navigator.HasPath || HasClearShot();
+                    bool openShot = level && (!navigator.HasPath || HasClearShot());
                     FaceTowards(openShot ? toward : walk);
                     if (seen && openShot)
                     {
@@ -473,7 +557,7 @@ namespace Dustline.Enemies
         // What the squad member noticed this frame goes to its mind; the mind's fight state is this enemy's engaged.
         void Think()
         {
-            var sense = new MindSense { Time = Time.time, Position = transform.position, WasHit = wasHit, Blocked = stuckFor >= StuckSeconds };
+            var sense = new MindSense { Time = Time.time, Position = transform.position, Feet = Storeys.Feet(transform), WasHit = wasHit, Blocked = stuckFor >= StuckSeconds };
             wasHit = false;
             if (sense.Blocked)
                 stuckFor = 0f;
@@ -483,9 +567,9 @@ namespace Dustline.Enemies
                 Vector3 offset = target.transform.position - transform.position;
                 offset.y = 0f;
                 // a rival was only picked in range and in line of sight (FindTarget)
-                sense.SeesPlayer = targetIsPlayer
+                sense.SeesPlayer = SameStorey(target) && (targetIsPlayer
                     ? IsOnScreen(Camera.main, transform.position) && offset.magnitude <= EffectiveDetectionRange() && (!navigator.HasPath || HasClearShot())
-                    : offset.magnitude <= EffectiveDetectionRange();
+                    : offset.magnitude <= EffectiveDetectionRange());
             }
 
             mind.Tick(sense);
@@ -549,7 +633,7 @@ namespace Dustline.Enemies
             Vector3 here = transform.position;
             foreach (RangedEnemy other in active)
             {
-                if (other == this || other.health.IsDead)
+                if (other == this || other.health.IsDead || !SameStorey(other))
                     continue;
                 Vector3 away = here - other.transform.position;
                 away.y = 0f;
@@ -608,7 +692,7 @@ namespace Dustline.Enemies
                     float pace = IsSuppressing ? 0.7f : 1f;
                     if (!targetIsPlayer && !IsOnScreen(Camera.main, transform.position))
                         pace = UnseenInfightPace;
-                    nextShotTime = Time.time + weapon.FireInterval * pace;
+                    nextShotTime = Time.time + weapon.FireInterval * pace / Mathf.Max(0.1f, WeaponPace);
                     aimLocked = false;
                     if (--volleysLeft <= 0)
                         StartReload(weapon);
@@ -723,11 +807,12 @@ namespace Dustline.Enemies
         void StartReload(WeaponDefinition weapon)
         {
             reloading = true;
-            reloadEnd = Time.time + weapon.ReloadSeconds;
+            float seconds = weapon.ReloadSeconds / Mathf.Max(0.1f, WeaponPace);
+            reloadEnd = Time.time + seconds;
             if (IsOnScreen(Camera.main, transform.position))
             {
                 Barks.Say(this, BarkKind.Reloading);
-                Dustline.Audio.Sfx.Reload(weapon, weapon.ReloadSeconds, transform);
+                Dustline.Audio.Sfx.Reload(weapon, seconds, transform);
             }
         }
 
@@ -765,7 +850,7 @@ namespace Dustline.Enemies
         {
             int count = 0;
             foreach (RangedEnemy other in active)
-                if (other != this && other.engaged && !other.health.IsDead && (other.transform.position - transform.position).sqrMagnitude < 225f)
+                if (other != this && other.engaged && !other.health.IsDead && SameStorey(other) && (other.transform.position - transform.position).sqrMagnitude < 225f)
                     count++;
             return count;
         }
@@ -836,7 +921,18 @@ namespace Dustline.Enemies
             Vector3 direction = aimLocked ? lockedDirection : AimDirection(origin, weapon, Mathf.Max(0f, left));
             if (direction == Vector3.zero)
                 return;
-            ShowAimLine(origin, direction, weapon.Range, aimLocked);
+            ShowAimLine(origin, Leaned(direction), weapon.Range, aimLocked);
+        }
+
+        // Up or down a stair towards the target; unchanged on level ground.
+        Vector3 Leaned(Vector3 direction)
+        {
+            if (!Storeys.Active || target == null)
+                return direction;
+            Vector3 from = transform.position, to = target.transform.position;
+            from.y = Storeys.Feet(transform);
+            to.y = Storeys.Feet(target.transform);
+            return Storeys.Tilt(direction, from, to);
         }
 
         void ShowAimLine(Vector3 origin, Vector3 direction, float range, bool locked)
@@ -910,7 +1006,7 @@ namespace Dustline.Enemies
 
         void Move(Vector3 horizontal)
         {
-            verticalVelocity = controller.isGrounded ? -1f : verticalVelocity + Physics.gravity.y * Time.deltaTime;
+            verticalVelocity = controller.isGrounded ? Storeys.GroundPull(horizontal) : verticalVelocity + Physics.gravity.y * Time.deltaTime;
             controller.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
         }
 
@@ -943,6 +1039,7 @@ namespace Dustline.Enemies
             Vector3 aimed = AimDirection(origin, weapon);
             if (aimed == Vector3.zero)
                 aimed = toTarget.normalized;
+            aimed = Leaned(aimed);
             Vector3 direction = aimed;
             float spreadDegrees = weapon.SpreadDegrees * tierStats.Spread;
             // a shotgun fires several pellets at once, each with its own spread
@@ -955,6 +1052,7 @@ namespace Dustline.Enemies
 
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : direction, Team.Enemy, weapon);
             NoiseBus.Emit(transform.position, NoiseBus.EnemyShot);
+            OnFired?.Invoke(target);
         }
 
         // The player when he is in sight or hurt this enemy lately; else the nearest enemy of the other faction in range and
@@ -971,7 +1069,7 @@ namespace Dustline.Enemies
             {
                 Vector3 d = player.transform.position - transform.position;
                 d.y = 0f;
-                if (Time.time < playerAggroUntil || (d.sqrMagnitude <= range * range && IsOnScreen(Camera.main, transform.position)))
+                if (SameStorey(player) && (Time.time < playerAggroUntil || (d.sqrMagnitude <= range * range && IsOnScreen(Camera.main, transform.position))))
                     return player;
             }
 
@@ -993,7 +1091,7 @@ namespace Dustline.Enemies
             for (int i = 0; i < active.Count; i++)
             {
                 RangedEnemy other = active[i];
-                if (other == this || !Factions.Hostile(faction, other.faction) || other.health.IsDead)
+                if (other == this || !Factions.Hostile(faction, other.faction) || other.health.IsDead || !SameStorey(other))
                     continue;
                 Vector3 d = other.transform.position - here;
                 d.y = 0f;
@@ -1017,6 +1115,12 @@ namespace Dustline.Enemies
         {
             Vector3 from = transform.position + Vector3.up * 1f;
             to += Vector3.up * 1f;
+            return Open(from, to);
+        }
+
+        // Nothing solid between two points; bodies do not count.
+        static bool Open(Vector3 from, Vector3 to)
+        {
             Vector3 delta = to - from;
             float length = delta.magnitude;
             if (length < 0.01f)
@@ -1053,6 +1157,7 @@ namespace Dustline.Enemies
 
         void OnDamaged(Health source, DamageInfo info)
         {
+            Asleep = false;
             engaged = true;
             wasHit = true;
 
