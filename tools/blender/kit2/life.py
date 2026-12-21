@@ -1049,12 +1049,12 @@ def dog():
 def crow():
     """Krähe: kantiger Körper mit Glanz, Kopf mit Schnabel, Fächerschwanz, Beine; Flügel an Wing_L/Wing_R wie früher."""
     r = lp.empty("Crow")
-    black = [m("crow_d"), m("crow"), m("crow_l")]
+    black = [m("crow")]  # ein Schwarz + Schnabel: Krähen sind Laufzeit-Objekte (je Material ein Draw Call, plus Schatten)
     blob("Body", (0.07, 0.075, 0.14), (0, 0.15, -0.01), black, r, seed=5, subdiv=1, jit=0.05)
     blob("Head", (0.052, 0.05, 0.055), (0, 0.22, 0.13), black, r, seed=9, subdiv=1, jit=0.04)
     cyl("Beak", 0.022, 0.08, (0, 0.212, 0.2), m("beak"), r, verts=4, r2=0.0, rot=(90, 45, 0))
     for x in (-0.035, 0.035):
-        box("Deco_Eye", (0.012, 0.014, 0.014), (x, 0.23, 0.155), m("conc_l"), r, bevel=0)
+        box("Deco_Eye", (0.012, 0.014, 0.014), (x, 0.23, 0.155), m("beak"), r, bevel=0)
     for x in (-0.03, 0.03):
         seg("Leg", (x, 0.1, 0.0), (x, 0.0, 0.015), 0.014, 0.014, m("beak"), r)
         box("Foot", (0.02, 0.008, 0.06), (x, 0.004, 0.03), m("beak"), r, bevel=0)
@@ -1063,10 +1063,10 @@ def crow():
             rot=(-12, ry, 0))
     for s in (-1, 1):
         w = lp.empty(f"Wing_{'L' if s < 0 else 'R'}", bev.U(s * 0.06, 0.16, 0), parent=r)
-        box("WingMesh", (0.13, 0.025, 0.16), (s * 0.065, 0, 0.0), m("crow_l"), w, bevel=0)
+        box("WingMesh", (0.13, 0.025, 0.16), (s * 0.065, 0, 0.0), m("crow"), w, bevel=0)
         box("WingMesh", (0.09, 0.02, 0.13), (s * 0.15, -0.005, -0.015), m("crow"), w, bevel=0, rot=(0, -s * 8, 0))
         for k in range(3):
-            box("WingMesh", (0.05, 0.015, 0.03), (s * 0.2, -0.008, 0.02 - k * 0.045), m("crow_d"), w, bevel=0,
+            box("WingMesh", (0.05, 0.015, 0.03), (s * 0.2, -0.008, 0.02 - k * 0.045), m("crow"), w, bevel=0,
                 rot=(0, -s * (10 + k * 10), 0))
     return r
 

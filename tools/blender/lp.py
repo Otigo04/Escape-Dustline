@@ -167,6 +167,10 @@ def puff(obj, d=0.008):
     obj['puffed'] = True
 
 
+# optional: fn(objects), läuft in export_fbx nach finish/puff, direkt vor dem Schreiben (kit2 fasst dort Teile zusammen)
+PRE_EXPORT = None
+
+
 def export_fbx(path, objects):
     """Exportiert die Objekte (mit Kindern) als FBX für Unity."""
     style.finish(objects)
@@ -174,6 +178,8 @@ def export_fbx(path, objects):
         for d in [o] + list(descendants(o)):
             if d.name.startswith(PUFF_PREFIXES):
                 puff(d)
+    if PRE_EXPORT is not None:
+        PRE_EXPORT(objects)
     bpy.ops.object.select_all(action='DESELECT')
     for o in objects:
         o.select_set(True)

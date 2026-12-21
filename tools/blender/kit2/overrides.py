@@ -67,12 +67,75 @@ def _single(fn, g, name):
     return wrapped
 
 
+# Bewegte Teile werden in Unity nicht gemergt (Anim_* bleibt beim Chunk-Merge außen vor, Tiere werden zur Laufzeit
+# gespawnt): jedes Mesh-Kind wäre ein eigener Renderer. Darum beim Export die Mesh-Kinder je Pivot zu EINEM Mesh
+# zusammenfassen (Materialien bleiben als Submeshes). Gilt für Anim_*/Wing_*-Pivots und die ganzen Tiere.
+ANIMALS = ("Cat", "Dog", "Crow")
+KEEP = ("COL_", "Light", "Anim_", "Wing_", "Crown", "Deco_Roof", "Glow_", "Chimney", "Door")
+
+
+def _join(pivot, kids):
+    import bmesh
+    import bpy
+    dg = bpy.context.evaluated_depsgraph_get()
+    inv = pivot.matrix_world.inverted()
+    bm = bmesh.new()
+    mats = []
+    for k in kids:
+        me = bpy.data.meshes.new_from_object(k.evaluated_get(dg))
+        me.transform(inv @ k.matrix_world)
+        slots = [s.material for s in k.material_slots] or [None]
+        remap = []
+        for mat in slots:
+            if mat not in mats:
+                mats.append(mat)
+            remap.append(mats.index(mat))
+        for poly in me.polygons:
+            poly.material_index = remap[min(poly.material_index, len(remap) - 1)]
+            poly.use_smooth = False
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+    name = kids[0].name.split(".")[0]
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for mat in mats:
+        me.materials.append(mat)
+    obj = bpy.data.objects.new(name, me)
+    (pivot.users_collection[0] if pivot.users_collection else bpy.context.collection).objects.link(obj)
+    for k in kids:
+        bpy.data.objects.remove(k, do_unlink=True)
+    obj.parent = pivot
+    obj.matrix_parent_inverse.identity()
+    obj.matrix_basis.identity()
+    return obj
+
+
+def compact(objects):
+    """Mesh-Kinder je bewegtem Pivot (Anim_*, Wing_*, Wurzel der Tiere) zu einem Mesh zusammenfassen."""
+    for root in objects:
+        stack, pivots = [root], []
+        while stack:
+            o = stack.pop()
+            stack.extend(o.children)
+            if o.name.startswith(("Anim_", "Wing_")):  # Empty oder Mesh als Pivot (Wäsche hängt an einem Mesh)
+                pivots.append(o)
+        if root.name.split(".")[0] in ANIMALS:
+            pivots.append(root)
+        for p in pivots:
+            kids = [c for c in p.children if c.type == 'MESH' and not c.children and not c.name.startswith(KEEP)]
+            if len(kids) > 1:
+                _join(p, kids)
+
+
 def apply(g, verbose=True):
     """Ersetzt in g (globals() eines make_*-Skripts) alle Funktionen, die eine kit2-Familie neu baut. Gibt die Liste
     der ersetzten Namen zurück."""
     if not g.get("KIT2_OVERRIDES", True):
         return []
     script = os.path.splitext(os.path.basename(g.get("__file__") or ""))[0]
+    if g.get("lp") is not None:
+        g["lp"].PRE_EXPORT = compact
     life = g.get("PROPS") if isinstance(g.get("PROPS"), list) else None
     done, extra = [], []
     for fam in family_names():
