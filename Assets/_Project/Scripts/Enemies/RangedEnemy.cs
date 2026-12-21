@@ -77,11 +77,14 @@ namespace Dustline.Enemies
 
         // Set by Tag-Nacht part 2 (DayNightCycle): how far enemies see, as a factor on the detection range.
         public static System.Func<float> DetectionScale = () => 1f;
+        // Set by NightRaid: a factor on the health of every enemy, read when its health is set (Awake, SetTier).
+        public static System.Func<float> HealthScale = () => 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             DetectionScale = () => 1f;
+            HealthScale = () => 1f;
             active.Clear();
         }
 
@@ -129,7 +132,7 @@ namespace Dustline.Enemies
             tierStats = EnemyTiers.For(tier);
 
             if (definition != null)
-                health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health);
+                health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health * Mathf.Max(0.1f, HealthScale()));
             health.DamageTakenMultiplier = tierStats.DamageTaken;
             if (tier != EnemyTier.Standard)
                 transform.localScale *= tierStats.Scale;
@@ -152,7 +155,7 @@ namespace Dustline.Enemies
             tier = newTier;
             tierStats = EnemyTiers.For(tier);
             if (definition != null)
-                health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health);
+                health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health * Mathf.Max(0.1f, HealthScale()));
             health.DamageTakenMultiplier = tierStats.DamageTaken;
             transform.localScale *= tierStats.Scale / oldScale;
             if (started)

@@ -68,7 +68,7 @@ namespace Dustline.Raid
         public void Init(RaidMap raidMap)
         {
             map = raidMap;
-            clock = new RaidClock(raidMap.Clock);
+            clock = new RaidClock(NightRaid.Active ? NightRaid.Clock(raidMap.Clock) : raidMap.Clock);
             random = new System.Random();
             current = this;
             if (raidMap.Id == "valeria")

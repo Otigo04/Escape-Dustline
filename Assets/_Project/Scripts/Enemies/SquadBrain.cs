@@ -30,6 +30,15 @@ namespace Dustline.Enemies
             members = squad ?? new RangedEnemy[0];
         }
 
+        // One more member (night raids). Only before Start: Start gives every member its mind.
+        public void AddMember(RangedEnemy enemy)
+        {
+            if (enemy == null)
+                return;
+            System.Array.Resize(ref members, members.Length + 1);
+            members[members.Length - 1] = enemy;
+        }
+
         void Start()
         {
             for (int i = 0; i < members.Length; i++)

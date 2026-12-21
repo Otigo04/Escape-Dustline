@@ -324,7 +324,7 @@ namespace Dustline.Raid
             if (!TutorialRun)
                 Pass.Progress.RaidEnded(extracted, Kills, bossKills, loot, RaidTimeChoice.Current == RaidTime.Night);
 
-            int xp = RaidRewards.Xp(outcome, Kills, extracted ? Concat(loot, inSafe) : loot) + bossKills * BossXp;
+            int xp = NightRaid.Xp(RaidRewards.Xp(outcome, Kills, extracted ? Concat(loot, inSafe) : loot) + bossKills * BossXp, NightRaid.Active);
             if (TutorialRun && extracted && !state.TutorialDone)
             {
                 xp = state.Profile.XpToNext - state.Profile.Xp;

@@ -26,6 +26,8 @@ namespace Dustline.Raid
         public int MaxAlive = 8;
 
         public float Duration => Minutes * 60f;
+
+        public RaidClockSettings Copy() => (RaidClockSettings)MemberwiseClone();
     }
 
     public enum RaidClockEventKind { Phase, Warning, Wave }

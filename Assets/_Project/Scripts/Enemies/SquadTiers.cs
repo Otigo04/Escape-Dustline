@@ -34,6 +34,32 @@ namespace Dustline.Enemies
                 }
         }
 
+        // How hard a squad's spot is (0 to 1): by its zone in Suburbs and Valeria, 0.3 anywhere else.
+        public static float DifficultyOf(SquadBrain brain, out bool bossSquad)
+        {
+            bossSquad = false;
+            string scene = brain.gameObject.scene.name;
+            if (scene == SuburbsScene)
+            {
+                SuburbsLayout.Squad squad = FindSquad(brain.name);
+                if (squad != null)
+                {
+                    bossSquad = squad.Boss;
+                    return ZoneDifficulty(squad.Zone);
+                }
+            }
+            else if (RaidMaps.ForScene(scene)?.Id == "valeria")
+            {
+                ValeriaLayout.Squad squad = ValeriaLayout.Nearest(brain.transform.position);
+                if (squad != null)
+                {
+                    bossSquad = squad.Boss;
+                    return ValeriaLayout.Difficulty(squad.Zone);
+                }
+            }
+            return 0.3f;
+        }
+
         static SuburbsLayout.Squad FindSquad(string brainName)
         {
             foreach (SuburbsLayout.Squad squad in SuburbsLayout.Squads)
@@ -60,6 +86,8 @@ namespace Dustline.Enemies
         // Rolls a tier for every member of the squad (bosses stay as they are). Returns the number of elites.
         public static int AssignSquad(SquadBrain brain, float difficulty, bool bossSquad, System.Random random)
         {
+            // night raids roll tougher squads
+            difficulty += NightRaid.Active ? NightRaid.TierBonus : 0f;
             int elites = 0;
             bool champion = false;
             foreach (RangedEnemy member in brain.Members)

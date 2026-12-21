@@ -105,6 +105,8 @@ namespace Dustline.Loot
             opened = true;
             random = random ?? new System.Random(Random.Range(int.MinValue, int.MaxValue));
             int extra = ExtraItems(random, extraItemChance);
+            if (definition != null)
+                extra += Raid.NightRaid.ExtraItems(definition.MinItems, definition.MaxItems, Raid.NightRaid.Active, random);
             loot = preset != null
                 ? ContainerLoot.FromStacks(preset)
                 : definition != null

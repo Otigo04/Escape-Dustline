@@ -145,7 +145,10 @@ namespace Dustline.UI
             return row;
         }
 
-        static string StartsAt(RaidTime option) => $"Starts {RaidTimeChoice.StartHourOf(option):00}:00";
+        // the night is the hard way in (NightRaid): say what it pays
+        static string StartsAt(RaidTime option) => option == RaidTime.Night
+            ? $"{RaidTimeChoice.StartHourOf(option):00}:00, more enemies, +25% loot and XP"
+            : $"Starts {RaidTimeChoice.StartHourOf(option):00}:00";
 
         static VisualElement Fact(string label, string value)
         {
