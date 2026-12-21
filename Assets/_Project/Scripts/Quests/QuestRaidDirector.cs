@@ -22,7 +22,6 @@ namespace Dustline.Quests
     {
         // a quest item goes into the nearest closed container this close to its place, else it lies on the ground there
         const float ContainerRadius = 9f;
-        const float MarkerHeight = 2.6f;
 
         public static QuestRaidDirector Current { get; private set; }
 
@@ -92,7 +91,6 @@ namespace Dustline.Quests
             public ItemDefinition Item;
             public Vector3 At;
             public bool Done;
-            public GuideMarkers Marker;
         }
 
         readonly List<Find> finds = new List<Find>();
@@ -151,9 +149,6 @@ namespace Dustline.Quests
             foreach (Zone zone in zones)
                 if (zone.Marker != null)
                     Destroy(zone.Marker.gameObject);
-            foreach (Find find in finds)
-                if (find.Marker != null)
-                    Destroy(find.Marker.gameObject);
             if (Current == this)
                 Current = null;
         }
@@ -193,7 +188,7 @@ namespace Dustline.Quests
                         if (place == null || place.map != mapId || !used.Add(o.item + "@" + placeId))
                             continue;
                         Vector3 at = Hide(item, place);
-                        finds.Add(new Find { Quest = quest, Item = item, At = at, Marker = quest.secret ? null : GuideMarkers.Create() });
+                        finds.Add(new Find { Quest = quest, Item = item, At = at });
                     }
                 }
                 else if (o.kind == QuestKinds.Visit || o.kind == QuestKinds.Place)
@@ -271,37 +266,20 @@ namespace Dustline.Quests
             UpdateFinds();
         }
 
-        // A hidden item stays marked until it is in the backpack; the nearest one also gets the trail of chevrons
-        // from the player.
+        // A hidden item stays on the maps (yellow "!") until it is in the backpack. No arrow or trail in the world:
+        // the player finds the way himself (owner: guidance like a tutorial takes the raid away).
         void UpdateFinds()
         {
             GridInventory pack = manager.PlayerInventory != null ? manager.PlayerInventory.Inventory : null;
-            Vector3? player = manager.Player != null ? manager.Player.transform.position : (Vector3?)null;
-            Find nearest = null;
-            float nearestDistance = float.MaxValue;
-            foreach (Find find in finds)
-                if (!find.Done && find.Marker != null && player.HasValue)
-                {
-                    float d = Vector3.Distance(find.At, player.Value);
-                    if (d < nearestDistance)
-                    {
-                        nearestDistance = d;
-                        nearest = find;
-                    }
-                }
+            if (pack == null)
+                return;
             foreach (Find find in finds)
             {
-                if (find.Done)
+                if (find.Done || pack.CountOf(find.Item) <= 0)
                     continue;
-                if (pack != null && pack.CountOf(find.Item) > 0)
-                {
-                    find.Done = true;
-                    find.Marker?.Hide();
-                    if (!find.Quest.secret)
-                        Tell($"{find.Quest.name}: {find.Item.DisplayName} found, now extract");
-                    continue;
-                }
-                find.Marker?.Show(find.At, MarkerHeight, 1.4f, find == nearest ? player : null);
+                find.Done = true;
+                if (!find.Quest.secret)
+                    Tell($"{find.Quest.name}: {find.Item.DisplayName} found, now extract");
             }
         }
 
@@ -318,7 +296,7 @@ namespace Dustline.Quests
                     continue;
                 var center = new Vector3(zone.Place.x, 0f, zone.Place.z);
                 float radius = zone.Place.w > 0f ? Mathf.Max(zone.Place.w, zone.Place.d) * 0.5f : zone.Place.r;
-                zone.Marker?.Show(center, MarkerHeight, Mathf.Min(radius, 6f), null);
+                zone.Marker?.ShowArea(center, Mathf.Min(radius, 6f));
 
                 bool inside = zone.Place.Contains(player.x, player.z);
                 ItemDefinition item = null;

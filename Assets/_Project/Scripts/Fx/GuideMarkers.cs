@@ -55,6 +55,18 @@ namespace Dustline.Fx
                 t.gameObject.SetActive(false);
         }
 
+        // Only the pulsing ring on the ground: where to stand, without pointing the way (quest places in a raid).
+        public void ShowArea(Vector3 target, float radius)
+        {
+            arrow.gameObject.SetActive(false);
+            foreach (Transform t in trail)
+                t.gameObject.SetActive(false);
+            target.y = 0f;
+            ring.gameObject.SetActive(true);
+            ring.position = target + Vector3.up * 0.08f;
+            ring.localScale = Vector3.one * (radius * (1f + 0.15f * Mathf.Sin(Time.unscaledTime * 5f)));
+        }
+
         // target is on the ground; height is where the arrow hangs; from is the player (no trail without it).
         public void Show(Vector3 target, float height, float radius, Vector3? from)
         {
