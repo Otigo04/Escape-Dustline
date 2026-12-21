@@ -36,8 +36,10 @@ namespace Dustline.UI
         readonly SegmentBar bossBar;
         readonly Label bossName, extractLabel;
         readonly VirtualJoystick moveStick, aimStick;
-        readonly HudButton dodgeButton, grenadeButton, reloadButton;
+        readonly HudButton dodgeButton, reloadButton;
         readonly HealPicker healPicker;
+        // null if the player carries no weapon component
+        readonly GrenadePicker grenadePicker;
         readonly AmmoDisplay ammo;
         readonly Sprite plainWeaponIcon;
         readonly PlayerHealer healer;
@@ -124,8 +126,6 @@ namespace Dustline.UI
 
             dodgeButton = new HudButton(HudIcon.Dodge, RaidHudLayout.DodgeSize, new Color(0.36f, 0.78f, 1f), () => dodge?.RequestDodge());
             Place(dodgeButton, RaidHudLayout.DodgeRight, RaidHudLayout.DodgeBottom);
-            grenadeButton = new HudButton(HudIcon.Grenade, RaidHudLayout.GrenadeSize, new Color(0.95f, 0.64f, 0.23f), () => weapon?.ThrowGrenade());
-            Place(grenadeButton, RaidHudLayout.GrenadeRight, RaidHudLayout.GrenadeBottom);
             reloadButton = new HudButton(HudIcon.Reload, RaidHudLayout.ReloadSize, new Color(0.95f, 0.79f, 0.3f), () => weapon?.Reload());
             Place(reloadButton, RaidHudLayout.ReloadRight, RaidHudLayout.ReloadBottom);
             // above the reload button, under the backpack; the position is checked in the play test
@@ -144,6 +144,8 @@ namespace Dustline.UI
 
             // next to the move stick, last: its fly-out lies over the stick's zone and must get its touches first
             healPicker = new HealPicker(controls, healer, Heal, toast);
+            if (weapon != null)
+                grenadePicker = new GrenadePicker(controls, weapon, toast);
 
             if (weapon != null)
             {
@@ -284,6 +286,12 @@ namespace Dustline.UI
                 flashlight.Toggle();
             flashlightButton.style.opacity = flashlight.On ? 1f : 0.5f;
             healPicker.Tick(windowOpen || HealHidden || manager.Result != null);
+            if (grenadePicker != null)
+            {
+                grenadePicker.Tick(windowOpen || Tutorial || manager.Result != null);
+                grenadePicker.Button.style.display = Tutorial ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+
             healPicker.Button.SetCooldown(healer.IsHealing ? 1f - healer.Progress : 0f);
             healPicker.Button.style.display = HealHidden ? DisplayStyle.None : DisplayStyle.Flex;
 
@@ -292,10 +300,7 @@ namespace Dustline.UI
             UpdateExtraction();
             dodgeButton.style.display = Tutorial ? DisplayStyle.None : DisplayStyle.Flex;
             if (Tutorial)
-            {
-                grenadeButton.style.display = DisplayStyle.None;
                 flashlightButton.style.display = DisplayStyle.None;
-            }
 
             if (minimap != null)
             {
@@ -317,8 +322,6 @@ namespace Dustline.UI
             bool uses = weapon != null && weapon.UsesAmmo;
             ammo.style.display = uses ? DisplayStyle.Flex : DisplayStyle.None;
             reloadButton.style.display = uses ? DisplayStyle.Flex : DisplayStyle.None;
-            if (weapon != null)
-                grenadeButton.SetCount(weapon.GrenadeCount);
             if (!uses)
                 return;
 

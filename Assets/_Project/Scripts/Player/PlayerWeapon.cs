@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Dustline.Characters;
 using Dustline.Combat;
 using Dustline.Fx;
@@ -81,22 +82,12 @@ namespace Dustline.Player
         public bool IsReloading => reloadEnd > 0f;
         public float ReloadProgress => IsReloading ? Mathf.InverseLerp(reloadStart, reloadEnd, Time.time) : 0f;
 
-        public int GrenadeCount
-        {
-            get
-            {
-                if (inventory == null)
-                    return 0;
-
-                int n = 0;
-                // by index: the HUD asks every frame, a foreach over the interface would allocate
-                var entries = inventory.Inventory.Entries;
-                for (int i = 0; i < entries.Count; i++)
-                    if (entries[i].Item.Grenade != null)
-                        n += entries[i].Count;
-                return n;
-            }
-        }
+        // What the player picked to throw; lives as long as this raid.
+        public GrenadeSelection Grenades { get; } = new GrenadeSelection();
+        public int GrenadeCount => inventory != null ? GrenadeSelection.CountOf(inventory.Inventory) : 0;
+        public ItemDefinition CurrentGrenade => inventory != null ? Grenades.Current(inventory.Inventory)?.Item : null;
+        public int GrenadesOf(ItemDefinition item) => inventory != null ? GrenadeSelection.CountOf(inventory.Inventory, item) : 0;
+        public void ListGrenades(List<HealSelection.Kind> kinds) => GrenadeSelection.List(inventory.Inventory, kinds);
 
         public event Action Fired;
         public event Action OutOfAmmo;
@@ -430,7 +421,7 @@ namespace Dustline.Player
             if (inventory == null || health.IsDead || Time.time < nextThrowTime || (dodge != null && dodge.IsDodging))
                 return;
 
-            GridInventory.Entry entry = inventory.Inventory.Find(i => i.Grenade != null);
+            GridInventory.Entry entry = Grenades.Current(inventory.Inventory);
             if (entry == null)
                 return;
 

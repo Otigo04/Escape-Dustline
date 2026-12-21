@@ -24,6 +24,9 @@ namespace Dustline.UI
         public const int FlyoutRows = 5;
         public const float EntryWidth = 144f, EntryHeight = 88f, EntryGap = 8f, FlyoutGap = 12f;
 
+        // The grenade choice stands left of the grenade button, clear of its chip.
+        public const float GrenadeFlyoutRight = GrenadeRight + GrenadeSize + FlyoutGap;
+
         // Place of an entry inside the fly-out (y down, as in the panel). The first one lies right above the button.
         public static Rect Entry(int index, int count)
         {

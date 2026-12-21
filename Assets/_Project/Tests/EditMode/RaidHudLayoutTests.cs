@@ -65,6 +65,26 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void GrenadeChoice_CoversNoOtherButton(
+            [Values(2400f, 2340f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
+        {
+            Vector2 safe = Safe(width, 1080f, notch);
+            Vector2 size = RaidHudLayout.FlyoutSize(5);
+            Rect flyout = Right(safe, RaidHudLayout.GrenadeFlyoutRight, RaidHudLayout.GrenadeBottom, size.x, size.y);
+            Rect chip = Right(safe, RaidHudLayout.GrenadeRight - RaidHudLayout.ChipOut, RaidHudLayout.GrenadeBottom - RaidHudLayout.ChipDown,
+                RaidHudLayout.ChipSize, RaidHudLayout.ChipSize);
+            foreach (KeyValuePair<string, Rect> part in Fixed(safe))
+            {
+                Assert.IsFalse(flyout.Overlaps(part.Value), "choice over " + part.Key);
+                if (part.Key != "grenade")
+                    Assert.IsFalse(chip.Overlaps(part.Value), "chip over " + part.Key);
+            }
+
+            Rect ammo = Right(safe, RaidHudLayout.AmmoRight, RaidHudLayout.AmmoBottom, RaidHudLayout.AmmoWidth, RaidHudLayout.AmmoHeight);
+            Assert.IsFalse(flyout.Overlaps(ammo), "choice over ammo");
+        }
+
+        [Test]
         public void ChoiceEntries_StackUpwards_WithoutOverlap()
         {
             for (int count = 1; count <= 10; count++)
