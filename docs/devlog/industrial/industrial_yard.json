@@ -1,0 +1,2992 @@
+{
+ "family": "industrial_yard",
+ "ok": false,
+ "count": 92,
+ "failed": [
+  "Valve_Station"
+ ],
+ "props": [
+  {
+   "name": "Container_Stack_B",
+   "budget": 1200,
+   "tris_new": 1150,
+   "size_new": [
+    12.2,
+    5.2,
+    5.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Container_Stack_B"
+  },
+  {
+   "name": "Container_Stack_A",
+   "budget": 1200,
+   "tris_new": 958,
+   "size_new": [
+    12.2,
+    5.2,
+    2.5
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Container_Stack_A"
+  },
+  {
+   "name": "Wagon_Box",
+   "budget": 1800,
+   "tris_new": 1464,
+   "size_new": [
+    12.0,
+    3.6,
+    3.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Wagon_Box"
+  },
+  {
+   "name": "Wagon_Ore",
+   "budget": 1800,
+   "tris_new": 1348,
+   "size_new": [
+    12.0,
+    2.6,
+    3.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Wagon_Ore"
+  },
+  {
+   "name": "Wagon_Tank",
+   "budget": 1800,
+   "tris_new": 1624,
+   "size_new": [
+    12.0,
+    3.4,
+    3.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Wagon_Tank"
+  },
+  {
+   "name": "Train_Loco",
+   "budget": 1800,
+   "tris_new": 1796,
+   "size_new": [
+    12.0,
+    3.8,
+    3.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Train_Loco"
+  },
+  {
+   "name": "Train_Wagon_Open",
+   "budget": 1800,
+   "tris_new": 1398,
+   "size_new": [
+    12.0,
+    3.4,
+    3.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Back",
+     "COL_EndA",
+     "COL_EndB",
+     "COL_SideA",
+     "COL_SideB"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Back",
+     "COL_EndA",
+     "COL_EndB",
+     "COL_SideA",
+     "COL_SideB"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Train_Wagon_Open"
+  },
+  {
+   "name": "Crane_Leg",
+   "budget": 700,
+   "tris_new": 630,
+   "size_new": [
+    1.6,
+    7.0,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Crane_Leg"
+  },
+  {
+   "name": "Platform",
+   "budget": 1500,
+   "tris_new": 1466,
+   "size_new": [
+    34.0,
+    1.0,
+    6.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Platform"
+  },
+  {
+   "name": "Car_Wall_A",
+   "budget": 1200,
+   "tris_new": 602,
+   "size_new": [
+    5.8,
+    3.6,
+    3.5
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Car_Wall_A"
+  },
+  {
+   "name": "Car_Wall_B",
+   "budget": 1200,
+   "tris_new": 848,
+   "size_new": [
+    12.0,
+    3.6,
+    3.5
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Car_Wall_B"
+  },
+  {
+   "name": "Car_Wall_C",
+   "budget": 1200,
+   "tris_new": 870,
+   "size_new": [
+    14.0,
+    3.6,
+    4.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Car_Wall_C"
+  },
+  {
+   "name": "Car_Wall_D",
+   "budget": 1200,
+   "tris_new": 1182,
+   "size_new": [
+    16.0,
+    3.6,
+    3.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Car_Wall_D"
+  },
+  {
+   "name": "Car_Wall_E",
+   "budget": 1200,
+   "tris_new": 1006,
+   "size_new": [
+    16.0,
+    3.6,
+    3.5
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Car_Wall_E"
+  },
+  {
+   "name": "Car_Wall_F",
+   "budget": 1200,
+   "tris_new": 1006,
+   "size_new": [
+    16.0,
+    3.6,
+    4.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Car_Wall_F"
+  },
+  {
+   "name": "Car_Wall_G",
+   "budget": 1200,
+   "tris_new": 1076,
+   "size_new": [
+    22.0,
+    3.6,
+    3.5
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Car_Wall_G"
+  },
+  {
+   "name": "Truck_Parked_A",
+   "budget": 1800,
+   "tris_new": 1144,
+   "size_new": [
+    7.0,
+    3.2,
+    2.8
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Truck_Parked_A"
+  },
+  {
+   "name": "Truck_Parked_B",
+   "budget": 1800,
+   "tris_new": 1300,
+   "size_new": [
+    10.0,
+    3.2,
+    2.8
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Truck_Parked_B"
+  },
+  {
+   "name": "Crossing_Barrier",
+   "budget": 500,
+   "tris_new": 276,
+   "size_new": [
+    4.6,
+    1.2,
+    0.5
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "Anim_Arm",
+     "COL_Arm",
+     "COL_Post"
+    ],
+    "missing": [],
+    "added": [
+     "Anim_Arm",
+     "COL_Arm",
+     "COL_Post"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Crossing_Barrier"
+  },
+  {
+   "name": "Rail_Signal",
+   "budget": 500,
+   "tris_new": 358,
+   "size_new": [
+    0.6,
+    3.6,
+    0.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Rail_Signal"
+  },
+  {
+   "name": "Rail_Wheels",
+   "budget": 500,
+   "tris_new": 374,
+   "size_new": [
+    2.2,
+    1.1,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Rail_Wheels"
+  },
+  {
+   "name": "Sleeper_Stack",
+   "budget": 500,
+   "tris_new": 218,
+   "size_new": [
+    2.6,
+    1.2,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Sleeper_Stack"
+  },
+  {
+   "name": "Drain_Grate",
+   "budget": 200,
+   "tris_new": 168,
+   "size_new": [
+    1.2,
+    0.03,
+    0.4
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Drain_Grate"
+  },
+  {
+   "name": "Pipe_Bridge_S",
+   "budget": 1200,
+   "tris_new": 1192,
+   "size_new": [
+    10.0,
+    6.0,
+    2.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Pipe_Bridge_S"
+  },
+  {
+   "name": "Transformer",
+   "budget": 1500,
+   "tris_new": 1362,
+   "size_new": [
+    4.0,
+    3.0,
+    4.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Transformer"
+  },
+  {
+   "name": "Column_Block",
+   "budget": 1500,
+   "tris_new": 1434,
+   "size_new": [
+    12.0,
+    6.0,
+    6.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Column_Block"
+  },
+  {
+   "name": "Heat_Exchanger",
+   "budget": 1500,
+   "tris_new": 1129,
+   "size_new": [
+    5.0,
+    2.4,
+    3.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Heat_Exchanger"
+  },
+  {
+   "name": "Tank_Big",
+   "budget": 1500,
+   "tris_new": 1483,
+   "size_new": [
+    12.0,
+    7.0,
+    12.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Tank_Big"
+  },
+  {
+   "name": "Tank_Mid",
+   "budget": 1500,
+   "tris_new": 1034,
+   "size_new": [
+    10.0,
+    5.5,
+    10.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Tank_Mid"
+  },
+  {
+   "name": "Cooling_Tower_B",
+   "budget": 1500,
+   "tris_new": 1234,
+   "size_new": [
+    15.0,
+    9.0,
+    15.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Cooling_Tower_B"
+  },
+  {
+   "name": "Coal_Pile_A",
+   "budget": 700,
+   "tris_new": 410,
+   "size_new": [
+    11.0,
+    3.0,
+    11.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Coal_Pile_A"
+  },
+  {
+   "name": "Coal_Pile_B",
+   "budget": 700,
+   "tris_new": 422,
+   "size_new": [
+    13.0,
+    3.4,
+    13.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Coal_Pile_B"
+  },
+  {
+   "name": "Silo",
+   "budget": 1500,
+   "tris_new": 1356,
+   "size_new": [
+    7.0,
+    9.0,
+    7.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Silo"
+  },
+  {
+   "name": "Slag_Heap",
+   "budget": 900,
+   "tris_new": 894,
+   "size_new": [
+    10.0,
+    2.6,
+    10.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Slag_Heap"
+  },
+  {
+   "name": "Column",
+   "budget": 1500,
+   "tris_new": 1390,
+   "size_new": [
+    3.6,
+    9.0,
+    3.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Column"
+  },
+  {
+   "name": "Flare_Stack",
+   "budget": 900,
+   "tris_new": 688,
+   "size_new": [
+    3.0,
+    11.0,
+    3.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Flare_Stack"
+  },
+  {
+   "name": "Slab_Stack_Yard_A",
+   "budget": 1000,
+   "tris_new": 262,
+   "size_new": [
+    7.0,
+    1.4,
+    5.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Slab_Stack_Yard_A"
+  },
+  {
+   "name": "Slab_Stack_Yard_B",
+   "budget": 1000,
+   "tris_new": 262,
+   "size_new": [
+    8.0,
+    1.4,
+    4.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Slab_Stack_Yard_B"
+  },
+  {
+   "name": "Coil_Row_Yard_A",
+   "budget": 1500,
+   "tris_new": 1468,
+   "size_new": [
+    12.0,
+    1.6,
+    3.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Coil_Row_Yard_A"
+  },
+  {
+   "name": "Coil_Single",
+   "budget": 500,
+   "tris_new": 478,
+   "size_new": [
+    1.6,
+    1.5,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Coil_Single"
+  },
+  {
+   "name": "Magnet_Crane",
+   "budget": 1500,
+   "tris_new": 934,
+   "size_new": [
+    4.0,
+    8.0,
+    4.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Magnet_Crane"
+  },
+  {
+   "name": "Magnet_Hook",
+   "budget": 500,
+   "tris_new": 422,
+   "size_new": [
+    1.6,
+    3.0,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "Anim_Magnet"
+    ],
+    "missing": [],
+    "added": [
+     "Anim_Magnet"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Magnet_Hook"
+  },
+  {
+   "name": "Slag_Wall_A",
+   "budget": 1500,
+   "tris_new": 284,
+   "size_new": [
+    4.0,
+    2.6,
+    1.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Slag_Wall_A"
+  },
+  {
+   "name": "Slag_Wall_B",
+   "budget": 1500,
+   "tris_new": 914,
+   "size_new": [
+    26.0,
+    2.6,
+    1.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Slag_Wall_B"
+  },
+  {
+   "name": "Slag_Pot",
+   "budget": 900,
+   "tris_new": 807,
+   "size_new": [
+    3.0,
+    2.0,
+    3.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Slag_Pot"
+  },
+  {
+   "name": "Ladle_Small",
+   "budget": 500,
+   "tris_new": 408,
+   "size_new": [
+    1.8,
+    1.6,
+    1.8
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Ladle_Small"
+  },
+  {
+   "name": "Slag_Lump",
+   "budget": 300,
+   "tris_new": 222,
+   "size_new": [
+    2.0,
+    1.1,
+    1.8
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Slag_Lump"
+  },
+  {
+   "name": "Monument_Clock",
+   "budget": 1200,
+   "tris_new": 896,
+   "size_new": [
+    2.0,
+    4.5,
+    2.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Monument_Clock"
+  },
+  {
+   "name": "Bus_Shelter",
+   "budget": 900,
+   "tris_new": 452,
+   "size_new": [
+    5.0,
+    2.6,
+    2.4
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Bus_Shelter"
+  },
+  {
+   "name": "Bike_Shed",
+   "budget": 1200,
+   "tris_new": 1086,
+   "size_new": [
+    7.0,
+    2.2,
+    2.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Bike_Shed"
+  },
+  {
+   "name": "Weighbridge_Hut",
+   "budget": 900,
+   "tris_new": 514,
+   "size_new": [
+    4.0,
+    2.8,
+    2.5
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Weighbridge_Hut"
+  },
+  {
+   "name": "Barrel_Group",
+   "budget": 500,
+   "tris_new": 492,
+   "size_new": [
+    1.6,
+    1.2,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Barrel_Group"
+  },
+  {
+   "name": "Barrier_Jersey",
+   "budget": 300,
+   "tris_new": 254,
+   "size_new": [
+    2.4,
+    1.1,
+    0.7
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Barrier_Jersey"
+  },
+  {
+   "name": "Bin_Container",
+   "budget": 500,
+   "tris_new": 320,
+   "size_new": [
+    2.6,
+    1.4,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Bin_Container"
+  },
+  {
+   "name": "Cage_Trolley",
+   "budget": 500,
+   "tris_new": 492,
+   "size_new": [
+    1.4,
+    1.8,
+    1.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Cage_Trolley"
+  },
+  {
+   "name": "Car_Cube",
+   "budget": 500,
+   "tris_new": 236,
+   "size_new": [
+    1.6,
+    1.4,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Car_Cube"
+  },
+  {
+   "name": "Car_Rust",
+   "budget": 900,
+   "tris_new": 590,
+   "size_new": [
+    4.2,
+    1.4,
+    2.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Car_Rust"
+  },
+  {
+   "name": "Chair_Tipped",
+   "budget": 300,
+   "tris_new": 124,
+   "size_new": [
+    0.8,
+    0.6,
+    0.8
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Chair_Tipped"
+  },
+  {
+   "name": "Crate_Stack_Yard_A",
+   "budget": 500,
+   "tris_new": 454,
+   "size_new": [
+    2.0,
+    1.8,
+    2.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Crate_Stack_Yard_A"
+  },
+  {
+   "name": "Engine_Block",
+   "budget": 500,
+   "tris_new": 466,
+   "size_new": [
+    1.4,
+    1.0,
+    1.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Engine_Block"
+  },
+  {
+   "name": "Forklift",
+   "budget": 1200,
+   "tris_new": 676,
+   "size_new": [
+    2.6,
+    2.2,
+    1.3
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Forklift"
+  },
+  {
+   "name": "Gas_Bottle_Cage",
+   "budget": 500,
+   "tris_new": 466,
+   "size_new": [
+    2.0,
+    1.8,
+    1.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Gas_Bottle_Cage"
+  },
+  {
+   "name": "Ingot_Stack",
+   "budget": 500,
+   "tris_new": 250,
+   "size_new": [
+    1.8,
+    0.9,
+    1.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Ingot_Stack"
+  },
+  {
+   "name": "Insulator_Stack",
+   "budget": 500,
+   "tris_new": 470,
+   "size_new": [
+    1.6,
+    1.4,
+    1.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Insulator_Stack"
+  },
+  {
+   "name": "Locker_Pair",
+   "budget": 400,
+   "tris_new": 228,
+   "size_new": [
+    1.0,
+    2.0,
+    0.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Locker_Pair"
+  },
+  {
+   "name": "Mold_Stack_S",
+   "budget": 500,
+   "tris_new": 412,
+   "size_new": [
+    2.0,
+    1.4,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Mold_Stack_S"
+  },
+  {
+   "name": "Pallet_Stack",
+   "budget": 500,
+   "tris_new": 458,
+   "size_new": [
+    1.4,
+    1.3,
+    1.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Pallet_Stack"
+  },
+  {
+   "name": "Parts_Bin",
+   "budget": 500,
+   "tris_new": 316,
+   "size_new": [
+    1.6,
+    1.0,
+    1.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Parts_Bin"
+  },
+  {
+   "name": "Pipe_Elbow",
+   "budget": 500,
+   "tris_new": 492,
+   "size_new": [
+    2.4,
+    1.6,
+    2.4
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Pipe_Elbow"
+  },
+  {
+   "name": "Pipe_Rack_S",
+   "budget": 500,
+   "tris_new": 496,
+   "size_new": [
+    4.0,
+    1.6,
+    1.4
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Pipe_Rack_S"
+  },
+  {
+   "name": "Planter_Dead",
+   "budget": 400,
+   "tris_new": 370,
+   "size_new": [
+    2.0,
+    0.9,
+    1.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Planter_Dead"
+  },
+  {
+   "name": "Scrap_Heap",
+   "budget": 500,
+   "tris_new": 394,
+   "size_new": [
+    3.0,
+    1.6,
+    2.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Scrap_Heap"
+  },
+  {
+   "name": "Tire_Pile",
+   "budget": 500,
+   "tris_new": 490,
+   "size_new": [
+    2.2,
+    1.2,
+    2.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Tire_Pile"
+  },
+  {
+   "name": "Tool_Trolley",
+   "budget": 500,
+   "tris_new": 364,
+   "size_new": [
+    1.2,
+    1.1,
+    0.7
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Tool_Trolley"
+  },
+  {
+   "name": "Valve_Station",
+   "budget": 500,
+   "tris_new": 502,
+   "size_new": [
+    2.4,
+    1.6,
+    1.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": false,
+   "errors": [
+    "budget: 502 tris > 500"
+   ],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Valve_Station"
+  },
+  {
+   "name": "Vent_Cap",
+   "budget": 500,
+   "tris_new": 270,
+   "size_new": [
+    1.6,
+    1.2,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Vent_Cap"
+  },
+  {
+   "name": "Washing_Machines",
+   "budget": 500,
+   "tris_new": 490,
+   "size_new": [
+    2.0,
+    1.7,
+    1.4
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Body"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Body"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Washing_Machines"
+  },
+  {
+   "name": "Decal_Oil_A",
+   "budget": 500,
+   "tris_new": 180,
+   "size_new": [
+    2.2,
+    0.01,
+    1.8
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Oil_A"
+  },
+  {
+   "name": "Decal_Oil_B",
+   "budget": 500,
+   "tris_new": 108,
+   "size_new": [
+    3.4,
+    0.01,
+    0.9
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Oil_B"
+  },
+  {
+   "name": "Decal_Oil_C",
+   "budget": 500,
+   "tris_new": 300,
+   "size_new": [
+    2.0,
+    0.01,
+    1.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Oil_C"
+  },
+  {
+   "name": "Decal_Rust_A",
+   "budget": 500,
+   "tris_new": 100,
+   "size_new": [
+    2.0,
+    0.01,
+    1.4
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Rust_A"
+  },
+  {
+   "name": "Decal_Rust_B",
+   "budget": 500,
+   "tris_new": 308,
+   "size_new": [
+    3.0,
+    0.01,
+    1.0
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Rust_B"
+  },
+  {
+   "name": "Decal_Rust_C",
+   "budget": 500,
+   "tris_new": 168,
+   "size_new": [
+    1.8,
+    0.01,
+    1.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Rust_C"
+  },
+  {
+   "name": "Decal_Puddle_A",
+   "budget": 500,
+   "tris_new": 200,
+   "size_new": [
+    2.8,
+    0.01,
+    1.8
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Puddle_A"
+  },
+  {
+   "name": "Decal_Puddle_B",
+   "budget": 500,
+   "tris_new": 200,
+   "size_new": [
+    3.8,
+    0.01,
+    1.3
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Puddle_B"
+  },
+  {
+   "name": "Decal_Puddle_C",
+   "budget": 500,
+   "tris_new": 156,
+   "size_new": [
+    1.5,
+    0.01,
+    1.3
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Puddle_C"
+  },
+  {
+   "name": "Decal_Tracks_A",
+   "budget": 500,
+   "tris_new": 138,
+   "size_new": [
+    4.0,
+    0.01,
+    1.7
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Tracks_A"
+  },
+  {
+   "name": "Decal_Tracks_B",
+   "budget": 500,
+   "tris_new": 144,
+   "size_new": [
+    4.2,
+    0.01,
+    3.2
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Tracks_B"
+  },
+  {
+   "name": "Decal_Tracks_C",
+   "budget": 500,
+   "tris_new": 144,
+   "size_new": [
+    3.0,
+    0.01,
+    1.7
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Tracks_C"
+  },
+  {
+   "name": "Decal_Scale_A",
+   "budget": 500,
+   "tris_new": 336,
+   "size_new": [
+    2.0,
+    0.01,
+    1.6
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Scale_A"
+  },
+  {
+   "name": "Decal_Scale_B",
+   "budget": 500,
+   "tris_new": 400,
+   "size_new": [
+    3.4,
+    0.01,
+    1.1
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Scale_B"
+  },
+  {
+   "name": "Decal_Scale_C",
+   "budget": 500,
+   "tris_new": 240,
+   "size_new": [
+    1.4,
+    0.01,
+    1.4
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Decal_Scale_C"
+  }
+ ]
+}
