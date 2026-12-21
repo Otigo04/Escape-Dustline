@@ -299,7 +299,11 @@ namespace Dustline.UI
             profileDot = UiKit.Div("dot-badge", "profile-dot");
             profileDot.pickingMode = PickingMode.Ignore;
             profile.Add(profileDot);
-            hud.Add(profile);
+            // top left row: the profile card, and right of it what the character carries (small, no box)
+            var topLeft = UiKit.Div("top-left");
+            topLeft.pickingMode = PickingMode.Ignore;
+            topLeft.Add(profile);
+            hud.Add(topLeft);
             profileCard = profile;
 
             // under the profile: the one next goal, tap to open the window that leads there (MVP check P1-2)
@@ -339,10 +343,11 @@ namespace Dustline.UI
             top.Add(round);
             hud.Add(top);
 
-            // bottom middle: what you take with you, tap to pack
+            // next to the profile card: weapon, rounds, grenades and meds, tap to pack (the button's padding is the
+            // touch area, it draws nothing itself)
             carry = new Button(() => OpenWindow(InventoryWindow.Loadout(ctx))) { name = "carry" };
             carry.AddToClassList("carry");
-            hud.Add(carry);
+            topLeft.Add(carry);
 
             // bottom right: interact + menu bar
             interactButton = new Button(Interact) { name = "interact" };
