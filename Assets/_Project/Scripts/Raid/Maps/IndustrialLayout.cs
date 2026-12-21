@@ -834,7 +834,7 @@ namespace Dustline.Raid
                 },
                 Stairs = new[]
                 {
-                    new Stair(0, Area(103f, 105.4f, 87f, 94f), DoorSide.North),
+                    new Stair(0, Area(103f, 105.4f, 86.5f, 93.5f), DoorSide.North),
                     new Stair(1, Area(88f, 95f, 101f, 103.4f), DoorSide.East),
                 },
                 Fixtures = new[]
@@ -1095,15 +1095,15 @@ namespace Dustline.Raid
             new Container { Kind = "SupplyCrate", Zone = IndustrialZone.Scrapyard, At = new Vector2(15.5f, 95.75f), Floor = 0 },
             new Container { Kind = "SupplyCrate", Zone = IndustrialZone.Foundry, At = new Vector2(23f, 71f), Floor = 0 },
             new Container { Kind = "AmmoCan", Zone = IndustrialZone.Foundry, At = new Vector2(80.75f, 102.75f), Floor = 0 },
-            new Container { Kind = "WeaponCase", Zone = IndustrialZone.Foundry, At = new Vector2(80.75f, 71f), Floor = 1 },
-            new Container { Kind = "SupplyCrate", Zone = IndustrialZone.Foundry, At = new Vector2(23f, 96.75f), Floor = 1 },
+            new Container { Kind = "WeaponCase", Zone = IndustrialZone.Foundry, At = new Vector2(77f, 71.25f), Floor = 1 },
+            new Container { Kind = "SupplyCrate", Zone = IndustrialZone.Foundry, At = new Vector2(32.75f, 101.5f), Floor = 1 },
             new Container { Kind = "SupplyCrate", Zone = IndustrialZone.Foundry, At = new Vector2(44.75f, 102.75f), Floor = 0 },
             new Container { Kind = "WeaponCase", Zone = IndustrialZone.Foundry, At = new Vector2(87f, 85f), Floor = 0 },
             new Container { Kind = "WeaponCase", Zone = IndustrialZone.Foundry, At = new Vector2(87f, 88.75f), Floor = 0 },
             new Container { Kind = "SupplyCrate", Zone = IndustrialZone.Foundry, At = new Vector2(104.75f, 102.75f), Floor = 1 },
             new Container { Kind = "WeaponCase", Zone = IndustrialZone.Foundry, At = new Vector2(104.75f, 85f), Floor = 2 },
             new Container { Kind = "Footlocker", Zone = IndustrialZone.Foundry, At = new Vector2(96.75f, 95.25f), Floor = 2 },
-            new Container { Kind = "SupplyCrate", Zone = IndustrialZone.Foundry, At = new Vector2(107.5f, 68.75f), Floor = 0 },
+            new Container { Kind = "SupplyCrate", Zone = IndustrialZone.Foundry, At = new Vector2(106f, 71.5f), Floor = 0 },
         };
 
         public static readonly Squad[] Squads =
