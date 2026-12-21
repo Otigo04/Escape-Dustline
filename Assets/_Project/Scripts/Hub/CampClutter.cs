@@ -90,8 +90,9 @@ namespace Dustline.Hub
             }
         }
 
-        // Hides whatever lies under the given footprints and rebuilds only the chunks whose items changed.
-        public void Apply(IReadOnlyList<RectInt> occupied)
+        // Hides whatever lies under the given footprints, and the grass (not the pebbles) where trodden says the ground is
+        // a path. Rebuilds only the chunks whose items changed.
+        public void Apply(IReadOnlyList<RectInt> occupied, System.Func<Vector3, bool> trodden = null)
         {
             VisibleCount = 0;
             foreach (KeyValuePair<Vector2Int, Chunk> pair in chunks)
@@ -104,6 +105,8 @@ namespace Dustline.Hub
                     bool isCovered = false;
                     foreach (RectInt rect in occupied)
                         isCovered |= rect.Contains(items[index].Cell);
+                    if (!isCovered && trodden != null && !items[index].Stone)
+                        isCovered = trodden(items[index].Position);
 
                     if (isCovered != covered[index])
                         changed = true;

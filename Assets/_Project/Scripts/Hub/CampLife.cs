@@ -27,10 +27,14 @@ namespace Dustline.Hub
         BaseLayout layout;
         GameObject model;
         CosmeticCatalog cosmetics;
-        Material particleMaterial, grassMaterial, stoneMaterial;
+        Material particleMaterial, grassMaterial, stoneMaterial, pathMaterial;
         Light fireLight;
         readonly List<Settler> settlers = new List<Settler>();
         CampClutter clutter;
+        CampPathView paths;
+
+        // The trodden paths between the buildings (null without the clutter material).
+        public CampPathView Paths => paths;
         System.Random random = new System.Random(11);
 
         public void Init(BaseLayout baseLayout, GameObject characterModel, CosmeticCatalog catalog)
@@ -49,6 +53,8 @@ namespace Dustline.Hub
                 stoneMaterial = new Material(lit) { color = new Color(0.52f, 0.47f, 0.41f) };
             }
 
+            if (lit != null)
+                BuildPaths(lit);
             if (particleMaterial != null)
                 BuildFire();
             if (grassMaterial != null)
@@ -63,6 +69,8 @@ namespace Dustline.Hub
             if (layout != null)
                 layout.Changed -= Refresh;
             clutter?.Destroy();
+            paths?.Destroy();
+            Destroy(pathMaterial);
             Destroy(particleMaterial);
             Destroy(grassMaterial);
             Destroy(stoneMaterial);
@@ -87,7 +95,10 @@ namespace Dustline.Hub
             foreach (PlacedObject placed in layout.Objects)
                 occupied.Add(layout.GetBounds(placed));
 
-            clutter?.Apply(occupied);
+            // paths first: grass does not grow where people walk
+            paths?.Apply(layout);
+            CampPathShape.Field field = paths?.Field;
+            clutter?.Apply(occupied, field == null ? null : p => field.Sample(p.x, p.z) > -0.2f);
 
             // nobody stays walled in: whoever stands where something was built moves to the fire
             foreach (Settler s in settlers)
@@ -113,6 +124,19 @@ namespace Dustline.Hub
             int wanted = Mathf.Min(MaxSettlers, Buildings);
             while (settlers.Count < wanted && model != null)
                 AddSettler();
+        }
+
+        // ----- Paths -----
+
+        // Flat, pale trodden earth (no texture): reads as a path against the darker, grainy ground, like the flat-shaded
+        // models around it.
+        void BuildPaths(Material lit)
+        {
+            pathMaterial = new Material(lit) { name = "Camp Paths", color = new Color(0.74f, 0.6f, 0.45f), mainTexture = null };
+
+            var parent = new GameObject("Paths").transform;
+            parent.SetParent(transform, false);
+            paths = new CampPathView(parent, pathMaterial);
         }
 
         // ----- Fire and air -----
