@@ -53,6 +53,12 @@ namespace Dustline.Raid
                 if (p.Piece == "Campfire")
                     AmbientParticles.Create(transform, "Smoke Column", p.Position + Vector3.up * 0.3f, 2.2f, 12f, 1f, 2.6f,
                         new Color(0.22f, 0.21f, 0.2f, 0.5f), new Vector3(0.8f, 0.2f, 0.8f), particles, new Vector2(0.9f, 0.3f));
+            // two ruins still smoulder, seen from far
+            foreach (var at in new[] { new Vector3(-31f, 2.5f, -49f), new Vector3(-40.5f, 2.5f, 36.5f) })
+                AmbientParticles.Create(transform, "Smoke Column", at, 2f, 13f, 1f, 2.8f,
+                    new Color(0.22f, 0.21f, 0.2f, 0.45f), new Vector3(1.5f, 0.3f, 1.5f), particles, new Vector2(0.9f, 0.3f));
+            AmbientParticles.Create(transform, "Leaves", new Vector3(-40f, 0.4f, -8f), 4f, 6f, 0.05f, 0.12f,
+                new Color(0.6f, 0.4f, 0.18f, 0.9f), new Vector3(26f, 0.4f, 14f), particles, new Vector2(1.1f, 0.4f));
             AmbientParticles.Create(transform, "Dust", new Vector3(0f, 1.6f, 0f), 45f, 7f, 0.12f, 0.09f,
                 new Color(1f, 0.9f, 0.65f, 0.45f), new Vector3(ValeriaLayout.Half * 2f, 2.5f, ValeriaLayout.Half * 2f), particles);
             AmbientParticles.Create(transform, "Leaves", new Vector3(-20f, 0.4f, 10f), 4f, 6f, 0.05f, 0.12f,

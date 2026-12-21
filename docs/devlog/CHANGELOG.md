@@ -15,6 +15,11 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 - **Straßen enden nicht mehr im Nichts.** Jeder Weg führt irgendwohin: zu einer anderen Straße, einem Platz, einem Tor oder aus der Karte.
 - **Sunset Heights ist größer.** Der Zaun steht weiter südlich, Villen stehen auf beiden Straßenseiten. Der Block Captain wohnt jetzt südlich der Straße.
 - **Mehr zu durchsuchen:** 82 Kistenplätze in Valeria (vorher 72), 92 in den Suburbs (vorher 72).
+- **Nichts steckt mehr im Boden, zweiter Anlauf.** Möbel, Teppiche, Kisten und Kram in Häusern steckten immer noch bis zu 8 cm im Fußboden, auch die Füße der Figuren ein wenig. Jetzt steht alles darauf.
+- **Der Boden erzählt mit.** Fahrspuren, Risse, Flicken, Pfützen, Ölflecken, Laub unter Bäumen, Trampelpfade vor jeder Tür, Mittelstreifen auf den Straßen.
+- **24 kleine Geschichten.** Ein Picknick am Weiher, frische Gräber, eine Schlange vor der Tankstelle, ein Umzug, der nie fertig wurde, ein zerschlagenes Gewächshaus.
+- **Gärten, Felder und Ränder mit Sinn.** Bäume stehen in Gruppen, Schilf am Wasser, Reihen auf dem Feld, Strommasten mit Leitung. Jeder Garten in den Suburbs hat einen Eingang.
+- **Tiere auch in Valeria:** Krähen, Tauben, Hunde, Katzen und Hühner auf dem Hof.
 - **Hintergrund:** Beim Build-5-Test wirkten die Maps leer und zufällig. Darum gab es erst einen gezeichneten Grundriss, dann den Umbau.
 
 ---

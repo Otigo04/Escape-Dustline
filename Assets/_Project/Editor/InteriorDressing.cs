@@ -6,7 +6,7 @@ namespace Dustline.EditorTools
 {
     // Plans the clutter inside one placed building (InteriorPlanner): what the model already has inside (beds, pews,
     // counters) and the containers are kept free, the rest goes along the walls. Call on the fresh instance, before its
-    // meshes are merged. The spots stand on the lowered floor (MapFloor.Top); the builder places them with the dressing.
+    // meshes are merged. The spots stand on the lowered floor (MapFloor.StandHeight); the builder places them with the dressing.
     public static class InteriorDressing
     {
         const float ContainerRoom = 1.7f;
@@ -51,7 +51,7 @@ namespace Dustline.EditorTools
                 if (spots.Count >= count)
                     break;
                 Vector3 world = center + turn * new Vector3(p.Center.x, 0f, p.Center.y);
-                world.y = MapFloor.Top;
+                world.y = MapFloor.StandHeight(true);
                 spots.Add(new PropSpot(p.Name, world, yaw + p.Yaw));
             }
 

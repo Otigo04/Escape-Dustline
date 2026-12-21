@@ -14,6 +14,10 @@ namespace Dustline.Raid
         public const float ModelFloorTop = 0.1f;
         public const float Drop = ModelFloorTop - Top;
         const float Tolerance = 0.03f;
+        // how far a rug, a mat or a painted line may stand proud of the floor; what stands indoors stands at this height,
+        // so it sinks into neither the boards nor the rug
+        public const float RugHeight = 0.01f;
+        const float ThickestRug = 0.06f;
 
         // The floor slab of a building model: a part named Floor* whose top is the model's floor top (the pavilion's
         // raised wooden deck is not a floor to lower).
@@ -23,11 +27,21 @@ namespace Dustline.Raid
         // A part that lies on the model's floor (a rug, the gym's mats and lines, hay in the barn) moves down with it.
         public static bool RestsOnModelFloor(float bottom) => Mathf.Abs(bottom - ModelFloorTop) < Tolerance;
 
-        // How far a part of a building model moves down, 0 if it stays.
-        public static float DropFor(string name, float bottom, float top) =>
-            IsModelFloor(name, top) || RestsOnModelFloor(bottom) ? Drop : 0f;
+        // How far a part of a building model moves down, 0 if it stays. Rugs end up flat on the floor, the rest stands on it.
+        public static float DropFor(string name, float bottom, float top)
+        {
+            if (IsModelFloor(name, top))
+                return Drop;
+            if (!RestsOnModelFloor(bottom))
+                return 0f;
+            return top - bottom < ThickestRug ? top - Top - RugHeight : bottom - Top;
+        }
+
+        // How far a piece of furniture moves up: the kit stands it on the ground (its feet and bevels a little below), the
+        // floor lies above that. 0 for what hangs on a wall or lies deeper on purpose.
+        public static float LiftFor(float bottom) => bottom > -0.04f && bottom < Top ? Top - bottom : 0f;
 
         // the height a container or prop stands at: on the floor inside a building, on the ground outside
-        public static float StandHeight(bool indoors) => indoors ? Top : 0f;
+        public static float StandHeight(bool indoors) => indoors ? Top + RugHeight : 0f;
     }
 }

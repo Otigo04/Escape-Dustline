@@ -1,0 +1,479 @@
+{
+ "family": "stories",
+ "ok": true,
+ "count": 15,
+ "failed": [],
+ "props": [
+  {
+   "name": "Grave_Stone",
+   "budget": 600,
+   "tris_new": 460,
+   "size_new": [
+    0.819,
+    0.988,
+    0.439
+   ],
+   "centre_new": [
+    -0.005,
+    0.005
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Grave"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Grave"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Grave_Stone"
+  },
+  {
+   "name": "Grave_Cross",
+   "budget": 600,
+   "tris_new": 393,
+   "size_new": [
+    1.055,
+    1.1,
+    1.92
+   ],
+   "centre_new": [
+    -0.018,
+    0.027
+   ],
+   "ground_new": -0.045,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Grave_Cross"
+  },
+  {
+   "name": "Picnic_Set",
+   "budget": 600,
+   "tris_new": 598,
+   "size_new": [
+    2.194,
+    0.411,
+    1.782
+   ],
+   "centre_new": [
+    0.0,
+    0.002
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Picnic_Set"
+  },
+  {
+   "name": "Shelf_Fallen",
+   "budget": 600,
+   "tris_new": 536,
+   "size_new": [
+    2.198,
+    0.711,
+    1.256
+   ],
+   "centre_new": [
+    -0.03,
+    0.038
+   ],
+   "ground_new": -0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Shelf"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Shelf"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Shelf_Fallen"
+  },
+  {
+   "name": "Luggage_Pile",
+   "budget": 600,
+   "tris_new": 572,
+   "size_new": [
+    1.57,
+    0.894,
+    1.21
+   ],
+   "centre_new": [
+    -0.015,
+    0.033
+   ],
+   "ground_new": -0.02,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Luggage_Pile"
+  },
+  {
+   "name": "Greenhouse_Broken",
+   "budget": 1200,
+   "tris_new": 1137,
+   "size_new": [
+    3.115,
+    2.1,
+    2.519
+   ],
+   "centre_new": [
+    0.002,
+    0.001
+   ],
+   "ground_new": -0.005,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Greenhouse"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Greenhouse"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Greenhouse_Broken"
+  },
+  {
+   "name": "Hunting_Stand",
+   "budget": 1200,
+   "tris_new": 1132,
+   "size_new": [
+    1.793,
+    4.143,
+    2.191
+   ],
+   "centre_new": [
+    -0.0,
+    -0.012
+   ],
+   "ground_new": -0.008,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Ladder",
+     "COL_Stand"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Ladder",
+     "COL_Stand"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Hunting_Stand"
+  },
+  {
+   "name": "Goal_Post",
+   "budget": 1200,
+   "tris_new": 714,
+   "size_new": [
+    4.984,
+    2.102,
+    1.362
+   ],
+   "centre_new": [
+    -0.0,
+    0.001
+   ],
+   "ground_new": -0.013,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Post"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Post"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Goal_Post"
+  },
+  {
+   "name": "Barrier_Pole",
+   "budget": 600,
+   "tris_new": 544,
+   "size_new": [
+    4.526,
+    1.1,
+    0.48
+   ],
+   "centre_new": [
+    -0.017,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Boom",
+     "COL_Housing"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Boom",
+     "COL_Housing"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Barrier_Pole"
+  },
+  {
+   "name": "Workbench",
+   "budget": 600,
+   "tris_new": 544,
+   "size_new": [
+    2.0,
+    1.2,
+    0.805
+   ],
+   "centre_new": [
+    -0.0,
+    0.008
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Workbench"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Workbench"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Workbench"
+  },
+  {
+   "name": "Coop",
+   "budget": 600,
+   "tris_new": 572,
+   "size_new": [
+    1.722,
+    1.48,
+    1.36
+   ],
+   "centre_new": [
+    -0.009,
+    0.012
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Coop"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Coop"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Coop"
+  },
+  {
+   "name": "Reed_Clump",
+   "budget": 600,
+   "tris_new": 367,
+   "size_new": [
+    1.234,
+    1.3,
+    1.234
+   ],
+   "centre_new": [
+    -0.003,
+    0.002
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Reed_Clump"
+  },
+  {
+   "name": "Grass_Tuft",
+   "budget": 60,
+   "tris_new": 60,
+   "size_new": [
+    0.663,
+    0.447,
+    0.666
+   ],
+   "centre_new": [
+    0.002,
+    0.021
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Grass_Tuft"
+  },
+  {
+   "name": "Flower_Patch",
+   "budget": 120,
+   "tris_new": 120,
+   "size_new": [
+    0.852,
+    0.342,
+    0.865
+   ],
+   "centre_new": [
+    -0.009,
+    0.001
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Flower_Patch"
+  },
+  {
+   "name": "Crop_Row",
+   "budget": 150,
+   "tris_new": 150,
+   "size_new": [
+    2.985,
+    0.598,
+    0.588
+   ],
+   "centre_new": [
+    0.013,
+    -0.002
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Crop_Row"
+  }
+ ]
+}

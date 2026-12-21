@@ -11,9 +11,19 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 - **A – Prop-Kit neu: fertig.** Plan `docs/superpowers/plans/2026-12-21-prop-kit-neu.md`. Musterstücke `docs/devlog/props-muster/` (von Orhan abgenommen, Maßstab für alles). Neue Bauten in `tools/blender/kit2/` (vehicles, plants, street, life, landmarks, houses, buildings), Basis `bev.py`, Prüfer `contract.py`, Haken `overrides.py`, Anleitung `TEMPLATE.md`. Vergleichsblätter und Messung in `docs/devlog/props-kit2/`. In Unity exportiert, Maps neu gebaut, 776 Tests grün, Draw Calls etwa gleich (`messung.md`).
 - **B – Layout verdichten: gebaut, Abnahme durch Orhan offen.** Plan `docs/superpowers/plans/2026-12-21-layout-verdichten.md`, Stand im nächsten Abschnitt.
-- **C – Dressing mit Sinn, Bodendetails, mehr Leben: noch nicht begonnen.** Kommt nach B. Eigener Plan nötig.
+- **C – Dressing mit Sinn: gebaut, Abnahme durch Orhan offen.** Plan `docs/superpowers/plans/2026-12-21-dressing-mit-sinn.md`, Stand im nächsten Abschnitt.
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
+
+## Stand 21.12., PC: Dressing (Teil C) und Boden-Bug
+
+- **Boden-Bug:** Möbel standen auf y 0, der Fußboden liegt auf 0,02; Teppiche ragten bis 0,045 hoch; viele Props reichen bis 8 cm unter ihren Nullpunkt. `MapFloor.LiftFor`, `BuildingFloors.Lower/Seat` (jetzt in `Scripts/Raid/Maps`, damit Tests sie erreichen) setzen alles auf den Boden. Der alte Szenen-Test rechnete mit lokalen Normalen und prüfte deshalb nichts; neu ist `InEveryModel_FurnitureStandsOnTheFloor`.
+- **Neue Teile:** `tools/blender/kit2/stories.py` (15 Props), Huhn `Hen.fbx`.
+- **Boden:** `GroundDetail` (Daten, mit Seed) und `GroundDetailBuilder` (ein Mesh je 32 m). Strommasten: `PowerLines`.
+- **Dressing:** Zonen mit Regeln statt Streuung, `Stories()` in beiden Dressings, `GardenGates` öffnet eingezäunte Gärten.
+- **Tiere:** `WildLife` für beide Maps (aus `SuburbsLife` herausgelöst).
+- **Geprüft:** NavCheck beider Maps sauber, Draw Calls ohne Gegner höchstens 132 (Valeria) und 143 (Suburbs), `docs/devlog/dressing-c/`.
+- **Offen:** am Handy ansehen, mit Gegnern messen. Orhans nächster Auftrag: Industrial-Map (`docs/superpowers/specs/2026-12-21-industrial-map-design.md`).
 
 ## Stand 21.12., PC: Layout B gebaut (B3 bis B5), Branch `layout-verdichten`
 
@@ -22,7 +32,7 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 - **Bilder und Messung:** `docs/devlog/layout-b/`. Draw Calls ohne Gegner höchstens 127 (Valeria) und 130 (Suburbs).
 - **Mesh-Format:** `SuburbsPalette.Flatten` packt Vertices auf 20 Byte. `ValeriaPieces.asset` war 106 MB, jetzt 65 MB. GitHub nimmt keine Datei über 100 MB, es gibt kein LFS: bei dichteren Maps die Größe im Blick behalten.
 - **Tests:** EditMode 800/800. NavCheck beider Maps ohne Befund.
-- **Offen:** 1) Neun Gartenflächen in den Suburbs (8 bis 63 m²) sind ringsum eingezäunt und nicht erreichbar, ohne Kiste oder Trupp darin; der Entwurf will ein Tor je Garten. 2) Nicht mit Gegnern durchgespielt, nicht am Handy gemessen. 3) Kies-Boden für den Maschinenhof (jetzt Pflaster). 4) Dann Teil C: Gräber, Geschichten-Orte aus den Entwürfen, Bodendetails.
+- **Offen:** 1) (erledigt in Teil C: Gartentore) 2) Nicht mit Gegnern durchgespielt, nicht am Handy gemessen. 3) Kies-Boden für den Maschinenhof (jetzt Pflaster). 4) Dann Teil C: Gräber, Geschichten-Orte aus den Entwürfen, Bodendetails.
 
 ## Stand 21.12., Mac: Prop-Kit 2 exportiert (Task 6)
 

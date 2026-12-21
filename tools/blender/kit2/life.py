@@ -5,6 +5,7 @@ JerryCans, Mattress, Couch_Outdoor, Fridge_Dumped, Trash_Burnt, Toys_Pile, Gnome
 Scarecrow, Clothesline_Colorful, StringLights, Graffiti_Tag, Graffiti_Face, Graffiti_Poster, Board_Graffiti,
 Swing_Fixed, Seesaw_Fixed.
 Ersetzt aus make_suburbs_props.py (fn() -> Wurzel): fire_barrel, shed, clothesline, gnome, swing, slide, cat, dog, crow.
+Neu (ADD_TO, eigene Datei wie Cat.fbx): Hen.
 
 Maßstab ist der Muster-Schuppen (muster_props.build_shed): Bevel 1-4 cm, flach, 2-3 Töne je Materialgruppe,
 Gebrauchsspuren. Sondernamen bleiben: COL_*, Anim_* (Pivot mit Mesh darunter; bei Clothesline ist Anim_Cloth* wie
@@ -1071,6 +1072,26 @@ def crow():
     return r
 
 
+def hen():
+    """Huhn: rundes weißes Gefieder, hochgestellter Schwanz, roter Kamm. Drei Materialien, weil es zur Laufzeit läuft."""
+    r = lp.empty("Hen")
+    red, horn = m("redc"), m("yel_d")
+    feather = [m("white")]
+    blob("Body", (0.105, 0.1, 0.15), (0, 0.2, -0.01), feather, r, seed=6, subdiv=2, jit=0.05)
+    seg("Neck", (0, 0.22, 0.08), (0, 0.36, 0.135), 0.085, 0.095, feather, r)
+    box("Head", (0.075, 0.075, 0.085), (0, 0.375, 0.145), feather, r, bevel=0.018)
+    cyl("Beak", 0.022, 0.055, (0, 0.368, 0.208), horn, r, verts=4, r2=0.0, rot=(90, 45, 0))
+    prism("Comb", [(-0.045, 0.0), (0.045, 0.0), (0.05, 0.035), (0.015, 0.025), (0.0, 0.05), (-0.05, 0.03)], 0.01,
+          (0, 0.405, 0.145), red, r)
+    box("Wattle", (0.03, 0.04, 0.02), (0, 0.33, 0.185), red, r, bevel=0)
+    for x in (-1, 1):
+        box("Plume", (0.025, 0.09, 0.17), (x * 0.1, 0.215, -0.025), feather, r, bevel=0, rot=(-12, x * 4, 0))
+        box("Tail", (0.03, 0.15, 0.09), (x * 0.022, 0.305, -0.155), feather, r, bevel=0, rot=(-28, x * 12, 0))
+        seg("Leg", (x * 0.045, 0.13, 0.0), (x * 0.045, 0.0, 0.01), 0.018, 0.018, horn, r)
+        box("Foot", (0.05, 0.01, 0.07), (x * 0.045, 0.005, 0.025), horn, r, bevel=0)
+    return r
+
+
 PROPS = {
     "Sandbags": Sandbags, "Tent_Small": Tent_Small, "Tarp_Shelter": Tarp_Shelter, "Campfire": Campfire,
     "Crates_Stack": Crates_Stack, "Barrels_Group": Barrels_Group, "JerryCans": JerryCans, "Mattress": Mattress,
@@ -1080,5 +1101,8 @@ PROPS = {
     "Graffiti_Face": Graffiti_Face, "Graffiti_Poster": Graffiti_Poster, "Board_Graffiti": Board_Graffiti,
     "Swing_Fixed": Swing_Fixed, "Seesaw_Fixed": Seesaw_Fixed,
     "fire_barrel": fire_barrel, "shed": shed, "clothesline": clothesline, "gnome": gnome, "swing": swing,
-    "slide": slide, "cat": cat, "dog": dog, "crow": crow,
+    "slide": slide, "cat": cat, "dog": dog, "crow": crow, "Hen": hen,
 }
+# neu, eigene Datei Hen.fbx wie Cat.fbx
+ADD_TO = {"Hen": "make_suburbs_props"}
+BUDGET = {"Hen": 300}

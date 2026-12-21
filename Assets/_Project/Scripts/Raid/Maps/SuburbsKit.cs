@@ -127,6 +127,23 @@ namespace Dustline.Raid
             Life("Sign_Street", 0.92f, 0.82f, 2.7f, false);
             Life("Mailbox_Row", 1.5f, 0.83f, 1.3f, true);
             Life("Bins_Group", 1.92f, 1.03f, 1.62f, true);
+
+            // kit2 story pieces (tools/blender/kit2/stories.py, ADD_TO make_suburbs_life)
+            Life("Grave_Stone", 0.8f, 0.4f, 1.0f, true);
+            Life("Grave_Cross", 1.0f, 2.0f, 1.1f, false);
+            Life("Picnic_Set", 2.2f, 1.8f, 0.4f, false);
+            Life("Shelf_Fallen", 2.2f, 1.2f, 0.7f, true);
+            Life("Luggage_Pile", 1.6f, 1.2f, 0.9f, false);
+            Life("Greenhouse_Broken", 3.0f, 2.4f, 2.1f, true);
+            Life("Hunting_Stand", 1.8f, 2.2f, 4.2f, true);
+            Life("Goal_Post", 5.0f, 1.4f, 2.1f, true);
+            Life("Barrier_Pole", 4.6f, 0.5f, 1.1f, true);
+            Life("Workbench", 2.0f, 0.8f, 1.2f, true);
+            Life("Coop", 1.8f, 1.4f, 1.5f, true);
+            Life("Reed_Clump", 1.2f, 1.2f, 1.3f, false);
+            Life("Grass_Tuft", 0.7f, 0.7f, 0.45f, false);
+            Life("Flower_Patch", 0.9f, 0.9f, 0.35f, false);
+            Life("Crop_Row", 3.0f, 0.6f, 0.6f, false);
         }
 
         // what may stand in the outer edge band of a sidewalk (SuburbsLayout.Road.Blocks); everything else keeps off
@@ -138,7 +155,7 @@ namespace Dustline.Raid
 
         public static bool IsStreetEdge(string piece) => piece != null && streetEdge.Contains(piece);
 
-        public static readonly string[] Animals = { "Cat", "Dog", "Crow" };
+        public static readonly string[] Animals = { "Cat", "Dog", "Crow", "Hen" };
 
         public static IEnumerable<string> AllModels()
         {

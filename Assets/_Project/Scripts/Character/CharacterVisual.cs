@@ -81,6 +81,10 @@ namespace Dustline.Characters
         // The tip of the barrel of the weapon in the hand (empty "MuzzlePoint" in the weapon model), null without a weapon.
         public Transform Muzzle { get; private set; }
 
+        // Roads, paving and building floors are drawn up to 2 cm above the ground everybody walks on (MapFloor.Top): the
+        // soles go there, or the feet sink into every floor.
+        const float FloorAbove = Dustline.Raid.MapFloor.Top;
+
         // Instantiates the character model below parent and returns the component.
         public static CharacterVisual Create(GameObject characterModel, Transform parent)
         {
@@ -91,7 +95,7 @@ namespace Dustline.Characters
             // the soles reach 1 cm under the model's zero
             var controller = parent.GetComponentInParent<CharacterController>();
             float feet = controller != null ? controller.center.y - controller.height * 0.5f - controller.skinWidth : 0f;
-            holder.transform.localPosition = new Vector3(0f, feet - 0.012f, 0f);
+            holder.transform.localPosition = new Vector3(0f, feet - 0.012f + FloorAbove, 0f);
             var visual = holder.AddComponent<CharacterVisual>();
             visual.Build(characterModel);
             return visual;

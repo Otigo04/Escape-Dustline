@@ -78,8 +78,11 @@ namespace Dustline.EditorTools
             BuildBoundary(level.transform);
             PlaceStructures(level.transform);
             PlaceDressing(level.transform);
+            GroundDetailBuilder.Build(level.transform, GroundDetail.Generate(GroundDetail.Valeria(), ValeriaDressing.Seed), true, m => SuburbsAssetStore.Add(store, m));
+            PowerLines.Build(level.transform, ValeriaDressing.Generate(), m => SuburbsAssetStore.Add(store, m));
             PlantForest(level.transform);
             level.AddComponent<ValeriaLife>();
+            SuburbsBuilder.AddAnimals(level, WildLife.Map.Valeria);
             level.AddComponent<RaidVariants>().Setup(ValeriaLayout.Variants);
 
             PlaceStart(scene);
@@ -226,7 +229,7 @@ namespace Dustline.EditorTools
                 }
 
                 placed.name = s.Id;
-                BuildingFloors.Lower(placed);
+                BuildingFloors.Lower(placed, s.Center, s.Yaw, s.Size);
                 if (s.Enterable)
                     interior.AddRange(InteriorDressing.Plan(placed, s.Center, s.Yaw, s.Size, ThemeOf(s), ContainersIn(s), s.Id, true, s.DoorXs));
                 Merge(placed, SuburbsMeshMerge.BuildingGroups(s.Center, s.Yaw, s.Size));
@@ -378,7 +381,7 @@ namespace Dustline.EditorTools
             foreach (PropSpot spot in ValeriaDressing.Generate())
                 Place(spot.Piece, spot.Position, spot.Yaw, root);
             foreach (PropSpot spot in interior)
-                Place(spot.Piece, spot.Position, spot.Yaw, root);
+                BuildingFloors.Seat(Place(spot.Piece, spot.Position, spot.Yaw, root), spot.Position.y);
             // small things cast no shadow (phones)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)
@@ -637,7 +640,8 @@ namespace Dustline.EditorTools
                 instance.transform.SetParent(parent, false);
                 instance.transform.position = new Vector3(spot.X, MapFloor.Top, spot.Z);
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
-                BuildingFloors.Seat(instance, MapFloor.Top);
+                bool indoors = ValeriaLayout.Structures.Any(s => s.Enterable && s.Inside(spot.Position, 0f));
+                BuildingFloors.Seat(instance, indoors ? MapFloor.StandHeight(true) : MapFloor.Top);
                 SetLootTier(instance, RaidVariety.BonusTier(spot.Model, ValeriaLayout.LootTier(spot.Zone)));
                 // a container is 10 to 20 small parts: folded into a body and a lid, only the body casts a shadow
                 ContainerMerge.Fold(instance, m => { SuburbsAssetStore.Add(store, m); });

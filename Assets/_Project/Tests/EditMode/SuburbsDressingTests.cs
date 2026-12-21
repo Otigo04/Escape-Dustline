@@ -140,6 +140,32 @@ namespace Dustline.Tests
             Assert.IsFalse(Props.Any(p => p.Piece == "Swing"), "the old swing's chains do not show, its seats float");
         }
 
+        [Test]
+        public void EveryGarden_HasAWayIn()
+        {
+            List<float> closed = GardenGates.ClosedGardens(Props, SuburbsDressing.Stories());
+            Assert.IsEmpty(closed, "closed gardens (m2): " + string.Join(", ", closed));
+        }
+
+        [Test]
+        public void Stories_StandOnFreeGround()
+        {
+            var problems = new List<string>();
+            foreach (PropSpot p in SuburbsDressing.Stories())
+            {
+                Assert.IsTrue(SuburbsKit.Props.ContainsKey(p.Piece), p.Piece);
+                foreach (Vector3 keep in KeepClear())
+                    if (Vector3.Distance(Flat(p.Position), Flat(keep)) < 1.5f)
+                        problems.Add($"{p.Piece} at {p.Position} too close to {keep}");
+                if (SuburbsLayout.IsSolid(Flat(p.Position)) || SuburbsLayout.Plots.Any(plot => plot.InsideHouse(p.Position, 0.3f)))
+                    problems.Add($"{p.Piece} at {p.Position} inside something solid");
+                foreach (SuburbsLayout.Prop other in SuburbsLayout.Props)
+                    if (Vector3.Distance(Flat(p.Position), other.Position) < 1.2f)
+                        problems.Add($"{p.Piece} at {p.Position} in {other.Piece}");
+            }
+            Assert.IsEmpty(problems, string.Join("\n", problems));
+        }
+
         // 8 m in front of a door, 3 m wide
         static bool InCorridor(Vector3 door, Vector3 front, Vector3 p)
         {

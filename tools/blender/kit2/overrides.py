@@ -70,7 +70,7 @@ def _single(fn, g, name):
 # Bewegte Teile werden in Unity nicht gemergt (Anim_* bleibt beim Chunk-Merge außen vor, Tiere werden zur Laufzeit
 # gespawnt): jedes Mesh-Kind wäre ein eigener Renderer. Darum beim Export die Mesh-Kinder je Pivot zu EINEM Mesh
 # zusammenfassen (Materialien bleiben als Submeshes). Gilt für Anim_*/Wing_*-Pivots und die ganzen Tiere.
-ANIMALS = ("Cat", "Dog", "Crow")
+ANIMALS = ("Cat", "Dog", "Crow", "Hen")
 KEEP = ("COL_", "Light", "Anim_", "Wing_", "Crown", "Deco_Roof", "Glow_", "Chimney", "Door")
 
 

@@ -42,11 +42,6 @@ namespace Dustline.Raid
         const float KeepClear = 1.5f;
 
         static readonly string[] Cars = { "Car_Kombi", "Car_Small", "Car_Van", "Wreck_Kombi", "Wreck_Van", "Wreck_Burned", "Wreck_Flipped", "Wreck_Pickup" };
-        static readonly string[] GardenThings =
-        {
-            "Tree_Leaf", "Bush", "Bush", "Clothesline_Colorful", "Gnome", "Bicycle", "VegBed", "TrashBin", "Gnome_Green", "Gnome_Fallen",
-            "BirdFeeder", "Toys_Pile", "Couch_Outdoor", "Planter_Overgrown", "Bike_KidsFallen", "Fridge_Dumped",
-        };
         static readonly string[] Graffiti = { "Graffiti_Tag", "Graffiti_Face", "Graffiti_Poster" };
         // towards the street something low, between and behind the gardens something higher
         static readonly string[] FrontFence = { "Fence_Wood", "Wall_Garden", "Fence_Wood", "Wall_Garden" };
@@ -98,10 +93,14 @@ namespace Dustline.Raid
             Breaches(village);
             GatePost(village);
             Vignettes(village);
+            foreach (PropSpot story in Stories())
+                village.Reserve(story.Position, Mathf.Min(SuburbsKit.Props[story.Piece].Radius, 1.6f));
             Fences(village);
             Cemetery(village);
             Mailboxes(village);
             Lamps(village);
+            Poles(village);
+            StreetEdge(village);
             EndCaps(village);
             Square(village);
             Camps(village);
@@ -117,6 +116,8 @@ namespace Dustline.Raid
             Gardens(village);
             Walls(village);
             Trees(village);
+            Greenery(village);
+            GardenGates.Open(village.Spots, Stories());
             return village.Spots;
         }
 
@@ -690,44 +691,222 @@ namespace Dustline.Raid
             }
         }
 
+        // What people do in a garden, each corner as a small group turned like the house: (piece, right, back) in meters
+        // from the corner's middle.
+        static readonly (string piece, float right, float back, float yaw)[][] Corners =
+        {
+            // the kitchen garden
+            new[] { ("VegBed", -1.2f, 0f, 0f), ("VegBed", 1.2f, 0f, 0f), ("BirdFeeder", 0f, 1.3f, 0f), ("Flower_Patch", 2.6f, 1f, 0f) },
+            // sitting outside
+            new[] { ("Bench", 0f, 0.8f, 0f), ("Planter_Overgrown", 1.7f, 0.8f, 0f), ("Flower_Patch", -1.6f, 0.6f, 30f), ("Gnome", 1.2f, -0.7f, 20f) },
+            // where the children played
+            new[] { ("Toys_Pile", 0f, 0f, 20f), ("Bike_KidsFallen", 1.3f, -0.6f, 50f), ("Gnome_Fallen", -1.2f, 0.6f, 0f), ("Bush", 1.4f, 1.2f, 0f) },
+            // what was carried out and left
+            new[] { ("Couch_Outdoor", 0f, 0.6f, 180f), ("Fridge_Dumped", 2f, 0.7f, 200f), ("TrashBin", -1.9f, 0.6f, 0f), ("Trash_Burnt", 0.4f, -1.4f, 0f) },
+            // flowers and hens
+            new[] { ("Coop", 0f, 0.6f, 180f), ("Flower_Patch", -1.6f, 0.3f, 0f), ("Flower_Patch", 1.7f, 0.2f, 60f), ("Gnome_Green", 1.4f, 1.1f, 160f) },
+        };
+
+        // Every lot gets one corner behind the house or beside it and a tree in its back, by the lot's number.
         static void Gardens(Village v)
         {
-            foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
+            for (int n = 0; n < SuburbsLayout.Plots.Length; n++)
             {
+                SuburbsLayout.Plot plot = SuburbsLayout.Plots[n];
+                if (plot.House == HouseType.Shop)
+                    continue;
+                Vector3 right = Vector3.Cross(Vector3.up, plot.Front), back = -plot.Front;
+                var center = new Vector3(plot.Area.center.x, 0f, plot.Area.center.y);
+                float halfRight = Mathf.Abs(right.x) * plot.Area.width * 0.5f + Mathf.Abs(right.z) * plot.Area.height * 0.5f;
+                float halfBack = Mathf.Abs(back.x) * plot.Area.width * 0.5f + Mathf.Abs(back.z) * plot.Area.height * 0.5f;
                 int placed = 0;
-                for (int attempt = 0; attempt < 30 && placed < 4; attempt++)
+                for (int attempt = 0; attempt < 14 && placed < 2; attempt++)
                 {
-                    string piece = v.Pick(GardenThings);
-                    float radius = Mathf.Min(SuburbsKit.Props[piece].Radius, 1.6f);
-                    var p = new Vector3(v.Range(plot.Area.xMin + 1f, plot.Area.xMax - 1f), 0f, v.Range(plot.Area.yMin + 1f, plot.Area.yMax - 1f));
-                    if (v.TryAdd(piece, p, v.Range(0f, 360f), radius))
+                    var corner = Corners[(n + placed * 2 + attempt / 5) % Corners.Length];
+                    Vector3 middle = center + right * v.Range(-halfRight + 2.2f, halfRight - 2.2f) + back * v.Range(-halfBack + 1.8f, halfBack - 1.6f);
+                    int fits = 0;
+                    foreach (var (piece, r, b, _) in corner)
+                        if (IsFree(middle + right * r + back * b, Room(piece)))
+                            fits++;
+                    if (fits < corner.Length - 1)
+                        continue;
+                    int added = 0;
+                    foreach (var (piece, r, b, yaw) in corner)
+                        if (v.TryAdd(piece, middle + right * r + back * b, plot.Yaw + yaw + v.Range(-5f, 5f), Room(piece), 0.05f))
+                            added++;
+                    if (added > 1)
                         placed++;
+                }
+
+                for (int attempt = 0; attempt < 12; attempt++)
+                    if (v.TryAdd("Tree_Leaf", center + right * v.Range(-halfRight + 1.5f, halfRight - 1.5f) + back * v.Range(0f, halfBack - 1.5f), v.Range(0f, 360f), 1.3f))
+                        break;
+                // flowers along the front of the house, beside the door
+                foreach (float side in new[] { -1f, 1f })
+                    v.TryAdd("Flower_Patch", plot.Center + plot.Front * (plot.HouseSize.y * 0.5f + 0.6f) + right * side * (plot.HouseSize.x * 0.5f - 0.7f), v.Range(0f, 360f), 0.4f, 0f);
+            }
+        }
+
+        static float Room(string piece) => Mathf.Min(SuburbsKit.Props[piece].Radius, 1.1f);
+
+        // Trees stand in groups: thick along the edge of the map, in the park, and in clumps on the free ground.
+        static void Trees(Village v)
+        {
+            int edge = 0;
+            for (int attempt = 0; attempt < 2200 && edge < 120; attempt++)
+            {
+                float along = v.Range(-SuburbsLayout.Half, SuburbsLayout.Half), inward = SuburbsLayout.Half - 2f - v.Range(0f, 6f) * v.Range(0.3f, 1f);
+                Vector3 p = v.Random.Next(4) switch
+                {
+                    0 => new Vector3(along, 0f, inward),
+                    1 => new Vector3(inward, 0f, along),
+                    2 => new Vector3(along, 0f, -inward),
+                    _ => new Vector3(-inward, 0f, along),
+                };
+                if (InAnyPatch(p, 1f, "park"))
+                    continue;
+                bool tree = v.Random.NextDouble() < 0.6;
+                if (v.TryAdd(tree ? "Tree_Pine" : "Bush", p, v.Range(0f, 360f), tree ? 1.2f : 0.7f, 0.5f))
+                    edge++;
+            }
+
+            int clumps = 0;
+            for (int attempt = 0; attempt < 900 && clumps < 36; attempt++)
+            {
+                var middle = new Vector3(v.Range(-74f, 74f), 0f, v.Range(-74f, 74f));
+                if (InAnyPatch(middle, 1f, "park") || !IsFree(middle, 1.4f) || !v.TryAdd("Tree_Leaf", middle, v.Range(0f, 360f), 1.4f, 0.6f))
+                    continue;
+                clumps++;
+                for (int i = 0; i < 6; i++)
+                {
+                    float angle = v.Range(0f, Mathf.PI * 2f), distance = v.Range(2.2f, 4.5f);
+                    Vector3 p = middle + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
+                    bool tree = i < 2;
+                    if (!InAnyPatch(p, 0.5f, "park"))
+                        v.TryAdd(tree ? (i == 0 ? "Tree_Leaf" : "Tree_Pine") : "Bush", p, v.Range(0f, 360f), tree ? 1.3f : 0.7f, 0.2f);
                 }
             }
         }
 
-        // trees and bushes on the free ground between everything, pines towards the edges
-        static void Trees(Village v)
+        // The small green: high grass along fences, walls, trunks and road edges, reed around the pond, rows on the fields.
+        static void Greenery(Village v)
         {
-            int trees = 0, bushes = 0;
-            for (int attempt = 0; attempt < 2500 && (trees < 150 || bushes < 50); attempt++)
+            foreach (PropSpot at in v.Spots.ToArray())
             {
-                var p = new Vector3(v.Range(-SuburbsLayout.Half, SuburbsLayout.Half), 0f, v.Range(-SuburbsLayout.Half, SuburbsLayout.Half));
-                if (InAnyPatch(p, 1f, "park"))
+                bool line = at.Piece.StartsWith("Fence") || at.Piece.StartsWith("Wall") || at.Piece == "Hedge";
+                bool trunk = at.Piece.StartsWith("Tree") || at.Piece.StartsWith("Wreck") || at.Piece == "Shed" || at.Piece == "Pole_Power";
+                if (!(line && v.Random.NextDouble() < 0.3) && !(trunk && v.Random.NextDouble() < 0.6))
                     continue;
-                bool tree = trees < 150 && (bushes >= 50 || v.Random.NextDouble() < 0.7);
-                if (tree)
+                float reach = line ? 0.55f : SuburbsKit.Props[at.Piece].Radius * 0.7f + 0.3f;
+                Vector3 out_ = Quaternion.Euler(0f, line ? at.Yaw + v.Random.Next(2) * 180f : v.Range(0f, 360f), 0f) * Vector3.forward;
+                Vector3 p = at.Position + out_ * reach + Quaternion.Euler(0f, at.Yaw, 0f) * Vector3.right * v.Range(-0.7f, 0.7f);
+                p.y = 0f;
+                if (IsFree(p, 0.3f))
+                    v.Spots.Add(new PropSpot(v.Random.NextDouble() < 0.12 ? "Flower_Patch" : "Grass_Tuft", p, v.Range(0f, 360f)));
+            }
+
+            foreach (SuburbsLayout.Blocker b in SuburbsLayout.Blockers)
+                if (b.Id == "pond")
+                    for (int i = 0; i < 26; i++)
+                    {
+                        bool sideways = v.Random.Next(2) == 0;
+                        float end = v.Random.Next(2) == 0 ? -0.7f : 0.7f;
+                        var p = sideways
+                            ? new Vector3(end < 0f ? b.Area.xMin + end : b.Area.xMax + end, 0f, v.Range(b.Area.yMin, b.Area.yMax))
+                            : new Vector3(v.Range(b.Area.xMin, b.Area.xMax), 0f, end < 0f ? b.Area.yMin + end : b.Area.yMax + end);
+                        v.TryAdd("Reed_Clump", p, v.Range(0f, 360f), 0.5f, 0f);
+                    }
+
+            foreach (string id in new[] { "field", "field_east" })
+            {
+                Rect r = System.Array.Find(SuburbsLayout.Patches, p => p.Id == id).Area;
+                for (float z = r.yMin + 1f; z < r.yMax - 0.5f; z += 1.6f)
+                for (float x = r.xMin + 1.8f; x < r.xMax - 1.4f; x += 3f)
+                    if (v.Random.NextDouble() < 0.7)
+                        v.TryAdd("Crop_Row", new Vector3(x, 0f, z), 0f, 0.3f, 0f);
+            }
+        }
+
+        // power poles every 24 m along the Landstrasse, the Allee and the Heights (PowerLines hangs the wires)
+        static void Poles(Village v)
+        {
+            foreach (var (id, side) in new[] { ("landstrasse", -1f), ("allee", 1f), ("heights", 1f) })
+            {
+                SuburbsLayout.Road road = System.Array.Find(SuburbsLayout.Roads, r => r.Id == id);
+                for (float d = 10f; d < road.Length; d += 24f)
+                    foreach (float shift in new[] { 0f, 1.5f, -1.5f, 3f, -3f })
+                    {
+                        road.Sample(d + shift, out Vector2 point, out Vector2 direction);
+                        Vector2 at = point + new Vector2(-direction.y, direction.x) * side * (road.OuterHalfWidth - 0.35f);
+                        if (v.TryAdd("Pole_Power", new Vector3(at.x, 0f, at.y), YawOf(direction), 0.3f, 0.2f))
+                            break;
+                    }
+            }
+        }
+
+        // hydrants, street signs, letter boxes and bins at the curb
+        static void StreetEdge(Village v)
+        {
+            string[] pieces = { "Bins_Group", "Hydrant", "Sign_Street", "Mailbox_Row", "Bins_Group" };
+            int n = 0;
+            foreach (SuburbsLayout.Road road in SuburbsLayout.Roads)
+            {
+                if (!road.HasRaisedSidewalk)
+                    continue;
+                for (float d = 13f; d < road.Length - 4f; d += 13f, n++)
                 {
-                    bool edge = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) > 62f;
-                    string piece = edge || v.Random.NextDouble() < 0.25 ? "Tree_Pine" : "Tree_Leaf";
-                    if (v.TryAdd(piece, p, v.Range(0f, 360f), 1.4f, 1.2f))
-                        trees++;
-                }
-                else if (v.TryAdd("Bush", p, v.Range(0f, 360f), 0.7f, 0.4f))
-                {
-                    bushes++;
+                    road.Sample(d, out Vector2 point, out Vector2 direction);
+                    float side = n % 2 == 0 ? -1f : 1f;
+                    var normal = new Vector2(-direction.y, direction.x) * side;
+                    Vector2 at = point + normal * (road.OuterHalfWidth - 0.35f);
+                    v.TryAdd(pieces[n % pieces.Length], new Vector3(at.x, 0f, at.y), YawOf(-normal), 0.3f);
                 }
             }
+        }
+
+        // ----- the twelve small stories (docs/superpowers/specs/2026-12-21-layout-suburbs-entwurf.md), placed by hand -----
+
+        // Placed by the builder next to Generate, which keeps their room free. They may stand on a sidewalk or in a lane.
+        public static List<PropSpot> Stories()
+        {
+            var spots = new List<PropSpot>();
+            void Add(string piece, float x, float z, float yaw = 0f)
+            {
+                var p = new Vector3(x, 0f, z);
+                spots.Add(new PropSpot(piece, new Vector3(x, SuburbsLayout.GroundHeight(p), z), yaw));
+            }
+
+            // 1 the looted pharmacy: a shelf dragged out of the door, boxes on the sidewalk
+            Add("Shelf_Fallen", 8.2f, 19f, 80f); Add("Cart_Overturned", 8.2f, 13.2f, 40f);
+            // 2 the barricade at the crossing
+            Add("Wreck_Kombi", -10.4f, -49.6f, 98f); Add("Sandbags", -4.4f, -47.6f, 0f); Add("Cones", -6.8f, -50.6f, 30f);
+            // 3 the picnic by the pond
+            Add("Picnic_Set", -70f, 17.3f, 20f); Add("Bike_KidsFallen", -72.2f, 18.4f, 70f);
+            // 4 the crash in the Schulstrasse
+            Add("Car_Small", 53.6f, -17.4f, 60f); Add("Cones", 51f, -15.8f, 0f);
+            // 5 the camp in the garden of h11
+            Add("Tent_Small", 74.6f, -32.6f, 250f); Add("Campfire", 71f, -31.6f, 0f); Add("JerryCans", 73f, -30.4f, 40f);
+            // 6 the move that never got finished
+            Add("Car_Van", 34f, -54f, 91f); Add("Mattress", 37.6f, -52.1f, 10f); Add("Luggage_Pile", 31f, -52.1f, 0f);
+            // 7 fresh graves among the old ones
+            Add("Grave_Cross", -31.5f, 3.2f, 90f); Add("Grave_Cross", -31.5f, 5f, 90f); Add("Grave_Cross", -31.5f, 6.8f, 90f);
+            foreach (float x in new[] { -37f, -34.8f, -26f, -23.8f })
+                foreach (float z in new[] { 1.4f, 7.8f })
+                    Add("Grave_Stone", x, z, z < 4f ? 0f : 180f);
+            Add("Flower_Patch", -29.8f, 3.2f, 0f);
+            // 8 the workshop in the backyard
+            Add("Workbench", -7f, 20.6f, 180f); Add("Wreck_Pickup", -9.8f, 14.9f, 5f); Add("Barrels_Group", -5f, 17.8f, 0f);
+            // 9 the pitch: one goal still standing, one tipped over
+            Add("Goal_Post", 57.6f, 38.5f, 90f); Add("Goal_Post", 76.4f, 38.5f, 290f); Add("Luggage_Pile", 62.5f, 35.2f, 30f);
+            // 10 the flight to the train
+            Add("Luggage_Pile", 47f, 74.6f, 10f); Add("Luggage_Pile", 50.6f, 75f, 200f); Add("Bike_KidsFallen", 52.8f, 74.8f, 0f);
+            // 11 the greenhouse in shards
+            Add("Greenhouse_Broken", 66.6f, -72.8f, 90f); Add("Coop", 71.4f, -72.6f, 0f); Add("Gnome_Fallen", 69.2f, -72.2f, 40f);
+            // 12 the queue at the gas station
+            foreach (float x in new[] { -70.5f, -65.2f, -55f })
+                Add(x < -70f ? "Car_Kombi" : x < -60f ? "Wreck_Kombi" : "Car_Small", x, -57.8f, 90f);
+            Add("JerryCans", -62f, -61.4f, 0f);
+            return spots;
         }
 
         // ----- animals and moving things -----

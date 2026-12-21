@@ -67,6 +67,8 @@ namespace Dustline.EditorTools
             Transform dressing = PlaceDressing(level.transform);
             SuburbsChunkMerger.Merge(dressing, level.transform);
             PlaceVariantProps(level.transform);
+            GroundDetailBuilder.Build(level.transform, GroundDetail.Generate(GroundDetail.Suburbs(), SuburbsDressing.Seed), false, SuburbsMeshMerge.Store);
+            PowerLines.Build(level.transform, SuburbsDressing.Generate(), SuburbsMeshMerge.Store);
             SuburbsGeometry.PlantForest(level.transform);
             AddLife(level);
             level.AddComponent<RaidVariants>().Setup(SuburbsLayout.Variants);
@@ -116,8 +118,8 @@ namespace Dustline.EditorTools
                 if (placed != null)
                 {
                     placed.name = b.Id;
-                    BuildingFloors.Lower(placed);
                     RoomOf(b, out Vector3 roomCenter, out Vector2 roomSize);
+                    BuildingFloors.Lower(placed, roomCenter, b.Yaw, roomSize);
                     if (b.Enterable)
                         interior.AddRange(InteriorDressing.Plan(placed, roomCenter, b.Yaw, roomSize, b.Kind.ToString(), ContainersIn(roomCenter, b.Yaw, roomSize), b.Id, false));
                     var panes = SuburbsWindowGlow.Collect(placed);
@@ -139,7 +141,7 @@ namespace Dustline.EditorTools
                 if (placed != null)
                 {
                     placed.name = p.Id;
-                    BuildingFloors.Lower(placed);
+                    BuildingFloors.Lower(placed, p.Center, p.Yaw, p.HouseSize);
                     interior.AddRange(InteriorDressing.Plan(placed, p.Center, p.Yaw, p.HouseSize, p.Ruin ? "Ruin" : "House", ContainersIn(p.Center, p.Yaw, p.HouseSize), p.Id, false,
                         System.Array.ConvertAll(SuburbsLayout.DoorsOf(p.House), d => d.X)));
                     var panes = SuburbsWindowGlow.Collect(placed);
@@ -203,16 +205,24 @@ namespace Dustline.EditorTools
         // smoke, lamps, laundry, leaves, crows, cats and dogs (SuburbsLife), with the animal models from the kit
         static void AddLife(GameObject level)
         {
-            var life = new SerializedObject(level.AddComponent<SuburbsLife>());
-            foreach (var (field, model) in new[] { ("catModel", "Cat"), ("dogModel", "Dog"), ("crowModel", "Crow") })
-                life.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf(model));
-            life.ApplyModifiedPropertiesWithoutUndo();
+            level.AddComponent<SuburbsLife>();
+            AddAnimals(level, WildLife.Map.Suburbs);
 
             // beacon, wind wheel, gate leaf, neon signs, idling van, distant flashes (SuburbsAmbience)
             var ambience = new SerializedObject(level.AddComponent<SuburbsAmbience>());
             ambience.FindProperty("glowMaterial").objectReferenceValue = SuburbsWindowGlow.GlowMaterial();
             ambience.FindProperty("darkMaterial").objectReferenceValue = SuburbsGeometry.Material("Ambience_Dark", new Color(0.2f, 0.2f, 0.21f));
             ambience.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // the animals of a map with their models from the kit (both maps)
+        public static void AddAnimals(GameObject level, WildLife.Map map)
+        {
+            var life = new SerializedObject(level.AddComponent<WildLife>());
+            life.FindProperty("map").enumValueIndex = (int)map;
+            foreach (var (field, model) in new[] { ("catModel", "Cat"), ("dogModel", "Dog"), ("crowModel", "Crow"), ("henModel", "Hen") })
+                life.FindProperty(field).objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf(model));
+            life.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // hand-placed things on a raised sidewalk stand on its top (the dressing's own pieces know, SuburbsDressing.TryAdd)
@@ -223,9 +233,16 @@ namespace Dustline.EditorTools
             var root = new GameObject(DressingRoot).transform;
             root.SetParent(level, false);
             var fixedProps = SuburbsLayout.Props.Where(p => p.Variant == null).Select(p => new PropSpot(p.Piece, OnGround(p.Position), p.Yaw));
-            foreach (PropSpot spot in SuburbsDressing.Generate().Concat(SuburbsDressing.OnRoads()).Concat(fixedProps).Concat(interior))
+            foreach (PropSpot spot in SuburbsDressing.Generate().Concat(SuburbsDressing.OnRoads()).Concat(SuburbsDressing.Stories()).Concat(fixedProps))
             {
                 GameObject placed = SuburbsKitPlacer.PlaceProp(spot.Piece, spot.Position, spot.Yaw, root);
+                if (SuburbsKit.IsLifeProp(spot.Piece))
+                    SuburbsWindowGlow.AttachNightGlow(placed);
+            }
+            foreach (PropSpot spot in interior)
+            {
+                GameObject placed = SuburbsKitPlacer.PlaceProp(spot.Piece, spot.Position, spot.Yaw, root);
+                BuildingFloors.Seat(placed, spot.Position.y);
                 if (SuburbsKit.IsLifeProp(spot.Piece))
                     SuburbsWindowGlow.AttachNightGlow(placed);
             }
@@ -380,7 +397,9 @@ namespace Dustline.EditorTools
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
                 instance.transform.SetParent(parent, false);
                 // a container on a sidewalk stands on its top
-                float ground = Mathf.Max(MapFloor.Top, SuburbsLayout.GroundHeight(spot.Position));
+                bool indoors = SuburbsLayout.Plots.Any(p => p.InsideHouse(spot.Position, 0f)) ||
+                               SuburbsLayout.Buildings.Any(b => b.Enterable && b.Footprint.Contains(new Vector2(spot.X, spot.Z)));
+                float ground = indoors ? MapFloor.StandHeight(true) : Mathf.Max(MapFloor.Top, SuburbsLayout.GroundHeight(spot.Position));
                 instance.transform.position = new Vector3(spot.X, ground, spot.Z);
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
                 BuildingFloors.Seat(instance, ground);
