@@ -244,10 +244,10 @@ namespace Dustline.Raid
         {
             // the country road: from the crash site in the south-west up through the village to the north
             new SuburbsLayout.Road("country_road", RoadKind.Street, 6f, -80f, -58f, -60f, -50f, -44f, -45f, -22f, -36f, -2f, -22f, 6f, -2f, 4f, 22f, -6f, 42f, -9f, 60f, -10f, 80f),
-            new SuburbsLayout.Road("farm_lane", RoadKind.Path, 4f, -2f, -22f, 16f, -27f, 32f, -30f, 46f, -32f),
-            new SuburbsLayout.Road("post_track", RoadKind.Path, 4f, 6f, -2f, 22f, 6f, 40f, 12f, 52f, 14f),
+            new SuburbsLayout.Road("farm_lane", RoadKind.Path, 4f, -2f, -22f, 16f, -27f, 32f, -30f, 46f, -32f).CapEnd(EndCap.FieldGate),
+            new SuburbsLayout.Road("post_track", RoadKind.Path, 4f, 6f, -2f, 22f, 6f, 40f, 12f, 52f, 14f).CapEnd(EndCap.Barrier),
             new SuburbsLayout.Road("camp_track", RoadKind.Path, 3f, 40f, 12f, 40f, 28f, 34f, 40f),
-            new SuburbsLayout.Road("village_path", RoadKind.Path, 3f, 6f, -2f, -8f, 4f, -24f, 10f, -38f, 20f, -50f, 30f),
+            new SuburbsLayout.Road("village_path", RoadKind.Path, 3f, 6f, -2f, -8f, 4f, -24f, 10f, -38f, 20f, -50f, 30f).CapEnd(EndCap.FieldGate),
         };
 
         public static readonly SuburbsLayout.Patch[] Patches =
