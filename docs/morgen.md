@@ -12,12 +12,13 @@ Nichts davon wurde von einem Menschen gespielt, nur Tests und Screenshots:
 - **Kampf:** Vorhalt der Gegner, Ziel-Linie (rot), Tank, Bomber, Stürmer, Marksman, Veteran/Champion lesbar? Stürmer zu hart? Rail Gun (52 Schaden, 0,6 s).
 - **Sound:** `Dustline > Audio Preview`. Schritte liegen bei −50/−48 LUFS (vermutlich zu leise), Schüsse −14 dBFS. Regler in `tools/audio/params.py`, neu bauen mit `python tools/audio/build_all.py`.
 - **Meta:** Skill-Baum (Charakterfenster), Season Pass + Orders (Geschenk-Button), „Requires level X“ im Händlerfenster, Ziel-Zeile unter der Profilkarte, Raid-Abbruch zählt als Tod (Editor: Play Mode mitten im Raid stoppen = Tod beim nächsten Start), Reparatur-Reiter in den Schmieden, Safe-Leiste, Gebäude-Upgrades und Ansehen (Hammer-Knopf), Cheat-Menü (F1, O blendet DEV-Knopf aus), Arena.
-- **Material-Anzeige oben rechts im Camp** ist entfernt: Stimmt das so?
+- ~~Material-Anzeige~~: bleibt weg (Orhan, 21.12.).
+- Valeria und Suburbs am 21.12. am Mac geprüft, Ergebnis in `next-session.md` oben.
 
 ## 2. Entscheidungen offen
 
-- Depth/Opaque-Texture im `PC_RPAsset` ausschalten (Editor misst sonst alles doppelt)?
-- Lore-Annahme: Block Captain war Sicherheitschef von Sunset Heights (`docs/questline-masterplan.md` 14.5). GDD: Gegnertyp „Nahkampf“ heißt jetzt „Stürmer“.
+- ~~Depth/Opaque-Texture~~: aus (21.12.).
+- Lore bestätigt (21.12.): Block Captain war Sicherheitschef von Sunset Heights (`docs/questline-masterplan.md` 14.5). GDD: Gegnertyp „Nahkampf“ heißt jetzt „Stürmer“.
 - Battle Pass: Defaults gelten (Premium 180 Kristalle, Skip 15, Deckel 10, Karawane 20/Woche, Echtgeld später). Rest der 10 Live-Ops-Fragen in `docs/liveops-konzept.md` Abschnitt 8.
 - Kristall-Kisten mit Top-Waffen bleiben (bewusst etwas Pay-to-Win).
 

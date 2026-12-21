@@ -5,6 +5,16 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## Stand 21.12., Mac: Prüfrunde Valeria/Suburbs, erster Android-Build
+
+- **Valeria geprüft (Play Mode, 2340x1080):** Start, Wege (NavCheck ok), 6 Trupps, Stufen, Ausgänge (North Road, Creek Ford ab 4:00, Radio Mast), Raid-Uhr bis Sturm/Overtime, Boss-Totenkopf, Windmühle, Cutaway Kapelle/Laden/Scheune: ok. Behoben: Sturm-Banner lag über der Lebensleiste (`RaidClockView`, `e12c7af`); Dressing zu 16-m-Chunks verschmolzen, Kisten-Deko ohne Schatten (`ValeriaBuilder`, `801af16`, `ValeriaPieces.asset` 16,9 → 21,8 MB).
+- **Valeria Draw Calls (Handy-Asset, mit Gegnern):** Spawn 69, Unfall 128, Hof 204, Scheune 168, Kapelle 169, Platz 216, Ruine 257, Wachposten 235, Camp 263, Radio Mast 190. Noch über 200 an 5 Stellen. Größte Kosten: Kisten-Prefabs (~17 Renderer je Kiste), Häuser (~28 Submeshes), Chunks mit bis zu 21 Materialien (Paletten-Merge wie `SuburbsPalette` würde helfen, betrifft geteilte Assets, offen). Erst am Handy messen, dann entscheiden.
+- **Valeria offen (Gestaltung):** am Radio Mast steht kein Mast (kein Modell), `Silo.fbx` ungenutzt, Windmühle beim Ausblenden SetPass ~117, „SCRAP WARLORD“ überlappt den DEV-Knopf (nur Dev-Build).
+- **Suburbs geprüft:** Schaukel hängt, Tor mit Van passierbar, Westbresche ok, Nacht: Lichterketten an. Draw Calls Handy-Asset: Westbresche 166 (Tag) / 168 (Nacht), Tor 102, Spielplatz 133, Ost 98, Start 61, Kirche 133, Heights nachts 148. Die alten 208 waren mit PC-Asset gemessen.
+- **Entschieden (Orhan):** Material-Anzeige im Camp bleibt weg. Lore Block Captain = Sicherheitschef von Sunset Heights gilt. Depth/Opaque-Texture im `PC_RPAsset` aus (Mobile-Praxis, kein Shader nutzt sie, `4214199`).
+- **Android:** Modul am Mac installiert (Unity CLI `install-modules -m android`). Build: Menü `Dustline > Build Android Dev APK` oder batch `unity build --target Android --execute-method Dustline.EditorTools.AndroidBuild.BuildDev -o Builds/Android/Dustline-dev.apk` (Development, Debug-Key, `/Builds/` ignoriert).
+- Kampf-Lesbarkeit und Sound noch nicht angefasst (Orhan: später).
+
 ## Stand 20.12. abends, PC: Valeria neu (WIP), Raid-Uhr, Boss-Totenköpfe auf der Minimap
 
 - **Tutorial unverändert:** Die alte Valeria-Karte liegt byte-gleich als `Scenes/Raid_Tutorial.unity` (Kopie des Originals), der Tutorial-Raid lädt nur sie (`SceneNames.RaidTutorial`, HubController). Keine Uhr, keine Trupps, keine neuen Props dort. Test `ValeriaSceneTests.TutorialScene_IsTheUnchangedOriginalMap` (Start, Ausgang, 7 Gegner, 16 Kisten, Tutorial-Objekt) schützt sie.
