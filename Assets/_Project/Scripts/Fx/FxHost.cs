@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dustline.Combat;
+using Dustline.Profile;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -9,7 +10,8 @@ namespace Dustline.Fx
     // pool, the damage numbers, the camera shake and the hit stop. Sound goes to Dustline.Audio (AudioService / Sfx).
     internal sealed class FxHost : MonoBehaviour
     {
-        const int LightCount = 6;
+        // Pooled effect lights. EffectLightCap decides how many may burn at once (graphics level: 0, 1 or 2).
+        const int LightCount = 2;
         const int NumberCount = 14;
 
         static readonly Color PlayerHot = new Color(1f, 0.68f, 0.22f);
@@ -23,7 +25,11 @@ namespace Dustline.Fx
 
         struct LightSlot { public Light light; public float age, duration, peak; }
         readonly LightSlot[] lights = new LightSlot[LightCount];
-        int nextLight;
+        readonly EffectLightCap lightCap = new EffectLightCap(LightCount);
+
+        // one red light for the enemy that winds up a shot (High only); other telegraphs show only their glow
+        Light telegraphLight;
+        TelegraphState telegraphOwner;
 
         class FloatingNumber { public TextMesh text; public Transform t; public Vector3 velocity; public float age, life, baseScale; public Color color; }
         readonly List<FloatingNumber> numbers = new List<FloatingNumber>();
@@ -31,7 +37,7 @@ namespace Dustline.Fx
         Font font;
 
 
-        class TelegraphState { public Transform muzzle; public float start, end; public Light light; }
+        class TelegraphState { public Transform muzzle; public float start, end; }
         readonly List<TelegraphState> telegraphs = new List<TelegraphState>();
 
         Vector3 savedPosition;
@@ -52,29 +58,57 @@ namespace Dustline.Fx
         void Awake()
         {
             assets = FxAssets.Load();
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = Dustline.UI.GameFont.Legacy;
 
             if (assets != null)
                 BuildParticles();
             BuildScreenLayer();
 
             for (int i = 0; i < LightCount; i++)
-            {
-                var go = new GameObject("FX Light " + i);
-                go.transform.SetParent(transform, false);
-                Light l = go.AddComponent<Light>();
-                l.type = LightType.Point;
-                l.shadows = LightShadows.None;
-                l.enabled = false;
-                lights[i].light = l;
-            }
+                lights[i].light = MakeLight("FX Light " + i);
+            telegraphLight = MakeLight("Telegraph Light");
+            telegraphLight.color = new Color(1f, 0.2f, 0.1f);
+            telegraphLight.range = 4f;
 
+            OnGraphicsChanged();
+            GraphicsApplier.Changed += OnGraphicsChanged;
             RenderPipelineManager.beginCameraRendering += OnBeginCamera;
             RenderPipelineManager.endCameraRendering += OnEndCamera;
         }
 
+        // A cheap point light: no shadows, no cookie, off until used.
+        Light MakeLight(string objectName)
+        {
+            var go = new GameObject(objectName);
+            go.transform.SetParent(transform, false);
+            Light l = go.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.shadows = LightShadows.None;
+            l.enabled = false;
+            return l;
+        }
+
+        GraphicsKnobs Knobs => GraphicsApplier.Knobs;
+
+        // Count of sparks, smoke puffs ... at the current graphics level.
+        int Count(int n) => GraphicsLevels.Scale(n, Knobs.ParticleDensity);
+
+        void OnGraphicsChanged()
+        {
+            lightCap.Max = Knobs.MaxEffectLights;
+            for (int i = lightCap.Max; i < LightCount; i++)
+                if (lights[i].light != null)
+                    lights[i].light.enabled = false;
+            if (!Knobs.TelegraphLight && telegraphLight != null)
+            {
+                telegraphLight.enabled = false;
+                telegraphOwner = null;
+            }
+        }
+
         void OnDestroy()
         {
+            GraphicsApplier.Changed -= OnGraphicsChanged;
             RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
             RenderPipelineManager.endCameraRendering -= OnEndCamera;
             ReleaseHitStop();
@@ -180,6 +214,10 @@ namespace Dustline.Fx
         void ConfigureMeshParticles(ParticleSystem ps, float spin)
         {
             var renderer = ps.GetComponent<ParticleSystemRenderer>();
+            // Mesh particles drawn with GPU instancing hit a Vulkan bug on Android ("Shader requires a compute buffer
+            // unity_ParticleInstanceData, but none provided. Skipping draw calls"): casings and debris vanished on the phone.
+            // Without instancing Unity merges the few cubes into one mesh on the CPU, which works everywhere.
+            renderer.enableGPUInstancing = false;
             GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
             renderer.mesh = cube.GetComponent<MeshFilter>().sharedMesh;
             Destroy(cube);
@@ -260,7 +298,7 @@ namespace Dustline.Fx
                 Emit(glow, position + direction * 0.15f, Vector3.zero, 3.0f * s, new Color(hot.r, hot.g, hot.b, 0.8f), 0.12f);
                 Emit(glow, position + direction * 0.7f, Vector3.zero, 1.4f * s, new Color(hot.r, hot.g, hot.b, 0.45f), 0.08f);
 
-                int sparkCount = Mathf.RoundToInt(9f * s);
+                int sparkCount = Count(Mathf.RoundToInt(9f * s));
                 for (int i = 0; i < sparkCount; i++)
                 {
                     Vector3 dir = Quaternion.AngleAxis(Random.Range(-26f, 26f), Vector3.up) * direction;
@@ -268,18 +306,20 @@ namespace Dustline.Fx
                     Emit(sparks, position + direction * 0.12f, dir.normalized * Random.Range(6f, 14f), Random.Range(0.04f, 0.085f), hot, Random.Range(0.12f, 0.26f));
                 }
 
-                for (int i = 0; i < 2; i++)
+                for (int i = 0; i < Count(2); i++)
                     Emit(smoke, position + direction * 0.25f, direction * Random.Range(0.5f, 1.5f) + Vector3.up * 0.5f, 0.35f * s,
                         new Color(0.78f, 0.76f, 0.72f, 0.32f), Random.Range(0.45f, 0.75f), Random.Range(0f, 360f), Random.Range(-25f, 25f));
 
                 // the shell flies out to the right, up and a little back
                 Vector3 side = Vector3.Cross(Vector3.up, direction);
                 Vector3 eject = side * Random.Range(1.8f, 3f) + Vector3.up * Random.Range(2.2f, 3.4f) - direction * Random.Range(0.2f, 0.9f);
-                if (!weapon.HasBeam)
+                if (!weapon.HasBeam && Knobs.Debris)
                     EmitSolid(casings, position - direction * 0.2f, eject, new Vector3(0.05f, 0.05f, 0.11f), new Color(0.93f, 0.72f, 0.28f), 2.2f);
             }
 
-            ShowLight(position + direction * 0.3f + Vector3.up * 0.2f, Color.Lerp(hot, Color.white, 0.25f), 11f * s, 7.5f, 0.08f);
+            // small and short: a flash, not a lamp (it was 11 x strength over 7.5 m, the big yellow glow in the phone videos)
+            ShowLight(player ? FxLightKind.Shot : FxLightKind.Small, position + direction * 0.3f + Vector3.up * 0.2f,
+                Color.Lerp(hot, Color.white, 0.25f), 6f * s, 5f, 0.06f);
             Dustline.Audio.Sfx.Shot(weapon, team, position);
 
             if (player)
@@ -321,16 +361,16 @@ namespace Dustline.Fx
             {
                 Emit(glow, pos, Vector3.zero, 0.8f, new Color(hot.r, hot.g, hot.b, 0.7f), 0.08f);
                 Emit(flash, pos, Vector3.zero, 0.5f, Color.white, 0.05f, Random.Range(0f, 360f));
-                for (int i = 0; i < 8; i++)
+                for (int i = 0, n = Count(8); i < n; i++)
                 {
                     Vector3 v = reflected * Random.Range(2f, 7f) + Random.insideUnitSphere * 3f + normal * Random.Range(1f, 3f);
                     Emit(sparks, pos, v, Random.Range(0.035f, 0.07f), hot, Random.Range(0.15f, 0.35f));
                 }
 
-                for (int i = 0; i < 2; i++)
+                for (int i = 0, n = Count(2); i < n; i++)
                     Emit(smoke, pos, normal * 0.6f + Random.insideUnitSphere * 0.5f, 0.35f, new Color(0.62f, 0.52f, 0.4f, 0.4f),
                         Random.Range(0.45f, 0.8f), Random.Range(0f, 360f), Random.Range(-30f, 30f));
-                for (int i = 0; i < 2; i++)
+                for (int i = 0, n = Knobs.Debris ? Count(2) : 0; i < n; i++)
                     EmitSolid(debris, pos, (normal + Random.insideUnitSphere * 0.6f) * Random.Range(2f, 4f), Vector3.one * Random.Range(0.03f, 0.06f),
                         new Color(0.42f, 0.33f, 0.25f), Random.Range(0.8f, 1.4f));
             }
@@ -339,7 +379,7 @@ namespace Dustline.Fx
             if (assets != null)
                 Emit(scorch, new Vector3(point.x, 0.04f, point.z), Vector3.zero, Random.Range(0.35f, 0.55f), new Color(0.05f, 0.04f, 0.03f, 0.55f), 14f, Random.Range(0f, 360f));
 
-            ShowLight(pos + normal * 0.2f, hot, 2.8f, 3.5f, 0.06f);
+            ShowLight(FxLightKind.Small, pos + normal * 0.2f, hot, 2.8f, 3.5f, 0.06f);
             Dustline.Audio.Sfx.WorldImpact(point, normal);
         }
 
@@ -349,7 +389,7 @@ namespace Dustline.Fx
             {
                 Emit(glow, point, Vector3.zero, 1.3f, new Color(hot.r, hot.g, hot.b, 0.85f), 0.1f);
                 Emit(flash, point, Vector3.zero, 0.85f, Color.white, 0.06f, Random.Range(0f, 360f));
-                for (int i = 0; i < 12; i++)
+                for (int i = 0, n = Count(12); i < n; i++)
                 {
                     Vector3 v = bulletDirection * Random.Range(1f, 5f) + Random.insideUnitSphere * 4.5f + Vector3.up * Random.Range(0.5f, 3f);
                     Emit(sparks, point, v, Random.Range(0.04f, 0.08f), hot, Random.Range(0.18f, 0.4f));
@@ -358,12 +398,12 @@ namespace Dustline.Fx
                 // a ring spreads on the ground under the target
                 Vector3 ground = new Vector3(target.transform.position.x, target.transform.position.y + 0.06f, target.transform.position.z);
                 Emit(ring, ground, Vector3.zero, 1.5f, new Color(hot.r, hot.g, hot.b, 0.65f), 0.24f);
-                for (int i = 0; i < 2; i++)
+                for (int i = 0, n = Count(2); i < n; i++)
                     Emit(smoke, point, Random.insideUnitSphere * 0.7f + Vector3.up * 0.4f, 0.4f, new Color(0.7f, 0.68f, 0.64f, 0.33f),
                         Random.Range(0.4f, 0.7f), Random.Range(0f, 360f), Random.Range(-30f, 30f));
             }
 
-            ShowLight(point + Vector3.up * 0.3f, hot, 3.6f, 4f, 0.07f);
+            ShowLight(FxLightKind.Small, point + Vector3.up * 0.3f, hot, 3.6f, 4f, 0.07f);
         }
 
         // Numbers, sound, camera and time for a hit that landed.
@@ -415,22 +455,22 @@ namespace Dustline.Fx
                 Vector3 ground = new Vector3(position.x, position.y - 0.84f, position.z);
                 Emit(ring, ground, Vector3.zero, 3.4f, new Color(1f, 0.75f, 0.35f, 0.8f), 0.4f);
                 Emit(ring, ground, Vector3.zero, 2.0f, new Color(1f, 0.95f, 0.8f, 0.7f), 0.25f);
-                for (int i = 0; i < 30; i++)
+                for (int i = 0, n = Count(30); i < n; i++)
                 {
                     Vector3 v = Random.onUnitSphere * Random.Range(3f, 10f);
                     v.y = Mathf.Abs(v.y) * 0.9f + 1.5f;
                     Emit(sparks, position, v, Random.Range(0.05f, 0.1f), i % 3 == 0 ? Color.white : new Color(1f, 0.7f, 0.25f), Random.Range(0.3f, 0.7f));
                 }
 
-                for (int i = 0; i < 6; i++)
+                for (int i = 0, n = Count(6); i < n; i++)
                     Emit(smoke, position + Random.insideUnitSphere * 0.3f, Random.insideUnitSphere * 1.2f + Vector3.up * 1.1f, 0.9f,
                         new Color(0.26f, 0.25f, 0.24f, 0.6f), Random.Range(0.8f, 1.4f), Random.Range(0f, 360f), Random.Range(-40f, 40f));
-                for (int i = 0; i < 9; i++)
+                for (int i = 0, n = Knobs.Debris ? Count(9) : 0; i < n; i++)
                     EmitSolid(debris, position, Random.onUnitSphere * Random.Range(2.5f, 6f) + Vector3.up * 3f, Vector3.one * Random.Range(0.05f, 0.12f),
                         i % 2 == 0 ? new Color(0.3f, 0.28f, 0.26f) : new Color(0.55f, 0.35f, 0.18f), Random.Range(1.2f, 2f));
             }
 
-            ShowLight(position + Vector3.up * 0.3f, new Color(1f, 0.72f, 0.35f), 10f, 9f, 0.18f);
+            ShowLight(FxLightKind.Big, position + Vector3.up * 0.3f, new Color(1f, 0.72f, 0.35f), 7f, 6f, 0.15f);
             Play(FxSynth.Sound.EnemyDeath, position, 1f, Random.Range(0.92f, 1.08f));
             if (assets != null)
                 Emit(scorch, new Vector3(position.x, 0.04f, position.z), Vector3.zero, 1.9f, new Color(0.05f, 0.04f, 0.03f, 0.6f), 20f, Random.Range(0f, 360f));
@@ -445,10 +485,10 @@ namespace Dustline.Fx
             {
                 Vector3 ground = new Vector3(position.x, 0.06f, position.z);
                 Emit(ring, ground, Vector3.zero, 1.8f, new Color(0.95f, 0.88f, 0.7f, 0.5f), 0.3f);
-                for (int i = 0; i < 6; i++)
+                for (int i = 0, n = Count(6); i < n; i++)
                     Emit(smoke, ground + Random.insideUnitSphere * 0.15f, -direction * Random.Range(0.6f, 1.6f) + Vector3.up * 0.4f, 0.45f,
                         new Color(0.72f, 0.62f, 0.48f, 0.5f), Random.Range(0.4f, 0.7f), Random.Range(0f, 360f), Random.Range(-30f, 30f));
-                for (int i = 0; i < 7; i++)
+                for (int i = 0, n = Count(7); i < n; i++)
                 {
                     Vector3 side = Vector3.Cross(Vector3.up, direction) * Random.Range(-0.45f, 0.45f);
                     Emit(sparks, position + Vector3.up * Random.Range(0.1f, 1.1f) + side, -direction * Random.Range(4f, 8f), Random.Range(0.03f, 0.06f),
@@ -636,23 +676,23 @@ namespace Dustline.Fx
                 Emit(glow, position + Vector3.up * 0.4f, Vector3.zero, radius * 1.9f, new Color(1f, 0.75f, 0.35f, 0.95f), 0.18f);
                 Emit(flash, position + Vector3.up * 0.4f, Vector3.zero, radius * 1.3f, new Color(1f, 0.93f, 0.7f), 0.14f, Random.Range(0f, 360f));
                 Emit(ring, ground, Vector3.zero, radius * 2.3f, new Color(1f, 0.8f, 0.45f, 0.85f), 0.38f);
-                for (int i = 0; i < 40; i++)
+                for (int i = 0, n = Count(40); i < n; i++)
                 {
                     Vector3 v = Random.onUnitSphere * Random.Range(4f, 11f);
                     v.y = Mathf.Abs(v.y) * 0.8f + 1.5f;
                     Emit(sparks, position + Vector3.up * 0.2f, v, Random.Range(0.05f, 0.11f), new Color(1f, 0.7f, 0.25f), Random.Range(0.25f, 0.65f));
                 }
 
-                for (int i = 0; i < 16; i++)
+                for (int i = 0, n = Count(16); i < n; i++)
                     Emit(smoke, position + Random.insideUnitSphere * radius * 0.35f, Random.insideUnitSphere * 1.8f + Vector3.up * 1.2f, Random.Range(0.9f, 1.6f),
                         new Color(0.24f, 0.22f, 0.2f, 0.65f), Random.Range(0.9f, 1.7f), Random.Range(0f, 360f), Random.Range(-40f, 40f));
-                for (int i = 0; i < 12; i++)
+                for (int i = 0, n = Knobs.Debris ? Count(12) : 0; i < n; i++)
                     EmitSolid(debris, position, Random.onUnitSphere * Random.Range(3f, 7f) + Vector3.up * 3.5f, Vector3.one * Random.Range(0.05f, 0.13f),
                         i % 2 == 0 ? new Color(0.42f, 0.33f, 0.22f) : new Color(0.2f, 0.19f, 0.18f), Random.Range(1f, 1.8f));
                 Emit(scorch, new Vector3(position.x, 0.045f, position.z), Vector3.zero, radius * 1.1f, new Color(0.05f, 0.04f, 0.03f, 0.7f), 20f, Random.Range(0f, 360f));
             }
 
-            ShowLight(position + Vector3.up * 0.6f, new Color(1f, 0.65f, 0.3f), radius * 3.5f, 12f, 0.28f);
+            ShowLight(FxLightKind.Big, position + Vector3.up * 0.6f, new Color(1f, 0.65f, 0.3f), radius * 3.5f, Mathf.Min(10f, radius * 3f), 0.25f);
             Dustline.Audio.Sfx.Explosion(position);
             Shake.AddTrauma(0.55f);
         }
@@ -666,15 +706,15 @@ namespace Dustline.Fx
                 Emit(glow, position, Vector3.zero, 2.2f, new Color(1f, 0.85f, 0.5f, 0.7f), 0.16f);
                 Vector3 ground = new Vector3(position.x, position.y - 0.34f, position.z);
                 Emit(ring, ground, Vector3.zero, 2.4f, new Color(1f, 0.9f, 0.6f, 0.7f), 0.35f);
-                for (int i = 0; i < 5; i++)
+                for (int i = 0, n = Count(5); i < n; i++)
                     Emit(smoke, position + Random.insideUnitSphere * 0.25f, Random.insideUnitSphere * 0.8f + Vector3.up * 0.9f, 0.5f,
                         new Color(0.68f, 0.58f, 0.44f, 0.45f), Random.Range(0.7f, 1.2f), Random.Range(0f, 360f), Random.Range(-30f, 30f));
-                for (int i = 0; i < 12; i++)
+                for (int i = 0, n = Count(12); i < n; i++)
                     Emit(sparks, position, Random.onUnitSphere * Random.Range(1.5f, 4f) + Vector3.up * 2.5f, Random.Range(0.04f, 0.075f),
                         new Color(1f, 0.85f, 0.45f), Random.Range(0.3f, 0.6f));
             }
 
-            ShowLight(position + Vector3.up * 0.3f, new Color(1f, 0.85f, 0.5f), 4f, 5f, 0.25f);
+            ShowLight(FxLightKind.Small, position + Vector3.up * 0.3f, new Color(1f, 0.85f, 0.5f), 4f, 5f, 0.25f);
             Play(FxSynth.Sound.ContainerOpen, position, 0.9f, Random.Range(0.92f, 1.08f));
             Shake.AddTrauma(0.05f);
         }
@@ -686,7 +726,7 @@ namespace Dustline.Fx
             {
                 Emit(glow, position, Vector3.zero, 1.3f + 0.35f * r, new Color(color.r, color.g, color.b, 0.85f), 0.2f);
                 Emit(flash, position, Vector3.zero, 0.8f + 0.2f * r, Color.Lerp(color, Color.white, 0.5f), 0.12f, Random.Range(0f, 360f));
-                int count = 4 + 2 * (int)r;
+                int count = Count(4 + 2 * (int)r);
                 for (int i = 0; i < count; i++)
                     Emit(sparks, position, new Vector3(Random.Range(-1.6f, 1.6f), Random.Range(2.5f, 5f), Random.Range(-1.6f, 1.6f)), Random.Range(0.04f, 0.08f), color, Random.Range(0.35f, 0.7f));
                 if (r >= 3f)
@@ -696,7 +736,7 @@ namespace Dustline.Fx
                 }
             }
 
-            ShowLight(position + Vector3.up * 0.5f, color, 2.5f + r * 0.8f, 4f, 0.2f);
+            ShowLight(FxLightKind.Small, position + Vector3.up * 0.5f, color, 2.5f + r * 0.8f, 4f, 0.2f);
             Play(FxSynth.Sound.Reveal, position, 0.75f, 0.85f + 0.09f * r);
             if (r >= 3f)
                 Shake.AddTrauma(0.06f + 0.02f * (r - 3f));
@@ -818,14 +858,13 @@ namespace Dustline.Fx
         public void StartTelegraph(Transform muzzle, float seconds)
         {
             var state = new TelegraphState { muzzle = muzzle, start = Time.time, end = Time.time + Mathf.Max(0.05f, seconds) };
-            var go = new GameObject("Telegraph Light");
-            go.transform.SetParent(transform, false);
-            state.light = go.AddComponent<Light>();
-            state.light.type = LightType.Point;
-            state.light.shadows = LightShadows.None;
-            state.light.color = new Color(1f, 0.2f, 0.1f);
-            state.light.range = 4f;
-            state.light.intensity = 0f;
+            // the pooled red light goes to the first telegraph while none holds it (it used to be a new light each time)
+            if (Knobs.TelegraphLight && telegraphOwner == null)
+            {
+                telegraphOwner = state;
+                telegraphLight.intensity = 0f;
+                telegraphLight.enabled = true;
+            }
             telegraphs.Add(state);
         }
 
@@ -836,8 +875,11 @@ namespace Dustline.Fx
                 TelegraphState t = telegraphs[i];
                 if (t.muzzle == null || Time.time >= t.end)
                 {
-                    if (t.light != null)
-                        Destroy(t.light.gameObject);
+                    if (telegraphOwner == t)
+                    {
+                        telegraphOwner = null;
+                        telegraphLight.enabled = false;
+                    }
                     telegraphs.RemoveAt(i);
                     continue;
                 }
@@ -845,8 +887,11 @@ namespace Dustline.Fx
                 float k = Mathf.InverseLerp(t.start, t.end, Time.time);
                 float pulse = 1f + 0.18f * Mathf.Sin(Time.time * 45f);
                 Vector3 p = t.muzzle.position;
-                t.light.transform.position = p + Vector3.up * 0.2f;
-                t.light.intensity = k * k * 4f;
+                if (telegraphOwner == t)
+                {
+                    telegraphLight.transform.position = p + Vector3.up * 0.2f;
+                    telegraphLight.intensity = k * k * 4f;
+                }
                 if (assets != null)
                 {
                     Emit(glow, p, Vector3.zero, Mathf.Lerp(0.25f, 1.15f, k * k) * pulse, new Color(1f, 0.18f + 0.25f * k, 0.08f, 0.3f + 0.6f * k), 0.05f);
@@ -863,10 +908,13 @@ namespace Dustline.Fx
 
         // ---------- Lights and sound ----------
 
-        void ShowLight(Vector3 position, Color color, float intensity, float range, float duration)
+        void ShowLight(FxLightKind kind, Vector3 position, Color color, float intensity, float range, float duration)
         {
-            int index = nextLight;
-            nextLight = (nextLight + 1) % LightCount;
+            if (!GraphicsLevels.AllowsLight(Knobs, kind))
+                return;
+            int index = lightCap.Acquire(kind, Time.unscaledTime, duration);
+            if (index < 0)
+                return;
             LightSlot slot = lights[index];
             slot.light.transform.position = position;
             slot.light.color = color;
