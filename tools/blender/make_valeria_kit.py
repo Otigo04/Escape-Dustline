@@ -28,8 +28,14 @@ WOOD_DARK = "#4A3424"
 STONE = "#A39A8A"
 HAY = "#C9A85A"
 
+# KIT_EXPORT=False in den Exec-Globals (oder Umgebung DUSTLINE_KIT_EXPORT=0): alles bauen, aber keine FBX schreiben
+KIT_EXPORT = bool(globals().get("KIT_EXPORT", os.environ.get("DUSTLINE_KIT_EXPORT", "1") != "0"))
+
 
 def export(root):
+    if not KIT_EXPORT:
+        print("export off:", root.name)
+        return
     lp.export_fbx(os.path.join(OUT, root.name + ".fbx"), [root])
     print("exported", root.name)
 
@@ -189,4 +195,8 @@ def build_all():
     lp.reset()
 
 
+# kit2: neue Bauten aus tools/blender/kit2/<familie>.py ersetzen gleichnamige Funktionen (ohne Familien: unverändert)
+import kit2.overrides  # noqa: E402
+importlib.reload(kit2.overrides)
+kit2.overrides.apply(globals())
 build_all()

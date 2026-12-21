@@ -25,6 +25,8 @@ importlib.reload(kit)
 from make_suburbs_kit import U, col, M, fp, lp, OUT
 
 LINEUP = bool(globals().get("LIFE_LINEUP", False))
+# KIT_EXPORT=False in den Exec-Globals (oder Umgebung DUSTLINE_KIT_EXPORT=0): alles bauen, aber keine FBX schreiben
+KIT_EXPORT = bool(globals().get("KIT_EXPORT", os.environ.get("DUSTLINE_KIT_EXPORT", "1") != "0"))
 
 # ----- Farben (viele sind schon in der Palette: rust, soot, wood, steel, iron, concrete, tire, play_*) -----
 C = dict(
@@ -684,8 +686,11 @@ def build_all():
     for r in roots:
         s = stats(r)
         print(f"{r.name}|{s[0]}|{s[1]}|{s[2]}|minY={s[3]}|COL={s[4]}|faces={s[5]}|{','.join(s[6])}")
-    lp.export_fbx(os.path.join(OUT, "suburbs_life.fbx"), roots)
-    print("exported suburbs_life.fbx,", len(roots), "props")
+    if KIT_EXPORT:
+        lp.export_fbx(os.path.join(OUT, "suburbs_life.fbx"), roots)
+        print("exported suburbs_life.fbx,", len(roots), "props")
+    else:
+        print("export off: suburbs_life.fbx", " ".join(r.name for r in roots))
     if LINEUP:
         for i, r in enumerate(roots):
             r.location = ((i % 8) * -6.0, -(i // 8) * 6.0, 0)
@@ -693,4 +698,8 @@ def build_all():
         lp.reset()
 
 
+# kit2: neue Bauten aus tools/blender/kit2/<familie>.py ersetzen gleichnamige Funktionen (ohne Familien: unverändert)
+import kit2.overrides  # noqa: E402
+importlib.reload(kit2.overrides)
+kit2.overrides.apply(globals())
 build_all()
