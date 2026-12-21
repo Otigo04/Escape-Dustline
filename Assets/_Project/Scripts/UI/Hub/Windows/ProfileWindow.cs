@@ -4,16 +4,30 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The character screen: name and level, the skill tree (T9), the skills that grow by use, and everything the survivor
-    // has done so far. The tree is styled in Resources/UI/SkillTree.uss.
+    // The character screen: name and level, the quest journal (every open quest and Mara's story, QuestsView), the skill
+    // tree (T9), the skills that grow by use, and everything the survivor has done so far. The profile card and the
+    // Character button open it; their red dot means something waits in the journal. The tree is styled in
+    // Resources/UI/SkillTree.uss.
     public class ProfileWindow : HubWindow
     {
-        enum Page { Overview, Tree, Practice, Statistics }
+        enum Page { Overview, Quests, Tree, Practice, Statistics }
 
         Page page;
         bool respecArmed;
+        QuestsView journal = QuestsView.Journal();
 
         public ProfileWindow(bool skillsFirst = false) => page = skillsFirst ? Page.Tree : Page.Overview;
+
+        // The journal at one quest (null: the one that needs the player most), or on Mara's main story.
+        public static ProfileWindow Journal(string questId = null, bool story = false) =>
+            new ProfileWindow { page = Page.Quests, journal = QuestsView.Journal(questId, story) };
+
+        // Whether the journal has something new or something to turn in (the red dot on the profile card).
+        public static bool JournalWaiting()
+        {
+            Quests.QuestBook book = Quests.QuestRuntime.Current;
+            return book != null && book.Waiting() > 0;
+        }
 
         static string TabName(Page p) => p == Page.Tree ? "Skill tree" : p.ToString();
 
@@ -28,18 +42,31 @@ namespace Dustline.UI
                 body.styleSheets.Add(style);
 
             var tabs = UiKit.Div("tabs");
+            Quests.QuestBook book = Quests.QuestRuntime.Current;
             foreach (Page p in System.Enum.GetValues(typeof(Page)))
             {
                 Page value = p;
+                if (value == Page.Quests && book == null)
+                    continue;
                 var tab = UiKit.Btn(TabName(value), () => { page = value; respecArmed = false; Ctx.Host.Rebuild(); }, "tab");
+                tab.name = "page-" + value.ToString().ToLowerInvariant();
                 tab.EnableInClassList("selected", value == page);
+                if (value == Page.Quests && value != page && book.Waiting() > 0)
+                {
+                    var dot = UiKit.Div("dot-badge", "tab-dot");
+                    dot.pickingMode = PickingMode.Ignore;
+                    tab.Add(dot);
+                }
                 tabs.Add(tab);
             }
 
             body.Add(tabs);
 
+            if (page == Page.Quests && book == null)
+                page = Page.Overview;
             switch (page)
             {
+                case Page.Quests: journal.Build(body, Ctx, null, book); break;
                 case Page.Tree: BuildTree(body); break;
                 case Page.Practice: BuildSkills(body); break;
                 case Page.Statistics: BuildStatistics(body); break;

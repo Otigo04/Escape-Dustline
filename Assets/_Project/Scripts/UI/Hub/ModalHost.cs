@@ -18,6 +18,8 @@ namespace Dustline.UI
         // coins fly and the screen flashes, for money coming in
         public Action<int> CoinBurst;
         public ModalHost Host;
+        // opens a trader's Quests page by his stock id (deliveries are handed over there); null where there is no camp
+        public Action<string> OpenTraderQuests;
     }
 
     // One content page inside the modal window (storage, trader, settings ...).

@@ -58,3 +58,11 @@
 .quest-buttons .btn { margin: 4px 6px; }
 .quest-choices { flex-direction: column; align-items: stretch; flex-grow: 1; }
 .quest-choice { margin: 4px 0; white-space: normal; }
+
+/* give up a running quest: red, and a second tap is needed */
+.quest-abandon { background-image: resource("UI/btn_danger"); -unity-background-image-tint-color: rgba(255, 255, 255, 0.75); }
+.quest-abandon.armed { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.quest-abandon:active { background-image: resource("UI/btn_danger_pressed"); }
+
+/* journal tab on the Character screen: the red dot when a quest is new or ready */
+.tab-dot { right: -6px; top: -8px; }

@@ -57,6 +57,9 @@ namespace Dustline.UI
         Label dailyCount;
         VisualElement campDot;
         VisualElement profileCard;
+        // something waits in the quest journal (Character screen): a new quest or one to turn in
+        VisualElement profileDot;
+        VisualElement characterDot;
         Button upgradeHere;
         Label upgradeHereText;
         float nextBuildingTick;
@@ -106,7 +109,8 @@ namespace Dustline.UI
                 Cosmetics = Resources.Load<CosmeticCatalog>("CosmeticCatalog"),
                 Config = Resources.Load<HubConfig>("HubConfig"),
                 Toast = ShowToast,
-                CoinBurst = BurstCoins
+                CoinBurst = BurstCoins,
+                OpenTraderQuests = OpenTraderQuests
             };
 
             BuildHud(safeArea);
@@ -286,7 +290,10 @@ namespace Dustline.UI
             info.Add(playerName);
             // name and level only, as in Clash of Clans: the experience bar is on the Character screen
             profile.Add(info);
-            profile.RegisterCallback<ClickEvent>(e => OpenWindow(new ProfileWindow()));
+            profile.RegisterCallback<ClickEvent>(e => OpenWindow(ProfileWindow.JournalWaiting() ? ProfileWindow.Journal() : new ProfileWindow()));
+            profileDot = UiKit.Div("dot-badge", "profile-dot");
+            profileDot.pickingMode = PickingMode.Ignore;
+            profile.Add(profileDot);
             hud.Add(profile);
             profileCard = profile;
 
@@ -363,7 +370,11 @@ namespace Dustline.UI
             bar.Add(MenuButton("ui_storage", "Inventory", () => OpenWindow(new StorageWindow(ctx))));
             bar.Add(MenuButton("ui_gear", "Gear", () => OpenWindow(new EquipmentWindow())));
             bar.Add(MenuButton("ui_look", "Look", () => OpenWindow(new CharacterWindow())));
-            bar.Add(MenuButton("raid_kills", "Character", () => OpenWindow(new ProfileWindow())));
+            var character = MenuButton("raid_kills", "Character", () => OpenWindow(ProfileWindow.JournalWaiting() ? ProfileWindow.Journal() : new ProfileWindow()));
+            characterDot = UiKit.Div("dot-badge");
+            characterDot.pickingMode = PickingMode.Ignore;
+            character.Add(characterDot);
+            bar.Add(character);
             shopButton = MenuButton("ui_build", "Shop", () => OpenShop(null));
             bar.Add(shopButton);
             hud.Add(bar);
@@ -490,19 +501,26 @@ namespace Dustline.UI
         // The trader of a built stall, from the Trading page of the shop or when walking up to him.
         void OpenTrader(string buildingId) => OpenTrader(buildingId, TraderWindow.Mode.Buy);
 
-        // "trader_post#story" opens the main story on the Quests page
         void OpenTrader(string buildingId, TraderWindow.Mode mode)
         {
-            bool story = buildingId != null && buildingId.EndsWith("#story", System.StringComparison.Ordinal);
-            if (story)
-                buildingId = buildingId.Substring(0, buildingId.Length - "#story".Length);
             Trading.Dealer dealer = Trading.Dealers.For(buildingId);
             if (dealer == null)
                 return;
 
             Trading.TraderStock stock = ctx.Config != null ? ctx.Config.StockFor(dealer.StockId) : null;
             modal.Close();
-            OpenWindow(new TraderWindow(stock, dealer, mode, story));
+            OpenWindow(new TraderWindow(stock, dealer, mode));
+        }
+
+        // From the journal: the Quests page of a trader by his stock id (a delivery is handed over there).
+        void OpenTraderQuests(string stockId)
+        {
+            foreach (Trading.Dealer dealer in Trading.Dealers.All)
+                if (dealer.StockId == stockId)
+                {
+                    OpenTrader(dealer.BuildingId, TraderWindow.Mode.Quests);
+                    return;
+                }
         }
 
         void StartPlacing(BaseBuilding.PlaceableDefinition definition)
@@ -585,8 +603,27 @@ namespace Dustline.UI
                 case HubPlace.WeaponDealer:
                 case HubPlace.ArmorDealer:
                 case HubPlace.ScrapDealer: OpenTrader(HubPlaceInfo.DealerAt(target.Place).BuildingId); break;
-                case HubPlace.Elder: OpenWindow(new GiftWindow(GiftWindow.Tab.Daily, true)); break;
+                case HubPlace.Elder: TalkToMara(); break;
             }
+        }
+
+        // Mara is the camp elder and tells the main story: a story quest to turn in comes first, then today's gift, then
+        // whatever of her story is open; without any, the gifts as before.
+        void TalkToMara()
+        {
+            Quests.QuestBook book = Quests.QuestRuntime.Current;
+            bool ready = book != null && book.ReadyCount(Quests.QuestKinds.Mara) > 0;
+            bool open = false;
+            if (book != null)
+                foreach (Quests.QuestDef q in book.Visible(Quests.QuestKinds.Mara))
+                {
+                    Quests.QuestStatus status = book.Status(q);
+                    open |= status == Quests.QuestStatus.Available || status == Quests.QuestStatus.Active;
+                }
+            if (ready || (open && !state.Daily.CanClaim(DailyBonus.DayNumber(System.DateTime.UtcNow))))
+                OpenWindow(ProfileWindow.Journal(story: true));
+            else
+                OpenWindow(new GiftWindow(GiftWindow.Tab.Daily, true));
         }
 
         void OpenWindow(HubWindow window)
@@ -602,6 +639,9 @@ namespace Dustline.UI
             // joystick and interact button rest while a window is open
             bool open = modal.IsOpen;
             hud.EnableInClassList("dimmed", open);
+            // back from a window: the goal line says once more what is next, then tucks itself away again
+            if (!open)
+                ExpandGoal();
             if (hub.Player != null && !open)
                 hub.Player.ExternalInput = Vector2.zero;
             RefreshInteract();
@@ -732,6 +772,9 @@ namespace Dustline.UI
 
             RefreshCarried();
             campDot.style.display = CampWindow.AnyUpgradeReady(state) ? DisplayStyle.Flex : DisplayStyle.None;
+            bool journal = state.TutorialDone && state.CampStep >= (int)CampStep.Done && ProfileWindow.JournalWaiting();
+            profileDot.style.display = journal ? DisplayStyle.Flex : DisplayStyle.None;
+            characterDot.style.display = journal ? DisplayStyle.Flex : DisplayStyle.None;
             foreach (string frame in new[] { "renown-none", "renown-rope", "renown-bronze", "renown-silver", "renown-gold", "renown-legend" })
                 profileCard.RemoveFromClassList(frame);
             profileCard.AddToClassList(CampWindow.FrameClass(state.Renown.Level));
@@ -749,8 +792,15 @@ namespace Dustline.UI
 
         Button goalLine;
         Progression.Goal shownGoal;
+        string shownGoalKey;
+        IVisualElementScheduledItem goalCollapse;
+        IVisualElementScheduledItem goalPulse;
 
-        // The goal line: icon, one line of text, a thin bar. Fixed size, so a longer text is cut, never moves things.
+        // How long the goal line stays open before it shrinks to its icon.
+        const long GoalOpenMs = 6000;
+
+        // The goal line: a small pill with icon, one short line of text and a chevron, a thin bar under it. Its width
+        // follows the text up to a fixed maximum, a longer text is cut. "NEW" in front when something new waits.
         public static Button NextGoalLine(System.Action onClick)
         {
             var line = new Button(onClick) { name = "next-goal" };
@@ -758,9 +808,15 @@ namespace Dustline.UI
             var icon = UiKit.Icon(UiKit.UiIcon("quest_extract"), "next-goal-icon");
             icon.pickingMode = PickingMode.Ignore;
             line.Add(icon);
+            var fresh = UiKit.Text("NEW", "next-goal-new");
+            fresh.pickingMode = PickingMode.Ignore;
+            line.Add(fresh);
             var text = UiKit.Text("", "next-goal-text");
             text.pickingMode = PickingMode.Ignore;
             line.Add(text);
+            var chevron = UiKit.Div("next-goal-chevron");
+            chevron.pickingMode = PickingMode.Ignore;
+            line.Add(chevron);
             var track = UiKit.Div("next-goal-track");
             track.pickingMode = PickingMode.Ignore;
             track.Add(UiKit.Div("next-goal-fill"));
@@ -772,8 +828,10 @@ namespace Dustline.UI
         {
             line.Q<Label>(className: "next-goal-text").text = goal.Text;
             line.Q(className: "next-goal-icon").style.backgroundImage = new StyleBackground(UiKit.UiIcon(GoalIcon(goal.Target)));
+            line.EnableInClassList("fresh", goal.Fresh);
+            line.Q<Label>(className: "next-goal-new").text = goal.Target == Progression.GoalTarget.Quests && goal.Progress >= 1f ? "DONE" : "NEW";
             VisualElement track = line.Q(className: "next-goal-track");
-            track.style.visibility = goal.Progress >= 0f ? Visibility.Visible : Visibility.Hidden;
+            track.style.visibility = goal.Progress >= 0f && !goal.Fresh ? Visibility.Visible : Visibility.Hidden;
             line.Q(className: "next-goal-fill").style.width = Length.Percent(Mathf.Clamp01(goal.Progress) * 100f);
         }
 
@@ -806,6 +864,34 @@ namespace Dustline.UI
                 return;
             shownGoal = CurrentGoal(state, ctx.Config);
             ShowGoal(goalLine, shownGoal);
+            // a new goal opens the line again (a counter going up does not)
+            string key = $"{shownGoal.Target} {shownGoal.Id} {shownGoal.Fresh}";
+            if (shownGoalKey != key)
+            {
+                bool first = shownGoalKey == null;
+                shownGoalKey = key;
+                ExpandGoal(pulse: !first || shownGoal.Fresh);
+            }
+        }
+
+        // Opens the goal line for a few seconds, then it shrinks to its icon and chevron (still a button).
+        void ExpandGoal(bool pulse = false)
+        {
+            if (goalLine == null)
+                return;
+            goalLine.RemoveFromClassList("collapsed");
+            goalCollapse?.Pause();
+            goalCollapse = goalLine.schedule.Execute(() => goalLine.AddToClassList("collapsed")).StartingIn(GoalOpenMs);
+            if (!pulse || !shownGoal.Fresh)
+                return;
+            // NEW: a few soft beats, then calm
+            goalPulse?.Pause();
+            int beats = 0;
+            goalPulse = goalLine.schedule.Execute(() =>
+            {
+                beats++;
+                goalLine.EnableInClassList("pulse", beats % 2 == 1 && beats < 7);
+            }).Every(420).Until(() => beats >= 7);
         }
 
         void OpenGoal(Progression.Goal goal)
@@ -815,7 +901,7 @@ namespace Dustline.UI
                 case Progression.GoalTarget.Orders: OpenWindow(new GiftWindow(GiftWindow.Tab.Orders)); break;
                 case Progression.GoalTarget.Pass: OpenWindow(new GiftWindow(GiftWindow.Tab.Pass)); break;
                 case Progression.GoalTarget.Trader: OpenTrader(goal.Id); break;
-                case Progression.GoalTarget.Quests: OpenTrader(goal.Id, TraderWindow.Mode.Quests); break;
+                case Progression.GoalTarget.Quests: OpenWindow(ProfileWindow.Journal(goal.Id)); break;
                 case Progression.GoalTarget.Building: OpenWindow(new CampWindow(CampWindow.Page.Buildings, goal.Id)); break;
                 case Progression.GoalTarget.SkillTree: OpenWindow(new ProfileWindow(skillsFirst: true)); break;
                 default: OpenWindow(new RaidWindow()); break;

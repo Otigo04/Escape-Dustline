@@ -994,13 +994,25 @@
 .gv-safe-info { font-size: 20px; color: rgb(170, 176, 194); white-space: nowrap; }
 .gv-grid.gv-safe { border-color: rgba(255, 204, 90, 0.55); background-color: rgba(40, 32, 10, 0.55); }
 
-/* Next goal (MVP check P1-2): one tappable line under the profile card and in the raid result. Fixed size, text is cut. */
-.next-goal { position: absolute; left: 6px; top: 178px; width: 800px; height: 66px; margin: 0; padding: 6px 18px 6px 8px; flex-direction: row; align-items: center; border-radius: 33px; border-width: 2px; border-color: rgba(255, 214, 120, 0.55); background-color: rgba(20, 22, 32, 0.9); }
-.next-goal:hover { background-color: rgba(34, 38, 54, 0.95); }
-.next-goal:active { background-color: rgba(60, 50, 24, 0.95); }
-.next-goal-icon { width: 50px; height: 50px; flex-shrink: 0; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; }
-.next-goal-text { flex-grow: 1; flex-shrink: 1; font-size: 28px; -unity-font-style: bold; color: rgb(255, 242, 214); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; margin: 0; padding: 0; }
-.next-goal-track { position: absolute; left: 70px; right: 26px; bottom: 6px; height: 6px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.12); }
+/* Next goal (MVP check P1-2): a small tappable pill under the profile card and in the raid result. It is as wide as its
+   text up to a fixed maximum (a longer text is cut), shrinks to icon and chevron after a few seconds (HubScreen), and
+   says NEW in front while something new waits. */
+.next-goal { position: absolute; left: 6px; top: 178px; max-width: 540px; height: 58px; margin: 0; padding: 4px 16px 4px 6px; flex-direction: row; align-items: center; border-radius: 29px; border-width: 2px; border-color: rgba(255, 214, 120, 0.35); background-color: rgba(20, 22, 32, 0.78); transition-property: scale, border-color, background-color; transition-duration: 0.2s; }
+.next-goal:hover { background-color: rgba(34, 38, 54, 0.9); }
+.next-goal:active { background-color: rgba(60, 50, 24, 0.95); scale: 0.96 0.96; }
+.next-goal.fresh { border-color: rgb(255, 204, 90); background-color: rgba(44, 36, 16, 0.9); }
+.next-goal.pulse { scale: 1.08 1.08; border-color: rgb(255, 236, 160); }
+.next-goal-icon { width: 44px; height: 44px; flex-shrink: 0; margin-right: 8px; -unity-background-scale-mode: scale-to-fit; }
+.next-goal-new { display: none; flex-shrink: 0; height: 32px; margin: 0 8px 0 0; padding: 2px 10px 0 10px; border-radius: 16px; background-color: rgb(255, 204, 90); color: rgb(36, 26, 8); font-size: 24px; -unity-font-definition: resource("UI/BebasNeue-Regular"); -unity-font-style: normal; letter-spacing: 2px; -unity-text-align: middle-center; }
+.next-goal.fresh .next-goal-new { display: flex; }
+.next-goal-text { flex-grow: 0; flex-shrink: 1; min-width: 0; font-size: 24px; -unity-font-style: bold; color: rgb(255, 242, 214); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; margin: 0; padding: 0; }
+.next-goal-chevron { width: 14px; height: 14px; flex-shrink: 0; margin: 0 4px 0 12px; border-top-width: 4px; border-right-width: 4px; border-color: rgb(255, 214, 120); rotate: 45deg; }
+.next-goal-track { position: absolute; left: 58px; right: 34px; bottom: 5px; height: 5px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.12); }
 .next-goal-fill { height: 100%; width: 0; border-radius: 3px; background-color: rgb(255, 196, 70); }
-.next-goal.in-result { position: relative; left: 0; top: 0; width: 1100px; height: 76px; margin-bottom: 24px; }
-.next-goal.in-result .next-goal-text { font-size: 32px; }
+.next-goal.collapsed { padding-right: 12px; }
+.next-goal.collapsed .next-goal-text, .next-goal.collapsed .next-goal-track, .next-goal.collapsed .next-goal-new { display: none; }
+.next-goal.collapsed .next-goal-chevron { margin-left: 2px; }
+.next-goal.fresh.collapsed .next-goal-icon { border-width: 3px; border-color: rgb(255, 204, 90); border-radius: 22px; }
+.next-goal.in-result { position: relative; left: 0; top: 0; max-width: 1000px; height: 70px; margin-bottom: 24px; align-self: center; }
+.next-goal.in-result .next-goal-text { font-size: 30px; }
+.next-goal.in-result .next-goal-icon { width: 52px; height: 52px; }
