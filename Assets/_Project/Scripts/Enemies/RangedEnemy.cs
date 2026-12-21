@@ -10,7 +10,9 @@ namespace Dustline.Enemies
     // dodge can be timed. With a NavMesh in the scene it walks around walls and waits for a clear line before it shoots.
     // On its own (Valeria) it stands idle until the player comes close or it gets hurt, then it stays engaged.
     // In a squad (SquadBrain) an EnemyMind decides instead: guard, camp or patrol, go where the squad heard something,
-    // fight, search where the player was last seen, and go back.
+    // fight, search where the player was last seen, and go back. The squad can send it round the player's side (flank)
+    // or keep it shooting (suppress). It reloads after a few volleys, shouts short lines (Barks), and on the raid maps
+    // fights the other faction too (scavengers against raiders, Factions) when they meet.
     [RequireComponent(typeof(CharacterController))]
     [RequireComponent(typeof(Health))]
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -63,6 +65,46 @@ namespace Dustline.Enemies
 
         // the bomber's vest, null for all others
         ExplosiveVest vest;
+
+        // scavenger or raider (set by the squad, or from the rank for a lone enemy on a raid map); None = no infighting
+        Faction faction;
+        bool factionSet;
+        // the target is the player (false: an enemy of the other faction)
+        bool targetIsPlayer = true;
+        // the player hurt this enemy lately: he is the target, whatever else is around
+        float playerAggroUntil;
+        const float PlayerAggroSeconds = 6f;
+        // the other faction is noticed a little closer than the player (squads camped across a field leave each other
+        // alone until a feud or a noise brings them together)
+        const float RivalSight = 0.75f;
+        // a fight between factions nobody watches goes slower, so it is still going when the player gets there
+        const float UnseenInfightPace = 1.8f;
+
+        // grenades: its own (definition) or the raiders' one for veterans (EnemyGrenades); where the next one goes
+        GrenadeDefinition grenade;
+        float grenadeCooldown;
+        bool grenadeOnlyAtCover;
+        Vector3 throwTarget;
+        LineRenderer throwArc;
+        const float ThrowWindup = 0.75f;
+
+        // reloads: volleys left in the magazine, -1 = not loaded yet
+        int volleysLeft = -1;
+        bool reloading;
+        float reloadEnd;
+
+        // squad orders (SquadBrain): walk round to a point at the player's side, or stay and keep shooting
+        bool flankOrder;
+        Vector3 flankPoint;
+        float flankUntil;
+        float suppressUntil;
+
+        // a blast throws the enemy (KnockbackReceiver): no shots, no steps until it lands
+        Fx.KnockbackReceiver knock;
+
+        // barks: when it last said something, the mind's state last frame
+        public float LastBark { get; set; } = float.NegativeInfinity;
+        MindState lastState = MindState.Routine;
         const float FuseDistance = 2.2f;
 
         bool started;
@@ -86,6 +128,7 @@ namespace Dustline.Enemies
             DetectionScale = () => 1f;
             HealthScale = () => 1f;
             active.Clear();
+            sharedGrenade = null;
         }
 
         // The distance at which this enemy notices the player, used for every "do I see the player" decision.
@@ -118,6 +161,46 @@ namespace Dustline.Enemies
         public EnemyTier Tier => tier;
         public bool IsFlanking => flanking;
         public string Title => definition != null ? EnemyTiers.Title(tier, definition.DisplayName) : name;
+        public Faction Faction => faction;
+        public Health Target => target;
+        public bool TargetIsPlayer => targetIsPlayer;
+        public bool HasFlankOrder => flankOrder;
+        public bool IsSuppressing => Time.time < suppressUntil;
+        public bool IsReloading => reloading;
+        public bool CarriesGrenade => grenade != null;
+        // where a bark floats, over the head
+        public float HeadHeight => 2.1f * transform.lossyScale.y;
+
+        // Scavenger or raider. Called by the squad at its start; a lone enemy takes its rank's side.
+        public void SetFaction(Faction newFaction)
+        {
+            faction = newFaction;
+            factionSet = true;
+            if (health != null)
+                health.Faction = newFaction;
+        }
+
+        // Squad orders (SquadBrain): go round to this point, then fight on from there.
+        public void OrderFlank(Vector3 point, float seconds)
+        {
+            flankOrder = true;
+            flankPoint = point;
+            flankUntil = Time.time + seconds;
+            suppressUntil = 0f;
+        }
+
+        // Squad orders: stay and keep the player busy, a bit faster shooting for a while.
+        public void OrderSuppress(float seconds)
+        {
+            flankOrder = false;
+            suppressUntil = Time.time + seconds;
+        }
+
+        public void ClearOrders()
+        {
+            flankOrder = false;
+            suppressUntil = 0f;
+        }
 
         Transform MuzzleTransform => avatar != null && avatar.Visual != null ? avatar.Visual.Muzzle : null;
 
@@ -136,12 +219,45 @@ namespace Dustline.Enemies
             health.DamageTakenMultiplier = tierStats.DamageTaken;
             if (tier != EnemyTier.Standard)
                 transform.localScale *= tierStats.Scale;
+            PickGrenade();
         }
 
         void Start()
         {
             started = true;
             ShowTier();
+            // a lone enemy on a raid map takes its rank's side; a squad sets the squad's side (SquadBrain.Start)
+            if (!factionSet && definition != null && EnemyFactions.ActiveIn(gameObject.scene.name))
+                SetFaction(EnemyFactions.FromRank(definition.Rank));
+        }
+
+        // Its own grenade, or the raiders' grenade for veteran and champion gunners and stormers (EnemyGrenades).
+        void PickGrenade()
+        {
+            if (definition == null)
+                return;
+            grenade = definition.Grenade;
+            grenadeCooldown = definition.GrenadeCooldown;
+            grenadeOnlyAtCover = definition.GrenadeOnlyAtCover;
+            if (grenade == null && EnemyGrenades.Carries(false, definition.Rank, definition.Role, tier))
+            {
+                grenade = SharedGrenade();
+                grenadeCooldown = Mathf.Max(definition.GrenadeCooldown, 9f) * EnemyGrenades.VeteranCooldownScale;
+                grenadeOnlyAtCover = true;
+            }
+        }
+
+        static GrenadeDefinition sharedGrenade;
+
+        // The raider's grenade (Enemy_Raider), read from the roster so no extra asset is needed.
+        static GrenadeDefinition SharedGrenade()
+        {
+            if (sharedGrenade != null)
+                return sharedGrenade;
+            GameObject raider = EnemyContent.Load()?.Prefab(EnemyRoster.Raider);
+            RangedEnemy enemy = raider != null ? raider.GetComponent<RangedEnemy>() : null;
+            sharedGrenade = enemy != null && enemy.definition != null ? enemy.definition.Grenade : null;
+            return sharedGrenade;
         }
 
         // Makes this enemy a veteran or champion (or back to standard, before the fight): health, armor, size, aim, marks
@@ -158,6 +274,7 @@ namespace Dustline.Enemies
                 health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health * Mathf.Max(0.1f, HealthScale()));
             health.DamageTakenMultiplier = tierStats.DamageTaken;
             transform.localScale *= tierStats.Scale / oldScale;
+            PickGrenade();
             if (started)
                 ShowTier();
         }
@@ -192,8 +309,10 @@ namespace Dustline.Enemies
 
             if (Time.time >= nextTargetSearch)
             {
-                target = FindPlayer();
+                target = FindTarget();
                 nextTargetSearch = Time.time + 0.25f;
+                if (knock == null)
+                    TryGetComponent(out knock);
             }
 
             Vector3 desired = Vector3.zero;
@@ -201,20 +320,39 @@ namespace Dustline.Enemies
             if (mind != null)
                 Think();
 
+            // thrown by a blast: nothing but the fall
+            if (knock != null && knock.IsStaggered)
+            {
+                StopAim();
+                StopArc();
+                windingUp = false;
+                throwing = false;
+                burstLeft = 0;
+                Move(Vector3.zero);
+                return;
+            }
+
+            if (reloading && Time.time >= reloadEnd)
+            {
+                reloading = false;
+                volleysLeft = -1;
+            }
+
             if (target != null && !target.IsDead)
             {
                 Vector3 offset = target.transform.position - transform.position;
                 offset.y = 0f;
                 float distance = offset.magnitude;
 
-                // only what the player can see may notice, shoot or throw
-                bool seen = IsOnScreen(Camera.main, transform.position);
+                // only what the player can see may notice, shoot or throw at him; a fight with the other faction goes on
+                // anywhere (that is how the player comes across one)
+                bool seen = !targetIsPlayer || IsOnScreen(Camera.main, transform.position);
                 if (mind == null && !engaged && seen && distance <= EffectiveDetectionRange())
                     engaged = true;
 
                 // the first grenade comes a little after the fight starts
                 if (engaged && float.IsPositiveInfinity(nextGrenadeTime))
-                    nextGrenadeTime = Time.time + definition.GrenadeCooldown * 0.6f;
+                    nextGrenadeTime = Time.time + grenadeCooldown * 0.6f;
 
                 if (engaged && Time.time >= nextFlankThink)
                 {
@@ -231,6 +369,36 @@ namespace Dustline.Enemies
                     return;
                 }
 
+                // sent round the player's side by the squad: walk there, no shots on the way
+                if (engaged && flankOrder && targetIsPlayer)
+                {
+                    Vector3 to = flankPoint - transform.position;
+                    to.y = 0f;
+                    if (Time.time >= flankUntil || to.sqrMagnitude < 2.25f || stuckFor >= StuckSeconds)
+                    {
+                        flankOrder = false;
+                        stuckFor = 0f;
+                    }
+                    else
+                    {
+                        StopAim();
+                        StopArc();
+                        windingUp = false;
+                        throwing = false;
+                        burstLeft = 0;
+                        Vector3 route = navigator.Direction(transform.position, flankPoint, Time.time);
+                        if (route == Vector3.zero)
+                            route = to.normalized;
+                        route = (route + KeepRoom()).normalized;
+                        FaceTowards(route);
+                        Vector3 moved = controller.velocity;
+                        moved.y = 0f;
+                        stuckFor = moved.sqrMagnitude < 0.04f ? stuckFor + Time.deltaTime : 0f;
+                        Move(route * definition.MoveSpeed);
+                        return;
+                    }
+                }
+
                 if (engaged && distance > 0.01f)
                 {
                     Vector3 toward = offset / distance;
@@ -244,7 +412,7 @@ namespace Dustline.Enemies
                     if (seen && openShot)
                     {
                         coveredSince = float.PositiveInfinity;
-                        if (definition.GrenadeOnlyAtCover || !UpdateThrowing(distance))
+                        if (grenadeOnlyAtCover || !UpdateThrowing(distance))
                             UpdateShooting(toward, distance);
 
                         // Stand still while winding up, so the shot is readable.
@@ -269,6 +437,7 @@ namespace Dustline.Enemies
                         else
                         {
                             throwing = false;
+                            StopArc();
                             desired = walk * definition.MoveSpeed;
                         }
                     }
@@ -277,6 +446,7 @@ namespace Dustline.Enemies
             else
             {
                 StopAim();
+                StopArc();
                 windingUp = false;
                 throwing = false;
                 burstLeft = 0;
@@ -285,9 +455,11 @@ namespace Dustline.Enemies
             if (mind != null && !engaged)
             {
                 StopAim();
+                StopArc();
                 windingUp = false;
                 throwing = false;
                 burstLeft = 0;
+                flankOrder = false;
                 desired = FollowMind();
             }
 
@@ -306,12 +478,30 @@ namespace Dustline.Enemies
                 sense.PlayerPosition = target.transform.position;
                 Vector3 offset = target.transform.position - transform.position;
                 offset.y = 0f;
-                sense.SeesPlayer = IsOnScreen(Camera.main, transform.position) && offset.magnitude <= EffectiveDetectionRange()
-                                   && (!navigator.HasPath || HasClearShot());
+                // a rival was only picked in range and in line of sight (FindTarget)
+                sense.SeesPlayer = targetIsPlayer
+                    ? IsOnScreen(Camera.main, transform.position) && offset.magnitude <= EffectiveDetectionRange() && (!navigator.HasPath || HasClearShot())
+                    : offset.magnitude <= EffectiveDetectionRange();
             }
 
             mind.Tick(sense);
             engaged = mind.State == MindState.Engaged;
+            BarkOnChange(mind.State);
+        }
+
+        // Says what changed: the player (or the other faction) spotted, a noise heard, the player lost.
+        void BarkOnChange(MindState state)
+        {
+            MindState before = lastState;
+            lastState = state;
+            if (state == before)
+                return;
+            if (state == MindState.Engaged)
+                Barks.Say(this, targetIsPlayer ? BarkKind.Spotted : Barks.RivalLine(faction));
+            else if (state == MindState.Alerted && before == MindState.Routine)
+                Barks.Say(this, BarkKind.Alerted);
+            else if (state == MindState.Search && before == MindState.Engaged && targetIsPlayer)
+                Barks.Say(this, BarkKind.Searching);
         }
 
         // Walking for routine, alarm, search and the way back: slow on a round, quick to an alarm.
@@ -403,8 +593,14 @@ namespace Dustline.Enemies
                 Fire(weapon);
                 if (burstLeft == 0)
                 {
-                    nextShotTime = Time.time + weapon.FireInterval;
+                    // the squad's suppressors shoot a little faster while their mates go round
+                    float pace = IsSuppressing ? 0.7f : 1f;
+                    if (!targetIsPlayer && !IsOnScreen(Camera.main, transform.position))
+                        pace = UnseenInfightPace;
+                    nextShotTime = Time.time + weapon.FireInterval * pace;
                     aimLocked = false;
+                    if (--volleysLeft <= 0)
+                        StartReload(weapon);
                 }
                 return;
             }
@@ -422,6 +618,11 @@ namespace Dustline.Enemies
                 return;
             }
 
+            if (volleysLeft < 0)
+                volleysLeft = EnemyReload.Volleys(weapon.MagazineSize, weapon.BurstCount);
+            if (reloading)
+                return;
+
             if (distance <= weapon.Range && Time.time >= nextShotTime)
             {
                 aimLocked = false;
@@ -433,35 +634,90 @@ namespace Dustline.Enemies
             }
         }
 
-        // Winds up and throws a grenade at the player. True while busy with it.
+        // Winds up and throws a grenade at the target. True while busy with it. Telegraphed: the spot is chosen when the
+        // windup starts, a dashed arc shows where it will land, the enemy glows orange and shouts "Grenade!".
         bool UpdateThrowing(float distance)
         {
-            GrenadeDefinition grenade = definition.Grenade;
             if (grenade == null)
                 return false;
 
             if (throwing)
             {
                 if (Time.time < throwEnd)
+                {
+                    ShowArc(HandPosition(), throwTarget);
                     return true;
+                }
 
                 throwing = false;
-                nextGrenadeTime = Time.time + definition.GrenadeCooldown;
-                Vector2 scatter = Random.insideUnitCircle * 0.8f;
-                Vector3 to = target.transform.position + new Vector3(scatter.x, 0f, scatter.y);
-                Grenade.Throw(grenade, Team.Enemy, transform.position + Vector3.up * 1.2f, to, gameObject);
-                CombatFx.PlaySound(FxSynth.Sound.Whoosh, transform.position, 0.8f);
+                StopArc();
+                nextGrenadeTime = Time.time + grenadeCooldown;
+                Grenade.Throw(grenade, Team.Enemy, HandPosition(), throwTarget, gameObject, faction);
+                Dustline.Audio.Sfx.GrenadeThrow(transform.position);
                 return false;
             }
 
-            if (windingUp || burstLeft > 0 || Time.time < nextGrenadeTime || distance > grenade.ThrowRange || distance < grenade.Radius)
+            if (windingUp || burstLeft > 0 || reloading || Time.time < nextGrenadeTime || distance > grenade.ThrowRange || distance < grenade.Radius)
                 return false;
 
             throwing = true;
-            throwEnd = Time.time + 0.6f;
+            throwEnd = Time.time + ThrowWindup;
+            Vector2 scatter = Random.insideUnitCircle * 0.8f;
+            throwTarget = target.transform.position + new Vector3(scatter.x, 0f, scatter.y);
+            throwTarget.y = target.transform.position.y;
             if (flash != null)
-                flash.Flash(new Color(1f, 0.45f, 0.15f), 0.6f);
+                flash.Flash(new Color(1f, 0.45f, 0.15f), ThrowWindup);
+            Barks.Say(this, BarkKind.Grenade);
+            ShowArc(HandPosition(), throwTarget);
             return true;
+        }
+
+        Vector3 HandPosition() => transform.position + Vector3.up * 1.2f;
+
+        // The flight of the coming grenade as a dashed orange arc (same curve as Grenade.Update).
+        void ShowArc(Vector3 from, Vector3 to)
+        {
+            const int Points = 14;
+            if (throwArc == null)
+            {
+                var go = new GameObject("Grenade Arc");
+                go.transform.SetParent(transform, false);
+                throwArc = go.AddComponent<LineRenderer>();
+                throwArc.useWorldSpace = true;
+                throwArc.positionCount = Points;
+                throwArc.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                throwArc.receiveShadows = false;
+                throwArc.numCapVertices = 2;
+                throwArc.sharedMaterial = EnemyAccents.MaterialFor(new Color(1f, 0.45f, 0.15f));
+            }
+
+            float pulse = 0.06f + 0.025f * Mathf.Sin(Time.time * 18f);
+            throwArc.widthMultiplier = pulse;
+            for (int i = 0; i < Points; i++)
+            {
+                float t = i / (float)(Points - 1);
+                Vector3 p = Vector3.Lerp(from, to, t);
+                p.y += 4f * 1.6f * t * (1f - t);
+                throwArc.SetPosition(i, p);
+            }
+            throwArc.enabled = true;
+        }
+
+        void StopArc()
+        {
+            if (throwArc != null && throwArc.enabled)
+                throwArc.enabled = false;
+        }
+
+        void StartReload(WeaponDefinition weapon)
+        {
+            reloading = true;
+            reloadEnd = Time.time + weapon.ReloadSeconds;
+            if (IsOnScreen(Camera.main, transform.position))
+            {
+                Barks.Say(this, BarkKind.Reloading);
+                Dustline.Audio.Sfx.Reload(weapon, weapon.ReloadSeconds, transform);
+            }
         }
 
         Vector3 ChooseMovement(Vector3 toward, Vector3 walk, float distance)
@@ -683,11 +939,82 @@ namespace Dustline.Enemies
             {
                 float spread = Random.Range(-spreadDegrees, spreadDegrees) * 0.5f;
                 direction = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
-                Projectile.Spawn(weapon, Team.Enemy, origin, direction, gameObject, tierStats.Damage);
+                Projectile.Spawn(weapon, Team.Enemy, origin, direction, gameObject, tierStats.Damage, faction);
             }
 
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : direction, Team.Enemy, weapon);
             NoiseBus.Emit(transform.position, NoiseBus.EnemyShot);
+        }
+
+        // The player when he is in sight or hurt this enemy lately; else the nearest enemy of the other faction in range and
+        // in line of sight; else the player (as before: the squad mind decides whether it is seen).
+        Health FindTarget()
+        {
+            Health player = FindPlayer();
+            targetIsPlayer = true;
+            if (faction == Faction.None)
+                return player;
+
+            float range = EffectiveDetectionRange();
+            if (player != null)
+            {
+                Vector3 d = player.transform.position - transform.position;
+                d.y = 0f;
+                if (Time.time < playerAggroUntil || (d.sqrMagnitude <= range * range && IsOnScreen(Camera.main, transform.position)))
+                    return player;
+            }
+
+            Health rival = NearestRival(range * RivalSight);
+            if (rival != null)
+            {
+                targetIsPlayer = false;
+                return rival;
+            }
+
+            return player;
+        }
+
+        Health NearestRival(float range)
+        {
+            RangedEnemy best = null;
+            float bestSqr = range * range;
+            Vector3 here = transform.position;
+            for (int i = 0; i < active.Count; i++)
+            {
+                RangedEnemy other = active[i];
+                if (other == this || !Factions.Hostile(faction, other.faction) || other.health.IsDead)
+                    continue;
+                Vector3 d = other.transform.position - here;
+                d.y = 0f;
+                float sqr = d.sqrMagnitude;
+                if (sqr < bestSqr)
+                {
+                    bestSqr = sqr;
+                    best = other;
+                }
+            }
+
+            if (best == null)
+                return null;
+            // the one we fight already stays the target without a new look
+            if (target == best.health)
+                return best.health;
+            return InLineOfSight(best.transform.position) ? best.health : null;
+        }
+
+        bool InLineOfSight(Vector3 to)
+        {
+            Vector3 from = transform.position + Vector3.up * 1f;
+            to += Vector3.up * 1f;
+            Vector3 delta = to - from;
+            float length = delta.magnitude;
+            if (length < 0.01f)
+                return true;
+            int count = Physics.RaycastNonAlloc(from, delta / length, lineHits, length, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (lineHits[i].collider.GetComponentInParent<Health>() == null)
+                    return false;
+            return true;
         }
 
         Health FindPlayer()
@@ -717,11 +1044,33 @@ namespace Dustline.Enemies
         {
             engaged = true;
             wasHit = true;
+
+            // whoever shot gets the attention: the player at once, a rival when nothing else is going on
+            if (KillCredit.IsPlayerKill(info))
+            {
+                playerAggroUntil = Time.time + PlayerAggroSeconds;
+                Health player = FindPlayer();
+                if (player != null)
+                {
+                    target = player;
+                    targetIsPlayer = true;
+                }
+            }
+            else if (info.SourceFaction != Faction.None && info.Source != null && (target == null || !targetIsPlayer || Time.time >= playerAggroUntil)
+                     && info.Source.TryGetComponent(out Health shooter) && !shooter.IsDead)
+            {
+                target = shooter;
+                targetIsPlayer = false;
+            }
+
+            if (Random.value < 0.35f)
+                Barks.Say(this, BarkKind.Hurt);
         }
 
         void OnDied(Health source)
         {
             StopAim();
+            StopArc();
             windingUp = false;
             throwing = false;
             burstLeft = 0;
