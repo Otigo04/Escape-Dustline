@@ -26,6 +26,7 @@ namespace Dustline.UI
             weapon = playerWeapon;
             Button.style.right = RaidHudLayout.GrenadeRight;
             Button.style.bottom = RaidHudLayout.GrenadeBottom;
+            Flyout.AddToClassList("grenade-flyout");
             Flyout.style.right = RaidHudLayout.GrenadeFlyoutRight;
             Flyout.style.bottom = RaidHudLayout.GrenadeBottom;
         }

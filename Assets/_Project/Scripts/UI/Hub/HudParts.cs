@@ -329,33 +329,32 @@ namespace Dustline.UI
                     p.Fill();
                     break;
                 case HudIcon.Flashlight:
-                    // body
-                    p.BeginPath();
-                    p.MoveTo(c + new Vector2(-28f, -8f) * u);
-                    p.LineTo(c + new Vector2(-4f, -8f) * u);
-                    p.LineTo(c + new Vector2(-4f, 8f) * u);
-                    p.LineTo(c + new Vector2(-28f, 8f) * u);
-                    p.ClosePath();
-                    p.Fill();
-                    // head
-                    p.BeginPath();
-                    p.MoveTo(c + new Vector2(-4f, -12f) * u);
-                    p.LineTo(c + new Vector2(6f, -17f) * u);
-                    p.LineTo(c + new Vector2(6f, 17f) * u);
-                    p.LineTo(c + new Vector2(-4f, 12f) * u);
-                    p.ClosePath();
-                    p.Fill();
-                    // rays
-                    p.lineWidth = 6f * u;
-                    for (int i = -1; i <= 1; i++)
+                {
+                    // a torch held upwards to the right: slim grip, wide head, a beam that opens
+                    void Shape(params Vector2[] points)
                     {
                         p.BeginPath();
-                        p.MoveTo(c + new Vector2(13f, i * 9f) * u);
-                        p.LineTo(c + new Vector2(28f, i * 17f) * u);
-                        p.Stroke();
+                        for (int i = 0; i < points.Length; i++)
+                        {
+                            Vector2 at = c + new Vector2(points[i].x + points[i].y, points[i].y - points[i].x) * (0.7071f * u);
+                            if (i == 0)
+                                p.MoveTo(at);
+                            else
+                                p.LineTo(at);
+                        }
+
+                        p.ClosePath();
+                        p.Fill();
                     }
 
+                    Color solid = p.fillColor;
+                    Shape(new Vector2(-36f, -6f), new Vector2(-10f, -6f), new Vector2(-10f, 6f), new Vector2(-36f, 6f));
+                    Shape(new Vector2(-7f, -7f), new Vector2(3f, -14f), new Vector2(8f, -14f), new Vector2(8f, 14f), new Vector2(3f, 14f), new Vector2(-7f, 7f));
+                    p.fillColor = new Color(1f, 0.88f, 0.45f, 0.75f);
+                    Shape(new Vector2(12f, -12f), new Vector2(36f, -24f), new Vector2(36f, 24f), new Vector2(12f, 12f));
+                    p.fillColor = solid;
                     break;
+                }
             }
 
             if (cooldown > 0.001f)

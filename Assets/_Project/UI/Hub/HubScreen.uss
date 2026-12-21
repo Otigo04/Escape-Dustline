@@ -574,6 +574,7 @@
 .heal-entry-icon { width: 66px; height: 66px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
 .heal-entry-text { flex-grow: 1; align-items: flex-end; }
 .heal-entry-amount { font-size: 34px; color: rgb(115, 242, 140); margin: 0; padding: 0; text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.6); }
+.grenade-flyout .heal-entry-amount { font-size: 28px; color: rgb(242, 163, 59); }
 .heal-entry-count { font-size: 26px; color: rgb(238, 232, 214); margin: -4px 0 0 0; padding: 0; text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.6); }
 .hud-button { position: absolute; }
 .hud-button:active { scale: 0.92 0.92; }
