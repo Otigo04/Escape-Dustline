@@ -5,6 +5,14 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## Stand 21.12., Mac: Mara ansprechbar, Trampelpfade im Camp
+
+- **Mara (Orhan: „kann nicht mit Mara reden, sie steht neben dem Camp Elder“):** Mara *ist* der Camp Elder. Die Interaktion hing aber am Zelt (Türpunkt 2,5 m neben Mara), Knopf hieß „Camp Elder“. Neben Mara (z. B. rechts von ihr) war man außerhalb der 3,1 m → kein Knopf; sonst stand dort „Camp Elder“, als wäre das jemand anderes. Jetzt: Wer an einer festen Struktur steht, trägt die Interaktion selbst (`HubController.Spawn`), das Zelt ist nur noch „Home Tent“. Knopf „Mara · Talk“, Hinweise „Walk to Mara“ (`HubPlaceInfo.Named`). Die Auswahl bevorzugt, wohin der Spieler schaut, und bleibt beim aktuellen Ziel, bis ein anderes klar besser ist (`HubInteractable.Score`, kein Flackern zwischen Mara und einem Stand daneben).
+- **Mit Mara reden:** Story-Quest abgabebereit → Tagebuch Main story; sonst Tagesgeschenk, falls offen; sonst immer ihre Story im Tagebuch (vorher kam ein leeres Geschenkfenster „Come back tomorrow“).
+- **Pfade:** Bei jedem Platzieren/Verschieben/Drehen/Einlagern entstehen Trampelpfade von jedem Gebäude, Zelt, Wegweiser und Mara/Home Tent zum Lagerfeuer (ohne Feuer: zur Tür des Home Tent). `CampPaths` (rein): Türzelle je Ausrichtung, dann Prim-artiges Wachstum (Dijkstra vom ganzen Netz aus, nächste Tür schließt am nächsten Weg an → Stamm mit Ästen, keine parallelen Wege), Abstand zu Wänden/Zaun, bis 3 Abkürzungen zwischen nahen Türen mit großem Umweg. `CampPathShape` (rein): glätten, Feld 3 Proben/m mit Rauschen, Vorplatz an Türen, runder Platz ums Feuer, unter Gebäuden ausgeschnitten, Marching Squares → eine überlappungsfreie Fläche (kein Z-Fighting), 16-m-Chunks. `CampPathView` in `CampLife`: flache, helle Erde (Lit, keine Textur), 2 cm über dem Boden. Gras wächst nicht auf Pfaden (Kiesel bleiben).
+- **Messung:** Neubau ca. 3 ms im Editor (ganzes `Changed` ~3,5 ms), Handy geschätzt < 20 ms. Draw Calls (Handy-Asset, 13 Objekte inkl. Feuer): am Feuer 198 → 203, Übersicht 318 → 322 (+4, ein Mesh je Chunk). EditMode 700/700 grün (neu `CampPathsTests`, 12).
+- **Offen:** Siedler laufen noch nicht auf den Pfaden. Türzelle ist die Mitte der Vorderseite (nicht der echte `Interact`-Punkt). Farbe/Breite nur im Editor angesehen, nicht am Handy; Nacht nicht geprüft.
+
 ## Stand 21.12., Mac: Inventar zeigt den ganzen Rucksack (Orhans POCO-Test)
 
 - **Ganzer Rucksack sichtbar, kein Scrollen mehr** (Raid-Inventar, Kiste/Leiche, Lager): Die Zellgröße richtet sich jetzt nach dem Rucksack (`InventoryWindow.PickCell`), gleich für alle Raster. Bei 2400 x 1080: Hauler 6x7 = 78 px Zelle (ca. 6,5 mm am POCO X3), kleine Packs bis ca. 100 px. Untergrenze `MinCell` 72; erst darunter scrollt der Rucksack wieder (kommt bei den heutigen Packs nicht vor).
