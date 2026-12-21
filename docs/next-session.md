@@ -15,6 +15,20 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
+## Stand 21.12., PC: Industrial-Map, neues Camp, neuer Boden, HUD (Branch `layout-verdichten`)
+
+- **Industrial Zone (spielbar):** 220 x 220 m, 26 Gebäude, bis 3 Stockwerke, 20 Treppen, Laufsteg. Daten `IndustrialLayout`, Bau `Dustline > Build Industrial` (etwa 10 s, überschreibt `Raid_Industrial.unity`, nichts von Hand ändern), Bericht in `IndustrialBuilder.LastReport`. Füllprops: `IndustrialClutter` (fester Seed). Prüfer `IndustrialNavCheck` geht in Etappen, weil Unitys Pfadsuche auf so langen Wegen aufgibt.
+- **Gegner und Bosse:** `Scripts/Enemies/Industrial`, Prefabs über `Build Industrial Weapons`, dann `Build Industrial Enemies`. Bosse: Foreman (Gießerei), Dynamo (Turbinenhalle), Compactor (Schrottplatz).
+- **Gefahren und Ereignisse:** `Scripts/Raid/Industrial`, zum Testen `IndustrialDirector.Current.Force(IndustrialEvent.X)`.
+- **Stockwerke:** `FloorTracker`, `StoreyBuilding`, `Storeys` (nur auf Maps mit FloorTracker aktiv).
+- **Camp:** alle Gebäude, Stände und Dekorationen neu (`tools/blender/camp/`), gemalter Boden, sichtbare Ausbaustufen 2 bis 10. Alte Camp-Skripte sind gesperrt.
+- **Boden aller Maps:** gemalte Texturen aus `tools/textures/ground.py`, Farben je Material in `GroundLook`.
+- **HUD:** Heilen und Granaten mit Auswahl (`QuickPicker`, halten oder auf das kleine Symbol tippen), Munition unten, Taschenlampen-Symbol neu. Rüstung am Körper sichtbar.
+- **Audio:** generierte Sounds gelöscht, das Spiel ist bis auf Weiteres stumm. Wunschliste: `Icon Dump/Anforderungen/SOUND-LISTE.md`. Dateien mit dem Namen aus der Liste ablegen, mehr ist nicht nötig.
+- **Kartenbilder** der Raid-Auswahl: `Resources/UI/map_*.png`, aus den Szenen gerendert.
+- **Geprüft:** EditMode 1001/1001. Im Editor: Deploy, drei Bosse, Extraktion, alle Treppen, alle sechs Ereignisse, Tresor, Verfolgung über Treppen, Nacht. Draw Calls ohne Gegner höchstens 125.
+- **Offen:** am Handy messen (FPS, Speicher, Lesbarkeit im Dunkeln). Balance von Gegnern und Bossen ist nur geschätzt. Förderbänder und Schlackerinne sind für Gegner nicht begehbar. Ausgang „Furnace Vent“ sollte versteckt sein, steht aber auf der Karte. Alte Raid-Bilder in `docs/devlog` sind groß (66 MB Industrial).
+
 ## Stand 21.12., PC: Dressing (Teil C) und Boden-Bug
 
 - **Boden-Bug:** Möbel standen auf y 0, der Fußboden liegt auf 0,02; Teppiche ragten bis 0,045 hoch; viele Props reichen bis 8 cm unter ihren Nullpunkt. `MapFloor.LiftFor`, `BuildingFloors.Lower/Seat` (jetzt in `Scripts/Raid/Maps`, damit Tests sie erreichen) setzen alles auf den Boden. Der alte Szenen-Test rechnete mit lokalen Normalen und prüfte deshalb nichts; neu ist `InEveryModel_FurnitureStandsOnTheFloor`.

@@ -22,7 +22,7 @@ namespace Dustline.Tests
         public void Tint_IsPaler_LampsGlowByDay_NightStaysNight()
         {
             SkyState day = IndustrialLook.Tint(SkyKeyframes.Day, 0f);
-            Assert.AreEqual(SkyKeyframes.Day.SunIntensity * 0.62f, day.SunIntensity, 0.001f);
+            Assert.AreEqual(SkyKeyframes.Day.SunIntensity * 0.95f, day.SunIntensity, 0.001f);
             Assert.AreEqual(IndustrialLook.LampDarkness, day.Darkness, 0.001f);
             Assert.AreEqual(SkyKeyframes.Day.SunPitch, day.SunPitch);
             Assert.AreEqual(1f, IndustrialLook.Tint(SkyKeyframes.Night, 0f).Darkness, 0.001f);

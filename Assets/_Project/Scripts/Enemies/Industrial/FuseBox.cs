@@ -63,7 +63,12 @@ namespace Dustline.Enemies
                 box.size = new Vector3(0.9f, 1.8f, 0.5f);
             }
             if (model != null)
-                Instantiate(model, transform);
+            {
+                // the kit models carry their collision boxes as meshes
+                foreach (Renderer part in Instantiate(model, transform).GetComponentsInChildren<Renderer>(true))
+                    if (part.name.StartsWith("COL_"))
+                        part.enabled = false;
+            }
             else if (GetComponentInChildren<Renderer>() == null)
             {
                 EnemyAccents.Part(transform, "Case", PrimitiveType.Cube, new Vector3(0f, 0.85f, 0f), new Vector3(0.85f, 1.5f, 0.42f), new Color(0.24f, 0.37f, 0.47f));
