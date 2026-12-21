@@ -119,7 +119,7 @@ namespace Dustline.UI
             var needs = UiKit.Div("needs");
             foreach (Ingredient ingredient in recipe.Ingredients)
             {
-                int have = Ctx.State.Storage.CountOf(ingredient.item);
+                int have = Ctx.State.CountOwned(ingredient.item);
                 var chip = UiKit.Div("need");
                 chip.EnableInClassList("missing", have < ingredient.count);
                 chip.Add(UiKit.ItemIcon(ingredient.item, "need-icon"));

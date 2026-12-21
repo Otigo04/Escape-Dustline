@@ -90,8 +90,12 @@ namespace Dustline.Cheats
             if (target == null)
                 return "No game state yet.";
 
-            int given = CheatGive.GiveInto(target, item, amount);
             int wanted = CheatGive.Clamp(item, amount);
+            // in the camp the bought cases fill up first, like loot from a raid
+            GameState state = GameSession.Current;
+            int given = state != null && target == state.Storage
+                ? wanted - state.StoreItem(item, wanted)
+                : CheatGive.GiveInto(target, item, amount);
             return given < wanted
                 ? $"+{given} {item.DisplayName} ({where} full, {wanted - given} did not fit)"
                 : $"+{given} {item.DisplayName} into {where}";

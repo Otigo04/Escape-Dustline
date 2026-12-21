@@ -133,7 +133,7 @@ namespace Dustline.Trading
                 case QuestKind.SearchBodies: done = stats.bodiesSearched - from.baseBodies; break;
                 case QuestKind.ThrowGrenades: done = stats.grenadesThrown - from.baseGrenades; break;
                 case QuestKind.LootValue: done = stats.lootValue - from.baseLootValue; break;
-                default: done = quest.item != null ? state.Storage.CountOf(quest.item) : 0; break;
+                default: done = quest.item != null ? state.CountOwned(quest.item) : 0; break;
             }
 
             return Math.Max(0, Math.Min(done, quest.count));
@@ -167,7 +167,7 @@ namespace Dustline.Trading
                     return false;
 
             foreach (Ingredient material in next.materials)
-                if (state.Storage.CountOf(material.item) < Needed(next, material.item))
+                if (state.CountOwned(material.item) < Needed(next, material.item))
                     return false;
 
             return true;
@@ -199,11 +199,11 @@ namespace Dustline.Trading
             foreach (Quest quest in next.quests)
                 if (quest.kind == QuestKind.HandIn && quest.item != null)
                 {
-                    state.Storage.Remove(quest.item, quest.count);
+                    state.TakeOwned(quest.item, quest.count);
                     Pass.Progress.HandIn(quest.item, quest.count);
                 }
             foreach (Ingredient material in next.materials)
-                state.Storage.Remove(material.item, material.count);
+                state.TakeOwned(material.item, material.count);
             state.Wallet.TrySpend(Economy.Currency.Coins, next.coins);
             // a trader level is the story quest of the season pass
             Pass.Progress.Emit("quest_story");

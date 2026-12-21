@@ -128,13 +128,13 @@ namespace Dustline.Quests
         public int Stored(string itemId)
         {
             ItemDefinition item = Item(itemId);
-            return item != null ? state.Storage.CountOf(item) : 0;
+            return item != null ? state.CountOwned(item) : 0;
         }
 
         public int Owned(string itemId)
         {
             ItemDefinition item = Item(itemId);
-            return item != null ? state.Storage.CountOf(item) + state.Backpack.CountOf(item) + state.SafeBox.CountOf(item) : 0;
+            return item != null ? state.CountOwned(item) + state.Backpack.CountOf(item) + state.SafeBox.CountOf(item) : 0;
         }
 
         public bool Take(string itemId, int count)
@@ -142,16 +142,16 @@ namespace Dustline.Quests
             ItemDefinition item = Item(itemId);
             if (count <= 0)
                 return true;
-            if (item == null || state.Storage.CountOf(item) < count)
+            if (item == null || state.CountOwned(item) < count)
                 return false;
-            state.Storage.Remove(item, count);
+            state.TakeOwned(item, count);
             return true;
         }
 
         public int Give(string itemId, int count)
         {
             ItemDefinition item = Item(itemId);
-            return item != null ? state.Storage.Add(item, count) : count;
+            return item != null ? state.StoreItem(item, count) : count;
         }
 
         public bool ItemExists(string itemId) => Item(itemId) != null;

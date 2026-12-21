@@ -285,7 +285,7 @@ namespace Dustline.Raid
                 foreach (ItemStack stack in loot)
                 {
                     state.Stats.lootValue += stack.Item.SellValue * stack.Count;
-                    int left = state.Storage.Add(stack);
+                    int left = state.StoreItem(stack);
                     // a full storage keeps the rest packed, and what does not fit there either is left behind
                     if (left > 0)
                     {
@@ -299,7 +299,7 @@ namespace Dustline.Raid
                 {
                     int left = kept.Add(rounds.Item, rounds.Count);
                     if (left > 0)
-                        lost += state.Storage.Add(rounds.Item, left);
+                        lost += state.StoreItem(rounds.Item, left);
                 }
 
                 // The gear worn at the end is the saved gear now. Everything packed is in kept already and the size of the

@@ -56,7 +56,7 @@ namespace Dustline.Crafting
                 if (ingredient.item == null || ingredient.count <= 0)
                     return CraftResult.InvalidRecipe;
 
-                if (state.Storage.CountOf(ingredient.item) < ingredient.count)
+                if (state.CountOwned(ingredient.item) < ingredient.count)
                     return CraftResult.MissingIngredients;
             }
 
@@ -79,7 +79,7 @@ namespace Dustline.Crafting
                 return check;
 
             foreach (Ingredient ingredient in recipe.Ingredients)
-                state.Storage.Remove(ingredient.item, ingredient.count);
+                state.TakeOwned(ingredient.item, ingredient.count);
 
             state.Wallet.TrySpend(Currency.Coins, recipe.CoinCost);
             long start = now;
@@ -98,17 +98,16 @@ namespace Dustline.Crafting
             if (job.IsReady(now))
                 return CraftResult.NotReady;
 
-            GridInventory scratch = state.Storage.Clone();
+            OwnedGrids scratch = state.Owned.Clone();
             foreach (Ingredient ingredient in recipe.Ingredients)
             {
-                if (!scratch.CanFit(ingredient.item, ingredient.count))
+                if (scratch.Store(ingredient.item, ingredient.count) > 0)
                     return CraftResult.StorageFull;
-                scratch.Add(ingredient.item, ingredient.count);
             }
 
             state.RemoveCraftJob(job);
             foreach (Ingredient ingredient in recipe.Ingredients)
-                state.Storage.Add(ingredient.item, ingredient.count);
+                state.StoreItem(ingredient.item, ingredient.count);
             state.Wallet.Add(Currency.Coins, recipe.CoinCost);
 
             long free = now;
@@ -133,11 +132,11 @@ namespace Dustline.Crafting
                 return CraftResult.InvalidRecipe;
             if (!job.IsReady(now))
                 return CraftResult.NotReady;
-            if (!state.Storage.CanFit(job.Item, job.Count))
+            if (!state.CanStore(job.Item, job.Count))
                 return CraftResult.StorageFull;
 
             state.RemoveCraftJob(job);
-            state.Storage.Add(job.Item, job.Count);
+            state.StoreItem(job.Item, job.Count);
             state.NoteCrafted();
             Pass.Progress.Emit("craft", job.Count);
             return CraftResult.Ok;
@@ -146,11 +145,11 @@ namespace Dustline.Crafting
         static bool FitsAfterTakingIngredients(GameState state, CraftingRecipe recipe)
         {
             // Rebuild a scratch inventory with the same content, take the ingredients, test the result.
-            GridInventory scratch = state.Storage.Clone();
+            OwnedGrids scratch = state.Owned.Clone();
             foreach (Ingredient ingredient in recipe.Ingredients)
-                scratch.Remove(ingredient.item, ingredient.count);
+                scratch.Take(ingredient.item, ingredient.count);
 
-            return scratch.CanFit(recipe.Output, recipe.OutputCount);
+            return scratch.CanStore(recipe.Output, recipe.OutputCount);
         }
 
         public static string Describe(CraftResult result)

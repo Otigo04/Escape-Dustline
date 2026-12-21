@@ -86,6 +86,7 @@ namespace Dustline.UI
         static readonly System.Collections.Generic.Dictionary<string, string> IconFallbacks = new System.Collections.Generic.Dictionary<string, string>
         {
             { "ui_storage", "ui_crate" }, { "act_search", "ui_crate" }, { "ui_look", "ui_person" }, { "ui_build", "ui_hammer" }, { "ui_settings", "ui_gear" },
+            { "case_junk", "crate_scrap" }, { "case_ammo", "crate_armory" }, { "case_medical", "crate_medic" },
         };
 
         public static Sprite UiIcon(string name)

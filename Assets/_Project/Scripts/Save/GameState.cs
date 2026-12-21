@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Dustline.Save
 {
     // Everything the player owns between raids. Plain C#, so it can be built and checked without a scene.
-    public class GameState
+    public partial class GameState
     {
         // Placeholder values until balancing (docs/base-plan.md).
         public const int StartCoins = 200;
@@ -59,6 +59,8 @@ namespace Dustline.Save
             Skills.Changed += RaiseChanged;
             Wallet.Changed += RaiseChanged;
             Storage.Changed += RaiseChanged;
+            foreach (StorageCase box in Cases)
+                box.Grid.Changed += RaiseChanged;
             Layout.Changed += RaiseChanged;
 
             Tree = new SkillTree();
@@ -244,7 +246,7 @@ namespace Dustline.Save
             int slots = Math.Max(SafeSlotsWanted, 1);
             if (SafeBox.Width > slots)
                 foreach (ItemStack stack in SafeBox.Resize(slots, Loot.SafeBox.Rows))
-                    Storage.Add(stack);
+                    StoreItem(stack);
             return true;
         }
 
@@ -271,16 +273,16 @@ namespace Dustline.Save
         {
             Vector2Int size = Loadout.SizeFor(Equipment.Get(EquipSlot.Backpack));
             foreach (ItemStack stack in Backpack.Resize(size.x, size.y))
-                Storage.Add(stack);
+                StoreItem(stack);
         }
 
         // True if everything packed still fits (backpack or stash) after changing to this backpack (null = none).
         public bool CanSwitchBackpack(ItemDefinition next)
         {
             Vector2Int size = Loadout.SizeFor(next);
-            GridInventory scratch = Storage.Clone();
+            OwnedGrids scratch = Owned.Clone();
             foreach (ItemStack stack in Backpack.Clone().Resize(size.x, size.y))
-                if (scratch.Add(stack) > 0)
+                if (scratch.Store(stack) > 0)
                     return false;
 
             return true;
@@ -328,29 +330,29 @@ namespace Dustline.Save
                 Equipment.Set(EquipSlot.Weapon, pistol);
         }
 
-        // Puts stacks into storage. Returns how many items did not fit.
+        // Puts stacks into the cases and the storage. Returns how many items did not fit.
         public int DepositToStorage(IEnumerable<ItemStack> stacks)
         {
             int notStored = 0;
             foreach (ItemStack stack in stacks)
-                notStored += Storage.Add(stack);
+                notStored += StoreItem(stack);
             return notStored;
         }
 
-        // The one place that prices a sale: base value of up to count pieces from storage, with the renown bonus (once).
+        // The one place that prices a sale: base value of up to count owned pieces, with the renown bonus (once).
         public int SalePrice(ItemDefinition item, int count)
         {
             if (item == null || count <= 0)
                 return 0;
 
-            // pieces go in the order Storage.Remove takes them (last first); worn gear is worth less (GearWear.SellFactor)
+            // pieces go in the order TakeOwned takes them (cases first, last ones first); worn gear is worth less (GearWear.SellFactor)
             double worth = 0;
             int left = count;
-            IReadOnlyList<GridInventory.Entry> entries = Storage.Entries;
-            for (int i = entries.Count - 1; i >= 0 && left > 0; i--)
+            foreach (GridInventory.Entry e in Owned.InTakeOrder())
             {
-                GridInventory.Entry e = entries[i];
-                if (e.Item != item || e.Hidden)
+                if (left <= 0)
+                    break;
+                if (e.Item != item)
                     continue;
 
                 int taken = Math.Min(e.Count, left);
@@ -362,14 +364,14 @@ namespace Dustline.Save
             return (int)Math.Min(coins, int.MaxValue);
         }
 
-        // Sells up to count pieces from storage. Returns the coins that were paid.
+        // Sells up to count pieces from the cases and the storage. Returns the coins that were paid.
         public int SellFromStorage(ItemDefinition item, int count)
         {
             if (item == null || count <= 0)
                 return 0;
 
             int paid = SalePrice(item, count);
-            Storage.Remove(item, count);
+            TakeOwned(item, count);
             Wallet.Add(Currency.Coins, paid);
             // the season pass counts sales (sell_coins) and goods given to traders (handin)
             Pass.Progress.Emit("sell_coins", paid);
@@ -385,6 +387,8 @@ namespace Dustline.Save
 
             foreach (GridInventory.Entry e in Storage.Entries)
                 data.stash.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated, wear = e.Wear });
+
+            data.cases = SaveCases();
 
             foreach (PlacedObject placed in Layout.Objects)
             {
@@ -536,6 +540,8 @@ namespace Dustline.Save
                     problems?.Add($"Storage is full, {leftover} of '{saved.itemId}' did not fit.");
             }
 
+            state.RestoreCases(data.cases, items, problems);
+
             state.Profile.Rename(data.playerName);
             state.Profile.AddXp(data.totalXp, silent: true);
 
@@ -609,7 +615,7 @@ namespace Dustline.Save
                     {
                         int left = state.Backpack.Add(stack);
                         if (left > 0)
-                            state.Storage.Add(new ItemStack(item, left, stack.Wear));
+                            state.StoreItem(new ItemStack(item, left, stack.Wear));
                     }
                 }
             }
@@ -648,10 +654,8 @@ namespace Dustline.Save
                 if (placed != null)
                     placed.Wear = stack.Wear;
                 else if (SafeBox.Add(stack) > 0)
-                    Storage.Add(stack);
+                    StoreItem(stack);
             }
         }
-
-        void RaiseChanged() => Changed?.Invoke();
     }
 }

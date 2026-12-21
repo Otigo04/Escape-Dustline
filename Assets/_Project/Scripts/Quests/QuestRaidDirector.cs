@@ -462,7 +462,7 @@ namespace Dustline.Quests
                     if (pickedUp.TryGetValue(id, out float at) && report.Seconds - at > spoilSeconds[id])
                     {
                         // too late: it went off on the way (masterplan 6.2, Q-QM-02-04)
-                        state?.Storage.Remove(stack.Item, stack.Count);
+                        state?.TakeOwned(stack.Item, stack.Count);
                         lines.Add($"{stack.Item.DisplayName} spoiled on the way. Faster next time.");
                         continue;
                     }

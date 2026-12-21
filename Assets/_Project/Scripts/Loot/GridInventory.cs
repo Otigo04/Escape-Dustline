@@ -43,6 +43,10 @@ namespace Dustline.Loot
         // Looks for room column by column instead of row by row: for grids that are swiped sideways.
         public bool FillColumns { get; set; }
 
+        // Which items may lie in here, null = everything (storage cases only take their kind of goods).
+        public Predicate<ItemDefinition> Filter { get; set; }
+        public bool Allows(ItemDefinition item) => item != null && (Filter == null || Filter(item));
+
         // Number of cells.
         public int Capacity => Width * Height;
 
@@ -94,7 +98,7 @@ namespace Dustline.Loot
 
         public bool Fits(ItemDefinition item, int x, int y, bool rotated, Entry ignore = null)
         {
-            if (item == null)
+            if (!Allows(item))
                 return false;
 
             return Free(x, y, rotated ? item.Height : item.Width, rotated ? item.Width : item.Height, ignore);
@@ -320,6 +324,8 @@ namespace Dustline.Loot
         {
             if (!Contains(entry) || entry.Hidden || target == null || cellX < 0 || cellY < 0 || cellX >= target.Width || cellY >= target.Height)
                 return false;
+            if (target != this && !target.Allows(entry.Item))
+                return false;
 
             Entry other = target.EntryAt(cellX, cellY);
             if (other != null && other.Hidden)
@@ -364,6 +370,8 @@ namespace Dustline.Loot
         bool Swap(Entry a, GridInventory target, Entry b)
         {
             // b goes to the place of a, a to the place of b
+            if (target != this && !Allows(b.Item))
+                return false;
             if (!Free(a.X, a.Y, b.Width, b.Height, a, target == this ? b : null))
                 return false;
             if (!target.Free(b.X, b.Y, a.Width, a.Height, b, target == this ? a : null))
@@ -462,7 +470,7 @@ namespace Dustline.Loot
 
         public GridInventory Clone()
         {
-            var copy = new GridInventory(Width, Height) { FillColumns = FillColumns };
+            var copy = new GridInventory(Width, Height) { FillColumns = FillColumns, Filter = Filter };
             foreach (Entry e in entries)
                 copy.entries.Add(new Entry { Item = e.Item, Count = e.Count, X = e.X, Y = e.Y, Rotated = e.Rotated, Hidden = e.Hidden, Wear = e.Wear });
             return copy;

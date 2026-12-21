@@ -828,7 +828,7 @@ namespace Dustline.UI
             {
                 if (items != null && items.TryGet(id, out ItemDefinition item) && materialLabels.TryGetValue(id, out Label label))
                 {
-                    string text = state.Storage.CountOf(item).ToString();
+                    string text = state.CountOwned(item).ToString();
                     if (label.text != text)
                     {
                         label.text = text;

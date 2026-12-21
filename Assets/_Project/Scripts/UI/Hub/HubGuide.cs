@@ -234,8 +234,8 @@ namespace Dustline.UI
 
         void TopUp(ItemCatalog items, string id, int wanted)
         {
-            if (items != null && items.TryGet(id, out ItemDefinition item) && state.Storage.CountOf(item) < wanted)
-                state.Storage.Add(item, wanted - state.Storage.CountOf(item));
+            if (items != null && items.TryGet(id, out ItemDefinition item) && state.CountOwned(item) < wanted)
+                state.StoreItem(item, wanted - state.CountOwned(item));
         }
 
         // ----- Arrows and instructions -----
