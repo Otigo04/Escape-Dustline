@@ -532,7 +532,7 @@ def compact(objects):
                 continue
             big = k == "Deco_Detail" and max(hi[i] - lo[i] for i in range(3)) > 1.6
             c = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
-            cell = (o.name,) if big else (0, 0) if k in ("Floor", "Deco_RoofDetail") else (math.floor(c[0] / CELL), math.floor(c[1] / CELL))
+            cell = (o.name,) if big else (0, 0) if k in ("Floor", "Deco_RoofDetail") and CELL < 2 else (math.floor(c[0] / CELL), math.floor(c[1] / CELL))
             groups.setdefault((top, k, cell), []).append((o, mat_))
         for (top, k, _), items in groups.items():
             bm = bmesh.new()

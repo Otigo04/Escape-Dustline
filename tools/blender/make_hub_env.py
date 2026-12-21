@@ -130,6 +130,9 @@ bpy.context.view_layer.update()
 print("hub env: tufts", placed, "| pines", count, "| objects", len(bpy.data.objects), "| grass tris", len(grass_me.polygons))
 
 if EXPORT_FBX:
+    # Superseded by tools/blender/camp (run.py, environment.py): this script would overwrite the new models and icons.
+    if not os.environ.get("DUSTLINE_OLD_CAMP"):
+        raise RuntimeError("The camp models are built by tools/blender/camp now. Set DUSTLINE_OLD_CAMP=1 to build the old ones anyway.")
     out = os.path.join(PROJ, "Assets", "_Project", "Art", "Models", "Environment")
     os.makedirs(out, exist_ok=True)
     for o in bpy.data.objects:

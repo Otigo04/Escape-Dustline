@@ -99,8 +99,7 @@ def ui_flag():
 
 UI_MAKERS = {"ui_coin": ui_coin, "ui_crystal": ui_crystal, "ui_hammer": ui_hammer, "ui_gear": ui_gear, "ui_gift": ui_gift,
              "ui_person": ui_person, "ui_crate": ui_crate, "ui_flag": ui_flag}
-for _k, _fn in DECOS.items():
-    UI_MAKERS["deco_" + _k] = _fn
+# The icons of the decorations (deco_*) come from tools/blender/camp/run.py --icons.
 
 
 def render_named(name, builder):

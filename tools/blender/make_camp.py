@@ -6,6 +6,10 @@ import os
 import bpy
 from mathutils import Vector
 
+# Superseded by tools/blender/camp (run.py, environment.py): this script would overwrite the new models and icons.
+if not os.environ.get("DUSTLINE_OLD_CAMP"):
+    raise RuntimeError("The camp models are built by tools/blender/camp now. Set DUSTLINE_OLD_CAMP=1 to build the old ones anyway.")
+
 _here = os.path.dirname(globals().get("__file__") or "")
 _cands = [os.path.join(_here, "..", ".."), os.environ.get("DUSTLINE_ROOT"),
           os.path.expanduser("~/Documents/GitHub/Escape-Dustline")]

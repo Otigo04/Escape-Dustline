@@ -154,6 +154,9 @@ def partition(root, x, D, gap_from, gap_to, material, accent):
 
 
 def finish(name, root, interact):
+    # Superseded by tools/blender/camp (run.py, environment.py): this script would overwrite the new models and icons.
+    if not os.environ.get("DUSTLINE_OLD_CAMP"):
+        raise RuntimeError("The camp models are built by tools/blender/camp now. Set DUSTLINE_OLD_CAMP=1 to build the old ones anyway.")
     empty("Interact", interact, root)
     path = os.path.join(OUT, name + ".fbx")
     lp.export_fbx(path, [root])
