@@ -492,6 +492,15 @@ namespace Dustline.EditorTools
             }
         }
 
+        // A slope up to a low top (the ends of a belt), climbing along yaw. Only the player uses it, the NavMesh goes around.
+        public static void Ramp(Vector3 middle, float yaw, float width, float length, float high)
+        {
+            var go = new GameObject("Belt Ramp");
+            go.transform.SetParent(solids, false);
+            go.transform.SetPositionAndRotation(middle, Quaternion.Euler(0f, yaw, 0f));
+            Convex(go, Wedge(-width * 0.5f, width * 0.5f, -length * 0.5f, length * 0.5f, 0f, high));
+        }
+
         static void Convex(GameObject go, Vector3[] corners)
         {
             // eight corners in the order of a box: bottom four, top four

@@ -103,7 +103,30 @@ namespace Dustline.EditorTools
             float height = Mathf.Max(0.3f, fit.Model.Seen.size.y);
             Matrix4x4 place = Matrix4x4.Translate(new Vector3(area.center.x, y, area.center.y));
             var boxes = fit.Placements(flip).SelectMany(m => fit.Model.Boxes.Select(b => place * m * b)).ToList();
-            bool fits = boxes.Count > 0 && !fit.Model.StandIn;
+            // what can be stepped on (belts, the slag channel) is only as solid as its deck
+            if (boxes.Count == 0 && fit.Model.Decks.Count > 0)
+            {
+                foreach (Matrix4x4 m in fit.Placements(flip))
+                    foreach (var (mesh, local) in fit.Model.Decks)
+                        StepOn(mesh, place * m * local);
+                if (piece == "Conveyor_Long")
+                    foreach (float end in new[] { -1f, 1f })
+                    {
+                        bool alongX = area.width > area.height;
+                        float to = Mathf.Max(area.width, area.height) * 0.5f + BeltRamp * 0.5f;
+                        var at = new Vector3(area.center.x + (alongX ? end * to : 0f), y, area.center.y + (alongX ? 0f : end * to));
+                        // somebody put a crate at the end of one belt
+                        if (Layout.Containers.Any(c => c.Floor == 0 && Vector2.Distance(c.At, new Vector2(at.x, at.z)) < 1.2f))
+                            continue;
+                        float yaw = (alongX ? 90f : 0f) + (end > 0f ? 180f : 0f), wide = Mathf.Min(area.width, area.height);
+                        IndustrialBuildingAssembler.Ramp(at, yaw, wide, BeltRamp, height);
+                        BeltPlate(at, yaw, wide, height);
+                    }
+                return;
+            }
+
+            // the box around a round piece would stick out at its corners
+            bool fits = boxes.Count > 0 && !fit.Model.StandIn && radius <= 0f;
             if (fits)
             {
                 Bounds all = IndustrialKit.BoundsOf(boxes.Select(b => (new Bounds(Vector3.zero, Vector3.one), b)));
@@ -125,11 +148,6 @@ namespace Dustline.EditorTools
             else
                 IndustrialBuildingAssembler.Solid(piece, new Vector3(area.center.x, y + height * 0.5f, area.center.y), new Vector3(area.width, height, area.height));
 
-            // the sloped ends of a conveyor can be walked on
-            if (piece.StartsWith("Conveyor"))
-                foreach (Matrix4x4 m in fit.Placements(flip))
-                    foreach (var (mesh, local) in fit.Model.Decks)
-                        Walkable(mesh, place * m * local);
             if (height > 1.9f)
                 IndustrialBuildingAssembler.NoGround(radius > 0f ? Grow(area, -radius * 0.3f, -radius * 0.3f) : area, y);
         }
@@ -140,10 +158,22 @@ namespace Dustline.EditorTools
             go.transform.rotation = Quaternion.LookRotation(box.GetColumn(2), box.GetColumn(1));
         }
 
-        static void Walkable(Mesh mesh, Matrix4x4 at)
+        const float BeltRamp = 1f;
+
+        // the sheet of steel over a ramp
+        static void BeltPlate(Vector3 at, float yaw, float wide, float high)
         {
-            var go = new GameObject("Deck_Belt");
-            go.transform.SetParent(IndustrialBuildingAssembler.Floors, false);
+            float slope = Mathf.Atan2(high, BeltRamp) * Mathf.Rad2Deg, along = Mathf.Sqrt(high * high + BeltRamp * BeltRamp);
+            Transform level = IndustrialBuildingAssembler.LevelAt(new Vector2(at.x, at.z), 0);
+            IndustrialChunkMerger.Add(level != null ? level : outside, "Chunk Belt Ramps", IndustrialChunkMerger.Quarter("Ind_Inside", at), false, false, IndustrialBuildingAssembler.Cube, 0,
+                IndustrialKit.Tint(IndustrialGround.Hex(0x3F464B)), Matrix4x4.TRS(at + Vector3.up * (high * 0.5f - 0.02f), Quaternion.Euler(-slope, yaw, 0f), new Vector3(wide, 0.04f, along)));
+        }
+
+        // The player can stand on it. No NavMesh: the baker climbs higher than the enemies can step.
+        static void StepOn(Mesh mesh, Matrix4x4 at)
+        {
+            var go = new GameObject("Belt Top");
+            go.transform.SetParent(IndustrialBuildingAssembler.Solids, false);
             go.transform.SetPositionAndRotation(at.GetColumn(3), at.rotation);
             go.transform.localScale = at.lossyScale;
             go.AddComponent<MeshCollider>().sharedMesh = mesh;
@@ -293,6 +323,36 @@ namespace Dustline.EditorTools
             }
         }
 
+        // Flat marks of the kit on top of the painted ones: oil and tire tracks on the roads, puddles and rust in the yards,
+        // mill scale around the foundry. 1 cm high, nobody notices the step.
+        public static void Decals()
+        {
+            var random = new System.Random(77);
+            float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            string Any(string kind) => "Decal_" + kind + "_" + "ABC"[random.Next(3)];
+            void Lay(string piece, float x, float z, float yaw)
+            {
+                Vector3 size = IndustrialKit.Load(piece) != null ? IndustrialKit.Load(piece).Foot.size : new Vector3(2f, 0f, 2f);
+                Show(piece, size.x, size.z, new Vector3(x, 0f, z), yaw, 0, null, 1f, $"Ground Decals {Mathf.FloorToInt(x / 32f)} {Mathf.FloorToInt(z / 32f)}");
+            }
+
+            foreach (Layout.Road road in Layout.Roads)
+                for (float d = road.From + Next(4f, 12f); d < road.To - 4f; d += Next(9f, 20f))
+                {
+                    float side = Next(-2.6f, 2.6f), x = road.AlongX ? d : road.At + side, z = road.AlongX ? road.At + side : d;
+                    if (Mathf.Abs(d) < Layout.Inner - 3f)
+                        Lay(Any(random.Next(3) == 0 ? "Oil" : random.Next(2) == 0 ? "Puddle" : "Tracks"), x, z, road.AlongX ? Next(-8f, 8f) : 90f + Next(-8f, 8f));
+                }
+            for (int i = 0; i < 260; i++)
+            {
+                var at = new Vector2(Next(-Layout.Inner + 3f, Layout.Inner - 3f), Next(-Layout.Inner + 3f, Layout.Inner - 3f));
+                if (!IsFree(at, 1.6f, 0) || Layout.Buildings.Any(b => Grow(b.Footprint, 1.8f, 1.8f).Contains(at)))
+                    continue;
+                bool foundry = at.x > 14f && at.y > 4f;
+                Lay(Any(foundry ? (i % 3 == 0 ? "Rust" : "Scale") : i % 3 == 0 ? "Rust" : i % 3 == 1 ? "Puddle" : "Oil"), at.x, at.y, Next(0f, 360f));
+            }
+        }
+
         // ----- the edge of the map -----
 
         public static void Boundary()
@@ -362,9 +422,9 @@ namespace Dustline.EditorTools
             Mover("Press_Plate", 6.6f, 2.3f, 0.6f, new Vector3(-93.5f, 3f, 93.25f), 0f);
             Mover("Magnet_Hook", 1.6f, 1.6f, 3f, new Vector3(-60f, 3.5f, 81f), 0f);
             // out of sight behind the tunnel until the train is due
-            Mover("Train_Loco", 12f, 3f, 3.8f, new Vector3(98f, 0f, -122f), 90f);
-            Mover("Train_Wagon_Open", 12f, 3f, 3.4f, new Vector3(103f, 0f, -122f), 90f);
-            Mover("Train_Wagon_Open", 12f, 3f, 3.4f, new Vector3(108f, 0f, -122f), 90f);
+            Mover("Train_Loco", 12f, 3f, 3.8f, new Vector3(98f, 0f, -122f), 270f);
+            Mover("Train_Wagon_Open", 12f, 3f, 3.4f, new Vector3(103f, 0f, -122f), 270f);
+            Mover("Train_Wagon_Open", 12f, 3f, 3.4f, new Vector3(108f, 0f, -122f), 270f);
             foreach (float z in new[] { -58f, 0f })
             {
                 Mover("Crossing_Barrier", 4.6f, 0.5f, 1.2f, new Vector3(95.4f, 0f, z - 2.3f), 90f);
