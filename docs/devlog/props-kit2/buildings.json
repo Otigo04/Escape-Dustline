@@ -1,0 +1,1077 @@
+{
+ "family": "buildings",
+ "ok": true,
+ "count": 13,
+ "failed": [],
+ "props": [
+  {
+   "name": "GasStation",
+   "budget": 3000,
+   "tris_new": 2916,
+   "size_new": [
+    14.48,
+    5.3,
+    10.73
+   ],
+   "centre_new": [
+    0.04,
+    -0.385
+   ],
+   "ground_new": -0.005,
+   "tris_old": 384,
+   "size_old": [
+    14.45,
+    5.3,
+    10.05
+   ],
+   "centre_old": [
+    0.025,
+    -0.075
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Back",
+     "COL_Counter",
+     "COL_Front",
+     "COL_Left",
+     "COL_Pillar",
+     "COL_Pump",
+     "COL_Right",
+     "COL_Shelf",
+     "COL_SignPost",
+     "Deco_Roof",
+     "Deco_Roof_Canopy",
+     "Deco_Roof_CanopyLight",
+     "Deco_Roof_Parapet",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "new": [
+     "COL_Back",
+     "COL_Counter",
+     "COL_Front",
+     "COL_Left",
+     "COL_Pillar",
+     "COL_Pump",
+     "COL_Right",
+     "COL_Shelf",
+     "COL_SignPost",
+     "Deco_Roof",
+     "Deco_Roof_Canopy",
+     "Deco_Roof_CanopyLamp",
+     "Deco_Roof_CanopyLight",
+     "Deco_Roof_CanopyRust",
+     "Deco_Roof_CanopyStripe",
+     "Deco_Roof_Coping",
+     "Deco_Roof_Parapet",
+     "Deco_Roof_Patch",
+     "Deco_Roof_Unit",
+     "Deco_Roof_UnitDuct",
+     "Deco_Roof_UnitFan",
+     "Deco_Roof_Vent",
+     "Deco_Roof_VentCap",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Roof_CanopyLamp",
+     "Deco_Roof_CanopyRust",
+     "Deco_Roof_CanopyStripe",
+     "Deco_Roof_Coping",
+     "Deco_Roof_Patch",
+     "Deco_Roof_Unit",
+     "Deco_Roof_UnitDuct",
+     "Deco_Roof_UnitFan",
+     "Deco_Roof_Vent",
+     "Deco_Roof_VentCap"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "gas_station"
+  },
+  {
+   "name": "BusShelter",
+   "budget": 3000,
+   "tris_new": 1008,
+   "size_new": [
+    6.4,
+    2.628,
+    3.03
+   ],
+   "centre_new": [
+    0.1,
+    -0.085
+   ],
+   "ground_new": 0.0,
+   "tris_old": 120,
+   "size_old": [
+    6.35,
+    2.525,
+    3.0
+   ],
+   "centre_old": [
+    0.175,
+    -0.1
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Shelter",
+     "Deco_Roof"
+    ],
+    "new": [
+     "COL_Shelter",
+     "Deco_Roof",
+     "Deco_Roof_Fascia",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Rust"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Roof_Fascia",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Rust"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "bus_shelter"
+  },
+  {
+   "name": "Barn",
+   "budget": 3000,
+   "tris_new": 2664,
+   "size_new": [
+    13.57,
+    8.085,
+    9.24
+   ],
+   "centre_new": [
+    0.215,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": 248,
+   "size_old": [
+    13.0,
+    7.2,
+    9.0
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Back",
+     "COL_Front",
+     "COL_Hay",
+     "COL_Left",
+     "COL_Right",
+     "Deco_Roof",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "new": [
+     "COL_Back",
+     "COL_Front",
+     "COL_Hay",
+     "COL_Left",
+     "COL_Right",
+     "Deco_Gable",
+     "Deco_Gable_Hoist",
+     "Deco_Gable_HoistRope",
+     "Deco_Gable_LoftDoor",
+     "Deco_Gable_LoftTrim",
+     "Deco_Gable_Vent",
+     "Deco_Roof",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_Cupola",
+     "Deco_Roof_CupolaCap",
+     "Deco_Roof_CupolaLouvre",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Patch",
+     "Deco_Roof_Rib",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Rust",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Gable",
+     "Deco_Gable_Hoist",
+     "Deco_Gable_HoistRope",
+     "Deco_Gable_LoftDoor",
+     "Deco_Gable_LoftTrim",
+     "Deco_Gable_Vent",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_Cupola",
+     "Deco_Roof_CupolaCap",
+     "Deco_Roof_CupolaLouvre",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Patch",
+     "Deco_Roof_Rib",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Rust"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "barn"
+  },
+  {
+   "name": "Church",
+   "budget": 4000,
+   "tris_new": 3806,
+   "size_new": [
+    14.972,
+    16.875,
+    11.53
+   ],
+   "centre_new": [
+    -0.016,
+    0.135
+   ],
+   "ground_new": 0.0,
+   "tris_old": 398,
+   "size_old": [
+    14.8,
+    16.0,
+    10.9
+   ],
+   "centre_old": [
+    -0.0,
+    0.05
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Altar",
+     "COL_Back",
+     "COL_Front",
+     "COL_Left",
+     "COL_Pew",
+     "COL_Right",
+     "COL_Tower",
+     "Deco_Roof",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "new": [
+     "COL_Altar",
+     "COL_Back",
+     "COL_Front",
+     "COL_Left",
+     "COL_Pew",
+     "COL_Right",
+     "COL_Tower",
+     "Deco_Gable",
+     "Deco_Gable_Rose",
+     "Deco_Gable_RoseBar",
+     "Deco_Gable_RoseGlass",
+     "Deco_Roof",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Hole",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Tiles",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Gable",
+     "Deco_Gable_Rose",
+     "Deco_Gable_RoseBar",
+     "Deco_Gable_RoseGlass",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Hole",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Tiles"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "church"
+  },
+  {
+   "name": "Pub",
+   "budget": 3000,
+   "tris_new": 2964,
+   "size_new": [
+    11.04,
+    6.062,
+    9.77
+   ],
+   "centre_new": [
+    -0.0,
+    0.315
+   ],
+   "ground_new": -0.0,
+   "tris_old": 604,
+   "size_old": [
+    10.9,
+    5.8,
+    9.65
+   ],
+   "centre_old": [
+    -0.0,
+    0.375
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Back",
+     "COL_Counter",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_Table",
+     "Chimney",
+     "Deco_Roof",
+     "Deco_Roof_Chimney",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "new": [
+     "COL_Back",
+     "COL_Counter",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_Table",
+     "Chimney",
+     "Deco_Gable",
+     "Deco_Roof",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_Chimney",
+     "Deco_Roof_ChimneyCap",
+     "Deco_Roof_ChimneySoot",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Hole",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Tiles",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Gable",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_ChimneyCap",
+     "Deco_Roof_ChimneySoot",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Hole",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Tiles"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "pub"
+  },
+  {
+   "name": "Bakery",
+   "budget": 3000,
+   "tris_new": 2740,
+   "size_new": [
+    9.04,
+    5.663,
+    8.79
+   ],
+   "centre_new": [
+    -0.0,
+    0.325
+   ],
+   "ground_new": 0.0,
+   "tris_old": 356,
+   "size_old": [
+    8.9,
+    5.4,
+    8.6
+   ],
+   "centre_old": [
+    -0.0,
+    0.35
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Back",
+     "COL_Counter",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_Shelf",
+     "Chimney",
+     "Deco_Roof",
+     "Deco_Roof_Chimney",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "new": [
+     "COL_Back",
+     "COL_Counter",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_Shelf",
+     "Chimney",
+     "Deco_Gable",
+     "Deco_Roof",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_Chimney",
+     "Deco_Roof_ChimneyCap",
+     "Deco_Roof_ChimneySoot",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Tiles",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Gable",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_ChimneyCap",
+     "Deco_Roof_ChimneySoot",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Tiles"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "bakery"
+  },
+  {
+   "name": "Pavilion",
+   "budget": 3000,
+   "tris_new": 2352,
+   "size_new": [
+    6.384,
+    5.32,
+    6.692
+   ],
+   "centre_new": [
+    -0.0,
+    0.154
+   ],
+   "ground_new": 0.0,
+   "tris_old": 150,
+   "size_old": [
+    6.8,
+    4.7,
+    6.8
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Pavilion",
+     "Deco_Roof",
+     "Floor"
+    ],
+    "new": [
+     "COL_Pavilion",
+     "Deco_Roof",
+     "Deco_Roof_Fascia",
+     "Deco_Roof_Finial",
+     "Deco_Roof_FinialTip",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Rib",
+     "Floor"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Roof_Fascia",
+     "Deco_Roof_Finial",
+     "Deco_Roof_FinialTip",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Rib"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "pavilion"
+  },
+  {
+   "name": "Supermarket",
+   "budget": 4000,
+   "tris_new": 3688,
+   "size_new": [
+    29.4,
+    6.21,
+    15.25
+   ],
+   "centre_new": [
+    -0.45,
+    0.375
+   ],
+   "ground_new": 0.0,
+   "tris_old": 552,
+   "size_old": [
+    28.2,
+    5.75,
+    14.6
+   ],
+   "centre_old": [
+    -0.0,
+    0.2
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Back",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_Shelf",
+     "Deco_Roof",
+     "Deco_Roof_Parapet",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "new": [
+     "COL_Back",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_Shelf",
+     "Deco_Roof",
+     "Deco_Roof_Coping",
+     "Deco_Roof_Parapet",
+     "Deco_Roof_Patch",
+     "Deco_Roof_Puddle",
+     "Deco_Roof_Skylight",
+     "Deco_Roof_SkylightGlass",
+     "Deco_Roof_Unit",
+     "Deco_Roof_UnitDuct",
+     "Deco_Roof_UnitFan",
+     "Deco_Roof_Vent",
+     "Deco_Roof_VentCap",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Roof_Coping",
+     "Deco_Roof_Patch",
+     "Deco_Roof_Puddle",
+     "Deco_Roof_Skylight",
+     "Deco_Roof_SkylightGlass",
+     "Deco_Roof_Unit",
+     "Deco_Roof_UnitDuct",
+     "Deco_Roof_UnitFan",
+     "Deco_Roof_Vent",
+     "Deco_Roof_VentCap"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "supermarket"
+  },
+  {
+   "name": "School",
+   "budget": 4000,
+   "tris_new": 3964,
+   "size_new": [
+    22.38,
+    7.11,
+    10.36
+   ],
+   "centre_new": [
+    -0.0,
+    0.32
+   ],
+   "ground_new": -0.0,
+   "tris_old": 1020,
+   "size_old": [
+    22.2,
+    6.7,
+    9.6
+   ],
+   "centre_old": [
+    -0.0,
+    0.2
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Back",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_TeacherDesk",
+     "Deco_Roof",
+     "Deco_Roof_Parapet",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "new": [
+     "COL_Back",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_TeacherDesk",
+     "Deco_Roof",
+     "Deco_Roof_Coping",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Parapet",
+     "Deco_Roof_Patch",
+     "Deco_Roof_Puddle",
+     "Deco_Roof_Skylight",
+     "Deco_Roof_SkylightGlass",
+     "Deco_Roof_Unit",
+     "Deco_Roof_UnitDuct",
+     "Deco_Roof_UnitFan",
+     "Deco_Roof_Vent",
+     "Deco_Roof_VentCap",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Roof_Coping",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Patch",
+     "Deco_Roof_Puddle",
+     "Deco_Roof_Skylight",
+     "Deco_Roof_SkylightGlass",
+     "Deco_Roof_Unit",
+     "Deco_Roof_UnitDuct",
+     "Deco_Roof_UnitFan",
+     "Deco_Roof_Vent",
+     "Deco_Roof_VentCap"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "school"
+  },
+  {
+   "name": "Gym",
+   "budget": 3000,
+   "tris_new": 2936,
+   "size_new": [
+    15.27,
+    8.825,
+    10.72
+   ],
+   "centre_new": [
+    0.265,
+    0.44
+   ],
+   "ground_new": 0.0,
+   "tris_old": 356,
+   "size_old": [
+    14.6,
+    8.4,
+    9.8
+   ],
+   "centre_old": [
+    -0.0,
+    0.1
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Back",
+     "COL_Bench",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_VaultBox",
+     "Deco_Roof",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "new": [
+     "COL_Back",
+     "COL_Bench",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_VaultBox",
+     "Deco_Gable",
+     "Deco_Roof",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Rib",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_RidgeVent",
+     "Deco_Roof_Rust",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Gable",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Rib",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_RidgeVent",
+     "Deco_Roof_Rust"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "gym"
+  },
+  {
+   "name": "Villa",
+   "budget": 3000,
+   "tris_new": 2604,
+   "size_new": [
+    10.34,
+    5.668,
+    10.262
+   ],
+   "centre_new": [
+    -0.0,
+    0.411
+   ],
+   "ground_new": 0.0,
+   "tris_old": 524,
+   "size_old": [
+    10.2,
+    5.4,
+    10.1
+   ],
+   "centre_old": [
+    -0.0,
+    0.45
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Back",
+     "COL_Bed",
+     "COL_Fireplace",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_Sofa",
+     "COL_Table",
+     "Chimney",
+     "Deco_Roof",
+     "Deco_Roof_Chimney",
+     "Deco_Roof_Porch",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "new": [
+     "COL_Back",
+     "COL_Bed",
+     "COL_Fireplace",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_Sofa",
+     "COL_Table",
+     "Chimney",
+     "Deco_Gable",
+     "Deco_Roof",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_Chimney",
+     "Deco_Roof_ChimneyCap",
+     "Deco_Roof_ChimneySoot",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Porch",
+     "Deco_Roof_PorchBaluster",
+     "Deco_Roof_PorchRail",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Tiles",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Gable",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_ChimneyCap",
+     "Deco_Roof_ChimneySoot",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Moss",
+     "Deco_Roof_PorchBaluster",
+     "Deco_Roof_PorchRail",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Tiles"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "villa"
+  },
+  {
+   "name": "VillaLarge",
+   "budget": 3000,
+   "tris_new": 2892,
+   "size_new": [
+    15.34,
+    5.672,
+    12.262
+   ],
+   "centre_new": [
+    -0.0,
+    0.411
+   ],
+   "ground_new": 0.0,
+   "tris_old": 572,
+   "size_old": [
+    15.2,
+    5.4,
+    12.1
+   ],
+   "centre_old": [
+    -0.0,
+    0.45
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Back",
+     "COL_Barricade",
+     "COL_Bed",
+     "COL_Fireplace",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_Safe",
+     "COL_Sofa",
+     "COL_Table",
+     "Chimney",
+     "Deco_Roof",
+     "Deco_Roof_Chimney",
+     "Deco_Roof_Porch",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "new": [
+     "COL_Back",
+     "COL_Barricade",
+     "COL_Bed",
+     "COL_Fireplace",
+     "COL_Front",
+     "COL_Left",
+     "COL_Right",
+     "COL_Safe",
+     "COL_Sofa",
+     "COL_Table",
+     "Chimney",
+     "Deco_Gable",
+     "Deco_Roof",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_Chimney",
+     "Deco_Roof_ChimneyCap",
+     "Deco_Roof_ChimneySoot",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Porch",
+     "Deco_Roof_PorchBaluster",
+     "Deco_Roof_PorchRail",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Tiles",
+     "Door",
+     "Floor",
+     "Wall_Back",
+     "Wall_Front",
+     "Wall_Left",
+     "Wall_Right"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Gable",
+     "Deco_Roof_Back",
+     "Deco_Roof_Barge",
+     "Deco_Roof_ChimneyCap",
+     "Deco_Roof_ChimneySoot",
+     "Deco_Roof_Gutter",
+     "Deco_Roof_Moss",
+     "Deco_Roof_PorchBaluster",
+     "Deco_Roof_PorchRail",
+     "Deco_Roof_Ridge",
+     "Deco_Roof_Tiles"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "villa"
+  },
+  {
+   "name": "WaterTower",
+   "budget": 3000,
+   "tris_new": 2042,
+   "size_new": [
+    6.24,
+    14.975,
+    6.24
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": 272,
+   "size_old": [
+    5.85,
+    14.4,
+    6.0
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Legs",
+     "Deco_Roof"
+    ],
+    "new": [
+     "COL_Legs",
+     "Deco_Roof",
+     "Deco_Roof_Finial",
+     "Deco_Roof_FinialTip",
+     "Deco_Roof_Hatch",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Rim"
+    ],
+    "missing": [],
+    "added": [
+     "Deco_Roof_Finial",
+     "Deco_Roof_FinialTip",
+     "Deco_Roof_Hatch",
+     "Deco_Roof_Moss",
+     "Deco_Roof_Rim"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "water_tower"
+  }
+ ]
+}
