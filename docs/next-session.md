@@ -5,6 +5,15 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## Stand 21.12., Mac: HUD nach dem Handytest (Hinweise, Munition, Treffer, Kill-Serie)
+
+- **Hinweise antippen (Orhan: „Figur läuft nach oben“):** Ursache: die Stick-Zone im Camp (900 x 700 unten links, `.joystick-zone`) wurde *nach* der Ziel-Pille ins HUD gelegt und reicht bis zu ihr hoch → sie bekam den Tipp zuerst, der feste Stick las ihn als „hoch“. Jetzt liegt der Stick als Erstes im HUD (`HubScreen.BuildHud`), alles darüber nimmt seine Touches selbst. Mara-Banner im Camp (`GuideBanner.Solid`) schluckt Tipps immer; mit Aktion Pfeil + Drück-Effekt: „Open the Shop…“ öffnet den Shop, „Tap Open Storage“ benutzt den Ort, „Tap Done“ verlässt den Baumodus; „Walk to …“ hat keinen Pfeil (kein Fenster). Camp-Toasts verschwinden beim Antippen (über offenen Fenstern durchlässig). Raid: Quest-Tracker mit Pfeil, Tipp klappt alle Ziele mit Zählern auf, nochmal Tipp zu; feuert nicht die Waffe. Raid-Tutorial-Banner bleibt durchlässig (Sticks darunter).
+- **Munition:** kleine Anzeige „12 /18“ mit dünnem Magazinbalken links neben dem Reload-Knopf (kein Touch-Ziel mehr, Reload-Knopf daneben). „RELOAD“ gelb, „NO AMMO“ rot, Zahl rot ab einem Viertel Magazin. Waffenname und Patronen-Pips weg.
+- **Treffer:** roter Rand nur an den Bildschirmkanten (Textur `RaidHud.EdgeTexture`, Mitte frei), Stärke nach Schaden (30 % bei Streifschuss, voll ab 25 % der HP), 0,35 s in Echtzeit (Hit-Stop hält ihn nicht mehr fest).
+- **Kill-Serie:** 38 statt 84 px, oben Mitte zwischen Boss-Leiste und Toast-Zeile, 1,1 statt 1,8 s. FX-Canvas skaliert jetzt wie das UI-Toolkit-HUD.
+- Geprüft im Play Mode (2400x1080, 2340x1080, Spielstand zurückgelegt): Tipp auf Pille → Skill-Baum, Stick bleibt 0 (Gegenprobe daneben: Stick 0,84 hoch); Banner → Storage; Toast weg; Tracker auf/zu, `IsOnHud` true. EditMode 700/700 (`HudPolishTests` neu). **Nicht am Handy geprüft.**
+- **Annahme:** Im Raid öffnet der Tracker kein Tagebuch (dort ginge Annehmen/Abgeben/Skill-Baum mitten im Raid), sondern klappt auf.
+
 ## Stand 21.12., Mac: Mara ansprechbar, Trampelpfade im Camp
 
 - **Mara (Orhan: „kann nicht mit Mara reden, sie steht neben dem Camp Elder“):** Mara *ist* der Camp Elder. Die Interaktion hing aber am Zelt (Türpunkt 2,5 m neben Mara), Knopf hieß „Camp Elder“. Neben Mara (z. B. rechts von ihr) war man außerhalb der 3,1 m → kein Knopf; sonst stand dort „Camp Elder“, als wäre das jemand anderes. Jetzt: Wer an einer festen Struktur steht, trägt die Interaktion selbst (`HubController.Spawn`), das Zelt ist nur noch „Home Tent“. Knopf „Mara · Talk“, Hinweise „Walk to Mara“ (`HubPlaceInfo.Named`). Die Auswahl bevorzugt, wohin der Spieler schaut, und bleibt beim aktuellen Ziel, bis ein anderes klar besser ist (`HubInteractable.Score`, kein Flackern zwischen Mara und einem Stand daneben).
