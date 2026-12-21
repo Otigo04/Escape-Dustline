@@ -20,10 +20,13 @@ namespace Dustline.Hub
             public float PlazaRadius = 2.3f;
             public float Noise = 0.2f;
             public float NoiseScale = 0.7f;
+            // Small bites on top of the wide wander, so the edge looks trodden and not drawn.
+            public float FineNoise = 0.1f;
+            public float FineNoiseScale = 2.6f;
             public float Height = 0.02f;
             public float ChunkSize = 16f;
-            // Texture coordinates: one repeat of the ground texture covers this many meters (the plot uses 8).
-            public float UvTile = 8f;
+            // Texture coordinates: one repeat of the ground texture covers this many meters (tools/textures/ground.py).
+            public float UvTile = 12f;
         }
 
         public class Input
@@ -168,7 +171,8 @@ namespace Dustline.Hub
                     int idx = i + k * field.Nx;
                     float v = field.Values[idx];
                     if (v > -0.5f)
-                        v += (Mathf.PerlinNoise(x * settings.NoiseScale + 17.3f, z * settings.NoiseScale + 4.1f) - 0.5f) * 2f * settings.Noise;
+                        v += (Mathf.PerlinNoise(x * settings.NoiseScale + 17.3f, z * settings.NoiseScale + 4.1f) - 0.5f) * 2f * settings.Noise
+                            + (Mathf.PerlinNoise(x * settings.FineNoiseScale + 3.7f, z * settings.FineNoiseScale + 41.9f) - 0.5f) * 2f * settings.FineNoise;
                     foreach (RectInt r in input.Footprints)
                         if (x > r.xMin + 0.01f && x < r.xMax - 0.01f && z > r.yMin + 0.01f && z < r.yMax - 0.01f)
                         {
@@ -182,6 +186,20 @@ namespace Dustline.Hub
                 }
 
             return field;
+        }
+
+        // The same shape, wider by some meters: the worn rim around a path.
+        public static Field Widen(Field field, float by)
+        {
+            var wide = new Field { Nx = field.Nx, Nz = field.Nz, Step = field.Step, Values = new float[field.Values.Length] };
+            for (int k = 0; k < field.Nz; k++)
+                for (int i = 0; i < field.Nx; i++)
+                {
+                    int idx = i + k * field.Nx;
+                    bool border = i == 0 || k == 0 || i == field.Nx - 1 || k == field.Nz - 1;
+                    wide.Values[idx] = border ? field.Values[idx] : field.Values[idx] + by;
+                }
+            return wide;
         }
 
         static void StampSegment(Field field, Vector2 a, Vector2 b, float halfWidth, float reach)

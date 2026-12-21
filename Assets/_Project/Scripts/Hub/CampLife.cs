@@ -6,13 +6,13 @@ using UnityEngine;
 
 namespace Dustline.Hub
 {
-    // What makes the camp feel lived in: a camp fire with smoke and flickering light, dust in the air, tufts of dry grass
-    // and pebbles on the empty ground, and people who move in and wander about as the camp grows.
+    // What makes the camp feel lived in: the places nobody has to build (CampDressing), a camp fire with smoke and
+    // flickering light, dust in the air, tufts of grass and stones on the empty ground, and people who move in and wander about as the camp grows.
     public class CampLife : MonoBehaviour
     {
         const int MaxSettlers = 6;
         const float SettlerSpeed = 1.3f;
-        const int Tufts = 170;
+        const int Tufts = 260;
 
         class Settler
         {
@@ -22,19 +22,28 @@ namespace Dustline.Hub
             public float WaitUntil;
         }
 
+        // Where the fire effects are modelled; the whole group moves to the fire that burns.
         static readonly Vector3 FireSpot = new Vector3(22f, 0f, 17f);
+        // The fire place of the camp dressing, and where people gather at it.
+        static readonly Vector3 DressingFire = new Vector3(20.5f, 0f, 10.5f);
+        static readonly Vector3 GatherSpot = new Vector3(20.4f, 0f, 12.8f);
+        // In front of the home tent, where nothing can be built.
+        static readonly Vector3 SafeSpot = new Vector3(20f, 0f, 16f);
 
         BaseLayout layout;
         GameObject model;
         CosmeticCatalog cosmetics;
-        Material particleMaterial, grassMaterial, stoneMaterial, pathMaterial;
+        Material particleMaterial, grassMaterial, stoneMaterial, pathMaterial, pathEdgeMaterial;
         Light fireLight;
         readonly List<Settler> settlers = new List<Settler>();
         CampClutter clutter;
         CampPathView paths;
+        CampDressing dressing;
 
         // The trodden paths between the buildings (null without the clutter material).
         public CampPathView Paths => paths;
+        // The camp's own places (null without the model).
+        public CampDressing Dressing => dressing;
         System.Random random = new System.Random(11);
 
         public void Init(BaseLayout baseLayout, GameObject characterModel, CosmeticCatalog catalog)
@@ -49,10 +58,11 @@ namespace Dustline.Hub
                 particleMaterial = new Material(particle);
             if (lit != null)
             {
-                grassMaterial = new Material(lit) { color = new Color(0.55f, 0.56f, 0.24f) };
-                stoneMaterial = new Material(lit) { color = new Color(0.52f, 0.47f, 0.41f) };
+                grassMaterial = new Material(lit) { color = new Color(0.38f, 0.45f, 0.19f) };
+                stoneMaterial = new Material(lit) { color = new Color(0.55f, 0.52f, 0.46f) };
             }
 
+            BuildDressing();
             if (lit != null)
                 BuildPaths(lit);
             if (particleMaterial != null)
@@ -69,8 +79,12 @@ namespace Dustline.Hub
             if (layout != null)
                 layout.Changed -= Refresh;
             clutter?.Destroy();
+            if (clutterMeshes != null)
+                foreach (Mesh mesh in clutterMeshes)
+                    Destroy(mesh);
             paths?.Destroy();
             Destroy(pathMaterial);
+            Destroy(pathEdgeMaterial);
             Destroy(particleMaterial);
             Destroy(grassMaterial);
             Destroy(stoneMaterial);
@@ -95,29 +109,44 @@ namespace Dustline.Hub
             foreach (PlacedObject placed in layout.Objects)
                 occupied.Add(layout.GetBounds(placed));
 
+            // the camp's own things make room for what is built, the paths lead around the rest
+            if (dressing != null)
+            {
+                var taken = new List<Rect>();
+                foreach (PlacedObject placed in layout.Objects)
+                    taken.Add(CampDressing.KeepClear(layout.GetBounds(placed), placed.rotation, HubPlaceInfo.ForBuilding(placed.definitionId) != HubPlace.None || placed.definitionId == "tent"));
+                dressing.Apply(taken);
+                occupied.AddRange(dressing.Blocked);
+            }
+
             // paths first: grass does not grow where people walk
-            paths?.Apply(layout);
+            paths?.Apply(layout, dressing?.Blocked);
             CampPathShape.Field field = paths?.Field;
             clutter?.Apply(occupied, field == null ? null : p => field.Sample(p.x, p.z) > -0.2f);
 
-            // nobody stays walled in: whoever stands where something was built moves to the fire
+            // nobody stays walled in: whoever stands where something was built moves in front of the tent
             foreach (Settler s in settlers)
                 foreach (RectInt rect in occupied)
                     if (rect.Contains(new Vector2Int((int)s.Root.position.x, (int)s.Root.position.z)))
-                        s.Root.position = s.Target = FireSpot + new Vector3(-2f, 0f, -1f);
+                        s.Root.position = s.Target = SafeSpot;
 
-            // the fire only burns once the player has put up a camp fire
+            // the fire burns at the player's own camp fire, without one at the fire place of the camp
             PlacedObject campfire = null;
             foreach (PlacedObject placed in layout.Objects)
                 if (placed.definitionId == "campfire")
                     campfire = placed;
             if (fireRoot != null)
             {
-                fireRoot.gameObject.SetActive(campfire != null);
+                bool place = FirePlaceStands();
+                fireRoot.gameObject.SetActive(campfire != null || place);
                 if (campfire != null)
                 {
                     Vector2 center = layout.GetBounds(campfire).center;
                     fireRoot.position = new Vector3(center.x, 0f, center.y) - FireSpot;
+                }
+                else if (place)
+                {
+                    fireRoot.position = DressingFire - FireSpot;
                 }
             }
 
@@ -126,17 +155,44 @@ namespace Dustline.Hub
                 AddSettler();
         }
 
+        // ----- The camp's own places -----
+
+        void BuildDressing()
+        {
+            var prefab = Resources.Load<GameObject>(CampDressing.Resource);
+            if (prefab == null)
+                return;
+
+            var parent = new GameObject("Camp Dressing").transform;
+            parent.SetParent(transform, false);
+            dressing = new CampDressing(parent, prefab);
+        }
+
+        // Is the fire place of the dressing still there, or was something built on it?
+        bool FirePlaceStands()
+        {
+            if (dressing != null)
+                foreach (CampDressing.Piece piece in dressing.Pieces)
+                    if (piece.Visible && piece.Area.Contains(new Vector2(DressingFire.x, DressingFire.z)) && piece.Solid)
+                        return true;
+            return false;
+        }
+
         // ----- Paths -----
 
-        // Flat, pale trodden earth (no texture): reads as a path against the darker, grainy ground, like the flat-shaded
-        // models around it.
+        // Painted trodden earth, a shade lighter than the ground of the camp, with a darker worn rim. Without the painted
+        // materials a flat pale color.
         void BuildPaths(Material lit)
         {
-            pathMaterial = new Material(lit) { name = "Camp Paths", color = new Color(0.74f, 0.6f, 0.45f), mainTexture = null };
+            var painted = Resources.Load<Material>("Camp/CampPath");
+            var rim = Resources.Load<Material>("Camp/CampPathEdge");
+            pathMaterial = painted != null ? new Material(painted) : new Material(lit) { name = "Camp Paths", color = new Color(0.74f, 0.6f, 0.45f), mainTexture = null };
+            if (rim != null)
+                pathEdgeMaterial = new Material(rim);
 
             var parent = new GameObject("Paths").transform;
             parent.SetParent(transform, false);
-            paths = new CampPathView(parent, pathMaterial);
+            paths = new CampPathView(parent, pathMaterial, pathEdgeMaterial);
         }
 
         // ----- Fire and air -----
@@ -169,12 +225,13 @@ namespace Dustline.Hub
 
         // ----- Ground clutter -----
 
+        Mesh[] clutterMeshes;
+
         void BuildClutter()
         {
             Mesh tuft = TuftMesh();
-            GameObject probe = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Mesh pebble = probe.GetComponent<MeshFilter>().sharedMesh;
-            Destroy(probe);
+            Mesh pebble = StoneMesh();
+            clutterMeshes = new[] { tuft, pebble };
 
             var parent = new GameObject("Clutter").transform;
             parent.SetParent(transform, false);
@@ -187,17 +244,23 @@ namespace Dustline.Hub
         {
             var points = new List<Vector3>();
             var triangles = new List<int>();
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 9; i++)
             {
-                float a = i * 1.047f;
+                // golden angle: no two blades in line; the outer ones hang over, the inner ones stand
+                float a = i * 2.4f, out_ = 0.03f + 0.012f * i;
                 var side = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                Vector3 foot = side * 0.12f;
-                var across = new Vector3(-side.z, 0f, side.x) * 0.05f;
+                Vector3 foot = side * out_;
+                var across = new Vector3(-side.z, 0f, side.x) * 0.028f;
+                float height = 0.36f - 0.02f * i + 0.05f * (i % 3);
+                Vector3 bend = foot + side * (0.03f + out_ * 0.6f) + Vector3.up * height * 0.62f;
                 int n = points.Count;
                 points.Add(foot - across);
                 points.Add(foot + across);
-                points.Add(foot + side * 0.14f + Vector3.up * (0.28f + 0.1f * (i % 3)));
-                triangles.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 1 });
+                points.Add(bend - across * 0.7f);
+                points.Add(bend + across * 0.7f);
+                points.Add(foot + side * (0.08f + out_ * 1.6f) + Vector3.up * height);
+                foreach (int[] t in new[] { new[] { 0, 1, 3 }, new[] { 0, 3, 2 }, new[] { 2, 3, 4 } })
+                    triangles.AddRange(new[] { n + t[0], n + t[1], n + t[2], n + t[0], n + t[2], n + t[1] });
             }
 
             var mesh = new Mesh();
@@ -208,6 +271,52 @@ namespace Dustline.Hub
             for (int i = 0; i < up.Length; i++)
                 up[i] = Vector3.up;
             mesh.normals = up;
+            return mesh;
+        }
+
+        // A rough stone with flat faces, about 1 m wide (scaled down by the scatter).
+        static Mesh StoneMesh()
+        {
+            const int around = 7;
+            var ring = new[] { (-0.35f, 0.44f), (0.12f, 0.5f), (0.4f, 0.3f) };
+            var corners = new Vector3[ring.Length, around];
+            for (int r = 0; r < ring.Length; r++)
+                for (int i = 0; i < around; i++)
+                {
+                    float a = (i + 0.4f * r) * Mathf.PI * 2f / around, radius = ring[r].Item2 * (0.86f + 0.28f * Mathf.Repeat(i * 0.618f + r * 0.37f, 1f));
+                    corners[r, i] = new Vector3(Mathf.Cos(a) * radius, ring[r].Item1, Mathf.Sin(a) * radius);
+                }
+
+            var points = new List<Vector3>();
+            void Face(Vector3 a, Vector3 b, Vector3 c)
+            {
+                // outside is away from the middle
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a), a + b + c) < 0f)
+                    (b, c) = (c, b);
+                points.Add(a);
+                points.Add(b);
+                points.Add(c);
+            }
+
+            var top = new Vector3(0.05f, 0.5f, -0.03f);
+            for (int i = 0; i < around; i++)
+            {
+                int j = (i + 1) % around;
+                for (int r = 0; r < ring.Length - 1; r++)
+                {
+                    Face(corners[r, i], corners[r + 1, i], corners[r + 1, j]);
+                    Face(corners[r, i], corners[r + 1, j], corners[r, j]);
+                }
+                Face(corners[ring.Length - 1, i], top, corners[ring.Length - 1, j]);
+            }
+
+            var triangles = new int[points.Count];
+            for (int i = 0; i < triangles.Length; i++)
+                triangles[i] = i;
+            var mesh = new Mesh { name = "Stone" };
+            mesh.SetVertices(points);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
             return mesh;
         }
 
@@ -225,7 +334,7 @@ namespace Dustline.Hub
             var go = new GameObject("Settler");
             go.transform.SetParent(transform, false);
             // the first one sits by the fire, later ones arrive from the gate
-            go.transform.position = settlers.Count == 0 ? FireSpot + new Vector3(-2f, 0f, 0f) : new Vector3(16f + (float)random.NextDouble() * 2f - 1f, 0f, 26f);
+            go.transform.position = settlers.Count == 0 ? (Taken(GatherSpot) ? SafeSpot : GatherSpot) : new Vector3(16f + (float)random.NextDouble() * 2f - 1f, 0f, 26f);
 
             CharacterVisual visual = CharacterVisual.Create(model, go.transform);
             visual.Apply(new Appearance
@@ -242,6 +351,16 @@ namespace Dustline.Hub
             settlers.Add(new Settler { Root = go.transform, Visual = visual, Target = go.transform.position, WaitUntil = Time.time + 1f });
         }
 
+        // Is something built at this spot, or does a piece of the camp stand there?
+        bool Taken(Vector3 spot)
+        {
+            var cell = new Vector2Int((int)spot.x, (int)spot.z);
+            foreach (PlacedObject placed in layout.Objects)
+                if (layout.GetBounds(placed).Contains(cell))
+                    return true;
+            return dressing != null && dressing.Blocks(cell);
+        }
+
         bool Walkable(Vector3 from, Vector3 to)
         {
             Vector3 way = to - from;
@@ -253,9 +372,8 @@ namespace Dustline.Hub
                     return false;
 
                 var cell = new Vector2Int((int)p.x, (int)p.z);
-                foreach (PlacedObject placed in layout.Objects)
-                    if (layout.GetBounds(placed).Contains(cell))
-                        return false;
+                if (Taken(p))
+                    return false;
                 foreach (RectInt obstacle in layout.Obstacles)
                     if (obstacle.Contains(cell) && i > 2)
                         return false;

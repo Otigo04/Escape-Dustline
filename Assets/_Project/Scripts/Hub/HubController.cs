@@ -37,6 +37,7 @@ namespace Dustline.Hub
         PlayerController player;
         HubInteractable nearest;
         Transform structures;
+        CampLife life;
         // the people who moved in with a building, by the building's uid
         readonly Dictionary<int, HubNpc> staff = new Dictionary<int, HubNpc>();
 
@@ -94,7 +95,8 @@ namespace Dustline.Hub
             CreatePlayer();
             BuildStructures();
             BuildBorder();
-            gameObject.AddComponent<CampLife>().Init(state.Layout, config.CharacterModel, cosmetics);
+            life = gameObject.AddComponent<CampLife>();
+            life.Init(state.Layout, config.CharacterModel, cosmetics);
             state.Layout.Changed += OnLayoutChanged;
             SetMode(HubMode.Explore);
         }
@@ -162,7 +164,7 @@ namespace Dustline.Hub
 
                     Vector2 center = layout.GetBounds(placed).center;
                     float yaw = placed.rotation * 90f;
-                    Vector3 position = new Vector3(center.x, 0f, center.y) + Quaternion.Euler(0f, yaw, 0f) * new Vector3(npc.Offset.x, 0f, npc.Offset.y);
+                    Vector3 position = new Vector3(center.x, npc.Floor, center.y) + Quaternion.Euler(0f, yaw, 0f) * new Vector3(npc.Offset.x, 0f, npc.Offset.y);
                     if (!staff.TryGetValue(placed.uid, out HubNpc person))
                     {
                         person = HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform, font);
@@ -206,8 +208,11 @@ namespace Dustline.Hub
             body.enabled = true;
         }
 
-        static bool Occupied(BaseLayout layout, Vector2Int cell)
+        bool Occupied(BaseLayout layout, Vector2Int cell)
         {
+            // the camp's own things come back when a building beside them goes
+            if (life != null && life.Dressing != null && life.Dressing.Blocks(cell))
+                return true;
             foreach (PlacedObject placed in layout.Objects)
                 if (layout.GetBounds(placed).Contains(cell))
                     return true;
@@ -235,7 +240,7 @@ namespace Dustline.Hub
                     t.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
             }
 
-            CampMerge.Merge(instance.transform, instance.transform, CampMerge.Options.Object);
+            CampMerge.Merge(instance.transform, instance.transform, CampMerge.Options.Building);
 
             // Whoever stands at a fixed structure is the one to talk to (Mara at the home tent): the interaction sits on
             // the character, not on the tent beside her. Before, the tent's door point was the target, so next to Mara
@@ -246,7 +251,7 @@ namespace Dustline.Hub
                 if (npc.Place != structure.Place)
                     continue;
 
-                var position = new Vector3(structure.Center.x + npc.Offset.x, 0f, structure.Center.y + npc.Offset.y);
+                var position = new Vector3(structure.Center.x + npc.Offset.x, npc.Floor, structure.Center.y + npc.Offset.y);
                 HubNpc person = HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform, font);
                 person.transform.SetParent(structures, true);
                 HubInteractable.Attach(person.gameObject, structure.Place, null);
@@ -279,8 +284,11 @@ namespace Dustline.Hub
                 return;
 
             // Visible fence: pieces are 2 m long along their z axis. Only the far sides, so the view into the hub stays open.
+            // The modelled scenery has the camp gate in the far fence, the road goes out there.
+            bool gate = BaseEnvironment.Exists();
             for (float x = 1f; x < w; x += 2f)
-                Fence(parent, new Vector3(x, 0f, d), 90f);
+                if (!gate || x < HubLayout.GateFrom || x > HubLayout.GateTo)
+                    Fence(parent, new Vector3(x, 0f, d), 90f);
             for (float z = 1f; z < d; z += 2f)
                 Fence(parent, new Vector3(w, 0f, z), 0f);
 

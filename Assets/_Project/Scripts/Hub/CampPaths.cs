@@ -57,12 +57,16 @@ namespace Dustline.Hub
         // Everything the camp's paths need from what stands on the plot: the footprints, a door for every building,
         // tent and fixed structure, and the root: the camp fire with a small plaza around it, or without a fire the
         // door of home (the first fixed structure with a door).
-        public static CampPathShape.Input Plan(int width, int depth, IReadOnlyList<Thing> things, Settings settings = null)
+        public static CampPathShape.Input Plan(int width, int depth, IReadOnlyList<Thing> things, Settings settings = null, IReadOnlyList<RectInt> around = null)
         {
             var input = new CampPathShape.Input { Width = width, Depth = depth };
             foreach (Thing t in things)
                 input.Footprints.Add(t.Rect);
-            input.Blocked = Rasterize(width, depth, input.Footprints);
+            // the camp's own things are walked around, but the trodden earth may run up to them
+            var blocked = new List<RectInt>(input.Footprints);
+            if (around != null)
+                blocked.AddRange(around);
+            input.Blocked = Rasterize(width, depth, blocked);
 
             var roots = new List<Vector2Int>();
             foreach (Thing t in things)
