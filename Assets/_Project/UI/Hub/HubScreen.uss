@@ -818,9 +818,14 @@
 .btn-primary:disabled, .btn-accent:disabled { background-image: resource("UI/btn_primary_disabled"); opacity: 0.8; }
 .interact { -unity-slice-left: 30; -unity-slice-right: 30; -unity-slice-top: 30; -unity-slice-bottom: 30; }
 
-/* the painted line under a window's title */
-.window-header { background-image: resource("UI/divider"); background-size: 100% 14px; background-position: bottom; background-repeat: no-repeat; padding-bottom: 14px; }
-.window.compact .window-header { background-image: none; padding-bottom: 0; }
+/* the painted line under a window's title: end caps sliced, the bar between stretches, the gem stays square in the middle
+   (one stretched image squashed the gem and the caps on wide windows) */
+.window-header { padding-bottom: 26px; }
+.window-rule { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background-image: resource("UI/divider_bar"); -unity-slice-left: 24; -unity-slice-right: 24; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.65px; }
+.window-rule-gem { position: absolute; left: 50%; top: 0; width: 42px; height: 26px; margin-left: -21px; background-image: resource("UI/divider_gem"); -unity-background-scale-mode: stretch-to-fill; }
+.window.compact .window-header { padding-bottom: 0; }
+.window.compact .window-rule, .window.full .window-rule { display: none; }
+.window.full .window-header { padding-bottom: 0; }
 
 /* ===== Bebas Neue for names, numbers and buttons ===== */
 .window-title, .item-card-name, .item-card-sub, .btn, .btn-label, .menu-label, .chip-value, .need-text, .price-value, .row-count, .row-warn, .profile-name, .level-number, .banner-text, .big-banner-text, .section-title, .row-name, .slot-name, .slot-title, .slot-sub, .slot-empty, .stat-value, .day-value, .tag, .post-number, .post-label, .job-name, .inv-count, .inv-slots-label, .gv-title, .gv-count, .gv-name, .gv-info, .gear-armor, .interact-action, .speech-name, .speech-who, .result-title, .loading-percent, .coin-counter-value, .hud-ammo-mag, .hud-ammo-reserve {

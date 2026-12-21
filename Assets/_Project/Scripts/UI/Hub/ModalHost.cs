@@ -104,6 +104,13 @@ namespace Dustline.UI
             header.Add(title);
             header.Add(UiKit.Div("spacer"));
             header.Add(UiKit.Btn("X", Close, "btn-close"));
+            // the painted line under the title, in parts so it never stretches (styled in HubScreen.uss)
+            var rule = UiKit.Div("window-rule");
+            rule.pickingMode = PickingMode.Ignore;
+            var gem = UiKit.Div("window-rule-gem");
+            gem.pickingMode = PickingMode.Ignore;
+            rule.Add(gem);
+            header.Add(rule);
             card.Add(header);
 
             speech = UiKit.Div("speech");
