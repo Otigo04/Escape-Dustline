@@ -152,7 +152,7 @@ function simulate(cfg, arch, seed, pools) {
         for (const t of tradersIds) {
           const ch = q.chapters[t]; let idx = 0, acc = 0;
           while (idx < ch.length && P.qDone[t] >= acc + ch[idx]) { acc += ch[idx]; idx++; }
-          if (idx < ch.length && idx < P.rank[t] && !(idx >= 3 && !cfg.industrial && t !== "quarter")) {
+          if (idx < ch.length && idx < P.rank[t] && !(idx >= (q.indFrom ?? 3) && !cfg.industrial && t !== "quarter")) {
             P.qDone[t]++; P.coins += q.coins[idx]; P.src.quests += q.coins[idx]; addXp(q.xp[idx]); done = true; break;
           }
         }
