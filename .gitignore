@@ -149,3 +149,4 @@ tools/.icon_cache.json
 # Python bytecode (Blender scripts)
 __pycache__/
 *.pyc
+/Builds/
