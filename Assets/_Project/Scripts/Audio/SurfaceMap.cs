@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dustline.Raid;
+using Dustline.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -105,7 +106,9 @@ namespace Dustline.Audio
         {
             EnsureBuilt();
 
-            for (int i = 0; i < buildings.Count; i++)
+            // on an upper floor what lies under the feet decides, not the building's ground floor
+            bool upstairs = Storeys.Active && Storeys.FloorOf(position.y) > 0;
+            for (int i = 0; i < buildings.Count && !upstairs; i++)
                 if (buildings[i] != null && buildings[i].Contains(position))
                     return BuildingFloor(buildings[i].name);
 
@@ -158,6 +161,9 @@ namespace Dustline.Audio
             }
 
             string name = c.name;
+            // the floors of buildings with storeys: concrete below, steel galleries above
+            if (Storeys.Active && name.StartsWith("Deck_"))
+                return name.Contains("Concrete") || Storeys.FloorOf(c.bounds.max.y) == 0 && !name.Contains("Ramp") ? Surface.Concrete : Surface.Metal;
             // the map's base slab and generic ground colliders say nothing: let the grid decide
             if (ground && (name.StartsWith("Ground") || name.Contains("Placeholder") || name == "Floor" || name.Contains("Bounds")))
                 return Surface.Unknown;
@@ -199,7 +205,7 @@ namespace Dustline.Audio
 
             buildings.Clear();
             buildings.AddRange(Object.FindObjectsByType<BuildingCutaway>(FindObjectsSortMode.None));
-            fallback = scene.name.Contains("Base") ? Surface.Dirt : Surface.Grass;
+            fallback = scene.name.Contains("Base") ? Surface.Dirt : Storeys.Active ? Surface.Concrete : Surface.Grass;
             BuildGrid();
         }
 

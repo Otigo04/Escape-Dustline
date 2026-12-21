@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Dustline.Enemies
 {
-    // Big maps with many enemies: squad members that go about their routine far from the player stand still, their figure
+    // Big maps with many enemies: squad members that go about their routine far from the player stand still, their thinking
     // and animation switched off. Twice a second it looks who has to wake up: the player comes closer, or the squad sends
     // them somewhere (noise and a mate's fight arrive that way). Damage wakes at once (RangedEnemy). One for the scene,
     // added by World.FloorTracker, so the flat maps have none.

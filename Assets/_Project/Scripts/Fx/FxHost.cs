@@ -383,7 +383,7 @@ namespace Dustline.Fx
 
             // a burn mark where the bullet hit the ground or a low object
             if (assets != null)
-                Emit(scorch, new Vector3(point.x, 0.04f, point.z), Vector3.zero, Random.Range(0.35f, 0.55f), new Color(0.05f, 0.04f, 0.03f, 0.55f), 14f, Random.Range(0f, 360f));
+                Emit(scorch, new Vector3(point.x, World.Storeys.GroundAt(point, 0f) + 0.04f, point.z), Vector3.zero, Random.Range(0.35f, 0.55f), new Color(0.05f, 0.04f, 0.03f, 0.55f), 14f, Random.Range(0f, 360f));
 
             ShowLight(FxLightKind.Small, pos + normal * 0.2f, hot, 2.8f, 3.5f, 0.06f);
             Dustline.Audio.Sfx.WorldImpact(point, normal);
@@ -479,7 +479,7 @@ namespace Dustline.Fx
             ShowLight(FxLightKind.Big, position + Vector3.up * 0.3f, new Color(1f, 0.72f, 0.35f), 7f, 6f, 0.15f);
             Play(FxSynth.Sound.EnemyDeath, position, 1f, Random.Range(0.92f, 1.08f));
             if (assets != null)
-                Emit(scorch, new Vector3(position.x, 0.04f, position.z), Vector3.zero, 1.9f, new Color(0.05f, 0.04f, 0.03f, 0.6f), 20f, Random.Range(0f, 360f));
+                Emit(scorch, new Vector3(position.x, World.Storeys.GroundAt(position, 0f) + 0.04f, position.z), Vector3.zero, 1.9f, new Color(0.05f, 0.04f, 0.03f, 0.6f), 20f, Random.Range(0f, 360f));
             if (playerKill)
                 RegisterKill();
         }
@@ -490,7 +490,8 @@ namespace Dustline.Fx
             direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
             if (assets != null)
             {
-                Vector3 ground = new Vector3(position.x, 0.06f, position.z);
+                float floor = World.Storeys.GroundAt(position, 0f);
+                Vector3 ground = new Vector3(position.x, floor + 0.06f, position.z);
                 Emit(ring, ground, Vector3.zero, 1.8f, new Color(0.95f, 0.88f, 0.7f, 0.5f), 0.3f);
                 for (int i = 0, n = Count(6); i < n; i++)
                     Emit(smoke, ground + Random.insideUnitSphere * 0.15f, -direction * Random.Range(0.6f, 1.6f) + Vector3.up * 0.4f, 0.45f,
@@ -679,7 +680,8 @@ namespace Dustline.Fx
         {
             if (assets != null)
             {
-                Vector3 ground = new Vector3(position.x, 0.06f, position.z);
+                float floor = World.Storeys.GroundAt(position, 0f);
+                Vector3 ground = new Vector3(position.x, floor + 0.06f, position.z);
                 Emit(glow, position + Vector3.up * 0.4f, Vector3.zero, radius * 1.9f, new Color(1f, 0.75f, 0.35f, 0.95f), 0.18f);
                 Emit(flash, position + Vector3.up * 0.4f, Vector3.zero, radius * 1.3f, new Color(1f, 0.93f, 0.7f), 0.14f, Random.Range(0f, 360f));
                 Emit(ring, ground, Vector3.zero, radius * 2.3f, new Color(1f, 0.8f, 0.45f, 0.85f), 0.38f);
@@ -696,7 +698,7 @@ namespace Dustline.Fx
                 for (int i = 0, n = Knobs.Debris ? Count(12) : 0; i < n; i++)
                     EmitSolid(debris, position, Random.onUnitSphere * Random.Range(3f, 7f) + Vector3.up * 3.5f, Vector3.one * Random.Range(0.05f, 0.13f),
                         i % 2 == 0 ? new Color(0.42f, 0.33f, 0.22f) : new Color(0.2f, 0.19f, 0.18f), Random.Range(1f, 1.8f));
-                Emit(scorch, new Vector3(position.x, 0.045f, position.z), Vector3.zero, radius * 1.1f, new Color(0.05f, 0.04f, 0.03f, 0.7f), 20f, Random.Range(0f, 360f));
+                Emit(scorch, new Vector3(position.x, floor + 0.045f, position.z), Vector3.zero, radius * 1.1f, new Color(0.05f, 0.04f, 0.03f, 0.7f), 20f, Random.Range(0f, 360f));
             }
 
             ShowLight(FxLightKind.Big, position + Vector3.up * 0.6f, new Color(1f, 0.65f, 0.3f), radius * 3.5f, Mathf.Min(10f, radius * 3f), 0.25f);
@@ -711,7 +713,7 @@ namespace Dustline.Fx
             if (assets != null)
             {
                 float s = big ? 1f : 0.7f;
-                Vector3 ground = new Vector3(position.x, 0.07f, position.z);
+                Vector3 ground = new Vector3(position.x, World.Storeys.GroundAt(position, 0f) + 0.07f, position.z);
                 Emit(ring, ground, Vector3.zero, radius * 3.1f, new Color(1f, 0.55f, 0.2f, 0.6f), 0.55f);
                 for (int i = 0, n = Count(Mathf.RoundToInt(12 * s)); i < n; i++)
                 {

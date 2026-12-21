@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Dustline.Combat;
 using Dustline.Fx;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Enemies
@@ -129,7 +130,7 @@ namespace Dustline.Enemies
                     part.gameObject.SetActive(false);
 
             Vector3 centre = at;
-            centre.y = 0.3f;
+            centre.y = Storeys.GroundAt(at, 0f) + 0.3f;
             CombatFx.Explosion(centre, radius);
             CombatFx.Shake(0.5f, 0.3f);
         }

@@ -1,3 +1,4 @@
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Raid
@@ -58,7 +59,7 @@ namespace Dustline.Raid
 
             Vector3 offset = manager.Player.transform.position - transform.position;
             offset.y = 0f;
-            PlayerInside = offset.sqrMagnitude <= radius * radius;
+            PlayerInside = offset.sqrMagnitude <= radius * radius && Storeys.Same(transform.position.y, Storeys.Feet(manager.Player.transform));
 
             if (!PlayerInside || !IsOpen)
             {

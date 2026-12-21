@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Dustline.Combat;
 using Dustline.Fx;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Audio
@@ -82,7 +83,7 @@ namespace Dustline.Audio
                 if (ids.Casing && (!ids.Automatic || shotCounter % 3 == 0))
                 {
                     Vector3 drop = position + new Vector3(Random.Range(-0.8f, 0.8f), 0f, Random.Range(-0.8f, 0.8f));
-                    drop.y = 0.05f;
+                    drop.y = Storeys.GroundAt(position, 0f) + 0.05f;
                     s.Schedule(CasingId(SurfaceMap.At(drop)), Random.Range(0.35f, 0.55f), drop, null, 1f);
                 }
 

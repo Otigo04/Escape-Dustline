@@ -167,7 +167,7 @@ namespace Dustline.Enemies
         // After every shot of its own weapon, with the target.
         public System.Action<Health> OnFired;
 
-        // Far away with nothing to do (EnemySleep): Update rests, figure and animation are off.
+        // Far away with nothing to do (EnemySleep): Update rests, the animation stands still.
         public bool Asleep
         {
             get => asleep;
@@ -176,11 +176,9 @@ namespace Dustline.Enemies
                 if (asleep == value)
                     return;
                 asleep = value;
-                if (avatar == null)
-                    return;
-                avatar.enabled = !value;
-                if (avatar.Visual != null)
-                    avatar.Visual.gameObject.SetActive(!value);
+                // the avatar drives the animation by hand; without it the figure stands frozen and costs nothing off screen
+                if (avatar != null)
+                    avatar.enabled = !value;
             }
         }
 

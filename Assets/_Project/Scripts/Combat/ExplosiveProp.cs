@@ -1,4 +1,5 @@
 using Dustline.Fx;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Combat
@@ -137,7 +138,7 @@ namespace Dustline.Combat
             Vector3 at = transform.position;
             Blast.Explode(at, damage, radius, gameObject);
             Vector3 centre = at;
-            centre.y = 0.35f;
+            centre.y = Storeys.GroundAt(at, 0f) + 0.35f;
             CombatFx.BigExplosion(centre, radius, big);
         }
     }

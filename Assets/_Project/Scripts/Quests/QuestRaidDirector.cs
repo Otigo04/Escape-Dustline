@@ -8,6 +8,7 @@ using Dustline.Player;
 using Dustline.Profile;
 using Dustline.Raid;
 using Dustline.Save;
+using Dustline.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -119,7 +120,7 @@ namespace Dustline.Quests
                         list.Add(new Waypoint(find.At, find.Quest.name));
                 foreach (Zone zone in zones)
                     if (!zone.Done && !zone.Quest.secret)
-                        list.Add(new Waypoint(new Vector3(zone.Place.x, 0f, zone.Place.z), zone.Quest.name));
+                        list.Add(new Waypoint(new Vector3(zone.Place.x, zone.Place.Height, zone.Place.z), zone.Quest.name));
                 return list;
             }
         }
@@ -211,7 +212,7 @@ namespace Dustline.Quests
         // Into the nearest closed container around the place, else on the ground at the place. Returns where it is.
         static Vector3 Hide(ItemDefinition item, QuestPlace place)
         {
-            var at = new Vector3(place.x, 0f, place.z);
+            var at = new Vector3(place.x, place.Height, place.z);
             LootContainer best = null;
             float bestDistance = ContainerRadius;
             foreach (LootContainer container in LootContainer.Active)
@@ -219,6 +220,8 @@ namespace Dustline.Quests
                 if (container == null || container.IsOpened || container.IsCorpse)
                     continue;
                 Vector3 p = container.transform.position;
+                if (!place.OnFloor(p.y))
+                    continue;
                 float d = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(place.x, place.z));
                 if (d < bestDistance)
                 {
@@ -294,11 +297,11 @@ namespace Dustline.Quests
             {
                 if (zone.Done)
                     continue;
-                var center = new Vector3(zone.Place.x, 0f, zone.Place.z);
+                var center = new Vector3(zone.Place.x, zone.Place.Height, zone.Place.z);
                 float radius = zone.Place.w > 0f ? Mathf.Max(zone.Place.w, zone.Place.d) * 0.5f : zone.Place.r;
                 zone.Marker?.ShowArea(center, Mathf.Min(radius, 6f));
 
-                bool inside = zone.Place.Contains(player.x, player.z);
+                bool inside = zone.Place.Contains(player.x, player.z) && zone.Place.OnFloor(Storeys.Feet(manager.Player.transform));
                 ItemDefinition item = null;
                 if (zone.Data.kind == QuestKinds.Place)
                 {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Combat
@@ -12,6 +13,8 @@ namespace Dustline.Combat
         public const float EnemyShot = 14f;
         public const float Explosion = 28f;
         const float KeepSeconds = 2f;
+        // through a floor a noise carries half as far
+        const float OtherStorey = 0.5f;
 
         readonly struct Noise
         {
@@ -47,7 +50,8 @@ namespace Dustline.Combat
                     break;
                 Vector3 d = n.Position - listener;
                 d.y = 0f;
-                if (d.sqrMagnitude <= n.Radius * n.Radius)
+                float radius = Storeys.Same(n.Position, listener) ? n.Radius : n.Radius * OtherStorey;
+                if (d.sqrMagnitude <= radius * radius)
                 {
                     position = n.Position;
                     return true;
