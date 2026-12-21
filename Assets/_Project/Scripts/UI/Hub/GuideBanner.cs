@@ -12,8 +12,12 @@ namespace Dustline.UI
     // banner stays see-through for touches: the sticks under it matter more there.
     public class GuideBanner : VisualElement
     {
+        // Extra touch area around face and text (see HitArea): a thumb that lands just beside the card still hits it.
+        public const float HitPadding = 26f;
+
         readonly VisualElement face;
         readonly VisualElement textRow;
+        readonly VisualElement hitPad;
         readonly Label step;
         readonly Label text;
         System.Action onTap;
@@ -46,14 +50,19 @@ namespace Dustline.UI
             box.Add(step);
             box.Add(textRow);
             Add(box);
+            // behind face and text, a little larger than both
+            hitPad = HitArea.Pad(this, HitPadding);
+            hitPad.pickingMode = PickingMode.Ignore;
             style.display = DisplayStyle.None;
 
-            face.RegisterCallback<PointerDownEvent>(OnDown);
-            textRow.RegisterCallback<PointerDownEvent>(OnDown);
-            face.RegisterCallback<PointerUpEvent>(OnUp);
-            textRow.RegisterCallback<PointerUpEvent>(OnUp);
-            face.RegisterCallback<PointerLeaveEvent>(e => RemoveFromClassList("pressed"));
-            textRow.RegisterCallback<PointerLeaveEvent>(e => RemoveFromClassList("pressed"));
+            // The finger is captured on the press, so the release comes back here even when it slid a bit (before, sliding
+            // from the text onto the face or off the edge lost the press, and only a second tap worked).
+            foreach (VisualElement part in new[] { face, textRow, hitPad })
+            {
+                part.RegisterCallback<PointerDownEvent>(OnDown);
+                part.RegisterCallback<PointerUpEvent>(OnUp);
+                part.RegisterCallback<PointerCancelEvent>(e => Release(e.pointerId, e.currentTarget as VisualElement));
+            }
         }
 
         // The words, the step chip and what a tap does (null: nothing, a solid banner still takes the touch).
@@ -65,24 +74,41 @@ namespace Dustline.UI
             onTap = tap;
             EnableInClassList("tappable", tap != null);
             PickingMode picking = Solid ? PickingMode.Position : PickingMode.Ignore;
-            face.pickingMode = textRow.pickingMode = picking;
+            face.pickingMode = textRow.pickingMode = hitPad.pickingMode = picking;
             style.display = DisplayStyle.Flex;
         }
 
         void OnDown(PointerDownEvent e)
         {
             e.StopPropagation();
-            if (onTap != null)
-                AddToClassList("pressed");
+            if (onTap == null)
+                return;
+            AddToClassList("pressed");
+            (e.currentTarget as VisualElement)?.CapturePointer(e.pointerId);
         }
 
         void OnUp(PointerUpEvent e)
         {
             e.StopPropagation();
             bool pressed = ClassListContains("pressed");
-            RemoveFromClassList("pressed");
-            if (pressed)
+            Release(e.pointerId, e.currentTarget as VisualElement);
+            // let go somewhere on the card (or close to it): that is the tap
+            if (pressed && Covers((Vector2)e.position))
                 onTap?.Invoke();
+        }
+
+        void Release(int pointerId, VisualElement part)
+        {
+            RemoveFromClassList("pressed");
+            if (part != null && part.HasPointerCapture(pointerId))
+                part.ReleasePointer(pointerId);
+        }
+
+        // True if the panel point lies on the card or its extra touch area.
+        bool Covers(Vector2 panelPoint)
+        {
+            Rect area = hitPad.worldBound;
+            return float.IsNaN(area.width) || area.Contains(panelPoint);
         }
 
         public void Hide() => style.display = DisplayStyle.None;
@@ -94,6 +120,8 @@ namespace Dustline.UI
             if (panelPoint.HasValue && !float.IsNaN(worldBound.width))
                 foreach (VisualElement part in Children())
                 {
+                    if (part == hitPad)
+                        continue;
                     Rect area = part.worldBound;
                     area.xMin -= 90f;
                     area.xMax += 90f;

@@ -309,7 +309,7 @@ namespace Dustline.UI
             profileCard = profile;
 
             // under the profile: the one next goal, tap to open the window that leads there (MVP check P1-2)
-            goalLine = NextGoalLine(() => OpenGoal(shownGoal));
+            goalLine = NextGoalLine(() => OpenGoal(shownGoal), GoalHitPadding);
             hud.Add(goalLine);
 
             // top right: currencies, round buttons
@@ -696,9 +696,9 @@ namespace Dustline.UI
             // joystick and interact button rest while a window is open
             bool open = modal.IsOpen;
             hud.EnableInClassList("dimmed", open);
-            foreach (VisualElement toast in toasts.Children())
-                if (!toast.ClassListContains("leaving"))
-                    toast.pickingMode = open ? PickingMode.Ignore : PickingMode.Position;
+            foreach (VisualElement hit in toasts.Children())
+                if (!hit.ClassListContains("leaving"))
+                    hit.pickingMode = open ? PickingMode.Ignore : PickingMode.Position;
             // back from a window: the goal line says once more what is next, then tucks itself away again
             if (!open)
                 ExpandGoal();
@@ -861,9 +861,14 @@ namespace Dustline.UI
 
         // The goal line: a small pill with icon, one short line of text and a chevron, a thin bar under it. Its width
         // follows the text up to a fixed maximum, a longer text is cut. "NEW" in front when something new waits.
-        public static Button NextGoalLine(System.Action onClick)
+        // Extra touch area around the camp's goal pill: 58 high (and only icon and chevron when tucked away), a thumb
+        // next to it used to land on the stick (phone test 21.12.). 32 on each side makes it 122 high.
+        public const float GoalHitPadding = 32f;
+
+        public static Button NextGoalLine(System.Action onClick, float hitPadding = 0f)
         {
-            var line = new Button(onClick) { name = "next-goal" };
+            Button line = hitPadding > 0f ? new PaddedButton(onClick, hitPadding) : new Button(onClick);
+            line.name = "next-goal";
             line.AddToClassList("next-goal");
             var icon = UiKit.Icon(UiKit.UiIcon("quest_extract"), "next-goal-icon");
             icon.pickingMode = PickingMode.Ignore;
@@ -976,23 +981,34 @@ namespace Dustline.UI
                 return;
 
             var toast = UiKit.Text(text, "toast");
-            // a tap on a message in the camp takes it away and does not reach the stick under it; above an open
-            // window it stays see-through for touches, so it never hides a button there
-            toast.pickingMode = modal != null && modal.IsOpen ? PickingMode.Ignore : PickingMode.Position;
-            toast.RegisterCallback<PointerDownEvent>(e =>
+            toast.pickingMode = PickingMode.Ignore;
+            // A tap on a message in the camp takes it away and does not reach the stick under it; above an open window it
+            // stays see-through for touches, so it never hides a button there. The message is one line high: a clear
+            // frame around it is the touch area (a child inside the label would stop it from measuring its text).
+            var hit = UiKit.Div("toast-hit");
+            hit.Add(toast);
+            hit.pickingMode = modal != null && modal.IsOpen ? PickingMode.Ignore : PickingMode.Position;
+            hit.RegisterCallback<PointerDownEvent>(e =>
             {
                 e.StopPropagation();
-                toast.AddToClassList("leaving");
-                toast.pickingMode = PickingMode.Ignore;
-                toast.schedule.Execute(() => toast.RemoveFromHierarchy()).StartingIn(250);
+                Leave(hit);
+                hit.schedule.Execute(() => hit.RemoveFromHierarchy()).StartingIn(250);
             });
-            toasts.Add(toast);
+            toasts.Add(hit);
             UiKit.PopIn(toast);
             while (toasts.childCount > 3)
                 toasts.RemoveAt(0);
 
-            toast.schedule.Execute(() => toast.AddToClassList("leaving")).StartingIn((long)(ToastSeconds * 1000f));
-            toast.schedule.Execute(() => toast.RemoveFromHierarchy()).StartingIn((long)(ToastSeconds * 1000f) + 300);
+            hit.schedule.Execute(() => Leave(hit)).StartingIn((long)(ToastSeconds * 1000f));
+            hit.schedule.Execute(() => hit.RemoveFromHierarchy()).StartingIn((long)(ToastSeconds * 1000f) + 300);
+        }
+
+        static void Leave(VisualElement hit)
+        {
+            hit.AddToClassList("leaving");
+            hit.pickingMode = PickingMode.Ignore;
+            foreach (VisualElement toast in hit.Children())
+                toast.AddToClassList("leaving");
         }
 
         void OnLevelUp(int level)

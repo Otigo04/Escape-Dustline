@@ -149,6 +149,8 @@
     transition-property: scale, opacity, translate; transition-duration: 0.25s; transition-timing-function: ease-out-back;
 }
 .toast.leaving { opacity: 0; translate: 0 -30px; }
+/* clear frame around a message: the touch area (about 120 high), no change to where the message sits */
+.toast-hit { padding: 26px; margin: -26px -26px -26px -26px; align-items: center; }
 .big-banner {
     position: absolute; left: 0; right: 0; top: 300px; align-items: center;
     opacity: 0; scale: 0.6 0.6; transition-property: scale, opacity; transition-duration: 0.35s; transition-timing-function: ease-out-back;
