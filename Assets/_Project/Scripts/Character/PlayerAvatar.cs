@@ -82,9 +82,8 @@ namespace Dustline.Characters
         void OnEquipmentChanged()
         {
             ItemDefinition item = worn.WeaponItem;
-            visual.SetWeapon(item != null ? item.WorldModel : null);
-            ItemDefinition pack = worn.Get(EquipSlot.Backpack);
-            visual.SetGearPack(pack != null ? pack.WornModel : null, pack != null ? pack.WornColor : Color.white);
+            visual.SetWeapon(item != null ? item.WorldModel : null, GearLooks.TwoHanded(item));
+            visual.SetGear(worn);
             OnLookChanged();
         }
 
@@ -103,6 +102,7 @@ namespace Dustline.Characters
             }
 
             visual.SetDodgeProgress(dodge != null && dodge.IsDodging ? dodge.DodgeProgress : -1f);
+            visual.SetReloadProgress(weapon != null && weapon.IsReloading ? weapon.ReloadProgress : -1f);
             visual.Tick(Time.deltaTime, speed01, aiming, armed);
         }
     }

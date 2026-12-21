@@ -5,6 +5,7 @@ Assets/_Project/Art/Models geschrieben (danach in Unity: Dustline > Build Charac
 Knochen heißen wie in v4 (Pelvis, Spine, Chest, Neck, Head, ArmL/R, ElbowL/R, HandL/R, LegL/R, KneeL/R, FootL/R, ToeL/R),
 damit Clips und Unity-Code weiter passen. Beine sind auf 75 % gekürzt (char_anim.configure(0.75)).
 Figur blickt nach Blender -Y (= Unity +Z), Höhe ca. 1,30 m ohne Helm, Ursprung Mitte der Füße.
+Ausrüstung (Gear_*) kommt aus char_gear.py.
 Materialnamen: Mat_Skin, Mat_Top, Mat_Pants, Mat_Hair, Mat_Acc1 werden in Unity gefärbt; Mat_Gear, Mat_Pack, Mat_Helmet,
 Mat_Boots, Mat_Visor, Mat_Roll, Mat_Dark sind feste Ausrüstungsfarben.
 """
@@ -19,15 +20,16 @@ PROJ = next((os.path.abspath(p) for p in _cands if p and os.path.isfile(os.path.
 if not PROJ:
     raise RuntimeError("Projektordner nicht gefunden: DUSTLINE_ROOT setzen")
 sys.path.insert(0, os.path.join(PROJ, "tools", "blender"))
-import lp, char_anim
+import lp, char_anim, char_gear
 importlib.reload(lp)
 importlib.reload(char_anim)
+importlib.reload(char_gear)
 
 LEG_SCALE = 0.75
 try:
     EXPORT_FBX
 except NameError:
-    EXPORT_FBX = False
+    EXPORT_FBX = "export" in sys.argv     # blender -b --factory-startup --python tools/blender/char5.py -- export
 
 # Gelenkpositionen im Ruhezustand (Meter, Weltkoordinaten). Beinlängen: Oberschenkel 0,24 und Unterschenkel 0,2175 = 0,75 * v4.
 J = {
@@ -287,6 +289,9 @@ def build():
     child(b, "BedRoll", prism(8, 0.095, 0.095, 0.56), m["roll"], (-0.28, 0.30, 0.98), rot=(0, math.radians(90), 0), jitter=0.004, seed=43)
     for sx in (-1, 1):
         child(b, f"Strap{sx}", block(0.05, 0.30, 0.04), m["dark"], (sx * 0.17, 0.10, 0.90))
+
+    # ---- Ausrüstung des Spielers (Helme, Westen, Stiefel), siehe char_gear.py ----
+    char_gear.build(m, lp, arm, attach, prism, block, blob, HC)
 
     # ---- Extras für NPCs und Gegner ----
     e = pivot("Extra_Vest", "Chest", (0, 0, 0.86))

@@ -28,6 +28,7 @@ namespace Dustline.UI
             root.transform.position = new Vector3(2000f, 0f, 2000f);
 
             visual = CharacterVisual.Create(model, root.transform);
+            visual.Turntable = true;
             Refresh();
 
             texture = new RenderTexture(640, 840, 24, RenderTextureFormat.ARGB32) { name = "Character Preview" };
@@ -47,15 +48,14 @@ namespace Dustline.UI
             camera.cullingMask = ~0;
         }
 
-        // Applies the current look and weapon.
-        public void Refresh()
+        // Applies the current look, armor and weapon. showHelmet false: the hat and hair below a worn helmet are seen.
+        public void Refresh(bool showHelmet = true)
         {
-            // only a backpack that is worn as gear is seen on the character
-            ItemDefinition pack = state.Equipment.Get(EquipSlot.Backpack);
-            visual.SetGearPack(pack != null ? pack.WornModel : null, pack != null ? pack.WornColor : Color.white);
+            visual.HideHelmet = !showHelmet;
+            visual.SetGear(state.Equipment);
             visual.Apply(state.Wardrobe.Look, catalog);
             var weapon = state.Equipment.WeaponItem;
-            visual.SetWeapon(weapon != null ? weapon.WorldModel : null);
+            visual.SetWeapon(weapon != null ? weapon.WorldModel : null, GearLooks.TwoHanded(weapon));
         }
 
         public void Rotate(float degrees) => yaw += degrees;
