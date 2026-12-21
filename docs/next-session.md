@@ -5,6 +5,13 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## Stand 21.12., Mac: Nacht-Raid, Loot-Stufen, kleinerer Safe
+
+- **Nacht-Raid** (`Raid/DayNight/NightRaid.cs`, Wahl „Night“ im Raid-Fenster, nicht Tutorial/Arena), Orhan: „nachts soll wirklich schwer sein“: +1 Gegner je Trupp (gespawnt beim Szenenladen vor `SquadBrain.Start`, keine Scavenger, nicht extra registriert, `RaidManager.Start` zählt alle), Stufen-Würfe +0,15 Schwierigkeit, Gegner-HP ×1,2 (`RangedEnemy.HealthScale`), Verstärkung ab 45 % statt 60 %, Wellen alle 0,75×, +1 je Welle, max. +3 gleichzeitig. Belohnung: Kisten/Leichen +25 % Items (`NightRaid.ExtraItems`), Raid-XP +25 %. Play Mode Suburbs: Tag 21 Gegner / 7 Elite, Nacht 29 / 15, keine Fehler. Tests `NightRaidTests`.
+- **Loot-Stufen:** `Loot_Tier1-3` enthielten bisher keine W2-Ware (Builder lief nicht). Jetzt neu gebaut mit festen 25 % Tauschwaren je Seltenheit (`CombatContentBuilder.BarterShare`), neues Menü `Dustline > Build Loot Tiers` (nur die Stufen-Tabellen, nichts sonst).
+- **Safe:** Locker gibt `3 + (L+2)/2` = 4 bis 9 Plätze (vorher 4 bis 13), mit Hidden pocket max. 14 (vorher 18). `SafeBox.Slots` nutzt jetzt dieselbe Regel.
+- Questitems (Kategorie `Quest`) filtert der Stufen-Builder aus.
+
 ## Stand 21.12., Mac: Questlines und Hauptstory (Quest-System)
 
 - **Gebaut:** Quest-System `Scripts/Quests/` nach `docs/questline-masterplan.md`. Daten als JSON in `Resources/Quests/` (eine Datei je Händler, `quests.main.json` mit Hauptstory und Geheimquests, `quests.places.json` mit 46 Orten auf Valeria/Suburbs/Industrial). `QuestPack` lädt und prüft (Items, Maps, Orte, `after`-Ketten ohne Kreis, Flags, Kristall-Deckel 110), `QuestBook` ist die Zustandsmaschine (Locked → Available → Accept → Active → Ready → Turn in → Done, dazu Hidden für [IND] und Geheimquests), `QuestRaidDirector` hängt sich selbst in jeden Raid auf Valeria/Suburbs (nicht Tutorial/Arena): legt Questitems in die nächste Kiste am Fundort (`LootContainer.AddExtra`), zeigt Quest-Orte mit Pfeil und Ring (`GuideMarkers`), zählt Kills mit Map/Waffe/Klasse/Entfernung/Ort, durchsuchte Kisten/Leichen, Heilen, Halten/Ablegen, Verderben (Kühlbox 4 min) und gibt am Raid-Ende einen `RaidReport` an das Buch.
