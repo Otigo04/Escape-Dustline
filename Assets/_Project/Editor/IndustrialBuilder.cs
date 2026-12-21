@@ -94,6 +94,7 @@ namespace Dustline.EditorTools
                 IndustrialDresser.Props();
                 IndustrialDresser.Rails();
                 IndustrialDresser.Scenery();
+                IndustrialDresser.Decals();
                 IndustrialDresser.Movers();
                 noStory = IndustrialStories.Build();
                 PlaceContainers(scene);

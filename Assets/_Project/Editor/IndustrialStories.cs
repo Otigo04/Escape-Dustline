@@ -46,11 +46,11 @@ namespace Dustline.EditorTools
                     Sheets(-0.4f, 0.4f, 7, 1.1f);
                     return true;
                 case "time_clock":
-                    Model("St_TimeClock", 0.2f, 0.4f, 225f);
+                    Model("St_TimeClock", 0.1f, 0.2f, 225f);
                     Sheets(-0.2f, -0.3f, 9, 0.7f);
                     return true;
                 case "picket_line":
-                    Model("St_StrikeSigns", 0.1f, 0.3f, 215f);
+                    Model("St_StrikeSigns", 0.1f, 0.2f, 215f, 0.7f);
                     Model("FireBarrel", -0.5f, -0.4f, 0f);
                     Box(0.45f, -0.5f, 0f, 0.12f, 0.32f, 0.12f, Steel);
                     Box(0.65f, -0.35f, 0f, 0.12f, 0.3f, 0.12f, Red);
@@ -84,7 +84,7 @@ namespace Dustline.EditorTools
                     Box(0f, 1.1f, 0f, 2.4f, 1.9f, 0.08f, Rust);
                     Box(1.15f, 0.3f, 0f, 0.08f, 1.9f, 1.6f, Rust);
                     Box(0f, 0.2f, 0f, 2.3f, 0.02f, 1.7f, Wood);
-                    Model("St_BabyCorner", 0.2f, 0.35f, 225f);
+                    Model("St_BabyCorner", 0f, 0.1f, 180f, 0.75f);
                     Lights(-1f, 1.0f, 1.05f, 1.0f, 1.7f);
                     return true;
                 case "switchman":
@@ -93,7 +93,7 @@ namespace Dustline.EditorTools
                     Box(-0.45f, -0.4f, 0.012f, 0.12f, 0.006f, 0.02f, Red, 20f);
                     return true;
                 case "relief_train":
-                    Model("St_Stretchers", 0f, 0.5f, 180f);
+                    Model("St_Stretchers", 0f, 0.4f, 180f, 0.9f);
                     Blanket(-0.9f, -0.5f, 10f, Dark);
                     foreach (float x in new[] { 0.1f, 0.8f })
                     {
@@ -166,7 +166,7 @@ namespace Dustline.EditorTools
                     Box(0.3f, 0.4f, 0f, 0.7f, 0.03f, 0.04f, Dark, 20f);
                     return true;
                 case "chalk_crosses":
-                    Model("St_ChalkCrosses", 0f, 0.8f, 180f);
+                    Model("St_ChalkCrosses", 0f, 0.6f, 180f);
                     if (!Model("St_CandleGroup", 0f, -0.1f, 0f))
                         Candles(0f, -0.1f, 9);
                     return true;
@@ -197,7 +197,7 @@ namespace Dustline.EditorTools
                                 Box(-0.8f + i * 0.2f, 0.22f - row * 0.42f, 0.4f, 0.03f, 0.012f, 0.26f, Flame, i % 2 == 0 ? 0f : 28f, true);
                     return true;
                 case "wedding":
-                    Model("St_AltarHood", 0f, 0.9f, 180f);
+                    Model("St_AltarHood", 0f, 0.5f, 180f, 0.7f);
                     foreach (float x in new[] { -0.5f, 0.5f })
                     {
                         Box(x, -0.5f, 0.05f, 0.55f, 0.25f, 0.55f, Dark);
@@ -207,7 +207,7 @@ namespace Dustline.EditorTools
                     Model("Flower_Patch", 1.1f, 0.6f, 90f);
                     return true;
                 case "bear_trap":
-                    Model("St_DogHut", 0.2f, 0.4f, 215f);
+                    Model("St_DogHut", 0.1f, 0.15f, 215f, 0.7f);
                     // a long chain and no dog
                     for (int i = 0; i < 12; i++)
                         Box(-0.1f - i * 0.07f, -0.1f - 0.07f * i + 0.12f * Mathf.Sin(i * 0.9f), 0f, 0.09f, 0.03f, 0.035f, Steel, i % 2 * 60f + 20f);
@@ -226,11 +226,11 @@ namespace Dustline.EditorTools
                     return true;
                 case "foundry_bell":
                     Box(0f, 0f, 0f, 1.7f, 0.06f, 1.5f, IndustrialGround.Hex(0x4A3D31), 20f);
-                    if (!Model("St_BellHalf", 0f, 0f, 200f))
+                    if (!Model("St_BellHalf", 0f, 0f, 200f, 0.75f))
                         Cylinder(0f, 0f, 0f, 1f, 0.7f, IndustrialGround.Hex(0x8C6A34));
                     return true;
                 case "rivet_wall":
-                    if (!Model("St_RivetWall", 0f, 0.4f, 180f))
+                    if (!Model("St_RivetWall", 0f, 0.4f, 180f, 0.6f))
                     {
                         Box(0f, 0.4f, 0f, 1.7f, 1.9f, 0.08f, Dark);
                         for (int i = 0; i < 40; i++)

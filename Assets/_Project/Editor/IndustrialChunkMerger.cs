@@ -131,7 +131,8 @@ namespace Dustline.EditorTools
                 if (bucket.Fades)
                     go.AddComponent<CameraRig.FadeGroup>();
                 // pieces that are moved or live below a moved parent are not batched
-                bool still = !Moves(bucket.Parent);
+                // and the light pools go dark in a blackout
+                bool still = !Moves(bucket.Parent) && !bucket.Name.StartsWith("Light_");
                 if (bucket.Solid.Count > 0)
                     Render(go, bucket, bucket.Solid, bucket.Name, toLocal, SuburbsPalette.Material, bucket.Shadows, still);
                 if (bucket.Glow.Count > 0)
