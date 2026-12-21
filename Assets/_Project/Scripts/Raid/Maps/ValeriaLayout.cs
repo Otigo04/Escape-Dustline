@@ -10,8 +10,9 @@ namespace Dustline.Raid
 
     // Everything fixed about Valeria Village, as plain data: a ruined farm village in a valley, 112 x 112 m, centered on
     // (0, 0). The camera looks from -x/-z and the player starts in that corner, on the country road where the truck
-    // crashed. The road climbs north through the village to the North Road exit; the farm lies east of the crossing,
-    // the chapel and the ruin west of it, the old guard post and the Scrap Warlord's camp in the north-east.
+    // crashed. The road turns into the village street at the square (chapel, store, town houses) and
+    // runs north to the North Road exit; the big farm lies south-east, the Obergasse leads west to the ruin and the radio
+    // mast, the pond and the orchard lie south of it, the old guard post and the Scrap Warlord's camp in the north-east.
     // Built by Dustline > Build Valeria (ValeriaBuilder). Models come from the Suburbs kit (SuburbsKit).
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class ValeriaLayout
@@ -207,63 +208,114 @@ namespace Dustline.Raid
 
         public static readonly Structure[] Structures =
         {
-            // the farm east of the crossing: farmhouse, barn, the silo seen from far
-            Structure.Home("farmhouse", ValeriaZone.Farmstead, HouseType.Double, 1, 18f, -40f, 18f, -28f),
-            Structure.Landmark("barn", ValeriaZone.Farmstead, BuildingKind.Barn, 38f, -40f, 0f, 12f, 8f, true),
+            // the way in: the burnt-out farm on the south side of the country road, the toll house before the village
+            Structure.HouseAt("crash_farm", ValeriaZone.Roadside, HouseType.Bungalow, 0, -31f, -49f, 339f, ruin: true),
+            Structure.HouseAt("tollhouse", ValeriaZone.Roadside, HouseType.Single, 2, -14f, -41.5f, 328f),
+            Structure.HouseAt("house_crossing", ValeriaZone.Roadside, HouseType.Single, 1, 11f, -15.5f, 297f),
+
+            // the square: chapel in the west, store and town house built onto each other in the north, two town houses
+            // across the street, a low house in the south-east corner (the camera looks from the south-west)
+            Structure.Landmark("chapel", ValeriaZone.Village, BuildingKind.Church, -21f, 2.5f, 90f, 14f, 10f, true),
+            Structure.HouseAt("store", ValeriaZone.Village, HouseType.Shop, 1, -6f, 21.5f, 180f),
+            Structure.HouseAt("house_well", ValeriaZone.Village, HouseType.Townhouse, 2, -14f, 21.5f, 180f),
+            Structure.HouseAt("house_square", ValeriaZone.Village, HouseType.Single, 3, -5f, -5.5f, 90f),
+            Structure.HouseAt("townhouse_e1", ValeriaZone.Village, HouseType.Townhouse, 0, 13f, 2f, 270f),
+            Structure.HouseAt("townhouse_e2", ValeriaZone.Village, HouseType.Townhouse, 3, 13f, 10f, 270f),
+
+            // the village street north of the square, two storeys only on its east side
+            Structure.HouseAt("cottage", ValeriaZone.Village, HouseType.BungalowGarage, 1, 12.5f, 22f, 270f),
+            Structure.HouseAt("terrace_north", ValeriaZone.Village, HouseType.Terrace, 2, 5f, 41f, 248f),
+            Structure.HouseAt("house_north", ValeriaZone.Village, HouseType.Double, 3, -13f, 36f, 68f),
+
+            // along the Obergasse up to the ruin with its cellar and the radio mast; a ruin in the orchard
+            Structure.HouseAt("house_lane", ValeriaZone.Village, HouseType.Bungalow, 3, -24f, 20.5f, 180f),
+            Structure.HouseAt("house_nw", ValeriaZone.Village, HouseType.Single, 1, -35f, 25.5f, 213f),
+            Structure.HouseAt("house_west", ValeriaZone.Village, HouseType.Bungalow, 2, -38.5f, 7.5f, 33f),
+            Structure.HouseAt("ruin", ValeriaZone.Village, HouseType.Single, 0, -40.5f, 36.5f, 250f, ruin: true),
+            Structure.HouseAt("ruin_west", ValeriaZone.Village, HouseType.Single, 3, -43.5f, -6.5f, 198f, ruin: true),
+
+            // the big farm: farmhouse, barn and a roofless shed around the yard; the machine yard north of it
+            Structure.HouseAt("farmhouse", ValeriaZone.Farmstead, HouseType.Farmhouse, 1, 26f, -26f, 180f),
+            Structure.Landmark("barn", ValeriaZone.Farmstead, BuildingKind.Barn, 39.5f, -36.5f, 270f, 12f, 8f, true),
+            Structure.HouseAt("tractor_shed", ValeriaZone.Farmstead, HouseType.Single, 0, 26f, -46.5f, 0f, ruin: true),
             Structure.Landmark("silo", ValeriaZone.Farmstead, BuildingKind.WaterTower, 48f, -24f, 0f, 6f, 6f, false),
+            Structure.Landmark("machine_barn", ValeriaZone.Farmstead, BuildingKind.Barn, 34f, -13f, 270f, 12f, 8f, true),
 
-            // the village west of the road: chapel, two houses, the old store and the ruin with its cellar
-            Structure.Landmark("chapel", ValeriaZone.Village, BuildingKind.Church, -30f, -8f, 90f, 14f, 10f, true),
-            Structure.Home("house_well", ValeriaZone.Village, HouseType.Single, 2, -14f, 18f, -6f, 6f),
-            Structure.Home("house_lane", ValeriaZone.Village, HouseType.Bungalow, 3, -30f, 24f, -22f, 12f),
-            Structure.Landmark("store", ValeriaZone.Village, BuildingKind.Bakery, -2f, 30f, 270f, 8f, 7f, true),
-            Structure.Home("ruin", ValeriaZone.Village, HouseType.Single, 0, -44f, 34f, -40f, 20f, ruin: true),
-
-            // the old guard post on the east track: barracks and a booth at the barrier
-            Structure.Home("guard_post", ValeriaZone.GuardPost, HouseType.Bungalow, 1, 38f, 6f, 26f, 8f),
-            Structure.Landmark("guard_booth", ValeriaZone.GuardPost, BuildingKind.BusShelter, 26f, 18f, 180f, 6f, 3f, false),
-
-            // Build 5, more to search and more cover (Orhan: "too much open space"): the toll house and a burnt-out
-            // farm by the road, a house on the way to the chapel, a ruin and a house in the west, two houses and a
-            // cottage north of the store, the machine barn and the tractor shed between farm and guard post, and the
-            // guard post's store room
-            Structure.Home("tollhouse", ValeriaZone.Roadside, HouseType.Single, 2, -14f, -49f, -14f, -38f),
-            Structure.Home("crash_farm", ValeriaZone.Roadside, HouseType.Bungalow, 0, -28f, -50f, -28f, -40f, ruin: true),
-            Structure.Home("house_square", ValeriaZone.Village, HouseType.Single, 3, -14f, -16f, -4f, -16f),
-            Structure.Home("ruin_west", ValeriaZone.Village, HouseType.Single, 3, -45f, -16f, -36f, -14f, ruin: true),
-            Structure.Home("house_west", ValeriaZone.Village, HouseType.Bungalow, 2, -45f, 10f, -36f, 14f),
-            Structure.Home("house_nw", ValeriaZone.Village, HouseType.Single, 1, -30f, 46f, -24f, 40f),
-            Structure.Home("cottage", ValeriaZone.Village, HouseType.Single, 1, 14f, 30f, 4f, 28f),
-            Structure.Home("house_north", ValeriaZone.Village, HouseType.Double, 3, 12f, 46f, 4f, 40f),
-            Structure.Home("tractor_shed", ValeriaZone.Farmstead, HouseType.Single, 0, 36f, -13f, 36f, -4f, ruin: true),
-            Structure.Home("post_store", ValeriaZone.GuardPost, HouseType.Single, 2, 48f, -6f, 38f, -6f),
-            Structure.Landmark("machine_barn", ValeriaZone.Farmstead, BuildingKind.Barn, 22f, -12f, 0f, 12f, 8f, true),
+            // the old guard post on the Postweg: smithy, barracks, store room and the booth at the barrier
+            Structure.HouseAt("smithy", ValeriaZone.GuardPost, HouseType.Single, 0, 24.5f, 6.5f, 180f),
+            Structure.HouseAt("guard_post", ValeriaZone.GuardPost, HouseType.Bungalow, 1, 41.5f, 14f, 180f),
+            Structure.HouseAt("post_store", ValeriaZone.GuardPost, HouseType.Single, 2, 44.5f, -3.5f, 335f),
+            Structure.Landmark("guard_booth", ValeriaZone.GuardPost, BuildingKind.BusShelter, 28f, -5.5f, 339f, 6f, 3f, false),
         };
 
         public static readonly SuburbsLayout.Road[] Roads =
         {
-            // the country road: from the crash site in the south-west up through the village to the north
-            new SuburbsLayout.Road("country_road", RoadKind.Street, 6f, -80f, -58f, -60f, -50f, -44f, -45f, -22f, -36f, -2f, -22f, 6f, -2f, 4f, 22f, -6f, 42f, -9f, 60f, -10f, 80f),
-            new SuburbsLayout.Road("farm_lane", RoadKind.Path, 4f, -2f, -22f, 16f, -27f, 32f, -30f, 46f, -32f).CapEnd(EndCap.FieldGate),
-            new SuburbsLayout.Road("post_track", RoadKind.Path, 4f, 6f, -2f, 22f, 6f, 40f, 12f, 52f, 14f).CapEnd(EndCap.Barrier),
-            new SuburbsLayout.Road("camp_track", RoadKind.Path, 3f, 40f, 12f, 40f, 28f, 34f, 40f),
-            new SuburbsLayout.Road("village_path", RoadKind.Path, 3f, 6f, -2f, -8f, 4f, -24f, 10f, -38f, 20f, -50f, 30f).CapEnd(EndCap.FieldGate),
+            // the country road: from the crash site in the south-west to the edge of the village
+            new SuburbsLayout.Road("country_road", RoadKind.Street, 6f, -80f, -58f, -60f, -50f, -44f, -45f, -26f, -38f, -10f, -28f, 0f, -16f, 4f, -8f).WithVerge(1.2f),
+            // narrower through the village, past the square and north
+            new SuburbsLayout.Road("village_street", RoadKind.Street, 5f, 4f, -8f, 4f, 13f, 2f, 24f, -3f, 36f, -7f, 46f, -9f, 60f, -10f, 80f).WithVerge(1.2f),
+            // Hofweg to the farm gate, Postweg through the guard post and on east, a side track to the camp
+            new SuburbsLayout.Road("farm_lane", RoadKind.Path, 4.5f, -2f, -18.4f, 8f, -24f, 13f, -33f, 17f, -36f),
+            new SuburbsLayout.Road("post_track", RoadKind.Path, 4.5f, 6.5f, -5.5f, 20f, -4f, 32f, 0.5f, 44f, 6f, 60f, 9f),
+            new SuburbsLayout.Road("camp_track", RoadKind.Path, 3.5f, 33f, 1f, 31.5f, 18f, 30f, 34f),
+            // Obergasse from the square to the radio mast, Teichweg to the pond and the orchard
+            new SuburbsLayout.Road("obergasse", RoadKind.Path, 4.5f, 1.5f, 12.5f, -31f, 12.5f, -41f, 19f, -47f, 29f, -51f, 40f, -51.5f, 41.5f),
+            new SuburbsLayout.Road("teichweg", RoadKind.Path, 3.5f, -14f, -30.5f, -26f, -21f, -38f, -17f, -53f, -12f).CapEnd(EndCap.FieldGate),
         };
 
         public static readonly SuburbsLayout.Patch[] Patches =
         {
-            new SuburbsLayout.Patch("farmyard", PatchKind.Paving, 10f, -34f, 34f, 8f),
-            new SuburbsLayout.Patch("wheat", PatchKind.Field, 14f, -54f, 36f, 8f),
-            new SuburbsLayout.Patch("kitchen_garden", PatchKind.Garden, -26f, 30f, 10f, 8f),
-            new SuburbsLayout.Patch("camp_ground", PatchKind.Asphalt, 26f, 34f, 18f, 16f),
-            new SuburbsLayout.Patch("village_square", PatchKind.Paving, -18f, 0f, 12f, 10f),
+            new SuburbsLayout.Patch("village_square", PatchKind.Paving, -16f, -0.5f, 17.5f, 10.75f),
+            new SuburbsLayout.Patch("farmyard", PatchKind.Paving, 18f, -42.5f, 17.5f, 12f),
+            new SuburbsLayout.Patch("machine_yard", PatchKind.Paving, 19f, -19f, 11f, 11.5f),
+            new SuburbsLayout.Patch("wheat", PatchKind.Field, 44.5f, -54f, 10.5f, 21f),
+            new SuburbsLayout.Patch("potato_field", PatchKind.Field, 11f, -54f, 9.5f, 13f),
+            new SuburbsLayout.Patch("kitchen_garden", PatchKind.Garden, -29.5f, 25f, 10f, 6f),
+            new SuburbsLayout.Patch("camp_ground", PatchKind.Asphalt, 24f, 32f, 20f, 18f),
         };
 
-        // ponds and walls you cannot cross: the creek pool south of the chapel, the well on the square
+        // ponds and walls you cannot cross: the pond by the Teichweg, the fountain in the middle of the square
         public static readonly SuburbsLayout.Blocker[] Blockers =
         {
             new SuburbsLayout.Blocker("pond", -40f, -32f, 12f, 8f),
-            new SuburbsLayout.Blocker("well", -13.5f, 3.5f, 3f, 3f),
+            new SuburbsLayout.Blocker("well", -8.5f, 3f, 3f, 3f),
+        };
+
+        // A wall, fence or hedge in a straight line of kit pieces; the gaps between lines are the gates. Solid, so the
+        // NavMesh goes around (all under 2.3 m: ValeriaBuilder folds them into the dressing chunks).
+        public readonly struct WallLine
+        {
+            public readonly string Piece;
+            public readonly Vector2 From, To;
+
+            public WallLine(string piece, float x1, float z1, float x2, float z2)
+            {
+                Piece = piece;
+                From = new Vector2(x1, z1);
+                To = new Vector2(x2, z2);
+            }
+        }
+
+        public static readonly WallLine[] Walls =
+        {
+            // the farmyard: gate to the Hofweg in the west, a gap to the fields in the south
+            new WallLine("Wall_Stone", 17.5f, -30.5f, 17.5f, -33.25f), new WallLine("Wall_Stone", 17.5f, -38.75f, 17.5f, -42.5f), new WallLine("Wall_Stone", 17.5f, -42.5f, 21.5f, -42.5f),
+            new WallLine("Wall_Stone", 30.5f, -42.5f, 32.5f, -42.5f),
+            // the churchyard, gates in the north and the south
+            new WallLine("Wall_Stone", -26f, -6f, -13.5f, -6f), new WallLine("Wall_Stone", -26f, -15f, -19.5f, -15f), new WallLine("Wall_Stone", -16.5f, -15f, -10f, -15f),
+            new WallLine("Wall_Stone", -26f, -15f, -26f, -6f), new WallLine("Wall_Stone", -10f, -15f, -10f, -6f),
+            // north side of the country road before the village
+            new WallLine("Wall_Stone", -35.5f, -36.6f, -27.4f, -33.5f),
+            // the pasture (gates west and north-east) and the potato field
+            new WallLine("Fence_Rural", 39f, -20f, 55f, -20f), new WallLine("Fence_Rural", 39f, -20f, 39f, -17f), new WallLine("Fence_Rural", 39f, -13.5f, 39f, -10.5f),
+            new WallLine("Fence_Rural", 39f, -10.5f, 51f, -10.5f), new WallLine("Fence_Rural", 11f, -41f, 17f, -41f),
+            // the guard post
+            new WallLine("Fence_Wire", 34.5f, 19.5f, 50f, 19.5f), new WallLine("Fence_Wire", 50f, 19.5f, 50f, 10.5f),
+            // the scrapyard, gates in the north and the west
+            new WallLine("Fence_Wire", -7f, -39f, -3f, -39f), new WallLine("Fence_Wire", 0f, -39f, 3.5f, -39f), new WallLine("Fence_Wire", -7f, -39f, -7f, -43.5f),
+            new WallLine("Fence_Wire", -7f, -46.5f, -7f, -50f), new WallLine("Fence_Wire", -7f, -50f, 3.5f, -50f), new WallLine("Fence_Wire", 3.5f, -50f, 3.5f, -39f),
+            // behind the gardens of the Obergasse, the west edge
+            new WallLine("Hedge", -30f, 31.5f, -19f, 31.5f), new WallLine("Hedge", -55f, -34f, -55f, -14f),
         };
 
         public static readonly Exit[] Exits =
@@ -279,33 +331,33 @@ namespace Dustline.Raid
         public static readonly Squad[] Squads =
         {
             // scavengers by a fire next to the crashed truck
-            new Squad("road_fire", ValeriaZone.Roadside, -20f, -30f, false, M(Scavenger, 2)).Camp(),
+            new Squad("road_fire", ValeriaZone.Roadside, -24f, -31f, false, M(Scavenger, 2)).Camp(),
             // a round through the farmyard and behind the barn
-            new Squad("farm", ValeriaZone.Farmstead, 22f, -30f, false, M(Raider), M(Scavenger)).Patrol(12f, -30f, 30f, -31f, 46f, -34f, 46f, -46f, 28f, -48f),
-            // on guard at the chapel door, one of them with grenades
-            new Squad("chapel", ValeriaZone.Village, -22f, -6f, false, M(Scavenger, 2), M(Bomber)),
-            // along the village path, past the well and the ruin
-            new Squad("village", ValeriaZone.Village, -10f, 8f, false, M(Rifleman), M(Scavenger)).Patrol(-6f, 6f, -22f, 10f, -36f, 18f, -20f, 30f, -8f, 22f),
+            new Squad("farm", ValeriaZone.Farmstead, 24f, -36f, false, M(Raider), M(Scavenger)).Patrol(10f, -27f, 17.5f, -36f, 27f, -36f, 34.25f, -29f, 47f, -34f, 45f, -47f, 33f, -45f, 27f, -38f),
+            // on guard on the square before the chapel door, one of them with grenades
+            new Squad("chapel", ValeriaZone.Village, -13.5f, 2.5f, false, M(Scavenger, 2), M(Bomber)),
+            // up the Obergasse, back through the gardens and past the store
+            new Squad("village", ValeriaZone.Village, -3f, 6f, false, M(Rifleman), M(Scavenger)).Patrol(-3f, 6f, -24f, 12.5f, -41f, 19.5f, -25f, 28f, -4f, 29f),
             // the guard post holds the barrier, a marksman watches the road
-            new Squad("guard_post", ValeriaZone.GuardPost, 30f, 10f, false, M(Raider), M(Rifleman), M(Marksman)),
+            new Squad("guard_post", ValeriaZone.GuardPost, 36f, 7f, false, M(Raider), M(Rifleman), M(Marksman)),
             // the Scrap Warlord in his camp, two raiders with him (questline-masterplan): one rushes you
             new Squad("boss", ValeriaZone.WarlordCamp, 34f, 44f, true, M(BossPrefab), M(Raider), M(Stormer)),
 
             // Build 5: a round through the machine yard, the west ruins, the lane north of the store, the toll house
-            new Squad("machine_yard", ValeriaZone.Farmstead, 28f, -4f, false, M(Raider), M(Scavenger)).Patrol(14f, -4f, 30f, -4f, 43f, -19f, 28f, -19f),
-            new Squad("west_ruins", ValeriaZone.Village, -40f, -6f, false, M(Shotgunner), M(Scavenger)),
-            new Squad("north_lane", ValeriaZone.Village, 6f, 36f, false, M(Rifleman), M(Scavenger)).Patrol(6f, 36f, 20f, 36f, 20f, 54f, 2f, 52f),
-            new Squad("toll", ValeriaZone.Roadside, -12f, -40f, false, M(Scavenger, 2)).Camp(),
+            new Squad("machine_yard", ValeriaZone.Farmstead, 24f, -12f, false, M(Raider), M(Scavenger)).Patrol(12f, -7f, 24f, -13f, 40f, -22.5f, 44f, -12.5f, 33f, -2f),
+            new Squad("west_ruins", ValeriaZone.Village, -41f, -0.5f, false, M(Shotgunner), M(Scavenger)),
+            new Squad("north_lane", ValeriaZone.Village, 6f, 28f, false, M(Rifleman), M(Scavenger)).Patrol(5f, 26f, -3f, 46f, 14f, 52.5f, 17f, 33f),
+            new Squad("toll", ValeriaZone.Roadside, -15f, -35.5f, false, M(Scavenger, 2)).Camp(),
 
             // only in some raids (Variants): camps at the mill, by the pond, in the scrapyard and in the north
-            new Squad("camp_mill", ValeriaZone.Farmstead, 38f, -48f, false, M(Raider), M(Scavenger)).Camp().Optional("camp_mill"),
-            new Squad("camp_pond", ValeriaZone.Village, -34f, -19f, false, M(Scavenger, 2)).Camp().Optional("camp_pond"),
-            new Squad("camp_scrap", ValeriaZone.Roadside, 0f, -46f, false, M(Rifleman), M(Scavenger)).Camp().Optional("camp_scrap"),
-            new Squad("camp_north", ValeriaZone.Village, -38f, 40f, false, M(Raider), M(Bomber)).Camp().Optional("camp_north"),
+            new Squad("camp_mill", ValeriaZone.Farmstead, 47f, -47f, false, M(Raider), M(Scavenger)).Camp().Optional("camp_mill"),
+            new Squad("camp_pond", ValeriaZone.Village, -46f, -19f, false, M(Scavenger, 2)).Camp().Optional("camp_pond"),
+            new Squad("camp_scrap", ValeriaZone.Roadside, -1f, -45.5f, false, M(Rifleman), M(Scavenger)).Camp().Optional("camp_scrap"),
+            new Squad("camp_north", ValeriaZone.Village, -28f, 40f, false, M(Raider), M(Bomber)).Camp().Optional("camp_north"),
         };
 
         // What only some raids have (RaidVariety, rolled at raid start by RaidVariants): the camps above with their
-        // loot, two roadblocks, a wrecked convoy on the village path and one stash in the south and one in the north.
+        // loot, two roadblocks, a wrecked convoy on the Obergasse and one stash in the south and one in the north.
         public static readonly MapVariant[] Variants =
         {
             new MapVariant("camp_mill", 0.5f), new MapVariant("camp_pond", 0.5f), new MapVariant("camp_scrap", 0.45f), new MapVariant("camp_north", 0.4f),
@@ -317,23 +369,23 @@ namespace Dustline.Raid
         public static readonly ContainerSpot[] Containers =
         {
             // roadside: the crash site and the fire
-            new ContainerSpot("SupplyCrate", ValeriaZone.Roadside, -38f, -38f), new ContainerSpot("Suitcase", ValeriaZone.Roadside, -33f, -46f),
-            new ContainerSpot("Toolbox", ValeriaZone.Roadside, -14f, -36f), new ContainerSpot("DuffelBag", ValeriaZone.Roadside, -4f, -30f),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Roadside, -38f, -38f), new ContainerSpot("Suitcase", ValeriaZone.Roadside, -44f, -38.5f),
+            new ContainerSpot("Toolbox", ValeriaZone.Roadside, -11.5f, -34f), new ContainerSpot("DuffelBag", ValeriaZone.Roadside, -6f, -33.5f),
 
             // farmstead: in the farmhouse, in the barn, at the silo, in the yard
-            new ContainerSpot("MedicalBox", ValeriaZone.Farmstead, 15f, -41f), new ContainerSpot("Suitcase", ValeriaZone.Farmstead, 21f, -39f),
-            new ContainerSpot("SupplyCrate", ValeriaZone.Farmstead, 35f, -41f), new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 41f, -39f),
-            new ContainerSpot("DuffelBag", ValeriaZone.Farmstead, 44f, -28f), new ContainerSpot("SupplyCrate", ValeriaZone.Farmstead, 28f, -24f),
+            new ContainerSpot("MedicalBox", ValeriaZone.Farmstead, 29f, -25f), new ContainerSpot("Suitcase", ValeriaZone.Farmstead, 23f, -27f),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Farmstead, 40.5f, -39.5f), new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 38.5f, -33.5f),
+            new ContainerSpot("DuffelBag", ValeriaZone.Farmstead, 43f, -28.5f), new ContainerSpot("SupplyCrate", ValeriaZone.Farmstead, 36.5f, -24.5f),
 
             // village: chapel, houses, store, ruin and its cellar
-            new ContainerSpot("Suitcase", ValeriaZone.Village, -31f, -12f), new ContainerSpot("MedicalBox", ValeriaZone.Village, -29f, -4f),
-            new ContainerSpot("DuffelBag", ValeriaZone.Village, -14f, 18f), new ContainerSpot("Toolbox", ValeriaZone.Village, -30f, 24f),
-            new ContainerSpot("MedicalBox", ValeriaZone.Village, -2f, 30f), new ContainerSpot("SupplyCrate", ValeriaZone.Village, -44f, 34f),
-            new ContainerSpot("Suitcase", ValeriaZone.Village, -46f, 33f), new ContainerSpot("DuffelBag", ValeriaZone.Village, -10f, 0f),
+            new ContainerSpot("Suitcase", ValeriaZone.Village, -22f, -1.5f), new ContainerSpot("MedicalBox", ValeriaZone.Village, -20f, 6.5f),
+            new ContainerSpot("DuffelBag", ValeriaZone.Village, -14f, 21.5f), new ContainerSpot("Toolbox", ValeriaZone.Village, -24f, 20.5f),
+            new ContainerSpot("MedicalBox", ValeriaZone.Village, -6f, 21.5f), new ContainerSpot("SupplyCrate", ValeriaZone.Village, -40.5f, 36.5f),
+            new ContainerSpot("Suitcase", ValeriaZone.Village, -41.5f, 38.5f), new ContainerSpot("DuffelBag", ValeriaZone.Village, -3.5f, 9f),
 
             // guard post
-            new ContainerSpot("WeaponCase", ValeriaZone.GuardPost, 38f, 6f), new ContainerSpot("SupplyCrate", ValeriaZone.GuardPost, 24f, 13f),
-            new ContainerSpot("MedicalBox", ValeriaZone.GuardPost, 40f, 4f), new ContainerSpot("Toolbox", ValeriaZone.GuardPost, 46f, 14f),
+            new ContainerSpot("WeaponCase", ValeriaZone.GuardPost, 41.5f, 14f), new ContainerSpot("SupplyCrate", ValeriaZone.GuardPost, 23f, -6.5f),
+            new ContainerSpot("MedicalBox", ValeriaZone.GuardPost, 43f, 16.5f), new ContainerSpot("Toolbox", ValeriaZone.GuardPost, 49f, 13f),
 
             // the Warlord's camp
             new ContainerSpot("WeaponCase", ValeriaZone.WarlordCamp, 30f, 47f), new ContainerSpot("WeaponCase", ValeriaZone.WarlordCamp, 39f, 46f),
@@ -342,78 +394,88 @@ namespace Dustline.Raid
 
             // Build 5: two in every new building (the middle and a free corner, make_suburbs_kit.furnish), a second
             // one in two village houses, small finds outside (scrapyard, sandbags, wrecks)
-            new ContainerSpot("Suitcase", ValeriaZone.Roadside, -14f, -49f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, -16.8f, -46.7f),
-            new ContainerSpot("Toolbox", ValeriaZone.Roadside, -28f, -50f), new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -24.6f, -48.2f),
-            new ContainerSpot("MedicalBox", ValeriaZone.Village, -14f, -16f), new ContainerSpot("Footlocker", ValeriaZone.Village, -11.7f, -13.2f),
-            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -45f, -16f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -43.4f, -12.8f),
-            new ContainerSpot("Suitcase", ValeriaZone.Village, -45f, 10f), new ContainerSpot("Footlocker", ValeriaZone.Village, -42f, 7.6f),
-            new ContainerSpot("DuffelBag", ValeriaZone.Village, -30f, 46f), new ContainerSpot("Footlocker", ValeriaZone.Village, -26.4f, 46.4f),
-            new ContainerSpot("Footlocker", ValeriaZone.Village, 14f, 30f), new ContainerSpot("MedicalBox", ValeriaZone.Village, 12.3f, 26.8f),
-            new ContainerSpot("Suitcase", ValeriaZone.Village, 11.8f, 45.9f), new ContainerSpot("Footlocker", ValeriaZone.Village, 8.1f, 47.6f),
-            new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 36f, -13f), new ContainerSpot("ScrapPile", ValeriaZone.Farmstead, 33.2f, -10.7f),
-            new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 48f, -6f), new ContainerSpot("MedicalBox", ValeriaZone.GuardPost, 45.7f, -8.8f),
-            new ContainerSpot("SupplyCrate", ValeriaZone.Farmstead, 23.5f, -12f), new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 20.5f, -9.8f),
-            new ContainerSpot("Footlocker", ValeriaZone.Village, -10.4f, 17.7f), new ContainerSpot("Footlocker", ValeriaZone.Village, -31.8f, 20.6f),
-            new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -2.5f, -41f), new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -7f, -41.5f),
-            new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 15.5f, -7.5f), new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 42.5f, 1.5f),
-            new ContainerSpot("AmmoCan", ValeriaZone.Village, -40f, 4f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -17f, 46f),
+            new ContainerSpot("Suitcase", ValeriaZone.Roadside, -14f, -41.5f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, -17.5f, -41f),
+            new ContainerSpot("Toolbox", ValeriaZone.Roadside, -31f, -49f), new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -28.5f, -46f),
+            new ContainerSpot("MedicalBox", ValeriaZone.Village, -4.5f, -5.5f), new ContainerSpot("Footlocker", ValeriaZone.Village, -2f, -2.5f),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -43.5f, -6.5f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -41.5f, -9.5f),
+            new ContainerSpot("Suitcase", ValeriaZone.Village, -38.5f, 7.5f), new ContainerSpot("Footlocker", ValeriaZone.Village, -34.5f, 7f),
+            new ContainerSpot("DuffelBag", ValeriaZone.Village, -35f, 25.5f), new ContainerSpot("Footlocker", ValeriaZone.Village, -34f, 22f),
+            new ContainerSpot("Footlocker", ValeriaZone.Village, 12.5f, 22f), new ContainerSpot("MedicalBox", ValeriaZone.Village, 10f, 19f),
+            new ContainerSpot("Suitcase", ValeriaZone.Village, -13f, 36f), new ContainerSpot("Footlocker", ValeriaZone.Village, -9.5f, 33.5f),
+            new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 26f, -46.5f), new ContainerSpot("ScrapPile", ValeriaZone.Farmstead, 23f, -44f),
+            new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 44.5f, -3.5f), new ContainerSpot("MedicalBox", ValeriaZone.GuardPost, 41f, -2.5f),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Farmstead, 34f, -11.5f), new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 32f, -14.5f),
+            new ContainerSpot("Footlocker", ValeriaZone.Village, -11.5f, 19.5f), new ContainerSpot("Footlocker", ValeriaZone.Village, -27.5f, 18.5f),
+            new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -2.5f, -42.5f), new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -5f, -47.5f),
+            new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 19.5f, -9.5f), new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 35f, 6f),
+            new ContainerSpot("AmmoCan", ValeriaZone.Village, -44f, 0f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -20.5f, 47.5f),
+
+            // layout B: the new houses (both town houses, the terrace, the smithy, the house at the crossing)
+            new ContainerSpot("Suitcase", ValeriaZone.Village, 13f, 2f), new ContainerSpot("Footlocker", ValeriaZone.Village, 10f, 0f),
+            new ContainerSpot("MedicalBox", ValeriaZone.Village, 13f, 10f), new ContainerSpot("Footlocker", ValeriaZone.Village, 10f, 8f),
+            new ContainerSpot("DuffelBag", ValeriaZone.Village, 5f, 41f), new ContainerSpot("Footlocker", ValeriaZone.Village, 5.5f, 33f),
+            new ContainerSpot("Toolbox", ValeriaZone.GuardPost, 24.5f, 6.5f), new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 27.5f, 4f),
+            new ContainerSpot("Suitcase", ValeriaZone.Roadside, 11f, -15.5f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, 7.5f, -17f),
 
             // only in some raids (Variants)
-            new ContainerSpot("DuffelBag", ValeriaZone.Farmstead, 35.5f, -52.5f, 0f, "camp_mill"), new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 42f, -50f, 0f, "camp_mill"),
-            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -38f, -22.5f, 0f, "camp_pond"), new ContainerSpot("Footlocker", ValeriaZone.Village, -31f, -21f, 0f, "camp_pond"),
-            new ContainerSpot("AmmoCan", ValeriaZone.Roadside, -5f, -47.5f, 0f, "camp_scrap"),
-            new ContainerSpot("Toolbox", ValeriaZone.Village, -41f, 43f, 0f, "camp_north"), new ContainerSpot("AmmoCan", ValeriaZone.Village, -35f, 43.5f, 0f, "camp_north"),
-            new ContainerSpot("AmmoCan", ValeriaZone.Village, 9.5f, 10.5f, 0f, "block_road"),
-            new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 12f, -20f, 0f, "block_farm"),
-            new ContainerSpot("DuffelBag", ValeriaZone.Village, -28f, 8f, 0f, "convoy"), new ContainerSpot("Suitcase", ValeriaZone.Village, -34f, 12.5f, 0f, "convoy"),
-            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -52f, -8f, 0f, "stash_west"),
-            new ContainerSpot("DuffelBag", ValeriaZone.Farmstead, 51f, -36f, 0f, "stash_mill"),
-            new ContainerSpot("DuffelBag", ValeriaZone.GuardPost, 52f, 26f, 0f, "stash_post"),
-            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -20f, 52f, 0f, "stash_lane"),
+            new ContainerSpot("DuffelBag", ValeriaZone.Farmstead, 47f, -51f, 0f, "camp_mill"), new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 45.5f, -44f, 0f, "camp_mill"),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -43f, -23.5f, 0f, "camp_pond"), new ContainerSpot("Footlocker", ValeriaZone.Village, -48.5f, -24f, 0f, "camp_pond"),
+            new ContainerSpot("AmmoCan", ValeriaZone.Roadside, 1.5f, -47f, 0f, "camp_scrap"),
+            new ContainerSpot("Toolbox", ValeriaZone.Village, -30f, 43f, 0f, "camp_north"), new ContainerSpot("AmmoCan", ValeriaZone.Village, -25f, 41.5f, 0f, "camp_north"),
+            new ContainerSpot("AmmoCan", ValeriaZone.Village, -5.5f, 30.5f, 0f, "block_road"),
+            new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 2f, -25f, 0f, "block_farm"),
+            new ContainerSpot("DuffelBag", ValeriaZone.Village, -30.5f, 8f, 0f, "convoy"), new ContainerSpot("Suitcase", ValeriaZone.Village, -35f, 10.5f, 0f, "convoy"),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -51.5f, -6f, 0f, "stash_west"),
+            new ContainerSpot("DuffelBag", ValeriaZone.Farmstead, 53f, -29f, 0f, "stash_mill"),
+            new ContainerSpot("DuffelBag", ValeriaZone.GuardPost, 52.5f, 25f, 0f, "stash_post"),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -20f, 50f, 0f, "stash_lane"),
         };
 
         // the story spots: your truck in the ditch, the scavengers' fire, the barricades of the camp, the barrier
         public static readonly Prop[] Props =
         {
-            new Prop("Wreck_Van", -40f, -42f, 120f), new Prop("Wreck_Burned", -28f, -44f, 40f), new Prop("Cart_Overturned", -36f, -48f, 10f),
-            new Prop("Campfire", -20f, -32f), new Prop("Tent_Small", -16f, -27f, 200f), new Prop("JerryCans", -23f, -28f, 70f),
-            new Prop("Scarecrow", 24f, -52f, 180f), new Prop("Wreck_Pickup", 30f, -20f, 80f), new Prop("Barrels_Group", 46.5f, -38f),
-            new Prop("Shed", 8f, -44f, 90f), new Prop("Clothesline_Colorful", 12f, -33f),
-            new Prop("Roadblock", 22f, 7f, 70f), new Prop("Sandbags", 32f, 15f, 0f), new Prop("Sandbags", 31f, 1f, 90f), new Prop("Lantern_Post", 28f, 15f),
+            new Prop("Wreck_Van", -40.5f, -39.5f, 115f), new Prop("Wreck_Burned", -21.5f, -41f, 40f), new Prop("Cart_Overturned", -23f, -44.5f, 10f),
+            new Prop("Campfire", -22f, -30f), new Prop("Tent_Small", -27f, -30.5f, 200f), new Prop("JerryCans", -23f, -28f, 70f),
+            new Prop("Scarecrow", 24f, -52f, 180f), new Prop("Wreck_Pickup", 22.5f, -16.5f, 80f), new Prop("Barrels_Group", 46.5f, -38f),
+            new Prop("Shed", 8f, -44f, 90f), new Prop("Clothesline_Colorful", 16f, -27f),
+            new Prop("Roadblock", 29f, -1f, 110f), new Prop("Sandbags", 39f, 8.5f, 0f), new Prop("Sandbags", 32.5f, -3f, 90f), new Prop("Lantern_Post", 28f, 15f),
             new Prop("Campfire", 34f, 41f), new Prop("Tarp_Shelter", 29f, 44f, 20f), new Prop("Tent_Small", 40f, 42f, 250f), new Prop("Crates_Stack", 37f, 48f),
             new Prop("Board_Graffiti", 26f, 36f, 300f), new Prop("Board_Graffiti", 43f, 33f, 30f), new Prop("Roadblock", 36f, 31f, 10f),
             new Prop("Wreck_Flipped", 46f, 42f, 75f), new Prop("FireBarrel", 31f, 38f), new Prop("FireBarrel", 42f, 47f), new Prop("Lantern_Post", 38f, 36f),
-            new Prop("Dumpster", 3f, 35f, 90f), new Prop("Bench", -18f, -3f, 90f), new Prop("Lamp", -10f, 6f), new Prop("Lamp", 4f, 18f),
-            new Prop("Fridge_Dumped", -40f, 30f, 30f), new Prop("Mattress", -38f, 40f, 10f), new Prop("Planter_Overgrown", -34f, 30f),
-            new Prop("RoadSign_Bent", -8f, 48f, 180f), new Prop("Roadblock", -9f, 46f, 0f), new Prop("RoadSign_Bent", -42f, -40f, 45f),
+            new Prop("Dumpster", -5f, 27.5f, 90f), new Prop("Bench", -10.5f, 4.5f, 90f), new Prop("Lamp", -10f, 6f), new Prop("Lamp", 7f, 17f),
+            new Prop("Fridge_Dumped", -40f, 30f, 30f), new Prop("Mattress", -33f, 37f, 10f), new Prop("Planter_Overgrown", -34f, 30f),
+            new Prop("RoadSign_Bent", -11.5f, 48f, 180f), new Prop("Roadblock", -9f, 46f, 0f), new Prop("RoadSign_Bent", -42f, -40f, 45f),
             new Prop("Lantern_Post", -48f, 40f), new Prop("Crates_Stack", -48f, 46f, 90f),
             new Prop("Sandbags", 6f, -48f, 0f), new Prop("Cones", 10f, -48f),
             // the farm of the valley (Valeria kit): the mill on the field, hay, the cart, the trough, the tower of the guard post
-            new Prop("Windmill", 52f, -50f, 220f), new Prop("HayBale", 27f, -46f, 20f), new Prop("HayBale", 25.4f, -46.6f, 80f),
-            new Prop("Haystack", 33f, -47f, 0f), new Prop("HayCart", 4f, -38f, 30f), new Prop("Trough", 34f, -25f, 90f),
+            new Prop("Windmill", 52f, -50f, 220f), new Prop("HayBale", 35.5f, -46f, 20f), new Prop("HayBale", 37f, -46.5f, 80f),
+            new Prop("Haystack", 33f, -47f, 0f), new Prop("HayCart", 6f, -36.5f, 30f), new Prop("Trough", 34f, -25f, 90f),
             new Prop("Watchtower", 44f, 22f, 0f), new Prop("Sign_Valeria", -27f, -32.5f, 60f),
+
+            // the grain silo behind the barn
+            new Prop("Silo", 46.5f, -41.5f),
 
             // Build 5: the scrapyard south of the crossing, sandbag nests and wrecks for cover in the open land,
             // sheds, a barricade in the west, junk in the north
-            new Prop("Wreck_Kombi", -4f, -38.5f, 30f), new Prop("Wreck_Burned", 1f, -43f, 100f), new Prop("Barrels_Group", -8.5f, -44.5f, 10f),
+            new Prop("Wreck_Kombi", -4.5f, -41.5f, 30f), new Prop("Wreck_Burned", 1f, -43f, 100f), new Prop("Barrels_Group", -9.5f, -48.5f, 10f),
             new Prop("Crates_Stack", 0.5f, -38f, 15f), new Prop("Trash_Burnt", -5f, -44.5f), new Prop("Fridge_Dumped", -9.5f, -38f, 200f),
-            new Prop("Sandbags", 14f, -5.5f, 0f), new Prop("Sandbags", 12.6f, -7f, 90f), new Prop("Wreck_Pickup", 9.5f, -14f, 60f),
-            new Prop("Sandbags", 44f, 0.5f, 0f), new Prop("Sandbags", 41f, 0.5f, 0f), new Prop("Crates_Stack", 52f, 2f, 90f),
-            new Prop("Shed", 26f, -1f, 0f), new Prop("Shed", -36f, 49f, 180f), new Prop("Shed", 4f, -50f, 0f),
-            new Prop("Roadblock", -39f, 1.5f, 0f), new Prop("Sandbags", -42f, 2.5f, 90f), new Prop("JerryCans", -37f, 4f, 30f),
+            new Prop("Sandbags", 18.5f, -8f, 0f), new Prop("Sandbags", 17f, -9.5f, 90f), new Prop("Wreck_Pickup", 8f, -32f, 60f),
+            new Prop("Sandbags", 36f, -3.5f, 0f), new Prop("Sandbags", 41f, 0.5f, 0f), new Prop("Crates_Stack", 52f, 2f, 90f),
+            new Prop("Shed", 16.5f, -24.5f, 0f), new Prop("Shed", -36f, 49f, 180f), new Prop("Shed", -2f, -52.5f, 0f),
+            new Prop("Roadblock", -39f, 1.5f, 0f), new Prop("Sandbags", -42f, 2.5f, 90f), new Prop("JerryCans", -37.5f, -1f, 30f),
             new Prop("Wreck_Van", -18f, 48f, 70f), new Prop("Board_Graffiti", -22f, 42f, 30f), new Prop("Wreck_Flipped", 20f, 22f, 15f),
-            new Prop("Barrels_Group", 18.5f, -18.5f, 90f), new Prop("Cart_Overturned", 30f, -18.5f, 40f), new Prop("Wreck_Kombi", 46f, -16f, 170f),
-            new Prop("Sandbags", -22f, -22f, 45f), new Prop("Sandbags", 22f, 30f, 90f), new Prop("Tree_Fallen", 0f, 4f, 80f),
+            new Prop("Barrels_Group", 18.5f, -18.5f, 90f), new Prop("Cart_Overturned", 27f, -17f, 40f), new Prop("Wreck_Kombi", 46f, -16f, 170f),
+            new Prop("Sandbags", -21f, -19f, 45f), new Prop("Sandbags", 22f, 30f, 90f), new Prop("Tree_Fallen", 0f, 4f, 80f),
 
             // only in some raids (Variants)
             new Prop("Campfire", 38f, -51f, 0f, "camp_mill"), new Prop("Tent_Small", 41f, -53f, 200f, "camp_mill"), new Prop("Sandbags", 35f, -45f, 20f, "camp_mill"),
-            new Prop("Campfire", -35f, -22f, 0f, "camp_pond"), new Prop("Tarp_Shelter", -30f, -18.5f, 160f, "camp_pond"),
-            new Prop("Campfire", 0f, -49f, 0f, "camp_scrap"), new Prop("Tarp_Shelter", 4.5f, -46f, 250f, "camp_scrap"),
+            new Prop("Campfire", -46f, -22f, 0f, "camp_pond"), new Prop("Tarp_Shelter", -49.5f, -20.5f, 160f, "camp_pond"),
+            new Prop("Campfire", -1.5f, -48f, 0f, "camp_scrap"), new Prop("Tarp_Shelter", 0.8f, -48.6f, 250f, "camp_scrap"),
             new Prop("Campfire", -38f, 43f, 0f, "camp_north"), new Prop("Tent_Small", -43f, 46f, 30f, "camp_north"), new Prop("FireBarrel", -35f, 39f, 0f, "camp_north"),
-            new Prop("Roadblock", 3.6f, 12f, 0f, "block_road"), new Prop("Sandbags", 9.2f, 13f, 90f, "block_road"), new Prop("Cones", 6.5f, 9f, 0f, "block_road"),
-            new Prop("Board_Graffiti", 6f, -23f, 75f, "block_farm"), new Prop("Sandbags", 9.5f, -19.5f, 0f, "block_farm"), new Prop("Wreck_Burned", 3f, -27f, 20f, "block_farm"),
-            new Prop("Wreck_Pickup", -31f, 15f, 125f, "convoy"), new Prop("Wreck_Van", -25.5f, 9f, 60f, "convoy"), new Prop("JerryCans", -31.5f, 11f, 0f, "convoy"),
-            new Prop("Crates_Stack", -53f, -10.5f, 0f, "stash_west"), new Prop("Mattress", -53.5f, -5f, 80f, "stash_west"),
+            new Prop("Roadblock", 0f, 30f, 20f, "block_road"), new Prop("Sandbags", 6.5f, 30f, 90f, "block_road"), new Prop("Cones", 2f, 27f, 0f, "block_road"),
+            new Prop("Board_Graffiti", 1f, -23.5f, 75f, "block_farm"), new Prop("Sandbags", 4.5f, -26.5f, 0f, "block_farm"), new Prop("Wreck_Burned", 6f, -28.5f, 20f, "block_farm"),
+            new Prop("Wreck_Pickup", -31f, 15f, 125f, "convoy"), new Prop("Wreck_Van", -28.5f, 10f, 60f, "convoy"), new Prop("JerryCans", -32f, 9.5f, 0f, "convoy"),
+            new Prop("Crates_Stack", -54f, -8f, 0f, "stash_west"), new Prop("Mattress", -53.5f, -4.5f, 80f, "stash_west"),
             new Prop("Tarp_Shelter", 52f, -33f, 0f, "stash_mill"),
             new Prop("Tarp_Shelter", 52f, 29f, 0f, "stash_post"), new Prop("JerryCans", 50f, 25f, 0f, "stash_post"),
             new Prop("Fridge_Dumped", -22f, 52.5f, 90f, "stash_lane"), new Prop("Crates_Stack", -18f, 54f, 0f, "stash_lane"),

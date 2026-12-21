@@ -51,18 +51,92 @@ namespace Dustline.Tests
             Assert.IsEmpty(open, "ends in the open: " + string.Join(", ", open));
         }
 
+        // the outline of a (turned) footprint, a point every half meter
+        static IEnumerable<Vector3> Outline(ValeriaLayout.Structure s)
+        {
+            Quaternion turn = Quaternion.Euler(0f, s.Yaw, 0f);
+            Vector2 half = s.Size * 0.5f;
+            for (float x = -half.x; x <= half.x; x += 0.5f)
+            {
+                yield return s.Center + turn * new Vector3(x, 0f, -half.y);
+                yield return s.Center + turn * new Vector3(x, 0f, half.y);
+            }
+            for (float z = -half.y; z <= half.y; z += 0.5f)
+            {
+                yield return s.Center + turn * new Vector3(-half.x, 0f, z);
+                yield return s.Center + turn * new Vector3(half.x, 0f, z);
+            }
+        }
+
+        // Real rectangles since layout B: rows built onto each other are wanted (store and house_well, the town houses),
+        // the old test with circles around the footprints forbade them. At least half a meter between two walls.
         [Test]
         public void Structures_DoNotOverlap()
         {
-            ValeriaLayout.Structure[] all = ValeriaLayout.Structures;
-            for (int i = 0; i < all.Length; i++)
-            for (int j = i + 1; j < all.Length; j++)
+            var bad = new List<string>();
+            foreach (ValeriaLayout.Structure a in ValeriaLayout.Structures)
+                foreach (ValeriaLayout.Structure other in ValeriaLayout.Structures)
+                    if (a != other && Outline(a).Any(p => other.Inside(p, 0.49f)))
+                        bad.Add($"{a.Id} and {other.Id}");
+            Assert.IsEmpty(bad, string.Join(", ", bad));
+        }
+
+        // The store stood on the country road and the guard post on two tracks (until layout B).
+        [Test]
+        public void Structures_StandBesideTheRoads()
+        {
+            var bad = new List<string>();
+            foreach (ValeriaLayout.Structure s in ValeriaLayout.Structures)
+                foreach (SuburbsLayout.Road road in ValeriaLayout.Roads)
+                    if (Outline(s).Any(p => road.DistanceTo(new Vector2(p.x, p.z)) < road.HalfWidth + 0.3f))
+                        bad.Add($"{s.Id} on {road.Id}");
+            Assert.IsEmpty(bad, string.Join(", ", bad));
+        }
+
+        // Houses look at their street. Not the farm buildings (they look at their yard), the chapel (at the square) and
+        // the ruin in the orchard.
+        [Test]
+        public void Houses_StandAtTheirStreet()
+        {
+            var elsewhere = new HashSet<string> { "farmhouse", "barn", "tractor_shed", "silo", "machine_barn", "chapel", "ruin_west", "guard_booth" };
+            var bad = new List<string>();
+            foreach (ValeriaLayout.Structure s in ValeriaLayout.Structures.Where(s => !elsewhere.Contains(s.Id)))
             {
-                float reach = all[i].Size.magnitude * 0.5f + all[j].Size.magnitude * 0.5f;
-                float apart = Vector3.Distance(all[i].Center, all[j].Center);
-                // circles around the footprints, a little generous: they may only touch at the corners
-                Assert.That(apart, Is.GreaterThan(reach * 0.8f), $"{all[i].Id} and {all[j].Id}");
+                float edge = ValeriaLayout.Roads.Min(r => r.DistanceTo(new Vector2(s.Door.x, s.Door.z)) - r.HalfWidth);
+                if (edge < 1.5f || edge > 5.5f)
+                    bad.Add($"{s.Id} {edge:F1} m");
             }
+            Assert.IsEmpty(bad, "door to the edge of the street: " + string.Join(", ", bad));
+        }
+
+        [Test]
+        public void MainWays_AreWideEnough()
+        {
+            foreach (string id in new[] { "country_road", "village_street", "farm_lane", "post_track", "obergasse" })
+                Assert.That(ValeriaLayout.Roads.First(r => r.Id == id).Width, Is.GreaterThanOrEqualTo(4.5f), id);
+        }
+
+        [Test]
+        public void Walls_LeaveRoadsDoorsContainersAndPostsFree()
+        {
+            var bad = new List<string>();
+            foreach (ValeriaLayout.WallLine wall in ValeriaLayout.Walls)
+            {
+                Assert.IsTrue(ValeriaKit.Known(wall.Piece), wall.Piece);
+                int steps = Mathf.CeilToInt(Vector2.Distance(wall.From, wall.To) / 0.5f);
+                for (int i = 0; i <= steps; i++)
+                {
+                    Vector2 p = Vector2.Lerp(wall.From, wall.To, i / (float)steps);
+                    var at = new Vector3(p.x, 0f, p.y);
+                    string where = $"{wall.Piece} at {p.x:F1},{p.y:F1}";
+                    bad.AddRange(ValeriaLayout.Roads.Where(r => r.DistanceTo(p) < r.HalfWidth).Select(r => $"{where} on {r.Id}"));
+                    bad.AddRange(ValeriaLayout.Structures.Where(s => s.Inside(at, -0.1f)).Select(s => $"{where} in {s.Id}"));
+                    bad.AddRange(ValeriaLayout.Structures.Where(s => s.Enterable && s.Doors.Any(d => Vector3.Distance(d, at) < 1.5f)).Select(s => $"{where} before the door of {s.Id}"));
+                    bad.AddRange(ValeriaLayout.Props.Where(q => Vector3.Distance(q.Position, at) < 0.6f).Select(q => $"{where} in {q.Piece}"));
+                    bad.AddRange(Points().Where(q => Vector3.Distance(q.at, at) < 0.9f).Select(q => $"{where} on {q.what}"));
+                }
+            }
+            Assert.IsEmpty(bad, string.Join("\n", bad.Distinct()));
         }
 
         [Test]

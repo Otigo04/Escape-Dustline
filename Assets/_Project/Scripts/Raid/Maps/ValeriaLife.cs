@@ -57,8 +57,8 @@ namespace Dustline.Raid
                 new Color(1f, 0.9f, 0.65f, 0.45f), new Vector3(ValeriaLayout.Half * 2f, 2.5f, ValeriaLayout.Half * 2f), particles);
             AmbientParticles.Create(transform, "Leaves", new Vector3(-20f, 0.4f, 10f), 4f, 6f, 0.05f, 0.12f,
                 new Color(0.55f, 0.42f, 0.22f, 0.9f), new Vector3(30f, 0.4f, 30f), particles, new Vector2(1.1f, 0.4f));
-            AmbientParticles.Create(transform, "Chaff", new Vector3(30f, 0.5f, -46f), 6f, 6f, 0.06f, 0.08f,
-                new Color(0.85f, 0.74f, 0.42f, 0.9f), new Vector3(30f, 0.5f, 10f), particles, new Vector2(1.3f, 0.3f));
+            AmbientParticles.Create(transform, "Chaff", new Vector3(49.5f, 0.5f, -43.5f), 6f, 6f, 0.06f, 0.08f,
+                new Color(0.85f, 0.74f, 0.42f, 0.9f), new Vector3(10f, 0.5f, 20f), particles, new Vector2(1.3f, 0.3f));
         }
 
         void OnEnable() => DayNightCycle.DarknessChanged += OnDarkness;

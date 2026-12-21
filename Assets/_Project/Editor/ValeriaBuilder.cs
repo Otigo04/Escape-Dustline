@@ -187,12 +187,12 @@ namespace Dustline.EditorTools
                 else
                 {
                     GameObject slab = SuburbsGeometry.Slab(level, b.Id, r.center.x, r.center.y, r.width, r.height, 1f, Mat("Valeria_Stone", new Color(0.6f, 0.57f, 0.52f)));
-                    // the old well is the fountain of the kit, the box only blocks
-                    GameObject well = b.Id == "well" ? Place("Well", new Vector3(r.center.x, 0f, r.center.y), 0f, level) : null;
+                    // the fountain in the middle of the square, the box only blocks
+                    GameObject well = b.Id == "well" ? Place("Fountain", new Vector3(r.center.x, 0f, r.center.y), 0f, level) : null;
                     if (well != null)
                     {
                         slab.GetComponent<Renderer>().enabled = false;
-                        // stands outside the chunks: one palette renderer instead of one per part (kit2 well has ~28)
+                        // stands outside the chunks: one palette renderer instead of one per part (the kit2 pieces have up to ~28)
                         Merge(well, _ => "Piece");
                     }
                 }
