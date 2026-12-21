@@ -1,0 +1,729 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Dustline.Economy;
+using Dustline.Hub;
+using Dustline.Loot;
+using Dustline.Quests;
+using Dustline.Save;
+using Dustline.Trading;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Dustline.Tests
+{
+    public class QuestTests
+    {
+        const string Folder = "Assets/_Project/Resources/Quests";
+
+        // ----- a world without Unity: storage, ranks, maps -----
+
+        sealed class FakeWorld : IQuestWorld
+        {
+            public readonly Dictionary<string, int> Storage = new Dictionary<string, int>();
+            public readonly Dictionary<string, int> Ranks = new Dictionary<string, int>();
+            public readonly HashSet<string> Known = new HashSet<string>();
+            public readonly HashSet<string> Maps = new HashSet<string> { "valeria", "suburbs" };
+            public readonly List<string> HandIns = new List<string>();
+            public int Coins, Crystals, Xp, Room = 999;
+            public bool Tutorial, Camp;
+            public int Level = 1;
+
+            public int Stored(string id) => Storage.TryGetValue(id, out int n) ? n : 0;
+            public int Owned(string id) => Stored(id);
+
+            public bool Take(string id, int count)
+            {
+                if (count <= 0)
+                    return true;
+                if (Stored(id) < count)
+                    return false;
+                Storage[id] = Stored(id) - count;
+                return true;
+            }
+
+            public int Give(string id, int count)
+            {
+                if (!ItemExists(id))
+                    return count;
+                int fits = Math.Min(count, Room);
+                Room -= fits;
+                Storage[id] = Stored(id) + fits;
+                return count - fits;
+            }
+
+            public bool ItemExists(string id) => Known.Contains(id);
+            public string ItemName(string id) => id;
+            public int TraderRank(string id) => Ranks.TryGetValue(id, out int r) ? r : 0;
+            public bool TraderBuilt(string id) => TraderRank(id) > 0;
+            public bool MapAvailable(string id) => Maps.Contains(id);
+            public bool TutorialDone => Tutorial;
+            public bool CampDone => Camp;
+            public int PlayerLevel => Level;
+
+            public void Grant(int coins, int crystals, int xp)
+            {
+                Coins += coins;
+                Crystals += crystals;
+                Xp += xp;
+            }
+
+            public bool GiveCosmetic(string id) => false;
+            public void HandedIn(string id, int count) => HandIns.Add(id + " x" + count);
+        }
+
+        FakeWorld world;
+        List<string> emitted;
+
+        [SetUp]
+        public void SetUp()
+        {
+            world = new FakeWorld();
+            world.Ranks["weapon_dealer"] = 1;
+            foreach (string id in new[] { "cigarettes", "medkit", "q_crate", "q_tag", "ammo_pistol", "frag_grenade" })
+                world.Known.Add(id);
+            emitted = new List<string>();
+        }
+
+        QuestBook Book(QuestPack pack, SavedQuests save = null) => new QuestBook(pack, save ?? new SavedQuests(), world, null, emitted.Add);
+
+        static QuestPack Pack(params QuestDef[] quests)
+        {
+            var pack = new QuestPack { id = "test" };
+            pack.places.Add(new QuestPlace { id = "yard", map = "valeria", name = "the yard", x = 10, z = 10, r = 5 });
+            pack.places.Add(new QuestPlace { id = "far", map = "industrial", name = "the far place", x = 0, z = 0, r = 5 });
+            pack.quests.AddRange(quests);
+            pack.Heal();
+            return pack;
+        }
+
+        static QuestDef Quest(string id, params QuestObjective[] objectives) => new QuestDef
+        {
+            id = id, giver = "weapon_dealer", chapter = 1, name = id, objectives = objectives.ToList(), reward = new QuestReward { coins = 50, xp_tier = "M" }
+        };
+
+        static QuestObjective O(string kind, int count = 1) => new QuestObjective { kind = kind, count = count };
+
+        static RaidReport Raid(bool extracted, string map = "valeria", bool night = false)
+        {
+            return new RaidReport { Map = map, Extracted = extracted, Night = night, Seconds = 300f };
+        }
+
+        static KillRecord Kill(bool raider = false, string weapon = "scrap_pistol", string cls = "pistol", float distance = 5f, float x = 0f, float z = 0f) =>
+            new KillRecord { Raider = raider, WeaponId = weapon, WeaponClass = cls, Distance = distance, X = x, Z = z, Time = 10f };
+
+        // ----- state machine -----
+
+        [Test]
+        public void Quest_OpensWithTheRankOfItsChapter_AndNeedsTheTraderBuilt()
+        {
+            QuestDef q = Quest("Q1", O("KILL", 3));
+            q.chapter = 2;
+            QuestBook book = Book(Pack(q));
+
+            Assert.AreEqual(QuestStatus.Locked, book.Status(q));
+            StringAssert.Contains("rank 2", book.LockReason(q));
+            world.Ranks["weapon_dealer"] = 2;
+            Assert.AreEqual(QuestStatus.Available, book.Status(q));
+            world.Ranks.Remove("weapon_dealer");
+            StringAssert.Contains("Build", book.LockReason(q));
+        }
+
+        [Test]
+        public void Quest_AfterAnother_StaysLockedUntilThatIsDone()
+        {
+            QuestDef first = Quest("Q1", O("HANDIN"));
+            first.objectives[0].item = "cigarettes";
+            QuestDef second = Quest("Q2", O("KILL"));
+            second.after.Add("Q1");
+            QuestBook book = Book(Pack(first, second));
+
+            Assert.AreEqual(QuestStatus.Locked, book.Status(second));
+            world.Storage["cigarettes"] = 1;
+            Assert.AreEqual(QuestResult.Ok, book.Accept("Q1"));
+            Assert.AreEqual(QuestResult.Ok, book.Claim("Q1"));
+            Assert.AreEqual(QuestStatus.Available, book.Status(second));
+        }
+
+        [Test]
+        public void Kills_CountOnlyWhileActive_AndOnlyTheRightOnes()
+        {
+            QuestObjective o = O("KILL", 3);
+            o.maps.Add("valeria");
+            o.cond.Add("night");
+            o.target = "raider";
+            QuestDef q = Quest("Q1", o);
+            QuestBook book = Book(Pack(q));
+
+            RaidReport before = Raid(true, night: true);
+            before.Kills.Add(Kill(raider: true));
+            book.ApplyRaid(before);
+            Assert.AreEqual(QuestStatus.Available, book.Status(q), "nothing counts before the quest is taken");
+
+            book.Accept("Q1");
+            RaidReport r = Raid(false, night: true);
+            r.Kills.Add(Kill(raider: true));
+            r.Kills.Add(Kill(raider: false));
+            book.ApplyRaid(r);
+            Assert.AreEqual(1, book.Progress(q, 0), "kills count even when the raid is lost, scavengers do not");
+
+            RaidReport day = Raid(true, night: false);
+            day.Kills.Add(Kill(raider: true));
+            book.ApplyRaid(day);
+            Assert.AreEqual(1, book.Progress(q, 0), "the night condition");
+
+            RaidReport other = Raid(true, "suburbs", night: true);
+            other.Kills.Add(Kill(raider: true));
+            book.ApplyRaid(other);
+            Assert.AreEqual(1, book.Progress(q, 0), "the map");
+
+            RaidReport good = Raid(true, night: true);
+            good.Kills.Add(Kill(raider: true));
+            good.Kills.Add(Kill(raider: true));
+            good.Kills.Add(Kill(raider: true));
+            List<string> lines = book.ApplyRaid(good);
+            Assert.AreEqual(3, book.Progress(q, 0), "capped at the count");
+            Assert.AreEqual(QuestStatus.Ready, book.Status(q));
+            Assert.IsTrue(lines.Exists(l => l.Contains("3/3")));
+        }
+
+        [Test]
+        public void KillConditions_WeaponClassDistanceAndPlace()
+        {
+            QuestObjective o = O("KILL", 1);
+            o.cond.Add("rifle");
+            o.cond.Add("dist:15");
+            o.place = "yard";
+            QuestObjective w = O("KILL", 1);
+            w.cond.Add("weapon:sawed_off");
+            QuestDef q = Quest("Q1", o, w);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport r = Raid(true);
+            r.Kills.Add(Kill(cls: "pistol", distance: 20f, x: 10f, z: 10f));
+            r.Kills.Add(Kill(cls: "rifle", distance: 10f, x: 10f, z: 10f));
+            r.Kills.Add(Kill(cls: "rifle", distance: 20f, x: 40f, z: 40f));
+            r.Kills.Add(Kill(weapon: "dust_revolver"));
+            book.ApplyRaid(r);
+            Assert.AreEqual(0, book.Progress(q, 0));
+            Assert.AreEqual(0, book.Progress(q, 1));
+
+            RaidReport ok = Raid(true);
+            ok.Kills.Add(Kill(cls: "rifle", distance: 20f, x: 11f, z: 9f));
+            ok.Kills.Add(Kill(weapon: "sawed_off"));
+            book.ApplyRaid(ok);
+            Assert.AreEqual(QuestStatus.Ready, book.Status(q));
+        }
+
+        [Test]
+        public void Fetch_CountsOnlyWhenBroughtOut_AndTheTurnInTakesTheItem()
+        {
+            QuestObjective o = O("FETCH");
+            o.item = "q_crate";
+            o.places.Add("yard");
+            o.maps.Add("valeria");
+            QuestDef q = Quest("Q1", o);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport died = Raid(false);
+            died.Brought["q_crate"] = 1;
+            book.ApplyRaid(died);
+            Assert.AreEqual(QuestStatus.Active, book.Status(q));
+
+            RaidReport home = Raid(true);
+            home.Brought["q_crate"] = 1;
+            world.Storage["q_crate"] = 1;
+            book.ApplyRaid(home);
+            Assert.AreEqual(QuestStatus.Ready, book.Status(q));
+            Assert.AreEqual(QuestResult.Ok, book.Claim("Q1"));
+            Assert.AreEqual(0, world.Stored("q_crate"), "the quest item goes to the trader");
+            Assert.AreEqual(50, world.Coins);
+            Assert.AreEqual(400, world.Xp, "XP tier M");
+            CollectionAssert.Contains(emitted, "quest_done");
+            Assert.AreEqual(QuestStatus.Done, book.Status(q));
+        }
+
+        [Test]
+        public void HandIn_ReadsTheStorageLive_AndTakesTheGoodsOnTheTurnIn()
+        {
+            QuestObjective o = O("HANDIN", 2);
+            o.item = "cigarettes";
+            QuestDef q = Quest("Q1", o);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            world.Storage["cigarettes"] = 1;
+            Assert.AreEqual(QuestStatus.Active, book.Status(q));
+            Assert.AreEqual(QuestResult.NotDone, book.Claim("Q1"));
+            world.Storage["cigarettes"] = 3;
+            Assert.AreEqual(QuestStatus.Ready, book.Status(q));
+            Assert.AreEqual(QuestResult.Ok, book.Claim("Q1"));
+            Assert.AreEqual(1, world.Stored("cigarettes"));
+            CollectionAssert.Contains(world.HandIns, "cigarettes x2", "the progress bus hears the hand-in");
+        }
+
+        [Test]
+        public void Streak_GrowsWithGoodRaids_AndADeathBreaksIt()
+        {
+            QuestObjective o = O("STREAK", 3);
+            o.maps.Add("suburbs");
+            o.min_kills = 1;
+            QuestDef q = Quest("Q1", o);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport good = Raid(true, "suburbs");
+            good.Kills.Add(Kill());
+            book.ApplyRaid(good);
+            book.ApplyRaid(good);
+            Assert.AreEqual(2, book.Progress(q, 0));
+            book.ApplyRaid(Raid(true, "suburbs"));
+            Assert.AreEqual(2, book.Progress(q, 0), "a raid without a kill does not count, but does not break it");
+            book.ApplyRaid(Raid(false, "valeria"));
+            Assert.AreEqual(0, book.Progress(q, 0), "a death breaks the series");
+        }
+
+        [Test]
+        public void OneRaid_WithATimeLimit_CountsAllOrNothing()
+        {
+            QuestObjective a = O("VISIT");
+            a.place = "yard";
+            QuestObjective b = O("SEARCH", 2);
+            QuestDef q = Quest("Q1", a, b);
+            q.one_raid = true;
+            q.raid_minutes = 2;
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport half = Raid(true);
+            half.Visited.Add(new SpotRecord { Place = "yard", Time = 30f });
+            half.Opened.Add(new OpenRecord { Kind = "Container_Toolbox", Time = 40f });
+            book.ApplyRaid(half);
+            Assert.AreEqual(0, book.Progress(q, 0), "one container short: nothing counts");
+
+            RaidReport late = Raid(true);
+            late.Visited.Add(new SpotRecord { Place = "yard", Time = 30f });
+            late.Opened.Add(new OpenRecord { Kind = "Container_Toolbox", Time = 40f });
+            late.Opened.Add(new OpenRecord { Kind = "Container_Toolbox", Time = 200f });
+            book.ApplyRaid(late);
+            Assert.AreEqual(QuestStatus.Active, book.Status(q), "the second container came after the time limit");
+
+            RaidReport fast = Raid(true);
+            fast.Visited.Add(new SpotRecord { Place = "yard", Time = 30f });
+            fast.Opened.Add(new OpenRecord { Kind = "Container_Toolbox", Time = 40f });
+            fast.Opened.Add(new OpenRecord { Kind = "Container_Toolbox", Time = 50f });
+            book.ApplyRaid(fast);
+            Assert.AreEqual(QuestStatus.Ready, book.Status(q));
+        }
+
+        [Test]
+        public void Visit_NeedsTheExtraction_PlaceCountsAtOnce_SearchFiltersBodies()
+        {
+            QuestObjective visit = O("VISIT");
+            visit.place = "yard";
+            QuestObjective place = O("PLACE", 3);
+            place.item = "frag_grenade";
+            place.place = "yard";
+            QuestObjective bodies = O("SEARCH", 1);
+            bodies.container = "body";
+            QuestDef q = Quest("Q1", visit, place, bodies);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport r = Raid(false);
+            r.Visited.Add(new SpotRecord { Place = "yard", Time = 5f });
+            r.Placed.Add(new SpotRecord { Place = "yard", Quest = "Q1", Objective = 1, Count = 3, Time = 6f });
+            r.Opened.Add(new OpenRecord { Kind = "Container_Toolbox", Time = 7f });
+            book.ApplyRaid(r);
+            Assert.AreEqual(0, book.Progress(q, 0), "died: the visit does not count");
+            Assert.AreEqual(3, book.Progress(q, 1), "put down is put down");
+            Assert.AreEqual(0, book.Progress(q, 2), "a crate is no body");
+        }
+
+        [Test]
+        public void Choice_AddsItsObjectivesAndReward_AndSetsItsFlag()
+        {
+            var q = new QuestDef { id = "Q1", giver = "weapon_dealer", chapter = 1, name = "Pick", reward = new QuestReward { coins = 10 } };
+            var a = new QuestChoice { id = "A", label = "Talk", reply = "Fine.", reward = new QuestReward { crystals = 2, flags = new List<string> { "FLAG_A" } } };
+            var b = new QuestChoice { id = "B", label = "Fight", reward = new QuestReward { coins = 100 } };
+            b.objectives.Add(new QuestObjective { kind = "KILL", count = 2 });
+            q.choices.Add(a);
+            q.choices.Add(b);
+            q.turnin_if.Add(new QuestLine { flag = "FLAG_A", text = "You talked." });
+            QuestBook book = Book(Pack(q));
+
+            book.Accept("Q1");
+            Assert.AreEqual(QuestStatus.Active, book.Status(q), "nothing is done before the choice");
+            Assert.AreEqual(QuestResult.Ok, book.Choose("Q1", "B"));
+            Assert.AreEqual(QuestStatus.Active, book.Status(q));
+            Assert.AreEqual(QuestResult.NotActive, book.Choose("Q1", "A"), "one choice only");
+            RaidReport r = Raid(true);
+            r.Kills.Add(Kill());
+            r.Kills.Add(Kill());
+            book.ApplyRaid(r);
+            Assert.AreEqual(QuestResult.Ok, book.Claim("Q1"));
+            Assert.AreEqual(110, world.Coins);
+
+            var save = new SavedQuests();
+            QuestBook other = Book(Pack(q), save);
+            other.Accept("Q1");
+            Assert.AreEqual(QuestResult.Ok, other.Choose("Q1", "A"), "an option without objectives finishes the quest");
+            Assert.AreEqual(QuestStatus.Done, other.Status(q));
+            Assert.IsTrue(other.HasFlag("FLAG_A"));
+            Assert.AreEqual("You talked.", other.TurnInText(q));
+        }
+
+        [Test]
+        public void IssuedItems_ComeOnAccept_DeliveryGoesToTheOtherTrader_LostOnesComeAgain()
+        {
+            QuestObjective o = O("DELIVER");
+            o.item = "q_crate";
+            o.to = "scrap_dealer";
+            QuestDef q = Quest("Q1", o);
+            q.issue.Add(new QuestItemCount { item = "q_crate", count = 1 });
+            QuestBook book = Book(Pack(q));
+
+            world.Room = 0;
+            Assert.AreEqual(QuestResult.StorageFull, book.Accept("Q1"));
+            Assert.AreEqual(QuestStatus.Available, book.Status(q));
+            world.Room = 10;
+            Assert.AreEqual(QuestResult.Ok, book.Accept("Q1"));
+            Assert.AreEqual(1, world.Stored("q_crate"));
+
+            Assert.AreEqual("weapon_dealer", book.DeliverTo(q, o), "the scrap dealer is not built: the giver takes it");
+            world.Ranks["scrap_dealer"] = 1;
+            Assert.AreEqual("scrap_dealer", book.DeliverTo(q, o));
+            Assert.AreEqual(1, book.DeliveriesTo("scrap_dealer").Count);
+
+            world.Storage["q_crate"] = 0;
+            Assert.AreEqual(1, book.MissingIssued(q, out string item));
+            Assert.AreEqual("q_crate", item);
+            Assert.AreEqual(QuestResult.Ok, book.Reissue("Q1"));
+            Assert.AreEqual(QuestResult.Ok, book.Deliver("Q1", 0));
+            Assert.AreEqual(0, world.Stored("q_crate"));
+            Assert.AreEqual(0, book.MissingIssued(q, out _), "delivered counts as used");
+            Assert.AreEqual(QuestStatus.Ready, book.Status(q));
+        }
+
+        [Test]
+        public void HiddenQuests_MissingMap_SecretUntilDone_AutoStoryPaysItself()
+        {
+            QuestDef far = Quest("FAR", O("KILL"));
+            far.maps.Add("industrial");
+            QuestDef secret = Quest("SEC", O("HANDIN", 2));
+            secret.secret = true;
+            secret.objectives[0].item = "cigarettes";
+            var story = new QuestDef { id = "STORY", giver = "mara", act = 1, name = "Arrive", auto = true };
+            story.objectives.Add(new QuestObjective { kind = "STATE", item = "tutorial" });
+            QuestBook book = Book(Pack(far, secret, story));
+
+            Assert.AreEqual(QuestStatus.Hidden, book.Status(far), "[IND]: the map is not in the game");
+            Assert.AreEqual(QuestResult.NotAvailable, book.Accept("FAR"));
+            Assert.AreEqual(0, book.Visible("weapon_dealer").Count(x => x.id == "FAR"));
+
+            book.Refresh();
+            Assert.AreEqual(QuestStatus.Hidden, book.Status(secret), "taken quietly, not shown");
+            world.Storage["cigarettes"] = 2;
+            Assert.AreEqual(QuestStatus.Ready, book.Status(secret), "found: it shows up, ready");
+
+            Assert.AreEqual(QuestStatus.Active, book.Status(story));
+            world.Tutorial = true;
+            book.Refresh();
+            Assert.AreEqual(QuestStatus.Done, book.Status(story));
+
+            world.Maps.Add("industrial");
+            Assert.AreEqual(QuestStatus.Available, book.Status(far), "opens the day the map exists");
+        }
+
+        [Test]
+        public void RewardItems_ThatDoNotExistYet_AreKeptUntilTheyDo()
+        {
+            QuestDef q = Quest("Q1");
+            q.reward.items.Add(new QuestItemCount { item = "bp_molotov", count = 1 });
+            q.reward.items.Add(new QuestItemCount { item = "medkit", count = 2 });
+            q.reward.title = "Runner";
+            q.reward.deals.Add(new QuestDeal { trader = "weapon_dealer", item = "ammo_pistol" });
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+            Assert.AreEqual(QuestResult.Ok, book.Claim("Q1"));
+
+            Assert.AreEqual(2, world.Stored("medkit"));
+            Assert.AreEqual(1, book.Save.owed.Count);
+            Assert.AreEqual("bp_molotov", book.Save.owed[0].item);
+            CollectionAssert.Contains(book.Save.titles, "Runner");
+            Assert.IsTrue(book.DealOpen("weapon_dealer", "ammo_pistol"));
+
+            world.Known.Add("bp_molotov");
+            book.Refresh();
+            Assert.AreEqual(1, world.Stored("bp_molotov"), "the later build has the item: it is paid");
+            Assert.AreEqual(0, book.Save.owed.Count);
+        }
+
+        [Test]
+        public void Tracking_KeepsAtMostTwo()
+        {
+            QuestDef a = Quest("A", O("KILL")), b = Quest("B", O("KILL")), c = Quest("C", O("KILL"));
+            QuestBook book = Book(Pack(a, b, c));
+            book.Accept("A");
+            book.Accept("B");
+            book.Accept("C");
+            CollectionAssert.AreEqual(new[] { "A", "B" }, book.Save.tracked, "the first two raid quests are tracked on accept");
+            book.Track("C", true);
+            CollectionAssert.AreEqual(new[] { "B", "C" }, book.Save.tracked);
+            Assert.AreEqual(2, book.TrackedOrRunning().Count);
+        }
+
+        [Test]
+        public void Preview_ShowsTheRaidSoFar_WithoutChangingTheSave()
+        {
+            QuestDef q = Quest("Q1", O("KILL", 5));
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+            RaidReport live = Raid(true);
+            live.Kills.Add(Kill());
+            live.Kills.Add(Kill());
+            Assert.AreEqual(2, book.Preview(q, live)[0]);
+            Assert.AreEqual(0, book.Progress(q, 0));
+        }
+
+        // ----- save -----
+
+        [Test]
+        public void Save_RoundTrip_KeepsQuests_AndOldFilesLoadWithout()
+        {
+            var state = new GameState(100, 5);
+            state.QuestsSave.quests.Add(new SavedQuest { id = "Q-WD-01-01", counts = new List<int> { 3, 0 } });
+            state.QuestsSave.quests.Add(new SavedQuest { id = "Q-QM-03-04", state = QuestState.Done, choice = "A" });
+            state.QuestsSave.flags.Add("FLAG_QM_VERGEBEN");
+            state.QuestsSave.tracked.Add("Q-WD-01-01");
+            state.QuestsSave.owed.Add(new SavedOwed { item = "bp_molotov", count = 1 });
+
+            string json = JsonUtility.ToJson(state.ToSaveData());
+            GameState loaded = GameState.FromSaveData(JsonUtility.FromJson<SaveData>(json), null);
+            SavedQuests q = loaded.QuestsSave;
+            Assert.AreEqual(2, q.quests.Count);
+            Assert.AreEqual(3, q.Find("Q-WD-01-01").Count(0));
+            Assert.AreEqual(QuestState.Done, q.Find("Q-QM-03-04").state);
+            Assert.AreEqual("A", q.Find("Q-QM-03-04").choice);
+            CollectionAssert.Contains(q.flags, "FLAG_QM_VERGEBEN");
+            CollectionAssert.Contains(q.tracked, "Q-WD-01-01");
+            Assert.AreEqual(1, q.owed.Count);
+
+            // a file from before the quests: no block at all
+            var old = JsonUtility.FromJson<SaveData>("{\"version\":1,\"coins\":40}");
+            GameState fromOld = GameState.FromSaveData(old, null);
+            Assert.AreEqual(0, fromOld.QuestsSave.quests.Count);
+            Assert.IsNotNull(fromOld.QuestsSave.flags);
+        }
+
+        // ----- validator -----
+
+        [Test]
+        public void Validator_FindsBrokenQuests()
+        {
+            QuestDef badItem = Quest("A", O("HANDIN"));
+            badItem.objectives[0].item = "no_such_thing";
+            QuestDef badPlace = Quest("B", O("VISIT"));
+            badPlace.objectives[0].place = "nowhere";
+            QuestDef loopA = Quest("C", O("KILL"));
+            loopA.after.Add("D");
+            QuestDef loopB = Quest("D", O("KILL"));
+            loopB.after.Add("C");
+            QuestDef rich = Quest("E", O("KILL"));
+            rich.reward.crystals = 200;
+            QuestDef kind = Quest("F", O("DANCE"));
+            QuestDef flag = Quest("G", O("KILL"));
+            flag.turnin_if.Add(new QuestLine { flag = "FLAG_NOBODY", text = "?" });
+
+            List<string> errors = QuestPack.Validate(Pack(badItem, badPlace, loopA, loopB, rich, kind, flag), new QuestChecks { ItemExists = id => id == "cigarettes" });
+            string all = string.Join("\n", errors);
+            StringAssert.Contains("no_such_thing", all);
+            StringAssert.Contains("nowhere", all);
+            StringAssert.Contains("waits for itself", all);
+            StringAssert.Contains("crystals from quests", all);
+            StringAssert.Contains("DANCE", all);
+            StringAssert.Contains("FLAG_NOBODY", all);
+        }
+
+        // ----- the bundled content -----
+
+        static QuestPack Bundled(out List<string> errors)
+        {
+            errors = new List<string>();
+            var packs = new List<QuestPack>();
+            foreach (string file in Directory.GetFiles(Folder, "*.json"))
+            {
+                QuestPack p = QuestPack.Parse(File.ReadAllText(file), errors);
+                Assert.IsNotNull(p, file + ": " + string.Join("; ", errors));
+                packs.Add(p);
+            }
+            return QuestPack.Merge(packs);
+        }
+
+        static ItemCatalog Items => Resources.Load<ItemCatalog>("ItemCatalog");
+
+        [Test]
+        public void Bundled_PassesTheValidator_AgainstTheRealCatalogAndMaps()
+        {
+            QuestPack pack = Bundled(out _);
+            List<string> errors = QuestPack.Validate(pack, QuestRuntime.Checks(Items));
+            Assert.IsEmpty(errors, string.Join("\n", errors));
+        }
+
+        [Test]
+        public void Bundled_HasTheQuestsOfTheMasterplan()
+        {
+            QuestPack pack = Bundled(out _);
+            int Count(string prefix) => pack.quests.Count(q => q.id.StartsWith(prefix, StringComparison.Ordinal));
+            Assert.AreEqual(18, Count("Q-QM-"));
+            Assert.AreEqual(20, Count("Q-WD-"));
+            Assert.AreEqual(17, Count("Q-AD-"));
+            Assert.AreEqual(18, Count("Q-SD-"));
+            Assert.AreEqual(14, Count("Q-MAIN-"));
+            Assert.AreEqual(3, Count("Q-SEC-"));
+
+            // the Industrial Zone does not exist yet: these wait, hidden (masterplan 14.2, plus Q-SD-04-03 that follows Q-SD-04-02)
+            var industrial = pack.quests.Where(q => q.maps.Contains("industrial")).Select(q => q.id).ToList();
+            CollectionAssert.AreEquivalent(new[]
+            {
+                "Q-WD-05-01", "Q-WD-05-02", "Q-WD-05-03", "Q-SD-04-02", "Q-SD-04-03",
+                "Q-MAIN-4-01", "Q-MAIN-4-02", "Q-MAIN-4-03", "Q-MAIN-5-01", "Q-MAIN-5-02"
+            }, industrial);
+            Assert.IsFalse(QuestRuntime.MapAvailable("industrial"), "when the map comes, these quests open by themselves");
+        }
+
+        [Test]
+        public void Bundled_EveryQuestItemIsUsed_AndPlacedOnAPlayableMapOrIssued()
+        {
+            QuestPack pack = Bundled(out _);
+            var used = new HashSet<string>();
+            foreach (QuestDef q in pack.quests)
+            {
+                foreach (QuestItemCount give in q.issue)
+                    used.Add(give.item);
+                foreach (QuestObjective o in q.objectives.Concat(q.choices.SelectMany(c => c.objectives)))
+                    if (o.kind == QuestKinds.Fetch)
+                    {
+                        used.Add(o.item);
+                        foreach (string id in o.places)
+                            Assert.IsNotNull(pack.Place(id), $"{q.id}: place {id}");
+                        Assert.GreaterOrEqual(o.places.Count, Math.Min(o.count, 4), $"{q.id}: one place per piece");
+                    }
+            }
+            foreach (EconomyContent.Item item in EconomyContent.QuestItems)
+                Assert.IsTrue(used.Contains(item.Id), $"quest item {item.Id} is used by no quest");
+            Assert.AreEqual(18, EconomyContent.QuestItems.Length);
+        }
+
+        [Test]
+        public void Bundled_QuestItemsAreInTheCatalog_WithoutPrice()
+        {
+            ItemCatalog items = Items;
+            Assert.AreEqual(8, (int)ItemCategory.Quest, "new enum values go at the end");
+            foreach (EconomyContent.Item data in EconomyContent.QuestItems)
+            {
+                Assert.IsTrue(items.TryGet(data.Id, out ItemDefinition item), $"{data.Id} missing: run Dustline > Build Quest Items");
+                Assert.AreEqual(ItemCategory.Quest, item.Category);
+                Assert.AreEqual(0, item.SellValue);
+                Assert.AreEqual(0, item.BuyPrice);
+                Assert.IsFalse(SafeBox.Allows(item), "quest items have to be carried out");
+                foreach (Dealer dealer in Dealers.All)
+                    Assert.IsFalse(Dealers.Accepts(dealer, item), $"{dealer.Name} must not buy {data.Id}");
+            }
+        }
+
+        [Test]
+        public void Bundled_FollowsTheEconomyRules()
+        {
+            QuestPack pack = Bundled(out _);
+            ItemCatalog items = Items;
+            var config = Resources.Load<HubConfig>("HubConfig");
+            int crystals = 0;
+            foreach (QuestDef q in pack.quests)
+            {
+                crystals += q.reward.crystals + (q.choices.Count > 0 ? q.choices.Max(c => c.reward.crystals) : 0);
+                if (q.IsStory)
+                    continue;
+
+                TraderStock stock = config.StockFor(q.giver);
+                Assert.IsNotNull(stock, q.giver);
+                Assert.LessOrEqual(q.Rank, stock.Ranks.Length, $"{q.id}: the trader has no rank {q.Rank}");
+
+                // hand-ins never ask for what the giver sells for coins (masterplan 4.4), finales excepted
+                int handIn = 0;
+                bool onlyHandIns = q.objectives.Count > 0 && q.choices.Count == 0;
+                foreach (QuestObjective o in q.objectives)
+                {
+                    if (o.kind != QuestKinds.HandIn)
+                    {
+                        onlyHandIns = false;
+                        continue;
+                    }
+                    Assert.IsTrue(items.TryGet(o.item, out ItemDefinition item), o.item);
+                    handIn += item.SellValue * o.count;
+                    if (!q.final)
+                        Assert.IsFalse(stock.Items.Contains(item) && item.BuyPrice > 0, $"{q.id}: {stock.TraderName} sells {o.item} for coins");
+                }
+
+                // coins plus the worth of the reward items at most 1.5x the goods handed in (masterplan 14.1)
+                if (onlyHandIns && !q.final)
+                {
+                    int paid = q.reward.coins;
+                    foreach (QuestItemCount r in q.reward.items)
+                        paid += (items.TryGet(r.item, out ItemDefinition it) ? it.SellValue : QuestRuntime.Planned(r.item)?.sell ?? 0) * r.count;
+                    Assert.LessOrEqual(paid, handIn * 1.5f, $"{q.id}: pays {paid} for goods worth {handIn}");
+                }
+            }
+            Assert.LessOrEqual(crystals, QuestPack.CrystalCap);
+        }
+
+        [Test]
+        public void Bundled_PlacesLieOnTheirMaps()
+        {
+            QuestPack pack = Bundled(out _);
+            foreach (QuestPlace p in pack.places)
+            {
+                float half = p.map == "valeria" ? 56f : p.map == "suburbs" ? 80f : 100f;
+                Assert.LessOrEqual(Mathf.Abs(p.x), half, p.id);
+                Assert.LessOrEqual(Mathf.Abs(p.z), half, p.id);
+            }
+            // a quest item should end up in a container: at least one closed container lies near each place it uses
+            foreach (QuestDef q in pack.quests)
+                foreach (QuestObjective o in q.objectives.Where(o => o.kind == QuestKinds.Fetch))
+                    foreach (string id in o.places)
+                    {
+                        QuestPlace place = pack.Place(id);
+                        if (place.map == "industrial")
+                            continue;
+                        IEnumerable<Vector2> spots = place.map == "valeria"
+                            ? Dustline.Raid.ValeriaLayout.Containers.Select(c => new Vector2(c.X, c.Z))
+                            : Dustline.Raid.SuburbsLayout.Containers.Select(c => new Vector2(c.X, c.Z));
+                        Assert.IsTrue(spots.Any(s => Vector2.Distance(s, new Vector2(place.x, place.z)) < 9f),
+                            $"{q.id}: no container near {id}");
+                    }
+        }
+
+        [Test]
+        public void NextGoal_PointsAtAFinishedQuestFirst()
+        {
+            QuestObjective o = O("HANDIN");
+            o.item = "cigarettes";
+            QuestDef q = Quest("Q1", o);
+            QuestBook book = Book(Pack(q));
+            var state = new GameState(0, 0);
+
+            Progression.Goal fresh = Progression.NextGoal.Pick(state, null, null, null, _ => false, book);
+            Assert.AreEqual(Progression.GoalTarget.Quests, fresh.Target);
+            StringAssert.Contains("New quest", fresh.Text);
+
+            book.Accept("Q1");
+            world.Storage["cigarettes"] = 1;
+            Progression.Goal ready = Progression.NextGoal.Pick(state, null, null, null, _ => false, book);
+            StringAssert.Contains("turn in", ready.Text);
+            Assert.AreEqual("weapon_dealer", ready.Id);
+        }
+    }
+}

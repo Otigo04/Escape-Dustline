@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "id": "quests.sd",
+  "quests": [
+    {
+      "id": "Q-SD-01-01", "giver": "scrap_dealer", "chapter": 1, "name": "Sample Pack", "type": "HANDIN",
+      "offer": "The Weapon Dealer sends you? Then you are either honest or stupid. We will find out. Bring me small things, child. Let us see whether you can count.",
+      "turnin": "All there, nothing pinched. Hm. Honest then. Pity, the stupid ones earn more.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "cigarettes", "count": 5 },
+        { "kind": "HANDIN", "item": "sugar", "count": 3 },
+        { "kind": "HANDIN", "item": "matchbox", "count": 2 }
+      ],
+      "reward": { "coins": 70, "xp_tier": "S" }
+    },
+    {
+      "id": "Q-SD-01-02", "giver": "scrap_dealer", "chapter": 1, "name": "The Pocket Watch", "type": "FETCH", "maps": [ "valeria" ],
+      "offer": "My husband was the signalman at the rail crossing. He still lies in the ruin where he hid. The watch on his vest was a wedding gift. He does not need it any more. I do.",
+      "turnin": "(winds it, it ticks) Still runs. He polished it every Sunday. ... What are you staring at? Out, child.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_pocket_watch", "maps": [ "valeria" ], "places": [ "v_ruin" ] }
+      ],
+      "reward": { "coins": 50, "xp_tier": "M" }
+    },
+    {
+      "id": "Q-SD-01-03", "giver": "scrap_dealer", "chapter": 1, "name": "Customer Request", "type": "HANDIN",
+      "offer": "A customer wants music and a light. Records and a lighter, child. Do not scratch them.",
+      "turnin": "Not scratched. You learn fast.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "vinyl_record", "count": 2 },
+        { "kind": "HANDIN", "item": "brass_lighter", "count": 1 }
+      ],
+      "reward": { "coins": 35, "xp_tier": "S" }
+    },
+    {
+      "id": "Q-SD-01-04", "giver": "scrap_dealer", "chapter": 1, "name": "Road Toll", "type": "KILL", "maps": [ "valeria" ],
+      "offer": "Eight of them on my road to the valley. Every one of them takes a toll that should be mine.",
+      "turnin": "The road is cheaper now. For me.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "maps": [ "valeria" ] }
+      ],
+      "reward": { "coins": 60, "xp_tier": "M" }
+    },
+    {
+      "id": "Q-SD-01-05", "giver": "scrap_dealer", "chapter": 1, "name": "A Favor", "type": "HANDIN",
+      "offer": "A pearl necklace. For an old woman who still wants to look nice on Sundays. Do not laugh.",
+      "turnin": "Pretty. Do not tell anyone I wore it.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "pearl_necklace", "count": 1 }
+      ],
+      "reward": { "coins": 100, "crystals": 3, "xp_tier": "M" }
+    },
+
+    {
+      "id": "Q-SD-02-01", "giver": "scrap_dealer", "chapter": 2, "name": "Owl Path", "type": "VISIT", "maps": [ "suburbs" ],
+      "offer": "There is a path past the raiders to the exits. Whoever knows it gets out. Whoever does not runs into their arms. Follow the owls.",
+      "turnin": "Four owls. Now you know my path. Here, the barn key, and a map of what lies along the way in the valley.",
+      "objectives": [
+        { "kind": "VISIT", "place": "s_owl_entrance", "hold": 2 },
+        { "kind": "VISIT", "place": "s_owl_allee", "hold": 2 },
+        { "kind": "VISIT", "place": "s_owl_rail", "hold": 2 },
+        { "kind": "VISIT", "place": "s_owl_field", "hold": 2 }
+      ],
+      "reward": { "coins": 100, "xp_tier": "M", "items": [ { "item": "valeria_barn_key", "count": 1 }, { "item": "stash_map_valeria", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-02-02", "giver": "scrap_dealer", "chapter": 2, "name": "The Green Book", "type": "FETCH", "maps": [ "valeria" ], "after": [ "Q-SD-02-01" ],
+      "offer": "My green book is in the barn in the valley. Names, weights, debts. Some of them still owe me.",
+      "turnin": "Half of them are dead. The other half will pay.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_smuggler_book", "maps": [ "valeria" ], "places": [ "v_barn" ] }
+      ],
+      "reward": { "coins": 140, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-SD-02-03", "giver": "scrap_dealer", "chapter": 2, "name": "Duty Free", "type": "PLACE", "maps": [ "suburbs" ],
+      "offer": "Two crates. One at the Rail Crossing, one at the Drain Outlet. Somebody picks them up. Do not open them, child.",
+      "turnin": "Both picked up. You did not open them. I checked.",
+      "issue": [ { "item": "q_dispatch_crate", "count": 2 } ],
+      "objectives": [
+        { "kind": "PLACE", "item": "q_dispatch_crate", "place": "s_rail_crossing", "hold": 3 },
+        { "kind": "PLACE", "item": "q_dispatch_crate", "place": "s_drain", "hold": 3 }
+      ],
+      "reward": { "coins": 150, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-SD-02-04", "giver": "scrap_dealer", "chapter": 2, "name": "Holy Goods", "type": "FETCH", "maps": [ "valeria" ],
+      "offer": "Someone hid icons in the chapel in the valley before the fall. He does not need them any more. I know a customer who collects saints.",
+      "turnin": "Heavy, eh? Sins always weigh more than gold.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_icon_crate", "maps": [ "valeria" ], "places": [ "v_chapel_box" ] }
+      ],
+      "reward": { "coins": 180, "xp_tier": "L", "items": [ { "item": "silver_cutlery", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-02-05", "giver": "scrap_dealer", "chapter": 2, "name": "Free Passage", "type": "CHOICE", "maps": [ "suburbs" ],
+      "offer": "The toll men at the way in take their cut. I can pay them or have them... removed. You decide, child. I am old. I have no time for a conscience.",
+      "choices": [
+        { "id": "A", "label": "Pay them: hand in 4 cigarettes", "reply": "Paid, then. Bring the smokes.",
+          "turnin": "Paid and polite. Cheap, too.",
+          "objectives": [ { "kind": "HANDIN", "item": "cigarettes", "count": 4 } ],
+          "reward": { "coins": 120 } },
+        { "id": "B", "label": "Take them out: 6 at the way in", "reply": "Removed, then. Six of them, at the way in.",
+          "turnin": "No more toll. No more toll men either. Business is business.",
+          "objectives": [ { "kind": "KILL", "count": 6, "maps": [ "suburbs" ], "place": "s_entrance_area" } ],
+          "reward": { "coins": 220 } }
+      ],
+      "reward": { "xp_tier": "M" }
+    },
+
+    {
+      "id": "Q-SD-03-01", "giver": "scrap_dealer", "chapter": 3, "name": "Antenna Forest", "type": "PLACE", "maps": [ "suburbs" ],
+      "offer": "Three high points, three transmitters, one net. Then I see who moves where in a raid and can pay you better. And before you ask: a gunman sits on the church tower. Not my problem.",
+      "turnin": "The signal stands. Now I know where the crates are before the raiders find them. Child, I must invite you more often.",
+      "objectives": [
+        { "kind": "PLACE", "item": "transmitter", "place": "s_church_tower", "hold": 4 },
+        { "kind": "PLACE", "item": "transmitter", "place": "s_market_roof", "hold": 4 },
+        { "kind": "PLACE", "item": "transmitter", "place": "s_school_roof", "hold": 4 }
+      ],
+      "reward": { "coins": 220, "xp_tier": "XL", "items": [ { "item": "stash_map_suburbs", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-03-02", "giver": "scrap_dealer", "chapter": 3, "name": "Clone Wars", "type": "HANDIN",
+      "offer": "Boards, a transmitter and wire. I can copy a keycard with that. Do not ask whose.",
+      "turnin": "A copy of the gatehouse card. The Armor Dealer would kiss you. I would not.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "circuit_board", "count": 2 },
+        { "kind": "HANDIN", "item": "transmitter", "count": 1 },
+        { "kind": "HANDIN", "item": "copper_wire", "count": 2 }
+      ],
+      "reward": { "coins": 180, "xp_tier": "L", "items": [ { "item": "control_keycard", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-03-03", "giver": "scrap_dealer", "chapter": 3, "name": "Data Leak", "type": "HANDIN",
+      "offer": "Their orders and one of their phones. What they say to each other is worth more than what they carry.",
+      "turnin": "Chatty people, raiders. Good for business.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "raider_orders", "count": 3 },
+        { "kind": "HANDIN", "item": "encrypted_phone", "count": 1 }
+      ],
+      "reward": { "coins": 200, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-SD-03-04", "giver": "scrap_dealer", "chapter": 3, "name": "Terminals", "type": "MULTI", "maps": [ "suburbs" ], "one_raid": true, "raid_minutes": 6,
+      "offer": "The raiders have radio terminals for their orders. Three of them, twenty seconds each. If you are quick, it is all over before they get it. Six minutes, child, in one raid.",
+      "turnin": "Their net is mine now. Take the scope, it sees warm bodies at night.",
+      "objectives": [
+        { "kind": "VISIT", "place": "s_market_office", "hold": 20 },
+        { "kind": "VISIT", "place": "s_school_office", "hold": 20 },
+        { "kind": "VISIT", "place": "s_pub", "hold": 20 }
+      ],
+      "reward": { "coins": 320, "xp_tier": "XL", "items": [ { "item": "scope_thermal", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-SD-04-01", "giver": "scrap_dealer", "chapter": 4, "name": "Rarity", "type": "HANDIN",
+      "offer": "A jeweled egg. I have a buyer who pays in favors. Favors are worth more than coins now.",
+      "turnin": "Beautiful. Almost too beautiful to sell. Almost.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "jeweled_egg", "count": 1 }
+      ],
+      "reward": { "coins": 700, "crystals": 5, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-SD-04-02", "giver": "scrap_dealer", "chapter": 4, "name": "The Fence List", "type": "FETCH", "maps": [ "industrial" ],
+      "offer": "In the smelter sits the man who buys everything the raiders steal and sells it on. He keeps books. I want that book. I have to know how much of it went through my hands.",
+      "turnin": "(reads the list, for a long time) Three hundred and fourteen entries.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_stolen_list", "maps": [ "industrial" ], "places": [ "i_foreman_office" ] }
+      ],
+      "reward": { "coins": 700, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-SD-04-03", "giver": "scrap_dealer", "chapter": 4, "name": "Amends", "type": "CHOICE", "maps": [ "industrial" ], "after": [ "Q-SD-04-02" ],
+      "offer": "Seventy of them I bought myself. That stuff belonged to the camp. I recognized it and paid anyway. ... What do we do with this, child?",
+      "choices": [
+        { "id": "A", "label": "\"Mara has to know.\"", "reply": "Yes. She has to. I will go myself. With what I still have.",
+          "reward": { "crystals": 5, "title": "Honest", "flags": [ "FLAG_SD_LISTE_CAMP" ] } },
+        { "id": "B", "label": "\"Forget the list.\"", "reply": "I never forget anything. I am just very good at keeping quiet.",
+          "reward": { "coins": 600, "flags": [ "FLAG_SD_LISTE_BEHALTEN" ] } }
+      ]
+    },
+    {
+      "id": "Q-SD-04-04", "giver": "scrap_dealer", "chapter": 4, "name": "Caravan Friend", "type": "HANDIN",
+      "offer": "Three gold rings. For the caravan. They only deal with family.",
+      "turnin": "Now that you are family, I will show you my black market. Only people who earned it buy there.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "gold_ring", "count": 3 }
+      ],
+      "reward": { "coins": 700, "crystals": 5, "xp_tier": "XL", "title": "Smuggler King" }
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "id": "quests.wd",
+  "quests": [
+    {
+      "id": "Q-WD-01-01", "giver": "weapon_dealer", "chapter": 1, "name": "First Pour", "type": "MULTI", "maps": [ "valeria" ],
+      "offer": "New here, eh? Still smell of the road. Listen: five crooks nested down the valley and steal my suppliers' smokes. Put them down and bring me two packs. Then we talk money.",
+      "turnin": "Ha! And not a hole in your shirt. Here, a few rounds. Treat them like a good beer: keep them cool, do not shake them.",
+      "objectives": [
+        { "kind": "KILL", "count": 5, "maps": [ "valeria" ] },
+        { "kind": "HANDIN", "item": "cigarettes", "count": 2 }
+      ],
+      "reward": { "coins": 40, "xp_tier": "S", "items": [ { "item": "ammo_pistol", "count": 40 } ] }
+    },
+    {
+      "id": "Q-WD-01-02", "giver": "weapon_dealer", "chapter": 1, "name": "The Stock Book", "type": "FETCH", "maps": [ "valeria" ],
+      "offer": "My stock book is in the ruin, down in the cellar. It says where my supplies are. I have not dared go there for weeks.",
+      "turnin": "Every crate, every barrel, in my own hand. Now I know what I lost. And what I still have.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_supply_ledger", "maps": [ "valeria" ], "places": [ "v_ruin_cellar" ] }
+      ],
+      "reward": { "coins": 50, "xp_tier": "M" }
+    },
+    {
+      "id": "Q-WD-01-03", "giver": "weapon_dealer", "chapter": 1, "name": "Old Friend", "type": "HANDIN",
+      "offer": "An old lady lives by the camp who takes everything. Bring her this crate. If she asks whether you come from me: yes. If she asks whether I still owe her money: no idea.",
+      "turnin": "Did she curse? Good. When she curses she likes you. She will offer you deals. Count your fingers afterwards.",
+      "issue": [ { "item": "q_dispatch_crate", "count": 1 } ],
+      "objectives": [
+        { "kind": "DELIVER", "item": "q_dispatch_crate", "to": "scrap_dealer" }
+      ],
+      "reward": { "coins": 30, "xp_tier": "S", "items": [ { "item": "rusty_bolts", "count": 4 } ] }
+    },
+    {
+      "id": "Q-WD-01-04", "giver": "weapon_dealer", "chapter": 1, "name": "Empties", "type": "HANDIN", "final": true,
+      "offer": "Oil, tape, bolts. A gun is only as good as the junk that keeps it running.",
+      "turnin": "Now that is a workshop. Take this sketch, an old crossbow of mine. Quiet as a monk.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "oil_can", "count": 3 },
+        { "kind": "HANDIN", "item": "duct_tape", "count": 2 },
+        { "kind": "HANDIN", "item": "rusty_bolts", "count": 1 }
+      ],
+      "reward": { "coins": 25, "crystals": 3, "xp_tier": "M", "items": [ { "item": "bp_crossbow", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-WD-02-01", "giver": "weapon_dealer", "chapter": 2, "name": "Test Firing", "type": "KILL",
+      "offer": "The Sawed-Off. Ugly as sin, honest as bread. Bring down fifteen with it and tell me it is not the best friend you ever had.",
+      "turnin": "Told you. Short barrel, long friendship.",
+      "objectives": [
+        { "kind": "KILL", "count": 15, "cond": [ "weapon:sawed_off" ] }
+      ],
+      "reward": { "coins": 120, "xp_tier": "M", "items": [ { "item": "ammo_pistol", "count": 40 } ] }
+    },
+    {
+      "id": "Q-WD-02-02", "giver": "weapon_dealer", "chapter": 2, "name": "Lot 77", "type": "FETCH", "maps": [ "suburbs" ],
+      "offer": "Lot 77. The best batch I ever had. Armor piercing, in a case in the supermarket storeroom. Bring it, and I sell you some before my rules allow it.",
+      "turnin": "Lot 77. Still sealed. You just earned yourself early access, runner.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_ammo_case", "maps": [ "suburbs" ], "places": [ "s_market_store" ] }
+      ],
+      "reward": { "coins": 150, "xp_tier": "L", "deals": [ { "trader": "weapon_dealer", "item": "ammo_rifle_ap" } ] }
+    },
+    {
+      "id": "Q-WD-02-03", "giver": "weapon_dealer", "chapter": 2, "name": "Scout", "type": "MULTI", "maps": [ "suburbs" ],
+      "offer": "I want to know who sits where in the suburbs. Look at their camps. And there are papers in the supermarket office. Shipping papers. Bring them.",
+      "turnin": "(reads, goes quiet) Rifles. Serial numbers from 4400 up... I know them. Nothing. Good work. Go now.",
+      "objectives": [
+        { "kind": "VISIT", "place": "s_camp_entrance", "hold": 3 },
+        { "kind": "VISIT", "place": "s_camp_allee", "hold": 3 },
+        { "kind": "VISIT", "place": "s_camp_school", "hold": 3 },
+        { "kind": "FETCH", "item": "q_shipping_papers", "maps": [ "suburbs" ], "places": [ "s_market_office" ] }
+      ],
+      "reward": { "coins": 130, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-WD-02-04", "giver": "weapon_dealer", "chapter": 2, "name": "Family Silver", "type": "HANDIN",
+      "offer": "Silverware and lighters. Do not ask, just bring.",
+      "turnin": "(long pause) This cutlery was my grandfather's, see the dent? ... Thank you. Take the picks. Time someone young enough knows how to open a lock.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "silver_cutlery", "count": 1 },
+        { "kind": "HANDIN", "item": "brass_lighter", "count": 2 }
+      ],
+      "reward": { "coins": 45, "xp_tier": "M", "items": [ { "item": "lockpick_set", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-WD-03-01", "giver": "weapon_dealer", "chapter": 3, "name": "Rumor Mill", "type": "HANDIN",
+      "offer": "Rumor says the raiders' rifles come from an old depot. I want to know who tells that story. Bring me everything they write down.",
+      "turnin": "(serial number 4400 jumps out at him) There it is. Okay. Sit down. I have to tell you something... no. Not yet. First I need an IOU back.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "raider_orders", "count": 3 },
+        { "kind": "HANDIN", "item": "raider_ledger", "count": 1 }
+      ],
+      "reward": { "coins": 250, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-WD-03-02", "giver": "weapon_dealer", "chapter": 3, "name": "The IOU", "type": "FETCH", "maps": [ "suburbs" ], "after": [ "Q-WD-03-01" ],
+      "offer": "Before the fall the Captain bought eight hundred rifles from me. He paid with an IOU. I want it back, not for the money. For my signature on it.",
+      "turnin": "(burns the paper in the stove) There. Now nobody can blackmail me with it. Except you. Will you?",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_captain_iou", "maps": [ "suburbs" ], "places": [ "s_villa_safe" ] }
+      ],
+      "reward": { "coins": 220, "xp_tier": "XL", "items": [ { "item": "bp_suppressor", "count": 1 } ] }
+    },
+    {
+      "id": "Q-WD-03-03", "giver": "weapon_dealer", "chapter": 3, "name": "Final Notice", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-WD-03-02" ],
+      "offer": "A letter for the Captain. Put it on his desk, in his villa. And let three of his men find out the letter is serious.",
+      "turnin": "He has read it by now. Good. Let him sweat for once.",
+      "issue": [ { "item": "q_final_notice", "count": 1 } ],
+      "objectives": [
+        { "kind": "PLACE", "item": "q_final_notice", "place": "s_villa_desk", "hold": 3 },
+        { "kind": "KILL", "count": 3, "target": "raider", "maps": [ "suburbs" ], "place": "s_sunset_heights" }
+      ],
+      "reward": { "coins": 260, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-WD-03-04", "giver": "weapon_dealer", "chapter": 3, "name": "Recall", "type": "SEARCH", "maps": [ "suburbs" ],
+      "offer": "Weapon cases in the suburbs. Open them. If the serial numbers start with 44, I want to know.",
+      "turnin": "All of them. Four-four, four-four, four-four. My rifles. Every single one.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 4, "maps": [ "suburbs" ], "container": "WeaponCase" }
+      ],
+      "reward": { "coins": 200, "xp_tier": "L", "items": [ { "item": "ammo_rifle_ap", "count": 20 } ] }
+    },
+    {
+      "id": "Q-WD-03-05", "giver": "weapon_dealer", "chapter": 3, "name": "Confession", "type": "CHOICE", "after": [ "Q-WD-03-04" ],
+      "offer": "The Armor Dealer will ask where the raiders get their guns. He is no fool. I do not ask you to lie. I only ask you not to talk of your own accord.",
+      "choices": [
+        { "id": "A", "label": "\"He has a right to know.\"", "reply": "Yes. He does. Then go. And tell him he can visit me. I still have ammunition. (The Armor Dealer opens his Riot Helmet deal for you.)",
+          "reward": { "crystals": 2, "flags": [ "FLAG_WD_BEICHTE" ], "deals": [ { "trader": "armor_dealer", "item": "riot_helmet" } ] } },
+        { "id": "B", "label": "\"He hears nothing from me.\"", "reply": "You are a bad person, youngster. Good that you are on my side.",
+          "reward": { "flags": [ "FLAG_WD_GEHEIM" ], "items": [ { "item": "scope_4x", "count": 1 } ] } }
+      ]
+    },
+
+    {
+      "id": "Q-WD-04-01", "giver": "weapon_dealer", "chapter": 4, "name": "The Long Breath", "type": "KILL",
+      "offer": "Twenty raiders, with a rifle, from fifteen meters or more. Patience is the best caliber.",
+      "turnin": "Patience. Told you. It ages like good beer.",
+      "objectives": [
+        { "kind": "KILL", "count": 20, "target": "raider", "cond": [ "rifle", "dist:15" ] }
+      ],
+      "reward": { "coins": 500, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-WD-04-02", "giver": "weapon_dealer", "chapter": 4, "name": "The Red Notebook", "type": "FETCH", "maps": [ "suburbs" ], "after": [ "Q-WD-03-03" ],
+      "offer": "The Captain kept books on everyone who sold him something. A red notebook. My name is in it. And many other names that interest us.",
+      "turnin": "Last page: 'Smelter - Foreman - orders.' So there is someone above the Captain. The man at the smelter. That explains why the raiders never get fewer.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_red_notebook", "maps": [ "suburbs" ], "places": [ "s_villa_safe" ] }
+      ],
+      "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "stash_map_industrial", "count": 1 } ] }
+    },
+    {
+      "id": "Q-WD-04-03", "giver": "weapon_dealer", "chapter": 4, "name": "Last Call", "type": "BOSS", "maps": [ "suburbs" ],
+      "offer": "Serial number 4401. The first rifle I sold him. He still carries it. I want it to stop shooting. What happens to the Captain does not matter to me. No. It does.",
+      "turnin": "(says nothing for a long time) Serial number 4401 lies somewhere in the dust now. Good. Thank you, regular.",
+      "objectives": [
+        { "kind": "BOSS", "target": "block_captain" }
+      ],
+      "reward": { "coins": 600, "crystals": 5, "xp_tier": "Boss", "title": "Last Call" }
+    },
+    {
+      "id": "Q-WD-04-04", "giver": "weapon_dealer", "chapter": 4, "name": "Regular", "type": "STREAK", "maps": [ "suburbs" ],
+      "offer": "Five raids in a row, and you walk back in through my door every time. Then you are a regular.",
+      "turnin": "Five for five. Pull up a chair, regular. Here, the drum. You have earned the long sips.",
+      "objectives": [
+        { "kind": "STREAK", "count": 5, "maps": [ "suburbs", "industrial" ] }
+      ],
+      "reward": { "coins": 800, "xp_tier": "XL", "title": "Regular", "items": [ { "item": "bp_drum_mag", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-WD-05-01", "giver": "weapon_dealer", "chapter": 5, "name": "Smelt Test", "type": "KILL", "maps": [ "industrial" ],
+      "offer": "Energy weapons in the furnace district. I want to know whether they hold up in the heat.",
+      "turnin": "They hold. You hold. Good batch.",
+      "objectives": [
+        { "kind": "KILL", "count": 15, "maps": [ "industrial" ], "cond": [ "energy" ] }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-WD-05-02", "giver": "weapon_dealer", "chapter": 5, "name": "The Collector", "type": "HANDIN", "maps": [ "industrial" ], "final": true,
+      "offer": "A prototype chip and a fusion cell. For the rifle of my life.",
+      "turnin": "With this, the Longshot lives again. Here are the plans. Do not lose them.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "prototype_chip", "count": 1 },
+        { "kind": "HANDIN", "item": "fusion_cell", "count": 1 }
+      ],
+      "reward": { "coins": 900, "xp_tier": "XL", "items": [ { "item": "bp_longshot", "count": 1 } ] }
+    },
+    {
+      "id": "Q-WD-05-03", "giver": "weapon_dealer", "chapter": 5, "name": "Closing Round", "type": "BOSS", "maps": [ "industrial" ],
+      "offer": "The man behind the Captain, behind the Warlord, behind everything. Take his key off him, and the Rail Gun no longer hangs on my wall but on you. That is my pension. Make it come true.",
+      "turnin": "Closing time. The best round I ever poured.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_foreman" }
+      ],
+      "reward": { "coins": 1500, "crystals": 10, "xp_tier": "Boss", "title": "Weapon Master", "cosmetic": "Dealer's Apron" }
+    }
+  ]
+}

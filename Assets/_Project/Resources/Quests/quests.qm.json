@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "id": "quests.qm",
+  "quests": [
+    {
+      "id": "Q-QM-01-01", "giver": "quartermaster", "chapter": 1, "name": "First Aid", "type": "HANDIN",
+      "offer": "Tape and antiseptic. Everyone bleeds out here sooner or later, runner. I would rather it was later.",
+      "turnin": "Clean, dry, sealed. You can count. Good. Take the kit, you will need it before I do.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "medical_tape", "count": 3 },
+        { "kind": "HANDIN", "item": "antiseptic", "count": 2 }
+      ],
+      "reward": { "coins": 40, "xp_tier": "S", "items": [ { "item": "medkit", "count": 1 } ] }
+    },
+    {
+      "id": "Q-QM-01-02", "giver": "quartermaster", "chapter": 1, "name": "The Logbook", "type": "FETCH", "maps": [ "valeria" ],
+      "offer": "The night it all broke, I left my shift. And my logbook. The names are in it. All of them. I do not want to forget them. I left it in the farmhouse when we ran.",
+      "turnin": "Nine beds in the gym. I only had two hands. Thank you. Go, please, I need a moment. Here, the key to the chapel. My first depot is there.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_nurse_logbook", "maps": [ "valeria" ], "places": [ "v_farmhouse" ] }
+      ],
+      "reward": { "coins": 50, "xp_tier": "M", "items": [ { "item": "valeria_chapel_key", "count": 1 } ] }
+    },
+    {
+      "id": "Q-QM-01-03", "giver": "quartermaster", "chapter": 1, "name": "Night Watch", "type": "KILL", "maps": [ "valeria" ],
+      "offer": "They come for the farms when it is dark. Go out at night and thin them out. I will have salve ready when you are back.",
+      "turnin": "Quieter nights already. I will sleep two hours more this week. Maybe three.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "maps": [ "valeria" ], "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 60, "xp_tier": "M", "items": [ { "item": "healing_salve", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-01-04", "giver": "quartermaster", "chapter": 1, "name": "The Chapel Depot", "type": "MULTI", "maps": [ "valeria" ], "after": [ "Q-QM-01-02" ],
+      "offer": "Bandages, syringes, a few ampoules. The raiders broke the door, but they did not find everything. Look. And be quiet.",
+      "turnin": "You brought back more than supplies. You brought back that it was worth hiding them. Take this, I wrote it down myself.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 2, "maps": [ "valeria" ], "place": "v_chapel" },
+        { "kind": "EXTRACT", "maps": [ "valeria" ] }
+      ],
+      "reward": { "coins": 80, "crystals": 3, "xp_tier": "L", "items": [ { "item": "bp_molotov", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-QM-02-01", "giver": "quartermaster", "chapter": 2, "name": "Wounded of the Guard", "type": "HANDIN",
+      "offer": "The Armor Dealer lost six people last night and has eight wounded. He is a stubborn mule, but his people bleed out in my front room otherwise. Bring supplies, and he will hear of you.",
+      "turnin": "He sends word you should drop by. He does not say thank you. With him it is the same thing.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "surgical_kit", "count": 2 },
+        { "kind": "HANDIN", "item": "saline", "count": 2 }
+      ],
+      "reward": { "coins": 160, "xp_tier": "M" }
+    },
+    {
+      "id": "Q-QM-02-02", "giver": "quartermaster", "chapter": 2, "name": "Cold Gold", "type": "SEARCH",
+      "offer": "The dead wear lockets they no longer need. The pharmacy only opens its back room for silver. I know how that sounds. The living come first.",
+      "turnin": "Four lockets. I will not ask whose. Here, the key to the pharmacy in the suburbs.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 8, "container": "body" },
+        { "kind": "HANDIN", "item": "silver_locket", "count": 4 }
+      ],
+      "reward": { "coins": 150, "xp_tier": "M", "items": [ { "item": "suburbs_pharmacy_key", "count": 1 } ] }
+    },
+    {
+      "id": "Q-QM-02-03", "giver": "quartermaster", "chapter": 2, "name": "The Pharmacy", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-QM-02-02" ],
+      "offer": "The suburbs had a pharmacy and a field hospital at the school. Search the medical boxes there and come back in one piece.",
+      "turnin": "Expired, half of it. The other half saves lives. That is a good haul by today's standards.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 3, "maps": [ "suburbs" ], "container": "MedicalBox" },
+        { "kind": "EXTRACT", "maps": [ "suburbs" ] }
+      ],
+      "reward": { "coins": 180, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-QM-02-04", "giver": "quartermaster", "chapter": 2, "name": "Cold Chain", "type": "FETCH", "maps": [ "suburbs" ],
+      "offer": "There is a cooler box in the cold room of the supermarket. Samples on ice. Once you pick it up, you have four minutes before it is worthless. Run.",
+      "turnin": "Still cold. You ran. I can work with this.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_cooler_box", "maps": [ "suburbs" ], "places": [ "s_market_fridge" ], "spoil": 240 }
+      ],
+      "reward": { "coins": 220, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-QM-02-05", "giver": "quartermaster", "chapter": 2, "name": "Chalk Marks", "type": "VISIT", "maps": [ "suburbs" ],
+      "offer": "Runners talk about chalk marks: a circle with a cross in it. That is how we marked the crates in the gym. Someone is using my sign. Find it.",
+      "turnin": "Three marks, all pointing north. To the villas. That cannot be chance.",
+      "objectives": [
+        { "kind": "VISIT", "place": "s_gym", "hold": 3 },
+        { "kind": "VISIT", "place": "s_church", "hold": 3 },
+        { "kind": "VISIT", "place": "s_fence", "hold": 3 }
+      ],
+      "reward": { "coins": 200, "crystals": 3, "xp_tier": "L", "items": [ { "item": "bp_tripwire", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-QM-03-01", "giver": "quartermaster", "chapter": 3, "name": "Fever Chart", "type": "HANDIN",
+      "offer": "I want to build a gauge that tells me how the camp is doing before it gets sick. I have no parts. You do.",
+      "turnin": "It hums. It blinks. Whether it helps, we will see. Thank you, runner.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "battery_pack", "count": 3 },
+        { "kind": "HANDIN", "item": "circuit_board", "count": 2 },
+        { "kind": "HANDIN", "item": "car_battery", "count": 1 }
+      ],
+      "reward": { "coins": 260, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-QM-03-02", "giver": "quartermaster", "chapter": 3, "name": "Steady Hand", "type": "KILL", "maps": [ "suburbs" ],
+      "offer": "Night work in the suburbs, with a pistol. Short, quiet, no spray. A steady hand keeps you alive longer than a big gun.",
+      "turnin": "Steady. Good. You would have made a decent surgeon.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "maps": [ "suburbs" ], "cond": [ "night", "pistol" ] }
+      ],
+      "reward": { "coins": 280, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-QM-03-03", "giver": "quartermaster", "chapter": 3, "name": "The Medical Case", "type": "FETCH", "maps": [ "suburbs" ],
+      "offer": "In the Captain's villa there is a case with a red cross. My reserve, from the first days. Bring it back.",
+      "turnin": "The sign. It is my handwriting. I labelled these crates myself. Sit down, please.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_medical_reserve", "maps": [ "suburbs" ], "places": [ "s_villa_safe" ] }
+      ],
+      "reward": { "coins": 250, "xp_tier": "XL", "items": [ { "item": "trauma_kit", "count": 3 }, { "item": "adrenaline", "count": 1 } ] }
+    },
+    {
+      "id": "Q-QM-03-04", "giver": "quartermaster", "chapter": 3, "name": "Confession", "type": "CHOICE", "after": [ "Q-QM-03-03" ],
+      "offer": "The Block Captain came to the gym in the first days and wanted the medicine. I gave him half, so he would leave my patients alone. The nine died anyway. I count them every evening.",
+      "choices": [
+        { "id": "A", "label": "\"You tried to save them.\"", "reply": "I tell myself that every evening. It does not help. But that you say it helps a little.",
+          "reward": { "crystals": 3, "flags": [ "FLAG_QM_VERGEBEN" ] } },
+        { "id": "B", "label": "\"The Armor Dealer has to know.\"", "reply": "Yes. Probably. I will not run away. (The Armor Dealer pays you for the word.)",
+          "reward": { "coins": 200, "flags": [ "FLAG_QM_ARMOR_INFORMIERT" ] } },
+        { "id": "C", "label": "(Leave without a word)", "reply": "I see.",
+          "reward": { "flags": [ "FLAG_QM_SCHWEIGEN" ] } }
+      ]
+    },
+    {
+      "id": "Q-QM-03-05", "giver": "quartermaster", "chapter": 3, "name": "Trial Run", "type": "MULTI",
+      "offer": "I want to know how my supplies hold up out there. Use them. Patch yourself up in the field and come home.",
+      "turnin": "Ten times patched, three times home. The numbers say the kits work. You say it louder.",
+      "objectives": [
+        { "kind": "HEAL", "count": 10 },
+        { "kind": "EXTRACT", "count": 3 }
+      ],
+      "reward": { "coins": 250, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-QM-04-01", "giver": "quartermaster", "chapter": 4, "name": "Night Shift", "type": "BOSS", "maps": [ "suburbs" ],
+      "offer": "He took my medicine in the dark. Take him down in the dark. Then I will sleep.",
+      "turnin": "It is over. For him. For me it is a night shift that finally ends.",
+      "objectives": [
+        { "kind": "BOSS", "target": "block_captain", "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 500, "crystals": 5, "xp_tier": "Boss", "title": "Night Shift" }
+    },
+    {
+      "id": "Q-QM-04-02", "giver": "quartermaster", "chapter": 4, "name": "Bulk Order", "type": "HANDIN",
+      "offer": "With the Captain gone the suburbs need a real infirmary. I need the heavy things: a defibrillator, kits, fluids.",
+      "turnin": "A real infirmary. I did not think I would say that again in my life.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "defibrillator", "count": 1 },
+        { "kind": "HANDIN", "item": "surgical_kit", "count": 2 },
+        { "kind": "HANDIN", "item": "saline", "count": 3 },
+        { "kind": "HANDIN", "item": "syringe", "count": 2 }
+      ],
+      "reward": { "coins": 600, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-QM-04-03", "giver": "quartermaster", "chapter": 4, "name": "House Rules", "type": "STREAK", "maps": [ "suburbs" ],
+      "offer": "Three raids in a row out there, and you come back every time. No heroics. That is the house rule.",
+      "turnin": "Three for three. That is what I call a healthy runner.",
+      "objectives": [
+        { "kind": "STREAK", "count": 3, "maps": [ "suburbs", "industrial" ] }
+      ],
+      "reward": { "coins": 400, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-QM-04-04", "giver": "quartermaster", "chapter": 4, "name": "Nine Beds", "type": "HANDIN", "final": true,
+      "offer": "I want to make up beds. Nine, like back then, each with what a sick person needs. Not for the dead. So there is a place again where someone is allowed to get well.",
+      "turnin": "It stands. That is all that counts. What was between us counts less.",
+      "turnin_if": [
+        { "flag": "FLAG_QM_VERGEBEN", "text": "You forgave me once, when I did not deserve it. Today perhaps I do. Thank you, runner." }
+      ],
+      "objectives": [
+        { "kind": "HANDIN", "item": "bandage", "count": 1 },
+        { "kind": "HANDIN", "item": "painkillers", "count": 1 },
+        { "kind": "HANDIN", "item": "medical_tape", "count": 1 },
+        { "kind": "HANDIN", "item": "medkit", "count": 1 },
+        { "kind": "HANDIN", "item": "adrenaline", "count": 1 },
+        { "kind": "HANDIN", "item": "antiseptic", "count": 1 },
+        { "kind": "HANDIN", "item": "saline", "count": 1 },
+        { "kind": "HANDIN", "item": "syringe", "count": 1 },
+        { "kind": "HANDIN", "item": "surgical_kit", "count": 1 }
+      ],
+      "reward": { "coins": 250, "crystals": 10, "xp_tier": "Boss", "title": "Medic", "cosmetic": "Medic Armband" }
+    }
+  ]
+}
