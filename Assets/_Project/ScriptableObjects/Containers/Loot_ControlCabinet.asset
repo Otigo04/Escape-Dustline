@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ea6dfcfb8a84f488870215959fca92, type: 3}
+  m_Name: Loot_ControlCabinet
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.LootTable
+  entries:
+  - item: {fileID: 11400000, guid: 221da7e19ac797e4183049bceef6af5f, type: 2}
+    weight: 24
+    minCount: 1
+    maxCount: 3
+  - item: {fileID: 11400000, guid: 2e3fb4232a7cc6a4ab6dd5fc9d8b7751, type: 2}
+    weight: 18
+    minCount: 1
+    maxCount: 3
+  - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+    weight: 18
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: 610f166e74ec89143bea0c3ba21d40c6, type: 2}
+    weight: 9
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: d890dfeb77b961849ab20814fe1bb814, type: 2}
+    weight: 9
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: faeec31c0d3040549a580c509f4e6590, type: 2}
+    weight: 7
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: 13dfb23eb8e0c924d8c0d828e8db85ef, type: 2}
+    weight: 9
+    minCount: 6
+    maxCount: 16
+  - item: {fileID: 11400000, guid: 283f2946d75e7b341acfcf97a2feb82a, type: 2}
+    weight: 4
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 4d45f7b1de2e38345a6a7a11bccfe6de, type: 2}
+    weight: 1.5
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 1147be3fe8846494ca2bebf1b2119d31, type: 2}
+    weight: 0.5
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 19992d58f864fb9489b289750673d685, type: 2}
+    weight: 0.4
+    minCount: 1
+    maxCount: 1
+  minRolls: 1
+  maxRolls: 2

@@ -73,6 +73,7 @@ namespace Dustline.EditorTools
             IndustrialChunkMerger.Begin();
             try
             {
+                IndustrialSpace.Begin();
                 IndustrialBuildingAssembler.Begin(level.transform);
                 IndustrialDresser.Begin(level.transform);
                 IndustrialGround.BuildFloor(IndustrialBuildingAssembler.Floors);
@@ -88,18 +89,25 @@ namespace Dustline.EditorTools
                         IndustrialBuildingAssembler.Assemble(b, buildings);
                 IndustrialBuildingAssembler.AssembleCatwalk(Layout.Catwalk, buildings);
 
-                IndustrialGround.Build(level.transform);
+                // from what cannot move to what can: everything later makes room for what stands already
                 IndustrialDresser.Boundary();
                 IndustrialDresser.Fixtures();
                 IndustrialDresser.Blocks();
-                IndustrialDresser.Props();
+                IndustrialDresser.Movers();
+                foreach (Vector2 box in Layout.FuseBoxes)
+                    IndustrialSpace.Add(IndustrialSpace.Of("fuse box", new Rect(box.x - 0.6f, box.y - 0.45f, 1.2f, 0.9f), 0f, 1.8f));
                 IndustrialDresser.Rails();
                 IndustrialDresser.Scenery();
-                IndustrialDresser.Decals();
-                IndustrialDresser.Movers();
                 noStory = IndustrialStories.Build();
                 PlaceContainers(scene);
+                IndustrialDresser.Props();
                 clutter = IndustrialClutter.Build();
+                // the stains last, they only go where the floor is free
+                IndustrialGround.Build(level.transform);
+                IndustrialDresser.Decals();
+                IndustrialClutter.Stains();
+                foreach (string left in IndustrialDresser.LeftOut)
+                    notes.Add("no room for " + left);
             }
             finally
             {
@@ -148,6 +156,10 @@ namespace Dustline.EditorTools
                 text.AppendLine("models that do not fit well: " + string.Join(", ", misfits));
             if (noStory.Count > 0)
                 text.AppendLine("left out of the stories: " + string.Join(", ", noStory));
+            List<string> cuts = IndustrialSpace.Report();
+            text.AppendLine($"{IndustrialSpace.Count} things checked, {cuts.Count} cut into another one");
+            foreach (string cut in cuts.Take(40))
+                text.AppendLine("  " + cut);
             foreach (string note in notes)
                 text.AppendLine(note);
             LastReport = text.ToString();
@@ -248,13 +260,31 @@ namespace Dustline.EditorTools
                 instance.transform.SetParent(Holder(group.transform, spot.Variant, holders), false);
                 Vector3 at = Layout.World(spot.At, spot.Floor);
                 instance.transform.position = at;
-                instance.transform.rotation = Quaternion.Euler(0f, BackToWall(spot), 0f) * instance.transform.rotation;
+                instance.transform.rotation = Quaternion.Euler(0f, BackToWall(spot) + (LooksBack(instance) ? 180f : 0f), 0f) * instance.transform.rotation;
                 BuildingFloors.Seat(instance, at.y);
                 SetLootTier(instance, RaidVariety.BonusTier(spot.Kind, Layout.LootTier(spot.Zone, spot.Floor)));
+                IndustrialSpace.Shape seen = IndustrialSpace.OfObject("container " + spot.Kind, instance);
+                Vector2? way = IndustrialSpace.WayOut(new[] { seen }, 1.2f, null, 0.16f);
+                if (way == null)
+                    notes.Add($"container {spot.Kind} at {spot.At} stands in something");
+                else if (way.Value != Vector2.zero)
+                {
+                    instance.transform.position += new Vector3(way.Value.x, 0f, way.Value.y);
+                    seen = IndustrialSpace.OfObject("container " + spot.Kind, instance);
+                }
+                IndustrialSpace.Add(seen);
                 ContainerMerge.Fold(instance, m => IndustrialChunkMerger.Store(m, "Ind_Containers"));
             }
 
             SceneManager.MoveGameObjectToScene(new GameObject("Loot"), scene);
+        }
+
+        // The older models have their front at -Z: the hinge of the tilting lid, which is at the back, lies at +Z.
+        static bool LooksBack(GameObject container)
+        {
+            Transform lid = container.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Lid");
+            var tilt = new SerializedObject(container.GetComponent<Dustline.Loot.LootContainer>()).FindProperty("openRotation").vector3Value;
+            return lid != null && Mathf.Abs(tilt.x) > 1f && container.transform.InverseTransformPoint(lid.position).z > 0.05f;
         }
 
         // The back to a wall closer than 2.5 m (from inside or outside), else the front to the camera with a small turn.

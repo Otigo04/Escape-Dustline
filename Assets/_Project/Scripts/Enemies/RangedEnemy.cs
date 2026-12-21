@@ -151,8 +151,20 @@ namespace Dustline.Enemies
 
         // every enemy in the raid, to keep some room between squad mates
         static readonly System.Collections.Generic.List<RangedEnemy> active = new System.Collections.Generic.List<RangedEnemy>();
-        const float Personal = 1.2f;
+        const float Personal = 1.35f;
         const float StuckSeconds = 2f;
+
+        // the spot of this enemy around the player (EnemyRing), and whether it is any use
+        Vector3 slotPoint;
+        bool slotGood;
+        float nextSlot;
+        float slotBanUntil;
+        // wants to walk but does not get on: a step aside, the other way the next time
+        float jammedFor;
+        float detourUntil;
+        Vector3 detour;
+        float detourSide = 1f;
+        const float JamSeconds = 0.45f;
 
         // every living enemy that is switched on
         public static System.Collections.Generic.IReadOnlyList<RangedEnemy> Active => active;
@@ -361,6 +373,10 @@ namespace Dustline.Enemies
         {
             health.Damaged += OnDamaged;
             health.Died += OnDied;
+            // enemies slip past each other (MakeRoom keeps them apart), a doorway full of them cannot jam any more
+            foreach (RangedEnemy other in active)
+                if (other != null && other.controller != null && other.controller.enabled)
+                    Physics.IgnoreCollision(controller, other.controller);
             active.Add(this);
         }
 
@@ -475,12 +491,12 @@ namespace Dustline.Enemies
                         Vector3 route = navigator.Direction(transform.position, flankPoint, Time.time);
                         if (route == Vector3.zero)
                             route = to.normalized;
-                        route = (route + KeepRoom()).normalized;
+                        route = Unjam(route);
                         FaceTowards(route);
                         Vector3 moved = controller.velocity;
                         moved.y = 0f;
                         stuckFor = moved.sqrMagnitude < 0.04f ? stuckFor + Time.deltaTime : 0f;
-                        Move(route * definition.MoveSpeed);
+                        Move(route * definition.MoveSpeed * 1.15f);
                         return;
                     }
                 }
@@ -489,7 +505,7 @@ namespace Dustline.Enemies
                 {
                     Vector3 toward = offset / distance;
                     // around walls when there is a NavMesh, straight at the player when not
-                    Vector3 walk = navigator.Direction(transform.position, target.transform.position, Time.time);
+                    Vector3 walk = navigator.Direction(transform.position, Goal(level, distance), Time.time);
                     if (walk == Vector3.zero)
                         walk = toward;
                     // with a NavMesh: no shots into stone, walk until there is a line to the player
@@ -524,7 +540,7 @@ namespace Dustline.Enemies
                         {
                             throwing = false;
                             StopArc();
-                            desired = walk * definition.MoveSpeed;
+                            desired = Unjam(walk) * (definition.MoveSpeed * Hurry(distance));
                         }
                     }
                 }
@@ -611,7 +627,7 @@ namespace Dustline.Enemies
             if (walk == Vector3.zero)
                 return Vector3.zero;
 
-            walk = (walk + KeepRoom()).normalized;
+            walk = Unjam(walk);
             FaceTowards(walk);
             lookYaw = transform.eulerAngles.y;
 
@@ -624,23 +640,106 @@ namespace Dustline.Enemies
             return walk * definition.MoveSpeed * pace;
         }
 
-        // A push away from enemies standing closer than an arm's length, so a squad does not jam in a doorway.
-        Vector3 KeepRoom()
+        // Slides apart from others standing too close, m/s. The boss and a brute do not give way to smaller ones.
+        Vector3 MakeRoom()
         {
             Vector3 push = Vector3.zero;
             Vector3 here = transform.position;
-            foreach (RangedEnemy other in active)
+            float size = transform.lossyScale.y;
+            for (int i = 0; i < active.Count; i++)
             {
-                if (other == this || other.health.IsDead || !SameStorey(other))
+                RangedEnemy other = active[i];
+                if (other == this)
                     continue;
                 Vector3 away = here - other.transform.position;
                 away.y = 0f;
+                // at the post they may sit closer together, by the fire for example
+                float room = (engaged ? Personal : 0.95f) * 0.5f * (size + other.transform.lossyScale.y);
+                if (away.sqrMagnitude >= room * room || other.health.IsDead || !SameStorey(other) || Weight > other.Weight)
+                    continue;
                 float distance = away.magnitude;
-                if (distance > 0.01f && distance < Personal)
-                    push += away / distance * (Personal - distance);
+                // exactly in the same spot: everybody has an own way out
+                Vector3 way = distance > 0.02f ? away / distance : Quaternion.Euler(0f, i * 137f, 0f) * Vector3.forward;
+                push += way * EnemySteps.Push(distance, room);
             }
 
-            return push * 1.5f;
+            return Vector3.ClampMagnitude(push, 3f);
+        }
+
+        int Weight => definition == null ? 0 : definition.Rank == EnemyRank.Boss ? 2 : definition.Role == EnemyRole.Tank ? 1 : 0;
+
+        // Where to walk in the fight: the own spot around the player when it is reachable and has a line to him, else he himself.
+        Vector3 Goal(bool level, float distance)
+        {
+            Vector3 at = target.transform.position;
+            if (!level || !targetIsPlayer || Weight == 2 || Time.time < slotBanUntil || distance < 2f)
+                return at;
+
+            Vector3 left = slotPoint - transform.position;
+            left.y = 0f;
+            if (Time.time >= nextSlot)
+            {
+                nextSlot = Time.time + Random.Range(0.5f, 0.8f);
+                slotGood = FindSlot(at);
+            }
+            else if (slotGood && left.sqrMagnitude < 0.8f)
+            {
+                // there, and still no shot: straight at him for a while
+                if (!lineOpen)
+                {
+                    slotGood = false;
+                    slotBanUntil = Time.time + 2.5f;
+                }
+            }
+            return slotGood ? slotPoint : at;
+        }
+
+        bool FindSlot(Vector3 at)
+        {
+            if (!EnemyRing.Find(this, out EnemyRing.Slot slot))
+                return false;
+            // inside the picture, otherwise it could not shoot from there
+            float far = Mathf.Clamp((definition.PreferredMinDistance + definition.PreferredMaxDistance) * 0.5f, 1.2f, 6f);
+            Vector3 way = Quaternion.Euler(0f, slot.Angle, 0f) * Vector3.forward;
+            for (int i = 0; i < 2; i++, far *= 0.6f)
+            {
+                Vector3 wish = at + way * far;
+                if (!Storeys.Sample(wish, Storeys.FeetOf(at), 1f, out Vector3 spot))
+                    continue;
+                if (!Open(at, new Vector3(spot.x, at.y, spot.z)))
+                    continue;
+                slotPoint = spot;
+                return true;
+            }
+            return false;
+        }
+
+        // Out of the picture nobody strolls, and a boss who lost touch comes with long strides.
+        float Hurry(float distance)
+        {
+            if (!targetIsPlayer || distance <= definition.PreferredMaxDistance + 1f)
+                return 1f;
+            float far = distance > 12f ? 0.2f : 0f;
+            return (Weight == 2 ? 1.5f : 1.25f) + far;
+        }
+
+        // The way on, or a step aside when something holds it up.
+        Vector3 Unjam(Vector3 way)
+        {
+            if (Time.time < detourUntil && detour != Vector3.zero)
+                return detour;
+            Vector3 moved = controller.velocity;
+            moved.y = 0f;
+            jammedFor = moved.sqrMagnitude < 0.15f ? jammedFor + Time.deltaTime : 0f;
+            if (jammedFor < JamSeconds)
+                return way;
+            jammedFor = 0f;
+            detourSide = -detourSide;
+            detour = EnemySteps.Free(transform.position, Storeys.Feet(transform), Quaternion.Euler(0f, 75f * detourSide, 0f) * way, 0.8f);
+            detourUntil = Time.time + 0.5f;
+            slotGood = false;
+            slotBanUntil = Time.time + 1.5f;
+            return detour != Vector3.zero ? detour : way;
         }
 
         // A guard turns its head now and then, a searcher looks around more often; by the fire nobody moves.
@@ -818,20 +917,61 @@ namespace Dustline.Enemies
         {
             float speed = definition.MoveSpeed;
             Vector3 side = Vector3.Cross(Vector3.up, toward);
-
-            if (distance > definition.PreferredMaxDistance)
+            float nearest = definition.PreferredMinDistance, farthest = definition.PreferredMaxDistance;
+            bool placed = false;
+            if (targetIsPlayer && EnemyRing.Find(this, out EnemyRing.Slot slot))
             {
+                // its turn to put the player under pressure
+                if (slot.Push && definition.Role != EnemyRole.Marksman)
+                {
+                    nearest *= 0.55f;
+                    farthest = Mathf.Max(nearest + 1f, farthest * 0.6f);
+                }
+                // round the player to the own side, shooting all the way
+                float now = Mathf.Atan2(-toward.x, -toward.z) * Mathf.Rad2Deg;
+                float turn = Mathf.DeltaAngle(now, slot.Angle);
+                if (Weight < 2 && Mathf.Abs(turn) > 14f && Time.time >= nextStrafeFlip)
+                {
+                    // the side vector points against the growing angle
+                    strafeSign = turn > 0f ? -1f : 1f;
+                    placed = true;
+                }
+            }
+
+            if (distance > farthest)
+            {
+                walk = Unjam(walk);
+                speed *= Hurry(distance);
                 // the stormer comes in zigzag, harder to hit on the way
                 if (definition.Role == EnemyRole.Stormer)
                     return (walk + side * (Mathf.Sin(Time.time * 4.5f + zigzagPhase) * 0.8f)).normalized * speed;
                 return walk * speed;
             }
-            if (distance < definition.PreferredMinDistance)
-                return -toward * speed;
+            Vector3 here = transform.position;
+            float feet = Storeys.Feet(transform);
+            if (distance < nearest)
+            {
+                // back, but not into a wall and not out of the picture; with the back to the wall it stands and shoots
+                Vector3 back = navigator.HasPath ? EnemySteps.Free(here, feet, -toward) : -toward;
+                if (!targetIsPlayer || IsOnScreen(Camera.main, here + back * 1.5f, 0.05f))
+                    return back * speed;
+            }
+
+            // a wall or a machine on this side: the other way
+            if (navigator.HasPath && !EnemySteps.IsFree(here, feet, side * strafeSign))
+            {
+                strafeSign = -strafeSign;
+                nextStrafeFlip = Time.time + Random.Range(1.5f, 3f);
+                placed = false;
+                if (!EnemySteps.IsFree(here, feet, side * strafeSign))
+                    return Vector3.zero;
+            }
+            if (placed)
+                return side * (strafeSign * speed * 0.8f);
 
             // a flanker keeps circling one way, so the squad ends up on two sides of the player
             if (flanking)
-                return (side * strafeSign + KeepRoom()).normalized * (speed * 0.85f);
+                return side * (strafeSign * speed * 0.85f);
 
             // In the preferred band: drift sideways so the enemy is not a static target.
             if (Time.time >= nextStrafeFlip)
@@ -859,6 +999,7 @@ namespace Dustline.Enemies
             Vector3 walk = navigator.Direction(transform.position, target.transform.position, Time.time);
             if (walk == Vector3.zero)
                 walk = distance > 0.01f ? offset / distance : transform.forward;
+            walk = Unjam(walk);
             FaceTowards(walk);
 
             if (!vest.IsLit && seen && distance <= FuseDistance)
@@ -1004,6 +1145,8 @@ namespace Dustline.Enemies
 
         void Move(Vector3 horizontal)
         {
+            if (knock == null || !knock.IsStaggered)
+                horizontal += MakeRoom();
             verticalVelocity = controller.isGrounded ? Storeys.GroundPull(horizontal) : verticalVelocity + Physics.gravity.y * Time.deltaTime;
             controller.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
         }

@@ -15,6 +15,12 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
+## Stand 22.12., PC: Industrial-Feinschliff
+
+- **Nichts steckt mehr ineinander:** `IndustrialSpace` merkt sich beim Bauen den Umriss jedes Teils. Was später kommt, rückt zur Seite oder fällt weg; Flecken und Pfützen liegen nur noch auf freiem Boden. Der Bericht (`IndustrialBuilder.LastReport`) nennt jede Überschneidung, Stand 0 von 2830. Teile der Szenen (Betten, Spinde, Zelte) haben jetzt Kollision.
+- **Fünf neue Kisten:** Tool Cabinet, Control Cabinet, Hazmat Drum, Payroll Safe, Armored Crate. Modelle `tools/blender/make_industrial_crates.py`, Bau `Dustline > Build Industrial Containers`. Die Map hat 130 statt 94 Kisten.
+- **Gegner im Kampf:** `EnemyRing` gibt jedem eine eigene Richtung um den Spieler, ein Drittel drückt abwechselnd nach vorn. Gegner gehen aneinander vorbei statt sich zu blockieren (`MakeRoom` hält Abstand, Bosse weichen nicht aus), sie laufen nicht mehr in Wände oder aus dem Bild und machen einen Schritt zur Seite, wenn etwas klemmt. Gilt für alle Maps.
+
 ## Stand 21.12., PC: Industrial-Map, neues Camp, neuer Boden, HUD (Branch `layout-verdichten`)
 
 - **Industrial Zone (spielbar):** 220 x 220 m, 26 Gebäude, bis 3 Stockwerke, 20 Treppen, Laufsteg. Daten `IndustrialLayout`, Bau `Dustline > Build Industrial` (etwa 10 s, überschreibt `Raid_Industrial.unity`, nichts von Hand ändern), Bericht in `IndustrialBuilder.LastReport`. Füllprops: `IndustrialClutter` (fester Seed). Prüfer `IndustrialNavCheck` geht in Etappen, weil Unitys Pfadsuche auf so langen Wegen aufgibt.

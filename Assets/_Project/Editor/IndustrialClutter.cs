@@ -116,7 +116,6 @@ namespace Dustline.EditorTools
                     rows += AlongWalls(b, plate.Floor, plate.Area, WallRows[theme]);
                     inside += Fill(plate.Area, plate.Floor, 5f, 0.75f, 1.4f, p => theme);
                 }
-                Stains(b);
             }
 
             const float edge = Layout.Inner - 1.5f;
@@ -148,11 +147,11 @@ namespace Dustline.EditorTools
                         || !IndustrialDresser.IsFree(at, 1.9f, 0, true))
                         continue;
                     float along = road.AlongX ? 0f : 90f;
-                    Put(group[0], at, along + Next(-13f, 13f), 0);
+                    if (!Put(group[0], at, along + Next(-13f, 13f), 0))
+                        continue;
                     if (group.Length > 1)
                     {
-                        float off = Reach(group[0]) + Reach(group[1]) + 0.2f;
-                        Put(group[1], at + (road.AlongX ? Vector2.right : Vector2.up) * off, along + Next(-30f, 30f), 0);
+                        Beside(group[1], at, road.AlongX ? Vector2.right : Vector2.up, Reach(group[0]), along + Next(-30f, 30f), 0);
                     }
                     IndustrialDresser.Occupy(at, 2.4f, 0);
                     side = -side;
@@ -264,24 +263,36 @@ namespace Dustline.EditorTools
                 return false;
 
             float yaw = Any(new[] { 0f, 90f, 180f, 270f }) + Next(-14f, 14f), around = Next(0f, 360f);
-            Put(group[0], at, yaw, floor);
+            if (!Put(group[0], at, yaw, floor))
+                return false;
             for (int i = 1; i < group.Length; i++)
             {
                 float angle = (around + i * Next(80f, 130f)) * Mathf.Deg2Rad;
-                Vector2 beside = at + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (anchor + Reach(group[i]) * 0.75f);
-                Put(group[i], beside, yaw + Next(-35f, 35f), floor);
+                Beside(group[i], at, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)), anchor * 0.5f, yaw + Next(-35f, 35f), floor);
             }
             IndustrialDresser.Occupy(at, whole, floor);
             return true;
         }
 
-        static void Put(string piece, Vector2 at, float yaw, int floor)
+        // As close to the anchor as it goes without touching it, or not at all.
+        static void Beside(string piece, Vector2 anchor, Vector2 way, float from, float yaw, int floor)
+        {
+            for (float far = from; far < from + 2.6f; far += 0.12f)
+                if (Put(piece, anchor + way * far, yaw, floor))
+                    return;
+        }
+
+        // False when something stands there already.
+        static bool Put(string piece, Vector2 at, float yaw, int floor)
         {
             Vector3 size = IndustrialDresser.Loose(piece);
             IndustrialKit.Fit fit = IndustrialKit.Find(piece, size.x, size.z, size.y, IndustrialBuildingAssembler.LevelAt(at, floor) == null);
             var spot = new Vector3(at.x, floor * Layout.StoreyHeight, at.y);
+            if (!IndustrialSpace.Fits(IndustrialSpace.Of(piece, fit, spot, yaw, false)))
+                return false;
             IndustrialDresser.Place(piece, fit, spot, yaw, false, floor, null, true);
             IndustrialBuildingAssembler.Solid(piece, spot + Vector3.up * size.y * 0.5f, size).transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            return true;
         }
 
         // Backs to the wall, with gaps, never in front of a door. Only where the area ends at an outer wall.
@@ -311,7 +322,8 @@ namespace Dustline.EditorTools
                     float reach = size.z * 0.5f + 0.05f;
                     if (!IndustrialDresser.IsFree(at, reach, floor) || !IndustrialDresser.IsFree(at - run, reach, floor) || !IndustrialDresser.IsFree(at + run, reach, floor))
                         continue;
-                    Put(piece, at, yaw, floor);
+                    if (!Put(piece, at, yaw, floor))
+                        continue;
                     rowsTaken.Add((at, half));
                     placed++;
                 }
@@ -326,12 +338,20 @@ namespace Dustline.EditorTools
 
         static readonly List<(Vector2, float)> rowsTaken = new List<(Vector2, float)>();
 
+        // On what is left of the hall floors, after everything else.
+        public static void Stains()
+        {
+            foreach (Layout.Building b in Layout.Buildings)
+                if (InsideTheme(b) != null)
+                    Stains(b);
+        }
+
         static void Stains(Layout.Building b)
         {
             Transform level = IndustrialBuildingAssembler.LevelAt(b.Footprint.center, 0);
             if (level == null || b.Footprint.width * b.Footprint.height < 250f)
                 return;
-            int n = Mathf.RoundToInt(b.Footprint.width * b.Footprint.height / 45f);
+            int n = Mathf.RoundToInt(b.Footprint.width * b.Footprint.height / 22f);
             for (int i = 0; i < n; i++)
             {
                 var at = new Vector2(Next(b.Footprint.xMin + 3f, b.Footprint.xMax - 3f), Next(b.Footprint.yMin + 3f, b.Footprint.yMax - 3f));

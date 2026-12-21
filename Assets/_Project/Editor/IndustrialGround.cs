@@ -193,7 +193,7 @@ namespace Dustline.EditorTools
                 }
 
             // four worn tracks of the trucks, darker, with gaps
-            Color worn = Hex(0x323437);
+            Color worn = Hex(0x43464A);
             foreach (float at in new[] { -2.9f, -1.1f, 1.1f, 2.9f })
                 for (float d = 1f; d < length - 3f; d += Next(3.2f, 5.5f))
                 {
@@ -244,8 +244,8 @@ namespace Dustline.EditorTools
             {
                 Vector2 at = IndustrialBuildingAssembler.DoorPoint(b, d), into = -IndustrialBuildingAssembler.Direction(d.Side);
                 float yaw = Mathf.Atan2(into.x, into.y) * Mathf.Rad2Deg;
-                Mark(GroundMark.Mud, at + into * 1.4f, HallMarks, yaw, d.Width * 0.9f, 3f, Hex(0x3C3833));
-                Mark(GroundMark.Mud, at - into * 1.3f, Marks, yaw, d.Width * 1.1f, 3f, Hex(0x35322F));
+                Piece(at + into * 1.5f, HallMarks - 0.0004f, yaw, d.Width * 0.7f, 2f, kind == "Floor" ? "Road" : "Floor");
+                Piece(at - into * 1.7f, Marks - 0.0036f, yaw, d.Width * 0.8f, 2.4f, "Road");
                 // warning stripes on the threshold of the big gates
                 if (d.Width >= 4f)
                     for (float s = -d.Width * 0.5f + 0.3f; s < d.Width * 0.5f - 0.1f; s += 0.7f)
@@ -305,14 +305,14 @@ namespace Dustline.EditorTools
                 for (int i = 0; i < count; i++)
                 {
                     bool alongX = Next(0f, 1f) < block.Area.width / (block.Area.width + block.Area.height);
-                    float side = Next(0f, 1f) < 0.5f ? -1f : 1f, out_ = Next(0.1f, 0.7f);
+                    float side = Next(0f, 1f) < 0.5f ? -1f : 1f, out_ = Next(0.5f, 1.1f);
                     var p = alongX ? new Vector2(Next(block.Area.xMin, block.Area.xMax), c.y + side * (block.Area.height * 0.5f + out_))
                         : new Vector2(c.x + side * (block.Area.width * 0.5f + out_), Next(block.Area.yMin, block.Area.yMax));
-                    Mark(GroundMark.Mud, p, Blotch + 0.002f, alongX ? 0f : 90f, Next(0.4f, 0.9f), Next(0.9f, 2f), rusty ? rust : Hex(0x2D2C2C));
+                    Stain(GroundMark.Mud, p, Blotch + 0.002f, alongX ? 0f : 90f, Next(0.4f, 0.9f), Next(0.9f, 2f), rusty ? rust : Hex(0x2D2C2C));
                 }
             }
 
-            // a machine stands in its own oil
+            // a machine loses oil beside it
             foreach (IndustrialLayout.Building b in IndustrialLayout.Buildings)
                 foreach (IndustrialLayout.Fixture f in b.Fixtures)
                 {
@@ -323,17 +323,11 @@ namespace Dustline.EditorTools
                     for (int i = 0; i < Mathf.Min(6, count); i++)
                     {
                         float s = Next(0.6f, 1.8f);
-                        var p = new Vector2(Next(f.Area.xMin - 0.4f, f.Area.xMax + 0.4f), Next(0f, 1f) < 0.5f ? f.Area.yMin - 0.2f : f.Area.yMax + 0.2f);
+                        float beside = s * 0.6f + 0.1f;
+                        var p = new Vector2(Next(f.Area.xMin - 0.4f, f.Area.xMax + 0.4f), Next(0f, 1f) < 0.5f ? f.Area.yMin - beside : f.Area.yMax + beside);
                         if (Shrink(b.Footprint, 1f).Contains(p))
-                            Mark(GroundMark.Oil, p, HallMarks + 0.0005f, Next(0f, 360f), s, s * Next(0.6f, 1.2f), i % 3 == 0 ? rust : oil);
+                            Stain(GroundMark.Oil, p, HallMarks + 0.0005f, Next(0f, 360f), s, s * Next(0.6f, 1.2f), i % 3 == 0 ? rust : oil);
                     }
-                }
-
-            foreach (IndustrialLayout.Prop prop in IndustrialLayout.Props)
-                if (prop.Floor == 0)
-                {
-                    float s = Next(1.4f, 2.4f);
-                    Mark(GroundMark.Mud, prop.At, InHall(prop.At, 0f) ? HallMarks : Marks - 0.001f, prop.Yaw, s, s * 1.2f, Next(0f, 1f) < 0.4f ? rust : oil);
                 }
 
             // yellow and black where the tracks cross a road
@@ -363,8 +357,9 @@ namespace Dustline.EditorTools
                             continue;
                         var p = new Vector2(a.xMin + (x + 0.5f) * a.width / nx, a.yMin + (z + 0.5f) * a.height / nz);
                         Color floor = Tiled(b.Id) ? Hex(0x7A7566) : FloorKind(b.Id) == "Planks" ? Hex(0x6A563F) : Hex(0x665F54);
-                        Disc(p, 1.9f, Pool - 0.0012f, Color.Lerp(floor, Hex(0x56564F), 0.55f), "Light_Pools " + b.Id);
-                        Disc(p, 1.15f, Pool, floor, "Light_Pools " + b.Id);
+                        // small steps, so it reads as light and not as a carpet
+                        for (int ring = 0; ring < 4; ring++)
+                            Disc(p, 1.9f - ring * 0.42f, Pool - 0.0012f + ring * 0.0004f, Color.Lerp(floor, Hex(0x5B5D5E), 0.88f - ring * 0.13f), "Light_Pools " + b.Id);
                     }
             }
         }
@@ -374,7 +369,13 @@ namespace Dustline.EditorTools
         {
             var spots = new List<GroundSpot>();
             void Add(GroundMark mark, Vector2 at, float height, float yaw, float width, float length) =>
-                spots.Add(new GroundSpot(mark, at, height, yaw, new Vector2(width, length), random.Next()));
+                AddSpot(new GroundSpot(mark, at, height, yaw, new Vector2(width, length), random.Next()));
+            // lines, cracks and grass may run below a thing, a puddle that is cut off looks broken
+            void AddSpot(GroundSpot spot)
+            {
+                if (spot.Mark != GroundMark.Puddle && spot.Mark != GroundMark.Oil && spot.Mark != GroundMark.Repair || Free(spot))
+                    spots.Add(spot);
+            }
 
             foreach (IndustrialLayout.Road road in IndustrialLayout.Roads)
                 for (float d = 2f; d < road.To - road.From - 2f; d += 2.6f)
@@ -399,7 +400,7 @@ namespace Dustline.EditorTools
             foreach (Zone zone in zones)
             {
                 bool hard = zone.Cover == Cover.Concrete || zone.Cover == Cover.Asphalt || zone.Cover == Cover.Scale || zone.Cover == Cover.Cobbles;
-                int count = Mathf.RoundToInt(zone.Area.width * zone.Area.height / 22f);
+                int count = Mathf.RoundToInt(zone.Area.width * zone.Area.height / 16f);
                 for (int i = 0; i < count; i++)
                 {
                     float size = Next(0.7f, 2f);
@@ -505,9 +506,37 @@ namespace Dustline.EditorTools
                 var at = new Vector2(Next(area.xMin + half, area.xMax - half), Next(area.yMin + half, area.yMax - half));
                 if (y < HallBase && Covered(at, 0f))
                     continue;
-                Paint p = Weave(at, kinds[kind], null);
-                GroundDetail.Shape(new GroundSpot(GroundMark.Mud, at, y + i % 9 * 0.0001f, Next(0f, 360f), new Vector2(size, size * Next(1f, 1.5f)), random.Next()), p.Vertices, p.Triangles);
+                Piece(at, y, Next(0f, 360f), size, size * Next(1f, 1.5f), kinds[kind]);
             }
+        }
+
+        // A patch of another covering. Never on another patch: they share one height.
+        static void Piece(Vector2 at, float y, float yaw, float width, float length, string kind)
+        {
+            var spot = new GroundSpot(GroundMark.Mud, at, y, yaw, new Vector2(width, length), random.Next());
+            if (!IndustrialSpace.Patch(Outline(spot)))
+                return;
+            Paint p = Weave(at, kind, null);
+            GroundDetail.Shape(spot, p.Vertices, p.Triangles);
+        }
+
+        static IndustrialSpace.Shape Outline(GroundSpot spot)
+        {
+            var points = new List<Vector3>();
+            GroundDetail.Shape(spot, points, new List<int>());
+            return IndustrialSpace.Of("stain", points);
+        }
+
+        static bool Free(GroundSpot spot) => IndustrialSpace.Mark(Outline(spot));
+
+        // A mark that only shows where it lies free.
+        static void Stain(GroundMark shape, Vector2 at, float y, float yaw, float width, float length, Color color)
+        {
+            var spot = new GroundSpot(shape, at, y, yaw, new Vector2(width, length), random.Next());
+            if (!Free(spot))
+                return;
+            Paint p = At(at, color, null);
+            GroundDetail.Shape(spot, p.Vertices, p.Triangles);
         }
 
         static void Strips(Rect area, float every, float y, float width, float length, Color color)

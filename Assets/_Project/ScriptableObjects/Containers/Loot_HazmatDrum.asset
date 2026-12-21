@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ea6dfcfb8a84f488870215959fca92, type: 3}
+  m_Name: Loot_HazmatDrum
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.LootTable
+  entries:
+  - item: {fileID: 11400000, guid: ce8176873dd07164ea6d21147e6d48ec, type: 2}
+    weight: 18
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: 32fe9e0621d000144898d8fce40b1a4b, type: 2}
+    weight: 14
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: 4f6446966408ea643a7749841c768179, type: 2}
+    weight: 12
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: 37a3b14a808244945a0b6ffe42e2be8e, type: 2}
+    weight: 10
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 5ae7e428eba63684fa7dd74906c65968, type: 2}
+    weight: 9
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 0349c6e59b089c64db1010e53bbac57f, type: 2}
+    weight: 8
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: ef832837e337f5e4ebd7f924f257425f, type: 2}
+    weight: 8
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: bd1dfef7d358817468f9a6f7b4b9aa84, type: 2}
+    weight: 7
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: bd9c6be8419963b4d9a1953f623f4070, type: 2}
+    weight: 5
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 14ec6827ee9303c4aa32f197ecececec, type: 2}
+    weight: 3.5
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: a7d365c9a5220894da120a35cd158af8, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 32e545a8ede61b345873519cbf6cdf01, type: 2}
+    weight: 1.2
+    minCount: 1
+    maxCount: 1
+  minRolls: 1
+  maxRolls: 2

@@ -65,6 +65,26 @@ namespace Dustline.Tests
             });
         }
 
+        // crates used to stand in walls, rails and desks
+        [Test]
+        public void Containers_StandInNothing()
+        {
+            InScene(() =>
+            {
+                Physics.SyncTransforms();
+                var bad = new System.Collections.Generic.List<string>();
+                foreach (LootContainer container in Object.FindObjectsByType<LootContainer>(FindObjectsInactive.Exclude))
+                {
+                    var box = container.GetComponentInChildren<BoxCollider>();
+                    Vector3 half = Vector3.Scale(box.size, box.transform.lossyScale) * 0.5f;
+                    foreach (Collider other in Physics.OverlapBox(box.bounds.center, half, box.transform.rotation, ~0, QueryTriggerInteraction.Ignore))
+                        if (other != box && Physics.ComputePenetration(box, box.transform.position, box.transform.rotation, other, other.transform.position, other.transform.rotation, out _, out float deep) && deep > 0.05f)
+                            bad.Add($"{container.name} at {container.transform.position} {deep:F2} m in {other.name}");
+                }
+                Assert.IsEmpty(bad, string.Join("\n", bad));
+            });
+        }
+
         static void AssertOnAFloor(float low, string what)
         {
             float floor = Mathf.Round(low / IndustrialLayout.StoreyHeight) * IndustrialLayout.StoreyHeight;

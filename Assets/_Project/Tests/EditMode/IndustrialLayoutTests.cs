@@ -19,7 +19,7 @@ namespace Dustline.Tests
             Assert.AreEqual(26, Layout.Buildings.Length);
             Assert.AreEqual(6, Layout.Roads.Length);
             Assert.AreEqual(35, Layout.Lanes.Length);
-            Assert.AreEqual(94, Layout.Containers.Length);
+            Assert.AreEqual(130, Layout.Containers.Length);
             Assert.AreEqual(24, Layout.Squads.Length);
             Assert.AreEqual(4, Layout.Exits.Length);
             Assert.AreEqual(18, Layout.Hazards.Length);

@@ -200,7 +200,9 @@ namespace Dustline.EditorTools
                 if (length < 0.02f)
                     return;
                 // solid from edge to edge, the seen pieces between the corner posts
-                Solid($"Wall {b.Id}", Point((a + z) * 0.5f, y + High * 0.5f), Size(length, High, Wall));
+                Vector3 middle = Point((a + z) * 0.5f, y + High * 0.5f), whole = Size(length, High, Wall);
+                Solid($"Wall {b.Id}", middle, whole);
+                IndustrialSpace.Add(IndustrialSpace.Of("wall " + b.Id, new Rect(middle.x - whole.x * 0.5f, middle.z - whole.z * 0.5f, whole.x, whole.z), y, y + High), null, true);
                 float left = Mathf.Max(a, from + Wall), right = Mathf.Min(z, to - Wall);
                 float seen = right - left;
                 if (seen < 0.05f)
@@ -296,6 +298,13 @@ namespace Dustline.EditorTools
                 Matrix4x4 place = Matrix4x4.TRS(wall, Quaternion.Euler(0f, Yaw(side), 0f), Vector3.one) *
                                   Matrix4x4.Translate(new Vector3(-seen.center.x, -seen.min.y, -seen.min.z));
                 Vector3 p = point(at, 0f);
+                IndustrialSpace.Add(IndustrialSpace.Of(piece, model, place), null, true);
+                // a pipe down to the ground is in the way, a lamp over the head is not
+                if (floor == 0 && top < 1.5f && seen.size.z > 0.12f)
+                {
+                    GameObject solid = Solid(piece, place.MultiplyPoint3x4(seen.center), seen.size);
+                    solid.transform.rotation = Quaternion.Euler(0f, Yaw(side), 0f);
+                }
                 IndustrialChunkMerger.AddModel(model, place, parent, "Wall " + Field(b.Footprint, p.x, p.z), store, true, true);
             }
         }
@@ -437,6 +446,7 @@ namespace Dustline.EditorTools
             for (int i = 0; i < count; i++)
             {
                 Vector2 p = a + along * (i + 0.5f) * step + into * 0.07f;
+                IndustrialSpace.Add(IndustrialSpace.Of("rail", alongX ? new Rect(p.x - step * 0.5f, p.y - 0.06f, step, 0.12f) : new Rect(p.x - 0.06f, p.y - step * 0.5f, 0.12f, step), top, top + RailHigh), null, true);
                 Put(IndustrialKit.Find(step < 1.4f ? "Rail_1" : "Rail_2", step, 0.1f, RailHigh), new Vector3(p.x, top, p.y), Yaw(inward) + 180f, parent, "Rail " + Field(b.Footprint, p.x, p.y), "Ind_Buildings_L" + floor, true, false);
             }
         }
@@ -452,6 +462,7 @@ namespace Dustline.EditorTools
         {
             const float length = 7f, width = 2.4f, cheek = 0.1f;
             float y = s.From * High;
+            IndustrialSpace.Add(IndustrialSpace.Of("stair " + b.Id, s.Area, y, y + High), null, true);
             var go = new GameObject("Deck_Ramp");
             go.transform.SetParent(floors, false);
             go.transform.SetPositionAndRotation(new Vector3(s.Area.center.x, y, s.Area.center.y), Quaternion.Euler(0f, Yaw(s.Up), 0f));
@@ -562,6 +573,7 @@ namespace Dustline.EditorTools
                         IndustrialDresser.Occupy(p, 0.4f, floor - 1);
                         Vector3 at = new Vector3(p.x, (floor - 1) * High, p.y);
                         Put(IndustrialKit.Find("Gallery_Post", 0.4f, 0.4f, High - DeckThick), at, 0f, level, "Post " + Field(b.Footprint, p.x, p.y), "Ind_Buildings_L" + (floor - 1), true);
+                        IndustrialSpace.Add(IndustrialSpace.Of("post " + b.Id, new Rect(p.x - 0.22f, p.y - 0.22f, 0.44f, 0.44f), at.y, at.y + High - DeckThick), null, true);
                         Solid("Post " + b.Id, at + Vector3.up * (High - DeckThick) * 0.5f, new Vector3(0.4f, High - DeckThick, 0.4f));
                         break;
                     }

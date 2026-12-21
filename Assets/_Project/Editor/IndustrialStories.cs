@@ -6,7 +6,7 @@ namespace Dustline.EditorTools
 {
     // The 26 small scenes of the Industrial Zone (IndustrialLayout.Stories): what people left behind when the works
     // stopped. Put together from the St_ models, pieces of the Suburbs, and a few plain boxes for paper, blankets and
-    // blood. Nothing here collides, everything stays inside the radius the layout keeps free.
+    // blood. What is higher than a knee is solid, everything stays inside the radius the layout keeps free.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class IndustrialStories
     {
@@ -249,13 +249,30 @@ namespace Dustline.EditorTools
 
         static string Chunk => "Chunk Story " + story.Id;
 
-        static void Box(float x, float z, float y, float w, float h, float d, Color color, float yaw = 0f, bool glows = false) =>
-            IndustrialChunkMerger.Add(parent, Chunk, "Ind_Stories", true, false, IndustrialBuildingAssembler.Cube, 0, IndustrialKit.Tint(color),
-                Matrix4x4.TRS(At(x, y + h * 0.5f, z), Quaternion.Euler(0f, yaw, 0f), new Vector3(w, h, d)), glows);
+        static void Box(float x, float z, float y, float w, float h, float d, Color color, float yaw = 0f, bool glows = false)
+        {
+            Matrix4x4 place = Matrix4x4.TRS(At(x, y + h * 0.5f, z), Quaternion.Euler(0f, yaw, 0f), new Vector3(w, h, d));
+            IndustrialSpace.Add(IndustrialSpace.Box("story " + story.Id, place), "story " + story.Id);
+            Block("Story " + story.Id, place);
+            IndustrialChunkMerger.Add(parent, Chunk, "Ind_Stories", true, false, IndustrialBuildingAssembler.Cube, 0, IndustrialKit.Tint(color), place, glows);
+        }
 
-        static void Cylinder(float x, float z, float y, float wide, float h, Color color) =>
+        // Nobody walks through a locker or a tent. Low things, thin posts and what hangs in the air stay open.
+        static void Block(string name, Matrix4x4 box)
+        {
+            Vector3 middle = box.GetColumn(3);
+            float high = box.GetColumn(1).magnitude, wide = box.GetColumn(0).magnitude, deep = box.GetColumn(2).magnitude, low = middle.y - high * 0.5f - story.Floor * IndustrialLayout.StoreyHeight;
+            if (low + high < 0.45f || low > 1f || Mathf.Max(wide, deep) < 0.3f)
+                return;
+            IndustrialBuildingAssembler.Solid(name, middle, new Vector3(wide, high, deep)).transform.rotation = Quaternion.LookRotation(box.GetColumn(2), box.GetColumn(1));
+        }
+
+        static void Cylinder(float x, float z, float y, float wide, float h, Color color)
+        {
+            Block("Story " + story.Id, Matrix4x4.TRS(At(x, y + h * 0.5f, z), Quaternion.identity, new Vector3(wide * 0.85f, h, wide * 0.85f)));
             IndustrialChunkMerger.Add(parent, Chunk, "Ind_Stories", true, false, Resources.GetBuiltinResource<Mesh>("Cylinder.fbx"), 0, IndustrialKit.Tint(color),
                 Matrix4x4.TRS(At(x, y + h * 0.5f, z), Quaternion.identity, new Vector3(wide, h * 0.5f, wide)));
+        }
 
         // A model of the works, else of the Suburbs. False (and noted) without one.
         static bool Model(string piece, float x, float z, float yaw, float scale = 1f, float y = 0f)
@@ -271,6 +288,8 @@ namespace Dustline.EditorTools
 
             Matrix4x4 place = Matrix4x4.TRS(At(x, y, z), Quaternion.Euler(0f, yaw, 0f), Vector3.one * scale) *
                               Matrix4x4.Translate(new Vector3(-model.Foot.center.x, -model.Seen.min.y, -model.Foot.center.z));
+            IndustrialSpace.Add(IndustrialSpace.Of("story " + story.Id + " " + piece, model, place), "story " + story.Id);
+            Block(piece, place * Matrix4x4.TRS(model.Seen.center, Quaternion.identity, model.Seen.size));
             IndustrialChunkMerger.AddModel(model, place, parent, Chunk, "Ind_Stories", true, false);
             return true;
         }

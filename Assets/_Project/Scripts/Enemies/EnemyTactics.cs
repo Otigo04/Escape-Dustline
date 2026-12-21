@@ -40,10 +40,10 @@ namespace Dustline.Enemies
         public const float FlankSeconds = 6.5f;
         public const float SuppressSeconds = 7.5f;
         // a new plan only after the last one has played out
-        public const float PlanEvery = 10f;
+        public const float PlanEvery = 8.5f;
 
-        // Of this many members fighting the player, how many go round: none alone, one of two or three, two of four+.
-        public static int FlankerCount(int engaged) => engaged < 2 ? 0 : engaged < 4 ? 1 : 2;
+        // Of this many members fighting the player, how many go round: none alone, one of two or three, two of four or five, then every third.
+        public static int FlankerCount(int engaged) => engaged < 2 ? 0 : engaged < 4 ? 1 : Mathf.Max(2, engaged / 3);
 
         // Bosses, tanks, marksmen and bombers keep their own way of fighting; gunners and stormers go round.
         public static bool CanFlank(EnemyRole role, EnemyRank rank) => rank != EnemyRank.Boss && (role == EnemyRole.Gunner || role == EnemyRole.Stormer);

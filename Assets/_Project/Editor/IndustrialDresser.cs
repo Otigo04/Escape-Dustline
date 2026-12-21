@@ -61,12 +61,17 @@ namespace Dustline.EditorTools
 
         public static void Occupy(Rect area, int floor) => taken.Add((area, 0f, floor));
 
-        // A flat mark on the floor of a hall.
-        public static void Stain(string piece, Vector2 at, float yaw, Transform level)
+        // A flat mark on the ground, only where it lies free (IndustrialSpace.Mark). Inside a hall it goes with its floor.
+        public static bool Stain(string piece, Vector2 at, float yaw, Transform level)
         {
             IndustrialKit.Model model = IndustrialKit.Load(piece);
-            if (model != null)
-                Show(piece, model.Foot.size.x, model.Foot.size.z, new Vector3(at.x, 0.02f, at.y), yaw, 0, level, 1f, $"Ground Stains {Mathf.FloorToInt(at.x / 32f)} {Mathf.FloorToInt(at.y / 32f)}");
+            if (model == null)
+                return false;
+            IndustrialKit.Fit fit = IndustrialKit.Find(piece, model.Foot.size.x, model.Foot.size.z);
+            var spot = new Vector3(at.x, 0f, at.y);
+            if (!IndustrialSpace.Mark(IndustrialSpace.Of(piece, fit, spot, yaw, false)[0]))
+                return false;
+            return Show(piece, model.Foot.size.x, model.Foot.size.z, spot, yaw, 0, level, 0.4f, $"Ground {(level != null ? "Stains" : "Decals")} {Mathf.FloorToInt(at.x / 32f)} {Mathf.FloorToInt(at.y / 32f)}");
         }
 
         // Nothing of the layout, no road and no lane within radius of a point.
@@ -91,8 +96,9 @@ namespace Dustline.EditorTools
         // ----- one thing -----
 
         // Puts a fitted model down: low things into the chunk of their floor, tall ones each on their own, so they can fade.
-        public static void Place(string piece, IndustrialKit.Fit fit, Vector3 at, float yaw, bool flip, int floor, Transform parent = null, bool chunked = false)
+        public static void Place(string piece, IndustrialKit.Fit fit, Vector3 at, float yaw, bool flip, int floor, Transform parent = null, bool chunked = false, bool structure = false)
         {
+            IndustrialSpace.Add(IndustrialSpace.Of(piece, fit, at, yaw, flip), null, structure);
             Transform level = parent != null ? parent : IndustrialBuildingAssembler.LevelAt(new Vector2(at.x, at.z), floor);
             bool inside = level != null;
             if (!inside)
@@ -231,14 +237,28 @@ namespace Dustline.EditorTools
         // the size of a loose prop: the catalog, except where the same name is a bigger fixed piece
         public static Vector3 Loose(string piece) => piece == "Crate_Stack" ? new Vector3(2f, 1.8f, 2f) : IndustrialKit.Size(piece);
 
+        // props of the layout without a free place
+        public static readonly List<string> LeftOut = new List<string>();
+
         public static void Props()
         {
+            LeftOut.Clear();
             foreach (Layout.Prop p in Layout.Props)
             {
                 Vector3 size = Loose(p.Piece);
                 bool indoors = IndustrialBuildingAssembler.LevelAt(p.At, p.Floor) != null;
                 IndustrialKit.Fit fit = IndustrialKit.Find(p.Piece, size.x, size.z, size.y, !indoors);
                 var at = new Vector3(p.At.x, p.Floor * Layout.StoreyHeight, p.At.y);
+                // pushed aside when something stands there already, but never into a lane
+                float LaneRoom(Vector2 by) => p.Floor > 0 || Layout.Lanes.Length == 0 ? 0f : Layout.Lanes.Min(l => IndustrialGround.ToLane(p.At + by, l) - l.Width * 0.5f);
+                float room = LaneRoom(Vector2.zero), wide = Mathf.Max(size.x, size.z) * 0.5f;
+                Vector2? way = IndustrialSpace.WayOut(IndustrialSpace.Of(p.Piece, fit, at, p.Yaw, false), 1.6f, by => LaneRoom(by) >= Mathf.Min(room, wide));
+                if (way == null)
+                {
+                    LeftOut.Add($"{p.Piece} at {p.At}");
+                    continue;
+                }
+                at += new Vector3(way.Value.x, 0f, way.Value.y);
                 Place(p.Piece, fit, at, p.Yaw, false, p.Floor);
                 // one box is enough for small things
                 GameObject box = IndustrialBuildingAssembler.Solid(p.Piece, at + Vector3.up * size.y * 0.5f, size);
@@ -269,6 +289,7 @@ namespace Dustline.EditorTools
             Color steel = IndustrialGround.Hex(0x6B7378), wood = IndustrialGround.Hex(0x3B3029);
             foreach (Layout.Track track in Layout.Tracks)
             {
+                IndustrialSpace.KeepClean(Rect.MinMaxRect(track.X - 1.5f, track.From, track.X + 1.5f, track.To));
                 int n = Mathf.RoundToInt((track.To - track.From) / 8f);
                 float step = (track.To - track.From) / n;
                 for (int i = 0; i < n; i++)
@@ -305,7 +326,10 @@ namespace Dustline.EditorTools
                     {
                         Vector3 at = road.AlongX ? new Vector3(d, 0f, road.At + side) : new Vector3(road.At + side, 0f, d);
                         if (Mathf.Abs(d) < Layout.Inner && Layout.Roads.All(r => r == road || !r.Area.Contains(new Vector2(at.x, at.z))))
+                        {
                             Show("Drain_Grate", 1.2f, 0.4f, at, road.AlongX ? 0f : 90f, 0, null, 1f, $"Ground Drains {road.Id}", 0.02f);
+                            IndustrialSpace.KeepClean(new Rect(at.x - 0.6f, at.z - 0.6f, 1.2f, 1.2f));
+                        }
                     }
 
             // crane beams below the roofs of the three big halls; they go with the roof
@@ -333,18 +357,14 @@ namespace Dustline.EditorTools
             }
         }
 
-        // Flat marks of the kit on top of the painted ones: oil and tire tracks on the roads, puddles and rust in the yards,
-        // mill scale around the foundry. 1 cm high, nobody notices the step.
+        // Flat marks of the kit beside the painted ones: oil and tire tracks on the roads, puddles and rust in the yards,
+        // mill scale around the foundry. Pressed to 4 mm, nobody notices the step.
         public static void Decals()
         {
             var random = new System.Random(77);
             float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
             string Any(string kind) => "Decal_" + kind + "_" + "ABC"[random.Next(3)];
-            void Lay(string piece, float x, float z, float yaw)
-            {
-                Vector3 size = IndustrialKit.Load(piece) != null ? IndustrialKit.Load(piece).Foot.size : new Vector3(2f, 0f, 2f);
-                Show(piece, size.x, size.z, new Vector3(x, 0f, z), yaw, 0, null, 1f, $"Ground Decals {Mathf.FloorToInt(x / 32f)} {Mathf.FloorToInt(z / 32f)}");
-            }
+            void Lay(string piece, float x, float z, float yaw) => Stain(piece, new Vector2(x, z), yaw, null);
 
             foreach (Layout.Road road in Layout.Roads)
                 for (float d = road.From + Next(4f, 12f); d < road.To - 4f; d += Next(9f, 20f))
@@ -353,7 +373,7 @@ namespace Dustline.EditorTools
                     if (Mathf.Abs(d) < Layout.Inner - 3f)
                         Lay(Any(random.Next(3) == 0 ? "Oil" : random.Next(2) == 0 ? "Puddle" : "Tracks"), x, z, road.AlongX ? Next(-8f, 8f) : 90f + Next(-8f, 8f));
                 }
-            for (int i = 0; i < 260; i++)
+            for (int i = 0; i < 420; i++)
             {
                 var at = new Vector2(Next(-Layout.Inner + 3f, Layout.Inner - 3f), Next(-Layout.Inner + 3f, Layout.Inner - 3f));
                 if (!IsFree(at, 1.6f, 0) || Layout.Buildings.Any(b => Grow(b.Footprint, 1.8f, 1.8f).Contains(at)))
@@ -417,7 +437,7 @@ namespace Dustline.EditorTools
                         if (!fit.Turned && fit.CountX == 1)
                             fit.Scale.x = step / fit.Model.Foot.size.x;
                         // each on its own: on the near sides it stands between camera and player
-                        Place(piece, fit, p, yaw, false, 0);
+                        Place(piece, fit, p, yaw, false, 0, null, false, true);
                     }
                 }
             }
@@ -450,6 +470,9 @@ namespace Dustline.EditorTools
                 IndustrialKit.Find(piece, w, d, h);
                 return;
             }
+            // the train is not there most of the time
+            if (!piece.StartsWith("Train"))
+                IndustrialSpace.Add(IndustrialSpace.Of(piece, IndustrialKit.Find(piece, w, d, h), at, yaw, false));
             IndustrialKit.Piece(piece, w, d, h, false, pieces, at, yaw).AddComponent<NavMeshModifier>().ignoreFromBuild = true;
         }
     }
