@@ -24,7 +24,11 @@ namespace Dustline.Profile
         {
             GameState state = GameSession.Current;
             if (state == null)
+            {
+                // no save loaded yet (a scene opened directly): pick by the device
+                GraphicsApplier.Apply(GraphicsLevels.Auto);
                 return;
+            }
 
             if (watched != state)
             {
@@ -52,14 +56,9 @@ namespace Dustline.Profile
             Dustline.Audio.AudioService.SetSfxVolume(settings.sfxVolume);
             Application.targetFrameRate = settings.targetFps;
 
-            int levels = QualitySettings.names.Length;
-            if (levels > 0)
-            {
-                // 0 = low, 1 = medium, 2 = high: spread over the quality levels the project has
-                int index = Mathf.Clamp(Mathf.RoundToInt(settings.graphicsQuality / 2f * (levels - 1)), 0, levels - 1);
-                if (QualitySettings.GetQualityLevel() != index)
-                    QualitySettings.SetQualityLevel(index, true);
-            }
+            // Graphics: Auto/Low/Medium/High on the platform's own quality level. (It used to switch quality levels, so
+            // "High" on a phone loaded the PC pipeline asset.)
+            GraphicsApplier.Apply(settings.graphics);
         }
     }
 }

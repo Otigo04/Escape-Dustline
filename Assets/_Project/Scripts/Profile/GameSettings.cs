@@ -12,8 +12,13 @@ namespace Dustline.Profile
         public float sfxVolume = 0.7f;
         public bool vibration = true;
 
-        // 0 = Low, 1 = Medium, 2 = High.
+        // Old field (0 Low, 1 Medium = default, 2 High), only read once to fill `graphics`.
         public int graphicsQuality = 1;
+
+        // Graphics level: -1 Auto (picked by the device), 0 Low, 1 Medium, 2 High. Missing in old saves = GraphicsUnset,
+        // Clamp turns it into Auto (or the old Low/High if the player had picked one).
+        public int graphics = GraphicsUnset;
+        public const int GraphicsUnset = -2;
         public int targetFps = 60;
 
         // Touch controls.
@@ -34,6 +39,9 @@ namespace Dustline.Profile
             musicVolume = Mathf.Clamp01(musicVolume);
             sfxVolume = Mathf.Clamp01(sfxVolume);
             graphicsQuality = Mathf.Clamp(graphicsQuality, 0, 2);
+            if (graphics == GraphicsUnset)
+                graphics = graphicsQuality == 1 ? GraphicsLevels.Auto : graphicsQuality;
+            graphics = Mathf.Clamp(graphics, GraphicsLevels.Auto, 2);
             targetFps = Array.IndexOf(AllowedFps, targetFps) >= 0 ? targetFps : 60;
             stickSize = Mathf.Clamp(stickSize, 0.7f, 1.5f);
             stickOpacity = Mathf.Clamp(stickOpacity, 0.2f, 1f);
@@ -52,6 +60,7 @@ namespace Dustline.Profile
             sfxVolume = other.sfxVolume;
             vibration = other.vibration;
             graphicsQuality = other.graphicsQuality;
+            graphics = other.graphics;
             targetFps = other.targetFps;
             stickSize = other.stickSize;
             stickOpacity = other.stickOpacity;

@@ -32,7 +32,15 @@ namespace Dustline.UI
             left.Add(SwitchRow("Vibration", S.vibration, v => S.vibration = v));
 
             left.Add(WindowParts.Section("Graphics"));
-            left.Add(ChoiceRow("Quality", new[] { "Low", "Medium", "High" }, S.graphicsQuality, i => S.graphicsQuality = i));
+            // Graphics: Auto picks by the device; the level changes resolution, anti-aliasing, shadows and how much the
+            // shooting effects light up (GraphicsLevels). Applied at once by SettingsApplier.
+            var graphicsNote = UiKit.Text(GraphicsNote(), "row-sub");
+            left.Add(ChoiceRow("Graphics", new[] { "Auto", "Low", "Medium", "High" }, Mathf.Max(0, S.graphics + 1), i =>
+            {
+                S.graphics = i - 1;
+                graphicsNote.text = GraphicsNote();
+            }));
+            left.Add(graphicsNote);
             left.Add(ChoiceRow("Frame rate", new[] { "30 FPS", "60 FPS" }, S.targetFps >= 60 ? 1 : 0, i => S.targetFps = i == 0 ? 30 : 60));
             left.Add(SwitchRow("Screen shake", S.screenShake, v => S.screenShake = v));
             left.Add(SwitchRow("Damage numbers", S.damageNumbers, v => S.damageNumbers = v));
@@ -50,6 +58,16 @@ namespace Dustline.UI
             right.Add(WindowParts.Section("Data"));
             var reset = UiKit.Btn("Reset settings", ResetSettings, "btn-small");
             right.Add(reset);
+        }
+
+        // "Auto: Medium on this device" / "Fewer effect lights, sharper picture ..." in one short line
+        string GraphicsNote()
+        {
+            GraphicsLevel level = GraphicsLevels.Resolve(S.graphics, GraphicsLevels.DeviceInfo.Current);
+            string what = level == GraphicsLevel.Low ? "fastest, no effect lights"
+                : level == GraphicsLevel.Medium ? "balanced, few effect lights"
+                : "sharpest, all effect lights";
+            return S.graphics < 0 ? $"Auto: {GraphicsLevels.Names[(int)level]} on this device ({what})" : what;
         }
 
         static string Percent(float v) => $"{Mathf.RoundToInt(v * 100f)}%";
