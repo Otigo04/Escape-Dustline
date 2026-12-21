@@ -22,9 +22,9 @@ namespace Dustline.Enemies
         [SerializeField, Min(1f)] float burstRadius = 6f;
 
         const float ArcEvery = 1.8f;
-        const float ArcWarn = 0.6f;
+        public const float ArcWarn = 0.6f;
         const float ArcLock = 0.2f;
-        const float BurstWarn = 1.4f;
+        public const float BurstWarn = 1.4f;
         const float BurstEvery = 12f;
         const float BoxDistance = 8f;
 
@@ -39,6 +39,8 @@ namespace Dustline.Enemies
         float start, end, nextArc, nextBurst = float.PositiveInfinity;
         bool linked, shorted;
 
+        public override BossKind Kind => BossKind.Dynamo;
+        public override bool Carried => Fighting && BoxesAlive > 0;
         protected override float[] PhaseAt => phases;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -182,6 +184,7 @@ namespace Dustline.Enemies
                 Busy = true;
                 Flash?.Flash(AbilityFx.Current, seconds);
             }
+            Show(next == Attack.Burst ? BossMove.Burst : BossMove.Arc);
         }
 
         void Shoot()

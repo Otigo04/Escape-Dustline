@@ -1,0 +1,162 @@
+using UnityEngine;
+
+namespace Dustline.Enemies
+{
+    public enum BossKind { Foreman, Dynamo, Compactor }
+
+    // The clips of the bosses (tools/blender/boss_anim.py). In BossClips a clip is called like the boss and the move:
+    // Foreman_Slam.
+    public enum BossMove
+    {
+        None,
+        // endless
+        Idle, Aim, Walk, Link,
+        // the attacks
+        Slam, Tap, Shift, Arc, Burst, Warn, Run, Stun, Magnet, Crane,
+        // shared
+        Roar, Rage, Shot, Hit, Death
+    }
+
+    // What the game has to know about a move.
+    public readonly struct BossMoveInfo
+    {
+        // seconds from the start: the blow lands, the clip is over
+        public readonly float Contact, Length;
+        public readonly float FadeIn, FadeOut;
+        // a move only starts over one of the same or a lower rank
+        public readonly int Rank;
+        // runs (or holds its last pose) until it is stopped
+        public readonly bool Loop;
+        // broken off with the attack it belongs to
+        public readonly bool Attack;
+        // the legs belong to it even while he moves
+        public readonly bool WholeBody;
+
+        public BossMoveInfo(float contact, float length, int rank, bool attack = false, bool loop = false, bool wholeBody = false, float fadeIn = 0.1f, float fadeOut = 0.15f)
+        {
+            Contact = contact;
+            Length = length;
+            Rank = rank;
+            Attack = attack;
+            Loop = loop;
+            WholeBody = wholeBody;
+            FadeIn = fadeIn;
+            FadeOut = fadeOut;
+        }
+    }
+
+    // The times of all moves. The contact of an attack is the warning time of its script: the blow is seen in the very
+    // frame it hurts (BossMoveTests holds the two together).
+    public static class BossMoves
+    {
+        public const int Count = (int)BossMove.Death + 1;
+
+        // Way of one cycle (two steps) in metres of the model: CYCLES in boss_anim.py. Times the scale of the figure.
+        public static float Cycle(BossKind boss, bool charging = false) =>
+            charging ? 2.4681f : boss == BossKind.Foreman ? 1.06f : boss == BossKind.Dynamo ? 1.1304f : 0.9259f;
+
+        public static bool IsBase(BossMove move) => move >= BossMove.Idle && move <= BossMove.Link;
+
+        public static bool HasBase(BossKind boss, BossMove move) => IsBase(move) && (move != BossMove.Link || boss == BossKind.Dynamo);
+
+        // The name of the clip, null if this boss has no such move.
+        public static string Clip(BossKind boss, BossMove move) =>
+            HasBase(boss, move) || TryGet(boss, move, out _) ? boss + "_" + move : null;
+
+        public static bool TryGet(BossKind boss, BossMove move, out BossMoveInfo info)
+        {
+            bool foreman = boss == BossKind.Foreman, dynamo = boss == BossKind.Dynamo, compactor = boss == BossKind.Compactor;
+            switch (move)
+            {
+                case BossMove.Slam when foreman: info = new BossMoveInfo(0.9f, 1.8f, 4, attack: true); return true;
+                case BossMove.Tap when foreman: info = new BossMoveInfo(0.8f, 1.6f, 4, attack: true); return true;
+                case BossMove.Shift when foreman: info = new BossMoveInfo(1.4f, 1.95f, 4, attack: true); return true;
+                case BossMove.Arc when dynamo: info = new BossMoveInfo(0.6f, 1.05f, 4, attack: true, fadeIn: 0.08f); return true;
+                case BossMove.Burst when dynamo: info = new BossMoveInfo(1.4f, 2.2f, 4, attack: true); return true;
+                case BossMove.Warn when compactor: info = new BossMoveInfo(0.9f, 0.9f, 4, attack: true, loop: true); return true;
+                case BossMove.Run when compactor: info = new BossMoveInfo(0f, 0.6f, 4, attack: true, loop: true, wholeBody: true, fadeOut: 0.2f); return true;
+                // not an attack: a blast does not wake him up
+                case BossMove.Stun when compactor: info = new BossMoveInfo(0.06f, 2.5f, 4, wholeBody: true, fadeIn: 0.05f); return true;
+                case BossMove.Magnet when compactor: info = new BossMoveInfo(0.8f, 3.2f, 4, attack: true); return true;
+                // the crane works while he fights on: an attack of his own goes first
+                case BossMove.Crane when compactor: info = new BossMoveInfo(1.3f, 1.8f, 3); return true;
+                case BossMove.Shot when foreman: info = new BossMoveInfo(0f, 0.5f, 1, fadeIn: 0.03f); return true;
+                case BossMove.Shot when compactor: info = new BossMoveInfo(0f, 0.7f, 1, fadeIn: 0.03f); return true;
+                case BossMove.Roar: info = new BossMoveInfo(0.42f, 1.3f, 2); return true;
+                case BossMove.Rage:
+                    info = foreman ? new BossMoveInfo(0.36f, 1.5f, 3) : dynamo ? new BossMoveInfo(1.02f, 1.6f, 3) : new BossMoveInfo(0.3f, 1.7f, 3);
+                    return true;
+                case BossMove.Hit: info = new BossMoveInfo(0.07f, 0.7f, 0, fadeIn: 0.05f); return true;
+                case BossMove.Death: info = new BossMoveInfo(0f, foreman ? 2.4f : 2.5f, 5, wholeBody: true, fadeIn: 0.12f, fadeOut: 0f); return true;
+                default: info = default; return false;
+            }
+        }
+    }
+
+    // Which move runs and how much of the body each one has. Only numbers, no Unity objects. Everything is counted from
+    // the moment the attack began, so the picture cannot drift away from the damage, whatever the frame rate.
+    public sealed class MovePlayer
+    {
+        readonly BossKind boss;
+        readonly float[] weight = new float[BossMoves.Count];
+        readonly float[] started = new float[BossMoves.Count];
+        BossMoveInfo info;
+
+        public MovePlayer(BossKind boss) => this.boss = boss;
+
+        // None: nothing but standing and walking
+        public BossMove Current { get; private set; }
+
+        // 0 to 1, linear while it fades
+        public float Weight(BossMove move) => weight[(int)move];
+
+        public float Age(BossMove move, float now) => now - started[(int)move];
+
+        // Starts a move, age seconds into it. False if this boss does not know it or something more important runs.
+        public bool Play(BossMove move, float now, float age = 0f)
+        {
+            if (!BossMoves.TryGet(boss, move, out BossMoveInfo next) || (Current != BossMove.None && next.Rank < info.Rank))
+                return false;
+            Current = move;
+            info = next;
+            started[(int)move] = now - age;
+            return true;
+        }
+
+        // The attack was broken off: whatever belongs to it fades at once.
+        public void Interrupt()
+        {
+            if (info.Attack)
+                Stop();
+        }
+
+        // The attack is through: its follow-through plays on, but nothing runs endlessly.
+        public void Finish()
+        {
+            if (info.Loop)
+                Stop();
+        }
+
+        void Stop()
+        {
+            Current = BossMove.None;
+            info = default;
+        }
+
+        public void Tick(float now, float dt)
+        {
+            // the last pose of the death stays; everything else leaves during its own last moment
+            if (Current != BossMove.None && Current != BossMove.Death && !info.Loop && Age(Current, now) >= info.Length - info.FadeOut)
+                Stop();
+            for (int i = 0; i < weight.Length; i++)
+            {
+                bool on = i == (int)Current && Current != BossMove.None;
+                if (!on && weight[i] <= 0f)
+                    continue;
+                BossMoves.TryGet(boss, (BossMove)i, out BossMoveInfo m);
+                float fade = on ? m.FadeIn : Mathf.Max(m.FadeOut, 0.12f);
+                weight[i] = Mathf.MoveTowards(weight[i], on ? 1f : 0f, dt / Mathf.Max(fade, 0.01f));
+            }
+        }
+    }
+}

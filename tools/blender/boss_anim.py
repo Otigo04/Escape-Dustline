@@ -1,0 +1,644 @@
+"""Moves of the three Industrial Zone bosses, keyed by script on the skeleton of char5.py (60 fps).
+
+They go into their own file, Art/Models/BossClips.fbx (skeleton and clips, no mesh), so Character.fbx and everybody who
+uses it stays as it is. In Unity: Dustline > Build Boss Clips. Played by Scripts/Enemies/Industrial/BossAnimator.cs; the
+contact times below have to match Scripts/Enemies/Industrial/BossMoves.cs (BossMoveTests compares the lengths).
+
+    blender -b --factory-startup --python tools/blender/render_boss_anim.py -- [export] [sheets] [check] [only=Foreman_Slam,...]
+
+A move is a list of keys K(seconds, channel=value ...). A channel is only keyed where it is named; in between it runs
+through its keys without overshoot (monotone cubic), so a pose that is passed does not stop the movement. hit=True: the
+channels of this key arrive at full speed and stop dead (the contact frame).
+Axes as in char_anim.py: the figure looks to -Y, its left is +X, +Z is up. Channels:
+  p   pelvis offset (m)            pr, sp, ch, ne, he  turn of pelvis, spine, chest, neck, head (degrees around X Y Z:
+      +X bends forward, +Y leans to the left, +Z turns to the left)
+  fl, fr  ankle x, y, height of the sole above the floor, pitch (+ = heel up), yaw
+  rp, lp  palm of the right / left hand      ra, la  turn of that hand, made with tool() or plate()
+  re, le  where the elbow points             rs, ls  shift of the shoulder
+"""
+import math
+import random
+from mathutils import Euler, Matrix, Quaternion, Vector
+import char_anim as ca
+
+SOLE = ca.SOLE
+CLIPS = {}        # name -> (seconds, function(rig, t))
+CONTACT = {}      # name -> second of the contact, for the sheets
+KEYS = {}         # name -> seconds of the keys, for the sheets
+CYCLES = {}       # name -> meters of one cycle (model size)
+
+
+# ---------------- channels ----------------
+
+def tool(direction, up=(0, 0, 1)):
+    """Turn of a hand that holds a gun or a shaft along direction; up is where the top of the tool points."""
+    d = Vector(direction).normalized()
+    u = Vector(up)
+    u = u - d * u.dot(d)
+    if u.length < 1e-3:
+        u = Vector((0, 1, 0)) - d * d.y
+    u.normalize()
+    a, b = Vector((0, 0, -1)), Vector((0, -1, 0))        # barrel and top while the arm hangs down
+    return (Matrix((d, u, d.cross(u))).transposed() @ Matrix((a, b, a.cross(b)))).to_quaternion()
+
+
+def plate(pitch=0.0, roll=0.0, yaw=0.0):
+    """Turn of the left hand with the car door: 0 = upright in front; pitch + = top forward, yaw + = to the left side."""
+    return (Quaternion((0, 0, 1), math.radians(yaw)) @ Quaternion((0, 1, 0), math.radians(roll))
+            @ Quaternion((1, 0, 0), math.radians(pitch)))
+
+
+class K:
+    def __init__(self, t, hit=False, **ch):
+        self.t, self.hit, self.ch = t, hit, ch
+
+
+class Curve:
+    """Monotone cubic through (t, vector); a hit key is reached at full speed and left from rest."""
+
+    def __init__(self, keys):
+        self.t = [k[0] for k in keys]
+        self.v = [list(k[1]) for k in keys]
+        self.hit = [k[2] for k in keys]
+        if len(self.v[0]) == 4:
+            for a, b in zip(self.v, self.v[1:]):
+                if sum(x * y for x, y in zip(a, b)) < 0:
+                    b[:] = [-x for x in b]
+        n, dim = len(keys), len(self.v[0])
+        s = [[(self.v[i + 1][d] - self.v[i][d]) / (self.t[i + 1] - self.t[i]) for d in range(dim)] for i in range(n - 1)]
+        self.a = [[0.0] * dim for _ in range(n)]          # slope when leaving
+        self.b = [[0.0] * dim for _ in range(n)]          # slope when arriving
+        for i in range(n):
+            for d in range(dim):
+                if self.hit[i]:
+                    self.b[i][d] = 1.9 * s[i - 1][d] if i else 0.0
+                elif 0 < i < n - 1 and s[i - 1][d] * s[i][d] > 0:
+                    w0, w1 = 2 * (self.t[i + 1] - self.t[i]) + self.t[i] - self.t[i - 1], self.t[i + 1] - self.t[i] + 2 * (self.t[i] - self.t[i - 1])
+                    self.a[i][d] = self.b[i][d] = (w0 + w1) / (w0 / s[i - 1][d] + w1 / s[i][d])
+
+    def __call__(self, t):
+        if t <= self.t[0]:
+            return self.v[0]
+        for i in range(len(self.t) - 1):
+            if t <= self.t[i + 1]:
+                h = self.t[i + 1] - self.t[i]
+                k = (t - self.t[i]) / h
+                return [ca.hermite(x, y, m * h, n * h, k) for x, y, m, n in zip(self.v[i], self.v[i + 1], self.a[i], self.b[i + 1])]
+        return self.v[-1]
+
+
+REST = dict(p=(0, 0, -0.05), pr=(0, 0, 0), sp=(0, 0, 0), ch=(0, 0, 0), ne=(0, 0, 0), he=(0, 0, 0),
+            fl=(0.18, 0, 0, 0, 14), fr=(-0.18, 0, 0, 0, -14), re=(-0.6, 0.3, -0.7), le=(0.7, 0.3, -0.7), rs=(0, 0, 0), ls=(0, 0, 0))
+
+
+def tread(pitch):
+    """How high the ankle is over the floor while the ball (or the heel) of a foot at this pitch rests on it."""
+    a = math.radians(pitch)
+    toe = 0.08 * math.sin(math.radians(pitch * (0.35 if pitch < 60 else 1.0))) if pitch > 0 else 0.0
+    return (ca.BALL if pitch > 0 else ca.HEEL) * abs(math.sin(a)) + SOLE * max(0.0, math.cos(a)) + toe
+
+
+def put(rig, v, label=""):
+    """Sets the skeleton to the pose v (channel -> value)."""
+    rig.clear()
+    rig.pelvis_move = Vector(v["p"])
+    for bone, ch in (("Pelvis", "pr"), ("Spine", "sp"), ("Chest", "ch"), ("Neck", "ne"), ("Head", "he")):
+        rig.add(bone, *v[ch])
+    hips = rig.fk("Pelvis")[0]
+    for side, ch in (("L", "fl"), ("R", "fr")):
+        x, y, z, pitch, yaw = v[ch]
+        turn = Quaternion((0, 0, 1), math.radians(yaw))
+        ca.two_bone(rig, "Leg" + side, "Knee" + side, "Foot" + side, Vector((x, y, tread(pitch) + z)), hips @ (turn @ Vector((0, -1, 0))), 1.0, label + " leg", 0.97)
+        rig.set_world("Foot" + side, turn @ Quaternion((1, 0, 0), math.radians(pitch)))
+        if 0 < pitch < 60:
+            rig.set_world("Toe" + side, turn @ Quaternion((1, 0, 0), math.radians(pitch * 0.35)))
+    for side, pos, turn, bend, shift in (("R", "rp", "ra", "re", "rs"), ("L", "lp", "la", "le", "ls")):
+        q = Quaternion(v[turn]).normalized()
+        # the shoulder reaches along, up to 9 cm, before the arm is stretched out
+        s = Vector(v[shift])
+        rig.shift["Arm" + side] = s
+        goal = Vector(v[pos]) - q @ ca.PALM[side]
+        dp, at = rig.fk("Arm" + side)
+        lack = (goal - at).length - 0.335
+        if lack > 0:
+            rig.shift["Arm" + side] = s + rig.fk("Chest")[0].inverted() @ ((goal - at).normalized() * min(lack, 0.09))
+        ca.ik_arm(rig, side, Vector(v[pos]), q, Vector(v[bend]), label + " " + side)
+
+
+FLOOR = None      # function(rig) -> lowest point of the body, set by render_boss_anim.py
+
+
+def move(name, seconds, base, keys, contact=None, tremble=(), back=True, ground=False):
+    """A move from the pose base through the keys, back to base at the end. tremble: (from, to, degrees) strain or shock."""
+    all_keys = [K(0.0, **base)] + list(keys) + ([K(seconds, **base)] if back else [])
+    curves = {ch: Curve([(k.t, k.ch[ch], k.hit) for k in all_keys if ch in k.ch]) for ch in base}
+
+    def pose(rig, t):
+        v = {ch: c(t) for ch, c in curves.items()}
+        for a, b, deg in tremble:
+            if a < t < b:
+                k = deg * min(1.0, (t - a) / 0.08, (b - t) / 0.08)
+                n = [math.sin(t * f + o) for f, o in ((83, 0), (97, 1.3), (71, 2.1), (113, 0.4))]
+                v["ch"] = [x + k * y for x, y in zip(v["ch"], (n[0], n[1], n[2] * 0.6))]
+                v["he"] = [x + k * y for x, y in zip(v["he"], (n[1], n[3], n[0]))]
+                for ch, j in (("rp", 0), ("lp", 2)):
+                    v[ch] = [x + k * 0.0035 * y for x, y in zip(v[ch], (n[j], n[j + 1], n[3 - j]))]
+        put(rig, v, name)
+        if ground and FLOOR:
+            for _ in range(2):
+                low = FLOOR(rig)
+                if low < 0.0:
+                    v["p"] = [v["p"][0], v["p"][1], v["p"][2] - low]
+                    put(rig, v, name)
+
+    CLIPS[name] = (seconds, pose)
+    KEYS[name] = sorted({round(k.t, 3) for k in all_keys})
+    if contact is not None:
+        CONTACT[name] = contact
+
+
+def loop(name, seconds, base, change):
+    """An endless pose: change(v, w) edits the pose v for the angle w (0 to 2 pi)."""
+
+    def pose(rig, t):
+        v = {ch: list(x) for ch, x in base.items()}
+        change(v, 2 * math.pi * (t / seconds))
+        put(rig, v, name)
+
+    CLIPS[name] = (seconds, pose)
+
+
+def inc(v, ch, *d):
+    v[ch] = [a + b for a, b in zip(v[ch], d)] + list(v[ch][len(d):])
+
+
+def walk(name, base, g, frames=60):
+    """A heavy gait. Legs as in char_anim.foot_path, wide; the trunk falls into every step and swings against the hips."""
+    CYCLES[name] = (g["fa"] - g["fb"]) / g["duty"]
+
+    def pose(rig, t):
+        ph = (t / (frames / 60.0)) % 1.0
+        c, s = math.cos(2 * math.pi * ph), math.sin(2 * math.pi * ph)
+        # lowest just after the foot is down: the weight drops onto it, then is pushed up slowly
+        w = 4 * math.pi * (ph - g["low"])
+        bob = -g["bob"] * (math.cos(w) + 0.25 * math.cos(2 * w))
+        v = {ch: list(x) for ch, x in base.items()}
+        v["p"] = [g["sway"] * s, base["p"][1], bob - g["drop"]]
+        v["pr"] = [base["pr"][0], g["roll"] * s, -g["hips"] * c]
+        inc(v, "sp", 1.5 * math.cos(w), -g["roll"] * s * 0.4, g["hips"] * c + 0.5 * g["chest"] * c)
+        inc(v, "ch", 2.0 * math.cos(w - 0.6), -g["roll"] * s * 0.9, 0.5 * g["chest"] * c)
+        inc(v, "he", -2.5 * math.cos(w - 1.2), g["roll"] * s * 0.6, -g["chest"] * c)
+        k = g["swing"]
+        for ch, sx in (("rp", -1), ("lp", 1)):
+            side = c * sx
+            inc(v, ch, g["sway"] * s, -k[ch] * side, bob * 0.9 + 0.012 * math.cos(w - 0.9))
+        for ch, sx, off in (("fl", 1, 0.0), ("fr", -1, 0.5)):
+            f, z, pitch = ca.foot_path(ph + off, g)
+            v[ch] = [sx * g["wide"], -f, z - ca.planted(0.0, pitch)[1], pitch, sx * g["toes"]]
+        put(rig, v, name)
+
+    CLIPS[name] = (frames / 60.0, pose)
+
+
+def on(base, **ch):
+    return {**base, **ch}
+
+
+# ---------------- The Foreman: rivet cannon right, sledgehammer left ----------------
+
+F_AIM = on(REST, p=(0, 0, -0.065), pr=(3, 0, 0), sp=(5, 0, 6), ch=(4, 0, 8), ne=(-3, 0, -6), he=(-5, 0, -8),
+           fl=(0.18, -0.11, 0, 0, 12), fr=(-0.20, 0.10, 0, 0, -24),
+           rp=(-0.36, -0.36, 0.83), ra=tool((0.04, -1, 0)), re=(-0.8, 0.1, -0.7),
+           lp=(0.46, -0.20, 0.80), la=tool((0.10, 0.50, 0.86), (0, -1, 0)), le=(0.8, 0.5, -0.5))
+F_IDLE = on(F_AIM, p=(-0.02, 0, -0.045), pr=(0, -2, 0), sp=(5, 1, 0), ch=(4, 2, -4), ne=(0, 0, 2), he=(-3, 0, 2),
+            fl=(0.20, -0.06, 0, 0, 22), fr=(-0.17, 0.03, 0, 0, -16),
+            rp=(-0.40, -0.12, 0.54), ra=tool((-0.12, -0.80, -0.55)), re=(-0.7, 0.7, -0.2),
+            lp=(0.45, -0.27, 0.86), la=tool((0.10, -0.10, -1), (0, -1, 0)), le=(0.9, 0.4, -0.1))
+F_CARRY = on(F_AIM, p=(0, 0, -0.07), pr=(4, 0, 0), sp=(7, 0, 0), ch=(5, 0, 0), ne=(-4, 0, 0), he=(-5, 0, 0),
+             rp=(-0.40, -0.27, 0.70), ra=tool((0.05, -1, -0.10)), re=(-0.7, 0.6, -0.4))
+
+
+def foreman():
+    def idle(v, w):
+        b, s = math.sin(w + 0.35 * math.sin(w)), math.sin(w + 0.9)
+        inc(v, "p", 0.028 * s, 0, 0.009 * b)
+        inc(v, "pr", 0, 2.5 * s, 0)
+        inc(v, "sp", 2.0 * b, 1.5 * s, 0)
+        inc(v, "ch", -5.5 * b, 1.0 * s, 2.5 * s)
+        inc(v, "he", 3.0 * b, 0, 11 * math.sin(w - 0.8))
+        inc(v, "rp", 0.012 * s, 0, 0.012 * b)
+        inc(v, "rs", 0, 0, 0.016 * b)
+        inc(v, "ls", 0, 0, 0.016 * b)
+    loop("Foreman_Idle", 4.0, F_IDLE, idle)
+
+    def aim(v, w):
+        b, s = math.sin(w), math.sin(w + 0.9)
+        inc(v, "p", 0.022 * s, 0, 0.011 * b)
+        inc(v, "sp", 2.0 * b, 2.0 * s, 0)
+        inc(v, "ch", -4.5 * b, 0, 1.5 * s)
+        inc(v, "he", 1.4 * b, 0, -1.2 * s)
+        inc(v, "rp", 0.004 * s, 0, 0.007 * b)
+        inc(v, "lp", 0.012 * s, 0, 0.026 * b)
+        inc(v, "ls", 0, 0, 0.014 * b)
+    loop("Foreman_Aim", 2.2, F_AIM, aim)
+
+    walk("Foreman_Walk", F_CARRY, dict(fa=0.215, fb=-0.315, duty=0.50, lift=0.085, drop=0.085, bob=0.020, low=0.07, strike=-10.0, off=40.0,
+                                       sway=0.045, roll=8.5, hips=10.0, chest=13.0, wide=0.165, toes=12, swing=dict(rp=0.05, lp=0.025)))
+
+    # the blow: heaves the hammer over the head, a leg up, and comes down with everything he has
+    move("Foreman_Slam", 1.8, F_AIM, [
+        K(0.14, p=(0.02, 0.02, -0.12), sp=(10, 4, -8), ch=(8, 3, -12), he=(-14, 0, 14), lp=(0.50, -0.12, 0.72), la=tool((0.25, 0.70, 0.60), (0, -1, 0)),
+          rp=(-0.40, -0.28, 0.74), fl=(0.18, -0.11, 0, 0, 12)),
+        K(0.38, p=(-0.02, 0.06, -0.03), pr=(-5, -4, 0), sp=(-9, -3, -8), ch=(-10, -3, -12), he=(6, 0, 16), lp=(0.42, -0.06, 1.14), la=tool((0.10, 0.45, 0.9), (0, -1, 0)),
+          rp=(-0.56, -0.20, 0.86), ra=tool((-0.75, -0.65, 0.05)), fl=(0.18, -0.14, 0.03, 10, 12), ls=(0, 0, 0.05), le=(0.9, -0.1, 0.1)),
+        K(0.60, p=(-0.05, 0.07, 0.0), pr=(-9, -5, 0), sp=(-14, -3, -4), ch=(-13, -2, -6), he=(14, 0, 9), lp=(0.36, 0.03, 1.28), la=tool((-0.02, 0.62, 0.78), (0, -1, 0)),
+          rp=(-0.62, -0.10, 0.98), ra=tool((-0.9, -0.40, 0.12)), fl=(0.18, -0.22, 0.13, 6, 10), ls=(0, 0.02, 0.09), le=(0.9, -0.2, 0.2)),
+        K(0.76, p=(-0.05, 0.09, 0.005), pr=(-11, -5, 0), sp=(-17, -3, -3), ch=(-16, -2, -4), he=(18, 0, 7), lp=(0.36, 0.07, 1.29), la=tool((-0.03, 0.80, 0.60), (0, -1, 0)),
+          rp=(-0.63, -0.06, 1.0), fl=(0.18, -0.27, 0.16, -8, 8)),
+        K(0.83, p=(-0.02, 0.0, -0.05), sp=(4, 0, 0), ch=(2, 0, 0), lp=(0.33, -0.42, 1.08), la=tool((-0.05, -0.45, 0.9), (0, -1, 0.3))),
+        K(0.90, True, p=(0, -0.10, -0.20), pr=(13, 0, 0), sp=(24, 0, 0), ch=(22, 0, 6), he=(-26, 0, -4), lp=(0.27, -0.54, 0.55), la=tool((-0.20, -0.84, -0.50), (0, -0.5, 1)),
+          rp=(-0.58, 0.02, 0.66), ra=tool((-0.75, -0.65, -0.05)), fl=(0.20, -0.33, 0, 0, 10), fr=(-0.20, 0.17, 0, 24, -20), le=(0.9, 0.2, 0.3), ls=(0, 0, 0)),
+        K(0.96, p=(0, -0.11, -0.235), sp=(28, 0, 0), ch=(25, 0, 6), he=(-20, 0, -4), rp=(-0.56, 0.0, 0.60)),
+        K(1.06, p=(0, -0.10, -0.205), sp=(24, 0, 0), ch=(22, 0, 6), he=(-28, 0, -4), rp=(-0.52, -0.08, 0.66), lp=(0.27, -0.54, 0.555)),
+        K(1.22, p=(0.0, -0.09, -0.20), sp=(25, 0, 0), ch=(22, 0, 4), lp=(0.27, -0.54, 0.55), la=tool((-0.20, -0.84, -0.50), (0, -0.5, 1)), fl=(0.20, -0.33, 0, 0, 10)),
+        K(1.34, p=(0.02, 0.0, -0.17), sp=(20, 0, 0), ch=(14, 0, -4), he=(-22, 0, 4), lp=(0.28, -0.48, 0.58), la=tool((-0.18, -0.86, -0.46), (0, -0.5, 1)), rp=(-0.44, -0.26, 0.76),
+          ra=tool((-0.25, -1, 0))),
+        K(1.46, p=(0, 0.05, -0.06), pr=(-2, 0, 0), sp=(-5, 2, 2), ch=(-6, 3, 0), he=(4, 0, -2), lp=(0.40, -0.36, 0.86), la=tool((0.12, -0.45, 0.88), (0, -1, 0)), fr=(-0.20, 0.10, 0, 0, -24),
+          fl=(0.19, -0.24, 0.05, 8, 12)),
+        K(1.62, p=(0, 0.01, -0.085), sp=(8, 0, 6), ch=(6, 0, 8), he=(-8, 0, -8), lp=(0.47, -0.20, 0.77), fl=(0.18, -0.11, 0, 0, 12)),
+    ], contact=0.9, tremble=[(0.55, 0.80, 0.9), (0.90, 1.12, 1.6)])
+
+    # "Tap the furnace!": swings the hammer up high, holds it, and points with it on the word
+    move("Foreman_Tap", 1.6, F_AIM, [
+        K(0.16, p=(0, 0.02, -0.11), sp=(9, 0, -6), ch=(8, 0, -10), he=(-10, 0, 12), lp=(0.50, -0.16, 0.70), la=tool((0.3, 0.3, 0.9), (0, -1, 0))),
+        K(0.40, p=(0, 0.04, -0.02), pr=(-4, 0, 0), sp=(-9, -4, -6), ch=(-10, -4, -10), he=(4, 0, 14), lp=(0.44, -0.10, 1.26), la=tool((0.08, 0.10, 1), (0, -1, 0)),
+          rp=(-0.38, -0.30, 0.74), ls=(0, 0, 0.09), le=(0.9, -0.1, 0.0), fl=(0.18, -0.11, 0.04, 10, 12)),
+        K(0.66, p=(0, 0.06, -0.01), sp=(-12, -4, -8), ch=(-13, -4, -12), he=(6, 0, 16), lp=(0.44, -0.04, 1.29), la=tool((0.10, 0.34, 0.95), (0, -1, 0)), fl=(0.18, -0.15, 0.08, 4, 12)),
+        K(0.80, True, p=(0, -0.07, -0.13), pr=(8, 0, 0), sp=(12, 0, -8), ch=(10, 0, -16), he=(-18, 0, 18), lp=(0.30, -0.42, 0.98), la=tool((0.0, -1, 0.12), (0, 0, 1)),
+          fl=(0.20, -0.24, 0, 0, 10), fr=(-0.20, 0.13, 0, 14, -22), rp=(-0.42, -0.14, 0.72), ls=(0, -0.04, 0.02)),
+        K(0.88, p=(0, -0.08, -0.145), sp=(14, 0, -8), ch=(12, 0, -16), la=tool((0.0, -1, 0.02), (0, 0, 1)), lp=(0.30, -0.43, 0.95)),
+        K(1.16, p=(0, -0.06, -0.12), sp=(11, 0, -8), ch=(9, 0, -16), he=(-16, 0, 18), lp=(0.30, -0.42, 0.98), la=tool((0.0, -1, 0.10), (0, 0, 1)), fl=(0.20, -0.24, 0, 0, 10), rp=(-0.40, -0.20, 0.76)),
+        K(1.38, sp=(2, 0, 4), ch=(0, 0, 4), lp=(0.47, -0.26, 0.98), la=tool((0.16, -0.05, 1), (0, -1, 0)), fl=(0.19, -0.17, 0.04, 8, 12), fr=(-0.20, 0.10, 0, 0, -24)),
+    ], contact=0.8)
+
+    # "Next shift, move!": rears up without the mask, then swings the hammer in circles overhead and waves the men in
+    circle = []
+    for i in range(7):
+        a = i * math.pi / 3 * 1.0
+        circle.append(K(0.46 + i * 0.105, lp=(0.45 + 0.05 * math.cos(a), -0.06 - 0.10 * math.sin(a), 1.24),
+                        la=tool((0.12 + 0.55 * math.cos(a), -0.55 * math.sin(a), 0.85), (0, -1, 0)),
+                        p=(0.02 * math.cos(a), 0.03, -0.03 - 0.015 * math.sin(a)), ch=(-8, 5 * math.cos(a), -6 + 6 * math.sin(a))))
+    move("Foreman_Shift", 1.95, F_AIM, [
+        K(0.12, p=(0, -0.01, -0.13), sp=(16, 0, 0), ch=(14, 0, 0), he=(4, 0, 0), lp=(0.46, -0.24, 0.72), rp=(-0.42, -0.28, 0.70)),
+        K(0.34, p=(0, 0.04, -0.02), pr=(-4, 0, 0), sp=(-12, 0, 0), ch=(-14, 0, 0), he=(-14, 0, 0), lp=(0.56, -0.12, 1.12), la=tool((0.6, 0.1, 0.8), (0, -1, 0)),
+          rp=(-0.58, -0.22, 0.94), ra=tool((-0.8, -0.6, 0.05)), ls=(0, 0, 0.06), le=(0.9, 0, -0.1)),
+        K(0.46, sp=(-8, 0, 0), he=(2, 0, 0)),
+    ] + circle + [
+        K(1.22, sp=(-9, 0, 0), he=(4, 0, 6), p=(0, 0.05, -0.02), lp=(0.46, 0.02, 1.27), la=tool((0.12, 0.6, 0.8), (0, -1, 0)), fl=(0.18, -0.13, 0.05, 6, 12)),
+        K(1.40, True, p=(0, -0.06, -0.13), pr=(6, 0, 0), sp=(12, 0, -6), ch=(10, 0, -12), he=(-18, 0, 14), lp=(0.36, -0.40, 0.94), la=tool((0.05, -1, 0.05), (0, 0, 1)),
+          fl=(0.20, -0.22, 0, 0, 10), rp=(-0.40, -0.22, 0.78), ra=tool((-0.2, -1, 0))),
+        K(1.60, sp=(10, 0, -4), ch=(8, 0, -8), lp=(0.37, -0.39, 0.96), la=tool((0.05, -1, 0.10), (0, 0, 1)), fl=(0.20, -0.22, 0, 0, 10)),
+        K(1.80, lp=(0.48, -0.25, 0.92), la=tool((0.16, 0.10, 1), (0, -1, 0)), fl=(0.18, -0.13, 0.02, 4, 12)),
+    ], contact=1.4)
+
+    # the fight begins: both arms out, hammer up, a roar with the whole body
+    roar("Foreman_Roar", 1.3, F_AIM,
+         low=dict(lp=(0.44, -0.30, 0.66), la=tool((0.3, 0.1, 0.95), (0, -1, 0)), rp=(-0.42, -0.28, 0.70)),
+         wide=dict(lp=(0.62, -0.10, 1.10), la=tool((0.62, 0.15, 0.80), (0, -1, 0)), rp=(-0.64, -0.14, 0.92), ra=tool((-0.80, -0.60, 0.04)), le=(0.9, 0.2, -0.3)))
+    # 60 %: beats the hammer into the ground beside him and rears up burning
+    move("Foreman_Rage", 1.5, F_AIM, [
+        K(0.18, p=(0, 0.04, -0.03), sp=(-8, 0, 0), ch=(-10, 0, 0), he=(8, 0, 0), lp=(0.50, -0.14, 1.14), la=tool((0.25, 0.2, 0.95), (0, -1, 0)), ls=(0, 0, 0.05), le=(0.9, 0, 0)),
+        K(0.36, True, p=(0.04, -0.03, -0.20), pr=(4, 4, 0), sp=(18, 6, 4), ch=(18, 6, 6), he=(-8, 0, 0), lp=(0.50, -0.34, 0.66), la=tool((0.18, -0.72, -0.62), (0, -0.5, 1)),
+          rp=(-0.44, -0.20, 0.72), ra=tool((-0.45, -0.9, 0)), ls=(0, 0, 0)),
+        K(0.50, p=(0.04, -0.03, -0.215), sp=(21, 6, 4), ch=(20, 6, 6), he=(0, 0, 0), lp=(0.50, -0.34, 0.655)),
+        K(0.78, p=(0, 0.05, 0.0), pr=(-6, 0, 0), sp=(-15, 0, 0), ch=(-18, 0, 0), he=(-16, 0, 0), lp=(0.64, -0.08, 1.12), la=tool((0.68, 0.15, 0.74), (0, -1, 0)),
+          rp=(-0.66, -0.12, 0.96), ra=tool((-0.86, -0.5, 0.05)), ls=(0, 0, 0.06), le=(0.9, 0.2, -0.3)),
+        K(1.16, p=(0, 0.05, -0.01), sp=(-16, 0, 0), ch=(-19, 0, 0), he=(-18, 0, 0), lp=(0.65, -0.07, 1.10), rp=(-0.66, -0.12, 0.93)),
+    ], contact=0.36, tremble=[(0.70, 1.22, 1.5)])
+
+    # every rivet goes through the whole body; three of them 0.28 s apart, each starts the move again
+    move("Foreman_Shot", 0.5, F_AIM, [
+        K(0.05, p=(0, 0.045, -0.075), pr=(-2, 0, -5), sp=(-3, -2, -6), ch=(-9, -2, -14), he=(4, 0, 14), rp=(-0.41, -0.22, 0.90), ra=tool((0.04, -1, 0.28)),
+          lp=(0.47, -0.24, 0.76), la=tool((0.12, 0.36, 0.93), (0, -1, 0)), fr=(-0.20, 0.10, 0, 0, -24)),
+        K(0.14, p=(0, 0.035, -0.095), sp=(3, -1, 0), ch=(-3, 0, -4), he=(0, 0, 3), rp=(-0.38, -0.29, 0.86), ra=tool((0.04, -1, 0.12))),
+        K(0.28, p=(0, 0.0, -0.068), sp=(6, 0, 7), ch=(5, 0, 9), he=(-6, 0, -9), rp=(-0.36, -0.37, 0.825), ra=tool((0.04, -1, -0.02))),
+    ], contact=0.0)
+
+    hit("Foreman_Hit", F_AIM, dict(lp=(0.52, -0.10, 0.84), la=tool((0.40, 0.40, 0.83), (0, -1, 0)), rp=(-0.52, -0.22, 0.80), ra=tool((-0.45, -0.9, 0.08))))
+
+    # leans on the hammer, it slips away, down on the knees, down on the face
+    move("Foreman_Death", 2.4, F_AIM, [
+        K(0.12, p=(0, 0.07, -0.05), sp=(-14, 0, -8), ch=(-16, -4, -10), he=(-16, 0, 0), rp=(-0.58, -0.14, 0.86), ra=tool((-0.7, -0.6, 0.3)), lp=(0.54, -0.10, 0.88), la=tool((0.5, 0.1, 0.86), (0, -1, 0)),
+          fr=(-0.20, 0.10, 0, 0, -24)),
+        K(0.34, p=(0.03, 0.06, -0.10), pr=(0, 6, 0), sp=(6, 8, 0), ch=(8, 6, 0), he=(8, 0, 0), rp=(-0.46, -0.10, 0.62), ra=tool((-0.4, -0.8, -0.35)), lp=(0.50, -0.32, 0.86), la=tool((0.10, -0.20, -1), (0, -1, 0)),
+          fr=(-0.22, 0.24, 0.05, 20, -20), fl=(0.18, -0.11, 0, 0, 12)),
+        K(0.62, p=(0.05, 0.07, -0.13), pr=(2, 8, 0), sp=(14, 8, 0), ch=(14, 6, 0), he=(16, 0, 0), rp=(-0.42, -0.10, 0.52), ra=tool((-0.3, -0.8, -0.45)), lp=(0.50, -0.34, 0.83), fr=(-0.21, 0.27, 0, 30, -18)),
+        K(0.86, p=(0.02, 0.08, -0.12), pr=(0, 2, 0), sp=(4, 0, 0), ch=(2, 0, 0), he=(-10, 0, 0), lp=(0.52, -0.36, 0.80), la=tool((0.20, -0.45, -0.88), (0, -1, 0)), fl=(0.18, -0.04, 0, 0, 12)),
+        K(1.10, True, p=(0, 0.06, -0.205), pr=(2, 0, 0), sp=(12, 0, 0), ch=(12, 0, 0), he=(18, 0, 0), fl=(0.17, 0.26, 0.02, 72, 6), fr=(-0.19, 0.28, 0.02, 72, -8),
+          rp=(-0.44, -0.10, 0.42), ra=tool((-0.3, -0.85, -0.35)), lp=(0.52, -0.36, 0.52), la=tool((0.35, -0.85, -0.42), (1, 0.3, 0.6))),
+        K(1.42, p=(0, 0.08, -0.195), pr=(-2, 0, 0), sp=(2, 3, 0), ch=(2, 3, 0), he=(2, 4, 0), rp=(-0.46, -0.10, 0.40), lp=(0.54, -0.32, 0.46), fl=(0.17, 0.27, 0.02, 74, 6), fr=(-0.19, 0.29, 0.02, 74, -8)),
+        K(1.62, p=(0, 0.14, -0.21), pr=(26, 0, 0), sp=(12, 2, 0), ch=(10, 2, 0), he=(6, 6, 6), rp=(-0.52, -0.20, 0.34), lp=(0.54, -0.42, 0.32), la=tool((0.32, -0.92, -0.20), (1, 0.3, 0.3)), fl=(0.17, 0.34, 0.03, 84, 6), fr=(-0.19, 0.36, 0.03, 84, -8)),
+        K(1.84, True, p=(0, 0.22, -0.30), pr=(84, 0, 0), sp=(2, 0, 0), ch=(0, 0, 0), he=(-22, 4, 26), ne=(-14, 0, 14), rp=(-0.56, -0.36, 0.09), ra=tool((-0.45, -0.9, -0.02)), re=(-0.8, 0.5, 0.4),
+          lp=(0.54, -0.44, 0.125), la=tool((0.30, -0.95, 0.0), (1, 0.3, 0.05)), le=(0.8, 0.5, 0.4), fl=(0.18, 0.66, 0.05, 104, 10), fr=(-0.20, 0.62, 0.05, 104, -14)),
+        K(1.95, p=(0, 0.22, -0.275), pr=(81, 0, 0), sp=(-3, 0, 0), he=(-14, 4, 28)),
+        K(2.10, True, p=(0, 0.22, -0.30), pr=(85, 0, 0), sp=(3, 0, 0), he=(-22, 4, 30)),
+        K(2.40, p=(0, 0.22, -0.30), sp=(3, 0, 0), he=(-22, 4, 30)),
+    ], back=False, ground=True)
+
+
+def roar(name, seconds, base, low, wide, contact=0.42):
+    """Gathers low, bursts open and stands there shaking."""
+    k = seconds / 1.3
+    move(name, seconds, base, [
+        K(0.18 * k, p=(0, -0.01, -0.15), pr=(4, 0, 0), sp=(18, 0, 0), ch=(16, 0, 0), ne=(6, 0, 0), he=(10, 0, 0), **low),
+        K(contact * k, True, p=(0, 0.035, -0.01), pr=(-5, 0, 0), sp=(-12, 0, 0), ch=(-15, 0, 0), ne=(-6, 0, 0), he=(-10, 0, 0), **wide),
+        K((contact + 0.1) * k, p=(0, 0.045, -0.025), sp=(-15, 0, 0), ch=(-18, 0, 0), he=(-17, 0, 0)),
+        K((contact + 0.5) * k, p=(0, 0.04, -0.03), sp=(-13, 0, 0), ch=(-16, 0, 0), ne=(-6, 0, 0), he=(-15, 0, 0), **wide),
+    ], contact=contact * k, tremble=[(contact * k, (contact + 0.55) * k, 1.5)])
+
+
+def hit(name, base, arms):
+    """A big hit: the chest is thrown back and round, a foot catches the weight."""
+    x, y = base["fr"][0], base["fr"][1]
+    move(name, 0.7, base, [
+        K(0.07, p=(0.01, 0.08, -0.07), pr=(-5, 0, -6), sp=(-13, -5, -8), ch=(-17, -6, -12), ne=(6, 0, 0), he=(14, -6, -10), **arms),
+        K(0.18, p=(0.0, 0.10, -0.11), pr=(-2, 0, -4), sp=(-4, -4, -6), ch=(-6, -4, -8), he=(-10, 0, 6), fr=(x, y + 0.10, 0.03, 16, -24)),
+        K(0.34, p=(0, 0.05, -0.12), sp=(10, 0, 0), ch=(9, 0, 0), he=(-10, 0, 4), fr=(x, y + 0.09, 0, 6, -24)),
+        K(0.55, p=(0, 0.01, -0.07), fr=(x, y + 0.03, 0.02, 6, -24)),
+    ], contact=0.07)
+
+
+# ---------------- The Dynamo: storm coil right, the left hand is free ----------------
+
+D_AIM = on(REST, p=(0, 0, -0.075), pr=(2, 0, 0), sp=(4, 0, 0), ch=(3, 0, 4), ne=(-2, 0, 0), he=(-6, 0, -4),
+           fl=(0.21, -0.10, 0, 0, 20), fr=(-0.22, 0.08, 0, 0, -26),
+           rp=(-0.42, -0.30, 0.74), ra=tool((0.22, -0.95, 0.12)), re=(-0.9, 0.4, -0.3),
+           lp=(0.46, -0.30, 0.70), la=tool((0.30, -0.85, 0.10)), le=(0.9, 0.4, -0.3))
+D_IDLE = on(D_AIM, p=(0, 0, -0.05), sp=(3, 0, 0), ch=(1, 0, 0), he=(-4, 0, 0), fl=(0.17, -0.03, 0, 0, 16), fr=(-0.18, 0.03, 0, 0, -18),
+            rp=(-0.43, -0.16, 0.56), ra=tool((-0.10, -0.80, -0.50)), lp=(0.44, -0.16, 0.56), la=tool((0.25, -0.5, -0.8)))
+D_LINK = on(D_AIM, p=(0, 0.01, 0.22), pr=(4, 0, 0), sp=(-3, 0, 0), ch=(-6, 0, 0), ne=(-2, 0, 0), he=(2, 0, 0),
+            fl=(0.13, 0.04, 0.16, 46, 10), fr=(-0.15, 0.14, 0.22, 58, -12),
+            rp=(-0.62, -0.20, 0.94), ra=tool((-0.50, -0.85, 0.10)), re=(-0.7, 0.5, -0.5),
+            lp=(0.66, -0.14, 1.04), la=tool((0.85, -0.45, 0.15)), le=(0.7, 0.5, -0.5))
+
+
+def dynamo():
+    def hum(v, w, k=1.0):
+        b, s = math.sin(w), math.sin(w + 0.9)
+        inc(v, "p", 0.020 * s * k, 0, 0.010 * b)
+        inc(v, "sp", 1.6 * b, 2.4 * s * k, 0)
+        inc(v, "ch", -4.0 * b, 0, 2.0 * s * k)
+        inc(v, "he", 1.6 * b, 1.5 * s, -2.0 * s * k)
+        inc(v, "rp", 0.012 * math.sin(w + 0.5), 0.012 * math.cos(w), 0.034 * math.sin(w - 0.5))
+        inc(v, "lp", 0.012 * math.sin(w + 2.0), 0.014 * math.cos(w + 0.8), 0.040 * math.sin(w - 1.1))
+    loop("Dynamo_Idle", 3.6, D_IDLE, hum)
+    loop("Dynamo_Aim", 2.0, D_AIM, hum)
+
+    def link(v, w):
+        # hangs in the current of her boxes
+        hum(v, w, 1.6)
+        lift = 0.030 * math.sin(w)
+        inc(v, "p", 0.012 * math.sin(w + 0.7), 0, lift)
+        inc(v, "fl", 0, 0.025 * math.sin(w - 0.9), lift + 0.012 * math.sin(w - 0.8), 5 * math.sin(w - 1.2))
+        inc(v, "fr", 0, 0.030 * math.sin(w - 1.5), lift + 0.015 * math.sin(w - 1.4), 6 * math.sin(w - 1.8))
+        inc(v, "rp", 0.012 * math.sin(w), 0, lift)
+        inc(v, "lp", 0.012 * math.sin(w), 0, lift)
+    loop("Dynamo_Link", 2.6, D_LINK, link)
+
+    walk("Dynamo_Walk", on(D_AIM, sp=(7, 0, 0), ch=(5, 0, 0), he=(-8, 0, 0)),
+         dict(fa=0.205, fb=-0.315, duty=0.46, lift=0.075, drop=0.075, bob=0.014, low=0.07, strike=-8.0, off=42.0,
+              sway=0.034, roll=7.0, hips=11.0, chest=14.0, wide=0.150, toes=10, swing=dict(rp=0.05, lp=0.06)))
+
+    # gathers the current between her hands, then throws it forward: shot on the contact
+    move("Dynamo_Arc", 1.05, D_AIM, [
+        K(0.16, p=(0, 0.03, -0.10), sp=(-6, 0, -4), ch=(-8, 0, -6), he=(-2, 0, 10), rp=(-0.66, -0.10, 0.94), ra=tool((-0.55, -0.8, 0.15)), lp=(0.68, -0.08, 0.98), la=tool((0.8, -0.5, 0.3))),
+        K(0.36, p=(0, 0.07, -0.15), pr=(-3, 0, -6), sp=(4, 0, -10), ch=(4, 0, -18), he=(-8, 0, 28), rp=(-0.34, -0.10, 0.70), ra=tool((0.12, -1, 0.05)), lp=(-0.02, -0.34, 0.76), la=tool((-0.8, -0.6, 0.0)),
+          fl=(0.21, -0.14, 0.03, 8, 16), le=(0.9, 0.0, -0.4)),
+        K(0.50, p=(0, 0.13, -0.18), sp=(2, 0, -13), ch=(0, 0, -24), rp=(-0.34, -0.07, 0.72), lp=(-0.04, -0.33, 0.78), fl=(0.21, -0.19, 0.06, 0, 14)),
+        K(0.60, True, p=(0, -0.17, -0.15), pr=(10, 0, 4), sp=(13, 0, 4), ch=(10, 0, 8), he=(-26, 0, -12), rp=(-0.24, -0.68, 0.86), ra=tool((0.04, -1, 0.0)), lp=(0.22, -0.66, 0.90), la=tool((0.10, -0.9, 0.5)),
+          fl=(0.20, -0.36, 0, 0, 10), fr=(-0.22, 0.16, 0, 34, -24), le=(0.9, 0.3, -0.5), re=(-0.9, 0.3, -0.5)),
+        K(0.67, p=(0, -0.11, -0.13), sp=(2, 0, 4), ch=(-5, 0, 8), he=(-10, 0, -12), rp=(-0.26, -0.52, 0.97), ra=tool((0.04, -1, 0.30)), lp=(0.26, -0.50, 1.02)),
+        K(0.82, p=(0, -0.09, -0.12), sp=(7, 0, 3), ch=(5, 0, 6), rp=(-0.28, -0.50, 0.86), ra=tool((0.06, -1, 0.04)), lp=(0.32, -0.46, 0.86), fl=(0.20, -0.36, 0, 0, 10)),
+        K(0.94, fl=(0.21, -0.22, 0.04, 6, 16), fr=(-0.22, 0.10, 0, 8, -26), p=(0, -0.03, -0.09)),
+    ], contact=0.6, tremble=[(0.32, 0.58, 1.1)])
+
+    # curls up and is lifted off the ground, bursts into a star, drops back on her feet
+    move("Dynamo_Burst", 2.2, D_AIM, [
+        K(0.22, p=(0, 0, -0.17), sp=(18, 0, 0), ch=(16, 0, 0), he=(8, 0, 0), rp=(-0.40, -0.30, 0.52), lp=(0.42, -0.28, 0.50)),
+        K(0.60, p=(0, 0.03, 0.02), pr=(14, 0, 0), sp=(26, 0, 0), ch=(24, 0, 0), ne=(8, 0, 0), he=(18, 0, 0), rp=(-0.34, -0.50, 0.58), ra=tool((0.90, -0.42, -0.10)),
+          lp=(0.20, -0.52, 0.72), la=tool((-0.8, -0.3, 0.1)), fl=(0.17, -0.06, 0.09, 34, 10), fr=(-0.17, 0.02, 0.07, 40, -12), re=(-0.9, 0.0, -0.4), le=(0.9, 0.0, -0.4)),
+        K(1.05, p=(0, 0.05, 0.20), pr=(20, 0, 0), sp=(30, 0, 0), ch=(28, 0, 0), he=(24, 0, 0), rp=(-0.32, -0.52, 0.70), lp=(0.18, -0.54, 0.84), fl=(0.14, -0.08, 0.33, 52, 6), fr=(-0.15, 0.00, 0.30, 56, -8)),
+        K(1.31, p=(0, 0.05, 0.22), pr=(22, 0, 0), ra=tool((0.90, -0.42, -0.10)), la=tool((-0.8, -0.3, 0.1)), re=(-0.9, 0.0, -0.4), le=(0.9, 0.0, -0.4), sp=(33, 0, 0), ch=(31, 0, 0), he=(28, 0, 0), rp=(-0.30, -0.50, 0.70), lp=(0.16, -0.52, 0.84), fl=(0.13, -0.08, 0.36, 54, 6), fr=(-0.14, -0.01, 0.34, 58, -8)),
+        K(1.40, True, p=(0, 0.02, 0.32), pr=(-6, 0, 0), sp=(-12, 0, 0), ch=(-16, 0, 0), ne=(-4, 0, 0), he=(-14, 0, 0), rp=(-0.70, -0.12, 1.08), ra=tool((-0.92, -0.15, 0.40)), lp=(0.71, -0.10, 1.10), la=tool((0.9, -0.1, 0.45)),
+          fl=(0.36, -0.02, 0.26, 44, 40), fr=(-0.36, 0.03, 0.24, 46, -40), re=(-0.6, 0.6, -0.5), le=(0.6, 0.6, -0.5)),
+        K(1.48, p=(0, 0.02, 0.35), sp=(-16, 0, 0), ch=(-20, 0, 0), he=(-20, 0, 0), rp=(-0.70, -0.06, 1.13), lp=(0.70, -0.04, 1.15), fl=(0.39, 0.02, 0.30, 50, 44), fr=(-0.39, 0.07, 0.28, 52, -44)),
+        K(1.66, p=(0, 0.02, 0.29), sp=(-12, 0, 0), ch=(-14, 0, 0), he=(-12, 0, 0), rp=(-0.68, -0.10, 1.06), lp=(0.69, -0.08, 1.08), fl=(0.33, 0.0, 0.25, 36, 34), fr=(-0.33, 0.05, 0.23, 38, -36)),
+        K(1.84, True, p=(0, 0, -0.13), pr=(4, 0, 0), sp=(12, 0, 0), ch=(10, 0, 0), he=(-10, 0, 0), rp=(-0.56, -0.26, 0.80), ra=tool((-0.35, -0.95, 0.1)), lp=(0.58, -0.24, 0.80), la=tool((0.6, -0.7, 0)),
+          fl=(0.22, -0.10, 0, 0, 20), fr=(-0.23, 0.08, 0, 0, -26)),
+        K(1.94, p=(0, 0, -0.17), sp=(17, 0, 0), ch=(14, 0, 0), he=(-14, 0, 0), rp=(-0.50, -0.30, 0.66), lp=(0.52, -0.28, 0.62)),
+    ], contact=1.4, tremble=[(0.55, 1.38, 1.8), (1.42, 1.64, 1.6)])
+
+    roar("Dynamo_Roar", 1.3, D_AIM,
+         low=dict(rp=(-0.42, -0.36, 0.60), lp=(0.26, -0.38, 0.62), la=tool((-0.5, -0.8, 0))),
+         wide=dict(rp=(-0.68, -0.14, 1.00), ra=tool((-0.80, -0.45, 0.40)), lp=(0.70, -0.14, 1.04), la=tool((0.7, -0.4, 0.6)), re=(-0.6, 0.5, -0.6), le=(0.6, 0.5, -0.6)))
+
+    # short circuit: thrown from one cramp into the next, then it all comes back up through her
+    r = random.Random(11)
+    cramps = []
+    for i, t in enumerate((0.07, 0.17, 0.26, 0.38, 0.48, 0.60, 0.72)):
+        s = 1 if i % 2 else -1
+        cramps.append(K(t, p=(0.035 * s, 0.03 * r.uniform(-1, 1), -0.08 - 0.10 * r.random()), pr=(r.uniform(-8, 8), 7 * s, 6 * s), sp=(r.uniform(-14, 16), 10 * s, r.uniform(-12, 12)),
+                        ch=(r.uniform(-16, 14), 9 * s, r.uniform(-16, 16)), he=(r.uniform(-24, 18), -14 * s, r.uniform(-24, 24)),
+                        rp=(-0.46 - 0.14 * r.random(), -0.10 - 0.25 * r.random(), 0.72 + 0.26 * s * r.random()), ra=tool((r.uniform(-0.9, 0.2), -0.8, r.uniform(-0.4, 0.6))),
+                        lp=(0.48 + 0.14 * r.random(), -0.10 - 0.25 * r.random(), 0.76 - 0.28 * s * r.random()), la=tool((r.uniform(-0.1, 0.9), -0.7, r.uniform(-0.6, 0.6)))))
+    move("Dynamo_Rage", 1.6, D_AIM, cramps + [
+        K(0.88, p=(0, 0, -0.17), pr=(4, 0, 0), sp=(20, 0, 0), ch=(20, 0, 0), he=(14, 0, 0), rp=(-0.36, -0.34, 0.56), lp=(0.36, -0.34, 0.56)),
+        K(1.02, True, p=(0, 0.03, 0.0), pr=(-6, 0, 0), sp=(-14, 0, 0), ch=(-18, 0, 0), he=(-18, 0, 0), rp=(-0.69, -0.10, 1.06), ra=tool((-0.88, -0.25, 0.42)), lp=(0.70, -0.10, 1.08), la=tool((0.8, -0.2, 0.6))),
+        K(1.32, p=(0, 0.03, -0.01), sp=(-15, 0, 0), ch=(-18, 0, 0), he=(-20, 0, 0), rp=(-0.69, -0.10, 1.04), lp=(0.70, -0.10, 1.06)),
+    ], contact=1.02, tremble=[(0.02, 0.86, 2.4), (1.0, 1.4, 1.8)])
+
+    hit("Dynamo_Hit", D_AIM, dict(lp=(0.60, -0.20, 0.86), la=tool((0.8, -0.5, 0.4)), rp=(-0.56, -0.18, 0.84), ra=tool((-0.5, -0.85, 0.2))))
+
+    # the current leaves her: cramps, down on the knees, one last arch, falls on her side
+    move("Dynamo_Death", 2.5, D_AIM, [
+        K(0.10, p=(0.02, 0.06, -0.06), sp=(-16, 6, 8), ch=(-18, 6, 10), he=(-22, 8, 0), rp=(-0.64, -0.14, 0.98), ra=tool((-0.8, -0.5, 0.3)), lp=(0.64, -0.16, 0.70), la=tool((0.8, -0.5, -0.4))),
+        K(0.26, p=(-0.03, 0.05, -0.12), sp=(10, -8, -8), ch=(12, -8, -10), he=(16, -10, 0), rp=(-0.50, -0.26, 0.62), lp=(0.56, -0.20, 0.98), la=tool((0.6, -0.5, 0.6))),
+        K(0.42, p=(0.03, 0.04, -0.10), sp=(-12, 6, 6), ch=(-12, 6, 8), he=(-18, 8, 0), rp=(-0.60, -0.16, 0.90), lp=(0.50, -0.26, 0.60)),
+        K(0.60, p=(0, 0.05, -0.14), sp=(12, 0, 0), ch=(12, 0, 0), he=(10, 0, 0), rp=(-0.44, -0.18, 0.54), ra=tool((-0.3, -0.8, -0.5)), lp=(0.42, -0.22, 0.54), fl=(0.20, -0.06, 0, 0, 16), fr=(-0.21, 0.10, 0, 10, -20)),
+        K(0.84, True, p=(0, 0.06, -0.205), pr=(2, 0, 0), sp=(12, 0, 0), ch=(14, 0, 0), he=(20, 0, 0), fl=(0.18, 0.27, 0.02, 72, 6), fr=(-0.19, 0.28, 0.02, 72, -8),
+          rp=(-0.44, -0.12, 0.40), ra=tool((-0.3, -0.9, -0.25)), lp=(0.42, -0.14, 0.42), la=tool((0.2, -0.4, -0.9))),
+        K(1.10, p=(0, 0.08, -0.19), pr=(-4, 0, 0), sp=(8, 0, 0), ch=(8, 0, 0), he=(16, 0, 0)),
+        K(1.26, p=(0, 0.05, -0.185), pr=(-6, 0, 0), sp=(-16, 0, 0), ch=(-18, 0, 0), he=(-26, 0, 0), rp=(-0.64, -0.10, 0.62), ra=tool((-0.75, -0.6, 0.1)), lp=(0.62, -0.10, 0.66), la=tool((0.8, -0.3, 0.2))),
+        K(1.52, p=(0.02, 0.05, -0.19), pr=(-4, -4, 0), sp=(-12, -4, 0), ch=(-14, -4, 0), he=(-20, -4, 0), rp=(-0.62, -0.12, 0.56), lp=(0.60, -0.10, 0.62), fl=(0.18, 0.27, 0.02, 72, 6), fr=(-0.19, 0.28, 0.02, 72, -8)),
+        K(1.74, p=(0.10, 0.04, -0.22), pr=(4, -34, 0), sp=(4, -10, 0), ch=(6, -8, 0), he=(6, -8, 0), rp=(-0.52, -0.20, 0.20), ra=tool((-0.5, -0.85, 0)), lp=(0.46, -0.22, 0.72), fl=(0.24, 0.26, 0.05, 66, 4)),
+        K(1.96, True, p=(0.24, 0.02, -0.28), pr=(10, -84, 0), sp=(8, -3, 0), ch=(10, 0, 0), he=(8, 6, 0), ne=(6, 4, 0), rp=(-0.36, -0.42, 0.10), ra=tool((-0.35, -0.94, 0)), re=(0, 0.3, 0.9),
+          lp=(0.00, -0.42, 0.30), la=tool((-0.3, -0.8, -0.5)), le=(0.2, 0.2, 0.9), fl=(0.60, 0.08, 0.26, 40, -60), fr=(0.58, 0.20, 0.03, 46, -60)),
+        K(2.08, p=(0.24, 0.02, -0.262), pr=(10, -80, 0), ch=(4, 2, 0), he=(0, 10, 0)),
+        K(2.24, True, p=(0.24, 0.02, -0.28), pr=(10, -85, 0), ch=(12, 0, 0), he=(12, 5, 0), lp=(-0.02, -0.44, 0.13), la=tool((-0.3, -0.95, -0.1)), fl=(0.60, 0.06, 0.20, 40, -60)),
+        K(2.50, ch=(12, 0, 0), he=(12, 5, 0), lp=(-0.02, -0.44, 0.12)),
+    ], back=False, ground=True, tremble=[(0.02, 0.60, 2.4), (1.20, 1.60, 2.0)])
+
+
+# ---------------- The Compactor: scrap launcher right, car door left ----------------
+
+C_AIM = on(REST, p=(0, 0.02, -0.09), pr=(4, 0, 0), sp=(7, 0, -2), ch=(5, 0, -4), ne=(-4, 0, 2), he=(-6, 0, 4),
+           fl=(0.20, -0.13, 0, 0, 14), fr=(-0.23, 0.13, 0, 0, -30),
+           rp=(-0.42, -0.30, 0.76), ra=tool((0.05, -1, 0)), re=(-0.8, 0.4, -0.4),
+           lp=(0.36, -0.41, 0.74), la=plate(4, 0, 8), le=(0.9, 0.2, -0.5))
+C_IDLE = on(C_AIM, p=(0.01, 0.02, -0.05), pr=(0, 2, 0), sp=(5, 0, 2), ch=(4, 0, 0), he=(-2, 0, -2), fl=(0.19, -0.05, 0, 0, 20), fr=(-0.19, 0.06, 0, 0, -22),
+            rp=(-0.43, -0.14, 0.54), ra=tool((-0.15, -0.80, -0.55)), re=(-0.8, 0.6, -0.2), lp=(0.47, -0.33, 0.70), la=plate(-3, 0, 34))
+C_RUN = on(C_AIM, p=(0, -0.02, -0.10), pr=(12, 0, 0), sp=(18, 0, -10), ch=(14, 0, -16), ne=(-12, 0, 8), he=(-20, 0, 18),
+           rp=(-0.50, -0.06, 0.62), ra=tool((-0.25, -0.9, -0.25)), lp=(0.20, -0.52, 0.76), la=plate(12, 0, -6), le=(0.9, 0.0, 0.1))
+
+
+def compactor():
+    def breathe(v, w, k=1.0):
+        b, s = math.sin(w + 0.3 * math.sin(w)), math.sin(w + 0.9)
+        inc(v, "p", 0.030 * s * k, 0, 0.011 * b)
+        inc(v, "sp", 2.0 * b, 2.5 * s * k, 0)
+        inc(v, "ch", -5.0 * b, 0.6 * s, 0)
+        inc(v, "he", 1.8 * b, 0, 5 * k * math.sin(w - 0.8))
+        inc(v, "rp", 0.008 * s, 0, 0.012 * b)
+        inc(v, "lp", 0.004 * s, 0.004 * b, 0.007 + 0.007 * b)
+        inc(v, "rs", 0, 0, 0.016 * b)
+    loop("Compactor_Idle", 4.2, C_IDLE, breathe)
+
+    def guard(v, w):
+        # peers past the door, the door comes up a little with every breath
+        breathe(v, w, 0.5)
+        inc(v, "he", 0, 0, -3)
+        inc(v, "lp", 0, 0, 0.010 * math.sin(w))
+    loop("Compactor_Aim", 2.4, C_AIM, guard)
+
+    walk("Compactor_Walk", on(C_AIM, lp=(0.36, -0.41, 0.775), rp=(-0.42, -0.24, 0.72), sp=(9, 0, 0), ch=(6, 0, 0)),
+         dict(fa=0.205, fb=-0.295, duty=0.54, lift=0.080, drop=0.085, bob=0.022, low=0.07, strike=-8.0, off=34.0,
+              sway=0.055, roll=9.0, hips=9.0, chest=7.0, wide=0.185, toes=16, swing=dict(rp=0.04, lp=0.012)))
+
+    # scrapes the ground like a bull, goes down behind the door, shoulder first
+    move("Compactor_Warn", 0.9, C_AIM, [
+        K(0.14, p=(0, 0.04, -0.07), sp=(-4, 0, -4), ch=(-6, 0, -8), he=(-10, 0, 10), fr=(-0.21, -0.02, 0.12, -10, -16), lp=(0.32, -0.42, 0.84), la=plate(-4, 0, 2), rp=(-0.52, -0.16, 0.70)),
+        K(0.24, True, fr=(-0.21, -0.08, 0, 0, -14)),
+        K(0.38, p=(0, 0.02, -0.12), pr=(8, 0, 0), sp=(12, 0, -8), ch=(10, 0, -12), he=(-14, 0, 14), fr=(-0.21, 0.30, 0.01, 34, -16), lp=(0.26, -0.45, 0.78), la=plate(8, 0, -3)),
+        K(0.50, fr=(-0.21, 0.02, 0.10, 4, -16), p=(0, 0.04, -0.11)),
+        K(0.57, True, fr=(-0.21, -0.05, 0, 0, -14)),
+        K(0.72, p=(0, 0.07, -0.16), pr=(14, 0, 0), sp=(20, 0, -10), ch=(16, 0, -18), ne=(-12, 0, 8), he=(-20, 0, 20), fr=(-0.21, 0.31, 0.01, 36, -16), lp=(0.21, -0.45, 0.77), la=plate(12, 0, -6), rp=(-0.54, -0.02, 0.60),
+          ra=tool((-0.25, -0.9, -0.25))),
+        K(0.90, p=(0, 0.09, -0.18), pr=(15, 0, 0), sp=(23, 0, -11), ch=(18, 0, -19), he=(-24, 0, 21), fr=(-0.21, 0.31, 0.01, 40, -16), lp=(0.21, -0.43, 0.78), la=plate(14, 0, -6), rp=(-0.54, 0.02, 0.58)),
+    ], back=False, contact=0.9, tremble=[(0.70, 0.95, 1.0)])
+
+    walk("Compactor_Run", C_RUN, dict(fa=0.235, fb=-0.345, duty=0.235, lift=0.125, drop=0.095, bob=0.034, low=0.13, strike=-6.0, off=48.0,
+                                      sway=0.018, roll=5.0, hips=9.0, chest=5.0, wide=0.150, toes=6, swing=dict(rp=0.10, lp=0.014)), frames=36)
+
+    # against the wall: thrown back, the door swings aside, sees stars, shakes it off
+    dizzy = []
+    for i in range(5):
+        a = i * math.pi * 0.62
+        c, s = math.cos(a), math.sin(a)
+        dizzy.append(K(0.62 + i * 0.30, p=(0.055 * c, 0.09 + 0.03 * s, -0.12), pr=(2 * s, 6 * c, 0), sp=(8 + 6 * s, 9 * c, 0), ch=(8 + 5 * s, 8 * c, 4 * s), he=(12 + 10 * s, 16 * c, 8 * s),
+                       rp=(-0.45 + 0.03 * c, -0.08, 0.50), lp=(0.58 + 0.012 * c, 0.03, 0.765)))
+    side = plate(-4, 9, 118)
+    move("Compactor_Stun", 2.5, C_AIM, [
+        K(0.06, p=(0, 0.05, -0.15), pr=(8, 0, 0), sp=(12, 0, -6), ch=(9, 0, -8), he=(-4, 0, 0), lp=(0.26, -0.38, 0.75), la=plate(4, 0, 0), rp=(-0.50, -0.20, 0.70)),
+        K(0.22, p=(0, 0.13, -0.07), pr=(-8, 0, 0), sp=(-14, 4, 4), ch=(-16, 4, 6), he=(-20, 0, 0), lp=(0.52, -0.30, 0.86), la=plate(-14, 0, 40), rp=(-0.62, -0.12, 0.90), ra=tool((-0.8, -0.6, 0.1)), fr=(-0.23, 0.24, 0.06, 12, -30)),
+        K(0.38, p=(0.02, 0.12, -0.13), sp=(-4, 0, 0), ch=(-4, 0, 0), he=(-4, 0, 0), lp=(0.60, -0.02, 0.86), la=side, rp=(-0.52, -0.08, 0.62), ra=tool((-0.3, -0.75, -0.6)), fr=(-0.23, 0.28, 0, 10, -30), fl=(0.21, -0.08, 0.05, 6, 16)),
+        K(0.48, True, lp=(0.58, 0.03, 0.765), fl=(0.21, -0.04, 0, 0, 16)),
+    ] + dizzy + [
+        K(1.96, p=(0, 0.08, -0.14), sp=(16, 0, 0), ch=(14, 0, 0), he=(16, 0, 0), fr=(-0.23, 0.28, 0, 10, -30), fl=(0.21, -0.04, 0, 0, 16), lp=(0.58, 0.03, 0.765), la=side, ra=tool((-0.3, -0.75, -0.6))),
+        K(2.04, he=(10, 0, -26)), K(2.13, he=(6, 0, 26), sp=(6, 0, 0), ch=(4, 0, 0)), K(2.22, he=(0, 0, -20)),
+        K(2.32, lp=(0.48, -0.36, 0.82), la=plate(0, 0, 34), fr=(-0.23, 0.20, 0.03, 12, -30), rp=(-0.44, -0.24, 0.72)),
+        K(2.42, True, lp=(0.36, -0.41, 0.735), la=plate(4, 0, 8), p=(0, 0.02, -0.12), fr=(-0.23, 0.13, 0, 0, -30), he=(-6, 0, 4)),
+    ], contact=0.06)
+
+    # stretches the launcher out, digs the heels in and hauls at the invisible rope for two seconds
+    haul = []
+    for i in range(3):
+        t = 0.98 + i * 0.62
+        haul += [K(t, p=(0, 0.10, -0.13), pr=(-6, 0, 0), sp=(-7, 0, 4), ch=(-7, 0, 10), he=(4, 0, -14), rp=(-0.27, -0.50, 0.90), ra=tool((0.0, -1, 0.03))),
+                 K(t + 0.34, p=(0, 0.16, -0.18), pr=(-10, 0, -4), sp=(-14, 0, -4), ch=(-14, 0, -8), he=(12, 0, 6), rp=(-0.36, -0.34, 0.80), ra=tool((0.05, -1, 0.10)))]
+    move("Compactor_Magnet", 3.2, C_AIM, [
+        K(0.20, p=(0, 0.03, -0.12), sp=(8, 0, -10), ch=(6, 0, -14), he=(-8, 0, 18), rp=(-0.52, -0.04, 0.74), lp=(0.52, -0.32, 0.76), la=plate(0, 0, 36)),
+        K(0.42, p=(0, -0.03, -0.09), pr=(4, 0, 0), sp=(7, 0, 6), ch=(6, 0, 14), he=(-12, 0, -16), rp=(-0.24, -0.53, 0.92), ra=tool((0.0, -1, 0.02)), lp=(0.58, -0.18, 0.76), la=plate(0, 0, 72), fl=(0.21, -0.24, 0.06, -12, 14)),
+        K(0.60, True, fl=(0.21, -0.27, 0, 0, 14), fr=(-0.23, 0.15, 0, 0, -34)),
+        K(0.80, p=(0, 0.05, -0.11), pr=(-3, 0, 0), sp=(0, 0, 6), ch=(0, 0, 14), he=(-4, 0, -16)),
+    ] + haul + [
+        K(2.80, p=(0, 0.13, -0.15), fl=(0.21, -0.27, 0, 0, 14), fr=(-0.23, 0.15, 0, 0, -34), lp=(0.58, -0.18, 0.76), la=plate(0, 0, 72), rp=(-0.40, -0.26, 0.80)),
+        K(3.00, fl=(0.20, -0.20, 0.04, 6, 14)),
+    ], contact=0.8, tremble=[(0.78, 2.80, 0.9)])
+
+    # "Drop it!": hoists the door like a flag for the crane, and rams it into the ground when the cube lands
+    move("Compactor_Crane", 1.8, C_AIM, [
+        K(0.16, p=(0, 0.02, -0.13), sp=(12, 0, 0), ch=(10, 0, 0), he=(-6, 0, 0), lp=(0.36, -0.40, 0.72)),
+        K(0.44, p=(0, 0.05, -0.03), pr=(-4, 0, 0), sp=(-8, -3, -4), ch=(-10, -3, -6), he=(-4, 0, 8), lp=(0.40, -0.36, 1.16), la=plate(-10, 6, 10), ls=(0, 0, 0.06), le=(0.9, 0.2, 0.0)),
+        K(0.72, lp=(0.42, -0.36, 1.20), la=plate(-6, -8, 12), ch=(-10, 3, -6)),
+        K(0.96, lp=(0.40, -0.35, 1.19), la=plate(-8, 8, 10), ch=(-11, -3, -6)),
+        K(1.18, p=(0, 0.06, -0.02), sp=(-11, -2, -4), ch=(-13, -2, -6), lp=(0.40, -0.32, 1.23), la=plate(-14, 0, 10)),
+        K(1.30, True, p=(0, -0.02, -0.17), pr=(6, 0, 0), sp=(14, 0, 0), ch=(12, 0, 0), he=(-16, 0, 2), lp=(0.36, -0.45, 0.70), la=plate(4, 0, 6), ls=(0, 0, 0)),
+        K(1.38, p=(0, -0.02, -0.185), sp=(17, 0, 0), ch=(14, 0, 0)),
+        K(1.54, p=(0, 0, -0.14), sp=(11, 0, 0), ch=(9, 0, -2), lp=(0.36, -0.44, 0.71)),
+    ], contact=1.3)
+
+    roar("Compactor_Roar", 1.3, C_AIM,
+         low=dict(lp=(0.30, -0.44, 0.72), la=plate(8, 0, 0), rp=(-0.36, -0.34, 0.66)),
+         wide=dict(lp=(0.64, -0.14, 0.92), la=plate(-10, 0, 78), rp=(-0.64, -0.14, 0.88), ra=tool((-0.80, -0.60, 0.04))))
+
+    # 50 %: rams the door into the ground three times, then tears both arms apart
+    beat = []
+    for t in (0.30, 0.58, 0.86):
+        beat += [K(t - 0.13, lp=(0.38, -0.40, 0.93), la=plate(-8, 0, 12), ls=(0, 0, 0.04), ch=(-8, 0, -6), sp=(-5, 0, -2), p=(0, 0.04, -0.04), he=(-4, 0, 6), rp=(-0.48, -0.22, 0.84)),
+                 K(t, True, lp=(0.36, -0.44, 0.71), la=plate(4, 0, 8), ls=(0, 0, 0), ch=(11, 0, 0), sp=(12, 0, 0), p=(0, -0.01, -0.16), he=(-14, 0, 4), rp=(-0.46, -0.24, 0.70)),
+                 K(t + 0.05, ch=(13, 0, 0), p=(0, -0.01, -0.17))]
+    move("Compactor_Rage", 1.7, C_AIM, beat + [
+        K(1.12, True, p=(0, 0.04, -0.01), pr=(-5, 0, 0), sp=(-14, 0, 0), ch=(-17, 0, 0), he=(-16, 0, 0), lp=(0.64, -0.14, 0.94), la=plate(-12, 0, 80), rp=(-0.65, -0.12, 0.90), ra=tool((-0.86, -0.5, 0.05))),
+        K(1.42, p=(0, 0.04, -0.02), sp=(-15, 0, 0), ch=(-18, 0, 0), he=(-18, 0, 0), lp=(0.64, -0.14, 0.92), la=plate(-10, 0, 80), rp=(-0.65, -0.12, 0.88)),
+    ], contact=0.30, tremble=[(1.10, 1.46, 1.5)])
+
+    # the scrap cannon kicks like a mule
+    move("Compactor_Shot", 0.7, C_AIM, [
+        K(0.06, p=(0, 0.10, -0.08), pr=(-4, 0, -8), sp=(-6, -3, -8), ch=(-10, -4, -16), he=(4, 0, 18), rp=(-0.48, -0.10, 0.84), ra=tool((0.04, -1, 0.36)), lp=(0.36, -0.36, 0.76), la=plate(-6, 0, 8),
+          fr=(-0.23, 0.13, 0, 0, -30)),
+        K(0.18, p=(0, 0.10, -0.13), sp=(4, -1, -4), ch=(0, -1, -8), he=(-2, 0, 10), rp=(-0.46, -0.16, 0.80), ra=tool((0.04, -1, 0.16)), fr=(-0.23, 0.22, 0.03, 14, -30)),
+        K(0.30, True, fr=(-0.23, 0.23, 0, 4, -30)),
+        K(0.44, p=(0, 0.05, -0.10), sp=(9, 0, 0), ch=(7, 0, -2), rp=(-0.42, -0.31, 0.75), ra=tool((0.05, -1, -0.03)), lp=(0.36, -0.42, 0.735), la=plate(6, 0, 8), fr=(-0.23, 0.20, 0.03, 10, -30)),
+    ], contact=0.0)
+
+    hit("Compactor_Hit", C_AIM, dict(lp=(0.44, -0.34, 0.80), la=plate(-10, 0, 20), rp=(-0.52, -0.18, 0.80), ra=tool((-0.35, -0.95, 0.12))))
+
+    # holds on to the door, it tips over, and he goes down on top of it
+    move("Compactor_Death", 2.5, C_AIM, [
+        K(0.12, p=(0, 0.10, -0.06), sp=(-14, 0, 4), ch=(-16, 3, 6), he=(-18, 0, 0), lp=(0.44, -0.32, 0.80), la=plate(-10, 0, 16), rp=(-0.60, -0.14, 0.86), ra=tool((-0.7, -0.6, 0.3))),
+        K(0.40, p=(-0.04, 0.10, -0.13), pr=(2, -6, 0), sp=(8, -8, 0), ch=(8, -6, 0), he=(10, 0, 0), lp=(0.40, -0.38, 0.72), la=plate(4, 0, 6), rp=(-0.48, -0.08, 0.54), ra=tool((-0.3, -0.6, -0.75)), fr=(-0.25, 0.22, 0, 10, -28), fl=(0.20, -0.10, 0.04, 6, 14)),
+        K(0.70, p=(0.04, 0.09, -0.14), pr=(2, 6, 0), sp=(8, 8, 0), ch=(8, 6, 0), he=(8, 0, 0), lp=(0.36, -0.42, 0.71), fl=(0.21, -0.03, 0, 0, 14)),
+        K(1.00, True, p=(0, 0.08, -0.205), pr=(2, 0, 0), sp=(12, 0, 0), ch=(12, 0, 0), he=(18, 0, 0), fl=(0.18, 0.28, 0.02, 72, 6), fr=(-0.21, 0.30, 0.02, 72, -8),
+          lp=(0.32, -0.40, 0.70), la=plate(5, 0, 0), rp=(-0.48, -0.10, 0.38), ra=tool((-0.35, -0.9, -0.2))),
+        K(1.36, p=(0, 0.10, -0.195), sp=(6, 0, 0), ch=(6, 0, 0), he=(8, 0, 0), lp=(0.28, -0.42, 0.71), la=plate(8, 0, 0), fl=(0.18, 0.29, 0.02, 74, 6), fr=(-0.21, 0.31, 0.02, 74, -8), rp=(-0.50, -0.10, 0.38)),
+        K(1.66, p=(0, 0.14, -0.20), pr=(28, 0, 0), sp=(12, 0, 0), ch=(10, 0, 0), he=(2, 0, 4), lp=(0.18, -0.52, 0.56), la=plate(42, 0, 0), rp=(-0.54, -0.22, 0.30), fl=(0.18, 0.34, 0.03, 84, 6), fr=(-0.21, 0.36, 0.03, 84, -8)),
+        K(1.88, True, p=(0, 0.24, -0.20), pr=(80, 0, 0), sp=(3, 0, 0), ch=(4, 0, 0), ne=(-10, 0, 10), he=(-16, 4, 26), lp=(0.12, -0.56, 0.215), la=plate(86, 0, 0), le=(0.9, 0.3, 0.4),
+          rp=(-0.60, -0.32, 0.11), ra=tool((-0.5, -0.86, 0)), re=(-0.8, 0.5, 0.5), fl=(0.19, 0.66, 0.05, 102, 10), fr=(-0.22, 0.62, 0.05, 102, -14)),
+        K(2.00, p=(0, 0.24, -0.175), pr=(77, 0, 0), sp=(-3, 0, 0), he=(-8, 4, 28)),
+        K(2.16, True, p=(0, 0.24, -0.20), pr=(81, 0, 0), sp=(3, 0, 0), he=(-18, 4, 30)),
+        K(2.50, p=(0, 0.24, -0.20), sp=(3, 0, 0), he=(-18, 4, 30)),
+    ], back=False, ground=True)
+
+
+foreman()
+dynamo()
+compactor()
+
+
+def key_all(rig, only=None):
+    """Keys every clip as an action (or the named ones). Returns their names."""
+    ca.OVERREACH.clear()
+    done = []
+    for name, (seconds, pose) in CLIPS.items():
+        if only and name not in only:
+            continue
+        act = ca.new_action(rig, name)
+        rig.last = {}
+        for i in range(round(seconds * ca.FPS) + 1):
+            pose(rig, i / ca.FPS)
+            rig.apply()
+            rig.key(i)
+        done.append(act.name)
+    print("cycles (m):", {k: round(v, 4) for k, v in CYCLES.items()})
+    print("overreach (m):", {k: round(v, 3) for k, v in ca.OVERREACH.items() if v > 0.02})
+    return done

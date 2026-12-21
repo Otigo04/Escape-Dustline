@@ -78,7 +78,9 @@ namespace Dustline.Characters
         // all visible parts as one skinned mesh (CharacterBake), rebuilt when the look changes
         SkinnedMeshRenderer baked;
         GameObject weaponInstance;
-        Quaternion handHoldBind;
+        Quaternion handHoldBind, handLBind;
+        // clips of its own over all of this (bosses), null for everybody else
+        CharacterMoves moves;
 
         // How a switched part hangs on its bone in the bind pose, with the character's axes seen from there.
         struct PartRest
@@ -127,6 +129,12 @@ namespace Dustline.Characters
         float searchWeight, searchTime;
 
         public Transform HandHold => handHold;
+        public Transform HandL { get; private set; }
+
+        // how fast it really moves (m/s, smoothed), and whether the feet go backwards or catch up with a turn on the spot (0 to 1)
+        public float Speed => speed;
+        public bool Backwards => feet.Backwards;
+        public float StepWeight => stepWeight;
 
         // The hat instead of the helmet (the wardrobe, while hats and hair are picked). Takes effect with the next Apply().
         public bool HideHelmet { get; set; }
@@ -176,6 +184,8 @@ namespace Dustline.Characters
             handHold = Find("HandHold");
             // the weapon is aligned to the hand in the bind pose (arm hanging down), the animation then raises it
             handHoldBind = Quaternion.Inverse(transform.rotation) * handHold.rotation;
+            HandL = Find("HandL");
+            handLBind = Quaternion.Inverse(transform.rotation) * HandL.rotation;
             lastPosition = transform.position;
             lastYaw = transform.eulerAngles.y;
 
@@ -306,8 +316,35 @@ namespace Dustline.Characters
             reloadLength[index] = Mathf.Max(clip.length, 0.01f);
         }
 
-        // Everything from the spine up.
-        AvatarMask UpperBody(Transform root)
+        // The model file stands with slightly bent arms. This is how its hands are turned against arms that hang straight
+        // down, the pose the boss clips count from (STAND in tools/blender/render_boss_anim.py, in Unity's axes).
+        static readonly Quaternion BentR = new Quaternion(-0.08752f, -0.00476f, 0.04576f, 0.9951f);
+        static readonly Quaternion BentL = new Quaternion(-0.08754f, 0.00438f, -0.0415f, 0.99529f);
+
+        // Lays clips of its own over the ordinary ones (bosses). The weapon in the hand is lined up with them: call it after
+        // SetWeapon. Null if the animation is missing.
+        public CharacterMoves AddMoves(CharacterClipSet set, IReadOnlyList<string> names)
+        {
+            if (!graphReady || set == null)
+                return null;
+            moves = new CharacterMoves(graph, layers, 2, UpperBody(character, false), UpperBody(character), set, names);
+            if (weaponInstance != null)
+                weaponInstance.transform.localRotation = Quaternion.Inverse(handHoldBind) * BentR * handHoldBind * weaponInstance.transform.localRotation;
+            return moves;
+        }
+
+        // Puts something into the left hand for good. at and turn: where its origin goes and how it is turned while the arm
+        // hangs straight down, from the wrist, in metres of the model.
+        public void HoldLeft(Transform held, Vector3 at, Quaternion turn)
+        {
+            held.SetParent(HandL, true);
+            Quaternion hanging = Quaternion.Inverse(handLBind) * BentL;
+            held.localRotation = hanging * turn;
+            held.localPosition = hanging * at * (transform.lossyScale.x / HandL.lossyScale.x);
+        }
+
+        // Everything from the spine up, or everything else.
+        AvatarMask UpperBody(Transform root, bool upper = true)
         {
             Transform[] all = root.GetComponentsInChildren<Transform>(true);
             var mask = new AvatarMask { name = "Upper body", transformCount = all.Length };
@@ -317,7 +354,7 @@ namespace Dustline.Characters
                 for (Transform t = all[i].parent; all[i] != root && t != null && t != root; t = t.parent)
                     path = t.name + "/" + path;
                 mask.SetTransformPath(i, path);
-                mask.SetTransformActive(i, all[i] == spine || all[i].IsChildOf(spine));
+                mask.SetTransformActive(i, all[i].IsChildOf(spine) == upper);
             }
 
             return mask;
@@ -704,13 +741,15 @@ namespace Dustline.Characters
                 armsShifted = false;
             }
 
+            moves?.Write(dt);
             graph.Evaluate(0f);
 
             recoil.Step(dt);
             flinch.Step(dt);
             turnLean = Mathf.Lerp(turnLean, Mathf.Clamp(yawRate * 0.03f, -7f, 7f), 1f - Mathf.Exp(-dt * 8f));
             if (!dead)
-                AddMotion(rest, Mathf.Lerp(WalkLean, RunLean, run) * moving, reload, aim, both);
+                AddMotion(rest, moves != null ? 0f : Mathf.Lerp(WalkLean, RunLean, run) * moving, reload, aim, both);
+            moves?.AfterPose?.Invoke(dt);
 
             AnimateBlink(dt);
             AnimateSecondary(dt, gaitPhase, moving);
@@ -794,8 +833,10 @@ namespace Dustline.Characters
 
             if (flinch.Value > 0.001f)
             {
-                chest.rotation = Quaternion.AngleAxis(-13f * flinch.Value, right) * chest.rotation;
-                head.rotation = Quaternion.AngleAxis(-6f * flinch.Value, right) * head.rotation;
+                // a boss hardly notices a single bullet, and his windup stays readable under fire
+                float jolt = moves != null ? 0.3f : 1f;
+                chest.rotation = Quaternion.AngleAxis(-13f * jolt * flinch.Value, right) * chest.rotation;
+                head.rotation = Quaternion.AngleAxis(-6f * jolt * flinch.Value, right) * head.rotation;
             }
 
             if (recoil.Value > 0.001f)

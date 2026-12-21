@@ -658,6 +658,22 @@ def Acc_SawBlade():
     return r
 
 
+def Acc_SledgeHammer():
+    """The Foreman's hammer, held in the left hand (BossAnimator): grip in the origin, shaft along +z."""
+    r = lp.empty("Acc_SledgeHammer")
+    pipe("Shaft", [(0, 0, -0.17), (0, 0, 0.68)], 0.028, m('leather'), r, 6)
+    cyl("Pommel", 0.04, 0.05, (0, 0, -0.18), m('steel_d'), r, 6, rot=FWD)
+    for z in (-0.06, 0.0, 0.06):
+        cyl("Wrap", 0.036, 0.035, (0, 0, z), m('rubber'), r, 6, rot=FWD)
+    cyl("Collar", 0.05, 0.07, (0, 0, 0.56), m('steel_d'), r, 6, rot=FWD)
+    box("Head", (0.19, 0.34, 0.19), (0, 0, 0.68), m('steel_d'), r, 0.02)
+    for sy in (-1, 1):
+        box("Face", (0.225, 0.06, 0.225), (0, sy * 0.185, 0.68), m('steel_l'), r, 0.02)
+        box("Band", (0.205, 0.035, 0.205), (0, sy * 0.10, 0.68), m('yellow'), r, 0)
+    box("Glow", (0.10, 0.09, 0.205), (0, 0, 0.68), m('ember'), r, 0)
+    return r
+
+
 # ---------------------------------------------------------------- own models
 
 def Drone_Spotter():
@@ -749,9 +765,10 @@ ACC = {
     Acc_SteelDoor: ("HandL", (-0.36, 0.04, 0.2), (0.9, 1.4, 0.12)), Acc_CarDoor: ("HandL", (-0.36, 0.04, 0.24), (1.3, 1.5, 0.2)),
     Acc_TirePlates: ("Chest", (0, 0.75, 0), (0.9, 0.4, 0.62)), Acc_RivetShoulders: ("Chest", (0, 0.77, 0), (0.95, 0.4, 0.62)),
     Acc_Megaphone: ("HandR", (0.34, 0.49, 0.04), (0.2, 0.3, 0.4)), Acc_SawBlade: ("HandR", (0.34, 0.49, 0.04), (0.08, 0.5, 0.7)),
+    Acc_SledgeHammer: ("HandL", (-0.34, 0.49, 0.04), None),
 }
 MODELS = {Drone_Spotter: (1.0, 0.5, 1.0), Turret_Small: (0.8, 1.1, 0.8), Tesla_Coil: (0.5, 1.2, 0.5)}
-IN_HAND = (Acc_Megaphone, Acc_SawBlade)
+IN_HAND = (Acc_Megaphone, Acc_SawBlade, Acc_SledgeHammer)
 # painted icons that exist already and stay
 KEEP_ICONS = ("nail_gun", "dust_torch")
 

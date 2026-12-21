@@ -21,7 +21,10 @@ namespace Dustline.Enemies
         float nextAttack;
         float nextLook;
         Health player;
+        BossAnimator animator;
+        bool landed;
 
+        public abstract BossKind Kind { get; }
         public int Phase => gate.Phase;
         public Vector3 Home => home;
         // on the way home, the player is out of the arena
@@ -36,6 +39,27 @@ namespace Dustline.Enemies
             homeSet = true;
         }
 
+        protected override void Awake()
+        {
+            base.Awake();
+            animator = GetComponent<BossAnimator>();
+        }
+
+        // Plays a move, age seconds into it. Only for the eye: without a BossAnimator the fight is the same.
+        protected void Show(BossMove move, float age = 0f)
+        {
+            if (animator != null)
+                animator.Play(move, age);
+        }
+
+        protected bool Shows(BossMove move) => animator != null && animator.Current == move;
+
+        // Throws a worn piece off. False: nobody does it, the caller has to hide it.
+        protected bool ThrowOff(string part) => animator != null && animator.ThrowOff(part);
+
+        // The current of something in the arena carries this boss right now.
+        public virtual bool Carried => false;
+
         protected virtual void Start()
         {
             if (!homeSet)
@@ -46,7 +70,10 @@ namespace Dustline.Enemies
         protected sealed override bool Act(Health target, float distance, bool clearShot, float dt)
         {
             while (gate.Advance(Body.Fraction, PhaseAt))
+            {
                 PhaseStarted(gate.Phase);
+                Show(BossMove.Rage);
+            }
 
             if (Leashed)
             {
@@ -86,10 +113,20 @@ namespace Dustline.Enemies
         protected void AttackEnds()
         {
             nextAttack = Time.time + Breather;
+            // the blow has landed: its follow-through belongs to it
+            landed = true;
             Break();
+            landed = false;
+            if (animator != null)
+                animator.Finish();
         }
 
-        protected override void Interrupt() => nextAttack = Mathf.Max(nextAttack, Time.time + Breather);
+        protected override void Interrupt()
+        {
+            nextAttack = Mathf.Max(nextAttack, Time.time + Breather);
+            if (!landed && animator != null)
+                animator.Interrupt();
+        }
 
         protected override void Update()
         {

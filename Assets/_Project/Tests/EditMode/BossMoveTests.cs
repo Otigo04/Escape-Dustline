@@ -1,0 +1,144 @@
+using System.Collections.Generic;
+using Dustline.Characters;
+using Dustline.Enemies;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Dustline.Tests
+{
+    // The animation of the bosses only follows the fight: a blow has to be seen in the frame it hurts, and nothing may be
+    // left standing when an attack is broken off.
+    public class BossMoveTests
+    {
+        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor };
+
+        static BossMoveInfo Info(BossKind boss, BossMove move)
+        {
+            Assert.IsTrue(BossMoves.TryGet(boss, move, out BossMoveInfo info), $"{boss} has no {move}");
+            return info;
+        }
+
+        [Test]
+        public void Contact_IsTheMomentOfTheDamage()
+        {
+            Assert.AreEqual(ForemanBoss.SlamWarn, Info(BossKind.Foreman, BossMove.Slam).Contact);
+            Assert.AreEqual(ForemanBoss.TapCall, Info(BossKind.Foreman, BossMove.Tap).Contact);
+            Assert.AreEqual(ForemanBoss.ShiftWarn, Info(BossKind.Foreman, BossMove.Shift).Contact);
+            Assert.AreEqual(DynamoBoss.ArcWarn, Info(BossKind.Dynamo, BossMove.Arc).Contact);
+            Assert.AreEqual(DynamoBoss.BurstWarn, Info(BossKind.Dynamo, BossMove.Burst).Contact);
+            Assert.AreEqual(CompactorBoss.ChargeWarn, Info(BossKind.Compactor, BossMove.Warn).Contact);
+            Assert.AreEqual(CompactorBoss.MagnetWarn, Info(BossKind.Compactor, BossMove.Magnet).Contact);
+            Assert.AreEqual(CompactorBoss.CubeWarn, Info(BossKind.Compactor, BossMove.Crane).Contact);
+            Assert.AreEqual(BossMath.StunSeconds, Info(BossKind.Compactor, BossMove.Stun).Length);
+            Assert.GreaterOrEqual(Info(BossKind.Compactor, BossMove.Magnet).Length, CompactorBoss.MagnetWarn + CompactorBoss.MagnetSeconds);
+        }
+
+        static IEnumerable<string> Clips()
+        {
+            foreach (BossKind boss in Bosses)
+                for (int i = 0; i < BossMoves.Count; i++)
+                    if (BossMoves.Clip(boss, (BossMove)i) != null)
+                        yield return boss + "/" + (BossMove)i;
+        }
+
+        [TestCaseSource(nameof(Clips))]
+        public void ClipSet_HasTheClip(string name)
+        {
+            string[] part = name.Split('/');
+            var boss = (BossKind)System.Enum.Parse(typeof(BossKind), part[0]);
+            var move = (BossMove)System.Enum.Parse(typeof(BossMove), part[1]);
+            var set = Resources.Load<CharacterClipSet>("BossClips");
+            Assert.IsNotNull(set, "Resources/BossClips is missing: run Dustline > Build Boss Clips.");
+            AnimationClip clip = set.Get(BossMoves.Clip(boss, move));
+            Assert.IsTrue(clip != null, $"Clip '{BossMoves.Clip(boss, move)}' is missing: run Dustline > Build Boss Clips.");
+            if (BossMoves.TryGet(boss, move, out BossMoveInfo info))
+                Assert.AreEqual(info.Length, clip.length, 0.02f, "the clip and the table have different lengths");
+        }
+
+        [Test]
+        public void Interrupt_EndsEveryAttack_AndFadesOut([ValueSource(nameof(Bosses))] BossKind boss)
+        {
+            for (int i = 0; i < BossMoves.Count; i++)
+            {
+                var move = (BossMove)i;
+                if (!BossMoves.TryGet(boss, move, out BossMoveInfo info) || !info.Attack)
+                    continue;
+                var player = new MovePlayer(boss);
+                Assert.IsTrue(player.Play(move, 10f));
+                float now = Run(player, 10f, 0.3f);
+                Assert.AreEqual(1f, player.Weight(move), $"{move} is not fully in after 0.3 s");
+                player.Interrupt();
+                Assert.AreEqual(BossMove.None, player.Current);
+                Run(player, now, 0.3f);
+                Assert.AreEqual(0f, player.Weight(move), $"{move} hangs on after it was broken off");
+            }
+        }
+
+        [Test]
+        public void EveryMoveButDeath_EndsByItself([ValueSource(nameof(Bosses))] BossKind boss)
+        {
+            for (int i = 0; i < BossMoves.Count; i++)
+            {
+                var move = (BossMove)i;
+                if (!BossMoves.TryGet(boss, move, out BossMoveInfo info) || info.Loop)
+                    continue;
+                var player = new MovePlayer(boss);
+                player.Play(move, 0f);
+                Run(player, 0f, info.Length + 0.3f);
+                Assert.AreEqual(move == BossMove.Death ? 1f : 0f, player.Weight(move), move.ToString());
+            }
+        }
+
+        [Test]
+        public void FollowThrough_PlaysOn_WhenTheAttackIsOver()
+        {
+            var player = new MovePlayer(BossKind.Foreman);
+            player.Play(BossMove.Slam, 0f);
+            Run(player, 0f, ForemanBoss.SlamWarn);
+            player.Finish();
+            Assert.AreEqual(BossMove.Slam, player.Current);
+
+            // the charge has no end of its own
+            player = new MovePlayer(BossKind.Compactor);
+            player.Play(BossMove.Run, 0f);
+            player.Finish();
+            Assert.AreEqual(BossMove.None, player.Current);
+        }
+
+        [Test]
+        public void Stun_SurvivesABlast()
+        {
+            var player = new MovePlayer(BossKind.Compactor);
+            player.Play(BossMove.Run, 0f);
+            player.Play(BossMove.Stun, 1f);
+            player.Interrupt();
+            Assert.AreEqual(BossMove.Stun, player.Current);
+        }
+
+        [Test]
+        public void Ranks_AttacksBeforeShow_DeathBeforeAll()
+        {
+            var player = new MovePlayer(BossKind.Compactor);
+            Assert.IsTrue(player.Play(BossMove.Hit, 0f));
+            Assert.IsTrue(player.Play(BossMove.Shot, 0f));
+            Assert.IsTrue(player.Play(BossMove.Roar, 0f));
+            Assert.IsFalse(player.Play(BossMove.Shot, 0f), "a shot does not cut the roar");
+            Assert.IsTrue(player.Play(BossMove.Rage, 0f));
+            Assert.IsTrue(player.Play(BossMove.Warn, 0f));
+            Assert.IsFalse(player.Play(BossMove.Crane, 0f), "the crane call does not cut a charge");
+            Assert.IsTrue(player.Play(BossMove.Death, 0f));
+            Assert.IsFalse(player.Play(BossMove.Warn, 0f));
+            Assert.IsFalse(player.Play(BossMove.Slam, 0f), "not his move");
+        }
+
+        static float Run(MovePlayer player, float now, float seconds)
+        {
+            for (float end = now + seconds; now < end;)
+            {
+                now += 1f / 60f;
+                player.Tick(now, 1f / 60f);
+            }
+            return now;
+        }
+    }
+}

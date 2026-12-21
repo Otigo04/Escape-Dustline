@@ -1,0 +1,299 @@
+"""Builds, checks, draws and exports the boss moves of boss_anim.py.
+
+    blender -b --factory-startup --python tools/blender/render_boss_anim.py -- [export] [check] [sheets] [only=A,B] [out=folder] [side]
+
+export  Assets/_Project/Art/Models/BossClips.fbx (then in Unity: Dustline > Build Boss Clips)
+check   lowest points of body and gear, how high the gun points (bullets start at the muzzle), how far the body leaves its place
+sheets  one row per move, eight pictures from the camera of the game, with the gear of the boss: docs/devlog/industrial/boss-anim
+"""
+import math
+import os
+import sys
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+os.environ["DUSTLINE_ROOT"] = ROOT
+args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["check"]
+opts = dict(a.split("=", 1) for a in args if "=" in a)
+OUT = opts.get("out", os.path.join(ROOT, "docs", "devlog", "industrial", "boss-anim"))
+ONLY = opts["only"].split(",") if "only" in opts else None
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+ns = {"__file__": os.path.join(HERE, "char5.py"), "__name__": "char5"}
+sys.argv = sys.argv[:1]          # "export" is meant for this script, not for char5.py
+exec(compile(open(ns["__file__"], encoding="utf-8").read(), "char5.py", "exec"), ns)
+arm, lp, ca = ns["arm"], ns["lp"], ns["char_anim"]
+sys.path.insert(0, HERE)
+import boss_anim as ba
+
+MODELS = os.path.join(ROOT, "Assets", "_Project", "Art", "Models")
+SWITCHED = ("Hair_", "Hat_", "Backpack_", "Extra_", "Gear_")
+# as in IndustrialEnemyBuilder.Bosses: extras, colors, gun, gear on a bone, what the left hand holds, scale
+BOSSES = {
+    "Foreman": dict(wear=("Extra_Apron", "Extra_Beard"), top="#26282C", pants="#5B4632", skin="#C98F66", hair="#6A4A30", gun="rivet_cannon",
+                    gear=[("Acc_WeldMask", "Head", (0, 0, -0.093)), ("Acc_RivetShoulders", "Chest", (0, 0, -0.028))], left="Acc_SledgeHammer", scale=1.45),
+    "Dynamo": dict(wear=("Hair_Long", "Extra_Vest", "Extra_Glasses"), top="#3E5F8A", pants="#26282C", skin="#E8B48F", hair="#3A2A20", gun="storm_coil",
+                   gear=[("Acc_InsulatorHelm", "Head", (0, 0, 0.18)), ("Acc_CoilPack", "Chest", (0, 0.4, -0.298))], left=None, scale=1.3),
+    "Compactor": dict(wear=("Hair_Mohawk", "Extra_Tape", "Extra_Beard"), top="#9A3B32", pants="#26282C", skin="#8A5A3C", hair="#A03A20", gun="scrap_launcher",
+                      gear=[("Acc_TirePlates", "Chest", (0, 0, -0.048))], left="Acc_CarDoor", scale=1.5),
+}
+HEAD0 = {b.name: b.head_local.copy() for b in arm.data.bones}
+
+
+def group(o):
+    while o is not None:
+        if o.name.startswith(SWITCHED):
+            return o.name.split("__")[0]
+        o = o.parent
+    return None
+
+
+def bone_of(o):
+    while o is not None:
+        if o.parent_type == 'BONE':
+            return o.parent_bone
+        o = o.parent
+    return None
+
+
+# Character.fbx stands in the pose char5 left behind when it was written. Unity may drop a curve that never
+# leaves the pose of its own file, so BossClips.fbx has to stand in exactly the same one.
+bpy.context.scene.frame_set(bpy.context.scene.frame_current)
+STAND = {p.name: p.matrix_basis.copy() for p in arm.pose.bones}
+arm.animation_data_clear()
+for p in arm.pose.bones:
+    p.matrix_basis = Matrix()
+bpy.context.view_layer.update()
+PARTS = [(o.name, group(o), bone_of(o), o.data, o.matrix_world.copy()) for o in bpy.data.objects if o.type == 'MESH']
+HOLD = bpy.data.objects["HandHold"].matrix_world.copy()
+
+
+def imported(path):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    bpy.context.view_layer.update()
+    out = [(o.data, o.matrix_world.copy()) for o in new if o.type == 'MESH']
+    tip = next((o.matrix_world.translation.copy() for o in new if o.name.startswith("MuzzlePoint")), None)
+    for o in new:
+        bpy.data.objects.remove(o)
+    return out, tip
+
+
+def outfit(boss):
+    """All meshes of a boss in the rest pose: (kind, bone, mesh, matrix, color overrides)."""
+    b, out = BOSSES[boss], []
+    tint = {"Mat_" + k: lp.mat("Mat_" + boss + k, b[c], 0.9) for k, c in (("Top", "top"), ("Pants", "pants"), ("Skin", "skin"), ("Hair", "hair"))}
+    for name, g, bone, data, m in PARTS:
+        if g is None or g in b["wear"]:
+            out.append(("body", bone, data, m, tint))
+    held = Matrix.Rotation(math.radians(90), 4, 'X')
+    meshes, tip = imported(os.path.join(MODELS, "Items", b["gun"] + ".fbx"))
+    out += [("gun", "HandR", d, HOLD @ held @ m, {}) for d, m in meshes]
+    muzzle = HOLD @ held @ tip
+    enemies = os.path.join(MODELS, "Industrial", "Enemies")
+    for model, bone, at in b["gear"]:
+        out += [("worn", bone, d, Matrix.Translation(HEAD0[bone] + Vector(at)) @ m, {}) for d, m in imported(os.path.join(enemies, model + ".fbx"))[0]]
+    if b["left"]:
+        palm = HEAD0["HandL"] + ca.PALM["L"]
+        # the door hangs upright by its handle (BossAnimator.DoorGrip), the hammer points along the hand like a gun
+        place = Matrix.Translation(palm - Vector((0, 0.09, 0.68))) if b["left"] == "Acc_CarDoor" else Matrix.Translation(palm) @ held
+        out += [("left", "HandL", d, place @ m, {}) for d, m in imported(os.path.join(enemies, b["left"] + ".fbx"))[0]]
+    return out, muzzle
+
+
+OUTFITS = {k: outfit(k) for k in BOSSES}
+POINTS = {}
+for k, (parts, _) in OUTFITS.items():
+    for kind, bone, data, m, _ in parts:
+        co = np.empty(len(data.vertices) * 3)
+        data.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3) @ np.array(m.to_3x3()).T + np.array(m.translation) - np.array(HEAD0[bone])
+        POINTS.setdefault(k, {}).setdefault(kind, {}).setdefault(bone, []).append(co)
+    for kind in POINTS[k]:
+        POINTS[k][kind] = {b: np.vstack(v) for b, v in POINTS[k][kind].items()}
+
+
+def world(rig, boss, kind):
+    out = []
+    for bone, co in POINTS[boss].get(kind, {}).items():
+        q, p = rig.fk(bone)
+        out.append(co @ np.array(q.to_matrix()).T + np.array(p))
+    return np.vstack(out) if out else np.zeros((1, 3)) + 1
+
+
+current = [None]
+ba.FLOOR = lambda rig: min(world(rig, current[0], "body")[:, 2].min(), world(rig, current[0], "worn")[:, 2].min())
+rig = ca.Rig(arm)
+
+
+def check():
+    for name, (seconds, pose) in ba.CLIPS.items():
+        if ONLY and name not in ONLY:
+            continue
+        boss = current[0] = name.split("_")[0]
+        scale = BOSSES[boss]["scale"] * 1.1
+        low = {k: (9, 0) for k in ("body", "gun", "left")}
+        muzzle, out, clash = [], 0, []
+        for i in range(0, round(seconds * 60) + 1, 2):
+            t = i / 60
+            pose(rig, t)
+            for kind in low:
+                z = world(rig, boss, kind)[:, 2].min()
+                if z < low[kind][0]:
+                    low[kind] = (z, t)
+            q, p = rig.fk("HandR")
+            muzzle.append(((p + q @ (OUTFITS[boss][1] - HEAD0["HandR"])).z * scale, t))
+            hip = rig.fk("Pelvis")[1]
+            out = max(out, math.hypot(hip.x, hip.y) * scale)
+            hq, hp = rig.fk("Head")
+            cq, cp = rig.fk("Chest")
+            for kind in ("gun", "left"):
+                w = world(rig, boss, kind)
+                skull = np.array(hp + hq @ Vector((0, 0, 0.105)))
+                if np.linalg.norm(w - skull, axis=1).min() < 0.19:
+                    clash.append(f"{kind}/head {t:.2f}")
+                # trunk as a box around the chest bone
+                loc = (w - np.array(cp)) @ np.array(cq.to_matrix())
+                deep = (abs(loc[:, 0]) < 0.24) & (abs(loc[:, 1]) < 0.18) & (loc[:, 2] > -0.25) & (loc[:, 2] < 0.12)
+                if deep.any():
+                    clash.append(f"{kind}/chest {t:.2f}")
+        print(f"{name:20s} body {low['body'][0]:+.3f}@{low['body'][1]:.2f}  gun {low['gun'][0]:+.3f}@{low['gun'][1]:.2f}  left {low['left'][0]:+.3f}@{low['left'][1]:.2f}"
+              f"  muzzle {min(muzzle)[0]:.2f}..{max(muzzle)[0]:.2f}m@{max(muzzle)[1]:.2f}  hips off {out:.2f}m  {('CLASH ' + ', '.join(clash[:6]) + f' ({len(clash)})') if clash else ''}")
+
+
+def snapshot(boss, name, t, at, yaw):
+    current[0] = boss
+    ba.CLIPS[name][1](rig, t)
+    place = Matrix.Translation(Vector(at)) @ Matrix.Rotation(yaw, 4, 'Z')
+    made = []
+    for kind, bone, data, m, tint in OUTFITS[boss][0]:
+        q, p = rig.fk(bone)
+        o = bpy.data.objects.new("copy", data)
+        bpy.context.collection.objects.link(o)
+        o.matrix_world = place @ Matrix.Translation(p) @ q.to_matrix().to_4x4() @ Matrix.Translation(-HEAD0[bone]) @ m
+        for slot in o.material_slots:
+            if slot.material and slot.material.name in tint:
+                new = tint[slot.material.name]
+                slot.link = 'OBJECT'
+                slot.material = new
+        made.append(o)
+    return made
+
+
+def scene(width, height, span, tilt=50.0):
+    """Orthographic on purpose: every picture of a row shows the figure from the same side."""
+    for o in list(bpy.data.objects):
+        o.hide_render = True
+    bpy.ops.mesh.primitive_plane_add(size=300)
+    bpy.context.active_object.data.materials.append(lp.mat("Mat_Stage", "#8A7A62", 1.0))
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new("World")
+    w.use_nodes = True
+    bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
+    bg.inputs[0].default_value = (0.52, 0.60, 0.72, 1)
+    bg.inputs[1].default_value = 0.6
+    sc.world = w
+    sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", 'SUN'))
+    sun.data.energy, sun.data.angle = 3.4, 0.02
+    sun.rotation_euler = (math.radians(42), math.radians(-24), math.radians(20))
+    bpy.context.collection.objects.link(sun)
+    cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+    bpy.context.collection.objects.link(cam)
+    p = math.radians(tilt)
+    d = Vector((0, -math.cos(p), math.sin(p)))
+    cam.data.type, cam.data.ortho_scale = 'ORTHO', span
+    cam.data.clip_end = 400
+    cam.location = Vector((0, 0, 0)) + d * 60
+    cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = cam
+    sc.render.resolution_x, sc.render.resolution_y = width, height
+    sc.render.engine = 'BLENDER_EEVEE_NEXT'
+    sc.eevee.taa_render_samples = 16
+    sc.view_settings.view_transform = 'Standard'
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.color_mode = 'RGB'
+    sc.render.image_settings.compression = 100
+    return sc
+
+
+def sheet(rows, file, yaw=-40.0, tilt=50.0):
+    cols, step, line = 8, 2.15, 2.9
+    p = math.radians(tilt)
+    lay = line / math.sin(p) * 0.92         # distance of two rows on the ground
+    sc = scene(1500, int(1500 * (len(rows) * lay * math.sin(p) + 0.3) / (cols * step + 0.3)), cols * step + 0.3, tilt)
+    if sc.render.resolution_y > sc.render.resolution_x:
+        sc.camera.data.ortho_scale *= sc.render.resolution_y / sc.render.resolution_x
+    text = lp.mat("Mat_Label", "#1E1E20", 1.0)
+    for r, name in enumerate(rows):
+        seconds, contact = ba.CLIPS[name][0], ba.CONTACT.get(name)
+        looped = contact is None
+        times = [seconds * i / (cols if looped else cols - 1) for i in range(cols)]
+        if name in ba.KEYS:
+            # the poses the move is made of, evenly picked, and always the contact
+            keys = [k for k in ba.KEYS[name][1:]]
+            times = [keys[round(i * (len(keys) - 1) / (cols - 1))] for i in range(cols)] if len(keys) >= cols else times
+            if contact:
+                times[min(range(cols), key=lambda i: abs(times[i] - contact))] = contact
+        y = ((len(rows) - 1) / 2 - r) * lay - 0.25
+        for i, t in enumerate(times):
+            x = (i - (cols - 1) / 2) * step
+            snapshot(name.split("_")[0], name, t, (x, y, 0), math.radians(yaw))
+            c = bpy.data.curves.new("label", 'FONT')
+            c.body = f"{name}  {t:.2f}" if i == 0 else f"{t:.2f}" + (" !" if contact is not None and abs(t - contact) < 1e-6 else "")
+            c.size, c.align_x = 0.17, 'LEFT'
+            c.materials.append(text)
+            o = bpy.data.objects.new("label", c)
+            bpy.context.collection.objects.link(o)
+            o.location = (x - 0.85, y - 1.30, 0.01)
+    os.makedirs(OUT, exist_ok=True)
+    sc.render.filepath = os.path.join(OUT, file + ".png")
+    bpy.ops.render.render(write_still=True)
+    print("rendered", sc.render.filepath)
+    for o in list(bpy.data.objects):
+        if o.name.startswith(("copy", "label", "Plane", "Sun", "Cam")):
+            bpy.data.objects.remove(o, do_unlink=True)
+
+
+def export():
+    """Only the skeleton and the clips, with the same root and bone names as Character.fbx: the paths in the clips fit it."""
+    root = ns["root"]
+    for a in list(bpy.data.actions):
+        bpy.data.actions.remove(a)
+    done = []
+    for boss in BOSSES:
+        current[0] = boss
+        done += ba.key_all(rig, [n for n in ba.CLIPS if n.startswith(boss + "_")])
+    for o in list(bpy.data.objects):
+        if o not in (root, arm):
+            bpy.data.objects.remove(o, do_unlink=True)
+    arm.animation_data.action = None
+    for p in arm.pose.bones:
+        p.matrix_basis = STAND[p.name]
+    bpy.context.view_layer.update()
+    root.select_set(True)
+    arm.select_set(True)
+    bpy.context.view_layer.objects.active = root
+    # the same settings as char5.py
+    path = os.path.join(MODELS, "BossClips.fbx")
+    bpy.ops.export_scene.fbx(
+        filepath=path, use_selection=True, object_types={'EMPTY', 'ARMATURE'}, apply_scale_options='FBX_SCALE_ALL', bake_space_transform=False,
+        axis_forward='-Z', axis_up='Y', add_leaf_bones=False, path_mode='STRIP', bake_anim=True, bake_anim_use_all_actions=True,
+        bake_anim_use_nla_strips=False, bake_anim_use_all_bones=True, bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.0)
+    print("exported", path, len(done), "clips")
+
+
+if "check" in args:
+    check()
+if "sheets" in args:
+    names = [n for n in ba.CLIPS if not ONLY or n in ONLY]
+    tilt, yaw = (8.0, -90.0) if "side" in args else (50.0, -40.0)
+    for boss in BOSSES:
+        mine = [n for n in names if n.startswith(boss + "_")]
+        for i in range(0, len(mine), 4):
+            sheet(mine[i:i + 4], f"{boss.lower()}-{i // 4 + 1}" + ("-side" if "side" in args else ""), yaw, tilt)
+if "export" in args:
+    export()

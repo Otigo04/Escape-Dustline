@@ -42,6 +42,7 @@ namespace Dustline.EditorTools
         public static void Build()
         {
             missing = 0;
+            CharacterClipBuilder.BuildBosses();
             Guns();
             Regulars();
             Bosses();
@@ -165,8 +166,9 @@ namespace Dustline.EditorTools
                 corpse: "CorpseForeman", rank: EnemyRank.Boss);
             Role(EnemyRoster.Foreman, EnemyRole.Marksman, lead: 0.5f, noise: 0.25f, line: true, flank: 0f, turn: 220f, lockSeconds: 0.15f);
             Prefab(EnemyRoster.Foreman, "rivet_cannon", "grinder_lmg", 1.45f, Look(1, "top_black", "pants_brown"), new[] { "Extra_Apron", "Extra_Beard" }, 2.6f,
-                Mask(), Shoulders("Rivet Shoulders", "Acc_RivetShoulders", Rust));
+                Mask(), Shoulders("Rivet Shoulders", "Acc_RivetShoulders", Rust), Hammer());
             Ability<ForemanBoss>(EnemyRoster.Foreman, ("leash", 48f));
+            Ability<BossAnimator>(EnemyRoster.Foreman);
 
             Enemy(EnemyRoster.Dynamo, "The Dynamo", health: 780f, speed: 3f, detection: 17f, min: 7f, max: 11f, windup: 0.6f, weapon: null,
                 corpse: "CorpseDynamo", rank: EnemyRank.Boss);
@@ -175,6 +177,7 @@ namespace Dustline.EditorTools
                 Helmet("Acc_InsulatorHelm", new Color(0.24f, 0.37f, 0.47f)), Pack("Coil", "Acc_CoilPack", Rust),
                 Glow("Core", GearBone.Chest, new Vector3(0f, -0.08f, 0.32f), 0.17f, Cyan));
             Ability<DynamoBoss>(EnemyRoster.Dynamo, ("leash", 42f), ("arc", Asset<WeaponDefinition>($"{WeaponFolder}/Weapon_DynamoArc.asset")));
+            Ability<BossAnimator>(EnemyRoster.Dynamo);
 
             Enemy(EnemyRoster.Compactor, "The Compactor", health: 1150f, speed: 1.9f, detection: 16f, min: 2.5f, max: 6f, windup: 0.6f, weapon: "Weapon_CompactorScrap",
                 corpse: "CorpseCompactor", rank: EnemyRank.Boss);
@@ -184,6 +187,7 @@ namespace Dustline.EditorTools
                 Shoulders("Tire Plates", "Acc_TirePlates", Dark));
             Ability<ShieldPlate>(EnemyRoster.Compactor);
             Ability<CompactorBoss>(EnemyRoster.Compactor, ("leash", 42f));
+            Ability<BossAnimator>(EnemyRoster.Compactor);
         }
 
         // ----- gear -----
@@ -221,6 +225,13 @@ namespace Dustline.EditorTools
         {
             name = "Shield", model = Gear(model), bone = GearBone.Chest, placed = true, offset = origin,
             blockOffset = origin + Vector3.up * (size.y * 0.55f), size = size, color = color
+        };
+
+        // BossAnimator puts it into the left hand, its origin is the grip.
+        static GearPart Hammer() => new GearPart
+        {
+            name = "Hammer", model = Gear("Acc_SledgeHammer"), bone = GearBone.Chest, placed = true,
+            blockOffset = new Vector3(-0.4f, 0.1f, -0.1f), size = new Vector3(0.24f, 0.24f, 0.36f), color = Steel
         };
 
         static GearPart Glow(string name, GearBone bone, Vector3 at, float size, Color color, string onlyWithout = null) =>
