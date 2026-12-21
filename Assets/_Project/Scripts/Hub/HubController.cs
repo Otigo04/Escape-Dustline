@@ -382,18 +382,55 @@ namespace Dustline.Hub
             CheckTap();
         }
 
-        // A tap on something usable raises Tapped, so the screen can open it or say to walk closer.
+        // Press and release outside the UI (the stick zone reports its own taps through TapAt).
+        readonly TapGesture worldTap = new TapGesture();
+
+        // A short tap on something usable raises Tapped, so the screen can open it or walk there. Only a tap (quick, no
+        // drag) counts, like on the stick, so a finger that slides across the screen does not open anything.
         void CheckTap()
         {
             Pointer pointer = Pointer.current;
-            if (pointer == null || !pointer.press.wasPressedThisFrame || Camera.main == null)
+            if (pointer == null)
                 return;
 
             Vector2 position = pointer.position.ReadValue();
-            if (IsOverUi != null && IsOverUi(position))
-                return;
+            // a few pixels on a 1080 screen, like the 24 reference pixels of the stick
+            float scale = Screen.height > 0 ? Screen.height / 934f : 1f;
+            if (pointer.press.wasPressedThisFrame)
+            {
+                if (IsOverUi != null && IsOverUi(position))
+                    worldTap.Cancel();
+                else
+                    worldTap.Begin(position / scale, Time.unscaledTime);
+            }
+            else if (pointer.press.isPressed)
+            {
+                worldTap.Move(position / scale);
+            }
+            else if (pointer.press.wasReleasedThisFrame && worldTap.Active && worldTap.End(position / scale, Time.unscaledTime))
+            {
+                TapAt(worldTap.Start * scale);
+            }
+        }
 
-            Ray ray = Camera.main.ScreenPointToRay(position);
+        // What a tap at this screen position (origin bottom left) hits in the world; raises Tapped for a building, stall
+        // or character. True if it hit one.
+        public bool TapAt(Vector2 screenPosition)
+        {
+            HubInteractable target = PickAt(screenPosition);
+            if (target == null)
+                return false;
+
+            Tapped?.Invoke(target);
+            return true;
+        }
+
+        public HubInteractable PickAt(Vector2 screenPosition)
+        {
+            if (Mode != HubMode.Explore || Camera.main == null)
+                return null;
+
+            Ray ray = Camera.main.ScreenPointToRay(screenPosition);
             RaycastHit[] hits = Physics.RaycastAll(ray, 500f);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             foreach (RaycastHit hit in hits)
@@ -407,11 +444,51 @@ namespace Dustline.Hub
                 }
 
                 if (target != null)
+                    return target;
+            }
+
+            // a person is a thin target for a finger: the one whose body is closest on screen, within a short reach
+            return CharacterNear(screenPosition, NpcReach * (Screen.height > 0 ? Screen.height / 934f : 1f));
+        }
+
+        // How far from a character a tap may land and still mean them (reference pixels of the camp UI).
+        const float NpcReach = 70f;
+
+        static HubInteractable CharacterNear(Vector2 screenPosition, float reach)
+        {
+            Camera camera = Camera.main;
+            HubInteractable best = null;
+            float bestDistance = reach;
+            foreach (HubNpc npc in FindObjectsByType<HubNpc>(FindObjectsSortMode.None))
+            {
+                HubInteractable target = npc.GetComponent<HubInteractable>();
+                if (target == null)
+                    target = Find(npc.Place);
+                if (target == null)
+                    continue;
+
+                // the body from the feet to the head, as a short line on screen
+                Vector3 feet = camera.WorldToScreenPoint(npc.transform.position);
+                Vector3 head = camera.WorldToScreenPoint(npc.transform.position + Vector3.up * 1.8f);
+                if (feet.z <= 0f || head.z <= 0f)
+                    continue;
+
+                float distance = DistanceToSegment(screenPosition, feet, head);
+                if (distance < bestDistance)
                 {
-                    Tapped?.Invoke(target);
-                    return;
+                    best = target;
+                    bestDistance = distance;
                 }
             }
+
+            return best;
+        }
+
+        public static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            return (p - (a + ab * t)).magnitude;
         }
 
         static HubInteractable Find(HubPlace place)

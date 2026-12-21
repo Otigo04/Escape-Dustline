@@ -1,3 +1,4 @@
+using Dustline.Hub;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -18,7 +19,27 @@ namespace Dustline.UI
         bool floating;
         Vector2 restPosition;
 
-        public Vector2 Value { get; private set; }
+        Vector2 value;
+        readonly TapGesture gesture = new TapGesture();
+        // the press began outside the ring of a fixed stick: it walks only once it is clearly not a tap
+        bool deferred;
+
+        // The stick direction. A press of a fixed stick that starts away from the ring stays at zero while it can still
+        // be a tap (TapsWorld), so a tap on Mara or a near miss next to a hint does not walk the player off.
+        public Vector2 Value => deferred && gesture.CouldBeTap(Time.unscaledTime) ? Vector2.zero : value;
+
+        // A short tap in the zone (no drag), at this panel position: the camp treats it as a tap into the world.
+        public event System.Action<Vector2> Tapped;
+
+        // Camp: hold back presses away from the ring until they are clearly not a tap (see Value). Off in the raid,
+        // where the sticks must answer at once.
+        public bool TapsWorld { get; set; }
+
+        // A finger is on the stick.
+        public bool IsHeld => pointerId >= 0;
+
+        // Held and already steering (not a press that may still turn out to be a tap).
+        public bool IsSteering => IsHeld && !gesture.CouldBeTap(Time.unscaledTime);
 
         // The visible circle, for guidance that points at the stick.
         public VisualElement Ring => ring;
@@ -87,6 +108,8 @@ namespace Dustline.UI
 
             pointerId = e.pointerId;
             this.CapturePointer(pointerId);
+            gesture.Begin((Vector2)e.position, Time.unscaledTime);
+            deferred = TapsWorld && !floating && ((Vector2)e.localPosition - restPosition).magnitude > Radius * 1.15f;
             center = floating ? (Vector2)e.localPosition : restPosition;
             Place(center);
             SetHeld(true);
@@ -99,6 +122,7 @@ namespace Dustline.UI
             if (e.pointerId != pointerId)
                 return;
 
+            gesture.Move((Vector2)e.position);
             Update((Vector2)e.localPosition);
             e.StopPropagation();
         }
@@ -108,8 +132,11 @@ namespace Dustline.UI
             if (e.pointerId != pointerId)
                 return;
 
+            bool tap = gesture.End((Vector2)e.position, Time.unscaledTime);
             Release();
             e.StopPropagation();
+            if (tap)
+                Tapped?.Invoke((Vector2)e.position);
         }
 
         void OnCancel(PointerCancelEvent e)
@@ -124,7 +151,9 @@ namespace Dustline.UI
                 this.ReleasePointer(pointerId);
 
             pointerId = -1;
-            Value = Vector2.zero;
+            gesture.Cancel();
+            deferred = false;
+            value = Vector2.zero;
             Rest();
         }
 
@@ -136,7 +165,7 @@ namespace Dustline.UI
 
             knob.style.translate = new Translate(d.x, d.y);
             // screen y points down, the player's "up" is forward
-            Value = new Vector2(d.x, -d.y) / Radius;
+            value = new Vector2(d.x, -d.y) / Radius;
             ring.MarkDirtyRepaint();
         }
 
@@ -219,7 +248,7 @@ namespace Dustline.UI
             if (pointerId >= 0)
                 Release();
             else
-                Value = Vector2.zero;
+                value = Vector2.zero;
         }
     }
 }

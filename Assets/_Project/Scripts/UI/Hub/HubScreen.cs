@@ -275,7 +275,9 @@ namespace Dustline.UI
 
             // bottom left: stick. Its zone (900 x 700) reaches up to the goal pill, so it goes in first: everything added
             // later lies on top and takes its own touches (phone test: a tap on the pill made the player run upward).
-            joystick = new VirtualJoystick();
+            joystick = new VirtualJoystick { TapsWorld = true };
+            // a short tap on the stick side is a tap into the world (Mara, a stall), a drag walks
+            joystick.Tapped += OnStickTapped;
             hud.Add(joystick);
 
             // top left: profile card
@@ -475,7 +477,8 @@ namespace Dustline.UI
                 state.Buildings.Complete(BaseBuilding.BuildingService.Now);
             }
             bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && crateShow == null;
-            hub.Player.ExternalInput = walking ? joystick.Value : Vector2.zero;
+            Vector2 auto = WalkInput(walking);
+            hub.Player.ExternalInput = walking ? (walkTo.Active ? auto : joystick.Value) : Vector2.zero;
             if (!walking)
                 joystick.Cancel();
 
@@ -579,21 +582,75 @@ namespace Dustline.UI
 
         // ----- Interaction -----
 
-        // Tapping a building or character: open it if the player is close, otherwise say so.
+        // Walking to a place that was tapped in the world.
+        readonly HubWalkTo walkTo = new HubWalkTo();
+
+        // Tapping a building or character: open it if the player stands there, otherwise walk over and open it on arrival.
         void OnTapped(HubInteractable target)
         {
-            if (hub.Mode != HubMode.Explore || modal.IsOpen)
+            if (hub.Mode != HubMode.Explore || modal.IsOpen || crateShow != null || target == null)
                 return;
 
-            if (hub.Nearest == target)
-                Interact();
-            else
-                ShowToast($"Walk closer to {HubPlaceInfo.Named(target.Place)}");
+            if (hub.Nearest == target || target.DistanceTo(hub.Player.transform.position) <= HubWalkTo.ArriveDistance)
+            {
+                walkTo.Cancel();
+                Interact(target);
+                return;
+            }
+
+            walkTo.Begin(target, target.Point, hub.Player.transform.position);
         }
 
-        void Interact()
+        // A tap (no drag) on the stick side of the screen: the same as a tap anywhere else in the world.
+        void OnStickTapped(Vector2 panelPosition)
         {
-            HubInteractable target = hub.Nearest;
+            VisualElement root = document.rootVisualElement;
+            if (root.panel == null || Screen.width <= 0)
+                return;
+
+            // panel to screen (the panel is the screen, scaled; screen y points up)
+            Vector2 full = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(Screen.width, Screen.height));
+            if (full.x <= 0f || full.y <= 0f)
+                return;
+            var screen = new Vector2(panelPosition.x * Screen.width / full.x, Screen.height - panelPosition.y * Screen.height / full.y);
+            hub.TapAt(screen);
+        }
+
+        // The stick input of a walk to a tapped place, and what happens when it ends. Any steering of its own stops it.
+        Vector2 WalkInput(bool walking)
+        {
+            if (!walkTo.Active)
+                return Vector2.zero;
+
+            Keyboard keyboard = Keyboard.current;
+            bool keys = keyboard != null && (keyboard.wKey.isPressed || keyboard.aKey.isPressed || keyboard.sKey.isPressed || keyboard.dKey.isPressed
+                || keyboard.upArrowKey.isPressed || keyboard.downArrowKey.isPressed || keyboard.leftArrowKey.isPressed || keyboard.rightArrowKey.isPressed);
+            if (!walking || joystick.IsSteering || keys || walkTo.Target == null)
+            {
+                walkTo.Cancel();
+                return Vector2.zero;
+            }
+
+            // the same camera the player's movement is turned by
+            Vector3 forward = Camera.main != null ? Camera.main.transform.forward : Vector3.forward;
+            HubWalkTo.Step step = walkTo.Tick(hub.Player.transform.position, forward, Time.deltaTime, out Vector2 input);
+            if (step == HubWalkTo.Step.Walking)
+                return input;
+
+            HubInteractable target = walkTo.Target;
+            walkTo.Cancel();
+            // stopped by a wall but within reach: use it all the same
+            if (step == HubWalkTo.Step.Arrived || hub.Nearest == target)
+                Interact(target);
+            else
+                ShowToast($"Walk closer to {HubPlaceInfo.Named(target.Place)}");
+            return Vector2.zero;
+        }
+
+        void Interact() => Interact(hub.Nearest);
+
+        void Interact(HubInteractable target)
+        {
             if (target == null || modal.IsOpen)
                 return;
 
