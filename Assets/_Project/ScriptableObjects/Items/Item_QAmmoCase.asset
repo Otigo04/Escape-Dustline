@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abd2259207c26e84883a2a3b491ec19e, type: 3}
+  m_Name: Item_QAmmoCase
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.ItemDefinition
+  id: q_ammo_case
+  displayName: Sealed Ammo Case
+  category: 8
+  rarity: 1
+  tags: 0
+  maxStack: 1
+  sellValue: 0
+  description: Lot 77. The best batch the dealer ever had.
+  buyPrice: 0
+  equipSlot: 0
+  ammoDamage: 1
+  weapon: {fileID: 0}
+  healAmount: 0
+  damageReduction: 0
+  worldModel: {fileID: 919132149155446097, guid: 4e99e58b732dd8e4e82863f5cf421322, type: 3}
+  icon: {fileID: 21300000, guid: eb483d1747787c649bc4c41c8573eb2a, type: 3}
+  size: {x: 2, y: 2}
+  ammoType: 0
+  grenade: {fileID: 0}
+  carrySize: {x: 0, y: 0}
+  wornModel: 
+  wornColor: {r: 1, g: 1, b: 1, a: 1}

@@ -14,7 +14,8 @@ namespace Dustline.Loot
         public static int Slots(int containerLevel) => BaseBuilding.BuildingLevels.SafeSlots(containerLevel);
 
         // Loot only: worn gear (weapons, armor, backpacks) does not go in. Gear is never lost anyway.
-        public static bool Allows(ItemDefinition item) => item != null && !item.IsEquipment;
+        // Quest items neither (questline masterplan 4.4): they have to be carried out.
+        public static bool Allows(ItemDefinition item) => item != null && !item.IsEquipment && item.Category != ItemCategory.Quest;
 
         // What the raid added to the safe: per item, the count after minus the count before (never negative). It stays in the safe,
         // but counts as loot of the extraction (lootValue, XP). Supplies never count as loot.

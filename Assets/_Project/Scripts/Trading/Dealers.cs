@@ -61,7 +61,8 @@ namespace Dustline.Trading
         // Which kind of goods an item belongs to. Odd bits and pieces count as materials, so everything can be sold somewhere.
         public static TradeGoods KindOf(ItemDefinition item)
         {
-            if (item == null)
+            // quest items have no price and go back to the quest giver (questline masterplan 4.4)
+            if (item == null || item.Category == ItemCategory.Quest)
                 return TradeGoods.None;
             if (item.EquipSlot == EquipSlot.Weapon)
                 return TradeGoods.Weapons;

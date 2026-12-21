@@ -1,5 +1,6 @@
 // Writes Assets/_Project/Scripts/Economy/EconomyContent.cs from data.js + data2.js: the items, barter deals, container
-// loot shares and boss trophies of the phases built so far (W2: barter goods and new valuables).
+// loot shares and boss trophies of the phases built so far (W2: barter goods and new valuables), the quest items (phase Q)
+// and the names of the items still to come.
 // Usage (repo root): node tools/economy/gen-cs.js Assets/_Project/Scripts/Economy/EconomyContent.cs
 global.ECON = require("./data.js"); require("./data2.js"); const E = global.ECON;
 const fs = require("fs");
@@ -36,11 +37,23 @@ function about(i) {
   return `Barter goods (${i.tags.map(t => de[t]).join(", ")}). Traders trade for it.`;
 }
 
-const items = built.map(i => {
+const itemLine = (i, look) => {
   const [w, h] = i.size.split("x").map(Number);
   return `            new Item(${str(i.id)}, ${str("Item_" + pascal(i.id))}, ${str(i.name)}, ItemCategory.${i.cat}, Rarity.${rarity[i.r]}, ` +
-    `${tags(i.tags)}, ${w}, ${h}, ${i.stack}, ${i.sell}, ${i.buy}, ${str(borrow(i))}, ${str(about(i))}),`;
-});
+    `${tags(i.tags)}, ${w}, ${h}, ${i.stack}, ${i.sell}, ${i.buy}, ${str(look)}, ${str(about(i))}),`;
+};
+const items = built.map(i => itemLine(i, borrow(i)));
+
+// Phase Q: the quest items (category Quest, no price), built by Dustline > Build Quest Items. Their look until an icon
+// exists: a document, a case or a tag from the game.
+const questItems = E.items.filter(i => i.cat === "Quest");
+const questLook = i => i.size === "1x1" ? (i.tags.includes("Intel") ? "raider_orders" : "old_watch") : "electronics";
+const questLines = questItems.map(i => itemLine(i, questLook(i)));
+
+// Everything else of the economy catalog that is not in the game yet (keys, blueprints, mods, new medicine ...): quest
+// rewards that wait for these items name and price them from here.
+const planned = E.items.filter(i => i.status === "neu" && !builtIds.has(i.id) && i.cat !== "Quest");
+const plannedLines = planned.map(i => `            (${str(i.id)}, ${str(i.name)}, ${str(i.cat)}, ${i.sell}),`);
 
 const stockOf = { quartermaster: "Quartermaster", weapon_dealer: "WeaponDealer", armor_dealer: "ArmorDealer", scrap_dealer: "ScrapDealer" };
 const deals = E.barters.filter(b => b.st === "neu" && stockOf[b.t] && inGame.has(b.out) && b.pay.every(([id]) => inGame.has(id)));
@@ -136,6 +149,18 @@ ${dealLines.join("\n")}
 ${lootLines.join("\n")}
         };
 
+        // Quest items (phase Q): not sold, not in loot tables, placed by the quests themselves.
+        public static readonly Item[] QuestItems =
+        {
+${questLines.join("\n")}
+        };
+
+        // Items of the economy catalog that are not in the game yet: id, name, category, sell value.
+        public static readonly (string id, string name, string category, int sell)[] Planned =
+        {
+${plannedLines.join("\n")}
+        };
+
         // Boss body (container asset name) and the trophy it drops.
         public static readonly (string corpse, string trophy)[] Trophies =
         {
@@ -145,4 +170,4 @@ ${trophies.join("\n")}
 }
 `;
 fs.writeFileSync(out, cs.replace(/\n/g, "\r\n").replace(/\r\r\n/g, "\r\n"));
-console.log(`items ${built.length}, deals ${deals.length}, loot tables ${lootLines.length}, trophies ${trophies.length} -> ${out}`);
+console.log(`items ${built.length}, quest items ${questItems.length}, planned ${planned.length}, deals ${deals.length}, loot tables ${lootLines.length}, trophies ${trophies.length} -> ${out}`);

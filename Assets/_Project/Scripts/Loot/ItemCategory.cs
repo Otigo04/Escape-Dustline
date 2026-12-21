@@ -11,6 +11,8 @@ namespace Dustline.Loot
         Throwable,
         // Added for the economy. New values only ever go at the end: Unity saves enums as numbers.
         Barter,
-        Component
+        Component,
+        // Quest items (questline masterplan 4.4): no price, not sold, not in the safe container, gone after the turn-in.
+        Quest
     }
 }
