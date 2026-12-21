@@ -1,0 +1,344 @@
+{
+ "nail_gun": {
+  "tris": 580,
+  "budget": 900,
+  "size": [
+   0.115,
+   0.345,
+   0.528
+  ]
+ },
+ "dust_torch": {
+  "tris": 734,
+  "budget": 900,
+  "size": [
+   0.17,
+   0.289,
+   0.88
+  ]
+ },
+ "rivet_cannon": {
+  "tris": 852,
+  "budget": 900,
+  "size": [
+   0.2,
+   0.408,
+   1.01
+  ]
+ },
+ "storm_coil": {
+  "tris": 852,
+  "budget": 900,
+  "size": [
+   0.175,
+   0.379,
+   0.972
+  ]
+ },
+ "scrap_launcher": {
+  "tris": 624,
+  "budget": 900,
+  "size": [
+   0.282,
+   0.5,
+   0.957
+  ]
+ },
+ "welding_mask": {
+  "tris": 324,
+  "budget": 700,
+  "size": [
+   0.405,
+   0.312,
+   0.407
+  ]
+ },
+ "dynamo_core": {
+  "tris": 602,
+  "budget": 700,
+  "size": [
+   0.362,
+   0.483,
+   0.3
+  ]
+ },
+ "compactor_plate": {
+  "tris": 532,
+  "budget": 700,
+  "size": [
+   0.551,
+   0.43,
+   0.248
+  ]
+ },
+ "fire_bottle": {
+  "tris": 412,
+  "budget": 700,
+  "size": [
+   0.139,
+   0.41,
+   0.138
+  ]
+ },
+ "shock_grenade": {
+  "tris": 540,
+  "budget": 700,
+  "size": [
+   0.179,
+   0.293,
+   0.132
+  ]
+ },
+ "Acc_WeldMask": {
+  "tris": 316,
+  "budget": 350,
+  "size": [
+   0.506,
+   0.39,
+   0.52
+  ],
+  "bone": "Head",
+  "offset_from_bone": [
+   0,
+   -0.093,
+   0
+  ]
+ },
+ "Acc_InsulatorHelm": {
+  "tris": 304,
+  "budget": 350,
+  "size": [
+   0.59,
+   0.385,
+   0.576
+  ],
+  "bone": "Head",
+  "offset_from_bone": [
+   0,
+   0.177,
+   0
+  ]
+ },
+ "Acc_WhiteHelmet": {
+  "tris": 240,
+  "budget": 350,
+  "size": [
+   0.57,
+   0.29,
+   0.655
+  ],
+  "bone": "Head",
+  "offset_from_bone": [
+   0,
+   0.187,
+   0
+  ]
+ },
+ "Acc_YellowHelmet": {
+  "tris": 300,
+  "budget": 350,
+  "size": [
+   0.58,
+   0.367,
+   0.655
+  ],
+  "bone": "Head",
+  "offset_from_bone": [
+   0,
+   0.187,
+   0
+  ]
+ },
+ "Acc_GasTank": {
+  "tris": 334,
+  "budget": 350,
+  "size": [
+   0.501,
+   0.7,
+   0.3
+  ],
+  "bone": "Chest",
+  "offset_from_bone": [
+   0,
+   -0.298,
+   -0.4
+  ]
+ },
+ "Acc_CoilPack": {
+  "tris": 344,
+  "budget": 350,
+  "size": [
+   0.5,
+   0.7,
+   0.3
+  ],
+  "bone": "Chest",
+  "offset_from_bone": [
+   0,
+   -0.298,
+   -0.4
+  ]
+ },
+ "Acc_SlagPot": {
+  "tris": 296,
+  "budget": 350,
+  "size": [
+   0.5,
+   0.7,
+   0.3
+  ],
+  "bone": "Chest",
+  "offset_from_bone": [
+   0,
+   -0.298,
+   -0.4
+  ]
+ },
+ "Acc_ToolPack": {
+  "tris": 320,
+  "budget": 350,
+  "size": [
+   0.5,
+   0.7,
+   0.3
+  ],
+  "bone": "Chest",
+  "offset_from_bone": [
+   0,
+   -0.298,
+   -0.4
+  ]
+ },
+ "Acc_GreenTanks": {
+  "tris": 348,
+  "budget": 350,
+  "size": [
+   0.5,
+   0.7,
+   0.3
+  ],
+  "bone": "Chest",
+  "offset_from_bone": [
+   0,
+   -0.298,
+   -0.4
+  ]
+ },
+ "Acc_SteelDoor": {
+  "tris": 320,
+  "budget": 350,
+  "size": [
+   0.9,
+   1.4,
+   0.12
+  ],
+  "bone": "HandL",
+  "offset_from_bone": [
+   -0.001,
+   -0.495,
+   0.177
+  ]
+ },
+ "Acc_CarDoor": {
+  "tris": 348,
+  "budget": 350,
+  "size": [
+   1.3,
+   1.5,
+   0.2
+  ],
+  "bone": "HandL",
+  "offset_from_bone": [
+   -0.001,
+   -0.495,
+   0.217
+  ]
+ },
+ "Acc_TirePlates": {
+  "tris": 344,
+  "budget": 350,
+  "size": [
+   0.9,
+   0.4,
+   0.619
+  ],
+  "bone": "Chest",
+  "offset_from_bone": [
+   0,
+   -0.048,
+   0
+  ]
+ },
+ "Acc_RivetShoulders": {
+  "tris": 332,
+  "budget": 350,
+  "size": [
+   0.95,
+   0.401,
+   0.621
+  ],
+  "bone": "Chest",
+  "offset_from_bone": [
+   0,
+   -0.028,
+   0
+  ]
+ },
+ "Acc_Megaphone": {
+  "tris": 260,
+  "budget": 350,
+  "size": [
+   0.2,
+   0.3,
+   0.4
+  ],
+  "bone": "HandR",
+  "offset_from_bone": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "Acc_SawBlade": {
+  "tris": 336,
+  "budget": 350,
+  "size": [
+   0.08,
+   0.5,
+   0.7
+  ],
+  "bone": "HandR",
+  "offset_from_bone": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "Drone_Spotter": {
+  "tris": 700,
+  "budget": 700,
+  "size": [
+   1.0,
+   0.5,
+   1.0
+  ]
+ },
+ "Turret_Small": {
+  "tris": 600,
+  "budget": 700,
+  "size": [
+   0.8,
+   1.099,
+   0.8
+  ]
+ },
+ "Tesla_Coil": {
+  "tris": 692,
+  "budget": 700,
+  "size": [
+   0.5,
+   1.2,
+   0.5
+  ]
+ }
+}
