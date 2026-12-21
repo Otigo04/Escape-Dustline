@@ -4,7 +4,8 @@ Plan 2026-12-21-industrial-map.md, section 3.2. Each piece is fn(k, w, d, h): w 
 axes, front = +z, origin = centre of the footprint on the floor (also for wall and ceiling pieces: lowest point is y 0).
 @piece registers it once per size (`_A`, `_B`, ... when there are several) and adds one collision box unless col=False.
 Walkable pieces are named Deck_* and have no COL_ child. Colours: only design section 2.1, used unweathered.
-finalize() is the export step: join meshes per pivot, fit to the exact table size, press the floor points onto y 0.
+finalize() closes every build: join meshes per pivot, fit to the exact table size, press the floor points onto y 0.
+Export with style.JITTER = 0 (make_industrial_props.py does), the offset is already in the mesh.
 """
 import math
 import random
@@ -275,7 +276,7 @@ class K:
 
 # ---------------------------------------------------------------- registry
 
-PROPS, BUDGET, SIZES, GROUP = {}, {}, {}, {}
+PROPS, BUDGET, SIZES, GROUP, RAW = {}, {}, {}, {}, {}
 
 
 def piece(name, *sizes, budget=1500, col=True, group="props"):
@@ -285,6 +286,8 @@ def piece(name, *sizes, budget=1500, col=True, group="props"):
 
             def build(r, w=w, d=d, h=h, key=key):
                 fn(K(r), w, d, h)
+                style.finish([r])       # facet offset per part, before the parts are joined
+                finalize([r], key)
                 if col:
                     bev.kit.col(key, (w, h, d), (0, h / 2, 0), r)
 
@@ -297,7 +300,7 @@ def piece(name, *sizes, budget=1500, col=True, group="props"):
     return deco
 
 
-# ---------------------------------------------------------------- export step
+# ---------------------------------------------------------------- closing step
 
 def _bounds(root):
     inv = root.matrix_world.inverted()
@@ -330,13 +333,14 @@ def _join_to(pivot, objs, root):
                     if mt not in mats:
                         mats.append(mt)
                     q.material_index = mats.index(mt)
-            n0 = len(bm.faces)
+            if not all(keep):
+                part = bmesh.new()
+                part.from_mesh(me)
+                bmesh.ops.delete(part, geom=[f for f, kp in zip(list(part.faces), keep) if not kp], context='FACES')
+                part.to_mesh(me)
+                part.free()
             bm.from_mesh(me)
             bpy.data.meshes.remove(me)
-            bm.faces.ensure_lookup_table()
-            dead = [bm.faces[n0 + i] for i, kp in enumerate(keep) if not kp]
-            if dead:
-                bmesh.ops.delete(bm, geom=dead, context='FACES')
         if not bm.faces:
             bm.free()
             continue
@@ -353,18 +357,18 @@ def _join_to(pivot, objs, root):
         ob = bpy.data.objects.new(name, me)
         pivot.users_collection[0].objects.link(ob)
         ob.parent = pivot
-        out.append(ob)
+        out.append((ob, name))
     for o in objs:
         bpy.data.objects.remove(o, do_unlink=True)
-    return out
+    for ob, name in out:
+        ob.name = name                  # free again now, so no .001
+    return [ob for ob, _ in out]
 
 
-def finalize(roots):
-    """Join per pivot, fit to SIZES, floor exactly 0. Returns {name: raw size} for the report."""
-    raw = {}
+def finalize(roots, key):
+    """Join per pivot, fit to SIZES, floor exactly 0. The size before fitting goes to RAW for the check."""
     for root in roots:
         bpy.context.view_layer.update()
-        key = root.name
         buckets = {}
         for o in list(root.children_recursive):
             if o.type != 'MESH' or o.name.startswith("COL_"):
@@ -383,7 +387,7 @@ def finalize(roots):
         lo, hi = _bounds(root)
         w, d, h = SIZES[key]
         want = (w, d, h)
-        raw[key] = [round(hi[i] - lo[i], 3) for i in range(3)]
+        RAW[key] = [round(hi[i] - lo[i], 3) for i in range(3)]
         sc = Vector([want[i] / (hi[i] - lo[i]) for i in range(3)])
         off = Vector((-(lo.x + hi.x) / 2 * sc.x, -(lo.y + hi.y) / 2 * sc.y, -lo.z * sc.z))
         for o in root.children:
@@ -399,7 +403,6 @@ def finalize(roots):
                 v.co = p
             o.data.update()
         bpy.context.view_layer.update()
-    return raw
 
 
 # ================================================================ rooms, desks, lockers
@@ -2185,7 +2188,7 @@ def fan_big(k, w, d, h):
     for i in range(5):
         an = 2 * math.pi * i / 5
         g = K(bev.grp("Grp", a.r, (0, 0, 0), rot=(0, 0, math.degrees(an))))
-        g.b("plas/chalk", (.42, .58, .03), (0, .46, 0), rot=(0, 28, 0), tp=1.25)
+        g.b("chalk", (.36, .6, .03), (0, .46, .04), rot=(0, 24, 0), tp=1.3)
     a.c("yel/steel_d", .17, .16, (0, 0, .02), 9, ax="z")
     z = d / 2 - .04
     k.bars("steel_d", .035, [((-r, c, z), (r, c, z)), ((0, c - r, z), (0, c + r, z))] + [((-.62, c - .62, z), (.62, c + .62, z)), ((.62, c - .62, z), (-.62, c + .62, z))])

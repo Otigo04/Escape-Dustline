@@ -54,9 +54,7 @@ def main(argv):
     keys = [k for k in fam.PROPS if not only or k in only or k.rsplit("_", 1)[0] in only]
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(DOC, exist_ok=True)
-    bad, rows = 0, []
-    raw = {}
-    lp.PRE_EXPORT = lambda roots: raw.update(fam.finalize(roots))
+    bad, rows, jitter = 0, [], style.JITTER
     # contact sheet on the map's own concrete with light labels
     flat = contract._flat_mat
     contract._flat_mat = lambda name, hx, rough=.9: flat(name, {"#8C7A5E": "#4B4C4C", "#2E4A2A": "#C9C5B8"}.get(hx, hx), rough)
@@ -72,21 +70,18 @@ def main(argv):
         pairs = []
         for key in keys[page:page + 20]:
             root = lp.empty(key)
+            style.JITTER = jitter
             fam.PROPS[key](root)
-            if a.no_export:
-                style.finish([root])
-                raw.update(fam.finalize([root]))
-            else:
+            style.JITTER = 0            # built in already, export and sheet must not add more
+            if not a.no_export:
                 lp.export_fbx(os.path.join(OUT, key + ".fbx"), [root])
-            n, err = check(root, raw[key])
+            n, err = check(root, fam.RAW[key])
             bad += bool(err)
             rows.append(n)
             print(f"[{'FAIL' if err else 'OK'}] {key} {n} tris {fam.SIZES[key]} {' | '.join(err)}")
             pairs.append((f"{key} {n}", None, root, not err))
         if not a.no_sheet:
-            jit, style.JITTER = style.JITTER, 0
             contract.sheet(pairs, os.path.join(a.sheet_out, f"props-inside-{page // 20 + 1}.png"), cols=4, samples=12)
-            style.JITTER = jit
     if not only:
         with open(os.path.join(DOC, "props-inside.json"), "w") as f:
             f.write("{\n" + ",\n".join(f' "{k}": {json.dumps(list(v))}' for k, v in fam.SIZES.items()) + "\n}\n")
