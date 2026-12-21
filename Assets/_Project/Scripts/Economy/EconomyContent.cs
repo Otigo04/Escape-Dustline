@@ -87,6 +87,8 @@ namespace Dustline.Economy
             new Item("warlord_crown", "Item_WarlordCrown", "Warlord's Crown", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 2, 2, 1, 1500, 0, "gold_ring", "Welded from hubcaps and teeth. Proof you ended his reign."),
             new Item("captain_signet", "Item_CaptainSignet", "Captain's Signet", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 1, 1, 1400, 0, "gold_ring", "His seal opened every door in Tungelheim."),
             new Item("foreman_key", "Item_ForemanKey", "Foreman's Master Key", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 1, 1, 1800, 0, "gold_ring", "Opens the smelter vault. And a lot of questions."),
+            new Item("dynamo_core", "Item_DynamoCore", "Dynamo's Core", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 1, 1, 1400, 0, "gold_ring", "Still spinning. The whole plant went quiet without it."),
+            new Item("compactor_plate", "Item_CompactorPlate", "Compactor's Plate", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 2, 2, 1, 1500, 0, "gold_ring", "A car door, pressed flat, with a dent for every scavenger."),
             new Item("brass_lighter", "Item_BrassLighter", "Brass Lighter", ItemCategory.Valuable, Rarity.Common, ItemTag.Valuable | ItemTag.Fuel, 1, 1, 5, 8, 0, "silver_locket", "Engraved: FOR DAD."),
             new Item("vinyl_record", "Item_VinylRecord", "Vinyl Record", ItemCategory.Valuable, Rarity.Common, ItemTag.Valuable | ItemTag.Household, 2, 2, 3, 10, 0, "silver_locket", "Side B is scratched. Side A is perfect."),
             new Item("comic_book", "Item_ComicBook", "Mint Comic", ItemCategory.Valuable, Rarity.Uncommon, ItemTag.Valuable, 1, 1, 3, 30, 0, "silver_locket", "Issue #1. Still in the bag."),
@@ -143,6 +145,7 @@ namespace Dustline.Economy
             new Deal("ScrapDealer", 4, "gold_ring", 1, ("old_watch", 2), ("whiskey", 1), ("coffee_tin", 1)),
             new Deal("ScrapDealer", 4, "gold_bar", 1, ("gold_ring", 3)),
             new Deal("ScrapDealer", 1, "duct_tape", 2, ("cigarettes", 2)),
+            new Deal("ScrapDealer", 2, "fire_bottle", 2, ("diesel_jug", 1), ("matchbox", 1)),
             new Deal("ScrapDealer", 2, "seed_packets", 1, ("sugar", 1), ("salt", 1), ("soap", 1)),
             new Deal("ScrapDealer", 3, "thermite_powder", 1, ("battery_acid", 2), ("saltpeter", 2), ("metal", 1), ("bleach", 1)),
             new Deal("ScrapDealer", 4, "solar_panel", 1, ("circuit_board", 3), ("car_battery", 1)),
@@ -161,6 +164,37 @@ namespace Dustline.Economy
             new Share("Loot_CorpseRaider", 30, ItemTag.Valuable | ItemTag.Household, new[] { 55, 27, 12, 5, 1, 0 }),
             new Share("Loot_CorpseWarlord", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 55, 27, 12, 5, 1, 0 }),
             new Share("Loot_CorpseCaptain", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 45, 27, 16, 8, 4, 0 }),
+            new Share("Loot_CorpseForeman", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
+            new Share("Loot_CorpseDynamo", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
+            new Share("Loot_CorpseCompactor", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
+        };
+
+        // Weapons, armor and throwables of the economy catalog that are in the game: names, prices and sizes. Their combat
+        // values are in IndustrialWeaponBuilder (Dustline > Build Industrial Weapons). Borrow lends icon and model until the own ones exist.
+        public static readonly Item[] Gear =
+        {
+            new Item("nail_gun", "Item_NailGun", "Nail Gun", ItemCategory.Equipment, Rarity.Common, ItemTag.Tools, 2, 1, 1, 18, 70, "hand_cannon", "Construction grade. Destruction ready."),
+            new Item("dust_torch", "Item_DustTorch", "Dust Torch", ItemCategory.Equipment, Rarity.Epic, ItemTag.Fuel, 4, 2, 1, 680, 0, "grinder_lmg", "Bring your own marshmallows."),
+            new Item("rivet_cannon", "Item_RivetCannon", "Foreman's Rivet Cannon", ItemCategory.Equipment, Rarity.Unique, ItemTag.Trophy | ItemTag.Tools, 5, 2, 1, 5600, 0, "rail_gun", "Built to hold a bridge together."),
+            new Item("storm_coil", "Item_StormCoil", "Dynamo's Storm Coil", ItemCategory.Equipment, Rarity.Unique, ItemTag.Trophy | ItemTag.Electric, 4, 2, 1, 5300, 0, "tesla_scatter", "She wore the grid on her back. Now you carry it."),
+            new Item("scrap_launcher", "Item_ScrapLauncher", "Compactor's Scrap Launcher", ItemCategory.Equipment, Rarity.Unique, ItemTag.Trophy | ItemTag.Tools, 5, 2, 1, 5400, 0, "sawed_off", "Everything is ammunition if you press hard enough."),
+            new Item("welding_mask", "Item_WeldingMask", "Foreman's Welding Mask", ItemCategory.Equipment, Rarity.Unique, ItemTag.Trophy, 2, 2, 1, 4800, 0, "work_helmet", "The last thing many workers saw."),
+            new Item("fire_bottle", "Item_FireBottle", "Fire Bottle", ItemCategory.Throwable, Rarity.Uncommon, ItemTag.Fuel, 1, 1, 5, 11, 44, "frag_grenade", "Diesel, a rag, a prayer. Leaves a burning patch."),
+            new Item("shock_grenade", "Item_ShockGrenade", "Shock Grenade", ItemCategory.Throwable, Rarity.Rare, ItemTag.Electric, 1, 1, 3, 18, 72, "frag_grenade", "A coil, a cell and a very bad mood. Stuns everyone close by."),
+        };
+
+        // Container and body tables that hold gear: percent of the table's ordinary weight (LootShares.WithGear).
+        public static readonly (string table, string item, int percent)[] GearLoot =
+        {
+            ("Loot_Toolbox", "nail_gun", 4),
+            ("Loot_WeaponCase", "nail_gun", 8),
+            ("Loot_SupplyCrate", "fire_bottle", 3),
+            ("Loot_WeaponCase", "fire_bottle", 5),
+            ("Loot_DuffelBag", "fire_bottle", 3),
+            ("Loot_CorpseRaider", "fire_bottle", 4),
+            ("Loot_WeaponCase", "shock_grenade", 4),
+            ("Loot_DuffelBag", "shock_grenade", 2),
+            ("Loot_CorpseCaptain", "shock_grenade", 6),
         };
 
         // Quest items (phase Q): not sold, not in loot tables, placed by the quests themselves.
@@ -214,25 +248,21 @@ namespace Dustline.Economy
             ("warlord_moonshine", "Warlord's Moonshine", "Consumable", 840),
             ("noise_maker", "Noise Maker", "Throwable", 4),
             ("smoke_grenade", "Smoke Grenade", "Throwable", 10),
-            ("molotov", "Molotov", "Throwable", 11),
             ("bear_trap", "Bear Trap", "Throwable", 10),
             ("flashbang", "Flashbang", "Throwable", 12),
             ("sticky_bomb", "Sticky Bomb", "Throwable", 20),
             ("tripwire_mine", "Tripwire Mine", "Throwable", 22),
             ("cluster_grenade", "Cluster Grenade", "Throwable", 60),
             ("mortar_beacon", "Mortar Beacon", "Throwable", 180),
-            ("nail_gun", "Nail Gun", "Equipment", 18),
             ("service_pistol", "Service Pistol", "Equipment", 75),
             ("flare_pistol", "Flare Pistol", "Equipment", 70),
             ("scrap_crossbow", "Scrap Crossbow", "Equipment", 85),
             ("pump_shotgun", "Pump Shotgun", "Equipment", 270),
             ("burst_carbine", "Burst Carbine", "Equipment", 300),
-            ("dust_torch", "Dust Torch", "Equipment", 680),
             ("breacher", "Breacher Auto-Shotgun", "Equipment", 720),
             ("longshot", "Longshot .50", "Equipment", 1800),
             ("warlord_scattergun", "Warlord's Scattergun", "Equipment", 5000),
             ("captain_burst", "Captain's Burst Rifle", "Equipment", 5200),
-            ("rivet_cannon", "Foreman's Rivet Cannon", "Equipment", 5600),
             ("padded_jacket", "Padded Jacket", "Equipment", 18),
             ("sneakers", "Sneakers", "Equipment", 12),
             ("biker_helmet", "Biker Helmet", "Equipment", 45),
@@ -245,7 +275,6 @@ namespace Dustline.Economy
             ("juggernaut_helm", "Juggernaut Helm", "Equipment", 1500),
             ("juggernaut_suit", "Juggernaut Suit", "Equipment", 1600),
             ("exo_greaves", "Exo Greaves", "Equipment", 1500),
-            ("welding_mask", "Foreman's Welding Mask", "Equipment", 4800),
             ("sling_bag", "Sling Bag", "Equipment", 10),
             ("tactical_pack", "Tactical Pack", "Equipment", 180),
             ("military_ruck", "Military Ruck", "Equipment", 520),
@@ -302,6 +331,9 @@ namespace Dustline.Economy
         {
             ("Container_CorpseWarlord", "warlord_crown"),
             ("Container_CorpseCaptain", "captain_signet"),
+            ("Container_CorpseForeman", "foreman_key"),
+            ("Container_CorpseDynamo", "dynamo_core"),
+            ("Container_CorpseCompactor", "compactor_plate"),
         };
     }
 }

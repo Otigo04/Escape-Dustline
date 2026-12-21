@@ -50,9 +50,10 @@
     // ---- Throwables and traps ----
     I("noise_maker", "Noise Maker", "Throwable", 0, ["Household"], "1x1", 5, 4, 15, X("Lockt Gegner an, 22 m Lärm", "A tin can, a battery and a bad idea.", "Lärm")),
     I("smoke_grenade", "Smoke Grenade", "Throwable", 1, ["Chemical"], "1x1", 5, 10, 40, X("Sichtschutz 12 s, 6 m", "Now you see me.", "Granate")),
-    I("molotov", "Molotov", "Throwable", 1, ["Fuel"], "1x1", 5, 11, 0, X("Feuerfläche 6 s, 8 Schaden/s", "Diesel, a rag, a prayer.", "Granate")),
+    I("fire_bottle", "Fire Bottle", "Throwable", 1, ["Fuel"], "1x1", 5, 11, 44, X("12 Schaden, Feuerfläche 2,5 m, 5 s, 8 Schaden/s", "Diesel, a rag, a prayer. Leaves a burning patch.", "Granate")),
     I("bear_trap", "Bear Trap", "Throwable", 1, ["Tools"], "2x1", 3, 10, 40, X("Hält 4 s fest, 30 Schaden", "Set it, walk away, wait.", "Falle")),
     I("flashbang", "Flashbang", "Throwable", 1, ["Chemical"], "1x1", 5, 12, 48, X("Blendet 3 s, 8 m", "Very bright. Very loud.", "Granate")),
+    I("shock_grenade", "Shock Grenade", "Throwable", 2, ["Electric"], "1x1", 3, 18, 72, X("8 Schaden, betäubt 2,5 s im Umkreis von 4 m", "A coil, a cell and a very bad mood. Stuns everyone close by.", "Granate")),
     I("sticky_bomb", "Sticky Bomb", "Throwable", 2, ["Chemical"], "1x1", 3, 20, 80, X("Klebt, 60 Schaden nach 2 s", "Duct tape makes everything better.", "Granate")),
     I("tripwire_mine", "Tripwire Mine", "Throwable", 2, ["Chemical", "Tools"], "1x1", 3, 22, 90, X("Mine mit Draht, 80 Schaden", "Watch your step. They won't.", "Falle")),
     I("cluster_grenade", "Cluster Grenade", "Throwable", 3, ["Chemical"], "1x1", 2, 60, 0, X("5 kleine Explosionen, 4 × 40 Schaden", "One pin, five problems.", "Granate")),
@@ -72,6 +73,8 @@
     I("warlord_scattergun", "Warlord's Scattergun", "Equipment", 5, ["Trophy"], "4x1", 1, 5000, 0, W("10 × 10 Schaden · 0,8 s · 10 m · Kugeln prallen ab", "Loaded with bolts, glass and grudges."), { boss: "Scrap Warlord (Valeria)" }),
     I("captain_burst", "Captain's Burst Rifle", "Equipment", 5, ["Trophy"], "4x2", 1, 5200, 0, W("3 × 22 Schaden · 0,45 s · 19 m", "Engraved: ORDER IS MERCY."), { boss: "Block Captain (Suburbs)" }),
     I("rivet_cannon", "Foreman's Rivet Cannon", "Equipment", 5, ["Trophy", "Tools"], "5x2", 1, 5600, 0, W("70 Schaden · 0,7 s · 14 m · durchschlägt", "Built to hold a bridge together."), { boss: "The Foreman (Industrial)" }),
+    I("storm_coil", "Dynamo's Storm Coil", "Equipment", 5, ["Trophy", "Electric"], "4x2", 1, 5300, 0, W("26 Schaden · 0,5 s · 12 m · springt auf 2 weitere Ziele", "She wore the grid on her back. Now you carry it."), { boss: "The Dynamo (Industrial)" }),
+    I("scrap_launcher", "Compactor's Scrap Launcher", "Equipment", 5, ["Trophy", "Tools"], "5x2", 1, 5400, 0, W("55 Schaden · 1,1 s · 13 m · Explosion 2,2 m", "Everything is ammunition if you press hard enough."), { boss: "The Compactor (Industrial)" }),
 
     // ---- Armor ----
     I("padded_jacket", "Padded Jacket", "Equipment", 0, [], "2x2", 1, 18, 72, A("Körper · 8 % Schutz", "Warm. Sort of protective.")),
@@ -125,7 +128,7 @@
     I("smelter_vault_card", "Smelter Vault Keycard", "Key", 4, ["Electric"], "1x1", 1, 500, 0, X("Tresor in der Schmelze · 5/5 Nutzungen", "Gold stripe. Warm to the touch.", "Schlüssel")),
 
     // ---- Blueprints (learn once, recipe stays) ----
-    I("bp_molotov", "Blueprint: Molotov", "Blueprint", 1, ["Intel"], "1x1", 1, 22, 0, X("Schaltet Molotov in der Werkbank frei", "", "Bauplan")),
+    I("bp_molotov", "Blueprint: Molotov", "Blueprint", 1, ["Intel"], "1x1", 1, 22, 0, X("Schaltet Fire Bottle in der Werkbank frei", "", "Bauplan")),
     I("bp_crossbow", "Blueprint: Scrap Crossbow", "Blueprint", 1, ["Intel"], "1x1", 1, 24, 0, X("Schaltet Scrap Crossbow frei", "", "Bauplan")),
     I("bp_tripwire", "Blueprint: Tripwire Mine", "Blueprint", 2, ["Intel"], "1x1", 1, 60, 0, X("Schaltet Tripwire Mine frei", "", "Bauplan")),
     I("bp_suppressor", "Blueprint: Suppressor", "Blueprint", 2, ["Intel"], "1x1", 1, 66, 0, X("Schaltet Suppressor frei", "", "Bauplan")),
@@ -226,7 +229,7 @@
     R("shadow_stim", 1, "Workbench", 4, [["syringe", 2], ["nightshade", 1], ["saline", 1]], 60, 12),
     R("iron_stim", 1, "Workbench", 4, [["syringe", 2], ["saline", 2], ["antibiotics", 1]], 60, 12),
     R("noise_maker", 2, "Workbench", 1, [["tin_can", 2], ["battery_pack", 1]], 5, 1),
-    R("molotov", 2, "Workbench", 1, [["diesel_jug", 1], ["cloth", 2], ["matchbox", 1]], 5, 1, "bp_molotov"),
+    R("fire_bottle", 2, "Workbench", 1, [["diesel_jug", 1], ["cloth", 2], ["matchbox", 1]], 5, 1, "bp_molotov"),
     R("bear_trap", 1, "Workbench", 2, [["metal", 4], ["rusty_bolts", 2]], 10, 3),
     R("smoke_grenade", 2, "Workbench", 2, [["saltpeter", 1], ["sugar", 1], ["tin_can", 2]], 10, 3),
     R("flashbang", 2, "Weapon Forge", 2, [["gunpowder", 1], ["battery_acid", 1], ["tin_can", 2]], 15, 3),
@@ -305,6 +308,7 @@
     B("armor_dealer", 4, "military_ruck", 1, [["composite_plate", 3], ["fabric_roll", 4]], 1),
     B("armor_dealer", 4, "exo_greaves", 1, [["fusion_cell", 1], ["composite_plate", 2], ["power_core", 1], ["solar_panel", 1]], 1),
     B("scrap_dealer", 1, "duct_tape", 2, [["cigarettes", 2]]),
+    B("scrap_dealer", 2, "fire_bottle", 2, [["diesel_jug", 1], ["matchbox", 1]]),
     B("scrap_dealer", 2, "seed_packets", 1, [["sugar", 1], ["salt", 1], ["soap", 1]]),
     B("scrap_dealer", 3, "lockpick_set", 1, [["screwdriver_set", 1], ["rusty_bolts", 2], ["pipe_wrench", 1]]),
     B("scrap_dealer", 3, "thermite_powder", 1, [["battery_acid", 2], ["saltpeter", 2], ["metal", 1], ["bleach", 1]]),
@@ -335,6 +339,19 @@
     { id: "gunsmith", name: "Gunsmith's Rack", need: ["nail_gun", "service_pistol", "flare_pistol", "scrap_crossbow", "pump_shotgun"], bonus: "+5 % Waffenschaden" },
     { id: "locksmith", name: "Locksmith's Board", need: ["lockpick_set", "valeria_barn_key", "suburbs_office_key", "industrial_locker_key"], bonus: "Neue Schlüssel bekommen +5 Nutzungen" }
   );
+
+  // Weapons, armor and throwables that are in the game with their own builder (gen-cs.js writes them as EconomyContent.Gear):
+  // [id, item that lends icon and model while the own files are missing]
+  E.gear = [
+    ["nail_gun", "hand_cannon"], ["dust_torch", "grinder_lmg"], ["rivet_cannon", "rail_gun"], ["storm_coil", "tesla_scatter"],
+    ["scrap_launcher", "sawed_off"], ["welding_mask", "work_helmet"], ["fire_bottle", "frag_grenade"], ["shock_grenade", "frag_grenade"]
+  ];
+  // Loot tables that hold this gear: [table, item, percent of the table's ordinary weight]. The loot tiers find it by rarity.
+  E.gearLoot = [
+    ["Loot_Toolbox", "nail_gun", 4], ["Loot_WeaponCase", "nail_gun", 8],
+    ["Loot_SupplyCrate", "fire_bottle", 3], ["Loot_WeaponCase", "fire_bottle", 5], ["Loot_DuffelBag", "fire_bottle", 3], ["Loot_CorpseRaider", "fire_bottle", 4],
+    ["Loot_WeaponCase", "shock_grenade", 4], ["Loot_DuffelBag", "shock_grenade", 2], ["Loot_CorpseCaptain", "shock_grenade", 6]
+  ];
 
   E.containers.push(
     { name: "Safe (verschlossen)", tags: ["Valuable", "Intel"], barter: 60 },

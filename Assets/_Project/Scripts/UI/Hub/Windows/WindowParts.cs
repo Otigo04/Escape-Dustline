@@ -44,17 +44,25 @@ namespace Dustline.UI
             {
                 var w = item.Weapon;
                 float rate = w.FireInterval > 0f ? 1f / w.FireInterval : 0f;
-                return $"Damage {w.Damage:0}  |  {rate:0.0} shots/s  |  Range {w.Range:0} m";
+                string extra = w.BurnDamage > 0f ? $"  |  Burns {w.BurnDamage:0} per s" : w.ChainTargets > 0 ? $"  |  Jumps to {w.ChainTargets} more"
+                    : w.BlastRadius > 0f ? $"  |  Blast {w.BlastRadius:0.#} m" : string.Empty;
+                // several weak pellets: what one trigger pull does
+                float damage = w.Damage < 3f ? w.Damage * w.Pellets : w.Damage;
+                return $"Damage {damage:0}  |  {rate:0.0} shots/s  |  Range {w.Range:0} m{extra}";
             }
 
             if (item.EquipSlot == EquipSlot.Backpack)
                 return $"Carries {item.CarrySize.x} x {item.CarrySize.y} cells";
 
+            if (item.Grenade != null && item.Grenade.StunSeconds > 0f)
+                return $"Stuns {item.Grenade.StunSeconds:0.#} s  |  radius {item.Grenade.Radius:0.#} m";
+            if (item.Grenade != null && item.Grenade.BurnDamage > 0f)
+                return $"Burns {item.Grenade.BurnDamage:0} per s for {item.Grenade.BurnSeconds:0} s  |  radius {item.Grenade.Radius:0.#} m";
             if (item.Grenade != null)
                 return $"Blast damage {item.Grenade.Damage:0}  |  radius {item.Grenade.Radius:0.#} m";
 
             if (item.EquipSlot != EquipSlot.None)
-                return $"Absorbs {Mathf.RoundToInt(item.DamageReduction * 100f)}% of damage";
+                return $"Absorbs {Mathf.RoundToInt(item.DamageReduction * 100f)}% of damage" + (item.FireProof ? "  |  Fireproof" : string.Empty);
 
             if (item.HealAmount > 0)
                 return $"Heals {item.HealAmount} HP";

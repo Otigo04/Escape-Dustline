@@ -7,7 +7,7 @@ using UnityEditor;
 namespace Dustline.EditorTools
 {
     // Mixes the economy's goods into the container and body loot tables (EconomyContent.Loot) and gives the boss bodies
-    // their trophies. Safe to run again: it first takes out its own entries. Loot_Tier1-3 are left alone, the combat
+    // their trophies, and adds the gear of EconomyContent.GearLoot (if Build Industrial Weapons made it). Safe to run again: it first takes out its own entries. Loot_Tier1-3 are left alone, the combat
     // builder fills them by rarity. Build Combat Content and Build Suburbs Content call it at the end.
     public static class EconomyLoot
     {
@@ -19,11 +19,15 @@ namespace Dustline.EditorTools
         {
             var own = new HashSet<string>(EconomyContent.Items.Select(i => i.Id));
             var goods = new List<ItemDefinition>();
+            var gearIds = new HashSet<string>(EconomyContent.Gear.Select(i => i.Id));
+            var gear = new Dictionary<string, ItemDefinition>();
             foreach (string guid in AssetDatabase.FindAssets("t:ItemDefinition", new[] { ItemFolder }))
             {
                 var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 if (item != null && own.Contains(item.Id))
                     goods.Add(item);
+                if (item != null && gearIds.Contains(item.Id))
+                    gear[item.Id] = item;
             }
             goods.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
 
@@ -34,7 +38,8 @@ namespace Dustline.EditorTools
                 if (table == null)
                     continue;
 
-                LootEntry[] entries = LootShares.Mix(table.Entries, own, goods, share);
+                var additions = EconomyContent.GearLoot.Where(g => g.table == share.Table && gear.ContainsKey(g.item)).Select(g => (gear[g.item], g.percent)).ToList();
+                LootEntry[] entries = LootShares.Mix(LootShares.WithGear(table.Entries, own, gearIds, additions), own, goods, share);
                 var so = new SerializedObject(table);
                 SerializedProperty list = so.FindProperty("entries");
                 list.arraySize = entries.Length;

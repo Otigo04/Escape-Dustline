@@ -18,8 +18,10 @@ namespace Dustline.Fx
         CharacterController controller;
         Vector3 velocity;
         bool thrown;
+        float stunnedUntil;
 
-        public bool IsStaggered => thrown && velocity.sqrMagnitude > StaggerSpeed * StaggerSpeed;
+        // thrown by a blast or stunned: an enemy neither walks nor shoots (RangedEnemy)
+        public bool IsStaggered => Time.time < stunnedUntil || (thrown && velocity.sqrMagnitude > StaggerSpeed * StaggerSpeed);
 
         public void Add(Vector3 impulse)
         {
@@ -34,6 +36,16 @@ namespace Dustline.Fx
             velocity = Vector3.ClampMagnitude(velocity + impulse, MaxThrow);
             thrown = true;
             enabled = true;
+        }
+
+        // Holds a body still for a while (Shock Grenade), see StunStatus.
+        public static void Stun(GameObject body, float seconds)
+        {
+            if (body == null || !body.TryGetComponent(out CharacterController _))
+                return;
+            if (!body.TryGetComponent(out KnockbackReceiver receiver))
+                receiver = body.AddComponent<KnockbackReceiver>();
+            receiver.stunnedUntil = Mathf.Max(receiver.stunnedUntil, Time.time + seconds);
         }
 
         // Throws any body with a CharacterController (adds the receiver on first use). Bodies without one stay.

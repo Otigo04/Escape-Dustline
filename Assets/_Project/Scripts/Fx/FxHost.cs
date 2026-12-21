@@ -764,6 +764,81 @@ namespace Dustline.Fx
             }
         }
 
+        public void Flame(Vector3 position, float size)
+        {
+            if (assets == null)
+                return;
+            Vector3 up = Random.insideUnitSphere * 0.3f + Vector3.up * Random.Range(1.1f, 2f);
+            Emit(glow, position, up, Random.Range(0.55f, 0.95f) * size, new Color(1f, Random.Range(0.34f, 0.58f), 0.12f, 0.8f), Random.Range(0.22f, 0.38f));
+            if (Random.value < 0.35f)
+                Emit(sparks, position, Random.insideUnitSphere * 1.2f + Vector3.up * 2.6f, 0.045f, new Color(1f, 0.82f, 0.36f), 0.35f);
+            if (Random.value < 0.16f)
+                Emit(smoke, position + Vector3.up * 0.4f, Vector3.up * 1.3f, 0.6f * size, new Color(0.14f, 0.13f, 0.12f, 0.42f), 0.9f, Random.Range(0f, 360f));
+        }
+
+        public void FireBurst(Vector3 ground, float radius)
+        {
+            if (assets != null)
+            {
+                Vector3 at = ground + Vector3.up * 0.06f;
+                Emit(glow, at + Vector3.up * 0.4f, Vector3.zero, radius * 1.8f, new Color(1f, 0.55f, 0.18f, 0.9f), 0.22f);
+                Emit(ring, at, Vector3.zero, radius * 2.2f, new Color(1f, 0.5f, 0.16f, 0.8f), 0.32f);
+                Emit(scorch, ground + Vector3.up * 0.045f, Vector3.zero, radius * 1.5f, new Color(0.05f, 0.04f, 0.03f, 0.7f), 20f, Random.Range(0f, 360f));
+                for (int i = 0, n = Count(26); i < n; i++)
+                {
+                    Vector2 spot = Random.insideUnitCircle * radius;
+                    Flame(at + new Vector3(spot.x, 0.1f, spot.y), 1.3f);
+                }
+            }
+
+            ShowLight(FxLightKind.Big, ground + Vector3.up * 0.8f, new Color(1f, 0.52f, 0.2f), radius * 3f, Mathf.Min(9f, radius * 3f), 0.4f);
+            Dustline.Audio.Sfx.Play("impact_glass", ground);
+            Shake.AddTrauma(0.2f);
+        }
+
+        public void Shock(Vector3 ground, float radius)
+        {
+            var current = new Color(0.37f, 0.89f, 1f);
+            if (assets != null)
+            {
+                Vector3 at = ground + Vector3.up * 0.06f;
+                Emit(glow, at + Vector3.up * 0.5f, Vector3.zero, radius * 1.5f, new Color(0.6f, 0.95f, 1f, 0.9f), 0.16f);
+                Emit(flash, at + Vector3.up * 0.5f, Vector3.zero, radius * 0.9f, Color.white, 0.1f, Random.Range(0f, 360f));
+                Emit(ring, at, Vector3.zero, radius * 2.1f, new Color(0.37f, 0.89f, 1f, 0.9f), 0.45f);
+                Emit(ring, at, Vector3.zero, radius * 1.2f, new Color(0.8f, 0.97f, 1f, 0.7f), 0.28f);
+                for (int i = 0, n = Count(9); i < n; i++)
+                {
+                    Vector2 edge = Random.insideUnitCircle.normalized * radius * Random.Range(0.55f, 1f);
+                    Arc(at + Vector3.up * 0.3f, at + new Vector3(edge.x, 0.15f, edge.y), current);
+                }
+            }
+
+            ShowLight(FxLightKind.Big, ground + Vector3.up * 0.8f, current, radius * 2.4f, Mathf.Min(10f, radius * 2f), 0.3f);
+            Dustline.Audio.Sfx.Explosion(ground);
+            Shake.AddTrauma(0.3f);
+        }
+
+        public void Arc(Vector3 from, Vector3 to, Color color)
+        {
+            if (assets == null)
+                return;
+            const int Steps = 6;
+            Vector3 last = from;
+            for (int i = 1; i <= Steps; i++)
+            {
+                Vector3 next = Vector3.Lerp(from, to, i / (float)Steps);
+                if (i < Steps)
+                    next += Random.insideUnitSphere * 0.22f;
+                // a spark is a streak along its speed: it flies one step of the zigzag in its short life
+                Vector3 step = next - last;
+                Emit(sparks, last, step / 0.09f, 0.06f, Color.Lerp(color, Color.white, 0.4f), 0.11f);
+                Emit(glow, next, Vector3.zero, 0.3f, new Color(color.r, color.g, color.b, 0.7f), 0.12f);
+                last = next;
+            }
+        }
+
+        public void Number(Vector3 position, float amount, Color color) => SpawnNumber(position, amount, color, 0.8f, false);
+
         public void Splinters(Vector3 point, DestructibleKind kind, Color color)
         {
             if (assets == null)
