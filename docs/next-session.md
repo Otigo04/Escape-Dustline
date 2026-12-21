@@ -5,6 +5,16 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## Projekt „Lebendige Maps“ (21.12., Mac) – Überblick, am PC hier weitermachen
+
+Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich, Platzierung zufällig. Spec `docs/superpowers/specs/2026-12-21-lebendige-maps-design.md` (mit Abschnitt „Glaubwürdigkeit“: Straßen enden nie einfach, Boden detaillierter, low poly aber schön). Drei Teile:
+
+- **A – Prop-Kit neu: fertig.** Plan `docs/superpowers/plans/2026-12-21-prop-kit-neu.md`. Musterstücke `docs/devlog/props-muster/` (von Orhan abgenommen, Maßstab für alles). Neue Bauten in `tools/blender/kit2/` (vehicles, plants, street, life, landmarks, houses, buildings), Basis `bev.py`, Prüfer `contract.py`, Haken `overrides.py`, Anleitung `TEMPLATE.md`. Vergleichsblätter und Messung in `docs/devlog/props-kit2/`. In Unity exportiert, Maps neu gebaut, 776 Tests grün, Draw Calls etwa gleich (`messung.md`).
+- **B – Layout verdichten: läuft, B3 pausiert (siehe unten).** Plan `docs/superpowers/plans/2026-12-21-layout-verdichten.md`. Abgenommene Entwürfe: `docs/superpowers/specs/2026-12-21-layout-valeria-entwurf.md/.png` und `…-layout-suburbs-entwurf.md/.png` (Orhan: Zaun Sunset Heights z 55 → 44 ok). Reihenfolge: B3 fertig machen → B4 Suburbs → B5 Valeria → B6 Abnahme mit Handy-Build und CHANGELOG. Bekannte stumpfe Wegenden aus den Entwürfen: Valeria „Obergasse“ und „Teichweg“, Suburbs Gartenstraße West und Schulstraße Nord.
+- **C – Dressing mit Sinn, Bodendetails, mehr Leben: noch nicht begonnen.** Kommt nach B. Eigener Plan nötig.
+
+**Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
+
 ## Stand 21.12., Mac: Teil B3 pausiert
 
 Plan `docs/superpowers/plans/2026-12-21-layout-verdichten.md`, Task B3. Commits `4fe1e68` (Export), `f93809b` (wip Code und Tests). Nicht gepusht.
