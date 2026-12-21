@@ -22,7 +22,7 @@ namespace Dustline.EditorTools
         const string Folder = "Assets/_Project/Resources/" + MinimapData.Folder;
         const int Resolution = 1024;
         const float Margin = 4f;
-        static readonly string[] Scenes = { SceneNames.Raid, SceneNames.RaidSuburbs, SceneNames.RaidTutorial };
+        static readonly string[] Scenes = { SceneNames.Raid, SceneNames.RaidSuburbs, SceneNames.RaidIndustrial, SceneNames.RaidTutorial };
 
         [MenuItem("Dustline/Bake Minimaps")]
         public static void BakeAll()
@@ -54,6 +54,12 @@ namespace Dustline.EditorTools
             if (!scene.isLoaded)
             {
                 string path = $"Assets/_Project/Scenes/{sceneName}.unity";
+                if (!File.Exists(path))
+                {
+                    Debug.LogWarning($"Bake Minimaps: {path} is not built yet, skipped.");
+                    return;
+                }
+
                 scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
                 opened = true;
             }
@@ -140,8 +146,26 @@ namespace Dustline.EditorTools
                     HideUnder<ExtractionZone>(root, hidden);
                     HideUnder<ExtractionFlare>(root, hidden);
                     Hide(root.GetComponentsInChildren<ParticleSystemRenderer>(true), hidden);
+                    if (target.name == SceneNames.RaidIndustrial)
+                        HideUpperStoreys(root, hidden);
                 }
             }
+        }
+
+        // The map shows floor plans: roofs and upper storeys (parts named Roof, L1, L2 or ending in _Roof, _L1, _L2) stay out.
+        static void HideUpperStoreys(GameObject root, List<Renderer> hidden)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                if (IsUpperStorey(t.name))
+                    Hide(t.GetComponentsInChildren<Renderer>(true), hidden);
+        }
+
+        public static bool IsUpperStorey(string name)
+        {
+            foreach (string part in new[] { "Roof", "L1", "L2" })
+                if (name == part || name.EndsWith("_" + part, System.StringComparison.Ordinal))
+                    return true;
+            return false;
         }
 
         static void HideUnder<T>(GameObject root, List<Renderer> hidden) where T : Component
@@ -160,13 +184,16 @@ namespace Dustline.EditorTools
                 }
         }
 
-        // The playable area: Suburbs and Valeria from their layouts, else the "Raid Bounds" walls (the tutorial map), else the "Ground..." renderers.
+        // The playable area: Suburbs, Valeria and the Industrial Zone from their layouts, else the "Raid Bounds" walls (the tutorial map), else the "Ground..." renderers.
         static Bounds MapBounds(Scene scene, string sceneName)
         {
             if (sceneName == SceneNames.RaidSuburbs)
                 return new Bounds(Vector3.zero, new Vector3(SuburbsLayout.Half * 2f, 1f, SuburbsLayout.Half * 2f));
             if (sceneName == SceneNames.Raid)
                 return new Bounds(Vector3.zero, new Vector3(ValeriaLayout.Half * 2f, 1f, ValeriaLayout.Half * 2f));
+
+            if (sceneName == SceneNames.RaidIndustrial)
+                return new Bounds(Vector3.zero, new Vector3(IndustrialLayout.Half * 2f, 1f, IndustrialLayout.Half * 2f));
 
             bool any = false;
             var bounds = new Bounds();

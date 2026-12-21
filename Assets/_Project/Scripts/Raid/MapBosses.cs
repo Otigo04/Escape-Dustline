@@ -16,9 +16,13 @@ namespace Dustline.Raid
             if (sceneName == Core.SceneNames.Raid)
                 homes.AddRange(ValeriaLayout.BossHomes());
             else if (sceneName == Core.SceneNames.RaidSuburbs)
+            {
                 foreach (SuburbsLayout.Squad squad in SuburbsLayout.Squads)
                     if (squad.Boss)
                         homes.Add(squad.Position);
+            }
+            else if (sceneName == Core.SceneNames.RaidIndustrial)
+                homes.AddRange(IndustrialLayout.BossHomes());
             return homes;
         }
 

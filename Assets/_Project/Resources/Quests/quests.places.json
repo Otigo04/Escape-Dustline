@@ -44,11 +44,11 @@
     { "id": "s_entrance_area", "map": "suburbs", "name": "the way in", "x": -50, "z": -58, "w": 50, "d": 40 },
     { "id": "s_sunset_heights", "map": "suburbs", "name": "Sunset Heights", "x": 0, "z": 62.5, "w": 200, "d": 35 },
 
-    { "id": "i_gate_lodge", "map": "industrial", "name": "the gate lodge", "x": -40, "z": -50, "r": 4 },
-    { "id": "i_locker_room", "map": "industrial", "name": "the locker room", "x": 0, "z": 0, "r": 4 },
-    { "id": "i_control_room", "map": "industrial", "name": "the control room", "x": 30, "z": 20, "r": 4 },
-    { "id": "i_rail_yard", "map": "industrial", "name": "the signal box at the rail yard", "x": -30, "z": 40, "r": 4 },
-    { "id": "i_foreman_office", "map": "industrial", "name": "the Foreman's office", "x": 40, "z": 50, "r": 4 },
-    { "id": "i_vault", "map": "industrial", "name": "the smelter vault", "x": 45, "z": 55, "r": 4 }
+    { "id": "i_gate_lodge", "map": "industrial", "name": "the gate lodge", "x": -70, "z": -103, "r": 4, "floor": 0 },
+    { "id": "i_locker_room", "map": "industrial", "name": "the locker room", "x": 26, "z": -18, "r": 4, "floor": 0 },
+    { "id": "i_control_room", "map": "industrial", "name": "the control room", "x": -86, "z": 32, "r": 4, "floor": 2 },
+    { "id": "i_rail_yard", "map": "industrial", "name": "the signal box at the rail yard", "x": 104, "z": -73, "r": 4, "floor": 0 },
+    { "id": "i_foreman_office", "map": "industrial", "name": "the Foreman's office", "x": 97, "z": 97, "r": 4, "floor": 2 },
+    { "id": "i_vault", "map": "industrial", "name": "the smelter vault", "x": 89, "z": 87.5, "r": 2.5, "floor": 0 }
   ]
 }

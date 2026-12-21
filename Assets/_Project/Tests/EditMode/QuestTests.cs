@@ -585,14 +585,15 @@ namespace Dustline.Tests
             Assert.AreEqual(14, Count("Q-MAIN-"));
             Assert.AreEqual(3, Count("Q-SEC-"));
 
-            // the Industrial Zone does not exist yet: these wait, hidden (masterplan 14.2, plus Q-SD-04-03 that follows Q-SD-04-02)
+            // the quests of the Industrial Zone (masterplan 14.2, plus Q-SD-04-03 that follows Q-SD-04-02, and the boss jobs)
             var industrial = pack.quests.Where(q => q.maps.Contains("industrial")).Select(q => q.id).ToList();
             CollectionAssert.AreEquivalent(new[]
             {
                 "Q-WD-05-01", "Q-WD-05-02", "Q-WD-05-03", "Q-SD-04-02", "Q-SD-04-03",
-                "Q-MAIN-4-01", "Q-MAIN-4-02", "Q-MAIN-4-03", "Q-MAIN-5-01", "Q-MAIN-5-02"
+                "Q-MAIN-4-01", "Q-MAIN-4-02", "Q-MAIN-4-03", "Q-MAIN-5-01", "Q-MAIN-5-02",
+                "Q-IND-01", "Q-IND-02", "Q-IND-03"
             }, industrial);
-            Assert.IsFalse(QuestRuntime.MapAvailable("industrial"), "when the map comes, these quests open by themselves");
+            Assert.IsTrue(QuestRuntime.MapAvailable("industrial"), "the map is in the game, so these quests are open");
         }
 
         [Test]
@@ -686,7 +687,7 @@ namespace Dustline.Tests
             QuestPack pack = Bundled(out _);
             foreach (QuestPlace p in pack.places)
             {
-                float half = p.map == "valeria" ? 56f : p.map == "suburbs" ? 80f : 100f;
+                float half = p.map == "valeria" ? 56f : p.map == "suburbs" ? 80f : Dustline.Raid.IndustrialLayout.Half;
                 Assert.LessOrEqual(Mathf.Abs(p.x), half, p.id);
                 Assert.LessOrEqual(Mathf.Abs(p.z), half, p.id);
             }
@@ -696,11 +697,11 @@ namespace Dustline.Tests
                     foreach (string id in o.places)
                     {
                         QuestPlace place = pack.Place(id);
-                        if (place.map == "industrial")
-                            continue;
                         IEnumerable<Vector2> spots = place.map == "valeria"
                             ? Dustline.Raid.ValeriaLayout.Containers.Select(c => new Vector2(c.X, c.Z))
-                            : Dustline.Raid.SuburbsLayout.Containers.Select(c => new Vector2(c.X, c.Z));
+                            : place.map == "suburbs"
+                                ? Dustline.Raid.SuburbsLayout.Containers.Select(c => new Vector2(c.X, c.Z))
+                                : Dustline.Raid.IndustrialLayout.Containers.Where(c => c.Floor == place.floor && string.IsNullOrEmpty(c.Variant)).Select(c => c.At);
                         Assert.IsTrue(spots.Any(s => Vector2.Distance(s, new Vector2(place.x, place.z)) < 9f),
                             $"{q.id}: no container near {id}");
                     }

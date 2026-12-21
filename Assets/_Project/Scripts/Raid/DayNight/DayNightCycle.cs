@@ -30,7 +30,10 @@ namespace Dustline.Raid
         // Darkness of the running raid; 0 where there is no cycle (camp, boot).
         public static float CurrentDarkness => Instance != null ? Instance.Darkness : 0f;
 
-        // Fires about once per game minute with the new darkness (lamps and fire lights listen to it).
+        // How dark it looks, for lamps and glow: the same unless the map changes its sky (MapSky). Sight uses CurrentDarkness.
+        public static float CurrentLampDarkness => Instance != null ? Instance.lampDarkness : 0f;
+
+        // Fires about once per game minute with the new lamp darkness (lamps and fire lights listen to it).
         // static: subscribe in OnEnable, unsubscribe in OnDisable
         public static event System.Action<float> DarknessChanged;
 
@@ -40,6 +43,7 @@ namespace Dustline.Raid
         WhiteBalance balance;
         float applied = float.NaN;
         float darkness;
+        float lampDarkness;
 
         // The entry point fires once, for the first scene; raids load later, so listen to every scene load too.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -64,7 +68,9 @@ namespace Dustline.Raid
         {
             Instance = this;
             clock = new TimeOfDay(RaidTimeChoice.StartHour);
-            darkness = SkyKeyframes.Evaluate(clock.Hour).Darkness;
+            SkyState start = SkyKeyframes.Evaluate(clock.Hour);
+            darkness = start.Darkness;
+            lampDarkness = Dustline.World.MapSky.Apply(start).Darkness;
             Dustline.Enemies.RangedEnemy.DetectionScale = NightDetectionScale;
         }
 
@@ -87,7 +93,7 @@ namespace Dustline.Raid
             if (sun == null)
             {
                 Debug.LogWarning("Day Night Cycle: no directional light in the scene, the cycle is off.");
-                darkness = 0f;
+                darkness = lampDarkness = 0f;
                 enabled = false;
                 return;
             }
@@ -115,6 +121,13 @@ namespace Dustline.Raid
         {
             clock.Set(hour);
             darkness = SkyKeyframes.Evaluate(clock.Hour).Darkness;
+            if (sun != null)
+                Apply(true);
+        }
+
+        // Sets the light again at the same hour (the map's sky changed, like a power failure).
+        public void Refresh()
+        {
             if (sun != null)
                 Apply(true);
         }
@@ -153,6 +166,9 @@ namespace Dustline.Raid
 
             applied = clock.Hour;
             SkyState s = SkyKeyframes.Evaluate(clock.Hour);
+            // enemy sight keeps the plain darkness, whatever the map does to the light
+            darkness = s.Darkness;
+            s = Dustline.World.MapSky.Apply(s);
 
             sun.color = s.SunColor;
             sun.intensity = s.SunIntensity;
@@ -168,8 +184,8 @@ namespace Dustline.Raid
             if (balance != null)
                 balance.temperature.value = s.Temperature;
 
-            float previous = darkness;
-            darkness = s.Darkness;
+            float previous = lampDarkness;
+            lampDarkness = s.Darkness;
             // listeners only need to know when the darkness really moved (and on every forced apply)
             if (force || Mathf.Abs(s.Darkness - previous) > 0.0005f)
                 DarknessChanged?.Invoke(s.Darkness);
