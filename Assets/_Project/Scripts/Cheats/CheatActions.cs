@@ -169,6 +169,62 @@ namespace Dustline.Cheats
             return $"{currency}: {state.Wallet.Get(currency)}";
         }
 
+        // Drops a test letter into the mailbox, the way a game master would send one later.
+        // kind: "gift" (coins and crystals), "item" (a stack of the first catalog item), "news" (announcement, no gift),
+        // "expiring" (a gift that is gone after two minutes).
+        public static string SendMail(string kind)
+        {
+            if (GameSession.Current == null)
+                return "No game state yet.";
+
+            long now = Mail.GameMail.UnixSeconds(System.DateTime.UtcNow);
+            var letter = new Mail.MailMessage
+            {
+                id = $"CHEAT-{kind}-{System.Guid.NewGuid():N}",
+                from = "Game Master",
+                subject = "Test letter",
+                body = "A letter from the cheat menu.",
+            };
+            switch (kind)
+            {
+                case "gift":
+                    letter.subject = "A gift from the camp";
+                    letter.body = "Thank you for playing. Here is something for your next raid.";
+                    letter.attachments.Add(new Pass.PassReward { kind = "COINS", id = "", count = 500 });
+                    letter.attachments.Add(new Pass.PassReward { kind = "CRYSTALS", id = "", count = 25 });
+                    break;
+                case "item":
+                    ItemDefinition first = null;
+                    var catalog = Resources.Load<ItemCatalog>("ItemCatalog");
+                    if (catalog != null)
+                        foreach (ItemDefinition item in catalog.Items)
+                            if (item != null && item.Category != ItemCategory.Quest)
+                            {
+                                first = item;
+                                break;
+                            }
+                    if (first == null)
+                        return "No items in the catalog.";
+                    letter.subject = "Supplies";
+                    letter.body = $"The traders put together a package for you: {first.DisplayName}.";
+                    letter.attachments.Add(new Pass.PassReward { kind = "ITEM", id = first.Id, count = 3 });
+                    break;
+                case "news":
+                    letter.from = "Dustline Team";
+                    letter.subject = "Server maintenance tonight";
+                    letter.body = "The camp will be quiet for an hour tonight while we fix the radio mast. Nothing you own is lost.";
+                    letter.announcement = true;
+                    break;
+                case "expiring":
+                    letter.subject = "Quick, before it's gone";
+                    letter.body = "This gift disappears in two minutes.";
+                    letter.expiresUtc = now + 120;
+                    letter.attachments.Add(new Pass.PassReward { kind = "CRYSTALS", id = "", count = 5 });
+                    break;
+            }
+            return Mail.GameMail.Send(letter) ? $"Letter sent: {letter.subject}" : "The letter was not delivered.";
+        }
+
         public static string AddXp(int amount)
         {
             GameState state = GameSession.Current;

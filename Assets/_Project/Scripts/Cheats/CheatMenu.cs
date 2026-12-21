@@ -338,6 +338,14 @@ namespace Dustline.Cheats
             body.Add(unlock);
             body.Add(Hint("Works on the save you are playing (not in the arena). Levels only go up."));
 
+            Section("Mailbox");
+            var mail = Row();
+            mail.Add(Btn("Gift letter", () => Say(CheatActions.SendMail("gift"))));
+            mail.Add(Btn("Item package", () => Say(CheatActions.SendMail("item"))));
+            mail.Add(Btn("Announcement", () => Say(CheatActions.SendMail("news"))));
+            mail.Add(Btn("Expires in 2 min", () => Say(CheatActions.SendMail("expiring"))));
+            body.Add(mail);
+
             Section("Loadout now (adds to backpack or storage)");
             var presets = Row();
             foreach (LoadoutPreset preset in LoadoutPresets.All)
