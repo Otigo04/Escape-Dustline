@@ -51,7 +51,7 @@ namespace Dustline.Enemies
             EnemyAccents.Attach(gameObject, chest, "Vest", PrimitiveType.Cube, new Vector3(0f, -0.04f, 0.02f), new Vector3(0.68f, 0.52f, 0.5f), VestColor);
             EnemyAccents.Attach(gameObject, chest, "Charge L", PrimitiveType.Cylinder, new Vector3(-0.15f, -0.04f, 0.29f), new Vector3(0.13f, 0.2f, 0.13f), Charge);
             EnemyAccents.Attach(gameObject, chest, "Charge R", PrimitiveType.Cylinder, new Vector3(0.15f, -0.04f, 0.29f), new Vector3(0.13f, 0.2f, 0.13f), Charge);
-            blinker = EnemyAccents.Attach(gameObject, chest, "Vest Light", PrimitiveType.Sphere, new Vector3(0f, 0.2f, 0.28f), Vector3.one * 0.15f, LightOn);
+            blinker = EnemyAccents.Attach(gameObject, chest, "Vest Light", PrimitiveType.Sphere, new Vector3(0f, 0.2f, 0.28f), Vector3.one * 0.15f, LightOn, glow: true);
             flash?.Refresh();
         }
 
@@ -64,7 +64,7 @@ namespace Dustline.Enemies
                 return;
 
             fuseEnd = Time.time + fuseSeconds;
-            ring = EnemyAccents.Ring(transform, radius / Mathf.Max(0.01f, transform.lossyScale.x), 0.05f, LightOn);
+            ring = EnemyAccents.Ring(transform, radius / Mathf.Max(0.01f, transform.lossyScale.x), 0.05f, LightOn, glow: true);
             flash?.Flash(LightOn, fuseSeconds);
             CombatFx.PlaySound(FxSynth.Sound.Whoosh, transform.position, 0.6f, 1.6f);
         }
