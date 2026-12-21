@@ -377,6 +377,97 @@ namespace Dustline.EditorTools
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)
                     r.shadowCastingMode = ShadowCastingMode.Off;
+            MergeDressing(root, level);
+        }
+
+        const float DressingChunk = 16f, TallPiece = 2.3f;
+
+        // 1300 single renderers would be far too many draw calls on a phone (like SuburbsChunkMerger, without the palette):
+        // the low clutter (fences, hay, sandbags, crates, wrecks) is folded into one mesh per 16 m chunk and shadow mode,
+        // one submesh per material, named "Chunk ..." so the OcclusionFader leaves it alone. Tall pieces (trees, lamps,
+        // the windmill, the watchtower) can hide the player, so each stays single, folded into one renderer that fades
+        // on its own. Colliders, moving parts (Anim_*) and marks (Light, Chimney) stay.
+        static void MergeDressing(Transform dressing, Transform level)
+        {
+            foreach (Transform child in dressing.Cast<Transform>().ToArray())
+                if (PrefabUtility.IsPartOfPrefabInstance(child.gameObject))
+                    PrefabUtility.UnpackPrefabInstance(child.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+
+            var chunks = new Dictionary<(int x, int z, bool shadows), Dictionary<Material, List<CombineInstance>>>();
+            foreach (Transform piece in dressing.Cast<Transform>().ToArray())
+            {
+                MeshRenderer[] renderers = piece.GetComponentsInChildren<MeshRenderer>(true)
+                    .Where(r => r.enabled && !r.name.StartsWith("COL_") && !Moves(r.transform)).ToArray();
+                if (renderers.Length == 0)
+                    continue;
+                if (renderers.Max(r => r.bounds.max.y) > TallPiece)
+                {
+                    bool shadows = renderers.Any(r => r.shadowCastingMode != ShadowCastingMode.Off);
+                    Merge(piece.gameObject, r => "Piece");
+                    foreach (Renderer merged in piece.GetComponentsInChildren<Renderer>(true))
+                        if (merged.name == "Piece" && !shadows)
+                            merged.shadowCastingMode = ShadowCastingMode.Off;
+                    piece.gameObject.AddComponent<CameraRig.FadeGroup>();
+                    continue;
+                }
+
+                foreach (MeshRenderer renderer in renderers)
+                {
+                    var filter = renderer.GetComponent<MeshFilter>();
+                    if (filter == null || filter.sharedMesh == null)
+                        continue;
+                    Vector3 center = renderer.bounds.center;
+                    var key = (Mathf.FloorToInt(center.x / DressingChunk), Mathf.FloorToInt(center.z / DressingChunk), renderer.shadowCastingMode != ShadowCastingMode.Off);
+                    if (!chunks.TryGetValue(key, out var byMaterial))
+                        chunks[key] = byMaterial = new Dictionary<Material, List<CombineInstance>>();
+                    Mesh mesh = filter.sharedMesh;
+                    Material[] own = renderer.sharedMaterials;
+                    for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                    {
+                        Material source = own[Mathf.Min(sub, own.Length - 1)];
+                        if (!byMaterial.TryGetValue(source, out var list))
+                            byMaterial[source] = list = new List<CombineInstance>();
+                        list.Add(new CombineInstance { mesh = mesh, subMeshIndex = sub, transform = renderer.localToWorldMatrix });
+                    }
+
+                    Object.DestroyImmediate(renderer);
+                    Object.DestroyImmediate(filter);
+                }
+
+                foreach (Transform t in piece.GetComponentsInChildren<Transform>(true).Reverse())
+                    if (t != piece && t.childCount == 0 && t.GetComponents<Component>().Length == 1 && !IsMark(t.name))
+                        Object.DestroyImmediate(t.gameObject);
+            }
+
+            var root = new GameObject("Valeria Chunks").transform;
+            root.SetParent(level, false);
+            foreach (var pair in chunks.OrderBy(p => p.Key.x).ThenBy(p => p.Key.z).ThenBy(p => p.Key.shadows))
+            {
+                string name = $"Chunk {pair.Key.x} {pair.Key.z}" + (pair.Key.shadows ? "" : " flat");
+                var materials = new List<Material>();
+                var parts = new List<CombineInstance>();
+                foreach (var byMaterial in pair.Value)
+                {
+                    var part = new Mesh { indexFormat = IndexFormat.UInt32 };
+                    part.CombineMeshes(byMaterial.Value.ToArray(), true, true);
+                    parts.Add(new CombineInstance { mesh = part, transform = Matrix4x4.identity });
+                    materials.Add(byMaterial.Key);
+                }
+
+                var merged = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
+                merged.CombineMeshes(parts.ToArray(), false, false);
+                foreach (CombineInstance part in parts)
+                    Object.DestroyImmediate(part.mesh);
+                SuburbsAssetStore.Add(store, merged);
+
+                var go = new GameObject(name);
+                go.transform.SetParent(root, false);
+                go.AddComponent<MeshFilter>().sharedMesh = merged;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterials = materials.ToArray();
+                renderer.shadowCastingMode = pair.Key.shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+            }
         }
 
         const float ForestEnd = 92f, TreeSpacing = 3f, ForestChunk = 16f;
@@ -518,6 +609,10 @@ namespace Dustline.EditorTools
                 instance.transform.position = new Vector3(spot.X, 0.02f, spot.Z);
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
                 SetLootTier(instance, ValeriaLayout.LootTier(spot.Zone));
+                // a container is 10 to 20 small parts: only its body casts a shadow (half the draw calls on a phone)
+                foreach (Renderer r in instance.GetComponentsInChildren<Renderer>(true))
+                    if (r.name.StartsWith("Deco_"))
+                        r.shadowCastingMode = ShadowCastingMode.Off;
             }
 
             var loot = new GameObject("Loot");
