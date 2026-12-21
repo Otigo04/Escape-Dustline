@@ -7,7 +7,9 @@ namespace Dustline.UI
     // or stays at its fixed spot, depending on the setting. Value is the stick direction, length 0..1.
     public class VirtualJoystick : VisualElement
     {
-        const float Radius = 110f;
+        // bigger and further from the screen edge after the first phone test (POCO X3)
+        const float Radius = 130f;
+        const float EdgeGap = 90f;
 
         readonly VisualElement ring;
         readonly VisualElement knob;
@@ -64,9 +66,9 @@ namespace Dustline.UI
             if (pointerId >= 0)
                 return;
 
-            restPosition = new Vector2(RightSide ? layout.width - Radius - 70f : Radius + 70f, layout.height - Radius - 70f);
+            restPosition = new Vector2(RightSide ? layout.width - Radius - EdgeGap : Radius + EdgeGap, layout.height - Radius - EdgeGap);
             if (float.IsNaN(restPosition.y))
-                restPosition = new Vector2(Radius + 70f, 300f);
+                restPosition = new Vector2(Radius + EdgeGap, 300f);
             Place(restPosition);
             knob.style.translate = new Translate(0, 0);
             SetHeld(false);

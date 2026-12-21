@@ -137,8 +137,8 @@
 
 /* --- Joystick --- */
 .joystick-zone { position: absolute; left: 0; bottom: 0; width: 900px; height: 700px; }
-.joystick-ring { position: absolute; width: 220px; height: 220px; }
-.joystick-knob { position: absolute; left: 60px; top: 60px; width: 100px; height: 100px; }
+.joystick-ring { position: absolute; width: 260px; height: 260px; }
+.joystick-knob { position: absolute; left: 80px; top: 80px; width: 100px; height: 100px; }
 
 /* --- Toasts and banner --- */
 .toasts { position: absolute; left: 0; right: 0; top: 236px; align-items: center; }
@@ -555,8 +555,8 @@
 .hud-button-count { position: absolute; right: -2px; bottom: -2px; min-width: 48px; height: 48px; border-radius: 24px; background-color: rgb(242, 163, 58); color: rgb(36, 24, 12); font-size: 30px; -unity-font-style: bold; -unity-text-align: middle-center; margin: 0; }
 .hud-extract { position: absolute; left: 50%; bottom: 190px; width: 700px; margin-left: -350px; align-items: stretch; display: none; }
 .hud-flash { position: absolute; left: -40px; top: -30px; right: -40px; bottom: -30px; background-color: rgb(204, 14, 14); opacity: 0; }
-.stick-left { width: 480px; height: 440px; }
-.stick-right { position: absolute; left: auto; right: 0; width: 440px; height: 440px; }
+.stick-left { width: 540px; height: 500px; }
+.stick-right { position: absolute; left: auto; right: 0; width: 500px; height: 500px; }
 .result { position: absolute; left: -40px; top: -30px; right: -40px; bottom: -30px; background-color: rgba(8, 9, 14, 0.86); align-items: center; justify-content: center; }
 .result-title { font-size: 120px; -unity-font-style: bold; text-shadow: 4px 6px 0 rgba(0, 0, 0, 0.6); margin: 0; }
 .result-sub { font-size: 40px; color: rgb(232, 228, 214); -unity-text-align: middle-center; white-space: normal; margin-bottom: 20px; }

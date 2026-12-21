@@ -109,18 +109,18 @@ namespace Dustline.UI
             questTracker = new QuestTracker(controls);
 
             dodgeButton = new HudButton(HudIcon.Dodge, 156f, new Color(0.36f, 0.78f, 1f), () => dodge?.RequestDodge());
-            Place(dodgeButton, 330f, 30f);
+            Place(dodgeButton, 380f, 24f);
             grenadeButton = new HudButton(HudIcon.Grenade, 136f, new Color(0.95f, 0.64f, 0.23f), () => weapon?.ThrowGrenade());
-            Place(grenadeButton, 340f, 214f);
+            Place(grenadeButton, 392f, 210f);
             reloadButton = new HudButton(HudIcon.Reload, 124f, new Color(0.95f, 0.79f, 0.3f), () => weapon?.Reload());
-            Place(reloadButton, 180f, 340f);
+            Place(reloadButton, 180f, 382f);
             // above the reload button, under the backpack; the position is checked in the play test
             flashlightButton = new HudButton(HudIcon.Flashlight, 112f, new Color(1f, 0.92f, 0.6f), () => flashlight.Toggle());
-            Place(flashlightButton, 190f, 490f);
+            Place(flashlightButton, 190f, 524f);
 
             // left of the ammo panel, next to the move stick: on the right it lay on top of the ammo on every screen shape
             healButton = new HudButton(HudIcon.Heal, 124f, new Color(0.45f, 0.95f, 0.55f), Heal);
-            healButton.style.left = 366f;
+            healButton.style.left = 400f;
             healButton.style.bottom = 36f;
             controls.Add(healButton);
 
