@@ -44,7 +44,8 @@ namespace Dustline.UI
 
         public override void Build(VisualElement body)
         {
-            preview?.Refresh();
+            // hats and hair are picked without the helmet on
+            preview?.Refresh(tab != Tab.Hair && tab != Tab.Hat);
 
             var layout = UiKit.Div("char-layout");
 

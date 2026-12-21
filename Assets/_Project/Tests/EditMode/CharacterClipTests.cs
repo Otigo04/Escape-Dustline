@@ -10,7 +10,8 @@ namespace Dustline.Tests
         static readonly string[] Names =
         {
             "Idle_U", "Idle_A", "Idle_Aim", "Walk_U", "Walk_A", "Walk_Aim", "Run_U", "Run_A", "Run_Aim",
-            "Roll", "Death", "Search",
+            "Idle_L", "Idle_LAim", "Walk_L", "Walk_LAim", "Run_L", "Run_LAim",
+            "Roll", "Death", "Search", "Reload_P", "Reload_L",
         };
 
         [TestCaseSource(nameof(Names))]

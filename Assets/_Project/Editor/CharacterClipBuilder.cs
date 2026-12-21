@@ -18,6 +18,9 @@ namespace Dustline.EditorTools
             var importer = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
             importer.animationType = ModelImporterAnimationType.Generic;
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            // the feet and the hands on the gun are placed exactly, so the clips keep more precision than the default 0.5
+            importer.animationRotationError = 0.1f;
+            importer.animationPositionError = 0.1f;
             importer.SaveAndReimport();
             var clips = new List<ModelImporterClipAnimation>();
             foreach (ModelImporterClipAnimation d in importer.defaultClipAnimations)
