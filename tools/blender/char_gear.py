@@ -198,7 +198,7 @@ def build(m, lp, arm, attach, prism, block, blob, HC):
     caps("Plate", "GearOlive", "GearOliveDark", 0.136,
          lambda k: [(block(0.080, 0.090, 0.016, 0.94, 0.004), "GearTan", (k * 0.372, 0.0, 1.022), (0, k * 24, 0), 0.0)])
 
-    # Plattenträger: oliv, dicke Platten vorn und hinten, drei Magazintaschen in Sand, Funkantenne
+    # Plattenträger: oliv, dicke Platten vorn und hinten, drei dunkle Magazintaschen (in Sand sahen sie wie eine Pappe vor dem Bauch aus), Funkantenne
     plate = [
         ring(0.314, 0.330, 0.190, 0.660, "GearOliveDark", 0.81),
         (block(0.370, 0.070, 0.270, 0.80, 0.022), "GearOlive", (0, -0.262, 0.700), (3, 0, 0)),
@@ -212,8 +212,8 @@ def build(m, lp, arm, attach, prism, block, blob, HC):
         (block(0.016, 0.016, 0.260), "dark", (0.195, 0.305, 0.950), (-8, 6, 0), 0.0),
     ]
     for x in (-0.122, 0.0, 0.122):
-        plate.append((block(0.102, 0.062, 0.130, 0.94, 0.010), "GearTan", (x, -0.318, 0.672), (3, 0, 0)))
-        plate.append((block(0.106, 0.068, 0.036, 0.96, 0.006), "GearOliveDark", (x, -0.320, 0.786), (3, 0, 0)))
+        plate.append((block(0.102, 0.062, 0.130, 0.94, 0.010), "GearOliveDark", (x, -0.318, 0.672), (3, 0, 0)))
+        plate.append((block(0.106, 0.068, 0.036, 0.96, 0.006), "GearOlive", (x, -0.320, 0.786), (3, 0, 0)))
     part("Gear_Vest_Plate", "Chest", C, plate)
 
     # Warlord: dunkler Stahl in Schichten, Kragen, rote Kanten, mächtige Schulterplatten mit Stachel, Platten an der Hüfte
