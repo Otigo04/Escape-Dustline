@@ -58,10 +58,10 @@ namespace Dustline.Tests
             grid.Add(medkit, 1);
             grid.Add(bandage, 2);
 
-            Assert.AreEqual(bandage, PlayerHealer.Pick(grid, 20f).Item);
-            Assert.AreEqual(medkit, PlayerHealer.Pick(grid, 40f).Item);
-            Assert.AreEqual(medkit, PlayerHealer.Pick(grid, 90f).Item, "nothing fills it, take the strongest");
-            Assert.IsNull(PlayerHealer.Pick(new GridInventory(2, 2), 10f));
+            Assert.AreEqual(bandage, HealSelection.Pick(grid, 20f).Item);
+            Assert.AreEqual(medkit, HealSelection.Pick(grid, 40f).Item);
+            Assert.AreEqual(medkit, HealSelection.Pick(grid, 90f).Item, "nothing fills it, take the strongest");
+            Assert.IsNull(HealSelection.Pick(new GridInventory(2, 2), 10f));
 
             Object.DestroyImmediate(bandage);
             Object.DestroyImmediate(medkit);

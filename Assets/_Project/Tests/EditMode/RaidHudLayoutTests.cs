@@ -1,0 +1,109 @@
+using System.Collections.Generic;
+using Dustline.UI;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Dustline.Tests
+{
+    // The raid HUD on the usual phone shapes: the ammunition and the heal choice cover nothing else. And the ammo numbers.
+    public class RaidHudLayoutTests
+    {
+        // Size of the safe area in panel units. BasePanelSettings: 1660 x 934, match 0.5; margins 36 / 24 (.safe-area).
+        static Vector2 Safe(float width, float height, float notch)
+        {
+            float scale = Mathf.Sqrt(width / 1660f * (height / 934f));
+            return new Vector2((width - notch) / scale - 72f, height / scale - 48f);
+        }
+
+        // y up from the bottom edge
+        static Rect Right(Vector2 safe, float right, float bottom, float width, float height) =>
+            new Rect(safe.x - right - width, bottom, width, height);
+
+        static Dictionary<string, Rect> Fixed(Vector2 safe)
+        {
+            var parts = new Dictionary<string, Rect>
+            {
+                // rings of the sticks (VirtualJoystick: radius 130, 90 from the edges)
+                ["move stick"] = new Rect(90f, 90f, 260f, 260f),
+                ["aim stick"] = Right(safe, 90f, 90f, 260f, 260f),
+                ["dodge"] = Right(safe, RaidHudLayout.DodgeRight, RaidHudLayout.DodgeBottom, RaidHudLayout.DodgeSize, RaidHudLayout.DodgeSize),
+                ["grenade"] = Right(safe, RaidHudLayout.GrenadeRight, RaidHudLayout.GrenadeBottom, RaidHudLayout.GrenadeSize, RaidHudLayout.GrenadeSize),
+                ["reload"] = Right(safe, RaidHudLayout.ReloadRight, RaidHudLayout.ReloadBottom, RaidHudLayout.ReloadSize, RaidHudLayout.ReloadSize),
+                ["flashlight"] = Right(safe, RaidHudLayout.FlashlightRight, RaidHudLayout.FlashlightBottom, RaidHudLayout.FlashlightSize, RaidHudLayout.FlashlightSize),
+                // .hud-hp, .bag-button, the small map
+                ["health"] = new Rect(0f, safe.y - 108f, 560f, 108f),
+                ["backpack"] = Right(safe, 0f, safe.y - 132f, 132f, 132f),
+                ["minimap"] = Right(safe, 150f, safe.y - 180f, 180f, 180f),
+            };
+            return parts;
+        }
+
+        [Test]
+        public void AmmoAndHealChoice_CoverNothing(
+            [Values(2400f, 2340f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
+        {
+            Vector2 safe = Safe(width, 1080f, notch);
+            Rect ammo = Right(safe, RaidHudLayout.AmmoRight, RaidHudLayout.AmmoBottom, RaidHudLayout.AmmoWidth, RaidHudLayout.AmmoHeight);
+            var heal = new Rect(RaidHudLayout.HealLeft, RaidHudLayout.HealBottom - RaidHudLayout.ChipDown,
+                RaidHudLayout.HealSize + RaidHudLayout.ChipOut, RaidHudLayout.HealSize + RaidHudLayout.ChipDown);
+            // two columns, more kinds than the game has
+            Vector2 size = RaidHudLayout.FlyoutSize(10);
+            var flyout = new Rect(RaidHudLayout.HealLeft, RaidHudLayout.HealBottom + RaidHudLayout.HealSize + RaidHudLayout.FlyoutGap, size.x, size.y);
+
+            foreach (KeyValuePair<string, Rect> part in Fixed(safe))
+            {
+                Assert.IsFalse(ammo.Overlaps(part.Value), "ammo over " + part.Key);
+                Assert.IsFalse(heal.Overlaps(part.Value), "heal over " + part.Key);
+                Assert.IsFalse(flyout.Overlaps(part.Value), "choice over " + part.Key);
+            }
+
+            Assert.IsFalse(ammo.Overlaps(heal), "ammo over heal");
+            Assert.IsFalse(ammo.Overlaps(flyout), "ammo over choice");
+            Assert.IsFalse(heal.Overlaps(flyout), "heal over choice");
+            // .hud-extract starts 190 above the edge in the middle of the screen
+            Assert.Less(ammo.yMax, 190f);
+        }
+
+        [Test]
+        public void ChoiceEntries_StackUpwards_WithoutOverlap()
+        {
+            for (int count = 1; count <= 10; count++)
+            {
+                Vector2 size = RaidHudLayout.FlyoutSize(count);
+                Assert.AreEqual(size.y, RaidHudLayout.Entry(0, count).yMax, 0.01f, "the first lies at the button");
+                for (int i = 0; i < count; i++)
+                {
+                    Rect a = RaidHudLayout.Entry(i, count);
+                    Assert.GreaterOrEqual(a.yMin, 0f);
+                    Assert.LessOrEqual(a.xMax, size.x + 0.01f);
+                    for (int j = 0; j < i; j++)
+                        Assert.IsFalse(a.Overlaps(RaidHudLayout.Entry(j, count)));
+                }
+            }
+        }
+
+        [Test]
+        public void AmmoState()
+        {
+            Assert.AreEqual(AmmoDisplay.State.Normal, AmmoDisplay.StateOf(12, 12, 0, false));
+            Assert.AreEqual(AmmoDisplay.State.Low, AmmoDisplay.StateOf(3, 12, 40, false));
+            Assert.AreEqual(AmmoDisplay.State.Normal, AmmoDisplay.StateOf(4, 12, 40, false));
+            Assert.AreEqual(AmmoDisplay.State.Low, AmmoDisplay.StateOf(1, 2, 0, false));
+            Assert.AreEqual(AmmoDisplay.State.Low, AmmoDisplay.StateOf(0, 12, 5, false));
+            Assert.AreEqual(AmmoDisplay.State.Empty, AmmoDisplay.StateOf(0, 12, 0, false));
+            Assert.AreEqual(AmmoDisplay.State.Reloading, AmmoDisplay.StateOf(0, 12, 5, true));
+        }
+
+        [Test]
+        public void Cartridges_OnePerRound_OrSeveralForBigMagazines()
+        {
+            Assert.AreEqual(12, AmmoDisplay.PipCount(12));
+            Assert.AreEqual(5, AmmoDisplay.PipsFull(5, 12));
+            Assert.AreEqual(30, AmmoDisplay.PipCount(30));
+            Assert.AreEqual(27, AmmoDisplay.PipCount(80));
+            Assert.AreEqual(27, AmmoDisplay.PipsFull(80, 80));
+            Assert.AreEqual(1, AmmoDisplay.PipsFull(1, 80), "the last round still shows");
+            Assert.AreEqual(0, AmmoDisplay.PipsFull(0, 80));
+        }
+    }
+}

@@ -31,12 +31,15 @@ namespace Dustline.UI
         public const float FlashSeconds = 0.35f;
         static Texture2D edgeTexture;
 
-        readonly VisualElement safe, controls, flash, bossBox, extractBox, ammoPanel, ammoFill, extractFill;
+        readonly VisualElement safe, controls, flash, bossBox, extractBox, extractFill;
         readonly HealthDisplay healthDisplay;
         readonly SegmentBar bossBar;
-        readonly Label bossName, ammoMag, ammoReserve, extractLabel;
+        readonly Label bossName, extractLabel;
         readonly VirtualJoystick moveStick, aimStick;
-        readonly HudButton dodgeButton, grenadeButton, reloadButton, healButton;
+        readonly HudButton dodgeButton, grenadeButton, reloadButton;
+        readonly HealPicker healPicker;
+        readonly AmmoDisplay ammo;
+        readonly Sprite plainWeaponIcon;
         readonly PlayerHealer healer;
         readonly HudButton flashlightButton;
         readonly Dustline.Raid.PlayerFlashlight flashlight;
@@ -46,11 +49,9 @@ namespace Dustline.UI
 
         public PlayerHealer Healer => healer;
 
-        // The reload button; the ammo read-out sits left of it.
-        const float ReloadSize = 124f, ReloadRight = 180f, ReloadBottom = 382f;
-
         // The controls a tutorial can point at or hold back.
-        public VisualElement HealButton => healButton;
+        public VisualElement HealButton => healPicker.Button;
+        public HealPicker HealPicker => healPicker;
         public VisualElement AimStick => aimStick.Ring;
         public bool HealHidden { get; set; }
         public bool Tutorial { get; set; }
@@ -109,6 +110,11 @@ namespace Dustline.UI
             bossBox.Add(bossBar);
             controls.Add(bossBox);
 
+            // ammunition: bottom row, left of the dodge button. Not a touch target, and below the big map like the rest here.
+            ammo = new AmmoDisplay();
+            controls.Add(ammo);
+            plainWeaponIcon = UiKit.UiIcon("slot_weapon");
+
             // top right next to the backpack; before the buttons, so they stay on top on very wide screens
             minimap = MinimapView.Create(controls, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, health.transform, zones);
             // the raid clock left of the minimap, its banners under the top edge (RaidEscalation)
@@ -116,44 +122,15 @@ namespace Dustline.UI
             // the tracked quests under the health bar (Dustline.Quests)
             questTracker = new QuestTracker(controls);
 
-            dodgeButton = new HudButton(HudIcon.Dodge, 156f, new Color(0.36f, 0.78f, 1f), () => dodge?.RequestDodge());
-            Place(dodgeButton, 380f, 24f);
-            grenadeButton = new HudButton(HudIcon.Grenade, 136f, new Color(0.95f, 0.64f, 0.23f), () => weapon?.ThrowGrenade());
-            Place(grenadeButton, 392f, 210f);
-            reloadButton = new HudButton(HudIcon.Reload, ReloadSize, new Color(0.95f, 0.79f, 0.3f), () => weapon?.Reload());
-            Place(reloadButton, ReloadRight, ReloadBottom);
+            dodgeButton = new HudButton(HudIcon.Dodge, RaidHudLayout.DodgeSize, new Color(0.36f, 0.78f, 1f), () => dodge?.RequestDodge());
+            Place(dodgeButton, RaidHudLayout.DodgeRight, RaidHudLayout.DodgeBottom);
+            grenadeButton = new HudButton(HudIcon.Grenade, RaidHudLayout.GrenadeSize, new Color(0.95f, 0.64f, 0.23f), () => weapon?.ThrowGrenade());
+            Place(grenadeButton, RaidHudLayout.GrenadeRight, RaidHudLayout.GrenadeBottom);
+            reloadButton = new HudButton(HudIcon.Reload, RaidHudLayout.ReloadSize, new Color(0.95f, 0.79f, 0.3f), () => weapon?.Reload());
+            Place(reloadButton, RaidHudLayout.ReloadRight, RaidHudLayout.ReloadBottom);
             // above the reload button, under the backpack; the position is checked in the play test
-            flashlightButton = new HudButton(HudIcon.Flashlight, 112f, new Color(1f, 0.92f, 0.6f), () => flashlight.Toggle());
-            Place(flashlightButton, 190f, 524f);
-
-            // next to the move stick: on the right it lay on top of the old ammo panel on every screen shape
-            healButton = new HudButton(HudIcon.Heal, 124f, new Color(0.45f, 0.95f, 0.55f), Heal);
-            healButton.style.left = 400f;
-            healButton.style.bottom = 36f;
-            controls.Add(healButton);
-
-            // ammunition: a small read-out left of the reload button ("12 / 48" over a thin magazine bar), out of the way
-            // of both sticks. Not a touch target (the reload button next to it is), so it never eats a touch of the aim zone.
-            ammoPanel = UiKit.Div("hud-ammo");
-            ammoPanel.pickingMode = PickingMode.Ignore;
-            var count = UiKit.Div("hud-ammo-count");
-            count.pickingMode = PickingMode.Ignore;
-            ammoMag = UiKit.Text("", "hud-ammo-mag");
-            ammoMag.pickingMode = PickingMode.Ignore;
-            ammoReserve = UiKit.Text("", "hud-ammo-reserve");
-            ammoReserve.pickingMode = PickingMode.Ignore;
-            count.Add(ammoMag);
-            count.Add(ammoReserve);
-            ammoPanel.Add(count);
-            var ammoTrack = UiKit.Div("hud-ammo-track");
-            ammoTrack.pickingMode = PickingMode.Ignore;
-            ammoFill = UiKit.Div("hud-ammo-fill");
-            ammoFill.pickingMode = PickingMode.Ignore;
-            ammoTrack.Add(ammoFill);
-            ammoPanel.Add(ammoTrack);
-            ammoPanel.style.right = ReloadRight + ReloadSize + 14f;
-            ammoPanel.style.bottom = ReloadBottom + ReloadSize * 0.5f - 30f;
-            controls.Add(ammoPanel);
+            flashlightButton = new HudButton(HudIcon.Flashlight, RaidHudLayout.FlashlightSize, new Color(1f, 0.92f, 0.6f), () => flashlight.Toggle());
+            Place(flashlightButton, RaidHudLayout.FlashlightRight, RaidHudLayout.FlashlightBottom);
 
             extractBox = UiKit.Div("hud-extract");
             extractBox.pickingMode = PickingMode.Ignore;
@@ -164,6 +141,9 @@ namespace Dustline.UI
             extractBox.Add(extractLabel);
             extractBox.Add(track);
             controls.Add(extractBox);
+
+            // next to the move stick, last: its fly-out lies over the stick's zone and must get its touches first
+            healPicker = new HealPicker(controls, healer, Heal, toast);
 
             if (weapon != null)
             {
@@ -196,7 +176,7 @@ namespace Dustline.UI
             switch (healer.TryHeal())
             {
                 case PlayerHealer.StartResult.FullHealth: toast("Already at full health"); break;
-                case PlayerHealer.StartResult.NothingToUse: toast("No bandages or medkits left"); break;
+                case PlayerHealer.StartResult.NothingToUse: toast("No healing items left"); break;
             }
         }
 
@@ -243,8 +223,36 @@ namespace Dustline.UI
             return picked != null && picked != panel.visualTree;
         }
 
+        Rect appliedSafeArea;
+        float appliedWidth;
+
+        // Keeps the HUD out of the notch and the rounded corners, like the camp does (HubScreen.ApplySafeArea).
+        void ApplySafeArea()
+        {
+            VisualElement root = safe.parent;
+            float width = root != null ? root.resolvedStyle.width : 0f;
+            Rect area = Screen.safeArea;
+            if (!(width > 0f) || Screen.width <= 0 || (area == appliedSafeArea && Mathf.Approximately(width, appliedWidth)))
+                return;
+
+            appliedSafeArea = area;
+            appliedWidth = width;
+            float k = width / Screen.width;
+            float left = area.xMin * k, right = (Screen.width - area.xMax) * k, top = (Screen.height - area.yMax) * k, bottom = area.yMin * k;
+            safe.style.left = 36f + left;
+            safe.style.right = 36f + right;
+            safe.style.top = 24f + top;
+            safe.style.bottom = 24f + bottom;
+            // the hit flash still reaches the real screen edges
+            flash.style.left = -40f - left;
+            flash.style.right = -40f - right;
+            flash.style.top = -30f - top;
+            flash.style.bottom = -30f - bottom;
+        }
+
         public void Tick(bool windowOpen)
         {
+            ApplySafeArea();
             healthDisplay.Tick(Time.unscaledDeltaTime);
             bossBar.Tick(Time.unscaledDeltaTime);
             if (flashAlpha > 0f)
@@ -275,9 +283,9 @@ namespace Dustline.UI
             if (keyboard != null && keyboard.fKey.wasPressedThisFrame && !windowOpen && manager.Result == null)
                 flashlight.Toggle();
             flashlightButton.style.opacity = flashlight.On ? 1f : 0.5f;
-            healButton.SetCount(healer.Count);
-            healButton.SetCooldown(healer.IsHealing ? 1f - healer.Progress : 0f);
-            healButton.style.display = HealHidden ? DisplayStyle.None : DisplayStyle.Flex;
+            healPicker.Tick(windowOpen || HealHidden || manager.Result != null);
+            healPicker.Button.SetCooldown(healer.IsHealing ? 1f - healer.Progress : 0f);
+            healPicker.Button.style.display = HealHidden ? DisplayStyle.None : DisplayStyle.Flex;
 
             UpdateAmmo();
             UpdateBoss();
@@ -307,25 +315,19 @@ namespace Dustline.UI
         {
             WeaponDefinition w = weapon != null ? weapon.Weapon : null;
             bool uses = weapon != null && weapon.UsesAmmo;
-            ammoPanel.style.display = uses ? DisplayStyle.Flex : DisplayStyle.None;
+            ammo.style.display = uses ? DisplayStyle.Flex : DisplayStyle.None;
             reloadButton.style.display = uses ? DisplayStyle.Flex : DisplayStyle.None;
             if (weapon != null)
                 grenadeButton.SetCount(weapon.GrenadeCount);
             if (!uses)
                 return;
 
-            int reserve = weapon.Reserve;
-            int size = Mathf.Max(1, w.MagazineSize);
             bool reloading = weapon.IsReloading;
-            bool empty = weapon.Magazine == 0 && reserve == 0;
-            ammoMag.text = reloading ? "RELOAD" : empty ? "NO AMMO" : weapon.Magazine.ToString();
-            ammoReserve.text = reloading || empty ? "" : "/" + reserve;
-            ammoPanel.EnableInClassList("reloading", reloading);
-            ammoPanel.EnableInClassList("empty", empty);
-            // a quarter of the magazine left (or none): the number turns red, time to reload
-            ammoPanel.EnableInClassList("low", !reloading && !empty && weapon.Magazine <= Mathf.Max(1, size / 4));
-            float fill = reloading ? weapon.ReloadProgress : weapon.Magazine / (float)size;
-            ammoFill.style.width = Length.Percent(Mathf.Clamp01(fill) * 100f);
+            // a broken weapon in the slot leaves you with the spare one, which has no picture of its own
+            ItemDefinition item = manager.Gear.WeaponItem;
+            ammo.SetWeapon(item != null && item.Weapon == w && item.Icon != null ? item.Icon : plainWeaponIcon);
+            ammo.Set(weapon.Magazine, w.MagazineSize, weapon.Reserve, reloading, weapon.ReloadProgress);
+            ammo.Tick(Time.unscaledDeltaTime);
             reloadButton.SetCooldown(reloading ? 1f - weapon.ReloadProgress : 0f);
         }
 

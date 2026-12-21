@@ -204,6 +204,7 @@ namespace Dustline.UI
         readonly Color accent;
         readonly Label count;
         float cooldown;
+        int shownCount = -1;
 
         public HudButton(HudIcon icon, float size, Color accent, Action pressed)
         {
@@ -237,6 +238,10 @@ namespace Dustline.UI
 
         public void SetCount(int value)
         {
+            if (value == shownCount)
+                return;
+
+            shownCount = value;
             count.style.display = DisplayStyle.Flex;
             count.text = value.ToString();
             style.opacity = value > 0 ? 1f : 0.45f;

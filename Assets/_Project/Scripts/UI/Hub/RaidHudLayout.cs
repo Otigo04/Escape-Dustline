@@ -1,0 +1,44 @@
+using UnityEngine;
+
+namespace Dustline.UI
+{
+    // Where the touch controls of the raid HUD sit, in panel units from the edges of the safe area. In one place, so a test
+    // can check that nothing overlaps on the usual screen shapes.
+    public static class RaidHudLayout
+    {
+        // right hand: offsets from the right and the bottom edge
+        public const float DodgeSize = 156f, DodgeRight = 380f, DodgeBottom = 24f;
+        public const float GrenadeSize = 136f, GrenadeRight = 392f, GrenadeBottom = 210f;
+        public const float ReloadSize = 124f, ReloadRight = 180f, ReloadBottom = 382f;
+        public const float FlashlightSize = 112f, FlashlightRight = 190f, FlashlightBottom = 524f;
+
+        // The ammunition: in the bottom row left of the dodge button, where no thumb rests.
+        public const float AmmoWidth = 300f, AmmoHeight = 106f, AmmoRight = 556f, AmmoBottom = 24f;
+
+        // left hand: offsets from the left and the bottom edge, right of the move stick
+        public const float HealSize = 124f, HealLeft = 400f, HealBottom = 36f;
+        // The chip with the chosen item sticks out of the button's lower right corner.
+        public const float ChipSize = 76f, ChipOut = 26f, ChipDown = 12f;
+
+        // The choice grows upwards from the heal button, a second column starts after five entries.
+        public const int FlyoutRows = 5;
+        public const float EntryWidth = 144f, EntryHeight = 88f, EntryGap = 8f, FlyoutGap = 12f;
+
+        // Place of an entry inside the fly-out (y down, as in the panel). The first one lies right above the button.
+        public static Rect Entry(int index, int count)
+        {
+            int row = index % FlyoutRows, column = index / FlyoutRows;
+            float height = FlyoutSize(count).y;
+            return new Rect(column * (EntryWidth + EntryGap), height - (row + 1) * EntryHeight - row * EntryGap, EntryWidth, EntryHeight);
+        }
+
+        public static Vector2 FlyoutSize(int count)
+        {
+            if (count <= 0)
+                return Vector2.zero;
+
+            int rows = Mathf.Min(count, FlyoutRows), columns = (count - 1) / FlyoutRows + 1;
+            return new Vector2(columns * EntryWidth + (columns - 1) * EntryGap, rows * EntryHeight + (rows - 1) * EntryGap);
+        }
+    }
+}
