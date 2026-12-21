@@ -56,7 +56,7 @@ namespace Dustline.Profile
         public const float LootingPerRank = 0.04f;       // -20 % search and reveal time
         public const float ExtractionPerRank = 0.08f;    // -40 % extraction time (3 s -> 1.8 s)
         public const float LootLuckPerRank = 0.04f;      // 20 % chance for one more item per crate or body
-        public const int InventoryPerRank = 1;           // +5 cells in the safe container
+        public const int InventoryPerRank = 1;           // +1 cell in the safe container per rank
 
         // Floors where the use-based skills (PlayerSkills, up to level 10) and the tree touch the same value.
         public const float ReloadFloor = 0.45f;

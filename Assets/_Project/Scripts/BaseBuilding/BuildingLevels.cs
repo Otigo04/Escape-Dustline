@@ -62,7 +62,8 @@ namespace Dustline.BaseBuilding
 
         // Locker: the safe pockets that keep their content when the player dies in a raid (T5, GDD: 4 places).
         // 4 at level 1, one more per level, 13 at level 10.
-        public static int SafeSlots(int level) => 3 + Clamp(level);
+        // 4 at level 1, one more on every even level, 9 at level 10: a big safe would take the sting out of dying
+        public static int SafeSlots(int level) => 3 + (Clamp(level) + 2) / 2;
 
         // One line about what the building does at a level, for the upgrade card.
         public static string Effect(string id, int level)

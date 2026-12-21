@@ -10,8 +10,8 @@ namespace Dustline.Loot
         public const int Rows = 1;
         public const int StartSlots = 4;
 
-        // Cells at this level of the container building (1 = start). Same rule as BuildingLevels.SafeSlots.
-        public static int Slots(int containerLevel) => StartSlots + System.Math.Max(0, containerLevel - 1);
+        // Cells at this level of the container building (1 = start), the rule of BuildingLevels.SafeSlots.
+        public static int Slots(int containerLevel) => BaseBuilding.BuildingLevels.SafeSlots(containerLevel);
 
         // Loot only: worn gear (weapons, armor, backpacks) does not go in. Gear is never lost anyway.
         public static bool Allows(ItemDefinition item) => item != null && !item.IsEquipment;

@@ -48,11 +48,12 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Size_StartsAtFourCells_AndGrowsByOnePerLevel()
+        public void Size_StartsAtFourCells_AndGrowsOnEvenLevels()
         {
             Assert.AreEqual(4, SafeBox.Slots(1));
             Assert.AreEqual(5, SafeBox.Slots(2));
-            Assert.AreEqual(13, SafeBox.Slots(10));
+            Assert.AreEqual(5, SafeBox.Slots(3));
+            Assert.AreEqual(9, SafeBox.Slots(10));
 
             GridInventory safe = GameSession.Current.SafeBox;
             Assert.AreEqual(4, safe.Capacity);
