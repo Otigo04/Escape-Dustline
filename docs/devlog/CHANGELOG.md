@@ -5,6 +5,21 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Build 4 – 21.12.2026
+
+**Thema: Weniger Ruckeln beim Schießen, eigene Schrift, Camp per Antippen**
+
+- **Grafik-Einstellung (Auto / Low / Medium / High).** Auto wählt nach Handy-Speicher und Kernen (das POCO X3 bekommt Medium). Low und Medium rendern in kleinerer Auflösung, mit weniger Kantenglättung und weniger Funken und Rauch.
+- **Warum es geruckelt hat:** Jeder Schuss, Treffer und Tod hat ein echtes Licht angemacht, bis zu 9 gleichzeitig. Jetzt gibt es höchstens 2 kleine Effekt-Lichter, auf Low gar keine. Die Partikel bleiben.
+- **Neue Schrift überall: Bebas Neue** (frei, SIL Open Font License). Menüs, Fenster, Namensschilder, Schadenszahlen.
+- **Camp per Antippen.** Kurzer Tipp auf Mara, einen Händler oder ein Gebäude: Die Figur läuft hin und öffnet es. Ziehen bleibt Laufen.
+- **Ausrüstung oben neben „Survivor“**, klein und ohne schwarzen Kasten, statt über dem linken Stick.
+- **Hinweise und Banner haben daumengroße Trefferflächen**, ein Tipp reicht.
+- **Fenster:** Die Trennlinie unter dem Titel ist nicht mehr verzerrt, die Questliste springt beim Antippen nicht mehr nach oben.
+- **Rosa Leuchtkasten weg.** Tankstellen- und Pub-Schild in den Suburbs leuchteten nachts als knallrosa Rechteck, jetzt glimmt nur noch eine dünne Neonröhre.
+
+---
+
 ## Build 3 – 21.12.2026
 
 **Thema: Feinschliff nach dem ersten echten Handy-Test**
