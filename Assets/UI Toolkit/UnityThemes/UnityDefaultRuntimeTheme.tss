@@ -1,1 +1,6 @@
 @import url("unity-theme://default");
+
+/* Bebas Neue (SIL Open Font License 1.1) for every text in every panel; single rules may still pick another font. */
+:root {
+    -unity-font-definition: resource("UI/BebasNeue-Regular");
+}
