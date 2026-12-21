@@ -25,12 +25,16 @@ namespace Dustline.UI
         readonly ExtractionZone[] zones;
         readonly List<RangedEnemy> bosses = new List<RangedEnemy>();
         float flashAlpha;
+        float flashFade;
 
-        readonly VisualElement safe, controls, flash, bossBox, extractBox, ammoPanel, extractFill;
+        // The hit flash: a red rim at the screen edges, the middle stays clear. How long it fades, in seconds.
+        public const float FlashSeconds = 0.35f;
+        static Texture2D edgeTexture;
+
+        readonly VisualElement safe, controls, flash, bossBox, extractBox, ammoPanel, ammoFill, extractFill;
         readonly HealthDisplay healthDisplay;
         readonly SegmentBar bossBar;
-        readonly Label bossName, ammoName, ammoMag, ammoReserve, extractLabel;
-        readonly AmmoPips pips;
+        readonly Label bossName, ammoMag, ammoReserve, extractLabel;
         readonly VirtualJoystick moveStick, aimStick;
         readonly HudButton dodgeButton, grenadeButton, reloadButton, healButton;
         readonly PlayerHealer healer;
@@ -41,6 +45,9 @@ namespace Dustline.UI
         readonly QuestTracker questTracker;
 
         public PlayerHealer Healer => healer;
+
+        // The reload button; the ammo read-out sits left of it.
+        const float ReloadSize = 124f, ReloadRight = 180f, ReloadBottom = 382f;
 
         // The controls a tutorial can point at or hold back.
         public VisualElement HealButton => healButton;
@@ -72,6 +79,7 @@ namespace Dustline.UI
 
             flash = UiKit.Div("hud-flash");
             flash.pickingMode = PickingMode.Ignore;
+            flash.style.backgroundImage = new StyleBackground(EdgeTexture());
             safe.Add(flash);
 
             controls = UiKit.Div("hud");
@@ -112,34 +120,39 @@ namespace Dustline.UI
             Place(dodgeButton, 380f, 24f);
             grenadeButton = new HudButton(HudIcon.Grenade, 136f, new Color(0.95f, 0.64f, 0.23f), () => weapon?.ThrowGrenade());
             Place(grenadeButton, 392f, 210f);
-            reloadButton = new HudButton(HudIcon.Reload, 124f, new Color(0.95f, 0.79f, 0.3f), () => weapon?.Reload());
-            Place(reloadButton, 180f, 382f);
+            reloadButton = new HudButton(HudIcon.Reload, ReloadSize, new Color(0.95f, 0.79f, 0.3f), () => weapon?.Reload());
+            Place(reloadButton, ReloadRight, ReloadBottom);
             // above the reload button, under the backpack; the position is checked in the play test
             flashlightButton = new HudButton(HudIcon.Flashlight, 112f, new Color(1f, 0.92f, 0.6f), () => flashlight.Toggle());
             Place(flashlightButton, 190f, 524f);
 
-            // left of the ammo panel, next to the move stick: on the right it lay on top of the ammo on every screen shape
+            // next to the move stick: on the right it lay on top of the old ammo panel on every screen shape
             healButton = new HudButton(HudIcon.Heal, 124f, new Color(0.45f, 0.95f, 0.55f), Heal);
             healButton.style.left = 400f;
             healButton.style.bottom = 36f;
             controls.Add(healButton);
 
+            // ammunition: a small read-out left of the reload button ("12 / 48" over a thin magazine bar), out of the way
+            // of both sticks. Not a touch target (the reload button next to it is), so it never eats a touch of the aim zone.
             ammoPanel = UiKit.Div("hud-ammo");
-            ammoPanel.RegisterCallback<PointerDownEvent>(e => weapon?.Reload());
-            var row = UiKit.Div("hud-ammo-row");
-            row.pickingMode = PickingMode.Ignore;
-            ammoName = UiKit.Text("", "hud-ammo-name");
+            ammoPanel.pickingMode = PickingMode.Ignore;
             var count = UiKit.Div("hud-ammo-count");
             count.pickingMode = PickingMode.Ignore;
             ammoMag = UiKit.Text("", "hud-ammo-mag");
+            ammoMag.pickingMode = PickingMode.Ignore;
             ammoReserve = UiKit.Text("", "hud-ammo-reserve");
+            ammoReserve.pickingMode = PickingMode.Ignore;
             count.Add(ammoMag);
             count.Add(ammoReserve);
-            row.Add(ammoName);
-            row.Add(count);
-            ammoPanel.Add(row);
-            pips = new AmmoPips();
-            ammoPanel.Add(pips);
+            ammoPanel.Add(count);
+            var ammoTrack = UiKit.Div("hud-ammo-track");
+            ammoTrack.pickingMode = PickingMode.Ignore;
+            ammoFill = UiKit.Div("hud-ammo-fill");
+            ammoFill.pickingMode = PickingMode.Ignore;
+            ammoTrack.Add(ammoFill);
+            ammoPanel.Add(ammoTrack);
+            ammoPanel.style.right = ReloadRight + ReloadSize + 14f;
+            ammoPanel.style.bottom = ReloadBottom + ReloadSize * 0.5f - 30f;
             controls.Add(ammoPanel);
 
             extractBox = UiKit.Div("hud-extract");
@@ -236,8 +249,9 @@ namespace Dustline.UI
             bossBar.Tick(Time.unscaledDeltaTime);
             if (flashAlpha > 0f)
             {
-                // own value: resolvedStyle reads 1 before the first style pass, which painted the screen red at raid start
-                flashAlpha = Mathf.Max(0f, flashAlpha - Time.deltaTime * 0.8f);
+                // own value: resolvedStyle reads 1 before the first style pass, which painted the screen red at raid start;
+                // real time, so a hit stop does not hold the red
+                flashAlpha = Mathf.Max(0f, flashAlpha - Time.unscaledDeltaTime * flashFade);
                 flash.style.opacity = flashAlpha;
             }
 
@@ -301,14 +315,18 @@ namespace Dustline.UI
                 return;
 
             int reserve = weapon.Reserve;
-            var item = manager.Gear.WeaponItem;
-            ammoName.text = weapon.IsReloading ? "RELOADING..." : (item != null ? item.DisplayName : w.name).ToUpperInvariant();
-            ammoMag.text = weapon.Magazine.ToString();
-            ammoReserve.text = "/ " + reserve;
-            ammoPanel.EnableInClassList("empty", weapon.Magazine == 0 && reserve == 0);
-            int shown = weapon.IsReloading ? Mathf.RoundToInt(weapon.ReloadProgress * w.MagazineSize) : weapon.Magazine;
-            pips.Set(shown, w.MagazineSize);
-            reloadButton.SetCooldown(weapon.IsReloading ? 1f - weapon.ReloadProgress : 0f);
+            int size = Mathf.Max(1, w.MagazineSize);
+            bool reloading = weapon.IsReloading;
+            bool empty = weapon.Magazine == 0 && reserve == 0;
+            ammoMag.text = reloading ? "RELOAD" : empty ? "NO AMMO" : weapon.Magazine.ToString();
+            ammoReserve.text = reloading || empty ? "" : "/" + reserve;
+            ammoPanel.EnableInClassList("reloading", reloading);
+            ammoPanel.EnableInClassList("empty", empty);
+            // a quarter of the magazine left (or none): the number turns red, time to reload
+            ammoPanel.EnableInClassList("low", !reloading && !empty && weapon.Magazine <= Mathf.Max(1, size / 4));
+            float fill = reloading ? weapon.ReloadProgress : weapon.Magazine / (float)size;
+            ammoFill.style.width = Length.Percent(Mathf.Clamp01(fill) * 100f);
+            reloadButton.SetCooldown(reloading ? 1f - weapon.ReloadProgress : 0f);
         }
 
         void UpdateBoss()
@@ -354,8 +372,48 @@ namespace Dustline.UI
 
         void OnDamaged(Health source, DamageInfo info)
         {
-            flashAlpha = 0.3f;
+            float strength = FlashStrength(info.Amount * source.DamageTakenMultiplier, source.Max);
+            if (strength <= flashAlpha)
+                return;
+            flashAlpha = strength;
+            flashFade = strength / FlashSeconds;
             flash.style.opacity = flashAlpha;
+        }
+
+        // How strong the red rim of a hit is (0..1): a graze shows a hint of it, a hit for a quarter of the health or more
+        // the full rim. The rim is see-through in the middle, so even the strongest never hides the fight.
+        public static float FlashStrength(float damage, float maxHealth)
+        {
+            if (damage <= 0f)
+                return 0f;
+            float share = damage / Mathf.Max(1f, maxHealth);
+            return Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(share * 4f));
+        }
+
+        // White at the edges, clear in the middle; the flash tints it red. Made once.
+        static Texture2D EdgeTexture()
+        {
+            if (edgeTexture != null)
+                return edgeTexture;
+
+            const int size = 128;
+            edgeTexture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Hit Edge" };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(EdgeAlpha((x + 0.5f) / size, (y + 0.5f) / size) * 255f));
+            edgeTexture.SetPixels32(pixels);
+            edgeTexture.Apply();
+            return edgeTexture;
+        }
+
+        // Alpha of the rim at a point of the screen (0..1 on both axes): zero in the inner part, rising towards the edges.
+        public static float EdgeAlpha(float u, float v)
+        {
+            float dx = u * 2f - 1f, dy = v * 2f - 1f;
+            float r = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) * 0.6f + Mathf.Sqrt(dx * dx + dy * dy) * 0.4f;
+            float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.72f, 1.15f, r));
+            return a * 0.7f;
         }
 
         void OnCollected(ItemDefinition item, int count) => toast($"+{count} {item.DisplayName}");

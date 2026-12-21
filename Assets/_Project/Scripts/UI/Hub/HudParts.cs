@@ -364,48 +364,4 @@ namespace Dustline.UI
             }
         }
     }
-
-    // One small cartridge per round in the magazine.
-    public class AmmoPips : VisualElement
-    {
-        int rounds, size = 1;
-
-        public AmmoPips()
-        {
-            AddToClassList("hud-ammo-pips");
-            pickingMode = PickingMode.Ignore;
-            generateVisualContent += Draw;
-        }
-
-        public void Set(int current, int magazine)
-        {
-            if (current == rounds && magazine == size)
-                return;
-
-            rounds = current;
-            size = Mathf.Max(1, magazine);
-            MarkDirtyRepaint();
-        }
-
-        void Draw(MeshGenerationContext context)
-        {
-            Painter2D p = context.painter2D;
-            float width = contentRect.width, height = contentRect.height;
-            float step = width / size;
-            float w = Mathf.Min(12f, step * 0.7f);
-            for (int i = 0; i < size; i++)
-            {
-                float x = i * step + (step - w) * 0.5f;
-                p.fillColor = i < rounds ? new Color(0.95f, 0.79f, 0.3f) : new Color(1f, 1f, 1f, 0.13f);
-                p.BeginPath();
-                p.MoveTo(new Vector2(x, height));
-                p.LineTo(new Vector2(x, height * 0.3f));
-                p.LineTo(new Vector2(x + w * 0.5f, 0f));
-                p.LineTo(new Vector2(x + w, height * 0.3f));
-                p.LineTo(new Vector2(x + w, height));
-                p.ClosePath();
-                p.Fill();
-            }
-        }
-    }
 }

@@ -544,20 +544,22 @@
 .hud-boss { position: absolute; left: 600px; right: 600px; top: 0; align-items: stretch; display: none; }
 .hud-boss-name { -unity-text-align: middle-center; font-size: 24px; -unity-font-style: bold; color: rgb(255, 120, 90); text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.7); margin: 0; }
 .hud-boss-bar { height: 20px; margin: 0 8px; }
-.hud-ammo { position: absolute; left: 50%; bottom: 0; width: 440px; margin-left: -220px; padding: 8px 22px 10px 22px; border-radius: 22px; background-color: rgba(20, 23, 34, 0.82); border-width: 3px; border-color: rgba(242, 201, 76, 0.45); }
-.hud-ammo:active { scale: 0.97 0.97; }
-.hud-ammo.empty { border-color: rgb(217, 83, 79); }
-.hud-ammo-row { flex-direction: row; align-items: flex-end; justify-content: space-between; }
-.hud-ammo-name { font-size: 24px; -unity-font-style: bold; color: rgb(184, 190, 208); margin-bottom: 8px; }
-.hud-ammo-count { flex-direction: row; align-items: flex-end; }
-.hud-ammo-mag { font-size: 62px; -unity-font-style: bold; color: rgb(255, 236, 190); margin: 0; padding: 0; }
-.hud-ammo-reserve { font-size: 32px; -unity-font-style: bold; color: rgb(170, 176, 194); margin: 0 0 9px 8px; padding: 0; }
-.hud-ammo-pips { height: 22px; margin-top: 2px; }
+.hud-ammo { position: absolute; min-width: 112px; align-items: stretch; padding: 2px 12px 7px 12px; border-radius: 12px; background-color: rgba(14, 16, 24, 0.5); }
+.hud-ammo-count { flex-direction: row; align-items: flex-end; justify-content: flex-end; }
+.hud-ammo-mag { font-size: 40px; color: rgb(255, 236, 190); margin: 0; padding: 0; -unity-text-align: lower-right; text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.6); }
+.hud-ammo-reserve { font-size: 24px; color: rgba(200, 205, 220, 0.8); margin: 0 0 5px 3px; padding: 0; text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.6); }
+.hud-ammo-track { height: 4px; margin-top: 1px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.14); }
+.hud-ammo-fill { height: 100%; width: 0; border-radius: 2px; background-color: rgb(242, 201, 76); }
+.hud-ammo.low .hud-ammo-mag { color: rgb(255, 120, 90); }
+.hud-ammo.low .hud-ammo-fill { background-color: rgb(255, 120, 90); }
+.hud-ammo.reloading .hud-ammo-mag { font-size: 30px; color: rgb(242, 201, 76); margin-bottom: 4px; }
+.hud-ammo.empty .hud-ammo-mag { font-size: 30px; color: rgb(217, 83, 79); margin-bottom: 4px; }
 .hud-button { position: absolute; }
 .hud-button:active { scale: 0.92 0.92; }
 .hud-button-count { position: absolute; right: -2px; bottom: -2px; min-width: 48px; height: 48px; border-radius: 24px; background-color: rgb(242, 163, 58); color: rgb(36, 24, 12); font-size: 30px; -unity-font-style: bold; -unity-text-align: middle-center; margin: 0; }
 .hud-extract { position: absolute; left: 50%; bottom: 190px; width: 700px; margin-left: -350px; align-items: stretch; display: none; }
-.hud-flash { position: absolute; left: -40px; top: -30px; right: -40px; bottom: -30px; background-color: rgb(204, 14, 14); opacity: 0; }
+/* hit flash: a red rim at the screen edges (texture from RaidHud.EdgeTexture), the middle stays clear */
+.hud-flash { position: absolute; left: -40px; top: -30px; right: -40px; bottom: -30px; background-color: rgba(0, 0, 0, 0); -unity-background-image-tint-color: rgb(214, 24, 18); -unity-background-scale-mode: stretch-to-fill; opacity: 0; }
 .stick-left { width: 540px; height: 500px; }
 .stick-right { position: absolute; left: auto; right: 0; width: 500px; height: 500px; }
 .result { position: absolute; left: -40px; top: -30px; right: -40px; bottom: -30px; background-color: rgba(8, 9, 14, 0.86); align-items: center; justify-content: center; }
@@ -821,7 +823,7 @@
 .window.compact .window-header { background-image: none; padding-bottom: 0; }
 
 /* ===== Bebas Neue for names, numbers and buttons ===== */
-.window-title, .item-card-name, .item-card-sub, .btn, .btn-label, .menu-label, .chip-value, .need-text, .price-value, .row-count, .row-warn, .profile-name, .level-number, .banner-text, .big-banner-text, .section-title, .row-name, .slot-name, .slot-title, .slot-sub, .slot-empty, .stat-value, .day-value, .tag, .post-number, .post-label, .job-name, .inv-count, .inv-slots-label, .gv-title, .gv-count, .gv-name, .gv-info, .gear-armor, .interact-action, .speech-name, .speech-who, .result-title, .loading-percent, .coin-counter-value, .hud-ammo-reserve {
+.window-title, .item-card-name, .item-card-sub, .btn, .btn-label, .menu-label, .chip-value, .need-text, .price-value, .row-count, .row-warn, .profile-name, .level-number, .banner-text, .big-banner-text, .section-title, .row-name, .slot-name, .slot-title, .slot-sub, .slot-empty, .stat-value, .day-value, .tag, .post-number, .post-label, .job-name, .inv-count, .inv-slots-label, .gv-title, .gv-count, .gv-name, .gv-info, .gear-armor, .interact-action, .speech-name, .speech-who, .result-title, .loading-percent, .coin-counter-value, .hud-ammo-mag, .hud-ammo-reserve {
     -unity-font-definition: resource("UI/BebasNeue-Regular");
     -unity-font-style: normal;
     letter-spacing: 2px;

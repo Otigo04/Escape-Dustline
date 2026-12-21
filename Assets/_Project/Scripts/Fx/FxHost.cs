@@ -481,6 +481,11 @@ namespace Dustline.Fx
 
         // ---------- Screen layer: low-health vignette and banners ----------
 
+        // the kill streak line ("DOUBLE KILL"): size, place under the top edge (HUD units) and how long it stays
+        const int StreakFontSize = 38;
+        const float StreakTop = 80f;
+        const float StreakSeconds = 1.1f;
+
         UnityEngine.UI.Image vignette;
         UnityEngine.UI.Text banner;
         float bannerAge = 99f;
@@ -494,6 +499,13 @@ namespace Dustline.Fx
             var canvas = canvasObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 50;
+            // the same units as the UI Toolkit HUD (BasePanelSettings: 1660 x 934, match 0.5), so the streak line can sit
+            // in the gap of the HUD's top row on every screen
+            var scaler = canvasObject.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1660f, 934f);
+            scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
 
             var vignetteObject = new GameObject("Low Health");
             vignetteObject.transform.SetParent(canvasObject.transform, false);
@@ -511,17 +523,21 @@ namespace Dustline.Fx
             banner = bannerObject.AddComponent<UnityEngine.UI.Text>();
             banner.raycastTarget = false;
             banner.font = font;
-            banner.fontSize = 84;
+            banner.fontSize = StreakFontSize;
             banner.fontStyle = FontStyle.BoldAndItalic;
             banner.alignment = TextAnchor.MiddleCenter;
             banner.horizontalOverflow = HorizontalWrapMode.Overflow;
             banner.text = string.Empty;
             var shadow = bannerObject.AddComponent<UnityEngine.UI.Shadow>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
-            shadow.effectDistance = new Vector2(4f, -4f);
+            shadow.effectDistance = new Vector2(2f, -3f);
+            // small, at the top in the middle: under the boss bar (0..52 in the safe area, which starts 24 down) and above
+            // the toast line (110); the health bar is on the left, clock and minimap on the right, the fight stays clear
             var br = banner.rectTransform;
-            br.anchorMin = br.anchorMax = new Vector2(0.5f, 0.72f);
-            br.sizeDelta = new Vector2(1400f, 140f);
+            br.anchorMin = br.anchorMax = new Vector2(0.5f, 1f);
+            br.pivot = new Vector2(0.5f, 1f);
+            br.anchoredPosition = new Vector2(0f, -StreakTop);
+            br.sizeDelta = new Vector2(700f, StreakFontSize + 10f);
         }
 
         // A red ring that is transparent in the middle (generated once).
@@ -594,12 +610,14 @@ namespace Dustline.Fx
                 bannerAge = 99f;   // dead player: the result screen owns the view
 
             bannerAge += dt;
-            if (bannerAge < 1.8f)
+            if (bannerAge < StreakSeconds)
             {
-                float pop = bannerAge < 0.15f ? Mathf.Lerp(1.8f, 1f, bannerAge / 0.15f) : 1f + 0.04f * Mathf.Sin(bannerAge * 18f);
+                // a short pop, then it fades out over the last third
+                float pop = bannerAge < 0.1f ? Mathf.Lerp(1.35f, 1f, bannerAge / 0.1f) : 1f;
                 banner.rectTransform.localScale = Vector3.one * pop;
                 Color bc = banner.color;
-                bc.a = bannerAge < 1.3f ? 1f : 1f - (bannerAge - 1.3f) / 0.5f;
+                float fadeFrom = StreakSeconds * 0.65f;
+                bc.a = bannerAge < fadeFrom ? 1f : 1f - (bannerAge - fadeFrom) / (StreakSeconds - fadeFrom);
                 banner.color = bc;
             }
             else if (banner.text.Length > 0)
