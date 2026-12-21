@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.AI;
@@ -27,7 +26,7 @@ namespace Dustline.Raid
                 return false;
             }
 
-            var open = new List<(string label, Vector3 at, bool vault)>();
+            var open = new List<(string label, Vector3 at)>();
             foreach (IndustrialLayout.Exit e in IndustrialLayout.Exits)
                 Add(lines, open, "exit " + e.Id, e.At, 0, Snap);
             foreach (IndustrialLayout.Container c in IndustrialLayout.Containers)
@@ -52,27 +51,21 @@ namespace Dustline.Raid
                 {
                     if (!NavMesh.CalculatePath(reached[i], open[k].at, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete)
                         continue;
-                    if (open[k].vault)
-                        lines.AppendLine(open[k].label + ": the vault is open");
                     reached.Add(open[k].at);
                     open.RemoveAt(k);
                 }
 
-            // the vault stays shut until the power fails or the Foreman falls (VaultDoor)
-            foreach ((string label, Vector3 _, bool _) in open.Where(o => !o.vault))
+            foreach ((string label, Vector3 _) in open)
                 lines.AppendLine(label + ": no path from the start");
             report = lines.ToString();
             return report.Length == 0;
         }
 
-        // The locked room on the ground floor of the Foreman's tower.
-        static readonly Rect Vault = Rect.MinMaxRect(86.4f, 84.4f, 92.6f, 90f);
-
-        static void Add(StringBuilder lines, List<(string, Vector3, bool)> open, string label, Vector2 at, int floor, float snap)
+        static void Add(StringBuilder lines, List<(string, Vector3)> open, string label, Vector2 at, int floor, float snap)
         {
             label = $"{label} at {at.x}, {at.y} floor {floor}";
             if (OnFloor(IndustrialLayout.World(at, floor), snap, out Vector3 to))
-                open.Add((label, to, floor == 0 && Vault.Contains(at)));
+                open.Add((label, to));
             else
                 lines.AppendLine(label + ": not on the NavMesh of its floor");
         }

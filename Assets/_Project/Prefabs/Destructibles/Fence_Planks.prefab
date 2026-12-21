@@ -66,8 +66,14 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 3792699352738743769, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
+  - {fileID: 3593587645877722795, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
+  - {fileID: 7345941078249767981, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
+  - {fileID: 6410146011836159272, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
   - {fileID: 8353690356810453338, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
   - {fileID: -5645727095427471955, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
+  - {fileID: 1478078793603205959, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
+  - {fileID: 7093280023491148774, guid: 00aa836a2e7e9084f9aa501e4b361ffc, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -145,8 +151,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.15497673, y: 1.0181693, z: 2.0174603}
-  m_Center: {x: -0.0018541776, y: 0.50013095, z: -0.00043570995}
+  m_Size: {x: 0.15564686, y: 1.180868, z: 1.9992335}
+  m_Center: {x: 0.0005427189, y: 0.57482666, z: 0.0030598938}
 --- !u!208 &5222453952899243391
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -157,11 +163,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.12748836, y: 0.50908464, z: 1.0587301}
+  m_Extents: {x: 0.12782343, y: 0.590434, z: 1.0496167}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -0.0018541776, y: 0.50013095, z: -0.00043570995}
+  m_Center: {x: 0.0005427189, y: 0.57482666, z: 0.0030598938}
   m_TimeToStationary: 0.5
 --- !u!114 &6063939994705282175
 MonoBehaviour:

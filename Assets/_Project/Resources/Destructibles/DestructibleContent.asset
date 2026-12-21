@@ -68,3 +68,15 @@ MonoBehaviour:
       count: 6
     - piece: Sandbags_Wall
       count: 8
+  - mapId: industrial
+    counts:
+    - piece: Barrel_Explosive
+      count: 22
+    - piece: GasCanister
+      count: 12
+    - piece: Crate_Breakable
+      count: 16
+    - piece: Fence_Planks
+      count: 0
+    - piece: Sandbags_Wall
+      count: 10

@@ -67,6 +67,11 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2963858432907366834, guid: 5c822c022038625408f771a9728dbe00, type: 3}
+  - {fileID: -8646268580258861369, guid: 5c822c022038625408f771a9728dbe00, type: 3}
+  - {fileID: 2300551785061867409, guid: 5c822c022038625408f771a9728dbe00, type: 3}
+  - {fileID: 1400626919313731968, guid: 5c822c022038625408f771a9728dbe00, type: 3}
+  - {fileID: 6410146011836159272, guid: 5c822c022038625408f771a9728dbe00, type: 3}
+  - {fileID: -9139131469979589424, guid: 5c822c022038625408f771a9728dbe00, type: 3}
   - {fileID: -3534392140715823719, guid: 5c822c022038625408f771a9728dbe00, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -146,10 +151,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.42418766
-  m_Height: 0.9689027
+  m_Radius: 0.4138806
+  m_Height: 0.9863604
   m_Direction: 1
-  m_Center: {x: -0.0011182278, y: 0.4744646, z: -0.0004478097}
+  m_Center: {x: -0.0017023832, y: 0.5029433, z: 0.0016179234}
 --- !u!208 &1799791275891887013
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -160,11 +165,11 @@ NavMeshObstacle:
   m_Enabled: 1
   serializedVersion: 3
   m_Shape: 1
-  m_Extents: {x: 0.47418767, y: 0.48445135, z: 0.47255546}
+  m_Extents: {x: 0.45691758, y: 0.4931802, z: 0.4638806}
   m_MoveThreshold: 0.1
   m_Carve: 1
   m_CarveOnlyStationary: 1
-  m_Center: {x: -0.0011182278, y: 0.4744646, z: -0.0004478097}
+  m_Center: {x: -0.0017023832, y: 0.5029433, z: 0.0016179234}
   m_TimeToStationary: 0.5
 --- !u!114 &5613566910668505438
 MonoBehaviour:
