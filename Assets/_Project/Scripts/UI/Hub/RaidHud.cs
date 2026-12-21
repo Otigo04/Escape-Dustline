@@ -38,6 +38,7 @@ namespace Dustline.UI
         readonly Dustline.Raid.PlayerFlashlight flashlight;
         readonly MinimapView minimap;
         readonly RaidClockView clockView;
+        readonly QuestTracker questTracker;
 
         public PlayerHealer Healer => healer;
 
@@ -104,6 +105,8 @@ namespace Dustline.UI
             minimap = MinimapView.Create(controls, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, health.transform, zones);
             // the raid clock left of the minimap, its banners under the top edge (RaidEscalation)
             clockView = new RaidClockView(controls);
+            // the tracked quests under the health bar (Dustline.Quests)
+            questTracker = new QuestTracker(controls);
 
             dodgeButton = new HudButton(HudIcon.Dodge, 156f, new Color(0.36f, 0.78f, 1f), () => dodge?.RequestDodge());
             Place(dodgeButton, 330f, 30f);
@@ -189,6 +192,7 @@ namespace Dustline.UI
         public void Dispose()
         {
             clockView?.Dispose();
+            questTracker?.Dispose();
             if (weapon != null)
             {
                 weapon.PointerBlocked = null;
@@ -279,6 +283,7 @@ namespace Dustline.UI
             }
 
             clockView.Tick(!Tutorial && manager.State == RaidState.Running);
+            questTracker.Tick(!Tutorial && manager.State == RaidState.Running);
 
             if (dodge != null)
                 dodgeButton.SetCooldown(dodge.CooldownRemaining / Mathf.Max(0.1f, dodge.Cooldown));
@@ -402,6 +407,15 @@ namespace Dustline.UI
                 subtitle = $"LEVEL UP!  You are level {GameSession.Current.Profile.Level}  |  +1 skill point\n" +
                            $"+{RaidManager.TutorialCoins} coins   +{RaidManager.TutorialCrystals} crystals";
             panel.Add(UiKit.Text(subtitle, "result-sub"));
+            // what the raid did for the quests (Dustline.Quests), at most three lines so the result keeps its size
+            List<string> questLines = Quests.QuestRaidDirector.LastLines;
+            if (!manager.TutorialRun && questLines.Count > 0)
+            {
+                var quest = UiKit.Text(string.Join("\n", questLines.GetRange(0, Mathf.Min(3, questLines.Count))), "result-sub");
+                quest.style.color = new Color(1f, 0.84f, 0.47f);
+                quest.style.fontSize = 26f;
+                panel.Add(quest);
+            }
             if (!manager.TutorialRun)
                 AddNextGoal(panel);
 

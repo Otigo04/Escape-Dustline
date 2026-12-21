@@ -5,19 +5,25 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // A trader as in Tarkov: his goods and barter deals as a grid you pick from, and a Sell page for your loot. Buying puts
-    // the goods straight into the storage. The post has a level, every level brings more and better goods.
+    // A trader as in Tarkov: his goods and barter deals as a grid you pick from, a Sell page for your loot and his Quests
+    // (questline and main story, QuestsView). Buying puts the goods straight into the storage. The post has a level, every
+    // level brings more and better goods.
     public class TraderWindow : HubWindow
     {
+        public enum Mode { Buy, Sell, Quests }
+
         readonly TraderStock stock;
         readonly Dealer dealer;
         readonly TradeView view = new TradeView();
-        bool selling;
+        readonly QuestsView quests;
+        Mode mode;
 
-        public TraderWindow(TraderStock stock, Dealer dealer = null)
+        public TraderWindow(TraderStock stock, Dealer dealer = null, Mode first = Mode.Buy, bool storyFirst = false)
         {
             this.stock = stock;
             this.dealer = dealer ?? Dealers.For("trader_post");
+            mode = first;
+            quests = new QuestsView(storyFirst);
         }
 
         public override string Title => stock != null ? stock.TraderName : "Trader";
@@ -36,12 +42,17 @@ namespace Dustline.UI
             face.style.display = Portraits.Apply(face, stock.TraderName) ? DisplayStyle.Flex : DisplayStyle.None;
             head.Add(face);
             head.Add(UiKit.Text(stock.TraderName, "trade-name-big"));
-            foreach (bool sell in new[] { false, true })
+            Quests.QuestBook book = Quests.QuestRuntime.Current;
+            foreach (Mode m in new[] { Mode.Buy, Mode.Sell, Mode.Quests })
             {
-                bool value = sell;
-                var tab = UiKit.Btn(value ? "Sell" : "Buy", () => { selling = value; Ctx.Host.Rebuild(); }, "tab", "plain");
-                tab.name = value ? "mode-sell" : "mode-buy";
-                tab.EnableInClassList("selected", value == selling);
+                Mode value = m;
+                if (value == Mode.Quests && book == null)
+                    continue;
+                // the quests tab counts what waits: finished quests and deliveries here
+                int waiting = value == Mode.Quests ? book.ReadyCount(stock.Id) + book.ReadyCount(Quests.QuestKinds.Mara) + book.DeliveriesTo(stock.Id).Count : 0;
+                var tab = UiKit.Btn(waiting > 0 ? $"{value}  ({waiting})" : value.ToString(), () => { mode = value; Ctx.Host.Rebuild(); }, "tab", "plain");
+                tab.name = "mode-" + value.ToString().ToLowerInvariant();
+                tab.EnableInClassList("selected", value == mode);
                 head.Add(tab);
             }
 
@@ -52,9 +63,15 @@ namespace Dustline.UI
             head.Add(money);
             body.Add(head);
 
-            if (selling)
+            if (mode == Mode.Sell)
             {
                 view.BuildSell(body, Ctx, dealer);
+                return;
+            }
+
+            if (mode == Mode.Quests)
+            {
+                quests.Build(body, Ctx, stock, book);
                 return;
             }
 

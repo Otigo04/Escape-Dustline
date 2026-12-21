@@ -1,0 +1,60 @@
+/* Quests page of the trader window (QuestsView.cs). Loaded by the page itself after HubScreen.uss.
+   Every row has a fixed height, so turning a quest in never moves the list. */
+
+.quest-chapter, .quest-badge, .quest-mark-text {
+    -unity-font-definition: resource("UI/BebasNeue-Regular");
+    -unity-font-style: normal;
+    letter-spacing: 2px;
+}
+
+/* ----- list ----- */
+.quest-list > .unity-scroll-view__content-container { flex-direction: column; padding-bottom: 12px; }
+.quest-chips { flex-direction: row; align-items: center; height: 76px; flex-shrink: 0; }
+.quest-chip { margin-bottom: 0; }
+.quest-title-badge { margin-left: 16px; font-size: 24px; color: rgb(255, 214, 120); -unity-font-style: bold; }
+.quest-chapter { height: 48px; margin: 8px 0 0 6px; font-size: 34px; color: rgb(255, 204, 90); -unity-text-align: lower-left; flex-shrink: 0; }
+
+.quest-card {
+    flex-direction: row; align-items: center; height: 96px; margin: 5px 6px; padding: 0 18px 0 10px; flex-shrink: 0;
+    border-radius: 18px; background-color: rgba(255, 255, 255, 0.06); border-width: 3px; border-color: rgba(255, 255, 255, 0.08);
+}
+.quest-card.selected { border-width: 5px; border-color: rgb(255, 222, 80); }
+.quest-card.status-locked { opacity: 0.45; }
+.quest-card.status-done { opacity: 0.6; }
+.quest-card.status-ready { background-color: rgba(120, 230, 150, 0.16); }
+
+.quest-mark {
+    width: 64px; height: 64px; border-radius: 32px; margin-right: 14px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: rgba(0, 0, 0, 0.35); border-width: 3px; border-color: rgba(255, 255, 255, 0.25);
+}
+.status-available .quest-mark { border-color: rgb(255, 204, 90); }
+.status-active .quest-mark { border-color: rgb(120, 200, 255); }
+.status-ready .quest-mark { border-color: rgb(120, 230, 150); background-color: rgba(120, 230, 150, 0.3); }
+.status-done .quest-mark { border-color: rgb(120, 230, 150); }
+.quest-mark-text { font-size: 40px; color: rgb(255, 255, 255); margin: 0; padding: 0; -unity-text-align: middle-center; }
+
+.quest-card-text { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
+.quest-card-name { font-size: 32px; -unity-font-style: bold; color: rgb(255, 255, 255); margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quest-card-sub { font-size: 24px; color: rgb(190, 196, 214); margin: 2px 0 0 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.quest-badge { width: 130px; height: 44px; margin-left: 10px; flex-shrink: 0; border-radius: 22px; font-size: 28px; -unity-text-align: middle-center; color: rgb(30, 30, 36); }
+.badge-new { background-color: rgb(255, 204, 90); }
+.badge-ready { background-color: rgb(120, 230, 150); }
+.badge-tracked { background-color: rgb(120, 200, 255); }
+
+/* ----- the picked quest ----- */
+.quest-side { width: 780px; align-items: stretch; }
+.quest-name { flex-shrink: 0; }
+.quest-meta { -unity-text-align: middle-center; flex-shrink: 0; margin-bottom: 6px; }
+.quest-detail { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.quest-quote { font-size: 26px; color: rgb(236, 226, 200); -unity-font-style: italic; white-space: normal; margin: 4px 0 10px 0; }
+.quest-locked { font-size: 26px; color: rgb(236, 110, 90); -unity-font-style: bold; margin-bottom: 8px; }
+.quest-objective { margin: 0 0 6px 0; }
+.quest-objective-text { white-space: normal; flex-shrink: 1; }
+.quest-reward { font-size: 28px; color: rgb(255, 214, 120); -unity-font-style: bold; white-space: normal; }
+.quest-later { font-size: 22px; color: rgb(170, 176, 196); white-space: normal; margin-top: 4px; }
+
+.quest-buttons { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 110px; flex-shrink: 0; margin-top: 8px; }
+.quest-buttons .btn { margin: 4px 6px; }
+.quest-choices { flex-direction: column; align-items: stretch; flex-grow: 1; }
+.quest-choice { margin: 4px 0; white-space: normal; }

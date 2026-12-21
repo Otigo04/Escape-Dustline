@@ -488,15 +488,21 @@ namespace Dustline.UI
         void OpenShop(ShopTab? tab) => OpenWindow(new ShopWindow(placeables, StartPlacing, EditCamp, OpenCrate, OpenTrader, tab));
 
         // The trader of a built stall, from the Trading page of the shop or when walking up to him.
-        void OpenTrader(string buildingId)
+        void OpenTrader(string buildingId) => OpenTrader(buildingId, TraderWindow.Mode.Buy);
+
+        // "trader_post#story" opens the main story on the Quests page
+        void OpenTrader(string buildingId, TraderWindow.Mode mode)
         {
+            bool story = buildingId != null && buildingId.EndsWith("#story", System.StringComparison.Ordinal);
+            if (story)
+                buildingId = buildingId.Substring(0, buildingId.Length - "#story".Length);
             Trading.Dealer dealer = Trading.Dealers.For(buildingId);
             if (dealer == null)
                 return;
 
             Trading.TraderStock stock = ctx.Config != null ? ctx.Config.StockFor(dealer.StockId) : null;
             modal.Close();
-            OpenWindow(new TraderWindow(stock, dealer));
+            OpenWindow(new TraderWindow(stock, dealer, mode, story));
         }
 
         void StartPlacing(BaseBuilding.PlaceableDefinition definition)
@@ -780,12 +786,14 @@ namespace Dustline.UI
                 case Progression.GoalTarget.Trader: return "act_trade";
                 case Progression.GoalTarget.Building: return "ui_upgrade";
                 case Progression.GoalTarget.SkillTree: return "ui_level";
+                case Progression.GoalTarget.Quests: return "quest_handin";
                 default: return "act_deploy";
             }
         }
 
         public static Progression.Goal CurrentGoal(GameState state, HubConfig config) =>
-            Progression.NextGoal.Pick(state, id => config != null ? config.StockFor(id) : null, Dustline.Orders.DailyOrders.Current, Dustline.Pass.SeasonPass.Current);
+            Progression.NextGoal.Pick(state, id => config != null ? config.StockFor(id) : null, Dustline.Orders.DailyOrders.Current, Dustline.Pass.SeasonPass.Current,
+                quests: Dustline.Quests.QuestRuntime.Current);
 
         void RefreshGoal()
         {
@@ -807,6 +815,7 @@ namespace Dustline.UI
                 case Progression.GoalTarget.Orders: OpenWindow(new GiftWindow(GiftWindow.Tab.Orders)); break;
                 case Progression.GoalTarget.Pass: OpenWindow(new GiftWindow(GiftWindow.Tab.Pass)); break;
                 case Progression.GoalTarget.Trader: OpenTrader(goal.Id); break;
+                case Progression.GoalTarget.Quests: OpenTrader(goal.Id, TraderWindow.Mode.Quests); break;
                 case Progression.GoalTarget.Building: OpenWindow(new CampWindow(CampWindow.Page.Buildings, goal.Id)); break;
                 case Progression.GoalTarget.SkillTree: OpenWindow(new ProfileWindow(skillsFirst: true)); break;
                 default: OpenWindow(new RaidWindow()); break;

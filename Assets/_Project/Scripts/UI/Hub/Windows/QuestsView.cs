@@ -1,0 +1,440 @@
+using System.Collections.Generic;
+using Dustline.Loot;
+using Dustline.Quests;
+using Dustline.Trading;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Dustline.UI
+{
+    // The Quests page of a trader (questline masterplan): his questline by chapter on the left, the picked quest on the right
+    // with what he says, the objectives with their progress, the reward and the one button that moves it on (accept, turn
+    // in, pick an option, deliver, a new crate). A chip switches to Mara's main story. Styled in Resources/UI/Quests.uss,
+    // every row has a fixed height so a claim never moves the list. Remembers what is picked while the window is rebuilt.
+    public sealed class QuestsView
+    {
+        string selected;
+        bool story;
+        // the reply of the option just picked, shown until something else is picked
+        string reply;
+
+        public QuestsView(bool storyFirst = false) => story = storyFirst;
+
+        public void Build(VisualElement body, HubContext ctx, TraderStock stock, QuestBook book)
+        {
+            var style = Resources.Load<StyleSheet>("UI/Quests");
+            if (style != null && !body.styleSheets.Contains(style))
+                body.styleSheets.Add(style);
+
+            if (book == null)
+            {
+                body.Add(WindowParts.Hint("No quests right now."));
+                return;
+            }
+
+            string giver = story ? QuestKinds.Mara : stock.Id;
+            List<QuestDef> quests = book.Visible(giver);
+            List<QuestDef> deliveries = story ? new List<QuestDef>() : book.DeliveriesTo(stock.Id);
+            QuestDef pick = book.Def(selected);
+            if (pick == null || (!quests.Contains(pick) && !deliveries.Contains(pick)))
+                pick = FirstOpen(book, deliveries.Count > 0 ? deliveries : quests);
+            selected = pick?.id;
+
+            var root = UiKit.Div("trade", "quests");
+            var list = new ScrollView(ScrollViewMode.Vertical) { name = "quest-list" };
+            list.AddToClassList("trade-list");
+            list.AddToClassList("quest-list");
+            list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            list.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            list.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(list);
+
+            list.Add(Chips(ctx, stock, book));
+            if (deliveries.Count > 0)
+            {
+                list.Add(UiKit.Text("Deliveries for you", "quest-chapter"));
+                foreach (QuestDef q in deliveries)
+                    list.Add(Card(ctx, book, q, true));
+            }
+
+            int shownChapter = -1;
+            int rank = story ? 0 : book.World.TraderRank(stock.Id);
+            foreach (QuestDef q in quests)
+            {
+                QuestStatus status = book.Status(q);
+                // locked quests only of the next chapter, so the list shows what comes without spoiling all of it
+                if (status == QuestStatus.Locked && !story && q.Rank > rank + 1)
+                    continue;
+                int chapter = story ? q.act : q.chapter;
+                if (chapter != shownChapter)
+                {
+                    shownChapter = chapter;
+                    list.Add(UiKit.Text(ChapterTitle(stock, q), "quest-chapter"));
+                }
+                list.Add(Card(ctx, book, q, false));
+            }
+            if (quests.Count == 0 && deliveries.Count == 0)
+                list.Add(WindowParts.Hint(story ? "Mara has nothing for you yet." : "Nothing for you yet. Come back with a higher rank."));
+            root.Add(list);
+
+            var side = UiKit.Div("trade-side", "quest-side");
+            if (pick == null)
+                side.Add(UiKit.Text("Pick a quest.", "gv-hint"));
+            else
+                Details(side, ctx, stock, book, pick, deliveries.Contains(pick));
+            root.Add(side);
+            body.Add(root);
+        }
+
+        // The quest that needs the player most: ready, then running, then new.
+        static QuestDef FirstOpen(QuestBook book, List<QuestDef> quests)
+        {
+            foreach (QuestStatus want in new[] { QuestStatus.Ready, QuestStatus.Active, QuestStatus.Available })
+                foreach (QuestDef q in quests)
+                    if (book.Status(q) == want)
+                        return q;
+            return quests.Count > 0 ? quests[0] : null;
+        }
+
+        VisualElement Chips(HubContext ctx, TraderStock stock, QuestBook book)
+        {
+            var row = UiKit.Div("quest-chips");
+            foreach (bool storyChip in new[] { false, true })
+            {
+                bool value = storyChip;
+                int ready = book.ReadyCount(value ? QuestKinds.Mara : stock.Id);
+                string label = value ? "Main story" : stock.TraderName;
+                var chip = UiKit.Btn(ready > 0 ? $"{label}  ({ready})" : label, () =>
+                {
+                    story = value;
+                    selected = null;
+                    reply = null;
+                    ctx.Host.Rebuild();
+                }, "tab", "plain", "quest-chip");
+                chip.name = value ? "quests-story" : "quests-trader";
+                chip.EnableInClassList("selected", value == story);
+                row.Add(chip);
+            }
+
+            if (book.Save.titles.Count > 0)
+                row.Add(UiKit.Text("Title: " + book.Save.titles[book.Save.titles.Count - 1], "quest-title-badge"));
+            return row;
+        }
+
+        static string ChapterTitle(TraderStock stock, QuestDef q)
+        {
+            if (q.IsStory)
+                return $"Act {q.act}";
+            string title = stock != null && q.chapter >= 1 && q.chapter <= stock.Ranks.Length ? stock.Ranks[q.chapter - 1].title : "";
+            return string.IsNullOrEmpty(title) ? $"Chapter {q.chapter}" : $"Chapter {q.chapter}  ·  {title}";
+        }
+
+        VisualElement Card(HubContext ctx, QuestBook book, QuestDef q, bool delivery)
+        {
+            QuestStatus status = book.Status(q);
+            var card = UiKit.Div("quest-card", "status-" + status.ToString().ToLowerInvariant());
+            card.name = "quest-" + q.id;
+            card.EnableInClassList("selected", q.id == selected);
+            var mark = UiKit.Div("quest-mark");
+            mark.Add(UiKit.Text(Mark(status), "quest-mark-text"));
+            card.Add(mark);
+
+            var text = UiKit.Div("quest-card-text");
+            text.Add(UiKit.Text(q.name, "quest-card-name"));
+            text.Add(UiKit.Text(delivery ? $"From the {QuestKinds.GiverName(q.giver)}" : SubLine(book, q, status), "quest-card-sub"));
+            card.Add(text);
+
+            string badge = status == QuestStatus.Ready ? "READY" : status == QuestStatus.Available ? "NEW" : book.IsTracked(q.id) ? "TRACKED" : null;
+            if (badge != null)
+                card.Add(UiKit.Text(badge, "quest-badge", "badge-" + badge.ToLowerInvariant()));
+
+            card.RegisterCallback<ClickEvent>(e =>
+            {
+                selected = q.id;
+                reply = null;
+                ctx.Host.Rebuild();
+            });
+            return card;
+        }
+
+        static string Mark(QuestStatus status)
+        {
+            switch (status)
+            {
+                case QuestStatus.Done: return "+";
+                case QuestStatus.Ready: return "!";
+                case QuestStatus.Locked: return "-";
+                case QuestStatus.Available: return "?";
+                default: return ">";
+            }
+        }
+
+        // the first open objective with its count, or why it is locked
+        static string SubLine(QuestBook book, QuestDef q, QuestStatus status)
+        {
+            if (status == QuestStatus.Locked)
+                return book.LockReason(q);
+            if (status == QuestStatus.Done)
+                return "Done";
+            if (status == QuestStatus.Ready)
+                return "Done: turn it in";
+            if (status == QuestStatus.Available)
+                return string.IsNullOrEmpty(q.type) ? "New" : Kind(q.type);
+            SavedQuest saved = book.Save.Find(q.id);
+            if (q.choices.Count > 0 && (saved == null || string.IsNullOrEmpty(saved.choice)))
+                return "Make your choice";
+            List<QuestObjective> list = book.Objectives(q);
+            for (int i = 0; i < list.Count; i++)
+            {
+                int done = book.Progress(q, i);
+                if (done < list[i].count)
+                    return $"{QuestText.Objective(list[i], book.Pack, book.World.ItemName)}  {done}/{list[i].count}";
+            }
+            return "";
+        }
+
+        static string Kind(string type)
+        {
+            switch (type)
+            {
+                case "HANDIN": return "Hand in goods";
+                case "FETCH": return "Find and bring back";
+                case "KILL": return "Hunt";
+                case "BOSS": return "Boss";
+                case "VISIT": return "Scout";
+                case "PLACE": return "Drop off";
+                case "STREAK": return "Raids in a row";
+                case "CHOICE": return "A decision";
+                case "DIALOG": return "Talk";
+                case "SEARCH": return "Search";
+                default: return "Several tasks";
+            }
+        }
+
+        // ----- the picked quest -----
+
+        void Details(VisualElement side, HubContext ctx, TraderStock stock, QuestBook book, QuestDef q, bool delivery)
+        {
+            QuestStatus status = book.Status(q);
+            var head = UiKit.Text(q.name, "trade-title", "quest-name");
+            head.name = "quest-name";
+            side.Add(head);
+            string where = q.maps.Count > 0 ? "  ·  " + QuestText.MapName(q.maps[0]) : "";
+            string chapter = q.IsStory ? $"Main story, act {q.act}" : $"{QuestKinds.GiverName(q.giver)}, chapter {q.chapter}";
+            side.Add(UiKit.Text(chapter + where, "trade-label", "quest-meta"));
+
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.AddToClassList("quest-detail");
+            scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            scroll.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(scroll);
+
+            string said = reply ?? (status == QuestStatus.Done || status == QuestStatus.Ready ? book.TurnInText(q) : q.offer);
+            if (status == QuestStatus.Ready && string.IsNullOrEmpty(said))
+                said = q.offer;
+            if (!string.IsNullOrEmpty(said))
+                scroll.Add(UiKit.Text("\"" + said + "\"", "quest-quote"));
+
+            if (status == QuestStatus.Locked)
+                scroll.Add(UiKit.Text("Locked: " + book.LockReason(q), "quest-locked"));
+
+            List<QuestObjective> objectives = book.Objectives(q);
+            for (int i = 0; i < objectives.Count; i++)
+                scroll.Add(Objective(ctx, book, q, i, objectives[i], status));
+
+            SavedQuest saved = book.Save.Find(q.id);
+            QuestChoice picked = saved != null ? q.Choice(saved.choice) : null;
+            scroll.Add(UiKit.Text("Reward", "trade-label"));
+            scroll.Add(UiKit.Text(RewardLine(book, q.reward, picked), "quest-reward"));
+            string later = Later(q.reward, picked);
+            if (later != null)
+                scroll.Add(UiKit.Text(later, "quest-later"));
+            side.Add(scroll);
+
+            var buttons = UiKit.Div("quest-buttons");
+            AddButtons(buttons, ctx, stock, book, q, status, delivery, saved);
+            side.Add(buttons);
+        }
+
+        static string RewardLine(QuestBook book, QuestReward reward, QuestChoice picked)
+        {
+            string line = QuestText.Reward(reward, book.World.ItemName);
+            if (picked != null)
+            {
+                string extra = QuestText.Reward(picked.reward, book.World.ItemName);
+                if (!string.IsNullOrEmpty(extra))
+                    line = string.IsNullOrEmpty(line) ? extra : line + "  " + extra;
+            }
+            return string.IsNullOrEmpty(line) ? "The story goes on" : line;
+        }
+
+        // reward items the game does not have yet: they wait in the book until they exist
+        static string Later(QuestReward reward, QuestChoice picked)
+        {
+            var names = new List<string>();
+            foreach (QuestReward r in new[] { reward, picked?.reward })
+                if (r != null)
+                    foreach (QuestItemCount item in r.items)
+                    {
+                        var planned = QuestRuntime.Planned(item.item);
+                        if (planned.HasValue && Resources.Load<ItemCatalog>("ItemCatalog") is ItemCatalog c && !c.TryGet(item.item, out _))
+                            names.Add(planned.Value.name);
+                    }
+            return names.Count > 0 ? $"Kept for you until it exists in the camp: {string.Join(", ", names)}" : null;
+        }
+
+        VisualElement Objective(HubContext ctx, QuestBook book, QuestDef q, int index, QuestObjective o, QuestStatus status)
+        {
+            int done = status == QuestStatus.Available || status == QuestStatus.Locked ? 0 : book.Progress(q, index);
+            if (status == QuestStatus.Done)
+                done = o.count;
+            bool met = done >= o.count && status != QuestStatus.Available && status != QuestStatus.Locked;
+            var row = UiKit.Div("need", "quest", "quest-objective");
+            row.EnableInClassList("met", met);
+            ItemDefinition item = null;
+            if (!string.IsNullOrEmpty(o.item) && ctx.Items != null)
+                ctx.Items.TryGet(o.item, out item);
+            if (item != null && o.kind != QuestKinds.State)
+                row.Add(UiKit.ItemIcon(item, "need-icon"));
+            else
+                row.Add(UiKit.Icon(UiKit.UiIcon(Icon(o.kind)), "need-icon"));
+            string text = QuestText.Objective(o, book.Pack, book.World.ItemName);
+            row.Add(UiKit.Text(o.count > 1 || status == QuestStatus.Active || status == QuestStatus.Ready ? $"{text}  {done}/{o.count}" : text, "need-text", "quest-objective-text"));
+            return row;
+        }
+
+        static string Icon(string kind)
+        {
+            switch (kind)
+            {
+                case QuestKinds.Kill: return "quest_kill";
+                case QuestKinds.Boss: return "quest_boss";
+                case QuestKinds.Search: return "quest_search";
+                case QuestKinds.HandIn:
+                case QuestKinds.Deliver: return "quest_handin";
+                default: return "quest_extract";
+            }
+        }
+
+        void AddButtons(VisualElement row, HubContext ctx, TraderStock stock, QuestBook book, QuestDef q, QuestStatus status, bool delivery, SavedQuest saved)
+        {
+            if (delivery)
+            {
+                List<QuestObjective> list = book.Objectives(q);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    int index = i;
+                    if (list[i].kind != QuestKinds.Deliver || book.DeliverTo(q, list[i]) != stock.Id || book.Progress(q, i) >= list[i].count)
+                        continue;
+                    bool have = book.World.Stored(list[i].item) > 0;
+                    var give = UiKit.Btn(have ? "Hand over" : "Not in storage", () =>
+                    {
+                        QuestResult r = book.Deliver(q.id, index);
+                        ctx.Toast(r == QuestResult.Ok ? $"Delivered. Back to the {QuestKinds.GiverName(q.giver)} for the reward" : "It has to be in your storage");
+                        ctx.Host.Rebuild();
+                    }, "btn-primary", "btn-big");
+                    give.name = "quest-deliver";
+                    give.SetEnabled(have);
+                    row.Add(give);
+                }
+                return;
+            }
+
+            switch (status)
+            {
+                case QuestStatus.Available:
+                {
+                    bool talk = q.objectives.Count == 0 && q.choices.Count == 0;
+                    var accept = UiKit.Btn(talk ? "Listen" : "Accept", () =>
+                    {
+                        QuestResult r = book.Accept(q.id);
+                        if (r == QuestResult.StorageFull)
+                            ctx.Toast("Make room in your storage first");
+                        else if (talk)
+                            Claim(ctx, book, q);
+                        else
+                            ctx.Toast(q.issue.Count > 0 ? $"Accepted. {book.World.ItemName(q.issue[0].item)} is in your storage" : "Accepted");
+                        ctx.Host.Rebuild();
+                    }, "btn-primary", "btn-big");
+                    accept.name = "quest-accept";
+                    row.Add(accept);
+                    break;
+                }
+                case QuestStatus.Active when q.choices.Count > 0 && (saved == null || string.IsNullOrEmpty(saved.choice)):
+                {
+                    var options = UiKit.Div("quest-choices");
+                    foreach (QuestChoice c in q.choices)
+                    {
+                        QuestChoice choice = c;
+                        var option = UiKit.Btn(choice.label, () =>
+                        {
+                            QuestResult r = book.Choose(q.id, choice.id);
+                            reply = choice.reply;
+                            if (r == QuestResult.Ok && book.IsDone(q.id))
+                                Paid(ctx, q);
+                            ctx.Host.Rebuild();
+                        }, "btn-small", "quest-choice");
+                        option.name = "quest-choice-" + choice.id;
+                        options.Add(option);
+                    }
+                    row.Add(options);
+                    break;
+                }
+                case QuestStatus.Active:
+                {
+                    int missing = book.MissingIssued(q, out string itemId);
+                    if (missing > 0)
+                    {
+                        var again = UiKit.Btn($"New {book.World.ItemName(itemId)}", () =>
+                        {
+                            ctx.Toast(book.Reissue(q.id) == QuestResult.Ok ? "A new one is in your storage" : "Make room in your storage first");
+                            ctx.Host.Rebuild();
+                        }, "btn-accent", "btn-small");
+                        again.name = "quest-reissue";
+                        row.Add(again);
+                    }
+                    bool tracked = book.IsTracked(q.id);
+                    var track = UiKit.Btn(tracked ? "Tracked in raids" : "Track in raids", () =>
+                    {
+                        book.Track(q.id, !tracked);
+                        ctx.Host.Rebuild();
+                    }, tracked ? "btn-accent" : "btn-primary", "btn-small");
+                    track.name = "quest-track";
+                    row.Add(track);
+                    break;
+                }
+                case QuestStatus.Ready:
+                {
+                    var claim = UiKit.Btn("Turn in", () =>
+                    {
+                        Claim(ctx, book, q);
+                        ctx.Host.Rebuild();
+                    }, "btn-primary", "btn-big");
+                    claim.name = "quest-claim";
+                    row.Add(claim);
+                    break;
+                }
+            }
+        }
+
+        void Claim(HubContext ctx, QuestBook book, QuestDef q)
+        {
+            QuestResult r = book.Claim(q.id);
+            if (r == QuestResult.Ok)
+            {
+                reply = null;
+                Paid(ctx, q);
+            }
+            else if (r == QuestResult.MissingItems)
+                ctx.Toast("The goods have to be in your storage");
+        }
+
+        static void Paid(HubContext ctx, QuestDef q)
+        {
+            ctx.Toast($"Quest done: {q.name}");
+            if (q.reward.coins > 0)
+                ctx.CoinBurst?.Invoke(q.reward.coins);
+        }
+    }
+}
