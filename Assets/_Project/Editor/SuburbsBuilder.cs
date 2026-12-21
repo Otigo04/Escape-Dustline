@@ -140,7 +140,8 @@ namespace Dustline.EditorTools
                 {
                     placed.name = p.Id;
                     BuildingFloors.Lower(placed);
-                    interior.AddRange(InteriorDressing.Plan(placed, p.Center, p.Yaw, p.HouseSize, p.Ruin ? "Ruin" : "House", ContainersIn(p.Center, p.Yaw, p.HouseSize), p.Id, false));
+                    interior.AddRange(InteriorDressing.Plan(placed, p.Center, p.Yaw, p.HouseSize, p.Ruin ? "Ruin" : "House", ContainersIn(p.Center, p.Yaw, p.HouseSize), p.Id, false,
+                        System.Array.ConvertAll(SuburbsLayout.DoorsOf(p.House), d => d.X)));
                     var panes = SuburbsWindowGlow.Collect(placed);
                     SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(p.Center, p.Yaw, p.HouseSize));
                     SuburbsWindowGlow.Attach(placed, panes);

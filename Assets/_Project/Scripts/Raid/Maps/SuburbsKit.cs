@@ -117,7 +117,26 @@ namespace Dustline.Raid
             Life("Planter_Overgrown", 1.3f, 0.7f, 1.1f, false);
             Life("Swing_Fixed", 3.5f, 1.7f, 2.5f, true);
             Life("Seesaw_Fixed", 0.7f, 3.0f, 0.8f, true);
+
+            // kit2 street pieces (tools/blender/kit2/street.py, ADD_TO make_suburbs_life): walls, gate, street edge
+            Life("Wall_Garden", 2.0f, 0.5f, 0.83f, true);
+            Life("Wall_Stone", 2.0f, 0.72f, 0.75f, true);
+            Life("Gate_Garden", 2.1f, 0.64f, 1.06f, true);
+            Life("Pole_Power", 1.8f, 2.4f, 6.6f, true);
+            Life("Hydrant", 0.48f, 0.42f, 0.8f, true);
+            Life("Sign_Street", 0.92f, 0.82f, 2.7f, false);
+            Life("Mailbox_Row", 1.5f, 0.83f, 1.3f, true);
+            Life("Bins_Group", 1.92f, 1.03f, 1.62f, true);
         }
+
+        // what may stand in the outer edge band of a sidewalk (SuburbsLayout.Road.Blocks); everything else keeps off
+        static readonly HashSet<string> streetEdge = new HashSet<string>
+        {
+            "Lamp", "Lantern_Post", "Pole_Power", "Hydrant", "Sign_Street", "RoadSign_Bent", "Mailbox", "Mailbox_Row",
+            "TrashBin", "Bins_Group",
+        };
+
+        public static bool IsStreetEdge(string piece) => piece != null && streetEdge.Contains(piece);
 
         public static readonly string[] Animals = { "Cat", "Dog", "Crow" };
 

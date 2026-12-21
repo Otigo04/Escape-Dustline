@@ -67,6 +67,11 @@ namespace Dustline.Raid
                 new Structure(id, zone, ruin ? ValeriaPiece.Ruin : ValeriaPiece.House, default, house, palette, x, z,
                     Mathf.Atan2(faceX - x, faceZ - z) * Mathf.Rad2Deg, SuburbsLayout.SizeOf(house), true);
 
+            // a house with its door looking along yaw (0 = north / +z, 90 = east), as the layout drafts write it
+            public static Structure HouseAt(string id, ValeriaZone zone, HouseType house, int palette, float x, float z, float yaw, bool ruin = false) =>
+                new Structure(id, zone, ruin ? ValeriaPiece.Ruin : ValeriaPiece.House, default, house, palette, x, z, yaw,
+                    SuburbsLayout.SizeOf(house), true);
+
             public string Model => Piece == ValeriaPiece.Landmark ? SuburbsKit.LandmarkModel(Kind) : SuburbsKit.HouseModel(House, Palette);
 
             // True if the point lies inside the (turned) footprint, grown by margin on every side.
@@ -76,7 +81,20 @@ namespace Dustline.Raid
                 return Mathf.Abs(local.x) <= Size.x * 0.5f + margin && Mathf.Abs(local.z) <= Size.y * 0.5f + margin;
             }
 
-            public Vector3 Door => Center + Quaternion.Euler(0f, Yaw, 0f) * Vector3.forward * (Size.y * 0.5f);
+            // the main door; a house's door sits where its model has it (a bungalow with garage: 2 m west of the middle)
+            public Vector3 Door => DoorAt(Piece == ValeriaPiece.Landmark ? 0f : SuburbsLayout.MainDoorOf(House).X);
+
+            // every front door (a terrace has three), landmarks one in the middle
+            public Vector3[] Doors => Piece == ValeriaPiece.Landmark
+                ? new[] { Door }
+                : System.Array.ConvertAll(SuburbsLayout.DoorsOf(House), d => DoorAt(d.X));
+
+            // the x of each door opening in the model's front wall (InteriorPlanner keeps a lane free from each)
+            public float[] DoorXs => Piece == ValeriaPiece.Landmark
+                ? new[] { 0f }
+                : System.Array.ConvertAll(SuburbsLayout.DoorsOf(House), d => d.X);
+
+            Vector3 DoorAt(float x) => Center + Quaternion.Euler(0f, Yaw, 0f) * new Vector3(x, 0f, Size.y * 0.5f);
         }
 
         public sealed class Exit

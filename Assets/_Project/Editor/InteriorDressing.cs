@@ -12,7 +12,7 @@ namespace Dustline.EditorTools
         const float ContainerRoom = 1.7f;
         const float TallestInside = 2.6f;
 
-        public static List<PropSpot> Plan(GameObject building, Vector3 center, float yaw, Vector2 size, string theme, IEnumerable<Vector3> containers, string seedKey, bool valeriaKit = true)
+        public static List<PropSpot> Plan(GameObject building, Vector3 center, float yaw, Vector2 size, string theme, IEnumerable<Vector3> containers, string seedKey, bool valeriaKit = true, IList<float> doorXs = null)
         {
             Quaternion toLocal = Quaternion.Euler(0f, -yaw, 0f);
             float hx = size.x * 0.5f - 0.3f, hz = size.y * 0.5f - 0.3f;
@@ -46,7 +46,7 @@ namespace Dustline.EditorTools
             var random = new System.Random(StableHash(seedKey));
             var spots = new List<PropSpot>();
             Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
-            foreach (InteriorPlanner.Placement p in InteriorPlanner.Plan(size, blocked, wanted, random))
+            foreach (InteriorPlanner.Placement p in InteriorPlanner.Plan(size, blocked, wanted, random, doorXs))
             {
                 if (spots.Count >= count)
                     break;

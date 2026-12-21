@@ -40,6 +40,17 @@ namespace Dustline.Tests
             }
         }
 
+        // Orhan, 21.12.: roads never just end (Obergasse and Teichweg in the draft). Every end is at the edge, on another
+        // way, on a patch, at a door or an exit, or has an EndCap.
+        [Test]
+        public void Roads_NeverEndInTheOpen()
+        {
+            List<string> open = RoadEnds.OpenEnds(ValeriaLayout.Roads, ValeriaLayout.Half,
+                ValeriaLayout.Patches.Select(p => p.Area), ValeriaLayout.Structures.SelectMany(s => s.Doors),
+                ValeriaLayout.Exits.Select(e => e.Position));
+            Assert.IsEmpty(open, "ends in the open: " + string.Join(", ", open));
+        }
+
         [Test]
         public void Structures_DoNotOverlap()
         {

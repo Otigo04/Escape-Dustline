@@ -43,13 +43,15 @@ namespace Dustline.Raid
         public const float Gap = 0.25f;
         public const float DoorLane = 2.4f;
         const float Step = 0.4f;
+        static readonly float[] MiddleDoor = { 0f };
 
         // How many pieces a room of this size gets: one per 10 m² of floor, 1 to 6.
         public static int CountFor(Vector2 size) => Mathf.Clamp(Mathf.RoundToInt(size.x * size.y / 10f), 1, 6);
 
         // Puts as many of the wanted pieces as fit (in order, skipping what does not) against the walls of a room of
-        // the given size. blocked: what already stands there (furniture, containers), in local space.
-        public static List<Placement> Plan(Vector2 size, IList<Rect> blocked, IList<Piece> wanted, System.Random random)
+        // the given size. blocked: what already stands there (furniture, containers), in local space. doorXs: the x of
+        // each door in the front wall (a lane stays free from each); null = one door in the middle.
+        public static List<Placement> Plan(Vector2 size, IList<Rect> blocked, IList<Piece> wanted, System.Random random, IList<float> doorXs = null)
         {
             var placed = new List<Placement>();
             float hx = size.x * 0.5f - WallInset, hz = size.y * 0.5f - WallInset;
@@ -80,7 +82,7 @@ namespace Dustline.Raid
                             default: c = new Vector2(t, hz - d * 0.5f); area = new Rect(t - w * 0.5f, hz - d, w, d); yaw = 180f; break;
                         }
 
-                        if (Fits(area, hx, hz, blocked, placed))
+                        if (Fits(area, hx, hz, blocked, placed, doorXs))
                             options.Add(new Placement(piece.Name, c, yaw, area));
                     }
                 }
@@ -93,13 +95,19 @@ namespace Dustline.Raid
         }
 
         // inside the room, out of the lane from the door to the middle, off everything else (with a gap to walk by)
-        public static bool Fits(Rect area, float hx, float hz, IList<Rect> blocked, IList<Placement> placed)
+        public static bool Fits(Rect area, float hx, float hz, IList<Rect> blocked, IList<Placement> placed, IList<float> doorXs = null)
         {
             if (area.xMin < -hx - 0.001f || area.xMax > hx + 0.001f || area.yMin < -hz - 0.001f || area.yMax > hz + 0.001f)
                 return false;
-            var lane = new Rect(-DoorLane * 0.5f, -0.5f, DoorLane, hz + 1f);
-            if (area.Overlaps(lane))
-                return false;
+            if (doorXs == null || doorXs.Count == 0)
+                doorXs = MiddleDoor;
+            foreach (float x in doorXs)
+            {
+                // from the door into the middle of the room
+                var lane = new Rect(x - DoorLane * 0.5f, -0.5f, DoorLane, hz + 1f);
+                if (area.Overlaps(lane))
+                    return false;
+            }
             Rect grown = new Rect(area.xMin - Gap, area.yMin - Gap, area.width + Gap * 2f, area.height + Gap * 2f);
             foreach (Rect b in blocked)
                 if (grown.Overlaps(b))

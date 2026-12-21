@@ -74,7 +74,7 @@ namespace Dustline.Tests
                 };
                 foreach (SuburbsLayout.Road road in SuburbsLayout.Roads)
                     foreach (Vector2 p in probes)
-                        Assert.Greater(road.DistanceTo(p), road.Width * 0.5f, $"road {road.Id} cuts into {id} at {p}");
+                        Assert.Greater(road.DistanceTo(p), road.OuterHalfWidth, $"road {road.Id} cuts into {id} at {p}");
             }
         }
 
@@ -84,6 +84,18 @@ namespace Dustline.Tests
             Plot h07 = SuburbsLayout.Plots.First(p => p.Id == "h07");
             Assert.Less(h07.Front.z, -0.99f);
             Assert.AreEqual(h07.Center.z - h07.HouseSize.y * 0.5f, h07.Door.z, 0.01f);
+        }
+
+        // Orhan, 21.12.: roads never just end. Every end is at the edge, on another way, on a patch, at a door or an exit,
+        // or has an EndCap.
+        [Test]
+        public void Roads_NeverEndInTheOpen()
+        {
+            IEnumerable<Vector3> doors = SuburbsLayout.Buildings.Select(b => b.DoorPoint)
+                .Concat(SuburbsLayout.Plots.SelectMany(p => p.Doors));
+            List<string> open = RoadEnds.OpenEnds(SuburbsLayout.Roads, SuburbsLayout.Half,
+                SuburbsLayout.Patches.Select(p => p.Area), doors, SuburbsLayout.Extractions.Select(e => e.Position));
+            Assert.IsEmpty(open, "ends in the open: " + string.Join(", ", open));
         }
 
         [Test]

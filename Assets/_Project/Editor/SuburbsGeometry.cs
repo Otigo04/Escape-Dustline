@@ -38,20 +38,94 @@ namespace Dustline.EditorTools
             foreach (SuburbsLayout.Patch patch in SuburbsLayout.Patches)
                 Quad(level, "Ground " + patch.Id, patch.Area, 0.02f, PatchMaterial(patch.Kind));
 
-            foreach (SuburbsLayout.Road road in SuburbsLayout.Roads)
+            BuildRoads(level, SuburbsLayout.Roads, SuburbsLayout.Patches, SuburbsLayout.Half, groundStore,
+                Material("Ground_Curb", new Color(0.62f, 0.6f, 0.55f)), Material("Ground_Asphalt", new Color(0.29f, 0.29f, 0.3f)),
+                Material("Ground_Dirt", new Color(0.55f, 0.45f, 0.32f)), Material("Ground_Sidewalk", new Color(0.56f, 0.54f, 0.5f)), "Curb", 0.8f);
+
+            AssetDatabase.SaveAssets();
+        }
+
+        // Streets (a frame band, frame meters wider: the curb in Suburbs, the verge in Valeria; a road WithVerge gets a verge
+        // of its own width) and asphalt, paths (dirt), raised sidewalks with their curb, turning circles. A band end
+        // inside the map is round (no blunt rectangle where a way meets a square, a yard or another way); an end at the
+        // edge runs on straight into the forest.
+        public static void BuildRoads(Transform level, SuburbsLayout.Road[] roads, SuburbsLayout.Patch[] patches, float half,
+            SuburbsMeshStore store, Material curb, Material asphalt, Material dirt, Material sidewalk, string frameName, float frame)
+        {
+            groundStore = store;
+            bool Inside(Vector2 p) => Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y)) < half - RoadEnds.EdgeReach;
+            var skip = System.Array.ConvertAll(patches, x => x.Area);
+            foreach (SuburbsLayout.Road road in roads)
             {
+                bool roundStart = Inside(road.Points[0]), roundEnd = Inside(road.Points[road.Points.Length - 1]);
                 if (road.Kind == RoadKind.Street)
                 {
-                    Band(level, $"Ground Curb {road.Id}", road.Points, road.Width + 0.8f, 0.012f, Material("Ground_Curb", new Color(0.62f, 0.6f, 0.55f)));
-                    Band(level, $"Ground Road {road.Id}", road.Points, road.Width, 0.016f, Material("Ground_Asphalt", new Color(0.29f, 0.29f, 0.3f)));
+                    // with a sidewalk the curb is the sidewalk's own face, without one a light band frames the asphalt
+                    if (!road.HasRaisedSidewalk)
+                    {
+                        float around = road.Edge == RoadEdge.Verge && road.Sidewalk > 0f ? road.Sidewalk * 2f : frame;
+                        Band(level, $"Ground {frameName} {road.Id}", road.Points, road.Width + around, 0.012f, curb, roundStart, roundEnd);
+                    }
+                    Band(level, $"Ground Road {road.Id}", road.Points, road.Width, 0.016f, asphalt, roundStart, roundEnd);
                 }
                 else
                 {
-                    Band(level, $"Ground Path {road.Id}", road.Points, road.Width, 0.014f, Material("Ground_Dirt", new Color(0.55f, 0.45f, 0.32f)));
+                    Band(level, $"Ground Path {road.Id}", road.Points, road.Width, 0.014f, dirt, roundStart, roundEnd);
+                }
+
+                for (int e = 0; e < 2; e++)
+                {
+                    if (road.CapAt(e == 1) != EndCap.TurningCircle)
+                        continue;
+                    RoadEnds.EndOf(road, e == 1, out Vector2 at, out _);
+                    float r = RoadEnds.TurningRadius(road);
+                    RoadMesh.Ring(at, r, r + 0.4f, 28, out Vector3[] rv, out int[] rt);
+                    Surface(level, $"Ground {frameName} {road.Id} turn {e}", rv, rt, 0.013f, curb, false);
+                    RoadMesh.Disc(at, r, 28, out Vector3[] dv, out int[] dt);
+                    Surface(level, $"Ground Road {road.Id} turn {e}", dv, dt, 0.017f, road.Kind == RoadKind.Street ? asphalt : dirt, false);
+                }
+
+                if (road.HasRaisedSidewalk)
+                {
+                    RoadMesh.Sidewalk(road, roads, skip, 1f, out Vector3[] sv, out int[] st);
+                    if (sv.Length > 0)
+                        Surface(level, $"Ground Sidewalk {road.Id}", sv, st, 0f, sidewalk, true);
                 }
             }
+        }
 
-            AssetDatabase.SaveAssets();
+        static void Band(Transform level, string name, Vector2[] points, float width, float height, Material material, bool roundStart, bool roundEnd)
+        {
+            RoadMesh.Strip(points, width, roundStart, roundEnd, out Vector3[] vertices, out int[] triangles);
+            Surface(level, name, vertices, triangles, height, material, false);
+        }
+
+        // a ground mesh; flat ones face up, the sidewalk gets real normals and a collider (people step onto it)
+        static void Surface(Transform level, string name, Vector3[] vertices, int[] triangles, float height, Material material, bool solid)
+        {
+            var mesh = new Mesh { name = name, vertices = vertices, triangles = triangles };
+            if (solid)
+                mesh.RecalculateNormals();
+            else
+            {
+                var normals = new Vector3[vertices.Length];
+                for (int i = 0; i < normals.Length; i++)
+                    normals[i] = Vector3.up;
+                mesh.normals = normals;
+            }
+            mesh.RecalculateBounds();
+            SuburbsAssetStore.Add(groundStore, mesh);
+
+            var go = new GameObject(name);
+            go.transform.SetParent(level, false);
+            go.transform.localPosition = new Vector3(0f, height, 0f);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            if (solid)
+                go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
         }
 
         static Material PatchMaterial(PatchKind kind)

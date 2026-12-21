@@ -73,8 +73,11 @@ namespace Dustline.Raid
 
             public bool TryAdd(string piece, Vector3 p, float yaw, float radius, float gap = 0.3f, bool onRoad = false)
             {
-                if (!IsFree(p, radius, onRoad))
+                if (!IsFree(p, radius, onRoad, SuburbsKit.IsStreetEdge(piece)))
                     return false;
+                // a street-edge piece on a raised sidewalk stands on its top
+                if (SuburbsLayout.OnSidewalk(new Vector2(p.x, p.z)))
+                    p.y = SuburbsLayout.Road.SidewalkTop;
                 foreach (var (q, r) in taken)
                     if ((Flat(p) - Flat(q)).sqrMagnitude < (radius + r + gap) * (radius + r + gap))
                         return false;
@@ -96,6 +99,7 @@ namespace Dustline.Raid
             Fences(village);
             Mailboxes(village);
             Lamps(village);
+            EndCaps(village);
             Square(village);
             Camps(village);
             Junk(village);
@@ -116,10 +120,14 @@ namespace Dustline.Raid
         // ----- the rules -----
 
         // True if a piece of the given radius can stand here.
-        public static bool IsFree(Vector3 p, float radius) => IsFree(p, radius, false);
+        public static bool IsFree(Vector3 p, float radius) => IsFree(p, radius, false, false);
+
+        // True if this piece can stand here: street-edge pieces (lamps, poles, bins, mailboxes) may stand in the outer
+        // band of a sidewalk, everything else keeps off sidewalks as off the carriageway.
+        public static bool IsFree(string piece, Vector3 p, float radius) => IsFree(p, radius, false, SuburbsKit.IsStreetEdge(piece));
 
         // onRoad: the roads do not count (cars stuck in a lane)
-        static bool IsFree(Vector3 p, float radius, bool onRoad)
+        static bool IsFree(Vector3 p, float radius, bool onRoad, bool streetEdge)
         {
             float limit = SuburbsLayout.Half - Margin - radius;
             if (Mathf.Abs(p.x) > limit || Mathf.Abs(p.z) > limit)
@@ -127,9 +135,13 @@ namespace Dustline.Raid
 
             var flat = new Vector2(p.x, p.z);
             if (!onRoad)
+            {
                 foreach (SuburbsLayout.Road road in SuburbsLayout.Roads)
-                    if (road.DistanceTo(flat) < road.Width * 0.5f + radius)
+                    if (road.Blocks(flat, radius, streetEdge))
                         return false;
+                if (RoadEnds.InTurningCircle(SuburbsLayout.Roads, flat))
+                    return false;
+            }
 
             foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings)
             {
@@ -140,8 +152,13 @@ namespace Dustline.Raid
             }
 
             foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
-                if (plot.InsideHouse(p, radius) || InCorridor(plot.Door, plot.Front, p, radius))
+            {
+                if (plot.InsideHouse(p, radius))
                     return false;
+                foreach (Vector3 door in plot.Doors)
+                    if (InCorridor(door, plot.Front, p, radius))
+                        return false;
+            }
 
             foreach (SuburbsLayout.Blocker b in SuburbsLayout.Blockers)
                 if (Grow(b.Area, radius).Contains(flat))
@@ -302,10 +319,19 @@ namespace Dustline.Raid
                 {
                     road.Sample(d, out Vector2 point, out Vector2 direction);
                     float side = n % 2 == 0 ? 1f : -1f;
-                    Vector2 at = point + new Vector2(-direction.y, direction.x) * side * (road.Width * 0.5f + 0.9f);
+                    // on a sidewalk 0.4 m inside its outer edge, else beside the carriageway
+                    float off = road.HasRaisedSidewalk ? road.OuterHalfWidth - 0.4f : road.Width * 0.5f + 0.9f;
+                    Vector2 at = point + new Vector2(-direction.y, direction.x) * side * off;
                     v.TryAdd("Lamp", new Vector3(at.x, 0f, at.y), YawOf(direction), 0.3f);
                 }
             }
+        }
+
+        // the barrier, gate or field gate across a road end that has one (SuburbsLayout.Road.CapEnd)
+        static void EndCaps(Village v)
+        {
+            foreach (PropSpot cap in RoadEnds.CapSpots(SuburbsLayout.Roads, false))
+                v.Force(cap.Piece, cap.Position, cap.Yaw, SuburbsKit.Props[cap.Piece].Radius);
         }
 
         static void Square(Village v)

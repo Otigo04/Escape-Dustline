@@ -7,11 +7,21 @@ namespace Dustline.Raid
 
     public enum BuildingKind { GasStation, BusShelter, Barn, Church, Pub, Bakery, Pavilion, Supermarket, School, Gym, Villa, VillaLarge, WaterTower }
 
-    public enum HouseType { Single, Double, Bungalow }
+    // Single/Double/Bungalow are one storey. SingleUpper, DoubleUpper, Townhouse, Terrace, Shop and Farmhouse carry a
+    // facade upper floor (it fades with the roof, the room stays one storey). BungalowGarage: bungalow plus garage.
+    // New values only at the end (the order is the number in old data).
+    public enum HouseType { Single, Double, Bungalow, SingleUpper, DoubleUpper, Townhouse, Terrace, Shop, BungalowGarage, Farmhouse }
 
     public enum DoorSide { North, South, East, West }
 
     public enum RoadKind { Street, Path }
+
+    // what lies beside the carriageway: a raised paved sidewalk with a curb (Suburbs) or a grass verge (Valeria)
+    public enum RoadEdge { Sidewalk, Verge }
+
+    // How a road or path ends where nothing else is (RoadEnds): a round asphalt turning circle, a barrier across it
+    // (Roadblock), a garden gate (Gate_Garden) or a field gate (Fence_Rural in Valeria, Fence_Wood in Suburbs).
+    public enum EndCap { None, TurningCircle, Barrier, Gate, FieldGate }
 
     public enum PatchKind { Paving, Asphalt, Garden, Field }
 
@@ -57,19 +67,7 @@ namespace Dustline.Raid
 
             public Vector3 Center => new Vector3(Footprint.center.x, 0f, Footprint.center.y);
 
-            public float Yaw
-            {
-                get
-                {
-                    switch (Door)
-                    {
-                        case DoorSide.East: return 90f;
-                        case DoorSide.South: return 180f;
-                        case DoorSide.West: return 270f;
-                        default: return 0f;
-                    }
-                }
-            }
+            public float Yaw => YawOf(Door);
 
             // width and depth of the model, before it is turned
             public Vector2 LocalSize => Door == DoorSide.North || Door == DoorSide.South
@@ -80,8 +78,9 @@ namespace Dustline.Raid
             public Vector3 DoorPoint => Center + Front * (LocalSize.y * 0.5f);
         }
 
-        // A house on its own piece of land. The plot is the garden around it; the house in the middle is turned so its
-        // door looks at the given point, usually the street.
+        // A house on its own piece of land. The plot is the garden around it (Area). Old plots: a square around the house,
+        // turned so its door looks at the given point. New plots (layout B): the lot as a rectangle and the side the door
+        // looks to (DoorSide, Yaw N 0 / E 90 / S 180 / W 270).
         public sealed class Plot
         {
             public readonly string Id;
@@ -92,6 +91,9 @@ namespace Dustline.Raid
             public readonly float Yaw;
             // a house whose roof fell in long ago
             public readonly bool Ruin;
+            // the door side of a lot plot, null for the old plots that look at a point
+            public readonly DoorSide? Side;
+            public readonly Vector3 Center;
 
             public Plot(string id, SuburbsZone zone, float x, float z, HouseType house, int palette, float faceX, float faceZ, bool ruin = false)
             {
@@ -100,15 +102,35 @@ namespace Dustline.Raid
                 Zone = zone;
                 float size = house == HouseType.Double ? 16f : 14f;
                 Area = new Rect(x - size * 0.5f, z - size * 0.5f, size, size);
+                Center = new Vector3(x, 0f, z);
                 House = house;
                 Palette = palette;
                 Yaw = Mathf.Atan2(faceX - x, faceZ - z) * Mathf.Rad2Deg;
             }
 
-            public Vector3 Center => new Vector3(Area.center.x, 0f, Area.center.y);
+            // a house at (x, z) on its lot (Lot(xMin, xMax, zMin, zMax)), the door looking to the given side
+            public Plot(string id, SuburbsZone zone, HouseType house, int palette, float x, float z, DoorSide door, Rect lot, bool ruin = false)
+            {
+                Id = id;
+                Zone = zone;
+                House = house;
+                Palette = palette;
+                Center = new Vector3(x, 0f, z);
+                Area = lot;
+                Side = door;
+                Yaw = YawOf(door);
+                Ruin = ruin;
+            }
+
             public Vector2 HouseSize => SizeOf(House);
             public Vector3 Front => Quaternion.Euler(0f, Yaw, 0f) * Vector3.forward;
-            public Vector3 Door => Center + Front * (HouseSize.y * 0.5f);
+            public Vector3 Right => Quaternion.Euler(0f, Yaw, 0f) * Vector3.right;
+            // the main door (the middle one of a terrace, the house door of a bungalow with garage)
+            public Vector3 Door => DoorAt(MainDoorOf(House));
+            // every front door, west to east in the model (a terrace has three)
+            public Vector3[] Doors => System.Array.ConvertAll(DoorsOf(House), DoorAt);
+
+            Vector3 DoorAt(HouseDoor d) => Center + Right * d.X + Front * (HouseSize.y * 0.5f);
 
             // True if the point lies inside the (turned) house, grown by margin on every side.
             public bool InsideHouse(Vector3 p, float margin)
@@ -119,12 +141,100 @@ namespace Dustline.Raid
             }
         }
 
+        // a lot as x and z ranges, the way the layout drafts write them
+        public static Rect Lot(float xMin, float xMax, float zMin, float zMax) => new Rect(xMin, zMin, xMax - xMin, zMax - zMin);
+
+        public static float YawOf(DoorSide side)
+        {
+            switch (side)
+            {
+                case DoorSide.East: return 90f;
+                case DoorSide.South: return 180f;
+                case DoorSide.West: return 270f;
+                default: return 0f;
+            }
+        }
+
+        // A door in the front wall (local +z) of a house model: the middle of the opening along x and its width.
+        public readonly struct HouseDoor
+        {
+            public readonly float X, Width;
+
+            public HouseDoor(float x, float width)
+            {
+                X = x;
+                Width = width;
+            }
+        }
+
+        // A street or path along a line of points. Width is the carriageway; a street can have a sidewalk (raised, with
+        // a curb) or a verge (grass) of Sidewalk meters on each side, and a cap at an end that leads nowhere else.
         public sealed class Road
         {
+            // top of a raised sidewalk above the ground (the curb face at the carriageway edge is this high)
+            public const float SidewalkTop = 0.12f;
+            // the outer strip of a sidewalk where lamps, poles, bins and mailboxes may stand
+            public const float EdgeBand = 0.7f;
+            // a street-edge piece keeps this much off the curb
+            public const float CurbClear = 0.3f;
+
             public readonly string Id;
             public readonly RoadKind Kind;
             public readonly float Width;
             public readonly Vector2[] Points;
+
+            // meters beside the carriageway on each side, 0 = none (the ground meets the road)
+            public float Sidewalk { get; private set; }
+            public RoadEdge Edge { get; private set; } = RoadEdge.Sidewalk;
+            public EndCap StartCap { get; private set; } = EndCap.None;
+            public EndCap EndCap { get; private set; } = EndCap.None;
+
+            public float HalfWidth => Width * 0.5f;
+            // carriageway plus sidewalk or verge: nothing but street-edge pieces stands inside this
+            public float OuterHalfWidth => Width * 0.5f + Sidewalk;
+            public bool HasRaisedSidewalk => Sidewalk > 0f && Edge == RoadEdge.Sidewalk;
+
+            public Road WithSidewalk(float width)
+            {
+                Sidewalk = width;
+                Edge = RoadEdge.Sidewalk;
+                return this;
+            }
+
+            public Road WithVerge(float width)
+            {
+                Sidewalk = width;
+                Edge = RoadEdge.Verge;
+                return this;
+            }
+
+            public Road CapStart(EndCap cap)
+            {
+                StartCap = cap;
+                return this;
+            }
+
+            public Road CapEnd(EndCap cap)
+            {
+                EndCap = cap;
+                return this;
+            }
+
+            public EndCap CapAt(bool atEnd) => atEnd ? EndCap : StartCap;
+
+            // True if a piece of this radius at p stands on the road: always on the carriageway; on the sidewalk or
+            // verge too, unless it is a street-edge piece (SuburbsKit.IsStreetEdge) in the outer edge band.
+            public bool Blocks(Vector2 p, float radius, bool streetEdge)
+            {
+                float d = DistanceTo(p);
+                if (d < HalfWidth + radius)
+                    return true;
+                if (Sidewalk <= 0f)
+                    return false;
+                if (streetEdge)
+                    return d - radius < HalfWidth + CurbClear || (d < OuterHalfWidth - EdgeBand);
+                return d < OuterHalfWidth + radius;
+            }
 
             // points as x, z pairs
             public Road(string id, RoadKind kind, float width, params float[] xz)
@@ -322,15 +432,64 @@ namespace Dustline.Raid
             public Vector3 Position => new Vector3(X, 0f, Z);
         }
 
+        // width (local x) and depth (local z) of the house walls; the room the cutaway opens is the whole rectangle
+        // (tools/blender/kit2/houses.py, KINDS)
         public static Vector2 SizeOf(HouseType house)
         {
             switch (house)
             {
-                case HouseType.Double: return new Vector2(13f, 8f);
+                case HouseType.Double:
+                case HouseType.DoubleUpper: return new Vector2(13f, 8f);
                 case HouseType.Bungalow: return new Vector2(11f, 7f);
+                case HouseType.Townhouse: return new Vector2(7f, 9f);
+                case HouseType.Terrace: return new Vector2(18f, 8f);
+                case HouseType.Shop: return new Vector2(8f, 9f);
+                // bungalow 11 x 7 (centre x -2) and the garage 4 x 6 at the east end (x 3.5 .. 7.5)
+                case HouseType.BungalowGarage: return new Vector2(15f, 7f);
+                case HouseType.Farmhouse: return new Vector2(14f, 9f);
                 default: return new Vector2(9f, 8f);
             }
         }
+
+        static readonly HouseDoor[] OneDoor = { new HouseDoor(0f, 2f) };
+        static readonly HouseDoor[] NarrowDoor = { new HouseDoor(0f, 1.8f) };
+        static readonly HouseDoor[] TerraceDoors = { new HouseDoor(-6f, 1.6f), new HouseDoor(0f, 1.6f), new HouseDoor(6f, 1.6f) };
+        static readonly HouseDoor[] BungalowGarageDoor = { new HouseDoor(-2f, 2f) };
+
+        // the door openings in the front wall, west to east (tools/blender/kit2/houses.py, DOORS)
+        public static HouseDoor[] DoorsOf(HouseType house)
+        {
+            switch (house)
+            {
+                case HouseType.Townhouse:
+                case HouseType.Shop: return NarrowDoor;
+                case HouseType.Terrace: return TerraceDoors;
+                case HouseType.BungalowGarage: return BungalowGarageDoor;
+                default: return OneDoor;
+            }
+        }
+
+        // the door the house is entered by: the one nearest the middle
+        public static HouseDoor MainDoorOf(HouseType house)
+        {
+            HouseDoor best = default;
+            float bestX = float.MaxValue;
+            foreach (HouseDoor d in DoorsOf(house))
+                if (Mathf.Abs(d.X) < bestX)
+                {
+                    best = d;
+                    bestX = Mathf.Abs(d.X);
+                }
+            return best;
+        }
+
+        // two storeys to look at (the upper one only a facade): by the camera rule only on the north and east side of a way
+        public static bool HasUpperFloor(HouseType house) =>
+            house == HouseType.SingleUpper || house == HouseType.DoubleUpper || house == HouseType.Townhouse ||
+            house == HouseType.Terrace || house == HouseType.Shop || house == HouseType.Farmhouse;
+
+        // True if the point lies on a raised sidewalk of a Suburbs street (things there stand SidewalkTop higher)
+        public static bool OnSidewalk(Vector2 p) => RoadEnds.OnSidewalk(Roads, Patches, p);
 
         const SuburbsZone Allee = SuburbsZone.LindenAllee;
 

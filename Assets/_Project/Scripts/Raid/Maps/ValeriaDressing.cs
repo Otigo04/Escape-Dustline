@@ -35,6 +35,9 @@ namespace Dustline.Raid
             Add(spots, "Mailbox", -7f, 14f, 140f);
             Add(spots, "FireBarrel", 18f, -24f, 0f);
 
+            // the gates and barriers across the road ends that lead nowhere else (SuburbsLayout.Road.CapEnd)
+            spots.AddRange(RoadEnds.CapSpots(ValeriaLayout.Roads, true));
+
             // trees and bushes in the open land, thicker towards the edge
             int tries = 0;
             while (tries++ < 2400 && spots.Count < 260)
@@ -76,8 +79,10 @@ namespace Dustline.Raid
         {
             var flat = new Vector2(p.x, p.z);
             foreach (SuburbsLayout.Road road in ValeriaLayout.Roads)
-                if (road.DistanceTo(flat) < road.Width * 0.5f + radius + 0.5f)
+                if (road.DistanceTo(flat) < road.OuterHalfWidth + radius + 0.5f)
                     return false;
+            if (RoadEnds.InTurningCircle(ValeriaLayout.Roads, flat))
+                return false;
             foreach (ValeriaLayout.Structure s in ValeriaLayout.Structures)
                 if (s.Inside(p, radius + 2f))
                     return false;

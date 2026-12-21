@@ -130,18 +130,10 @@ namespace Dustline.EditorTools
             foreach (SuburbsLayout.Patch patch in ValeriaLayout.Patches)
                 Quad(level, "Ground " + patch.Id, patch.Area, 0.02f, PatchMaterial(patch.Kind));
 
-            foreach (SuburbsLayout.Road road in ValeriaLayout.Roads)
-            {
-                if (road.Kind == RoadKind.Street)
-                {
-                    Band(level, $"Ground Verge {road.Id}", road.Points, road.Width + 1.4f, 0.012f, Mat("Valeria_Verge", new Color(0.5f, 0.45f, 0.33f)));
-                    Band(level, $"Ground Road {road.Id}", road.Points, road.Width, 0.016f, Mat("Valeria_Road", new Color(0.36f, 0.34f, 0.31f)));
-                }
-                else
-                {
-                    Band(level, $"Ground Path {road.Id}", road.Points, road.Width, 0.014f, Mat("Valeria_Dirt", new Color(0.55f, 0.44f, 0.3f)));
-                }
-            }
+            // verge, road and dirt paths, round ends, turning circles (shared with the Suburbs, SuburbsGeometry.BuildRoads)
+            SuburbsGeometry.BuildRoads(level, ValeriaLayout.Roads, ValeriaLayout.Patches, ValeriaLayout.Half, store,
+                Mat("Valeria_Verge", new Color(0.5f, 0.45f, 0.33f)), Mat("Valeria_Road", new Color(0.36f, 0.34f, 0.31f)),
+                Mat("Valeria_Dirt", new Color(0.55f, 0.44f, 0.3f)), Mat("Valeria_Cobbles", new Color(0.58f, 0.54f, 0.47f)), "Verge", 1.4f);
         }
 
         static Material PatchMaterial(PatchKind kind)
@@ -236,7 +228,7 @@ namespace Dustline.EditorTools
                 placed.name = s.Id;
                 BuildingFloors.Lower(placed);
                 if (s.Enterable)
-                    interior.AddRange(InteriorDressing.Plan(placed, s.Center, s.Yaw, s.Size, ThemeOf(s), ContainersIn(s), s.Id));
+                    interior.AddRange(InteriorDressing.Plan(placed, s.Center, s.Yaw, s.Size, ThemeOf(s), ContainersIn(s), s.Id, true, s.DoorXs));
                 Merge(placed, SuburbsMeshMerge.BuildingGroups(s.Center, s.Yaw, s.Size));
                 // a ruin: the roof fell in long ago
                 if (s.Piece == ValeriaPiece.Ruin)

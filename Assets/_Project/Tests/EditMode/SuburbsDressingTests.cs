@@ -45,12 +45,28 @@ namespace Dustline.Tests
                 Assert.IsTrue(SuburbsKit.Props.ContainsKey(p.Piece), p.Piece);
         }
 
+        // off the carriageway; off a sidewalk too, except street-edge pieces in its outer band; the caps across a road end
+        // stand on the road on purpose
         [Test]
         public void NothingStands_OnARoad()
         {
+            var caps = RoadEnds.CapSpots(SuburbsLayout.Roads, false);
             foreach (PropSpot p in Props)
+            {
+                if (caps.Any(c => c.Piece == p.Piece && Vector3.Distance(c.Position, p.Position) < 0.01f))
+                    continue;
+                var flat = new Vector2(p.Position.x, p.Position.z);
                 foreach (SuburbsLayout.Road road in SuburbsLayout.Roads)
-                    Assert.GreaterOrEqual(road.DistanceTo(new Vector2(p.Position.x, p.Position.z)), road.Width * 0.5f, $"{p.Piece} at {p.Position} on {road.Id}");
+                {
+                    float d = road.DistanceTo(flat);
+                    Assert.GreaterOrEqual(d, road.HalfWidth, $"{p.Piece} at {p.Position} on {road.Id}");
+                    if (road.Sidewalk > 0f && d < road.OuterHalfWidth)
+                    {
+                        Assert.IsTrue(SuburbsKit.IsStreetEdge(p.Piece), $"{p.Piece} at {p.Position} on the sidewalk of {road.Id}");
+                        Assert.GreaterOrEqual(d, road.OuterHalfWidth - SuburbsLayout.Road.EdgeBand, $"{p.Piece} at {p.Position} in the middle of the sidewalk of {road.Id}");
+                    }
+                }
+            }
         }
 
         [Test]
@@ -69,7 +85,8 @@ namespace Dustline.Tests
                 foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
                 {
                     Assert.IsFalse(plot.InsideHouse(p.Position, 0f), $"{p.Piece} at {p.Position} inside {plot.Id}");
-                    Assert.IsFalse(InCorridor(plot.Door, plot.Front, p.Position), $"{p.Piece} at {p.Position} blocks the door of {plot.Id}");
+                    foreach (Vector3 door in plot.Doors)
+                        Assert.IsFalse(InCorridor(door, plot.Front, p.Position), $"{p.Piece} at {p.Position} blocks a door of {plot.Id}");
                 }
 
                 foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings)
