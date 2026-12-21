@@ -1,0 +1,480 @@
+{
+ "family": "vehicles",
+ "ok": true,
+ "count": 12,
+ "failed": [],
+ "props": [
+  {
+   "name": "Car_Kombi",
+   "budget": 1200,
+   "tris_new": 1156,
+   "size_new": [
+    2.15,
+    1.7,
+    4.725
+   ],
+   "centre_new": [
+    -0.0,
+    0.013
+   ],
+   "ground_new": 0.017,
+   "tris_old": 228,
+   "size_old": [
+    2.04,
+    1.5,
+    4.47
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.016,
+   "special_children": {
+    "old": [
+     "COL_Car"
+    ],
+    "new": [
+     "COL_Car"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "car"
+  },
+  {
+   "name": "Car_Small",
+   "budget": 1200,
+   "tris_new": 1068,
+   "size_new": [
+    2.05,
+    1.487,
+    3.925
+   ],
+   "centre_new": [
+    -0.0,
+    0.012
+   ],
+   "ground_new": 0.015,
+   "tris_old": 228,
+   "size_old": [
+    1.94,
+    1.5,
+    3.67
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.016,
+   "special_children": {
+    "old": [
+     "COL_Car"
+    ],
+    "new": [
+     "COL_Car"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "car"
+  },
+  {
+   "name": "Car_Van",
+   "budget": 1200,
+   "tris_new": 1192,
+   "size_new": [
+    2.35,
+    2.21,
+    5.325
+   ],
+   "centre_new": [
+    -0.0,
+    0.013
+   ],
+   "ground_new": 0.018,
+   "tris_old": 228,
+   "size_old": [
+    2.24,
+    2.2,
+    5.07
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.016,
+   "special_children": {
+    "old": [
+     "COL_Car"
+    ],
+    "new": [
+     "COL_Car"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "car"
+  },
+  {
+   "name": "Wreck_Kombi",
+   "budget": 1200,
+   "tris_new": 1188,
+   "size_new": [
+    2.15,
+    1.324,
+    4.75
+   ],
+   "centre_new": [
+    -0.0,
+    0.025
+   ],
+   "ground_new": -0.0,
+   "tris_old": 156,
+   "size_old": [
+    2.04,
+    1.2,
+    4.4
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.015,
+   "special_children": {
+    "old": [
+     "COL_Car"
+    ],
+    "new": [
+     "COL_Car"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "car"
+  },
+  {
+   "name": "Wreck_Van",
+   "budget": 1200,
+   "tris_new": 1184,
+   "size_new": [
+    2.35,
+    2.09,
+    5.22
+   ],
+   "centre_new": [
+    -0.0,
+    0.04
+   ],
+   "ground_new": -0.0,
+   "tris_old": 156,
+   "size_old": [
+    2.24,
+    2.0,
+    5.0
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.015,
+   "special_children": {
+    "old": [
+     "COL_Car"
+    ],
+    "new": [
+     "COL_Car"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "car"
+  },
+  {
+   "name": "Wreck_Burned",
+   "budget": 1200,
+   "tris_new": 892,
+   "size_new": [
+    1.782,
+    1.683,
+    4.146
+   ],
+   "centre_new": [
+    0.001,
+    0.023
+   ],
+   "ground_new": -0.0,
+   "tris_old": 204,
+   "size_old": [
+    1.94,
+    1.856,
+    3.8
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.015,
+   "special_children": {
+    "old": [
+     "COL_Car"
+    ],
+    "new": [
+     "COL_Car"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Wreck_Burned"
+  },
+  {
+   "name": "Wreck_Flipped",
+   "budget": 1200,
+   "tris_new": 880,
+   "size_new": [
+    1.93,
+    1.509,
+    4.399
+   ],
+   "centre_new": [
+    -0.0,
+    -0.024
+   ],
+   "ground_new": 0.0,
+   "tris_old": 192,
+   "size_old": [
+    2.04,
+    1.685,
+    4.2
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.005,
+   "special_children": {
+    "old": [
+     "COL_Car"
+    ],
+    "new": [
+     "COL_Car"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Wreck_Flipped"
+  },
+  {
+   "name": "Wreck_Pickup",
+   "budget": 1200,
+   "tris_new": 1152,
+   "size_new": [
+    2.06,
+    1.555,
+    5.289
+   ],
+   "centre_new": [
+    -0.0,
+    -0.034
+   ],
+   "ground_new": 0.0,
+   "tris_old": 156,
+   "size_old": [
+    1.9,
+    1.545,
+    5.19
+   ],
+   "centre_old": [
+    -0.0,
+    0.005
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Car"
+    ],
+    "new": [
+     "COL_Car"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Wreck_Pickup"
+  },
+  {
+   "name": "Cart_Overturned",
+   "budget": 600,
+   "tris_new": 500,
+   "size_new": [
+    1.266,
+    0.606,
+    1.215
+   ],
+   "centre_new": [
+    -0.455,
+    0.152
+   ],
+   "ground_new": -0.0,
+   "tris_old": 332,
+   "size_old": [
+    1.169,
+    0.691,
+    1.137
+   ],
+   "centre_old": [
+    -0.485,
+    0.235
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [],
+    "new": [
+     "Floor"
+    ],
+    "missing": [],
+    "added": [
+     "Floor"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Cart_Overturned"
+  },
+  {
+   "name": "Bike_KidsFallen",
+   "budget": 600,
+   "tris_new": 508,
+   "size_new": [
+    1.23,
+    0.433,
+    0.685
+   ],
+   "centre_new": [
+    0.091,
+    0.234
+   ],
+   "ground_new": -0.0,
+   "tris_old": 260,
+   "size_old": [
+    1.169,
+    0.39,
+    0.684
+   ],
+   "centre_old": [
+    0.056,
+    0.231
+   ],
+   "ground_old": -0.0,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Bike_KidsFallen"
+  },
+  {
+   "name": "Bicycle",
+   "budget": 600,
+   "tris_new": 600,
+   "size_new": [
+    1.782,
+    0.969,
+    0.502
+   ],
+   "centre_new": [
+    -0.0,
+    -0.047
+   ],
+   "ground_new": 0.0,
+   "tris_old": 240,
+   "size_old": [
+    1.8,
+    0.925,
+    0.5
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": -0.01,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "bicycle"
+  },
+  {
+   "name": "HayCart",
+   "budget": 600,
+   "tris_new": 596,
+   "size_new": [
+    2.087,
+    1.837,
+    4.854
+   ],
+   "centre_new": [
+    -0.0,
+    0.745
+   ],
+   "ground_new": 0.0,
+   "tris_old": 204,
+   "size_old": [
+    2.12,
+    1.65,
+    4.9
+   ],
+   "centre_old": [
+    -0.0,
+    0.85
+   ],
+   "ground_old": 0.027,
+   "special_children": {
+    "old": [
+     "COL_Cart"
+    ],
+    "new": [
+     "COL_Cart"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "hay_cart"
+  }
+ ]
+}
