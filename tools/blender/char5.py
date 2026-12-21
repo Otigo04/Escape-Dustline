@@ -213,7 +213,7 @@ def build():
         add("Head", f"Eye{sx}", block(0.04, 0.02, 0.05), m["dark"], (sx * 0.07, -0.205, 1.09))
 
     mx = {n: lp.mat("Mat_" + n, h, r, me) for n, h, r, me in (
-        ("Apron", "#C9B58E", 0.9, 0), ("Scarf", "#B5413A", 0.9, 0), ("Tape", "#E8C547", 0.8, 0),
+        ("Rig", "#3F442F", 0.9, 0), ("LeatherDark", "#3E2C1F", 0.9, 0), ("Scarf", "#B5413A", 0.9, 0), ("Tape", "#E8C547", 0.8, 0),
         ("Wood", "#7A5230", 0.9, 0), ("Glass", "#9FD4E8", 0.2, 0), ("Leather", "#5E4632", 0.9, 0))}
 
     def cap(radius, scale, seed, cut, face=True, subdiv=2):
@@ -294,13 +294,35 @@ def build():
     char_gear.build(m, lp, arm, attach, prism, block, blob, HC)
 
     # ---- Extras für NPCs und Gegner ----
+    # Vest and apron lie close to the torso and stay dark. A light panel standing off the chest (the khaki bib and the beige
+    # sheet they used to be) reads as a piece of cardboard from the game camera.
+    def torso_band(z0, z1, gap):
+        """Ring around the torso (TorsoLow and TorsoUp), gap in front of its widest part."""
+        r = lambda z: max(0.262 + 0.023 * (z - 0.60) / 0.22 if z <= 0.82 else 0.0, 0.300 + 0.025 * (z - 0.76) / 0.22 if z >= 0.70 else 0.0)
+        return prism(8, r(z0) + gap, r(z1) + gap, z1 - z0, (1.0, 0.78))
+
+    def shoulder_straps(e, name, x, width, z, material, seed):
+        """Two straps from a band at height z up the chest, over the shoulders and down the back."""
+        rise = 0.985 - z
+        for sx in (-1, 1):
+            for y, side in ((-1, "Front"), (1, "Back")):
+                child(e, f"{name}{side}{sx}", block(width, 0.026, rise), material, (sx * x, y * 0.226, z), rot=(math.radians(-y * 4.5), 0, 0), jitter=0.002, seed=seed + sx)
+            child(e, f"{name}Top{sx}", block(width, 0.485, 0.022), material, (sx * x, 0, 0.972), jitter=0.002, seed=seed + 3 + sx)
+
+    # chest rig of the raiders: band with three magazine pouches, webbing over the shoulders
     e = pivot("Extra_Vest", "Chest", (0, 0, 0.86))
-    child(e, "VestBody", prism(8, 0.318, 0.340, 0.21, (1.0, 0.88)), m["gear"], (0, -0.012, 0.76), jitter=0.006, seed=17)
-    for i, sx in enumerate((-0.12, 0.0, 0.12)):
-        child(e, f"Pouch{i}", block(0.095, 0.075, 0.11, 0.92, 0.008), m["dark"], (sx, -0.265, 0.80), jitter=0.003, seed=18 + i)
+    child(e, "VestBody", torso_band(0.715, 0.865, 0.016), mx["Rig"], (0, 0, 0.715), jitter=0.003, seed=17)
+    shoulder_straps(e, "VestStrap", 0.098, 0.062, 0.84, mx["Rig"], 120)
+    for i, sx in enumerate((-0.105, 0.0, 0.105)):
+        child(e, f"Pouch{i}", block(0.088, 0.052, 0.115, 0.92, 0.008), m["dark"], (sx, -0.250, 0.722), jitter=0.002, seed=18 + i)
+    # the name is from when it was an apron (HubLayout and the enemy prefabs ask for it): a leather tool harness
     e = pivot("Extra_Apron", "Chest", (0, 0, 0.86))
-    child(e, "ApronBody", block(0.44, 0.045, 0.52, 0.86, 0.01), mx["Apron"], (0, -0.262, 0.50), jitter=0.004, seed=90)
-    child(e, "ApronStrap", block(0.07, 0.30, 0.04), mx["Apron"], (0, -0.12, 0.98))
+    child(e, "HarnessBand", torso_band(0.665, 0.745, 0.020), mx["Leather"], (0, 0, 0.665), jitter=0.002, seed=90)
+    shoulder_straps(e, "HarnessStrap", 0.100, 0.050, 0.73, mx["Leather"], 130)
+    child(e, "HarnessBuckle", block(0.070, 0.022, 0.056, 1.0, 0.006), m["dark"], (0, -0.232, 0.677))
+    for sx in (-1, 1):
+        child(e, f"HarnessPouch{sx}", block(0.105, 0.056, 0.115, 1.0, 0.010), mx["LeatherDark"], (sx * 0.125, -0.236, 0.640), rot=(0, 0, math.radians(sx * 14)), jitter=0.002, seed=96 + sx)
+        child(e, f"HarnessFlap{sx}", block(0.112, 0.064, 0.034, 1.0, 0.006), mx["Leather"], (sx * 0.125, -0.236, 0.730), rot=(0, 0, math.radians(sx * 14)))
     e = pivot("Extra_Beard", "Head", HC)
     child(e, "BeardMesh", blob(0.155, (1.0, 0.85, 1.0), 91, 0.06, subdiv=1), m["hair"], P(0, -0.125, -0.115))
     e = pivot("Extra_Scarf", "Neck", (0, 0, 0.93))
