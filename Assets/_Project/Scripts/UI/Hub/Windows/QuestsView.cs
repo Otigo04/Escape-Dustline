@@ -368,29 +368,60 @@ namespace Dustline.UI
 
             SavedQuest saved = book.Save.Find(q.id);
             QuestChoice picked = saved != null ? q.Choice(saved.choice) : null;
-            scroll.Add(UiKit.Text("Reward", "trade-label"));
-            scroll.Add(UiKit.Text(RewardLine(book, q.reward, picked), "quest-reward"));
             string later = Later(q.reward, picked);
             if (later != null)
                 scroll.Add(UiKit.Text(later, "quest-later"));
             side.Add(scroll);
+            // the reward sits outside the scrolling text, so it is always in sight
+            side.Add(RewardRow(ctx, book, q.reward, picked));
 
             var buttons = UiKit.Div("quest-buttons");
             AddButtons(buttons, ctx, stock, book, q, status, delivery, saved);
             side.Add(buttons);
         }
 
-        static string RewardLine(QuestBook book, QuestReward reward, QuestChoice picked)
+        // "REWARD" and one chip per part: XP, coins and crystals with their icons, items with theirs, titles as text.
+        static VisualElement RewardRow(HubContext ctx, QuestBook book, QuestReward reward, QuestChoice picked)
         {
-            string line = QuestText.Reward(reward, book.World.ItemName);
-            if (picked != null)
+            var row = UiKit.Div("quest-reward-row");
+            row.Add(UiKit.Text("Reward", "trade-label", "quest-reward-label"));
+            var chips = UiKit.Div("quest-reward-chips");
+            foreach (QuestReward r in new[] { reward, picked?.reward })
             {
-                string extra = QuestText.Reward(picked.reward, book.World.ItemName);
-                if (!string.IsNullOrEmpty(extra))
-                    line = string.IsNullOrEmpty(line) ? extra : line + "  " + extra;
+                if (r == null)
+                    continue;
+                if (r.Xp > 0) chips.Add(RewardChip(UiKit.UiIcon("ui_xp"), "+" + r.Xp));
+                if (r.coins > 0) chips.Add(RewardChip(UiKit.UiIcon("ui_coin"), r.coins.ToString()));
+                if (r.crystals > 0) chips.Add(RewardChip(UiKit.UiIcon("ui_crystal"), r.crystals.ToString()));
+                foreach (QuestItemCount item in r.items)
+                {
+                    ItemDefinition def = null;
+                    if (ctx.Items != null)
+                        ctx.Items.TryGet(item.item, out def);
+                    string count = item.count > 1 ? "x" + item.count : book.World.ItemName(item.item);
+                    VisualElement chip = def != null ? RewardChip(def.Icon, count) : RewardText((item.count > 1 ? item.count + "x " : "") + book.World.ItemName(item.item));
+                    chips.Add(chip);
+                }
+                if (!string.IsNullOrEmpty(r.title)) chips.Add(RewardText($"Title \"{r.title}\""));
+                if (!string.IsNullOrEmpty(r.cosmetic)) chips.Add(RewardText(r.cosmetic));
+                foreach (QuestDeal deal in r.deals)
+                    chips.Add(RewardText("Early deal: " + book.World.ItemName(deal.item)));
             }
-            return string.IsNullOrEmpty(line) ? "The story goes on" : line;
+            if (chips.childCount == 0)
+                chips.Add(RewardText("The story goes on"));
+            row.Add(chips);
+            return row;
         }
+
+        static VisualElement RewardChip(Sprite icon, string text)
+        {
+            var chip = UiKit.Div("quest-reward-chip");
+            chip.Add(UiKit.Icon(icon, "quest-reward-icon"));
+            chip.Add(UiKit.Text(text, "quest-reward-value"));
+            return chip;
+        }
+
+        static VisualElement RewardText(string text) => UiKit.Text(text, "quest-reward-chip", "quest-reward-value", "quest-reward-plain");
 
         // reward items the game does not have yet: they wait in the book until they exist
         static string Later(QuestReward reward, QuestChoice picked)
