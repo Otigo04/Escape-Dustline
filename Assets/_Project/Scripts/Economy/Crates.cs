@@ -279,7 +279,7 @@ namespace Dustline.Economy
                         break;
                     }
 
-                    int left = state.Storage.Add(item, reward.Count);
+                    int left = state.StoreItem(item, reward.Count);
                     if (left > 0)
                         state.Wallet.Add(Currency.Coins, Compensation(drop.Rarity));
                     break;

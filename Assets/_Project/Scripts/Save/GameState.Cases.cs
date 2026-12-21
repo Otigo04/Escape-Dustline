@@ -1,0 +1,258 @@
+using System;
+using System.Collections.Generic;
+using Dustline.Economy;
+using Dustline.Loot;
+using Dustline.Profile;
+
+namespace Dustline.Save
+{
+    public enum CaseResult
+    {
+        Ok,
+        Unknown,
+        MaxLevel,
+        NotEnoughCoins,
+        MissingMaterials
+    }
+
+    // Storage cases (docs/storage-cases.md) and the one way to ask "do I own it", "take it" and "put it away" at home.
+    // What lies in a case counts as owned everywhere, so nothing but the storage screen should look at Storage for goods.
+    public partial class GameState
+    {
+        // All cases there are, also the ones that are not bought yet (StorageCase.Owned).
+        public IReadOnlyList<StorageCase> Cases { get; } = StorageCase.CreateAll();
+
+        // The bought cases and the storage as one place.
+        public OwnedGrids Owned
+        {
+            get
+            {
+                var grids = new List<GridInventory>();
+                foreach (StorageCase box in Cases)
+                    if (box.Owned)
+                        grids.Add(box.Grid);
+                grids.Add(Storage);
+                return new OwnedGrids(grids);
+            }
+        }
+
+        public int CountOwned(ItemDefinition item) => Owned.Count(item);
+
+        // Takes from the cases first, then from the storage. Returns the number removed.
+        public int TakeOwned(ItemDefinition item, int count) => Owned.Take(item, count);
+
+        public bool CanStore(ItemDefinition item, int count) => Owned.CanStore(item, count);
+
+        // Into the matching case if it is bought, then into the storage. Returns the rest that did not fit.
+        public int StoreItem(ItemDefinition item, int count) => Owned.Store(item, count);
+
+        // The same for a stack that keeps its wear.
+        public int StoreItem(ItemStack stack) => Owned.Store(stack);
+
+        // Puts one stack of another grid (the backpack) away. Returns the number of pieces moved.
+        public int StoreFrom(GridInventory source, GridInventory.Entry entry)
+        {
+            StorageCase box = CaseFor(entry?.Item);
+            int moved = box != null ? source.MoveTo(entry, box.Grid) : 0;
+            return moved + source.MoveTo(entry, Storage);
+        }
+
+        public StorageCase Case(string id)
+        {
+            foreach (StorageCase box in Cases)
+                if (box.Definition.Id == id)
+                    return box;
+            return null;
+        }
+
+        // The bought case this item belongs in, null if there is none.
+        public StorageCase CaseFor(ItemDefinition item)
+        {
+            foreach (StorageCase box in Cases)
+                if (box.Owned && box.Definition.Accepts(item))
+                    return box;
+            return null;
+        }
+
+        // Moves everything that matches from the storage into the bought cases, big things first. What finds no room stays.
+        // Returns the number of pieces moved, left is the number that stayed behind although it matches.
+        public int SortIntoCases(out int left)
+        {
+            int moved = 0, stayed = 0;
+            Batch(() =>
+            {
+                var matching = new List<GridInventory.Entry>();
+                foreach (GridInventory.Entry e in Storage.Entries)
+                    if (!e.Hidden && CaseFor(e.Item) != null)
+                        matching.Add(e);
+                matching.Sort((a, b) => (b.Width * b.Height).CompareTo(a.Width * a.Height));
+
+                foreach (GridInventory.Entry e in matching)
+                {
+                    int count = e.Count;
+                    int gone = Storage.MoveTo(e, CaseFor(e.Item).Grid);
+                    moved += gone;
+                    stayed += count - gone;
+                }
+            });
+            left = stayed;
+            return moved;
+        }
+
+        // Whether the case can be bought, or made bigger if it is bought already.
+        public CaseResult CheckCase(string id)
+        {
+            StorageCase box = Case(id);
+            if (box == null)
+                return CaseResult.Unknown;
+
+            StorageCaseLevel next = box.Next;
+            if (next == null)
+                return CaseResult.MaxLevel;
+            if (!Wallet.CanAfford(Currency.Coins, next.Coins))
+                return CaseResult.NotEnoughCoins;
+
+            OwnedGrids owned = Owned;
+            foreach (var (itemId, count) in next.Materials)
+                if (owned.Count(owned.Find(itemId)) < count)
+                    return CaseResult.MissingMaterials;
+            return CaseResult.Ok;
+        }
+
+        // Buys the case or its next size. Takes nothing if it does not work.
+        public CaseResult BuyCase(string id)
+        {
+            CaseResult check = CheckCase(id);
+            if (check != CaseResult.Ok)
+                return check;
+
+            StorageCase box = Case(id);
+            StorageCaseLevel next = box.Next;
+            Batch(() =>
+            {
+                Wallet.TrySpend(Currency.Coins, next.Coins);
+                foreach (var (itemId, count) in next.Materials)
+                    TakeOwned(Owned.Find(itemId), count);
+                box.RaiseTo(box.Level + 1);
+            });
+            return CaseResult.Ok;
+        }
+
+        public static string Describe(CaseResult result)
+        {
+            switch (result)
+            {
+                case CaseResult.MaxLevel: return "This is the biggest size";
+                case CaseResult.NotEnoughCoins: return "Not enough coins";
+                case CaseResult.MissingMaterials: return "You are missing materials";
+                case CaseResult.Unknown: return "This case is not available";
+                default: return string.Empty;
+            }
+        }
+
+        // The same storage and cases as another state (to try a deal without paying).
+        public void CopyStorageFrom(GameState other)
+        {
+            Batch(() =>
+            {
+                Storage.CopyFrom(other.Storage);
+                for (int i = 0; i < Cases.Count; i++)
+                {
+                    Cases[i].RaiseTo(other.Cases[i].Level);
+                    Cases[i].Grid.CopyFrom(other.Cases[i].Grid);
+                }
+            });
+        }
+
+        // ----- Save -----
+
+        List<SavedCase> SaveCases()
+        {
+            var saved = new List<SavedCase>();
+            foreach (StorageCase box in Cases)
+            {
+                if (!box.Owned)
+                    continue;
+
+                var data = new SavedCase { id = box.Definition.Id, level = box.Level };
+                foreach (GridInventory.Entry e in box.Grid.Entries)
+                    data.cells.Add(new SavedCell { itemId = e.Item.Id, count = e.Count, x = e.X, y = e.Y, rotated = e.Rotated, wear = e.Wear });
+                saved.Add(data);
+            }
+
+            return saved;
+        }
+
+        // After the storage: what finds no place in its case goes there. Older files have no cases.
+        void RestoreCases(List<SavedCase> saved, ItemCatalog items, List<string> problems)
+        {
+            if (saved == null)
+                return;
+
+            foreach (SavedCase data in saved)
+                if (data != null)
+                    Case(data.id)?.RaiseTo(data.level);
+
+            foreach (SavedCase data in saved)
+            {
+                if (data?.cells == null)
+                    continue;
+
+                StorageCase box = Case(data.id);
+                foreach (SavedCell cell in data.cells)
+                {
+                    if (cell == null || cell.count <= 0)
+                        continue;
+
+                    if (items == null || !items.TryGet(cell.itemId, out ItemDefinition item))
+                    {
+                        problems?.Add($"Unknown item '{cell.itemId}' x{cell.count} in the case '{data.id}' was skipped.");
+                        continue;
+                    }
+
+                    float wear = GearWear.Clamp(cell.wear);
+                    GridInventory.Entry placed = box != null && box.Owned ? box.Grid.Place(item, cell.count, cell.x, cell.y, cell.rotated) : null;
+                    if (placed != null)
+                        placed.Wear = wear;
+
+                    int rest = cell.count - (placed?.Count ?? 0);
+                    int left = rest > 0 ? StoreItem(new ItemStack(item, rest, wear)) : 0;
+                    if (left > 0)
+                        problems?.Add($"Storage is full, {left} of '{cell.itemId}' did not fit.");
+                }
+            }
+        }
+
+        // ----- Events -----
+
+        int batchDepth;
+        bool batchChanged;
+
+        // Many moves, one Changed event at the end.
+        void Batch(Action work)
+        {
+            batchDepth++;
+            try
+            {
+                work();
+            }
+            finally
+            {
+                batchDepth--;
+                if (batchDepth == 0 && batchChanged)
+                {
+                    batchChanged = false;
+                    Changed?.Invoke();
+                }
+            }
+        }
+
+        void RaiseChanged()
+        {
+            if (batchDepth > 0)
+                batchChanged = true;
+            else
+                Changed?.Invoke();
+        }
+    }
+}

@@ -105,6 +105,9 @@ namespace Dustline.Save
         // The camp mailbox (Dustline.Mail). Older files lack it: empty, the built-in letters arrive once.
         public Mail.SavedMail mail = new Mail.SavedMail();
 
+        // Bought storage cases with their content (GameState.Cases). Older files lack them: no case bought yet.
+        public List<SavedCase> cases = new List<SavedCase>();
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

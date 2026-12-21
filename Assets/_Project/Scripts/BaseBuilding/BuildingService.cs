@@ -84,25 +84,15 @@ namespace Dustline.BaseBuilding
 
         public static int CountOf(GameState state, string itemId)
         {
-            int n = 0;
-            foreach (GridInventory.Entry e in state.Storage.Entries)
-                if (e.Item != null && e.Item.Id == itemId)
-                    n += e.Count;
-            return n;
+            OwnedGrids owned = state.Owned;
+            return owned.Count(owned.Find(itemId));
         }
 
         static void Take(GameState state, string itemId, int count)
         {
             if (count <= 0)
                 return;
-            foreach (GridInventory.Entry e in state.Storage.Entries)
-            {
-                if (e.Item != null && e.Item.Id == itemId)
-                {
-                    state.Storage.Remove(e.Item, count);
-                    return;
-                }
-            }
+            state.TakeOwned(state.Owned.Find(itemId), count);
         }
 
         public static string Describe(UpgradeResult result, int nextLevel = 0)

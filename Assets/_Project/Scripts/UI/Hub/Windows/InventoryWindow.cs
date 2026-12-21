@@ -33,7 +33,7 @@ namespace Dustline.UI
 
         readonly string title;
         readonly GridInventory mine;
-        readonly GridInventory other;
+        GridInventory other;
         readonly string otherTitle;
 
         // Raid: medical items can be used. Null at home.
@@ -62,6 +62,37 @@ namespace Dustline.UI
         public Func<EquipSlot, RaidGearResult> TakeOff;
         // The safe container (T5): a strip under the backpack whose content survives death. Null where it has no place.
         public GridInventory Safe;
+
+        // ----- For a window with several grids on the right side (the storage and its cases) -----
+
+        // A row above the right grid that switches between them, its height with margin, and its texts after every change.
+        protected virtual VisualElement OtherTabs() => null;
+        protected virtual float OtherTabsHeight => 0f;
+        protected virtual void PaintOtherTabs() { }
+        // More buttons in the line above the right grid.
+        protected virtual void AddOtherButtons(VisualElement head) { }
+        // Shown instead of the right grid (a case that is not bought yet).
+        protected virtual VisualElement OtherInstead() => null;
+        // Puts one stack of the backpack away ("Store loot"). By default it goes into the right grid.
+        protected virtual void PutAway(GridInventory.Entry entry) => mine.MoveTo(entry, other);
+        // One more place the chosen item can go to, with the words on its button. Null: none.
+        protected virtual GridInventory ExtraTarget(ItemDefinition item, out string label)
+        {
+            label = null;
+            return null;
+        }
+        // Why the right grid does not take an item (GridInventory.Filter).
+        protected virtual string OtherRefuses => "This does not go in there";
+
+        protected GridInventory Other => other;
+
+        // Shows another grid on the right side and builds the page again.
+        protected void ShowOther(GridInventory grid)
+        {
+            other = grid;
+            selected = null;
+            Ctx.Host.Rebuild();
+        }
 
         static readonly EquipSlot[] GearSlots = { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
 
@@ -186,12 +217,17 @@ namespace Dustline.UI
 
             var right = UiKit.Div("gv-column");
             rightColumn = right;
+            // tabs already say what is shown and how full it is
+            VisualElement tabs = OtherTabs();
+            if (tabs != null)
+                right.Add(tabs);
             var rightHead = UiKit.Div("gv-head");
-            rightHead.Add(UiKit.Text(otherTitle, "gv-title"));
+            if (tabs == null)
+                rightHead.Add(UiKit.Text(otherTitle, "gv-title"));
             otherInfo = UiKit.Text("", "gv-info");
             // the sort button follows the count and stays clear of the close button on the right
             otherInfo.style.flexGrow = 0f;
-            if (OtherScrolls)
+            if (OtherScrolls && tabs == null)
                 rightHead.Add(otherInfo);
             if (CanSortOther)
             {
@@ -206,18 +242,28 @@ namespace Dustline.UI
                 takeAll.name = "take-all";
                 rightHead.Add(takeAll);
             }
-            right.Add(rightHead);
-            otherGrid = CreateGrid(other);
+            AddOtherButtons(rightHead);
             stashScroll = null;
-            if (OtherScrolls)
+            otherGrid = null;
+            VisualElement instead = OtherInstead();
+            if (instead != null)
             {
-                stashScroll = DragScroll.Carousel("stash");
+                right.Add(instead);
+            }
+            else if (OtherScrolls)
+            {
+                right.Add(rightHead);
+                otherGrid = CreateGrid(other);
+                // every grid keeps its own place when the page is rebuilt
+                stashScroll = DragScroll.Carousel(StashName);
                 stashScroll.AddToClassList("gv-scroll");
                 stashScroll.Add(otherGrid);
                 right.Add(stashScroll);
             }
             else
             {
+                right.Add(rightHead);
+                otherGrid = CreateGrid(other);
                 right.Add(otherGrid);
             }
 
@@ -238,6 +284,8 @@ namespace Dustline.UI
             Repaint();
         }
 
+        protected virtual string StashName => "stash";
+
         void OnViewportResized(GeometryChangedEvent e)
         {
             if (Fit())
@@ -253,6 +301,7 @@ namespace Dustline.UI
             public int SafeRows;           // 0 without a safe container
             public float PackMinWidth;     // the title line of the backpack column, 0 if it is short
             public int OtherColumns, OtherRows;
+            public float OtherTabs;        // height of the tabs above the right grid, 0 without
         }
 
         // The biggest cell that shows every grid whole, the backpack included, without the page scrolling.
@@ -268,7 +317,7 @@ namespace Dustline.UI
             if (l.PackMinWidth > 0f && l.PackColumns * byWidth < l.PackMinWidth)
                 byWidth = (free - l.PackMinWidth) / Mathf.Max(1, columns - l.PackColumns);
             float byGear = l.Gear ? (room - GearFoot) / 5f : MaxCell;
-            float byOther = room / Mathf.Max(1, l.OtherRows);
+            float byOther = (room - l.OtherTabs) / Mathf.Max(1, l.OtherRows);
             float rest = Mathf.Min(MaxCell, byGear, byOther, byWidth);
 
             // the backpack column: its rows, then the safe container with its title line
@@ -301,6 +350,7 @@ namespace Dustline.UI
                     PackMinWidth = PackMinWidth,
                     OtherColumns = OtherScrolls ? StashColumns : other.Width,
                     OtherRows = other.Height,
+                    OtherTabs = OtherTabsHeight,
                 }, out backpackRows);
 
                 // the panel with the chosen item runs from below the close button down to the foot of the grids
@@ -384,6 +434,10 @@ namespace Dustline.UI
             {
                 Ctx.Toast("Gear does not go into the safe container");
             }
+            else if (grid == other && source != other && !other.Allows(selected.Item))
+            {
+                Ctx.Toast(OtherRefuses);
+            }
             else if (source.MoveToCell(selected, grid, x, y))
             {
                 selected = null;
@@ -400,6 +454,12 @@ namespace Dustline.UI
         void Transfer(GridInventory source)
         {
             GridInventory target = source == mine ? other : mine;
+            if (!target.Allows(selected.Item))
+            {
+                Ctx.Toast(OtherRefuses);
+                return;
+            }
+
             int before = selected.Count;
             int moved = source.MoveTo(selected, target);
             while (moved <= 0 && target == other && GrowOther())
@@ -414,16 +474,16 @@ namespace Dustline.UI
             Repaint();
         }
 
-        void ToSafe()
+        void SendTo(GridInventory target, string fullMessage)
         {
             GridInventory source = selected != null ? GridOf(selected) : null;
-            if (source == null || Safe == null)
+            if (source == null || target == null)
                 return;
 
             int before = selected.Count;
-            int moved = source.MoveTo(selected, Safe);
+            int moved = source.MoveTo(selected, target);
             if (moved <= 0)
-                Ctx.Toast("The safe container is full");
+                Ctx.Toast(fullMessage);
             else if (moved < before)
                 Ctx.Toast("Only part of it fits");
 
@@ -456,7 +516,7 @@ namespace Dustline.UI
         {
             foreach (GridInventory.Entry entry in new List<GridInventory.Entry>(mine.Entries))
                 if (!entry.Item.IsSupply)
-                    mine.MoveTo(entry, other);
+                    PutAway(entry);
 
             selected = null;
             Moved?.Invoke();
@@ -477,8 +537,7 @@ namespace Dustline.UI
             leftColumn.style.width = Mathf.Max(viewWidth, PackMinWidth);
             backpackScroll.style.width = viewWidth;
             backpackScroll.style.height = Mathf.Min(mine.Height, backpackRows) * cell + 4;
-            if (!OtherScrolls)
-                rightColumn.style.width = other.Width * cell + 4;
+            rightColumn.style.width = (OtherScrolls ? StashColumns : other.Width) * cell + 4;
             PaintGear();
             Paint(mineGrid, mine, mine.Width);
             if (safeGrid != null)
@@ -498,7 +557,9 @@ namespace Dustline.UI
                 columns = Mathf.Min(other.Width, Mathf.Max(StashColumns, used + 3));
             }
 
-            Paint(otherGrid, other, columns);
+            if (otherGrid != null)
+                Paint(otherGrid, other, columns);
+            PaintOtherTabs();
             mineTitle.text = PackName(Gear);
             mineInfo.text = $"{mine.UsedCells} / {mine.Capacity}";
             mineInfo.EnableInClassList("full", mine.UsedCells >= mine.Capacity);
@@ -630,15 +691,19 @@ namespace Dustline.UI
             }
 
             if (Safe != null && !Safe.Contains(selected) && SafeBox.Allows(item))
-                buttons.Add(UiKit.Btn("To safe", ToSafe, "btn-small"));
+                buttons.Add(UiKit.Btn("To safe", () => SendTo(Safe, "The safe container is full"), "btn-small"));
             if (item.Width != item.Height)
                 buttons.Add(UiKit.Btn("Rotate", Rotate, "btn-small"));
-            buttons.Add(UiKit.Btn(inMine ? MoveToOtherLabel : MoveToMineLabel, () =>
-            {
-                GridInventory source = selected != null ? GridOf(selected) : null;
-                if (source != null)
-                    Transfer(source);
-            }, "btn-small", "btn-accent"));
+            GridInventory extra = ExtraTarget(item, out string extraLabel);
+            if (extra != null && !extra.Contains(selected))
+                buttons.Add(UiKit.Btn(extraLabel, () => SendTo(extra, "No room there"), "btn-small"));
+            if (!inMine || other.Allows(item))
+                buttons.Add(UiKit.Btn(inMine ? MoveToOtherLabel : MoveToMineLabel, () =>
+                {
+                    GridInventory source = selected != null ? GridOf(selected) : null;
+                    if (source != null)
+                        Transfer(source);
+                }, "btn-small", "btn-accent"));
             detail.Add(buttons);
         }
 
@@ -786,9 +851,11 @@ namespace Dustline.UI
         }
 
         // Packs the right side again: big things first, then by kind, rarity and name. Stacks that fit together merge.
+        // Tried on a copy first: a nearly full grid may not pack again in the new order, and nothing may get lost.
         void SortOther()
         {
-            List<ItemStack> stacks = other.TakeAll();
+            GridInventory sorted = other.Clone();
+            List<ItemStack> stacks = sorted.TakeAll();
             stacks.Sort((a, b) =>
             {
                 int byArea = (b.Item.Width * b.Item.Height).CompareTo(a.Item.Width * a.Item.Height);
@@ -801,9 +868,16 @@ namespace Dustline.UI
                 return byRarity != 0 ? byRarity : string.Compare(a.Item.DisplayName, b.Item.DisplayName, System.StringComparison.Ordinal);
             });
 
+            bool fits = true;
             foreach (ItemStack stack in stacks)
-                other.Add(stack);
+                fits &= sorted.Add(stack) == 0;
+            if (!fits)
+            {
+                Ctx.Toast("Too full to sort. Make some room first");
+                return;
+            }
 
+            other.CopyFrom(sorted);
             selected = null;
             Moved?.Invoke();
             Repaint();

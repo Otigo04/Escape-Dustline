@@ -139,9 +139,9 @@ namespace Dustline.Pass
 
         public bool CanFit(IEnumerable<PassReward> rewards)
         {
-            GridInventory scratch = state.Storage.Clone();
+            OwnedGrids scratch = state.Owned.Clone();
             foreach (PassReward r in rewards)
-                if (r.kind == "ITEM" && items != null && items.TryGet(r.id, out ItemDefinition item) && scratch.Add(item, r.count) > 0)
+                if (r.kind == "ITEM" && items != null && items.TryGet(r.id, out ItemDefinition item) && scratch.Store(item, r.count) > 0)
                     return false;
             return true;
         }
@@ -159,7 +159,7 @@ namespace Dustline.Pass
                 case "ITEM":
                     if (items != null && items.TryGet(r.id, out ItemDefinition item))
                     {
-                        int left = state.Storage.Add(item, r.count);
+                        int left = state.StoreItem(item, r.count);
                         if (left > 0)
                             state.Wallet.Add(Currency.Coins, left * item.SellValue);
                     }

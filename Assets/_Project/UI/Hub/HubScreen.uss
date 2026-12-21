@@ -1056,3 +1056,24 @@
 .next-goal.in-result { position: relative; left: 0; top: 0; max-width: 1000px; height: 70px; margin-bottom: 24px; align-self: center; }
 .next-goal.in-result .next-goal-text { font-size: 30px; }
 .next-goal.in-result .next-goal-icon { width: 52px; height: 52px; }
+
+/* ===== Storage cases: the tabs above the storage and the page that sells a case (StorageCaseView) ===== */
+/* tabs and margin together are StorageCaseView.TabsHeight */
+.case-tabs { flex-direction: row; align-self: stretch; height: 76px; margin-bottom: 8px; flex-shrink: 0; }
+.case-tab { flex-grow: 1; flex-basis: 0; min-width: 0; height: 76px; margin: 0 4px 0 0; padding: 4px 2px 10px 2px; flex-direction: column; align-items: center; justify-content: center; }
+.case-tab .case-tab-name { font-size: 30px; -unity-text-align: middle-center; white-space: nowrap; }
+.case-tab-line { flex-direction: row; align-items: center; justify-content: center; height: 24px; }
+.case-tab-fill { font-size: 23px; color: rgb(206, 212, 228); -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 1px; white-space: nowrap; margin: 0; padding: 0; }
+.case-tab.selected .case-tab-fill { color: rgb(255, 246, 224); }
+.case-tab-fill.full, .case-tab.selected .case-tab-fill.full { color: rgb(255, 120, 100); }
+.case-tab-lock { width: 22px; height: 22px; margin-right: 5px; }
+.case-tab.locked .case-tab-name { color: rgb(170, 176, 194); }
+.case-tab.locked .case-tab-fill { color: rgb(255, 214, 120); }
+.case-offer { align-self: stretch; align-items: center; padding: 18px 18px 12px 18px; border-width: 2px; border-color: rgba(255, 255, 255, 0.14); border-radius: 16px; background-color: rgba(8, 10, 16, 0.6); }
+.case-offer-icon { width: 130px; height: 130px; flex-shrink: 0; }
+.case-offer .case-offer-name { font-size: 44px; margin: 4px 0; }
+.case-offer-text { align-self: stretch; font-size: 26px; color: rgb(200, 205, 222); white-space: normal; -unity-text-align: middle-center; }
+.case-offer-needs { justify-content: center; margin: 12px 0; }
+.case-offer-buttons { flex-direction: row; justify-content: center; }
+.case-offer-buttons .btn { min-width: 190px; margin: 0 8px; }
+.case-offer .case-offer-warn { height: 34px; -unity-text-align: middle-center; }

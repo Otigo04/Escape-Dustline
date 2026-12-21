@@ -71,6 +71,21 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Extract_PutsLootIntoItsStorageCase()
+        {
+            SaveData data = SaveData.CreateEmpty();
+            data.cases.Add(new SavedCase { id = StorageCases.JunkId, level = 1 });
+            GameSession.Use(GameState.FromSaveData(data, null));
+
+            manager.Extract();
+
+            Assert.AreEqual(7, GameSession.Current.Case(StorageCases.JunkId).Grid.CountOf(scrap));
+            Assert.AreEqual(0, GameSession.Current.Storage.CountOf(scrap));
+            Assert.AreEqual(1, GameSession.Current.Storage.CountOf(watch));
+            Assert.AreEqual(0, manager.Result.ItemsNotStored);
+        }
+
+        [Test]
         public void Death_LosesInventoryAndKeepsStorage()
         {
             GameSession.Current.Storage.Add(scrap, 3);   // already safe from an earlier raid
