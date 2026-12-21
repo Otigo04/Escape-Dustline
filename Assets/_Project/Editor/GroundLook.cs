@@ -37,6 +37,18 @@ namespace Dustline.EditorTools
             { "Valeria_Cobbles", ("cobbles", Color.white) },
             { "Valeria_Wheat", ("field", new Color(1f, 0.97f, 0.9f)) },
             { "Valeria_Water", ("water", new Color(0.95f, 1f, 0.95f)) },
+            // the works: cold and sooty
+            { "Industrial_Asphalt", ("asphalt", new Color(0.76f, 0.76f, 0.78f)) },
+            { "Industrial_Road", ("concrete", new Color(0.59f, 0.61f, 0.65f)) },
+            { "Industrial_Concrete", ("concrete", new Color(0.72f, 0.73f, 0.76f)) },
+            { "Industrial_Scale", ("concrete", new Color(0.7f, 0.61f, 0.57f)) },
+            { "Industrial_Cobbles", ("cobbles", new Color(0.68f, 0.7f, 0.74f)) },
+            { "Industrial_Gravel", ("gravel", new Color(0.68f, 0.66f, 0.66f)) },
+            { "Industrial_Dirt", ("dirt", new Color(0.58f, 0.6f, 0.7f)) },
+            { "Industrial_Slag", ("gravel", new Color(0.46f, 0.46f, 0.52f)) },
+            { "Industrial_Floor", ("concrete", new Color(0.8f, 0.8f, 0.8f)) },
+            { "Industrial_Tiles", ("tiles", new Color(0.74f, 0.78f, 0.8f)) },
+            { "Industrial_Planks", ("planks", new Color(0.74f, 0.78f, 0.86f)) },
         };
 
         // Call after the ground meshes of a level exist; store keeps the new mesh of the base slab.
