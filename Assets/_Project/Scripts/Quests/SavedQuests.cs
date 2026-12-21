@@ -48,6 +48,8 @@ namespace Dustline.Quests
         public List<string> deals = new List<string>();
         // reward items that are not in the game yet or did not fit into storage, paid when possible
         public List<SavedOwed> owed = new List<SavedOwed>();
+        // new quests the player has looked at in the journal or at the trader (they stop counting as new)
+        public List<string> seen = new List<string>();
 
         public SavedQuest Find(string questId)
         {
@@ -66,6 +68,7 @@ namespace Dustline.Quests
             cosmetics ??= new List<string>();
             deals ??= new List<string>();
             owed ??= new List<SavedOwed>();
+            seen ??= new List<string>();
             quests.RemoveAll(q => q == null || string.IsNullOrEmpty(q.id));
             foreach (SavedQuest q in quests)
             {

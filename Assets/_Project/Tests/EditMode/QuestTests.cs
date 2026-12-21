@@ -718,12 +718,110 @@ namespace Dustline.Tests
             Progression.Goal fresh = Progression.NextGoal.Pick(state, null, null, null, _ => false, book);
             Assert.AreEqual(Progression.GoalTarget.Quests, fresh.Target);
             StringAssert.Contains("New quest", fresh.Text);
+            Assert.AreEqual("Q1", fresh.Id, "the goal opens the journal at the quest");
+            Assert.IsTrue(fresh.Fresh);
+            book.MarkSeen(new[] { q });
+            Assert.IsFalse(Progression.NextGoal.Pick(state, null, null, null, _ => false, book).Fresh, "looked at: no more NEW");
 
             book.Accept("Q1");
             world.Storage["cigarettes"] = 1;
             Progression.Goal ready = Progression.NextGoal.Pick(state, null, null, null, _ => false, book);
-            StringAssert.Contains("turn in", ready.Text);
-            Assert.AreEqual("weapon_dealer", ready.Id);
+            StringAssert.Contains("Turn in", ready.Text);
+            Assert.AreEqual("Q1", ready.Id);
+            Assert.IsTrue(ready.Fresh);
+        }
+
+        // ----- journal -----
+
+        [Test]
+        public void Journal_NewQuestsCountUntilLookedAt_ReadyOnesUntilTurnedIn()
+        {
+            QuestObjective o = O("HANDIN");
+            o.item = "cigarettes";
+            QuestDef a = Quest("Q1", o);
+            QuestDef b = Quest("Q2", O("KILL", 2));
+            int saved = 0;
+            var save = new SavedQuests();
+            var book = new QuestBook(Pack(a, b), save, world, () => saved++);
+
+            Assert.AreEqual(2, book.Waiting());
+            Assert.IsTrue(book.IsNew(a));
+            Assert.IsTrue(book.MarkSeen(new[] { a, b }));
+            Assert.AreEqual(1, saved, "seen is kept in the save");
+            Assert.IsFalse(book.MarkSeen(new[] { a, b }), "nothing new the second time");
+            Assert.AreEqual(1, saved);
+            Assert.AreEqual(0, book.Waiting());
+
+            book.Accept("Q1");
+            Assert.IsFalse(book.IsNew(a), "running quests are never new");
+            world.Storage["cigarettes"] = 1;
+            Assert.AreEqual(1, book.Waiting(), "a quest to turn in waits");
+            book.Claim("Q1");
+            Assert.AreEqual(0, book.Waiting());
+        }
+
+        [Test]
+        public void Journal_ListsEveryGiver_TheMainStoryFirst()
+        {
+            QuestDef weapon = Quest("W1", O("KILL"));
+            QuestDef quarter = Quest("QM1", O("KILL"));
+            quarter.giver = "quartermaster";
+            QuestDef story = Quest("M1", O("KILL"));
+            story.giver = QuestKinds.Mara;
+            story.chapter = 0;
+            story.act = 1;
+            world.Ranks["quartermaster"] = 1;
+            QuestBook book = Book(Pack(weapon, quarter, story));
+
+            CollectionAssert.AreEqual(new[] { "M1", "QM1", "W1" }, book.Journal(QuestStatus.Available).Select(q => q.id).ToArray());
+            book.Accept("W1");
+            CollectionAssert.AreEqual(new[] { "W1" }, book.Journal(QuestStatus.Active).Select(q => q.id).ToArray());
+            CollectionAssert.AreEqual(new[] { "M1", "QM1" }, book.Journal(QuestStatus.Available).Select(q => q.id).ToArray());
+        }
+
+        [Test]
+        public void Abandon_ResetsTheQuest_AndTakesBackWhatWasHandedOut()
+        {
+            QuestDef q = Quest("Q1", O("KILL", 3));
+            q.issue.Add(new QuestItemCount { item = "q_crate", count = 1 });
+            QuestBook book = Book(Pack(q));
+
+            Assert.AreEqual(QuestResult.NotActive, book.Abandon("Q1"), "nothing to give up yet");
+            book.Accept("Q1");
+            Assert.AreEqual(1, world.Stored("q_crate"));
+            book.ApplyRaid(new RaidReport { Map = "valeria", Extracted = true, Seconds = 300f, Kills = { Kill(), Kill() } });
+            Assert.AreEqual(2, book.Progress(q, 0));
+            book.Track("Q1", true);
+
+            Assert.IsTrue(book.CanAbandon(q));
+            Assert.AreEqual(QuestResult.Ok, book.Abandon("Q1"));
+            Assert.AreEqual(QuestStatus.Available, book.Status(q));
+            Assert.AreEqual(0, world.Stored("q_crate"), "the handed-out crate goes back");
+            Assert.IsFalse(book.IsTracked("Q1"));
+
+            book.Accept("Q1");
+            Assert.AreEqual(0, book.Progress(q, 0), "taken again, it starts over");
+            Assert.AreEqual(1, world.Stored("q_crate"), "and the crate comes once more, never twice");
+        }
+
+        [Test]
+        public void Abandon_NotForTheMainStory_NorForAQuestReadyToTurnIn()
+        {
+            QuestDef story = Quest("M1", O("KILL"));
+            story.giver = QuestKinds.Mara;
+            story.act = 1;
+            QuestObjective o = O("HANDIN");
+            o.item = "cigarettes";
+            QuestDef ready = Quest("Q1", o);
+            QuestBook book = Book(Pack(story, ready));
+
+            book.Accept("M1");
+            Assert.IsFalse(book.CanAbandon(story));
+            Assert.AreEqual(QuestResult.NotActive, book.Abandon("M1"));
+            book.Accept("Q1");
+            world.Storage["cigarettes"] = 1;
+            Assert.AreEqual(QuestStatus.Ready, book.Status(ready));
+            Assert.AreEqual(QuestResult.NotActive, book.Abandon("Q1"));
         }
     }
 }

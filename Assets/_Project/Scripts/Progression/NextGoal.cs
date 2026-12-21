@@ -17,7 +17,7 @@ namespace Dustline.Progression
         Trader,
         Building,
         SkillTree,
-        // the Quests tab of a trader (Id = building id; "#story" at the end opens the main story)
+        // the quest journal on the Character screen, at the quest (Id = quest id)
         Quests
     }
 
@@ -30,6 +30,8 @@ namespace Dustline.Progression
         public string Text;
         // 0..1 for a small bar, -1 = no bar
         public float Progress;
+        // something new waits behind it (a quest not looked at yet, a quest to turn in): the line says NEW for a moment
+        public bool Fresh;
 
         public Goal(GoalTarget target, string text, string id = null, float progress = -1f)
         {
@@ -37,6 +39,7 @@ namespace Dustline.Progression
             Text = text;
             Id = id;
             Progress = progress;
+            Fresh = false;
         }
     }
 
@@ -182,14 +185,13 @@ namespace Dustline.Progression
             {
                 if (quests.Status(q) != status)
                     continue;
-                string target = QuestTarget(q);
-                string who = Quests.QuestKinds.GiverName(q.giver);
+                // short lines: the goal pill is small, the journal behind it tells the whole quest
                 switch (status)
                 {
                     case Quests.QuestStatus.Ready:
-                        return new Goal(GoalTarget.Quests, $"Quest done: turn in \"{q.name}\" ({who})", target, 1f);
+                        return new Goal(GoalTarget.Quests, $"Turn in: {q.name}", q.id, 1f) { Fresh = true };
                     case Quests.QuestStatus.Available:
-                        return new Goal(GoalTarget.Quests, $"New quest from {who}: {q.name}", target);
+                        return new Goal(GoalTarget.Quests, $"New quest: {q.name}", q.id) { Fresh = quests.IsNew(q) };
                     default:
                     {
                         List<Quests.QuestObjective> list = quests.Objectives(q);
@@ -199,25 +201,14 @@ namespace Dustline.Progression
                             if (done >= list[i].count)
                                 continue;
                             string task = Quests.QuestText.Objective(list[i], quests.Pack, quests.World.ItemName);
-                            return new Goal(GoalTarget.Quests, $"{q.name}: {task} {done}/{list[i].count}", target, done / (float)Math.Max(1, list[i].count));
+                            return new Goal(GoalTarget.Quests, $"{task} {done}/{list[i].count}", q.id, done / (float)Math.Max(1, list[i].count));
                         }
-                        // a decision waits at the trader
-                        return new Goal(GoalTarget.Quests, $"{q.name}: make your choice ({who})", target);
+                        // a decision waits
+                        return new Goal(GoalTarget.Quests, $"{q.name}: your choice", q.id);
                     }
                 }
             }
             return null;
-        }
-
-        // The stall whose window shows the quest: the giver's, Mara's story at the Trader Post.
-        static string QuestTarget(Quests.QuestDef q)
-        {
-            if (q.IsStory)
-                return "trader_post#story";
-            foreach (Dealer dealer in Dealers.All)
-                if (dealer.StockId == q.giver)
-                    return dealer.BuildingId;
-            return "trader_post";
         }
 
         // The open order with the most progress (today first, then this week).

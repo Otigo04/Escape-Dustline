@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Dustline.Quests
 {
@@ -405,6 +406,83 @@ namespace Dustline.Quests
             changed?.Invoke();
             emit?.Invoke("quest_done");
             return QuestResult.Ok;
+        }
+
+        // Whether a running quest can be given up: not the main story, not a found secret, not one that runs by itself,
+        // and not one that is done and only waits to be turned in.
+        public bool CanAbandon(QuestDef q) =>
+            q != null && !q.IsStory && !q.secret && !q.auto && Status(q) == QuestStatus.Active;
+
+        // Gives a running quest up: its progress is gone, it is open to take again. Handed-out items and found quest items
+        // no other quest needs go back, so taking it again never doubles them.
+        public QuestResult Abandon(string questId)
+        {
+            QuestDef q = Def(questId);
+            if (q == null)
+                return QuestResult.Unknown;
+            if (!CanAbandon(q))
+                return QuestResult.NotActive;
+
+            SavedQuest saved = Save.Find(q.id);
+            List<QuestObjective> list = q.Objectives(saved.choice);
+            Save.quests.Remove(saved);
+            Save.tracked.Remove(q.id);
+            foreach (QuestItemCount give in q.issue)
+                if (!StillNeeded(give.item))
+                    world.Take(give.item, Math.Min(give.count, world.Stored(give.item)));
+            foreach (QuestObjective o in list)
+                if (o.kind == QuestKinds.Fetch && !StillNeeded(o.item))
+                    world.Take(o.item, world.Stored(o.item));
+            changed?.Invoke();
+            return QuestResult.Ok;
+        }
+
+        // ----- the journal -----
+
+        // A new quest the player has not looked at yet (the journal badge and the goal line's NEW).
+        public bool IsNew(QuestDef q) => q != null && Status(q) == QuestStatus.Available && !Save.seen.Contains(q.id);
+
+        // Marks new quests as looked at. True if any was new.
+        public bool MarkSeen(IEnumerable<QuestDef> quests)
+        {
+            bool any = false;
+            foreach (QuestDef q in quests)
+                if (IsNew(q))
+                {
+                    Save.seen.Add(q.id);
+                    any = true;
+                }
+            if (any)
+                changed?.Invoke();
+            return any;
+        }
+
+        // What waits in the journal: quests to turn in and new quests not looked at yet.
+        public int Waiting()
+        {
+            int n = 0;
+            foreach (QuestDef q in Pack.quests)
+            {
+                QuestStatus status = Status(q);
+                if (status == QuestStatus.Ready || (status == QuestStatus.Available && !Save.seen.Contains(q.id)))
+                    n++;
+            }
+            return n;
+        }
+
+        // All quests in one state across every giver, for the journal: the main story first, then the traders in their
+        // usual order, each in the order of the files.
+        public List<QuestDef> Journal(QuestStatus status)
+        {
+            var list = new List<QuestDef>();
+            foreach (string giver in QuestKinds.Givers.OrderBy(g => g == QuestKinds.Mara ? 0 : 1))
+                foreach (QuestDef q in Pack.quests)
+                    if (q.giver == giver && Status(q) == status)
+                        list.Add(q);
+            foreach (QuestDef q in Pack.quests)
+                if (Array.IndexOf(QuestKinds.Givers, q.giver) < 0 && Status(q) == status)
+                    list.Add(q);
+            return list;
         }
 
         bool StillNeeded(string itemId)
