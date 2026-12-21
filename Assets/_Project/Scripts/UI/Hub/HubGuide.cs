@@ -30,6 +30,10 @@ namespace Dustline.UI
         int craftedBefore;
         CampStep? shown;
 
+        // What a tap on the banner does: open the Shop, use the place in front of the player (set by HubScreen).
+        public System.Action OpenShop { get; set; }
+        public System.Action Interact { get; set; }
+
         public HubGuide(GameState state, ModalHost modal, VisualElement root)
         {
             this.state = state;
@@ -37,11 +41,18 @@ namespace Dustline.UI
             this.root = root;
             catalog = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
 
-            banner = new GuideBanner();
+            banner = new GuideBanner { Solid = true };
             banner.AddToClassList("hub");
-            root.Add(banner);
-            // below the windows and their dimmed background
-            banner.SendToBack();
+            // above the camp HUD (its stick zone reaches up to here, a tap on the banner must not walk the player), below
+            // the windows and their dimmed background
+            VisualElement hud = root.Q(className: "safe-area");
+            if (hud != null && hud.parent == root)
+                root.Insert(root.IndexOf(hud) + 1, banner);
+            else
+            {
+                root.Add(banner);
+                banner.SendToBack();
+            }
 
             pointer = new GuidePointer();
             edge = new GuidePointer();
@@ -246,6 +257,7 @@ namespace Dustline.UI
             }
 
             string message;
+            System.Action tap = null;
             if (hub.Mode == HubMode.Build)
             {
                 if (placement.Pending != null)
@@ -258,12 +270,14 @@ namespace Dustline.UI
                     // back to the camp: Mara has something to say, or there is somewhere to walk to
                     message = "Tap Done to go back to your camp";
                     pointer.PointAt(build.DoneButton);
+                    tap = () => hub.SetMode(HubMode.Explore);
                 }
             }
             else if (building != null)
             {
                 message = $"Open the Shop and build the {NameOf(building)}";
                 pointer.PointAt(shopButton);
+                tap = OpenShop;
             }
             else
             {
@@ -274,6 +288,7 @@ namespace Dustline.UI
                 {
                     message = $"Tap \"{HubPlaceInfo.Action(place)}\"";
                     pointer.PointAt(interactButton);
+                    tap = Interact;
                 }
                 else
                 {
@@ -282,7 +297,8 @@ namespace Dustline.UI
                 }
             }
 
-            banner.Show(message, $"CAMP {(int)step + 1} / {(int)CampStep.Done}");
+            // walking somewhere has no window to open: the banner then only keeps the tap away from the stick
+            banner.Show(message, $"CAMP {(int)step + 1} / {(int)CampStep.Done}", tap);
         }
 
         static string BuildingOf(HubPlace place)

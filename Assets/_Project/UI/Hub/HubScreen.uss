@@ -593,7 +593,14 @@
 .window-hint-text { font-size: 30px; -unity-font-style: bold; color: rgb(255, 242, 214); white-space: normal; flex-shrink: 1; margin: 0; }
 .window.full .window-hint { margin-right: 112px; }
 .guide-step { font-size: 24px; -unity-font-style: bold; color: rgb(20, 14, 4); background-color: rgb(255, 212, 51); border-radius: 12px; padding: 2px 18px; margin-bottom: 4px; }
-.guide-text { font-size: 30px; -unity-font-style: bold; color: rgb(255, 242, 214); background-color: rgba(16, 18, 28, 0.88); border-width: 3px; border-color: rgb(255, 212, 51); border-radius: 18px; padding: 8px 20px; margin: 0; max-width: 430px; white-space: normal; -unity-text-align: middle-left; }
+.guide-text { flex-direction: row; align-items: center; background-color: rgba(16, 18, 28, 0.88); border-width: 3px; border-color: rgb(255, 212, 51); border-radius: 18px; padding: 8px 20px; margin: 0; max-width: 430px; transition-property: scale, background-color; transition-duration: 0.12s; }
+.guide-text-label { flex-shrink: 1; font-size: 30px; -unity-font-style: bold; color: rgb(255, 242, 214); margin: 0; padding: 0; white-space: normal; -unity-text-align: middle-left; }
+/* a banner with an action reads as a button: chevron on the right, darker gold when pressed */
+.guide-chevron { display: none; width: 16px; height: 16px; flex-shrink: 0; margin: 0 2px 0 16px; border-top-width: 5px; border-right-width: 5px; border-color: rgb(255, 212, 51); rotate: 45deg; }
+.guide-banner.tappable .guide-chevron { display: flex; }
+.guide-banner.tappable .guide-text { padding-right: 16px; }
+.guide-banner.tappable.pressed .guide-text { scale: 0.96 0.96; background-color: rgba(60, 50, 24, 0.95); }
+.guide-banner.tappable.pressed .guide-face { scale: 0.96 0.96; }
 .story-row { align-items: center; margin-top: 12px; }
 .skill-points { font-size: 30px; -unity-font-style: bold; color: rgb(170, 176, 194); margin: 4px 0 10px 4px; }
 .skill-points.ready { color: rgb(255, 212, 51); }

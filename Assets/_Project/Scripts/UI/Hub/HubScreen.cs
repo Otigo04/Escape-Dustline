@@ -137,7 +137,7 @@ namespace Dustline.UI
             effects = UiKit.Div("effects");
             effects.pickingMode = PickingMode.Ignore;
             root.Add(effects);
-            guide = new HubGuide(state, modal, root);
+            guide = new HubGuide(state, modal, root) { OpenShop = () => OpenShop(null), Interact = Interact };
 
             root.RegisterCallback<GeometryChangedEvent>(e => ApplySafeArea());
 
@@ -273,6 +273,11 @@ namespace Dustline.UI
             hud.pickingMode = PickingMode.Ignore;
             parent.Add(hud);
 
+            // bottom left: stick. Its zone (900 x 700) reaches up to the goal pill, so it goes in first: everything added
+            // later lies on top and takes its own touches (phone test: a tap on the pill made the player run upward).
+            joystick = new VirtualJoystick();
+            hud.Add(joystick);
+
             // top left: profile card
             var profile = UiKit.Div("profile-card");
             var badge = UiKit.Div("level-badge");
@@ -333,10 +338,6 @@ namespace Dustline.UI
             round.Add(RoundButton("ui_settings", () => OpenWindow(new SettingsWindow())));
             top.Add(round);
             hud.Add(top);
-
-            // bottom left: stick
-            joystick = new VirtualJoystick();
-            hud.Add(joystick);
 
             // bottom middle: what you take with you, tap to pack
             carry = new Button(() => OpenWindow(InventoryWindow.Loadout(ctx))) { name = "carry" };
@@ -633,6 +634,9 @@ namespace Dustline.UI
             // joystick and interact button rest while a window is open
             bool open = modal.IsOpen;
             hud.EnableInClassList("dimmed", open);
+            foreach (VisualElement toast in toasts.Children())
+                if (!toast.ClassListContains("leaving"))
+                    toast.pickingMode = open ? PickingMode.Ignore : PickingMode.Position;
             // back from a window: the goal line says once more what is next, then tucks itself away again
             if (!open)
                 ExpandGoal();
@@ -910,6 +914,16 @@ namespace Dustline.UI
                 return;
 
             var toast = UiKit.Text(text, "toast");
+            // a tap on a message in the camp takes it away and does not reach the stick under it; above an open
+            // window it stays see-through for touches, so it never hides a button there
+            toast.pickingMode = modal != null && modal.IsOpen ? PickingMode.Ignore : PickingMode.Position;
+            toast.RegisterCallback<PointerDownEvent>(e =>
+            {
+                e.StopPropagation();
+                toast.AddToClassList("leaving");
+                toast.pickingMode = PickingMode.Ignore;
+                toast.schedule.Execute(() => toast.RemoveFromHierarchy()).StartingIn(250);
+            });
             toasts.Add(toast);
             UiKit.PopIn(toast);
             while (toasts.childCount > 3)

@@ -7,13 +7,17 @@ namespace Dustline.UI
 {
     // The quests in the raid HUD: one or two tracked quests under the health bar (top left), each a name and its next
     // objective with the count as it would stand if the player extracted now. Below them the hold of a quest place and the
-    // time left on an item that spoils. Small, fixed width, inline styles like RaidClockView, and it never takes a touch.
+    // time left on an item that spoils. Small, fixed width, inline styles like RaidClockView.
+    // A tap on it opens every objective of the tracked quests (a chevron shows it can), a second tap closes it again; the
+    // tap stays on the tracker and never fires the weapon (RaidHud.IsOnHud picks it).
     public sealed class QuestTracker
     {
         // under the health bar (108 high, top left); the toast line and the clock banner are centered, far from here
         const float Top = 116f;
         const float Width = 470f;
         const float NoteSeconds = 3f;
+        // objectives shown per quest when the tracker is open, so it stays above the move stick
+        const int OpenLines = 4;
 
         static readonly Color Gold = new Color(1f, 0.84f, 0.47f);
         static readonly Color Soft = new Color(0.93f, 0.93f, 0.9f);
@@ -24,12 +28,17 @@ namespace Dustline.UI
         readonly Label note;
         readonly VisualElement holdTrack, holdFill;
         readonly Label hold;
+        readonly VisualElement chevron;
         float nextRefresh;
         float noteUntil;
+        bool open;
+        bool pressed;
+
+        public bool Open => open;
 
         public QuestTracker(VisualElement parent)
         {
-            box = new VisualElement { name = "quest-tracker", pickingMode = PickingMode.Ignore };
+            box = new VisualElement { name = "quest-tracker", pickingMode = PickingMode.Position };
             box.style.position = Position.Absolute;
             box.style.left = 6f;
             box.style.top = Top;
@@ -39,10 +48,46 @@ namespace Dustline.UI
             box.style.backgroundColor = new Color(0.08f, 0.09f, 0.13f, 0.6f);
             box.style.borderTopLeftRadius = box.style.borderTopRightRadius = box.style.borderBottomLeftRadius = box.style.borderBottomRightRadius = 14f;
             box.style.display = DisplayStyle.None;
+            box.style.borderTopWidth = box.style.borderBottomWidth = box.style.borderLeftWidth = box.style.borderRightWidth = 2f;
+            box.style.borderTopColor = box.style.borderBottomColor = box.style.borderLeftColor = box.style.borderRightColor = new Color(Gold.r, Gold.g, Gold.b, 0.3f);
+            box.style.transitionProperty = new List<StylePropertyName> { "scale" };
+            box.style.transitionDuration = new List<TimeValue> { new TimeValue(0.1f) };
+
+            // the chevron in the top right corner: points right when closed, down when open
+            chevron = new VisualElement { pickingMode = PickingMode.Ignore };
+            chevron.style.position = Position.Absolute;
+            chevron.style.right = 16f;
+            chevron.style.top = 12f;
+            chevron.style.width = chevron.style.height = 12f;
+            chevron.style.borderTopWidth = chevron.style.borderRightWidth = 4f;
+            chevron.style.borderTopColor = chevron.style.borderRightColor = Gold;
+            chevron.style.rotate = new Rotate(45f);
+            box.Add(chevron);
+
+            box.RegisterCallback<PointerDownEvent>(e =>
+            {
+                e.StopPropagation();
+                pressed = true;
+                box.style.scale = new Scale(new Vector2(0.97f, 0.97f));
+            });
+            box.RegisterCallback<PointerUpEvent>(e =>
+            {
+                e.StopPropagation();
+                if (pressed)
+                    Toggle();
+                pressed = false;
+                box.style.scale = new Scale(Vector2.one);
+            });
+            box.RegisterCallback<PointerLeaveEvent>(e =>
+            {
+                pressed = false;
+                box.style.scale = new Scale(Vector2.one);
+            });
 
             for (int i = 0; i < QuestPack.MaxTracked; i++)
             {
                 Label name = Line(22f, Gold, true);
+                name.style.marginRight = 22f;
                 Label task = Line(21f, Soft, false);
                 box.Add(name);
                 box.Add(task);
@@ -86,6 +131,14 @@ namespace Dustline.UI
 
         public void Dispose() => QuestRaidDirector.Note -= Show;
 
+        public void Toggle()
+        {
+            open = !open;
+            chevron.style.rotate = new Rotate(open ? 135f : 45f);
+            box.style.backgroundColor = new Color(0.08f, 0.09f, 0.13f, open ? 0.82f : 0.6f);
+            nextRefresh = 0f;
+        }
+
         void Show(string text)
         {
             note.text = text;
@@ -117,9 +170,11 @@ namespace Dustline.UI
                     continue;
                 QuestDef q = quests[i];
                 rows[i].name.text = q.name.ToUpperInvariant();
-                (string task, bool done) = Next(book, q, book.Preview(q, live));
-                rows[i].task.text = task;
+                List<int> counts = book.Preview(q, live);
+                (string task, bool done) = Next(book, q, counts);
+                rows[i].task.text = open && !done ? All(book, q, counts) ?? task : task;
                 rows[i].task.style.color = done ? Done : Soft;
+                rows[i].task.style.whiteSpace = open ? WhiteSpace.Normal : WhiteSpace.NoWrap;
             }
 
             var zone = director.ActiveZone;
@@ -140,6 +195,25 @@ namespace Dustline.UI
             bool noting = Time.unscaledTime < noteUntil;
             note.style.display = noting ? DisplayStyle.Flex : DisplayStyle.None;
             box.style.display = quests.Count > 0 || zone.HasValue || spoil.HasValue || noting ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        // Every objective of the quest with its count, the done ones green (rich text), at most OpenLines; null when the
+        // quest waits for a choice first.
+        static string All(QuestBook book, QuestDef q, List<int> counts)
+        {
+            List<QuestObjective> list = book.Objectives(q);
+            SavedQuest saved = book.Save.Find(q.id);
+            if (list.Count == 0 || (q.choices.Count > 0 && (saved == null || string.IsNullOrEmpty(saved.choice))))
+                return null;
+            var lines = new List<string>();
+            for (int i = 0; i < list.Count && i < counts.Count && lines.Count < OpenLines; i++)
+            {
+                string text = QuestText.Objective(list[i], book.Pack, book.World.ItemName);
+                if (list[i].count > 1)
+                    text += $"  {Mathf.Min(counts[i], list[i].count)}/{list[i].count}";
+                lines.Add(counts[i] >= list[i].count ? $"<color=#8CEB99>- {text}</color>" : "- " + text);
+            }
+            return string.Join("\n", lines);
         }
 
         // The first objective that is not done, with its count; or that the quest waits for the extraction or the trader.
