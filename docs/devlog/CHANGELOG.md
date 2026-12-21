@@ -5,9 +5,9 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
-## Build 5 – in Arbeit
+## Build 5 – 21.12.2026
 
-**Thema: Das Camp bekommt ein Postfach**
+**Thema: Volle Maps, Kämpfe mit Krawall, Postfach und Quest-Marker**
 
 - **Neuer Briefkasten-Knopf oben rechts** neben den Geschenken, mit roter Zahl für neue Briefe.
 - **Briefe mit Geschenken:** Münzen, Kristalle, Items oder Outfits einfach mit „Claim“ abholen oder alle auf einmal. Ein Brief mit Geschenk lässt sich nicht aus Versehen löschen.
@@ -18,6 +18,11 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 - **Volle Maps.** Valeria hat doppelt so viele Gebäude (Zollhaus, Maschinenscheune, Ruinen, ein Schrottplatz), die Suburbs sechs neue Häuser und eine Scheune. Überall Sandsäcke, Wracks und Barrikaden als Deckung. Mehr als doppelt so viele Kisten, dazu drei neue kleine: Munitionskiste, Spind und Schrotthaufen. Fast doppelt so viele Gegner.
 - **Kein Raid ist wie der andere.** Camps, Straßensperren, ein Konvoi und versteckte Vorräte tauchen nur in manchen Raids auf.
 - **Nichts versinkt mehr im Boden.** Kisten und Möbel steckten in jedem Haus 10 cm im Boden, weil der Hausboden höher lag als alles andere. Behoben.
+- **Explosive Fässer und Gaskanister.** Anschießen, kurz brennen lassen, Boom: Feuerball, Rauchsäule, Kettenreaktionen. Gegner und du fliegen ein Stück durch die Luft.
+- **Deckung geht kaputt.** Kisten, Bretterzäune und Sandsäcke zerbrechen unter Beschuss. Holz hält wenig aus, Sandsäcke viel.
+- **Gegner reden und denken mit.** Sie rufen „There he is!“, „Reloading!“ oder „Flank him!“, umgehen dich seitlich, laden nach (dein Moment zum Angreifen) und werfen Granaten mit sichtbarem Wurfbogen.
+- **Scavenger gegen Raider.** Die beiden Gruppen bekriegen sich gegenseitig. Du kannst in laufende Gefechte stolpern und die Reste aufräumen. Gezählt werden nur deine eigenen Kills.
+- Clip vom Build-4-Test: `2026-12-21_4_build4-test.mp4`.
 
 ---
 
