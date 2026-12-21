@@ -12,7 +12,7 @@ namespace Dustline.UI
         public static readonly Color PanelColor = new Color(0.08f, 0.09f, 0.1f, 0.85f);
         public static readonly Color TextColor = new Color(0.93f, 0.93f, 0.9f, 1f);
 
-        static Font DefaultFont => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        static Font DefaultFont => GameFont.Legacy;
 
         public static Canvas CreateCanvas(string name, int sortingOrder)
         {

@@ -89,7 +89,7 @@ namespace Dustline.Hub
                 Dustline.Raid.RaidTimeChoice.Current = Dustline.Raid.RaidTime.Day;
                 Dustline.UI.LoadingScreen.Load(Core.SceneNames.RaidTutorial);
             }
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = Dustline.UI.GameFont.Legacy;
 
             CreatePlayer();
             BuildStructures();

@@ -63,7 +63,7 @@ namespace Dustline.BaseBuilding.View
                 return;
             }
 
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = Dustline.UI.GameFont.Legacy;
             layout = GameSession.Current.Layout;
 
             BuildGround();
