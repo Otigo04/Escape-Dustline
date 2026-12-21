@@ -5,14 +5,17 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
-## Build 3 – 21.12.2026 (in Arbeit)
+## Build 3 – 21.12.2026
 
 **Thema: Feinschliff nach dem ersten echten Handy-Test**
 
 - **Die Nacht ist jetzt spielbar.** Neues Mondlicht, das nur die Welt beleuchtet und nicht die Figuren: Straßen, Häuser und Wege sind erkennbar, Gegner bleiben dunkle Silhouetten. Nachts gilt weiter: schwerer, aber mehr Beute.
 - **Kein Leuchten mehr an den Gegnern.** Die Sprengweste des Bombers leuchtete nachts wie eine Lampe. Jetzt glühen nur noch echte Lichtquellen: das blinkende Zündlicht, der Explosionsring und das Visier der Champions.
-- *(folgt)* Antippbare Hinweise, schlichtere Munitionsanzeige, weicherer Treffer-Effekt, kleinere Kill-Anzeige.
-- *(folgt)* Wege im Camp bauen sich automatisch zwischen den Gebäuden, Mara ist wieder ansprechbar.
+- **Trampelpfade im Camp.** Wo du Gebäude hinstellst, bilden sich automatisch Wege: ein Stamm vom Lagerfeuer aus, der sich zu jeder Tür verzweigt. Gebäude verschieben = Wege wandern mit.
+- **Mara ist ansprechbar.** Sie war im Code an ihr Zelt gebunden, nicht an sich selbst. Jetzt redest du direkt mit ihr, sie zeigt dir Geschenk und Story.
+- **Hinweise sind antippbar.** Vorher lief die Figur beim Antippen eines Hinweises los (der Stick lag unsichtbar darüber). Jetzt öffnet der Hinweis das passende Fenster.
+- **Aufgeräumtes Raid-HUD.** Die große Munitionsanzeige ist einer kleinen „12 / 18“ neben dem Nachladen-Knopf gewichen. Treffer färben nur noch kurz den Bildschirmrand rot statt alles. „DOUBLE KILL“ & Co. sind kleiner und stehen oben statt mitten im Gefecht.
+- Quest-Leiste im Raid lässt sich antippen und zeigt dann alle Ziele mit Zählern.
 
 ---
 
