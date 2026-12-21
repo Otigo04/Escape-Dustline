@@ -5,6 +5,18 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Build 5 – in Arbeit
+
+**Thema: Das Camp bekommt ein Postfach**
+
+- **Neuer Briefkasten-Knopf oben rechts** neben den Geschenken, mit roter Zahl für neue Briefe.
+- **Briefe mit Geschenken:** Münzen, Kristalle, Items oder Outfits einfach mit „Claim“ abholen oder alle auf einmal. Ein Brief mit Geschenk lässt sich nicht aus Versehen löschen.
+- **Ankündigungen** an alle Spieler haben eine eigene Markierung. Briefe können ablaufen („2d left“).
+- Zum Start liegen ein Willkommensbrief von Mara (200 Münzen, 10 Kristalle) und ein Dankeschön an die Playtester (50 Kristalle) im Postfach.
+- **Hintergrund:** Das ist der erste Schritt zum Game-Master-Panel. Später schickt ein Server die Briefe, und darüber laufen dann Ankündigungen, Dankeschön-Pakete und Event-Belohnungen.
+
+---
+
 ## Build 4 – 21.12.2026
 
 **Thema: Weniger Ruckeln beim Schießen, eigene Schrift, Camp per Antippen**
