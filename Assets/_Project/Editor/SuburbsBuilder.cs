@@ -62,6 +62,7 @@ namespace Dustline.EditorTools
             SuburbsGeometry.BuildBlockers(level.transform);
 
             SuburbsMeshMerge.Begin();
+            GroundLook.Apply(level.transform, SuburbsMeshMerge.Store);
             interior.Clear();
             PlaceBuildings(level.transform);
             Transform dressing = PlaceDressing(level.transform);

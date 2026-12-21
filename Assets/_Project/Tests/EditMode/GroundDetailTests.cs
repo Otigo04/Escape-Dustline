@@ -38,7 +38,9 @@ namespace Dustline.Tests
                     Vector3 a = vertices[triangles[i]], b = vertices[triangles[i + 1]], c = vertices[triangles[i + 2]];
                     Assert.Greater(Vector3.Cross(b - a, c - a).y, 0f, $"{mark}, triangle {i / 3}");
                 }
-                Assert.IsTrue(vertices.All(v => Mathf.Approximately(v.y, 0.01f)), mark.ToString());
+                // tufts stand, everything else lies
+                bool stands = mark == GroundMark.Tuft || mark == GroundMark.TuftDry;
+                Assert.IsTrue(vertices.All(v => stands ? v.y >= 0.0099f && v.y < 2.5f : Mathf.Approximately(v.y, 0.01f)), mark.ToString());
             }
         }
 

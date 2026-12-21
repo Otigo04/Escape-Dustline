@@ -548,7 +548,7 @@
 .hud-boss-bar { height: 20px; margin: 0 8px; }
 .hud-ammo { position: absolute; padding: 4px 14px 9px 12px; border-radius: 16px; background-color: rgba(18, 20, 30, 0.72); border-left-width: 6px; border-left-color: rgb(242, 201, 76); }
 .hud-ammo-row { flex-direction: row; align-items: center; height: 66px; }
-.hud-ammo-icon { width: 104px; height: 62px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.hud-ammo-icon { width: 124px; height: 124px; margin: -29px 0 -29px -6px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
 .hud-ammo-count { flex-grow: 1; height: 66px; flex-direction: row; align-items: center; justify-content: flex-end; transform-origin: right center; }
 .hud-ammo-mag { font-size: 64px; color: rgb(255, 244, 214); margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-right; text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.6); }
 .hud-ammo-reserve { font-size: 30px; color: rgb(170, 176, 194); margin: 14px 0 0 8px; padding: 0; white-space: nowrap; -unity-text-align: middle-right; text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.6); }

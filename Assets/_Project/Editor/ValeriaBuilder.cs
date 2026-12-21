@@ -76,6 +76,7 @@ namespace Dustline.EditorTools
             BuildGround(level.transform);
             BuildBlockers(level.transform);
             BuildBoundary(level.transform);
+            GroundLook.Apply(level.transform, m => SuburbsAssetStore.Add(store, m));
             PlaceStructures(level.transform);
             PlaceDressing(level.transform);
             GroundDetailBuilder.Build(level.transform, GroundDetail.Generate(GroundDetail.Valeria(), ValeriaDressing.Seed), true, m => SuburbsAssetStore.Add(store, m));

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Dustline.Raid
 {
-    public enum GroundMark { GrassLight, GrassDark, Dirt, Mud, Puddle, Oil, Crack, Repair, Rut, LaneMark, Leaves }
+    public enum GroundMark { GrassLight, GrassDark, Dirt, Mud, Puddle, Oil, Crack, Repair, Rut, LaneMark, Leaves, Tuft, TuftDry }
 
     // One flat mark on the ground: an irregular patch (Size across, stretched along its yaw) or a strip (Size.x wide,
     // Size.y long). Height decides what it lies on, see GroundDetail.
@@ -47,6 +47,10 @@ namespace Dustline.Raid
             // inside a building or a blocker
             public System.Func<Vector3, float, bool> Covered;
             public bool LaneMarks;
+            // how far curb or verge reach beyond a street without sidewalk
+            public float Frame = 0.4f;
+            // grass tufts per square meter where the grass grows thick, 0: no meadow
+            public float Tufts = 1f;
         }
 
         public static Map Suburbs()
@@ -92,7 +96,7 @@ namespace Dustline.Raid
                     props.Add(new PropSpot(p.Piece, p.Position, p.Yaw));
             return new Map
             {
-                Half = ValeriaLayout.Half, Roads = ValeriaLayout.Roads, Patches = ValeriaLayout.Patches, Doors = doors, Props = props,
+                Half = ValeriaLayout.Half, Roads = ValeriaLayout.Roads, Patches = ValeriaLayout.Patches, Doors = doors, Props = props, Frame = 0.7f,
                 Covered = (p, by) =>
                 {
                     foreach (ValeriaLayout.Structure s in ValeriaLayout.Structures)
@@ -115,17 +119,8 @@ namespace Dustline.Raid
                     spots.Add(new GroundSpot(mark, at, height, yaw, new Vector2(width, length), random.Next()));
             }
 
-            // the meadow: big soft patches in two tones on a loose grid, so no lawn is one flat color
-            for (float x = -map.Half + 4f; x < map.Half; x += 7f)
-            for (float z = -map.Half + 4f; z < map.Half; z += 7f)
-            {
-                var at = new Vector2(x + Next(-3f, 3f), z + Next(-3f, 3f));
-                GroundMark tone = Next(0f, 1f) < 0.5f ? GroundMark.GrassLight : GroundMark.GrassDark;
-                float size = Next(2.5f, 6f);
-                Add(tone, at, OnMeadow, Next(0f, 360f), size, size * Next(1f, 1.7f));
-                if (Next(0f, 1f) < 0.55f)
-                    Add(tone, at + new Vector2(Next(-3f, 3f), Next(-3f, 3f)), OnLawn, Next(0f, 360f), size * 0.45f, size * 0.7f);
-            }
+            Edges(map, Next, Add);
+            Tufts(map, Next, Add);
 
             // trodden earth from every door outwards
             foreach (var (door, front) in map.Doors)
@@ -151,7 +146,7 @@ namespace Dustline.Raid
                         // two ruts with gaps, mud and puddles in them
                         foreach (float s in new[] { -0.75f, 0.75f })
                             if (road.Width >= 3f && Next(0f, 1f) < 0.8f)
-                                Add(GroundMark.Rut, point + side * (s + Next(-0.06f, 0.06f)), OnRoad, yaw + Next(-2.5f, 2.5f), 0.32f, 2.3f);
+                                Add(GroundMark.Rut, point + side * (s + Next(-0.06f, 0.06f)), OnRoad, yaw + Next(-2.5f, 2.5f), 0.36f, 3.1f);
                         if (Next(0f, 1f) < 0.2f)
                             Add(Next(0f, 1f) < 0.4f ? GroundMark.Puddle : GroundMark.Mud, point + side * Next(-0.6f, 0.6f), OnRoad + 0.001f, yaw, Next(0.6f, 1f), Next(1f, 1.8f));
                         // grass grows back in from the edges
@@ -228,6 +223,86 @@ namespace Dustline.Raid
             return spots;
         }
 
+        // No straight cut between grass and road: tongues of grass reach over the edges of ways, streets and paved places.
+        static void Edges(Map map, System.Func<float, float, float> next, System.Action<GroundMark, Vector2, float, float, float, float> add)
+        {
+            foreach (SuburbsLayout.Road road in map.Roads)
+            {
+                if (road.HasRaisedSidewalk)
+                    continue;
+                bool street = road.Kind == RoadKind.Street;
+                float frame = !street ? 0f : road.Edge == RoadEdge.Verge && road.Sidewalk > 0f ? road.Sidewalk : map.Frame;
+                for (float d = 0.3f; d < road.Length - 0.3f; d += next(0.45f, 0.8f))
+                {
+                    road.Sample(d, out Vector2 point, out Vector2 direction);
+                    var side = new Vector2(-direction.y, direction.x);
+                    float yaw = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        Vector2 at = point + side * (s * (road.HalfWidth + frame + next(-0.05f, 0.14f)));
+                        if (Alone(map, road, at, 0.7f))
+                            add(GroundMark.GrassDark, at, OnRoad, yaw + next(-14f, 14f), next(0.4f, 0.85f), next(0.7f, 1.4f));
+                        // earth crumbles over the edge of the asphalt
+                        if (street && frame > 0.5f && next(0f, 1f) < 0.6f)
+                        {
+                            at = point + side * (s * (road.HalfWidth + next(-0.02f, 0.1f)));
+                            if (Alone(map, road, at, 0.3f))
+                                add(GroundMark.Dirt, at, OnRoad - 0.0007f, yaw + next(-10f, 10f), next(0.3f, 0.6f), next(0.7f, 1.5f));
+                        }
+                    }
+                }
+            }
+
+            foreach (SuburbsLayout.Patch patch in map.Patches)
+            {
+                Rect r = patch.Area;
+                float around = 2f * (r.width + r.height);
+                for (float d = 0f; d < around; d += next(0.45f, 0.85f))
+                {
+                    float t = d;
+                    Vector2 at, outward;
+                    if (t < r.width) { at = new Vector2(r.xMin + t, r.yMin); outward = Vector2.down; }
+                    else if ((t -= r.width) < r.height) { at = new Vector2(r.xMax, r.yMin + t); outward = Vector2.right; }
+                    else if ((t -= r.height) < r.width) { at = new Vector2(r.xMax - t, r.yMax); outward = Vector2.up; }
+                    else { at = new Vector2(r.xMin, r.yMax - (t - r.width)); outward = Vector2.left; }
+                    if (Grass(map, at + outward * 0.7f, 0.5f))
+                        add(GroundMark.GrassDark, at + outward * next(-0.05f, 0.12f), OnPaving + 0.0005f, Mathf.Atan2(outward.y, -outward.x) * Mathf.Rad2Deg + next(-14f, 14f), next(0.4f, 0.8f), next(0.7f, 1.3f));
+                }
+            }
+        }
+
+        // Standing tufts in clumps over the whole meadow, dry ones among them.
+        static void Tufts(Map map, System.Func<float, float, float> next, System.Action<GroundMark, Vector2, float, float, float, float> add)
+        {
+            if (map.Tufts <= 0f)
+                return;
+            float step = 1f / Mathf.Sqrt(map.Tufts);
+            for (float x = -map.Half + 1f; x < map.Half - 1f; x += step)
+            for (float z = -map.Half + 1f; z < map.Half - 1f; z += step)
+            {
+                var at = new Vector2(x + next(-0.5f, 0.5f) * step, z + next(-0.5f, 0.5f) * step);
+                float thick = Mathf.PerlinNoise(at.x * 0.23f + 100f, at.y * 0.23f + 100f);
+                if (next(0.28f, 0.72f) > thick || !Grass(map, at, 0.15f) || map.Covered(new Vector3(at.x, 0f, at.y), 0.2f))
+                    continue;
+                add(next(0f, 1f) < 0.16f ? GroundMark.TuftDry : GroundMark.Tuft, at, 0f, 0f, next(0.1f, 0.2f), next(0.12f, 0.2f) + thick * 0.1f);
+            }
+        }
+
+        // open grass: no way, no street with its frame, no paved place and no field within by meters
+        static bool Grass(Map map, Vector2 p, float by)
+        {
+            foreach (SuburbsLayout.Road road in map.Roads)
+            {
+                float frame = road.Kind != RoadKind.Street ? 0f : Mathf.Max(map.Frame, road.Sidewalk);
+                if (road.DistanceTo(p) < road.HalfWidth + frame + by)
+                    return false;
+            }
+            foreach (SuburbsLayout.Patch patch in map.Patches)
+                if (patch.Kind != PatchKind.Garden && Grow(patch.Area, by).Contains(p))
+                    return false;
+            return true;
+        }
+
         // the height of a mark on whatever layer lies at p
         static float HeightAt(Map map, Vector2 p)
         {
@@ -292,10 +367,47 @@ namespace Dustline.Raid
             switch (spot.Mark)
             {
                 case GroundMark.Rut:
+                {
+                    // a worn track with uneven edges, thin at both ends so the next one runs into it
+                    const int steps = 8;
+                    int left = -1, right = -1;
+                    for (int i = 0; i <= steps; i++)
+                    {
+                        float t = i / (float)steps, half = spot.Size.x * 0.5f * Mathf.Min(1f, 0.15f + 2.6f * Mathf.Min(t, 1f - t));
+                        int l = Vertex(new Vector2(-half * Next(0.7f, 1.2f), (t - 0.5f) * spot.Size.y));
+                        int r = Vertex(new Vector2(half * Next(0.7f, 1.2f), (t - 0.5f) * spot.Size.y));
+                        if (i > 0)
+                            triangles.AddRange(new[] { left, l, r, left, r, right });
+                        left = l;
+                        right = r;
+                    }
+                    break;
+                }
                 case GroundMark.LaneMark:
                 case GroundMark.Repair:
                     Quad(Vector2.zero, spot.Size.x, spot.Size.y);
                     break;
+                case GroundMark.Tuft:
+                case GroundMark.TuftDry:
+                {
+                    // a fan of blades, Size.x across and Size.y high, turned to the camera (it always looks to +x/+z) and
+                    // leaning away from it, so one side of each blade is enough
+                    var right = new Vector3(0.707f, 0f, -0.707f);
+                    var away = new Vector3(0.707f, 0f, 0.707f);
+                    var foot = new Vector3(spot.Position.x, spot.Height, spot.Position.y);
+                    int blades = 4 + random.Next(3);
+                    for (int i = 0; i < blades; i++)
+                    {
+                        float place = Next(-0.5f, 0.5f), width = Next(0.016f, 0.03f), tall = spot.Size.y * Next(0.65f, 1.1f);
+                        Vector3 root = foot + right * (place * spot.Size.x) + away * Next(-0.06f, 0.06f);
+                        int first = vertices.Count;
+                        vertices.Add(root - right * width);
+                        vertices.Add(root + Vector3.up * tall + right * ((place + Next(-0.25f, 0.25f)) * tall * 0.9f) + away * (tall * 0.3f));
+                        vertices.Add(root + right * width);
+                        triangles.AddRange(new[] { first, first + 1, first + 2 });
+                    }
+                    break;
+                }
                 case GroundMark.Leaves:
                     for (int i = 0; i < 16; i++)
                     {
@@ -331,11 +443,11 @@ namespace Dustline.Raid
                 default:
                 {
                     // an uneven round patch
-                    const int corners = 10;
+                    const int corners = 13;
                     int middle = Vertex(Vector2.zero);
                     for (int i = 0; i < corners; i++)
                     {
-                        float t = -i * Mathf.PI * 2f / corners, r = Next(0.36f, 0.52f);
+                        float t = -i * Mathf.PI * 2f / corners, r = Next(0.33f, 0.55f);
                         Vertex(new Vector2(Mathf.Cos(t) * spot.Size.x, Mathf.Sin(t) * spot.Size.y) * r);
                     }
                     for (int i = 0; i < corners; i++)

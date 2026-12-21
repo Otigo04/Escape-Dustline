@@ -10,7 +10,7 @@ namespace Dustline.UI
         public const float DodgeSize = 156f, DodgeRight = 380f, DodgeBottom = 24f;
         public const float GrenadeSize = 136f, GrenadeRight = 392f, GrenadeBottom = 210f;
         public const float ReloadSize = 124f, ReloadRight = 180f, ReloadBottom = 382f;
-        public const float FlashlightSize = 112f, FlashlightRight = 190f, FlashlightBottom = 524f;
+        public const float FlashlightSize = 112f, FlashlightRight = 322f, FlashlightBottom = 392f;
 
         // The ammunition: in the bottom row left of the dodge button, where no thumb rests.
         public const float AmmoWidth = 300f, AmmoHeight = 106f, AmmoRight = 556f, AmmoBottom = 24f;
