@@ -90,9 +90,12 @@ namespace Dustline.Raid
             public readonly HouseType House;
             public readonly int Palette;
             public readonly float Yaw;
+            // a house whose roof fell in long ago
+            public readonly bool Ruin;
 
-            public Plot(string id, SuburbsZone zone, float x, float z, HouseType house, int palette, float faceX, float faceZ)
+            public Plot(string id, SuburbsZone zone, float x, float z, HouseType house, int palette, float faceX, float faceZ, bool ruin = false)
             {
+                Ruin = ruin;
                 Id = id;
                 Zone = zone;
                 float size = house == HouseType.Double ? 16f : 14f;
@@ -253,6 +256,14 @@ namespace Dustline.Raid
             // what the squad does at its post (EnemyMind): guard by default
             public SquadRoutine Routine { get; private set; } = SquadRoutine.Guard;
             public Vector3[] Waypoints { get; private set; } = new Vector3[0];
+            // only in raids that roll this variant (RaidVariety), null = always there
+            public string Variant { get; private set; }
+
+            public Squad Optional(string variant)
+            {
+                Variant = variant;
+                return this;
+            }
 
             public Squad Camp()
             {
@@ -276,15 +287,39 @@ namespace Dustline.Raid
             public readonly string Model;
             public readonly SuburbsZone Zone;
             public readonly float X, Z, Yaw;
+            // only in raids that roll this variant (RaidVariety), null = always there
+            public readonly string Variant;
 
-            public ContainerSpot(string model, SuburbsZone zone, float x, float z, float yaw = 0f)
+            public ContainerSpot(string model, SuburbsZone zone, float x, float z, float yaw = 0f, string variant = null)
             {
                 Model = model;
                 Zone = zone;
                 X = x;
                 Z = z;
                 Yaw = yaw;
+                Variant = variant;
             }
+
+            public Vector3 Position => new Vector3(X, 0f, Z);
+        }
+
+        // a prop placed by hand (cover, camps, roadblocks); the dressing adds the rest (SuburbsDressing)
+        public readonly struct Prop
+        {
+            public readonly string Piece;
+            public readonly float X, Z, Yaw;
+            public readonly string Variant;
+
+            public Prop(string piece, float x, float z, float yaw = 0f, string variant = null)
+            {
+                Piece = piece;
+                X = x;
+                Z = z;
+                Yaw = yaw;
+                Variant = variant;
+            }
+
+            public Vector3 Position => new Vector3(X, 0f, Z);
         }
 
         public static Vector2 SizeOf(HouseType house)
@@ -329,6 +364,9 @@ namespace Dustline.Raid
             // zone 6: Sunset Heights, north of the fence
             new Building("villa_boss", BuildingKind.VillaLarge, SuburbsZone.SunsetHeights, 24f, 70f, 14f, 10f, true, DoorSide.South),
             Villa("villa_1", 0f, 70f), Villa("villa_2", 44f, 70f), Villa("villa_w1", -30f, 70f), Villa("villa_w2", -56f, 70f),
+
+            // Build 5: the farm shed by the field path
+            new Building("farm_shed", BuildingKind.Barn, SuburbsZone.Entrance, 28f, -65f, 12f, 8f, true, DoorSide.North),
         };
 
         public static readonly Plot[] Plots =
@@ -336,7 +374,8 @@ namespace Dustline.Raid
             new Plot("h01", SuburbsZone.Entrance, -58f, -40f, HouseType.Single, 0, -47f, -51f),
             new Plot("h14", SuburbsZone.Entrance, -66f, -20f, HouseType.Single, 1, -56f, -30f),
             new Plot("h02", Allee, -42f, -26f, HouseType.Double, 1, -27f, -36f),
-            new Plot("h03", Allee, -34f, -8f, HouseType.Bungalow, 2, -12f, -8f),
+            // the door looks north (Build 5): towards the church its garden gate opened onto the church wall
+            new Plot("h03", Allee, -34f, -8f, HouseType.Bungalow, 2, -34f, 8f),
             new Plot("h04", Allee, -22f, -52f, HouseType.Single, 3, -36f, -44f),
             new Plot("h05", Allee, -4f, -36f, HouseType.Single, 1, 0f, -20f),
             new Plot("h06", Allee, 12f, -40f, HouseType.Bungalow, 0, 12f, -20f),
@@ -347,6 +386,15 @@ namespace Dustline.Raid
             new Plot("h11", Allee, 68f, -24f, HouseType.Double, 2, 68f, -10f),
             new Plot("h12", SuburbsZone.Park, -62f, 40f, HouseType.Single, 3, -50f, 30f),
             new Plot("h13", SuburbsZone.Park, -44f, 44f, HouseType.Bungalow, 0, -44f, 30f),
+
+            // Build 5 (Orhan: "too much open space"): a house by the field path, one burnt out, two east of the
+            // Allee, a row north of the bakery and one behind the supermarket
+            new Plot("h15", SuburbsZone.Entrance, -4f, -56f, HouseType.Single, 2, -4f, -68f),
+            new Plot("h17", Allee, 70f, -39f, HouseType.Single, 1, 60f, -39f),
+            new Plot("h18", Allee, 38f, -50f, HouseType.Single, 0, 38f, -40f, ruin: true),
+            new Plot("h19", SuburbsZone.Park, -8f, 40f, HouseType.Double, 2, 4f, 40f),
+            new Plot("h20", SuburbsZone.Park, -8f, 24f, HouseType.Bungalow, 1, 6f, 24f),
+            new Plot("h21", SuburbsZone.Supermarket, 48f, 46f, HouseType.Single, 3, 48f, 34f),
         };
 
         public static readonly Road[] Roads =
@@ -446,6 +494,48 @@ namespace Dustline.Raid
             new Squad("market", SuburbsZone.Supermarket, 24f, 18f, false, new Member(Raider, 1), new Member(Shotgunner, 1), new Member(Rifleman, 1), new Member(Dustline.Enemies.EnemyRoster.Bomber, 1)),
             new Squad("school", SuburbsZone.School, 60f, 14f, false, new Member(Dustline.Enemies.EnemyRoster.Tank, 1), new Member(Raider, 1), new Member(Rifleman, 1)).Patrol(57f, 6f, 63f, 8f, 63f, 18f, 57f, 18f),
             new Squad("boss", SuburbsZone.SunsetHeights, 24f, 61f, true, new Member(BossPrefab, 1), new Member(Raider, 1), new Member(Dustline.Enemies.EnemyRoster.Stormer, 1)),
+
+            // Build 5: the houses by the field, a round east of the Allee, the new row north of the bakery, the fence
+            new Squad("field_houses", SuburbsZone.Entrance, 10f, -60f, false, new Member(Scavenger, 2)).Camp(),
+            new Squad("east_lane", Allee, 58f, -44f, false, new Member(Raider, 1), new Member(Scavenger, 1)).Patrol(50f, -42f, 62f, -48f, 62f, -34f, 48f, -38f),
+            new Squad("north_row", SuburbsZone.Park, 2f, 32f, false, new Member(Rifleman, 1), new Member(Shotgunner, 1)),
+            new Squad("fence_watch", SuburbsZone.Park, -36f, 50f, false, new Member(Dustline.Enemies.EnemyRoster.Marksman, 1), new Member(Scavenger, 1)),
+
+            // only in some raids (Variants)
+            new Squad("camp_park", SuburbsZone.Park, -24f, 44f, false, new Member(Raider, 1), new Member(Scavenger, 1)).Camp().Optional("camp_park"),
+            new Squad("camp_allotments", Allee, 60f, -62f, false, new Member(Raider, 1), new Member(Shotgunner, 1)).Camp().Optional("camp_allotments"),
+            new Squad("camp_villas", SuburbsZone.SunsetHeights, -43f, 66f, false, new Member(Raider, 1), new Member(Dustline.Enemies.EnemyRoster.Marksman, 1)).Camp().Optional("camp_villas"),
+        };
+
+        // What only some raids have (RaidVariety, rolled at raid start by RaidVariants): three camps with their loot,
+        // two roadblocks, a wrecked convoy on the school road and one of three stashes.
+        public static readonly MapVariant[] Variants =
+        {
+            new MapVariant("camp_park", 0.5f), new MapVariant("camp_allotments", 0.5f), new MapVariant("camp_villas", 0.4f),
+            new MapVariant("block_main", 0.5f), new MapVariant("block_allee", 0.5f), new MapVariant("convoy", 0.4f),
+            new MapVariant("stash_pond", 1f, "stash"), new MapVariant("stash_tower", 1f, "stash"), new MapVariant("stash_school", 1f, "stash"),
+        };
+
+        public static readonly Prop[] Props =
+        {
+            // cover in the open: sandbag nests on the square and in the park, wrecks and barricades on the way east
+            new Prop("Sandbags", -8f, -24f, 0f), new Prop("Sandbags", -9.5f, -25.5f, 90f), new Prop("Crates_Stack", 8f, -24f, 20f),
+            new Prop("Sandbags", -30f, 12f, 30f), new Prop("Wreck_Burned", -34f, 2f, 70f), new Prop("Board_Graffiti", -12f, 18f, 0f),
+            new Prop("Wreck_Flipped", 44f, 24f, 15f), new Prop("Sandbags", 48f, 16f, 90f), new Prop("Barrels_Group", 46f, 8f, 0f),
+            new Prop("Sandbags", 2f, -46f, 0f), new Prop("Wreck_Pickup", 14f, -50f, 100f), new Prop("Crates_Stack", -10f, -48f, 80f),
+            new Prop("Roadblock", 66f, 40f, 90f), new Prop("Sandbags", 60f, 44f, 0f), new Prop("Tree_Fallen", -60f, 16f, 30f),
+            new Prop("Trash_Burnt", 30f, -44f, 0f), new Prop("Wreck_Kombi", -50f, 33f, 160f), new Prop("Sandbags", 74f, -12f, 90f),
+
+            // only in some raids (Variants)
+            new Prop("Campfire", -24f, 47f, 0f, "camp_park"), new Prop("Tent_Small", -21f, 43f, 200f, "camp_park"), new Prop("Tarp_Shelter", -28f, 49f, 90f, "camp_park"),
+            new Prop("Campfire", 60f, -59f, 0f, "camp_allotments"), new Prop("Tarp_Shelter", 56f, -58f, 20f, "camp_allotments"), new Prop("Sandbags", 64f, -64f, 0f, "camp_allotments"),
+            new Prop("Campfire", -43f, 69f, 0f, "camp_villas"), new Prop("Tent_Small", -40f, 72f, 250f, "camp_villas"),
+            new Prop("Roadblock", -44f, -49f, 57f, "block_main"), new Prop("Sandbags", -40f, -51f, 57f, "block_main"), new Prop("Cones", -48f, -53f, 0f, "block_main"),
+            new Prop("Roadblock", 64f, -8f, 90f, "block_allee"), new Prop("Wreck_Burned", 70f, -11f, 10f, "block_allee"),
+            new Prop("Wreck_Van", 53f, -8f, 15f, "convoy"), new Prop("Wreck_Pickup", 56f, 0f, 20f, "convoy"), new Prop("JerryCans", 51f, -2f, 0f, "convoy"),
+            new Prop("Crates_Stack", -60f, -12f, 0f, "stash_pond"), new Prop("Mattress", -56f, -12.5f, 10f, "stash_pond"),
+            new Prop("Tarp_Shelter", -64f, 47f, 0f, "stash_tower"),
+            new Prop("Crates_Stack", 77.5f, -32f, 90f, "stash_school"), new Prop("JerryCans", 77.5f, -39.5f, 0f, "stash_school"),
         };
 
         public static readonly ContainerSpot[] Containers =
@@ -470,11 +560,42 @@ namespace Dustline.Raid
             new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 24f, 70f), new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, 0f, 70f),
             new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 44f, 70f), new ContainerSpot("SupplyCrate", SuburbsZone.SunsetHeights, -30f, 70f),
 
+            // Build 5: two in every new house (the middle and a free corner), the farm shed, one in every old house
+            // that had none, small finds at the cover in the open
+            new ContainerSpot("Suitcase", SuburbsZone.Entrance, -4f, -56f), new ContainerSpot("Footlocker", SuburbsZone.Entrance, -1.2f, -58.3f),
+            new ContainerSpot("MedicalBox", Allee, 70f, -39f), new ContainerSpot("Footlocker", Allee, 67.7f, -41.8f),
+            new ContainerSpot("SupplyCrate", Allee, 38f, -50f), new ContainerSpot("ScrapPile", Allee, 35.2f, -47.7f),
+            new ContainerSpot("DuffelBag", SuburbsZone.Park, -8f, 40f), new ContainerSpot("Footlocker", SuburbsZone.Park, -5.8f, 36.4f),
+            new ContainerSpot("Suitcase", SuburbsZone.Park, -8f, 24f), new ContainerSpot("Footlocker", SuburbsZone.Park, -6.2f, 20.6f),
+            new ContainerSpot("MedicalBox", SuburbsZone.Supermarket, 48f, 46f), new ContainerSpot("Footlocker", SuburbsZone.Supermarket, 50.8f, 43.7f),
+            new ContainerSpot("SupplyCrate", SuburbsZone.Entrance, 29.5f, -65f), new ContainerSpot("Toolbox", SuburbsZone.Entrance, 26.5f, -62.8f),
+            new ContainerSpot("Footlocker", SuburbsZone.Entrance, -66f, -20f), new ContainerSpot("Footlocker", Allee, -34f, -8f),
+            new ContainerSpot("Suitcase", Allee, -22f, -52f), new ContainerSpot("Footlocker", Allee, 12f, -40f),
+            new ContainerSpot("Footlocker", Allee, 40f, 2f), new ContainerSpot("Footlocker", Allee, 52f, -28f),
+            new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -56f, 70f),
+            new ContainerSpot("AmmoCan", Allee, -6.5f, -25.8f), new ContainerSpot("ScrapPile", Allee, 8f, -22f),
+            new ContainerSpot("AmmoCan", SuburbsZone.Park, -31f, 14f), new ContainerSpot("AmmoCan", SuburbsZone.Supermarket, 49.5f, 18f),
+            new ContainerSpot("ScrapPile", SuburbsZone.Entrance, 15f, -47.5f), new ContainerSpot("AmmoCan", SuburbsZone.Entrance, 2f, -48f),
+            new ContainerSpot("ScrapPile", SuburbsZone.Park, -52.5f, 30f), new ContainerSpot("AmmoCan", SuburbsZone.School, 74f, -14f),
+            new ContainerSpot("ScrapPile", Allee, 30f, -42f),
+
+            // only in some raids (Variants)
+            new ContainerSpot("DuffelBag", SuburbsZone.Park, -27f, 44f, 0f, "camp_park"), new ContainerSpot("AmmoCan", SuburbsZone.Park, -22f, 50.5f, 0f, "camp_park"),
+            new ContainerSpot("SupplyCrate", Allee, 56f, -62f, 0f, "camp_allotments"), new ContainerSpot("AmmoCan", Allee, 64f, -60f, 0f, "camp_allotments"),
+            new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -46f, 68f, 0f, "camp_villas"),
+            new ContainerSpot("AmmoCan", SuburbsZone.Entrance, -42f, -54f, 0f, "block_main"),
+            new ContainerSpot("AmmoCan", SuburbsZone.School, 67f, -5.5f, 0f, "block_allee"),
+            new ContainerSpot("DuffelBag", SuburbsZone.School, 50.5f, -5f, 0f, "convoy"), new ContainerSpot("Suitcase", SuburbsZone.School, 59f, -2f, 0f, "convoy"),
+            new ContainerSpot("SupplyCrate", Allee, -58f, -14f, 0f, "stash_pond"),
+            new ContainerSpot("DuffelBag", SuburbsZone.Park, -66f, 50f, 0f, "stash_tower"),
+            new ContainerSpot("SupplyCrate", Allee, 77.5f, -36f, 0f, "stash_school"),
+
             // the dead tell what happened (SuburbsDressing.Vignettes puts a body next to each): someone who tried the
             // west breach, a medic's bag left outside the gym (the field hospital), a traveller shot on the main road
             new ContainerSpot("DuffelBag", SuburbsZone.Park, -47f, 52.5f),
             new ContainerSpot("MedicalBox", SuburbsZone.School, 63f, -1f),
             new ContainerSpot("Suitcase", SuburbsZone.Entrance, -33f, -52f),
+
         };
 
         // a body beside each of the last three containers: x, z, yaw

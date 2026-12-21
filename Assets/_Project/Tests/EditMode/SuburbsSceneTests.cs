@@ -91,8 +91,10 @@ namespace Dustline.Tests
                     GameObject house = GameObject.Find("Buildings/" + plot.Id);
                     Assert.IsNotNull(house, plot.Id);
                     string[] names = house.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled).Select(r => r.name).ToArray();
+                    // a ruin (Build 5) lost its roof
                     foreach (string part in new[] { "Deco_Roof", "Wall_Front", "Wall_Back", "Wall_Left", "Wall_Right" })
-                        CollectionAssert.Contains(names, part, plot.Id);
+                        if (part != "Deco_Roof" || !plot.Ruin)
+                            CollectionAssert.Contains(names, part, plot.Id);
                     Assert.LessOrEqual(names.Length, 6, plot.Id + ": " + string.Join(", ", names));
                 }
             });
@@ -110,7 +112,8 @@ namespace Dustline.Tests
                     Assert.IsNotNull(building, id);
                     var cutaway = building.GetComponent<BuildingCutaway>();
                     Assert.IsNotNull(cutaway, id + " has no cutaway");
-                    Assert.IsNotNull(cutaway.Roof, id + " roof");
+                    if (!SuburbsLayout.Plots.Any(p => p.Id == id && p.Ruin))
+                        Assert.IsNotNull(cutaway.Roof, id + " roof");
                     foreach (WallSide side in System.Enum.GetValues(typeof(WallSide)))
                         Assert.IsNotNull(cutaway.Wall(side), $"{id} {side}");
                 }
@@ -135,9 +138,12 @@ namespace Dustline.Tests
                     Bounds room = cutaway.Room.bounds;
                     Vector3 middle = new Vector3(room.center.x, 0f, room.center.z);
                     Assert.IsTrue(cutaway.Contains(middle), id + ": the middle of the room does not open the building");
-                    Bounds roof = cutaway.Roof.bounds;
-                    Assert.IsTrue(middle.x > roof.min.x && middle.x < roof.max.x && middle.z > roof.min.z && middle.z < roof.max.z,
-                        id + ": the roof does not cover the room");
+                    if (cutaway.Roof != null)
+                    {
+                        Bounds roof = cutaway.Roof.bounds;
+                        Assert.IsTrue(middle.x > roof.min.x && middle.x < roof.max.x && middle.z > roof.min.z && middle.z < roof.max.z,
+                            id + ": the roof does not cover the room");
+                    }
                     Assert.LessOrEqual(room.max.y, CutawayMath.RoomMaxHeight + 0.01f,
                         id + ": something in the room reaches above head height and would hide the player");
                 }
@@ -154,7 +160,8 @@ namespace Dustline.Tests
                 foreach (SuburbsLayout.ContainerSpot spot in SuburbsLayout.Containers)
                 {
                     var c = containers.OrderBy(x => (x.transform.position - new Vector3(spot.X, 0f, spot.Z)).sqrMagnitude).First();
-                    int tier = SuburbsLayout.LootTier(spot.Zone);
+                    // the small containers never roll the zone's table (Build 5)
+                    int tier = RaidVariety.BonusTier(spot.Model, SuburbsLayout.LootTier(spot.Zone));
                     Dustline.Loot.LootBonus bonus = c.Bonus;
                     if (tier == 0)
                         Assert.IsFalse(bonus.Active, $"{spot.Model} at {spot.X},{spot.Z}");

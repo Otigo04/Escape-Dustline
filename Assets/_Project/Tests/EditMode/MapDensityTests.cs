@@ -168,5 +168,67 @@ namespace Dustline.Tests
                 Assert.AreEqual(ValeriaLayout.Containers.Length, Object.FindObjectsByType<Loot.LootContainer>(FindObjectsInactive.Include).Length);
             });
         }
+
+        // ----- Suburbs -----
+
+        static bool InBuilding(SuburbsLayout.ContainerSpot c, SuburbsLayout.Building b) => b.Footprint.Contains(new Vector2(c.X, c.Z));
+
+        [Test]
+        public void Suburbs_EveryEnterableBuildingAndHouse_HoldsAContainerInEveryRaid()
+        {
+            SuburbsLayout.ContainerSpot[] fixedSpots = SuburbsLayout.Containers.Where(c => c.Variant == null).ToArray();
+            foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings.Where(b => b.Enterable))
+                Assert.IsTrue(fixedSpots.Any(c => InBuilding(c, b)), b.Id);
+            foreach (SuburbsLayout.Plot p in SuburbsLayout.Plots)
+                Assert.IsTrue(fixedSpots.Any(c => p.InsideHouse(c.Position, 0f)), p.Id);
+        }
+
+        [Test]
+        public void Suburbs_MoreToSearchAndMoreSquads_MostlySmallFinds()
+        {
+            SuburbsLayout.ContainerSpot[] all = SuburbsLayout.Containers;
+            Assert.That(all.Length, Is.GreaterThanOrEqualTo(65), "2-3x the 30 of Build 4 (with the variants)");
+            Assert.That(all.Count(c => c.Variant == null), Is.GreaterThanOrEqualTo(55));
+            Assert.That(all.Count(c => RaidVariety.IsSmall(c.Model)), Is.GreaterThanOrEqualTo(18));
+            Assert.That(all.Count(c => c.Model == "WeaponCase"), Is.LessThanOrEqualTo(2), "not more of the best loot");
+            Assert.That(SuburbsLayout.Squads.Count(s => s.Variant == null), Is.GreaterThanOrEqualTo(12));
+            Assert.IsTrue(SuburbsLayout.Squads.Where(s => s.Boss).All(s => s.Variant == null));
+            Assert.That(SuburbsLayout.Buildings.Length + SuburbsLayout.Plots.Length, Is.GreaterThanOrEqualTo(35));
+        }
+
+        [Test]
+        public void Suburbs_VariantsAreUsed_AndPropsAreKitPieces()
+        {
+            var ids = new HashSet<string>(SuburbsLayout.Variants.Select(v => v.Id));
+            var used = new HashSet<string>();
+            used.UnionWith(SuburbsLayout.Containers.Where(c => c.Variant != null).Select(c => c.Variant));
+            used.UnionWith(SuburbsLayout.Props.Where(p => p.Variant != null).Select(p => p.Variant));
+            used.UnionWith(SuburbsLayout.Squads.Where(s => s.Variant != null).Select(s => s.Variant));
+            CollectionAssert.AreEquivalent(ids, used);
+            foreach (SuburbsLayout.Prop p in SuburbsLayout.Props)
+            {
+                Assert.IsTrue(SuburbsKit.Props.ContainsKey(p.Piece), p.Piece);
+                Assert.IsFalse(SuburbsLayout.IsSolid(p.Position), $"{p.Piece} at {p.X},{p.Z} in a blocker");
+                foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
+                    Assert.IsFalse(plot.InsideHouse(p.Position, 0.3f), $"{p.Piece} at {p.X},{p.Z} in {plot.Id}");
+                foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings)
+                    Assert.IsFalse(b.Footprint.Contains(new Vector2(p.X, p.Z)), $"{p.Piece} at {p.X},{p.Z} in {b.Id}");
+            }
+        }
+
+        [Test]
+        public void Suburbs_Scene_RollsTheVariants()
+        {
+            MapFloorTests.InScene("Assets/_Project/Scenes/Raid_Suburbs.unity", () =>
+            {
+                var variants = Object.FindAnyObjectByType<RaidVariants>(FindObjectsInactive.Include);
+                Assert.IsNotNull(variants);
+                CollectionAssert.AreEquivalent(SuburbsLayout.Variants.Select(v => v.Id), variants.Variants.Select(v => v.Id));
+                var marks = Object.FindObjectsByType<RaidVariantMark>(FindObjectsInactive.Include).Select(m => m.Variant).Distinct();
+                CollectionAssert.AreEquivalent(SuburbsLayout.Variants.Select(v => v.Id), marks);
+                Assert.AreEqual(SuburbsLayout.Containers.Length, Object.FindObjectsByType<Loot.LootContainer>(FindObjectsInactive.Include).Length);
+                Assert.AreEqual("", SuburbsNavCheck.Run());
+            });
+        }
     }
 }

@@ -165,6 +165,10 @@ namespace Dustline.Raid
             foreach (var c in SuburbsLayout.Containers)
                 if (Near(p, new Vector3(c.X, 0f, c.Z), clear))
                     return false;
+            // the props placed by hand (cover, camps, roadblocks), with or without a variant
+            foreach (SuburbsLayout.Prop prop in SuburbsLayout.Props)
+                if (Near(p, prop.Position, clear + SuburbsKit.Props[prop.Piece].Radius))
+                    return false;
 
             return true;
         }

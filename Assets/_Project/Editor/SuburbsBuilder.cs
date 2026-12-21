@@ -24,6 +24,9 @@ namespace Dustline.EditorTools
         const string DressingRoot = "Suburbs Dressing";
         const float EnemyHeight = 1.1f;
 
+        // the clutter planned for the inside of each building (InteriorPlanner), placed with the dressing
+        static readonly System.Collections.Generic.List<PropSpot> interior = new System.Collections.Generic.List<PropSpot>();
+
         // Valeria content that does not belong into the new scene
         static readonly string[] Valeria =
         {
@@ -59,16 +62,19 @@ namespace Dustline.EditorTools
             SuburbsGeometry.BuildBlockers(level.transform);
 
             SuburbsMeshMerge.Begin();
+            interior.Clear();
             PlaceBuildings(level.transform);
             Transform dressing = PlaceDressing(level.transform);
             SuburbsChunkMerger.Merge(dressing, level.transform);
+            PlaceVariantProps(level.transform);
             SuburbsGeometry.PlantForest(level.transform);
             AddLife(level);
-            SuburbsMeshMerge.End();
+            level.AddComponent<RaidVariants>().Setup(SuburbsLayout.Variants);
 
             PlaceStart(scene);
             PlaceExtractions(scene);
             PlaceContainers(scene);
+            SuburbsMeshMerge.End();
             PlaceEnemies(scene);
             BakeNavMesh(level);
             AddToBuildSettings();
@@ -112,6 +118,8 @@ namespace Dustline.EditorTools
                     placed.name = b.Id;
                     BuildingFloors.Lower(placed);
                     RoomOf(b, out Vector3 roomCenter, out Vector2 roomSize);
+                    if (b.Enterable)
+                        interior.AddRange(InteriorDressing.Plan(placed, roomCenter, b.Yaw, roomSize, b.Kind.ToString(), ContainersIn(roomCenter, b.Yaw, roomSize), b.Id, false));
                     var panes = SuburbsWindowGlow.Collect(placed);
                     SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(roomCenter, b.Yaw, roomSize));
                     SuburbsWindowGlow.Attach(placed, panes);
@@ -132,9 +140,17 @@ namespace Dustline.EditorTools
                 {
                     placed.name = p.Id;
                     BuildingFloors.Lower(placed);
+                    interior.AddRange(InteriorDressing.Plan(placed, p.Center, p.Yaw, p.HouseSize, p.Ruin ? "Ruin" : "House", ContainersIn(p.Center, p.Yaw, p.HouseSize), p.Id, false));
                     var panes = SuburbsWindowGlow.Collect(placed);
                     SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(p.Center, p.Yaw, p.HouseSize));
                     SuburbsWindowGlow.Attach(placed, panes);
+                    // a ruin: the roof fell in long ago
+                    if (p.Ruin)
+                    {
+                        Transform roof = placed.transform.Find("Deco_Roof");
+                        if (roof != null)
+                            Object.DestroyImmediate(roof.gameObject);
+                    }
                     placed.AddComponent<CameraRig.FadeGroup>();
                     AddCutaway(placed, p.Center, p.Yaw, p.HouseSize);
                 }
@@ -147,6 +163,16 @@ namespace Dustline.EditorTools
             GameObject well = SuburbsKitPlacer.TryPlace("Fountain", new Vector3(fountain.Area.center.x, 0f, fountain.Area.center.y), 0f, root);
             if (well != null)
                 SuburbsMeshMerge.Merge(well, r => "Piece");
+        }
+
+        static System.Collections.Generic.IEnumerable<Vector3> ContainersIn(Vector3 center, float yaw, Vector2 size)
+        {
+            foreach (SuburbsLayout.ContainerSpot c in SuburbsLayout.Containers)
+            {
+                Vector3 local = Quaternion.Euler(0f, -yaw, 0f) * (c.Position - center);
+                if (Mathf.Abs(local.x) <= size.x * 0.5f && Mathf.Abs(local.z) <= size.y * 0.5f)
+                    yield return c.Position;
+            }
         }
 
         // The room you can walk into. Mostly the whole footprint; the gas station's shop sits in the back left corner
@@ -192,7 +218,8 @@ namespace Dustline.EditorTools
         {
             var root = new GameObject(DressingRoot).transform;
             root.SetParent(level, false);
-            foreach (PropSpot spot in SuburbsDressing.Generate().Concat(SuburbsDressing.OnRoads()))
+            var fixedProps = SuburbsLayout.Props.Where(p => p.Variant == null).Select(p => new PropSpot(p.Piece, p.Position, p.Yaw));
+            foreach (PropSpot spot in SuburbsDressing.Generate().Concat(SuburbsDressing.OnRoads()).Concat(fixedProps).Concat(interior))
             {
                 GameObject placed = SuburbsKitPlacer.PlaceProp(spot.Piece, spot.Position, spot.Yaw, root);
                 if (SuburbsKit.IsLifeProp(spot.Piece))
@@ -200,6 +227,28 @@ namespace Dustline.EditorTools
             }
             PlaceBodies(root);
             return root;
+        }
+
+        // The props of each variant (a camp, a roadblock, a stash) under one RaidVariantMark, folded into one renderer
+        // ("Chunk ...", so the OcclusionFader leaves it), kept out of the dressing chunks: RaidVariants removes the whole
+        // object in raids without it. Colliders stay; the NavMesh is baked with every variant in place.
+        static void PlaceVariantProps(Transform level)
+        {
+            var root = new GameObject("Suburbs Variants").transform;
+            root.SetParent(level, false);
+            foreach (var group in SuburbsLayout.Props.Where(p => p.Variant != null).GroupBy(p => p.Variant))
+            {
+                var holder = new GameObject("Variant " + group.Key);
+                holder.transform.SetParent(root, false);
+                holder.AddComponent<RaidVariantMark>().Variant = group.Key;
+                foreach (SuburbsLayout.Prop p in group)
+                {
+                    GameObject placed = SuburbsKitPlacer.PlaceProp(p.Piece, p.Position, p.Yaw, holder.transform);
+                    if (placed != null && PrefabUtility.IsPartOfPrefabInstance(placed))
+                        PrefabUtility.UnpackPrefabInstance(placed, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                }
+                SuburbsMeshMerge.Merge(holder, r => "Chunk Variant " + group.Key);
+            }
         }
 
         // The dead of the vignettes (SuburbsLayout.Bodies): a body under a tarp, boots sticking out, a dark stain.
@@ -305,6 +354,7 @@ namespace Dustline.EditorTools
         {
             var group = new GameObject("Containers");
             SceneManager.MoveGameObjectToScene(group, scene);
+            var holders = new System.Collections.Generic.Dictionary<string, Transform>();
             foreach (SuburbsLayout.ContainerSpot spot in SuburbsLayout.Containers)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{ContainerFolder}/Container_{spot.Model}.prefab");
@@ -314,12 +364,23 @@ namespace Dustline.EditorTools
                     continue;
                 }
 
+                Transform parent = group.transform;
+                if (spot.Variant != null && !holders.TryGetValue(spot.Variant, out parent))
+                {
+                    var holder = new GameObject("Variant " + spot.Variant);
+                    holder.transform.SetParent(group.transform, false);
+                    holder.AddComponent<RaidVariantMark>().Variant = spot.Variant;
+                    holders[spot.Variant] = parent = holder.transform;
+                }
+
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-                instance.transform.SetParent(group.transform, false);
+                instance.transform.SetParent(parent, false);
                 instance.transform.position = new Vector3(spot.X, MapFloor.Top, spot.Z);
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
                 BuildingFloors.Seat(instance, MapFloor.Top);
-                SetLootTier(instance, SuburbsLayout.LootTier(spot.Zone));
+                SetLootTier(instance, RaidVariety.BonusTier(spot.Model, SuburbsLayout.LootTier(spot.Zone)));
+                // 5 to 20 parts folded into a body and a lid
+                ContainerMerge.Fold(instance, SuburbsMeshMerge.Store);
             }
         }
 
@@ -359,8 +420,18 @@ namespace Dustline.EditorTools
             foreach (Transform child in group.transform.Cast<Transform>().ToArray())
                 Object.DestroyImmediate(child.gameObject);
 
+            var holders = new System.Collections.Generic.Dictionary<string, Transform>();
             foreach (SuburbsLayout.Squad squad in SuburbsLayout.Squads)
             {
+                Transform parent = group.transform;
+                if (squad.Variant != null && !holders.TryGetValue(squad.Variant, out parent))
+                {
+                    var holder = new GameObject("Variant " + squad.Variant);
+                    holder.transform.SetParent(group.transform, false);
+                    holder.AddComponent<RaidVariantMark>().Variant = squad.Variant;
+                    holders[squad.Variant] = parent = holder.transform;
+                }
+
                 int total = squad.Members.Sum(m => m.Count);
                 int index = 0;
                 var squadMembers = new System.Collections.Generic.List<Enemies.RangedEnemy>();
@@ -370,7 +441,7 @@ namespace Dustline.EditorTools
                     for (int i = 0; i < member.Count; i++, index++)
                     {
                         var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-                        instance.transform.SetParent(group.transform, false);
+                        instance.transform.SetParent(parent, false);
                         instance.name = $"{squad.Id}_{member.Prefab}_{index}";
                         // spread along x, centered on the post; the bosses are scaled up and stand taller
                         // (see CombatContentBuilder.SetUpRaid and Captain)
@@ -386,7 +457,7 @@ namespace Dustline.EditorTools
 
                 // the squad's brain: routine, round and alarms (EnemyMind, SquadBrain)
                 var brain = new GameObject("Squad " + squad.Id);
-                brain.transform.SetParent(group.transform, false);
+                brain.transform.SetParent(parent, false);
                 brain.transform.position = squad.Position;
                 brain.AddComponent<Enemies.SquadBrain>().Setup(squad.Routine, squad.Waypoints, squadMembers.ToArray());
             }

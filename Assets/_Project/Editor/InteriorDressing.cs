@@ -12,7 +12,7 @@ namespace Dustline.EditorTools
         const float ContainerRoom = 1.7f;
         const float TallestInside = 2.6f;
 
-        public static List<PropSpot> Plan(GameObject building, Vector3 center, float yaw, Vector2 size, string theme, IEnumerable<Vector3> containers, string seedKey)
+        public static List<PropSpot> Plan(GameObject building, Vector3 center, float yaw, Vector2 size, string theme, IEnumerable<Vector3> containers, string seedKey, bool valeriaKit = true)
         {
             Quaternion toLocal = Quaternion.Euler(0f, -yaw, 0f);
             float hx = size.x * 0.5f - 0.3f, hz = size.y * 0.5f - 0.3f;
@@ -40,6 +40,9 @@ namespace Dustline.EditorTools
 
             int count = InteriorPlanner.CountFor(size);
             List<InteriorPlanner.Piece> wanted = InteriorPlanner.Pieces(theme, count + 2, name => ValeriaKit.Info(name).Size);
+            // the Suburbs builder only knows the Suburbs kit (no hay there)
+            if (!valeriaKit)
+                wanted.RemoveAll(p => !SuburbsKit.Props.ContainsKey(p.Name));
             var random = new System.Random(StableHash(seedKey));
             var spots = new List<PropSpot>();
             Quaternion turn = Quaternion.Euler(0f, yaw, 0f);

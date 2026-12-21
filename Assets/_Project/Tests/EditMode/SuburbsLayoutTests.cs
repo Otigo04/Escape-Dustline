@@ -121,7 +121,9 @@ namespace Dustline.Tests
         [Test]
         public void Squads_FollowTheGdd_WithOneBossBehindTheGate()
         {
-            Assert.That(SuburbsLayout.Squads.Length, Is.InRange(6, 8));
+            // Build 5 (Orhan: "more enemies"): twelve in every raid, a few camps only in some
+            Assert.That(SuburbsLayout.Squads.Count(s => s.Variant == null), Is.InRange(10, 14));
+            Assert.That(SuburbsLayout.Squads.Count(s => s.Variant != null), Is.InRange(2, 5));
             Squad[] bosses = SuburbsLayout.Squads.Where(s => s.Boss).ToArray();
             Assert.AreEqual(1, bosses.Length);
             Assert.AreEqual(SuburbsZone.SunsetHeights, bosses[0].Zone);
