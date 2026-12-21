@@ -43,7 +43,7 @@
 .badge-tracked { background-color: rgb(120, 200, 255); }
 
 /* ----- the picked quest ----- */
-.quest-side { width: 780px; align-items: stretch; }
+.trade.quests > .quest-side { width: 760px; align-items: stretch; padding-top: 56px; }
 .quest-name { flex-shrink: 0; }
 .quest-meta { -unity-text-align: middle-center; flex-shrink: 0; margin-bottom: 6px; }
 .quest-detail { flex-grow: 1; flex-shrink: 1; min-height: 0; }
