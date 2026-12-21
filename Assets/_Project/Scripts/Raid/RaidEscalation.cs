@@ -143,6 +143,9 @@ namespace Dustline.Raid
 
         static void Say(string text) => Banner?.Invoke(text);
 
+        // The same banner for the events of a map.
+        public static void Announce(string text) => Say(text);
+
         int SpawnWave(RaidManager manager, int count, bool overtime)
         {
             if (manager.Player == null || !TryPickSpot(manager.Player.transform.position, out Vector3 at))
@@ -160,7 +163,7 @@ namespace Dustline.Raid
                 if (NavMesh.SamplePosition(point, out NavMeshHit hit, 3f, NavMesh.AllAreas))
                     point = hit.position;
 
-                (string prefab, EnemyTier tier) = PickReinforcement(difficulty, random);
+                (string prefab, EnemyTier tier) = PickReinforcement(map.Id, difficulty, random);
                 RangedEnemy enemy = EnemyRoster.Spawn(prefab, tier, point, look);
                 if (enemy == null)
                 {
@@ -196,11 +199,14 @@ namespace Dustline.Raid
             Mathf.Clamp01(map.ReinforcementDifficulty + EnemyTiers.Escalation(minutes) + (overtime ? 0.2f : 0f));
 
         // A type and tier from the roster. Never a scavenger: the prefab has no look of its own (it would be a capsule).
-        public static (string prefab, EnemyTier tier) PickReinforcement(float difficulty, System.Random random)
+        public static (string prefab, EnemyTier tier) PickReinforcement(float difficulty, System.Random random) => PickReinforcement(null, difficulty, random);
+
+        // The same with the mix of this map (EnemyRoster.Pick).
+        public static (string prefab, EnemyTier tier) PickReinforcement(string mapId, float difficulty, System.Random random)
         {
             for (int i = 0; i < 6; i++)
             {
-                var pick = EnemyRoster.Pick(difficulty, random);
+                var pick = EnemyRoster.Pick(mapId, difficulty, random);
                 if (pick.prefab != EnemyRoster.Scavenger)
                     return pick;
             }

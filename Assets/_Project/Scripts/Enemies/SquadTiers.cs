@@ -21,6 +21,8 @@ namespace Dustline.Enemies
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            if (RaidMaps.ForScene(scene.name)?.Id == EnemyRoster.IndustrialMap)
+                AssignIndustrial(scene);
             if (scene.name != SuburbsScene)
                 return;
 
@@ -34,7 +36,20 @@ namespace Dustline.Enemies
                 }
         }
 
-        // How hard a squad's spot is (0 to 1): by its zone in Suburbs and Valeria, 0.3 anywhere else.
+        // Industrial Zone: by the zone of each squad (IndustrialLayout), as in the Suburbs.
+        static void AssignIndustrial(Scene scene)
+        {
+            var random = new System.Random(System.Environment.TickCount);
+            foreach (GameObject root in scene.GetRootGameObjects())
+                foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
+                {
+                    IndustrialLayout.Squad squad = IndustrialLayout.FindSquad(brain.name);
+                    if (squad != null)
+                        AssignSquad(brain, IndustrialLayout.Difficulty(squad.Zone), squad.Boss, random);
+                }
+        }
+
+        // How hard a squad's spot is (0 to 1): by its zone on the raid maps, 0.3 anywhere else.
         public static float DifficultyOf(SquadBrain brain, out bool bossSquad)
         {
             bossSquad = false;
@@ -46,6 +61,15 @@ namespace Dustline.Enemies
                 {
                     bossSquad = squad.Boss;
                     return ZoneDifficulty(squad.Zone);
+                }
+            }
+            else if (RaidMaps.ForScene(scene)?.Id == EnemyRoster.IndustrialMap)
+            {
+                IndustrialLayout.Squad squad = IndustrialLayout.FindSquad(brain.name);
+                if (squad != null)
+                {
+                    bossSquad = squad.Boss;
+                    return IndustrialLayout.Difficulty(squad.Zone);
                 }
             }
             else if (RaidMaps.ForScene(scene)?.Id == "valeria")

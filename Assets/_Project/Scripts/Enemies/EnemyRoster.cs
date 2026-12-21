@@ -20,10 +20,32 @@ namespace Dustline.Enemies
         public const string Warlord = "Enemy_Warlord";
         public const string Captain = "Enemy_Captain";
 
+        // Tungelheim Industrial Zone (Industrial/, built by Dustline > Build Industrial Enemies)
+        public const string Riveter = "Enemy_Riveter";
+        public const string Welder = "Enemy_Welder";
+        public const string Loader = "Enemy_Loader";
+        public const string Ripper = "Enemy_Ripper";
+        public const string Electrician = "Enemy_Electrician";
+        public const string Gasser = "Enemy_Gasser";
+        public const string Engineer = "Enemy_Engineer";
+        public const string Overseer = "Enemy_Overseer";
+        public const string Slagger = "Enemy_Slagger";
+        public const string Drone = "Enemy_Drone";
+        public const string Foreman = "Enemy_Foreman";
+        public const string Dynamo = "Enemy_Dynamo";
+        public const string Compactor = "Enemy_Compactor";
+
+        // the map (RaidMaps id) that uses them
+        public const string IndustrialMap = "industrial";
+
         public const string PrefabFolder = "Assets/_Project/Prefabs/Enemies";
 
         public static readonly string[] Regular = { Scavenger, Raider, Rifleman, Shotgunner, Tank, Bomber, Stormer, Marksman };
         public static readonly string[] Bosses = { Warlord, Captain };
+        public static readonly string[] Industrial = { Riveter, Welder, Loader, Ripper, Electrician, Gasser, Engineer, Overseer, Slagger, Drone };
+        public static readonly string[] IndustrialBosses = { Foreman, Dynamo, Compactor };
+        // who comes in the Industrial Zone when nobody is hand-picked: its own types and two old hands
+        static readonly string[] industrialMix = { Riveter, Raider, Ripper, Welder, Loader, Electrician, Gasser, Slagger, Engineer, Overseer, Drone, Rifleman };
 
         // How often a type comes at a difficulty; 0 = not yet. Scavengers thin out, tanks only from the middle on.
         public static float Weight(string prefab, float difficulty)
@@ -41,6 +63,52 @@ namespace Dustline.Enemies
                 case Tank: return d >= 0.5f ? Mathf.Lerp(0.5f, 1.5f, d) : 0f;
                 default: return 0f;
             }
+        }
+
+        // The same for the Industrial Zone.
+        public static float IndustrialWeight(string prefab, float difficulty)
+        {
+            float d = Mathf.Clamp01(difficulty);
+            switch (prefab)
+            {
+                case Riveter: return 4f;
+                case Raider:
+                case Ripper: return 2f;
+                case Welder:
+                case Loader:
+                case Electrician:
+                case Gasser:
+                case Slagger: return d >= 0.5f ? 1.5f : 0f;
+                case Engineer:
+                case Overseer: return d >= 0.6f ? 1f : 0f;
+                case Drone: return 1.5f;
+                case Rifleman: return 1f;
+                default: return 0f;
+            }
+        }
+
+        // One enemy for a spawn on this map (RaidMaps id): the Industrial Zone has its own mix, every other map the old one.
+        public static (string prefab, EnemyTier tier) Pick(string mapId, float difficulty, System.Random random)
+        {
+            if (mapId != IndustrialMap)
+                return Pick(difficulty, random);
+
+            float total = 0f;
+            foreach (string prefab in industrialMix)
+                total += IndustrialWeight(prefab, difficulty);
+            double roll = random.NextDouble() * total;
+            string chosen = Riveter;
+            foreach (string prefab in industrialMix)
+            {
+                roll -= IndustrialWeight(prefab, difficulty);
+                if (roll < 0)
+                {
+                    chosen = prefab;
+                    break;
+                }
+            }
+
+            return (chosen, EnemyTiers.Roll(difficulty, random));
         }
 
         // One enemy for a spawn: its prefab name and tier.

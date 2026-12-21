@@ -76,10 +76,10 @@ namespace Dustline.Raid
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
                     for (int i = 0; i < ExtraPerSquad; i++)
-                        AddMember(brain, content, random);
+                        AddMember(brain, content, map.Id, random);
         }
 
-        static void AddMember(SquadBrain brain, EnemyContent content, System.Random random)
+        static void AddMember(SquadBrain brain, EnemyContent content, string mapId, System.Random random)
         {
             RangedEnemy anchor = null;
             foreach (RangedEnemy member in brain.Members)
@@ -93,9 +93,9 @@ namespace Dustline.Raid
 
             float difficulty = SquadTiers.DifficultyOf(brain, out bool bossSquad) + TierBonus;
             // scavengers carry their look in the scene, not in the prefab: a spawned one would be a bare capsule
-            var pick = EnemyRoster.Pick(difficulty, random);
+            var pick = EnemyRoster.Pick(mapId, difficulty, random);
             for (int tries = 0; tries < 6 && pick.prefab == EnemyRoster.Scavenger; tries++)
-                pick = EnemyRoster.Pick(difficulty, random);
+                pick = EnemyRoster.Pick(mapId, difficulty, random);
             GameObject prefab = pick.prefab == EnemyRoster.Scavenger ? null : content.Prefab(pick.prefab);
             if (prefab == null)
                 return;
