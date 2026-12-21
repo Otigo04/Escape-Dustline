@@ -5,6 +5,20 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## Stand 21.12., Mac: Grafik-Einstellung, billigere Effekt-Lichter (Orhan: „ruckelt beim Schießen“)
+
+- **Ursache:** Jeder Schuss, Treffer und Tod machte ein echtes Punktlicht (Pool 6, Mündung 11 x Stärke über 7,5 m), dazu je Gegner-Telegraph ein neues Licht. Nachtkampf im Editor: bis 9 Punktlichter gleichzeitig (5 davon Effekte), auf jedes Pixel in Reichweite gerechnet, dazu volle Auflösung mit 4x MSAA auf dem Mobile-Asset.
+- **Einstellung Graphics** (Settings, `GameSettings.graphics`: -1 Auto, 0 Low, 1 Medium, 2 High; fehlt = Auto, altes Low/High bleibt). Auto: Handy < 3,8 GB oder < 6 Kerne Low, bis ~11 GB Medium (POCO X3), darüber High; PC High. Tabelle `GraphicsLevels.For`:
+  - Low: Auflösung 0,7, kein MSAA, kein HDR, Schatten 20 m/1024, 2 Lichter je Objekt, **keine Effekt-Lichter**, 40 % Funken/Rauch, keine Hülsen/Splitter.
+  - Medium: 0,85, 2x MSAA, Schatten 24 m/1024, 4 Lichter, **1 Effekt-Licht** nur für eigene Schüsse, Tode, Explosionen; 70 % Partikel.
+  - High: 1,0, 4x MSAA, 24 m/2048, **max. 2 Effekt-Lichter** + 1 Telegraph-Licht, alle Partikel.
+  - Angewandt auf eine Laufzeit-Kopie des aktiven URP-Assets (`GraphicsApplier`), beim Start und bei jeder Änderung, Camp und Raid. Projekt-Assets bleiben unberührt, beim Ende des Play Mode kommt das Original zurück. Qualitätsstufe wird nicht mehr umgeschaltet (vorher lud „High“ am Handy das PC-Asset!). Frame-Rate bleibt eigene Zeile (30/60), Kamerawackeln/Hit-Stop unverändert.
+- **Effekt-Lichter immer billiger:** 2 Lichter im Pool, `EffectLightCap` (größeres Ereignis übernimmt das kleinste), Mündung 6 x Stärke über 5 m, 0,06 s, keine Schatten. Telegraph nutzt ein festes Licht statt jedes Mal ein neues.
+- **Vulkan-Fehler** `unity_ParticleInstanceData`: Hülsen und Splitter (Mesh-Partikel in `FxHost`) hatten GPU-Instancing → aus. Waren die einzigen Mesh-Partikel. Am Handy nicht geprüft.
+- **Rosa Rechteck in Suburbs:** war das Tankstellen-Schild aus `SuburbsAmbience` (unlit, Farbe 1/0,32/0,55). Schilder (Tankstelle, Pub) sind jetzt beleuchtete Farbe, nur dünne Neonröhren flackern nachts. Valeria nachts durchgesehen: keine unlit Deko (nur Weste-Lampe, Extraktionsring, Laternen).
+- **Messung** (Editor, Mobile-Asset, Suburbs 23 Uhr, 6 Raider + God Mode, Spieler feuert dauernd; je 10–12 Proben): Draw Calls 117–127 vorher, 118–130 nachher (Lichter kosten in Forward keine Draw Calls, sondern Pixel); SetPass 35–51 / 38–49. Punktlichter gleichzeitig max. 9 (Effekte 5) → High 7 (Effekte 3 inkl. Telegraph), Medium 4 (0–1), Low 4 (0). Testsalve 4 Schüsse + 4 Treffer + Explosion: 9 → 3 / 1 / 0 Effektlichter. Pixel: Medium 72 %, Low 49 % von High. FPS im Editor nicht aussagekräftig.
+- EditMode 721/721 grün (neu `GraphicsQualityTests`, 12). **Offen:** am POCO X3 FPS mit Auto/Medium und Low messen; `NightFill` ist ein zweites Richtungslicht und belegt nachts bei jedem Objekt einen der Zusatzlicht-Plätze (evtl. ins Ambient verlegen).
+
 ## Stand 21.12., Mac: Camp-HUD nach dem Handytest (Ausrüstung oben, Mara antippen, Hinweise treffen)
 
 - **Ausrüstung („schwarzer Rahmen muss weg“):** Waffe, Munition, Granaten, Heilung sitzen jetzt klein rechts neben der Profilkarte in der oberen Zeile (`.top-left` in `HubScreen.BuildHud`), ohne Kasten, Zahlen mit Schatten, 0 in Rot. Weiter ein Knopf (öffnet das Packen-Fenster), Padding = Touch-Fläche (~104 px hoch). Kein Konflikt mit Ziel-Pille, Währung, runden Knöpfen (2400x1080 und 2340x1080 angesehen).
