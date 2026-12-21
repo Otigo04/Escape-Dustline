@@ -73,6 +73,15 @@ Die Renders liegen in `docs/devlog/props-muster/`, jeweils aus Spielkamera-Sicht
 - **Leben:** Tiere auch in Valeria (Krähen, Hund, Hühner), mehr Rauch, Vogelschwärme, Blätter und Staub im Wind. Die Laufzeit-Komponenten `ValeriaLife`/`SuburbsLife`/`SuburbsAmbience` werden erweitert.
 - `DestructibleScatter` bleibt. Wo zu wenig Platz ist, setzt es weniger Teile; das ist so gewollt.
 
+## Glaubwürdigkeit (Orhan, 21.12., nach den Grundriss-Entwürfen)
+
+Die Entwürfe gefallen, beim Bauen darf aber nichts unrealistisch wirken.
+
+- **Straßen und Wege enden nie einfach.** Jedes Ende führt sichtbar irgendwohin: an den Kartenrand (Straße läuft in den Wald oder hinter eine Kurve weiter), in eine Kreuzung oder Einmündung, in eine Einfahrt, ein Hoftor oder auf einen Platz, oder in eine Wendestelle oder Sackgasse mit Schild und Schranke. Feldwege laufen in ein Feld oder Gatter aus. Übergänge zwischen Straße, Weg, Platz und Hof sind ausgeformt (Rundung, Kante, Schotterkeil), keine stumpfen Rechteckenden.
+- **Alles muss einen Grund haben:** Zäune schließen an Häuser oder Mauern an, Tore sitzen an Wegen, Einfahrten führen zu Garage oder Hof, Strommasten folgen der Straße und enden an einem Haus.
+- **Boden detaillierter:** Grasflächen nicht einfarbig. Farbvariation, Trampelpfade, Erde um Höfe und Tore, Kies an Einfahrten, Reifenspuren, Pfützen, Laub unter Bäumen, Risse und Flicken im Asphalt, Randstreifen mit hohem Gras. Alles low poly mit flachen Farben, über Vertex-Farbe oder flache Decal-Meshes, die in die Chunks gemergt werden.
+- **Low poly, aber schön.** Maßstab sind die freigegebenen Musterstücke.
+
 ## Rahmen, der eingehalten wird
 
 - **Draw Calls:** pro Messpunkt nicht höher als heute (Handy-Asset, Messpunkte aus `docs/next-session.md`). Ziel bleibt unter 200. Kleine Props werden über `SuburbsChunkMerger`/Valeria-Chunks in 16-m-Chunks gemergt. Props über 2,3 m sind einzelne Renderer, deshalb sparsam damit umgehen.
