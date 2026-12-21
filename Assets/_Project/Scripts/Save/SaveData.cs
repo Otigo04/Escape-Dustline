@@ -102,6 +102,9 @@ namespace Dustline.Save
         // middle of a raid, which counts as a death (GameState.ResolveAbandonedRaid). Older files: false.
         public bool raidInProgress;
 
+        // The camp mailbox (Dustline.Mail). Older files lack it: empty, the built-in letters arrive once.
+        public Mail.SavedMail mail = new Mail.SavedMail();
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

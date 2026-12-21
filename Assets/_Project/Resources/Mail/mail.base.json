@@ -1,0 +1,24 @@
+{
+ "mails": [
+  {
+   "id": "MAIL-WELCOME",
+   "from": "Mara",
+   "subject": "Welcome to the camp",
+   "body": "You made it through the dust. Most don't.\n\nThis box is where the camp leaves you word: news from the traders, letters from me, and now and then something to help you along. Take this to start.\n\nCome find me by the fire when you are ready.",
+   "attachments": [
+    { "kind": "COINS", "id": "", "count": 200 },
+    { "kind": "CRYSTALS", "id": "", "count": 10 }
+   ]
+  },
+  {
+   "id": "MAIL-PLAYTEST-1",
+   "from": "Dustline Team",
+   "subject": "Thanks for playtesting",
+   "body": "You are one of the first people to walk the Dustline. Every raid you play and every bug you find makes the game better.\n\nA small thank-you is attached.",
+   "announcement": true,
+   "attachments": [
+    { "kind": "CRYSTALS", "id": "", "count": 50 }
+   ]
+  }
+ ]
+}

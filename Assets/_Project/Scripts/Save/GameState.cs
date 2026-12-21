@@ -90,6 +90,9 @@ namespace Dustline.Save
         // Trader questlines and the main story (Dustline.Quests.QuestBook works on this block).
         public Quests.SavedQuests QuestsSave { get; private set; } = new Quests.SavedQuests();
 
+        // The camp mailbox (Dustline.Mail.Mailbox works on this block).
+        public Mail.SavedMail MailSave { get; private set; } = new Mail.SavedMail();
+
         // A raid has started and not ended yet (saved once at the start of a raid, see RaidManager).
         public bool RaidInProgress { get; private set; }
         // Set by ResolveAbandonedRaid for the camp to tell the player once (not saved).
@@ -436,6 +439,7 @@ namespace Dustline.Save
             data.clockSeenUtc = Clock.LastSeenUtc;
             data.orders = OrdersSave;
             data.quests = QuestsSave;
+            data.mail = MailSave;
             data.raidInProgress = RaidInProgress;
             foreach (Crafting.CraftJob job in craftJobs)
                 data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
@@ -488,6 +492,8 @@ namespace Dustline.Save
                 data.quests.Heal();
                 state.QuestsSave = data.quests;
             }
+            if (data.mail != null)
+                state.MailSave = data.mail;
             state.RaidInProgress = data.raidInProgress;
 
             // the storage grid keeps the places of its items
