@@ -5,6 +5,15 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## Stand 21.12., Mac: Teil B3 pausiert
+
+Plan `docs/superpowers/plans/2026-12-21-layout-verdichten.md`, Task B3. Commits `4fe1e68` (Export), `f93809b` (wip Code und Tests). Nicht gepusht.
+
+- **Fertig:** Häuser aus `kit2/houses.py` (10 Arten x 4 Paletten) und Landmarken aus `kit2/buildings.py` exportiert (`make_suburbs_kit.py` hat jetzt den kit2-Haken und `KIT_EXPORT`; der Haken läuft nur, wenn das Skript direkt läuft). Unity: `HouseType` mit den neuen Arten, `SizeOf`, `DoorsOf`/`MainDoorOf` (`HouseDoor`), `HasUpperFloor`, `Plot(id, zone, house, palette, x, z, DoorSide, SuburbsLayout.Lot(xMin, xMax, zMin, zMax))`, `Plot.Doors`, Valeria `Structure.HouseAt(.., yaw)`/`Doors`/`DoorXs`. `Road.WithSidewalk(w)`/`WithVerge(w)`, `OuterHalfWidth`, `Blocks(p, r, streetEdge)`, `CapStart`/`CapEnd(EndCap.TurningCircle|Barrier|Gate|FieldGate)`. `RoadEnds` (OpenEnds, Cap-Teile, OnSidewalk), `RoadMesh` (runde Enden, Wendeplatz, Gehweg 0,12 m mit Bordstein und Collider). Dressing: Gehweg nur für Lampen/Masten/Tonnen/Briefkästen am Außenrand (`SuburbsKit.IsStreetEdge`), Cap-Teile werden gesetzt. Innenraum hält eine Gasse je Tür frei.
+- **Tests:** EditMode 793/794. Neu: `LayoutModelTests` (16, grün) und `Roads_NeverEndInTheOpen` für beide Maps. **Rot:** `ValeriaLayoutTests.Roads_NeverEndInTheOpen` (`farm_lane` Ende (46,-32), `post_track` Ende (52,14), `village_path` Ende (-50,30) brauchen ein EndCap). Suburbs ist grün.
+- **Abweichung:** Ein Ende an einem Ausgang zählt auch (der Suburbs-Feldweg endet am Bus Hall).
+- **Offen für B3:** 1) In `ValeriaLayout.Roads` `.CapEnd(EndCap.FieldGate)` an `farm_lane` und `village_path`, `.CapEnd(EndCap.Barrier)` an `post_track`. 2) Beide Maps über die Builder neu bauen (Valeria-Dressing hat dann 3 neue Teile, Straßenenden sind jetzt rund). 3) Ganze Suite (Soll 794 grün). 4) Screenshots von Gehweg und Straßenende nach `docs/devlog/layout-b/`. Gehwege und Wendeplätze kommen erst mit B4/B5 in die Daten, darum braucht der Screenshot dafür eine Teststraße oder wartet auf B4.
+
 ## Stand 21.12., Mac: Prop-Kit 2 exportiert (Task 6)
 
 - Alle kit2-Familien exportiert (`make_suburbs_props/life`, `make_valeria_kit`, Export ohne Fenster mit `__file__` gesetzt: `--python-expr "__file__='<abs>'; exec(compile(open(__file__).read(), __file__, 'exec'))"`, sonst greift `ADD_TO` nicht), Valeria und Suburbs neu gebaut, EditMode 776/776.
