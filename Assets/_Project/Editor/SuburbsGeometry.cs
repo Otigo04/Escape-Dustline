@@ -36,7 +36,8 @@ namespace Dustline.EditorTools
             // the square, the parking lots and the schoolyard lie on top of the roads: a road that ends on them ends
             // under their clean edge instead of with a slanted cut
             foreach (SuburbsLayout.Patch patch in SuburbsLayout.Patches)
-                Quad(level, "Ground " + patch.Id, patch.Area, 0.02f, PatchMaterial(patch.Kind));
+                // grass and fields lie under the ways that cross them (park, allotments)
+                Quad(level, "Ground " + patch.Id, patch.Area, patch.Kind == PatchKind.Garden || patch.Kind == PatchKind.Field ? 0.01f : 0.02f, PatchMaterial(patch.Kind));
 
             BuildRoads(level, SuburbsLayout.Roads, SuburbsLayout.Patches, SuburbsLayout.Half, groundStore,
                 Material("Ground_Curb", new Color(0.62f, 0.6f, 0.55f)), Material("Ground_Asphalt", new Color(0.29f, 0.29f, 0.3f)),

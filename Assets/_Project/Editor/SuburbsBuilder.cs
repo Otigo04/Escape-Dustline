@@ -215,11 +215,14 @@ namespace Dustline.EditorTools
             ambience.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // hand-placed things on a raised sidewalk stand on its top (the dressing's own pieces know, SuburbsDressing.TryAdd)
+        static Vector3 OnGround(Vector3 p) => new Vector3(p.x, SuburbsLayout.GroundHeight(p), p.z);
+
         static Transform PlaceDressing(Transform level)
         {
             var root = new GameObject(DressingRoot).transform;
             root.SetParent(level, false);
-            var fixedProps = SuburbsLayout.Props.Where(p => p.Variant == null).Select(p => new PropSpot(p.Piece, p.Position, p.Yaw));
+            var fixedProps = SuburbsLayout.Props.Where(p => p.Variant == null).Select(p => new PropSpot(p.Piece, OnGround(p.Position), p.Yaw));
             foreach (PropSpot spot in SuburbsDressing.Generate().Concat(SuburbsDressing.OnRoads()).Concat(fixedProps).Concat(interior))
             {
                 GameObject placed = SuburbsKitPlacer.PlaceProp(spot.Piece, spot.Position, spot.Yaw, root);
@@ -244,7 +247,7 @@ namespace Dustline.EditorTools
                 holder.AddComponent<RaidVariantMark>().Variant = group.Key;
                 foreach (SuburbsLayout.Prop p in group)
                 {
-                    GameObject placed = SuburbsKitPlacer.PlaceProp(p.Piece, p.Position, p.Yaw, holder.transform);
+                    GameObject placed = SuburbsKitPlacer.PlaceProp(p.Piece, OnGround(p.Position), p.Yaw, holder.transform);
                     if (placed != null && PrefabUtility.IsPartOfPrefabInstance(placed))
                         PrefabUtility.UnpackPrefabInstance(placed, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 }
@@ -264,7 +267,7 @@ namespace Dustline.EditorTools
             {
                 var body = new GameObject("Body " + n++);
                 body.transform.SetParent(root, false);
-                body.transform.SetPositionAndRotation(new Vector3(x, 0f, z), Quaternion.Euler(0f, yaw, 0f));
+                body.transform.SetPositionAndRotation(OnGround(new Vector3(x, 0f, z)), Quaternion.Euler(0f, yaw, 0f));
                 void Part(PrimitiveType type, Vector3 at, Vector3 size, Vector3 euler, Material material)
                 {
                     GameObject go = GameObject.CreatePrimitive(type);
@@ -376,9 +379,11 @@ namespace Dustline.EditorTools
 
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
                 instance.transform.SetParent(parent, false);
-                instance.transform.position = new Vector3(spot.X, MapFloor.Top, spot.Z);
+                // a container on a sidewalk stands on its top
+                float ground = Mathf.Max(MapFloor.Top, SuburbsLayout.GroundHeight(spot.Position));
+                instance.transform.position = new Vector3(spot.X, ground, spot.Z);
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
-                BuildingFloors.Seat(instance, MapFloor.Top);
+                BuildingFloors.Seat(instance, ground);
                 SetLootTier(instance, RaidVariety.BonusTier(spot.Model, SuburbsLayout.LootTier(spot.Zone)));
                 // 5 to 20 parts folded into a body and a lid
                 ContainerMerge.Fold(instance, SuburbsMeshMerge.Store);

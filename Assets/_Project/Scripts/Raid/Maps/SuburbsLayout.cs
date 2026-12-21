@@ -27,14 +27,16 @@ namespace Dustline.Raid
 
     // Everything fixed about Tungelheim Suburbs, as plain data. Meters, centered on (0, 0), x and z from -Half to +Half.
     // The camera looks from -x/-z and the player starts in that corner. Rect.x is world x, Rect.y is world z.
-    // A village: houses stand on plots, turned towards a point on their street, the landmarks sit around a square in
-    // the middle. A fence runs along z = FenceZ with one gate: the boss compound and the rail crossing lie behind it.
+    // A small town on a simple street grid (layout B, docs/superpowers/specs/2026-12-21-layout-suburbs-entwurf.md): rows of
+    // houses on their lots with the door to the street, shops around the square in the middle. The camera looks from the
+    // south-west, so two-storey fronts stand on the north and east side of a street. A fence runs along z = FenceZ with one
+    // gate: the boss compound and the rail crossing lie behind it.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class SuburbsLayout
     {
         public const float Half = 80f;
         public const float GateWidth = 8f;
-        public const float FenceZ = 55f;
+        public const float FenceZ = 44f;
         public static readonly Vector3 PlayerStart = new Vector3(-72f, 0f, -72f);
 
         public const string Scavenger = "Enemy_Ranged";
@@ -491,92 +493,151 @@ namespace Dustline.Raid
         // True if the point lies on a raised sidewalk of a Suburbs street (things there stand SidewalkTop higher)
         public static bool OnSidewalk(Vector2 p) => RoadEnds.OnSidewalk(Roads, Patches, p);
 
+        // How high the ground lies at p for things placed on it: SidewalkTop on a raised sidewalk, else 0.
+        public static float GroundHeight(Vector3 p) => OnSidewalk(new Vector2(p.x, p.z)) ? Road.SidewalkTop : 0f;
+
         const SuburbsZone Allee = SuburbsZone.LindenAllee;
 
-        static Building Villa(string id, float x, float z) =>
-            new Building(id, BuildingKind.Villa, SuburbsZone.SunsetHeights, x, z, 9f, 8f, true, DoorSide.South);
+        static Building Villa(string id, float x, float z, DoorSide door) =>
+            new Building(id, BuildingKind.Villa, SuburbsZone.SunsetHeights, x, z, 9f, 8f, true, door);
 
         public static readonly Building[] Buildings =
         {
-            // zone 1: the way in
-            new Building("gas_station", BuildingKind.GasStation, SuburbsZone.Entrance, -60f, -70f, 14f, 10f, true, DoorSide.North),
-            new Building("bus_shelter", BuildingKind.BusShelter, SuburbsZone.Entrance, -70f, -54f, 6f, 3f, false, DoorSide.North),
-            new Building("barn", BuildingKind.Barn, SuburbsZone.Entrance, -14f, -74f, 12f, 8f, true, DoorSide.North),
+            // zone 1: the way in, the farm south of the Landstrasse, the bus stop at the exit
+            new Building("gas_station", BuildingKind.GasStation, SuburbsZone.Entrance, -60f, -68.25f, 14f, 10f, true, DoorSide.North),
+            new Building("bus_shelter", BuildingKind.BusShelter, SuburbsZone.Entrance, -76f, -62.5f, 6f, 3f, false, DoorSide.North),
+            new Building("barn", BuildingKind.Barn, SuburbsZone.Entrance, -14f, -72f, 12f, 8f, true, DoorSide.North),
+            new Building("farm_shed", BuildingKind.Barn, SuburbsZone.Entrance, 4f, -72f, 12f, 8f, true, DoorSide.North),
+            new Building("bus_stop", BuildingKind.BusShelter, SuburbsZone.Entrance, 36.5f, -74f, 3f, 6f, false, DoorSide.East),
 
             // zone 2: the old village around the square
             new Building("church", BuildingKind.Church, Allee, -22f, -8f, 10f, 14f, true, DoorSide.East),
-            new Building("pub", BuildingKind.Pub, Allee, 20f, -26f, 10f, 8f, true, DoorSide.North),
-            new Building("bakery", BuildingKind.Bakery, Allee, -6f, 8f, 8f, 7f, true, DoorSide.South),
+            new Building("pub", BuildingKind.Pub, Allee, 12.5f, -25f, 10f, 8f, true, DoorSide.North),
+            new Building("bakery", BuildingKind.Bakery, Allee, 2.5f, 4.5f, 8f, 7f, true, DoorSide.South),
 
-            // zone 3: park
-            new Building("pavilion", BuildingKind.Pavilion, SuburbsZone.Park, -40f, 26f, 6f, 6f, false, DoorSide.South),
-            // a landmark to find your way by, seen from far
-            new Building("water_tower", BuildingKind.WaterTower, SuburbsZone.Park, -74f, 48f, 6f, 6f, false, DoorSide.South),
+            // zone 3: park; the water tower is a landmark to find your way by, seen from far
+            new Building("pavilion", BuildingKind.Pavilion, SuburbsZone.Park, -62f, 22f, 6f, 6f, false, DoorSide.South),
+            new Building("water_tower", BuildingKind.WaterTower, SuburbsZone.Park, -73f, 37f, 6f, 6f, false, DoorSide.South),
 
             // zone 4: supermarket, parking lot to the south
-            new Building("supermarket", BuildingKind.Supermarket, SuburbsZone.Supermarket, 27f, 32f, 28f, 14f, true, DoorSide.South),
+            new Building("supermarket", BuildingKind.Supermarket, SuburbsZone.Supermarket, 31f, 32f, 28f, 14f, true, DoorSide.South),
 
             // zone 5: school and gym around the yard
-            new Building("school_main", BuildingKind.School, SuburbsZone.School, 64f, 26f, 22f, 9f, true, DoorSide.South),
-            new Building("school_gym", BuildingKind.Gym, SuburbsZone.School, 71f, 8f, 9f, 14f, true, DoorSide.West),
+            new Building("school_main", BuildingKind.School, SuburbsZone.School, 64f, 27.5f, 22f, 9f, true, DoorSide.South),
+            new Building("school_gym", BuildingKind.Gym, SuburbsZone.School, 70.5f, 10.5f, 9f, 14f, true, DoorSide.West),
 
-            // zone 6: Sunset Heights, north of the fence
-            new Building("villa_boss", BuildingKind.VillaLarge, SuburbsZone.SunsetHeights, 24f, 70f, 14f, 10f, true, DoorSide.South),
-            Villa("villa_1", 0f, 70f), Villa("villa_2", 44f, 70f), Villa("villa_w1", -30f, 70f), Villa("villa_w2", -56f, 70f),
-
-            // Build 5: the farm shed by the field path
-            new Building("farm_shed", BuildingKind.Barn, SuburbsZone.Entrance, 28f, -65f, 12f, 8f, true, DoorSide.North),
+            // zone 6: Sunset Heights, north of the fence: five villas north of the street, four and the Captain's south of it
+            Villa("villa_w2", -66f, 72f, DoorSide.South),
+            Villa("villa_n2", -42f, 72f, DoorSide.South),
+            Villa("villa_w1", -18f, 72f, DoorSide.South),
+            Villa("villa_1", 12f, 72f, DoorSide.South),
+            Villa("villa_2", 36f, 72f, DoorSide.South),
+            Villa("villa_s1", -66f, 51f, DoorSide.North),
+            Villa("villa_s2", -36f, 51f, DoorSide.North),
+            Villa("villa_s3", -6f, 51f, DoorSide.North),
+            new Building("villa_boss", BuildingKind.VillaLarge, SuburbsZone.SunsetHeights, 31f, 51f, 14f, 10f, true, DoorSide.North),
+            Villa("villa_s4", 62f, 51f, DoorSide.North),
         };
 
         public static readonly Plot[] Plots =
         {
-            new Plot("h01", SuburbsZone.Entrance, -58f, -40f, HouseType.Single, 0, -47f, -51f),
-            new Plot("h14", SuburbsZone.Entrance, -66f, -20f, HouseType.Single, 1, -56f, -30f),
-            new Plot("h02", Allee, -42f, -26f, HouseType.Double, 1, -27f, -36f),
-            // the door looks north (Build 5): towards the church its garden gate opened onto the church wall
-            new Plot("h03", Allee, -34f, -8f, HouseType.Bungalow, 2, -34f, 8f),
-            new Plot("h04", Allee, -22f, -52f, HouseType.Single, 3, -36f, -44f),
-            new Plot("h05", Allee, -4f, -36f, HouseType.Single, 1, 0f, -20f),
-            new Plot("h06", Allee, 12f, -40f, HouseType.Bungalow, 0, 12f, -20f),
-            new Plot("h07", Allee, 24f, 0f, HouseType.Single, 2, 24f, -14f),
-            new Plot("h08", Allee, 40f, 2f, HouseType.Double, 3, 40f, -14f),
-            new Plot("h09", Allee, 36f, -30f, HouseType.Single, 0, 36f, -15f),
-            new Plot("h10", Allee, 52f, -28f, HouseType.Bungalow, 1, 52f, -12f),
-            new Plot("h11", Allee, 68f, -24f, HouseType.Double, 2, 68f, -10f),
-            new Plot("h12", SuburbsZone.Park, -62f, 40f, HouseType.Single, 3, -50f, 30f),
-            new Plot("h13", SuburbsZone.Park, -44f, 44f, HouseType.Bungalow, 0, -44f, 30f),
-
-            // Build 5 (Orhan: "too much open space"): a house by the field path, one burnt out, two east of the
-            // Allee, a row north of the bakery and one behind the supermarket
-            new Plot("h15", SuburbsZone.Entrance, -4f, -56f, HouseType.Single, 2, -4f, -68f),
-            new Plot("h17", Allee, 70f, -39f, HouseType.Single, 1, 60f, -39f),
-            new Plot("h18", Allee, 38f, -50f, HouseType.Single, 0, 38f, -40f, ruin: true),
-            new Plot("h19", SuburbsZone.Park, -8f, 40f, HouseType.Double, 2, 4f, 40f),
-            new Plot("h20", SuburbsZone.Park, -8f, 24f, HouseType.Bungalow, 1, 6f, 24f),
-            new Plot("h21", SuburbsZone.Supermarket, 48f, 46f, HouseType.Single, 3, 48f, 34f),
+            // landstrasse
+            new Plot("h01", SuburbsZone.Entrance, HouseType.Single, 0, -74.5f, -44.75f, DoorSide.South, Lot(-80f, -65f, -51.25f, -38.75f)),
+            new Plot("h23", SuburbsZone.Entrance, HouseType.DoubleUpper, 3, -57.5f, -44.75f, DoorSide.South, Lot(-65f, -48.5f, -51.25f, -38.75f)),
+            // weiherstrasse
+            new Plot("h14", SuburbsZone.Entrance, HouseType.BungalowGarage, 1, -71.5f, -32.25f, DoorSide.North, Lot(-80f, -63f, -38.75f, -26.25f)),
+            new Plot("h02", Allee, HouseType.Single, 1, -55.75f, -32.75f, DoorSide.North, Lot(-63f, -48.5f, -38.75f, -26.25f)),
+            // kirchstrasse
+            new Plot("h24", SuburbsZone.Entrance, HouseType.SingleUpper, 2, -33f, -45f, DoorSide.West, Lot(-39.5f, -26f, -51.25f, -38.75f)),
+            new Plot("h25", Allee, HouseType.SingleUpper, 0, -33f, -32.5f, DoorSide.West, Lot(-39.5f, -26f, -38.75f, -26.25f)),
+            // hauptstrasse
+            new Plot("h04", Allee, HouseType.Double, 3, -19f, -43.75f, DoorSide.East, Lot(-26f, -12.5f, -51.25f, -36.25f)),
+            new Plot("h26", Allee, HouseType.Townhouse, 1, -19.5f, -31.25f, DoorSide.East, Lot(-26f, -12.5f, -36.25f, -26.25f)),
+            new Plot("h15", Allee, HouseType.Townhouse, 2, 3.5f, -41.125f, DoorSide.West, Lot(-3.5f, 10f, -51.25f, -31f)),
+            // Marktplatz
+            new Plot("m01", Allee, HouseType.Shop, 0, 2f, -25.5f, DoorSide.North, Lot(-3.5f, 7f, -31f, -20f)),
+            // allee
+            new Plot("h09", Allee, HouseType.Double, 0, 26f, -25.25f, DoorSide.North, Lot(18.5f, 34.5f, -35f, -18.75f)),
+            new Plot("h27", Allee, HouseType.Single, 3, 40f, -25.25f, DoorSide.North, Lot(34.5f, 47.5f, -35f, -18.75f)),
+            new Plot("h10", Allee, HouseType.BungalowGarage, 1, 56f, -24.75f, DoorSide.North, Lot(47.5f, 64.5f, -35f, -18.75f)),
+            new Plot("h11", Allee, HouseType.Single, 2, 70f, -25.25f, DoorSide.North, Lot(64.5f, 77.5f, -35f, -18.75f)),
+            // landstrasse
+            new Plot("h05", Allee, HouseType.Terrace, 1, 20f, -44.75f, DoorSide.South, Lot(10f, 30f, -51.25f, -35f)),
+            new Plot("h06", Allee, HouseType.Single, 0, 35.5f, -44.75f, DoorSide.South, Lot(30f, 43f, -51.25f, -35f)),
+            new Plot("h18", Allee, HouseType.DoubleUpper, 0, 50.5f, -44.75f, DoorSide.South, Lot(43f, 59f, -51.25f, -35f), ruin: true),
+            new Plot("h17", Allee, HouseType.BungalowGarage, 1, 67.5f, -45.25f, DoorSide.South, Lot(59f, 76f, -51.25f, -35f)),
+            // allee
+            new Plot("m02", Allee, HouseType.Shop, 1, 21.5f, -3.75f, DoorSide.South, Lot(16.5f, 26.5f, -9.25f, 2f)),
+            new Plot("m03", Allee, HouseType.Shop, 0, 31.5f, -3.75f, DoorSide.South, Lot(26.5f, 36.5f, -9.25f, 2f)),
+            new Plot("h07", Allee, HouseType.Townhouse, 2, 41f, -2.25f, DoorSide.South, Lot(36.5f, 45.5f, -9.25f, 3.5f)),
+            new Plot("h08", Allee, HouseType.SingleUpper, 3, 60f, -2.75f, DoorSide.South, Lot(54.5f, 66f, -9.25f, 2.5f)),
+            new Plot("h28", Allee, HouseType.Townhouse, 0, 70.5f, -2.25f, DoorSide.South, Lot(66f, 75f, -9.25f, 3.25f)),
+            // Marktplatz
+            new Plot("m04", Allee, HouseType.Shop, 3, -7f, 5.5f, DoorSide.South, Lot(-12f, -2f, 0f, 11f)),
+            // marktstrasse
+            new Plot("m05", SuburbsZone.Park, HouseType.Shop, 1, 2f, 16f, DoorSide.East, Lot(-3.5f, 7.5f, 11f, 21.5f)),
+            // kirchstrasse
+            new Plot("h03", Allee, HouseType.SingleUpper, 2, -33f, -9.125f, DoorSide.West, Lot(-39.5f, -28f, -17.75f, -0.5f)),
+            new Plot("h29", SuburbsZone.Park, HouseType.SingleUpper, 1, -33f, 15.875f, DoorSide.West, Lot(-39.5f, -28f, 10f, 21.75f)),
+            // gartenstrasse
+            new Plot("h20", SuburbsZone.Park, HouseType.Townhouse, 1, -23.5f, 15.75f, DoorSide.North, Lot(-28f, -19f, 10f, 21.75f)),
+            new Plot("h12", SuburbsZone.Park, HouseType.SingleUpper, 3, -40.5f, 36.75f, DoorSide.South, Lot(-46f, -33.5f, 30.25f, 43.5f)),
+            new Plot("h13", SuburbsZone.Park, HouseType.Townhouse, 0, -29f, 37.25f, DoorSide.South, Lot(-33.5f, -24.5f, 30.25f, 43.5f)),
+            new Plot("h19", SuburbsZone.Park, HouseType.Townhouse, 2, -14.5f, 37.25f, DoorSide.South, Lot(-19f, -10f, 30.25f, 43.5f)),
+            new Plot("h21", SuburbsZone.Park, HouseType.DoubleUpper, 3, -1.25f, 36.75f, DoorSide.South, Lot(-10f, 7.5f, 30.25f, 43.5f)),
+            // weiherstrasse
+            new Plot("h22", SuburbsZone.Park, HouseType.SingleUpper, 2, -74.5f, -11.25f, DoorSide.South, Lot(-80f, -66f, -17.75f, -4f)),
+            new Plot("h30", SuburbsZone.Park, HouseType.BungalowGarage, 0, -57f, -11.75f, DoorSide.South, Lot(-66f, -48.5f, -17.75f, -4f)),
+            // kirchstrasse
+            new Plot("h31", SuburbsZone.Park, HouseType.Single, 3, -55f, 2.5f, DoorSide.East, Lot(-61f, -48.5f, -4f, 9f)),
         };
+
+        // Streets have a raised sidewalk of 1.5 m on both sides. Ways at the edge run on into the forest, paths start on the
+        // carriageway of their street, so the sidewalk opens for them and no end shows.
+        const float Walk = 1.5f;
 
         public static readonly Road[] Roads =
         {
-            new Road("main", RoadKind.Street, 7f, -100f, -69.4f, -80f, -64f, -58f, -58f, -36f, -44f, -18f, -28f, -12f, -16f),
-            new Road("allee", RoadKind.Street, 7f, 12f, -12f, 32f, -16f, 52f, -12f, 80f, -8f, 100f, -5.2f),
-            new Road("market", RoadKind.Street, 6f, 4f, 0f, 8f, 12f, 12f, 20f, 6f, 30f, 4f, 44f, 10f, 52f, 10f, 62f),
-            new Road("school", RoadKind.Street, 6f, 52f, -12f, 56f, 2f, 60f, 12f),
-            // roads at the edge run on into the forest, so no end shows; the park path ends at the water tower
-            new Road("heights", RoadKind.Street, 6f, -100f, 60f, -80f, 60f, -62f, 60f, -20f, 59f, 10f, 60f, 40f, 60f, 68f, 62f, 80f, 64f, 100f, 67.3f),
-            new Road("park", RoadKind.Path, 3f, -12f, 0f, -28f, 8f, -46f, 14f, -60f, 24f, -71f, 31f, -74f, 43f),
-            new Road("field", RoadKind.Path, 4f, -50f, -53f, -40f, -68f, -14f, -66f, 10f, -70f, 40f, -74f),
-            // a trodden way from the park up to the torn fence (breach_park) and on to the villas
-            new Road("side_path", RoadKind.Path, 3f, -20f, 4.5f, -19f, 20f, -18f, 40f, -18f, 59f),
+            new Road("landstrasse", RoadKind.Street, 6.5f, -100f, -56f, 100f, -56f).WithSidewalk(Walk),
+            new Road("busweg", RoadKind.Street, 5.5f, 44f, -56f, 44f, -100f).WithSidewalk(Walk),
+            new Road("hauptstrasse", RoadKind.Street, 6f, -8f, -56f, -8f, -20f).WithSidewalk(Walk),
+            new Road("kirchstrasse", RoadKind.Street, 6f, -44f, -56f, -44f, 25f).WithSidewalk(Walk),
+            new Road("weiherstrasse", RoadKind.Street, 5.5f, -100f, -22f, -8f, -22f).WithSidewalk(Walk),
+            new Road("gartenstrasse", RoadKind.Street, 5.5f, -44f, 26f, 12f, 26f).WithSidewalk(Walk),
+            new Road("marktstrasse", RoadKind.Street, 6f, 12f, -14f, 12f, 60f).WithSidewalk(Walk),
+            new Road("allee", RoadKind.Street, 6.5f, 12f, -14f, 100f, -14f).WithSidewalk(Walk),
+            new Road("schulstrasse", RoadKind.Street, 6f, 50f, -14f, 50f, 18f).WithSidewalk(Walk),
+            new Road("heights", RoadKind.Street, 5f, -100f, 61.5f, 100f, 61.5f).WithSidewalk(Walk),
+
+            // the lane past the square, from the Weiherstrasse to the Gartenstrasse
+            new Road("kirchgasse", RoadKind.Path, 4.5f, -14.25f, -19.25f, -14.25f, 23.25f),
+            // the park: along the pond to the forest, around to the water tower, through the west breach to the villas
+            new Road("parkweg", RoadKind.Path, 3f, -46.5f, 12f, -58f, 13f, -70f, 13f, -78f, 17f, -100f, 28f),
+            new Road("parkrunde", RoadKind.Path, 3f, -45f, 26f, -48.5f, 26f, -58f, 29f, -64f, 34f, -68.3f, 37f),
+            new Road("bruchweg", RoadKind.Path, 3f, -58f, 29f, -51.25f, 43.5f, -51.25f, 46f, -45f, 47.3f, -44f, 52f, -44f, 59.5f),
+            // a trodden way up to the torn fence (breach_park) and on to the villas
+            new Road("zaunpfad", RoadKind.Path, 3f, -21.75f, 28.5f, -21.75f, 59.5f),
+            // between the fields, through the allotments, from the school to the cut fence (breach_east)
+            new Road("feldweg", RoadKind.Path, 3f, -30f, -59f, -30f, -100f),
+            new Road("gartenweg", RoadKind.Path, 3f, 46.5f, -70f, 100f, -70f),
+            new Road("ladehof", RoadKind.Path, 4.5f, 50f, 18f, 50f, 34f, 47.75f, 41f),
         };
 
         public static readonly Patch[] Patches =
         {
             new Patch("plaza", PatchKind.Paving, -12f, -20f, 24f, 20f),
-            new Patch("parking", PatchKind.Asphalt, 13f, 12f, 28f, 12f),
-            new Patch("schoolyard", PatchKind.Asphalt, 54f, 4f, 12f, 16f),
-            new Patch("allotments", PatchKind.Garden, 46f, -76f, 30f, 30f),
-            new Patch("field", PatchKind.Field, -48f, -80f, 30f, 9f),
+            new Patch("parking", PatchKind.Asphalt, 18f, 10f, 26f, 13f),
+            new Patch("schoolyard", PatchKind.Asphalt, 55f, 4f, 11f, 16f),
+            new Patch("loading_yard", PatchKind.Asphalt, 17f, 39.5f, 30f, 4f),
+            new Patch("allotments", PatchKind.Garden, 50f, -78f, 28f, 16f),
+            new Patch("field", PatchKind.Field, -50f, -79f, 18f, 16f),
+            new Patch("field_east", PatchKind.Field, 12f, -79f, 22f, 16f),
+            new Patch("farmyard", PatchKind.Paving, -22f, -67f, 34f, 6f),
+            new Patch("cemetery", PatchKind.Garden, -39.25f, -0.5f, 21.75f, 10f),
+            new Patch("backyard", PatchKind.Paving, -12f, 11.5f, 8.5f, 10f),
+            new Patch("pitch", PatchKind.Field, 56f, 34f, 22f, 9f),
+            new Patch("station_lot", PatchKind.Asphalt, 44f, 66.5f, 14f, 9.5f),
+            new Patch("park", PatchKind.Garden, -80f, 10f, 31.5f, 33.5f),
         };
 
         // A way through the fence of Sunset Heights, from x XMin to XMax. The main gate is half blocked by a wrecked van
@@ -599,13 +660,13 @@ namespace Dustline.Raid
             public Vector3 Center => new Vector3((XMin + XMax) * 0.5f, 0f, FenceZ + 0.5f);
         }
 
-        // west to east: a breach by the water tower, the side path from the park, the main gate on the market road,
+        // west to east: a breach at the end of the park, one on the path from the Gartenstrasse, the main gate on the Marktstrasse,
         // a cut in the wire behind the supermarket
         public static readonly FenceOpening[] FenceOpenings =
         {
             new FenceOpening("breach_west", -53f, -49.5f),
-            new FenceOpening("breach_park", -20f, -16f),
-            new FenceOpening("gate", 6f, 6f + GateWidth, true),
+            new FenceOpening("breach_park", -23.5f, -20f),
+            new FenceOpening("gate", 8f, 8f + GateWidth, true),
             new FenceOpening("breach_east", 46f, 49.5f),
         };
 
@@ -617,7 +678,7 @@ namespace Dustline.Raid
         {
             var list = new System.Collections.Generic.List<Blocker>
             {
-                new Blocker("pond", -68f, -7f, 16f, 14f),
+                new Blocker("pond", -76f, -2f, 14f, 12f),
                 new Blocker("fountain", -1.5f, -11.5f, 3f, 3f),
             };
 
@@ -644,26 +705,27 @@ namespace Dustline.Raid
         public static readonly Squad[] Squads =
         {
             // by the fire at the way in and on the main road, on guard in the church, the market and behind the gate,
-            // on a round along the Linden Allee, through the park and around the schoolyard
-            new Squad("entrance", SuburbsZone.Entrance, -48f, -60f, false, new Member(Scavenger, 2)).Camp(),
-            new Squad("allee_west", Allee, -30f, -36f, false, new Member(Raider, 1), new Member(Dustline.Enemies.EnemyRoster.Stormer, 1)).Camp(),
+            // on a round along the Linden Allee, through the park and around the schoolyard; rounds keep to streets and
+            // yards, the garden fences are obstacles
+            new Squad("entrance", SuburbsZone.Entrance, -48f, -67f, false, new Member(Scavenger, 2)).Camp(),
+            new Squad("allee_west", Allee, 13f, -35f, false, new Member(Raider, 1), new Member(Dustline.Enemies.EnemyRoster.Stormer, 1)).Camp(),
             new Squad("church", Allee, -22f, -8f, false, new Member(Scavenger, 2), new Member(Dustline.Enemies.EnemyRoster.Bomber, 1)),
-            new Squad("allee_east", Allee, 36f, -14f, false, new Member(Raider, 1), new Member(Rifleman, 1)).Patrol(22f, -14f, 44f, -14f, 58f, -11f),
-            new Squad("park", SuburbsZone.Park, -40f, 18f, false, new Member(Dustline.Enemies.EnemyRoster.Marksman, 1), new Member(Scavenger, 1)).Patrol(-26f, 8f, -46f, 14f, -56f, 22f, -36f, 18f),
-            new Squad("market", SuburbsZone.Supermarket, 24f, 18f, false, new Member(Raider, 1), new Member(Shotgunner, 1), new Member(Rifleman, 1), new Member(Dustline.Enemies.EnemyRoster.Bomber, 1)),
-            new Squad("school", SuburbsZone.School, 60f, 14f, false, new Member(Dustline.Enemies.EnemyRoster.Tank, 1), new Member(Raider, 1), new Member(Rifleman, 1)).Patrol(57f, 6f, 63f, 8f, 63f, 18f, 57f, 18f),
-            new Squad("boss", SuburbsZone.SunsetHeights, 24f, 61f, true, new Member(BossPrefab, 1), new Member(Raider, 1), new Member(Dustline.Enemies.EnemyRoster.Stormer, 1)),
+            new Squad("allee_east", Allee, 36f, -14f, false, new Member(Raider, 1), new Member(Rifleman, 1)).Patrol(22f, -14f, 44f, -14f, 62f, -14f),
+            new Squad("park", SuburbsZone.Park, -56f, 20f, false, new Member(Dustline.Enemies.EnemyRoster.Marksman, 1), new Member(Scavenger, 1)).Patrol(-52f, 14f, -70f, 16f, -66f, 30f, -54f, 36f),
+            new Squad("market", SuburbsZone.Supermarket, 30f, 18f, false, new Member(Raider, 1), new Member(Shotgunner, 1), new Member(Rifleman, 1), new Member(Dustline.Enemies.EnemyRoster.Bomber, 1)),
+            new Squad("school", SuburbsZone.School, 60f, 12f, false, new Member(Dustline.Enemies.EnemyRoster.Tank, 1), new Member(Raider, 1), new Member(Rifleman, 1)).Patrol(57f, 8f, 63f, 10f, 63f, 18f, 57f, 18f),
+            new Squad("boss", SuburbsZone.SunsetHeights, 31f, 61.5f, true, new Member(BossPrefab, 1), new Member(Raider, 1), new Member(Dustline.Enemies.EnemyRoster.Stormer, 1)),
 
-            // Build 5: the houses by the field, a round east of the Allee, the new row north of the bakery, the fence
-            new Squad("field_houses", SuburbsZone.Entrance, 10f, -60f, false, new Member(Scavenger, 2)).Camp(),
-            new Squad("east_lane", Allee, 58f, -44f, false, new Member(Raider, 1), new Member(Scavenger, 1)).Patrol(50f, -42f, 62f, -48f, 62f, -34f, 48f, -38f),
-            new Squad("north_row", SuburbsZone.Park, 2f, 32f, false, new Member(Rifleman, 1), new Member(Shotgunner, 1)),
-            new Squad("fence_watch", SuburbsZone.Park, -36f, 50f, false, new Member(Dustline.Enemies.EnemyRoster.Marksman, 1), new Member(Scavenger, 1)),
+            // Build 5: the farmyard, a round on the Landstrasse, the Gartenstrasse, the fence
+            new Squad("field_houses", SuburbsZone.Entrance, -2f, -64f, false, new Member(Scavenger, 2)).Camp(),
+            new Squad("east_lane", Allee, 56f, -56f, false, new Member(Raider, 1), new Member(Scavenger, 1)).Patrol(30f, -56f, 70f, -56f, 44f, -64f),
+            new Squad("north_row", SuburbsZone.Park, -4f, 26f, false, new Member(Rifleman, 1), new Member(Shotgunner, 1)),
+            new Squad("fence_watch", SuburbsZone.Park, -21.75f, 40f, false, new Member(Dustline.Enemies.EnemyRoster.Marksman, 1), new Member(Scavenger, 1)),
 
             // only in some raids (Variants)
-            new Squad("camp_park", SuburbsZone.Park, -24f, 44f, false, new Member(Raider, 1), new Member(Scavenger, 1)).Camp().Optional("camp_park"),
-            new Squad("camp_allotments", Allee, 60f, -62f, false, new Member(Raider, 1), new Member(Shotgunner, 1)).Camp().Optional("camp_allotments"),
-            new Squad("camp_villas", SuburbsZone.SunsetHeights, -43f, 66f, false, new Member(Raider, 1), new Member(Dustline.Enemies.EnemyRoster.Marksman, 1)).Camp().Optional("camp_villas"),
+            new Squad("camp_park", SuburbsZone.Park, -66f, 28f, false, new Member(Raider, 1), new Member(Scavenger, 1)).Camp().Optional("camp_park"),
+            new Squad("camp_allotments", Allee, 64f, -63.5f, false, new Member(Raider, 1), new Member(Shotgunner, 1)).Camp().Optional("camp_allotments"),
+            new Squad("camp_villas", SuburbsZone.SunsetHeights, -51f, 52f, false, new Member(Raider, 1), new Member(Dustline.Enemies.EnemyRoster.Marksman, 1)).Camp().Optional("camp_villas"),
         };
 
         // What only some raids have (RaidVariety, rolled at raid start by RaidVariants): three camps with their loot,
@@ -678,90 +740,92 @@ namespace Dustline.Raid
         public static readonly Prop[] Props =
         {
             // cover in the open: sandbag nests on the square and in the park, wrecks and barricades on the way east
-            new Prop("Sandbags", -8f, -24f, 0f), new Prop("Sandbags", -9.5f, -25.5f, 90f), new Prop("Crates_Stack", 8f, -24f, 20f),
-            new Prop("Sandbags", -30f, 12f, 30f), new Prop("Wreck_Burned", -34f, 2f, 70f), new Prop("Board_Graffiti", -12f, 18f, 0f),
-            new Prop("Wreck_Flipped", 44f, 24f, 15f), new Prop("Sandbags", 48f, 16f, 90f), new Prop("Barrels_Group", 46f, 8f, 0f),
-            new Prop("Sandbags", 2f, -46f, 0f), new Prop("Wreck_Pickup", 14f, -50f, 100f), new Prop("Crates_Stack", -10f, -48f, 80f),
-            new Prop("Roadblock", 66f, 40f, 90f), new Prop("Sandbags", 60f, 44f, 0f), new Prop("Tree_Fallen", -60f, 16f, 30f),
-            new Prop("Trash_Burnt", 30f, -44f, 0f), new Prop("Wreck_Kombi", -50f, 33f, 160f), new Prop("Sandbags", 74f, -12f, 90f),
+            new Prop("Sandbags", -6f, -17f, 0f), new Prop("Sandbags", -7.5f, -18.5f, 90f), new Prop("Crates_Stack", 8f, -17f, 20f),
+            new Prop("Sandbags", -54f, 18f, 30f), new Prop("Wreck_Burned", -52f, 30f, 70f), new Prop("Board_Graffiti", -11f, 18f, 0f),
+            new Prop("Wreck_Flipped", 38f, 13f, 15f), new Prop("Sandbags", 40.5f, 16f, 90f), new Prop("Barrels_Group", 44.5f, 6f, 0f),
+            new Prop("Sandbags", 2f, -46f, 0f), new Prop("Wreck_Pickup", 16f, -57.5f, 95f), new Prop("Crates_Stack", -1.5f, -52f, 80f),
+            new Prop("Roadblock", 52f, 40f, 90f), new Prop("Sandbags", 54f, 41f, 0f), new Prop("Tree_Fallen", -74f, 24f, 30f),
+            new Prop("Trash_Burnt", 30f, -37f, 0f), new Prop("Wreck_Kombi", -50f, 36f, 160f), new Prop("Sandbags", 74f, -12f, 90f),
 
             // only in some raids (Variants)
-            new Prop("Campfire", -24f, 47f, 0f, "camp_park"), new Prop("Tent_Small", -21f, 43f, 200f, "camp_park"), new Prop("Tarp_Shelter", -28f, 49f, 90f, "camp_park"),
-            new Prop("Campfire", 60f, -59f, 0f, "camp_allotments"), new Prop("Tarp_Shelter", 56f, -58f, 20f, "camp_allotments"), new Prop("Sandbags", 64f, -64f, 0f, "camp_allotments"),
-            new Prop("Campfire", -43f, 69f, 0f, "camp_villas"), new Prop("Tent_Small", -40f, 72f, 250f, "camp_villas"),
-            new Prop("Roadblock", -44f, -49f, 57f, "block_main"), new Prop("Sandbags", -40f, -51f, 57f, "block_main"), new Prop("Cones", -48f, -53f, 0f, "block_main"),
-            new Prop("Roadblock", 64f, -8f, 90f, "block_allee"), new Prop("Wreck_Burned", 70f, -11f, 10f, "block_allee"),
-            new Prop("Wreck_Van", 53f, -8f, 15f, "convoy"), new Prop("Wreck_Pickup", 56f, 0f, 20f, "convoy"), new Prop("JerryCans", 51f, -2f, 0f, "convoy"),
-            new Prop("Crates_Stack", -60f, -12f, 0f, "stash_pond"), new Prop("Mattress", -56f, -12.5f, 10f, "stash_pond"),
-            new Prop("Tarp_Shelter", -64f, 47f, 0f, "stash_tower"),
-            new Prop("Crates_Stack", 77.5f, -32f, 90f, "stash_school"), new Prop("JerryCans", 77.5f, -39.5f, 0f, "stash_school"),
+            new Prop("Campfire", -66f, 27f, 0f, "camp_park"), new Prop("Tent_Small", -69f, 31f, 200f, "camp_park"), new Prop("Tarp_Shelter", -63f, 31f, 90f, "camp_park"),
+            new Prop("Campfire", 64f, -66f, 0f, "camp_allotments"), new Prop("Tarp_Shelter", 60f, -64.5f, 20f, "camp_allotments"), new Prop("Sandbags", 68f, -67f, 0f, "camp_allotments"),
+            new Prop("Campfire", -51f, 50.5f, 0f, "camp_villas"), new Prop("Tent_Small", -48f, 49f, 250f, "camp_villas"),
+            new Prop("Roadblock", -56f, -54.5f, 90f, "block_main"), new Prop("Sandbags", -53f, -51.9f, 90f, "block_main"), new Prop("Cones", -60f, -57.5f, 0f, "block_main"),
+            new Prop("Roadblock", 64f, -12.5f, 90f, "block_allee"), new Prop("Wreck_Burned", 70f, -15.5f, 10f, "block_allee"),
+            new Prop("Wreck_Van", 51.5f, -2f, 5f, "convoy"), new Prop("Wreck_Pickup", 48.5f, 6f, 185f, "convoy"), new Prop("JerryCans", 46f, 0f, 0f, "convoy"),
+            new Prop("Crates_Stack", -77.5f, 8f, 0f, "stash_pond"), new Prop("Mattress", -77.5f, 4.5f, 10f, "stash_pond"),
+            new Prop("Tarp_Shelter", -73f, 42f, 0f, "stash_tower"),
+            new Prop("Crates_Stack", 78.6f, -32f, 90f, "stash_school"), new Prop("JerryCans", 78.6f, -39.5f, 0f, "stash_school"),
         };
 
         public static readonly ContainerSpot[] Containers =
         {
-            new ContainerSpot("MedicalBox", SuburbsZone.Entrance, -60f, -70f), new ContainerSpot("SupplyCrate", SuburbsZone.Entrance, -14f, -74f),
-            new ContainerSpot("Suitcase", SuburbsZone.Entrance, -64f, -50f), new ContainerSpot("Toolbox", SuburbsZone.Entrance, -58f, -40f),
-
-            new ContainerSpot("MedicalBox", Allee, -42f, -26f), new ContainerSpot("DuffelBag", Allee, -4f, -36f),
-            new ContainerSpot("Suitcase", Allee, -22f, -3f), new ContainerSpot("SupplyCrate", Allee, 20f, -26f),
-            new ContainerSpot("Toolbox", Allee, 36f, -30f), new ContainerSpot("Suitcase", Allee, 24f, 0f),
-            new ContainerSpot("DuffelBag", Allee, -6f, 8f), new ContainerSpot("MedicalBox", Allee, 68f, -24f),
-
-            new ContainerSpot("SupplyCrate", SuburbsZone.Park, -44f, 44f), new ContainerSpot("Toolbox", SuburbsZone.Park, -34f, 20f),
-            new ContainerSpot("MedicalBox", SuburbsZone.Park, -62f, 40f),
-
-            new ContainerSpot("SupplyCrate", SuburbsZone.Supermarket, 18f, 30f), new ContainerSpot("DuffelBag", SuburbsZone.Supermarket, 34f, 30f),
-            new ContainerSpot("MedicalBox", SuburbsZone.Supermarket, 27f, 36f), new ContainerSpot("Suitcase", SuburbsZone.Supermarket, 36f, 18f),
-
-            new ContainerSpot("MedicalBox", SuburbsZone.School, 58f, 26f), new ContainerSpot("SupplyCrate", SuburbsZone.School, 70f, 26f),
-            new ContainerSpot("DuffelBag", SuburbsZone.School, 71f, 4f), new ContainerSpot("Suitcase", SuburbsZone.School, 71f, 12f),
-
-            new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 24f, 70f), new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, 0f, 70f),
-            new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 44f, 70f), new ContainerSpot("SupplyCrate", SuburbsZone.SunsetHeights, -30f, 70f),
-
-            // Build 5: two in every new house (the middle and a free corner), the farm shed, one in every old house
-            // that had none, small finds at the cover in the open
-            new ContainerSpot("Suitcase", SuburbsZone.Entrance, -4f, -56f), new ContainerSpot("Footlocker", SuburbsZone.Entrance, -1.2f, -58.3f),
-            new ContainerSpot("MedicalBox", Allee, 70f, -39f), new ContainerSpot("Footlocker", Allee, 67.7f, -41.8f),
-            new ContainerSpot("SupplyCrate", Allee, 38f, -50f), new ContainerSpot("ScrapPile", Allee, 35.2f, -47.7f),
-            new ContainerSpot("DuffelBag", SuburbsZone.Park, -8f, 40f), new ContainerSpot("Footlocker", SuburbsZone.Park, -5.8f, 36.4f),
-            new ContainerSpot("Suitcase", SuburbsZone.Park, -8f, 24f), new ContainerSpot("Footlocker", SuburbsZone.Park, -6.2f, 20.6f),
-            new ContainerSpot("MedicalBox", SuburbsZone.Supermarket, 48f, 46f), new ContainerSpot("Footlocker", SuburbsZone.Supermarket, 50.8f, 43.7f),
-            new ContainerSpot("SupplyCrate", SuburbsZone.Entrance, 29.5f, -65f), new ContainerSpot("Toolbox", SuburbsZone.Entrance, 26.5f, -62.8f),
-            new ContainerSpot("Footlocker", SuburbsZone.Entrance, -66f, -20f), new ContainerSpot("Footlocker", Allee, -34f, -8f),
-            new ContainerSpot("Suitcase", Allee, -22f, -52f), new ContainerSpot("Footlocker", Allee, 12f, -40f),
-            new ContainerSpot("Footlocker", Allee, 40f, 2f), new ContainerSpot("Footlocker", Allee, 52f, -28f),
-            new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -56f, 70f),
-            new ContainerSpot("AmmoCan", Allee, -6.5f, -25.8f), new ContainerSpot("ScrapPile", Allee, 8f, -22f),
-            new ContainerSpot("AmmoCan", SuburbsZone.Park, -31f, 14f), new ContainerSpot("AmmoCan", SuburbsZone.Supermarket, 49.5f, 18f),
-            new ContainerSpot("ScrapPile", SuburbsZone.Entrance, 15f, -47.5f), new ContainerSpot("AmmoCan", SuburbsZone.Entrance, 2f, -48f),
-            new ContainerSpot("ScrapPile", SuburbsZone.Park, -52.5f, 30f), new ContainerSpot("AmmoCan", SuburbsZone.School, 74f, -14f),
-            new ContainerSpot("ScrapPile", Allee, 30f, -42f),
+            // every house and every building you can enter holds one, the bigger houses a second in the far corner; small
+            // finds at the cover in the open
+            new ContainerSpot("MedicalBox", SuburbsZone.Entrance, -60f, -68.2f), new ContainerSpot("SupplyCrate", SuburbsZone.Entrance, -14f, -72f),
+            new ContainerSpot("Suitcase", SuburbsZone.Entrance, -72.5f, -65.5f), new ContainerSpot("Toolbox", SuburbsZone.Entrance, -74.5f, -44.8f),
+            new ContainerSpot("MedicalBox", Allee, -55.8f, -32.8f), new ContainerSpot("DuffelBag", Allee, 20f, -44.8f),
+            new ContainerSpot("Suitcase", Allee, -22f, -3f), new ContainerSpot("SupplyCrate", Allee, 12.5f, -25f),
+            new ContainerSpot("Toolbox", Allee, 26f, -25.2f), new ContainerSpot("Suitcase", Allee, 41f, -2.2f),
+            new ContainerSpot("DuffelBag", Allee, 2.5f, 4.5f), new ContainerSpot("MedicalBox", Allee, 70f, -25.2f),
+            new ContainerSpot("SupplyCrate", SuburbsZone.Park, -29f, 37.2f), new ContainerSpot("Toolbox", SuburbsZone.Park, -58f, 18f),
+            new ContainerSpot("MedicalBox", SuburbsZone.Park, -40.5f, 36.8f), new ContainerSpot("SupplyCrate", SuburbsZone.Supermarket, 22f, 30f),
+            new ContainerSpot("DuffelBag", SuburbsZone.Supermarket, 38f, 30f), new ContainerSpot("MedicalBox", SuburbsZone.Supermarket, 31f, 36f),
+            new ContainerSpot("Suitcase", SuburbsZone.Supermarket, 40f, 18f), new ContainerSpot("MedicalBox", SuburbsZone.School, 58f, 27.5f),
+            new ContainerSpot("SupplyCrate", SuburbsZone.School, 70f, 27.5f), new ContainerSpot("DuffelBag", SuburbsZone.School, 70.5f, 6.5f),
+            new ContainerSpot("Suitcase", SuburbsZone.School, 70.5f, 14.5f), new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 31f, 51f),
+            new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, 12f, 72f), new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 36f, 72f),
+            new ContainerSpot("SupplyCrate", SuburbsZone.SunsetHeights, -18f, 72f), new ContainerSpot("Suitcase", Allee, 3.5f, -41.1f),
+            new ContainerSpot("Footlocker", Allee, 6.7f, -43.3f), new ContainerSpot("MedicalBox", Allee, 67.5f, -45.2f),
+            new ContainerSpot("Footlocker", Allee, 73.7f, -43f), new ContainerSpot("SupplyCrate", Allee, 50.5f, -44.8f),
+            new ContainerSpot("ScrapPile", Allee, 55.7f, -42f), new ContainerSpot("DuffelBag", SuburbsZone.Park, -14.5f, 37.2f),
+            new ContainerSpot("Footlocker", SuburbsZone.Park, -12.3f, 40.5f), new ContainerSpot("Suitcase", SuburbsZone.Park, -23.5f, 15.8f),
+            new ContainerSpot("Footlocker", SuburbsZone.Park, -25.7f, 12.6f), new ContainerSpot("MedicalBox", SuburbsZone.Park, -1.2f, 36.8f),
+            new ContainerSpot("Footlocker", SuburbsZone.Park, 4f, 39.5f), new ContainerSpot("SupplyCrate", SuburbsZone.Entrance, 5.5f, -72f),
+            new ContainerSpot("Toolbox", SuburbsZone.Entrance, 2.5f, -69.8f), new ContainerSpot("Footlocker", SuburbsZone.Entrance, -71.5f, -32.2f),
+            new ContainerSpot("Footlocker", Allee, -33f, -9.1f), new ContainerSpot("Suitcase", Allee, -19f, -43.8f),
+            new ContainerSpot("Footlocker", Allee, 35.5f, -44.8f), new ContainerSpot("Footlocker", Allee, 60f, -2.8f),
+            new ContainerSpot("Footlocker", Allee, 56f, -24.8f), new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -66f, 72f),
+            new ContainerSpot("AmmoCan", Allee, -4.5f, -18.8f), new ContainerSpot("ScrapPile", Allee, 9.8f, -15.5f),
+            new ContainerSpot("AmmoCan", SuburbsZone.Park, -55f, 16.5f), new ContainerSpot("AmmoCan", SuburbsZone.Supermarket, 41f, 18.5f),
+            new ContainerSpot("ScrapPile", SuburbsZone.Entrance, 16f, -62.5f), new ContainerSpot("AmmoCan", Allee, 2f, -48f),
+            new ContainerSpot("ScrapPile", SuburbsZone.Park, -52.5f, 27f), new ContainerSpot("AmmoCan", Allee, 74f, -9.9f),
+            new ContainerSpot("ScrapPile", Allee, 30f, -37f), new ContainerSpot("Footlocker", SuburbsZone.Park, -74.5f, -11.2f),
+            new ContainerSpot("Suitcase", SuburbsZone.Entrance, -57.5f, -44.8f), new ContainerSpot("Footlocker", SuburbsZone.Entrance, -33f, -45f),
+            new ContainerSpot("DuffelBag", Allee, -33f, -32.5f), new ContainerSpot("Footlocker", Allee, -19.5f, -31.2f),
+            new ContainerSpot("Suitcase", Allee, 40f, -25.2f), new ContainerSpot("Footlocker", Allee, 70.5f, -2.2f),
+            new ContainerSpot("Toolbox", SuburbsZone.Park, -33f, 15.9f), new ContainerSpot("Footlocker", SuburbsZone.Park, -57f, -11.8f),
+            new ContainerSpot("Suitcase", SuburbsZone.Park, -55f, 2.5f), new ContainerSpot("MedicalBox", Allee, 2f, -25.5f),
+            new ContainerSpot("Toolbox", Allee, 21.5f, -3.8f), new ContainerSpot("Footlocker", Allee, 31.5f, -3.8f),
+            new ContainerSpot("Suitcase", Allee, -7f, 5.5f), new ContainerSpot("MedicalBox", SuburbsZone.Park, 2f, 16f),
+            new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -42f, 72f), new ContainerSpot("Footlocker", SuburbsZone.SunsetHeights, -66f, 51f),
+            new ContainerSpot("SupplyCrate", SuburbsZone.SunsetHeights, -36f, 51f), new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -6f, 51f),
+            new ContainerSpot("Footlocker", SuburbsZone.SunsetHeights, 62f, 51f),
 
             // only in some raids (Variants)
-            new ContainerSpot("DuffelBag", SuburbsZone.Park, -27f, 44f, 0f, "camp_park"), new ContainerSpot("AmmoCan", SuburbsZone.Park, -22f, 50.5f, 0f, "camp_park"),
-            new ContainerSpot("SupplyCrate", Allee, 56f, -62f, 0f, "camp_allotments"), new ContainerSpot("AmmoCan", Allee, 64f, -60f, 0f, "camp_allotments"),
-            new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -46f, 68f, 0f, "camp_villas"),
-            new ContainerSpot("AmmoCan", SuburbsZone.Entrance, -42f, -54f, 0f, "block_main"),
-            new ContainerSpot("AmmoCan", SuburbsZone.School, 67f, -5.5f, 0f, "block_allee"),
-            new ContainerSpot("DuffelBag", SuburbsZone.School, 50.5f, -5f, 0f, "convoy"), new ContainerSpot("Suitcase", SuburbsZone.School, 59f, -2f, 0f, "convoy"),
-            new ContainerSpot("SupplyCrate", Allee, -58f, -14f, 0f, "stash_pond"),
-            new ContainerSpot("DuffelBag", SuburbsZone.Park, -66f, 50f, 0f, "stash_tower"),
-            new ContainerSpot("SupplyCrate", Allee, 77.5f, -36f, 0f, "stash_school"),
+            new ContainerSpot("DuffelBag", SuburbsZone.Park, -69f, 27f, 0f, "camp_park"), new ContainerSpot("AmmoCan", SuburbsZone.Park, -63f, 26.5f, 0f, "camp_park"),
+            new ContainerSpot("SupplyCrate", Allee, 60f, -67f, 0f, "camp_allotments"), new ContainerSpot("AmmoCan", Allee, 68f, -64.5f, 0f, "camp_allotments"),
+            new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -54f, 49f, 0f, "camp_villas"),
+            new ContainerSpot("AmmoCan", SuburbsZone.Entrance, -52f, -52.2f, 0f, "block_main"),
+            new ContainerSpot("AmmoCan", SuburbsZone.School, 66f, -10f, 0f, "block_allee"),
+            new ContainerSpot("DuffelBag", SuburbsZone.School, 46f, -4f, 0f, "convoy"), new ContainerSpot("Suitcase", SuburbsZone.School, 53.8f, 4f, 0f, "convoy"),
+            new ContainerSpot("SupplyCrate", Allee, -77.5f, 1.5f, 0f, "stash_pond"),
+            new ContainerSpot("DuffelBag", SuburbsZone.Park, -70.5f, 42f, 0f, "stash_tower"),
+            new ContainerSpot("SupplyCrate", Allee, 78.6f, -36f, 0f, "stash_school"),
 
-            // the dead tell what happened (SuburbsDressing.Vignettes puts a body next to each): someone who tried the
-            // west breach, a medic's bag left outside the gym (the field hospital), a traveller shot on the main road
-            new ContainerSpot("DuffelBag", SuburbsZone.Park, -47f, 52.5f),
-            new ContainerSpot("MedicalBox", SuburbsZone.School, 63f, -1f),
+            // the dead tell what happened (Bodies puts a body next to each): someone who tried the west breach, a medic's
+            // bag left outside the gym (the field hospital), a traveller shot on the Landstrasse
+            new ContainerSpot("DuffelBag", SuburbsZone.Park, -52.5f, 41.8f),
+            new ContainerSpot("MedicalBox", SuburbsZone.School, 64.5f, 5.5f),
             new ContainerSpot("Suitcase", SuburbsZone.Entrance, -33f, -52f),
-
         };
 
         // a body beside each of the last three containers: x, z, yaw
         public static readonly (float x, float z, float yaw)[] Bodies =
         {
-            (-48.8f, 52.2f, 80f),
-            (64.9f, -0.4f, 200f),
+            (-50.6f, 41.2f, 80f),
+            (62.5f, 5f, 200f),
             (-31.4f, -53.3f, 135f),
         };
 

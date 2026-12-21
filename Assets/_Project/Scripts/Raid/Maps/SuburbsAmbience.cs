@@ -49,11 +49,13 @@ namespace Dustline.Raid
             WaterTowerBeacon();
             WindWheel(new Vector3(-24f, 0f, -77.5f));
             GateLeaf();
-            // the pub's sign over its door (door north, z -22), the price sign by the gas station
-            Renderer pub = Box(transform, "Pub Sign", new Vector3(22.6f, 2.7f, -21.88f), new Vector3(1.3f, 0.35f, 0.06f), Quaternion.identity, signPaint);
-            Renderer gas = Box(transform, "Gas Sign", new Vector3(-52.5f, 3.6f, -64.2f), new Vector3(1.6f, 0.9f, 0.1f), Quaternion.Euler(0f, 30f, 0f), signPaint);
+            // the pub's sign beside its door (both look north), the price sign between gas station and street
+            Vector3 pubDoor = System.Array.Find(SuburbsLayout.Buildings, b => b.Id == "pub").DoorPoint;
+            Vector3 gasSign = System.Array.Find(SuburbsLayout.Buildings, b => b.Id == "gas_station").Center + new Vector3(7.5f, 0f, 5.8f);
+            Renderer pub = Box(transform, "Pub Sign", pubDoor + new Vector3(2.6f, 2.7f, 0.12f), new Vector3(1.3f, 0.35f, 0.06f), Quaternion.identity, signPaint);
+            Renderer gas = Box(transform, "Gas Sign", gasSign + Vector3.up * 3.6f, new Vector3(1.6f, 0.9f, 0.1f), Quaternion.Euler(0f, 30f, 0f), signPaint);
             signs = new[] { Neon(pub, 0.6f), Neon(gas, 0.16f), Neon(gas, 0.16f, -0.3f) };
-            Box(transform, "Gas Sign Pole", new Vector3(-52.5f, 1.6f, -64.2f), new Vector3(0.14f, 3.2f, 0.14f), Quaternion.identity, darkMaterial);
+            Box(transform, "Gas Sign Pole", gasSign + Vector3.up * 1.6f, new Vector3(0.14f, 3.2f, 0.14f), Quaternion.identity, darkMaterial);
             IdleVan();
 
             flash = Box(transform, "Distant Flash", Vector3.zero, new Vector3(0.7f, 0.7f, 0.7f), Quaternion.identity, flashOn);
