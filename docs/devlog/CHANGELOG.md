@@ -15,6 +15,9 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 - Zum Start liegen ein Willkommensbrief von Mara (200 Münzen, 10 Kristalle) und ein Dankeschön an die Playtester (50 Kristalle) im Postfach.
 - **Quests zeigen dir den Weg.** Vorher stand nur „Find Foreman's dispatch“ oben links, und keiner wusste wohin. Jetzt markiert ein gelbes „!“ auf der Minimap und der großen Karte jeden Quest-Ort. Den Weg dorthin findest du selbst, es gibt keine Pfeile wie im Tutorial. Der Quest-Text nennt den Ort („at the Warlord's tent“). Allgemeine Aufgaben wie „finde 3 Bandagen“ bleiben ohne Marker.
 - **Hintergrund:** Das ist der erste Schritt zum Game-Master-Panel. Später schickt ein Server die Briefe, und darüber laufen dann Ankündigungen, Dankeschön-Pakete und Event-Belohnungen.
+- **Volle Maps.** Valeria hat doppelt so viele Gebäude (Zollhaus, Maschinenscheune, Ruinen, ein Schrottplatz), die Suburbs sechs neue Häuser und eine Scheune. Überall Sandsäcke, Wracks und Barrikaden als Deckung. Mehr als doppelt so viele Kisten, dazu drei neue kleine: Munitionskiste, Spind und Schrotthaufen. Fast doppelt so viele Gegner.
+- **Kein Raid ist wie der andere.** Camps, Straßensperren, ein Konvoi und versteckte Vorräte tauchen nur in manchen Raids auf.
+- **Nichts versinkt mehr im Boden.** Kisten und Möbel steckten in jedem Haus 10 cm im Boden, weil der Hausboden höher lag als alles andere. Behoben.
 
 ---
 

@@ -5,6 +5,17 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## Stand 21.12., Mac: Dichtere Maps, Boden-Bug, Varianten pro Raid (Orhan: „zu leer, zu verbuggt“)
+
+- **Boden-Bug (Ursache):** Jedes Kit-Gebäude hat eine 10-cm-Bodenplatte (Oberkante 0,10), Möbel, Kisten (0,02), Props, Spieler und Gegner stehen aber auf y = 0 → drinnen 8–10 cm eingesunken. **Fix an der Wurzel:** `BuildingFloors.Lower` senkt beim Bau Platte und was darauf liegt (Teppiche, Matten, Heu) auf `MapFloor.Top` = 0,02; `BuildingFloors.Seat` stellt Kisten mit ihrer tiefsten Kante auf 0,02 (die WeaponCase ragte 3 cm unter ihren Ursprung). Gemessen: alle Kisten-Unterkanten 0,020, keine Bodenfläche mehr auf 0,10 (Test `MapFloorTests`). Lose Items schweben wie immer 0,4 m (unverändert).
+- **Valeria:** Gebäude 10 → 21 (Zollhaus, abgebrannter Hof, Haus am Platz, Ruine West, Haus West, Haus NW, Cottage, Doppelhaus Nord, Maschinenscheune, Traktorschuppen, Lagerraum am Posten), Schrottplatz, Sandsack-Nester, Wracks, Schuppen, Barrikaden. Kisten 27 → 72 Plätze (56 immer, 16 nur in manchen Raids; ~65 je Raid), Trupps 6 → 10 fest + 4 Camps (Gegner Tag ~15 → ~27). Jedes betretbare Gebäude hat mindestens eine feste Kiste.
+- **Suburbs:** Gebäude 29 → 36 (6 Häuser, davon eine Ruine, Hofscheune), 18 Deckungs-Props, Kisten 30 → 72 Plätze (60 fest), Trupps 8 → 12 fest + 3 Camps (Gegner 21 → ~31). h03 schaut jetzt nach Norden (sein Gartentor lag vor der Kirchenwand, das Haus war nicht erreichbar).
+- **Neue kleine Kisten** (`Dustline > Build Small Containers`, Primitive, kein Blender): Ammo Can, Footlocker, Scrap Pile; 1–3 Items, nie Zonen-Bonus (`RaidVariety.BonusTier`). WeaponCase-Zahl unverändert (4 / 2).
+- **Innenräume:** `InteriorPlanner` (rein, getestet) stellt je Gebäude bis 6 Kit-Props an die Wände (Thema nach Gebäudeart), frei bleiben Türgang, Möbel des Modells, Kisten.
+- **Varianten pro Raid:** Layout-Einträge mit `variant`/`Optional(...)`, Liste `Variants` je Map (Chance, Gruppe = genau eine). `RaidVariants` (Ausführungsreihenfolge -1000, Awake) würfelt beim Raid-Start und löscht nicht gewählte Camps, Straßensperren, Konvoi, Verstecke samt Kisten und Trupps, bevor NightRaid, SquadTiers, Quests und RaidManager sie sehen. `RaidVariants.ForcedSeed` für Tests/Cheats. Valeria 11 Varianten, Suburbs 9.
+- **Performance (Handy-Asset, Play Mode, gleiche Punkte):** Valeria vorher 54–158 Draw Calls (SetPass 28–49) → nachher 42–90 (30–41), obwohl doppelt so viel drin ist: Valeria nutzt jetzt eine eigene Palette (`ValeriaPalette`, wie Suburbs), Kisten werden zu Korpus + Deckel gefaltet (`ContainerMerge`). Suburbs vorher 52–125 (29–41) → nachher 58–158 (30–52), meist durch mehr Gegner im Bild. FPS am Handy nicht gemessen.
+- **Offen:** am POCO X3 FPS messen (v. a. Suburbs Allee/Feldweg). Minimap zeigt Varianten-Props immer (Bake mit allen). NavMesh ist mit allen Varianten gebacken (fehlt eine Sperre, umgehen Gegner ein leeres Loch). Innenräume könnten dichter sein (Häuser haben schon Möbel, es passt oft nur 1–2 Teil dazu).
+
 ## Stand 21.12., Mac: Grafik-Einstellung, billigere Effekt-Lichter (Orhan: „ruckelt beim Schießen“)
 
 - **Ursache:** Jeder Schuss, Treffer und Tod machte ein echtes Punktlicht (Pool 6, Mündung 11 x Stärke über 7,5 m), dazu je Gegner-Telegraph ein neues Licht. Nachtkampf im Editor: bis 9 Punktlichter gleichzeitig (5 davon Effekte), auf jedes Pixel in Reichweite gerechnet, dazu volle Auflösung mit 4x MSAA auf dem Mobile-Asset.
