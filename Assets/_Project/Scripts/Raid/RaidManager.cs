@@ -43,6 +43,8 @@ namespace Dustline.Raid
         public const int TutorialCrystals = 30;
 
         public event Action<RaidResult> Ended;
+        // Every enemy that goes down in this raid, for counting more than the numbers (quests: map, weapon, distance).
+        public event Action<RangedEnemy> EnemyDefeated;
 
         Equipment gear;
 
@@ -167,6 +169,7 @@ namespace Dustline.Raid
                 stats.raiderKills++;
             else
                 stats.scavengerKills++;
+            EnemyDefeated?.Invoke(enemy);
         }
 
         void OnEnable()

@@ -61,6 +61,17 @@ namespace Dustline.Loot
 
         List<ItemStack> preset;
 
+        // Items that lie inside on top of the roll (quest items, Dustline.Quests). Call before the container is opened.
+        public void AddExtra(ItemStack stack)
+        {
+            if (stack.IsEmpty || opened)
+                return;
+            extras ??= new List<ItemStack>();
+            extras.Add(stack);
+        }
+
+        List<ItemStack> extras;
+
         // Still worth walking to: closed, or open with something left in it.
         public bool HasLootLeft => !opened || (loot != null && !loot.IsEmpty);
 
@@ -112,6 +123,14 @@ namespace Dustline.Loot
                 : definition != null
                 ? ContainerLoot.Roll(definition.Table, definition.MinItems + extra, definition.MaxItems + extra, random, GuaranteedWithTrophy(random), Bonus)
                 : new ContainerLoot();
+            if (extras != null)
+            {
+                // the extras first, so a big quest item always finds its place
+                var all = new List<ItemStack>(extras);
+                foreach (GridInventory.Entry e in loot.Items)
+                    all.Add(e.Stack);
+                loot = ContainerLoot.FromStacks(all);
+            }
             CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);
         }
 

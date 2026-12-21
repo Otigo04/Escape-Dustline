@@ -16,7 +16,9 @@ namespace Dustline.Progression
         Pass,
         Trader,
         Building,
-        SkillTree
+        SkillTree,
+        // the Quests tab of a trader (Id = building id; "#story" at the end opens the main story)
+        Quests
     }
 
     public struct Goal
@@ -44,7 +46,7 @@ namespace Dustline.Progression
     public static class NextGoal
     {
         public static Goal Pick(GameState state, Func<string, TraderStock> stockFor, OrderBoard orders, PassService pass,
-            Func<string, bool> built = null)
+            Func<string, bool> built = null, Quests.QuestBook quests = null)
         {
             built = built ?? (id => IsBuilt(state, id));
 
@@ -53,6 +55,9 @@ namespace Dustline.Progression
                 return new Goal(GoalTarget.Orders, orders.Pending == 1 ? "Order done: claim your reward" : $"{orders.Pending} orders done: claim your rewards");
             if (pass != null && pass.Phase == PassPhase.Active && pass.PendingCount - pass.TasksPending > 0)
                 return new Goal(GoalTarget.Pass, $"Season Pass tier {pass.Tier} reached: claim it");
+            Goal? questDone = QuestGoal(quests, Quests.QuestStatus.Ready);
+            if (questDone.HasValue)
+                return questDone.Value;
 
             var traders = new List<(Dealer dealer, TraderStock stock)>();
             if (stockFor != null)
@@ -74,7 +79,12 @@ namespace Dustline.Progression
             if (points > 0)
                 return new Goal(GoalTarget.SkillTree, points == 1 ? "Spend your skill point" : $"Spend {points} skill points");
 
-            // 3. the trader rank closest to done (level met), with its first open task
+            // 3. the questline: a running quest with its next objective, else a new quest to take
+            Goal? quest = QuestGoal(quests, Quests.QuestStatus.Active) ?? QuestGoal(quests, Quests.QuestStatus.Available);
+            if (quest.HasValue)
+                return quest.Value;
+
+            // 4. the trader rank closest to done (level met), with its first open task
             Goal? best = null;
             float bestShare = -1f;
             int lowestGate = int.MaxValue;
@@ -124,7 +134,7 @@ namespace Dustline.Progression
             if (best.HasValue)
                 return best.Value;
 
-            // 4. today's open orders
+            // 5. today's open orders
             if (orders != null)
             {
                 Goal? order = OpenOrder(orders);
@@ -132,17 +142,17 @@ namespace Dustline.Progression
                     return order.Value;
             }
 
-            // 5. a level gate: the trader rank that opens first
+            // 6. a level gate: the trader rank that opens first
             if (gated.stock != null)
                 return new Goal(GoalTarget.Trader, $"Reach level {lowestGate} for {gated.dealer.Name} rank {state.Trader(gated.stock.Id).level + 1}",
                     gated.dealer.BuildingId, state.Profile.Progress);
 
-            // 6. the next building level to save up for
+            // 7. the next building level to save up for
             Goal? saving = SaveFor(state);
             if (saving.HasValue)
                 return saving.Value;
 
-            // 7. the season pass
+            // 8. the season pass
             if (pass != null && pass.Phase == PassPhase.Active && pass.Tier < pass.Pack.TierCount)
             {
                 var (into, size) = pass.TierProgress;
@@ -150,6 +160,64 @@ namespace Dustline.Progression
             }
 
             return new Goal(GoalTarget.Raid, "Go on a raid: loot, XP and coins wait out there");
+        }
+
+        // A quest in this state: ready ones first by the order of the files, running ones the tracked first, new ones the
+        // main story first. Null without one.
+        static Goal? QuestGoal(Quests.QuestBook quests, Quests.QuestStatus status)
+        {
+            if (quests == null)
+                return null;
+            var candidates = new List<Quests.QuestDef>();
+            if (status == Quests.QuestStatus.Active)
+                candidates.AddRange(quests.TrackedOrRunning());
+            foreach (Quests.QuestDef q in quests.Pack.quests)
+                if (q.IsStory && !candidates.Contains(q))
+                    candidates.Add(q);
+            foreach (Quests.QuestDef q in quests.Pack.quests)
+                if (!candidates.Contains(q))
+                    candidates.Add(q);
+
+            foreach (Quests.QuestDef q in candidates)
+            {
+                if (quests.Status(q) != status)
+                    continue;
+                string target = QuestTarget(q);
+                string who = Quests.QuestKinds.GiverName(q.giver);
+                switch (status)
+                {
+                    case Quests.QuestStatus.Ready:
+                        return new Goal(GoalTarget.Quests, $"Quest done: turn in \"{q.name}\" ({who})", target, 1f);
+                    case Quests.QuestStatus.Available:
+                        return new Goal(GoalTarget.Quests, $"New quest from {who}: {q.name}", target);
+                    default:
+                    {
+                        List<Quests.QuestObjective> list = quests.Objectives(q);
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            int done = quests.Progress(q, i);
+                            if (done >= list[i].count)
+                                continue;
+                            string task = Quests.QuestText.Objective(list[i], quests.Pack, quests.World.ItemName);
+                            return new Goal(GoalTarget.Quests, $"{q.name}: {task} {done}/{list[i].count}", target, done / (float)Math.Max(1, list[i].count));
+                        }
+                        // a decision waits at the trader
+                        return new Goal(GoalTarget.Quests, $"{q.name}: make your choice ({who})", target);
+                    }
+                }
+            }
+            return null;
+        }
+
+        // The stall whose window shows the quest: the giver's, Mara's story at the Trader Post.
+        static string QuestTarget(Quests.QuestDef q)
+        {
+            if (q.IsStory)
+                return "trader_post#story";
+            foreach (Dealer dealer in Dealers.All)
+                if (dealer.StockId == q.giver)
+                    return dealer.BuildingId;
+            return "trader_post";
         }
 
         // The open order with the most progress (today first, then this week).
@@ -228,6 +296,7 @@ namespace Dustline.Progression
                 case "quest_story": return $"Expand traders {n} time{s}";
                 case "raid_death": return $"Go on {n} raid{s}";
                 case "daily_claim": return "Claim the daily bonus";
+                case "quest_done": return $"Finish {n} quest{s}";
                 default: return c.id;
             }
         }

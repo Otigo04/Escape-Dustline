@@ -1,0 +1,804 @@
+using System;
+using System.Collections.Generic;
+
+namespace Dustline.Quests
+{
+    // What the quest book may read and change in the game. The game passes GameState through QuestWorld, tests a fake.
+    public interface IQuestWorld
+    {
+        // pieces in storage
+        int Stored(string itemId);
+        // pieces anywhere the player keeps things: storage, backpack and safe container
+        int Owned(string itemId);
+        // takes pieces from storage; false (and nothing taken) if there are not enough
+        bool Take(string itemId, int count);
+        // puts pieces into storage; returns how many did not fit
+        int Give(string itemId, int count);
+        bool ItemExists(string itemId);
+        string ItemName(string itemId);
+        // 0 when the trader is not built
+        int TraderRank(string traderId);
+        bool TraderBuilt(string traderId);
+        bool MapAvailable(string mapId);
+        bool TutorialDone { get; }
+        bool CampDone { get; }
+        int PlayerLevel { get; }
+        void Grant(int coins, int crystals, int xp);
+        // true if the cosmetic exists and was given
+        bool GiveCosmetic(string cosmeticId);
+        // goods given to a trader (the progress bus counts them for orders and the pass)
+        void HandedIn(string itemId, int count);
+    }
+
+    public enum QuestStatus
+    {
+        // not shown: its map is not in the game yet, or a secret not found yet
+        Hidden,
+        Locked,
+        Available,
+        Active,
+        Ready,
+        Done
+    }
+
+    public enum QuestResult
+    {
+        Ok,
+        Unknown,
+        NotAvailable,
+        NotActive,
+        NotDone,
+        StorageFull,
+        MissingItems,
+        NoChoice
+    }
+
+    // The quests of one save (questline masterplan): which are open, what counts, what they pay. Plain C#, so the
+    // state machine runs in tests: Locked -> Available -> (Accept) Active -> Ready -> (Claim) Done. Raids report through
+    // ApplyRaid once they end; goods, ranks and the tutorial are read live from the world.
+    public class QuestBook
+    {
+        public QuestPack Pack { get; }
+        public SavedQuests Save { get; }
+
+        readonly IQuestWorld world;
+        readonly Action changed;
+        readonly Action<string> emit;
+
+        // changed: the save has to be written. emit: progress bus (quest_done).
+        public QuestBook(QuestPack pack, SavedQuests save, IQuestWorld world, Action changed = null, Action<string> emit = null)
+        {
+            Pack = pack;
+            Save = save;
+            this.world = world;
+            this.changed = changed;
+            this.emit = emit;
+            Save.Heal();
+        }
+
+        public IQuestWorld World => world;
+
+        public QuestDef Def(string questId) => Pack.Find(questId);
+
+        // ----- status -----
+
+        public QuestStatus Status(QuestDef q)
+        {
+            if (q == null)
+                return QuestStatus.Hidden;
+            SavedQuest saved = Save.Find(q.id);
+            if (saved != null && saved.state == QuestState.Done)
+                return QuestStatus.Done;
+            foreach (string map in q.maps)
+                if (!world.MapAvailable(map))
+                    return QuestStatus.Hidden;
+            if (saved != null)
+            {
+                bool complete = IsComplete(q, saved);
+                if (q.secret && !complete)
+                    return QuestStatus.Hidden;
+                return complete ? QuestStatus.Ready : QuestStatus.Active;
+            }
+
+            if (q.secret)
+                return QuestStatus.Hidden;
+            return LockReason(q) == null ? QuestStatus.Available : QuestStatus.Locked;
+        }
+
+        public QuestStatus Status(string questId) => Status(Def(questId));
+
+        // Why a quest is not open yet, null when it is.
+        public string LockReason(QuestDef q)
+        {
+            if (!q.IsStory)
+            {
+                if (!world.TraderBuilt(q.giver))
+                    return $"Build the {QuestKinds.GiverName(q.giver)}";
+                if (world.TraderRank(q.giver) < q.Rank)
+                    return $"{QuestKinds.GiverName(q.giver)} rank {q.Rank}";
+            }
+            foreach (string after in q.after)
+            {
+                SavedQuest done = Save.Find(after);
+                if (done == null || done.state != QuestState.Done)
+                {
+                    QuestDef before = Def(after);
+                    return "After \"" + (before != null ? before.name : after) + "\"";
+                }
+            }
+            if (q.level > 0 && world.PlayerLevel < q.level)
+                return $"Level {q.level}";
+            return null;
+        }
+
+        public bool IsDone(string questId)
+        {
+            SavedQuest s = Save.Find(questId);
+            return s != null && s.state == QuestState.Done;
+        }
+
+        public List<QuestObjective> Objectives(QuestDef q)
+        {
+            SavedQuest saved = Save.Find(q.id);
+            return q.Objectives(saved != null ? saved.choice : null);
+        }
+
+        // Progress of one objective: stored for raid work, read live for goods, ranks and the tutorial.
+        public int Progress(QuestDef q, int index)
+        {
+            SavedQuest saved = Save.Find(q.id);
+            List<QuestObjective> list = q.Objectives(saved != null ? saved.choice : null);
+            if (index < 0 || index >= list.Count)
+                return 0;
+            if (saved != null && saved.state == QuestState.Done)
+                return list[index].count;
+            return Math.Min(list[index].count, Count(list[index], saved, index));
+        }
+
+        int Count(QuestObjective o, SavedQuest saved, int index)
+        {
+            switch (o.kind)
+            {
+                case QuestKinds.HandIn: return world.Stored(o.item);
+                case QuestKinds.State: return StateCount(o.item);
+                default: return saved != null ? saved.Count(index) : 0;
+            }
+        }
+
+        int StateCount(string what)
+        {
+            switch (what)
+            {
+                case "tutorial": return world.TutorialDone ? 1 : 0;
+                case "camp": return world.CampDone ? 1 : 0;
+                case "built":
+                case "rank2":
+                {
+                    int n = 0;
+                    foreach (string giver in QuestKinds.Givers)
+                        if (giver != QuestKinds.Mara && (what == "built" ? world.TraderBuilt(giver) : world.TraderRank(giver) >= 2))
+                            n++;
+                    return n;
+                }
+                default: return 0;
+            }
+        }
+
+        bool IsComplete(QuestDef q, SavedQuest saved)
+        {
+            if (q.choices.Count > 0 && string.IsNullOrEmpty(saved.choice))
+                return false;
+            List<QuestObjective> list = q.Objectives(saved.choice);
+            for (int i = 0; i < list.Count; i++)
+                if (Math.Min(list[i].count, Count(list[i], saved, i)) < list[i].count)
+                    return false;
+            return true;
+        }
+
+        // Quests of one giver (or the story) the player can see, in the order of the files.
+        public List<QuestDef> Visible(string giver)
+        {
+            var list = new List<QuestDef>();
+            foreach (QuestDef q in Pack.quests)
+                if (q.giver == giver && Status(q) != QuestStatus.Hidden)
+                    list.Add(q);
+            return list;
+        }
+
+        // Quests that wait for a delivery at this trader (DELIVER to someone other than the giver).
+        public List<QuestDef> DeliveriesTo(string traderId)
+        {
+            var list = new List<QuestDef>();
+            foreach (QuestDef q in Pack.quests)
+            {
+                if (Status(q) != QuestStatus.Active)
+                    continue;
+                List<QuestObjective> objectives = Objectives(q);
+                for (int i = 0; i < objectives.Count; i++)
+                    if (objectives[i].kind == QuestKinds.Deliver && DeliverTo(q, objectives[i]) == traderId && Progress(q, i) < objectives[i].count)
+                    {
+                        list.Add(q);
+                        break;
+                    }
+            }
+            return list;
+        }
+
+        // Whom a delivery goes to: the named trader, or the giver while that trader is not built (masterplan 7.1, Q-WD-01-03).
+        public string DeliverTo(QuestDef q, QuestObjective o)
+        {
+            if (string.IsNullOrEmpty(o.to) || o.to == q.giver)
+                return q.giver;
+            return o.to == QuestKinds.Mara || world.TraderBuilt(o.to) ? o.to : q.giver;
+        }
+
+        public int Count(QuestStatus status)
+        {
+            int n = 0;
+            foreach (QuestDef q in Pack.quests)
+                if (Status(q) == status)
+                    n++;
+            return n;
+        }
+
+        // Quests finished and waiting for their reward, of one giver (null = all).
+        public int ReadyCount(string giver = null)
+        {
+            int n = 0;
+            foreach (QuestDef q in Pack.quests)
+                if ((giver == null || q.giver == giver) && Status(q) == QuestStatus.Ready)
+                    n++;
+            return n;
+        }
+
+        // ----- actions -----
+
+        public QuestResult Accept(string questId)
+        {
+            QuestDef q = Def(questId);
+            if (q == null)
+                return QuestResult.Unknown;
+            if (Status(q) != QuestStatus.Available)
+                return QuestResult.NotAvailable;
+            if (!Issue(q.issue))
+                return QuestResult.StorageFull;
+
+            Save.quests.Add(new SavedQuest { id = q.id });
+            if (Save.tracked.Count < QuestPack.MaxTracked && !q.secret && HasRaidWork(q))
+                Save.tracked.Add(q.id);
+            changed?.Invoke();
+            return QuestResult.Ok;
+        }
+
+        // Puts issued items into storage, all or nothing.
+        bool Issue(List<QuestItemCount> items)
+        {
+            var given = new List<QuestItemCount>();
+            foreach (QuestItemCount give in items)
+            {
+                int left = world.Give(give.item, give.count);
+                given.Add(new QuestItemCount { item = give.item, count = give.count - left });
+                if (left > 0)
+                {
+                    foreach (QuestItemCount back in given)
+                        if (back.count > 0)
+                            world.Take(back.item, back.count);
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Picks an option of a decision. An option without objectives finishes the quest right away.
+        public QuestResult Choose(string questId, string choiceId)
+        {
+            QuestDef q = Def(questId);
+            SavedQuest saved = q != null ? Save.Find(questId) : null;
+            if (q == null || saved == null)
+                return QuestResult.Unknown;
+            if (saved.state != QuestState.Active || !string.IsNullOrEmpty(saved.choice))
+                return QuestResult.NotActive;
+            if (q.Choice(choiceId) == null)
+                return QuestResult.NoChoice;
+
+            saved.choice = choiceId;
+            changed?.Invoke();
+            return Status(q) == QuestStatus.Ready ? Claim(questId) : QuestResult.Ok;
+        }
+
+        // Hands a quest item to the trader of a DELIVER objective.
+        public QuestResult Deliver(string questId, int index)
+        {
+            QuestDef q = Def(questId);
+            SavedQuest saved = q != null ? Save.Find(questId) : null;
+            if (q == null || saved == null || saved.state != QuestState.Active)
+                return QuestResult.NotActive;
+            List<QuestObjective> list = q.Objectives(saved.choice);
+            if (index < 0 || index >= list.Count || list[index].kind != QuestKinds.Deliver)
+                return QuestResult.Unknown;
+
+            QuestObjective o = list[index];
+            int missing = o.count - saved.Count(index);
+            if (missing <= 0)
+                return QuestResult.Ok;
+            int have = Math.Min(missing, world.Stored(o.item));
+            if (have <= 0 || !world.Take(o.item, have))
+                return QuestResult.MissingItems;
+            saved.Set(index, saved.Count(index) + have);
+            changed?.Invoke();
+            return QuestResult.Ok;
+        }
+
+        // How many issued items are missing (lost in a raid): the trader hands out new ones (masterplan 4.4).
+        public int MissingIssued(QuestDef q, out string itemId)
+        {
+            itemId = null;
+            SavedQuest saved = Save.Find(q.id);
+            if (saved == null || saved.state != QuestState.Active)
+                return 0;
+            List<QuestObjective> list = q.Objectives(saved.choice);
+            foreach (QuestItemCount give in q.issue)
+            {
+                int used = 0;
+                for (int i = 0; i < list.Count; i++)
+                    if ((list[i].kind == QuestKinds.Place || list[i].kind == QuestKinds.Deliver) && list[i].item == give.item)
+                        used += Math.Min(list[i].count, saved.Count(i));
+                int missing = give.count - used - world.Owned(give.item);
+                if (missing > 0)
+                {
+                    itemId = give.item;
+                    return missing;
+                }
+            }
+            return 0;
+        }
+
+        public QuestResult Reissue(string questId)
+        {
+            QuestDef q = Def(questId);
+            if (q == null)
+                return QuestResult.Unknown;
+            int missing = MissingIssued(q, out string item);
+            if (missing <= 0)
+                return QuestResult.NotAvailable;
+            int left = world.Give(item, missing);
+            changed?.Invoke();
+            return left > 0 ? QuestResult.StorageFull : QuestResult.Ok;
+        }
+
+        public QuestResult Claim(string questId)
+        {
+            QuestDef q = Def(questId);
+            if (q == null)
+                return QuestResult.Unknown;
+            if (Status(q) != QuestStatus.Ready)
+                return QuestResult.NotDone;
+
+            SavedQuest saved = Save.Find(q.id);
+            List<QuestObjective> list = q.Objectives(saved.choice);
+            // goods leave the storage first, so nothing is paid for goods that are gone
+            foreach (QuestObjective o in list)
+                if (o.kind == QuestKinds.HandIn && world.Stored(o.item) < o.count)
+                    return QuestResult.MissingItems;
+            foreach (QuestObjective o in list)
+                if (o.kind == QuestKinds.HandIn && world.Take(o.item, o.count))
+                    world.HandedIn(o.item, o.count);
+
+            saved.state = QuestState.Done;
+            saved.counts.Clear();
+            Save.tracked.Remove(q.id);
+            // the found quest items go to the trader; spare copies no open quest needs are thrown away
+            foreach (QuestObjective o in list)
+                if (o.kind == QuestKinds.Fetch)
+                    world.Take(o.item, Math.Min(o.count, world.Stored(o.item)));
+            foreach (QuestObjective o in list)
+                if ((o.kind == QuestKinds.Fetch || o.kind == QuestKinds.Place || o.kind == QuestKinds.Deliver) && !StillNeeded(o.item))
+                    world.Take(o.item, world.Stored(o.item));
+            foreach (QuestItemCount give in q.issue)
+                if (!StillNeeded(give.item))
+                    world.Take(give.item, world.Stored(give.item));
+
+            Pay(q.reward);
+            QuestChoice choice = q.Choice(saved.choice);
+            if (choice != null)
+                Pay(choice.reward);
+            changed?.Invoke();
+            emit?.Invoke("quest_done");
+            return QuestResult.Ok;
+        }
+
+        bool StillNeeded(string itemId)
+        {
+            foreach (SavedQuest s in Save.quests)
+            {
+                if (s.state != QuestState.Active)
+                    continue;
+                QuestDef q = Def(s.id);
+                if (q == null)
+                    continue;
+                foreach (QuestObjective o in q.Objectives(s.choice))
+                    if (o.item == itemId && (o.kind == QuestKinds.Fetch || o.kind == QuestKinds.Place || o.kind == QuestKinds.Deliver))
+                        return true;
+                foreach (QuestItemCount give in q.issue)
+                    if (give.item == itemId)
+                        return true;
+            }
+            return false;
+        }
+
+        void Pay(QuestReward r)
+        {
+            world.Grant(r.coins, r.crystals, r.Xp);
+            foreach (QuestItemCount item in r.items)
+                Owe(item.item, item.count);
+            if (!string.IsNullOrEmpty(r.title) && !Save.titles.Contains(r.title))
+                Save.titles.Add(r.title);
+            if (!string.IsNullOrEmpty(r.cosmetic) && !world.GiveCosmetic(r.cosmetic) && !Save.cosmetics.Contains(r.cosmetic))
+                Save.cosmetics.Add(r.cosmetic);
+            foreach (string flag in r.flags)
+                if (!Save.flags.Contains(flag))
+                    Save.flags.Add(flag);
+            foreach (QuestDeal deal in r.deals)
+            {
+                string key = deal.trader + ":" + deal.item;
+                if (!Save.deals.Contains(key))
+                    Save.deals.Add(key);
+            }
+            PayOwed();
+        }
+
+        void Owe(string itemId, int count)
+        {
+            foreach (SavedOwed o in Save.owed)
+                if (o.item == itemId)
+                {
+                    o.count += count;
+                    return;
+                }
+            Save.owed.Add(new SavedOwed { item = itemId, count = count });
+        }
+
+        // Gives what is owed and fits: items the game knows now (a later build) and storage room. True if anything moved.
+        public bool PayOwed()
+        {
+            bool moved = false;
+            foreach (SavedOwed o in new List<SavedOwed>(Save.owed))
+            {
+                if (!world.ItemExists(o.item))
+                    continue;
+                int left = world.Give(o.item, o.count);
+                if (left == o.count)
+                    continue;
+                moved = true;
+                o.count = left;
+            }
+            Save.owed.RemoveAll(o => o.count <= 0);
+            return moved;
+        }
+
+        public bool HasFlag(string flag) => Save.flags.Contains(flag);
+
+        public bool DealOpen(string traderId, string itemId) => Save.deals.Contains(traderId + ":" + itemId);
+
+        // The turn-in line, with the variant of a set flag (masterplan 6.4, Q-QM-04-04).
+        public string TurnInText(QuestDef q)
+        {
+            foreach (QuestLine line in q.turnin_if)
+                if (HasFlag(line.flag))
+                    return line.text;
+            SavedQuest saved = Save.Find(q.id);
+            QuestChoice choice = saved != null ? q.Choice(saved.choice) : null;
+            return choice != null && !string.IsNullOrEmpty(choice.turnin) ? choice.turnin : q.turnin;
+        }
+
+        // ----- tracking -----
+
+        public bool IsTracked(string questId) => Save.tracked.Contains(questId);
+
+        public void Track(string questId, bool on)
+        {
+            if (on && !Save.tracked.Contains(questId))
+            {
+                if (Save.tracked.Count >= QuestPack.MaxTracked)
+                    Save.tracked.RemoveAt(0);
+                Save.tracked.Add(questId);
+            }
+            else if (!on)
+                Save.tracked.Remove(questId);
+            changed?.Invoke();
+        }
+
+        // The quests the HUD shows: the tracked ones that are still running, else the first running ones with raid work.
+        public List<QuestDef> TrackedOrRunning()
+        {
+            var list = new List<QuestDef>();
+            foreach (string id in Save.tracked)
+            {
+                QuestDef q = Def(id);
+                if (q != null && Status(q) == QuestStatus.Active)
+                    list.Add(q);
+            }
+            if (list.Count > 0)
+                return list;
+            foreach (SavedQuest s in Save.quests)
+            {
+                QuestDef q = Def(s.id);
+                if (q != null && Status(q) == QuestStatus.Active && HasRaidWork(q) && list.Count < QuestPack.MaxTracked)
+                    list.Add(q);
+            }
+            return list;
+        }
+
+        bool HasRaidWork(QuestDef q)
+        {
+            foreach (QuestObjective o in q.Objectives(null))
+                if (QuestKinds.InRaid(o.kind))
+                    return true;
+            foreach (QuestChoice c in q.choices)
+                foreach (QuestObjective o in c.objectives)
+                    if (QuestKinds.InRaid(o.kind))
+                        return true;
+            return false;
+        }
+
+        // ----- upkeep -----
+
+        // Automatic story steps, secrets that open by themselves, owed items. Safe to call often.
+        public void Refresh()
+        {
+            bool dirty = PayOwed();
+            foreach (QuestDef q in Pack.quests)
+            {
+                if (!q.auto && !q.secret)
+                    continue;
+                if (Save.Find(q.id) == null)
+                {
+                    bool mapsOk = true;
+                    foreach (string map in q.maps)
+                        mapsOk &= world.MapAvailable(map);
+                    if (mapsOk && LockReason(q) == null)
+                    {
+                        Save.quests.Add(new SavedQuest { id = q.id });
+                        dirty = true;
+                    }
+                }
+                if (q.auto && Status(q) == QuestStatus.Ready && q.reward.IsEmpty)
+                {
+                    SavedQuest saved = Save.Find(q.id);
+                    saved.state = QuestState.Done;
+                    saved.counts.Clear();
+                    dirty = true;
+                }
+            }
+            if (dirty)
+                changed?.Invoke();
+        }
+
+        // ----- raids -----
+
+        // The quests that count in a raid on this map, and their objectives (for the director that places items and zones).
+        public IEnumerable<(QuestDef quest, int index, QuestObjective objective)> RaidWork(string map)
+        {
+            foreach (SavedQuest s in Save.quests)
+            {
+                if (s.state != QuestState.Active)
+                    continue;
+                QuestDef q = Def(s.id);
+                if (q == null)
+                    continue;
+                bool mapsOk = true;
+                foreach (string m in q.maps)
+                    mapsOk &= world.MapAvailable(m);
+                if (!mapsOk)
+                    continue;
+                List<QuestObjective> list = q.Objectives(s.choice);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    QuestObjective o = list[i];
+                    if (!QuestKinds.InRaid(o.kind) || s.Count(i) >= o.count || !OnMap(o, map))
+                        continue;
+                    if (o.kind == QuestKinds.Visit || o.kind == QuestKinds.Place)
+                    {
+                        QuestPlace place = Pack.Place(o.place);
+                        if (place == null || place.map != map)
+                            continue;
+                    }
+                    yield return (q, i, o);
+                }
+            }
+        }
+
+        static bool OnMap(QuestObjective o, string map) => o.maps.Count == 0 || o.maps.Contains(map);
+
+        // Credits the end of a raid to every running quest. Returns a line per objective that moved ("Night Watch: 5/8").
+        public List<string> ApplyRaid(RaidReport report)
+        {
+            var lines = new List<string>();
+            bool dirty = false;
+            foreach (SavedQuest s in Save.quests)
+            {
+                if (s.state != QuestState.Active)
+                    continue;
+                QuestDef q = Def(s.id);
+                if (q == null)
+                    continue;
+                List<QuestObjective> list = q.Objectives(s.choice);
+                SavedQuest after = Applied(q, s, report);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (after.Count(i) == s.Count(i))
+                        continue;
+                    dirty = true;
+                    if (after.Count(i) > s.Count(i) && !q.secret)
+                        lines.Add($"{q.name}: {QuestText.Objective(list[i], Pack, world.ItemName)} {Math.Min(after.Count(i), list[i].count)}/{list[i].count}");
+                }
+                s.counts = after.counts;
+            }
+            if (dirty)
+                changed?.Invoke();
+            return lines;
+        }
+
+        // What the objectives of a running quest would show if the raid ended now with this report (the HUD tracker).
+        public List<int> Preview(QuestDef q, RaidReport report)
+        {
+            var counts = new List<int>();
+            SavedQuest s = Save.Find(q.id);
+            if (s == null)
+                return counts;
+            SavedQuest after = s.state == QuestState.Active ? Applied(q, s, report) : s;
+            List<QuestObjective> list = q.Objectives(s.choice);
+            for (int i = 0; i < list.Count; i++)
+                counts.Add(Math.Min(list[i].count, Count(list[i], after, i)));
+            return counts;
+        }
+
+        // The saved progress of one quest after the raid, on a copy.
+        SavedQuest Applied(QuestDef q, SavedQuest s, RaidReport r)
+        {
+            SavedQuest copy = s.Copy();
+            List<QuestObjective> list = q.Objectives(s.choice);
+            float limit = q.raid_minutes > 0 ? q.raid_minutes * 60f : float.MaxValue;
+
+            if (q.one_raid)
+            {
+                // everything in this one raid (within the time), or nothing of it counts
+                bool all = true;
+                var fresh = new int[list.Count];
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (!QuestKinds.InRaid(list[i].kind))
+                        continue;
+                    fresh[i] = Math.Min(list[i].count, Delta(q, list[i], i, 0, r, limit));
+                    all &= fresh[i] >= list[i].count;
+                }
+                if (all)
+                    for (int i = 0; i < list.Count; i++)
+                        if (QuestKinds.InRaid(list[i].kind))
+                            copy.Set(i, list[i].count);
+                return copy;
+            }
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                QuestObjective o = list[i];
+                if (!QuestKinds.InRaid(o.kind) || copy.Count(i) >= o.count)
+                    continue;
+                if (o.kind == QuestKinds.Streak)
+                {
+                    // a death anywhere breaks the series; a good raid on its maps adds one
+                    if (!r.Extracted)
+                        copy.Set(i, 0);
+                    else if (OnMap(o, r.Map) && KillsMatching(o, r, limit) >= o.min_kills)
+                        copy.Set(i, copy.Count(i) + 1);
+                    continue;
+                }
+                copy.Set(i, Math.Min(o.count, copy.Count(i) + Delta(q, o, i, copy.Count(i), r, limit)));
+            }
+            return copy;
+        }
+
+        // What one raid adds to one objective.
+        int Delta(QuestDef q, QuestObjective o, int index, int had, RaidReport r, float limit)
+        {
+            if (!OnMap(o, r.Map))
+                return 0;
+            switch (o.kind)
+            {
+                case QuestKinds.Kill: return KillsMatching(o, r, limit);
+                case QuestKinds.Boss:
+                {
+                    int n = 0;
+                    foreach (KillRecord k in r.Kills)
+                        if (k.Boss && k.Time <= limit && (string.IsNullOrEmpty(o.target) || o.target == "any" || o.target == k.BossId) && Conditions(o, k, r))
+                            n++;
+                    return n;
+                }
+                case QuestKinds.Search:
+                {
+                    int n = 0;
+                    foreach (OpenRecord open in r.Opened)
+                        if (open.Time <= limit && ContainerMatches(o, open) && InPlace(o.place, open.X, open.Z))
+                            n++;
+                    return n;
+                }
+                case QuestKinds.Heal: return r.Heals;
+                case QuestKinds.Extract: return r.Extracted && r.Seconds <= limit ? 1 : 0;
+                case QuestKinds.Raids: return r.Extracted && KillsMatching(o, r, limit) >= o.min_kills ? 1 : 0;
+                case QuestKinds.Fetch: return r.Extracted && r.Seconds <= limit ? r.BroughtOf(o.item) : 0;
+                case QuestKinds.Visit:
+                {
+                    if (!r.Extracted || (o.cond.Contains("night") && !r.Night) || (o.cond.Contains("day") && r.Night))
+                        return 0;
+                    foreach (SpotRecord v in r.Visited)
+                        if (v.Place == o.place && v.Time <= limit)
+                            return 1;
+                    return 0;
+                }
+                case QuestKinds.Place:
+                {
+                    int n = 0;
+                    foreach (SpotRecord p in r.Placed)
+                        if (p.Quest == q.id && p.Objective == index && p.Time <= limit)
+                            n += Math.Max(1, p.Count);
+                    return n;
+                }
+                default: return 0;
+            }
+        }
+
+        int KillsMatching(QuestObjective o, RaidReport r, float limit)
+        {
+            int n = 0;
+            foreach (KillRecord k in r.Kills)
+                if (k.Time <= limit && TargetMatches(o.target, k) && InPlace(o.place, k.X, k.Z) && Conditions(o, k, r))
+                    n++;
+            return n;
+        }
+
+        static bool TargetMatches(string target, KillRecord k)
+        {
+            switch (target)
+            {
+                case "raider": return k.Raider;
+                case "scavenger": return !k.Raider && !k.Boss;
+                case "elite": return k.Elite;
+                default: return true;
+            }
+        }
+
+        bool InPlace(string placeId, float x, float z)
+        {
+            if (string.IsNullOrEmpty(placeId))
+                return true;
+            QuestPlace place = Pack.Place(placeId);
+            return place != null && place.Contains(x, z);
+        }
+
+        static bool ContainerMatches(QuestObjective o, OpenRecord open)
+        {
+            if (string.IsNullOrEmpty(o.container))
+                return !open.Body;
+            if (o.container == "body")
+                return open.Body;
+            return !open.Body && open.Kind != null && open.Kind.IndexOf(o.container, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        static bool Conditions(QuestObjective o, KillRecord k, RaidReport r)
+        {
+            foreach (string c in o.cond)
+            {
+                if (c == "night" && !r.Night) return false;
+                if (c == "day" && r.Night) return false;
+                if (c == "pistol" && k.WeaponClass != "pistol") return false;
+                if (c == "rifle" && k.WeaponClass != "rifle") return false;
+                if (c == "energy" && !k.Energy) return false;
+                if (c.StartsWith("weapon:", StringComparison.Ordinal) && k.WeaponId != c.Substring(7)) return false;
+                if (c.StartsWith("dist:", StringComparison.Ordinal) && float.TryParse(c.Substring(5), System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out float meters) && k.Distance < meters)
+                    return false;
+            }
+            return true;
+        }
+    }
+}

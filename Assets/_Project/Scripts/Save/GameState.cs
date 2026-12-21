@@ -87,6 +87,9 @@ namespace Dustline.Save
         // Daily and weekly orders (Dustline.Orders.OrderBoard works on this block).
         public Orders.SavedOrders OrdersSave { get; private set; } = new Orders.SavedOrders();
 
+        // Trader questlines and the main story (Dustline.Quests.QuestBook works on this block).
+        public Quests.SavedQuests QuestsSave { get; private set; } = new Quests.SavedQuests();
+
         // A raid has started and not ended yet (saved once at the start of a raid, see RaidManager).
         public bool RaidInProgress { get; private set; }
         // Set by ResolveAbandonedRaid for the camp to tell the player once (not saved).
@@ -432,6 +435,7 @@ namespace Dustline.Save
             data.passHistory.AddRange(PassHistory);
             data.clockSeenUtc = Clock.LastSeenUtc;
             data.orders = OrdersSave;
+            data.quests = QuestsSave;
             data.raidInProgress = RaidInProgress;
             foreach (Crafting.CraftJob job in craftJobs)
                 data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
@@ -479,6 +483,11 @@ namespace Dustline.Save
             state.Clock.Restore(data.clockSeenUtc);
             if (data.orders != null)
                 state.OrdersSave = data.orders;
+            if (data.quests != null)
+            {
+                data.quests.Heal();
+                state.QuestsSave = data.quests;
+            }
             state.RaidInProgress = data.raidInProgress;
 
             // the storage grid keeps the places of its items

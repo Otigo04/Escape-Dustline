@@ -40,7 +40,7 @@ namespace Dustline.Orders
         {
             "raid_extract", "raid_extract_night", "raid_extract_value", "raid_extract_streak", "raid_death",
             "kill", "search", "boss_kill", "handin_tag", "handin_cat", "sell_coins", "craft", "quest_story", "quest_daily",
-            "daily_claim"
+            "daily_claim", "quest_done"
         };
 
         // Design floors (masterplan 11.1/11.2, analyse-progression F9) and the weekly crystal cap (liveops 3.5).

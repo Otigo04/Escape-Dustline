@@ -95,6 +95,9 @@ namespace Dustline.Save
         // Daily and weekly orders (Dustline.Orders). Older files lack them: the board draws new ones.
         public Orders.SavedOrders orders = new Orders.SavedOrders();
 
+        // Trader questlines and the main story (Dustline.Quests). Older files lack it: no quest started yet.
+        public Quests.SavedQuests quests = new Quests.SavedQuests();
+
         // Set (and written once) when a raid starts, cleared when it ends. Still set on load: the app was closed in the
         // middle of a raid, which counts as a death (GameState.ResolveAbandonedRaid). Older files: false.
         public bool raidInProgress;

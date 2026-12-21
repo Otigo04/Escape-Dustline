@@ -37,6 +37,12 @@ namespace Dustline.Trading
             }
         }
 
+        // Deals a quest opened before their rank (questline masterplan 4.3, DEAL): trader id and item id. Set by the quest
+        // book of the running game (Dustline.Quests.QuestRuntime); null in tests.
+        public static Func<string, string, bool> OpenedEarly;
+
+        int RequiredFor(ItemDefinition item, int level) => OpenedEarly != null && OpenedEarly(id, item.Id) ? 1 : level;
+
         // Ammunition is sold by the box.
         public static int BundleOf(ItemDefinition item) => item != null && item.Category == ItemCategory.Ammo ? 20 : 1;
 
@@ -50,12 +56,12 @@ namespace Dustline.Trading
                     continue;
 
                 int bundle = BundleOf(item);
-                offers.Add(new TradeOffer { Item = item, Count = bundle, Coins = item.BuyPrice * bundle, RequiredLevel = LevelOf(item) });
+                offers.Add(new TradeOffer { Item = item, Count = bundle, Coins = item.BuyPrice * bundle, RequiredLevel = RequiredFor(item, LevelOf(item)) });
             }
 
             foreach (BarterDeal deal in barters)
                 if (deal != null && deal.item != null && deal.count > 0)
-                    offers.Add(new TradeOffer { Item = deal.item, Count = deal.count, Coins = deal.coins, Pay = deal.pay, RequiredLevel = Math.Max(1, deal.level) });
+                    offers.Add(new TradeOffer { Item = deal.item, Count = deal.count, Coins = deal.coins, Pay = deal.pay, RequiredLevel = RequiredFor(deal.item, Math.Max(1, deal.level)) });
 
             return offers;
         }

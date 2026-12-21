@@ -231,7 +231,8 @@ namespace Dustline.Pass
         public static readonly string[] KnownEvents =
         {
             "raid_extract", "raid_death", "daily_claim", "quest_daily", "quest_story", "quest_weekly", "kill", "search", "boss_kill",
-            "handin_tag", "handin_cat", "sell_coins", "craft", "raid_extract_night", "raid_extract_value", "raid_extract_streak"
+            "handin_tag", "handin_cat", "sell_coins", "craft", "raid_extract_night", "raid_extract_value", "raid_extract_streak",
+            "quest_done"
         };
 
         // what this build can pay out; DECO, TITLE, FRAME, WEAPON_SKIN, PROSPERITY need their systems first (spec P9)

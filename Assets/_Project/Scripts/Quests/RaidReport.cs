@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+
+namespace Dustline.Quests
+{
+    // One enemy the player brought down, as the quests filter it (masterplan 4.2: map, weapon, ammo, night, distance).
+    public struct KillRecord
+    {
+        public bool Raider;
+        public bool Boss;
+        // scrap_warlord, block_captain, the_foreman (see QuestRaidDirector.BossId)
+        public string BossId;
+        // veteran or champion
+        public bool Elite;
+        // the item id of the weapon in hand, and its class: pistol or rifle
+        public string WeaponId;
+        public string WeaponClass;
+        public bool Energy;
+        public float Distance;
+        public float X, Z;
+        // seconds into the raid
+        public float Time;
+    }
+
+    // A container or body the player searched.
+    public struct OpenRecord
+    {
+        // the container definition id (Container_WeaponCase ...)
+        public string Kind;
+        public bool Body;
+        public float X, Z;
+        public float Time;
+    }
+
+    // A place held long enough (VISIT) or a quest item put down (PLACE: quest and objective index).
+    public struct SpotRecord
+    {
+        public string Place;
+        public string Quest;
+        public int Objective;
+        // PLACE: pieces put down at once
+        public int Count;
+        public float Time;
+    }
+
+    // What one raid did for the quests. Filled by QuestRaidDirector while the raid runs, handed to QuestBook.ApplyRaid at the end.
+    // Plain data, so tests build it by hand.
+    public class RaidReport
+    {
+        public string Map = "";
+        public bool Extracted;
+        public bool Night;
+        // length of the raid in seconds
+        public float Seconds;
+        public readonly List<KillRecord> Kills = new List<KillRecord>();
+        public readonly List<OpenRecord> Opened = new List<OpenRecord>();
+        public readonly List<SpotRecord> Visited = new List<SpotRecord>();
+        public readonly List<SpotRecord> Placed = new List<SpotRecord>();
+        // quest items brought out (item id, pieces); spoiled ones are left out
+        public readonly Dictionary<string, int> Brought = new Dictionary<string, int>();
+        public int Heals;
+
+        public int BroughtOf(string itemId) => Brought.TryGetValue(itemId ?? "", out int n) ? n : 0;
+
+        public RaidReport Copy()
+        {
+            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals };
+            copy.Kills.AddRange(Kills);
+            copy.Opened.AddRange(Opened);
+            copy.Visited.AddRange(Visited);
+            copy.Placed.AddRange(Placed);
+            foreach (KeyValuePair<string, int> pair in Brought)
+                copy.Brought[pair.Key] = pair.Value;
+            return copy;
+        }
+    }
+}

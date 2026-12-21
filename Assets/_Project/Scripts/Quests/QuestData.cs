@@ -1,0 +1,239 @@
+using System;
+using System.Collections.Generic;
+
+namespace Dustline.Quests
+{
+    // The quest data as written in Resources/Quests/*.json (questline masterplan, section 13.1, simplified for JsonUtility:
+    // plain classes and lists only, missing fields keep their defaults). Texts are English, like the rest of the game.
+
+    // One thing a quest asks for. Which fields count depends on the kind (see QuestKinds).
+    [Serializable]
+    public class QuestObjective
+    {
+        public string kind = "";
+        public int count = 1;
+        // shown instead of the generated line when set
+        public string text = "";
+        // FETCH, HANDIN, DELIVER, PLACE: the item; STATE: what is checked (tutorial, camp, built, rank)
+        public string item = "";
+        // DELIVER: the trader who takes the item (the giver when empty)
+        public string to = "";
+        // only raids on these maps count (empty = any map)
+        public List<string> maps = new List<string>();
+        // VISIT, PLACE, SEARCH, KILL, STREAK, RAIDS: a place from the pack's places (KILL: kills inside it)
+        public string place = "";
+        // FETCH: where the item lies, one piece per place
+        public List<string> places = new List<string>();
+        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman) or any
+        public string target = "";
+        // KILL and BOSS: night, day, pistol, rifle, energy, weapon:<item id>, dist:<meters>
+        public List<string> cond = new List<string>();
+        // VISIT and PLACE: seconds to stay inside the place
+        public float hold;
+        // STREAK and RAIDS: kills a raid needs to count (with target and place as for KILL)
+        public int min_kills;
+        // SEARCH: kind of container (a ContainerDefinition id part like WeaponCase, MedicalBox) or "body"
+        public string container = "";
+        // FETCH: seconds after the pickup until the item is spoiled (0 = never)
+        public int spoil;
+    }
+
+    [Serializable]
+    public class QuestItemCount
+    {
+        public string item = "";
+        public int count = 1;
+    }
+
+    // A barter or coin deal of a trader that opens before its rank (masterplan 4.3, DEAL).
+    [Serializable]
+    public class QuestDeal
+    {
+        public string trader = "";
+        public string item = "";
+    }
+
+    [Serializable]
+    public class QuestReward
+    {
+        public int coins;
+        public int crystals;
+        // S, M, L, XL or Boss (masterplan 4.3); xp adds on top
+        public string xp_tier = "";
+        public int xp;
+        public List<QuestItemCount> items = new List<QuestItemCount>();
+        public string title = "";
+        public string cosmetic = "";
+        public List<string> flags = new List<string>();
+        public List<QuestDeal> deals = new List<QuestDeal>();
+
+        public bool IsEmpty => coins <= 0 && crystals <= 0 && Xp <= 0 && items.Count == 0 && string.IsNullOrEmpty(title) &&
+                               string.IsNullOrEmpty(cosmetic) && flags.Count == 0 && deals.Count == 0;
+
+        public int Xp => QuestKinds.TierXp(xp_tier) + Math.Max(0, xp);
+    }
+
+    // One option of a decision (CHOICE): its own text, extra objectives, reward and flags.
+    [Serializable]
+    public class QuestChoice
+    {
+        public string id = "";
+        public string label = "";
+        public string reply = "";
+        public List<QuestObjective> objectives = new List<QuestObjective>();
+        public QuestReward reward = new QuestReward();
+        public string turnin = "";
+    }
+
+    // A text that replaces the turn-in line when a world flag is set (masterplan 4.5, requires_flag for dialog only).
+    [Serializable]
+    public class QuestLine
+    {
+        public string flag = "";
+        public string text = "";
+    }
+
+    [Serializable]
+    public class QuestDef
+    {
+        public string id = "";
+        // trader stock id, or "mara" for the main story
+        public string giver = "";
+        public int chapter;
+        public int act;
+        public string name = "";
+        // what the masterplan calls it (HANDIN, FETCH, MULTI ...), for the list
+        public string type = "";
+        // rank of the giver it opens with (0 = the chapter)
+        public int rank;
+        public List<string> after = new List<string>();
+        public int level;
+        // the maps it needs; a map that is not in the game yet hides the quest ([IND])
+        public List<string> maps = new List<string>();
+        public bool secret;
+        // accepted and paid on its own (story steps the tutorial already covers)
+        public bool auto;
+        // all objectives have to be done in one raid, within raid_minutes (0 = any time)
+        public bool one_raid;
+        public int raid_minutes;
+        // the finale of a line: may ask for goods the giver sells (masterplan 14.1)
+        public bool final;
+        public string offer = "";
+        public string turnin = "";
+        public List<QuestLine> turnin_if = new List<QuestLine>();
+        public List<QuestObjective> objectives = new List<QuestObjective>();
+        public List<QuestChoice> choices = new List<QuestChoice>();
+        // handed out on accept (masterplan 4.4: a new one from the trader if it is lost)
+        public List<QuestItemCount> issue = new List<QuestItemCount>();
+        public QuestReward reward = new QuestReward();
+
+        public int Rank => rank > 0 ? rank : Math.Max(1, chapter);
+        public bool IsStory => giver == QuestKinds.Mara;
+
+        public QuestChoice Choice(string choiceId)
+        {
+            foreach (QuestChoice c in choices)
+                if (c.id == choiceId)
+                    return c;
+            return null;
+        }
+
+        // The objectives that count: the quest's own and those of the picked option.
+        public List<QuestObjective> Objectives(string choiceId)
+        {
+            QuestChoice c = string.IsNullOrEmpty(choiceId) ? null : Choice(choiceId);
+            if (c == null || c.objectives.Count == 0)
+                return objectives;
+            var all = new List<QuestObjective>(objectives);
+            all.AddRange(c.objectives);
+            return all;
+        }
+    }
+
+    // A spot on a map that quests point at: a circle (r) or a rectangle (w x d) around x, z.
+    [Serializable]
+    public class QuestPlace
+    {
+        public string id = "";
+        public string map = "";
+        public string name = "";
+        public float x;
+        public float z;
+        public float r = 4f;
+        public float w;
+        public float d;
+
+        public bool Contains(float px, float pz)
+        {
+            if (w > 0f && d > 0f)
+                return Math.Abs(px - x) <= w * 0.5f && Math.Abs(pz - z) <= d * 0.5f;
+            float dx = px - x, dz = pz - z;
+            return dx * dx + dz * dz <= r * r;
+        }
+    }
+
+    public static class QuestKinds
+    {
+        public const string Mara = "mara";
+
+        public const string Kill = "KILL";
+        public const string Boss = "BOSS";
+        public const string Extract = "EXTRACT";
+        public const string Search = "SEARCH";
+        public const string Fetch = "FETCH";
+        public const string HandIn = "HANDIN";
+        public const string Deliver = "DELIVER";
+        public const string Visit = "VISIT";
+        public const string Place = "PLACE";
+        public const string Streak = "STREAK";
+        public const string Raids = "RAIDS";
+        public const string Heal = "HEAL";
+        public const string State = "STATE";
+
+        public static readonly string[] All = { Kill, Boss, Extract, Search, Fetch, HandIn, Deliver, Visit, Place, Streak, Raids, Heal, State };
+
+        // counted in raids (the rest is read from the camp or done at a trader)
+        public static bool InRaid(string kind) =>
+            kind == Kill || kind == Boss || kind == Extract || kind == Search || kind == Fetch || kind == Visit || kind == Place ||
+            kind == Streak || kind == Raids || kind == Heal;
+
+        // read from the state every time, never stored: goods in storage, ranks, buildings, the tutorial
+        public static bool Live(string kind) => kind == HandIn || kind == State;
+
+        public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy" };
+        public static readonly string[] Targets = { "", "any", "raider", "scavenger", "elite" };
+        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman" };
+        public static readonly string[] States = { "tutorial", "camp", "built", "rank2" };
+        public static readonly string[] Givers = { "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer", Mara };
+
+        // XP steps of the masterplan (4.3)
+        public static int TierXp(string tier)
+        {
+            switch (tier)
+            {
+                case "S": return 150;
+                case "M": return 400;
+                case "L": return 900;
+                case "XL": return 2000;
+                case "Boss": return 4000;
+                default: return 0;
+            }
+        }
+
+        public static bool KnownTier(string tier) => string.IsNullOrEmpty(tier) || TierXp(tier) > 0;
+
+        // the trader's name on screen
+        public static string GiverName(string giver)
+        {
+            switch (giver)
+            {
+                case "quartermaster": return "Quartermaster";
+                case "weapon_dealer": return "Weapon Dealer";
+                case "armor_dealer": return "Armor Dealer";
+                case "scrap_dealer": return "Scrap Dealer";
+                case Mara: return "Mara";
+                default: return giver;
+            }
+        }
+    }
+}
