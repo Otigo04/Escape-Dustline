@@ -74,15 +74,20 @@ namespace Dustline.World
             MapSky.Modifier = Sky;
             RangedEnemy.SightScale = Sight;
             GraphicsApplier.Changed += StretchShadows;
+            PowerGrid.Changed += OnPower;
+            powerOut = !PowerGrid.On;
             // the sky may be set already when this comes later than the cycle
             DayNightCycle.Instance?.Refresh();
         }
+
+        static void OnPower(bool on) => SetBlackout(!on);
 
         void Start() => StretchShadows();
 
         void OnDisable()
         {
             GraphicsApplier.Changed -= StretchShadows;
+            PowerGrid.Changed -= OnPower;
             if (shadowAsset != null)
                 shadowAsset.shadowDistance = shadowBefore;
             shadowAsset = null;

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f06cd4af93eff94b9a724c958aec4e1, type: 3}
+  m_Name: Enemy_Engineer
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyDefinition
+  displayName: Engineer
+  rank: 1
+  maxHealth: 70
+  moveSpeed: 3.1
+  detectionRange: 14
+  preferredMinDistance: 6
+  preferredMaxDistance: 9
+  windupSeconds: 0.45
+  turnSpeed: 360
+  weapon: {fileID: 11400000, guid: cd080bfc1afe35043b668dc106bda943, type: 2}
+  grenade: {fileID: 0}
+  grenadeCooldown: 7
+  corpse: {fileID: 11400000, guid: 805cb3a228a7e084ab08ff82c3c1a929, type: 2}
+  role: 0
+  aimLead: 0.4
+  aimNoise: 0.3
+  aimLockSeconds: 0
+  aimLine: 0
+  flankChance: 0
+  grenadeOnlyAtCover: 0
