@@ -55,6 +55,8 @@ namespace Dustline.Quests
                 case "scrap_warlord": return "the Scrap Warlord";
                 case "block_captain": return "the Block Captain";
                 case "the_foreman": return "The Foreman";
+                case "the_dynamo": return "The Dynamo";
+                case "the_compactor": return "The Compactor";
                 default: return "a boss";
             }
         }

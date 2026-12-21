@@ -121,6 +121,8 @@ const ECON = {
     { id: "warlord_crown", name: "Warlord's Crown", cat: "Barter", r: 5, tags: ["Trophy"], size: "2x2", stack: 1, sell: 1500, buy: 0, status: "neu", boss: "Scrap Warlord (Valeria)", d: "Welded from hubcaps and teeth. Proof you ended his reign." },
     { id: "captain_signet", name: "Captain's Signet", cat: "Barter", r: 5, tags: ["Trophy"], size: "1x1", stack: 1, sell: 1400, buy: 0, status: "neu", boss: "Block Captain (Suburbs)", d: "His seal opened every door in Tungelheim." },
     { id: "foreman_key", name: "Foreman's Master Key", cat: "Barter", r: 5, tags: ["Trophy"], size: "1x1", stack: 1, sell: 1800, buy: 0, status: "neu", boss: "The Foreman (Industrial Zone)", d: "Opens the smelter vault. And a lot of questions." },
+    { id: "dynamo_core", name: "Dynamo's Core", cat: "Barter", r: 5, tags: ["Trophy"], size: "1x1", stack: 1, sell: 1400, buy: 0, status: "neu", boss: "The Dynamo (Industrial Zone)", d: "Still spinning. The whole plant went quiet without it." },
+    { id: "compactor_plate", name: "Compactor's Plate", cat: "Barter", r: 5, tags: ["Trophy"], size: "2x2", stack: 1, sell: 1500, buy: 0, status: "neu", boss: "The Compactor (Industrial Zone)", d: "A car door, pressed flat, with a dent for every scavenger." },
 
     // ---- NEW: components (Stufe 2, nur aus der Werkbank) ----
     { id: "metal_plate", name: "Metal Plate", cat: "Component", r: 1, tags: ["Tools"], size: "1x1", stack: 10, sell: 20, buy: 0, status: "neu", d: "Flattened, cut and drilled. Ready for armor." },

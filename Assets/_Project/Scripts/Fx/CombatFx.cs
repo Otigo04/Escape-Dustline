@@ -126,6 +126,46 @@ namespace Dustline.Fx
                 h.FuseBurn(position);
         }
 
+        // A lick of flame: burning ground, a burning body, the Dust Torch. size 1 is about knee high.
+        public static void Flame(Vector3 position, float size)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Flame(position, size);
+        }
+
+        // A bottle of fuel breaks and lights up.
+        public static void FireBurst(Vector3 ground, float radius)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.FireBurst(ground, radius);
+        }
+
+        // A shock grenade goes off: cyan rings and current on the ground.
+        public static void Shock(Vector3 ground, float radius)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Shock(ground, radius);
+        }
+
+        // A small lightning between two points.
+        public static void Arc(Vector3 from, Vector3 to, Color color)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Arc(from, to, color);
+        }
+
+        // A damage number without the rest of a hit (fire).
+        public static void Number(Vector3 position, float amount, Color color)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Number(position, amount, color);
+        }
+
         // A bullet bites into cover: chips of wood or a puff of sand.
         public static void Splinters(Vector3 point, DestructibleKind kind, Color color)
         {

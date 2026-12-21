@@ -93,6 +93,7 @@ namespace Dustline.EditorTools
                 list.GetArrayElementAtIndex(2).objectReferenceValue = scrap;
             });
 
+            IndustrialWeaponBuilder.StockTraders();
             EconomyBaseline.Apply();
             EconomyContentBuilder.ApplyDeals();
             AssetDatabase.SaveAssets();

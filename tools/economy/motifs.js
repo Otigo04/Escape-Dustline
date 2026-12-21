@@ -64,6 +64,8 @@ module.exports = {
   prototype_chip: "Großer goldener Mikrochip auf einem kleinen Sockel, Leiterbahnen leuchten violett.",
   warlord_crown: "Grobe Krone, aus Radkappen, Schrauben und Zähnen zusammengeschweißt, rot glühende Schweißnähte. Rotes Leuchten (Einzigartig).",
   captain_signet: "Schwerer Siegelring mit Wappen (Faust auf Schild), Gold und Schwarz, roter Schimmer (Einzigartig).",
+  dynamo_core: "Kupferner Ankerkern eines Generators, cyanfarbenes Leuchten in den Wicklungen, rot glühende Kante (Einzigartig).",
+  compactor_plate: "Flach gepresste Autotür mit Dellen und Resten von gelbem Lack, rot glühende Kante (Einzigartig).",
   foreman_key: "Großer altmodischer Generalschlüssel aus Stahl mit Zahnrad als Griff, rot glühende Kante (Einzigartig).",
   // Wertsachen
   gold_bar: "Glänzender Goldbarren mit abgeschrägten Kanten und eingeprägtem Stern, kleine Lichtreflexe.",
@@ -108,8 +110,9 @@ module.exports = {
   // Wurfzeug und Fallen
   noise_maker: "Blechdose mit Kabel und kleiner Batterie, Schallwellen-Linien gehen davon aus.",
   smoke_grenade: "Zylindrische Rauchgranate, grau mit grünem Band, kleine Rauchwolke oben.",
-  molotov: "Glasflasche mit gelblicher Flüssigkeit, brennender Stofffetzen im Hals.",
+  fire_bottle: "Glasflasche mit gelblicher Flüssigkeit, brennender Stofffetzen im Hals.",
   bear_trap: "Offene Bärenfalle aus rostigem Stahl mit gezackten Backen, Kette daran.",
+  shock_grenade: "Runde Granate aus Stahl mit Kupferspule in der Mitte, cyanfarbene Funken, gelber Sicherungsbügel.",
   flashbang: "Zylindrische Blendgranate, schwarz mit weißem Band, Lichtstrahlen-Symbol.",
   sticky_bomb: "Kleiner Sprengsatz, mit Klebeband umwickelt, rote blinkende Lampe, klebrige Masse unten.",
   tripwire_mine: "Kleine Mine auf Stelzen mit gespanntem dünnem Draht, rotes Lämpchen.",
@@ -152,6 +155,8 @@ module.exports = {
   juggernaut_helm: "Massiver geschlossener Stahlhelm mit schmalem Sehschlitz und Nieten.",
   juggernaut_suit: "Sehr schwerer Schutzanzug aus dicken Stahlplatten über Stoff, wuchtige Schultern.",
   exo_greaves: "Mechanische Beinschienen mit Servos, Kolben und kleinen blauen Lichtern.",
+  storm_coil: "Schwere Spulenwaffe mit Isolatoren und Kupferwicklung, cyanfarbene Blitze an der Mündung, roter Schimmer (Einzigartig).",
+  scrap_launcher: "Kurzer dicker Werfer aus Rohr und Autoblech, Schrottstücke in der Trommel, roter Schimmer (Einzigartig).",
   welding_mask: "Schweißermaske aus Stahl, dunkles Sichtglas, Brandspuren, roter Schimmer (Einzigartig).",
   // Rucksäcke
   sling_bag: "Kleine Umhängetasche mit einem Gurt, braunes Canvas.",

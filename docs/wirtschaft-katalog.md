@@ -5,11 +5,11 @@ Status in den Tabellen: **neu** = neues Item, **geändert** = bestehendes Asset 
 ## Überblick
 | Kennzahl | Wert |
 | --- | --- |
-| Items gesamt | 240 |
-| davon neu | 193 |
-| Tauschwaren | 59 |
+| Items gesamt | 245 |
+| davon neu | 198 |
+| Tauschwaren | 61 |
 | Rezepte | 88 |
-| Barter-Deals neu | 76 |
+| Barter-Deals neu | 77 |
 | Alte Deals, die Geld drucken | 9 von 13 |
 
 ### Stufenkette
@@ -205,7 +205,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 - *Juggernaut Suit:* „Walk slowly. Carry nothing small.“
 - *Foreman's Welding Mask:* „The last thing many workers saw.“
 
-### Ausrüstung · Waffe (25)
+### Ausrüstung · Waffe (27)
 | Item | id | Seltenheit | Tags | Werte | Größe | Stapel | Verkauf | Kauf | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Scrap Pistol | `scrap_pistol` | Common | – | 10 Schaden · 0,45 s · 11 m · 3° | 2x1 | 1 | 10 | – |  |
@@ -232,6 +232,8 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 | Rail Gun | `rail_gun` | Legendary | – | – | 5x2 | 1 | 2200 | 9000 |  |
 | Warlord's Scattergun | `warlord_scattergun` | Unique | Trophäe | 10 × 10 Schaden · 0,8 s · 10 m · Kugeln prallen ab | 4x1 | 1 | 5000 | – | **neu** |
 | Captain's Burst Rifle | `captain_burst` | Unique | Trophäe | 3 × 22 Schaden · 0,45 s · 19 m | 4x2 | 1 | 5200 | – | **neu** |
+| Dynamo's Storm Coil | `storm_coil` | Unique | Trophäe, Elektrik | 26 Schaden · 0,5 s · 12 m · springt auf 2 weitere Ziele | 4x2 | 1 | 5300 | – | **neu** |
+| Compactor's Scrap Launcher | `scrap_launcher` | Unique | Trophäe, Werkzeug | 55 Schaden · 1,1 s · 13 m · Explosion 2,2 m | 5x2 | 1 | 5400 | – | **neu** |
 | Foreman's Rivet Cannon | `rivet_cannon` | Unique | Trophäe, Werkzeug | 70 Schaden · 0,7 s · 14 m · durchschlägt | 5x2 | 1 | 5600 | – | **neu** |
 
 - *Nail Gun:* „Construction grade. Destruction ready.“
@@ -245,6 +247,8 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 - *Longshot .50:* „Reach out and end someone.“
 - *Warlord's Scattergun:* „Loaded with bolts, glass and grudges.“
 - *Captain's Burst Rifle:* „Engraved: ORDER IS MERCY.“
+- *Dynamo's Storm Coil:* „She wore the grid on her back. Now you carry it.“
+- *Compactor's Scrap Launcher:* „Everything is ammunition if you press hard enough.“
 - *Foreman's Rivet Cannon:* „Built to hold a bridge together.“
 
 ### Munition (16)
@@ -281,19 +285,21 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 - *Bear Trap:* „Set it, walk away, wait.“
 - *Tripwire Mine:* „Watch your step. They won't.“
 
-### Wurfwaffe · Granate (6)
+### Wurfwaffe · Granate (7)
 | Item | id | Seltenheit | Tags | Werte | Größe | Stapel | Verkauf | Kauf | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Smoke Grenade | `smoke_grenade` | Uncommon | Chemie | Sichtschutz 12 s, 6 m | 1x1 | 5 | 10 | 40 | **neu** |
-| Molotov | `molotov` | Uncommon | Treibstoff | Feuerfläche 6 s, 8 Schaden/s | 1x1 | 5 | 11 | – | **neu** |
+| Fire Bottle | `fire_bottle` | Uncommon | Treibstoff | 12 Schaden, Feuerfläche 2,5 m, 5 s, 8 Schaden/s | 1x1 | 5 | 11 | 44 | **neu** |
 | Flashbang | `flashbang` | Uncommon | Chemie | Blendet 3 s, 8 m | 1x1 | 5 | 12 | 48 | **neu** |
+| Shock Grenade | `shock_grenade` | Rare | Elektrik | 8 Schaden, betäubt 2,5 s im Umkreis von 4 m | 1x1 | 3 | 18 | 72 | **neu** |
 | Sticky Bomb | `sticky_bomb` | Rare | Chemie | Klebt, 60 Schaden nach 2 s | 1x1 | 3 | 20 | 80 | **neu** |
 | Cluster Grenade | `cluster_grenade` | Epic | Chemie | 5 kleine Explosionen, 4 × 40 Schaden | 1x1 | 2 | 60 | – | **neu** |
 | Mortar Beacon | `mortar_beacon` | Legendary | Elektrik, Info | 3 Granaten fallen nach 3 s | 1x1 | 1 | 180 | – | **neu** |
 
 - *Smoke Grenade:* „Now you see me.“
-- *Molotov:* „Diesel, a rag, a prayer.“
+- *Fire Bottle:* „Diesel, a rag, a prayer. Leaves a burning patch.“
 - *Flashbang:* „Very bright. Very loud.“
+- *Shock Grenade:* „A coil, a cell and a very bad mood. Stuns everyone close by.“
 - *Sticky Bomb:* „Duct tape makes everything better.“
 - *Cluster Grenade:* „One pin, five problems.“
 - *Mortar Beacon:* „Someone out there still answers the radio.“
@@ -305,7 +311,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 
 - *Noise Maker:* „A tin can, a battery and a bad idea.“
 
-### Tauschware (59)
+### Tauschware (61)
 | Item | id | Seltenheit | Tags | Größe | Stapel | Verkauf | Kauf | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Empty Tin Can | `tin_can` | Common | Haushalt | 1x1 | 20 | 3 | – | **neu** |
@@ -365,7 +371,9 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 | Fusion Cell | `fusion_cell` | Legendary | Elektrik, Treibstoff | 1x1 | 2 | 520 | – | **neu** |
 | Prototype Chip | `prototype_chip` | Legendary | Elektrik, Info | 1x1 | 2 | 560 | – | **neu** |
 | Captain's Signet (Boss: Block Captain (Suburbs)) | `captain_signet` | Unique | Trophäe | 1x1 | 1 | 1400 | – | **neu** |
+| Dynamo's Core (Boss: The Dynamo (Industrial Zone)) | `dynamo_core` | Unique | Trophäe | 1x1 | 1 | 1400 | – | **neu** |
 | Warlord's Crown (Boss: Scrap Warlord (Valeria)) | `warlord_crown` | Unique | Trophäe | 2x2 | 1 | 1500 | – | **neu** |
+| Compactor's Plate (Boss: The Compactor (Industrial Zone)) | `compactor_plate` | Unique | Trophäe | 2x2 | 1 | 1500 | – | **neu** |
 | Foreman's Master Key (Boss: The Foreman (Industrial Zone)) | `foreman_key` | Unique | Trophäe | 1x1 | 1 | 1800 | – | **neu** |
 
 - *Empty Tin Can:* „Rattles nicely. Traders use them as alarm strings.“
@@ -398,7 +406,9 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 - *Fusion Cell:* „Hums softly. Do not lick.“
 - *Prototype Chip:* „Labelled DO NOT REMOVE. Someone removed it.“
 - *Captain's Signet:* „His seal opened every door in Tungelheim.“
+- *Dynamo's Core:* „Still spinning. The whole plant went quiet without it.“
 - *Warlord's Crown:* „Welded from hubcaps and teeth. Proof you ended his reign.“
+- *Compactor's Plate:* „A car door, pressed flat, with a dent for every scavenger.“
 - *Foreman's Master Key:* „Opens the smelter vault. And a lot of questions.“
 
 ### Komponente (10)
@@ -521,7 +531,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 ### Bauplan · Bauplan (9)
 | Item | id | Seltenheit | Tags | Werte | Größe | Stapel | Verkauf | Kauf | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Blueprint: Molotov | `bp_molotov` | Uncommon | Info | Schaltet Molotov in der Werkbank frei | 1x1 | 1 | 22 | – | **neu** |
+| Blueprint: Molotov | `bp_molotov` | Uncommon | Info | Schaltet Fire Bottle in der Werkbank frei | 1x1 | 1 | 22 | – | **neu** |
 | Blueprint: Scrap Crossbow | `bp_crossbow` | Uncommon | Info | Schaltet Scrap Crossbow frei | 1x1 | 1 | 24 | – | **neu** |
 | Blueprint: Tripwire Mine | `bp_tripwire` | Rare | Info | Schaltet Tripwire Mine frei | 1x1 | 1 | 60 | – | **neu** |
 | Blueprint: Suppressor | `bp_suppressor` | Rare | Info | Schaltet Suppressor frei | 1x1 | 1 | 66 | – | **neu** |
@@ -583,7 +593,7 @@ Neues Gebäude Workbench (entschieden; Vorschlag 100 Münzen, 5 Level). „Raus 
 | Fabric Roll | 1 | 6 Cloth, 1 Duct Tape | 5 | 1 min | – | 14 / 30 |
 | Rush Soda | 1 | 1 Sugar Sack, 1 Bottled Water | 5 | 1 min | – | 14 / 21 |
 | 2× Noise Maker | 1 | 2 Empty Tin Can, 1 Battery Pack | 5 | 1 min | – | 8 / 29 |
-| 2× Molotov | 1 | 1 Diesel Jug, 2 Cloth, 1 Matchbox | 5 | 1 min | Blueprint: Molotov | 22 / 38 |
+| 2× Fire Bottle | 1 | 1 Diesel Jug, 2 Cloth, 1 Matchbox | 5 | 1 min | Blueprint: Molotov | 22 / 38 |
 | Soda Can Suppressor | 1 | 2 Empty Tin Can, 1 Duct Tape | 5 | 1 min | – | 8 / 18 |
 | Tactical Light | 1 | 1 Light Bulb, 1 Battery Pack | 5 | 1 min | – | 8 / 26 |
 | Padded Stock | 1 | 1 Fabric Roll, 2 Scrap | 5 | 1 min | – | 9 / 23 |
@@ -799,6 +809,7 @@ Erlaubt: Warenwert zwischen 1,1× Verkaufswert des Ergebnisses und 0,7× Münzpr
 | 2 | 3× Frag Grenade | 4 Metal, 6 Scrap | 32 | 50–125 | frei | **druckt Geld: Waren 32 < 50** | wird ersetzt |
 | 2 | 3× Electronics | 1 Copper Wire, 2 Battery Pack | 52 | 40–84 | frei | ok | neu |
 | 2 | 2× Copper Wire | 4 Cigarette Pack | 36 | 36–∞ | frei | ok | neu |
+| 2 | 2× Fire Bottle | 1 Diesel Jug, 1 Matchbox | 27 | 25–61 | frei | ok | neu |
 | 2 | Seed Packets | 1 Sugar Sack, 1 Salt Pack, 1 Soap Bar | 23 | 22–∞ | frei | ok | neu |
 | 3 | 2× Medkit | 10 Cloth, 6 Scrap | 42 | 40–62 | frei | ok | bleibt |
 | 3 | Sawed-Off | 30 Scrap, 6 Metal | 90 | 154–294 | frei | **druckt Geld: Waren 90 < 154** | wird ersetzt |
@@ -916,9 +927,9 @@ Nur auf Waffen und Rüstung aus Raids. Chance: Common 0 %, Uncommon 15 %, Rare 2
 ## Invarianten
 | # | Regel | Erfüllt |
 | --- | --- | --- |
-| 1 | Kaufpreis mindestens 1,6× Verkaufswert, auch mit Rang, Vorliebe, Tagesgesuch und Old World zusammen | 107 / 107 |
-| 2 | Jeder Barter-Deal liegt im erlaubten Band (ohne ersetzte) | 80 / 80 |
+| 1 | Kaufpreis mindestens 1,6× Verkaufswert, auch mit Rang, Vorliebe, Tagesgesuch und Old World zusammen | 109 / 109 |
+| 2 | Jeder Barter-Deal liegt im erlaubten Band (ohne ersetzte) | 81 / 81 |
 | 3 | Kein Rezept bringt beim Verkauf mehr als Zutaten plus Gebühr | 88 / 88 |
 | 4 | Zerlegen einer Tauschware gibt 40 bis 60 % | 19 / 19 |
 | 5 | Mittlerer Verkaufswert steigt je Kategorie mit der Seltenheit | 12 / 12 |
-| 6 | Jede id existiert im Katalog | 703 / 703 |
+| 6 | Jede id existiert im Katalog | 706 / 706 |

@@ -24,6 +24,8 @@ namespace Dustline.Loot
         [SerializeField] WeaponDefinition weapon;
         [SerializeField, Min(0)] int healAmount;
         [SerializeField, Range(0f, 0.8f)] float damageReduction;
+        // Armor only: the wearer does not catch fire (BurnStatus).
+        [SerializeField] bool fireProof;
         [SerializeField] GameObject worldModel;
         [SerializeField] Sprite icon;
         // Cells the item takes in a grid inventory (width x height).
@@ -64,6 +66,8 @@ namespace Dustline.Loot
 
         // Share of incoming damage an armor piece absorbs (0 to 0.8).
         public float DamageReduction => damageReduction;
+
+        public bool FireProof => fireProof;
 
         // Optional 3D model shown for pickups and previews.
         public GameObject WorldModel => worldModel;

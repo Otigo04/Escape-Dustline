@@ -7,7 +7,7 @@ namespace Dustline.Raid
         Hard
     }
 
-    // A place to raid, as shown on the map screen. The first two exist as scenes; the others are announced.
+    // A place to raid, as shown on the map screen. A map without a scene is only announced.
     public sealed class RaidMap
     {
         public string Id;
@@ -65,9 +65,14 @@ namespace Dustline.Raid
             new RaidMap
             {
                 Id = "industrial", Name = "Tungelheim Industrial Zone", Tagline = "Factories, rails and the best loot",
-                Description = "Rusted factories, a rail yard and a lot of noise. Only the best geared come back from here. Not on the map yet.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, heavy armor", Loot = "Rare to legendary", Boss = "The Foreman",
-                UnlockText = "Coming soon"
+                Description = "Rusted factories, a rail yard, a power plant and a smelter that never goes cold. Halls with upper floors, machines that still run " +
+                              "and three bosses. Only the best geared come back from here.",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, heavy armor", Loot = "Rare to legendary",
+                Boss = "The Foreman, The Dynamo, The Compactor",
+                Scene = Dustline.Core.SceneNames.RaidIndustrial,
+                Clock = new RaidClockSettings { Minutes = 22f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
+                ReinforcementSpots = IndustrialLayout.ReinforcementSpots,
+                ReinforcementDifficulty = 0.6f
             },
         };
 

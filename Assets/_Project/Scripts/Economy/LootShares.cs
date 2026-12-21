@@ -10,6 +10,28 @@ namespace Dustline.Economy
     {
         public const float PreferFactor = 3f;
 
+        // The table's entries without the old gear entries (ids in gear), plus the given gear: each piece gets its percent of
+        // the table's ordinary weight (without gear and economy goods). Runs before Mix.
+        public static LootEntry[] WithGear(IReadOnlyList<LootEntry> current, ICollection<string> own, ICollection<string> gear,
+            IReadOnlyList<(ItemDefinition item, int percent)> additions)
+        {
+            var result = new List<LootEntry>();
+            float ordinary = 0f;
+            foreach (LootEntry entry in current)
+            {
+                if (entry.item != null && gear.Contains(entry.item.Id))
+                    continue;
+                result.Add(entry);
+                if (entry.item != null && !own.Contains(entry.item.Id))
+                    ordinary += Mathf.Max(0f, entry.weight);
+            }
+
+            foreach (var (item, percent) in additions)
+                if (item != null && percent > 0 && ordinary > 0f)
+                    result.Add(new LootEntry { item = item, weight = ordinary * percent / 100f, minCount = 1, maxCount = 1 });
+            return result.ToArray();
+        }
+
         // The table's entries without the old economy entries (items in own), plus the new ones.
         public static LootEntry[] Mix(IReadOnlyList<LootEntry> current, ICollection<string> own, IReadOnlyList<ItemDefinition> goods,
             EconomyContent.Share share)

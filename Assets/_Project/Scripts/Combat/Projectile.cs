@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Dustline.Fx;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Combat
@@ -26,6 +28,10 @@ namespace Dustline.Combat
         Faction faction;
         readonly System.Collections.Generic.List<Health> alreadyHit = new System.Collections.Generic.List<Health>(2);
 
+        // the weapon if a hit does more than damage (fire, lightning, blast), else null; and the scale of its damage
+        WeaponDefinition special;
+        float scale = 1f;
+
         // Fires when this bullet hurt someone.
         public event System.Action<Health> HitTarget;
 
@@ -41,6 +47,9 @@ namespace Dustline.Combat
             projectile.pierceLeft = weapon.Pierce;
             projectile.faction = faction;
             projectile.flags = weapon.Pierce > 0 ? DamageFlags.Piercing : DamageFlags.None;
+            if (weapon.BurnDamage > 0f || weapon.ChainTargets > 0 || weapon.BlastRadius > 0f)
+                projectile.special = weapon;
+            projectile.scale = damageScale;
             if (weapon.HasBeam)
                 CombatFx.AttachTracer(projectile, team, weapon.Damage * damageScale, weapon.ProjectileSpeed, direction.normalized, weapon.BeamColor);
             return projectile;
@@ -105,7 +114,14 @@ namespace Dustline.Combat
                     HitTarget?.Invoke(nearestHealth);
 
                 // The effects need the result: damaged (numbers, shove), killed (burst), or ignored (a dodge: sparks only).
-                CombatFx.Impact(hit.point, hit.normal, direction, team, damage, applied ? nearestHealth : null, applied && nearestHealth.IsDead);
+                bool killed = applied && nearestHealth.IsDead;
+                if (special != null && special.IsFlame && !killed)
+                    CombatFx.Flame(hit.distance > 0f ? hit.point : origin, 1.2f);
+                else
+                    CombatFx.Impact(hit.point, hit.normal, direction, team, damage, applied ? nearestHealth : null, killed);
+                if (special != null)
+                    // a sweep that starts inside a body has no hit point
+                    Special(applied ? nearestHealth : null, hit.distance > 0f ? hit.point : origin);
 
                 // a piercing shot flies on through the body (never through a wall)
                 if (nearestHealth != null && pierceLeft > 0)
@@ -123,7 +139,83 @@ namespace Dustline.Combat
             transform.position = origin + direction * step;
             remainingDistance -= step;
             if (remainingDistance <= 0f)
+            {
+                // a shell goes off at the end of its way, too
+                if (special != null && special.BlastRadius > 0f)
+                    Detonate(null, transform.position);
                 End();
+            }
+        }
+
+        // ----- Fire, lightning and blast (weapons that set them; all others never get here) -----
+
+        void Special(Health victim, Vector3 point)
+        {
+            if (victim != null && special.BurnDamage > 0f)
+                BurnStatus.Apply(victim, special.BurnDamage * scale, special.BurnSeconds, team, source, faction);
+            if (victim != null && special.ChainTargets > 0)
+                Chain(victim);
+            if (special.BlastRadius > 0f)
+                Detonate(victim, point);
+        }
+
+        // Everyone this shot may hurt, except the body it hit.
+        List<Health> Hostile(Health except)
+        {
+            var list = new List<Health>();
+            foreach (Health other in Health.Active)
+                if (other != null && other != except && !other.IsDead && Factions.CanHurt(team, faction, other.Team, other.Faction))
+                    list.Add(other);
+            return list;
+        }
+
+        void Chain(Health first)
+        {
+            Vector3 from = first.transform.position;
+            List<Health> near = Hostile(first);
+            // lightning does not jump through walls
+            near.RemoveAll(h => (h.transform.position - from).sqrMagnitude > 4f * special.ChainRange * special.ChainRange || Walled(from, h));
+            var next = new List<Health>(special.ChainTargets);
+            ChainHit.Pick(from, near, first, special.ChainTargets, special.ChainRange, next);
+            foreach (Health other in next)
+            {
+                Vector3 at = other.transform.position;
+                CombatFx.Arc(from, at, special.BeamColor);
+                float amount = damage * special.ChainFactor;
+                if (!other.TakeDamage(new DamageInfo(amount, team, at, source, flags, faction)))
+                    continue;
+                CombatFx.Impact(at, from - at, at - from, team, amount, other, other.IsDead);
+                HitTarget?.Invoke(other);
+            }
+        }
+
+        static bool Walled(Vector3 from, Health to)
+        {
+            int count = Physics.RaycastNonAlloc(from, to.transform.position - from, hitBuffer, Vector3.Distance(from, to.transform.position), ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (hitBuffer[i].collider.GetComponentInParent<Health>() == null)
+                    return true;
+            return false;
+        }
+
+        // The shell bursts: full damage in the middle, less at the edge. The body it hit already took the full damage.
+        void Detonate(Health struck, Vector3 at)
+        {
+            NoiseBus.Emit(at, NoiseBus.Explosion);
+            List<Health> near = Hostile(struck);
+            near.RemoveAll(h => !Storeys.Same(at, h.transform.position));
+            foreach (Health other in near)
+            {
+                Vector3 offset = other.transform.position - at;
+                offset.y = 0f;
+                float amount = BlastMath.DamageAt(offset.magnitude, damage, special.BlastRadius);
+                if (amount > 0f && other.TakeDamage(new DamageInfo(amount, team, other.transform.position, source, DamageFlags.Explosive, faction)))
+                    HitTarget?.Invoke(other);
+            }
+
+            Destructible.BlastAll(at, damage, special.BlastRadius, source);
+            Blast.Throw(at, special.BlastRadius, near);
+            CombatFx.Explosion(at, special.BlastRadius);
         }
 
         // Removes the bullet; its trail stays behind for a moment and fades.

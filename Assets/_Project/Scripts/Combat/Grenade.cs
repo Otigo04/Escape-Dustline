@@ -118,6 +118,8 @@ namespace Dustline.Combat
 
         void Explode()
         {
+            if (SpecialGrenades.Explode(definition, to, team, faction, source, Hit)) { Destroy(gameObject); return; }
+
             Vector3 centre = to;
             centre.y = BlastHeight(to);
             NoiseBus.Emit(to, NoiseBus.Explosion);

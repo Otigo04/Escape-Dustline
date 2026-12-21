@@ -256,6 +256,16 @@ namespace Dustline.EditorTools
                 };
             }
 
+            // the Industrial Zone came later: added to an asset that exists already
+            if (content.For("industrial") == null)
+            {
+                var maps = new List<DestructibleContent.MapScatter>(content.maps)
+                {
+                    Map("industrial", (Barrel, 22), (Canister, 12), (Crate, 16), (Fence, 0), (Sandbags, 10))
+                };
+                content.maps = maps.ToArray();
+            }
+
             EditorUtility.SetDirty(content);
         }
 

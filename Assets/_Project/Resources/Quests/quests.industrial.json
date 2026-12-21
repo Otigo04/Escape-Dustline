@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "quests.industrial",
+  "quests": [
+    {
+      "id": "Q-IND-01",
+      "giver": "mara",
+      "act": 4,
+      "name": "Pull the Plug",
+      "type": "BOSS",
+      "maps": ["industrial"],
+      "after": ["Q-MAIN-4-01"],
+      "offer": "The turbine hall still hums. Someone wired himself into it and calls himself the Dynamo. As long as he has power, the Foreman has power.",
+      "turnin": "The lights over the plant went out. I saw it from the camp.",
+      "objectives": [{ "kind": "BOSS", "target": "the_dynamo" }],
+      "reward": { "coins": 900, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-IND-02",
+      "giver": "mara",
+      "act": 4,
+      "name": "Scrap Value",
+      "type": "BOSS",
+      "maps": ["industrial"],
+      "after": ["Q-MAIN-4-01"],
+      "offer": "In the scrapyard a man walks around inside a car press. The Compactor. What he crushes there are not only cars.",
+      "turnin": "Scrap to scrap. Rest now, before you go back in.",
+      "objectives": [{ "kind": "BOSS", "target": "the_compactor" }],
+      "reward": { "coins": 1000, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-IND-03",
+      "giver": "mara",
+      "act": 4,
+      "name": "Shift Change",
+      "type": "MULTI",
+      "maps": ["industrial"],
+      "after": ["Q-IND-01", "Q-IND-02"],
+      "offer": "They found new hands for the old jobs. Foreman, Dynamo, Compactor: end the shift for all three. Take as many raids as you need.",
+      "turnin": "No siren this morning. For the first time in years nobody went to work.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_foreman" },
+        { "kind": "BOSS", "target": "the_dynamo" },
+        { "kind": "BOSS", "target": "the_compactor" }
+      ],
+      "reward": { "coins": 2500, "xp_tier": "Boss", "items": [{ "item": "electronics", "count": 4 }] }
+    }
+  ]
+}

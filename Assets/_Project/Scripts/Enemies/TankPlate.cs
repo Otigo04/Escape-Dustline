@@ -32,6 +32,9 @@ namespace Dustline.Enemies
 
         public float DamageFactor(in DamageInfo info)
         {
+            // under current (Shock Grenade) the plate hangs down
+            if (StunStatus.On(gameObject))
+                return 1f;
             Vector3 from = info.Source != null ? info.Source.transform.position : info.HitPoint;
             return FactorFor(transform.forward, from - transform.position, info.Flags);
         }
