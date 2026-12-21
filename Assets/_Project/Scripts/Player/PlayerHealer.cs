@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Dustline.Characters;
 using Dustline.Combat;
 using Dustline.Fx;
@@ -7,7 +8,7 @@ using UnityEngine;
 
 namespace Dustline.Player
 {
-    // Quick heal in a raid: one tap takes the best fitting healing item from the backpack, the character kneels for a
+    // Quick heal in a raid: one tap takes the chosen healing item from the backpack (HealSelection), the character kneels for a
     // second to patch up, then the health comes back. A dodge breaks it off and nothing is used up.
     public class PlayerHealer : MonoBehaviour
     {
@@ -44,41 +45,29 @@ namespace Dustline.Player
             dodge = GetComponent<DodgeAbility>();
         }
 
-        // How many healing items are packed.
-        public int Count
-        {
-            get
-            {
-                int count = 0;
-                if (inventory != null)
-                    foreach (GridInventory.Entry e in inventory.Inventory.Entries)
-                        if (!e.Hidden && e.Item.HealAmount > 0)
-                            count += e.Count;
-                return count;
-            }
-        }
+        // What the player picked to heal with; lives as long as this raid.
+        public HealSelection Selection { get; } = new HealSelection();
 
-        // The smallest item that fills the gap, otherwise the strongest one: nothing big is wasted on a scratch.
-        public static GridInventory.Entry Pick(GridInventory grid, float missing)
-        {
-            GridInventory.Entry enough = null, strongest = null;
-            foreach (GridInventory.Entry e in grid.Entries)
-            {
-                if (e.Hidden || e.Item.HealAmount <= 0)
-                    continue;
+        // How many healing items are packed, of all kinds.
+        public int Count => inventory != null ? HealSelection.CountOf(inventory.Inventory) : 0;
 
-                if (strongest == null || e.Item.HealAmount > strongest.Item.HealAmount)
-                    strongest = e;
-                if (e.Item.HealAmount >= missing && (enough == null || e.Item.HealAmount < enough.Item.HealAmount))
-                    enough = e;
-            }
+        public int CountOf(ItemDefinition kind) => inventory != null ? HealSelection.CountOf(inventory.Inventory, kind) : 0;
 
-            return enough ?? strongest;
-        }
+        // Every healing kind in the backpack, the weakest first.
+        public void ListKinds(List<HealSelection.Kind> kinds) => HealSelection.List(inventory.Inventory, kinds);
+
+        // What the next heal uses, null if nothing is left.
+        public ItemDefinition CurrentItem => Current?.Item;
+
+        // The missing health is measured in plain item points, so First aid counts when an item has to cover it.
+        GridInventory.Entry Current => inventory != null && health != null
+            ? Selection.Current(inventory.Inventory, (health.Max - health.Current) / HealMultiplier)
+            : null;
+
+        static float HealMultiplier => Save.GameSession.Current != null ? Save.GameSession.Current.Tree.HealMultiplier : 1f;
 
         // What an item heals with the skill tree (First aid).
-        public static float HealAmountOf(ItemDefinition item) =>
-            item.HealAmount * (Save.GameSession.Current != null ? Save.GameSession.Current.Tree.HealMultiplier : 1f);
+        public static float HealAmountOf(ItemDefinition item) => item.HealAmount * HealMultiplier;
 
         public StartResult TryHeal()
         {
@@ -87,7 +76,7 @@ namespace Dustline.Player
             if (health.Current >= health.Max - 0.5f)
                 return StartResult.FullHealth;
 
-            GridInventory.Entry entry = Pick(inventory.Inventory, health.Max - health.Current);
+            GridInventory.Entry entry = Current;
             if (entry == null)
                 return StartResult.NothingToUse;
 

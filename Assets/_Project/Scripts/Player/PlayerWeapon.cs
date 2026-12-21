@@ -88,9 +88,11 @@ namespace Dustline.Player
                     return 0;
 
                 int n = 0;
-                foreach (GridInventory.Entry e in inventory.Inventory.Entries)
-                    if (e.Item.Grenade != null)
-                        n += e.Count;
+                // by index: the HUD asks every frame, a foreach over the interface would allocate
+                var entries = inventory.Inventory.Entries;
+                for (int i = 0; i < entries.Count; i++)
+                    if (entries[i].Item.Grenade != null)
+                        n += entries[i].Count;
                 return n;
             }
         }
