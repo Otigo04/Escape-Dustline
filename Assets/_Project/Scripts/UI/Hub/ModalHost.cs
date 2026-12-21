@@ -178,6 +178,8 @@ namespace Dustline.UI
             card.EnableInClassList("wide", window.Wide);
             card.EnableInClassList("full", window.FullScreen);
             card.EnableInClassList("compact", window is StoryWindow);
+            // the grids take the whole width of the phone, so the cells can be as big as possible
+            card.EnableInClassList("inventory", window is InventoryWindow);
             // full screen: the header is only the close button, floating in the corner above the content
             if (window.FullScreen)
                 header.BringToFront();

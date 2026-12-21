@@ -495,13 +495,14 @@
 .gv-column { margin: 0 10px; align-items: flex-start; }
 .gv-gear { margin: 0 2px 0 8px; align-items: center; flex-shrink: 0; }
 .gv-gear-head { justify-content: center; }
-.gv-gear-title { font-size: 28px; -unity-font-style: bold; color: rgb(255, 214, 120); }
+.gv-gear-title { font-size: 24px; -unity-font-style: bold; color: rgb(255, 214, 120); white-space: nowrap; }
 .inv-slot.gear.raid-gear { margin: 3px; }
 .gv-gear .gear-armor { font-size: 26px; margin: 0; }
 .gv-head { flex-direction: row; align-items: center; height: 58px; margin-bottom: 8px; align-self: stretch; }
-.gv-head-icon { width: 50px; height: 50px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; }
+.gv-head-icon { width: 50px; height: 50px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
 .gv-title { font-size: 34px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 18px; }
-.gv-info { font-size: 28px; color: rgb(170, 176, 194); -unity-font-style: bold; margin-right: 14px; flex-grow: 1; }
+.gv-info { font-size: 28px; color: rgb(170, 176, 194); -unity-font-style: bold; margin-right: 14px; flex-grow: 1; white-space: nowrap; }
+.gv-info.full { color: rgb(255, 120, 100); }
 .gv-grid { border-width: 2px; border-color: rgba(255, 255, 255, 0.14); border-radius: 8px; background-color: rgba(8, 10, 16, 0.6); flex-shrink: 0; }
 .gv-scroll { flex-grow: 0; }
 .gv-cell { position: absolute; border-width: 1px; border-color: rgba(255, 255, 255, 0.09); background-color: rgba(255, 255, 255, 0.025); }
@@ -514,15 +515,17 @@
 .gv-icon { position: absolute; -unity-background-scale-mode: scale-to-fit; }
 .gv-name { position: absolute; left: 6px; top: 2px; right: 6px; font-size: 22px; -unity-font-style: bold; color: rgba(255, 255, 255, 0.85); overflow: hidden; margin: 0; padding: 0; }
 .gv-count { position: absolute; right: 6px; bottom: 2px; font-size: 34px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 1px 2px 0 rgb(0, 0, 0); margin: 0; padding: 0; }
-.gv-detail { flex-shrink: 0; align-self: stretch; flex-grow: 0; margin-top: 10px; padding: 6px 14px; border-radius: 16px; background-color: rgba(0, 0, 0, 0.3); justify-content: center; overflow: hidden; }
-.gv-hint { font-size: 24px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; }
-.gv-detail-head { flex-direction: row; align-items: center; }
-.gv-detail-icon { width: 56px; height: 56px; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
-.gv-detail-text { flex-grow: 1; flex-shrink: 1; align-items: flex-start; justify-content: center; }
-.gv-detail-name { font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: nowrap; }
-.gv-detail-sub { font-size: 20px; color: rgb(184, 190, 208); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; align-self: stretch; }
-.gv-buttons { flex-direction: row; flex-wrap: nowrap; align-items: center; margin-top: 4px; flex-shrink: 0; }
-.gv-buttons .btn { margin: 4px 10px 4px 0; }
+.gv-detail { flex-shrink: 0; flex-grow: 0; margin: 0 10px; padding: 14px 16px 12px 16px; border-radius: 16px; border-width: 2px; border-color: rgba(255, 255, 255, 0.08); background-color: rgba(0, 0, 0, 0.3); overflow: hidden; }
+.gv-hint { flex-grow: 1; font-size: 24px; color: rgb(170, 176, 196); -unity-text-align: middle-center; white-space: normal; }
+.gv-detail-head { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 8px; }
+.gv-detail-icon { width: 72px; height: 72px; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.gv-detail-name { flex-shrink: 1; font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: normal; margin: 0; }
+.gv-detail-sub { flex-shrink: 0; font-size: 21px; color: rgb(184, 190, 208); white-space: normal; -unity-text-align: middle-left; margin: 2px 0; }
+.gv-detail-sub.broken { color: rgb(255, 110, 90); -unity-font-style: bold; }
+.gv-detail-about { flex-shrink: 1; font-size: 20px; color: rgb(150, 156, 176); white-space: normal; overflow: hidden; -unity-text-align: upper-left; margin: 6px 0 0 0; }
+.gv-buttons { flex-grow: 1; flex-shrink: 0; flex-direction: column; justify-content: flex-end; align-items: stretch; margin-top: 8px; }
+.gv-buttons .btn { margin: 8px 0 0 0; }
+.gv-buttons .gv-detail-sub { -unity-text-align: middle-center; }
 
 /* Raid briefing: low gear cards, so the buttons stay on screen */
 .slot-row.compact .slot { min-height: 178px; padding: 10px; }
@@ -685,6 +688,7 @@
 /* ===== Windows use the whole height; nothing scrolls down ===== */
 .window { height: 97%; max-height: 97%; padding: 24px 36px 28px 36px; }
 .window.wide { width: 1600px; max-width: 98%; }
+.window.wide.full.inventory { width: 98%; max-width: 98%; }
 .window-title { font-size: 44px; }
 .window-header { margin-bottom: 8px; }
 .window-body { overflow: hidden; }
