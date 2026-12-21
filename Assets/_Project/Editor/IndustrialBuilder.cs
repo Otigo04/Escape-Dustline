@@ -68,6 +68,7 @@ namespace Dustline.EditorTools
             SceneManager.MoveGameObjectToScene(level, scene);
             IReadOnlyCollection<string> noStory;
             string[] missing, misfits;
+            string clutter;
             IndustrialKit.Begin();
             IndustrialChunkMerger.Begin();
             try
@@ -98,6 +99,7 @@ namespace Dustline.EditorTools
                 IndustrialDresser.Movers();
                 noStory = IndustrialStories.Build();
                 PlaceContainers(scene);
+                clutter = IndustrialClutter.Build();
             }
             finally
             {
@@ -125,11 +127,11 @@ namespace Dustline.EditorTools
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
 
-            Report(missing, misfits, noStory, watch.Elapsed.TotalSeconds);
+            Report(missing, misfits, noStory, clutter, watch.Elapsed.TotalSeconds);
             MinimapBaker.BakeOne(Core.SceneNames.RaidIndustrial);
         }
 
-        static void Report(string[] missing, string[] misfits, IReadOnlyCollection<string> noStory, double seconds)
+        static void Report(string[] missing, string[] misfits, IReadOnlyCollection<string> noStory, string clutter, double seconds)
         {
             bool walkable = IndustrialNavCheck.Run(out string nav);
             string[] big = IndustrialChunkMerger.TooBig().ToArray();
@@ -139,6 +141,7 @@ namespace Dustline.EditorTools
             foreach (string file in big)
                 text.AppendLine("over 50 MB: " + file);
             text.AppendLine($"{IndustrialChunkMerger.Renderers} renderers, {IndustrialChunkMerger.Triangles / 1000} k triangles, {seconds:0} s");
+            text.AppendLine(clutter);
             if (missing.Length > 0)
                 text.AppendLine($"no model for {missing.Length} pieces: " + string.Join(", ", missing));
             if (misfits.Length > 0)

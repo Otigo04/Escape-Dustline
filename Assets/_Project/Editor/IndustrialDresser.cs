@@ -59,8 +59,18 @@ namespace Dustline.EditorTools
         public static void Occupy(Vector2 at, float radius, int floor) =>
             taken.Add((Rect.MinMaxRect(at.x - radius, at.y - radius, at.x + radius, at.y + radius), radius, floor));
 
+        public static void Occupy(Rect area, int floor) => taken.Add((area, 0f, floor));
+
+        // A flat mark on the floor of a hall.
+        public static void Stain(string piece, Vector2 at, float yaw, Transform level)
+        {
+            IndustrialKit.Model model = IndustrialKit.Load(piece);
+            if (model != null)
+                Show(piece, model.Foot.size.x, model.Foot.size.z, new Vector3(at.x, 0.02f, at.y), yaw, 0, level, 1f, $"Ground Stains {Mathf.FloorToInt(at.x / 32f)} {Mathf.FloorToInt(at.y / 32f)}");
+        }
+
         // Nothing of the layout, no road and no lane within radius of a point.
-        public static bool IsFree(Vector2 at, float radius, int floor)
+        public static bool IsFree(Vector2 at, float radius, int floor, bool onRoads = false)
         {
             foreach (var (area, round, own) in taken)
                 if (own == floor && (round > 0f ? Vector2.Distance(at, area.center) < round + radius : Grow(area, radius, radius).Contains(at)))
@@ -68,7 +78,7 @@ namespace Dustline.EditorTools
             if (floor > 0)
                 return true;
             foreach (Layout.Road r in Layout.Roads)
-                if (Grow(r.Area, radius, radius).Contains(at))
+                if (!onRoads && Grow(r.Area, radius, radius).Contains(at))
                     return false;
             foreach (Layout.Lane lane in Layout.Lanes)
                 if (IndustrialGround.ToLane(at, lane) < lane.Width * 0.5f + radius)
@@ -219,7 +229,7 @@ namespace Dustline.EditorTools
         }
 
         // the size of a loose prop: the catalog, except where the same name is a bigger fixed piece
-        static Vector3 Loose(string piece) => piece == "Crate_Stack" ? new Vector3(2f, 1.8f, 2f) : IndustrialKit.Size(piece);
+        public static Vector3 Loose(string piece) => piece == "Crate_Stack" ? new Vector3(2f, 1.8f, 2f) : IndustrialKit.Size(piece);
 
         public static void Props()
         {
