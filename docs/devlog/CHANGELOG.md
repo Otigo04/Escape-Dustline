@@ -13,6 +13,7 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 - **Briefe mit Geschenken:** Münzen, Kristalle, Items oder Outfits einfach mit „Claim“ abholen oder alle auf einmal. Ein Brief mit Geschenk lässt sich nicht aus Versehen löschen.
 - **Ankündigungen** an alle Spieler haben eine eigene Markierung. Briefe können ablaufen („2d left“).
 - Zum Start liegen ein Willkommensbrief von Mara (200 Münzen, 10 Kristalle) und ein Dankeschön an die Playtester (50 Kristalle) im Postfach.
+- **Quests zeigen dir den Weg.** Vorher stand nur „Find Foreman's dispatch“ oben links, und keiner wusste wohin. Jetzt markiert ein gelbes „!“ auf der Minimap und der großen Karte jeden Quest-Ort, über der Kiste schwebt ein gelber Pfeil, und Chevrons auf dem Boden führen hin. Der Quest-Text nennt den Ort („at the Warlord's tent“). Allgemeine Aufgaben wie „finde 3 Bandagen“ bleiben ohne Marker.
 - **Hintergrund:** Das ist der erste Schritt zum Game-Master-Panel. Später schickt ein Server die Briefe, und darüber laufen dann Ankündigungen, Dankeschön-Pakete und Event-Belohnungen.
 
 ---
