@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Dustline.EditorTools
 {
     // The three dealers' stalls: buildings the player puts up to sell loot (Shop > Trading). Safe to run again.
-    // Models and shop icons come from tools/blender/make_dealers.py (Art/Models/Hub/dealer_*.fbx, Resources/Icons/bld_*_dealer.png).
+    // Models and shop icons come from tools/blender/camp/stalls.py (Art/Models/Hub/dealer_*.fbx, Resources/Icons/bld_*_dealer.png).
     // Without the model the stall falls back to the Trader Post model.
     public static class DealerContentBuilder
     {

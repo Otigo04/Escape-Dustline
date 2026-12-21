@@ -49,7 +49,8 @@ namespace Dustline.Hub
             }
         }
 
-        // The same scatter as before the merge: x, z, yaw, size from one random sequence (every fourth item is a pebble).
+        // x, z, yaw, size from one random sequence, every fourth item is a stone. Two of three tufts are drawn toward the edge
+        // of the camp, where the painted ground turns into meadow; the trodden middle stays mostly bare.
         public static List<Item> Scatter(int count, float width, float depth, System.Random random)
         {
             var list = new List<Item>(count);
@@ -58,6 +59,17 @@ namespace Dustline.Hub
                 float x = (float)random.NextDouble() * width;
                 float z = (float)random.NextDouble() * depth;
                 bool stone = i % 4 == 0;
+                float pull = (float)random.NextDouble();
+                if (!stone && i % 3 != 0)
+                {
+                    // shortest way to an edge, most of it
+                    bool alongX = Mathf.Min(x, width - x) < Mathf.Min(z, depth - z);
+                    if (alongX)
+                        x = Mathf.Lerp(x, x < width * 0.5f ? 0f : width - 0.01f, pull);
+                    else
+                        z = Mathf.Lerp(z, z < depth * 0.5f ? 0f : depth - 0.01f, pull);
+                }
+
                 float yaw = (float)random.NextDouble() * 360f;
                 float s = 0.6f + (float)random.NextDouble() * 0.8f;
                 list.Add(new Item

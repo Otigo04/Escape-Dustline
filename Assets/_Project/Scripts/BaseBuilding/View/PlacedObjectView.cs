@@ -27,20 +27,23 @@ namespace Dustline.BaseBuilding.View
 
         public int Uid { get; private set; }
         public PlaceableDefinition Definition { get; private set; }
+        // The upgrade level the model shows (BuildingLook).
+        public int Level { get; private set; }
         public bool IsSelected { get; private set; }
 
-        public static PlacedObjectView Create(Transform parent, PlacedObject placed, PlaceableDefinition definition, Material material, Font font)
+        public static PlacedObjectView Create(Transform parent, PlacedObject placed, PlaceableDefinition definition, Material material, Font font, int level = 1)
         {
             var root = new GameObject($"{definition.DisplayName} #{placed.uid}");
             root.transform.SetParent(parent, false);
             var view = root.AddComponent<PlacedObjectView>();
-            view.Build(placed.uid, definition, material, font);
+            view.Build(placed.uid, definition, material, font, level);
             return view;
         }
 
-        void Build(int uid, PlaceableDefinition definition, Material material, Font font)
+        void Build(int uid, PlaceableDefinition definition, Material material, Font font, int level)
         {
             Uid = uid;
+            Level = level;
             Definition = definition;
             this.material = material;
 
@@ -86,6 +89,7 @@ namespace Dustline.BaseBuilding.View
         {
             GameObject model = Instantiate(definition.Model, transform);
             model.name = "Model";
+            BuildingLook.Show(model.transform, Level);
 
             float top = 0.5f;
             var renderers = new System.Collections.Generic.List<Renderer>();
@@ -114,7 +118,7 @@ namespace Dustline.BaseBuilding.View
 
             // The model is a pile of small parts: one mesh per look instead, so a building costs a handful of draw calls.
             // Colliders and the interaction point stay on their parts. The tint (preview) works on the merged renderers.
-            Dustline.Hub.CampMerge.Merge(model.transform, model.transform, Dustline.Hub.CampMerge.Options.Object);
+            Dustline.Hub.CampMerge.Merge(model.transform, model.transform, Dustline.Hub.CampMerge.Options.Building);
             renderers.Clear();
             colors.Clear();
             foreach (MeshRenderer merged in model.GetComponentsInChildren<MeshRenderer>(true))

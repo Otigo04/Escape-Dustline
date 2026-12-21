@@ -7,13 +7,18 @@ namespace Dustline.Hub
 {
     // The trodden paths on the camp ground: rebuilt whenever something is placed, moved, turned or stored
     // (CampPaths finds the ways, CampPathShape makes the ground shape). One mesh per 16 m chunk, flat on the ground,
-    // pale flat earth, no shadows cast.
+    // painted trodden earth on a wider, darker rim, no shadows cast.
     public class CampPathView
     {
         readonly Transform parent;
         readonly Material material;
+        readonly Material rimMaterial;
         readonly Dictionary<Vector2Int, MeshFilter> chunks = new Dictionary<Vector2Int, MeshFilter>();
+        readonly Dictionary<Vector2Int, MeshFilter> rims = new Dictionary<Vector2Int, MeshFilter>();
         readonly CampPathShape.Settings shape = new CampPathShape.Settings();
+        // the rim lies between the ground and the path
+        readonly CampPathShape.Settings rimShape = new CampPathShape.Settings { Height = 0.011f };
+        const float RimWidth = 0.27f;
 
         public CampPathShape.Field Field { get; private set; }
         public CampPathShape.Input Plan { get; private set; }
@@ -26,17 +31,19 @@ namespace Dustline.Hub
             get
             {
                 int count = 0;
-                foreach (MeshFilter f in chunks.Values)
-                    if (f != null && f.GetComponent<MeshRenderer>().enabled)
-                        count++;
+                foreach (Dictionary<Vector2Int, MeshFilter> layer in new[] { chunks, rims })
+                    foreach (MeshFilter f in layer.Values)
+                        if (f != null && f.GetComponent<MeshRenderer>().enabled)
+                            count++;
                 return count;
             }
         }
 
-        public CampPathView(Transform parent, Material material)
+        public CampPathView(Transform parent, Material material, Material rimMaterial = null)
         {
             this.parent = parent;
             this.material = material;
+            this.rimMaterial = rimMaterial;
         }
 
         // What stands on the plot, as CampPaths sees it: the player's objects and the fixed structures.
@@ -55,13 +62,21 @@ namespace Dustline.Hub
             return things;
         }
 
-        public void Apply(BaseLayout layout)
+        // around: cells the paths have to go around although nothing is built there (the camp's own things).
+        public void Apply(BaseLayout layout, IReadOnlyList<RectInt> around = null)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            Plan = CampPaths.Plan(layout.Width, layout.Depth, Things(layout));
+            Plan = CampPaths.Plan(layout.Width, layout.Depth, Things(layout), null, around);
             Field = CampPathShape.BuildField(Plan, shape);
-            Dictionary<Vector2Int, CampPathShape.ChunkMesh> meshes = CampPathShape.Triangulate(Field, shape);
+            Show(chunks, "Paths", material, CampPathShape.Triangulate(Field, shape));
+            if (rimMaterial != null)
+                Show(rims, "Path Rims", rimMaterial, CampPathShape.Triangulate(CampPathShape.Widen(Field, RimWidth), rimShape));
 
+            LastMilliseconds = watch.Elapsed.TotalMilliseconds;
+        }
+
+        void Show(Dictionary<Vector2Int, MeshFilter> chunks, string layerName, Material material, Dictionary<Vector2Int, CampPathShape.ChunkMesh> meshes)
+        {
             foreach (KeyValuePair<Vector2Int, MeshFilter> pair in chunks)
                 if (!meshes.ContainsKey(pair.Key))
                     pair.Value.GetComponent<MeshRenderer>().enabled = false;
@@ -70,7 +85,7 @@ namespace Dustline.Hub
             {
                 if (!chunks.TryGetValue(pair.Key, out MeshFilter filter))
                 {
-                    var go = new GameObject($"Paths {pair.Key.x},{pair.Key.y}");
+                    var go = new GameObject($"{layerName} {pair.Key.x},{pair.Key.y}");
                     go.transform.SetParent(parent, false);
                     filter = go.AddComponent<MeshFilter>();
                     var renderer = go.AddComponent<MeshRenderer>();
@@ -101,20 +116,21 @@ namespace Dustline.Hub
                 mesh.SetTriangles(data.Triangles, 0, true);
                 filter.GetComponent<MeshRenderer>().enabled = data.Triangles.Count > 0;
             }
-
-            LastMilliseconds = watch.Elapsed.TotalMilliseconds;
         }
 
         public void Destroy()
         {
-            foreach (MeshFilter filter in chunks.Values)
+            foreach (Dictionary<Vector2Int, MeshFilter> layer in new[] { chunks, rims })
             {
-                if (filter == null)
-                    continue;
-                Dispose(filter.sharedMesh);
-                Dispose(filter.gameObject);
+                foreach (MeshFilter filter in layer.Values)
+                {
+                    if (filter == null)
+                        continue;
+                    Dispose(filter.sharedMesh);
+                    Dispose(filter.gameObject);
+                }
+                layer.Clear();
             }
-            chunks.Clear();
         }
 
         static void Dispose(Object target)

@@ -21,13 +21,18 @@ namespace Dustline.Hub
             public float NoShadowHeight;
             // Parts wider than this (x or z, in meters) stay untouched, because chunking cannot split them; 0 = no limit.
             public float MaxPartSize;
+            // Parts that differ only in their flat color become one mesh too (see CampPalette).
+            public bool Palette;
             public string Name;
 
             // A building or stall: one mesh per look and fade class, every part keeps its shadow.
             public static Options Object => new Options { Chunk = 0f, NoShadowHeight = 0f, Name = "Merged" };
 
+            // The same for the camp's own models, whose many color tones share one palette material.
+            public static Options Building => new Options { Chunk = 0f, NoShadowHeight = 0f, Palette = true, Name = "Merged" };
+
             // Scenery: chunks the size of the screen, so the camera culls whole chunks.
-            public static Options Scenery(float chunk = 12f) => new Options { Chunk = chunk, NoShadowHeight = 0.7f, MaxPartSize = chunk * 1.5f, Name = "Merged" };
+            public static Options Scenery(float chunk = 12f) => new Options { Chunk = chunk, NoShadowHeight = 0.7f, MaxPartSize = chunk * 1.5f, Palette = true, Name = "Merged" };
         }
 
         public class Result
@@ -71,10 +76,18 @@ namespace Dustline.Hub
                 for (int i = 0; i < mesh.subMeshCount && i < materials.Length; i++)
                 {
                     Material material = materials[i];
-                    string key = $"{Signature(material)}|{(shadows ? 1 : 0)}{(renderer.receiveShadows ? 1 : 0)}|{(int)fadeClass}|{cx}|{cz}";
+                    if (material == null)
+                        continue;
+
+                    Vector2 uv = default;
+                    Material shared = null;
+                    bool palette = options.Palette && CampPalette.TryGet(material, out shared, out uv);
+                    if (palette)
+                        material = shared;
+                    string key = $"{(palette ? "p" + material.GetEntityId() : Signature(material))}|{(shadows ? 1 : 0)}{(renderer.receiveShadows ? 1 : 0)}|{(int)fadeClass}|{cx}|{cz}";
                     if (!groups.TryGetValue(key, out Group group))
                     {
-                        group = new Group { Material = material, Shadows = shadows, Receive = renderer.receiveShadows, Layer = renderer.gameObject.layer, Class = fadeClass };
+                        group = new Group { Material = material, Shadows = shadows, Receive = renderer.receiveShadows, Layer = renderer.gameObject.layer, Class = fadeClass, Palette = palette };
                         groups[key] = group;
                         order.Add(group);
                     }
@@ -85,6 +98,7 @@ namespace Dustline.Hub
                         subMeshIndex = i,
                         transform = output.worldToLocalMatrix * renderer.localToWorldMatrix
                     });
+                    group.Uvs.Add(uv);
                     group.PartBounds.Add(bounds);
                 }
 
@@ -125,6 +139,9 @@ namespace Dustline.Hub
             public int Layer;
             public FadeClass Class;
             public readonly List<CombineInstance> Parts = new List<CombineInstance>();
+            // per part: where its color lies in the palette
+            public bool Palette;
+            public readonly List<Vector2> Uvs = new List<Vector2>();
             public readonly List<Bounds> PartBounds = new List<Bounds>();
         }
 
@@ -167,14 +184,21 @@ namespace Dustline.Hub
             go.layer = group.Layer;
             go.transform.SetParent(output, false);
 
-            int vertices = 0;
-            foreach (CombineInstance part in group.Parts)
-                vertices += part.mesh.vertexCount;
-
             var mesh = new Mesh { name = go.name };
-            if (vertices > 65000)
-                mesh.indexFormat = IndexFormat.UInt32;
-            mesh.CombineMeshes(group.Parts.ToArray(), true, true, false);
+            if (group.Palette)
+            {
+                Fill(mesh, group);
+            }
+            else
+            {
+                int vertices = 0;
+                foreach (CombineInstance part in group.Parts)
+                    vertices += part.mesh.vertexCount;
+                if (vertices > 65000)
+                    mesh.indexFormat = IndexFormat.UInt32;
+                mesh.CombineMeshes(group.Parts.ToArray(), true, true, false);
+            }
+
             mesh.UploadMeshData(true);
 
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -185,6 +209,56 @@ namespace Dustline.Hub
             go.AddComponent<MergedMeshOwner>().Mesh = mesh;
             go.AddComponent<MergedBoundsHint>().Set(go.transform, group.PartBounds);
             return renderer;
+        }
+
+        // Combines the parts of a palette group: only the vertices a part's sub mesh uses, each with the part's palette spot.
+        // (Mesh.CombineMeshes would copy the whole vertex list of a model part once per color.)
+        static void Fill(Mesh target, Group group)
+        {
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var indices = new List<int>();
+            var sources = new Dictionary<Mesh, (Vector3[] vertices, Vector3[] normals)>();
+            var triangles = new List<int>();
+
+            for (int p = 0; p < group.Parts.Count; p++)
+            {
+                CombineInstance part = group.Parts[p];
+                if (!sources.TryGetValue(part.mesh, out (Vector3[] vertices, Vector3[] normals) source))
+                    sources[part.mesh] = source = (part.mesh.vertices, part.mesh.normals);
+
+                Matrix4x4 matrix = part.transform;
+                Matrix4x4 normalMatrix = matrix.inverse.transpose;
+                bool mirrored = matrix.determinant < 0f;
+                bool hasNormals = source.normals.Length == source.vertices.Length;
+                var remap = new Dictionary<int, int>();
+
+                part.mesh.GetTriangles(triangles, part.subMeshIndex);
+                for (int t = 0; t + 2 < triangles.Count; t += 3)
+                    for (int c = 0; c < 3; c++)
+                    {
+                        // a mirrored part keeps its outside outside
+                        int index = triangles[t + (mirrored ? 2 - c : c)];
+                        if (!remap.TryGetValue(index, out int mapped))
+                        {
+                            mapped = vertices.Count;
+                            remap[index] = mapped;
+                            vertices.Add(matrix.MultiplyPoint3x4(source.vertices[index]));
+                            normals.Add(hasNormals ? normalMatrix.MultiplyVector(source.normals[index]).normalized : Vector3.up);
+                            uvs.Add(group.Uvs[p]);
+                        }
+
+                        indices.Add(mapped);
+                    }
+            }
+
+            if (vertices.Count > 65000)
+                target.indexFormat = IndexFormat.UInt32;
+            target.SetVertices(vertices);
+            target.SetNormals(normals);
+            target.SetUVs(0, uvs);
+            target.SetTriangles(indices, 0, true);
         }
 
         public enum FadeClass { Normal = 0, Flat = 1, Roof = 2 }

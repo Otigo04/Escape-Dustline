@@ -23,6 +23,9 @@ os.makedirs(OUT_HUB, exist_ok=True)
 
 
 def export(folder, name, root, interact=None):
+    # Superseded by tools/blender/camp (run.py, environment.py): this script would overwrite the new models and icons.
+    if not os.environ.get("DUSTLINE_OLD_CAMP"):
+        raise RuntimeError("The camp models are built by tools/blender/camp now. Set DUSTLINE_OLD_CAMP=1 to build the old ones anyway.")
     if interact is not None:
         empty("Interact", interact, root)
     lp.export_fbx(os.path.join(folder, name + ".fbx"), [root])

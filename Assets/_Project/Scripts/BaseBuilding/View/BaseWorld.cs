@@ -18,6 +18,7 @@ namespace Dustline.BaseBuilding.View
 
         PlaceableCatalog catalog;
         BaseLayout layout;
+        BuildingUpgrades upgrades;
         Font font;
         Texture2D gridTexture;
         Texture2D flatTexture;
@@ -45,7 +46,7 @@ namespace Dustline.BaseBuilding.View
         public PlacedObjectView CreateGhost(PlaceableDefinition definition)
         {
             var placed = new PlacedObject { uid = -1, definitionId = definition.Id };
-            PlacedObjectView view = PlacedObjectView.Create(transform, placed, definition, objectMaterial, font);
+            PlacedObjectView view = PlacedObjectView.Create(transform, placed, definition, objectMaterial, font, LevelOf(definition.Id));
             view.SetLabelVisible(true);
             return view;
         }
@@ -71,6 +72,8 @@ namespace Dustline.BaseBuilding.View
                 cameraController.Configure(layout.Width, layout.Depth);
 
             layout.Changed += Sync;
+            upgrades = GameSession.Current.Buildings;
+            upgrades.Changed += Sync;
             Sync();
         }
 
@@ -78,6 +81,8 @@ namespace Dustline.BaseBuilding.View
         {
             if (layout != null)
                 layout.Changed -= Sync;
+            if (upgrades != null)
+                upgrades.Changed -= Sync;
 
             // the ground textures are project assets (Resources); only a generated fallback belongs to this object
             DestroyIfGenerated(gridTexture);
@@ -102,16 +107,28 @@ namespace Dustline.BaseBuilding.View
                 view.FaceCamera(rotation);
         }
 
+        // Only the upgradable buildings change their look, everything else stays at level 1.
+        int LevelOf(string id) => BuildingLevels.IsUpgradable(id) ? GameSession.Current.Buildings.Level(id) : 1;
+
         // Makes the views match the layout: removes views of vanished objects, creates new ones, moves the rest.
         void Sync()
         {
             staleUids.Clear();
             foreach (int uid in views.Keys)
-                if (layout.Find(uid) == null)
+            {
+                PlacedObject placed = layout.Find(uid);
+                // an upgraded building gets its new look
+                if (placed == null || views[uid].Level != LevelOf(placed.definitionId))
                     staleUids.Add(uid);
+            }
 
+            int reselect = 0;
             foreach (int uid in staleUids)
             {
+                if (views[uid].IsSelected)
+                    reselect = uid;
+                // Destroy waits until the end of the frame: until then the old building must not be tapped any more
+                views[uid].gameObject.SetActive(false);
                 Destroy(views[uid].gameObject);
                 views.Remove(uid);
             }
@@ -123,7 +140,9 @@ namespace Dustline.BaseBuilding.View
                     if (!catalog.TryGetDefinition(placed.definitionId, out PlaceableDefinition definition))
                         continue;
 
-                    view = PlacedObjectView.Create(transform, placed, definition, objectMaterial, font);
+                    view = PlacedObjectView.Create(transform, placed, definition, objectMaterial, font, LevelOf(placed.definitionId));
+                    if (placed.uid == reselect)
+                        view.SetSelected(true);
                     view.SetLabelVisible(labelsVisible);
                     views[placed.uid] = view;
                 }
@@ -138,10 +157,12 @@ namespace Dustline.BaseBuilding.View
             if (!BaseEnvironment.Exists())
                 CreateQuad("Surroundings", surroundingMaterial, new Vector3(layout.Width * 0.5f, -0.02f, layout.Depth * 0.5f), 160f, 160f);
 
-            // The plot itself: one repeating texture with a border line, so every cell shows as a square.
+            // The plot itself: one painted picture of the whole camp ground (with lines on the cell borders while building).
             gridTexture = CreateGridTexture(true);
             flatTexture = CreateGridTexture(false);
-            plotInstance = new Material(plotMaterial) { mainTexture = gridVisible ? gridTexture : flatTexture, mainTextureScale = new Vector2(layout.Width / (float)TileCells, layout.Depth / (float)TileCells) };
+            // CampPlot has the same soft clouds as the meadow around the plot, so the two join without an edge
+            var painted = Resources.Load<Material>("Camp/CampPlot");
+            plotInstance = new Material(painted != null ? painted : plotMaterial) { mainTexture = gridVisible ? gridTexture : flatTexture, mainTextureScale = new Vector2(layout.Width / (float)PictureCells, layout.Depth / (float)PictureCells) };
 
             // Something to stand on: the walking player and the characters need a collider.
             var ground = new GameObject("Ground Collider");
@@ -165,9 +186,9 @@ namespace Dustline.BaseBuilding.View
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; // flat ground: nothing to cast
         }
 
-        // One tile covers TileCells x TileCells cells (1 cell = 1 m). The earth textures are baked in the editor
-        // (Dustline > Build Base Ground Textures, Resources/Textures/BaseGround*.png), so nothing is generated at runtime.
-        const int TileCells = 8;
+        // The picture covers PictureCells x PictureCells cells (1 cell = 1 m), the whole plot. It is painted by
+        // tools/textures/camp_ground.py (Resources/Textures/BaseGround*.png), so nothing is generated at runtime.
+        const int PictureCells = 32;
 
         static Texture2D CreateGridTexture(bool withLines)
         {
