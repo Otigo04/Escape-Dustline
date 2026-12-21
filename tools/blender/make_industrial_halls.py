@@ -43,7 +43,7 @@ def check(name, root):
     modular = name.startswith(("Wall_", "Deck_", "Catwalk", "Rail_1", "Rail_2", "Roof_", "Yard_", "Rail_Track"))
     for i, ax in enumerate("xyz"):
         got = hi[i] - lo[i] if not (name.startswith("Stair") and i == 1) else hi[i]
-        tol = 0.003 if modular and i != 1 else 0.02 * size[i]
+        tol = 0.003 if modular and i != 1 and "Corner" not in name else 0.02 * size[i]
         if abs(got - size[i]) > tol:
             bad.append(f"{ax} {got:.3f} != {size[i]}")
         if i != 1 and abs(hi[i] + lo[i]) / 2 > max(0.02, 0.004 * size[i]):
@@ -77,8 +77,16 @@ def _flat(name, hex_value, rough=0.9):
     return _old_flat(name, {"Kit2_Dirt": "#4B4C4C"}.get(name, "#D8D4C6" if "Label" in name and "8A1E1E" not in hex_value else hex_value), rough)
 
 
-def names_for_pictures():
-    return list(ih.TABLE)
+_old_stage = contract.setup_stage
+
+
+def _stage(sc, samples=24):
+    cam, sun, gnd = _old_stage(sc, samples)
+    gnd.scale = (20, 20, 1)         # the sheet is 60 sites long
+    return cam, sun, gnd
+
+
+contract.setup_stage = _stage
 
 
 def sheet(names, png, cols=6, back=False):
@@ -92,8 +100,6 @@ def sheet(names, png, cols=6, back=False):
             r.parent = piv
             r.rotation_euler = (0, 0, math.pi)
             r = piv
-        for g in ("Deco_Roof_Glass",):
-            pass
         pairs.append((f"{n}  {contract.tris(r)}", None, r, True))
     contract.sheet(pairs, png, cols=cols, samples=16)
 
@@ -146,38 +152,36 @@ def hall(ox, st, cut):
         put(kind, -6 + 4 * i, 4, 4)
     for x in (-7.8, 0, 7.6):
         put("Gallery_Post", x, 0, 2.2)
-    put("Stair_Steel" if st != "Concrete" else "Stair_Concrete", -4.4, 0, -1.5)
-    for k in range(8):
-        x = -7 + 2 * k
-        if not -5.7 < x < -3.1:
-            put("Rail_2", x, 4, 2.05)
-    put("Rail_1", -6.1 + 0.0, 4, 2.05) if False else None
+    put("Stair_Steel" if st != "Concrete" else "Stair_Concrete", -4.8, 0, -1.5)
+    put("Rail_2", -7, 4, 2.05)
+    put("Rail_1", -3.1, 4, 2.05)
+    for k in range(5):
+        put("Rail_2", -1.6 + 2 * k, 4, 2.05)
     put("Wall_Inner_4", 5.6, 0, 3.0, 90)
     return P
 
 
-def render_hall(png, res=(2400, 1350)):
+def render_hall(png, res=(2400, 1500)):
     contract._flat_mat = _flat
     contract.TILE = res
     sc = bpy.context.scene
     cam, sun, _ = contract.setup_stage(sc, 48)
     bg = next(n for n in sc.world.node_tree.nodes if n.type == 'BACKGROUND')
     bg.inputs[0].default_value = lp.hex_color("#8794A0")
-    bg.inputs[1].default_value = 0.8
+    bg.inputs[1].default_value = 1.0
     sun.data.color = lp.hex_color("#D8DCDC")[:3]
-    sun.data.energy = 3.2
+    sun.data.energy = 4.0
     for g in ("Glow_Window", "Glow_Lamp"):
         b = next(n for n in ih.m(g).node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
         b.inputs['Emission Color'].default_value = lp.hex_color(ih.GLOW[g])
         b.inputs['Emission Strength'].default_value = 0.35 if g == "Glow_Window" else 2.0
-    roots = hall(-22, "Metal", True) + hall(0, "Brick", True) + hall(22, "Concrete", False)
-    # the camera looks along (+x, +z): stagger the halls across the screen
-    for i, r in enumerate(roots):
-        pass
+    roots = []
+    for i, (st, cut) in enumerate((("Metal", True), ("Brick", True), ("Concrete", True), ("Brick", False), ("Concrete", False), ("Metal", False))):
+        roots += [(i, r) for r in hall(0, st, cut)]
+    # two rows of three on the screen: inside above, outside below
     vis = []
-    for r in roots:
-        k = round((-r.location.x) / 22)
-        r.location.y += k * 22 * 1.0
+    for i, r in roots:
+        r.location += contract.SCREEN_RIGHT * ((i % 3) * 22) - contract.GROUND_FWD * ((i // 3) * 27)
         vis += contract._visible([r])
         for o in r.children_recursive:
             if contract.is_col(o):

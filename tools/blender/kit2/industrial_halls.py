@@ -193,6 +193,16 @@ def streak(r, x, y1, length, w, z, mat, face=1):
           z - 0.01 * face, z, mat, sides=False)
 
 
+def fallen(r, x, y, z0, z1, k=1.0):
+    """Jagged hole in the plaster with bare bricks, stepped along the courses."""
+    e = [(-0.5, -0.36), (0.12, -0.36), (0.12, -0.24), (0.6, -0.24), (0.6, 0.0), (0.42, 0.0), (0.42, 0.24), (0.72, 0.24), (0.72, 0.48),
+         (0.2, 0.48), (0.2, 0.84), (-0.08, 0.84), (-0.08, 0.6), (-0.36, 0.6), (-0.36, 0.12), (-0.5, 0.12)]
+    s = 1 if z1 > z0 else -1
+    plate(r, [(x + a * k, y + b * k) for a, b in e], z0, z1, "brick_d", sides=False)
+    for a, b in ((-0.3, -0.3), (0.2, -0.12), (-0.2, 0.18), (0.1, 0.36), (-0.02, 0.64)):
+        plate(r, rect(x + a * k, x + (a + 0.22) * k, y + b * k, y + (b + 0.09) * k), z0, z1 + 0.003 * s, "brick", sides=False)
+
+
 def clad(r, s, x0, x1, y0, y1, rng, detail=1.0):
     """Outside of one solid field: core z -0.17..0.12, relief up to 0.2."""
     w, h = x1 - x0, y1 - y0
@@ -272,7 +282,8 @@ def bands(r, s, w, op):
         for y in (1.75, 2.9):                                  # girts inside
             if not op or y > op[3]:
                 bx(r, (-h, h), (y, y + 0.12), (-0.19, -0.14), "rust", skip="FLR")
-        bx(r, (-h, -h + 0.08), (0.12, 3.72), (-0.195, -0.14), "steel_d", skip="FDT")
+        if not op:
+            bx(r, (-h, -h + 0.08), (0.12, 3.72), (-0.195, -0.14), "steel_d", skip="FDT")
 
 
 def weather(r, s, w, rng, op=None):
@@ -285,9 +296,8 @@ def weather(r, s, w, rng, op=None):
             if x < h - 0.3 and not (op and op[0] - 0.1 < x < op[1] + 0.1):
                 streak(r, x, 3.78, rng.uniform(0.7, 1.6), rng.uniform(0.2, 0.42), zf, "brick_d")
         if not op and w >= 2:                                   # fallen plaster inside shows the bricks
-            c = (w * 0.18, 2.35)
-            plate(r, blob_pts(rng, c[0], c[1], 0.5, 0.36), -0.17, -0.186, "chalk")
-            plate(r, blob_pts(rng, c[0], c[1], 0.4, 0.27), -0.17, -0.19, "brick", sides=False)
+            fallen(r, w * 0.2, 1.3, -0.17, -0.194, 1.0 if w >= 4 else 0.7)
+            streak(r, -w * 0.25, 3.72, 1.1, 0.45, -0.186, "straw", -1)
     elif s == "Metal":
         if not op:
             x = round((-h + w * 0.6) * 3) / 3
@@ -299,6 +309,9 @@ def weather(r, s, w, rng, op=None):
             if not (op and op[0] - 0.2 < x < op[1] + 0.2):
                 streak(r, x, 0.9, rng.uniform(0.3, 0.6), 0.16, 0.207 - 0.006, "rust")
     else:
+        if not op and w >= 2:                                   # soot and damp inside
+            for x, ln, wd, k in ((-0.32, 1.7, 0.5, "concrete_d"), (0.1, 0.9, 0.35, "concrete_d"), (0.36, 1.3, 0.22, "straw")):
+                streak(r, x * w, 3.72, ln, wd, -0.186, k, -1)
         if not op:
             n = max(1, round(w / 2))
             pw = w / n
@@ -464,16 +477,17 @@ def wall_corner(s):
     def build(r):
         a = {"Brick": "brick_d", "Metal": "steel_d", "Concrete": "concrete"}[s]
         b = {"Brick": "concrete", "Metal": "concrete", "Concrete": "concrete_d"}[s]
-        bbx(r, (-0.19, 0.19), (0.3, 3.8), (-0.19, 0.19), a, 0.03)
-        bbx(r, (-0.2, 0.2), (0, 0.4), (-0.2, 0.2), b, 0.02)
-        bx(r, (-0.2, 0.2), (3.78, 4), (-0.2, 0.2), b if s != "Metal" else "steel")
+        # 2 to 4 mm proud of the 0.4 m walls: wins over wall ends in the same plane, no flicker
+        bbx(r, (-0.202, 0.202), (0.3, 3.8), (-0.202, 0.202), a, 0.02)
+        bbx(r, (-0.2038, 0.2038), (0, 0.4), (-0.2038, 0.2038), b, 0.01)
+        bx(r, (-0.2038, 0.2038), (3.78, 4), (-0.2038, 0.2038), b if s != "Metal" else "steel")
         for k in range(4):                                      # scraped hazard paint at the foot
             y = 0.5 + k * 0.24
-            for z0, z1 in ((0.19, 0.196), (-0.19, -0.196)):
+            for z0, z1 in ((0.202, 0.2037), (-0.202, -0.2037)):
                 plate(r, [(-0.16, y), (0.16, y + 0.1), (0.16, y + 0.2), (-0.16, y + 0.1)], z0, z1, "yellow", sides=False)
         if s == "Brick":
             for y in (1.7, 2.3, 2.9, 3.4):
-                bx(r, (-0.198, 0.198), (y, y + 0.1), (-0.198, 0.198), "brick")
+                bx(r, (-0.2038, 0.2038), (y, y + 0.1), (-0.2038, 0.2038), "brick")
         col(r, "Pillar", (-0.2, 0.2), (0, 4), (-0.2, 0.2))
     return build
 
@@ -497,7 +511,7 @@ def wall_inner(w):
                 i, j = rng.randrange(int(w / 0.4)), rng.randrange(4)
                 x, y = -h + i * 0.4, 0.12 + j * 0.28
                 plate(r, rect(x + 0.01, x + 0.39, y + 0.01, y + 0.27), zz, s * 0.0975, rng.choice(["concrete", "plaster", "straw"]), sides=False)
-            plate(r, blob_pts(rng, s * w * 0.2, 2.2, 0.4, 0.28), s * 0.08, s * 0.09, "brick")
+            fallen(r, s * w * 0.2, 1.75, s * 0.08, s * 0.0968, 0.7)
             streak(r, -s * w * 0.25, 3.0, 0.9, 0.35, s * 0.088, "straw", s)
         bx(r, (-h, h), (2.94, 3), (-0.1, 0.1), "concrete_d")
         col(r, "Wall", (-h, h), (0, 3), (-0.1, 0.1))
@@ -532,8 +546,8 @@ def deck_concrete(w, d):
         def tone(i, j):
             if i % 5 in (0, 4) or j % 5 in (0, 4):
                 return 1
-            return 2 if rng.random() < 0.09 else 0
-        grid_top(r, n, xs, zs, tone, ["concrete", "concrete_d", "plaster"])
+            return 2 if rng.random() < 0.07 else 0
+        grid_top(r, n, xs, zs, tone, ["concrete", "concrete_d", "asphalt"])
         bx(r, (-a, a), (-0.14, 0), (-b, b), "concrete", n, skip="TD")
         bx(r, (-a, a), (-0.3, -0.14), (-b, b), "steel_d", n, skip="T")          # steel edge beam
     return build
@@ -684,13 +698,14 @@ def roof_metal(r):
         mid = (s * 2.1, 0.14 + 0.7 * (1.9 / 4))
         for k in range(8):
             x = (-4 + k, -3 + k)
+            tone = rng.choice(tones)
             if k in (2, 5):                                     # skylight strip in the lower half
                 slope(r, eave, mid, x, 0.02, "Glow_Window", RG)
                 slope(r, mid, ridge, x, 0.02, "sheet")
                 slope(r, (mid[0] + s * 0.05, mid[1] - 0.009), (mid[0] - s * 0.05, mid[1] + 0.009), x, 0.05, "steel_d")
             else:
-                slope(r, eave, mid, x, 0.02, rng.choice(tones))
-                slope(r, mid, ridge, x, 0.02, rng.choice(tones))
+                slope(r, eave, mid, x, 0.02, "rust" if (k, s) == (6, -1) else tone)
+                slope(r, mid, ridge, x, 0.02, tone)
             seam(r, eave, ridge, -4 + k + (0.03 if k == 0 else 0), "steel")
         seam(r, eave, ridge, 3.97, "steel")
         bx(r, (-4, 4), (0.08, 0.2), sorted((s * 4, s * 3.86)), "rust", RB, skip="D")        # gutter
@@ -779,7 +794,7 @@ def cooling_tower(r):
             for j in range(2 if door else 0, 4):
                 (a0, b0), (a1, b1) = rows[j], rows[j + 1]
                 vs = [pt(i, a0), pt(i + 1, b0), pt(i + 1, b1), pt(i, a1), pt(i, a0, 0.6), pt(i + 1, b0, 0.6), pt(i + 1, b1, 0.6), pt(i, a1, 0.6)]
-                shade = 1 if j == 0 or rng.random() < 0.22 else (2 if rng.random() < 0.14 else 0)
+                shade = 1 if j == 0 or rng.random() < 0.25 else (2 if j == 3 and rng.random() < 0.2 else 0)
                 fs = [((0, 1, 2, 3), out, shade), ((4, 5, 6, 7), inn, 1 if j else 3)]
                 if j == 3:
                     fs.append(((3, 2, 6, 7), (0, 1, 0), 2))
