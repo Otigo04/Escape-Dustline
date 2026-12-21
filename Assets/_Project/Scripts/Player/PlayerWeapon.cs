@@ -20,7 +20,8 @@ namespace Dustline.Player
     [RequireComponent(typeof(Health))]
     public class PlayerWeapon : MonoBehaviour
     {
-        const float AimDeadzone = 0.25f;
+        // how long the aim line is while the stick aims (only a hint, not the weapon's range)
+        const float AimLineLength = 5f;
         // Distance (m) ahead on the aim line that the shot converges on. The gun sits beside the body, so without this the bullet
         // would fly parallel to the aim line and miss what the aim line points at.
         const float AimConvergence = 9f;
@@ -45,6 +46,11 @@ namespace Dustline.Player
         float nextThrowTime;
         float nextDryClick;
         Vector3 aimDirection = Vector3.forward;
+        readonly TwinStickAim stickAim = new TwinStickAim();
+        // this frame: the aim comes from a stick (not the mouse), and the stick is pushed far enough to fire
+        bool stickAiming;
+        bool firing;
+        readonly System.Collections.Generic.List<Vector3> assistTargets = new System.Collections.Generic.List<Vector3>();
 
         int magazine;
         ItemDefinition loadedAmmo;
@@ -166,7 +172,7 @@ namespace Dustline.Player
             if (!Holstered && ((keyboard != null && keyboard.gKey.wasPressedThisFrame) || (pad != null && pad.buttonNorth.wasPressedThisFrame)))
                 ThrowGrenade();
 
-            if (!IsAiming || (dodge != null && dodge.IsDodging))
+            if (!IsAiming || !firing || (dodge != null && dodge.IsDodging))
                 return;
 
             if (Time.time < nextFireTime || IsReloading)
@@ -184,6 +190,10 @@ namespace Dustline.Player
                 return;
             }
 
+            // the touch stick gets a small pull towards an enemy near the line; the body turns to where the shot goes
+            if (ExternalAim.sqrMagnitude > 0.0001f)
+                direction = Assisted(direction);
+            transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
             Fire(direction);
             nextFireTime = Time.time + weapon.FireInterval * (state != null ? state.Tree.FireIntervalMultiplier : 1f);
         }
@@ -191,8 +201,13 @@ namespace Dustline.Player
         bool TryReadAim(out Vector3 direction)
         {
             direction = default;
+            stickAiming = false;
+            firing = false;
             if (Holstered)
+            {
+                stickAim.Release();
                 return false;
+            }
 
             if (viewCamera == null)
             {
@@ -203,11 +218,14 @@ namespace Dustline.Player
 
             // Stick first. The vector is turned the same way as the movement stick: "up" is away from the camera.
             Vector2 stick = ExternalAim.sqrMagnitude > 0.0001f ? ExternalAim : aim.ReadValue<Vector2>();
-            if (stick.magnitude >= AimDeadzone)
+            // A light push aims, a far push fires; the direction is smoothed (TwinStickAim).
+            Vector3 forward = Vector3.ProjectOnPlane(viewCamera.transform.forward, Vector3.up).normalized;
+            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            if (stickAim.Update(Mathf.Min(1f, stick.magnitude), forward * stick.y + right * stick.x, Time.deltaTime))
             {
-                Vector3 forward = Vector3.ProjectOnPlane(viewCamera.transform.forward, Vector3.up).normalized;
-                Vector3 right = Vector3.Cross(Vector3.up, forward);
-                direction = (forward * stick.y + right * stick.x).normalized;
+                direction = stickAim.Direction;
+                stickAiming = true;
+                firing = stickAim.Firing;
                 return true;
             }
 
@@ -228,12 +246,35 @@ namespace Dustline.Player
                     if (toPoint.sqrMagnitude > 0.04f)
                     {
                         direction = toPoint.normalized;
+                        firing = true;
                         return true;
                     }
                 }
             }
 
             return false;
+        }
+
+        // Enemies in range that the shot can reach (nothing solid in between) pull the aim a little (AimAssist).
+        Vector3 Assisted(Vector3 direction)
+        {
+            if (weapon == null)
+                return direction;
+
+            Vector3 eye = transform.position + Vector3.up * 0.9f;
+            assistTargets.Clear();
+            foreach (Health other in Health.Active)
+            {
+                if (other == null || other.IsDead || other.Team == health.Team)
+                    continue;
+                Vector3 target = other.transform.position + Vector3.up * 0.9f;
+                if (Physics.Linecast(eye, target, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)
+                    && hit.transform != other.transform && !hit.transform.IsChildOf(other.transform))
+                    continue;
+                assistTargets.Add(other.transform.position);
+            }
+
+            return AimAssist.Adjust(transform.position, direction, assistTargets, weapon.Range);
         }
 
         // ----- Ammunition -----
@@ -447,16 +488,17 @@ namespace Dustline.Player
             if (aimLine == null)
                 return;
 
-            // owner: the permanent yellow line while aiming/firing is gone (flip ShowAimLine to bring it back)
-            bool show = ShowAimLine && IsAiming && weapon != null;
+            // owner: the permanent yellow line is gone (ShowAimLine). A short thin hint stays while the stick aims,
+            // so a thumb sees where it points before the first shot.
+            bool show = IsAiming && weapon != null && (ShowAimLine || stickAiming);
             aimLine.gameObject.SetActive(show);
             if (!show)
                 return;
 
-            float length = weapon.Range;
+            float length = ShowAimLine ? weapon.Range : Mathf.Min(weapon.Range, AimLineLength);
             aimLine.position = transform.position + Vector3.up * 0.05f + aimDirection * (muzzleForward + length * 0.5f);
             aimLine.rotation = Quaternion.LookRotation(aimDirection, Vector3.up);
-            aimLine.localScale = new Vector3(0.05f / Mathf.Max(0.01f, transform.lossyScale.x), 0.02f, length / Mathf.Max(0.01f, transform.lossyScale.z));
+            aimLine.localScale = new Vector3((ShowAimLine ? 0.05f : 0.035f) / Mathf.Max(0.01f, transform.lossyScale.x), 0.02f, length / Mathf.Max(0.01f, transform.lossyScale.z));
         }
     }
 }
