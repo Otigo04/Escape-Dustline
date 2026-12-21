@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74d4888ef22ee466c8e9f9455b66ab93, type: 3}
+  m_Name: DestructibleContent
+  m_EditorClassIdentifier: Dustline::Dustline.Raid.DestructibleContent
+  pieces:
+  - id: Barrel_Explosive
+    prefab: {fileID: 4366168969051684524, guid: f991d0166b52a4caea2f6881961690d4, type: 3}
+    kind: 2
+    spot: 0
+    footprint: 0.5
+    clusters: 1
+  - id: GasCanister
+    prefab: {fileID: 7506842311340336669, guid: add895af8fd014c868c7fee643b1656e, type: 3}
+    kind: 2
+    spot: 0
+    footprint: 0.25
+    clusters: 1
+  - id: Crate_Breakable
+    prefab: {fileID: 8982202497570680827, guid: ea079e9308850414186d148b373954d6, type: 3}
+    kind: 0
+    spot: 1
+    footprint: 0.55
+    clusters: 0
+  - id: Fence_Planks
+    prefab: {fileID: 8894962972114864122, guid: aec13862655ae4cc389ed53407c369ca, type: 3}
+    kind: 0
+    spot: 2
+    footprint: 1.05
+    clusters: 0
+  - id: Sandbags_Wall
+    prefab: {fileID: 2444209292784531419, guid: c4cb92cd0fce94bf787771af014cc980, type: 3}
+    kind: 1
+    spot: 1
+    footprint: 1
+    clusters: 0
+  maps:
+  - mapId: valeria
+    counts:
+    - piece: Barrel_Explosive
+      count: 10
+    - piece: GasCanister
+      count: 6
+    - piece: Crate_Breakable
+      count: 12
+    - piece: Fence_Planks
+      count: 6
+    - piece: Sandbags_Wall
+      count: 6
+  - mapId: suburbs
+    counts:
+    - piece: Barrel_Explosive
+      count: 14
+    - piece: GasCanister
+      count: 8
+    - piece: Crate_Breakable
+      count: 14
+    - piece: Fence_Planks
+      count: 6
+    - piece: Sandbags_Wall
+      count: 8

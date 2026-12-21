@@ -5,12 +5,14 @@ using UnityEngine;
 namespace Dustline.Combat
 {
     // A thrown grenade: flies an arc to the target, lies there until the fuse runs out, then hurts everyone of the other
-    // team around it. A ring on the ground shows where it will go off, so it can be avoided.
+    // team around it (and the hostile faction, Factions), breaks cover, sets off barrels and throws bodies. A ring on the
+    // ground shows where it will go off, so it can be avoided.
     public class Grenade : MonoBehaviour
     {
         GrenadeDefinition definition;
         Team team;
         GameObject source;
+        Faction faction;
         Vector3 from, to;
         float age;
         LineRenderer ring;
@@ -19,7 +21,7 @@ namespace Dustline.Combat
         // Fires for every victim of this grenade (statistics).
         public event System.Action<Health> Hit;
 
-        public static Grenade Throw(GrenadeDefinition definition, Team team, Vector3 from, Vector3 to, GameObject source)
+        public static Grenade Throw(GrenadeDefinition definition, Team team, Vector3 from, Vector3 to, GameObject source, Faction faction = Faction.None)
         {
             if (definition == null)
                 return null;
@@ -30,6 +32,7 @@ namespace Dustline.Combat
             grenade.definition = definition;
             grenade.team = team;
             grenade.source = source;
+            grenade.faction = faction;
             grenade.from = from;
             grenade.to = to;
             grenade.Build();
@@ -104,18 +107,23 @@ namespace Dustline.Combat
             Vector3 centre = to;
             centre.y = 0.3f;
             NoiseBus.Emit(to, NoiseBus.Explosion);
-            foreach (Health health in new List<Health>(Health.Active))
+            var all = new List<Health>(Health.Active);
+            var thrown = new List<Health>(all.Count);
+            foreach (Health health in all)
             {
-                if (health == null || health.IsDead || health.Team == team)
+                if (health == null || health.IsDead || !Factions.CanHurt(team, faction, health.Team, health.Faction))
                     continue;
 
+                thrown.Add(health);
                 Vector3 offset = health.transform.position - to;
                 offset.y = 0f;
                 float damage = definition.DamageAt(offset.magnitude);
-                if (damage > 0f && health.TakeDamage(new DamageInfo(damage, team, health.transform.position, source, DamageFlags.Explosive)))
+                if (damage > 0f && health.TakeDamage(new DamageInfo(damage, team, health.transform.position, source, DamageFlags.Explosive, faction)))
                     Hit?.Invoke(health);
             }
 
+            Destructible.BlastAll(to, definition.Damage, definition.Radius, source);
+            Blast.Throw(to, definition.Radius, thrown);
             CombatFx.Explosion(centre, definition.Radius);
             Destroy(gameObject);
         }

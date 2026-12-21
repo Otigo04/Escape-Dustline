@@ -348,9 +348,15 @@ namespace Dustline.Fx
             }
 
             BodyImpact(point, bulletDirection, hot, target);
-            ApplyHitFeel(target, shooter, damage, bulletDirection, killed, point);
+            // enemies shooting each other (Factions): the hit shows and sounds, but the player's camera, time and kill
+            // streak stay out of it, and there are no damage numbers for somebody else's fight
+            bool theirFight = shooter != Team.Player && target.Team != Team.Player;
+            if (theirFight)
+                Dustline.Audio.Sfx.BodyHit(point, target.Team);
+            else
+                ApplyHitFeel(target, shooter, damage, bulletDirection, killed, point);
             if (killed && target.Team == Team.Enemy)
-                Death(target.transform.position + Vector3.up * 0.9f);
+                Death(target.transform.position + Vector3.up * 0.9f, !theirFight);
         }
 
         void WorldImpact(Vector3 point, Vector3 normal, Vector3 bulletDirection, Color hot)
@@ -445,7 +451,7 @@ namespace Dustline.Fx
             receiver.Add(direction * speed);
         }
 
-        void Death(Vector3 position)
+        void Death(Vector3 position, bool playerKill = true)
         {
             if (assets != null)
             {
@@ -474,7 +480,8 @@ namespace Dustline.Fx
             Play(FxSynth.Sound.EnemyDeath, position, 1f, Random.Range(0.92f, 1.08f));
             if (assets != null)
                 Emit(scorch, new Vector3(position.x, 0.04f, position.z), Vector3.zero, 1.9f, new Color(0.05f, 0.04f, 0.03f, 0.6f), 20f, Random.Range(0f, 360f));
-            RegisterKill();
+            if (playerKill)
+                RegisterKill();
         }
 
         public void DodgeStarted(Vector3 position, Vector3 direction)
@@ -695,6 +702,117 @@ namespace Dustline.Fx
             ShowLight(FxLightKind.Big, position + Vector3.up * 0.6f, new Color(1f, 0.65f, 0.3f), radius * 3.5f, Mathf.Min(10f, radius * 3f), 0.25f);
             Dustline.Audio.Sfx.Explosion(position);
             Shake.AddTrauma(0.55f);
+        }
+
+        // A barrel: the grenade blast, a fireball rising, a dark smoke column, a second ring, and a jolt by distance.
+        public void BigExplosion(Vector3 position, float radius, bool big)
+        {
+            Explosion(position, radius);
+            if (assets != null)
+            {
+                float s = big ? 1f : 0.7f;
+                Vector3 ground = new Vector3(position.x, 0.07f, position.z);
+                Emit(ring, ground, Vector3.zero, radius * 3.1f, new Color(1f, 0.55f, 0.2f, 0.6f), 0.55f);
+                for (int i = 0, n = Count(Mathf.RoundToInt(12 * s)); i < n; i++)
+                {
+                    Vector3 v = Random.insideUnitSphere * 1.6f + Vector3.up * Random.Range(2.5f, 5.5f);
+                    Color fire = i % 3 == 0 ? new Color(1f, 0.92f, 0.55f, 0.95f) : new Color(1f, 0.45f, 0.12f, 0.9f);
+                    Emit(glow, position + Random.insideUnitSphere * radius * 0.25f, v, Random.Range(1.2f, 2.4f) * s, fire, Random.Range(0.35f, 0.7f));
+                }
+
+                for (int i = 0, n = Count(Mathf.RoundToInt(10 * s)); i < n; i++)
+                    Emit(smoke, position + Random.insideUnitSphere * 0.6f + Vector3.up * 0.8f, Random.insideUnitSphere * 0.7f + Vector3.up * Random.Range(1.8f, 3.2f),
+                        Random.Range(1.4f, 2.4f) * s, new Color(0.13f, 0.12f, 0.11f, 0.7f), Random.Range(1.6f, 2.6f), Random.Range(0f, 360f), Random.Range(-30f, 30f));
+                for (int i = 0, n = Count(Mathf.RoundToInt(24 * s)); i < n; i++)
+                {
+                    Vector3 v = Random.onUnitSphere * Random.Range(6f, 15f);
+                    v.y = Mathf.Abs(v.y) + 2f;
+                    Emit(sparks, position + Vector3.up * 0.3f, v, Random.Range(0.06f, 0.12f), new Color(1f, 0.82f, 0.4f), Random.Range(0.4f, 0.9f));
+                }
+                for (int i = 0, n = Knobs.Debris ? Count(Mathf.RoundToInt(10 * s)) : 0; i < n; i++)
+                    EmitSolid(debris, position + Vector3.up * 0.4f, Random.onUnitSphere * Random.Range(4f, 9f) + Vector3.up * 5f,
+                        new Vector3(Random.Range(0.12f, 0.3f), 0.03f, Random.Range(0.1f, 0.22f)), new Color(0.45f, 0.12f, 0.08f), Random.Range(1.4f, 2.2f));
+            }
+
+            // the grenade blast gave 0.55; a barrel close by hits harder, one across the street only rumbles
+            float distance = watchedPlayer != null ? Vector3.Distance(watchedPlayer.transform.position, position) : 0f;
+            float trauma = BlastMath.ShakeFor(distance, radius) * (big ? 1f : 0.8f);
+            Shake.AddTrauma(Mathf.Max(0f, trauma - 0.4f));
+            Shake.AddPunch(trauma * 0.05f);
+            if (trauma > 0.5f)
+                RequestHitStop(0.05f);
+        }
+
+        float nextFuseSound;
+
+        public void FuseBurn(Vector3 position)
+        {
+            if (assets != null)
+            {
+                Emit(glow, position, Random.insideUnitSphere * 0.4f + Vector3.up * 1.6f, Random.Range(0.5f, 0.9f), new Color(1f, 0.5f, 0.15f, 0.85f), 0.22f);
+                if (Random.value < 0.6f)
+                    Emit(sparks, position, Random.insideUnitSphere * 2.5f + Vector3.up * 3f, 0.05f, new Color(1f, 0.85f, 0.4f), 0.3f);
+                if (Random.value < 0.3f)
+                    Emit(smoke, position + Vector3.up * 0.3f, Vector3.up * 1.4f, 0.6f, new Color(0.15f, 0.14f, 0.13f, 0.55f), 0.9f, Random.Range(0f, 360f));
+            }
+
+            // a hiss: the pin sound, pitched down, a few times a second
+            if (Time.time >= nextFuseSound)
+            {
+                nextFuseSound = Time.time + 0.22f;
+                Dustline.Audio.Sfx.Play("grenade_pin", position, 0.7f, Random.Range(0.55f, 0.7f));
+            }
+        }
+
+        public void Splinters(Vector3 point, DestructibleKind kind, Color color)
+        {
+            if (assets == null)
+                return;
+            bool sand = kind == DestructibleKind.Sandbag;
+            Color dust = sand ? new Color(0.78f, 0.7f, 0.52f, 0.55f) : new Color(0.6f, 0.48f, 0.34f, 0.45f);
+            for (int i = 0, n = Count(2); i < n; i++)
+                Emit(smoke, point, Random.insideUnitSphere * 0.6f + Vector3.up * 0.5f, sand ? 0.55f : 0.4f, dust, Random.Range(0.5f, 0.9f), Random.Range(0f, 360f), Random.Range(-30f, 30f));
+            if (!sand && Knobs.Debris)
+                for (int i = 0, n = Count(3); i < n; i++)
+                    EmitSolid(debris, point, Random.onUnitSphere * Random.Range(2f, 4f) + Vector3.up * 2f,
+                        new Vector3(Random.Range(0.04f, 0.1f), 0.02f, Random.Range(0.08f, 0.18f)), color, Random.Range(0.8f, 1.3f));
+        }
+
+        public void Shatter(Vector3 position, DestructibleKind kind, Color color, float size)
+        {
+            bool sand = kind == DestructibleKind.Sandbag;
+            Vector3 middle = position + Vector3.up * 0.45f;
+            if (assets != null)
+            {
+                Vector3 ground = new Vector3(position.x, position.y + 0.06f, position.z);
+                Emit(ring, ground, Vector3.zero, 1.6f + size, new Color(0.9f, 0.8f, 0.6f, 0.5f), 0.3f);
+                Color dust = sand ? new Color(0.8f, 0.72f, 0.54f, 0.65f) : new Color(0.55f, 0.45f, 0.33f, 0.55f);
+                for (int i = 0, n = Count(sand ? 10 : 7); i < n; i++)
+                    Emit(smoke, middle + Random.insideUnitSphere * size * 0.4f, Random.insideUnitSphere * 1.4f + Vector3.up * 0.9f, Random.Range(0.7f, 1.2f) * (0.7f + size * 0.3f),
+                        dust, Random.Range(0.7f, 1.3f), Random.Range(0f, 360f), Random.Range(-40f, 40f));
+                if (Knobs.Debris)
+                {
+                    for (int i = 0, n = Count(sand ? 8 : 14); i < n; i++)
+                    {
+                        Vector3 v = Random.onUnitSphere * Random.Range(2.5f, 6.5f) + Vector3.up * 3.5f;
+                        Vector3 piece = sand ? Vector3.one * Random.Range(0.08f, 0.16f) : new Vector3(Random.Range(0.05f, 0.12f), 0.03f, Random.Range(0.25f, 0.6f));
+                        EmitSolid(debris, middle + Random.insideUnitSphere * size * 0.3f, v, piece, i % 3 == 0 ? color * 0.75f : color, Random.Range(1.4f, 2.4f));
+                    }
+                }
+                else
+                {
+                    // no mesh debris on Low: a spray of chips instead
+                    for (int i = 0, n = Count(12); i < n; i++)
+                        Emit(sparks, middle, Random.onUnitSphere * Random.Range(3f, 7f) + Vector3.up * 2f, Random.Range(0.06f, 0.1f), color, Random.Range(0.3f, 0.6f));
+                }
+            }
+
+            Dustline.Audio.Sfx.Play(sand ? "impact_dirt" : "impact_wood", middle, 1f, sand ? 0.7f : 0.6f);
+            if (!sand)
+                Dustline.Audio.Sfx.Play("crate_open", middle, 0.7f, 0.75f);
+            float distance = watchedPlayer != null ? Vector3.Distance(watchedPlayer.transform.position, position) : 99f;
+            if (distance < 12f)
+                Shake.AddTrauma(0.12f);
         }
 
         // ---------- Containers ----------

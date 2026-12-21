@@ -109,6 +109,39 @@ namespace Dustline.Fx
                 h.Explosion(position, radius);
         }
 
+        // A barrel or gas canister goes off: the grenade blast plus a fireball, a smoke column and a shake that depends on
+        // how close the player is.
+        public static void BigExplosion(Vector3 position, float radius, bool big)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.BigExplosion(position, radius, big);
+        }
+
+        // A burning barrel spits flames and sparks until it goes off.
+        public static void FuseBurn(Vector3 position)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.FuseBurn(position);
+        }
+
+        // A bullet bites into cover: chips of wood or a puff of sand.
+        public static void Splinters(Vector3 point, DestructibleKind kind, Color color)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Splinters(point, kind, color);
+        }
+
+        // Cover breaks apart: planks and chunks fly, dust, a crack.
+        public static void Shatter(Vector3 position, DestructibleKind kind, Color color, float size)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Shatter(position, kind, color, size);
+        }
+
         public static void PlaySound(FxSynth.Sound sound, Vector3 position, float volume = 1f, float pitch = 1f)
         {
             FxHost h = Host;

@@ -8,8 +8,10 @@ namespace Dustline.Enemies
     // The bomber's vest (GDD "Sprengstoff"): RangedEnemy lights the fuse next to the player, the vest blinks and shows its
     // blast ring for FuseSeconds, then goes off and hurts everyone around, enemies too. Shot before that, it goes off where
     // the bomber falls, a moment later. Blasts hit vests three times as hard, so bombers standing together go off in a chain.
+    // The player gets the kills of the blast only if the player brought the bomber down (IKillCreditRelay); a bomber that
+    // reaches the player and goes off gives nobody a kill.
     [RequireComponent(typeof(Health))]
-    public class ExplosiveVest : MonoBehaviour, IDamageModifier
+    public class ExplosiveVest : MonoBehaviour, IDamageModifier, IKillCreditRelay
     {
         public const float BlastSensitivity = 3f;
 
@@ -34,6 +36,7 @@ namespace Dustline.Enemies
         public float FuseSeconds => fuseSeconds;
         public bool IsLit => !float.IsPositiveInfinity(fuseEnd);
         public bool Detonated { get; private set; }
+        public bool CreditsPlayer { get; private set; }
 
         void Awake()
         {
@@ -91,8 +94,17 @@ namespace Dustline.Enemies
                 Detonate();
         }
 
-        // Goes off now: hurts everyone in the radius (falloff like a grenade), the bomber dies, the vest is gone.
-        public void Detonate() => Detonate(new List<Health>(Health.Active));
+        // Goes off now: hurts everyone in the radius (falloff like a grenade), the bomber dies, the vest is gone. Breaks
+        // cover, sets off barrels and throws bodies (Blast).
+        public void Detonate()
+        {
+            if (Detonated)
+                return;
+            Detonate(new List<Health>(Health.Active));
+            Vector3 at = transform.position;
+            Destructible.BlastAll(at, damage, radius, gameObject);
+            Combat.Blast.Throw(at, radius, new List<Health>(Health.Active));
+        }
 
         // The same with a given list of who could be hurt (tests).
         public void Detonate(IEnumerable<Health> victims)
@@ -103,6 +115,8 @@ namespace Dustline.Enemies
 
             if (health == null)
                 health = GetComponent<Health>();
+            // decided before the bomber's own death below, which would point back at this vest
+            CreditsPlayer = health.IsDead && KillCredit.IsPlayerKill(health.LastDamage);
             Vector3 at = transform.position;
             Blast(at, damage, radius, gameObject, victims, health);
             if (!health.IsDead)
@@ -124,36 +138,10 @@ namespace Dustline.Enemies
         public static int Blast(Vector3 at, float damage, float radius, GameObject source, Health except = null) =>
             Blast(at, damage, radius, source, new List<Health>(Health.Active), except);
 
-        public static int Blast(Vector3 at, float damage, float radius, GameObject source, IEnumerable<Health> victims, Health except)
-        {
-            NoiseBus.Emit(at, NoiseBus.Explosion);
-            int hurt = 0;
-            foreach (Health victim in victims)
-            {
-                if (victim == null || victim == except || victim.IsDead)
-                    continue;
-
-                Vector3 offset = victim.transform.position - at;
-                offset.y = 0f;
-                float amount = DamageAt(offset.magnitude, damage, radius);
-                if (amount <= 0f)
-                    continue;
-
-                // a team never hurts itself, so the blast counts as the other side for each victim
-                Team side = victim.Team == Team.Enemy ? Team.Player : Team.Enemy;
-                if (victim.TakeDamage(new DamageInfo(amount, side, victim.transform.position, source, DamageFlags.Explosive)))
-                    hurt++;
-            }
-
-            return hurt;
-        }
+        public static int Blast(Vector3 at, float damage, float radius, GameObject source, IEnumerable<Health> victims, Health except) =>
+            Combat.Blast.Hurt(at, damage, radius, source, victims as IReadOnlyList<Health> ?? new List<Health>(victims), except);
 
         // Full damage in the middle, 35 % at the edge, nothing outside (as a grenade).
-        public static float DamageAt(float distance, float damage, float radius)
-        {
-            if (distance > radius)
-                return 0f;
-            return damage * Mathf.Lerp(1f, 0.35f, Mathf.Clamp01(distance / radius));
-        }
+        public static float DamageAt(float distance, float damage, float radius) => BlastMath.DamageAt(distance, damage, radius);
     }
 }

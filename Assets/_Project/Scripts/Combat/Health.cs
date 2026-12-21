@@ -27,6 +27,13 @@ namespace Dustline.Combat
         public float Max => maxHealth;
         public bool IsDead => dead;
 
+        // Scavenger or raider (set by the squad at the start of a raid map): hostile factions can hurt each other although
+        // both are Team.Enemy. None for the player and everywhere outside the raid maps.
+        public Faction Faction { get; set; }
+
+        // The last hit that landed, the killing blow once dead: who gets the kill (KillCredit).
+        public DamageInfo LastDamage { get; private set; }
+
         // 1 = full damage. Armor lowers it (0.2 = takes only 20 %). Clamped to 0..1.
         public float DamageTakenMultiplier
         {
@@ -88,13 +95,15 @@ namespace Dustline.Combat
 
             if (dead || info.Amount <= 0f)
                 return false;
-            if (info.SourceTeam == team)
+            if (!Factions.CanHurt(info.SourceTeam, info.SourceFaction, team, Faction))
                 return false;
             if (IsInvulnerable)
                 return false;
 
-            float amount = Dustline.Cheats.CheatFlags.PlayerDamage(info.Amount, info.SourceTeam, team) * damageTakenMultiplier * ModifierFactor(info);
+            float amount = Dustline.Cheats.CheatFlags.PlayerDamage(info.Amount, info.SourceTeam, team) * damageTakenMultiplier * ModifierFactor(info)
+                           * Factions.DamageFactor(info.SourceTeam, team);
             current = Mathf.Max(0f, current - amount);
+            LastDamage = info;
             Damaged?.Invoke(this, info);
             Changed?.Invoke(this);
 

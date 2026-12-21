@@ -44,7 +44,10 @@ namespace Dustline.Raid
 
         public event Action<RaidResult> Ended;
         // Every enemy that goes down in this raid, for counting more than the numbers (quests: map, weapon, distance).
+        // Only the player's own kills (KillCredit): an enemy shot by another faction, or a bomber that blew itself up, is not one.
         public event Action<RangedEnemy> EnemyDefeated;
+        // Every enemy that dies, whoever killed it (the second argument: true if it was the player).
+        public event Action<RangedEnemy, bool> EnemyDied;
 
         Equipment gear;
 
@@ -122,7 +125,7 @@ namespace Dustline.Raid
         public void Register(RangedEnemy enemy)
         {
             if (enemy != null && enemy.TryGetComponent(out Health health))
-                health.Died += _ => OnEnemyDied(enemy);
+                health.Died += h => OnEnemyDied(enemy, h);
         }
 
         void OnDestroy() => GameSession.Hold(false);
@@ -155,8 +158,14 @@ namespace Dustline.Raid
                 playerInventory.Inventory.Add(plain, EmergencyRounds);
         }
 
-        void OnEnemyDied(RangedEnemy enemy)
+        void OnEnemyDied(RangedEnemy enemy, Health health)
         {
+            bool byPlayer = KillCredit.IsPlayerKill(health);
+            EnemyDied?.Invoke(enemy, byPlayer);
+            // somebody else's kill: no kill, no XP, no quest progress; the body can still be looted
+            if (!byPlayer)
+                return;
+
             Kills++;
             PlayerStats stats = GameSession.Current.Stats;
             EnemyRank rank = enemy != null && enemy.Definition != null ? enemy.Definition.Rank : EnemyRank.Scavenger;
