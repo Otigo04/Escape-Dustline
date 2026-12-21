@@ -19,11 +19,12 @@ namespace Dustline.Enemies
         [SerializeField] Vector3 gate = new Vector3(-21f, 0f, 3f);
 
         const float SlamTrigger = 3f;
-        const float SlamWarn = 0.9f;
+        public const float SlamWarn = 0.9f;
         const float SlamEvery = 6f;
         const float TapEvery = 25f;
         const float TapWarn = 2f;
-        const float ShiftWarn = 1.4f;
+        public const float TapCall = 0.8f;
+        public const float ShiftWarn = 1.4f;
         const int Pours = 5;
 
         static readonly float[] phases = { 0.6f, 0.3f };
@@ -36,6 +37,7 @@ namespace Dustline.Enemies
         float start, end, nextSlam, nextTap;
         bool shiftPending, maskOff;
 
+        public override BossKind Kind => BossKind.Foreman;
         protected override float[] PhaseAt => phases;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -62,7 +64,7 @@ namespace Dustline.Enemies
             maskOff = true;
             Self.WeaponPace = 1.25f;
             Transform mask = TryGetComponent(out IndustrialGear gear) ? gear.Find("Mask") : null;
-            if (mask != null)
+            if (mask != null && !ThrowOff("Mask"))
                 mask.gameObject.SetActive(false);
             Fx.CombatFx.Splinters(transform.position + Vector3.up, DestructibleKind.Wood, new Color(0.35f, 0.3f, 0.26f));
         }
@@ -77,7 +79,7 @@ namespace Dustline.Enemies
                 else if (shiftPending)
                     Begin(Attack.Shift, "NEXT SHIFT, MOVE!", AbilityFx.Order, ShiftWarn);
                 else if (Phase >= 1 && now >= nextTap && clearShot)
-                    Begin(Attack.Tap, "TAP THE FURNACE!", AbilityFx.Heat, 0.8f);
+                    Begin(Attack.Tap, "TAP THE FURNACE!", AbilityFx.Heat, TapCall);
             }
             if (!Busy)
                 return false;
@@ -123,6 +125,7 @@ namespace Dustline.Enemies
             start = Time.time;
             end = start + seconds;
             AttackStarts(line, color, seconds);
+            Show(next == Attack.Slam ? BossMove.Slam : next == Attack.Tap ? BossMove.Tap : BossMove.Shift);
         }
 
         // A row of slag between him and the player, across the line between them: go round one end or wait.

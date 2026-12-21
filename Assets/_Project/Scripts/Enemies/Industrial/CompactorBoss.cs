@@ -20,17 +20,17 @@ namespace Dustline.Enemies
         [SerializeField, Min(0f)] float cubeDamage = 35f;
         [SerializeField, Min(0.5f)] float cubeRadius = 2.5f;
 
-        const float ChargeWarn = 0.9f;
+        public const float ChargeWarn = 0.9f;
         const float ChargeSpeed = 9f;
         const float ChargeEvery = 9f;
         const float ChargeWidth = 2.2f;
-        const float MagnetWarn = 0.8f;
-        const float MagnetSeconds = 2f;
+        public const float MagnetWarn = 0.8f;
+        public const float MagnetSeconds = 2f;
         const float MagnetSpeed = 2.2f;
         const float MagnetRange = 9f;
         const float MagnetEvery = 14f;
         const float CubeEvery = 10f;
-        const float CubeWarn = 1.3f;
+        public const float CubeWarn = 1.3f;
 
         static readonly float[] phases = { 0.5f };
 
@@ -46,6 +46,7 @@ namespace Dustline.Enemies
         float way, start, nextCharge = float.PositiveInfinity, nextMagnet, nextCube;
         bool struck;
 
+        public override BossKind Kind => BossKind.Compactor;
         protected override float[] PhaseAt => phases;
         public bool IsStunned => charge.Step == ChargeStep.Stunned;
 
@@ -88,6 +89,7 @@ namespace Dustline.Enemies
                     start = now;
                     pulled = target.GetComponent<CharacterController>();
                     AttackStarts("COME HERE!", AbilityFx.Danger, MagnetWarn);
+                    Show(BossMove.Magnet);
                 }
             }
             if (!Busy)
@@ -113,6 +115,7 @@ namespace Dustline.Enemies
             charge.Begin(chargeLength);
             last = transform.position;
             AttackStarts("CRUSH!", AbilityFx.Danger, ChargeWarn);
+            Show(BossMove.Warn);
         }
 
         void Charge(float dt)
@@ -130,6 +133,8 @@ namespace Dustline.Enemies
                 return;
             }
 
+            if (charge.Step == ChargeStep.Run && !Shows(BossMove.Run))
+                Show(BossMove.Run);
             if (running && !struck)
                 Trample();
             if (speed > 0f)
@@ -142,6 +147,7 @@ namespace Dustline.Enemies
             {
                 if (running)
                 {
+                    Show(BossMove.Stun);
                     lane?.Hide();
                     if (shield != null)
                         shield.Lowered = true;
@@ -149,6 +155,11 @@ namespace Dustline.Enemies
                     AbilityFx.Shout(Self, "Ugh... my head...", AbilityFx.Current);
                     CombatFx.Shatter(transform.position + direction * 0.8f, DestructibleKind.Wood, new Color(0.54f, 0.3f, 0.17f), 1.2f);
                     CombatFx.Shake(0.5f, 0.3f);
+                }
+                else if (!Shows(BossMove.Stun))
+                {
+                    // he was thrown or out of sight meanwhile and is still dizzy
+                    Show(BossMove.Stun, 0.6f);
                 }
                 Hold(transform.position, 0f, dt);
                 return;
@@ -218,6 +229,7 @@ namespace Dustline.Enemies
                     continue;
                 cubes[i].Drop(ground, CubeWarn, cubeDamage, cubeRadius, gameObject, Self.Faction);
                 AbilityFx.Shout(Self, "DROP IT!", AbilityFx.Heat);
+                Show(BossMove.Crane);
                 CubeThrown?.Invoke(ground);
                 return;
             }

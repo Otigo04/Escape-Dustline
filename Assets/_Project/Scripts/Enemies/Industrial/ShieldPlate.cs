@@ -19,6 +19,9 @@ namespace Dustline.Enemies
         Quaternion rest;
         bool lowered;
 
+        // The door hangs in a hand and the animation moves it (bosses): nothing to turn here.
+        public bool Animated { get; set; }
+
         // Down: the door protects nothing (the Compactor is stunned).
         public bool Lowered
         {
@@ -28,6 +31,8 @@ namespace Dustline.Enemies
                 if (lowered == value)
                     return;
                 lowered = value;
+                if (Animated)
+                    return;
                 if (door == null && TryGetComponent(out IndustrialGear gear))
                 {
                     door = gear.Find(part);
