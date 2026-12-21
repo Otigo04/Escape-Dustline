@@ -87,7 +87,7 @@ namespace Dustline.UI
                 bool locked = offer.RequiredLevel > level;
                 int max = TradeService.MaxDeals(ctx.State, offer, level);
                 quantity = Mathf.Clamp(quantity, 1, Mathf.Max(1, max));
-                Details(side, offer.Item, ctx.State.Storage.CountOf(offer.Item));
+                Details(side, offer.Item, ctx.State.CountOwned(offer.Item));
                 if (offer.IsBarter)
                     side.Add(UiKit.Text("You hand over", "trade-label"));
                 side.Add(CostLine(ctx, offer, quantity));
@@ -137,7 +137,7 @@ namespace Dustline.UI
 
                 int need = pay.count * deals;
                 var chip = UiKit.Div("trade-pay");
-                chip.EnableInClassList("short", ctx.State.Storage.CountOf(pay.item) < need);
+                chip.EnableInClassList("short", ctx.State.CountOwned(pay.item) < need);
                 chip.Add(UiKit.ItemIcon(pay.item, "trade-pay-icon"));
                 chip.Add(UiKit.Text("x" + need, "trade-pay-count"));
                 line.Add(chip);
@@ -152,7 +152,7 @@ namespace Dustline.UI
         {
             var owned = new Dictionary<ItemDefinition, int>();
             var order = new List<ItemDefinition>();
-            foreach (ItemStack stack in ctx.State.Storage.Snapshot())
+            foreach (ItemStack stack in ctx.State.Owned.Snapshot())
             {
                 if (!Dealers.Accepts(dealer, stack.Item))
                     continue;
@@ -252,10 +252,9 @@ namespace Dustline.UI
         // The wear of the piece that would be sold first (0 when new or not gear).
         static float WornWear(GameState state, ItemDefinition item)
         {
-            IReadOnlyList<GridInventory.Entry> entries = state.Storage.Entries;
-            for (int i = entries.Count - 1; i >= 0; i--)
-                if (entries[i].Item == item && !entries[i].Hidden)
-                    return entries[i].Wear;
+            foreach (GridInventory.Entry entry in state.Owned.InTakeOrder())
+                if (entry.Item == item)
+                    return entry.Wear;
             return 0f;
         }
 

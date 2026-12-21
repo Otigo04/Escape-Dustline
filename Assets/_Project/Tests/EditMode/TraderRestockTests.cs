@@ -130,5 +130,26 @@ namespace Dustline.Tests
             state.Storage.Add(filler, state.Storage.Capacity - 1);
             Assert.AreEqual(50, TradeService.MaxDeals(state, new TradeOffer { Item = scrap, Count = 1, Coins = 1 }));
         }
+
+        // What lies in a case can be handed over, and what is bought goes into the case.
+        [Test]
+        public void Barter_PaysFromTheCase_AndPurchasesGoIntoIt()
+        {
+            state.Storage.Add(scrap, 30);
+            ItemDefinition metal = Make(ItemDefinition.CreateRuntime("Metal", ItemCategory.Material, Rarity.Uncommon, 50, id: "metal"));
+            state.Storage.Add(metal, 10);
+            Assert.AreEqual(CaseResult.Ok, state.BuyCase(StorageCases.JunkId));
+            GridInventory junk = state.Case(StorageCases.JunkId).Grid;
+
+            Assert.AreEqual(TradeResult.Ok, TradeService.BuyOffer(state, Scrap, 20));
+            Assert.AreEqual(20, junk.CountOf(scrap));
+            Assert.AreEqual(0, state.Storage.CountOf(scrap));
+
+            var swap = new TradeOffer { Item = metal, Count = 2, Pay = new[] { new Ingredient(scrap, 5) } };
+            Assert.AreEqual(4, TradeService.MaxDeals(state, swap));
+            Assert.AreEqual(TradeResult.Ok, TradeService.BuyOffer(state, swap, 4));
+            Assert.AreEqual(0, junk.CountOf(scrap));
+            Assert.AreEqual(8, junk.CountOf(metal));
+        }
     }
 }

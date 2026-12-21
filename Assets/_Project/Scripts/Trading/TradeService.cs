@@ -27,11 +27,11 @@ namespace Dustline.Trading
             if (total > int.MaxValue || !state.Wallet.CanAfford(Currency.Coins, (int)total))
                 return TradeResult.NotEnoughCoins;
 
-            if (!state.Storage.CanFit(item, count))
+            if (!state.CanStore(item, count))
                 return TradeResult.StorageFull;
 
             state.Wallet.TrySpend(Currency.Coins, (int)total);
-            state.Storage.Add(item, count);
+            state.StoreItem(item, count);
             return TradeResult.Ok;
         }
 
@@ -50,7 +50,7 @@ namespace Dustline.Trading
                 return TradeResult.NotEnoughCoins;
 
             foreach (Crafting.Ingredient pay in offer.Pay)
-                if (pay.item != null && state.Storage.CountOf(pay.item) < (long)pay.count * deals)
+                if (pay.item != null && state.CountOwned(pay.item) < (long)pay.count * deals)
                     return TradeResult.NotEnoughItems;
 
             return Fits(state, offer, deals) ? TradeResult.Ok : TradeResult.StorageFull;
@@ -60,16 +60,16 @@ namespace Dustline.Trading
         static bool Fits(GameState state, TradeOffer offer, int deals)
         {
             if (!offer.IsBarter)
-                return state.Storage.CanFit(offer.Item, offer.Count * deals);
+                return state.CanStore(offer.Item, offer.Count * deals);
 
-            Loot.GridInventory scratch = state.Storage.Clone();
+            Loot.OwnedGrids scratch = state.Owned.Clone();
             foreach (Crafting.Ingredient pay in offer.Pay)
                 if (pay.item != null)
-                    scratch.Remove(pay.item, pay.count * deals);
-            return scratch.CanFit(offer.Item, offer.Count * deals);
+                    scratch.Take(pay.item, pay.count * deals);
+            return scratch.CanStore(offer.Item, offer.Count * deals);
         }
 
-        // Takes a number of deals of an offer: coins and goods go, the item goes into the storage. Nothing changes unless it all works.
+        // Takes a number of deals of an offer: coins and goods go, the item goes into its case or the storage. Nothing changes unless it all works.
         public static TradeResult BuyOffer(GameState state, TradeOffer offer, int deals, int traderLevel = 1)
         {
             TradeResult result = Check(state, offer, deals, traderLevel);
@@ -81,8 +81,8 @@ namespace Dustline.Trading
             state.Wallet.TrySpend(Currency.Coins, offer.Coins * deals);
             foreach (Crafting.Ingredient pay in offer.Pay)
                 if (pay.item != null)
-                    state.Storage.Remove(pay.item, pay.count * deals);
-            state.Storage.Add(offer.Item, offer.Count * deals);
+                    state.TakeOwned(pay.item, pay.count * deals);
+            state.StoreItem(offer.Item, offer.Count * deals);
             return TradeResult.Ok;
         }
 
@@ -98,7 +98,7 @@ namespace Dustline.Trading
                 most = System.Math.Min(most, state.Wallet.Coins / offer.Coins);
             foreach (Crafting.Ingredient pay in offer.Pay)
                 if (pay.item != null && pay.count > 0)
-                    most = System.Math.Min(most, state.Storage.CountOf(pay.item) / pay.count);
+                    most = System.Math.Min(most, state.CountOwned(pay.item) / pay.count);
             if (most <= 0 || Fits(state, offer, most))
                 return System.Math.Max(0, most);
 

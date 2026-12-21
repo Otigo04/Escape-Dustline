@@ -144,7 +144,7 @@ namespace Dustline.UI
             }
             foreach (Ingredient material in next.materials)
             {
-                int have = Ctx.State.Storage.CountOf(material.item);
+                int have = Ctx.State.CountOwned(material.item);
                 needs.Add(Need(material.item, null, $"{System.Math.Min(have, material.count)}/{material.count}", have >= material.count));
             }
             jobs.Add(needs);

@@ -1089,3 +1089,4 @@
 .case-offer-buttons { flex-direction: row; justify-content: center; }
 .case-offer-buttons .btn { min-width: 190px; margin: 0 8px; }
 .case-offer .case-offer-warn { height: 34px; -unity-text-align: middle-center; }
+.case-tab.selected .case-tab-name, .case-tab.selected .case-tab-line Label { color: rgb(48, 28, 8); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
