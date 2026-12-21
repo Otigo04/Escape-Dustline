@@ -17,8 +17,8 @@ GameObject:
   - component: {fileID: 8017566300627116271}
   - component: {fileID: 6686605059487114855}
   - component: {fileID: 1401753606432743203}
-  - component: {fileID: 6154093189176377363}
-  - component: {fileID: 1867339103000230317}
+  - component: {fileID: 721389595317121675}
+  - component: {fileID: 5865544887903014116}
   m_Layer: 0
   m_Name: Enemy_Engineer
   m_TagString: Untagged
@@ -210,7 +210,7 @@ MonoBehaviour:
   - Extra_Vest
   randomLook: 0
   runSpeed: 3.1
---- !u!114 &6154093189176377363
+--- !u!114 &721389595317121675
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -234,7 +234,7 @@ MonoBehaviour:
     size: {x: 0.46, y: 0.55, z: 0.26}
     color: {r: 0.79, g: 0.6, b: 0.18, a: 1}
     glow: 0
---- !u!114 &1867339103000230317
+--- !u!114 &5865544887903014116
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

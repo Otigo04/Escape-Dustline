@@ -62,6 +62,9 @@ namespace Dustline.Enemies
 
         protected virtual void Start()
         {
+            // his long warnings must not paint over the swing they announce
+            if (Flash != null)
+                Flash.KeepsDetail = true;
             if (!homeSet)
                 home = transform.position;
             homeSet = true;

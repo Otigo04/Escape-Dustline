@@ -137,7 +137,8 @@ namespace Dustline.Enemies
                 Show(BossMove.Run);
             if (running && !struck)
                 Trample();
-            if (speed > 0f)
+            // the frame in which the warning ends has no speed yet, but the run has begun
+            if (speed > 0f || charge.Step == ChargeStep.Run)
             {
                 Self.AbilityMove(direction * speed);
                 return;

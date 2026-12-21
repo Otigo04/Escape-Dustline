@@ -20,6 +20,11 @@ namespace Dustline.Combat
         Color currentColor;
         float flashUntil = float.NegativeInfinity;
         bool flashing;
+        bool soft;
+        const float LongFlash = 0.3f, FullAtTheEnd = 0.14f;
+
+        // A long flash (the warning of a big attack) only tints the figure and goes solid right before the end.
+        public bool KeepsDetail { get; set; }
 
         void Awake()
         {
@@ -58,6 +63,7 @@ namespace Dustline.Combat
             currentColor = color;
             flashUntil = Time.time + seconds;
             flashing = true;
+            soft = KeepsDetail && seconds > LongFlash;
             Tint(true);
         }
 
@@ -66,7 +72,14 @@ namespace Dustline.Combat
         void Update()
         {
             if (flashing && Time.time >= flashUntil)
+            {
                 Restore();
+            }
+            else if (flashing && soft && Time.time >= flashUntil - FullAtTheEnd)
+            {
+                soft = false;
+                Tint(true);
+            }
         }
 
         void Restore()
@@ -94,6 +107,13 @@ namespace Dustline.Combat
                 }
 
                 renderers[i].GetPropertyBlock(block);
+                if (soft)
+                {
+                    // the own colors stay, only warmer or colder
+                    block.SetColor(BaseColorId, Color.Lerp(baseColors[i], baseColors[i] * currentColor * 2.2f, 0.65f));
+                    renderers[i].SetPropertyBlock(block);
+                    continue;
+                }
                 block.SetColor(BaseColorId, currentColor);
                 // baked characters take their colors from a texture: white under the flash, so it shows in full
                 if (material.GetTexture(BaseMapId) != null)

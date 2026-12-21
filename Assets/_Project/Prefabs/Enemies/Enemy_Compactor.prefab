@@ -17,9 +17,10 @@ GameObject:
   - component: {fileID: 6692082069107289261}
   - component: {fileID: 5546492428638297723}
   - component: {fileID: 753184076047683274}
-  - component: {fileID: 2465277406538471323}
-  - component: {fileID: 8141694499096447490}
-  - component: {fileID: 4242595215387051602}
+  - component: {fileID: 3897799804961653619}
+  - component: {fileID: 2352492335620096288}
+  - component: {fileID: 478744475745976459}
+  - component: {fileID: 837062846228851564}
   m_Layer: 0
   m_Name: Enemy_Compactor
   m_TagString: Untagged
@@ -212,7 +213,7 @@ MonoBehaviour:
   - Extra_Beard
   randomLook: 0
   runSpeed: 1.9
---- !u!114 &2465277406538471323
+--- !u!114 &3897799804961653619
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -247,7 +248,7 @@ MonoBehaviour:
     size: {x: 0.95, y: 0.16, z: 0.4}
     color: {r: 0.2, g: 0.21, b: 0.23, a: 1}
     glow: 0
---- !u!114 &8141694499096447490
+--- !u!114 &2352492335620096288
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -264,7 +265,7 @@ MonoBehaviour:
   frontFactor: 0.25
   backFactor: 1.3
   part: Shield
---- !u!114 &4242595215387051602
+--- !u!114 &478744475745976459
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -281,6 +282,18 @@ MonoBehaviour:
   chargeLength: 14
   cubeDamage: 35
   cubeRadius: 2.5
+--- !u!114 &837062846228851564
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018789052879521149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c40c5fb60a15405ba0ee56cac658ce60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.BossAnimator
 --- !u!1 &3745714579906179410
 GameObject:
   m_ObjectHideFlags: 0

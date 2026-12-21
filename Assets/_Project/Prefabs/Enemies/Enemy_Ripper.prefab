@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: 3036607623054659204}
   - component: {fileID: 1201370896531867972}
   - component: {fileID: 1188265089561604840}
-  - component: {fileID: 1008832684433008849}
+  - component: {fileID: 1800582507634036008}
   m_Layer: 0
   m_Name: Enemy_Ripper
   m_TagString: Untagged
@@ -210,7 +210,7 @@ MonoBehaviour:
   - Extra_Tape
   randomLook: 0
   runSpeed: 5
---- !u!114 &1008832684433008849
+--- !u!114 &1800582507634036008
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

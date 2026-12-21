@@ -107,8 +107,8 @@ GameObject:
   - component: {fileID: 7746575140846760427}
   - component: {fileID: 3511959614124919992}
   - component: {fileID: 1218037490613315834}
-  - component: {fileID: 2835877364167607049}
-  - component: {fileID: 3134096554099665171}
+  - component: {fileID: 3423618707774194187}
+  - component: {fileID: 7048770707492614433}
   m_Layer: 0
   m_Name: Enemy_Gasser
   m_TagString: Untagged
@@ -301,7 +301,7 @@ MonoBehaviour:
   - Extra_Glasses
   randomLook: 0
   runSpeed: 3
---- !u!114 &2835877364167607049
+--- !u!114 &3423618707774194187
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -325,7 +325,7 @@ MonoBehaviour:
     size: {x: 0.46, y: 0.55, z: 0.26}
     color: {r: 0.36, g: 0.37, b: 0.24, a: 1}
     glow: 0
---- !u!114 &3134096554099665171
+--- !u!114 &7048770707492614433
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

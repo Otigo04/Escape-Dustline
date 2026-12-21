@@ -45,7 +45,7 @@ GameObject:
   - component: {fileID: 1685040493328268158}
   - component: {fileID: 9068641418281470491}
   - component: {fileID: 8706121888570572500}
-  - component: {fileID: 9012554571998647769}
+  - component: {fileID: 417021485998010193}
   m_Layer: 0
   m_Name: Enemy_Drone
   m_TagString: Untagged
@@ -154,7 +154,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyHealthBar
   height: 1.55
   width: 1.2
---- !u!114 &9012554571998647769
+--- !u!114 &417021485998010193
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

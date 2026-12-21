@@ -279,6 +279,9 @@ def export():
     bpy.context.view_layer.objects.active = root
     # the same settings as char5.py
     path = os.path.join(MODELS, "BossClips.fbx")
+    # the scene starts with 24, then every clip would run 2.5 times too long
+    bpy.context.scene.render.fps = ca.FPS
+    bpy.context.scene.render.fps_base = 1.0
     bpy.ops.export_scene.fbx(
         filepath=path, use_selection=True, object_types={'EMPTY', 'ARMATURE'}, apply_scale_options='FBX_SCALE_ALL', bake_space_transform=False,
         axis_forward='-Z', axis_up='Y', add_leaf_bones=False, path_mode='STRIP', bake_anim=True, bake_anim_use_all_actions=True,

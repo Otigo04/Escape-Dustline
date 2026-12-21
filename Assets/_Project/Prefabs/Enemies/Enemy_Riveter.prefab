@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: 3059084363048511226}
   - component: {fileID: 4723053941836854147}
   - component: {fileID: 4622808565696135085}
-  - component: {fileID: 6845702884163522705}
+  - component: {fileID: 1830587585103384396}
   m_Layer: 0
   m_Name: Enemy_Riveter
   m_TagString: Untagged
@@ -209,7 +209,7 @@ MonoBehaviour:
   - Extra_Vest
   randomLook: 0
   runSpeed: 3.3
---- !u!114 &6845702884163522705
+--- !u!114 &1830587585103384396
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

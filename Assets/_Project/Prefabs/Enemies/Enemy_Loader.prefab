@@ -107,8 +107,8 @@ GameObject:
   - component: {fileID: 5939495954237107851}
   - component: {fileID: 7007438148109450424}
   - component: {fileID: 6584536795383913669}
-  - component: {fileID: 839234269327211058}
-  - component: {fileID: 5328184160500966022}
+  - component: {fileID: 804987806529419002}
+  - component: {fileID: 3735729890899634853}
   m_Layer: 0
   m_Name: Enemy_Loader
   m_TagString: Untagged
@@ -301,7 +301,7 @@ MonoBehaviour:
   - Extra_Beard
   randomLook: 0
   runSpeed: 2.2
---- !u!114 &839234269327211058
+--- !u!114 &804987806529419002
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -325,7 +325,7 @@ MonoBehaviour:
     size: {x: 0.9, y: 1.4, z: 0.1}
     color: {r: 0.42, g: 0.45, b: 0.47, a: 1}
     glow: 0
---- !u!114 &5328184160500966022
+--- !u!114 &3735729890899634853
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

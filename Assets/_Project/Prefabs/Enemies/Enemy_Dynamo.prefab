@@ -17,8 +17,9 @@ GameObject:
   - component: {fileID: 2694020962978532280}
   - component: {fileID: 498643943154574609}
   - component: {fileID: 22634795599177411}
-  - component: {fileID: 9133445275809877832}
-  - component: {fileID: 7375661304269437346}
+  - component: {fileID: 8320855327852981183}
+  - component: {fileID: 8385594577286585112}
+  - component: {fileID: 2138807396052333160}
   m_Layer: 0
   m_Name: Enemy_Dynamo
   m_TagString: Untagged
@@ -211,7 +212,7 @@ MonoBehaviour:
   - Extra_Glasses
   randomLook: 0
   runSpeed: 3
---- !u!114 &9133445275809877832
+--- !u!114 &8320855327852981183
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -257,7 +258,7 @@ MonoBehaviour:
     size: {x: 0.17, y: 0.17, z: 0.17}
     color: {r: 0.37, g: 0.89, b: 1, a: 1}
     glow: 1
---- !u!114 &7375661304269437346
+--- !u!114 &8385594577286585112
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -275,6 +276,18 @@ MonoBehaviour:
   fan: 40
   burstDamage: 45
   burstRadius: 6
+--- !u!114 &2138807396052333160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 147435087666358071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c40c5fb60a15405ba0ee56cac658ce60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.BossAnimator
 --- !u!1 &6746857985497352543
 GameObject:
   m_ObjectHideFlags: 0

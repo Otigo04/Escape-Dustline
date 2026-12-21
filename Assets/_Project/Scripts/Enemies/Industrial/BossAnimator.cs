@@ -16,7 +16,9 @@ namespace Dustline.Enemies
         // grip of the left hand from the wrist while the arm hangs down (PALM in tools/blender/char_anim.py, Unity's axes)
         static readonly Vector3 PalmL = new Vector3(-0.003f, -0.05f, 0.012f);
         // the handle of the car door is here, seen from its origin (turned round: the origin from the handle)
-        static readonly Vector3 DoorFromPalm = new Vector3(0f, -0.68f, 0.09f);
+        static readonly Vector3 DoorFromPalm = new Vector3(0f, -0.68f, 0.09f) * DoorSize;
+        // a little smaller than on the Loader's back, so there is something to see of the man behind it
+        const float DoorSize = 0.8f;
 
         // steps shake and raise dust only this close to the player
         const float DustWithin = 14f, ShakeWithin = 7f;
@@ -89,6 +91,9 @@ namespace Dustline.Enemies
             {
                 // the hammer lies in the hand like a gun, the door hangs upright from its handle
                 Hold("Hammer", PalmL, Quaternion.Euler(90f, 0f, 0f));
+                Transform door = gear.Find("Shield");
+                if (door != null && door.childCount > 0)
+                    door.GetChild(0).localScale *= DoorSize;
                 if (TryGetComponent(out ShieldPlate shield))
                     shield.Animated = Hold("Shield", PalmL + DoorFromPalm, Quaternion.identity);
                 core = gear.Find("Core");
