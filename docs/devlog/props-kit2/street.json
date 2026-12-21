@@ -1,0 +1,990 @@
+{
+ "family": "street",
+ "ok": true,
+ "count": 26,
+ "failed": [],
+ "props": [
+  {
+   "name": "Fence_Wood",
+   "budget": 300,
+   "tris_new": 244,
+   "size_new": [
+    2.015,
+    1.08,
+    0.15
+   ],
+   "centre_new": [
+    -0.007,
+    -0.02
+   ],
+   "ground_new": 0.0,
+   "tris_old": 132,
+   "size_old": [
+    2.02,
+    1.045,
+    0.145
+   ],
+   "centre_old": [
+    -0.0,
+    -0.013
+   ],
+   "ground_old": -0.005,
+   "special_children": {
+    "old": [
+     "COL_Fence"
+    ],
+    "new": [
+     "COL_Fence"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "fence_wood"
+  },
+  {
+   "name": "Fence_Wire",
+   "budget": 300,
+   "tris_new": 286,
+   "size_new": [
+    1.998,
+    1.26,
+    0.09
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": 64,
+   "size_old": [
+    2.009,
+    1.245,
+    0.08
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": -0.005,
+   "special_children": {
+    "old": [
+     "COL_Fence"
+    ],
+    "new": [
+     "COL_Fence"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "fence_wire"
+  },
+  {
+   "name": "Lamp",
+   "budget": 600,
+   "tris_new": 244,
+   "size_new": [
+    0.324,
+    3.99,
+    1.158
+   ],
+   "centre_new": [
+    -0.0,
+    0.46
+   ],
+   "ground_new": 0.0,
+   "tris_old": 64,
+   "size_old": [
+    0.35,
+    4.0,
+    1.13
+   ],
+   "centre_old": [
+    -0.0,
+    0.485
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Pole",
+     "Light"
+    ],
+    "new": [
+     "COL_Pole",
+     "Light"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "lamp"
+  },
+  {
+   "name": "Mailbox",
+   "budget": 600,
+   "tris_new": 204,
+   "size_new": [
+    0.36,
+    1.349,
+    0.44
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": 24,
+   "size_old": [
+    0.35,
+    1.25,
+    0.45
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "mailbox"
+  },
+  {
+   "name": "TrashBin",
+   "budget": 600,
+   "tris_new": 276,
+   "size_new": [
+    0.637,
+    1.167,
+    0.669
+   ],
+   "centre_new": [
+    -0.0,
+    -0.009
+   ],
+   "ground_new": 0.0,
+   "tris_old": 72,
+   "size_old": [
+    0.647,
+    1.08,
+    0.68
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Bin"
+    ],
+    "new": [
+     "COL_Bin"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "trash_bin"
+  },
+  {
+   "name": "Bench",
+   "budget": 600,
+   "tris_new": 420,
+   "size_new": [
+    1.8,
+    0.901,
+    0.545
+   ],
+   "centre_new": [
+    -0.0,
+    -0.002
+   ],
+   "ground_new": -0.001,
+   "tris_old": 48,
+   "size_old": [
+    1.8,
+    0.95,
+    0.505
+   ],
+   "centre_old": [
+    -0.0,
+    0.023
+   ],
+   "ground_old": -0.005,
+   "special_children": {
+    "old": [
+     "COL_Bench"
+    ],
+    "new": [
+     "COL_Bench"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "bench"
+  },
+  {
+   "name": "Roadblock",
+   "budget": 600,
+   "tris_new": 452,
+   "size_new": [
+    3.183,
+    1.14,
+    0.815
+   ],
+   "centre_new": [
+    0.132,
+    0.007
+   ],
+   "ground_new": -0.012,
+   "tris_old": 84,
+   "size_old": [
+    3.0,
+    1.1,
+    0.8
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Block"
+    ],
+    "new": [
+     "COL_Block"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "roadblock"
+  },
+  {
+   "name": "Fountain",
+   "budget": 600,
+   "tris_new": 440,
+   "size_new": [
+    2.8,
+    1.88,
+    2.872
+   ],
+   "centre_new": [
+    -0.0,
+    0.036
+   ],
+   "ground_new": 0.0,
+   "tris_old": 112,
+   "size_old": [
+    3.0,
+    1.75,
+    3.0
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Fountain"
+    ],
+    "new": [
+     "COL_Fountain"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "fountain"
+  },
+  {
+   "name": "RoadSign_Bent",
+   "budget": 600,
+   "tris_new": 190,
+   "size_new": [
+    0.632,
+    2.469,
+    0.655
+   ],
+   "centre_new": [
+    -0.014,
+    0.228
+   ],
+   "ground_new": 0.0,
+   "tris_old": 64,
+   "size_old": [
+    0.602,
+    2.469,
+    0.632
+   ],
+   "centre_old": [
+    -0.014,
+    0.281
+   ],
+   "ground_old": -0.0,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "RoadSign_Bent"
+  },
+  {
+   "name": "Cones",
+   "budget": 600,
+   "tris_new": 280,
+   "size_new": [
+    0.7,
+    0.62,
+    0.5
+   ],
+   "centre_new": [
+    -0.05,
+    0.05
+   ],
+   "ground_new": -0.0,
+   "tris_old": 120,
+   "size_old": [
+    0.7,
+    0.585,
+    0.5
+   ],
+   "centre_old": [
+    -0.05,
+    0.05
+   ],
+   "ground_old": -0.0,
+   "special_children": {
+    "old": [],
+    "new": [],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Cones"
+  },
+  {
+   "name": "Dumpster",
+   "budget": 600,
+   "tris_new": 404,
+   "size_new": [
+    1.98,
+    1.551,
+    1.76
+   ],
+   "centre_new": [
+    -0.0,
+    0.125
+   ],
+   "ground_new": 0.0,
+   "tris_old": 124,
+   "size_old": [
+    1.96,
+    1.555,
+    1.846
+   ],
+   "centre_old": [
+    -0.0,
+    0.164
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Dumpster"
+    ],
+    "new": [
+     "COL_Dumpster"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Dumpster"
+  },
+  {
+   "name": "BusStop_Wreck",
+   "budget": 600,
+   "tris_new": 428,
+   "size_new": [
+    3.35,
+    2.686,
+    1.461
+   ],
+   "centre_new": [
+    0.026,
+    -0.027
+   ],
+   "ground_new": 0.0,
+   "tris_old": 144,
+   "size_old": [
+    3.3,
+    2.694,
+    1.552
+   ],
+   "centre_old": [
+    -0.0,
+    0.016
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Back",
+     "COL_Seat"
+    ],
+    "new": [
+     "COL_Back",
+     "COL_Seat"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "BusStop_Wreck"
+  },
+  {
+   "name": "Billboard_Torn",
+   "budget": 600,
+   "tris_new": 536,
+   "size_new": [
+    3.9,
+    4.855,
+    0.69
+   ],
+   "centre_new": [
+    -0.0,
+    -0.205
+   ],
+   "ground_new": 0.0,
+   "tris_old": 132,
+   "size_old": [
+    3.9,
+    4.7,
+    0.65
+   ],
+   "centre_old": [
+    -0.0,
+    -0.225
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Post"
+    ],
+    "new": [
+     "COL_Post"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Billboard_Torn"
+  },
+  {
+   "name": "Lantern_Post",
+   "budget": 600,
+   "tris_new": 296,
+   "size_new": [
+    0.242,
+    2.23,
+    0.676
+   ],
+   "centre_new": [
+    0.015,
+    0.268
+   ],
+   "ground_new": 0.0,
+   "tris_old": 132,
+   "size_old": [
+    0.26,
+    2.2,
+    0.68
+   ],
+   "centre_old": [
+    -0.0,
+    0.29
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "Anim_Lantern",
+     "Light"
+    ],
+    "new": [
+     "Anim_Lantern",
+     "Light"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "Lantern_Post"
+  },
+  {
+   "name": "Well",
+   "budget": 600,
+   "tris_new": 546,
+   "size_new": [
+    2.7,
+    3.025,
+    2.534
+   ],
+   "centre_new": [
+    0.03,
+    0.001
+   ],
+   "ground_new": 0.0,
+   "tris_old": 144,
+   "size_old": [
+    2.6,
+    3.1,
+    2.4
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Well",
+     "Deco_Roof"
+    ],
+    "new": [
+     "COL_Well",
+     "Deco_Roof"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "well"
+  },
+  {
+   "name": "Fence_Rural",
+   "budget": 300,
+   "tris_new": 165,
+   "size_new": [
+    3.063,
+    1.2,
+    0.222
+   ],
+   "centre_new": [
+    0.011,
+    0.021
+   ],
+   "ground_new": 0.0,
+   "tris_old": 48,
+   "size_old": [
+    3.001,
+    1.2,
+    0.185
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Fence"
+    ],
+    "new": [
+     "COL_Fence"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "fence_rural"
+  },
+  {
+   "name": "Trough",
+   "budget": 600,
+   "tris_new": 536,
+   "size_new": [
+    2.0,
+    0.58,
+    0.722
+   ],
+   "centre_new": [
+    -0.0,
+    0.004
+   ],
+   "ground_new": 0.0,
+   "tris_old": 24,
+   "size_old": [
+    2.0,
+    0.6,
+    0.7
+   ],
+   "centre_old": [
+    -0.0,
+    -0.0
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Trough"
+    ],
+    "new": [
+     "COL_Trough"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "trough"
+  },
+  {
+   "name": "Sign_Valeria",
+   "budget": 600,
+   "tris_new": 508,
+   "size_new": [
+    1.88,
+    2.058,
+    0.205
+   ],
+   "centre_new": [
+    -0.0,
+    0.032
+   ],
+   "ground_new": -0.005,
+   "tris_old": 48,
+   "size_old": [
+    1.8,
+    2.0,
+    0.17
+   ],
+   "centre_old": [
+    -0.0,
+    0.025
+   ],
+   "ground_old": 0.0,
+   "special_children": {
+    "old": [
+     "COL_Sign"
+    ],
+    "new": [
+     "COL_Sign"
+    ],
+    "missing": [],
+    "added": []
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [],
+   "key": "sign_valeria"
+  },
+  {
+   "name": "Wall_Garden",
+   "budget": 300,
+   "tris_new": 228,
+   "size_new": [
+    2.006,
+    0.83,
+    0.499
+   ],
+   "centre_new": [
+    0.003,
+    -0.02
+   ],
+   "ground_new": -0.016,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Wall"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Wall"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Wall_Garden"
+  },
+  {
+   "name": "Wall_Stone",
+   "budget": 300,
+   "tris_new": 288,
+   "size_new": [
+    2.005,
+    0.745,
+    0.719
+   ],
+   "centre_new": [
+    -0.002,
+    0.013
+   ],
+   "ground_new": -0.02,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Wall"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Wall"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Wall_Stone"
+  },
+  {
+   "name": "Gate_Garden",
+   "budget": 600,
+   "tris_new": 484,
+   "size_new": [
+    2.091,
+    1.06,
+    0.638
+   ],
+   "centre_new": [
+    -0.003,
+    -0.029
+   ],
+   "ground_new": -0.015,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Pillar"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Pillar"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Gate_Garden"
+  },
+  {
+   "name": "Pole_Power",
+   "budget": 600,
+   "tris_new": 464,
+   "size_new": [
+    1.8,
+    6.612,
+    2.402
+   ],
+   "centre_new": [
+    -0.0,
+    0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Pole"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Pole"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Pole_Power"
+  },
+  {
+   "name": "Hydrant",
+   "budget": 600,
+   "tris_new": 342,
+   "size_new": [
+    0.48,
+    0.8,
+    0.423
+   ],
+   "centre_new": [
+    -0.0,
+    0.009
+   ],
+   "ground_new": -0.013,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Hydrant"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Hydrant"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Hydrant"
+  },
+  {
+   "name": "Sign_Street",
+   "budget": 600,
+   "tris_new": 206,
+   "size_new": [
+    0.92,
+    2.7,
+    0.818
+   ],
+   "centre_new": [
+    -0.0,
+    -0.0
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Pole"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Pole"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Sign_Street"
+  },
+  {
+   "name": "Mailbox_Row",
+   "budget": 600,
+   "tris_new": 464,
+   "size_new": [
+    1.5,
+    1.295,
+    0.83
+   ],
+   "centre_new": [
+    -0.0,
+    -0.041
+   ],
+   "ground_new": 0.0,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Mailboxes",
+     "Door"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Mailboxes",
+     "Door"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Mailbox_Row"
+  },
+  {
+   "name": "Bins_Group",
+   "budget": 600,
+   "tris_new": 524,
+   "size_new": [
+    1.924,
+    1.62,
+    1.03
+   ],
+   "centre_new": [
+    0.022,
+    0.041
+   ],
+   "ground_new": 0.001,
+   "tris_old": null,
+   "size_old": null,
+   "special_children": {
+    "old": [],
+    "new": [
+     "COL_Bins"
+    ],
+    "missing": [],
+    "added": [
+     "COL_Bins"
+    ]
+   },
+   "ok": true,
+   "errors": [],
+   "warnings": [
+    "new prop"
+   ],
+   "key": "Bins_Group"
+  }
+ ]
+}
