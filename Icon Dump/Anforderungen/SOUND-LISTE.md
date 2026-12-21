@@ -109,6 +109,30 @@ Die alten, selbst erzeugten Sounds sind gelöscht. Das Spiel ist jetzt **stumm**
 |---|---|---|---|
 | `ui_tap` | 3 | P1 | jeder Knopf, sehr leiser kurzer Tick |
 
+## Industrial-Map (`Assets/_Project/Audio/Sfx/Foley/`)
+
+| Datei | Varianten | Prio | Beschreibung |
+|---|---|---|---|
+| `shift_siren` | 1 | P2 | Werkssirene, langsam hochlaufend, etwa 6 s |
+| `train_horn` | 2 | P2 | Lokhupe, tief, zwei Stöße |
+| `train_brake` | 1 | P2 | Güterzug bremst, langes Quietschen |
+| `press_horn` | 1 | P2 | kurze Warnhupe der Schrottpresse |
+| `press_slam` | 2 | P2 | riesige Presse schlägt zu, schweres Metall |
+| `press_lever` | 1 | P3 | Hebel umlegen, klack |
+| `furnace_bell` | 1 | P2 | Glocke vor dem Hochofen-Abstich, mehrere Schläge |
+| `slag_flow` | 1 | P3 | flüssiges Metall fließt, dumpfes Brodeln, läuft im Kreis |
+| `steam_hiss` | 2 | P2 | Dampf staut sich, leises Zischen als Warnung |
+| `steam_burst` | 3 | P2 | Dampfstoß, laut und kurz |
+| `gas_leak` | 1 | P3 | Gas strömt aus, läuft im Kreis |
+| `electric_crackle` | 2 | P2 | Trafo knistert, Warnung |
+| `electric_zap` | 3 | P2 | Stromschlag, harter Blitz |
+| `power_down` | 1 | P2 | Strom fällt aus, Maschinen laufen aus |
+| `power_up` | 1 | P3 | Strom kommt zurück, Summen fährt hoch |
+| `vault_door` | 1 | P2 | schwere Tresortür rollt auf |
+| `crane_groan` | 2 | P3 | Kran ächzt |
+| `crate_drop` | 2 | P3 | Kiste oder Autowürfel kracht auf den Boden |
+| `metal_drip` | 3 | P3 | Tropfen auf Blech |
+
 ## Musik (`Assets/_Project/Audio/Music/`)
 
 Läuft im Kreis, das Spiel blendet selbst über. Ohne Gesang. Lautstärke regelt der Spieler unter Einstellungen, „Music“. Fehlt ein Stück, nimmt das Spiel das nächstbeste (Boss → Kampf → Erkunden).
