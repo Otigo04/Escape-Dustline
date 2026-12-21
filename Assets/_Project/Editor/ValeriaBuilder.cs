@@ -24,6 +24,9 @@ namespace Dustline.EditorTools
         const string NavMeshAsset = "Assets/_Project/Scenes/Raid_NavMesh.asset";
         const string MeshAsset = "Assets/_Project/Art/Models/Valeria/Generated/ValeriaPieces.asset";
         const string MaterialFolder = "Assets/_Project/Art/Materials/Valeria";
+        // one material for every merged mesh, colors in a small texture (SuburbsPalette); Valeria's own, not the Suburbs'
+        const string PaletteTexture = "Assets/_Project/Art/Materials/Valeria/ValeriaPalette.png";
+        const string PaletteMaterial = "Assets/_Project/Art/Materials/Valeria/ValeriaPalette.mat";
         const string ContainerFolder = "Assets/_Project/Prefabs/Containers";
         const string EnemyFolder = "Assets/_Project/Prefabs/Enemies";
         const string LevelRoot = "Valeria Level";
@@ -36,6 +39,8 @@ namespace Dustline.EditorTools
         };
 
         static SuburbsMeshStore store;
+        // the clutter planned for the inside of each building (InteriorPlanner), placed with the dressing
+        static readonly List<PropSpot> interior = new List<PropSpot>();
 
         [MenuItem("Dustline/Build Valeria")]
         public static void Build()
@@ -65,6 +70,8 @@ namespace Dustline.EditorTools
             SceneManager.MoveGameObjectToScene(level, scene);
             Directory.CreateDirectory(Path.GetDirectoryName(MeshAsset));
             store = SuburbsAssetStore.Create(MeshAsset);
+            SuburbsPalette.Begin(PaletteTexture, PaletteMaterial);
+            interior.Clear();
 
             BuildGround(level.transform);
             BuildBlockers(level.transform);
@@ -73,6 +80,7 @@ namespace Dustline.EditorTools
             PlaceDressing(level.transform);
             PlantForest(level.transform);
             level.AddComponent<ValeriaLife>();
+            level.AddComponent<RaidVariants>().Setup(ValeriaLayout.Variants);
 
             PlaceStart(scene);
             PlaceExits(scene);
@@ -80,6 +88,7 @@ namespace Dustline.EditorTools
             PlaceEnemies(scene, look);
             if (keep != null)
                 Object.DestroyImmediate(keep);
+            SuburbsPalette.End();
             BakeNavMesh(level);
             AddToBuildSettings();
 
@@ -221,6 +230,8 @@ namespace Dustline.EditorTools
 
                 placed.name = s.Id;
                 BuildingFloors.Lower(placed);
+                if (s.Enterable)
+                    interior.AddRange(InteriorDressing.Plan(placed, s.Center, s.Yaw, s.Size, ThemeOf(s), ContainersIn(s), s.Id));
                 Merge(placed, SuburbsMeshMerge.BuildingGroups(s.Center, s.Yaw, s.Size));
                 // a ruin: the roof fell in long ago
                 if (s.Piece == ValeriaPiece.Ruin)
@@ -235,6 +246,12 @@ namespace Dustline.EditorTools
                     AddCutaway(placed, s);
             }
         }
+
+        static string ThemeOf(ValeriaLayout.Structure s) =>
+            s.Piece == ValeriaPiece.Ruin ? "Ruin" : s.Piece == ValeriaPiece.House ? "House" : s.Kind.ToString();
+
+        static IEnumerable<Vector3> ContainersIn(ValeriaLayout.Structure s) =>
+            ValeriaLayout.Containers.Where(c => s.Inside(c.Position, 0f)).Select(c => c.Position);
 
         static void AddCutaway(GameObject building, ValeriaLayout.Structure s)
         {
@@ -285,27 +302,15 @@ namespace Dustline.EditorTools
 
             foreach (var group in groups.OrderBy(g => g.Key))
             {
-                var materials = new List<Material>();
-                var parts = new List<CombineInstance>();
-                foreach (var pair in group.Value)
-                {
-                    var part = new Mesh { indexFormat = IndexFormat.UInt32 };
-                    part.CombineMeshes(pair.Value.ToArray(), true, true);
-                    parts.Add(new CombineInstance { mesh = part, transform = Matrix4x4.identity });
-                    materials.Add(pair.Key);
-                }
-
-                var merged = new Mesh { name = $"{piece.name} {group.Key}", indexFormat = IndexFormat.UInt32 };
-                merged.CombineMeshes(parts.ToArray(), false, false);
-                foreach (CombineInstance part in parts)
-                    Object.DestroyImmediate(part.mesh);
+                // one submesh, one material: the colors go through the palette (a draw call per group, not per color)
+                Mesh merged = SuburbsPalette.Flatten($"{piece.name} {group.Key}", group.Value);
                 SuburbsAssetStore.Add(store, merged);
 
                 var go = new GameObject(group.Key);
                 go.transform.SetParent(piece.transform, false);
                 go.AddComponent<MeshFilter>().sharedMesh = merged;
                 var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterials = materials.ToArray();
+                mr.sharedMaterial = SuburbsPalette.Material;
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
             }
 
@@ -371,14 +376,40 @@ namespace Dustline.EditorTools
             var root = new GameObject("Valeria Dressing").transform;
             root.SetParent(level, false);
             foreach (ValeriaLayout.Prop p in ValeriaLayout.Props)
-                Place(p.Piece, p.Position, p.Yaw, root);
+                if (p.Variant == null)
+                    Place(p.Piece, p.Position, p.Yaw, root);
             foreach (PropSpot spot in ValeriaDressing.Generate())
+                Place(spot.Piece, spot.Position, spot.Yaw, root);
+            foreach (PropSpot spot in interior)
                 Place(spot.Piece, spot.Position, spot.Yaw, root);
             // small things cast no shadow (phones)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)
                     r.shadowCastingMode = ShadowCastingMode.Off;
             MergeDressing(root, level);
+            PlaceVariantProps(level);
+        }
+
+        // The props of each variant (a camp, a roadblock, a stash) under one RaidVariantMark, folded into one renderer
+        // ("Chunk ...", so the OcclusionFader leaves it), kept out of the dressing chunks: RaidVariants removes the whole
+        // object in raids without it. Colliders stay; the NavMesh is baked with every variant in place.
+        static void PlaceVariantProps(Transform level)
+        {
+            var root = new GameObject("Valeria Variants").transform;
+            root.SetParent(level, false);
+            foreach (var group in ValeriaLayout.Props.Where(p => p.Variant != null).GroupBy(p => p.Variant))
+            {
+                var holder = new GameObject("Variant " + group.Key);
+                holder.transform.SetParent(root, false);
+                holder.AddComponent<RaidVariantMark>().Variant = group.Key;
+                foreach (ValeriaLayout.Prop p in group)
+                {
+                    GameObject placed = Place(p.Piece, p.Position, p.Yaw, holder.transform);
+                    if (placed != null && PrefabUtility.IsPartOfPrefabInstance(placed))
+                        PrefabUtility.UnpackPrefabInstance(placed, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                }
+                Merge(holder, r => "Chunk Variant " + group.Key);
+            }
         }
 
         const float DressingChunk = 16f, TallPiece = 2.3f;
@@ -445,27 +476,14 @@ namespace Dustline.EditorTools
             foreach (var pair in chunks.OrderBy(p => p.Key.x).ThenBy(p => p.Key.z).ThenBy(p => p.Key.shadows))
             {
                 string name = $"Chunk {pair.Key.x} {pair.Key.z}" + (pair.Key.shadows ? "" : " flat");
-                var materials = new List<Material>();
-                var parts = new List<CombineInstance>();
-                foreach (var byMaterial in pair.Value)
-                {
-                    var part = new Mesh { indexFormat = IndexFormat.UInt32 };
-                    part.CombineMeshes(byMaterial.Value.ToArray(), true, true);
-                    parts.Add(new CombineInstance { mesh = part, transform = Matrix4x4.identity });
-                    materials.Add(byMaterial.Key);
-                }
-
-                var merged = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
-                merged.CombineMeshes(parts.ToArray(), false, false);
-                foreach (CombineInstance part in parts)
-                    Object.DestroyImmediate(part.mesh);
+                Mesh merged = SuburbsPalette.Flatten(name, pair.Value);
                 SuburbsAssetStore.Add(store, merged);
 
                 var go = new GameObject(name);
                 go.transform.SetParent(root, false);
                 go.AddComponent<MeshFilter>().sharedMesh = merged;
                 var renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterials = materials.ToArray();
+                renderer.sharedMaterial = SuburbsPalette.Material;
                 renderer.shadowCastingMode = pair.Key.shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
             }
@@ -596,6 +614,7 @@ namespace Dustline.EditorTools
         {
             var group = new GameObject("Containers");
             SceneManager.MoveGameObjectToScene(group, scene);
+            var holders = new Dictionary<string, Transform>();
             foreach (ValeriaLayout.ContainerSpot spot in ValeriaLayout.Containers)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{ContainerFolder}/Container_{spot.Model}.prefab");
@@ -605,16 +624,23 @@ namespace Dustline.EditorTools
                     continue;
                 }
 
+                Transform parent = group.transform;
+                if (spot.Variant != null && !holders.TryGetValue(spot.Variant, out parent))
+                {
+                    var holder = new GameObject("Variant " + spot.Variant);
+                    holder.transform.SetParent(group.transform, false);
+                    holder.AddComponent<RaidVariantMark>().Variant = spot.Variant;
+                    holders[spot.Variant] = parent = holder.transform;
+                }
+
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-                instance.transform.SetParent(group.transform, false);
+                instance.transform.SetParent(parent, false);
                 instance.transform.position = new Vector3(spot.X, MapFloor.Top, spot.Z);
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
                 BuildingFloors.Seat(instance, MapFloor.Top);
-                SetLootTier(instance, ValeriaLayout.LootTier(spot.Zone));
-                // a container is 10 to 20 small parts: only its body casts a shadow (half the draw calls on a phone)
-                foreach (Renderer r in instance.GetComponentsInChildren<Renderer>(true))
-                    if (r.name.StartsWith("Deco_"))
-                        r.shadowCastingMode = ShadowCastingMode.Off;
+                SetLootTier(instance, RaidVariety.BonusTier(spot.Model, ValeriaLayout.LootTier(spot.Zone)));
+                // a container is 10 to 20 small parts: folded into a body and a lid, only the body casts a shadow
+                ContainerMerge.Fold(instance, m => { SuburbsAssetStore.Add(store, m); });
             }
 
             var loot = new GameObject("Loot");
@@ -652,8 +678,18 @@ namespace Dustline.EditorTools
             foreach (Transform child in group.transform.Cast<Transform>().ToArray())
                 Object.DestroyImmediate(child.gameObject);
 
+            var holders = new Dictionary<string, Transform>();
             foreach (ValeriaLayout.Squad squad in ValeriaLayout.Squads)
             {
+                Transform parent = group.transform;
+                if (squad.Variant != null && !holders.TryGetValue(squad.Variant, out parent))
+                {
+                    var holder = new GameObject("Variant " + squad.Variant);
+                    holder.transform.SetParent(group.transform, false);
+                    holder.AddComponent<RaidVariantMark>().Variant = squad.Variant;
+                    holders[squad.Variant] = parent = holder.transform;
+                }
+
                 int total = squad.Members.Sum(m => m.Count);
                 int index = 0;
                 var members = new List<Enemies.RangedEnemy>();
@@ -669,7 +705,7 @@ namespace Dustline.EditorTools
                     for (int i = 0; i < member.Count; i++, index++)
                     {
                         var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-                        instance.transform.SetParent(group.transform, false);
+                        instance.transform.SetParent(parent, false);
                         instance.name = $"{squad.Id}_{member.Prefab}_{index}";
                         float height = member.Prefab == "Enemy_Warlord" ? EnemyHeight * 1.45f
                             : member.Prefab == "Enemy_Captain" ? EnemyHeight * 1.35f : EnemyHeight;
@@ -682,7 +718,7 @@ namespace Dustline.EditorTools
                 }
 
                 var brain = new GameObject("Squad " + squad.Id);
-                brain.transform.SetParent(group.transform, false);
+                brain.transform.SetParent(parent, false);
                 brain.transform.position = squad.Position;
                 brain.AddComponent<Enemies.SquadBrain>().Setup(squad.Routine, squad.Waypoints, members.ToArray());
             }

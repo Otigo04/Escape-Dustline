@@ -23,7 +23,7 @@ namespace Dustline.Raid
             Fence(spots, "Fence_Rural", new Vector2(10f, -50f), new Vector2(30f, -50f));
             Fence(spots, "Fence_Wood", new Vector2(-27f, 38.5f), new Vector2(-17f, 38.5f));
             Fence(spots, "Fence_Wire", new Vector2(46f, 2f), new Vector2(46f, 10f));
-            Fence(spots, "Fence_Rural", new Vector2(-50f, -10f), new Vector2(-50f, 6f));
+            Fence(spots, "Fence_Rural", new Vector2(-50f, -10f), new Vector2(-50f, 2f));
             Fence(spots, "Hedge", new Vector2(-24f, 34f), new Vector2(-24f, 30f));
 
             Add(spots, "VegBed", -21f, 33f, 0f);

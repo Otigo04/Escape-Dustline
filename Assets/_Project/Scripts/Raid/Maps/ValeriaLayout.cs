@@ -111,6 +111,8 @@ namespace Dustline.Raid
             public readonly SuburbsLayout.Member[] Members;
             public SquadRoutine Routine { get; private set; } = SquadRoutine.Guard;
             public Vector3[] Waypoints { get; private set; } = new Vector3[0];
+            // only in raids that roll this variant (RaidVariety), null = always there
+            public string Variant { get; private set; }
 
             public Squad(string id, ValeriaZone zone, float x, float z, bool boss, params SuburbsLayout.Member[] members)
             {
@@ -135,6 +137,12 @@ namespace Dustline.Raid
                     Waypoints[i] = new Vector3(xz[i * 2], 0f, xz[i * 2 + 1]);
                 return this;
             }
+
+            public Squad Optional(string variant)
+            {
+                Variant = variant;
+                return this;
+            }
         }
 
         public readonly struct ContainerSpot
@@ -142,14 +150,17 @@ namespace Dustline.Raid
             public readonly string Model;
             public readonly ValeriaZone Zone;
             public readonly float X, Z, Yaw;
+            // only in raids that roll this variant (RaidVariety), null = always there
+            public readonly string Variant;
 
-            public ContainerSpot(string model, ValeriaZone zone, float x, float z, float yaw = 0f)
+            public ContainerSpot(string model, ValeriaZone zone, float x, float z, float yaw = 0f, string variant = null)
             {
                 Model = model;
                 Zone = zone;
                 X = x;
                 Z = z;
                 Yaw = yaw;
+                Variant = variant;
             }
 
             public Vector3 Position => new Vector3(X, 0f, Z);
@@ -160,13 +171,15 @@ namespace Dustline.Raid
         {
             public readonly string Piece;
             public readonly float X, Z, Yaw;
+            public readonly string Variant;
 
-            public Prop(string piece, float x, float z, float yaw = 0f)
+            public Prop(string piece, float x, float z, float yaw = 0f, string variant = null)
             {
                 Piece = piece;
                 X = x;
                 Z = z;
                 Yaw = yaw;
+                Variant = variant;
             }
 
             public Vector3 Position => new Vector3(X, 0f, Z);
@@ -191,6 +204,22 @@ namespace Dustline.Raid
             // the old guard post on the east track: barracks and a booth at the barrier
             Structure.Home("guard_post", ValeriaZone.GuardPost, HouseType.Bungalow, 1, 38f, 6f, 26f, 8f),
             Structure.Landmark("guard_booth", ValeriaZone.GuardPost, BuildingKind.BusShelter, 26f, 18f, 180f, 6f, 3f, false),
+
+            // Build 5, more to search and more cover (Orhan: "too much open space"): the toll house and a burnt-out
+            // farm by the road, a house on the way to the chapel, a ruin and a house in the west, two houses and a
+            // cottage north of the store, the machine barn and the tractor shed between farm and guard post, and the
+            // guard post's store room
+            Structure.Home("tollhouse", ValeriaZone.Roadside, HouseType.Single, 2, -14f, -49f, -14f, -38f),
+            Structure.Home("crash_farm", ValeriaZone.Roadside, HouseType.Bungalow, 0, -28f, -50f, -28f, -40f, ruin: true),
+            Structure.Home("house_square", ValeriaZone.Village, HouseType.Single, 3, -14f, -16f, -4f, -16f),
+            Structure.Home("ruin_west", ValeriaZone.Village, HouseType.Single, 3, -45f, -16f, -36f, -14f, ruin: true),
+            Structure.Home("house_west", ValeriaZone.Village, HouseType.Bungalow, 2, -45f, 10f, -36f, 14f),
+            Structure.Home("house_nw", ValeriaZone.Village, HouseType.Single, 1, -30f, 46f, -24f, 40f),
+            Structure.Home("cottage", ValeriaZone.Village, HouseType.Single, 1, 14f, 30f, 4f, 28f),
+            Structure.Home("house_north", ValeriaZone.Village, HouseType.Double, 3, 12f, 46f, 4f, 40f),
+            Structure.Home("tractor_shed", ValeriaZone.Farmstead, HouseType.Single, 0, 36f, -13f, 36f, -4f, ruin: true),
+            Structure.Home("post_store", ValeriaZone.GuardPost, HouseType.Single, 2, 48f, -6f, 38f, -6f),
+            Structure.Landmark("machine_barn", ValeriaZone.Farmstead, BuildingKind.Barn, 22f, -12f, 0f, 12f, 8f, true),
         };
 
         public static readonly SuburbsLayout.Road[] Roads =
@@ -243,6 +272,28 @@ namespace Dustline.Raid
             new Squad("guard_post", ValeriaZone.GuardPost, 30f, 10f, false, M(Raider), M(Rifleman), M(Marksman)),
             // the Scrap Warlord in his camp, two raiders with him (questline-masterplan): one rushes you
             new Squad("boss", ValeriaZone.WarlordCamp, 34f, 44f, true, M(BossPrefab), M(Raider), M(Stormer)),
+
+            // Build 5: a round through the machine yard, the west ruins, the lane north of the store, the toll house
+            new Squad("machine_yard", ValeriaZone.Farmstead, 28f, -4f, false, M(Raider), M(Scavenger)).Patrol(14f, -4f, 30f, -4f, 43f, -19f, 28f, -19f),
+            new Squad("west_ruins", ValeriaZone.Village, -40f, -6f, false, M(Shotgunner), M(Scavenger)),
+            new Squad("north_lane", ValeriaZone.Village, 6f, 36f, false, M(Rifleman), M(Scavenger)).Patrol(6f, 36f, 20f, 36f, 20f, 54f, 2f, 52f),
+            new Squad("toll", ValeriaZone.Roadside, -12f, -40f, false, M(Scavenger, 2)).Camp(),
+
+            // only in some raids (Variants): camps at the mill, by the pond, in the scrapyard and in the north
+            new Squad("camp_mill", ValeriaZone.Farmstead, 38f, -48f, false, M(Raider), M(Scavenger)).Camp().Optional("camp_mill"),
+            new Squad("camp_pond", ValeriaZone.Village, -34f, -19f, false, M(Scavenger, 2)).Camp().Optional("camp_pond"),
+            new Squad("camp_scrap", ValeriaZone.Roadside, 0f, -46f, false, M(Rifleman), M(Scavenger)).Camp().Optional("camp_scrap"),
+            new Squad("camp_north", ValeriaZone.Village, -38f, 40f, false, M(Raider), M(Bomber)).Camp().Optional("camp_north"),
+        };
+
+        // What only some raids have (RaidVariety, rolled at raid start by RaidVariants): the camps above with their
+        // loot, two roadblocks, a wrecked convoy on the village path and one stash in the south and one in the north.
+        public static readonly MapVariant[] Variants =
+        {
+            new MapVariant("camp_mill", 0.5f), new MapVariant("camp_pond", 0.5f), new MapVariant("camp_scrap", 0.45f), new MapVariant("camp_north", 0.4f),
+            new MapVariant("block_road", 0.5f), new MapVariant("block_farm", 0.5f), new MapVariant("convoy", 0.4f),
+            new MapVariant("stash_west", 1f, "stash_south"), new MapVariant("stash_mill", 1f, "stash_south"),
+            new MapVariant("stash_post", 1f, "stash_north"), new MapVariant("stash_lane", 1f, "stash_north"),
         };
 
         public static readonly ContainerSpot[] Containers =
@@ -270,6 +321,37 @@ namespace Dustline.Raid
             new ContainerSpot("WeaponCase", ValeriaZone.WarlordCamp, 30f, 47f), new ContainerSpot("WeaponCase", ValeriaZone.WarlordCamp, 39f, 46f),
             new ContainerSpot("SupplyCrate", ValeriaZone.WarlordCamp, 28f, 39f), new ContainerSpot("DuffelBag", ValeriaZone.WarlordCamp, 41f, 37f),
             new ContainerSpot("MedicalBox", ValeriaZone.WarlordCamp, 32f, 35f),
+
+            // Build 5: two in every new building (the middle and a free corner, make_suburbs_kit.furnish), a second
+            // one in two village houses, small finds outside (scrapyard, sandbags, wrecks)
+            new ContainerSpot("Suitcase", ValeriaZone.Roadside, -14f, -49f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, -16.8f, -46.7f),
+            new ContainerSpot("Toolbox", ValeriaZone.Roadside, -28f, -50f), new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -24.6f, -48.2f),
+            new ContainerSpot("MedicalBox", ValeriaZone.Village, -14f, -16f), new ContainerSpot("Footlocker", ValeriaZone.Village, -11.7f, -13.2f),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -45f, -16f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -43.4f, -12.8f),
+            new ContainerSpot("Suitcase", ValeriaZone.Village, -45f, 10f), new ContainerSpot("Footlocker", ValeriaZone.Village, -42f, 7.6f),
+            new ContainerSpot("DuffelBag", ValeriaZone.Village, -30f, 46f), new ContainerSpot("Footlocker", ValeriaZone.Village, -26.4f, 46.4f),
+            new ContainerSpot("Footlocker", ValeriaZone.Village, 14f, 30f), new ContainerSpot("MedicalBox", ValeriaZone.Village, 12.3f, 26.8f),
+            new ContainerSpot("Suitcase", ValeriaZone.Village, 11.8f, 45.9f), new ContainerSpot("Footlocker", ValeriaZone.Village, 8.1f, 47.6f),
+            new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 36f, -13f), new ContainerSpot("ScrapPile", ValeriaZone.Farmstead, 33.2f, -10.7f),
+            new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 48f, -6f), new ContainerSpot("MedicalBox", ValeriaZone.GuardPost, 45.7f, -8.8f),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Farmstead, 23.5f, -12f), new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 20.5f, -9.8f),
+            new ContainerSpot("Footlocker", ValeriaZone.Village, -10.4f, 17.7f), new ContainerSpot("Footlocker", ValeriaZone.Village, -31.8f, 20.6f),
+            new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -2.5f, -41f), new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -7f, -41.5f),
+            new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 15.5f, -7.5f), new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 42.5f, 1.5f),
+            new ContainerSpot("AmmoCan", ValeriaZone.Village, -40f, 4f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -17f, 46f),
+
+            // only in some raids (Variants)
+            new ContainerSpot("DuffelBag", ValeriaZone.Farmstead, 35.5f, -52.5f, 0f, "camp_mill"), new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 42f, -50f, 0f, "camp_mill"),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -38f, -22.5f, 0f, "camp_pond"), new ContainerSpot("Footlocker", ValeriaZone.Village, -31f, -21f, 0f, "camp_pond"),
+            new ContainerSpot("AmmoCan", ValeriaZone.Roadside, -5f, -47.5f, 0f, "camp_scrap"),
+            new ContainerSpot("Toolbox", ValeriaZone.Village, -41f, 43f, 0f, "camp_north"), new ContainerSpot("AmmoCan", ValeriaZone.Village, -35f, 43.5f, 0f, "camp_north"),
+            new ContainerSpot("AmmoCan", ValeriaZone.Village, 9.5f, 10.5f, 0f, "block_road"),
+            new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 12f, -20f, 0f, "block_farm"),
+            new ContainerSpot("DuffelBag", ValeriaZone.Village, -28f, 8f, 0f, "convoy"), new ContainerSpot("Suitcase", ValeriaZone.Village, -34f, 12.5f, 0f, "convoy"),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -52f, -8f, 0f, "stash_west"),
+            new ContainerSpot("DuffelBag", ValeriaZone.Farmstead, 51f, -36f, 0f, "stash_mill"),
+            new ContainerSpot("DuffelBag", ValeriaZone.GuardPost, 52f, 26f, 0f, "stash_post"),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -20f, 52f, 0f, "stash_lane"),
         };
 
         // the story spots: your truck in the ditch, the scavengers' fire, the barricades of the camp, the barrier
@@ -292,6 +374,31 @@ namespace Dustline.Raid
             new Prop("Windmill", 52f, -50f, 220f), new Prop("HayBale", 27f, -46f, 20f), new Prop("HayBale", 25.4f, -46.6f, 80f),
             new Prop("Haystack", 33f, -47f, 0f), new Prop("HayCart", 4f, -38f, 30f), new Prop("Trough", 34f, -25f, 90f),
             new Prop("Watchtower", 44f, 22f, 0f), new Prop("Sign_Valeria", -27f, -32.5f, 60f),
+
+            // Build 5: the scrapyard south of the crossing, sandbag nests and wrecks for cover in the open land,
+            // sheds, a barricade in the west, junk in the north
+            new Prop("Wreck_Kombi", -4f, -38.5f, 30f), new Prop("Wreck_Burned", 1f, -43f, 100f), new Prop("Barrels_Group", -8.5f, -44.5f, 10f),
+            new Prop("Crates_Stack", 0.5f, -38f, 15f), new Prop("Trash_Burnt", -5f, -44.5f), new Prop("Fridge_Dumped", -9.5f, -38f, 200f),
+            new Prop("Sandbags", 14f, -5.5f, 0f), new Prop("Sandbags", 12.6f, -7f, 90f), new Prop("Wreck_Pickup", 9.5f, -14f, 60f),
+            new Prop("Sandbags", 44f, 0.5f, 0f), new Prop("Sandbags", 41f, 0.5f, 0f), new Prop("Crates_Stack", 52f, 2f, 90f),
+            new Prop("Shed", 26f, -1f, 0f), new Prop("Shed", -36f, 49f, 180f), new Prop("Shed", 4f, -50f, 0f),
+            new Prop("Roadblock", -39f, 1.5f, 0f), new Prop("Sandbags", -42f, 2.5f, 90f), new Prop("JerryCans", -37f, 4f, 30f),
+            new Prop("Wreck_Van", -18f, 48f, 70f), new Prop("Board_Graffiti", -22f, 42f, 30f), new Prop("Wreck_Flipped", 20f, 22f, 15f),
+            new Prop("Barrels_Group", 18.5f, -18.5f, 90f), new Prop("Cart_Overturned", 30f, -18.5f, 40f), new Prop("Wreck_Kombi", 46f, -16f, 170f),
+            new Prop("Sandbags", -22f, -22f, 45f), new Prop("Sandbags", 22f, 30f, 90f), new Prop("Tree_Fallen", 0f, 4f, 80f),
+
+            // only in some raids (Variants)
+            new Prop("Campfire", 38f, -51f, 0f, "camp_mill"), new Prop("Tent_Small", 41f, -53f, 200f, "camp_mill"), new Prop("Sandbags", 35f, -45f, 20f, "camp_mill"),
+            new Prop("Campfire", -35f, -22f, 0f, "camp_pond"), new Prop("Tarp_Shelter", -30f, -18.5f, 160f, "camp_pond"),
+            new Prop("Campfire", 0f, -49f, 0f, "camp_scrap"), new Prop("Tarp_Shelter", 4.5f, -46f, 250f, "camp_scrap"),
+            new Prop("Campfire", -38f, 43f, 0f, "camp_north"), new Prop("Tent_Small", -43f, 46f, 30f, "camp_north"), new Prop("FireBarrel", -35f, 39f, 0f, "camp_north"),
+            new Prop("Roadblock", 3.6f, 12f, 0f, "block_road"), new Prop("Sandbags", 9.2f, 13f, 90f, "block_road"), new Prop("Cones", 6.5f, 9f, 0f, "block_road"),
+            new Prop("Board_Graffiti", 6f, -23f, 75f, "block_farm"), new Prop("Sandbags", 9.5f, -19.5f, 0f, "block_farm"), new Prop("Wreck_Burned", 3f, -27f, 20f, "block_farm"),
+            new Prop("Wreck_Pickup", -31f, 15f, 125f, "convoy"), new Prop("Wreck_Van", -25.5f, 9f, 60f, "convoy"), new Prop("JerryCans", -31.5f, 11f, 0f, "convoy"),
+            new Prop("Crates_Stack", -53f, -10.5f, 0f, "stash_west"), new Prop("Mattress", -53.5f, -5f, 80f, "stash_west"),
+            new Prop("Tarp_Shelter", 52f, -33f, 0f, "stash_mill"),
+            new Prop("Tarp_Shelter", 52f, 29f, 0f, "stash_post"), new Prop("JerryCans", 50f, 25f, 0f, "stash_post"),
+            new Prop("Fridge_Dumped", -22f, 52.5f, 90f, "stash_lane"), new Prop("Crates_Stack", -18f, 54f, 0f, "stash_lane"),
         };
 
         // The way in is plain, the farm and the village a little better, the guard post and the camp the best of the map

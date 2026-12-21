@@ -8,6 +8,7 @@ namespace Dustline.EditorTools
     // The kit is flat colors only, one material per color. On a phone every material in a merged mesh is another draw
     // call, so the merged meshes use one material instead: a small texture with one pixel per color, and every vertex
     // points at the pixel of its old material. The OcclusionFader keeps working, its ghost copies the base map.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class SuburbsPalette
     {
         public const string TexturePath = "Assets/_Project/Art/Materials/Suburbs/SuburbsPalette.png";
@@ -17,17 +18,21 @@ namespace Dustline.EditorTools
         static readonly List<Color32> colors = new List<Color32>();
         static readonly Dictionary<Color32, int> index = new Dictionary<Color32, int>();
         static Material material;
+        static string texturePath = TexturePath;
 
-        public static void Begin()
+        // Valeria keeps a palette of its own (ValeriaBuilder): one map's build must not reorder the other's colors
+        public static void Begin(string texture = TexturePath, string materialAt = MaterialPath)
         {
             colors.Clear();
             index.Clear();
-            material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            texturePath = texture;
+            material = AssetDatabase.LoadAssetAtPath<Material>(materialAt);
             if (material == null)
             {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(materialAt));
                 material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
                 material.SetFloat("_Smoothness", 0.08f);
-                AssetDatabase.CreateAsset(material, MaterialPath);
+                AssetDatabase.CreateAsset(material, materialAt);
             }
         }
 
@@ -97,11 +102,11 @@ namespace Dustline.EditorTools
             for (int i = 0; i < pixels.Length; i++)
                 pixels[i] = i < colors.Count ? colors[i] : new Color32(255, 0, 255, 255);
             texture.SetPixels32(pixels);
-            System.IO.File.WriteAllBytes(TexturePath, texture.EncodeToPNG());
+            System.IO.File.WriteAllBytes(texturePath, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
-            AssetDatabase.ImportAsset(TexturePath, ImportAssetOptions.ForceUpdate);
+            AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceUpdate);
 
-            var importer = (TextureImporter)AssetImporter.GetAtPath(TexturePath);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(texturePath);
             importer.filterMode = FilterMode.Point;
             importer.mipmapEnabled = false;
             importer.wrapMode = TextureWrapMode.Clamp;
@@ -109,7 +114,7 @@ namespace Dustline.EditorTools
             importer.sRGBTexture = true;
             importer.SaveAndReimport();
 
-            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath));
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
             material.SetColor("_BaseColor", Color.white);
             EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();

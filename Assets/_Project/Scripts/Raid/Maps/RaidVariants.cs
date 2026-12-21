@@ -1,0 +1,67 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Dustline.Raid
+{
+    // Rolls the map's variants at raid start (RaidVariety) and removes the camps, roadblocks, stashes and squads that
+    // are not in this raid. Runs before every other Awake of the scene, so the containers never register, the squads
+    // never get a night member (NightRaid) or a tier (SquadTiers), and RaidManager never counts their enemies.
+    [DefaultExecutionOrder(-1000)]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public class RaidVariants : MonoBehaviour
+    {
+        [System.Serializable]
+        struct Entry
+        {
+            public string id;
+            public float chance;
+            public string group;
+        }
+
+        [SerializeField] Entry[] variants = new Entry[0];
+
+        // set by cheats or a test to get the same raid again; null rolls a new one
+        public static int? ForcedSeed;
+        public static int LastSeed { get; private set; }
+        public static IReadOnlyCollection<string> Active { get; private set; } = new string[0];
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            ForcedSeed = null;
+            LastSeed = 0;
+            Active = new string[0];
+        }
+
+        public IReadOnlyList<MapVariant> Variants
+        {
+            get
+            {
+                var list = new List<MapVariant>();
+                foreach (Entry e in variants)
+                    list.Add(new MapVariant(e.id, e.chance, string.IsNullOrEmpty(e.group) ? null : e.group));
+                return list;
+            }
+        }
+
+        // the builder writes the map's variants in
+        public void Setup(IEnumerable<MapVariant> list)
+        {
+            var entries = new List<Entry>();
+            foreach (MapVariant v in list)
+                entries.Add(new Entry { id = v.Id, chance = v.Chance, group = v.Group ?? "" });
+            variants = entries.ToArray();
+        }
+
+        void Awake()
+        {
+            LastSeed = ForcedSeed ?? System.Environment.TickCount;
+            HashSet<string> active = RaidVariety.Roll(Variants, LastSeed);
+            Active = active;
+            foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+                foreach (RaidVariantMark mark in root.GetComponentsInChildren<RaidVariantMark>(true))
+                    if (mark != null && !active.Contains(mark.Variant))
+                        DestroyImmediate(mark.gameObject);
+        }
+    }
+}

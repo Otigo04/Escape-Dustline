@@ -93,9 +93,12 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Squads_FourToSixGroups_OneBossWithTwoGuards()
+        public void Squads_TenFixedGroupsAndSomeCamps_OneBossWithTwoGuards()
         {
-            Assert.That(ValeriaLayout.Squads.Length, Is.InRange(4, 6));
+            // Build 5 (Orhan: "more enemies"): ten squads in every raid, a few camps only in some
+            Assert.That(ValeriaLayout.Squads.Count(s => s.Variant == null), Is.InRange(9, 12));
+            Assert.That(ValeriaLayout.Squads.Count(s => s.Variant != null), Is.InRange(2, 6));
+            Assert.IsTrue(ValeriaLayout.Squads.Where(s => s.Boss).All(s => s.Variant == null), "the boss is always there");
             ValeriaLayout.Squad[] bosses = ValeriaLayout.Squads.Where(s => s.Boss).ToArray();
             Assert.AreEqual(1, bosses.Length);
             Assert.AreEqual(ValeriaLayout.BossPrefab, bosses[0].Members[0].Prefab);
