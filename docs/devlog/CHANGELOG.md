@@ -1,0 +1,42 @@
+# Dustline – Devlog-Changelog
+
+Ein Eintrag pro Handy-Build. Kurz, in Spielersprache, mit Hintergrund für Devlog-Videos und Posts.
+Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Datum).
+
+---
+
+## Build 3 – 21.12.2026 (in Arbeit)
+
+**Thema: Feinschliff nach dem ersten echten Handy-Test**
+
+- **Die Nacht ist jetzt spielbar.** Neues Mondlicht, das nur die Welt beleuchtet und nicht die Figuren: Straßen, Häuser und Wege sind erkennbar, Gegner bleiben dunkle Silhouetten. Nachts gilt weiter: schwerer, aber mehr Beute.
+- **Kein Leuchten mehr an den Gegnern.** Die Sprengweste des Bombers leuchtete nachts wie eine Lampe. Jetzt glühen nur noch echte Lichtquellen: das blinkende Zündlicht, der Explosionsring und das Visier der Champions.
+- *(folgt)* Antippbare Hinweise, schlichtere Munitionsanzeige, weicherer Treffer-Effekt, kleinere Kill-Anzeige.
+- *(folgt)* Wege im Camp bauen sich automatisch zwischen den Gebäuden, Mara ist wieder ansprechbar.
+
+---
+
+## Build 2 – 21.12.2026
+
+**Thema: Schießen am Handy repariert**
+
+- **Zielen neu gebaut.** Vorher hat jede kleine Daumenbewegung sofort geschossen, die Kugeln flogen kreuz und quer (im Video: bis zu 90° zwischen zwei Schüssen). Jetzt: Stick leicht drücken = zielen mit kurzer Ziellinie, weiter raus = feuern. Daumen-Zittern wird geglättet, und die Kugel fliegt immer dahin, wohin die Figur schaut.
+- **Leichte Zielhilfe am Touchscreen.** Steht ein sichtbarer Gegner knapp neben der Linie, zieht der Schuss zu ihm. Durch Wände wirkt sie nicht.
+- **Größere Sticks**, weiter vom Bildschirmrand weg, alle Knöpfe passend verschoben.
+- **Inventar ohne Scrollen.** Der ganze Rucksack ist sofort sichtbar, mit Füllstand („HAULER PACK 18 / 42“).
+- **Quest-Tagebuch** im Character-Fenster: alle Quests mit Ziel, Fortschritt, Belohnung, Annehmen und Abgeben. Roter Punkt, wenn etwas Neues da ist. Die Ziel-Anzeige ist jetzt eine kleine Pille statt eines halben Bildschirms.
+- Clip: `2026-12-21_1_schiessen-vorher_bug.mp4` (vorher), `2026-12-21_2_schiessen-nachher_nacht-raid.mp4` (nachher).
+
+---
+
+## Build 1 – 21.12.2026 (erster Handy-Build)
+
+**Thema: Dustline läuft zum ersten Mal auf einem echten Handy (Xiaomi POCO X3)**
+
+- 20 bis 30 FPS auf einem Mittelklasse-Handy, keine Abstürze.
+- **Neue Karte Valeria Village:** Bauerntal mit Hof, Windmühle, Kapelle, Dorf und dem Lager des Scrap Warlord. Drei Ausgänge, einer davon per Funkmast rufen.
+- **Raid-Uhr:** Nach einiger Zeit kommt Verstärkung, am Ende ein Staubsturm.
+- **Vier neue Gegnertypen:** Tank, Bomber, Stürmer und Scharfschütze, dazu Veteranen und Champions.
+- **Nacht-Raids:** mehr Gegner, mehr Leben, dafür 25 % mehr Beute und XP.
+- **90 Quests:** vier Händler-Questlines und Maras Hauptstory.
+- **Progression:** Skill-Baum, Season Pass, tägliche und wöchentliche Aufträge, Gebäude bis Stufe 10.
