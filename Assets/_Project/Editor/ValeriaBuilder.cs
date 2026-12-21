@@ -220,6 +220,7 @@ namespace Dustline.EditorTools
                 }
 
                 placed.name = s.Id;
+                BuildingFloors.Lower(placed);
                 Merge(placed, SuburbsMeshMerge.BuildingGroups(s.Center, s.Yaw, s.Size));
                 // a ruin: the roof fell in long ago
                 if (s.Piece == ValeriaPiece.Ruin)
@@ -606,8 +607,9 @@ namespace Dustline.EditorTools
 
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
                 instance.transform.SetParent(group.transform, false);
-                instance.transform.position = new Vector3(spot.X, 0.02f, spot.Z);
+                instance.transform.position = new Vector3(spot.X, MapFloor.Top, spot.Z);
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
+                BuildingFloors.Seat(instance, MapFloor.Top);
                 SetLootTier(instance, ValeriaLayout.LootTier(spot.Zone));
                 // a container is 10 to 20 small parts: only its body casts a shadow (half the draw calls on a phone)
                 foreach (Renderer r in instance.GetComponentsInChildren<Renderer>(true))

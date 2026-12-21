@@ -110,6 +110,7 @@ namespace Dustline.EditorTools
                 if (placed != null)
                 {
                     placed.name = b.Id;
+                    BuildingFloors.Lower(placed);
                     RoomOf(b, out Vector3 roomCenter, out Vector2 roomSize);
                     var panes = SuburbsWindowGlow.Collect(placed);
                     SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(roomCenter, b.Yaw, roomSize));
@@ -130,6 +131,7 @@ namespace Dustline.EditorTools
                 if (placed != null)
                 {
                     placed.name = p.Id;
+                    BuildingFloors.Lower(placed);
                     var panes = SuburbsWindowGlow.Collect(placed);
                     SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(p.Center, p.Yaw, p.HouseSize));
                     SuburbsWindowGlow.Attach(placed, panes);
@@ -314,8 +316,9 @@ namespace Dustline.EditorTools
 
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
                 instance.transform.SetParent(group.transform, false);
-                instance.transform.position = new Vector3(spot.X, 0.02f, spot.Z);
+                instance.transform.position = new Vector3(spot.X, MapFloor.Top, spot.Z);
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
+                BuildingFloors.Seat(instance, MapFloor.Top);
                 SetLootTier(instance, SuburbsLayout.LootTier(spot.Zone));
             }
         }
