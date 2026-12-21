@@ -632,6 +632,8 @@ def Gate_Garden(r):
             box("Hinge", (0.12, 0.04, 0.02), (0.05, y, 0.02), m("iron"), leaf, bevel=0)
         if side > 0:
             box("Latch", (0.08, 0.04, 0.03), (0.6, 0.5, 0.02), m("rust"), leaf, bevel=0)
+        # Kollision dreht mit dem Flügel (BoxCollider nimmt die lokalen Mesh-Grenzen), sonst läuft man durch
+        col("Gate", (0.62, 0.95, 0.1), (0.31, 0.475, -0.01), leaf)
     tufts(r, ((1.0, 0.25), (-1.0, -0.25)), seed=41)
     col("Pillar", (0.34, 1.0, 0.34), (-0.8, 0.5, 0), r)
     col("Pillar", (0.34, 1.0, 0.34), (0.8, 0.5, 0), r)

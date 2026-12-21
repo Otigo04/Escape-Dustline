@@ -805,10 +805,12 @@
    "special_children": {
     "old": [],
     "new": [
+     "COL_Gate",
      "COL_Pillar"
     ],
     "missing": [],
     "added": [
+     "COL_Gate",
      "COL_Pillar"
     ]
    },
