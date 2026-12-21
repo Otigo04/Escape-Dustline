@@ -121,6 +121,7 @@ namespace Dustline.EditorTools
                     placed.name = b.Id;
                     RoomOf(b, out Vector3 roomCenter, out Vector2 roomSize);
                     BuildingFloors.Lower(placed, roomCenter, b.Yaw, roomSize);
+                    GroundLook.LayFloor(placed, b.Yaw, b.Kind.ToString(), SuburbsMeshMerge.Store);
                     if (b.Enterable)
                         interior.AddRange(InteriorDressing.Plan(placed, roomCenter, b.Yaw, roomSize, b.Kind.ToString(), ContainersIn(roomCenter, b.Yaw, roomSize), b.Id, false));
                     var panes = SuburbsWindowGlow.Collect(placed);
@@ -143,6 +144,7 @@ namespace Dustline.EditorTools
                 {
                     placed.name = p.Id;
                     BuildingFloors.Lower(placed, p.Center, p.Yaw, p.HouseSize);
+                    GroundLook.LayFloor(placed, p.Yaw, p.Ruin ? "Ruin" : "House", SuburbsMeshMerge.Store);
                     interior.AddRange(InteriorDressing.Plan(placed, p.Center, p.Yaw, p.HouseSize, p.Ruin ? "Ruin" : "House", ContainersIn(p.Center, p.Yaw, p.HouseSize), p.Id, false,
                         System.Array.ConvertAll(SuburbsLayout.DoorsOf(p.House), d => d.X)));
                     var panes = SuburbsWindowGlow.Collect(placed);

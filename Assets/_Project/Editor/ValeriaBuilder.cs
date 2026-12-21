@@ -231,6 +231,7 @@ namespace Dustline.EditorTools
 
                 placed.name = s.Id;
                 BuildingFloors.Lower(placed, s.Center, s.Yaw, s.Size);
+                GroundLook.LayFloor(placed, s.Yaw, ThemeOf(s) + s.Piece, m => SuburbsAssetStore.Add(store, m));
                 if (s.Enterable)
                     interior.AddRange(InteriorDressing.Plan(placed, s.Center, s.Yaw, s.Size, ThemeOf(s), ContainersIn(s), s.Id, true, s.DoorXs));
                 Merge(placed, SuburbsMeshMerge.BuildingGroups(s.Center, s.Yaw, s.Size));

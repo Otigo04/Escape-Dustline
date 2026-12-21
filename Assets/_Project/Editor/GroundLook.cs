@@ -25,6 +25,9 @@ namespace Dustline.EditorTools
             { "Ground_Field", ("field", Color.white) },
             { "Ground_Gravel", ("gravel", Color.white) },
             { "Ground_Water", ("water", Color.white) },
+            { "Floor_Planks", ("planks", Color.white) },
+            { "Floor_Tiles", ("tiles", Color.white) },
+            { "Floor_Concrete", ("concrete", Color.white) },
             { "Valeria_Meadow", ("meadow", new Color(1f, 0.96f, 0.9f)) },
             { "Valeria_Garden", ("dirt", new Color(0.82f, 0.82f, 0.8f)) },
             { "Valeria_Road", ("asphalt", new Color(1f, 0.95f, 0.88f)) },
@@ -71,6 +74,77 @@ namespace Dustline.EditorTools
 
             var material = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/" + name + ".mat");
             return material != null && Dress(material) ? material : null;
+        }
+
+        // Boards, tiles or concrete on the floor of a building: the top of its slab once more, a hair above it, painted.
+        // Call after BuildingFloors.Lower and before the building is merged.
+        public static void LayFloor(GameObject building, float yaw, string kind, System.Action<Mesh> store)
+        {
+            Material material = FloorMaterial(kind);
+            if (material == null)
+                return;
+            Quaternion turn = Quaternion.Euler(0f, -yaw, 0f);
+            var vertices = new List<Vector3>();
+            var uv = new List<Vector2>();
+            foreach (MeshFilter filter in building.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!filter.name.StartsWith("Floor") || !filter.TryGetComponent(out MeshRenderer slab) || Mathf.Abs(slab.bounds.max.y - building.transform.position.y - MapFloor.Top) > 0.004f)
+                    continue;
+                Mesh mesh = filter.sharedMesh;
+                Vector3[] own = mesh.vertices;
+                int[] triangles = mesh.triangles;
+                for (int i = 0; i < triangles.Length; i += 3)
+                {
+                    Vector3 a = filter.transform.TransformPoint(own[triangles[i]]), b = filter.transform.TransformPoint(own[triangles[i + 1]]), c = filter.transform.TransformPoint(own[triangles[i + 2]]);
+                    if (Vector3.Cross(b - a, c - a).normalized.y < 0.9f)
+                        continue;
+                    foreach (Vector3 p in new[] { a, b, c })
+                    {
+                        vertices.Add(p + Vector3.up * 0.002f);
+                        Vector3 local = turn * p;
+                        uv.Add(new Vector2(local.x, local.z) / TileMeters);
+                    }
+                }
+            }
+
+            if (vertices.Count == 0)
+                return;
+            var floor = new Mesh { name = "Chunk Floor " + building.name };
+            floor.SetVertices(vertices);
+            floor.SetNormals(vertices.ConvertAll(_ => Vector3.up));
+            floor.SetUVs(0, uv);
+            floor.SetTriangles(System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Range(0, vertices.Count)), 0);
+            floor.RecalculateBounds();
+            store(floor);
+            var go = new GameObject(floor.name);
+            go.transform.SetParent(building.transform.parent, false);
+            go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            go.AddComponent<MeshFilter>().sharedMesh = floor;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+        }
+
+        static Material FloorMaterial(string kind)
+        {
+            string name = "Floor_Planks";
+            foreach (string word in new[] { "Barn", "Garage", "Shed", "Machine", "Post", "Ruin", "Fire", "Tower", "Bunker" })
+                if (kind.Contains(word))
+                    name = "Floor_Concrete";
+            foreach (string word in new[] { "Shop", "Market", "Store", "Gas", "School", "Clinic", "Hospital", "Customs" })
+                if (kind.Contains(word))
+                    name = "Floor_Tiles";
+            string path = "Assets/_Project/Art/Materials/Floors/" + name + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            return Dress(material) ? material : null;
         }
 
         // Texture coordinates from the place in the world.

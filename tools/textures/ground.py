@@ -230,6 +230,79 @@ def field(seed):
     return img
 
 
+def planks(seed):
+    """Worn floor boards along x, 20 cm wide."""
+    rng = np.random.default_rng(seed)
+    rows = 60
+    h = N / rows
+    img = Image.new("RGB", (N, N), (58, 44, 32))
+    d = ImageDraw.Draw(img)
+    for r in range(rows):
+        x = rng.uniform(0, N)
+        end = x + N
+        while x < end - 40:
+            w = min(end - x, rng.uniform(1.6, 3.4) * PX)
+            if end - x - w < 0.8 * PX:
+                w = end - x
+            tone = np.array([(134, 104, 72), (122, 94, 66), (146, 116, 82), (116, 92, 70)][rng.integers(0, 4)], float) * rng.uniform(0.94, 1.05)
+            y = r * h
+            poly(d, [(x + 2, y + 2), (x + w - 2, y + 2), (x + w - 2, y + h - 2), (x + 2, y + h - 2)], tone)
+            poly(d, [(x + 2, y + 2), (x + w - 2, y + 2), (x + w - 2, y + 5), (x + 2, y + 5)], tone * 1.1)
+            for _ in range(int(w / 60)):
+                gx, gy, length = x + rng.uniform(4, max(5, w - 90)), y + rng.uniform(7, h - 6), rng.uniform(40, 170)
+                length = min(length, x + w - gx - 4)
+                if length > 10:
+                    poly(d, [(gx, gy), (gx + length * 0.5, gy - 1.6), (gx + length, gy), (gx + length * 0.5, gy + 1.6)], tone * rng.uniform(0.76, 0.88))
+            for nx in (x + 9, x + w - 9):
+                for ny in (y + h * 0.28, y + h * 0.72):
+                    poly(d, blob(rng, nx, ny, 2.4, 2.4, 0, 5), (62, 54, 48))
+            x += w
+    worn = noise(rng, 1.6)
+    return image(np.asarray(img, float) * (0.88 + 0.22 * worn)[..., None])
+
+
+def tiles(seed):
+    """Dirty kitchen tiles, 40 cm, two tones."""
+    rng = np.random.default_rng(seed)
+    n = 30
+    w = N / n
+    img = Image.new("RGB", (N, N), (92, 90, 86))
+    d = ImageDraw.Draw(img)
+    for r in range(n):
+        for c in range(n):
+            tone = np.array((168, 164, 152) if (r + c) % 2 else (122, 134, 134), float) * rng.uniform(0.95, 1.04)
+            x, y = c * w, r * w
+            if rng.random() < 0.015:
+                tone = np.array((104, 100, 94), float)
+            poly(d, [(x + 3, y + 3), (x + w - 3, y + 3), (x + w - 3, y + w - 3), (x + 3, y + w - 3)], tone)
+            poly(d, [(x + 3, y + 3), (x + w - 3, y + 3), (x + w - 8, y + 8), (x + 8, y + 8)], tone * 1.06)
+            if rng.random() < 0.06:
+                crack(d, rng, x + 6, y + rng.uniform(6, w - 6), rng.uniform(-0.5, 0.5), w * 0.8, 2.0, tone * 0.6)
+    dirt_ = noise(rng, 0.9)
+    return image(np.asarray(img, float) * (0.84 + 0.24 * dirt_)[..., None] * np.array((1.0, 0.985, 0.95)))
+
+
+def concrete(seed):
+    """Workshop floor: poured fields, stains, hairline cracks."""
+    rng = np.random.default_rng(seed)
+    base = ramp(noise(rng, 2.2) * 0.6 + noise(rng, 0.4) * 0.4, [(104, 104, 104), (118, 117, 114), (130, 128, 123)])
+    stain = np.clip((noise(rng, 1.1, 2) - 0.78) * 3.2, 0, 1)
+    img = image(base * (1 - 0.3 * stain)[..., None])
+    d = ImageDraw.Draw(img)
+    for i in range(4):
+        a = i * N / 4
+        for k in (0, 1):
+            pts = [(a - 3, 0), (a + 3, 0), (a + 3, N - 1), (a - 3, N - 1)]
+            poly(d, [(y, x) for x, y in pts] if k else pts, (84, 83, 82))
+    for _ in range(5000):
+        x, y = rng.uniform(0, N, 2)
+        poly(d, blob(rng, x, y, rng.uniform(1.6, 3.4), rng.uniform(1.6, 3), 0, 5), base[int(y) % N, int(x) % N] * (rng.uniform(1.06, 1.16) if rng.random() < 0.5 else rng.uniform(0.82, 0.92)))
+    for _ in range(12):
+        x, y = rng.uniform(0, N, 2)
+        crack(d, rng, x, y, rng.uniform(0, math.tau), PX * rng.uniform(0.6, 1.8), 2.6, (78, 77, 77))
+    return img
+
+
 def water(seed):
     rng = np.random.default_rng(seed)
     a, b = noise(rng, 2.6), noise(rng, 0.9, 2)
@@ -256,6 +329,9 @@ TEXTURES = {
     "gravel": lambda: gravel(8),
     "field": lambda: field(9),
     "water": lambda: water(10),
+    "planks": lambda: planks(12),
+    "tiles": lambda: tiles(13),
+    "concrete": lambda: concrete(14),
     "macro": lambda: macro(11),
 }
 
