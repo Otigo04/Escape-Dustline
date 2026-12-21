@@ -310,17 +310,37 @@ namespace Dustline.EditorTools
             TierTable(3, (Rarity.Epic, 3f), (Rarity.Legendary, 0.35f));
         }
 
+        // Barter goods outnumber gear and valuables about three to one. Split by count they made up half to three
+        // quarters of the deep loot, so the "good find" was mostly junk to sell. Now they get a fixed share per rarity.
+        const float BarterShare = 0.25f;
+
+        // Only the tier tables, nothing else is touched (bodies of veterans and champions point at the same assets).
+        [MenuItem("Dustline/Build Loot Tiers")]
+        public static void BuildLootTiers()
+        {
+            Directory.CreateDirectory(TableFolder);
+            LoadItems();
+            TierTables();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Loot tier tables built.");
+        }
+
         static void TierTable(int tier, params (Rarity rarity, float weight)[] shares)
         {
             var entries = new List<LootEntry>();
             foreach (var (rarity, weight) in shares)
             {
                 ItemDefinition[] pool = items.Values.Where(i => i.Rarity == rarity).OrderBy(i => i.Id).ToArray();
+                ItemDefinition[] barter = pool.Where(i => i.Category == ItemCategory.Barter).ToArray();
+                ItemDefinition[] rest = pool.Where(i => i.Category != ItemCategory.Barter).ToArray();
+                float barterShare = barter.Length == 0 ? 0f : rest.Length == 0 ? 1f : BarterShare;
                 foreach (ItemDefinition item in pool)
                 {
                     // the share of a rarity is split over its items; stackable things come in small piles
+                    bool isBarter = item.Category == ItemCategory.Barter;
+                    float share = isBarter ? barterShare / barter.Length : (1f - barterShare) / rest.Length;
                     int max = item.MaxStack > 1 ? Mathf.Min(3, item.MaxStack) : 1;
-                    entries.Add(new LootEntry { item = item, weight = weight / pool.Length * 10f, minCount = 1, maxCount = max });
+                    entries.Add(new LootEntry { item = item, weight = weight * share * 10f, minCount = 1, maxCount = max });
                 }
             }
 
