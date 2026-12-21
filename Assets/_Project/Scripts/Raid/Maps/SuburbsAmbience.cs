@@ -19,7 +19,7 @@ namespace Dustline.Raid
 
         Camera cam;
         Mesh cube;
-        Material beaconOn, signOn, tailOn, flashOn, dim;
+        Material beaconOn, signOn, tailOn, flashOn, signPaint;
         Renderer beacon, flash;
         Renderer[] signs, tails;
         Transform rotor, gateLeaf;
@@ -41,17 +41,18 @@ namespace Dustline.Raid
             signOn = Glow(new Color(1f, 0.32f, 0.55f));
             tailOn = Glow(new Color(0.9f, 0.08f, 0.06f));
             flashOn = Glow(new Color(1f, 0.9f, 0.55f));
-            dim = Glow(new Color(0.18f, 0.16f, 0.15f));
+            // the sign boards are painted and lit like everything else; only a thin neon tube on them glows (phone test:
+            // the whole board glowed as a flat pink rectangle at night, it read like a bug)
+            signPaint = new Material(darkMaterial) { name = "SignPaint" };
+            signPaint.SetColor("_BaseColor", new Color(0.46f, 0.2f, 0.3f));
 
             WaterTowerBeacon();
             WindWheel(new Vector3(-24f, 0f, -77.5f));
             GateLeaf();
-            signs = new[]
-            {
-                // the pub's sign over its door (door north, z -22), the price sign by the gas station
-                Box(transform, "Pub Sign", new Vector3(22.6f, 2.7f, -21.88f), new Vector3(1.3f, 0.35f, 0.06f), Quaternion.identity, dim),
-                Box(transform, "Gas Sign", new Vector3(-52.5f, 3.6f, -64.2f), new Vector3(1.6f, 0.9f, 0.1f), Quaternion.Euler(0f, 30f, 0f), dim),
-            };
+            // the pub's sign over its door (door north, z -22), the price sign by the gas station
+            Renderer pub = Box(transform, "Pub Sign", new Vector3(22.6f, 2.7f, -21.88f), new Vector3(1.3f, 0.35f, 0.06f), Quaternion.identity, signPaint);
+            Renderer gas = Box(transform, "Gas Sign", new Vector3(-52.5f, 3.6f, -64.2f), new Vector3(1.6f, 0.9f, 0.1f), Quaternion.Euler(0f, 30f, 0f), signPaint);
+            signs = new[] { Neon(pub, 0.6f), Neon(gas, 0.16f), Neon(gas, 0.16f, -0.3f) };
             Box(transform, "Gas Sign Pole", new Vector3(-52.5f, 1.6f, -64.2f), new Vector3(0.14f, 3.2f, 0.14f), Quaternion.identity, darkMaterial);
             IdleVan();
 
@@ -68,7 +69,7 @@ namespace Dustline.Raid
 
         void OnDestroy()
         {
-            foreach (Material m in new[] { beaconOn, signOn, tailOn, flashOn, dim })
+            foreach (Material m in new[] { beaconOn, signOn, tailOn, flashOn, signPaint })
                 if (m != null)
                     Destroy(m);
         }
@@ -89,6 +90,20 @@ namespace Dustline.Raid
             go.AddComponent<MeshFilter>().sharedMesh = cube;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = material;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return r;
+        }
+
+        // a thin neon tube across a sign board (both faces), height as a share of the board, y offset in board units
+        Renderer Neon(Renderer board, float height, float y = 0.2f)
+        {
+            var tube = new GameObject("Neon");
+            tube.transform.SetParent(board.transform, false);
+            tube.transform.localPosition = new Vector3(0f, y, 0f);
+            tube.transform.localScale = new Vector3(0.82f, height, 1.3f);
+            tube.AddComponent<MeshFilter>().sharedMesh = cube;
+            var r = tube.AddComponent<MeshRenderer>();
+            r.sharedMaterial = signPaint;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return r;
         }
@@ -177,7 +192,7 @@ namespace Dustline.Raid
 
             // the neon sputters at night, dark by day
             for (int i = 0; i < signs.Length; i++)
-                signs[i].sharedMaterial = lightsOn && LifeMath.Flicker(time * 1.6f, 40 + i) > 0.68f ? signOn : dim;
+                signs[i].sharedMaterial = lightsOn && LifeMath.Flicker(time * 1.6f, 40 + i) > 0.68f ? signOn : signPaint;
 
             // the tail lights pulse slowly with the engine
             bool tail = Mathf.Sin(time * 2.2f) > -0.6f;
