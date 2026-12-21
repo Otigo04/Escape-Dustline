@@ -55,6 +55,8 @@ namespace Dustline.UI
         Label bannerText;
         VisualElement dailyDot;
         Label dailyCount;
+        VisualElement mailDot;
+        Label mailCount;
         VisualElement campDot;
         VisualElement profileCard;
         // something waits in the quest journal (Character screen): a new quest or one to turn in
@@ -326,6 +328,16 @@ namespace Dustline.UI
 
             var round = UiKit.Div("round-row");
             round.pickingMode = PickingMode.Ignore;
+            // the mailbox: letters from the camp, news and gifts to claim (a number when more than one waits)
+            var mail = RoundButton("ui_mail", () => OpenWindow(new MailWindow()));
+            mail.name = "mail";
+            mailDot = UiKit.Div("dot-badge");
+            mailDot.pickingMode = PickingMode.Ignore;
+            mail.Add(mailDot);
+            mailCount = UiKit.Text("", "dot-count");
+            mailCount.pickingMode = PickingMode.Ignore;
+            mailDot.Add(mailCount);
+            round.Add(mail);
             var daily = RoundButton("ui_gift", () => OpenWindow(new GiftWindow()));
             dailyDot = UiKit.Div("dot-badge");
             dailyDot.pickingMode = PickingMode.Ignore;
@@ -842,6 +854,9 @@ namespace Dustline.UI
             int gifts = GiftWindow.Pending(state);
             dailyDot.style.display = gifts > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             dailyCount.text = gifts > 1 ? gifts.ToString() : "";
+            int letters = MailWindow.Pending();
+            mailDot.style.display = letters > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            mailCount.text = letters > 1 ? letters.ToString() : "";
             RefreshGoal();
         }
 
