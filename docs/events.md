@@ -1,6 +1,6 @@
 # Alle Raid-Events
 
-Stand 22.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
+Stand 22.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Laufende Events haben ein oranges „!“ auf beiden Karten (außer Staubsturm und Blackout, die sind überall). Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
 
 Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `RaidEscalation`.
 
@@ -43,14 +43,10 @@ Pro Raid zwei verschiedene: eins zwischen Minute 3 und 8, eins zwischen 11 und 1
 
 ## Valeria Village und Tungelheim Suburbs
 
-Keine eigenen Events, nur die Raid-Uhr. Neun weitere Maps sind erst angekündigt und haben noch keine Szene.
+Keine eigenen Events, nur die Raid-Uhr. Acht weitere Maps sind erst angekündigt und haben noch keine Szene.
 
 ## Kein Event, aber auch wechselnd (nicht im Reiter)
 
 - **Varianten:** Lager, Straßensperren, Konvoi, Verstecke. Werden beim Laden der Map ausgewürfelt und lassen sich danach nicht zuschalten.
 - **Tag oder Nacht:** Auswahl beim Raidstart; die Uhrzeit steht im Reiter **World**.
 - **Feste Gefahren in Industrial:** Autopresse, Dampfventile, Förderbänder. Sind immer da.
-
-## Offen
-
-- Die Industrial-Events haben noch keine Marke auf der Minimap, die Harvest-Events schon.

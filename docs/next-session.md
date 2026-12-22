@@ -24,13 +24,13 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 **Noch offen, in dieser Reihenfolge:**
 1. ~~Boss ansehen und kämpfen~~: am 22.12. am Mac im Play Mode aufgezeichnet (alle Phasen, Tod mitten im Wurf, Sprung von 100 auf 20 %). Glieder, Sicheln am Rücken, Hut und Feuer im Ring stimmen. Behoben: Er verlor den Spieler, sobald er außerhalb des Bildes tauchte (`RangedEnemy.KeepsTrack`); er rannte gegen Strohballen statt in den Weizen (`FindWheat` prüft den Weg); ein abgebrochenes Feuer zählte als erledigt; zwei Sicheln trafen auf einem Weg doppelt; die Sichel mähte nur die halbe Bahn; Warnungen lagen unter dem Weizen; der Lebensbalken verriet ihn beim Tauchen. **Offen:** Spielgefühl von Hand (Orhan). Unsichtbar bleibt er fest (Kugeln stoppen an ihm). Brandflaschen zünden den Weizen nicht an, obwohl der Kommentar in `ReaperBoss` es verspricht (Entscheidung Orhan). Sicheln sind nach einem abgebrochenen Wurf kurz doppelt zu sehen.
 2. ~~Jedes Event einmal auslösen~~: am 22.12. am Mac alle fünf im Play Mode gespielt, 0 Fehler. Auslösen jetzt im Cheat-Menü, Reiter **Events** (auch Industrial und Raid-Uhr). Liste: `docs/events.md`.
-3. Riesenrad und Karussell drehen sehen (Achsen in `FairLife` korrigiert, Drehung noch nicht angesehen), Lichterketten bei Nacht.
-4. Clipping innen: Kathedrale, Scheune, Hangar, Zelt. Kisten sind per Test frei.
-5. Draw Calls messen (Ziel höchstens 130) und die Low-Grafikstufe. Die ganze Szene hat 604 Renderer und 1,05 Mio. Dreiecke.
-6. Der Rasen an der Flugpiste ist sehr grellgrün (Patch-Art `Garden`), eventuell dämpfen.
-7. Kartenbild `Resources/UI/map_fields.png`. Marken der Harvest-Events auf Minimap und großer Karte sind da (`MinimapView.TickEvents`); für Industrial fehlen sie noch.
+3. ~~Riesenrad und Karussell drehen sehen~~: am 22.12. gemessen, Kabinen bleiben beim Drehen aufrecht, das Karussell dreht um seine Säule. Lichterketten leuchten nachts, aber schwach.
+4. ~~Clipping innen~~: alle neun begehbaren Gebäude angesehen, nichts gefunden. Kathedrale und Hangar haben jetzt Betonboden, die rote Scheune Dielen (vorher einfarbig, `GroundLook.LayFloor`).
+5. Draw Calls im Editor: ohne Gegner höchstens 102. Mit sechs zusätzlichen Gegnern pro Ort und drei Events gleichzeitig (härter als ein normaler Raid) Spitze 156 an der Kathedrale und 147 am Fest, sonst höchstens 124 (Ziel höchstens 130). Low-Stufe: Spitze 152, spart also Dreiecke, kaum Draw Calls. **Offen:** auf dem Handy messen. Die ganze Szene hat 607 Renderer und 1,05 Mio. Dreiecke.
+6. ~~Rasen an der Flugpiste zu grellgrün~~: Tönung von `Harvest_Strip` an die Wiese angeglichen.
+7. ~~Kartenbild und Event-Marken~~: `Resources/UI/map_fields.png` ist da (im Play Mode in 16 Kacheln aufgenommen, sonst dünnt das Dreiecks-Budget den Weizen aus). Harvest- und Industrial-Events haben Marken auf beiden Karten.
 8. Sounds, die fehlen können: `field_fire`, `storm_siren`, `storm_gust`, `combine_start`, `combine_engine`, `combine_stop`, `plane_flyby`, `crate_drop`, `pivot_start`, `sprinkler`.
-9. `docs/karten-plan.md` nachziehen, dann Worktree und Branch `harvest-fields` entfernen.
+9. `docs/karten-plan.md` ist nachgezogen. Offen: APK-Größe mit Harvest messen (Regel: höchstens 30 MB je Karte) und Branch `origin/harvest-fields` entfernen (ist gemergt).
 
 **Code-Review der Events (22.12.), behoben:** Matsch ist ein Tempo-Faktor (`PivotSprinkler.SpeedAt`, gemessen 2,49 statt 3,68 m/s), Warnkreise liegen über der Pflanze (`Wheat.TopAt`), Wasser kommt vom ganzen Arm, `FireLongest` 180 s, kein angekündigtes Feuer ohne Feuer, `PlaceOf` folgt dem Mähdrescher, Mähwerk trifft genau die gezeigte Breite. **Bleibt so:** Das Flugzeug fliegt auf 10 m, höher wäre es hinter der Kamera; Silos und Kathedrale sind höher.
 
