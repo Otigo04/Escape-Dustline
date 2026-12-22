@@ -23,6 +23,7 @@ namespace Dustline.Enemies
         // the field burns a second time only while this much of the ring stands, never a third time
         public const float HarvestNeeds = 0.6f;
         public const int HarvestsAtMost = 2;
+        public const float HarvestRetry = 4f;
 
         const float FirstSickle = 1.5f;
 
@@ -43,7 +44,7 @@ namespace Dustline.Enemies
             if (now < nextAny)
                 return ReaperAttack.None;
 
-            if (phase >= 2 && (harvests == 0 || harvests < HarvestsAtMost && now >= nextHarvest && ring >= HarvestNeeds))
+            if (phase >= 2 && now >= nextHarvest && (harvests == 0 || harvests < HarvestsAtMost && ring >= HarvestNeeds))
                 return ReaperAttack.Harvest;
             if (distance <= SweepReach && now >= nextSweep)
                 return ReaperAttack.Sweep;
@@ -52,6 +53,13 @@ namespace Dustline.Enemies
             if (clearShot && distance >= SickleMin && distance <= SickleMax && now >= nextSickle)
                 return ReaperAttack.Sickle;
             return ReaperAttack.None;
+        }
+
+        // The harvest was broken off before anything burned: it does not count, he tries again a little later.
+        public void HarvestBroken(float now)
+        {
+            nextAny = now + Breather;
+            nextHarvest = now + HarvestRetry;
         }
 
         // The attack is over, landed or broken off.
@@ -114,8 +122,8 @@ namespace Dustline.Enemies
             return Vector3.zero;
         }
 
-        // The nearest place where the wheat is deep enough to dive into.
-        public static bool FindWheat(Vector3 at, Func<Vector3, bool> tall, float within, out Vector3 spot)
+        // The nearest place where the wheat is deep enough to dive into. reach: can he run there in a straight line?
+        public static bool FindWheat(Vector3 at, Func<Vector3, bool> tall, float within, out Vector3 spot, Func<Vector3, bool> reach = null)
         {
             const int Ways = 20;
             for (float r = 0f; r <= within; r += 1.5f)
@@ -123,7 +131,7 @@ namespace Dustline.Enemies
                 {
                     Vector3 way = Quaternion.Euler(0f, i * 360f / Ways, 0f) * Vector3.forward;
                     spot = at + way * r;
-                    if (tall(spot) && tall(spot + way * 1.5f) && tall(spot + Vector3.Cross(Vector3.up, way)) && tall(spot - Vector3.Cross(Vector3.up, way)))
+                    if (tall(spot) && tall(spot + way * 1.5f) && tall(spot + Vector3.Cross(Vector3.up, way)) && tall(spot - Vector3.Cross(Vector3.up, way)) && (reach == null || reach(spot)))
                         return true;
                 }
             spot = at;

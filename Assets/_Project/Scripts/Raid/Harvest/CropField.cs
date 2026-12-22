@@ -143,6 +143,9 @@ namespace Dustline.Raid
 
         bool BarConcealed(Health body)
         {
+            // the Reaper under the wheat: his bar would give him away
+            if (body != null && !body.enabled)
+                return true;
             if (body == null || player == null || !Wheat.IsTall(body.transform.position))
                 return false;
             Vector3 d = body.transform.position - player.transform.position;

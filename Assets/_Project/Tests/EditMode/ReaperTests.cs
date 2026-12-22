@@ -137,6 +137,27 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void FindWheat_TakesAnotherPlace_WhenTheWayIsBlocked()
+        {
+            bool Tall(Vector3 p) => new Vector2(p.x, p.z).magnitude > 6f;
+            Assert.IsTrue(ReaperMath.FindWheat(Vector3.zero, Tall, 14f, out Vector3 first));
+            Assert.IsTrue(ReaperMath.FindWheat(Vector3.zero, Tall, 14f, out Vector3 other, p => Vector3.Angle(p, first) > 40f));
+            Assert.Greater(Vector3.Angle(first, other), 40f);
+            Assert.IsFalse(ReaperMath.FindWheat(Vector3.zero, Tall, 14f, out _, p => false));
+        }
+
+        [Test]
+        public void Harvest_BrokenOff_DoesNotCount()
+        {
+            var plan = new ReaperPlan();
+            Assert.AreEqual(ReaperAttack.Harvest, Next(plan, 0f, 2));
+            plan.HarvestBroken(1f);
+            Assert.AreNotEqual(ReaperAttack.Harvest, Next(plan, 1f + ReaperPlan.HarvestRetry - 0.1f, 2));
+            // even without a ring: the first real one is still to come
+            Assert.AreEqual(ReaperAttack.Harvest, Next(plan, 1f + ReaperPlan.HarvestRetry, 2, ring: 0f));
+        }
+
+        [Test]
         public void Fire_TakesOneSideOfTheRing()
         {
             var home = new Vector3(58f, 0f, 58f);

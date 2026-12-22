@@ -22,7 +22,7 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 **Geprüft:** EditMode-Tests grün, NavMesh-Prüfung „everything reachable“, alle Zonen von außen angesehen. Im Play Mode: Weizen, Mais und Sonnenblumen stehen, „HIDDEN“ erscheint, Dächer von Zelt und Kathedrale öffnen sich, 60 fps im Editor, keine Fehler.
 
 **Noch offen, in dieser Reihenfolge:**
-1. Boss ansehen und kämpfen: Glieder verdreht? (`ReaperOutfit`), Sicheln am Rücken, Abtauchen im Weizen, Hut fliegt bei 30 %, Feuer im Ring.
+1. ~~Boss ansehen und kämpfen~~: am 22.12. am Mac im Play Mode aufgezeichnet (alle Phasen, Tod mitten im Wurf, Sprung von 100 auf 20 %). Glieder, Sicheln am Rücken, Hut und Feuer im Ring stimmen. Behoben: Er verlor den Spieler, sobald er außerhalb des Bildes tauchte (`RangedEnemy.KeepsTrack`); er rannte gegen Strohballen statt in den Weizen (`FindWheat` prüft den Weg); ein abgebrochenes Feuer zählte als erledigt; zwei Sicheln trafen auf einem Weg doppelt; die Sichel mähte nur die halbe Bahn; Warnungen lagen unter dem Weizen; der Lebensbalken verriet ihn beim Tauchen. **Offen:** Spielgefühl von Hand (Orhan). Unsichtbar bleibt er fest (Kugeln stoppen an ihm). Brandflaschen zünden den Weizen nicht an, obwohl der Kommentar in `ReaperBoss` es verspricht (Entscheidung Orhan). Sicheln sind nach einem abgebrochenen Wurf kurz doppelt zu sehen.
 2. Jedes Event einmal auslösen: `HarvestDirector.Current.Force(HarvestEvent.X)` für DustStorm, CombineRun, FieldFire, SupplyDrop, NightShift.
 3. Riesenrad und Karussell drehen sehen (Achsen in `FairLife` korrigiert, Drehung noch nicht angesehen), Lichterketten bei Nacht.
 4. Clipping innen: Kathedrale, Scheune, Hangar, Zelt. Kisten sind per Test frei.
@@ -31,6 +31,15 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 7. Kartenbild `Resources/UI/map_fields.png`, Meldungen der Events auf der Minimap (`HarvestDirector.Changed` hört noch niemand).
 8. Sounds, die fehlen können: `field_fire`, `storm_siren`, `storm_gust`, `combine_start`, `combine_engine`, `combine_stop`, `plane_flyby`, `crate_drop`, `pivot_start`, `sprinkler`.
 9. `docs/karten-plan.md` nachziehen, dann Worktree und Branch `harvest-fields` entfernen.
+
+**Code-Review der Events (22.12., gelesen, noch nicht behoben):**
+- `PivotSprinkler`: Der Matsch bremst über ein zweites `CharacterController.Move`; Gegner halten sich dadurch für festgefahren. Besser ein Tempo-Faktor.
+- Warnkreise von Feuer und Kiste liegen auf 1,55 m, Mais ist 2,6 m und Sonnenblumen sind 1,8 m hoch (`HarvestDirector`, `SupplyPlane`).
+- Wasser kommt nur aus der inneren Hälfte des Beregnungsarms (erste 6 von 13 Düsen).
+- `FireLongest` 100 s ist zu kurz: Das Event endet oft, während das Feld noch brennt.
+- Ist die Brandgrenze (35 %) erreicht, kündigt `Force(FieldFire)` ein Feuer an, das nicht kommt.
+- `PlaceOf` liefert für den Sturm (0,0,0) und für den Mähdrescher die Bahnmitte. Vor den Minimap-Marken beheben; Vorbild für diese ist `MinimapView.TickQuests`.
+- Das Flugzeug fliegt auf 10 m, Silos und Kathedrale sind höher. Mähwerk trifft bis 2,7 m, die Warnung zeigt 2,5 m.
 
 **Builder:** Build Quest Items → Build Harvest Enemies (setzt die Economy-Werte neu) → Build Weapon Pack 2 → Build Destructibles → Build Harvest Content → Build Harvest Fields. Nach „Build Enemy Roster“ oder „Build Economy Content“ immer wieder Build Harvest Enemies und danach Weapon Pack 2.
 

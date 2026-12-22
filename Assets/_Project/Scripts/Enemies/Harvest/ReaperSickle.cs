@@ -14,10 +14,11 @@ namespace Dustline.Enemies
         const float Height = 0.75f;
         const float SpinPerSecond = 1300f;
 
-        readonly List<Health> hit = new List<Health>();
+        // who was cut on the way out and on the way back; two sickles of one throw share them, so they do not hurt twice
+        List<Health> hitOut, hitBack;
         GroundMark lane;
         Vector3 from, direction;
-        float length, start, damage, gone;
+        float length, start, damage, gone, lift;
         bool returning;
         GameObject source;
         Faction side;
@@ -47,16 +48,17 @@ namespace Dustline.Enemies
             return sickle;
         }
 
-        // The red line before the throw. ground: under the thrower.
-        public void Warn(Vector3 ground, Vector3 way, float meters, float filled)
+        // The red line before the throw. ground: under the thrower. over: how high the line is drawn (on top of the crop).
+        public void Warn(Vector3 ground, Vector3 way, float meters, float filled, float over = 0f)
         {
             from = ground;
             direction = way;
             length = meters;
-            lane.ShowLane(ground, way, Width, meters, filled);
+            lift = over;
+            lane.ShowLane(ground + Vector3.up * lift, way, Width, meters, filled);
         }
 
-        public void Throw(float hurt, GameObject owner, Faction faction)
+        public void Throw(float hurt, GameObject owner, Faction faction, List<Health> cutOut, List<Health> cutBack)
         {
             damage = hurt;
             source = owner;
@@ -64,7 +66,8 @@ namespace Dustline.Enemies
             start = Time.time;
             gone = 0f;
             returning = false;
-            hit.Clear();
+            hitOut = cutOut;
+            hitBack = cutBack;
             Flies = true;
             transform.SetPositionAndRotation(from + Vector3.up * Height, Quaternion.LookRotation(direction));
             gameObject.SetActive(true);
@@ -90,22 +93,19 @@ namespace Dustline.Enemies
         {
             float age = Time.time - start;
             if (!returning && ReaperMath.SickleReturns(age, length))
-            {
                 returning = true;
-                hit.Clear();
-            }
             float now = ReaperMath.SickleAt(age, length);
             Vector3 at = from + direction * now;
             transform.position = at + Vector3.up * Height;
             transform.Rotate(0f, SpinPerSecond * Time.deltaTime, 0f, Space.World);
-            lane.ShowLane(from, direction, Width, length, 1f);
+            lane.ShowLane(from + Vector3.up * lift, direction, Width, length, 1f);
 
             if (Mathf.Abs(now - gone) > 0.01f)
             {
                 // the whole way of this frame counts, however slow the phone is
                 float a = Mathf.Min(now, gone), b = Mathf.Max(now, gone);
                 Strike(from + direction * a, b - a);
-                Wheat.CutStrip(from + direction * a, from + direction * b, Width * 0.5f);
+                Wheat.CutStrip(from + direction * a, from + direction * b, Width);
                 gone = now;
             }
             if (age >= ReaperMath.SickleSeconds(length))
@@ -114,6 +114,7 @@ namespace Dustline.Enemies
 
         void Strike(Vector3 behind, float way)
         {
+            List<Health> hit = returning ? hitBack : hitOut;
             for (int i = Health.Active.Count - 1; i >= 0; i--)
             {
                 if (i >= Health.Active.Count)

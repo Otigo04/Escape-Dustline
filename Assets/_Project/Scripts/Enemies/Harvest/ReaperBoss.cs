@@ -30,6 +30,10 @@ namespace Dustline.Enemies
         public const float DiveSeconds = 0.5f;
         const float RunSpeed = 7.5f, RunSeconds = 2.4f, WheatWithin = 14f;
         const float TrailSpeed = 8f, TrailMin = 1.4f, TrailMax = 5f;
+        // his body on the way there, and how far below his middle it is tested, so that low bales count too
+        const float BodyRadius = 0.6f, TestBelow = 0.5f;
+        // a warning lies on top of the crop, not under it
+        const float OverCrop = 1.55f;
         const float WakeRadius = 1.3f, RustleEvery = 0.35f;
 
         public const float LeapWarn = 1.1f;
@@ -59,6 +63,8 @@ namespace Dustline.Enemies
         float start, length, nextLook, nextRustle, stunUntil = float.NegativeInfinity;
         float standing, secondTurn;
         bool wheatNear, two, caught;
+        System.Func<Vector3, bool> reach;
+        readonly System.Collections.Generic.List<Health> cutOut = new System.Collections.Generic.List<Health>(), cutBack = new System.Collections.Generic.List<Health>();
 
         public override BossKind Kind => BossKind.Reaper;
         protected override float[] PhaseAt => ReaperPlan.Phases;
@@ -75,6 +81,7 @@ namespace Dustline.Enemies
             // without his clothes the fight is the same
             if (!TryGetComponent(out outfit))
                 outfit = null;
+            reach = CanRunTo;
             // it is his field: nobody hides from him in it
             Self.SeesThroughCover = true;
         }
@@ -112,7 +119,7 @@ namespace Dustline.Enemies
                 if (now >= nextLook)
                 {
                     nextLook = now + 0.4f;
-                    wheatNear = Phase >= 1 && Wheat.Active && ReaperMath.FindWheat(transform.position, Tall, WheatWithin, out _);
+                    wheatNear = Phase >= 1 && Wheat.Active && ReaperMath.FindWheat(transform.position, Tall, WheatWithin, out _, reach);
                     standing = Phase >= 2 ? RingStanding() : 1f;
                 }
                 Begin(plan.Next(now, Phase, distance, clearShot, wheatNear, standing), target);
@@ -135,7 +142,7 @@ namespace Dustline.Enemies
         {
             if (next == ReaperAttack.None)
                 return;
-            if (next == ReaperAttack.Stalk && !ReaperMath.FindWheat(transform.position, Tall, WheatWithin, out spot))
+            if (next == ReaperAttack.Stalk && !ReaperMath.FindWheat(transform.position, Tall, WheatWithin, out spot, reach))
             {
                 wheatNear = false;
                 return;
@@ -160,11 +167,25 @@ namespace Dustline.Enemies
                     break;
                 default:
                     Go(Step.Run);
+                    // the nearest wheat may lie outside the picture
+                    Self.KeepsTrack = true;
                     AttackStarts("HIDE IN THE WHEAT!", AbilityFx.Order, 0.4f);
                     Show(BossMove.Run);
                     break;
             }
         }
+
+        // Nothing solid on the straight line, he runs it without looking for a way.
+        bool CanRunTo(Vector3 at)
+        {
+            Vector3 way = at - transform.position;
+            way.y = 0f;
+            float far = way.magnitude;
+            return far < 0.1f || AbilityFx.FreeWay(transform.position + Vector3.down * TestBelow, way / far, far, BodyRadius) >= far;
+        }
+
+        // Where a warning is drawn for somebody who stands here: over the crop, which would hide it.
+        static Vector3 Raise(Vector3 ground, Vector3 at) => Wheat.IsTall(at) ? ground + Vector3.up * OverCrop : ground;
 
         void Go(Step next)
         {
@@ -184,7 +205,7 @@ namespace Dustline.Enemies
                     direction = DirectionTo(target.transform.position);
                 Hold(transform.position + direction, 2f, dt);
                 cone ??= Keep(GroundMark.Sector(AbilityFx.Danger, SweepDegrees));
-                cone.ShowSector(ground, direction, SweepRange, age / SweepWarn);
+                cone.ShowSector(Raise(ground, target.transform.position), direction, SweepRange, age / SweepWarn);
                 if (age < SweepWarn)
                     return;
                 step = Step.Follow;
@@ -210,6 +231,8 @@ namespace Dustline.Enemies
             Go(Step.Warn);
             two = Phase >= 2;
             caught = false;
+            cutOut.Clear();
+            cutBack.Clear();
             secondTurn = Random.value < 0.5f ? SecondSickle : -SecondSickle;
             direction = DirectionTo(target.transform.position);
             for (int i = 0; i < sickles.Length; i++)
@@ -230,14 +253,14 @@ namespace Dustline.Enemies
                 {
                     Vector3 way = i == 0 ? direction : Quaternion.Euler(0f, secondTurn, 0f) * direction;
                     float free = Mathf.Max(1.5f, AbilityFx.FreeWay(transform.position, way, SickleLength, 0.3f));
-                    sickles[i].Warn(AbilityFx.GroundUnder(transform), way, free, age / ThrowWarn);
+                    sickles[i].Warn(AbilityFx.GroundUnder(transform), way, free, age / ThrowWarn, Wheat.IsTall(target.transform.position) ? OverCrop : 0f);
                     length = Mathf.Max(length, free);
                 }
                 outfit?.Sickles(age >= 0.24f ? 1 : 0, age >= 0.24f);
                 if (age < ThrowWarn)
                     return;
                 for (int i = 0; i < (two ? 2 : 1); i++)
-                    sickles[i].Throw(sickleDamage, gameObject, Self.Faction);
+                    sickles[i].Throw(sickleDamage, gameObject, Self.Faction, cutOut, cutBack);
                 outfit?.Sickles(two ? 2 : 1, false);
                 Go(Step.Follow);
                 return;
@@ -372,7 +395,7 @@ namespace Dustline.Enemies
         {
             Vector3 way = DirectionTo(target.transform.position);
             float far = Mathf.Min(LeapLongest, BossMath.FlatDistance(transform.position, target.transform.position));
-            far = Mathf.Min(far, AbilityFx.FreeWay(transform.position, way, far + 0.3f, 0.3f));
+            far = Mathf.Min(far, AbilityFx.FreeWay(transform.position, way, far, BodyRadius));
             Vector3 at = transform.position + way * far;
             at.y = Storeys.GroundAt(at, AbilityFx.GroundUnder(transform).y);
             return at;
@@ -412,7 +435,7 @@ namespace Dustline.Enemies
             if (age < LeapWarn)
             {
                 ring ??= Keep(GroundMark.Disc(AbilityFx.Danger));
-                ring.ShowDisc(spot, LeapRadius, age / LeapWarn);
+                ring.ShowDisc(Raise(spot, spot), LeapRadius, age / LeapWarn);
                 return;
             }
             if (ring != null && ring.Visible)
@@ -460,6 +483,7 @@ namespace Dustline.Enemies
         protected override void Interrupt()
         {
             base.Interrupt();
+            Self.KeepsTrack = false;
             if (IsHidden)
                 Hide(false);
             outfit?.Lift(0f);
@@ -467,7 +491,10 @@ namespace Dustline.Enemies
             foreach (ReaperSickle sickle in sickles)
                 if (sickle != null)
                     sickle.Unwarn();
-            plan.Done(attack, Time.time);
+            if (attack == ReaperAttack.Harvest && step == Step.Warn)
+                plan.HarvestBroken(Time.time);
+            else
+                plan.Done(attack, Time.time);
             attack = ReaperAttack.None;
         }
 

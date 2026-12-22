@@ -151,6 +151,9 @@ namespace Dustline.Enemies
         // Tall crop hides nobody from this one (The Reaper: it is his field).
         public bool SeesThroughCover { get; set; }
 
+        // Set by an ability that hunts the player from outside the picture (the Reaper in the wheat): he is not lost meanwhile.
+        public bool KeepsTrack { get; set; }
+
         float SightTo(Health body) => Mathf.Min(EffectiveDetectionRange(), CoverTo(body));
 
         float CoverTo(Health body) => SeesThroughCover ? float.PositiveInfinity : CoverRange(body);
@@ -598,7 +601,7 @@ namespace Dustline.Enemies
                 offset.y = 0f;
                 // a rival was only picked in range and in line of sight (FindTarget)
                 sense.SeesPlayer = SameStorey(target) && (targetIsPlayer
-                    ? IsOnScreen(Camera.main, transform.position) && offset.magnitude <= SightTo(target) && (!navigator.HasPath || HasClearShot())
+                    ? KeepsTrack || IsOnScreen(Camera.main, transform.position) && offset.magnitude <= SightTo(target) && (!navigator.HasPath || HasClearShot())
                     : offset.magnitude <= SightTo(target));
             }
 
