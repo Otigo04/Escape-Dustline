@@ -162,6 +162,35 @@ Wünsche für die Zugkarte. Der Code spielt vorerst die Namen in der rechten Spa
 | `turret_shot` | 2 | P2 | Geschütz auf dem Panzerzug, dumpf und schwer | `press_slam` |
 | `mail_drop` | 2 | P3 | schwerer Stoffsack schlägt auf Schotter | `crate_drop` |
 
+## Blackpine Forest (`Assets/_Project/Audio/Sfx/Foley/`)
+
+Wünsche für die Winterkarte. Fehlt eine Datei, spielt der Code den Namen in der rechten Spalte (`ForestSounds.cs`), die Wölfe haben keinen Ersatz. Auch für die Ersatznamen gibt es noch keine Dateien, bis dahin ist alles stumm. Am wichtigsten sind `ice_crack`, `trap_creak` und `gondola_bell`: Sie warnen den Spieler.
+
+| Datei | Varianten | Prio | Beschreibung | Ersatz bis dahin |
+|---|---|---|---|---|
+| `ice_crack` | 4 | P1 | Eis knackt unter den Füßen, kurz, hell, mit Nachhall über den See | `electric_crackle` |
+| `ice_break` | 2 | P1 | Scholle bricht durch, tiefes Krachen | `press_slam` |
+| `ice_splash` | 2 | P1 | Körper fällt ins Eiswasser, Platschen und Luftholen | `sprinkler` |
+| `ice_freeze` | 1 | P3 | Wasser friert leise knisternd zu | `steam_hiss` |
+| `trap_snap` | 2 | P1 | Bärenfalle schnappt zu, Eisen auf Eisen | `press_lever` |
+| `trap_net` | 2 | P2 | Netz fällt, Seile sausen | `grenade_throw` |
+| `trap_creak` | 2 | P1 | Seil und Holz ächzen, 0,4 s, kurz vor dem Zuschlagen | `crane_groan` |
+| `trap_log` | 2 | P2 | Baumstamm schwingt durch und trifft | `press_slam` |
+| `sled_ride` | 2 | P2 | Kufen zischen über Schnee, etwa 1,4 s, wird aneinandergereiht | `storm_gust` |
+| `sled_hit` | 2 | P2 | Schlitten fährt jemanden um, dumpf, Schnee | `body_fall` |
+| `gondola_bell` | 1 | P1 | Glocke der Talstation, drei Schläge | `furnace_bell` |
+| `gondola_run` | 1 | P2 | Seilbahn fährt ein oder ab, Rollen und Motor, etwa 8 s | `crane_groan` |
+| `stag_call` | 2 | P2 | Ruf des weißen Hirsches, fern und klar, etwas unwirklich | `loot_reveal` |
+| `whiteout_wind` | 3 | P2 | Schneesturm, Böe von etwa 4 s, wird aneinandergereiht | `storm_gust` |
+| `market_music` | 1 | P2 | Spieluhr des Karussells, etwa 5 s, leicht verstimmt, wird aneinandergereiht | `loot_reveal` |
+| `market_lights` | 1 | P2 | Lichterketten gehen an, Schalter und Summen | `power_up` |
+| `season_flare` | 1 | P2 | Leuchtkugel steigt zischend auf (auch für die geworfene Falle) | `grenade_throw` |
+| `season_horn` | 1 | P2 | Jagdhorn, zwei Töne | `train_horn` |
+| `wolf_howl` | 3 | P1 | Wolf heult, fern (auch zu Beginn von Wolf Moon) | nur im Event `storm_siren` |
+| `wolf_growl` | 3 | P1 | Wolf knurrt vor dem Sprung, kurz | kein Ersatz |
+| `wolf_bite` | 3 | P2 | Biss, schnappende Kiefer | kein Ersatz |
+| `wolf_yelp` | 3 | P2 | Wolf jault, wenn er getroffen wird | kein Ersatz |
+
 ## Musik (`Assets/_Project/Audio/Music/`)
 
 Läuft im Kreis, das Spiel blendet selbst über. Ohne Gesang. Lautstärke regelt der Spieler unter Einstellungen, „Music“. Fehlt ein Stück, nimmt das Spiel das nächstbeste (Boss → Kampf → Erkunden).

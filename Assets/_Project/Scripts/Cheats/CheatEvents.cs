@@ -46,6 +46,8 @@ namespace Dustline.Cheats
                 list.Add(Harvest(kind));
             foreach (DepotEvent kind in Enum.GetValues(typeof(DepotEvent)))
                 list.Add(Depot(kind));
+            foreach (ForestEvent kind in Enum.GetValues(typeof(ForestEvent)))
+                list.Add(Forest(kind));
             return list;
         }
 
@@ -104,6 +106,19 @@ namespace Dustline.Cheats
             {
                 DepotDirector director = DepotDirector.Current;
                 return Force(DepotPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
+        static Entry Forest(ForestEvent kind) => new Entry
+        {
+            Map = ForestPlan.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => ForestDirector.Current != null && ForestDirector.Current.IsRunning(kind),
+            Place = kind == ForestEvent.Whiteout ? null : () => ForestDirector.Current != null ? ForestDirector.Current.PlaceOf(kind) : Vector3.zero,
+            Beside = () => ForestDirector.Current.BesideOf(kind),
+            Start = () =>
+            {
+                ForestDirector director = ForestDirector.Current;
+                return Force(ForestPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
             }
         };
 
@@ -201,6 +216,30 @@ namespace Dustline.Cheats
                 case DepotEvent.Derailment: return "3 wagons tip over, 3 crates, fire";
                 case DepotEvent.SignalFailure: return "60 s no bell, 2 s warning";
                 default: return "Express throws out 5 mail bags";
+            }
+        }
+
+        static string NameOf(ForestEvent kind)
+        {
+            switch (kind)
+            {
+                case ForestEvent.WhiteStag: return "White stag";
+                case ForestEvent.Whiteout: return "Whiteout";
+                case ForestEvent.WolfMoon: return "Wolf moon";
+                case ForestEvent.LightsComeOn: return "Lights come on";
+                default: return "Open season";
+            }
+        }
+
+        static string HintOf(ForestEvent kind)
+        {
+            switch (kind)
+            {
+                case ForestEvent.WhiteStag: return "Glowing trail to a case, do not shoot";
+                case ForestEvent.Whiteout: return "60 s snow, no tracks, short sight";
+                case ForestEvent.WolfMoon: return "7 wolves hunt you, alpha has loot";
+                case ForestEvent.LightsComeOn: return "Market lights up, presents, 2 squads";
+                default: return "Flare over you, 2 squads follow tracks";
             }
         }
     }

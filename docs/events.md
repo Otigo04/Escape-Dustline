@@ -1,17 +1,17 @@
 # Alle Raid-Events
 
-Stand 22.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Laufende Events haben ein oranges „!“ auf beiden Karten (außer Staubsturm, Blackout und Signalausfall, die sind überall). Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
+Stand 22.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Laufende Events haben ein oranges „!“ auf beiden Karten (außer Staubsturm, Blackout, Signalausfall und Whiteout, die sind überall). Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
 
-Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `RaidEscalation`.
+Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `RaidEscalation`.
 
 ## Jede Map: Raid-Uhr
 
 | Cheat-Knopf | Was passiert | Wann normal |
 |---|---|---|
-| Reinforcements | Erste Welle kommt vom Kartenrand, Patrouillen suchen dich. Danach alle 90 s eine Welle | nach 60 % der Zeit: Valeria 7:12, Harvest 9:36, Depot 10:48, Suburbs 12:00, Industrial 13:12 |
+| Reinforcements | Erste Welle kommt vom Kartenrand, Patrouillen suchen dich. Danach alle 90 s eine Welle | nach 60 % der Zeit: Valeria 7:12, Harvest 9:36, Depot 10:48, Suburbs und Blackpine 12:00, Industrial 13:12 |
 | One more wave | Ein Trupp sofort, die Uhr bleibt stehen, wo sie ist | nur Cheat |
 | Storm warning | Banner „Dust storm in 2:00“ | 2 min vor Ablauf |
-| Last call | Sturm kommt, alle Ausgänge offen, 60 s | Valeria 12, Harvest 16, Depot 18, Suburbs 20, Industrial 22 min |
+| Last call | Sturm kommt, alle Ausgänge offen, 60 s | Valeria 12, Harvest 16, Depot 18, Suburbs und Blackpine 20, Industrial 22 min |
 | Overtime | Alle 30 s eine Welle, alle jagen dich | 60 s nach Last call |
 
 Die Knöpfe spulen die Uhr vor, nie zurück. Geplante Map-Events, die dabei fällig werden, starten mit. Nachts kommt die Verstärkung schon nach 45 % und mit einem Gegner mehr pro Welle.
@@ -61,6 +61,27 @@ Kein Event, sondern Fahrplan (immer da, `DepotTimetable`):
 - **Rangierlok:** alle 100 bis 140 s verschiebt sie Wagen auf einem der fünf Gleise, 5 s vorher Glocke und Markierung. Ein Weg von Süd nach Nord bleibt immer offen.
 
 Kommt ein Event-Zug dem Fahrplan in die Quere, steht der reguläre Zug als CANCELLED auf der Tafel. Spulen die Raid-Uhr-Knöpfe vor, fallen die übersprungenen Züge aus.
+
+## Blackpine Forest (5)
+
+Pro Raid zwei verschiedene: eins zwischen Minute 2:48 und 6:24, eins zwischen 10:24 und 14:48 (bei 20 min Raid-Uhr). Steht der Spieler an einem Ausgang, sitzt er auf dem Schlitten oder läuft schon ein Event, kommt es 20 s später. Findet es keinen Platz, versucht es das alle 20 s wieder.
+
+| Cheat-Knopf | Banner | Was passiert |
+|---|---|---|
+| White stag | THE WHITE STAG | Leuchtende Hufspuren beginnen 8 m neben dir und führen 20 bis 110 m weit zu einem weißen Hirsch. Wer ohne Schuss herankommt, bekommt einen Waffenkoffer. Ein eigener Schuss im Umkreis von 28 m verscheucht ihn, dann gibt es nur eine einfache Kiste. Nach 150 s ist er weg |
+| Whiteout | WHITEOUT | 5 s Wind, 6 s zieht es zu, 60 s Schneesturm. Gegner sehen nur 40 % so weit, alte Spuren verwehen und neue halten 3 s |
+| Wolf moon | WOLF MOON | Ein Rudel aus bis zu 7 Wölfen kommt vom Kartenrand und jagt dich, der Leitwolf trägt gute Beute. Der Marker folgt dem Rudel, nach 150 s endet das Event |
+| Lights come on | THE LIGHTS COME ON | Der große Baum am Wintermarkt leuchtet 75 s, das Karussell dreht sich, darunter liegen ein Waffenkoffer und eine Kiste (einmal je Raid). Nach 6 s kommen zwei Dreiertrupps. Startet auch durch die Quest am Marktbaum |
+| Open season | OPEN SEASON | Leuchtkugel über dir, zwei Dreiertrupps gehen zuerst dorthin und folgen dann 60 s lang deinen Spuren. Sind alle tot, liegt beim letzten ein Waffenkoffer. Nach 120 s endet das Event |
+
+Kein Event, sondern immer da:
+
+- **Spuren:** halten im tiefen Schnee etwa 75 s, Rennen macht tiefere. Gegner, die dich im Kampf verlieren, folgen ihnen. Anzeige unter der Uhr: „HUNTERS ON YOUR TRAIL“, danach „TRAIL LOST“. Auf Wegen, Eis, Schlittenbahn und Böden bleiben keine.
+- **Eis:** Stehen (ab 2,5 s), Rennen, Schüsse und Explosionen belasten dünne Schollen. Zwei Stufen Risse, dann 0,8 s roter Ring, dann bricht sie. Im Wasser: 20 Schaden, 1,5 s fest, danach ans feste Eis und 6 s langsamer. Dicke weiße Schollen halten immer und führen zum Flugzeug. Ein Loch friert nach 40 s zu.
+- **Schlitten:** oben an der Bahn herantreten. Stick lenkt und bremst, Ausweichrolle springt ab, Bremsen bis zum Stand steigt ab. Fährt Gegner um. 45 s später steht wieder einer oben.
+- **Fallen:** Bärenfalle 25 Schaden und 1,5 s fest, Netz 2,5 s fest, Baumstamm 40 Schaden und Stoß. In der Nähe zeigt ein Ring sie an. Schuss (Bärenfalle, Netz) oder Explosion löst sie aus. Gegner im Kampf tappen auch hinein.
+- **Letzte Gondel:** steht ab 3:00 alle 3 min für 40 s, 10 s vorher Glocke.
+- **Wolfsrudel:** 4 bis 5 Wölfe von der Höhle aus, Lagerfeuer halten sie fern.
 
 ## Valeria Village und Tungelheim Suburbs
 

@@ -52,9 +52,9 @@ namespace Dustline.Tests
         public void Events_KnowEveryEventOfEveryMap_AndAreHarmlessOutsideARaid()
         {
             int industrial = Enum.GetValues(typeof(Dustline.Raid.IndustrialEvent)).Length, harvest = Enum.GetValues(typeof(Dustline.Raid.HarvestEvent)).Length;
-            int depot = Enum.GetValues(typeof(Dustline.Raid.DepotEvent)).Length;
+            int depot = Enum.GetValues(typeof(Dustline.Raid.DepotEvent)).Length, forest = Enum.GetValues(typeof(Dustline.Raid.ForestEvent)).Length;
             var names = new System.Collections.Generic.HashSet<string>();
-            int onIndustrial = 0, onHarvest = 0, onDepot = 0;
+            int onIndustrial = 0, onHarvest = 0, onDepot = 0, onForest = 0;
             foreach (CheatEvents.Entry entry in CheatEvents.All)
             {
                 Assert.IsTrue(names.Add(entry.Name), entry.Name);
@@ -64,10 +64,12 @@ namespace Dustline.Tests
                 onIndustrial += entry.Map == Dustline.Raid.IndustrialDirector.MapId ? 1 : 0;
                 onHarvest += entry.Map == Dustline.Raid.HarvestLayout.MapId ? 1 : 0;
                 onDepot += entry.Map == Dustline.Raid.DepotPlan.MapId ? 1 : 0;
+                onForest += entry.Map == Dustline.Raid.ForestPlan.MapId ? 1 : 0;
             }
             Assert.AreEqual(industrial, onIndustrial);
             Assert.AreEqual(harvest, onHarvest);
             Assert.AreEqual(depot, onDepot);
+            Assert.AreEqual(forest, onForest);
         }
 
         [Test]

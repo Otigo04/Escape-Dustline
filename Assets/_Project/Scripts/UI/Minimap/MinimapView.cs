@@ -343,6 +343,11 @@ namespace Dustline.UI
                 foreach (DepotEvent kind in System.Enum.GetValues(typeof(DepotEvent)))
                     if (DepotEventPlan.MapLabel(kind) != "")
                         marks.Add(new EventMark(DepotEventPlan.MapLabel(kind), () => depot.IsRunning(kind), () => depot.PlaceOf(kind)));
+            ForestDirector forest = ForestDirector.Current;
+            if (forest != null)
+                foreach (ForestEvent kind in System.Enum.GetValues(typeof(ForestEvent)))
+                    if (ForestEventPlan.MapLabel(kind) != "")
+                        marks.Add(new EventMark(ForestEventPlan.MapLabel(kind), () => forest.IsRunning(kind), () => forest.PlaceOf(kind)));
             return marks;
         }
 
@@ -352,7 +357,7 @@ namespace Dustline.UI
             if (events == null)
             {
                 // the directors create themselves when the scene has loaded, maybe after this view
-                if (HarvestDirector.Current == null && IndustrialDirector.Current == null && DepotDirector.Current == null)
+                if (HarvestDirector.Current == null && IndustrialDirector.Current == null && DepotDirector.Current == null && ForestDirector.Current == null)
                     return;
                 events = EventsHere();
                 smallEvents = new VisualElement[events.Count];

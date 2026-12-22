@@ -5,7 +5,8 @@ namespace Dustline.Raid
     // How a way out works. Always: stand in it for a few seconds. OpensAfter: closed until the raid clock passes a time.
     // CallIn: always open, but the pickup takes long and the signal is loud (enemies come to it).
     // Train: open only while the train stands there: from "opens after" on for TrainStands seconds, again every TrainEvery.
-    public enum ExitRule { Always, OpensAfter, CallIn, Train }
+    // Gondola: the same for the cabin of Blackpine Forest (GondolaStands, GondolaEvery).
+    public enum ExitRule { Always, OpensAfter, CallIn, Train, Gondola }
 
     // The pure rules of an exit, for ExtractionZone and the tests.
     public static class ExitRules
@@ -16,42 +17,57 @@ namespace Dustline.Raid
         public const float CallInNoiseRadius = 24f;
         // the 4:15 of Tungelheim Depot (DepotTimetable drives the train by the same numbers)
         public const float TrainFirst = 255f, TrainEvery = 240f, TrainStands = 45f;
+        // the last gondola of Blackpine Forest (ForestGondola moves the cabin by the same numbers)
+        public const float GondolaFirst = 180f, GondolaEvery = 180f, GondolaStands = 40f;
 
         // The storm of the raid clock (RaidClock, last call) opens every exit.
         // heldBackUntil: shut until this raid time whatever the rule says, 0 = not held back (RaidSpawns).
         public static bool IsOpen(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen, float heldBackUntil = 0f) =>
-            forcedOpen || elapsed >= OpenTime(rule, opensAfter, heldBackUntil) && (rule != ExitRule.Train || TrainWait(opensAfter, elapsed) <= 0f);
+            forcedOpen || elapsed >= OpenTime(rule, opensAfter, heldBackUntil) && (!Comes(rule) || Wait(rule, opensAfter, elapsed) <= 0f);
+
+        // It is only there for a while, and comes again.
+        static bool Comes(ExitRule rule) => rule == ExitRule.Train || rule == ExitRule.Gondola;
+
+        static float Wait(ExitRule rule, float first, float elapsed) => rule == ExitRule.Gondola ? GondolaWait(first, elapsed) : TrainWait(first, elapsed);
 
         // Seconds until the train stands there, 0 while it does.
-        public static float TrainWait(float first, float elapsed)
+        public static float TrainWait(float first, float elapsed) => WaitFor(first, TrainEvery, TrainStands, elapsed);
+
+        public static float GondolaWait(float first, float elapsed) => WaitFor(first, GondolaEvery, GondolaStands, elapsed);
+
+        static float WaitFor(float first, float every, float stands, float elapsed)
         {
             if (elapsed < first)
                 return first - elapsed;
-            float since = Mathf.Repeat(elapsed - first, TrainEvery);
-            return since < TrainStands ? 0f : TrainEvery - since;
+            float since = Mathf.Repeat(elapsed - first, every);
+            return since < stands ? 0f : every - since;
         }
 
         // Seconds until it leaves again, 0 when it is not there.
         public static float TrainLeaves(float first, float elapsed) =>
             elapsed < first ? 0f : Mathf.Max(0f, TrainStands - Mathf.Repeat(elapsed - first, TrainEvery));
 
+        public static float GondolaLeaves(float first, float elapsed) =>
+            elapsed < first ? 0f : Mathf.Max(0f, GondolaStands - Mathf.Repeat(elapsed - first, GondolaEvery));
+
         static float OpenTime(ExitRule rule, float opensAfter, float heldBackUntil) =>
-            rule == ExitRule.OpensAfter || rule == ExitRule.Train ? Mathf.Max(opensAfter, heldBackUntil) : heldBackUntil;
+            rule == ExitRule.OpensAfter || Comes(rule) ? Mathf.Max(opensAfter, heldBackUntil) : heldBackUntil;
 
         public static float HoldSeconds(ExitRule rule, float baseHold, bool forcedOpen) =>
             rule == ExitRule.CallIn && !forcedOpen ? Mathf.Max(baseHold, CallInHold) : baseHold;
 
-        // A short line for the minimap and the HUD: "opens 2:13", "call-in", "train in 2:13" or empty.
+        // A short line for the minimap and the HUD: "opens 2:13", "call-in", "train in 2:13", "gondola in 2:13" or empty.
         public static string Status(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen, float heldBackUntil = 0f)
         {
             if (forcedOpen)
                 return "";
-            if (rule == ExitRule.Train)
+            if (Comes(rule))
             {
-                // held back as well: the first train after that
+                // held back as well: the first one after that
                 float from = Mathf.Max(elapsed, heldBackUntil);
-                float wait = from - elapsed + TrainWait(opensAfter, from);
-                return wait > 0f ? "train in " + Clock(wait) : "leaves in " + Clock(TrainLeaves(opensAfter, elapsed));
+                float wait = from - elapsed + Wait(rule, opensAfter, from);
+                bool train = rule == ExitRule.Train;
+                return wait > 0f ? (train ? "train in " : "gondola in ") + Clock(wait) : "leaves in " + Clock(train ? TrainLeaves(opensAfter, elapsed) : GondolaLeaves(opensAfter, elapsed));
             }
             float open = OpenTime(rule, opensAfter, heldBackUntil);
             if (elapsed < open)
