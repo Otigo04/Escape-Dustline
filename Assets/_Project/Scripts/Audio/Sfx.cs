@@ -61,6 +61,13 @@ namespace Dustline.Audio
                     Casing = WeaponSound.EjectsCasing(kind),
                     Automatic = weapon.FireInterval < 0.2f
                 };
+                // no recording of a bowstring yet: the swish of a throw comes closest
+                if (weapon.IsSilent)
+                {
+                    ids.Close = ids.Far = "grenade_throw";
+                    ids.Casing = false;
+                }
+
                 weaponIds[weapon] = ids;
             }
 

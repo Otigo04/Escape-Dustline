@@ -17,6 +17,8 @@ namespace Dustline.EditorTools
         // Returns how many tables changed. Does not save; the caller does.
         public static int Apply()
         {
+            // the guns of weapon pack 2 first: the goods take their share of what is in a table
+            WeaponPack2Builder.AddLoot();
             var own = new HashSet<string>(EconomyContent.Items.Select(i => i.Id));
             var goods = new List<ItemDefinition>();
             var gearIds = new HashSet<string>(EconomyContent.Gear.Select(i => i.Id));

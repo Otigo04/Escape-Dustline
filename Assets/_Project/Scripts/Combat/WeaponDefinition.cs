@@ -38,7 +38,7 @@ namespace Dustline.Combat
         [SerializeField, Min(1)] int pellets = 1;
         // Energy weapons: the color of the beam. Fully transparent means an ordinary bullet.
         [SerializeField] Color beamColor = new Color(0f, 0f, 0f, 0f);
-        // Enemies only: several shots per trigger pull.
+        // Several shots per trigger pull. For the player the fire interval counts from burst to burst.
         [SerializeField, Min(1)] int burstCount = 1;
         [SerializeField, Min(0.02f)] float burstInterval = 0.12f;
         // How many bodies a shot goes through after the first (Rail Gun). Above 0 the shot also ignores armor plates.
@@ -79,6 +79,10 @@ namespace Dustline.Combat
         public float ChainFactor => Mathf.Clamp01(chainFactor);
         public float BlastRadius => Mathf.Max(0f, blastRadius);
         public float NoiseScale => Mathf.Max(0f, noiseScale);
+        // Rounds per second in the player's hands while the trigger is held.
+        public float RoundsPerSecond => BurstCount / Mathf.Max(0.05f, fireInterval);
+        // A crossbow: no powder, so no flash, no smoke, no shell and no bang.
+        public bool IsSilent => NoiseScale < 0.3f;
         // A stream of flame: many weak hits, shown as fire instead of bullet impacts.
         public bool IsFlame => burnDamage > 0f && pellets > 1;
     }

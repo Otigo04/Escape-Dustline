@@ -94,6 +94,7 @@ namespace Dustline.EditorTools
             Shelf("WeaponDealer", 1, "nail_gun", items);
             Shelf("Quartermaster", 2, "fire_bottle", items);
             Shelf("WeaponDealer", 3, "shock_grenade", items);
+            WeaponPack2Builder.StockTraders();
         }
 
         static void Shelf(string stockName, int level, string id, Dictionary<string, ItemDefinition> items)
