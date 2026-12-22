@@ -7,7 +7,9 @@ namespace Dustline.Enemies
     // and come back all at once. Only what burned before is lit again.
     public sealed class PoacherLamps
     {
-        const string Prefix = "Light_";
+        const string Prefix = "Light_", RoofPanes = "Deco_Roof_Glow";
+        // the fire in the hall is no lamp, it goes on burning
+        const string Fire = "Light_Fire";
 
         readonly List<Renderer> lamps = new List<Renderer>();
         readonly List<Light> lights = new List<Light>();
@@ -29,7 +31,9 @@ namespace Dustline.Enemies
                     lights.Add(light);
         }
 
-        static bool Named(Transform t) => t.name.StartsWith(Prefix) || t.parent != null && t.parent.name.StartsWith(Prefix);
+        static bool Named(Transform t) => IsLamp(t.name) || t.parent != null && IsLamp(t.parent.name);
+
+        static bool IsLamp(string name) => name.StartsWith(Prefix) && !name.StartsWith(Fire) || name.StartsWith(RoofPanes);
 
         // share: 0 all burn, 1 all are out.
         public void Dim(Vector3 home, float radius, float share)

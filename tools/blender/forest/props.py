@@ -840,7 +840,7 @@ def stall_a(r):
     prismz(r, [(x, y) for x, y in heart(0, 2.95, .4)], zr - .07, zr + .07, "log_l")
     for k in (-1, 1):
         art(r, (0, 2.95, zr + k * .07), (0, 0, k), [bar(*p, *q, .05, .012) for p, q in zip(heart(0, 0, .33), heart(0, 0, .33)[1:] + heart(0, 0, .33)[:1])], "snow_l", .013)
-        text(r, "SWEETS", (0, 3.0, zr + k * .07), (0, 0, k), .07, "red_l", .26, .027)
+        text(r, "SWEETS", (0, 3.0, zr + k * .07), (0, 0, k), .054, "cream", .28, .027)
     # goods
     for i, x in enumerate((-.92, -.46, 0, .46, .92)):
         s(r, (x, 2.0, .665), (x, 1.64, .665), .02, "red_l")
@@ -988,11 +988,11 @@ def stall_c(r):
         sheet_poly(r, [tuple(p) for p in pts], .03, ("cream", "pine_l")[(i + 1) % 2], tuple(out), back=True)
     g = random.Random(2)
     fan_snow(r, [(x * .5, ye + .37, zc + (z - zc) * .5) for x, z in per], top, [g.uniform(.75, 1.0) for _ in per], .09)
-    for x, z, w, d, sd in ((-.75, .38, .9, .36, 1), (.95, -.9, .6, .45, 2), (-.9, -.95, .8, .35, 3)):
+    for x, z, w, d, sd in ((-.65, .42, .9, .36, 1), (.75, -.93, .6, .42, 2), (-.7, -.96, .8, .35, 3)):
         q = max(abs(x) / X1, abs(z - zc) / (Z1 - zc))
         yy = ye + .72 * (1 - q)
         ang = (0, 0, 0)
-        snow(r, (x, yy, z), w, d, .12, sd, 8, rot=(20 if z > zc else -20, 0, 0), sink=.06)
+        snow(r, (x, yy, z), w, d, .12, sd, 8, rot=(35 if z > zc else -35, 0, 0), sink=.06)
     ball(r, (0, 3.14, zc), .16, "red_l", 8)
     c(r, .05, .06, (0, 3.28, zc), "gold", 6)
     # balls on a rail along the front and on the shelf
@@ -1204,7 +1204,7 @@ def snowman_a(r):
 @prop("Forest_Snowman_B", (1.8, 2.12, 1.53), 760)
 def snowman_b(r):
     """The other one. Its head lies in the snow and still smiles, somebody set antlers and a trap in its place."""
-    g = grp("Body", r, (-.15, 0, -.1), rot=(0, 0, 7))
+    g = grp("Figure", r, (-.15, 0, -.1), rot=(0, 0, 7))
     snowball(g, (0, .4, 0), .54)
     snowball(g, (0, 1.0, 0), .4)
     log(g, (0, 1.25, 0), (0, 1.5, 0), .035, "bark log_l", 5)
@@ -1784,12 +1784,12 @@ def trail_board(r):
     # map: paper, forest, lake, path, places
     f = (0, 1.4, .05)
     art(r, f, (0, 0, 1), [rect(0, -.08, 1.8, 1.04)], "cream", .012)
-    art(r, f, (0, 0, 1), [[(-.8, -.5), (.8, -.5), (.84, .1), (.4, .36), (-.3, .3), (-.82, .38)]], "pine_l", .024)
-    art(r, f, (0, 0, 1), [disc(-.42, .02, .28, 10, .72)], "ice", .036)
-    pts = [(-.7, -.42), (-.3, -.36), (.0, -.28), (.1, -.05), (.0, .15), (.35, .2), (.6, .05)]
+    art(r, f, (0, 0, 1), [[(-.8, -.5), (.8, -.5), (.84, .12), (.4, .2), (-.3, .16), (-.82, .21)]], "pine_l", .024)
+    art(r, f, (0, 0, 1), [disc(-.42, -.06, .27, 10, .66)], "ice", .036)
+    pts = [(-.7, -.42), (-.3, -.36), (.0, -.28), (.1, -.05), (.05, .08), (.35, .1), (.6, -.02)]
     art(r, f, (0, 0, 1), [bar(*a, *e, .035, .012) for a, e in zip(pts, pts[1:])], "cream", .048)
-    art(r, f, (0, 0, 1), [star(.62, .05, .1), fir(.02, -.34, .12), disc(-.7, -.42, .05, 7), fir(.3, -.2, .1), fir(.5, -.3, .13), fir(.68, -.22, .1), fir(-.02, .22, .1)], "red_l pine_d", .06, tones=[0, 1, 0, 1, 1, 1, 1])
-    text(r, "BLACKPINE", (0, 1.77, .05), (0, 0, 1), .1, "red_d", .26, .072)
+    art(r, f, (0, 0, 1), [star(.62, -.02, .1), fir(.02, -.34, .12), disc(-.7, -.42, .05, 7), fir(.3, -.2, .1), fir(.5, -.3, .13), fir(.68, -.22, .1), fir(-.08, .02, .1)], "red_l pine_d", .06, tones=[0, 1, 0, 1, 1, 1, 1])
+    text(r, "BLACKPINE", (0, 1.73, .05), (0, 0, 1), .085, "red_d", .26, .072)
     # back: notes, photographs, one lantern still burns below them
     k = (0, 1.4, -.05)
     g = random.Random(3)
@@ -1892,13 +1892,13 @@ def bridge(r):
             s(r, (X + q * .036, .92, z), (X + q * .036, .2, z + 1.8), .06, "log_l")
         snow(r, (X, 1.0, -.1), .12, 5.0, .1, 7 + q, 16, sink=.02)
         z = -2.7 if q < 0 else 2.7
-        lantern(r, lamp, (X, 1.345, z), .85, hang=False)
+        lantern(r, lamp, (X, 1.335, z), 1.1, hang=False)
         for z, d, sd in ((-1.8, 1.3, 1), (.9, 1.7, 2)):
             snow(r, (q * 1.5, 0, z), .22, d, .2, sd + q, 8, sink=0)
         col(r, "Rail", (.3, 1.1, 5.9), (X, .55, 0))
     for x, z, w, d, sd in ((-.75, -1.6, .8, 1.2, 1), (.85, .5, .6, 1.5, 2), (-.95, 2.1, .5, .9, 3)):
         snow(fl, (x, .02, z), w, d, .05, sd, 8, jit=.12, sink=.02)
-    NOTES["Forest_Bridge"] = "Deck 2.5 m wide, walk along z. Floor without collision. Light_Bridge = lanterns at (-1.4, 1.5, -2.7) and (1.4, 1.5, 2.7)."
+    NOTES["Forest_Bridge"] = "Deck 2.5 m wide, walk along z. Floor without collision. Light_Bridge = lanterns at (-1.4, 1.53, -2.7) and (1.4, 1.53, 2.7)."
 
 
 @prop("Forest_SledGate", (5.3, 3.85, 1.0), 1900)
