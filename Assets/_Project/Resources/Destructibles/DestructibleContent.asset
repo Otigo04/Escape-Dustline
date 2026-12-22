@@ -92,3 +92,15 @@ MonoBehaviour:
       count: 8
     - piece: Sandbags_Wall
       count: 8
+  - mapId: depot
+    counts:
+    - piece: Barrel_Explosive
+      count: 18
+    - piece: GasCanister
+      count: 10
+    - piece: Crate_Breakable
+      count: 20
+    - piece: Fence_Planks
+      count: 4
+    - piece: Sandbags_Wall
+      count: 8

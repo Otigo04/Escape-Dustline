@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da5b11ba58b114ccb9f924a2f0fc893d, type: 3}
+  m_Name: DepotContent
+  m_EditorClassIdentifier: Dustline::Dustline.Raid.DepotContent
+  prefabs:
+  - {fileID: 6190951266587920739, guid: 22412bbf790914d07bf291f1579bed56, type: 3}
+  - {fileID: 3255246141093986515, guid: edada3309b85049f4bbb4a70525e1df4, type: 3}
+  - {fileID: 2080592207928681242, guid: 5a05f70a2db534568ab23c1f5c92b6b5, type: 3}
+  - {fileID: 6693291998073939141, guid: 8a65493bcbb7444f88ed6aabb0cd518c, type: 3}
+  - {fileID: 6697138137098060005, guid: 1b7e89617c6b34310b640af8b443f726, type: 3}
+  - {fileID: 3854144236610405543, guid: 5f2b1112acc734a84a18e99da86695a6, type: 3}
+  - {fileID: 1209720506362356741, guid: e0e0f1d14ec04440b9412ea02dffbf09, type: 3}
+  - {fileID: 2356647788248015198, guid: 88283f83daded4f7aaaa31946187eb5a, type: 3}
+  - {fileID: 5759501859061127078, guid: 0cc7fc23836aa4cf184c13702177c982, type: 3}
+  - {fileID: 3814910754154724449, guid: a2776b56ee2f649ce915afa2bbf30989, type: 3}
+  - {fileID: 916881523355493666, guid: 0cb09cff17e084cd0b255043e5ce7b97, type: 3}
+  - {fileID: 6485912813521851392, guid: c1ef77e6c0a48438db486f84daa26a47, type: 3}
+  - {fileID: 7224798882063356185, guid: cc21040ad2e7a4215acbc630691c5d32, type: 3}
+  - {fileID: 4557202126800961488, guid: 952a384ff4e6947558d0215f658ce2e4, type: 3}
+  - {fileID: 2089760657383183214, guid: 37eee7675b4c84aaeab94bf0029a31c8, type: 3}
+  - {fileID: 3973837083974025216, guid: 2de6a2616f76d4adf9e71fcb3b731763, type: 3}
+  - {fileID: 1596466467739814404, guid: 5650d02ea3f4e4f838a8b6f2e7246b9d, type: 3}
+  - {fileID: 2303272565596864309, guid: a6f48cf127d8d43f5a434cc2c3179cdf, type: 3}
