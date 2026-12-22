@@ -4,7 +4,7 @@
 
 export  Assets/_Project/Art/Models/BossClips.fbx (then in Unity: Dustline > Build Boss Clips)
 check   lowest points of body and gear, how high the gun points (bullets start at the muzzle), how far the body leaves its place
-sheets  one row per move, eight pictures from the camera of the game, with the gear of the boss: docs/devlog/industrial/boss-anim
+sheets  one row per move, eight pictures from the camera of the game, with the gear of the boss: docs/devlog/industrial/boss-anim (out=folder: elsewhere)
 """
 import math
 import os
@@ -39,7 +39,11 @@ BOSSES = {
                    gear=[("Acc_InsulatorHelm", "Head", (0, 0, 0.18)), ("Acc_CoilPack", "Chest", (0, 0.4, -0.298))], left=None, scale=1.3),
     "Compactor": dict(wear=("Hair_Mohawk", "Extra_Tape", "Extra_Beard"), top="#9A3B32", pants="#26282C", skin="#8A5A3C", hair="#A03A20", gun="scrap_launcher",
                       gear=[("Acc_TirePlates", "Chest", (0, 0, -0.048))], left="Acc_CarDoor", scale=1.5),
+    # as in HarvestEnemyBuilder: an own body (make_reaper.py), only the boots are the ordinary ones
+    "Reaper": dict(wear=(), only=("Boot", "Toecap"), body="Reaper_Body", eyes=True, top="#26282C", pants="#3B342C", skin="#CDBF9C", hair="#26282C",
+                   gun="Acc_ReaperScythe", gear=[("Acc_ReaperHat", "Head", None)], left="Acc_ReaperSickle", scale=1.42),
 }
+HARVEST = os.path.join("Harvest", "Enemies")
 HEAD0 = {b.name: b.head_local.copy() for b in arm.data.bones}
 
 
@@ -78,6 +82,9 @@ def imported(path):
     bpy.context.view_layer.update()
     out = [(o.data, o.matrix_world.copy()) for o in new if o.type == 'MESH']
     tip = next((o.matrix_world.translation.copy() for o in new if o.name.startswith("MuzzlePoint")), None)
+    # where the model has its bones (make_reaper.py), and its "Attach" point
+    imported.bones = [o.parent.name[6:].split(".")[0] if o.parent and o.parent.name.startswith("Pivot_") else None for o in new if o.type == 'MESH']
+    imported.attach = next((o.matrix_world.translation.copy() for o in new if o.name.startswith("Attach")), None)
     for o in new:
         bpy.data.objects.remove(o)
     return out, tip
@@ -88,15 +95,35 @@ def outfit(boss):
     b, out = BOSSES[boss], []
     tint = {"Mat_" + k: lp.mat("Mat_" + boss + k, b[c], 0.9) for k, c in (("Top", "top"), ("Pants", "pants"), ("Skin", "skin"), ("Hair", "hair"))}
     for name, g, bone, data, m in PARTS:
-        if g is None or g in b["wear"]:
+        if (g is None and name.startswith(b.get("only", ""))) or g in b["wear"]:
             out.append(("body", bone, data, m, tint))
     held = Matrix.Rotation(math.radians(90), 4, 'X')
-    meshes, tip = imported(os.path.join(MODELS, "Items", b["gun"] + ".fbx"))
+    enemies = os.path.join(MODELS, HARVEST if "body" in b else os.path.join("Industrial", "Enemies"))
+    meshes, tip = imported(os.path.join(enemies if "body" in b else os.path.join(MODELS, "Items"), b["gun"] + ".fbx"))
     out += [("gun", "HandR", d, HOLD @ held @ m, {}) for d, m in meshes]
     muzzle = HOLD @ held @ tip
-    enemies = os.path.join(MODELS, "Industrial", "Enemies")
     for model, bone, at in b["gear"]:
-        out += [("worn", bone, d, Matrix.Translation(HEAD0[bone] + Vector(at)) @ m, {}) for d, m in imported(os.path.join(enemies, model + ".fbx"))[0]]
+        found = imported(os.path.join(enemies, model + ".fbx"))[0]
+        out += [("worn", bone, d, Matrix.Translation(HEAD0[bone] + (Vector(at) if at else -imported.attach)) @ m, {}) for d, m in found]
+    if "body" in b:
+        found = imported(os.path.join(enemies, b["body"] + ".fbx"))[0]
+        out += [("body", bone, d, m, {}) for (d, m), bone in zip(found, imported.bones)]
+        found = imported(os.path.join(enemies, b["left"] + ".fbx"))[0]
+        # ReaperOutfit.Belt: two sickles crossed on his back, tucked into the rope; the grip and where blade and edge point
+        for side, depth in ((-1, 0.172), (1, 0.190)):
+            z, y = Vector((-0.64 * side, 0, 0.77)), Vector((0.77 * side, 0, 0.64))
+            turn = Matrix(((-z).cross(y), -z, y)).transposed().to_4x4()
+            out += [("belt" + str(side), "Chest", d, Matrix.Translation((0.03 * side, depth, 0.655)) @ turn @ m, {}) for d, m in found]
+    if b.get("eyes"):
+        glow = lp.mat("Glow_Eye", "#FFC24A", 0.4)
+        bsdf = next(n for n in glow.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        bsdf.inputs['Emission Color'].default_value = lp.hex_color("#FFC24A")
+        bsdf.inputs['Emission Strength'].default_value = 1.6
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.5)
+        ball = bpy.context.active_object
+        ball.data.materials.append(glow)
+        out += [("body", "Head", ball.data, Matrix.Translation((0.056 * side, -0.148, 1.10)) @ Matrix.Diagonal((0.046, 0.030, 0.030, 1)), {}) for side in (-1, 1)]
+        bpy.data.objects.remove(ball)
     if b["left"]:
         palm = HEAD0["HandL"] + ca.PALM["L"]
         # the door hangs upright by its handle (BossAnimator.DoorGrip), the hammer points along the hand like a gun
@@ -171,6 +198,9 @@ def snapshot(boss, name, t, at, yaw):
     place = Matrix.Translation(Vector(at)) @ Matrix.Rotation(yaw, 4, 'Z')
     made = []
     for kind, bone, data, m, tint in OUTFITS[boss][0]:
+        # the sickle is in the hand or on the belt
+        if boss == "Reaper" and kind in ("left", "belt1") and ba.sickle_at(name, t) != ("hand" if kind == "left" else "belt"):
+            continue
         q, p = rig.fk(bone)
         o = bpy.data.objects.new("copy", data)
         bpy.context.collection.objects.link(o)
