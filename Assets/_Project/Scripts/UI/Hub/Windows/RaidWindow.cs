@@ -207,7 +207,6 @@ namespace Dustline.UI
             var facts = UiKit.Div("rs-facts");
             facts.Add(Fact("Enemies", place.Enemies));
             facts.Add(Fact("Boss", place.Boss));
-            facts.Add(Fact("Loot", place.Loot));
             scroll.Add(facts);
             if (status.Open)
                 scroll.Add(Loadout());

@@ -1129,12 +1129,6 @@
 .result-xp-gain.level-up { color: rgb(255, 214, 90); }
 .result-middle { align-items: center; }
 
-/* --- An epic find in a container (LootMoment) --- */
-.loot-moment { position: absolute; left: -40px; right: -40px; top: -30px; bottom: -30px; align-items: center; justify-content: center; overflow: hidden; }
-.loot-moment-card { align-items: center; }
-.loot-moment-rarity { font-size: 84px; -unity-font-style: bold; text-shadow: 4px 5px 0 rgba(0, 0, 0, 0.8); }
-.loot-moment-icon { width: 300px; height: 300px; -unity-background-scale-mode: scale-to-fit; }
-.loot-moment-name { font-size: 48px; -unity-font-style: bold; color: rgb(255, 255, 255); text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.8); }
 /* the red dot sits on the corner of a tab, outside its text */
 .tab-dot { right: -10px; top: -10px; }
 .tabs { padding-top: 10px; padding-right: 10px; margin-bottom: 2px; }

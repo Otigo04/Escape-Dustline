@@ -40,7 +40,6 @@ namespace Dustline.UI
         float elapsed, duration, nextRustle;
 
         InventoryWindow window;
-        LootMoment moment;
         LootContainer windowContainer;
 
         public void Init(RaidInventoryScreen owner, RaidManager raid)
@@ -96,9 +95,6 @@ namespace Dustline.UI
             searchBox.Add(track);
             searchBox.style.display = DisplayStyle.None;
             safe.Add(searchBox);
-
-            moment = new LootMoment();
-            safe.Add(moment);
         }
 
         void Update()
@@ -110,7 +106,6 @@ namespace Dustline.UI
             if (over)
             {
                 CancelSearch();
-                moment.Stop();
                 prompt.RemoveFromClassList("visible");
                 return;
             }
@@ -299,7 +294,6 @@ namespace Dustline.UI
 
                 windowContainer = null;
                 window = null;
-                moment.Stop();
                 return;
             }
 
@@ -318,8 +312,6 @@ namespace Dustline.UI
             Codex.CodexTracker.Found(entry.Item);
             skills.AddSearchingXp(PlayerSkills.XpForFind(rarity));
             CombatFx.LootRevealed(windowContainer.transform.position + Vector3.up * 0.6f, RarityColors.Get(rarity), (int)rarity);
-            if (LootMoment.Worth(rarity))
-                moment.Show(entry.Item);
         }
 
         void OnNewEntry(string name) => screen.Toast($"New in the codex: {name}");

@@ -86,13 +86,5 @@ namespace Dustline.Tests
             Assert.LessOrEqual(show.Query(className: "result-item").ToList().Count, 18);
             Assert.AreEqual(1, show.Query(className: "result-record").Where(e => !e.ClassListContains("pop")).ToList().Count);
         }
-
-        [Test]
-        public void LootMoment_OnlyForEpicAndBetter_LongerForRarer()
-        {
-            Assert.IsFalse(LootMoment.Worth(Rarity.Rare));
-            Assert.IsTrue(LootMoment.Worth(Rarity.Epic));
-            Assert.Greater(LootMoment.Seconds(Rarity.Unique), LootMoment.Seconds(Rarity.Epic));
-        }
     }
 }

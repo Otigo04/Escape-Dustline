@@ -9,6 +9,9 @@ namespace Dustline.Combat
     // the Shock Grenade stuns. Grenade asks Explode first; false means an ordinary blast.
     public static class SpecialGrenades
     {
+        // how many cells far a crop fire of the Fire Bottle runs at most (Wheat.Ignite)
+        const int CropHeat = 40;
+
         public static bool Explode(GrenadeDefinition definition, Vector3 at, Team team, Faction faction, GameObject source, System.Action<Health> hit)
         {
             if (definition == null || !definition.IsSpecial)
@@ -39,6 +42,9 @@ namespace Dustline.Combat
             {
                 CombatFx.FireBurst(ground, definition.Radius);
                 BurnPatch.Create(ground, definition.Radius, definition.BurnDamage, definition.BurnSeconds, source);
+                // standing crop catches fire, on Harvest Fields only; how much may burn in a raid is up to the field
+                if (ground.y < 1f)
+                    Raid.Wheat.Ignite(ground, definition.Radius, CropHeat);
             }
 
             return true;
