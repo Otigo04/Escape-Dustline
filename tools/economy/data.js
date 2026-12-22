@@ -123,6 +123,7 @@ const ECON = {
     { id: "foreman_key", name: "Foreman's Master Key", cat: "Barter", r: 5, tags: ["Trophy"], size: "1x1", stack: 1, sell: 1800, buy: 0, status: "neu", boss: "The Foreman (Industrial Zone)", d: "Opens the smelter vault. And a lot of questions." },
     { id: "dynamo_core", name: "Dynamo's Core", cat: "Barter", r: 5, tags: ["Trophy"], size: "1x1", stack: 1, sell: 1400, buy: 0, status: "neu", boss: "The Dynamo (Industrial Zone)", d: "Still spinning. The whole plant went quiet without it." },
     { id: "compactor_plate", name: "Compactor's Plate", cat: "Barter", r: 5, tags: ["Trophy"], size: "2x2", stack: 1, sell: 1500, buy: 0, status: "neu", boss: "The Compactor (Industrial Zone)", d: "A car door, pressed flat, with a dent for every scavenger." },
+    { id: "reaper_sickle", name: "Reaper's Sickle", cat: "Barter", r: 5, tags: ["Trophy"], size: "1x2", stack: 1, sell: 1500, buy: 0, status: "neu", boss: "The Reaper (Harvest Fields)", d: "Never blunt. He had all the time in the world for it." },
 
     // ---- NEW: components (Stufe 2, nur aus der Werkbank) ----
     { id: "metal_plate", name: "Metal Plate", cat: "Component", r: 1, tags: ["Tools"], size: "1x1", stack: 10, sell: 20, buy: 0, status: "neu", d: "Flattened, cut and drilled. Ready for armor." },

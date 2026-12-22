@@ -22,7 +22,7 @@ namespace Dustline.EditorTools
         const string Folder = "Assets/_Project/Resources/" + MinimapData.Folder;
         const int Resolution = 1024;
         const float Margin = 4f;
-        static readonly string[] Scenes = { SceneNames.Raid, SceneNames.RaidSuburbs, SceneNames.RaidIndustrial, SceneNames.RaidTutorial };
+        static readonly string[] Scenes = { SceneNames.Raid, SceneNames.RaidSuburbs, SceneNames.RaidHarvest, SceneNames.RaidIndustrial, SceneNames.RaidTutorial };
 
         [MenuItem("Dustline/Bake Minimaps")]
         public static void BakeAll()
@@ -194,6 +194,8 @@ namespace Dustline.EditorTools
 
             if (sceneName == SceneNames.RaidIndustrial)
                 return new Bounds(Vector3.zero, new Vector3(IndustrialLayout.Half * 2f, 1f, IndustrialLayout.Half * 2f));
+            if (sceneName == SceneNames.RaidHarvest)
+                return new Bounds(Vector3.zero, new Vector3(HarvestLayout.Half * 2f, 1f, HarvestLayout.Half * 2f));
 
             bool any = false;
             var bounds = new Bounds();

@@ -212,10 +212,10 @@
     },
     {
       "id": "Q-WD-06-02", "giver": "weapon_dealer", "chapter": 6, "rank": 2, "level": 8, "name": "Quiet Beer", "type": "KILL", "maps": [ "suburbs" ], "after": [ "Q-WD-06-01" ],
-      "offer": "My crossbow. No bang, no smoke, no neighbors at the door. Go into the suburbs at night and pour a few quiet ones.",
+      "offer": "My crossbow. No bang, no smoke, no neighbors at the door. Go into the suburbs or the fields at night and pour a few quiet ones.",
       "turnin": "Did you hear it? No? Exactly. Now for something you do hear. My grandfather carried one like this.",
       "objectives": [
-        { "kind": "KILL", "count": 6, "maps": [ "suburbs" ], "cond": [ "night", "weapon:scrap_crossbow" ] }
+        { "kind": "KILL", "count": 6, "maps": [ "suburbs", "fields" ], "cond": [ "night", "weapon:scrap_crossbow" ] }
       ],
       "reward": { "coins": 240, "xp_tier": "L", "items": [ { "item": "lever_rifle", "count": 1 } ] }
     },
@@ -224,7 +224,7 @@
       "offer": "A lever rifle wants rhythm. Shoot, pull, breathe. Shoot, pull, breathe. Keep your distance, twelve meters at least, or you have no time to breathe.",
       "turnin": "You have the rhythm. My grandfather needed a year for that. He also drank more.",
       "objectives": [
-        { "kind": "KILL", "count": 12, "maps": [ "suburbs", "industrial" ], "cond": [ "weapon:lever_rifle", "dist:12" ] }
+        { "kind": "KILL", "count": 12, "maps": [ "suburbs", "fields", "industrial" ], "cond": [ "weapon:lever_rifle", "dist:12" ] }
       ],
       "reward": { "coins": 420, "xp_tier": "L", "items": [ { "item": "ammo_rifle_hp", "count": 40 } ] }
     },
@@ -235,7 +235,7 @@
       "objectives": [
         { "kind": "HANDIN", "item": "gun_parts", "count": 2 },
         { "kind": "HANDIN", "item": "gunpowder", "count": 2 },
-        { "kind": "KILL", "count": 10, "maps": [ "suburbs", "industrial" ], "cond": [ "night", "weapon:machine_pistol" ] }
+        { "kind": "KILL", "count": 10, "maps": [ "suburbs", "fields", "industrial" ], "cond": [ "night", "weapon:machine_pistol" ] }
       ],
       "reward": { "coins": 480, "xp_tier": "L", "items": [ { "item": "burst_carbine", "count": 1 } ] }
     },

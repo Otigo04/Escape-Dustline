@@ -22,7 +22,7 @@ namespace Dustline.Quests
             {
                 case QuestKinds.Kill: return $"Defeat {Target(o.target, n)}{at}{on}{cond}";
                 case QuestKinds.Boss: return $"Defeat {Boss(o.target)}{cond}";
-                case QuestKinds.Extract: return (n == 1 ? $"Extract{on}" : $"Extract {n} times{on}") + cond;
+                case QuestKinds.Extract: return (n == 1 ? $"Extract{on}" : $"Extract {n} times{on}") + at + cond;
                 case QuestKinds.Search: return $"Search {Container(o.container, n)}{at}{on}{cond}";
                 case QuestKinds.Fetch: return $"Find {item}{FetchAt(pack, o)} and extract{on}";
                 case QuestKinds.HandIn: return $"Hand in {item}";
@@ -70,6 +70,7 @@ namespace Dustline.Quests
                 case "the_foreman": return "The Foreman";
                 case "the_dynamo": return "The Dynamo";
                 case "the_compactor": return "The Compactor";
+                case "the_reaper": return "The Reaper";
                 default: return "a boss";
             }
         }
@@ -121,6 +122,7 @@ namespace Dustline.Quests
                 case "valeria": return "Valeria";
                 case "suburbs": return "the Suburbs";
                 case "industrial": return "the Industrial Zone";
+                case "fields": return "the Harvest Fields";
                 default: return System.Array.Find(Raid.RaidMaps.All, m => m.Id == id)?.Name ?? id;
             }
         }
@@ -137,6 +139,9 @@ namespace Dustline.Quests
                 else if (c == "day") parts.Add("by day");
                 else if (c == "pistol") parts.Add("with a pistol");
                 else if (c == "rifle") parts.Add("with a rifle");
+                else if (c == QuestKinds.InWheat) parts.Add("hidden in the crop");
+                else if (c == QuestKinds.Storm) parts.Add("during the dust storm");
+                else if (c == QuestKinds.RingStands) parts.Add("before his wheat ring is gone");
                 else if (c == "energy") parts.Add("with an energy weapon");
                 else if (c.StartsWith("weapon:", StringComparison.Ordinal)) parts.Add("with the " + Name(c.Substring(7), itemName));
                 else if (c.StartsWith(QuestKinds.Buff, StringComparison.Ordinal)) parts.Add("on " + Name(QuestKinds.ConditionItem(c), itemName));

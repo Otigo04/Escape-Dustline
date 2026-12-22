@@ -266,6 +266,16 @@ namespace Dustline.EditorTools
                 content.maps = maps.ToArray();
             }
 
+            // so did Harvest Fields: fences and crates for the farms, few barrels (the wheat burns well enough)
+            if (content.For("fields") == null)
+            {
+                var maps = new List<DestructibleContent.MapScatter>(content.maps)
+                {
+                    Map("fields", (Barrel, 12), (Canister, 8), (Crate, 16), (Fence, 8), (Sandbags, 8))
+                };
+                content.maps = maps.ToArray();
+            }
+
             EditorUtility.SetDirty(content);
         }
 

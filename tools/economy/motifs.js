@@ -224,4 +224,7 @@ module.exports = {
   q_medical_reserve: "Weißer Metallkoffer mit rotem Kreuz und Vorhängeschloss, flach und kantig, leicht goldener Rand.",
   q_foreman_dispatch: "Zusammengerolltes Befehlsblatt mit Schnur und einem runden Stempel in Form eines Nietenkopfes, rostrot.",
   q_stolen_list: "Dickes schwarzes Hauptbuch mit Metallecken, daneben ein loser Zettel mit Häkchen-Spalten, Siegelwachs in Rot.",
+  q_harvest_log: "Fleckiges Hofbuch mit Lederriemen, eine Weizenähre als Lesezeichen.",
+  q_whetstone: "Grauer Wetzstein, in der Mitte hohl geschliffen, in einer Lederhülle.",
+  q_combine_box: "Himmelblauer rostiger Steuerkasten mit Schaltern und losen Kabeln.",
 };

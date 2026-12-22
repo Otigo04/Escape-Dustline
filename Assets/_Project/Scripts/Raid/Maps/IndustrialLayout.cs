@@ -19,6 +19,11 @@ namespace Dustline.Raid
         public const float Half = 110f, Inner = 108.5f, StoreyHeight = 4f;
 
         public static readonly Vector3 PlayerStart = new Vector3(-100f, 0f, -100f);
+        // one of these is rolled per raid (RaidSpawns), the first is PlayerStart
+        public static readonly Vector2[] PlayerStarts =
+        {
+            new Vector2(-100f, -100f), new Vector2(105f, 13f), new Vector2(-105f, 105f), new Vector2(7f, 53f), new Vector2(81f, -83f), new Vector2(-59f, -15f)
+        };
 
         // A door or gate in an outer wall on the ground floor: At is its middle on the axis of that wall.
         public readonly struct Opening

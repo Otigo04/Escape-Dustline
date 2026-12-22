@@ -30,6 +30,8 @@ namespace Dustline.Quests
         public static List<string> LastLines { get; private set; } = new List<string>();
         // A line for the HUD when an objective moves during the raid.
         public static event Action<string> Note;
+        // Does the dust storm run right now? Set by the HarvestDirector (condition "storm").
+        public static Func<bool> StormNow;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -37,6 +39,7 @@ namespace Dustline.Quests
             Current = null;
             LastLines = new List<string>();
             Note = null;
+            StormNow = null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -72,6 +75,8 @@ namespace Dustline.Quests
         readonly Dictionary<string, int> spoilSeconds = new Dictionary<string, int>();
         PlayerHealer healer;
         float nextScan;
+        // how much wheat stood around the Reaper's floor at the start (0 = not known yet)
+        float ringAtStart;
 
         // A place to reach (VISIT) or to put an item down (PLACE).
         sealed class Zone
@@ -170,6 +175,19 @@ namespace Dustline.Quests
 
         float Now => Time.time - startTime;
 
+        // ----- Harvest Fields -----
+
+        const float RingRadius = 24f;
+
+        bool OnFields => mapId == HarvestLayout.MapId;
+
+        bool StormRuns => OnFields && StormNow != null && StormNow();
+
+        bool InWheat => OnFields && manager.Player != null && Wheat.IsTall(manager.Player.transform.position);
+
+        // At least a third of the wheat around the threshing floor is left (true if it was never seen standing).
+        bool RingStands => OnFields && (ringAtStart <= 0f || Wheat.Cover(HarvestLayout.BossHome, RingRadius) >= ringAtStart / 3f);
+
         // ----- set up -----
 
         void PlaceWork()
@@ -255,7 +273,7 @@ namespace Dustline.Quests
                     Vector3 p = container.transform.position;
                     report.Opened.Add(new OpenRecord
                     {
-                        Kind = container.Definition != null ? container.Definition.Id : "", Body = container.IsCorpse, Worn = WornNow(), X = p.x, Z = p.z, Time = Now
+                        Kind = container.Definition != null ? container.Definition.Id : "", Body = container.IsCorpse, Worn = WornNow(), Storm = StormRuns, X = p.x, Z = p.z, Time = Now
                     });
                 }
 
@@ -263,6 +281,8 @@ namespace Dustline.Quests
             {
                 nextScan = Time.time + 0.5f;
                 NoteSpoilers();
+                if (OnFields && ringAtStart <= 0f)
+                    ringAtStart = Wheat.Cover(HarvestLayout.BossHome, RingRadius);
             }
 
             UpdateZones();
@@ -302,7 +322,7 @@ namespace Dustline.Quests
                 zone.Marker?.ShowArea(center, Mathf.Min(radius, 6f));
 
                 bool inside = zone.Place.Contains(player.x, player.z) && zone.Place.OnFloor(Storeys.Feet(manager.Player.transform));
-                if (inside && zone.Data.cond.Count > 0 && !DressedFor(zone.Data))
+                if (inside && zone.Data.cond.Count > 0 && !ReadyFor(zone.Data))
                     inside = false;
                 ItemDefinition item = null;
                 if (zone.Data.kind == QuestKinds.Place)
@@ -329,7 +349,7 @@ namespace Dustline.Quests
                 }
                 else
                 {
-                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), Time = Now });
+                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, Time = Now });
                     if (!zone.Quest.secret)
                         Tell($"{zone.Quest.name}: {zone.Place.name} done, now extract");
                 }
@@ -419,9 +439,11 @@ namespace Dustline.Quests
             return ids.ToArray();
         }
 
-        // a zone that asks for gear waits until the player wears it
-        bool DressedFor(QuestObjective o)
+        // a zone that asks for gear, tall crop or the dust storm waits until it is so
+        bool ReadyFor(QuestObjective o)
         {
+            if ((o.cond.Contains(QuestKinds.InWheat) && !InWheat) || (o.cond.Contains(QuestKinds.Storm) && !StormRuns))
+                return false;
             foreach (string c in o.cond)
                 if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal))
                 {
@@ -456,6 +478,9 @@ namespace Dustline.Quests
                 Distance = Vector2.Distance(new Vector2(at.x, at.z), new Vector2(player.x, player.z)),
                 Worn = WornNow(),
                 Buffs = BuffsNow(),
+                InWheat = InWheat,
+                Storm = StormRuns,
+                RingStands = rank == EnemyRank.Boss && RingStands,
                 X = at.x,
                 Z = at.z,
                 Time = Now
@@ -483,6 +508,16 @@ namespace Dustline.Quests
             }
         }
 
+        // where the player stands: at the end of the raid that is the exit
+        void NoteEnd(RaidReport r)
+        {
+            if (manager == null || manager.Player == null)
+                return;
+            Vector3 at = manager.Player.transform.position;
+            r.EndX = at.x;
+            r.EndZ = at.z;
+        }
+
         static void Tell(string line) => Note?.Invoke(line);
 
         // The raid so far as if the player extracted now with what is in the backpack (the HUD tracker previews it).
@@ -492,6 +527,7 @@ namespace Dustline.Quests
             live.Extracted = true;
             live.Seconds = Now;
             live.Worn = WornNow();
+            NoteEnd(live);
             if (manager != null && manager.PlayerInventory != null)
                 foreach (GridInventory.Entry e in manager.PlayerInventory.Inventory.Entries)
                     if (e.Item != null && e.Item.Category == ItemCategory.Quest)
@@ -509,6 +545,7 @@ namespace Dustline.Quests
             report.Extracted = result.Outcome == RaidState.Extracted;
             report.Seconds = Now;
             report.Worn = WornNow();
+            NoteEnd(report);
             GameState state = GameSession.Current;
 
             var lines = new List<string>();

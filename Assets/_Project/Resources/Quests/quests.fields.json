@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "id": "quests.fields",
+  "quests": [
+    {
+      "id": "Q-MAIN-7-01", "giver": "mara", "act": 7, "level": 7, "name": "Sit Still", "type": "MULTI", "maps": [ "fields" ], "after": [ "Q-MAIN-1-02" ],
+      "offer": "South of the road there is wheat. Nobody planted it this year. Nobody planted it last year. Go in, sit down where it is deep, and be quiet for a moment. Then walk home by the road, like a normal person. I want to know what you hear.",
+      "turnin": "An engine, far away. And then a sound like a blade on a stone. ... No, no. Drink your tea first. We talk about it when the sun is up.",
+      "objectives": [
+        { "kind": "VISIT", "place": "h_deep_wheat", "hold": 15, "cond": [ "in_wheat" ] },
+        { "kind": "EXTRACT", "maps": [ "fields" ], "place": "h_exit_road" }
+      ],
+      "reward": { "coins": 160, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-MAIN-7-02", "giver": "mara", "act": 7, "level": 8, "name": "Twelve Names", "type": "FETCH", "maps": [ "fields" ], "after": [ "Q-MAIN-7-01" ],
+      "offer": "Every summer twelve people brought that harvest in. I baked for them. Their foreman was called Lindner, a thin man, always polite, always the last one to eat. He wrote everything down. His book must still be in the red barn.",
+      "turnin": "Twelve names. Eleven are crossed out, very neatly, with a ruler. And under the last day he wrote: 'Not finished.' ... He never left a job half done, runner. Never.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_harvest_log", "maps": [ "fields" ], "places": [ "h_barn" ] }
+      ],
+      "reward": { "coins": 220, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-MAIN-7-03", "giver": "mara", "act": 7, "level": 10, "name": "The Polite Man", "type": "FETCH", "maps": [ "fields" ], "after": [ "Q-MAIN-7-02" ],
+      "offer": "I know now what happened on that last day. The raiders came down the road. Lindner told his people: 'Lie down in the wheat, nobody finds you there.' And nobody did. But the machines were still running. ... He slept in the grain Cathedral afterwards. Look what he left there.",
+      "turnin": "His whetstone. It is worn thin as a coin. You do not do that in one summer. He has sharpened that blade every day since then. So he is still out there. And he is still working.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_whetstone", "maps": [ "fields" ], "places": [ "h_cathedral" ] }
+      ],
+      "reward": { "coins": 350, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-7-04", "giver": "mara", "act": 7, "level": 11, "name": "The Reaper", "type": "BOSS", "maps": [ "fields" ], "after": [ "Q-MAIN-7-03" ],
+      "offer": "The raiders call him the Reaper. They leave him bread, so that he lets them pass. He hides where he told the others to hide. When the wheat moves and there is no wind, do not run in a straight line. End it, runner. Gently, if you can. Quickly, if you cannot.",
+      "turnin": "Thank you. I will set twelve plates tonight. ... Hm? Who says that? This morning? Mowing? (long silence) Then I leave the twelfth plate where it is.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_reaper" }
+      ],
+      "reward": { "coins": 700, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-MAIN-7-05", "giver": "mara", "act": 7, "level": 19, "name": "Give It Back", "type": "MULTI", "maps": [ "fields" ], "after": [ "Q-MAIN-7-04" ],
+      "offer": "You brought him down, and he got up. As long as the field stands, he stands. I took something that belongs to him, and I sleep badly. Put the whetstone back on his threshing floor. And then face him once more, at night, when he works alone.",
+      "turnin": "He looked at the stone? And then he waited until you were ready? ... That is him. That is Lindner. Somewhere under that sack he still holds the door open for people.",
+      "issue": [ { "item": "q_whetstone", "count": 1 } ],
+      "objectives": [
+        { "kind": "PLACE", "item": "q_whetstone", "place": "h_threshing_floor", "hold": 5 },
+        { "kind": "BOSS", "target": "the_reaper", "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-MAIN-7-06", "giver": "mara", "act": 7, "level": 24, "name": "The Last Row", "type": "MULTI", "final": true, "maps": [ "fields" ], "after": [ "Q-MAIN-7-05" ],
+      "offer": "In the old days the last row was cut by hand, all of them together. Then the summer was over. So let us finish his summer. Clear the raiders out of that field, the big ones too, from inside the wheat. And when the dust comes, stand on his floor. Somebody should stand there with him.",
+      "turnin": "I wrote it in his book. Under 'Not finished.' One word: 'Done.' ... The wheat was very quiet last night, they say. Here, the bread is still warm. The first slice is for you.",
+      "objectives": [
+        { "kind": "RAIDS", "count": 5, "maps": [ "fields" ], "min_kills": 8 },
+        { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "fields" ], "cond": [ "in_wheat" ] },
+        { "kind": "VISIT", "place": "h_threshing_floor", "hold": 15, "cond": [ "storm" ] }
+      ],
+      "reward": { "coins": 3000, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "ridge_dmr", "count": 1 } ], "title": "Harvest Master" }
+    },
+
+    {
+      "id": "Q-QM-07-01", "giver": "quartermaster", "chapter": 7, "rank": 3, "level": 7, "name": "Daily Bread", "type": "MULTI", "maps": [ "fields" ],
+      "offer": "I can sew a wound. I cannot sew an empty stomach. There is a farmhouse in the Harvest Fields. Look into the kitchen, and open whatever has a lid. And wash your hands before you touch the flour.",
+      "turnin": "Flour, a little salt, and one very angry hen. I did not ask for the hen. ... She stays. Nobody eats her. That is a medical decision.",
+      "objectives": [
+        { "kind": "VISIT", "place": "h_farmhouse", "hold": 10 },
+        { "kind": "SEARCH", "count": 6, "maps": [ "fields" ] }
+      ],
+      "reward": { "coins": 170, "xp_tier": "L", "items": [ { "item": "healing_salve", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-07-02", "giver": "quartermaster", "chapter": 7, "rank": 3, "level": 9, "name": "Dust Lung", "type": "MULTI", "maps": [ "fields" ], "after": [ "Q-QM-07-01" ],
+      "offer": "Three runners came back from the fields and cough brown. It is the storm. I need to know how thick it is. Stand at the windmill while it blows and count the turns of the wheel. And bring me cloth and hose. I am sewing masks.",
+      "turnin": "You counted to nine, and then you could not see the wheel. (writes it down) That is not only earth. There is ash in it, and something sweet. Somebody out there burns more than wheat. Mask on, runner. Always.",
+      "objectives": [
+        { "kind": "VISIT", "place": "h_windmill", "hold": 10, "cond": [ "storm" ] },
+        { "kind": "HANDIN", "item": "fabric_roll", "count": 2 },
+        { "kind": "HANDIN", "item": "rubber_hose", "count": 2 }
+      ],
+      "reward": { "coins": 240, "xp_tier": "L", "items": [ { "item": "antibiotics", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-07-03", "giver": "quartermaster", "chapter": 7, "rank": 4, "level": 14, "name": "Eleven Candles", "type": "PLACE", "maps": [ "fields" ], "after": [ "Q-QM-07-02", "Q-MAIN-7-04" ],
+      "offer": "Mara told me about the eleven in the wheat. I know what it is to count people and come out wrong. There is a circle in the middle of that field where nothing grows. Put candles there. Eleven. Not ten because your bag was full.",
+      "turnin": "Eleven. Did they burn? ... In that wind? All of them? (closes her book) I will not write that down. Some things you do not measure.",
+      "objectives": [
+        { "kind": "PLACE", "item": "candle", "count": 11, "place": "h_crop_circle", "hold": 5 }
+      ],
+      "reward": { "coins": 450, "xp_tier": "XL", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+    },
+
+    {
+      "id": "Q-WD-08-01", "giver": "weapon_dealer", "chapter": 8, "rank": 2, "level": 7, "name": "The Circle", "type": "MULTI", "maps": [ "fields" ],
+      "offer": "They say there is a circle in the wheat, made by spirits. Nonsense. It was me, two friends, a plank and a barrel of beer. Forty years ago. The newspaper came from the city. Go and stand in it, youngster, and tell me if it is still round.",
+      "turnin": "Perfectly round, you say? Hm. Ours looked like a potato. ... And wheat grows back every year. So who made this one? (locks the door) Take the ammunition. Take more.",
+      "objectives": [
+        { "kind": "VISIT", "place": "h_crop_circle", "hold": 15 },
+        { "kind": "KILL", "count": 6, "maps": [ "fields" ] }
+      ],
+      "reward": { "coins": 170, "xp_tier": "L", "items": [ { "item": "ammo_rifle", "count": 60 } ] }
+    },
+    {
+      "id": "Q-WD-08-02", "giver": "weapon_dealer", "chapter": 8, "rank": 2, "level": 10, "name": "One Scarecrow Too Many", "type": "KILL", "maps": [ "fields" ], "after": [ "Q-WD-08-01" ],
+      "offer": "I counted the scarecrows through my scope last week. This week there is one more. Raiders put on straw hats and wait. So keep your distance and take a rifle. If it bleeds, it was no scarecrow. If it does not bleed, say sorry.",
+      "turnin": "Ten. And how many did you shoot that were only straw? ... Four. Good. Honest and careful. The farmers would have liked you, and the crows even more.",
+      "objectives": [
+        { "kind": "KILL", "count": 10, "maps": [ "fields" ], "cond": [ "rifle", "dist:14" ] }
+      ],
+      "reward": { "coins": 380, "xp_tier": "L", "items": [ { "item": "ammo_rifle_ap", "count": 40 } ] }
+    },
+    {
+      "id": "Q-WD-08-03", "giver": "weapon_dealer", "chapter": 8, "rank": 3, "level": 16, "name": "No Smoke", "type": "BOSS", "maps": [ "fields" ], "after": [ "Q-WD-08-02", "Q-MAIN-7-04" ],
+      "offer": "Everybody who meets the Reaper comes home smelling like toast. When he loses, he burns his own wheat. My wheat, youngster. That is beer standing there! Finish him fast, while his ring still stands. Save your best shots for the end of the barrel.",
+      "turnin": "(chews a grain, eyes closed) Dry, a little smoky, but alive. This is going to be the best beer in ten years. The only beer in ten years. Here, my hunting rifle. A steady hand should not go thirsty.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_reaper", "cond": [ "ring_stands" ] }
+      ],
+      "reward": { "coins": 350, "xp_tier": "Boss", "items": [ { "item": "hunting_rifle", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-AD-08-01", "giver": "armor_dealer", "chapter": 8, "rank": 2, "level": 8, "name": "Heads Down", "type": "KILL", "maps": [ "fields" ],
+      "offer": "Wheat is not armor, recruit. It stops nothing. But nobody shoots at what he does not see. Eight of them, out of the crop. Walk, do not run. One shot, then move. They shoot at the place where you were. Do not be there.",
+      "turnin": "Eight. And straw in your collar, your boots and your ears. Correct uniform for that field. Take the boots. Yours are full of mice.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "maps": [ "fields" ], "cond": [ "in_wheat" ] }
+      ],
+      "reward": { "coins": 220, "xp_tier": "L", "items": [ { "item": "runner_boots", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-08-02", "giver": "armor_dealer", "chapter": 8, "rank": 2, "level": 12, "name": "Bread Line", "type": "MULTI", "maps": [ "fields" ], "after": [ "Q-AD-08-01" ],
+      "offer": "An army marches on bread. Theirs comes out of the grain Cathedral. Take the yard around it. Then stand in the hall for half a minute, so they learn that it can be taken. No smoking in there. Grain dust explodes. I have seen it once.",
+      "turnin": "Half a minute. For half a minute the raiders had no bread and no idea. That is how you win, recruit. Not with a bang. With breakfast.",
+      "objectives": [
+        { "kind": "KILL", "count": 10, "target": "raider", "maps": [ "fields" ], "place": "h_grain_yard" },
+        { "kind": "VISIT", "place": "h_cathedral", "hold": 30 }
+      ],
+      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "riot_helmet", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-08-03", "giver": "armor_dealer", "chapter": 8, "rank": 3, "level": 14, "name": "The Bush That Walks", "type": "KILL", "maps": [ "fields" ], "after": [ "Q-AD-08-02", "Q-AD-02-04" ],
+      "offer": "Hedges are for beginners, soldier. Now a whole field. Poncho on, into the crop, eight raiders. A bush in the wheat is wrong, I know. By the time they think of that, you are finished.",
+      "turnin": "We caught one of them. He says the field itself shot at him. I let him go. Let him tell the others. That story is worth more to me than ten guns.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "fields" ], "cond": [ "in_wheat", "wear:ghillie_poncho" ] }
+      ],
+      "reward": { "coins": 550, "xp_tier": "XL", "items": [ { "item": "pack_big", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-08-04", "giver": "armor_dealer", "chapter": 8, "rank": 3, "level": 20, "name": "Blind Drill", "type": "KILL", "maps": [ "fields" ], "after": [ "Q-AD-08-03" ],
+      "offer": "In the dust storm everybody hides and prays. You do not. Goggles on, and out you go. Five of them, while it blows. You have less than a minute, once per raid. When nobody can see, the one with a plan wins.",
+      "turnin": "Five, in weather where I cannot find my own nose. I trained police for twenty years, soldier. I had two who could do that. You are the third.",
+      "objectives": [
+        { "kind": "KILL", "count": 5, "maps": [ "fields" ], "cond": [ "storm", "wear:scav_goggles" ] }
+      ],
+      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-SD-07-01", "giver": "scrap_dealer", "chapter": 7, "rank": 3, "level": 8, "name": "Nobody at the Wheel", "type": "FETCH", "maps": [ "fields" ],
+      "offer": "A combine drives through that field, child, and there is nobody at the wheel. I am old, I have seen husbands like that, but never a machine. One of its brothers lies in the graveyard of combines. Bring me the box that does the thinking.",
+      "turnin": "(opens it, reads) There is a note inside the lid. 'Drive until the field is empty. L.' That is all it knows. The field grows, it drives. ... I wanted to sell this, child. Now I put it in the drawer and I lock the drawer.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_combine_box", "maps": [ "fields" ], "places": [ "h_graveyard" ] }
+      ],
+      "reward": { "coins": 220, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-07-02", "giver": "scrap_dealer", "chapter": 7, "rank": 3, "level": 9, "name": "Second Left, Then Lost", "type": "SEARCH", "maps": [ "fields" ], "after": [ "Q-SD-07-01" ],
+      "offer": "My husband hid a box in the corn maze once and drew me a map. The map was wrong. We argued about it for thirty years. Go to the heart of the maze at night, when nobody watches, and open what stands there. If you get lost: hand on the wall, child, and no crying.",
+      "turnin": "It was there? In the middle? Where HE said? ... Thirty years. (looks at the sky) Fine. You were right. Once! Do not let it go to your head up there.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 1, "maps": [ "fields" ], "place": "h_maze_heart", "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 260, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-SD-07-03", "giver": "scrap_dealer", "chapter": 7, "rank": 4, "level": 12, "name": "Night Freight", "type": "MULTI", "maps": [ "fields" ], "after": [ "Q-SD-07-02" ],
+      "offer": "The grain train still runs, child. No lights, no number, no ticket. I know that kind of train. Look into the boxes in the grain yard, then ride along at night and count the wagons. Do not talk to the driver. If there is one.",
+      "turnin": "Nineteen wagons in, and twelve full of grain. And the other seven? Knocking, you say. From the inside. ... It was the wind. Say it was the wind, child, and take your money.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 3, "maps": [ "fields" ], "place": "h_grain_yard" },
+        { "kind": "EXTRACT", "maps": [ "fields" ], "place": "h_exit_train", "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 550, "xp_tier": "XL", "items": [ { "item": "tactical_pack", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-07-04", "giver": "scrap_dealer", "chapter": 7, "rank": 4, "level": 18, "name": "Air Mail", "type": "MULTI", "maps": [ "fields" ], "after": [ "Q-SD-07-03" ],
+      "offer": "An old plane throws boxes into the wheat, and every box is paid for. By whom? Go and sit in the hangar, read what hangs on the wall. The raiders put their best people there, so make room. And then fly out with him. A pilot talks when he is afraid.",
+      "turnin": "He never saw who pays. Only a voice on the radio, calm, like the weather report. It gives him the field, and the hour, and it says 'thank you'. ... Polite people frighten me, child. A thief at least is honest about it.",
+      "objectives": [
+        { "kind": "VISIT", "place": "h_hangar", "hold": 20 },
+        { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "fields" ] },
+        { "kind": "EXTRACT", "maps": [ "fields" ], "place": "h_exit_plane" }
+      ],
+      "reward": { "coins": 900, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 2 } ] }
+    }
+  ]
+}

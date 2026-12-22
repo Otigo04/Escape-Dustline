@@ -1,0 +1,148 @@
+using System;
+using UnityEngine;
+
+namespace Dustline.Enemies
+{
+    public enum ReaperAttack { None, Sweep, Sickle, Stalk, Harvest }
+
+    // What the Reaper does next, as plain C#. Close: the sweep. Farther off with a clear line: the sickle. From the second
+    // phase he hunts through the wheat, but only where some still stands. In the last phase he burns a side of his ring.
+    public sealed class ReaperPlan
+    {
+        // at or below this share of his health
+        public static readonly float[] Phases = { 0.65f, 0.3f };
+
+        // after every attack at least this long nothing new begins
+        public const float Breather = 1.2f;
+        public const float SweepReach = 4.2f;
+        public const float SweepEvery = 3f;
+        public const float SickleMin = 3.5f, SickleMax = 11f;
+        public const float SickleEvery = 5f;
+        public const float StalkEvery = 11f;
+        public const float HarvestEvery = 26f;
+        // the field burns a second time only while this much of the ring stands, never a third time
+        public const float HarvestNeeds = 0.6f;
+        public const int HarvestsAtMost = 2;
+
+        const float FirstSickle = 1.5f;
+
+        float nextAny, nextSweep, nextSickle, nextStalk, nextHarvest;
+        int harvests;
+        bool begun;
+
+        public ReaperAttack Last { get; private set; }
+
+        // wheatNear: tall wheat he can reach. ring: share of the wheat ring that still stands, 0 to 1.
+        public ReaperAttack Next(float now, int phase, float distance, bool clearShot, bool wheatNear, float ring)
+        {
+            if (!begun)
+            {
+                begun = true;
+                nextSickle = now + FirstSickle;
+            }
+            if (now < nextAny)
+                return ReaperAttack.None;
+
+            if (phase >= 2 && (harvests == 0 || harvests < HarvestsAtMost && now >= nextHarvest && ring >= HarvestNeeds))
+                return ReaperAttack.Harvest;
+            if (distance <= SweepReach && now >= nextSweep)
+                return ReaperAttack.Sweep;
+            if (phase >= 1 && wheatNear && now >= nextStalk && Last != ReaperAttack.Stalk)
+                return ReaperAttack.Stalk;
+            if (clearShot && distance >= SickleMin && distance <= SickleMax && now >= nextSickle)
+                return ReaperAttack.Sickle;
+            return ReaperAttack.None;
+        }
+
+        // The attack is over, landed or broken off.
+        public void Done(ReaperAttack attack, float now)
+        {
+            if (attack == ReaperAttack.None)
+                return;
+            Last = attack;
+            nextAny = now + Breather;
+            switch (attack)
+            {
+                case ReaperAttack.Sweep: nextSweep = now + SweepEvery; break;
+                case ReaperAttack.Sickle: nextSickle = now + SickleEvery; break;
+                case ReaperAttack.Stalk: nextStalk = now + StalkEvery; break;
+                case ReaperAttack.Harvest:
+                    harvests++;
+                    nextHarvest = now + HarvestEvery;
+                    nextSickle = now + SickleEvery;
+                    break;
+            }
+        }
+    }
+
+    // Ways of the sickle, of the trail in the wheat and of the leap. Flat, on the ground.
+    public static class ReaperMath
+    {
+        public const float SickleSpeed = 14f;
+        public const float SickleHang = 0.25f;
+
+        // Seconds from the hand and back into it.
+        public static float SickleSeconds(float length) => 2f * length / SickleSpeed + SickleHang;
+
+        // Metres from the hand after this many seconds in the air.
+        public static float SickleAt(float age, float length)
+        {
+            float way = length / SickleSpeed;
+            if (age <= way)
+                return Mathf.Max(0f, age) * SickleSpeed;
+            return age <= way + SickleHang ? length : Mathf.Max(0f, length - (age - way - SickleHang) * SickleSpeed);
+        }
+
+        public static bool SickleReturns(float age, float length) => age > length / SickleSpeed + SickleHang * 0.5f;
+
+        static readonly float[] Turns = { 0f, 25f, -25f, 50f, -50f, 80f, -80f, 110f, -110f };
+
+        // The way towards goal that stays in the tall wheat; zero if there is none.
+        public static Vector3 Steer(Vector3 at, Vector3 goal, Func<Vector3, bool> tall, float look)
+        {
+            Vector3 to = goal - at;
+            to.y = 0f;
+            if (to.sqrMagnitude < 0.01f)
+                return Vector3.zero;
+            to.Normalize();
+            foreach (float turn in Turns)
+            {
+                Vector3 way = Quaternion.Euler(0f, turn, 0f) * to;
+                if (tall(at + way * look) && tall(at + way * (look * 0.5f)))
+                    return way;
+            }
+            return Vector3.zero;
+        }
+
+        // The nearest place where the wheat is deep enough to dive into.
+        public static bool FindWheat(Vector3 at, Func<Vector3, bool> tall, float within, out Vector3 spot)
+        {
+            const int Ways = 20;
+            for (float r = 0f; r <= within; r += 1.5f)
+                for (int i = 0; i < Ways; i++)
+                {
+                    Vector3 way = Quaternion.Euler(0f, i * 360f / Ways, 0f) * Vector3.forward;
+                    spot = at + way * r;
+                    if (tall(spot) && tall(spot + way * 1.5f) && tall(spot + Vector3.Cross(Vector3.up, way)) && tall(spot - Vector3.Cross(Vector3.up, way)))
+                        return true;
+                }
+            spot = at;
+            return false;
+        }
+
+        // Point i of count on one side of the ring round home, the middle one towards the direction.
+        public static Vector3 RingPoint(Vector3 home, Vector3 toward, float radius, int i, int count, float degrees)
+        {
+            toward.y = 0f;
+            if (toward.sqrMagnitude < 0.0001f)
+                toward = Vector3.forward;
+            float turn = count > 1 ? Mathf.Lerp(-degrees * 0.5f, degrees * 0.5f, i / (count - 1f)) : 0f;
+            return home + Quaternion.Euler(0f, turn, 0f) * toward.normalized * radius;
+        }
+
+        // Share of the leap that is behind him at this second.
+        public static float LeapWay(float age, float start, float land) => Mathf.InverseLerp(start, land, age);
+
+        public static float LeapHeight(float way) => 4f * way * (1f - way);
+    }
+}

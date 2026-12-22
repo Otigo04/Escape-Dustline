@@ -124,6 +124,10 @@ namespace Dustline.Enemies
         public static System.Func<float> HealthScale = () => 1f;
         // Set by a map (the power cut of the industrial zone): one more factor on how far enemies see.
         public static System.Func<float> SightScale = () => 1f;
+        // Set by a map with cover to hide in (the crop of Harvest Fields): from how far this body can be seen at most.
+        public static System.Func<Health, float> CoverRange = NoCover;
+        static float NoCover(Health body) => float.PositiveInfinity;
+        public static void ForgetCover() => CoverRange = NoCover;
         // Time.time at which an enemy (a boss) last fought the player. The music listens to this.
         public static float PlayerEngagedAt { get; private set; } = float.NegativeInfinity;
         public static float BossEngagedAt { get; private set; } = float.NegativeInfinity;
@@ -134,6 +138,7 @@ namespace Dustline.Enemies
             DetectionScale = () => 1f;
             HealthScale = () => 1f;
             SightScale = () => 1f;
+            CoverRange = NoCover;
             PlayerEngagedAt = BossEngagedAt = float.NegativeInfinity;
             active.Clear();
             sharedGrenade = null;
@@ -141,6 +146,12 @@ namespace Dustline.Enemies
 
         // The distance at which this enemy notices the player, used for every "do I see the player" decision.
         public float EffectiveDetectionRange() => definition != null ? definition.DetectionRange * Mathf.Max(0f, DetectionScale()) * Mathf.Max(0f, SightScale()) : 0f;
+
+        // The same for one body, which may hide in something.
+        float SightTo(Health body) => Mathf.Min(EffectiveDetectionRange(), CoverRange(body));
+
+        // Time.time of its last shot.
+        public float LastShotAt { get; private set; } = float.NegativeInfinity;
 
         EnemyMind mind;
         bool wasHit;
@@ -433,7 +444,7 @@ namespace Dustline.Enemies
                 // anywhere (that is how the player comes across one)
                 bool level = SameStorey(target);
                 bool seen = level && (!targetIsPlayer || IsOnScreen(Camera.main, transform.position));
-                if (mind == null && !engaged && seen && distance <= EffectiveDetectionRange())
+                if (mind == null && !engaged && seen && distance <= SightTo(target))
                     engaged = true;
 
                 // the first grenade comes a little after the fight starts
@@ -582,8 +593,8 @@ namespace Dustline.Enemies
                 offset.y = 0f;
                 // a rival was only picked in range and in line of sight (FindTarget)
                 sense.SeesPlayer = SameStorey(target) && (targetIsPlayer
-                    ? IsOnScreen(Camera.main, transform.position) && offset.magnitude <= EffectiveDetectionRange() && (!navigator.HasPath || HasClearShot())
-                    : offset.magnitude <= EffectiveDetectionRange());
+                    ? IsOnScreen(Camera.main, transform.position) && offset.magnitude <= SightTo(target) && (!navigator.HasPath || HasClearShot())
+                    : offset.magnitude <= SightTo(target));
             }
 
             mind.Tick(sense);
@@ -1193,6 +1204,7 @@ namespace Dustline.Enemies
 
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : direction, Team.Enemy, weapon);
             NoiseBus.Emit(transform.position, NoiseBus.EnemyShot);
+            LastShotAt = Time.time;
             OnFired?.Invoke(target);
         }
 
@@ -1210,7 +1222,8 @@ namespace Dustline.Enemies
             {
                 Vector3 d = player.transform.position - transform.position;
                 d.y = 0f;
-                if (SameStorey(player) && (Time.time < playerAggroUntil || (d.sqrMagnitude <= range * range && IsOnScreen(Camera.main, transform.position))))
+                float seen = Mathf.Min(range, CoverRange(player));
+                if (SameStorey(player) && (Time.time < playerAggroUntil || (d.sqrMagnitude <= seen * seen && IsOnScreen(Camera.main, transform.position))))
                     return player;
             }
 
@@ -1239,6 +1252,9 @@ namespace Dustline.Enemies
                 float sqr = d.sqrMagnitude;
                 if (sqr < bestSqr)
                 {
+                    float cover = CoverRange(other.health);
+                    if (sqr > cover * cover)
+                        continue;
                     bestSqr = sqr;
                     best = other;
                 }

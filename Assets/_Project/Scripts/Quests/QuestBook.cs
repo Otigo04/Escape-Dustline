@@ -196,14 +196,15 @@ namespace Dustline.Quests
             return true;
         }
 
-        // Quests of one giver (or the story) the player can see, in the order of the files.
+        // Quests of one giver (or the story) the player can see, by chapter or act (the quests of a map have a file of
+        // their own), else in the order of the files.
         public List<QuestDef> Visible(string giver)
         {
             var list = new List<QuestDef>();
             foreach (QuestDef q in Pack.quests)
                 if (q.giver == giver && Status(q) != QuestStatus.Hidden)
                     list.Add(q);
-            return list;
+            return list.OrderBy(q => q.IsStory ? q.act : q.chapter).ToList();
         }
 
         // Quests that wait for a delivery at this trader (DELIVER to someone other than the giver).
@@ -796,13 +797,13 @@ namespace Dustline.Quests
                 {
                     int n = 0;
                     foreach (OpenRecord open in r.Opened)
-                        if (open.Time <= limit && RaidConditions(o, r, open.Worn) && ContainerMatches(o, open) && InPlace(o.place, open.X, open.Z))
+                        if (open.Time <= limit && RaidConditions(o, r, open.Worn) && Moment(o, false, open.Storm) && ContainerMatches(o, open) && InPlace(o.place, open.X, open.Z))
                             n++;
                     return n;
                 }
                 case QuestKinds.Heal: return r.Heals;
                 case QuestKinds.Use: return r.UsedOf(o.item);
-                case QuestKinds.Extract: return r.Extracted && r.Seconds <= limit && RaidConditions(o, r, r.Worn) ? 1 : 0;
+                case QuestKinds.Extract: return r.Extracted && r.Seconds <= limit && RaidConditions(o, r, r.Worn) && InPlace(o.place, r.EndX, r.EndZ) ? 1 : 0;
                 case QuestKinds.Raids: return r.Extracted && RaidConditions(o, r, r.Worn) && KillsMatching(o, r, limit) >= o.min_kills ? 1 : 0;
                 case QuestKinds.Fetch: return r.Extracted && r.Seconds <= limit ? r.BroughtOf(o.item) : 0;
                 case QuestKinds.Visit:
@@ -810,7 +811,7 @@ namespace Dustline.Quests
                     if (!r.Extracted)
                         return 0;
                     foreach (SpotRecord v in r.Visited)
-                        if (v.Place == o.place && v.Time <= limit && RaidConditions(o, r, v.Worn))
+                        if (v.Place == o.place && v.Time <= limit && RaidConditions(o, r, v.Worn) && Moment(o, v.InWheat, v.Storm))
                             return 1;
                     return 0;
                 }
@@ -876,10 +877,16 @@ namespace Dustline.Quests
             return true;
         }
 
+        // Hidden in the crop, in the dust storm (Harvest Fields).
+        static bool Moment(QuestObjective o, bool inWheat, bool storm) =>
+            (inWheat || !o.cond.Contains(QuestKinds.InWheat)) && (storm || !o.cond.Contains(QuestKinds.Storm));
+
         static bool Has(string[] ids, string id) => ids != null && Array.IndexOf(ids, id) >= 0;
 
         static bool Conditions(QuestObjective o, KillRecord k, RaidReport r)
         {
+            if (!Moment(o, k.InWheat, k.Storm) || (!k.RingStands && o.cond.Contains(QuestKinds.RingStands)))
+                return false;
             foreach (string c in o.cond)
             {
                 if (c == "night" && !r.Night) return false;

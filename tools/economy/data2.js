@@ -211,7 +211,10 @@
     I("q_cooler_box", "Cooler Box", "Quest", 2, ["Medical"], "2x2", 1, 0, 0, Q("Questitem · Suburbs, Kühlschrank, verdirbt 4 min nach dem Aufheben", "Samples on ice. The ice does not last.")),
     I("q_medical_reserve", "Medical Reserve Case", "Quest", 3, ["Medical"], "2x1", 1, 0, 0, Q("Questitem · Suburbs, Sunset Heights, Villa", "A locked case with a red cross, kept like a treasure.")),
     I("q_foreman_dispatch", "Foreman's Dispatch", "Quest", 2, ["Intel"], "1x1", 3, 0, 0, Q("Questitem · je ein Fund pro Map (3 Stück)", "Orders signed with a rivet-head stamp. Same hand every time.")),
-    I("q_stolen_list", "Ledger of Stolen Goods", "Quest", 3, ["Intel"], "1x1", 1, 0, 0, Q("Questitem · Industrial, Foreman-Büro (Smelter Vault Keycard)", "Everything the raiders took from the camp, and who bought it."))
+    I("q_stolen_list", "Ledger of Stolen Goods", "Quest", 3, ["Intel"], "1x1", 1, 0, 0, Q("Questitem · Industrial, Foreman-Büro (Smelter Vault Keycard)", "Everything the raiders took from the camp, and who bought it.")),
+    I("q_harvest_log", "Harvest Log", "Quest", 1, ["Intel"], "1x1", 1, 0, 0, Q("Questitem · Harvest Fields", "Twelve names. Eleven are crossed out with a ruler.")),
+    I("q_whetstone", "Worn Whetstone", "Quest", 2, [], "1x1", 1, 0, 0, Q("Questitem · Harvest Fields", "Thin as a coin. Somebody uses it every day.")),
+    I("q_combine_box", "Combine Control Box", "Quest", 1, [], "2x1", 1, 0, 0, Q("Questitem · Harvest Fields", "A note inside the lid: Drive until the field is empty. L."))
   );
 
   const R = (out, n, st, lvl, inp, coins, min, bp) => ({ out, n, st, lvl, in: inp, coins, min, bp });

@@ -19,6 +19,10 @@ namespace Dustline.Quests
         // item ids of the gear worn and of the supplies whose effect ran at that moment (null = none)
         public string[] Worn;
         public string[] Buffs;
+        // Harvest Fields: the player stood in tall crop, the dust storm ran, the wheat ring of the boss still stood
+        public bool InWheat;
+        public bool Storm;
+        public bool RingStands;
         public float X, Z;
         // seconds into the raid
         public float Time;
@@ -31,6 +35,7 @@ namespace Dustline.Quests
         public string Kind;
         public bool Body;
         public string[] Worn;
+        public bool Storm;
         public float X, Z;
         public float Time;
     }
@@ -42,6 +47,9 @@ namespace Dustline.Quests
         public string Quest;
         public int Objective;
         public string[] Worn;
+        // held in tall crop, held in the dust storm
+        public bool InWheat;
+        public bool Storm;
         // PLACE: pieces put down at once
         public int Count;
         public float Time;
@@ -67,6 +75,8 @@ namespace Dustline.Quests
         public readonly Dictionary<string, int> Used = new Dictionary<string, int>();
         // gear worn at the end of the raid (item ids)
         public string[] Worn;
+        // where the player stood at the end (EXTRACT at a certain exit)
+        public float EndX, EndZ;
 
         public int BroughtOf(string itemId) => Brought.TryGetValue(itemId ?? "", out int n) ? n : 0;
 
@@ -74,7 +84,7 @@ namespace Dustline.Quests
 
         public RaidReport Copy()
         {
-            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn };
+            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn, EndX = EndX, EndZ = EndZ };
             copy.Kills.AddRange(Kills);
             copy.Opened.AddRange(Opened);
             copy.Visited.AddRange(Visited);

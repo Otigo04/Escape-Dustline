@@ -23,6 +23,8 @@ namespace Dustline.Raid
             }
             else if (sceneName == Core.SceneNames.RaidIndustrial)
                 homes.AddRange(IndustrialLayout.BossHomes());
+            else if (sceneName == Core.SceneNames.RaidHarvest)
+                homes.AddRange(HarvestLayout.BossHomes());
             return homes;
         }
 

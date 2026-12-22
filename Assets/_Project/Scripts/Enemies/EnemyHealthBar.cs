@@ -6,6 +6,7 @@ namespace Dustline.Enemies
 {
     // A small bar above the enemy that faces the camera. Hidden until the enemy has taken damage.
     [RequireComponent(typeof(Health))]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class EnemyHealthBar : MonoBehaviour
     {
         const float PixelWidth = 100f;
@@ -14,8 +15,22 @@ namespace Dustline.Enemies
         [SerializeField] float height = 1.6f;
         [SerializeField, Min(0.1f)] float width = 1.2f;
 
+        // Set by a map with cover to hide in (the crop of Harvest Fields): true while the bar must not give it away.
+        public static System.Func<Health, bool> Concealed = Never;
+        static bool Never(Health body) => false;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Concealed = Never;
+
+        // Meters above the middle of the body, for things that are taller than a person.
+        public float Height { get => height; set => height = value; }
+
+        // Back to showing every bar.
+        public static void ShowAll() => Concealed = Never;
+
         Health health;
         GameObject root;
+        Canvas canvas;
         RectTransform fill;
         Transform cameraTransform;
 
@@ -49,6 +64,12 @@ namespace Dustline.Enemies
                 cameraTransform = Camera.main.transform;
             }
 
+            bool shown = !Concealed(health);
+            if (canvas.enabled != shown)
+                canvas.enabled = shown;
+            if (!shown)
+                return;
+
             // Face the camera and stay at a fixed height, no matter how the enemy turns.
             root.transform.SetPositionAndRotation(transform.position + Vector3.up * height, cameraTransform.rotation);
         }
@@ -59,7 +80,7 @@ namespace Dustline.Enemies
             root.transform.SetParent(transform, false);
             root.transform.localPosition = Vector3.up * height;
 
-            var canvas = root.AddComponent<Canvas>();
+            canvas = root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
 
             var rect = root.GetComponent<RectTransform>();

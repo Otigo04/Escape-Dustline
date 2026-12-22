@@ -61,7 +61,7 @@ Die beiden späteren Händler sind nur vorgemerkt. Es gibt dafür kein Gebäude,
 
 ## 1. Überblick und Konventionen
 
-Der Plan umfasst **4 Händler mit 119 Story-Quests in 26 Kapiteln, 20 Hauptstory-Quests in 6 Akten, 3 Boss-Aufträge (`Q-IND`), 3 Geheimquests**, dazu wiederholbare Aufträge und ein Endgame. Jede Quest, jedes Item und jeder Dialog hat eine feste ID, damit neue Inhalte ohne Umbau dazukommen.
+Der Plan umfasst **4 Händler mit 133 Story-Quests in 30 Kapiteln, 26 Hauptstory-Quests in 7 Akten, 3 Boss-Aufträge (`Q-IND`), 3 Geheimquests**, dazu wiederholbare Aufträge und ein Endgame. Jede Quest, jedes Item und jeder Dialog hat eine feste ID, damit neue Inhalte ohne Umbau dazukommen.
 
 ### 1.1 Designziele
 
@@ -76,7 +76,7 @@ Der Plan umfasst **4 Händler mit 119 Story-Quests in 26 Kapiteln, 20 Hauptstory
 | Objekt | Schema | Beispiel |
 | --- | --- | --- |
 | Händler | Stock-ID aus dem Spiel, Kürzel `QM`, `WD`, `AD`, `SD` (später `ZEI`, `FOR`) | `weapon_dealer`, `WD` |
-| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `industrial` |
+| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `fields`, `industrial` |
 | Quest | `Q-<KÜRZEL>-<KAPITEL>-<NR>` | `Q-WD-02-02` |
 | Hauptstory-Quest | `Q-MAIN-<AKT>-<NR>` | `Q-MAIN-3-02` |
 | Wiederholbare Quest | `R-<KÜRZEL>-<NR>`, `R-WEEK-<NR>` | `R-QM-01` |
@@ -126,9 +126,10 @@ Quests benutzen nur Orte, die es in den Map-Specs gibt.
 | --- | --- | --- | --- | --- |
 | `valeria` | Valeria Village | leicht | Ruine, alter Wachposten, Bauernhaus, Scheune, Kapelle, Waldrand, Absturzstelle deines Trucks (aus dem Tutorial, Lage offen) | spielbar |
 | `suburbs` | Tungelheim Suburbs | mittel | Ortseingang mit Tankstelle, Altdorf (Linden Allee, Kirche, Kneipe, Bäckerei), Stadtpark, Supermarkt (Büro, Lager, Kühlschrank), Grundschule mit Turnhalle, Apotheke, Sunset Heights (Villen, Tor, Pool, Boss), Ausgänge Bus Hall, Drain Outlet, Rail Crossing | spielbar |
+| `fields` | Harvest Fields | mittel | Bauernhaus, rote Scheune, Kornkreis, Maislabyrinth, Friedhof der Mähdrescher, Hangar, Windmühle, Kathedrale, Dreschplatz (Liste mit Punkten in 10.8), Ausgänge County Road, Grain Train, Crop Duster | im Bau (`docs/superpowers/specs/2026-12-22-harvest-fields-design.md`) |
 | `industrial` | Tungelheim Industrial Zone | schwer | Werktor, Lagerhallen, Rail Yard, Kraftwerk, Raffinerie, Fabrikhalle, Schrottplatz, Schmelze mit Foreman-Büro und Tresor | geplant, „Coming soon“ |
 
-Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Industrial 10. Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die neun übrigen Maps haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain, Harbor, Checkpoint Zero in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
+Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10. Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die acht übrigen Maps haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain, Harbor, Checkpoint Zero in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
 
 ### 2.4 Bosse
 
@@ -136,6 +137,7 @@ Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsich
 | --- | --- | --- | --- | --- |
 | **Scrap Warlord** (ca. 520 LP, Salven, Granaten) | Valeria | 2 Raider | Warlord's Crown (erster Sieg sicher, danach 25 %), Warlord's Scattergun und Moonshine (5 %) | Akt II, Scrap Dealer, Armor Dealer |
 | **Block Captain** (ca. 650 LP, Sturmgewehr in 3er-Salven, Granaten) | Suburbs, Sunset Heights | 2 Raider | Captain's Signet, Captain's Burst Rifle (5 %) | Akt III, Gegenspieler von Weapon Dealer, Quartermaster und Armor Dealer |
+| **The Reaper** (Sense, Sichel, taucht im Weizen unter, zündet am Ende seinen Weizenring an) | Harvest Fields, Dreschplatz | keins | Reaper's Sickle | Akt VII, Weapon Dealer Kapitel 8; war der Erntemeister Lindner (10.8) |
 | **The Foreman** (Phasen, ruft Verstärkung, Ofen als Gefahrenzone) | Industrial, Schmelze | Elite-Raider | Foreman's Master Key, Rivet Cannon und Welding Mask (5 %) | Akt IV, Weapon Dealer Kapitel 5 |
 
 ### 2.5 Weltzustands-Flags
@@ -264,6 +266,15 @@ Die Arten, die das Spiel schon zählt (`QuestKind` in `TraderRanks.cs`), und die
 | Bedingung `buff:<item>` | die Wirkung des Stims läuft gerade | `KILL`, `BOSS` |
 | `night`, `day` | jetzt auch ohne Kills | zusätzlich `SEARCH`, `EXTRACT`, `RAIDS`, `STREAK` |
 
+**Neu für die Harvest Fields** (nur dort erfüllbar, `QuestContentTests` prüft das):
+
+| Baustein | Bedeutung | Gilt für |
+| --- | --- | --- |
+| Bedingung `in_wheat` | der Läufer steht in hohem Korn, Mais oder Sonnenblumen (`Wheat.IsTall`) | `KILL`, `BOSS`, `STREAK`, `RAIDS` (beim Kill), `VISIT` (beim Halten) |
+| Bedingung `storm` | der Staubsturm läuft (`QuestRaidDirector.StormNow`, gesetzt vom `HarvestDirector`) | wie `in_wheat`, dazu `SEARCH` |
+| Bedingung `ring_stands` | vom Weizen um den Dreschplatz steht noch mindestens ein Drittel | `BOSS` |
+| `EXTRACT` mit `place` | zählt nur, wenn der Läufer am Ende an diesem Ausgang steht | alle Maps |
+
 Der Validator meldet eine Bedingung, auf die die Art nicht achtet.
 
 ### 4.3 Belohnungs-Bausteine
@@ -335,7 +346,7 @@ Die Wirtschaft hat Vorrang. Dieses Kapitel sagt nur, welches Katalog-Item welche
 | Markierungsspray, Funkmarker, Bolzenschneider, Dosimeter, Gasmaske | entfällt | `PLACE` und `VISIT` brauchen kein Werkzeug; `lockpick_set` übernimmt Schlösser |
 | Händler-Abzeichen | Kosmetik und Titel | über den Tailor |
 
-### 5.2 Neue Questitems (18)
+### 5.2 Neue Questitems (21)
 
 Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`), im Katalog und in der Icon-Liste. Seltenheit gibt die Farbe des Rahmens an, hat aber keinen Wert.
 
@@ -359,6 +370,9 @@ Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`),
 | `q_medical_reserve` | Medical Reserve Case | 2x1 | Epic | Suburbs, Sunset Heights, Villa (`villa_safe_code`) | `Q-QM-03-03` |
 | `q_foreman_dispatch` | Foreman's Dispatch | 1x1 (3 Stück) | Rare | je ein Fund auf Valeria, Suburbs, Industrial | `Q-MAIN-2-01`, `3-01`, `4-01` |
 | `q_stolen_list` | Ledger of Stolen Goods | 1x1 | Epic | Industrial, Foreman-Büro (`smelter_vault_card`) | `Q-SD-04-02` |
+| `q_harvest_log` | Harvest Log | 1x1 | Uncommon | Harvest Fields, rote Scheune | `Q-MAIN-7-02` |
+| `q_whetstone` | Worn Whetstone | 1x1 | Rare | Harvest Fields, Kathedrale; in `Q-MAIN-7-05` ausgegeben | `Q-MAIN-7-03`, `Q-MAIN-7-05` |
+| `q_combine_box` | Combine Control Box | 2x1 | Uncommon | Harvest Fields, Friedhof der Mähdrescher | `Q-SD-07-01` |
 
 Die Gemini-Motive stehen in `tools/economy/motifs.js`, die Liste in `Icon Dump/Anforderungen/ICON-LISTE-WIRTSCHAFT.md` (Paket P5).
 
@@ -478,6 +492,16 @@ Sie schreibt auf, was Stims mit Läufern machen, zeigt dem Tal wieder ein rotes 
 | `Q-QM-06-04` | A Real Ward | 23 | 1× Portable Defibrillator abgeben; 1× Lab Microscope abgeben; 1× Gas Analyzer abgeben; 2× Stethoscope abgeben | 750 Coins, XP Boss, 2× Iron Stim | `Q-QM-06-03` |
 | `Q-QM-06-05` | Nobody Left Behind | 28 | 9 Raids mit 6+ Kills (Suburbs/Industrial); 5× Trauma Kit benutzen | 4000 Coins, XP Boss + 4000, 3× Iron Stim, 3× Shadow Stim, Titel „Chief Medic“ | `Q-QM-06-04` |
 
+### 6.7 Kapitel 7 – „Brot und Staub“ (Rang 3 bis 4, Level 7 bis 14, Harvest Fields)
+
+Mehl fürs Camp, ein Huhn, das bleibt, und Läufer, die braun husten: Im Staub ist Asche. Zuletzt stellt sie elf Kerzen in den Kornkreis, für Lindners Leute (10.8). Wer neun Betten gezählt hat, zählt auch elf Kerzen.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-QM-07-01` | Daily Bread | 7 | `h_farmhouse` 10 s halten; 6 Container durchsuchen | 170 Coins, XP L, 2× Healing Salve | – |
+| `Q-QM-07-02` | Dust Lung | 9 | `h_windmill` 10 s im Staubsturm halten; 2× Fabric Roll abgeben; 2× Rubber Hose abgeben | 240 Coins, XP L, 2× Antibiotics | `Q-QM-07-01` |
+| `Q-QM-07-03` | Eleven Candles | 14 | 11× Candle auf `h_crop_circle` ablegen | 450 Coins, XP XL, 2× Trauma Kit | `Q-QM-07-02`, `Q-MAIN-7-04` |
+
 ## 7. Questline Weapon Dealer (`WD`) – „Das Fass ist nie leer“
 
 20 Quests in 5 Kapiteln (der Weapon Dealer hat 5 Ränge). Roter Faden: Der Läufer findet heraus, dass der Weapon Dealer den Block Captain bewaffnet hat, und hilft ihm, das wiedergutzumachen oder es zu vertuschen. Die Kapitel-Namen: Frisch angezapft, Gärzeit, Trübes Fass, Letzte Runde, Legenden.
@@ -586,6 +610,16 @@ Während der Läufer die schweren Waffen führt, baut der Weapon Dealer an etwas
 | `Q-WD-07-05` | Harvest Time | 30 | 40 Gegner mit Harvester LMG (Industrial); 2× Iron Stim benutzen | 3000 Coins, XP Boss, Grinder LMG | `Q-WD-07-04` |
 | `Q-WD-07-06` | One Shot | 34 | 15 Veteranen oder Champions mit Longshot .50, ab 20 m (Industrial) | 3000 Coins, XP Boss + 4000, Rail Gun, Titel „Master Brewer“ | `Q-WD-07-05` |
 
+### 7.8 Kapitel 8 – „Der Kornkreis“ (Rang 2 bis 3, Level 7 bis 16, Harvest Fields)
+
+Den ersten Kornkreis hat er selbst gemacht, vor vierzig Jahren, mit zwei Freunden, einem Brett und einem Fass Bier. Den neuen nicht. Wer es war, bleibt offen.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-WD-08-01` | The Circle | 7 | `h_crop_circle` 15 s halten; 6 Gegner | 170 Coins, XP L, 60× Rifle Ammo | – |
+| `Q-WD-08-02` | One Scarecrow Too Many | 10 | 10 Gegner mit Gewehr ab 14 m | 380 Coins, XP L, 40× Rifle Ammo AP | `Q-WD-08-01` |
+| `Q-WD-08-03` | No Smoke | 16 | The Reaper besiegen, solange sein Weizenring noch steht | 350 Coins, XP Boss, Hunting Rifle | `Q-WD-08-02`, `Q-MAIN-7-04` |
+
 ## 8. Questline Armor Dealer (`AD`) – „Das Tor“
 
 17 Quests in 4 Kapiteln. Roter Faden: Der Armor Dealer will die Suburbs zurückholen. Das Tor von Sunset Heights ist sein eigener Entwurf, und er kennt seine Schwachstelle. Der Läufer entscheidet, wie das Tor fällt.
@@ -671,6 +705,17 @@ Der Anzug für den schlimmsten Tag: Die Polizei hatte genau einen Juggernaut. De
 | `Q-AD-07-05` | Head Held High | 31 | The Foreman besiegen nachts, mit Juggernaut Boots am Körper | 750 Coins, XP Boss, Juggernaut Helm | `Q-AD-07-04` |
 | `Q-AD-07-06` | The Worst Day | 35 | The Dynamo besiegen mit Juggernaut Boots + Juggernaut Helm am Körper; The Compactor besiegen mit Juggernaut Boots + Juggernaut Helm am Körper; 10 Veteranen oder Champions mit Juggernaut Boots + Juggernaut Helm am Körper (Industrial) | 4000 Coins, XP Boss + 4000, Juggernaut Suit, Titel „Juggernaut“ | `Q-AD-07-05` |
 | `Q-AD-07-07` | The Wall | 38 | 5 Raids in Folge mit 10+ Kills mit Juggernaut Suit + Juggernaut Helm + Juggernaut Boots am Körper (Industrial) | 6500 Coins, XP Boss + 8000, 5× Iron Stim, Titel „The Wall“ | `Q-AD-07-06` |
+
+### 8.8 Kapitel 8 – „Im Korn“ (Rang 2 bis 3, Level 8 bis 20, Harvest Fields)
+
+Deckung, die nichts aufhält: aus dem Weizen schießen, den Raidern das Brot nehmen, im Sturm arbeiten. `Q-AD-08-03` schließt an den Ghillie Poncho aus `Q-AD-02-04` an.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-AD-08-01` | Heads Down | 8 | 8 Gegner aus dem Weizen | 220 Coins, XP L, Dust Runner Boots | – |
+| `Q-AD-08-02` | Bread Line | 12 | 10 Raider in `h_grain_yard`; `h_cathedral` 30 s halten | 480 Coins, XP XL, Riot Helmet | `Q-AD-08-01` |
+| `Q-AD-08-03` | The Bush That Walks | 14 | 8 Raider aus dem Weizen, mit Ghillie Poncho am Körper | 550 Coins, XP XL, Hauler Pack | `Q-AD-08-02`, `Q-AD-02-04` |
+| `Q-AD-08-04` | Blind Drill | 20 | 5 Gegner im Staubsturm, mit Scavenger Goggles am Körper | 800 Coins, XP XL, Iron Stim | `Q-AD-08-03` |
 
 ## 9. Questline Scrap Dealer (`SD`) – „Alles hat seinen Preis“
 
@@ -763,7 +808,18 @@ Vier Regale voller Wertsachen, danach der ganze Weg mit dem Traggestell ihres Ma
 | `Q-SD-06-04` | Shelf Four: The Skull | 30 | 1× Gold Bar abgeben; 1× Cut Diamond abgeben; 1× Crystal Skull abgeben | 1500 Coins, XP Boss + 4000, Mule Frame, Titel „Curator“ | `Q-SD-06-03` |
 | `Q-SD-06-05` | The Whole Road | 34 | 5 Raids in Folge mit 5+ Kills mit Mule Frame am Körper (Industrial) | 5000 Coins, XP Boss + 4000, Exo Greaves, Titel „Heir of the Road“ | `Q-SD-06-04` |
 
-## 10. Hauptstory – „Die Dustline“ (6 Akte, 20 Quests)
+### 9.7 Kapitel 7 – „Niemand am Steuer“ (Rang 3 bis 4, Level 8 bis 18, Harvest Fields)
+
+Der führerlose Mähdrescher, die falsche Karte ihres Mannes, der Zug ohne Nummer und das Flugzeug. Im Deckel des Steuerkastens steht Lindners Befehl: „Drive until the field is empty.“ In `Q-SD-07-04` bezahlt eine ruhige Stimme im Funk die Abwürfe, dieselbe wie in Akt VI.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-SD-07-01` | Nobody at the Wheel | 8 | `q_combine_box` im Friedhof der Mähdrescher (`h_graveyard`) bergen | 220 Coins, XP L, Scavenger Stim | – |
+| `Q-SD-07-02` | Second Left, Then Lost | 9 | nachts 1 Container im Herz des Maislabyrinths (`h_maze_heart`) durchsuchen | 260 Coins, XP L | `Q-SD-07-01` |
+| `Q-SD-07-03` | Night Freight | 12 | 3 Container in `h_grain_yard` durchsuchen; nachts mit dem Grain Train extrahieren | 550 Coins, XP XL, Tactical Pack | `Q-SD-07-02` |
+| `Q-SD-07-04` | Air Mail | 18 | `h_hangar` 20 s halten; 6 Veteranen oder Champions; mit dem Crop Duster extrahieren | 900 Coins, XP XL, 2× Shadow Stim | `Q-SD-07-03` |
+
+## 10. Hauptstory – „Die Dustline“ (7 Akte, 26 Quests)
 
 Die Hauptstory verbindet die vier Händler-Linien mit Mara und den drei Bossen. Der rote Faden: Die Raider sind keine zufälligen Banden. Auf Befehlsblättern mit einem Nietenkopf-Stempel steht eine Hand, die den Scrap Warlord, den Block Captain und alles dahinter führt. Der Läufer folgt den Blättern von Map zu Map bis zur Schmelze. Am Ende entscheidet er, wem die Beute des Foreman nützen soll.
 
@@ -853,6 +909,41 @@ Der Ofen ist kalt, aber jemand gibt weiter Befehle: eine ruhige Stimme im Funk, 
 | `Q-MAIN-6-04` | The New Man | 22 | The Foreman besiegen; 8 Veteranen oder Champions (Industrial) | 1800 Coins, XP Boss, 4× Field Ration | `Q-MAIN-6-03` |
 | `Q-MAIN-6-05` | Your Truck | 25 | 2× Engine Piston abgeben; 2× Wiring Harness abgeben; 2× Fuel Canister abgeben; 1× Power Core abgeben | 1000 Coins, XP Boss + 4000, Titel „Driver“ | `Q-MAIN-6-04` |
 | `Q-MAIN-6-06` | The Long Watch | 30 | 10 Raids mit 8+ Kills nachts (Suburbs/Industrial) | 6000 Coins, XP Boss + 8000, Dustline AR, Titel „Warden of the Dustline“ | `Q-MAIN-6-05` |
+
+### 10.8 Akt VII – „Die letzte Reihe“ (Harvest Fields, Level 7 bis 24)
+
+Ein Nebenakt: Er hängt nur an `Q-MAIN-1-02` und läuft neben den Akten III bis VI her. Er erzählt, wer der Reaper war.
+
+**Die Geschichte des Reapers.** Lindner war der Erntemeister: dünn, höflich, beim Essen immer der Letzte. Jeden Sommer brachte er mit elf Leuten die Ernte ein, Mara buk das Brot dazu. Am letzten Tag kamen die Raider die Straße herunter. Lindner sagte seinen Leuten: „Legt euch in den Weizen, da findet euch keiner.“ Es fand sie auch keiner. Aber die Mähdrescher liefen noch, nach seinem eigenen Programm: fahren, bis das Feld leer ist. Seitdem mäht er selbst weiter und schärft jeden Tag die Klinge. In seinem Buch steht unter dem letzten Tag „Not finished.“ Er versteckt sich dort, wo er die anderen versteckt hat. Die Raider legen ihm Brot hin, damit er sie vorbeilässt. Besiegt man ihn, steht er am nächsten Morgen wieder im Feld: Solange es nicht fertig ist, ist er es auch nicht (so erklärt die Story, dass der Boss wiederkommt). Am Ende bringt der Läufer den Sommer zu Ende, und Mara schreibt „Done“ in das Buch.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-MAIN-7-01` | Sit Still | 7 | `h_deep_wheat` 15 s halten, im Weizen versteckt; über die County Road extrahieren | 160 Coins, XP L | `Q-MAIN-1-02` |
+| `Q-MAIN-7-02` | Twelve Names | 8 | `q_harvest_log` in der roten Scheune (`h_barn`) bergen | 220 Coins, XP L | `Q-MAIN-7-01` |
+| `Q-MAIN-7-03` | The Polite Man | 10 | `q_whetstone` in der Kathedrale (`h_cathedral`) bergen | 350 Coins, XP XL | `Q-MAIN-7-02` |
+| `Q-MAIN-7-04` | The Reaper | 11 | The Reaper besiegen | 700 Coins, XP Boss | `Q-MAIN-7-03` |
+| `Q-MAIN-7-05` | Give It Back | 19 | `q_whetstone` (ausgegeben) auf `h_threshing_floor` ablegen, 5 s; The Reaper nachts besiegen | 1000 Coins, XP Boss | `Q-MAIN-7-04` |
+| `Q-MAIN-7-06` | The Last Row | 24 | 5 Raids mit 8+ Kills; 8 Veteranen oder Champions aus dem Weizen; `h_threshing_floor` 15 s im Staubsturm halten | 3000 Coins, XP Boss + 4000, Ridge Carbine, Titel „Harvest Master“ | `Q-MAIN-7-05` |
+
+> **Mara (`Q-MAIN-7-04`):** „Danke. Ich decke heute Abend für zwölf. ... Wie? Wer sagt das? Heute früh? Er mäht? (lange Stille) Dann lasse ich den zwölften Teller stehen.“
+
+**Quest-Orte auf den Harvest Fields** (`quests.places.json`):
+
+| ID | Ort | Punkt | Benutzt von |
+| --- | --- | --- | --- |
+| `h_farmhouse` | Bauernhaus | (-46, -40) r 5 | `Q-QM-07-01` |
+| `h_barn` | rote Scheune | (-36, -26) r 6 | `Q-MAIN-7-02` |
+| `h_deep_wheat` | tiefer Weizen | (-18, -6) r 8 | `Q-MAIN-7-01` |
+| `h_crop_circle` | Kornkreis | (0, 8) r 5 | `Q-WD-08-01`, `Q-QM-07-03` |
+| `h_maze_heart` | Herz des Maislabyrinths | (-57, 23) r 4 | `Q-SD-07-02` |
+| `h_graveyard` | Friedhof der Mähdrescher | (62, 4) r 8 | `Q-SD-07-01` |
+| `h_hangar` | Hangar | (-40, 66) r 6 | `Q-SD-07-04` |
+| `h_windmill` | Windmühle | (-74, 52) r 4 | `Q-QM-07-02` |
+| `h_cathedral` | Kathedrale (Getreidespeicher) | (6, 58) r 8 | `Q-MAIN-7-03`, `Q-AD-08-02` |
+| `h_grain_yard` | Hof um die Kathedrale | (6, 58) 44 x 40 | `Q-AD-08-02`, `Q-SD-07-03` |
+| `h_threshing_floor` | Dreschplatz des Reapers | (58, 58) r 10 | `Q-MAIN-7-05`, `Q-MAIN-7-06` |
+| `h_exit_road`, `h_exit_train`, `h_exit_plane` | County Road, Grain Train, Crop Duster | (76, -72), (30, 74), (-70, 66), je r 8 | `Q-MAIN-7-01`, `Q-SD-07-03`, `Q-SD-07-04` |
+| `h_pivot`, `h_fruit_stand` | Beregnungsarm, Obststand | (46, -46) r 5, (-60, -62) r 4 | noch frei |
 
 ## 11. Wiederholbare Quests und Events
 
@@ -1018,11 +1109,11 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 | Level | Coins pro Quest | XP-Stufe | Dazu |
 | --- | --- | --- | --- |
 | 5 bis 9 | 130 bis 260 | M bis L | Ausrüstung bis Uncommon, einzelne Rare |
-| 10 bis 19 | 90 bis 1200 | L bis XL | Rare, einmal Epic |
+| 10 bis 19 | 90 bis 1200 | L bis XL, Boss-Quests Boss | Rare, einzelne Epic |
 | 20 bis 29 | 750 bis 4000 | XL bis Boss (Finale + 4000) | Epic, ab Level 28 Legendary |
 | 30 bis 38 | 750 bis 6500 | Boss (Finale + 4000 oder + 8000) | Legendary und Titel |
 
-- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500).
+- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields wie Suburbs 650).
 - Keine Kristalle: Die 110 sind mit 108 praktisch vergeben.
 - Jedes verlangte Item fällt auf einer offenen Map oder steht bei einem Händler, dessen Rang mit dem Level der Quest erreichbar ist.
 
@@ -1030,14 +1121,14 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 
 | Bereich | Quests |
 | --- | --- |
-| Quartermaster | 28 (18 + 10) |
-| Weapon Dealer | 32 (20 + 12) |
-| Armor Dealer | 30 (17 + 13) |
-| Scrap Dealer | 29 (18 + 11) |
-| Hauptstory | 20 (14 + 6) |
+| Quartermaster | 31 (18 + 10 + 3) |
+| Weapon Dealer | 35 (20 + 12 + 3) |
+| Armor Dealer | 34 (17 + 13 + 4) |
+| Scrap Dealer | 33 (18 + 11 + 4) |
+| Hauptstory | 26 (14 + 6 + 6) |
 | Boss-Aufträge `Q-IND` | 3 |
 | Geheimquests | 3 |
-| **Summe fest** | **145** |
+| **Summe fest** | **165** |
 | Tägliche Aufträge (Pool) | 9 |
 | Wöchentliche Aufträge (Pool) | 5 |
 | Events (Vorlagen) | 3 |
@@ -1048,6 +1139,7 @@ Von den alten Quests brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-
 
 - Level-Sperre 4 für alle Suburbs-Quests, 10 für alle Industrial-Quests.
 - Andere Abgabe: `Q-QM-03-01` Wiring Harness statt Car Battery, `Q-QM-04-02` Stethoscope statt Syringe, `Q-WD-01-04` Claw Hammer statt Duct Tape, `Q-AD-02-04` Officer's Map Case statt Binoculars.
+- Harvest Fields zählt mit bei: `Q-QM-05-02` (Extrahieren), `Q-WD-06-02`, `Q-WD-06-03`, `Q-WD-06-04` (Kills).
 - Neue Ausrüstung oder Vorräte als Belohnung: `Q-QM-03-02`, `Q-QM-04-03`, `Q-WD-01-02`, `Q-WD-01-04`, `Q-WD-02-03`, `Q-AD-01-02`, `Q-AD-02-01`, `Q-AD-02-03`, `Q-AD-02-04` (Ghillie Poncho statt Blaupause, 70 statt 120 Coins), `Q-AD-03-02`, `Q-SD-01-02`, `Q-IND-03` (Military Ruck statt 4 Electronics).
 
 ### 14.3 Erweiterungs-Roadmap
@@ -1063,7 +1155,8 @@ Von den alten Quests brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-
 
 ### 14.4 Stand der Items in der Wirtschaft
 
-- Die 18 Questitems (5.2) stehen in `tools/economy/data2.js` (Kategorie `Quest`, Status „neu“), im Katalog (`docs/wirtschaft-katalog.md`) und in der Icon-Liste (Paket P5, 18 neue Motive in `motifs.js`).
+- Die drei Questitems der Harvest Fields kommen mit der Map dazu.
+- Die ersten 18 Questitems (5.2) stehen in `tools/economy/data2.js` (Kategorie `Quest`, Status „neu“), im Katalog (`docs/wirtschaft-katalog.md`) und in der Icon-Liste (Paket P5, 18 neue Motive in `motifs.js`).
 - Alles andere sind Katalog-Items. Es wurden keine Items der Wirtschaft verändert.
 - Die Wirtschafts-Invarianten bleiben grün (`node tools/economy/validate.js`): Questitems haben Preis 0 und fallen aus den Preisprüfungen.
 - Im Spiel gibt es die Kategorie `Quest` noch nicht (`ItemCategory`, Q1). Bis dahin bauen `EconomyContentBuilder` und `gen-cs.js` nur Tauschwaren und Wertsachen und ignorieren Questitems.

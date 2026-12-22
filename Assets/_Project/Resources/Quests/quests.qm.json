@@ -214,7 +214,7 @@
       "objectives": [
         { "kind": "USE", "item": "canned_beans", "count": 2 },
         { "kind": "USE", "item": "jerky", "count": 2 },
-        { "kind": "EXTRACT", "count": 2, "maps": [ "suburbs" ] }
+        { "kind": "EXTRACT", "count": 2, "maps": [ "suburbs", "fields" ] }
       ],
       "reward": { "coins": 200, "xp_tier": "L", "items": [ { "item": "mre", "count": 3 }, { "item": "rush_soda", "count": 2 } ] }
     },

@@ -20,13 +20,15 @@ namespace Dustline.Quests
         public string to = "";
         // only raids on these maps count (empty = any map)
         public List<string> maps = new List<string>();
-        // VISIT, PLACE, SEARCH, KILL, STREAK, RAIDS: a place from the pack's places (KILL: kills inside it)
+        // VISIT, PLACE, SEARCH, KILL, STREAK, RAIDS: a place from the pack's places (KILL: kills inside it, EXTRACT: the exit)
         public string place = "";
         // FETCH: where the item lies, one piece per place
         public List<string> places = new List<string>();
-        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor) or any
+        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor, the_reaper) or any
         public string target = "";
         // KILL and BOSS: night, day, pistol, rifle, energy, weapon:<item id>, dist:<meters>, buff:<item id> (its effect runs)
+        // Harvest Fields: in_wheat (the player stands in tall crop), storm (the dust storm runs), ring_stands (BOSS: at least a
+        // third of the wheat around the threshing floor is left); in_wheat and storm for VISIT too, storm for SEARCH
         // these and VISIT, SEARCH, EXTRACT, RAIDS, STREAK: wear:<item id>, all of them at once; the raid kinds know night and day too
         public List<string> cond = new List<string>();
         // VISIT and PLACE: seconds to stay inside the place
@@ -211,7 +213,12 @@ namespace Dustline.Quests
         // read from the state every time, never stored: goods in storage, ranks, buildings, the tutorial
         public static bool Live(string kind) => kind == HandIn || kind == State;
 
-        public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy" };
+        // Harvest Fields only: noted by the QuestRaidDirector at that very moment
+        public const string InWheat = "in_wheat";
+        public const string Storm = "storm";
+        public const string RingStands = "ring_stands";
+
+        public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy", InWheat, Storm, RingStands };
         // conditions that name an item: the weapon in hand, a worn piece of gear, a supply whose effect runs
         public const string Weapon = "weapon:";
         public const string Wear = "wear:";
@@ -229,7 +236,11 @@ namespace Dustline.Quests
         // Whether an objective of this kind looks at the condition at all.
         public static bool Heeds(string kind, string cond)
         {
+            if (cond == RingStands)
+                return kind == Boss;
             if (kind == Kill || kind == Boss)
+                return true;
+            if (cond == Storm && (kind == Visit || kind == Search) || cond == InWheat && kind == Visit)
                 return true;
             bool raid = cond == "night" || cond == "day" || cond.StartsWith(Wear, StringComparison.Ordinal);
             if (kind == Streak || kind == Raids)
@@ -238,7 +249,7 @@ namespace Dustline.Quests
         }
 
         public static readonly string[] Targets = { "", "any", "raider", "scavenger", "elite" };
-        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor" };
+        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor", "the_reaper" };
         public static readonly string[] States = { "tutorial", "camp", "built", "rank2" };
         public static readonly string[] Givers = { "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer", Mara };
 

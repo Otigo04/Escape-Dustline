@@ -66,6 +66,8 @@ namespace Dustline.Tests
             CollectionAssert.AreEqual(new[] { "valeria" }, RaidMaps.All.Where(m => RaidMapAccess.Of(state, m).Open).Select(m => m.Id).ToArray());
             Assert.AreEqual("valeria", RaidMapAccess.Best(state).Id);
             Assert.AreEqual("suburbs", RaidMapAccess.Best(AtLevel(4)).Id);
+            Assert.AreEqual("suburbs", RaidMapAccess.Best(AtLevel(6)).Id);
+            Assert.AreEqual("fields", RaidMapAccess.Best(AtLevel(7)).Id);
             Assert.AreEqual("industrial", RaidMapAccess.Best(AtLevel(10)).Id);
             Assert.AreEqual("industrial", RaidMapAccess.Best(AtLevel(50)).Id, "announced maps never count");
         }
@@ -95,6 +97,7 @@ namespace Dustline.Tests
             GameState state = GameState.FromSaveData(old, null);
             CollectionAssert.AreEqual(new[] { "valeria", "suburbs", "industrial" }, state.UnlockedMaps);
             Assert.IsTrue(RaidMapAccess.CanPlay(state, "industrial"));
+            Assert.IsFalse(RaidMapAccess.CanPlay(state, "fields"), "Harvest Fields came later and follows its level");
 
             GameState again = GameState.FromSaveData(state.ToSaveData(), null);
             Assert.IsTrue(RaidMapAccess.CanPlay(again, "industrial"), "still there after the next save");

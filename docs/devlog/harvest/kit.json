@@ -1,0 +1,375 @@
+{
+ "note": "PLANNED sizes [x, y, z] in metres; real values follow",
+ "models": {
+  "Cathedral": {
+   "size": [
+    22,
+    24,
+    14
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "GrainSilo": {
+   "size": [
+    7,
+    16,
+    7
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "ConveyorBridge": {
+   "size": [
+    14,
+    12,
+    2
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Combine": {
+   "size": [
+    5.2,
+    4,
+    8
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Combine_Wreck_A": {
+   "size": [
+    5.2,
+    4,
+    8
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Combine_Wreck_B": {
+   "size": [
+    5.2,
+    4,
+    8
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Combine_Wreck_C": {
+   "size": [
+    5.2,
+    4,
+    8
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "PivotArm": {
+   "size": [
+    3,
+    4,
+    24
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "RedBarn": {
+   "size": [
+    14,
+    9,
+    10
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Hangar": {
+   "size": [
+    12,
+    6,
+    12
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "CropDuster": {
+   "size": [
+    11,
+    3,
+    8
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Tractor": {
+   "size": [
+    2.4,
+    2.6,
+    4
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "GrainTruck_Tipped": {
+   "size": [
+    7,
+    3,
+    3
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "GrainWagon": {
+   "size": [
+    3,
+    3.6,
+    9
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "FruitStand": {
+   "size": [
+    4,
+    2.6,
+    2.5
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "ChickenCoop": {
+   "size": [
+    3,
+    2.2,
+    2.5
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Scarecrow_A": {
+   "size": [
+    1.6,
+    2.4,
+    0.5
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Scarecrow_B": {
+   "size": [
+    1.6,
+    2.4,
+    0.5
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Scarecrow_C": {
+   "size": [
+    1.6,
+    2.4,
+    0.5
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Corn_Wall": {
+   "size": [
+    2,
+    2.6,
+    1
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Wheat_Clump": {
+   "size": [
+    1,
+    1.5,
+    1
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Corn_Clump": {
+   "size": [
+    1,
+    2.6,
+    1
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Sunflower_Clump": {
+   "size": [
+    1,
+    1.8,
+    1
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Stubble_Clump": {
+   "size": [
+    1,
+    0.18,
+    1
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "RoundBale": {
+   "size": [
+    1.6,
+    1.6,
+    1.4
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "BaleStack": {
+   "size": [
+    4,
+    2.6,
+    2
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Plow": {
+   "size": [
+    2.4,
+    1.3,
+    2.6
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "SeedDrill": {
+   "size": [
+    4,
+    1.6,
+    2
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "FuelTank": {
+   "size": [
+    2.6,
+    2.2,
+    1.4
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "Windsock": {
+   "size": [
+    2.2,
+    5,
+    0.7
+   ],
+   "tris": null,
+   "children": [],
+   "extra": false
+  },
+  "WindPump": {
+   "size": [
+    2.6,
+    8,
+    2.6
+   ],
+   "tris": null,
+   "children": [],
+   "extra": true
+  },
+  "WickerFigure": {
+   "size": [
+    3,
+    6,
+    1.6
+   ],
+   "tris": null,
+   "children": [],
+   "extra": true
+  },
+  "GrainSpill": {
+   "size": [
+    3.4,
+    0.7,
+    3
+   ],
+   "tris": null,
+   "children": [],
+   "extra": true
+  },
+  "Pipe_Broken": {
+   "size": [
+    4,
+    0.8,
+    1.2
+   ],
+   "tris": null,
+   "children": [],
+   "extra": true
+  },
+  "FieldKitchen": {
+   "size": [
+    3.4,
+    2.4,
+    2.2
+   ],
+   "tris": null,
+   "children": [],
+   "extra": true
+  },
+  "CircleStone": {
+   "size": [
+    0.9,
+    1.5,
+    0.6
+   ],
+   "tris": null,
+   "children": [],
+   "extra": true
+  },
+  "ReaperTotem": {
+   "size": [
+    1.2,
+    2.8,
+    1
+   ],
+   "tris": null,
+   "children": [],
+   "extra": true
+  }
+ }
+}

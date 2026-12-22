@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Dustline.Enemies
 {
-    // How the three bosses move: their own standing, walking, attacks, roar, rage, hits and death over the ordinary
+    // How the bosses move: their own standing, walking, attacks, roar, rage, hits and death over the ordinary
     // figure (CharacterMoves), what they carry in the left hand, and the small effects that go with it. Only for the eye:
     // the boss scripts say what happens and when, this shows it. It has no Update of its own and runs with the avatar, so
     // a sleeping boss costs nothing.
@@ -28,6 +28,7 @@ namespace Dustline.Enemies
         const float SpasmSeconds = 1.3f;
 
         static readonly Color Dust = new Color(0.52f, 0.45f, 0.35f);
+        static readonly Color Straw = new Color(0.82f, 0.66f, 0.3f);
 
         RangedEnemy self;
         Health body;
@@ -321,6 +322,9 @@ namespace Dustline.Enemies
             if (step == lastStep)
                 return;
             lastStep = step;
+            // the Reaper walks without a sound, only his run raises dust
+            if (boss.Kind == BossKind.Reaper && !run)
+                return;
             if (now < nextDust || visual.Speed < 0.5f || (!run && (carried > 0.5f || walking < 0.6f)) || !Near(DustWithin))
                 return;
             nextDust = now + StepEvery;
@@ -358,6 +362,14 @@ namespace Dustline.Enemies
                     Vector3 ground = AbilityFx.GroundUnder(transform);
                     for (int i = 0; i < 6; i++)
                         CombatFx.Arc(chest, ground + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 2.4f, AbilityFx.Current);
+                    break;
+                case BossKind.Reaper:
+                    // straw bursts out of the coat
+                    if (!Due(age, 0, 0.36f))
+                        return;
+                    for (int i = 0; i < 4; i++)
+                        CombatFx.Splinters(chest + Quaternion.Euler(0f, i * 90f, 0f) * transform.forward * 0.4f, DestructibleKind.Sandbag, Straw);
+                    CombatFx.Shake(0.2f, 0.1f);
                     break;
                 case BossKind.Compactor:
                     // three times the door into the ground

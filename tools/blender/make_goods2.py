@@ -511,7 +511,60 @@ def crystal_skull():
     return r
 
 
-GOODS = [dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
+# ---------------------------------------------------------------- quest items of Harvest Fields
+
+def q_harvest_log():
+    r = root("q_harvest_log")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, 18, 0))
+    box("Back", (0.36, 0.022, 0.48), (0, 0.011, 0), m('wood_d'), t, 0.006)
+    box("Pages", (0.335, 0.06, 0.45), (0.006, 0.052, 0), m('paper'), t, 0.004)
+    box("Cover", (0.36, 0.022, 0.48), (0, 0.093, 0), m('wood'), t, 0.006)
+    box("Spine", (0.03, 0.112, 0.484), (-0.178, 0.052, 0), m('wood_d'), t, 0.01)
+    box("Strap", (0.374, 0.12, 0.04), (0.003, 0.052, -0.1), m('wood_d'), t, 0.006)
+    box("Buckle", (0.06, 0.014, 0.06), (0.05, 0.118, -0.1), m('brass'), t, 0.004)
+    cyl("Stain", 0.06, 0.004, (0.08, 0.106, 0.15), m('wood_d'), t, 10)
+    # an ear of wheat on the cover
+    pipe("Stalk", [(-0.1, 0.115, -0.05), (-0.03, 0.118, 0.06), (0.0, 0.12, 0.3)], 0.007, m('gold_d'), t)
+    for i in range(6):
+        for s in (-1, 1):
+            blob("Grain", (0.017, 0.017, 0.033), (s * 0.02 + 0.0, 0.124, 0.17 + i * 0.034), m('gold' if i % 2 else 'gold_l'), t, 1)
+    return r
+
+
+def q_whetstone():
+    r = root("q_whetstone")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, 35, 0))
+    # worn hollow: thick ends, thin middle
+    for i, h in enumerate((0.1, 0.082, 0.062, 0.05, 0.062, 0.082, 0.1)):
+        box("Stone%d" % i, (0.15, h, 0.0702), (0, h / 2 + 0.02, -0.21 + i * 0.07), m('silver_d' if i % 2 else 'silver'), t, 0)
+    box("Sleeve", (0.19, 0.15, 0.2), (0, 0.075, -0.2), m('wood'), t, 0.012)
+    box("Hem", (0.198, 0.158, 0.03), (0, 0.077, -0.105), m('wood_d'), t, 0.006)
+    for x in (-0.06, 0.0, 0.06):
+        box("Stitch", (0.03, 0.006, 0.008), (x, 0.152, -0.16), m('paper'), t, 0)
+    return r
+
+
+def q_combine_box():
+    r = root("q_combine_box")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -20, 0))
+    box("Body", (0.56, 0.24, 0.34), (0, 0.12, 0), m('teal'), t, 0.014)
+    box("Panel", (0.48, 0.012, 0.26), (0, 0.245, 0), m('steel_d'), t, 0.004)
+    for x, k in ((-0.16, 'red'), (-0.06, 'amber'), (0.04, 'green')):
+        cyl("Button", 0.032, 0.03, (x, 0.265, 0.05), m(k), t, 10)
+    cyl("Dial", 0.055, 0.03, (0.16, 0.265, 0.03), m('white'), t, 12)
+    box("Needle", (0.008, 0.006, 0.05), (0.16, 0.284, 0.045), m('red'), t, 0)
+    cyl("LeverFoot", 0.03, 0.03, (-0.06, 0.26, -0.07), m('steel'), t, 8)
+    cyl("Lever", 0.01, 0.12, (-0.06, 0.32, -0.07), m('steel'), t, 6)
+    blob("Knob", (0.028, 0.028, 0.028), (-0.06, 0.39, -0.07), m('red'), t, 1)
+    for x, z in ((-0.281, 0.09), (-0.281, -0.08)):
+        box("Rust", (0.006, 0.07, 0.09), (x, 0.05, z), m('wood'), t, 0)
+    box("RustFront", (0.14, 0.05, 0.006), (0.17, 0.05, 0.171), m('wood'), t, 0)
+    pipe("CableRed", [(0.28, 0.15, 0.06), (0.36, 0.14, 0.08), (0.4, 0.04, 0.14), (0.34, 0.016, 0.26)], 0.013, m('red'), t)
+    pipe("CableBlack", [(0.28, 0.12, -0.04), (0.37, 0.1, -0.05), (0.43, 0.016, 0.02), (0.44, 0.016, 0.18)], 0.013, m('black'), t)
+    return r
+
+
+GOODS = [q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
          stethoscope, map_case, geiger_counter, microscope, pocket_generator, satellite_receiver,
          lucky_dice, snow_globe, bowling_trophy, perfume_bottle, gold_tooth, brass_compass, silver_coins, vintage_camera, war_medal, music_box,
          golden_duck, ruby_brooch, marble_bust, crystal_skull]

@@ -298,6 +298,76 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void HarvestFields_CropStormAndRing_CountAtTheRightMoment()
+        {
+            QuestObjective hidden = O("KILL", 2);
+            hidden.cond.Add("in_wheat");
+            QuestObjective dust = O("KILL");
+            dust.cond.Add("storm");
+            QuestObjective boss = O("BOSS");
+            boss.target = "the_reaper";
+            boss.cond.Add("ring_stands");
+            QuestObjective sit = O("VISIT");
+            sit.place = "yard";
+            sit.cond.Add("in_wheat");
+            sit.cond.Add("storm");
+            QuestObjective open = O("SEARCH");
+            open.cond.Add("storm");
+            QuestDef q = Quest("Q1", hidden, dust, boss, sit, open);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport bare = Raid(true);
+            bare.Kills.Add(Kill());
+            bare.Kills.Add(new KillRecord { Boss = true, BossId = "the_reaper" });
+            bare.Visited.Add(new SpotRecord { Place = "yard", InWheat = true });
+            bare.Opened.Add(new OpenRecord { Kind = "suitcase" });
+            book.ApplyRaid(bare);
+            for (int i = 0; i < 5; i++)
+                Assert.AreEqual(0, book.Progress(q, i), "objective " + i);
+
+            RaidReport good = Raid(true);
+            KillRecord k = Kill();
+            k.InWheat = true;
+            good.Kills.Add(k);
+            k.Storm = true;
+            good.Kills.Add(k);
+            good.Kills.Add(new KillRecord { Boss = true, BossId = "the_reaper", RingStands = true });
+            good.Visited.Add(new SpotRecord { Place = "yard", InWheat = true, Storm = true });
+            good.Opened.Add(new OpenRecord { Kind = "suitcase", Storm = true });
+            book.ApplyRaid(good);
+            Assert.AreEqual(QuestStatus.Ready, book.Status(q));
+        }
+
+        [Test]
+        public void Extract_AtACertainExit()
+        {
+            QuestObjective home = O("EXTRACT");
+            home.place = "yard";
+            QuestDef q = Quest("Q1", home);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+            book.ApplyRaid(Raid(true));
+            Assert.AreEqual(0, book.Progress(q, 0), "left by another exit");
+            RaidReport r = Raid(true);
+            r.EndX = 12f;
+            r.EndZ = 9f;
+            Assert.AreEqual(1, book.Preview(q, r.Copy())[0], "the copy for the HUD keeps the spot");
+            book.ApplyRaid(r);
+            Assert.AreEqual(1, book.Progress(q, 0));
+        }
+
+        [Test]
+        public void Visible_SortsByChapter_WhateverFileAQuestComesFrom()
+        {
+            QuestDef late = Quest("Late", O("KILL"));
+            late.chapter = 3;
+            late.rank = 1;
+            QuestBook book = Book(Pack(late, Quest("First", O("KILL")), Quest("Second", O("KILL"))));
+            CollectionAssert.AreEqual(new[] { "First", "Second", "Late" }, book.Visible("weapon_dealer").Select(q => q.id).ToArray());
+        }
+
+        [Test]
         public void Validator_FindsConditionsNobodyLooksAt()
         {
             QuestObjective heal = O("HEAL");
@@ -307,6 +377,9 @@ namespace Dustline.Tests
             string all = string.Join("\n", QuestPack.Validate(Pack(Quest("Q1", heal, kill)), new QuestChecks { ItemExists = id => id == "cigarettes" }));
             StringAssert.Contains("never looked at", all);
             StringAssert.Contains("no_such_vest", all);
+            Assert.IsFalse(QuestKinds.Heeds("SEARCH", "in_wheat"), "no container stands in the crop for this");
+            Assert.IsFalse(QuestKinds.Heeds("KILL", "ring_stands"));
+            Assert.IsFalse(QuestKinds.Heeds("EXTRACT", "storm"));
         }
 
         [Test]
@@ -316,6 +389,10 @@ namespace Dustline.Tests
             Assert.AreEqual("Defeat 6 enemies at night, on C, wearing A + B", QuestText.Objective(o, null, id => id.ToUpperInvariant()));
             var use = new QuestObjective { kind = "USE", item = "c", count = 2 };
             Assert.AreEqual("Use C 2 times in raids", QuestText.Objective(use, null, id => id.ToUpperInvariant()));
+            var crop = new QuestObjective { kind = "KILL", count = 5, cond = new List<string> { "in_wheat", "storm" }, maps = new List<string> { "fields" } };
+            Assert.AreEqual("Defeat 5 enemies in the Harvest Fields hidden in the crop, during the dust storm", QuestText.Objective(crop, null, null));
+            var reaper = new QuestObjective { kind = "BOSS", target = "the_reaper", cond = new List<string> { "ring_stands" } };
+            Assert.AreEqual("Defeat The Reaper before his wheat ring is gone", QuestText.Objective(reaper, null, null));
             var raids = new QuestObjective { kind = "RAIDS", count = 4, min_kills = 8, target = "raider" };
             Assert.AreEqual("Extract 4 raids with 8+ raiders down each", QuestText.Objective(raids, null, null));
         }
@@ -681,11 +758,11 @@ namespace Dustline.Tests
         {
             QuestPack pack = Bundled(out _);
             int Count(string prefix) => pack.quests.Count(q => q.id.StartsWith(prefix, StringComparison.Ordinal));
-            Assert.AreEqual(18 + 10, Count("Q-QM-"));
-            Assert.AreEqual(20 + 12, Count("Q-WD-"));
-            Assert.AreEqual(17 + 13, Count("Q-AD-"));
-            Assert.AreEqual(18 + 11, Count("Q-SD-"));
-            Assert.AreEqual(14 + 6, Count("Q-MAIN-"));
+            Assert.AreEqual(18 + 10 + 3, Count("Q-QM-"));
+            Assert.AreEqual(20 + 12 + 3, Count("Q-WD-"));
+            Assert.AreEqual(17 + 13 + 4, Count("Q-AD-"));
+            Assert.AreEqual(18 + 11 + 4, Count("Q-SD-"));
+            Assert.AreEqual(14 + 6 + 6, Count("Q-MAIN-"));
             Assert.AreEqual(3, Count("Q-SEC-"));
 
             // the first quests of the Industrial Zone (masterplan 14.2, plus Q-SD-04-03 that follows Q-SD-04-02, and the boss jobs);
@@ -721,7 +798,7 @@ namespace Dustline.Tests
             }
             foreach (EconomyContent.Item item in EconomyContent.QuestItems)
                 Assert.IsTrue(used.Contains(item.Id), $"quest item {item.Id} is used by no quest");
-            Assert.AreEqual(18, EconomyContent.QuestItems.Length);
+            Assert.AreEqual(18 + 3 + 3, EconomyContent.QuestItems.Length);
         }
 
         [Test]
@@ -792,7 +869,8 @@ namespace Dustline.Tests
             QuestPack pack = Bundled(out _);
             foreach (QuestPlace p in pack.places)
             {
-                float half = p.map == "valeria" ? 56f : p.map == "suburbs" ? 80f : Dustline.Raid.IndustrialLayout.Half;
+                float half = p.map == "valeria" ? 56f : p.map == "suburbs" ? 80f
+                    : p.map == "fields" ? Dustline.Raid.HarvestLayout.Half : Dustline.Raid.IndustrialLayout.Half;
                 Assert.LessOrEqual(Mathf.Abs(p.x), half, p.id);
                 Assert.LessOrEqual(Mathf.Abs(p.z), half, p.id);
             }
@@ -806,6 +884,7 @@ namespace Dustline.Tests
                             ? Dustline.Raid.ValeriaLayout.Containers.Select(c => new Vector2(c.X, c.Z))
                             : place.map == "suburbs"
                                 ? Dustline.Raid.SuburbsLayout.Containers.Select(c => new Vector2(c.X, c.Z))
+                                : place.map == "fields" ? QuestContentTests.FieldsContainers().Select(c => c.at)
                                 : Dustline.Raid.IndustrialLayout.Containers.Where(c => c.Floor == place.floor && string.IsNullOrEmpty(c.Variant)).Select(c => c.At);
                         Assert.IsTrue(spots.Any(s => Vector2.Distance(s, new Vector2(place.x, place.z)) < 9f),
                             $"{q.id}: no container near {id}");

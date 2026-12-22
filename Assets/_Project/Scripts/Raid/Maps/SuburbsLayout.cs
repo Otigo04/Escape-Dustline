@@ -38,6 +38,11 @@ namespace Dustline.Raid
         public const float GateWidth = 8f;
         public const float FenceZ = 44f;
         public static readonly Vector3 PlayerStart = new Vector3(-72f, 0f, -72f);
+        // one of these is rolled per raid (RaidSpawns), the first is PlayerStart
+        public static readonly Vector2[] PlayerStarts =
+        {
+            new Vector2(-72f, -72f), new Vector2(77f, 49f), new Vector2(-77f, 74f), new Vector2(77f, -77f), new Vector2(-36f, 4f), new Vector2(-10f, 71f)
+        };
 
         public const string Scavenger = "Enemy_Ranged";
         public const string Raider = "Enemy_Raider";

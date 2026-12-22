@@ -121,6 +121,7 @@ namespace Dustline.Economy
             new Item("foreman_key", "Item_ForemanKey", "Foreman's Master Key", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 1, 1, 1800, 0, "gold_ring", "Opens the smelter vault. And a lot of questions."),
             new Item("dynamo_core", "Item_DynamoCore", "Dynamo's Core", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 1, 1, 1400, 0, "gold_ring", "Still spinning. The whole plant went quiet without it."),
             new Item("compactor_plate", "Item_CompactorPlate", "Compactor's Plate", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 2, 2, 1, 1500, 0, "gold_ring", "A car door, pressed flat, with a dent for every scavenger."),
+            new Item("reaper_sickle", "Item_ReaperSickle", "Reaper's Sickle", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 2, 1, 1500, 0, "gold_ring", "Never blunt. He had all the time in the world for it."),
             new Item("metal_plate", "Item_MetalPlate", "Metal Plate", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Tools, 1, 1, 10, 20, 0, "metal", "Flattened, cut and drilled. Ready for armor."),
             new Item("gun_parts", "Item_GunParts", "Gun Parts", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Tools, 1, 1, 10, 22, 0, "metal", "Springs, pins and a trigger group."),
             new Item("fabric_roll", "Item_FabricRoll", "Fabric Roll", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Household, 1, 1, 10, 14, 0, "energy_bar", "Patched cloth, taped into something useful."),
@@ -309,6 +310,7 @@ namespace Dustline.Economy
             new Share("Loot_CorpseForeman", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
             new Share("Loot_CorpseDynamo", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
             new Share("Loot_CorpseCompactor", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
+            new Share("Loot_CorpseReaper", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 39, 27, 18, 10, 6, 0 }),
         };
 
         // Weapons, armor and throwables of the economy catalog that are in the game: names, prices and sizes. Their combat
@@ -530,6 +532,9 @@ namespace Dustline.Economy
             ("Loot_CorpseCompactor", "iron_stim", 4),
             ("Loot_CorpseCompactor", "juggernaut_boots", 4),
             ("Loot_CorpseCompactor", "mule_frame", 4),
+            ("Loot_CorpseReaper", "shadow_stim", 4),
+            ("Loot_CorpseReaper", "exo_greaves", 5),
+            ("Loot_CorpseReaper", "juggernaut_helm", 3),
         };
 
         // Quest items (phase Q): not sold, not in loot tables, placed by the quests themselves.
@@ -553,6 +558,10 @@ namespace Dustline.Economy
             new Item("q_medical_reserve", "Item_QMedicalReserve", "Medical Reserve Case", ItemCategory.Quest, Rarity.Epic, ItemTag.Medical, 2, 1, 1, 0, 0, "electronics", "A locked case with a red cross, kept like a treasure."),
             new Item("q_foreman_dispatch", "Item_QForemanDispatch", "Foreman's Dispatch", ItemCategory.Quest, Rarity.Rare, ItemTag.Intel, 1, 1, 3, 0, 0, "raider_orders", "Orders signed with a rivet-head stamp. Same hand every time."),
             new Item("q_stolen_list", "Item_QStolenList", "Ledger of Stolen Goods", ItemCategory.Quest, Rarity.Epic, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Everything the raiders took from the camp, and who bought it."),
+            // Harvest Fields
+            new Item("q_harvest_log", "Item_QHarvestLog", "Harvest Log", ItemCategory.Quest, Rarity.Uncommon, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Twelve names. Eleven are crossed out with a ruler."),
+            new Item("q_whetstone", "Item_QWhetstone", "Worn Whetstone", ItemCategory.Quest, Rarity.Rare, ItemTag.None, 1, 1, 1, 0, 0, "matchbox", "Thin as a coin. Somebody uses it every day."),
+            new Item("q_combine_box", "Item_QCombineBox", "Combine Control Box", ItemCategory.Quest, Rarity.Uncommon, ItemTag.None, 2, 1, 1, 0, 0, "car_battery", "A note inside the lid: Drive until the field is empty. L."),
         };
 
         // Items of the economy catalog that are not in the game yet: id, name, category, sell value.
@@ -630,6 +639,7 @@ namespace Dustline.Economy
             ("Container_CorpseForeman", "foreman_key"),
             ("Container_CorpseDynamo", "dynamo_core"),
             ("Container_CorpseCompactor", "compactor_plate"),
+            ("Container_CorpseReaper", "reaper_sickle"),
         };
     }
 }

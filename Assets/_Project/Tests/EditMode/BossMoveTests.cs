@@ -10,7 +10,7 @@ namespace Dustline.Tests
     // left standing when an attack is broken off.
     public class BossMoveTests
     {
-        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor };
+        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper };
 
         static BossMoveInfo Info(BossKind boss, BossMove move)
         {
@@ -31,6 +31,13 @@ namespace Dustline.Tests
             Assert.AreEqual(CompactorBoss.CubeWarn, Info(BossKind.Compactor, BossMove.Crane).Contact);
             Assert.AreEqual(BossMath.StunSeconds, Info(BossKind.Compactor, BossMove.Stun).Length);
             Assert.GreaterOrEqual(Info(BossKind.Compactor, BossMove.Magnet).Length, CompactorBoss.MagnetWarn + CompactorBoss.MagnetSeconds);
+            Assert.AreEqual(ReaperBoss.SweepWarn, Info(BossKind.Reaper, BossMove.Sweep).Contact);
+            Assert.AreEqual(ReaperBoss.ThrowWarn, Info(BossKind.Reaper, BossMove.Throw).Contact);
+            Assert.AreEqual(ReaperBoss.CatchLead, Info(BossKind.Reaper, BossMove.Catch).Contact);
+            Assert.AreEqual(ReaperBoss.DiveSeconds, Info(BossKind.Reaper, BossMove.Dive).Contact);
+            Assert.AreEqual(ReaperBoss.LeapWarn, Info(BossKind.Reaper, BossMove.Leap).Contact);
+            Assert.AreEqual(ReaperBoss.HarvestWarn, Info(BossKind.Reaper, BossMove.Harvest).Contact);
+            Assert.AreEqual(ReaperBoss.StunSeconds, Info(BossKind.Reaper, BossMove.Stun).Length);
         }
 
         static IEnumerable<string> Clips()

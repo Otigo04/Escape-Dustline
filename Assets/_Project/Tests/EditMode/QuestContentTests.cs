@@ -36,6 +36,24 @@ namespace Dustline.Tests
             obtainable = Obtainable();
         }
 
+        // Kind and place of the containers of Harvest Fields that are there in every raid. Read by name, so the quests do
+        // not care how the layout writes them down (Model or Kind, X and Z or At).
+        internal static List<(string kind, Vector2 at)> FieldsContainers()
+        {
+            var list = new List<(string, Vector2)>();
+            var spots = typeof(HarvestLayout).GetField("Containers")?.GetValue(null) as System.Collections.IEnumerable;
+            Assert.IsNotNull(spots, "HarvestLayout.Containers");
+            foreach (object spot in spots)
+            {
+                object Get(string name) => spot.GetType().GetField(name)?.GetValue(spot);
+                if (!string.IsNullOrEmpty(Get("Variant") as string))
+                    continue;
+                Vector2 at = Get("At") is Vector2 v ? v : new Vector2((float)Get("X"), (float)Get("Z"));
+                list.Add(((Get("Model") ?? Get("Kind")) as string, at));
+            }
+            return list;
+        }
+
         static RaidMap Map(string id) => Array.Find(RaidMaps.All, m => m.Id == id);
 
         static IEnumerable<QuestObjective> All(QuestDef q) => q.objectives.Concat(q.choices.SelectMany(c => c.objectives));
@@ -84,6 +102,7 @@ namespace Dustline.Tests
 
             Drops("valeria", ValeriaLayout.Containers.Where(c => c.Variant == null).Select(c => c.Model));
             Drops("suburbs", SuburbsLayout.Containers.Where(c => c.Variant == null).Select(c => c.Model));
+            Drops("fields", FieldsContainers().Select(c => c.kind));
             Drops("industrial", IndustrialLayout.Containers.Where(c => string.IsNullOrEmpty(c.Variant)).Select(c => c.Kind));
 
             var config = Resources.Load<HubConfig>("HubConfig");
@@ -172,6 +191,7 @@ namespace Dustline.Tests
             {
                 { "valeria", ValeriaLayout.Containers.Select(c => c.Model).ToList() },
                 { "suburbs", SuburbsLayout.Containers.Select(c => c.Model).ToList() },
+                { "fields", FieldsContainers().Select(c => c.kind).ToList() },
                 { "industrial", IndustrialLayout.Containers.Select(c => c.Kind).ToList() }
             };
             foreach (QuestDef q in pack.quests)
@@ -185,6 +205,8 @@ namespace Dustline.Tests
         {
             switch (o.kind)
             {
+                // the storm blows for less than a minute, once per raid
+                case QuestKinds.Kill when o.cond.Contains(QuestKinds.Storm): return o.count / 2f;
                 case QuestKinds.Kill: return o.count / (o.target == "elite" ? 4f : o.target == "raider" ? 7f : 9f) * (o.cond.Count > 0 ? 1.5f : 1f);
                 case QuestKinds.Boss: return 1.5f * o.count;
                 case QuestKinds.Streak:
@@ -201,7 +223,7 @@ namespace Dustline.Tests
         }
 
         // What a good raid brings home (economy spec 13).
-        static int Income(string map) => map == "industrial" ? 1500 : map == "suburbs" ? 650 : 250;
+        static int Income(string map) => map == "industrial" ? 1500 : map == "suburbs" || map == "fields" ? 650 : 250;
 
         [Test]
         public void NoReward_IsWorthMoreThanTheWork()
@@ -220,12 +242,42 @@ namespace Dustline.Tests
 
                 var maps = all.SelectMany(o => o.maps.Count > 0 || string.IsNullOrEmpty(o.place) ? o.maps : new List<string> { pack.Place(o.place).map }).ToList();
                 if (maps.Count == 0)
-                    maps = new List<string> { "valeria", "suburbs", "industrial" };
+                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial" };
                 int income = maps.Where(m => Map(m).UnlockLevel <= OfferedAt(q)).Max(Income);
                 int paid = q.reward.coins + (q.choices.Count > 0 ? q.choices.Max(c => c.reward.coins) : 0) + q.reward.items.Sum(i => Sell(i.item) * i.count);
                 float worth = goods * 1.5f + (raids > 0f ? Mathf.Max(1f, raids) * income : 0f);
                 Assert.LessOrEqual(paid, worth, $"{q.id}: pays {paid} for work worth {worth:0}");
             }
+        }
+
+        [Test]
+        public void HarvestFields_FillsTheGapBeforeTheIndustrialZone()
+        {
+            List<QuestDef> fields = pack.quests.Where(q => q.maps.Contains("fields")).ToList();
+            Assert.AreEqual(20, fields.Count);
+            foreach (string giver in QuestKinds.Givers)
+                Assert.IsTrue(fields.Exists(q => q.giver == giver && OfferedAt(q) < 10), $"{giver} has nothing there before level 10");
+            foreach (QuestDef q in fields)
+            {
+                CollectionAssert.AreEqual(new[] { "fields" }, q.maps, q.id);
+                Assert.AreEqual(0, q.reward.crystals, q.id);
+                Assert.LessOrEqual(OfferedAt(q), 24, q.id);
+                // the storm and the crop are only there
+                foreach (QuestObjective o in All(q).Where(o => string.IsNullOrEmpty(o.place) && (o.kind == QuestKinds.Kill || o.kind == QuestKinds.Raids ||
+                                                               o.kind == QuestKinds.Search || o.kind == QuestKinds.Extract)))
+                    CollectionAssert.AreEqual(new[] { "fields" }, o.maps, q.id);
+            }
+            foreach (QuestDef q in pack.quests)
+                foreach (QuestObjective o in All(q).Where(o => o.cond.Contains(QuestKinds.InWheat) || o.cond.Contains(QuestKinds.Storm) || o.cond.Contains(QuestKinds.RingStands)))
+                    Assert.Contains("fields", q.maps, q.id);
+        }
+
+        [Test]
+        public void PlacesWithAContainerToSearch_HaveOne()
+        {
+            foreach (QuestDef q in pack.quests.Where(q => q.maps.Contains("fields")))
+                foreach (QuestObjective o in All(q).Where(o => o.kind == QuestKinds.Search && !string.IsNullOrEmpty(o.place)))
+                    Assert.IsTrue(FieldsContainers().Exists(c => pack.Place(o.place).Contains(c.at.x, c.at.y)), $"{q.id}: no container in {o.place}");
         }
 
         [Test]
