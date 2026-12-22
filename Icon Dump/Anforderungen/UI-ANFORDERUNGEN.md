@@ -34,6 +34,7 @@ Das UI ist bisher komplett per Stylesheet gezeichnet (Farbflächen mit runden Ec
 | `btn_round.png` / `btn_round_pressed.png` | 128 x 128 | – | Runder Icon-Knopf (Geschenk, Zahnrad) |
 | `btn_menu.png` / `btn_menu_pressed.png` | 240 x 200 | 40 px | Knöpfe der unteren Leiste (Icon kommt oben drauf) |
 | `btn_tab.png` / `btn_tab_active.png` | 160 x 80 | 24 px | Reiter |
+
 | `btn_interact.png` | 256 x 256 | – | Großer runder Interaktionsknopf rechts unten |
 
 ## Anzeigen
@@ -59,12 +60,6 @@ Das UI ist bisher komplett per Stylesheet gezeichnet (Farbflächen mit runden Ec
 
 ## Bildschirme
 
-| Datei | Größe | Inhalt |
-|---|---|---|
-| `logo.png` | 1024 x 512 | Spiel-Logo „Escape Dustline“ (hier ist Text erlaubt) |
-| `splash.png` | 1920 x 1080 | Ladebild mit Logo, Staubhorizont |
-| `bg_menu.png` | 1920 x 1080 | Weicher Hintergrund hinter Fenstern (optional) |
-| `app_icon.png` | 1024 x 1024 | App-Symbol, ohne Transparenz, Ecken eckig (iOS rundet selbst) |
 
 ## Was du mir sonst noch geben kannst
 
