@@ -101,6 +101,33 @@ namespace Dustline.Save
         // The camp mailbox (Dustline.Mail.Mailbox works on this block).
         public Mail.SavedMail MailSave { get; private set; } = new Mail.SavedMail();
 
+        // Raid maps that stay open whatever level they ask for (Dustline.Raid.RaidMapAccess).
+        public const int MapsVersion = 1;
+        // the maps that could be played before maps had levels
+        static readonly string[] OldMaps = { "valeria", "suburbs", "industrial" };
+        readonly List<string> unlockedMaps = new List<string>();
+        public IReadOnlyList<string> UnlockedMaps => unlockedMaps;
+        public bool IsMapKeptOpen(string mapId) => unlockedMaps.Contains(mapId);
+
+        public void KeepMapOpen(string mapId)
+        {
+            if (string.IsNullOrEmpty(mapId) || unlockedMaps.Contains(mapId))
+                return;
+            unlockedMaps.Add(mapId);
+            RaiseChanged();
+        }
+
+        // Older files do not say which maps were played, so whoever has raided before keeps all maps of that time.
+        void RestoreMaps(SaveData data)
+        {
+            if (data.unlockedMaps != null)
+                foreach (string id in data.unlockedMaps)
+                    KeepMapOpen(id);
+            if (data.mapsVersion < MapsVersion && (data.raidInProgress || (data.stats != null && data.stats.raids > 0)))
+                foreach (string id in OldMaps)
+                    KeepMapOpen(id);
+        }
+
         // A raid has started and not ended yet (saved once at the start of a raid, see RaidManager).
         public bool RaidInProgress { get; private set; }
         // Set by ResolveAbandonedRaid for the camp to tell the player once (not saved).
@@ -457,6 +484,8 @@ namespace Dustline.Save
             data.orders = OrdersSave;
             data.codex = CodexSave;
             data.mastery = MasterySave;
+            data.unlockedMaps.AddRange(unlockedMaps);
+            data.mapsVersion = MapsVersion;
             data.quests = QuestsSave;
             data.mail = MailSave;
             data.raidInProgress = RaidInProgress;
@@ -525,6 +554,7 @@ namespace Dustline.Save
             if (data.mail != null)
                 state.MailSave = data.mail;
             state.RaidInProgress = data.raidInProgress;
+            state.RestoreMaps(data);
 
             // the storage grid keeps the places of its items
             foreach (SavedCell saved in data.stash)

@@ -12,6 +12,8 @@ namespace Dustline.Raid
     {
         public string Id;
         public string Name;
+        // the name on the signpost of the world map, at most 14 letters
+        public string Short;
         public string Tagline;
         public string Description;
         public RaidDifficulty Difficulty;
@@ -20,7 +22,11 @@ namespace Dustline.Raid
         public string Boss;
         // null until the map exists
         public string Scene;
-        public string UnlockText = "";
+        // player level that opens the map, and for the late ones a quest that has to be done as well (RaidMapAccess)
+        public int UnlockLevel = 1;
+        public string UnlockQuest;
+        // place on Resources/UI/world_map.png: 0..1 from the left and from the top (written by tools/blender/make_world_map.py)
+        public UnityEngine.Vector2 Pin;
         // the raid clock and its escalation (RaidClock); null = no clock
         public RaidClockSettings Clock;
         // where reinforcements walk in (x, z), snapped to the NavMesh at runtime
@@ -33,11 +39,18 @@ namespace Dustline.Raid
 
     public static class RaidMaps
     {
+        // The region all maps lie in. The Dustline is the border strip that runs through it.
+        public const string Region = "Haldenmark";
+        // the camp on the world map, as RaidMap.Pin
+        public static readonly UnityEngine.Vector2 CampPin = new UnityEngine.Vector2(0.0842f, 0.8872f);
+
+        // In the order they unlock, which is also the route drawn on the world map. Plan: docs/karten-plan.md.
         public static readonly RaidMap[] All =
         {
             new RaidMap
             {
-                Id = "valeria", Name = "Valeria Village", Tagline = "A farm, a chapel and an old guard post",
+                Id = "valeria", Name = "Valeria Village", Short = "Valeria", UnlockLevel = 1, Pin = new UnityEngine.Vector2(0.0907f, 0.6651f),
+                Tagline = "A farm, a chapel and an old guard post",
                 Description = "A farming village in the valley, where your truck went off the road. Scavengers by the crash, a farm and a chapel, " +
                               "the ruin with its cellar and an old guard post. The Scrap Warlord keeps a camp at the far end.",
                 Difficulty = RaidDifficulty.Easy, Enemies = "Scavengers and a few raiders", Loot = "Common to rare", Boss = "Scrap Warlord",
@@ -48,7 +61,8 @@ namespace Dustline.Raid
             },
             new RaidMap
             {
-                Id = "suburbs", Name = "Tungelheim Suburbs", Tagline = "Rows of houses, cars and crossfire",
+                Id = "suburbs", Name = "Tungelheim Suburbs", Short = "Suburbs", UnlockLevel = 4, Pin = new UnityEngine.Vector2(0.2551f, 0.7259f),
+                Tagline = "Rows of houses, cars and crossfire",
                 Description = "Streets and gardens, a lot of cover and a lot of raiders. Houses you can walk into, a supermarket, a school and a gated block at the far end where the Block Captain sits. " +
                               "Better crates, tougher fights.",
                 Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads", Loot = "Uncommon to epic", Boss = "Block Captain",
@@ -64,7 +78,15 @@ namespace Dustline.Raid
             },
             new RaidMap
             {
-                Id = "industrial", Name = "Tungelheim Industrial Zone", Tagline = "Factories, rails and the best loot",
+                Id = "fields", Name = "Harvest Fields", Short = "Harvest Fields", UnlockLevel = 7, Pin = new UnityEngine.Vector2(0.2472f, 0.9293f),
+                Tagline = "Tall wheat, silos and no cover",
+                Description = "Open farmland south of the road. The wheat hides you as long as you stay low, and it hides everybody else too. When the dust storm rolls in, nobody sees far.",
+                Difficulty = RaidDifficulty.Medium, Enemies = "Scavengers and raider patrols", Loot = "Uncommon to rare", Boss = "The Reaper"
+            },
+            new RaidMap
+            {
+                Id = "industrial", Name = "Tungelheim Industrial Zone", Short = "Industrial", UnlockLevel = 10, Pin = new UnityEngine.Vector2(0.4063f, 0.9012f),
+                Tagline = "Factories, rails and the best loot",
                 Description = "Rusted factories, a rail yard, a power plant and a smelter that never goes cold. Halls with upper floors, machines that still run " +
                               "and three bosses. Only the best geared come back from here.",
                 Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, heavy armor", Loot = "Rare to legendary",
@@ -73,6 +95,62 @@ namespace Dustline.Raid
                 Clock = new RaidClockSettings { Minutes = 22f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
                 ReinforcementSpots = IndustrialLayout.ReinforcementSpots,
                 ReinforcementDifficulty = 0.6f
+            },
+            new RaidMap
+            {
+                Id = "depot", Name = "Tungelheim Depot", Short = "Rail Depot", UnlockLevel = 12, Pin = new UnityEngine.Vector2(0.4129f, 0.6862f),
+                Tagline = "Freight trains that still run",
+                Description = "The freight yard between the Suburbs and the river. Trains roll through on a timetable: they block your way, cover you, or run you over. The best crates ride on them.",
+                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads, guards on the trains", Loot = "Uncommon to epic", Boss = "The Switchman"
+            },
+            new RaidMap
+            {
+                Id = "quarry", Name = "Kestrel Quarry", Short = "Quarry", UnlockLevel = 14, Pin = new UnityEngine.Vector2(0.5733f, 0.9343f),
+                Tagline = "A deep pit, one ramp, live charges",
+                Description = "Terraces cut into the rock with a single ramp down. Sirens warn before each blast, and each blast opens a new way through the rubble. Whoever holds the rim holds the pit.",
+                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders with explosives", Loot = "Rare to epic", Boss = "The Powderman"
+            },
+            new RaidMap
+            {
+                Id = "harbor", Name = "Rust Harbor", Short = "Harbor", UnlockLevel = 15, Pin = new UnityEngine.Vector2(0.5733f, 0.6675f),
+                Tagline = "Cranes, barges and stolen cargo",
+                Description = "The river port where the raiders ship out what they took. Narrow lanes between containers, a dry dock and barges you can board. The cranes still lift, if you find the key.",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Raiders and elite guards", Loot = "Rare to epic", Boss = "The Ferryman"
+            },
+            new RaidMap
+            {
+                Id = "oldtown", Name = "Old Tungelheim", Short = "Old Town", UnlockLevel = 17, Pin = new UnityEngine.Vector2(0.4155f, 0.4688f),
+                Tagline = "House to house below the town hall",
+                Description = "The old centre of the city: tight alleys, flats with stairs, a tram tunnel below. The clock of the town hall still strikes, and every hour calls more raiders to the square.",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, snipers on the roofs", Loot = "Rare to legendary", Boss = "The Mayor"
+            },
+            new RaidMap
+            {
+                Id = "forest", Name = "Blackpine Forest", Short = "Blackpine", UnlockLevel = 18, Pin = new UnityEngine.Vector2(0.2551f, 0.5015f),
+                Tagline = "Dark trees and somebody else hunting",
+                Description = "Dense pines, fog and hardly a path. Footprints show who passed and how long ago. The hunting lodge in the clearing belongs to a man who does not like guests.",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Hunters, traps, few but deadly", Loot = "Rare to legendary", Boss = "The Poacher"
+            },
+            new RaidMap
+            {
+                Id = "mine", Name = "Hollow Mine", Short = "Hollow Mine", UnlockLevel = 20, Pin = new UnityEngine.Vector2(0.0934f, 0.4454f),
+                Tagline = "Underground, and the lamps are out",
+                Description = "Tunnels on three levels below the old headframe. It is dark, so your lamp shows you the way and shows you to everybody else. The lift is the only quick way out.",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders in the dark", Loot = "Epic to legendary", Boss = "The Lampman"
+            },
+            new RaidMap
+            {
+                Id = "checkpoint", Name = "Checkpoint Zero", Short = "Checkpoint 0", UnlockLevel = 22, UnlockQuest = "Q-MAIN-4-03", Pin = new UnityEngine.Vector2(0.2091f, 0.2631f),
+                Tagline = "The wall across the Dustline",
+                Description = "The old border crossing, now the fortress of the raiders. Searchlights, an alarm that locks the gate, and a wall with only three ways through.",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, turrets, heavy armor", Loot = "Epic to legendary", Boss = "The Warden"
+            },
+            new RaidMap
+            {
+                Id = "signal", Name = "Signal Mountain", Short = "Signal Mtn.", UnlockLevel = 25, UnlockQuest = "Q-MAIN-5-02", Pin = new UnityEngine.Vector2(0.526f, 0.2037f),
+                Tagline = "The voice that gives the orders",
+                Description = "A radio station above the clouds. Every order in Haldenmark was read out here. Switch the transmitters off one by one, while the whole mountain hears you do it.",
+                Difficulty = RaidDifficulty.Hard, Enemies = "The best the raiders have left", Loot = "Epic to legendary", Boss = "The Announcer"
             },
         };
 

@@ -108,7 +108,7 @@ namespace Dustline.Quests
                 case "valeria": return "Valeria";
                 case "suburbs": return "the Suburbs";
                 case "industrial": return "the Industrial Zone";
-                default: return id;
+                default: return System.Array.Find(Raid.RaidMaps.All, m => m.Id == id)?.Name ?? id;
             }
         }
 

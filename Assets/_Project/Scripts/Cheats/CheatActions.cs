@@ -293,8 +293,18 @@ namespace Dustline.Cheats
                 buildings.Add(new SavedBuilding { id = id, level = BuildingLevels.MaxLevel });
             state.Buildings.Restore(buildings, state.Buildings.Builders);
             state.Buildings.SetBuilders(state.Buildings.Builders);
+
+            int maps = 0;
+            foreach (Raid.RaidMap map in Raid.RaidMaps.All)
+            {
+                if (!map.Available)
+                    continue;
+                state.KeepMapOpen(map.Id);
+                maps++;
+            }
+
             state.NotifyStatsChanged();
-            return $"{traders} traders at top rank, {buildings.Count} buildings at level {BuildingLevels.MaxLevel}.";
+            return $"{traders} traders at top rank, {buildings.Count} buildings at level {BuildingLevels.MaxLevel}, {maps} maps open.";
         }
 
         // ----- Enemies -----

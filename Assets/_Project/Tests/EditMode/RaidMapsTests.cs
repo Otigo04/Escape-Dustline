@@ -17,7 +17,7 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Industrial_IsPlayable_AndNoMapIsOnlyAnnounced()
+        public void Industrial_IsPlayable()
         {
             RaidMap map = RaidMaps.Get("industrial");
             Assert.AreEqual("Raid_Industrial", map.Scene);
@@ -26,7 +26,7 @@ namespace Dustline.Tests
             Assert.AreEqual(22f, map.Clock.Minutes);
             Assert.GreaterOrEqual(map.ReinforcementSpots.Length, 3);
             Assert.AreEqual(3, MapBosses.HomesFor(SceneNames.RaidIndustrial).Count);
-            Assert.IsEmpty(RaidMaps.All.Where(m => !m.Available).Select(m => m.Id));
+            CollectionAssert.AreEqual(new[] { "valeria", "suburbs", "industrial" }, RaidMaps.All.Where(m => m.Available).Select(m => m.Id).ToArray());
         }
     }
 }

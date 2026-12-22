@@ -59,8 +59,8 @@ namespace Dustline.Orders
         }
 
         public static OrderBoard For(GameState state, OrderPack orders) =>
-            new OrderBoard(orders, state.OrdersSave, state.Clock, def => Grant(state, def), MapAvailable, () => state.Profile.Level,
-                state.NotifyStatsChanged, name => Progress.Emit(name));
+            new OrderBoard(orders, state.OrdersSave, state.Clock, def => Grant(state, def),
+                id => Raid.RaidMapAccess.CanPlay(state, id), () => state.Profile.Level, state.NotifyStatsChanged, name => Progress.Emit(name));
 
         public static void Grant(GameState state, OrderDef def)
         {
@@ -83,14 +83,6 @@ namespace Dustline.Orders
             if (catalog == null)
                 return OrderResult.NoChest;
             return orders.OpenChest(catalog.Items, i => state.CanStore(i, 1) && state.StoreItem(i, 1) == 0, out item);
-        }
-
-        static bool MapAvailable(string id)
-        {
-            foreach (Raid.RaidMap map in Raid.RaidMaps.All)
-                if (map.Id == id)
-                    return map.Available;
-            return false;
         }
 
         public static OrderPack Pack
