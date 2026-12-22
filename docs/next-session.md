@@ -17,7 +17,7 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 ## 22.12. nachts, PC: Orhans Rückmeldung zu den drei neuen Karten (hier weitermachen)
 
-**Stand:** Branch `blackpine`, 1667 EditMode-Tests grün, alle drei Karten neu gebaut („everything reachable“).
+**Stand:** `blackpine` (mit Depot und Blackpine Forest) ist nach `layout-verdichten` gemergt, beide Branches stehen gleich, 1667 EditMode-Tests grün, alle drei Karten neu gebaut („everything reachable“).
 
 **Clipping und Texturen (Harvest, Depot, Forest):** Neuer Scanner: `Editor/ClipScan.cs` schreibt beim Kartenbau die Teile heraus (`ClipScan.Folder` setzen), `tools/blender/scan_map.py` meldet Durchdringungen, Schwebendes und Flackern. Danach Bilder aller auffälligen Stellen angesehen. Dachkronen, Schneewehen, Böden, Wege, Gleise und Kisten sind bereinigt, `ForestCheck`/`DepotCheck` und neue Tests halten es fest. Offen und klein: Beim Boss im Depot fährt ein Wagen etwa 0,1 s durch das Häuschen der Drehscheibe, wenn die Brücke quer steht. Fensterglas der Suburbs-Häuser liegt 0,7 bis 1,5 mm vor dem Rahmen.
 
@@ -29,7 +29,7 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **31 neue Quests** (`quests.rounds.json`, Masterplan 10.11), Lore zu Blackpine in `karten-plan.md`, Weltkarte mit verschneiter Hochebene.
 
-**Offen:** Spielgefühl der drei Bosse (Orhan), Messung am Handy, Merge von `blackpine` nach `layout-verdichten`.
+**Offen:** Spielgefühl der drei Bosse (Orhan), Messung am Handy, Merge von `layout-verdichten` nach `main`.
 
 **Industrial Zone, Boden:** Schichten lagen nur 0,2 bis 1 mm übereinander und flackerten bei bewegter Kamera, am stärksten an Kreuzungen und ersetzten Straßenplatten. Jetzt überall mindestens 2 mm Abstand (`IndustrialGround`, Konstanten oben), Kreuzungen sind eine Fläche. Die zackigen dunklen Flecken auf den Straßen sind jetzt durchgehende Reifenspuren. Auch die Oberkanten der Ziegel- und Betonwände überlappen nicht mehr (`industrial_halls.py`). Messung: `tools/unity-eval/flicker.cs` fotografiert jede Stelle zweimal und zählt abweichende Pixel; die übrigen Karten haben kein Bodenflackern.
 
