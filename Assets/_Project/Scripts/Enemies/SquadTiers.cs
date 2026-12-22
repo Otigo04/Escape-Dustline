@@ -25,6 +25,8 @@ namespace Dustline.Enemies
                 AssignIndustrial(scene);
             if (scene.name == Core.SceneNames.RaidHarvest)
                 AssignHarvest(scene);
+            if (scene.name == Core.SceneNames.RaidDepot)
+                AssignDepot(scene);
             if (scene.name != SuburbsScene)
                 return;
 
@@ -64,6 +66,19 @@ namespace Dustline.Enemies
                 }
         }
 
+        // Tungelheim Depot: by the zone of each squad (DepotLayout).
+        static void AssignDepot(Scene scene)
+        {
+            var random = new System.Random(System.Environment.TickCount);
+            foreach (GameObject root in scene.GetRootGameObjects())
+                foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
+                {
+                    DepotLayout.Squad squad = DepotLayout.FindSquad(brain.name);
+                    if (squad != null)
+                        AssignSquad(brain, DepotLayout.Difficulty(squad.Zone), squad.Boss, random);
+                }
+        }
+
         // How hard a squad's spot is (0 to 1): by its zone on the raid maps, 0.3 anywhere else.
         public static float DifficultyOf(SquadBrain brain, out bool bossSquad)
         {
@@ -94,6 +109,15 @@ namespace Dustline.Enemies
                 {
                     bossSquad = squad.Boss;
                     return HarvestLayout.Difficulty(squad.Zone);
+                }
+            }
+            else if (scene == Core.SceneNames.RaidDepot)
+            {
+                DepotLayout.Squad squad = DepotLayout.FindSquad(brain.name);
+                if (squad != null)
+                {
+                    bossSquad = squad.Boss;
+                    return DepotLayout.Difficulty(squad.Zone);
                 }
             }
             else if (RaidMaps.ForScene(scene)?.Id == "valeria")

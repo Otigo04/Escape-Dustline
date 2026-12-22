@@ -36,6 +36,8 @@ namespace Dustline.Enemies
         public const string Compactor = "Enemy_Compactor";
         // Harvest Fields (Enemies/Harvest, built by Dustline > Build Harvest Enemies)
         public const string Reaper = "Enemy_Reaper";
+        // Tungelheim Depot (Enemies/Depot, built by Dustline > Build Depot Enemies)
+        public const string Switchman = "Enemy_Switchman";
 
         // the map (RaidMaps id) that uses them
         public const string IndustrialMap = "industrial";

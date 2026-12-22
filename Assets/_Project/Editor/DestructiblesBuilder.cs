@@ -276,6 +276,16 @@ namespace Dustline.EditorTools
                 content.maps = maps.ToArray();
             }
 
+            // and Tungelheim Depot: freight everywhere, barrels in the yards
+            if (content.For("depot") == null)
+            {
+                var maps = new List<DestructibleContent.MapScatter>(content.maps)
+                {
+                    Map("depot", (Barrel, 18), (Canister, 10), (Crate, 20), (Fence, 4), (Sandbags, 8))
+                };
+                content.maps = maps.ToArray();
+            }
+
             EditorUtility.SetDirty(content);
         }
 

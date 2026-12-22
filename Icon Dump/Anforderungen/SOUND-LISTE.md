@@ -142,6 +142,26 @@ Die alten, selbst erzeugten Sounds sind gelöscht. Das Spiel ist jetzt **stumm**
 | `pivot_start` | 1 | P3 | Pumpe läuft an, Rohre ächzen |
 | `sprinkler` | 2 | P3 | Beregnung spritzt, Takt eines Regners |
 
+## Tungelheim Depot (`Assets/_Project/Audio/Sfx/Foley/`)
+
+Wünsche für die Zugkarte. Der Code spielt vorerst die Namen in der rechten Spalte ab (aus der Industrial-Liste). Auch dafür gibt es noch keine Dateien, die Züge sind also stumm. Am wichtigsten sind `furnace_bell` und `train_horn`: Sie warnen vor dem Express.
+
+| Datei | Varianten | Prio | Beschreibung | Ersatz bis dahin |
+|---|---|---|---|---|
+| `crossing_bell` | 2 | P1 | Läutewerk am Bahnübergang, ein heller Schlag, wird alle 0,9 s gespielt | `furnace_bell` |
+| `express_pass` | 2 | P1 | Schnellzug rast vorbei, Druckwelle und Schienenstöße, etwa 4 s | `steam_hiss` im Takt |
+| `steam_chuff` | 4 | P1 | ein Auspuffschlag einer Dampflok, kurz, wird im Fahrtakt gespielt | `steam_hiss` |
+| `steam_whistle` | 2 | P1 | Dampfpfeife, zwei Töne, heller und älter als die Lokhupe | `train_horn` |
+| `wagon_roll` | 3 | P2 | Güterwagen rollt langsam über Schienenstöße, klack-klack | kein Ersatz |
+| `flap_board` | 3 | P2 | Fallblatt-Tafel rattert, etwa 0,2 s, wird aneinandergereiht | `press_lever` |
+| `coupling_clank` | 3 | P2 | Rangierlok stößt an Wagen, Puffer und Kupplung | `crate_drop` |
+| `turntable_turn` | 1 | P2 | Drehscheibe dreht, Motor und Eisen, läuft im Kreis | `crane_groan` |
+| `gate_roll` | 2 | P2 | Wagen schießt aus dem Lokschuppen | `train_horn` |
+| `ghost_arrival` | 1 | P2 | dunkler Zug kommt an: tiefes Atmen, Dampf, ferne Pfeife, etwa 6 s | `power_down` |
+| `derail_crash` | 1 | P2 | Wagen kippen um, Eisen auf Schotter, etwa 3 s | `press_slam` |
+| `turret_shot` | 2 | P2 | Geschütz auf dem Panzerzug, dumpf und schwer | `press_slam` |
+| `mail_drop` | 2 | P3 | schwerer Stoffsack schlägt auf Schotter | `crate_drop` |
+
 ## Musik (`Assets/_Project/Audio/Music/`)
 
 Läuft im Kreis, das Spiel blendet selbst über. Ohne Gesang. Lautstärke regelt der Spieler unter Einstellungen, „Music“. Fehlt ein Stück, nimmt das Spiel das nächstbeste (Boss → Kampf → Erkunden).

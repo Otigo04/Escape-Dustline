@@ -111,7 +111,12 @@ namespace Dustline.Raid
                 Id = "depot", Name = "Tungelheim Depot", Short = "Rail Depot", UnlockLevel = 12, Pin = new UnityEngine.Vector2(0.4129f, 0.6862f),
                 Tagline = "Freight trains that still run",
                 Description = "The freight yard between the Suburbs and the river. Trains roll through on a timetable: they block your way, cover you, or run you over. The best crates ride on them.",
-                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads, guards on the trains", Loot = "Uncommon to epic", Boss = "The Switchman"
+                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads, guards on the trains", Loot = "Uncommon to epic", Boss = "The Switchman",
+                Scene = Dustline.Core.SceneNames.RaidDepot,
+                Clock = new RaidClockSettings { Minutes = 18f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
+                Spawns = DepotLayout.PlayerStarts,
+                ReinforcementSpots = DepotLayout.ReinforcementSpots,
+                ReinforcementDifficulty = 0.5f
             },
             new RaidMap
             {

@@ -8,6 +8,7 @@ namespace Dustline.Core
         public const string RaidSuburbs = "Raid_Suburbs";
         public const string RaidHarvest = "Raid_Harvest";
         public const string RaidIndustrial = "Raid_Industrial";
+        public const string RaidDepot = "Raid_Depot";
         // the guided first raid: the small old map, kept apart from the playable Valeria Village
         public const string RaidTutorial = "Raid_Tutorial";
     }

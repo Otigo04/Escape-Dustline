@@ -22,6 +22,8 @@ namespace Dustline.UI
         readonly VisualElement pill;
         readonly Label time;
         readonly Label banner;
+        // the next trains (Tungelheim Depot), under the clock
+        readonly Label trains;
         float bannerUntil;
 
         public RaidClockView(VisualElement parent)
@@ -47,6 +49,23 @@ namespace Dustline.UI
             pill.Add(time);
             pill.style.display = DisplayStyle.None;
             parent.Add(pill);
+
+            trains = new Label("") { name = "raid-trains", pickingMode = PickingMode.Ignore };
+            trains.style.position = Position.Absolute;
+            trains.style.right = Right;
+            trains.style.top = 58f;
+            trains.style.fontSize = 20f;
+            trains.style.unityFontStyleAndWeight = FontStyle.Bold;
+            trains.style.color = Calm;
+            trains.style.backgroundColor = new Color(0.1f, 0.09f, 0.08f, 0.7f);
+            trains.style.paddingLeft = trains.style.paddingRight = 12f;
+            trains.style.paddingTop = trains.style.paddingBottom = 3f;
+            trains.style.marginLeft = trains.style.marginRight = trains.style.marginTop = trains.style.marginBottom = 0f;
+            trains.style.unityTextAlign = TextAnchor.MiddleRight;
+            trains.style.whiteSpace = WhiteSpace.NoWrap;
+            SetRadius(trains.style, 10f);
+            trains.style.display = DisplayStyle.None;
+            parent.Add(trains);
 
             banner = new Label("") { name = "raid-clock-banner", pickingMode = PickingMode.Ignore };
             banner.style.position = Position.Absolute;
@@ -91,6 +110,16 @@ namespace Dustline.UI
                 if (clock.Phase >= RaidPhase.LastCall)
                     color.a = 0.7f + 0.3f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f));
                 time.style.color = color;
+            }
+
+            DepotDirector depot = DepotDirector.Current;
+            bool timetable = show && depot != null && depot.HudLine != "";
+            trains.style.display = timetable ? DisplayStyle.Flex : DisplayStyle.None;
+            if (timetable)
+            {
+                // written twice a second by the director
+                trains.text = depot.HudLine;
+                trains.style.color = depot.HudAlarm ? Storm : Calm;
             }
 
             if (banner.style.display == DisplayStyle.Flex && (Time.unscaledTime > bannerUntil || !visible))

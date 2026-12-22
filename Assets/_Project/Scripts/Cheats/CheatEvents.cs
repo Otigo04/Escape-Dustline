@@ -21,6 +21,8 @@ namespace Dustline.Cheats
             public Func<bool> Running = () => false;
             // null: it has no place
             public Func<Vector3> Place;
+            // where to stand and look at it; null: a few steps south west of the place
+            public Func<Vector3> Beside;
         }
 
         public static readonly IReadOnlyList<Entry> All = Build();
@@ -42,6 +44,8 @@ namespace Dustline.Cheats
                 list.Add(Industrial(kind));
             foreach (HarvestEvent kind in Enum.GetValues(typeof(HarvestEvent)))
                 list.Add(Harvest(kind));
+            foreach (DepotEvent kind in Enum.GetValues(typeof(DepotEvent)))
+                list.Add(Depot(kind));
             return list;
         }
 
@@ -90,6 +94,19 @@ namespace Dustline.Cheats
             }
         };
 
+        static Entry Depot(DepotEvent kind) => new Entry
+        {
+            Map = DepotPlan.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => DepotDirector.Current != null && DepotDirector.Current.IsRunning(kind),
+            Place = kind == DepotEvent.SignalFailure ? null : () => DepotDirector.Current != null ? DepotDirector.Current.PlaceOf(kind) : Vector3.zero,
+            Beside = () => DepotDirector.Current.BesideOf(kind),
+            Start = () =>
+            {
+                DepotDirector director = DepotDirector.Current;
+                return Force(DepotPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
         static string Force(string map, string name, bool here, Func<bool> running, Action start)
         {
             if (!here || !CheatActions.InRaid)
@@ -109,7 +126,7 @@ namespace Dustline.Cheats
             if (place == Vector3.zero)
                 return "Start it first.";
             // beside it, not in the middle: some of them kill
-            CheatActions.Teleport(place + new Vector3(-7f, 0f, -7f));
+            CheatActions.Teleport(entry.Beside != null ? entry.Beside() : place + new Vector3(-7f, 0f, -7f));
             return $"At: {entry.Name}.";
         }
 
@@ -160,6 +177,30 @@ namespace Dustline.Cheats
                 case HarvestEvent.FieldFire: return "A field burns with the wind";
                 case HarvestEvent.SupplyDrop: return "Plane drops a weapon case";
                 default: return "Mud slows, water puts out fire";
+            }
+        }
+
+        static string NameOf(DepotEvent kind)
+        {
+            switch (kind)
+            {
+                case DepotEvent.ArmoredTrain: return "Armored train";
+                case DepotEvent.UnscheduledArrival: return "Unscheduled arrival";
+                case DepotEvent.Derailment: return "Derailment";
+                case DepotEvent.SignalFailure: return "Signal failure";
+                default: return "Mail run";
+            }
+        }
+
+        static string HintOf(DepotEvent kind)
+        {
+            switch (kind)
+            {
+                case DepotEvent.ArmoredTrain: return "Stops 80 s, turret, 2 squads, vault";
+                case DepotEvent.UnscheduledArrival: return "Lamps go out, dark train with 2 cases";
+                case DepotEvent.Derailment: return "3 wagons tip over, 3 crates, fire";
+                case DepotEvent.SignalFailure: return "60 s no bell, 2 s warning";
+                default: return "Express throws out 5 mail bags";
             }
         }
     }

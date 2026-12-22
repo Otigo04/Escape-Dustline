@@ -31,7 +31,7 @@ namespace Dustline.Raid
                                     (Save.GameSession.Current != null ? Save.GameSession.Current.Tree.ExtractionMultiplier : 1f);
         // Open now: not locked (tutorial) and past its time, or the storm opened every exit.
         public bool IsOpen => !Locked && ExitRules.IsOpen(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced, heldBackUntil);
-        // "opens in 2:13", "call-in, loud" or empty
+        // "opens in 2:13", "call-in, loud", "train in 1:40", "leaves in 0:31" or empty
         public string Status => Locked ? "closed" : ExitRules.Status(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced, heldBackUntil);
 
         public void Configure(ExitRule exitRule, float openAfterSeconds, string name)

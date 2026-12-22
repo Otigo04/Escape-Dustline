@@ -25,6 +25,8 @@ namespace Dustline.Raid
                 homes.AddRange(IndustrialLayout.BossHomes());
             else if (sceneName == Core.SceneNames.RaidHarvest)
                 homes.AddRange(HarvestLayout.BossHomes());
+            else if (sceneName == Core.SceneNames.RaidDepot)
+                homes.AddRange(DepotLayout.BossHomes());
             return homes;
         }
 
