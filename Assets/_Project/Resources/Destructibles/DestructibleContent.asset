@@ -104,3 +104,27 @@ MonoBehaviour:
       count: 4
     - piece: Sandbags_Wall
       count: 8
+  - mapId: forest
+    counts:
+    - piece: Barrel_Explosive
+      count: 9
+    - piece: GasCanister
+      count: 8
+    - piece: Crate_Breakable
+      count: 16
+    - piece: Fence_Planks
+      count: 5
+    - piece: Sandbags_Wall
+      count: 4
+  - mapId: quarry
+    counts:
+    - piece: Barrel_Explosive
+      count: 14
+    - piece: GasCanister
+      count: 6
+    - piece: Crate_Breakable
+      count: 10
+    - piece: Fence_Planks
+      count: 0
+    - piece: Sandbags_Wall
+      count: 6

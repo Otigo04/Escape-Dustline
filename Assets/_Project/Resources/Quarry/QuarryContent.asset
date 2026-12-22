@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b9f770590eabef4fbecb097db2cdac6, type: 3}
+  m_Name: QuarryContent
+  m_EditorClassIdentifier: Dustline::Dustline.Raid.QuarryContent
+  prefabs:
+  - {fileID: 6962851366521210625, guid: b66e9b3d963f7244d805fc0140118fe0, type: 3}
+  - {fileID: 7249246563434968707, guid: c1327f70cc6abca48856a524a2ee4202, type: 3}
+  - {fileID: 3442283956048019948, guid: 8925ab4d64a12ce4997edc7c6617eddd, type: 3}
+  - {fileID: 8557781361760118752, guid: 8a536e8203f2edb43b2b2521c4f4deb8, type: 3}
+  - {fileID: 3022882253223585567, guid: dfbcdb9bd0d45ee45bf7498f7cd7dabe, type: 3}
+  - {fileID: 552129296450793815, guid: 1262c96beb06be54f8168aeeec259aa7, type: 3}
+  - {fileID: 5523871006130909163, guid: 840991d53c2afee40972cabc46f8fd4f, type: 3}
+  - {fileID: 2670227195213936131, guid: 39d4e34b5bbb53446897538ba478d44f, type: 3}
+  - {fileID: 7911112390532707061, guid: 64abc701c1e66bf49a428aff221e2aed, type: 3}

@@ -50,15 +50,37 @@ namespace Dustline.EditorTools
                 return true;
             }
 
+            // whole patches only: one cut by a way or a yard leaves a splinter with hard corners
+            bool Open(Vector2 at, Vector2 radius)
+            {
+                for (int i = 0; i <= 32; i++)
+                {
+                    float a = i * Mathf.PI / 8f, share = i == 32 ? 0f : i < 16 ? 1.35f : 0.7f;
+                    Vector2 p = at + new Vector2(Mathf.Cos(a) * radius.x, Mathf.Sin(a) * radius.y) * share;
+                    foreach (Layout.Yard y in Layout.Yards)
+                        if (((p - y.Center) / y.Radius).sqrMagnitude < 1f)
+                            return false;
+                    foreach (Road r in Layout.Roads)
+                        for (int k = 0; k + 1 < r.Points.Length; k++)
+                        {
+                            Vector2 way = r.Points[k + 1] - r.Points[k];
+                            Vector2 near = r.Points[k] + way * Mathf.Clamp01(Vector2.Dot(p - r.Points[k], way) / Mathf.Max(way.sqrMagnitude, 0.01f));
+                            if (Vector2.Distance(p, near) < r.HalfWidth + 0.8f)
+                                return false;
+                        }
+                }
+                return true;
+            }
+
             // pale dust the wind has left
             var dust = new Shapes();
-            for (int i = 0; i < 150; i++)
+            for (int i = 0; i < 420; i++)
             {
-                Vector2 at = new Vector2(Next(-86f, 86f), Next(-86f, 86f)), radius = new Vector2(Next(2.5f, 7f), Next(2f, 4.5f));
-                if (Even(at, radius))
+                Vector2 at = new Vector2(Next(-86f, 86f), Next(-86f, 86f)), radius = new Vector2(Next(2f, 5.5f), Next(1.6f, 3.6f));
+                if (Even(at, radius) && Open(at, radius))
                     dust.Blob(at, radius, 26, 0.3f, random);
             }
-            dust.Lay(level, "Ground Dust", DustHeight, Mat("Quarry_Dust", new Color(0.88f, 0.82f, 0.68f)));
+            dust.Lay(level, "Ground Dust", DustHeight, Mat("Quarry_Dust", new Color(0.83f, 0.76f, 0.61f)));
 
             // dry grass, where the dressing plants its tufts (QuarryDressing.Dry)
             var dry = new Shapes();

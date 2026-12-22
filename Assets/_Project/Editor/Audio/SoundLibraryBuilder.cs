@@ -28,6 +28,9 @@ namespace Dustline.EditorTools
             return ending == ".wav" || ending == ".ogg" || ending == ".mp3";
         }
 
+        // a new number imports every sound again
+        public override uint GetVersion() => 2;
+
         void OnPreprocessAudio()
         {
             if (!IsOurs(assetPath))
@@ -40,6 +43,10 @@ namespace Dustline.EditorTools
             long bytes = File.Exists(path) ? new FileInfo(path).Length : 0;
 
             importer.forceToMono = !(music || (ambience && path.Contains("/Beds/")));
+            // The files carry their level. Unity would lift every mono sound to full scale, a footstep as loud as a shot.
+            var raw = new SerializedObject(importer);
+            raw.FindProperty("m_Normalize").boolValue = false;
+            raw.ApplyModifiedPropertiesWithoutUndo();
             importer.loadInBackground = music;
             importer.ambisonic = false;
 

@@ -11,7 +11,9 @@ namespace Dustline.Audio
     public sealed class MusicPlayer : MonoBehaviour
     {
         const float FadeSeconds = 2.5f;
-        const float AmbienceLevel = 0.6f;
+        // the music stays under the shots and steps
+        const float MusicLevel = 0.35f;
+        const float AmbienceLevel = 0.8f;
 
         static float volume = 0.7f;
 
@@ -74,7 +76,7 @@ namespace Dustline.Audio
                 Switch(ambience, MusicDirector.Ambience(scene, darkness));
             }
 
-            Fade(music, volume);
+            Fade(music, volume * MusicLevel);
             Fade(ambience, volume * AmbienceLevel);
         }
 

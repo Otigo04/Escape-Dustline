@@ -943,11 +943,11 @@ namespace Dustline.Tests
         {
             QuestPack pack = Bundled(out _);
             int Count(string prefix) => pack.quests.Count(q => q.id.StartsWith(prefix, StringComparison.Ordinal));
-            Assert.AreEqual(18 + 10 + 3 + 4 + 3 + 5, Count("Q-QM-"));
-            Assert.AreEqual(20 + 12 + 3 + 3 + 3 + 8, Count("Q-WD-"));
-            Assert.AreEqual(17 + 13 + 4 + 4 + 4 + 7, Count("Q-AD-"));
-            Assert.AreEqual(18 + 11 + 4 + 4 + 4 + 11, Count("Q-SD-"));
-            Assert.AreEqual(14 + 6 + 6 + 5 + 6, Count("Q-MAIN-"));
+            Assert.AreEqual(18 + 10 + 3 + 4 + 3 + 5 + 4, Count("Q-QM-"));
+            Assert.AreEqual(20 + 12 + 3 + 3 + 3 + 8 + 5, Count("Q-WD-"));
+            Assert.AreEqual(17 + 13 + 4 + 4 + 4 + 7 + 5, Count("Q-AD-"));
+            Assert.AreEqual(18 + 11 + 4 + 4 + 4 + 11 + 4, Count("Q-SD-"));
+            Assert.AreEqual(14 + 6 + 6 + 5 + 6 + 6, Count("Q-MAIN-"));
             Assert.AreEqual(3, Count("Q-SEC-"));
 
             // the first quests of the Industrial Zone (masterplan 14.2, plus Q-SD-04-03 that follows Q-SD-04-02, and the boss jobs);
@@ -1074,6 +1074,7 @@ namespace Dustline.Tests
                                 : place.map == "fields" ? QuestContentTests.FieldsContainers().Select(c => c.at)
                                 : place.map == "depot" ? QuestContentTests.DepotContainers().Select(c => c.at)
                                 : place.map == "forest" ? QuestContentTests.ForestContainers().Select(c => c.at)
+                                : place.map == "quarry" ? QuestContentTests.QuarryContainers().Select(c => c.at)
                                 : Dustline.Raid.IndustrialLayout.Containers.Where(c => c.Floor == place.floor && string.IsNullOrEmpty(c.Variant)).Select(c => c.At);
                         Assert.IsTrue(spots.Any(s => Vector2.Distance(s, new Vector2(place.x, place.z)) < 9f),
                             $"{q.id}: no container near {id}");

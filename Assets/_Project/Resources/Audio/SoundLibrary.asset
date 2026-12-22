@@ -29,6 +29,16 @@ MonoBehaviour:
     category: 6
     clips:
     - {fileID: 8300000, guid: 7fecb9cdb5247ff45a75d5f719dddf2d, type: 3}
+  - id: blast_horn
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 1da0d6489ff2a064c904b88badbe44b6, type: 3}
+    - {fileID: 8300000, guid: 876b91a653d1ec446b5fd447b55fc86c, type: 3}
+  - id: blast_plunger
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: d3be36f39b5dc2d418db317034ad58b6, type: 3}
+    - {fileID: 8300000, guid: b1e2b2edb838fcc4b98cdb84c8abd208, type: 3}
   - id: body_fall
     category: 3
     clips:
@@ -101,6 +111,25 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 6d54fc0119487d24f8dc78c8c8d68e35, type: 3}
     - {fileID: 8300000, guid: d96eb45b1f2a19b4e86b8d66ab2626d1, type: 3}
+  - id: crusher_bite
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: ac1334f94a67d0d4ab636b63e3fd4dd9, type: 3}
+    - {fileID: 8300000, guid: 3105a07badf6a1e4c94b9ffc92d48c5d, type: 3}
+    - {fileID: 8300000, guid: 79fb2de03c10eb7439e530dfb4bcad90, type: 3}
+  - id: crusher_lever
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 385745ebe14dc87408da5a981af0e337, type: 3}
+  - id: crusher_run
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 121ce349f3de0d84eb70115243dae242, type: 3}
+    - {fileID: 8300000, guid: baa016c8e589b134086117acf0196b49, type: 3}
+  - id: crusher_start
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 007065adcab114d4f9586ec9b3a83a10, type: 3}
   - id: derail_crash
     category: 3
     clips:
@@ -269,11 +298,24 @@ MonoBehaviour:
     - {fileID: 8300000, guid: dd9b90c011ec3874a855e7cc6658fa8f, type: 3}
     - {fileID: 8300000, guid: 163e06a23fdbaaa4f9e0b738dddb8a69, type: 3}
     - {fileID: 8300000, guid: d47ed275f05f8ee4bbbabf8138453722, type: 3}
+  - id: kestrel_rise
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 1d9316d19d1ab7240802bdbe3ca76d38, type: 3}
+    - {fileID: 8300000, guid: 936458b86dfdb9e40bc60ed97edf2a0f, type: 3}
   - id: kill_streak
     category: 3
     clips:
     - {fileID: 8300000, guid: 15979112fe264d9438949c873b7ea0c5, type: 3}
     - {fileID: 8300000, guid: efbe222b6f71e6744a176c20ed0960c8, type: 3}
+  - id: lake_drain
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: c4a5c0689635e7d429a43d93cdefe135, type: 3}
+  - id: lake_fill
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 8ca38b50dc18c48468686c446d190498, type: 3}
   - id: loot_reveal
     category: 3
     clips:
@@ -364,6 +406,16 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: ac4a77f90150e8940babb0ad49df77b8, type: 3}
     - {fileID: 8300000, guid: ec2baf954d455db47be7fcb0b6ccdeed, type: 3}
+  - id: quarry_blast
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 22070fe5867f7cd49b58468ad8ae8bff, type: 3}
+    - {fileID: 8300000, guid: 74c537ff239a09f478538781043753dc, type: 3}
+    - {fileID: 8300000, guid: 3874e12980fb80241a1afbefa25c32f9, type: 3}
+  - id: quarry_siren
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 4af2acdf4fb1fac46819ce81e13f27de, type: 3}
   - id: reload_bolt
     category: 0
     clips:
@@ -410,6 +462,32 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 8382410b8d6b499478a48e2ea4ec9307, type: 3}
     - {fileID: 8300000, guid: 8753e77df16f8e64588ce4d1e4560733, type: 3}
     - {fileID: 8300000, guid: 4c26adaba243de049ac204c695bdcee1, type: 3}
+  - id: rock_crack
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 8299d005613c5ad4bbca781bda50a23c, type: 3}
+    - {fileID: 8300000, guid: ff993b6cb2c07a6458d96d56bc45faeb, type: 3}
+  - id: rock_roll
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: d326f0e5665efce45a0adb599965ddee, type: 3}
+    - {fileID: 8300000, guid: ac2456ab3552f6243b06071fbeb2cdf7, type: 3}
+  - id: ropeway_dock
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 12a89ca5546bc3b4a9b903644b253baf, type: 3}
+    - {fileID: 8300000, guid: 7eac138bd4832bf46b0d199aa50bf09c, type: 3}
+  - id: ropeway_run
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: c62568759603f264899b132a5b0d089c, type: 3}
+    - {fileID: 8300000, guid: 9d2f40a4c37d4404092f5119e622e807, type: 3}
+  - id: rubble_fall
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 4747b01cb8136b54494fb40be06df4fb, type: 3}
+    - {fileID: 8300000, guid: b10da3320a07de64987fa2c70947f751, type: 3}
+    - {fileID: 8300000, guid: 1ac02e76e0663dd4b8ff7b7cc88a1eec, type: 3}
   - id: season_flare
     category: 3
     clips:
@@ -422,6 +500,10 @@ MonoBehaviour:
     category: 3
     clips:
     - {fileID: 8300000, guid: b658c861580926344a15346ab1e20dad, type: 3}
+  - id: shift_whistle
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 30799192c5bd2074697455d24cb20b9f, type: 3}
   - id: shot_energy
     category: 0
     clips:
@@ -790,6 +872,20 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 7c5e62c7a5eeeec49a3016d80b0ed198, type: 3}
     - {fileID: 8300000, guid: 47396160b6690174f9dea3899f605c45, type: 3}
+  - id: truck_crash
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 9aad3769d28433f438e7f89a9f7710ad, type: 3}
+  - id: truck_engine
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: a001ff53662428e44883ba716ab93bf0, type: 3}
+    - {fileID: 8300000, guid: 888de2c193ca42445a7628432e9a329b, type: 3}
+  - id: truck_horn
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 0d2ef05e7133e3b469825463a6e7f355, type: 3}
+    - {fileID: 8300000, guid: a048fe0e2febeee469ad7c997e775894, type: 3}
   - id: turntable_turn
     category: 3
     clips:

@@ -179,6 +179,9 @@ def distant(x, seed, cut=700, tail=0.9):
     return dry + 0.55 * np.pad(wet, (0, len(dry) - len(wet)))
 
 
+ROOM = {"Sfx/Foley": 0.2, "Sfx/Impacts": 0.16, "Sfx/Footsteps": 0.1}
+
+
 def aired(x, seed, tail=0.4, share=0.2):
     """A little open-air tail that glues a dry crack to its echo."""
     n = int(tail * SR)
@@ -325,8 +328,10 @@ def build(job):
             y = pitch(x, shift)
             if r.get("lp"):
                 y = signal.sosfilt(signal.butter(2, r["lp"], fs=SR, output="sos"), y)
-            if r.get("air"):
-                y = aired(y, 40 + i, share=r["air"])
+            # dry one-shots get a breath of room: it closes the holes between two hits and lets the end ring out
+            room = r.get("air", ROOM.get(r["to"], 0))
+            if room and not loop:
+                y = aired(y, 40 + i, tail=0.4 if "air" in r else 0.55, share=room)
             if r.get("far"):
                 y = distant(y, 7 + i, r.get("cut", 700), r["far"])
             y = trim(tame(y, r.get("shrill", -5.0)), max_len=r.get("max"), snap=r.get("snap", SNAP.get(r["to"], 38)))

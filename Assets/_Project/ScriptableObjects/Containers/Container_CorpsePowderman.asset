@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9033bf117dd44132ba144a203555901, type: 3}
+  m_Name: Container_CorpsePowderman
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.ContainerDefinition
+  id: corpsepowderman
+  displayName: The Powderman
+  description: 'A pit watch stopped at 6:14, a foreman''s whistle, and a photo of two brothers in front of a drill. On the back: Jonas and me, first shift.'
+  table: {fileID: 11400000, guid: d0c659b1f37714a44b815b686946f560, type: 2}
+  guaranteed:
+  - item: {fileID: 11400000, guid: 6b7dbd4df35073548ba8f715bd60112a, type: 2}
+    weight: 1
+    minCount: 40
+    maxCount: 60
+  - item: {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 71d1f8118917d2e45b48401da7b3a69d, type: 2}
+    weight: 1
+    minCount: 2
+    maxCount: 3
+  - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 18517e94d87d1d5418399b16962337ca, type: 2}
+    weight: 0.4
+    minCount: 1
+    maxCount: 1
+  minItems: 2
+  maxItems: 3
+  bonusTable: {fileID: 11400000, guid: 1679b3d2c4dc54a5eb753cc4cd353ab3, type: 2}
+  bonusMin: 1
+  bonusMax: 2
+  trophy: {fileID: 11400000, guid: b25a5b7303748374f97ed23789ba686c, type: 2}
+  searchSeconds: 2.2
+  revealSeconds: 0.6

@@ -39,5 +39,6 @@ MonoBehaviour:
   - {fileID: 2165582504854110590, guid: e52c9b3c4ba80064993f633af9d9e04d, type: 3}
   - {fileID: 561631388368332239, guid: 9d0e752413e134592a5ec69a994fcdc3, type: 3}
   - {fileID: 5089149873316167187, guid: affa536a5f0bf4746b9683cb8669a158, type: 3}
+  - {fileID: 2334272175684831986, guid: be6aed6a41e3e8f4e993c8de64332e4a, type: 3}
   veteranLoot: {fileID: 11400000, guid: 2892682868c044fcfabbc11ce2bc1a9e, type: 2}
   championLoot: {fileID: 11400000, guid: 1679b3d2c4dc54a5eb753cc4cd353ab3, type: 2}
