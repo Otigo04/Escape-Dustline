@@ -27,7 +27,7 @@ P("### Stufenkette",
   table(["Stufe", "Was", "Woher", "Wohin"], [
     ["0 Fund", "alles im Raid", "Container, Leichen, Bosse", "Lager"],
     ["1 Rohstoff und Tauschware", "4 Rohstoffe, Tauschwaren in 9 Tags", "Fund, Händler, Tauschbrett, Zerlegen", "Verkauf, Barter, Werkbank, Sammlungen"],
-    ["2 Komponente", E.items.filter(i => i.cat === "Component").length + " Bauteile", "nur Werkbank", "Schmieden, Barter"],
+    ["2 Komponente", E.items.filter(i => (i.cat === "Component" || i.comp)).length + " Bauteile", "nur Werkbank", "Schmieden, Barter"],
     ["3 Produkt", "Waffen, Rüstung, Rucksäcke, Mods, Munition, Medizin, Granaten", "Schmieden, Händler, Barter, Fund", "Ausrüsten, Verkauf, Zerlegen"],
     ["4 Prestige", "Legendary und Unique", "Bosse, Karawane, Sammlungen", "Top-Deals, dauerhafte Boni"]
   ]),

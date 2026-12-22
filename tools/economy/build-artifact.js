@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const dir = __dirname;
 const strip = s => s.replace(/if \(typeof module[^\n]*\n?/, "");
-const data = strip(fs.readFileSync(path.join(dir, "data.js"), "utf8")) + "\n" + fs.readFileSync(path.join(dir, "data2.js"), "utf8") + "\n" + strip(fs.readFileSync(path.join(dir, "checks.js"), "utf8"));
+const data = strip(fs.readFileSync(path.join(dir, "data.js"), "utf8")) + "\n" + fs.readFileSync(path.join(dir, "data2.js"), "utf8") + "\n" + fs.readFileSync(path.join(dir, "data3.js"), "utf8") + "\n" + strip(fs.readFileSync(path.join(dir, "checks.js"), "utf8"));
 const html = fs.readFileSync(path.join(dir, "page.tpl.html"), "utf8").replace("/*DATA*/", () => data);
 const out = process.argv[2] || path.join(dir, "dustline-economy.html");
 fs.writeFileSync(out, html);

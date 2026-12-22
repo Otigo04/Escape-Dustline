@@ -90,12 +90,12 @@ namespace Dustline.EditorTools
             return made;
         }
 
-        // Puts the economy's deals into the trader stocks. Deals that give or take one of the economy's items are the
+        // Puts the economy's deals into the trader stocks. Deals that give or take one of the economy's items, gear or supplies are the
         // economy's own and are replaced; the traders' other deals (TraderContentBuilder) stay. Returns the deals written.
         public static int ApplyDeals(Dictionary<string, ItemDefinition> items = null)
         {
             items ??= LoadItems();
-            var own = new HashSet<string>(EconomyContent.Items.Select(i => i.Id));
+            var own = new HashSet<string>(EconomyContent.Items.Concat(EconomyContent.WearAndSupplies).Select(i => i.Id));
             int written = 0;
 
             foreach (IGrouping<string, EconomyContent.Deal> group in EconomyContent.Deals.GroupBy(d => d.Stock))

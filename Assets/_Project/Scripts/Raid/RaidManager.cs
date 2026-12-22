@@ -69,6 +69,9 @@ namespace Dustline.Raid
             }
         }
 
+        // The food and stims working in this raid. They end with it.
+        public ActiveBuffs Buffs { get; } = new ActiveBuffs();
+
         GridInventory safe;
 
         // The safe container in this raid: a copy of the saved one, written back when the raid ends, on death as on
@@ -129,6 +132,8 @@ namespace Dustline.Raid
             if (enemy != null && enemy.TryGetComponent(out Health health))
                 health.Died += h => OnEnemyDied(enemy, h);
         }
+
+        void Update() => Buffs.Tick(Time.time);
 
         void OnDestroy() => GameSession.Hold(false);
 
@@ -194,12 +199,14 @@ namespace Dustline.Raid
         void OnEnable()
         {
             Instance = this;
+            Buffs.Changed += ApplyArmor;
             if (player != null)
                 player.Died += OnPlayerDied;
         }
 
         void OnDisable()
         {
+            Buffs.Changed -= ApplyArmor;
             if (player != null)
                 player.Died -= OnPlayerDied;
             if (Instance == this)
@@ -234,13 +241,19 @@ namespace Dustline.Raid
             return result;
         }
 
+        void ApplyArmor()
+        {
+            if (player != null)
+                player.DamageTakenMultiplier = GearEffects.DamageTaken(Gear, Buffs);
+        }
+
         // The player object follows the gear: armor lowers the damage, a new weapon gives its rounds back and loads.
         void ApplyGear(EquipSlot slot, GridInventory pack, GridInventory other)
         {
             if (player == null)
                 return;
 
-            player.DamageTakenMultiplier = 1f - Gear.DamageReduction;
+            ApplyArmor();
 
             if (slot == EquipSlot.Weapon && player.TryGetComponent(out PlayerWeapon weapon))
             {
@@ -258,6 +271,7 @@ namespace Dustline.Raid
                 return;
 
             State = outcome;
+            Buffs.Clear();
 
             GameState state = GameSession.Current;
             bool extracted = outcome == RaidState.Extracted;

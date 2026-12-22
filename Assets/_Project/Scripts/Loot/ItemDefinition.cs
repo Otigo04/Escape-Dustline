@@ -26,6 +26,9 @@ namespace Dustline.Loot
         [SerializeField, Range(0f, 0.8f)] float damageReduction;
         // Armor only: the wearer does not catch fire (BurnStatus).
         [SerializeField] bool fireProof;
+        // Worn gear: what it changes besides armor, as long as it is worn and not broken. Supplies: the same for effectSeconds.
+        [SerializeField] GearModifiers modifiers;
+        [SerializeField, Min(0f)] float effectSeconds;
         [SerializeField] GameObject worldModel;
         [SerializeField] Sprite icon;
         // Cells the item takes in a grid inventory (width x height).
@@ -69,6 +72,17 @@ namespace Dustline.Loot
 
         public bool FireProof => fireProof;
 
+        public GearModifiers Modifiers => modifiers;
+
+        // Supplies: how long the effect of one piece lasts.
+        public float EffectSeconds => Mathf.Max(0f, effectSeconds);
+
+        // Food and stims that do something for a while, on top of the health they give.
+        public bool HasEffect => !IsEquipment && effectSeconds > 0f && !modifiers.IsNone;
+
+        // What gear or a stim changes, in one line: "+12% move speed  |  45 s". Empty if it changes nothing.
+        public string EffectText => modifiers.IsNone ? string.Empty : HasEffect ? $"{modifiers.Text}  |  {EffectSeconds:0} s" : modifiers.Text;
+
         // Optional 3D model shown for pickups and previews.
         public GameObject WorldModel => worldModel;
 
@@ -93,7 +107,8 @@ namespace Dustline.Loot
         public static ItemDefinition CreateRuntime(string displayName, ItemCategory category, Rarity rarity, int maxStack,
             string id = null, int sellValue = 0, int buyPrice = 0, EquipSlot equipSlot = EquipSlot.None,
             WeaponDefinition weapon = null, float damageReduction = 0f, int healAmount = 0, Vector2Int? size = null,
-            AmmoType ammoType = AmmoType.None, Vector2Int carrySize = default, float ammoDamage = 1f, ItemTag tags = ItemTag.None)
+            AmmoType ammoType = AmmoType.None, Vector2Int carrySize = default, float ammoDamage = 1f, ItemTag tags = ItemTag.None,
+            GearModifiers modifiers = default, float effectSeconds = 0f)
         {
             var item = CreateInstance<ItemDefinition>();
             item.name = displayName;
@@ -113,6 +128,8 @@ namespace Dustline.Loot
             item.carrySize = carrySize;
             item.ammoDamage = ammoDamage;
             item.tags = tags;
+            item.modifiers = modifiers;
+            item.effectSeconds = Mathf.Max(0f, effectSeconds);
             return item;
         }
     }

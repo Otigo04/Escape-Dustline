@@ -66,8 +66,9 @@ namespace Dustline.Player
         // For the on-screen button.
         public void RequestDodge() => requested = true;
 
-        // The skill tree (Evasion) takes up to 0.75 s off; never below 1 s.
-        public float Cooldown => Mathf.Max(1f, cooldown - (GameSession.Current != null ? GameSession.Current.Tree.DodgeCooldownCut : 0f));
+        // The skill tree (Evasion) takes up to 0.75 s off, light or powered gear a little more; never below 1 s.
+        public float Cooldown => Mathf.Max(1f, cooldown - (GameSession.Current != null ? GameSession.Current.Tree.DodgeCooldownCut : 0f)
+            - Dustline.Raid.GearEffects.Now.Dodge);
 
         void StartDodge()
         {

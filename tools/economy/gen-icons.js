@@ -8,7 +8,7 @@ if (missing.length) { console.log("MISSING", missing); process.exit(1); }
 const pk = i =>
   i.boss || i.r === 5 ? "P8" :
   i.cat === "Barter" || i.cat === "Valuable" ? "P1" :
-  i.cat === "Component" ? "P2" :
+  (i.cat === "Component" || i.comp) ? "P2" :
   i.cat === "Consumable" ? "P3" :
   i.sub === "Waffe" || i.cat === "Mod" || i.cat === "Ammo" ? "P4" :
   i.cat === "Key" || i.cat === "Blueprint" || i.cat === "Quest" ? "P5" :

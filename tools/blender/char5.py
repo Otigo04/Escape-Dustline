@@ -290,6 +290,25 @@ def build():
     for sx in (-1, 1):
         child(b, f"Strap{sx}", block(0.05, 0.30, 0.04), m["dark"], (sx * 0.17, 0.10, 0.90))
 
+    # Umhängetasche: klein und schräg auf dem Rücken, ein breiter Gurt über die linke Schulter
+    b = pivot("Backpack_Sling", "Chest", PIV)
+    child(b, "SlingBody", block(0.32, 0.15, 0.22, 0.90, 0.03), m["acc1"], (0.02, 0.195, 0.68), rot=(0, math.radians(-24), 0), jitter=0.004, seed=150)
+    child(b, "SlingFlap", block(0.27, 0.05, 0.12, 0.95, 0.014), m["gear"], (0.0, 0.275, 0.76), rot=(0, math.radians(-24), 0), jitter=0.003, seed=151)
+    child(b, "SlingStrap", block(0.06, 0.26, 0.035), m["dark"], (0.15, 0.08, 0.93))
+    child(b, "SlingBelt", block(0.055, 0.03, 0.22), m["dark"], (0.075, 0.196, 0.78), rot=(0, math.radians(24), 0))
+    # Lastgestell: Rohrrahmen, der über den Kopf ragt, Sack, Kiste und Schlafrolle darauf
+    b = pivot("Backpack_Mule", "Chest", PIV)
+    child(b, "MuleBody", block(0.52, 0.26, 0.46, 0.94, 0.035), m["acc1"], (0, 0.275, 0.42), jitter=0.006, seed=152)
+    child(b, "MuleFlap", block(0.46, 0.08, 0.16, 0.95, 0.018), m["gear"], (0, 0.400, 0.70), jitter=0.004, seed=153)
+    child(b, "MuleCrate", block(0.44, 0.24, 0.20, 0.98, 0.014), m["pack"], (0, 0.275, 0.92), jitter=0.004, seed=154)
+    child(b, "MuleBand", block(0.06, 0.262, 0.216, 0.98, 0.004), m["dark"], (0.10, 0.275, 0.918))
+    child(b, "MuleRoll", prism(8, 0.085, 0.085, 0.60), m["roll"], (-0.30, 0.290, 1.205), rot=(0, math.radians(90), 0), jitter=0.004, seed=155)
+    for sx in (-1, 1):
+        child(b, f"MuleRail{sx}", prism(6, 0.022, 0.022, 0.86), m["dark"], (sx * 0.285, 0.150, 0.38))
+        child(b, f"MuleShelf{sx}", block(0.03, 0.27, 0.03), m["dark"], (sx * 0.285, 0.280, 0.375))
+        child(b, f"MuleStrap{sx}", block(0.05, 0.24, 0.04), m["dark"], (sx * 0.17, 0.07, 0.92))
+    child(b, "MuleBar", block(0.56, 0.034, 0.034), m["dark"], (0, 0.150, 1.130))
+
     # ---- Ausrüstung des Spielers (Helme, Westen, Stiefel), siehe char_gear.py ----
     char_gear.build(m, lp, arm, attach, prism, block, blob, HC)
 
