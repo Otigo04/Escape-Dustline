@@ -118,7 +118,7 @@ namespace Dustline.Player
 
             // Armor lowers the damage the player takes.
             if (worn != null)
-                health.DamageTakenMultiplier = 1f - worn.DamageReduction;
+                health.DamageTakenMultiplier = GearEffects.DamageTaken(worn, RaidManager.Instance != null ? RaidManager.Instance.Buffs : null);
         }
 
         void OnEnable() => aim.Enable();
@@ -391,7 +391,7 @@ namespace Dustline.Player
 
             aimed = Leaned(aimed);
             float spreadDegrees = weapon.SpreadDegrees * (state != null ? state.SpreadMultiplier : 1f);
-            float damage = (loadedAmmo != null ? loadedAmmo.AmmoDamage : 1f) * (state != null ? state.Tree.DamageMultiplier : 1f);
+            float damage = (loadedAmmo != null ? loadedAmmo.AmmoDamage : 1f) * (state != null ? state.Tree.DamageMultiplier : 1f) * GearEffects.Damage;
             Vector3 shot = aimed;
             hitCounted = false;
             for (int i = 0; i < weapon.Pellets; i++)
@@ -405,7 +405,7 @@ namespace Dustline.Player
 
             CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : shot, health.Team, weapon);
             // a shot is heard by the squads around
-            NoiseBus.Emit(transform.position, NoiseBus.PlayerShot * weapon.NoiseScale * (state != null ? state.Tree.NoiseMultiplier : 1f));
+            NoiseBus.Emit(transform.position, NoiseBus.PlayerShot * weapon.NoiseScale * (state != null ? state.Tree.NoiseMultiplier : 1f) * GearEffects.Noise);
 
             if (UsesAmmo && !Dustline.Cheats.CheatFlags.InfiniteAmmo)
                 magazine--;

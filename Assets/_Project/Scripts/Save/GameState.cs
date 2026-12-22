@@ -259,10 +259,14 @@ namespace Dustline.Save
             return true;
         }
 
-        // Use-based skill and tree together, with a floor so the two never stack into silly values.
-        public float ReloadTimeMultiplier => SkillTree.Combine(Skills.ReloadTimeMultiplier, Tree.ReloadMultiplier, SkillTree.ReloadFloor);
-        public float SpreadMultiplier => SkillTree.Combine(Skills.SpreadMultiplier, Tree.SpreadMultiplier, SkillTree.SpreadFloor);
-        public float SearchTimeMultiplier => SkillTree.Combine(Skills.SearchTimeMultiplier, Tree.SearchMultiplier, SkillTree.SearchFloor);
+        // Use-based skill and tree together, with a floor so the two never stack into silly values. Worn gear and stims
+        // come on top, with their own caps (GearModifiers).
+        public float ReloadTimeMultiplier => SkillTree.Combine(Skills.ReloadTimeMultiplier, Tree.ReloadMultiplier, SkillTree.ReloadFloor)
+            * (1f - Raid.GearEffects.Of(this).Reload);
+        public float SpreadMultiplier => SkillTree.Combine(Skills.SpreadMultiplier, Tree.SpreadMultiplier, SkillTree.SpreadFloor)
+            * (1f - Raid.GearEffects.Of(this).Spread);
+        public float SearchTimeMultiplier => SkillTree.Combine(Skills.SearchTimeMultiplier, Tree.SearchMultiplier, SkillTree.SearchFloor)
+            * (1f - Raid.GearEffects.Of(this).Search);
 
         // What is packed for the next raid. The size follows the worn backpack.
         public GridInventory Backpack { get; }

@@ -96,6 +96,8 @@ namespace Dustline.Characters
         {
             public string Look;
             public bool Broken;
+            // the item's own main color, white for the look as it is
+            public Color Own;
         }
 
         Vector3 lastPosition;
@@ -418,7 +420,7 @@ namespace Dustline.Characters
         }
 
         static Piece PieceOf(Equipment worn, EquipSlot slot) =>
-            worn == null ? default : new Piece { Look = GearLooks.For(worn.Get(slot)), Broken = worn.IsBroken(slot) };
+            worn == null ? default : new Piece { Look = GearLooks.For(worn.Get(slot)), Broken = worn.IsBroken(slot), Own = worn.Get(slot) != null ? worn.Get(slot).WornColor : Color.white };
 
         public void Apply(Appearance look, CosmeticCatalog catalog)
         {
@@ -506,11 +508,11 @@ namespace Dustline.Characters
                 bool askew = piece.Broken && !pair.Key.Contains(GearLooks.BoneSeparator);
                 pair.Value.transform.localRotation = askew ? Quaternion.AngleAxis(9f, rest.Forward) * rest.Rotation : rest.Rotation;
                 foreach (Renderer r in pair.Value.GetComponentsInChildren<Renderer>(true))
-                    WearColors(r, piece.Broken);
+                    WearColors(r, piece);
             }
         }
 
-        void WearColors(Renderer r, bool broken)
+        void WearColors(Renderer r, Piece piece)
         {
             if (!gearColors.TryGetValue(r, out Color[] colors))
             {
@@ -525,7 +527,10 @@ namespace Dustline.Characters
             Material[] materials = r.sharedMaterials;
             var soot = new Color(0.17f, 0.15f, 0.14f);
             for (int i = 0; i < materials.Length; i++)
-                materials[i].SetColor(BaseColorId, broken ? Color.Lerp(colors[i], soot, 0.6f) : colors[i]);
+            {
+                Color color = GearLooks.Tint(materials[i].name, colors[i], piece.Own);
+                materials[i].SetColor(BaseColorId, piece.Broken ? Color.Lerp(color, soot, 0.6f) : color);
+            }
         }
 
         void FindSwinging()

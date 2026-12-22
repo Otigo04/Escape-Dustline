@@ -25,6 +25,8 @@ COLORS = {
     # schwer
     "GearSteel": "#4A5058", "GearSteelDark": "#31353B", "GearSteelEdge": "#7F8790", "GearRed": "#A5352B",
     # Riot
+    # neue Looks: die Hauptfarbe setzt der Gegenstand (GearLooks.Tint: Main und MainDark), der Rest bleibt
+    "GearMain": "#8A7A5C", "GearMainDark": "#5E533F", "GearCross": "#B23A30", "GearGlow": "#7BE08A", "GearVolt": "#5FE3FF", "GearLeaf": "#7F8C45",
     "GearVisorBlue": "#8FC7DA", "GearSole": "#D8D2C4", "GearTeal": "#3E7F7B", "GearOrange": "#D9722E",
 }
 
@@ -151,6 +153,69 @@ def build(m, lp, arm, attach, prism, block, blob, HC):
         (block(0.110, 0.012, 0.016), "GearReflex", H(0.085, -0.290, -0.020), (0, 26, 16), 0.0),         # Kratzer im Visier
     ])
 
+    # ---- Helme der zweiten Welle (data3.js) ----
+    # Motorradhelm: runde Schale, dunkles Visier, heller Streifen, Kinnteil
+    part("Gear_Helm_Biker", "Head", HC, [
+        (dome(0.274, (1.0, 1.06, 1.0), -0.130, 251), "GearMain", H(0, 0.016, 0.045)),
+        (rib(0.284, (0.16, 1.06, 1.0)), "GearSole", H(0.0, 0.016, 0.045), (0, 0, 0), 0.0),
+        (visor(0.294, 0.115, 64, 0.030), "dark", H(0, 0.010, -0.055), (0, 0, 0), 0.0),
+        (visor(0.302, 0.085, 74, 0.050), "GearMainDark", H(0, 0.010, -0.145), (0, 0, 0), 0.0),
+        (visor(0.300, 0.026, 68, 0.040), "GearMainDark", H(0, 0.010, 0.062), (0, 0, 0), 0.0),
+        (block(0.120, 0.012, 0.018), "GearReflex", H(-0.090, -0.292, 0.022), (0, 24, -17), 0.0),
+    ])
+    # Sammlerkappe: Lederkappe mit Ohrklappen, Lupenbrille auf der Stirn, Lampe an der Seite
+    lens = lambda x, r, z: [
+        (prism(8, r, r, 0.050), "GearTin", H(x, -0.225, z), (78, 0, 0), 0.0),
+        (prism(8, r * 0.76, r * 0.76, 0.058), "GearVisorBlue", H(x, -0.223, z), (78, 0, 0), 0.0),
+    ]
+    part("Gear_Helm_Scav", "Head", HC, [
+        (dome(0.250, (1.0, 1.05, 0.90), -0.010, 261), "GearMain", H(0, 0.014, 0.070)),
+        (prism(10, 0.258, 0.256, 0.046, (1.0, 1.05)), "GearMainDark", H(0, 0.014, 0.058)),
+        (block(0.046, 0.150, 0.180, 1.1, 0.012), "GearMain", H(-0.236, 0.020, -0.120), (0, 6, 0)),
+        (block(0.046, 0.150, 0.180, 1.1, 0.012), "GearMain", H(0.236, 0.020, -0.120), (0, -6, 0)),
+        (prism(8, 0.042, 0.042, 0.130), "GearRubber", H(-0.262, -0.050, 0.130), (90, 0, 0), 0.0),
+        (prism(8, 0.052, 0.052, 0.034), "GearLamp", H(-0.262, -0.162, 0.130), (90, 0, 0), 0.0),
+    ] + lens(-0.088, 0.078, 0.135) + lens(0.088, 0.092, 0.140))
+    # Gasmaske: Gummihaube, zwei große Gläser, Filter
+    glass = lambda x: [
+        (prism(8, 0.078, 0.078, 0.052), "GearRubber", H(x, -0.205, -0.002), (90, 0, 0), 0.0),
+        (prism(8, 0.060, 0.060, 0.060), "GearVisorBlue", H(x, -0.203, -0.002), (90, 0, 0), 0.0),
+    ]
+    part("Gear_Helm_Gas", "Head", HC, [
+        (dome(0.262, (1.0, 1.03, 1.0), -0.150, 271), "GearMain", H(0, 0.012, 0.040)),
+        (rib(0.272, (0.16, 1.03, 1.0)), "GearMainDark", H(0, 0.012, 0.040), (0, 0, 0), 0.0),
+        (block(0.170, 0.110, 0.120, 0.86, 0.020), "GearRubber", H(0, -0.240, -0.165)),
+        (prism(8, 0.066, 0.072, 0.080), "GearTinDark", H(0, -0.285, -0.120), (78, 0, 0), 0.0),
+        (prism(8, 0.050, 0.050, 0.012), "GearRust", H(0, -0.364, -0.103), (78, 0, 0), 0.0),
+        (prism(8, 0.052, 0.052, 0.070), "GearTinDark", H(0.165, -0.190, -0.120), (90, 0, 40), 0.0),
+    ] + glass(-0.092) + glass(0.092))
+    # Nachteinsatz: hoher Helm mit Schienen, Nachtsichtgerät mit zwei Röhren vor der Stirn
+    tube = lambda x: [
+        (prism(8, 0.044, 0.050, 0.140), "GearRubber", H(x, -0.255, 0.020), (90, 0, 0), 0.0),
+        (prism(8, 0.038, 0.038, 0.012), "GearGlow", H(x, -0.394, 0.020), (90, 0, 0), 0.0),
+    ]
+    part("Gear_Helm_Night", "Head", HC, [
+        (dome(0.260, (1.0, 1.06, 0.95), -0.045, 281), "GearMain", H(0, 0.016, 0.065)),
+        (prism(10, 0.270, 0.268, 0.034, (1.0, 1.06)), "GearMainDark", H(0, 0.014, 0.030)),
+        (block(0.034, 0.190, 0.050, 0.94, 0.008), "dark", H(-0.262, 0.010, 0.070)),
+        (block(0.034, 0.190, 0.050, 0.94, 0.008), "dark", H(0.262, 0.010, 0.070)),
+        (block(0.070, 0.066, 0.110, 0.9, 0.010), "dark", H(0, -0.272, 0.080), (-10, 0, 0)),
+        (block(0.170, 0.050, 0.044, 1.0, 0.008), "dark", H(0, -0.275, 0.040)),
+        (block(0.120, 0.060, 0.080, 0.94, 0.012), "GearMainDark", H(0, 0.285, 0.030)),
+        (block(0.046, 0.090, 0.170, 1.0, 0.012), "GearMainDark", H(-0.236, 0.010, -0.140), (0, 5, 0)),
+        (block(0.046, 0.090, 0.170, 1.0, 0.012), "GearMainDark", H(0.236, 0.010, -0.140), (0, -5, 0)),
+    ] + tube(-0.056) + tube(0.056))
+    # Koloss: Kübel aus Stahlplatte mit Sehschlitz, Nieten und Kinnplatte
+    part("Gear_Helm_Jugg", "Head", HC, [
+        (prism(8, 0.290, 0.284, 0.330, (1.0, 1.04)), "GearSteel", H(0, 0.012, -0.170)),
+        (prism(8, 0.286, 0.190, 0.090, (1.0, 1.04)), "GearSteelDark", H(0, 0.012, 0.162)),
+        (prism(8, 0.302, 0.302, 0.046, (1.0, 1.04)), "GearSteelDark", H(0, 0.012, 0.128)),
+        (block(0.310, 0.050, 0.150, 0.98, 0.012), "GearSteelDark", H(0, -0.288, -0.060)),
+        (block(0.250, 0.060, 0.034, 1.0, 0.0), "dark", H(0, -0.290, 0.006), (0, 0, 0), 0.0),
+        (block(0.230, 0.070, 0.120, 1.12, 0.016), "GearSteel", H(0, -0.290, -0.190), (-6, 0, 0)),
+        (block(0.030, 0.026, 0.130, 1.0, 0.004), "GearRed", H(0, -0.322, -0.052), (0, 0, 0), 0.0),
+    ] + rivets([H(k * 0.285, 0.090, z) for k in (-1, 1) for z in (-0.110, 0.030)] + [H(k * 0.095, -0.328, -0.140) for k in (-1, 1)], "GearSteelEdge", 0.030))
+
     # ---------------- Westen ----------------
     C = (0, 0, 0.86)
     ring = lambda r0, r1, h, z, color, k=0.80, j=0.004: (prism(8, r0, r1, h, (1.0, k)), color, (0, 0, z), (0, 0, 0), j)
@@ -238,6 +303,67 @@ def build(m, lp, arm, attach, prism, block, blob, HC):
             (prism(8, 0.150, 0.165, 0.090, (1.0, 1.08)), "GearSteelDark", (k * 0.348, 0.0, 0.800), (0, k * 4, 0)),
             (prism(4, 0.046, 0.004, 0.120), "GearSteelEdge", (k * 0.385, 0.0, 1.030), (0, k * 24, 0), 0.0),
         ])
+    # ---- Looks für die zweite Welle (data3.js): Jacke, Mantel, Sanitäter, Poncho ----
+    quilt = lambda z, r: ring(r, r + 0.004, 0.060, z, "GearMain", 0.82)
+    collar = lambda: [
+        (block(0.300, 0.060, 0.090, 1.06, 0.016), "GearMainDark", (0, 0.190, 0.950), (-12, 0, 0)),
+        (block(0.060, 0.240, 0.080, 1.0, 0.016), "GearMainDark", (0.170, 0.060, 0.950), (0, 12, 0)),
+        (block(0.060, 0.240, 0.080, 1.0, 0.016), "GearMainDark", (-0.170, 0.060, 0.950), (0, -12, 0)),
+    ]
+    # Jacke: gesteppte Wülste, Reißverschluss, Kragen
+    part("Gear_Vest_Jacket", "Chest", C, [
+        ring(0.306, 0.322, 0.330, 0.632, "GearMainDark", 0.81, 0.0), quilt(0.640, 0.316), quilt(0.716, 0.324), quilt(0.792, 0.331), quilt(0.868, 0.331),
+        (block(0.034, 0.024, 0.280, 1.0, 0.004), "GearSole", (0, -0.268, 0.642), (3, 0, 0), 0.0),
+        (block(0.110, 0.024, 0.030, 1.0, 0.006), "dark", (0.140, -0.262, 0.724), (0, 0, 14), 0.0),
+        (block(0.110, 0.024, 0.030, 1.0, 0.006), "dark", (-0.140, -0.262, 0.724), (0, 0, -14), 0.0),
+    ] + collar())
+    caps("Jacket", "GearMain", "GearMainDark", 0.128)
+    # Sammlermantel: lang, voller Taschen, Gurt quer mit Werkzeug
+    pocket = lambda x, y, z, turn, w=0.120: [
+        (block(w, 0.056, 0.110, 1.0, 0.010), "GearMainDark", (x, y, z), (0, 0, turn)),
+        (block(w + 0.010, 0.066, 0.034, 0.98, 0.006), "GearMain", (x, y, z + 0.096), (0, 0, turn)),
+    ]
+    part("Gear_Vest_Coat", "Chest", C, [
+        ring(0.318, 0.332, 0.330, 0.632, "GearMain", 0.82),
+        ring(0.334, 0.334, 0.046, 0.700, "GearLeatherDark", 0.835, 0.0),
+        (block(0.030, 0.020, 0.260, 1.0, 0.004), "GearMainDark", (0, -0.274, 0.660), (3, 0, 0), 0.0),
+        (block(0.060, 0.030, 0.054, 1.0, 0.006), "GearTan", (0.045, -0.292, 0.696), (0, 0, 0), 0.0),
+        (block(0.030, 0.026, 0.150, 1.0, 0.004), "GearTin", (0.262, -0.205, 0.735), (0, 10, 40), 0.0),
+        (block(0.046, 0.036, 0.070, 1.0, 0.006), "GearOrange", (0.250, -0.205, 0.665), (0, 10, 40), 0.0),
+    ] + pocket(0.130, -0.268, 0.800, 10) + pocket(-0.130, -0.268, 0.800, -10) + pocket(-0.170, -0.290, 0.622, -16) + pocket(0.140, -0.300, 0.590, 12) + collar())
+    caps("Coat", "GearMain", "GearLeatherDark", 0.130)
+    part("Gear_Vest_Coat__Pelvis", "Pelvis", (0, 0, 0.60), [
+        (prism(8, 0.322, 0.300, 0.130, (1.0, 0.84)), "GearMain", (0, 0, 0.480)),
+        (prism(8, 0.330, 0.328, 0.026, (1.0, 0.84)), "GearMainDark", (0, 0, 0.470)),
+    ])
+    # Sanitäter: helle Weste, rotes Kreuz vorn und hinten, Verbandsrollen am Gürtel
+    cross = lambda y, z, tilt: [
+        (block(0.150, 0.022, 0.048, 1.0, 0.004), "GearCross", (0, y, z), (tilt, 0, 0), 0.0),
+        (block(0.048, 0.026, 0.150, 1.0, 0.004), "GearCross", (0, y, z - 0.051), (tilt, 0, 0), 0.0),
+    ]
+    part("Gear_Vest_Medic", "Chest", C, [
+        ring(0.314, 0.336, 0.285, 0.665, "GearMain", 0.82),
+        ring(0.327, 0.327, 0.050, 0.655, "GearMainDark", 0.836, 0.0),
+        (block(0.105, 0.420, 0.032, 0.96, 0.010), "GearMainDark", (0.165, 0.0, 0.966), (0, 8, 0)),
+        (block(0.105, 0.420, 0.032, 0.96, 0.010), "GearMainDark", (-0.165, 0.0, 0.966), (0, -8, 0)),
+        (block(0.120, 0.066, 0.100, 0.94, 0.012), "GearCross", (-0.185, -0.275, 0.640), (0, 0, -16)),
+        (prism(8, 0.036, 0.036, 0.110), "GearSole", (0.140, -0.300, 0.690), (0, 90, 12), 0.0),
+        (prism(8, 0.036, 0.036, 0.110), "GearSole", (0.140, -0.290, 0.762), (0, 90, 12), 0.0),
+    ] + cross(-0.285, 0.850, 3) + cross(0.290, 0.840, -3))
+    caps("Medic", "GearMain", "GearCross", 0.130)
+    # Tarnponcho: drei Lagen Lappen übereinander, unten ausgefranst, Laubbüschel
+    leaves = []
+    rnd_leaf = random.Random(77)
+    for row, (z, radius, count) in enumerate(((0.610, 0.385, 12), (0.720, 0.375, 11), (0.830, 0.345, 10))):
+        for i in range(count):
+            a = 360 / count * (i + 0.5 * (row % 2))
+            leaves.append((block(0.150, 0.034, rnd_leaf.uniform(0.110, 0.160), 0.62, 0.006), ("GearMain", "GearMainDark", "GearLeaf")[(i + row) % 3],
+                           (radius * math.sin(rad(a)), -radius * 0.86 * math.cos(rad(a)), z - 0.050), (rnd_leaf.uniform(-20, -10), 0, a)))
+    part("Gear_Vest_Poncho", "Chest", C, [
+        (prism(9, 0.395, 0.215, 0.370, (1.0, 0.86)), "GearMainDark", (0, 0, 0.610)),
+        (prism(8, 0.215, 0.180, 0.070, (1.0, 0.95)), "GearMain", (0, 0.010, 0.945)),
+    ] + leaves)
+
     part("Gear_Vest_Heavy__Pelvis", "Pelvis", (0, 0, 0.60), [
         (prism(8, 0.300, 0.300, 0.050, (1.0, 0.80)), "GearSteelDark", (0, 0, 0.604)),
         (block(0.130, 0.090, 0.040, 0.9, 0.008), "GearRed", (0, -0.232, 0.610), (0, 0, 0)),
@@ -285,3 +411,16 @@ def build(m, lp, arm, attach, prism, block, blob, HC):
                         (block(0.150, 0.045, 0.170, 1.05, 0.014), "GearSteel", (x, -0.112, 0.090), (3, 0, 0)),
                         (block(0.030, 0.020, 0.140, 0.9, 0.004), "GearRed", (x, -0.142, 0.100), (3, 0, 0), 0.0),
                         (block(0.165, 0.060, 0.115, 0.84, 0.018), "GearSteelEdge", (x, -0.108, 0.250), (-6, 0, 0))])
+    # Exo-Schienen: Kampfstiefel im Rahmen, Gelenkmotor am Knie, Kolben an der Wade
+    boots("Exo",
+          lambda x, k: [(prism(7, 0.106, 0.098, 0.140, (1.0, 1.34)), "GearSteelDark", (x, -0.034, 0.030)),
+                        (block(0.226, 0.300, 0.044, 0.95, 0.012), "GearRubber", (x, -0.030, 0.0)),
+                        (block(0.030, 0.170, 0.050, 0.94, 0.008), "GearMain", (x + k * 0.118, -0.020, 0.062))],
+          lambda x, k: [(block(0.170, 0.112, 0.086, 0.86, 0.016), "GearMain", (x, -0.144, 0.018)),
+                        (block(0.190, 0.124, 0.042, 0.97, 0.010), "GearRubber", (x, -0.144, 0.0))],
+          lambda x, k: [shaft(0.108, 0.114, 0.110, x, 0.095, "GearSteelDark"),
+                        (block(0.036, 0.060, 0.230, 0.94, 0.008), "GearMain", (x + k * 0.122, 0.0, 0.090)),
+                        (prism(8, 0.058, 0.058, 0.050), "GearMainDark", (x + k * 0.104, 0.0, 0.300), (0, 90 * k, 0), 0.0),
+                        (prism(8, 0.030, 0.030, 0.058), "GearVolt", (x + k * 0.104, 0.0, 0.300), (0, 90 * k, 0), 0.0),
+                        (block(0.140, 0.044, 0.120, 0.88, 0.014), "GearMain", (x, -0.108, 0.150), (3, 0, 0)),
+                        (prism(6, 0.020, 0.020, 0.170), "GearSteelEdge", (x, 0.128, 0.100), (0, 0, 0), 0.0)])

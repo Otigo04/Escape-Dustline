@@ -6,6 +6,7 @@ Eine Datenquelle für den Wirtschaftsentwurf. Daraus entstehen Spec, Katalog, Ic
 | --- | --- |
 | `data.js` | erste Welle: Seltenheiten, Kategorien, Tags, Items, Rezepte, Zerlegen, Händler, Barter-Deals, Tauschbrett, Sammlungen, Loot |
 | `data2.js` | Erweiterung (mehr Items und Arten, Mechaniken, Präfixe), hängt sich an `data.js` an |
+| `data3.js` | Zweite Welle im Spiel: neue Tauschwaren, Wertsachen, Ausrüstung mit Modifikatoren (`wear`, `wearMods`), Verpflegung und Stims (`supplies`), Regale und Beute; wird von `data2.js` geladen. Danach im Editor `Dustline > Build Gear and Supplies` |
 | `checks.js` | die Invarianten (gleiche Regeln wie `EconomyChecks.cs` im Spiel) |
 | `motifs.js` | Gemini-Motive je Item für die Icon-Liste |
 | `spec.tpl.md` | Text der Spec mit `{{PLATZHALTERN}}` für Tabellen |

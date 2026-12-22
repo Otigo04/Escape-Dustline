@@ -94,6 +94,7 @@ namespace Dustline.EditorTools
             });
 
             IndustrialWeaponBuilder.StockTraders();
+            GearSupplyBuilder.StockTraders();
             EconomyBaseline.Apply();
             EconomyContentBuilder.ApplyDeals();
             AssetDatabase.SaveAssets();

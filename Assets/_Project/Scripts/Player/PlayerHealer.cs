@@ -4,12 +4,14 @@ using Dustline.Characters;
 using Dustline.Combat;
 using Dustline.Fx;
 using Dustline.Loot;
+using Dustline.Raid;
 using UnityEngine;
 
 namespace Dustline.Player
 {
     // Quick heal in a raid: one tap takes the chosen healing item from the backpack (HealSelection), the character kneels for a
-    // second to patch up, then the health comes back. A dodge breaks it off and nothing is used up.
+    // second to patch up, then the health comes back. A dodge breaks it off and nothing is used up. Food and stims with an
+    // effect start it at the same moment (ActiveBuffs); picked by hand they work at full health too.
     public class PlayerHealer : MonoBehaviour
     {
         public const float Seconds = 1f;
@@ -64,19 +66,41 @@ namespace Dustline.Player
             ? Selection.Current(inventory.Inventory, (health.Max - health.Current) / HealMultiplier)
             : null;
 
-        static float HealMultiplier => Save.GameSession.Current != null ? Save.GameSession.Current.Tree.HealMultiplier : 1f;
+        static float HealMultiplier =>
+            (Save.GameSession.Current != null ? Save.GameSession.Current.Tree.HealMultiplier : 1f) * GearEffects.Healing;
 
-        // What an item heals with the skill tree (First aid).
+        static ActiveBuffs Buffs => RaidManager.Instance != null ? RaidManager.Instance.Buffs : null;
+
+        // Would using this item change anything right now?
+        public static bool Useful(Health health, ItemDefinition item) =>
+            health != null && item != null && !health.IsDead
+            && (item.HealAmount > 0 && health.Current < health.Max - 0.5f
+                || item.HasEffect && Buffs != null && !Buffs.IsActive(item, Time.time));
+
+        // One piece takes effect: health and buff. False if nothing happened, then it must not be used up.
+        public static bool Consume(Health health, ItemDefinition item, out float healed)
+        {
+            healed = 0f;
+            if (!Useful(health, item))
+                return false;
+
+            healed = health.Heal(HealAmountOf(item));
+            bool started = Buffs != null && Buffs.Add(item, Time.time);
+            return healed > 0f || started;
+        }
+
+        // What an item heals with the skill tree (First aid) and the worn gear.
         public static float HealAmountOf(ItemDefinition item) => item.HealAmount * HealMultiplier;
 
         public StartResult TryHeal()
         {
             if (health == null || health.IsDead || IsHealing || (dodge != null && dodge.IsDodging))
                 return StartResult.Busy;
-            if (health.Current >= health.Max - 0.5f)
-                return StartResult.FullHealth;
 
             GridInventory.Entry entry = Current;
+            // at full health only what the player picked for its effect
+            if (health.Current >= health.Max - 0.5f && (entry == null || entry.Item != Selection.Chosen || !Useful(health, entry.Item)))
+                return StartResult.FullHealth;
             if (entry == null)
                 return StartResult.NothingToUse;
 
@@ -126,13 +150,13 @@ namespace Dustline.Player
             if (entry == null)
                 return;
 
-            float healed = health.Heal(HealAmountOf(used));
-            if (healed <= 0f)
+            if (!Consume(health, used, out float healed))
                 return;
 
             inventory.Inventory.TakeFrom(entry, 1);
             CombatFx.LootRevealed(transform.position + Vector3.up, new Color(0.4f, 1f, 0.55f), 2);
-            Healed?.Invoke(healed);
+            if (healed > 0f)
+                Healed?.Invoke(healed);
         }
 
         void Stop()

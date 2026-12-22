@@ -21,7 +21,7 @@ const itemRow = i => [i.name, "`" + i.id + "`", R[i.r].key, i.tags.map(tagDe).jo
 const head = ["Item", "id", "Seltenheit", "Tags", "Größe", "Stapel", "Verkauf", "Kauf"];
 out.BARTER = table(head, E.items.filter(i => i.cat === "Barter").sort((a, b) => a.r - b.r || a.sell - b.sell).map(itemRow));
 out.BOSS = table(["Trophäe", "Boss"], E.items.filter(i => i.boss).map(i => [i.name, i.boss]));
-out.COMP = table(head, E.items.filter(i => i.cat === "Component").map(itemRow));
+out.COMP = table(head, E.items.filter(i => (i.cat === "Component" || i.comp)).map(itemRow));
 out.CHANGED = table(["Item", "Seltenheit", "Verkauf alt → neu", "Kauf alt → neu"],
   E.items.filter(i => i.status === "anders").map(i => [i.name, R[i.r].key, `${i.was.sell} → **${i.sell}**`, `${i.was.buy || "–"} → **${i.buy || "–"}**`]));
 out.GOLDBAR = "Gold Bar (`gold_bar`, Legendary, Wertsache, Verkauf 650) kommt als neue Wertsache dazu.";

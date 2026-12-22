@@ -19,5 +19,17 @@ console.log("--- markup");
 for (const i of E.items) { const x = C.markup(i); if (!x.ok) { console.log(i.id, x.ratio && x.ratio.toFixed(2), x.worst && x.worst.toFixed(2)); bad++; } }
 console.log("--- rarity order");
 C.rarityOrder().forEach(l => { console.log(l); bad++; });
+console.log("--- gear and supplies");
+const sold = new Set(E.shelves.flatMap(([, , ids]) => ids));
+const looted = new Set(Object.values(E.wearLoot).flatMap(t => Object.keys(t)));
+const say = (id, what) => { console.log(id, what); bad++; };
+for (const id of Object.keys(E.wear).concat(Object.keys(E.supplies))) {
+  const i = C.byId[id];
+  if (!i || i.status !== "neu" || !i.d) { say(id, "no new item with a text"); continue; }
+  if (sold.has(id) !== i.buy > 0) say(id, "on a shelf without a price, or a price without a shelf");
+  if (!looted.has(id)) say(id, "in no loot table");
+}
+for (const id of [...sold, ...looted]) if (!E.wear[id] && !E.supplies[id]) say(id, "neither gear nor supply");
+for (const id of Object.keys(E.wearMods)) if (!C.byId[id] || C.byId[id].status === "neu") say(id, "is not older gear");
 console.log("items", E.items.length, "new", E.items.filter(i => i.status === "neu").length, "barters", E.barters.length, "recipes", E.recipes.length);
 console.log(bad ? `FAIL ${bad}` : "OK");

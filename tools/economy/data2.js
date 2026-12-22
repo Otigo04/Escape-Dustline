@@ -401,3 +401,6 @@
     { name: "Boss-Unikate", state: "teilweise", need: "8 Unique-Items", note: "Bosse und Leichen-Loot sind da, Unique-Drops fehlen. Trophäe beim ersten Sieg sicher, danach 25 %; Boss-Waffen, -Rüstung und Moonshine 5 % je Sieg." }
   ];
 })(ECON);
+
+// more goods, gear and supplies
+if (typeof require !== "undefined") require("./data3.js");

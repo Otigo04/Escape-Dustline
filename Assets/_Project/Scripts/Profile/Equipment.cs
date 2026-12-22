@@ -77,6 +77,19 @@ namespace Dustline.Profile
             }
         }
 
+        // What the worn pieces change besides armor, added up without caps (Raid.GearEffects has them). Broken gear does nothing.
+        public GearModifiers Modifiers
+        {
+            get
+            {
+                GearModifiers sum = default;
+                foreach (var pair in slots)
+                    if (pair.Value != null && !GearWear.IsBroken(WearOf(pair.Key)))
+                        sum += pair.Value.Modifiers;
+                return sum;
+            }
+        }
+
         // The stacking rule on its own, for balance math: 1 - (1 - a)(1 - b)..., capped at ArmorCap.
         public static float Stack(params float[] pieces)
         {
