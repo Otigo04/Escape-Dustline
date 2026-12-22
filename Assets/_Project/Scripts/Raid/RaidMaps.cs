@@ -29,6 +29,8 @@ namespace Dustline.Raid
         public UnityEngine.Vector2 Pin;
         // the raid clock and its escalation (RaidClock); null = no clock
         public RaidClockSettings Clock;
+        // where the raid can start (x, z), one is rolled per raid (RaidSpawns); the first is the player's place in the scene
+        public UnityEngine.Vector2[] Spawns = new UnityEngine.Vector2[0];
         // where reinforcements walk in (x, z), snapped to the NavMesh at runtime
         public UnityEngine.Vector2[] ReinforcementSpots = new UnityEngine.Vector2[0];
         // how hard the reinforcements start (EnemyRoster difficulty 0..1), rising with the raid time
@@ -56,6 +58,7 @@ namespace Dustline.Raid
                 Difficulty = RaidDifficulty.Easy, Enemies = "Scavengers and a few raiders", Loot = "Common to rare", Boss = "Scrap Warlord",
                 Scene = Dustline.Core.SceneNames.Raid,
                 Clock = new RaidClockSettings { Minutes = 12f, WaveEvery = 90f, WaveSize = 2, OvertimeEvery = 30f, OvertimeWaveSize = 3, MaxAlive = 8 },
+                Spawns = ValeriaLayout.PlayerStarts,
                 ReinforcementSpots = ValeriaLayout.ReinforcementSpots,
                 ReinforcementDifficulty = 0.2f
             },
@@ -68,6 +71,7 @@ namespace Dustline.Raid
                 Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads", Loot = "Uncommon to epic", Boss = "Block Captain",
                 Scene = Dustline.Core.SceneNames.RaidSuburbs,
                 Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
+                Spawns = SuburbsLayout.PlayerStarts,
                 // the ends of the streets and the edge of the park, the school and the heights, away from the start
                 ReinforcementDifficulty = 0.45f,
                 ReinforcementSpots = new[]
@@ -93,6 +97,7 @@ namespace Dustline.Raid
                 Boss = "The Foreman, The Dynamo, The Compactor",
                 Scene = Dustline.Core.SceneNames.RaidIndustrial,
                 Clock = new RaidClockSettings { Minutes = 22f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
+                Spawns = IndustrialLayout.PlayerStarts,
                 ReinforcementSpots = IndustrialLayout.ReinforcementSpots,
                 ReinforcementDifficulty = 0.6f
             },

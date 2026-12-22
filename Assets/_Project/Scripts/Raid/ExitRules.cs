@@ -15,19 +15,24 @@ namespace Dustline.Raid
         public const float CallInNoiseRadius = 24f;
 
         // The storm of the raid clock (RaidClock, last call) opens every exit.
-        public static bool IsOpen(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen) =>
-            forcedOpen || rule != ExitRule.OpensAfter || elapsed >= opensAfter;
+        // heldBackUntil: shut until this raid time whatever the rule says, 0 = not held back (RaidSpawns).
+        public static bool IsOpen(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen, float heldBackUntil = 0f) =>
+            forcedOpen || elapsed >= OpenTime(rule, opensAfter, heldBackUntil);
+
+        static float OpenTime(ExitRule rule, float opensAfter, float heldBackUntil) =>
+            rule == ExitRule.OpensAfter ? Mathf.Max(opensAfter, heldBackUntil) : heldBackUntil;
 
         public static float HoldSeconds(ExitRule rule, float baseHold, bool forcedOpen) =>
             rule == ExitRule.CallIn && !forcedOpen ? Mathf.Max(baseHold, CallInHold) : baseHold;
 
         // A short line for the minimap and the HUD: "opens 2:13", "call-in" or empty.
-        public static string Status(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen)
+        public static string Status(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen, float heldBackUntil = 0f)
         {
             if (forcedOpen)
                 return "";
-            if (rule == ExitRule.OpensAfter && elapsed < opensAfter)
-                return "opens in " + Clock(opensAfter - elapsed);
+            float open = OpenTime(rule, opensAfter, heldBackUntil);
+            if (elapsed < open)
+                return "opens in " + Clock(open - elapsed);
             return rule == ExitRule.CallIn ? "call-in, loud" : "";
         }
 

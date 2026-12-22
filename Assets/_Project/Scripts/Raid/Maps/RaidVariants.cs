@@ -62,6 +62,7 @@ namespace Dustline.Raid
                 foreach (RaidVariantMark mark in root.GetComponentsInChildren<RaidVariantMark>(true))
                     if (mark != null && !active.Contains(mark.Variant))
                         DestroyImmediate(mark.gameObject);
+            RaidSpawns.Apply(gameObject.scene.name, gameObject.scene.GetRootGameObjects(), LastSeed, ForcedSeed.HasValue);
         }
     }
 }

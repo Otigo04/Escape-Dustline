@@ -16,6 +16,8 @@ namespace Dustline.Raid
         [SerializeField] string displayName = "";
 
         float heldFor;
+        // raid time before which it stays shut, because the raid started close by (RaidSpawns)
+        float heldBackUntil;
         float nextNoise;
 
         // Closed for now, for example until the tutorial is through.
@@ -28,9 +30,9 @@ namespace Dustline.Raid
         public float HoldSeconds => ExitRules.HoldSeconds(rule, holdSeconds, RaidEscalation.ExitsForced) *
                                     (Save.GameSession.Current != null ? Save.GameSession.Current.Tree.ExtractionMultiplier : 1f);
         // Open now: not locked (tutorial) and past its time, or the storm opened every exit.
-        public bool IsOpen => !Locked && ExitRules.IsOpen(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced);
+        public bool IsOpen => !Locked && ExitRules.IsOpen(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced, heldBackUntil);
         // "opens in 2:13", "call-in, loud" or empty
-        public string Status => Locked ? "closed" : ExitRules.Status(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced);
+        public string Status => Locked ? "closed" : ExitRules.Status(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced, heldBackUntil);
 
         public void Configure(ExitRule exitRule, float openAfterSeconds, string name)
         {
@@ -38,6 +40,9 @@ namespace Dustline.Raid
             opensAfter = openAfterSeconds;
             displayName = name ?? "";
         }
+
+        public void HoldBack(float untilSeconds) => heldBackUntil = untilSeconds;
+
         public bool PlayerInside { get; private set; }
 
         // 0 to 1, how far the extraction has come.
