@@ -1,0 +1,15 @@
+﻿{
+  "input": "Recordings/Shorts/gameplay_20261220_213909.mp4",
+  "out": "Recordings/Shorts/final/v4_pov_loot.mp4",
+  "crop": "1080:600:0:0", "zoom": 1.5,
+  "segments": [
+    { "start": 37.0, "end": 45.9, "speed": 1 },
+    { "start": 30.0, "end": 31.0, "speed": 1 }
+  ],
+  "captions": [
+    { "text": "POV: du hoffst auf Legendary", "from": 0, "to": 6.5, "pos": "top" },
+    { "text": "...", "from": 6.5, "to": 7.0, "pos": "top" },
+    { "text": "Uncommon. Natürlich.", "from": 7.0, "to": 9.9, "pos": "top" },
+    { "text": "Nochmal?", "from": 8.9, "to": 9.9, "pos": "bottom", "size": 96 }
+  ]
+}

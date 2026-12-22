@@ -1,0 +1,23 @@
+﻿{
+  "input": "Recordings/Shorts/gameplay_20261220_213909.mp4",
+  "out": "Recordings/Shorts/final/crate_opening_short.mp4",
+  "crop": "1080:600:0:0",
+  "zoom": 1.5,
+  "boost": false,
+  "segments": [
+    { "start": 31.8, "end": 45.9, "speed": 1 },
+    { "start": 4.0,  "end": 6.0,  "speed": 1.5 },
+    { "start": 8.0,  "end": 9.6,  "speed": 1.5 },
+    { "start": 13.5, "end": 15.5, "speed": 1.5 },
+    { "start": 19.5, "end": 21.5, "speed": 1.5 },
+    { "start": 48.0, "end": 51.5, "speed": 1 }
+  ],
+  "captions": [
+    { "text": "Was ist in der Kiste?", "from": 0, "to": 2.8, "pos": "top" },
+    { "text": "Komm schon...", "from": 5.1, "to": 12.1, "pos": "bottom", "size": 84 },
+    { "text": "Uncommon. Nicht schlecht!", "from": 12.2, "to": 14.1, "pos": "top" },
+    { "text": "Craften. Looten. Überleben.", "from": 14.1, "to": 19.1, "pos": "top" },
+    { "text": "Escape Dustline", "from": 19.1, "to": 22.7, "pos": "top", "size": 110 },
+    { "text": "Folgen für mehr Devlogs", "from": 19.1, "to": 22.7, "pos": "bottom", "size": 80 }
+  ]
+}

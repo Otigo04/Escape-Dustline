@@ -1,0 +1,13 @@
+﻿{
+  "input": "Recordings/Shorts/gameplay_20261220_213909.mp4",
+  "out": "Recordings/Shorts/final/v2_rate_the_drop.mp4",
+  "crop": "1080:600:0:0", "zoom": 1.5,
+  "segments": [ { "start": 33.0, "end": 46.0, "speed": 1 } ],
+  "captions": [
+    { "text": "Rate den Drop 1-10", "from": 0, "to": 3.5, "pos": "top", "size": 104 },
+    { "text": "Scrap Crate", "from": 0, "to": 3.5, "pos": "bottom", "size": 80 },
+    { "text": "Gleich...", "from": 3.6, "to": 10.9, "pos": "bottom", "size": 84 },
+    { "text": "Und? Wie viele Punkte?", "from": 11.0, "to": 13.0, "pos": "top" },
+    { "text": "Schreib's in die Kommentare", "from": 11.0, "to": 13.0, "pos": "bottom", "size": 72 }
+  ]
+}
