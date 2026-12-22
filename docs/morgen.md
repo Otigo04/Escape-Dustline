@@ -1,6 +1,19 @@
-# Morgen weitermachen (Stand 20.12. nachts)
+# Morgen weitermachen (Stand 22.12., 1 Uhr nachts, PC)
 
-Zuerst `git pull`, dann diese Datei, dann `docs/next-session.md` (Details je Bereich). Alles ist auf `main` gepusht.
+Zuerst `git pull`, dann diese Datei, dann `docs/next-session.md` (Details je Bereich). Gearbeitet wird auf dem Branch `layout-verdichten`, noch nicht in `main`.
+
+## 0. Heute zuerst
+
+1. **APK bauen und messen.** Der Build vom 22.12. um 1:08 brach nach wenigen Sekunden ab: `Build process aborted (Detecting Android SDK)`. Grund ungeklärt. Zuerst in Unity unter Preferences > External Tools prüfen, ob SDK, NDK und JDK gefunden werden, dann `Dustline > Build Android Dev APK`. `Builds/Android/Dustline-dev.apk` ist noch die alte vom 21.12. (166,7 MB, ohne Industrial-Map).
+2. **Größe vergleichen.** Alt unkomprimiert: Meshes 176 MB, Bilder 50 MB, Compute-Shader 30,8 MB (27,5 davon aus `com.unity.ai.inference`). Im neuen Build prüfen, ob `InferenceShaderStripper` wirkt; er lief noch in keinem Build. Danach auch `Dustline > Build Android Release APK` (neu, ohne Dev-Anteile).
+3. **Falls noch zu groß:** Die Karten sind der größte Teil. Ideen: gleiche Bauteile als Instanzen statt fest verschmolzen, verdeckte Flächen weglassen. Die Icons bringen kaum noch etwas.
+4. **APK auf dem Handy testen:** Start, alle Maps, FPS, Schärfe der Icons (jetzt 256 statt 512 Pixel), Portraits und Karten (jetzt komprimiert).
+5. **Schmiede von Hand prüfen (Orhan):** Wischen durch die 20 Plätze mit echtem Touch, Nachrücken, „Collect all“, Preise und Mengen. Die Preise sind geschätzt: `CraftPlaces`, Mengen `BuildingLevels.CraftBatch`.
+6. **Entscheidung Orhan:** Spielstand als Ausgleich auf Level 7 plus Loot anheben? Ein Testlauf hatte ihn auf Level 5 zurückgesetzt. Ohne ein Ja nichts daran ändern.
+7. **Icons fehlen:** `case_junk`, `case_ammo`, `case_medical`.
+8. **Danach:** Industrial durchspielen (Compactor, Gegnergruppen), dann den Branch nach `main` bringen.
+
+Die Abschnitte 1 bis 4 sind vom 20.12. und teilweise überholt.
 
 ## 1. Zuerst von Hand prüfen (Orhan, Play Mode)
 

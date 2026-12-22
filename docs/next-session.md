@@ -15,6 +15,13 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
+## Stand 22.12. nachts, PC: Schmiede und APK-Größe
+
+- **Schmiede:** Mengen pro Auftrag (3, 6, 12 bis 40 je nach Level, `BuildingLevels.CraftBatch`), jedes weitere Stück braucht die halbe Zeit. 20 Plätze (`CraftPlaces`): 2 frei, 3 für Coins, 15 für Kristalle, gemeinsam für beide Schmieden, gespeichert als `craftPlaces`. „Collect all“ und Nachrücken in `ForgeWindow`.
+- **APK-Größe:** `MeshShrinker` (gleiche Punkte zusammengelegt, 20 Byte pro Punkt; hängt in `SuburbsPalette.Flatten` und `RaidSceneryBuilder`), Mesh-Dateien 255 auf 214 MB. Bildvergleich auf vier Szenen praktisch ohne Unterschied. `BuildSize.cs`: Icons 256 Pixel (Kisten 512), Portraits, Karten und Logo komprimiert, Shader des KI-Pakets fliegen beim Build raus. `AndroidBuild` hat jetzt auch einen Release-Build.
+- **Roter Punkt** sitzt an der Ecke des Profil-Badges.
+- EditMode 1090/1090 grün. **Offen:** Der APK-Build brach ab, die neue Größe ist nicht gemessen. Nichts davon lief auf dem Handy. Weiter in `docs/morgen.md`, Abschnitt 0.
+
 ## Stand 22.12., PC: Industrial-Feinschliff
 
 - **Nichts steckt mehr ineinander:** `IndustrialSpace` merkt sich beim Bauen den Umriss jedes Teils. Was später kommt, rückt zur Seite oder fällt weg; Flecken und Pfützen liegen nur noch auf freiem Boden. Der Bericht (`IndustrialBuilder.LastReport`) nennt jede Überschneidung, Stand 0 von 2830. Teile der Szenen (Betten, Spinde, Zelte) haben jetzt Kollision.
