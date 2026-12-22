@@ -26,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Raid_Harvest.unity
     guid: 650b11775f030b248ba1674c3b5f0ed7
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_Depot.unity
+    guid: a35bb204cdff1420bbccd2a77ee783e0
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

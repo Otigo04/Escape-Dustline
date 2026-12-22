@@ -10,7 +10,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 
 ## 2. Die Karten
 
-12 Karten, 4 spielbar, 8 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
+12 Karten, 5 spielbar, 7 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
 
 | Nr. | ID | Name | Thema | Schwierigkeit | Level | Zusatz | Boss | Besonderheit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 | 2 | `suburbs` | Tungelheim Suburbs | Vorstadt | mittel | 4 | – | Block Captain | begehbare Häuser, **spielbar** |
 | 3 | `fields` | Harvest Fields | Felder, Silos | mittel | 7 | – | The Reaper | hoher Weizen versteckt alle, Staubsturm, **spielbar** |
 | 4 | `industrial` | Tungelheim Industrial Zone | Fabriken | schwer | 10 | – | Foreman, Dynamo, Compactor | Stockwerke, Maschinen, **spielbar** |
-| 5 | `depot` | Tungelheim Depot | Güterbahnhof | mittel | 12 | – | The Switchman | Züge fahren nach Plan, Beute auf dem Zug |
+| 5 | `depot` | Tungelheim Depot | Güterbahnhof | mittel | 12 | – | The Switchman | Züge fahren nach Plan, Beute auf dem Zug, **spielbar** |
 | 6 | `quarry` | Kestrel Quarry | Steinbruch | mittel | 14 | – | The Powderman | Sprengungen öffnen Wege, nur eine Rampe |
 | 7 | `harbor` | Rust Harbor | Flusshafen | schwer | 15 | – | The Ferryman | Kräne versetzen Container |
 | 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Mayor | Häuserkampf, jede volle Stunde Verstärkung |
@@ -82,7 +82,7 @@ Budget in MB im APK (geschätzt). Gebaut wird nicht streng nach Level, sondern s
 | Bau | Karte | Budget | Vorhanden | Neu zu bauen |
 | --- | --- | --- | --- | --- |
 | 1 | Harvest Fields | 20 | Valeria-Kit komplett (Scheune, Silo, Windmühle, Heu, Zäune) | **fertig** (22.12.2026): Weizen, 5 Events, Erntefest, Kathedrale. APK-Größe noch nicht gemessen |
-| 2 | Tungelheim Depot | 25 | Industrial: Züge, Wagen, Gleise, Signale, Container, Hallen | fahrende Züge, Lokschuppen, Stellwerk innen |
+| 2 | Tungelheim Depot | 25 | Industrial: Züge, Wagen, Gleise, Signale, Container, Hallen | **fertig** (22.12.2026): fahrende Züge, Drehscheibe, 5 Events, The Switchman. APK-Größe noch nicht gemessen |
 | 3 | Kestrel Quarry | 25 | Industrial: Förderband, Laster, Halden | Terrassen-Gelände, Bagger, Sprengungen |
 | 4 | Rust Harbor | 30 | Container, Kranteile, Hallen | Kai, Lastkähne, Portalkran, Wasser |
 | 5 | Old Tungelheim | 35 | Suburbs-Häuser (Townhouse, Terrace, Shop), Treppen und Stockwerke | Rathaus, Wohnblock, Straßenbahntunnel |

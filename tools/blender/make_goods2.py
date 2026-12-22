@@ -564,7 +564,69 @@ def q_combine_box():
     return r
 
 
-GOODS = [q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
+# ---------------------------------------------------------------- quest items of Tungelheim Depot
+
+def q_signal_log():
+    r = root("q_signal_log")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -18, 180))
+    box("Back", (0.36, 0.022, 0.48), (0, 0.011, 0), m('pine'), t, 0.006)
+    box("Pages", (0.335, 0.06, 0.45), (0.006, 0.052, 0), m('paper'), t, 0.004)
+    box("Cover", (0.36, 0.022, 0.48), (0, 0.093, 0), m('pine'), t, 0.006)
+    box("Spine", (0.03, 0.112, 0.484), (-0.178, 0.052, 0), m('black'), t, 0.01)
+    for x in (0.152, -0.135):
+        for z in (0.212, -0.212):
+            box("Corner", (0.062, 0.03, 0.062), (x, 0.094, z), m('brass'), t, 0.004)
+    box("Label", (0.2, 0.006, 0.13), (0.01, 0.107, 0.09), m('white'), t, 0.003)
+    for i, w in enumerate((0.15, 0.11, 0.13)):
+        box("Line", (w, 0.004, 0.012), (0.01 - (0.15 - w) / 2, 0.112, 0.125 - i * 0.034), m('steel_d'), t, 0)
+    # the red pencil he crossed the trains out with
+    cyl("Wood", 0.017, 0.26, (0.01, 0.122, -0.1), m('red'), t, 6, rot=SIDE)
+    pipe("Tip", [(0.14, 0.122, -0.1), (0.172, 0.122, -0.1)], 0.011, m('paper'), t, 6)
+    cyl("End", 0.0175, 0.03, (-0.125, 0.122, -0.1), m('gold'), t, 6, rot=SIDE)
+    return r
+
+
+def q_passenger_list():
+    r = root("q_passenger_list")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, 0, 166))
+    box("Board", (0.4, 0.024, 0.54), (0, 0.012, 0), m('wood'), t, 0.01)
+    box("Under", (0.35, 0.008, 0.46), (0.008, 0.029, -0.02), m('paper'), t, 0, rot=(0, 3, 0))
+    box("Sheet", (0.35, 0.008, 0.46), (0, 0.037, -0.02), m('white'), t, 0)
+    box("Head", (0.3, 0.004, 0.036), (0, 0.043, 0.155), m('ruby'), t, 0)
+    for i in range(7):
+        z = 0.1 - i * 0.048
+        box("Name", (0.13 + 0.03 * (i * 5 % 3), 0.004, 0.013), (-0.07, 0.043, z), m('steel_d'), t, 0)
+        box("Tick", (0.022, 0.004, 0.022), (0.13, 0.043, z), m('ruby' if i == 4 else 'green'), t, 0)
+    box("Clip", (0.16, 0.034, 0.06), (0, 0.05, 0.235), m('brass'), t, 0.008)
+    box("ClipTop", (0.08, 0.03, 0.04), (0, 0.062, 0.268), m('gold_d'), t, 0.006)
+    box("Card", (0.2, 0.01, 0.1), (0.1, 0.052, -0.24), m('gold_l'), t, 0.003)
+    box("Band", (0.03, 0.004, 0.1), (0.04, 0.059, -0.24), m('red'), t, 0)
+    cyl("Hole", 0.014, 0.004, (0.155, 0.059, -0.228), m('black'), t, 8)
+    return r
+
+
+def q_arrived_flap():
+    r = root("q_arrived_flap")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -12, 0))
+    # it stands, so the word can be read
+    box("Frame", (0.66, 0.3, 0.03), (0, 0.15, 0), m('brass'), t, 0.01)
+    for y in (0.216, 0.084):
+        box("Half", (0.62, 0.126, 0.02), (0, y, 0.021), m('black'), t, 0.006)
+    for x in (-0.335, 0.335):
+        cyl("Pin", 0.024, 0.05, (x, 0.15, 0.02), m('steel'), t, 8, rot=SIDE)
+    # ARRIVED in strokes on a grid of 3 x 5, so the picture needs no font
+    rows = {"A": ("010", "101", "111", "101", "101"), "R": ("110", "101", "110", "101", "101"), "I": ("111", "010", "010", "010", "111"),
+            "V": ("101", "101", "101", "101", "010"), "E": ("111", "100", "110", "100", "111"), "D": ("110", "101", "101", "101", "110")}
+    for n, letter in enumerate("ARRIVED"):
+        for j, line in enumerate(rows[letter]):
+            for i, on in enumerate(line):
+                if on == "1":
+                    box("Dot", (0.0235, 0.0365, 0.006), ((3 - n) * 0.084 + (1 - i) * 0.0232, 0.15 + (2 - j) * 0.036, 0.034), m('white'), t, 0)
+    box("Split", (0.62, 0.007, 0.004), (0, 0.15, 0.038), m('black'), t, 0)
+    return r
+
+
+GOODS = [q_signal_log, q_passenger_list, q_arrived_flap, q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
          stethoscope, map_case, geiger_counter, microscope, pocket_generator, satellite_receiver,
          lucky_dice, snow_globe, bowling_trophy, perfume_bottle, gold_tooth, brass_compass, silver_coins, vintage_camera, war_medal, music_box,
          golden_duck, ruby_brooch, marble_bust, crystal_skull]
