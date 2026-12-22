@@ -410,6 +410,9 @@ namespace Dustline.EditorTools
                         interior.AddRange(InteriorDressing.Plan(placed, s.Center, s.Yaw, s.Size, theme, Layout.Containers.Where(c => s.Inside(c.Position, 0f)).Select(c => c.Position),
                             s.Id, true, s.LocalDoors.Select(d => d.x).ToArray()));
                 }
+                else if (s.Enterable)
+                    // boards in the red barn, concrete in the other halls; the tent stands on the bare ground
+                    GroundLook.LayFloor(placed, s.Yaw, s.Model == "RedBarn" ? "House" : "Barn", StorePiece);
                 if (s.Enterable)
                 {
                     if (own)

@@ -42,7 +42,7 @@ namespace Dustline.EditorTools
             { "Harvest_WheatSoil", ("dirt", new Color(1.05f, 0.92f, 0.7f)) },
             { "Harvest_Stubble", ("field", new Color(1.12f, 0.98f, 0.72f)) },
             { "Harvest_CornSoil", ("dirt", new Color(0.76f, 0.7f, 0.6f)) },
-            { "Harvest_Strip", ("lawn", new Color(1.05f, 1f, 0.76f)) },
+            { "Harvest_Strip", ("lawn", new Color(1.1f, 0.95f, 0.7f)) },
             { "Harvest_Gravel", ("gravel", new Color(1.06f, 0.98f, 0.84f)) },
             { "Harvest_Concrete", ("concrete", new Color(1f, 0.96f, 0.86f)) },
             { "Harvest_Cobbles", ("cobbles", new Color(1.04f, 0.96f, 0.82f)) },
