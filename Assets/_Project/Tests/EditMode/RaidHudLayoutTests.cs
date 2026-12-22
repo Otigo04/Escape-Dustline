@@ -65,6 +65,18 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Buffs_CoverNothing([Values(2400f, 2340f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
+        {
+            Vector2 safe = Safe(width, 1080f, notch);
+            var buffs = new Rect(RaidHudLayout.BuffLeft, safe.y - RaidHudLayout.BuffTop - RaidHudLayout.BuffHeight,
+                RaidHudLayout.BuffWidth, RaidHudLayout.BuffHeight);
+            foreach (KeyValuePair<string, Rect> part in Fixed(safe))
+                Assert.IsFalse(buffs.Overlaps(part.Value), "buffs over " + part.Key);
+            // .hud-boss: name and bar end above it
+            Assert.GreaterOrEqual(RaidHudLayout.BuffTop, 58f);
+        }
+
+        [Test]
         public void GrenadeChoice_CoversNoOtherButton(
             [Values(2400f, 2340f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
         {

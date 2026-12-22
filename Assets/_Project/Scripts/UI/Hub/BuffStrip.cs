@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The food and stims that are working right now: a small picture each, with the seconds left. Right of the heal button.
+    // The food and stims that are working right now: a small picture each, with the seconds left. Right of the health bar.
     public class BuffStrip : VisualElement
     {
         sealed class Chip
@@ -25,7 +25,7 @@ namespace Dustline.UI
             AddToClassList("buff-strip");
             pickingMode = PickingMode.Ignore;
             style.left = RaidHudLayout.BuffLeft;
-            style.bottom = RaidHudLayout.BuffBottom;
+            style.top = RaidHudLayout.BuffTop;
             style.width = RaidHudLayout.BuffWidth;
         }
 

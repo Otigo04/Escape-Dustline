@@ -1140,8 +1140,8 @@
 .tabs { padding-top: 10px; padding-right: 10px; margin-bottom: 2px; }
 
 /* raid HUD: food and stims that are working, with the seconds left */
-.buff-strip { position: absolute; flex-direction: row; flex-wrap: wrap-reverse; align-items: flex-end; }
-.buff-chip { width: 68px; height: 96px; margin-right: 6px; align-items: center; border-radius: 14px; background-color: rgba(23, 20, 17, 0.82); border-width: 3px; border-color: rgb(115, 242, 140); }
+.buff-strip { position: absolute; flex-direction: row; flex-wrap: wrap; }
+.buff-chip { width: 112px; height: 54px; margin: 0 8px 6px 0; flex-direction: row; align-items: center; border-radius: 14px; background-color: rgba(23, 20, 17, 0.82); border-width: 3px; border-color: rgb(115, 242, 140); }
 .buff-chip.ending { border-color: rgb(242, 100, 70); }
-.buff-icon { width: 54px; height: 54px; margin-top: 3px; }
-.buff-time { font-size: 28px; margin: 0; padding: 0; color: rgb(240, 238, 230); text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.6); }
+.buff-icon { width: 44px; height: 44px; margin-left: 2px; flex-shrink: 0; }
+.buff-time { flex-grow: 1; font-size: 28px; margin: 0; padding: 0; -unity-text-align: middle-center; color: rgb(240, 238, 230); text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.6); }

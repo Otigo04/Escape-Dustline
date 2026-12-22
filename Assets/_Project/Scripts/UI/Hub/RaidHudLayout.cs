@@ -20,8 +20,9 @@ namespace Dustline.UI
         // The chip with the chosen item sticks out of the button's lower right corner.
         public const float ChipSize = 76f, ChipOut = 26f, ChipDown = 12f;
 
-        // What the last food or stim still does, between the heal button and the ammunition: up to three pictures in a row.
-        public const float BuffLeft = HealLeft + HealSize + ChipOut + 14f, BuffBottom = 24f, BuffWidth = 222f, BuffHeight = 96f;
+        // What the last food or stim still does, right of the health bar and below the boss bar: up to three in a row.
+        // From the top edge.
+        public const float BuffLeft = 572f, BuffTop = 64f, BuffWidth = 360f, BuffHeight = 54f;
 
         // The choice grows upwards from the heal button, a second column starts after five entries.
         public const int FlyoutRows = 5;

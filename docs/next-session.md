@@ -15,6 +15,16 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
+## Stand 22.12. abends, PC: Weltkarte Haldenmark, 75 neue Items, 12 Waffen
+
+- **Weltkarte** (`RaidWindow`, `Resources/UI/WorldMap.uss`, Bild aus `tools/blender/make_world_map.py`): Region **Haldenmark**, 12 Orte zum Antippen, 3 spielbar (Valeria Level 1, Suburbs 4, Industrial 10), 9 „Coming soon“. Regel nur in `RaidMapAccess`; Spielstände mit mindestens einem Raid behalten die drei Maps. Plan, Bosse, Reihenfolge und Größenrechnung (Ziel höchstens 1 GB): `docs/karten-plan.md`.
+- **Items** (`Editor/GearSupplyBuilder.cs`, `tools/economy/data3.js`, `tools/blender/make_goods2.py`): 27 Tauschwaren, 14 Valuables, 21 Ausrüstungsteile, 13 Supplies. Ausrüstung kann Werte ändern (`GearModifiers`: Tempo, Nachladen, Streuung, Lärm, Suchen, Heilung, Ausweichen, Schaden), Juggernaut-Satz viel Rüstung, aber 23 % langsamer. Essen und Stims wirken auf Zeit (`ActiveBuffs`), Restzeit neben dem Lebensbalken (`BuffStrip`).
+- **12 Waffen** (`Editor/WeaponPack2Builder.cs`), darunter Salvengewehr (`BurstFire`), Service Pistol, Armbrust.
+- **Reihenfolge der Builder:** „Build Character Clips“, „Build Gear and Supplies“, zuletzt „Build Weapon Pack 2“.
+- **`PageFit`:** Die Startschätzung muss kleiner sein als der Platz im Fenster, sonst schrumpft `ModalHost` die Seite dauerhaft.
+- **Nicht getestet:** Play Mode und Handy (Weltkarte antippen, Stims und Zeitanzeige, Salve, Tempo der schweren Ausrüstung). Die Armbrust hat einen Ersatz-Sound.
+- **Läuft noch:** Überarbeitung der Quests mit den neuen Items, Waffen und Level-Grenzen.
+
 ## Stand 22.12. nachmittags, PC: Fenster-Look, Waffenmodelle, Reiter
 
 - **13 alte Waffen neu gebaut** (`tools/blender/make_guns_clean.py`). Ursache der Dellen und des Durchstechens: `style.JITTER` verschob beim Export jeden Punkt um bis zu 1 cm. Waffen nie damit exportieren. Das Skript meldet Flächenpaare, die flackern würden, Soll 0. Gemalte Icons blieben, 8 gerenderte sind neu. `make_items.py`/`make_weapons.py` für diese Waffen nicht mehr laufen lassen.
