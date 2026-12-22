@@ -19,8 +19,8 @@ MonoBehaviour:
   color: {r: 0.45, g: 0.5, b: 0.65, a: 1}
   height: 3.8
   model: {fileID: 919132149155446097, guid: c0b4aacde88f0734fafefbf5bc7fb281, type: 3}
-  defaultX: 11
-  defaultZ: 2
-  defaultRotation: 0
+  defaultX: 27
+  defaultZ: 21
+  defaultRotation: 1
   coinCost: 100
   purpose: Craft armor and packs.

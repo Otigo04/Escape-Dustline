@@ -3,9 +3,9 @@
 python tools/textures/camp_ground.py  ->  Assets/_Project/Resources/Textures/BaseGround_Flat.png (2048) and
                                           BaseGround_Grid.png (1024, with the cell lines of the build mode)
 
-Trodden earth in the middle, meadow along the edges, ragged transitions in between. The tiles are laid out in world
-meters like the ground around the plot (Hub_Environment), so grass and road run over the edge without a seam. The spots
-(soot, sawdust, ruts, wet earth) belong to the places of tools/blender/camp/dressing.py.
+Trampled grass, meadow along the edges, bare earth only at the gate and in front of the tent: the grounds of the
+quarters (camp_quarters.py) and the paths lie on top and can move, so nothing here belongs to a certain place of them. The tiles are laid out in world
+meters like the ground around the plot (Hub_Environment), so grass and road run over the edge without a seam.
 """
 import math
 import os
@@ -95,15 +95,14 @@ def paint():
 
     # how far the feet of the camp reach: meters inside the trodden ground
     edge = np.minimum(np.minimum(X, Z), np.minimum(METERS - X, METERS - Z))
-    feet = edge - 2.6 + big * 1.7
-    # meadow keeps its corners, an island in the west and the strips behind the garden
-    for x, z, r in ((1.5, 1.0, 5.0), (31.5, 0.5, 4.5), (0.5, 31.0, 6.5), (31.5, 31.5, 3.5), (0.6, 8.6, 3.2), (8.6, 25.2, 1.9), (25.6, 7.6, 2.0), (16.5, 0.2, 3.2), (6.8, 16.0, 1.6)):
+    feet = np.minimum(edge - 2.6 + big * 1.7, -0.32 + big * 0.42)
+    # meadow keeps its corners and a few islands
+    for x, z, r in ((1.5, 1.0, 5.0), (31.5, 0.5, 4.5), (0.5, 31.0, 5.0), (31.5, 31.5, 3.5), (0.6, 8.6, 3.2), (16.5, 0.2, 3.2), (4.0, 18.5, 3.0), (11.0, 19.5, 1.7), (24.0, 12.2, 1.2)):
         feet = np.minimum(feet, -spot(x, z, r) * r * 0.6 + big * 0.5)
-    # the way out through the gate, the places people stand at
-    road = line([(16, 32.5), (16, 28), (16.8, 23), (16, 14)], 1.75)
+    # the way out through the gate, the ground in front of the tent
+    road = line([(16, 32.5), (16, 26.5)], 1.9)
     feet = np.maximum(feet, road)
-    for x, z, r in ((20.5, 10.5, 3.4), (29.8, 27.0, 3.0), (30.0, 16.8, 2.4), (9.0, 17.3, 2.4), (8.4, 8.6, 2.0), (24.0, 27.2, 2.2), (11.5, 28.0, 2.0)):
-        feet = np.maximum(feet, spot(x, z, r) * r * 0.7)
+    feet = np.maximum(feet, spot(19, 15.8, 3.6, 1.5) * 1.6)
     feet += ragged
 
     meadow, trampled, dirt = tile("meadow"), tile("trampled"), tile("dirt")
@@ -114,25 +113,8 @@ def paint():
     # tone of the earth: dry light plates, darker packed ground, wet hollows, all with a cut edge like the painted tiles
     out *= 1 + (0.05 * step(0.12, 0.2, big * 0.6 + mid * 0.5) - 0.07 * step(0.18, 0.26, -big * 0.7 - mid * 0.45))[..., None] * inner[..., None]
     out *= (1 - 0.05 * step(0.45, 0.52, cloud(9, 0.7)) * inner)[..., None]
-    # gravel somebody spread where it gets muddy
-    gravel = tile("gravel")
-    for x, z, rx, rz, turn in ((16.1, 28.6, 2.1, 2.7, 0), (19.2, 14.6, 2.6, 1.1, 10), (30.0, 16.8, 1.9, 2.3, 0), (13.2, 9.0, 1.5, 0.9, 25)):
-        out = mix(out, gravel * np.array((1.0, 0.95, 0.88)), step(0.0, 0.06, spot(x, z, rx, rz, turn) + ragged * 0.55) * 0.7 * (fine > -0.55))
-
-    # wheel ruts from the gate to the supplies, dark and soft-edged by noise
-    for side in (-0.62, 0.62):
-        rut = line([(16 + side, 32.5), (16 + side, 27), (17.4 + side, 24.4), (21.5, 23.9 + side), (26.5, 23.3 + side), (29.3 + side * 0.5, 19.8)], 0.17)
-        out *= (1 - 0.17 * step(-0.02, 0.05, rut + fine * 0.05) * (mid > -0.55))[..., None]
-    # wet earth: at the trough, around the garden beds, under the laundry
-    for x, z, rx, rz in ((2.0, 17.6, 1.7, 2.1), (4.6, 28.2, 3.6, 2.3), (11.5, 28.4, 1.9, 0.7), (14.0, 6.9, 0.9, 0.6)):
-        wet = step(0.0, 0.08, spot(x, z, rx, rz) + ragged * 0.5)
-        out = mix(out, out * np.array((0.74, 0.72, 0.72)), wet * step(-0.3, 0.1, feet + 0.6))
-    # soot around the fire, sawdust in the workshop and at the chopping block, straw at the target
-    soot = spot(20.5, 10.5, 1.25) + ragged * 0.6
-    out *= (1 - 0.42 * step(0.0, 0.5, soot) - 0.1 * step(-0.35, -0.28, soot))[..., None]
-    for x, z, r, color, much in ((29.6, 26.6, 1.7, (205, 170, 112), 0.5), (24.0, 26.8, 1.5, (205, 170, 112), 0.5), (9.4, 16.8, 1.5, (196, 172, 96), 0.4)):
-        chips = step(0.0, 0.5, spot(x, z, r)) * (cloud(int(x * 7), 0.11, 1) > 0.28)
-        out = mix(out, np.array(color, float) * (1 + fine[..., None] * 0.08), chips * much)
+    # gravel somebody spread at the gate
+    out = mix(out, tile("gravel") * np.array((1.0, 0.95, 0.88)), step(0.0, 0.06, spot(16.1, 28.9, 2.0, 2.5) + ragged * 0.55) * 0.7 * (fine > -0.55))
     # contact shade where tent and signpost stand
     shade = np.zeros((SIZE, SIZE))
     shade[(X > 17.0) & (X < 21.0) & (Z > 17.0) & (Z < 21.0)] = 1
@@ -151,7 +133,7 @@ def paint():
         f = at(x, z)
         if -0.85 < f < 0.18:
             blades(d, rng, x, z, [(104, 120, 62), (122, 134, 72), (92, 108, 54), (150, 142, 84)][rng.integers(0, 4)], rng.integers(3, 6), 0.15)
-        elif f > 0.6 and rng.random() < 0.012 and math.hypot(x - 20.5, z - 10.5) > 1.6:
+        elif f > 0.6 and rng.random() < 0.012:
             for _ in range(rng.integers(2, 6)):
                 blades(d, rng, x + rng.normal(0, 0.12), z + rng.normal(0, 0.1), [(112, 122, 66), (146, 136, 80)][rng.integers(0, 2)], 4, 0.14)
     # stones, more of them along the border where they get kicked to
@@ -167,40 +149,6 @@ def paint():
         poly(d, [(a + cx + r * 0.3, b + cy + r * 0.35) for a, b in shape], (84, 68, 50))
         poly(d, [(a + cx, b + cy) for a, b in shape], color)
         poly(d, [(a * 0.55 + cx - r * 0.18, b * 0.5 + cy - r * 0.22) for a, b in shape], color * 1.12)
-    # dry cracks in the packed middle, boot prints between the places
-    for _ in range(22):
-        x, z = rng.uniform(5, 27, 2)
-        if at(x, z) > 1.5:
-            cx, cy = px(x, z)
-            turn = rng.uniform(0, 6)
-            for _ in range(2):
-                a, b = cx, cy
-                turn += rng.uniform(1.5, 2.6)
-                t = turn
-                for i in range(6):
-                    t += rng.uniform(-0.6, 0.6)
-                    n, w = PX * 0.13, 1.7 * (1 - i / 8)
-                    e, f = a + math.cos(t) * n, b + math.sin(t) * n
-                    u, v = -math.sin(t) * w, math.cos(t) * w
-                    poly(d, [(a + u, b + v), (e + u, f + v), (e - u, f - v), (a - u, b - v)], (98, 76, 52))
-                    a, b = e, f
-    walks = [((16, 26), (19, 15.5)), ((19, 15), (20.2, 12.4)), ((18.5, 11), (11, 9)), ((17, 22), (9.6, 18.6)), ((22.5, 11.5), (28.6, 16)), ((18, 24.5), (27.5, 26.2)), ((15.4, 27), (12.3, 27.4)), ((9, 15.4), (3, 17.4))]
-    for (ax, az), (bx, bz) in walks:
-        length = math.hypot(bx - ax, bz - az)
-        dx, dz = (bx - ax) / length, (bz - az) / length
-        n = 0
-        while n * 0.42 < length:
-            side = 0.12 if n % 2 else -0.12
-            x, z = ax + dx * n * 0.42 - dz * side + rng.normal(0, 0.03), az + dz * n * 0.42 + dx * side + rng.normal(0, 0.03)
-            n += 1
-            if at(x, z) < 0.4 or rng.random() < 0.25:
-                continue
-            cx, cy = px(x, z)
-            here = np.array(img.getpixel((int(cx), int(cy))), float) * 0.84
-            for along, rx, ry in ((0.07, 3.4, 4.8), (-0.08, 2.8, 3.2)):
-                u, v = cx + dx * along * PX, cy - dz * along * PX
-                a = math.atan2(-dz, dx) + math.pi / 2
-                poly(d, [(u + math.cos(k) * rx * math.cos(a) - math.sin(k) * ry * math.sin(a), v + math.cos(k) * rx * math.sin(a) + math.sin(k) * ry * math.cos(a)) for k in np.linspace(0, math.tau, 8)[:-1]], here)
     return img
 
 

@@ -67,6 +67,11 @@ namespace Dustline.Hub
         {
             if (state != null)
                 state.Layout.Changed -= OnLayoutChanged;
+            if (placement != null && life != null)
+            {
+                placement.QuarterDragged -= life.PreviewQuarter;
+                placement.QuarterShown -= life.EndQuarterPreview;
+            }
             if (Current == this)
                 Current = null;
         }
@@ -96,9 +101,12 @@ namespace Dustline.Hub
             BuildStructures();
             BuildBorder();
             life = gameObject.AddComponent<CampLife>();
-            life.Init(state.Layout, config.CharacterModel, cosmetics);
+            life.Init(state.Layout, state.Quarters, config.CharacterModel, cosmetics);
             state.Layout.Changed += OnLayoutChanged;
+            placement.QuarterDragged += life.PreviewQuarter;
+            placement.QuarterShown += life.EndQuarterPreview;
             SetMode(HubMode.Explore);
+            gameObject.AddComponent<CampSigns>().Init(state, this, font);
         }
 
         // ----- Building the hub -----
@@ -167,7 +175,7 @@ namespace Dustline.Hub
                     Vector3 position = new Vector3(center.x, npc.Floor, center.y) + Quaternion.Euler(0f, yaw, 0f) * new Vector3(npc.Offset.x, 0f, npc.Offset.y);
                     if (!staff.TryGetValue(placed.uid, out HubNpc person))
                     {
-                        person = HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform, font);
+                        person = HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform);
                         person.transform.SetParent(structures, true);
                         staff[placed.uid] = person;
                         if (announce)
@@ -241,6 +249,10 @@ namespace Dustline.Hub
             }
 
             CampMerge.Merge(instance.transform, instance.transform, CampMerge.Options.Building);
+            float top = 0f;
+            foreach (MeshRenderer part in instance.GetComponentsInChildren<MeshRenderer>())
+                top = Mathf.Max(top, part.bounds.max.y);
+            Vector3 sign = instance.transform.position + Vector3.up * (top + 0.1f);
 
             // Whoever stands at a fixed structure is the one to talk to (Mara at the home tent): the interaction sits on
             // the character, not on the tent beside her. Before, the tent's door point was the target, so next to Mara
@@ -252,14 +264,15 @@ namespace Dustline.Hub
                     continue;
 
                 var position = new Vector3(structure.Center.x + npc.Offset.x, npc.Floor, structure.Center.y + npc.Offset.y);
-                HubNpc person = HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform, font);
+                HubNpc person = HubNpc.Create(npc, position, config.CharacterModel, cosmetics, player.transform);
                 person.transform.SetParent(structures, true);
-                HubInteractable.Attach(person.gameObject, structure.Place, null);
+                // the sign hangs above the tent all the same
+                HubInteractable.Attach(person.gameObject, structure.Place, null).SignOffset = sign - position;
                 staffed = true;
             }
 
             if (!staffed)
-                HubInteractable.Attach(instance, structure.Place, interact);
+                HubInteractable.Attach(instance, structure.Place, interact).SignOffset = sign - instance.transform.position;
         }
 
         // A fence around the plot, so the player cannot walk out of the hub.
@@ -351,6 +364,9 @@ namespace Dustline.Hub
             Mode = mode;
             bool explore = mode == HubMode.Explore;
 
+            // an order the player has not said yes to does not stay
+            if (explore && state.Tidy.InPreview)
+                state.Tidy.Undo();
             if (explore)
                 FreeThePlayer();
             player.InputEnabled = explore;
@@ -360,6 +376,8 @@ namespace Dustline.Hub
                 placement.Deselect();
 
             world.SetBuildAidsVisible(!explore);
+            if (life != null && life.Dressing != null)
+                life.Dressing.SetBuildMode(!explore);
             if (explore)
                 cameraController.Follow(player.transform);
             else

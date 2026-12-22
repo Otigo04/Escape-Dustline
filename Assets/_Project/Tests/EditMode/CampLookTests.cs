@@ -159,32 +159,28 @@ namespace Dustline.Tests
 
         // ----- The camp's own places -----
 
-        CampDressing Dressing()
+        CampDressing Dressing(CampQuarterPlaces places = null)
         {
             var prefab = Resources.Load<GameObject>(CampDressing.Resource);
             Assert.IsNotNull(prefab, CampDressing.Resource);
-            var dressing = new CampDressing(Root("Dressing").transform, prefab);
+            var dressing = new CampDressing(Root("Dressing").transform, prefab, places ?? new CampQuarterPlaces());
             dressing.Apply(new List<Rect>());
             return dressing;
         }
 
+        // The table in CampQuarters is what the logic works with, the FBX is what one sees.
         [Test]
-        public void Dressing_KeepsTentSignpostAndSpawnFree()
+        public void Dressing_ModelsAreAsLargeAsTheTableSays()
         {
             CampDressing dressing = Dressing();
-            Assert.Greater(dressing.Pieces.Count, 30);
-            foreach (CampDressing.Piece piece in dressing.Pieces)
+            foreach (string model in CampQuarters.Models)
             {
-                Assert.GreaterOrEqual(piece.Area.xMin, 0f, piece.Name);
-                Assert.GreaterOrEqual(piece.Area.yMin, 0f, piece.Name);
-                Assert.LessOrEqual(piece.Area.xMax, 32f, piece.Name);
-                Assert.LessOrEqual(piece.Area.yMax, 32f, piece.Name);
-                if (!piece.Solid)
-                    continue;
-
-                foreach (RectInt keep in HubLayout.Obstacles)
-                    Assert.IsFalse(CampDressing.CellsOf(piece.Area).Overlaps(keep), $"{piece.Name} stands in {keep}");
-                Assert.Greater(Vector2.Distance(piece.Area.center, new Vector2(HubLayout.SpawnPoint.x, HubLayout.SpawnPoint.z)), 1.5f, piece.Name);
+                Assert.IsTrue(dressing.TryMeasure(model, out Bounds real), model);
+                Rect table = CampQuarters.SizeOf(model);
+                Assert.AreEqual(table.xMin, real.min.x, 0.05f, model);
+                Assert.AreEqual(table.xMax, real.max.x, 0.05f, model);
+                Assert.AreEqual(table.yMin, real.min.z, 0.05f, model);
+                Assert.AreEqual(table.yMax, real.max.z, 0.05f, model);
             }
         }
 
@@ -192,63 +188,40 @@ namespace Dustline.Tests
         public void Dressing_MakesRoomForABuilding_AndComesBack()
         {
             CampDressing dressing = Dressing();
-            int all = Visible(dressing);
-            Assert.AreEqual(dressing.Pieces.Count, all);
+            Assert.IsTrue(dressing.Plan.IsVisible(QuarterId.Market, "Fire"));
+            Assert.IsTrue(dressing.Blocks(new Vector2Int(17, 7)));
 
             // on the fire place
-            dressing.Apply(new List<Rect> { CampDressing.KeepClear(new RectInt(19, 9, 4, 3), 0, true) });
-            Assert.Less(Visible(dressing), all);
-            Assert.IsFalse(dressing.Blocks(new Vector2Int(20, 10)));
+            dressing.Apply(new List<Rect> { CampDressingPlan.KeepClear(new RectInt(16, 6, 4, 3), 0, true) });
+            Assert.IsFalse(dressing.Plan.IsVisible(QuarterId.Market, "Fire"));
+            Assert.IsFalse(dressing.Blocks(new Vector2Int(17, 7)));
 
             dressing.Apply(new List<Rect>());
-            Assert.AreEqual(all, Visible(dressing));
-            Assert.IsTrue(dressing.Blocks(new Vector2Int(20, 10)));
+            Assert.IsTrue(dressing.Plan.IsVisible(QuarterId.Market, "Fire"));
+            Assert.IsTrue(dressing.Blocks(new Vector2Int(17, 7)));
         }
 
         [Test]
-        public void Dressing_MostOfItStays_WithEveryBuildingOnItsSuggestedPlace()
+        public void Dressing_CostsFewDrawCalls() => Assert.LessOrEqual(Dressing().RendererCount, 24);
+
+        [Test]
+        public void Dressing_FollowsItsQuarter()
         {
-            CampDressing dressing = Dressing();
-            var catalog = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
-            var taken = new List<Rect>();
-            foreach (BuildingDefinition b in catalog.Buildings)
-                taken.Add(CampDressing.KeepClear(new RectInt(b.DefaultX, b.DefaultZ, b.Width, b.Depth), b.DefaultRotation, true));
-            dressing.Apply(taken);
-            Assert.Greater(Visible(dressing), dressing.Pieces.Count * 0.7f);
+            var places = new CampQuarterPlaces();
+            CampDressing dressing = Dressing(places);
+            Vector2Int to = places.At(QuarterId.Market) + new Vector2Int(-3, 0);
+            Assert.AreEqual(QuarterMoveResult.Ok, places.TryMove(QuarterId.Market, to));
+            dressing.Apply(new List<Rect>());
+            Assert.AreEqual(new Vector3(to.x, 0f, to.y), dressing.RootOf(QuarterId.Market));
+            Assert.IsTrue(dressing.Blocks(new Vector2Int(14, 7)));
         }
 
         [Test]
-        public void Dressing_CostsFewDrawCalls() => Assert.LessOrEqual(Dressing().RendererCount, 40);
-
-        [Test]
-        public void Dressing_LeavesAWayToEveryDoor()
+        public void QuarterGroundAndSigns_AreThere()
         {
-            CampDressing dressing = Dressing();
-            var catalog = Resources.Load<PlaceableCatalog>("PlaceableCatalog");
-            var things = new List<CampPaths.Thing>();
-            var taken = new List<Rect>();
-            foreach (HubLayout.Structure s in HubLayout.Structures)
-                things.Add(new CampPaths.Thing { Id = string.Empty, Rect = HubLayout.FootprintOf(s), HasDoor = true });
-            foreach (BuildingDefinition b in catalog.Buildings)
-            {
-                var rect = new RectInt(b.DefaultX, b.DefaultZ, b.Width, b.Depth);
-                things.Add(new CampPaths.Thing { Id = b.Id, Rect = rect, Rotation = b.DefaultRotation, HasDoor = true });
-                taken.Add(CampDressing.KeepClear(rect, b.DefaultRotation, true));
-            }
-
-            dressing.Apply(taken);
-            CampPathShape.Input plan = CampPaths.Plan(32, 32, things, null, dressing.Blocked);
-            Assert.AreEqual(things.Count, plan.Doors.Count);
-            Assert.IsEmpty(plan.Network.Unreached);
-        }
-
-        static int Visible(CampDressing dressing)
-        {
-            int count = 0;
-            foreach (CampDressing.Piece piece in dressing.Pieces)
-                if (piece.Visible)
-                    count++;
-            return count;
+            Assert.IsNotNull(Resources.Load<Material>(CampDressing.GroundMaterial));
+            Assert.IsNotNull(Resources.Load<Texture2D>(CampDressing.GroundTexture));
+            Assert.IsNotNull(Resources.Load<Texture2D>(CampSigns.Texture));
         }
 
         // ----- Paths and ground -----

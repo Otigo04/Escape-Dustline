@@ -38,6 +38,8 @@ namespace Dustline.Hub
             // Doors that could not be reached (walled in by decorations).
             public readonly List<Vector2Int> Unreached = new List<Vector2Int>();
             public int Shortcuts;
+            // The first so many branches are the wide main ways between fire, quarters, home and gate.
+            public int MainBranches;
 
             public bool IsPath(Vector2Int c) => c.x >= 0 && c.y >= 0 && c.x < Width && c.y < Depth && Path[c.x + c.y * Width];
         }
@@ -57,7 +59,10 @@ namespace Dustline.Hub
         // Everything the camp's paths need from what stands on the plot: the footprints, a door for every building,
         // tent and fixed structure, and the root: the camp fire with a small plaza around it, or without a fire the
         // door of home (the first fixed structure with a door).
-        public static CampPathShape.Input Plan(int width, int depth, IReadOnlyList<Thing> things, Settings settings = null, IReadOnlyList<RectInt> around = null)
+        // hubs: the points of the quarters (the market first). They and the fixed structures are joined first, by wide main
+        // ways, and without a camp fire of the player's own the market is the root.
+        public static CampPathShape.Input Plan(int width, int depth, IReadOnlyList<Thing> things, Settings settings = null, IReadOnlyList<RectInt> around = null,
+            IReadOnlyList<Vector2> hubs = null)
         {
             var input = new CampPathShape.Input { Width = width, Depth = depth };
             foreach (Thing t in things)
@@ -82,6 +87,23 @@ namespace Dustline.Hub
                 break;
             }
 
+            var main = new List<Vector2Int>();
+            if (hubs != null)
+            {
+                // a quarter can be built over: its point is the nearest cell one can still walk to
+                bool[] open = Reachable(width, depth, input.Blocked, HomeDoor);
+                foreach (Vector2 hub in hubs)
+                {
+                    Vector2Int? cell = Nearest(hub, width, depth, open);
+                    if (!cell.HasValue)
+                        continue;
+                    if (roots.Count == 0)
+                        roots.Add(cell.Value);
+                    else if (!main.Contains(cell.Value))
+                        main.Add(cell.Value);
+                }
+            }
+
             foreach (Thing t in things)
             {
                 if (!t.HasDoor)
@@ -90,14 +112,87 @@ namespace Dustline.Hub
                 if (!door.HasValue)
                     continue;
                 input.Doors.Add(door.Value);
+                if (hubs != null && string.IsNullOrEmpty(t.Id) && !main.Contains(door.Value))
+                    main.Add(door.Value);
                 if (roots.Count == 0)
                     roots.Add(door.Value);
             }
 
-            Result network = Build(width, depth, input.Blocked, roots, input.Doors, settings);
+            Result network = Build(width, depth, input.Blocked, roots, input.Doors, settings, main);
             input.Branches.AddRange(network.Branches);
+            input.MainBranches = network.MainBranches;
             input.Network = network;
             return input;
+        }
+
+        // The cell in front of the player's tent. Nothing can be built there, so every way in the camp can start from it.
+        public static Vector2Int HomeDoor
+        {
+            get
+            {
+                foreach (HubLayout.Structure s in HubLayout.Structures)
+                    if (s.Place == HubPlace.Elder)
+                    {
+                        RectInt r = HubLayout.FootprintOf(s);
+                        return new Vector2Int(r.xMin + r.width / 2, r.yMin - 1);
+                    }
+                return Vector2Int.zero;
+            }
+        }
+
+        // The free cells one can walk to from here. Sideways steps are enough: a diagonal one never passes a corner.
+        public static bool[] Reachable(int width, int depth, bool[] blocked, Vector2Int from)
+        {
+            var reached = new bool[width * depth];
+            if (!Free(from, width, depth, blocked))
+                return reached;
+
+            var queue = new int[width * depth];
+            int head = 0, tail = 0;
+            queue[tail++] = from.x + from.y * width;
+            reached[queue[0]] = true;
+            while (head < tail)
+            {
+                int i = queue[head++], x = i % width, z = i / width;
+                for (int k = 0; k < 4; k++)
+                {
+                    int nx = x + Steps[k].x, nz = z + Steps[k].y, n = nx + nz * width;
+                    if (nx < 0 || nz < 0 || nx >= width || nz >= depth || blocked[n] || reached[n])
+                        continue;
+                    reached[n] = true;
+                    queue[tail++] = n;
+                }
+            }
+            return reached;
+        }
+
+        static Vector2Int? Nearest(Vector2 point, int width, int depth, bool[] cells)
+        {
+            Vector2Int? best = null;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < cells.Length; i++)
+            {
+                if (!cells[i])
+                    continue;
+                float d = (new Vector2(i % width + 0.5f, i / width + 0.5f) - point).sqrMagnitude;
+                if (d >= bestDistance)
+                    continue;
+                bestDistance = d;
+                best = new Vector2Int(i % width, i / width);
+            }
+            return best;
+        }
+
+        // The cell right in front of a footprint, free or not.
+        public static Vector2Int FrontCell(RectInt rect, int rotation)
+        {
+            switch (((rotation % 4) + 4) % 4)
+            {
+                case 1: return new Vector2Int(rect.xMin - 1, rect.yMin + rect.height / 2);
+                case 2: return new Vector2Int(rect.xMin + rect.width / 2, rect.yMax);
+                case 3: return new Vector2Int(rect.xMax, rect.yMin + rect.height / 2);
+                default: return new Vector2Int(rect.xMin + rect.width / 2, rect.yMin - 1);
+            }
         }
 
         static readonly Vector2Int[] Steps =
@@ -111,15 +206,7 @@ namespace Dustline.Hub
         // the nearest free cell around the footprint is used; null if the footprint is closed in on every side.
         public static Vector2Int? DoorCell(RectInt rect, int rotation, int width, int depth, bool[] blocked)
         {
-            Vector2Int ideal;
-            switch (((rotation % 4) + 4) % 4)
-            {
-                case 1: ideal = new Vector2Int(rect.xMin - 1, rect.yMin + rect.height / 2); break;
-                case 2: ideal = new Vector2Int(rect.xMin + rect.width / 2, rect.yMax); break;
-                case 3: ideal = new Vector2Int(rect.xMax, rect.yMin + rect.height / 2); break;
-                default: ideal = new Vector2Int(rect.xMin + rect.width / 2, rect.yMin - 1); break;
-            }
-
+            Vector2Int ideal = FrontCell(rect, rotation);
             if (Free(ideal, width, depth, blocked))
                 return ideal;
 
@@ -159,8 +246,10 @@ namespace Dustline.Hub
             return blocked;
         }
 
-        // Joins every door to the root. rootCells are where the network starts (the free cells around the fire).
-        public static Result Build(int width, int depth, bool[] blocked, IReadOnlyList<Vector2Int> rootCells, IReadOnlyList<Vector2Int> doors, Settings settings = null)
+        // Joins every door to the root. rootCells are where the network starts (the free cells around the fire), main is
+        // joined before the doors.
+        public static Result Build(int width, int depth, bool[] blocked, IReadOnlyList<Vector2Int> rootCells, IReadOnlyList<Vector2Int> doors, Settings settings = null,
+            IReadOnlyList<Vector2Int> main = null)
         {
             settings ??= new Settings();
             var result = new Result { Width = width, Depth = depth, Path = new bool[width * depth] };
@@ -169,6 +258,16 @@ namespace Dustline.Hub
             foreach (Vector2Int c in rootCells)
                 if (Free(c, width, depth, blocked))
                     result.Path[c.x + c.y * width] = true;
+
+            if (main != null && main.Count > 0)
+            {
+                var ways = new List<Vector2Int>();
+                foreach (Vector2Int c in main)
+                    if (Free(c, width, depth, blocked) && !result.IsPath(c))
+                        ways.Add(c);
+                Join(result, grid, ways, null);
+                result.MainBranches = result.Branches.Count;
+            }
 
             var open = new List<Vector2Int>();
             foreach (Vector2Int door in doors)
@@ -190,7 +289,18 @@ namespace Dustline.Hub
             }
 
             var joined = new List<Vector2Int>();
-            var waiting = new bool[width * depth];
+            Join(result, grid, open, joined);
+            result.Unreached.AddRange(open);
+
+            AddShortcuts(result, grid, joined, settings);
+            return result;
+        }
+
+        // Joins the cells one after the other, always the closest to the network first. What cannot be reached stays in open.
+        static void Join(Result result, Grid grid, List<Vector2Int> open, List<Vector2Int> joined)
+        {
+            int width = result.Width;
+            var waiting = new bool[result.Path.Length];
             foreach (Vector2Int door in open)
                 waiting[door.x + door.y * width] = true;
             while (open.Count > 0)
@@ -198,24 +308,17 @@ namespace Dustline.Hub
                 // the first door the search settles is the one closest to the network
                 int reached = grid.Search(result.Path, waiting);
                 int pick = reached < 0 ? -1 : open.IndexOf(new Vector2Int(reached % width, reached / width));
-
                 if (pick < 0)
-                {
-                    result.Unreached.AddRange(open);
                     break;
-                }
 
                 List<Vector2Int> branch = grid.Trace(open[pick]);
                 foreach (Vector2Int c in branch)
                     result.Path[c.x + c.y * width] = true;
                 result.Branches.Add(branch);
                 waiting[reached] = false;
-                joined.Add(open[pick]);
+                joined?.Add(open[pick]);
                 open.RemoveAt(pick);
             }
-
-            AddShortcuts(result, grid, joined, settings);
-            return result;
         }
 
         static void AddShortcuts(Result result, Grid grid, List<Vector2Int> doors, Settings settings)

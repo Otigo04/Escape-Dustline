@@ -61,7 +61,12 @@ namespace Dustline.Save
             Storage.Changed += RaiseChanged;
             foreach (StorageCase box in Cases)
                 box.Grid.Changed += RaiseChanged;
+            Quarters = new Dustline.Hub.CampQuarterPlaces(Layout.Width, Layout.Depth);
+            // listens to the layout before the save does, so an undo that is over is not saved any more
+            Tidy = new Dustline.Hub.CampTidy(Layout, Quarters);
             Layout.Changed += RaiseChanged;
+            Quarters.Changed += RaiseChanged;
+            Tidy.Changed += RaiseChanged;
 
             Tree = new SkillTree();
             Tree.Changed += ApplyBuildingLevels;
@@ -195,6 +200,10 @@ namespace Dustline.Save
 
         // Buildings and decorations on the base plot.
         public BaseLayout Layout { get; }
+
+        // Where the player has put the quarters of the camp, and Mara's tidying up with its undo.
+        public Dustline.Hub.CampQuarterPlaces Quarters { get; }
+        public Dustline.Hub.CampTidy Tidy { get; }
 
         public PlayerProfile Profile { get; }
         public Equipment Equipment { get; }
@@ -430,17 +439,9 @@ namespace Dustline.Save
 
             data.cases = SaveCases();
 
-            foreach (PlacedObject placed in Layout.Objects)
-            {
-                data.placed.Add(new PlacedObject
-                {
-                    uid = placed.uid,
-                    definitionId = placed.definitionId,
-                    x = placed.x,
-                    z = placed.z,
-                    rotation = placed.rotation
-                });
-            }
+            data.placed = Tidy.ObjectsToSave();
+            data.quarters = Quarters.ToSave();
+            data.tidyBefore = Tidy.UndoToSave();
 
             foreach (KeyValuePair<string, int> pair in Layout.OwnedCounts)
                 data.ownedDecorations.Add(new SavedDecoration { definitionId = pair.Key, count = pair.Value });
@@ -523,6 +524,8 @@ namespace Dustline.Save
             }
 
             var state = new GameState(data.coins, data.crystals, layout, cosmetics);
+            state.Quarters.Restore(data.quarters);
+            state.Tidy.Restore(data.tidyBefore);
 
             // before the stash, so a bigger storage has room for every saved place; the tree first, it adds safe cells
             state.Tree.Restore(data.treeRanks, data.treeRespecs);

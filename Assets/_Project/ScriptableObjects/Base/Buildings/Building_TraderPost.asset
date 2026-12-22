@@ -19,8 +19,8 @@ MonoBehaviour:
   color: {r: 0.6, g: 0.4, b: 0.3, a: 1}
   height: 3.6
   model: {fileID: 919132149155446097, guid: 9e78c07295eb7bb47bf65efd433e8495, type: 3}
-  defaultX: 4
-  defaultZ: 20
+  defaultX: 20
+  defaultZ: 12
   defaultRotation: 0
   coinCost: 60
   purpose: 'Supplies, ammo and grenades. Buys yours.'

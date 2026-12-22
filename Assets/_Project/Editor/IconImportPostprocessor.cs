@@ -28,6 +28,20 @@ namespace Dustline.EditorTools
                 return;
             }
 
+            // the painted grounds and signs of the camp: atlases with soft edges, read at an angle and from far away
+            if (assetPath == "Assets/_Project/Resources/Camp/CampQuarters.png" || assetPath == "Assets/_Project/Resources/Camp/CampSigns.png")
+            {
+                var atlas = (TextureImporter)assetImporter;
+                atlas.textureType = TextureImporterType.Default;
+                atlas.mipmapEnabled = true;
+                atlas.alphaIsTransparency = true;
+                atlas.wrapMode = TextureWrapMode.Clamp;
+                atlas.filterMode = FilterMode.Trilinear;
+                atlas.maxTextureSize = 2048;
+                atlas.textureCompression = TextureImporterCompression.CompressedHQ;
+                return;
+            }
+
             if (!IsIcon(assetPath))
                 return;
 

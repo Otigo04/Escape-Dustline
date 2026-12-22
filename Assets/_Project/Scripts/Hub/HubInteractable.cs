@@ -23,6 +23,10 @@ namespace Dustline.Hub
             return interactable;
         }
 
+        // The foot of its picture sign (CampSigns): above this object, or wherever SignOffset puts it.
+        public Vector3 SignOffset { get; set; } = new Vector3(0f, 2.4f, 0f);
+        public Vector3 SignPoint => transform.position + SignOffset;
+
         // Where the player stands to use it.
         public Vector3 Point => point != null ? point.position : transform.position;
 

@@ -117,6 +117,7 @@ namespace Dustline.UI
 
             BuildHud(safeArea);
             buildHud = new BuildHud(state, placement, () => OpenShop(ShopTab.Buildings), () => hub.SetMode(HubMode.Explore));
+            buildHud.Message += ShowToast;
             buildHud.Root.style.display = DisplayStyle.None;
             safeArea.Add(buildHud.Root);
 

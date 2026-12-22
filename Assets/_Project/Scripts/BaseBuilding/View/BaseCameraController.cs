@@ -34,6 +34,9 @@ namespace Dustline.BaseBuilding.View
         bool dragAllowed;
         Vector2 lastMousePosition;
         Transform followTarget;
+        // where the view glides to in build mode, until the player moves it himself
+        Vector3? glideTarget;
+        Vector3 glideVelocity;
         Vector3 followVelocity;
         float targetSize;
         float sizeVelocity;
@@ -73,6 +76,7 @@ namespace Dustline.BaseBuilding.View
         {
             followTarget = target;
             targetSize = followSize;
+            glideTarget = null;
             if (target != null)
                 followVelocity = Vector3.zero;
         }
@@ -84,6 +88,13 @@ namespace Dustline.BaseBuilding.View
             HasUserZoomed = false;
             targetSize = Mathf.Clamp(buildSize, minSize, maxSize);
             dragAllowed = false;
+        }
+
+        // Building mode: glides to a point on the ground, for example to a suggested spot.
+        public void GlideTo(Vector3 point)
+        {
+            glideTarget = new Vector3(point.x, 0f, point.z);
+            glideVelocity = Vector3.zero;
         }
 
         public bool IsFollowing => followTarget != null;
@@ -100,8 +111,17 @@ namespace Dustline.BaseBuilding.View
 
             if (InputBlocked)
             {
+                glideTarget = null;
                 dragAllowed = false;
                 return;
+            }
+
+            if (glideTarget.HasValue)
+            {
+                focus = Vector3.SmoothDamp(focus, glideTarget.Value, ref glideVelocity, 0.2f);
+                Apply();
+                if ((focus - glideTarget.Value).sqrMagnitude < 0.0025f)
+                    glideTarget = null;
             }
 
             if (!HandleTouch())
@@ -226,6 +246,7 @@ namespace Dustline.BaseBuilding.View
             if (!TryGroundPoint(from, out Vector3 fromPoint) || !TryGroundPoint(to, out Vector3 toPoint))
                 return;
 
+            glideTarget = null;
             focus += fromPoint - toPoint;
             Apply();
         }

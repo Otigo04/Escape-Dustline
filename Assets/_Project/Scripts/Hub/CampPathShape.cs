@@ -16,6 +16,8 @@ namespace Dustline.Hub
         {
             public int SamplesPerMeter = 3;
             public float HalfWidth = 0.62f;
+            // The main ways between fire, quarters, home and gate.
+            public float MainHalfWidth = 1.05f;
             public float DoorApron = 1.05f;
             public float PlazaRadius = 2.3f;
             public float Noise = 0.2f;
@@ -36,6 +38,8 @@ namespace Dustline.Hub
             public bool[] Blocked;
             public List<RectInt> Footprints = new List<RectInt>();
             public List<List<Vector2Int>> Branches = new List<List<Vector2Int>>();
+            // the first so many branches are main ways
+            public int MainBranches;
             public List<Vector2Int> Doors = new List<Vector2Int>();
             public Vector2? Plaza;
             // the routing behind the branches (CampPaths.Plan), for tests and the log
@@ -148,14 +152,15 @@ namespace Dustline.Hub
             for (int i = 0; i < field.Values.Length; i++)
                 field.Values[i] = -1f;
 
-            float reach = Mathf.Max(settings.HalfWidth, settings.DoorApron) + settings.Noise;
-            foreach (List<Vector2Int> branch in input.Branches)
+            for (int b = 0; b < input.Branches.Count; b++)
             {
-                List<Vector2> line = Smooth(branch, input.Blocked, input.Width, input.Depth);
+                float half = b < input.MainBranches ? settings.MainHalfWidth : settings.HalfWidth;
+                float reach = Mathf.Max(half, settings.DoorApron) + settings.Noise;
+                List<Vector2> line = Smooth(input.Branches[b], input.Blocked, input.Width, input.Depth);
                 if (line.Count == 1)
-                    StampDisc(field, line[0], settings.HalfWidth);
+                    StampDisc(field, line[0], half);
                 for (int s = 0; s < line.Count - 1; s++)
-                    StampSegment(field, line[s], line[s + 1], settings.HalfWidth, reach);
+                    StampSegment(field, line[s], line[s + 1], half, reach);
             }
 
             foreach (Vector2Int door in input.Doors)

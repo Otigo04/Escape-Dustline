@@ -19,8 +19,8 @@ MonoBehaviour:
   color: {r: 0.6, g: 0.4, b: 0.3, a: 1}
   height: 3.6
   model: {fileID: 919132149155446097, guid: 713276eb9c9e64291a71fe4a4d715bbd, type: 3}
-  defaultX: 10
-  defaultZ: 11
+  defaultX: 7
+  defaultZ: 12
   defaultRotation: 0
   coinCost: 120
   purpose: Armor and packs, plated up. Buys yours.

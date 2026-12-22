@@ -63,10 +63,11 @@ namespace Dustline.Hub
         }
 
         // around: cells the paths have to go around although nothing is built there (the camp's own things).
-        public void Apply(BaseLayout layout, IReadOnlyList<RectInt> around = null)
+        // hubs: the points of the quarters, joined by the main ways.
+        public void Apply(BaseLayout layout, IReadOnlyList<RectInt> around = null, IReadOnlyList<Vector2> hubs = null)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            Plan = CampPaths.Plan(layout.Width, layout.Depth, Things(layout), null, around);
+            Plan = CampPaths.Plan(layout.Width, layout.Depth, Things(layout), null, around, hubs);
             Field = CampPathShape.BuildField(Plan, shape);
             Show(chunks, "Paths", material, CampPathShape.Triangulate(Field, shape));
             if (rimMaterial != null)

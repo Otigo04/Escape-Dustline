@@ -11,11 +11,11 @@ namespace Dustline.EditorTools
     {
         const string Root = "Assets/_Project/ScriptableObjects/Base/Buildings";
 
-        static readonly (string id, string name, int coins, string purpose, int x, int z, string model)[] Dealers =
+        static readonly (string id, string name, int coins, string purpose, int x, int z, int rotation, string model)[] Dealers =
         {
-            ("weapon_dealer", "Weapon Dealer", 120, "Guns from sawed-off to rail gun. Buys yours.", 10, 20, "dealer_weapon"),
-            ("armor_dealer", "Armor Dealer", 120, "Armor and packs, plated up. Buys yours.", 10, 11, "dealer_armor"),
-            ("scrap_dealer", "Scrap Dealer", 80, "Scrap, parts and swaps. Goods for goods.", 26, 11, "dealer_scrap"),
+            ("weapon_dealer", "Weapon Dealer", 120, "Guns from sawed-off to rail gun. Buys yours.", 12, 12, 0, "dealer_weapon"),
+            ("armor_dealer", "Armor Dealer", 120, "Armor and packs, plated up. Buys yours.", 7, 12, 0, "dealer_armor"),
+            ("scrap_dealer", "Scrap Dealer", 80, "Scrap, parts and swaps. Goods for goods.", 25, 7, 1, "dealer_scrap"),
         };
 
         [MenuItem("Dustline/Build Dealers")]
@@ -32,7 +32,7 @@ namespace Dustline.EditorTools
             var catalogSo = new SerializedObject(catalog);
             SerializedProperty list = catalogSo.FindProperty("buildings");
 
-            foreach (var (id, name, coins, purpose, x, z, modelName) in Dealers)
+            foreach (var (id, name, coins, purpose, x, z, rotation, modelName) in Dealers)
             {
                 string path = $"{Root}/Building_{name.Replace(" ", "")}.asset";
                 var building = AssetDatabase.LoadAssetAtPath<BuildingDefinition>(path);
@@ -54,6 +54,7 @@ namespace Dustline.EditorTools
                 so.FindProperty("model").objectReferenceValue = model != null ? model : source.FindProperty("model").objectReferenceValue;
                 so.FindProperty("defaultX").intValue = x;
                 so.FindProperty("defaultZ").intValue = z;
+                so.FindProperty("defaultRotation").intValue = rotation;
                 so.FindProperty("coinCost").intValue = coins;
                 so.FindProperty("purpose").stringValue = purpose;
                 so.ApplyModifiedPropertiesWithoutUndo();
