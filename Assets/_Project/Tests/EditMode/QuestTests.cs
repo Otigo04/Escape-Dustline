@@ -218,6 +218,109 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void WornGearAndRunningEffects_CountForKillsAndRaids()
+        {
+            QuestObjective kill = O("KILL", 2);
+            kill.cond.Add("wear:vest");
+            kill.cond.Add("wear:helmet");
+            QuestObjective high = O("KILL", 1);
+            high.cond.Add("buff:stim");
+            QuestObjective home = O("EXTRACT", 1);
+            home.cond.Add("wear:vest");
+            home.cond.Add("night");
+            QuestObjective row = O("STREAK", 2);
+            row.cond.Add("wear:vest");
+            QuestDef q = Quest("Q1", kill, high, home, row);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport bare = Raid(true, night: true);
+            KillRecord k = Kill();
+            k.Worn = new[] { "vest" };
+            bare.Kills.Add(k);
+            bare.Kills.Add(Kill());
+            book.ApplyRaid(bare);
+            for (int i = 0; i < 4; i++)
+                Assert.AreEqual(0, book.Progress(q, i), "objective " + i);
+
+            RaidReport dressed = Raid(true, night: true);
+            dressed.Worn = new[] { "vest", "helmet" };
+            k.Worn = dressed.Worn;
+            dressed.Kills.Add(k);
+            k.Buffs = new[] { "stim" };
+            dressed.Kills.Add(k);
+            Assert.AreEqual(2, book.Preview(q, dressed.Copy())[0], "the copy for the HUD keeps the gear");
+            book.ApplyRaid(dressed);
+            Assert.AreEqual(2, book.Progress(q, 0));
+            Assert.AreEqual(1, book.Progress(q, 1), "only the kill while the stim ran");
+            Assert.AreEqual(1, book.Progress(q, 2));
+            Assert.AreEqual(1, book.Progress(q, 3));
+            book.ApplyRaid(Raid(true));
+            Assert.AreEqual(1, book.Progress(q, 3), "without the vest a raid adds nothing, but breaks nothing");
+        }
+
+        [Test]
+        public void VisitAndSearch_InGear_AndSuppliesUsedInRaids()
+        {
+            QuestObjective visit = O("VISIT");
+            visit.place = "yard";
+            visit.cond.Add("wear:shoes");
+            QuestObjective search = O("SEARCH", 1);
+            search.container = "WeaponCase";
+            search.cond.Add("wear:mask");
+            QuestObjective use = O("USE", 3);
+            use.item = "medkit";
+            QuestDef q = Quest("Q1", visit, search, use);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport r = Raid(true);
+            r.Visited.Add(new SpotRecord { Place = "yard", Time = 5f });
+            r.Opened.Add(new OpenRecord { Kind = "weapon_case", Time = 6f });
+            r.Used["medkit"] = 1;
+            r.Used["cigarettes"] = 5;
+            book.ApplyRaid(r);
+            Assert.AreEqual(0, book.Progress(q, 0));
+            Assert.AreEqual(0, book.Progress(q, 1));
+            Assert.AreEqual(1, book.Progress(q, 2));
+
+            RaidReport dressed = Raid(true);
+            dressed.Visited.Add(new SpotRecord { Place = "yard", Worn = new[] { "shoes" }, Time = 5f });
+            dressed.Opened.Add(new OpenRecord { Kind = "weapon_case", Worn = new[] { "mask" }, Time = 6f });
+            book.ApplyRaid(dressed);
+            Assert.AreEqual(1, book.Progress(q, 0));
+            Assert.AreEqual(1, book.Progress(q, 1), "the container's own id is weapon_case, the quest writes WeaponCase");
+
+            RaidReport lost = Raid(false);
+            lost.Used["medkit"] = 4;
+            book.ApplyRaid(lost);
+            Assert.AreEqual(3, book.Progress(q, 2), "used is used, and capped at the count");
+        }
+
+        [Test]
+        public void Validator_FindsConditionsNobodyLooksAt()
+        {
+            QuestObjective heal = O("HEAL");
+            heal.cond.Add("wear:cigarettes");
+            QuestObjective kill = O("KILL");
+            kill.cond.Add("wear:no_such_vest");
+            string all = string.Join("\n", QuestPack.Validate(Pack(Quest("Q1", heal, kill)), new QuestChecks { ItemExists = id => id == "cigarettes" }));
+            StringAssert.Contains("never looked at", all);
+            StringAssert.Contains("no_such_vest", all);
+        }
+
+        [Test]
+        public void Texts_NameTheGearTheSupplyAndTheWeapon()
+        {
+            var o = new QuestObjective { kind = "KILL", count = 6, cond = new List<string> { "night", "wear:a", "wear:b", "buff:c" } };
+            Assert.AreEqual("Defeat 6 enemies at night, on C, wearing A + B", QuestText.Objective(o, null, id => id.ToUpperInvariant()));
+            var use = new QuestObjective { kind = "USE", item = "c", count = 2 };
+            Assert.AreEqual("Use C 2 times in raids", QuestText.Objective(use, null, id => id.ToUpperInvariant()));
+            var raids = new QuestObjective { kind = "RAIDS", count = 4, min_kills = 8, target = "raider" };
+            Assert.AreEqual("Extract 4 raids with 8+ raiders down each", QuestText.Objective(raids, null, null));
+        }
+
+        [Test]
         public void Fetch_CountsOnlyWhenBroughtOut_AndTheTurnInTakesTheItem()
         {
             QuestObjective o = O("FETCH");
@@ -578,15 +681,17 @@ namespace Dustline.Tests
         {
             QuestPack pack = Bundled(out _);
             int Count(string prefix) => pack.quests.Count(q => q.id.StartsWith(prefix, StringComparison.Ordinal));
-            Assert.AreEqual(18, Count("Q-QM-"));
-            Assert.AreEqual(20, Count("Q-WD-"));
-            Assert.AreEqual(17, Count("Q-AD-"));
-            Assert.AreEqual(18, Count("Q-SD-"));
-            Assert.AreEqual(14, Count("Q-MAIN-"));
+            Assert.AreEqual(18 + 10, Count("Q-QM-"));
+            Assert.AreEqual(20 + 12, Count("Q-WD-"));
+            Assert.AreEqual(17 + 13, Count("Q-AD-"));
+            Assert.AreEqual(18 + 11, Count("Q-SD-"));
+            Assert.AreEqual(14 + 6, Count("Q-MAIN-"));
             Assert.AreEqual(3, Count("Q-SEC-"));
 
-            // the quests of the Industrial Zone (masterplan 14.2, plus Q-SD-04-03 that follows Q-SD-04-02, and the boss jobs)
-            var industrial = pack.quests.Where(q => q.maps.Contains("industrial")).Select(q => q.id).ToList();
+            // the first quests of the Industrial Zone (masterplan 14.2, plus Q-SD-04-03 that follows Q-SD-04-02, and the boss jobs);
+            // the later chapters are checked by QuestContentTests
+            bool Later(QuestDef q) => q.IsStory ? q.act >= 6 : q.chapter >= (q.giver == "weapon_dealer" ? 6 : 5);
+            var industrial = pack.quests.Where(q => q.maps.Contains("industrial") && !Later(q)).Select(q => q.id).ToList();
             CollectionAssert.AreEquivalent(new[]
             {
                 "Q-WD-05-01", "Q-WD-05-02", "Q-WD-05-03", "Q-SD-04-02", "Q-SD-04-03",

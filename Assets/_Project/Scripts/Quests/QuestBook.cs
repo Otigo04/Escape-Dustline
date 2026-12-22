@@ -767,7 +767,7 @@ namespace Dustline.Quests
                     // a death anywhere breaks the series; a good raid on its maps adds one
                     if (!r.Extracted)
                         copy.Set(i, 0);
-                    else if (OnMap(o, r.Map) && KillsMatching(o, r, limit) >= o.min_kills)
+                    else if (OnMap(o, r.Map) && RaidConditions(o, r, r.Worn) && KillsMatching(o, r, limit) >= o.min_kills)
                         copy.Set(i, copy.Count(i) + 1);
                     continue;
                 }
@@ -796,20 +796,21 @@ namespace Dustline.Quests
                 {
                     int n = 0;
                     foreach (OpenRecord open in r.Opened)
-                        if (open.Time <= limit && ContainerMatches(o, open) && InPlace(o.place, open.X, open.Z))
+                        if (open.Time <= limit && RaidConditions(o, r, open.Worn) && ContainerMatches(o, open) && InPlace(o.place, open.X, open.Z))
                             n++;
                     return n;
                 }
                 case QuestKinds.Heal: return r.Heals;
-                case QuestKinds.Extract: return r.Extracted && r.Seconds <= limit ? 1 : 0;
-                case QuestKinds.Raids: return r.Extracted && KillsMatching(o, r, limit) >= o.min_kills ? 1 : 0;
+                case QuestKinds.Use: return r.UsedOf(o.item);
+                case QuestKinds.Extract: return r.Extracted && r.Seconds <= limit && RaidConditions(o, r, r.Worn) ? 1 : 0;
+                case QuestKinds.Raids: return r.Extracted && RaidConditions(o, r, r.Worn) && KillsMatching(o, r, limit) >= o.min_kills ? 1 : 0;
                 case QuestKinds.Fetch: return r.Extracted && r.Seconds <= limit ? r.BroughtOf(o.item) : 0;
                 case QuestKinds.Visit:
                 {
-                    if (!r.Extracted || (o.cond.Contains("night") && !r.Night) || (o.cond.Contains("day") && r.Night))
+                    if (!r.Extracted)
                         return 0;
                     foreach (SpotRecord v in r.Visited)
-                        if (v.Place == o.place && v.Time <= limit)
+                        if (v.Place == o.place && v.Time <= limit && RaidConditions(o, r, v.Worn))
                             return 1;
                     return 0;
                 }
@@ -859,8 +860,23 @@ namespace Dustline.Quests
                 return !open.Body;
             if (o.container == "body")
                 return open.Body;
-            return !open.Body && open.Kind != null && open.Kind.IndexOf(o.container, StringComparison.OrdinalIgnoreCase) >= 0;
+            // the quests write WeaponCase, the container's own id is weapon_case
+            return !open.Body && open.Kind != null && open.Kind.Replace("_", "").IndexOf(o.container, StringComparison.OrdinalIgnoreCase) >= 0;
         }
+
+        // Night, day and worn gear, for everything that is no kill. worn: the gear on at that moment.
+        static bool RaidConditions(QuestObjective o, RaidReport r, string[] worn)
+        {
+            foreach (string c in o.cond)
+            {
+                if (c == "night" && !r.Night) return false;
+                if (c == "day" && r.Night) return false;
+                if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal) && !Has(worn, c.Substring(QuestKinds.Wear.Length))) return false;
+            }
+            return true;
+        }
+
+        static bool Has(string[] ids, string id) => ids != null && Array.IndexOf(ids, id) >= 0;
 
         static bool Conditions(QuestObjective o, KillRecord k, RaidReport r)
         {
@@ -868,6 +884,8 @@ namespace Dustline.Quests
             {
                 if (c == "night" && !r.Night) return false;
                 if (c == "day" && r.Night) return false;
+                if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal) && !Has(k.Worn, c.Substring(QuestKinds.Wear.Length))) return false;
+                if (c.StartsWith(QuestKinds.Buff, StringComparison.Ordinal) && !Has(k.Buffs, c.Substring(QuestKinds.Buff.Length))) return false;
                 if (c == "pistol" && k.WeaponClass != "pistol") return false;
                 if (c == "rifle" && k.WeaponClass != "rifle") return false;
                 if (c == "energy" && !k.Energy) return false;

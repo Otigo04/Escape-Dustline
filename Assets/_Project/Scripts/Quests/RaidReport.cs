@@ -16,6 +16,9 @@ namespace Dustline.Quests
         public string WeaponClass;
         public bool Energy;
         public float Distance;
+        // item ids of the gear worn and of the supplies whose effect ran at that moment (null = none)
+        public string[] Worn;
+        public string[] Buffs;
         public float X, Z;
         // seconds into the raid
         public float Time;
@@ -27,6 +30,7 @@ namespace Dustline.Quests
         // the container definition id (Container_WeaponCase ...)
         public string Kind;
         public bool Body;
+        public string[] Worn;
         public float X, Z;
         public float Time;
     }
@@ -37,6 +41,7 @@ namespace Dustline.Quests
         public string Place;
         public string Quest;
         public int Objective;
+        public string[] Worn;
         // PLACE: pieces put down at once
         public int Count;
         public float Time;
@@ -58,18 +63,26 @@ namespace Dustline.Quests
         // quest items brought out (item id, pieces); spoiled ones are left out
         public readonly Dictionary<string, int> Brought = new Dictionary<string, int>();
         public int Heals;
+        // supplies used (item id, pieces)
+        public readonly Dictionary<string, int> Used = new Dictionary<string, int>();
+        // gear worn at the end of the raid (item ids)
+        public string[] Worn;
 
         public int BroughtOf(string itemId) => Brought.TryGetValue(itemId ?? "", out int n) ? n : 0;
 
+        public int UsedOf(string itemId) => Used.TryGetValue(itemId ?? "", out int n) ? n : 0;
+
         public RaidReport Copy()
         {
-            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals };
+            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn };
             copy.Kills.AddRange(Kills);
             copy.Opened.AddRange(Opened);
             copy.Visited.AddRange(Visited);
             copy.Placed.AddRange(Placed);
             foreach (KeyValuePair<string, int> pair in Brought)
                 copy.Brought[pair.Key] = pair.Value;
+            foreach (KeyValuePair<string, int> pair in Used)
+                copy.Used[pair.Key] = pair.Value;
             return copy;
         }
     }

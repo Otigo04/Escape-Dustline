@@ -53,7 +53,7 @@
     },
 
     {
-      "id": "Q-MAIN-3-01", "giver": "mara", "act": 3, "name": "Second Dispatch", "type": "FETCH", "maps": [ "suburbs" ], "after": [ "Q-MAIN-2-03" ],
+      "id": "Q-MAIN-3-01", "giver": "mara", "act": 3, "name": "Second Dispatch", "type": "FETCH", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-MAIN-2-03" ],
       "offer": "The rivet head shows up in the suburbs too. The school office. Someone uses it as a post box.",
       "turnin": "'C. Sunset Heights holds. The nurse of the camp stays useful as long as she delivers. Rifles for the fence, a load to the smelter every ten days.' ... The nurse. Our Quartermaster.",
       "objectives": [
@@ -62,7 +62,7 @@
       "reward": { "coins": 250, "xp_tier": "L" }
     },
     {
-      "id": "Q-MAIN-3-02", "giver": "mara", "act": 3, "name": "The Captain", "type": "BOSS", "maps": [ "suburbs" ], "after": [ "Q-MAIN-3-01" ],
+      "id": "Q-MAIN-3-02", "giver": "mara", "act": 3, "name": "The Captain", "type": "BOSS", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-MAIN-3-01" ],
       "offer": "The Block Captain guards the heights like a bank. Take him down. The traders have their own reasons. I have mine: the camp.",
       "turnin": "His signet. Heavy for such a small thing.",
       "objectives": [
@@ -78,7 +78,7 @@
     },
 
     {
-      "id": "Q-MAIN-4-01", "giver": "mara", "act": 4, "name": "Third Dispatch", "type": "FETCH", "maps": [ "industrial" ], "after": [ "Q-MAIN-3-03" ],
+      "id": "Q-MAIN-4-01", "giver": "mara", "act": 4, "name": "Third Dispatch", "type": "FETCH", "level": 10, "maps": [ "industrial" ], "after": [ "Q-MAIN-3-03" ],
       "offer": "The last dispatch. The signal box at the rail yard.",
       "turnin": "'V. The runners are getting more, the camp is growing. Furnace to full power. Whoever has the keys has the Dustline.'",
       "objectives": [
@@ -87,7 +87,7 @@
       "reward": { "coins": 400, "xp_tier": "XL" }
     },
     {
-      "id": "Q-MAIN-4-02", "giver": "mara", "act": 4, "name": "Three Keys", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-MAIN-4-01" ],
+      "id": "Q-MAIN-4-02", "giver": "mara", "act": 4, "name": "Three Keys", "type": "MULTI", "level": 10, "maps": [ "industrial" ], "after": [ "Q-MAIN-4-01" ],
       "offer": "Gate lodge, locker room, control room. One key leads to the next.",
       "turnin": "The vault card. Now only the Foreman stands between us and the vault.",
       "objectives": [
@@ -98,7 +98,7 @@
       "reward": { "coins": 600, "xp_tier": "XL" }
     },
     {
-      "id": "Q-MAIN-4-03", "giver": "mara", "act": 4, "name": "The Foreman", "type": "BOSS", "maps": [ "industrial" ], "after": [ "Q-MAIN-4-02" ],
+      "id": "Q-MAIN-4-03", "giver": "mara", "act": 4, "name": "The Foreman", "type": "BOSS", "level": 10, "maps": [ "industrial" ], "after": [ "Q-MAIN-4-02" ],
       "offer": "The man behind it all. End him.",
       "turnin": "The furnace is going cold. For the first time.",
       "objectives": [
@@ -108,7 +108,7 @@
     },
 
     {
-      "id": "Q-MAIN-5-01", "giver": "mara", "act": 5, "name": "The Vault", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-MAIN-4-03" ],
+      "id": "Q-MAIN-5-01", "giver": "mara", "act": 5, "name": "The Vault", "type": "MULTI", "level": 10, "maps": [ "industrial" ], "after": [ "Q-MAIN-4-03" ],
       "offer": "Open the smelter vault and bring out what is inside.",
       "turnin": "Gold, a core, a drive full of maps. And everything else he kept.",
       "objectives": [
@@ -117,7 +117,7 @@
       "reward": { "items": [ { "item": "gold_bar", "count": 1 }, { "item": "power_core", "count": 1 }, { "item": "survey_drive", "count": 1 } ] }
     },
     {
-      "id": "Q-MAIN-5-02", "giver": "mara", "act": 5, "name": "Whose Loot Is It?", "type": "CHOICE", "maps": [ "industrial" ], "after": [ "Q-MAIN-5-01" ],
+      "id": "Q-MAIN-5-02", "giver": "mara", "act": 5, "name": "Whose Loot Is It?", "type": "CHOICE", "level": 10, "maps": [ "industrial" ], "after": [ "Q-MAIN-5-01" ],
       "offer": "There lies what was stolen from the camp, and what the Foreman kept for himself. It is not enough for everyone. Whom should it help first? You have met each of them. You decide.",
       "choices": [
         { "id": "QM", "label": "The Quartermaster: an infirmary", "reply": "Our hope. So be it.", "reward": { "title": "Dawn", "cosmetic": "Infirmary Tent", "flags": [ "FLAG_END_QM" ] } },
@@ -129,7 +129,71 @@
     },
 
     {
-      "id": "Q-SEC-01", "giver": "quartermaster", "chapter": 4, "name": "The Ninth Bed", "type": "VISIT", "secret": true, "maps": [ "suburbs" ], "after": [ "Q-QM-04-04" ],
+      "id": "Q-MAIN-6-01", "giver": "mara", "act": 6, "level": 15, "name": "A Voice at Night", "type": "HANDIN", "after": [ "Q-MAIN-5-02" ],
+      "offer": "The furnace is cold, and still somebody gives orders. I hear him at night, between the stations. A calm voice. Bring me radios and a battery, so I can listen properly.",
+      "turnin": "'All posts. Hold your ground. A new Foreman is on his way.' Did you hear that? He was not angry. He read it out like the weather.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "walkie_talkie", "count": 2 },
+        { "kind": "HANDIN", "item": "battery_pack" }
+      ],
+      "reward": { "coins": 90, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-MAIN-6-02", "giver": "mara", "act": 6, "level": 17, "name": "Three High Places", "type": "VISIT", "maps": [ "suburbs", "industrial" ], "after": [ "Q-MAIN-6-01" ],
+      "offer": "I want to know where the voice comes from. Take my radio up high, at night, when he talks. The church tower, the school roof, the control room at the factory. Stay until the needle stands still.",
+      "turnin": "I drew three lines on the map. They meet far up north, on a mountain with a mast. Signal Mountain, my father called it. We cannot get there. Not yet.",
+      "objectives": [
+        { "kind": "VISIT", "place": "s_church_tower", "hold": 15, "cond": [ "night" ] },
+        { "kind": "VISIT", "place": "s_school_roof", "hold": 15, "cond": [ "night" ] },
+        { "kind": "VISIT", "place": "i_control_room", "hold": 15, "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-MAIN-6-03", "giver": "mara", "act": 6, "level": 19, "name": "A Road on Paper", "type": "HANDIN", "after": [ "Q-MAIN-6-02" ],
+      "offer": "The road north is closed. Closed roads open one day, and then I want to be ready. Maps, a counter for bad ground, and good rope. You learn that when you are old: pack before you leave.",
+      "turnin": "Past the harbor, past the old border post, then up. It is a long way. I will not walk it myself. But I can put a light in the window.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "map_case", "count": 2 },
+        { "kind": "HANDIN", "item": "geiger_counter" },
+        { "kind": "HANDIN", "item": "rope_coil", "count": 3 }
+      ],
+      "reward": { "coins": 300, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-6-04", "giver": "mara", "act": 6, "level": 22, "name": "The New Man", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-MAIN-6-03" ],
+      "offer": "The voice kept his word. A new man sits in the Foreman's chair, and he brought good people. End it before the furnace gets warm again.",
+      "turnin": "I listened while you were in there. The voice called for him. Three times. Then he said: 'Noted.' Only that. What kind of man says 'noted'?",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_foreman" },
+        { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "industrial" ] }
+      ],
+      "reward": { "coins": 1800, "xp_tier": "Boss", "items": [ { "item": "mre", "count": 4 } ] }
+    },
+    {
+      "id": "Q-MAIN-6-05", "giver": "mara", "act": 6, "level": 25, "name": "Your Truck", "type": "HANDIN", "after": [ "Q-MAIN-6-04" ],
+      "offer": "Come with me, behind the tents. Do not say anything yet. ... We pulled it out of the ditch last week. Your truck. It needs pistons, wires, fuel, and a new heart. The rest we did ourselves. All of us.",
+      "turnin": "(the engine coughs, then runs) Listen to that. You came here with nothing but smoke behind you. When the road north opens, you drive. And you come back, runner. That is the only condition.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "engine_piston", "count": 2 },
+        { "kind": "HANDIN", "item": "wiring_harness", "count": 2 },
+        { "kind": "HANDIN", "item": "fuel_canister", "count": 2 },
+        { "kind": "HANDIN", "item": "power_core" }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "Boss", "xp": 4000, "title": "Driver" }
+    },
+    {
+      "id": "Q-MAIN-6-06", "giver": "mara", "act": 6, "level": 30, "name": "The Long Watch", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-MAIN-6-05" ],
+      "offer": "Until the road opens, we hold what we have. Ten nights, runner. Go out in the dark, and let them hear that somebody is awake here. I will sit at the radio.",
+      "turnin": "Last night he said your name. The voice. Not angry. Careful. He told his people to stay away from our valley. ... Do you understand what that means? He is afraid of us.",
+      "objectives": [
+        { "kind": "RAIDS", "count": 10, "maps": [ "suburbs", "industrial" ], "min_kills": 8, "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 6000, "xp_tier": "Boss", "xp": 8000, "title": "Warden of the Dustline", "items": [ { "item": "dustline_ar", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-SEC-01", "giver": "quartermaster", "chapter": 4, "name": "The Ninth Bed", "type": "VISIT", "level": 4, "secret": true, "maps": [ "suburbs" ], "after": [ "Q-QM-04-04" ],
       "turnin": "(she reads her own notes for a long time) I wrote this the night before we left. I did not remember. Thank you for finding it, witness.",
       "objectives": [
         { "kind": "VISIT", "place": "s_gym", "hold": 30, "cond": [ "night" ] }

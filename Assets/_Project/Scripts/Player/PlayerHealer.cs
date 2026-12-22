@@ -86,7 +86,11 @@ namespace Dustline.Player
 
             healed = health.Heal(HealAmountOf(item));
             bool started = Buffs != null && Buffs.Add(item, Time.time);
-            return healed > 0f || started;
+            if (healed <= 0f && !started)
+                return false;
+            // the quests count what was used
+            Quests.QuestRaidDirector.Current?.NoteUse(item);
+            return true;
         }
 
         // What an item heals with the skill tree (First aid) and the worn gear.

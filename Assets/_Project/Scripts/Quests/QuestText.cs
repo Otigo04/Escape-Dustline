@@ -15,24 +15,37 @@ namespace Dustline.Quests
             string place = PlaceName(pack, o.place);
             string at = place != null ? " at " + place : "";
             string on = Maps(o.maps);
-            string cond = Conditions(o.cond);
+            string cond = Conditions(o.cond, itemName);
+            string also = cond.Length > 0 ? "," + cond : "";
             int n = o.count;
             switch (o.kind)
             {
                 case QuestKinds.Kill: return $"Defeat {Target(o.target, n)}{at}{on}{cond}";
                 case QuestKinds.Boss: return $"Defeat {Boss(o.target)}{cond}";
-                case QuestKinds.Extract: return n == 1 ? $"Extract{on}" : $"Extract {n} times{on}";
-                case QuestKinds.Search: return $"Search {Container(o.container, n)}{at}{on}";
+                case QuestKinds.Extract: return (n == 1 ? $"Extract{on}" : $"Extract {n} times{on}") + cond;
+                case QuestKinds.Search: return $"Search {Container(o.container, n)}{at}{on}{cond}";
                 case QuestKinds.Fetch: return $"Find {item}{FetchAt(pack, o)} and extract{on}";
                 case QuestKinds.HandIn: return $"Hand in {item}";
                 case QuestKinds.Deliver: return $"Bring {item} to the {QuestKinds.GiverName(o.to)}";
-                case QuestKinds.Visit: return o.hold > 0 ? $"Hold {place} for {o.hold:0} s, extract" : $"Reach {place}, extract";
+                case QuestKinds.Visit: return (o.hold > 0 ? $"Hold {place} for {o.hold:0} s" : $"Reach {place}") + cond + ", extract";
                 case QuestKinds.Place: return $"Place {item}{at}";
-                case QuestKinds.Streak: return $"Extract {n} raids in a row{on}" + (o.min_kills > 0 ? $", {o.min_kills}+ kills{at} each" : "");
-                case QuestKinds.Raids: return $"Extract {n} raids{on} with {o.min_kills}+ {Target(o.target, 2)}{at}";
+                case QuestKinds.Streak: return $"Extract {n} raids in a row{on}" + (o.min_kills > 0 ? $", {o.min_kills}+ kills{at} each" : "") + also;
+                case QuestKinds.Raids: return $"Extract {n} raids{on} with {o.min_kills}+ {KillGroup(o.target)}{at}{also}";
                 case QuestKinds.Heal: return $"Heal {n} times in raids";
+                case QuestKinds.Use: return n == 1 ? $"Use {item} in a raid" : $"Use {item} {n} times in raids";
                 case QuestKinds.State: return State(o.item, n);
                 default: return o.kind;
+            }
+        }
+
+        static string KillGroup(string target)
+        {
+            switch (target)
+            {
+                case "raider": return "raiders down each";
+                case "scavenger": return "scavengers down each";
+                case "elite": return "veterans or champions down each";
+                default: return "kills each";
             }
         }
 
@@ -112,11 +125,12 @@ namespace Dustline.Quests
             }
         }
 
-        static string Conditions(List<string> cond)
+        static string Conditions(List<string> cond, Func<string, string> itemName)
         {
             if (cond == null || cond.Count == 0)
                 return "";
             var parts = new List<string>();
+            var worn = new List<string>();
             foreach (string c in cond)
             {
                 if (c == "night") parts.Add("at night");
@@ -124,11 +138,17 @@ namespace Dustline.Quests
                 else if (c == "pistol") parts.Add("with a pistol");
                 else if (c == "rifle") parts.Add("with a rifle");
                 else if (c == "energy") parts.Add("with an energy weapon");
-                else if (c.StartsWith("weapon:", StringComparison.Ordinal)) parts.Add("with the " + Pretty(c.Substring(7)));
+                else if (c.StartsWith("weapon:", StringComparison.Ordinal)) parts.Add("with the " + Name(c.Substring(7), itemName));
+                else if (c.StartsWith(QuestKinds.Buff, StringComparison.Ordinal)) parts.Add("on " + Name(QuestKinds.ConditionItem(c), itemName));
+                else if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal)) worn.Add(Name(QuestKinds.ConditionItem(c), itemName));
                 else if (c.StartsWith("dist:", StringComparison.Ordinal)) parts.Add($"from {c.Substring(5)}+ m");
             }
+            if (worn.Count > 0)
+                parts.Add("wearing " + string.Join(" + ", worn));
             return parts.Count > 0 ? " " + string.Join(", ", parts) : "";
         }
+
+        static string Name(string id, Func<string, string> itemName) => itemName != null ? itemName(id) : Pretty(id);
 
         static string Pretty(string id)
         {

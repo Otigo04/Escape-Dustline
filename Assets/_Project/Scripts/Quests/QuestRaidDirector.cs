@@ -255,7 +255,7 @@ namespace Dustline.Quests
                     Vector3 p = container.transform.position;
                     report.Opened.Add(new OpenRecord
                     {
-                        Kind = container.Definition != null ? container.Definition.Id : "", Body = container.IsCorpse, X = p.x, Z = p.z, Time = Now
+                        Kind = container.Definition != null ? container.Definition.Id : "", Body = container.IsCorpse, Worn = WornNow(), X = p.x, Z = p.z, Time = Now
                     });
                 }
 
@@ -302,6 +302,8 @@ namespace Dustline.Quests
                 zone.Marker?.ShowArea(center, Mathf.Min(radius, 6f));
 
                 bool inside = zone.Place.Contains(player.x, player.z) && zone.Place.OnFloor(Storeys.Feet(manager.Player.transform));
+                if (inside && zone.Data.cond.Count > 0 && !DressedFor(zone.Data))
+                    inside = false;
                 ItemDefinition item = null;
                 if (zone.Data.kind == QuestKinds.Place)
                 {
@@ -327,7 +329,7 @@ namespace Dustline.Quests
                 }
                 else
                 {
-                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Time = Now });
+                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), Time = Now });
                     if (!zone.Quest.secret)
                         Tell($"{zone.Quest.name}: {zone.Place.name} done, now extract");
                 }
@@ -379,6 +381,59 @@ namespace Dustline.Quests
 
         void OnHealed(float amount) => report.Heals++;
 
+        // A supply took effect, from the quick button or the backpack (PlayerHealer.Consume tells).
+        public void NoteUse(ItemDefinition item)
+        {
+            if (ended || item == null)
+                return;
+            report.Used[item.Id] = report.UsedOf(item.Id) + 1;
+            if (book == null)
+                return;
+            foreach (QuestDef q in book.TrackedOrRunning())
+            {
+                List<QuestObjective> list = book.Objectives(q);
+                for (int i = 0; i < list.Count; i++)
+                    if (list[i].kind == QuestKinds.Use && list[i].item == item.Id && book.Progress(q, i) + report.UsedOf(item.Id) <= list[i].count)
+                        Tell($"{q.name}: {item.DisplayName} {book.Progress(q, i) + report.UsedOf(item.Id)}/{list[i].count}");
+            }
+        }
+
+        // The item ids of the gear on the player right now.
+        string[] WornNow()
+        {
+            var ids = new List<string>();
+            if (manager != null && manager.Gear != null)
+                foreach (KeyValuePair<EquipSlot, ItemDefinition> pair in manager.Gear.All)
+                    if (pair.Value != null)
+                        ids.Add(pair.Value.Id);
+            return ids.ToArray();
+        }
+
+        string[] BuffsNow()
+        {
+            var ids = new List<string>();
+            if (manager != null && manager.Buffs != null)
+                foreach (ActiveBuffs.Buff buff in manager.Buffs.Active)
+                    if (buff.Item != null && buff.Until > Time.time)
+                        ids.Add(buff.Item.Id);
+            return ids.ToArray();
+        }
+
+        // a zone that asks for gear waits until the player wears it
+        bool DressedFor(QuestObjective o)
+        {
+            foreach (string c in o.cond)
+                if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal))
+                {
+                    bool on = false;
+                    foreach (KeyValuePair<EquipSlot, ItemDefinition> pair in manager.Gear.All)
+                        on |= pair.Value != null && pair.Value.Id == QuestKinds.ConditionItem(c);
+                    if (!on)
+                        return false;
+                }
+            return true;
+        }
+
         void OnEnemyDefeated(RangedEnemy enemy)
         {
             if (ended || enemy == null)
@@ -399,6 +454,8 @@ namespace Dustline.Quests
                 WeaponClass = weapon == null ? null : weapon.WeaponClass == WeaponClass.Rifle ? "rifle" : weapon.WeaponClass == WeaponClass.Pistol ? "pistol" : "melee",
                 Energy = weapon != null && weapon.AmmoType == AmmoType.Energy,
                 Distance = Vector2.Distance(new Vector2(at.x, at.z), new Vector2(player.x, player.z)),
+                Worn = WornNow(),
+                Buffs = BuffsNow(),
                 X = at.x,
                 Z = at.z,
                 Time = Now
@@ -434,6 +491,7 @@ namespace Dustline.Quests
             RaidReport live = report.Copy();
             live.Extracted = true;
             live.Seconds = Now;
+            live.Worn = WornNow();
             if (manager != null && manager.PlayerInventory != null)
                 foreach (GridInventory.Entry e in manager.PlayerInventory.Inventory.Entries)
                     if (e.Item != null && e.Item.Category == ItemCategory.Quest)
@@ -450,6 +508,7 @@ namespace Dustline.Quests
             ended = true;
             report.Extracted = result.Outcome == RaidState.Extracted;
             report.Seconds = Now;
+            report.Worn = WornNow();
             GameState state = GameSession.Current;
 
             var lines = new List<string>();

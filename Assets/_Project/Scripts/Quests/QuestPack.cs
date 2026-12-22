@@ -261,15 +261,21 @@ namespace Dustline.Quests
                 if (checks.MapExists != null && !checks.MapExists(map))
                     errors.Add($"{where}: unknown map '{map}'");
             foreach (string c in o.cond)
-                if (Array.IndexOf(QuestKinds.Conditions, c) < 0 && !c.StartsWith("weapon:", StringComparison.Ordinal) &&
+                if (Array.IndexOf(QuestKinds.Conditions, c) < 0 && QuestKinds.ConditionItem(c) == null &&
                     !(c.StartsWith("dist:", StringComparison.Ordinal) && float.TryParse(c.Substring(5), System.Globalization.NumberStyles.Float,
                         System.Globalization.CultureInfo.InvariantCulture, out _)))
                     errors.Add($"{where}: unknown condition '{c}'");
             foreach (string c in o.cond)
-                if (c.StartsWith("weapon:", StringComparison.Ordinal) && checks.ItemExists != null && !checks.ItemExists(c.Substring(7)))
-                    errors.Add($"{where}: unknown weapon '{c.Substring(7)}'");
+            {
+                string named = QuestKinds.ConditionItem(c);
+                if (named != null && checks.ItemExists != null && !checks.ItemExists(named))
+                    errors.Add($"{where}: unknown item in condition '{c}'");
+                if (!QuestKinds.Heeds(o.kind, c))
+                    errors.Add($"{where}: condition '{c}' is never looked at");
+            }
 
-            bool needsItem = o.kind == QuestKinds.Fetch || o.kind == QuestKinds.HandIn || o.kind == QuestKinds.Deliver || o.kind == QuestKinds.Place;
+            bool needsItem = o.kind == QuestKinds.Fetch || o.kind == QuestKinds.HandIn || o.kind == QuestKinds.Deliver || o.kind == QuestKinds.Place ||
+                             o.kind == QuestKinds.Use;
             if (needsItem && string.IsNullOrEmpty(o.item))
                 errors.Add($"{where}: item missing");
             else if (needsItem && checks.ItemExists != null && !checks.ItemExists(o.item))

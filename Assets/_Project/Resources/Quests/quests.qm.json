@@ -62,7 +62,7 @@
       "reward": { "coins": 150, "xp_tier": "M", "items": [ { "item": "suburbs_pharmacy_key", "count": 1 } ] }
     },
     {
-      "id": "Q-QM-02-03", "giver": "quartermaster", "chapter": 2, "name": "The Pharmacy", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-QM-02-02" ],
+      "id": "Q-QM-02-03", "giver": "quartermaster", "chapter": 2, "name": "The Pharmacy", "type": "MULTI", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-QM-02-02" ],
       "offer": "The suburbs had a pharmacy and a field hospital at the school. Search the medical boxes there and come back in one piece.",
       "turnin": "Expired, half of it. The other half saves lives. That is a good haul by today's standards.",
       "objectives": [
@@ -72,7 +72,7 @@
       "reward": { "coins": 180, "xp_tier": "L" }
     },
     {
-      "id": "Q-QM-02-04", "giver": "quartermaster", "chapter": 2, "name": "Cold Chain", "type": "FETCH", "maps": [ "suburbs" ],
+      "id": "Q-QM-02-04", "giver": "quartermaster", "chapter": 2, "name": "Cold Chain", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
       "offer": "There is a cooler box in the cold room of the supermarket. Samples on ice. Once you pick it up, you have four minutes before it is worthless. Run.",
       "turnin": "Still cold. You ran. I can work with this.",
       "objectives": [
@@ -81,7 +81,7 @@
       "reward": { "coins": 220, "xp_tier": "L" }
     },
     {
-      "id": "Q-QM-02-05", "giver": "quartermaster", "chapter": 2, "name": "Chalk Marks", "type": "VISIT", "maps": [ "suburbs" ],
+      "id": "Q-QM-02-05", "giver": "quartermaster", "chapter": 2, "name": "Chalk Marks", "type": "VISIT", "level": 4, "maps": [ "suburbs" ],
       "offer": "Runners talk about chalk marks: a circle with a cross in it. That is how we marked the crates in the gym. Someone is using my sign. Find it.",
       "turnin": "Three marks, all pointing north. To the villas. That cannot be chance.",
       "objectives": [
@@ -99,21 +99,21 @@
       "objectives": [
         { "kind": "HANDIN", "item": "battery_pack", "count": 3 },
         { "kind": "HANDIN", "item": "circuit_board", "count": 2 },
-        { "kind": "HANDIN", "item": "car_battery", "count": 1 }
+        { "kind": "HANDIN", "item": "wiring_harness", "count": 1 }
       ],
       "reward": { "coins": 260, "xp_tier": "L" }
     },
     {
-      "id": "Q-QM-03-02", "giver": "quartermaster", "chapter": 3, "name": "Steady Hand", "type": "KILL", "maps": [ "suburbs" ],
+      "id": "Q-QM-03-02", "giver": "quartermaster", "chapter": 3, "name": "Steady Hand", "type": "KILL", "level": 4, "maps": [ "suburbs" ],
       "offer": "Night work in the suburbs, with a pistol. Short, quiet, no spray. A steady hand keeps you alive longer than a big gun.",
-      "turnin": "Steady. Good. You would have made a decent surgeon.",
+      "turnin": "Steady. Good. You would have made a decent surgeon. Try these, they help the eyes.",
       "objectives": [
         { "kind": "KILL", "count": 8, "maps": [ "suburbs" ], "cond": [ "night", "pistol" ] }
       ],
-      "reward": { "coins": 280, "xp_tier": "L" }
+      "reward": { "coins": 280, "xp_tier": "L", "items": [ { "item": "focus_stim", "count": 2 } ] }
     },
     {
-      "id": "Q-QM-03-03", "giver": "quartermaster", "chapter": 3, "name": "The Medical Case", "type": "FETCH", "maps": [ "suburbs" ],
+      "id": "Q-QM-03-03", "giver": "quartermaster", "chapter": 3, "name": "The Medical Case", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
       "offer": "In the Captain's villa there is a case with a red cross. My reserve, from the first days. Bring it back.",
       "turnin": "The sign. It is my handwriting. I labelled these crates myself. Sit down, please.",
       "objectives": [
@@ -145,7 +145,7 @@
     },
 
     {
-      "id": "Q-QM-04-01", "giver": "quartermaster", "chapter": 4, "name": "Night Shift", "type": "BOSS", "maps": [ "suburbs" ],
+      "id": "Q-QM-04-01", "giver": "quartermaster", "chapter": 4, "name": "Night Shift", "type": "BOSS", "level": 4, "maps": [ "suburbs" ],
       "offer": "He took my medicine in the dark. Take him down in the dark. Then I will sleep.",
       "turnin": "It is over. For him. For me it is a night shift that finally ends.",
       "objectives": [
@@ -155,24 +155,24 @@
     },
     {
       "id": "Q-QM-04-02", "giver": "quartermaster", "chapter": 4, "name": "Bulk Order", "type": "HANDIN",
-      "offer": "With the Captain gone the suburbs need a real infirmary. I need the heavy things: a defibrillator, kits, fluids.",
+      "offer": "With the Captain gone the suburbs need a real infirmary. I need the heavy things: a defibrillator, kits, fluids, and stethoscopes for the helpers.",
       "turnin": "A real infirmary. I did not think I would say that again in my life.",
       "objectives": [
         { "kind": "HANDIN", "item": "defibrillator", "count": 1 },
         { "kind": "HANDIN", "item": "surgical_kit", "count": 2 },
         { "kind": "HANDIN", "item": "saline", "count": 3 },
-        { "kind": "HANDIN", "item": "syringe", "count": 2 }
+        { "kind": "HANDIN", "item": "stethoscope", "count": 2 }
       ],
       "reward": { "coins": 600, "xp_tier": "XL" }
     },
     {
-      "id": "Q-QM-04-03", "giver": "quartermaster", "chapter": 4, "name": "House Rules", "type": "STREAK", "maps": [ "suburbs" ],
+      "id": "Q-QM-04-03", "giver": "quartermaster", "chapter": 4, "name": "House Rules", "type": "STREAK", "level": 4, "maps": [ "suburbs" ],
       "offer": "Three raids in a row out there, and you come back every time. No heroics. That is the house rule.",
-      "turnin": "Three for three. That is what I call a healthy runner.",
+      "turnin": "Three for three. That is what I call a healthy runner. Eat, you are thin.",
       "objectives": [
         { "kind": "STREAK", "count": 3, "maps": [ "suburbs", "industrial" ] }
       ],
-      "reward": { "coins": 400, "xp_tier": "XL" }
+      "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "mre", "count": 4 } ] }
     },
     {
       "id": "Q-QM-04-04", "giver": "quartermaster", "chapter": 4, "name": "Nine Beds", "type": "HANDIN", "final": true,
@@ -193,6 +193,112 @@
         { "kind": "HANDIN", "item": "surgical_kit", "count": 1 }
       ],
       "reward": { "coins": 250, "crystals": 10, "xp_tier": "Boss", "title": "Medic", "cosmetic": "Medic Armband" }
+    },
+
+    {
+      "id": "Q-QM-05-01", "giver": "quartermaster", "chapter": 5, "rank": 3, "level": 7, "name": "First Fever", "type": "HANDIN",
+      "offer": "Four people in the camp run a fever. Four since Monday. I need pill bottles, something that keeps tea hot, a clock to count a pulse, and a stethoscope. Mine is still in the gym.",
+      "turnin": "(listens to her own heart first) It works. So do I. Now I can hear who is really sick, and who just wants a day off.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "pill_bottle", "count": 2 },
+        { "kind": "HANDIN", "item": "thermos" },
+        { "kind": "HANDIN", "item": "alarm_clock" },
+        { "kind": "HANDIN", "item": "stethoscope" }
+      ],
+      "reward": { "coins": 130, "xp_tier": "M", "items": [ { "item": "healing_salve", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-05-02", "giver": "quartermaster", "chapter": 5, "rank": 3, "level": 8, "name": "Eat Something", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-QM-05-01" ],
+      "offer": "Do you know who gets sick first? The ones who forget to eat. You forget to eat. I see it. When it hurts out there, sit down and have beans. That is an order from your nurse.",
+      "turnin": "You have color in your face. Beans, runner. No medicine I own is as old or as good.",
+      "objectives": [
+        { "kind": "USE", "item": "canned_beans", "count": 2 },
+        { "kind": "USE", "item": "jerky", "count": 2 },
+        { "kind": "EXTRACT", "count": 2, "maps": [ "suburbs" ] }
+      ],
+      "reward": { "coins": 200, "xp_tier": "L", "items": [ { "item": "mre", "count": 3 }, { "item": "rush_soda", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-05-03", "giver": "quartermaster", "chapter": 5, "rank": 3, "level": 9, "name": "Bad Water", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-QM-05-02" ],
+      "offer": "All the sick ones drink from the same pipe. It comes from the Drain Outlet in the suburbs. Stand there, look at the water, smell it. And open the medical boxes on the way. I am running low.",
+      "turnin": "Yellow, you say. And it smells of metal. That is no germ, runner. That is somebody's waste. It comes from upstream. From the factories.",
+      "objectives": [
+        { "kind": "VISIT", "place": "s_drain", "hold": 20 },
+        { "kind": "SEARCH", "count": 3, "maps": [ "suburbs" ], "container": "MedicalBox" }
+      ],
+      "reward": { "coins": 230, "xp_tier": "L", "items": [ { "item": "antibiotics", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-05-04", "giver": "quartermaster", "chapter": 5, "rank": 3, "level": 13, "name": "Yellow Barrels", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-QM-05-03" ],
+      "offer": "The barrels in the Industrial Zone. I want to know what is in them. Wear a gas mask when you open them. I mean it. I will ask, and I can tell when people lie to me.",
+      "turnin": "Solvent. They poured it into the river for years, and we drank it. ... You wore the mask? Good. Take this vest. It has pockets for people who come back.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 3, "maps": [ "industrial" ], "container": "HazmatDrum", "cond": [ "wear:gas_mask" ] }
+      ],
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "medic_vest", "count": 1 } ] }
+    },
+    {
+      "id": "Q-QM-05-05", "giver": "quartermaster", "chapter": 5, "rank": 3, "level": 15, "name": "The Cure", "type": "HANDIN", "after": [ "Q-QM-05-04" ],
+      "offer": "I know what it is now, so I know what helps. I need a microscope to get the dose right. Too little does nothing. Too much, and I have a tenth bed.",
+      "turnin": "Eleven sick, eleven healthy. I counted twice. I am so used to counting the others.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "microscope" },
+        { "kind": "HANDIN", "item": "pill_bottle", "count": 3 },
+        { "kind": "HANDIN", "item": "stethoscope" }
+      ],
+      "reward": { "coins": 320, "xp_tier": "XL", "title": "Fever Breaker", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+    },
+
+    {
+      "id": "Q-QM-06-01", "giver": "quartermaster", "chapter": 6, "rank": 4, "level": 16, "name": "Side Effects", "type": "KILL", "maps": [ "suburbs" ],
+      "offer": "Runners swallow combat stims like candy. Nobody ever wrote down what they do. So we write it down. Take one, fight, and remember how your hands felt.",
+      "turnin": "Fast, warm, and angry for an hour. That is what they all say. I write down: 'works'. And below that: 'not every day'.",
+      "objectives": [
+        { "kind": "USE", "item": "combat_stim", "count": 2 },
+        { "kind": "KILL", "count": 6, "maps": [ "suburbs", "industrial" ], "cond": [ "buff:combat_stim" ] }
+      ],
+      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "combat_stim", "count": 3 } ] }
+    },
+    {
+      "id": "Q-QM-06-02", "giver": "quartermaster", "chapter": 6, "rank": 4, "level": 18, "name": "Soft Steps", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-QM-06-01" ],
+      "offer": "Now the shadow stim. They say you hear your own blood on it. Go at night, in soft shoes. I want to know if they really do not see you coming.",
+      "turnin": "They did not turn around. Not one of them. That scares me a little, runner. Promise me you stay on our side.",
+      "objectives": [
+        { "kind": "USE", "item": "shadow_stim", "count": 2 },
+        { "kind": "KILL", "count": 10, "maps": [ "industrial" ], "cond": [ "night", "wear:silent_soles" ] }
+      ],
+      "reward": { "coins": 900, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-06-03", "giver": "quartermaster", "chapter": 6, "rank": 4, "level": 20, "name": "White Vest", "type": "STREAK", "maps": [ "suburbs" ], "after": [ "Q-QM-06-02" ],
+      "offer": "In the first days, nobody shot at a red cross. Wear the medic vest. Three raids in a row, and come home in it each time. I want people to see it again.",
+      "turnin": "The people at the fire asked who the medic was. I said: ours. Do you know how long I have not said that word?",
+      "objectives": [
+        { "kind": "STREAK", "count": 3, "maps": [ "suburbs", "industrial" ], "min_kills": 3, "cond": [ "wear:medic_vest" ] }
+      ],
+      "reward": { "coins": 1100, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 1 }, { "item": "trauma_kit", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-06-04", "giver": "quartermaster", "chapter": 6, "rank": 4, "level": 23, "name": "A Real Ward", "type": "HANDIN", "after": [ "Q-QM-06-03" ],
+      "offer": "Nine beds are a start. A ward needs machines. A defibrillator, a microscope, something that tests the air. And stethoscopes. I am teaching two of the young ones.",
+      "turnin": "One of my students found a heartbeat today, all alone. She cried. I did too, but do not write that down.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "defibrillator" },
+        { "kind": "HANDIN", "item": "microscope" },
+        { "kind": "HANDIN", "item": "gas_analyzer" },
+        { "kind": "HANDIN", "item": "stethoscope", "count": 2 }
+      ],
+      "reward": { "coins": 750, "xp_tier": "Boss", "items": [ { "item": "iron_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-06-05", "giver": "quartermaster", "chapter": 6, "rank": 4, "level": 28, "name": "Nobody Left Behind", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-QM-06-04" ],
+      "offer": "Nine I had to leave behind. I want nine the other way around. Nine raids, and you bring yourself home every time. Use the good kits. That is what they are for.",
+      "turnin": "Nine. (she closes the old logbook and puts it on the shelf) I will not open it tonight. First night since the gym. Sleep well, medic.",
+      "objectives": [
+        { "kind": "RAIDS", "count": 9, "maps": [ "suburbs", "industrial" ], "min_kills": 6 },
+        { "kind": "USE", "item": "trauma_kit", "count": 5 }
+      ],
+      "reward": { "coins": 4000, "xp_tier": "Boss", "xp": 4000, "title": "Chief Medic", "items": [ { "item": "iron_stim", "count": 3 }, { "item": "shadow_stim", "count": 3 } ] }
     }
   ]
 }
