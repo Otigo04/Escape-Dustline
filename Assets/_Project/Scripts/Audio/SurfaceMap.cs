@@ -15,7 +15,8 @@ namespace Dustline.Audio
         Concrete,
         Wood,
         Metal,
-        Sand
+        Sand,
+        Snow
     }
 
     // What the ground under a point is made of, for footsteps, bullet impacts and shell casings.
@@ -205,13 +206,15 @@ namespace Dustline.Audio
 
             buildings.Clear();
             buildings.AddRange(Object.FindObjectsByType<BuildingCutaway>(FindObjectsSortMode.None));
-            fallback = scene.name.Contains("Base") ? Surface.Dirt : Storeys.Active ? Surface.Concrete : Surface.Grass;
-            BuildGrid();
+            bool snow = scene.name.Contains("Forest");
+            fallback = scene.name.Contains("Base") ? Surface.Dirt : snow ? Surface.Snow : scene.name.Contains("Quarry") ? Surface.Gravel
+                : Storeys.Active ? Surface.Concrete : Surface.Grass;
+            BuildGrid(snow);
         }
 
         // Rasterises the flat "Ground ..." meshes into a grid. Later (higher priority) layers overwrite: garden < field <
         // path < curb < road, the order the builders stack them in.
-        static void BuildGrid()
+        static void BuildGrid(bool snow)
         {
             grid = null;
             var sources = new List<(MeshFilter filter, Surface surface, int priority)>();
@@ -227,6 +230,9 @@ namespace Dustline.Audio
                 Surface s = r.sharedMaterial != null ? Classify(r.sharedMaterial.name) : Surface.Unknown;
                 if (s == Surface.Unknown)
                     s = Classify(r.name.Substring(6));
+                // in Blackpine every way is trodden snow, only the lake is hard
+                if (snow)
+                    s = r.name.Contains("Ice") || r.name.Contains("Frost") ? Surface.Concrete : Surface.Snow;
                 if (s == Surface.Unknown)
                     continue;
                 int priority = r.name == "Ground" ? 0 : r.name.Contains("Road") ? 4 : r.name.Contains("Curb") || r.name.Contains("Verge") ? 3 : r.name.Contains("Path") ? 2 : 1;

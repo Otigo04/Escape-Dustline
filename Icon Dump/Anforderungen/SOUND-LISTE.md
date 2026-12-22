@@ -89,6 +89,8 @@ Die alten, selbst erzeugten Sounds sind gelöscht. Das Spiel ist jetzt **stumm**
 | `step_metal_run` | 6 | P2 | Ein einzelner Schritt, rennen, Metall, Gitterrost |
 | `step_sand_walk` | 6 | P2 | Ein einzelner Schritt, gehen, Sand |
 | `step_sand_run` | 6 | P2 | Ein einzelner Schritt, rennen, Sand |
+| `step_snow_walk` | 6 | P2 | Ein einzelner Schritt, gehen, Schnee (Blackpine Forest) |
+| `step_snow_run` | 6 | P2 | Ein einzelner Schritt, rennen, Schnee |
 
 ## Körper, Loot, Umgebung (`Assets/_Project/Audio/Sfx/Foley/`)
 
