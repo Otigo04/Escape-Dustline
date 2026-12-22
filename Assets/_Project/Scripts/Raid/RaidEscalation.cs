@@ -143,6 +143,42 @@ namespace Dustline.Raid
 
         static void Say(string text) => Banner?.Invoke(text);
 
+        // ----- cheats -----
+
+        // Moves the clock on to the warning before the storm. False if the raid is past it.
+        public bool SkipToWarning() => SkipToTime(clock.Duration - clock.Settings.WarnBefore);
+
+        // Moves the clock on to the start of a phase. False if the raid is past it.
+        public bool SkipTo(RaidPhase phase) => SkipToTime(
+            phase == RaidPhase.Overtime ? clock.OvertimeTime : phase == RaidPhase.LastCall ? clock.Duration : phase == RaidPhase.Reinforcements ? clock.ReinforceTime : 0f);
+
+        bool SkipToTime(float seconds)
+        {
+            RaidManager manager = RaidManager.Instance;
+            if (clock.Elapsed >= seconds || manager == null || manager.State != RaidState.Running)
+                return false;
+            // of the waves that would have come in between only the last one comes
+            RaidClockEvent? wave = null;
+            foreach (RaidClockEvent e in clock.Advance(seconds - clock.Elapsed))
+                if (e.Kind == RaidClockEventKind.Wave)
+                    wave = e;
+                else if (e.Kind == RaidClockEventKind.Warning || e.Phase == clock.Phase)
+                    Handle(e, manager);
+            if (wave.HasValue)
+                Handle(wave.Value, manager);
+            return true;
+        }
+
+        // One squad of reinforcements now. Returns how many came.
+        public int CallWave()
+        {
+            RaidManager manager = RaidManager.Instance;
+            if (manager == null || manager.State != RaidState.Running)
+                return 0;
+            int count = clock.Allowed(clock.Settings.WaveSize, reinforcements.Count);
+            return count > 0 ? SpawnWave(manager, count, clock.Phase == RaidPhase.Overtime) : 0;
+        }
+
         // The same banner for the events of a map.
         public static void Announce(string text) => Say(text);
 

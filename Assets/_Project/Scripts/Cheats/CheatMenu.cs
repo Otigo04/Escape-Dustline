@@ -18,7 +18,7 @@ namespace Dustline.Cheats
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class CheatMenu : MonoBehaviour
     {
-        static readonly string[] Tabs = { "Player", "Items", "Enemies", "World", "Arena", "Record", "Audio" };
+        static readonly string[] Tabs = { "Player", "Items", "Enemies", "World", "Events", "Arena", "Record", "Audio" };
         static readonly int[] Amounts = { 1, 10, 50, 100, 500, 999 };
 
         UIDocument document;
@@ -287,6 +287,7 @@ namespace Dustline.Cheats
                 case "Items": ItemsTab(); break;
                 case "Enemies": EnemiesTab(); break;
                 case "World": WorldTab(); break;
+                case "Events": EventsTab(); break;
                 case "Arena": ArenaTab(); break;
                 case "Record": RecordTab(); break;
                 case "Audio": CheatAudioTab.Build(body, Say, () => ShowTab("Audio")); break;
@@ -529,6 +530,40 @@ namespace Dustline.Cheats
             raid.Add(Btn("To nearest exit", () => Say(CheatActions.TeleportToExit())));
             raid.Add(Btn("To start point", () => Say(CheatActions.TeleportToSpawn())));
             body.Add(raid);
+        }
+
+        // Everything CheatEvents knows: the map you are on first, the others below.
+        void EventsTab()
+        {
+            string here = CheatEvents.CurrentMap;
+            EventSection("Every map (raid clock)", null);
+            var maps = new List<string>();
+            foreach (CheatEvents.Entry entry in CheatEvents.All)
+                if (entry.Map != null && !maps.Contains(entry.Map))
+                    maps.Insert(entry.Map == here ? 0 : maps.Count, entry.Map);
+            foreach (string map in maps)
+                EventSection(RaidMaps.Get(map).Name + (map == here ? " (you are here)" : ""), map);
+            body.Add(Hint("Events work only in a raid on their map. Skipping the clock also starts planned events that are due."));
+        }
+
+        void EventSection(string title, string map)
+        {
+            Section(title);
+            foreach (CheatEvents.Entry entry in CheatEvents.All)
+            {
+                if (entry.Map != map)
+                    continue;
+                CheatEvents.Entry e = entry;
+                var row = Row();
+                Button start = Btn(e.Name, null);
+                start.clicked += () => { Say(e.Start()); start.EnableInClassList("cheat-on", e.Running()); };
+                start.EnableInClassList("cheat-on", e.Running());
+                row.Add(start);
+                if (e.Place != null)
+                    row.Add(Btn("Go there", () => Say(CheatEvents.GoTo(e)), "cheat-small"));
+                row.Add(Hint(e.Hint));
+                body.Add(row);
+            }
         }
 
         void SetTimeScale(float value)

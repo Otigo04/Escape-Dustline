@@ -37,6 +37,7 @@ Die alten Inspector-Knöpfe gibt es weiter: im Play Mode in der Hierarchy „Che
 | World | Flashlight | Taschenlampe an/aus |
 | World | Speed (Zeitlupe) | Spieltempo x0,1 bis x1 (Zeitlupe für Clips) |
 | World | Extract now, To nearest exit, To start point | sofort extrahieren, zum nächsten Ausgang oder zum Startpunkt teleportieren |
+| Events | ein Knopf pro Event, Go there | startet jedes Raid-Event sofort oder teleportiert daneben. Liste mit allen Events: [events.md](events.md) |
 | Arena | siehe unten | Kampf-Sandbox |
 | Record | Clean recording, Show sticks, Hide enemy bars, Hide DEV button | Aufnahme-Modus, siehe unten |
 | Record | God + ammo + grenades / All cheats off | Schnell-Setup für einen Kampfclip / alles zurück |

@@ -49,6 +49,25 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Events_KnowEveryEventOfEveryMap_AndAreHarmlessOutsideARaid()
+        {
+            int industrial = Enum.GetValues(typeof(Dustline.Raid.IndustrialEvent)).Length, harvest = Enum.GetValues(typeof(Dustline.Raid.HarvestEvent)).Length;
+            var names = new System.Collections.Generic.HashSet<string>();
+            int onIndustrial = 0, onHarvest = 0;
+            foreach (CheatEvents.Entry entry in CheatEvents.All)
+            {
+                Assert.IsTrue(names.Add(entry.Name), entry.Name);
+                Assert.IsNotEmpty(entry.Hint, entry.Name);
+                Assert.IsNotEmpty(entry.Start(), entry.Name);
+                Assert.IsFalse(entry.Running(), entry.Name);
+                onIndustrial += entry.Map == Dustline.Raid.IndustrialDirector.MapId ? 1 : 0;
+                onHarvest += entry.Map == Dustline.Raid.HarvestLayout.MapId ? 1 : 0;
+            }
+            Assert.AreEqual(industrial, onIndustrial);
+            Assert.AreEqual(harvest, onHarvest);
+        }
+
+        [Test]
         public void Clamp_KeepsAmountBetweenOneAndMax_AndLimitsEquipment()
         {
             Assert.AreEqual(1, CheatGive.Clamp(scrap, 0));

@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using Dustline.Raid;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Dustline.Cheats
+{
+    // Every event a raid can have, for the "Events" tab: start it now, planned or not, and go where it happens.
+    // The list for people is docs/events.md.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public static class CheatEvents
+    {
+        public sealed class Entry
+        {
+            // map id (RaidMaps), null = every map with a raid clock
+            public string Map;
+            public string Name;
+            public string Hint;
+            public Func<string> Start;
+            public Func<bool> Running = () => false;
+            // null: it has no place
+            public Func<Vector3> Place;
+        }
+
+        public static readonly IReadOnlyList<Entry> All = Build();
+
+        // The id of the raid map that is loaded, null outside.
+        public static string CurrentMap => RaidMaps.ForScene(SceneManager.GetActiveScene().name)?.Id;
+
+        static List<Entry> Build()
+        {
+            var list = new List<Entry>
+            {
+                Clock("Storm warning", "Banner, 2 min to the storm", RaidPhase.Calm),
+                Clock("Reinforcements", "Skips the clock to the first wave", RaidPhase.Reinforcements),
+                new Entry { Name = "One more wave", Hint = "A squad from the map edge, the clock stays", Start = Wave },
+                Clock("Last call", "Every exit opens, 60 s left", RaidPhase.LastCall),
+                Clock("Overtime", "Waves that hunt you", RaidPhase.Overtime)
+            };
+            foreach (IndustrialEvent kind in Enum.GetValues(typeof(IndustrialEvent)))
+                list.Add(Industrial(kind));
+            foreach (HarvestEvent kind in Enum.GetValues(typeof(HarvestEvent)))
+                list.Add(Harvest(kind));
+            return list;
+        }
+
+        // Calm stands for the warning, the only thing the clock says before its first phase.
+        static Entry Clock(string name, string hint, RaidPhase phase) => new Entry
+        {
+            Name = name, Hint = hint,
+            Start = () =>
+            {
+                if (!CheatActions.InRaid || RaidEscalation.Current == null)
+                    return "Only in a raid with a clock.";
+                bool done = phase == RaidPhase.Calm ? RaidEscalation.Current.SkipToWarning() : RaidEscalation.Current.SkipTo(phase);
+                return done ? $"{name}: now." : $"{name}: the raid is past that.";
+            }
+        };
+
+        static string Wave()
+        {
+            if (!CheatActions.InRaid || RaidEscalation.Current == null)
+                return "Only in a raid with a clock.";
+            int came = RaidEscalation.Current.CallWave();
+            return came > 0 ? $"{came} on the way." : "No free spot out of sight. Move and try again.";
+        }
+
+        static Entry Industrial(IndustrialEvent kind) => new Entry
+        {
+            Map = IndustrialDirector.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => IndustrialDirector.Current != null && IndustrialDirector.Current.IsRunning(kind),
+            Place = kind == IndustrialEvent.Blackout ? null : () => IndustrialDirector.PlaceOf(kind),
+            Start = () =>
+            {
+                IndustrialDirector director = IndustrialDirector.Current;
+                return Force(IndustrialDirector.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
+        static Entry Harvest(HarvestEvent kind) => new Entry
+        {
+            Map = HarvestLayout.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => HarvestDirector.Current != null && HarvestDirector.Current.IsRunning(kind),
+            Place = kind == HarvestEvent.DustStorm ? null : () => HarvestDirector.Current != null ? HarvestDirector.Current.PlaceOf(kind) : Vector3.zero,
+            Start = () =>
+            {
+                HarvestDirector director = HarvestDirector.Current;
+                return Force(HarvestLayout.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
+        static string Force(string map, string name, bool here, Func<bool> running, Action start)
+        {
+            if (!here || !CheatActions.InRaid)
+                return $"Only in a raid on {RaidMaps.Get(map).Name} (not in the arena).";
+            if (running())
+                return $"{name} is running already.";
+            start();
+            return running() ? $"{name} started." : $"{name} cannot start right now (its place is busy or used up).";
+        }
+
+        public static string GoTo(Entry entry)
+        {
+            if (entry.Place == null || !CheatActions.InRaid || entry.Map != CurrentMap)
+                return "Only in a raid on its map.";
+            // also when it is over: the crate it brought is still there
+            Vector3 place = entry.Place();
+            if (place == Vector3.zero)
+                return "Start it first.";
+            // beside it, not in the middle: some of them kill
+            CheatActions.Teleport(place + new Vector3(-7f, 0f, -7f));
+            return $"At: {entry.Name}.";
+        }
+
+        static string NameOf(IndustrialEvent kind)
+        {
+            switch (kind)
+            {
+                case IndustrialEvent.NightFreight: return "Freight train";
+                case IndustrialEvent.ShiftSiren: return "Shift change";
+                case IndustrialEvent.Blackout: return "Blackout";
+                case IndustrialEvent.ToxicLeak: return "Gas leak";
+                case IndustrialEvent.MagnetDrop: return "Crane drop";
+                default: return "Furnace tapping";
+            }
+        }
+
+        static string HintOf(IndustrialEvent kind)
+        {
+            switch (kind)
+            {
+                case IndustrialEvent.NightFreight: return "Train with 2 crates and guards";
+                case IndustrialEvent.ShiftSiren: return "2 squads move, weapon case left open";
+                case IndustrialEvent.Blackout: return "60 s dark, the vault opens";
+                case IndustrialEvent.ToxicLeak: return "Gas spreads, better loot near by";
+                case IndustrialEvent.MagnetDrop: return "Crane drops a crate";
+                default: return "Slag channel hot, 3 times";
+            }
+        }
+
+        static string NameOf(HarvestEvent kind)
+        {
+            switch (kind)
+            {
+                case HarvestEvent.DustStorm: return "Dust storm";
+                case HarvestEvent.CombineRun: return "Runaway combine";
+                case HarvestEvent.FieldFire: return "Field fire";
+                case HarvestEvent.SupplyDrop: return "Supply drop";
+                default: return "Irrigation";
+            }
+        }
+
+        static string HintOf(HarvestEvent kind)
+        {
+            switch (kind)
+            {
+                case HarvestEvent.DustStorm: return "Nobody sees far";
+                case HarvestEvent.CombineRun: return "Mows a lane, deadly, loses 2 crates";
+                case HarvestEvent.FieldFire: return "A field burns with the wind";
+                case HarvestEvent.SupplyDrop: return "Plane drops a weapon case";
+                default: return "Mud slows, water puts out fire";
+            }
+        }
+    }
+}
