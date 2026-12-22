@@ -19,8 +19,8 @@ MonoBehaviour:
   color: {r: 0.6, g: 0.4, b: 0.3, a: 1}
   height: 3.6
   model: {fileID: 919132149155446097, guid: 0636519faa13d43f990a6c0ebb8484bd, type: 3}
-  defaultX: 10
-  defaultZ: 20
+  defaultX: 12
+  defaultZ: 12
   defaultRotation: 0
   coinCost: 120
   purpose: Guns from sawed-off to rail gun. Buys yours.

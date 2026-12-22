@@ -19,8 +19,8 @@ MonoBehaviour:
   color: {r: 0.6, g: 0.4, b: 0.3, a: 1}
   height: 3.6
   model: {fileID: 919132149155446097, guid: be3e96bb22c754ec2848ff6647447e28, type: 3}
-  defaultX: 26
-  defaultZ: 11
-  defaultRotation: 0
+  defaultX: 25
+  defaultZ: 7
+  defaultRotation: 1
   coinCost: 80
   purpose: Scrap, parts and swaps. Goods for goods.

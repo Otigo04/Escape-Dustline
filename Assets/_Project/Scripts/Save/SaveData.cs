@@ -24,6 +24,10 @@ namespace Dustline.Save
         // Base layout. Added after version 1 shipped to testers; a file without them just gets the start layout.
         public List<BaseBuilding.PlacedObject> placed = new List<BaseBuilding.PlacedObject>();
         public List<SavedDecoration> ownedDecorations = new List<SavedDecoration>();
+        // Quarters of the camp the player has moved, and where the buildings stood before Mara tidied up (empty = nothing
+        // to undo). Older files lack both: every quarter at its default place.
+        public List<Hub.SavedQuarter> quarters = new List<Hub.SavedQuarter>();
+        public List<BaseBuilding.PlacedObject> tidyBefore = new List<BaseBuilding.PlacedObject>();
 
         // Profile, equipment, cosmetics, settings. Added after the first test builds; older files get the defaults.
         public string playerName = "";

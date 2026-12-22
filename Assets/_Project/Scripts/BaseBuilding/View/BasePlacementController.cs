@@ -1,4 +1,5 @@
 using System;
+using Dustline.Hub;
 using Dustline.Save;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,6 +12,9 @@ namespace Dustline.BaseBuilding.View
     // - Tap an object to select it. Tap empty ground to deselect.
     // - Drag the selected object to move it. A frame shows green where it fits and red where it does not.
     //   Let go on a free spot to move it there, anywhere else it goes back.
+    // - Tap the ground of a quarter to select the quarter, drag its ground to move it with its dressing. The buildings on it
+    //   stay where they are.
+    // - A new building starts at the spot Mara suggests; the player can drag it anywhere else.
     // - Drag anything else to move the camera (that part lives in BaseCameraController).
     //
     // The layout is only changed through BaseLayout, so every rule stays in one tested place.
@@ -29,6 +33,7 @@ namespace Dustline.BaseBuilding.View
             Ignored,   // started over UI, or a second finger joined
             Pending,   // pressed, not decided yet: tap or camera drag
             Dragging,  // moving the selected object
+            Quarter,   // moving the selected quarter
             Panning    // the camera has it
         }
 
@@ -45,6 +50,12 @@ namespace Dustline.BaseBuilding.View
         Vector2Int pendingCell;
         int pendingRotation;
 
+        // The quarter that is selected, and where it is held while dragging.
+        CampQuarterPlaces quarters;
+        CampTidy tidy;
+        QuarterId? selectedQuarter;
+        Vector2Int quarterCell;
+
         // Drag state.
         Vector2 grabOffset;
         Vector2Int previewCell;
@@ -53,12 +64,21 @@ namespace Dustline.BaseBuilding.View
         public event Action SelectionChanged;
         public event Action<string> Message;
         public event Action PendingChanged;
+        // A quarter is being dragged: which one, where to, and whether it could stand there.
+        public event Action<QuarterId, Vector2Int, bool> QuarterDragged;
+        // Selected (true) or back to normal, at its real place.
+        public event Action<QuarterId, bool> QuarterShown;
         // Fires when a new object was set down.
         public event Action<PlaceableDefinition> Placed;
 
         public PlaceableDefinition Pending => pending;
         // True while the preview stands on a spot where it fits.
         public bool CanConfirm => pending != null && layout.Check(pending.Id, pendingCell.x, pendingCell.y, pendingRotation) == PlacementResult.Ok;
+
+        // Why the preview stands where it stands, in Mara's words. Null as soon as the player has moved it.
+        public string PendingHint { get; private set; }
+
+        public QuarterId? SelectedQuarter => selectedQuarter;
 
         public int SelectedUid => selectedUid;
         public PlacedObject Selected => layout?.Find(selectedUid);
@@ -83,6 +103,8 @@ namespace Dustline.BaseBuilding.View
             cam = cameraController.GetComponent<Camera>();
             layout = GameSession.Current.Layout;
             layout.Changed += OnLayoutChanged;
+            quarters = GameSession.Current.Quarters;
+            tidy = GameSession.Current.Tidy;
         }
 
         void OnDestroy()
@@ -96,12 +118,14 @@ namespace Dustline.BaseBuilding.View
             CancelPending();
             if (cameraController != null)
                 cameraController.InputBlocked = false;
+            mode = PointerMode.Idle;
         }
 
         // ----- Commands (used by the UI) -----
 
         public void Select(int uid)
         {
+            SelectQuarter(null);
             if (uid == selectedUid)
                 return;
 
@@ -112,6 +136,34 @@ namespace Dustline.BaseBuilding.View
         }
 
         public void Deselect() => Select(0);
+
+        public void SelectQuarter(QuarterId? id)
+        {
+            if (id == selectedQuarter)
+                return;
+
+            if (id.HasValue)
+                Select(0);
+            QuarterId? before = selectedQuarter;
+            selectedQuarter = id;
+            if (before.HasValue)
+                QuarterShown?.Invoke(before.Value, false);
+            if (id.HasValue)
+                QuarterShown?.Invoke(id.Value, true);
+            SelectionChanged?.Invoke();
+        }
+
+        // Puts the selected quarter back to where it stood at first.
+        public void ResetQuarter()
+        {
+            if (!selectedQuarter.HasValue)
+                return;
+            QuarterMoveResult result = quarters.TryReset(selectedQuarter.Value);
+            QuarterShown?.Invoke(selectedQuarter.Value, true);
+            if (result != QuarterMoveResult.Ok)
+                Message?.Invoke(CampQuarterPlaces.Describe(result));
+            SelectionChanged?.Invoke();
+        }
 
         public void RotateSelected()
         {
@@ -136,7 +188,8 @@ namespace Dustline.BaseBuilding.View
 
         // ----- Placing something new -----
 
-        // Shows the preview of an object near the middle of the screen. Nothing is paid yet.
+        // Shows the preview of an object: a building where Mara would put it, anything else near the middle of the screen.
+        // Nothing is paid yet.
         public bool BeginPlacing(PlaceableDefinition definition)
         {
             EnsureReady();
@@ -145,6 +198,18 @@ namespace Dustline.BaseBuilding.View
 
             CancelPending();
             Deselect();
+
+            if (definition is BuildingDefinition)
+            {
+                CampPlanner.Suggestion spot = CampPlanner.Suggest(layout, quarters, definition.Id);
+                if (spot.Where != CampPlanner.Where.Nowhere)
+                {
+                    ShowPending(definition, new Vector2Int(spot.X, spot.Z), spot.Rotation, CampPlanner.Line(spot, definition.Id));
+                    Vector2 center = PlacementMath.CenterOf(PendingBounds());
+                    cameraController.GlideTo(new Vector3(center.x, 0f, center.y));
+                    return true;
+                }
+            }
 
             Vector3 focus = cameraController.Focus;
             int preferredX = Mathf.RoundToInt(focus.x - definition.Width * 0.5f);
@@ -155,12 +220,18 @@ namespace Dustline.BaseBuilding.View
                 return false;
             }
 
+            ShowPending(definition, new Vector2Int(x, z), 0, null);
+            return true;
+        }
+
+        void ShowPending(PlaceableDefinition definition, Vector2Int cell, int rotation, string hint)
+        {
             pending = definition;
-            pendingCell = new Vector2Int(x, z);
-            pendingRotation = 0;
+            pendingCell = cell;
+            pendingRotation = rotation;
+            PendingHint = hint;
             ghost = world.CreateGhost(definition);
             ShowGhost();
-            return true;
         }
 
         public void RotatePending()
@@ -169,6 +240,7 @@ namespace Dustline.BaseBuilding.View
                 return;
 
             pendingRotation = BaseLayout.NormalizeRotation(pendingRotation + 1);
+            PendingHint = null;
             ShowGhost();
         }
 
@@ -213,6 +285,7 @@ namespace Dustline.BaseBuilding.View
                 return;
 
             pending = null;
+            PendingHint = null;
             if (ghost != null)
                 Destroy(ghost.gameObject);
             ghost = null;
@@ -246,6 +319,7 @@ namespace Dustline.BaseBuilding.View
                 return;
 
             pendingCell = cell;
+            PendingHint = null;
             ShowGhost();
         }
 
@@ -318,6 +392,10 @@ namespace Dustline.BaseBuilding.View
             if (cameraController.IsPointerOverUi(position))
                 return;
 
+            // Mara's new order is only looked at: Keep or Undo first
+            if (tidy.InPreview)
+                return;
+
             downPosition = position;
 
             if (pending != null)
@@ -344,6 +422,8 @@ namespace Dustline.BaseBuilding.View
             mode = PointerMode.Pending;
             if (downUid != 0 && downUid == selectedUid)
                 StartDrag(position);
+            else if (downUid == 0 && selectedQuarter.HasValue)
+                StartQuarterDrag(position);
         }
 
         void Hold(Vector2 position)
@@ -352,6 +432,8 @@ namespace Dustline.BaseBuilding.View
                 mode = PointerMode.Panning;
             else if (mode == PointerMode.Dragging)
                 UpdateDrag(position);
+            else if (mode == PointerMode.Quarter)
+                UpdateQuarterDrag(position);
         }
 
         void End(Vector2 position)
@@ -360,6 +442,18 @@ namespace Dustline.BaseBuilding.View
             {
                 case PointerMode.Dragging:
                     FinishDrag();
+                    break;
+
+                case PointerMode.Quarter:
+                    if (Vector2.Distance(position, downPosition) <= TapMovePixels)
+                    {
+                        EndQuarterDrag();
+                        SelectQuarter(null);
+                    }
+                    else
+                    {
+                        FinishQuarterDrag();
+                    }
                     break;
 
                 case PointerMode.Pending:
@@ -374,9 +468,14 @@ namespace Dustline.BaseBuilding.View
                         }
 
                         if (downUid != 0)
+                        {
                             Select(downUid);
-                        else
-                            Deselect();
+                            break;
+                        }
+
+                        Deselect();
+                        if (TryGroundPoint(position, out Vector2 ground))
+                            SelectQuarter(quarters.QuarterAt(ground));
                     }
                     break;
             }
@@ -478,8 +577,54 @@ namespace Dustline.BaseBuilding.View
             world.Resync();
         }
 
+        // ----- Dragging a quarter -----
+
+        void StartQuarterDrag(Vector2 position)
+        {
+            if (!TryGroundPoint(position, out Vector2 ground) || quarters.QuarterAt(ground) != selectedQuarter)
+                return;
+
+            quarterCell = quarters.At(selectedQuarter.Value);
+            grabOffset = quarterCell - ground;
+            cameraController.InputBlocked = true;
+            mode = PointerMode.Quarter;
+        }
+
+        void UpdateQuarterDrag(Vector2 position)
+        {
+            if (Vector2.Distance(position, downPosition) <= TapMovePixels && quarterCell == quarters.At(selectedQuarter.Value))
+                return;
+            if (!TryGroundPoint(position, out Vector2 ground))
+                return;
+
+            Vector2 at = ground + grabOffset;
+            Vector2Int cell = quarters.Clamp(selectedQuarter.Value, new Vector2Int(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.y)));
+            if (cell == quarterCell)
+                return;
+            quarterCell = cell;
+            QuarterDragged?.Invoke(selectedQuarter.Value, cell, quarters.Check(selectedQuarter.Value, cell) == QuarterMoveResult.Ok);
+        }
+
+        void FinishQuarterDrag()
+        {
+            QuarterMoveResult result = quarters.TryMove(selectedQuarter.Value, quarterCell);
+            EndQuarterDrag();
+            if (result != QuarterMoveResult.Ok)
+                Message?.Invoke(CampQuarterPlaces.Describe(result));
+            SelectionChanged?.Invoke();
+        }
+
+        // Back to the real place, which is the new one if the move went through.
+        void EndQuarterDrag()
+        {
+            cameraController.InputBlocked = false;
+            QuarterShown?.Invoke(selectedQuarter.Value, true);
+        }
+
         void CancelDrag()
         {
+            if (mode == PointerMode.Quarter)
+                EndQuarterDrag();
             if (mode != PointerMode.Dragging)
                 return;
 

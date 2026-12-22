@@ -19,8 +19,8 @@ MonoBehaviour:
   color: {r: 0.6, g: 0.4, b: 0.3, a: 1}
   height: 3.6
   model: {fileID: 919132149155446097, guid: 32be4511b53d2a347af03355bdb7822c, type: 3}
-  defaultX: 24
-  defaultZ: 20
-  defaultRotation: 0
+  defaultX: 25
+  defaultZ: 2
+  defaultRotation: 1
   coinCost: 120
   purpose: A tailor moves in with new outfits.

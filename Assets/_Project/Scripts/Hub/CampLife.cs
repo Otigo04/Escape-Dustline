@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Dustline.Hub
 {
-    // What makes the camp feel lived in: the places nobody has to build (CampDressing), a camp fire with smoke and
+    // What makes the camp feel lived in: the quarters with their dressing (CampDressing), a camp fire with smoke and
     // flickering light, dust in the air, tufts of grass and stones on the empty ground, and people who move in and wander about as the camp grows.
     public class CampLife : MonoBehaviour
     {
@@ -24,13 +24,13 @@ namespace Dustline.Hub
 
         // Where the fire effects are modelled; the whole group moves to the fire that burns.
         static readonly Vector3 FireSpot = new Vector3(22f, 0f, 17f);
-        // The fire place of the camp dressing, and where people gather at it.
-        static readonly Vector3 DressingFire = new Vector3(20.5f, 0f, 10.5f);
-        static readonly Vector3 GatherSpot = new Vector3(20.4f, 0f, 12.8f);
+        // Where people gather at the fire place of the market, from its middle.
+        static readonly Vector3 GatherOffset = new Vector3(-0.1f, 0f, 2.3f);
         // In front of the home tent, where nothing can be built.
         static readonly Vector3 SafeSpot = new Vector3(20f, 0f, 16f);
 
         BaseLayout layout;
+        CampQuarterPlaces quarters;
         GameObject model;
         CosmeticCatalog cosmetics;
         Material particleMaterial, grassMaterial, stoneMaterial, pathMaterial, pathEdgeMaterial;
@@ -46,9 +46,10 @@ namespace Dustline.Hub
         public CampDressing Dressing => dressing;
         System.Random random = new System.Random(11);
 
-        public void Init(BaseLayout baseLayout, GameObject characterModel, CosmeticCatalog catalog)
+        public void Init(BaseLayout baseLayout, CampQuarterPlaces quarterPlaces, GameObject characterModel, CosmeticCatalog catalog)
         {
             layout = baseLayout;
+            quarters = quarterPlaces;
             model = characterModel;
             cosmetics = catalog;
 
@@ -71,6 +72,7 @@ namespace Dustline.Hub
                 BuildClutter();
 
             layout.Changed += Refresh;
+            quarters.Changed += Refresh;
             Refresh();
         }
 
@@ -78,6 +80,9 @@ namespace Dustline.Hub
         {
             if (layout != null)
                 layout.Changed -= Refresh;
+            if (quarters != null)
+                quarters.Changed -= Refresh;
+            dressing?.Destroy();
             clutter?.Destroy();
             if (clutterMeshes != null)
                 foreach (Mesh mesh in clutterMeshes)
@@ -114,15 +119,15 @@ namespace Dustline.Hub
             {
                 var taken = new List<Rect>();
                 foreach (PlacedObject placed in layout.Objects)
-                    taken.Add(CampDressing.KeepClear(layout.GetBounds(placed), placed.rotation, HubPlaceInfo.ForBuilding(placed.definitionId) != HubPlace.None || placed.definitionId == "tent"));
+                    taken.Add(CampDressingPlan.KeepClear(layout.GetBounds(placed), placed.rotation, HubPlaceInfo.ForBuilding(placed.definitionId) != HubPlace.None || placed.definitionId == "tent"));
                 dressing.Apply(taken);
                 occupied.AddRange(dressing.Blocked);
             }
 
             // paths first: grass does not grow where people walk
-            paths?.Apply(layout, dressing?.Blocked);
+            paths?.Apply(layout, dressing?.Blocked, dressing?.Hubs);
             CampPathShape.Field field = paths?.Field;
-            clutter?.Apply(occupied, field == null ? null : p => field.Sample(p.x, p.z) > -0.2f);
+            clutter?.Apply(occupied, field == null ? null : p => field.Sample(p.x, p.z) > -0.2f || Paved(p));
 
             // nobody stays walled in: whoever stands where something was built moves in front of the tent
             foreach (Settler s in settlers)
@@ -130,29 +135,72 @@ namespace Dustline.Hub
                     if (rect.Contains(new Vector2Int((int)s.Root.position.x, (int)s.Root.position.z)))
                         s.Root.position = s.Target = SafeSpot;
 
-            // the fire burns at the player's own camp fire, without one at the fire place of the camp
-            PlacedObject campfire = null;
-            foreach (PlacedObject placed in layout.Objects)
-                if (placed.definitionId == "campfire")
-                    campfire = placed;
-            if (fireRoot != null)
-            {
-                bool place = FirePlaceStands();
-                fireRoot.gameObject.SetActive(campfire != null || place);
-                if (campfire != null)
-                {
-                    Vector2 center = layout.GetBounds(campfire).center;
-                    fireRoot.position = new Vector3(center.x, 0f, center.y) - FireSpot;
-                }
-                else if (place)
-                {
-                    fireRoot.position = DressingFire - FireSpot;
-                }
-            }
+            PlaceFires();
 
             int wanted = Mathf.Min(MaxSettlers, Buildings);
             while (settlers.Count < wanted && model != null)
                 AddSettler();
+        }
+
+        // No grass on the ground of a quarter.
+        bool Paved(Vector3 p)
+        {
+            if (dressing != null)
+                foreach (CampQuarters.Quarter quarter in CampQuarters.All)
+                    if (CampQuarters.GroundDepth(quarter, quarters.At(quarter.Id), new Vector2(p.x, p.z)) > 0.3f)
+                        return true;
+            return false;
+        }
+
+        // The fire burns at the player's own camp fire, without one at the fire place of the market. The coal drum of the
+        // workyard has its own small one.
+        void PlaceFires()
+        {
+            if (fireRoot == null)
+                return;
+
+            PlacedObject campfire = null;
+            foreach (PlacedObject placed in layout.Objects)
+                if (placed.definitionId == "campfire")
+                    campfire = placed;
+            bool market = TryFindPiece(QuarterId.Market, "Fire", out Vector3 fire);
+            fireRoot.gameObject.SetActive(campfire != null || market);
+            if (campfire != null)
+            {
+                Vector2 center = layout.GetBounds(campfire).center;
+                fire = new Vector3(center.x, 0f, center.y);
+            }
+            fireRoot.position = fire - FireSpot;
+
+            bool yard = TryFindPiece(QuarterId.Workyard, "Brazier", out Vector3 coal);
+            coalRoot.gameObject.SetActive(yard);
+            coalRoot.position = coal;
+        }
+
+        // Where a piece of the dressing stands (also while its quarter is dragged). False if it had to go.
+        bool TryFindPiece(QuarterId quarter, string pieceModel, out Vector3 position)
+        {
+            position = Vector3.zero;
+            if (dressing == null || !dressing.Plan.IsVisible(quarter, pieceModel))
+                return false;
+            foreach (CampQuarters.Piece piece in CampQuarters.Of(quarter).Pieces)
+                if (piece.Model == pieceModel)
+                    position = dressing.RootOf(quarter) + new Vector3(piece.At.x, 0f, piece.At.y);
+            return true;
+        }
+
+        // ----- Moving a quarter -----
+
+        public void PreviewQuarter(QuarterId id, Vector2Int anchor, bool fits)
+        {
+            dressing?.Preview(id, anchor, fits);
+            PlaceFires();
+        }
+
+        public void EndQuarterPreview(QuarterId id, bool selected)
+        {
+            dressing?.EndPreview(id, selected);
+            PlaceFires();
         }
 
         // ----- The camp's own places -----
@@ -165,17 +213,7 @@ namespace Dustline.Hub
 
             var parent = new GameObject("Camp Dressing").transform;
             parent.SetParent(transform, false);
-            dressing = new CampDressing(parent, prefab);
-        }
-
-        // Is the fire place of the dressing still there, or was something built on it?
-        bool FirePlaceStands()
-        {
-            if (dressing != null)
-                foreach (CampDressing.Piece piece in dressing.Pieces)
-                    if (piece.Visible && piece.Area.Contains(new Vector2(DressingFire.x, DressingFire.z)) && piece.Solid)
-                        return true;
-            return false;
+            dressing = new CampDressing(parent, prefab, quarters, Dustline.UI.GameFont.Legacy);
         }
 
         // ----- Paths -----
@@ -197,7 +235,7 @@ namespace Dustline.Hub
 
         // ----- Fire and air -----
 
-        Transform fireRoot;
+        Transform fireRoot, coalRoot;
 
         void BuildFire()
         {
@@ -218,6 +256,11 @@ namespace Dustline.Hub
             fireLight.color = new Color(1f, 0.62f, 0.25f);
             fireLight.range = 9f;
             fireLight.intensity = 3f;
+
+            coalRoot = new GameObject("Coal Fire").transform;
+            coalRoot.SetParent(transform, false);
+            Dustline.Fx.AmbientParticles.Create(coalRoot, "Coal Flames", Vector3.up * 0.8f, 7f, 0.5f, 0.5f, 0.26f, new Color(1f, 0.5f, 0.12f, 0.8f), new Vector3(0.3f, 0.05f, 0.3f), particleMaterial);
+            Dustline.Fx.AmbientParticles.Create(coalRoot, "Coal Smoke", Vector3.up * 1.3f, 4f, 5f, 0.7f, 0.7f, new Color(0.4f, 0.39f, 0.38f, 0.3f), new Vector3(0.2f, 0.1f, 0.2f), particleMaterial);
         }
 
         void Particles(string particleName, Vector3 position, float rate, float life, float speed, float size, Color color, Vector3 box) =>
@@ -334,7 +377,9 @@ namespace Dustline.Hub
             var go = new GameObject("Settler");
             go.transform.SetParent(transform, false);
             // the first one sits by the fire, later ones arrive from the gate
-            go.transform.position = settlers.Count == 0 ? (Taken(GatherSpot) ? SafeSpot : GatherSpot) : new Vector3(16f + (float)random.NextDouble() * 2f - 1f, 0f, 26f);
+            Vector2Int market = quarters.At(QuarterId.Market);
+            Vector3 gather = new Vector3(market.x, 0f, market.y) + GatherOffset;
+            go.transform.position = settlers.Count == 0 ? (Taken(gather) ? SafeSpot : gather) : new Vector3(16f + (float)random.NextDouble() * 2f - 1f, 0f, 26f);
 
             CharacterVisual visual = CharacterVisual.Create(model, go.transform);
             visual.Apply(new Appearance
@@ -380,6 +425,12 @@ namespace Dustline.Hub
             }
 
             return true;
+        }
+
+        void LateUpdate()
+        {
+            if (dressing != null && Camera.main != null)
+                dressing.FaceCamera(Camera.main.transform.rotation);
         }
 
         void Update()

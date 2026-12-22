@@ -10,6 +10,9 @@ namespace Dustline.BaseBuilding.View
     {
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
+        // flags and chimneys do not push the picture sign out of sight
+        const float HighestSign = 3.6f;
+
         public static readonly Color SelectedColor = new Color(1f, 0.85f, 0.3f);
         public static readonly Color ValidColor = new Color(0.35f, 0.9f, 0.45f);
         public static readonly Color InvalidColor = new Color(0.95f, 0.3f, 0.3f);
@@ -137,7 +140,7 @@ namespace Dustline.BaseBuilding.View
             {
                 Dustline.Hub.HubPlace place = Dustline.Hub.HubPlaceInfo.ForBuilding(definition.Id);
                 if (place != Dustline.Hub.HubPlace.None)
-                    Dustline.Hub.HubInteractable.Attach(gameObject, place, interact);
+                    Dustline.Hub.HubInteractable.Attach(gameObject, place, interact).SignOffset = new Vector3(0f, Mathf.Min(top, HighestSign) + 0.1f, 0f);
             }
 
             return top;

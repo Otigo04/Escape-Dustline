@@ -23,6 +23,8 @@ namespace Dustline.Hub
             public float MaxPartSize;
             // Parts that differ only in their flat color become one mesh too (see CampPalette).
             public bool Palette;
+            // For things the OcclusionFader leaves alone: floors, props and roofs need no meshes of their own.
+            public bool NeverFades;
             public string Name;
 
             // A building or stall: one mesh per look and fade class, every part keeps its shadow.
@@ -65,7 +67,7 @@ namespace Dustline.Hub
                 Bounds bounds = renderer.bounds;
                 bool shadows = renderer.shadowCastingMode != ShadowCastingMode.Off
                     && !(options.NoShadowHeight > 0f && bounds.size.y < options.NoShadowHeight);
-                FadeClass fadeClass = Classify(renderer.name, bounds);
+                FadeClass fadeClass = options.NeverFades ? FadeClass.Normal : Classify(renderer.name, bounds);
                 int cx = 0, cz = 0;
                 if (options.Chunk > 0f)
                 {

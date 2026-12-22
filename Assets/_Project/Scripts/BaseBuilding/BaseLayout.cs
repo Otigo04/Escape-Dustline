@@ -63,6 +63,16 @@ namespace Dustline.BaseBuilding
             return Bounds(info, placed.x, placed.z, placed.rotation);
         }
 
+        // Cells a placeable would cover there. False for an unknown id.
+        public bool TryGetBounds(string definitionId, int x, int z, int rotation, out RectInt rect)
+        {
+            bool known = catalog.TryGet(definitionId, out PlaceableInfo info);
+            rect = known ? Bounds(info, x, z, rotation) : default;
+            return known;
+        }
+
+        public bool IsBuilding(string definitionId) => catalog.TryGet(definitionId, out PlaceableInfo info) && info.Kind == PlaceableKind.Building;
+
         public int OwnedCount(string definitionId) => owned.TryGetValue(definitionId ?? string.Empty, out int count) ? count : 0;
 
         public int PlacedCount(string definitionId)
@@ -200,6 +210,56 @@ namespace Dustline.BaseBuilding
                 Changed?.Invoke();
             }
 
+            return PlacementResult.Ok;
+        }
+
+        // Moves and turns several placed objects at once: all of them or none. They may swap places; everything that is not
+        // named stays where it is. Entries are matched by uid. Changed fires once, and only if something really moved.
+        public PlacementResult TryArrange(IReadOnlyList<PlacedObject> targets)
+        {
+            var rects = new RectInt[targets.Count];
+            var moving = new HashSet<int>();
+            for (int i = 0; i < targets.Count; i++)
+            {
+                PlacedObject target = targets[i];
+                PlacedObject placed = target == null ? null : Find(target.uid);
+                if (placed == null || placed.definitionId != target.definitionId || !moving.Add(target.uid))
+                    return PlacementResult.NotFound;
+
+                TryGetBounds(target.definitionId, target.x, target.z, target.rotation, out rects[i]);
+                if (rects[i].xMin < 0 || rects[i].yMin < 0 || rects[i].xMax > Width || rects[i].yMax > Depth)
+                    return PlacementResult.OutOfBounds;
+                foreach (RectInt obstacle in obstacles)
+                    if (rects[i].Overlaps(obstacle))
+                        return PlacementResult.Overlap;
+                for (int k = 0; k < i; k++)
+                    if (rects[i].Overlaps(rects[k]))
+                        return PlacementResult.Overlap;
+            }
+
+            foreach (PlacedObject other in objects)
+            {
+                if (moving.Contains(other.uid))
+                    continue;
+                RectInt bounds = GetBounds(other);
+                foreach (RectInt rect in rects)
+                    if (rect.Overlaps(bounds))
+                        return PlacementResult.Overlap;
+            }
+
+            bool changed = false;
+            foreach (PlacedObject target in targets)
+            {
+                PlacedObject placed = Find(target.uid);
+                int rotation = NormalizeRotation(target.rotation);
+                changed |= placed.x != target.x || placed.z != target.z || placed.rotation != rotation;
+                placed.x = target.x;
+                placed.z = target.z;
+                placed.rotation = rotation;
+            }
+
+            if (changed)
+                Changed?.Invoke();
             return PlacementResult.Ok;
         }
 
