@@ -15,6 +15,24 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
+## PAUSE 22.12., Mac: Depot fertig, Blackpine Forest vor dem ersten Bau in Unity (hier weitermachen)
+
+**Ordner:** Alles liegt in `~/Dustline` (nicht mehr in der iCloud). Hauptordner `Escape_Dustline` steht zum Testen losgelöst auf dem Stand von `rail-depot` (`8f25d692`), dort liegt Unity. `Escape_Dustline-depot` = Branch `rail-depot`, `Escape_Dustline-forest` = Branch `blackpine` (enthält das Depot), `Escape_Dustline-base` = `camp-quarters`.
+
+**Base mit drei Vierteln:** in `layout-verdichten`. Offen: Fingertest durch Orhan; beide Schmieden haben dasselbe Schild (Vorschlag: Waffe und Helm).
+
+**Rail Depot:** gebaut und im Play Mode geprüft (Mitfahren, 4:15, alle fünf Ereignisse, Weichenwärter), 1446 Tests grün, höchstens 108 Draw Calls ohne Gegner. Bilder: `docs/devlog/depot/ingame/`. Offen: Fingertest, Messung am Handy, Merge nach `layout-verdichten`.
+
+**Blackpine Forest** (Winterwald, Design `docs/superpowers/specs/2026-12-22-blackpine-forest-design.md`): Modelle, Wölfe, Boss, Mechaniken, Ereignisse, 20 Quests und drei Quest-Icons sind fertig, aber nichts davon lief bisher in Unity. Das Paket **Map** (`ForestLayout`, `ForestBuilder*`, `ForestContentBuilder`, `tools/forest_*.py`) wurde mitten in der Arbeit angehalten und ist als Zwischenstand committet.
+
+Nächste Schritte:
+1. Map-Paket fertigstellen: `tools/compile-check.sh`, `ForestCheck` und `tools/forest_plan.py` prüfen. Abgleichen: `ExitRule.Gondola` für `last_gondola`; Schollen samt `Forest_IceFloe_Safe` lesbar und `State_0..3` getrennt; Farben von Bäumen, Häusern und Props zusammenfalten; Buden, Nussknacker und Schneemänner um 180 Grad gedreht; Gondelmast mit Gier 0 bei z -5.4 oder -2.6; ein Trupp neben der unteren Rodelbahn; `f_carousel` Radius 6, `f_boathouse` Radius 7. Maße: `docs/devlog/forest/kit_*.json`.
+2. `blackpine` im Hauptordner auschecken (losgelöst), dann in dieser Reihenfolge: Build Economy Content, Build Quest Items, Build Forest Content, Build Wolves, Build Forest Enemies, Build Economy Content, Build Blackpine Forest, alle EditMode-Tests.
+3. Im Raid prüfen: Eis, Schlitten (Absprung überall), Fallen, Gondel, Whiteout, alle fünf Ereignisse, Wölfe gegen Raider, Boss in der unsichtbaren Phase (Hüttenlampen aus, Kamin an), Raid-Ende im Wasser und auf dem Schlitten, Draw Calls (Grenze 130).
+4. Kartenbild `Resources/UI/map_forest.png`, Metadateien committen.
+
+**Achtung:** `tools/economy/gen-cs.js` nicht laufen lassen, es würde die Einträge von Depot und Wald in `EconomyContent.cs` löschen. Töne fehlen im ganzen Spiel, weil die generierten Sounds bewusst entfernt wurden (`SOUND-LISTE.md`).
+
 ## PAUSE 22.12., PC: Harvest Fields steht in Unity, Feinprüfung offen (hier weitermachen)
 
 **Stand:** Map `fields` (Level 7) ist gebaut und in `layout-verdichten` gemergt. Szene `Raid_Harvest`, Boss The Reaper, 20 Quests, 50 Modelle, wachsender Weizen, 5 Events, 6 Startpunkte. Statt des Maislabyrinths steht ein verlassenes Erntefest (Wunsch von Orhan). Bilder: `docs/devlog/harvest/` (`unity_all.png`, `unity_play.png`, `plan.png`). Design: `docs/superpowers/specs/2026-12-22-harvest-fields-design.md`.

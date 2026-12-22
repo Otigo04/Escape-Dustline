@@ -67,6 +67,18 @@ namespace Dustline.EditorTools
             { "Depot_Verge", ("trampled", new Color(0.8f, 0.82f, 0.78f)) },
             { "Depot_Dirt", ("dirt", new Color(0.82f, 0.8f, 0.79f)) },
             { "Depot_Puddle", ("water", new Color(0.8f, 0.86f, 0.95f)) },
+            // Blackpine Forest: blue snow, trodden ways, grey ice
+            { "Forest_Snow", ("snow", Color.white) },
+            { "Forest_Deep", ("snow", new Color(1.04f, 1.04f, 1.05f)) },
+            { "Forest_Packed", ("snow_packed", new Color(1.02f, 1.02f, 1.04f)) },
+            { "Forest_Path", ("snow_packed", new Color(0.9f, 0.88f, 0.87f)) },
+            { "Forest_Edge", ("snow", new Color(0.93f, 0.95f, 0.98f)) },
+            { "Forest_Road", ("snow_packed", new Color(0.8f, 0.8f, 0.84f)) },
+            { "Forest_Rut", ("snow_packed", new Color(0.64f, 0.62f, 0.64f)) },
+            { "Forest_Needles", ("snow_needles", Color.white) },
+            { "Forest_Ice", ("ice", Color.white) },
+            { "Forest_Run", ("ice", new Color(1.12f, 1.08f, 1.05f)) },
+            { "Forest_Frost", ("snow", new Color(1.05f, 1.07f, 1.1f)) },
             // the works: cold and sooty
             { "Industrial_Asphalt", ("asphalt", new Color(1.03f, 1.03f, 1.06f)) },
             { "Industrial_Road", ("concrete", new Color(0.8f, 0.83f, 0.88f)) },

@@ -286,6 +286,16 @@ namespace Dustline.EditorTools
                 content.maps = maps.ToArray();
             }
 
+            // and Blackpine Forest: only what hunters and lumberjacks carry in
+            if (content.For("forest") == null)
+            {
+                var maps = new List<DestructibleContent.MapScatter>(content.maps)
+                {
+                    Map("forest", (Barrel, 9), (Canister, 8), (Crate, 16), (Fence, 5), (Sandbags, 4))
+                };
+                content.maps = maps.ToArray();
+            }
+
             EditorUtility.SetDirty(content);
         }
 
