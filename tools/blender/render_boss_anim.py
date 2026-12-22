@@ -50,10 +50,16 @@ BOSSES = {
     "Poacher": dict(wear=(), only=("Boot", "Toecap"), body="Poacher_Body", eyes=True, eye=((0.053, -0.146, 1.106), (0.032, 0.020, 0.020), "#FFD9A0"), folder=os.path.join("Forest", "Enemies"),
                     top="#38291F", pants="#293C31", skin="#C39A7E", hair="#98948C", gun="Acc_PoacherRifle", gear=[("Acc_PoacherHat", "Head", None)],
                     left="Acc_PoacherTrap", lamp="Acc_PoacherLamp", scale=1.5),
+    # as in QuarryEnemyBuilder (powderman/make_powderman.py): the eyes are part of the body, the left hand changes what it holds
+    "Powderman": dict(wear=(), only=("Boot", "Toecap"), body="Powderman_Body", folder=os.path.join("Quarry", "Enemies"), top="#3E5C78", pants="#3C3A38", skin="#D2A07C", hair="#EFEBE0",
+                      gun="Acc_PowdermanBox", gear=[], left=None, scale=1.5),
 }
 HARVEST = os.path.join("Harvest", "Enemies")
 SPARE = Vector((0.150, 0.232, 0.690))
 LAMP = Vector((0.236, 0.268, 1.086))
+# the Powderman (PowdermanOutfit): the barrel from the chest bone, and model, along the hand or upright, place from the palm
+BARREL = Vector((0, 0.375, 0.07))
+HANDS = {"stick": ("Acc_PowdermanStick", False, 0.0), "keg": ("Acc_PowdermanKeg", False, -0.275), "horn": ("Acc_PowdermanHorn", True, 0.0), "muffs": ("Acc_PowdermanMuffs", False, -0.3)}
 HEAD0 = {b.name: b.head_local.copy() for b in arm.data.bones}
 
 
@@ -125,6 +131,12 @@ def outfit(boss):
     elif b.get("lamp"):
         # on the hook of his pack (PoacherOutfit.Hook)
         out += [("glow_lamp" if d.name.startswith("glow_") else "worn", "Chest", d, Matrix.Translation(LAMP) @ m, {}) for d, m in imported(os.path.join(enemies, b["lamp"] + ".fbx"))[0]]
+    elif boss == "Powderman":
+        for kind, model, bone, at in (("cups", "Acc_PowdermanMuffs", "Head", Vector()), ("barrel", "Acc_PowdermanBarrel", "Chest", BARREL)):
+            out += [(kind, bone, d, Matrix.Translation(HEAD0[bone] + at) @ m, {}) for d, m in imported(os.path.join(enemies, model + ".fbx"))[0]]
+        for kind, (model, along, under) in HANDS.items():
+            place = Matrix.Translation(HEAD0["HandL"] + ca.PALM["L"] + Vector((0, 0, under))) @ (held if along else Matrix())
+            out += [(kind, "HandL", d, place @ m, {}) for d, m in imported(os.path.join(enemies, model + ".fbx"))[0]]
     elif "body" in b:
         found = imported(os.path.join(enemies, b["left"] + ".fbx"))[0]
         # ReaperOutfit.Belt: two sickles crossed on his back, tucked into the rope; the grip and where blade and edge point
@@ -221,6 +233,8 @@ def snapshot(boss, name, t, at, yaw):
         if boss == "Reaper" and kind in ("left", "belt1") and ba.sickle_at(name, t) != ("hand" if kind == "left" else "belt"):
             continue
         if boss == "Poacher" and (kind == "left" and not ba.trap_at(name, t) or kind == "glow_lamp" and not ba.lamp_at(name, t)):
+            continue
+        if boss == "Powderman" and kind in ("cups", "barrel", *HANDS) and kind not in ba.powder_at(name, t):
             continue
         q, p = rig.fk(bone)
         if BOSSES[boss].get("hangs") and (kind.startswith("glow_") or kind in ("left", "belt")):

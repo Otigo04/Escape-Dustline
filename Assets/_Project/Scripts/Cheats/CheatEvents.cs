@@ -48,6 +48,9 @@ namespace Dustline.Cheats
                 list.Add(Depot(kind));
             foreach (ForestEvent kind in Enum.GetValues(typeof(ForestEvent)))
                 list.Add(Forest(kind));
+            foreach (QuarryEvent kind in Enum.GetValues(typeof(QuarryEvent)))
+                list.Add(Quarry(kind));
+            list.Add(NextBlast());
             return list;
         }
 
@@ -119,6 +122,33 @@ namespace Dustline.Cheats
             {
                 ForestDirector director = ForestDirector.Current;
                 return Force(ForestPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
+        static Entry Quarry(QuarryEvent kind) => new Entry
+        {
+            Map = QuarryPlan.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => QuarryDirector.Current != null && QuarryDirector.Current.IsRunning(kind),
+            Place = () => QuarryDirector.Current != null ? QuarryDirector.Current.PlaceOf(kind) : Vector3.zero,
+            Beside = () => QuarryDirector.Current.BesideOf(kind),
+            Start = () =>
+            {
+                QuarryDirector director = QuarryDirector.Current;
+                return Force(QuarryPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
+        // Not an event: the charge that would be next goes off after its full warning.
+        static Entry NextBlast() => new Entry
+        {
+            Map = QuarryPlan.MapId, Name = "Next blast", Hint = "15 s warning, then a way opens",
+            Running = () => QuarryBlasts.Current != null && QuarryBlasts.Current.AnyCounting,
+            Start = () =>
+            {
+                QuarryBlasts blasts = QuarryBlasts.Current;
+                if (blasts == null || !CheatActions.InRaid)
+                    return $"Only in a raid on {RaidMaps.Get(QuarryPlan.MapId).Name} (not in the arena).";
+                return blasts.TriggerNext() ? "Next blast in 15 s." : "One is counting already, or all four ways are open.";
             }
         };
 
@@ -240,6 +270,30 @@ namespace Dustline.Cheats
                 case ForestEvent.WolfMoon: return "7 wolves hunt you, alpha has loot";
                 case ForestEvent.LightsComeOn: return "Market lights up, presents, 2 squads";
                 default: return "Flare over you, 2 squads follow tracks";
+            }
+        }
+
+        static string NameOf(QuarryEvent kind)
+        {
+            switch (kind)
+            {
+                case QuarryEvent.FireInTheHole: return "Fire in the hole";
+                case QuarryEvent.LakeDrains: return "Lake drains";
+                case QuarryEvent.RunawayTruck: return "Runaway truck";
+                case QuarryEvent.LunchBreak: return "Lunch break";
+                default: return "Falcon hour";
+            }
+        }
+
+        static string HintOf(QuarryEvent kind)
+        {
+            switch (kind)
+            {
+                case QuarryEvent.FireInTheHole: return "8 charges along the terrace, gold seam";
+                case QuarryEvent.LakeDrains: return "90 s dry, crate at the sunken truck";
+                case QuarryEvent.RunawayTruck: return "Down the haul road, deadly, 3 crates";
+                case QuarryEvent.LunchBreak: return "45 s, everybody goes to the canteen";
+                default: return "Falcons circle a camp: leader, 2 crates";
             }
         }
     }

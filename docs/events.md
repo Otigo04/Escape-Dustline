@@ -1,17 +1,17 @@
 # Alle Raid-Events
 
-Stand 22.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Laufende Events haben ein oranges „!“ auf beiden Karten (außer Staubsturm, Blackout, Signalausfall und Whiteout, die sind überall). Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
+Stand 23.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Laufende Events haben ein oranges „!“ auf beiden Karten (außer Staubsturm, Blackout, Signalausfall und Whiteout, die sind überall). Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
 
-Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `RaidEscalation`.
+Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `RaidEscalation`.
 
 ## Jede Map: Raid-Uhr
 
 | Cheat-Knopf | Was passiert | Wann normal |
 |---|---|---|
-| Reinforcements | Erste Welle kommt vom Kartenrand, Patrouillen suchen dich. Danach alle 90 s eine Welle | nach 60 % der Zeit: Valeria 7:12, Harvest 9:36, Depot 10:48, Suburbs und Blackpine 12:00, Industrial 13:12 |
+| Reinforcements | Erste Welle kommt vom Kartenrand, Patrouillen suchen dich. Danach alle 90 s eine Welle | nach 60 % der Zeit: Valeria 7:12, Harvest 9:36, Depot 10:48, Suburbs, Blackpine und Kestrel 12:00, Industrial 13:12 |
 | One more wave | Ein Trupp sofort, die Uhr bleibt stehen, wo sie ist | nur Cheat |
 | Storm warning | Banner „Dust storm in 2:00“ | 2 min vor Ablauf |
-| Last call | Sturm kommt, alle Ausgänge offen, 60 s | Valeria 12, Harvest 16, Depot 18, Suburbs und Blackpine 20, Industrial 22 min |
+| Last call | Sturm kommt, alle Ausgänge offen, 60 s | Valeria 12, Harvest 16, Depot 18, Suburbs, Blackpine und Kestrel 20, Industrial 22 min |
 | Overtime | Alle 30 s eine Welle, alle jagen dich | 60 s nach Last call |
 
 Die Knöpfe spulen die Uhr vor, nie zurück. Geplante Map-Events, die dabei fällig werden, starten mit. Nachts kommt die Verstärkung schon nach 45 % und mit einem Gegner mehr pro Welle.
@@ -82,6 +82,29 @@ Kein Event, sondern immer da:
 - **Fallen:** Bärenfalle 25 Schaden und 1,5 s fest, Netz 2,5 s fest, Baumstamm 40 Schaden und Stoß. In der Nähe zeigt ein Ring sie an. Schuss (Bärenfalle, Netz) oder Explosion löst sie aus. Gegner im Kampf tappen auch hinein.
 - **Letzte Gondel:** steht ab 3:00 alle 3 min für 40 s, 10 s vorher Glocke.
 - **Wolfsrudel:** 4 bis 5 Wölfe von der Höhle aus, Lagerfeuer halten sie fern.
+
+## Kestrel Quarry (5)
+
+Pro Raid zwei verschiedene: eins zwischen Minute 3:00 und 6:24, eins zwischen 10:24 und 14:48 (bei 20 min Raid-Uhr). Steht der Spieler an einem Ausgang, fährt er Seilbahn, zählt gerade eine Sprengung oder läuft schon ein Event, kommt es 20 s später. Findet es keinen Platz, versucht es das alle 20 s wieder.
+
+| Cheat-Knopf | Banner | Was passiert |
+|---|---|---|
+| Fire in the hole | FIRE IN THE HOLE | Acht Ladungen gehen in 20 s nacheinander die Terrasse entlang hoch, jede 1,5 s vorher rot (60 Schaden, Radius 3,4 m). Am Ende liegt eine Goldader frei, davor Waffenkoffer und Kiste (einmal je Raid) |
+| Lake drains | THE LAKE DRAINS | Das Wasser sinkt in 20 s um 1,5 m, am versunkenen Kipper steht ein Waffenkoffer. Nach 90 s kommt es in 20 s zurück, Anzeige „WATER RETURNS“. Wer noch unten ist, wird ans Ufer gespült |
+| Runaway truck | RUNAWAY TRUCK | 5 s Hupe, dann donnert ein Muldenkipper den ganzen Haul Road hinunter, rote Bahn voraus. 400 Schaden für Gegner, 120 für dich. Unten kippt er um: Waffenkoffer und 2 Kisten (einmal je Raid) |
+| Lunch break | LUNCH BREAK | 45 s lang gehen alle zur Kantine, außer den Wachen an den Ausgängen und am Magazin und wer gerade kämpft |
+| Falcon hour | FALCON HOUR | Alle Falken kreisen über einem Lager: Vierertrupp mit Champion, Waffenkoffer und Kiste. Endet, wenn der Trupp tot ist, sonst nach 170 s |
+
+**Next blast** ist kein Event: Der Knopf zündet die nächste Ladung mit 15 s Warnung.
+
+Kein Event, sondern immer da:
+
+- **Sprengungen:** vier verschüttete Wege, der erste bei 2:30, dann alle 2:30 einer in zufälliger Reihenfolge. 15 s Warnung mit Horn, roter Zone und Countdown unter der Uhr, dann 80 Schaden im Umkreis von 9 m auf den Ebenen des Weges. Offene Wege zeigt die Karte mit „^“. Zwei offene Wege öffnen den Ausgang Rim Trail.
+- **Zündkästen:** einer je Ladung, 1,5 s danebenstehen, dann geht sie nach 8 s hoch. Kills zählen für dich.
+- **Seilbahn:** alle 9 s ein Kübel vom Rand in die Grube. Hineinlaufen genügt, unten steigt man von selbst aus. Schüsse gehen auch auf Gegner auf anderen Ebenen.
+- **Brecher:** Hebel 1 s halten, 2 s Warnlampe, 30 s Band und Backen, 20 s Pause. Gegner sterben darin, du nimmst 60 Schaden und wirst zur Seite geworfen. Leichen und Beute bleiben vor den Backen liegen.
+- **Lose Blöcke:** acht an den Kanten, 60 Leben. Sie fallen eine Ebene tiefer und rollen 12 m, 70 Schaden (Boss 80), danach sind sie Deckung.
+- **Falken:** fliegen auf, wo jemand rennt, auch Gegner. Einer kreist über einer versteckten Kiste.
 
 ## Valeria Village und Tungelheim Suburbs
 

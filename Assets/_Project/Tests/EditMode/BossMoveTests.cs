@@ -10,7 +10,7 @@ namespace Dustline.Tests
     // left standing when an attack is broken off.
     public class BossMoveTests
     {
-        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher };
+        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman };
 
         static BossMoveInfo Info(BossKind boss, BossMove move)
         {
@@ -36,7 +36,7 @@ namespace Dustline.Tests
             Assert.AreEqual(ReaperBoss.CatchLead, Info(BossKind.Reaper, BossMove.Catch).Contact);
             Assert.AreEqual(ReaperBoss.DiveSeconds, Info(BossKind.Reaper, BossMove.Dive).Contact);
             Assert.AreEqual(ReaperBoss.LeapWarn, Info(BossKind.Reaper, BossMove.Leap).Contact);
-            foreach (BossKind jumper in new[] { BossKind.Reaper, BossKind.Switchman, BossKind.Poacher })
+            foreach (BossKind jumper in new[] { BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman })
             {
                 Assert.AreEqual(VaultMath.Land, Info(jumper, BossMove.Leap).Contact);
                 Assert.GreaterOrEqual(Info(jumper, BossMove.Leap).Length, VaultMath.End);
@@ -58,6 +58,15 @@ namespace Dustline.Tests
             Assert.AreEqual(PoacherBoss.WhistleWarn, Info(BossKind.Poacher, BossMove.Whistle).Contact);
             Assert.AreEqual(PoacherMath.LightsWarn, Info(BossKind.Poacher, BossMove.Vanish).Contact);
             Assert.AreEqual(PoacherBoss.OpenSeconds, Info(BossKind.Poacher, BossMove.Stun).Length);
+            Assert.AreEqual(PowdermanMath.StickRelease, Info(BossKind.Powderman, BossMove.Throw).Contact);
+            Assert.AreEqual(PowdermanMath.KegWarn, Info(BossKind.Powderman, BossMove.Roll).Contact);
+            Assert.AreEqual(PowdermanMath.DrillWarn, Info(BossKind.Powderman, BossMove.Drill).Contact);
+            Assert.AreEqual(PowdermanMath.SlamWarn, Info(BossKind.Powderman, BossMove.Slam).Contact);
+            Assert.AreEqual(PowdermanMath.ClearRelease, Info(BossKind.Powderman, BossMove.Clear).Contact);
+            Assert.AreEqual(PowdermanMath.HornWarn, Info(BossKind.Powderman, BossMove.Horn).Contact);
+            Assert.AreEqual(PowdermanMath.FuseLight, Info(BossKind.Powderman, BossMove.Fuse).Contact);
+            Assert.AreEqual(PowdermanMath.FuseLock, Info(BossKind.Powderman, BossMove.Brace).Contact);
+            Assert.AreEqual(PowdermanBoss.StunSeconds, Info(BossKind.Powderman, BossMove.Stun).Length);
         }
 
         static IEnumerable<string> Clips()

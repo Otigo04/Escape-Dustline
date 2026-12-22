@@ -385,6 +385,13 @@ namespace Dustline.Enemies
                     if (Due(age, 0, 0.36f))
                         CombatFx.Shake(0.15f, 0.05f);
                     break;
+                case BossKind.Powderman:
+                    // the box into the rock, and the whole wall answers
+                    if (!Due(age, 0, 0.36f))
+                        return;
+                    CombatFx.Splinters(AbilityFx.GroundUnder(transform) + transform.forward * 0.7f + Vector3.up * 0.1f, DestructibleKind.Sandbag, Dust);
+                    CombatFx.Shake(0.3f, 0.1f);
+                    break;
                 case BossKind.Compactor:
                     // three times the door into the ground
                     if (!Due(age, 0, 0.3f) && !Due(age, 1, 0.58f) && !Due(age, 2, 0.86f))

@@ -42,6 +42,11 @@ namespace Dustline.Quests
         // Is the player in the cabin of the gondola? Set by the same (condition "last_gondola"). Like In415Now it has to be
         // true still while RaidManager.Extract runs.
         public static Func<bool> InGondolaNow;
+        // Does the player ride a bucket of the ropeway right now? Set by Kestrel Quarry (condition "on_ropeway").
+        public static Func<bool> OnRopewayNow;
+        // How many of the four ways are blasted open? Set by the same (condition "blasts:<n>"). Asked once more when the raid
+        // ends, so it has to answer still while RaidManager.Extract runs.
+        public static Func<int> BlastsOpenedNow;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -54,6 +59,8 @@ namespace Dustline.Quests
             In415Now = null;
             OnSledNow = null;
             InGondolaNow = null;
+            OnRopewayNow = null;
+            BlastsOpenedNow = null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -227,6 +234,14 @@ namespace Dustline.Quests
                 ForestDirector.Current.Force(ForestEvent.LightsComeOn);
         }
 
+        // ----- Kestrel Quarry -----
+
+        bool OnQuarry => mapId == QuarryPlan.MapId;
+
+        bool OnRopeway => OnQuarry && OnRopewayNow != null && OnRopewayNow();
+
+        int BlastsOpened => OnQuarry && BlastsOpenedNow != null ? BlastsOpenedNow() : 0;
+
         // ----- set up -----
 
         void PlaceWork()
@@ -389,7 +404,7 @@ namespace Dustline.Quests
                 }
                 else
                 {
-                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, OnSled = OnSled, Time = Now });
+                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, OnSled = OnSled, OnRopeway = OnRopeway, Blasts = BlastsOpened, Time = Now });
                     if (!zone.Quest.secret)
                         Tell($"{zone.Quest.name}: {zone.Place.name} done, now extract");
                 }
@@ -479,11 +494,12 @@ namespace Dustline.Quests
             return ids.ToArray();
         }
 
-        // a zone that asks for gear, tall crop, the dust storm, a train or the sled waits until it is so
+        // a zone that asks for gear, tall crop, the dust storm, a train, the sled, the ropeway or open ways waits until it is so
         bool ReadyFor(QuestObjective o)
         {
             if ((o.cond.Contains(QuestKinds.InWheat) && !InWheat) || (o.cond.Contains(QuestKinds.Storm) && !StormRuns) ||
-                (o.cond.Contains(QuestKinds.OnTrain) && !OnTrain) || (o.cond.Contains(QuestKinds.OnSled) && !OnSled))
+                (o.cond.Contains(QuestKinds.OnTrain) && !OnTrain) || (o.cond.Contains(QuestKinds.OnSled) && !OnSled) ||
+                (o.cond.Contains(QuestKinds.OnRopeway) && !OnRopeway) || !QuestKinds.BlastsReached(o.cond, BlastsOpened))
                 return false;
             foreach (string c in o.cond)
                 if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal))
@@ -524,6 +540,8 @@ namespace Dustline.Quests
                 RingStands = rank == EnemyRank.Boss && RingStands,
                 OnTrain = OnTrain,
                 OnSled = OnSled,
+                OnRopeway = OnRopeway,
+                Blasts = BlastsOpened,
                 X = at.x,
                 Z = at.z,
                 Time = Now
@@ -561,6 +579,7 @@ namespace Dustline.Quests
             r.EndZ = at.z;
             r.Left415 = In415;
             r.LeftGondola = InGondola;
+            r.Blasts = BlastsOpened;
         }
 
         static void Tell(string line) => Note?.Invoke(line);

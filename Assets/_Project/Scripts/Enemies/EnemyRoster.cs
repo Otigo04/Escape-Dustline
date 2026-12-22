@@ -40,6 +40,8 @@ namespace Dustline.Enemies
         public const string Switchman = "Enemy_Switchman";
         // Blackpine Forest (Enemies/Forest, built by Dustline > Build Forest Enemies)
         public const string Poacher = "Enemy_Poacher";
+        // Kestrel Quarry (Enemies/Quarry, built by Dustline > Build Quarry Enemies)
+        public const string Powderman = "Enemy_Powderman";
 
         // the map (RaidMaps id) that uses them
         public const string IndustrialMap = "industrial";

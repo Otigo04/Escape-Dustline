@@ -6,7 +6,8 @@ namespace Dustline.Raid
     // CallIn: always open, but the pickup takes long and the signal is loud (enemies come to it).
     // Train: open only while the train stands there: from "opens after" on for TrainStands seconds, again every TrainEvery.
     // Gondola: the same for the cabin of Blackpine Forest (GondolaStands, GondolaEvery).
-    public enum ExitRule { Always, OpensAfter, CallIn, Train, Gondola }
+    // TwoBlasts: shut until BlastsNeeded ways of Kestrel Quarry are blasted free (QuarryBlasts.Opened).
+    public enum ExitRule { Always, OpensAfter, CallIn, Train, Gondola, TwoBlasts }
 
     // The pure rules of an exit, for ExtractionZone and the tests.
     public static class ExitRules
@@ -19,11 +20,16 @@ namespace Dustline.Raid
         public const float TrainFirst = 255f, TrainEvery = 240f, TrainStands = 45f;
         // the last gondola of Blackpine Forest (ForestGondola moves the cabin by the same numbers)
         public const float GondolaFirst = 180f, GondolaEvery = 180f, GondolaStands = 40f;
+        // the Rim Trail of Kestrel Quarry
+        public const int BlastsNeeded = 2;
 
         // The storm of the raid clock (RaidClock, last call) opens every exit.
         // heldBackUntil: shut until this raid time whatever the rule says, 0 = not held back (RaidSpawns).
-        public static bool IsOpen(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen, float heldBackUntil = 0f) =>
-            forcedOpen || elapsed >= OpenTime(rule, opensAfter, heldBackUntil) && (!Comes(rule) || Wait(rule, opensAfter, elapsed) <= 0f);
+        // blasts: how many ways are blasted free so far, only asked for by TwoBlasts.
+        public static bool IsOpen(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen, float heldBackUntil = 0f, int blasts = 0) =>
+            forcedOpen || elapsed >= OpenTime(rule, opensAfter, heldBackUntil) && (!Comes(rule) || Wait(rule, opensAfter, elapsed) <= 0f) && BlastsMissing(rule, blasts) == 0;
+
+        static int BlastsMissing(ExitRule rule, int blasts) => rule == ExitRule.TwoBlasts ? Mathf.Max(0, BlastsNeeded - blasts) : 0;
 
         // It is only there for a while, and comes again.
         static bool Comes(ExitRule rule) => rule == ExitRule.Train || rule == ExitRule.Gondola;
@@ -56,8 +62,8 @@ namespace Dustline.Raid
         public static float HoldSeconds(ExitRule rule, float baseHold, bool forcedOpen) =>
             rule == ExitRule.CallIn && !forcedOpen ? Mathf.Max(baseHold, CallInHold) : baseHold;
 
-        // A short line for the minimap and the HUD: "opens 2:13", "call-in", "train in 2:13", "gondola in 2:13" or empty.
-        public static string Status(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen, float heldBackUntil = 0f)
+        // A short line for the minimap and the HUD: "opens 2:13", "call-in", "train in 2:13", "gondola in 2:13", "2 blasts to go" or empty.
+        public static string Status(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen, float heldBackUntil = 0f, int blasts = 0)
         {
             if (forcedOpen)
                 return "";
@@ -69,6 +75,9 @@ namespace Dustline.Raid
                 bool train = rule == ExitRule.Train;
                 return wait > 0f ? (train ? "train in " : "gondola in ") + Clock(wait) : "leaves in " + Clock(train ? TrainLeaves(opensAfter, elapsed) : GondolaLeaves(opensAfter, elapsed));
             }
+            int missing = BlastsMissing(rule, blasts);
+            if (missing > 0)
+                return missing == 1 ? "1 blast to go" : missing + " blasts to go";
             float open = OpenTime(rule, opensAfter, heldBackUntil);
             if (elapsed < open)
                 return "opens in " + Clock(open - elapsed);

@@ -73,6 +73,7 @@ namespace Dustline.Quests
                 case "the_reaper": return "The Reaper";
                 case "the_switchman": return "The Switchman";
                 case "the_poacher": return "The Poacher";
+                case "the_powderman": return "The Powderman";
                 default: return "a boss";
             }
         }
@@ -149,6 +150,8 @@ namespace Dustline.Quests
                 else if (c == QuestKinds.The415) parts.Add("on the 4:15");
                 else if (c == QuestKinds.OnSled) parts.Add("while riding the sled");
                 else if (c == QuestKinds.LastGondola) parts.Add("with the gondola");
+                else if (c == QuestKinds.OnRopeway) parts.Add("while riding the ropeway");
+                else if (QuestKinds.BlastsOf(c) > 0) parts.Add(QuestKinds.BlastsOf(c) == 1 ? "with a way blasted open" : $"with {QuestKinds.BlastsOf(c)} ways blasted open");
                 else if (c == "energy") parts.Add("with an energy weapon");
                 else if (c.StartsWith("weapon:", StringComparison.Ordinal)) parts.Add("with the " + Name(c.Substring(7), itemName));
                 else if (c.StartsWith(QuestKinds.Buff, StringComparison.Ordinal)) parts.Add("on " + Name(QuestKinds.ConditionItem(c), itemName));

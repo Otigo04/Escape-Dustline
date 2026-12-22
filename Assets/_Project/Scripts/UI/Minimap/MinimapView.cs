@@ -59,16 +59,20 @@ namespace Dustline.UI
             public readonly System.Func<bool> Running;
             public readonly System.Func<Vector3> Place;
 
-            public EventMark(string label, System.Func<bool> running, System.Func<Vector3> place)
+            // a way that is open (Kestrel Quarry): another sign and color, and not shown at the edge when it is far away
+            public readonly bool Way;
+
+            public EventMark(string label, System.Func<bool> running, System.Func<Vector3> place, bool way = false)
             {
                 Label = label;
                 Running = running;
                 Place = place;
+                Way = way;
             }
         }
 
         List<EventMark> events;
-        static readonly Color EventColor = new Color(1f, 0.5f, 0.15f);
+        static readonly Color EventColor = new Color(1f, 0.5f, 0.15f), WayColor = new Color(0.9f, 0.86f, 0.76f);
         VisualElement[] smallEvents, bigEvents;
 
         // maps with upper floors: marks on another storey are faint, a badge shows the player's own (hidden on the ground)
@@ -348,6 +352,19 @@ namespace Dustline.UI
                 foreach (ForestEvent kind in System.Enum.GetValues(typeof(ForestEvent)))
                     if (ForestEventPlan.MapLabel(kind) != "")
                         marks.Add(new EventMark(ForestEventPlan.MapLabel(kind), () => forest.IsRunning(kind), () => forest.PlaceOf(kind)));
+            QuarryDirector quarry = QuarryDirector.Current;
+            if (quarry != null)
+            {
+                foreach (QuarryEvent kind in System.Enum.GetValues(typeof(QuarryEvent)))
+                    marks.Add(new EventMark(QuarryEventPlan.MapLabel(kind), () => quarry.IsRunning(kind), () => quarry.PlaceOf(kind)));
+                QuarryBlasts blasts = quarry.Blasts;
+                for (int i = 0; i < blasts.Count; i++)
+                {
+                    int site = i;
+                    marks.Add(new EventMark("Blast", () => blasts.StateOf(site) == BlastState.Counting, () => blasts.PlaceOf(site)));
+                    marks.Add(new EventMark("Open way", () => blasts.StateOf(site) == BlastState.Open, () => blasts.PlaceOf(site), true));
+                }
+            }
             return marks;
         }
 
@@ -357,16 +374,19 @@ namespace Dustline.UI
             if (events == null)
             {
                 // the directors create themselves when the scene has loaded, maybe after this view
-                if (HarvestDirector.Current == null && IndustrialDirector.Current == null && DepotDirector.Current == null && ForestDirector.Current == null)
+                if (HarvestDirector.Current == null && IndustrialDirector.Current == null && DepotDirector.Current == null && ForestDirector.Current == null &&
+                    (QuarryDirector.Current == null || QuarryDirector.Current.Blasts == null))
                     return;
                 events = EventsHere();
                 smallEvents = new VisualElement[events.Count];
                 bigEvents = new VisualElement[events.Count];
                 for (int i = 0; i < events.Count; i++)
                 {
-                    smallEvents[i] = AddQuestMark(small, smallArrow, EventColor);
-                    bigEvents[i] = AddQuestMark(big, bigArrow, EventColor);
-                    bigEvents[i].Add(MarkLabel(events[i].Label, EventColor));
+                    Color color = events[i].Way ? WayColor : EventColor;
+                    string sign = events[i].Way ? "^" : "!";
+                    smallEvents[i] = AddQuestMark(small, smallArrow, color, sign);
+                    bigEvents[i] = AddQuestMark(big, bigArrow, color, sign);
+                    bigEvents[i].Add(MarkLabel(events[i].Label, color));
                 }
             }
 
@@ -381,6 +401,8 @@ namespace Dustline.UI
                 var offset = new Vector2((q.x - p.x) * smallMapPx, -(q.y - p.y) * smallMapPx);
                 offset = MinimapMath.ClampToSquare(offset, half - QuestMark * 0.5f - 2f, out bool clamped);
                 smallEvents[i].style.translate = new Translate(half + offset.x - QuestMark * 0.5f, half + offset.y - QuestMark * 0.5f);
+                if (clamped && events[i].Way)
+                    smallEvents[i].style.display = DisplayStyle.None;
                 smallEvents[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : 1f;
                 if (BigOpen)
                     bigEvents[i].style.translate = new Translate(q.x * BigInner - QuestMark * 0.5f, (1f - q.y) * BigInner - QuestMark * 0.5f);
@@ -401,7 +423,7 @@ namespace Dustline.UI
         }
 
         // under the player arrow, so the arrow stays on top when the player stands on the spot
-        static VisualElement AddQuestMark(VisualElement parent, VisualElement below, Color color)
+        static VisualElement AddQuestMark(VisualElement parent, VisualElement below, Color color, string sign = "!")
         {
             var mark = new VisualElement { pickingMode = PickingMode.Ignore };
             mark.style.position = Position.Absolute;
@@ -413,7 +435,7 @@ namespace Dustline.UI
             mark.style.alignItems = Align.Center;
             mark.style.justifyContent = Justify.Center;
             SetBorder(mark, 3f, new Color(0.25f, 0.16f, 0f), QuestMark * 0.5f);
-            var bang = new Label("!") { pickingMode = PickingMode.Ignore };
+            var bang = new Label(sign) { pickingMode = PickingMode.Ignore };
             bang.style.fontSize = 24f;
             bang.style.unityFontStyleAndWeight = FontStyle.Bold;
             bang.style.color = new Color(0.15f, 0.1f, 0f);

@@ -29,6 +29,8 @@ namespace Dustline.Raid
                 homes.AddRange(DepotLayout.BossHomes());
             else if (sceneName == Core.SceneNames.RaidForest)
                 homes.AddRange(ForestLayout.BossHomes());
+            else if (sceneName == Core.SceneNames.RaidQuarry)
+                homes.AddRange(QuarryLayout.BossHomes());
             return homes;
         }
 

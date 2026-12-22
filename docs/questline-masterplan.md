@@ -76,7 +76,7 @@ Der Plan umfasst **4 Händler mit 162 Story-Quests in 38 Kapiteln, 37 Hauptstory
 | Objekt | Schema | Beispiel |
 | --- | --- | --- |
 | Händler | Stock-ID aus dem Spiel, Kürzel `QM`, `WD`, `AD`, `SD` (später `ZEI`, `FOR`) | `weapon_dealer`, `WD` |
-| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `fields`, `industrial`, `depot`, `forest` |
+| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `fields`, `industrial`, `depot`, `forest`, `quarry` |
 | Quest | `Q-<KÜRZEL>-<KAPITEL>-<NR>` | `Q-WD-02-02` |
 | Hauptstory-Quest | `Q-MAIN-<AKT>-<NR>` | `Q-MAIN-3-02` |
 | Wiederholbare Quest | `R-<KÜRZEL>-<NR>`, `R-WEEK-<NR>` | `R-QM-01` |
@@ -130,8 +130,9 @@ Quests benutzen nur Orte, die es in den Map-Specs gibt.
 | `industrial` | Tungelheim Industrial Zone | schwer | Werktor, Lagerhallen, Rail Yard, Kraftwerk, Raffinerie, Fabrikhalle, Schrottplatz, Schmelze mit Foreman-Büro und Tresor | geplant, „Coming soon“ |
 | `depot` | Tungelheim Depot | mittel | Güterschuppen, Rangierbahnhof, Ablaufberg-Turm, Stellwerk, Tafel, Bahnsteig, Kohlenhof, Wasserturm, Nordstern (Speisewagen, Schlafwagen), Bahnhofsplatz, Lokschuppen (Liste mit Punkten in 10.9), Ausgänge Service Road, The 4:15, Handcar | im Bau (`docs/superpowers/specs/2026-12-22-rail-depot-design.md`) |
 | `forest` | Blackpine Forest | schwer | Försterhaus, Wintermarkt mit Baum und Karussell, Sägewerk, Jägerlager, gefrorener See mit Flugzeug und Bootshaus, Seilbahnstation, Steinkreis, Wolfshöhle, Jagdhütte, Rodelbahn (Liste mit Punkten in 10.10), Ausgänge Forest Road, Last Gondola, Ranger Flare | im Bau (`docs/superpowers/specs/2026-12-22-blackpine-forest-design.md`) |
+| `quarry` | Kestrel Quarry | mittel | Waage, Badeplatz am türkisen See, Schaufelradbagger, Werkstatthalle, Brecher, Bohrfeld, Falkenstatue, Goldader, Bergstation, Kantine, Pulvermagazin, Aussichtspunkt (Liste mit Punkten in 10.12), Ausgänge Quarry Gate, Stone Truck, Rim Trail | im Bau (`docs/superpowers/specs/2026-12-23-kestrel-quarry-design.md`) |
 
-Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10, Depot 12, Blackpine Forest 18. Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die sechs übrigen Maps haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain, Harbor, Checkpoint Zero in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
+Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10, Depot 12, Kestrel Quarry 14, Blackpine Forest 18. Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die fünf übrigen Maps haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain, Harbor, Checkpoint Zero in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
 
 ### 2.4 Bosse
 
@@ -142,6 +143,7 @@ Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsich
 | **The Reaper** (Sense in Schlagfolgen, Sicheln, Erdreihen, taucht im Weizen unter, ruft seine Erntehelfer als Vogelscheuchen, zündet am Ende seinen Weizenring an) | Harvest Fields, Dreschplatz | keins | Reaper's Sickle | Akt VII, Weapon Dealer Kapitel 8; war der Erntemeister Lindner (10.8) |
 | **The Switchman** (Weichenhebel, Signallaterne, dreht die Drehscheibe, lässt Wagen aus den Toren rollen) | Depot, Lokschuppen | keins | Switchman's Lantern | Akt VIII, Weapon Dealer Kapitel 9; war der Stellwerksmeister Konrad Ahlers (10.9) |
 | **The Poacher** (lange Büchse, wirft Bäreneisen, pfeift zwei Hunde heran, löscht am Ende die Lampen: dann sieht man nur noch seine Spuren) | Blackpine Forest, Jagdhütte | zwei Hunde | Poacher's Whistle | Akt IX, Weapon Dealer Kapitel 10; war der Förster Elias Kray (10.10) |
+| **The Powderman** (Dynamit, rollende Fässer, Bohrlochreihen, sprengt die Deckung weg, zieht jeden Angriff mit Horn oder Zuruf vor) | Kestrel Quarry, Pulvermagazin | keins | Powderman's Plunger | Akt X, Weapon Dealer und Armor Dealer Kapitel 13; war der Sprengmeister Anton Rieker (10.12) |
 | **The Foreman** (Phasen, ruft Verstärkung, Ofen als Gefahrenzone) | Industrial, Schmelze | Elite-Raider | Foreman's Master Key, Rivet Cannon und Welding Mask (5 %) | Akt IV, Weapon Dealer Kapitel 5 |
 
 ### 2.5 Weltzustands-Flags
@@ -294,6 +296,14 @@ Die Arten, die das Spiel schon zählt (`QuestKind` in `TraderRanks.cs`), und die
 | Bedingung `last_gondola` | der Läufer ist mit der Seilbahn hinausgefahren (`QuestRaidDirector.InGondolaNow` am Ende des Raids) | `EXTRACT` |
 | `PLACE` am Ort `f_market_tree` | löst sofort das Ereignis „The Lights Come On“ aus (`ForestDirector.Force`) | `PLACE` |
 
+**Neu für Kestrel Quarry** (nur dort erfüllbar, `QuestContentTests` prüft das). Beide Fragen beantwortet die Map über eine statische Funktion am `QuestRaidDirector`; ohne sie gilt „nein“ und null Wege:
+
+| Baustein | Bedeutung | Gilt für |
+| --- | --- | --- |
+| Bedingung `on_ropeway` | der Läufer fährt gerade in einem Kübel der Seilbahn (`QuestRaidDirector.OnRopewayNow`) | `KILL`, `BOSS`, `STREAK`, `RAIDS` (beim Kill), `VISIT` (beim Halten) |
+| Bedingung `blasts:<n>` | mindestens n der vier Wege sind freigesprengt (`QuestRaidDirector.BlastsOpenedNow`), n von 1 bis 4 | `KILL`, `BOSS`, `STREAK`, `RAIDS` (beim Kill), `VISIT` (beim Halten), `EXTRACT` (am Ende des Raids) |
+| `SEARCH` mit `places` | ein Container an irgendeinem der Orte zählt (alle Maps) | `SEARCH` |
+
 Der Validator meldet eine Bedingung, auf die die Art nicht achtet.
 
 ### 4.3 Belohnungs-Bausteine
@@ -365,7 +375,7 @@ Die Wirtschaft hat Vorrang. Dieses Kapitel sagt nur, welches Katalog-Item welche
 | Markierungsspray, Funkmarker, Bolzenschneider, Dosimeter, Gasmaske | entfällt | `PLACE` und `VISIT` brauchen kein Werkzeug; `lockpick_set` übernimmt Schlösser |
 | Händler-Abzeichen | Kosmetik und Titel | über den Tailor |
 
-### 5.2 Neue Questitems (27)
+### 5.2 Neue Questitems (30)
 
 Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`), im Katalog und in der Icon-Liste. Seltenheit gibt die Farbe des Rahmens an, hat aber keinen Wert.
 
@@ -398,6 +408,9 @@ Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`),
 | `q_search_book` | Ranger's Search Book | 1x1 | Uncommon | Blackpine Forest, Försterhaus | `Q-MAIN-9-02` |
 | `q_pilot_log` | Pilot's Log | 1x1 | Uncommon | Blackpine Forest, Flugzeug im Eis | `Q-MAIN-9-03` |
 | `q_gondola_ticket` | Gondola Ticket No. 64 | 1x1 | Rare | Blackpine Forest, Seilbahnstation; in `Q-MAIN-9-06` ausgegeben | `Q-MAIN-9-05`, `Q-MAIN-9-06` |
+| `q_blast_log` | Blast Log | 1x1 | Uncommon | Kestrel Quarry, Bohrfeld | `Q-MAIN-10-02` |
+| `q_falcon_sketch` | Falcon Sketch | 1x1 | Rare | Kestrel Quarry, Kantine | `Q-MAIN-10-03` |
+| `q_evac_order` | Clearance Order | 1x1 | Rare | Kestrel Quarry, Bergstation; in `Q-MAIN-10-06` ausgegeben | `Q-MAIN-10-05`, `Q-MAIN-10-06` |
 
 Die Gemini-Motive stehen in `tools/economy/motifs.js`, die Liste in `Icon Dump/Anforderungen/ICON-LISTE-WIRTSCHAFT.md` (Paket P5).
 
@@ -548,6 +561,17 @@ Frost, Bisse, eine Leuchtkugel. In der Wolfshöhle liegt ein Halsband: „Blackp
 | `Q-QM-09-02` | Clear Eyes | 20 | `f_wolf_den` 20 s halten | 800 Coins, XP XL, 2× Antibiotics | `Q-QM-09-01` |
 | `Q-QM-09-03` | Found | 24 | 2× über die Ranger Flare extrahieren | 1400 Coins, XP XL, 2× Iron Stim | `Q-QM-09-02`, `Q-MAIN-9-05` |
 
+### 6.10 Kapitel 12 – „Kalk und Ohren“ (Rang 3 bis 4, Level 14 bis 22, Kestrel Quarry)
+
+Die Kapitel 10 und 11 gehören den Runden (10.11). Sie prüft, ob der türkise See giftig ist (nein, nur Kalk und Licht), und macht im Steinbruch einen Hörtest. Einmal saß ein Mann von dort bei ihr, Blut am Kragen, und fragte, warum sie flüstert. Sie flüsterte nicht. Dass sie ihm damals sagte, da sei nichts zu machen, war nur halb wahr: Knochen hören noch. Zuletzt legt der Läufer ein Stethoskop an den Fuß der Falkenstatue, in deren Flügel Junge sitzen.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-QM-12-01` | Bathing Season | 14 | `k_jetty` bei Tag 30 s halten; 2× Healing Salve benutzen | 420 Coins, XP L, 2× Trauma Kit | – |
+| `Q-QM-12-02` | Say That Again | 15 | `k_drill` 20 s halten, wenn zwei Wege freigesprengt sind | 500 Coins, XP XL, 2× Focus Stim | `Q-QM-12-01` |
+| `Q-QM-12-03` | Six Tins of Beans | 17 | 6× Canned Beans in `k_canteen` ablegen, 5 s; `k_canteen` 20 s halten | 560 Coins, XP XL, Shadow Stim | `Q-QM-12-02` |
+| `Q-QM-12-04` | Second Opinion | 22 | 1× Stethoscope an `k_statue` ablegen, 5 s; 8 Raider | 1000 Coins, XP XL, 2× Iron Stim | `Q-QM-12-03`, `Q-MAIN-10-04` |
+
 ## 7. Questline Weapon Dealer (`WD`) – „Das Fass ist nie leer“
 
 20 Quests in 5 Kapiteln (der Weapon Dealer hat 5 Ränge). Roter Faden: Der Läufer findet heraus, dass der Weapon Dealer den Block Captain bewaffnet hat, und hilft ihm, das wiedergutzumachen oder es zu vertuschen. Die Kapitel-Namen: Frisch angezapft, Gärzeit, Trübes Fass, Letzte Runde, Legenden.
@@ -686,6 +710,18 @@ Früher fuhr er sein Bier auf der Rodelbahn zum Wintermarkt. Kray kaufte jeden H
 | `Q-WD-10-02` | On the Rocks | 20 | 6 Gegner am gefrorenen See (`f_lake`) | 800 Coins, XP XL, 80× Rifle Ammo AP | `Q-WD-10-01` |
 | `Q-WD-10-03` | Fair Chase | 24 | The Poacher mit der Hunting Rifle besiegen | 850 Coins, XP Boss, Military Ruck | `Q-WD-10-02`, `Q-WD-08-03`, `Q-MAIN-9-04` |
 
+### 7.11 Kapitel 13 – „Der Korken“ (Rang 3 bis 4, Level 14 bis 26, Kestrel Quarry)
+
+Die Kapitel 11 und 12 gehören den Runden (10.11). Ein Steinbruch ist eine Flasche, und in jedem Hals steckt ein Korken. Früher fuhr sein Bier mit der Seilbahn hinunter, ein Fass je Kübel. Rieker kaufte seine Zünder bei ihm, zählte sie zweimal und grüßte den Hund. Für ihn stand etwas im Keller, das zu laut ist für jeden, der Ohren hat.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-WD-13-01` | Pulling the Cork | 14 | 10 Gegner; extrahieren, wenn zwei Wege freigesprengt sind | 600 Coins, XP L, 4× Frag Grenade | – |
+| `Q-WD-13-02` | Bucket Service | 16 | 4 Gegner von der fahrenden Seilbahn aus | 620 Coins, XP XL, 80× Rifle Ammo AP | `Q-WD-13-01` |
+| `Q-WD-13-03` | On the House | 19 | 10 Raider am Fuß der Nordwand (`k_north_wall`), dort rollen die losen Blöcke hin | 850 Coins, XP XL, 4× Shock Grenade | `Q-WD-13-02` |
+| `Q-WD-13-04` | Faster Than the Plan ⏱ | 22 | 6 Gegner; mit allen vier Wegen frei extrahieren – alles in einem Raid, 8 Minuten | 950 Coins, XP XL, Hand Cannon | `Q-WD-13-03` |
+| `Q-WD-13-05` | The Big One | 26 | The Powderman 3× besiegen; 6 Veteranen oder Champions; einmal mit allen vier Wegen frei extrahieren | 200 Coins, XP Boss + 4000, Compactor's Scrap Launcher, Titel „The Big One“ | `Q-WD-13-04`, `Q-MAIN-10-04` |
+
 ## 8. Questline Armor Dealer (`AD`) – „Das Tor“
 
 17 Quests in 4 Kapiteln. Roter Faden: Der Armor Dealer will die Suburbs zurückholen. Das Tor von Sunset Heights ist sein eigener Entwurf, und er kennt seine Schwachstelle. Der Läufer entscheidet, wie das Tor fällt.
@@ -804,6 +840,18 @@ Gleise überqueren wie früher mit den Rekruten, das Labyrinth im Rangierbahnhof
 | `Q-AD-10-02` | Three Winters | 20 | Serie: 3 Raids nacheinander extrahieren, je 5+ Kills | 1300 Coins, XP XL, Night Ops Helmet | `Q-AD-10-01` |
 | `Q-AD-10-03` | Good Timber | 22 | 10 Raider im Hof des Sägewerks (`f_sawmill_yard`); `f_sawmill` 25 s halten | 1000 Coins, XP XL, Composite Plate | `Q-AD-10-02` |
 | `Q-AD-10-04` | An Uninvited Guest | 25 | `f_lodge` 25 s halten (vor der Tür des Poachers); 6 Veteranen oder Champions | 1200 Coins, XP XL, 2× Iron Stim | `Q-AD-10-03`, `Q-MAIN-9-05` |
+
+### 8.11 Kapitel 13 – „Die Prüfung“ (Rang 3 bis 4, Level 14 bis 28, Kestrel Quarry)
+
+Die Kapitel 11 und 12 gehören den Runden (10.11). Erst geht es um Höhe, Leitplanken und die Steine für die Grenzmauer. Dann sein zweites Geheimnis nach dem Tor: Als Polizeichef musste er einmal im Jahr die Sirene im Steinbruch prüfen. Beim letzten Mal regnete es, und er unterschrieb am Schreibtisch „Geprüft. In Ordnung.“ Vier Wochen später kam Sprengung 2207. Zuletzt streicht er die Zeile durch.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-AD-13-01` | Three Floors | 14 | `k_wheel`, `k_drill` und `k_cable` je 5 s halten – alles in einem Raid | 560 Coins, XP L, Plate Carrier | – |
+| `Q-AD-13-02` | King of the Hill | 16 | 12 Raider auf der nördlichen Kante (`k_rim`) | 1000 Coins, XP XL, Heavy Boots | `Q-AD-13-01` |
+| `Q-AD-13-03` | Keep Hands Clear | 18 | 4 Raider in den Backen des Brechers (`k_jaws`) | 600 Coins, XP XL, Riot Helmet | `Q-AD-13-02` |
+| `Q-AD-13-04` | Three Loads of Stone | 23 | Serie: 3 Raids nacheinander extrahieren, je 6+ Kills | 1400 Coins, XP XL, Warlord Plate | `Q-AD-13-03` |
+| `Q-AD-13-05` | The Inspection | 28 | `k_drill` 10 s halten; 5 Veteranen oder Champions; The Powderman; über den Rim Trail extrahieren – alles in einem Raid | 1700 Coins, XP Boss + 4000, Juggernaut Suit, Titel „Safety First“ | `Q-AD-13-04`, `Q-MAIN-10-05` |
 
 ## 9. Questline Scrap Dealer (`SD`) – „Alles hat seinen Preis“
 
@@ -929,7 +977,18 @@ Elf Jahre hatte sie dort einen Stand, ihr Mann hat die Lichter verkabelt. Auf de
 | `Q-SD-09-03` | The Honest Road | 21 | `f_boathouse` 5 s halten; 2 Container am See (`f_lake`) durchsuchen – alles in einem Raid | 800 Coins, XP XL, Shadow Stim | `Q-SD-09-02` |
 | `Q-SD-09-04` | Three Rolls of Silver | 26 | 3× Roll of Silver Coins an `f_stone_circle` ablegen, 5 s; `f_stone_circle` nachts 30 s halten | 650 Coins, XP XL, Ruby Brooch | `Q-SD-09-03`, `Q-MAIN-9-05` |
 
-## 10. Hauptstory – „Die Dustline“ (9 Akte, 37 Quests)
+### 9.10 Kapitel 12 – „Der Ring und der Vogel“ (Rang 4, Level 14 bis 25, Kestrel Quarry)
+
+Die Kapitel 10 und 11 gehören den Runden (10.11). Ein Falke hat ihr beim Baden den Ring gestohlen. Seitdem respektiert sie ihn und will ihn trotzdem kriegen. Dazwischen: Branntwein unter Kies im Kübel, ihr Mann mit Höhenangst im Kübel dahinter und eine Goldader, über die alle lachten, bis einer ein Haus kaufte. Am Ende liegen zwei Ringe im Nest.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-SD-12-01` | Thieves With Feathers | 14 | 2 Falkenverstecke durchsuchen (je Raid liegt eins unter dem kreisenden Falken) | 480 Coins, XP L, 2× Scavenger Stim | – |
+| `Q-SD-12-02` | Nothing to Declare | 16 | mit der Seilbahn fahren (`k_ropeway`, 4 s); mit dem Stone Truck extrahieren – alles in einem Raid | 700 Coins, XP XL, Shadow Stim | `Q-SD-12-01` |
+| `Q-SD-12-03` | Fool's Gold | 20 | `k_vein` 20 s halten (erst nach der Sprengung erreichbar); 10 Container durchsuchen | 700 Coins, XP XL, Gold Bar | `Q-SD-12-02` |
+| `Q-SD-12-04` | The Ring and the Bird | 25 | 4 Falkenverstecke durchsuchen; 8 Veteranen oder Champions; `k_lookout` nachts 30 s halten | 1000 Coins, XP Boss + 2000, Exo Greaves, Gold Ring, Titel „Falconer“ | `Q-SD-12-03`, `Q-MAIN-10-04` |
+
+## 10. Hauptstory – „Die Dustline“ (10 Akte, 43 Quests)
 
 Die Hauptstory verbindet die vier Händler-Linien mit Mara und den drei Bossen. Der rote Faden: Die Raider sind keine zufälligen Banden. Auf Befehlsblättern mit einem Nietenkopf-Stempel steht eine Hand, die den Scrap Warlord, den Block Captain und alles dahinter führt. Der Läufer folgt den Blättern von Map zu Map bis zur Schmelze. Am Ende entscheidet er, wem die Beute des Foreman nützen soll.
 
@@ -1185,6 +1244,55 @@ Daten: `Resources/Quests/quests.rounds.json`. Jede Karte hat normale Aufträge, 
 | `Q-QM-11-01` | House Calls | `suburbs` | 6 | 600 Coins, XP L, 3x `healing_salve` | – |
 | `Q-WD-12-02` | Noise Complaint | `suburbs` | 14 | 1300 Coins, XP Boss, `breacher` | – |
 
+### 10.12 Akt X – „Entwarnung“ (Kestrel Quarry, Level 14 bis 26)
+
+Ein Nebenakt wie VII bis IX: Er hängt nur an `Q-MAIN-1-02`. Er erzählt, warum einer jeden warnt, den er umbringen will. Daten: `Resources/Quests/quests.quarry.json`.
+
+**Die Geschichte des Powderman.** Anton Rieker war Sprengmeister, sein Bruder Jonas Steinmetz. Vor jeder Sprengung das Horn, dann zählen, dann feuern, und jede bekam eine Zeile im Buch. Bei Nummer 2207 war die Sirene tot. Er zündete trotzdem, weil der Plan es sagte. Jonas stand noch in der Grube. Der Knall nahm Anton das Gehör, und seitdem fehlt das Horn in keiner Zeile mehr. In der Nacht der Räumung heulten in Tungelheim eine Stunde lang die Sirenen. Er hörte sie nicht. Für ihn ist die Schicht nie zu Ende gegangen.
+
+Die Quests geben die Teile einzeln heraus: ein Horn, das jemand gelernt hat (10-01); die Zeile 2207 und darunter nur „Jonas.“ (10-02); die Skizze auf der Speisekarte: Den Falken haute Jonas in seinen Mittagspausen, für Antons vierzigsten Geburtstag, „der Einzige, der aufsieht, wenn sie fliegen“ (10-03); „Jonas. Shift’s over.“ (10-04); der Räumungsbefehl, noch versiegelt: „Achtet auf die Sirenen“, in Maras eigener Schrift, an einen Mann, von dem sie wusste, dass er taub ist (10-05). Am Ende schreibt sie ihm auf die Rückseite, groß, damit es niemand hören muss, und der Läufer legt es an die Statue.
+
+Der Boss kommt wieder, weil er jeden Morgen zur Frühschicht geht. Aber seit dem Finale bläst er um fünf ein einziges langes Mal: Entwarnung. Er geht jetzt nach Hause.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-MAIN-10-01` | Three Times the Horn | 14 | `k_weigh` 10 s halten; extrahieren, wenn mindestens ein Weg freigesprengt ist | 380 Coins, XP L | `Q-MAIN-1-02` |
+| `Q-MAIN-10-02` | Number 2207 | 15 | `q_blast_log` auf dem Bohrfeld (`k_drill`) bergen | 450 Coins, XP XL | `Q-MAIN-10-01` |
+| `Q-MAIN-10-03` | On the Back of the Menu | 16 | `q_falcon_sketch` in der Kantine (`k_canteen`) bergen; `k_statue` 15 s halten | 520 Coins, XP XL | `Q-MAIN-10-02` |
+| `Q-MAIN-10-04` | The Powderman | 18 | The Powderman besiegen | 1000 Coins, XP Boss | `Q-MAIN-10-03` |
+| `Q-MAIN-10-05` | Listen for the Sirens | 21 | `q_evac_order` an der Bergstation (`k_cable`) bergen; `k_lookout` 15 s halten | 750 Coins, XP XL | `Q-MAIN-10-04` |
+| `Q-MAIN-10-06` | All Clear | 26 | 10 Veteranen oder Champions; The Powderman nachts besiegen; `q_evac_order` (ausgegeben) an `k_statue` ablegen, 5 s; über den Rim Trail extrahieren | 3600 Coins, XP Boss + 4000, Harvester LMG, Titel „All Clear“ | `Q-MAIN-10-05` |
+
+> **Mara (`Q-MAIN-10-05`):** „Noch versiegelt. ... ‚Räumt das Gelände bis Mitternacht. Achtet auf die Sirenen.‘ Das ist meine Schrift. Vierzig davon habe ich am Küchentisch geschrieben. Und einen an Anton Rieker, der seit Nummer 2207 nichts mehr hört. Alle wussten das. Ich wusste das. Ich habe geschrieben: Achtet auf die Sirenen.“
+
+**Neu im Kanon:** Anton und Jonas Rieker; Mara schrieb die Räumungsbefehle; der Armor Dealer unterschrieb die Prüfung der Sirene am Schreibtisch (`Q-AD-13-05`); der Quartermaster hat Anton einmal untersucht (`Q-QM-12-02`, `Q-QM-12-04`).
+
+**Große Preise:** vier Quests mit Titel, nämlich `Q-MAIN-10-06`, `Q-WD-13-05`, `Q-AD-13-05` und `Q-SD-12-04`.
+
+**Quest-Orte im Steinbruch** (`quests.places.json`; die ersten zwölf stehen im Entwurf):
+
+| ID | Ort | Punkt (x; z) | Ebene | Benutzt von |
+| --- | --- | --- | --- | --- |
+| `k_weigh` | Waage an der Zufahrt | (-66; -64) r 5 | 0 | `Q-MAIN-10-01` |
+| `k_jetty` | Steg am Badeplatz | (-34; -42) r 4 | 0 | `Q-QM-12-01` |
+| `k_wheel` | Schaufelradbagger | (-4; -22) r 6 | 0 | `Q-AD-13-01` |
+| `k_garage` | Werkstatthalle | (4; -66) r 6 | 0 | noch frei |
+| `k_crusher` | Brecher | (60; -56) r 5 | 0 | noch frei |
+| `k_drill` | Bohrfeld | (-34; 34) r 5 | 1 | `Q-MAIN-10-02`, `Q-QM-12-02`, `Q-AD-13-01`, `Q-AD-13-05` |
+| `k_statue` | Falkenstatue | (34; 4) r 6 | 1 | `Q-MAIN-10-03`, `Q-MAIN-10-06`, `Q-QM-12-04` |
+| `k_vein` | Schlucht mit der Goldader | (11; 51) r 5 | 1 | `Q-SD-12-03` |
+| `k_cable` | Bergstation der Seilbahn | (-66; 60) r 5 | 2 | `Q-MAIN-10-05`, `Q-AD-13-01` |
+| `k_canteen` | Kantine | (-10; 68) r 6 | 2 | `Q-MAIN-10-03`, `Q-QM-12-03` |
+| `k_magazine` | Pulvermagazin | (68; 66) r 9 | 2 | noch frei |
+| `k_lookout` | Aussichtspunkt | (56; 10) r 4 | 2 | `Q-MAIN-10-05`, `Q-SD-12-04` |
+| `k_jaws` | Backen des Brechers mit Bandende | (56,5; -56) 7 x 5 | 0 | `Q-AD-13-03` |
+| `k_north_wall` | Fuß der Nordwand, Landeplatz der losen Blöcke | (-17; 11) 82 x 18 | 0 | `Q-WD-13-03` |
+| `k_rim` | ganze nördliche Kante | (0; 67) 176 x 42 | 2 | `Q-AD-13-02` |
+| `k_ropeway` | oberer Teil der Seilbahn | (-62; 58) r 40 | 2 | `Q-SD-12-02` |
+| `k_exit_truck` | Ausgang Stone Truck | (76; -80) r 8 | 0 | `Q-SD-12-02` |
+| `k_exit_rim` | Ausgang Rim Trail | (-82; 80) r 8 | 2 | `Q-MAIN-10-06`, `Q-AD-13-05` |
+| `k_cache_1` bis `k_cache_6` | die sechs möglichen Falkenverstecke (`QuarryLayout.FalconCaches`) | je r 3 | 0 bis 2 | `Q-SD-12-01`, `Q-SD-12-04` |
+
 ## 11. Wiederholbare Quests und Events
 
 Wiederholbare Aufträge halten das Spiel nach den Questlines am Laufen. Sie sind kein Ersatz für das Tagesgesuch der Händler (Spec 8.3): Das Tagesgesuch ist ein besserer Preis, die Aufträge hier sind Aufgaben. Alles wird offline mit dem Datum als Seed gewürfelt.
@@ -1353,7 +1461,7 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 | 20 bis 29 | 750 bis 4000 | XL bis Boss (Finale + 4000) | Epic, ab Level 28 Legendary |
 | 30 bis 38 | 750 bis 6500 | Boss (Finale + 4000 oder + 8000) | Legendary und Titel |
 
-- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields und Depot wie Suburbs 650, Blackpine Forest 1000).
+- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields und Depot wie Suburbs 650, Kestrel Quarry 800, Blackpine Forest 1000). Ein Falkenversteck gibt es nur einmal je Raid, es zählt als ein ganzer Raid.
 - Keine Kristalle: Die 110 sind mit 108 praktisch vergeben.
 - Jedes verlangte Item fällt auf einer offenen Map oder steht bei einem Händler, dessen Rang mit dem Level der Quest erreichbar ist.
 
@@ -1361,14 +1469,14 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 
 | Bereich | Quests |
 | --- | --- |
-| Quartermaster | 43 (18 + 10 + 3 + 4 + 3 + 5 Runden) |
-| Weapon Dealer | 49 (20 + 12 + 3 + 3 + 3 + 8 Runden) |
-| Armor Dealer | 49 (17 + 13 + 4 + 4 + 4 + 7 Runden) |
-| Scrap Dealer | 52 (18 + 11 + 4 + 4 + 4 + 11 Runden) |
-| Hauptstory | 37 (14 + 6 + 6 + 5 + 6) |
+| Quartermaster | 47 (18 + 10 + 3 + 4 + 3 + 4 + 5 Runden) |
+| Weapon Dealer | 54 (20 + 12 + 3 + 3 + 3 + 5 + 8 Runden) |
+| Armor Dealer | 54 (17 + 13 + 4 + 4 + 4 + 5 + 7 Runden) |
+| Scrap Dealer | 56 (18 + 11 + 4 + 4 + 4 + 4 + 11 Runden) |
+| Hauptstory | 43 (14 + 6 + 6 + 5 + 6 + 6) |
 | Boss-Aufträge `Q-IND` | 3 |
 | Geheimquests | 3 |
-| **Summe fest** | **236** |
+| **Summe fest** | **260** |
 | Tägliche Aufträge (Pool) | 9 |
 | Wöchentliche Aufträge (Pool) | 5 |
 | Events (Vorlagen) | 3 |
@@ -1395,7 +1503,7 @@ Von den alten Quests brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-
 
 ### 14.4 Stand der Items in der Wirtschaft
 
-- Je drei Questitems der Harvest Fields, des Depots und des Blackpine Forest kommen mit ihrer Map dazu. Die von Depot und Forest stehen samt den Boss-Trophäen bisher nur in `EconomyContent.cs`, noch nicht in `tools/economy/data.js` und `data2.js`: Vor dem nächsten Lauf von `gen-cs.js` müssen sie dort nachgetragen werden, sonst gehen sie verloren.
+- Je drei Questitems der Harvest Fields, des Depots, des Blackpine Forest und der Kestrel Quarry kommen mit ihrer Map dazu. Die von Depot, Forest und Quarry stehen samt den Boss-Trophäen bisher nur in `EconomyContent.cs`, noch nicht in `tools/economy/data.js` und `data2.js`: Vor dem nächsten Lauf von `gen-cs.js` müssen sie dort nachgetragen werden, sonst gehen sie verloren.
 - Die ersten 18 Questitems (5.2) stehen in `tools/economy/data2.js` (Kategorie `Quest`, Status „neu“), im Katalog (`docs/wirtschaft-katalog.md`) und in der Icon-Liste (Paket P5, 18 neue Motive in `motifs.js`).
 - Alles andere sind Katalog-Items. Es wurden keine Items der Wirtschaft verändert.
 - Die Wirtschafts-Invarianten bleiben grün (`node tools/economy/validate.js`): Questitems haben Preis 0 und fallen aus den Preisprüfungen.

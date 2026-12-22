@@ -123,7 +123,12 @@ namespace Dustline.Raid
                 Id = "quarry", Name = "Kestrel Quarry", Short = "Quarry", UnlockLevel = 14, Pin = new UnityEngine.Vector2(0.5733f, 0.9343f),
                 Tagline = "A deep pit, one ramp, live charges",
                 Description = "Terraces cut into the rock with a single ramp down. Sirens warn before each blast, and each blast opens a new way through the rubble. Whoever holds the rim holds the pit.",
-                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders with explosives", Loot = "Rare to epic", Boss = "The Powderman"
+                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders with explosives", Loot = "Rare to epic", Boss = "The Powderman",
+                Scene = Dustline.Core.SceneNames.RaidQuarry,
+                Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
+                Spawns = QuarryLayout.PlayerStarts,
+                ReinforcementSpots = QuarryLayout.ReinforcementSpots,
+                ReinforcementDifficulty = 0.55f
             },
             new RaidMap
             {

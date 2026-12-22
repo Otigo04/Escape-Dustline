@@ -191,6 +191,34 @@ Wünsche für die Winterkarte. Fehlt eine Datei, spielt der Code den Namen in de
 | `wolf_bite` | 3 | P2 | Biss, schnappende Kiefer | kein Ersatz |
 | `wolf_yelp` | 3 | P2 | Wolf jault, wenn er getroffen wird | kein Ersatz |
 
+## Kestrel Quarry (`Assets/_Project/Audio/Sfx/Foley/`)
+
+Wünsche für den Steinbruch (`QuarrySounds.cs`). Ohne Datei bleibt es an der Stelle stumm, einen Ersatz gibt es nicht. Am wichtigsten sind `blast_horn`, `truck_horn` und `rock_crack`: Sie warnen den Spieler. Alles, was über die ganze Karte klingt (Horn, Sirene, Knall), bitte ohne schrille Höhen.
+
+| Datei | Varianten | Prio | Beschreibung |
+|---|---|---|---|
+| `blast_horn` | 2 | P1 | Signalhorn vor der Sprengung, ein tiefer Ton von etwa 1 s, kommt dreimal |
+| `quarry_siren` | 1 | P2 | Sirene am Mast läuft an und aus, fern, etwa 4 s |
+| `quarry_blast` | 3 | P1 | Sprengung im Fels, tiefer Schlag mit langem Hall in der Grube |
+| `rubble_fall` | 3 | P1 | Geröll prasselt und kommt zur Ruhe, 2 bis 3 s |
+| `blast_plunger` | 2 | P1 | Zündkasten: Griff wird heruntergedrückt, Ratsche und Klick |
+| `ropeway_run` | 2 | P2 | Kübel läuft am Seil, Rollen surren, etwa 2,5 s, wird aneinandergereiht |
+| `ropeway_dock` | 2 | P2 | Eisenkübel schlägt leicht an, Ein- und Aussteigen |
+| `crusher_lever` | 1 | P2 | schwerer Hebel rastet ein |
+| `crusher_start` | 1 | P1 | Motor und Band laufen an, 2 s |
+| `crusher_run` | 2 | P2 | Brecher und Band laufen, etwa 1,6 s, wird aneinandergereiht |
+| `crusher_bite` | 3 | P1 | Backen schlagen zu, Stein und Eisen, kurz (kommt alle 0,8 s, also nicht zu laut) |
+| `rock_crack` | 2 | P1 | Felsblock löst sich, Knacken und Knirschen, 0,8 s |
+| `rock_roll` | 2 | P1 | Block schlägt auf und rollt aus, etwa 2 s |
+| `kestrel_call` | 3 | P2 | Ruf eines Turmfalken, fern |
+| `kestrel_rise` | 2 | P1 | Falke fliegt erschrocken auf, Flügelschlag und kurzer Ruf (Warnzeichen) |
+| `lake_drain` | 1 | P2 | See läuft ab, Gurgeln und Sog, etwa 6 s |
+| `lake_fill` | 1 | P2 | Wasser strömt zurück, etwa 6 s |
+| `truck_horn` | 2 | P1 | Drucklufthorn eines Muldenkippers, lang |
+| `truck_engine` | 2 | P2 | großer Diesel fährt vorbei, etwa 4 s |
+| `truck_crash` | 1 | P2 | Muldenkipper kippt um, Blech, Steine, Nachhall |
+| `shift_whistle` | 1 | P2 | Dampfpfeife der Schicht, zwei Töne |
+
 ## Musik (`Assets/_Project/Audio/Music/`)
 
 Läuft im Kreis, das Spiel blendet selbst über. Ohne Gesang. Lautstärke regelt der Spieler unter Einstellungen, „Music“. Fehlt ein Stück, nimmt das Spiel das nächstbeste (Boss → Kampf → Erkunden).

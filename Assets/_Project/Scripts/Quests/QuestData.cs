@@ -22,15 +22,17 @@ namespace Dustline.Quests
         public List<string> maps = new List<string>();
         // VISIT, PLACE, SEARCH, KILL, STREAK, RAIDS: a place from the pack's places (KILL: kills inside it, EXTRACT: the exit)
         public string place = "";
-        // FETCH: where the item lies, one piece per place
+        // FETCH: where the item lies, one piece per place; SEARCH: a container in any one of them counts
         public List<string> places = new List<string>();
-        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor, the_reaper, the_switchman, the_poacher) or any
+        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor, the_reaper, the_switchman, the_poacher, the_powderman) or any
         public string target = "";
         // KILL and BOSS: night, day, pistol, rifle, energy, weapon:<item id>, dist:<meters>, buff:<item id> (its effect runs)
         // Harvest Fields: in_wheat (the player stands in tall crop), storm (the dust storm runs), ring_stands (BOSS: at least a
         // third of the wheat around the threshing floor is left); in_wheat and storm for VISIT too, storm for SEARCH
         // Tungelheim Depot: on_train (the player rides a moving wagon; VISIT and SEARCH too), the_415 (EXTRACT: left with that train)
         // Blackpine Forest: on_sled (the player rides the sled; VISIT too), last_gondola (EXTRACT: left with the cabin)
+        // Kestrel Quarry: on_ropeway (the player rides a bucket; VISIT too), blasts:<n> (at least n ways are blasted open at that
+        // moment, for EXTRACT at the end of the raid; not for SEARCH)
         // these and VISIT, SEARCH, EXTRACT, RAIDS, STREAK: wear:<item id>, all of them at once; the raid kinds know night and day too
         public List<string> cond = new List<string>();
         // VISIT and PLACE: seconds to stay inside the place
@@ -228,7 +230,24 @@ namespace Dustline.Quests
         public const string OnSled = "on_sled";
         public const string LastGondola = "last_gondola";
 
-        public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy", InWheat, Storm, RingStands, OnTrain, The415, OnSled, LastGondola };
+        // Kestrel Quarry only: riding a bucket of the ropeway, and how many ways are blasted open ("blasts:2")
+        public const string OnRopeway = "on_ropeway";
+        public const string Blasts = "blasts:";
+
+        // The ways a condition like "blasts:2" asks for, 0 if it is another condition or no number of 1 to 4.
+        public static int BlastsOf(string cond) =>
+            cond.StartsWith(Blasts, StringComparison.Ordinal) && int.TryParse(cond.Substring(Blasts.Length), out int n) && n >= 1 && n <= 4 ? n : 0;
+
+        // Are as many ways open as the conditions ask for?
+        public static bool BlastsReached(List<string> conds, int opened)
+        {
+            foreach (string c in conds)
+                if (BlastsOf(c) > opened)
+                    return false;
+            return true;
+        }
+
+        public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy", InWheat, Storm, RingStands, OnTrain, The415, OnSled, LastGondola, OnRopeway };
         // conditions that name an item: the weapon in hand, a worn piece of gear, a supply whose effect runs
         public const string Weapon = "weapon:";
         public const string Wear = "wear:";
@@ -250,7 +269,9 @@ namespace Dustline.Quests
                 return kind == Boss;
             if (cond == The415 || cond == LastGondola)
                 return kind == Extract;
-            if (cond == OnSled)
+            if (cond.StartsWith(Blasts, StringComparison.Ordinal))
+                return kind == Kill || kind == Boss || kind == Visit || kind == Extract || kind == Streak || kind == Raids;
+            if (cond == OnSled || cond == OnRopeway)
                 return kind == Kill || kind == Visit || kind == Streak || kind == Raids;
             if (cond == OnTrain)
                 return kind == Kill || kind == Visit || kind == Search || kind == Streak || kind == Raids;
@@ -265,7 +286,7 @@ namespace Dustline.Quests
         }
 
         public static readonly string[] Targets = { "", "any", "raider", "scavenger", "elite" };
-        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor", "the_reaper", "the_switchman", "the_poacher" };
+        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor", "the_reaper", "the_switchman", "the_poacher", "the_powderman" };
         public static readonly string[] States = { "tutorial", "camp", "built", "rank2" };
         public static readonly string[] Givers = { "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer", Mara };
 

@@ -422,6 +422,68 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Quarry_RidingTheRopeway_AndCountingTheOpenWays()
+        {
+            QuestObjective shoot = O("KILL");
+            shoot.cond.Add("on_ropeway");
+            QuestObjective ride = O("VISIT");
+            ride.place = "yard";
+            ride.cond.Add("on_ropeway");
+            QuestObjective listen = O("VISIT");
+            listen.place = "yard";
+            listen.cond.Add("blasts:2");
+            QuestObjective leave = O("EXTRACT", 2);
+            leave.cond.Add("blasts:4");
+            QuestDef q = Quest("Q1", shoot, ride, listen, leave);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport onFoot = Raid(true);
+            onFoot.Kills.Add(Kill());
+            onFoot.Visited.Add(new SpotRecord { Place = "yard", Blasts = 1 });
+            onFoot.Blasts = 3;
+            book.ApplyRaid(onFoot);
+            for (int i = 0; i < 4; i++)
+                Assert.AreEqual(0, book.Progress(q, i), "objective " + i);
+
+            RaidReport aboard = Raid(true);
+            KillRecord k = Kill();
+            k.OnRopeway = true;
+            aboard.Kills.Add(k);
+            aboard.Visited.Add(new SpotRecord { Place = "yard", OnRopeway = true, Blasts = 3 });
+            aboard.Blasts = 4;
+            Assert.AreEqual(1, book.Preview(q, aboard.Copy())[3], "the copy for the HUD keeps the open ways");
+            book.ApplyRaid(aboard);
+            for (int i = 0; i < 4; i++)
+                Assert.AreEqual(1, book.Progress(q, i), "objective " + i);
+
+            RaidReport died = Raid(false);
+            died.Blasts = 4;
+            book.ApplyRaid(died);
+            Assert.AreEqual(1, book.Progress(q, 3), "only the living count their ways");
+        }
+
+        [Test]
+        public void Search_InAnyOfSeveralPlaces()
+        {
+            QuestObjective cache = O("SEARCH", 3);
+            cache.places.Add("yard");
+            cache.places.Add("nest");
+            QuestDef q = Quest("Q1", cache);
+            QuestPack pack = Pack(q);
+            pack.places.Add(new QuestPlace { id = "nest", map = "valeria", x = -200f, z = 0f, r = 3f });
+            QuestPlace yard = pack.Place("yard");
+            QuestBook book = Book(pack);
+            book.Accept("Q1");
+            RaidReport r = Raid(true);
+            r.Opened.Add(new OpenRecord { Kind = "supply_crate", X = yard.x, Z = yard.z });
+            r.Opened.Add(new OpenRecord { Kind = "supply_crate", X = -199f, Z = 1f });
+            r.Opened.Add(new OpenRecord { Kind = "supply_crate", X = -150f, Z = 0f });
+            book.ApplyRaid(r);
+            Assert.AreEqual(2, book.Progress(q, 0), "one in each place, the third lies nowhere near");
+        }
+
+        [Test]
         public void Extract_AtACertainExit()
         {
             QuestObjective home = O("EXTRACT");
@@ -466,6 +528,23 @@ namespace Dustline.Tests
             Assert.IsFalse(QuestKinds.Heeds("KILL", "the_415"), "the 4:15 is a way out, nothing else");
             Assert.IsFalse(QuestKinds.Heeds("SEARCH", "on_sled"), "nobody opens a crate at that speed");
             Assert.IsFalse(QuestKinds.Heeds("KILL", "last_gondola"));
+            Assert.IsFalse(QuestKinds.Heeds("SEARCH", "on_ropeway"));
+            Assert.IsFalse(QuestKinds.Heeds("SEARCH", "blasts:2"));
+            Assert.IsTrue(QuestKinds.Heeds("EXTRACT", "blasts:2"));
+        }
+
+        [Test]
+        public void Validator_KnowsOnlyTheFourWaysOfTheQuarry()
+        {
+            QuestObjective fine = O("EXTRACT");
+            fine.cond.Add("blasts:4");
+            Assert.IsEmpty(QuestPack.Validate(Pack(Quest("Q1", fine))));
+            foreach (string wrong in new[] { "blasts:0", "blasts:5", "blasts:all" })
+            {
+                QuestObjective o = O("EXTRACT");
+                o.cond.Add(wrong);
+                StringAssert.Contains("unknown condition", string.Join("\n", QuestPack.Validate(Pack(Quest("Q1", o)))), wrong);
+            }
         }
 
         [Test]
@@ -491,6 +570,14 @@ namespace Dustline.Tests
             Assert.AreEqual("Extract in Blackpine Forest with the gondola", QuestText.Objective(cabin, null, null));
             var poacher = new QuestObjective { kind = "BOSS", target = "the_poacher", cond = new List<string> { "night" } };
             Assert.AreEqual("Defeat The Poacher at night", QuestText.Objective(poacher, null, null));
+            var bucket = new QuestObjective { kind = "KILL", count = 4, cond = new List<string> { "on_ropeway" }, maps = new List<string> { "quarry" } };
+            Assert.AreEqual("Defeat 4 enemies in Kestrel Quarry while riding the ropeway", QuestText.Objective(bucket, null, null));
+            var ways = new QuestObjective { kind = "EXTRACT", cond = new List<string> { "blasts:4" }, maps = new List<string> { "quarry" } };
+            Assert.AreEqual("Extract in Kestrel Quarry with 4 ways blasted open", QuestText.Objective(ways, null, null));
+            ways.cond[0] = "blasts:1";
+            Assert.AreEqual("Extract in Kestrel Quarry with a way blasted open", QuestText.Objective(ways, null, null));
+            var powderman = new QuestObjective { kind = "BOSS", target = "the_powderman", cond = new List<string> { "night" } };
+            Assert.AreEqual("Defeat The Powderman at night", QuestText.Objective(powderman, null, null));
             var raids = new QuestObjective { kind = "RAIDS", count = 4, min_kills = 8, target = "raider" };
             Assert.AreEqual("Extract 4 raids with 8+ raiders down each", QuestText.Objective(raids, null, null));
         }
@@ -896,7 +983,7 @@ namespace Dustline.Tests
             }
             foreach (EconomyContent.Item item in EconomyContent.QuestItems)
                 Assert.IsTrue(used.Contains(item.Id), $"quest item {item.Id} is used by no quest");
-            Assert.AreEqual(18 + 3 + 3 + 3 + 1, EconomyContent.QuestItems.Length);
+            Assert.AreEqual(18 + 3 + 3 + 3 + 3 + 1, EconomyContent.QuestItems.Length);
         }
 
         [Test]

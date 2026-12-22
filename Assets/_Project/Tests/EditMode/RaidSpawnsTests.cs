@@ -26,6 +26,7 @@ namespace Dustline.Tests
                 case "fields": return HarvestLayout.Exits.Select(e => (e.Position, e.Rule)).ToArray();
                 case "depot": return DepotLayout.Exits.Select(e => (e.Position, e.Rule)).ToArray();
                 case "forest": return ForestLayout.Exits.Select(e => (e.Position, e.Rule)).ToArray();
+                case "quarry": return QuarryLayout.Exits.Select(e => (QuarryLayout.ExitPosition(e), e.Rule)).ToArray();
                 default: return null;
             }
         }
@@ -61,7 +62,7 @@ namespace Dustline.Tests
         [Test]
         public void EveryStart_IsOnFreeGround_AwayFromTheBoss()
         {
-            var meshes = new Dictionary<string, string> { ["valeria"] = "Raid", ["suburbs"] = "Raid_Suburbs", ["industrial"] = "Raid_Industrial", ["fields"] = "Raid_Harvest", ["depot"] = "Raid_Depot", ["forest"] = "Raid_Forest" };
+            var meshes = new Dictionary<string, string> { ["valeria"] = "Raid", ["suburbs"] = "Raid_Suburbs", ["industrial"] = "Raid_Industrial", ["fields"] = "Raid_Harvest", ["depot"] = "Raid_Depot", ["forest"] = "Raid_Forest", ["quarry"] = "Raid_Quarry" };
             // each map far away from the others and from the open scene, whose NavMesh is loaded as well
             Vector3 shift = Vector3.zero;
             foreach (RaidMap map in Playable)

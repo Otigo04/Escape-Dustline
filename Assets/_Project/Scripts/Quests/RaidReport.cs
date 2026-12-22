@@ -27,6 +27,9 @@ namespace Dustline.Quests
         public bool OnTrain;
         // Blackpine Forest: the player rode the sled
         public bool OnSled;
+        // Kestrel Quarry: the player rode the ropeway, and so many ways were blasted open
+        public bool OnRopeway;
+        public int Blasts;
         public float X, Z;
         // seconds into the raid
         public float Time;
@@ -52,11 +55,14 @@ namespace Dustline.Quests
         public string Quest;
         public int Objective;
         public string[] Worn;
-        // held in tall crop, held in the dust storm, held on a moving wagon, held on the sled
+        // held in tall crop, held in the dust storm, held on a moving wagon, held on the sled or the ropeway
         public bool InWheat;
         public bool Storm;
         public bool OnTrain;
         public bool OnSled;
+        public bool OnRopeway;
+        // ways blasted open at that moment
+        public int Blasts;
         // PLACE: pieces put down at once
         public int Count;
         public float Time;
@@ -88,6 +94,8 @@ namespace Dustline.Quests
         public bool Left415;
         // Blackpine Forest: the player was in the cabin of the gondola at the end
         public bool LeftGondola;
+        // Kestrel Quarry: ways blasted open at the end
+        public int Blasts;
 
         public int BroughtOf(string itemId) => Brought.TryGetValue(itemId ?? "", out int n) ? n : 0;
 
@@ -95,7 +103,7 @@ namespace Dustline.Quests
 
         public RaidReport Copy()
         {
-            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn, EndX = EndX, EndZ = EndZ, Left415 = Left415, LeftGondola = LeftGondola };
+            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn, EndX = EndX, EndZ = EndZ, Left415 = Left415, LeftGondola = LeftGondola, Blasts = Blasts };
             copy.Kills.AddRange(Kills);
             copy.Opened.AddRange(Opened);
             copy.Visited.AddRange(Visited);

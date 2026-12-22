@@ -1,6 +1,6 @@
 # Kartenplan: Haldenmark
 
-Stand 22.12.2026. Die Karten stehen im Code in `Scripts/Raid/RaidMaps.cs`, die Regel fürs Freischalten in `Scripts/Raid/RaidMapAccess.cs`, die Weltkarte zeigt `RaidWindow` (Bild: `tools/blender/make_world_map.py`, Vorschau: `docs/devlog/world-map/`).
+Stand 23.12.2026. Die Karten stehen im Code in `Scripts/Raid/RaidMaps.cs`, die Regel fürs Freischalten in `Scripts/Raid/RaidMapAccess.cs`, die Weltkarte zeigt `RaidWindow` (Bild: `tools/blender/make_world_map.py`, Vorschau: `docs/devlog/world-map/`).
 
 ## 1. Name der Region
 
@@ -10,7 +10,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 
 ## 2. Die Karten
 
-12 Karten, 6 spielbar, 6 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
+12 Karten, 6 spielbar, eine im Bau (Kestrel Quarry), 5 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
 
 | Nr. | ID | Name | Thema | Schwierigkeit | Level | Zusatz | Boss | Besonderheit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 | 3 | `fields` | Harvest Fields | Felder, Silos | mittel | 7 | – | The Reaper | hoher Weizen versteckt alle, Staubsturm, **spielbar** |
 | 4 | `industrial` | Tungelheim Industrial Zone | Fabriken | schwer | 10 | – | Foreman, Dynamo, Compactor | Stockwerke, Maschinen, **spielbar** |
 | 5 | `depot` | Tungelheim Depot | Güterbahnhof | mittel | 12 | – | The Switchman | Züge fahren nach Plan, Beute auf dem Zug, **spielbar** |
-| 6 | `quarry` | Kestrel Quarry | Steinbruch | mittel | 14 | – | The Powderman | Sprengungen öffnen Wege, nur eine Rampe |
+| 6 | `quarry` | Kestrel Quarry | Steinbruch | mittel | 14 | – | The Powderman | drei Terrassen, Sprengungen öffnen Wege, Seilbahn, Brecher, lose Blöcke, Falken, **im Bau** |
 | 7 | `harbor` | Rust Harbor | Flusshafen | schwer | 15 | – | The Ferryman | Kräne versetzen Container |
 | 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Mayor | Häuserkampf, jede volle Stunde Verstärkung |
 | 9 | `forest` | Blackpine Forest | Winterwald auf der Hochebene | schwer | 18 | – | The Poacher | Schnee, Fußspuren, brechendes Eis, Schlitten, Wölfe, Fallen, **spielbar** |
@@ -32,6 +32,10 @@ Die neuen Bosse und die Stimme auf dem Signal Mountain sind Vorschläge und steh
 ### Warum liegt in Blackpine Schnee?
 
 Blackpine liegt im Norden der Region: eine Hochebene über den Suburbs, neben Old Tungelheim und im Schatten der Berge. Deshalb fährt eine Gondel hinauf. Die kalte Luft sammelt sich dort oben wie in einer Schüssel, der Schnee bleibt liegen, während unten im Süden der Weizen reift. Tungelheim wurde im Winter geräumt. Unten ging dieser Winter vorbei, oben ist er geblieben: Der Wintermarkt steht noch so da, wie ihn alle verlassen haben. Auf der Weltkarte ist Blackpine darum das einzige weiße Hochland.
+
+### Warum ist die Kestrel Quarry so hell und so warm?
+
+Der Steinbruch liegt ganz im Süden der Region, wo es heiß und trocken ist. Blackpine liegt genau am anderen Ende. Der Boden ist heller Kalkstein, er wirft das Licht zurück, und in der Grube steht die Luft. Der See ist türkis, weil feiner Kalkstaub im Wasser schwebt; giftig ist er nicht. Aus diesem Stein wurde Tungelheim gebaut: das Rathaus, der Bahnhof, die Mauer von Checkpoint Zero. Darum ist das Loch so groß, und darum fehlt der halbe Berg. Die drei Terrassen sind die Arbeitsebenen, der Haul Road ist der Weg der Muldenkipper. Der Name kommt von den Turmfalken (englisch *kestrel*) in den Wänden. Auf der Terrasse steht ein vierzehn Meter hoher Falke aus Stein, noch halb im Block: Jonas Rieker hat ihn in seinen Mittagspausen gehauen, und niemand hat ihn fertig gemacht (Questline-Masterplan, 10.12). Es soll die hellste Karte im Spiel werden, das Gegenbild zum dunklen Winterwald im Norden.
 
 ### Wie schnell kommt man da hin?
 
@@ -87,7 +91,7 @@ Budget in MB im APK (geschätzt). Gebaut wird nicht streng nach Level, sondern s
 | --- | --- | --- | --- | --- |
 | 1 | Harvest Fields | 20 | Valeria-Kit komplett (Scheune, Silo, Windmühle, Heu, Zäune) | **fertig** (22.12.2026): Weizen, 5 Events, Erntefest, Kathedrale. APK-Größe noch nicht gemessen |
 | 2 | Tungelheim Depot | 25 | Industrial: Züge, Wagen, Gleise, Signale, Container, Hallen | **fertig** (22.12.2026): fahrende Züge, Drehscheibe, 5 Events, The Switchman. APK-Größe noch nicht gemessen |
-| 3 | Kestrel Quarry | 25 | Industrial: Förderband, Laster, Halden | Terrassen-Gelände, Bagger, Sprengungen |
+| 3 | Kestrel Quarry | 25 | Industrial: Stockwerke, Förderband, Laster, Halden | **im Bau** (seit 23.12.2026): Terrassen-Gelände, Schaufelradbagger, Sprengungen, Seilbahn, Brecher, Falkenstatue, 5 Events, The Powderman. APK-Größe noch nicht gemessen |
 | 4 | Rust Harbor | 30 | Container, Kranteile, Hallen | Kai, Lastkähne, Portalkran, Wasser |
 | 5 | Old Tungelheim | 35 | Suburbs-Häuser (Townhouse, Terrace, Shop), Treppen und Stockwerke | Rathaus, Wohnblock, Straßenbahntunnel |
 | 6 | Blackpine Forest | 25 | Bäume, Büsche, Wachturm, Zelte | Jagdhütte, Nebel, Fußspuren, Fallen |

@@ -296,6 +296,16 @@ namespace Dustline.EditorTools
                 content.maps = maps.ToArray();
             }
 
+            // and Kestrel Quarry: powder and fuel; all of it lands on the pit floor (DestructibleScatter)
+            if (content.For("quarry") == null)
+            {
+                var maps = new List<DestructibleContent.MapScatter>(content.maps)
+                {
+                    Map("quarry", (Barrel, 14), (Canister, 6), (Crate, 10), (Fence, 0), (Sandbags, 6))
+                };
+                content.maps = maps.ToArray();
+            }
+
             EditorUtility.SetDirty(content);
         }
 

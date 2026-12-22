@@ -259,8 +259,7 @@ namespace Dustline.Raid
             Camera camera = Camera.main;
             foreach (Vector2 xz in map.ReinforcementSpots)
             {
-                var point = new Vector3(xz.x, 0f, xz.y);
-                if (!NavMesh.SamplePosition(point, out NavMeshHit hit, 8f, NavMesh.AllAreas))
+                if (!SampleSpot(xz, out NavMeshHit hit))
                     continue;
                 float distance = Vector3.Distance(hit.position, player);
                 if (distance < SpawnMinDistance || (camera != null && RangedEnemy.IsOnScreen(camera, hit.position + Vector3.up, 0.05f)))
@@ -274,6 +273,22 @@ namespace Dustline.Raid
             }
 
             return found;
+        }
+
+        // The ground at a spot. On maps with storeys it may lie higher up, where a search from height 0 does not get to.
+        static bool SampleSpot(Vector2 xz, out NavMeshHit hit)
+        {
+            const float Reach = 8f;
+            var point = new Vector3(xz.x, 0f, xz.y);
+            if (NavMesh.SamplePosition(point, out hit, Reach, NavMesh.AllAreas) && hit.distance < Reach - 0.5f)
+                return true;
+            for (int floor = 1; World.Storeys.Active && floor <= World.Storeys.MaxFloor; floor++)
+                if (NavMesh.SamplePosition(point + Vector3.up * (floor * World.Storeys.Height), out NavMeshHit higher, 3f, NavMesh.AllAreas))
+                {
+                    hit = higher;
+                    return true;
+                }
+            return hit.hit;
         }
 
         // When the data list has nothing that exists: a copy of a living raider of the map.

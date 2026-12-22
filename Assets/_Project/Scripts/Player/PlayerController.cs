@@ -30,6 +30,9 @@ namespace Dustline.Player
         // Off while a menu or the build mode is open.
         public bool InputEnabled { get; set; } = true;
 
+        // Something carries him (a bucket of the ropeway): he turns, but neither walks nor falls.
+        public bool Carried { get; set; }
+
         // World-space input direction of the last frame, zero when idle.
         public Vector3 MoveDirection { get; private set; }
 
@@ -102,6 +105,14 @@ namespace Dustline.Player
                 return;
             }
 
+            if (Carried)
+            {
+                horizontalVelocity = Vector3.zero;
+                verticalVelocity = 0f;
+                Face(direction);
+                return;
+            }
+
             verticalVelocity = controller.isGrounded ? Storeys.GroundPull(horizontalVelocity) : verticalVelocity + Physics.gravity.y * Time.deltaTime;
 
             // Accelerate towards the target velocity, brake faster than we accelerate for a precise stop.
@@ -111,7 +122,12 @@ namespace Dustline.Player
 
             controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
 
-            // While aiming, the weapon decides where the body looks (twin-stick).
+            Face(direction);
+        }
+
+        // While aiming, the weapon decides where the body looks (twin-stick).
+        void Face(Vector3 direction)
+        {
             bool aiming = weapon != null && weapon.IsAiming;
             if (!aiming && direction.sqrMagnitude > 0.0001f)
             {

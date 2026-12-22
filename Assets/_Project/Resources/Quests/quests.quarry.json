@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "id": "quests.quarry",
+  "quests": [
+    {
+      "id": "Q-MAIN-10-01", "giver": "mara", "act": 10, "level": 14, "name": "Three Times the Horn", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-MAIN-1-02" ],
+      "offer": "When the wind is from the south, I hear a horn. Three times, then nothing, then the ground hums in my cup. That is Kestrel Quarry. They cut the town hall out of that hill, and the station, and my doorstep. ... But who blows a horn there today, runner? Go in past the scales. Wait until something goes up, and then come home and tell me.",
+      "turnin": "First the horn, then he counts, and then it bangs? Every time? (she puts the cup down) Raiders do not warn people. Raiders do not even knock. ... That is somebody who learned it properly.",
+      "objectives": [
+        { "kind": "VISIT", "place": "k_weigh", "hold": 10 },
+        { "kind": "EXTRACT", "maps": [ "quarry" ], "cond": [ "blasts:1" ] }
+      ],
+      "reward": { "coins": 380, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-MAIN-10-02", "giver": "mara", "act": 10, "level": 15, "name": "Number 2207", "type": "FETCH", "maps": [ "quarry" ], "after": [ "Q-MAIN-10-01" ],
+      "offer": "Every blast gets a line in a book. The date, the hour, how much powder, who was standing where. That was the law, and the man who wrote it was called the powderman. The book must be up at the drill field, on the terrace. I think I know the handwriting already. Bring it, and let me be wrong.",
+      "turnin": "So it is Anton. Anton Rieker. Such a small, clean hand. 'Horn. Count. Clear.' 'Horn. Count. Clear.' And here, number 2207. 'Seven o'clock. Siren dead. Fired according to plan.' And under it, only one word. 'Jonas.' ... After that he never leaves out the horn again. Not once. Look, it goes on until yesterday.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_blast_log", "maps": [ "quarry" ], "places": [ "k_drill" ] }
+      ],
+      "reward": { "coins": 450, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-10-03", "giver": "mara", "act": 10, "level": 16, "name": "On the Back of the Menu", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-MAIN-10-02" ],
+      "offer": "Jonas was his brother, a stonemason. He carved the lions at the station, the ones that look like tired dogs. He ate in the canteen every day, and he could not keep a pencil still. See if something of his is left up there. And look at that big bird on the terrace for me. Nobody ever told me who ordered it.",
+      "turnin": "A falcon, on the back of a menu. 'For Toni, when he turns forty. He is the only one who looks up when they fly.' ... So nobody ordered it. A man cut fourteen metres of stone in his lunch breaks, for his brother. And the wings are not finished. Oh, runner.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_falcon_sketch", "maps": [ "quarry" ], "places": [ "k_canteen" ] },
+        { "kind": "VISIT", "place": "k_statue", "hold": 15 }
+      ],
+      "reward": { "coins": 520, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-10-04", "giver": "mara", "act": 10, "level": 18, "name": "The Powderman", "type": "BOSS", "maps": [ "quarry" ], "after": [ "Q-MAIN-10-03" ],
+      "offer": "He lives up at the powder magazine, and he lets nobody near that bird. He will try to kill you, and he will tell you before he does it. Every time. Listen to him, runner. He means it. When he says take cover, you take cover. There was one morning when nobody said it.",
+      "turnin": "He sat down? And took the things off his ears? ... 'Jonas. Shift's over.' (she looks out of the window, to the south) Then let him rest. ... (three times, far away) No. No, that is the wind. (it is not the wind) He has the early shift tomorrow, hasn't he.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_powderman" }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-MAIN-10-05", "giver": "mara", "act": 10, "level": 21, "name": "Listen for the Sirens", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-MAIN-10-04" ],
+      "offer": "One thing does not let me sleep. The night Tungelheim was cleared, the sirens ran for an hour. They heard it in Valeria. How does a man stay at work through that? Every works got a letter, too. The quarry's post went to the winch man at the cable station. See if it is still there. And then stand at the lookout and tell me what one hears.",
+      "turnin": "Still sealed. (she opens it with a knife, slowly) 'Clear the site by midnight. Listen for the sirens.' ... That is my writing. I wrote forty of these at the kitchen table. And one of them I wrote to Anton Rieker, who has not heard a thing since number 2207. Everybody knew that. I knew that. I wrote: listen.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_evac_order", "maps": [ "quarry" ], "places": [ "k_cable" ] },
+        { "kind": "VISIT", "place": "k_lookout", "hold": 15 }
+      ],
+      "reward": { "coins": 750, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-10-06", "giver": "mara", "act": 10, "level": 26, "name": "All Clear", "type": "MULTI", "final": true, "maps": [ "quarry" ], "after": [ "Q-MAIN-10-05" ],
+      "offer": "I turned my letter over and wrote on the back. Big, so that nobody has to hear it. 'Anton. The shift is over. Everybody is out. It was not you, it was the siren. Mara.' Put it at the feet of the bird, he goes there every evening. Take the hard ones off that hill first. Face him at night. And leave by the Rim Trail, so that he sees somebody walk out.",
+      "turnin": "There was no horn at noon. I stood there with my cup like a fool. ... And then at five it came. Once. One long one, not three. Do you know what that is? That is 'all clear', runner. That is what you blow when everybody is out. ... Yes, this morning it was three again. He is a man who goes to work. But he goes home now. I hear it every day at five.",
+      "issue": [ { "item": "q_evac_order", "count": 1 } ],
+      "objectives": [
+        { "kind": "KILL", "count": 10, "target": "elite", "maps": [ "quarry" ] },
+        { "kind": "BOSS", "target": "the_powderman", "cond": [ "night" ] },
+        { "kind": "PLACE", "item": "q_evac_order", "place": "k_statue", "hold": 5 },
+        { "kind": "EXTRACT", "maps": [ "quarry" ], "place": "k_exit_rim" }
+      ],
+      "reward": { "coins": 3600, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "harvester_lmg", "count": 1 } ], "title": "All Clear" }
+    },
+
+    {
+      "id": "Q-QM-12-01", "giver": "quartermaster", "chapter": 12, "rank": 3, "level": 14, "name": "Bathing Season", "type": "MULTI", "maps": [ "quarry" ],
+      "offer": "Water should not be turquoise. Either that lake is full of copper, or it is only lime and light. If it is copper, I lose runners. If it is lime, I have a bath for every burn in this camp. The workers used to swim there. Sit on their jetty for half a minute, by day, with your boots off. And put salve on whatever you scratch open on the way.",
+      "turnin": "No rash. No blisters. Your feet are cleaner than your file says. ... Lime, then. Good. There were deckchairs, you say? Two of them, side by side, with names? No, do not tell me the names. I would only start a list.",
+      "objectives": [
+        { "kind": "VISIT", "place": "k_jetty", "hold": 30, "cond": [ "day" ] },
+        { "kind": "USE", "item": "healing_salve", "count": 2 }
+      ],
+      "reward": { "coins": 420, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-12-02", "giver": "quartermaster", "chapter": 12, "rank": 3, "level": 15, "name": "Say That Again", "type": "VISIT", "maps": [ "quarry" ], "after": [ "Q-QM-12-01" ],
+      "offer": "A hearing test. I do not have the machine, so we use the quarry. Wait until two of their charges have gone off. Then stand in the drill field for twenty seconds and tell me what you hear. If you hear birds, you are healthy. If you hear a whistle, there is no whistle.",
+      "turnin": "Birds. Good. (she says something very quietly) ... You heard that too. Good. I had a man from the quarry once, with blood on his collar. He asked me why I was whispering. I was not whispering. He thanked me anyway and went back to work.",
+      "objectives": [
+        { "kind": "VISIT", "place": "k_drill", "hold": 20, "cond": [ "blasts:2" ] }
+      ],
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-12-03", "giver": "quartermaster", "chapter": 12, "rank": 4, "level": 17, "name": "Six Tins of Beans", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-QM-12-02" ],
+      "offer": "They have a whistle up there for lunch. When it blows, those raiders put down their work and queue for soup. Queue, runner. I have not seen a queue in years. Put six tins of beans on the counter of that canteen and stay for a moment. No, they are not poisoned. I thought about it, and then I thought about who washes the pot.",
+      "turnin": "Did somebody say thank you? ... No. But they ate it. One of them scratched a line into the counter, for each tin? Then he is keeping a list. People who keep lists can be talked to. Not today. But I write it down.",
+      "objectives": [
+        { "kind": "PLACE", "item": "canned_beans", "count": 6, "place": "k_canteen", "hold": 5 },
+        { "kind": "VISIT", "place": "k_canteen", "hold": 20 }
+      ],
+      "reward": { "coins": 560, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-QM-12-04", "giver": "quartermaster", "chapter": 12, "rank": 4, "level": 22, "name": "Second Opinion", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-QM-12-03", "Q-MAIN-10-04" ],
+      "offer": "I told a patient that nothing could be done. I was tired and there were thirty others. It was half true. His ears are gone, but bone still hears. Put a stethoscope against stone, and the stone against your forehead. Falcons nest in that statue. Leave him one at its foot. And take eight raiders off his hill. The patient needs quiet.",
+      "turnin": "He stood there until it was dark? With his forehead on the rock? (she turns away and folds a towel that was folded) So. There are chicks in the left wing. That is what he hears. ... I correct the file. 'Hearing: some.'",
+      "objectives": [
+        { "kind": "PLACE", "item": "stethoscope", "place": "k_statue", "hold": 5 },
+        { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "quarry" ] }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+    },
+
+    {
+      "id": "Q-WD-13-01", "giver": "weapon_dealer", "chapter": 13, "rank": 3, "level": 14, "name": "Pulling the Cork", "type": "MULTI", "maps": [ "quarry" ],
+      "offer": "A quarry is a bottle, youngster. All the good things are inside, and there is a cork in every neck. They have little boxes with a plunger next to each cork. Hold it down, step back, and try not to grin. Come home when two ways are open. And ten of that lot down, or they drink it before we do.",
+      "turnin": "You grinned. Do not lie to me, there is dust on your teeth. ... My first keg went off like that. Took the ceiling with it. Best beer I ever made, nobody got a drop.",
+      "objectives": [
+        { "kind": "KILL", "count": 10, "maps": [ "quarry" ] },
+        { "kind": "EXTRACT", "maps": [ "quarry" ], "cond": [ "blasts:2" ] }
+      ],
+      "reward": { "coins": 600, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 4 } ] }
+    },
+    {
+      "id": "Q-WD-13-02", "giver": "weapon_dealer", "chapter": 13, "rank": 3, "level": 16, "name": "Bucket Service", "type": "KILL", "maps": [ "quarry" ], "after": [ "Q-WD-13-01" ],
+      "offer": "In the good years they sent my beer DOWN on that ropeway, my friend. One barrel to a bucket, and a boy on top who sang. You do not have to sing. Hop on at the rim and shoot from up there. Four of them. Shoot early, the ride is short. And they shoot back, so make yourself small. The boy always said that too.",
+      "turnin": "Four, from a bucket! And you got off at the bottom without falling on your face? The boy never managed that. He is a bishop now. ... Or he was. Drink up.",
+      "objectives": [
+        { "kind": "KILL", "count": 4, "maps": [ "quarry" ], "cond": [ "on_ropeway" ] }
+      ],
+      "reward": { "coins": 620, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 80 } ] }
+    },
+    {
+      "id": "Q-WD-13-03", "giver": "weapon_dealer", "chapter": 13, "rank": 3, "level": 19, "name": "On the House", "type": "KILL", "maps": [ "quarry" ], "after": [ "Q-WD-13-02" ],
+      "offer": "I sell bullets, so I should not tell you this. There are boulders on the edge up there that hang by a bad mood. Three shots into the stone, and it rolls down and does the rest for nothing. The raiders like the shade below the north wall. Ten of them, down there. With a stone, with a gun, I bill it the same.",
+      "turnin": "One stone, how many? ... And I am supposed to live from selling cartridges. (he writes 'stones' on his price board, thinks about it, and wipes it off) Take these. They are at least a little expensive.",
+      "objectives": [
+        { "kind": "KILL", "count": 10, "target": "raider", "maps": [ "quarry" ], "place": "k_north_wall" }
+      ],
+      "reward": { "coins": 850, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 4 } ] }
+    },
+    {
+      "id": "Q-WD-13-04", "giver": "weapon_dealer", "chapter": 13, "rank": 4, "level": 22, "name": "Faster Than the Plan", "type": "MULTI", "one_raid": true, "raid_minutes": 8, "maps": [ "quarry" ], "after": [ "Q-WD-13-03" ],
+      "offer": "The powderman has a plan, my regular. One bang, a pause, one bang, a pause. Ten minutes until the last cork is out. That is how you pour for a funeral. I want all four ways open, and you out of there, in eight minutes. You will have to push a few plungers yourself. And six of them on the way, for the foam.",
+      "turnin": "Eight minutes! I had the watch in one hand and a glass in the other, and I did not finish the glass. ... This one is for people in a hurry. One shot, one door. Mind your wrist.",
+      "objectives": [
+        { "kind": "KILL", "count": 6, "maps": [ "quarry" ] },
+        { "kind": "EXTRACT", "maps": [ "quarry" ], "cond": [ "blasts:4" ] }
+      ],
+      "reward": { "coins": 950, "xp_tier": "XL", "items": [ { "item": "hand_cannon", "count": 1 } ] }
+    },
+    {
+      "id": "Q-WD-13-05", "giver": "weapon_dealer", "chapter": 13, "rank": 4, "level": 26, "name": "The Big One", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-WD-13-04", "Q-MAIN-10-04" ],
+      "offer": "Rieker bought his fuses at my counter. Best customer I ever had, he counted them twice and said good day to the dog. I have something in the cellar that is too loud for anybody who has ears. It was meant for him. Stand up to him three times. Take six of the good ones. And open every way in that hill. Then we talk about the cellar.",
+      "turnin": "Three times. And he warned you every time? ... Of course he did. (he comes up from the cellar, step by step, and the shelves shake) He would have wanted a horn on it. So shout something before you pull the trigger, my regular. Anything. It is only polite.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_powderman", "count": 3 },
+        { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "quarry" ] },
+        { "kind": "EXTRACT", "maps": [ "quarry" ], "cond": [ "blasts:4" ] }
+      ],
+      "reward": { "coins": 200, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "scrap_launcher", "count": 1 } ], "title": "The Big One" }
+    },
+
+    {
+      "id": "Q-AD-13-01", "giver": "armor_dealer", "chapter": 13, "rank": 3, "level": 14, "name": "Three Floors", "type": "MULTI", "one_raid": true, "maps": [ "quarry" ],
+      "offer": "A quarry is a staircase for giants, soldier. Whoever stands higher is right. So learn the steps before you need them. The big wheel at the bottom, the drill field in the middle, the cable station at the top. All in one raid, five seconds each. Look down every time. You will notice how small you were.",
+      "turnin": "Bottom, middle, top. And what did you see from up there? ... No. You saw one road. One road, for everybody. Remember that when you are on it. Take the carrier.",
+      "objectives": [
+        { "kind": "VISIT", "place": "k_wheel", "hold": 5 },
+        { "kind": "VISIT", "place": "k_drill", "hold": 5 },
+        { "kind": "VISIT", "place": "k_cable", "hold": 5 }
+      ],
+      "reward": { "coins": 560, "xp_tier": "L", "items": [ { "item": "plate_carrier", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-13-02", "giver": "armor_dealer", "chapter": 13, "rank": 3, "level": 16, "name": "King of the Hill", "type": "KILL", "maps": [ "quarry" ], "after": [ "Q-AD-13-01" ],
+      "offer": "They sit on the northern rim, and everybody below them ducks. I do not like it when people duck. Twelve raiders, up there. Not from below, you would be shooting at boots. Walk up and introduce yourself.",
+      "turnin": "Twelve. The rim is quiet, and for one hour nobody in that pit had to look up. By evening there will be new ones. That is not a reason not to do it, soldier. Good boots for that road.",
+      "objectives": [
+        { "kind": "KILL", "count": 12, "target": "raider", "maps": [ "quarry" ], "place": "k_rim" }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "heavy_boots", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-13-03", "giver": "armor_dealer", "chapter": 13, "rank": 3, "level": 18, "name": "Keep Hands Clear", "type": "KILL", "maps": [ "quarry" ], "after": [ "Q-AD-13-02" ],
+      "offer": "There is a crusher at the plant, with a belt in front of it as wide as a street. The lever is on the control hut. Raiders run straight at you, soldier. They do not look at what they are standing on. So stand on the right side, let them come, and pull. Four of them into the jaws. And read the yellow sign first. It is there for you.",
+      "turnin": "Four. You are pale. Good, that is correct. ... I closed that plant once for two weeks, because a guard rail was missing. They called me a pedant. (he looks at his hands) I should have been one more often.",
+      "objectives": [
+        { "kind": "KILL", "count": 4, "target": "raider", "maps": [ "quarry" ], "place": "k_jaws" }
+      ],
+      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "riot_helmet", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-13-04", "giver": "armor_dealer", "chapter": 13, "rank": 4, "level": 23, "name": "Three Loads of Stone", "type": "STREAK", "maps": [ "quarry" ], "after": [ "Q-AD-13-03" ],
+      "offer": "I ordered the stone for the border wall. Three loads a day, for a year. The drivers never lost one. They said: you only have to come back as calmly as you went. Do that, soldier. Three raids in a row, six down each time, and home. If one load is lost, we count from the beginning.",
+      "turnin": "Three out, three back. ... The wall still stands, I hear. It keeps out exactly those people it was built to protect. Next time I order stone, I ask first what it is for. Here. This is lighter than a wall, and it moves.",
+      "objectives": [
+        { "kind": "STREAK", "count": 3, "min_kills": 6, "maps": [ "quarry" ] }
+      ],
+      "reward": { "coins": 1400, "xp_tier": "XL", "items": [ { "item": "warlord_plate", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-13-05", "giver": "armor_dealer", "chapter": 13, "rank": 4, "level": 28, "name": "The Inspection", "type": "MULTI", "one_raid": true, "maps": [ "quarry" ], "after": [ "Q-AD-13-04", "Q-MAIN-10-05" ],
+      "offer": "Sit down, soldier. Once a year the chief of police inspected the siren at the quarry. That was me. The last time it rained, so I signed the paper at my desk. 'Tested. In order.' Four weeks later was number 2207. ... I cannot inspect it any more. You can. The drill field, five of their best, then him, and out by the Rim Trail. One raid. No desk.",
+      "turnin": "(He has the old form in front of him. He crosses out one line, writes the date of today, and signs it.) 'Tested. Not in order.' It took me long enough. ... This suit was made for people who go first. I always sent somebody. Take it.",
+      "objectives": [
+        { "kind": "VISIT", "place": "k_drill", "hold": 10 },
+        { "kind": "KILL", "count": 5, "target": "elite", "maps": [ "quarry" ] },
+        { "kind": "BOSS", "target": "the_powderman" },
+        { "kind": "EXTRACT", "maps": [ "quarry" ], "place": "k_exit_rim" }
+      ],
+      "reward": { "coins": 1700, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "juggernaut_suit", "count": 1 } ], "title": "Safety First" }
+    },
+
+    {
+      "id": "Q-SD-12-01", "giver": "scrap_dealer", "chapter": 12, "rank": 4, "level": 14, "name": "Thieves With Feathers", "type": "SEARCH", "maps": [ "quarry" ],
+      "offer": "I was robbed in that quarry, child, and by a professional. I took my ring off to swim, I turned round once, and a falcon had it. They carry everything that shines to one place. If one of them flies in circles and does not leave, there is a box below him. Open two of those for me. If you find a ring, it is mine.",
+      "turnin": "Spoons, a watch chain, half a pair of glasses. No ring. ... That bird has better taste than most of my suppliers. He pays less, too. I respect him. I will still get him.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 2, "maps": [ "quarry" ], "places": [ "k_cache_1", "k_cache_2", "k_cache_3", "k_cache_4", "k_cache_5", "k_cache_6" ], "text": "Search 2 falcon caches in Kestrel Quarry (look below the circling falcon)" }
+      ],
+      "reward": { "coins": 480, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-SD-12-02", "giver": "scrap_dealer", "chapter": 12, "rank": 4, "level": 16, "name": "Nothing to Declare", "type": "MULTI", "one_raid": true, "maps": [ "quarry" ], "after": [ "Q-SD-12-01" ],
+      "offer": "Do you know how brandy came past the customs, child? In a bucket, under ten centimetres of gravel, over everybody's head. And then out on the stone truck, with a receipt. I was the brandy once, there was no other way. Do the whole tour. Sit still in the bucket, then call the truck and go home like a stone.",
+      "turnin": "Gravel in the collar? Yes. It stays there for a week. ... My husband sat in the next bucket, child, with his eyes shut. He was afraid of heights, and he came anyway. That is how I knew.",
+      "objectives": [
+        { "kind": "VISIT", "place": "k_ropeway", "hold": 4, "cond": [ "on_ropeway" ], "text": "Ride the ropeway from the cable station, extract" },
+        { "kind": "EXTRACT", "maps": [ "quarry" ], "place": "k_exit_truck" }
+      ],
+      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-12-03", "giver": "scrap_dealer", "chapter": 12, "rank": 4, "level": 20, "name": "Fool's Gold", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-SD-12-02" ],
+      "offer": "There is a gorge behind the north wall, child, and a yellow vein in it. The workers said fool's gold and laughed. But one of them bought a house. It is shut until the charge goes off, so wait for the bang or help it along. Stand in front of it for twenty seconds and scratch it with a knife. And look into ten boxes. The one who laughs always hides something.",
+      "turnin": "It is soft? It bends? (she bites it, and is quiet for a while) Fool's gold breaks, child. Close the curtain. ... So he told everybody it was worthless, and then he bought a house. I wish I had married into that family. Here, this is your half. Do not ask about the other half.",
+      "objectives": [
+        { "kind": "VISIT", "place": "k_vein", "hold": 20 },
+        { "kind": "SEARCH", "count": 10, "maps": [ "quarry" ] }
+      ],
+      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "gold_bar", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-12-04", "giver": "scrap_dealer", "chapter": 12, "rank": 4, "level": 25, "name": "The Ring and the Bird", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-SD-12-03", "Q-MAIN-10-04" ],
+      "offer": "I have thought about it like a falcon, child. He does not keep the best piece with the spoons. He shows it to her first. So: four more of his boxes, to be thorough. Eight of the hard men, they rob nests. And then the lookout at night, half a minute, when the birds sleep and one can hear them breathe. If he has it, it is there.",
+      "turnin": "(She says nothing. She puts it on. It still fits, with a little soap.) ... There were two in the nest? Two rings? Then he robbed somebody else as well, the scoundrel. That one is yours. And these are for your legs, child. Somebody who climbs up to a falcon for an old woman should also come down again.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 4, "maps": [ "quarry" ], "places": [ "k_cache_1", "k_cache_2", "k_cache_3", "k_cache_4", "k_cache_5", "k_cache_6" ], "text": "Search 4 falcon caches in Kestrel Quarry (look below the circling falcon)" },
+        { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "quarry" ] },
+        { "kind": "VISIT", "place": "k_lookout", "hold": 30, "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "Boss", "xp": 2000, "items": [ { "item": "exo_greaves", "count": 1 }, { "item": "gold_ring", "count": 1 } ], "title": "Falconer" }
+    }
+  ]
+}

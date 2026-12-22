@@ -42,6 +42,8 @@ namespace Dustline.Tests
 
         internal static List<(string kind, Vector2 at)> ForestContainers() => ContainersOf("ForestLayout");
 
+        internal static List<(string kind, Vector2 at)> QuarryContainers() => ContainersOf("QuarryLayout");
+
         // Kind and place of the containers of a map that are there in every raid. Read by name, so the quests do not care
         // how the layout writes them down (Model or Kind, X and Z or At).
         static List<(string kind, Vector2 at)> ContainersOf(string layout)
@@ -113,6 +115,7 @@ namespace Dustline.Tests
             Drops("fields", FieldsContainers().Select(c => c.kind));
             Drops("depot", DepotContainers().Select(c => c.kind));
             Drops("forest", ForestContainers().Select(c => c.kind));
+            Drops("quarry", QuarryContainers().Select(c => c.kind));
             Drops("industrial", IndustrialLayout.Containers.Where(c => string.IsNullOrEmpty(c.Variant)).Select(c => c.Kind));
 
             var config = Resources.Load<HubConfig>("HubConfig");
@@ -204,6 +207,7 @@ namespace Dustline.Tests
                 { "fields", FieldsContainers().Select(c => c.kind).ToList() },
                 { "depot", DepotContainers().Select(c => c.kind).ToList() },
                 { "forest", ForestContainers().Select(c => c.kind).ToList() },
+                { "quarry", QuarryContainers().Select(c => c.kind).ToList() },
                 { "industrial", IndustrialLayout.Containers.Select(c => c.Kind).ToList() }
             };
             foreach (QuestDef q in pack.quests)
@@ -227,6 +231,8 @@ namespace Dustline.Tests
                 case QuestKinds.Fetch:
                 case QuestKinds.Visit:
                 case QuestKinds.Place: return 0.5f;
+                // one falcon cache per raid
+                case QuestKinds.Search when o.places.Count > 0: return o.count;
                 case QuestKinds.Search: return o.count / (string.IsNullOrEmpty(o.container) ? 8f : 2.5f);
                 case QuestKinds.Use:
                 case QuestKinds.Heal: return o.count / 4f;
@@ -235,7 +241,7 @@ namespace Dustline.Tests
         }
 
         // What a good raid brings home (economy spec 13).
-        static int Income(string map) => map == "industrial" ? 1500 : map == "forest" ? 1000 : map == "suburbs" || map == "fields" || map == "depot" ? 650 : 250;
+        static int Income(string map) => map == "industrial" ? 1500 : map == "forest" ? 1000 : map == "quarry" ? 800 : map == "suburbs" || map == "fields" || map == "depot" ? 650 : 250;
 
         [Test]
         public void NoReward_IsWorthMoreThanTheWork()
@@ -254,7 +260,7 @@ namespace Dustline.Tests
 
                 var maps = all.SelectMany(o => o.maps.Count > 0 || string.IsNullOrEmpty(o.place) ? o.maps : new List<string> { pack.Place(o.place).map }).ToList();
                 if (maps.Count == 0)
-                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial", "depot", "forest" };
+                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry" };
                 int income = maps.Where(m => Map(m).UnlockLevel <= OfferedAt(q)).Max(Income);
                 int paid = q.reward.coins + (q.choices.Count > 0 ? q.choices.Max(c => c.reward.coins) : 0) + q.reward.items.Sum(i => Sell(i.item) * i.count);
                 float worth = goods * 1.5f + (raids > 0f ? Mathf.Max(1f, raids) * income : 0f);
@@ -336,9 +342,93 @@ namespace Dustline.Tests
                     Assert.Contains("forest", q.maps, q.id);
         }
 
+        [Test]
+        public void Quarry_GivesEveryTraderWork_AndUsesWhatOnlyItHas()
+        {
+            List<QuestDef> quarry = pack.quests.Where(q => q.maps.Contains("quarry")).ToList();
+            Assert.AreEqual(24, quarry.Count);
+            foreach (string giver in QuestKinds.Givers)
+                Assert.IsTrue(quarry.Exists(q => q.giver == giver && OfferedAt(q) == 14), $"{giver} has nothing there when the map opens");
+            foreach (QuestDef q in quarry)
+            {
+                CollectionAssert.AreEqual(new[] { "quarry" }, q.maps, q.id);
+                Assert.AreEqual(0, q.reward.crystals, q.id);
+                Assert.LessOrEqual(OfferedAt(q), 28, q.id);
+                foreach (QuestObjective o in All(q).Where(o => o.kind == QuestKinds.Kill || o.kind == QuestKinds.Raids || o.kind == QuestKinds.Streak ||
+                                                               o.kind == QuestKinds.Search || o.kind == QuestKinds.Extract))
+                    CollectionAssert.AreEqual(new[] { "quarry" }, o.maps, q.id);
+            }
+            Assert.GreaterOrEqual(quarry.Count(q => !string.IsNullOrEmpty(q.reward.title)), 4, "titles");
+
+            // the ropeway and the blasts are only there
+            bool Blasting(QuestObjective o) => o.cond.Exists(c => QuestKinds.BlastsOf(c) > 0);
+            Assert.GreaterOrEqual(quarry.Count(q => All(q).Any(o => o.cond.Contains(QuestKinds.OnRopeway))), 2);
+            Assert.GreaterOrEqual(quarry.Count(q => All(q).Any(Blasting)), 4);
+            foreach (QuestDef q in pack.quests.Where(q => All(q).Any(o => o.cond.Contains(QuestKinds.OnRopeway) || Blasting(o))))
+                Assert.Contains("quarry", q.maps, q.id);
+        }
+
+        [Test]
+        public void QuarryPlaces_FitTheSharedPlan()
+        {
+            // a place with a storey lies on that storey of the ground
+            foreach (QuestPlace p in pack.places.Where(p => p.map == "quarry"))
+            {
+                Assert.GreaterOrEqual(p.floor, 0, p.id);
+                Assert.AreEqual(p.floor, QuarryPlan.LevelAt(p.x, p.z), p.id);
+                Assert.Less(Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)), QuarryPlan.Half, p.id);
+            }
+
+            QuestPlace yard = pack.Place("k_magazine");
+            Assert.LessOrEqual(Vector2.Distance(new Vector2(yard.x, yard.z), new Vector2(QuarryPlan.BossHome.x, QuarryPlan.BossHome.z)) + yard.r, QuarryPlan.ArenaRadius);
+            Assert.IsTrue(QuarryPlan.Vein.Contains(new Vector2(pack.Place("k_vein").x, pack.Place("k_vein").z)), "only a blast opens the way there");
+            Assert.IsTrue(pack.Place("k_jaws").Contains(QuarryLayout.CrusherJaws.x, QuarryLayout.CrusherJaws.z));
+            Assert.IsTrue(pack.Place("k_jaws").Contains(QuarryPlan.BeltTo.x, QuarryPlan.BeltTo.z));
+            foreach (var (place, exit) in new[] { ("k_exit_truck", QuarryLayout.TruckExit), ("k_exit_rim", QuarryLayout.RimExit) })
+            {
+                Vector3 at = Array.Find(QuarryLayout.Exits, e => e.Id == exit).Position;
+                Assert.IsTrue(pack.Place(place).Contains(at.x, at.z), place);
+            }
+            // two boulders of the terrace roll through the foot of the north wall
+            QuestPlace wall = pack.Place("k_north_wall");
+            Assert.GreaterOrEqual(QuarryLayout.LooseRocks.Count(r => wall.Contains(r.Impact.x, r.Impact.z) && wall.Contains(r.Landing.x, r.Landing.z)), 2);
+        }
+
+        [Test]
+        public void EveryFalconCache_CountsForTheFalconQuests()
+        {
+            List<QuestObjective> hunts = pack.quests.Where(q => q.maps.Contains("quarry")).SelectMany(All).Where(o => o.kind == QuestKinds.Search && o.places.Count > 0).ToList();
+            Assert.AreEqual(2, hunts.Count);
+            foreach (QuestObjective o in hunts)
+                foreach (Vector3 cache in QuarryLayout.FalconCaches)
+                    Assert.IsTrue(o.places.Exists(id => pack.Place(id).Contains(cache.x, cache.z)), cache.ToString());
+        }
+
+        // The ride is long enough for the quest that asks for it (7 m/s, see the design).
+        [Test]
+        public void TheRopeway_StaysLongEnoughInItsPlace()
+        {
+            QuestDef ride = pack.quests.Find(q => q.id == "Q-SD-12-02");
+            QuestObjective o = ride.objectives.Find(v => v.kind == QuestKinds.Visit);
+            QuestPlace place = pack.Place(o.place);
+            float meters = 0f;
+            for (int leg = 1; leg < QuarryPlan.Ropeway.Length; leg++)
+            {
+                Vector3 a = QuarryPlan.Ropeway[leg - 1], b = QuarryPlan.Ropeway[leg];
+                const int Steps = 100;
+                for (int i = 0; i < Steps; i++)
+                {
+                    Vector3 p = Vector3.Lerp(a, b, (i + 0.5f) / Steps);
+                    if (place.Contains(p.x, p.z) && World.Storeys.FloorOf(p.y) == place.floor)
+                        meters += (b - a).magnitude / Steps;
+                }
+            }
+            Assert.Greater(meters / 7f, o.hold + 1f);
+        }
+
         // Orhan's wish: on every map a few quests that are worth it for the reward alone.
         [Test]
-        public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest")] string map)
+        public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry")] string map)
         {
             int Prize(QuestDef q) => q.reward.items.Select(i => items.TryGet(i.item, out ItemDefinition item) ? item.SellValue : 0).DefaultIfEmpty(0).Max();
             List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= 600).Select(q => q.id).ToList();
@@ -374,9 +464,9 @@ namespace Dustline.Tests
         [Test]
         public void PlacesWithAContainerToSearch_HaveOne()
         {
-            foreach (string map in new[] { "fields", "depot", "forest" })
+            foreach (string map in new[] { "fields", "depot", "forest", "quarry" })
             {
-                List<(string kind, Vector2 at)> containers = map == "fields" ? FieldsContainers() : map == "depot" ? DepotContainers() : ForestContainers();
+                List<(string kind, Vector2 at)> containers = map == "fields" ? FieldsContainers() : map == "depot" ? DepotContainers() : map == "forest" ? ForestContainers() : QuarryContainers();
                 foreach (QuestDef q in pack.quests.Where(q => q.maps.Contains(map)))
                     foreach (QuestObjective o in All(q).Where(o => o.kind == QuestKinds.Search && !string.IsNullOrEmpty(o.place)))
                         Assert.IsTrue(containers.Exists(c => pack.Place(o.place).Contains(c.at.x, c.at.y)), $"{q.id}: no container in {o.place}");

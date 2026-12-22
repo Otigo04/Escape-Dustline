@@ -704,7 +704,68 @@ def q_letter():
     return r
 
 
-GOODS = [q_letter, q_search_book, q_pilot_log, q_gondola_ticket, q_signal_log, q_passenger_list, q_arrived_flap, q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
+# ---------------------------------------------------------------- Kestrel Quarry
+
+def q_blast_log():
+    r = root("q_blast_log")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -18, 180))
+    box("Back", (0.36, 0.022, 0.48), (0, 0.011, 0), m('black'), t, 0.006)
+    box("Pages", (0.335, 0.07, 0.45), (0.006, 0.057, 0), m('paper'), t, 0.004)
+    box("Cover", (0.36, 0.022, 0.48), (0, 0.103, 0), m('orange'), t, 0.006)
+    box("Spine", (0.03, 0.122, 0.484), (-0.178, 0.057, 0), m('black'), t, 0.01)
+    # a charge going off, stamped on the cover: rays round a disc
+    for i in range(8):
+        a = math.radians(i * 45)
+        box("Ray", (0.022, 0.006, 0.07), (0.01 + 0.085 * math.sin(a), 0.116, 0.07 + 0.085 * math.cos(a)), m('white'), t, 0, rot=(0, i * 45, 0))
+    cyl("Disc", 0.036, 0.008, (0.01, 0.117, 0.07), m('white'), t, 10)
+    # the stick of chalk he ticks the holes off with, and lime dust
+    cyl("Chalk", 0.02, 0.2, (0.01, 0.132, -0.13), m('white'), t, 8, rot=SIDE)
+    for x, z, w in ((0.12, -0.19, 0.09), (-0.1, -0.2, 0.06), (0.13, 0.2, 0.05)):
+        box("Dust", (w, 0.003, w * 0.6), (x, 0.1155, z), m('marble'), t, 0, rot=(0, 20, 0))
+    return r
+
+
+def q_falcon_sketch():
+    r = root("q_falcon_sketch")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -12, 0))
+    # it stands, so the drawing can be seen
+    box("Menu", (0.66, 0.58, 0.012), (0, 0.29, 0), m('paper'), t, 0.006)
+    box("Fold", (0.66, 0.006, 0.004), (0, 0.2, 0.008), m('gold_d'), t, 0)
+    # the falcon in pencil: head, body, tail, two wings of feathers
+    blob("Head", (0.03, 0.032, 0.008), (0, 0.45, 0.01), m('steel_d'), t, 1)
+    box("Beak", (0.03, 0.014, 0.008), (0.034, 0.444, 0.012), m('black'), t, 0, rot=(0, 0, -25))
+    blob("Body", (0.044, 0.1, 0.008), (0, 0.34, 0.009), m('steel_d'), t, 1)
+    for x in (-0.02, 0, 0.02):
+        box("Tail", (0.014, 0.1, 0.006), (x, 0.215, 0.012), m('steel_d'), t, 0, rot=(0, 0, x * 500))
+    for s in (-1, 1):
+        # the arm of the wing, and the feathers that hang from it
+        box("Arm", (0.2, 0.036, 0.008), (s * 0.115, 0.425, 0.013), m('black'), t, 0.004, rot=(0, 0, s * 20))
+        for i, length in enumerate((0.1, 0.125, 0.145, 0.155, 0.15)):
+            x, turn = 0.05 + i * 0.037, 4 + i * 8
+            a = math.radians(turn)
+            box("Feather", (0.034, length, 0.006), (s * (x + math.sin(a) * length / 2), 0.4 + x * 0.36 - math.cos(a) * length / 2, 0.01 + i * 0.0006),
+                m('black' if i % 2 else 'steel_d'), t, 0, rot=(0, 0, s * turn))
+    # one line of handwriting, and the ring of a coffee cup
+    for x, w in ((0.13, 0.07), (0.045, 0.06), (-0.05, 0.09)):
+        box("Word", (w, 0.012, 0.004), (x, 0.09, 0.008), m('steel_d'), t, 0)
+    ring("Cup", 0.05, 0.005, (-0.15, 0.13, 0.007), m('wood'), t, axis="z")
+    return r
+
+
+def q_evac_order():
+    r = root("q_evac_order")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -14, 6))
+    box("Paper", (0.62, 0.4, 0.028), (0, 0.2, 0), m('white'), t, 0.008)
+    # the red bar of an urgent letter, the address, the seal nobody broke
+    box("Bar", (0.622, 0.06, 0.032), (0, 0.345, 0), m('red'), t, 0)
+    for y, w in ((0.25, 0.26), (0.21, 0.2), (0.17, 0.23)):
+        box("Address", (w, 0.014, 0.006), (0.27 - w / 2, y, 0.016), m('steel_d'), t, 0)
+    cyl("Seal", 0.058, 0.026, (-0.17, 0.16, 0.024), m('ruby'), t, 10, rot=FWD)
+    cyl("Stamp", 0.03, 0.012, (-0.17, 0.16, 0.042), m('ruby_l'), t, 8, rot=FWD)
+    return r
+
+
+GOODS = [q_letter, q_blast_log, q_falcon_sketch, q_evac_order, q_search_book, q_pilot_log, q_gondola_ticket, q_signal_log, q_passenger_list, q_arrived_flap, q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
          stethoscope, map_case, geiger_counter, microscope, pocket_generator, satellite_receiver,
          lucky_dice, snow_globe, bowling_trophy, perfume_bottle, gold_tooth, brass_compass, silver_coins, vintage_camera, war_medal, music_box,
          golden_duck, ruby_brooch, marble_bust, crystal_skull]

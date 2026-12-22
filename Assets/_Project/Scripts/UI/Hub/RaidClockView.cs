@@ -114,14 +114,15 @@ namespace Dustline.UI
 
             DepotDirector depot = DepotDirector.Current;
             ForestDirector forest = ForestDirector.Current;
-            string line = depot != null ? depot.HudLine : forest != null ? forest.HudLine : "";
+            QuarryDirector quarry = QuarryDirector.Current;
+            string line = depot != null ? depot.HudLine : forest != null ? forest.HudLine : quarry != null ? quarry.HudLine : "";
             bool timetable = show && line != "";
             trains.style.display = timetable ? DisplayStyle.Flex : DisplayStyle.None;
             if (timetable)
             {
                 // written a few times a second by the director of the map
                 trains.text = line;
-                trains.style.color = (depot != null ? depot.HudAlarm : forest.HudAlarm) ? Storm : Calm;
+                trains.style.color = (depot != null ? depot.HudAlarm : forest != null ? forest.HudAlarm : quarry.HudAlarm) ? Storm : Calm;
             }
 
             if (banner.style.display == DisplayStyle.Flex && (Time.unscaledTime > bannerUntil || !visible))
