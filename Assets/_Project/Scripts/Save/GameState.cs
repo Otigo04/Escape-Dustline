@@ -89,6 +89,9 @@ namespace Dustline.Save
         // Daily and weekly orders (Dustline.Orders.OrderBoard works on this block).
         public Orders.SavedOrders OrdersSave { get; private set; } = new Orders.SavedOrders();
 
+        // The collection book (Dustline.Codex.CodexBook works on this block).
+        public Codex.SavedCodex CodexSave { get; private set; } = new Codex.SavedCodex();
+
         // Trader questlines and the main story (Dustline.Quests.QuestBook works on this block).
         public Quests.SavedQuests QuestsSave { get; private set; } = new Quests.SavedQuests();
 
@@ -445,6 +448,7 @@ namespace Dustline.Save
             data.passHistory.AddRange(PassHistory);
             data.clockSeenUtc = Clock.LastSeenUtc;
             data.orders = OrdersSave;
+            data.codex = CodexSave;
             data.quests = QuestsSave;
             data.mail = MailSave;
             data.raidInProgress = RaidInProgress;
@@ -495,6 +499,11 @@ namespace Dustline.Save
             state.Clock.Restore(data.clockSeenUtc);
             if (data.orders != null)
                 state.OrdersSave = data.orders;
+            if (data.codex != null)
+            {
+                data.codex.Heal();
+                state.CodexSave = data.codex;
+            }
             if (data.quests != null)
             {
                 data.quests.Heal();
