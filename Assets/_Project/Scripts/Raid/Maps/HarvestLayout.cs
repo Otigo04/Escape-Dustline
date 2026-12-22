@@ -394,8 +394,8 @@ namespace Dustline.Raid
             C("SupplyCrate", HarvestZone.Roadside, 5f, -36.4f, 180f), C("ScrapPile", HarvestZone.Roadside, -7.5f, -47.5f), C("Footlocker", HarvestZone.Roadside, 16.5f, -50.5f),
 
             // homestead: farmhouse, barn (hayloft side and the corner behind the gate), workshop, hen yard, garden, orchard
-            C("MedicalBox", HarvestZone.Homestead, -47.5f, -38f), C("Suitcase", HarvestZone.Homestead, -45.5f, -44f), C("SupplyCrate", HarvestZone.Homestead, -31.4f, -24.2f),
-            C("Toolbox", HarvestZone.Homestead, -41.7f, -24.4f), C("AmmoCan", HarvestZone.Homestead, -31.2f, -30.4f), C("Toolbox", HarvestZone.Homestead, -20.2f, -44f),
+            C("MedicalBox", HarvestZone.Homestead, -46.9f, -38f), C("Suitcase", HarvestZone.Homestead, -45.5f, -44f), C("SupplyCrate", HarvestZone.Homestead, -31.4f, -24.2f),
+            C("Toolbox", HarvestZone.Homestead, -41.7f, -26.4f), C("AmmoCan", HarvestZone.Homestead, -31.2f, -30.4f), C("Toolbox", HarvestZone.Homestead, -20.2f, -44f),
             C("SupplyCrate", HarvestZone.Homestead, -22.2f, -38f), C("Footlocker", HarvestZone.Homestead, -65.2f, -30.6f), C("Footlocker", HarvestZone.Homestead, -58.6f, -51.6f),
             C("Suitcase", HarvestZone.Homestead, -76.5f, -49.5f), C("DuffelBag", HarvestZone.Homestead, -59.5f, -20.5f),
 
@@ -410,7 +410,7 @@ namespace Dustline.Raid
             C("ScrapPile", HarvestZone.PivotField, 23.5f, -66.5f),
 
             // the fair: the best at the far end of the tent, a little something under the edge of the carousel
-            C("WeaponCase", HarvestZone.Fairground, -71.4f, 11.4f, 90f), C("SupplyCrate", HarvestZone.Fairground, -60.8f, 11.4f), C("DuffelBag", HarvestZone.Fairground, -70.6f, 6.4f),
+            C("WeaponCase", HarvestZone.Fairground, -71.4f, 11.4f, 90f), C("SupplyCrate", HarvestZone.Fairground, -60.8f, 11f), C("DuffelBag", HarvestZone.Fairground, -70.6f, 6.4f),
             C("AmmoCan", HarvestZone.Fairground, -41.2f, 15.5f), C("SupplyCrate", HarvestZone.Fairground, -59.8f, 21f), C("Footlocker", HarvestZone.Fairground, -49.6f, 33f),
             C("MedicalBox", HarvestZone.Fairground, -55.4f, 37f), C("ScrapPile", HarvestZone.Fairground, -73f, 30.6f), C("Footlocker", HarvestZone.Fairground, -41.4f, 38.6f),
             C("AmmoCan", HarvestZone.Fairground, -50.5f, 17.5f), C("Suitcase", HarvestZone.Fairground, -56.4f, 5.8f),
@@ -421,13 +421,13 @@ namespace Dustline.Raid
             C("ScrapPile", HarvestZone.Graveyard, 66.8f, 9f), C("AmmoCan", HarvestZone.Graveyard, 55f, 11.2f), C("MedicalBox", HarvestZone.Graveyard, 56f, -12.9f),
 
             // the airstrip: hangar, office, the plane's hold, under the windmill, a hole in the sunflowers
-            C("SupplyCrate", HarvestZone.Airstrip, -35f, 61.4f), C("Toolbox", HarvestZone.Airstrip, -35f, 69f), C("WeaponCase", HarvestZone.Airstrip, -34.8f, 65.4f, 270f),
+            C("SupplyCrate", HarvestZone.Airstrip, -35.4f, 61.4f), C("Toolbox", HarvestZone.Airstrip, -36f, 69f), C("WeaponCase", HarvestZone.Airstrip, -34.8f, 65.4f, 270f),
             C("MedicalBox", HarvestZone.Airstrip, -52f, 49.5f), C("Footlocker", HarvestZone.Airstrip, -49.7f, 52.2f), C("DuffelBag", HarvestZone.Airstrip, -62f, 69.6f),
             C("Suitcase", HarvestZone.Airstrip, -78.4f, 53.4f), C("AmmoCan", HarvestZone.Airstrip, -45.4f, 78f),
 
             // the Cathedral: the offerings before the idol, the sacks in the west aisle, the yard and the train
-            C("WeaponCase", HarvestZone.Cathedral, 14.4f, 55.2f, 270f), C("SupplyCrate", HarvestZone.Cathedral, 14.4f, 61.2f, 270f), C("MedicalBox", HarvestZone.Cathedral, -3.2f, 53.2f),
-            C("SupplyCrate", HarvestZone.Cathedral, -3.2f, 62.8f), C("DuffelBag", HarvestZone.Cathedral, -3.4f, 58f), C("Toolbox", HarvestZone.Cathedral, -13.4f, 38.4f),
+            C("WeaponCase", HarvestZone.Cathedral, 14.4f, 57f, 270f), C("SupplyCrate", HarvestZone.Cathedral, 14.4f, 60.6f, 270f), C("MedicalBox", HarvestZone.Cathedral, -2.2f, 53.8f),
+            C("SupplyCrate", HarvestZone.Cathedral, -3.2f, 62.8f), C("DuffelBag", HarvestZone.Cathedral, -1.8f, 57.2f), C("Toolbox", HarvestZone.Cathedral, -13.4f, 38.4f),
             C("AmmoCan", HarvestZone.Cathedral, 20.8f, 45f), C("SupplyCrate", HarvestZone.Cathedral, -9.5f, 74.4f), C("DuffelBag", HarvestZone.Cathedral, 11f, 74.5f),
             C("Footlocker", HarvestZone.Cathedral, 29.6f, 62.2f), C("Suitcase", HarvestZone.Cathedral, -27.6f, 62f),
 

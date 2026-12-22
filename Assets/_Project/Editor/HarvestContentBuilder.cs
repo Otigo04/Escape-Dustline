@@ -76,11 +76,11 @@ namespace Dustline.EditorTools
             if (model == null)
                 return old;
             var parts = new List<CombineInstance>();
-            Matrix4x4 toModel = model.transform.worldToLocalMatrix;
+            // the root of an import carries the turn from Blender's axes, it has to stay in
             foreach (MeshFilter filter in model.GetComponentsInChildren<MeshFilter>(true))
                 if (filter.sharedMesh != null && !filter.name.StartsWith("COL_"))
                     for (int sub = 0; sub < filter.sharedMesh.subMeshCount; sub++)
-                        parts.Add(new CombineInstance { mesh = filter.sharedMesh, subMeshIndex = sub, transform = toModel * filter.transform.localToWorldMatrix });
+                        parts.Add(new CombineInstance { mesh = filter.sharedMesh, subMeshIndex = sub, transform = filter.transform.localToWorldMatrix });
             if (parts.Count == 0)
             {
                 missing.Add(name + " (no mesh)");

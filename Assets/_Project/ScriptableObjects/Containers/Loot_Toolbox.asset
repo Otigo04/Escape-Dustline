@@ -38,7 +38,7 @@ MonoBehaviour:
     minCount: 6
     maxCount: 14
   - item: {fileID: 11400000, guid: bef393177fbd2cc43830e2d5b28df8e1, type: 2}
-    weight: 0.89267504
+    weight: 0.8926785
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 65db745b926c3fb40b71626baa858564, type: 2}

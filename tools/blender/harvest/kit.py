@@ -126,7 +126,7 @@ def decal(r, pts, t, key, normal):
     q = Vector(normal).normalized() * t
     p = [Vector(a) + q for a in pts]
     n = len(p)
-    if sum((p[i].cross(p[(i + 1) % n]) for i in range(n)), Vector()).dot(q) < 0:
+    if sum((p[i].cross(p[(i + 1) % n]) for i in range(n)), Vector()).dot(q) > 0:   # U() mirrors, so the winding is turned here
         p.reverse()
     bm = bmesh.new()
     bm.faces.new([bm.verts.new(bev.U(*a)) for a in p])
@@ -145,14 +145,13 @@ def sheet_poly(r, pts, t, key, normal, back=False):
     v = [tuple(p) for p in lo] + [tuple(Vector(p) + nrm * t) for p in pts]
     area = sum(((Vector(pts[i]).cross(Vector(pts[(i + 1) % n]))) for i in range(n)), Vector()).dot(nrm)
     f = [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)] + [list(range(n, 2 * n))] + ([list(range(n))[::-1]] if back else [])
-    if area < 0:
+    if area > 0:    # U() mirrors (Unity is left-handed): the winding turns, or Unity culls the plate from outside
         f = [q[::-1] for q in f]
     bm = bmesh.new()
     vs = [bm.verts.new(bev.U(*q)) for q in v]
     for q in f:
         bm.faces.new([vs[i] for i in q])
     bm.normal_update()
-    # U() keeps the handedness, so the winding above already faces outwards
     return bev._obj("p", bm, ms(key), (0, 0, 0), (0, 0, 0), r)
 
 
@@ -250,7 +249,7 @@ def cloth(r, grid, keys, tone, t=.05, holes=(), closed=False):
         if len(set(v[i] for i in f)) < 3:
             continue
         try:
-            fc = bm.faces.new([vs[i] for i in f])
+            fc = bm.faces.new([vs[i] for i in reversed(f)])   # U() mirrors
             fc.material_index = k
         except ValueError:
             pass

@@ -15,6 +15,29 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
+## PAUSE 22.12., PC: Harvest Fields steht in Unity, Feinprüfung offen (hier weitermachen)
+
+**Stand:** Map `fields` (Level 7) ist gebaut und in `layout-verdichten` gemergt. Szene `Raid_Harvest`, Boss The Reaper, 20 Quests, 50 Modelle, wachsender Weizen, 5 Events, 6 Startpunkte. Statt des Maislabyrinths steht ein verlassenes Erntefest (Wunsch von Orhan). Bilder: `docs/devlog/harvest/` (`unity_all.png`, `unity_play.png`, `plan.png`). Design: `docs/superpowers/specs/2026-12-22-harvest-fields-design.md`.
+
+**Geprüft:** EditMode-Tests grün, NavMesh-Prüfung „everything reachable“, alle Zonen von außen angesehen. Im Play Mode: Weizen, Mais und Sonnenblumen stehen, „HIDDEN“ erscheint, Dächer von Zelt und Kathedrale öffnen sich, 60 fps im Editor, keine Fehler.
+
+**Noch offen, in dieser Reihenfolge:**
+1. Boss ansehen und kämpfen: Glieder verdreht? (`ReaperOutfit`), Sicheln am Rücken, Abtauchen im Weizen, Hut fliegt bei 30 %, Feuer im Ring.
+2. Jedes Event einmal auslösen: `HarvestDirector.Current.Force(HarvestEvent.X)` für DustStorm, CombineRun, FieldFire, SupplyDrop, NightShift.
+3. Riesenrad und Karussell drehen sehen (Achsen in `FairLife` korrigiert, Drehung noch nicht angesehen), Lichterketten bei Nacht.
+4. Clipping innen: Kathedrale, Scheune, Hangar, Zelt. Kisten sind per Test frei.
+5. Draw Calls messen (Ziel höchstens 130) und die Low-Grafikstufe. Die ganze Szene hat 604 Renderer und 1,05 Mio. Dreiecke.
+6. Der Rasen an der Flugpiste ist sehr grellgrün (Patch-Art `Garden`), eventuell dämpfen.
+7. Kartenbild `Resources/UI/map_fields.png`, Meldungen der Events auf der Minimap (`HarvestDirector.Changed` hört noch niemand).
+8. Sounds, die fehlen können: `field_fire`, `storm_siren`, `storm_gust`, `combine_start`, `combine_engine`, `combine_stop`, `plane_flyby`, `crate_drop`, `pivot_start`, `sprinkler`.
+9. `docs/karten-plan.md` nachziehen, dann Worktree und Branch `harvest-fields` entfernen.
+
+**Builder:** Build Quest Items → Build Harvest Enemies (setzt die Economy-Werte neu) → Build Weapon Pack 2 → Build Destructibles → Build Harvest Content → Build Harvest Fields. Nach „Build Enemy Roster“ oder „Build Economy Content“ immer wieder Build Harvest Enemies und danach Weapon Pack 2.
+
+**Fallen:** `kit.U()` spiegelt, Platten in `tools/blender/harvest/kit.py` müssen deshalb gedreht werden (Unity zeigt keine Rückseiten, Blender schon). Kinder von FBX-Importen haben Blender-Achsen (z zeigt nach oben).
+
+**Play-Test ohne den Spielstand anzufassen:** `tools/unity-eval/`. Spielstand in einen Ordner kopieren und dessen Pfad in `load.cs` eintragen, `enter.cs` startet eine leere Szene, `load.cs` setzt eine Wegwerf-Kopie ein und lädt die Map. Weizen ist nur auf `ScreenCapture`-Bildern zu sehen, nicht mit `Camera.Render`.
+
 ## Stand 22.12. abends, PC: Weltkarte Haldenmark, 75 neue Items, 12 Waffen
 
 - **Weltkarte** (`RaidWindow`, `Resources/UI/WorldMap.uss`, Bild aus `tools/blender/make_world_map.py`): Region **Haldenmark**, 12 Orte zum Antippen, 3 spielbar (Valeria Level 1, Suburbs 4, Industrial 10), 9 „Coming soon“. Regel nur in `RaidMapAccess`; Spielstände mit mindestens einem Raid behalten die drei Maps. Plan, Bosse, Reihenfolge und Größenrechnung (Ziel höchstens 1 GB): `docs/karten-plan.md`.

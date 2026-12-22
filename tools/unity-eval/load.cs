@@ -1,0 +1,10 @@
+using System.Linq; using UnityEngine; using Dustline.Save;
+if (!Application.isPlaying) return "not playing yet";
+Application.runInBackground = true;
+var data = new SaveService("SAVE_COPY_FOLDER").Load(out string warn);
+var items = Resources.Load<Dustline.Loot.ItemCatalog>("ItemCatalog"); var place = Resources.Load<PlaceableCatalog>("PlaceableCatalog"); var cos = Resources.Load<Dustline.Profile.CosmeticCatalog>("CosmeticCatalog");
+var st = GameState.FromSaveData(data, items, place, null, cos); if (!st.TutorialDone) st.FinishTutorial();
+GameSession.Use(st); Dustline.Cheats.CheatFlags.GodMode = true;
+var errs = new System.Collections.Generic.List<string>(); System.AppDomain.CurrentDomain.SetData("hvlog", errs);
+Application.logMessageReceived += (m, s, t) => { if (t != LogType.Log && errs.Count < 60) errs.Add(t + ": " + m + "\n" + (s.Length > 300 ? s.Substring(0, 300) : s)); };
+UnityEngine.SceneManagement.SceneManager.LoadScene("Raid_Harvest"); return "loading";

@@ -16,13 +16,17 @@ namespace Dustline.Raid
 
         Transform wheel, spin;
         Quaternion wheelRest, spinRest;
+        Vector3 axle, column;
         Transform[] cabins;
         Quaternion[] cabinRest;
         readonly List<Renderer> bulbs = new List<Renderer>();
         MaterialPropertyBlock dark;
         float wheelAngle, spinAngle;
 
-        public static bool IsPart(string name) => name == Wheel || name == Spin || name == Bulbs || name.StartsWith(Cabin, System.StringComparison.Ordinal);
+        public static bool IsPart(string name) => name == Wheel || name == Spin || name == Bulbs || IsCabin(name);
+
+        // Cabin_0 to Cabin_7, not the Cabin_0_Mesh below it: that one would swing twice
+        static bool IsCabin(string name) => name.Length == Cabin.Length + 1 && name.StartsWith(Cabin, System.StringComparison.Ordinal);
 
         public static bool IsRide(string name) => name.StartsWith("FerrisWheel", System.StringComparison.Ordinal) ||
             name.StartsWith("Carousel", System.StringComparison.Ordinal) || name.StartsWith("LightChain", System.StringComparison.Ordinal);
@@ -61,9 +65,16 @@ namespace Dustline.Raid
             cabins = hanging.ToArray();
             cabinRest = new Quaternion[cabins.Length];
             if (wheel != null)
+            {
                 wheelRest = wheel.localRotation;
+                // parts of an import keep the axes of Blender: its y runs along the axle, its z points up
+                axle = Mathf.Abs(wheel.up.y) > 0.5f ? Vector3.forward : Vector3.up;
+            }
             if (spin != null)
+            {
                 spinRest = spin.localRotation;
+                column = spin.InverseTransformDirection(Vector3.up);
+            }
             for (int i = 0; i < cabins.Length; i++)
             {
                 if (wheel != null && !cabins[i].IsChildOf(wheel))
@@ -100,8 +111,8 @@ namespace Dustline.Raid
             if (wheel != null)
             {
                 wheelAngle = Mathf.Repeat(wheelAngle + WheelSpeed(time) * dt, 360f);
-                wheel.localRotation = wheelRest * Quaternion.AngleAxis(wheelAngle, Vector3.forward);
-                Quaternion back = Quaternion.AngleAxis(-wheelAngle, Vector3.forward);
+                wheel.localRotation = wheelRest * Quaternion.AngleAxis(wheelAngle, axle);
+                Quaternion back = Quaternion.AngleAxis(-wheelAngle, axle);
                 for (int i = 0; i < cabins.Length; i++)
                     cabins[i].localRotation = back * cabinRest[i];
             }
@@ -112,7 +123,7 @@ namespace Dustline.Raid
             if (speed <= 0f)
                 return;
             spinAngle = Mathf.Repeat(spinAngle + speed * dt, 360f);
-            spin.localRotation = spinRest * Quaternion.AngleAxis(spinAngle, Vector3.up);
+            spin.localRotation = spinRest * Quaternion.AngleAxis(spinAngle, column);
         }
     }
 }

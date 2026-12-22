@@ -798,7 +798,7 @@ namespace Dustline.Tests
             }
             foreach (EconomyContent.Item item in EconomyContent.QuestItems)
                 Assert.IsTrue(used.Contains(item.Id), $"quest item {item.Id} is used by no quest");
-            Assert.AreEqual(18 + 3 + 3, EconomyContent.QuestItems.Length);
+            Assert.AreEqual(18 + 3, EconomyContent.QuestItems.Length);
         }
 
         [Test]

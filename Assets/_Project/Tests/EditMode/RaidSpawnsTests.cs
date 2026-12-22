@@ -60,16 +60,19 @@ namespace Dustline.Tests
         public void EveryStart_IsOnFreeGround_AwayFromTheBoss()
         {
             var meshes = new Dictionary<string, string> { ["valeria"] = "Raid", ["suburbs"] = "Raid_Suburbs", ["industrial"] = "Raid_Industrial", ["fields"] = "Raid_Harvest" };
+            // each map far away from the others and from the open scene, whose NavMesh is loaded as well
+            Vector3 shift = Vector3.zero;
             foreach (RaidMap map in Playable)
             {
+                shift += new Vector3(1000f, 0f, 0f);
                 var data = AssetDatabase.LoadAssetAtPath<NavMeshData>($"Assets/_Project/Scenes/{meshes[map.Id]}_NavMesh.asset");
                 Assert.IsNotNull(data, map.Id);
-                NavMeshDataInstance mesh = NavMesh.AddNavMeshData(data);
+                NavMeshDataInstance mesh = NavMesh.AddNavMeshData(data, shift, Quaternion.identity);
                 try
                 {
                     foreach (Vector2 s in map.Spawns)
                     {
-                        Assert.IsTrue(NavMesh.SamplePosition(new Vector3(s.x, 0f, s.y), out NavMeshHit hit, 0.6f, NavMesh.AllAreas), $"{map.Id} {s}: not on the NavMesh");
+                        Assert.IsTrue(NavMesh.SamplePosition(shift + new Vector3(s.x, 0f, s.y), out NavMeshHit hit, 0.6f, NavMesh.AllAreas), $"{map.Id} {s}: not on the NavMesh");
                         Assert.That(hit.position.y, Is.LessThan(0.3f), $"{map.Id} {s}: not on the ground");
                         Assert.IsTrue(!NavMesh.FindClosestEdge(hit.position, out NavMeshHit edge, NavMesh.AllAreas) || edge.distance > 1f, $"{map.Id} {s}: too tight");
                     }
