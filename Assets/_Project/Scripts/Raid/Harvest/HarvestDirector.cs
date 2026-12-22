@@ -15,7 +15,8 @@ namespace Dustline.Raid
     {
         public const float FireWarnSeconds = 6f;
         public const int FireHeat = 110;
-        const float FireLongest = 100f;
+        // longer than any field burns: it ends when the last stalk is out (Over)
+        const float FireLongest = 180f;
         const float PlayerRoom = 14f;
 
         static readonly int KindCount = System.Enum.GetValues(typeof(HarvestEvent)).Length;
@@ -43,8 +44,8 @@ namespace Dustline.Raid
 
         public IReadOnlyList<PlannedHarvestEvent> Plan => plan;
         public bool IsRunning(HarvestEvent kind) => running[(int)kind];
-        // Where it happens, or happened last.
-        public Vector3 PlaceOf(HarvestEvent kind) => places[(int)kind];
+        // Where it happens, or happened last. The storm is everywhere, the combine drives.
+        public Vector3 PlaceOf(HarvestEvent kind) => kind == HarvestEvent.CombineRun && combine != null ? combine.transform.position : places[(int)kind];
 
         // ---------- life ----------
 
@@ -237,7 +238,8 @@ namespace Dustline.Raid
 
         float StartFire()
         {
-            if (!PickField(0.8f, 4f, out Vector3 at))
+            // enough has burned in this raid already: no warning for a fire that cannot come
+            if (Wheat.Grid == null || Wheat.Grid.Burnt >= Wheat.Grid.BurnMost * 0.9f || !PickField(0.8f, 4f, out Vector3 at))
                 return 0f;
             places[(int)HarvestEvent.FieldFire] = at;
             fireAt = Time.time + FireWarnSeconds;
@@ -269,7 +271,7 @@ namespace Dustline.Raid
             Vector3 at = places[(int)HarvestEvent.FieldFire];
             float left = fireAt - Time.time;
             // over the crop, which would hide it
-            fireMark.ShowDisc(at + Vector3.up * 1.55f, 2.5f, 1f - Mathf.Clamp01(left / FireWarnSeconds));
+            fireMark.ShowDisc(at + Vector3.up * Wheat.TopAt(at), 2.5f, 1f - Mathf.Clamp01(left / FireWarnSeconds));
             if (left > 0f)
                 return;
             fireAt = float.PositiveInfinity;

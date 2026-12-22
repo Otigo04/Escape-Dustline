@@ -56,6 +56,36 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void EveryEventWithAPlace_HasAMapLabel()
+        {
+            foreach (HarvestEvent kind in System.Enum.GetValues(typeof(HarvestEvent)))
+                Assert.AreEqual(kind == HarvestEvent.DustStorm, string.IsNullOrEmpty(HarvestEventPlan.MapLabel(kind)), kind.ToString());
+        }
+
+        [Test]
+        public void Marks_LieOverTheCrop_ThatGrowsThere()
+        {
+            Wheat.Begin(new CropGrid(HarvestLayout.Fields, (x, z) => false, HarvestLayout.Half, 1));
+            try
+            {
+                foreach (HarvestLayout.Field field in HarvestLayout.Fields)
+                {
+                    var at = new UnityEngine.Vector3(field.Area.center.x, 0f, field.Area.center.y);
+                    if (Wheat.IsTall(at))
+                        Assert.Greater(Wheat.TopAt(at), CropMeshes.Height(Wheat.Grid.KindOf(Wheat.Grid.IndexAt(at.x, at.z))), field.Id);
+                }
+                Assert.AreEqual(0f, Wheat.TopAt(new UnityEngine.Vector3(-1000f, 0f, 0f)));
+            }
+            finally
+            {
+                Wheat.End();
+            }
+        }
+
+        [Test]
+        public void NoMud_WithoutTheArm() => Assert.AreEqual(1f, PivotSprinkler.SpeedAt(UnityEngine.Vector3.zero));
+
+        [Test]
         public void Storm_WarnsFirst_HoldsAndClears()
         {
             Assert.AreEqual(StormMath.FrontFrom, StormMath.Front(StormMath.WarnSeconds));

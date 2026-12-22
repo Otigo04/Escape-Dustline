@@ -8,6 +8,7 @@ namespace Dustline.Raid
 {
     // The irrigation arm of the pivot field: finds the PivotArm of the scene and turns it slowly. On the night shift it
     // turns faster and sprays: mud slows whoever walks under it, the water puts out fires, and enemies come to look.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     [DefaultExecutionOrder(490)]
     public sealed class PivotSprinkler : MonoBehaviour
     {
@@ -21,6 +22,8 @@ namespace Dustline.Raid
         const float NoiseRadius = 24f;
         const int MostSprays = 6;
 
+        static PivotSprinkler current;
+
         Transform arm;
         ParticleSystem[] sprays;
         float turn = SlowTurn;
@@ -30,6 +33,20 @@ namespace Dustline.Raid
 
         public bool HasArm => arm != null;
         public bool Raining => Time.time < until;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => current = null;
+
+        // How fast a body gets on at this place: 1, less in the mud under the arm. Whoever walks asks before the step.
+        public static float SpeedAt(Vector3 at) => current != null && current.Raining && current.Wet(at) ? 1f - MudShare : 1f;
+
+        void Awake() => current = this;
+
+        void OnDestroy()
+        {
+            if (current == this)
+                current = null;
+        }
 
         void Start()
         {
@@ -62,10 +79,14 @@ namespace Dustline.Raid
             if (fx == null)
                 return;
             int found = 0;
-            Transform[] parts = arm.GetComponentsInChildren<Transform>(true);
-            for (int i = 0; i < parts.Length && found < MostSprays; i++)
-                if (parts[i] != arm && parts[i].name.StartsWith("Spray", System.StringComparison.Ordinal))
-                    sprays[found++] = MakeSpray(parts[i].position, fx);
+            var nozzles = new System.Collections.Generic.List<Vector3>();
+            foreach (Transform part in arm.GetComponentsInChildren<Transform>(true))
+                if (part != arm && part.name.StartsWith("Spray", System.StringComparison.Ordinal))
+                    nozzles.Add(part.position);
+            // spread over the whole arm: it is wet all along
+            nozzles.Sort((a, b) => (a - arm.position).sqrMagnitude.CompareTo((b - arm.position).sqrMagnitude));
+            for (int count = Mathf.Min(MostSprays, nozzles.Count); found < count; found++)
+                sprays[found] = MakeSpray(nozzles[(2 * found + 1) * nozzles.Count / (2 * count)], fx);
             // a model without marked nozzles
             for (; found < MostSprays; found++)
                 sprays[found] = MakeSpray(arm.position + arm.forward * (Length * (found + 0.7f) / MostSprays) + Vector3.up * 3.4f, fx);
@@ -132,24 +153,6 @@ namespace Dustline.Raid
             {
                 nextNoise = Time.time + 6f;
                 NoiseBus.Emit(arm.position + arm.forward * 12f, NoiseRadius);
-            }
-        }
-
-        // After everybody has walked: takes a part of the step back.
-        void LateUpdate()
-        {
-            if (arm == null || !Raining || Time.deltaTime <= 0f)
-                return;
-            var bodies = Health.Active;
-            for (int i = 0; i < bodies.Count; i++)
-            {
-                Health body = bodies[i];
-                if (body == null || body.IsDead || !Wet(body.transform.position) || !body.TryGetComponent(out CharacterController feet) || !feet.enabled)
-                    continue;
-                Vector3 step = feet.velocity;
-                step.y = 0f;
-                if (step.sqrMagnitude > 0.01f)
-                    feet.Move(step * (-MudShare * Time.deltaTime));
             }
         }
 

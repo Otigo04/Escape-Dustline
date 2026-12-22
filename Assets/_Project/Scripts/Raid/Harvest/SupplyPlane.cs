@@ -103,7 +103,7 @@ namespace Dustline.Raid
             if (!landed)
             {
                 float fall = (t - Lead) / FallSeconds;
-                mark.ShowDisc(target + Vector3.up * 1.55f, FlatRadius, Mathf.Clamp01(fall));
+                mark.ShowDisc(target + Vector3.up * Wheat.TopAt(target), FlatRadius, Mathf.Clamp01(fall));
                 if (fall > 0f)
                     Fall(fall);
             }

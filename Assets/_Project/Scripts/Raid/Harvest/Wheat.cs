@@ -62,6 +62,21 @@ namespace Dustline.Raid
 
         public static bool IsBurning(Vector3 point) => grid != null && point.y < CropTop && grid.StateAt(point.x, point.z) == CropState.Burning;
 
+        // Just over the tips of what grew here, for marks the crop would hide. 0 where nothing ever grew.
+        public static float TopAt(Vector3 point)
+        {
+            // a bare spot between the rows counts with what stands beside it
+            const float Beside = 1.5f;
+            return Mathf.Max(Top(point.x, point.z), Mathf.Max(Top(point.x - Beside, point.z), Top(point.x + Beside, point.z)),
+                Mathf.Max(Top(point.x, point.z - Beside), Top(point.x, point.z + Beside)));
+        }
+
+        static float Top(float x, float z)
+        {
+            int index = grid != null ? grid.IndexAt(x, z) : -1;
+            return index >= 0 && grid[index] != CropState.None ? CropMeshes.Height(grid.KindOf(index)) + 0.05f : 0f;
+        }
+
         // Share of the circle that is still uncut, 0..1.
         public static float Cover(Vector3 center, float radius) => grid != null ? grid.Cover(center.x, center.z, radius) : 0f;
 

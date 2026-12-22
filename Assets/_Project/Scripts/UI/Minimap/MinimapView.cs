@@ -51,6 +51,11 @@ namespace Dustline.UI
         List<Dustline.Quests.QuestRaidDirector.Waypoint> quests = new List<Dustline.Quests.QuestRaidDirector.Waypoint>();
         float nextQuestScan;
 
+        // the storm is everywhere and has no mark
+        static readonly HarvestEvent[] EventKinds = { HarvestEvent.CombineRun, HarvestEvent.FieldFire, HarvestEvent.SupplyDrop, HarvestEvent.NightShift };
+        static readonly Color EventColor = new Color(1f, 0.5f, 0.15f);
+        VisualElement[] smallEvents, bigEvents;
+
         // maps with upper floors: marks on another storey are faint, a badge shows the player's own (hidden on the ground)
         const float OtherStorey = 0.35f;
         readonly Label floorBadge;
@@ -211,6 +216,7 @@ namespace Dustline.UI
             }
 
             TickQuests(p, half);
+            TickEvents(p, half);
             TickFloor();
 
             if (BigOpen)
@@ -271,16 +277,9 @@ namespace Dustline.UI
                 quests = director != null ? director.Waypoints : new List<Dustline.Quests.QuestRaidDirector.Waypoint>();
                 while (smallQuests.Count < quests.Count)
                 {
-                    smallQuests.Add(AddQuestMark(small, smallArrow));
-                    VisualElement mark = AddQuestMark(big, bigArrow);
-                    var label = new Label { pickingMode = PickingMode.Ignore };
-                    label.style.position = Position.Absolute;
-                    label.style.left = QuestMark + 4f;
-                    label.style.top = -2f;
-                    label.style.fontSize = 22f;
-                    label.style.color = QuestColor;
-                    label.style.textShadow = new TextShadow { offset = new Vector2(2f, 2f), color = new Color(0f, 0f, 0f, 0.8f) };
-                    label.style.whiteSpace = WhiteSpace.NoWrap;
+                    smallQuests.Add(AddQuestMark(small, smallArrow, QuestColor));
+                    VisualElement mark = AddQuestMark(big, bigArrow, QuestColor);
+                    Label label = MarkLabel("", QuestColor);
                     mark.Add(label);
                     bigQuests.Add(mark);
                     bigQuestLabels.Add(label);
@@ -310,8 +309,56 @@ namespace Dustline.UI
             }
         }
 
+        // The events of Harvest Fields that have a place, an orange "!" on both maps. Asked every frame: the combine drives.
+        void TickEvents(Vector2 p, float half)
+        {
+            HarvestDirector director = HarvestDirector.Current;
+            if (director == null)
+                return;
+            if (smallEvents == null)
+            {
+                smallEvents = new VisualElement[EventKinds.Length];
+                bigEvents = new VisualElement[EventKinds.Length];
+                for (int i = 0; i < EventKinds.Length; i++)
+                {
+                    smallEvents[i] = AddQuestMark(small, smallArrow, EventColor);
+                    bigEvents[i] = AddQuestMark(big, bigArrow, EventColor);
+                    bigEvents[i].Add(MarkLabel(HarvestEventPlan.MapLabel(EventKinds[i]), EventColor));
+                }
+            }
+
+            for (int i = 0; i < EventKinds.Length; i++)
+            {
+                bool shown = director.IsRunning(EventKinds[i]);
+                smallEvents[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                bigEvents[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!shown)
+                    continue;
+                Vector2 q = MinimapMath.WorldToMap(director.PlaceOf(EventKinds[i]), data.Center, data.Size, data.Yaw);
+                var offset = new Vector2((q.x - p.x) * smallMapPx, -(q.y - p.y) * smallMapPx);
+                offset = MinimapMath.ClampToSquare(offset, half - QuestMark * 0.5f - 2f, out bool clamped);
+                smallEvents[i].style.translate = new Translate(half + offset.x - QuestMark * 0.5f, half + offset.y - QuestMark * 0.5f);
+                smallEvents[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : 1f;
+                if (BigOpen)
+                    bigEvents[i].style.translate = new Translate(q.x * BigInner - QuestMark * 0.5f, (1f - q.y) * BigInner - QuestMark * 0.5f);
+            }
+        }
+
+        static Label MarkLabel(string text, Color color)
+        {
+            var label = new Label(text) { pickingMode = PickingMode.Ignore };
+            label.style.position = Position.Absolute;
+            label.style.left = QuestMark + 4f;
+            label.style.top = -2f;
+            label.style.fontSize = 22f;
+            label.style.color = color;
+            label.style.textShadow = new TextShadow { offset = new Vector2(2f, 2f), color = new Color(0f, 0f, 0f, 0.8f) };
+            label.style.whiteSpace = WhiteSpace.NoWrap;
+            return label;
+        }
+
         // under the player arrow, so the arrow stays on top when the player stands on the spot
-        static VisualElement AddQuestMark(VisualElement parent, VisualElement below)
+        static VisualElement AddQuestMark(VisualElement parent, VisualElement below, Color color)
         {
             var mark = new VisualElement { pickingMode = PickingMode.Ignore };
             mark.style.position = Position.Absolute;
@@ -319,7 +366,7 @@ namespace Dustline.UI
             mark.style.top = 0f;
             mark.style.width = QuestMark;
             mark.style.height = QuestMark;
-            mark.style.backgroundColor = QuestColor;
+            mark.style.backgroundColor = color;
             mark.style.alignItems = Align.Center;
             mark.style.justifyContent = Justify.Center;
             SetBorder(mark, 3f, new Color(0.25f, 0.16f, 0f), QuestMark * 0.5f);

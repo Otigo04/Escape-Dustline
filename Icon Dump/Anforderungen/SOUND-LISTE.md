@@ -132,6 +132,15 @@ Die alten, selbst erzeugten Sounds sind gelöscht. Das Spiel ist jetzt **stumm**
 | `crane_groan` | 2 | P3 | Kran ächzt |
 | `crate_drop` | 2 | P3 | Kiste oder Autowürfel kracht auf den Boden |
 | `metal_drip` | 3 | P3 | Tropfen auf Blech |
+| `field_fire` | 2 | P2 | Weizenfeld brennt, trockenes Knistern (Harvest Fields) |
+| `storm_siren` | 1 | P2 | alte Sirene kündigt den Staubsturm an |
+| `storm_gust` | 3 | P2 | harte Windböe mit Sand |
+| `combine_start` | 1 | P2 | großer Diesel springt an |
+| `combine_engine` | 2 | P2 | Mähdrescher fährt, Motor und Mähwerk |
+| `combine_stop` | 1 | P3 | Diesel läuft aus |
+| `plane_flyby` | 1 | P2 | Propellerflugzeug fliegt tief vorbei |
+| `pivot_start` | 1 | P3 | Pumpe läuft an, Rohre ächzen |
+| `sprinkler` | 2 | P3 | Beregnung spritzt, Takt eines Regners |
 
 ## Musik (`Assets/_Project/Audio/Music/`)
 

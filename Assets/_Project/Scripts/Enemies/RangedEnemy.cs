@@ -1166,6 +1166,7 @@ namespace Dustline.Enemies
         {
             if (knock == null || !knock.IsStaggered)
                 horizontal += MakeRoom();
+            horizontal *= Dustline.Raid.PivotSprinkler.SpeedAt(transform.position);
             verticalVelocity = controller.isGrounded ? Storeys.GroundPull(horizontal) : verticalVelocity + Physics.gravity.y * Time.deltaTime;
             controller.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
         }

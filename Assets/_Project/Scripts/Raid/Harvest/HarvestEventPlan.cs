@@ -52,6 +52,19 @@ namespace Dustline.Raid
             }
         }
 
+        // On the big map. The storm is everywhere and has none.
+        public static string MapLabel(HarvestEvent kind)
+        {
+            switch (kind)
+            {
+                case HarvestEvent.CombineRun: return "Runaway combine";
+                case HarvestEvent.FieldFire: return "Fire";
+                case HarvestEvent.SupplyDrop: return "Supply drop";
+                case HarvestEvent.NightShift: return "Irrigation";
+                default: return "";
+            }
+        }
+
         static float Between(System.Random random, float from, float to) => from + (float)random.NextDouble() * (to - from);
     }
 

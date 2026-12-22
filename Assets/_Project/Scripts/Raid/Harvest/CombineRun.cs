@@ -21,7 +21,7 @@ namespace Dustline.Raid
         public const float MaxHealth = 700f;
         const float HeaderDamage = 400f;
         // the header before the middle of the machine
-        const float HeaderFrom = 2.4f, HeaderTo = 4.6f, HeaderHalf = 2.7f, BodyHalf = 1.9f;
+        const float HeaderFrom = 2.4f, HeaderTo = 4.6f, HeaderHalf = CutWidth * 0.5f, BodyHalf = 1.9f;
         const float DangerLength = 7f;
         // over the tips of the wheat, or nobody would see it
         const float MarkHeight = 1.55f;
@@ -35,7 +35,7 @@ namespace Dustline.Raid
         EventLoot loot;
         Health health;
         HazardZone striker;
-        Transform reel, wheelL, wheelR;
+        Transform reel, wheelL, wheelR, wheelRearL, wheelRearR;
         readonly List<Renderer> lamps = new List<Renderer>();
         Light beam;
         WarnMark mark;
@@ -107,6 +107,8 @@ namespace Dustline.Raid
                 reel = HazardParts.Find(model, "Anim_Reel");
                 wheelL = HazardParts.Find(model, "Anim_WheelL");
                 wheelR = HazardParts.Find(model, "Anim_WheelR");
+                wheelRearL = HazardParts.Find(model, "Anim_WheelRearL");
+                wheelRearR = HazardParts.Find(model, "Anim_WheelRearR");
             }
             else
             {
@@ -208,10 +210,16 @@ namespace Dustline.Raid
                 reel.Rotate(transform.right, turn, Space.World);
             if (Time.time - started < WarnSeconds)
                 return;
-            if (wheelL != null)
-                wheelL.Rotate(transform.right, turn * 0.6f, Space.World);
-            if (wheelR != null)
-                wheelR.Rotate(transform.right, turn * 0.6f, Space.World);
+            Roll(wheelL, turn * 0.6f);
+            Roll(wheelR, turn * 0.6f);
+            Roll(wheelRearL, turn * 0.6f);
+            Roll(wheelRearR, turn * 0.6f);
+        }
+
+        void Roll(Transform wheel, float degrees)
+        {
+            if (wheel != null)
+                wheel.Rotate(transform.right, degrees, Space.World);
         }
 
         // Before the header: dead. Beside the wheels: pushed out of the way.
