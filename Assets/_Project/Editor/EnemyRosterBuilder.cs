@@ -52,7 +52,7 @@ namespace Dustline.EditorTools
                 weapon: "Weapon_TankLmg", corpse: "CorpseRaider");
             Enemy(EnemyRoster.Bomber, "Bomber", EnemyRank.Scavenger, health: 45f, speed: 4.4f, detection: 14f, min: 0f, max: 0.5f, windup: 0.3f,
                 weapon: "Weapon_EnemyRanged", corpse: "CorpseScavenger");
-            Enemy(EnemyRoster.Stormer, "Stürmer", EnemyRank.Raider, health: 90f, speed: 4.6f, detection: 14f, min: 1.5f, max: 3.5f, windup: 0.3f,
+            Enemy(EnemyRoster.Stormer, "Stormer", EnemyRank.Raider, health: 90f, speed: 4.6f, detection: 14f, min: 1.5f, max: 3.5f, windup: 0.3f,
                 weapon: "Weapon_StormerScatter", corpse: "CorpseRaider");
             Enemy(EnemyRoster.Marksman, "Marksman", EnemyRank.Raider, health: 60f, speed: 3.0f, detection: 20f, min: 12f, max: 17f, windup: 1.1f,
                 weapon: "Weapon_MarksmanRifle", corpse: "CorpseRaider");

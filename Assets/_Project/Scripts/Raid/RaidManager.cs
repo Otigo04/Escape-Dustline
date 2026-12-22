@@ -178,6 +178,8 @@ namespace Dustline.Raid
                 stats.raiderKills++;
             else
                 stats.scavengerKills++;
+            if (enemy != null)
+                Codex.CodexTracker.Defeated(enemy.Definition);
             EnemyDefeated?.Invoke(enemy);
         }
 

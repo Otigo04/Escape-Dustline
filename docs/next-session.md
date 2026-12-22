@@ -15,6 +15,14 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
+## Stand 22.12. vormittags, PC: Paket 1 „Juice und Progress“
+
+- **Raid-Ende als Show:** `RaidResultShow` (Beute einzeln, beste zuletzt, Wert zählt hoch, Rekord-Stempel, XP-Balken). Tippen springt ans Ende, „Continue“ geht immer. Zahlen und Zeiten in `RaidShowMath`. Rekorde `bestLootValue` und `bestKills` in `PlayerStats`, auch auf der Statistik-Seite.
+- **Loot-Moment:** `LootMoment` ab Epic im Behälter-Fenster (1 bis 1,7 s, nimmt keine Berührung weg), dazu Lichtsäule und kurzer Stopp in `FxHost.LootRevealed`.
+- **Codex:** Reiter im Charakterfenster (`CodexView`, Logik `Scripts/Codex`). 7 Seiten, 25/50/75 % geben 50/100/150 Coins, 100 % einen Titel. Raid meldet über `CodexTracker.Found` und `Defeated`; Besitz wird beim Öffnen nachgetragen. Gegner haben noch keine Porträts, nur ein allgemeines Symbol.
+- EditMode 1113/1113 grün, Seiten als Bild geprüft. **Offen:** nichts davon im Play-Mode gespielt.
+- **Danach:** Paket 2 (Waffen-Meisterschaft, Präfixe), Paket 3 (Hitze-Stufen, Boss der Woche).
+
 ## Stand 22.12. vormittags, PC: Aufträge neu würfeln, Treuekiste
 
 - **Neu würfeln:** `OrderBoard.Reroll`, nur offene Tagesaufträge, 10 % der Coins (aufgerundet), gleiche Schwierigkeit, Fortschritt weg (dann fragt der Knopf nach). Schon weggewürfelte kommen am selben Tag erst wieder, wenn nichts anderes übrig ist.

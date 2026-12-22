@@ -55,11 +55,13 @@ namespace Dustline.UI
             weapon = health != null ? health.GetComponent<PlayerWeapon>() : null;
 
             skills.SearchingLevelUp += OnLevelUp;
+            Codex.CodexTracker.NewEntry += OnNewEntry;
             BuildUi(owner.Safe);
         }
 
         void OnDestroy()
         {
+            Codex.CodexTracker.NewEntry -= OnNewEntry;
             if (skills != null)
                 skills.SearchingLevelUp -= OnLevelUp;
         }
@@ -311,11 +313,14 @@ namespace Dustline.UI
 
             Rarity rarity = entry.Item.Rarity;
             GameSession.Current.Stats.itemsLooted++;
+            Codex.CodexTracker.Found(entry.Item);
             skills.AddSearchingXp(PlayerSkills.XpForFind(rarity));
             CombatFx.LootRevealed(windowContainer.transform.position + Vector3.up * 0.6f, RarityColors.Get(rarity), (int)rarity);
             if (LootMoment.Worth(rarity))
                 moment.Show(entry.Item);
         }
+
+        void OnNewEntry(string name) => screen.Toast($"New in the codex: {name}");
 
         void OnLevelUp(int level)
         {

@@ -32,6 +32,8 @@ namespace Dustline.UI
         int level;
         bool recordsShown, done;
 
+        public bool Done => done;
+
         // Extra lines between the numbers and the items (quests, next goal).
         public VisualElement Middle { get; }
 
@@ -152,6 +154,12 @@ namespace Dustline.UI
             float now = Time.unscaledTime;
             float dt = last < 0f ? 0f : Mathf.Min(0.05f, now - last);
             last = now;
+            Advance(dt);
+        }
+
+        // One step of the show. Public for tests, which have no running clock.
+        public void Advance(float dt)
+        {
             time += dt;
 
             if (flash.style.opacity.value > 0f)

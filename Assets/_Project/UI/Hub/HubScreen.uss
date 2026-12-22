@@ -1120,7 +1120,7 @@
 .result-number { width: 440px; align-items: center; }
 .result-number-caption { font-size: 24px; color: rgb(176, 182, 200); }
 .result-number-value { font-size: 52px; -unity-font-style: bold; color: rgb(255, 224, 130); margin: -4px 0; }
-.result-record { position: absolute; left: 250px; top: 30px; font-size: 24px; -unity-font-style: bold; color: rgb(20, 14, 4); background-color: rgb(255, 200, 70); border-radius: 12px; padding: 0 14px; rotate: 6deg; transition-property: opacity, scale; transition-duration: 0.2s; }
+.result-record { position: absolute; left: 315px; top: 34px; font-size: 24px; -unity-font-style: bold; color: rgb(20, 14, 4); background-color: rgb(255, 200, 70); border-radius: 12px; padding: 0 14px; rotate: 6deg; transition-property: opacity, scale; transition-duration: 0.2s; }
 .result-xp { flex-direction: row; align-items: center; justify-content: center; height: 46px; margin-bottom: 8px; }
 .result-level { width: 190px; font-size: 36px; -unity-font-style: bold; -unity-text-align: middle-right; margin-right: 20px; transition-property: scale; transition-duration: 0.14s; }
 .result-xp-track { width: 700px; }
