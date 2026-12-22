@@ -148,7 +148,12 @@ namespace Dustline.Enemies
         public float EffectiveDetectionRange() => definition != null ? definition.DetectionRange * Mathf.Max(0f, DetectionScale()) * Mathf.Max(0f, SightScale()) : 0f;
 
         // The same for one body, which may hide in something.
-        float SightTo(Health body) => Mathf.Min(EffectiveDetectionRange(), CoverRange(body));
+        // Tall crop hides nobody from this one (The Reaper: it is his field).
+        public bool SeesThroughCover { get; set; }
+
+        float SightTo(Health body) => Mathf.Min(EffectiveDetectionRange(), CoverTo(body));
+
+        float CoverTo(Health body) => SeesThroughCover ? float.PositiveInfinity : CoverRange(body);
 
         // Time.time of its last shot.
         public float LastShotAt { get; private set; } = float.NegativeInfinity;
@@ -1222,7 +1227,7 @@ namespace Dustline.Enemies
             {
                 Vector3 d = player.transform.position - transform.position;
                 d.y = 0f;
-                float seen = Mathf.Min(range, CoverRange(player));
+                float seen = Mathf.Min(range, CoverTo(player));
                 if (SameStorey(player) && (Time.time < playerAggroUntil || (d.sqrMagnitude <= seen * seen && IsOnScreen(Camera.main, transform.position))))
                     return player;
             }
@@ -1252,7 +1257,7 @@ namespace Dustline.Enemies
                 float sqr = d.sqrMagnitude;
                 if (sqr < bestSqr)
                 {
-                    float cover = CoverRange(other.health);
+                    float cover = CoverTo(other.health);
                     if (sqr > cover * cover)
                         continue;
                     bestSqr = sqr;

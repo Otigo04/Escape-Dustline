@@ -75,6 +75,8 @@ namespace Dustline.Enemies
             // without his clothes the fight is the same
             if (!TryGetComponent(out outfit))
                 outfit = null;
+            // it is his field: nobody hides from him in it
+            Self.SeesThroughCover = true;
         }
 
         protected override void PhaseStarted(int phase)

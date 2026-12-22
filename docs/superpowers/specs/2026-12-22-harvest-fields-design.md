@@ -24,7 +24,7 @@ Vier Dinge, die es nur hier gibt:
 | Homestead | (-42, -34) | Bauernhaus, rote Scheune, Hühnerhof, Werkstatt, Garten | 0.25 |
 | GoldenSea | (0, 6) | Weizen x -32..32, z -22..34; Kornkreis (0, 8) mit Fund in der Mitte, Reihe Vogelscheuchen | 0.35 |
 | PivotField | (46, -46) | runder Mais, Radius 24, Beregnungsarm dreht sich um (46, -46) | 0.4 |
-| CornMaze | (-56, 22) | Maislabyrinth x -76..-38, z 4..42, Stapel in der Mitte (-57, 23) | 0.4 |
+| Fairground | (-56, 22) | Verlassenes Erntefest x -76..-38, z 4..42: Platz mit Erntekrone, Riesenrad, Karussell, Festzelt, Buden (statt des Labyrinths, Wunsch von Orhan) | 0.4 |
 | Graveyard | (62, 4) | Friedhof der Mähdrescher, x 46..80, z -14..22 | 0.5 |
 | Airstrip | (-54, 64) | Graspiste x -78..-28, z 58..72, Hangar, Windmühle, Sonnenblumen | 0.45 |
 | Cathedral | (6, 58) | Getreidespeicher (Halle 22 x 14 m, begehbar), 6 Silos, Förderbrücke, Gleis z 78 | 0.6 |
@@ -33,12 +33,12 @@ Vier Dinge, die es nur hier gibt:
 **Ausgänge:** `county_road` „County Road“ (76, -72) immer offen · `grain_train` „Grain Train“ (30, 74) öffnet nach 300 s · `airstrip` „Crop Duster“ (-70, 66) Rufausgang.
 **Uhr:** 16 min. **Boss-Heim:** (58, 58), Leine 30 m.
 
-**Quest-Orte** (ID, Punkt, Radius): `h_farmhouse` (-46, -40) 5 · `h_barn` (-36, -26) 6 · `h_crop_circle` (0, 8) 5 · `h_pivot` (46, -46) 5 · `h_maze_heart` (-57, 23) 4 · `h_graveyard` (62, 4) 8 · `h_hangar` (-40, 66) 6 · `h_windmill` (-74, 52) 4 · `h_cathedral` (6, 58) 8 · `h_threshing_floor` (58, 58) 10 · `h_fruit_stand` (-60, -62) 4
+**Quest-Orte** (ID, Punkt, Radius): `h_farmhouse` (-46, -40) 5 · `h_barn` (-36, -26) 6 · `h_crop_circle` (0, 8) 5 · `h_pivot` (46, -46) 5 · `h_fair` (-57, 23) 5 · `h_graveyard` (62, 4) 8 · `h_hangar` (-40, 66) 6 · `h_windmill` (-74, 52) 4 · `h_cathedral` (6, 58) 8 · `h_threshing_floor` (58, 58) 10 · `h_fruit_stand` (-60, -62) 4
 
 ## 3. Regeln fürs Spiel
 
 - **Weizen** (1,5 m): keine Kollision, bremst nicht. Wer darin steht und 1,5 s nicht geschossen hat, wird erst ab 7 m gesehen. Rennen verdoppelt das auf 14 m. Schüsse verraten immer. Gilt für beide Seiten: Lebensbalken und Marker von Gegnern im Weizen erst ab 9 m.
-- **Mais** (2,6 m): im Labyrinth feste Wände (`Corn_Wall`, NavMesh geht herum). Auf dem Pivot-Feld wie Weizen.
+- **Mais** (2,6 m): auf dem Pivot-Feld wie Weizen.
 - **Sonnenblumen** (1,8 m): wie Weizen.
 - Geschnitten oder verbrannt = keine Deckung mehr, bis zum Ende des Raids.
 - **Ereignisse** (`HarvestDirector`): Staubsturm immer einmal (zwischen 30 und 55 % der Uhr), dazu zwei aus vier:

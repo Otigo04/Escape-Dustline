@@ -126,7 +126,7 @@ Quests benutzen nur Orte, die es in den Map-Specs gibt.
 | --- | --- | --- | --- | --- |
 | `valeria` | Valeria Village | leicht | Ruine, alter Wachposten, Bauernhaus, Scheune, Kapelle, Waldrand, Absturzstelle deines Trucks (aus dem Tutorial, Lage offen) | spielbar |
 | `suburbs` | Tungelheim Suburbs | mittel | Ortseingang mit Tankstelle, Altdorf (Linden Allee, Kirche, Kneipe, Bäckerei), Stadtpark, Supermarkt (Büro, Lager, Kühlschrank), Grundschule mit Turnhalle, Apotheke, Sunset Heights (Villen, Tor, Pool, Boss), Ausgänge Bus Hall, Drain Outlet, Rail Crossing | spielbar |
-| `fields` | Harvest Fields | mittel | Bauernhaus, rote Scheune, Kornkreis, Maislabyrinth, Friedhof der Mähdrescher, Hangar, Windmühle, Kathedrale, Dreschplatz (Liste mit Punkten in 10.8), Ausgänge County Road, Grain Train, Crop Duster | im Bau (`docs/superpowers/specs/2026-12-22-harvest-fields-design.md`) |
+| `fields` | Harvest Fields | mittel | Bauernhaus, rote Scheune, Kornkreis, Erntefest, Friedhof der Mähdrescher, Hangar, Windmühle, Kathedrale, Dreschplatz (Liste mit Punkten in 10.8), Ausgänge County Road, Grain Train, Crop Duster | im Bau (`docs/superpowers/specs/2026-12-22-harvest-fields-design.md`) |
 | `industrial` | Tungelheim Industrial Zone | schwer | Werktor, Lagerhallen, Rail Yard, Kraftwerk, Raffinerie, Fabrikhalle, Schrottplatz, Schmelze mit Foreman-Büro und Tresor | geplant, „Coming soon“ |
 
 Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10. Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die acht übrigen Maps haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain, Harbor, Checkpoint Zero in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
@@ -815,7 +815,7 @@ Der führerlose Mähdrescher, die falsche Karte ihres Mannes, der Zug ohne Numme
 | Quest | Name | ab Level | Aufgabe | Belohnung | nach |
 | --- | --- | --- | --- | --- | --- |
 | `Q-SD-07-01` | Nobody at the Wheel | 8 | `q_combine_box` im Friedhof der Mähdrescher (`h_graveyard`) bergen | 220 Coins, XP L, Scavenger Stim | – |
-| `Q-SD-07-02` | Second Left, Then Lost | 9 | nachts 1 Container im Herz des Maislabyrinths (`h_maze_heart`) durchsuchen | 260 Coins, XP L | `Q-SD-07-01` |
+| `Q-SD-07-02` | Last Dance | 9 | nachts 1 Container auf dem Festplatz (`h_fair`) durchsuchen | 260 Coins, XP L | `Q-SD-07-01` |
 | `Q-SD-07-03` | Night Freight | 12 | 3 Container in `h_grain_yard` durchsuchen; nachts mit dem Grain Train extrahieren | 550 Coins, XP XL, Tactical Pack | `Q-SD-07-02` |
 | `Q-SD-07-04` | Air Mail | 18 | `h_hangar` 20 s halten; 6 Veteranen oder Champions; mit dem Crop Duster extrahieren | 900 Coins, XP XL, 2× Shadow Stim | `Q-SD-07-03` |
 
@@ -935,7 +935,7 @@ Ein Nebenakt: Er hängt nur an `Q-MAIN-1-02` und läuft neben den Akten III bis 
 | `h_barn` | rote Scheune | (-36, -26) r 6 | `Q-MAIN-7-02` |
 | `h_deep_wheat` | tiefer Weizen | (-18, -6) r 8 | `Q-MAIN-7-01` |
 | `h_crop_circle` | Kornkreis | (0, 8) r 5 | `Q-WD-08-01`, `Q-QM-07-03` |
-| `h_maze_heart` | Herz des Maislabyrinths | (-57, 23) r 4 | `Q-SD-07-02` |
+| `h_fair` | Festplatz des Erntefests | (-57, 23) r 5 | `Q-SD-07-02` |
 | `h_graveyard` | Friedhof der Mähdrescher | (62, 4) r 8 | `Q-SD-07-01` |
 | `h_hangar` | Hangar | (-40, 66) r 6 | `Q-SD-07-04` |
 | `h_windmill` | Windmühle | (-74, 52) r 4 | `Q-QM-07-02` |

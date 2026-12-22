@@ -170,11 +170,11 @@
       "reward": { "coins": 220, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 1 } ] }
     },
     {
-      "id": "Q-SD-07-02", "giver": "scrap_dealer", "chapter": 7, "rank": 3, "level": 9, "name": "Second Left, Then Lost", "type": "SEARCH", "maps": [ "fields" ], "after": [ "Q-SD-07-01" ],
-      "offer": "My husband hid a box in the corn maze once and drew me a map. The map was wrong. We argued about it for thirty years. Go to the heart of the maze at night, when nobody watches, and open what stands there. If you get lost: hand on the wall, child, and no crying.",
-      "turnin": "It was there? In the middle? Where HE said? ... Thirty years. (looks at the sky) Fine. You were right. Once! Do not let it go to your head up there.",
+      "id": "Q-SD-07-02", "giver": "scrap_dealer", "chapter": 7, "rank": 3, "level": 9, "name": "Last Dance", "type": "SEARCH", "maps": [ "fields" ], "after": [ "Q-SD-07-01" ],
+      "offer": "I met my husband at the harvest fair, child. He said he hid a present for me on the square, by the straw crown, and that I should look for it. I said he is a liar. We argued about it for thirty years. Go there at night, when nobody watches, and open what stands there. If the carousel turns: you did not see it.",
+      "turnin": "It was there? By the crown? Where HE said? ... Thirty years. (looks at the sky) Fine. You were right. Once! Do not let it go to your head up there.",
       "objectives": [
-        { "kind": "SEARCH", "count": 1, "maps": [ "fields" ], "place": "h_maze_heart", "cond": [ "night" ] }
+        { "kind": "SEARCH", "count": 1, "maps": [ "fields" ], "place": "h_fair", "cond": [ "night" ] }
       ],
       "reward": { "coins": 260, "xp_tier": "L" }
     },

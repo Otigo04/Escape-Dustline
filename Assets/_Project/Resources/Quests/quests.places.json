@@ -48,7 +48,7 @@
     { "id": "h_barn", "map": "fields", "name": "the red barn", "x": -36, "z": -26, "r": 6 },
     { "id": "h_crop_circle", "map": "fields", "name": "the crop circle", "x": 0, "z": 8, "r": 5 },
     { "id": "h_pivot", "map": "fields", "name": "the pivot of the watering arm", "x": 46, "z": -46, "r": 5 },
-    { "id": "h_maze_heart", "map": "fields", "name": "the heart of the corn maze", "x": -57, "z": 23, "r": 4 },
+    { "id": "h_fair", "map": "fields", "name": "the square of the harvest fair", "x": -57, "z": 23, "r": 5 },
     { "id": "h_graveyard", "map": "fields", "name": "the graveyard of combines", "x": 62, "z": 4, "r": 8 },
     { "id": "h_hangar", "map": "fields", "name": "the hangar", "x": -40, "z": 66, "r": 6 },
     { "id": "h_windmill", "map": "fields", "name": "the windmill", "x": -74, "z": 52, "r": 4 },
