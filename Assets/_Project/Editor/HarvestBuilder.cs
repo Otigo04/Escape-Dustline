@@ -15,7 +15,7 @@ using Layout = Dustline.Raid.HarvestLayout;
 namespace Dustline.EditorTools
 {
     // Builds Harvest Fields (Raid_Harvest.unity) from HarvestLayout: a fresh copy of Raid.unity every time, emptied of
-    // Valeria, then ground, roads, rails, buildings, the corn maze, props and dressing, containers, exits, the NavMesh and
+    // Valeria, then ground, roads, rails, buildings, props and dressing, containers, exits, the NavMesh and
     // the squads. The living crop is not in the scene: CropField draws it at runtime, here lies only the soil under it.
     // A model that is missing stands in as a box and is named in LastReport. Safe to run again.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -88,7 +88,6 @@ namespace Dustline.EditorTools
                 BuildBoundary(level.transform);
                 GroundLook.Apply(level.transform, StoreGround);
                 PlaceStructures(level.transform);
-                BuildMaze(level.transform);
                 PlacePivot(level.transform);
                 PlaceDressing(level.transform);
                 BuildGroundDetail(level.transform);
@@ -173,9 +172,7 @@ namespace Dustline.EditorTools
             foreach (Layout.Field field in Layout.Fields)
                 BuildField(level, field);
             foreach (SuburbsLayout.Patch patch in Layout.Patches)
-                Quad(level, "Ground " + patch.Id, patch.Area, PatchHeight, PatchMaterial(patch.Id));
-            float maze = Layout.MazeCells * Layout.MazePitch;
-            Quad(level, "Ground maze", new Rect(Layout.MazeCorner.x - 1f, Layout.MazeCorner.y - 1f, maze + 2f, maze + 2f), SoilHeight, CornSoil());
+                Quad(level, "Ground " + patch.Id, patch.Area, patch.Id == "fair" ? SoilHeight : PatchHeight, PatchMaterial(patch.Id));
 
             SuburbsGeometry.BuildRoads(level, Layout.Roads, Layout.Patches, Layout.Half, ground,
                 Mat("Harvest_Verge", new Color(0.55f, 0.48f, 0.33f)), Mat("Harvest_Road", new Color(0.38f, 0.36f, 0.32f)),
@@ -234,6 +231,7 @@ namespace Dustline.EditorTools
                 case "forecourt":
                 case "precinct": return Mat("Harvest_Concrete", new Color(0.68f, 0.64f, 0.56f));
                 case "farmyard": return Mat("Harvest_Cobbles", new Color(0.62f, 0.57f, 0.47f));
+                case "fair": return Mat("Harvest_Verge", new Color(0.55f, 0.48f, 0.33f));
                 case "garden": return Mat("Harvest_Garden", new Color(0.42f, 0.33f, 0.22f));
                 case "stubble": return Mat("Harvest_Stubble", new Color(0.76f, 0.64f, 0.36f));
                 case "airstrip": return Mat("Harvest_Strip", new Color(0.52f, 0.55f, 0.3f));
@@ -358,8 +356,6 @@ namespace Dustline.EditorTools
             foreach (ValeriaLayout.Prop p in Layout.Props)
                 if (p.Variant == null)
                     props.Add(new PropSpot(p.Piece, p.Position, p.Yaw));
-            float maze = Layout.MazeCells * Layout.MazePitch;
-            var mazeArea = new Rect(Layout.MazeCorner.x - 1f, Layout.MazeCorner.y - 1f, maze + 2f, maze + 2f);
             var map = new GroundDetail.Map
             {
                 Half = Layout.Half, Roads = Layout.Roads, Patches = Layout.Patches, Doors = doors, Props = props, Frame = 0.7f, Tufts = 0.6f,
@@ -375,7 +371,7 @@ namespace Dustline.EditorTools
                     foreach (SuburbsLayout.Blocker b in Layout.Blockers)
                         if (new Rect(b.Area.xMin - 1f, b.Area.yMin - 1f, b.Area.width + 2f, b.Area.height + 2f).Contains(flat))
                             return true;
-                    return mazeArea.Contains(flat);
+                    return false;
                 },
             };
             GroundDetailBuilder.Build(level, GroundDetail.Generate(map, HarvestDressing.Seed), true, StoreGround);
@@ -603,10 +599,58 @@ namespace Dustline.EditorTools
         // merged with the rest.
         static bool Moves(Transform t)
         {
+            if (FairPart(t) != null)
+                return true;
             for (; t != null; t = t.parent)
                 if (new[] { "Anim_Rotor", "Anim_Cloth", "Anim_Lantern", "Anim_Sock", "Anim_Wind", "Glow_" }.Any(t.name.StartsWith))
                     return true;
             return false;
+        }
+
+        // The turning part of a ride (or the bulbs of a chain) this belongs to, for FairLife; null for everything else.
+        static Transform FairPart(Transform t)
+        {
+            Transform part = null;
+            for (; t != null; t = t.parent)
+            {
+                if (part == null && FairLife.IsPart(t.name))
+                    part = t;
+                if (part != null && t != part && FairLife.IsRide(t.name))
+                    return part;
+            }
+            return null;
+        }
+
+        // Every part FairLife turns becomes one mesh with the palette, so a wheel with eight cabins is nine draw calls. The
+        // bulbs keep their own glowing material. Nothing of it is static or in anyone's way.
+        static void FoldRide(GameObject ride)
+        {
+            Unpack(ride);
+            var parts = new Dictionary<Transform, Dictionary<Material, List<CombineInstance>>>();
+            foreach (MeshRenderer renderer in ride.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Transform part = FairPart(renderer.transform);
+                if (part == null || part.name == FairLife.Bulbs || !renderer.enabled || renderer.name.StartsWith("COL_") || !renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null)
+                    continue;
+                if (!parts.TryGetValue(part, out var byMaterial))
+                    parts[part] = byMaterial = new Dictionary<Material, List<CombineInstance>>();
+                Collect(byMaterial, renderer, filter.sharedMesh, part.worldToLocalMatrix * renderer.localToWorldMatrix);
+                Object.DestroyImmediate(renderer);
+                Object.DestroyImmediate(filter);
+            }
+            foreach (var pair in parts)
+            {
+                Mesh mesh = SuburbsPalette.Flatten($"{ride.name} {pair.Key.name}", pair.Value);
+                StorePiece(mesh);
+                Show(pair.Key, mesh, SuburbsPalette.Material, ShadowCastingMode.On);
+            }
+            foreach (Transform t in ride.GetComponentsInChildren<Transform>(true))
+                if (FairPart(t) != null)
+                {
+                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+                    foreach (Collider c in t.GetComponents<Collider>())
+                        Object.DestroyImmediate(c);
+                }
         }
 
         static bool IsMark(string name) => name.StartsWith("Light") || name.StartsWith("Spray") || name.StartsWith("Chimney");
@@ -657,52 +701,9 @@ namespace Dustline.EditorTools
             GameObject box = SuburbsGeometry.Slab(parent, piece, position.x, position.z, info.Size.x, info.Size.z, info.Size.y, Mat("Harvest_StandIn", new Color(0.6f, 0.4f, 0.32f)));
             box.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             // nobody walks into a bridge that runs overhead
-            if (!info.Solid || piece == "ConveyorBridge")
+            if (!info.Solid || HarvestKit.Footprint(piece).Length == 0)
                 Object.DestroyImmediate(box.GetComponent<Collider>());
             return box;
-        }
-
-        // ----- the maze -----
-
-        // Every run of corn is one renderer that fades by itself, with one box around it: the NavMesh goes around.
-        static void BuildMaze(Transform level)
-        {
-            var root = new GameObject("Corn Maze").transform;
-            root.SetParent(level, false);
-            float width = HarvestKit.Info("Corn_Wall").Size.x;
-            for (int i = 0; i < Layout.MazeRuns.Length; i++)
-            {
-                Layout.MazeRun run = Layout.MazeRuns[i];
-                var holder = new GameObject("Maze " + i);
-                holder.transform.SetParent(root, false);
-                holder.transform.localPosition = new Vector3(run.Center.x, 0f, run.Center.y);
-                holder.transform.localRotation = Quaternion.Euler(0f, run.AlongX ? 0f : 90f, 0f);
-                int n = Mathf.Max(1, Mathf.RoundToInt(run.Length / width));
-                float piece = run.Length / n;
-                for (int k = 0; k < n; k++)
-                {
-                    var slot = new GameObject("Slot").transform;
-                    slot.SetParent(holder.transform, false);
-                    slot.localPosition = new Vector3(-run.Length * 0.5f + (k + 0.5f) * piece, 0f, 0f);
-                    GameObject corn = Place("Corn_Wall", Vector3.zero, 0f, slot);
-                    corn.transform.localPosition = new Vector3(0f, corn.transform.localPosition.y, 0f);
-                    // every second one turned, so the rows do not look stamped
-                    corn.transform.localRotation = Quaternion.Euler(0f, (k + i) % 2 * 180f, 0f) * corn.transform.localRotation;
-                    slot.localScale = new Vector3(piece / width, 1f, 1f);
-                    foreach (Collider c in corn.GetComponentsInChildren<Collider>(true))
-                    {
-                        if (c.TryGetComponent(out NavMeshModifier modifier))
-                            Object.DestroyImmediate(modifier);
-                        Object.DestroyImmediate(c);
-                    }
-                }
-                Merge(holder, _ => "Corn");
-                var box = holder.AddComponent<BoxCollider>();
-                box.center = new Vector3(0f, Layout.MazeHeight * 0.5f, 0f);
-                box.size = new Vector3(run.Length, Layout.MazeHeight, Layout.MazeWall);
-                SuburbsGeometry.NotWalkable(holder);
-                holder.AddComponent<CameraRig.FadeGroup>();
-            }
         }
 
         // The irrigation arm turns through the corn (HarvestAmbience, the event "Night Shift"), so it blocks nobody and
@@ -777,6 +778,8 @@ namespace Dustline.EditorTools
             var chunks = new Dictionary<(int x, int z, bool shadows), Dictionary<Material, List<CombineInstance>>>();
             foreach (Transform piece in dressing.Cast<Transform>().ToArray())
             {
+                if (FairLife.IsRide(piece.name))
+                    FoldRide(piece.gameObject);
                 MeshRenderer[] renderers = piece.GetComponentsInChildren<MeshRenderer>(true)
                     .Where(r => r.enabled && !r.name.StartsWith("COL_") && !Moves(r.transform)).ToArray();
                 if (renderers.Length == 0)
@@ -885,6 +888,7 @@ namespace Dustline.EditorTools
 
         static void AddLife(GameObject level)
         {
+            level.AddComponent<FairLife>();
             var ambience = new SerializedObject(level.AddComponent<HarvestAmbience>());
             ambience.FindProperty("crowModel").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf("Crow"));
             ambience.ApplyModifiedPropertiesWithoutUndo();

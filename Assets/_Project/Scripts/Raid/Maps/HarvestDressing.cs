@@ -5,7 +5,7 @@ namespace Dustline.Raid
 {
     // The clutter of Harvest Fields, generated from a seed: fences and walls (HarvestLayout.Walls), the orchard, poles along
     // the county road, markers along the airstrip, reed at the pond, hay on the stubble, scrap in the graveyard, a tree
-    // belt in the north and east, bushes and grass. Never on a road, in a crop field, the maze or a building, never on a
+    // belt in the north and east, bushes and grass. Never on a road, in a crop field, the fair or a building, never on a
     // container, an exit, a squad post, a quest place or a story prop. Same seed, same farmland.
     public static class HarvestDressing
     {
@@ -129,6 +129,14 @@ namespace Dustline.Raid
                 }
             }
 
+            // the grass comes back between the stalls, in patches
+            for (int i = 0; i < 260; i++)
+            {
+                var p = new Vector3(Next(HarvestLayout.FairGround.xMin, HarvestLayout.FairGround.xMax), 0f, Next(HarvestLayout.FairGround.yMin, HarvestLayout.FairGround.yMax));
+                if (Mathf.Sin(p.x * 0.55f) + Mathf.Sin(p.z * 0.47f + p.x * 0.2f) > 0.15f && Fits(p, 0.7f) && !Hard(p) && !NearAny(p, spots, 0.8f))
+                    spots.Add(new PropSpot(Next(0f, 1f) < 0.15f ? "Flower_Patch" : "Grass_Tuft", p, Next(0f, 360f)));
+            }
+
             // high grass and flowers at the foot of fences, walls and trunks
             foreach (PropSpot at in spots.ToArray())
             {
@@ -238,8 +246,8 @@ namespace Dustline.Raid
             foreach (SuburbsLayout.Road road in HarvestLayout.Roads)
                 if (road.DistanceTo(flat) < (generous > 0f ? road.OuterHalfWidth + 0.4f : road.HalfWidth) + radius)
                     return false;
-            const float maze = HarvestLayout.MazeCells * HarvestLayout.MazePitch;
-            if (Grow(new Rect(HarvestLayout.MazeCorner.x, HarvestLayout.MazeCorner.y, maze, maze), 0.6f + radius).Contains(flat))
+            // nothing big grew back on the fairground yet
+            if (generous > 0f && Grow(HarvestLayout.FairGround, 0.6f + radius).Contains(flat))
                 return false;
             foreach (HarvestLayout.Structure s in HarvestLayout.Structures)
             {

@@ -52,17 +52,13 @@ namespace Dustline.Tests
 
         static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
 
-        static Box Of(ValeriaLayout.Prop p)
-        {
-            Vector3 size = HarvestKit.Info(p.Piece).Size;
-            return new Box(p.Piece, new Vector2(p.X, p.Z), new Vector2(size.x, size.z), p.Yaw);
-        }
+        // what of a prop stands on the ground
+        static IEnumerable<Box> Of(ValeriaLayout.Prop p) =>
+            HarvestKit.Footprint(p.Piece).Select(r => new Box(p.Piece, new Vector2(p.X, p.Z) + Layout.Turn(r.center, p.Yaw), r.size, p.Yaw));
 
         static Box Of(Layout.ContainerSpot c) => new Box(c.Model, new Vector2(c.X, c.Z), new Vector2(0.9f, 0.7f), c.Yaw);
         static Box Of(Layout.Structure s) => new Box(s.Id, Flat(s.Center), s.Size, s.Yaw);
         static Box Of(Rect r, string name) => new Box(name, r.center, r.size, 0f);
-        // a bridge high above and what stands on it blocks nobody
-        static bool Overhead(string piece) => piece == "ConveyorBridge" || piece == "PivotArm";
 
         static IEnumerable<Vector2> Posts(bool always) => Layout.Squads.Where(s => !always || s.Variant == null).SelectMany(s => s.Waypoints.Append(s.Position)).Select(Flat);
 
@@ -100,16 +96,15 @@ namespace Dustline.Tests
                 Assert.Less(Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y)), Layout.Half, p.ToString());
         }
 
-        // what the whole map is made of: buildings, props, containers, corn walls and the pond. Things of one variant only
+        // what the whole map is made of: buildings, props, containers and the pond. Things of one variant only
         // meet what is always there.
         [Test]
         public void NothingStandsInSomethingElse()
         {
             var things = new List<(Box box, string variant, bool building)>();
             things.AddRange(Layout.Structures.Select(s => (Of(s), (string)null, s.Enterable)));
-            things.AddRange(Layout.Props.Where(p => !Overhead(p.Piece)).Select(p => (Of(p), p.Variant, false)));
+            things.AddRange(Layout.Props.SelectMany(p => Of(p).Select(b => (b, p.Variant, false))));
             things.AddRange(Layout.Containers.Select(c => (Of(c), c.Variant, false)));
-            things.AddRange(Layout.MazeRuns.Select(r => (Of(r.Area, "maze"), (string)null, false)));
             things.AddRange(Layout.Blockers.Select(b => (Of(b.Area, b.Id), (string)null, false)));
             var bad = new List<string>();
             for (int i = 0; i < things.Count; i++)
@@ -155,60 +150,53 @@ namespace Dustline.Tests
             }
         }
 
-        // ----- the maze -----
+        // ----- the fair -----
 
         [Test]
-        public void Maze_HasTwoWaysIn_DeadEnds_AndEveryCellIsReached()
+        public void TheFair_HasItsAttractions_InsideTheGround()
         {
-            const int n = Layout.MazeCells;
-            var ways = new List<(int x, int y)>();
-            for (int i = 0; i < n; i++)
-            {
-                if (!Layout.MazeWallSouth(i, 0)) ways.Add((i, 0));
-                if (!Layout.MazeWallSouth(i, n)) ways.Add((i, n - 1));
-                if (!Layout.MazeWallWest(0, i)) ways.Add((0, i));
-                if (!Layout.MazeWallWest(n, i)) ways.Add((n - 1, i));
-            }
-            Assert.AreEqual(2, ways.Count, "ways in");
-
-            foreach (var way in ways)
-            {
-                Dictionary<(int x, int y), int> steps = Walk(way);
-                Assert.AreEqual(n * n, steps.Count, "cells reached");
-                Assert.GreaterOrEqual(steps[(4, 4)], 12, "the heart is no walk in the park");
-            }
-            int deadEnds = Enumerable.Range(0, n * n).Count(i => Neighbours((i % n, i / n)).Count() == 1);
-            Assert.GreaterOrEqual(deadEnds, 5);
+            string[] pieces = Layout.Props.Select(p => p.Piece).ToArray();
+            foreach (string one in new[] { "FerrisWheel", "Carousel", "HarvestCrown", "FairGate", "HighStriker" })
+                Assert.AreEqual(1, pieces.Count(p => p == one), one);
+            Assert.GreaterOrEqual(pieces.Count(p => p.StartsWith("FairStall")), 4);
+            Assert.IsTrue(Layout.Structures.Any(s => s.Model == "FestivalTent" && s.LocalDoors.Length == 2));
+            foreach (ValeriaLayout.Prop p in Layout.Props.Where(p => p.Piece == "FerrisWheel" || p.Piece == "Carousel" || p.Piece.StartsWith("FairStall")))
+                Assert.IsTrue(Layout.FairGround.Contains(new Vector2(p.X, p.Z)), p.Piece);
+            Layout.Structure tent = Layout.Structures.First(s => s.Model == "FestivalTent");
+            Assert.IsTrue(Layout.Containers.Any(c => c.Model == "WeaponCase" && c.Variant == null && tent.Inside(c.Position, 0f)), "the best one in the tent");
         }
 
-        static IEnumerable<(int x, int y)> Neighbours((int x, int y) c)
+        // nobody crosses more than 10 m of the fair without something to hide behind, and every open place has two ways out
+        [Test]
+        public void TheFair_HasCoverEverywhere()
         {
-            const int n = Layout.MazeCells;
-            if (c.x > 0 && !Layout.MazeWallWest(c.x, c.y)) yield return (c.x - 1, c.y);
-            if (c.x < n - 1 && !Layout.MazeWallWest(c.x + 1, c.y)) yield return (c.x + 1, c.y);
-            if (c.y > 0 && !Layout.MazeWallSouth(c.x, c.y)) yield return (c.x, c.y - 1);
-            if (c.y < n - 1 && !Layout.MazeWallSouth(c.x, c.y + 1)) yield return (c.x, c.y + 1);
+            Box[] cover = Solid(false).Concat(Layout.Structures.Select(Of)).ToArray();
+            for (float x = Layout.FairGround.xMin + 1f; x < Layout.FairGround.xMax; x++)
+                for (float z = Layout.FairGround.yMin + 1f; z < Layout.FairGround.yMax; z++)
+                    Assert.LessOrEqual(cover.Min(b => b.Distance(new Vector2(x, z))), 5f, $"{x}, {z}");
         }
 
-        static Dictionary<(int x, int y), int> Walk((int x, int y) from)
+        [Test]
+        public void TheRides_MoveSlowly()
         {
-            var steps = new Dictionary<(int x, int y), int> { [from] = 0 };
-            var open = new Queue<(int x, int y)>(new[] { from });
-            while (open.Count > 0)
+            float wheel = 0f, still = 0f;
+            for (float t = 0f; t < 520f; t += 0.1f)
             {
-                var c = open.Dequeue();
-                foreach (var next in Neighbours(c))
-                    if (steps.TryAdd(next, steps[c] + 1))
-                        open.Enqueue(next);
+                Assert.That(FairLife.WheelSpeed(t), Is.InRange(0f, 4f));
+                Assert.That(FairLife.CarouselSpeed(t), Is.InRange(0f, 16.1f));
+                wheel += FairLife.WheelSpeed(t) * 0.1f;
+                if (FairLife.CarouselSpeed(t) <= 0f)
+                    still += 0.1f;
             }
-            return steps;
+            Assert.That(wheel / 520f, Is.InRange(1.7f, 2.3f));
+            Assert.That(still / 520f, Is.InRange(0.5f, 0.8f));
         }
 
         // ----- ways -----
 
         static Box[] Solid(bool variants) => Layout.Structures.Where(s => !s.Enterable).Select(Of)
-            .Concat(Layout.Props.Where(p => (variants || p.Variant == null) && HarvestKit.Info(p.Piece).Solid && !Overhead(p.Piece)).Select(Of))
-            .Concat(Layout.MazeRuns.Select(r => Of(r.Area, "maze"))).Concat(Layout.Blockers.Select(b => Of(b.Area, b.Id))).ToArray();
+            .Concat(Layout.Props.Where(p => (variants || p.Variant == null) && (HarvestKit.Info(p.Piece).Solid || p.Piece == "FairGate" || p.Piece == "LightChain")).SelectMany(Of))
+            .Concat(Layout.Blockers.Select(b => Of(b.Area, b.Id))).ToArray();
 
         // Walking distances from a point on a grid, with every variant in place (as the NavMesh is baked). The walls of the
         // halls count, with gaps at their doors.
@@ -315,8 +303,7 @@ namespace Dustline.Tests
             Vector2[] starts = Layout.PlayerStarts;
             Assert.AreEqual(6, starts.Length);
             Assert.AreEqual(Flat(Layout.PlayerStart), starts[0]);
-            const float maze = Layout.MazeCells * Layout.MazePitch;
-            Box[] solid = Solid(true).Concat(Layout.Structures.Select(Of)).Append(Of(new Rect(Layout.MazeCorner, new Vector2(maze, maze)), "maze"))
+            Box[] solid = Solid(true).Concat(Layout.Structures.Select(Of))
                 .Concat(HarvestDressing.Generate().Where(s => HarvestKit.Info(s.Piece).Solid)
                     .Select(s => new Box(s.Piece, Flat(s.Position), new Vector2(HarvestKit.Info(s.Piece).Size.x, HarvestKit.Info(s.Piece).Size.z), s.Yaw))).ToArray();
             foreach (Vector2 s in starts)
@@ -346,7 +333,7 @@ namespace Dustline.Tests
             Assert.Greater(Near(Of("h_barn"), 9f), 0);
             Assert.Greater(Near(Of("h_cathedral"), 9f), 0);
             Assert.Greater(Near(Of("h_graveyard"), 9f), 0);
-            Assert.Greater(Near(Of("h_maze_heart"), 4f), 0);
+            Assert.Greater(Near(Of("h_fair"), 4f), 0);
             Assert.GreaterOrEqual(Layout.Containers.Count(c => c.Variant == null && c.X >= -16f && c.X <= 28f && c.Z >= 38f && c.Z <= 78f), 3);
 
             int tall = 0, all = 0;
@@ -368,7 +355,7 @@ namespace Dustline.Tests
             foreach (float lane in new[] { -5.5f, 32f })
             {
                 var strip = Of(new Rect(-32f, lane - 3f, 64f, 6f), "lane");
-                foreach (Box box in Layout.Props.Select(Of).Concat(Layout.Containers.Select(Of)))
+                foreach (Box box in Layout.Props.SelectMany(Of).Concat(Layout.Containers.Select(Of)))
                     Assert.LessOrEqual(box.Overlap(strip), 0f, $"{box} on the lane {lane}");
                 foreach (Layout.Squad s in Layout.Squads)
                     Assert.Greater(strip.Distance(Flat(s.Position)), 0f, s.Id);

@@ -10,7 +10,7 @@ using WallLine = Dustline.Raid.ValeriaLayout.WallLine;
 
 namespace Dustline.Raid
 {
-    public enum HarvestZone { Roadside, Homestead, GoldenSea, PivotField, CornMaze, Graveyard, Airstrip, Cathedral, ThreshingFloor }
+    public enum HarvestZone { Roadside, Homestead, GoldenSea, PivotField, Fairground, Graveyard, Airstrip, Cathedral, ThreshingFloor }
 
     public enum Crop { Wheat, Corn, Sunflower }
 
@@ -24,13 +24,15 @@ namespace Dustline.Raid
         public const float BossLeash = 30f;
         public static readonly Vector3 PlayerStart = new Vector3(-72f, 0f, -70f);
         // one of these is rolled per raid (RaidSpawns), the first is PlayerStart: the gate, the south road, the east edge,
-        // behind the maze, the north edge at the rails, the pasture between barn and pond
+        // behind the fair, the north edge at the rails, the pasture between barn and pond
         public static readonly Vector2[] PlayerStarts =
         {
             new Vector2(-72f, -70f), new Vector2(28f, -80f), new Vector2(79f, -40f), new Vector2(-80f, 20f), new Vector2(-28f, 82f), new Vector2(-43f, -8f)
         };
         public static readonly Vector3 BossHome = new Vector3(58f, 0f, 58f);
         public static readonly Vector3 PivotCenter = new Vector3(46f, 0f, -46f);
+        // the abandoned harvest fair in the west
+        public static readonly Rect FairGround = new Rect(-76f, 4f, 38f, 38f);
         public static readonly Vector3 CropCircle = new Vector3(0f, 0f, 8f);
 
         // A field of living crop: a rectangle, or a ring when Outer > 0 (Inner = the bare middle).
@@ -229,7 +231,10 @@ namespace Dustline.Raid
             new Structure("red_barn", HarvestZone.Homestead, "RedBarn", -36.5f, -27.3f, 180f, 14f, 10f, 9f, true, 4f),
             new Structure("workshop", HarvestZone.Homestead, "Barn", -21.2f, -41.5f, 270f, 12f, 8f, 8.1f, true),
 
-            // between maze and airstrip, the hangar mouth looks down the strip
+            // the harvest fair: the festival tent, open to the square in the north and to the back lot in the south
+            new Structure("fair_tent", HarvestZone.Fairground, "FestivalTent", -66f, 13.8f, 0f, 14f, 9f, 7f, true, 12f, 0f, true),
+
+            // between fair and airstrip, the hangar mouth looks down the strip
             new Structure("flight_office", HarvestZone.Airstrip, "House_Single_2", -52f, 49.5f, 90f, 9f, 8f, 7.2f, true),
             new Structure("hangar", HarvestZone.Airstrip, "Hangar", -39f, 65.2f, 270f, 12f, 12f, 6f, true, 10f),
             new Structure("windmill", HarvestZone.Airstrip, "Windmill", -79f, 47.6f, 200f, 4f, 4f, 11f, false),
@@ -250,10 +255,12 @@ namespace Dustline.Raid
         {
             // the county road along the south edge: fast, open and watched
             new Road("county_road", RoadKind.Street, 6f, -98f, -75f, -40f, -75f, -10f, -76.4f, 30f, -76f, 62f, -76.4f, 78f, -75.2f, 98f, -74.5f).WithVerge(1.2f),
-            // into the yard, and around the farmhouse north past the maze
+            // into the yard, and around the farmhouse north past the fair
             new Road("farm_lane", RoadKind.Path, 4f, -34f, -74f, -34.5f, -60f, -33f, -45f),
             new Road("west_lane", RoadKind.Path, 3.5f, -34f, -54f, -49f, -54f, -55.6f, -49.5f, -55.6f, -26f, -49f, -14f, -43f, -4f, -35.2f, 2f, -35.2f, 38f, -27f, 41.5f, -15f, 42.5f),
-            new Road("maze_path", RoadKind.Path, 2.6f, -44.5f, -6.5f, -49f, 0f, -49f, 5.5f),
+            // to the fair: the back way from the south, and through the gate from the lane; they meet in the square
+            new Road("fair_path", RoadKind.Path, 2.6f, -44.5f, -6.5f, -50f, 0f, -51f, 6f, -53.5f, 13f, -56f, 20f),
+            new Road("fair_lane", RoadKind.Path, 2.6f, -35.2f, 26f, -53f, 26f),
             new Road("strip_track", RoadKind.Path, 3.5f, -35.2f, 38f, -36f, 48f, -39f, 53.5f, -47f, 56.6f, -52f, 62f),
             // south of the wheat to the graveyard, then north to the grain yard
             new Road("south_track", RoadKind.Path, 4f, -28.8f, -34.6f, -25f, -30.8f, -12f, -28f, 10f, -27.5f, 24f, -25.5f, 34f, -19.5f, 38.3f, -12f),
@@ -282,6 +289,8 @@ namespace Dustline.Raid
             new Patch("precinct", PatchKind.Asphalt, -28f, 46.4f, 57f, 22.6f),
             new Patch("loading_yard", PatchKind.Paving, -20f, 69f, 44f, 6.6f),
             new Patch("scrapyard", PatchKind.Asphalt, 46.5f, -14f, 34f, 36.5f),
+            new Patch("fair", PatchKind.Field, FairGround.x, FairGround.y, FairGround.width, FairGround.height),
+            new Patch("fair_square", PatchKind.Paving, -63f, 19.6f, 11.4f, 9.6f),
             new Patch("airstrip", PatchKind.Garden, -78f, 58.5f, 31f, 13f),
         };
 
@@ -303,8 +312,10 @@ namespace Dustline.Raid
             W("Fence_Wood", -66.4f, -49.6f, -57.6f, -49.6f), W("Fence_Wood", -66.4f, -49.6f, -66.4f, -39.6f),
             // the orchard along the lane, two gaps
             W("Wall_Stone", -68.5f, -56f, -76f, -56f), W("Wall_Stone", -64f, -20f, -64f, -26f), W("Wall_Stone", -68f, -14.6f, -80f, -14.6f),
-            // pasture between lane and maze
+            // pasture between lane and fair
             W("Fence_Rural", -62f, -14f, -62f, -2f), W("Fence_Rural", -62f, -2f, -53f, -2f), W("Fence_Rural", -62f, -23f, -62f, -17f),
+            // the fair: open to the north and west, the gate in the east, a gap for the path in the south
+            W("Fence_Rural", -38.2f, 3.8f, -38.2f, 21.4f), W("Fence_Rural", -38.2f, 30.6f, -38.2f, 41.4f), W("Fence_Rural", -75f, 3.8f, -55f, 3.8f), W("Fence_Rural", -46.6f, 3.8f, -38.2f, 3.8f),
             // the grain yard: stone wall towards the wheat, three gaps
             W("Wall_Stone", -12f, 36.4f, -2f, 36.4f), W("Wall_Stone", 6f, 36.4f, 18f, 36.4f),
             // hedge behind the bus stop, and along the fuel stop's back lot
@@ -325,7 +336,7 @@ namespace Dustline.Raid
         public static readonly Place[] QuestPlaces =
         {
             new Place("h_farmhouse", -46f, -40f, 5f), new Place("h_barn", -36f, -26f, 6f), new Place("h_crop_circle", 0f, 8f, 5f), new Place("h_pivot", 46f, -46f, 5f),
-            new Place("h_maze_heart", -57f, 23f, 4f), new Place("h_graveyard", 62f, 4f, 8f), new Place("h_hangar", -40f, 66f, 6f), new Place("h_windmill", -74f, 52f, 4f),
+            new Place("h_fair", -57f, 23f, 5f), new Place("h_graveyard", 62f, 4f, 8f), new Place("h_hangar", -40f, 66f, 6f), new Place("h_windmill", -74f, 52f, 4f),
             new Place("h_cathedral", 6f, 58f, 8f), new Place("h_threshing_floor", 58f, 58f, 10f), new Place("h_fruit_stand", -60f, -62f, 4f),
         };
 
@@ -343,8 +354,10 @@ namespace Dustline.Raid
             // the stand overlooks the west half of the wheat
             new Squad("sea_stand", HarvestZone.GoldenSea, -21f, 12f, false, M(EnemyRoster.Marksman), M(EnemyRoster.Scavenger)),
             new Squad("pivot", HarvestZone.PivotField, 48.5f, -53f, false, M(EnemyRoster.Scavenger, 2), M(EnemyRoster.Shotgunner)).Patrol(46f, -53f, 46f, -71f, 46f, -53f, 53f, -42f, 46f, -38f, 39f, -42f),
-            new Squad("maze_patrol", HarvestZone.CornMaze, -45f, 35f, false, M(EnemyRoster.Stormer), M(EnemyRoster.Scavenger)).Patrol(-45f, 35f, -49f, 27f, -45f, 19f, -49f, 39f),
-            new Squad("maze_heart", HarvestZone.CornMaze, -59.5f, 20f, false, M(EnemyRoster.Shotgunner), M(EnemyRoster.Raider), M(EnemyRoster.Bomber)).Camp(),
+            // through the lanes: past the stalls, down to the carousel, up to the wheel and home behind the stalls
+            new Squad("fair_patrol", HarvestZone.Fairground, -47f, 25.4f, false, M(EnemyRoster.Stormer), M(EnemyRoster.Scavenger)).Patrol(-47f, 25.4f, -54f, 21.4f, -53.4f, 13f, -51.6f, 9f, -53.4f, 13f, -60f, 30.5f, -57f, 40f, -47f, 36f),
+            // they sleep between the tables, the fire is still warm
+            new Squad("fair_square", HarvestZone.Fairground, -61.4f, 24f, false, M(EnemyRoster.Shotgunner), M(EnemyRoster.Raider), M(EnemyRoster.Bomber)).Camp(),
             new Squad("graveyard", HarvestZone.Graveyard, 60.5f, 8f, false, M(EnemyRoster.Shotgunner), M(EnemyRoster.Raider), M(EnemyRoster.Bomber)).Patrol(60.5f, 8f, 64f, 20f, 60.5f, 8f, 50f, 5f, 62.5f, -2f, 63.5f, -12f, 66f, 1f),
             new Squad("hangar", HarvestZone.Airstrip, -47.5f, 63.5f, false, M(EnemyRoster.Rifleman), M(EnemyRoster.Raider), M(EnemyRoster.Bomber)),
             new Squad("strip", HarvestZone.Airstrip, -62f, 53.5f, false, M(EnemyRoster.Raider), M(EnemyRoster.Marksman)).Patrol(-62f, 53.5f, -72f, 55f, -69f, 69f, -64.4f, 60f, -48f, 58f),
@@ -396,11 +409,11 @@ namespace Dustline.Raid
             C("SupplyCrate", HarvestZone.PivotField, 33.8f, -46.6f), C("SupplyCrate", HarvestZone.PivotField, 68.2f, -66.2f), C("Suitcase", HarvestZone.PivotField, 68.6f, -24.6f),
             C("ScrapPile", HarvestZone.PivotField, 23.5f, -66.5f),
 
-            // the maze: one find at the end of most dead ends, the best in the heart
-            C("ScrapPile", HarvestZone.CornMaze, -73.8f, 7f), C("Footlocker", HarvestZone.CornMaze, -73f, 22.4f), C("Suitcase", HarvestZone.CornMaze, -69f, 15.6f),
-            C("AmmoCan", HarvestZone.CornMaze, -65f, 10.4f), C("DuffelBag", HarvestZone.CornMaze, -57f, 14.4f), C("MedicalBox", HarvestZone.CornMaze, -57.6f, 35f),
-            C("Footlocker", HarvestZone.CornMaze, -44.4f, 7f), C("SupplyCrate", HarvestZone.CornMaze, -40.8f, 39.4f),
-            C("WeaponCase", HarvestZone.CornMaze, -53.8f, 23.6f, 270f), C("SupplyCrate", HarvestZone.CornMaze, -52.6f, 18.4f), C("AmmoCan", HarvestZone.CornMaze, -61.6f, 27.4f),
+            // the fair: the best at the far end of the tent, a little something under the edge of the carousel
+            C("WeaponCase", HarvestZone.Fairground, -71.4f, 11.4f, 90f), C("SupplyCrate", HarvestZone.Fairground, -60.8f, 11.4f), C("DuffelBag", HarvestZone.Fairground, -70.6f, 6.4f),
+            C("AmmoCan", HarvestZone.Fairground, -41.2f, 15.5f), C("SupplyCrate", HarvestZone.Fairground, -59.8f, 21f), C("Footlocker", HarvestZone.Fairground, -49.6f, 33f),
+            C("MedicalBox", HarvestZone.Fairground, -55.4f, 37f), C("ScrapPile", HarvestZone.Fairground, -73f, 30.6f), C("Footlocker", HarvestZone.Fairground, -41.4f, 38.6f),
+            C("AmmoCan", HarvestZone.Fairground, -50.5f, 17.5f), C("Suitcase", HarvestZone.Fairground, -56.4f, 5.8f),
 
             // the graveyard: in the office, in the cabs and between the wrecks
             C("WeaponCase", HarvestZone.Graveyard, 74f, 15.8f), C("Toolbox", HarvestZone.Graveyard, 76.7f, 13.5f), C("SupplyCrate", HarvestZone.Graveyard, 48.2f, 19.8f),
@@ -467,8 +480,15 @@ namespace Dustline.Raid
             // 11 the pump house of the pivot, the pick-up that ran out of road
             P("Shed", 65f, -67.4f, 0f), P("FuelTank", 69.4f, -69.8f, 0f), P("Barrels_Group", 62f, -69.4f, 20f), P("Wreck_Pickup", 69.4f, -28.4f, 150f), P("Trash_Burnt", 25.4f, -68f),
 
-            // 12 the heart of the maze: an altar of bales
-            P("BaleStack", -57f, 25.9f, 0f), P("Campfire", -61.2f, 21.6f, 0f), P("Scarecrow_C", -57f, 18.2f, 0f), P("Lantern_Post", -53f, 27.6f, 200f),
+            // 12 the harvest fair that never opened: gate, stalls along the lane, the crown in the square, tables before the tent.
+            // Carousel and wheel are its two ends; the wheel stands in the north-west, so for the camera it covers the empty strip behind the fair
+            P("FairGate", -38.2f, 26f, 90f), P("TicketBooth", -40.4f, 31.6f, 180f), P("FairStall_A", -45f, 30.6f, 180f), P("FairStall_B", -49.6f, 30.6f, 180f), P("FairStall_C", -54.2f, 30.6f, 180f),
+            P("FairStall_C", -44.4f, 19.8f, 0f), P("FairStall_A", -50.4f, 19.8f, 0f), P("LightChain", -42.2f, 25.4f, 90f), P("LightChain", -51.9f, 25.4f, 90f), P("LightChain", -66f, 24.9f, 0f),
+            P("HarvestCrown", -57f, 26.8f, 0f), P("FerrisWheel", -68f, 37.6f, 180f), P("TicketBooth", -58.6f, 34.4f, 180f), P("Carousel", -44f, 10.4f, 0f), P("HighStriker", -65.4f, 29.2f, 180f),
+            P("BeerTable", -71.2f, 22.4f, 0f), P("BeerTable_Tipped", -67.6f, 21.8f, 25f), P("BeerTable", -64.6f, 23f, 90f), P("BeerTable", -47.4f, 22.8f, 0f), P("BeerTable_Tipped", -47.6f, 28.3f, 0f),
+            P("BeerTable_Tipped", -63.2f, 14.4f, 70f), P("BeerTable", -69.2f, 13.8f, 90f), P("Campfire", -62.4f, 26.6f, 0f), P("Scarecrow_C", -60.2f, 28.2f, 170f), P("Lantern_Post", -54f, 23.6f, 270f),
+            P("Lantern_Post", -61.4f, 19.2f, 0f), P("BaleStack", -63.8f, 6.2f, 0f), P("HayCart", -58.3f, 8.4f, 78f), P("Crates_Stack", -53.6f, 33.4f, 0f), P("Barrels_Group", -44.8f, 34.4f, 0f),
+            P("Cart_Overturned", -73.4f, 27.2f, 40f), P("RoundBale", -69.4f, 31f, 30f), P("RoundBale", -73.8f, 23.6f, 80f), P("RoundBale", -46.4f, 39.6f, 70f), P("RoundBale", -40f, 36.2f, 10f), P("Toys_Pile", -47.4f, 16.9f, 0f), P("Bench", -50f, 13.6f, 270f),
 
             // 13 the graveyard: they stand in rows, as if they waited for the season
             P("Combine_Wreck_B", 51.2f, -8.6f, 12f), P("Combine_Wreck_A", 57.9f, -6.6f, 352f), P("Combine_Wreck_C", 69.6f, -6.6f, 340f), P("Combine_Wreck_B", 76.4f, -8f, 8f),
@@ -502,105 +522,6 @@ namespace Dustline.Raid
             P("Mattress", -25.4f, 1.6f, 20f, "stash_sea_west"), P("Mattress", 26.6f, 13.4f, 70f, "stash_sea_east"),
             P("Tarp_Shelter", -66.4f, 79f, 100f, "stash_sunflowers"), P("Crates_Stack", 80.8f, -64.4f, 90f, "stash_pump"),
         };
-
-        // ----- the maze -----
-
-        public const int MazeCells = 9;
-        public const float MazePitch = 4f, MazeWall = 1f, MazeHeight = 2.6f;
-        public static readonly Vector2 MazeCorner = new Vector2(-75f, 5f);
-
-        // From north to south: + posts, - and | corn walls, a gap is open. Two ways in: south (from the homestead) and east
-        // (from the lane along the wheat). The heart is the room of 3 x 3 cells in the middle.
-        static readonly string[] mazePlan =
-        {
-            "+-+-+-+-+-+-+-+-+-+",
-            "|               | |",
-            "+ +-+-+-+-+ +-+ + +",
-            "| |     | |   | | |",
-            "+ + + + + +-+ + + +",
-            "| | | |     | |    ",
-            "+ +-+ +-+ +-+ + +-+",
-            "|     |     |     |",
-            "+-+-+ + + + +-+ + +",
-            "| |         |     |",
-            "+ + +-+ + + + +-+ +",
-            "| |   |     | |   |",
-            "+ +-+ +-+-+-+ + +-+",
-            "|   |   | |     | |",
-            "+ +-+-+ + + +-+ + +",
-            "|     |   | |     |",
-            "+ + +-+-+ + +-+-+ +",
-            "| |       |   |   |",
-            "+-+-+-+-+-+-+ +-+-+",
-        };
-
-        // a wall on the south side of cell (x, y), y counts from the south; y = MazeCells is the north edge
-        public static bool MazeWallSouth(int x, int y) => mazePlan[(MazeCells - y) * 2][x * 2 + 1] != ' ';
-        // a wall on the west side of cell (x, y); x = MazeCells is the east edge
-        public static bool MazeWallWest(int x, int y) => mazePlan[(MazeCells - 1 - y) * 2 + 1][x * 2] != ' ';
-        public static Vector2 MazeCell(int x, int y) => MazeCorner + new Vector2((x + 0.5f) * MazePitch, (y + 0.5f) * MazePitch);
-
-        // A straight piece of corn wall, MazeWall thick. No two of them overlap: the walls along x take the posts, the
-        // walls along z end at them.
-        public readonly struct MazeRun
-        {
-            public readonly Vector2 Center;
-            public readonly float Length;
-            public readonly bool AlongX;
-
-            public MazeRun(Vector2 center, float length, bool alongX)
-            {
-                Center = center;
-                Length = length;
-                AlongX = alongX;
-            }
-
-            public Rect Area => AlongX
-                ? new Rect(Center.x - Length * 0.5f, Center.y - MazeWall * 0.5f, Length, MazeWall)
-                : new Rect(Center.x - MazeWall * 0.5f, Center.y - Length * 0.5f, MazeWall, Length);
-        }
-
-        public static readonly MazeRun[] MazeRuns = BuildMaze();
-
-        // runs longer than this are cut, so only the corn near the player turns see-through
-        const int LongestRun = 3;
-
-        static MazeRun[] BuildMaze()
-        {
-            var runs = new List<MazeRun>();
-            // true if a wall along x covers the post (x, y)
-            bool Post(int x, int y) => x > 0 && MazeWallSouth(x - 1, y) || x < MazeCells && MazeWallSouth(x, y);
-            for (int y = 0; y <= MazeCells; y++)
-                for (int x = 0; x < MazeCells; x++)
-                {
-                    if (!MazeWallSouth(x, y))
-                        continue;
-                    int first = x;
-                    while (x + 1 < MazeCells && MazeWallSouth(x + 1, y) && x + 1 - first < LongestRun)
-                        x++;
-                    // a cut run gives the shared post to its left part
-                    float from = first * MazePitch - MazeWall * 0.5f, to = (x + 1) * MazePitch + MazeWall * 0.5f;
-                    if (first > 0 && MazeWallSouth(first - 1, y))
-                        from += MazeWall;
-                    runs.Add(new MazeRun(MazeCorner + new Vector2((from + to) * 0.5f, y * MazePitch), to - from, true));
-                }
-            for (int x = 0; x <= MazeCells; x++)
-                for (int y = 0; y < MazeCells; y++)
-                {
-                    if (!MazeWallWest(x, y))
-                        continue;
-                    int first = y;
-                    while (y + 1 < MazeCells && MazeWallWest(x, y + 1) && !Post(x, y + 1) && y + 1 - first < LongestRun)
-                        y++;
-                    float from = first * MazePitch + (Post(x, first) ? 0.5f : -0.5f) * MazeWall;
-                    float to = (y + 1) * MazePitch + (Post(x, y + 1) ? -0.5f : 0.5f) * MazeWall;
-                    // two runs that meet without a wall across: the lower one has the post
-                    if (first > 0 && MazeWallWest(x, first - 1) && !Post(x, first))
-                        from += MazeWall;
-                    runs.Add(new MazeRun(MazeCorner + new Vector2(x * MazePitch, (from + to) * 0.5f), to - from, false));
-                }
-            return runs.ToArray();
-        }
 
         // ----- where no crop grows -----
 
@@ -768,7 +689,7 @@ namespace Dustline.Raid
                 case HarvestZone.Homestead: return 0.25f;
                 case HarvestZone.GoldenSea: return 0.35f;
                 case HarvestZone.PivotField:
-                case HarvestZone.CornMaze: return 0.4f;
+                case HarvestZone.Fairground: return 0.4f;
                 case HarvestZone.Airstrip: return 0.45f;
                 case HarvestZone.Graveyard: return 0.5f;
                 case HarvestZone.Cathedral: return 0.6f;
@@ -792,15 +713,12 @@ namespace Dustline.Raid
                     yield return squad.Position;
         }
 
-        // True inside a pond, a maze wall or a building nobody can enter.
+        // True inside a pond or a building nobody can enter.
         public static bool IsSolid(Vector3 p)
         {
             var flat = new Vector2(p.x, p.z);
             foreach (SuburbsLayout.Blocker b in Blockers)
                 if (b.Area.Contains(flat))
-                    return true;
-            foreach (MazeRun run in MazeRuns)
-                if (run.Area.Contains(flat))
                     return true;
             foreach (Structure s in Structures)
                 if (!s.Enterable && s.Inside(p, 0f))
@@ -842,7 +760,20 @@ namespace Dustline.Raid
             Add("Scarecrow_A", 1.6f, 0.5f, 2.4f, false);
             Add("Scarecrow_B", 1.6f, 0.5f, 2.4f, false);
             Add("Scarecrow_C", 1.6f, 0.5f, 2.4f, false);
-            Add("Corn_Wall", 2f, 1f, 2.6f);
+            Add("FestivalTent", 14f, 9f, 7f);
+            Add("FerrisWheel", 14f, 6f, 16f);
+            Add("Carousel", 9f, 9f, 6f);
+            Add("FairStall_A", 4f, 2.5f, 3f);
+            Add("FairStall_B", 4f, 2.5f, 3f);
+            Add("FairStall_C", 4f, 2.5f, 3f);
+            Add("TicketBooth", 2.2f, 2.2f, 3.2f);
+            Add("HighStriker", 2f, 1.5f, 5f);
+            Add("BeerTable", 2.2f, 1.8f, 0.8f);
+            Add("BeerTable_Tipped", 2.2f, 2f, 1.1f);
+            Add("HarvestCrown", 3f, 3f, 5f);
+            // walked through and under: only their posts stand on the ground (Posts)
+            Add("FairGate", 8f, 1f, 5f, false);
+            Add("LightChain", 6f, 0.4f, 3.2f, false);
             Add("RoundBale", 1.6f, 1.6f, 1.6f);
             Add("BaleStack", 4f, 2f, 2.6f);
             Add("Plow", 2.4f, 3f, 1.4f);
@@ -850,6 +781,21 @@ namespace Dustline.Raid
             Add("FuelTank", 3f, 1.8f, 2.2f);
             Add("Windsock", 1.6f, 1.6f, 5f);
             return props;
+        }
+
+        // What of a piece stands on the ground (x, z, width, depth, before its turn): the posts of a gate, nothing of a bridge.
+        public static Rect[] Footprint(string piece)
+        {
+            Vector3 size = Info(piece).Size;
+            Rect Post(float x, float width) => new Rect(x - width * 0.5f, -size.z * 0.5f, width, size.z);
+            switch (piece)
+            {
+                case "ConveyorBridge":
+                case "PivotArm": return new Rect[0];
+                case "FairGate": return new[] { Post(-3.25f, 1.5f), Post(3.25f, 1.5f) };
+                case "LightChain": return new[] { Post(-2.9f, 0.2f), Post(2.9f, 0.2f) };
+                default: return new[] { new Rect(-size.x * 0.5f, -size.z * 0.5f, size.x, size.z) };
+            }
         }
 
         public static bool Has(string piece) => Props.ContainsKey(piece);

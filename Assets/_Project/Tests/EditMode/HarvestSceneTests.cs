@@ -101,7 +101,8 @@ namespace Dustline.Tests
                     if (!s.Enterable)
                         continue;
                     Assert.IsNotNull(building.GetComponent<BuildingCutaway>(), s.Id);
-                    foreach (string part in new[] { "Deco_Roof", "Wall_Front", "Wall_Back", "Wall_Left", "Wall_Right" })
+                    // the tent is open in front and behind
+                    foreach (string part in s.Model == "FestivalTent" ? new[] { "Deco_Roof", "Wall_Left", "Wall_Right" } : new[] { "Deco_Roof", "Wall_Front", "Wall_Back", "Wall_Left", "Wall_Right" })
                         Assert.IsNotNull(building.Find(part), $"{s.Id} {part}");
                 }
             });
@@ -122,6 +123,30 @@ namespace Dustline.Tests
                 foreach (Renderer r in arm.GetComponentsInChildren<Renderer>())
                     Assert.Greater(Vector3.Dot(r.bounds.center - arm.position, arm.forward), -1f, r.name);
             });
+        }
+
+        [Test]
+        public void TheFair_HasItsMovingParts()
+        {
+            InScene(() =>
+            {
+                Assert.AreEqual(1, All<FairLife>().Length);
+                Transform[] parts = GameObject.Find(Level).GetComponentsInChildren<Transform>(true).Where(t => FairLife.IsPart(t.name) && InRide(t)).ToArray();
+                Assert.AreEqual(1, parts.Count(t => t.name == FairLife.Wheel), "wheel");
+                Assert.AreEqual(8, parts.Count(t => t.name.StartsWith(FairLife.Cabin)), "cabins");
+                Assert.AreEqual(1, parts.Count(t => t.name == FairLife.Spin), "carousel");
+                Assert.AreEqual(3, parts.Count(t => t.name == FairLife.Bulbs), "bulbs");
+                foreach (Transform t in parts.SelectMany(p => p.GetComponentsInChildren<Transform>(true)))
+                    Assert.AreEqual(0, (int)GameObjectUtility.GetStaticEditorFlags(t.gameObject), t.name);
+            });
+        }
+
+        static bool InRide(Transform t)
+        {
+            for (t = t.parent; t != null; t = t.parent)
+                if (FairLife.IsRide(t.name))
+                    return true;
+            return false;
         }
 
         // the OcclusionFader does not touch a wide renderer that has no FadeGroup, it would hide the player for good
