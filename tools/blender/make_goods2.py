@@ -626,7 +626,69 @@ def q_arrived_flap():
     return r
 
 
-GOODS = [q_signal_log, q_passenger_list, q_arrived_flap, q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
+# ---------------------------------------------------------------- Blackpine Forest
+
+def q_search_book():
+    r = root("q_search_book")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -18, 180))
+    box("Back", (0.38, 0.022, 0.5), (0, 0.011, 0), m('pine'), t, 0.006)
+    box("Pages", (0.355, 0.1, 0.47), (0.006, 0.072, 0), m('paper'), t, 0.004)
+    box("Cover", (0.38, 0.022, 0.5), (0, 0.133, 0), m('pine'), t, 0.006)
+    box("Spine", (0.03, 0.15, 0.504), (-0.188, 0.072, 0), m('wood_d'), t, 0.01)
+    # a pine pressed into the cover
+    for i, w in enumerate((0.19, 0.15, 0.105, 0.055)):
+        box("Bough", (w, 0.006, 0.04), (0.01, 0.146, -0.05 + i * 0.062), m('paper'), t, 0)
+        box("Twig", (w * 0.6, 0.006, 0.024), (0.01, 0.146, -0.018 + i * 0.062), m('paper'), t, 0)
+    box("Trunk", (0.026, 0.006, 0.07), (0.01, 0.146, -0.1), m('paper'), t, 0)
+    pipe("String", [(-0.17, 0.15, 0.2), (0.05, 0.16, 0.235), (0.15, 0.165, 0.2), (0.15, 0.165, 0.11)], 0.008, m('gold_d'), t)
+    cyl("Pencil", 0.018, 0.24, (0.15, 0.162, -0.02), m('amber'), t, 6, rot=FWD)
+    cyl("Tip", 0.019, 0.03, (0.15, 0.162, 0.1), m('ruby'), t, 6, rot=FWD)
+    return r
+
+
+def q_pilot_log():
+    r = root("q_pilot_log")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -18, 180))
+    box("Back", (0.34, 0.02, 0.5), (0, 0.01, 0), m('ruby'), t, 0.006)
+    box("Pages", (0.318, 0.04, 0.47), (0.006, 0.038, 0), m('white'), t, 0.004)
+    box("Cover", (0.34, 0.02, 0.5), (0, 0.066, 0), m('ruby'), t, 0.006)
+    box("Spine", (0.028, 0.08, 0.504), (-0.168, 0.038, 0), m('red'), t, 0.008)
+    # wings on the cover
+    cyl("Badge", 0.034, 0.012, (0, 0.08, 0.1), m('gold_l'), t, 10)
+    for s in (-1, 1):
+        for i, w in enumerate((0.1, 0.078, 0.05)):
+            box("Feather", (w, 0.008, 0.02), (s * (0.036 + w / 2), 0.08, 0.118 - i * 0.023), m('white'), t, 0)
+    # one corner in a lump of ice
+    blob("Ice", (0.12, 0.07, 0.11), (0.14, 0.055, -0.2), m('crystal'), t, 1)
+    blob("Ice2", (0.07, 0.05, 0.06), (0.03, 0.05, -0.235), m('crystal_l'), t, 1)
+    blob("Ice3", (0.05, 0.045, 0.06), (0.17, 0.06, -0.09), m('crystal_l'), t, 1)
+    return r
+
+
+def q_gondola_ticket():
+    r = root("q_gondola_ticket")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -12, 0))
+    box("Card", (0.68, 0.36, 0.014), (0, 0.18, 0), m('paper'), t, 0.008)
+    box("Field", (0.62, 0.3, 0.006), (0, 0.18, 0.009), m('white'), t, 0)
+    # the viewer's left is +x
+    box("Cable", (0.29, 0.012, 0.006), (0.15, 0.292, 0.014), m('steel_d'), t, 0, rot=(0, 0, 0))
+    box("Hanger", (0.012, 0.05, 0.006), (0.15, 0.265, 0.014), m('steel_d'), t, 0)
+    box("Cabin", (0.2, 0.15, 0.012), (0.15, 0.165, 0.016), m('ribbon'), t, 0.004)
+    for x in (0.2, 0.15, 0.1):
+        box("Pane", (0.038, 0.06, 0.006), (x, 0.185, 0.025), m('crystal_l'), t, 0)
+    rows = {"6": ("111", "100", "111", "101", "111"), "4": ("101", "101", "111", "001", "001")}
+    for n, c in enumerate("64"):
+        for j, line in enumerate(rows[c]):
+            for i, on in enumerate(line):
+                if on == "1":
+                    box("Dot", (0.031, 0.034, 0.006), (-0.075 - n * 0.115 - i * 0.03, 0.265 - j * 0.033, 0.014), m('ruby'), t, 0)
+    ring("Punch", 0.028, 0.006, (-0.27, 0.075, 0.014), m('steel_d'), t, axis="z")
+    for x, y, k in ((0.32, 0.03, 0.05), (0.26, 0.012, 0.035), (-0.32, 0.34, 0.045), (-0.3, 0.012, 0.03)):
+        blob("Frost", (k, k * 0.6, 0.02), (x, y, 0.006), m('crystal_l'), t, 1)
+    return r
+
+
+GOODS = [q_search_book, q_pilot_log, q_gondola_ticket, q_signal_log, q_passenger_list, q_arrived_flap, q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
          stethoscope, map_case, geiger_counter, microscope, pocket_generator, satellite_receiver,
          lucky_dice, snow_globe, bowling_trophy, perfume_bottle, gold_tooth, brass_compass, silver_coins, vintage_camera, war_medal, music_box,
          golden_duck, ruby_brooch, marble_bust, crystal_skull]

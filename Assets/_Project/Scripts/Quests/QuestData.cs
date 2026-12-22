@@ -24,12 +24,13 @@ namespace Dustline.Quests
         public string place = "";
         // FETCH: where the item lies, one piece per place
         public List<string> places = new List<string>();
-        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor, the_reaper, the_switchman) or any
+        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor, the_reaper, the_switchman, the_poacher) or any
         public string target = "";
         // KILL and BOSS: night, day, pistol, rifle, energy, weapon:<item id>, dist:<meters>, buff:<item id> (its effect runs)
         // Harvest Fields: in_wheat (the player stands in tall crop), storm (the dust storm runs), ring_stands (BOSS: at least a
         // third of the wheat around the threshing floor is left); in_wheat and storm for VISIT too, storm for SEARCH
         // Tungelheim Depot: on_train (the player rides a moving wagon; VISIT and SEARCH too), the_415 (EXTRACT: left with that train)
+        // Blackpine Forest: on_sled (the player rides the sled; VISIT too), last_gondola (EXTRACT: left with the cabin)
         // these and VISIT, SEARCH, EXTRACT, RAIDS, STREAK: wear:<item id>, all of them at once; the raid kinds know night and day too
         public List<string> cond = new List<string>();
         // VISIT and PLACE: seconds to stay inside the place
@@ -223,7 +224,11 @@ namespace Dustline.Quests
         public const string OnTrain = "on_train";
         public const string The415 = "the_415";
 
-        public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy", InWheat, Storm, RingStands, OnTrain, The415 };
+        // Blackpine Forest only: riding the sled, and leaving with the gondola
+        public const string OnSled = "on_sled";
+        public const string LastGondola = "last_gondola";
+
+        public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy", InWheat, Storm, RingStands, OnTrain, The415, OnSled, LastGondola };
         // conditions that name an item: the weapon in hand, a worn piece of gear, a supply whose effect runs
         public const string Weapon = "weapon:";
         public const string Wear = "wear:";
@@ -243,8 +248,10 @@ namespace Dustline.Quests
         {
             if (cond == RingStands)
                 return kind == Boss;
-            if (cond == The415)
+            if (cond == The415 || cond == LastGondola)
                 return kind == Extract;
+            if (cond == OnSled)
+                return kind == Kill || kind == Visit || kind == Streak || kind == Raids;
             if (cond == OnTrain)
                 return kind == Kill || kind == Visit || kind == Search || kind == Streak || kind == Raids;
             if (kind == Kill || kind == Boss)
@@ -258,7 +265,7 @@ namespace Dustline.Quests
         }
 
         public static readonly string[] Targets = { "", "any", "raider", "scavenger", "elite" };
-        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor", "the_reaper", "the_switchman" };
+        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor", "the_reaper", "the_switchman", "the_poacher" };
         public static readonly string[] States = { "tutorial", "camp", "built", "rank2" };
         public static readonly string[] Givers = { "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer", Mara };
 

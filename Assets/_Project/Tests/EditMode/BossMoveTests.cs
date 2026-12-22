@@ -10,7 +10,7 @@ namespace Dustline.Tests
     // left standing when an attack is broken off.
     public class BossMoveTests
     {
-        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman };
+        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher };
 
         static BossMoveInfo Info(BossKind boss, BossMove move)
         {
@@ -45,6 +45,12 @@ namespace Dustline.Tests
             Assert.AreEqual(SwitchmanBoss.TurnStrike, Info(BossKind.Switchman, BossMove.Turn).Contact);
             Assert.AreEqual(SwitchmanBoss.SignalRaised, Info(BossKind.Switchman, BossMove.Signal).Contact);
             Assert.AreEqual(SwitchmanBoss.ExhaustedSeconds, Info(BossKind.Switchman, BossMove.Stun).Length);
+            Assert.AreEqual(PoacherMath.ShotWarn, Info(BossKind.Poacher, BossMove.Snipe).Contact);
+            Assert.AreEqual(PoacherBoss.SnareRelease, Info(BossKind.Poacher, BossMove.Snare).Contact);
+            Assert.AreEqual(PoacherMath.ButtWarn, Info(BossKind.Poacher, BossMove.Butt).Contact);
+            Assert.AreEqual(PoacherBoss.WhistleWarn, Info(BossKind.Poacher, BossMove.Whistle).Contact);
+            Assert.AreEqual(PoacherMath.LightsWarn, Info(BossKind.Poacher, BossMove.Vanish).Contact);
+            Assert.AreEqual(PoacherBoss.OpenSeconds, Info(BossKind.Poacher, BossMove.Stun).Length);
         }
 
         static IEnumerable<string> Clips()

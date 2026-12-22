@@ -46,9 +46,14 @@ BOSSES = {
     "Switchman": dict(wear=(), only=("Boot", "Toecap"), body="Switchman_Body", eyes=True, eye=((0.053, -0.139, 1.108), (0.040, 0.024, 0.026), "#FFC46B"), folder=os.path.join("Depot", "Enemies"),
                       top="#26282C", pants="#2A2B2E", skin="#BFA48C", hair="#26282C", gun="Acc_SwitchLever", gear=[("Acc_SwitchmanCap", "Head", None)],
                       left="Acc_SignalLantern", hangs=True, scale=1.45),
+    # as in ForestEnemyBuilder (poacher/make_poacher.py): snowshoes and pack are part of the body, the trap is in his hand for the throw only
+    "Poacher": dict(wear=(), only=("Boot", "Toecap"), body="Poacher_Body", eyes=True, eye=((0.053, -0.146, 1.106), (0.032, 0.020, 0.020), "#FFD9A0"), folder=os.path.join("Forest", "Enemies"),
+                    top="#38291F", pants="#293C31", skin="#C39A7E", hair="#98948C", gun="Acc_PoacherRifle", gear=[("Acc_PoacherHat", "Head", None)],
+                    left="Acc_PoacherTrap", lamp="Acc_PoacherLamp", scale=1.5),
 }
 HARVEST = os.path.join("Harvest", "Enemies")
 SPARE = Vector((0.150, 0.232, 0.690))
+LAMP = Vector((0.236, 0.268, 1.086))
 HEAD0 = {b.name: b.head_local.copy() for b in arm.data.bones}
 
 
@@ -117,6 +122,9 @@ def outfit(boss):
         # the spare lantern at the back of his belt (SwitchmanOutfit.Belt)
         found = [f for f in imported(os.path.join(enemies, b["left"] + ".fbx"))[0] if not f[0].name.startswith("glow_")]
         out += [("belt", "Pelvis", d, Matrix.Translation(SPARE) @ Matrix.Diagonal((0.8, 0.8, 0.8, 1)) @ m, {}) for d, m in found]
+    elif b.get("lamp"):
+        # on the hook of his pack (PoacherOutfit.Hook)
+        out += [("glow_lamp" if d.name.startswith("glow_") else "worn", "Chest", d, Matrix.Translation(LAMP) @ m, {}) for d, m in imported(os.path.join(enemies, b["lamp"] + ".fbx"))[0]]
     elif "body" in b:
         found = imported(os.path.join(enemies, b["left"] + ".fbx"))[0]
         # ReaperOutfit.Belt: two sickles crossed on his back, tucked into the rope; the grip and where blade and edge point
@@ -138,7 +146,7 @@ def outfit(boss):
     if b["left"]:
         palm = HEAD0["HandL"] + ca.PALM["L"]
         # the door hangs upright by its handle (BossAnimator.DoorGrip), the hammer points along the hand like a gun
-        place = Matrix.Translation(palm - Vector((0, 0.09, 0.68))) if b["left"] == "Acc_CarDoor" else Matrix.Translation(palm) @ (Matrix() if b.get("hangs") else held)
+        place = Matrix.Translation(palm - Vector((0, 0.09, 0.68))) if b["left"] == "Acc_CarDoor" else Matrix.Translation(palm) @ (Matrix() if b.get("hangs") or b.get("lamp") else held)
         out += [(d.name.split(".")[0] if d.name.startswith("glow_") else "left", "HandL", d, place @ m, {}) for d, m in imported(os.path.join(enemies, b["left"] + ".fbx"))[0]]
     return out, muzzle
 
@@ -211,6 +219,8 @@ def snapshot(boss, name, t, at, yaw):
     for kind, bone, data, m, tint in OUTFITS[boss][0]:
         # the sickle is in the hand or on the belt
         if boss == "Reaper" and kind in ("left", "belt1") and ba.sickle_at(name, t) != ("hand" if kind == "left" else "belt"):
+            continue
+        if boss == "Poacher" and (kind == "left" and not ba.trap_at(name, t) or kind == "glow_lamp" and not ba.lamp_at(name, t)):
             continue
         q, p = rig.fk(bone)
         if BOSSES[boss].get("hangs") and (kind.startswith("glow_") or kind in ("left", "belt")):

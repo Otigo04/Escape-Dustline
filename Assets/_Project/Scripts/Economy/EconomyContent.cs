@@ -123,6 +123,7 @@ namespace Dustline.Economy
             new Item("compactor_plate", "Item_CompactorPlate", "Compactor's Plate", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 2, 2, 1, 1500, 0, "gold_ring", "A car door, pressed flat, with a dent for every scavenger."),
             new Item("reaper_sickle", "Item_ReaperSickle", "Reaper's Sickle", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 2, 1, 1500, 0, "gold_ring", "Never blunt. He had all the time in the world for it."),
             new Item("signal_lantern", "Item_SignalLantern", "Switchman's Lantern", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 2, 1, 1500, 0, "gold_ring", "Red, then green. He never once mixed them up. Except once."),
+            new Item("poacher_whistle", "Item_PoacherWhistle", "Poacher's Whistle", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 1, 1, 1500, 0, "gold_ring", "One long note, and the whole forest stands still and listens."),
             new Item("metal_plate", "Item_MetalPlate", "Metal Plate", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Tools, 1, 1, 10, 20, 0, "metal", "Flattened, cut and drilled. Ready for armor."),
             new Item("gun_parts", "Item_GunParts", "Gun Parts", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Tools, 1, 1, 10, 22, 0, "metal", "Springs, pins and a trigger group."),
             new Item("fabric_roll", "Item_FabricRoll", "Fabric Roll", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Household, 1, 1, 10, 14, 0, "energy_bar", "Patched cloth, taped into something useful."),
@@ -313,6 +314,7 @@ namespace Dustline.Economy
             new Share("Loot_CorpseCompactor", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
             new Share("Loot_CorpseReaper", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 39, 27, 18, 10, 6, 0 }),
             new Share("Loot_CorpseSwitchman", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 39, 27, 18, 10, 6, 0 }),
+            new Share("Loot_CorpsePoacher", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
         };
 
         // Weapons, armor and throwables of the economy catalog that are in the game: names, prices and sizes. Their combat
@@ -540,6 +542,10 @@ namespace Dustline.Economy
             ("Loot_CorpseSwitchman", "shadow_stim", 4),
             ("Loot_CorpseSwitchman", "exo_greaves", 5),
             ("Loot_CorpseSwitchman", "juggernaut_helm", 3),
+            ("Loot_CorpsePoacher", "shadow_stim", 4),
+            ("Loot_CorpsePoacher", "ghillie_poncho", 6),
+            ("Loot_CorpsePoacher", "exo_greaves", 5),
+            ("Loot_CorpsePoacher", "mule_frame", 3),
         };
 
         // Quest items (phase Q): not sold, not in loot tables, placed by the quests themselves.
@@ -571,6 +577,10 @@ namespace Dustline.Economy
             new Item("q_signal_log", "Item_QSignalLog", "Signal Box Log", ItemCategory.Quest, Rarity.Uncommon, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "The last line is the same every night: 4:15, expected."),
             new Item("q_passenger_list", "Item_QPassengerList", "Passenger List", ItemCategory.Quest, Rarity.Rare, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Two hundred and twelve names for the 4:15. Not one is ticked off."),
             new Item("q_arrived_flap", "Item_QArrivedFlap", "Split-Flap Plate", ItemCategory.Quest, Rarity.Rare, ItemTag.None, 2, 1, 1, 0, 0, "metal", "One word in cream enamel: ARRIVED. It was never used."),
+            // Blackpine Forest
+            new Item("q_search_book", "Item_QSearchBook", "Ranger's Search Book", ItemCategory.Quest, Rarity.Uncommon, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Thirty winters of 'Found.' The last page says: sixty-four in, none out."),
+            new Item("q_pilot_log", "Item_QPilotLog", "Pilot's Log", ItemCategory.Quest, Rarity.Uncommon, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Ice: good. Four minutes later, in another handwriting: Ice: not good."),
+            new Item("q_gondola_ticket", "Item_QGondolaTicket", "Gondola Ticket No. 64", ItemCategory.Quest, Rarity.Rare, ItemTag.None, 1, 1, 1, 0, 0, "matchbox", "One way, paid, never punched. There is a name on the back."),
         };
 
         // Items of the economy catalog that are not in the game yet: id, name, category, sell value.
@@ -650,6 +660,7 @@ namespace Dustline.Economy
             ("Container_CorpseCompactor", "compactor_plate"),
             ("Container_CorpseReaper", "reaper_sickle"),
             ("Container_CorpseSwitchman", "signal_lantern"),
+            ("Container_CorpsePoacher", "poacher_whistle"),
         };
     }
 }

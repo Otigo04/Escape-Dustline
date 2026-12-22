@@ -72,6 +72,7 @@ namespace Dustline.Quests
                 case "the_compactor": return "The Compactor";
                 case "the_reaper": return "The Reaper";
                 case "the_switchman": return "The Switchman";
+                case "the_poacher": return "The Poacher";
                 default: return "a boss";
             }
         }
@@ -146,6 +147,8 @@ namespace Dustline.Quests
                 else if (c == QuestKinds.RingStands) parts.Add("before his wheat ring is gone");
                 else if (c == QuestKinds.OnTrain) parts.Add("while riding a moving train");
                 else if (c == QuestKinds.The415) parts.Add("on the 4:15");
+                else if (c == QuestKinds.OnSled) parts.Add("while riding the sled");
+                else if (c == QuestKinds.LastGondola) parts.Add("with the gondola");
                 else if (c == "energy") parts.Add("with an energy weapon");
                 else if (c.StartsWith("weapon:", StringComparison.Ordinal)) parts.Add("with the " + Name(c.Substring(7), itemName));
                 else if (c.StartsWith(QuestKinds.Buff, StringComparison.Ordinal)) parts.Add("on " + Name(QuestKinds.ConditionItem(c), itemName));

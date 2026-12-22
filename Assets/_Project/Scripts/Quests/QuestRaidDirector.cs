@@ -37,6 +37,11 @@ namespace Dustline.Quests
         // Is the player on board the 4:15, in the exit "the_415"? Set by the same (condition "the_415"). Has to be true still
         // while RaidManager.Extract runs: it is asked once more when the raid ends.
         public static Func<bool> In415Now;
+        // Does the player ride the sled right now? Set by Blackpine Forest (condition "on_sled").
+        public static Func<bool> OnSledNow;
+        // Is the player in the cabin of the gondola? Set by the same (condition "last_gondola"). Like In415Now it has to be
+        // true still while RaidManager.Extract runs.
+        public static Func<bool> InGondolaNow;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -47,6 +52,8 @@ namespace Dustline.Quests
             StormNow = null;
             OnTrainNow = null;
             In415Now = null;
+            OnSledNow = null;
+            InGondolaNow = null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -202,6 +209,23 @@ namespace Dustline.Quests
         bool OnTrain => OnDepot && OnTrainNow != null && OnTrainNow();
 
         bool In415 => OnDepot && In415Now != null && In415Now();
+
+        // ----- Blackpine Forest -----
+
+        const string MarketTree = "f_market_tree";
+
+        bool OnForest => mapId == ForestPlan.MapId;
+
+        bool OnSled => OnForest && OnSledNow != null && OnSledNow();
+
+        bool InGondola => OnForest && InGondolaNow != null && InGondolaNow();
+
+        // Power for the tree of the winter market: whatever a quest puts down there switches the lights on.
+        void NotePlaced(QuestPlace place)
+        {
+            if (OnForest && place.id == MarketTree && ForestDirector.Current != null && !ForestDirector.Current.IsRunning(ForestEvent.LightsComeOn))
+                ForestDirector.Current.Force(ForestEvent.LightsComeOn);
+        }
 
         // ----- set up -----
 
@@ -360,11 +384,12 @@ namespace Dustline.Quests
                     int put = Mathf.Min(need, pack.CountOf(item));
                     pack.Remove(item, put);
                     report.Placed.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Count = put, Time = Now });
+                    NotePlaced(zone.Place);
                     Tell($"{zone.Quest.name}: {(put > 1 ? put + "x " : "")}{item.DisplayName} placed");
                 }
                 else
                 {
-                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, Time = Now });
+                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, OnSled = OnSled, Time = Now });
                     if (!zone.Quest.secret)
                         Tell($"{zone.Quest.name}: {zone.Place.name} done, now extract");
                 }
@@ -454,11 +479,11 @@ namespace Dustline.Quests
             return ids.ToArray();
         }
 
-        // a zone that asks for gear, tall crop, the dust storm or a train ride waits until it is so
+        // a zone that asks for gear, tall crop, the dust storm, a train or the sled waits until it is so
         bool ReadyFor(QuestObjective o)
         {
             if ((o.cond.Contains(QuestKinds.InWheat) && !InWheat) || (o.cond.Contains(QuestKinds.Storm) && !StormRuns) ||
-                (o.cond.Contains(QuestKinds.OnTrain) && !OnTrain))
+                (o.cond.Contains(QuestKinds.OnTrain) && !OnTrain) || (o.cond.Contains(QuestKinds.OnSled) && !OnSled))
                 return false;
             foreach (string c in o.cond)
                 if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal))
@@ -498,6 +523,7 @@ namespace Dustline.Quests
                 Storm = StormRuns,
                 RingStands = rank == EnemyRank.Boss && RingStands,
                 OnTrain = OnTrain,
+                OnSled = OnSled,
                 X = at.x,
                 Z = at.z,
                 Time = Now
@@ -525,7 +551,7 @@ namespace Dustline.Quests
             }
         }
 
-        // where the player stands: at the end of the raid that is the exit, and the 4:15 if he is on board
+        // where the player stands: at the end of the raid that is the exit, and the 4:15 or the gondola if he is on board
         void NoteEnd(RaidReport r)
         {
             if (manager == null || manager.Player == null)
@@ -534,6 +560,7 @@ namespace Dustline.Quests
             r.EndX = at.x;
             r.EndZ = at.z;
             r.Left415 = In415;
+            r.LeftGondola = InGondola;
         }
 
         static void Tell(string line) => Note?.Invoke(line);

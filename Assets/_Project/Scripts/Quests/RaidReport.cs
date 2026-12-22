@@ -25,6 +25,8 @@ namespace Dustline.Quests
         public bool RingStands;
         // Tungelheim Depot: the player rode a moving wagon
         public bool OnTrain;
+        // Blackpine Forest: the player rode the sled
+        public bool OnSled;
         public float X, Z;
         // seconds into the raid
         public float Time;
@@ -50,10 +52,11 @@ namespace Dustline.Quests
         public string Quest;
         public int Objective;
         public string[] Worn;
-        // held in tall crop, held in the dust storm, held on a moving wagon
+        // held in tall crop, held in the dust storm, held on a moving wagon, held on the sled
         public bool InWheat;
         public bool Storm;
         public bool OnTrain;
+        public bool OnSled;
         // PLACE: pieces put down at once
         public int Count;
         public float Time;
@@ -83,6 +86,8 @@ namespace Dustline.Quests
         public float EndX, EndZ;
         // Tungelheim Depot: the player was on board the 4:15 at the end
         public bool Left415;
+        // Blackpine Forest: the player was in the cabin of the gondola at the end
+        public bool LeftGondola;
 
         public int BroughtOf(string itemId) => Brought.TryGetValue(itemId ?? "", out int n) ? n : 0;
 
@@ -90,7 +95,7 @@ namespace Dustline.Quests
 
         public RaidReport Copy()
         {
-            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn, EndX = EndX, EndZ = EndZ, Left415 = Left415 };
+            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn, EndX = EndX, EndZ = EndZ, Left415 = Left415, LeftGondola = LeftGondola };
             copy.Kills.AddRange(Kills);
             copy.Opened.AddRange(Opened);
             copy.Visited.AddRange(Visited);

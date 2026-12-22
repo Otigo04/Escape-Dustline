@@ -382,6 +382,46 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Forest_RidingTheSled_AndLeavingWithTheGondola()
+        {
+            QuestObjective shoot = O("KILL");
+            shoot.cond.Add("on_sled");
+            QuestObjective ride = O("VISIT");
+            ride.place = "yard";
+            ride.cond.Add("on_sled");
+            QuestObjective leave = O("EXTRACT", 2);
+            leave.cond.Add("last_gondola");
+            QuestDef q = Quest("Q1", shoot, ride, leave);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport onFoot = Raid(true);
+            onFoot.Kills.Add(Kill());
+            onFoot.Visited.Add(new SpotRecord { Place = "yard" });
+            // the way out of another map is not this one
+            onFoot.Left415 = true;
+            book.ApplyRaid(onFoot);
+            for (int i = 0; i < 3; i++)
+                Assert.AreEqual(0, book.Progress(q, i), "objective " + i);
+
+            RaidReport aboard = Raid(true);
+            KillRecord k = Kill();
+            k.OnSled = true;
+            aboard.Kills.Add(k);
+            aboard.Visited.Add(new SpotRecord { Place = "yard", OnSled = true });
+            aboard.LeftGondola = true;
+            Assert.AreEqual(1, book.Preview(q, aboard.Copy())[2], "the copy for the HUD keeps the gondola");
+            book.ApplyRaid(aboard);
+            for (int i = 0; i < 3; i++)
+                Assert.AreEqual(1, book.Progress(q, i), "objective " + i);
+
+            RaidReport died = Raid(false);
+            died.LeftGondola = true;
+            book.ApplyRaid(died);
+            Assert.AreEqual(1, book.Progress(q, 2), "the dead do not ride");
+        }
+
+        [Test]
         public void Extract_AtACertainExit()
         {
             QuestObjective home = O("EXTRACT");
@@ -424,6 +464,8 @@ namespace Dustline.Tests
             Assert.IsFalse(QuestKinds.Heeds("EXTRACT", "storm"));
             Assert.IsFalse(QuestKinds.Heeds("EXTRACT", "on_train"));
             Assert.IsFalse(QuestKinds.Heeds("KILL", "the_415"), "the 4:15 is a way out, nothing else");
+            Assert.IsFalse(QuestKinds.Heeds("SEARCH", "on_sled"), "nobody opens a crate at that speed");
+            Assert.IsFalse(QuestKinds.Heeds("KILL", "last_gondola"));
         }
 
         [Test]
@@ -443,6 +485,12 @@ namespace Dustline.Tests
             Assert.AreEqual("Extract 3 times in the Rail Depot on the 4:15", QuestText.Objective(last, null, null));
             var boss = new QuestObjective { kind = "BOSS", target = "the_switchman", cond = new List<string> { "dist:12" } };
             Assert.AreEqual("Defeat The Switchman from 12+ m", QuestText.Objective(boss, null, null));
+            var sled = new QuestObjective { kind = "KILL", count = 5, cond = new List<string> { "on_sled" }, maps = new List<string> { "forest" } };
+            Assert.AreEqual("Defeat 5 enemies in Blackpine Forest while riding the sled", QuestText.Objective(sled, null, null));
+            var cabin = new QuestObjective { kind = "EXTRACT", cond = new List<string> { "last_gondola" }, maps = new List<string> { "forest" } };
+            Assert.AreEqual("Extract in Blackpine Forest with the gondola", QuestText.Objective(cabin, null, null));
+            var poacher = new QuestObjective { kind = "BOSS", target = "the_poacher", cond = new List<string> { "night" } };
+            Assert.AreEqual("Defeat The Poacher at night", QuestText.Objective(poacher, null, null));
             var raids = new QuestObjective { kind = "RAIDS", count = 4, min_kills = 8, target = "raider" };
             Assert.AreEqual("Extract 4 raids with 8+ raiders down each", QuestText.Objective(raids, null, null));
         }
@@ -808,11 +856,11 @@ namespace Dustline.Tests
         {
             QuestPack pack = Bundled(out _);
             int Count(string prefix) => pack.quests.Count(q => q.id.StartsWith(prefix, StringComparison.Ordinal));
-            Assert.AreEqual(18 + 10 + 3 + 4, Count("Q-QM-"));
-            Assert.AreEqual(20 + 12 + 3 + 3, Count("Q-WD-"));
-            Assert.AreEqual(17 + 13 + 4 + 4, Count("Q-AD-"));
-            Assert.AreEqual(18 + 11 + 4 + 4, Count("Q-SD-"));
-            Assert.AreEqual(14 + 6 + 6 + 5, Count("Q-MAIN-"));
+            Assert.AreEqual(18 + 10 + 3 + 4 + 3, Count("Q-QM-"));
+            Assert.AreEqual(20 + 12 + 3 + 3 + 3, Count("Q-WD-"));
+            Assert.AreEqual(17 + 13 + 4 + 4 + 4, Count("Q-AD-"));
+            Assert.AreEqual(18 + 11 + 4 + 4 + 4, Count("Q-SD-"));
+            Assert.AreEqual(14 + 6 + 6 + 5 + 6, Count("Q-MAIN-"));
             Assert.AreEqual(3, Count("Q-SEC-"));
 
             // the first quests of the Industrial Zone (masterplan 14.2, plus Q-SD-04-03 that follows Q-SD-04-02, and the boss jobs);
@@ -848,7 +896,7 @@ namespace Dustline.Tests
             }
             foreach (EconomyContent.Item item in EconomyContent.QuestItems)
                 Assert.IsTrue(used.Contains(item.Id), $"quest item {item.Id} is used by no quest");
-            Assert.AreEqual(18 + 3 + 3, EconomyContent.QuestItems.Length);
+            Assert.AreEqual(18 + 3 + 3 + 3, EconomyContent.QuestItems.Length);
         }
 
         [Test]
@@ -921,7 +969,8 @@ namespace Dustline.Tests
             {
                 float half = p.map == "valeria" ? 56f : p.map == "suburbs" ? 80f
                     : p.map == "fields" ? Dustline.Raid.HarvestLayout.Half
-                    : p.map == "depot" ? Dustline.Raid.DepotPlan.Half : Dustline.Raid.IndustrialLayout.Half;
+                    : p.map == "depot" ? Dustline.Raid.DepotPlan.Half
+                    : p.map == "forest" ? Dustline.Raid.ForestPlan.Half : Dustline.Raid.IndustrialLayout.Half;
                 Assert.LessOrEqual(Mathf.Abs(p.x), half, p.id);
                 Assert.LessOrEqual(Mathf.Abs(p.z), half, p.id);
             }
@@ -937,6 +986,7 @@ namespace Dustline.Tests
                                 ? Dustline.Raid.SuburbsLayout.Containers.Select(c => new Vector2(c.X, c.Z))
                                 : place.map == "fields" ? QuestContentTests.FieldsContainers().Select(c => c.at)
                                 : place.map == "depot" ? QuestContentTests.DepotContainers().Select(c => c.at)
+                                : place.map == "forest" ? QuestContentTests.ForestContainers().Select(c => c.at)
                                 : Dustline.Raid.IndustrialLayout.Containers.Where(c => c.Floor == place.floor && string.IsNullOrEmpty(c.Variant)).Select(c => c.At);
                         Assert.IsTrue(spots.Any(s => Vector2.Distance(s, new Vector2(place.x, place.z)) < 9f),
                             $"{q.id}: no container near {id}");

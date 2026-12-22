@@ -40,6 +40,8 @@ namespace Dustline.Tests
 
         internal static List<(string kind, Vector2 at)> DepotContainers() => ContainersOf("DepotLayout");
 
+        internal static List<(string kind, Vector2 at)> ForestContainers() => ContainersOf("ForestLayout");
+
         // Kind and place of the containers of a map that are there in every raid. Read by name, so the quests do not care
         // how the layout writes them down (Model or Kind, X and Z or At).
         static List<(string kind, Vector2 at)> ContainersOf(string layout)
@@ -110,6 +112,7 @@ namespace Dustline.Tests
             Drops("suburbs", SuburbsLayout.Containers.Where(c => c.Variant == null).Select(c => c.Model));
             Drops("fields", FieldsContainers().Select(c => c.kind));
             Drops("depot", DepotContainers().Select(c => c.kind));
+            Drops("forest", ForestContainers().Select(c => c.kind));
             Drops("industrial", IndustrialLayout.Containers.Where(c => string.IsNullOrEmpty(c.Variant)).Select(c => c.Kind));
 
             var config = Resources.Load<HubConfig>("HubConfig");
@@ -200,6 +203,7 @@ namespace Dustline.Tests
                 { "suburbs", SuburbsLayout.Containers.Select(c => c.Model).ToList() },
                 { "fields", FieldsContainers().Select(c => c.kind).ToList() },
                 { "depot", DepotContainers().Select(c => c.kind).ToList() },
+                { "forest", ForestContainers().Select(c => c.kind).ToList() },
                 { "industrial", IndustrialLayout.Containers.Select(c => c.Kind).ToList() }
             };
             foreach (QuestDef q in pack.quests)
@@ -231,7 +235,7 @@ namespace Dustline.Tests
         }
 
         // What a good raid brings home (economy spec 13).
-        static int Income(string map) => map == "industrial" ? 1500 : map == "suburbs" || map == "fields" || map == "depot" ? 650 : 250;
+        static int Income(string map) => map == "industrial" ? 1500 : map == "forest" ? 1000 : map == "suburbs" || map == "fields" || map == "depot" ? 650 : 250;
 
         [Test]
         public void NoReward_IsWorthMoreThanTheWork()
@@ -250,7 +254,7 @@ namespace Dustline.Tests
 
                 var maps = all.SelectMany(o => o.maps.Count > 0 || string.IsNullOrEmpty(o.place) ? o.maps : new List<string> { pack.Place(o.place).map }).ToList();
                 if (maps.Count == 0)
-                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial", "depot" };
+                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial", "depot", "forest" };
                 int income = maps.Where(m => Map(m).UnlockLevel <= OfferedAt(q)).Max(Income);
                 int paid = q.reward.coins + (q.choices.Count > 0 ? q.choices.Max(c => c.reward.coins) : 0) + q.reward.items.Sum(i => Sell(i.item) * i.count);
                 float worth = goods * 1.5f + (raids > 0f ? Mathf.Max(1f, raids) * income : 0f);
@@ -307,11 +311,54 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Forest_GivesEveryTraderWork_AndUsesItsWaysToTravel()
+        {
+            List<QuestDef> forest = pack.quests.Where(q => q.maps.Contains("forest")).ToList();
+            Assert.AreEqual(20, forest.Count);
+            foreach (string giver in QuestKinds.Givers)
+                Assert.IsTrue(forest.Exists(q => q.giver == giver && OfferedAt(q) == 18), $"{giver} has nothing there when the map opens");
+            foreach (QuestDef q in forest)
+            {
+                CollectionAssert.AreEqual(new[] { "forest" }, q.maps, q.id);
+                Assert.AreEqual(0, q.reward.crystals, q.id);
+                Assert.LessOrEqual(OfferedAt(q), 28, q.id);
+                foreach (QuestObjective o in All(q).Where(o => o.kind == QuestKinds.Kill || o.kind == QuestKinds.Raids || o.kind == QuestKinds.Streak ||
+                                                               o.kind == QuestKinds.Search || o.kind == QuestKinds.Extract))
+                    CollectionAssert.AreEqual(new[] { "forest" }, o.maps, q.id);
+            }
+
+            // the sled and the gondola are only there
+            int Asking(string cond) => pack.quests.Count(q => All(q).Any(o => o.cond.Contains(cond)));
+            Assert.GreaterOrEqual(Asking(QuestKinds.OnSled), 1);
+            Assert.GreaterOrEqual(Asking(QuestKinds.LastGondola), 2);
+            foreach (QuestDef q in pack.quests)
+                foreach (QuestObjective o in All(q).Where(o => o.cond.Contains(QuestKinds.OnSled) || o.cond.Contains(QuestKinds.LastGondola)))
+                    Assert.Contains("forest", q.maps, q.id);
+        }
+
+        [Test]
+        public void ForestPlaces_FitTheSharedPlan()
+        {
+            QuestPlace lodge = pack.Place("f_lodge");
+            Assert.LessOrEqual(Vector2.Distance(new Vector2(lodge.x, lodge.z), new Vector2(ForestPlan.BossHome.x, ForestPlan.BossHome.z)) + lodge.r, ForestPlan.ArenaRadius);
+            Assert.IsTrue(pack.Place("f_market_tree").Contains(ForestPlan.MarketTree.x, ForestPlan.MarketTree.z));
+            Assert.IsTrue(pack.Place("f_gondola").Contains(ForestPlan.GondolaStop.x, ForestPlan.GondolaStop.z), "the cabin stops inside the place");
+            Assert.IsTrue(pack.Place("f_sled_start").Contains(ForestPlan.SledRun[0].x, ForestPlan.SledRun[0].y));
+            // the whole lake with its shore: who fishes at the boathouse counts too
+            QuestPlace lake = pack.Place("f_lake");
+            foreach (int side in new[] { -1, 1 })
+            {
+                Assert.IsTrue(lake.Contains(ForestPlan.LakeCenter.x + side * ForestPlan.LakeRadius.x, ForestPlan.LakeCenter.y));
+                Assert.IsTrue(lake.Contains(ForestPlan.LakeCenter.x, ForestPlan.LakeCenter.y + side * ForestPlan.LakeRadius.y));
+            }
+        }
+
+        [Test]
         public void PlacesWithAContainerToSearch_HaveOne()
         {
-            foreach (string map in new[] { "fields", "depot" })
+            foreach (string map in new[] { "fields", "depot", "forest" })
             {
-                List<(string kind, Vector2 at)> containers = map == "fields" ? FieldsContainers() : DepotContainers();
+                List<(string kind, Vector2 at)> containers = map == "fields" ? FieldsContainers() : map == "depot" ? DepotContainers() : ForestContainers();
                 foreach (QuestDef q in pack.quests.Where(q => q.maps.Contains(map)))
                     foreach (QuestObjective o in All(q).Where(o => o.kind == QuestKinds.Search && !string.IsNullOrEmpty(o.place)))
                         Assert.IsTrue(containers.Exists(c => pack.Place(o.place).Contains(c.at.x, c.at.y)), $"{q.id}: no container in {o.place}");

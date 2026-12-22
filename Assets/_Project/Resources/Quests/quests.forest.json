@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "id": "quests.forest",
+  "quests": [
+    {
+      "id": "Q-MAIN-9-01", "giver": "mara", "act": 9, "level": 18, "name": "Nobody Came Out", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-MAIN-1-02" ],
+      "offer": "The night Tungelheim was cleared, not everybody got a seat. I told the others: go to Blackpine. The ranger there, Elias Kray, finds everyone. So they walked into the snow, and nobody came out. ... I sent them, runner. Start at his house. The old way still shows. Follow it to the end.",
+      "turnin": "It ends at the big tree, in the middle of the market? All of them, side by side, and then clean snow? (she turns her cup round and round) People do not stop like that. Not unless they are standing in a queue.",
+      "objectives": [
+        { "kind": "VISIT", "place": "f_ranger_house", "hold": 10 },
+        { "kind": "VISIT", "place": "f_market_tree", "hold": 10 }
+      ],
+      "reward": { "coins": 500, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-MAIN-9-02", "giver": "mara", "act": 9, "level": 19, "name": "The Search Book", "type": "FETCH", "maps": [ "forest" ], "after": [ "Q-MAIN-9-01" ],
+      "offer": "Every winter somebody got lost up there, and every winter Elias brought them home. He could read a footprint like you read a letter. Who, how tired, how long ago. He kept a book about it. It must be in his house, by the stove. Bring it to me.",
+      "turnin": "'Found. Cold, but talking.' 'Found, in a tree, embarrassed.' Thirty years of that. And the last page: 'Sixty-four tracks in. None out. I am going to look.' ... And below it one line for every night since. He is still looking, runner.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_search_book", "maps": [ "forest" ], "places": [ "f_ranger_house" ] }
+      ],
+      "reward": { "coins": 550, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-9-03", "giver": "mara", "act": 9, "level": 20, "name": "Good Ice, Bad Ice", "type": "FETCH", "maps": [ "forest" ], "after": [ "Q-MAIN-9-02" ],
+      "offer": "There is a red plane in the lake. I remember it. It came over the camp that night, very low, with a light on. A pilot writes everything down, they have to. So go across the ice and get me the log. Do not run out there. And if it cracks, do not stop to listen.",
+      "turnin": "'Landed on the lake to fetch people. Ice: good. Ice: not good.' Ha. '... The ranger pulled me out. He walked in last, behind everybody, so that nobody stays behind. He says sixty-four tracks. We count sixty-three heads. He went back out to look for one more.'",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_pilot_log", "maps": [ "forest" ], "places": [ "f_plane" ] }
+      ],
+      "reward": { "coins": 750, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-9-04", "giver": "mara", "act": 9, "level": 21, "name": "The Poacher", "type": "BOSS", "maps": [ "forest" ], "after": [ "Q-MAIN-9-03" ],
+      "offer": "The raiders call him the Poacher. He looked at tracks for so long that he does not look up any more. A boot, a paw, it is all the same to him now. Something is walking there, and he goes after it. He lives at the lodge. When the lamps go out, watch the snow. It is the only thing up there that does not lie.",
+      "turnin": "Did he say anything? ... He looked at your boots. (nods slowly) Yes. That was always the first thing he did. Then he looked up, and then he smiled. ... There is a new track around the lodge this morning, they say. Snowshoes.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_poacher" }
+      ],
+      "reward": { "coins": 1200, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-MAIN-9-05", "giver": "mara", "act": 9, "level": 23, "name": "What Leaves No Tracks", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-MAIN-9-04" ],
+      "offer": "I lay awake and thought: what goes out of a forest and leaves no track? A bird. Smoke. ... And a gondola. Greta Holm ran that station, and Greta never let a cabin go up empty. Look into her ticket box. And then ride out the way they did.",
+      "turnin": "Sixty-three stubs. They got out! All of them! (she has to sit down) And one ticket nobody used. On the back: 'Elias, we could not wait. Yours is paid. Greta.' ... Sixty-four tracks, runner. He walked in last. He counted his own.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_gondola_ticket", "maps": [ "forest" ], "places": [ "f_gondola" ] },
+        { "kind": "EXTRACT", "maps": [ "forest" ], "cond": [ "last_gondola" ] }
+      ],
+      "reward": { "coins": 900, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-9-06", "giver": "mara", "act": 9, "level": 28, "name": "Number Sixty-Four", "type": "MULTI", "final": true, "maps": [ "forest" ], "after": [ "Q-MAIN-9-05" ],
+      "offer": "Every night he goes out, and every morning there is one more fresh track to follow. His. He will never find that man. Somebody has to tell him that they are all safe. Clear the hunters out, so that it is quiet. Face him at night. Leave the ticket at his door. And then take the cabin, and keep a seat free.",
+      "turnin": "There was one track this morning. Snowshoes, from the lodge to the station. He stood at the cabin for a long time, and then he went back in. ... No, do not be sad. He looked behind you, runner. He checked if somebody is still out there. He goes last. He always goes last.",
+      "issue": [ { "item": "q_gondola_ticket", "count": 1 } ],
+      "objectives": [
+        { "kind": "KILL", "count": 10, "target": "elite", "maps": [ "forest" ] },
+        { "kind": "BOSS", "target": "the_poacher", "cond": [ "night" ] },
+        { "kind": "PLACE", "item": "q_gondola_ticket", "place": "f_lodge", "hold": 5 },
+        { "kind": "EXTRACT", "maps": [ "forest" ], "cond": [ "last_gondola" ] }
+      ],
+      "reward": { "coins": 4000, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "longshot", "count": 1 } ], "title": "Last One Out" }
+    },
+
+    {
+      "id": "Q-QM-09-01", "giver": "quartermaster", "chapter": 9, "rank": 3, "level": 18, "name": "Ten Toes", "type": "MULTI", "maps": [ "forest" ],
+      "offer": "Cold is a polite killer. First it hurts, then it stops hurting, and then people sit down. Nobody sits down on my list. There is a fire in the hunters' camp. Stand next to it until you feel your toes. And eat something hot out there. That is not a suggestion.",
+      "turnin": "Shoes off. (counts) Nine, ten. Good. ... The camp has beds for twelve, and you saw how many hunters? Five. And the other beds were made. Hm. People who only go out for a moment do not make their beds.",
+      "objectives": [
+        { "kind": "VISIT", "place": "f_camp", "hold": 20 },
+        { "kind": "USE", "item": "mre", "count": 2 }
+      ],
+      "reward": { "coins": 480, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-09-02", "giver": "quartermaster", "chapter": 9, "rank": 4, "level": 20, "name": "Clear Eyes", "type": "VISIT", "maps": [ "forest" ], "after": [ "Q-QM-09-01" ],
+      "offer": "I sewed up a bite yesterday. Eleven stitches. Before the next one I have to know if those wolves are sick. Go to their den and stay for twenty seconds. Look at the eyes. Clear means hungry, cloudy means rabies. And do not feed them your hand.",
+      "turnin": "Clear. Good. ... And what is this? A collar, from between the bones. 'Blackpine Rescue, dog number three.' (puts the needle down) So one grandmother in that pack was taught to find people in the snow. And nobody ever taught the young ones what comes after that.",
+      "objectives": [
+        { "kind": "VISIT", "place": "f_wolf_den", "hold": 20 }
+      ],
+      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "antibiotics", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-09-03", "giver": "quartermaster", "chapter": 9, "rank": 4, "level": 24, "name": "Found", "type": "EXTRACT", "maps": [ "forest" ], "after": [ "Q-QM-09-02", "Q-MAIN-9-05" ],
+      "offer": "We had an agreement, Kray and I. One flare over the north corner means: found, alive, get a bed ready. I used to stand at the window for that. The sky has been dark for years. So go up there and light it. Twice. And then be alive, please, or I made the bed for nothing.",
+      "turnin": "I saw it. Both times. (she has written down the hour) I had the kettle on before I knew what I was doing. ... The raiders say that the Poacher stood still when it went up. Both times. With his hat in his hand.",
+      "objectives": [
+        { "kind": "EXTRACT", "count": 2, "maps": [ "forest" ], "place": "f_exit_flare" }
+      ],
+      "reward": { "coins": 1400, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+    },
+
+    {
+      "id": "Q-WD-10-01", "giver": "weapon_dealer", "chapter": 10, "rank": 3, "level": 18, "name": "Free Delivery", "type": "KILL", "maps": [ "forest" ],
+      "offer": "How do you get a barrel of beer from the lodge to the winter market, youngster? You sit on it and you pray. Two minutes, no tolls, and one goat. The run is still there, and so is the sled. Five of them on the way down. Shoot them or run them over, I am not picky.",
+      "turnin": "Five! And you kept your hat on? I never did. ... You know what I like about that run? You look back, and there is nothing. Not one footprint. As if you had never been there. The tax man hated it.",
+      "objectives": [
+        { "kind": "KILL", "count": 5, "maps": [ "forest" ], "cond": [ "on_sled" ] }
+      ],
+      "reward": { "coins": 550, "xp_tier": "L", "items": [ { "item": "shock_grenade", "count": 3 } ] }
+    },
+    {
+      "id": "Q-WD-10-02", "giver": "weapon_dealer", "chapter": 10, "rank": 4, "level": 20, "name": "On the Rocks", "type": "KILL", "maps": [ "forest" ], "after": [ "Q-WD-10-01" ],
+      "offer": "A lake is a glass, my friend, and the ice is the lid. The fishermen by the boathouse trust it, and that lot shoots at everything. Six of them. You can shoot the man. Or you can shoot next to the man, wait a second, and save a bullet. Only remember which side of the lid you are on yourself.",
+      "turnin": "Six, served cold. (pushes a glass over the counter, no ice in it) And you are dry up to the knee. I am impressed. ... Do not look at me like that. I took the ice out of respect.",
+      "objectives": [
+        { "kind": "KILL", "count": 6, "maps": [ "forest" ], "place": "f_lake" }
+      ],
+      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 80 } ] }
+    },
+    {
+      "id": "Q-WD-10-03", "giver": "weapon_dealer", "chapter": 10, "rank": 4, "level": 24, "name": "Fair Chase", "type": "BOSS", "maps": [ "forest" ], "after": [ "Q-WD-10-02", "Q-WD-08-03", "Q-MAIN-9-04" ],
+      "offer": "Kray came to my counter every autumn. He bought twenty rounds, and in spring he brought seventeen back. That was a hunter. So no lightning guns and no lead rain, not for him. Take a hunting rifle, let him see you, and end it with that. He would have done the same for you.",
+      "turnin": "With the hunting rifle. Good. ... (counts something in a drawer) Seventeen. I never sold them again, I do not know why. Here, his old rucksack. He left it for repair, that last autumn. It is paid. Carry something home in it.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_poacher", "cond": [ "weapon:hunting_rifle" ] }
+      ],
+      "reward": { "coins": 850, "xp_tier": "Boss", "items": [ { "item": "military_ruck", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-AD-10-01", "giver": "armor_dealer", "chapter": 10, "rank": 3, "level": 18, "name": "Reading Lesson", "type": "MULTI", "one_raid": true, "maps": [ "forest" ],
+      "offer": "Snow is a report, soldier, and nobody can falsify it. A patrol left the hunters' camp. Follow it to the end: the camp, the circle of stones, the top of the sled run. All in one go. Count the men at every stop. And walk on the hard paths, or somebody reads you.",
+      "turnin": "Four at the fire. Three at the stones. Two at the run. No blood and no body. (closes the file) You read it correctly. I read the same report in the last winter, and I sent out more men. Do not do that. Take a coat.",
+      "objectives": [
+        { "kind": "VISIT", "place": "f_camp", "hold": 3 },
+        { "kind": "VISIT", "place": "f_stone_circle", "hold": 3 },
+        { "kind": "VISIT", "place": "f_sled_start", "hold": 3 }
+      ],
+      "reward": { "coins": 600, "xp_tier": "L", "items": [ { "item": "scav_coat", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-10-02", "giver": "armor_dealer", "chapter": 10, "rank": 3, "level": 20, "name": "Three Winters", "type": "STREAK", "maps": [ "forest" ], "after": [ "Q-AD-10-01" ],
+      "offer": "Nobody dies of the first mistake in the cold. The first one makes you wet. The second one makes you slow. You know the third. So: in and out, three times in a row, and five of them down each time. If you do not come home, we start again at one. If you do not come home, we also have other problems.",
+      "turnin": "Three times. Dry socks, straight back, all fingers. I had a mountain section once, soldier. They wore a small silver pine on the collar. I have no pines left. But I have the helmet that went with them.",
+      "objectives": [
+        { "kind": "STREAK", "count": 3, "min_kills": 5, "maps": [ "forest" ] }
+      ],
+      "reward": { "coins": 1300, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-10-03", "giver": "armor_dealer", "chapter": 10, "rank": 4, "level": 22, "name": "Good Timber", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-AD-10-02" ],
+      "offer": "Every barricade in Tungelheim was Blackpine timber. I signed the orders myself. Now the saw runs for the raiders, and they build walls against us with my measurements. Take the yard, ten of them. Then hold the hall until the blade stops ringing in your ears.",
+      "turnin": "Which logs were on the truck? Long ones, sharpened at the top? ... Then they are afraid of something in there. You do not build a fence like that against runners. (thinks) You build it against a man who does not need a door.",
+      "objectives": [
+        { "kind": "KILL", "count": 10, "target": "raider", "maps": [ "forest" ], "place": "f_sawmill_yard" },
+        { "kind": "VISIT", "place": "f_sawmill", "hold": 25 }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "composite_plate", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-10-04", "giver": "armor_dealer", "chapter": 10, "rank": 4, "level": 25, "name": "An Uninvited Guest", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-AD-10-03", "Q-MAIN-9-05" ],
+      "offer": "Anybody can shoot at a man, soldier. Stand in his clearing instead. Twenty-five seconds, in front of his door. You do not have to win, you have to still be there. And take six of the good hunters off his land. They call themselves his guests. He never invited one.",
+      "turnin": "Twenty-five seconds. And he stopped once, and looked at your tracks? ... I was up there that winter, with a list of my own. Two of my men were on it. He stood just like that. He said: 'They walk evenly. They are not afraid.' I did not understand that this was good news.",
+      "objectives": [
+        { "kind": "VISIT", "place": "f_lodge", "hold": 25 },
+        { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "forest" ] }
+      ],
+      "reward": { "coins": 1200, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+    },
+
+    {
+      "id": "Q-SD-09-01", "giver": "scrap_dealer", "chapter": 9, "rank": 4, "level": 18, "name": "Nobody at the Till", "type": "SEARCH", "maps": [ "forest" ],
+      "offer": "I had a stall at the winter market for eleven years, child. Buttons, spoons, a little brandy under the table. They left it all standing, I hear. Open five boxes for me. If one of them has a false bottom, it is mine. If it has two, it is also mine.",
+      "turnin": "Mugs? Full ones, frozen, all in a row? How many? ... Do not laugh, child, I ask because I counted mugs for a living. Sixty-three, and one more, upside down. That is how you save a mug for somebody who comes later.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 5, "maps": [ "forest" ], "place": "f_market" }
+      ],
+      "reward": { "coins": 600, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-SD-09-02", "giver": "scrap_dealer", "chapter": 9, "rank": 4, "level": 19, "name": "Let There Be Light", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-SD-09-01" ],
+      "offer": "Nobody took the lights off that tree, child. They only took the power. Bring a car battery and put it down under the branches. The rest is my husband's wiring, and that man wired for eternity. Then stand by the carousel for a while. And look around. You will not be the only one who likes lights.",
+      "turnin": "It played? The slow one, with the wrong note in the middle? ... We danced to that wrong note, child. Every year. (wipes the counter, where nothing is) Here. It is the same song. Only smaller.",
+      "objectives": [
+        { "kind": "PLACE", "item": "car_battery", "place": "f_market_tree", "hold": 5 },
+        { "kind": "VISIT", "place": "f_carousel", "hold": 20 }
+      ],
+      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "music_box", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-09-03", "giver": "scrap_dealer", "chapter": 9, "rank": 4, "level": 21, "name": "The Honest Road", "type": "MULTI", "one_raid": true, "maps": [ "forest" ], "after": [ "Q-SD-09-02" ],
+      "offer": "Do you know why smugglers love a frozen lake? No tracks, child. The snow tells everything, and the ice keeps its mouth shut. Start at the boathouse, like we did, and open two boxes out there. Look at the colour of the ice before you look at the boxes. And never stand still to think.",
+      "turnin": "Dry feet! My first time I came home without the left boot. ... The fishing holes are open, you say? Fresh? In that cold they close in one night. So somebody still sits out there and waits for a bite. I hope he has a good book.",
+      "objectives": [
+        { "kind": "VISIT", "place": "f_boathouse", "hold": 5 },
+        { "kind": "SEARCH", "count": 2, "maps": [ "forest" ], "place": "f_lake" }
+      ],
+      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-09-04", "giver": "scrap_dealer", "chapter": 9, "rank": 4, "level": 26, "name": "Three Rolls of Silver", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-SD-09-03", "Q-MAIN-9-05" ],
+      "offer": "Old custom, child. Whoever gets through the forest alive leaves a coin at the stones. That winter sixty-three got through, and nobody had time to pay. A debt is a debt. Three rolls of silver, twenty-one in each. Then stay there for half a minute, at night. It is rude to pay and run.",
+      "turnin": "And in the morning there was one coin in your glove. Cold as a key. (she does not touch it) No, child, the forest did not miscount. It gave back what was too much. That is his. He is not through yet. ... Put it away. We keep it for him.",
+      "objectives": [
+        { "kind": "PLACE", "item": "silver_coins", "count": 3, "place": "f_stone_circle", "hold": 5 },
+        { "kind": "VISIT", "place": "f_stone_circle", "hold": 30, "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 650, "xp_tier": "XL", "items": [ { "item": "ruby_brooch", "count": 1 } ] }
+    }
+  ]
+}

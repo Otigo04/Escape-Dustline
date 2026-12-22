@@ -112,6 +112,9 @@ namespace Dustline.Enemies
         float zigzagPhase;
         EnemyTiers.Stats tierStats = EnemyTiers.For(EnemyTier.Standard);
 
+        // the footprints it follows after it lost the player (Blackpine Forest), null on all other maps
+        Dustline.Raid.TrailFollower trail;
+
         // walks around walls when the scene has a NavMesh, points straight at the player otherwise
         readonly EnemyNavigator navigator = new EnemyNavigator();
         float nextLineCheck;
@@ -607,6 +610,7 @@ namespace Dustline.Enemies
 
             mind.Tick(sense);
             engaged = mind.State == MindState.Engaged;
+            Dustline.Raid.SnowTracks.Hunt(ref trail, this);
             if (engaged && targetIsPlayer)
             {
                 PlayerEngagedAt = Time.time;
@@ -1166,7 +1170,7 @@ namespace Dustline.Enemies
         {
             if (knock == null || !knock.IsStaggered)
                 horizontal += MakeRoom();
-            horizontal *= Dustline.Raid.PivotSprinkler.SpeedAt(transform.position);
+            horizontal *= Dustline.Raid.PivotSprinkler.SpeedAt(transform.position) * Dustline.Raid.ForestBodies.SpeedOf(transform);
             verticalVelocity = controller.isGrounded ? Storeys.GroundPull(horizontal) : verticalVelocity + Physics.gravity.y * Time.deltaTime;
             controller.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
         }
@@ -1237,6 +1241,8 @@ namespace Dustline.Enemies
             }
 
             Health rival = NearestRival(range * RivalSight);
+            if (rival == null)
+                rival = Dustline.Raid.WolfPack.Threat(transform.position, range * RivalSight);
             if (rival != null)
             {
                 targetIsPlayer = false;

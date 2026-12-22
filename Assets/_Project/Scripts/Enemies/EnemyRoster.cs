@@ -38,6 +38,8 @@ namespace Dustline.Enemies
         public const string Reaper = "Enemy_Reaper";
         // Tungelheim Depot (Enemies/Depot, built by Dustline > Build Depot Enemies)
         public const string Switchman = "Enemy_Switchman";
+        // Blackpine Forest (Enemies/Forest, built by Dustline > Build Forest Enemies)
+        public const string Poacher = "Enemy_Poacher";
 
         // the map (RaidMaps id) that uses them
         public const string IndustrialMap = "industrial";

@@ -322,8 +322,8 @@ namespace Dustline.Enemies
             if (step == lastStep)
                 return;
             lastStep = step;
-            // the Reaper and the Switchman walk without a sound, only their run raises dust
-            if ((boss.Kind == BossKind.Reaper || boss.Kind == BossKind.Switchman) && !run)
+            // the Reaper, the Switchman and the Poacher walk without a sound, only a run raises dust
+            if ((boss.Kind == BossKind.Reaper || boss.Kind == BossKind.Switchman || boss.Kind == BossKind.Poacher) && !run)
                 return;
             if (now < nextDust || visual.Speed < 0.5f || (!run && (carried > 0.5f || walking < 0.6f)) || !Near(DustWithin))
                 return;
@@ -379,6 +379,11 @@ namespace Dustline.Enemies
                     for (int i = 0; i < 6; i++)
                         CombatFx.Arc(rail + transform.forward * 0.8f, rail + Quaternion.Euler(0f, i * 60f, 0f) * transform.forward * 1.8f, AbilityFx.Heat);
                     CombatFx.Shake(0.2f, 0.1f);
+                    break;
+                case BossKind.Poacher:
+                    // the butt of the rifle goes into the ground
+                    if (Due(age, 0, 0.36f))
+                        CombatFx.Shake(0.15f, 0.05f);
                     break;
                 case BossKind.Compactor:
                     // three times the door into the ground

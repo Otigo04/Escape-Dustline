@@ -27,6 +27,8 @@ namespace Dustline.Enemies
                 AssignHarvest(scene);
             if (scene.name == Core.SceneNames.RaidDepot)
                 AssignDepot(scene);
+            if (scene.name == Core.SceneNames.RaidForest)
+                AssignForest(scene);
             if (scene.name != SuburbsScene)
                 return;
 
@@ -79,6 +81,19 @@ namespace Dustline.Enemies
                 }
         }
 
+        // Blackpine Forest: by the zone of each squad (ForestLayout).
+        static void AssignForest(Scene scene)
+        {
+            var random = new System.Random(System.Environment.TickCount);
+            foreach (GameObject root in scene.GetRootGameObjects())
+                foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
+                {
+                    ForestLayout.Squad squad = ForestLayout.FindSquad(brain.name);
+                    if (squad != null)
+                        AssignSquad(brain, ForestLayout.Difficulty(squad.Zone), squad.Boss, random);
+                }
+        }
+
         // How hard a squad's spot is (0 to 1): by its zone on the raid maps, 0.3 anywhere else.
         public static float DifficultyOf(SquadBrain brain, out bool bossSquad)
         {
@@ -118,6 +133,15 @@ namespace Dustline.Enemies
                 {
                     bossSquad = squad.Boss;
                     return DepotLayout.Difficulty(squad.Zone);
+                }
+            }
+            else if (scene == Core.SceneNames.RaidForest)
+            {
+                ForestLayout.Squad squad = ForestLayout.FindSquad(brain.name);
+                if (squad != null)
+                {
+                    bossSquad = squad.Boss;
+                    return ForestLayout.Difficulty(squad.Zone);
                 }
             }
             else if (RaidMaps.ForScene(scene)?.Id == "valeria")
