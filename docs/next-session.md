@@ -21,7 +21,8 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 - **Neuer Fenster-Look „Werkstatt“** statt Dunkelblau: `tools/make_ui_skin.py` malt Blech, Kupferwinkel, Karten, Reiter, runde Knöpfe und färbt die gemalten Knöpfe um. Vorlagen in `tools/ui_source/`. Alle Navy-Töne in USS und UI-Code sind warm.
 - **Reiter mit rotem Punkt:** ein `Button` mit Kindern misst seinen eigenen Text nicht mehr und schrumpft. Punkte nur über `UiKit.AddDot`. Alle 32 Fensterseiten offscreen gerendert und auf zu kleine Knöpfe und abgeschnittenen Text geprüft.
 - **Meisterschaft jetzt für Monate:** 100/400/1200/3000/7500 Kills, Coins 250/750/2000/5000/15000.
-- **Offen:** nicht im Play-Mode und nicht auf dem Handy angesehen.
+- **12 neue Waffen** (`Editor/WeaponPack2Builder.cs`, Menü „Dustline/Build Weapon Pack 2“, nach allen anderen Item-Buildern laufen lassen; Modelle `tools/blender/make_weapons2.py`): Service Pistol (Glock-Art), Burst Carbine (3er-Salve, `BurstFire`), Pipe SMG, Scrap Crossbow (fast lautlos), Lever Rifle, Machine Pistol, Pump Shotgun, Drumbeat SMG, Breacher, Battle Rifle, Harvester LMG, Longshot .50. Armbrust hat noch einen Ersatz-Sound.
+- **Offen:** nicht im Play-Mode und nicht auf dem Handy angesehen, vor allem das Salvengefühl auf Touch.
 
 ## Stand 22.12. mittags, PC: Waffen-Meisterschaft (Paket 2, erster Teil)
 

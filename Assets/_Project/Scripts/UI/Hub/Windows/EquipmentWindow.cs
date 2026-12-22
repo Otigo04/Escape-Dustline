@@ -86,7 +86,7 @@ namespace Dustline.UI
                 return;
             }
 
-            float rate = w.FireInterval > 0f ? 1f / w.FireInterval : 0f;
+            float rate = w.RoundsPerSecond;
             stats.Add(Stat("Damage", w.Damage.ToString("0")));
             stats.Add(Stat("Fire rate", $"{rate:0.0}/s"));
             stats.Add(Stat("DPS", (w.Damage * rate).ToString("0")));

@@ -43,7 +43,7 @@ namespace Dustline.UI
             if (item.Weapon != null)
             {
                 var w = item.Weapon;
-                float rate = w.FireInterval > 0f ? 1f / w.FireInterval : 0f;
+                float rate = w.RoundsPerSecond;
                 string extra = w.BurnDamage > 0f ? $"  |  Burns {w.BurnDamage:0} per s" : w.ChainTargets > 0 ? $"  |  Jumps to {w.ChainTargets} more"
                     : w.BlastRadius > 0f ? $"  |  Blast {w.BlastRadius:0.#} m" : string.Empty;
                 // several weak pellets: what one trigger pull does

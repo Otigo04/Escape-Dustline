@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abd2259207c26e84883a2a3b491ec19e, type: 3}
+  m_Name: Item_PipeSmg
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.ItemDefinition
+  id: pipe_smg
+  displayName: Pipe SMG
+  category: 3
+  rarity: 0
+  tags: 0
+  maxStack: 1
+  sellValue: 22
+  description: Welded in a shed. Sprays more than it aims.
+  buyPrice: 90
+  equipSlot: 1
+  ammoDamage: 1
+  weapon: {fileID: 11400000, guid: 2dac95e4ee6ae214891a30fce3063c8b, type: 2}
+  healAmount: 0
+  damageReduction: 0
+  fireProof: 0
+  worldModel: {fileID: 919132149155446097, guid: c628c08e08d4e3046a332ed001b36653, type: 3}
+  icon: {fileID: 21300000, guid: 25158b322352c5b4f9576f12e3a9c98e, type: 3}
+  size: {x: 3, y: 2}
+  ammoType: 0
+  grenade: {fileID: 0}
+  carrySize: {x: 0, y: 0}
+  wornModel: 
+  wornColor: {r: 1, g: 1, b: 1, a: 1}

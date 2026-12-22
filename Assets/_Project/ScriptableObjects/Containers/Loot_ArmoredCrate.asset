@@ -73,5 +73,29 @@ MonoBehaviour:
     weight: 0.3
     minCount: 1
     maxCount: 1
+  - item: {fileID: 11400000, guid: 15dab945dd5564b4aaa3b0d4c7f007c4, type: 2}
+    weight: 2.4029999
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 72a671b3fabd3674f8401c6e95900d23, type: 2}
+    weight: 2.4029999
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: f9965655f34b40041808652499260bd5, type: 2}
+    weight: 0.801
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 3a740b77498235a4cbc0e50d0e0074d7, type: 2}
+    weight: 0.801
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 5299db58613192b42ba47b1d1679cebb, type: 2}
+    weight: 0.801
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 4f0872921ad062f4693c8d35fc716a19, type: 2}
+    weight: 0.801
+    minCount: 1
+    maxCount: 1
   minRolls: 1
   maxRolls: 2
