@@ -6,6 +6,13 @@ namespace Dustline.Tests
     public class IndustrialEventPlanTests
     {
         [Test]
+        public void EveryEventWithAPlace_HasAMapLabel()
+        {
+            foreach (IndustrialEvent kind in System.Enum.GetValues(typeof(IndustrialEvent)))
+                Assert.AreEqual(kind == IndustrialEvent.Blackout, string.IsNullOrEmpty(IndustrialEventPlan.MapLabel(kind)), kind.ToString());
+        }
+
+        [Test]
         public void TwoDifferentEvents_InsideTheirWindows()
         {
             for (int seed = 0; seed < 1000; seed++)

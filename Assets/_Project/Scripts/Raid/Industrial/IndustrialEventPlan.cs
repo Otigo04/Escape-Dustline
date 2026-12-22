@@ -47,6 +47,20 @@ namespace Dustline.Raid
             }
         }
 
+        // On the big map. A blackout is everywhere and has none.
+        public static string MapLabel(IndustrialEvent kind)
+        {
+            switch (kind)
+            {
+                case IndustrialEvent.NightFreight: return "Freight train";
+                case IndustrialEvent.ShiftSiren: return "Shift change";
+                case IndustrialEvent.ToxicLeak: return "Gas leak";
+                case IndustrialEvent.MagnetDrop: return "Crane drop";
+                case IndustrialEvent.Tapping: return "Furnace tapping";
+                default: return "";
+            }
+        }
+
         static float Between(System.Random random, float from, float to) => from + (float)random.NextDouble() * (to - from);
     }
 }

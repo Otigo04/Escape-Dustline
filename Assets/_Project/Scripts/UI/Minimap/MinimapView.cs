@@ -52,7 +52,22 @@ namespace Dustline.UI
         float nextQuestScan;
 
         // the storm is everywhere and has no mark
-        static readonly HarvestEvent[] EventKinds = { HarvestEvent.CombineRun, HarvestEvent.FieldFire, HarvestEvent.SupplyDrop, HarvestEvent.NightShift };
+        // an event with a place: its name on the big map, whether it runs and where
+        readonly struct EventMark
+        {
+            public readonly string Label;
+            public readonly System.Func<bool> Running;
+            public readonly System.Func<Vector3> Place;
+
+            public EventMark(string label, System.Func<bool> running, System.Func<Vector3> place)
+            {
+                Label = label;
+                Running = running;
+                Place = place;
+            }
+        }
+
+        List<EventMark> events;
         static readonly Color EventColor = new Color(1f, 0.5f, 0.15f);
         VisualElement[] smallEvents, bigEvents;
 
@@ -309,32 +324,50 @@ namespace Dustline.UI
             }
         }
 
-        // The events of Harvest Fields that have a place, an orange "!" on both maps. Asked every frame: the combine drives.
+        // The events of the map that have a place. Empty on a map without events of its own.
+        static List<EventMark> EventsHere()
+        {
+            var marks = new List<EventMark>();
+            HarvestDirector harvest = HarvestDirector.Current;
+            if (harvest != null)
+                foreach (HarvestEvent kind in System.Enum.GetValues(typeof(HarvestEvent)))
+                    if (HarvestEventPlan.MapLabel(kind) != "")
+                        marks.Add(new EventMark(HarvestEventPlan.MapLabel(kind), () => harvest.IsRunning(kind), () => harvest.PlaceOf(kind)));
+            IndustrialDirector industrial = IndustrialDirector.Current;
+            if (industrial != null)
+                foreach (IndustrialEvent kind in System.Enum.GetValues(typeof(IndustrialEvent)))
+                    if (IndustrialEventPlan.MapLabel(kind) != "")
+                        marks.Add(new EventMark(IndustrialEventPlan.MapLabel(kind), () => industrial.IsRunning(kind), () => IndustrialDirector.PlaceOf(kind)));
+            return marks;
+        }
+
+        // An orange "!" on both maps for every running event. Asked every frame: the combine drives.
         void TickEvents(Vector2 p, float half)
         {
-            HarvestDirector director = HarvestDirector.Current;
-            if (director == null)
-                return;
-            if (smallEvents == null)
+            if (events == null)
             {
-                smallEvents = new VisualElement[EventKinds.Length];
-                bigEvents = new VisualElement[EventKinds.Length];
-                for (int i = 0; i < EventKinds.Length; i++)
+                // the directors create themselves when the scene has loaded, maybe after this view
+                if (HarvestDirector.Current == null && IndustrialDirector.Current == null)
+                    return;
+                events = EventsHere();
+                smallEvents = new VisualElement[events.Count];
+                bigEvents = new VisualElement[events.Count];
+                for (int i = 0; i < events.Count; i++)
                 {
                     smallEvents[i] = AddQuestMark(small, smallArrow, EventColor);
                     bigEvents[i] = AddQuestMark(big, bigArrow, EventColor);
-                    bigEvents[i].Add(MarkLabel(HarvestEventPlan.MapLabel(EventKinds[i]), EventColor));
+                    bigEvents[i].Add(MarkLabel(events[i].Label, EventColor));
                 }
             }
 
-            for (int i = 0; i < EventKinds.Length; i++)
+            for (int i = 0; i < events.Count; i++)
             {
-                bool shown = director.IsRunning(EventKinds[i]);
+                bool shown = events[i].Running();
                 smallEvents[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 bigEvents[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!shown)
                     continue;
-                Vector2 q = MinimapMath.WorldToMap(director.PlaceOf(EventKinds[i]), data.Center, data.Size, data.Yaw);
+                Vector2 q = MinimapMath.WorldToMap(events[i].Place(), data.Center, data.Size, data.Yaw);
                 var offset = new Vector2((q.x - p.x) * smallMapPx, -(q.y - p.y) * smallMapPx);
                 offset = MinimapMath.ClampToSquare(offset, half - QuestMark * 0.5f - 2f, out bool clamped);
                 smallEvents[i].style.translate = new Translate(half + offset.x - QuestMark * 0.5f, half + offset.y - QuestMark * 0.5f);
