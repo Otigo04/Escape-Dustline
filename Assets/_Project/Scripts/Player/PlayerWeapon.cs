@@ -45,6 +45,7 @@ namespace Dustline.Player
         Transform aimLine;
         static readonly bool ShowAimLine = false;
         float nextFireTime;
+        readonly BurstFire burst = new BurstFire();
         float nextThrowTime;
         float nextDryClick;
         Vector3 aimDirection = Vector3.forward;
@@ -126,6 +127,7 @@ namespace Dustline.Player
         {
             aim.Disable();
             IsAiming = false;
+            burst.Cancel();
             if (aimLine != null)
                 aimLine.gameObject.SetActive(false);
         }
@@ -137,6 +139,7 @@ namespace Dustline.Player
             if (weapon == null || health.IsDead)
             {
                 IsAiming = false;
+                burst.Cancel();
                 UpdateAimLine();
                 return;
             }
@@ -166,10 +169,19 @@ namespace Dustline.Player
             if (!Holstered && ((keyboard != null && keyboard.gKey.wasPressedThisFrame) || (pad != null && pad.buttonNorth.wasPressedThisFrame)))
                 ThrowGrenade();
 
-            if (!IsAiming || !firing || (dodge != null && dodge.IsDodging))
+            // a burst ends early when the aim, the magazine or the moment is gone
+            if (!IsAiming || IsReloading || (UsesAmmo && magazine <= 0) || (dodge != null && dodge.IsDodging))
+                burst.Cancel();
+
+            // the rest of a burst comes by itself, also when the stick is no longer pushed far enough to fire
+            bool inBurst = burst.Active;
+            if (inBurst && !burst.Next(Time.time))
                 return;
 
-            if (Time.time < nextFireTime || IsReloading)
+            if (!inBurst && (!IsAiming || !firing || (dodge != null && dodge.IsDodging)))
+                return;
+
+            if (!inBurst && (Time.time < nextFireTime || IsReloading))
                 return;
 
             if (UsesAmmo && magazine <= 0)
@@ -188,7 +200,11 @@ namespace Dustline.Player
             if (ExternalAim.sqrMagnitude > 0.0001f)
                 direction = Assisted(direction);
             transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+            if (!inBurst)
+                burst.Begin(weapon.BurstCount, weapon.BurstInterval, Time.time);
             Fire(direction);
+            if (inBurst)
+                return;
             nextFireTime = Time.time + weapon.FireInterval * (state != null ? state.Tree.FireIntervalMultiplier : 1f);
         }
 
@@ -324,6 +340,7 @@ namespace Dustline.Player
         {
             ItemStack rounds = Unload();
             weapon = next;
+            burst.Cancel();
             Dustline.Audio.Sfx.WeaponSwap(transform.position);
             loadedAmmo = null;
             firstLoadDone = false;

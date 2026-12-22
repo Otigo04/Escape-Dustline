@@ -32,7 +32,7 @@ namespace Dustline.Audio
                 return "lmg";
             if (n.Contains("smg") || n.Contains("rattler"))
                 return "smg";
-            if (n.Contains("sniper") || n.Contains("hunting") || n.Contains("marksman"))
+            if (n.Contains("sniper") || n.Contains("hunting") || n.Contains("marksman") || n.Contains("longshot"))
                 return "sniper";
             if (n.Contains("revolver") || n.Contains("cannon") || n.Contains("magnum"))
                 return "revolver";

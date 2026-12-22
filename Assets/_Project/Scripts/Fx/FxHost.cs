@@ -278,6 +278,12 @@ namespace Dustline.Fx
 
         public void MuzzleFlash(Vector3 position, Vector3 direction, Team team, WeaponDefinition weapon)
         {
+            if (weapon.IsSilent)
+            {
+                Dustline.Audio.Sfx.Shot(weapon, team, position);
+                return;
+            }
+
             float s = CombatFx.Strength(weapon.Damage);
             bool player = team == Team.Player;
             Color hot = player ? PlayerHot : EnemyHot;
