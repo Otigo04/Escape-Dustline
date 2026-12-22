@@ -10,9 +10,7 @@ namespace Dustline.UI
         // above: a guess of what sits above the part, used until the page is laid out; margin: the header of the window
         public static void Fill(VisualElement body, VisualElement root, float above, float margin = 60f)
         {
-            VisualElement window = body;
-            while (window != null && !window.ClassListContains("window-body"))
-                window = window.parent;
+            VisualElement window = WindowOf(body);
             float room = window != null ? window.layout.height : float.NaN;
             if (float.IsNaN(room) || room <= 0f)
             {
@@ -27,12 +25,21 @@ namespace Dustline.UI
             // once laid out: exactly the room below where the page really starts (the guess above stays on the safe side)
             root.RegisterCallback<GeometryChangedEvent>(e =>
             {
+                // a page can be built before it hangs in its window
+                window = window ?? WindowOf(root);
                 if (window == null || root.parent == null)
                     return;
                 float exact = window.layout.height - root.layout.y - 6f;
                 if (!float.IsNaN(exact) && exact > 300f && Mathf.Abs(exact - root.layout.height) > 2f)
                     root.style.height = exact;
             });
+        }
+
+        static VisualElement WindowOf(VisualElement e)
+        {
+            while (e != null && !e.ClassListContains("window-body"))
+                e = e.parent;
+            return e;
         }
     }
 }

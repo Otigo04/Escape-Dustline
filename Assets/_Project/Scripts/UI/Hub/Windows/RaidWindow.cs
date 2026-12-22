@@ -45,7 +45,7 @@ namespace Dustline.UI
             }
 
             root = UiKit.Div("rs-root", "wm-root");
-            PageFit.Fill(body, root, 0f, 50f);
+            PageFit.Fill(body, root, 0f, 110f);
 
             map = UiKit.Div("wm-map");
             var picture = Resources.Load<Texture2D>("UI/world_map");
