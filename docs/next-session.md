@@ -15,6 +15,12 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
+## Stand 22.12. vormittags, PC: Aufträge neu würfeln, Treuekiste
+
+- **Neu würfeln:** `OrderBoard.Reroll`, nur offene Tagesaufträge, 10 % der Coins (aufgerundet), gleiche Schwierigkeit, Fortschritt weg (dann fragt der Knopf nach). Schon weggewürfelte kommen am selben Tag erst wieder, wenn nichts anderes übrig ist.
+- **Treuekiste:** an 7 Tagen in Folge mindestens einen Tagesauftrag abschließen gibt eine Wertsache (Common bis Rare). Der Tag des Auftrags zählt, auch wenn er erst beim Tageswechsel ausgezahlt wird. Volles Lager: Die Kiste wartet. Gespeichert in `SavedOrders` (`loyalty*`, `rerolled`).
+- EditMode 1096/1096 grün, Seite „Orders“ als Bild geprüft. **Offen:** nicht im Play-Mode und nicht mit Touch getestet.
+
 ## Stand 22.12. nachts, PC: Schmiede und APK-Größe
 
 - **Schmiede:** Mengen pro Auftrag (3, 6, 12 bis 40 je nach Level, `BuildingLevels.CraftBatch`), jedes weitere Stück braucht die halbe Zeit. 20 Plätze (`CraftPlaces`): 2 frei, 3 für Coins, 15 für Kristalle, gemeinsam für beide Schmieden, gespeichert als `craftPlaces`. „Collect all“ und Nachrücken in `ForgeWindow`.
@@ -267,7 +273,7 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 - **Aufträge (P1-1)** `Scripts/Orders/`: Daten `Resources/Orders/orders.base.json` (gleiches Schema wie die Pass-Challenges + `name`, `xp`, `coins`, `crystals`; Zählen über `Pass.ChallengeCount`, das jetzt auch der Pass nutzt). Täglich 3 (leicht/mittel/schwer, 400–600 XP, 90–200 Münzen), wöchentlich 4 aus 7 (2000 XP, 300–600 Münzen, je 2 Kristalle = 8/Woche). Ziehung wie beim Pass (Seed = Tag/Woche, gleich für alle), Wechsel 04:00 bzw. Montag 04:00 (`LiveClock`), Fertiges wird beim Wechsel automatisch ausgezahlt. `needs`: `map:<id>`, `level:<n>`. Abholen sendet `quest_daily`/`quest_weekly` an den Pass. **Neue Aufträge/Events = weitere JSON-Datei in `Resources/Orders`** (Pools werden zusammengelegt, Validator prüft XP-Untergrenzen und Kristall-Deckel). UI: Geschenk-Fenster, neuer Reiter **Orders** (Daily Bonus | Orders | Season Pass | Challenges), Zeilen-Code mit den Challenges geteilt. Spielstand `SaveData.orders`.
 - **Raid-Abbruch (P1-6):** `RaidManager.BeginRaidSave` schreibt beim Start einmal `raidInProgress` (nicht im Tutorial-Raid, Arena schreibt nie), `EndRaid` löscht es. Ist es beim Laden noch gesetzt (`GameState.ResolveAbandonedRaid`): wie Tod (Rucksack weg, 25 % Verschleiß, Safe bleibt, +1 Tod), Toast im Camp.
 - **Nächstes Ziel (P1-2)** `Scripts/Progression/NextGoal.cs` (rein, getestet): Belohnung abholen → Händler-Rang bereit → Gebäude-Upgrade möglich → Skillpunkt → Händler-Aufgabe mit Fortschritt → offener Auftrag → Level-Tor → sparen auf Gebäude → Pass-Tier → Raid. Eine Zeile unter der Profilkarte (erst nach dem Camp-Tutorial) und im Raid-Ergebnis; Antippen öffnet das Fenster (aus dem Raid: zurück ins Camp, dann öffnen).
-- Tests: `OrderBoardTests`, `NextGoalTests`, `RaidSaveIntegrityTests`. Offen: Tageswechsel mitten im Raid zählt zum neuen Tag; Neu-Würfeln (10 %) und Treuekiste aus Masterplan 11.1 nicht gebaut; Auftrags-Zeile im Raid-HUD (nur im Ergebnis).
+- Tests: `OrderBoardTests`, `NextGoalTests`, `RaidSaveIntegrityTests`. Offen: Tageswechsel mitten im Raid zählt zum neuen Tag; Auftrags-Zeile im Raid-HUD (nur im Ergebnis).
 
 ## Stand 20.12., PC: Suburbs lebendiger, Wege nach Sunset Heights, Schaukel
 

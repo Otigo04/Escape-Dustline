@@ -20,6 +20,8 @@ namespace Dustline.UI
         readonly bool withElder;
         bool jumped;
         bool summaryShown;
+        // the order whose reroll waits for the second tap (it would lose progress)
+        string rerollArmed;
 
         // withElder: opened at the camp elder (speech bubble, daily tab). Without a tab: the one that was open last.
         public GiftWindow(Tab? tab = null, bool withElder = false)
@@ -61,14 +63,16 @@ namespace Dustline.UI
 
         static int Today => DailyBonus.DayNumber(DateTime.UtcNow);
 
-        // The number on the gift button: daily reward, claimable tiers and finished challenges.
+        // The number on the gift button: daily reward, claimable tiers, finished challenges and orders, loyalty chests.
         public static int Pending(Save.GameState state)
         {
             int n = state.Daily.CanClaim(Today) ? 1 : 0;
             PassService pass = SeasonPass.Current;
             OrderBoard orders = DailyOrders.Current;
-            return n + (pass != null ? pass.PendingCount : 0) + (orders != null ? orders.Pending : 0);
+            return n + (pass != null ? pass.PendingCount : 0) + (orders != null ? OrdersWaiting(orders) : 0);
         }
+
+        static int OrdersWaiting(OrderBoard orders) => orders.Pending + orders.Save.loyaltyChests;
 
         public override void Build(VisualElement body)
         {
@@ -81,7 +85,7 @@ namespace Dustline.UI
             var tabs = UiKit.Div("tabs");
             AddTab(tabs, Tab.Daily, "Daily Bonus", Ctx.State.Daily.CanClaim(Today) ? 1 : 0);
             if (orders != null)
-                AddTab(tabs, Tab.Orders, "Orders", orders.Pending);
+                AddTab(tabs, Tab.Orders, "Orders", OrdersWaiting(orders));
             if (pass != null)
             {
                 int tasks = pass.TasksPending;
@@ -646,7 +650,9 @@ namespace Dustline.UI
             body.Add(head);
 
             var columns = UiKit.Div("ch-columns");
-            columns.Add(OrderColumn(orders, "daily", "TODAY", null));
+            VisualElement today = OrderColumn(orders, "daily", "TODAY", null);
+            today.Add(LoyaltyRow(orders));
+            columns.Add(today);
             columns.Add(OrderColumn(orders, "weekly", "THIS WEEK", $"ends in {Duration(orders.UntilNextWeek)}"));
             body.Add(columns);
         }
@@ -668,9 +674,79 @@ namespace Dustline.UI
                 string coins = o.crystals > 0 ? $"{o.coins} c  {o.crystals} crystals" : $"{o.coins} coins";
                 VisualElement row = TaskRow(o, task, o.name, $"{task.count} / {o.count}", new[] { $"+{o.xp} XP", coins }, claim);
                 row.AddToClassList("order");
+                if (orders.CanReroll(o.id))
+                    row.Q(className: "ch-right").Add(RerollButton(orders, task, o));
                 col.Add(row);
             }
             return col;
+        }
+
+        // Costs coins; with progress on the order the first tap only asks.
+        Button RerollButton(OrderBoard orders, PassTask task, OrderDef o)
+        {
+            bool armed = rerollArmed == o.id;
+            var button = UiKit.Btn(armed ? "Lose progress?" : $"Reroll  {OrderBoard.RerollCost(o)} c", () =>
+            {
+                if (task.count > 0 && rerollArmed != o.id)
+                {
+                    rerollArmed = o.id;
+                    Ctx.Host.Rebuild();
+                    return;
+                }
+                rerollArmed = null;
+                OrderResult result = DailyOrders.Reroll(Ctx.State, orders, o.id);
+                if (result == OrderResult.NoCoins)
+                    Ctx.Toast("Not enough coins");
+                else if (result != OrderResult.Ok)
+                    Ctx.Toast("No other order right now");
+                Ctx.Host.Rebuild();
+            }, "btn-small", "plain", "order-reroll");
+            button.name = "order-reroll-" + o.id;
+            button.EnableInClassList("armed", armed);
+            return button;
+        }
+
+        // A daily order on seven days in a row earns a chest with a valuable.
+        VisualElement LoyaltyRow(OrderBoard orders)
+        {
+            int chests = orders.Save.loyaltyChests;
+            int days = chests > 0 ? OrderBoard.LoyaltyGoal : orders.LoyaltyDays;
+            var row = UiKit.Div("ch-row", "order", "loyalty");
+            row.name = "loyalty-row";
+            row.EnableInClassList("done", chests > 0);
+            row.Add(UiKit.Icon(UiKit.UiIcon("crate_treasure"), "ch-icon"));
+
+            var info = UiKit.Div("ch-info");
+            info.Add(UiKit.Text("Loyalty chest", "ch-name"));
+            info.Add(UiKit.Text("Finish an order 7 days in a row", "ch-text"));
+            var track = UiKit.Div("bar-track", "ch-track");
+            var fill = UiKit.Div("bar-fill", "ch-fill");
+            fill.style.width = Length.Percent(days * 100f / OrderBoard.LoyaltyGoal);
+            track.Add(fill);
+            info.Add(track);
+            info.Add(UiKit.Text($"{days} / {OrderBoard.LoyaltyGoal} days", "ch-count"));
+            row.Add(info);
+
+            var right = UiKit.Div("ch-right");
+            right.Add(UiKit.Text(chests > 1 ? $"{chests} chests" : "1 valuable", "ch-sp"));
+            if (chests > 0)
+            {
+                var open = UiKit.Btn("Open", () => OpenChest(orders), "btn-small", "btn-primary", "plain", "pass-claim");
+                open.name = "loyalty-open";
+                right.Add(open);
+            }
+            row.Add(right);
+            return row;
+        }
+
+        void OpenChest(OrderBoard orders)
+        {
+            OrderResult result = DailyOrders.OpenChest(Ctx.State, orders, Resources.Load<ItemCatalog>("ItemCatalog"), out ItemDefinition item);
+            if (result == OrderResult.Ok)
+                Ctx.Toast($"Loyalty chest: {item.DisplayName}");
+            else if (result == OrderResult.StorageFull)
+                Ctx.Toast($"No room in the storage for {item.DisplayName}");
+            Ctx.Host.Rebuild();
         }
 
         void ClaimOrder(OrderBoard orders, OrderDef o)

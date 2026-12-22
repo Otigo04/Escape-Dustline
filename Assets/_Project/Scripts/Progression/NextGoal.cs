@@ -56,6 +56,8 @@ namespace Dustline.Progression
             // 1. rewards waiting
             if (orders != null && orders.Pending > 0)
                 return new Goal(GoalTarget.Orders, orders.Pending == 1 ? "Order done: claim your reward" : $"{orders.Pending} orders done: claim your rewards");
+            if (orders != null && orders.Save.loyaltyChests > 0)
+                return new Goal(GoalTarget.Orders, "Loyalty chest: open it");
             if (pass != null && pass.Phase == PassPhase.Active && pass.PendingCount - pass.TasksPending > 0)
                 return new Goal(GoalTarget.Pass, $"Season Pass tier {pass.Tier} reached: claim it");
             Goal? questDone = QuestGoal(quests, Quests.QuestStatus.Ready);

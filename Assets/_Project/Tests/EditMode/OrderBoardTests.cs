@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Dustline.Loot;
 using Dustline.Orders;
 using Dustline.Pass;
 using Dustline.Save;
@@ -214,6 +215,114 @@ namespace Dustline.Tests
             GameState fromOld = GameState.FromSaveData(old, null);
             Assert.IsNotNull(fromOld.OrdersSave);
             Assert.AreEqual(4, new OrderBoard(Small(), fromOld.OrdersSave, clock, paid.Add).Save.tasks.Count);
+        }
+
+        [Test]
+        public void Reroll_CostsTenPercent_AndKeepsTheDifficulty()
+        {
+            OrderBoard board = Board(Small());
+            PassTask old = board.Tasks("daily")[1];
+            string diff = board.Def(old.id).diff;
+            board.OnEvent(new ProgressEvent { Name = "kill", Count = 1 });
+
+            int cost = 0;
+            Assert.AreEqual(OrderResult.NoCoins, board.Reroll(old.id, _ => false));
+            Assert.AreEqual(old.id, board.Tasks("daily")[1].id, "no coins, no change");
+            Assert.AreEqual(OrderResult.Ok, board.Reroll(old.id, c => { cost = c; return true; }));
+            Assert.AreEqual(10, cost);
+
+            PassTask now = board.Tasks("daily")[1];
+            Assert.AreNotEqual(old.id, now.id);
+            Assert.AreEqual(diff, board.Def(now.id).diff);
+            Assert.AreEqual(0, now.count);
+            Assert.AreEqual(old.periodKey, now.periodKey);
+            Assert.AreEqual(OrderResult.Unknown, board.Reroll(old.id, _ => true));
+        }
+
+        [Test]
+        public void Reroll_OnlyOpenDailyOrders()
+        {
+            OrderBoard board = Board(Small());
+            bool asked = false;
+            Assert.AreEqual(OrderResult.CannotReroll, board.Reroll("W-1", _ => asked = true));
+            board.OnEvent(new ProgressEvent { Name = "kill", Count = 3 });
+            Assert.AreEqual(OrderResult.CannotReroll, board.Reroll(board.Tasks("daily")[0].id, _ => asked = true));
+            Assert.IsFalse(asked, "nothing paid");
+        }
+
+        [Test]
+        public void Reroll_ShowsEveryOtherOrderBeforeOneComesBack()
+        {
+            OrderBoard board = Board(Bundled());
+            var seen = new HashSet<string> { board.Tasks("daily")[0].id };
+            // four easy orders without needs
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.AreEqual(OrderResult.Ok, board.Reroll(board.Tasks("daily")[0].id, _ => true));
+                Assert.IsTrue(seen.Add(board.Tasks("daily")[0].id));
+            }
+        }
+
+        // Finishes and claims one daily order on the current day.
+        void DoOneDaily(OrderBoard board)
+        {
+            board.OnEvent(new ProgressEvent { Name = "kill", Count = 3 });
+            Assert.AreEqual(OrderResult.Ok, board.Claim(board.Tasks("daily")[0].id));
+        }
+
+        [Test]
+        public void Loyalty_SevenDaysInARow_EarnAChest()
+        {
+            OrderBoard board = Board(Small());
+            for (int day = 1; day <= 7; day++)
+            {
+                Assert.AreEqual(0, board.Save.loyaltyChests);
+                DoOneDaily(board);
+                board.ClaimAll();
+                Assert.AreEqual(day % 7, board.LoyaltyDays, "a day counts once");
+                nowUtc = nowUtc.AddDays(1);
+            }
+            Assert.AreEqual(1, board.Save.loyaltyChests);
+            DoOneDaily(board);
+            Assert.AreEqual(1, board.LoyaltyDays, "the next chest starts at one");
+        }
+
+        [Test]
+        public void Loyalty_AMissedDayStartsOver_ButTheResetPaysForYesterday()
+        {
+            OrderBoard board = Board(Small());
+            DoOneDaily(board);
+            nowUtc = nowUtc.AddDays(1);
+            board.OnEvent(new ProgressEvent { Name = "kill", Count = 3 });
+            nowUtc = nowUtc.AddDays(1);
+            board.Refresh();
+            Assert.AreEqual(2, board.LoyaltyDays, "finished yesterday, paid at the reset");
+
+            nowUtc = nowUtc.AddDays(1);
+            board.Refresh();
+            Assert.AreEqual(0, board.LoyaltyDays);
+            DoOneDaily(board);
+            Assert.AreEqual(1, board.LoyaltyDays);
+        }
+
+        [Test]
+        public void LoyaltyChest_GivesACommonToRareValuable_AndWaitsForRoom()
+        {
+            var catalog = Resources.Load<ItemCatalog>("ItemCatalog");
+            OrderBoard board = Board(Small());
+            Assert.AreEqual(OrderResult.NoChest, board.OpenChest(catalog.Items, _ => true, out _));
+
+            board.Save.loyaltyChests = 1;
+            Assert.AreEqual(OrderResult.StorageFull, board.OpenChest(catalog.Items, _ => false, out ItemDefinition refused));
+            Assert.AreEqual(1, board.Save.loyaltyChests);
+
+            GameState state = GameState.CreateNew();
+            Assert.AreEqual(OrderResult.Ok, DailyOrders.OpenChest(state, board, catalog, out ItemDefinition item));
+            Assert.AreSame(refused, item, "waiting does not change the item");
+            Assert.AreEqual(ItemCategory.Valuable, item.Category);
+            Assert.LessOrEqual(item.Rarity, Rarity.Rare);
+            Assert.AreEqual(1, state.CountOwned(item));
+            Assert.AreEqual(0, board.Save.loyaltyChests);
         }
 
         [Test]

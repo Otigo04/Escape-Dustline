@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dustline.Economy;
+using Dustline.Loot;
 using Dustline.Pass;
 using Dustline.Save;
 using UnityEngine;
@@ -69,6 +70,19 @@ namespace Dustline.Orders
                 state.Wallet.Add(Currency.Coins, def.coins);
             if (def.crystals > 0)
                 state.Wallet.Add(Currency.Crystals, def.crystals);
+        }
+
+        // Takes the coins and swaps the order.
+        public static OrderResult Reroll(GameState state, OrderBoard orders, string orderId) =>
+            orders.Reroll(orderId, cost => state.Wallet.TrySpend(Currency.Coins, cost));
+
+        // Opens a loyalty chest into the storage.
+        public static OrderResult OpenChest(GameState state, OrderBoard orders, ItemCatalog catalog, out ItemDefinition item)
+        {
+            item = null;
+            if (catalog == null)
+                return OrderResult.NoChest;
+            return orders.OpenChest(catalog.Items, i => state.CanStore(i, 1) && state.StoreItem(i, 1) == 0, out item);
         }
 
         static bool MapAvailable(string id)

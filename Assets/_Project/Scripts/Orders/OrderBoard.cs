@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Dustline.Loot;
 using Dustline.Pass;
 
 namespace Dustline.Orders
@@ -9,7 +10,11 @@ namespace Dustline.Orders
         Ok,
         Unknown,
         NotDone,
-        AlreadyClaimed
+        AlreadyClaimed,
+        CannotReroll,
+        NoCoins,
+        NoChest,
+        StorageFull
     }
 
     // Daily and weekly orders (Tagesaufträge, Wochenaufträge; questline masterplan 11.1/11.2) for one save. Plain C#:
@@ -18,6 +23,11 @@ namespace Dustline.Orders
     // was not claimed is paid when its period ends: nothing earned is lost.
     public class OrderBoard
     {
+        // a new daily order costs this much of the old one's coins, rounded up
+        public const int RerollPercent = 10;
+        // days in a row with a finished daily order that earn a loyalty chest
+        public const int LoyaltyGoal = 7;
+
         public OrderPack Pack { get; }
         public SavedOrders Save { get; }
         public LiveClock Clock { get; }
@@ -95,6 +105,7 @@ namespace Dustline.Orders
 
             if (scope == "daily")
             {
+                Save.rerolled.Clear();
                 foreach (string diff in OrderPack.Difficulties)
                 {
                     List<PassChallenge> pool = Pool(o => o.scope == "daily" && o.diff == diff);
@@ -167,6 +178,89 @@ namespace Dustline.Orders
             return dirty;
         }
 
+        // ----- reroll -----
+
+        public static int RerollCost(OrderDef o) => Math.Max(1, (o.coins * RerollPercent + 99) / 100);
+
+        // Only daily orders that are not finished, and only if their difficulty has another one to offer.
+        public bool CanReroll(string orderId)
+        {
+            PassTask t = Save.tasks.Find(x => x.id == orderId);
+            return t != null && t.scope == "daily" && !t.done && Def(t.id) != null && RerollPool(Def(t.id)).Count > 0;
+        }
+
+        List<PassChallenge> RerollPool(OrderDef old) =>
+            Pool(o => o.scope == "daily" && o.diff == old.diff && !Save.tasks.Exists(t => t.id == o.id));
+
+        // Swaps an open daily order for another of the same difficulty. Its progress is gone.
+        // spend: takes the coins, false if there are not enough.
+        public OrderResult Reroll(string orderId, Func<int, bool> spend)
+        {
+            Refresh();
+            int slot = Save.tasks.FindIndex(x => x.id == orderId);
+            if (slot < 0)
+                return OrderResult.Unknown;
+            if (!CanReroll(orderId))
+                return OrderResult.CannotReroll;
+
+            PassTask task = Save.tasks[slot];
+            OrderDef old = Def(orderId);
+            if (!spend(RerollCost(old)))
+                return OrderResult.NoCoins;
+
+            string seed = $"{Pack.id}:d:{task.periodKey}:{old.diff}:r{Save.rerolled.Count}";
+            PassChallenge next = PassMath.Draw(RerollPool(old), 1, seed, Save.rerolled)[0];
+            Save.rerolled.Add(orderId);
+            Save.tasks[slot] = new PassTask { id = next.id, scope = task.scope, periodKey = task.periodKey };
+            changed?.Invoke();
+            return OrderResult.Ok;
+        }
+
+        // ----- loyalty chest -----
+
+        // Days in a row so far; a missed day starts over.
+        public int LoyaltyDays => Save.loyaltyDay >= Clock.DayKey - 1 ? Save.loyaltyDays : 0;
+
+        // One day counts once, however many orders were finished on it.
+        void CountLoyalty(int day)
+        {
+            if (day <= Save.loyaltyDay)
+                return;
+            Save.loyaltyDays = day == Save.loyaltyDay + 1 ? Save.loyaltyDays + 1 : 1;
+            Save.loyaltyDay = day;
+            if (Save.loyaltyDays < LoyaltyGoal)
+                return;
+            Save.loyaltyDays = 0;
+            Save.loyaltyChests++;
+        }
+
+        // What the chest can hold: valuables from Common to Rare, no trophies.
+        public static bool InLoyaltyChest(ItemDefinition item) =>
+            item != null && item.Category == ItemCategory.Valuable && item.Rarity <= Rarity.Rare && !item.HasTag(ItemTag.Trophy);
+
+        // Opens one waiting chest. The item is fixed by the number of chests opened, so loading an old save changes nothing.
+        // store: puts the item into the storage, false if it does not fit (the chest then waits).
+        public OrderResult OpenChest(IEnumerable<ItemDefinition> items, Func<ItemDefinition, bool> store, out ItemDefinition item)
+        {
+            item = null;
+            if (Save.loyaltyChests <= 0)
+                return OrderResult.NoChest;
+            var pool = new List<ItemDefinition>();
+            foreach (ItemDefinition i in items)
+                if (InLoyaltyChest(i))
+                    pool.Add(i);
+            if (pool.Count == 0)
+                return OrderResult.NoChest;
+
+            item = pool[(int)(PassMath.Hash($"{Save.loyaltyOpened}:{Pack.id}:loyalty") % (uint)pool.Count)];
+            if (!store(item))
+                return OrderResult.StorageFull;
+            Save.loyaltyChests--;
+            Save.loyaltyOpened++;
+            changed?.Invoke();
+            return OrderResult.Ok;
+        }
+
         // ----- rewards -----
 
         public OrderResult Claim(string orderId)
@@ -205,7 +299,11 @@ namespace Dustline.Orders
             pay?.Invoke(def);
             bool daily = t.scope == "daily";
             if (daily)
+            {
                 Save.dailyDone++;
+                // the day the order belongs to: one paid at the reset still counts for yesterday
+                CountLoyalty(t.periodKey);
+            }
             else
                 Save.weeklyDone++;
             toEmit.Add(daily ? "quest_daily" : "quest_weekly");

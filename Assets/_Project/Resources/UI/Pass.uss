@@ -132,3 +132,5 @@
 .ch-row.order { height: 128px; }
 .ch-row.order .ch-right { width: 230px; }
 .ch-row.order .ch-sp { font-size: 22px; }
+.order-reroll { height: 52px; min-width: 150px; flex-shrink: 0; margin: 0; padding: 0 12px; font-size: 22px; color: rgb(214, 220, 236); }
+.order-reroll.armed { color: rgb(255, 150, 120); }

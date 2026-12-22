@@ -16,11 +16,20 @@ namespace Dustline.Orders
         // finished and paid, all time (statistics, later achievements)
         public int dailyDone;
         public int weeklyDone;
+        // daily orders swapped away today: they only come back when nothing else is left
+        public List<string> rerolled = new List<string>();
+        // loyalty chest: the last day with a finished daily order, such days in a row, chests waiting and chests opened
+        public int loyaltyDay;
+        public int loyaltyDays;
+        public int loyaltyChests;
+        public int loyaltyOpened;
 
         public void Heal()
         {
             if (tasks == null)
                 tasks = new List<PassTask>();
+            if (rerolled == null)
+                rerolled = new List<string>();
             tasks.RemoveAll(t => t == null || string.IsNullOrEmpty(t.id));
         }
     }

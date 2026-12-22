@@ -4,7 +4,7 @@ Zuerst `git pull`, dann diese Datei, dann `docs/next-session.md` (Details je Ber
 
 ## 0. Heute zuerst
 
-1. **APK bauen und messen.** Der Build vom 22.12. um 1:08 brach nach wenigen Sekunden ab: `Build process aborted (Detecting Android SDK)`. Grund ungeklärt. Zuerst in Unity unter Preferences > External Tools prüfen, ob SDK, NDK und JDK gefunden werden, dann `Dustline > Build Android Dev APK`. `Builds/Android/Dustline-dev.apk` ist noch die alte vom 21.12. (166,7 MB, ohne Industrial-Map).
+1. **APK bauen und messen (von Orhan am 22.12. verschoben, erst auf Ansage).** Der Build vom 22.12. um 1:08 brach nach wenigen Sekunden ab: `Build process aborted (Detecting Android SDK)`. Grund ungeklärt. Zuerst in Unity unter Preferences > External Tools prüfen, ob SDK, NDK und JDK gefunden werden, dann `Dustline > Build Android Dev APK`. `Builds/Android/Dustline-dev.apk` ist noch die alte vom 21.12. (166,7 MB, ohne Industrial-Map).
 2. **Größe vergleichen.** Alt unkomprimiert: Meshes 176 MB, Bilder 50 MB, Compute-Shader 30,8 MB (27,5 davon aus `com.unity.ai.inference`). Im neuen Build prüfen, ob `InferenceShaderStripper` wirkt; er lief noch in keinem Build. Danach auch `Dustline > Build Android Release APK` (neu, ohne Dev-Anteile).
 3. **Falls noch zu groß:** Die Karten sind der größte Teil. Ideen: gleiche Bauteile als Instanzen statt fest verschmolzen, verdeckte Flächen weglassen. Die Icons bringen kaum noch etwas.
 4. **APK auf dem Handy testen:** Start, alle Maps, FPS, Schärfe der Icons (jetzt 256 statt 512 Pixel), Portraits und Karten (jetzt komprimiert).
@@ -48,7 +48,7 @@ Nichts davon wurde von einem Menschen gespielt, nur Tests und Screenshots:
 - Trophäen-Regel: erst bei Extraktion als „gefallen“ zählen (heute schon in der Leiche).
 - Raid-HUD: Auftrags-Zeile im laufenden Raid; „worth X c“ im Inventar zeigt Grundpreis (nicht Ansehen/Verschleiß).
 - Season Pass: Kosmetik-Vorschau am Charakter, Teaser vor Saisonstart, Texte in `strings.json`, Titel/Rahmen/Deko als Belohnungen; Raid über 04:00 soll zum Tag des Raid-Starts zählen.
-- Aufträge: Neu-Würfeln für 10 % und Treuekiste (Masterplan 11.1).
+- ~~Aufträge: Neu-Würfeln für 10 % und Treuekiste (Masterplan 11.1)~~: fertig (22.12.).
 
 **P2**
 - Kampf: Champion-Namen anzeigen, Schadenszahlen nach Platte, gespawnte Scavenger ohne Avatar, Nacht-Bonus (mvp-check P2-1).
