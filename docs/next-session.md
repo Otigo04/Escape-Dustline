@@ -23,7 +23,9 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 - **Reihenfolge der Builder:** „Build Character Clips“, „Build Gear and Supplies“, zuletzt „Build Weapon Pack 2“.
 - **`PageFit`:** Die Startschätzung muss kleiner sein als der Platz im Fenster, sonst schrumpft `ModalHost` die Seite dauerhaft.
 - **Nicht getestet:** Play Mode und Handy (Weltkarte antippen, Stims und Zeitanzeige, Salve, Tempo der schweren Ausrüstung). Die Armbrust hat einen Ersatz-Sound.
-- **Läuft noch:** Überarbeitung der Quests mit den neuen Items, Waffen und Level-Grenzen.
+- **Quests überarbeitet:** 145 statt 93, 52 neue für Level 5 bis 38 (Kapitel und Belohnungen im Masterplan). Neue Zielart `USE` (Supply im Raid benutzen), neue Bedingungen `wear:<item>` und `buff:<item>`. Suburbs-Quests ab Level 4, Industrial ab 10. `QuestContentTests` prüft Level-Grenzen, Ketten und ob jedes Item zu bekommen ist. Laufende Quests behalten ihren Stand; vier verlangen ein anderes Item (`Q-QM-03-01`, `Q-QM-04-02`, `Q-WD-01-04`, `Q-AD-02-04`).
+- **Behoben:** Ziele „durchsuche Container X“ zählten nie (`WeaponCase` gegen `weapon_case`), `Q-QM-02-03` und `Q-WD-03-04` waren unlösbar.
+- **Offen:** Blaupausen gibt es noch nicht als Item, solche Belohnungen werden nur vorgemerkt. Quests geben 108 von höchstens 110 Kristallen, die neuen geben deshalb keine.
 
 ## Stand 22.12. nachmittags, PC: Fenster-Look, Waffenmodelle, Reiter
 

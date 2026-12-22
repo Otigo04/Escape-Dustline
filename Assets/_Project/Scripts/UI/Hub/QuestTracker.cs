@@ -227,7 +227,8 @@ namespace Dustline.UI
                 if (counts[i] < list[i].count)
                 {
                     string text = QuestText.Objective(list[i], book.Pack, book.World.ItemName);
-                    return (list[i].count > 1 ? $"{text}  {counts[i]}/{list[i].count}" : text, false);
+                    // the count first: the closed tracker cuts the end of a long line
+                    return (list[i].count > 1 ? $"{counts[i]}/{list[i].count}  {text}" : text, false);
                 }
             return ("Done: extract and turn it in", true);
         }
