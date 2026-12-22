@@ -110,6 +110,7 @@ namespace Dustline.Audio
             {
                 case Surface.Grass:
                 case Surface.Sand:
+                case Surface.Snow:
                     return "casing_grass";
                 case Surface.Dirt:
                 case Surface.Gravel:
@@ -151,6 +152,7 @@ namespace Dustline.Audio
             {
                 case Surface.Grass: return "impact_grass";
                 case Surface.Dirt:
+                case Surface.Snow:
                 case Surface.Sand:
                 case Surface.Gravel: return "impact_dirt";
                 case Surface.Wood: return "impact_wood";

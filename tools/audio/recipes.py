@@ -1,0 +1,213 @@
+"""Which recording becomes which game sound. Read by master.py; sources and licences: Assets/_Project/Audio/QUELLEN.md.
+
+from: recordings (wildcards allowed), {f, cut, pitch, pick} for a part of one, or a list of layers for a composed sound.
+split: a recording holds several hits. n: number of variants. max: longest length in seconds. pitch: semitones.
+"""
+W, I, F, L, U, M, A = "Sfx/Weapons", "Sfx/Impacts", "Sfx/Footsteps", "Sfx/Foley", "Sfx/UI", "Music", "Ambience"
+
+
+def cuts(f, *spans, **more):
+    return [dict(f=f, cut=list(s), **more) for s in spans]
+
+
+SOUNDS = {
+    # ---- weapons besides the shots
+    "explosion": dict(to=W, n=3, max=3.2, low=30, **{"from": ["explosions-4/explosion1_0", "Chunky_Explosion", "battle-at-sea/cannon_hit_1.ogg"]}),
+    "explosion_far": dict(to=W, n=3, max=3.5, gain=-8, low=30, slow=True, **{"from": ["Muffled_Distant_Explosion", "explosion_somewhere_far", {"f": "Chunky_Explosion", "pitch": -3}]}, lp=500),
+    "reload_mag_out": dict(to=W, n=3, gain=-10, max=0.4, split=True, gap=0.08, **{"from": cuts("assaultriflereload1", (0, 0.55)) + cuts("gunreload1", (0, 0.55)) + cuts("gun_reload.2", (0, 0.5))}),
+    "reload_mag_in": dict(to=W, n=3, gain=-9, max=0.4, split=True, gap=0.08, **{"from": cuts("assaultriflereload1", (0.5, 1.1)) + cuts("gunreload1", (0.5, 1.1)) + cuts("gun_reload.2", (0.4, 0.95))}),
+    "reload_slide": dict(to=W, n=3, gain=-9, max=0.6, **{"from": ["gun_reload.1", "shotguncock", {"f": "gun_reload.1", "pitch": 1.5}]}),
+    "reload_bolt": dict(to=W, n=3, gain=-9, max=0.7, pitch=-2, **{"from": ["shotguncock", "gun_reload.1", "mechanical2"]}),
+    "reload_shell": dict(to=W, n=4, gain=-11, max=0.3, split=True, gap=0.12, snap=14, lp=4500, **{"from": ["Subsequent Shells", "First Shell", "Shell in Chamber"]}),
+    "reload_pump": dict(to=W, n=2, gain=-9, max=0.6, **{"from": ["shotguncock", {"f": "shotguncock", "pitch": -2}]}),
+    "reload_cell_out": dict(to=W, n=2, gain=-11, max=0.6, **{"from": [[dict(f="metalLatch"), dict(f="steam hisses - Marker #1", at=0.05, db=-12, lp=6000, cut=[0, 0.5], out=0.35)], [dict(f="UnlockDoor.wav"), dict(f="steam hisses - Marker #3", at=0.08, db=-13, lp=6000, cut=[0, 0.5], out=0.35)]]}),
+    "reload_cell_in": dict(to=W, n=2, gain=-10, max=0.9, **{"from": [[dict(f="metal_button_press1"), dict(f="powerup.wav", at=0.08, db=-10, lp=2500, cut=[0, 0.8], out=0.4)], [dict(f="metal_button_press2"), dict(f="powerup.wav", at=0.1, db=-10, pitch=-3, lp=2200, cut=[0, 0.7], out=0.4)]]}),
+    "dry_fire": dict(to=W, n=3, gain=-12, max=0.15, snap=12, **{"from": ["metalClick", "sfx100v2_switch_01", "lock_03"]}),
+    "weapon_swap": dict(to=W, n=3, gain=-11, max=0.6, **{"from": [[dict(f="cloth1"), dict(f="metalLatch", at=0.18, db=-9)], [dict(f="handleSmallLeather.ogg"), dict(f="metal_interaction2", at=0.12, db=-8)], [dict(f="cloth2"), dict(f="lightclunk1", at=0.15, db=-7)]]}),
+    "grenade_pin": dict(to=W, n=2, gain=-11, max=0.6, **{"from": ["workshop - clink2", "workshop - clink3"]}),
+    "grenade_throw": dict(to=W, n=3, gain=-12, max=0.4, airy=True, **{"from": ["swishes/*swish-7.wav", "swishes/*swish-9.wav", "swishes/*swish-4.wav"]}, pitch=-3),
+    "casing_concrete": dict(to=W, n=4, gain=-18, max=0.6, bright=True, **{"from": ["workshop - ping.wav", "pings and scrapes - Marker #25", "pings and scrapes - Marker #26", "workshop - dull ping.wav"]}),
+    "casing_dirt": dict(to=W, n=3, gain=-19, max=0.2, lp=3500, **{"from": ["clink1_0", "clink2.wav", "clink3.wav"]}),
+    "casing_grass": dict(to=W, n=3, gain=-21, max=0.16, lp=2500, **{"from": ["clink2.wav", "clink3.wav", "clink1_0"]}),
+
+    # ---- impacts
+    "impact_flesh": dict(to=I, n=4, max=0.35, lp=3200, **{"from": ["qubodupImpactMeat01.flac", "qubodupImpactMeat02.flac", "wood_hit_07", "thud3"]}),
+    "impact_concrete": dict(to=I, n=5, max=0.6, **{"from": ["qubodupImpactStone.flac", "bfh1_rock_hit_01", "bfh1_rock_falling_02", "item_stone_01", "bfh1_rock_breaking_03"]}),
+    "impact_metal": dict(to=I, n=5, max=0.7, gain=-3, shrill=-7, **{"from": ["qubodupImpactMetal.flac", "bfh1_metal_hit_02", "bfh1_metal_hit_04", "bfh1_metal_hit_05", "metal_hit_01"]}),
+    "impact_wood": dict(to=I, n=5, max=0.45, **{"from": ["qubodupImpactWood.flac", "bfh1_wood_hit_02", "bfh1_wood_hit_03", "wood_hit_03", "sfx100v2_wood_hit_01"]}),
+    "impact_dirt": dict(to=I, n=4, max=0.4, gain=-3, lp=3000, **{"from": ["bfh1_rock_falling_02", "bfh1_hit_02", "stones_01", "bfh1_hit_07"]}),
+    "impact_grass": dict(to=I, n=4, max=0.35, gain=-6, lp=3800, **{"from": ["rustle10", "rustle09", "rustle05", "rustle02"]}, airy=True),
+    "impact_glass": dict(to=I, n=4, max=0.9, gain=-5, shrill=-6, **{"from": ["bfh1_glass_breaking_0[1346]"]}),
+    "bullet_whiz": dict(to=I, n=4, max=0.3, gain=-7, airy=True, slow=True, **{"from": ["swishes/*swish-3.wav", "swishes/*swish-8.wav", "swishes/*swish-9.wav", "swishes/*swish-6.wav"]}, pitch=5),
+
+    # ---- footsteps
+    "step_grass_walk": dict(to=F, n=6, max=0.4, gain=-4, lp=5000, airy=True, **{"from": ["leaves01", "leaves02", "rustle10", "rustle09", "rustle17", "rustle05"]}, pitch=-3),
+    "step_grass_run": dict(to=F, n=6, max=0.34, gain=-1, lp=5500, airy=True, **{"from": ["rustle10", "leaves01", "rustle09", "rustle12", "leaves02", "rustle02"]}, pitch=-2),
+    "step_dirt_walk": dict(to=F, n=6, max=0.32, gain=-3, lp=3200, **{"from": ["RPGsounds*footstep0[0-5]"]}, pitch=-1),
+    "step_dirt_run": dict(to=F, n=6, max=0.28, lp=3600, **{"from": ["RPGsounds*footstep0[2-7]"]}),
+    "step_gravel_walk": dict(to=F, n=6, max=0.6, gain=-4, **{"from": ["gravel_and_ice_0[2-7]"]}, pitch=-1),
+    "step_gravel_run": dict(to=F, n=6, max=0.45, gain=-1, **{"from": ["gravel_and_ice_08", "gravel_and_ice_09", "gravel_and_ice_1[0-4]"]}),
+    "step_concrete_walk": dict(to=F, n=6, max=0.35, gain=-3, **{"from": ["Fantozzi-Stone*.flac"]}, lp=4500, pitch=-1),
+    "step_concrete_run": dict(to=F, n=6, max=0.3, **{"from": ["Fantozzi-Stone*.flac"]}, lp=5500),
+    "step_wood_walk": dict(to=F, n=6, max=0.35, gain=-3, **{"from": ["wood_hit_09", "wood_hit_07", "wood_misc_06", "wood_misc_08", "wood_hit_05", "wood_misc_07"]}, lp=2600, pitch=-1),
+    "step_wood_run": dict(to=F, n=6, max=0.3, **{"from": ["wood_hit_09", "wood_hit_07", "wood_misc_06", "wood_misc_08", "wood_hit_05", "wood_misc_07"]}, lp=3400, pitch=0.6),
+    "step_metal_walk": dict(to=F, n=6, max=0.4, gain=-5, shrill=-8, **{"from": ["100-CC0-SFX_0/*metal_08", "metal_10", "metal_01", "metal_07", "metal_03", "metal_09"]}, lp=3500),
+    "step_metal_run": dict(to=F, n=6, max=0.35, gain=-2, shrill=-8, **{"from": ["metal_10", "100-CC0-SFX_0/*metal_08", "metal_07", "metal_01", "metal_09", "metal_03"]}, lp=4200, pitch=1),
+    "step_sand_walk": dict(to=F, n=6, max=0.4, gain=-4, **{"from": ["Fantozzi-Sand*.flac"]}, lp=4500, pitch=-1),
+    "step_sand_run": dict(to=F, n=6, max=0.34, gain=-1, **{"from": ["Fantozzi-Sand*.flac"]}, lp=5500),
+    "step_snow_walk": dict(to=F, n=6, max=0.6, gain=-4, **{"from": ["Snow_Shoes-0[1-6]"]}, pitch=-1),
+    "step_snow_run": dict(to=F, n=6, max=0.45, gain=-1, **{"from": ["Snow_Shoes-1[0-5]"]}),
+
+    # ---- foley
+    "player_hurt": dict(to=L, n=4, max=0.5, gain=-3, lp=3500, **{"from": [[dict(f="thud3"), dict(f="grunt_05", at=0.03, db=-6)], [dict(f="qubodupImpactMeat01.flac", lp=2500), dict(f="hurt_05", at=0.03, db=-6)], [dict(f="thud2"), dict(f="hurt_03", at=0.03, db=-6)], [dict(f="qubodupImpactMeat02.flac", lp=2500), dict(f="grunt_04", at=0.03, db=-6)]]}),
+    "body_fall": dict(to=L, n=3, max=0.8, gain=-2, lp=2500, **{"from": [[dict(f="thud2"), dict(f="dropLeather", at=0.1, db=-3), dict(f="cloth1", db=-8)], [dict(f="bfh1_hit_02"), dict(f="cloth2", at=0.02, db=-4), dict(f="thud3", at=0.16, db=-6)], [dict(f="dropLeather"), dict(f="wood_hit_07", at=0.08, db=-4), dict(f="cloth3", at=0.05, db=-6)]]}),
+    "dodge_roll": dict(to=L, n=3, max=0.6, gain=-8, lp=3500, airy=True, **{"from": [[dict(f="cloth1"), dict(f="thud3", at=0.2, db=-9)], [dict(f="cloth4"), dict(f="dropLeather", at=0.18, db=-8)], [dict(f="cloth2"), dict(f="thud2", at=0.2, db=-10)]]}),
+    "heartbeat": dict(to=L, n=1, max=1.0, gain=-3, low=28, slow=True, **{"from": cuts("heartbeat.mp3_.flac", (0, 1.4))}),
+    "crate_open": dict(to=L, n=3, max=0.9, gain=-6, **{"from": [[dict(f="metalLatch"), dict(f="doorOpen_1", at=0.08, db=-3)], [dict(f="UnlockDoor.wav"), dict(f="wood_misc_04", at=0.22, db=-2)], [dict(f="metalClick"), dict(f="creak3", at=0.12, db=-6), dict(f="wood_close_01", at=0.3, db=-4)]]}),
+    "loot_rummage": dict(to=L, n=4, max=1.0, gain=-9, airy=True, shrill=-7, **{"from": [[dict(f="clothBelt.ogg"), dict(f="handleSmallLeather2", at=0.3, db=-3)], [dict(f="cloth1"), dict(f="metal_02", at=0.2, db=-12), dict(f="cloth4", at=0.4, db=-2)], [dict(f="handleSmallLeather.ogg"), dict(f="beltHandle2", at=0.25, db=-7), dict(f="cloth2", at=0.4)], [dict(f="cloth3"), dict(f="item_wood_01", at=0.25, db=-9), dict(f="clothBelt.ogg", at=0.35, db=-3)]]}),
+    "loot_reveal": dict(to=L, n=2, max=1.4, gain=-9, **{"from": [[dict(f="bell_ding3"), dict(f="cloth2", db=-10)], [dict(f="bell_ding4", pitch=2), dict(f="cloth4", db=-10)]]}),
+    "kill_streak": dict(to=L, n=2, max=1.5, gain=-7, **{"from": [[dict(f="bell_ding4", pitch=-3), dict(f="bell_ding4", at=0.12, pitch=2, db=-2)], [dict(f="bell_ding3", pitch=-5), dict(f="bell_ding3", at=0.12, db=-2)]]}),
+    "ui_tap": dict(to=U, n=3, max=0.12, **{"from": ["UI_SFX_Set/rollover2", "UI_SFX_Set/click2", "UI_SFX_Set/switch7", "UI_SFX_Set/switch3.wav"]}, lp=4500),
+
+    # ---- Industrial Zone and Harvest Fields
+    "shift_siren": dict(to=L, n=1, max=6.4, slow=True, gain=-4, **{"from": [[dict(f="siren_0", cut=[26.1, 32.0], pitch=-2, **{"in": 0.7, "out": 1.5})]]}, lp=2600, airy=True),
+    "storm_siren": dict(to=L, n=1, max=6.4, slow=True, gain=-4, **{"from": [[dict(f="siren_0", cut=[21.5, 26.1], pitch=-5, **{"in": 0.8, "out": 1.5})]]}, lp=1800, airy=True),
+    "train_horn": dict(to=L, n=2, max=3.5, slow=True, gain=-4, airy=True, lp=2200, **{"from": [[dict(f="theircoming3_0", cut=[0, 1.1], out=0.3), dict(f="theircoming3_0", cut=[0, 2.4], at=1.2, out=0.6)], [dict(f="theircoming3_0", cut=[0, 1.6], out=0.4, pitch=-2)]]}),
+    "train_brake": dict(to=L, n=1, max=5, slow=True, gain=-7, shrill=-9, airy=True, **{"from": [[dict(f="workshop - scrapes", cut=[0, 5], pitch=-7, lp=2600, **{"in": 0.4, "out": 1.5}), dict(f="rocket_engine.001", cut=[0.5, 5.5], db=-4, **{"in": 0.3, "out": 2})]]}),
+    "press_horn": dict(to=L, n=1, max=1.2, gain=-4, slow=True, airy=True, lp=2400, **{"from": cuts("theircoming3_0", (0, 1.0), pitch=3)}),
+    "press_slam": dict(to=L, n=2, max=2.2, low=30, **{"from": [[dict(f="clang - Marker #10.wav"), dict(f="bang_03", db=-2), dict(f="bfh1_metal_falling_01", at=0.12, db=-9)], [dict(f="clang - Marker #11.wav"), dict(f="bang_10", db=-3, lp=1500), dict(f="workshop - loud clatter", at=0.15, db=-12)]]}),
+    "press_lever": dict(to=L, n=1, max=0.6, gain=-6, **{"from": ["mechanical-sounds/clank1"]}, pitch=-2),
+    "furnace_bell": dict(to=L, n=1, max=4.5, gain=-6, shrill=-8, **{"from": [[dict(f="clang - Marker #3.wav", at=[0, 0.85, 1.7], cut=[0, 2.6], out=1.2)]]}),
+    "slag_flow": dict(to=L, n=1, loop=True, cross=0.6, gain=-8, **{"from": ["water_boiling"]}, pitch=-9),
+    "steam_hiss": dict(to=L, n=2, max=1.8, gain=-10, airy=True, bright=True, slow=True, **{"from": ["steam hisses - Marker #1", "steam hisses - Marker #3"]}, lp=5000, pitch=-3),
+    "steam_burst": dict(to=L, n=3, max=1.2, gain=-5, airy=True, **{"from": [[dict(f="steam hisses - Marker #%d" % k, lp=4500, cut=[0, 1.2], out=0.9), dict(f="bang_0%d" % b, db=-9, lp=700)] for k, b in ((1, 3), (2, 7), (4, 8))]}),
+    "gas_leak": dict(to=L, n=1, loop=True, cross=0.5, gain=-12, bright=True, **{"from": ["Compressed Gas Leak"]}, pitch=-7),
+    "electric_crackle": dict(to=L, n=2, max=1.4, gain=-9, airy=True, shrill=-8, snap=8, **{"from": cuts("snaploop", (0.2, 1.7), (2.2, 3.8))}, lp=4500),
+    "electric_zap": dict(to=L, n=3, max=0.9, gain=-6, airy=True, shrill=-8, **{"from": ["electricity-game-sound-pack/hit.wav", "electricity-game-sound-pack/groundhit", "buzz_0"]}, lp=6000),
+    "power_down": dict(to=L, n=1, max=2.6, gain=-5, slow=True, airy=True, **{"from": ["MachinePowerOff"]}, lp=3500, pitch=-3),
+    "power_up": dict(to=L, n=1, max=2.6, gain=-6, slow=True, airy=True, **{"from": [[dict(f="switch on.wav"), dict(f="loop_generator_1", at=0.25, db=-4, lp=900, **{"in": 1.2, "out": 0.9}, cut=[0, 2.4])]]}),
+    "vault_door": dict(to=L, n=1, max=4, gain=-2, slow=True, low=30, airy=True, **{"from": [[dict(f="old_elevator_door", pitch=-6, lp=2200), dict(f="clang - Marker #9.wav", at=2.6, db=-6, cut=[0, 1.6], out=1.0)]]}),
+    "crane_groan": dict(to=L, n=2, max=3, snap=22, gain=-6, slow=True, shrill=-8, airy=True, **{"from": cuts("creaky_door_hinge", (0, 2.1), (2.1, 4.3))}, lp=1800, pitch=-10),
+    "crate_drop": dict(to=L, n=2, max=1.6, gain=-1, **{"from": [[dict(f="bang_10", lp=900), dict(f="workshop - metal clatter", db=-7)], [dict(f="bang_03", lp=900), dict(f="bfh1_metal_falling_02", db=-6), dict(f="workshop - clatter", at=0.12, db=-14)]]}),
+    "metal_drip": dict(to=L, n=3, max=0.6, gain=-14, **{"from": ["workshop - ping2", "plop_01", "plop_02"]}, lp=3500),
+    "field_fire": dict(to=L, n=2, max=5, gain=-8, slow=True, airy=True, **{"from": cuts("fireplace-sound-loop/fire", (1, 6.5), (12, 17.5))}, lp=5000, pitch=-2),
+    "storm_gust": dict(to=L, n=3, max=4, gain=-6, slow=True, airy=True, **{"from": [[dict(f="wind1/wind%d" % k, cut=[c, c + 4], **{"in": 1.0, "out": 1.6}), dict(f="noise_01", loop=4, db=-15, hp=2000, lp=5000, **{"in": 1.2, "out": 1.6})] for k, c in ((1, 5), (2, 20), (3, 40))]}),
+    "combine_start": dict(to=L, n=1, max=3.5, gain=-4, slow=True, airy=True, **{"from": [[dict(f="Car_Engine_Start_Up", pitch=-7, lp=1800), dict(f="engine_sound.mp3", cut=[6, 8.5], at=1.6, db=-3, **{"in": 0.7, "out": 0.8})]]}),
+    "combine_engine": dict(to=L, n=2, max=3.4, gain=-5, slow=True, airy=True, **{"from": [[dict(f="engine_sound.mp3", cut=[6, 9.2], **{"in": 0.25, "out": 0.4}), dict(f="workshop - machine", cut=[3, 6.2], db=-13, lp=2500, **{"in": 0.25, "out": 0.4})], [dict(f="engine_sound_1.mp3", cut=[9, 12.2], **{"in": 0.25, "out": 0.4}), dict(f="workshop - machine", cut=[6, 9.2], db=-13, lp=2500, **{"in": 0.25, "out": 0.4})]]}),
+    "combine_stop": dict(to=L, n=1, max=2.8, gain=-5, slow=True, airy=True, **{"from": ["Car_Engine_Turning_Off"]}, pitch=-6, lp=1800),
+    "plane_flyby": dict(to=L, n=1, max=6, gain=-3, slow=True, airy=True, **{"from": [[dict(f="engine_sound_1.mp3", cut=[4, 9.5], pitch=5, **{"in": 2.6, "out": 2.4})]]}, lp=2600),
+    "pivot_start": dict(to=L, n=1, max=3.2, gain=-7, slow=True, airy=True, **{"from": [[dict(f="pump_01", lp=1800, **{"in": 0.8, "out": 1.0}), dict(f="creak2", at=0.5, db=-6, pitch=-6)]]}),
+    "sprinkler": dict(to=L, n=2, max=1.6, gain=-13, slow=True, airy=True, **{"from": [[dict(f="steam hisses - Marker #%d" % k, lp=4500, cut=[0, 0.16], at=[0, 0.27, 0.54, 0.81, 1.08], **{"in": 0.03, "out": 0.1})] for k in (2, 4)]}),
+
+    # ---- Depot
+    "crossing_bell": dict(to=L, n=2, max=0.85, gain=-7, shrill=-7, **{"from": ["bell_ding1", "bell_ding2"]}),
+    "express_pass": dict(to=L, n=2, max=4.6, low=30, slow=True, airy=True, **{"from": [[dict(f="rocket_engine.001", cut=[c / 10, c / 10 + 4.4], pitch=2, **{"in": 1.3, "out": 1.8}), dict(f="wind1/wind2", cut=[c, c + 4.4], db=-4, **{"in": 1.4, "out": 1.8}), dict(f="bfh1_metal_hit_02", lp=1500, pitch=-7, db=-8, at=[1.2, 1.32, 1.68, 1.8, 2.16, 2.28, 2.64, 2.76, 3.12, 3.24])] for c in (3, 10)]}),
+    "steam_chuff": dict(to=L, n=4, max=0.42, gain=-6, airy=True, **{"from": [[dict(f="steam hisses - Marker #%d" % k, lp=1900, cut=[0.02, 0.42], **{"in": 0.015, "out": 0.3}), dict(f="bang_03", db=-9, lp=350, cut=[0, 0.4], out=0.25)] for k in (1, 2, 3, 4)]}),
+    "steam_whistle": dict(to=L, n=2, max=2.5, gain=-7, slow=True, airy=True, shrill=-7, **{"from": ["steamwhistle_0", "steam_whistle.wav"]}, lp=3500, pitch=-2),
+    "wagon_roll": dict(to=L, n=3, max=2.6, gain=-6, slow=True, airy=True, **{"from": [[dict(f="bowling_roll-nofadeout", cut=[c, c + 2.4], **{"in": 0.4, "out": 0.8}), dict(f="metal_10", lp=1800, pitch=-5, db=-4, at=[0.5, 0.68, 1.5, 1.68])] for c in (0.3, 0.9, 1.5)]}),
+    "flap_board": dict(to=L, n=3, max=0.24, gain=-12, **{"from": [[dict(f="typewriter", at=[0, 0.05, 0.1, 0.15], lp=4500)], [dict(f="bookFlip3")], [dict(f="typewriter", pitch=-3, at=[0, 0.06, 0.12], lp=4500)]]}),
+    "coupling_clank": dict(to=L, n=3, max=1.4, gain=-2, low=35, **{"from": [[dict(f="Harder Metal Hits.wav", cut=[0, 0.5], out=0.3), dict(f="clang - Marker #8.wav", db=-3, cut=[0, 1.4], out=0.9)], [dict(f="metal_slam_01", pitch=-5), dict(f="clang - Marker #6.wav", db=-3, cut=[0, 1.4], out=0.9)], [dict(f="Metal Hit 1.wav", pitch=-3), dict(f="clang - Marker #7.wav", db=-3, cut=[0, 1.4], out=0.9)]]}),
+    "turntable_turn": dict(to=L, n=1, loop=True, cross=0.8, gain=-9, **{"from": ["loop_generator_1"]}, pitch=-2),
+    "gate_roll": dict(to=L, n=2, max=2.4, gain=-3, slow=True, airy=True, **{"from": [[dict(f="old_elevator_door", pitch=p, lp=2400, cut=[0, 2.4], out=0.7), dict(f="bowling_roll-nofadeout", cut=[0, 2.2], db=-3, **{"in": 0.1, "out": 0.9})] for p in (-4, -6)]}),
+    "ghost_arrival": dict(to=L, n=1, max=6.5, gain=-3, slow=True, airy=True, low=30, **{"from": [[dict(f="rocket_engine.001", cut=[0, 6], **{"in": 2, "out": 2.5}), dict(f="steam hisses - Marker #2", at=[1.2, 3.4], db=-12, lp=2200, out=0.9), dict(f="steamwhistle_0", at=2.4, db=-14, pitch=-7, lp=1200, **{"in": 0.5, "out": 1.2})]]}),
+    "derail_crash": dict(to=L, n=1, max=3.6, low=30, **{"from": [[dict(f="ship_ram_ship_shortened", cut=[0, 3.4], out=1.4), dict(f="clang - Marker #11.wav", at=0.25, db=-3, cut=[0, 2.5], out=1.2), dict(f="workshop - loud clatter", at=0.7, db=-8), dict(f="stones_03", at=1.1, db=-9)]]}),
+    "turret_shot": dict(to=L, n=2, max=2.2, low=30, **{"from": ["cannon_fire_0", {"f": "cannon_02", "pitch": -4}]}, lp=3500),
+    "mail_drop": dict(to=L, n=2, max=0.7, gain=-6, lp=2200, **{"from": [[dict(f="dropLeather", pitch=-3), dict(f="thud3", db=-4)], [dict(f="cloth1", db=-4), dict(f="thud2", at=0.05)]]}),
+
+    # ---- Blackpine Forest
+    "ice_crack": dict(to=L, n=4, max=1.4, gain=-6, shrill=-6, **{"from": ["LedasLuzta.ogg", "LedasLuzta2.ogg", "LedasLuzta4.ogg", "LedasLuzta5.ogg"]}, pitch=-5, lp=5000),
+    "ice_break": dict(to=L, n=2, max=1.8, gain=-1, low=35, **{"from": [[dict(f="LedasLuzta33", pitch=-7), dict(f="bang_03", db=-4, lp=700), dict(f="bfh1_rock_breaking_01", db=-5, pitch=-4)], [dict(f="LedasLuzta4", pitch=-8), dict(f="bang_10", db=-4, lp=700), dict(f="bfh1_rock_breaking_02", db=-5, pitch=-4)]]}),
+    "ice_splash": dict(to=L, n=2, max=1.3, gain=-3, airy=True, **{"from": [[dict(f="splash_01", pitch=-4), dict(f="splash_05", at=0.12, db=-4)], [dict(f="splash_03", pitch=-4), dict(f="splash_08", at=0.15, db=-4)]]}, lp=5000),
+    "ice_freeze": dict(to=L, n=1, max=2.0, gain=-12, airy=True, **{"from": [[dict(f="LedasLuzta2.ogg", at=[0, 0.7], pitch=2, lp=6000, db=-3), dict(f="LedasLuzta5.ogg", at=[0.3, 1.0], pitch=4, lp=6000, db=-6)]]}),
+    "trap_snap": dict(to=L, n=2, max=0.8, gain=-2, **{"from": [[dict(f="metal_slam_01"), dict(f="chain_01", at=0.06, db=-14, lp=5000)], [dict(f="Hard Metal Hits.wav", cut=[0, 0.4], out=0.25), dict(f="metal_spring_02", at=0.02, db=-10), dict(f="chain_02", at=0.08, db=-14, lp=5000)]]}),
+    "trap_net": dict(to=L, n=2, max=0.9, gain=-8, airy=True, slow=True, **{"from": [[dict(f="swishes/*swish-9.wav", pitch=-5), dict(f="cloth1", at=0.15, db=-3), dict(f="rustle05", at=0.2, db=-9, lp=4000)], [dict(f="swishes/*swish-7.wav", pitch=-5), dict(f="clothBelt.ogg", at=0.15, db=-4, lp=4000), dict(f="cloth2", at=0.2, db=-3)]]}),
+    "trap_creak": dict(to=L, n=2, max=0.45, gain=-8, slow=True, airy=True, **{"from": cuts("tree_creak.flac", (0.2, 0.75), (2.0, 2.55))}, lp=3500),
+    "trap_log": dict(to=L, n=2, max=1.1, gain=-2, low=35, **{"from": [[dict(f="swishes/*swish-9.wav", pitch=-8, db=-8), dict(f="workshop - wood clap.wav", at=0.2, pitch=-5), dict(f="wood_hit_07", at=0.2, db=-1)], [dict(f="swishes/*swish-7.wav", pitch=-8, db=-8), dict(f="workshop - wood clap 2", at=0.2, pitch=-6), dict(f="bang_03", at=0.2, db=-5, lp=600)]]}, slow=True),
+    "sled_ride": dict(to=L, n=2, max=1.5, gain=-9, slow=True, airy=True, **{"from": [[dict(f="noise_02", cut=[0.2, 1.6], lp=2400, hp=300, **{"in": 0.3, "out": 0.4}), dict(f="Snow_Shoes-0%d" % k, at=[0.1, 0.6], db=-9)] for k in (3, 5)]}),
+    "sled_hit": dict(to=L, n=2, max=0.8, gain=-2, **{"from": [[dict(f="thud2"), dict(f="Snow_Shoes-12", at=0.05, db=-5), dict(f="wood_hit_07", db=-2)], [dict(f="thud3"), dict(f="Snow_Shoes-14", at=0.05, db=-5), dict(f="bfh1_hit_02", db=-2)]]}),
+    "gondola_bell": dict(to=L, n=1, max=3.6, gain=-8, shrill=-7, **{"from": [[dict(f="bell_ding1", at=[0, 0.6, 1.2])]]}),
+    "gondola_run": dict(to=L, n=1, max=8, gain=-9, slow=True, airy=True, **{"from": [[dict(f="loop_generator_1", loop=8, lp=1100, **{"in": 1.5, "out": 2.5}), dict(f="winch - Marker #8", at=[0.6, 4.0], db=-15, lp=3000)]]}),
+    "stag_call": dict(to=L, n=2, max=3.2, gain=-7, slow=True, airy=True, far=0.9, cut=1600, **{"from": cuts("hunting_horn", (0.45, 1.95), (3.5, 5.05), pitch=-5)}),
+    "season_horn": dict(to=L, n=1, max=3.2, gain=-4, slow=True, airy=True, **{"from": cuts("hunting_horn", (1.98, 5.0))}),
+    "whiteout_wind": dict(to=L, n=3, max=4.4, gain=-7, slow=True, airy=True, **{"from": [[dict(f="windy_ambiance_0", cut=[c, c + 4.4], pitch=2, **{"in": 1.1, "out": 1.4})] for c in (6, 25, 50)]}),
+    "market_music": dict(to=L, n=1, max=5.2, gain=-9, slow=True, airy=True, **{"from": cuts("musicbox1_spooky_waltz", (0, 5.2))}, pitch=-0.4),
+    "market_lights": dict(to=L, n=1, max=1.8, gain=-9, slow=True, airy=True, **{"from": [[dict(f="switch on.wav"), dict(f="loop_generator_1", at=0.1, db=-13, pitch=5, lp=1500, cut=[0, 1.5], **{"in": 0.3, "out": 0.9})]]}),
+    "season_flare": dict(to=L, n=1, max=1.6, gain=-8, slow=True, airy=True, **{"from": [[dict(f="ignition.flac", lp=5000), dict(f="steam hisses - Marker #1", at=0.3, db=-9, lp=3500, cut=[0, 1.2], out=0.9)]]}),
+    "wolf_howl": dict(to=L, n=3, max=5.2, gain=-5, slow=True, airy=True, denoise=30, steady=True, low=260, **{"from": cuts("wolf_howls", (3.3, 8.4), (8.6, 13.6), (20.2, 26.0))}, lp=2600),
+    "wolf_growl": dict(to=L, n=3, max=0.8, gain=-4, slow=True, **{"from": ["dog-growl", "dog-grumble", "dog-snarl"]}, pitch=-3, lp=4000),
+    "wolf_bite": dict(to=L, n=3, max=0.4, gain=-4, **{"from": [[dict(f="dog-snarl", cut=[c, c + 0.32], pitch=p, out=0.12), dict(f="wood_cracking_04", at=0.12, db=-9, pitch=-4)] for c, p in ((0.05, -2), (0.2, -3), (0.12, -1))]}),
+
+    # ---- music and ambience
+    "music_base": dict(to=M, n=2, loop=True, cross=1.5, gain=-3, squeeze=2, **{"from": ["post-apocalyptic_morning_bpm80_0", "spagetti_western"]}),
+    "music_explore": dict(to=M, n=2, loop=True, cross=1.5, gain=-5, squeeze=4, **{"from": ["post-apocalyptic_afternoon_bpm85_0", "emptycity-background-music/EmptyCity"]}),
+    "music_night": dict(to=M, n=2, loop=True, cross=4, gain=-6, squeeze=4, **{"from": ["post-apocalyptic_night_bpm80_0", {"f": "horror-atmosphere/Juhani", "cut": [20, 170]}]}),
+    "music_combat": dict(to=M, n=1, loop=True, cross=0.05, gain=-2, squeeze=4, **{"from": ["KOHLE_UND_STAHL"]}),
+    "music_boss": dict(to=M, n=1, loop=True, cross=0.05, gain=-1.5, squeeze=4, **{"from": ["western_rock-metal_song"]}),
+    "amb_camp": dict(to=A, n=1, loop=True, cross=4, **{"from": [[dict(f="fireplace-sound-loop/fire", loop=74, db=-2), dict(f="windy_ambiance_0", cut=[0, 74], db=-9, lp=800)]]}),
+    "amb_day": dict(to=A, n=1, loop=True, cross=4, gain=-2, **{"from": [[dict(f="Forest 2.wav", cut=[0, 72]), dict(f="windy_ambiance_0", cut=[8, 80], db=-7, lp=900)]]}),
+    "amb_night": dict(to=A, n=1, loop=True, cross=4, gain=-4, **{"from": [[dict(f="crickets_1", loop=74, lp=4500, db=-9), dict(f="windy_ambiance_0", cut=[14, 88], lp=600)]]}),
+    "amb_industrial": dict(to=A, n=1, loop=True, cross=3, gain=-3, **{"from": cuts("factory-ambiance/Factory", (10, 70))}, lp=1800),
+}
+
+# ---- Kestrel Quarry
+QUARRY = {
+    "blast_horn": dict(to=L, n=2, max=1.5, gain=-4, slow=True, airy=True, **{"from": cuts("theircoming_0", (0, 2.4), (3.4, 5.8))}, lp=1800),
+    "quarry_siren": dict(to=L, n=1, max=5.5, gain=-6, slow=True, airy=True, **{"from": cuts("siren_0", (26.1, 32.0))}, lp=1500, pitch=-6),
+    "quarry_blast": dict(to=L, n=3, max=3.6, low=28, gain=3, **{"from": [[dict(f="explosions-4/explosion1_0", lp=3500), dict(f="Muffled_Distant_Explosion", at=0.05, db=-2), dict(f="bfh1_rock_breaking_01", at=0.25, db=-9)], [dict(f="Chunky_Explosion", lp=3000), dict(f="Muffled_Distant_Explosion", at=0.08, db=-2), dict(f="stones_03", at=0.4, db=-9)], [dict(f="cannon_hit_1.ogg", lp=3500, pitch=-3), dict(f="Muffled_Distant_Explosion", db=-1), dict(f="bfh1_rock_breaking_02", at=0.3, db=-9)]]}),
+    "rubble_fall": dict(to=L, n=3, max=2.8, gain=-4, slow=True, airy=True, **{"from": [[dict(f="stones_0%d" % a), dict(f="stones_0%d" % b, at=0.45, db=-2, pitch=-3), dict(f="bfh1_rock_falling_0%d" % c, at=0.9, db=-4), dict(f="stones_0%d" % a, at=1.2, db=-6, pitch=2)] for a, b, c in ((1, 3, 1), (2, 1, 3), (3, 2, 5))]}, lp=5000),
+    "blast_plunger": dict(to=L, n=2, max=0.8, gain=-5, **{"from": [[dict(f="workshop - ratchet1", cut=[0, 0.4], db=-5, lp=4500), dict(f="lightclunk1", at=0.35)], [dict(f="workshop - ratchet1", cut=[1, 1.4], db=-5, lp=4500), dict(f="mechanical-sounds/clank1", at=0.35)]]}),
+    "ropeway_run": dict(to=L, n=2, max=2.6, gain=-9, slow=True, airy=True, **{"from": [[dict(f="winch - Marker #8", cut=[c, c + 2.2], lp=2600, pitch=-4, **{"in": 0.3, "out": 0.5}), dict(f="bowling_roll-nofadeout", cut=[0.3, 2.6], db=-3, **{"in": 0.3, "out": 0.6})] for c in (0.1, 1.2)]}),
+    "ropeway_dock": dict(to=L, n=2, max=1.2, gain=-4, **{"from": [[dict(f="clang - Marker #6.wav", cut=[0, 1.2], out=0.9), dict(f="metal_10", db=-4)], [dict(f="clang - Marker #8.wav", cut=[0, 1.2], out=0.9), dict(f="metal_07", db=-4)]]}),
+    "crusher_lever": dict(to=L, n=1, max=0.6, gain=-4, **{"from": ["mechanical-sounds/clank1"]}, pitch=-4),
+    "crusher_start": dict(to=L, n=1, max=2.4, gain=-4, slow=True, airy=True, **{"from": [[dict(f="Car_Engine_Start_Up", pitch=-9, lp=1500, cut=[0, 1.3], out=0.4), dict(f="loop_generator_1", cut=[0, 1.9], at=0.5, **{"in": 0.7, "out": 0.7})]]}),
+    "crusher_run": dict(to=L, n=2, max=1.8, gain=-7, slow=True, airy=True, **{"from": [[dict(f="loop_generator_1", cut=[c, c + 1.8], **{"in": 0.15, "out": 0.25}), dict(f="workshop - machine", cut=[c + 3, c + 4.8], db=-10, lp=2500, **{"in": 0.15, "out": 0.25})] for c in (0.5, 2.5)]}),
+    "crusher_bite": dict(to=L, n=3, max=0.7, gain=-6, **{"from": [[dict(f="bfh1_rock_breaking_0%d" % k, pitch=-3), dict(f="metal_%s" % m, db=-4, pitch=-4)] for k, m in ((1, "10"), (2, "07"), (3, "09"))]}, lp=4000),
+    "rock_crack": dict(to=L, n=2, max=0.9, gain=-3, **{"from": [[dict(f="bfh1_rock_breaking_03", pitch=-4), dict(f="wood_cracking_04", pitch=-6, db=-5), dict(f="stones_04", at=0.3, db=-6)], [dict(f="bfh1_rock_breaking_02", pitch=-5), dict(f="wood_cracking_02", pitch=-7, db=-5), dict(f="stones_04", at=0.35, db=-6, pitch=-2)]]}),
+    "rock_roll": dict(to=L, n=2, max=2.2, gain=-2, slow=True, airy=True, low=35, **{"from": [[dict(f="bang_03", lp=500, db=-3), dict(f="bowling_roll-nofadeout", cut=[c, c + 2], lp=1500, **{"in": 0.05, "out": 1.0}), dict(f="stones_0%d" % k, at=0.2, db=-6)] for c, k in ((0.2, 1), (1.0, 3))]}),
+    "kestrel_rise": dict(to=L, n=2, max=0.9, gain=-8, slow=True, airy=True, **{"from": [[dict(f="cloth%d.ogg" % k, cut=[0, 0.16], out=0.08, at=[0, 0.11, 0.21, 0.31, 0.42, 0.54], hp=300)] for k in (2, 4)]}, lp=4000),
+    "lake_drain": dict(to=L, n=1, max=6, gain=-6, slow=True, airy=True, **{"from": [[dict(f="sfx100v2_loop_water_02", cut=[0, 6], pitch=-5, **{"in": 0.8, "out": 2}), dict(f="water_boiling", cut=[0, 4], at=1, pitch=-8, db=-3, **{"in": 0.8, "out": 1.5})]]}, lp=3000),
+    "lake_fill": dict(to=L, n=1, max=6, gain=-6, slow=True, airy=True, **{"from": [[dict(f="sfx100v2_loop_water_03", cut=[0, 6.2], pitch=-3, **{"in": 1.2, "out": 2.2})]]}, lp=3200),
+    "truck_horn": dict(to=L, n=2, max=2.6, gain=-3, slow=True, airy=True, **{"from": cuts("theircoming_0", (0, 3.2), (3.4, 6.6))}, lp=1900, pitch=2),
+    "truck_engine": dict(to=L, n=2, max=4.4, gain=-3, slow=True, airy=True, **{"from": [[dict(f=f, cut=[c, c + 4.2], pitch=-3, **{"in": 1.1, "out": 1.7})] for f, c in (("engine_sound.mp3", 6), ("engine_sound_1.mp3", 9))]}),
+    "truck_crash": dict(to=L, n=1, max=3.4, low=30, gain=1, **{"from": [[dict(f="ship_ram_ship_shortened", cut=[0, 3.2], out=1.4), dict(f="clang - Marker #10.wav", at=0.15, db=-3, cut=[0, 2.4], out=1.2), dict(f="stones_03", at=0.9, db=-6), dict(f="stones_01", at=1.5, db=-9)]]}),
+    "shift_whistle": dict(to=L, n=1, max=2.6, gain=-8, slow=True, airy=True, shrill=-8, **{"from": [[dict(f="steamwhistle_0", cut=[0, 1.0], out=0.15), dict(f="steamwhistle_0", at=1.05, pitch=-4, cut=[0, 1.6], out=0.5)]]}, lp=3000),
+}
+SOUNDS.update(QUARRY)
+
+# ---- shots: real recordings, one shot each. near = beside the barrel, wide = from some distance with the air around it
+GUNS = {
+    #            near takes                                              length  semitones  gain
+    "pistol": (("X_39P", 1.41, 6.45, 10.68), ("F_47P", 0.33, 4.42), 0.55, 0, -2),
+    "revolver": (("V_27P", 0.80, 6.23), ("A_42P", 0.94, 5.01), 0.8, -2, -1.5),
+    "smg": (("G_31P", 0.31, 3.50, 6.74), ("P_30P", 0.97, 4.39), 0.4, 0, -4),
+    "rifle": (("C_28P", 0.61, 3.26, 6.03, 9.17), ("D_32P", 0.70,), 0.6, 0, -2.5),
+    "lmg": (("U_14P", 3.58, 6.77, 10.23, 13.32, 16.81), None, 0.6, -2, -2.5),
+    "shotgun": (("O_21P", 0.43, 3.47), ("K_22P", 0.84, 7.46), 0.95, 0, -1),
+    "sawedoff": (("N_30P", 1.70, 4.97), ("H_21P", 0.46, 3.08), 0.85, -2, -1),
+    "sniper": (("M_21P", 1.03, 5.03, 9.17, 14.16), ("W_29P", 0.58), 1.4, -1, -1),
+}
+FAR = {"pistol": ("X_31P", 1.08, 5.25), "revolver": ("V_22P", 0.67, 5.51), "smg": ("G_20P", 0.34, 2.26, 5.27), "rifle": ("C_31P", 0.35, 4.42), "lmg": ("U_19P", 2.62, 8.03, 12.81),
+       "shotgun": ("O_17P", 0.69, 3.71), "sawedoff": ("N_26P", 0.78, 4.58, 7.96), "sniper": ("M_26P", 1.14, 6.11, 10.76)}
+
+
+def bodied(kind, *groups):
+    """The crack from beside the barrel, the body and the tail from the same gun recorded further away: alone the near take
+    has a hole between the crack and the echo from the trees."""
+    near = [(g[0], t) for g in groups if g for t in g[1:]]
+    wide = [(FAR[kind][0], t) for t in FAR[kind][1:]]
+    return [[dict(f=f, cut=[t - 0.03, t + 0.17], out=0.12, denoise=0), dict(f=wide[i % len(wide)][0], cut=[wide[i % len(wide)][1] - 0.03, wide[i % len(wide)][1] + 1.9], db=-6, lp=6500, denoise=0, out=0.5)]
+            for i, (f, t) in enumerate(near)]
+
+
+def takes(*groups):
+    return [c for g in groups if g for t in g[1:] for c in cuts(g[0], (t - 0.03, t + 1.9))]
+
+
+for kind, (a, b, length, semi, gain) in GUNS.items():
+    SOUNDS["shot_" + kind] = dict(to=W, n=5 if b or len(a) > 4 else 4, max=length, pitch=semi, gain=gain, snap=20, lp=10000, low=45, shrill=-7, squeeze=7, denoise=0, air=0.22, **{"from": bodied(kind, a, b)})
+    SOUNDS["shot_" + kind + "_far"] = dict(to=W, n=3, max=1.8, pitch=semi, gain=gain - 8, far=1.1, cut=900, low=40, slow=True, airy=True, **{"from": takes(FAR[kind])})
+
+SOUNDS["shot_energy"] = dict(to=W, n=4, max=0.5, gain=-3, snap=20, airy=True, shrill=-8, lp=6000, **{"from": [[dict(f="F_47P", cut=[0.31, 0.9], db=-3, lp=1800), dict(f="sci-fi-sfx/shoot_01", db=-4, pitch=p), dict(f="electricity-game-sound-pack/groundhit", db=-8, pitch=p)] for p in (-5, -6, -4, -7)]})
+SOUNDS["shot_railgun"] = dict(to=W, n=4, max=1.3, gain=-1, slow=True, airy=True, shrill=-8, lp=6000, **{"from": [[dict(f="electricity-game-sound-pack/powerup", cut=[1.2, 1.5], db=-14, pitch=p, lp=3000, out=0.02), dict(f="M_21P", cut=[1.02, 2.3], at=0.22, lp=3500, pitch=-3, out=0.6), dict(f="electricity-game-sound-pack/hit.wav", at=0.22, db=-7, pitch=p - 3)] for p in (0, -1, 1, -2)]})
+SOUNDS["shot_energy_far"] = dict(to=W, n=3, max=1.4, gain=-11, far=0.9, cut=1100, slow=True, airy=True, **{"from": SOUNDS["shot_energy"]["from"][:3]})
+SOUNDS["shot_railgun_far"] = dict(to=W, n=3, max=1.9, gain=-10, far=1.1, cut=900, slow=True, airy=True, **{"from": SOUNDS["shot_railgun"]["from"][:3]})
