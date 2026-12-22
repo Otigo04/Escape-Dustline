@@ -34,6 +34,8 @@ namespace Dustline.Enemies
         public const string Foreman = "Enemy_Foreman";
         public const string Dynamo = "Enemy_Dynamo";
         public const string Compactor = "Enemy_Compactor";
+        // Harvest Fields (Enemies/Harvest, built by Dustline > Build Harvest Enemies)
+        public const string Reaper = "Enemy_Reaper";
 
         // the map (RaidMaps id) that uses them
         public const string IndustrialMap = "industrial";
