@@ -322,8 +322,8 @@ namespace Dustline.Enemies
             if (step == lastStep)
                 return;
             lastStep = step;
-            // the Reaper walks without a sound, only his run raises dust
-            if (boss.Kind == BossKind.Reaper && !run)
+            // the Reaper and the Switchman walk without a sound, only their run raises dust
+            if ((boss.Kind == BossKind.Reaper || boss.Kind == BossKind.Switchman) && !run)
                 return;
             if (now < nextDust || visual.Speed < 0.5f || (!run && (carried > 0.5f || walking < 0.6f)) || !Near(DustWithin))
                 return;
@@ -369,6 +369,15 @@ namespace Dustline.Enemies
                         return;
                     for (int i = 0; i < 4; i++)
                         CombatFx.Splinters(chest + Quaternion.Euler(0f, i * 90f, 0f) * transform.forward * 0.4f, DestructibleKind.Sandbag, Straw);
+                    CombatFx.Shake(0.2f, 0.1f);
+                    break;
+                case BossKind.Switchman:
+                    // the lever comes down on the rail: sparks around his feet
+                    if (!Due(age, 0, 0.36f))
+                        return;
+                    Vector3 rail = AbilityFx.GroundUnder(transform) + Vector3.up * 0.1f;
+                    for (int i = 0; i < 6; i++)
+                        CombatFx.Arc(rail + transform.forward * 0.8f, rail + Quaternion.Euler(0f, i * 60f, 0f) * transform.forward * 1.8f, AbilityFx.Heat);
                     CombatFx.Shake(0.2f, 0.1f);
                     break;
                 case BossKind.Compactor:

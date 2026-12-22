@@ -42,8 +42,13 @@ BOSSES = {
     # as in HarvestEnemyBuilder: an own body (make_reaper.py), only the boots are the ordinary ones
     "Reaper": dict(wear=(), only=("Boot", "Toecap"), body="Reaper_Body", eyes=True, top="#26282C", pants="#3B342C", skin="#CDBF9C", hair="#26282C",
                    gun="Acc_ReaperScythe", gear=[("Acc_ReaperHat", "Head", None)], left="Acc_ReaperSickle", scale=1.42),
+    # as in DepotEnemyBuilder (switchman/make_switchman.py); the lantern hangs straight down whatever the hand does
+    "Switchman": dict(wear=(), only=("Boot", "Toecap"), body="Switchman_Body", eyes=True, eye=((0.053, -0.139, 1.108), (0.040, 0.024, 0.026), "#FFC46B"), folder=os.path.join("Depot", "Enemies"),
+                      top="#26282C", pants="#2A2B2E", skin="#BFA48C", hair="#26282C", gun="Acc_SwitchLever", gear=[("Acc_SwitchmanCap", "Head", None)],
+                      left="Acc_SignalLantern", hangs=True, scale=1.45),
 }
 HARVEST = os.path.join("Harvest", "Enemies")
+SPARE = Vector((0.150, 0.232, 0.690))
 HEAD0 = {b.name: b.head_local.copy() for b in arm.data.bones}
 
 
@@ -98,7 +103,7 @@ def outfit(boss):
         if (g is None and name.startswith(b.get("only", ""))) or g in b["wear"]:
             out.append(("body", bone, data, m, tint))
     held = Matrix.Rotation(math.radians(90), 4, 'X')
-    enemies = os.path.join(MODELS, HARVEST if "body" in b else os.path.join("Industrial", "Enemies"))
+    enemies = os.path.join(MODELS, b.get("folder", HARVEST) if "body" in b else os.path.join("Industrial", "Enemies"))
     meshes, tip = imported(os.path.join(enemies if "body" in b else os.path.join(MODELS, "Items"), b["gun"] + ".fbx"))
     out += [("gun", "HandR", d, HOLD @ held @ m, {}) for d, m in meshes]
     muzzle = HOLD @ held @ tip
@@ -108,6 +113,11 @@ def outfit(boss):
     if "body" in b:
         found = imported(os.path.join(enemies, b["body"] + ".fbx"))[0]
         out += [("body", bone, d, m, {}) for (d, m), bone in zip(found, imported.bones)]
+    if b.get("hangs"):
+        # the spare lantern at the back of his belt (SwitchmanOutfit.Belt)
+        found = [f for f in imported(os.path.join(enemies, b["left"] + ".fbx"))[0] if not f[0].name.startswith("glow_")]
+        out += [("belt", "Pelvis", d, Matrix.Translation(SPARE) @ Matrix.Diagonal((0.8, 0.8, 0.8, 1)) @ m, {}) for d, m in found]
+    elif "body" in b:
         found = imported(os.path.join(enemies, b["left"] + ".fbx"))[0]
         # ReaperOutfit.Belt: two sickles crossed on his back, tucked into the rope; the grip and where blade and edge point
         for side, depth in ((-1, 0.172), (1, 0.190)):
@@ -115,20 +125,21 @@ def outfit(boss):
             turn = Matrix(((-z).cross(y), -z, y)).transposed().to_4x4()
             out += [("belt" + str(side), "Chest", d, Matrix.Translation((0.03 * side, depth, 0.655)) @ turn @ m, {}) for d, m in found]
     if b.get("eyes"):
-        glow = lp.mat("Glow_Eye", "#FFC24A", 0.4)
+        at, size, warm = b.get("eye", ((0.056, -0.148, 1.10), (0.046, 0.030, 0.030), "#FFC24A"))
+        glow = lp.mat("Glow_Eye" + (boss if "eye" in b else ""), warm, 0.4)
         bsdf = next(n for n in glow.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-        bsdf.inputs['Emission Color'].default_value = lp.hex_color("#FFC24A")
+        bsdf.inputs['Emission Color'].default_value = lp.hex_color(warm)
         bsdf.inputs['Emission Strength'].default_value = 1.6
         bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.5)
         ball = bpy.context.active_object
         ball.data.materials.append(glow)
-        out += [("body", "Head", ball.data, Matrix.Translation((0.056 * side, -0.148, 1.10)) @ Matrix.Diagonal((0.046, 0.030, 0.030, 1)), {}) for side in (-1, 1)]
+        out += [("body", "Head", ball.data, Matrix.Translation((at[0] * side, at[1], at[2])) @ Matrix.Diagonal((*size, 1)), {}) for side in (-1, 1)]
         bpy.data.objects.remove(ball)
     if b["left"]:
         palm = HEAD0["HandL"] + ca.PALM["L"]
         # the door hangs upright by its handle (BossAnimator.DoorGrip), the hammer points along the hand like a gun
-        place = Matrix.Translation(palm - Vector((0, 0.09, 0.68))) if b["left"] == "Acc_CarDoor" else Matrix.Translation(palm) @ held
-        out += [("left", "HandL", d, place @ m, {}) for d, m in imported(os.path.join(enemies, b["left"] + ".fbx"))[0]]
+        place = Matrix.Translation(palm - Vector((0, 0.09, 0.68))) if b["left"] == "Acc_CarDoor" else Matrix.Translation(palm) @ (Matrix() if b.get("hangs") else held)
+        out += [(d.name.split(".")[0] if d.name.startswith("glow_") else "left", "HandL", d, place @ m, {}) for d, m in imported(os.path.join(enemies, b["left"] + ".fbx"))[0]]
     return out, muzzle
 
 
@@ -202,6 +213,16 @@ def snapshot(boss, name, t, at, yaw):
         if boss == "Reaper" and kind in ("left", "belt1") and ba.sickle_at(name, t) != ("hand" if kind == "left" else "belt"):
             continue
         q, p = rig.fk(bone)
+        if BOSSES[boss].get("hangs") and (kind.startswith("glow_") or kind in ("left", "belt")):
+            held, burns = ba.lantern_at(name, t)
+            if (kind == "belt" and not held) or (kind != "belt" and not held) or (kind.startswith("glow_") and kind != burns):
+                continue
+            if kind != "belt":
+                # upright, turned with the chest
+                palm = p + q @ ca.PALM["L"]
+                f = rig.fk("Chest")[0] @ Vector((0, -1, 0))
+                q = Matrix.Rotation(math.atan2(f.x, -f.y), 3, 'Z').to_quaternion()
+                p = palm - q @ ca.PALM["L"]
         o = bpy.data.objects.new("copy", data)
         bpy.context.collection.objects.link(o)
         o.matrix_world = place @ Matrix.Translation(p) @ q.to_matrix().to_4x4() @ Matrix.Translation(-HEAD0[bone]) @ m

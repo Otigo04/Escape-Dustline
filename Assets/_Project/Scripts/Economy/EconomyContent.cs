@@ -312,6 +312,7 @@ namespace Dustline.Economy
             new Share("Loot_CorpseDynamo", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
             new Share("Loot_CorpseCompactor", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
             new Share("Loot_CorpseReaper", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 39, 27, 18, 10, 6, 0 }),
+            new Share("Loot_CorpseSwitchman", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 39, 27, 18, 10, 6, 0 }),
         };
 
         // Weapons, armor and throwables of the economy catalog that are in the game: names, prices and sizes. Their combat
@@ -536,6 +537,9 @@ namespace Dustline.Economy
             ("Loot_CorpseReaper", "shadow_stim", 4),
             ("Loot_CorpseReaper", "exo_greaves", 5),
             ("Loot_CorpseReaper", "juggernaut_helm", 3),
+            ("Loot_CorpseSwitchman", "shadow_stim", 4),
+            ("Loot_CorpseSwitchman", "exo_greaves", 5),
+            ("Loot_CorpseSwitchman", "juggernaut_helm", 3),
         };
 
         // Quest items (phase Q): not sold, not in loot tables, placed by the quests themselves.
