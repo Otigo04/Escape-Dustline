@@ -163,7 +163,7 @@ namespace Dustline.Audio
 
             string name = c.name;
             // the floors of buildings with storeys: concrete below, steel galleries above
-            if (Storeys.Active && name.StartsWith("Deck_"))
+            if (Storeys.Active && name.StartsWith("Deck_") && fallback != Surface.Gravel)
                 return name.Contains("Concrete") || Storeys.FloorOf(c.bounds.max.y) == 0 && !name.Contains("Ramp") ? Surface.Concrete : Surface.Metal;
             // the map's base slab and generic ground colliders say nothing: let the grid decide
             if (ground && (name.StartsWith("Ground") || name.Contains("Placeholder") || name == "Floor" || name.Contains("Bounds")))

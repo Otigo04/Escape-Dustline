@@ -98,7 +98,7 @@
     { "id": "k_jetty", "map": "quarry", "name": "the workers' jetty", "x": -34, "z": -42, "r": 4, "floor": 0 },
     { "id": "k_wheel", "map": "quarry", "name": "the great bucket wheel", "x": -4, "z": -22, "r": 6, "floor": 0 },
     { "id": "k_garage", "map": "quarry", "name": "the truck garage", "x": 4, "z": -66, "r": 6, "floor": 0 },
-    { "id": "k_crusher", "map": "quarry", "name": "the crusher", "x": 60, "z": -56, "r": 5, "floor": 0 },
+    { "id": "k_crusher", "map": "quarry", "name": "the crusher", "x": 60, "z": -56, "r": 7, "floor": 0 },
     { "id": "k_drill", "map": "quarry", "name": "the drill field", "x": -34, "z": 34, "r": 5, "floor": 1 },
     { "id": "k_statue", "map": "quarry", "name": "the great stone falcon", "x": 34, "z": 4, "r": 6, "floor": 1 },
     { "id": "k_vein", "map": "quarry", "name": "the golden vein", "x": 11, "z": 51, "r": 5, "floor": 1 },

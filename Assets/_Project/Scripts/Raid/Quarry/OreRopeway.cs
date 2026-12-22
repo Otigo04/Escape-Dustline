@@ -11,7 +11,7 @@ namespace Dustline.Raid
     // Enemies do not ride, and nobody rides up. Made and driven by QuarryDirector (RopewayLoop has the times).
     public sealed class OreRopeway : MonoBehaviour
     {
-        const float BoardWithin = 1.35f, FloorHeight = 0.12f, HangHeight = 2.6f;
+        const float BoardWithin = 1.35f, FloorHeight = 0.12f, HangHeight = 2.25f;
         const float LetGo = 5f;
         // how far beside the aim somebody below may stand (degrees)
         const float ShotCone = 12f;

@@ -58,7 +58,7 @@ namespace Dustline.Raid
         // The ropeway: hop on at the rim, hop off in the pit. The rider stands in the bucket at these points.
         public static readonly Vector3[] Ropeway =
         {
-            new Vector3(-62f, 8f, 58f), new Vector3(-54f, 11f, 44f), new Vector3(-38f, 8.5f, 18f), new Vector3(-24f, 4f, -8f), new Vector3(-16f, 0f, -24f)
+            new Vector3(-62f, 8f, 58f), new Vector3(-54f, 11.9f, 44f), new Vector3(-38f, 7.7f, 18f), new Vector3(-24f, 4f, -8f), new Vector3(-16f, 0f, -24f)
         };
 
         // The belt that feeds the crusher: whoever stands on it is carried from the first point into the jaws at the last.

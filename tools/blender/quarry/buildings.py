@@ -1490,8 +1490,8 @@ def cable_top(r):
     top, fl = group(r, "Deco_Roof"), group(r, "Floor")
     X, ZF, ZB, H = 3.7, -3.3, 3.35, 5.6
     flat(fl, slabs(-4.2, 4.2, -3.85, 3.85, 7, 6, 11))
-    hazline(fl, LANE - 1.3, LANE + 1.3, -3.8, .3, .034, .52, .14)
-    art(fl, (LANE, .034, -1.75), (0, 1, 0), [[(-.5, .2), (0, -.45), (.5, .2), (.5, .55), (0, -.1), (-.5, .55)]], "yellow", .0, up=(0, 0, 1))
+    hazline(fl, -LANE - 1.3, -LANE + 1.3, -3.8, .3, .034, .52, .14)
+    art(fl, (-LANE, .034, -1.75), (0, 1, 0), [[(-.5, .2), (0, -.45), (.5, .2), (.5, .55), (0, -.1), (-.5, .55)]], "yellow", .0, up=(0, 0, 1))
     splat(fl, -2.4, 1.6, .7, "steel_d", .034, 3)
     # legs on their feet, girders, struts above head height
     for x in (-X, X):
@@ -1561,7 +1561,7 @@ def cable_top(r):
     s(r, (X, 2.24, ZF), (X, 2.24, ZF - .36), .06, "steel_d")
     # ore that fell beside the bucket
     lumps(r, [(3.6, .02, -1.2), (3.3, .02, -.6), (3.75, .02, -.3), (.1, .02, -2.9), (-.3, .02, -3.3)], "stone_d stone vein", 6, (.18, .34))
-    NOTES["Quarry_CableTop"] = (f"The ropes leave to -z at x -{LANE} and +{LANE}, {ROPE} m above the floor. Buckets start at x +{LANE}, z -1.7 (marked berth), open side +x. "
+    NOTES["Quarry_CableTop"] = (f"The ropes leave to -z at x -{LANE} and +{LANE}, {ROPE} m above the floor. Buckets start at x -{LANE}, z -1.7 (marked berth), open side +x. "
                                 "Anim_Wheel turns around y. Deco_Roof: roof and upper frame.")
 
 

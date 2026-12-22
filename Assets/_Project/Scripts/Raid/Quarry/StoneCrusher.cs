@@ -26,6 +26,7 @@ namespace Dustline.Raid
         readonly List<Vector3> jawRest = new List<Vector3>();
         Renderer[] warn;
         Transform cleats, handle;
+        Quaternion handleRest;
         HoldSpot lever;
         HazardZone hand;
         float travel, nextNoise, nextSound;
@@ -59,8 +60,17 @@ namespace Dustline.Raid
 
             Quaternion looks = Quaternion.Euler(0f, QuarryLayout.CrusherLeverYaw, 0f);
             Transform post = QuarryModels.Empty("Crusher Lever", transform, QuarryLayout.CrusherLever, QuarryLayout.CrusherLeverYaw);
-            HazardParts.Box(post, "Box", new Vector3(0f, 0.95f, 0f), new Vector3(0.45f, 0.6f, 0.22f), QuarryModels.Yellow);
-            handle = HazardParts.Box(post, "Handle", new Vector3(0f, 1.15f, 0.2f), new Vector3(0.09f, 0.55f, 0.09f), HazardParts.Red).transform;
+            // the lever of the control hut, a plain one without the model
+            found.Clear();
+            ForestModels.InScene("Anim_Lever", QuarryLayout.CrusherLever, 1.5f, found);
+            if (found.Count > 0)
+                handle = found[0];
+            else
+            {
+                HazardParts.Box(post, "Box", new Vector3(0f, 0.95f, 0f), new Vector3(0.45f, 0.6f, 0.22f), QuarryModels.Yellow);
+                handle = HazardParts.Box(post, "Handle", new Vector3(0f, 1.15f, 0f), new Vector3(0.09f, 0.55f, 0.09f), HazardParts.Red).transform;
+            }
+            handleRest = handle.rotation;
             lever = new HoldSpot(post, QuarryLayout.CrusherLever + looks * Vector3.forward * 0.95f, 1.2f, HoldSeconds, "STARTS THE CRUSHER");
         }
 
@@ -144,7 +154,8 @@ namespace Dustline.Raid
             if (lever.Tick(dt, player, clock.Phase == CrusherPhase.Rest))
                 Pull(true);
             bool on = clock.Phase == CrusherPhase.Warn || clock.Runs;
-            handle.localRotation = Quaternion.Euler(on ? 55f : Mathf.Lerp(-25f, 55f, lever.Progress), 0f, 0f);
+            // pulled towards whoever stands before the hut
+            handle.rotation = Quaternion.Euler(on ? -45f : Mathf.Lerp(0f, -45f, lever.Progress), 0f, 0f) * handleRest;
             bool bites = clock.Tick(dt);
             QuarryModels.Switch(warn, on && Mathf.Repeat(Time.time, 0.5f) < 0.25f);
             if (clock.Phase == CrusherPhase.Rest)

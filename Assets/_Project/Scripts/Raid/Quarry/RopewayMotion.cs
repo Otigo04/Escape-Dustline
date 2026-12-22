@@ -48,7 +48,7 @@ namespace Dustline.Raid
     public enum BucketPhase { Docked, Down, Unloading, Below, Up, Above }
 
     // Four buckets go round and round. One leaves the top every 9 s, stands there before for whoever wants to get in, runs
-    // down with 7 m/s, stops for a moment and comes back up empty, beside and above the way down.
+    // down with 7 m/s, stops for a moment and comes back up empty, beside the way down.
     public static class RopewayLoop
     {
         public const float Every = 9f, Speed = 7f;
@@ -57,7 +57,7 @@ namespace Dustline.Raid
         public const float DockSeconds = 3.6f, UnloadSeconds = 1f, TurnSeconds = 1.4f;
         const float RampSeconds = 1.6f;
         // the way back beside the way down
-        const float ReturnSide = 2.8f, ReturnRise = 3f;
+        const float ReturnSide = 3.4f;
 
         public static float DownSeconds => RopewayCourse.Length / Speed + RampSeconds;
         static float UpSeconds => Round - DockSeconds - DownSeconds - UnloadSeconds - 2f * TurnSeconds;
@@ -119,7 +119,7 @@ namespace Dustline.Raid
         }
 
         // to the left of the way down: away from the camera, so an empty bucket never covers the rider
-        public static Vector3 Aside(Vector3 way) => new Vector3(-way.z, 0f, way.x) * ReturnSide + Vector3.up * ReturnRise;
+        public static Vector3 Aside(Vector3 way) => new Vector3(-way.z, 0f, way.x) * ReturnSide;
 
         // One gets in while it stands, and in its first meter.
         public static bool CanBoard(BucketPhase phase, float along) => phase == BucketPhase.Docked || phase == BucketPhase.Down && along < 1f;

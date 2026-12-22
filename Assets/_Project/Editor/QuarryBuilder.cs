@@ -181,7 +181,7 @@ namespace Dustline.EditorTools
 
                 placed.name = s.Model;
                 ClipScan.Note("building", placed);
-                Settle(placed, s.Id == "crusher");
+                Settle(placed, s.Id == "crusher" || s.Id == "control_hut");
                 if (s.Enterable)
                 {
                     MergeHall(placed, s);
