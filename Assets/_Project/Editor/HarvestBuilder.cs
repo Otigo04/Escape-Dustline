@@ -38,6 +38,9 @@ namespace Dustline.EditorTools
         const float EnemyHeight = 1.1f, CameraBack = 10f;
         // The layers of the ground: the floors of the buildings lie at MapFloor.Top (0.02), so everything stays below.
         const float SoilHeight = 0.007f, PatchHeight = 0.0095f, BareHeight = 0.0115f, BallastHeight = 0.013f;
+        // The marks of GroundDetail between them, at least 2 mm from every other layer they can meet, or they flicker: earth and
+        // stains on the meadow, earth on fields and yards (BareHeight), earth, grass and stains on the ways (0.014, 0.016).
+        const float MeadowEarth = 0.0025f, MeadowStain = 0.0045f, WayEarth = 0.018f, WayGrass = 0.02f, Stain = 0.022f;
 
         static readonly string[] OldContent =
         {
@@ -80,6 +83,7 @@ namespace Dustline.EditorTools
             pieces = SuburbsAssetStore.Create(PieceMeshes);
             ground = SuburbsAssetStore.Create(GroundMeshes);
             SuburbsPalette.Begin(PaletteTexture, PaletteMaterial);
+            ClipScan.Begin("Harvest");
             try
             {
                 BuildGround(level.transform);
@@ -99,6 +103,7 @@ namespace Dustline.EditorTools
             {
                 // also after an error: the palette must be written, or everything built so far has the wrong colors
                 SuburbsPalette.End();
+                ClipScan.End();
             }
 
             AddLife(level);
@@ -116,6 +121,7 @@ namespace Dustline.EditorTools
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Report(level);
+            ClipScan.Scene("Harvest");
             MinimapBaker.BakeOne(Core.SceneNames.RaidHarvest);
         }
 
@@ -197,6 +203,14 @@ namespace Dustline.EditorTools
             else
                 Quad(level, "Ground field " + field.Id, field.Area, SoilHeight, soil);
 
+            // the wheel tracks are rings, cells would give them teeth
+            if (field.Crop == Crop.Corn)
+                foreach (float track in Layout.PivotTracks)
+                {
+                    RoadMesh.Ring(field.Center, track - Layout.PivotTrackWidth * 0.5f, track + Layout.PivotTrackWidth * 0.5f, 96, out Vector3[] v, out int[] t);
+                    Flat(level, $"Ground track {track:0}", v, t, BareHeight, bare);
+                }
+
             // rows of cells, neighbours in one strip
             const float cell = 0.25f;
             var vertices = new List<Vector3>();
@@ -206,7 +220,8 @@ namespace Dustline.EditorTools
                 float from = float.NaN;
                 for (float x = field.Area.xMin; x < field.Area.xMax + cell; x += cell)
                 {
-                    bool open = x < field.Area.xMax - 0.01f && field.Contains(x + cell * 0.5f, z + cell * 0.5f) && Layout.IsBare(x + cell * 0.5f, z + cell * 0.5f);
+                    bool open = x < field.Area.xMax - 0.01f && field.Contains(x + cell * 0.5f, z + cell * 0.5f) && Layout.IsBare(x + cell * 0.5f, z + cell * 0.5f)
+                        && !(field.Crop == Crop.Corn && Layout.OnPivotTrack(new Vector2(x + cell * 0.5f, z + cell * 0.5f)));
                     if (open && float.IsNaN(from))
                         from = x;
                     if (open || float.IsNaN(from))
@@ -330,10 +345,41 @@ namespace Dustline.EditorTools
             foreach (SuburbsLayout.Blocker b in Layout.Blockers)
             {
                 Material water = Mat("Harvest_Water", new Color(0.3f, 0.4f, 0.36f));
-                Hide(SuburbsGeometry.Slab(level, b.Id, b.Area.center.x, b.Area.center.y, b.Area.width, b.Area.height, 0.8f, water));
-                Quad(level, "Ground Water " + b.Id, b.Area, 0.015f, water);
-                var shore = new Rect(b.Area.xMin - 0.8f, b.Area.yMin - 0.8f, b.Area.width + 1.6f, b.Area.height + 1.6f);
-                Quad(level, "Ground Shore " + b.Id, shore, PatchHeight, Mat("Harvest_Garden", new Color(0.42f, 0.33f, 0.22f)));
+                // the box that keeps people out, in strips as wide as the water
+                const float strip = 1f;
+                for (float z = b.Area.yMin; z < b.Area.yMax - 0.01f; z += strip)
+                {
+                    float left = float.MaxValue, right = float.MinValue;
+                    for (float x = b.Area.xMin; x <= b.Area.xMax; x += 0.1f)
+                        for (float row = z + 0.1f; row < z + strip; row += 0.2f)
+                            if (Layout.InPond(new Vector2(x, row)))
+                            {
+                                left = Mathf.Min(left, x);
+                                right = Mathf.Max(right, x);
+                            }
+                    if (right > left)
+                        Hide(SuburbsGeometry.Slab(level, b.Id, (left + right) * 0.5f, z + strip * 0.5f, right - left, strip, 0.8f, water));
+                }
+                Pool("Ground Water " + b.Id, 0f, 0f, 0.015f, water);
+                Pool("Ground Shore " + b.Id, 0.65f, 0.2f, PatchHeight, Mat("Harvest_Garden", new Color(0.42f, 0.33f, 0.22f)));
+            }
+
+            // a fan around the middle, by meters beyond the shore, give or take uneven
+            void Pool(string name, float by, float uneven, float height, Material material)
+            {
+                const int corners = 72;
+                var v = new Vector3[corners + 1];
+                var t = new List<int>();
+                Vector2 middle = Layout.Blockers[0].Area.center;
+                v[0] = new Vector3(middle.x, 0f, middle.y);
+                for (int i = 0; i < corners; i++)
+                {
+                    float a = i * Mathf.PI * 2f / corners;
+                    Vector2 p = Layout.PondShore(a, by + uneven * Mathf.Sin(a * 11f) * Mathf.Sin(a * 4f + 1f));
+                    v[i + 1] = new Vector3(p.x, 0f, p.y);
+                    t.AddRange(new[] { 0, 1 + (i + 1) % corners, 1 + i });
+                }
+                Flat(level, name, v, t.ToArray(), height, material);
             }
         }
 
@@ -354,7 +400,8 @@ namespace Dustline.EditorTools
                         doors.Add((s.Door(i), s.Front(i)));
             List<PropSpot> props = HarvestDressing.Generate();
             foreach (ValeriaLayout.Prop p in Layout.Props)
-                if (p.Variant == null)
+                // indoors lies a floor, not earth
+                if (p.Variant == null && !Layout.Structures.Any(s => s.Enterable && s.Inside(p.Position, 0f)))
                     props.Add(new PropSpot(p.Piece, p.Position, p.Yaw));
             var map = new GroundDetail.Map
             {
@@ -374,13 +421,84 @@ namespace Dustline.EditorTools
                     return false;
                 },
             };
-            GroundDetailBuilder.Build(level, GroundDetail.Generate(map, HarvestDressing.Seed), true, StoreGround);
+            var spots = GroundDetail.Generate(map, HarvestDressing.Seed).Where(s => !Layout.Structures.Any(b => b.Enterable && b.Inside(new Vector3(s.Position.x, 0f, s.Position.y), 0f)))
+                .Select(OnOwnLayer).ToList();
+            FieldEdges(spots);
+            GroundDetailBuilder.Build(level, spots, true, StoreGround);
             Transform detail = level.Find("Ground Detail");
             foreach (MeshRenderer r in detail.GetComponentsInChildren<MeshRenderer>())
                 if (r.sharedMaterial != null && r.sharedMaterial.name == "Valeria_Meadow")
                     r.sharedMaterial = Mat("Harvest_Meadow", new Color(0.55f, 0.52f, 0.28f));
                 else if (r.sharedMaterial != null && r.sharedMaterial.name == "Valeria_Dirt")
                     r.sharedMaterial = Mat("Harvest_Dirt", new Color(0.6f, 0.47f, 0.31f));
+        }
+
+        // GroundDetail counts on the heights of Suburbs, where yards lie above the roads; here everything has its own layer. In a
+        // crop field and on the trampled fairground no grass frames the ways: earth crumbles over their edges instead.
+        static GroundSpot OnOwnLayer(GroundSpot s)
+        {
+            GroundMark mark = s.Mark;
+            float height = s.Height;
+            bool grass = mark == GroundMark.GrassDark || mark == GroundMark.GrassLight, way = height > BallastHeight + 0.0015f;
+            if (height <= 0f)
+                return s;
+            if (way && grass && InField(s.Position, -0.2f))
+                (mark, grass) = (GroundMark.Dirt, false);
+            if (way)
+                height = grass ? WayGrass
+                    : mark == GroundMark.Rut || mark == GroundMark.Repair ? WayEarth
+                    : mark == GroundMark.Dirt ? (s.Height >= GroundDetail.OnPaving - 0.0001f ? BareHeight : WayEarth) : Stain;
+            else if (height > PatchHeight + 0.001f)
+                height = height > BareHeight + 0.0005f ? Stain : BareHeight;
+            else if (Layout.Patches.Any(p => p.Area.Contains(s.Position)))
+                height = BareHeight;
+            else
+                height = height > GroundDetail.OnLawn + 0.0005f ? MeadowStain : MeadowEarth;
+            return new GroundSpot(mark, s.Position, height, s.Yaw, s.Size, s.Seed);
+        }
+
+        // on the soil of a crop field or the fairground, grown by meters
+        static bool InField(Vector2 p, float by)
+        {
+            foreach (Layout.Field f in Layout.Fields)
+                if (f.Outer > 0f ? (p - f.Center).magnitude < f.Outer + by : Grown(f.Area, by).Contains(p))
+                    return true;
+            return Grown(Layout.FairGround, by).Contains(p);
+        }
+
+        static Rect Grown(Rect r, float by) => new Rect(r.xMin - by, r.yMin - by, r.width + by * 2f, r.height + by * 2f);
+
+        // no straight cut between meadow and soil: tongues of grass around the crop fields, as GroundDetail lays them around yards
+        static void FieldEdges(List<GroundSpot> spots)
+        {
+            var random = new System.Random(HarvestDressing.Seed);
+            float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            foreach (Layout.Field f in Layout.Fields)
+            {
+                bool round = f.Outer > 0f;
+                float w = f.Area.width, h = f.Area.height, radius = f.Outer + 0.3f, around = round ? Mathf.PI * 2f * radius : 2f * (w + h);
+                for (float d = 0f; d < around; d += Next(0.45f, 0.85f))
+                {
+                    Vector2 at, outward;
+                    if (round)
+                    {
+                        outward = new Vector2(Mathf.Cos(d / radius), Mathf.Sin(d / radius));
+                        at = f.Center + outward * radius;
+                    }
+                    else if (d < w) (at, outward) = (new Vector2(f.Area.xMin + d, f.Area.yMin), Vector2.down);
+                    else if (d < w + h) (at, outward) = (new Vector2(f.Area.xMax, f.Area.yMin + d - w), Vector2.right);
+                    else if (d < w * 2f + h) (at, outward) = (new Vector2(f.Area.xMax - (d - w - h), f.Area.yMax), Vector2.up);
+                    else (at, outward) = (new Vector2(f.Area.xMin, f.Area.yMax - (d - w * 2f - h)), Vector2.left);
+                    at += outward * Next(-0.05f, 0.12f);
+                    float yaw = Mathf.Atan2(outward.y, -outward.x) * Mathf.Rad2Deg + Next(-14f, 14f);
+                    var size = new Vector2(Next(0.4f, 0.8f), Next(0.7f, 1.3f));
+                    int seed = random.Next();
+                    var place = new Vector3(at.x, 0f, at.y);
+                    if (Mathf.Max(Mathf.Abs(at.x), Mathf.Abs(at.y)) < Layout.Half - 0.5f && !Layout.Roads.Any(r => r.DistanceTo(at) < r.OuterHalfWidth + 0.5f)
+                        && !Layout.Patches.Any(p => Grown(p.Area, 0.5f).Contains(at)) && !Layout.Structures.Any(s => s.Inside(place, 0.5f)))
+                        spots.Add(new GroundSpot(GroundMark.GrassDark, at, WayGrass, yaw, size, seed));
+                }
+            }
         }
 
         // ----- buildings -----
@@ -413,6 +531,7 @@ namespace Dustline.EditorTools
                 else if (s.Enterable)
                     // boards in the red barn, concrete in the other halls; the tent stands on the bare ground
                     GroundLook.LayFloor(placed, s.Yaw, s.Model == "RedBarn" ? "House" : "Barn", StorePiece);
+                ClipScan.Note("building", placed);
                 if (s.Enterable)
                 {
                     if (own)
@@ -750,6 +869,7 @@ namespace Dustline.EditorTools
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)
                     r.shadowCastingMode = ShadowCastingMode.Off;
+            ClipScan.NoteChildren("prop", root);
             MergeDressing(root, level);
             PlaceVariantProps(level);
         }
@@ -770,6 +890,7 @@ namespace Dustline.EditorTools
                 holder.AddComponent<RaidVariantMark>().Variant = group.Key;
                 foreach (ValeriaLayout.Prop p in group)
                     Place(p.Piece, p.Position, p.Yaw, holder.transform);
+                ClipScan.NoteChildren("prop", holder.transform, group.Key);
                 Merge(holder, _ => "Chunk Variant " + group.Key);
             }
         }
@@ -980,6 +1101,7 @@ namespace Dustline.EditorTools
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
                 BuildingFloors.Seat(instance, floor);
                 SetLootTier(instance, RaidVariety.BonusTier(spot.Model, Layout.LootTier(spot.Zone)));
+                ClipScan.Note("container", instance, spot.Variant);
                 ContainerMerge.Fold(instance, StorePiece);
             }
 

@@ -581,6 +581,8 @@ namespace Dustline.Economy
             new Item("q_search_book", "Item_QSearchBook", "Ranger's Search Book", ItemCategory.Quest, Rarity.Uncommon, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Thirty winters of 'Found.' The last page says: sixty-four in, none out."),
             new Item("q_pilot_log", "Item_QPilotLog", "Pilot's Log", ItemCategory.Quest, Rarity.Uncommon, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Ice: good. Four minutes later, in another handwriting: Ice: not good."),
             new Item("q_gondola_ticket", "Item_QGondolaTicket", "Gondola Ticket No. 64", ItemCategory.Quest, Rarity.Rare, ItemTag.None, 1, 1, 1, 0, 0, "matchbox", "One way, paid, never punched. There is a name on the back."),
+            // the round of the postman, one letter for every map
+            new Item("q_letter", "Item_QLetter", "Undelivered Letter", ItemCategory.Quest, Rarity.Rare, ItemTag.None, 1, 1, 1, 0, 0, "raider_orders", "Stamped, sealed, and a few years late. Tungelheim Post always arrives."),
         };
 
         // Items of the economy catalog that are not in the game yet: id, name, category, sell value.

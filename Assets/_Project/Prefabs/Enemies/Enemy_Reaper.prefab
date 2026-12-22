@@ -17,10 +17,10 @@ GameObject:
   - component: {fileID: 2629432405915023548}
   - component: {fileID: 7204170333337179928}
   - component: {fileID: 8915980017393174917}
-  - component: {fileID: 2145299040687616866}
-  - component: {fileID: 1105810493810147966}
-  - component: {fileID: 4076202063540240573}
-  - component: {fileID: 6094343760846322242}
+  - component: {fileID: 6211412416722348610}
+  - component: {fileID: 8314628306751374310}
+  - component: {fileID: 3123289824545797407}
+  - component: {fileID: 4781765562430687279}
   m_Layer: 0
   m_Name: Enemy_Reaper
   m_TagString: Untagged
@@ -211,7 +211,7 @@ MonoBehaviour:
   extras: []
   randomLook: 0
   runSpeed: 3.3
---- !u!114 &2145299040687616866
+--- !u!114 &6211412416722348610
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -257,7 +257,7 @@ MonoBehaviour:
     size: {x: 0.0506, y: 0.033, z: 0.033}
     color: {r: 1, g: 0.76, b: 0.29, a: 1}
     glow: 1
---- !u!114 &1105810493810147966
+--- !u!114 &8314628306751374310
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -271,7 +271,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.ReaperOutfit
   body: {fileID: 919132149155446097, guid: 7d723dc3943076940b7a79a9ee969902, type: 3}
   sickle: {fileID: 919132149155446097, guid: 6ff43d4a29b3840488e700fcd5fe8c7f, type: 3}
---- !u!114 &4076202063540240573
+--- !u!114 &3123289824545797407
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -285,11 +285,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.ReaperBoss
   leash: 30
   sickleModel: {fileID: 919132149155446097, guid: 6ff43d4a29b3840488e700fcd5fe8c7f, type: 3}
+  handModels:
+  - {fileID: 919132149155446097, guid: bcf74d1fce0d39f47b4059ec793447ce, type: 3}
+  - {fileID: 919132149155446097, guid: 99435d51126880548a667e34b5cd168d, type: 3}
+  - {fileID: 919132149155446097, guid: bd5fd2a2177ac794ca528c35387e5d39, type: 3}
   sweepDamage: 30
   sickleDamage: 22
   leapDamage: 36
+  rowDamage: 24
+  handDamage: 16
+  handHealth: 70
   ringRadius: 18.5
---- !u!114 &6094343760846322242
+--- !u!114 &4781765562430687279
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -85,10 +85,13 @@ namespace Dustline.Enemies
                 // the crane works while he fights on: an attack of his own goes first
                 case BossMove.Crane when compactor: info = new BossMoveInfo(1.3f, 1.8f, 3); return true;
                 case BossMove.Sweep when reaper: info = new BossMoveInfo(1f, 1.75f, 4, attack: true); return true;
+                case BossMove.Back when reaper: info = new BossMoveInfo(0.9f, 1.55f, 4, attack: true); return true;
                 case BossMove.Throw when reaper: info = new BossMoveInfo(0.9f, 1.6f, 4, attack: true); return true;
                 case BossMove.Catch when reaper: info = new BossMoveInfo(0.35f, 0.95f, 4, attack: true); return true;
                 case BossMove.Dive when reaper: info = new BossMoveInfo(0.5f, 0.5f, 4, attack: true, loop: true, wholeBody: true, fadeIn: 0.06f); return true;
                 case BossMove.Leap when reaper: info = new BossMoveInfo(1.1f, 2f, 4, attack: true, wholeBody: true, fadeIn: 0.05f, fadeOut: 0.2f); return true;
+                // over whatever stands between him and the player (BossBase)
+                case BossMove.Leap when switchman || poacher: info = new BossMoveInfo(1.1f, 2f, 4, attack: true, wholeBody: true, fadeIn: 0.05f, fadeOut: 0.2f); return true;
                 case BossMove.Harvest when reaper: info = new BossMoveInfo(1.4f, 2.1f, 4, attack: true); return true;
                 case BossMove.Sweep when switchman: info = new BossMoveInfo(1f, 1.75f, 4, attack: true); return true;
                 case BossMove.Back when switchman: info = new BossMoveInfo(0.9f, 1.55f, 4, attack: true); return true;

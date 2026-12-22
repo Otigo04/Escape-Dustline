@@ -15,7 +15,25 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
-## 22.12. abends, PC: Blackpine Forest steht in Unity und ist im Raid geprüft (hier weitermachen)
+## 22.12. nachts, PC: Orhans Rückmeldung zu den drei neuen Karten (hier weitermachen)
+
+**Stand:** Branch `blackpine`, 1667 EditMode-Tests grün, alle drei Karten neu gebaut („everything reachable“).
+
+**Clipping und Texturen (Harvest, Depot, Forest):** Neuer Scanner: `Editor/ClipScan.cs` schreibt beim Kartenbau die Teile heraus (`ClipScan.Folder` setzen), `tools/blender/scan_map.py` meldet Durchdringungen, Schwebendes und Flackern. Danach Bilder aller auffälligen Stellen angesehen. Dachkronen, Schneewehen, Böden, Wege, Gleise und Kisten sind bereinigt, `ForestCheck`/`DepotCheck` und neue Tests halten es fest. Offen und klein: Beim Boss im Depot fährt ein Wagen etwa 0,1 s durch das Häuschen der Drehscheibe, wenn die Brücke quer steht. Fensterglas der Suburbs-Häuser liegt 0,7 bis 1,5 mm vor dem Rahmen.
+
+**Bosse springen jetzt wirklich:** `BossVault.cs`, Sprung über alles bis Wagenhöhe, wenn der Spieler um Hindernisse läuft. In der ersten Fassung fand die Bodensuche auf flachen Karten nie einen Landeplatz (Suche ab Körpermitte), Orhan hat also ohne Sprung gespielt. Im Play Mode gemessen: Reaper 5 Sprünge in 46 s, Poacher 3 in 24 s, Switchman springt (nur bei Grün).
+
+**The Reaper ist neu aufgebaut** (`ReaperPlan`, `ReaperBoss`, `ReaperRow`, `ReaperHand`): Schlagfolgen mit Ausfallschritt (2, 2, 3), Erdreihen fächerförmig unter Säcken und Ballen hindurch, danach die Lücken, Sicheln mit Vorhalt (1, 2, 3), mehrere Sprünge aus einem Tauchgang (1, 2, 3), schneller und mit kürzeren Pausen je Phase, 1000 statt 840 Leben. Bei 65 % und 30 % stehen Vogelscheuchen auf (seine elf Erntehelfer): Goldene Strohfäden zeigen zu ihnen, solange eine steht, nimmt er nur ein Viertel Schaden. Fällt die letzte, taumelt er 2 s (1,5-facher Schaden). Bilder: `docs/devlog/bosses/reaper-*.png`. Alle Werte stehen oben in `ReaperPlan` und `ReaperBoss`.
+
+**Base:** Über einem Gebäude im Ausbau steht eine Zeitleiste in der Farbe seines Viertels mit Restzeit, daneben ein hüpfender Pfeil (`UpgradeBars.cs`, Bild aus `tools/textures/upgrade_bar.py`). Bild: `docs/devlog/base/upgrade-bar.png`.
+
+**31 neue Quests** (`quests.rounds.json`, Masterplan 10.11), Lore zu Blackpine in `karten-plan.md`, Weltkarte mit verschneiter Hochebene.
+
+**Offen:** Spielgefühl der drei Bosse (Orhan), Messung am Handy, Merge von `blackpine` nach `layout-verdichten`.
+
+**Bekannter Fehler (Base):** Ist ein Ausbau fertig, verschwindet die Leiste zu früh und nur „DONE!“ bleibt kurz stehen, weil das Gebäude beim neuen Level ein neues Objekt wird (`bar.Place` ist dann null). Lösung: Fußpunkt und Farbe in `UpgradeBars.Bar` merken und die Leiste bis `DoneSeconds` weiterzeichnen. Noch nicht eingebaut, weil Orhan gerade spielte.
+
+## 22.12. abends, PC: Blackpine Forest steht in Unity und ist im Raid geprüft
 
 **Stand:** Map `forest` ist gebaut (`Raid_Forest`), Branch `blackpine` (enthält auch das Depot), noch nicht nach `layout-verdichten` gemergt. 1627 EditMode-Tests grün, NavMesh „everything reachable“. Kartenbild `Resources/UI/map_forest.png` ist da. Bilder aus dem Spiel: `docs/devlog/forest/ingame/`.
 

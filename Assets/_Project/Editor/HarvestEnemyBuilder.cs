@@ -81,7 +81,7 @@ namespace Dustline.EditorTools
         {
             const string asset = EnemyRoster.Reaper;
             // walks up to the player: the scythe is his weapon, there is no gun
-            Call("Enemy", asset, "The Reaper", EnemyRank.Boss, 840f, Speed, 17f, 2.2f, 4f, 0.6f, "Weapon_EnemyRanged", "CorpseReaper", null, 7f);
+            Call("Enemy", asset, "The Reaper", EnemyRank.Boss, 1000f, Speed, 17f, 2.2f, 4f, 0.6f, "Weapon_EnemyRanged", "CorpseReaper", null, 7f);
             Set(Asset<EnemyDefinition>($"{Root}/Enemies/{asset}.asset"), so =>
             {
                 so.FindProperty("weapon").objectReferenceValue = null;
@@ -123,6 +123,7 @@ namespace Dustline.EditorTools
 
                 var boss = Ensure<ReaperBoss>(root);
                 Field(boss, "sickleModel", Model("Acc_ReaperSickle"));
+                Field(boss, "handModels", new[] { "Scarecrow_A", "Scarecrow_B", "Scarecrow_C" }.Select(m => Asset<GameObject>($"Assets/_Project/Art/Models/Harvest/{m}.fbx")).ToArray());
                 Field(boss, "leash", 30f);
                 Ensure<BossAnimator>(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);

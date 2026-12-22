@@ -122,6 +122,31 @@ namespace Dustline.Tests
             Assert.IsEmpty(bad, string.Join("\n", bad));
         }
 
+        // the machines, pillars and heaps of the Harvest halls are part of their models
+        [Test]
+        public void NothingStandsInTheFittingsOfAHall()
+        {
+            var bad = new List<string>();
+            foreach (Layout.Structure s in Layout.Structures)
+                foreach (Rect r in HarvestKit.Fittings(s.Model))
+                {
+                    var fitting = new Box(s.Id, Flat(s.Center) + Layout.Turn(r.center, s.Yaw), r.size, s.Yaw);
+                    foreach (Box box in Layout.Props.Where(p => HarvestKit.Info(p.Piece).Solid).SelectMany(Of).Concat(Layout.Containers.Select(Of)))
+                        if (box.Overlap(fitting) > 0.08f)
+                            bad.Add($"{box} in {fitting}: {box.Overlap(fitting):F2}");
+                }
+            Assert.IsEmpty(bad, string.Join("\n", bad));
+        }
+
+        // the arm of the pivot always turns, its wheels roll over whatever lies in the tracks
+        [Test]
+        public void TheTracksOfThePivot_AreClear()
+        {
+            foreach (Box box in Layout.Props.SelectMany(Of).Concat(Layout.Containers.Select(Of)))
+                foreach (float track in Layout.PivotTracks)
+                    Assert.Greater(Mathf.Abs(Vector2.Distance(box.Middle, Flat(Layout.PivotCenter)) - track), Layout.PivotTrackWidth * 0.5f + box.Half.magnitude, $"{box}");
+        }
+
         [Test]
         public void PostsExitsAndQuestPlaces_AreFree()
         {

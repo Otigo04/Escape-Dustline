@@ -407,12 +407,12 @@ namespace Dustline.Raid
             new Road("service_road", RoadKind.Street, 6f, -98f, -71.5f, -60f, -71.5f, -20f, -74f, 20f, -74.5f, 60f, -74.5f, 80f, -77f, 98f, -78f).WithVerge(1f),
             // the town road with the tram: in from the south, over the west crossing, around the station and back over the east crossing
             new Road("station_street", RoadKind.Street, 5f, -20f, -98f, -20f, -47f, -21.2f, -41f, -24.6f, -34.6f, -28.6f, -28.6f, -30f, -23f, -30f, 34f, -28.6f, 39.4f, -24.6f, 42.4f, -20f, 43f, 20f, 43f, 28f, 39.5f,
-                34f, 33f, 41f, 25f, 44f, 18f, 44f, -28f),
+                34f, 33f, 41f, 25f, 44f, 18f, 44f, -25.7f),
             new Road("north_street", RoadKind.Street, 5f, -1f, 43f, -1f, 98f),
-            new Road("shed_lane", RoadKind.Street, 4.6f, -42f, -72.6f, -42f, -45f),
+            new Road("shed_lane", RoadKind.Street, 4.6f, -42f, -72.6f, -42f, -43.5f),
             // between the freight line and the yard, down the east side to the way out
             new Road("yard_road", RoadKind.Path, 4f, -27.4f, -30.6f, -18f, -28.4f, -8f, -27.2f, 44f, -27.4f, 74f, -28f, 81f, -30.4f, 84.6f, -36f, 84.6f, -70f, 82f, -77f),
-            new Road("coal_lane", RoadKind.Path, 4f, -30f, 26f, -42f, 27f, -52f, 28f, -58f, 28f),
+            new Road("coal_lane", RoadKind.Path, 4f, -30f, 26f, -42f, 27f, -51.5f, 28f),
             // around the coaling stage and the water tower to the handcar
             new Road("tower_path", RoadKind.Path, 2.4f, -51.5f, 28f, -50.4f, 44f, -54f, 53.6f, -62f, 55.2f, -72f, 55.8f, -79f, 60f, -80f, 70f),
             // behind the Nordstern
@@ -427,7 +427,7 @@ namespace Dustline.Raid
             new Patch("forecourt", PatchKind.Asphalt, -74f, -67.2f, 27f, 15.2f),
             new Patch("goods_yard", PatchKind.Paving, -60f, -57f, 33.5f, 12.6f),
             new Patch("goods_apron", PatchKind.Paving, -66f, -32f, 33f, 10f),
-            new Patch("yard", PatchKind.Field, -17.2f, -67.6f, 90.2f, 34.4f),
+            new Patch("yard", PatchKind.Field, -17.2f, -67.6f, 99.2f, 34.4f),
             new Patch("coal_yard", PatchKind.Field, -85f, 15f, 42f, 39f),
             new Patch("gardens", PatchKind.Garden, -80f, -17f, 42f, 15f),
             new Patch("gangers_yard", PatchKind.Field, 48f, -17.4f, 34f, 15f),
@@ -437,7 +437,12 @@ namespace Dustline.Raid
             new Patch("pub_yard", PatchKind.Paving, -26f, 45.8f, 22f, 11.2f),
         };
 
-        // Fences, walls and hedges in straight lines; the gaps are the gates.
+        // The ground has two layers of yards: gravel, and the asphalt of the forecourt, below; paving and beds above. Two that
+        // overlap have to be on different ones, or they flicker (DepotCheck).
+        public static bool LowPatch(Patch patch) => patch.Kind == PatchKind.Field || patch.Kind == PatchKind.Asphalt;
+
+        // Fences, walls and hedges in straight lines; the gaps are the gates. A length that is no multiple of the piece
+        // (2 m) leaves gaps, or lets the pieces run into each other.
         public static readonly WallLine[] Walls =
         {
             // the forecourt: brick towards the fields, open to the road
@@ -445,10 +450,10 @@ namespace Dustline.Raid
             // the wire around the yard: the gaps are where people cut it
             W("Fence_Wire", -16f, -69.4f, -2f, -69.4f), W("Fence_Wire", 2f, -69.4f, 14f, -69.4f), W("Fence_Wire", 20f, -69.4f, 44f, -69.4f), W("Fence_Wire", 50f, -69.4f, 66f, -69.4f), W("Fence_Wire", 72f, -69.4f, 80f, -69.4f),
             // the gardens of the railwaymen, one hedge or fence each
-            W("Fence_Wood", -79.4f, -1.8f, -61.4f, -1.8f), W("Fence_Wood", -57.4f, -1.8f, -39.4f, -1.8f), W("Fence_Wood", -66f, -16.6f, -66f, -11.4f), W("Fence_Wood", -52f, -16.6f, -52f, -11.8f),
-            W("Hedge", -66f, -6.4f, -66f, -2.6f), W("Hedge", -52f, -7.2f, -52f, -3f), W("Hedge", -38.6f, -16.4f, -38.6f, -11.8f),
+            W("Fence_Wood", -79.4f, -1.8f, -61.4f, -1.8f), W("Fence_Wood", -57.4f, -1.8f, -39.4f, -1.8f), W("Fence_Wood", -66f, -17f, -66f, -11f), W("Fence_Wood", -52f, -15.8f, -52f, -11.8f),
+            W("Hedge", -66f, -6.6f, -66f, -2.6f), W("Hedge", -52f, -7f, -52f, -3f), W("Hedge", -38.6f, -16.8f, -38.6f, -10.8f),
             // the keeper's front garden
-            W("Fence_Wood", -26f, -14f, -26f, -10.6f), W("Fence_Wood", -26f, -6.6f, -26f, -2.6f), W("Fence_Wood", -26f, -2.2f, -14f, -2.2f),
+            W("Fence_Wood", -26f, -14.4f, -26f, -10.4f), W("Fence_Wood", -26f, -6.6f, -26f, -2.6f), W("Fence_Wood", -26f, -2.2f, -14f, -2.2f),
             // hedges of the town
             W("Hedge", -26.4f, 47f, -26.4f, 55f), W("Hedge", 30.8f, 45f, 30.8f, 51f), W("Wall_Stone", -34f, 53f, -44f, 53f),
             // the coal yard towards the town
@@ -547,12 +552,12 @@ namespace Dustline.Raid
             C("MedicalBox", DepotZone.CoalYard, -65f, 52.8f), C("DuffelBag", DepotZone.CoalYard, -74.4f, 51.8f), C("Footlocker", DepotZone.CoalYard, -83f, 45.6f), C("Footlocker", DepotZone.CoalYard, -63.6f, -14.4f), C("Suitcase", DepotZone.CoalYard, -45.4f, -11.8f),
 
             // the Nordstern: every carriage has something, the sleeper the best
-            C("Toolbox", DepotZone.Nordstern, -57.4f, 66.9f, 180f), C("Suitcase", DepotZone.Nordstern, -52.9f, 66.3f, 180f), C("MedicalBox", DepotZone.Nordstern, -41f, 64.7f), C("SupplyCrate", DepotZone.Nordstern, -37.1f, 67.3f, 180f),
-            C("Suitcase", DepotZone.Nordstern, -36.6f, 64.7f), C("WeaponCase", DepotZone.Nordstern, -10.4f, 66.7f, 180f), C("DuffelBag", DepotZone.Nordstern, -17.5f, 66.7f, 180f),
+            C("Toolbox", DepotZone.Nordstern, -57.4f, 66.9f, 180f), C("Suitcase", DepotZone.Nordstern, -53.05f, 67.3f, 90f), C("MedicalBox", DepotZone.Nordstern, -41f, 64.7f), C("SupplyCrate", DepotZone.Nordstern, -36.65f, 64.7f),
+            C("Suitcase", DepotZone.Nordstern, -46.6f, 67.5f, 180f), C("WeaponCase", DepotZone.Nordstern, -11.68f, 67f, 90f), C("DuffelBag", DepotZone.Nordstern, -18.65f, 67.25f, 180f),
             C("Suitcase", DepotZone.Nordstern, -20f, 58.4f), C("DuffelBag", DepotZone.Nordstern, -38f, 58.4f), C("Footlocker", DepotZone.Nordstern, -64f, 70.4f), C("AmmoCan", DepotZone.Nordstern, -26f, 76.4f),
 
             // the square and its houses
-            C("SupplyCrate", DepotZone.TownSquare, -19.4f, 53.6f), C("MedicalBox", DepotZone.TownSquare, -14f, 50.4f), C("SupplyCrate", DepotZone.TownSquare, 27.6f, 56.6f, 270f), C("Suitcase", DepotZone.TownSquare, 27.4f, 52.2f),
+            C("SupplyCrate", DepotZone.TownSquare, -19.4f, 53.6f), C("MedicalBox", DepotZone.TownSquare, -13.1f, 52f), C("SupplyCrate", DepotZone.TownSquare, 27.6f, 56.6f, 270f), C("Suitcase", DepotZone.TownSquare, 27.4f, 52.2f),
             C("Toolbox", DepotZone.TownSquare, -41.4f, 48.4f), C("Suitcase", DepotZone.TownSquare, -40.6f, 44.6f), C("DuffelBag", DepotZone.TownSquare, 5f, 69.8f), C("WeaponCase", DepotZone.TownSquare, 23.4f, 69.2f, 200f),
             C("AmmoCan", DepotZone.TownSquare, 15.8f, 53.6f), C("Footlocker", DepotZone.TownSquare, -8.6f, 47.4f), C("ScrapPile", DepotZone.TownSquare, 27.6f, 44.8f),
 
@@ -578,7 +583,7 @@ namespace Dustline.Raid
             P("Roadblock", 50f, -76.6f, 85f), P("Roadblock", 50.4f, -72.4f, 95f), P("Sandbags", 53.6f, -78.4f, 80f), P("Sandbags", 57f, -71.4f), P("FireBarrel", 57.6f, -78.6f), P("Wreck_Van", 66.4f, -80.4f, 80f), P("Wreck_Kombi", 14.6f, -79.6f, 100f),
 
             // 3 the goods shed: cranes at the dock, everything still on its pallets
-            P("Depot_SteamCrane", -69f, -36.6f, 60f), P("Crates_Stack", -48.6f, -36.6f), P("Crates_Stack", -50.6f, -41.4f, 180f), P("Depot_LuggageCart", -36.6f, -34f, 90f), P("Barrels_Group", -34.6f, -41.4f), P("Depot_MailBag", -43.8f, -42.4f),
+            P("Depot_SteamCrane", -69f, -36.6f, 60f), P("Crates_Stack", -48.6f, -36.6f), P("Crates_Stack", -48.6f, -41.3f, 180f), P("Depot_LuggageCart", -36.6f, -34f, 90f), P("Barrels_Group", -35.1f, -41.6f), P("Depot_MailBag", -43.8f, -42f),
             P("Crates_Stack", -54f, -26.8f, 90f), P("Barrels_Group", -46.4f, -23.2f, 90f), P("Crates_Stack", -44f, -26.8f), P("Depot_LuggageCart", -53f, -22.8f, 90f), P("Depot_MailCar", -36.6f, -49.4f, 180f), P("Depot_MailCar", -48.8f, -49.6f, 172f),
             P("Crates_Stack", -56.4f, -49.8f), P("Crates_Stack", -57.6f, -52.6f, 90f), P("Barrels_Group", -53f, -54.6f), P("Depot_LuggageCart", -32.6f, -47f), P("Dumpster", -29.4f, -48.6f, 90f),
             // 4 the keeper of the crossing: the lamp still burns, the coffee is cold
@@ -605,7 +610,7 @@ namespace Dustline.Raid
             P("Depot_Board", -7.4f, 34.3f, 180f), P("Depot_WaitingRow", -7.6f, 26.4f), P("Depot_WaitingRow", 7.4f, 29.8f, 180f), P("Depot_Statue", -13.4f, 28f, 90f), P("Depot_St_LuggageCat", -7.6f, 29.8f, 20f), P("Depot_Luggage_B", 7.4f, 26.4f, 200f),
             P("Depot_St_Piano", -13.4f, 33.2f, 120f), P("Depot_St_LostChildren", -9f, 21.9f), P("Depot_TicketDesk", 14.3f, 27f, 270f), P("Depot_St_Queue", 11.9f, 27f, 90f), P("Depot_St_ShoeShine", 12.6f, 22f), P("Depot_Mannequin", 4.6f, 24f, 180f),
             // 9 the platform: whoever waited here left everything behind
-            P("Depot_St_NameBoard", -15.8f, 18.5f, 180f), P("Depot_Bench", 9.4f, 18f, 180f), P("Depot_St_NameBoard", 26f, 18.5f, 180f), P("Depot_Luggage_A", -12.6f, 17.9f), P("Depot_Luggage_C", 16.4f, 17.8f, 60f), P("Depot_LuggageCart", 30f, 17.8f, 90f), P("Depot_Luggage_B", -22.6f, 17.9f, 10f), P("Depot_Kiosk_B", 21.4f, 17.6f, 180f),
+            P("Depot_St_NameBoard", -15.8f, 18.5f, 180f), P("Depot_Bench", 9.4f, 18f, 180f), P("Depot_St_NameBoard", 26f, 18.5f, 180f), P("Depot_Luggage_A", -12.2f, 17.9f), P("Depot_Luggage_C", 16.4f, 17.8f, 60f), P("Depot_LuggageCart", 30f, 17.8f, 90f), P("Depot_Luggage_B", -22.6f, 17.9f, 10f), P("Depot_Kiosk_B", 21.4f, 17.6f, 180f),
             P("Toys_Pile", -7.4f, 14.6f, 30f),
 
             // 10 the coal yard: the stage, heaps on both sides of its track, cranes that stopped in mid-swing

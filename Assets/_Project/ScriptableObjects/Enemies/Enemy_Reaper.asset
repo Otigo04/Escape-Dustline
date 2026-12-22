@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyDefinition
   displayName: The Reaper
   rank: 2
-  maxHealth: 840
+  maxHealth: 1000
   moveSpeed: 3.3
   detectionRange: 17
   preferredMinDistance: 2.2

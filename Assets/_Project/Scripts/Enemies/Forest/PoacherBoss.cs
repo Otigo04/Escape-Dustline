@@ -59,6 +59,12 @@ namespace Dustline.Enemies
         public override BossKind Kind => BossKind.Poacher;
         protected override float[] PhaseAt => PoacherPlan.Phases;
 
+        protected override float VaultDamage => 26f;
+        protected override bool MayVault => !IsOpen && !IsHidden;
+        // a marksman keeps his distance: he only comes over what the player hides behind
+        protected override bool Chases => false;
+        protected override string VaultLine => "OUT OF YOUR DEN!";
+
         public bool IsOpen => Time.time < openUntil;
         public bool IsHidden => hunt.Hidden;
         public float DamageFactor(in DamageInfo info) => IsOpen ? OpenFactor : 1f;

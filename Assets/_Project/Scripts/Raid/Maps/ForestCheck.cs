@@ -6,7 +6,7 @@ using Box = Dustline.Raid.DepotCheck.Box;
 namespace Dustline.Raid
 {
     // Looks at Blackpine Forest as numbers, without a scene: does anything stand in something else, on a way, on the sled run or
-    // under the cable, are the traps where one can see and avoid them, does every post, crate, quest place, start and exit have
+    // under the cable, does a crown or a drift reach into anything, are the traps where one can see and avoid them, does every post, crate, quest place, start and exit have
     // room, can all of them be walked to, and is nothing important hidden from the camera. One line per problem. Used by
     // ForestLayoutTests, tools/forest_plan.sh and by the builder before it builds.
     public static class ForestCheck
@@ -77,6 +77,7 @@ namespace Dustline.Raid
             var problems = new List<string>();
             List<Box> solids = Solids(), dressing = Dressing();
             Standing(problems, solids, dressing);
+            Reaching(problems, solids);
             var all = new List<Box>(solids);
             all.AddRange(dressing);
             Traps(problems, all);
@@ -128,6 +129,35 @@ namespace Dustline.Raid
                     foreach (SuburbsLayout.Road road in ForestLayout.Roads)
                         if (Nearest(b, road) < road.HalfWidth - 0.1f)
                             problems.Add($"{b.Name} stands on {road.Id}");
+            }
+        }
+
+        // The boxes above only know what stands on the ground. Here all of a piece counts: crowns in roofs and signs, over the run,
+        // in the way of the cabin, drifts in each other and on the ways, and crates in the furniture.
+        static void Reaching(List<string> problems, List<Box> solids)
+        {
+            List<PropSpot> spots = ForestDressing.Generate();
+            ForestDressing.Body[] bodies = spots.ConvertAll(s => new ForestDressing.Body(s)).ToArray();
+            for (int i = 0; i < bodies.Length; i++)
+            {
+                if (ForestDressing.Overhangs(spots[i]))
+                    problems.Add($"{bodies[i].Name} reaches over a way or the sled run");
+                foreach (ForestDressing.Body other in ForestDressing.Standing())
+                    if (ForestDressing.Body.Cuts(bodies[i], other))
+                        problems.Add($"{bodies[i].Name} reaches into {other.Name}");
+                // the pieces of a fence touch
+                for (int k = i + 1; k < bodies.Length; k++)
+                    if ((spots[i].Piece != "Forest_Fence" || spots[k].Piece != "Forest_Fence") && ForestDressing.Body.Cuts(bodies[i], bodies[k]))
+                        problems.Add($"{bodies[i].Name} reaches into {bodies[k].Name}");
+            }
+            foreach (ForestLayout.ContainerSpot c in ForestLayout.Containers)
+            {
+                Vector2 size = ForestDressing.Crate(c.Model);
+                var crate = new Box("", c.At, size.x, size.y, c.Yaw, 0.8f, c.Variant);
+                if (c.Lift <= 0f)
+                    foreach (Box b in solids)
+                        if (Together(b.Variant, c.Variant) && Box.Overlap(crate, b) > 0.03f)
+                            problems.Add($"container {c.Model} at {c.X:0.#},{c.Z:0.#} stands in {b.Name}");
             }
         }
 

@@ -36,7 +36,14 @@ namespace Dustline.Tests
             Assert.AreEqual(ReaperBoss.CatchLead, Info(BossKind.Reaper, BossMove.Catch).Contact);
             Assert.AreEqual(ReaperBoss.DiveSeconds, Info(BossKind.Reaper, BossMove.Dive).Contact);
             Assert.AreEqual(ReaperBoss.LeapWarn, Info(BossKind.Reaper, BossMove.Leap).Contact);
+            foreach (BossKind jumper in new[] { BossKind.Reaper, BossKind.Switchman, BossKind.Poacher })
+            {
+                Assert.AreEqual(VaultMath.Land, Info(jumper, BossMove.Leap).Contact);
+                Assert.GreaterOrEqual(Info(jumper, BossMove.Leap).Length, VaultMath.End);
+            }
             Assert.AreEqual(ReaperBoss.HarvestWarn, Info(BossKind.Reaper, BossMove.Harvest).Contact);
+            Assert.AreEqual(ReaperBoss.BackContact, Info(BossKind.Reaper, BossMove.Back).Contact);
+            Assert.AreEqual(ReaperBoss.HandsCall, Info(BossKind.Reaper, BossMove.Roar).Contact);
             Assert.AreEqual(ReaperBoss.StunSeconds, Info(BossKind.Reaper, BossMove.Stun).Length);
             Assert.AreEqual(SwitchmanBoss.LeverWarn, Info(BossKind.Switchman, BossMove.Sweep).Contact);
             Assert.AreEqual(SwitchmanBoss.BackWarn, Info(BossKind.Switchman, BossMove.Back).Contact);

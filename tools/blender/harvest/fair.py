@@ -318,6 +318,7 @@ def carousel(r):
         col(r, "Edge", (7.2, .4, 3.2), (0, .2, 0), y)
     # the broken horse in the grass
     beast(r, (3.62, .3, 3.52), 0, "horse", ("cream_w", "bleach_d", "red_f"), rot=(4, 40, 80))
+    col(r, "Horse", (.8, .6, 1.5), (3.65, .3, 3.7))
     s(r, (3.3, .06, 3.95), (4.15, .1, 3.2), .06, "gold_d")
     for x, z, a in ((3.0, 4.1, 20), (4.2, 3.9, 70)):
         bx(r, (.4, .1, .1), (x, .05, z), "cream_w", rot_y=a)

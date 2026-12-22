@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Dustline.Combat;
+using Dustline.Fx;
 using Dustline.World;
 using UnityEngine;
 
@@ -24,6 +25,15 @@ namespace Dustline.Enemies
         BossAnimator animator;
         bool landed;
 
+        // the jump after a player who hides behind things (VaultMath)
+        const float Impatient = 1.2f, LookEvery = 0.15f, ChaseBeyond = 5f;
+        readonly ChasePatience patience = new ChasePatience();
+        GroundMark landing;
+        Transform figure;
+        Vector3 jumpFrom, jumpTo;
+        float jumpStart, jumpLift, nextWay, figureFloor;
+        bool jumping, inAir, wayBlocked, begun;
+
         public abstract BossKind Kind { get; }
         public int Phase => gate.Phase;
         public Vector3 Home => home;
@@ -31,6 +41,21 @@ namespace Dustline.Enemies
         public bool Leashed { get; private set; }
 
         protected abstract float[] PhaseAt { get; }
+
+        // What the landing takes. 0: this boss does not jump.
+        protected virtual float VaultDamage => 0f;
+        // Not while he is stunned, hidden or busy with something bigger.
+        protected virtual bool MayVault => true;
+        // Is he after the player now? Then he also jumps when nothing is in the way but the player keeps his distance.
+        protected virtual bool Chases => true;
+        // His ordinary walk, and how long nothing new begins after an attack.
+        protected virtual float BasePace => 1f;
+        protected virtual float Rest => Breather;
+        protected virtual string VaultLine => "";
+        public bool IsVaulting => jumping;
+        // Where the warning lies for a landing here, and what the landing does to the ground.
+        protected virtual Vector3 VaultMark(Vector3 ground) => ground;
+        protected virtual void Vaulted(Vector3 ground) { }
 
         public void Configure(Vector3 newHome, float newLeash)
         {
@@ -43,6 +68,7 @@ namespace Dustline.Enemies
         {
             base.Awake();
             animator = GetComponent<BossAnimator>();
+            Self.Relentless = VaultDamage > 0f;
         }
 
         // Plays a move, age seconds into it. Only for the eye: without a BossAnimator the fight is the same.
@@ -94,7 +120,164 @@ namespace Dustline.Enemies
                 return true;
             }
 
+            if (VaultDamage > 0f && Vault(target, distance, dt))
+                return true;
             return Fight(target, distance, clearShot, dt);
+        }
+
+        // ----- the jump -----
+
+        // True while he crouches, flies or gets up again.
+        bool Vault(Health target, float distance, float dt)
+        {
+            float now = Time.time;
+            if (jumping)
+            {
+                Jump(target, now - jumpStart, dt);
+                return true;
+            }
+            if (!begun)
+            {
+                begun = true;
+                patience.Begin(now);
+            }
+            if (Busy || !MayVault)
+            {
+                Self.MovePace = BasePace;
+                return false;
+            }
+            if (now >= nextWay)
+            {
+                nextWay = now + LookEvery;
+                wayBlocked = distance > VaultMath.Nearest && !WayFree(target.transform.position, distance);
+            }
+            bool wants = patience.Tick(now, dt, wayBlocked, Chases && distance > ChaseBeyond);
+            Self.MovePace = BasePace * (patience.Hurries && Chases ? Impatient : 1f);
+            if (!wants || now < nextAttack || distance < VaultMath.Nearest || distance > VaultMath.Farthest)
+                return false;
+            if (!PlanJump(target))
+            {
+                patience.Failed();
+                return false;
+            }
+
+            jumping = true;
+            inAir = false;
+            jumpStart = now;
+            jumpFrom = transform.position;
+            Self.MovePace = 1f;
+            Self.KeepsTrack = true;
+            patience.Jumped(now, Phase);
+            AttackStarts(VaultLine, AbilityFx.Danger, VaultMath.Land);
+            Show(BossMove.Leap);
+            Jump(target, 0f, dt);
+            return true;
+        }
+
+        // Could he simply walk there? Low, so that a bag on the ground counts.
+        bool WayFree(Vector3 goal, float distance)
+        {
+            const float Body = 0.35f, Low = 0.5f;
+            float far = distance - 0.8f;
+            return AbilityFx.FreeWay(AbilityFx.GroundUnder(transform) + Vector3.up * Low, DirectionTo(goal), far, Body) >= far;
+        }
+
+        // Where he comes down, and how high he has to go for it.
+        bool PlanJump(Health target)
+        {
+            Vector3 ground = AbilityFx.GroundUnder(transform), player = target.transform.position, way = DirectionTo(player);
+            for (int i = 0; i < VaultMath.Spots; i++)
+            {
+                // looked for from the floor up: from the middle of a body it is farther than the search goes
+                Vector3 wish = VaultMath.Spot(player, way, i);
+                wish.y = Storeys.GroundAt(player, Storeys.FeetOf(player)) + 0.1f;
+                if (!Storeys.Sample(wish, Storeys.FeetOf(player), 0.5f, out Vector3 floor) || Mathf.Abs(floor.y - ground.y) > 1.5f)
+                    continue;
+                // the player has to stand on the same side of a wall
+                Vector3 last = player - floor;
+                last.y = 0f;
+                if (AbilityFx.FreeWay(floor + Vector3.up, last.normalized, last.magnitude, 0.2f) < last.magnitude)
+                    continue;
+                Vector3 toward = floor - ground;
+                toward.y = 0f;
+                float far = toward.magnitude;
+                if (far < 1f || !VaultMath.Clears(h => AbilityFx.FreeWay(ground + Vector3.up * h, toward / far, far, 0.45f) >= far, out float lift))
+                    continue;
+                jumpTo = floor;
+                jumpLift = lift;
+                return true;
+            }
+            return false;
+        }
+
+        void Jump(Health target, float age, float dt)
+        {
+            if (age < VaultMath.Follow)
+                PlanJump(target);
+            Vector3 way = jumpTo - transform.position;
+            way.y = 0f;
+            Self.AbilityFace(way, dt * 3f);
+            landing ??= Keep(GroundMark.Disc(AbilityFx.Danger));
+            if (age < VaultMath.Start)
+            {
+                // whatever pushed him meanwhile, he takes off from where he is
+                jumpFrom = transform.position;
+                Hold(transform.position, 0f, dt);
+                landing.ShowDisc(VaultMark(jumpTo), VaultMath.Radius, age / VaultMath.Land);
+                return;
+            }
+            if (age < VaultMath.Land)
+            {
+                if (!inAir)
+                {
+                    inAir = true;
+                    CombatFx.Shake(0.15f, 0.08f);
+                }
+                float gone = VaultMath.Way(age);
+                Self.AbilityFly(Vector3.Lerp(jumpFrom, Feet(jumpTo), gone));
+                Lift(VaultMath.Height(gone, jumpLift));
+                landing.ShowDisc(VaultMark(jumpTo), VaultMath.Radius, age / VaultMath.Land);
+                return;
+            }
+            if (landing.Visible)
+            {
+                TouchDown();
+                landing.Hide();
+                AbilityFx.HurtCircle(jumpTo, VaultMath.Radius, VaultDamage, gameObject, Self.Faction, VaultMath.Shove);
+                Vaulted(jumpTo);
+                CombatFx.Shake(0.45f, 0.22f);
+            }
+            Hold(transform.position, 0f, dt);
+            if (age >= VaultMath.End)
+                AttackEnds();
+        }
+
+        // His middle when he stands on this floor.
+        Vector3 Feet(Vector3 floor) => floor + Vector3.up * (Storeys.CentreHeight * transform.lossyScale.y);
+
+        // Both ends of the jump are free ground, a point in between may be inside a wagon.
+        void TouchDown()
+        {
+            if (!inAir)
+                return;
+            inAir = false;
+            Self.AbilityFly(Feet(jumpTo));
+            Lift(0f);
+        }
+
+        // Only the figure goes up; what can be hit stays where the ring and the shadows say.
+        void Lift(float metres)
+        {
+            if (figure == null)
+            {
+                if (!TryGetComponent(out Characters.EnemyAvatar avatar) || avatar.Visual == null)
+                    return;
+                figure = avatar.Visual.transform;
+                figureFloor = figure.localPosition.y;
+            }
+            Vector3 p = figure.localPosition;
+            p.y = figureFloor + metres / Mathf.Max(0.01f, transform.lossyScale.y);
+            figure.localPosition = p;
         }
 
         // One frame of the fight inside the arena.
@@ -115,7 +298,7 @@ namespace Dustline.Enemies
 
         protected void AttackEnds()
         {
-            nextAttack = Time.time + Breather;
+            nextAttack = Time.time + Rest;
             // the blow has landed: its follow-through belongs to it
             landed = true;
             Break();
@@ -126,7 +309,13 @@ namespace Dustline.Enemies
 
         protected override void Interrupt()
         {
-            nextAttack = Mathf.Max(nextAttack, Time.time + Breather);
+            nextAttack = Mathf.Max(nextAttack, Time.time + Rest);
+            if (jumping)
+            {
+                TouchDown();
+                jumping = false;
+                Self.KeepsTrack = false;
+            }
             if (!landed && animator != null)
                 animator.Interrupt();
         }

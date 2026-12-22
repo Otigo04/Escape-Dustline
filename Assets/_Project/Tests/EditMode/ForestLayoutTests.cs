@@ -98,6 +98,20 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void CrownsAndDrifts_ReachIntoNothing()
+        {
+            // the check sees more than what stands on the ground: a crown beside the high seat, a tree beside the sled run
+            var seat = Layout.Props.First(p => p.Piece == "Forest_HighSeat");
+            var close = new ForestDressing.Body(new PropSpot("Forest_Pine_A", seat.Position + new Vector3(1.2f, 0f, 0f), 0f));
+            Assert.IsTrue(ForestDressing.Standing().Any(b => ForestDressing.Body.Cuts(close, b)), "a pine in the high seat");
+            Layout.SledLine.Sample(Layout.SledLine.Length * 0.5f, out Vector2 middle, out Vector2 way);
+            Vector2 beside = middle + new Vector2(way.y, -way.x) * (Layout.SledLine.HalfWidth + 0.5f);
+            Assert.IsTrue(ForestDressing.Overhangs(new PropSpot("Forest_Pine_A", Layout.On(beside), 0f)), "a crown over the sled run");
+            string[] reaching = ForestCheck.Problems().Where(p => p.Contains("reaches")).ToArray();
+            Assert.IsEmpty(reaching, string.Join("\n", reaching));
+        }
+
+        [Test]
         public void TheSledRun_IsFree_AndEndsInTheMarket()
         {
             Assert.IsFalse(ForestCheck.Problems().Any(p => p.Contains("sled run")));

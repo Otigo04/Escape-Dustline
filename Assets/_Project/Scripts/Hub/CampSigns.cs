@@ -26,9 +26,10 @@ namespace Dustline.Hub
 
         public const string Texture = "Camp/CampSigns";
         const int Columns = 4, FirstMark = 11;
-        const float Size = 1.55f, MarkSize = 0.72f;
+        public const float Size = 1.55f;
+        const float MarkSize = 0.72f;
         // The icon is moved this far toward the camera, so no roof or chimney covers it. Without perspective that is not visible.
-        const float InFront = 8f;
+        public const float InFront = 8f;
 
         // cell in the atlas, in the order of camp_signs.py
         static int Cell(HubPlace place)
@@ -69,6 +70,7 @@ namespace Dustline.Hub
         Transform label;
         TextMesh labelText, labelShadow;
         HubInteractable named;
+        UpgradeBars bars;
         bool dirty = true;
         float nextCheck;
 
@@ -117,6 +119,9 @@ namespace Dustline.Hub
             (labelText, labelShadow) = AddText(label, string.Empty, font, 0.042f, new Color(1f, 0.95f, 0.8f));
             label.gameObject.SetActive(false);
 
+            bars = gameObject.AddComponent<UpgradeBars>();
+            bars.Init(state, particle, font);
+
             state.Changed += MarkDirty;
             hub.ModeChanged += OnModeChanged;
             hub.NearestChanged += ShowName;
@@ -145,6 +150,7 @@ namespace Dustline.Hub
         {
             bool visible = hub.Mode == HubMode.Explore;
             board.enabled = visible;
+            bars.Visible = visible;
             dirty |= visible;
             ShowName();
         }
@@ -165,7 +171,9 @@ namespace Dustline.Hub
             Transform view = Camera.main != null ? Camera.main.transform : null;
             if (named == null || view == null)
                 return;
-            label.SetPositionAndRotation(named.SignPoint + view.up * (Size + 0.28f) - view.forward * InFront, view.rotation);
+            // over the time bar, if there is one
+            float over = bars.Shows(named) ? 0.28f + UpgradeBars.Height + 0.32f : 0.28f;
+            label.SetPositionAndRotation(named.SignPoint + view.up * (Size + over) - view.forward * InFront, view.rotation);
         }
 
         void LateUpdate()
@@ -177,6 +185,7 @@ namespace Dustline.Hub
             if (Time.unscaledTime >= nextCheck)
             {
                 nextCheck = Time.unscaledTime + 1f;
+                PlaceName();
                 dirty |= GoodsChanged();
             }
 
@@ -256,7 +265,7 @@ namespace Dustline.Hub
             return null;
         }
 
-        static string BuildingAt(HubPlace place)
+        public static string BuildingAt(HubPlace place)
         {
             foreach (string id in BuildingLevels.Upgradable)
                 if (HubPlaceInfo.ForBuilding(id) == place)

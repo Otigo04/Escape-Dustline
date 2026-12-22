@@ -16,8 +16,8 @@ namespace Dustline.Raid
     public sealed class DepotTurntable : MonoBehaviour
     {
         public const float RollSpeed = 16f, RollDamage = 60f;
-        // it starts behind the gate and breaks on the far side, before the fence
-        const float RollFrom = DepotPlan.ArenaRadius + 9f, RollTo = -17f;
+        // it starts behind the gate and breaks on the far side, before its nose is in the gate of the stall across
+        const float RollFrom = DepotPlan.ArenaRadius + 9f, RollTo = -16f;
         const float RollHalfWidth = 1.3f, RollHalfLength = 3f;
         const int RollsMost = 3;
         const float DoorDegrees = 100f, DoorSeconds = 0.5f;

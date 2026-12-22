@@ -41,7 +41,7 @@ namespace Dustline.EditorTools
             // deep fresh snow in soft patches
             var deep = new Shapes();
             for (int i = 0; i < 90; i++)
-                deep.Blob(new Vector2(Next(-86f, 86f), Next(-86f, 86f)), new Vector2(Next(3f, 8f), Next(2f, 5f)), 14, 0.22f, random);
+                deep.Blob(new Vector2(Next(-86f, 86f), Next(-86f, 86f)), new Vector2(Next(3f, 8f), Next(2f, 5f)), 26, 0.3f, random);
             deep.Lay(level, "Ground Deep Snow", DeepHeight, Mat("Forest_Deep", new Color(0.95f, 0.97f, 1f)));
 
             // the old trees let hardly any snow through
@@ -50,7 +50,7 @@ namespace Dustline.EditorTools
                 if (ForestKit.IsTree(tree.Piece) && tree.Piece != "Forest_Pine_D" && !tree.Piece.StartsWith("Forest_Birch"))
                 {
                     float r = ForestKit.Info(tree.Piece).Radius * Next(0.62f, 0.9f);
-                    needles.Blob(Layout.Flat(tree.Position), new Vector2(r, r * Next(0.8f, 1.1f)), 9, 0.2f, random);
+                    needles.Blob(Layout.Flat(tree.Position), new Vector2(r, r * Next(0.8f, 1.1f)), 16, 0.22f, random);
                 }
             needles.Lay(level, "Ground Needles", NeedleHeight, Mat("Forest_Needles", new Color(0.7f, 0.68f, 0.68f)));
 
@@ -63,11 +63,11 @@ namespace Dustline.EditorTools
             // the lake and the brook, frost around both
             var frost = new Shapes();
             frost.Blob(ForestPlan.LakeCenter, ForestPlan.LakeRadius + Vector2.one * 1.3f, 72, 0.022f, random);
-            frost.Way(Layout.Brook, Layout.Brook.HalfWidth * 2f + 1.5f, 0f);
+            frost.Way(Layout.Brook, Layout.Brook.HalfWidth * 2f + 1.5f, 0f, 0.3f);
             frost.Lay(level, "Ground Frost", FrostHeight, Frost());
             var ice = new Shapes();
             ice.Blob(ForestPlan.LakeCenter, ForestPlan.LakeRadius, 72, 0.012f, random);
-            ice.Way(Layout.Brook, Layout.Brook.HalfWidth * 2f, 0f);
+            ice.Way(Layout.Brook, Layout.Brook.HalfWidth * 2f, 0f, 0.3f);
             ice.Lay(level, "Ground Ice", IceHeight, Mat("Forest_Ice", new Color(0.55f, 0.7f, 0.79f)));
 
             // the ways: a soft edge, the trodden middle, for sleds and trucks two tracks
@@ -79,11 +79,11 @@ namespace Dustline.EditorTools
             {
                 float width = r.HalfWidth * 2f;
                 bool street = r.Kind == RoadKind.Street;
-                edge.Way(r, width + (street ? 1.5f : 0.9f), 0f);
-                (street ? road : path).Way(r, width, 0f);
+                edge.Way(r, width + (street ? 1.5f : 0.9f), 0f, 0.3f, 0f);
+                (street ? road : path).Way(r, width, 0f, 0.3f, 0.3f);
                 if (street)
                     foreach (float side in width > 5.5f ? new[] { -2f, -0.7f, 0.7f, 2f } : new[] { -0.8f, 0.8f })
-                        ruts.Way(r, 0.42f, side);
+                        ruts.Way(r, 0.42f, side, 0.06f, 2f);
             }
             edge.Lay(level, "Ground Way Edge", EdgeHeight, Mat("Forest_Edge", new Color(0.86f, 0.89f, 0.94f)));
             path.Lay(level, "Ground Paths", PathHeight, Mat("Forest_Path", new Color(0.76f, 0.77f, 0.81f)));
@@ -112,26 +112,71 @@ namespace Dustline.EditorTools
                     triangles.Add(from + i);
             }
 
-            // an ellipse with an uneven edge; rough 0.1: up to a tenth in and out
+            // an ellipse with a soft, uneven edge; rough 0.1: up to a tenth in and out
             public void Blob(Vector2 at, Vector2 radius, int corners, float rough, System.Random random)
             {
                 RoadMesh.Disc(Vector2.zero, 1f, corners, out Vector3[] v, out int[] t);
+                float two = (float)random.NextDouble() * 6.283f, three = (float)random.NextDouble() * 6.283f;
                 for (int i = 0; i < v.Length; i++)
                 {
-                    float far = i == 0 ? 0f : 1f + ((float)random.NextDouble() * 2f - 1f) * rough;
+                    // long bulges, a little noise on top of them
+                    float a = Mathf.Atan2(v[i].z, v[i].x);
+                    float far = i == 0 ? 0f : 1f + (0.45f * Mathf.Sin(2f * a + two) + 0.35f * Mathf.Sin(3f * a + three) + 0.2f * ((float)random.NextDouble() * 2f - 1f)) * rough;
                     v[i] = new Vector3(at.x + v[i].x * radius.x * far, 0f, at.y + v[i].z * radius.y * far);
                 }
                 Add(v, t);
             }
 
-            // along a road, side meters beside its middle
-            public void Way(Road road, float width, float side)
+            // Along a road, side meters beside its middle, its edge up to half of ragged in and out. Where the way ends in a
+            // clearing it goes on for a few steps and gets narrower until nothing is left, open meters earlier than the others.
+            public void Way(Road road, float width, float side, float ragged = 0f, float open = -1f)
             {
+                const float Out = 3.6f, Step = 0.45f;
                 var points = new List<Vector2>();
+                var left = new List<float>();
+                void Nose(bool atEnd)
+                {
+                    road.Sample(atEnd ? road.Length : 0f, out Vector2 end, out Vector2 way);
+                    if (open < 0f || !EndsOpen(road, end))
+                        return;
+                    var nose = new List<Vector2>();
+                    for (float d = Step; d <= Out + 0.01f; d += Step)
+                    {
+                        Vector2 p = Beside(road, atEnd ? road.Length : 0f, side) + way * (atEnd ? d : -d);
+                        if (ForestPlan.LakeShare(p.x, p.y) < 1.01f)
+                            break;
+                        nose.Add(p);
+                    }
+                    List<float> thin = Enumerable.Range(1, nose.Count).Select(i => Mathf.Sqrt(Mathf.Clamp01(1f - (i * Step + open) / (nose.Count * Step)))).ToList();
+                    if (!atEnd)
+                    {
+                        nose.Reverse();
+                        thin.Reverse();
+                    }
+                    points.AddRange(nose);
+                    left.AddRange(thin);
+                }
+
+                Nose(false);
+                bool roundStart = points.Count == 0;
                 for (float d = 0f; d < road.Length - 0.4f; d += 1f)
                     points.Add(Beside(road, d, side));
                 points.Add(Beside(road, road.Length, side));
-                RoadMesh.Strip(points.ToArray(), width, true, true, out Vector3[] v, out int[] t);
+                while (left.Count < points.Count)
+                    left.Add(1f);
+                Nose(true);
+                bool roundEnd = left[left.Count - 1] == 1f;
+                RoadMesh.Strip(points.ToArray(), width, roundStart, roundEnd, out Vector3[] v, out int[] t);
+                for (int i = 0; i < points.Count; i++)
+                {
+                    var middle = new Vector3(points[i].x, 0f, points[i].y);
+                    for (int k = i * 2; k < i * 2 + 2; k++)
+                    {
+                        // more uneven the thinner it gets
+                        float off = (ForestDressing.Noise(new Vector2(v[k].x, v[k].z), left[i] < 1f ? 0.8f : 1.7f) - 0.5f) * ragged * (left[i] < 1f ? 2f : 1f);
+                        v[k] = middle + (v[k] - middle) * left[i] + (left[i] > 0f ? (v[k] - middle).normalized * off : Vector3.zero);
+                    }
+                }
                 Add(v, t);
             }
 
@@ -141,6 +186,11 @@ namespace Dustline.EditorTools
                     Flat(level, name, vertices.ToArray(), triangles.ToArray(), height, material);
             }
         }
+
+        // in a clearing, not on another way, over the edge or in a building
+        static bool EndsOpen(Road road, Vector2 end) =>
+            Mathf.Max(Mathf.Abs(end.x), Mathf.Abs(end.y)) < Layout.Half && Layout.Clearings.Any(c => c.Share(end) < 1.05f) &&
+            !Layout.Roads.Any(r => r != road && r.DistanceTo(end) < r.HalfWidth) && !Layout.Structures.Any(s => s.Inside(Layout.On(end), 0.5f));
 
         static Vector2 Beside(Road road, float d, float side)
         {
@@ -171,12 +221,21 @@ namespace Dustline.EditorTools
             {
                 bool Open(float d) => d > run.Length - 0.5f || Layout.Roads.Any(r => r.DistanceTo(Beside(run, d, side * (run.HalfWidth + 0.45f))) < r.HalfWidth + 0.7f);
                 bool before = false;
+                int last = 0;
                 for (float d = 0.5f; d <= run.Length - 0.5f; d += Step)
                 {
                     if (Open(d))
                     {
                         before = false;
                         continue;
+                    }
+                    // inside of a bend the bank would run back into itself and turn its dark underside up
+                    if (before)
+                    {
+                        run.Sample(d, out _, out Vector2 way);
+                        Vector2 foot = Beside(run, d, side * (run.HalfWidth + 1.05f));
+                        if (Vector2.Dot(foot - new Vector2(vertices[last + 2].x, vertices[last + 2].z), way) < 0.2f)
+                            continue;
                     }
                     // thin where it begins and ends
                     float height = !before || Open(d + Step) ? 0.04f : 0.26f + 0.12f * ForestDressing.Noise(Beside(run, d, side), 1.7f);
@@ -189,10 +248,11 @@ namespace Dustline.EditorTools
                     if (before)
                         for (int i = 0; i < 2; i++)
                         {
-                            int a = v - 3 + i, b = v + i;
+                            int a = last + i, b = v + i;
                             triangles.AddRange(side > 0f ? new[] { a, b, a + 1, a + 1, b, b + 1 } : new[] { a, a + 1, b, a + 1, b + 1, b });
                         }
                     before = true;
+                    last = v;
                 }
             }
             var mesh = new Mesh { name = "Ground Banks" };

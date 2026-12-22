@@ -1004,9 +1004,9 @@ def sawmill(r):
     sb.box(0, .53, 6.7, .16, .34, "snow_l", .02, taper=.92)
     for e in (-1, 1):
         s(top, (e * 2.7, 4.2, -5.6), (e * 2.7, 4.3, -4.6), .12, "log_l")
-        s(top, (e * 2.4, 4.75, -5.35), (e * 2.4, 5.05, -5.85), .05, "iron")
-        c(top, .3, .18, (e * 2.4, 5.0, -5.85), "iron", 8, r2=.1)
-        c(top, .13, .1, (e * 2.4, 4.88, -5.85), "glow_amber", 6)
+        s(top, (e * 3.55, 4.05, -4.95), (e * 3.55, 5.05, -5.85), .05, "iron")          # beside the letters as the camera sees them
+        c(top, .3, .18, (e * 3.55, 5.0, -5.85), "iron", 8, r2=.1)
+        c(top, .13, .1, (e * 3.55, 4.88, -5.85), "glow_amber", 6)
     # ================ dust cyclone at the corner next to the camera
     cx, cz = -10.05, -3.1
     for e in (-1, 1):
@@ -1628,6 +1628,7 @@ def seaplane(r):
         s(p, a, b2, .1, "cream")
     bx(p, (.4, .3, .4), (.42, .78, 1.2), "canvas")
     bx(p, (.34, .26, .5), (.46, .76, .1), "canvas_d", rot_y=8)
+    bx(r, (.1, .28, 1.2), (-.36, .69, .6), "plank_d")                    # the weapon case of the layout lies level on it
     # cargo door, torn off and leaning on the hull
     # cockpit glass
     a, b_ = sec(2), sec(3)

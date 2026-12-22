@@ -141,9 +141,9 @@ namespace Dustline.Raid
             },
             new RaidMap
             {
-                Id = "forest", Name = "Blackpine Forest", Short = "Blackpine", UnlockLevel = 18, Pin = new UnityEngine.Vector2(0.2551f, 0.5015f),
-                Tagline = "Dark trees and somebody else hunting",
-                Description = "Dense pines, fog and hardly a path. Footprints show who passed and how long ago. The hunting lodge in the clearing belongs to a man who does not like guests.",
+                Id = "forest", Name = "Blackpine Forest", Short = "Blackpine", UnlockLevel = 18, Pin = new UnityEngine.Vector2(0.2551f, 0.4523f),
+                Tagline = "High in the north, where the winter stayed",
+                Description = "A cold plateau above the old town, in the shadow of the mountains. Down in the valley the wheat is ripe, up here the snow never left. Footprints show who passed and how long ago. The hunting lodge in the clearing belongs to a man who does not like guests.",
                 Difficulty = RaidDifficulty.Hard, Enemies = "Hunters, traps, few but deadly", Loot = "Rare to legendary", Boss = "The Poacher",
                 Scene = Dustline.Core.SceneNames.RaidForest,
                 Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },

@@ -85,7 +85,7 @@ PAL = dict(
     rust_d="#6E3F29", roof="#5C666E", roof_l="#76828A", glass="#F2C873", glass_d="#3A4650", wood="#6E4B2F", wood_d="#4A3424",
     white="#D9D2C0", red="#B2483A", yellow="#D69B38", asph="#5D5C5B", dirt="#A9845A", line="#D8CFB4", rail="#4B4744", sleeper="#5F4936",
     ballast="#8A8073", wheat="#D3AE5A", wheat_d="#B98F43", soil="#7F6143", green="#7E8B49", water="#3F7380", water_l="#6E9EA2",
-    foam="#A9C4BE", canvas="#A89568", smoke="#E4DACA", smoke_d="#A9A29A", snow="#E9E2D2", blue="#4C7391", coal="#3F3C3A", dust="#DCC594",
+    foam="#A9C4BE", canvas="#A89568", smoke="#E4DACA", smoke_d="#A9A29A", snow="#E9E2D2", snowfall="#E6EAEC", blue="#4C7391", coal="#3F3C3A", dust="#DCC594",
     crack="#B0935F", stone="#8E8371", plaster="#CDB88F", tile="#8A4B38", black="#2E2C2C", glow="#FFB45A",
 )
 
@@ -272,6 +272,14 @@ FLAT = {"camp": 15, "valeria": 18, "suburbs": 20, "fields": 19, "industrial": 21
 PIT = C["quarry"] + Vector((1.5, -0.5))
 MINE_HILL = C["mine"] + Vector((-3, 17))
 PEAK = C["signal"] + Vector((0, 0.5))
+# Blackpine liegt auf einer kalten Hochfläche unter dem Gebirge: dort bleibt der Schnee
+RISE, RISE_H = C["forest"] + Vector((0, 4)), 12.0
+
+
+def rise(x, y):
+    """1 mitten auf der Hochfläche, 0 am Fuß."""
+    d = math.hypot((x - RISE.x) * 0.92, (y - RISE.y) * 1.05) * (1 + 0.12 * noise.noise(Vector((x / 8, y / 8, 12.0))))
+    return (1 - step(13, 26, d)) * step(1.5, 7, road_l.dist(x, y)) * step(8, 15, dust_l.dist(x, y))
 
 
 def step(a, b, x):
@@ -299,6 +307,7 @@ def height(x, y):
     # Berg der Funkstation, oben abgeflacht
     d = math.hypot(x - PEAK.x, (y - PEAK.y) * 1.1) * (1 + 0.16 * noise.noise(Vector((x / 7, y / 7, 1.0))))
     z = max(z, 17.0 * (1 - step(4.5, 25, d)))
+    z = max(z, RISE_H * rise(x, y) * (0.94 + 0.12 * noise.noise(Vector((x / 6, y / 6, 13.0)))))
     # Hügel mit dem Stollen
     d = math.hypot(x - MINE_HILL.x, (y - MINE_HILL.y) * 1.3) * (1 + 0.18 * noise.noise(Vector((x / 8, y / 8, 2.0))))
     z = max(z, 15.0 * (1 - step(3, 19, d)))
@@ -344,7 +353,7 @@ def build_terrain():
 
     tones = dict(sand="#BB9C6A", sand2="#B49563", sand3="#C1A370", grass="#8F9053", grass2="#83884C", grass3="#979556", rock="#96836A", rock2="#7F6F5B",
                  rock3="#A8957A", high="#C9BBA0", bank="#CDB485", dust="#E0CB9E", dust2="#D5BD8B", pit="#B79A72", pit2="#9F835F", soot="#8B7B66", soot2="#7C6E5C",
-                 pave="#A09480", pave2="#948975")
+                 pave="#A09480", pave2="#948975", snow="#E4E6E6", snow2="#D3DADF", frost="#B9B7A6")
     order = list(tones)
     for k in order:
         me.materials.append(lp.mat("WM_t_" + k, tones[k], 0.95))
@@ -372,6 +381,11 @@ def build_terrain():
             k = "rock" if r < 0.45 else ("rock2" if r < 0.75 else "rock3")
         if c.z > 19 and n.z > 0.62:
             k = "high" if r < 0.7 else "rock3"
+        up = rise(c.x, c.y)
+        if up > 0.45 and n.z > 0.62:
+            k = "snow" if r < 0.7 else "snow2"
+        elif up > 0.12 and r < 0.6:
+            k = "frost"
         dr = river_l.dist(c.x, c.y)
         if dr < RIVER_W * 1.35 and n.z > 0.7:
             k = "bank"
@@ -552,8 +566,24 @@ def barge(xy, rot, load="coal"):
     p.place(xy, rot, z=-1.55, name="barge")
 
 
-def trees(kind, spots, lo=0.8, hi=1.35):
+def snowed(key):
+    """Das Modell noch einmal, mit Schnee auf allem, was nach oben schaut."""
+    name = key + " (snow)"
+    if name not in _lib:
+        me = model(key).copy()
+        me.materials.append(mat("snowfall"))
+        for p in me.polygons:
+            if p.normal.z > 0.3 and noise.noise(p.center * 1.7) > -0.22:
+                p.material_index = len(me.materials) - 1
+        _lib[name] = me
+    return name
+
+
+def trees(kind, spots, lo=0.8, hi=1.35, snow=False):
     for xy in spots:
+        if snow and rise(xy[0], xy[1]) > 0.3:
+            put(snowed("Suburbs/Tree_Pine"), xy, RNG.uniform(0, 360), RNG.uniform(lo, hi), -0.1)
+            continue
         put("Suburbs/Tree_Pine" if kind == "pine" else "Suburbs/Tree_Leaf", xy, RNG.uniform(0, 360), RNG.uniform(lo, hi), -0.1)
 
 
@@ -803,12 +833,12 @@ def build_forest():
         q = at(s, math.cos(a) * d * 27, math.sin(a) * d * 16 + 1.5)
         if (q - clear).length > 7.2 and road_l.dist(q.x, q.y) > 2.2 and dust_l.dist(q.x, q.y) > 8 and all((q - o).length > 1.25 for o in spots):
             spots.append(q)
-    trees("pine", spots, 1.05, 1.75)
+    trees("pine", spots, 1.05, 1.75, snow=True)
     put("Valeria/Watchtower", at(s, 5.0, -0.5), 30, 0.95)
     # Jagdhütte
     p = Part()
     p.box((0, 0, 0), (6, 4.6, 2.8), "wood")
-    p.prism((0, 0, 2.7), (7.2, 6.2, 2.6), "wood_d")
+    p.prism((0, 0, 2.7), (7.2, 6.2, 2.6), "white")
     p.box((1.6, 0.8, 3.6), (0.9, 0.9, 2.4), "stone")
     p.box((-0.5, -2.35, 0), (1.1, 0.15, 2.0), "wood_d")
     p.box((1.6, -2.35, 1.0), (1.1, 0.15, 1.0), "glass")

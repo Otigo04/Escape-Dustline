@@ -1876,7 +1876,7 @@ def bridge(r):
         if i == 10:
             continue
         bx(fl, (2.5 + g.uniform(-.1, .06), .05, .325), (g.uniform(-.04, .04), -.005, z), ("plank", "plank_d", "log_l", "plank")[g.randrange(4)])
-    art(fl, (0, .0, -2.82 + 10 * 5.64 / (n - 1)), (0, 1, 0), [rect(0, 0, 2.2, .37)], "bark_d", .008, up=(0, 0, 1))
+    art(fl, (0, .0, -2.82 + 10 * 5.64 / (n - 1)), (0, 1, 0), [rect(0, 0, 2.2, .37)], "bark_d", .017, up=(0, 0, 1))
     lamp = grp("GRP_Light_Bridge", r)
     for q in (-1, 1):
         X = q * 1.4

@@ -156,6 +156,11 @@ namespace Dustline.Enemies
 
         // Set by an ability that hunts the player from outside the picture (the Reaper in the wheat): he is not lost meanwhile.
         public bool KeepsTrack { get; set; }
+        // A boss who jumps after the player does not forget him behind a crate, once the fight has begun.
+        public bool Relentless { get; set; }
+        const float RelentlessWithin = 20f;
+        // How fast it walks: 1 = normal. Set by an ability.
+        public float MovePace { get; set; } = 1f;
 
         float SightTo(Health body) => Mathf.Min(EffectiveDetectionRange(), CoverTo(body));
 
@@ -222,6 +227,16 @@ namespace Dustline.Enemies
             flatVelocity.y = 0f;
             abilityMoved = true;
             Move(flatVelocity);
+        }
+
+        // Puts it there, through the air: nothing on the way stops it. Only inside IEnemyAbility.Tick.
+        public void AbilityFly(Vector3 to)
+        {
+            abilityMoved = true;
+            verticalVelocity = 0f;
+            transform.position = to;
+            // or the CharacterController goes on from where it was
+            Physics.SyncTransforms();
         }
 
         // Turns towards a direction as fast as this type turns.
@@ -604,7 +619,7 @@ namespace Dustline.Enemies
                 offset.y = 0f;
                 // a rival was only picked in range and in line of sight (FindTarget)
                 sense.SeesPlayer = SameStorey(target) && (targetIsPlayer
-                    ? KeepsTrack || IsOnScreen(Camera.main, transform.position) && offset.magnitude <= SightTo(target) && (!navigator.HasPath || HasClearShot())
+                    ? KeepsTrack || Relentless && engaged && offset.sqrMagnitude < RelentlessWithin * RelentlessWithin || IsOnScreen(Camera.main, transform.position) && offset.magnitude <= SightTo(target) && (!navigator.HasPath || HasClearShot())
                     : offset.magnitude <= SightTo(target));
             }
 
@@ -1170,7 +1185,7 @@ namespace Dustline.Enemies
         {
             if (knock == null || !knock.IsStaggered)
                 horizontal += MakeRoom();
-            horizontal *= Dustline.Raid.PivotSprinkler.SpeedAt(transform.position) * Dustline.Raid.ForestBodies.SpeedOf(transform);
+            horizontal *= MovePace * Dustline.Raid.PivotSprinkler.SpeedAt(transform.position) * Dustline.Raid.ForestBodies.SpeedOf(transform);
             verticalVelocity = controller.isGrounded ? Storeys.GroundPull(horizontal) : verticalVelocity + Physics.gravity.y * Time.deltaTime;
             controller.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
         }

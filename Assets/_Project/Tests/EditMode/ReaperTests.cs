@@ -40,12 +40,91 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void FirstPhase_SweepsAndThrows_NothingElse([Values(Near, Far)] float distance)
+        public void FirstPhase_NoWheatNoHandsNoFire([Values(Near, Far)] float distance)
         {
             List<(float, ReaperAttack attack)> fight = Fight(0, 90f, distance, true);
             Assert.IsNotEmpty(fight);
-            ReaperAttack only = distance == Near ? ReaperAttack.Sweep : ReaperAttack.Sickle;
-            Assert.IsTrue(fight.TrueForAll(a => a.attack == only));
+            if (distance == Near)
+                Assert.IsTrue(fight.TrueForAll(a => a.attack == ReaperAttack.Sweep));
+            else
+                Assert.IsTrue(fight.TrueForAll(a => a.attack == ReaperAttack.Sickle || a.attack == ReaperAttack.Rows));
+        }
+
+        [Test]
+        public void Rows_ReachThePlayerBehindCover([Values(0, 1, 2)] int phase)
+        {
+            var plan = new ReaperPlan();
+            var seen = new List<ReaperAttack>();
+            for (float now = 0f; now < 60f; now += 0.1f)
+            {
+                ReaperAttack next = Next(plan, now, phase, Far, clear: false, wheat: false);
+                if (next == ReaperAttack.None)
+                    continue;
+                seen.Add(next);
+                now += 2f;
+                plan.Done(next, now);
+            }
+            Assert.IsFalse(seen.Contains(ReaperAttack.Sickle));
+            Assert.GreaterOrEqual(seen.FindAll(a => a == ReaperAttack.Rows).Count, 5);
+        }
+
+        [Test]
+        public void Hands_GetUpOnceInEachLaterPhase()
+        {
+            Assert.IsFalse(Fight(0, 90f, Far, true).Exists(a => a.attack == ReaperAttack.Hands));
+            Assert.AreEqual(1, Fight(1, 90f, Far, true).FindAll(a => a.attack == ReaperAttack.Hands).Count);
+
+            var plan = new ReaperPlan();
+            Assert.AreEqual(ReaperAttack.Hands, Next(plan, 0f, 1));
+            // thrown over by a blast before anybody got up: he calls again
+            plan.HandsBroken(0.2f);
+            Assert.AreNotEqual(ReaperAttack.Hands, Next(plan, 1.5f, 1));
+            Assert.AreEqual(ReaperAttack.Hands, Next(plan, 3f, 1));
+            plan.Done(ReaperAttack.Hands, 4f);
+            Assert.AreEqual(ReaperAttack.Harvest, Next(plan, 10f, 2));
+            plan.Done(ReaperAttack.Harvest, 12f);
+            Assert.AreEqual(ReaperAttack.Hands, Next(plan, 14f, 2), "the last phase has its own");
+        }
+
+        [Test]
+        public void EveryPhase_IsHarderThanTheOneBefore()
+        {
+            for (int phase = 1; phase < 3; phase++)
+            {
+                Assert.Less(ReaperPlan.Breather(phase), ReaperPlan.Breather(phase - 1));
+                Assert.Greater(ReaperPlan.Pace(phase), ReaperPlan.Pace(phase - 1));
+                Assert.Greater(ReaperPlan.SicklesIn(phase), ReaperPlan.SicklesIn(phase - 1));
+                Assert.Greater(ReaperPlan.LeapsIn(phase), ReaperPlan.LeapsIn(phase - 1));
+                Assert.Greater(ReaperPlan.HandsIn(phase), ReaperPlan.HandsIn(phase - 1));
+                Assert.GreaterOrEqual(ReaperPlan.SweepsIn(phase), ReaperPlan.SweepsIn(phase - 1));
+            }
+            Assert.GreaterOrEqual(ReaperPlan.SweepsIn(0), 2, "one step back must not be the whole answer");
+        }
+
+        // Every set leaves room to stand in, and the next set takes exactly that room.
+        [Test]
+        public void Rows_LeaveRoom_AndTheNextSetTakesIt()
+        {
+            const float body = 0.4f;
+            for (int i = 0; i < ReaperMath.RowsOf(0) - 1; i++)
+            {
+                float gap = (ReaperMath.RowAngle(0, i) + ReaperMath.RowAngle(0, i + 1)) * 0.5f;
+                bool taken = false;
+                for (int k = 0; k < ReaperMath.RowsOf(1); k++)
+                    taken |= Mathf.Abs(ReaperMath.RowAngle(1, k) - gap) < 0.01f;
+                Assert.IsTrue(taken, "gap at " + gap);
+                Vector3 stand = Quaternion.Euler(0f, gap, 0f) * Vector3.forward * 5f;
+                for (int k = 0; k < ReaperMath.RowsOf(0); k++)
+                    Assert.IsFalse(BossMath.InLane(Vector3.zero, Quaternion.Euler(0f, ReaperMath.RowAngle(0, k), 0f) * Vector3.forward, stand, ReaperMath.RowLength, ReaperMath.RowWidth * 0.5f + body));
+            }
+        }
+
+        [Test]
+        public void Lead_FollowsTheRunner_ButNotForever()
+        {
+            Assert.AreEqual(new Vector3(3f, 0f, 5f), ReaperMath.Lead(new Vector3(0f, 0f, 5f), Vector3.right * 4f, 0.75f));
+            Assert.AreEqual(ReaperMath.LongestLead, ReaperMath.Lead(Vector3.zero, Vector3.right * 40f, 1f).magnitude, 0.001f);
+            Assert.AreEqual(Vector3.zero, ReaperMath.Lead(Vector3.zero, Vector3.zero, 1f));
         }
 
         [Test]
@@ -69,7 +148,7 @@ namespace Dustline.Tests
             const float takes = 2f;
             List<(float at, ReaperAttack attack)> fight = Fight(phase, 120f, distance, true, 1f, takes);
             for (int i = 1; i < fight.Count; i++)
-                Assert.GreaterOrEqual(fight[i].at, fight[i - 1].at + takes + ReaperPlan.Breather - 0.01f, $"{fight[i - 1].attack} to {fight[i].attack}");
+                Assert.GreaterOrEqual(fight[i].at, fight[i - 1].at + takes + ReaperPlan.Breather(phase) - 0.01f, $"{fight[i - 1].attack} to {fight[i].attack}");
         }
 
         [Test]
@@ -87,9 +166,10 @@ namespace Dustline.Tests
         public void NoSickle_ThroughAWall()
         {
             var plan = new ReaperPlan();
+            // before the first rows are due
             Next(plan, 0f, 0);
-            Assert.AreEqual(ReaperAttack.None, Next(plan, 30f, 0, Far, clear: false));
-            Assert.AreEqual(ReaperAttack.Sickle, Next(plan, 30f, 0, Far, clear: true));
+            Assert.AreEqual(ReaperAttack.None, Next(plan, 4f, 0, Far, clear: false));
+            Assert.AreEqual(ReaperAttack.Sickle, Next(plan, 4f, 0, Far, clear: true));
         }
 
         [Test]

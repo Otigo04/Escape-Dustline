@@ -7,12 +7,13 @@ namespace Dustline.Raid
     // den, young firs at the edges, and below them bushes, stumps, rocks, reeds and drifts; lanterns along the ways, snow
     // banks where the plough went, fences (ForestLayout.Walls). Nothing on a way, the sled run, the ice, a trap, a crate, an exit,
     // a start or in the clearing of the Poacher. The camera looks to +x/+z: a tall tree hides what lies behind it there, so
-    // none stands before a door, a crate or an exit, and only few before a way. Same seed, same forest.
+    // none stands before a door, a crate or an exit, and only few before a way. No crown and no drift reaches into anything else
+    // (Body). Same seed, same forest.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class ForestDressing
     {
         public const int Seed = 1807;
-        const int TreeTries = 26000, UnderTries = 9000;
+        const int TreeTries = 26000, UnderTries = 16000;
         // how far a thing of one meter hides the ground behind it (camera pitch 50 degrees)
         public const float Hides = 0.84f;
         // so many of the trees that would hide a bit of a way stay all the same
@@ -101,7 +102,7 @@ namespace Dustline.Raid
                     if (piece == spot.Piece || HidesSomething(p, height, ForestKit.Info(spot.Piece).Radius * Scale(spot), out way) || way)
                         continue;
                 }
-                if (Crowded(cells, spot, deep ? 0.86f : 1f))
+                if (Crowded(cells, spot, deep ? 0.86f : 1f) || Overhangs(spot) || Collides(cells, spot))
                     continue;
                 spots.Add(spot);
                 Remember(cells, spot);
@@ -116,9 +117,10 @@ namespace Dustline.Raid
                     continue;
                 string piece = roll < 0.34f ? "Forest_Bush_A" : roll < 0.62f ? "Forest_Bush_B" : roll < 0.72f ? "Forest_Stump_A" : roll < 0.8f ? "Forest_Stump_B" : roll < 0.89f ? "Forest_Rock_A" : roll < 0.94f ? "Forest_Rock_B" :
                     roll < 0.97f ? "Forest_Drift_A" : "Forest_Drift_B";
-                var spot = new PropSpot(piece, ForestLayout.On(p), Next(0f, 360f));
+                float yaw = Next(0f, 360f);
+                var spot = new PropSpot(piece, ForestLayout.On(p), IsDrift(piece) ? LeeYaw + (yaw - 180f) * 0.2f : yaw);
                 SuburbsKit.Piece info = ForestKit.Info(piece);
-                if (!Stands(p, info.Radius, info.Solid ? 0.8f : 0.3f) || HidesSomething(p, info.Size.y, info.Radius, out _) || Crowded(cells, spot, 1f))
+                if (!Stands(p, info.Radius, info.Solid ? 0.8f : 0.3f) || HidesSomething(p, info.Size.y, info.Radius, out _) || Crowded(cells, spot, 1f) || Overhangs(spot) || Collides(cells, spot))
                     continue;
                 spots.Add(spot);
                 Remember(cells, spot);
@@ -130,7 +132,7 @@ namespace Dustline.Raid
                 float share = Next(1f, 1.06f);
                 var p = ForestPlan.LakeCenter + new Vector2(Mathf.Sin(a * Mathf.Deg2Rad) * ForestPlan.LakeRadius.x, Mathf.Cos(a * Mathf.Deg2Rad) * ForestPlan.LakeRadius.y) * share;
                 var spot = new PropSpot("Forest_Reeds", ForestLayout.On(p), Next(0f, 360f));
-                if (Noise(p, 7f) < 0.42f || !Stands(p, 0.5f, 0.2f, true) || Crowded(cells, spot, 0.8f))
+                if (Noise(p, 7f) < 0.42f || !Stands(p, 0.5f, 0.2f, true) || Crowded(cells, spot, 0.8f) || Collides(cells, spot))
                     continue;
                 spots.Add(spot);
                 Remember(cells, spot);
@@ -141,16 +143,19 @@ namespace Dustline.Raid
             {
                 if (road.Kind != RoadKind.Street)
                     continue;
-                for (float d = 2f; d < road.Length - 2f; d += Next(3.4f, 6f))
+                for (float d = 2f; d < road.Length - 2f; d += Next(1.8f, 3.4f))
                 {
                     road.Sample(d, out Vector2 at, out Vector2 way);
                     float side = random.Next(2) * 2 - 1;
                     string piece = Next(0f, 1f) < 0.5f ? "Forest_Drift_C" : Next(0f, 1f) < 0.5f ? "Forest_Drift_B" : "Forest_Drift_A";
                     Vector3 size = ForestKit.Info(piece).Size;
-                    at += new Vector2(-way.y, way.x) * side * (road.HalfWidth + size.z * 0.5f + Next(0.1f, 0.6f));
-                    // its long side along the road
-                    var spot = new PropSpot(piece, ForestLayout.On(at), Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg + 90f + Next(-8f, 8f));
-                    if (Fits(at, size.z * 0.5f) && !Crowded(cells, spot, 0.7f))
+                    at += new Vector2(-way.y, way.x) * side * (road.HalfWidth + size.z * 0.5f + Next(0.4f, 0.9f));
+                    // its long side along the road, its steep one out of the wind
+                    float yaw = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg + 90f + Next(-8f, 8f);
+                    if (Mathf.Abs(Mathf.DeltaAngle(yaw, LeeYaw)) > 90f)
+                        yaw += 180f;
+                    var spot = new PropSpot(piece, ForestLayout.On(at), yaw);
+                    if (Fits(at, size.z * 0.5f) && !Crowded(cells, spot, 0.7f) && !Overhangs(spot) && !Collides(cells, spot))
                     {
                         spots.Add(spot);
                         Remember(cells, spot);
@@ -158,18 +163,17 @@ namespace Dustline.Raid
                 }
             }
 
-            // the wind blew the snow against what stands: walls, rocks, piles
+            // the wind blew the snow against the walls it meets, those towards the camera
             foreach (ForestLayout.Structure s in ForestLayout.Structures)
                 for (int i = 0; i < 26; i++)
                 {
-                    bool alongX = random.Next(2) == 0;
-                    float sign = random.Next(2) * 2 - 1;
+                    bool front = random.Next(2) == 0;
                     string piece = Next(0f, 1f) < 0.5f ? "Forest_Drift_A" : "Forest_Drift_B";
-                    float deep = ForestKit.Info(piece).Size.z * 0.5f;
-                    Vector2 local = alongX ? new Vector2(Next(-0.5f, 0.5f) * s.Size.x, sign * (s.Size.y * 0.5f + deep)) : new Vector2(sign * (s.Size.x * 0.5f + deep), Next(-0.5f, 0.5f) * s.Size.y);
+                    float deep = ForestKit.Info(piece).Size.z * 0.5f, off = deep + Middle(piece) + 0.05f, along = Next(-0.5f, 0.5f);
+                    Vector2 local = front ? new Vector2(along * s.Size.x, -s.Size.y * 0.5f - off) : new Vector2(-s.Size.x * 0.5f - off, along * s.Size.y);
                     Vector2 p = ForestLayout.Flat(s.Center) + ForestLayout.Turn(local, s.Yaw);
-                    var spot = new PropSpot(piece, ForestLayout.On(p), s.Yaw + (alongX ? 0f : 90f));
-                    if (Fits(p, deep) && !Crowded(cells, spot, 0.9f))
+                    var spot = new PropSpot(piece, ForestLayout.On(p), s.Yaw + (front ? 0f : 90f));
+                    if (Fits(p, deep) && !Crowded(cells, spot, 0.9f) && !Overhangs(spot) && !Collides(cells, spot))
                     {
                         spots.Add(spot);
                         Remember(cells, spot);
@@ -375,6 +379,176 @@ namespace Dustline.Raid
             return false;
         }
 
+        // ----- what reaches into what -----
+
+        // All of a piece, not only what one bumps into: the crown of a tree as a cone, everything else as a box.
+        public readonly struct Body
+        {
+            public readonly string Name;
+            public readonly float Low, High;
+            readonly Vector2 at, half;
+            readonly float yaw, crown;
+
+            public float Reach => crown > 0f ? crown : half.magnitude;
+
+            public Body(string name, Vector2 at, Vector2 size, float yaw, float low, float high)
+            {
+                Name = name;
+                this.at = at;
+                half = size * 0.5f;
+                this.yaw = yaw;
+                Low = low;
+                High = high;
+                crown = 0f;
+            }
+
+            public Body(PropSpot s)
+            {
+                Vector3 size = ForestKit.Info(s.Piece).Size;
+                float scale = Scale(s);
+                Name = $"{s.Piece} at {s.Position.x:0.#},{s.Position.z:0.#}";
+                at = ForestLayout.Flat(s.Position) + ForestLayout.Turn(new Vector2(0f, Middle(s.Piece)), s.Yaw);
+                half = new Vector2(size.x, size.z) * 0.5f;
+                yaw = s.Yaw;
+                (float from, float wide) = Crown(s.Piece);
+                crown = wide * scale;
+                Low = from * scale;
+                High = size.y * scale;
+            }
+
+            // how far the branches reach at this height
+            float CrownAt(float height) => crown * (1f - 0.9f * Mathf.Clamp01((height - Low) / (High - Low)));
+
+            // meters from the edge of it to p, 0 inside; for a tree at this height
+            public float Distance(Vector2 p, float height)
+            {
+                if (crown > 0f)
+                    return Mathf.Max(0f, (p - at).magnitude - CrownAt(height));
+                Vector2 local = ForestLayout.Turn(p - at, -yaw);
+                return new Vector2(Mathf.Max(0f, Mathf.Abs(local.x) - half.x), Mathf.Max(0f, Mathf.Abs(local.y) - half.y)).magnitude;
+            }
+
+            // Branches grow into each other, and their tips may touch what stands there.
+            public static bool Cuts(Body a, Body b)
+            {
+                float low = Mathf.Max(a.Low, b.Low), high = Mathf.Min(a.High, b.High);
+                if (high < low + 0.05f || a.crown > 0f && b.crown > 0f || (a.at - b.at).magnitude > a.Reach + b.Reach)
+                    return false;
+                if (a.crown > 0f)
+                    return b.Distance(a.at, low) < a.CrownAt(low) - 0.15f;
+                if (b.crown > 0f)
+                    return a.Distance(b.at, low) < b.CrownAt(low) - 0.15f;
+                return Overlap(a, b) && Overlap(b, a);
+            }
+
+            // along the two axes of a
+            static bool Overlap(Body a, Body b)
+            {
+                Vector2 to = ForestLayout.Turn(b.at - a.at, -a.yaw), x = ForestLayout.Turn(new Vector2(b.half.x, 0f), b.yaw - a.yaw), z = ForestLayout.Turn(new Vector2(0f, b.half.y), b.yaw - a.yaw);
+                return Mathf.Abs(to.x) < a.half.x + Mathf.Abs(x.x) + Mathf.Abs(z.x) - 0.05f && Mathf.Abs(to.y) < a.half.y + Mathf.Abs(x.y) + Mathf.Abs(z.y) - 0.05f;
+            }
+
+            // the least distance of its edge to a way, below 0 on it
+            public float ToWay()
+            {
+                float best = float.MaxValue;
+                for (int x = -2; x <= 2; x++)
+                    for (int z = -1; z <= 1; z++)
+                        best = Mathf.Min(best, ForestLayout.ToWay(at + ForestLayout.Turn(new Vector2(half.x * x * 0.5f, half.y * z), yaw)));
+                return best;
+            }
+        }
+
+        // where the crown of a tree begins and how wide it is there (from the models)
+        static (float from, float wide) Crown(string piece)
+        {
+            switch (piece)
+            {
+                case "Forest_Pine_A": return (1f, 2.2f);
+                case "Forest_Pine_B": return (0.7f, 1.75f);
+                case "Forest_Pine_C": return (2f, 3.3f);
+                case "Forest_Pine_D": return (0.3f, 2f);
+                case "Forest_Pine_Dead": return (0f, 1.6f);
+                case "Forest_Birch_A": return (1.55f, 1.6f);
+                case "Forest_Birch_B": return (1.55f, 2.15f);
+                default: return (0f, 0f);
+            }
+        }
+
+        // The wind comes from the south-west, from the camera: the long slope of a drift looks there, its steep side (+z) away.
+        const float LeeYaw = 45f;
+
+        public static bool IsDrift(string piece) => piece.StartsWith("Forest_Drift");
+
+        // a drift does not lie around its origin, but this far along its z
+        static float Middle(string piece) => piece == "Forest_Drift_A" ? 0.235f : piece == "Forest_Drift_B" ? 0.105f : piece == "Forest_Drift_C" ? 0.4f : 0f;
+
+        // width and depth of the containers (from the models)
+        public static Vector2 Crate(string model)
+        {
+            switch (model)
+            {
+                case "ArmoredCrate": return new Vector2(1.9f, 1f);
+                case "WeaponCase": return new Vector2(1.7f, 0.75f);
+                case "SupplyCrate": return new Vector2(1.4f, 1f);
+                case "DuffelBag": return new Vector2(1.4f, 0.8f);
+                case "ScrapPile": return new Vector2(1.25f, 1.05f);
+                case "Suitcase": return new Vector2(1.2f, 0.9f);
+                case "AmmoCan": return new Vector2(0.65f, 0.4f);
+                default: return new Vector2(1f, 0.7f);
+            }
+        }
+
+        static Body[] standing;
+
+        // What the layout puts there, for all that grows or was blown there: the roofs, the props, the crates of every variant,
+        // the cabin on its cable and the cliffs behind the edge. Walls are kept free by Stands.
+        public static Body[] Standing()
+        {
+            if (standing != null)
+                return standing;
+            var list = new List<Body>();
+            foreach (ForestLayout.Structure s in ForestLayout.Structures)
+                list.Add(new Body("roof of " + s.Id, ForestLayout.Flat(s.Center), s.Size, s.Yaw, s.Enterable ? 2.2f : 0f, ForestKit.Info(s.Model).Size.y));
+            foreach (ValeriaLayout.Prop p in ForestLayout.Props)
+                list.Add(new Body(new PropSpot(p.Piece, p.Position, p.Yaw)));
+            foreach (ForestLayout.ContainerSpot c in ForestLayout.Containers)
+                list.Add(new Body($"container {c.Model} at {c.X:0.#},{c.Z:0.#}", c.At, Crate(c.Model), c.Yaw, 0f, 0.8f));
+            foreach (PropSpot cliff in Rim())
+                list.Add(new Body(cliff));
+            list.Add(new Body("the way of the gondola", ForestLayout.GondolaWay.center, ForestLayout.GondolaWay.size, 0f, 0f, 12f));
+            return standing = list.ToArray();
+        }
+
+        // branches at the height of a head, over the run or far over a way; a drift that lies on one
+        public static bool Overhangs(PropSpot s)
+        {
+            var body = new Body(s);
+            if (IsDrift(s.Piece))
+                return body.ToWay() < 0f;
+            if (!ForestKit.IsTree(s.Piece))
+                return false;
+            Vector2 at = ForestLayout.Flat(s.Position);
+            float reach = body.Low < 1.9f ? body.Reach : 0f;
+            return ForestLayout.ToWay(at) < reach - 0.6f || ForestLayout.SledLine.DistanceTo(at) - ForestLayout.SledLine.HalfWidth < body.Reach - 0.1f;
+        }
+
+        static bool Collides(Dictionary<(int, int), List<PropSpot>> cells, PropSpot s)
+        {
+            var body = new Body(s);
+            foreach (Body other in Standing())
+                if (Body.Cuts(body, other))
+                    return true;
+            var (cx, cz) = CellOf(s.Position);
+            for (int x = cx - 2; x <= cx + 2; x++)
+                for (int z = cz - 2; z <= cz + 2; z++)
+                    if (cells.TryGetValue((x, z), out List<PropSpot> list))
+                        foreach (PropSpot other in list)
+                            if (Body.Cuts(body, new Body(other)))
+                                return true;
+            return false;
+        }
+
         // ----- lines -----
 
         // Lanterns beside a way, every step meters, a little to and fro where something is in the way.
@@ -389,7 +563,11 @@ namespace Dustline.Raid
                     if (!Fits(at, 0.3f) || Mathf.Max(Mathf.Abs(at.x), Mathf.Abs(at.y)) > ForestLayout.Half - 1.5f || spots.Exists(s => Vector3.Distance(s.Position, ForestLayout.On(at)) < 4f))
                         continue;
                     // its arm over the way
-                    spots.Add(new PropSpot("Forest_Lantern", ForestLayout.On(at), Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg + side * 90f));
+                    var spot = new PropSpot("Forest_Lantern", ForestLayout.On(at), Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg + side * 90f);
+                    var body = new Body(spot);
+                    if (System.Array.Exists(Standing(), b => Body.Cuts(body, b)))
+                        continue;
+                    spots.Add(spot);
                     break;
                 }
         }

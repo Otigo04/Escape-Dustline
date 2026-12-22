@@ -108,6 +108,9 @@ namespace Dustline.EditorTools
                 crown.transform.SetPositionAndRotation(spot.Position, turn);
                 crown.transform.localScale = Vector3.one * size;
                 crown.AddComponent<CameraRig.FadeGroup>();
+                crown.name = spot.Piece;
+                ClipScan.Note("tree", crown);
+                crown.name = "Crown";
 
                 var trunk = new GameObject("Trunk");
                 trunk.transform.SetParent(trunks, false);
@@ -129,7 +132,8 @@ namespace Dustline.EditorTools
         static void PlantSurroundings(Transform level)
         {
             Transform root = Group(level, "Surroundings");
-            foreach (PropSpot cliff in ForestDressing.Rim())
+            List<PropSpot> rim = ForestDressing.Rim();
+            foreach (PropSpot cliff in rim)
             {
                 GameObject piece = Place(cliff.Piece, cliff.Position, cliff.Yaw, root);
                 DepotFold.Merge(piece, _ => "Forest Cliff", StorePiece);
@@ -180,6 +184,13 @@ namespace Dustline.EditorTools
                 go.transform.localScale = Vector3.one * scale;
             }
 
+            // is p this close to a cliff, along its face and away from it?
+            bool AtCliff(Vector2 p, float along, float across) => rim.Exists(c =>
+            {
+                Vector2 local = Layout.Turn(p - Layout.Flat(c.Position), -c.Yaw);
+                return Mathf.Abs(local.x) < 4f + along && Mathf.Abs(local.y) < 2f + across;
+            });
+
             // the innermost patches begin two meters behind the edge
             float first = Layout.Half + 2f + PatchSize * 0.5f;
             int steps = Mathf.CeilToInt(OuterEnd / PatchSize);
@@ -192,7 +203,8 @@ namespace Dustline.EditorTools
                         continue;
                     // seen from the south-west they stand in front of the player
                     bool low = Mathf.Min(at.x, at.y) < -Layout.Half && far < first + PatchSize * 0.9f;
-                    if (OuterWay(at) > PatchSize * 0.5f + 2.5f)
+                    // at a cliff tree by tree, so that none stands in the rock
+                    if (OuterWay(at) > PatchSize * 0.5f + 2.5f && !AtCliff(at, PatchSize * 0.5f, PatchSize * 0.5f))
                     {
                         Stand(patches[low ? 2 : random.Next(2)], at, random.Next(4) * 90f, 1f);
                         continue;
@@ -201,7 +213,7 @@ namespace Dustline.EditorTools
                     {
                         Vector2 p = at + new Vector2((n % 3 - 1) * 4f + Next(-1f, 1f), (n / 3 - 1) * 4f + Next(-1f, 1f));
                         string piece = low || OuterWay(p) < 4f ? "Forest_Pine_D" : random.Next(2) == 0 ? "Forest_Pine_A" : "Forest_Pine_B";
-                        if (OuterWay(p) > 2.2f && single.TryGetValue(piece, out Mesh mesh))
+                        if (OuterWay(p) > 2.2f && !AtCliff(p, 2f, 2f) && single.TryGetValue(piece, out Mesh mesh))
                             Stand(mesh, p, Next(0f, 360f), Next(0.8f, 1.1f));
                     }
                 }

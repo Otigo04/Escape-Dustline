@@ -38,7 +38,7 @@ MonoBehaviour:
     Damage: 0
     Armor: 0
   effectSeconds: 0
-  worldModel: {fileID: 919132149155446097, guid: 0833eff12d391bb449a8f28d37d470e5, type: 3}
+  worldModel: {fileID: 919132149155446097, guid: 869334c16f80fa54d9c355b0b89844a5, type: 3}
   icon: {fileID: 21300000, guid: 0aeaef1a88f236344815995ed46a8b2d, type: 3}
   size: {x: 1, y: 2}
   ammoType: 0

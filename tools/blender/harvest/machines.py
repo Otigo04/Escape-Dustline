@@ -200,6 +200,7 @@ def combine(r, kind="run"):
 def combine_run(r):
     combine(r)
     col(r, "Body", (3.4, 3.2, 5.6), (0, 1.6, -1.1))
+    col(r, "Wheels", (4.0, 1.9, 2.0), (0, .95, .55))
     col(r, "Header", (5.1, 1.4, 1.6), (0, .7, 3.1))
 
 
@@ -214,6 +215,8 @@ def wreck_a(r):
     stain(r, -.4, .0, -1.0, 1.7, "iron", 5)
     col(r, "Body", (3.4, 3, 5.6), (0, 1.5, -1.1))
     col(r, "Header", (5.1, 1.4, 1.6), (0, .7, 3.1))
+    col(r, "Wheel", (.6, 1.9, 2.0), (-1.75, .95, .55))
+    col(r, "Tyre", (.9, 1.9, 1.9), (2.05, .95, -2.6))
 
 
 @prop("Combine_Wreck_B", (5.4, 4.0, 8.1), 2200)
@@ -242,6 +245,8 @@ def wreck_b(r):
     stain(r, .4, .0, -.4, 1.6, "iron", 7)
     col(r, "Body", (3.6, 2.6, 5.8), (.1, 1.3, -1.0))
     col(r, "Header", (4.4, 1.2, 1.5), (-.1, .6, 3.0))
+    col(r, "Side", (.7, 1.4, 2.8), (-2.05, .7, -1.0))
+    col(r, "Wheel", (1.8, .6, 1.8), (1.75, .3, 1.75))
 
 
 def vine(r, pts, key="green_d", leaf="green", seed=0, w=.06):
@@ -569,6 +574,7 @@ def truck(r):
     for o in r.children:
         o.location.y -= .2
     col(r, "Truck", (6.6, 2.2, 2.4), (0, 1.1, -.35))
+    col(r, "Load", (3.0, .7, .6), (-1.4, .35, 1.1))
 
 
 @prop("GrainWagon", (3, 3.6, 9), 1500)

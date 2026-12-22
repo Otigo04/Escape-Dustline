@@ -150,6 +150,16 @@ namespace Dustline.Raid
                     spots.Add(new PropSpot(Next(0f, 1f) < 0.2f ? "Flower_Patch" : "Grass_Tuft", p, Next(0f, 360f)));
             }
 
+            // the reed follows the round shore; placed last, so the chances of everything above stay what they are
+            Vector2 heart = pond.center;
+            for (int i = 0; i < spots.Count; i++)
+                if (spots[i].Piece == "Reed_Clump")
+                {
+                    Vector3 at = spots[i].Position;
+                    Vector2 shore = HarvestLayout.PondShore(Mathf.Atan2((at.z - heart.y) / pond.height, (at.x - heart.x) / pond.width), 0.75f);
+                    spots[i] = new PropSpot("Reed_Clump", new Vector3(shore.x, 0f, shore.y), spots[i].Yaw);
+                }
+
             return spots;
         }
 

@@ -65,6 +65,12 @@ namespace Dustline.Enemies
         public override BossKind Kind => BossKind.Switchman;
         protected override float[] PhaseAt => SwitchmanPlan.Phases;
 
+        protected override float VaultDamage => 24f;
+        protected override bool MayVault => !IsExhausted && !trainsRun;
+        // with the red light he stands and lets the line do the work
+        protected override bool Chases => plan.Signal == LanternSignal.Green;
+        protected override string VaultLine => "NO DELAYS!";
+
         public bool IsExhausted => Time.time < exhaustedUntil;
         public float DamageFactor(in DamageInfo info) => IsExhausted ? ExhaustedFactor : 1f;
 

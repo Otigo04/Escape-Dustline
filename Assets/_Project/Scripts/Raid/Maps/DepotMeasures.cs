@@ -54,7 +54,7 @@ namespace Dustline.Raid
             Add("Depot_Express_Coach", 3.08f, 16f, 3.82f, 0f, 0f, 3f, 15.6f);
             Add("Depot_Flat", 3f, 10f, 1.2f);
             Add("Depot_FreightLoco", 3f, 12f, 4.01f, 0f, 0f, 3f, 11.4f);
-            Add("Depot_Gantry", 16f, 1f, 7f, -7.6f, 0f, 0.8f, 1f, 7.6f, 0f, 0.8f, 1f);
+            Add("Depot_Gantry", 16f, 1.02f, 7f, -7.6f, 0f, 0.8f, 1f, 7.6f, 0f, 0.8f, 1f);
             Add("Depot_Gatehouse", 5f, 3.84f, 3.41f, -0.05f, 0f, 4.1f, 3.1f);
             Add("Depot_Ghost_Coach", 3f, 14f, 3.83f, 0f, -6.62f, 2.74f, 0.12f, 0f, 6.62f, 2.74f, 0.12f, -1.11f, -5.55f, 0.68f, 2.3f, -1.11f, 0f, 0.68f, 5.6f, -1.11f, 5.55f, 0.68f, 2.3f, 1.11f, -5.55f, 0.68f, 2.3f, 1.11f, 0f, 0.68f, 5.6f, 1.11f, 5.55f, 0.68f, 2.3f);
             Add("Depot_Gondola", 2.99f, 10f, 2f, 0f, -4.63f, 2.7f, 0.16f, 0f, 4.63f, 2.7f, 0.16f, 1.4f, 0f, 0.16f, 9.4f, -1.4f, -3.35f, 0.16f, 2.7f, -1.4f, 3.35f, 0.16f, 2.7f);
@@ -72,7 +72,7 @@ namespace Dustline.Raid
             Add("Depot_Luggage_C", 1.03f, 1.07f, 0.94f, -0.05f, 0.02f, 1f, 0.85f);
             Add("Depot_MailBag", 1.12f, 1.07f, 0.72f);
             Add("Depot_MailCar", 2.02f, 4.5f, 2.18f, 0f, 0f, 1.9f, 4.1f);
-            Add("Depot_Mannequin", 0.9f, 0.6f, 1.94f);
+            Add("Depot_Mannequin", 0.9f, 0.6f, 1.94f, 0.01f, -0.03f, 0.5f, 0.45f);
             Add("Depot_Phone", 1.22f, 1.22f, 2.78f, 0f, -0.02f, 1.15f, 1.1f);
             Add("Depot_Planter", 2.05f, 1.87f, 2.03f, 0f, 0f, 1.3f, 1.3f);
             Add("Depot_Platform", 12f, 6.2f, 1f);

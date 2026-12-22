@@ -83,6 +83,7 @@ namespace Dustline.EditorTools
             pieces = SuburbsAssetStore.Create(PieceMeshes);
             ground = SuburbsAssetStore.Create(GroundMeshes);
             SuburbsPalette.Begin(PaletteTexture, PaletteMaterial);
+            ClipScan.Begin("Depot");
             try
             {
                 BuildGround(level.transform);
@@ -103,6 +104,7 @@ namespace Dustline.EditorTools
             {
                 // also after an error: the palette must be written, or everything built so far has the wrong colors
                 SuburbsPalette.End();
+                ClipScan.End();
             }
 
             level.AddComponent<DepotAmbience>();
@@ -121,6 +123,7 @@ namespace Dustline.EditorTools
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Report(level);
+            ClipScan.Scene("Depot");
             MinimapBaker.BakeOne(Core.SceneNames.RaidDepot);
         }
 
@@ -190,6 +193,7 @@ namespace Dustline.EditorTools
                             s.Id, true, s.Doors.Select(d => d.At.x).ToArray()));
                 }
 
+                ClipScan.Note("building", placed);
                 DepotFold.Movers(placed, StorePiece);
                 if (s.Enterable)
                 {
@@ -360,6 +364,7 @@ namespace Dustline.EditorTools
             foreach (Layout.Wagon w in Layout.Wagons)
             {
                 GameObject wagon = Place(w.Model, w.Position + Vector3.up * DepotPlan.RailTop, w.Yaw, root);
+                ClipScan.Note("prop", wagon);
                 DepotFold.Movers(wagon, StorePiece);
                 DepotFold.Merge(wagon, _ => "Body", StorePiece, false);
                 foreach (Transform t in wagon.GetComponentsInChildren<Transform>(true))
@@ -380,6 +385,7 @@ namespace Dustline.EditorTools
 
         static void Finish(GameObject piece)
         {
+            ClipScan.Note("prop", piece);
             DepotFold.Movers(piece, StorePiece);
             DepotFold.Merge(piece, _ => "Piece", StorePiece);
             piece.AddComponent<CameraRig.FadeGroup>();
@@ -461,6 +467,7 @@ namespace Dustline.EditorTools
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)
                     r.shadowCastingMode = ShadowCastingMode.Off;
+            ClipScan.NoteChildren("prop", root);
             MergeDressing(root, level);
             PlaceVariantProps(level);
         }
@@ -489,6 +496,7 @@ namespace Dustline.EditorTools
                 holder.AddComponent<RaidVariantMark>().Variant = group.Key;
                 foreach (ValeriaLayout.Prop p in group)
                     Place(p.Piece, OnFloor(p), p.Yaw, holder.transform);
+                ClipScan.NoteChildren("prop", holder.transform, group.Key);
                 DepotFold.Merge(holder, _ => "Chunk Variant " + group.Key, StorePiece);
             }
         }
@@ -618,6 +626,7 @@ namespace Dustline.EditorTools
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
                 BuildingFloors.Seat(instance, floor);
                 SetLootTier(instance, RaidVariety.BonusTier(spot.Model, Layout.LootTier(spot.Zone)));
+                ClipScan.Note("container", instance, spot.Variant);
                 ContainerMerge.Fold(instance, StorePiece);
             }
 

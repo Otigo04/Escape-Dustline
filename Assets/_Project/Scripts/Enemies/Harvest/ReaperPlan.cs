@@ -3,32 +3,49 @@ using UnityEngine;
 
 namespace Dustline.Enemies
 {
-    public enum ReaperAttack { None, Sweep, Sickle, Stalk, Harvest }
+    public enum ReaperAttack { None, Sweep, Sickle, Stalk, Harvest, Rows, Hands }
 
     // What the Reaper does next, as plain C#. Close: the sweep. Farther off with a clear line: the sickle. From the second
     // phase he hunts through the wheat, but only where some still stands. In the last phase he burns a side of his ring.
+    // Rows reach a player behind cover, and at the start of the second and the last phase his harvest hands get up.
     public sealed class ReaperPlan
     {
         // at or below this share of his health
         public static readonly float[] Phases = { 0.65f, 0.3f };
 
-        // after every attack at least this long nothing new begins
-        public const float Breather = 1.2f;
+        // after every attack at least this long nothing new begins; he gets faster from phase to phase
+        static readonly float[] Breathers = { 0.9f, 0.65f, 0.45f };
+        // how fast he walks, times his ordinary pace: in the end faster than the player, who has to break away
+        static readonly float[] Paces = { 1.1f, 1.2f, 1.32f };
+        // blows in one go, leaps out of one dive, sickles of one throw, sets of rows, scarecrows that get up
+        static readonly int[] Sweeps = { 2, 2, 3 }, Leaps = { 1, 2, 3 }, Sickles = { 1, 2, 3 }, RowSets = { 2, 2, 3 }, HandCount = { 0, 3, 4 };
+
+        static int At(int phase) => Mathf.Clamp(phase, 0, 2);
+        public static float Breather(int phase) => Breathers[At(phase)];
+        public static float Pace(int phase) => Paces[At(phase)];
+        public static int SweepsIn(int phase) => Sweeps[At(phase)];
+        public static int LeapsIn(int phase) => Leaps[At(phase)];
+        public static int SicklesIn(int phase) => Sickles[At(phase)];
+        public static int RowSetsIn(int phase) => RowSets[At(phase)];
+        public static int HandsIn(int phase) => HandCount[At(phase)];
+
         public const float SweepReach = 4.2f;
-        public const float SweepEvery = 3f;
+        public const float SweepEvery = 2.2f;
         public const float SickleMin = 3.5f, SickleMax = 11f;
-        public const float SickleEvery = 5f;
-        public const float StalkEvery = 11f;
+        public const float SickleEvery = 4f;
+        public const float StalkEvery = 9f;
+        public const float RowsMin = 3.2f, RowsMax = 13f;
+        public const float RowsEvery = 8f;
         public const float HarvestEvery = 26f;
         // the field burns a second time only while this much of the ring stands, never a third time
         public const float HarvestNeeds = 0.6f;
         public const int HarvestsAtMost = 2;
         public const float HarvestRetry = 4f;
 
-        const float FirstSickle = 1.5f;
+        const float FirstSickle = 1.5f, FirstRows = 5f, HandsRetry = 2f;
 
-        float nextAny, nextSweep, nextSickle, nextStalk, nextHarvest;
-        int harvests;
+        float nextAny, nextSweep, nextSickle, nextStalk, nextHarvest, nextRows, nextHands;
+        int harvests, handsPhase, phaseNow;
         bool begun;
 
         public ReaperAttack Last { get; private set; }
@@ -40,16 +57,23 @@ namespace Dustline.Enemies
             {
                 begun = true;
                 nextSickle = now + FirstSickle;
+                nextRows = now + FirstRows;
             }
+            phaseNow = phase;
             if (now < nextAny)
                 return ReaperAttack.None;
 
             if (phase >= 2 && now >= nextHarvest && (harvests == 0 || harvests < HarvestsAtMost && ring >= HarvestNeeds))
                 return ReaperAttack.Harvest;
+            if (HandsIn(phase) > 0 && handsPhase < phase && now >= nextHands)
+                return ReaperAttack.Hands;
             if (distance <= SweepReach && now >= nextSweep)
                 return ReaperAttack.Sweep;
             if (phase >= 1 && wheatNear && now >= nextStalk && Last != ReaperAttack.Stalk)
                 return ReaperAttack.Stalk;
+            // under the ground nothing stops them: they need no clear line
+            if (distance >= RowsMin && distance <= RowsMax && now >= nextRows)
+                return ReaperAttack.Rows;
             if (clearShot && distance >= SickleMin && distance <= SickleMax && now >= nextSickle)
                 return ReaperAttack.Sickle;
             return ReaperAttack.None;
@@ -58,8 +82,15 @@ namespace Dustline.Enemies
         // The harvest was broken off before anything burned: it does not count, he tries again a little later.
         public void HarvestBroken(float now)
         {
-            nextAny = now + Breather;
+            nextAny = now + Breather(phaseNow);
             nextHarvest = now + HarvestRetry;
+        }
+
+        // He was stopped before anybody got up.
+        public void HandsBroken(float now)
+        {
+            nextAny = now + Breather(phaseNow);
+            nextHands = now + HandsRetry;
         }
 
         // The attack is over, landed or broken off.
@@ -68,12 +99,14 @@ namespace Dustline.Enemies
             if (attack == ReaperAttack.None)
                 return;
             Last = attack;
-            nextAny = now + Breather;
+            nextAny = now + Breather(phaseNow);
             switch (attack)
             {
                 case ReaperAttack.Sweep: nextSweep = now + SweepEvery; break;
                 case ReaperAttack.Sickle: nextSickle = now + SickleEvery; break;
                 case ReaperAttack.Stalk: nextStalk = now + StalkEvery; break;
+                case ReaperAttack.Rows: nextRows = now + RowsEvery; break;
+                case ReaperAttack.Hands: handsPhase = phaseNow; break;
                 case ReaperAttack.Harvest:
                     harvests++;
                     nextHarvest = now + HarvestEvery;
@@ -152,5 +185,21 @@ namespace Dustline.Enemies
         public static float LeapWay(float age, float start, float land) => Mathf.InverseLerp(start, land, age);
 
         public static float LeapHeight(float way) => 4f * way * (1f - way);
+
+        // Where to aim at somebody who keeps running like this, so that walking in a circle does not help.
+        public const float LongestLead = 3.5f;
+
+        public static Vector3 Lead(Vector3 at, Vector3 speed, float seconds)
+        {
+            speed.y = 0f;
+            return at + Vector3.ClampMagnitude(speed * seconds, LongestLead);
+        }
+
+        // The rows of one set as turns from the middle: three with room between them, then four through that room.
+        public const float RowTurn = 36f, RowWidth = 1.5f, RowLength = 15f, RowSpeed = 22f;
+
+        public static int RowsOf(int set) => set % 2 == 0 ? 3 : 4;
+
+        public static float RowAngle(int set, int i) => (i - (RowsOf(set) - 1) * 0.5f) * RowTurn;
     }
 }

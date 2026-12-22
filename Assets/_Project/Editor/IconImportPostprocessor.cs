@@ -29,7 +29,8 @@ namespace Dustline.EditorTools
             }
 
             // the painted grounds and signs of the camp: atlases with soft edges, read at an angle and from far away
-            if (assetPath == "Assets/_Project/Resources/Camp/CampQuarters.png" || assetPath == "Assets/_Project/Resources/Camp/CampSigns.png")
+            if (assetPath == "Assets/_Project/Resources/Camp/CampQuarters.png" || assetPath == "Assets/_Project/Resources/Camp/CampSigns.png"
+                || assetPath == "Assets/_Project/Resources/Camp/UpgradeBar.png")
             {
                 var atlas = (TextureImporter)assetImporter;
                 atlas.textureType = TextureImporterType.Default;

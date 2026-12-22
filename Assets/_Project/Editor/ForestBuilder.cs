@@ -81,6 +81,7 @@ namespace Dustline.EditorTools
             pieces = SuburbsAssetStore.Create(PieceMeshes);
             ground = SuburbsAssetStore.Create(GroundMeshes);
             SuburbsPalette.Begin(PaletteTexture, PaletteMaterial);
+            ClipScan.Begin("Forest");
             try
             {
                 BuildGround(level.transform);
@@ -98,6 +99,7 @@ namespace Dustline.EditorTools
                 DropTreeModels();
                 // also after an error: the palette must be written, or everything built so far has the wrong colors
                 SuburbsPalette.End();
+                ClipScan.End();
             }
 
             level.AddComponent<ForestAmbience>();
@@ -116,6 +118,7 @@ namespace Dustline.EditorTools
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Report(level);
+            ClipScan.Scene("Forest");
             MinimapBaker.BakeOne(Core.SceneNames.RaidForest);
         }
 
@@ -172,6 +175,7 @@ namespace Dustline.EditorTools
                 }
 
                 placed.name = s.Model;
+                ClipScan.Note("building", placed);
                 DepotFold.Movers(placed, StorePiece);
                 LeaveMoversOut(placed);
                 if (s.Enterable)
@@ -386,6 +390,7 @@ namespace Dustline.EditorTools
                     r.shadowCastingMode = ShadowCastingMode.Off;
             var chunks = new Dictionary<(int x, int z, bool shadows), Dictionary<Material, List<CombineInstance>>>();
             PlantTrees(level, chunks);
+            ClipScan.NoteChildren("prop", root);
             MergeDressing(root, level, chunks);
             PlaceVariantProps(level);
         }
@@ -411,6 +416,7 @@ namespace Dustline.EditorTools
                 holder.AddComponent<RaidVariantMark>().Variant = group.Key;
                 foreach (ValeriaLayout.Prop p in group)
                     DepotFold.Movers(Place(p.Piece, OnFloor(p), p.Yaw, holder.transform), StorePiece);
+                ClipScan.NoteChildren("prop", holder.transform, group.Key);
                 DepotFold.Merge(holder, _ => "Chunk Variant " + group.Key, StorePiece);
             }
         }
@@ -546,6 +552,7 @@ namespace Dustline.EditorTools
                 instance.transform.rotation = Quaternion.Euler(0f, spot.Yaw, 0f) * instance.transform.rotation;
                 BuildingFloors.Seat(instance, floor);
                 SetLootTier(instance, RaidVariety.BonusTier(spot.Model, Layout.LootTier(spot.Zone)));
+                ClipScan.Note("container", instance, spot.Variant);
                 ContainerMerge.Fold(instance, StorePiece);
             }
 

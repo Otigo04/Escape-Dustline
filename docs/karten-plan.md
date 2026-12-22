@@ -10,7 +10,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 
 ## 2. Die Karten
 
-12 Karten, 5 spielbar, 7 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
+12 Karten, 6 spielbar, 6 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
 
 | Nr. | ID | Name | Thema | Schwierigkeit | Level | Zusatz | Boss | Besonderheit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,12 +22,16 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 | 6 | `quarry` | Kestrel Quarry | Steinbruch | mittel | 14 | – | The Powderman | Sprengungen öffnen Wege, nur eine Rampe |
 | 7 | `harbor` | Rust Harbor | Flusshafen | schwer | 15 | – | The Ferryman | Kräne versetzen Container |
 | 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Mayor | Häuserkampf, jede volle Stunde Verstärkung |
-| 9 | `forest` | Blackpine Forest | Wald | schwer | 18 | – | The Poacher | Nebel, Fußspuren, Fallen |
+| 9 | `forest` | Blackpine Forest | Winterwald auf der Hochebene | schwer | 18 | – | The Poacher | Schnee, Fußspuren, brechendes Eis, Schlitten, Wölfe, Fallen, **spielbar** |
 | 10 | `mine` | Hollow Mine | Bergwerk | schwer | 20 | – | The Lampman | dunkel, die Lampe verrät dich, Aufzug |
 | 11 | `checkpoint` | Checkpoint Zero | Grenzfestung | schwer | 22 | `Q-MAIN-4-03` (The Foreman) | The Warden | Suchscheinwerfer, Alarm schließt das Tor |
 | 12 | `signal` | Signal Mountain | Funkstation | schwer | 25 | `Q-MAIN-5-02` (Whose Loot Is It?) | The Announcer | Sender nacheinander abschalten |
 
 Die neuen Bosse und die Stimme auf dem Signal Mountain sind Vorschläge und stehen noch nicht im Questline-Masterplan. Dessen Akt VI (10.7) deutet die Stimme nur an.
+
+### Warum liegt in Blackpine Schnee?
+
+Blackpine liegt im Norden der Region: eine Hochebene über den Suburbs, neben Old Tungelheim und im Schatten der Berge. Deshalb fährt eine Gondel hinauf. Die kalte Luft sammelt sich dort oben wie in einer Schüssel, der Schnee bleibt liegen, während unten im Süden der Weizen reift. Tungelheim wurde im Winter geräumt. Unten ging dieser Winter vorbei, oben ist er geblieben: Der Wintermarkt steht noch so da, wie ihn alle verlassen haben. Auf der Weltkarte ist Blackpine darum das einzige weiße Hochland.
 
 ### Wie schnell kommt man da hin?
 

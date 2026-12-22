@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "id": "quests.rounds",
+  "quests": [
+    {
+      "id": "Q-SD-11-01", "giver": "scrap_dealer", "chapter": 11, "rank": 1, "level": 3, "name": "Back on Monday", "type": "PLACE", "maps": ["valeria"], "issue": [{"item": "q_letter", "count": 1}],
+      "offer": "Old Emmerich was our postman, child. Yellow bicycle, terrible singer. The day they cleared the towns he left his bag with me: 'Back on Monday.' That was a lot of Mondays ago. Six letters are still in it, and I have a bad conscience and a good runner. The first one goes to the farmhouse in Valeria.",
+      "turnin": "You put it on the kitchen table? Good. It was the electricity bill. ... Do not look at me like that. A letter is a letter.",
+      "objectives": [
+        {"kind": "PLACE", "item": "q_letter", "place": "v_farmhouse", "hold": 4}
+      ],
+      "reward": {"coins": 140, "xp_tier": "M", "items": [{"item": "bandage", "count": 3}]}
+    },
+    {
+      "id": "Q-SD-11-02", "giver": "scrap_dealer", "chapter": 11, "rank": 3, "level": 6, "name": "To the Top Floor", "type": "MULTI", "maps": ["suburbs"], "after": ["Q-SD-11-01"], "issue": [{"item": "q_letter", "count": 1}],
+      "offer": "The second one, child. 'To the bell ringer, church tower, please do not bend.' Forty years Emmerich carried the post up there, and forty years the man opened the window and said: just throw it next time. Carry it up. And look into a few boxes on the way, a postman has to live from something.",
+      "turnin": "Did you bend it? Show me your hands. ... It was a photograph. Two boys, one bell rope. One of them has a post bag.",
+      "objectives": [
+        {"kind": "PLACE", "item": "q_letter", "place": "s_church_tower", "hold": 4},
+        {"kind": "SEARCH", "count": 4, "maps": ["suburbs"]}
+      ],
+      "reward": {"coins": 420, "xp_tier": "L", "items": [{"item": "scav_stim", "count": 1}]}
+    },
+    {
+      "id": "Q-SD-11-03", "giver": "scrap_dealer", "chapter": 11, "rank": 3, "level": 9, "name": "To the Gentleman in the Wheat", "type": "MULTI", "maps": ["fields"], "after": ["Q-SD-11-02"], "issue": [{"item": "q_letter", "count": 1}],
+      "offer": "Number three has no name on it, child, only: 'To the gentleman with the hat, fruit stand, Harvest Fields.' That is a scarecrow. Somebody wrote to a scarecrow. Put it down at the fruit stand, and then sit in the wheat for a moment and see who picks up his post.",
+      "turnin": "Nobody came? Of course nobody came, he is made of straw. ... Emmerich told me once that a little girl writes to him every summer, and that he answers. Emmerich, I mean. Not the scarecrow.",
+      "objectives": [
+        {"kind": "PLACE", "item": "q_letter", "place": "h_fruit_stand", "hold": 4},
+        {"kind": "VISIT", "place": "h_deep_wheat", "hold": 15, "cond": ["in_wheat"]}
+      ],
+      "reward": {"coins": 420, "xp_tier": "L", "items": [{"item": "focus_stim", "count": 1}]}
+    },
+    {
+      "id": "Q-SD-11-04", "giver": "scrap_dealer", "chapter": 11, "rank": 4, "level": 13, "name": "Locker Seventeen", "type": "MULTI", "maps": ["industrial"], "after": ["Q-SD-11-03"], "issue": [{"item": "q_letter", "count": 1}],
+      "offer": "Now it gets warm, child. 'Smelter, locker seventeen, private.' Written with a fountain pen, and it smells of violets, after all these years! The foreman read the men's post aloud at lunch. So be quiet in the locker room, be quick, and come home alive. In this order.",
+      "turnin": "Seventeen was the only locker with a mirror in it? And a comb? ... Then he got the first letter too. That makes me happy, child. I do not know why.",
+      "objectives": [
+        {"kind": "PLACE", "item": "q_letter", "place": "i_locker_room", "hold": 4},
+        {"kind": "EXTRACT", "count": 1, "maps": ["industrial"]}
+      ],
+      "reward": {"coins": 1100, "xp_tier": "XL", "items": [{"item": "gold_bar", "count": 1}]}
+    },
+    {
+      "id": "Q-SD-11-05", "giver": "scrap_dealer", "chapter": 11, "rank": 4, "level": 16, "name": "Carriage Three, Seat Forty", "type": "MULTI", "maps": ["depot"], "after": ["Q-SD-11-04"], "issue": [{"item": "q_letter", "count": 1}],
+      "offer": "'To the passenger in carriage three, seat forty, the 4:15.' Emmerich missed that train by two minutes, child. He stood on the platform with this in his hand and saw the lights go round the bend. Put it down on the platform. And then take the 4:15 yourself, so that somebody sits in that seat.",
+      "turnin": "Was it cold, seat forty? ... It is from his sister. 'I kept a place for you. Bring a coat.' He never opens other people's letters, he said. So he did not know that this one was his.",
+      "objectives": [
+        {"kind": "PLACE", "item": "q_letter", "place": "d_platform", "hold": 4},
+        {"kind": "EXTRACT", "count": 1, "maps": ["depot"], "cond": ["the_415"]}
+      ],
+      "reward": {"coins": 600, "xp_tier": "XL", "items": [{"item": "silver_coins", "count": 1}]}
+    },
+    {
+      "id": "Q-SD-11-06", "giver": "scrap_dealer", "chapter": 11, "rank": 4, "level": 26, "name": "The Last Letter", "type": "MULTI", "maps": ["forest"], "after": ["Q-SD-11-05"], "issue": [{"item": "q_letter", "count": 1}], "final": true,
+      "offer": "The last one, child. No stamp, no sender. 'Blackpine, the big tree, up where the snow stays.' His own handwriting. He wrote a letter to himself and never delivered it. Go up at night, when the lamps burn. Lay it under the tree, wait a moment, and take the gondola home. That is how he would have done it.",
+      "turnin": "Come here, look. This was at my stall this morning. His bicycle bell. And in the snow behind the tents, one thin track, one wheel after the other. It goes OUT, child. ... The bag is empty. So take the frame he carried it on. A bag like that wants to be used.",
+      "objectives": [
+        {"kind": "PLACE", "item": "q_letter", "place": "f_market_tree", "hold": 6},
+        {"kind": "VISIT", "place": "f_market_tree", "hold": 25, "cond": ["night"]},
+        {"kind": "EXTRACT", "count": 1, "maps": ["forest"], "cond": ["last_gondola"]}
+      ],
+      "reward": {"coins": 3000, "xp_tier": "Boss", "xp": 4000, "items": [{"item": "mule_frame", "count": 1}, {"item": "gold_bar", "count": 1}], "title": "Last Postman"}
+    },
+    {
+      "id": "Q-QM-10-01", "giver": "quartermaster", "chapter": 10, "rank": 3, "level": 11, "name": "Metal Fever", "type": "SEARCH", "maps": ["industrial"],
+      "offer": "Everybody who works in the smelter gets it: shaking, sweat, a taste of coins. They had good medicine for it, in white boxes on every floor. I need three of those boxes opened, and I need you to breathe through your nose.",
+      "turnin": "Expired. All of it. ... It still works, I tried it. Do not write that down.",
+      "objectives": [
+        {"kind": "SEARCH", "count": 3, "maps": ["industrial"], "container": "MedicalBox"}
+      ],
+      "reward": {"coins": 700, "xp_tier": "XL", "items": [{"item": "trauma_kit", "count": 2}]}
+    },
+    {
+      "id": "Q-QM-10-02", "giver": "quartermaster", "chapter": 10, "rank": 4, "level": 16, "name": "Night Air", "type": "VISIT", "maps": ["industrial"], "after": ["Q-QM-10-01"],
+      "offer": "A man who has slept in the control room tells me the machines breathe at night. In and out, he says, eleven times in a minute. That is too slow for a machine and exactly right for a man. Put on a gas mask, sit there for half a minute in the dark, and count.",
+      "turnin": "Eleven? ... Then it is the ventilation. It has to be the ventilation. Thank you. Please do not tell the others that I asked.",
+      "objectives": [
+        {"kind": "VISIT", "place": "i_control_room", "hold": 30, "cond": ["night", "wear:gas_mask"]}
+      ],
+      "reward": {"coins": 900, "xp_tier": "XL", "items": [{"item": "iron_stim", "count": 1}]}
+    },
+    {
+      "id": "Q-WD-11-01", "giver": "weapon_dealer", "chapter": 11, "rank": 2, "level": 11, "name": "After-Work Beer", "type": "KILL", "maps": ["industrial"],
+      "offer": "Rule of the smelter, my friend: when the whistle goes, you put the big tool down and pick up a small glass. So leave the rifle in the locker. Ten of them, with the pistol. That is not work any more, that is after work.",
+      "turnin": "Ten! With that little thing! Sit down, the first one is free. The second one is also free. The third one we discuss.",
+      "objectives": [
+        {"kind": "KILL", "count": 10, "maps": ["industrial"], "cond": ["pistol"]}
+      ],
+      "reward": {"coins": 1200, "xp_tier": "XL", "items": [{"item": "ammo_pistol_hp", "count": 60}]}
+    },
+    {
+      "id": "Q-WD-11-02", "giver": "weapon_dealer", "chapter": 11, "rank": 3, "level": 18, "name": "Hot Metal", "type": "KILL", "maps": ["industrial"], "after": ["Q-WD-11-01"],
+      "offer": "They made steel in there for a hundred years, youngster, and never once did it hit back. Take something with a battery in it. Ten of them with an energy weapon, in the hall, where it glows anyway. If the lights flicker, that was you.",
+      "turnin": "The Dynamo sent a complaint, I am sure of it. Here, this belongs to somebody who is not afraid of a little lightning.",
+      "objectives": [
+        {"kind": "KILL", "count": 10, "maps": ["industrial"], "cond": ["energy"]}
+      ],
+      "reward": {"coins": 1000, "xp_tier": "XL", "items": [{"item": "plasma_rifle", "count": 1}]}
+    },
+    {
+      "id": "Q-WD-11-03", "giver": "weapon_dealer", "chapter": 11, "rank": 4, "level": 24, "name": "Three Men, One Shift", "type": "MULTI", "maps": ["industrial"], "after": ["Q-WD-11-02", "Q-IND-03"], "one_raid": true,
+      "offer": "I have a bet running, my friend, since before you were born. Nobody puts down the Foreman, the Dynamo and the Compactor in ONE shift. One raid, all three, no lunch break. The stake is the biggest thing I ever carried through a door. If you lose, you owe me a barrel. If you win, I owe you a cannon.",
+      "turnin": "... All three? In one shift? (He is quiet for a long time, and then he goes to the back and comes out with both arms full.) It is loud, it is ugly, and it is yours. I never liked winning that bet anyway.",
+      "objectives": [
+        {"kind": "BOSS", "target": "the_foreman"},
+        {"kind": "BOSS", "target": "the_dynamo"},
+        {"kind": "BOSS", "target": "the_compactor"}
+      ],
+      "reward": {"coins": 1000, "xp_tier": "Boss", "xp": 4000, "items": [{"item": "rivet_cannon", "count": 1}], "title": "Shift Killer"}
+    },
+    {
+      "id": "Q-AD-11-01", "giver": "armor_dealer", "chapter": 11, "rank": 2, "level": 11, "name": "Hard Hat Area", "type": "KILL", "maps": ["industrial"],
+      "offer": "A sign at the gate says: helmet compulsory. I like that sign, soldier. It is the only order in there that still makes sense. Riot Helmet on, twelve raiders. And you will not take it off to scratch your head.",
+      "turnin": "Two dents. Both of them would have been you. Now you like the sign too.",
+      "objectives": [
+        {"kind": "KILL", "count": 12, "target": "raider", "maps": ["industrial"], "cond": ["wear:riot_helmet"]}
+      ],
+      "reward": {"coins": 1400, "xp_tier": "XL", "items": [{"item": "composite_plate", "count": 1}]}
+    },
+    {
+      "id": "Q-AD-11-02", "giver": "armor_dealer", "chapter": 11, "rank": 3, "level": 17, "name": "Clock In, Clock Out", "type": "MULTI", "maps": ["industrial"], "after": ["Q-AD-11-01"], "one_raid": true, "raid_minutes": 10,
+      "offer": "Ten minutes, soldier. In at the gate lodge, through the locker room, up to the control room, and out again. The men did that every morning, half asleep and with a sandwich in the hand. All in one raid, and I hold the watch.",
+      "turnin": "Nine minutes and something. The something stays between us. Here, you earned the good carrier. It has a pocket for a sandwich.",
+      "objectives": [
+        {"kind": "VISIT", "place": "i_gate_lodge", "hold": 2},
+        {"kind": "VISIT", "place": "i_locker_room", "hold": 2},
+        {"kind": "VISIT", "place": "i_control_room", "hold": 2},
+        {"kind": "EXTRACT", "count": 1, "maps": ["industrial"]}
+      ],
+      "reward": {"coins": 1500, "xp_tier": "XL", "items": [{"item": "assault_rig", "count": 1}]}
+    },
+    {
+      "id": "Q-SD-10-01", "giver": "scrap_dealer", "chapter": 10, "rank": 4, "level": 12, "name": "Pay Day Never Came", "type": "SEARCH", "maps": ["industrial"],
+      "offer": "The money for the last month was already in the building, child, and nobody ever fetched it. It stands around there in fat little safes. Two of them. I do not ask for the money. I ask for the envelopes, they have names on them.",
+      "turnin": "Forty names. I know nine of them, they buy at my stall. ... I tell them it was found under a floorboard. Nobody has to know that it cost you two knees.",
+      "objectives": [
+        {"kind": "SEARCH", "count": 2, "maps": ["industrial"], "container": "PayrollSafe"}
+      ],
+      "reward": {"coins": 700, "xp_tier": "XL", "items": [{"item": "gold_bar", "count": 1}]}
+    },
+    {
+      "id": "Q-SD-10-02", "giver": "scrap_dealer", "chapter": 10, "rank": 4, "level": 19, "name": "The Boss's Chair", "type": "MULTI", "maps": ["industrial"], "after": ["Q-SD-10-01"],
+      "offer": "My husband asked for one free Sunday in eleven years, child. The boss sat in his chair and said no without looking up. I want somebody to sit in that chair. Three quarters of a minute. Feet on the desk. If one of his veterans comes in, tell him it is Sunday.",
+      "turnin": "Feet on the desk? Boots on? With mud? (She laughs until she has to hold on to the stall.) Take the egg, child. I was keeping it for a special Sunday.",
+      "objectives": [
+        {"kind": "VISIT", "place": "i_foreman_office", "hold": 45},
+        {"kind": "KILL", "count": 3, "target": "elite", "maps": ["industrial"]}
+      ],
+      "reward": {"coins": 700, "xp_tier": "XL", "items": [{"item": "jeweled_egg", "count": 1}]}
+    },
+    {
+      "id": "Q-AD-08-05", "giver": "armor_dealer", "chapter": 8, "rank": 2, "level": 11, "name": "Weeding", "type": "KILL", "maps": ["fields"], "after": ["Q-AD-08-01"],
+      "offer": "A field is like a barracks, soldier. If nobody pulls the weeds, soon there are only weeds. Twenty raiders. No tricks, no costume, no poetry. Just work.",
+      "turnin": "Twenty. Straight rows, clean edges. You would have made a good farmer. That is a compliment, I looked it up.",
+      "objectives": [
+        {"kind": "KILL", "count": 20, "target": "raider", "maps": ["fields"]}
+      ],
+      "reward": {"coins": 1100, "xp_tier": "XL", "items": [{"item": "ammo_rifle_ap", "count": 60}]}
+    },
+    {
+      "id": "Q-QM-07-04", "giver": "quartermaster", "chapter": 7, "rank": 4, "level": 13, "name": "Doctor's Orders: Nothing", "type": "MULTI", "maps": ["fields"], "after": ["Q-QM-07-01"],
+      "offer": "I looked at your chart. You have not done nothing for one single minute since you came here. So this is a prescription. Go into the deep wheat, in daylight, lie down and do nothing. One minute. If they shoot, you may move. Then walk home by the road.",
+      "turnin": "Pulse is lower. Blood pressure is lower. There is a beetle in your hair. ... I should prescribe that to myself.",
+      "objectives": [
+        {"kind": "VISIT", "place": "h_deep_wheat", "hold": 60, "cond": ["in_wheat", "day"]},
+        {"kind": "EXTRACT", "count": 1, "maps": ["fields"], "place": "h_exit_road"}
+      ],
+      "reward": {"coins": 450, "xp_tier": "XL", "items": [{"item": "focus_stim", "count": 2}]}
+    },
+    {
+      "id": "Q-WD-08-04", "giver": "weapon_dealer", "chapter": 8, "rank": 3, "level": 18, "name": "High Noon at the Windmill", "type": "KILL", "maps": ["fields"], "after": ["Q-WD-08-02"],
+      "offer": "The best shot of my life was in that wheat, youngster. Noon, no wind, one hat. We both shot, we both missed, and then we had lunch. Their veterans do not eat lunch. Six of them, by day, with a rifle, and from far away, or it does not count.",
+      "turnin": "And nobody had lunch. ... A pity. Here, this one shoots straighter than I ever did.",
+      "objectives": [
+        {"kind": "KILL", "count": 6, "target": "elite", "maps": ["fields"], "cond": ["day", "rifle", "dist:16"]}
+      ],
+      "reward": {"coins": 600, "xp_tier": "XL", "items": [{"item": "battle_rifle", "count": 1}]}
+    },
+    {
+      "id": "Q-SD-07-05", "giver": "scrap_dealer", "chapter": 7, "rank": 4, "level": 23, "name": "First Prize", "type": "MULTI", "maps": ["fields"], "after": ["Q-SD-07-04", "Q-MAIN-7-04"],
+      "offer": "The harvest fair gave one first prize every year, child, and in the last year nobody came to win it. It still stands somewhere, I know where. The rules: come home three times in a row with six down each time, stand on the square at night like a winner, and beat the best man of the field.",
+      "turnin": "Ladies and gentlemen, the winner! (She claps. After a moment somebody at the next stall claps too, and then the whole camp.) Bend down, child, there is a ribbon. And legs like a horse, those are the prize.",
+      "objectives": [
+        {"kind": "STREAK", "count": 3, "min_kills": 6, "maps": ["fields"]},
+        {"kind": "VISIT", "place": "h_fair", "hold": 20, "cond": ["night"]},
+        {"kind": "BOSS", "target": "the_reaper"}
+      ],
+      "reward": {"coins": 1600, "xp_tier": "Boss", "xp": 2000, "items": [{"item": "exo_greaves", "count": 1}], "title": "First Prize"}
+    },
+    {
+      "id": "Q-WD-09-04", "giver": "weapon_dealer", "chapter": 9, "rank": 3, "level": 13, "name": "Closing the Buffet", "type": "KILL", "maps": ["depot"], "after": ["Q-WD-09-01"],
+      "offer": "A station needs a buffet, my friend, and a buffet needs quiet people. These are not quiet people. Eighteen of them. You may choose the menu.",
+      "turnin": "Peace at last. I hear the clock over the counter. It is wrong, but I hear it.",
+      "objectives": [
+        {"kind": "KILL", "count": 18, "maps": ["depot"]}
+      ],
+      "reward": {"coins": 900, "xp_tier": "XL", "items": [{"item": "ammo_rifle", "count": 120}]}
+    },
+    {
+      "id": "Q-QM-08-05", "giver": "quartermaster", "chapter": 8, "rank": 4, "level": 16, "name": "Do Not Lean Out", "type": "MULTI", "maps": ["depot"], "after": ["Q-QM-08-01"],
+      "offer": "Motion sickness. Half of my runners have it and none of them admits it. I need one clean test. Eat something, a whole ration, then ride on a freight wagon for twenty seconds with goggles on, and tell me honestly how you feel.",
+      "turnin": "Green. Interesting. ... No, that is a normal colour for this experiment. The bucket is behind you.",
+      "objectives": [
+        {"kind": "USE", "item": "mre", "count": 1},
+        {"kind": "VISIT", "place": "d_freight_line", "hold": 20, "cond": ["on_train", "wear:scav_goggles"]}
+      ],
+      "reward": {"coins": 500, "xp_tier": "XL", "items": [{"item": "shadow_stim", "count": 1}]}
+    },
+    {
+      "id": "Q-SD-08-05", "giver": "scrap_dealer", "chapter": 8, "rank": 4, "level": 18, "name": "A Table for One", "type": "MULTI", "maps": ["depot"], "after": ["Q-SD-08-02"],
+      "offer": "In the dining car they played cards on the last night, child. The doors opened, everybody ran, and the hands are still lying on the table. My husband always said that he would have won. Sit down there at night for three quarters of a minute, and look at the cards by the window.",
+      "turnin": "Two pairs? He told me it was a full house! Forty years, child, forty years I believed in that full house! ... (She wipes her eyes, and she is laughing.) Here. This was the pot.",
+      "objectives": [
+        {"kind": "VISIT", "place": "d_dining_car", "hold": 45, "cond": ["night"]},
+        {"kind": "KILL", "count": 6, "maps": ["depot"], "cond": ["night"]}
+      ],
+      "reward": {"coins": 300, "xp_tier": "XL", "items": [{"item": "gold_bar", "count": 1}]}
+    },
+    {
+      "id": "Q-AD-09-05", "giver": "armor_dealer", "chapter": 9, "rank": 4, "level": 23, "name": "The Whole Timetable", "type": "MULTI", "maps": ["depot"], "after": ["Q-AD-09-04", "Q-MAIN-8-04"], "one_raid": true,
+      "offer": "One raid, soldier. Four of them from a moving train. The Switchman off his turntable. And then you step into the 4:15 as if nothing had happened, and you find a seat. A man who can do that needs no more lessons from me. He needs boots.",
+      "turnin": "On time. (He shakes your hand, which he has never done before.) These were made for people who do not step aside.",
+      "objectives": [
+        {"kind": "KILL", "count": 4, "maps": ["depot"], "cond": ["on_train"]},
+        {"kind": "BOSS", "target": "the_switchman"},
+        {"kind": "EXTRACT", "count": 1, "maps": ["depot"], "cond": ["the_415"]}
+      ],
+      "reward": {"coins": 550, "xp_tier": "Boss", "xp": 2000, "items": [{"item": "juggernaut_boots", "count": 1}], "title": "Right on Time"}
+    },
+    {
+      "id": "Q-AD-10-05", "giver": "armor_dealer", "chapter": 10, "rank": 3, "level": 19, "name": "Shovel Duty", "type": "KILL", "maps": ["forest"], "after": ["Q-AD-10-01"],
+      "offer": "Up there on the Rise it snows until May, soldier. Every morning somebody has to clear the path. Today that is you, and the path is full of raiders. Twenty.",
+      "turnin": "The path is clear. By tomorrow it will be white again. That is the thing about snow and about this job.",
+      "objectives": [
+        {"kind": "KILL", "count": 20, "target": "raider", "maps": ["forest"]}
+      ],
+      "reward": {"coins": 1800, "xp_tier": "XL", "items": [{"item": "night_ops_helmet", "count": 1}]}
+    },
+    {
+      "id": "Q-WD-10-04", "giver": "weapon_dealer", "chapter": 10, "rank": 4, "level": 22, "name": "Shaken, Not Spilled", "type": "KILL", "maps": ["forest"], "after": ["Q-WD-10-01"],
+      "offer": "A friend of mine served a full tray on that sled run, youngster. Top to bottom, not a drop lost. You get it easier: no tray. Only a pistol, four of them, and all the time the sled goes downhill.",
+      "turnin": "Not a drop! I drink to you. ... I drink to the sled too. The sled did most of it.",
+      "objectives": [
+        {"kind": "KILL", "count": 4, "maps": ["forest"], "cond": ["on_sled", "pistol"]}
+      ],
+      "reward": {"coins": 700, "xp_tier": "XL", "items": [{"item": "shock_grenade", "count": 4}]}
+    },
+    {
+      "id": "Q-SD-09-05", "giver": "scrap_dealer", "chapter": 9, "rank": 4, "level": 24, "name": "Silent Night", "type": "MULTI", "maps": ["forest"], "after": ["Q-SD-09-02"], "one_raid": true,
+      "offer": "One night, child, no business. Go to the big tree and stand there for a while. Then to the old stones, and stand there too. And then come down with the gondola and look back. That is all. It has to be one night, or it is only a walk.",
+      "turnin": "And? Did you look back? ... The lights on the snow, yes. We had that every year, and every year we complained that it was cold. Here, child. It is only a stone, but it looks like that night.",
+      "objectives": [
+        {"kind": "VISIT", "place": "f_market_tree", "hold": 20, "cond": ["night"]},
+        {"kind": "VISIT", "place": "f_stone_circle", "hold": 20, "cond": ["night"]},
+        {"kind": "EXTRACT", "count": 1, "maps": ["forest"], "cond": ["last_gondola"]}
+      ],
+      "reward": {"coins": 900, "xp_tier": "XL", "items": [{"item": "cut_diamond", "count": 1}]}
+    },
+    {
+      "id": "Q-AD-10-06", "giver": "armor_dealer", "chapter": 10, "rank": 4, "level": 28, "name": "The Coldest Night", "type": "MULTI", "maps": ["forest"], "after": ["Q-AD-10-04"], "one_raid": true,
+      "offer": "This is not an exercise, soldier. One night in Blackpine. Five of his best, then the Poacher himself, in the dark, on his own ground. And then the last gondola, on your own feet. All of it in one raid. I have asked four people. Three said no. The fourth is me, and I am too old.",
+      "turnin": "(He says nothing. He takes the helmet off the shelf over his bed and puts it on your head himself.) It was made for the wall that never got built. Now it has one.",
+      "objectives": [
+        {"kind": "KILL", "count": 5, "target": "elite", "maps": ["forest"]},
+        {"kind": "BOSS", "target": "the_poacher", "cond": ["night"]},
+        {"kind": "EXTRACT", "count": 1, "maps": ["forest"], "cond": ["last_gondola"]}
+      ],
+      "reward": {"coins": 2200, "xp_tier": "Boss", "xp": 4000, "items": [{"item": "juggernaut_helm", "count": 1}], "title": "Winterproof"}
+    },
+    {
+      "id": "Q-AD-12-01", "giver": "armor_dealer", "chapter": 12, "rank": 2, "level": 7, "name": "Hide and Seek", "type": "MULTI", "maps": ["valeria"],
+      "offer": "An exercise for children, recruit, so it is harder than you think. Ghillie Poncho on, into the ruin, and stay there for forty seconds. They walk past it all day. If nobody finds you, you win. If somebody finds you, he loses.",
+      "turnin": "Who won? ... Good answer. When I was a boy I won for two days. They had forgotten that we were playing.",
+      "objectives": [
+        {"kind": "VISIT", "place": "v_ruin", "hold": 40, "cond": ["wear:ghillie_poncho"]},
+        {"kind": "KILL", "count": 4, "target": "raider", "maps": ["valeria"]}
+      ],
+      "reward": {"coins": 180, "xp_tier": "L", "items": [{"item": "scav_stim", "count": 1}]}
+    },
+    {
+      "id": "Q-WD-12-01", "giver": "weapon_dealer", "chapter": 12, "rank": 2, "level": 8, "name": "The King Is Dead, Again", "type": "BOSS", "maps": ["valeria"],
+      "offer": "They crown a new Warlord every week, my friend. New head, same crown, same bad manners. Take it off three of them, at night, when he is holding court. After the third one they will think about a republic.",
+      "turnin": "Three crowns. I could open a dentist's. Here, this hung over my bar. It wants to go hunting, and I only ever let it look.",
+      "objectives": [
+        {"kind": "BOSS", "target": "scrap_warlord", "count": 3, "cond": ["night"], "maps": ["valeria"]}
+      ],
+      "reward": {"coins": 500, "xp_tier": "Boss", "items": [{"item": "hunting_rifle", "count": 1}]}
+    },
+    {
+      "id": "Q-QM-11-01", "giver": "quartermaster", "chapter": 11, "rank": 3, "level": 6, "name": "House Calls", "type": "MULTI", "maps": ["suburbs"], "one_raid": true,
+      "offer": "Nobody in the suburbs has seen a doctor for years, and I cannot leave my tent. So you go. The pub, the church, the schoolyard, all in one morning, ten seconds each. Look tired and nod slowly. That is most of the job.",
+      "turnin": "And nobody was at home. ... I know. But somebody rang the bell. That counts for something.",
+      "objectives": [
+        {"kind": "VISIT", "place": "s_pub", "hold": 10, "cond": ["day"]},
+        {"kind": "VISIT", "place": "s_church", "hold": 10, "cond": ["day"]},
+        {"kind": "VISIT", "place": "s_schoolyard", "hold": 10, "cond": ["day"]}
+      ],
+      "reward": {"coins": 600, "xp_tier": "L", "items": [{"item": "healing_salve", "count": 3}]}
+    },
+    {
+      "id": "Q-WD-12-02", "giver": "weapon_dealer", "chapter": 12, "rank": 3, "level": 14, "name": "Noise Complaint", "type": "MULTI", "maps": ["suburbs"], "after": ["Q-WD-12-01"],
+      "offer": "I had a neighbour in Sunset Heights who called the police because my GLASSES were too loud. The Captain lives in his house now, and he is worse. Twice, my friend. Once so that he knows, and once so that he remembers. And be loud.",
+      "turnin": "The whole street heard it! After all these years! (He wipes a glass, very loudly.) She kicks like the police, this one, and she opens every door.",
+      "objectives": [
+        {"kind": "BOSS", "target": "block_captain", "count": 2, "maps": ["suburbs"]},
+        {"kind": "KILL", "count": 10, "maps": ["suburbs"]}
+      ],
+      "reward": {"coins": 1300, "xp_tier": "Boss", "items": [{"item": "breacher", "count": 1}]}
+    }
+  ]
+}

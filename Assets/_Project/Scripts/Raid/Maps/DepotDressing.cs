@@ -279,7 +279,7 @@ namespace Dustline.Raid
                 if (Hits(prop, flat, radius + 0.35f + generous * 0.4f))
                     return false;
             foreach (ValeriaLayout.Prop prop in DepotLayout.LineProps)
-                if (prop.Piece != "Depot_TrainShed" && Hits(prop, flat, radius + 0.35f + generous * 0.4f))
+                if (Hits(prop, flat, radius + 0.35f + generous * 0.4f))
                     return false;
             foreach (var (at, _) in DepotLayout.Buffers)
                 if ((flat - at).magnitude < radius + 1.7f)

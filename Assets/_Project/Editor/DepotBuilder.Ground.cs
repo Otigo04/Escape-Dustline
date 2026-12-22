@@ -14,9 +14,10 @@ namespace Dustline.EditorTools
     // platforms, and the woods around it.
     public static partial class DepotBuilder
     {
-        // The layers of the ground: the floors of the buildings lie at MapFloor.Top (0.02), so everything stays below.
-        const float YardHeight = 0.007f, PatchHeight = 0.0095f, RingHeight = 0.0112f, BallastHeight = 0.013f, WetHeight = 0.0187f;
-        const float RailGauge = 0.76f, SleeperEvery = 0.8f, RailChunk = 44f;
+        // The layers of the ground. Two that meet are 2 mm apart, closer ones flicker: yards, verge 0.012, paths 0.014 and
+        // streets 0.016 (SuburbsGeometry), the marks of GroundDetail (HeightOf: 0.018, 0.02, 0.024), ballast, water, oil, tram.
+        const float YardHeight = 0.007f, PatchHeight = 0.0095f, RingHeight = 0.0117f, BallastHeight = 0.022f, WetHeight = 0.026f, OilHeight = 0.028f, TramHeight = 0.031f;
+        const float RailGauge = 0.76f, SleeperEvery = 0.8f, RailChunk = 44f, VergeWidth = 1f;
 
         static void BuildGround(Transform level)
         {
@@ -30,7 +31,7 @@ namespace Dustline.EditorTools
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
 
             foreach (SuburbsLayout.Patch patch in Layout.Patches)
-                Quad(level, "Ground " + patch.Id, patch.Area, patch.Kind == PatchKind.Field ? YardHeight : PatchHeight, PatchMaterial(patch.Id));
+                Quad(level, "Ground " + patch.Id, patch.Area, Layout.LowPatch(patch) ? YardHeight : PatchHeight, PatchMaterial(patch.Id));
             // the roundhouse stands on gravel; cobbles where the engines are turned, a dark ring along the gates
             var middle = new Vector2(DepotPlan.Turntable.x, DepotPlan.Turntable.z);
             Disc(level, "roundhouse", middle, 22.5f, YardHeight, Gravel());
@@ -95,12 +96,14 @@ namespace Dustline.EditorTools
             float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
             var water = new List<GroundSpot>();
             var oil = new List<GroundSpot>();
-            void Add(List<GroundSpot> spots, Vector2 at, float height, float yaw, float small, float big)
+            List<DepotCheck.Box> solids = DepotCheck.Solids();
+            void Add(List<GroundSpot> spots, Vector2 at, float yaw, float small, float big)
             {
-                if (Mathf.Max(Mathf.Abs(at.x), Mathf.Abs(at.y)) > Layout.Half - 2f || Covered(new Vector3(at.x, 0f, at.y), 0.6f) || Layout.ToTrack(at) < Layout.BallastWidth * 0.5f + 0.8f)
+                float size = Next(small, big), length = size * Next(1.2f, 1.8f), reach = length * 0.55f;
+                if (Mathf.Max(Mathf.Abs(at.x), Mathf.Abs(at.y)) > Layout.Half - 2f || Covered(new Vector3(at.x, 0f, at.y), reach) || Layout.ToTrack(at) < Layout.BallastWidth * 0.5f + reach ||
+                    solids.Any(b => b.Distance(at) < reach * 0.6f) || water.Concat(oil).Any(s => (s.Position - at).magnitude < s.Size.y * 0.55f + reach))
                     return;
-                float size = Next(small, big);
-                spots.Add(new GroundSpot(GroundMark.Puddle, at, height, yaw, new Vector2(size, size * Next(1.2f, 2f)), random.Next()));
+                spots.Add(new GroundSpot(GroundMark.Puddle, at, spots == oil ? OilHeight : WetHeight, yaw, new Vector2(size, length), random.Next()));
             }
 
             foreach (SuburbsLayout.Patch patch in Layout.Patches)
@@ -109,7 +112,7 @@ namespace Dustline.EditorTools
                     continue;
                 Rect a = patch.Area;
                 for (int i = Mathf.RoundToInt(a.width * a.height / 55f); i > 0; i--)
-                    Add(i % 4 == 0 ? oil : water, new Vector2(Next(a.xMin + 1f, a.xMax - 1f), Next(a.yMin + 1f, a.yMax - 1f)), WetHeight, Next(0f, 180f), 0.7f, 2f);
+                    Add(i % 4 == 0 ? oil : water, new Vector2(Next(a.xMin + 1f, a.xMax - 1f), Next(a.yMin + 1f, a.yMax - 1f)), Next(0f, 180f), 0.7f, 2f);
             }
             // along the wheels of the roads
             foreach (Road road in Layout.Roads)
@@ -117,13 +120,13 @@ namespace Dustline.EditorTools
                 {
                     road.Sample(d, out Vector2 at, out Vector2 way);
                     float side = (random.Next(2) * 2 - 1) * road.HalfWidth * Next(0.25f, 0.55f);
-                    Add(water, at + new Vector2(way.y, -way.x) * side, WetHeight, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 0.5f, 1.2f);
+                    Add(water, at + new Vector2(way.y, -way.x) * side, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 0.5f, 1.2f);
                 }
             var middle = new Vector2(DepotPlan.Turntable.x, DepotPlan.Turntable.z);
             for (int i = 0; i < 26; i++)
             {
                 float angle = Next(0f, 360f) * Mathf.Deg2Rad, far = Next(DepotPlan.TurntableRadius + 1.6f, DepotPlan.ArenaRadius - 1f);
-                Add(i % 2 == 0 ? oil : water, middle + new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * far, WetHeight, Next(0f, 180f), 0.7f, 1.8f);
+                Add(i % 2 == 0 ? oil : water, middle + new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * far, Next(0f, 180f), 0.7f, 1.8f);
             }
             Lay(level, "Ground Puddles", water, Mat("Depot_Puddle", new Color(0.24f, 0.3f, 0.36f)));
             Lay(level, "Ground Oil", oil, Mat("Depot_Oil", new Color(0.09f, 0.09f, 0.1f), 0.55f));
@@ -136,8 +139,25 @@ namespace Dustline.EditorTools
             var vertices = new List<Vector3>();
             var triangles = new List<int>();
             foreach (GroundSpot spot in spots)
-                GroundDetail.Shape(spot, vertices, triangles);
+                Pool(spot, vertices, triangles);
             Flat(level, name, vertices.ToArray(), triangles.ToArray(), 0f, material);
+        }
+
+        // A round, slightly uneven rim: water does not lie in splinters.
+        static void Pool(GroundSpot spot, List<Vector3> vertices, List<int> triangles)
+        {
+            const int Corners = 24;
+            var random = new System.Random(spot.Seed);
+            float a = (float)random.NextDouble() * Mathf.PI * 2f, b = (float)random.NextDouble() * Mathf.PI * 2f;
+            int middle = vertices.Count;
+            vertices.Add(new Vector3(spot.Position.x, spot.Height, spot.Position.y));
+            for (int i = 0; i < Corners; i++)
+            {
+                float t = -i * Mathf.PI * 2f / Corners, r = 0.46f + 0.05f * Mathf.Sin(2f * t + a) + 0.035f * Mathf.Sin(3f * t + b);
+                Vector2 p = spot.Position + Layout.Turn(new Vector2(Mathf.Cos(t) * spot.Size.x, Mathf.Sin(t) * spot.Size.y) * r, spot.Yaw);
+                vertices.Add(new Vector3(p.x, spot.Height, p.y));
+                triangles.AddRange(new[] { middle, middle + 1 + i, middle + 1 + (i + 1) % Corners });
+            }
         }
 
         // ----- rails -----
@@ -163,18 +183,20 @@ namespace Dustline.EditorTools
             var faces = new List<int>();
             foreach (Layout.Track track in Layout.Tracks)
             {
-                for (int i = 1; i < track.Points.Length; i++)
+                float height = track.Tram ? TramHeight : 0.1f, y = track.Tram ? TramHeight * 0.5f : DepotPlan.RailTop - height * 0.5f;
+                foreach (float s in new[] { -RailGauge, RailGauge })
                 {
-                    Vector2 a = track.Points[i - 1], b = track.Points[i], way = (b - a).normalized, side = new Vector2(way.y, -way.x);
-                    // in pieces, so a long line is not drawn as a whole
-                    int cuts = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / RailChunk));
-                    for (int k = 0; k < cuts; k++)
-                        foreach (float s in new[] { -RailGauge, RailGauge })
-                        {
-                            Vector2 at = Vector2.Lerp(a, b, (k + 0.5f) / cuts) + side * s;
-                            float height = track.Tram ? 0.024f : 0.1f;
-                            Box(steel, at, track.Tram ? 0.012f : DepotPlan.RailTop - height * 0.5f, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, new Vector3(0.09f, height, Vector2.Distance(a, b) / cuts + 0.03f));
-                        }
+                    // the rail itself, not the middle of the track moved aside: no gaps on the outside of a curve
+                    RoadMesh.Strip(track.Points, RailGauge * 2f, out Vector3[] edges, out _);
+                    for (int i = 1; i < track.Points.Length; i++)
+                    {
+                        int side = s < 0f ? 0 : 1;
+                        Vector2 a = new Vector2(edges[i * 2 - 2 + side].x, edges[i * 2 - 2 + side].z), b = new Vector2(edges[i * 2 + side].x, edges[i * 2 + side].z), way = (b - a).normalized;
+                        // in pieces, so a long line is not drawn as a whole
+                        int cuts = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / RailChunk));
+                        for (int k = 0; k < cuts; k++)
+                            Box(steel, Vector2.Lerp(a, b, (k + 0.5f) / cuts), y, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, new Vector3(0.09f, height, Vector2.Distance(a, b) / cuts + 0.03f));
+                    }
                 }
                 if (track.Tram)
                     continue;
@@ -190,6 +212,14 @@ namespace Dustline.EditorTools
                     }
                     run.Clear();
                 }
+                bool crossing = false;
+                // the ballast reaches up to the first plank, no strip of grass between them
+                void Edge(float d)
+                {
+                    track.Line.Sample(Mathf.Clamp(d, 0f, track.Line.Length), out Vector2 at, out _);
+                    if (run.Count == 0 || (run[run.Count - 1] - at).sqrMagnitude > 0.0025f)
+                        run.Add(at);
+                }
                 for (float d = 0f; ; d += SleeperEvery)
                 {
                     bool last = d >= track.Line.Length;
@@ -197,7 +227,10 @@ namespace Dustline.EditorTools
                     float yaw = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
                     if (Layout.Roads.Any(r => r.DistanceTo(at) < r.HalfWidth + 0.5f))
                     {
+                        if (run.Count > 0)
+                            Edge(d - SleeperEvery * 0.5f);
                         Pour(false);
+                        crossing = true;
                         // a hand lower than the rails
                         Box(planks, at, 0.045f, yaw, new Vector3(RailGauge * 2f - 0.3f, 0.09f, SleeperEvery - 0.06f));
                         foreach (float s in new[] { -1.12f, 1.12f })
@@ -205,7 +238,10 @@ namespace Dustline.EditorTools
                     }
                     else
                     {
-                        run.Add(at);
+                        if (crossing)
+                            Edge(d - SleeperEvery * 0.5f);
+                        crossing = false;
+                        Edge(d);
                         Box(wood, at, 0.035f, yaw, new Vector3(2.4f, 0.05f, 0.27f));
                     }
                     if (last)
@@ -311,7 +347,8 @@ namespace Dustline.EditorTools
                 if (f.Id.StartsWith("gangway"))
                     Look("Nordstern_Gangway", new Vector3(middle.x, DepotPlan.RailTop, NordsternZ), 270f, 1f, go.transform, true);
                 else if (f.Board)
-                    Plank(middle + Vector3.up * (f.East - 0.06f), new Vector3(f.Area.width, 0.12f, f.Area.height), go.transform);
+                    // on the floor of the carriage, not in it
+                    Plank(middle + Vector3.up * (f.East - 0.045f), new Vector3(f.Area.width, 0.12f, f.Area.height), go.transform);
                 else if (f.Ramp)
                     // its high end is at -x
                     Look("Depot_PlatformRamp", middle, f.West > f.East ? 0f : 180f, 1f, go.transform, false);
@@ -390,12 +427,52 @@ namespace Dustline.EditorTools
                 Covered = (p, by) => Covered(p, by) || Layout.ToTrack(new Vector2(p.x, p.z)) < Layout.BallastWidth * 0.5f + by ||
                                      new Vector2(p.x - DepotPlan.Turntable.x, p.z - DepotPlan.Turntable.z).magnitude < 22.5f + by,
             };
-            GroundDetailBuilder.Build(level, GroundDetail.Generate(map, DepotDressing.Seed), true, StoreGround);
+            var marks = new List<GroundSpot>();
+            foreach (GroundSpot spot in GroundDetail.Generate(map, DepotDressing.Seed))
+                if (Shows(spot))
+                    marks.Add(new GroundSpot(spot.Mark, spot.Position, HeightOf(spot), spot.Yaw, spot.Size, spot.Seed));
+            GroundDetailBuilder.Build(level, marks, true, StoreGround);
             foreach (MeshRenderer r in level.Find("Ground Detail").GetComponentsInChildren<MeshRenderer>())
                 if (r.sharedMaterial != null && r.sharedMaterial.name == "Valeria_Meadow")
                     r.sharedMaterial = Mat("Depot_Meadow", new Color(0.32f, 0.38f, 0.27f));
                 else if (r.sharedMaterial != null && r.sharedMaterial.name == "Valeria_Dirt")
                     r.sharedMaterial = Dirt();
+        }
+
+        // GroundDetail trims every yard and way with grass, also where a building or a track lies over the edge: green cracks
+        // in the ballast, grass on the floor of the bakery. The puddles are our own (Wet), and ruts end before a street.
+        static bool Shows(GroundSpot spot)
+        {
+            if (spot.Mark == GroundMark.Tuft || spot.Mark == GroundMark.TuftDry)
+                return true;
+            float half = spot.Mark == GroundMark.Rut ? spot.Size.y * 0.5f : 0.35f;
+            if (spot.Mark == GroundMark.Puddle || Covered(new Vector3(spot.Position.x, 0f, spot.Position.y), 0.35f) || Layout.ToTrack(spot.Position) < Layout.BallastWidth * 0.5f + half)
+                return false;
+            // a mark of a yard is as high as the verge of a way
+            if (InYard(spot) && Layout.Roads.Any(r => r.DistanceTo(spot.Position) < r.HalfWidth + VergeWidth + spot.Size.y * 0.5f))
+                return false;
+            return spot.Mark != GroundMark.Rut || !Layout.Roads.Any(r => r.Kind == RoadKind.Street && r.DistanceTo(spot.Position) < r.HalfWidth + half);
+        }
+
+        // earth and mud in a field, grass in a bed: GroundDetail gives them this height
+        static bool InYard(GroundSpot spot) => Mathf.Abs(spot.Height - 0.0115f) < 0.0003f;
+
+        // The heights of GroundDetail are for the layers of Suburbs, some of them 1 mm from ours.
+        static float HeightOf(GroundSpot spot)
+        {
+            bool field = InYard(spot);
+            switch (spot.Mark)
+            {
+                case GroundMark.Tuft:
+                case GroundMark.TuftDry: return spot.Height;
+                case GroundMark.Dirt: return field ? (Layout.Patches.Any(p => p.Kind == PatchKind.Garden && p.Area.Contains(spot.Position)) ? 0.0137f : 0.0093f) : spot.Height < 0.0115f ? 0.0045f : 0.018f;
+                case GroundMark.Repair: return 0.018f;
+                case GroundMark.GrassLight:
+                case GroundMark.GrassDark: return field ? 0.0117f : 0.02f;
+                case GroundMark.Rut: return 0.02f;
+                case GroundMark.Mud: return field ? 0.0117f : 0.024f;
+                default: return 0.024f;
+            }
         }
 
         const float ForestEnd = 118f, TreeSpacing = 3.6f, ForestChunk = 20f;

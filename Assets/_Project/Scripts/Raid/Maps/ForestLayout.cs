@@ -323,7 +323,7 @@ namespace Dustline.Raid
             new Road("ranger_path", RoadKind.Path, 3f, -50f, -64f, -42f, -57f, -33f, -52.6f, -24f, -47.6f, -17f, -46f),
             new Road("west_shore", RoadKind.Path, 2.8f, -66f, -60f, -68f, -48f, -65f, -34f, -70f, -20f, -77f, -6f, -77f, 10f, -76f, 26f, -73f, 40f, -69f, 52f, -66f, 60f),
             new Road("flare_path", RoadKind.Path, 2.6f, -69f, 54f, -74f, 62f, -77f, 70f, -79f, 77f),
-            new Road("south_shore", RoadKind.Path, 2.6f, -67f, -29f, -56f, -20f, -44f, -13f, -32f, -13.6f, -22f, -11f, -15f, -4f, -12.6f, 6f, -11.6f, 14f, -12.4f, 20f),
+            new Road("south_shore", RoadKind.Path, 2.6f, -67f, -29f, -56f, -20f, -44f, -13f, -32f, -13.6f, -22f, -11f, -15f, -4f, -12.6f, 6f, -11.4f, 14f, -11f, 19.4f),
             new Road("lake_path", RoadKind.Path, 2.8f, -11f, -33.6f, -17f, -24f, -21f, -16f, -22f, -11f),
             // beside the sled run, on foot
             new Road("hunters_path", RoadKind.Path, 3f, 10f, -34f, 16f, -25f, 15f, -14f, 17f, -4f, 18f, 4f),
@@ -473,11 +473,11 @@ namespace Dustline.Raid
 
             // the camp of the hunters: skins, traps, too much ammunition
             C("WeaponCase", ForestZone.HuntersCamp, 23f, 17f), C("AmmoCan", ForestZone.HuntersCamp, 15.6f, 16.8f), C("SupplyCrate", ForestZone.HuntersCamp, 11f, 6f), C("DuffelBag", ForestZone.HuntersCamp, 25.4f, 7f),
-            C("MedicalBox", ForestZone.HuntersCamp, 19f, 20.4f), C("Footlocker", ForestZone.HuntersCamp, 27.1f, 19.1f), C("ScrapPile", ForestZone.HuntersCamp, 19f, -13f), C("Suitcase", ForestZone.HuntersCamp, 19f, -28f),
+            C("MedicalBox", ForestZone.HuntersCamp, 19f, 20.4f), C("Footlocker", ForestZone.HuntersCamp, 27.84f, 18.9f, 90f), C("ScrapPile", ForestZone.HuntersCamp, 19f, -13f), C("Suitcase", ForestZone.HuntersCamp, 19f, -28f),
             C("AmmoCan", ForestZone.HuntersCamp, 41f, 7f), C("DuffelBag", ForestZone.HuntersCamp, 26f, 39f),
 
             // the lake: the plane has the best of it, the shore the rest
-            C("WeaponCase", ForestZone.FrozenLake, -42.7f, 22.6f, 90f, null, 0.5f), C("SupplyCrate", ForestZone.FrozenLake, -46.8f, 20.6f), C("MedicalBox", ForestZone.FrozenLake, -38.6f, 25f), C("Toolbox", ForestZone.FrozenLake, -12.4f, 30.6f),
+            C("WeaponCase", ForestZone.FrozenLake, -42.66f, 22.65f, 90f, null, 0.84f), C("SupplyCrate", ForestZone.FrozenLake, -46.8f, 20.6f), C("MedicalBox", ForestZone.FrozenLake, -38.6f, 25f), C("Toolbox", ForestZone.FrozenLake, -12.4f, 30.6f),
             C("SupplyCrate", ForestZone.FrozenLake, -9.6f, 21f), C("DuffelBag", ForestZone.FrozenLake, -64.6f, 6f), C("Footlocker", ForestZone.FrozenLake, -29f, 40.4f), C("Suitcase", ForestZone.FrozenLake, -50f, -2.4f),
             C("ScrapPile", ForestZone.FrozenLake, -28f, -10f), C("Footlocker", ForestZone.FrozenLake, -72f, -14f), C("AmmoCan", ForestZone.FrozenLake, -72.6f, 34f), C("DuffelBag", ForestZone.FrozenLake, -62f, -38f),
 
@@ -490,7 +490,7 @@ namespace Dustline.Raid
             C("MedicalBox", ForestZone.DeepWood, -9f, 50f), C("DuffelBag", ForestZone.DeepWood, 26f, 68.6f), C("Footlocker", ForestZone.DeepWood, 14f, 60.6f),
 
             // the den: who was dragged here had something with him
-            C("Suitcase", ForestZone.WolfDen, -66f, 62f), C("WeaponCase", ForestZone.WolfDen, -60f, 69f), C("DuffelBag", ForestZone.WolfDen, -55f, 63f), C("ScrapPile", ForestZone.WolfDen, -70f, 58f),
+            C("Suitcase", ForestZone.WolfDen, -66f, 62f), C("WeaponCase", ForestZone.WolfDen, -60f, 68.5f), C("DuffelBag", ForestZone.WolfDen, -55f, 63f), C("ScrapPile", ForestZone.WolfDen, -70f, 58f),
             C("MedicalBox", ForestZone.WolfDen, -82f, 74f),
 
             // the lodge: around the edge of the clearing and in the hall
@@ -536,7 +536,7 @@ namespace Dustline.Raid
             // 6 the lake: tents over their holes, the red plane nobody could reach in time
             P("Forest_Seaplane", -42f, 22f), P("Forest_FishTent", -66f, 11f, 120f), P("Forest_FishTent", -30f, 37.4f, 200f), P("Forest_FishTent", -52f, 2f, 200f), P("Forest_Campfire", -15.4f, 19.6f),
             P("Forest_FishTent", -18.4f, 13.6f, 250f), P("Forest_Bridge", -45f, -13.4f, 90f), P("Forest_Bridge", -37.2f, -54.6f, 62f), P("Forest_SignPost", -21f, -6.6f, 191f),
-            P("Forest_HighSeat", -80f, 32f, 90f), P("Forest_SignPost", -71.4f, -31f, 180f), P("Forest_Snowman_B", -9.8f, 17f, 230f),
+            P("Forest_HighSeat", -80f, 32f, 90f), P("Forest_SignPost", -71.4f, -31f, 180f), P("Forest_Snowman_B", -8.6f, 17.4f, 230f),
 
             // 7 the lift: skis in the snow, a queue of one snowman
             P("Forest_GondolaMast", 83.6f, -8f, 90f), P("Forest_Snowmobile", 59f, 9f, 30f), P("Forest_Snowmobile", 58.6f, 5.6f, 40f), P("Forest_Snowman_A", 60f, -7f, 260f), P("Forest_TrailBoard", 58.6f, -10f, 270f),
@@ -561,7 +561,7 @@ namespace Dustline.Raid
             P("Forest_LogPile_B", 34f, -78.6f, 10f, "block_road"), P("Forest_SnowCar_B", 35.6f, -73.4f, 80f, "block_road"), P("Forest_LogPile_A", 49.4f, -29f, 10f, "block_ridge"),
             P("Forest_SnowCar_B", -63f, -79.6f, 95f, "family"), P("Forest_Snowman_A", -57.4f, -80.6f, 200f, "family"), P("Forest_Snowman_B", -56f, -80f, 180f, "family"),
             P("Forest_Snowmobile", 80f, 14.6f, 120f, "ski_party"), P("Forest_Campfire", 77f, 14.4f, 0f, "ski_party"),
-            P("Forest_LogPile_A", -81.6f, -53f, 10f, "stash_ranger"), P("Forest_LogPile_B", 84f, -65f, 90f, "stash_logs"), P("Forest_Tent_B", -36f, 72.6f, 120f, "stash_giant"), P("Forest_FishTent", -84.6f, 23f, 120f, "stash_shore"),
+            P("Forest_LogPile_A", -81.6f, -53f, 10f, "stash_ranger"), P("Forest_LogPile_B", 84f, -65f, 90f, "stash_logs"), P("Forest_Tent_B", -36f, 72.6f, 120f, "stash_giant"), P("Forest_Tent_A", -84.6f, 23f, 120f, "stash_shore"),
         };
 
         // The fires that burn in every raid (BurningFires): wolves keep away from them.

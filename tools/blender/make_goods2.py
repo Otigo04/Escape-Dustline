@@ -688,7 +688,23 @@ def q_gondola_ticket():
     return r
 
 
-GOODS = [q_search_book, q_pilot_log, q_gondola_ticket, q_signal_log, q_passenger_list, q_arrived_flap, q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
+def q_letter():
+    r = root("q_letter")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -14, -8))
+    box("Paper", (0.6, 0.4, 0.03), (0, 0.2, 0), m('paper'), t, 0.008)
+    # the flap: two seams that meet under the seal
+    for s in (-1, 1):
+        box("Seam", (0.35, 0.012, 0.008), (s * 0.147, 0.29, 0.018), m('gold_d'), t, 0, rot=(0, 0, s * 32))
+    cyl("Seal", 0.052, 0.024, (0, 0.2, 0.024), m('ruby'), t, 10, rot=FWD)
+    cyl("Horn", 0.026, 0.012, (0, 0.2, 0.04), m('ruby_l'), t, 8, rot=FWD)
+    box("Stamp", (0.09, 0.1, 0.008), (-0.225, 0.32, 0.018), m('ribbon'), t, 0)
+    box("Picture", (0.06, 0.07, 0.006), (-0.225, 0.32, 0.024), m('crystal_l'), t, 0)
+    # years in a bag: a string round it
+    box("String", (0.014, 0.404, 0.038), (0.19, 0.2, 0), m('wood'), t, 0)
+    return r
+
+
+GOODS = [q_letter, q_search_book, q_pilot_log, q_gondola_ticket, q_signal_log, q_passenger_list, q_arrived_flap, q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
          stethoscope, map_case, geiger_counter, microscope, pocket_generator, satellite_receiver,
          lucky_dice, snow_globe, bowling_trophy, perfume_bottle, gold_tooth, brass_compass, silver_coins, vintage_camera, war_medal, music_box,
          golden_duck, ruby_brooch, marble_bust, crystal_skull]

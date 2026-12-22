@@ -153,6 +153,23 @@ namespace Dustline.Raid
             return list;
         }
 
+        // width and depth of the container models
+        static Vector2 SizeOf(string container)
+        {
+            switch (container)
+            {
+                case "SupplyCrate": return new Vector2(1.4f, 1f);
+                case "WeaponCase": return new Vector2(1.7f, 0.72f);
+                case "DuffelBag": return new Vector2(1.38f, 0.77f);
+                case "Suitcase": return new Vector2(1.18f, 0.86f);
+                case "ScrapPile": return new Vector2(1.22f, 1.05f);
+                case "Toolbox": return new Vector2(1.02f, 0.55f);
+                case "Footlocker": return new Vector2(0.97f, 0.6f);
+                case "MedicalBox": return new Vector2(0.85f, 0.7f);
+                default: return new Vector2(0.64f, 0.36f);
+            }
+        }
+
         // ----- all of it -----
 
         public static List<string> Problems()
@@ -163,6 +180,7 @@ namespace Dustline.Raid
             var all = new List<Box>(solids);
             all.AddRange(dressing);
             Free(problems, all, wagons);
+            Ground(problems);
             Ways(problems, all, wagons);
             Shunting(problems, all);
             return problems;
@@ -249,6 +267,26 @@ namespace Dustline.Raid
                     problems.Add($"{w.Name} at {w.Center} is outside its siding");
         }
 
+        // no two yards in one plane, and whole pieces in every wall
+        static void Ground(List<string> problems)
+        {
+            SuburbsLayout.Patch[] patches = DepotLayout.Patches;
+            for (int i = 0; i < patches.Length; i++)
+                for (int k = i + 1; k < patches.Length; k++)
+                {
+                    Rect a = patches[i].Area, b = patches[k].Area;
+                    float wide = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin), deep = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin);
+                    if (wide > 0.01f && deep > 0.01f && DepotLayout.LowPatch(patches[i]) == DepotLayout.LowPatch(patches[k]))
+                        problems.Add($"the ground of {patches[i].Id} and {patches[k].Id} flickers on {wide * deep:0} m2");
+                }
+            foreach (ValeriaLayout.WallLine wall in DepotLayout.Walls)
+            {
+                float piece = DepotKit.Info(wall.Piece).Size.x, pieces = Vector2.Distance(wall.From, wall.To) / piece;
+                if (Mathf.Abs(piece - Vector2.Distance(wall.From, wall.To) / Mathf.Max(1, Mathf.RoundToInt(pieces))) > 0.12f)
+                    problems.Add($"{wall.Piece} from {wall.From} is {pieces:0.0} pieces long");
+            }
+        }
+
         // parts of one thing, or of two that share a wall
         static bool SameThing(string a, string b) => a == b || a.StartsWith("stall") && b.StartsWith("stall");
 
@@ -277,7 +315,14 @@ namespace Dustline.Raid
                     Room($"squad {s.Id} waypoint {i}", Flat(s.Waypoints[i]), 0.6f);
             }
             foreach (DepotLayout.ContainerSpot c in DepotLayout.Containers)
+            {
                 Room("container " + c.Model, new Vector2(c.X, c.Z), 0.45f);
+                Vector2 size = SizeOf(c.Model);
+                var box = new Box("", new Vector2(c.X, c.Z), size.x, size.y, c.Yaw, 1f);
+                foreach (Box b in all)
+                    if (Box.Overlap(box, b) > 0.05f)
+                        problems.Add($"container {c.Model} at {c.X:0.##},{c.Z:0.##} stands {Box.Overlap(box, b):0.##} m in {b.Name}");
+            }
             foreach (ValeriaLayout.Exit e in DepotLayout.Exits)
                 Room("exit " + e.Id, Flat(e.Position), 1.5f);
             foreach (Vector2 start in DepotLayout.PlayerStarts)

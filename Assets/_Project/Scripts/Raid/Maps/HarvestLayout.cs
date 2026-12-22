@@ -254,7 +254,7 @@ namespace Dustline.Raid
         public static readonly Road[] Roads =
         {
             // the county road along the south edge: fast, open and watched
-            new Road("county_road", RoadKind.Street, 6f, -98f, -75f, -40f, -75f, -10f, -76.4f, 30f, -76f, 62f, -76.4f, 78f, -75.2f, 98f, -74.5f).WithVerge(1.2f),
+            new Road("county_road", RoadKind.Street, 6f, -117f, -75f, -40f, -75f, -10f, -76.4f, 30f, -76f, 62f, -76.4f, 78f, -75.2f, 117f, -73.835f).WithVerge(1.2f),
             // into the yard, and around the farmhouse north past the fair
             new Road("farm_lane", RoadKind.Path, 4f, -34f, -74f, -34.5f, -60f, -33f, -45f),
             new Road("west_lane", RoadKind.Path, 3.5f, -34f, -54f, -49f, -54f, -55.6f, -49.5f, -55.6f, -26f, -49f, -14f, -43f, -4f, -35.2f, 2f, -35.2f, 38f, -27f, 41.5f, -15f, 42.5f),
@@ -294,11 +294,28 @@ namespace Dustline.Raid
             new Patch("airstrip", PatchKind.Garden, -78f, 58.5f, 31f, 13f),
         };
 
-        // the irrigation pond in the west: nobody crosses it
+        // the irrigation pond in the west: nobody crosses it. What is seen is its shore (PondShore), inside this area
         public static readonly SuburbsLayout.Blocker[] Blockers = { new SuburbsLayout.Blocker("pond", -80f, -12f, 16f, 10f) };
 
+        // A point on the edge of the pond (radians around its middle), by meters further out: round corners, no straight bank.
+        public static Vector2 PondShore(float angle, float by)
+        {
+            Rect area = Blockers[0].Area;
+            float c = Mathf.Cos(angle), s = Mathf.Sin(angle);
+            float round = Mathf.Pow(Mathf.Pow(Mathf.Abs(c), 3.2f) + Mathf.Pow(Mathf.Abs(s), 3.2f), -1f / 3.2f);
+            float bays = 0.95f + 0.03f * Mathf.Sin(3f * angle + 0.7f) + 0.02f * Mathf.Sin(5f * angle + 2f);
+            return area.center + new Vector2(c * (area.width * 0.5f * bays + by), s * (area.height * 0.5f * bays + by)) * round;
+        }
+
+        public static bool InPond(Vector2 p)
+        {
+            Rect area = Blockers[0].Area;
+            Vector2 d = p - area.center;
+            return area.Contains(p) && d.sqrMagnitude < (PondShore(Mathf.Atan2(d.y / area.height, d.x / area.width), 0f) - area.center).sqrMagnitude;
+        }
+
         // the grain spur: from its buffer stop past the loading yard and out to the north-east
-        public static readonly Vector2[] Rails = { new Vector2(-26f, 78f), new Vector2(30f, 78f), new Vector2(37f, 80f), new Vector2(49f, 90f) };
+        public static readonly Vector2[] Rails = { new Vector2(-26f, 78f), new Vector2(30f, 78f), new Vector2(37f, 80f), new Vector2(73f, 110f) };
 
         // Fences, walls and hedges in straight lines; the gaps are the gates.
         public static readonly WallLine[] Walls =
@@ -394,7 +411,7 @@ namespace Dustline.Raid
             C("SupplyCrate", HarvestZone.Roadside, 5f, -36.4f, 180f), C("ScrapPile", HarvestZone.Roadside, -7.5f, -47.5f), C("Footlocker", HarvestZone.Roadside, 16.5f, -50.5f),
 
             // homestead: farmhouse, barn (hayloft side and the corner behind the gate), workshop, hen yard, garden, orchard
-            C("MedicalBox", HarvestZone.Homestead, -46.9f, -38f), C("Suitcase", HarvestZone.Homestead, -45.5f, -44f), C("SupplyCrate", HarvestZone.Homestead, -31.4f, -24.2f),
+            C("MedicalBox", HarvestZone.Homestead, -46.1f, -38f), C("Suitcase", HarvestZone.Homestead, -45.5f, -44f), C("SupplyCrate", HarvestZone.Homestead, -31.4f, -24.2f),
             C("Toolbox", HarvestZone.Homestead, -41.7f, -26.4f), C("AmmoCan", HarvestZone.Homestead, -31.2f, -30.4f), C("Toolbox", HarvestZone.Homestead, -20.2f, -44f),
             C("SupplyCrate", HarvestZone.Homestead, -22.2f, -38f), C("Footlocker", HarvestZone.Homestead, -65.2f, -30.6f), C("Footlocker", HarvestZone.Homestead, -58.6f, -51.6f),
             C("Suitcase", HarvestZone.Homestead, -76.5f, -49.5f), C("DuffelBag", HarvestZone.Homestead, -59.5f, -20.5f),
@@ -404,9 +421,9 @@ namespace Dustline.Raid
             C("Footlocker", HarvestZone.GoldenSea, 19.4f, 0f), C("DuffelBag", HarvestZone.GoldenSea, -10.4f, -16.6f), C("MedicalBox", HarvestZone.GoldenSea, 17.6f, 27.8f),
             C("AmmoCan", HarvestZone.GoldenSea, 28.8f, 24.5f),
 
-            // the pivot field: at the pump in the middle, in two wheel tracks, at the pump house and the wreck in the corners
-            C("MedicalBox", HarvestZone.PivotField, 43.6f, -44f), C("Toolbox", HarvestZone.PivotField, 48.4f, -48.2f), C("DuffelBag", HarvestZone.PivotField, 58.3f, -45.6f),
-            C("SupplyCrate", HarvestZone.PivotField, 33.8f, -46.6f), C("SupplyCrate", HarvestZone.PivotField, 68.2f, -66.2f), C("Suitcase", HarvestZone.PivotField, 68.6f, -24.6f),
+            // the pivot field: at the pump in the middle, beside the inner wheel track (the arm rolls over what lies in it), at the pump house and the wreck in the corners
+            C("MedicalBox", HarvestZone.PivotField, 43.6f, -44f), C("Toolbox", HarvestZone.PivotField, 48.4f, -48.2f), C("DuffelBag", HarvestZone.PivotField, 60.2f, -45.6f),
+            C("SupplyCrate", HarvestZone.PivotField, 31.8f, -46.6f), C("SupplyCrate", HarvestZone.PivotField, 68.2f, -66.2f), C("Suitcase", HarvestZone.PivotField, 68.6f, -24.6f),
             C("ScrapPile", HarvestZone.PivotField, 23.5f, -66.5f),
 
             // the fair: the best at the far end of the tent, a little something under the edge of the carousel
@@ -426,7 +443,7 @@ namespace Dustline.Raid
             C("Suitcase", HarvestZone.Airstrip, -78.4f, 53.4f), C("AmmoCan", HarvestZone.Airstrip, -45.4f, 78f),
 
             // the Cathedral: the offerings before the idol, the sacks in the west aisle, the yard and the train
-            C("WeaponCase", HarvestZone.Cathedral, 14.4f, 57f, 270f), C("SupplyCrate", HarvestZone.Cathedral, 14.4f, 60.6f, 270f), C("MedicalBox", HarvestZone.Cathedral, -2.2f, 53.8f),
+            C("WeaponCase", HarvestZone.Cathedral, 14.4f, 57.7f, 270f), C("SupplyCrate", HarvestZone.Cathedral, 14.4f, 60.2f, 270f), C("MedicalBox", HarvestZone.Cathedral, -2.2f, 53.8f),
             C("SupplyCrate", HarvestZone.Cathedral, -3.2f, 62.8f), C("DuffelBag", HarvestZone.Cathedral, -1.8f, 57.2f), C("Toolbox", HarvestZone.Cathedral, -13.4f, 38.4f),
             C("AmmoCan", HarvestZone.Cathedral, 20.8f, 45f), C("SupplyCrate", HarvestZone.Cathedral, -9.5f, 74.4f), C("DuffelBag", HarvestZone.Cathedral, 11f, 74.5f),
             C("Footlocker", HarvestZone.Cathedral, 29.6f, 62.2f), C("Suitcase", HarvestZone.Cathedral, -27.6f, 62f),
@@ -497,11 +514,11 @@ namespace Dustline.Raid
 
             // 14 the airstrip: a plane with room for one more
             P("CropDuster", -57f, 65f, 270f), P("Windsock", -65f, 57f), P("FuelTank", -50.6f, 70.2f, 90f), P("Barrels_Group", -53.6f, 57.6f, 90f), P("Couch_Outdoor", -45.2f, 49f, 90f), P("Fence_Wood", -57.4f, 56.4f, 0f),
-            P("Workbench", -39.4f, 70f, 180f), P("Crates_Stack", -38f, 60.3f, 0f),
+            P("Workbench", -39f, 70f, 180f), P("Crates_Stack", -38f, 60.9f, 0f),
 
             // 15 the Cathedral: pews before the idol, the conveyor over the west yard, grain wagons on the spur
-            P("Scarecrow_C", 15.8f, 58.2f, 270f), P("Bench", 12.2f, 55.6f, 90f), P("Bench", 12.2f, 60.8f, 90f), P("Bench", 10.4f, 55.6f, 90f), P("Bench", 10.4f, 60.8f, 90f),
-            P("Lantern_Post", 16f, 56.6f, 270f), P("Lantern_Post", 16f, 59.8f, 270f), P("Haystack", 0.4f, 52.4f, 0f), P("Crates_Stack", 0.4f, 63.4f, 180f), P("Barrels_Group", -0.4f, 58.4f, 0f),
+            P("Scarecrow_C", 15.8f, 58.2f, 270f), P("Bench", 10.2f, 55.6f, 90f), P("Bench", 10.2f, 60.8f, 90f), P("Bench", 8.6f, 55.6f, 90f), P("Bench", 8.6f, 60.8f, 90f),
+            P("Lantern_Post", 16f, 56.6f, 270f), P("Lantern_Post", 16f, 59.8f, 270f), P("Haystack", 8.6f, 52.6f, 0f), P("Crates_Stack", 1.3f, 63.4f, 180f), P("Barrels_Group", -0.4f, 58.4f, 0f),
             P("ConveyorBridge", -12f, 58f, 180f), P("GrainWagon", -15f, 78f, 90f), P("GrainWagon", -5.4f, 78f, 90f), P("GrainWagon", 4.2f, 78f, 90f), P("GrainWagon", 21.6f, 78f, 90f),
             P("Combine", -10.4f, 48.8f, 100f), P("Tractor", 16.8f, 47.8f, 250f), P("Sandbags", 2.4f, 43.4f, 0f), P("Sandbags", 9.6f, 43.4f, 0f), P("Sandbags", 17.6f, 40.2f, 90f), P("Wreck_Van", -2f, 40f, 70f),
             P("Crates_Stack", -13.6f, 70f, 90f), P("Sandbags", 20f, 73.6f, 90f), P("FireBarrel", 8.6f, 70.4f), P("Haystack", 2f, 70f, 0f), P("Cart_Overturned", -18f, 73.4f, 30f),
@@ -560,6 +577,15 @@ namespace Dustline.Raid
         public static readonly float[] PivotTracks = { 12f, 22f };
         public const float PivotTrackWidth = 1.2f;
 
+        public static bool OnPivotTrack(Vector2 p)
+        {
+            float turn = (p - new Vector2(PivotCenter.x, PivotCenter.z)).magnitude;
+            foreach (float track in PivotTracks)
+                if (Mathf.Abs(turn - track) < PivotTrackWidth * 0.5f)
+                    return true;
+            return false;
+        }
+
         // Hidden nests and room around what stands in the fields: x, z, radius.
         public static readonly Vector3[] Nests =
         {
@@ -598,10 +624,8 @@ namespace Dustline.Raid
             foreach (Lane lane in Lanes)
                 if (lane.Contains(p))
                     return true;
-            float turn = (p - new Vector2(PivotCenter.x, PivotCenter.z)).magnitude;
-            foreach (float track in PivotTracks)
-                if (Mathf.Abs(turn - track) < PivotTrackWidth * 0.5f)
-                    return true;
+            if (OnPivotTrack(p))
+                return true;
             foreach (Vector3 nest in Nests)
                 if ((new Vector2(nest.x, nest.y) - p).sqrMagnitude < nest.z * nest.z)
                     return true;
@@ -716,10 +740,8 @@ namespace Dustline.Raid
         // True inside a pond or a building nobody can enter.
         public static bool IsSolid(Vector3 p)
         {
-            var flat = new Vector2(p.x, p.z);
-            foreach (SuburbsLayout.Blocker b in Blockers)
-                if (b.Area.Contains(flat))
-                    return true;
+            if (InPond(new Vector2(p.x, p.z)))
+                return true;
             foreach (Structure s in Structures)
                 if (!s.Enterable && s.Inside(p, 0f))
                     return true;
@@ -795,6 +817,31 @@ namespace Dustline.Raid
                 case "FairGate": return new[] { Post(-3.25f, 1.5f), Post(3.25f, 1.5f) };
                 case "LightChain": return new[] { Post(-2.9f, 0.2f), Post(2.9f, 0.2f) };
                 default: return new[] { new Rect(-size.x * 0.5f, -size.z * 0.5f, size.x, size.z) };
+            }
+        }
+
+        // What the halls bring along (local x, z, before the turn of the building): machines, pillars and heaps, the outer
+        // walls as deep as they reach in. Props and containers stand beside it, not in it.
+        public static Rect[] Fittings(string model)
+        {
+            Rect At(float x, float z, float width, float depth) => new Rect(x - width * 0.5f, z - depth * 0.5f, width, depth);
+            switch (model)
+            {
+                case "Cathedral":
+                    return new[]
+                    {
+                        // two walls, four pillars, the stairs, the lift, sacks twice, the big heap in two parts and the small one
+                        At(-10.5f, 0f, 0.6f, 13.2f), At(10.5f, 0f, 0.6f, 13.2f), At(-5f, -3.3f, 0.7f, 0.7f), At(-5f, 3.3f, 0.7f, 0.7f), At(5f, -3.3f, 0.7f, 0.7f), At(5f, 3.3f, 0.7f, 0.7f),
+                        At(-9.6f, -2.4f, 1.4f, 3.1f), At(-8.4f, -5.4f, 2.4f, 1.4f), At(-3.9f, -5.5f, 1.5f, 0.8f), At(-7f, 5.5f, 1.4f, 1.2f),
+                        At(7.6f, -3.1f, 5f, 3.6f), At(8f, -5.2f, 3.6f, 1.4f), At(8.5f, 4.5f, 2.9f, 2.9f),
+                    };
+                case "Hangar":
+                    return new[]
+                    {
+                        At(-5.7f, 0f, 0.8f, 11.6f), At(5.7f, 0f, 0.8f, 11.6f), At(0f, -5.5f, 11.4f, 0.4f),
+                        At(-3.4f, -4.85f, 2.7f, 0.9f), At(-0.9f, -5f, 1f, 0.6f), At(3.55f, -4.5f, 1.4f, 1.5f), At(4.55f, 1.6f, 0.9f, 0.9f),
+                    };
+                default: return new Rect[0];
             }
         }
 

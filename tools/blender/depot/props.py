@@ -395,17 +395,18 @@ def gantry(r):
         s(r, (-7.4, y, z), (7.4, y, z), .05, "brass_d")
     for i, x in ((0, 3.5), (1, -3.5)):
         head(r, x, 6.17, i, 1.25)
-        for k in (-1, 1):   # track number below
-            s(r, (x, y0, k * z), (x, y0 - .24, k * z), .035, "soot")
-            bx(r, (.72, .72, .06), (x, y0 - .5, k * z), "cream")
-            art(r, (x, y0 - .5, k * (z + .03)), (0, 0, k), [bar(-.3, -.3, .3, -.3, .05, .025), bar(-.3, .3, .3, .3, .05, .025), bar(-.3, -.3, -.3, .3, .05), bar(.3, -.3, .3, .3, .05)], "burg")
-            text(r, "12"[i], (x, y0 - .5, k * (z + .03)), (0, 0, k), .22, "soot_d", .24)
+        for k in (-1, 1):   # track number in front of the beam: a train is 4.13 m high on its rails
+            y, w = y0 - .1, k * .47
+            bx(r, (.2, .1, .08), (x, y0, w - k * .05), "soot")
+            bx(r, (.72, .72, .05), (x, y, w), "cream")
+            art(r, (x, y, w + k * .025), (0, 0, k), [bar(-.3, -.3, .3, -.3, .05, .025), bar(-.3, .3, .3, .3, .05, .025), bar(-.3, -.3, -.3, .3, .05), bar(.3, -.3, .3, .3, .05)], "burg")
+            text(r, "12"[i], (x, y, w + k * .025), (0, 0, k), .22, "soot_d", .24)
     ladder(r, 7.22, 0, .3, y1, "rust", "z", .42, .5)
     streak(r, (7.6, 1.2, .37), .2, .4, "rust_d")
     for q in (-1, 1):
         col(r, "Leg", (.8, 6, 1), (q * X, 3, 0))
     NOTES["Depot_Gantry"] = ("Tracks at local x +3.5 (lamps _0) and -3.5 (lamps _1). Turned by 90 degrees around y, _0 hangs over the main track. "
-                             "Free height below the plates 3.9 m, below the beam 4.7 m.")
+                             "Free height below the plates 4.29 m, below the beam 4.7 m.")
 
 
 @prop("Depot_Signal", (2.0, 5.2, .8), 700, own_check=swing("Anim_Arm", "z", 0, 60))
@@ -1523,6 +1524,7 @@ def mannequin(r):
     s(r, (-.35, .73, .0), (-.35, .73, .2), .04, "soot")
     for z in (.015, .185):
         s(r, (-.35, .67, z), (-.35, .722, z), .055, "soot")
+    col(r, "Body", (.5, 1.8, .45), (0, .9, 0))
     recentre(r)
 
 

@@ -266,7 +266,7 @@ namespace Dustline.Tests
         public void HarvestFields_FillsTheGapBeforeTheIndustrialZone()
         {
             List<QuestDef> fields = pack.quests.Where(q => q.maps.Contains("fields")).ToList();
-            Assert.AreEqual(20, fields.Count);
+            Assert.AreEqual(20 + 5, fields.Count);
             foreach (string giver in QuestKinds.Givers)
                 Assert.IsTrue(fields.Exists(q => q.giver == giver && OfferedAt(q) < 10), $"{giver} has nothing there before level 10");
             foreach (QuestDef q in fields)
@@ -288,7 +288,7 @@ namespace Dustline.Tests
         public void Depot_GivesEveryTraderWork_AndUsesItsTrains()
         {
             List<QuestDef> depot = pack.quests.Where(q => q.maps.Contains("depot")).ToList();
-            Assert.AreEqual(20, depot.Count);
+            Assert.AreEqual(20 + 5, depot.Count);
             foreach (string giver in QuestKinds.Givers)
                 Assert.IsTrue(depot.Exists(q => q.giver == giver && OfferedAt(q) < 14), $"{giver} has nothing there before level 14");
             foreach (QuestDef q in depot)
@@ -314,7 +314,7 @@ namespace Dustline.Tests
         public void Forest_GivesEveryTraderWork_AndUsesItsWaysToTravel()
         {
             List<QuestDef> forest = pack.quests.Where(q => q.maps.Contains("forest")).ToList();
-            Assert.AreEqual(20, forest.Count);
+            Assert.AreEqual(20 + 5, forest.Count);
             foreach (string giver in QuestKinds.Givers)
                 Assert.IsTrue(forest.Exists(q => q.giver == giver && OfferedAt(q) == 18), $"{giver} has nothing there when the map opens");
             foreach (QuestDef q in forest)
@@ -334,6 +334,24 @@ namespace Dustline.Tests
             foreach (QuestDef q in pack.quests)
                 foreach (QuestObjective o in All(q).Where(o => o.cond.Contains(QuestKinds.OnSled) || o.cond.Contains(QuestKinds.LastGondola)))
                     Assert.Contains("forest", q.maps, q.id);
+        }
+
+        // Orhan's wish: on every map a few quests that are worth it for the reward alone.
+        [Test]
+        public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest")] string map)
+        {
+            int Prize(QuestDef q) => q.reward.items.Select(i => items.TryGet(i.item, out ItemDefinition item) ? item.SellValue : 0).DefaultIfEmpty(0).Max();
+            List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= 600).Select(q => q.id).ToList();
+            Assert.GreaterOrEqual(prizes.Count, map == "valeria" || map == "suburbs" ? 1 : 2, string.Join(", ", prizes));
+        }
+
+        [Test]
+        public void TheLastRound_BringsALetterToEveryMap()
+        {
+            List<QuestDef> round = pack.quests.Where(q => q.issue.Exists(i => i.item == "q_letter")).ToList();
+            CollectionAssert.AreEquivalent(new[] { "valeria", "suburbs", "fields", "industrial", "depot", "forest" }, round.SelectMany(q => q.maps));
+            foreach (QuestDef q in round)
+                Assert.IsTrue(q.objectives.Exists(o => o.kind == QuestKinds.Place && o.item == "q_letter"), q.id);
         }
 
         [Test]

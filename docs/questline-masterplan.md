@@ -139,7 +139,7 @@ Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsich
 | --- | --- | --- | --- | --- |
 | **Scrap Warlord** (ca. 520 LP, Salven, Granaten) | Valeria | 2 Raider | Warlord's Crown (erster Sieg sicher, danach 25 %), Warlord's Scattergun und Moonshine (5 %) | Akt II, Scrap Dealer, Armor Dealer |
 | **Block Captain** (ca. 650 LP, Sturmgewehr in 3er-Salven, Granaten) | Suburbs, Sunset Heights | 2 Raider | Captain's Signet, Captain's Burst Rifle (5 %) | Akt III, Gegenspieler von Weapon Dealer, Quartermaster und Armor Dealer |
-| **The Reaper** (Sense, Sichel, taucht im Weizen unter, zündet am Ende seinen Weizenring an) | Harvest Fields, Dreschplatz | keins | Reaper's Sickle | Akt VII, Weapon Dealer Kapitel 8; war der Erntemeister Lindner (10.8) |
+| **The Reaper** (Sense in Schlagfolgen, Sicheln, Erdreihen, taucht im Weizen unter, ruft seine Erntehelfer als Vogelscheuchen, zündet am Ende seinen Weizenring an) | Harvest Fields, Dreschplatz | keins | Reaper's Sickle | Akt VII, Weapon Dealer Kapitel 8; war der Erntemeister Lindner (10.8) |
 | **The Switchman** (Weichenhebel, Signallaterne, dreht die Drehscheibe, lässt Wagen aus den Toren rollen) | Depot, Lokschuppen | keins | Switchman's Lantern | Akt VIII, Weapon Dealer Kapitel 9; war der Stellwerksmeister Konrad Ahlers (10.9) |
 | **The Poacher** (lange Büchse, wirft Bäreneisen, pfeift zwei Hunde heran, löscht am Ende die Lampen: dann sieht man nur noch seine Spuren) | Blackpine Forest, Jagdhütte | zwei Hunde | Poacher's Whistle | Akt IX, Weapon Dealer Kapitel 10; war der Förster Elias Kray (10.10) |
 | **The Foreman** (Phasen, ruft Verstärkung, Ofen als Gefahrenzone) | Industrial, Schmelze | Elite-Raider | Foreman's Master Key, Rivet Cannon und Welding Mask (5 %) | Akt IV, Weapon Dealer Kapitel 5 |
@@ -1135,6 +1135,56 @@ Die Quests geben die Teile einzeln heraus: der Baum, an dem alles endet (9-01), 
 | `f_sawmill_yard` | Hof des Sägewerks | (54, -54) 44 x 36 | `Q-AD-10-03` |
 | `f_exit_flare` | Ausgang Ranger Flare | (-80, 80) r 8 | `Q-QM-09-03` |
 
+### 10.11 Runden: Quests quer über alle Karten (31 Quests)
+
+Daten: `Resources/Quests/quests.rounds.json`. Jede Karte hat normale Aufträge, ein paar ausgefallene und mindestens einen mit einem richtig großen Preis (Test `EveryMap_HasQuestsWithAPrize`).
+
+**„Die letzte Runde“ (Scrap Dealer).** Emmerich war der Postbote, gelbes Fahrrad, furchtbarer Sänger. Am Tag der Räumung ließ er seine Tasche da: „Back on Monday.“ Sechs Briefe stecken noch darin (`q_letter`), einer für jede Karte. Der letzte führt hinauf nach Blackpine.
+
+| ID | Name | Karte | Level | Belohnung | Voraussetzung |
+| --- | --- | --- | --- | --- | --- |
+| `Q-SD-11-01` | Back on Monday | `valeria` | 3 | 140 Coins, XP M, 3x `bandage` | – |
+| `Q-SD-11-02` | To the Top Floor | `suburbs` | 6 | 420 Coins, XP L, `scav_stim` | – |
+| `Q-SD-11-03` | To the Gentleman in the Wheat | `fields` | 9 | 420 Coins, XP L, `focus_stim` | – |
+| `Q-SD-11-04` | Locker Seventeen | `industrial` | 13 | 1100 Coins, XP XL, `gold_bar` | – |
+| `Q-SD-11-05` | Carriage Three, Seat Forty | `depot` | 16 | 600 Coins, XP XL, `silver_coins` | – |
+| `Q-SD-11-06` | The Last Letter | `forest` | 26 | 3000 Coins, XP Boss, `mule_frame`, `gold_bar`, Titel „Last Postman“ | – |
+
+**Die großen Preise.** Schwer, mit Titel und einem Stück, das man sonst kaum bekommt.
+
+| ID | Name | Karte | Level | Belohnung | Voraussetzung |
+| --- | --- | --- | --- | --- | --- |
+| `Q-WD-11-03` | Three Men, One Shift | `industrial` | 24 | 1000 Coins, XP Boss, `rivet_cannon`, Titel „Shift Killer“ | – |
+| `Q-SD-07-05` | First Prize | `fields` | 23 | 1600 Coins, XP Boss, `exo_greaves`, Titel „First Prize“ | – |
+| `Q-AD-09-05` | The Whole Timetable | `depot` | 23 | 550 Coins, XP Boss, `juggernaut_boots`, Titel „Right on Time“ | – |
+| `Q-AD-10-06` | The Coldest Night | `forest` | 28 | 2200 Coins, XP Boss, `juggernaut_helm`, Titel „Winterproof“ | – |
+
+**Aufträge zwischendurch.**
+
+| ID | Name | Karte | Level | Belohnung | Voraussetzung |
+| --- | --- | --- | --- | --- | --- |
+| `Q-QM-10-01` | Metal Fever | `industrial` | 11 | 700 Coins, XP XL, 2x `trauma_kit` | – |
+| `Q-QM-10-02` | Night Air | `industrial` | 16 | 900 Coins, XP XL, `iron_stim` | – |
+| `Q-WD-11-01` | After-Work Beer | `industrial` | 11 | 1200 Coins, XP XL, 60x `ammo_pistol_hp` | – |
+| `Q-WD-11-02` | Hot Metal | `industrial` | 18 | 1000 Coins, XP XL, `plasma_rifle` | – |
+| `Q-AD-11-01` | Hard Hat Area | `industrial` | 11 | 1400 Coins, XP XL, `composite_plate` | – |
+| `Q-AD-11-02` | Clock In, Clock Out | `industrial` | 17 | 1500 Coins, XP XL, `assault_rig` | – |
+| `Q-SD-10-01` | Pay Day Never Came | `industrial` | 12 | 700 Coins, XP XL, `gold_bar` | – |
+| `Q-SD-10-02` | The Boss's Chair | `industrial` | 19 | 700 Coins, XP XL, `jeweled_egg` | – |
+| `Q-AD-08-05` | Weeding | `fields` | 11 | 1100 Coins, XP XL, 60x `ammo_rifle_ap` | – |
+| `Q-QM-07-04` | Doctor's Orders: Nothing | `fields` | 13 | 450 Coins, XP XL, 2x `focus_stim` | – |
+| `Q-WD-08-04` | High Noon at the Windmill | `fields` | 18 | 600 Coins, XP XL, `battle_rifle` | – |
+| `Q-WD-09-04` | Closing the Buffet | `depot` | 13 | 900 Coins, XP XL, 120x `ammo_rifle` | – |
+| `Q-QM-08-05` | Do Not Lean Out | `depot` | 16 | 500 Coins, XP XL, `shadow_stim` | – |
+| `Q-SD-08-05` | A Table for One | `depot` | 18 | 300 Coins, XP XL, `gold_bar` | – |
+| `Q-AD-10-05` | Shovel Duty | `forest` | 19 | 1800 Coins, XP XL, `night_ops_helmet` | – |
+| `Q-WD-10-04` | Shaken, Not Spilled | `forest` | 22 | 700 Coins, XP XL, 4x `shock_grenade` | – |
+| `Q-SD-09-05` | Silent Night | `forest` | 24 | 900 Coins, XP XL, `cut_diamond` | – |
+| `Q-AD-12-01` | Hide and Seek | `valeria` | 7 | 180 Coins, XP L, `scav_stim` | – |
+| `Q-WD-12-01` | The King Is Dead, Again | `valeria` | 8 | 500 Coins, XP Boss, `hunting_rifle` | – |
+| `Q-QM-11-01` | House Calls | `suburbs` | 6 | 600 Coins, XP L, 3x `healing_salve` | – |
+| `Q-WD-12-02` | Noise Complaint | `suburbs` | 14 | 1300 Coins, XP Boss, `breacher` | – |
+
 ## 11. Wiederholbare Quests und Events
 
 Wiederholbare Aufträge halten das Spiel nach den Questlines am Laufen. Sie sind kein Ersatz für das Tagesgesuch der Händler (Spec 8.3): Das Tagesgesuch ist ein besserer Preis, die Aufträge hier sind Aufgaben. Alles wird offline mit dem Datum als Seed gewürfelt.
@@ -1311,14 +1361,14 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 
 | Bereich | Quests |
 | --- | --- |
-| Quartermaster | 38 (18 + 10 + 3 + 4 + 3) |
-| Weapon Dealer | 41 (20 + 12 + 3 + 3 + 3) |
-| Armor Dealer | 42 (17 + 13 + 4 + 4 + 4) |
-| Scrap Dealer | 41 (18 + 11 + 4 + 4 + 4) |
+| Quartermaster | 43 (18 + 10 + 3 + 4 + 3 + 5 Runden) |
+| Weapon Dealer | 49 (20 + 12 + 3 + 3 + 3 + 8 Runden) |
+| Armor Dealer | 49 (17 + 13 + 4 + 4 + 4 + 7 Runden) |
+| Scrap Dealer | 52 (18 + 11 + 4 + 4 + 4 + 11 Runden) |
 | Hauptstory | 37 (14 + 6 + 6 + 5 + 6) |
 | Boss-Aufträge `Q-IND` | 3 |
 | Geheimquests | 3 |
-| **Summe fest** | **205** |
+| **Summe fest** | **236** |
 | Tägliche Aufträge (Pool) | 9 |
 | Wöchentliche Aufträge (Pool) | 5 |
 | Events (Vorlagen) | 3 |
