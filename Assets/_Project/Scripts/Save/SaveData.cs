@@ -110,6 +110,9 @@ namespace Dustline.Save
         // Bought storage cases with their content (GameState.Cases). Older files lack them: no case bought yet.
         public List<SavedCase> cases = new List<SavedCase>();
 
+        // The collection book (Dustline.Codex). Older files lack it: empty, owned things are entered on first use.
+        public Codex.SavedCodex codex = new Codex.SavedCodex();
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

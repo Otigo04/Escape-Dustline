@@ -1,0 +1,28 @@
+/* Collection book (CodexView.cs), a page of the Character screen. Loaded by the view itself after HubScreen.uss. */
+
+.codex { flex-direction: column; }
+
+.codex-tabs { flex-direction: row; flex-shrink: 0; margin-bottom: 8px; }
+.tab.codex-tab { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 76px; margin: 0 4px; padding: 4px 6px 10px 6px; align-items: center; justify-content: center; }
+.codex-tab-name { font-size: 28px; margin: 0; padding: 0; white-space: nowrap; }
+.codex-tab-count { font-size: 24px; margin: 0; padding: 0; color: rgb(255, 228, 170); }
+.codex-dot { position: absolute; right: -4px; top: -6px; }
+
+.codex-head { flex-direction: row; align-items: center; flex-shrink: 0; height: 96px; margin-bottom: 8px; }
+.codex-progress { flex-grow: 1; flex-shrink: 1; margin-right: 18px; }
+.codex-track { margin-bottom: 6px; }
+.codex-marks { flex-direction: row; }
+.codex-mark { flex-grow: 1; flex-basis: 0; font-size: 22px; margin: 0; padding: 0; -unity-text-align: middle-right; color: rgb(150, 156, 172); }
+.codex-mark.reached { color: rgb(255, 214, 120); }
+.codex-mark.claimed { color: rgb(120, 230, 150); }
+.btn.codex-claim { width: 220px; height: 76px; flex-shrink: 0; }
+
+.codex-scroll { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.codex-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; flex-shrink: 0; padding-bottom: 12px; }
+
+.codex-tile { width: 178px; height: 196px; margin: 5px; padding: 12px 8px; flex-shrink: 0; align-items: center; justify-content: space-between; }
+.codex-tile.frame { -unity-slice-scale: 0.4px; }
+.codex-tile.missing { border-radius: 18px; background-color: rgba(255, 255, 255, 0.07); border-width: 3px; border-color: rgba(255, 255, 255, 0.1); }
+.codex-icon { width: 112px; height: 112px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.codex-name { font-size: 22px; margin: 0; padding: 0; height: 56px; overflow: hidden; white-space: normal; -unity-text-align: middle-center; }
+.codex-tile.missing .codex-name { color: rgb(130, 136, 152); }

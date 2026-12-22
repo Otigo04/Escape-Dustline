@@ -299,7 +299,7 @@ namespace Dustline.UI
             info.Add(playerName);
             // name and level only, as in Clash of Clans: the experience bar is on the Character screen
             profile.Add(info);
-            profile.RegisterCallback<ClickEvent>(e => OpenWindow(ProfileWindow.JournalWaiting() ? ProfileWindow.Journal() : new ProfileWindow()));
+            profile.RegisterCallback<ClickEvent>(e => OpenWindow(ProfileWindow.Open(ctx.State)));
             profileDot = UiKit.Div("dot-badge", "profile-dot");
             profileDot.pickingMode = PickingMode.Ignore;
             profile.Add(profileDot);
@@ -390,7 +390,7 @@ namespace Dustline.UI
             bar.Add(MenuButton("ui_storage", "Inventory", () => OpenWindow(new StorageWindow(ctx))));
             bar.Add(MenuButton("ui_gear", "Gear", () => OpenWindow(new EquipmentWindow())));
             bar.Add(MenuButton("ui_look", "Look", () => OpenWindow(new CharacterWindow())));
-            var character = MenuButton("raid_kills", "Character", () => OpenWindow(ProfileWindow.JournalWaiting() ? ProfileWindow.Journal() : new ProfileWindow()));
+            var character = MenuButton("raid_kills", "Character", () => OpenWindow(ProfileWindow.Open(ctx.State)));
             characterDot = UiKit.Div("dot-badge");
             characterDot.pickingMode = PickingMode.Ignore;
             character.Add(characterDot);
@@ -844,9 +844,10 @@ namespace Dustline.UI
 
             RefreshCarried();
             campDot.style.display = CampWindow.AnyUpgradeReady(state) ? DisplayStyle.Flex : DisplayStyle.None;
-            bool journal = state.TutorialDone && state.CampStep >= (int)CampStep.Done && ProfileWindow.JournalWaiting();
-            profileDot.style.display = journal ? DisplayStyle.Flex : DisplayStyle.None;
-            characterDot.style.display = journal ? DisplayStyle.Flex : DisplayStyle.None;
+            bool waiting = state.TutorialDone && state.CampStep >= (int)CampStep.Done &&
+                (ProfileWindow.JournalWaiting() || ProfileWindow.CodexWaiting(state));
+            profileDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
+            characterDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
             foreach (string frame in new[] { "renown-none", "renown-rope", "renown-bronze", "renown-silver", "renown-gold", "renown-legend" })
                 profileCard.RemoveFromClassList(frame);
             profileCard.AddToClassList(CampWindow.FrameClass(state.Renown.Level));
