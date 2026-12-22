@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Dustline.Raid;
 using UnityEditor;
 using UnityEngine;
@@ -14,7 +15,8 @@ namespace Dustline.EditorTools
     {
         const string Target = "Assets/_Project/Resources/" + ForestContent.ResourcePath + ".asset";
         const string PrefabFolder = "Assets/_Project/Prefabs/Forest";
-        const string Meshes = ForestKit.Folder + "/Generated/ForestPieces.asset";
+        // not the file of ForestBuilder: every build of the map deletes that one first
+        const string Meshes = ForestKit.Folder + "/Generated/ForestMovers.asset";
         const string Palette = "Assets/_Project/Art/Materials/Forest/ForestPieces";
 
         [MenuItem("Dustline/Build Forest Content")]
@@ -67,9 +69,33 @@ namespace Dustline.EditorTools
             return DepotFold.Under(part, piece, DepotFold.Roof) ? DepotFold.Roof : "Body";
         }
 
+        // The root of an imported model is turned (the axes of Blender), and so are the axes of its moving parts. The game gives
+        // both a rotation of its own and would lose that turn: the prefab gets a root and moving parts that are not turned.
+        static GameObject Upright(GameObject model)
+        {
+            DepotFold.Unpack(model);
+            var root = new GameObject(model.name);
+            foreach (Transform child in model.transform.Cast<Transform>().ToArray())
+                child.SetParent(root.transform, true);
+            // a model of a single mesh carries it on its root
+            if (model.GetComponent<MeshFilter>() != null)
+                model.transform.SetParent(root.transform, true);
+            else
+                Object.DestroyImmediate(model);
+            foreach (Transform part in root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Anim_")).ToArray())
+            {
+                var straight = new GameObject(part.name).transform;
+                straight.SetParent(part.parent, false);
+                straight.position = part.position;
+                part.name = "Turned";
+                part.SetParent(straight, true);
+            }
+            return root;
+        }
+
         static GameObject Fold(GameObject source, string model, SuburbsMeshStore store)
         {
-            var piece = (GameObject)PrefabUtility.InstantiatePrefab(source);
+            GameObject piece = Upright((GameObject)PrefabUtility.InstantiatePrefab(source));
             try
             {
                 piece.name = model;

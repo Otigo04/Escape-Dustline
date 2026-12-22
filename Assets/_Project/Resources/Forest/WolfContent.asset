@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d42dad8f08696f04a8a8084fac342b9e, type: 3}
+  m_Name: WolfContent
+  m_EditorClassIdentifier: Dustline::Dustline.Raid.WolfContent
+  wolf: {fileID: 5601968181487093797, guid: a989020e1bd81b349a8e33d4f1363b98, type: 3}
+  alpha: {fileID: 5720108945253714849, guid: a1945ae50f300934a9f942b590f7c4d1, type: 3}
+  hound: {fileID: 4450627717401586939, guid: 4ea74f131f239554b822f66ed16fce80, type: 3}
+  corpse: {fileID: 11400000, guid: 9780d17d3cf76524aabadf629f9b8f41, type: 2}
+  alphaCorpse: {fileID: 11400000, guid: 58c8e3ada15dfe24b905661d6e6ca543, type: 2}
+  moonLoot: {fileID: 11400000, guid: 1679b3d2c4dc54a5eb753cc4cd353ab3, type: 2}

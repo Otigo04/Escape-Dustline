@@ -15,7 +15,19 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
-## PAUSE 22.12., Mac: Depot fertig, Blackpine Forest vor dem ersten Bau in Unity (hier weitermachen)
+## 22.12. abends, PC: Blackpine Forest steht in Unity und ist im Raid geprüft (hier weitermachen)
+
+**Stand:** Map `forest` ist gebaut (`Raid_Forest`), Branch `blackpine` (enthält auch das Depot), noch nicht nach `layout-verdichten` gemergt. 1627 EditMode-Tests grün, NavMesh „everything reachable“. Kartenbild `Resources/UI/map_forest.png` ist da. Bilder aus dem Spiel: `docs/devlog/forest/ingame/`.
+
+**Im Play Mode per Skript geprüft:** Eis (alle Stufen, Einbruch), Schlitten (Fahrt bis zum Markt, Absprung mit der Rolle an einer Stelle), alle drei Fallen, Gondel (180 bis 220 s, wieder ab 360 s), alle fünf Ereignisse, Fußspuren, Wölfe gegen Raider, The Poacher in allen Phasen (Hüttenlampen gehen aus, Kamin bleibt an, Treffer im Dunkeln öffnet ihn), Raid-Ende im Wasser und auf dem Schlitten. Draw Calls ohne Gegner an 121 Punkten: höchstens 96, im Mittel 64.
+
+**Dabei behoben:** Laufzeitmodelle lagen auf der Seite (`ForestContentBuilder.Upright`: Wurzel und `Anim_*` ohne Drehung); das Eis war unsichtbar, weil `CombineMeshes` keine gepackten Normalen nimmt (`LakeIce.Unpacked`); Karussell und Gondelrad drehten um die falsche Achse; die HUD-Zeile zeigte „GONDOLA LEAVES“, obwohl der Ausgang nach einem nahen Start noch zurückgehalten war; `ForestContentBuilder` speicherte in dieselbe Datei, die der Map-Bau löscht (jetzt `ForestMovers.asset`); drei Stellen im Layout; `compile-check.sh` läuft jetzt auch am PC.
+
+**Offen:** Spielgefühl von Hand (Orhan), Messung am Handy, Merge von `rail-depot` und `blackpine` nach `layout-verdichten`. Nicht geprüft: Low-Stufe, Draw Calls mit vielen Gegnern (Stichproben 71 bis 108).
+
+**Stolperfallen:** „Build Wolves“ markiert die offene Szene als geändert, ohne etwas zu ändern. Der Start des Play Mode wertet einen nicht beendeten Raid im echten Spielstand als Tod: vor jedem Testskript Spielstand sichern und danach vergleichen.
+
+## PAUSE 22.12., Mac: Depot fertig, Blackpine Forest vor dem ersten Bau in Unity (erledigt, siehe oben)
 
 **Ordner:** Alles liegt in `~/Dustline` (nicht mehr in der iCloud). Hauptordner `Escape_Dustline` steht zum Testen losgelöst auf dem Stand von `rail-depot` (`8f25d692`), dort liegt Unity. `Escape_Dustline-depot` = Branch `rail-depot`, `Escape_Dustline-forest` = Branch `blackpine` (enthält das Depot), `Escape_Dustline-base` = `camp-quarters`.
 

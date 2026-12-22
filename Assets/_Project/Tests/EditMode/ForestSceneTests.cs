@@ -166,7 +166,21 @@ namespace Dustline.Tests
             // LakeIce joins the states while the game runs
             foreach (string floe in new[] { ForestContent.IceFloeA, ForestContent.IceFloeB, ForestContent.IceFloeC, ForestContent.IceFloeSafe })
                 foreach (MeshFilter filter in content.Get(floe).GetComponentsInChildren<MeshFilter>(true))
+                {
                     Assert.IsTrue(filter.sharedMesh.isReadable, floe + " " + filter.name);
+                    // packed normals cannot be combined, the lake would stay empty
+                    Mesh one = LakeIce.Unpacked(filter.sharedMesh), all = new Mesh();
+                    all.CombineMeshes(new[] { new CombineInstance { mesh = one, transform = filter.transform.localToWorldMatrix } }, true, true);
+                    Assert.AreEqual(filter.sharedMesh.vertexCount, all.vertexCount, floe + " " + filter.name);
+                    Assert.Less(all.bounds.size.y, 0.3f, floe + " lies flat");
+                    Object.DestroyImmediate(one);
+                    Object.DestroyImmediate(all);
+                }
+            // the game turns the models and their moving parts itself
+            foreach (GameObject prefab in content.prefabs)
+                foreach (Transform t in prefab.GetComponentsInChildren<Transform>(true))
+                    if (t == prefab.transform || t.name.StartsWith("Anim_"))
+                        Assert.Less(Quaternion.Angle(Quaternion.identity, t.localRotation), 0.1f, prefab.name + " " + t.name);
             foreach (string state in new[] { "State_0", "State_1", "State_2", "State_3" })
                 Assert.IsNotNull(content.Get(ForestContent.IceFloeA).transform.Find(state), state);
         }

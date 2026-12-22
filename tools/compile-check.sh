@@ -5,9 +5,14 @@
 # Prints the errors; exit code 0 = all three assemblies compile (game, editor tools, tests). About 20 seconds.
 here="$(cd "$(dirname "$0")/.." && pwd)"
 main="${DUSTLINE_LIBRARY:-$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")}"
-sdk="$(ls -d /Applications/Unity/Hub/Editor/$(sed -n 's/^m_EditorVersion: //p' "$here/ProjectSettings/ProjectVersion.txt")/Unity.app/Contents/Resources/Scripting/DotNetSdk)"
+version="$(sed -n 's/^m_EditorVersion: //p' "$here/ProjectSettings/ProjectVersion.txt" | tr -d '\r')"
+# Mac, or Windows in Git Bash (UNITY_EDITORS = folder with the installed versions, default D:/Unity)
+sdk="$(ls -d "/Applications/Unity/Hub/Editor/$version/Unity.app/Contents/Resources/Scripting/DotNetSdk" \
+  "${UNITY_EDITORS:-D:/Unity}/$version/Editor/Data/DotNetSdk" 2>/dev/null | head -1)"
 csc="$(ls "$sdk"/sdk/*/Roslyn/bincore/csc.dll | head -1)"
 out="$(mktemp -d)"
+# Git Bash does not translate paths inside response files, they need the drive form
+if command -v cygpath >/dev/null; then here="$(cygpath -m "$here")"; main="$(cygpath -m "$main")"; out="$(cygpath -m "$out")"; fi
 trap 'rm -rf "$out"' EXIT
 cd "$main" || exit 2
 fail=0
@@ -16,7 +21,7 @@ build() { # name, folder(s)
   local rsp; rsp="$(ls -t Library/Bee/artifacts/*E.dag/"$name".rsp 2>/dev/null | head -1)"
   [ -n "$rsp" ] || { echo "no $name.rsp in $main/Library, open the project in Unity once"; fail=1; return; }
   # the references and defines of Unity, the sources of this working copy, our own fresh Dustline.dll
-  grep -vE '^"?[^-/].*\.cs"?$|^[-/](out|refout|analyzer|additionalfile|generatedfilesout|doc|pdb)[:=]' "$rsp" |
+  tr -d '\r' < "$rsp" | grep -vE '^"?[^-/].*\.cs"?$|^[-/](out|refout|analyzer|additionalfile|generatedfilesout|doc|pdb)[:=]' |
     grep -vE '^[-/]r(eference)?:.*/Dustline\.(ref\.)?dll"?$' > "$out/$name.rsp"
   [ -f "$out/Dustline.dll" ] && echo "-r:\"$out/Dustline.dll\"" >> "$out/$name.rsp"
   echo "-out:\"$out/$name.dll\"" >> "$out/$name.rsp"

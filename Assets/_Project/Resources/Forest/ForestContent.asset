@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 786c23a954b4b3249935310b24f3fa68, type: 3}
+  m_Name: ForestContent
+  m_EditorClassIdentifier: Dustline::Dustline.Raid.ForestContent
+  prefabs:
+  - {fileID: 81251304367703191, guid: a19c9ab0987465248aa5c4c905ddbb94, type: 3}
+  - {fileID: 5164045341416840049, guid: 26fee0de32b1df04892224f8c29c16be, type: 3}
+  - {fileID: 3780136273554349390, guid: 4867a6f32e420c943ba01178cda232c6, type: 3}
+  - {fileID: 7582437163110723256, guid: 941067dc912eda04f83ae509367182d9, type: 3}
+  - {fileID: 7083958982392657576, guid: b220973f5e122dd4e9022449cad36c5f, type: 3}
+  - {fileID: 9117439338433145384, guid: cfe04bc0695204342bb9ae50ab4a1165, type: 3}
+  - {fileID: 155543339269021926, guid: d41ec4b7a0038134293fa5aa0e08121f, type: 3}
+  - {fileID: 1585216097594183855, guid: a405d6937bdfe3d4d827e0eb6a22af0c, type: 3}
+  - {fileID: 9073379701153379207, guid: 1985f54abe65fcb4aba6bb091b61769a, type: 3}
+  - {fileID: 1461221943824046903, guid: e203833e8f6d8374abe0212d4e6074b0, type: 3}
+  - {fileID: 2231201318090798082, guid: b79245193b9cf6b45b23f0c0791ea726, type: 3}

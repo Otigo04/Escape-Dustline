@@ -117,7 +117,8 @@ namespace Dustline.Raid
         void Turn(float dt)
         {
             if (carousel != null && speed > 0f)
-                carousel.Rotate(0f, speed * dt, 0f, Space.Self);
+                // around the axis of the world: the parts of an imported model are turned themselves
+                carousel.Rotate(Vector3.up, speed * dt, Space.World);
         }
 
         // Also after it is over: the carousel runs down.

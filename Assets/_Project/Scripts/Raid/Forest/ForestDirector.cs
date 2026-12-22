@@ -222,7 +222,11 @@ namespace Dustline.Raid
             else
             {
                 float wait = ExitRules.GondolaWait(ExitRules.GondolaFirst, now);
-                HudLine = wait <= 0f ? "GONDOLA LEAVES " + ExitRules.Clock(ExitRules.GondolaLeaves(ExitRules.GondolaFirst, now)) : wait < 30f ? "GONDOLA IN " + ExitRules.Clock(wait) : "";
+                // it stands there, but its exit is still held back (the player started near it, RaidSpawns)
+                if (wait <= 0f && !gondolaExit.IsOpen)
+                    HudLine = gondolaExit.Status.ToUpperInvariant();
+                else
+                    HudLine = wait <= 0f ? "GONDOLA LEAVES " + ExitRules.Clock(ExitRules.GondolaLeaves(ExitRules.GondolaFirst, now)) : wait < 30f ? "GONDOLA IN " + ExitRules.Clock(wait) : "";
             }
         }
     }

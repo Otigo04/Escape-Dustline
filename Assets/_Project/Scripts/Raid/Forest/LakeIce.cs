@@ -53,6 +53,7 @@ namespace Dustline.Raid
         readonly float[] playerAt = new float[LakeIceGrid.Count];
         readonly Look[,] looks = new Look[3, 4];
         Look safe;
+        readonly List<Mesh> loose = new List<Mesh>();
         readonly MeshFilter[] squares = new MeshFilter[SquaresX * SquaresZ];
         readonly bool[] dirty = new bool[SquaresX * SquaresZ];
         readonly CombineInstance[][] parts = new CombineInstance[Square * Square + 1][];
@@ -107,15 +108,33 @@ namespace Dustline.Raid
                 {
                     if (!ForestModels.MeshOf(ForestModels.Prefab(Shapes[shape]), States[state], out Mesh mesh, out Material material, out Matrix4x4 at) || !mesh.isReadable)
                         return false;
-                    looks[shape, state] = new Look { Mesh = mesh, At = at };
+                    looks[shape, state] = new Look { Mesh = Loosen(mesh), At = at };
                     ice = material;
                 }
             if (!ForestModels.MeshOf(ForestModels.Prefab(ForestContent.IceFloeSafe), null, out Mesh firm, out Material _, out Matrix4x4 place) || !firm.isReadable)
                 return false;
-            safe = new Look { Mesh = firm, At = place };
+            safe = new Look { Mesh = Loosen(firm), At = place };
             for (int i = 0; i < parts.Length; i++)
                 parts[i] = new CombineInstance[i];
             return true;
+        }
+
+        Mesh Loosen(Mesh packed)
+        {
+            Mesh mesh = Unpacked(packed);
+            loose.Add(mesh);
+            return mesh;
+        }
+
+        // The builder packs its meshes to 20 bytes a vertex (MeshShrinker), and CombineMeshes takes no packed normals.
+        public static Mesh Unpacked(Mesh packed)
+        {
+            var mesh = new Mesh { name = packed.name };
+            mesh.vertices = packed.vertices;
+            mesh.normals = packed.normals;
+            mesh.uv = packed.uv;
+            mesh.triangles = packed.triangles;
+            return mesh;
         }
 
         static int ShapeOf(int cell) => (cell * 7 + cell / LakeIceGrid.Columns * 5) % 3;
@@ -496,6 +515,8 @@ namespace Dustline.Raid
             foreach (MeshFilter square in squares)
                 if (square != null)
                     Destroy(square.sharedMesh);
+            foreach (Mesh mesh in loose)
+                Destroy(mesh);
         }
     }
 }

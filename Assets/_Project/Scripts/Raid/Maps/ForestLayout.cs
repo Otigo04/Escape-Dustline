@@ -331,7 +331,7 @@ namespace Dustline.Raid
             new Road("run_crossing", RoadKind.Path, 2.6f, -12.4f, 8f, -4f, 9f, 4f, 9f, 9f, 11f),
             new Road("camp_east", RoadKind.Path, 2.8f, 29f, 10f, 38f, 5f, 46f, 1f, 55f, -1f),
             new Road("mill_trail", RoadKind.Path, 2.6f, 17f, -40f, 28f, -36f, 39f, -35f, 51f, -36f),
-            new Road("shore_north", RoadKind.Path, 2.6f, -10f, 28f, -8.6f, 36f, -13f, 46f, -12f, 54f, -9.8f, 58f),
+            new Road("shore_north", RoadKind.Path, 2.6f, -10f, 28f, -8.6f, 36f, -13f, 46f, -12f, 54f, -9.3f, 58.8f),
             new Road("den_path", RoadKind.Path, 2.6f, -55f, 61f, -44f, 57f, -32f, 58.6f, -22f, 63f, -12f, 65f),
             new Road("circle_path", RoadKind.Path, 2.6f, 4f, 67f, 13f, 66f, 20f, 67f, 27f, 65f),
             new Road("lodge_path", RoadKind.Path, 3f, 33f, 64f, 37f, 62.6f),
@@ -467,12 +467,12 @@ namespace Dustline.Raid
             C("AmmoCan", ForestZone.WinterMarket, -14.6f, -41f), C("SupplyCrate", ForestZone.WinterMarket, 1f, -60.6f),
 
             // the sawmill
-            C("WeaponCase", ForestZone.Sawmill, 59.8f, -52f, 180f), C("Toolbox", ForestZone.Sawmill, 49.4f, -57.9f), C("SupplyCrate", ForestZone.Sawmill, 47.4f, -51.4f), C("Toolbox", ForestZone.Sawmill, 36.6f, -51f),
+            C("WeaponCase", ForestZone.Sawmill, 59.8f, -52f, 180f), C("Toolbox", ForestZone.Sawmill, 49.6f, -57.6f), C("SupplyCrate", ForestZone.Sawmill, 47.4f, -51.4f), C("Toolbox", ForestZone.Sawmill, 36.6f, -51f),
             C("ScrapPile", ForestZone.Sawmill, 48.4f, -62.6f), C("SupplyCrate", ForestZone.Sawmill, 69.4f, -61f), C("AmmoCan", ForestZone.Sawmill, 38f, -56f), C("DuffelBag", ForestZone.Sawmill, 45f, -66.6f),
             C("MedicalBox", ForestZone.Sawmill, 66f, -66f), C("Footlocker", ForestZone.Sawmill, 74f, -42f),
 
             // the camp of the hunters: skins, traps, too much ammunition
-            C("WeaponCase", ForestZone.HuntersCamp, 23f, 17f), C("AmmoCan", ForestZone.HuntersCamp, 12.4f, 17f), C("SupplyCrate", ForestZone.HuntersCamp, 11f, 6f), C("DuffelBag", ForestZone.HuntersCamp, 25.4f, 7f),
+            C("WeaponCase", ForestZone.HuntersCamp, 23f, 17f), C("AmmoCan", ForestZone.HuntersCamp, 15.6f, 16.8f), C("SupplyCrate", ForestZone.HuntersCamp, 11f, 6f), C("DuffelBag", ForestZone.HuntersCamp, 25.4f, 7f),
             C("MedicalBox", ForestZone.HuntersCamp, 19f, 20.4f), C("Footlocker", ForestZone.HuntersCamp, 27.1f, 19.1f), C("ScrapPile", ForestZone.HuntersCamp, 19f, -13f), C("Suitcase", ForestZone.HuntersCamp, 19f, -28f),
             C("AmmoCan", ForestZone.HuntersCamp, 41f, 7f), C("DuffelBag", ForestZone.HuntersCamp, 26f, 39f),
 

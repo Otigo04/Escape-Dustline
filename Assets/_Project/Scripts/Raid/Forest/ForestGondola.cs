@@ -104,7 +104,7 @@ namespace Dustline.Raid
             if (near != lastNear)
             {
                 if (wheel != null)
-                    wheel.Rotate(0f, WheelSpeed * Time.deltaTime, 0f, Space.Self);
+                    wheel.Rotate(Vector3.up, WheelSpeed * Time.deltaTime, Space.World);
                 if (lastNear == 1f && near < 1f)
                     ForestSounds.Play("gondola_run", ForestPlan.GondolaStop + Vector3.up * 3f, 0.6f);
                 lastNear = near;
