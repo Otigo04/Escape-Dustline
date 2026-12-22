@@ -167,6 +167,7 @@ namespace Dustline.EditorTools
             {
                 var mesh = new Mesh { name = $"Forest {pair.Key.x} {pair.Key.y}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 mesh.CombineMeshes(pair.Value.ToArray(), true, true);
+                MeshShrinker.Pack(mesh);
                 if (first == null)
                 {
                     first = mesh;

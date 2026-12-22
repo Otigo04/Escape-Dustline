@@ -84,44 +84,11 @@ namespace Dustline.EditorTools
             foreach (CombineInstance part in parts)
                 Object.DestroyImmediate(part.mesh);
 
-            // only what the flat-colored Lit material reads: no tangents (no normal maps), no second uv set
-            // packed to 20 bytes a vertex instead of 32 (8 bit normals, half uv), 16 bit indices where they fit: the
-            // forest alone has 2 million vertices, and GitHub takes no file over 100 MB
-            Vector3[] vertices = combined.vertices, normals = combined.normals;
-            Vector2[] uvs = combined.uv;
-            var packed = new PackedVertex[vertices.Length];
-            for (int i = 0; i < packed.Length; i++)
-            {
-                Vector3 n = normals[i].normalized;
-                packed[i] = new PackedVertex
-                {
-                    Position = vertices[i],
-                    NormalX = SNorm(n.x), NormalY = SNorm(n.y), NormalZ = SNorm(n.z),
-                    U = Mathf.FloatToHalf(uvs[i].x), V = Mathf.FloatToHalf(uvs[i].y),
-                };
-            }
-
-            var merged = new Mesh { name = name, indexFormat = packed.Length > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-            merged.SetVertexBufferParams(packed.Length,
-                new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
-                new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
-                new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float16, 2));
-            merged.SetVertexBufferData(packed, 0, 0, packed.Length);
-            merged.SetTriangles(combined.triangles, 0);
-            merged.RecalculateBounds();
-            Object.DestroyImmediate(combined);
-            return merged;
+            // 20 bytes a vertex, equal ones only once: the forest alone has 2 million, and GitHub takes no file over 100 MB
+            MeshShrinker.Pack(combined);
+            combined.name = name;
+            return combined;
         }
-
-        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-        struct PackedVertex
-        {
-            public Vector3 Position;
-            public sbyte NormalX, NormalY, NormalZ, NormalW;
-            public ushort U, V;
-        }
-
-        static sbyte SNorm(float v) => (sbyte)Mathf.RoundToInt(Mathf.Clamp(v, -1f, 1f) * 127f);
 
         public static void End()
         {

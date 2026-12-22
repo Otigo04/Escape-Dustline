@@ -886,7 +886,19 @@
 .deal .price { margin-right: 16px; }
 .job { min-height: 120px; padding: 4px 14px; }
 .job-icon { width: 104px; height: 104px; margin-right: 12px; }
-.jobs { margin-bottom: 4px; }
+.jobs-bar { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 4px; }
+.jobs-bar > .jobs { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin: 0; }
+.jobs .job { width: 360px; flex-grow: 0; flex-shrink: 0; flex-basis: auto; transition-property: translate; transition-duration: 0.28s; transition-timing-function: ease-out; }
+.jobs .job-behind { translate: 374px 0; transition-duration: 0s; }
+.job.locked { opacity: 0.55; border-color: rgba(255, 255, 255, 0.06); }
+.job.locked.next { opacity: 1; width: 420px; border-color: rgba(255, 214, 120, 0.5); }
+.job-lock { width: 60px; height: 60px; margin-right: 10px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.jobs-side { width: 270px; flex-shrink: 0; margin-left: 14px; align-items: stretch; }
+.jobs-side .btn { margin: 4px 0 0 0; }
+.jobs-count { font-size: 28px; color: rgb(190, 196, 214); -unity-text-align: middle-center; }
+.craft-qty { flex-direction: row; align-items: center; justify-content: center; margin: 4px 0; }
+.craft-qty .btn { margin: 0 2px; min-width: 54px; padding-left: 8px; padding-right: 8px; }
+.craft-qty-value { font-size: 34px; -unity-font-style: bold; color: white; min-width: 70px; -unity-text-align: middle-center; }
 .locker .item-card-icon { width: 92px; height: 92px; }
 .slot-row.compact .slot { min-height: 210px; }
 .slot-row.compact .slot-name { font-size: 32px; }
@@ -1022,6 +1034,8 @@
 .profile-card { background-image: none; height: 68px; margin: 18px 0 14px 34px; padding: 0 28px 0 0; border-width: 3px; border-radius: 34px; border-color: rgba(255, 214, 120, 0.45); background-color: rgba(20, 22, 32, 0.88); }
 .level-badge.has-art { width: 108px; height: 108px; margin: -22px 0 -22px -38px; flex-shrink: 0; }
 .level-badge.has-art .level-number { top: 25px; font-size: 48px; }
+/* news: the dot sits on the corner of the bar, outside its text */
+.profile-card > .profile-dot { right: -10px; top: -14px; width: 38px; height: 38px; flex-shrink: 0; }
 .profile-text { margin-left: 8px; min-width: 0; }
 .profile-name { font-size: 38px; margin: 0; padding: 4px 0 0 0; }
 

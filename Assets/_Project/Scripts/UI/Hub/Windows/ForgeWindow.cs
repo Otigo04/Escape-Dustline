@@ -17,6 +17,10 @@ namespace Dustline.UI
         readonly RecipeCatalog recipes;
         Kind kind = Kind.All;
         bool bestFirst;
+        // how many of each recipe the player wants, as set with - and +
+        readonly Dictionary<CraftingRecipe, int> batches = new Dictionary<CraftingRecipe, int>();
+        // the place in the queue that was just emptied: what stood behind it slides over
+        int emptied = -1;
 
         public ForgeWindow(Workshop workshop, RecipeCatalog recipes)
         {
@@ -105,13 +109,15 @@ namespace Dustline.UI
 
         VisualElement CreateCard(CraftingRecipe recipe)
         {
-            CraftResult check = CraftingService.Check(Ctx.State, recipe);
+            int most = CraftingService.MaxBatch(Ctx.State, workshop);
+            int batch = BatchOf(recipe);
+            CraftResult check = CraftingService.Check(Ctx.State, recipe, batch);
             ItemDefinition output = recipe.Output;
 
             var card = UiKit.Div("item-card", "craft");
             UiKit.Frame(card, output.Rarity);
             card.Add(UiKit.ItemIcon(output, "item-card-icon"));
-            var name = UiKit.Text(recipe.OutputCount > 1 ? $"{output.DisplayName} x{recipe.OutputCount}" : output.DisplayName, "item-card-name");
+            var name = UiKit.Text(recipe.OutputCount * batch > 1 ? $"{output.DisplayName} x{recipe.OutputCount * batch}" : output.DisplayName, "item-card-name");
             name.style.color = RarityColors.Get(output.Rarity);
             card.Add(name);
             card.Add(UiKit.Text(WindowParts.StatsText(output), "item-card-sub"));
@@ -121,22 +127,23 @@ namespace Dustline.UI
             {
                 int have = Ctx.State.CountOwned(ingredient.item);
                 var chip = UiKit.Div("need");
-                chip.EnableInClassList("missing", have < ingredient.count);
+                chip.EnableInClassList("missing", have < ingredient.count * batch);
                 chip.Add(UiKit.ItemIcon(ingredient.item, "need-icon"));
-                chip.Add(UiKit.Text($"{Mathf.Min(have, 999)}/{ingredient.count}", "need-text"));
+                chip.Add(UiKit.Text($"{Mathf.Min(have, 999)}/{ingredient.count * batch}", "need-text"));
                 needs.Add(chip);
             }
 
             // the coins sit with the materials and the time on the button: the card stays flat enough for big letters
             var coins = UiKit.Div("need");
-            coins.EnableInClassList("missing", Ctx.State.Wallet.Coins < recipe.CoinCost);
+            coins.EnableInClassList("missing", Ctx.State.Wallet.Coins < recipe.CoinCost * batch);
             coins.Add(UiKit.Icon(UiKit.UiIcon("ui_coin"), "need-icon"));
-            coins.Add(UiKit.Text(recipe.CoinCost.ToString(), "need-text"));
+            coins.Add(UiKit.Text((recipe.CoinCost * batch).ToString(), "need-text"));
             needs.Add(coins);
 
             var foot = UiKit.Div("item-card-foot");
             foot.Add(needs);
-            var craft = UiKit.Btn($"Craft  {Duration(CraftingService.Seconds(Ctx.State, recipe))}", () => Craft(recipe), "btn-primary");
+            foot.Add(Stepper(recipe, batch, most));
+            var craft = UiKit.Btn($"Craft  {Duration(CraftingService.Seconds(Ctx.State, recipe, batch))}", () => Craft(recipe, batch), "btn-primary");
             craft.name = "craft-" + output.Id;
             craft.SetEnabled(check == CraftResult.Ok);
             foot.Add(craft);
@@ -144,6 +151,42 @@ namespace Dustline.UI
                 foot.Add(UiKit.Text(CraftingService.Describe(check), "row-warn"));
             card.Add(foot);
             return card;
+        }
+
+        // Ammunition, grenades and the like start with three at once, gear with one.
+        int BatchOf(CraftingRecipe recipe)
+        {
+            int most = CraftingService.MaxBatch(Ctx.State, workshop);
+            if (batches.TryGetValue(recipe, out int wanted))
+                return Mathf.Clamp(wanted, 1, most);
+            return recipe.Output.MaxStack > 1 ? Mathf.Clamp(CraftingService.Affordable(Ctx.State, recipe), 1, 3) : 1;
+        }
+
+        // minus, how many at once, plus and the most that can be paid
+        VisualElement Stepper(CraftingRecipe recipe, int batch, int most)
+        {
+            void Set(int value)
+            {
+                batches[recipe] = value;
+                Ctx.Host.Rebuild();
+            }
+
+            int payable = Mathf.Max(1, CraftingService.Affordable(Ctx.State, recipe));
+            var row = UiKit.Div("craft-qty");
+            var minus = UiKit.Btn("-", () => Set(batch - 1), "btn-small");
+            minus.name = "less-" + recipe.Output.Id;
+            minus.SetEnabled(batch > 1);
+            var plus = UiKit.Btn("+", () => Set(batch + 1), "btn-small");
+            plus.name = "more-" + recipe.Output.Id;
+            plus.SetEnabled(batch < most);
+            var max = UiKit.Btn("Max", () => Set(payable), "btn-small", "btn-accent");
+            max.name = "most-" + recipe.Output.Id;
+            max.SetEnabled(batch != payable);
+            row.Add(minus);
+            row.Add(UiKit.Text($"{batch}/{most}", "craft-qty-value"));
+            row.Add(plus);
+            row.Add(max);
+            return row;
         }
 
         // Worn gear this forge repairs: durability and price, one tap makes it like new.
@@ -208,29 +251,108 @@ namespace Dustline.UI
             Ctx.Host.Rebuild();
         }
 
-        // The places in the forge: what is being made, with the time left, or the button to take it out.
+        // The queue: a row to swipe through. First what is being made or waits to be collected, then the free places, then the
+        // ones that can be unlocked. Taking something out moves everything behind it up.
         void BuildQueue(VisualElement body)
         {
-            var queue = UiKit.Div("jobs");
-            int used = 0;
+            var bar = UiKit.Div("jobs-bar");
+            var queue = DragScroll.Carousel("forge-queue-" + workshop);
+            queue.AddToClassList("jobs");
+            var moved = new List<VisualElement>();
+            int used = 0, ready = 0;
             long now = CraftingService.Now;
             foreach (CraftJob job in Ctx.State.CraftJobs)
             {
                 if (job.Workshop != workshop)
                     continue;
 
+                VisualElement box = CreateJob(job, now);
+                if (emptied >= 0 && used >= emptied)
+                    moved.Add(box);
                 used++;
-                queue.Add(CreateJob(job, now));
+                if (job.IsReady(now))
+                    ready++;
+                queue.Add(box);
             }
 
-            for (int i = used; i < CraftingService.Slots(Ctx.State, workshop); i++)
+            int unlocked = CraftPlaces.Unlocked(Ctx.State);
+            for (int i = used; i < unlocked; i++)
             {
                 var free = UiKit.Div("job", "free");
                 free.Add(UiKit.Text("Free place", "item-card-sub"));
                 queue.Add(free);
             }
 
-            body.Add(queue);
+            for (int number = unlocked + 1; number <= CraftPlaces.Max; number++)
+                queue.Add(CreateLocked(number, number == unlocked + 1));
+
+            foreach (VisualElement box in moved)
+                box.AddToClassList("job-behind");
+            if (moved.Count > 0)
+                queue.schedule.Execute(() => moved.ForEach(box => box.RemoveFromClassList("job-behind"))).StartingIn(30);
+            emptied = -1;
+
+            bar.Add(queue);
+            var side = UiKit.Div("jobs-side");
+            side.Add(UiKit.Text($"{used}/{unlocked} places", "jobs-count"));
+            var all = UiKit.Btn(ready > 1 ? $"Collect all ({ready})" : "Collect all", CollectAll, "btn-primary", "btn-small");
+            all.name = "collect-all";
+            all.SetEnabled(ready > 0);
+            side.Add(all);
+            bar.Add(side);
+            body.Add(bar);
+        }
+
+        // A place that has to be unlocked. Only the next one can be bought, the others show what is still to come.
+        VisualElement CreateLocked(int number, bool next)
+        {
+            var (currency, amount) = CraftPlaces.Price(number);
+            var box = UiKit.Div("job", "locked");
+            box.EnableInClassList("next", next);
+            box.Add(UiKit.Icon(UiKit.UiIcon("ui_lock"), "job-lock"));
+            var info = UiKit.Div("job-info");
+            info.Add(UiKit.Text($"Place {number}", "job-name"));
+            info.Add(WindowParts.Price(currency == Currency.Coins ? amount : 0, currency == Currency.Crystals ? amount : 0, Ctx.State.Wallet.CanAfford(currency, amount)));
+            box.Add(info);
+            if (!next)
+                return box;
+
+            var unlock = UiKit.Btn("Unlock", Unlock, "btn-small", "btn-accent", "plain");
+            unlock.name = "unlock-place";
+            unlock.SetEnabled(CraftPlaces.CanUnlock(Ctx.State));
+            box.Add(unlock);
+            return box;
+        }
+
+        void Unlock()
+        {
+            if (!CraftPlaces.Unlock(Ctx.State))
+                return;
+            Ctx.Toast($"Place {CraftPlaces.Unlocked(Ctx.State)} is yours, in both forges");
+            Ctx.Host.Rebuild();
+        }
+
+        int PlaceOf(CraftJob wanted)
+        {
+            int place = 0;
+            foreach (CraftJob job in Ctx.State.CraftJobs)
+            {
+                if (job == wanted)
+                    return place;
+                if (job.Workshop == workshop)
+                    place++;
+            }
+
+            return -1;
+        }
+
+        void CollectAll()
+        {
+            int taken = CraftingService.CollectAll(Ctx.State, workshop, CraftingService.Now, out int left);
+            if (taken > 0)
+                emptied = 0;
+            Ctx.Toast(left > 0 ? $"Collected {taken}, your storage is full for {left}" : $"Collected {taken}");
+            Ctx.Host.Rebuild();
         }
 
         VisualElement CreateJob(CraftJob job, long now)
@@ -293,21 +415,27 @@ namespace Dustline.UI
 
         void Collect(CraftJob job)
         {
+            int place = PlaceOf(job);
             CraftResult result = CraftingService.Collect(Ctx.State, job, CraftingService.Now);
+            if (result == CraftResult.Ok)
+                emptied = place;
             Ctx.Toast(result == CraftResult.Ok ? $"Collected {job.Item.DisplayName}" : CraftingService.Describe(result));
         }
 
         void Cancel(CraftJob job)
         {
             CraftingRecipe recipe = recipes != null ? recipes.For(workshop).Find(r => r.Output == job.Item) : null;
+            int place = PlaceOf(job);
             CraftResult result = CraftingService.Cancel(Ctx.State, job, recipe, CraftingService.Now);
+            if (result == CraftResult.Ok)
+                emptied = place;
             Ctx.Toast(result == CraftResult.Ok ? "Cancelled, materials are back" : CraftingService.Describe(result));
         }
 
-        void Craft(CraftingRecipe recipe)
+        void Craft(CraftingRecipe recipe, int batch)
         {
-            CraftResult result = CraftingService.Start(Ctx.State, recipe, CraftingService.Now);
-            Ctx.Toast(result == CraftResult.Ok ? $"Making {recipe.Output.DisplayName}" : CraftingService.Describe(result));
+            CraftResult result = CraftingService.Start(Ctx.State, recipe, CraftingService.Now, batch);
+            Ctx.Toast(result == CraftResult.Ok ? $"Making {recipe.Output.DisplayName}{(recipe.OutputCount * batch > 1 ? " x" + recipe.OutputCount * batch : "")}" : CraftingService.Describe(result));
         }
     }
 }

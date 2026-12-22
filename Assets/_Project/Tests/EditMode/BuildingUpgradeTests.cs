@@ -217,16 +217,16 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Forge_LevelMakesCraftingFasterAndAddsPlaces()
+        public void Forge_LevelMakesCraftingFasterAndBatchesBigger()
         {
-            Assert.AreEqual(3, BuildingLevels.CraftSlots(1));
-            Assert.AreEqual(4, BuildingLevels.CraftSlots(4));
-            Assert.AreEqual(6, BuildingLevels.CraftSlots(10));
+            Assert.AreEqual(3, BuildingLevels.CraftBatch(1));
+            Assert.AreEqual(12, BuildingLevels.CraftBatch(3));
+            Assert.AreEqual(40, BuildingLevels.CraftBatch(10));
             Assert.AreEqual(100, BuildingLevels.CraftSeconds(100, 1));
             Assert.AreEqual(55, BuildingLevels.CraftSeconds(100, 10));
 
             GameState state = RichState();
-            Assert.AreEqual(3, CraftingService.Slots(state, Workshop.WeaponForge));
+            Assert.AreEqual(3, CraftingService.MaxBatch(state, Workshop.WeaponForge));
             long now = Then;
             for (int i = 0; i < 3; i++)
             {
@@ -236,8 +236,8 @@ namespace Dustline.Tests
             }
 
             Assert.AreEqual(4, state.Buildings.Level("weapon_forge"));
-            Assert.AreEqual(4, CraftingService.Slots(state, Workshop.WeaponForge));
-            Assert.AreEqual(3, CraftingService.Slots(state, Workshop.ArmorForge));
+            Assert.AreEqual(15, CraftingService.MaxBatch(state, Workshop.WeaponForge));
+            Assert.AreEqual(3, CraftingService.MaxBatch(state, Workshop.ArmorForge));
         }
 
         [Test]

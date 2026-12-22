@@ -64,6 +64,8 @@ namespace Dustline.Save
 
         // what the forges are working on
         public List<SavedCraftJob> crafting = new List<SavedCraftJob>();
+        // places in the forge queues that were unlocked. Older files lack it: only the free ones.
+        public int craftPlaces;
         public List<Trading.TraderProgress> traders = new List<Trading.TraderProgress>();
 
         // Ids of the boss trophies that dropped at least once. Older files lack it: no trophy has dropped yet.

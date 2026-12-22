@@ -19,20 +19,33 @@ namespace Dustline.Crafting
     // Every craft takes time: the forge works through its jobs one after the other, the result is collected when done.
     public static class CraftingService
     {
-        // jobs a forge at level 1 holds at once, the finished ones that still wait to be collected included
-        public const int SlotsPerWorkshop = 3;
-
         public static long Now => System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-        // The building of a forge (upgrades make it faster and give it more places, BuildingLevels).
+        // The building of a forge (upgrades make it faster and let it make more at once, BuildingLevels).
         public static string BuildingId(Workshop workshop) => workshop == Workshop.WeaponForge ? "weapon_forge" : "armor_forge";
 
-        public static int Slots(GameState state, Workshop workshop) =>
-            BaseBuilding.BuildingLevels.CraftSlots(state.Buildings.Level(BuildingId(workshop)));
+        // How often a recipe can be made in one job.
+        public static int MaxBatch(GameState state, Workshop workshop) =>
+            BaseBuilding.BuildingLevels.CraftBatch(state.Buildings.Level(BuildingId(workshop)));
 
-        // How long a recipe takes in this camp's forge.
-        public static int Seconds(GameState state, CraftingRecipe recipe) =>
-            BaseBuilding.BuildingLevels.CraftSeconds(recipe.Seconds, state.Buildings.Level(BuildingId(recipe.Workshop)));
+        // How long a recipe takes in this camp's forge. In a batch every piece after the first takes half the time.
+        public static int Seconds(GameState state, CraftingRecipe recipe, int batch = 1)
+        {
+            int one = BaseBuilding.BuildingLevels.CraftSeconds(recipe.Seconds, state.Buildings.Level(BuildingId(recipe.Workshop)));
+            return (one * (batch + 1) + 1) / 2;
+        }
+
+        // The biggest batch the materials, the coins and the forge allow right now (0 if not even one).
+        public static int Affordable(GameState state, CraftingRecipe recipe)
+        {
+            int most = MaxBatch(state, recipe.Workshop);
+            if (recipe.CoinCost > 0)
+                most = System.Math.Min(most, state.Wallet.Coins / recipe.CoinCost);
+            foreach (Ingredient ingredient in recipe.Ingredients)
+                if (ingredient.item != null && ingredient.count > 0)
+                    most = System.Math.Min(most, state.CountOwned(ingredient.item) / ingredient.count);
+            return most;
+        }
 
         public static int JobCount(GameState state, Workshop workshop)
         {
@@ -43,12 +56,12 @@ namespace Dustline.Crafting
             return n;
         }
 
-        public static CraftResult Check(GameState state, CraftingRecipe recipe)
+        public static CraftResult Check(GameState state, CraftingRecipe recipe, int batch = 1)
         {
-            if (recipe == null || recipe.Output == null)
+            if (recipe == null || recipe.Output == null || batch < 1 || batch > MaxBatch(state, recipe.Workshop))
                 return CraftResult.InvalidRecipe;
 
-            if (JobCount(state, recipe.Workshop) >= Slots(state, recipe.Workshop))
+            if (JobCount(state, recipe.Workshop) >= CraftPlaces.Unlocked(state))
                 return CraftResult.QueueFull;
 
             foreach (Ingredient ingredient in recipe.Ingredients)
@@ -56,37 +69,37 @@ namespace Dustline.Crafting
                 if (ingredient.item == null || ingredient.count <= 0)
                     return CraftResult.InvalidRecipe;
 
-                if (state.CountOwned(ingredient.item) < ingredient.count)
+                if (state.CountOwned(ingredient.item) < ingredient.count * batch)
                     return CraftResult.MissingIngredients;
             }
 
-            if (!state.Wallet.CanAfford(Currency.Coins, recipe.CoinCost))
+            if (!state.Wallet.CanAfford(Currency.Coins, recipe.CoinCost * batch))
                 return CraftResult.NotEnoughCoins;
 
             // The ingredients leave first, so their slots may free room for the result.
             // Check against a copy of the storage rules: simulate by looking at what remains.
-            if (!FitsAfterTakingIngredients(state, recipe))
+            if (!FitsAfterTakingIngredients(state, recipe, batch))
                 return CraftResult.StorageFull;
 
             return CraftResult.Ok;
         }
 
         // Takes the materials and puts the job at the end of the forge's queue.
-        public static CraftResult Start(GameState state, CraftingRecipe recipe, long now)
+        public static CraftResult Start(GameState state, CraftingRecipe recipe, long now, int batch = 1)
         {
-            CraftResult check = Check(state, recipe);
+            CraftResult check = Check(state, recipe, batch);
             if (check != CraftResult.Ok)
                 return check;
 
             foreach (Ingredient ingredient in recipe.Ingredients)
-                state.TakeOwned(ingredient.item, ingredient.count);
+                state.TakeOwned(ingredient.item, ingredient.count * batch);
 
-            state.Wallet.TrySpend(Currency.Coins, recipe.CoinCost);
+            state.Wallet.TrySpend(Currency.Coins, recipe.CoinCost * batch);
             long start = now;
             foreach (CraftJob job in state.CraftJobs)
                 if (job.Workshop == recipe.Workshop && job.ReadyAt > start)
                     start = job.ReadyAt;
-            state.AddCraftJob(new CraftJob(recipe.Output, recipe.OutputCount, recipe.Workshop, start, start + Seconds(state, recipe)));
+            state.AddCraftJob(new CraftJob(recipe.Output, recipe.OutputCount * batch, recipe.Workshop, start, start + Seconds(state, recipe, batch)));
             return CraftResult.Ok;
         }
 
@@ -98,17 +111,18 @@ namespace Dustline.Crafting
             if (job.IsReady(now))
                 return CraftResult.NotReady;
 
+            int batch = System.Math.Max(1, job.Count / recipe.OutputCount);
             OwnedGrids scratch = state.Owned.Clone();
             foreach (Ingredient ingredient in recipe.Ingredients)
             {
-                if (scratch.Store(ingredient.item, ingredient.count) > 0)
+                if (scratch.Store(ingredient.item, ingredient.count * batch) > 0)
                     return CraftResult.StorageFull;
             }
 
             state.RemoveCraftJob(job);
             foreach (Ingredient ingredient in recipe.Ingredients)
-                state.StoreItem(ingredient.item, ingredient.count);
-            state.Wallet.Add(Currency.Coins, recipe.CoinCost);
+                state.StoreItem(ingredient.item, ingredient.count * batch);
+            state.Wallet.Add(Currency.Coins, recipe.CoinCost * batch);
 
             long free = now;
             foreach (CraftJob other in state.CraftJobs)
@@ -142,14 +156,33 @@ namespace Dustline.Crafting
             return CraftResult.Ok;
         }
 
-        static bool FitsAfterTakingIngredients(GameState state, CraftingRecipe recipe)
+        // Everything this forge has finished, as far as it fits. Returns the number of jobs taken out, left is what stays
+        // because the storage is full.
+        public static int CollectAll(GameState state, Workshop workshop, long now, out int left)
+        {
+            int taken = 0;
+            left = 0;
+            foreach (CraftJob job in new System.Collections.Generic.List<CraftJob>(state.CraftJobs))
+            {
+                if (job.Workshop != workshop || !job.IsReady(now))
+                    continue;
+                if (Collect(state, job, now) == CraftResult.Ok)
+                    taken++;
+                else
+                    left++;
+            }
+
+            return taken;
+        }
+
+        static bool FitsAfterTakingIngredients(GameState state, CraftingRecipe recipe, int batch)
         {
             // Rebuild a scratch inventory with the same content, take the ingredients, test the result.
             OwnedGrids scratch = state.Owned.Clone();
             foreach (Ingredient ingredient in recipe.Ingredients)
-                scratch.Take(ingredient.item, ingredient.count);
+                scratch.Take(ingredient.item, ingredient.count * batch);
 
-            return scratch.CanStore(recipe.Output, recipe.OutputCount);
+            return scratch.CanStore(recipe.Output, recipe.OutputCount * batch);
         }
 
         public static string Describe(CraftResult result)
@@ -160,7 +193,7 @@ namespace Dustline.Crafting
                 case CraftResult.NotEnoughCoins: return "Not enough coins";
                 case CraftResult.StorageFull: return "Your storage is full";
                 case CraftResult.InvalidRecipe: return "This recipe is not available";
-                case CraftResult.QueueFull: return "The forge is busy. Collect something first";
+                case CraftResult.QueueFull: return "No free place in the queue";
                 case CraftResult.NotReady: return "It is already done. Collect it";
                 default: return string.Empty;
             }

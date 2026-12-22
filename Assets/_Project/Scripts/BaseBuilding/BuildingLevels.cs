@@ -57,8 +57,9 @@ namespace Dustline.BaseBuilding
         public static int CraftSeconds(int recipeSeconds, int level) =>
             recipeSeconds <= 0 ? 0 : Math.Max(1, (int)Math.Round(recipeSeconds * CraftTimeFactor(level)));
 
-        // ... and one more place in the queue at level 4, 7 and 10 (3 to 6).
-        public static int CraftSlots(int level) => 3 + (Clamp(level) - 1) / 3;
+        // ... and bigger batches: how often a recipe can be made in one job. The places in the queue are bought (CraftPlaces).
+        static readonly int[] Batch = { 0, 3, 6, 12, 15, 18, 22, 26, 30, 35, 40 };
+        public static int CraftBatch(int level) => Batch[Clamp(level)];
 
         // Locker: the safe pockets that keep their content when the player dies in a raid (T5, GDD: 4 places).
         // 4 at level 1, one more per level, 13 at level 10.
@@ -74,7 +75,7 @@ namespace Dustline.BaseBuilding
                 case "weapon_forge":
                 case "armor_forge":
                     int faster = (int)Math.Round((1f - CraftTimeFactor(level)) * 100f);
-                    return faster > 0 ? $"{CraftSlots(level)} places, {faster}% faster" : $"{CraftSlots(level)} places";
+                    return faster > 0 ? $"Craft up to {CraftBatch(level)} at once, {faster}% faster" : $"Craft up to {CraftBatch(level)} at once";
                 case "container": return $"{SafeSlots(level)} safe slots";
                 default: return string.Empty;
             }

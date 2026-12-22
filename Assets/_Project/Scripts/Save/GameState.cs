@@ -214,6 +214,9 @@ namespace Dustline.Save
         readonly List<Crafting.CraftJob> craftJobs = new List<Crafting.CraftJob>();
         public IReadOnlyList<Crafting.CraftJob> CraftJobs => craftJobs;
 
+        // Places in the forge queues that were unlocked (CraftPlaces).
+        public int CraftPlacesBought { get; set; }
+
         public void AddCraftJob(Crafting.CraftJob job)
         {
             craftJobs.Add(job);
@@ -445,6 +448,7 @@ namespace Dustline.Save
             data.quests = QuestsSave;
             data.mail = MailSave;
             data.raidInProgress = RaidInProgress;
+            data.craftPlaces = CraftPlacesBought;
             foreach (Crafting.CraftJob job in craftJobs)
                 data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
             data.stats = Stats.Copy();
@@ -575,6 +579,7 @@ namespace Dustline.Save
                 state.traders.AddRange(data.traders);
             if (data.trophiesDropped != null)
                 state.trophiesDropped.UnionWith(data.trophiesDropped);
+            state.CraftPlacesBought = Math.Max(0, data.craftPlaces);
             if (data.crafting != null)
             {
                 foreach (SavedCraftJob job in data.crafting)

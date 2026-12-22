@@ -167,7 +167,7 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Craft_ForgeHasThreePlaces()
+        public void Craft_ForgeHasTwoPlacesAtFirst()
         {
             GameState state = State();
             state.Storage.Add(scrap, 40);
@@ -175,7 +175,7 @@ namespace Dustline.Tests
             state.Wallet.Add(Currency.Coins, 1000);
             CraftingRecipe recipe = RevolverRecipe();
 
-            for (int i = 0; i < CraftingService.SlotsPerWorkshop; i++)
+            for (int i = 0; i < CraftPlaces.Free; i++)
                 Assert.AreEqual(CraftResult.Ok, CraftingService.Start(state, recipe, Then));
             int left = state.Storage.CountOf(scrap);
             Assert.AreEqual(CraftResult.QueueFull, CraftingService.Start(state, recipe, Then));
