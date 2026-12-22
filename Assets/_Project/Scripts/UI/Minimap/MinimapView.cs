@@ -22,7 +22,7 @@ namespace Dustline.UI
         const float SmallInner = SmallSize - 2f * Border;
         const float BigInner = BigSize - 2f * Border;
         static readonly Color Frame = new Color(0.95f, 0.79f, 0.3f, 0.8f);
-        static readonly Color Back = new Color(0.08f, 0.09f, 0.13f, 0.9f);
+        static readonly Color Back = new Color(0.1f, 0.09f, 0.08f, 0.9f);
         static readonly Color ExitColor = new Color(0.35f, 0.95f, 0.45f);
         static readonly Color LockedColor = new Color(0.55f, 0.57f, 0.62f);
         static readonly Color PlayerColor = new Color(1f, 0.85f, 0.25f);

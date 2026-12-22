@@ -306,7 +306,7 @@ namespace Dustline.UI
             var card = UiKit.Div(cls);
             Color color = RarityColors.Get(reward.Drop.Rarity);
             card.style.borderTopColor = card.style.borderBottomColor = card.style.borderLeftColor = card.style.borderRightColor = color;
-            card.style.backgroundColor = Color.Lerp(new Color(0.08f, 0.09f, 0.14f), color, 0.22f);
+            card.style.backgroundColor = Color.Lerp(new Color(0.11f, 0.09f, 0.08f), color, 0.22f);
 
             (string name, Sprite icon) = Describe(reward);
             card.Add(UiKit.Icon(icon, "card-icon"));

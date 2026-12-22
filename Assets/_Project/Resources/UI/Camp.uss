@@ -34,20 +34,20 @@
 }
 .renown-badge.renown-rope { border-color: rgb(176, 146, 100); }
 .renown-badge.renown-bronze { border-color: rgb(205, 127, 50); }
-.renown-badge.renown-silver { border-color: rgb(210, 216, 228); }
+.renown-badge.renown-silver { border-color: rgb(226, 217, 203); }
 .renown-badge.renown-gold { border-color: rgb(255, 205, 70); }
 .renown-badge.renown-legend { border-color: rgb(200, 120, 255); }
 .renown-flag { position: absolute; top: 18px; width: 64px; height: 64px; -unity-background-scale-mode: scale-to-fit; opacity: 0.85; }
 .renown-level { font-size: 84px; color: rgb(255, 240, 200); margin-top: 46px; }
 .renown-info { flex-grow: 1; flex-shrink: 1; }
-.renown-sub { font-size: 32px; color: rgb(214, 220, 236); white-space: normal; }
+.renown-sub { font-size: 32px; color: rgb(232, 221, 205); white-space: normal; }
 .renown-track { margin: 10px 0 8px 0; }
 .renown-fill { background-color: rgb(255, 196, 80); }
 
 .renown-goals { flex-direction: row; margin: 22px 0 6px 0; }
 .renown-goal {
     flex-grow: 1; flex-basis: 0; flex-direction: row; align-items: center; margin-right: 14px; padding: 10px 16px;
-    border-radius: 20px; background-color: rgba(255, 255, 255, 0.07); border-width: 2px; border-color: rgba(255, 255, 255, 0.14);
+    border-radius: 20px; background-color: rgba(196, 146, 96, 0.10); border-width: 2px; border-color: rgba(240, 206, 160, 0.14);
 }
 .renown-goal-icon { width: 62px; height: 62px; margin-right: 12px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
 .renown-goal-when { font-size: 30px; color: rgb(255, 214, 120); margin-right: 12px; flex-shrink: 0; }
@@ -60,7 +60,7 @@
     position: absolute; right: 0; bottom: 372px;
     flex-direction: row; align-items: center; margin: 0; padding: 8px 26px 8px 12px;
     border-radius: 30px; border-width: 3px; border-color: rgba(255, 214, 120, 0.7);
-    background-color: rgba(24, 27, 38, 0.92);
+    background-color: rgba(31, 27, 23, 0.92);
     display: none; opacity: 0;
     transition-property: opacity, scale; transition-duration: 0.2s;
 }
@@ -73,6 +73,6 @@
 /* the renown frame around the profile card */
 .profile-card.renown-rope { border-width: 4px; border-color: rgb(176, 146, 100); }
 .profile-card.renown-bronze { border-width: 4px; border-color: rgb(205, 127, 50); }
-.profile-card.renown-silver { border-width: 4px; border-color: rgb(210, 216, 228); }
+.profile-card.renown-silver { border-width: 4px; border-color: rgb(226, 217, 203); }
 .profile-card.renown-gold { border-width: 5px; border-color: rgb(255, 205, 70); }
 .profile-card.renown-legend { border-width: 5px; border-color: rgb(200, 120, 255); }

@@ -131,7 +131,7 @@ namespace Dustline.UI
             {
                 tile.AddToClassList("missing");
                 // the shape alone, as a hint of what is out there
-                icon.style.unityBackgroundImageTintColor = new Color(0.04f, 0.05f, 0.08f, 1f);
+                icon.style.unityBackgroundImageTintColor = new Color(0.06f, 0.05f, 0.04f, 1f);
             }
 
             tile.Add(UiKit.Text(found ? entry.Name : "???", "codex-name"));

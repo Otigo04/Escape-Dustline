@@ -71,11 +71,7 @@ namespace Dustline.UI
                 tab.name = "page-" + value.ToString().ToLowerInvariant();
                 tab.EnableInClassList("selected", value == page);
                 if (value != page && (value == Page.Quests && book.Waiting() > 0 || value == Page.Codex && CodexWaiting(Ctx.State)))
-                {
-                    var dot = UiKit.Div("dot-badge", "tab-dot");
-                    dot.pickingMode = PickingMode.Ignore;
-                    tab.Add(dot);
-                }
+                    UiKit.AddDot(tab, "tab-dot");
                 tabs.Add(tab);
             }
 

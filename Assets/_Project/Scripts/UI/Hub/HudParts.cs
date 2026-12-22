@@ -56,7 +56,7 @@ namespace Dustline.UI
             float skew = r.height * 0.45f;
 
             // frame
-            Quad(p, r.x - 6f, r.y - 5f, r.width + 12f, r.height + 10f, skew * 1.2f, new Color(0.07f, 0.08f, 0.12f, 0.92f));
+            Quad(p, r.x - 6f, r.y - 5f, r.width + 12f, r.height + 10f, skew * 1.2f, new Color(0.09f, 0.08f, 0.07f, 0.92f));
 
             const float Gap = 4f;
             float w = (r.width - Gap * (segments - 1)) / segments;
@@ -151,7 +151,7 @@ namespace Dustline.UI
             Painter2D p = context.painter2D;
             var c = new Vector2(52f, 52f);
             Disc(p, c + new Vector2(0f, 4f), 50f, new Color(0f, 0f, 0f, 0.35f));
-            Disc(p, c, 50f, new Color(0.09f, 0.1f, 0.15f, 0.96f));
+            Disc(p, c, 50f, new Color(0.12f, 0.1f, 0.09f, 0.96f));
             p.strokeColor = accent;
             p.lineWidth = 6f;
             p.BeginPath();
@@ -253,7 +253,7 @@ namespace Dustline.UI
             float r = size * 0.5f;
             var c = new Vector2(r, r);
 
-            p.fillColor = new Color(0.09f, 0.1f, 0.15f, 0.82f);
+            p.fillColor = new Color(0.12f, 0.1f, 0.09f, 0.82f);
             p.BeginPath();
             p.Arc(c, r - 2f, 0f, 360f);
             p.Fill();

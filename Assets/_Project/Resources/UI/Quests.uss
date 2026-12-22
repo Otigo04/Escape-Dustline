@@ -16,7 +16,7 @@
 
 .quest-card {
     flex-direction: row; align-items: center; height: 96px; margin: 5px 6px; padding: 0 18px 0 10px; flex-shrink: 0;
-    border-radius: 18px; background-color: rgba(255, 255, 255, 0.06); border-width: 3px; border-color: rgba(255, 255, 255, 0.08);
+    border-radius: 18px; background-color: rgba(196, 146, 96, 0.09); border-width: 3px; border-color: rgba(240, 206, 160, 0.08);
 }
 .quest-card.selected { border-width: 5px; border-color: rgb(255, 222, 80); }
 .quest-card.status-locked { opacity: 0.45; }
@@ -25,7 +25,7 @@
 
 .quest-mark {
     width: 64px; height: 64px; border-radius: 32px; margin-right: 14px; flex-shrink: 0; align-items: center; justify-content: center;
-    background-color: rgba(0, 0, 0, 0.35); border-width: 3px; border-color: rgba(255, 255, 255, 0.25);
+    background-color: rgba(0, 0, 0, 0.35); border-width: 3px; border-color: rgba(240, 206, 160, 0.25);
 }
 .status-available .quest-mark { border-color: rgb(255, 204, 90); }
 .status-active .quest-mark { border-color: rgb(120, 200, 255); }
@@ -35,9 +35,9 @@
 
 .quest-card-text { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
 .quest-card-name { font-size: 32px; -unity-font-style: bold; color: rgb(255, 255, 255); margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.quest-card-sub { font-size: 24px; color: rgb(190, 196, 214); margin: 2px 0 0 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quest-card-sub { font-size: 24px; color: rgb(208, 198, 181); margin: 2px 0 0 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.quest-badge { width: 130px; height: 44px; margin-left: 10px; flex-shrink: 0; border-radius: 22px; font-size: 28px; -unity-text-align: middle-center; color: rgb(30, 30, 36); }
+.quest-badge { width: 130px; height: 44px; margin-left: 10px; flex-shrink: 0; border-radius: 22px; font-size: 28px; -unity-text-align: middle-center; color: rgb(35, 30, 26); }
 .badge-new { background-color: rgb(255, 204, 90); }
 .badge-ready { background-color: rgb(120, 230, 150); }
 .badge-tracked { background-color: rgb(120, 200, 255); }
@@ -60,7 +60,7 @@
 .quest-reward-icon { width: 44px; height: 44px; -unity-background-scale-mode: scale-to-fit; margin-right: 4px; }
 .quest-reward-value { font-size: 30px; color: rgb(255, 214, 120); margin: 0; padding: 0; }
 .quest-reward-plain { white-space: normal; }
-.quest-later { font-size: 22px; color: rgb(170, 176, 196); white-space: normal; margin-top: 4px; }
+.quest-later { font-size: 22px; color: rgb(189, 178, 161); white-space: normal; margin-top: 4px; }
 
 .quest-buttons { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 110px; flex-shrink: 0; margin-top: 8px; }
 .quest-buttons .btn { margin: 4px 6px; }
@@ -72,5 +72,3 @@
 .quest-abandon.armed { -unity-background-image-tint-color: rgb(255, 255, 255); }
 .quest-abandon:active { background-image: resource("UI/btn_danger_pressed"); }
 
-/* journal tab on the Character screen: the red dot when a quest is new or ready */
-.tab-dot { right: -6px; top: -8px; }

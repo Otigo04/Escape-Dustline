@@ -31,13 +31,13 @@ namespace Dustline.Tests
         }
 
         [TestCase(0, 0)]
-        [TestCase(9, 0)]
-        [TestCase(10, 1)]
-        [TestCase(24, 1)]
-        [TestCase(25, 2)]
-        [TestCase(249, 4)]
-        [TestCase(250, 5)]
-        [TestCase(9999, 5)]
+        [TestCase(99, 0)]
+        [TestCase(100, 1)]
+        [TestCase(399, 1)]
+        [TestCase(400, 2)]
+        [TestCase(7499, 4)]
+        [TestCase(7500, 5)]
+        [TestCase(99999, 5)]
         public void Level_FollowsTheKills(int kills, int level) => Assert.AreEqual(level, WeaponMastery.LevelFor(kills));
 
         [Test]
@@ -47,7 +47,7 @@ namespace Dustline.Tests
             ItemDefinition pistol = Weapon("scrap_pistol");
             int start = state.Wallet.Get(Currency.Coins);
             var levels = new List<int>();
-            for (int i = 0; i < 300; i++)
+            for (int i = 0; i < 7600; i++)
             {
                 int level = WeaponMastery.AddKills(state, pistol);
                 if (level > 0)
@@ -55,7 +55,7 @@ namespace Dustline.Tests
             }
 
             CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5 }, levels);
-            Assert.AreEqual(start + 350, state.Wallet.Get(Currency.Coins));
+            Assert.AreEqual(start + 23000, state.Wallet.Get(Currency.Coins));
             Assert.AreEqual(1, state.QuestsSave.titles.FindAll(t => t == "Scrap Pistol Master").Count);
             Assert.AreEqual(0, WeaponMastery.Kills(state, Weapon("dust_revolver")), "every weapon counts for itself");
         }
@@ -65,8 +65,8 @@ namespace Dustline.Tests
         {
             GameState state = GameState.CreateNew();
             int start = state.Wallet.Get(Currency.Coins);
-            Assert.AreEqual(3, WeaponMastery.AddKills(state, Weapon("rail_gun"), 60));
-            Assert.AreEqual(start + 150, state.Wallet.Get(Currency.Coins));
+            Assert.AreEqual(3, WeaponMastery.AddKills(state, Weapon("rail_gun"), 1200));
+            Assert.AreEqual(start + 3000, state.Wallet.Get(Currency.Coins));
         }
 
         [Test]
@@ -75,7 +75,7 @@ namespace Dustline.Tests
             GameState state = GameState.CreateNew();
             ItemDefinition pistol = Weapon("scrap_pistol");
             WeaponSkin sand = WeaponSkins.Find("sandstorm");
-            WeaponMastery.AddKills(state, pistol, 24);
+            WeaponMastery.AddKills(state, pistol, 399);
             Assert.IsFalse(WeaponMastery.Wear(state, pistol, sand));
             Assert.IsNull(WeaponMastery.SkinOf(state, pistol));
 
@@ -102,11 +102,11 @@ namespace Dustline.Tests
         {
             GameState state = GameState.CreateNew();
             ItemDefinition pistol = Weapon("scrap_pistol");
-            WeaponMastery.AddKills(state, pistol, 70);
+            WeaponMastery.AddKills(state, pistol, 1270);
             WeaponMastery.Wear(state, pistol, WeaponSkins.Find("frostbite"));
 
             GameState copy = GameState.FromSaveData(JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(state.ToSaveData())), Items);
-            Assert.AreEqual(70, WeaponMastery.Kills(copy, pistol));
+            Assert.AreEqual(1270, WeaponMastery.Kills(copy, pistol));
             Assert.AreEqual("frostbite", WeaponMastery.SkinOf(copy, pistol).Id);
 
             SaveData old = GameState.CreateNew().ToSaveData();

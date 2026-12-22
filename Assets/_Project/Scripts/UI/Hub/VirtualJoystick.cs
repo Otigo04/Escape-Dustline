@@ -199,7 +199,7 @@ namespace Dustline.UI
         {
             Painter2D p = context.painter2D;
             var c = new Vector2(Radius, Radius);
-            Circle(p, c, Radius, new Color(0.09f, 0.1f, 0.15f, held ? 0.55f : 0.4f));
+            Circle(p, c, Radius, new Color(0.12f, 0.1f, 0.09f, held ? 0.55f : 0.4f));
             Arc(p, c, Radius - 3f, 0f, 360f, 6f, new Color(Sand.r, Sand.g, Sand.b, held ? 0.75f : 0.5f));
             Arc(p, c, Radius - 16f, 0f, 360f, 2f, new Color(1f, 1f, 1f, 0.12f));
 
@@ -233,7 +233,7 @@ namespace Dustline.UI
             Painter2D p = context.painter2D;
             var c = new Vector2(50f, 50f);
             Circle(p, c + new Vector2(0f, 7f), 52f, new Color(0f, 0f, 0f, 0.3f));
-            Circle(p, c, 50f, new Color(0.2f, 0.22f, 0.3f));
+            Circle(p, c, 50f, new Color(0.25f, 0.22f, 0.19f));
             Circle(p, c, 43f, held ? Sand : new Color(0.86f, 0.78f, 0.6f));
             Circle(p, c + new Vector2(0f, 3f), 30f, new Color(0.72f, 0.62f, 0.45f));
             Circle(p, c, 28f, new Color(0.82f, 0.73f, 0.55f));

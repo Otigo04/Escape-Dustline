@@ -24,14 +24,14 @@ namespace Dustline.Mastery
             }
         }
 
-        // level 1 is Steps[0]
+        // level 1 is Steps[0]. Meant for months: a good raid is 10 to 20 kills, so gold takes about 500 raids with one weapon
         public static readonly Step[] Steps =
         {
-            new Step(10, 50, null),
-            new Step(25, 0, "sandstorm"),
-            new Step(60, 100, "frostbite"),
-            new Step(120, 200, "crimson"),
-            new Step(250, 0, "gold")
+            new Step(100, 250, null),
+            new Step(400, 750, "sandstorm"),
+            new Step(1200, 2000, "frostbite"),
+            new Step(3000, 5000, "crimson"),
+            new Step(7500, 15000, "gold")
         };
 
         public static int MaxLevel => Steps.Length;

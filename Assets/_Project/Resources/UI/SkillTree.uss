@@ -7,16 +7,16 @@
 }
 
 .tree-bar { flex-direction: row; align-items: center; height: 72px; margin: 0 4px 10px 4px; flex-shrink: 0; }
-.tree-points { font-size: 42px; color: rgb(170, 176, 194); margin-right: 26px; }
+.tree-points { font-size: 42px; color: rgb(188, 178, 162); margin-right: 26px; }
 .tree-points.ready { color: rgb(255, 212, 51); }
-.tree-spent { font-size: 30px; color: rgb(170, 176, 194); }
+.tree-spent { font-size: 30px; color: rgb(188, 178, 162); }
 .tree-respec { width: 470px; height: 66px; flex-shrink: 0; flex-direction: row; justify-content: center; align-items: center; }
 .tree-respec.armed { background-color: rgb(190, 70, 60); }
 
 .tree-columns { flex-direction: row; flex-shrink: 0; }
 .tree-branch {
     flex-grow: 1; flex-basis: 0; margin: 0 8px; padding: 10px 12px 4px 12px; border-radius: 22px;
-    background-color: rgba(0, 0, 0, 0.28); border-width: 3px; border-color: rgba(255, 255, 255, 0.12); border-top-width: 8px;
+    background-color: rgba(0, 0, 0, 0.28); border-width: 3px; border-color: rgba(240, 206, 160, 0.12); border-top-width: 8px;
 }
 .tree-combat { border-top-color: rgb(230, 110, 80); }
 .tree-survival { border-top-color: rgb(110, 200, 120); }
@@ -24,11 +24,11 @@
 
 .tree-branch-head { flex-direction: row; justify-content: space-between; align-items: center; height: 54px; margin: 0 6px 6px 6px; }
 .tree-branch-name { font-size: 44px; color: rgb(255, 240, 210); }
-.tree-branch-pts { font-size: 32px; color: rgb(170, 176, 194); }
+.tree-branch-pts { font-size: 32px; color: rgb(188, 178, 162); }
 
 .tree-node {
     flex-direction: row; align-items: center; height: 132px; margin-bottom: 10px; padding: 0 12px;
-    border-radius: 18px; background-color: rgba(255, 255, 255, 0.07); border-width: 2px; border-color: rgba(255, 255, 255, 0.14);
+    border-radius: 18px; background-color: rgba(196, 146, 96, 0.10); border-width: 2px; border-color: rgba(240, 206, 160, 0.14);
 }
 .tree-node.locked { opacity: 0.45; }
 .tree-node.maxed { border-color: rgb(255, 205, 70); }
@@ -37,10 +37,10 @@
 .tree-node-top { flex-direction: row; align-items: center; justify-content: space-between; }
 .tree-node-name { font-size: 36px; color: rgb(255, 255, 255); margin: 0; padding: 0; }
 .tree-node-now { font-size: 30px; margin: 2px 0 0 0; padding: 0; color: rgb(140, 220, 160); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tree-node-next { font-size: 25px; margin: 0; padding: 0; color: rgb(170, 176, 194); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree-node-next { font-size: 25px; margin: 0; padding: 0; color: rgb(188, 178, 162); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .tree-pips { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 8px; }
-.tree-pip { width: 20px; height: 20px; margin: 0 3px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.16); border-width: 2px; border-color: rgba(255, 255, 255, 0.25); }
+.tree-pip { width: 20px; height: 20px; margin: 0 3px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.16); border-width: 2px; border-color: rgba(240, 206, 160, 0.25); }
 .tree-pip.double { width: 28px; border-radius: 6px; }
 .tree-pip.on { background-color: rgb(255, 205, 70); border-color: rgb(255, 236, 170); }
 

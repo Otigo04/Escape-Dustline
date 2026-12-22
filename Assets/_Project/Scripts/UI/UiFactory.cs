@@ -9,7 +9,7 @@ namespace Dustline.UI
     // Small helpers to build uGUI in code, matching the existing UI (legacy Text, 1920x1080 reference).
     public static class UiFactory
     {
-        public static readonly Color PanelColor = new Color(0.08f, 0.09f, 0.1f, 0.85f);
+        public static readonly Color PanelColor = new Color(0.1f, 0.09f, 0.07f, 0.85f);
         public static readonly Color TextColor = new Color(0.93f, 0.93f, 0.9f, 1f);
 
         static Font DefaultFont => GameFont.Legacy;

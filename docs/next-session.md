@@ -15,9 +15,17 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
+## Stand 22.12. nachmittags, PC: Fenster-Look, Waffenmodelle, Reiter
+
+- **13 alte Waffen neu gebaut** (`tools/blender/make_guns_clean.py`). Ursache der Dellen und des Durchstechens: `style.JITTER` verschob beim Export jeden Punkt um bis zu 1 cm. Waffen nie damit exportieren. Das Skript meldet Flächenpaare, die flackern würden, Soll 0. Gemalte Icons blieben, 8 gerenderte sind neu. `make_items.py`/`make_weapons.py` für diese Waffen nicht mehr laufen lassen.
+- **Neuer Fenster-Look „Werkstatt“** statt Dunkelblau: `tools/make_ui_skin.py` malt Blech, Kupferwinkel, Karten, Reiter, runde Knöpfe und färbt die gemalten Knöpfe um. Vorlagen in `tools/ui_source/`. Alle Navy-Töne in USS und UI-Code sind warm.
+- **Reiter mit rotem Punkt:** ein `Button` mit Kindern misst seinen eigenen Text nicht mehr und schrumpft. Punkte nur über `UiKit.AddDot`. Alle 32 Fensterseiten offscreen gerendert und auf zu kleine Knöpfe und abgeschnittenen Text geprüft.
+- **Meisterschaft jetzt für Monate:** 100/400/1200/3000/7500 Kills, Coins 250/750/2000/5000/15000.
+- **Offen:** nicht im Play-Mode und nicht auf dem Handy angesehen.
+
 ## Stand 22.12. mittags, PC: Waffen-Meisterschaft (Paket 2, erster Teil)
 
-- **Regeln** in `Scripts/Mastery/WeaponMastery.cs`: 10/25/60/120/250 Kills je Waffe geben Stufe 1 bis 5. Coins 50/0/100/200/0, Skins ab Stufe 2 (Sandstorm, Frostbite, Crimson, Gold), Stufe 5 dazu Titel „<Waffe> Master“. Bewusst kein Schadensbonus. Belohnung kommt sofort beim Kill.
+- **Regeln** in `Scripts/Mastery/WeaponMastery.cs`: 100/400/1200/3000/7500 Kills je Waffe geben Stufe 1 bis 5. Coins 250/750/2000/5000/15000, Skins ab Stufe 2 (Sandstorm, Frostbite, Crimson, Gold), Stufe 5 dazu Titel „<Waffe> Master“. Bewusst kein Schadensbonus. Belohnung kommt sofort beim Kill.
 - **Zuordnung:** `DamageInfo.Weapon` nennt die Waffe des tödlichen Treffers, auch bei Brand, Blitz und Sprenggeschoss. Granaten und Fässer zählen für keine Waffe.
 - **Skins** (`WeaponSkins`) tauschen nur Materialfarben am 3D-Modell in der Hand. Leuchtteile, Glas, Gummi und Schwarz bleiben. Die 2D-Symbole bleiben wie sie sind.
 - **Seite:** Reiter „Weapons“ im Charakterfenster (`MasteryView`, 3D-Ansicht `WeaponPreview`). Gesperrte Skins kann man ansehen, nicht tragen.

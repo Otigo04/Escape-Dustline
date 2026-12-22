@@ -72,6 +72,24 @@ namespace Dustline.UI
             return b;
         }
 
+        // A red dot on the corner of a button. A Button only measures its own text while it has no children, so the text
+        // moves into a child label first; without that the button shrinks to a stub.
+        public static VisualElement AddDot(Button button, string className)
+        {
+            if (!string.IsNullOrEmpty(button.text))
+            {
+                string text = button.text;
+                button.text = "";
+                button.Add(Text(text, "btn-label"));
+                button.AddToClassList("has-icon");
+            }
+
+            VisualElement dot = Div("dot-badge", className);
+            dot.pickingMode = PickingMode.Ignore;
+            button.Add(dot);
+            return dot;
+        }
+
         public static VisualElement Icon(Sprite sprite, params string[] classes)
         {
             var e = Div(classes);

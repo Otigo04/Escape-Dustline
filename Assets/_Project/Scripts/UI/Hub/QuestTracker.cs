@@ -45,7 +45,7 @@ namespace Dustline.UI
             box.style.width = Width;
             box.style.paddingLeft = box.style.paddingRight = 14f;
             box.style.paddingTop = box.style.paddingBottom = 6f;
-            box.style.backgroundColor = new Color(0.08f, 0.09f, 0.13f, 0.6f);
+            box.style.backgroundColor = new Color(0.1f, 0.09f, 0.08f, 0.6f);
             box.style.borderTopLeftRadius = box.style.borderTopRightRadius = box.style.borderBottomLeftRadius = box.style.borderBottomRightRadius = 14f;
             box.style.display = DisplayStyle.None;
             box.style.borderTopWidth = box.style.borderBottomWidth = box.style.borderLeftWidth = box.style.borderRightWidth = 2f;
@@ -135,7 +135,7 @@ namespace Dustline.UI
         {
             open = !open;
             chevron.style.rotate = new Rotate(open ? 135f : 45f);
-            box.style.backgroundColor = new Color(0.08f, 0.09f, 0.13f, open ? 0.82f : 0.6f);
+            box.style.backgroundColor = new Color(0.1f, 0.09f, 0.08f, open ? 0.82f : 0.6f);
             nextRefresh = 0f;
         }
 

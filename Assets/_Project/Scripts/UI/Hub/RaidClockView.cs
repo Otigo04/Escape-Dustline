@@ -35,7 +35,7 @@ namespace Dustline.UI
             pill.style.paddingLeft = pill.style.paddingRight = 16f;
             pill.style.justifyContent = Justify.Center;
             pill.style.alignItems = Align.Center;
-            pill.style.backgroundColor = new Color(0.08f, 0.09f, 0.13f, 0.78f);
+            pill.style.backgroundColor = new Color(0.1f, 0.09f, 0.08f, 0.78f);
             SetRadius(pill.style, 18f);
             SetBorder(pill.style, 3f, new Color(1f, 1f, 1f, 0.18f));
             time = new Label("") { pickingMode = PickingMode.Ignore };

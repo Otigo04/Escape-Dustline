@@ -9,7 +9,7 @@
 
 .mail-row {
     flex-direction: row; align-items: center; height: 104px; margin: 5px 6px; padding: 0 18px 0 10px; flex-shrink: 0;
-    border-radius: 18px; background-color: rgba(255, 255, 255, 0.06); border-width: 3px; border-color: rgba(255, 255, 255, 0.08);
+    border-radius: 18px; background-color: rgba(196, 146, 96, 0.09); border-width: 3px; border-color: rgba(240, 206, 160, 0.08);
 }
 .mail-row.selected { border-width: 5px; border-color: rgb(255, 222, 80); }
 .mail-row.unread { background-color: rgba(255, 204, 90, 0.12); }
@@ -20,9 +20,9 @@
 .mail-row-text { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
 .mail-row-subject { font-size: 32px; color: rgb(255, 255, 255); margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mail-row.unread .mail-row-subject { color: rgb(255, 214, 120); }
-.mail-row-sub { font-size: 24px; color: rgb(190, 196, 214); margin: 2px 0 0 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mail-row-sub { font-size: 24px; color: rgb(208, 198, 181); margin: 2px 0 0 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.mail-badge { width: 110px; height: 44px; margin-left: 10px; flex-shrink: 0; border-radius: 22px; font-size: 28px; letter-spacing: 2px; -unity-text-align: middle-center; color: rgb(30, 30, 36); }
+.mail-badge { width: 110px; height: 44px; margin-left: 10px; flex-shrink: 0; border-radius: 22px; font-size: 28px; letter-spacing: 2px; -unity-text-align: middle-center; color: rgb(35, 30, 26); }
 .badge-gift { background-color: rgb(120, 230, 150); }
 .badge-new { background-color: rgb(255, 204, 90); }
 
