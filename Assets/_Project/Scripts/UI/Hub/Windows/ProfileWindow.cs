@@ -281,7 +281,8 @@ namespace Dustline.UI
             body.Add(WindowParts.Section("Raids"));
             Tiles(body,
                 ("Raids", s.raids.ToString()), ("Extracted", s.extractions.ToString()), ("Died", s.deaths.ToString()),
-                ("Survival rate", Percent(s.SurvivalRate)), ("Loot value", s.lootValue + " c"));
+                ("Survival rate", Percent(s.SurvivalRate)), ("Loot value", s.lootValue + " c"),
+                ("Best raid", s.bestLootValue + " c"), ("Most kills", s.bestKills.ToString()));
 
             body.Add(WindowParts.Section("Kills"));
             Tiles(body,

@@ -451,12 +451,8 @@ namespace Dustline.UI
             aimStick.Cancel();
             controls.style.display = DisplayStyle.None;
 
-            var panel = UiKit.Div("result");
             bool tutorialDone = extracted && manager.TutorialRun;
-            var title = UiKit.Text(tutorialDone ? "TUTORIAL COMPLETE" : extracted ? "EXTRACTED" : "YOU DIED", "result-title");
-            title.style.color = extracted ? new Color(0.4f, 0.9f, 0.5f) : new Color(0.95f, 0.3f, 0.3f);
-            panel.Add(title);
-
+            string title = tutorialDone ? "TUTORIAL COMPLETE" : extracted ? "EXTRACTED" : "YOU DIED";
             string subtitle = extracted ? "Loot secured in storage, supplies stay packed" : "Everything in your backpack is lost";
             if (result.ItemsNotStored > 0)
             {
@@ -464,12 +460,11 @@ namespace Dustline.UI
                 subtitle += $"\nStorage full: {(packed > 0 ? $"{packed} stay in your backpack" : "")}" +
                             $"{(packed > 0 && result.ItemsLost > 0 ? ", " : "")}{(result.ItemsLost > 0 ? $"{result.ItemsLost} left behind" : "")}";
             }
-            if (result.XpEarned > 0)
-                subtitle += $"\n+{result.XpEarned} XP   |   {result.Kills} {(result.Kills == 1 ? "kill" : "kills")}";
             if (tutorialDone)
                 subtitle = $"LEVEL UP!  You are level {GameSession.Current.Profile.Level}  |  +1 skill point\n" +
                            $"+{RaidManager.TutorialCoins} coins   +{RaidManager.TutorialCrystals} crystals";
-            panel.Add(UiKit.Text(subtitle, "result-sub"));
+
+            var show = new RaidResultShow(result, title, subtitle, manager.ReturnToBase);
             // what the raid did for the quests (Dustline.Quests), at most three lines so the result keeps its size
             List<string> questLines = Quests.QuestRaidDirector.LastLines;
             if (!manager.TutorialRun && questLines.Count > 0)
@@ -477,29 +472,11 @@ namespace Dustline.UI
                 var quest = UiKit.Text(string.Join("\n", questLines.GetRange(0, Mathf.Min(3, questLines.Count))), "result-sub");
                 quest.style.color = new Color(1f, 0.84f, 0.47f);
                 quest.style.fontSize = 26f;
-                panel.Add(quest);
+                show.Middle.Add(quest);
             }
             if (!manager.TutorialRun)
-                AddNextGoal(panel);
-
-            var items = UiKit.Div("result-items");
-            foreach (ItemStack stack in StorageWindow.Group(new List<ItemStack>(result.Items)))
-            {
-                var tile = UiKit.Div("result-item");
-                Color rarity = RarityColors.Get(stack.Item.Rarity);
-                tile.style.borderTopColor = tile.style.borderBottomColor = tile.style.borderLeftColor = tile.style.borderRightColor = rarity;
-                tile.Add(UiKit.ItemIcon(stack.Item, "result-item-icon"));
-                if (stack.Count > 1)
-                    tile.Add(UiKit.Text(stack.Count.ToString(), "result-item-count"));
-                if (!extracted)
-                    tile.style.opacity = 0.55f;
-                items.Add(tile);
-            }
-
-            panel.Add(items);
-            panel.Add(UiKit.Btn("Continue", manager.ReturnToBase, "btn-primary", "btn-big"));
-            safe.Add(panel);
-            UiKit.PopChildren(items);
+                AddNextGoal(show.Middle);
+            safe.Add(show);
         }
     }
 }

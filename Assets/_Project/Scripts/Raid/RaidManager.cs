@@ -345,9 +345,24 @@ namespace Dustline.Raid
                 state.FinishTutorial();
             }
 
+            long lootValue = 0;
+            if (extracted)
+                foreach (ItemStack stack in Concat(loot, inSafe))
+                    lootValue += (long)stack.Item.SellValue * stack.Count;
+            int value = (int)Math.Min(lootValue, int.MaxValue);
+            (bool lootRecord, bool killRecord) = TutorialRun ? (false, false) : RaidShowMath.UpdateRecords(state.Stats, extracted, value, Kills);
+            int levelBefore = state.Profile.Level, xpBefore = state.Profile.Xp;
+
             state.Profile.AddXp(xp);
             state.NotifyStatsChanged();
-            Result = new RaidResult(outcome, items, notStored, Kills, xp, lost);
+            Result = new RaidResult(outcome, items, notStored, Kills, xp, lost)
+            {
+                LootValue = value,
+                LootRecord = lootRecord,
+                KillRecord = killRecord,
+                LevelBefore = levelBefore,
+                XpBefore = xpBefore
+            };
             FreezePlayer();
             Ended?.Invoke(Result);
 

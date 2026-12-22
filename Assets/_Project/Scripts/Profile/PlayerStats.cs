@@ -19,6 +19,9 @@ namespace Dustline.Profile
         public int shotsHit;
         public int grenadesThrown;
         public int lootValue;
+        // the best single raid (older files: 0, the next raid sets them)
+        public int bestLootValue;
+        public int bestKills;
 
         public int Kills => scavengerKills + raiderKills + bossKills;
         public float Accuracy => shotsFired > 0 ? Math.Min(1f, shotsHit / (float)shotsFired) : 0f;

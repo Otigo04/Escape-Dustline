@@ -928,13 +928,24 @@ namespace Dustline.Fx
                 {
                     Vector3 ground = new Vector3(position.x, position.y - 0.5f, position.z);
                     Emit(ring, ground, Vector3.zero, 2.2f + 0.3f * r, new Color(color.r, color.g, color.b, 0.8f), 0.4f);
+                    // a pillar of light: soft glows stacked upwards, the higher the smaller and the later gone
+                    const int pillar = 9;
+                    for (int i = 0; i < pillar; i++)
+                    {
+                        float h = i / (float)(pillar - 1);
+                        Emit(glow, ground + Vector3.up * (0.2f + 4.2f * h), Vector3.up * 0.4f, Mathf.Lerp(1.3f, 0.6f, h),
+                            new Color(color.r, color.g, color.b, 0.75f * (1f - 0.5f * h)), 0.7f + 0.25f * (r - 3f) + 0.4f * h);
+                    }
                 }
             }
 
             ShowLight(FxLightKind.Small, position + Vector3.up * 0.5f, color, 2.5f + r * 0.8f, 4f, 0.2f);
             Play(FxSynth.Sound.Reveal, position, 0.75f, 0.85f + 0.09f * r);
             if (r >= 3f)
+            {
                 Shake.AddTrauma(0.06f + 0.02f * (r - 3f));
+                RequestHitStop(0.08f + 0.03f * (r - 3f));
+            }
         }
 
         public void Sparkle(Vector3 position)

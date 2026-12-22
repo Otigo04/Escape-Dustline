@@ -18,6 +18,15 @@ namespace Dustline.Raid
 
         public int Kills { get; }
 
+        // Sell value of the loot brought home, the safe container included.
+        public int LootValue { get; set; }
+        // This raid beat the best one so far (RaidShowMath.UpdateRecords).
+        public bool LootRecord { get; set; }
+        public bool KillRecord { get; set; }
+        // Where the XP bar stood before the raid's XP.
+        public int LevelBefore { get; set; } = 1;
+        public int XpBefore { get; set; }
+
         // Experience the player got for the raid (already added to the profile).
         public int XpEarned { get; }
 
