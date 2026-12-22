@@ -71,6 +71,7 @@ namespace Dustline.Quests
                 case "the_dynamo": return "The Dynamo";
                 case "the_compactor": return "The Compactor";
                 case "the_reaper": return "The Reaper";
+                case "the_switchman": return "The Switchman";
                 default: return "a boss";
             }
         }
@@ -123,6 +124,7 @@ namespace Dustline.Quests
                 case "suburbs": return "the Suburbs";
                 case "industrial": return "the Industrial Zone";
                 case "fields": return "the Harvest Fields";
+                case "depot": return "the Rail Depot";
                 default: return System.Array.Find(Raid.RaidMaps.All, m => m.Id == id)?.Name ?? id;
             }
         }
@@ -142,6 +144,8 @@ namespace Dustline.Quests
                 else if (c == QuestKinds.InWheat) parts.Add("hidden in the crop");
                 else if (c == QuestKinds.Storm) parts.Add("during the dust storm");
                 else if (c == QuestKinds.RingStands) parts.Add("before his wheat ring is gone");
+                else if (c == QuestKinds.OnTrain) parts.Add("while riding a moving train");
+                else if (c == QuestKinds.The415) parts.Add("on the 4:15");
                 else if (c == "energy") parts.Add("with an energy weapon");
                 else if (c.StartsWith("weapon:", StringComparison.Ordinal)) parts.Add("with the " + Name(c.Substring(7), itemName));
                 else if (c.StartsWith(QuestKinds.Buff, StringComparison.Ordinal)) parts.Add("on " + Name(QuestKinds.ConditionItem(c), itemName));

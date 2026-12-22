@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "id": "quests.depot",
+  "quests": [
+    {
+      "id": "Q-MAIN-8-01", "giver": "mara", "act": 8, "level": 12, "name": "On Time", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-MAIN-1-02" ],
+      "offer": "You hear the whistle at night too? Good. Then it is not only me. Nobody has sold a ticket at the Depot for years, and the trains still run. On time. They never ran on time when we had a government. Go into the big hall, stand under the board, and read it to me when you are back. All of it.",
+      "turnin": "Freight, express, freight. Yes. And the last line? '4:15. Expected.' ... Expected. (she puts the cup down very carefully) That train left, runner. I stood on the platform and waved.",
+      "objectives": [
+        { "kind": "VISIT", "place": "d_board", "hold": 10 },
+        { "kind": "EXTRACT", "maps": [ "depot" ] }
+      ],
+      "reward": { "coins": 300, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-MAIN-8-02", "giver": "mara", "act": 8, "level": 13, "name": "Expected", "type": "FETCH", "maps": [ "depot" ], "after": [ "Q-MAIN-8-01" ],
+      "offer": "When Tungelheim was cleared, the last train out was the 4:15. The man in the signal box was Konrad Ahlers. He once stopped an express for a hedgehog and wrote a report about it. He wrote a report about everything. So he wrote about that night too. Bring me his log.",
+      "turnin": "'4:10. Next box does not answer. 4:14. Points set. 4:15. Departed on time. 4:16. Wrong line.' ... And then nothing, half a page. And then every night, in the same clean hand: '4:15. Expected.' Every night, runner. There is one from yesterday.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_signal_log", "maps": [ "depot" ], "places": [ "d_signal_box" ] }
+      ],
+      "reward": { "coins": 380, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-8-03", "giver": "mara", "act": 8, "level": 15, "name": "The Missing Flap", "type": "FETCH", "maps": [ "depot" ], "after": [ "Q-MAIN-8-02" ],
+      "offer": "Who was on that train? The conductor left a list on the platform, they always make two. And something else. That board has a little plate for every word: delayed, cancelled, expected. In the last line one plate is missing. Konrad does not lose things. He sat by the hump tower a lot. Look there.",
+      "turnin": "Two hundred and twelve names. Number eighty is mine. I gave my seat to a girl with a cat. ... And this is the plate? 'ARRIVED.' Never used, not a scratch. He took it down himself, so that nobody could put it up too early.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_passenger_list", "maps": [ "depot" ], "places": [ "d_platform" ] },
+        { "kind": "FETCH", "item": "q_arrived_flap", "maps": [ "depot" ], "places": [ "d_hump_tower" ] }
+      ],
+      "reward": { "coins": 480, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-8-04", "giver": "mara", "act": 8, "level": 16, "name": "The Switchman", "type": "BOSS", "maps": [ "depot" ], "after": [ "Q-MAIN-8-03" ],
+      "offer": "He keeps the line clear. That is all he does. Every train on time, so that the one that is late finds an open track. Whoever stands in the way is an obstacle, and there is a rule for obstacles. He is at the turntable. Watch his lantern, runner. Even now he gives a signal first. End his shift.",
+      "turnin": "So it is over. Sit down, I made soup. ... (far away, a whistle) ... What time is it? (she does not look at the clock) No. Do not tell me. I know what time it is.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_switchman" }
+      ],
+      "reward": { "coins": 900, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-MAIN-8-05", "giver": "mara", "act": 8, "level": 24, "name": "Arrived", "type": "MULTI", "final": true, "maps": [ "depot" ], "after": [ "Q-MAIN-8-04" ],
+      "offer": "You cannot send a man home while his train is still out. The 4:15 comes in every night, lit and empty, and he writes 'expected', because nobody ever gets off. So keep the platforms clear for a while. Relieve him, at night, when he is on duty. Hang the plate where it belongs. And take that train, runner. Somebody has to arrive.",
+      "turnin": "You came up the station road with your bag on your shoulder, like people used to. I had to hold on to the table. ... And the board rattled once, and then the last line stayed? '4:15. ARRIVED.' (she ticks number eighty on the list) One of us, anyway. It is a start.",
+      "issue": [ { "item": "q_arrived_flap", "count": 1 } ],
+      "objectives": [
+        { "kind": "RAIDS", "count": 4, "maps": [ "depot" ], "min_kills": 8 },
+        { "kind": "BOSS", "target": "the_switchman", "cond": [ "night" ] },
+        { "kind": "PLACE", "item": "q_arrived_flap", "place": "d_board", "hold": 5 },
+        { "kind": "EXTRACT", "maps": [ "depot" ], "cond": [ "the_415" ] }
+      ],
+      "reward": { "coins": 3200, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "drumbeat_smg", "count": 1 } ], "title": "Stationmaster" }
+    },
+
+    {
+      "id": "Q-QM-08-01", "giver": "quartermaster", "chapter": 8, "rank": 3, "level": 12, "name": "First Class", "type": "MULTI", "maps": [ "depot" ],
+      "offer": "The Nordstern was the most expensive train in the country. It got as far as our siding and stayed. Rich people travel with a doctor, and doctors travel with a bag. Start in the dining car, then go through the compartments. Knock first. I know. Knock anyway.",
+      "turnin": "Bandages, good ones. And a menu. Seven courses, and somebody ticked the fish. ... You say the tables are still laid? For how many? No, do not tell me the number. I would remember it.",
+      "objectives": [
+        { "kind": "VISIT", "place": "d_dining_car", "hold": 10 },
+        { "kind": "SEARCH", "count": 4, "maps": [ "depot" ], "place": "d_nordstern" }
+      ],
+      "reward": { "coins": 300, "xp_tier": "L", "items": [ { "item": "antibiotics", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-08-02", "giver": "quartermaster", "chapter": 8, "rank": 4, "level": 14, "name": "Night Sleeper", "type": "VISIT", "maps": [ "depot" ], "after": [ "Q-QM-08-01" ],
+      "offer": "A runner slept in the Nordstern, in a real bed, and came back rested. Nobody here is rested. That is a symptom. Go into the sleeping car at night and lie down for half a minute. Boots off the blanket. Then tell me exactly what you noticed.",
+      "turnin": "It rocked. (writes) The car has stood on that siding for years, there is no engine, and it rocked. And you nearly fell asleep. ... Pulse normal. Pupils normal. Do not go there tired, runner. I do not think it is dangerous. I think you would miss your stop.",
+      "objectives": [
+        { "kind": "VISIT", "place": "d_sleeper", "hold": 30, "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 420, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-08-03", "giver": "quartermaster", "chapter": 8, "rank": 4, "level": 16, "name": "Hot Water", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-QM-08-02" ],
+      "offer": "Three burns this week, all from steam. Steam means a boiler, and a boiler means that somebody shovels coal and somebody fills the water. So who? Look at the heap in the coal yard, and at the tower. And use the salve out there. I want to know if it is any good on people who do not hold still.",
+      "turnin": "The heap gets smaller, there is a shovel, and the handle is warm. And the tower is full to the brim, in a dry year. And no footprints but yours. (turns the page) The salve works. That is what I am going to write down. Only that.",
+      "objectives": [
+        { "kind": "VISIT", "place": "d_coal_yard", "hold": 15 },
+        { "kind": "VISIT", "place": "d_water_tower", "hold": 10 },
+        { "kind": "USE", "item": "healing_salve", "count": 3 }
+      ],
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-08-04", "giver": "quartermaster", "chapter": 8, "rank": 4, "level": 20, "name": "Headcount", "type": "EXTRACT", "maps": [ "depot" ], "after": [ "Q-QM-08-03", "Q-MAIN-8-04" ],
+      "offer": "I had thirty-one patients that night and wanted them on the 4:15. They told me it was full. I was angry about that for a year. ... You know the rest. Now I would like to count somebody getting off that train. Three times, please. Once is luck, twice is a mistake in the notes.",
+      "turnin": "One, two, three. All three times you, all three times in one piece. Do you know what the lamp in the coach smells like? Lavender. Somebody still changes the little bags. ... Thirty-one, runner. They walked, and they cursed me, and they lived.",
+      "objectives": [
+        { "kind": "EXTRACT", "count": 3, "maps": [ "depot" ], "cond": [ "the_415" ] }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+    },
+
+    {
+      "id": "Q-WD-09-01", "giver": "weapon_dealer", "chapter": 9, "rank": 3, "level": 12, "name": "Rolling Barrel", "type": "KILL", "maps": [ "depot" ],
+      "offer": "Standing still and hitting something, youngster, my aunt can do that. Get up on the freight train. It goes at the speed of a beer cart, it shakes like my uncle, and it takes you past everybody who wants to shoot you. Six of them, from the wagon. Aim a little behind. No. In front. You will find out.",
+      "turnin": "Six! And did they wave? In my day people waved at trains. ... So it was in front? Good. I was never sure. I always fell off before I could check.",
+      "objectives": [
+        { "kind": "KILL", "count": 6, "maps": [ "depot" ], "cond": [ "on_train" ] }
+      ],
+      "reward": { "coins": 360, "xp_tier": "L", "items": [ { "item": "ammo_rifle_ap", "count": 60 } ] }
+    },
+    {
+      "id": "Q-WD-09-02", "giver": "weapon_dealer", "chapter": 9, "rank": 3, "level": 14, "name": "Last Call at the Terminus", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-WD-09-01" ],
+      "offer": "The Hotel Terminus had the best bar in Tungelheim. My beer, their glasses. One rule: no long guns inside. The raiders camp all over the yard now, and nobody told them. So tell them. With a pistol, we have manners. And stand on the square for a moment, by the clock pillar. That is where I always waited for the tram.",
+      "turnin": "Is the sign still lit? Three letters? Which ones? ... T, E, R. Ha. My tab is on the wall behind that bar. Two hundred and six beers. If the place ever opens again, youngster, you have never seen me.",
+      "objectives": [
+        { "kind": "VISIT", "place": "d_square", "hold": 15 },
+        { "kind": "KILL", "count": 10, "maps": [ "depot" ], "cond": [ "pistol" ] }
+      ],
+      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 3 } ] }
+    },
+    {
+      "id": "Q-WD-09-03", "giver": "weapon_dealer", "chapter": 9, "rank": 3, "level": 18, "name": "Signal Distance", "type": "BOSS", "maps": [ "depot" ], "after": [ "Q-WD-09-02", "Q-MAIN-8-04" ],
+      "offer": "Everybody runs up to the Switchman, and then everybody stands on his turntable. Never stand on a thing that belongs to the other man. Keep your distance, youngster. Twelve meters when he falls. Read the board, count the gates, let the wagon go by. Then shoot. It is like brewing: most of it is waiting.",
+      "turnin": "From twelve meters. And he held the lantern up when it was over? Green? ... Hm. That means you may pass. (looks for something under the counter for a long time) Here. They used it to thaw the points in winter. He would want it to stay in the trade.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_switchman", "cond": [ "dist:12" ] }
+      ],
+      "reward": { "coins": 280, "xp_tier": "Boss", "items": [ { "item": "dust_torch", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-AD-09-01", "giver": "armor_dealer", "chapter": 9, "rank": 2, "level": 12, "name": "Stand Clear", "type": "MULTI", "one_raid": true, "maps": [ "depot" ],
+      "offer": "I sent recruits to the Depot for one week, every year. Not to fight. To cross a track. Goods shed, signal box, platform, all in one go. Bell, lamp, look, walk. In that order. The express does not stop, recruit. It does not even slow down. It never knew you were there.",
+      "turnin": "Three tracks, both feet. Passed. I had one man who said he does not need the bell, he hears a train coming. (short silence) Take the boots. Steel toes. They will not help you against a train. They help you remember where your feet are.",
+      "objectives": [
+        { "kind": "VISIT", "place": "d_goods_shed", "hold": 3 },
+        { "kind": "VISIT", "place": "d_signal_box", "hold": 3 },
+        { "kind": "VISIT", "place": "d_platform", "hold": 3 }
+      ],
+      "reward": { "coins": 320, "xp_tier": "L", "items": [ { "item": "heavy_boots", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-09-02", "giver": "armor_dealer", "chapter": 9, "rank": 3, "level": 14, "name": "Ticket Control", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-AD-09-01" ],
+      "offer": "The marshalling yard is a maze, soldier, and every few minutes somebody moves the walls. Do not learn the way. Learn the sound. When the shunter whistles, a door closes and another one opens. Hold the middle until you understand it. And check the tickets of twelve raiders.",
+      "turnin": "Twelve without a ticket. That was a serious offence once. Forty marks and a very long talk. ... You came out on the other side than you went in? Good. Whoever uses the same door twice in there is somebody I have to write a letter about.",
+      "objectives": [
+        { "kind": "VISIT", "place": "d_yard", "hold": 20 },
+        { "kind": "KILL", "count": 12, "target": "raider", "maps": [ "depot" ] }
+      ],
+      "reward": { "coins": 620, "xp_tier": "XL", "items": [ { "item": "tactical_pack", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-09-03", "giver": "armor_dealer", "chapter": 9, "rank": 3, "level": 17, "name": "The Wall on Wheels", "type": "KILL", "maps": [ "depot" ], "after": [ "Q-AD-09-02" ],
+      "offer": "Cover is something you walk to. Usually. On the freight track the cover drives past every two minutes and takes you along. Helmet on, up on the wagon, eight raiders. Keep your head below the edge until you need it. And get off before the end of the line, soldier. There is a buffer there. It has never lost.",
+      "turnin": "Eight. The raiders now shoot at every freight train, whether you are on it or not. Do you know how much ammunition that costs them in one day? I do. I sat there with a notebook. It was a very good day.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "depot" ], "cond": [ "on_train", "wear:riot_helmet" ] }
+      ],
+      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-09-04", "giver": "armor_dealer", "chapter": 9, "rank": 3, "level": 21, "name": "Six Minutes", "type": "MULTI", "one_raid": true, "raid_minutes": 6, "maps": [ "depot" ], "after": [ "Q-AD-09-03" ],
+      "offer": "The first 4:15 of the raid, soldier. Not the next one. You go in, you read the board, you put six of them down, and when the doors close you are on the right side of them. All in one go. Punctuality is not politeness. That night it was the whole difference.",
+      "turnin": "On the first one. (looks at his own watch, then at you) I had a seat too, you know. Chief of police, second coach, by the window. I was at the gate with a megaphone and I missed it. ... I have never been late since. Dismissed, soldier.",
+      "objectives": [
+        { "kind": "VISIT", "place": "d_board", "hold": 5 },
+        { "kind": "KILL", "count": 6, "maps": [ "depot" ] },
+        { "kind": "EXTRACT", "maps": [ "depot" ], "cond": [ "the_415" ] }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+    },
+
+    {
+      "id": "Q-SD-08-01", "giver": "scrap_dealer", "chapter": 8, "rank": 4, "level": 12, "name": "No Ticket", "type": "VISIT", "maps": [ "depot" ],
+      "offer": "Forty years with a railwayman, child, and I never once paid for a ride. There is an art to it. You let the engine pass. You let the first wagon pass. Then you walk next to it as if you worked there, and you step up. Ride the freight for a bit. If somebody asks: you are the inspector.",
+      "turnin": "Look at you, soot behind both ears. And? Did anybody ask? ... Nobody. No driver either, you say. You looked, and the seat was empty, and there was a sandwich. Fresh? (raises a hand) No. I did not ask that.",
+      "objectives": [
+        { "kind": "VISIT", "place": "d_freight_line", "hold": 12, "cond": [ "on_train" ] }
+      ],
+      "reward": { "coins": 360, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-08-02", "giver": "scrap_dealer", "chapter": 8, "rank": 4, "level": 13, "name": "Fell Off a Train", "type": "SEARCH", "maps": [ "depot" ], "after": [ "Q-SD-08-01" ],
+      "offer": "People ask me where my goods come from, and I say: fell off a train. It is time that this is true for once. Some of the freights carry a crate. Open two while the train is moving, child. At the stop the raiders help you carry. That is not the kind of help you want.",
+      "turnin": "And who are they for? Let me see the label. 'Station Tungelheim, lost property, please hold.' ... Every crate, every train, the same address. He sends it round and round, child, until somebody comes and asks for it. Well. We asked.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 2, "maps": [ "depot" ], "cond": [ "on_train" ] }
+      ],
+      "reward": { "coins": 480, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-SD-08-03", "giver": "scrap_dealer", "chapter": 8, "rank": 4, "level": 15, "name": "The Handcar", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-SD-08-02" ],
+      "offer": "On our wedding day it rained and the train was cancelled. So my husband borrowed the handcar. In his good suit, child, pumping like a madman, and I sat in front with the cake. It still stands up there behind the coal. Pack something from the goods shed and leave the way we did. It is loud. We were louder.",
+      "turnin": "You hear it squeak through the whole valley? That squeak is forty-one years old. He always wanted to oil it, and I always said: do not dare. ... What did you pack? Hm. We had cake. But it will do.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 3, "maps": [ "depot" ], "place": "d_goods_shed" },
+        { "kind": "EXTRACT", "maps": [ "depot" ], "place": "d_exit_handcar" }
+      ],
+      "reward": { "coins": 620, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-08-04", "giver": "scrap_dealer", "chapter": 8, "rank": 4, "level": 19, "name": "Ten Past Four", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-SD-08-03", "Q-SD-05-05", "Q-MAIN-8-04" ],
+      "offer": "'Next box does not answer.' That was my husband's box, child. Every night at ten past four he rang Konrad: line is clear, how is your back. That night the Foreman's men were on the stairs, and he ran. Konrad waited for the call, and then he had to guess. ... I let the watch run down. It stopped where it should. Put it on his desk, and sit there a little.",
+      "turnin": "You sat there, and then the telephone rang? Once? (she says nothing for a long time) It has no cable, child. I sold that cable myself. ... Two old men who each thought it was his fault. Let them talk. Come, we close early today.",
+      "issue": [ { "item": "q_pocket_watch", "count": 1 } ],
+      "objectives": [
+        { "kind": "PLACE", "item": "q_pocket_watch", "place": "d_signal_box", "hold": 5 },
+        { "kind": "VISIT", "place": "d_signal_box", "hold": 30, "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 600, "xp_tier": "XL" }
+    }
+  ]
+}

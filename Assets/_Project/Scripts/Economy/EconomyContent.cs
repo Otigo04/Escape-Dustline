@@ -122,6 +122,7 @@ namespace Dustline.Economy
             new Item("dynamo_core", "Item_DynamoCore", "Dynamo's Core", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 1, 1, 1400, 0, "gold_ring", "Still spinning. The whole plant went quiet without it."),
             new Item("compactor_plate", "Item_CompactorPlate", "Compactor's Plate", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 2, 2, 1, 1500, 0, "gold_ring", "A car door, pressed flat, with a dent for every scavenger."),
             new Item("reaper_sickle", "Item_ReaperSickle", "Reaper's Sickle", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 2, 1, 1500, 0, "gold_ring", "Never blunt. He had all the time in the world for it."),
+            new Item("signal_lantern", "Item_SignalLantern", "Switchman's Lantern", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 2, 1, 1500, 0, "gold_ring", "Red, then green. He never once mixed them up. Except once."),
             new Item("metal_plate", "Item_MetalPlate", "Metal Plate", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Tools, 1, 1, 10, 20, 0, "metal", "Flattened, cut and drilled. Ready for armor."),
             new Item("gun_parts", "Item_GunParts", "Gun Parts", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Tools, 1, 1, 10, 22, 0, "metal", "Springs, pins and a trigger group."),
             new Item("fabric_roll", "Item_FabricRoll", "Fabric Roll", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Household, 1, 1, 10, 14, 0, "energy_bar", "Patched cloth, taped into something useful."),
@@ -562,6 +563,10 @@ namespace Dustline.Economy
             new Item("q_harvest_log", "Item_QHarvestLog", "Harvest Log", ItemCategory.Quest, Rarity.Uncommon, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Twelve names. Eleven are crossed out with a ruler."),
             new Item("q_whetstone", "Item_QWhetstone", "Worn Whetstone", ItemCategory.Quest, Rarity.Rare, ItemTag.None, 1, 1, 1, 0, 0, "matchbox", "Thin as a coin. Somebody uses it every day."),
             new Item("q_combine_box", "Item_QCombineBox", "Combine Control Box", ItemCategory.Quest, Rarity.Uncommon, ItemTag.None, 2, 1, 1, 0, 0, "car_battery", "A note inside the lid: Drive until the field is empty. L."),
+            // Tungelheim Depot
+            new Item("q_signal_log", "Item_QSignalLog", "Signal Box Log", ItemCategory.Quest, Rarity.Uncommon, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "The last line is the same every night: 4:15, expected."),
+            new Item("q_passenger_list", "Item_QPassengerList", "Passenger List", ItemCategory.Quest, Rarity.Rare, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Two hundred and twelve names for the 4:15. Not one is ticked off."),
+            new Item("q_arrived_flap", "Item_QArrivedFlap", "Split-Flap Plate", ItemCategory.Quest, Rarity.Rare, ItemTag.None, 2, 1, 1, 0, 0, "metal", "One word in cream enamel: ARRIVED. It was never used."),
         };
 
         // Items of the economy catalog that are not in the game yet: id, name, category, sell value.
@@ -640,6 +645,7 @@ namespace Dustline.Economy
             ("Container_CorpseDynamo", "dynamo_core"),
             ("Container_CorpseCompactor", "compactor_plate"),
             ("Container_CorpseReaper", "reaper_sickle"),
+            ("Container_CorpseSwitchman", "signal_lantern"),
         };
     }
 }

@@ -76,7 +76,7 @@ Der Plan umfasst **4 Händler mit 133 Story-Quests in 30 Kapiteln, 26 Hauptstory
 | Objekt | Schema | Beispiel |
 | --- | --- | --- |
 | Händler | Stock-ID aus dem Spiel, Kürzel `QM`, `WD`, `AD`, `SD` (später `ZEI`, `FOR`) | `weapon_dealer`, `WD` |
-| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `fields`, `industrial` |
+| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `fields`, `industrial`, `depot` |
 | Quest | `Q-<KÜRZEL>-<KAPITEL>-<NR>` | `Q-WD-02-02` |
 | Hauptstory-Quest | `Q-MAIN-<AKT>-<NR>` | `Q-MAIN-3-02` |
 | Wiederholbare Quest | `R-<KÜRZEL>-<NR>`, `R-WEEK-<NR>` | `R-QM-01` |
@@ -128,8 +128,9 @@ Quests benutzen nur Orte, die es in den Map-Specs gibt.
 | `suburbs` | Tungelheim Suburbs | mittel | Ortseingang mit Tankstelle, Altdorf (Linden Allee, Kirche, Kneipe, Bäckerei), Stadtpark, Supermarkt (Büro, Lager, Kühlschrank), Grundschule mit Turnhalle, Apotheke, Sunset Heights (Villen, Tor, Pool, Boss), Ausgänge Bus Hall, Drain Outlet, Rail Crossing | spielbar |
 | `fields` | Harvest Fields | mittel | Bauernhaus, rote Scheune, Kornkreis, Erntefest, Friedhof der Mähdrescher, Hangar, Windmühle, Kathedrale, Dreschplatz (Liste mit Punkten in 10.8), Ausgänge County Road, Grain Train, Crop Duster | im Bau (`docs/superpowers/specs/2026-12-22-harvest-fields-design.md`) |
 | `industrial` | Tungelheim Industrial Zone | schwer | Werktor, Lagerhallen, Rail Yard, Kraftwerk, Raffinerie, Fabrikhalle, Schrottplatz, Schmelze mit Foreman-Büro und Tresor | geplant, „Coming soon“ |
+| `depot` | Tungelheim Depot | mittel | Güterschuppen, Rangierbahnhof, Ablaufberg-Turm, Stellwerk, Tafel, Bahnsteig, Kohlenhof, Wasserturm, Nordstern (Speisewagen, Schlafwagen), Bahnhofsplatz, Lokschuppen (Liste mit Punkten in 10.9), Ausgänge Service Road, The 4:15, Handcar | im Bau (`docs/superpowers/specs/2026-12-22-rail-depot-design.md`) |
 
-Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10. Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die acht übrigen Maps haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain, Harbor, Checkpoint Zero in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
+Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10, Depot 12. Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die sieben übrigen Maps haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain, Harbor, Checkpoint Zero in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
 
 ### 2.4 Bosse
 
@@ -138,6 +139,7 @@ Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsich
 | **Scrap Warlord** (ca. 520 LP, Salven, Granaten) | Valeria | 2 Raider | Warlord's Crown (erster Sieg sicher, danach 25 %), Warlord's Scattergun und Moonshine (5 %) | Akt II, Scrap Dealer, Armor Dealer |
 | **Block Captain** (ca. 650 LP, Sturmgewehr in 3er-Salven, Granaten) | Suburbs, Sunset Heights | 2 Raider | Captain's Signet, Captain's Burst Rifle (5 %) | Akt III, Gegenspieler von Weapon Dealer, Quartermaster und Armor Dealer |
 | **The Reaper** (Sense, Sichel, taucht im Weizen unter, zündet am Ende seinen Weizenring an) | Harvest Fields, Dreschplatz | keins | Reaper's Sickle | Akt VII, Weapon Dealer Kapitel 8; war der Erntemeister Lindner (10.8) |
+| **The Switchman** (Weichenhebel, Signallaterne, dreht die Drehscheibe, lässt Wagen aus den Toren rollen) | Depot, Lokschuppen | keins | Switchman's Lantern | Akt VIII, Weapon Dealer Kapitel 9; war der Stellwerksmeister Konrad Ahlers (10.9) |
 | **The Foreman** (Phasen, ruft Verstärkung, Ofen als Gefahrenzone) | Industrial, Schmelze | Elite-Raider | Foreman's Master Key, Rivet Cannon und Welding Mask (5 %) | Akt IV, Weapon Dealer Kapitel 5 |
 
 ### 2.5 Weltzustands-Flags
@@ -275,6 +277,13 @@ Die Arten, die das Spiel schon zählt (`QuestKind` in `TraderRanks.cs`), und die
 | Bedingung `ring_stands` | vom Weizen um den Dreschplatz steht noch mindestens ein Drittel | `BOSS` |
 | `EXTRACT` mit `place` | zählt nur, wenn der Läufer am Ende an diesem Ausgang steht | alle Maps |
 
+**Neu für das Depot** (nur dort erfüllbar, `QuestContentTests` prüft das). Beide Fragen beantworten die Züge über eine statische Funktion am `QuestRaidDirector`; ohne sie gilt „nein“:
+
+| Baustein | Bedeutung | Gilt für |
+| --- | --- | --- |
+| Bedingung `on_train` | der Läufer steht auf einem Wagen, der gerade rollt (`QuestRaidDirector.OnTrainNow`) | `KILL`, `STREAK`, `RAIDS` (beim Kill), `VISIT` (beim Halten), `SEARCH` (beim Öffnen) |
+| Bedingung `the_415` | der Läufer ist mit dem 4:15 hinausgefahren (`QuestRaidDirector.In415Now` am Ende des Raids) | `EXTRACT` |
+
 Der Validator meldet eine Bedingung, auf die die Art nicht achtet.
 
 ### 4.3 Belohnungs-Bausteine
@@ -346,7 +355,7 @@ Die Wirtschaft hat Vorrang. Dieses Kapitel sagt nur, welches Katalog-Item welche
 | Markierungsspray, Funkmarker, Bolzenschneider, Dosimeter, Gasmaske | entfällt | `PLACE` und `VISIT` brauchen kein Werkzeug; `lockpick_set` übernimmt Schlösser |
 | Händler-Abzeichen | Kosmetik und Titel | über den Tailor |
 
-### 5.2 Neue Questitems (21)
+### 5.2 Neue Questitems (24)
 
 Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`), im Katalog und in der Icon-Liste. Seltenheit gibt die Farbe des Rahmens an, hat aber keinen Wert.
 
@@ -356,7 +365,7 @@ Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`),
 | `q_nurse_logbook` | Nurse's Logbook | 1x1 | Common | Valeria, Bauernhaus | `Q-QM-01-02` |
 | `q_badge` | Old Police Badge | 1x1 | Common | Valeria, Wachposten | `Q-AD-01-01` |
 | `q_dog_tag` | Guard Dog Tag | 1x1 (4 Stück) | Common | Suburbs: Ortseingang, Linden Allee, Stadtpark, Schulhof | `Q-AD-02-03` |
-| `q_pocket_watch` | Signalman's Pocket Watch | 1x1 | Uncommon | Valeria, Ruine | `Q-SD-01-02` |
+| `q_pocket_watch` | Signalman's Pocket Watch | 1x1 | Uncommon | Valeria, Ruine; in `Q-SD-08-04` ausgegeben | `Q-SD-01-02`, `Q-SD-08-04` |
 | `q_smuggler_book` | Smuggler's Green Book | 1x1 | Uncommon | Valeria, Scheune (`valeria_barn_key`) | `Q-SD-02-02` |
 | `q_icon_crate` | Chapel Icon Crate | 2x2 | Uncommon | Valeria, Kapelle (`valeria_chapel_key`) | `Q-SD-02-04` |
 | `q_dispatch_crate` | Sealed Crate | 2x2 | Common | ausgegeben | `Q-WD-01-03`, `Q-SD-02-03` |
@@ -373,6 +382,9 @@ Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`),
 | `q_harvest_log` | Harvest Log | 1x1 | Uncommon | Harvest Fields, rote Scheune | `Q-MAIN-7-02` |
 | `q_whetstone` | Worn Whetstone | 1x1 | Rare | Harvest Fields, Kathedrale; in `Q-MAIN-7-05` ausgegeben | `Q-MAIN-7-03`, `Q-MAIN-7-05` |
 | `q_combine_box` | Combine Control Box | 2x1 | Uncommon | Harvest Fields, Friedhof der Mähdrescher | `Q-SD-07-01` |
+| `q_signal_log` | Signal Box Log | 1x1 | Uncommon | Depot, Stellwerk | `Q-MAIN-8-02` |
+| `q_passenger_list` | Passenger List | 1x1 | Rare | Depot, Bahnsteig | `Q-MAIN-8-03` |
+| `q_arrived_flap` | Split-Flap Plate | 2x1 | Rare | Depot, Ablaufberg-Turm; in `Q-MAIN-8-05` ausgegeben | `Q-MAIN-8-03`, `Q-MAIN-8-05` |
 
 Die Gemini-Motive stehen in `tools/economy/motifs.js`, die Liste in `Icon Dump/Anforderungen/ICON-LISTE-WIRTSCHAFT.md` (Paket P5).
 
@@ -502,6 +514,17 @@ Mehl fürs Camp, ein Huhn, das bleibt, und Läufer, die braun husten: Im Staub i
 | `Q-QM-07-02` | Dust Lung | 9 | `h_windmill` 10 s im Staubsturm halten; 2× Fabric Roll abgeben; 2× Rubber Hose abgeben | 240 Coins, XP L, 2× Antibiotics | `Q-QM-07-01` |
 | `Q-QM-07-03` | Eleven Candles | 14 | 11× Candle auf `h_crop_circle` ablegen | 450 Coins, XP XL, 2× Trauma Kit | `Q-QM-07-02`, `Q-MAIN-7-04` |
 
+### 6.8 Kapitel 8 – „Nachtzug“ (Rang 3 bis 4, Level 12 bis 20, Depot)
+
+Der Arztkoffer im Nordstern, ein Schlafwagen, der ohne Lok schaukelt, und eine warme Schaufel im Kohlenhof. Sie notiert nur, was man messen kann. Ihre 31 Patienten sollten in den 4:15 und durften nicht: Der Zug war voll. Sie liefen, fluchten und lebten. Zuletzt will sie zählen, wie jemand aussteigt.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-QM-08-01` | First Class | 12 | `d_dining_car` 10 s halten; 4 Container im Nordstern (`d_nordstern`) durchsuchen | 300 Coins, XP L, 2× Antibiotics | – |
+| `Q-QM-08-02` | Night Sleeper | 14 | `d_sleeper` nachts 30 s halten | 420 Coins, XP XL, 2× Focus Stim | `Q-QM-08-01` |
+| `Q-QM-08-03` | Hot Water | 16 | `d_coal_yard` 15 s halten; `d_water_tower` 10 s halten; 3× Healing Salve benutzen | 500 Coins, XP XL, 2× Trauma Kit | `Q-QM-08-02` |
+| `Q-QM-08-04` | Headcount | 20 | 3× mit dem 4:15 extrahieren | 1000 Coins, XP XL, 2× Iron Stim | `Q-QM-08-03`, `Q-MAIN-8-04` |
+
 ## 7. Questline Weapon Dealer (`WD`) – „Das Fass ist nie leer“
 
 20 Quests in 5 Kapiteln (der Weapon Dealer hat 5 Ränge). Roter Faden: Der Läufer findet heraus, dass der Weapon Dealer den Block Captain bewaffnet hat, und hilft ihm, das wiedergutzumachen oder es zu vertuschen. Die Kapitel-Namen: Frisch angezapft, Gärzeit, Trübes Fass, Letzte Runde, Legenden.
@@ -620,6 +643,16 @@ Den ersten Kornkreis hat er selbst gemacht, vor vierzig Jahren, mit zwei Freunde
 | `Q-WD-08-02` | One Scarecrow Too Many | 10 | 10 Gegner mit Gewehr ab 14 m | 380 Coins, XP L, 40× Rifle Ammo AP | `Q-WD-08-01` |
 | `Q-WD-08-03` | No Smoke | 16 | The Reaper besiegen, solange sein Weizenring noch steht | 350 Coins, XP Boss, Hunting Rifle | `Q-WD-08-02`, `Q-MAIN-7-04` |
 
+### 7.9 Kapitel 9 – „Bahnhofsbier“ (Rang 3, Level 12 bis 18, Depot)
+
+Schießen vom fahrenden Güterzug, Manieren in der Bar des Hotels Terminus (206 Bier stehen noch auf seinem Deckel) und Abstand zum Switchman.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-WD-09-01` | Rolling Barrel | 12 | 6 Gegner vom fahrenden Zug aus | 360 Coins, XP L, 60× Rifle Ammo AP | – |
+| `Q-WD-09-02` | Last Call at the Terminus | 14 | `d_square` 15 s halten; 10 Gegner mit Pistole | 600 Coins, XP XL, 3× Shock Grenade | `Q-WD-09-01` |
+| `Q-WD-09-03` | Signal Distance | 18 | The Switchman ab 12 m besiegen | 280 Coins, XP Boss, Dust Torch | `Q-WD-09-02`, `Q-MAIN-8-04` |
+
 ## 8. Questline Armor Dealer (`AD`) – „Das Tor“
 
 17 Quests in 4 Kapiteln. Roter Faden: Der Armor Dealer will die Suburbs zurückholen. Das Tor von Sunset Heights ist sein eigener Entwurf, und er kennt seine Schwachstelle. Der Läufer entscheidet, wie das Tor fällt.
@@ -716,6 +749,17 @@ Deckung, die nichts aufhält: aus dem Weizen schießen, den Raidern das Brot neh
 | `Q-AD-08-02` | Bread Line | 12 | 10 Raider in `h_grain_yard`; `h_cathedral` 30 s halten | 480 Coins, XP XL, Riot Helmet | `Q-AD-08-01` |
 | `Q-AD-08-03` | The Bush That Walks | 14 | 8 Raider aus dem Weizen, mit Ghillie Poncho am Körper | 550 Coins, XP XL, Hauler Pack | `Q-AD-08-02`, `Q-AD-02-04` |
 | `Q-AD-08-04` | Blind Drill | 20 | 5 Gegner im Staubsturm, mit Scavenger Goggles am Körper | 800 Coins, XP XL, Iron Stim | `Q-AD-08-03` |
+
+### 8.9 Kapitel 9 – „Pünktlichkeit“ (Rang 2 bis 3, Level 12 bis 21, Depot)
+
+Gleise überqueren wie früher mit den Rekruten, das Labyrinth im Rangierbahnhof, Deckung, die von selbst vorbeifährt. Sein Geheimnis kommt am Schluss: Auch er hatte einen Platz im 4:15 und hat ihn verpasst, weil er mit dem Megafon am Tor stand.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-AD-09-01` | Stand Clear | 12 | `d_goods_shed`, `d_signal_box` und `d_platform` je 3 s halten – alles in einem Raid | 320 Coins, XP L, Heavy Boots | – |
+| `Q-AD-09-02` | Ticket Control | 14 | `d_yard` 20 s halten; 12 Raider | 620 Coins, XP XL, Tactical Pack | `Q-AD-09-01` |
+| `Q-AD-09-03` | The Wall on Wheels | 17 | 8 Raider vom fahrenden Zug aus, mit Riot Helmet am Körper | 700 Coins, XP XL, Iron Stim | `Q-AD-09-02` |
+| `Q-AD-09-04` | Six Minutes ⏱ | 21 | `d_board` 5 s halten; 6 Gegner; mit dem 4:15 extrahieren – alles in einem Raid, 6 Minuten (also der erste 4:15) | 1000 Coins, XP XL, 2× Iron Stim | `Q-AD-09-03` |
 
 ## 9. Questline Scrap Dealer (`SD`) – „Alles hat seinen Preis“
 
@@ -819,7 +863,18 @@ Der führerlose Mähdrescher, die falsche Karte ihres Mannes, der Zug ohne Numme
 | `Q-SD-07-03` | Night Freight | 12 | 3 Container in `h_grain_yard` durchsuchen; nachts mit dem Grain Train extrahieren | 550 Coins, XP XL, Tactical Pack | `Q-SD-07-02` |
 | `Q-SD-07-04` | Air Mail | 18 | `h_hangar` 20 s halten; 6 Veteranen oder Champions; mit dem Crop Duster extrahieren | 900 Coins, XP XL, 2× Shadow Stim | `Q-SD-07-03` |
 
-## 10. Hauptstory – „Die Dustline“ (7 Akte, 26 Quests)
+### 9.8 Kapitel 8 – „Ohne Fahrschein“ (Rang 4, Level 12 bis 19, Depot)
+
+Schwarzfahren, Kisten vom fahrenden Zug, die Draisine ihrer Hochzeit. `Q-SD-08-04` schließt den Kreis zu ihrem Mann (`Q-SD-01-02`, `Q-SD-05-05`): Im nächsten Stellwerk saß er. Jede Nacht um 4:10 rief er Konrad an, die Strecke sei frei. In jener Nacht kamen die Leute des Foreman die Treppe herauf, und er lief. Die Taschenuhr blieb schon in `Q-SD-01-02` bei zehn nach vier stehen; das war der Anruf, der nie kam.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-SD-08-01` | No Ticket | 12 | auf der Güterstrecke (`d_freight_line`) 12 s auf einem fahrenden Zug bleiben | 360 Coins, XP L, Scavenger Stim | – |
+| `Q-SD-08-02` | Fell Off a Train | 13 | 2 Container auf einem fahrenden Zug durchsuchen | 480 Coins, XP XL | `Q-SD-08-01` |
+| `Q-SD-08-03` | The Handcar | 15 | 3 Container in `d_goods_shed` durchsuchen; mit der Handcar extrahieren | 620 Coins, XP XL, Shadow Stim | `Q-SD-08-02` |
+| `Q-SD-08-04` | Ten Past Four | 19 | `q_pocket_watch` (ausgegeben) in `d_signal_box` ablegen, 5 s; `d_signal_box` nachts 30 s halten | 600 Coins, XP XL | `Q-SD-08-03`, `Q-SD-05-05`, `Q-MAIN-8-04` |
+
+## 10. Hauptstory – „Die Dustline“ (8 Akte, 31 Quests)
 
 Die Hauptstory verbindet die vier Händler-Linien mit Mara und den drei Bossen. Der rote Faden: Die Raider sind keine zufälligen Banden. Auf Befehlsblättern mit einem Nietenkopf-Stempel steht eine Hand, die den Scrap Warlord, den Block Captain und alles dahinter führt. Der Läufer folgt den Blättern von Map zu Map bis zur Schmelze. Am Ende entscheidet er, wem die Beute des Foreman nützen soll.
 
@@ -944,6 +999,44 @@ Ein Nebenakt: Er hängt nur an `Q-MAIN-1-02` und läuft neben den Akten III bis 
 | `h_threshing_floor` | Dreschplatz des Reapers | (58, 58) r 10 | `Q-MAIN-7-05`, `Q-MAIN-7-06` |
 | `h_exit_road`, `h_exit_train`, `h_exit_plane` | County Road, Grain Train, Crop Duster | (76, -72), (30, 74), (-70, 66), je r 8 | `Q-MAIN-7-01`, `Q-SD-07-03`, `Q-SD-07-04` |
 | `h_pivot`, `h_fruit_stand` | Beregnungsarm, Obststand | (46, -46) r 5, (-60, -62) r 4 | noch frei |
+
+### 10.9 Akt VIII – „The 4:15“ (Depot, Level 12 bis 24)
+
+Ein Nebenakt wie Akt VII: Er hängt nur an `Q-MAIN-1-02`. Er erzählt, warum die Züge noch fahren.
+
+**Die Geschichte des Switchman.** Konrad Ahlers war Stellwerksmeister, genau und freundlich. Einmal hielt er einen Express für einen Igel an und schrieb einen Bericht darüber. In der Nacht, in der Tungelheim geräumt wurde, war der letzte Zug der um 4:15, mit 212 Namen auf der Liste. Um 4:10 rief sonst das nächste Stellwerk an und meldete die Strecke frei. In dieser Nacht blieb das Telefon still. Er musste raten, stellte die Weiche, und der Zug fuhr pünktlich ab, auf das falsche Gleis. Er kam nirgends an. Seitdem hält Konrad die Strecke frei: Alle Züge fahren auf die Minute, damit der eine, der sich verspätet hat, ein offenes Gleis findet. In seinem Buch steht jede Nacht „4:15. Expected.“ Aus der Tafel hat er das Blatt „ARRIVED“ genommen, damit es niemand zu früh einhängt. Mara stand in jener Nacht am Bahnsteig. Nummer 80 auf der Liste ist ihr Name, ihren Platz gab sie einem Mädchen mit einer Katze.
+
+Was mit dem Zug geschah, bleibt offen, ebenso, wer die Loks fährt. Der Boss kommt wieder, weil sein Dienst nicht endet, solange der Zug aussteht. Das Finale löst das leise auf: Der Läufer hängt das Blatt ein, fährt selbst mit dem 4:15 und ist der erste, der ankommt.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-MAIN-8-01` | On Time | 12 | `d_board` 10 s halten (die Tafel lesen); 1× extrahieren (Depot) | 300 Coins, XP L | `Q-MAIN-1-02` |
+| `Q-MAIN-8-02` | Expected | 13 | `q_signal_log` im Stellwerk (`d_signal_box`) bergen | 380 Coins, XP XL | `Q-MAIN-8-01` |
+| `Q-MAIN-8-03` | The Missing Flap | 15 | `q_passenger_list` am Bahnsteig (`d_platform`) bergen; `q_arrived_flap` am Ablaufberg-Turm (`d_hump_tower`) bergen | 480 Coins, XP XL | `Q-MAIN-8-02` |
+| `Q-MAIN-8-04` | The Switchman | 16 | The Switchman besiegen | 900 Coins, XP Boss | `Q-MAIN-8-03` |
+| `Q-MAIN-8-05` | Arrived | 24 | 4 Raids mit 8+ Kills; The Switchman nachts besiegen; `q_arrived_flap` (ausgegeben) an `d_board` ablegen, 5 s; mit dem 4:15 extrahieren | 3200 Coins, XP Boss + 4000, Drumbeat SMG, Titel „Stationmaster“ | `Q-MAIN-8-04` |
+
+> **Mara (`Q-MAIN-8-04`):** „Dann ist es vorbei. Setz dich, ich habe Suppe gekocht. ... (weit weg ein Pfiff) ... Wie spät ist es? (sie sieht nicht auf die Uhr) Nein. Sag es mir nicht. Ich weiß, wie spät es ist.“
+
+**Quest-Orte im Depot** (`quests.places.json`; die drei Orte `d_nordstern`, `d_freight_line` und `d_exit_handcar` kamen zu den zwölf aus dem Entwurf dazu):
+
+| ID | Ort | Punkt | Benutzt von |
+| --- | --- | --- | --- |
+| `d_goods_shed` | Güterschuppen | (-42, -38) r 6 | `Q-AD-09-01`, `Q-SD-08-03` |
+| `d_yard` | Rangierbahnhof | (37, -50) r 8 | `Q-AD-09-02` |
+| `d_hump_tower` | Ablaufberg-Turm | (74, -40) r 4 | `Q-MAIN-8-03` |
+| `d_signal_box` | Stellwerk | (22, -8) r 4 | `Q-MAIN-8-02`, `Q-AD-09-01`, `Q-SD-08-04` |
+| `d_board` | Fallblatt-Tafel | (0, 28) r 5 | `Q-MAIN-8-01`, `Q-MAIN-8-05`, `Q-AD-09-04` |
+| `d_platform` | Bahnsteig | (-20, 16) r 4 | `Q-MAIN-8-03`, `Q-AD-09-01` |
+| `d_coal_yard` | Kohlenhof | (-64, 28) r 7 | `Q-QM-08-03` |
+| `d_water_tower` | Wasserturm | (-74, 44) r 4 | `Q-QM-08-03` |
+| `d_dining_car` | Speisewagen des Nordstern | (-34, 66) r 4 | `Q-QM-08-01` |
+| `d_sleeper` | Schlafwagen des Nordstern | (-18, 66) r 4 | `Q-QM-08-02` |
+| `d_square` | Bahnhofsplatz | (4, 60) r 6 | `Q-WD-09-02` |
+| `d_nordstern` | ganzer Nordstern | (-39, 66) 62 x 6 | `Q-QM-08-01` |
+| `d_freight_line` | Gütergleis von Rand zu Rand | (0, -20) 176 x 5 | `Q-SD-08-01` |
+| `d_exit_handcar` | Ausgang Handcar | (-80, 70) r 8 | `Q-SD-08-03` |
+| `d_roundhouse` | Lokschuppen mit Drehscheibe | (52, 46) r 10 | noch frei |
 
 ## 11. Wiederholbare Quests und Events
 
@@ -1113,7 +1206,7 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 | 20 bis 29 | 750 bis 4000 | XL bis Boss (Finale + 4000) | Epic, ab Level 28 Legendary |
 | 30 bis 38 | 750 bis 6500 | Boss (Finale + 4000 oder + 8000) | Legendary und Titel |
 
-- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields wie Suburbs 650).
+- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields und Depot wie Suburbs 650).
 - Keine Kristalle: Die 110 sind mit 108 praktisch vergeben.
 - Jedes verlangte Item fällt auf einer offenen Map oder steht bei einem Händler, dessen Rang mit dem Level der Quest erreichbar ist.
 
@@ -1121,14 +1214,14 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 
 | Bereich | Quests |
 | --- | --- |
-| Quartermaster | 31 (18 + 10 + 3) |
-| Weapon Dealer | 35 (20 + 12 + 3) |
-| Armor Dealer | 34 (17 + 13 + 4) |
-| Scrap Dealer | 33 (18 + 11 + 4) |
-| Hauptstory | 26 (14 + 6 + 6) |
+| Quartermaster | 35 (18 + 10 + 3 + 4) |
+| Weapon Dealer | 38 (20 + 12 + 3 + 3) |
+| Armor Dealer | 38 (17 + 13 + 4 + 4) |
+| Scrap Dealer | 37 (18 + 11 + 4 + 4) |
+| Hauptstory | 31 (14 + 6 + 6 + 5) |
 | Boss-Aufträge `Q-IND` | 3 |
 | Geheimquests | 3 |
-| **Summe fest** | **165** |
+| **Summe fest** | **185** |
 | Tägliche Aufträge (Pool) | 9 |
 | Wöchentliche Aufträge (Pool) | 5 |
 | Events (Vorlagen) | 3 |
@@ -1155,7 +1248,7 @@ Von den alten Quests brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-
 
 ### 14.4 Stand der Items in der Wirtschaft
 
-- Die drei Questitems der Harvest Fields kommen mit der Map dazu.
+- Die drei Questitems der Harvest Fields und die drei des Depots kommen mit ihrer Map dazu.
 - Die ersten 18 Questitems (5.2) stehen in `tools/economy/data2.js` (Kategorie `Quest`, Status „neu“), im Katalog (`docs/wirtschaft-katalog.md`) und in der Icon-Liste (Paket P5, 18 neue Motive in `motifs.js`).
 - Alles andere sind Katalog-Items. Es wurden keine Items der Wirtschaft verändert.
 - Die Wirtschafts-Invarianten bleiben grün (`node tools/economy/validate.js`): Questitems haben Preis 0 und fallen aus den Preisprüfungen.

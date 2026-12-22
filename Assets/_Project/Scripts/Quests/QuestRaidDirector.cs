@@ -32,6 +32,11 @@ namespace Dustline.Quests
         public static event Action<string> Note;
         // Does the dust storm run right now? Set by the HarvestDirector (condition "storm").
         public static Func<bool> StormNow;
+        // Does the player stand on a wagon that is moving right now? Set by the trains of Tungelheim Depot (condition "on_train").
+        public static Func<bool> OnTrainNow;
+        // Is the player on board the 4:15, in the exit "the_415"? Set by the same (condition "the_415"). Has to be true still
+        // while RaidManager.Extract runs: it is asked once more when the raid ends.
+        public static Func<bool> In415Now;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -40,6 +45,8 @@ namespace Dustline.Quests
             LastLines = new List<string>();
             Note = null;
             StormNow = null;
+            OnTrainNow = null;
+            In415Now = null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -188,6 +195,14 @@ namespace Dustline.Quests
         // At least a third of the wheat around the threshing floor is left (true if it was never seen standing).
         bool RingStands => OnFields && (ringAtStart <= 0f || Wheat.Cover(HarvestLayout.BossHome, RingRadius) >= ringAtStart / 3f);
 
+        // ----- Tungelheim Depot -----
+
+        bool OnDepot => mapId == DepotPlan.MapId;
+
+        bool OnTrain => OnDepot && OnTrainNow != null && OnTrainNow();
+
+        bool In415 => OnDepot && In415Now != null && In415Now();
+
         // ----- set up -----
 
         void PlaceWork()
@@ -273,7 +288,7 @@ namespace Dustline.Quests
                     Vector3 p = container.transform.position;
                     report.Opened.Add(new OpenRecord
                     {
-                        Kind = container.Definition != null ? container.Definition.Id : "", Body = container.IsCorpse, Worn = WornNow(), Storm = StormRuns, X = p.x, Z = p.z, Time = Now
+                        Kind = container.Definition != null ? container.Definition.Id : "", Body = container.IsCorpse, Worn = WornNow(), Storm = StormRuns, OnTrain = OnTrain, X = p.x, Z = p.z, Time = Now
                     });
                 }
 
@@ -349,7 +364,7 @@ namespace Dustline.Quests
                 }
                 else
                 {
-                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, Time = Now });
+                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, Time = Now });
                     if (!zone.Quest.secret)
                         Tell($"{zone.Quest.name}: {zone.Place.name} done, now extract");
                 }
@@ -439,10 +454,11 @@ namespace Dustline.Quests
             return ids.ToArray();
         }
 
-        // a zone that asks for gear, tall crop or the dust storm waits until it is so
+        // a zone that asks for gear, tall crop, the dust storm or a train ride waits until it is so
         bool ReadyFor(QuestObjective o)
         {
-            if ((o.cond.Contains(QuestKinds.InWheat) && !InWheat) || (o.cond.Contains(QuestKinds.Storm) && !StormRuns))
+            if ((o.cond.Contains(QuestKinds.InWheat) && !InWheat) || (o.cond.Contains(QuestKinds.Storm) && !StormRuns) ||
+                (o.cond.Contains(QuestKinds.OnTrain) && !OnTrain))
                 return false;
             foreach (string c in o.cond)
                 if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal))
@@ -481,6 +497,7 @@ namespace Dustline.Quests
                 InWheat = InWheat,
                 Storm = StormRuns,
                 RingStands = rank == EnemyRank.Boss && RingStands,
+                OnTrain = OnTrain,
                 X = at.x,
                 Z = at.z,
                 Time = Now
@@ -508,7 +525,7 @@ namespace Dustline.Quests
             }
         }
 
-        // where the player stands: at the end of the raid that is the exit
+        // where the player stands: at the end of the raid that is the exit, and the 4:15 if he is on board
         void NoteEnd(RaidReport r)
         {
             if (manager == null || manager.Player == null)
@@ -516,6 +533,7 @@ namespace Dustline.Quests
             Vector3 at = manager.Player.transform.position;
             r.EndX = at.x;
             r.EndZ = at.z;
+            r.Left415 = In415;
         }
 
         static void Tell(string line) => Note?.Invoke(line);
