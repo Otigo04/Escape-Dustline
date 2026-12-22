@@ -2,6 +2,10 @@
 
 Stand 22.12.2026. Nur Konzept, nichts gebaut. Angesehen: Bilder in `docs/devlog/camp-neu/`, die Pläne und der Code. Nicht selbst gespielt.
 
+## Entscheidung von Orhan (22.12.2026)
+
+Zufällig wirkt beides, eigene Gebäude und feste Deko. Gebaut werden Schritt 1 und 2 als **drei Viertel** (Markt, Werkhof, Aufbruch) mit Bildschildern, Maras Vorschlag und „Mara räumt auf“ mit Zurück. **Der Spieler entscheidet selbst, wo was hinkommt:** Gebäude stehen frei, auch außerhalb ihres Viertels und ohne Nachteil, und die Viertel lassen sich im Baumodus verschieben. Trophäenwand und Heimkehr kommen erst danach.
+
 ## Empfehlung
 
 Das Camp braucht nicht mehr Deko. Es muss zeigen, **was wo ist** und **was du getan hast**. Vier Ideen gehören zusammen, in dieser Reihenfolge:
