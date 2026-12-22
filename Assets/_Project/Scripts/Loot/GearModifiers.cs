@@ -99,6 +99,21 @@ namespace Dustline.Loot
         // All of it in one line, empty if there is nothing.
         public string Text => string.Join("  |  ", Lines());
 
+        // The strongest gain in one word, for places without room.
+        public string ShortText
+        {
+            get
+            {
+                int best = -1;
+                for (int i = 0; i < Count; i++)
+                    if (this[i] > 0f && (best < 0 || this[i] > this[best]))
+                        best = i;
+                return best < 0 ? string.Empty : Words[best];
+            }
+        }
+
+        static readonly string[] Words = { "Speed", "Reload", "Aim", "Quiet", "Search", "Healing", "Dodge", "Damage", "Armor" };
+
         static string Line(int field, float value)
         {
             switch (field)

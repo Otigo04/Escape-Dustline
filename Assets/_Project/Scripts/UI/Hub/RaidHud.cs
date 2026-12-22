@@ -38,6 +38,7 @@ namespace Dustline.UI
         readonly VirtualJoystick moveStick, aimStick;
         readonly HudButton dodgeButton, reloadButton;
         readonly HealPicker healPicker;
+        readonly BuffStrip buffStrip = new BuffStrip();
         // null if the player carries no weapon component
         readonly GrenadePicker grenadePicker;
         readonly AmmoDisplay ammo;
@@ -144,6 +145,7 @@ namespace Dustline.UI
 
             // next to the move stick, last: its fly-out lies over the stick's zone and must get its touches first
             healPicker = new HealPicker(controls, healer, Heal, toast);
+            controls.Add(buffStrip);
             if (weapon != null)
                 grenadePicker = new GrenadePicker(controls, weapon, toast);
 
@@ -286,6 +288,7 @@ namespace Dustline.UI
                 flashlight.Toggle();
             flashlightButton.style.opacity = flashlight.On ? 1f : 0.5f;
             healPicker.Tick(windowOpen || HealHidden || manager.Result != null);
+            buffStrip.Tick(manager.Buffs, Time.time);
             if (grenadePicker != null)
             {
                 grenadePicker.Tick(windowOpen || Tutorial || manager.Result != null);

@@ -690,7 +690,7 @@ namespace Dustline.UI
             if (item.HealAmount > 0 && Health != null && inMine)
             {
                 var use = UiKit.Btn("Use", () => Use(item), "btn-small", "btn-primary");
-                use.SetEnabled(!Health.IsDead && Health.Current < Health.Max - 0.5f);
+                use.SetEnabled(Dustline.Player.PlayerHealer.Useful(Health, item));
                 buttons.Add(use);
             }
 
@@ -905,8 +905,7 @@ namespace Dustline.UI
             if (selected == null || Health == null || Health.IsDead)
                 return;
 
-            float healed = Health.Heal(Dustline.Player.PlayerHealer.HealAmountOf(item));
-            if (healed <= 0f)
+            if (!Dustline.Player.PlayerHealer.Consume(Health, item, out float healed))
             {
                 Ctx.Toast("Already at full health");
                 return;
@@ -915,7 +914,7 @@ namespace Dustline.UI
             mine.TakeFrom(selected, 1);
             if (!mine.Contains(selected))
                 selected = null;
-            Ctx.Toast($"+{Mathf.RoundToInt(healed)} HP");
+            Ctx.Toast(healed > 0f ? $"+{Mathf.RoundToInt(healed)} HP" : item.EffectText);
             Moved?.Invoke();
             Repaint();
         }

@@ -261,3 +261,114 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 1301e08d23c75644bb62d53039000785, type: 2}
       count: 1
     level: 4
+  - item: {fileID: 11400000, guid: 4c4fd6e3ed29de74a86df3f2039e9ee8, type: 2}
+    count: 2
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: e4e0b34deb13a52448077ec2b930ef3d, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 0a44ef3908250b945841776fba86b40a, type: 2}
+      count: 2
+    level: 1
+  - item: {fileID: 11400000, guid: d890dfeb77b961849ab20814fe1bb814, type: 2}
+    count: 2
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 6df90a751c3463e46a0c1a397edcd9d3, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: 3c7118624e663724cba2f6233b975bb3, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: e6e4f3e1f69323a4aa9b7e5903979232, type: 2}
+      count: 1
+    level: 2
+  - item: {fileID: 11400000, guid: 7cfff73d7048f6f41aa2196b66d73a75, type: 2}
+    count: 3
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 4c4fd6e3ed29de74a86df3f2039e9ee8, type: 2}
+      count: 4
+    - item: {fileID: 11400000, guid: 0a44ef3908250b945841776fba86b40a, type: 2}
+      count: 5
+    level: 2
+  - item: {fileID: 11400000, guid: 307195af6a0f63145bee2ce065e7b136, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 71c97054776d7674ca49cc33ace53780, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 3c7118624e663724cba2f6233b975bb3, type: 2}
+      count: 1
+    level: 3
+  - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 17a1dd1e477b49c46938db11c63d5521, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: 004f42f67840e44479efd3b5cd75eae1, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 375453a9035119045aa608cfe8f0c51b, type: 2}
+      count: 1
+    level: 3
+  - item: {fileID: 11400000, guid: be7a624c2a14988468403d29947528b5, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 221da7e19ac797e4183049bceef6af5f, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: 3c7118624e663724cba2f6233b975bb3, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: e6e4f3e1f69323a4aa9b7e5903979232, type: 2}
+      count: 1
+    level: 3
+  - item: {fileID: 11400000, guid: 18dab23c8a3d3ce418308cf4f02cf3e8, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 221da7e19ac797e4183049bceef6af5f, type: 2}
+      count: 3
+    - item: {fileID: 11400000, guid: e6e4f3e1f69323a4aa9b7e5903979232, type: 2}
+      count: 1
+    level: 3
+  - item: {fileID: 11400000, guid: 88114cd9ca0a42848a98c1ff0977f7ac, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: a9879c349ad74364e8f497ba21a0d95c, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 585054a561e0c37408070791f4c82efb, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 1f4b3dda3f76b824498adee521a60f92, type: 2}
+      count: 2
+    level: 4
+  - item: {fileID: 11400000, guid: f3169cddf579eea4f8c1631b0de94414, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: e3beb11688572fe43b8453d58a462f89, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: f854838e69ffecc4b9712f3f4fa083c5, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: 88114cd9ca0a42848a98c1ff0977f7ac, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: cc9b9f3828ac57240acd69ef13c74da3, type: 2}
+      count: 1
+    level: 4
+  - item: {fileID: 11400000, guid: 3a71e9a0fe8a88446979990c053c006e, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: c135bfeaacfae2149af82917d0c3bf5e, type: 2}
+      count: 1
+    - item: {fileID: 11400000, guid: ba1d7a6d9df7af04fb2001b6ba65f16b, type: 2}
+      count: 3
+    level: 4
+  - item: {fileID: 11400000, guid: 19992d58f864fb9489b289750673d685, type: 2}
+    count: 1
+    coins: 0
+    pay:
+    - item: {fileID: 11400000, guid: 13b154f756856ac409f0ec4df072dd9e, type: 2}
+      count: 2
+    - item: {fileID: 11400000, guid: ba1d7a6d9df7af04fb2001b6ba65f16b, type: 2}
+      count: 2
+    level: 4

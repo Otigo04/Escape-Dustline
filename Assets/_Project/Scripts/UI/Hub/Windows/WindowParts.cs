@@ -52,7 +52,7 @@ namespace Dustline.UI
             }
 
             if (item.EquipSlot == EquipSlot.Backpack)
-                return $"Carries {item.CarrySize.x} x {item.CarrySize.y} cells";
+                return $"Carries {item.CarrySize.x} x {item.CarrySize.y} cells" + Effect(item);
 
             if (item.Grenade != null && item.Grenade.StunSeconds > 0f)
                 return $"Stuns {item.Grenade.StunSeconds:0.#} s  |  radius {item.Grenade.Radius:0.#} m";
@@ -62,13 +62,16 @@ namespace Dustline.UI
                 return $"Blast damage {item.Grenade.Damage:0}  |  radius {item.Grenade.Radius:0.#} m";
 
             if (item.EquipSlot != EquipSlot.None)
-                return $"Absorbs {Mathf.RoundToInt(item.DamageReduction * 100f)}% of damage" + (item.FireProof ? "  |  Fireproof" : string.Empty);
+                return $"Absorbs {Mathf.RoundToInt(item.DamageReduction * 100f)}% of damage" + (item.FireProof ? "  |  Fireproof" : string.Empty) + Effect(item);
 
             if (item.HealAmount > 0)
-                return $"Heals {item.HealAmount} HP";
+                return $"Heals {item.HealAmount} HP" + Effect(item);
 
             return item.Description ?? string.Empty;
         }
+
+        // What gear or a stim changes, as the end of a stats line.
+        static string Effect(ItemDefinition item) => item.EffectText.Length > 0 ? "  |  " + item.EffectText : string.Empty;
 
         // The standard row: rarity bar, icon, name and sub line on the left, content on the right.
         public static VisualElement ItemRow(ItemDefinition item, string subLine, params VisualElement[] right)

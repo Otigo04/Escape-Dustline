@@ -27,6 +27,17 @@ MonoBehaviour:
   healAmount: 0
   damageReduction: 0
   fireProof: 0
+  modifiers:
+    MoveSpeed: 0
+    Reload: 0
+    Spread: 0
+    Noise: 0
+    Search: 0
+    Healing: 0
+    Dodge: 0
+    Damage: 0
+    Armor: 0
+  effectSeconds: 0
   worldModel: {fileID: 919132149155446097, guid: a1aff39f608ae81458b6a9d1fcfafc0f, type: 3}
   icon: {fileID: 21300000, guid: a61eda6e76abcdc4abbf08209832d8ff, type: 3}
   size: {x: 1, y: 1}

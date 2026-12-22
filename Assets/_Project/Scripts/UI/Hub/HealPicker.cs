@@ -16,7 +16,10 @@ namespace Dustline.UI
         protected override int CountOf(ItemDefinition item) => healer.CountOf(item);
         protected override void List(List<HealSelection.Kind> into) => healer.ListKinds(into);
         protected override void Pick(ItemDefinition item) => healer.Selection.Choose(item);
-        protected override string LabelOf(ItemDefinition item) => "+" + Mathf.RoundToInt(PlayerHealer.HealAmountOf(item));
+        // a stim is taken for what it does, not for its few health points
+        protected override string LabelOf(ItemDefinition item) => item.HasEffect && item.HealAmount <= 15
+            ? item.Modifiers.ShortText
+            : "+" + Mathf.RoundToInt(PlayerHealer.HealAmountOf(item));
         protected override string NothingLeft => "No healing items left";
 
         public HealPicker(VisualElement parent, PlayerHealer playerHealer, Action heal, Action<string> showToast)
