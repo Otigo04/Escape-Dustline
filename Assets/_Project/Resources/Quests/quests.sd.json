@@ -16,11 +16,11 @@
     {
       "id": "Q-SD-01-02", "giver": "scrap_dealer", "chapter": 1, "name": "The Pocket Watch", "type": "FETCH", "maps": [ "valeria" ],
       "offer": "My husband was the signalman at the rail crossing. He still lies in the ruin where he hid. The watch on his vest was a wedding gift. He does not need it any more. I do.",
-      "turnin": "(winds it, it ticks) Still runs. He polished it every Sunday. ... What are you staring at? Out, child.",
+      "turnin": "(winds it, it ticks) Still runs. He polished it every Sunday. ... What are you staring at? Take the bag and go, child.",
       "objectives": [
         { "kind": "FETCH", "item": "q_pocket_watch", "maps": [ "valeria" ], "places": [ "v_ruin" ] }
       ],
-      "reward": { "coins": 50, "xp_tier": "M" }
+      "reward": { "coins": 50, "xp_tier": "M", "items": [ { "item": "sling_bag", "count": 1 } ] }
     },
     {
       "id": "Q-SD-01-03", "giver": "scrap_dealer", "chapter": 1, "name": "Customer Request", "type": "HANDIN",
@@ -52,7 +52,7 @@
     },
 
     {
-      "id": "Q-SD-02-01", "giver": "scrap_dealer", "chapter": 2, "name": "Owl Path", "type": "VISIT", "maps": [ "suburbs" ],
+      "id": "Q-SD-02-01", "giver": "scrap_dealer", "chapter": 2, "name": "Owl Path", "type": "VISIT", "level": 4, "maps": [ "suburbs" ],
       "offer": "There is a path past the raiders to the exits. Whoever knows it gets out. Whoever does not runs into their arms. Follow the owls.",
       "turnin": "Four owls. Now you know my path. Here, the barn key, and a map of what lies along the way in the valley.",
       "objectives": [
@@ -73,7 +73,7 @@
       "reward": { "coins": 140, "xp_tier": "L" }
     },
     {
-      "id": "Q-SD-02-03", "giver": "scrap_dealer", "chapter": 2, "name": "Duty Free", "type": "PLACE", "maps": [ "suburbs" ],
+      "id": "Q-SD-02-03", "giver": "scrap_dealer", "chapter": 2, "name": "Duty Free", "type": "PLACE", "level": 4, "maps": [ "suburbs" ],
       "offer": "Two crates. One at the Rail Crossing, one at the Drain Outlet. Somebody picks them up. Do not open them, child.",
       "turnin": "Both picked up. You did not open them. I checked.",
       "issue": [ { "item": "q_dispatch_crate", "count": 2 } ],
@@ -93,7 +93,7 @@
       "reward": { "coins": 180, "xp_tier": "L", "items": [ { "item": "silver_cutlery", "count": 1 } ] }
     },
     {
-      "id": "Q-SD-02-05", "giver": "scrap_dealer", "chapter": 2, "name": "Free Passage", "type": "CHOICE", "maps": [ "suburbs" ],
+      "id": "Q-SD-02-05", "giver": "scrap_dealer", "chapter": 2, "name": "Free Passage", "type": "CHOICE", "level": 4, "maps": [ "suburbs" ],
       "offer": "The toll men at the way in take their cut. I can pay them or have them... removed. You decide, child. I am old. I have no time for a conscience.",
       "choices": [
         { "id": "A", "label": "Pay them: hand in 4 cigarettes", "reply": "Paid, then. Bring the smokes.",
@@ -109,7 +109,7 @@
     },
 
     {
-      "id": "Q-SD-03-01", "giver": "scrap_dealer", "chapter": 3, "name": "Antenna Forest", "type": "PLACE", "maps": [ "suburbs" ],
+      "id": "Q-SD-03-01", "giver": "scrap_dealer", "chapter": 3, "name": "Antenna Forest", "type": "PLACE", "level": 4, "maps": [ "suburbs" ],
       "offer": "Three high points, three transmitters, one net. Then I see who moves where in a raid and can pay you better. And before you ask: a gunman sits on the church tower. Not my problem.",
       "turnin": "The signal stands. Now I know where the crates are before the raiders find them. Child, I must invite you more often.",
       "objectives": [
@@ -141,7 +141,7 @@
       "reward": { "coins": 200, "xp_tier": "L" }
     },
     {
-      "id": "Q-SD-03-04", "giver": "scrap_dealer", "chapter": 3, "name": "Terminals", "type": "MULTI", "maps": [ "suburbs" ], "one_raid": true, "raid_minutes": 6,
+      "id": "Q-SD-03-04", "giver": "scrap_dealer", "chapter": 3, "name": "Terminals", "type": "MULTI", "level": 4, "maps": [ "suburbs" ], "one_raid": true, "raid_minutes": 6,
       "offer": "The raiders have radio terminals for their orders. Three of them, twenty seconds each. If you are quick, it is all over before they get it. Six minutes, child, in one raid.",
       "turnin": "Their net is mine now. Take the scope, it sees warm bodies at night.",
       "objectives": [
@@ -162,7 +162,7 @@
       "reward": { "coins": 700, "crystals": 5, "xp_tier": "XL" }
     },
     {
-      "id": "Q-SD-04-02", "giver": "scrap_dealer", "chapter": 4, "name": "The Fence List", "type": "FETCH", "maps": [ "industrial" ],
+      "id": "Q-SD-04-02", "giver": "scrap_dealer", "chapter": 4, "name": "The Fence List", "type": "FETCH", "level": 10, "maps": [ "industrial" ],
       "offer": "In the smelter sits the man who buys everything the raiders steal and sells it on. He keeps books. I want that book. I have to know how much of it went through my hands.",
       "turnin": "(reads the list, for a long time) Three hundred and fourteen entries.",
       "objectives": [
@@ -171,7 +171,7 @@
       "reward": { "coins": 700, "xp_tier": "XL" }
     },
     {
-      "id": "Q-SD-04-03", "giver": "scrap_dealer", "chapter": 4, "name": "Amends", "type": "CHOICE", "maps": [ "industrial" ], "after": [ "Q-SD-04-02" ],
+      "id": "Q-SD-04-03", "giver": "scrap_dealer", "chapter": 4, "name": "Amends", "type": "CHOICE", "level": 10, "maps": [ "industrial" ], "after": [ "Q-SD-04-02" ],
       "offer": "Seventy of them I bought myself. That stuff belonged to the camp. I recognized it and paid anyway. ... What do we do with this, child?",
       "choices": [
         { "id": "A", "label": "\"Mara has to know.\"", "reply": "Yes. She has to. I will go myself. With what I still have.",
@@ -188,6 +188,125 @@
         { "kind": "HANDIN", "item": "gold_ring", "count": 3 }
       ],
       "reward": { "coins": 700, "crystals": 5, "xp_tier": "XL", "title": "Smuggler King" }
+    },
+
+    {
+      "id": "Q-SD-05-01", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 6, "name": "Lost Luggage", "type": "MULTI",
+      "offer": "When people ran, they left their suitcases. And in suitcases, child, people keep what they really love. Not the money. Silly little things. Bring me some.",
+      "turnin": "A snow globe. Look, it snows on a town that is not there any more. ... I will ask too much for it, so that nobody buys it.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 4, "container": "Suitcase" },
+        { "kind": "HANDIN", "item": "snow_globe", "count": 2 },
+        { "kind": "HANDIN", "item": "lucky_dice" },
+        { "kind": "HANDIN", "item": "bowling_trophy" }
+      ],
+      "reward": { "coins": 170, "xp_tier": "L", "items": [ { "item": "scav_goggles", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-05-02", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 7, "name": "The Needle", "type": "HANDIN", "after": [ "Q-SD-05-01" ],
+      "offer": "My husband and I had a road of our own. No raider knows it. I know it by heart, but my heart is old. Bring me a map case and compasses, then I draw it for you.",
+      "turnin": "Left at the dead pine, right at the well. It all comes back. We walked it hand in hand, with forty cartons of cigarettes.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "brass_compass", "count": 2 },
+        { "kind": "HANDIN", "item": "map_case" }
+      ],
+      "reward": { "coins": 180, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-SD-05-03", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 8, "name": "Owls Fly at Night", "type": "VISIT", "maps": [ "suburbs" ], "after": [ "Q-SD-05-02" ],
+      "offer": "The road starts at the owl by the field barn and ends at the rail embankment. Walk it at night, in sneakers. In boots you wake the dead, and worse, the living.",
+      "turnin": "You came back and I did not hear you. My husband could do that. He always scared me half to death with it. These are his soles. They fit you.",
+      "objectives": [
+        { "kind": "VISIT", "place": "s_owl_field", "hold": 5, "cond": [ "night", "wear:sneakers" ] },
+        { "kind": "VISIT", "place": "s_owl_rail", "hold": 5, "cond": [ "night", "wear:sneakers" ] }
+      ],
+      "reward": { "coins": 260, "xp_tier": "L", "items": [ { "item": "silent_soles", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-05-04", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 10, "name": "The Signal Lamp", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-SD-05-03" ],
+      "offer": "His signal box stands at the rail yard, in the factories. Go up there at night and stay half a minute. He always gave three short flashes, so I knew he was well. Bring me lamps. I want to build his light again.",
+      "turnin": "(three short flashes in the dark) ... You saw a logbook up there? What does it say for the last night? Read it to me, child. My glasses are... just read.",
+      "objectives": [
+        { "kind": "VISIT", "place": "i_rail_yard", "hold": 30, "cond": [ "night" ] },
+        { "kind": "HANDIN", "item": "dead_flashlight", "count": 2 },
+        { "kind": "HANDIN", "item": "battery_pack" }
+      ],
+      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "map_case", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-05-05", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 11, "name": "The Last Train", "type": "CHOICE", "after": [ "Q-SD-05-04" ],
+      "offer": "'23:40. Special train, no number. Gave it green.' That was the night it all broke. On that train sat the Foreman and his men. My husband let them in, child. He just did his job. What do I do with that?",
+      "choices": [
+        { "id": "A", "label": "\"He could not know who was on it.\"", "reply": "No. He could not. He would have pulled the switch and jumped on the tracks himself. ... Thank you, child. I will tell people about him again.", "reward": { "title": "Signalman" } },
+        { "id": "B", "label": "\"Then we clean up after him.\"", "reply": "Ha! Now you talk like family. Good. His debt is my debt, and I always pay. Here, for the road.", "reward": { "coins": 500 } }
+      ],
+      "reward": { "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-SD-05-06", "giver": "scrap_dealer", "chapter": 5, "rank": 4, "level": 12, "name": "Pay Day", "type": "SEARCH", "maps": [ "industrial" ], "after": [ "Q-SD-05-05" ],
+      "offer": "The train brought the Foreman. The Foreman pays his men from fat little safes. I say he has paid enough. Take a scav stim, then your fingers do the thinking.",
+      "turnin": "Two pay days for me, none for him. He will have to explain that to very big men. I would like to watch.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 3, "maps": [ "industrial" ], "container": "PayrollSafe" },
+        { "kind": "USE", "item": "scav_stim", "count": 2 }
+      ],
+      "reward": { "coins": 750, "xp_tier": "XL", "items": [ { "item": "tactical_pack", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-SD-06-01", "giver": "scrap_dealer", "chapter": 6, "rank": 4, "level": 14, "name": "Shelf One: Sundays", "type": "HANDIN", "after": [ "Q-SD-05-05" ],
+      "offer": "I want to open a museum. Do not laugh. Somebody has to remember that we once had Sundays. Perfume, coins, a gold tooth. Things from people who dressed up.",
+      "turnin": "The first shelf. A boy asked me what perfume is for. For nothing, I said. That was the beautiful thing about it.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "perfume_bottle", "count": 2 },
+        { "kind": "HANDIN", "item": "silver_coins", "count": 2 },
+        { "kind": "HANDIN", "item": "gold_tooth", "count": 2 },
+        { "kind": "HANDIN", "item": "brass_compass" }
+      ],
+      "reward": { "coins": 330, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-SD-06-02", "giver": "scrap_dealer", "chapter": 6, "rank": 4, "level": 18, "name": "Shelf Two: Evenings", "type": "HANDIN", "after": [ "Q-SD-06-01" ],
+      "offer": "The second shelf is for evenings. Music, pictures, films. And one medal, for those who did not come home in the evening.",
+      "turnin": "The music box still plays. Mara stood here for an hour. She did not buy anything. I did not charge her for it. Mark the day, child.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "music_box" },
+        { "kind": "HANDIN", "item": "vintage_camera" },
+        { "kind": "HANDIN", "item": "war_medal", "count": 2 },
+        { "kind": "HANDIN", "item": "video_tape", "count": 2 }
+      ],
+      "reward": { "coins": 620, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-SD-06-03", "giver": "scrap_dealer", "chapter": 6, "rank": 4, "level": 24, "name": "Shelf Three: Rich People", "type": "HANDIN", "after": [ "Q-SD-06-02" ],
+      "offer": "Third shelf: rich people. A golden duck, child! Who needs a golden duck? I do. And a brooch, and a head made of stone.",
+      "turnin": "The stone head looks like my mother-in-law. I turned him to the wall. The duck stays in front. Everybody likes the duck.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "golden_duck" },
+        { "kind": "HANDIN", "item": "ruby_brooch" },
+        { "kind": "HANDIN", "item": "marble_bust" }
+      ],
+      "reward": { "coins": 1200, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-SD-06-04", "giver": "scrap_dealer", "chapter": 6, "rank": 4, "level": 30, "name": "Shelf Four: The Skull", "type": "HANDIN", "after": [ "Q-SD-06-03" ],
+      "offer": "The last shelf has room for three things. A bar of gold, a diamond, and the crystal skull. My husband swore it exists. I called him a liar for thirty years. Prove me wrong.",
+      "turnin": "(sets it down, very carefully) It exists. You old fool, it exists. ... Take his carrying frame. It hung on my wall long enough. He wanted to walk to the sea with it.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "gold_bar" },
+        { "kind": "HANDIN", "item": "cut_diamond" },
+        { "kind": "HANDIN", "item": "crystal_skull" }
+      ],
+      "reward": { "coins": 1500, "xp_tier": "Boss", "xp": 4000, "title": "Curator", "items": [ { "item": "mule_frame", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-06-05", "giver": "scrap_dealer", "chapter": 6, "rank": 4, "level": 34, "name": "The Whole Road", "type": "STREAK", "maps": [ "industrial" ], "after": [ "Q-SD-06-04" ],
+      "offer": "One more time the whole road, child. With his frame on your back. Five raids in a row in the factories, and home every time. I sit at the gate and count. Like back then.",
+      "turnin": "Five times I saw three short flashes in the dark. That was you, wasn't it? ... The road belongs to you now. The road, and these. He would have liked you. He would have cheated you, but he would have liked you.",
+      "objectives": [
+        { "kind": "STREAK", "count": 5, "maps": [ "industrial" ], "min_kills": 5, "cond": [ "wear:mule_frame" ] }
+      ],
+      "reward": { "coins": 5000, "xp_tier": "Boss", "xp": 4000, "title": "Heir of the Road", "items": [ { "item": "exo_greaves", "count": 1 } ] }
     }
   ]
 }

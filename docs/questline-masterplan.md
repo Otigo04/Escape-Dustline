@@ -61,7 +61,7 @@ Die beiden späteren Händler sind nur vorgemerkt. Es gibt dafür kein Gebäude,
 
 ## 1. Überblick und Konventionen
 
-Der Plan umfasst **4 Händler mit 73 Story-Quests in 17 Kapiteln, 14 Hauptstory-Quests in 5 Akten, 3 Geheimquests**, dazu wiederholbare Aufträge und ein Endgame. Jede Quest, jedes Item und jeder Dialog hat eine feste ID, damit neue Inhalte ohne Umbau dazukommen.
+Der Plan umfasst **4 Händler mit 119 Story-Quests in 26 Kapiteln, 20 Hauptstory-Quests in 6 Akten, 3 Boss-Aufträge (`Q-IND`), 3 Geheimquests**, dazu wiederholbare Aufträge und ein Endgame. Jede Quest, jedes Item und jeder Dialog hat eine feste ID, damit neue Inhalte ohne Umbau dazukommen.
 
 ### 1.1 Designziele
 
@@ -128,7 +128,7 @@ Quests benutzen nur Orte, die es in den Map-Specs gibt.
 | `suburbs` | Tungelheim Suburbs | mittel | Ortseingang mit Tankstelle, Altdorf (Linden Allee, Kirche, Kneipe, Bäckerei), Stadtpark, Supermarkt (Büro, Lager, Kühlschrank), Grundschule mit Turnhalle, Apotheke, Sunset Heights (Villen, Tor, Pool, Boss), Ausgänge Bus Hall, Drain Outlet, Rail Crossing | spielbar |
 | `industrial` | Tungelheim Industrial Zone | schwer | Werktor, Lagerhallen, Rail Yard, Kraftwerk, Raffinerie, Fabrikhalle, Schrottplatz, Schmelze mit Foreman-Büro und Tresor | geplant, „Coming soon“ |
 
-Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Die Maps haben nach GDD keine Level-Sperre, deshalb gibt es keinen `UNLOCK_ZONE`.
+Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Industrial 10. Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die neun übrigen Maps haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain, Harbor, Checkpoint Zero in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
 
 ### 2.4 Bosse
 
@@ -152,7 +152,7 @@ Flags gelten pro Spielstand. Sie ändern Dialoge, Belohnungen und das Ende, nie 
 
 ## 3. Händler und NPCs
 
-Vier Händler geben Quests. Jeder hat einen Rang (1 bis 4, der Weapon Dealer bis 5), ein Sortiment aus `TraderContentBuilder.cs` und ein Geheimnis, das seine Questline aufdeckt. Das Kapitel n öffnet mit Rang n.
+Vier Händler geben Quests. Jeder hat einen Rang (1 bis 4, der Weapon Dealer bis 5), ein Sortiment aus `TraderContentBuilder.cs` und ein Geheimnis, das seine Questline aufdeckt. Das Kapitel n öffnet mit Rang n; bei den Langzeit-Kapiteln (Quartermaster, Armor Dealer und Scrap Dealer ab 5, Weapon Dealer ab 6) steht der Rang in der Quest (`rank`), dazu kommt ein Spieler-Level (`level`).
 
 ### 3.1 Übersicht
 
@@ -255,6 +255,17 @@ Die Arten, die das Spiel schon zählt (`QuestKind` in `TraderRanks.cs`), und die
 
 **Bedingungen:** `night` (Tageszeit „Night“ im Raid-Fenster gibt es schon), `map=<id>`, `weapon=<id>`, `class=pistol|rifle`, `ammo=energy`, `distance>=<m>`, `headshot`, `silent` (Suppressor oder Scrap Crossbow), `no_death` (Serie), `raid_minutes<=<n>` (Zeitlimit ⏱). **Gestrichen:** `melee`, `status=bleeding/pain`, `armor=none`, `gear=gasmask`, `in_zone` (ersetzt durch `map`).
 
+**Neu seit 2026-12-22** (`QuestData.cs`, `QuestBook.cs`, `QuestRaidDirector.cs`):
+
+| Baustein | Bedeutung | Gilt für |
+| --- | --- | --- |
+| Art `USE` | einen Vorrat (Essen, Medizin, Stim) im Raid benutzen; zählt auch, wenn der Raid verloren geht | `item`, `count` |
+| Bedingung `wear:<item>` | das Teil ist angezogen; mehrere gelten zusammen | `KILL`, `BOSS` (beim Kill), `VISIT`, `SEARCH` (vor Ort), `EXTRACT`, `RAIDS`, `STREAK` (am Ende des Raids) |
+| Bedingung `buff:<item>` | die Wirkung des Stims läuft gerade | `KILL`, `BOSS` |
+| `night`, `day` | jetzt auch ohne Kills | zusätzlich `SEARCH`, `EXTRACT`, `RAIDS`, `STREAK` |
+
+Der Validator meldet eine Bedingung, auf die die Art nicht achtet.
+
 ### 4.3 Belohnungs-Bausteine
 
 | Baustein | Code | Beschreibung |
@@ -270,7 +281,7 @@ Die Arten, die das Spiel schon zählt (`QuestKind` in `TraderRanks.cs`), und die
 | Titel | `TITLE` | Anzeige im Profil |
 | Flag | `SET_FLAG` | Flag aus 2.5 |
 
-Gestrichen: `UNLOCK_ZONE` (Maps sind frei), `UNLOCK_HIDE` (Versteck-Module; das ersetzt die Werkbank in W3), `REP`.
+Gestrichen: `UNLOCK_ZONE` (Maps öffnen nach Level, nicht durch Quests), `UNLOCK_HIDE` (Versteck-Module; das ersetzt die Werkbank in W3), `REP`.
 
 ### 4.4 Questitem-Regeln
 
@@ -353,17 +364,17 @@ Die Gemini-Motive stehen in `tools/economy/motifs.js`, die Liste in `Icon Dump/A
 
 ### 5.3 Blaupausen und Schlüssel als Belohnung
 
-Alle neun Blaupausen und alle Schlüssel des Katalogs sind in den Quests verteilt, damit die Systeme W10 und W11 ein Ziel haben.
+Die Blaupausen und alle Schlüssel des Katalogs sind in den Quests verteilt, damit die Systeme W10 und W11 ein Ziel haben. Blaupausen gibt es im Spiel noch nicht als Item: Sie werden vorgemerkt (`owed`) und nachgereicht. Die Langzeit-Kapitel zahlen deshalb mit fertiger Ausrüstung.
 
 | Katalog-Item | Seltenheit | Belohnung in |
 | --- | --- | --- |
 | `bp_molotov` | Uncommon | `Q-QM-01-04` |
 | `bp_tripwire` | Rare | `Q-QM-02-05` |
-| `bp_crossbow` | Uncommon | `Q-WD-01-04` |
+| `bp_crossbow` | Uncommon | `Q-WD-01-04` (dazu die fertige Scrap Crossbow) |
 | `bp_suppressor` | Rare | `Q-WD-03-02` |
 | `bp_drum_mag` | Epic | `Q-WD-04-04` |
 | `bp_longshot` | Legendary | `Q-WD-05-02` |
-| `bp_ghillie` | Rare | `Q-AD-02-04` |
+| `bp_ghillie` | Rare | frei: `Q-AD-02-04` gibt jetzt den fertigen Ghillie Poncho |
 | `bp_assault_rig` | Epic | `Q-AD-03-04` |
 | `bp_mule_frame` | Legendary | `Q-AD-04-04` |
 | `valeria_chapel_key` | Uncommon | `Q-QM-01-02` |
@@ -442,6 +453,30 @@ Reihenfolge der Spalten: ID · Name · Art · Ziele · Belohnung. Abkürzungen: 
 > **TURNIN `Q-QM-04-04` – Quartermaster (nach Option B oder C):** „Es steht. Das ist alles, was zählt. Was zwischen uns war, zählt weniger.“
 
 Geheimquest dazu: `Q-SEC-01` (Abschnitt 12.2).
+
+### 6.5 Kapitel 5 – „Hausbesuche“ (Rang 3, ab Level 7, Suburbs und Industrial)
+
+Im Camp geht ein Fieber um. Die Spur führt vom Essen über das Wasser am Drain Outlet zu den Fässern der Industrial Zone, die jahrelang in den Fluss geleert wurden.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-QM-05-01` | First Fever | 7 | 2× Pill Bottle abgeben; 1× Steel Thermos abgeben; 1× Alarm Clock abgeben; 1× Stethoscope abgeben | 130 Coins, XP M, 2× Healing Salve | – |
+| `Q-QM-05-02` | Eat Something | 8 | 2× Canned Beans benutzen; 2× Dried Jerky benutzen; 2× extrahieren (Suburbs) | 200 Coins, XP L, 3× Field Ration, 2× Rush Soda | `Q-QM-05-01` |
+| `Q-QM-05-03` | Bad Water | 9 | `s_drain` 20 s halten; 3 Medical Boxes durchsuchen (Suburbs) | 230 Coins, XP L, 2× Antibiotics | `Q-QM-05-02` |
+| `Q-QM-05-04` | Yellow Barrels | 13 | 3 Hazmat Drums durchsuchen mit Gas Mask am Körper (Industrial) | 500 Coins, XP XL, Medic Vest | `Q-QM-05-03` |
+| `Q-QM-05-05` | The Cure | 15 | 1× Lab Microscope abgeben; 3× Pill Bottle abgeben; 1× Stethoscope abgeben | 320 Coins, XP XL, 2× Trauma Kit, Titel „Fever Breaker“ | `Q-QM-05-04` |
+
+### 6.6 Kapitel 6 – „Nachtrunde“ (Rang 4, Level 16 bis 28)
+
+Sie schreibt auf, was Stims mit Läufern machen, zeigt dem Tal wieder ein rotes Kreuz und schließt am Ende ihr altes Logbuch: neun Raids, neunmal heimgekommen.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-QM-06-01` | Side Effects | 16 | 2× Combat Stim benutzen; 6 Gegner unter Combat Stim (Suburbs/Industrial) | 600 Coins, XP XL, 3× Combat Stim | – |
+| `Q-QM-06-02` | Soft Steps | 18 | 2× Shadow Stim benutzen; 10 Gegner nachts, mit Silent Soles am Körper (Industrial) | 900 Coins, XP XL, 2× Shadow Stim | `Q-QM-06-01` |
+| `Q-QM-06-03` | White Vest | 20 | 3 Raids in Folge mit 3+ Kills mit Medic Vest am Körper (Suburbs/Industrial) | 1100 Coins, XP XL, Iron Stim, 2× Trauma Kit | `Q-QM-06-02` |
+| `Q-QM-06-04` | A Real Ward | 23 | 1× Portable Defibrillator abgeben; 1× Lab Microscope abgeben; 1× Gas Analyzer abgeben; 2× Stethoscope abgeben | 750 Coins, XP Boss, 2× Iron Stim | `Q-QM-06-03` |
+| `Q-QM-06-05` | Nobody Left Behind | 28 | 9 Raids mit 6+ Kills (Suburbs/Industrial); 5× Trauma Kit benutzen | 4000 Coins, XP Boss + 4000, 3× Iron Stim, 3× Shadow Stim, Titel „Chief Medic“ | `Q-QM-06-04` |
 
 ## 7. Questline Weapon Dealer (`WD`) – „Das Fass ist nie leer“
 
@@ -525,6 +560,32 @@ Alle drei Quests brauchen die Industrial Zone.
 Geheimquest dazu: `Q-SEC-02` (Abschnitt 12.2).
 
 
+### 7.6 Kapitel 6 – „Verkostung“ (Rang 2 bis 3, Level 6 bis 17)
+
+Der Weapon Dealer lässt den Läufer sein Sortiment kosten. Jede Quest zahlt mit der Waffe, die die nächste (oder übernächste) verlangt.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-WD-06-01` | House Blend | 6 | 8 Gegner mit Pipe SMG; 8 Gegner mit Service Pistol | 150 Coins, XP L, Machine Pistol | – |
+| `Q-WD-06-02` | Quiet Beer | 8 | 6 Gegner nachts, mit Scrap Crossbow (Suburbs) | 240 Coins, XP L, Lever Rifle | `Q-WD-06-01` |
+| `Q-WD-06-03` | Grandfather's Rifle | 10 | 12 Gegner mit Lever Rifle, ab 12 m (Suburbs/Industrial) | 420 Coins, XP L, 40× Rifle Ammo HP | `Q-WD-06-02` |
+| `Q-WD-06-04` | Spare Parts | 12 | 2× Gun Parts abgeben; 2× Gunpowder abgeben; 10 Gegner nachts, mit Machine Pistol (Suburbs/Industrial) | 480 Coins, XP L, Burst Carbine | `Q-WD-06-03` |
+| `Q-WD-06-05` | Big Pour | 14 | 12 Raider mit Pump Shotgun (Industrial) | 800 Coins, XP XL, 3× Shock Grenade | `Q-WD-06-04` |
+| `Q-WD-06-06` | Three at a Time | 17 | 18 Gegner mit Burst Carbine (Industrial); 2× Focus Stim benutzen | 1200 Coins, XP XL, 60× Rifle Ammo AP, Titel „Steady Pour“ | `Q-WD-06-05` |
+
+### 7.7 Kapitel 7 – „Fassstärke“ (Rang 4 bis 5, Level 20 bis 34)
+
+Während der Läufer die schweren Waffen führt, baut der Weapon Dealer an etwas Geheimem: einem eigenen Glas für die Longshot. Zum Schluss gibt er die Rail Gun her, die in `Q-WD-05-03` noch seine Rente war.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-WD-07-01` | Drum Roll | 20 | 20 Gegner mit Drumbeat SMG (Industrial) | 1200 Coins, XP XL, 80× Pistol Ammo HP | – |
+| `Q-WD-07-02` | Door Opener | 22 | The Compactor besiegen mit Breacher | 1300 Coins, XP Boss, Battle Rifle | `Q-WD-07-01` |
+| `Q-WD-07-03` | Full Bodied | 24 | 20 Raider mit Battle Rifle, ab 15 m (Suburbs/Industrial) | 1500 Coins, XP XL, 100× Rifle Ammo AP | `Q-WD-07-02` |
+| `Q-WD-07-04` | Fine Mechanics | 26 | 2× Precision Parts abgeben; 2× Optic Lens abgeben; 1× Reloading Press abgeben | 1000 Coins, XP Boss | `Q-WD-07-03` |
+| `Q-WD-07-05` | Harvest Time | 30 | 40 Gegner mit Harvester LMG (Industrial); 2× Iron Stim benutzen | 3000 Coins, XP Boss, Grinder LMG | `Q-WD-07-04` |
+| `Q-WD-07-06` | One Shot | 34 | 15 Veteranen oder Champions mit Longshot .50, ab 20 m (Industrial) | 3000 Coins, XP Boss + 4000, Rail Gun, Titel „Master Brewer“ | `Q-WD-07-05` |
+
 ## 8. Questline Armor Dealer (`AD`) – „Das Tor“
 
 17 Quests in 4 Kapiteln. Roter Faden: Der Armor Dealer will die Suburbs zurückholen. Das Tor von Sunset Heights ist sein eigener Entwurf, und er kennt seine Schwachstelle. Der Läufer entscheidet, wie das Tor fällt.
@@ -580,6 +641,36 @@ Geheimquest dazu: `Q-SEC-02` (Abschnitt 12.2).
 > **TURNIN (A) – Armor Dealer:** „Es hat in vier Sekunden nachgegeben. Ich habe das Tor von hier aus gehört. Es stand, solange ich es gebaut habe. Gut so.“\
 > **TURNIN (B) – Armor Dealer:** „Du hast es anders gemacht, als ich befohlen hätte. Es hat funktioniert. Ich hasse es, wenn Leute recht haben, die nicht auf mich hören.“\
 > **TURNIN `Q-AD-04-05` – Armor Dealer:** „Sie sagen, du gehörst dazu. Ich sage: Willkommen zu Hause.“
+
+### 8.5 Kapitel 5 – „Grundausbildung“ (Rang 2 bis 3, Level 5 bis 13)
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-AD-05-01` | Dress Code | 5 | 8 Raider mit Kevlar Vest + Biker Helmet am Körper (Suburbs) | 180 Coins, XP L, Raider Helmet | `Q-AD-02-01` |
+| `Q-AD-05-02` | Quarters | 7 | 5 Footlocker durchsuchen (Suburbs); 2× Padlock abgeben; 1× Claw Hammer abgeben; 2× Paint Can abgeben | 260 Coins, XP L, Dust Windbreaker | `Q-AD-05-01` |
+| `Q-AD-05-03` | Shift Whistle | 10 | `i_gate_lodge` 20 s halten; 10 Raider (Industrial) | 480 Coins, XP XL, Plate Carrier | `Q-AD-05-02` |
+| `Q-AD-05-04` | Thick Skin | 13 | 1× Composite Plate abgeben; 2× Metal Plate abgeben; 2× Fabric Roll abgeben | 200 Coins, XP L, Scavenger Coat | `Q-AD-05-03` |
+
+### 8.6 Kapitel 6 – „Soldat“ (Rang 3, Level 14 bis 17)
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-AD-06-01` | Part of the Hedge | 14 | 8 Raider ab 12 m, mit Ghillie Poncho am Körper (Suburbs) | 500 Coins, XP XL, Gas Mask | `Q-AD-02-04`, `Q-AD-05-04` |
+| `Q-AD-06-02` | Forced March | 17 | `i_gate_lodge` 3 s halten; `i_locker_room` 3 s halten; `i_rail_yard` 3 s halten; 1× Rush Soda benutzen; 1× extrahieren (Industrial) – alles in einem Raid, 10 Minuten | 900 Coins, XP XL, Night Ops Helmet, Titel „Pathrunner“ | `Q-AD-06-01` |
+
+### 8.7 Kapitel 7 – „Die Mauer“ (Rang 4, Level 22 bis 38)
+
+Der Anzug für den schlimmsten Tag: Die Polizei hatte genau einen Juggernaut. Der Armor Dealer setzt ihn wieder zusammen, Stück für Stück, und gibt ihn her. Zum Schluss streicht er das alte Tor aus seinen Plänen.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-AD-07-01` | Night Exercise | 22 | 15 Raider nachts, mit Night Ops Helmet am Körper (Industrial) | 1300 Coins, XP XL, Assault Rig | – |
+| `Q-AD-07-02` | Under Load | 24 | 4 Raids mit 8+ Raider mit Assault Rig am Körper (Industrial) | 2200 Coins, XP Boss, Military Ruck | `Q-AD-07-01` |
+| `Q-AD-07-03` | Steel for One Man | 26 | 2× Composite Plate abgeben; 3× Metal Plate abgeben; 2× Charge Coil abgeben | 800 Coins, XP Boss | `Q-AD-07-02` |
+| `Q-AD-07-04` | Foundation | 28 | 3 Raids in Folge mit 8+ Raider mit Heavy Boots am Körper (Industrial) | 1500 Coins, XP Boss, Juggernaut Boots | `Q-AD-07-03` |
+| `Q-AD-07-05` | Head Held High | 31 | The Foreman besiegen nachts, mit Juggernaut Boots am Körper | 750 Coins, XP Boss, Juggernaut Helm | `Q-AD-07-04` |
+| `Q-AD-07-06` | The Worst Day | 35 | The Dynamo besiegen mit Juggernaut Boots + Juggernaut Helm am Körper; The Compactor besiegen mit Juggernaut Boots + Juggernaut Helm am Körper; 10 Veteranen oder Champions mit Juggernaut Boots + Juggernaut Helm am Körper (Industrial) | 4000 Coins, XP Boss + 4000, Juggernaut Suit, Titel „Juggernaut“ | `Q-AD-07-05` |
+| `Q-AD-07-07` | The Wall | 38 | 5 Raids in Folge mit 10+ Kills mit Juggernaut Suit + Juggernaut Helm + Juggernaut Boots am Körper (Industrial) | 6500 Coins, XP Boss + 8000, 5× Iron Stim, Titel „The Wall“ | `Q-AD-07-06` |
 
 ## 9. Questline Scrap Dealer (`SD`) – „Alles hat seinen Preis“
 
@@ -647,7 +738,32 @@ Geheimquest dazu: `Q-SEC-02` (Abschnitt 12.2).
 
 Geheimquest dazu: keiner. Die Dust Caravan gehört zum Scrap Dealer als Kontakt.
 
-## 10. Hauptstory – „Die Dustline“ (5 Akte, 14 Quests)
+### 9.5 Kapitel 5 – „Drei kurze Lichter“ (Rang 3 bis 4, Level 6 bis 12)
+
+Der Schmugglerweg und der Mann im Stellwerk: In der letzten Nacht gab er einem Zug ohne Nummer Grün. Darin saß der Foreman. Die Entscheidung in `Q-SD-05-05` setzt kein Flag.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-SD-05-01` | Lost Luggage | 6 | 4 Koffer durchsuchen; 2× Snow Globe abgeben; 1× Lucky Dice abgeben; 1× Bowling Trophy abgeben | 170 Coins, XP L, Scavenger Goggles | – |
+| `Q-SD-05-02` | The Needle | 7 | 2× Brass Compass abgeben; 1× Officer's Map Case abgeben | 180 Coins, XP L | `Q-SD-05-01` |
+| `Q-SD-05-03` | Owls Fly at Night | 8 | `s_owl_field` 5 s halten nachts, mit Sneakers am Körper; `s_owl_rail` 5 s halten nachts, mit Sneakers am Körper | 260 Coins, XP L, Silent Soles | `Q-SD-05-02` |
+| `Q-SD-05-04` | The Signal Lamp | 10 | `i_rail_yard` 30 s halten nachts; 2× Dead Flashlight abgeben; 1× Battery Pack abgeben | 480 Coins, XP XL, Officer's Map Case | `Q-SD-05-03` |
+| `Q-SD-05-05` | The Last Train | 11 | Entscheidung (A oder B) | XP XL, A: Titel „Signalman“, B: 500 Coins | `Q-SD-05-04` |
+| `Q-SD-05-06` | Pay Day | 12 | 3 Payroll Safes durchsuchen (Industrial); 2× Scavenger Stim benutzen | 750 Coins, XP XL, Tactical Pack | `Q-SD-05-05` |
+
+### 9.6 Kapitel 6 – „Das Museum“ (Rang 4, Level 14 bis 34, Sammler-Kette)
+
+Vier Regale voller Wertsachen, danach der ganze Weg mit dem Traggestell ihres Mannes.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-SD-06-01` | Shelf One: Sundays | 14 | 2× Perfume Bottle abgeben; 2× Roll of Silver Coins abgeben; 2× Gold Tooth abgeben; 1× Brass Compass abgeben | 330 Coins, XP XL | `Q-SD-05-05` |
+| `Q-SD-06-02` | Shelf Two: Evenings | 18 | 1× Music Box abgeben; 1× Vintage Camera abgeben; 2× War Medal abgeben; 2× Video Tape abgeben | 620 Coins, XP XL | `Q-SD-06-01` |
+| `Q-SD-06-03` | Shelf Three: Rich People | 24 | 1× Golden Duck abgeben; 1× Ruby Brooch abgeben; 1× Marble Bust abgeben | 1200 Coins, XP Boss | `Q-SD-06-02` |
+| `Q-SD-06-04` | Shelf Four: The Skull | 30 | 1× Gold Bar abgeben; 1× Cut Diamond abgeben; 1× Crystal Skull abgeben | 1500 Coins, XP Boss + 4000, Mule Frame, Titel „Curator“ | `Q-SD-06-03` |
+| `Q-SD-06-05` | The Whole Road | 34 | 5 Raids in Folge mit 5+ Kills mit Mule Frame am Körper (Industrial) | 5000 Coins, XP Boss + 4000, Exo Greaves, Titel „Heir of the Road“ | `Q-SD-06-04` |
+
+## 10. Hauptstory – „Die Dustline“ (6 Akte, 20 Quests)
 
 Die Hauptstory verbindet die vier Händler-Linien mit Mara und den drei Bossen. Der rote Faden: Die Raider sind keine zufälligen Banden. Auf Befehlsblättern mit einem Nietenkopf-Stempel steht eine Hand, die den Scrap Warlord, den Block Captain und alles dahinter führt. Der Läufer folgt den Blättern von Map zu Map bis zur Schmelze. Am Ende entscheidet er, wem die Beute des Foreman nützen soll.
 
@@ -724,6 +840,19 @@ Ein Spielstand hat genau ein Ende. Die Wahl ändert Dialoge, Camp-Dekoration und
 | **Schmiedefeuer** | Weapon Dealer | Am Stand des Weapon Dealers hängt ein Banner, die Raider im Camp-Zaun sind seltener (nur Dialog) | „Schmiedefeuer“ | Deko „Forge Banner“ | `FLAG_END_WD` |
 | **Schildwall** | Armor Dealer | Das Camp bekommt einen Wachturm, der Armor Dealer führt eine Wache | „Schildwall“ | Deko „Watchtower“ | `FLAG_END_AD` |
 | **Schwarzmarkt** | Scrap Dealer | Die Dust Caravan hat im Camp einen Platz, der Scrap Dealer zahlt Mara ihre Schuld | „Schwarzmarkt“ | Deko „Caravan Banner“ | `FLAG_END_SD` |
+
+### 10.7 Akt VI – „Die Stimme“ (nach der Wahl, Level 15 bis 30)
+
+Der Ofen ist kalt, aber jemand gibt weiter Befehle: eine ruhige Stimme im Funk, die von Signal Mountain kommt. Mara peilt sie an, packt für den Weg nach Norden, und das Camp repariert heimlich den Truck des Läufers. Der Akt führt auf die gesperrten Maps hin, verlangt sie aber nicht. Die Stimme bleibt ohne Namen und ist keine Dialogfigur.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-MAIN-6-01` | A Voice at Night | 15 | 2× Walkie-Talkie abgeben; 1× Battery Pack abgeben | 90 Coins, XP L | `Q-MAIN-5-02` |
+| `Q-MAIN-6-02` | Three High Places | 17 | `s_church_tower` 15 s halten nachts; `s_school_roof` 15 s halten nachts; `i_control_room` 15 s halten nachts | 800 Coins, XP XL, Shadow Stim | `Q-MAIN-6-01` |
+| `Q-MAIN-6-03` | A Road on Paper | 19 | 2× Officer's Map Case abgeben; 1× Geiger Counter abgeben; 3× Rope Coil abgeben | 300 Coins, XP XL | `Q-MAIN-6-02` |
+| `Q-MAIN-6-04` | The New Man | 22 | The Foreman besiegen; 8 Veteranen oder Champions (Industrial) | 1800 Coins, XP Boss, 4× Field Ration | `Q-MAIN-6-03` |
+| `Q-MAIN-6-05` | Your Truck | 25 | 2× Engine Piston abgeben; 2× Wiring Harness abgeben; 2× Fuel Canister abgeben; 1× Power Core abgeben | 1000 Coins, XP Boss + 4000, Titel „Driver“ | `Q-MAIN-6-04` |
+| `Q-MAIN-6-06` | The Long Watch | 30 | 10 Raids mit 8+ Kills nachts (Suburbs/Industrial) | 6000 Coins, XP Boss + 8000, Dustline AR, Titel „Warden of the Dustline“ | `Q-MAIN-6-05` |
 
 ## 11. Wiederholbare Quests und Events
 
@@ -884,22 +1013,42 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 - Entscheidungen: die „bequeme“ Option gibt weniger Belohnung, aber nie einen Nachteil, der Fortschritt blockiert.
 - Questitems belegen Rucksack-Zellen wie alles andere. Eine Quest verlangt nie mehr als 6 Zellen Questitems gleichzeitig.
 
+**Langzeit-Kapitel (ab Level 5, `QuestContentTests`)**
+
+| Level | Coins pro Quest | XP-Stufe | Dazu |
+| --- | --- | --- | --- |
+| 5 bis 9 | 130 bis 260 | M bis L | Ausrüstung bis Uncommon, einzelne Rare |
+| 10 bis 19 | 90 bis 1200 | L bis XL | Rare, einmal Epic |
+| 20 bis 29 | 750 bis 4000 | XL bis Boss (Finale + 4000) | Epic, ab Level 28 Legendary |
+| 30 bis 38 | 750 bis 6500 | Boss (Finale + 4000 oder + 8000) | Legendary und Titel |
+
+- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500).
+- Keine Kristalle: Die 110 sind mit 108 praktisch vergeben.
+- Jedes verlangte Item fällt auf einer offenen Map oder steht bei einem Händler, dessen Rang mit dem Level der Quest erreichbar ist.
+
 ### 14.2 Questanzahl
 
 | Bereich | Quests |
 | --- | --- |
-| Quartermaster | 18 |
-| Weapon Dealer | 20 |
-| Armor Dealer | 17 |
-| Scrap Dealer | 18 |
-| Hauptstory | 14 |
+| Quartermaster | 28 (18 + 10) |
+| Weapon Dealer | 32 (20 + 12) |
+| Armor Dealer | 30 (17 + 13) |
+| Scrap Dealer | 29 (18 + 11) |
+| Hauptstory | 20 (14 + 6) |
+| Boss-Aufträge `Q-IND` | 3 |
 | Geheimquests | 3 |
-| **Summe fest** | **90** |
+| **Summe fest** | **145** |
 | Tägliche Aufträge (Pool) | 9 |
 | Wöchentliche Aufträge (Pool) | 5 |
 | Events (Vorlagen) | 3 |
 
-Davon brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-SD-04-02`, `Q-MAIN-4-01` bis `4-03`, `Q-MAIN-5-01` und `5-02` (9 Quests).
+Von den alten Quests brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-SD-04-02`, `Q-MAIN-4-01` bis `4-03`, `Q-MAIN-5-01` und `5-02` (9 Quests).
+
+**Geänderte alte Quests (2026-12-22).** Anzahl, Reihenfolge und Art der Ziele blieben gleich, laufende Quests zählen also weiter.
+
+- Level-Sperre 4 für alle Suburbs-Quests, 10 für alle Industrial-Quests.
+- Andere Abgabe: `Q-QM-03-01` Wiring Harness statt Car Battery, `Q-QM-04-02` Stethoscope statt Syringe, `Q-WD-01-04` Claw Hammer statt Duct Tape, `Q-AD-02-04` Officer's Map Case statt Binoculars.
+- Neue Ausrüstung oder Vorräte als Belohnung: `Q-QM-03-02`, `Q-QM-04-03`, `Q-WD-01-02`, `Q-WD-01-04`, `Q-WD-02-03`, `Q-AD-01-02`, `Q-AD-02-01`, `Q-AD-02-03`, `Q-AD-02-04` (Ghillie Poncho statt Blaupause, 70 statt 120 Coins), `Q-AD-03-02`, `Q-SD-01-02`, `Q-IND-03` (Military Ruck statt 4 Electronics).
 
 ### 14.3 Erweiterungs-Roadmap
 

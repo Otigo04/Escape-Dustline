@@ -14,11 +14,11 @@
     {
       "id": "Q-AD-01-02", "giver": "armor_dealer", "chapter": 1, "name": "Patrol", "type": "KILL", "maps": [ "valeria" ],
       "offer": "Walk the valley. Twelve of them, recruit. Then the road is ours again for a while.",
-      "turnin": "Twelve. Adequate.",
+      "turnin": "Twelve. Adequate. Put this jacket on, you look cold.",
       "objectives": [
         { "kind": "KILL", "count": 12, "maps": [ "valeria" ] }
       ],
-      "reward": { "coins": 50, "xp_tier": "M" }
+      "reward": { "coins": 50, "xp_tier": "M", "items": [ { "item": "padded_jacket", "count": 1 } ] }
     },
     {
       "id": "Q-AD-01-03", "giver": "armor_dealer", "chapter": 1, "name": "Supplies", "type": "HANDIN",
@@ -42,16 +42,16 @@
     },
 
     {
-      "id": "Q-AD-02-01", "giver": "armor_dealer", "chapter": 2, "name": "First Strike", "type": "KILL", "maps": [ "suburbs" ],
+      "id": "Q-AD-02-01", "giver": "armor_dealer", "chapter": 2, "name": "First Strike", "type": "KILL", "level": 4, "maps": [ "suburbs" ],
       "offer": "The suburbs. Ten raiders. Show them the camp still has teeth.",
-      "turnin": "They felt it. Good.",
+      "turnin": "They felt it. Good. This vest is yours. Wear it, do not store it.",
       "objectives": [
         { "kind": "KILL", "count": 10, "target": "raider", "maps": [ "suburbs" ] }
       ],
-      "reward": { "coins": 130, "xp_tier": "M" }
+      "reward": { "coins": 130, "xp_tier": "M", "items": [ { "item": "kevlar_vest", "count": 1 } ] }
     },
     {
-      "id": "Q-AD-02-02", "giver": "armor_dealer", "chapter": 2, "name": "Duty Roster", "type": "FETCH", "maps": [ "suburbs" ],
+      "id": "Q-AD-02-02", "giver": "armor_dealer", "chapter": 2, "name": "Duty Roster", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
       "offer": "The raiders keep a patrol plan in the supermarket office. Who walks where, and when the shift changes. I want it.",
       "turnin": "Shift change at dusk. Sloppy. We will use that.",
       "objectives": [
@@ -60,24 +60,24 @@
       "reward": { "coins": 140, "xp_tier": "L" }
     },
     {
-      "id": "Q-AD-02-03", "giver": "armor_dealer", "chapter": 2, "name": "The Fallen", "type": "FETCH", "maps": [ "suburbs" ],
+      "id": "Q-AD-02-03", "giver": "armor_dealer", "chapter": 2, "name": "The Fallen", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
       "offer": "Four of my people lie in the suburbs. I want their tags. Their mothers shall know they did not run.",
       "turnin": "(puts the tags into an ammo box with many others) Forty-seven. Now fifty-one. Thank you, recruit.",
       "objectives": [
         { "kind": "FETCH", "item": "q_dog_tag", "count": 4, "maps": [ "suburbs" ], "places": [ "s_gas_station", "s_allee", "s_park", "s_schoolyard" ] }
       ],
-      "reward": { "coins": 180, "xp_tier": "L", "title": "Homecomer" }
+      "reward": { "coins": 180, "xp_tier": "L", "title": "Homecomer", "items": [ { "item": "biker_helmet", "count": 1 } ] }
     },
     {
       "id": "Q-AD-02-04", "giver": "armor_dealer", "chapter": 2, "name": "Situation Report", "type": "HANDIN",
-      "offer": "Binoculars, a transmitter and their orders. I want to see what they see.",
-      "turnin": "Now we see them before they see us. Take this pattern. A cape that makes you part of the hedge.",
+      "offer": "A map case, a transmitter and their orders. I want to see what they see.",
+      "turnin": "Now we see them before they see us. Take this poncho. A cape that makes you part of the hedge.",
       "objectives": [
-        { "kind": "HANDIN", "item": "binoculars", "count": 1 },
+        { "kind": "HANDIN", "item": "map_case", "count": 1 },
         { "kind": "HANDIN", "item": "transmitter", "count": 1 },
         { "kind": "HANDIN", "item": "raider_orders", "count": 2 }
       ],
-      "reward": { "coins": 120, "crystals": 3, "xp_tier": "L", "items": [ { "item": "bp_ghillie", "count": 1 } ] }
+      "reward": { "coins": 70, "crystals": 3, "xp_tier": "L", "items": [ { "item": "ghillie_poncho", "count": 1 } ] }
     },
 
     {
@@ -92,16 +92,16 @@
       "reward": { "coins": 170, "xp_tier": "L" }
     },
     {
-      "id": "Q-AD-03-02", "giver": "armor_dealer", "chapter": 3, "name": "Bridgehead", "type": "MULTI", "maps": [ "suburbs" ],
+      "id": "Q-AD-03-02", "giver": "armor_dealer", "chapter": 3, "name": "Bridgehead", "type": "MULTI", "level": 4, "maps": [ "suburbs" ],
       "offer": "Three raids in the suburbs. In each one, five raiders down, and you walk out. We hold ground by coming back.",
-      "turnin": "Three times in, three times out. That is a bridgehead, soldier.",
+      "turnin": "Three times in, three times out. That is a bridgehead, soldier. Here, a coat with steel in it.",
       "objectives": [
         { "kind": "RAIDS", "count": 3, "maps": [ "suburbs" ], "target": "raider", "min_kills": 5 }
       ],
-      "reward": { "coins": 300, "xp_tier": "XL" }
+      "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "scav_coat", "count": 1 } ] }
     },
     {
-      "id": "Q-AD-03-03", "giver": "armor_dealer", "chapter": 3, "name": "Gatehouse", "type": "VISIT", "maps": [ "suburbs" ],
+      "id": "Q-AD-03-03", "giver": "armor_dealer", "chapter": 3, "name": "Gatehouse", "type": "VISIT", "level": 4, "maps": [ "suburbs" ],
       "offer": "The gatehouse of Sunset Heights. Get inside, look at the switch, get out alive.",
       "turnin": "The switch is still there. My switch. Good.",
       "objectives": [
@@ -117,7 +117,7 @@
     },
 
     {
-      "id": "Q-AD-04-01", "giver": "armor_dealer", "chapter": 4, "name": "The Captain", "type": "BOSS", "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
+      "id": "Q-AD-04-01", "giver": "armor_dealer", "chapter": 4, "name": "The Captain", "type": "BOSS", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
       "offer": "End him. Then the heights are ours to clean up.",
       "turnin": "Done. Report noted.",
       "objectives": [
@@ -135,7 +135,7 @@
       "reward": { "coins": 220, "xp_tier": "L" }
     },
     {
-      "id": "Q-AD-04-03", "giver": "armor_dealer", "chapter": 4, "name": "The Gate", "type": "CHOICE", "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
+      "id": "Q-AD-04-03", "giver": "armor_dealer", "chapter": 4, "name": "The Gate", "type": "CHOICE", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
       "offer": "The pillar or the switch. Loud or quiet. The Captain never noticed his gate is mine. It is time he did.",
       "choices": [
         { "id": "A", "label": "Loud: three grenades on the gate pillar",
@@ -152,7 +152,7 @@
       "reward": { "coins": 500, "crystals": 5, "xp_tier": "XL" }
     },
     {
-      "id": "Q-AD-04-04", "giver": "armor_dealer", "chapter": 4, "name": "Clean-Up", "type": "KILL", "maps": [ "suburbs" ], "after": [ "Q-AD-04-03" ],
+      "id": "Q-AD-04-04", "giver": "armor_dealer", "chapter": 4, "name": "Clean-Up", "type": "KILL", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-04-03" ],
       "offer": "The gate is down. Now the elite behind it. Ten of their best, inside Sunset Heights.",
       "turnin": "The heights are quiet. Take this frame. It carries what a mule would refuse.",
       "objectives": [
@@ -161,13 +161,147 @@
       "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "bp_mule_frame", "count": 1 } ] }
     },
     {
-      "id": "Q-AD-04-05", "giver": "armor_dealer", "chapter": 4, "name": "Honor Guard", "type": "STREAK", "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
+      "id": "Q-AD-04-05", "giver": "armor_dealer", "chapter": 4, "name": "Honor Guard", "type": "STREAK", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
       "offer": "Three raids in a row in the suburbs, every time at least one of them down in Sunset Heights, every time back home. That is guard duty.",
       "turnin": "They say you belong. I say: welcome home.",
       "objectives": [
         { "kind": "STREAK", "count": 3, "maps": [ "suburbs" ], "min_kills": 1, "place": "s_sunset_heights" }
       ],
       "reward": { "coins": 800, "crystals": 5, "xp_tier": "XL", "title": "Guardsman", "cosmetic": "Guard Cap" }
+    },
+
+    {
+      "id": "Q-AD-05-01", "giver": "armor_dealer", "chapter": 5, "rank": 2, "level": 5, "name": "Dress Code", "type": "KILL", "maps": [ "suburbs" ], "after": [ "Q-AD-02-01" ],
+      "offer": "You run around like a tourist, recruit. A vest and a helmet. That is the uniform. Eight raiders in the suburbs, properly dressed. I check the dents afterwards.",
+      "turnin": "Two dents in the vest, one in the helmet. Without them we would not be talking. Remember that.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "suburbs" ], "cond": [ "wear:kevlar_vest", "wear:biker_helmet" ] }
+      ],
+      "reward": { "coins": 180, "xp_tier": "L", "items": [ { "item": "raider_helmet", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-05-02", "giver": "armor_dealer", "chapter": 5, "rank": 2, "level": 7, "name": "Quarters", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-AD-05-01" ],
+      "offer": "I am setting up a guard room. Lockers with locks on them, and walls in one color. Look into the footlockers in the suburbs. My people left things there. Bring it all in order.",
+      "turnin": "Straight lines. One color. A door that locks. You laugh, recruit, but order is the first thing they took from us.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 5, "maps": [ "suburbs" ], "container": "Footlocker" },
+        { "kind": "HANDIN", "item": "padlock", "count": 2 },
+        { "kind": "HANDIN", "item": "hammer" },
+        { "kind": "HANDIN", "item": "paint_can", "count": 2 }
+      ],
+      "reward": { "coins": 260, "xp_tier": "L", "items": [ { "item": "windbreaker", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-05-03", "giver": "armor_dealer", "chapter": 5, "rank": 2, "level": 10, "name": "Shift Whistle", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-AD-05-02" ],
+      "offer": "First day at the factory. Hold the gate lodge for twenty seconds and count who walks past. Then make it ten fewer.",
+      "turnin": "So they still work in shifts. The Foreman keeps discipline. I respect that. It makes him easier to predict.",
+      "objectives": [
+        { "kind": "VISIT", "place": "i_gate_lodge", "hold": 20 },
+        { "kind": "KILL", "count": 10, "target": "raider", "maps": [ "industrial" ] }
+      ],
+      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "plate_carrier", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-05-04", "giver": "armor_dealer", "chapter": 5, "rank": 3, "level": 13, "name": "Thick Skin", "type": "HANDIN", "after": [ "Q-AD-05-03" ],
+      "offer": "I make coats now. Do not grin. Cloth outside, steel inside. It looks like nothing and stops a bullet. I need the steel and the cloth.",
+      "turnin": "Sewn by my own hand. If you tell anyone the police chief can sew, you run laps, soldier.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "composite_plate" },
+        { "kind": "HANDIN", "item": "metal_plate", "count": 2 },
+        { "kind": "HANDIN", "item": "fabric_roll", "count": 2 }
+      ],
+      "reward": { "coins": 200, "xp_tier": "L", "items": [ { "item": "scav_coat", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-AD-06-01", "giver": "armor_dealer", "chapter": 6, "rank": 3, "level": 14, "name": "Part of the Hedge", "type": "KILL", "maps": [ "suburbs" ], "after": [ "Q-AD-02-04", "Q-AD-05-04" ],
+      "offer": "You have the poncho. Now learn to use it. Eight raiders in the suburbs, twelve meters or more. If they see your face, you did it wrong.",
+      "turnin": "My scout reports: eight raiders down, and nobody was there. Only a hedge. Best report of the week.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "suburbs" ], "cond": [ "wear:ghillie_poncho", "dist:12" ] }
+      ],
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "gas_mask", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-06-02", "giver": "armor_dealer", "chapter": 6, "rank": 3, "level": 17, "name": "Forced March", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-AD-06-01" ], "one_raid": true, "raid_minutes": 10,
+      "offer": "Gate lodge, locker room, signal box, and out. One raid, ten minutes. Drink something with sugar on the way. In my day we did it with a full pack, and it rained.",
+      "turnin": "Nine minutes and something. I had it at eight. ... Fine. It was eleven. Take the night helmet, soldier, you will need it.",
+      "objectives": [
+        { "kind": "VISIT", "place": "i_gate_lodge", "hold": 3 },
+        { "kind": "VISIT", "place": "i_locker_room", "hold": 3 },
+        { "kind": "VISIT", "place": "i_rail_yard", "hold": 3 },
+        { "kind": "USE", "item": "rush_soda" },
+        { "kind": "EXTRACT", "maps": [ "industrial" ] }
+      ],
+      "reward": { "coins": 900, "xp_tier": "XL", "title": "Pathrunner", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+    },
+
+    {
+      "id": "Q-AD-07-01", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 22, "name": "Night Exercise", "type": "KILL", "maps": [ "industrial" ],
+      "offer": "Lights out. Fifteen raiders in the factories, at night, with the night helmet on. They are afraid of the dark. From now on they are afraid of you.",
+      "turnin": "They have started to leave the lamps on. Costs them fuel. Good work, soldier. This rig was meant for my best man. He is not here any more. You are.",
+      "objectives": [
+        { "kind": "KILL", "count": 15, "target": "raider", "maps": [ "industrial" ], "cond": [ "night", "wear:night_ops_helmet" ] }
+      ],
+      "reward": { "coins": 1300, "xp_tier": "XL", "items": [ { "item": "assault_rig", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-07-02", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 24, "name": "Under Load", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-AD-07-01" ],
+      "offer": "Armor is only good if you can live in it. Four raids in the assault rig. Eight of them down each time, and out through the exit on your own feet.",
+      "turnin": "You do not notice the weight any more, do you? That is when it starts to protect you. Now listen. I have a plan, and it is made of steel.",
+      "objectives": [
+        { "kind": "RAIDS", "count": 4, "maps": [ "industrial" ], "min_kills": 8, "target": "raider", "cond": [ "wear:assault_rig" ] }
+      ],
+      "reward": { "coins": 2200, "xp_tier": "Boss", "items": [ { "item": "military_ruck", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-07-03", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 26, "name": "Steel for One Man", "type": "HANDIN", "after": [ "Q-AD-07-02" ],
+      "offer": "Before the fall the police had one suit for the worst day. One. They called it Juggernaut. It is in pieces. I have the drawings. I need composite, plates and coils for the joints.",
+      "turnin": "(lays the parts out in a row, without a word) The boots come first. A wall needs a foundation.",
+      "objectives": [
+        { "kind": "HANDIN", "item": "composite_plate", "count": 2 },
+        { "kind": "HANDIN", "item": "metal_plate", "count": 3 },
+        { "kind": "HANDIN", "item": "charge_coil", "count": 2 }
+      ],
+      "reward": { "coins": 800, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-AD-07-04", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 28, "name": "Foundation", "type": "STREAK", "maps": [ "industrial" ], "after": [ "Q-AD-07-03" ],
+      "offer": "Learn to walk heavy. Heavy boots, three raids in a row in the factories, eight raiders each. No running. A wall does not run.",
+      "turnin": "I heard you coming today from the far end of the camp. Everybody did. And everybody looked up and smiled. Here. The boots.",
+      "objectives": [
+        { "kind": "STREAK", "count": 3, "maps": [ "industrial" ], "min_kills": 8, "target": "raider", "cond": [ "wear:heavy_boots" ] }
+      ],
+      "reward": { "coins": 1500, "xp_tier": "Boss", "items": [ { "item": "juggernaut_boots", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-07-05", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 31, "name": "Head Held High", "type": "BOSS", "maps": [ "industrial" ], "after": [ "Q-AD-07-04" ],
+      "offer": "They put a new Foreman in the old chair. Go at night, in the boots. He shall hear every step. I want him to know that the man who built the gate is still here.",
+      "turnin": "He heard you, then. Good. (hands over the helmet with both hands) I wore it once. On the day I closed the gate too late. Wear it better than I did.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_foreman", "cond": [ "night", "wear:juggernaut_boots" ] }
+      ],
+      "reward": { "coins": 750, "xp_tier": "Boss", "items": [ { "item": "juggernaut_helm", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-07-06", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 35, "name": "The Worst Day", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-AD-07-05" ],
+      "offer": "The suit is almost done. One last test for boots and helmet. The Dynamo and the Compactor, and ten of the best they have. If you stand after that, you have earned the rest.",
+      "turnin": "Still standing. (he does up the last buckle himself) There. The suit for the worst day. I kept it for myself for twenty years. It was always meant for somebody else.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_dynamo", "cond": [ "wear:juggernaut_boots", "wear:juggernaut_helm" ] },
+        { "kind": "BOSS", "target": "the_compactor", "cond": [ "wear:juggernaut_boots", "wear:juggernaut_helm" ] },
+        { "kind": "KILL", "count": 10, "target": "elite", "maps": [ "industrial" ], "cond": [ "wear:juggernaut_boots", "wear:juggernaut_helm" ] }
+      ],
+      "reward": { "coins": 4000, "xp_tier": "Boss", "xp": 4000, "title": "Juggernaut", "items": [ { "item": "juggernaut_suit", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-07-07", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 38, "name": "The Wall", "type": "STREAK", "maps": [ "industrial" ], "after": [ "Q-AD-07-06" ],
+      "offer": "One thing is left, and it is not an order. Five raids in a row, in the full suit, ten down each time. Then I take the old gate out of my plans. The camp has a better one.",
+      "turnin": "I have drawn many walls. This one says good morning and holds the door for old ladies. ... Dismissed, soldier. No. Sit down. Eat with us.",
+      "objectives": [
+        { "kind": "STREAK", "count": 5, "maps": [ "industrial" ], "min_kills": 10, "cond": [ "wear:juggernaut_suit", "wear:juggernaut_helm", "wear:juggernaut_boots" ] }
+      ],
+      "reward": { "coins": 6500, "xp_tier": "Boss", "xp": 8000, "title": "The Wall", "items": [ { "item": "iron_stim", "count": 5 } ] }
     }
   ]
 }

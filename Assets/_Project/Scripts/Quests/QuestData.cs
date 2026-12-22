@@ -14,7 +14,7 @@ namespace Dustline.Quests
         public int count = 1;
         // shown instead of the generated line when set
         public string text = "";
-        // FETCH, HANDIN, DELIVER, PLACE: the item; STATE: what is checked (tutorial, camp, built, rank)
+        // FETCH, HANDIN, DELIVER, PLACE, USE: the item; STATE: what is checked (tutorial, camp, built, rank)
         public string item = "";
         // DELIVER: the trader who takes the item (the giver when empty)
         public string to = "";
@@ -26,7 +26,8 @@ namespace Dustline.Quests
         public List<string> places = new List<string>();
         // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor) or any
         public string target = "";
-        // KILL and BOSS: night, day, pistol, rifle, energy, weapon:<item id>, dist:<meters>
+        // KILL and BOSS: night, day, pistol, rifle, energy, weapon:<item id>, dist:<meters>, buff:<item id> (its effect runs)
+        // these and VISIT, SEARCH, EXTRACT, RAIDS, STREAK: wear:<item id>, all of them at once; the raid kinds know night and day too
         public List<string> cond = new List<string>();
         // VISIT and PLACE: seconds to stay inside the place
         public float hold;
@@ -196,19 +197,46 @@ namespace Dustline.Quests
         public const string Streak = "STREAK";
         public const string Raids = "RAIDS";
         public const string Heal = "HEAL";
+        // uses a supply in raids (food, medicine, a stim); counts like HEAL, whatever the end of the raid
+        public const string Use = "USE";
         public const string State = "STATE";
 
-        public static readonly string[] All = { Kill, Boss, Extract, Search, Fetch, HandIn, Deliver, Visit, Place, Streak, Raids, Heal, State };
+        public static readonly string[] All = { Kill, Boss, Extract, Search, Fetch, HandIn, Deliver, Visit, Place, Streak, Raids, Heal, Use, State };
 
         // counted in raids (the rest is read from the camp or done at a trader)
         public static bool InRaid(string kind) =>
             kind == Kill || kind == Boss || kind == Extract || kind == Search || kind == Fetch || kind == Visit || kind == Place ||
-            kind == Streak || kind == Raids || kind == Heal;
+            kind == Streak || kind == Raids || kind == Heal || kind == Use;
 
         // read from the state every time, never stored: goods in storage, ranks, buildings, the tutorial
         public static bool Live(string kind) => kind == HandIn || kind == State;
 
         public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy" };
+        // conditions that name an item: the weapon in hand, a worn piece of gear, a supply whose effect runs
+        public const string Weapon = "weapon:";
+        public const string Wear = "wear:";
+        public const string Buff = "buff:";
+
+        // The item id of a condition like "wear:gas_mask", null if it names none.
+        public static string ConditionItem(string cond)
+        {
+            foreach (string prefix in new[] { Weapon, Wear, Buff })
+                if (cond.StartsWith(prefix, StringComparison.Ordinal))
+                    return cond.Substring(prefix.Length);
+            return null;
+        }
+
+        // Whether an objective of this kind looks at the condition at all.
+        public static bool Heeds(string kind, string cond)
+        {
+            if (kind == Kill || kind == Boss)
+                return true;
+            bool raid = cond == "night" || cond == "day" || cond.StartsWith(Wear, StringComparison.Ordinal);
+            if (kind == Streak || kind == Raids)
+                return raid || !cond.StartsWith(Buff, StringComparison.Ordinal);
+            return raid && (kind == Visit || kind == Search || kind == Extract);
+        }
+
         public static readonly string[] Targets = { "", "any", "raider", "scavenger", "elite" };
         public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor" };
         public static readonly string[] States = { "tutorial", "camp", "built", "rank2" };

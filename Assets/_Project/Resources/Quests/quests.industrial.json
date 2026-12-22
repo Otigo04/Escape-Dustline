@@ -8,6 +8,7 @@
       "act": 4,
       "name": "Pull the Plug",
       "type": "BOSS",
+      "level": 10,
       "maps": ["industrial"],
       "after": ["Q-MAIN-4-01"],
       "offer": "The turbine hall still hums. Someone wired himself into it and calls himself the Dynamo. As long as he has power, the Foreman has power.",
@@ -21,6 +22,7 @@
       "act": 4,
       "name": "Scrap Value",
       "type": "BOSS",
+      "level": 10,
       "maps": ["industrial"],
       "after": ["Q-MAIN-4-01"],
       "offer": "In the scrapyard a man walks around inside a car press. The Compactor. What he crushes there are not only cars.",
@@ -34,16 +36,17 @@
       "act": 4,
       "name": "Shift Change",
       "type": "MULTI",
+      "level": 10,
       "maps": ["industrial"],
       "after": ["Q-IND-01", "Q-IND-02"],
       "offer": "They found new hands for the old jobs. Foreman, Dynamo, Compactor: end the shift for all three. Take as many raids as you need.",
-      "turnin": "No siren this morning. For the first time in years nobody went to work.",
+      "turnin": "No siren this morning. For the first time in years nobody went to work. This pack was meant for the Foreman. Yours now.",
       "objectives": [
         { "kind": "BOSS", "target": "the_foreman" },
         { "kind": "BOSS", "target": "the_dynamo" },
         { "kind": "BOSS", "target": "the_compactor" }
       ],
-      "reward": { "coins": 2500, "xp_tier": "Boss", "items": [{ "item": "electronics", "count": 4 }] }
+      "reward": { "coins": 2500, "xp_tier": "Boss", "items": [{ "item": "military_ruck", "count": 1 }] }
     }
   ]
 }

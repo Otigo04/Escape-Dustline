@@ -27,7 +27,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 | 11 | `checkpoint` | Checkpoint Zero | Grenzfestung | schwer | 22 | `Q-MAIN-4-03` (The Foreman) | The Warden | Suchscheinwerfer, Alarm schließt das Tor |
 | 12 | `signal` | Signal Mountain | Funkstation | schwer | 25 | `Q-MAIN-5-02` (Whose Loot Is It?) | The Announcer | Sender nacheinander abschalten |
 
-Die neuen Bosse und die Stimme auf dem Signal Mountain sind Vorschläge und stehen noch nicht im Questline-Masterplan. Dort steht auch noch „Maps haben keine Level-Sperre“ (Abschnitt 2.3): Das gilt nicht mehr.
+Die neuen Bosse und die Stimme auf dem Signal Mountain sind Vorschläge und stehen noch nicht im Questline-Masterplan. Dessen Akt VI (10.7) deutet die Stimme nur an.
 
 ### Wie schnell kommt man da hin?
 
@@ -102,6 +102,8 @@ Summe der neun: 250 MB, mit den drei fertigen (ca. 70 MB) also rund 320 MB und d
 - Tagesaufträge und Saison-Aufgaben kommen nur für Karten, die der Spieler betreten kann. Quests bleiben sichtbar, auch wenn die Karte noch gesperrt ist: Sie laufen nicht ab und lassen sich nach dem Aufstieg erledigen.
 
 ### Quests, die eine Karte vor ihrem Level brauchen
+
+Erledigt am 2026-12-22: Alle Quests tragen jetzt mindestens das Level ihrer Karte, `QuestContentTests` prüft es. Die Tabelle zeigt, was gefehlt hat.
 
 | Karte | Quests | Grund | Vorschlag |
 | --- | --- | --- | --- |
