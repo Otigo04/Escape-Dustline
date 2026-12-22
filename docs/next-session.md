@@ -15,13 +15,22 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
+## Stand 22.12. mittags, PC: Waffen-Meisterschaft (Paket 2, erster Teil)
+
+- **Regeln** in `Scripts/Mastery/WeaponMastery.cs`: 10/25/60/120/250 Kills je Waffe geben Stufe 1 bis 5. Coins 50/0/100/200/0, Skins ab Stufe 2 (Sandstorm, Frostbite, Crimson, Gold), Stufe 5 dazu Titel „<Waffe> Master“. Bewusst kein Schadensbonus. Belohnung kommt sofort beim Kill.
+- **Zuordnung:** `DamageInfo.Weapon` nennt die Waffe des tödlichen Treffers, auch bei Brand, Blitz und Sprenggeschoss. Granaten und Fässer zählen für keine Waffe.
+- **Skins** (`WeaponSkins`) tauschen nur Materialfarben am 3D-Modell in der Hand. Leuchtteile, Glas, Gummi und Schwarz bleiben. Die 2D-Symbole bleiben wie sie sind.
+- **Seite:** Reiter „Weapons“ im Charakterfenster (`MasteryView`, 3D-Ansicht `WeaponPreview`). Gesperrte Skins kann man ansehen, nicht tragen.
+- **Raid:** Meldung beim Aufstieg, eine Zeile auf dem Ergebnisbildschirm. Zum Testen: Cheat-Menü „Weapon mastery +1“.
+- Alte Kills zählen nicht nach, sie waren nie je Waffe gespeichert. **Offen:** nichts davon im Play-Mode gespielt.
+
 ## Stand 22.12. vormittags, PC: Paket 1 „Juice und Progress“
 
 - **Raid-Ende als Show:** `RaidResultShow` (Beute einzeln, beste zuletzt, Wert zählt hoch, Rekord-Stempel, XP-Balken). Tippen springt ans Ende, „Continue“ geht immer. Zahlen und Zeiten in `RaidShowMath`. Rekorde `bestLootValue` und `bestKills` in `PlayerStats`, auch auf der Statistik-Seite.
 - **Loot-Moment:** `LootMoment` ab Epic im Behälter-Fenster (1 bis 1,7 s, nimmt keine Berührung weg), dazu Lichtsäule und kurzer Stopp in `FxHost.LootRevealed`.
 - **Codex:** Reiter im Charakterfenster (`CodexView`, Logik `Scripts/Codex`). 7 Seiten, 25/50/75 % geben 50/100/150 Coins, 100 % einen Titel. Raid meldet über `CodexTracker.Found` und `Defeated`; Besitz wird beim Öffnen nachgetragen. Gegner haben noch keine Porträts, nur ein allgemeines Symbol.
 - EditMode 1113/1113 grün, Seiten als Bild geprüft. **Offen:** nichts davon im Play-Mode gespielt.
-- **Danach:** Paket 2 (Waffen-Meisterschaft, Präfixe), Paket 3 (Hitze-Stufen, Boss der Woche).
+- **Danach:** Präfixe (Rest von Paket 2), Paket 3 (Hitze-Stufen, Boss der Woche).
 
 ## Stand 22.12. vormittags, PC: Aufträge neu würfeln, Treuekiste
 

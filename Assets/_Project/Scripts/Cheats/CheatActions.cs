@@ -249,6 +249,20 @@ namespace Dustline.Cheats
             return need > 0 ? $"Level {state.Profile.Level}." : $"Already level {state.Profile.Level} (levels only go up).";
         }
 
+        // The equipped weapon gets the kills its next mastery level needs.
+        public static string RaiseMastery()
+        {
+            GameState state = GameSession.Current;
+            if (state == null)
+                return "No game state yet.";
+            ItemDefinition weapon = state.Equipment.WeaponItem;
+            if (weapon == null)
+                return "No weapon equipped.";
+            int kills = Mastery.WeaponMastery.Kills(state, weapon);
+            int level = Mastery.WeaponMastery.AddKills(state, weapon, Mastery.WeaponMastery.NextAt(kills) - kills);
+            return level > 0 ? $"{weapon.DisplayName}: mastery {level}." : $"{weapon.DisplayName} is mastered already.";
+        }
+
         // Every trader at the top rank, every camp building at level 10.
         public static string UnlockAll()
         {

@@ -92,6 +92,9 @@ namespace Dustline.Save
         // The collection book (Dustline.Codex.CodexBook works on this block).
         public Codex.SavedCodex CodexSave { get; private set; } = new Codex.SavedCodex();
 
+        // Kills and skins per weapon (Dustline.Mastery.WeaponMastery works on this block).
+        public Mastery.SavedMastery MasterySave { get; private set; } = new Mastery.SavedMastery();
+
         // Trader questlines and the main story (Dustline.Quests.QuestBook works on this block).
         public Quests.SavedQuests QuestsSave { get; private set; } = new Quests.SavedQuests();
 
@@ -449,6 +452,7 @@ namespace Dustline.Save
             data.clockSeenUtc = Clock.LastSeenUtc;
             data.orders = OrdersSave;
             data.codex = CodexSave;
+            data.mastery = MasterySave;
             data.quests = QuestsSave;
             data.mail = MailSave;
             data.raidInProgress = RaidInProgress;
@@ -503,6 +507,11 @@ namespace Dustline.Save
             {
                 data.codex.Heal();
                 state.CodexSave = data.codex;
+            }
+            if (data.mastery != null)
+            {
+                data.mastery.Heal();
+                state.MasterySave = data.mastery;
             }
             if (data.quests != null)
             {

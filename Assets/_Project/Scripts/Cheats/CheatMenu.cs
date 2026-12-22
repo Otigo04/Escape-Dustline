@@ -336,6 +336,7 @@ namespace Dustline.Cheats
             var unlock = Row();
             unlock.Add(Btn("All traders + buildings max", () => Say(CheatActions.UnlockAll()), "cheat-go"));
             body.Add(unlock);
+            unlock.Add(Btn("Weapon mastery +1", () => Say(CheatActions.RaiseMastery())));
             body.Add(Hint("Works on the save you are playing (not in the arena). Levels only go up."));
 
             Section("Mailbox");

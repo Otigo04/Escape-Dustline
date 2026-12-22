@@ -604,7 +604,7 @@ namespace Dustline.Characters
 
         // Puts a weapon model (item world model) into the right hand. Null removes it.
         // bothHands: the left hand holds the fore end (long guns, GearLooks.TwoHanded).
-        public void SetWeapon(GameObject weaponModel, bool bothHands = false)
+        public void SetWeapon(GameObject weaponModel, bool bothHands = false, Mastery.WeaponSkin skin = null)
         {
             twoHanded = bothHands && weaponModel != null;
             if (weaponInstance != null)
@@ -616,6 +616,8 @@ namespace Dustline.Characters
                 return;
 
             weaponInstance = Instantiate(weaponModel, handHold);
+            // before the bake, which takes over the colors
+            Mastery.WeaponSkins.Apply(weaponInstance, skin);
             weaponInstance.SetActive(!searching);
             foreach (Transform t in weaponInstance.GetComponentsInChildren<Transform>(true))
             {

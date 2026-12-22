@@ -36,6 +36,8 @@ namespace Dustline.Raid
 
         public int Kills { get; private set; }
         int bossKills;
+        // the player's kills of this raid by the weapon that made them
+        public Dictionary<WeaponDefinition, int> WeaponKills { get; } = new Dictionary<WeaponDefinition, int>();
 
         // The tutorial raid: extracting gives exactly one level and a starting reward.
         public bool TutorialRun { get; set; }
@@ -180,6 +182,12 @@ namespace Dustline.Raid
                 stats.scavengerKills++;
             if (enemy != null)
                 Codex.CodexTracker.Defeated(enemy.Definition);
+            WeaponDefinition used = health.LastDamage.Weapon;
+            if (used != null)
+            {
+                WeaponKills[used] = WeaponKills.TryGetValue(used, out int n) ? n + 1 : 1;
+                Mastery.MasteryTracker.Killed(used);
+            }
             EnemyDefeated?.Invoke(enemy);
         }
 

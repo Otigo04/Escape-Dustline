@@ -62,11 +62,13 @@ namespace Dustline.Combat
         Team team;
         Faction faction;
         GameObject source;
+        WeaponDefinition weapon;
         float nextFlame;
 
         public bool Burning => burn.Burning;
 
-        public static void Apply(Health target, float perSecond, float seconds, Team team, GameObject source, Faction faction = Faction.None)
+        public static void Apply(Health target, float perSecond, float seconds, Team team, GameObject source, Faction faction = Faction.None,
+            WeaponDefinition weapon = null)
         {
             if (target == null || target.IsDead || perSecond <= 0f || seconds <= 0f || IsFireProof(target)
                 || !Factions.CanHurt(team, faction, target.Team, target.Faction))
@@ -81,6 +83,7 @@ namespace Dustline.Combat
             status.team = team;
             status.faction = faction;
             status.source = source;
+            status.weapon = weapon;
             status.enabled = true;
         }
 
@@ -114,7 +117,7 @@ namespace Dustline.Combat
             }
 
             float amount = burn.Step(Time.deltaTime);
-            if (amount > 0f && health.TakeDamage(new DamageInfo(amount, team, transform.position, source, DamageFlags.None, faction))
+            if (amount > 0f && health.TakeDamage(new DamageInfo(amount, team, transform.position, source, DamageFlags.None, faction, weapon))
                 && health.Team == Team.Enemy)
                 CombatFx.Number(transform.position + Vector3.up * 1.1f, amount * health.DamageTakenMultiplier, NumberColor);
         }

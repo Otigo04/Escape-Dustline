@@ -113,6 +113,9 @@ namespace Dustline.Save
         // The collection book (Dustline.Codex). Older files lack it: empty, owned things are entered on first use.
         public Codex.SavedCodex codex = new Codex.SavedCodex();
 
+        // Kills and skins per weapon (Dustline.Mastery). Older files lack it: every weapon starts at zero.
+        public Mastery.SavedMastery mastery = new Mastery.SavedMastery();
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

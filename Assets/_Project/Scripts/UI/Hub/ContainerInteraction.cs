@@ -56,12 +56,14 @@ namespace Dustline.UI
 
             skills.SearchingLevelUp += OnLevelUp;
             Codex.CodexTracker.NewEntry += OnNewEntry;
+            Mastery.MasteryTracker.LevelUp += OnMastery;
             BuildUi(owner.Safe);
         }
 
         void OnDestroy()
         {
             Codex.CodexTracker.NewEntry -= OnNewEntry;
+            Mastery.MasteryTracker.LevelUp -= OnMastery;
             if (skills != null)
                 skills.SearchingLevelUp -= OnLevelUp;
         }
@@ -321,6 +323,12 @@ namespace Dustline.UI
         }
 
         void OnNewEntry(string name) => screen.Toast($"New in the codex: {name}");
+
+        void OnMastery(ItemDefinition weapon, int level)
+        {
+            screen.Toast($"{weapon.DisplayName} mastery {level}: {Mastery.WeaponMastery.RewardText(level)}!");
+            CombatFx.Shake(0.05f);
+        }
 
         void OnLevelUp(int level)
         {

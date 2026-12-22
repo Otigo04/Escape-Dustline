@@ -5,17 +5,18 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // The character screen: name and level, the quest journal (every open quest and Mara's story, QuestsView), the skill
-    // tree (T9), the codex (CodexView), the skills that grow by use, and everything the survivor has done so far. The profile card and the
+    // tree (T9), the codex (CodexView), the weapon mastery (MasteryView), the skills that grow by use, and everything the survivor has done so far. The profile card and the
     // Character button open it; their red dot means something waits in the journal. The tree is styled in
     // Resources/UI/SkillTree.uss.
     public class ProfileWindow : HubWindow
     {
-        enum Page { Overview, Quests, Codex, Tree, Practice, Statistics }
+        enum Page { Overview, Quests, Codex, Weapons, Tree, Practice, Statistics }
 
         Page page;
         bool respecArmed;
         QuestsView journal = QuestsView.Journal();
         readonly CodexView codex = new CodexView();
+        readonly MasteryView mastery = new MasteryView();
 
         public ProfileWindow(bool skillsFirst = false) => page = skillsFirst ? Page.Tree : Page.Overview;
 
@@ -51,6 +52,8 @@ namespace Dustline.UI
         public override bool Wide => true;
         public override bool RebuildOnChange => false;
 
+        public override void OnClose() => mastery.Dispose();
+
         public override void Build(VisualElement body)
         {
             var style = Resources.Load<StyleSheet>("UI/SkillTree");
@@ -80,10 +83,14 @@ namespace Dustline.UI
 
             if (page == Page.Quests && book == null)
                 page = Page.Overview;
+            // its 3D view only runs while the page is shown
+            if (page != Page.Weapons)
+                mastery.Dispose();
             switch (page)
             {
                 case Page.Quests: journal.Build(body, Ctx, null, book); break;
                 case Page.Codex: codex.Build(body, Ctx); break;
+                case Page.Weapons: mastery.Build(body, Ctx); break;
                 case Page.Tree: BuildTree(body); break;
                 case Page.Practice: BuildSkills(body); break;
                 case Page.Statistics: BuildStatistics(body); break;

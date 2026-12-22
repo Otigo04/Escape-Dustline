@@ -30,6 +30,8 @@ namespace Dustline.Combat
 
         // the weapon if a hit does more than damage (fire, lightning, blast), else null; and the scale of its damage
         WeaponDefinition special;
+        // what fired it, for the kill (weapon mastery)
+        WeaponDefinition weapon;
         float scale = 1f;
 
         // Fires when this bullet hurt someone.
@@ -44,6 +46,7 @@ namespace Dustline.Combat
 
             Projectile projectile = Instantiate(weapon.ProjectilePrefab, origin, Quaternion.LookRotation(direction, Vector3.up));
             projectile.Launch(team, weapon.Damage * damageScale, direction.normalized, weapon.ProjectileSpeed, weapon.Range * 1.5f, source);
+            projectile.weapon = weapon;
             projectile.pierceLeft = weapon.Pierce;
             projectile.faction = faction;
             projectile.flags = weapon.Pierce > 0 ? DamageFlags.Piercing : DamageFlags.None;
@@ -107,9 +110,9 @@ namespace Dustline.Combat
                 RaycastHit hit = hitBuffer[nearestIndex];
                 bool applied = false;
                 if (nearestHealth != null)
-                    applied = nearestHealth.TakeDamage(new DamageInfo(damage, team, hit.point, source, flags, faction));
+                    applied = nearestHealth.TakeDamage(new DamageInfo(damage, team, hit.point, source, flags, faction, weapon));
                 else if (hit.collider.GetComponentInParent<Destructible>() is Destructible prop)
-                    prop.TakeDamage(new DamageInfo(damage, team, hit.point, source, flags, faction));
+                    prop.TakeDamage(new DamageInfo(damage, team, hit.point, source, flags, faction, weapon));
                 if (applied)
                     HitTarget?.Invoke(nearestHealth);
 
@@ -152,7 +155,7 @@ namespace Dustline.Combat
         void Special(Health victim, Vector3 point)
         {
             if (victim != null && special.BurnDamage > 0f)
-                BurnStatus.Apply(victim, special.BurnDamage * scale, special.BurnSeconds, team, source, faction);
+                BurnStatus.Apply(victim, special.BurnDamage * scale, special.BurnSeconds, team, source, faction, weapon);
             if (victim != null && special.ChainTargets > 0)
                 Chain(victim);
             if (special.BlastRadius > 0f)
@@ -182,7 +185,7 @@ namespace Dustline.Combat
                 Vector3 at = other.transform.position;
                 CombatFx.Arc(from, at, special.BeamColor);
                 float amount = damage * special.ChainFactor;
-                if (!other.TakeDamage(new DamageInfo(amount, team, at, source, flags, faction)))
+                if (!other.TakeDamage(new DamageInfo(amount, team, at, source, flags, faction, weapon)))
                     continue;
                 CombatFx.Impact(at, from - at, at - from, team, amount, other, other.IsDead);
                 HitTarget?.Invoke(other);
@@ -209,7 +212,7 @@ namespace Dustline.Combat
                 Vector3 offset = other.transform.position - at;
                 offset.y = 0f;
                 float amount = BlastMath.DamageAt(offset.magnitude, damage, special.BlastRadius);
-                if (amount > 0f && other.TakeDamage(new DamageInfo(amount, team, other.transform.position, source, DamageFlags.Explosive, faction)))
+                if (amount > 0f && other.TakeDamage(new DamageInfo(amount, team, other.transform.position, source, DamageFlags.Explosive, faction, weapon)))
                     HitTarget?.Invoke(other);
             }
 

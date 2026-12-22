@@ -54,6 +54,7 @@ namespace Dustline.Characters
             state.Wardrobe.Changed += OnLookChanged;
             worn = Dustline.Raid.RaidManager.Worn ?? state.Equipment;
             worn.Changed += OnEquipmentChanged;
+            Mastery.MasteryTracker.SkinChanged += OnEquipmentChanged;
             OnEquipmentChanged();
 
             if (weapon != null)
@@ -66,6 +67,7 @@ namespace Dustline.Characters
 
         void OnDestroy()
         {
+            Mastery.MasteryTracker.SkinChanged -= OnEquipmentChanged;
             if (state != null)
                 state.Wardrobe.Changed -= OnLookChanged;
             if (worn != null)
@@ -82,7 +84,7 @@ namespace Dustline.Characters
         void OnEquipmentChanged()
         {
             ItemDefinition item = worn.WeaponItem;
-            visual.SetWeapon(item != null ? item.WorldModel : null, GearLooks.TwoHanded(item));
+            visual.SetWeapon(item != null ? item.WorldModel : null, GearLooks.TwoHanded(item), Mastery.WeaponMastery.SkinOf(state, item));
             visual.SetGear(worn);
             OnLookChanged();
         }

@@ -465,18 +465,42 @@ namespace Dustline.UI
                            $"+{RaidManager.TutorialCoins} coins   +{RaidManager.TutorialCrystals} crystals";
 
             var show = new RaidResultShow(result, title, subtitle, manager.ReturnToBase);
-            // what the raid did for the quests (Dustline.Quests), at most three lines so the result keeps its size
-            List<string> questLines = Quests.QuestRaidDirector.LastLines;
-            if (!manager.TutorialRun && questLines.Count > 0)
+            // what the raid did for the quests (Dustline.Quests) and the weapon: at most three lines, so the result keeps its size
+            if (!manager.TutorialRun)
             {
-                var quest = UiKit.Text(string.Join("\n", questLines.GetRange(0, Mathf.Min(3, questLines.Count))), "result-sub");
-                quest.style.color = new Color(1f, 0.84f, 0.47f);
-                quest.style.fontSize = 26f;
-                show.Middle.Add(quest);
+                string mastery = MasteryLine();
+                List<string> quests = Quests.QuestRaidDirector.LastLines;
+                List<string> lines = quests.GetRange(0, Mathf.Min(mastery != null ? 2 : 3, quests.Count));
+                if (mastery != null)
+                    lines.Add($"<color=#8CD2FF>{mastery}</color>");
+                if (lines.Count > 0)
+                {
+                    var progress = UiKit.Text(string.Join("\n", lines), "result-sub");
+                    progress.style.color = new Color(1f, 0.84f, 0.47f);
+                    progress.style.fontSize = 26f;
+                    show.Middle.Add(progress);
+                }
             }
             if (!manager.TutorialRun)
                 AddNextGoal(show.Middle);
             safe.Add(show);
+        }
+
+        // How far the weapon that did most of the work is, null without a kill by a weapon.
+        string MasteryLine()
+        {
+            WeaponDefinition best = null;
+            foreach (KeyValuePair<WeaponDefinition, int> pair in manager.WeaponKills)
+                if (best == null || pair.Value > manager.WeaponKills[best])
+                    best = pair.Key;
+            ItemDefinition item = Mastery.MasteryTracker.ItemOf(best);
+            if (item == null)
+                return null;
+            int kills = Mastery.WeaponMastery.Kills(GameSession.Current, item);
+            int level = Mastery.WeaponMastery.LevelFor(kills);
+            return level == Mastery.WeaponMastery.MaxLevel
+                ? $"{item.DisplayName}: mastered, {kills} kills"
+                : $"{item.DisplayName} mastery {level + 1}: {kills} / {Mastery.WeaponMastery.NextAt(kills)} kills (+{manager.WeaponKills[best]})";
         }
     }
 }

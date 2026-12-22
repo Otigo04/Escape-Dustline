@@ -1,0 +1,36 @@
+/* Weapon mastery (MasteryView.cs), a page of the Character screen. Loaded by the view itself after HubScreen.uss. */
+
+.mastery { flex-direction: row; }
+
+.mastery-scroll { width: 580px; flex-shrink: 0; margin-right: 20px; min-height: 0; }
+.mastery-grid { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; padding-bottom: 12px; }
+.mastery-tile { width: 180px; height: 184px; margin: 5px; padding: 10px 6px; flex-shrink: 0; flex-direction: column; align-items: center; justify-content: space-between;
+    border-radius: 18px; background-color: rgba(255, 255, 255, 0.07); border-width: 3px; border-color: rgba(255, 255, 255, 0.1); }
+.mastery-tile.selected { border-color: rgb(255, 178, 74); background-color: rgba(255, 178, 74, 0.16); }
+.mastery-icon { width: 92px; height: 92px; flex-shrink: 0; }
+.mastery-tile-name { font-size: 22px; margin: 0; padding: 0; white-space: normal; max-height: 50px; overflow: hidden; -unity-text-align: middle-center; }
+
+.mastery-pips { flex-direction: row; justify-content: center; flex-shrink: 0; }
+.mastery-pip { width: 20px; height: 8px; margin: 0 2px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.18); }
+.mastery-pip.on { background-color: rgb(120, 200, 255); }
+.mastery-pip.on.max { background-color: rgb(255, 205, 90); }
+
+.mastery-detail { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.mastery-stage { flex-grow: 1; flex-shrink: 1; min-height: 120px; border-radius: 18px; background-color: rgba(0, 0, 0, 0.25); -unity-background-scale-mode: scale-to-fit; }
+.mastery-hint { position: absolute; right: 16px; bottom: 8px; font-size: 22px; margin: 0; }
+
+.mastery-head { flex-direction: row; justify-content: space-between; align-items: center; flex-shrink: 0; margin-top: 8px; }
+.mastery-name { font-size: 40px; margin: 0; padding: 0; }
+.mastery-level { font-size: 30px; margin: 0; padding: 0; color: rgb(255, 214, 120); }
+.mastery-track { flex-shrink: 0; margin: 4px 0; }
+.mastery-next { font-size: 24px; margin: 0 0 8px 0; padding: 0; flex-shrink: 0; color: rgb(190, 196, 210); }
+
+.mastery-skins { flex-direction: row; flex-shrink: 0; }
+.mastery-skin { flex-grow: 1; flex-shrink: 1; flex-basis: 0; height: 156px; margin: 0 4px; padding: 16px 4px 12px 4px; flex-direction: column; align-items: center; justify-content: space-between;
+    border-radius: 16px; background-color: rgba(255, 255, 255, 0.07); border-width: 3px; border-color: rgba(255, 255, 255, 0.1); }
+.mastery-skin.selected { border-color: rgb(255, 178, 74); background-color: rgba(255, 178, 74, 0.16); }
+.mastery-swatch { width: 92px; height: 46px; border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+.mastery-accent { position: absolute; right: 0; top: 0; bottom: 0; width: 34px; }
+.mastery-skin.locked .mastery-swatch { opacity: 0.45; }
+.mastery-skin-name { font-size: 24px; margin: 0; padding: 0; }
+.mastery-skin-state { font-size: 20px; margin: 0; padding: 0; color: rgb(170, 176, 192); }

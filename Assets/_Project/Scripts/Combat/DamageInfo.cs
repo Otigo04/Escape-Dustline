@@ -22,9 +22,11 @@ namespace Dustline.Combat
         public readonly DamageFlags Flags;
         // the faction of the shooter (scavenger or raider), None for the player and for blasts
         public readonly Faction SourceFaction;
+        // the weapon it came from (also its fire, lightning and shells), null for grenades, blasts and hazards
+        public readonly WeaponDefinition Weapon;
 
         public DamageInfo(float amount, Team sourceTeam, Vector3 hitPoint = default, GameObject source = null, DamageFlags flags = DamageFlags.None,
-            Faction sourceFaction = Faction.None)
+            Faction sourceFaction = Faction.None, WeaponDefinition weapon = null)
         {
             Amount = amount;
             SourceTeam = sourceTeam;
@@ -32,6 +34,7 @@ namespace Dustline.Combat
             Source = source;
             Flags = flags;
             SourceFaction = sourceFaction;
+            Weapon = weapon;
         }
 
         public bool Has(DamageFlags flag) => (Flags & flag) != 0;
