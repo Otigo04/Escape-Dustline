@@ -31,7 +31,9 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Offen:** Spielgefühl der drei Bosse (Orhan), Messung am Handy, Merge von `blackpine` nach `layout-verdichten`.
 
-**Bekannter Fehler (Base):** Ist ein Ausbau fertig, verschwindet die Leiste zu früh und nur „DONE!“ bleibt kurz stehen, weil das Gebäude beim neuen Level ein neues Objekt wird (`bar.Place` ist dann null). Lösung: Fußpunkt und Farbe in `UpgradeBars.Bar` merken und die Leiste bis `DoneSeconds` weiterzeichnen. Noch nicht eingebaut, weil Orhan gerade spielte.
+**Industrial Zone, Boden:** Schichten lagen nur 0,2 bis 1 mm übereinander und flackerten bei bewegter Kamera, am stärksten an Kreuzungen und ersetzten Straßenplatten. Jetzt überall mindestens 2 mm Abstand (`IndustrialGround`, Konstanten oben), Kreuzungen sind eine Fläche. Die zackigen dunklen Flecken auf den Straßen sind jetzt durchgehende Reifenspuren. Auch die Oberkanten der Ziegel- und Betonwände überlappen nicht mehr (`industrial_halls.py`). Messung: `tools/unity-eval/flicker.cs` fotografiert jede Stelle zweimal und zählt abweichende Pixel; die übrigen Karten haben kein Bodenflackern.
+
+**Base:** Die Leiste bleibt am Ende eines Ausbaus stehen, blitzt auf und blendet aus (vorher verschwand sie zu früh).
 
 ## 22.12. abends, PC: Blackpine Forest steht in Unity und ist im Raid geprüft
 

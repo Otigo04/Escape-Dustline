@@ -11,7 +11,8 @@ namespace Dustline.EditorTools
     // Everything flat of the Industrial Zone: textured concrete, asphalt, ballast, slag and trodden earth by zone
     // (GroundLook), the slab roads with their joints and gutters, the floors of the halls with yellow walkway lines, and
     // the marks on all of it (GroundDetail shapes: cracks, oil, puddles, rust, tire tracks). The collider's top is exactly
-    // 0 and so is everything that stands on it; the painted layers lie up to 3 cm below, so nothing ever looks sunk.
+    // 0 and so is everything that stands on it; the painted layers lie up to 4.5 cm below, so nothing ever looks sunk.
+    // Whatever can lie on something else is at least 2 mm above it: closer, the two flicker when the camera moves.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class IndustrialGround
     {
@@ -19,8 +20,11 @@ namespace Dustline.EditorTools
         const int Seed = 2112;
         const float Beyond = 34f;
         // layers, deepest first
-        const float Base = -0.03f, Patch = -0.027f, Plates = -0.024f, Blotch = -0.021f, RoadBase = -0.017f, RoadSlab = -0.014f, RoadBlotch = -0.0125f,
-            Marks = -0.01f, HallBase = -0.007f, HallSlab = -0.005f, HallMarks = -0.003f, Pool = -0.001f;
+        const float Base = -0.045f, Patch = -0.042f, Plates = -0.04f, Strip = -0.038f, Blotch = -0.036f, Crumb = -0.034f, Halo = -0.032f, RunOff = -0.03f,
+            RoadBase = -0.028f, RoadSlab = -0.025f, NewSlab = -0.023f, RoadJoint = -0.021f, Worn = -0.019f,
+            Threshold = -0.017f, Mended = -0.015f, Lines = -0.013f, Cracks = -0.011f, Puddles = -0.009f, Oil = -0.007f;
+        // inside the halls, where none of the marks outside reach
+        const float HallBase = -0.022f, HallJoint = -0.02f, HallPatch = -0.018f, HallThreshold = -0.016f, HallLine = -0.014f, HallOil = -0.012f, Pool = -0.01f;
 
         enum Cover { Concrete, Cobbles, Asphalt, Ballast, Scale, Earth, Slag }
 
@@ -121,7 +125,7 @@ namespace Dustline.EditorTools
                     Cloth(a, Patch, "Concrete");
                     Patches(a, 90f, 1.6f, 4.5f, "Road", "Dirt", "Scale");
                     Joints(a, 5f, Hex(0x2C2D2E));
-                    Strips(a, 16f, Blotch, 0.1f, 1.8f, Hex(0x4C4F35));
+                    Strips(a, 16f, Strip, 0.1f, 1.8f, Hex(0x4C4F35));
                     break;
                 case Cover.Cobbles:
                     Cloth(a, Patch, "Cobbles");
@@ -134,7 +138,7 @@ namespace Dustline.EditorTools
                 case Cover.Ballast:
                     Cloth(a, Patch, "Gravel");
                     Patches(a, 60f, 1.5f, 5f, "Dirt", "Slag");
-                    Crumbs(a, 0.35f, Blotch, 0.08f, 0.2f, Hex(0x5E5750), Hex(0x332E2C), Hex(0x6A635A));
+                    Crumbs(a, 0.35f, Crumb, 0.08f, 0.2f, Hex(0x5E5750), Hex(0x332E2C), Hex(0x6A635A));
                     break;
                 case Cover.Scale:
                     Cloth(a, Patch, "Scale");
@@ -146,12 +150,12 @@ namespace Dustline.EditorTools
                     Patches(a, 45f, 1.6f, 5.5f, "Gravel", "Slag", "Scale");
                     // coal dust towards the piles
                     Patches(Rect.MinMaxRect(-16f, 64f, 20f, 108f), 16f, 2f, 5f, "Slag");
-                    Crumbs(a, 0.3f, Blotch, 0.05f, 0.16f, Hex(0x7C8A8C), Hex(0x6E4630), Hex(0x2F2823));
+                    Crumbs(a, 0.3f, Crumb, 0.05f, 0.16f, Hex(0x7C8A8C), Hex(0x6E4630), Hex(0x2F2823));
                     break;
                 case Cover.Slag:
                     Cloth(a, Patch, "Slag");
                     Patches(a, 40f, 1.4f, 4.6f, "Scale", "Gravel", "Asphalt");
-                    Crumbs(a, 0.35f, Blotch, 0.06f, 0.18f, Hex(0x4B4648), Hex(0x6E4630), Hex(0x1F1D1F));
+                    Crumbs(a, 0.35f, Crumb, 0.06f, 0.18f, Hex(0x4B4648), Hex(0x6E4630), Hex(0x1F1D1F));
                     break;
             }
         }
@@ -166,43 +170,77 @@ namespace Dustline.EditorTools
             else
                 a = Rect.MinMaxRect(a.xMin, a.yMin <= -IndustrialLayout.Half ? a.yMin - on : a.yMin, a.xMax, a.yMax);
             Rect gutter = road.AlongX ? Rect.MinMaxRect(a.xMin, a.yMin - 0.4f, a.xMax, a.yMax + 0.4f) : Rect.MinMaxRect(a.xMin - 0.4f, a.yMin, a.xMax + 0.4f, a.yMax);
-            // roads along x lie a hair higher, so crossings do not flicker
-            float up = road.AlongX ? 0.0008f : 0f;
-            Fill(gutter, RoadBase + up, Hex(0x242528));
-            float length = road.AlongX ? a.width : a.height;
-            Cloth(a, RoadSlab + up, "Road");
-            // the joints of the concrete slabs, 4 m apart and along the middle
+            Fill(gutter, RoadBase, Hex(0x242528));
+            float length = road.AlongX ? a.width : a.height, start = road.AlongX ? a.xMin : a.yMin;
+            // two roads that cross are one surface there: same height, and the texture is laid out by the world
+            Cloth(a, RoadSlab, "Road");
+            Rect Part(float from, float to, float low, float high) =>
+                road.AlongX ? Rect.MinMaxRect(from, road.At + low, to, road.At + high) : Rect.MinMaxRect(road.At + low, from, road.At + high, to);
+
+            Color joint = Hex(0x232427), worn = Hex(0x494D52);
             int slabs = Mathf.Max(1, Mathf.RoundToInt(length / 4f));
-            Color joint = Hex(0x232427);
-            for (int i = 1; i < slabs; i++)
+            float slab = length / slabs;
+            foreach (Vector2 span in Spans(road, start, start + length))
             {
-                float d = length / slabs * i;
-                Fill(road.AlongX ? Rect.MinMaxRect(a.xMin + d - 0.03f, a.yMin, a.xMin + d + 0.03f, a.yMax) : Rect.MinMaxRect(a.xMin, a.yMin + d - 0.03f, a.xMax, a.yMin + d + 0.03f), RoadBlotch - 0.0004f + up, joint);
-            }
-            Fill(road.AlongX ? Rect.MinMaxRect(a.xMin, road.At - 0.025f, a.xMax, road.At + 0.025f) : Rect.MinMaxRect(road.At - 0.025f, a.yMin, road.At + 0.025f, a.yMax), RoadBlotch - 0.0004f + up, joint);
-            // whole slabs were replaced or have sunk
-            for (int i = 0; i < slabs; i++)
-                foreach (float half in new[] { -2f, 2f })
+                // the joints of the concrete slabs, 4 m apart and along the middle
+                Fill(Part(span.x, span.y, -0.025f, 0.025f), RoadJoint, joint);
+                for (int i = 0; i < slabs; i++)
                 {
-                    float roll = Next(0f, 1f), d = length / slabs * (i + 0.5f), size = length / slabs * 0.5f - 0.04f;
-                    if (roll > 0.24f)
-                        continue;
-                    Vector2 c = road.AlongX ? new Vector2(a.xMin + d, road.At + half) : new Vector2(road.At + half, a.yMin + d);
-                    Cloth(road.AlongX ? Rect.MinMaxRect(c.x - size, c.y - 1.95f, c.x + size, c.y + 1.95f) : Rect.MinMaxRect(c.x - 1.95f, c.y - size, c.x + 1.95f, c.y + size), RoadSlab + 0.0006f + up,
-                        roll < 0.12f ? "Asphalt" : roll < 0.19f ? "Concrete" : "Scale");
+                    float from = start + slab * i, to = from + slab;
+                    if (i > 0 && from > span.x && from < span.y)
+                        Fill(Part(from - 0.03f, from + 0.03f, -road.Width * 0.5f, road.Width * 0.5f), RoadJoint, joint);
+                    // whole slabs were replaced or have sunk
+                    foreach (float half in new[] { -2f, 2f })
+                    {
+                        float roll = Next(0f, 1f);
+                        if (roll < 0.24f && from >= span.x - 0.01f && to <= span.y + 0.01f)
+                            Cloth(Part(from + 0.04f, to - 0.04f, half - 1.95f, half + 1.95f), NewSlab, roll < 0.12f ? "Asphalt" : roll < 0.19f ? "Concrete" : "Scale");
+                    }
                 }
 
-            // four worn tracks of the trucks, darker, with gaps
-            Color worn = Hex(0x43464A);
-            foreach (float at in new[] { -2.9f, -1.1f, 1.1f, 2.9f })
-                for (float d = 1f; d < length - 3f; d += Next(3.2f, 5.5f))
+                // where the wheels of the trucks ran, a little darker, long and with gaps
+                foreach (float at in new[] { -2.9f, -1.1f, 1.1f, 2.9f })
+                    for (float d = span.x + Next(0f, 6f); d < span.y - 4f;)
+                    {
+                        float to = Mathf.Min(span.y - 0.2f, d + Next(6f, 15f));
+                        WheelTrack(road, d, to, at + Next(-0.08f, 0.08f), worn);
+                        d = to + Next(2f, 9f);
+                    }
+            }
+        }
+
+        // The stretches of a road between the roads that cross it. Those along x run through, so nothing is painted twice.
+        static IEnumerable<Vector2> Spans(IndustrialLayout.Road road, float from, float to)
+        {
+            if (!road.AlongX)
+                foreach (IndustrialLayout.Road other in IndustrialLayout.Roads.Where(r => r.AlongX && r.From <= road.At && r.To >= road.At).OrderBy(r => r.At))
                 {
-                    if (Next(0f, 1f) < 0.25f)
-                        continue;
-                    float along = d + 1.5f;
-                    Vector2 p = road.AlongX ? new Vector2(a.xMin + along, road.At + at + Next(-0.1f, 0.1f)) : new Vector2(road.At + at + Next(-0.1f, 0.1f), a.yMin + along);
-                    Mark(GroundMark.Rut, p, RoadBlotch + up, (road.AlongX ? 90f : 0f) + Next(-1.5f, 1.5f), 0.42f, Next(2.4f, 4.6f), worn);
+                    float near = other.At - other.Width * 0.5f, far = other.At + other.Width * 0.5f;
+                    if (near > from && near < to)
+                        yield return new Vector2(from, near);
+                    if (far > from)
+                        from = far;
                 }
+            if (to - from > 0.5f)
+                yield return new Vector2(from, to);
+        }
+
+        // An even band with soft edges that only narrows on the last half meter.
+        static void WheelTrack(IndustrialLayout.Road road, float from, float to, float off, Color color)
+        {
+            Paint p = At(road.AlongX ? new Vector2((from + to) * 0.5f, road.At + off) : new Vector2(road.At + off, (from + to) * 0.5f), color, null);
+            int steps = Mathf.Max(4, Mathf.CeilToInt((to - from) / 0.6f)), first = p.Vertices.Count;
+            for (int i = 0; i <= steps; i++)
+            {
+                float d = Mathf.Lerp(from, to, i / (float)steps), half = i == 0 || i == steps ? 0.05f : 0.15f;
+                float low = off - half - Next(0f, 0.03f), high = off + half + Next(0f, 0.03f);
+                // left of the way first, so the triangles look up
+                p.Vertices.Add(road.AlongX ? new Vector3(d, Worn, road.At + high) : new Vector3(road.At + low, Worn, d));
+                p.Vertices.Add(road.AlongX ? new Vector3(d, Worn, road.At + low) : new Vector3(road.At + high, Worn, d));
+                int n = first + i * 2;
+                if (i > 0)
+                    p.Triangles.AddRange(new[] { n - 2, n, n + 1, n - 2, n + 1, n - 1 });
+            }
         }
 
         // ----- halls -----
@@ -234,22 +272,22 @@ namespace Dustline.EditorTools
             string kind = FloorKind(b.Id);
             Cloth(inside, HallBase, kind);
             if (kind == "Floor")
-                Joints(inside, 6f, Hex(0x3A3B3C), HallSlab);
+                Joints(inside, 6f, Hex(0x3A3B3C), HallJoint);
             Rect worn = Shrink(b.Footprint, 2f);
             if (worn.width > 6f && worn.height > 6f && kind == "Floor")
-                Patches(worn, 70f, 1f, 3f, HallSlab + 0.0006f, "Concrete", "Scale", "Road");
+                Patches(worn, 70f, 1f, 3f, HallPatch, "Concrete", "Scale", "Road");
 
             // the way in is worn and dirty
             foreach (IndustrialLayout.Opening d in b.Doors)
             {
                 Vector2 at = IndustrialBuildingAssembler.DoorPoint(b, d), into = -IndustrialBuildingAssembler.Direction(d.Side);
                 float yaw = Mathf.Atan2(into.x, into.y) * Mathf.Rad2Deg;
-                Piece(at + into * 1.5f, HallMarks - 0.0004f, yaw, d.Width * 0.7f, 2f, kind == "Floor" ? "Road" : "Floor");
-                Piece(at - into * 1.7f, Marks - 0.0036f, yaw, d.Width * 0.8f, 2.4f, "Road");
+                Piece(at + into * 1.5f, HallThreshold, yaw, d.Width * 0.7f, 2f, kind == "Floor" ? "Road" : "Floor");
+                Piece(at - into * 1.7f, Threshold, yaw, d.Width * 0.8f, 2.4f, "Road");
                 // warning stripes on the threshold of the big gates
                 if (d.Width >= 4f)
                     for (float s = -d.Width * 0.5f + 0.3f; s < d.Width * 0.5f - 0.1f; s += 0.7f)
-                        Mark(GroundMark.Repair, at + new Vector2(-into.y, into.x) * s - into * 0.7f, Marks + 0.001f, yaw + 32f, 0.24f, 0.75f, Hex(0xA98329));
+                        Mark(GroundMark.Repair, at + new Vector2(-into.y, into.x) * s - into * 0.7f, Lines, yaw + 32f, 0.24f, 0.75f, Hex(0xA98329));
             }
         }
 
@@ -267,7 +305,7 @@ namespace Dustline.EditorTools
                         {
                             Vector2 p = from + along * d + side * s * (lane.Width * 0.5f - 0.12f);
                             if (Next(0f, 1f) < 0.86f && InHall(p, 0.6f) && !InLane(p, lane))
-                                Mark(GroundMark.Rut, p, HallMarks, yaw, 0.12f, 1.02f, Next(0f, 1f) < 0.7f ? yellow : faded);
+                                Mark(GroundMark.Rut, p, HallLine, yaw, 0.12f, 1.02f, Next(0f, 1f) < 0.7f ? yellow : faded);
                         }
                 }
         }
@@ -299,7 +337,7 @@ namespace Dustline.EditorTools
                 bool rusty = block.Piece.StartsWith("Container") || block.Piece.StartsWith("Car_") || block.Piece.StartsWith("Wagon") || block.Piece.StartsWith("Coil") ||
                              block.Piece.StartsWith("Slab") || block.Piece.StartsWith("Slag");
                 if (block.Radius > 0f)
-                    Disc(c, block.Radius + 0.9f, Blotch + 0.001f, block.Piece.StartsWith("Coal") ? Hex(0x232223) : block.Zone == IndustrialZone.Refinery ? Hex(0x2C2D2F) : Hex(0x35312F));
+                    Disc(c, block.Radius + 0.9f, Halo, block.Piece.StartsWith("Coal") ? Hex(0x232223) : block.Zone == IndustrialZone.Refinery ? Hex(0x2C2D2F) : Hex(0x35312F));
                 // run-off along the edges
                 int count = Mathf.RoundToInt((block.Area.width + block.Area.height) * 0.45f);
                 for (int i = 0; i < count; i++)
@@ -308,7 +346,7 @@ namespace Dustline.EditorTools
                     float side = Next(0f, 1f) < 0.5f ? -1f : 1f, out_ = Next(0.5f, 1.1f);
                     var p = alongX ? new Vector2(Next(block.Area.xMin, block.Area.xMax), c.y + side * (block.Area.height * 0.5f + out_))
                         : new Vector2(c.x + side * (block.Area.width * 0.5f + out_), Next(block.Area.yMin, block.Area.yMax));
-                    Stain(GroundMark.Mud, p, Blotch + 0.002f, alongX ? 0f : 90f, Next(0.4f, 0.9f), Next(0.9f, 2f), rusty ? rust : Hex(0x2D2C2C));
+                    Stain(GroundMark.Mud, p, RunOff, alongX ? 0f : 90f, Next(0.4f, 0.9f), Next(0.9f, 2f), rusty ? rust : Hex(0x2D2C2C));
                 }
             }
 
@@ -326,7 +364,7 @@ namespace Dustline.EditorTools
                         float beside = s * 0.6f + 0.1f;
                         var p = new Vector2(Next(f.Area.xMin - 0.4f, f.Area.xMax + 0.4f), Next(0f, 1f) < 0.5f ? f.Area.yMin - beside : f.Area.yMax + beside);
                         if (Shrink(b.Footprint, 1f).Contains(p))
-                            Stain(GroundMark.Oil, p, HallMarks + 0.0005f, Next(0f, 360f), s, s * Next(0.6f, 1.2f), i % 3 == 0 ? rust : oil);
+                            Stain(GroundMark.Oil, p, HallOil, Next(0f, 360f), s, s * Next(0.6f, 1.2f), i % 3 == 0 ? rust : oil);
                     }
                 }
 
@@ -336,7 +374,7 @@ namespace Dustline.EditorTools
                     if (track.From < road.At && track.To > road.At)
                         foreach (float side in new[] { -2.1f, 2.1f })
                             for (float z = -3.4f; z < 3.6f; z += 0.95f)
-                                Mark(GroundMark.Repair, new Vector2(track.X + side, road.At + z), RoadBlotch + 0.0016f, 90f + 30f, 0.3f, 0.8f, Hex(0xA98329));
+                                Mark(GroundMark.Repair, new Vector2(track.X + side, road.At + z), Lines, 90f + 30f, 0.3f, 0.8f, Hex(0xA98329));
         }
 
         // Warm pools under the lamps of the halls: they carry their light at night and go out with the power (the objects
@@ -359,7 +397,7 @@ namespace Dustline.EditorTools
                         Color floor = Tiled(b.Id) ? Hex(0x7A7566) : FloorKind(b.Id) == "Planks" ? Hex(0x6A563F) : Hex(0x665F54);
                         // small steps, so it reads as light and not as a carpet
                         for (int ring = 0; ring < 4; ring++)
-                            Disc(p, 1.9f - ring * 0.42f, Pool - 0.0012f + ring * 0.0004f, Color.Lerp(floor, Hex(0x5B5D5E), 0.88f - ring * 0.13f), "Light_Pools " + b.Id);
+                            Disc(p, 1.9f - ring * 0.42f, Pool + ring * 0.002f, Color.Lerp(floor, Hex(0x5B5D5E), 0.88f - ring * 0.13f), "Light_Pools " + b.Id);
                     }
             }
         }
@@ -385,16 +423,16 @@ namespace Dustline.EditorTools
                     Vector2 middle = road.AlongX ? new Vector2(road.From + d, road.At) : new Vector2(road.At, road.From + d);
                     bool crossing = IndustrialLayout.Roads.Any(r => r != road && r.Area.Contains(middle)) || IndustrialLayout.Tracks.Any(t => Mathf.Abs(t.X - middle.x) < 2.5f && middle.y < t.To);
                     if (!crossing && Next(0f, 1f) < 0.45f)
-                        Add(GroundMark.LaneMark, middle, Marks, yaw, 0.14f, Next(1f, 1.6f));
+                        Add(GroundMark.LaneMark, middle, Lines, yaw, 0.14f, Next(1f, 1.6f));
                     float roll = Next(0f, 1f);
                     if (roll < 0.34f)
-                        Add(GroundMark.Crack, at, Marks + 0.0008f, yaw + Next(-70f, 70f), 0.08f, Next(1.4f, 3.4f));
+                        Add(GroundMark.Crack, at, Cracks, yaw + Next(-70f, 70f), 0.08f, Next(1.4f, 3.4f));
                     else if (roll < 0.47f)
-                        Add(GroundMark.Repair, at, Marks - 0.0006f, yaw + Next(-4f, 4f), Next(0.9f, 1.8f), Next(1.1f, 2.4f));
+                        Add(GroundMark.Repair, at, Mended, yaw + Next(-4f, 4f), Next(0.9f, 1.8f), Next(1.1f, 2.4f));
                     else if (roll < 0.6f)
-                        Add(GroundMark.Puddle, at, Marks + 0.001f, yaw, Next(0.7f, 1.4f), Next(1.2f, 2.4f));
+                        Add(GroundMark.Puddle, at, Puddles, yaw, Next(0.7f, 1.4f), Next(1.2f, 2.4f));
                     else if (roll < 0.75f)
-                        Add(GroundMark.Oil, at, Marks + 0.0012f, Next(0f, 360f), Next(0.5f, 1f), Next(0.7f, 1.5f));
+                        Add(GroundMark.Oil, at, Oil, Next(0f, 360f), Next(0.5f, 1f), Next(0.7f, 1.5f));
                 }
 
             foreach (Zone zone in zones)
@@ -408,14 +446,14 @@ namespace Dustline.EditorTools
                     if (Covered(at, 0.3f))
                         continue;
                     float roll = Next(0f, 1f);
-                    if (roll < 0.4f && hard)
-                        Add(GroundMark.Crack, at, Marks - 0.003f, Next(0f, 360f), 0.07f, size * 1.7f);
+                    if (roll < 0.4f && hard && !Covered(at, size))
+                        Add(GroundMark.Crack, at, Cracks, Next(0f, 360f), 0.07f, size * 1.7f);
                     else if (roll < 0.58f)
-                        Add(GroundMark.Puddle, at, Marks - 0.0028f, Next(0f, 360f), size * 0.8f, size * 1.2f);
+                        Add(GroundMark.Puddle, at, Puddles, Next(0f, 360f), size * 0.8f, size * 1.2f);
                     else if (roll < 0.76f)
-                        Add(GroundMark.Oil, at, Marks - 0.0026f, Next(0f, 360f), size * 0.7f, size * 0.8f);
+                        Add(GroundMark.Oil, at, Oil, Next(0f, 360f), size * 0.7f, size * 0.8f);
                     else if (roll < 0.88f && zone.Cover == Cover.Asphalt)
-                        Add(GroundMark.Repair, at, Marks - 0.0032f, Next(0f, 1f) < 0.5f ? 0f : 90f, size, size * 1.4f);
+                        Add(GroundMark.Repair, at, Mended, Next(0f, 1f) < 0.5f ? 0f : 90f, size, size * 1.4f);
                 }
             }
             // dry grass only where nobody walks: along the walls of the houses and the works
@@ -426,12 +464,12 @@ namespace Dustline.EditorTools
                     // the two sides the camera sees
                     Vector2 at = d < f.width ? new Vector2(f.xMin + d, f.yMin - Next(0.08f, 0.3f)) : new Vector2(f.xMin - Next(0.08f, 0.3f), f.yMin + d - f.width);
                     if (b.Id != "cooling_tower_a" && b.Doors.All(o => Vector2.Distance(at, IndustrialBuildingAssembler.DoorPoint(b, o)) > o.Width * 0.5f + 0.6f))
-                        Add(GroundMark.TuftDry, at, Marks, 0f, Next(0.25f, 0.6f), Next(0.12f, 0.28f));
+                        Add(GroundMark.TuftDry, at, Cracks, 0f, Next(0.25f, 0.6f), Next(0.12f, 0.28f));
                 }
             for (float d = -IndustrialLayout.Inner; d < IndustrialLayout.Inner; d += Next(0.7f, 2.6f))
             {
-                Add(GroundMark.TuftDry, new Vector2(d, IndustrialLayout.Inner - Next(0.1f, 0.9f)), Marks, 0f, Next(0.3f, 0.8f), Next(0.15f, 0.34f));
-                Add(GroundMark.TuftDry, new Vector2(IndustrialLayout.Inner - Next(0.1f, 0.9f), d), Marks, 0f, Next(0.3f, 0.8f), Next(0.15f, 0.34f));
+                Add(GroundMark.TuftDry, new Vector2(d, IndustrialLayout.Inner - Next(0.1f, 0.9f)), Cracks, 0f, Next(0.3f, 0.8f), Next(0.15f, 0.34f));
+                Add(GroundMark.TuftDry, new Vector2(IndustrialLayout.Inner - Next(0.1f, 0.9f), d), Cracks, 0f, Next(0.3f, 0.8f), Next(0.15f, 0.34f));
             }
             return spots;
         }
@@ -504,7 +542,7 @@ namespace Dustline.EditorTools
                 last = kind;
                 float size = Mathf.Min(Next(from, to), Mathf.Min(area.width, area.height) * 0.45f), half = size * 0.8f;
                 var at = new Vector2(Next(area.xMin + half, area.xMax - half), Next(area.yMin + half, area.yMax - half));
-                if (y < HallBase && Covered(at, 0f))
+                if (y < RoadBase && Covered(at, 0f))
                     continue;
                 Piece(at, y, Next(0f, 360f), size, size * Next(1f, 1.5f), kinds[kind]);
             }

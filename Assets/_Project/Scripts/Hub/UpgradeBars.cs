@@ -17,7 +17,7 @@ namespace Dustline.Hub
         const float Over = CampSigns.Size + 0.24f;
         const float ArrowSize = 0.92f;
         const float InFront = CampSigns.InFront + 0.3f;
-        const float ShineEvery = 2.4f, ShineSeconds = 1.1f, DoneSeconds = 0.9f;
+        const float ShineEvery = 2.4f, ShineSeconds = 1.1f, DoneSeconds = 1.3f;
 
         // The inside of the frame, in shares of its width and height, where the fill lies.
         const float InLeft = 44f / 704f, InRight = 660f / 704f, InBottom = 1f - 140f / 192f, InTop = 1f - 44f / 192f;
@@ -60,6 +60,9 @@ namespace Dustline.Hub
         {
             public HubInteractable Place;
             public string Building;
+            // kept, as the finished building is a new object
+            public Vector3 Foot;
+            public Color Color;
             public Transform Label;
             public TextMesh Text, Shadow;
             public long Shown = -1;
@@ -154,6 +157,9 @@ namespace Dustline.Hub
             {
                 look = false;
                 nextLook = Time.unscaledTime + 1f;
+                foreach (Bar bar in bars)
+                    if (bar.Done > 0f)
+                        nextLook = Mathf.Min(nextLook, Mathf.Max(Time.unscaledTime, bar.Done + DoneSeconds));
                 Collect();
             }
 
@@ -174,7 +180,7 @@ namespace Dustline.Hub
             {
                 Bar bar = bars[i];
                 bool over = bar.Done > 0f ? Time.unscaledTime >= bar.Done + DoneSeconds : !state.Buildings.IsUpgrading(bar.Building);
-                if (bar.Place != null && !over)
+                if ((bar.Place != null || bar.Done > 0f) && !over)
                     continue;
                 Destroy(bar.Label.gameObject);
                 bars.RemoveAt(i);
@@ -190,7 +196,7 @@ namespace Dustline.Hub
                 (TextMesh text, TextMesh shadow) = CampSigns.AddText(label, string.Empty, font, 0.052f, Color.white);
                 text.GetComponent<MeshRenderer>().sortingOrder = 5;
                 shadow.GetComponent<MeshRenderer>().sortingOrder = 4;
-                bars.Add(new Bar { Place = place, Building = building, Label = label, Text = text, Shadow = shadow });
+                bars.Add(new Bar { Place = place, Building = building, Foot = place.SignPoint, Color = ColorOf(place.Place), Label = label, Text = text, Shadow = shadow });
             }
         }
 
@@ -208,13 +214,13 @@ namespace Dustline.Hub
             for (int i = 0; i < bars.Count; i++)
             {
                 Bar bar = bars[i];
-                if (bar.Place == null)
-                    continue;
+                if (bar.Place != null)
+                    bar.Foot = bar.Place.SignPoint;
                 float done = bar.Done > 0f ? Mathf.Clamp01((clock - bar.Done) / DoneSeconds) : 0f;
                 // finished: it swells and fades
-                float size = 1f + 0.22f * Mathf.Sin(done * Mathf.PI * 0.5f), alpha = 1f - done * done;
-                Color color = ColorOf(bar.Place.Place);
-                Vector3 foot = bar.Place.SignPoint - view.forward * InFront;
+                float size = 1f + 0.22f * Mathf.Sin(done * Mathf.PI * 0.5f), alpha = 1f - done * done * done;
+                Color color = bar.Color;
+                Vector3 foot = bar.Foot - view.forward * InFront;
                 Vector3 middle = foot + up * (Over + Height * 0.5f);
                 Vector3 x = right * (Width * size), y = up * (Height * size);
                 Vector3 corner = middle - x * 0.5f - y * 0.5f;

@@ -272,8 +272,10 @@ def bands(r, s, w, op):
     for a, b in lows:
         bx(r, (a, b), (0, ph), (0.1, 0.2), "concrete" if s != "Concrete" else "concrete_d", skip="DB")
         bx(r, (a, b), (0, 0.12), (-0.2, -0.12), "concrete_d", skip="DF")
-    bx(r, (-h, h), (3.78, 4.0), (0.1, 0.2), {"Brick": "brick_d", "Metal": "steel_d", "Concrete": "concrete_d"}[s], skip="B")
-    bx(r, (-h, h), (3.72, 4.0), (-0.2, -0.12), "steel_d", skip="F")
+    # beside the core of the wall, not in it: seen from above with the storey over it hidden, two tops would flicker
+    front, back = {"Brick": (0.12, -0.17), "Metal": (0.1, -0.12), "Concrete": (0.13, -0.17)}[s]
+    bx(r, (-h, h), (3.78, 4.0), (front, 0.2), {"Brick": "brick_d", "Metal": "steel_d", "Concrete": "concrete_d"}[s], skip="B")
+    bx(r, (-h, h), (3.72, 4.0), (-0.2, back), "steel_d", skip="F")
     if s == "Brick" and w >= 4:
         for a, b in ((-h, -h + 0.2), (h - 0.2, h)):            # half pillars, whole ones where two parts meet
             if not op or op[2] > 0:
