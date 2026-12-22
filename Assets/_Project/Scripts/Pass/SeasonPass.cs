@@ -51,20 +51,12 @@ namespace Dustline.Pass
                     PassPack pack = Pick(Packs, state.Clock.NowLocal);
                     if (pack != null)
                         service = new PassService(pack, state.PassSave, state.PassHistory, state.Clock, new GameStateRewards(state),
-                            MapAvailable, state.NotifyStatsChanged);
+                            id => Raid.RaidMapAccess.CanPlay(state, id), state.NotifyStatsChanged);
                 }
                 else
                     service?.Refresh();
                 return service;
             }
-        }
-
-        static bool MapAvailable(string id)
-        {
-            foreach (Raid.RaidMap map in Raid.RaidMaps.All)
-                if (map.Id == id)
-                    return map.Available;
-            return false;
         }
 
         static List<PassPack> Packs

@@ -22,7 +22,7 @@ namespace Dustline.EditorTools
                 ui.wrapMode = TextureWrapMode.Clamp;
                 ui.filterMode = FilterMode.Bilinear;
                 ui.npotScale = TextureImporterNPOTScale.None;
-                ui.maxTextureSize = 1024;
+                ui.maxTextureSize = assetPath.EndsWith("/world_map.png") ? 2048 : 1024;
                 ui.textureCompression = TextureImporterCompression.Uncompressed;
                 return;
             }

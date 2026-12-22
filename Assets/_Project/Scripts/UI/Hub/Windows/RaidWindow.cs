@@ -1,5 +1,5 @@
+using System.Collections.Generic;
 using Dustline.Combat;
-using Dustline.Core;
 using Dustline.Loot;
 using Dustline.Raid;
 using UnityEngine;
@@ -7,121 +7,279 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The way out to the raids: pick the map, take a last look at the loadout, deploy. Full screen over a painted backdrop
-    // (Resources/UI/bg_raid_select if it exists, else the loading picture) and a card per map.
+    // The way out to the raids: a painted map of the whole region (Resources/UI/world_map, made by
+    // tools/blender/make_world_map.py) with a signpost at every place. Tapping one shows it in the side panel: what waits
+    // there, a last look at the loadout, day or night, deploy. Style in Resources/UI/WorldMap.uss.
     public class RaidWindow : HubWindow
     {
         const int StorageWarning = 12;
+        const float MapAspect = 16f / 9f;
+        // the signposts end here (part of the map's width), so the panel may cover everything right of it
+        const float PinsEnd = 0.655f;
+        const float PanelMin = 580f, PanelMax = 700f;
 
-        RaidMap selected = RaidMaps.All[0];
+        // the last pick of this session
+        static string lastPick;
+
+        RaidMap selected;
         // starts from the last pick of this session
         RaidTime time = RaidTimeChoice.Current;
+
+        VisualElement root, map, panel;
+        Vector2 size;
+        readonly Dictionary<string, Button> pins = new Dictionary<string, Button>();
 
         public override string Title => "Raid";
         public override bool FullScreen => true;
 
         public override void Build(VisualElement body)
         {
-            var root = UiKit.Div("rs-root");
-            var background = UiKit.Div("rs-bg");
-            Texture2D picture = Resources.Load<Texture2D>("UI/bg_raid_select") ?? Resources.Load<Texture2D>("UI/splash");
-            if (picture != null)
-                background.style.backgroundImage = new StyleBackground(picture);
-            background.pickingMode = PickingMode.Ignore;
-            root.Add(background);
-            var shade = UiKit.Div("rs-shade");
-            shade.pickingMode = PickingMode.Ignore;
-            root.Add(shade);
+            var style = Resources.Load<StyleSheet>("UI/WorldMap");
+            if (style != null && !body.styleSheets.Contains(style))
+                body.styleSheets.Add(style);
 
-            var content = UiKit.Div("rs-content");
-            content.Add(UiKit.Text("SELECT RAID", "rs-heading"));
-
-            var columns = UiKit.Div("rs-columns");
-            columns.Add(MapList());
-            columns.Add(Detail());
-            content.Add(columns);
-            root.Add(content);
-            body.Add(root);
-        }
-
-        VisualElement MapList()
-        {
-            var list = UiKit.Div("rs-list");
-            foreach (RaidMap map in RaidMaps.All)
+            if (selected == null)
             {
-                RaidMap value = map;
-                var card = new Button(() => { selected = value; Ctx.Host.Rebuild(); }) { name = "map-" + map.Id };
-                card.AddToClassList("rs-card");
-                card.EnableInClassList("selected", map == selected);
-                card.EnableInClassList("locked", !map.Available);
-
-                var thumb = UiKit.Div("rs-thumb");
-                Texture2D art = Resources.Load<Texture2D>("UI/map_" + map.Id) ?? Resources.Load<Texture2D>("UI/splash");
-                if (art != null)
-                    thumb.style.backgroundImage = new StyleBackground(art);
-                thumb.pickingMode = PickingMode.Ignore;
-                card.Add(thumb);
-
-                var text = UiKit.Div("rs-card-text");
-                text.pickingMode = PickingMode.Ignore;
-                text.Add(UiKit.Text(map.Name, "rs-name"));
-                text.Add(UiKit.Text(map.Available ? map.Tagline : map.UnlockText, "rs-tag"));
-                card.Add(text);
-                card.Add(Difficulty(map));
-                list.Add(card);
+                RaidMap last = System.Array.Find(RaidMaps.All, m => m.Id == lastPick);
+                selected = last != null && RaidMapAccess.Of(Ctx.State, last).Open ? last : RaidMapAccess.Best(Ctx.State);
             }
 
-            return list;
+            root = UiKit.Div("rs-root", "wm-root");
+            PageFit.Fill(body, root, 0f, 50f);
+
+            map = UiKit.Div("wm-map");
+            var picture = Resources.Load<Texture2D>("UI/world_map");
+            if (picture != null)
+                map.style.backgroundImage = new StyleBackground(picture);
+            map.Add(Routes());
+            map.Add(Camp());
+            pins.Clear();
+            foreach (RaidMap place in RaidMaps.All)
+                map.Add(Pin(place));
+            root.Add(map);
+            root.Add(Heading());
+
+            panel = UiKit.Div("wm-panel");
+            root.Add(panel);
+            body.Add(root);
+
+            root.RegisterCallback<GeometryChangedEvent>(e => Fit(e.newRect.size));
+            // a rebuild starts with the size it had, so nothing jumps
+            Fit(size);
+            Select(selected);
         }
 
-        static VisualElement Difficulty(RaidMap map)
+        // The map is as tall as the window and keeps its shape, the panel takes the rest of the width.
+        void Fit(Vector2 room)
         {
-            var chip = UiKit.Text(map.Difficulty.ToString().ToUpperInvariant(), "rs-diff", "rs-diff-" + map.Difficulty.ToString().ToLowerInvariant());
-            chip.pickingMode = PickingMode.Ignore;
-            return chip;
+            if (float.IsNaN(room.x) || float.IsNaN(room.y) || room.x <= 0f || room.y <= 0f)
+                return;
+            size = room;
+            float width = room.y * MapAspect;
+            map.style.width = width;
+            map.style.height = room.y;
+            panel.style.width = Mathf.Clamp(room.x - width * PinsEnd, PanelMin, PanelMax);
         }
 
-        VisualElement Detail()
+        VisualElement Heading()
         {
-            var detail = UiKit.Div("rs-detail");
-            RaidMap map = selected;
+            var head = UiKit.Div("wm-heading");
+            head.pickingMode = PickingMode.Ignore;
+            head.Add(UiKit.Text(RaidMaps.Region.ToUpperInvariant(), "wm-region"));
+            int open = 0;
+            foreach (RaidMap place in RaidMaps.All)
+                if (RaidMapAccess.Of(Ctx.State, place).Open)
+                    open++;
+            head.Add(UiKit.Text($"Level {Ctx.State.Profile.Level}   |   {open} of {RaidMaps.All.Length} maps open", "wm-region-sub"));
+            return head;
+        }
 
-            var head = UiKit.Div("rs-detail-head");
-            head.Add(UiKit.Text(map.Name, "rs-title"));
-            head.Add(Difficulty(map));
-            detail.Add(head);
-            detail.Add(UiKit.Text(map.Description, "rs-desc"));
+        // ----- the map -----
 
-            var facts = UiKit.Div("rs-facts");
-            facts.Add(Fact("Enemies", map.Enemies));
-            facts.Add(Fact("Boss", map.Boss));
-            facts.Add(Fact("Loot", map.Loot));
-            detail.Add(facts);
+        static void PlaceAt(VisualElement e, Vector2 pin)
+        {
+            e.style.left = Length.Percent(pin.x * 100f);
+            e.style.top = Length.Percent(pin.y * 100f);
+        }
 
-            detail.Add(Loadout());
+        static VisualElement Camp()
+        {
+            var camp = UiKit.Div("wm-camp");
+            camp.pickingMode = PickingMode.Ignore;
+            PlaceAt(camp, RaidMaps.CampPin);
+            camp.Add(UiKit.Icon(UiKit.UiIcon("deco_campfire"), "wm-camp-icon"));
+            camp.Add(UiKit.Text("Your camp", "wm-camp-name"));
+            return camp;
+        }
 
-            detail.Add(TimeChoice());
+        Button Pin(RaidMap place)
+        {
+            RaidMapStatus status = RaidMapAccess.Of(Ctx.State, place);
+            var pin = new Button(() => Select(place)) { name = "map-" + place.Id };
+            pin.AddToClassList("wm-pin");
+            pin.AddToClassList("wm-" + place.Difficulty.ToString().ToLowerInvariant());
+            pin.EnableInClassList("locked", !status.Open && place.Available);
+            pin.EnableInClassList("soon", !place.Available);
+            PlaceAt(pin, place.Pin);
 
-            var equipment = Ctx.State.Equipment;
-            bool armed = equipment.Weapon != null;
-            var go = UiKit.Btn(map.Available ? "Deploy" : "Coming soon", () =>
+            var sign = UiKit.Div("wm-sign");
+            sign.pickingMode = PickingMode.Ignore;
+            var badge = UiKit.Div("wm-badge");
+            badge.pickingMode = PickingMode.Ignore;
+            badge.Add(UiKit.Icon(UiKit.UiIcon(status.Open ? "raid_skull" : place.Available ? "ui_lock" : "ui_build_time"), "wm-badge-icon"));
+            sign.Add(badge);
+            var text = UiKit.Div("wm-sign-text");
+            text.pickingMode = PickingMode.Ignore;
+            text.Add(UiKit.Text(place.Short, "wm-name"));
+            text.Add(UiKit.Text(status.Open ? place.Difficulty.ToString() : status.Short, "wm-state"));
+            sign.Add(text);
+            pin.Add(sign);
+
+            var pole = UiKit.Div("wm-pole");
+            pole.pickingMode = PickingMode.Ignore;
+            pin.Add(pole);
+            pins[place.Id] = pin;
+            return pin;
+        }
+
+        // Dashed lines from the camp to the maps in the order they unlock: bright as far as the player has come.
+        VisualElement Routes()
+        {
+            var routes = UiKit.Div("wm-routes");
+            routes.pickingMode = PickingMode.Ignore;
+            routes.generateVisualContent += context =>
             {
-                RaidTimeChoice.Current = time;
-                LoadingScreen.Load(map.Scene);
-            }, "btn-primary", "btn-big");
+                Rect area = routes.contentRect;
+                if (area.width <= 0f || area.height <= 0f)
+                    return;
+                Vector2 from = Vector2.Scale(RaidMaps.CampPin, area.size);
+                foreach (RaidMap place in RaidMaps.All)
+                {
+                    Vector2 to = Vector2.Scale(place.Pin, area.size);
+                    bool open = RaidMapAccess.Of(Ctx.State, place).Open;
+                    Dashes(context.painter2D, from, to, 9f, new Color(0.12f, 0.09f, 0.07f, 0.75f));
+                    Dashes(context.painter2D, from, to, 5f, open ? new Color(1f, 0.85f, 0.45f) : new Color(0.86f, 0.80f, 0.70f, 0.75f));
+                    from = to;
+                }
+            };
+            return routes;
+        }
+
+        static void Dashes(Painter2D painter, Vector2 from, Vector2 to, float width, Color color)
+        {
+            const float on = 14f, off = 12f;
+            float length = Vector2.Distance(from, to);
+            Vector2 step = length > 0f ? (to - from) / length : Vector2.zero;
+            painter.lineWidth = width;
+            painter.lineCap = LineCap.Round;
+            painter.strokeColor = color;
+            painter.BeginPath();
+            for (float at = 0f; at < length; at += on + off)
+            {
+                painter.MoveTo(from + step * at);
+                painter.LineTo(from + step * Mathf.Min(length, at + on));
+            }
+            painter.Stroke();
+        }
+
+        // ----- the side panel -----
+
+        // Only the panel is built anew, so the map stands still.
+        void Select(RaidMap place)
+        {
+            selected = place;
+            foreach (KeyValuePair<string, Button> pair in pins)
+                pair.Value.EnableInClassList("selected", pair.Key == place.Id);
+
+            panel.Clear();
+            RaidMapStatus status = RaidMapAccess.Of(Ctx.State, place);
+            panel.Add(Banner(place));
+
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.AddToClassList("wm-scroll");
+            scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            scroll.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(scroll);
+            if (!status.Open)
+                scroll.Add(LockNote(status));
+            scroll.Add(UiKit.Text(place.Description, "rs-desc", "wm-desc"));
+            var facts = UiKit.Div("rs-facts");
+            facts.Add(Fact("Enemies", place.Enemies));
+            facts.Add(Fact("Boss", place.Boss));
+            facts.Add(Fact("Loot", place.Loot));
+            scroll.Add(facts);
+            if (status.Open)
+                scroll.Add(Loadout());
+            panel.Add(scroll);
+
+            if (status.Open)
+                panel.Add(TimeChoice());
+
+            var actions = UiKit.Div("wm-actions");
+            if (status.Open)
+            {
+                var pick = UiKit.Btn("Pack backpack", () => Ctx.Host.Open(InventoryWindow.Loadout(Ctx)), "btn-small", "wm-pack");
+                pick.name = "pack-backpack";
+                actions.Add(pick);
+            }
+
+            var go = UiKit.Btn(status.Open ? "Deploy" : status.Short, () => Deploy(place), "btn-primary", "btn-big", "wm-deploy");
             go.name = "deploy";
-            go.SetEnabled(armed && map.Available);
-            detail.Add(go);
-            return detail;
+            go.SetEnabled(RaidDeploy.Allowed(Ctx.State, place));
+            actions.Add(go);
+            panel.Add(actions);
+        }
+
+        void Deploy(RaidMap place)
+        {
+            if (RaidDeploy.Start(Ctx.State, place, time))
+                lastPick = place.Id;
+            else
+                Ctx.Host.Rebuild();
+        }
+
+        // The picture of the map with its name; a map that is not built yet shows its place on the world map, enlarged.
+        VisualElement Banner(RaidMap place)
+        {
+            const float width = 680f, height = 128f, zoom = 2100f;
+            var banner = UiKit.Div("wm-banner");
+            Texture2D art = Resources.Load<Texture2D>("UI/map_" + place.Id);
+            if (art != null)
+                banner.style.backgroundImage = new StyleBackground(art);
+            else if ((art = Resources.Load<Texture2D>("UI/world_map")) != null)
+            {
+                banner.style.backgroundImage = new StyleBackground(art);
+                banner.style.backgroundSize = new BackgroundSize(zoom, zoom / MapAspect);
+                float x = Mathf.Clamp(place.Pin.x * zoom - width * 0.5f, 0f, zoom - width);
+                float y = Mathf.Clamp(place.Pin.y * zoom / MapAspect - height * 0.45f, 0f, zoom / MapAspect - height);
+                banner.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, -x);
+                banner.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, -y);
+            }
+
+            banner.Add(UiKit.Div("wm-banner-shade"));
+            banner.Add(UiKit.Text(place.Name, "wm-title"));
+            var line = UiKit.Div("wm-banner-line");
+            string difficulty = place.Difficulty.ToString();
+            line.Add(UiKit.Text(difficulty.ToUpperInvariant(), "rs-diff", "rs-diff-" + difficulty.ToLowerInvariant()));
+            line.Add(UiKit.Text(place.Tagline, "wm-tagline"));
+            banner.Add(line);
+            return banner;
+        }
+
+        static VisualElement LockNote(RaidMapStatus status)
+        {
+            var note = UiKit.Div("wm-lock");
+            note.Add(UiKit.Icon(UiKit.UiIcon(status.Lock == RaidMapLock.ComingSoon ? "ui_build_time" : "ui_lock"), "wm-lock-icon"));
+            note.Add(UiKit.Text(status.Text, "wm-lock-text"));
+            return note;
         }
 
         // Day or night for the raid that is about to start.
         VisualElement TimeChoice()
         {
-            var row = UiKit.Div("rs-time");
-            row.Add(UiKit.Text("TIME", "rs-fact-label"));
-
-            var hint = UiKit.Text(StartsAt(time), "rs-fact-value");
+            var row = UiKit.Div("wm-time");
+            var hint = UiKit.Text(StartsAt(time), "wm-time-hint");
             var group = UiKit.Div("segments");
             RaidTime[] options = { RaidTime.Day, RaidTime.Night };
             var buttons = new Button[options.Length];
@@ -201,24 +359,23 @@ namespace Dustline.UI
             string summary = weapon == null
                 ? "No weapon equipped. Open the storage and put one on first."
                 : $"Armor {Mathf.RoundToInt(equipment.DamageReduction * 100f)}%   |   {rounds} rounds   |   {grenades} {(grenades == 1 ? "grenade" : "grenades")}   |   {meds} {(meds == 1 ? "med" : "meds")}   |   backpack {pack.UsedCells}/{pack.Capacity}";
+            // the warnings go above the slots, so they are seen without scrolling
+            int warnings = 0;
             box.Add(UiKit.Text(summary, weapon == null || rounds == 0 ? "row-warn" : "rs-summary"));
             if (weapon != null && rounds == 0 && weapon.AmmoType != AmmoType.None)
-                box.Add(UiKit.Text("No rounds packed for this weapon.", "row-warn"));
+                box.Insert(warnings++, UiKit.Text("No rounds packed for this weapon.", "row-warn"));
 
             foreach (string line in Dustline.Profile.GearWear.Warnings(equipment))
-                box.Add(UiKit.Text(line, "row-warn"));
+                box.Insert(warnings++, UiKit.Text(line, "row-warn"));
 
             // loot that finds no room at the end is only kept as far as the backpack goes
             GridInventory storage = Ctx.State.Storage;
             int free = storage.Capacity - storage.UsedCells;
             if (free <= StorageWarning)
-                box.Add(UiKit.Text(free <= 0
+                box.Insert(warnings++, UiKit.Text(free <= 0
                     ? "Storage is full! Loot has to stay in your backpack or is left behind. Sell something at a trader first."
                     : $"Storage almost full: {free} cells left. Sell loot at a trader before you go.", "row-warn"));
 
-            var pick = UiKit.Btn("Pack backpack", () => Ctx.Host.Open(InventoryWindow.Loadout(Ctx)), "btn-accent", "btn-small");
-            pick.name = "pack-backpack";
-            box.Add(pick);
             return box;
         }
     }

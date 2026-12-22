@@ -39,7 +39,8 @@ namespace Dustline.EditorTools
         // big pictures that were stored without any compression
         static bool IsBigPicture(string path) =>
             path.StartsWith("Assets/_Project/Resources/Portraits/") ||
-            path.StartsWith("Assets/_Project/Resources/UI/map_") || path == "Assets/_Project/Resources/UI/logo.png";
+            path.StartsWith("Assets/_Project/Resources/UI/map_") || path == "Assets/_Project/Resources/UI/logo.png" ||
+            path == "Assets/_Project/Resources/UI/world_map.png";
 
         static bool IsIcon(string path) => IconFolders.Any(path.StartsWith);
 
