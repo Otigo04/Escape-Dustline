@@ -23,6 +23,8 @@ namespace Dustline.Raid
         public const float TrainWidth = 3f;
         // height of a wagon floor and of the station platform: one step up, no storey of its own
         public const float DeckHeight = 1f;
+        // top of the rails (Depot_Track_Straight): every vehicle stands this high, so its floor is at DeckHeight + RailTop
+        public const float RailTop = 0.12f;
 
         // The platform of the station: its south edge lies along the platform track.
         public static readonly Rect StationPlatform = new Rect(-36f, 12.8f, 72f, 6.2f);

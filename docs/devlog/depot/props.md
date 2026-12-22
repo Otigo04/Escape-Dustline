@@ -27,7 +27,7 @@ Bilder: `props_board.png` (Text nur zur Probe eingesetzt, im Modell sind die Fel
 | `Depot_Planter` | 2,05 x 2,03 x 1,87 | 465 | Steinschale mit halb vertrockneter Palme |
 | `Depot_Statue` | 3,15 x 4,25 x 2,36 | 1115 | geflügeltes Rad der Bahngesellschaft, „ON TIME“ |
 | `Depot_Chandelier` | 2,80 x 2,40 x 2,79 | 895 | Kronleuchter, Ursprung unten, hängt am Punkt 2,4 m darüber |
-| `Depot_Track_Straight` | 3,00 x 0,32 x 6,00 | 289 | 6 m Gleis, kachelt entlang z, Schienenoberkante 0,14 m |
+| `Depot_Track_Straight` | 3,00 x 0,32 x 6,00 | 289 | 6 m Gleis, kachelt entlang z, Schienenoberkante 0,12 m |
 | `Depot_Switch` | 2,70 x 1,73 x 0,96 | 475 | Handweiche mit Laterne, `Anim_Arm` 0 bis 62 Grad um z |
 | `Depot_Buffer` | 2,90 x 1,65 x 2,21 | 527 | Prellbock, Gleis kommt aus +z, rote Lampe |
 | `Depot_WheelSets` | 2,02 x 1,19 x 3,69 | 850 | drei Radsätze |
@@ -56,4 +56,4 @@ Zusammen 42 Modelle, 31569 Dreiecke.
 - **Schaltbare Lampen** sind eigene Meshes `Light_Red_<n>` / `Light_Green_<n>` mit Material `Glow_Red` / `Glow_Green`. Beim Zusammenfassen der Meshes müssen `Light_*` und `Anim_*` ausgenommen bleiben. Im Modell sind alle an.
 - **Signalbrücke:** Gleise bei lokal x +3,5 (`_0`) und -3,5 (`_1`). Um 90 Grad um y gedreht hängt `_0` über dem Hauptgleis. Freie Höhe unter den Nummernschildern 3,9 m.
 - **Schranke:** Der Pfosten steht bei lokal x -2,2, nicht in der Mitte.
-- **Gleis:** Schienen bei x ±0,76, Oberkante 0,14 m, keine Kollision.
+- **Gleis:** Schienen bei x ±0,76, Oberkante 0,12 m, keine Kollision.
