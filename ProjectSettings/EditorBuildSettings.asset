@@ -35,6 +35,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Raid_Quarry.unity
     guid: 5b692c88eb2c80e47aca0356fe478025
+  - enabled: 1
+    path: Assets/_Project/Scenes/Raid_OldTown.unity
+    guid: ee68f85ebdc57416389ef0442c26dc69
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

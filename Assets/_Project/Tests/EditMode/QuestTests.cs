@@ -1028,11 +1028,11 @@ namespace Dustline.Tests
         {
             QuestPack pack = Bundled(out _);
             int Count(string prefix) => pack.quests.Count(q => q.id.StartsWith(prefix, StringComparison.Ordinal));
-            Assert.AreEqual(18 + 10 + 3 + 4 + 3 + 5 + 4, Count("Q-QM-"));
-            Assert.AreEqual(20 + 12 + 3 + 3 + 3 + 8 + 5, Count("Q-WD-"));
-            Assert.AreEqual(17 + 13 + 4 + 4 + 4 + 7 + 5, Count("Q-AD-"));
-            Assert.AreEqual(18 + 11 + 4 + 4 + 4 + 11 + 4, Count("Q-SD-"));
-            Assert.AreEqual(14 + 6 + 6 + 5 + 6 + 6, Count("Q-MAIN-"));
+            Assert.AreEqual(18 + 10 + 3 + 4 + 3 + 5 + 4 + 4, Count("Q-QM-"));
+            Assert.AreEqual(20 + 12 + 3 + 3 + 3 + 8 + 5 + 5, Count("Q-WD-"));
+            Assert.AreEqual(17 + 13 + 4 + 4 + 4 + 7 + 5 + 5, Count("Q-AD-"));
+            Assert.AreEqual(18 + 11 + 4 + 4 + 4 + 11 + 4 + 4, Count("Q-SD-"));
+            Assert.AreEqual(14 + 6 + 6 + 5 + 6 + 6 + 6, Count("Q-MAIN-"));
             Assert.AreEqual(3, Count("Q-SEC-"));
 
             // the first quests of the Industrial Zone (masterplan 14.2, plus Q-SD-04-03 that follows Q-SD-04-02, and the boss jobs);
@@ -1068,7 +1068,7 @@ namespace Dustline.Tests
             }
             foreach (EconomyContent.Item item in EconomyContent.QuestItems)
                 Assert.IsTrue(used.Contains(item.Id), $"quest item {item.Id} is used by no quest");
-            Assert.AreEqual(18 + 3 + 3 + 3 + 3 + 1, EconomyContent.QuestItems.Length);
+            Assert.AreEqual(18 + 3 + 3 + 3 + 3 + 1 + 3, EconomyContent.QuestItems.Length);
         }
 
         [Test]
@@ -1139,10 +1139,17 @@ namespace Dustline.Tests
             QuestPack pack = Bundled(out _);
             foreach (QuestPlace p in pack.places)
             {
+                // the tram tunnel lies apart from its town
+                if (p.map == "oldtown" && Dustline.Raid.OldTownPlan.InTunnel(new Vector3(p.x, 0f, p.z)))
+                {
+                    Assert.IsTrue(Dustline.Raid.OldTownPlan.Tunnel.Contains(new Vector2(p.x, p.z)), p.id);
+                    continue;
+                }
                 float half = p.map == "valeria" ? 56f : p.map == "suburbs" ? 80f
                     : p.map == "fields" ? Dustline.Raid.HarvestLayout.Half
                     : p.map == "depot" ? Dustline.Raid.DepotPlan.Half
-                    : p.map == "forest" ? Dustline.Raid.ForestPlan.Half : Dustline.Raid.IndustrialLayout.Half;
+                    : p.map == "forest" ? Dustline.Raid.ForestPlan.Half
+                    : p.map == "oldtown" ? Dustline.Raid.OldTownPlan.Half : Dustline.Raid.IndustrialLayout.Half;
                 Assert.LessOrEqual(Mathf.Abs(p.x), half, p.id);
                 Assert.LessOrEqual(Mathf.Abs(p.z), half, p.id);
             }
@@ -1160,6 +1167,7 @@ namespace Dustline.Tests
                                 : place.map == "depot" ? QuestContentTests.DepotContainers().Select(c => c.at)
                                 : place.map == "forest" ? QuestContentTests.ForestContainers().Select(c => c.at)
                                 : place.map == "quarry" ? QuestContentTests.QuarryContainers().Select(c => c.at)
+                                : place.map == "oldtown" ? Dustline.Raid.OldTownLayout.Containers.Where(c => c.Level == place.floor && c.Variant == null).Select(c => new Vector2(c.X, c.Z))
                                 : Dustline.Raid.IndustrialLayout.Containers.Where(c => c.Floor == place.floor && string.IsNullOrEmpty(c.Variant)).Select(c => c.At);
                         Assert.IsTrue(spots.Any(s => Vector2.Distance(s, new Vector2(place.x, place.z)) < 9f),
                             $"{q.id}: no container near {id}");

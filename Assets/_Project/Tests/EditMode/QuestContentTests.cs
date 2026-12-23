@@ -474,7 +474,9 @@ namespace Dustline.Tests
                 Assert.AreEqual("oldtown", p.map, spot.Id);
                 Assert.AreEqual(spot.Flat, new Vector2(p.x, p.z), spot.Id);
                 Assert.AreEqual(spot.Floor, p.floor, spot.Id);
-                Assert.AreEqual(spot.Radius, p.r, spot.Id);
+                // a rectangle has no radius: the spot only says how far around its middle one looks for ground
+                if (p.w <= 0f)
+                    Assert.AreEqual(spot.Radius, p.r, spot.Id);
                 // upstairs and on the roofs there is only something to stand on inside a house
                 if (p.floor > 0)
                     Assert.IsNotNull(OldTownPlan.HouseAt(p.x, p.z), spot.Id);

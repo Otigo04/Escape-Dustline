@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 252153867fd22495c9f900ae41656bb6, type: 3}
+  m_Name: OldTownContent
+  m_EditorClassIdentifier: Dustline::Dustline.Raid.OldTownContent
+  prefabs:
+  - {fileID: 4438714573860033942, guid: 274bf34671d4a40a99332da696ddfb7a, type: 3}
+  - {fileID: 2463382258005494485, guid: ab1e1248b03cb41518e154ad7719a206, type: 3}
+  - {fileID: 5291282126842811799, guid: eeb056b04f4de4c3e9caa98b45b06f61, type: 3}
+  - {fileID: 524704929477117397, guid: 35db30fa5ffd44bcb890f387a46f7474, type: 3}
+  - {fileID: 904543022058780567, guid: e8543e04cb58f48d5bbb354554d93eb0, type: 3}
+  - {fileID: 5701967802294618328, guid: 86c56ae4c4bd94224aea86c04070f48c, type: 3}
+  - {fileID: 5856766444976079701, guid: 5661a968759af4e72a7bf9a572e539b1, type: 3}

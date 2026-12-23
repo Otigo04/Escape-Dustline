@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f06cd4af93eff94b9a724c958aec4e1, type: 3}
+  m_Name: Enemy_Bullnuss
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyDefinition
+  displayName: The Bullnuss
+  rank: 2
+  maxHealth: 1500
+  moveSpeed: 3
+  detectionRange: 20
+  preferredMinDistance: 2.5
+  preferredMaxDistance: 5
+  windupSeconds: 0.6
+  turnSpeed: 280
+  weapon: {fileID: 0}
+  grenade: {fileID: 0}
+  grenadeCooldown: 7
+  corpse: {fileID: 11400000, guid: 61257431394cc4325bb9169ab665ca08, type: 2}
+  role: 3
+  aimLead: 0
+  aimNoise: 0
+  aimLockSeconds: 0
+  aimLine: 0
+  flankChance: 0
+  grenadeOnlyAtCover: 0

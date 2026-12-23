@@ -241,6 +241,7 @@ namespace Dustline.EditorTools
                     if (stair != null)
                         parts.Take(stair);
                 }
+                LowerWalls(model);
                 parts.Take(model);
             }
 
@@ -380,6 +381,21 @@ namespace Dustline.EditorTools
                         if (t != null && (t.name.Split('.')[0] == name || !zip && t.name.Split('.')[0] == "COL_" + name))
                             Object.DestroyImmediate(t.gameObject);
                 }
+        }
+
+        // The outer walls end level with the roof. Nobody walks on a wall, so they would cut the NavMesh at the edge of the roof,
+        // just where a bridge begins. Their tops go down into the slab, which is as thick as that.
+        static void LowerWalls(GameObject model)
+        {
+            const float Into = 0.25f;
+            foreach (BoxCollider box in model.GetComponentsInChildren<BoxCollider>(true))
+            {
+                if (!box.name.StartsWith("COL_Wall") || Mathf.Abs(box.bounds.max.y - OldTownPlan.RoofLevel) > 0.05f)
+                    continue;
+                Vector3 up = box.transform.InverseTransformVector(Vector3.up * Into);
+                box.center -= up * 0.5f;
+                box.size -= new Vector3(Mathf.Abs(up.x), Mathf.Abs(up.y), Mathf.Abs(up.z));
+            }
         }
 
         // Takes the lid off the roof and the railing off the end of the upper flight, and puts the stair there.
