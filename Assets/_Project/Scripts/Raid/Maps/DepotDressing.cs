@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -53,8 +54,11 @@ namespace Dustline.Raid
                 {
                     string piece = pieces[random.Next(pieces.Length)];
                     var p = new Vector3(Next(xMin, xMax), 0f, Next(zMin, zMax));
-                    if (Free(p, RoomFor(piece) + gap, spots))
-                        spots.Add(new PropSpot(piece, p, Soft(piece) ? Next(0f, 360f) : random.Next(4) * 90f + Next(-7f, 7f)));
+                    if (!Free(p, RoomFor(piece) + gap, spots))
+                        continue;
+                    var spot = new PropSpot(piece, p, Soft(piece) ? Next(0f, 360f) : random.Next(4) * 90f + Next(-7f, 7f));
+                    if (Soft(piece) || !LeavesSlit(spot, spots))
+                        spots.Add(spot);
                 }
             }
 
@@ -145,6 +149,18 @@ namespace Dustline.Raid
             }
 
             return spots;
+        }
+
+        // Would the player see a way between this and what stands there already that he does not fit through?
+        static bool LeavesSlit(PropSpot s, List<PropSpot> spots)
+        {
+            foreach (DepotCheck.Box own in DepotCheck.Of(s.Piece, s.Position.x, s.Position.z, s.Yaw, null))
+                foreach (PropSpot other in spots)
+                    if (!Soft(other.Piece) && DepotKit.Info(other.Piece).Solid)
+                        foreach (DepotCheck.Box b in DepotCheck.Of(other.Piece, other.Position.x, other.Position.z, other.Yaw, null))
+                            if (DepotCheck.Box.Slit(own, b))
+                                return true;
+            return false;
         }
 
         static bool OnFastTrack(Vector2 p)
@@ -305,3 +321,4 @@ namespace Dustline.Raid
         static Rect Grow(Rect r, float by) => new Rect(r.xMin - by, r.yMin - by, r.width + by * 2f, r.height + by * 2f);
     }
 }
+#endif

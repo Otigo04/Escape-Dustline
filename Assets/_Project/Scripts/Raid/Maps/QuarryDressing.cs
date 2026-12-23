@@ -76,7 +76,7 @@ namespace Dustline.Raid
             {
                 float radius = QuarryKit.Info(piece).Radius * (piece == "Quarry_Pine" ? 0.5f : 1.1f);
                 var spot = new PropSpot(piece, QuarryLayout.On(p), yaw);
-                if (!Stands(p, radius, room, gap) || Crowded(cells, spot, crowd) || HidesSomething(p, QuarryKit.Info(piece).Size.y, radius))
+                if (!Stands(p, radius, room, gap) || Crowded(cells, spot, crowd) || HidesSomething(p, QuarryKit.Info(piece).Size.y, radius) || Misplaced(cells, spot))
                     return false;
                 spots.Add(spot);
                 Remember(cells, spot);
@@ -104,8 +104,10 @@ namespace Dustline.Raid
                     if (pile < 0.3f)
                         continue;
                     string piece = roll < 0.4f ? "Quarry_Rock_D" : roll < 0.58f ? "Quarry_Rock_C" : roll < 0.64f && pile > 0.7f ? "Quarry_Rock_B" : roll < 0.9f ? "Quarry_GrassDry" : "Quarry_Bush_B";
-                    float off = QuarryKit.Info(piece).Radius * 1.1f + 0.1f + (IsGreen(piece) ? Next(0f, 1.6f) : Next(0f, 0.7f));
-                    Put(piece, foot + down * off, Next(0f, 360f), 0f, 0.2f, 0.75f);
+                    // stones lean on the face, or there is a slit behind them
+                    bool green = IsGreen(piece);
+                    float off = QuarryKit.Info(piece).Radius * 1.1f + 0.1f + Next(0f, green ? 1.6f : 0.15f);
+                    Put(piece, foot + down * off, Next(0f, 360f), 0f, green ? 0.2f : 0.1f, 0.75f);
                 }
             }
 
@@ -333,6 +335,45 @@ namespace Dustline.Raid
                                 return true;
             return false;
         }
+
+        static List<Box> hard;
+
+        // Would it stand in something, or would the player see a way beside it that he does not fit through?
+        static bool Misplaced(Dictionary<(int, int), List<PropSpot>> cells, PropSpot s)
+        {
+            if (hard == null)
+            {
+                hard = QuarryCheck.Solids();
+                // the edge of the map stops him like a wall
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    hard.Add(new Box("edge", new Vector2(side * (QuarryLayout.Half + 0.5f), 0f), 1f, QuarryLayout.Half * 2f, 0f, 4f));
+                    hard.Add(new Box("edge", new Vector2(0f, side * (QuarryLayout.Half + 0.5f)), QuarryLayout.Half * 2f, 1f, 0f, 4f));
+                }
+                foreach (QuarryLayout.ContainerSpot c in QuarryLayout.Containers)
+                {
+                    Vector2 size = DepotCheck.SizeOf(c.Model);
+                    hard.Add(new Box(c.Model, c.At, size.x, size.y, c.Yaw, 1f));
+                }
+            }
+            var (cx, cz) = CellOf(s.Position);
+            foreach (Box own in Boxes(s))
+            {
+                foreach (Box b in hard)
+                    if (Box.Slit(own, b) || Box.Overlap(own, b) > 0.04f)
+                        return true;
+                for (int x = cx - 1; x <= cx + 1; x++)
+                    for (int z = cz - 1; z <= cz + 1; z++)
+                        if (cells.TryGetValue((x, z), out List<PropSpot> list))
+                            foreach (PropSpot other in list)
+                                foreach (Box b in Boxes(other))
+                                    if (Box.Slit(own, b))
+                                        return true;
+            }
+            return false;
+        }
+
+        static IEnumerable<Box> Boxes(PropSpot s) => QuarryCheck.Of(s.Piece, s.Position.x, s.Position.z, s.Yaw, null, Scale(s));
 
         // ----- lines -----
 
