@@ -79,6 +79,10 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | CC0 | `ice_splash` |
 | [Hunting horn tone](https://commons.wikimedia.org/wiki/File:Hunting_horn_tone.ogg) | CC0 | `season_horn`, `stag_call` |
 | [Wolf howls](https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg) | gemeinfrei | `wolf_howl` |
+| [Dog Whine 5 (esperri)](https://freesound.org/s/118970/), öffentliche Vorschau-MP3 | CC0 | `wolf_yelp` |
+| [bark yelp dog small int (kyles)](https://freesound.org/s/452180/), öffentliche Vorschau-MP3 | CC0 | `wolf_yelp` |
+| [Turmfalke, iNaturalist 318390888](https://www.inaturalist.org/observations/318390888) | CC0 | `kestrel_call`, `kestrel_cry` |
+| [Turmfalken, iNaturalist 229199812](https://www.inaturalist.org/observations/229199812) | CC0 | `kestrel_call` |
 
 ## Musik, zweite Auswahl
 

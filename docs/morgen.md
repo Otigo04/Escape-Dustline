@@ -6,7 +6,7 @@ Zuerst `git pull`, dann diese Datei, dann in `docs/next-session.md` den Abschnit
 
 1. **Rückmeldung von Orhan abwarten:** Eine Runde Kestrel Quarry spielen: Passt die Schwierigkeit von The Powderman? Ist die Lautstärke von Musik und Effekten jetzt angenehm?
 2. **Quarry, im Spiel noch nicht angesehen:** Schüsse aus der Gondel, Laster auf den Rampen, Wiederfüllen des Sees.
-3. **Sounds ohne Aufnahme:** `wolf_yelp` (Wolfsjaulen), `kestrel_call` und `kestrel_cry` (Falkenruf).
+3. ~~Sounds ohne Aufnahme~~: `wolf_yelp`, `kestrel_call` und `kestrel_cry` sind da (Alpha 0.6.2), bitte im Spiel anhören.
 4. **Nur auf Ansage von Orhan:** nach `main` mergen, APK bauen (Punkte 1 bis 4 unten), am Handy messen.
 5. **Danach:** nächste Karte laut `docs/karten-plan.md`.
 
