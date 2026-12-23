@@ -71,6 +71,7 @@ namespace Dustline.EditorTools
             Containers(solids, wide, spots, text);
             Gaps(spots, wide, text);
             Drawn(spots, wide, text);
+            Sunk(text);
             Overlaps(solids, text);
             text.AppendLine($"done in {clock.ElapsedMilliseconds} ms");
 
@@ -364,6 +365,28 @@ namespace Dustline.EditorTools
                 text.AppendLine($"{what}\t{Say(At(group[group.Count / 2], group[0].y * 2f))}\t{group.Count * Cell * Cell:0.00} m2\t{string.Join(" | ", group.Select(k => cells[k]).Distinct().Take(3))}");
         }
 
+        static bool Line(Collider c) => c.name.StartsWith("COL_Hedge") || c.name.StartsWith("COL_Fence") || c.name.StartsWith("COL_Wall") || c.name.StartsWith("Wall ") || c.name.StartsWith("Lintel ");
+
+        // Containers against what is drawn: most small props and furniture have no collider of their own.
+        static void Sunk(StringBuilder text)
+        {
+            foreach (LootContainer c in Object.FindObjectsByType<LootContainer>(FindObjectsInactive.Exclude))
+            {
+                Collider own = c.GetComponentInChildren<Collider>();
+                if (!(own is BoxCollider box))
+                    continue;
+                // a little smaller, so touching is fine; the lowest part may stand in grass
+                Vector3 half = Vector3.Scale(box.size, box.transform.lossyScale) * 0.5f - new Vector3(0.07f, 0.09f, 0.07f);
+                Vector3 centre = box.transform.TransformPoint(box.center) + Vector3.up * 0.08f;
+                if (half.x <= 0f || half.y <= 0.02f || half.z <= 0f)
+                    continue;
+                string own1 = PathOf(c.transform);
+                var others = Physics.OverlapBox(centre, half, box.transform.rotation, 1 << DrawnLayer).Select(o => o.name).Where(n => !n.Contains(c.name)).Distinct().ToArray();
+                if (others.Length > 0)
+                    text.AppendLine($"SUNK\t{Say(c.transform.position)}\t{own1}\tin {string.Join(" | ", others.Take(4))}");
+            }
+        }
+
         static void Overlaps(Collider[] solids, StringBuilder text)
         {
             var said = new HashSet<(Collider, Collider)>();
@@ -375,8 +398,11 @@ namespace Dustline.EditorTools
                 foreach (Collider other in Physics.OverlapBox(b.center, b.extents, Quaternion.identity, ~(1 << DrawnLayer), QueryTriggerInteraction.Ignore))
                 {
                     // the parts of one thing may touch
-                    if (other == a || other is MeshCollider || other.transform.parent == a.transform.parent && other.transform.parent.parent != null && other.name == a.name ||
+                    if (other == a || other is MeshCollider || other.transform.parent == a.transform.parent && other.transform.parent != null && a.name.StartsWith("COL_") ||
                         other.transform.root.name == "Raid Bounds" || a.transform.root.name == "Raid Bounds" || other.transform.IsChildOf(a.transform) || a.transform.IsChildOf(other.transform) || a.gameObject == other.gameObject || !said.Add((a, other)) || !said.Add((other, a)))
+                        continue;
+                    // hedges, fences and garden walls grow together at their corners
+                    if (Line(a) && Line(other))
                         continue;
                     if (a.GetComponentInParent<LootContainer>() != null || other.GetComponentInParent<LootContainer>() != null)
                         continue;
