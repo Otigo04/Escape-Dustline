@@ -264,6 +264,56 @@ Wünsche für die Altstadt und The Bullnuss. Bis eine Datei da ist, spielt ein v
 | `bullnuss_shell` | 2 | P2 | Walnussschale klappt zu, holzig und hart |
 | `bullnuss_shell_break` | 1 | P2 | Schale zerplatzt in Splitter |
 
+## Checkpoint Zero (`Assets/_Project/Audio/Sfx/Foley/`)
+
+Bis die Dateien da sind, spielt das Spiel ähnliche Geräusche.
+
+| Datei | Anzahl | Prio | Beschreibung |
+|---|---|---|---|
+| `border_siren` | 1 | P1 | Grenzalarm: alte Handsirene, heult hoch und bleibt stehen |
+| `border_all_clear` | 1 | P2 | Entwarnung: zwei tiefe Hupentöne |
+| `border_gate_fall` | 1 | P1 | schweres Tor rauscht an Ketten herunter und schlägt auf |
+| `border_gate_hit` | 2 | P2 | dumpfer Schlag gegen das Stahltor |
+| `border_gate_rise` | 1 | P2 | Tor wird hochgekurbelt, Kette rasselt |
+| `gate_break` | 1 | P1 | Panzer durchbricht das Tor, Stahl reißt |
+| `spotlight_on_you` | 1 | P1 | Suchscheinwerfer rastet auf dich ein, kurzer harter Klack mit Summen |
+| `spotlight_break` | 2 | P2 | großes Lampenglas zerspringt |
+| `wall_turret_wake` | 1 | P1 | Wandgeschütz fährt aus, Servos |
+| `wall_turret_aim` | 1 | P2 | Geschütz zielt, ansteigendes Piepen |
+| `wall_gun_mount` | 1 | P2 | du setzt dich ans Geschütz, Verschluss rastet ein |
+| `wall_gun_overheat` | 1 | P2 | Lauf zu heiß, Dampf zischt |
+| `mine_click` | 1 | P1 | Tretmine klickt unter dem Fuß |
+| `luggage_belt` | 1 | P2 | Gepäckband läuft, Schleife |
+| `belt_overdrive` | 1 | P2 | Gepäckband dreht durch, Motor jault |
+| `bag_throw` | 2 | P2 | Koffer fliegt vom Band |
+| `bag_burst` | 3 | P2 | Koffer platzt auf, Kleider und Kleinkram |
+| `xray_scan` | 1 | P2 | Röntgengerät summt und piept |
+| `rope_raft` | 1 | P2 | Seilfloß wird gezogen, Wasser und Seil |
+| `rope_raft_dock` | 1 | P2 | Floß stößt an den Steg |
+| `escape_line` | 1 | P2 | Rolle surrt über das Stahlseil |
+| `escape_line_end` | 1 | P2 | Rolle schlägt am Ende an |
+| `visa_stamp` | 1 | P1 | kräftiger Stempel auf Papier |
+| `control_switch` | 1 | P2 | großer Hebelschalter, danach fällt der Strom ab |
+| `tank_wake` | 1 | P1 | Panzermotor springt nach Jahren wieder an |
+| `tank_run` | 1 | P1 | Panzer fährt, Ketten, Schleife |
+| `tank_crush` | 3 | P1 | Panzer walzt ein Auto platt |
+| `tank_stop` | 1 | P2 | Panzermotor stirbt ab |
+| `balloon_burner` | 2 | P2 | Gasbrenner eines Heißluftballons |
+| `ballast_drop` | 2 | P2 | Sandsack fällt aus der Höhe |
+| `balloon_land` | 1 | P2 | Korb setzt auf, Hülle fällt zusammen |
+| `border_open_voice` | 1 | P2 | Lautsprecherdurchsage, unverständlich, freundlich |
+| `border_chime` | 1 | P2 | Gong vor der Durchsage |
+| `border_vault` | 1 | P2 | Schranke hebt sich |
+| `shed_blast` | 1 | P1 | Schuppen voller Feuerwerk explodiert |
+| `rocket_rise` | 3 | P2 | Rakete steigt pfeifend |
+| `rocket_burst` | 4 | P1 | Rakete platzt am Himmel, Knistern |
+| `rocket_flat` | 2 | P1 | Rakete fliegt flach über den Boden |
+| `thunder_strike` | 2 | P1 | Blitz schlägt ganz nah ein |
+| `thunder_far` | 3 | P2 | ferner Donner |
+| `wire_hum` | 1 | P2 | Zaun steht unter Strom, Brummen |
+| `lock_pop` | 1 | P2 | Schloss springt durch den Strom auf |
+| `river_boat_run` | 1 | P2 | kleiner Bootsmotor tuckert |
+
 ## Musik (`Assets/_Project/Audio/Music/`)
 
 Läuft im Kreis, das Spiel blendet selbst über. Ohne Gesang. Lautstärke regelt der Spieler unter Einstellungen, „Music“. Fehlt ein Stück, nimmt das Spiel das nächstbeste (Boss → Kampf → Erkunden).

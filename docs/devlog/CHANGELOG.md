@@ -7,6 +7,14 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ## Nächster Build (noch nicht auf dem Handy)
 
+**Thema: Checkpoint Zero**
+
+- **Neue Karte: Checkpoint Zero (ab Level 22).** Die alte Grenze zwischen Valeria und Tungelheim, bisher die größte Karte. Du reist von Westen nach Osten: Autoschlange, Zeltstadt, Zollhalle, eine 160 Meter lange Mauer, ein vermintes Mohnfeld, der Fluss und dahinter ein heiles Dorf mit Kirschblüten.
+- **Fünf Wege durch die Mauer.** Durch das Tor, auf dem Kofferband durch das Röntgengerät, durch die Räume, durch eine Bresche oder oben über den Wehrgang. Danach geht es mit der Seilrutsche, dem Floß oder über die Brücke weiter.
+- **Suchscheinwerfer und Alarm.** Wer zu lange im Licht steht, löst den Alarm aus: Das Tor fällt, die Wandgeschütze wachen auf. Neue Gegner ruft der Alarm nicht.
+- **Drei Ausgänge.** Der Rückweg im Westen, das Flussboot und das Border House im Osten. Für das Border House brauchst du ein Visum aus dem Turm „The Eye".
+- **Sechs Ereignisse:** ein Panzer durchbricht das Tor, ein Flickenballon landet, die Grenze öffnet für eine Minute, das Kofferband dreht durch, ein Schuppen voller Feuerwerk geht hoch und ein Gewitter schlägt in den Zaun ein.
+- **26 neue Quests** und eine eigene Trophäe.
 - **Treppen in Old Tungelheim sind frei zu sehen.** Was dich beim Hochgehen verdeckt, wird durchsichtig oder verschwindet: die obere Treppe, das Treppenhäuschen auf dem Dach und die Innenwände vor dir.
 - **Der Dach-Ausgang sieht nicht mehr so aus, als läge er neben dem Haus.** Er liegt ganz auf dem Dach, verschwindet zusammen mit dem Dach und heißt auf der Karte „Tower Rope (Roof)".
 
