@@ -34,8 +34,8 @@ namespace Dustline.Raid
             Add(spots, "VegBed", -27.5f, 29f, 0f);
             Add(spots, "VegBed", -21.5f, 26.5f, 0f);
             Add(spots, "VegBed", -21.5f, 29f, 0f);
-            Add(spots, "Clothesline", -16f, 28.5f, 0f);
-            Add(spots, "Bench", -1.5f, 6f, 270f);
+            Add(spots, "Clothesline", -17f, 28.5f, 0f);
+            Add(spots, "Bench", -1.6f, 7.6f, 270f);
             Add(spots, "Bicycle", -10.5f, 27.5f, 60f);
             Add(spots, "TrashBin", -8f, 27.5f, 0f);
             Add(spots, "Mailbox", -9.6f, 16.2f, 180f);

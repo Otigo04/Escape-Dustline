@@ -51,6 +51,9 @@ namespace Dustline.EditorTools
                 if (spots.Count >= count)
                     break;
                 Vector3 world = center + turn * new Vector3(p.Center.x, 0f, p.Center.y);
+                // the barrels fill less of their room than planned: up to the wall, or a gap stays behind them that nobody fits into
+                if (p.Name == "Barrels_Group")
+                    world += Quaternion.Euler(0f, yaw + p.Yaw, 0f) * Vector3.back * 0.4f;
                 world.y = MapFloor.StandHeight(true);
                 spots.Add(new PropSpot(p.Name, world, yaw + p.Yaw));
             }
