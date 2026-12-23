@@ -23,15 +23,29 @@ namespace Dustline.UI
             root.style.flexGrow = 0f;
             root.style.flexShrink = 0f;
             // once laid out: exactly the room below where the page really starts (the guess above stays on the safe side)
-            root.RegisterCallback<GeometryChangedEvent>(e =>
+            VisualElement watched = null;
+            void FitAgain(GeometryChangedEvent e) => Exact();
+            void Exact()
             {
                 // a page can be built before it hangs in its window
                 window = window ?? WindowOf(root);
                 if (window == null || root.parent == null)
                     return;
+                // the window gets lower when a line of guidance appears above the page
+                if (watched == null)
+                {
+                    watched = window;
+                    watched.RegisterCallback<GeometryChangedEvent>(FitAgain);
+                }
                 float exact = window.layout.height - root.layout.y - 6f;
                 if (!float.IsNaN(exact) && exact > 300f && Mathf.Abs(exact - root.layout.height) > 2f)
                     root.style.height = exact;
+            }
+            root.RegisterCallback<GeometryChangedEvent>(FitAgain);
+            root.RegisterCallback<DetachFromPanelEvent>(e =>
+            {
+                watched?.UnregisterCallback<GeometryChangedEvent>(FitAgain);
+                watched = null;
             });
         }
 

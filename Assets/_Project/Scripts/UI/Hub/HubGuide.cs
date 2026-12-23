@@ -3,6 +3,7 @@ using Dustline.BaseBuilding.View;
 using Dustline.Fx;
 using Dustline.Hub;
 using Dustline.Loot;
+using Dustline.Quests;
 using Dustline.Save;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -10,7 +11,8 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // The guided camp: Mara's story, how to spend a skill point, and then building the camp up one step at a time,
-    // with arrows to where to go and what to tap. The rules are in CampScript. Ticked by HubScreen.
+    // with arrows to where to go and what to tap. The rules are in CampScript. After the first real raid a short
+    // introduction to the quests (rules in QuestIntro). Ticked by HubScreen.
     public class HubGuide
     {
         const string ArrivalText =
@@ -29,6 +31,24 @@ namespace Dustline.UI
         bool visited;
         int craftedBefore;
         CampStep? shown;
+
+        // ----- the introduction to the quests -----
+        const string QuestsText =
+            "The traders and I have work for you. Take a quest before you head out, and the same raid pays you extra coins and experience.";
+        // the camp has to be quiet this long before Mara starts to talk about quests
+        const float CalmSeconds = 1.5f;
+        const float GoodbyeSeconds = 8f;
+        // the goal line stands where the banner is during the camp steps, so this banner sits below it
+        const float QuestBannerTop = 320f;
+        float busyAt = Time.unscaledTime;
+        float nextQuestLook;
+        bool questTaken;
+        QuestDef firstQuest;
+        // the last words, in the window the quest was taken in; in the camp if that was closed right away
+        string goodbye;
+        float goodbyeUntil;
+        HubWindow goodbyeWindow;
+        VisualElement scrolledTo, safeArea;
 
         // What a tap on the banner does: open the Shop, use the place in front of the player (set by HubScreen).
         public System.Action OpenShop { get; set; }
@@ -71,6 +91,12 @@ namespace Dustline.UI
             edge.Hide();
             markers?.Hide();
             banner.Hide();
+            // it hangs above the HUD, not in it: clear of the notch like the HUD
+            safeArea ??= root.Q(className: "safe-area");
+            if (safeArea != null && safeArea.resolvedStyle.left > 0f)
+                banner.style.left = safeArea.resolvedStyle.left;
+            if (modal.IsOpen || hub.Mode != HubMode.Explore)
+                busyAt = Time.unscaledTime;
 
             if (!state.ArrivalSeen)
             {
@@ -84,9 +110,13 @@ namespace Dustline.UI
             {
                 VisualElement plus = root.Q(className: "skill-plus");
                 bool spend = plus != null && state.FreeSkillPoints > 0;
-                modal.SetHint(spend ? "Pick a skill and tap +" : null);
                 if (spend)
+                {
+                    modal.SetHint("Pick a skill and tap +");
                     pointer.PointAt(plus);
+                }
+                else if (!TickQuestIntro(hub))
+                    modal.SetHint(null);
                 return;
             }
 
@@ -119,6 +149,8 @@ namespace Dustline.UI
 
             if (step != CampStep.Done)
                 Show(step, hub, placement, shopButton, build, interactButton);
+            else
+                TickQuestIntro(hub);
         }
 
         void Enter(CampStep step)
@@ -236,6 +268,113 @@ namespace Dustline.UI
         {
             if (items != null && items.TryGet(id, out ItemDefinition item) && state.CountOwned(item) < wanted)
                 state.StoreItem(item, wanted - state.CountOwned(item));
+        }
+
+        // ----- The introduction to the quests -----
+
+        // True if it has put a line of guidance into the open window.
+        bool TickQuestIntro(HubController hub)
+        {
+            if (goodbye != null)
+                return SayGoodbye(hub);
+            QuestIntroStep step = QuestIntro.Read(state.QuestIntro);
+            if (step == QuestIntroStep.Over || state.CampStep < (int)CampStep.Done)
+                return false;
+
+            // looking through all quests every frame would be a waste
+            if (Time.unscaledTime >= nextQuestLook)
+            {
+                nextQuestLook = Time.unscaledTime + 0.25f;
+                QuestBook book = QuestRuntime.Current;
+                questTaken = QuestIntro.AnyTaken(book);
+                firstQuest = QuestIntro.Suggest(book);
+            }
+
+            QuestIntroStep next = QuestIntro.Advance(step, questTaken);
+            if (next != step)
+            {
+                state.SetQuestIntro((int)next);
+                // the last words only for those who were led here, not for a save that already has quests
+                if (step != QuestIntroStep.Take)
+                    return false;
+                goodbye = QuestRuntime.Current?.TrackedOrRunning().Count > 0
+                    ? "Taken! In the raid it shows under your health bar. Once done, turn it in here or at the trader"
+                    : "Taken! Once you have what it asks for, turn it in here or at the trader";
+                goodbyeUntil = Time.unscaledTime + GoodbyeSeconds;
+                goodbyeWindow = modal.Current;
+                return SayGoodbye(hub);
+            }
+
+            VisualElement card = firstQuest != null ? root.Q("quest-" + firstQuest.id) : null;
+            bool camp = hub.Mode == HubMode.Explore && !modal.IsOpen;
+            var view = new QuestIntroView
+            {
+                Camp = camp,
+                Calm = camp && Time.unscaledTime - busyAt >= CalmSeconds,
+                CharacterScreen = modal.Current is ProfileWindow,
+                QuestsPage = Selected(root.Q("page-quests")),
+                OpenQuests = Selected(root.Q("quests-open")),
+                Picked = Selected(card)
+            };
+            switch (QuestIntro.Cue(step, state.FirstRaidDone, firstQuest != null, view))
+            {
+                case QuestIntroCue.Tell:
+                    state.SetQuestIntro((int)QuestIntroStep.Take);
+                    modal.Open(new StoryWindow("Work for you", "Mara (Camp Elder)", QuestsText, "Got it"));
+                    return false;
+                case QuestIntroCue.CharacterButton:
+                    banner.style.top = QuestBannerTop;
+                    banner.Show("Tap Character to see your quests", "QUESTS",
+                        () => modal.Open(ProfileWindow.Journal(firstQuest.id)),
+                        () => state.SetQuestIntro((int)QuestIntroStep.Over));
+                    pointer.PointAt(root.Q("character"));
+                    return false;
+                case QuestIntroCue.QuestsPage:
+                    modal.SetHint("Open the Quests page");
+                    pointer.PointAt(root.Q("page-quests"));
+                    return true;
+                case QuestIntroCue.OpenQuests:
+                    modal.SetHint("Tap Open quests");
+                    pointer.PointAt(root.Q("quests-open"));
+                    return true;
+                case QuestIntroCue.QuestCard:
+                    modal.SetHint($"Pick a quest. \"{firstQuest.name}\" is a good start");
+                    if (scrolledTo != card)
+                    {
+                        // it may lie below the visible part of the list
+                        scrolledTo = card;
+                        card.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(card);
+                    }
+                    pointer.PointAt(card);
+                    return true;
+                case QuestIntroCue.Accept:
+                    modal.SetHint("Tap Accept to take the quest");
+                    pointer.PointAt(root.Q("quest-accept"));
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        static bool Selected(VisualElement element) => element != null && element.ClassListContains("selected");
+
+        // The last line stays while the window is open the quest was taken in, in the camp only for a moment.
+        bool SayGoodbye(HubController hub)
+        {
+            if (goodbyeWindow != null && modal.Current == goodbyeWindow)
+            {
+                modal.SetHint(goodbye);
+                return true;
+            }
+
+            if (Time.unscaledTime >= goodbyeUntil)
+                goodbye = null;
+            else if (!modal.IsOpen && hub.Mode == HubMode.Explore)
+            {
+                banner.style.top = QuestBannerTop;
+                banner.Show(goodbye, "QUESTS", null, () => goodbye = null);
+            }
+            return false;
         }
 
         // ----- Arrows and instructions -----

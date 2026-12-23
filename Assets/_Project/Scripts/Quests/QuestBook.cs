@@ -608,7 +608,8 @@ namespace Dustline.Quests
             return list;
         }
 
-        bool HasRaidWork(QuestDef q)
+        // Whether a quest has something to do in a raid (only those show in the raid HUD).
+        public bool HasRaidWork(QuestDef q)
         {
             foreach (QuestObjective o in q.Objectives(null))
                 if (QuestKinds.InRaid(o.kind))

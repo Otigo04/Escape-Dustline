@@ -20,7 +20,9 @@ namespace Dustline.UI
         readonly VisualElement hitPad;
         readonly Label step;
         readonly Label text;
+        readonly Label close;
         System.Action onTap;
+        System.Action onDismiss;
 
         // Takes the touches on its parts (see above).
         public bool Solid { get; set; }
@@ -50,6 +52,8 @@ namespace Dustline.UI
             box.Add(step);
             box.Add(textRow);
             Add(box);
+            close = CloseButton();
+            Add(close);
             // behind face and text, a little larger than both
             hitPad = HitArea.Pad(this, HitPadding);
             hitPad.pickingMode = PickingMode.Ignore;
@@ -65,9 +69,42 @@ namespace Dustline.UI
             }
         }
 
-        // The words, the step chip and what a tap does (null: nothing, a solid banner still takes the touch).
-        public void Show(string message, string stepText = null, System.Action tap = null)
+        // The X right of the text, only there when the banner can be sent away.
+        Label CloseButton()
         {
+            Label x = UiKit.Text("X", "guide-text-label");
+            x.name = "guide-close";
+            x.pickingMode = PickingMode.Position;
+            x.style.width = x.style.height = 72f;
+            x.style.marginLeft = 12f;
+            x.style.flexShrink = 0f;
+            x.style.unityTextAlign = TextAnchor.MiddleCenter;
+            x.style.backgroundColor = new Color(0.08f, 0.07f, 0.06f, 0.88f);
+            x.style.borderTopLeftRadius = x.style.borderTopRightRadius = x.style.borderBottomLeftRadius = x.style.borderBottomRightRadius = 36f;
+            x.style.display = DisplayStyle.None;
+            x.RegisterCallback<PointerDownEvent>(e =>
+            {
+                e.StopPropagation();
+                x.CapturePointer(e.pointerId);
+            });
+            x.RegisterCallback<PointerUpEvent>(e =>
+            {
+                e.StopPropagation();
+                if (!x.HasPointerCapture(e.pointerId))
+                    return;
+                x.ReleasePointer(e.pointerId);
+                if (x.worldBound.Contains((Vector2)e.position))
+                    onDismiss?.Invoke();
+            });
+            return x;
+        }
+
+        // The words, the step chip, what a tap does (null: nothing, a solid banner still takes the touch) and what the X
+        // does (null: no X).
+        public void Show(string message, string stepText = null, System.Action tap = null, System.Action dismiss = null)
+        {
+            onDismiss = dismiss;
+            close.style.display = dismiss != null ? DisplayStyle.Flex : DisplayStyle.None;
             text.text = message;
             step.text = stepText ?? string.Empty;
             step.style.display = string.IsNullOrEmpty(stepText) ? DisplayStyle.None : DisplayStyle.Flex;

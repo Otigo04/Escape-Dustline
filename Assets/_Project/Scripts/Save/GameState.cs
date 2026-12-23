@@ -149,6 +149,7 @@ namespace Dustline.Save
             if (!RaidInProgress)
                 return;
             RaidInProgress = false;
+            FirstRaidDone = true;
             RaiseChanged();
         }
 
@@ -161,6 +162,7 @@ namespace Dustline.Save
                 return false;
 
             RaidInProgress = false;
+            FirstRaidDone = true;
             Backpack.TakeAll();
             Equipment.ApplyWear(GearWear.PerDeath);
             Stats.deaths++;
@@ -225,6 +227,12 @@ namespace Dustline.Save
         public int CampTold { get; private set; }
         public void SetCampStep(int step) { CampStep = step; RaiseChanged(); }
         public void SetCampTold(int told) { CampTold = told; RaiseChanged(); }
+
+        // A real raid has ended, whatever the outcome (the tutorial raid is never marked as started, so it does not count).
+        public bool FirstRaidDone { get; private set; }
+        // The open step of the introduction to the quests (Quests.QuestIntroStep).
+        public int QuestIntro { get; private set; }
+        public void SetQuestIntro(int step) { QuestIntro = step; RaiseChanged(); }
 
         // Where the player stands with each trader.
         readonly List<Trading.TraderProgress> traders = new List<Trading.TraderProgress>();
@@ -472,6 +480,8 @@ namespace Dustline.Save
             data.skillTipSeen = SkillTipSeen;
             data.campStep = CampStep;
             data.campTold = CampTold;
+            data.firstRaidDone = FirstRaidDone;
+            data.questIntro = QuestIntro;
             data.traders.AddRange(traders);
             data.trophiesDropped.AddRange(trophiesDropped);
             data.buildings = Buildings.ToSave();
@@ -630,6 +640,8 @@ namespace Dustline.Save
             state.SkillTipSeen = data.skillTipSeen;
             state.CampStep = data.campStep;
             state.CampTold = data.campTold;
+            state.FirstRaidDone = Quests.QuestIntro.RaidDone(data.firstRaidDone, data.stats != null ? data.stats.extractions : 0);
+            state.QuestIntro = data.questIntro;
             if (data.traders != null)
                 state.traders.AddRange(data.traders);
             if (data.trophiesDropped != null)

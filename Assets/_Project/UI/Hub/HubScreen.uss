@@ -1189,3 +1189,5 @@
 .crate-icon { width: 300px; height: 260px; }
 .slot-row.compact .slot { min-height: 290px; }
 .slot-row.compact .slot-icon { width: 168px; height: 168px; }
+/* short dialogs stay as small as their text */
+.window.compact, .window.wide.compact { width: 1540px; max-width: 98%; height: auto; }

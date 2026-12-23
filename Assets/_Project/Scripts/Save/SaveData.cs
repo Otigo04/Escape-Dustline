@@ -65,6 +65,10 @@ namespace Dustline.Save
         // the guided camp (CampScript): the open step, and up to which step Mara has explained things
         public int campStep;
         public int campTold;
+        // The introduction to the quests (Quests.QuestIntro): whether a real raid (not the tutorial) has ended, and the open
+        // step. Older files lack both: the raid is read from the statistics, and whoever took a quest before never sees it.
+        public bool firstRaidDone;
+        public int questIntro;
 
         // what the forges are working on
         public List<SavedCraftJob> crafting = new List<SavedCraftJob>();
