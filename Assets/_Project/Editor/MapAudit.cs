@@ -1,0 +1,389 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Dustline.Loot;
+using Dustline.Player;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace Dustline.EditorTools
+{
+    // Walks through a finished map the way the player does and writes down what would annoy him, to Logs/map-audit:
+    //   SEALED    a container he cannot get close enough to
+    //   INSIDE    a container that stands in something else
+    //   GAP       a gap that looks open, is too narrow for him, and costs a long way round
+    //   GHOST     he is stopped where nothing is drawn (an invisible wall)
+    //   OPEN      he can walk through something solid that is drawn at chest height
+    //   OVERLAP   two props that stand in each other
+    // Works on the colliders and the drawn meshes of the scene, changes nothing and never saves.
+    public static class MapAudit
+    {
+        public static readonly string[] Scenes =
+        {
+            "Raid_Tutorial", "Raid", "Raid_Suburbs", "Raid_Harvest", "Raid_Industrial", "Raid_Depot", "Raid_Quarry",
+            "Raid_OldTown", "Raid_Forest", "Raid_Checkpoint"
+        };
+
+        public const string Folder = "Logs/map-audit";
+        const float Cell = 0.2f;
+        const float Step = 0.42f;
+        // a gap he would try to walk into: at least this wide
+        const float SlimRadius = 0.24f;
+        const float LootReach = 1.6f;
+        const float Detour = 9f;
+        const int DrawnLayer = 31;
+
+        [MenuItem("Dustline/Audit All Maps")]
+        static void All()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            foreach (string scene in Scenes)
+                Debug.Log(Run(scene));
+        }
+
+        struct Spot
+        {
+            public float Y;
+            public bool Wide;
+        }
+
+        static readonly Vector2Int[] Around = { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) };
+
+        public static string Run(string sceneName)
+        {
+            EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{sceneName}.unity");
+            var text = new StringBuilder();
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            PlayerController player = Object.FindAnyObjectByType<PlayerController>();
+            // whoever moves is not part of the map
+            foreach (CharacterController body in Object.FindObjectsByType<CharacterController>(FindObjectsInactive.Exclude))
+                body.enabled = false;
+            Collider[] solids = Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude).Where(c => c.enabled && !c.isTrigger && !(c is CharacterController)).ToArray();
+            Physics.SyncTransforms();
+
+            var spots = Walk(player.transform.position, SlimRadius);
+            HashSet<Vector3Int> wide = Reach(player.transform.position, spots);
+            text.AppendLine($"{sceneName}: {wide.Count * Cell * Cell:0} m2 to walk on, {clock.ElapsedMilliseconds} ms");
+
+            Containers(solids, wide, spots, text);
+            Gaps(spots, wide, text);
+            Drawn(spots, wide, text);
+            Overlaps(solids, text);
+            text.AppendLine($"done in {clock.ElapsedMilliseconds} ms");
+
+            Directory.CreateDirectory(Folder);
+            File.WriteAllText($"{Folder}/{sceneName}.txt", text.ToString());
+            foreach (Mesh copy in readable.Values)
+                Object.DestroyImmediate(copy);
+            readable.Clear();
+            // the bodies are off and the drawn meshes got colliders: throw this copy of the scene away
+            EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{sceneName}.unity");
+            return text.ToString();
+        }
+
+        // ----- walking -----
+
+        static Vector3 At(Vector3Int key, float y) => new Vector3(key.x * Cell, y, key.z * Cell);
+
+        // storeys lie 4 m apart, so half of that tells them apart
+        static Vector3Int Key(Vector3 p) => new Vector3Int(Mathf.RoundToInt(p.x / Cell), Mathf.RoundToInt(p.y / 2f), Mathf.RoundToInt(p.z / Cell));
+
+        static bool Free(Vector3 feet, float radius)
+        {
+            // over the step height, so kerbs and stairs do not count
+            Vector3 low = feet + Vector3.up * (0.34f + radius), high = feet + Vector3.up * (2f - radius);
+            return !Physics.CheckCapsule(low, high, radius, ~(1 << DrawnLayer), QueryTriggerInteraction.Ignore);
+        }
+
+        static Dictionary<Vector3Int, Spot> Walk(Vector3 from, float radius)
+        {
+            var spots = new Dictionary<Vector3Int, Spot>();
+            var open = new Queue<Vector3Int>();
+            Vector3 start = from;
+            start.y = Ground(from + Vector3.up * 0.5f, out float y) ? y : 0f;
+            spots[Key(start)] = new Spot { Y = start.y, Wide = true };
+            open.Enqueue(Key(start));
+            while (open.Count > 0 && spots.Count < 4000000)
+            {
+                Vector3Int key = open.Dequeue();
+                float level = spots[key].Y;
+                foreach (Vector2Int d in Around)
+                {
+                    var next = new Vector3Int(key.x + d.x, key.y, key.z + d.y);
+                    Vector3 p = At(next, level);
+                    if (!Ground(p + Vector3.up * (Step + 0.02f), out float ground) || Mathf.Abs(ground - level) > Step)
+                        continue;
+                    p.y = ground;
+                    next = Key(p);
+                    if (spots.ContainsKey(next) || !Free(p, radius))
+                        continue;
+                    spots[next] = new Spot { Y = ground, Wide = Free(p, PlayerController.BodyRadius + PlayerController.BodySkin * 0.5f) };
+                    open.Enqueue(next);
+                }
+            }
+
+            return spots;
+        }
+
+        static bool Ground(Vector3 from, out float y)
+        {
+            bool hit = Physics.Raycast(from, Vector3.down, out RaycastHit h, 2f, ~(1 << DrawnLayer), QueryTriggerInteraction.Ignore);
+            y = hit ? h.point.y : 0f;
+            return hit;
+        }
+
+        static IEnumerable<Vector3Int> Beside(Vector3Int key, Dictionary<Vector3Int, Spot> spots)
+        {
+            float level = spots[key].Y;
+            foreach (Vector2Int d in Around)
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    var next = new Vector3Int(key.x + d.x, key.y + dy, key.z + d.y);
+                    if (spots.TryGetValue(next, out Spot s) && Mathf.Abs(s.Y - level) <= Step)
+                        yield return next;
+                }
+        }
+
+        // the spots the player himself gets to
+        static HashSet<Vector3Int> Reach(Vector3 from, Dictionary<Vector3Int, Spot> spots)
+        {
+            Ground(from + Vector3.up * 0.5f, out float y);
+            Vector3Int start = Key(new Vector3(from.x, y, from.z));
+            var seen = new HashSet<Vector3Int> { start };
+            var open = new Queue<Vector3Int>(seen);
+            while (open.Count > 0)
+                foreach (Vector3Int next in Beside(open.Dequeue(), spots))
+                    if (spots[next].Wide && seen.Add(next))
+                        open.Enqueue(next);
+            return seen;
+        }
+
+        static List<List<Vector3Int>> Clusters(IEnumerable<Vector3Int> of, int reach)
+        {
+            var left = new HashSet<Vector3Int>(of);
+            var result = new List<List<Vector3Int>>();
+            while (left.Count > 0)
+            {
+                Vector3Int first = left.First();
+                left.Remove(first);
+                var group = new List<Vector3Int> { first };
+                for (int i = 0; i < group.Count; i++)
+                    for (int x = -reach; x <= reach; x++)
+                        for (int z = -reach; z <= reach; z++)
+                            for (int y = -1; y <= 1; y++)
+                            {
+                                Vector3Int n = group[i] + new Vector3Int(x, y, z);
+                                if (left.Remove(n))
+                                    group.Add(n);
+                            }
+                result.Add(group);
+            }
+
+            return result;
+        }
+
+        static string Say(Vector3 p) => System.FormattableString.Invariant($"({p.x:0.0}, {p.y:0.0}, {p.z:0.0})");
+
+        static string PathOf(Transform t)
+        {
+            string path = t.name;
+            for (int i = 0; i < 3 && t.parent != null; i++)
+            {
+                t = t.parent;
+                path = t.name + "/" + path;
+            }
+
+            return path;
+        }
+
+        // ----- the checks -----
+
+        static void Containers(Collider[] solids, HashSet<Vector3Int> wide, Dictionary<Vector3Int, Spot> spots, StringBuilder text)
+        {
+            foreach (LootContainer c in Object.FindObjectsByType<LootContainer>(FindObjectsInactive.Exclude))
+            {
+                Collider own = c.GetComponentInChildren<Collider>();
+                if (own == null)
+                    continue;
+                Bounds b = own.bounds;
+                bool reached = false;
+                int rx = Mathf.CeilToInt((b.extents.x + LootReach) / Cell), rz = Mathf.CeilToInt((b.extents.z + LootReach) / Cell);
+                Vector3Int middle = Key(new Vector3(b.center.x, c.transform.position.y, b.center.z));
+                for (int x = -rx; x <= rx && !reached; x++)
+                    for (int z = -rz; z <= rz && !reached; z++)
+                        for (int y = -1; y <= 1 && !reached; y++)
+                        {
+                            Vector3Int key = middle + new Vector3Int(x, y, z);
+                            if (!wide.Contains(key) || Mathf.Abs(spots[key].Y - c.transform.position.y) > 1.6f)
+                                continue;
+                            Vector3 p = At(key, b.center.y);
+                            reached = Vector3.Distance(own.ClosestPoint(p), p) < LootReach;
+                        }
+                if (!reached)
+                    text.AppendLine($"SEALED\t{Say(c.transform.position)}\t{PathOf(c.transform)}");
+
+                foreach (Collider other in Physics.OverlapBox(b.center, b.extents, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (other.transform.IsChildOf(c.transform) || c.transform.IsChildOf(other.transform))
+                        continue;
+                    if (Physics.ComputePenetration(own, own.transform.position, own.transform.rotation, other, other.transform.position, other.transform.rotation, out Vector3 way, out float depth) && depth > 0.05f)
+                        text.AppendLine($"INSIDE\t{Say(c.transform.position)}\t{PathOf(c.transform)}\t{depth:0.00} m in {PathOf(other.transform)} {Say(other.bounds.center)}, out along {Say(way * depth)}");
+                }
+            }
+        }
+
+        static void Gaps(Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
+        {
+            var narrow = spots.Keys.Where(k => !wide.Contains(k));
+            foreach (List<Vector3Int> gap in Clusters(narrow, 1))
+            {
+                var pocket = gap.Count(k => spots[k].Wide);
+                var rim = new HashSet<Vector3Int>(gap.SelectMany(k => Beside(k, spots)).Where(wide.Contains));
+                List<List<Vector3Int>> ends = Clusters(rim, 2);
+                Vector3 middle = At(gap[gap.Count / 2], spots[gap[gap.Count / 2]].Y);
+                if (pocket * Cell * Cell > 1.5f)
+                    text.AppendLine($"POCKET\t{Say(At(gap.First(k => spots[k].Wide), middle.y))}\t{pocket * Cell * Cell:0.0} m2 he cannot get to");
+                for (int a = 0; a < ends.Count; a++)
+                {
+                    // where can he walk from this end without a long way round?
+                    HashSet<Vector3Int> near = null;
+                    for (int b = a + 1; b < ends.Count; b++)
+                    {
+                        near ??= Near(ends[a][0], spots, wide, Detour);
+                        if (!near.Contains(ends[b][0]))
+                            text.AppendLine($"GAP\t{Say(At(ends[a][0], spots[ends[a][0]].Y))} to {Say(At(ends[b][0], spots[ends[b][0]].Y))}\t{Sides(ends[a][0], ends[b][0], spots)}");
+                    }
+                }
+            }
+        }
+
+        static HashSet<Vector3Int> Near(Vector3Int from, Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, float distance)
+        {
+            var seen = new HashSet<Vector3Int> { from };
+            var ring = new List<Vector3Int> { from };
+            for (float walked = 0f; walked < distance && ring.Count > 0; walked += Cell)
+            {
+                var next = new List<Vector3Int>();
+                foreach (Vector3Int k in ring)
+                    foreach (Vector3Int n in Beside(k, spots))
+                        if (wide.Contains(n) && seen.Add(n))
+                            next.Add(n);
+                ring = next;
+            }
+
+            return seen;
+        }
+
+        static string Sides(Vector3Int a, Vector3Int b, Dictionary<Vector3Int, Spot> spots)
+        {
+            Vector3 middle = (At(a, spots[a].Y) + At(b, spots[b].Y)) * 0.5f + Vector3.up;
+            return string.Join(" | ", Physics.OverlapSphere(middle, 0.6f, ~(1 << DrawnLayer), QueryTriggerInteraction.Ignore).Where(c => c.bounds.max.y > middle.y - 0.6f).Select(c => PathOf(c.transform)).Distinct().Take(5));
+        }
+
+        static readonly Dictionary<Mesh, Mesh> readable = new Dictionary<Mesh, Mesh>();
+
+        // Imported meshes cannot be read by a collider; the editor may still look into them.
+        static Mesh Readable(Mesh mesh)
+        {
+            if (mesh.isReadable)
+                return mesh;
+            if (readable.TryGetValue(mesh, out Mesh copy) && copy != null)
+                return copy;
+            using (Mesh.MeshDataArray data = MeshUtility.AcquireReadOnlyMeshData(mesh))
+            {
+                var points = new Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, Unity.Collections.Allocator.Temp);
+                data[0].GetVertices(points);
+                copy = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave };
+                copy.SetVertices(points);
+                var all = new List<int>();
+                for (int s = 0; s < data[0].subMeshCount; s++)
+                {
+                    if (data[0].GetSubMesh(s).topology != MeshTopology.Triangles)
+                        continue;
+                    var part = new Unity.Collections.NativeArray<int>(data[0].GetSubMesh(s).indexCount, Unity.Collections.Allocator.Temp);
+                    data[0].GetIndices(part, s);
+                    all.AddRange(part);
+                    part.Dispose();
+                }
+                copy.SetTriangles(all, 0);
+                points.Dispose();
+            }
+
+            return readable[mesh] = copy;
+        }
+
+        static void Drawn(Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
+        {
+            foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+            {
+                if (!r.enabled || r.bounds.size.y < 0.3f || r.GetComponent<TextMesh>() != null || r.GetComponentInParent<Dustline.Combat.Health>() != null ||
+                    !r.TryGetComponent(out MeshFilter f) || f.sharedMesh == null)
+                    continue;
+                var copy = new GameObject(PathOf(r.transform)) { layer = DrawnLayer };
+                copy.transform.SetPositionAndRotation(r.transform.position, r.transform.rotation);
+                copy.transform.localScale = r.transform.lossyScale;
+                copy.AddComponent<MeshCollider>().sharedMesh = Readable(f.sharedMesh);
+            }
+            Physics.SyncTransforms();
+
+            var ghost = new Dictionary<Vector3Int, string>();
+            var through = new Dictionary<Vector3Int, string>();
+            var found = new Collider[8];
+            foreach (Vector3Int key in wide)
+            {
+                float y = spots[key].Y;
+                Vector3 p = At(key, y);
+                if (Physics.OverlapCapsuleNonAlloc(p + Vector3.up * 0.7f, p + Vector3.up * 1.5f, 0.08f, found, 1 << DrawnLayer) > 0)
+                    through[key] = found[0].name;
+                foreach (Vector2Int d in Around)
+                {
+                    var next = new Vector3Int(key.x + d.x, key.y, key.z + d.y);
+                    if (spots.ContainsKey(next))
+                        continue;
+                    Vector3 q = At(next, y);
+                    // stopped here by a collider, and nothing to be seen within a hand's breadth of it?
+                    int n = Physics.OverlapCapsuleNonAlloc(q + Vector3.up * 0.58f, q + Vector3.up * 1.7f, SlimRadius, found, ~(1 << DrawnLayer), QueryTriggerInteraction.Ignore);
+                    if (n == 0)
+                        continue;
+                    if (!Physics.CheckCapsule(q + Vector3.up * 0.5f, q + Vector3.up * 1.8f, SlimRadius + 0.3f, 1 << DrawnLayer))
+                        ghost[next] = PathOf(found[0].transform);
+                    break;
+                }
+            }
+
+            Report("GHOST", ghost, 3, text);
+            Report("OPEN", through, 3, text);
+        }
+
+        static void Report(string what, Dictionary<Vector3Int, string> cells, int least, StringBuilder text)
+        {
+            foreach (List<Vector3Int> group in Clusters(cells.Keys, 1).Where(g => g.Count >= least).OrderByDescending(g => g.Count))
+                text.AppendLine($"{what}\t{Say(At(group[group.Count / 2], group[0].y * 2f))}\t{group.Count * Cell * Cell:0.00} m2\t{string.Join(" | ", group.Select(k => cells[k]).Distinct().Take(3))}");
+        }
+
+        static void Overlaps(Collider[] solids, StringBuilder text)
+        {
+            var said = new HashSet<(Collider, Collider)>();
+            foreach (Collider a in solids)
+            {
+                Bounds b = a.bounds;
+                if (b.size.x * b.size.z > 30f || a is MeshCollider)
+                    continue;
+                foreach (Collider other in Physics.OverlapBox(b.center, b.extents, Quaternion.identity, ~(1 << DrawnLayer), QueryTriggerInteraction.Ignore))
+                {
+                    // the parts of one thing may touch
+                    if (other == a || other is MeshCollider || other.transform.parent == a.transform.parent && other.transform.parent.parent != null && other.name == a.name ||
+                        other.transform.root.name == "Raid Bounds" || a.transform.root.name == "Raid Bounds" || other.transform.IsChildOf(a.transform) || a.transform.IsChildOf(other.transform) || a.gameObject == other.gameObject || !said.Add((a, other)) || !said.Add((other, a)))
+                        continue;
+                    if (a.GetComponentInParent<LootContainer>() != null || other.GetComponentInParent<LootContainer>() != null)
+                        continue;
+                    if (Physics.ComputePenetration(a, a.transform.position, a.transform.rotation, other, other.transform.position, other.transform.rotation, out _, out float depth) && depth > 0.15f)
+                        text.AppendLine($"OVERLAP\t{Say(b.center)}\t{depth:0.00} m\t{PathOf(a.transform)} | {PathOf(other.transform)}");
+                }
+            }
+        }
+    }
+}

@@ -15,6 +15,11 @@ namespace Dustline.Player
         [SerializeField] float deceleration = 45f;
         [SerializeField] float inputDeadzone = 0.1f;
 
+        // About as wide as the body that is drawn. The scenes come with Unity's default (0.5 and 0.08 of skin), which needs a
+        // gap of 1.16 m: he stopped in front of gaps between houses, fences and props that plainly had room for him.
+        public const float BodyRadius = 0.34f;
+        public const float BodySkin = 0.04f;
+
         CharacterController controller;
         Transform viewCamera;
         InputAction move;
@@ -39,6 +44,7 @@ namespace Dustline.Player
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            Slim(controller);
             dodge = GetComponent<DodgeAbility>();
             weapon = GetComponent<PlayerWeapon>();
 
@@ -54,6 +60,16 @@ namespace Dustline.Player
                 .With("Left", "<Keyboard>/leftArrow")
                 .With("Right", "<Keyboard>/rightArrow");
             move.AddBinding("<Gamepad>/leftStick");
+        }
+
+        // Narrower, but his middle stays as high over the ground as before (Storeys.CentreHeight counts on it).
+        public static void Slim(CharacterController body)
+        {
+            if (body.radius <= BodyRadius)
+                return;
+            body.height += 2f * (body.skinWidth - BodySkin);
+            body.skinWidth = BodySkin;
+            body.radius = BodyRadius;
         }
 
         void Start() => lastSafePosition = transform.position;
