@@ -24,11 +24,14 @@ namespace Dustline.Raid
         public const float Apart = 24f;
         // the very first levels are quieter still
         public const int LastFirstLevel = 3;
+        public const int FewestAtFirst = 5;
         public const int MostAtFirst = 7;
+        public const int Fewest = 7;
         public const int Most = 10;
 
         // How many enemies stand on the map at the start, the Warlord included.
         public static int MostEnemies(int level) => level <= LastFirstLevel ? MostAtFirst : Most;
+        public static int FewestEnemies(int level) => level <= LastFirstLevel ? FewestAtFirst : Fewest;
 
         public static bool AppliesTo(string mapId, int level) => mapId == MapId && level <= LastEasyLevel;
 
@@ -190,7 +193,9 @@ namespace Dustline.Raid
                     sizes.Add(brain.Members.Count);
                 }
 
-            List<int> stay = Choose(at, ranks, sizes, start, MostEnemies(level), new System.Random(seed ^ 0x51ED270B));
+            var random = new System.Random(seed ^ 0x51ED270B);
+            // fewer than rolled when the rules on distance leave no more room
+            List<int> stay = Choose(at, ranks, sizes, start, EnemyRange.Roll(FewestEnemies(level), MostEnemies(level), false, random), random);
             for (int i = 0; i < brains.Count; i++)
             {
                 SquadBrain brain = brains[i];

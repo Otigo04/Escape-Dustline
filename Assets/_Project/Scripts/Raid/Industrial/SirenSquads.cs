@@ -127,19 +127,21 @@ namespace Dustline.Raid
         static bool Walks(RangedEnemy member) => member != null && member.Mind != null && member.Health != null && !member.Health.IsDead;
     }
 
-    // Enemies that an event brings along: spawned from the roster on the NavMesh, with a squad brain of their own.
+    // Enemies that an event brings along: spawned from the roster on the NavMesh, with a squad brain of their own. They take
+    // the place of others far away (EnemyRange.MakeRoom), so an event never makes the map fuller.
     public static class EventSquads
     {
         const float Spread = 1.6f;
         // the middle of a body above its feet, a little more for the big ones
         const float BodyMiddle = 1.15f;
 
-        // Returns null when not a single enemy could be made; the event goes on without them.
+        // Returns null when nobody is left to come; the event goes on without them.
         public static SquadBrain Spawn(string name, string[] prefabs, Vector3 at, float difficulty, SquadRoutine routine, Vector3[] way)
         {
             var random = new System.Random(System.Environment.TickCount ^ name.GetHashCode());
-            var squad = new List<RangedEnemy>(prefabs.Length);
-            for (int i = 0; i < prefabs.Length; i++)
+            int room = EnemyRange.MakeRoom(prefabs.Length);
+            var squad = new List<RangedEnemy>(room);
+            for (int i = 0; i < room; i++)
             {
                 Vector3 point = at + Vector3.right * ((i - (prefabs.Length - 1) * 0.5f) * Spread);
                 if (NavMesh.SamplePosition(point, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))

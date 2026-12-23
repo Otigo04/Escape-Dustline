@@ -296,7 +296,7 @@ namespace Dustline.Raid
             if (derail == null)
             {
                 derail = Send(DepotTrack.Freight, false, new TrainMotion(8f, 1f, DepotTimetable.FreightLength), now, FreightDamage, DepotDepartures.NameOf(DepotService.Freight));
-                BuildFreight(derail, 0, false, false);
+                BuildFreight(derail, 0, false);
             }
             Place(DepotEvent.Derailment, DepotWreck.Middle, DepotWreck.Beside);
         }

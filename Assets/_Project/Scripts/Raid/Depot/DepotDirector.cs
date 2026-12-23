@@ -288,14 +288,14 @@ namespace Dustline.Raid
                     Couple(train, DepotContent.Loco415, DepotContent.Coach415, DepotContent.Coach415);
                     break;
                 default:
-                    BuildFreight(train, run.Number, run.Crate, run.Guards);
+                    BuildFreight(train, run.Number, run.Crate);
                     break;
             }
             return train;
         }
 
         // Every freight is as long as DepotTimetable says. The two flat wagons and the gondola can be ridden.
-        void BuildFreight(DepotTrain train, int number, bool crate, bool guards)
+        void BuildFreight(DepotTrain train, int number, bool crate)
         {
             train.Damage = FreightDamage;
             bool even = number % 2 == 0;
@@ -303,21 +303,22 @@ namespace Dustline.Raid
                 DepotContent.Flat, even ? DepotContent.Tanker : DepotContent.Hopper);
             if (crate)
                 PutCrate(train.Cars[2], EventLoot.Crate, "Point_Crate", new Vector3(0.45f, 1f, -2.9f));
-            if (!guards)
-                return;
-            Man(train.Cars[1], EnemyRoster.Raider, EnemyRoster.Rifleman, 0.5f);
         }
 
-        // Two guards on a wagon. They belong to no squad and ride with it; whoever was never met leaves the map again.
+        // Two guards on a wagon, taken from the far ends of the map (EnemyRange.MakeRoom). They belong to no squad and ride with it; whoever was never met leaves the map again.
         void Man(DepotCar car, string first, string second, float difficulty)
         {
+            int room = EnemyRange.MakeRoom(2);
+            if (room == 0)
+                return;
             car.KeepsCrew = true;
             // the wagon has to be there before somebody can stand on it
             car.Root.gameObject.SetActive(true);
             Physics.SyncTransforms();
             Vector3 up = Vector3.up * (DepotParts.Middle + 0.05f);
             EnemyRoster.Spawn(first, EnemyTiers.Roll(difficulty, random), DepotStock.PointOf(car, "Point_Guard_A", new Vector3(0f, 1f, 3.2f)) + up, Quaternion.Euler(0f, 180f, 0f));
-            EnemyRoster.Spawn(second, EnemyTiers.Roll(difficulty, random), DepotStock.PointOf(car, "Point_Guard_B", new Vector3(0f, 1f, -3.2f)) + up, Quaternion.Euler(0f, 180f, 0f));
+            if (room > 1)
+                EnemyRoster.Spawn(second, EnemyTiers.Roll(difficulty, random), DepotStock.PointOf(car, "Point_Guard_B", new Vector3(0f, 1f, -3.2f)) + up, Quaternion.Euler(0f, 180f, 0f));
         }
 
         void Couple(DepotTrain train, params string[] models)
