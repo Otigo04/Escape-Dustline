@@ -58,7 +58,14 @@ namespace Dustline.UI
 
             head.Add(UiKit.Div("spacer"));
             if (mode == Mode.Buy)
+            {
+                // back to the trader's level and what he wants for the next one (the side panel while nothing is picked)
+                var rank = UiKit.Btn("Level " + Ctx.State.Trader(stock.Id).level, () => { view.ClearChoice(); Ctx.Host.Rebuild(); }, "tab", "plain", "trade-rank");
+                rank.name = "trade-rank";
+                rank.EnableInClassList("selected", !view.HasChoice);
+                head.Add(rank);
                 head.Add(RestockClock());
+            }
             var money = UiKit.Div("shop-money");
             money.Add(UiKit.Icon(UiKit.UiIcon("ui_coin"), "price-icon"));
             money.Add(UiKit.Text(Ctx.State.Wallet.Coins.ToString(), "price-value"));
@@ -78,8 +85,7 @@ namespace Dustline.UI
             }
 
             int level = Ctx.State.Trader(stock.Id).level;
-            body.Add(CreatePost(level));
-            view.BuildBuy(body, Ctx, stock, level, News(level));
+            view.BuildBuy(body, Ctx, stock, level, CreatePost(level));
         }
 
         // Counts down to the moment the shelves are full again, then shows them.
@@ -100,40 +106,24 @@ namespace Dustline.UI
             return clock;
         }
 
-        // What the trader says about the next level, in the side panel while nothing is picked.
-        VisualElement News(int level)
-        {
-            TraderRank next = TraderService.Next(Ctx.State, stock);
-            if (next == null || string.IsNullOrEmpty(next.story))
-                return null;
-
-            var news = UiKit.Div("trade-news");
-            news.Add(UiKit.Text(string.IsNullOrEmpty(next.title) ? $"Level {level + 1}" : next.title, "trade-title"));
-            news.Add(UiKit.Text("\"" + next.story + "\"", "post-story"));
-            return news;
-        }
-
-        // Level of the post and the list of what the next one asks for.
+        // The level of the post, what the next one asks for and what the trader says about it: fills the side panel while
+        // nothing is picked, so the goods have the whole height of the window.
         VisualElement CreatePost(int level)
         {
-            var post = UiKit.Div("post");
-            var badge = UiKit.Div("post-level");
-            badge.Add(UiKit.Text(level.ToString(), "post-number"));
-            badge.Add(UiKit.Text("LEVEL", "post-label"));
-            post.Add(badge);
-
+            var post = UiKit.Div("post-page");
             TraderRank next = TraderService.Next(Ctx.State, stock);
             if (next == null)
             {
-                post.Add(UiKit.Text("The post is as big as it gets. Everything is on the shelves.", "item-card-sub"));
+                post.Add(UiKit.Text($"Level {level}", "trade-title"));
+                post.Add(UiKit.Text("The post is as big as it gets. Everything is on the shelves.", "post-story"));
                 return post;
             }
 
-            // the next job of the quest line: its name, what the trader says, and what he wants done
-            var jobs = UiKit.Div("post-jobs");
-            string title = string.IsNullOrEmpty(next.title) ? $"Level {level + 1}" : $"Level {level + 1}: {next.title}";
-            jobs.Add(UiKit.Text(title, "post-title"));
-            var needs = UiKit.Div("post-needs");
+            post.Add(UiKit.Text(string.IsNullOrEmpty(next.title) ? $"Level {level + 1}" : $"Level {level + 1}: {next.title}", "trade-title"));
+            if (!string.IsNullOrEmpty(next.story))
+                post.Add(UiKit.Text("\"" + next.story + "\"", "post-story"));
+
+            var needs = UiKit.Div("post-list");
             int minLevel = TraderService.RequiredLevel(Ctx.State, stock);
             if (minLevel > 1)
                 needs.Add(Need(null, "ui_lock", $"Requires level {minLevel}", TraderService.LevelMet(Ctx.State, stock)));
@@ -145,18 +135,17 @@ namespace Dustline.UI
             foreach (Ingredient material in next.materials)
             {
                 int have = Ctx.State.CountOwned(material.item);
-                needs.Add(Need(material.item, null, $"{System.Math.Min(have, material.count)}/{material.count}", have >= material.count));
+                needs.Add(Need(material.item, null, $"{material.item.DisplayName}  {System.Math.Min(have, material.count)}/{material.count}", have >= material.count));
             }
-            jobs.Add(needs);
-            post.Add(jobs);
+            post.Add(needs);
 
-            var side = UiKit.Div("post-side");
-            side.Add(WindowParts.Price(next.coins, 0, Ctx.State.Wallet.Coins >= next.coins));
+            var pay = UiKit.Div("post-pay");
+            pay.Add(WindowParts.Price(next.coins, 0, Ctx.State.Wallet.Coins >= next.coins));
             var expand = UiKit.Btn($"Expand to {level + 1}", Expand, "btn-accent", "btn-small");
             expand.name = "expand-post";
             expand.SetEnabled(TraderService.CanExpand(Ctx.State, stock));
-            side.Add(expand);
-            post.Add(side);
+            pay.Add(expand);
+            post.Add(pay);
             return post;
         }
 

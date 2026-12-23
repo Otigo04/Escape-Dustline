@@ -227,7 +227,7 @@ namespace Dustline.UI
             return picked != null && picked != panel.visualTree;
         }
 
-        Rect appliedSafeArea;
+        Vector4 appliedSafeArea;
         float appliedWidth;
 
         // Keeps the HUD out of the notch and the rounded corners, like the camp does (HubScreen.ApplySafeArea).
@@ -235,23 +235,20 @@ namespace Dustline.UI
         {
             VisualElement root = safe.parent;
             float width = root != null ? root.resolvedStyle.width : 0f;
-            Rect area = ScreenInsets.SafeArea;
+            ScreenInsets edges = ScreenInsets.Current();
+            // left and right change places when the phone is turned around
+            var area = new Vector4(edges.Left, edges.Right, edges.Top, edges.Bottom);
             if (!(width > 0f) || Screen.width <= 0 || (area == appliedSafeArea && Mathf.Approximately(width, appliedWidth)))
                 return;
 
             appliedSafeArea = area;
             appliedWidth = width;
-            float k = width / Screen.width;
-            float left = area.xMin * k, right = (Screen.width - area.xMax) * k, top = (Screen.height - area.yMax) * k, bottom = area.yMin * k;
-            safe.style.left = 36f + left;
-            safe.style.right = 36f + right;
-            safe.style.top = 24f + top;
-            safe.style.bottom = 24f + bottom;
+            ScreenInsets inset = HudFit.Apply(safe, root);
             // the hit flash still reaches the real screen edges
-            flash.style.left = -40f - left;
-            flash.style.right = -40f - right;
-            flash.style.top = -30f - top;
-            flash.style.bottom = -30f - bottom;
+            flash.style.left = -40f - inset.Left;
+            flash.style.right = -40f - inset.Right;
+            flash.style.top = -30f - inset.Top;
+            flash.style.bottom = -30f - inset.Bottom;
         }
 
         public void Tick(bool windowOpen)

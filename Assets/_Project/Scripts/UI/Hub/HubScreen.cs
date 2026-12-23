@@ -142,7 +142,7 @@ namespace Dustline.UI
             root.Add(effects);
             guide = new HubGuide(state, modal, root) { OpenShop = () => OpenShop(null), Interact = Interact };
 
-            root.RegisterCallback<GeometryChangedEvent>(e => ApplySafeArea());
+            HudFit.Keep(safeArea, root);
 
             active = this;
             cameraController.IsOverUi = IsPointerOverUi;
@@ -443,21 +443,6 @@ namespace Dustline.UI
 
             Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screenPosition.x, Screen.height - screenPosition.y));
             return root.panel.Pick(panelPosition) != null;
-        }
-
-        void ApplySafeArea()
-        {
-            VisualElement root = document.rootVisualElement;
-            if (root.resolvedStyle.width <= 0f || Screen.width <= 0)
-                return;
-
-            Rect safe = ScreenInsets.SafeArea;
-            float k = root.resolvedStyle.width / Screen.width;
-            // absolute children ignore padding, so the margins are the position of the safe area itself
-            safeArea.style.left = 36f + safe.xMin * k;
-            safeArea.style.right = 36f + (Screen.width - safe.xMax) * k;
-            safeArea.style.top = 24f + (Screen.height - safe.yMax) * k;
-            safeArea.style.bottom = 24f + safe.yMin * k;
         }
 
         // ----- Update -----

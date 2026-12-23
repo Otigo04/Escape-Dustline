@@ -9,8 +9,8 @@ namespace Dustline.UI
         // right hand: offsets from the right and the bottom edge
         public const float DodgeSize = 156f, DodgeRight = 380f, DodgeBottom = 24f;
         public const float GrenadeSize = 136f, GrenadeRight = 392f, GrenadeBottom = 210f;
-        public const float ReloadSize = 124f, ReloadRight = 180f, ReloadBottom = 382f;
-        public const float FlashlightSize = 112f, FlashlightRight = 322f, FlashlightBottom = 392f;
+        public const float ReloadSize = 124f, ReloadRight = 180f, ReloadBottom = 370f;
+        public const float FlashlightSize = 112f, FlashlightRight = 322f, FlashlightBottom = 382f;
 
         // The ammunition: in the bottom row left of the dodge button, where no thumb rests.
         public const float AmmoWidth = 300f, AmmoHeight = 106f, AmmoRight = 556f, AmmoBottom = 24f;
@@ -24,8 +24,8 @@ namespace Dustline.UI
         // From the top edge.
         public const float BuffLeft = 572f, BuffTop = 64f, BuffWidth = 360f, BuffHeight = 54f;
 
-        // The choice grows upwards from the heal button, a second column starts after five entries.
-        public const int FlyoutRows = 5;
+        // The choice grows upwards from the heal button, the next column starts after four entries.
+        public const int FlyoutRows = 4;
         public const float EntryWidth = 144f, EntryHeight = 88f, EntryGap = 8f, FlyoutGap = 12f;
 
         // The grenade choice stands left of the grenade button, clear of its chip.

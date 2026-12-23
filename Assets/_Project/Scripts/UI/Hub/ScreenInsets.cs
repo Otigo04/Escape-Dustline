@@ -16,6 +16,13 @@ namespace Dustline.UI
 
         public static Rect SafeArea => TestArea ?? Screen.safeArea;
 
+        // Set in the editor to see a phone turned to one side; null: the real orientation.
+        public static ScreenOrientation? TestOrientation;
+
+        // Of this screen, in screen pixels.
+        public static ScreenInsets Current() =>
+            ForWindows(SafeArea, Screen.width, Screen.height, TestOrientation ?? Screen.orientation);
+
         // In screen pixels.
         public static ScreenInsets ForWindows(Rect safe, float width, float height, ScreenOrientation orientation)
         {

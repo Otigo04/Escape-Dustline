@@ -12,7 +12,9 @@ namespace Dustline.Tests
         static Vector2 Safe(float width, float height, float notch)
         {
             float scale = Mathf.Sqrt(width / 1660f * (height / 934f));
-            return new Vector2((width - notch) / scale - 72f, height / scale - 48f);
+            var room = new Vector2((width - notch) / scale - 72f, height / scale - 48f);
+            // the HUD is enlarged as a whole, so less of its own units fit
+            return room / HudFit.ScaleFor(room.x, room.y);
         }
 
         // y up from the bottom edge
@@ -40,13 +42,13 @@ namespace Dustline.Tests
 
         [Test]
         public void AmmoAndHealChoice_CoverNothing(
-            [Values(2400f, 2340f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
+            [Values(2400f, 2340f, 2346f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
         {
             Vector2 safe = Safe(width, 1080f, notch);
             Rect ammo = Right(safe, RaidHudLayout.AmmoRight, RaidHudLayout.AmmoBottom, RaidHudLayout.AmmoWidth, RaidHudLayout.AmmoHeight);
             var heal = new Rect(RaidHudLayout.HealLeft, RaidHudLayout.HealBottom - RaidHudLayout.ChipDown,
                 RaidHudLayout.HealSize + RaidHudLayout.ChipOut, RaidHudLayout.HealSize + RaidHudLayout.ChipDown);
-            // two columns, more kinds than the game has
+            // more kinds than the game has
             Vector2 size = RaidHudLayout.FlyoutSize(10);
             var flyout = new Rect(RaidHudLayout.HealLeft, RaidHudLayout.HealBottom + RaidHudLayout.HealSize + RaidHudLayout.FlyoutGap, size.x, size.y);
 
@@ -64,8 +66,27 @@ namespace Dustline.Tests
             Assert.Less(ammo.yMax, 190f);
         }
 
+        // the smallest room the HUD is laid out for: nothing fixed lies on anything else
         [Test]
-        public void Buffs_CoverNothing([Values(2400f, 2340f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
+        public void FixedParts_CoverEachOtherNowhere_OnTheSmallestRoom()
+        {
+            var parts = new List<KeyValuePair<string, Rect>>(Fixed(new Vector2(HudFit.MinWidth, HudFit.MinHeight)));
+            for (int i = 0; i < parts.Count; i++)
+                for (int j = 0; j < i; j++)
+                    Assert.IsFalse(parts[i].Value.Overlaps(parts[j].Value), parts[i].Key + " over " + parts[j].Key);
+        }
+
+        [Test]
+        public void Scale_GrowsWithTheRoom_WithinItsLimits()
+        {
+            Assert.AreEqual(1f, HudFit.ScaleFor(1200f, 800f));
+            Assert.AreEqual(HudFit.MaxScale, HudFit.ScaleFor(3000f, 2000f));
+            // iPhone 17 Pro Max in landscape
+            Assert.That(HudFit.ScaleFor(1584f, 776f), Is.InRange(1.1f, HudFit.MaxScale));
+        }
+
+        [Test]
+        public void Buffs_CoverNothing([Values(2400f, 2340f, 2346f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
         {
             Vector2 safe = Safe(width, 1080f, notch);
             var buffs = new Rect(RaidHudLayout.BuffLeft, safe.y - RaidHudLayout.BuffTop - RaidHudLayout.BuffHeight,
@@ -78,7 +99,7 @@ namespace Dustline.Tests
 
         [Test]
         public void GrenadeChoice_CoversNoOtherButton(
-            [Values(2400f, 2340f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
+            [Values(2400f, 2340f, 2346f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
         {
             Vector2 safe = Safe(width, 1080f, notch);
             Vector2 size = RaidHudLayout.FlyoutSize(5);

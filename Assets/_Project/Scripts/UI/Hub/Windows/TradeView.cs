@@ -19,9 +19,18 @@ namespace Dustline.UI
         ItemDefinition selectedSale;
         int quantity = 1;
 
+        public bool HasChoice => selectedOffer >= 0;
+
+        public void ClearChoice()
+        {
+            selectedOffer = -1;
+            quantity = 1;
+        }
+
         // ----- Buying -----
 
-        public void BuildBuy(VisualElement body, HubContext ctx, TraderStock stock, int level, VisualElement news = null)
+        // post: what the side panel shows while nothing is picked
+        public void BuildBuy(VisualElement body, HubContext ctx, TraderStock stock, int level, VisualElement post)
         {
             List<TradeOffer> offers = stock.Offers();
             offers.Sort((a, b) => a.RequiredLevel != b.RequiredLevel ? a.RequiredLevel.CompareTo(b.RequiredLevel) : a.Coins.CompareTo(b.Coins));
@@ -29,7 +38,7 @@ namespace Dustline.UI
                 selectedOffer = -1;
 
             var root = UiKit.Div("trade");
-            PageFit.Fill(body, root, 290f);
+            PageFit.Fill(body, root, 110f);
             var list = TileList("trade-buy-" + stock.Id, out VisualElement tiles);
             for (int i = 0; i < offers.Count; i++)
             {
@@ -53,16 +62,18 @@ namespace Dustline.UI
                     tile.Add(swap);
                 }
 
-                tile.Add(locked ? UiKit.Text("Level " + offer.RequiredLevel, "trade-lock") : CostLine(ctx, offer, 1));
+                VisualElement info = tile.Q(className: "trade-info");
+                info.Add(locked ? UiKit.Text("Level " + offer.RequiredLevel, "trade-lock") : CostLine(ctx, offer, 1));
                 if (!locked && offer.Limit > 0)
                 {
                     int left = TraderRestock.Left(ctx.State, offer, level);
                     tile.EnableInClassList("sold-out", left == 0);
-                    tile.Add(UiKit.Text(left == 0 ? "Sold out" : $"{left} left", "trade-stock"));
+                    tile.Q(className: "trade-look").Add(UiKit.Text(left == 0 ? "Sold out" : $"{left} left", "trade-stock"));
                 }
                 tile.RegisterCallback<ClickEvent>(e =>
                 {
-                    selectedOffer = index;
+                    // a second tap on the chosen one lets go of it
+                    selectedOffer = selectedOffer == index ? -1 : index;
                     quantity = 1;
                     ctx.Host.Rebuild();
                 });
@@ -77,9 +88,7 @@ namespace Dustline.UI
             var side = UiKit.Div("trade-side");
             if (selectedOffer < 0)
             {
-                if (news != null)
-                    side.Add(news);
-                side.Add(UiKit.Text("Pick something to buy. What you buy goes straight into your storage.", "gv-hint"));
+                side.Add(post);
             }
             else
             {
@@ -171,14 +180,14 @@ namespace Dustline.UI
                 selectedSale = null;
 
             var root = UiKit.Div("trade");
-            PageFit.Fill(body, root, 128f);
+            PageFit.Fill(body, root, 110f);
             var list = TileList("trade-sell-" + dealer.BuildingId, out VisualElement tiles);
             foreach (ItemDefinition item in order)
             {
                 ItemDefinition picked = item;
                 var tile = Tile(item, "x" + owned[item], selectedSale == item, false);
                 tile.name = "sale-" + item.Id;
-                tile.Add(WindowParts.Price(ctx.State.SalePrice(item, 1)));
+                tile.Q(className: "trade-info").Add(WindowParts.Price(ctx.State.SalePrice(item, 1)));
                 tile.RegisterCallback<ClickEvent>(e =>
                 {
                     selectedSale = picked;
@@ -279,22 +288,73 @@ namespace Dustline.UI
             // the wrapping rows need their own element: right in the scroll view they are squeezed into its height and cannot scroll
             tiles = UiKit.Div("trade-flow");
             list.Add(tiles);
+            VisualElement flow = tiles;
+            list.contentViewport.RegisterCallback<GeometryChangedEvent>(e => FitRows(flow, e.newRect.height));
+            ScrollBar(list);
             return list;
         }
 
-        // One item of the grid: its picture in the rarity frame, name and count.
+        const float TileGap = 10f, LowestTile = 180f;
+
+        // Tiles as high as it takes for whole rows to fill the list: none is cut off at the lower edge.
+        public static float TileHeight(float room)
+        {
+            int rows = Mathf.Max(1, Mathf.FloorToInt(room / (LowestTile + TileGap)));
+            return Mathf.Floor(room / rows) - TileGap;
+        }
+
+        static void FitRows(VisualElement flow, float room)
+        {
+            if (float.IsNaN(room) || room <= 0f)
+                return;
+            float height = TileHeight(room);
+            foreach (VisualElement tile in flow.Children())
+                if (tile.ClassListContains("trade-tile"))
+                    tile.style.height = height;
+        }
+
+        // A thin bar on the right shows that there is more below, since no half row gives it away. Not a touch target.
+        static void ScrollBar(ScrollView list)
+        {
+            var bar = UiKit.Div("trade-bar");
+            var thumb = UiKit.Div("trade-bar-thumb");
+            bar.pickingMode = PickingMode.Ignore;
+            thumb.pickingMode = PickingMode.Ignore;
+            bar.Add(thumb);
+            list.hierarchy.Add(bar);
+            void Show()
+            {
+                float room = list.contentViewport.layout.height, all = list.contentContainer.layout.height;
+                bool more = room > 0f && all > room + 2f;
+                bar.style.display = more ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!more)
+                    return;
+                thumb.style.height = Length.Percent(room / all * 100f);
+                thumb.style.top = Length.Percent(Mathf.Clamp(list.scrollOffset.y / all, 0f, 1f - room / all) * 100f);
+            }
+            list.verticalScroller.valueChanged += v => Show();
+            list.contentContainer.RegisterCallback<GeometryChangedEvent>(e => Show());
+            list.contentViewport.RegisterCallback<GeometryChangedEvent>(e => Show());
+        }
+
+        // One item of the grid in its rarity frame: name on top, picture and count on the left, price on the right.
         static VisualElement Tile(ItemDefinition item, string count, bool selected, bool locked)
         {
             var tile = UiKit.Div("trade-tile");
             UiKit.Frame(tile, item.Rarity);
             tile.EnableInClassList("selected", selected);
             tile.EnableInClassList("locked", locked);
-            tile.Add(UiKit.ItemIcon(item, "trade-icon"));
+            var look = UiKit.Div("trade-look");
+            var icon = UiKit.ItemIcon(item, "trade-icon");
+            look.Add(icon);
             if (count != null)
-                tile.Add(UiKit.Text(count, "trade-count"));
+                icon.Add(UiKit.Text(count, "trade-count"));
+            tile.Add(look);
+            var info = UiKit.Div("trade-info");
             var name = UiKit.Text(item.DisplayName, "trade-name");
             name.style.color = RarityColors.Get(item.Rarity);
-            tile.Add(name);
+            tile.Insert(0, name);
+            tile.Add(info);
             return tile;
         }
 

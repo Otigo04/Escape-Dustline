@@ -183,7 +183,7 @@ namespace Dustline.UI
                 return;
 
             float k = width / Screen.width;
-            ScreenInsets i = ScreenInsets.ForWindows(ScreenInsets.SafeArea, Screen.width, Screen.height, Screen.orientation);
+            ScreenInsets i = ScreenInsets.Current();
             layer.style.paddingLeft = Mathf.Max(EdgeX, i.Left * k);
             layer.style.paddingRight = Mathf.Max(EdgeX, i.Right * k);
             layer.style.paddingTop = Mathf.Max(EdgeY, i.Top * k);

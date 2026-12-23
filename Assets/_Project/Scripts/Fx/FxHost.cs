@@ -537,7 +537,7 @@ namespace Dustline.Fx
 
         // the kill streak line ("DOUBLE KILL"): size, place under the top edge (HUD units) and how long it stays
         const int StreakFontSize = 38;
-        const float StreakTop = 80f;
+        const float StreakTop = 92f;
         const float StreakSeconds = 1.1f;
 
         UnityEngine.UI.Image vignette;
