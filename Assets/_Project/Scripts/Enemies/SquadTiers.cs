@@ -31,6 +31,8 @@ namespace Dustline.Enemies
                 AssignForest(scene);
             if (scene.name == Core.SceneNames.RaidQuarry)
                 AssignQuarry(scene);
+            if (scene.name == OldTownPlan.SceneName)
+                AssignOldTown(scene);
             if (scene.name != SuburbsScene)
                 return;
 
@@ -109,6 +111,19 @@ namespace Dustline.Enemies
                 }
         }
 
+        // Old Tungelheim: by the zone of each squad (OldTownLayout).
+        static void AssignOldTown(Scene scene)
+        {
+            var random = new System.Random(System.Environment.TickCount);
+            foreach (GameObject root in scene.GetRootGameObjects())
+                foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
+                {
+                    OldTownLayout.Squad squad = OldTownLayout.FindSquad(brain.name);
+                    if (squad != null)
+                        AssignSquad(brain, OldTownLayout.Difficulty(squad.Zone), squad.Boss, random);
+                }
+        }
+
         // How hard a squad's spot is (0 to 1): by its zone on the raid maps, 0.3 anywhere else.
         public static float DifficultyOf(SquadBrain brain, out bool bossSquad)
         {
@@ -166,6 +181,15 @@ namespace Dustline.Enemies
                 {
                     bossSquad = squad.Boss;
                     return QuarryLayout.Difficulty(squad.Zone);
+                }
+            }
+            else if (scene == OldTownPlan.SceneName)
+            {
+                OldTownLayout.Squad squad = OldTownLayout.FindSquad(brain.name);
+                if (squad != null)
+                {
+                    bossSquad = squad.Boss;
+                    return OldTownLayout.Difficulty(squad.Zone);
                 }
             }
             else if (RaidMaps.ForScene(scene)?.Id == "valeria")

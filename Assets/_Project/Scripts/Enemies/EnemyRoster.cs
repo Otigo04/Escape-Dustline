@@ -42,6 +42,8 @@ namespace Dustline.Enemies
         public const string Poacher = "Enemy_Poacher";
         // Kestrel Quarry (Enemies/Quarry, built by Dustline > Build Quarry Enemies)
         public const string Powderman = "Enemy_Powderman";
+        // Old Tungelheim (Enemies/OldTown, built by Dustline > Build Old Town Enemies)
+        public const string Bullnuss = "Enemy_Bullnuss";
 
         // the map (RaidMaps id) that uses them
         public const string IndustrialMap = "industrial";

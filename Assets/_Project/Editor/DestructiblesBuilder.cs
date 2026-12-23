@@ -306,6 +306,16 @@ namespace Dustline.EditorTools
                 content.maps = maps.ToArray();
             }
 
+            // and Old Tungelheim: crates of the market and the smugglers, few barrels, all on level 0 (streets, shops, tunnel)
+            if (content.For(OldTownPlan.MapId) == null)
+            {
+                var maps = new List<DestructibleContent.MapScatter>(content.maps)
+                {
+                    Map(OldTownPlan.MapId, (Barrel, 9), (Canister, 6), (Crate, 14), (Fence, 0), (Sandbags, 5))
+                };
+                content.maps = maps.ToArray();
+            }
+
             EditorUtility.SetDirty(content);
         }
 
