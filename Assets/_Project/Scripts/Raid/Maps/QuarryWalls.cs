@@ -238,7 +238,8 @@ namespace Dustline.Raid
                 for (int i = 0; i < count; i++)
                 {
                     Vector2 at = Vector2.Lerp(from, to, (i + 0.5f) / count);
-                    Vector3 place = At(at - down * (HighDepth * 0.5f), y);
+                    // a little under the ground behind it, or its flat tops show through the grass
+                    Vector3 place = At(at - down * (HighDepth * 0.5f), y - 0.04f);
                     list.Add(new Placed(Hash(place) < 0.5f ? "Quarry_CliffHigh_A" : "Quarry_CliffHigh_B", place, YawOf(down), new Vector3(length / count / FaceWidth, 1f, 1f)));
                 }
             }
@@ -247,14 +248,17 @@ namespace Dustline.Raid
             QuarryLayout.Structure bunker = System.Array.Find(QuarryLayout.Structures, s => s.Id == "magazine");
             float left = bunker.Center.x - bunker.Size.x * 0.5f, right = bunker.Center.x + bunker.Size.x * 0.5f, rim = 2f * World.Storeys.Height;
             Row(V(-End, H), V(left, H), Vector2.down, rim);
-            Row(V(right, H), V(H, H), Vector2.down, rim);
-            Row(V(left, bunker.Center.z + bunker.Size.y * 0.5f), V(right, bunker.Center.z + bunker.Size.y * 0.5f), Vector2.down, rim);
-            Row(V(H, SE), V(H, H), Vector2.left, rim);
+            // The faces lean back, so two of them leave a hole where they meet: one always runs on behind the other.
+            Row(V(right, H), V(H + HighDepth, H), Vector2.down, rim);
+            float back = bunker.Center.z + bunker.Size.y * 0.5f;
+            Row(V(right, H), V(right, back + HighDepth), Vector2.left, rim);
+            Row(V(left - HighDepth, back), V(right + HighDepth, back), Vector2.down, rim);
+            Row(V(H, SE), V(H, H + HighDepth), Vector2.left, rim);
             Row(V(H, HighEnd), V(H, SE), Vector2.left, 0f);
             // the steps between the heights outside, all of them look to the camera
-            Row(V(H + HighDepth, HighEnd), V(End, HighEnd), Vector2.down, 0f);
-            Row(V(H + HighDepth, SE), V(End, SE), Vector2.down, rim);
-            Row(V(-End, TrailFrom), V(-H - FaceDepth, TrailFrom), Vector2.down, rim - HighHeight);
+            Row(V(H, HighEnd), V(End, HighEnd), Vector2.down, 0f);
+            Row(V(H, SE), V(End, SE), Vector2.down, rim);
+            Row(V(-End, TrailFrom), V(-H + FaceDepth, TrailFrom), Vector2.down, rim - HighHeight);
             return list;
         }
     }

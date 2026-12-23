@@ -159,7 +159,7 @@ namespace Dustline.UI
             if (level != stage)
             {
                 stage = level;
-                Sound(FxSynth.Sound.Reveal, 0.9f, 0.8f + 0.12f * level);
+                Audio.Sfx.PlayFlat("crate_reveal", 0.9f, 0.8f + 0.12f * level);
                 flash.style.backgroundColor = RarityColors.Get((Rarity)level);
                 flash.style.opacity = 0.35f;
                 UiKit.Bump(box);
@@ -287,7 +287,7 @@ namespace Dustline.UI
                 {
                     small.style.display = DisplayStyle.Flex;
                     UiKit.PopIn(small);
-                    Sound(FxSynth.Sound.Reveal);
+                    Audio.Sfx.PlayFlat("crate_reveal");
                 }).StartingIn(delay);
             }
 

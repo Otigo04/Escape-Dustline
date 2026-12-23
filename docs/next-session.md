@@ -15,7 +15,16 @@ Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich
 
 **Am PC beachten:** Blender läuft immer headless. Der Pfad zum Programm ist am PC ein anderer: in `kit2/TEMPLATE.md` steht der Mac-Pfad `/Applications/Blender.app/Contents/MacOS/Blender`, am PC die `blender.exe` aus der Installation nehmen. Die `make_*`-Skripte nur mit gesetztem `__file__` laufen lassen (siehe Abschnitt kit2-Export weiter unten), sonst fehlen Teile. Mehrere Agents dürfen parallel in Blender arbeiten. Unity dagegen immer nur ein Agent gleichzeitig.
 
-## 22.12. nachts, PC: Orhans Rückmeldung zu den drei neuen Karten (hier weitermachen)
+## 23.12., PC: Kestrel Quarry spielbar, echte Sounds im Spiel (hier weitermachen)
+
+**Stand:** Branch `quarry` (enthält `blackpine`), 1803 EditMode-Tests grün. Nicht nach `main` gemergt, keine APK gebaut (Orhan hat beides nicht freigegeben).
+
+**Kestrel Quarry** ist in Unity gebaut („everything reachable“), Bild `docs/devlog/quarry/map.jpg`, Spec `docs/superpowers/specs/2026-12-23-kestrel-quarry-design.md`. Im Play Mode geprüft: Seilbahn trägt den Spieler und setzt ihn ab, Hebel und Band des Brechers, Sprengung öffnet den Nordweg, alle fünf Events starten, The Powderman kämpft durch alle drei Phasen und springt; höchstens 111 Draw Calls, 60 fps am PC, keine Fehler. Reihenfolge beim Neubauen: Build Quest Items, Build Quarry Enemies, Build Quarry Content, Build Kestrel Quarry, Build Destructibles.
+**Offen:** Schwierigkeit des Bosses (Orhan), Messung am Handy, APK-Größe, Schüsse aus der Gondel, Laster auf den Rampen und Wiederfüllen des Sees noch nicht im Spiel angesehen. Schranken sind nur Kulisse.
+
+**Sounds:** `tools/audio/master.py` macht nach `tools/audio/recipes.py` aus freien Aufnahmen die Spieldateien, Quellen und Lizenzen in `Assets/_Project/Audio/QUELLEN.md`. Die Rohaufnahmen liegen nicht im Repo. Unity hob jeden Mono-Sound beim Import auf volle Lautstärke; `SoundLibraryBuilder` schaltet das jetzt ab, die Dateien tragen ihren Pegel selbst. Musik: `MusicPlayer.MusicLevel`. Orhan hat die Sounds angehört: gut, `loot_reveal` soll ganz kurz und unauffällig bleiben. Ohne Aufnahme: Wolfsjaulen, Falkenruf.
+
+## 22.12. nachts, PC: Orhans Rückmeldung zu den drei neuen Karten
 
 **Stand:** `blackpine` (mit Depot und Blackpine Forest) ist nach `layout-verdichten` gemergt, beide Branches stehen gleich, 1667 EditMode-Tests grün, alle drei Karten neu gebaut („everything reachable“).
 

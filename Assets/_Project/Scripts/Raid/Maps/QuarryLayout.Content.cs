@@ -355,7 +355,7 @@ namespace Dustline.Raid
         public static readonly ContainerSpot[] Containers =
         {
             // the weigh station: papers, lunch boxes, what the drivers left
-            C("MedicalBox", QuarryZone.WeighStation, -63.6f, -61.6f), C("Toolbox", QuarryZone.WeighStation, -65.9f, -61.6f), C("SupplyCrate", QuarryZone.WeighStation, -57.6f, -57.2f), C("DuffelBag", QuarryZone.WeighStation, -66.8f, -75.6f),
+            C("MedicalBox", QuarryZone.WeighStation, -63.6f, -61.6f), C("Toolbox", QuarryZone.WeighStation, -66f, -61.1f), C("SupplyCrate", QuarryZone.WeighStation, -57.6f, -57.2f), C("DuffelBag", QuarryZone.WeighStation, -66.8f, -75.6f),
             C("Footlocker", QuarryZone.WeighStation, -84.6f, -62f), C("Suitcase", QuarryZone.WeighStation, -42f, -81f), C("AmmoCan", QuarryZone.WeighStation, -68.6f, -56.6f), C("ScrapPile", QuarryZone.WeighStation, -84f, -47f),
 
             // the lake
@@ -368,7 +368,7 @@ namespace Dustline.Raid
             C("MedicalBox", QuarryZone.PitFloor, 17.4f, -37.6f), C("Suitcase", QuarryZone.PitFloor, -56f, 8f), C("WeaponCase", QuarryZone.PitFloor, 10f, -36.4f),
 
             // the garage
-            C("WeaponCase", QuarryZone.Garage, 2.4f, -61.5f, 180f), C("Toolbox", QuarryZone.Garage, -4.6f, -66.2f, 90f), C("Toolbox", QuarryZone.Garage, -4.4f, -62f), C("SupplyCrate", QuarryZone.Garage, 12.3f, -64.6f, 270f),
+            C("WeaponCase", QuarryZone.Garage, 2.4f, -61.5f, 180f), C("Toolbox", QuarryZone.Garage, -4.6f, -66.2f, 90f), C("Toolbox", QuarryZone.Garage, -4.4f, -62f), C("SupplyCrate", QuarryZone.Garage, 11.2f, -66.8f, 270f),
             C("ScrapPile", QuarryZone.Garage, -14f, -57.6f), C("DuffelBag", QuarryZone.Garage, 14f, -53.4f), C("AmmoCan", QuarryZone.Garage, 22.4f, -65.6f), C("Footlocker", QuarryZone.Garage, -22.6f, -52f), C("ScrapPile", QuarryZone.Garage, -20.4f, -80.6f),
 
             // the crusher

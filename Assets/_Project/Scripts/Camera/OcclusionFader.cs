@@ -208,6 +208,8 @@ namespace Dustline.CameraRig
             {
                 if (r.GetComponentInParent<Dustline.Characters.CharacterVisual>() != null)
                     continue;
+                if (r.GetComponentInParent<StaysSolid>() != null)
+                    continue;
                 if (r.GetComponentInParent<TextMesh>() != null || r.GetComponent<TextMesh>() != null)
                     continue;
 

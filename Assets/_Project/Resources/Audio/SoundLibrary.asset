@@ -106,6 +106,11 @@ MonoBehaviour:
     - {fileID: 8300000, guid: b7cffc45d22b0a64c81c764bc0298afb, type: 3}
     - {fileID: 8300000, guid: cecae9a799747e34195d5cdfab93000f, type: 3}
     - {fileID: 8300000, guid: 3cf5a8afae9d9aa4c998bd9f4158e6eb, type: 3}
+  - id: crate_reveal
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 10d0e548ffe123e4cba9cb515b047b80, type: 3}
+    - {fileID: 8300000, guid: 52ec067a746d9924cb2365534d88791b, type: 3}
   - id: crossing_bell
     category: 3
     clips:
@@ -321,6 +326,8 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: a22bf271c1b43db418d151f06c1dc402, type: 3}
     - {fileID: 8300000, guid: 1ca30141aacc034428be40e68a438400, type: 3}
+    - {fileID: 8300000, guid: ae21741a7f3f42f49aeaadf0009068b7, type: 3}
+    - {fileID: 8300000, guid: c932bf4b630fb5448b7b482da0467672, type: 3}
   - id: loot_rummage
     category: 3
     clips:

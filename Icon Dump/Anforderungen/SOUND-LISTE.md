@@ -102,7 +102,8 @@ Die alten, selbst erzeugten Sounds sind gelöscht. Das Spiel ist jetzt **stumm**
 | `heartbeat` | 1 | P2 | Ein Herzschlag bei wenig Leben |
 | `crate_open` | 3 | P1 | Kiste oder Schrank aufmachen |
 | `loot_rummage` | 4 | P1 | in einer Kiste wühlen |
-| `loot_reveal` | 2 | P1 | ein Gegenstand taucht auf, kleiner schöner Ton |
+| `loot_reveal` | 4 | P1 | ein Gegenstand taucht beim Durchsuchen auf: ganz kurzes, leises Kramen (0,2 s) |
+| `crate_reveal` | 2 | P2 | Enthüllung einer Kiste im Hub, kleiner schöner Klang |
 | `kill_streak` | 2 | P2 | mehrere Gegner hintereinander, kurzer Belohnungston |
 
 ## Bedienung (`Assets/_Project/Audio/Sfx/UI/`)

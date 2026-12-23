@@ -392,7 +392,8 @@ namespace Dustline.EditorTools
                 Transform holder = Group(root, p.Model);
                 GameObject piece = Place(p.Model, Vector3.zero, 0f, holder);
                 holder.localScale = p.Scale;
-                holder.SetPositionAndRotation(p.Position, Quaternion.Euler(0f, p.Yaw, 0f));
+                // the tops of the western face reach under the edge of the ground, a little lower or the two flicker
+                holder.SetPositionAndRotation(p.Position + (p.Position.x < -Layout.Half ? Vector3.down * 0.005f : Vector3.zero), Quaternion.Euler(0f, p.Yaw, 0f));
                 ClipScan.Note("wall", piece);
                 Fold(holder, chunks.At(p.Position, WallChunk, !p.Model.StartsWith("Quarry_Berm")));
                 Object.DestroyImmediate(holder.gameObject);

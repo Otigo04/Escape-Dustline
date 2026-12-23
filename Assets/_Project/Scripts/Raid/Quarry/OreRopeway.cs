@@ -48,6 +48,7 @@ namespace Dustline.Raid
                 buckets[i] = QuarryModels.Make(QuarryContent.OreBucket, transform, Vector3.zero, 0f);
                 if (buckets[i] == null)
                     buckets[i] = PlainBucket();
+                buckets[i].gameObject.AddComponent<CameraRig.StaysSolid>();
                 Lay(i);
             }
             rope = AbilityFx.Line("Rope", transform, HazardParts.Dark, 0.09f, RopePoints);

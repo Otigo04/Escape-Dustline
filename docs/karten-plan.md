@@ -10,7 +10,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 
 ## 2. Die Karten
 
-12 Karten, 6 spielbar, eine im Bau (Kestrel Quarry), 5 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
+12 Karten, 7 spielbar, 5 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
 
 | Nr. | ID | Name | Thema | Schwierigkeit | Level | Zusatz | Boss | Besonderheit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 | 3 | `fields` | Harvest Fields | Felder, Silos | mittel | 7 | – | The Reaper | hoher Weizen versteckt alle, Staubsturm, **spielbar** |
 | 4 | `industrial` | Tungelheim Industrial Zone | Fabriken | schwer | 10 | – | Foreman, Dynamo, Compactor | Stockwerke, Maschinen, **spielbar** |
 | 5 | `depot` | Tungelheim Depot | Güterbahnhof | mittel | 12 | – | The Switchman | Züge fahren nach Plan, Beute auf dem Zug, **spielbar** |
-| 6 | `quarry` | Kestrel Quarry | Steinbruch | mittel | 14 | – | The Powderman | drei Terrassen, Sprengungen öffnen Wege, Seilbahn, Brecher, lose Blöcke, Falken, **im Bau** |
+| 6 | `quarry` | Kestrel Quarry | Steinbruch | mittel | 14 | – | The Powderman | drei Terrassen, Sprengungen öffnen Wege, Seilbahn, Brecher, lose Blöcke, Falken |
 | 7 | `harbor` | Rust Harbor | Flusshafen | schwer | 15 | – | The Ferryman | Kräne versetzen Container |
 | 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Mayor | Häuserkampf, jede volle Stunde Verstärkung |
 | 9 | `forest` | Blackpine Forest | Winterwald auf der Hochebene | schwer | 18 | – | The Poacher | Schnee, Fußspuren, brechendes Eis, Schlitten, Wölfe, Fallen, **spielbar** |
@@ -91,7 +91,7 @@ Budget in MB im APK (geschätzt). Gebaut wird nicht streng nach Level, sondern s
 | --- | --- | --- | --- | --- |
 | 1 | Harvest Fields | 20 | Valeria-Kit komplett (Scheune, Silo, Windmühle, Heu, Zäune) | **fertig** (22.12.2026): Weizen, 5 Events, Erntefest, Kathedrale. APK-Größe noch nicht gemessen |
 | 2 | Tungelheim Depot | 25 | Industrial: Züge, Wagen, Gleise, Signale, Container, Hallen | **fertig** (22.12.2026): fahrende Züge, Drehscheibe, 5 Events, The Switchman. APK-Größe noch nicht gemessen |
-| 3 | Kestrel Quarry | 25 | Industrial: Stockwerke, Förderband, Laster, Halden | **im Bau** (seit 23.12.2026): Terrassen-Gelände, Schaufelradbagger, Sprengungen, Seilbahn, Brecher, Falkenstatue, 5 Events, The Powderman. APK-Größe noch nicht gemessen |
+| 3 | Kestrel Quarry | 25 | Industrial: Stockwerke, Förderband, Laster, Halden | **spielbar** (seit 23.12.2026): Terrassen-Gelände, Schaufelradbagger, Sprengungen, Seilbahn, Brecher, Falkenstatue, 5 Events, The Powderman. APK-Größe noch nicht gemessen |
 | 4 | Rust Harbor | 30 | Container, Kranteile, Hallen | Kai, Lastkähne, Portalkran, Wasser |
 | 5 | Old Tungelheim | 35 | Suburbs-Häuser (Townhouse, Terrace, Shop), Treppen und Stockwerke | Rathaus, Wohnblock, Straßenbahntunnel |
 | 6 | Blackpine Forest | 25 | Bäume, Büsche, Wachturm, Zelte | Jagdhütte, Nebel, Fußspuren, Fallen |

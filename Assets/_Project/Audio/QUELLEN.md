@@ -7,15 +7,15 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [2 Gun Reloads](https://opengameart.org/content/2-gun-reloads) | CC0 | `reload_bolt`, `reload_mag_in`, `reload_mag_out`, `reload_slide` |
 | [20 Rustles of dry leaves](https://opengameart.org/content/20-rustles-dry-leaves) | CC0 | `impact_grass`, `step_grass_run`, `step_grass_walk`, `trap_net` |
 | [31 pings and metal filing sounds](https://opengameart.org/content/31-pings-and-metal-filing-sounds) | CC0 | `casing_concrete` |
-| [4 Music Box Tracks](https://opengameart.org/content/4-music-box-tracks) | CC0 | `market_music` |
+| [4 Music Box Tracks](https://opengameart.org/content/4-music-box-tracks) | CC0 | `crate_reveal`, `market_music` |
 | [41 snow shoe steps](https://opengameart.org/content/41-snow-shoe-steps) | CC0 | `sled_hit`, `sled_ride`, `step_snow_run`, `step_snow_walk` |
 | [42 Snow and Gravel Footsteps](https://opengameart.org/content/42-snow-and-gravel-footsteps) | CC0 | `step_gravel_run`, `step_gravel_walk` |
-| [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | CC0 | `body_fall`, `crate_open`, `dodge_roll`, `dry_fire`, `flap_board`, `kestrel_rise`, `loot_reveal`, `loot_rummage`, `mail_drop`, `pivot_start`, `reload_cell_out`, `step_dirt_run`, `step_dirt_walk`, `trap_net`, `weapon_swap` |
+| [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | CC0 | `body_fall`, `crate_open`, `crate_reveal`, `dodge_roll`, `dry_fire`, `flap_board`, `kestrel_rise`, `loot_reveal`, `loot_rummage`, `mail_drop`, `pivot_start`, `reload_cell_out`, `step_dirt_run`, `step_dirt_walk`, `trap_net`, `weapon_swap` |
 | [51 UI sound effects (buttons, switches and clicks)](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks) | CC0 | `ui_tap` |
 | [68 Workshop Sounds](https://opengameart.org/content/68-workshop-sounds) | CC0 | `blast_plunger`, `casing_concrete`, `casing_dirt`, `casing_grass`, `combine_engine`, `crate_drop`, `crusher_run`, `derail_crash`, `grenade_pin`, `metal_drip`, `press_slam`, `train_brake`, `trap_log` |
 | [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | CC0 | `body_fall`, `crate_drop`, `crusher_bite`, `express_pass`, `ice_break`, `impact_concrete`, `impact_dirt`, `impact_glass`, `impact_metal`, `impact_wood`, `press_slam`, `quarry_blast`, `rock_crack`, `rubble_fall`, `sled_hit` |
 | [Battle at sea](https://opengameart.org/content/battle-at-sea) | CC0 | `derail_crash`, `explosion`, `quarry_blast`, `truck_crash` |
-| [Bell dings/chimes](https://opengameart.org/content/bell-dingschimes) | CC0 | `crossing_bell`, `gondola_bell`, `kill_streak`, `loot_reveal` |
+| [Bell dings/chimes](https://opengameart.org/content/bell-dingschimes) | CC0 | `crossing_bell`, `gondola_bell`, `kill_streak` |
 | [Bowling Ball Rolling](https://opengameart.org/content/bowling-ball-rolling) | CC0 | `gate_roll`, `rock_roll`, `ropeway_run`, `wagon_roll` |
 | [Cannon fire](https://opengameart.org/content/cannon-fire) | CC0 | `turret_shot` |
 | [Car Sound Effects Pack (Low Quality)](https://opengameart.org/content/car-sound-effects-pack-low-quality) | CC0 | `combine_start`, `combine_stop`, `crusher_start` |
@@ -56,7 +56,7 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [Shotgun Reload Sound effects](https://opengameart.org/content/shotgun-reload-sound-effects) | CC0 | `reload_shell` |
 | [Sirens and Alarm Noise](https://opengameart.org/content/sirens-and-alarm-noise) | CC0 | `quarry_siren`, `shift_siren`, `storm_siren` |
 | [Spaghetti Western](https://opengameart.org/content/spaghetti-western) | CC0 | `music_base` |
-| [Steam release sounds](https://opengameart.org/content/steam-release-sounds) | CC0 | `ghost_arrival`, `reload_cell_out`, `season_flare`, `sprinkler`, `steam_burst`, `steam_chuff`, `steam_hiss` |
+| [Steam release sounds](https://opengameart.org/content/steam-release-sounds) | CC0 | `bullet_whiz`, `ghost_arrival`, `reload_cell_out`, `season_flare`, `sprinkler`, `steam_burst`, `steam_chuff`, `steam_hiss` |
 | [Steam whistle](https://opengameart.org/content/steam-whistle) | CC0 | `ghost_arrival`, `shift_whistle`, `steam_whistle` |
 | [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) | CC0 | `bullet_whiz`, `grenade_throw`, `trap_log`, `trap_net` |
 | [Their Coming (generic horn sound)](https://opengameart.org/content/their-coming-generic-horn-sound) | CC0 | `blast_horn`, `press_horn`, `train_horn`, `truck_horn` |
@@ -64,10 +64,10 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [Western rock-metal song](https://opengameart.org/content/western-rock-metal-song) | CC0 | `music_boss` |
 | [wind1](https://opengameart.org/content/wind1) | CC0 | `express_pass`, `storm_gust` |
 | [windy ambient noise](https://opengameart.org/content/windy-ambient-noise) | CC0 | `amb_camp`, `amb_day`, `amb_night`, `whiteout_wind` |
-| [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | CC0 | `crusher_bite`, `ice_splash`, `loot_rummage`, `metal_drip`, `ropeway_dock`, `sled_ride`, `step_metal_run`, `step_metal_walk`, `storm_gust`, `wagon_roll` |
+| [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | CC0 | `crusher_bite`, `ice_splash`, `loot_reveal`, `loot_rummage`, `metal_drip`, `ropeway_dock`, `sled_ride`, `step_metal_run`, `step_metal_walk`, `storm_gust`, `wagon_roll` |
 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | CC0 | `body_fall`, `coupling_clank`, `crate_open`, `impact_flesh`, `impact_metal`, `impact_wood`, `rock_crack`, `sled_hit`, `step_wood_run`, `step_wood_walk`, `trap_log`, `trap_snap`, `wolf_bite` |
 | [25 CC0 bang / firework SFX](https://opengameart.org/content/25-cc0-bang-firework-sfx) | CC0 | `crate_drop`, `ice_break`, `press_slam`, `rock_roll`, `steam_burst`, `steam_chuff`, `trap_log`, `turret_shot` |
-| [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | CC0 | `derail_crash`, `dry_fire`, `impact_concrete`, `impact_dirt`, `loot_rummage`, `quarry_blast`, `rock_crack`, `rock_roll`, `rubble_fall`, `step_metal_run`, `step_metal_walk`, `trap_snap`, `truck_crash` |
+| [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | CC0 | `derail_crash`, `dry_fire`, `impact_concrete`, `impact_dirt`, `loot_reveal`, `loot_rummage`, `quarry_blast`, `rock_crack`, `rock_roll`, `rubble_fall`, `step_metal_run`, `step_metal_walk`, `trap_snap`, `truck_crash` |
 | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | CC0 | `player_hurt` |
 | [Fantozzi's Footsteps (Grass/Sand & Stone)](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) | CC0 | `step_concrete_run`, `step_concrete_walk`, `step_sand_run`, `step_sand_walk` |
 | [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | CC0 | `step_grass_run`, `step_grass_walk` |
