@@ -156,6 +156,12 @@ namespace Dustline.Quests
 
         public bool ItemExists(string itemId) => Item(itemId) != null;
 
+        public bool IsQuestItem(string itemId)
+        {
+            ItemDefinition item = Item(itemId);
+            return item != null && item.Category == ItemCategory.Quest;
+        }
+
         public string ItemName(string itemId)
         {
             ItemDefinition item = Item(itemId);

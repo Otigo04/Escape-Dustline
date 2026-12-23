@@ -50,6 +50,8 @@ namespace Dustline.Quests
         public List<SavedOwed> owed = new List<SavedOwed>();
         // new quests the player has looked at in the journal or at the trader (they stop counting as new)
         public List<string> seen = new List<string>();
+        // the app was closed in the middle of a raid: the next QuestBook.Refresh breaks the running series (STREAK)
+        public bool raidLost;
 
         public SavedQuest Find(string questId)
         {

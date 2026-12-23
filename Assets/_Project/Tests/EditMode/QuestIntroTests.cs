@@ -20,6 +20,7 @@ namespace Dustline.Tests
             public bool Take(string id, int count) => count <= 0;
             public int Give(string id, int count) => 0;
             public bool ItemExists(string id) => true;
+            public bool IsQuestItem(string id) => false;
             public string ItemName(string id) => id;
             public int TraderRank(string id) => 1;
             public bool TraderBuilt(string id) => true;
