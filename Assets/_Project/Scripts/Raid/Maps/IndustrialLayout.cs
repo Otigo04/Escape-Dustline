@@ -494,7 +494,7 @@ namespace Dustline.Raid
                 },
                 Stairs = new[]
                 {
-                    new Stair(0, Area(-44f, -37f, -15f, -12.6f), DoorSide.West),
+                    new Stair(0, Area(-44f, -37f, -14.6f, -12.2f), DoorSide.West),
                     new Stair(0, Area(-4.4f, -2f, -40f, -33f), DoorSide.North),
                     new Stair(0, Area(-54.4f, -52f, -43f, -36f), DoorSide.North),
                 },
@@ -680,7 +680,7 @@ namespace Dustline.Raid
                 },
                 Stairs = new[]
                 {
-                    new Stair(0, Area(38f, 45f, 37f, 39.4f), DoorSide.West),
+                    new Stair(0, Area(38f, 45f, 37.4f, 39.8f), DoorSide.West),
                     new Stair(0, Area(59.6f, 62f, 12f, 19f), DoorSide.North),
                 },
                 Fixtures = new[]
@@ -753,7 +753,7 @@ namespace Dustline.Raid
                     new Fixture("Rail_Buffer", Area(96.8f, 99.2f, 54f, 55f), 0),
                     new Fixture("Ore_Hopper", Area(101.5f, 106f, 33f, 39f), 0),
                     new Fixture("Ore_Hopper", Area(101.5f, 106f, 45f, 51f), 0),
-                    new Fixture("Ore_Pile_S", Area(90.2f, 93.5f, 42f, 46f), 0),
+                    new Fixture("Ore_Pile_S", Area(90.8f, 94.1f, 42f, 46f), 0),
                 },
             },
             new Building
@@ -1222,7 +1222,7 @@ namespace Dustline.Raid
             new Story { Id = "time_clock", At = new Vector2(-77.75f, -95.25f), Floor = 0, Radius = 1.2f },
             new Story { Id = "picket_line", At = new Vector2(-55.25f, -53f), Floor = 0, Radius = 1f },
             new Story { Id = "driverless_truck", At = new Vector2(-33.25f, -69f), Floor = 0, Radius = 1.2f },
-            new Story { Id = "rack_barricade", At = new Vector2(-50.25f, -80.25f), Floor = 0, Radius = 1.6f },
+            new Story { Id = "rack_barricade", At = new Vector2(-50.25f, -79.85f), Floor = 0, Radius = 1.6f },
             new Story { Id = "driver_camp", At = new Vector2(39.75f, -78.75f), Floor = 0, Radius = 1.5f },
             new Story { Id = "half_container", At = new Vector2(73.75f, -90.25f), Floor = 0, Radius = 1.6f },
             new Story { Id = "switchman", At = new Vector2(104.75f, -69f), Floor = 1, Radius = 1f },

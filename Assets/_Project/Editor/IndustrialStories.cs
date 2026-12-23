@@ -51,7 +51,7 @@ namespace Dustline.EditorTools
                     return true;
                 case "picket_line":
                     Model("St_StrikeSigns", 0.1f, 0.2f, 215f, 0.7f);
-                    Model("FireBarrel", -0.5f, -0.4f, 0f);
+                    Model("FireBarrel", -0.72f, -0.62f, 0f);
                     Box(0.45f, -0.5f, 0f, 0.12f, 0.32f, 0.12f, Steel);
                     Box(0.65f, -0.35f, 0f, 0.12f, 0.3f, 0.12f, Red);
                     return true;

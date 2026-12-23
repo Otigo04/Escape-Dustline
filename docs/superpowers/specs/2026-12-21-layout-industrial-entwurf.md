@@ -96,10 +96,10 @@ Treppen sind Rampen mit aufgesetzten Stufen: Lauf 7 m, Höhe 4 m (29,7°). Über
 | wh_a | E1: −54..−4 × −78..−70 und −12..−4 × −102..−78 | E0→1: −51,8..−44,8 × −76..−73,6, O; E0→1: −11,4..−9 × −88..−81, N |
 | signal_box | E1: 101..108 × −80..−64 | E0→1: 105..107,4 × −77..−70, N |
 | admin | E1: −104..−72 × −50..−34; E2: −104..−72 × −50..−34 | E0→1: −85..−78 × −37..−34,6, O; E1→2: −95..−88 × −37..−34,6, W |
-| assembly | E1: −55..3 × −16..−8 und −5..3 × −50..−16 und −55..−47 × −50..−16 | E0→1: −44..−37 × −15..−12,6, W; E0→1: −4,4..−2 × −40..−33, N; E0→1: −54,4..−52 × −43..−36, N |
+| assembly | E1: −55..3 × −16..−8 und −5..3 × −50..−16 und −55..−47 × −50..−16 | E0→1: −44..−37 × −14,6..−12,2, W; E0→1: −4,4..−2 × −40..−33, N; E0→1: −54,4..−52 × −43..−36, N |
 | social_block | E1: 18..42 × −22..−8 | E0→1: 20..27 × −10,8..−8,4, W |
 | turbine_hall | E1: −104..−68 × 30..38 und −76..−68 × 12..30; E2: −104..−68 × 30..38 | E0→1: −101,6..−94,6 × 30,6..33, O; E0→1: −75,4..−73 × 14..21, N; E1→2: −88..−81 × 35..37,4, W |
-| rolling_mill | E1: 17..67 × 36..44 und 59..67 × 8..36 | E0→1: 38..45 × 37..39,4, W; E0→1: 59,6..62 × 12..19, N |
+| rolling_mill | E1: 17..67 × 36..44 und 59..67 × 8..36 | E0→1: 38..45 × 37,4..39,8, W; E0→1: 59,6..62 × 12..19, N |
 | foundry_hall | E1: 22..82 × 96..104 und 74..82 × 70..96 | E0→1: 34..41 × 96,6..99, O; E0→1: 74,6..77 × 84..91, N |
 | foreman_tower | E1: 86..106 × 84..104; E2: 86..106 × 84..104 | E0→1: 103..105,4 × 87..94, N; E1→2: 88..95 × 101..103,4, O |
 | catwalk (Rohrbrücke, im Freien) | E1: −40,6..−37,4 × 12..56 und −37,4..−8 × 38..41 | E0→1: −40,2..−37,8 × 5..12, N; E0→1: −8..−1 × 38,3..40,7, W |
@@ -129,7 +129,7 @@ Rechtecke sind Kollisionsflächen. Alles hier ist Deckung (ab 1,1 m hoch), Bänk
 - **rolling_mill** E0: `Roller_Line` 24..54 × 24..27; `Roll_Stand` 29..33 × 21,5..23,8, 29..33 × 27,2..29,5, 41..45 × 21,5..23,8, 41..45 × 27,2..29,5; `Reheat_Furnace` 24..34 × 31..35,5; `Coil_Row` 45..54,5 × 33..35,5, 24..34 × 14..16,4; `Slab_Stack` 48..54 × 13..16 — E1: `Office_Box` 20..27 × 38..43,4; `Crane_Cab` 63..66 × 24..27; `Parts_Shelf` 49..57 × 42,2..43,4
 - **engine_shed** E0: `Locomotive` 84,4..87,6 × −24..−13; `Rail_Buffer` 90,8..93,2 × −13..−12; `Workbench_Long` 94..95,4 × −30..−25
 - **sand_house** E0: `Sand_Bin` 81..86 × 18..21,4; `Parts_Shelf` 90,4..91,6 × 11..17
-- **ore_bunker** E0: `Rail_Buffer` 96,8..99,2 × 54..55; `Ore_Hopper` 101,5..106 × 33..39, 101,5..106 × 45..51; `Ore_Pile_S` 90,2..93,5 × 42..46
+- **ore_bunker** E0: `Rail_Buffer` 96,8..99,2 × 54..55; `Ore_Hopper` 101,5..106 × 33..39, 101,5..106 × 45..51; `Ore_Pile_S` 90,8..94,1 × 42..46
 - **press_shed** E0: `Car_Press` −97..−90 × 94,5..100; `Tool_Rack` −103,4..−102,4 × 90..96
 - **scrap_office** E0: `Desk_Office` −27..−24,6 × 101..102,2
 - **foundry_hall** E0: `Blast_Furnace` 48..57 × 87..95,5; `Ladle_Big` 40..44 × 84..88, 62..66 × 84..88; `Casting_Line` 28..44 × 76..78,4, 52..68 × 76..78,4; `Mold_Stack` 24..28 × 89..93; `Slag_Channel` 50,5..52,5 × 81..87; `Pillar_Big` 33..34,4 × 86..87,4, 70..71,4 × 86..87,4 — E1: `Office_Box` 24..31 × 98..103,4; `Switch_Panel_Row` 58..68 × 102,4..103,2; `Crate_Stack` 79..81 × 72..75
@@ -452,7 +452,7 @@ Lichtquellen des Stromausfalls: alle `Light_*`-Teile. Beim Magnetkran fällt die
 | 2 | Stempeluhr 06:12 | −77,75 | −95,25 | 0 | 1,2 | Alle Karten enden an derselben Minute; Uhr steht |
 | 3 | Streikposten | −55,25 | −53 | 0 | 1 | Umgekippte Schilder, Feuertonne, Thermoskannen |
 | 4 | Der Lkw ohne Fahrer | −33,25 | −69 | 0 | 1,2 | Tür offen, Frachtbrief für Valeria, Blutspur zur Halle |
-| 5 | Barrikade im Regal | −50,25 | −80,25 | 0 | 1,6 | Paletten im Halbkreis, Hülsen, Schlafsack: hier hielt jemand zwei Nächte aus |
+| 5 | Barrikade im Regal | −50,25 | −79,85 | 0 | 1,6 | Paletten im Halbkreis, Hülsen, Schlafsack: hier hielt jemand zwei Nächte aus |
 | 6 | Fahrerlager | 39,75 | −78,75 | 0 | 1,5 | Zelt zwischen Containern, Gaskocher, Karte mit eingezeichnetem Gleistunnel |
 | 7 | Der halbe Container | 73,75 | −90,25 | 0 | 1,6 | Aufgeschnittener Container, Babybett und Lichterkette |
 | 8 | Weichensteller | 104,75 | −69 | 1 | 1 | Teekanne, Fahrplan, letzte Zugnummer rot umkreist |

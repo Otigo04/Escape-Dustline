@@ -103,6 +103,7 @@ namespace Dustline.EditorTools
         {
             random = new System.Random(4711);
             Reserve();
+            Look();
             int rows = 0, inside = 0, yard = 0;
             foreach (Layout.Building b in Layout.Buildings)
             {
@@ -290,9 +291,66 @@ namespace Dustline.EditorTools
             var spot = new Vector3(at.x, floor * Layout.StoreyHeight, at.y);
             if (!IndustrialSpace.Fits(IndustrialSpace.Of(piece, fit, spot, yaw, false)))
                 return false;
+            IndustrialSpace.Shape body = IndustrialSpace.Box(piece, Matrix4x4.TRS(spot + Vector3.up * size.y * 0.5f, Quaternion.Euler(0f, yaw, 0f), size));
+            if (Pinches(body))
+                return false;
             IndustrialDresser.Place(piece, fit, spot, yaw, false, floor, null, true);
-            IndustrialBuildingAssembler.Solid(piece, spot + Vector3.up * size.y * 0.5f, size).transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            IndustrialDresser.SolidLoose(piece, spot, yaw, size);
+            solids.Add(body);
             return true;
+        }
+
+        // ----- gaps -----
+
+        // The player is 0.76 m wide. Narrower than Shut looks shut, wider than Open he walks through with ease; what lies
+        // between looks open and stops him, so nothing is put down that leaves such a gap.
+        const float Shut = 0.3f, Open = 1f, Touch = 0.05f;
+        static readonly List<IndustrialSpace.Shape> solids = new List<IndustrialSpace.Shape>();
+
+        // everything solid that stands before the clutter
+        static void Look()
+        {
+            solids.Clear();
+            Physics.SyncTransforms();
+            foreach (BoxCollider box in IndustrialBuildingAssembler.Solids.GetComponentsInChildren<BoxCollider>())
+                solids.Add(IndustrialSpace.Box(box.name, box.transform.localToWorldMatrix * Matrix4x4.TRS(box.center, Quaternion.identity, box.size)));
+            // the ramps belong to the floors
+            foreach (Layout.Building b in Layout.Buildings.Append(Layout.Catwalk))
+                foreach (Layout.Stair s in b.Stairs)
+                    solids.Add(IndustrialSpace.Of("stair " + b.Id, s.Area, s.From * Layout.StoreyHeight, (s.From + 1) * Layout.StoreyHeight));
+        }
+
+        // Too close to something solid to walk between them and too far to look shut, or its collision stands in it.
+        static bool Pinches(IndustrialSpace.Shape body)
+        {
+            foreach (IndustrialSpace.Shape other in solids)
+            {
+                // over the step he takes and below his head
+                if (other.High < body.Low + 0.4f || other.Low > body.Low + 2f || other.Box.xMin - body.Box.xMax > Open || body.Box.xMin - other.Box.xMax > Open ||
+                    other.Box.yMin - body.Box.yMax > Open || body.Box.yMin - other.Box.yMax > Open)
+                    continue;
+                float depth = IndustrialSpace.Depth(body.Hull, other.Hull);
+                if (depth > Touch)
+                    return true;
+                float gap = depth > 0f ? 0f : Mathf.Min(Between(body.Hull, other.Hull), Between(other.Hull, body.Hull));
+                if (gap > Shut && gap < Open)
+                    return true;
+            }
+            return false;
+        }
+
+        // from the corners of one outline to the sides of another
+        static float Between(Vector2[] corners, Vector2[] sides)
+        {
+            float least = float.MaxValue;
+            foreach (Vector2 p in corners)
+                for (int i = 0; i < sides.Length; i++)
+                {
+                    Vector2 a = sides[i], way = sides[(i + 1) % sides.Length] - a;
+                    float along = Mathf.Clamp01(Vector2.Dot(p - a, way) / Mathf.Max(1e-6f, way.sqrMagnitude));
+                    least = Mathf.Min(least, Vector2.Distance(p, a + way * along));
+                }
+            return least;
         }
 
         // Backs to the wall, with gaps, never in front of a door. Only where the area ends at an outer wall.
