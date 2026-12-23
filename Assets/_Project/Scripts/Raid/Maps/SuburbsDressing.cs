@@ -825,7 +825,7 @@ namespace Dustline.Raid
                     continue;
                 Vector3 local = Quaternion.Euler(0f, -s.Yaw, 0f) * (p - s.Position), size = SuburbsKit.Props[s.Piece].Size;
                 float x = Mathf.Max(0f, Mathf.Abs(local.x) - size.x * 0.5f), z = Mathf.Max(0f, Mathf.Abs(local.z) - size.z * 0.5f);
-                if (x * x + z * z < (body + 0.8f) * (body + 0.8f))
+                if (x * x + z * z < (body + WalkWidth) * (body + WalkWidth))
                     return false;
             }
             return true;

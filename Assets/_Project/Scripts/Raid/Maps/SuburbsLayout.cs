@@ -565,7 +565,7 @@ namespace Dustline.Raid
             new Plot("h09", Allee, HouseType.Double, 0, 26f, -25.25f, DoorSide.North, Lot(18.5f, 34.5f, -35f, -18.75f)),
             new Plot("h27", Allee, HouseType.Single, 3, 40f, -25.25f, DoorSide.North, Lot(34.5f, 47.5f, -35f, -18.75f)),
             new Plot("h10", Allee, HouseType.BungalowGarage, 1, 56f, -24.75f, DoorSide.North, Lot(47.5f, 64.5f, -35f, -18.75f)),
-            new Plot("h11", Allee, HouseType.Single, 2, 70f, -25.25f, DoorSide.North, Lot(64.5f, 77.5f, -35f, -18.75f)),
+            new Plot("h11", Allee, HouseType.Single, 2, 70.25f, -25.25f, DoorSide.North, Lot(64.5f, 77.5f, -35f, -18.75f)),
             // landstrasse
             new Plot("h05", Allee, HouseType.Terrace, 1, 20f, -44.75f, DoorSide.South, Lot(10f, 30f, -51.25f, -35f)),
             new Plot("h06", Allee, HouseType.Single, 0, 35.5f, -44.75f, DoorSide.South, Lot(30f, 43f, -51.25f, -35f)),
@@ -759,7 +759,7 @@ namespace Dustline.Raid
             new Prop("Roadblock", -56f, -54.5f, 90f, "block_main"), new Prop("Sandbags", -53f, -51.9f, 90f, "block_main"), new Prop("Cones", -60f, -57.5f, 0f, "block_main"),
             new Prop("Roadblock", 64f, -12.5f, 90f, "block_allee"), new Prop("Wreck_Burned", 70f, -15.5f, 10f, "block_allee"),
             new Prop("Wreck_Van", 51.5f, -2f, 5f, "convoy"), new Prop("Wreck_Pickup", 48.5f, 6f, 185f, "convoy"), new Prop("JerryCans", 46f, 0f, 0f, "convoy"),
-            new Prop("Crates_Stack", -78f, 8f, 0f, "stash_pond"), new Prop("Mattress", -77.5f, 4.5f, 10f, "stash_pond"),
+            new Prop("Crates_Stack", -77.1f, 8.2f, 0f, "stash_pond"), new Prop("Mattress", -77.5f, 4.5f, 10f, "stash_pond"),
             new Prop("Tarp_Shelter", -73f, 42f, 0f, "stash_tower"),
             new Prop("Crates_Stack", 78.6f, -32f, 90f, "stash_school"), new Prop("JerryCans", 78.6f, -39.5f, 0f, "stash_school"),
         };

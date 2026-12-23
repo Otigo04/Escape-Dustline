@@ -165,7 +165,8 @@ namespace Dustline.EditorTools
         // Where people fight, arrive, leave or get hurt stays open.
         static void Reserve()
         {
-            IndustrialDresser.Occupy(new Vector2(Layout.PlayerStart.x, Layout.PlayerStart.z), 5f, 0);
+            foreach (Vector2 start in Layout.PlayerStarts)
+                IndustrialDresser.Occupy(start, 5f, 0);
             foreach (Layout.Exit e in Layout.Exits)
                 IndustrialDresser.Occupy(e.At, 4.5f, 0);
             foreach (Vector2 spot in Layout.ReinforcementSpots)

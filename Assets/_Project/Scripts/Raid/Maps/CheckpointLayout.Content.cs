@@ -126,7 +126,7 @@ namespace Dustline.Raid
             W("gatehouse", "SupplyCrate", 5.88f, 10.6f, 0, 270f), W("gatehouse", "AmmoCan", -5.6f, -11.25f), W("gatehouse", "ControlCabinet", 5.4f, 10.8f, 1, 180f), W("gatehouse", "Suitcase", -5.2f, -10.8f, 1),
             W("scanner", "Suitcase", 5.4f, 10.4f, 0, 200f), W("scanner", "Suitcase", -5.2f, -10.4f, 0, 20f), W("scanner", "WeaponCase", 6f, -10.6f, 1, 270f), W("scanner", "MedicalBox", -5.4f, -11.1f, 1),
             W("cells", "WeaponCase", -5.2f, -10.9f), W("cells", "ArmoredCrate", -5.88f, 10.4f, 0, 90f), W("cells", "Footlocker", -6.03f, 3f, 0, 90f), W("cells", "WeaponCase", -6f, 10.4f, 1, 90f), W("cells", "DuffelBag", -5.4f, 2.6f, 1, 120f),
-            W("signals", "ControlCabinet", 6.03f, -3.2f, 0, 270f), W("signals", "Toolbox", -5.6f, 8.6f, 0, 180f), W("signals", "ArmoredCrate", 5.2f, 8.6f, 1, 180f), W("signals", "AmmoCan", 6.18f, -6.6f, 1, 270f),
+            W("signals", "ControlCabinet", 6.03f, -3.2f, 0, 270f), W("signals", "Toolbox", -5.6f, 8.6f, 0, 180f), W("signals", "ArmoredCrate", 5.2f, 8.6f, 1, 180f), W("signals", "AmmoCan", 6.18f, -6.4f, 1, 270f),
             // on it
             W("barracks", "AmmoCan", -6.18f, 5f, 2, 90f), W("armoury", "WeaponCase", -6f, 6f, 2, 90f), W("scanner", "AmmoCan", -6.18f, 6f, 2, 90f), W("signals", "SupplyCrate", -5.88f, -6f, 2, 90f),
 
