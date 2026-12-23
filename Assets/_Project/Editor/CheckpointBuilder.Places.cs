@@ -29,6 +29,7 @@ namespace Dustline.EditorTools
             foreach (Layout.Landmark m in Layout.Landmarks)
                 if (m.Id != "eye")
                     Step("place " + m.Id, () => PlaceLandmark(root, m));
+            root.gameObject.AddComponent<PlaceMovers>();
         }
 
         static void PlaceLandmark(Transform root, Layout.Landmark m)
@@ -64,8 +65,11 @@ namespace Dustline.EditorTools
                 foreach (string side in new[] { "Wall_N", "Wall_E", "Wall_S", "Wall_W", "Inner" })
                     if (DepotFold.Under(t, placed.transform, side))
                         return side;
-                // the arch of the bridge stands behind the road and fades by itself
-                return DepotFold.Under(t, placed.transform, "Arch") ? "Arch" : body;
+                // the arch of the bridge stands behind the road and fades by itself, so does the crown over whoever is below the tree
+                foreach (string alone in new[] { "Arch", "Crown" })
+                    if (DepotFold.Under(t, placed.transform, alone))
+                        return alone;
+                return body;
             }, StorePiece, true);
 
             Renderer Part(string name)
@@ -75,7 +79,7 @@ namespace Dustline.EditorTools
                         return r;
                 return null;
             }
-            foreach (string name in new[] { DepotFold.Roof, "Wall_N", "Wall_E", "Wall_S", "Wall_W", "Inner", "Arch", body })
+            foreach (string name in new[] { DepotFold.Roof, "Wall_N", "Wall_E", "Wall_S", "Wall_W", "Inner", "Arch", "Crown", body })
             {
                 Renderer r = Part(name);
                 if (r != null && !(hollow && name == body))
