@@ -499,11 +499,11 @@ GAP = 1.3                       # half width of a rail piece at the middle of a 
 # plaster: the one colour M1 may swap. rails: side -> pieces that can be left out {name: (from, to)} along the side, from its middle
 TYPES = {
     "A": dict(W=14, plaster="mustard", upper="cream", base="stone_d", shut="green", trim="white", timber=True, stair="NE", pave=("salmon_d", "rust", "salmon"),
-              rail="iron", floor=("cream_d", "salmon_d"), paper=("sage", "timber_l"), flower="red_l", part=1.2, flat=1.3, lit=(1, 6, 9)),
+              rail="iron", floor=("cream_d", "salmon_d"), paper=("sage", "timber_l"), flower="red_l", part=1.2, flat=0.9, lit=(1, 6, 9)),
     "B": dict(W=14, plaster="dove", upper=None, base="stone_d", shut=None, trim="white", timber=False, stair="NE", pave=("cobble_l", "stone_d", "cobble"),
               rail="stone", floor=("stone_l", "steel_d"), paper=("mustard_d", "timber"), flower="cream", part=1.2, flat=-1.3, lit=(0, 5, 8)),
     "C": dict(W=14, plaster="salmon", upper=None, base="tile_d", shut="dove", trim="cream", timber=False, stair="NE", pave=("wood", "wood_l", "wood", "bleach"),
-              rail="wood", floor=("stone_d", "stone"), paper=("dove", "timber_l"), flower="leaf_l", part=-.6, flat=1.3, lit=(2, 4, 10)),
+              rail="wood", floor=("stone_d", "stone"), paper=("dove", "timber_l"), flower="leaf_l", part=-.6, flat=0.9, lit=(2, 4, 10)),
     "D": dict(W=12, plaster="sage", upper=None, base="stone_d", shut="red", trim="cream", timber=True, stair="NW", pave=("stone", "cream_d", "salmon_d"),
               rail="iron", floor=("cream", "tile_d"), paper=("cream_d", "timber"), flower="red_l", part=1.2, flat=1.2, lit=(1, 4, 7),
               rails=dict(E={"Rail_E_S": (-5.1, -1.9), "Rail_E_N": (.9, 3.1)})),
