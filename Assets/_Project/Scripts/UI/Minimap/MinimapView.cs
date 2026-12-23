@@ -142,7 +142,7 @@ namespace Dustline.UI
             small.Add(floorBadge);
             parent.Add(small);
             if (town)
-                parent.Add(townClock = new TownClockBadge(150f, SmallSize + 6f, SmallSize));
+                parent.Add(townClock = new TownClockBadge(RaidClockView.Right, RaidClockView.LineTop, 140f));
 
             // big: the whole map in the middle, the game goes on underneath
             big = Panel(BigSize);

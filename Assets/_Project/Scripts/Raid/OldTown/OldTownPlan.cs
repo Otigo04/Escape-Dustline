@@ -97,7 +97,7 @@ namespace Dustline.Raid
             new Link("cooper", LinkKind.Bridge, new Vector3(63f, R, -7.2f), new Vector3(63f, R, 5.2f)),
             // over the heads of the whole market
             new Link("market_zip", LinkKind.Zipline, new Vector3(-23.2f, R, 13f), new Vector3(23.2f, R, -9f)),
-            new Link("tower_zip", LinkKind.Zipline, new Vector3(-23.2f, R, 31f), new Vector3(-10f, 0f, -8f)),
+            new Link("tower_zip", LinkKind.Zipline, new Vector3(-23.2f, R, 29.3f), new Vector3(-10f, 0f, -8f)),
             // down into the market, soft
             new Link("awning_w", LinkKind.Awning, new Vector3(-23.2f, R, 8f), new Vector3(-17.5f, 0f, 8f)),
             new Link("awning_e", LinkKind.Awning, new Vector3(23.2f, R, 8f), new Vector3(17.5f, 0f, 8f)),

@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The small town clock under the minimap: a dial that fills up to the next stroke, and the time until then. While it
+    // The small town clock under the raid clock: a dial that fills up to the next stroke, and the time until then. While it
     // rings it is golden and says for how long nobody hears a shot. Owned by MinimapView, only in Old Tungelheim.
     public sealed class TownClockBadge : VisualElement
     {

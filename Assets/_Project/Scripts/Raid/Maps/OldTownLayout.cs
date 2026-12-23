@@ -194,8 +194,8 @@ namespace Dustline.Raid
             new Exit(GateExit, "City Gate", -76f, -74f, ExitRule.Always, 0f, 0f, 90f),
             // in the tunnel, a tram comes for you, and everybody down there hears it
             new Exit(TramExit, "Last Line", 58f, -140f, ExitRule.CallIn, 0f, 0f, 120f),
-            // on the roof of nw3, open after the second stroke of the clock
-            new Exit(RopeExit, "Tower Rope", -23f, 31f, ExitRule.TwoBells, 0f, 0f, 120f),
+            // on the roof of nw3, clear of the start of the zip line tower_zip, open after the second stroke of the clock
+            new Exit(RopeExit, "Tower Rope", -23.4f, 37f, ExitRule.TwoBells, 0f, 0f, 120f),
         };
         // Exit has no storey of its own
         public static int ExitLevel(Exit exit) => exit.Id == RopeExit ? 2 : 0;
@@ -208,7 +208,7 @@ namespace Dustline.Raid
             new QuestSpot("t_tram", -8f, -30f, 0, 5f), new QuestSpot("t_stage", 56f, -59f, 0, 6f), new QuestSpot("t_platform", -20f, -132f, 0, 6f), new QuestSpot("t_hall", 0f, 60f, 0, 10f),
             // whole quarters, the exits and the hour doors
             new QuestSpot("t_linden", -46f, 11f, 0, 24f), new QuestSpot("t_tunnel", 0f, -140f, 0, 12f), new QuestSpot("t_theatre", 50f, -59f, 0, 13f),
-            new QuestSpot("t_exit_gate", -76f, -74f, 0, 8f), new QuestSpot("t_exit_line", 58f, -140f, 0, 8f), new QuestSpot("t_exit_rope", -23f, 31f, 2, 8f),
+            new QuestSpot("t_exit_gate", -76f, -74f, 0, 8f), new QuestSpot("t_exit_line", 58f, -140f, 0, 8f), new QuestSpot("t_exit_rope", -23f, 37f, 2, 8f),
             new QuestSpot("t_hour_1", -26f, 48f, 0, 3f), new QuestSpot("t_hour_2", 30f, -43f, 0, 3f), new QuestSpot("t_hour_3", -60f, -42f, 0, 3f),
         };
 

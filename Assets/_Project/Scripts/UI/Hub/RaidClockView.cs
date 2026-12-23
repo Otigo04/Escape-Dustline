@@ -10,7 +10,9 @@ namespace Dustline.UI
     public sealed class RaidClockView
     {
         // the minimap sits at right 150, 180 wide (MinimapView)
-        const float Right = 346f;
+        internal const float Right = 346f;
+        // the line of the map below the clock; the town clock of Old Tungelheim stands between them (TownClockBadge)
+        internal const float LineTop = 58f, LineTopTown = 106f;
         // under the health bar (108 high, top left) and the toast line (top 110, 40 px): a long banner reaches the bar
         const float BannerTop = 170f;
         const float BannerSeconds = 3.5f;
@@ -53,7 +55,7 @@ namespace Dustline.UI
             trains = new Label("") { name = "raid-trains", pickingMode = PickingMode.Ignore };
             trains.style.position = Position.Absolute;
             trains.style.right = Right;
-            trains.style.top = 58f;
+            trains.style.top = LineTop;
             trains.style.fontSize = 20f;
             trains.style.unityFontStyleAndWeight = FontStyle.Bold;
             trains.style.color = Calm;
@@ -127,6 +129,7 @@ namespace Dustline.UI
             {
                 // written a few times a second by the director of the map
                 trains.text = line;
+                trains.style.top = town != null ? LineTopTown : LineTop;
                 trains.style.color = (storm != "" || (depot != null ? depot.HudAlarm : forest != null ? forest.HudAlarm : quarry != null ? quarry.HudAlarm : town.HudAlarm)) ? Storm : Calm;
             }
 

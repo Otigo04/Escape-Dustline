@@ -302,8 +302,18 @@ namespace Dustline.EditorTools
                     placed.AddComponent<CameraRig.FadeGroup>();
                     continue;
                 }
-                foreach (Transform roof in placed.transform.Cast<Transform>().Where(t => t.name.StartsWith(DepotFold.Roof) && t.GetComponent<Renderer>() != null).ToArray())
+                Transform[] roofs = placed.transform.Cast<Transform>().Where(t => t.name.StartsWith(DepotFold.Roof) && t.GetComponent<Renderer>() != null).ToArray();
+                foreach (Transform roof in roofs)
                     roof.gameObject.AddComponent<CameraRig.FadeGroup>();
+                // a roof one can stand under goes away altogether, a ghost of that size lies over the whole picture like a veil
+                if (m.Id == "theatre" && roofs.Length > 0)
+                {
+                    float Bulk(Renderer r) => r.bounds.size.x * r.bounds.size.z;
+                    Renderer[] over = roofs.Select(t => t.GetComponent<Renderer>()).OrderByDescending(Bulk).ToArray();
+                    Renderer room = placed.GetComponentsInChildren<Renderer>().Except(over).OrderByDescending(Bulk).First();
+                    placed.AddComponent<BuildingCutaway>().Setup(m.Center, 0f, new Vector2(OldTownPlan.Theatre.width, OldTownPlan.Theatre.height),
+                        over[0], null, null, null, null, room, over.Skip(1).ToArray());
+                }
             }
         }
 

@@ -18,6 +18,8 @@ namespace Dustline.Raid
         [SerializeField] Renderer roof;
         [SerializeField] Renderer front, back, left, right;
         [SerializeField] Renderer inside;
+        // more pieces of the roof (its lit windows), they go with it
+        [SerializeField] Renderer[] roofParts = new Renderer[0];
 
         static Transform player;
         static OcclusionFader fader;
@@ -25,7 +27,8 @@ namespace Dustline.Raid
         bool open;
 
         public void Setup(Vector3 footprintCenter, float footprintYaw, Vector2 footprintSize, Renderer roofRenderer,
-            Renderer frontWall, Renderer backWall, Renderer leftWall, Renderer rightWall, Renderer room)
+            Renderer frontWall, Renderer backWall, Renderer leftWall, Renderer rightWall, Renderer room,
+            params Renderer[] moreRoof)
         {
             center = footprintCenter;
             yaw = footprintYaw;
@@ -36,6 +39,7 @@ namespace Dustline.Raid
             left = leftWall;
             right = rightWall;
             inside = room;
+            roofParts = moreRoof;
         }
 
         // true while the player stands inside and the roof is gone (SuburbsLife hides the window glow then)
@@ -90,7 +94,8 @@ namespace Dustline.Raid
             var keep = new System.Collections.Generic.List<Renderer> { inside };
             foreach (WallSide side in new[] { WallSide.Front, WallSide.Back, WallSide.Left, WallSide.Right })
                 (near.Contains(side) ? ghosted : keep).Add(Wall(side));
-            fader.Hold(this, new[] { roof }, ghosted, keep);
+            var gone = new System.Collections.Generic.List<Renderer>(roofParts) { roof };
+            fader.Hold(this, gone, ghosted, keep);
         }
 
         void OnDisable()
