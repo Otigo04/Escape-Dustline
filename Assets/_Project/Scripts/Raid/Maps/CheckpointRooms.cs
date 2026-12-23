@@ -43,7 +43,7 @@ namespace Dustline.Raid
         {
             // barracks: eat below, sleep above
             Wall("barracks", "Mess", -4f, 8.55f, 270f, 0, "The kitchen cooked for eighty. The pot is still set for eighty."),
-            Wall("barracks", "Office", 3.5f, -1.5f, 0f, 0, "The sergeant wrote the rota for the next three days, eleven weeks long."),
+            Wall("barracks", "Office", 4f, -1.5f, 0f, 0, "The sergeant wrote the rota for the next three days, eleven weeks long."),
             Wall("barracks", "Bunks", 3.5f, 9.1f, 0f, 1, "The dormitory. The bed at the window belonged to whoever had the night before."),
             Wall("barracks", "Bunks", -4.05f, 8.6f, 270f, 1, "The other side snored. There was a petition."),
             Wall("barracks", "Washroom", -4.05f, -0.5f, 270f, 1, "They washed here before they went to stand in the dust."),
@@ -126,6 +126,22 @@ namespace Dustline.Raid
                 s.Shoes(2.1f, -2.3f, 0f, "mint");
                 s.Shoes(3.6f, -2.3f, 0f, "coral");
                 s.Shoes(5.1f, -2.3f, 0f, "sky");
+            });
+            // the end of the counter and the wall leave a slit
+            yield return new CheckpointDressing.Scene("flour_corner", CheckpointZone.FarSide, 87.68f, -15.6f, "Flour for a hundred years, it says on the box. Somebody has crossed it out and written: for tomorrow.", s =>
+            {
+                s.Crate(0f, 0f, 0.6f, 0.74f, 0.8f, "wood_l");
+                s.Box(-0.02f, 0.74f, 0.12f, 0.46f, 0.24f, 0.34f, "canvas", 8f);
+                s.Box(0.03f, 0.74f, -0.24f, 0.42f, 0.2f, 0.28f, "cream", -10f);
+                s.Solid(0f, 0f, 0.64f, 0.84f, 1f);
+            });
+            // behind the slot in which the gate leaf runs
+            yield return new CheckpointDressing.Scene("gate_grease", CheckpointZone.TheWall, -29.05f, -5.86f, "Eleven weeks of grease for a gate that has moved once. The storeman ordered by the week.", s =>
+            {
+                s.Crate(0f, 0f, 0.84f, 0.8f, 0.84f, "steel_d");
+                s.Drum(-0.18f, 0.8f, 0.14f, 0.16f, 0.3f, "hazard", 8);
+                s.Drum(0.2f, 0.8f, -0.12f, 0.16f, 0.3f, "hazard", 8);
+                s.Solid(0f, 0f, 0.86f, 0.86f, 1.1f);
             });
             yield return new CheckpointDressing.Scene("clean_cups", CheckpointZone.FarSide, 92f, -30f, "Clean cups, handles to the right. Somebody comes in the evening and puts them away, and in the morning puts them out again.", s =>
             {
