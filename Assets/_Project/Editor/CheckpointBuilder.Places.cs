@@ -230,7 +230,7 @@ namespace Dustline.EditorTools
         {
             Transform root = Group(level, "Dressing");
             foreach (Layout.Prop p in Layout.Barricades.Concat(Layout.LineMasts()).Append(Layout.RaftRope).Concat(Layout.Props))
-                if (p.Variant == null && !InBuilding(p))
+                if (p.Variant == null && p.Piece != OldTrack && !InBuilding(p))
                     Place(p.Piece, OnStorey(p.Position), p.Yaw, root);
             foreach (Layout.Prop p in Layout.Piers)
                 foreach (Collider c in Place(p.Piece, p.Position, p.Yaw, root).GetComponentsInChildren<Collider>(true))

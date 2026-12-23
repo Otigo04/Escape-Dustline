@@ -14,8 +14,9 @@ namespace Dustline.EditorTools
     // breakable things.
     public static partial class CheckpointBuilder
     {
-        // over the ground, at least 2 mm apart, all below the floors of the houses (MapFloor.Top)
-        const float TroddenHeight = 0.0028f, WornHeight = 0.0052f, PathHeight = 0.0078f, StreetEdgeHeight = 0.0102f, StreetHeight = 0.0126f, MarkHeight = 0.015f, PuddleHeight = 0.0176f;
+        // over the ground, at least 2 mm apart (the dirt tracks lie between, CheckpointBuilder.Tracks.cs), all below the floors
+        // of the houses (MapFloor.Top). Marks and puddles are in the west, streets in the east: they never meet
+        const float TroddenHeight = 0.0028f, WornHeight = 0.0052f, StreetEdgeHeight = 0.015f, StreetHeight = 0.0174f, MarkHeight = 0.015f, PuddleHeight = 0.0176f;
         // the river is full to the brim: raft, boat and piers are built for a water line at 0
         const float WaterHeight = -0.06f, BedHeight = -1.1f, BankSlope = 2.2f;
 
@@ -90,30 +91,17 @@ namespace Dustline.EditorTools
                 Sheet(level, name, patches, TroddenHeight, Mat(name.Replace("Ground ", "Checkpoint_").Replace(" ", ""), Hex(color)));
             }
 
-            // the safe paths through the strip: flattened grass, in the middle bare earth
-            var flat = new Quads();
-            var bare = new Quads();
-            foreach (Layout.SafePath path in Layout.SafePaths)
-                foreach (Vector2[] part in BesideTheRoad(path.Points))
-                {
-                    flat.Band(part, path.Width, 0f, 0.22f, random);
-                    bare.Band(part, path.Width * 0.42f, 0f, 0.16f, random);
-                }
-            Sheet(level, "Ground Flattened", flat, WornHeight, Mat("Checkpoint_Flattened", Hex(0xA9AE6E)));
-            Sheet(level, "Ground Patrol", bare, PathHeight, Mat("Checkpoint_Patrol", Hex(0x9C8259)));
+            // the dirt tracks of the strip, the camp and the far side
+            BuildTracks(level);
 
-            var paths = new Quads();
             var edges = new Quads();
             var streets = new Quads();
             foreach (Road way in Layout.Ways)
-                if (way.Kind == RoadKind.Path)
-                    paths.Band(way.Points, way.Width, 0f, 0.28f, random);
-                else
+                if (way.Kind != RoadKind.Path)
                 {
                     edges.Band(way.Points, way.Width + 0.7f, 0f, 0f, random);
                     streets.Band(way.Points, way.Width, 0f, 0f, random);
                 }
-            Sheet(level, "Ground Paths", paths, PathHeight, Mat("Checkpoint_Path", Hex(0x7F6B52)));
             Sheet(level, "Ground Street Edge", edges, StreetEdgeHeight, Mat("Checkpoint_StreetEdge", Hex(0xE9DEC2)));
             Sheet(level, "Ground Streets", streets, StreetHeight, Mat("Checkpoint_Street", Hex(0xCDBE9E)));
 
@@ -147,34 +135,6 @@ namespace Dustline.EditorTools
                 box.center = new Vector3(r.center.x, -0.5f, r.center.y);
                 box.size = new Vector3(r.width, 1f, r.height);
             }
-        }
-
-        // a path that crosses the asphalt is only seen on both sides of it
-        static List<Vector2[]> BesideTheRoad(Vector2[] points)
-        {
-            const float Road = CheckpointPlan.RoadWidth * 0.5f + 0.1f;
-            var parts = new List<Vector2[]>();
-            var part = new List<Vector2>();
-            void Close()
-            {
-                if (part.Count > 1)
-                    parts.Add(part.ToArray());
-                part.Clear();
-            }
-            for (int i = 1; i < points.Length; i++)
-            {
-                int steps = Mathf.Max(1, Mathf.CeilToInt((points[i] - points[i - 1]).magnitude / 0.5f));
-                for (int k = i == 1 ? 0 : 1; k <= steps; k++)
-                {
-                    Vector2 p = Vector2.Lerp(points[i - 1], points[i], (float)k / steps);
-                    if (Mathf.Abs(p.y) < Road)
-                        Close();
-                    else
-                        part.Add(p);
-                }
-            }
-            Close();
-            return parts;
         }
 
         static Rect Grow(Rect r, float by) => Rect.MinMaxRect(r.xMin - by, r.yMin - by, r.xMax + by, r.yMax + by);
