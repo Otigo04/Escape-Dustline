@@ -5,9 +5,12 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
-## Nächster Build (noch nicht auf dem Handy)
+## Alpha 0.6.1 (Build 11) – 23.12.2026 (iPhone)
 
-**Thema: Checkpoint Zero**
+**Thema: Checkpoint Zero, erste Version für Freunde**
+
+- **Otigo Games.** Beim Öffnen der App kommt jetzt das Studio-Logo mit eigenem Sound: Die Buchstaben fallen herunter, die beiden O sind Augen und schauen sich um. Antippen überspringt es.
+- **Normales Spiel, keine Cheats.** Diese Version hat kein DEV-Menü. Jeder fängt bei null an und schaltet die Karten nach und nach frei.
 
 - **Neue Karte: Checkpoint Zero (ab Level 22).** Die alte Grenze zwischen Valeria und Tungelheim, bisher die größte Karte. Du reist von Westen nach Osten: Autoschlange, Zeltstadt, Zollhalle, eine 160 Meter lange Mauer, ein vermintes Mohnfeld, der Fluss und dahinter ein heiles Dorf mit Kirschblüten.
 - **Überall steht etwas.** 21 Orte kamen nachträglich dazu, in 16 davon kannst du hineingehen: Tankstelle, Hotel aus gestapelten Wohnwagen, Lazarett, Wechselstube, Lkw-Prüfhalle, Hofruine, Gewächshaus, Wohnbunker, Bäckerei, Kino, Feuerwache, Reihenhaus, Schafstall, Markt, Wassermühle und Blumenladen. Dazu Windmühle, abgestürztes Postflugzeug, Lautsprecherturm, Baumhaus und ein Riesenrad, das sich dreht. 186 Behälter liegen auf der Karte.

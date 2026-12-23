@@ -57,7 +57,7 @@ namespace Dustline.UI
             right.Add(SwitchRow("Damage numbers", S.damageNumbers, v => S.damageNumbers = v));
 
             left.Add(WindowParts.Section("About"));
-            left.Add(UiKit.Text($"Escape Dustline  |  version {Application.version}  |  a one-person project by Orhan", "row-sub"));
+            left.Add(UiKit.Text($"Escape Dustline  |  Alpha {Application.version}  |  Otigo Games, a one-person studio by Orhan", "row-sub"));
             var reset = UiKit.Btn("Reset settings", ResetSettings, "btn-small");
             reset.style.alignSelf = Align.FlexStart;
             reset.style.marginLeft = 0f;

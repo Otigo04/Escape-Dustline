@@ -3,12 +3,12 @@ using UnityEngine.SceneManagement;
 
 namespace Dustline.Core
 {
-    // Entry point of the game. Later: save game loading, services, splash screen.
+    // Entry point of the game: the logo of the studio, then the camp.
     public class BootLoader : MonoBehaviour
     {
         void Start()
         {
-            Dustline.UI.LoadingScreen.Load(SceneNames.Base);
+            StudioIntro.Play(() => Dustline.UI.LoadingScreen.Load(SceneNames.Base));
         }
     }
 }
