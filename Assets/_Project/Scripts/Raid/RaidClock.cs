@@ -3,15 +3,18 @@ using UnityEngine;
 
 namespace Dustline.Raid
 {
-    // Calm: nothing happens. Reinforcements: from 60 % of the time, a squad walks in now and then and the patrols look
-    // for the player. LastCall: the clock ran out, a dust storm closes in, every exit opens. Overtime: after the last call,
-    // heavy squads every few seconds that hunt the player. Nobody dies of the clock itself.
+    // Calm: nothing happens. LastCall: the clock ran out, a dust storm closes in, every exit opens. Overtime: after the last
+    // call the storm takes health (StormToll). Nobody new comes at any time: cleared stays cleared.
+    // Only with RaidClockSettings.Reinforcements, which no map uses: from 60 % of the time a squad walks in now and then and
+    // the patrols look for the player (Reinforcements), and in overtime heavy squads hunt him instead of the storm.
     public enum RaidPhase { Calm, Reinforcements, LastCall, Overtime }
 
     [System.Serializable]
     public sealed class RaidClockSettings
     {
         public float Minutes = 12f;
+        // false: no wave ever, and nobody is alerted or sent after the player. The numbers of the waves below only count with it.
+        public bool Reinforcements;
         // share of the time when reinforcements start
         public float ReinforceAt = 0.6f;
         // warning this many seconds before the time runs out
@@ -91,7 +94,11 @@ namespace Dustline.Raid
             while (Phase < target)
             {
                 Phase++;
+                if (Phase == RaidPhase.Reinforcements && !settings.Reinforcements)
+                    continue;
                 events.Add(new RaidClockEvent(RaidClockEventKind.Phase, Phase, 0));
+                if (!settings.Reinforcements)
+                    continue;
                 if (Phase == RaidPhase.Reinforcements)
                 {
                     events.Add(new RaidClockEvent(RaidClockEventKind.Wave, Phase, settings.WaveSize));
@@ -121,11 +128,14 @@ namespace Dustline.Raid
                 return RaidPhase.Overtime;
             if (elapsed >= Duration)
                 return RaidPhase.LastCall;
-            return elapsed >= ReinforceTime ? RaidPhase.Reinforcements : RaidPhase.Calm;
+            return settings.Reinforcements && elapsed >= ReinforceTime ? RaidPhase.Reinforcements : RaidPhase.Calm;
         }
 
         // How many of a wave may come, with alive reinforcements still about.
-        public int Allowed(int wanted, int alive) => Mathf.Clamp(settings.MaxAlive - alive, 0, Mathf.Max(0, wanted));
+        public int Allowed(int wanted, int alive) => !settings.Reinforcements ? 0 : Mathf.Clamp(settings.MaxAlive - alive, 0, Mathf.Max(0, wanted));
+
+        // the storm takes health from here on (StormToll)
+        public bool StormHurts => !settings.Reinforcements && Phase == RaidPhase.Overtime;
 
         // The HUD line: "11:42" counting down, then "STORM 0:42", then "+1:10".
         public string Display()

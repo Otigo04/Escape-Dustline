@@ -35,10 +35,8 @@ namespace Dustline.Cheats
             var list = new List<Entry>
             {
                 Clock("Storm warning", "Banner, 2 min to the storm", RaidPhase.Calm),
-                Clock("Reinforcements", "Skips the clock to the first wave", RaidPhase.Reinforcements),
-                new Entry { Name = "One more wave", Hint = "A squad from the map edge, the clock stays", Start = Wave },
                 Clock("Last call", "Every exit opens, 60 s left", RaidPhase.LastCall),
-                Clock("Overtime", "Waves that hunt you", RaidPhase.Overtime)
+                Clock("Overtime", "The storm takes 3 health/s, 1 indoors", RaidPhase.Overtime)
             };
             foreach (IndustrialEvent kind in Enum.GetValues(typeof(IndustrialEvent)))
                 list.Add(Industrial(kind));
@@ -51,6 +49,9 @@ namespace Dustline.Cheats
             foreach (QuarryEvent kind in Enum.GetValues(typeof(QuarryEvent)))
                 list.Add(Quarry(kind));
             list.Add(NextBlast());
+            foreach (OldTownEvent kind in Enum.GetValues(typeof(OldTownEvent)))
+                list.Add(OldTown(kind));
+            list.Add(NextBell());
             return list;
         }
 
@@ -66,14 +67,6 @@ namespace Dustline.Cheats
                 return done ? $"{name}: now." : $"{name}: the raid is past that.";
             }
         };
-
-        static string Wave()
-        {
-            if (!CheatActions.InRaid || RaidEscalation.Current == null)
-                return "Only in a raid with a clock.";
-            int came = RaidEscalation.Current.CallWave();
-            return came > 0 ? $"{came} on the way." : "No free spot out of sight. Move and try again.";
-        }
 
         static Entry Industrial(IndustrialEvent kind) => new Entry
         {
@@ -149,6 +142,36 @@ namespace Dustline.Cheats
                 if (blasts == null || !CheatActions.InRaid)
                     return $"Only in a raid on {RaidMaps.Get(QuarryPlan.MapId).Name} (not in the arena).";
                 return blasts.TriggerNext() ? "Next blast in 15 s." : "One is counting already, or all four ways are open.";
+            }
+        };
+
+        static Entry OldTown(OldTownEvent kind) => new Entry
+        {
+            Map = OldTownPlan.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => OldTownDirector.Current != null && OldTownDirector.Current.IsRunning(kind),
+            Place = () => OldTownDirector.Current != null ? OldTownDirector.Current.PlaceOf(kind) : Vector3.zero,
+            Beside = () => OldTownDirector.Current.BesideOf(kind),
+            Start = () =>
+            {
+                OldTownDirector director = OldTownDirector.Current;
+                return Force(OldTownPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
+        // Not an event: the town clock strikes now. The second stroke opens the exit Tower Rope.
+        static Entry NextBell() => new Entry
+        {
+            Map = OldTownPlan.MapId, Name = "Next bell", Hint = "14 s nobody hears you, an hour door opens",
+            Running = () => TownClock.Current != null && TownClock.Current.Ringing,
+            Start = () =>
+            {
+                TownClock clock = TownClock.Current;
+                if (clock == null || !CheatActions.InRaid)
+                    return $"Only in a raid on {RaidMaps.Get(OldTownPlan.MapId).Name} (not in the arena).";
+                if (clock.Ringing)
+                    return "It is ringing already.";
+                clock.StrikeNow();
+                return $"Bell {clock.Strikes + 1} strikes.";
             }
         };
 
@@ -294,6 +317,30 @@ namespace Dustline.Cheats
                 case QuarryEvent.RunawayTruck: return "Down the haul road, deadly, 3 crates";
                 case QuarryEvent.LunchBreak: return "45 s, everybody goes to the canteen";
                 default: return "Falcons circle a camp: leader, 2 crates";
+            }
+        }
+
+        static string NameOf(OldTownEvent kind)
+        {
+            switch (kind)
+            {
+                case OldTownEvent.LightsOn: return "Lights on";
+                case OldTownEvent.LastTram: return "Last tram";
+                case OldTownEvent.OperaNight: return "Opera night";
+                case OldTownEvent.RunawayFloat: return "Runaway float";
+                default: return "Falling hand";
+            }
+        }
+
+        static string HintOf(OldTownEvent kind)
+        {
+            switch (kind)
+            {
+                case OldTownEvent.LightsOn: return "60 s power, 3 shutters with loot open";
+                case OldTownEvent.LastTram: return "Stops 20 s at the market, 3 crates, ride it";
+                case OldTownEvent.OperaNight: return "75 s, 3 crates on the stage, music hides shots";
+                case OldTownEvent.RunawayFloat: return "Rolls through the streets, deadly, 4 crates";
+                default: return "Clock hand crashes down, brass rains";
             }
         }
     }

@@ -2,19 +2,19 @@
 
 Stand 23.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Laufende Events haben ein oranges „!“ auf beiden Karten (außer Staubsturm, Blackout, Signalausfall und Whiteout, die sind überall). Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
 
-Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `RaidEscalation`.
+Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `OldTownDirector`, `RaidEscalation`, `StormToll`.
 
 ## Jede Map: Raid-Uhr
 
 | Cheat-Knopf | Was passiert | Wann normal |
 |---|---|---|
-| Reinforcements | Erste Welle kommt vom Kartenrand, Patrouillen suchen dich. Danach alle 90 s eine Welle | nach 60 % der Zeit: Valeria 7:12, Harvest 9:36, Depot 10:48, Suburbs, Blackpine und Kestrel 12:00, Industrial 13:12 |
-| One more wave | Ein Trupp sofort, die Uhr bleibt stehen, wo sie ist | nur Cheat |
-| Storm warning | Banner „Dust storm in 2:00“ | 2 min vor Ablauf |
-| Last call | Sturm kommt, alle Ausgänge offen, 60 s | Valeria 12, Harvest 16, Depot 18, Suburbs, Blackpine und Kestrel 20, Industrial 22 min |
-| Overtime | Alle 30 s eine Welle, alle jagen dich | 60 s nach Last call |
+| Storm warning | Banner „Dust storm in 2:00. It will take your health, head for an exit“ | 2 min vor Ablauf |
+| Last call | Sturm kommt, alle Ausgänge offen, 60 s. 10 s vor dem Ende Sirene und letzte Warnung | Valeria 12, Harvest 16, Depot 18, Suburbs, Blackpine und Kestrel 20, Industrial und Old Tungelheim 22 min |
+| Overtime | Der Sturm zieht Leben ab: draußen 3 pro Sekunde, unter einem Dach oder im Tunnel 1. Unter der Uhr steht rot „STORM -3 HEALTH/S“ | 60 s nach Last call |
 
-Die Knöpfe spulen die Uhr vor, nie zurück. Geplante Map-Events, die dabei fällig werden, starten mit. Nachts kommt die Verstärkung schon nach 45 % und mit einem Gegner mehr pro Welle.
+**Kein Nachschub auf keiner Map** (seit 23.12.2026): keine Wellen, niemand wird alarmiert oder auf dich gehetzt, auch nicht nachts oder im Sturm. Nur der Sturm drängt am Ende. Einsteiger in Valeria (bis Level 10) verlieren halb so viel (1,5 draußen, 0,5 drinnen) und hören 60 s und 25 s vor dem Sturm noch eine Warnung. Die alten Wellen gibt es im Code noch hinter `RaidClockSettings.Reinforcements`, keine Map schaltet sie ein.
+
+Die Knöpfe spulen die Uhr vor, nie zurück. Geplante Map-Events, die dabei fällig werden, starten mit.
 
 ## Harvest Fields (5)
 
@@ -105,6 +105,26 @@ Kein Event, sondern immer da:
 - **Brecher:** Hebel 1 s halten, 2 s Warnlampe, 30 s Band und Backen, 20 s Pause. Gegner sterben darin, du nimmst 60 Schaden und wirst zur Seite geworfen. Leichen und Beute bleiben vor den Backen liegen.
 - **Lose Blöcke:** acht an den Kanten, 60 Leben. Sie fallen eine Ebene tiefer und rollen 12 m, 70 Schaden (Boss 80), danach sind sie Deckung.
 - **Falken:** fliegen auf, wo jemand rennt, auch Gegner. Einer kreist über einer versteckten Kiste.
+
+## Old Tungelheim (5)
+
+Pro Raid zwei verschiedene: eins zwischen Minute 3:05 und 6:36, eins zwischen 11:00 und 15:50 (bei 22 min Raid-Uhr). Steht der Spieler an einem Ausgang, ist er im Tunnel oder läuft schon ein Event, kommt es 20 s später. Kein Event bringt Gegner, und Fraktionskämpfe gibt es hier nicht: Was geräumt ist, bleibt geräumt (`NoReinforcementsTests` prüft den Code darauf).
+
+| Cheat-Knopf | Banner | Was passiert |
+|---|---|---|
+| Lights on | THE LIGHTS ARE ON | 60 s Strom: Fenster und Laternen leuchten, drei Rollläden gehen auf, dahinter liegt Beute. Danach schließen sie wieder, aber nie, solange du drin oder darunter stehst |
+| Last tram | THE LAST TRAM IS RUNNING | Nach 6 s Glocke kommt eine Straßenbahn, hält 20 s am Markt und fährt nach Westen weiter. Von Norden aufsteigen: ein Waffenkoffer und zwei Kisten an Bord, Mitfahren geht. Vor ihr rote Bahn: 400 Schaden für Gegner, 90 für dich. Am Ende der Straße müssen alle raus, was noch in den Kisten liegt, ist weg |
+| Opera night | THE CURTAIN RISES | 75 s Musik im Theater: Der Vorhang geht auf, ein Waffenkoffer und zwei Kisten kommen aus der Bühne hoch. Im Umkreis von 30 m hört niemand Schüsse. Ungeöffnetes versinkt am Ende wieder |
+| Runaway float | THE PARADE ROLLS AGAIN | 5 s Orgel, dann rollt der Festwagen mit dem Pappstier durch die Straßen, rote Bahn voraus. Gleicher Schaden wie die Bahn. Er verliert drei Kisten und zerschellt am Ende mit einem Waffenkoffer (einmal je Raid) |
+| Falling hand | THE CLOCK LOSES A HAND | 3 s roter Ring, dann stürzt der Minutenzeiger auf den Platz: 300 Schaden für Gegner, 70 für dich. Danach regnet es neun Messingteile, die man verkaufen kann, das beste zuletzt (einmal je Raid) |
+
+**Next bell** ist kein Event: Der Knopf lässt die Rathausuhr sofort schlagen.
+
+Kein Event, sondern immer da:
+
+- **Rathausuhr:** schlägt zuerst nach 3:00, dann alle 4 min. 14 s lang hört niemand Schüsse, und die nächste Stundentür geht auf. Sie ruft niemanden.
+- **Ausgang Tower Rope:** öffnet nach zwei Schlägen, vorher steht dort „2 bells to go“.
+- **Ausgang Last Line:** im Tunnel, wird gerufen. Solange du im Kreis stehst, fährt die Bahn ein, die Geisterbahn bleibt dann weg.
 
 ## Valeria Village und Tungelheim Suburbs
 

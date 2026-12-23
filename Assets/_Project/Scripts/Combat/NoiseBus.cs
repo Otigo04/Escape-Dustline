@@ -34,8 +34,56 @@ namespace Dustline.Combat
 
         public static void Emit(Vector3 position, float radius) => Emit(position, radius, Time.time);
 
+        // Something louder than everything: while it lasts, no noise counts at all (the town clock of Old Tungelheim), or none
+        // from around a place (the music of its theatre). Noises from before are still heard.
+        readonly struct Hush
+        {
+            public readonly Vector3 At;
+            // flat, on every storey; infinite = everywhere
+            public readonly float Radius, Until;
+
+            public Hush(Vector3 at, float radius, float until)
+            {
+                At = at;
+                Radius = radius;
+                Until = until;
+            }
+        }
+
+        static readonly List<Hush> hushes = new List<Hush>();
+        // no noise crosses this line of z (the town and its tunnel); below every map = there is none
+        static float splitZ = float.NegativeInfinity;
+
+        public static void Mute(float seconds) => MuteAround(Vector3.zero, float.PositiveInfinity, seconds, Time.time);
+
+        public static void MuteAround(Vector3 at, float radius, float seconds) => MuteAround(at, radius, seconds, Time.time);
+
+        public static void MuteAround(Vector3 at, float radius, float seconds, float time)
+        {
+            hushes.RemoveAll(h => h.Until <= time);
+            if (seconds > 0f)
+                hushes.Add(new Hush(at, radius, time + seconds));
+        }
+
+        // Would a noise from here be drowned right now?
+        public static bool IsMuted(Vector3 position, float time)
+        {
+            for (int i = 0; i < hushes.Count; i++)
+            {
+                Hush h = hushes[i];
+                float dx = position.x - h.At.x, dz = position.z - h.At.z;
+                if (time < h.Until && (float.IsPositiveInfinity(h.Radius) || dx * dx + dz * dz <= h.Radius * h.Radius))
+                    return true;
+            }
+            return false;
+        }
+
+        public static void Split(float z) => splitZ = z;
+
         public static void Emit(Vector3 position, float radius, float time)
         {
+            if (hushes.Count > 0 && IsMuted(position, time))
+                return;
             noises.RemoveAll(n => n.Time < time - KeepSeconds);
             noises.Add(new Noise(position, radius, time));
         }
@@ -48,6 +96,8 @@ namespace Dustline.Combat
                 Noise n = noises[i];
                 if (n.Time <= since)
                     break;
+                if (n.Position.z < splitZ != listener.z < splitZ)
+                    continue;
                 Vector3 d = n.Position - listener;
                 d.y = 0f;
                 float radius = Storeys.Same(n.Position, listener) ? n.Radius : n.Radius * OtherStorey;
@@ -62,9 +112,15 @@ namespace Dustline.Combat
             return false;
         }
 
-        public static void Clear() => noises.Clear();
+        // Forgets the noises, whatever drowns them, and the line between town and tunnel.
+        public static void Clear()
+        {
+            noises.Clear();
+            hushes.Clear();
+            splitZ = float.NegativeInfinity;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => noises.Clear();
+        static void ResetStatics() => Clear();
     }
 }

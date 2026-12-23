@@ -8,8 +8,9 @@ namespace Dustline.Tests
 {
     public class RaidClockTests
     {
+        // with the waves that no map uses any more: the switch still has to work
         static RaidClockSettings Valeria() => new RaidClockSettings
-            { Minutes = 12f, ReinforceAt = 0.6f, WarnBefore = 120f, WaveEvery = 90f, WaveSize = 2, LastCallSeconds = 60f, OvertimeEvery = 30f, OvertimeWaveSize = 3, MaxAlive = 8 };
+            { Reinforcements = true, Minutes = 12f, ReinforceAt = 0.6f, WarnBefore = 120f, WaveEvery = 90f, WaveSize = 2, LastCallSeconds = 60f, OvertimeEvery = 30f, OvertimeWaveSize = 3, MaxAlive = 8 };
 
         // the fake clock: whole seconds, as a game at 1 fps would see them
         static List<RaidClockEvent> Run(RaidClock clock, float seconds, float step = 1f)

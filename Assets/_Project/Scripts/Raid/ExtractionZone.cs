@@ -30,11 +30,12 @@ namespace Dustline.Raid
         public float HoldSeconds => ExitRules.HoldSeconds(rule, holdSeconds, RaidEscalation.ExitsForced) *
                                     (Save.GameSession.Current != null ? Save.GameSession.Current.Tree.ExtractionMultiplier : 1f);
         // Open now: not locked (tutorial) and past its time, or the storm opened every exit.
-        public bool IsOpen => !Locked && ExitRules.IsOpen(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced, heldBackUntil, Blasts);
-        // "opens in 2:13", "call-in, loud", "train in 1:40", "leaves in 0:31", "1 blast to go" or empty
-        public string Status => Locked ? "closed" : ExitRules.Status(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced, heldBackUntil, Blasts);
-        // ways blasted free in Kestrel Quarry, 0 on every other map
-        static int Blasts => QuarryBlasts.Current != null ? QuarryBlasts.Current.Opened : 0;
+        public bool IsOpen => !Locked && ExitRules.IsOpen(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced, heldBackUntil, Done);
+        // "opens in 2:13", "call-in, loud", "train in 1:40", "leaves in 0:31", "1 blast to go", "1 bell to go" or empty
+        public string Status => Locked ? "closed" : ExitRules.Status(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced, heldBackUntil, Done);
+        // what the rule counts: strikes of the clock in Old Tungelheim, ways blasted free in Kestrel Quarry, 0 on every other map
+        int Done => rule == ExitRule.TwoBells ? TownClock.Current != null ? TownClock.Current.Strikes : 0
+            : QuarryBlasts.Current != null ? QuarryBlasts.Current.Opened : 0;
 
         public void Configure(ExitRule exitRule, float openAfterSeconds, string name)
         {

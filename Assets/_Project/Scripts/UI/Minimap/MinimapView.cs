@@ -44,7 +44,14 @@ namespace Dustline.UI
         readonly List<Dustline.Combat.Health> bossHealth = new List<Dustline.Combat.Health>();
         readonly List<VisualElement> smallBosses = new List<VisualElement>();
         readonly List<VisualElement> bigBosses = new List<VisualElement>();
-        readonly float smallMapPx;
+        // the picture that shows: the baked one, or the tunnel of Old Tungelheim
+        Vector2 center;
+        float size, smallMapPx;
+        readonly bool town;
+        bool below;
+        readonly TunnelMap smallTunnel, bigTunnel;
+        readonly VisualElement bigMap;
+        readonly TownClockBadge townClock;
         readonly List<VisualElement> smallQuests = new List<VisualElement>();
         readonly List<VisualElement> bigQuests = new List<VisualElement>();
         readonly List<Label> bigQuestLabels = new List<Label>();
@@ -99,7 +106,10 @@ namespace Dustline.UI
             this.zones = zones ?? new ExtractionZone[0];
             FindBosses(sceneName);
             // a small map fits the window whole
-            smallMapPx = SmallInner * data.Size / Mathf.Min(SmallMeters, data.Size);
+            center = data.Center;
+            size = data.Size;
+            smallMapPx = PxFor(size);
+            town = sceneName == OldTownPlan.SceneName;
 
             // small: left of the backpack button (132 wide at right 0, top 0)
             small = Panel(SmallSize);
@@ -115,6 +125,12 @@ namespace Dustline.UI
 
             smallMap = MapImage(smallMapPx);
             small.Add(smallMap);
+            if (town)
+            {
+                smallTunnel = new TunnelMap(PxFor(TunnelMap.SizeFor(data.Yaw)), data.Yaw);
+                smallTunnel.style.display = DisplayStyle.None;
+                small.Add(smallTunnel);
+            }
             foreach (ExtractionZone _ in this.zones)
                 smallDots.Add(AddDot(small));
             foreach (Vector3 _ in bossHomes)
@@ -125,6 +141,8 @@ namespace Dustline.UI
             floorBadge = FloorBadge();
             small.Add(floorBadge);
             parent.Add(small);
+            if (town)
+                parent.Add(townClock = new TownClockBadge(150f, SmallSize + 6f, SmallSize));
 
             // big: the whole map in the middle, the game goes on underneath
             big = Panel(BigSize);
@@ -139,7 +157,13 @@ namespace Dustline.UI
                 SetBig(false);
                 e.StopPropagation();
             });
-            big.Add(MapImage(BigInner));
+            big.Add(bigMap = MapImage(BigInner));
+            if (town)
+            {
+                bigTunnel = new TunnelMap(BigInner, data.Yaw);
+                bigTunnel.style.display = DisplayStyle.None;
+                big.Add(bigTunnel);
+            }
             foreach (ExtractionZone zone in this.zones)
             {
                 VisualElement dot = AddDot(big);
@@ -175,9 +199,35 @@ namespace Dustline.UI
             PlaceBigDots();
         }
 
+        static float PxFor(float meters) => SmallInner * meters / Mathf.Min(SmallMeters, meters);
+
+        // Down into the tunnel of Old Tungelheim or up again: another picture with other marks.
+        void ShowTunnel(bool on)
+        {
+            below = on;
+            center = on ? TunnelMap.Center : data.Center;
+            size = on ? TunnelMap.SizeFor(data.Yaw) : data.Size;
+            smallMapPx = PxFor(size);
+            smallMap.style.display = bigMap.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
+            smallTunnel.style.display = bigTunnel.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            PlaceBigDots();
+        }
+
+        // Where a mark is shown. On every map but Old Tungelheim simply at its place; there one in the other world is left
+        // out, or (through) shown at the stair that leads to it.
+        bool MarkAt(Vector3 mark, bool through, out Vector3 at)
+        {
+            at = mark;
+            return !town || OldTownPathsMath.Mark(mark, player.position, through, out at);
+        }
+
+        // The exit in the tunnel is shown at a stair, those of the town are not shown down there.
+        bool ZoneAt(ExtractionZone zone, out Vector3 at) => MarkAt(zone.transform.position, !below, out at);
+
         public void SetVisible(bool visible)
         {
             small.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            townClock?.Tick(visible);
             if (!visible)
                 SetBig(false);
         }
@@ -194,40 +244,45 @@ namespace Dustline.UI
             if (player == null)
                 return;
 
-            Vector2 p = MinimapMath.WorldToMap(player.position, data.Center, data.Size, data.Yaw);
+            if (town && OldTownPlan.InTunnel(player.position) != below)
+                ShowTunnel(!below);
+            Vector2 p = MinimapMath.WorldToMap(player.position, center, size, data.Yaw);
             float heading = MinimapMath.Heading(player.forward, data.Yaw);
 
             // the map slides under the arrow in the middle of the small window
             float half = SmallInner * 0.5f;
-            smallMap.style.translate = new Translate(half - p.x * smallMapPx, half - (1f - p.y) * smallMapPx);
+            (below ? smallTunnel : smallMap).style.translate = new Translate(half - p.x * smallMapPx, half - (1f - p.y) * smallMapPx);
             smallArrow.style.rotate = new Rotate(heading);
 
             for (int i = 0; i < zones.Length; i++)
             {
                 ExtractionZone zone = zones[i];
                 VisualElement dot = smallDots[i];
-                if (zone == null)
+                Vector3 zoneAt = default;
+                if (zone == null || !ZoneAt(zone, out zoneAt))
                 {
                     dot.style.display = DisplayStyle.None;
                     continue;
                 }
+                if (town)
+                    dot.style.display = DisplayStyle.Flex;
 
-                Vector2 z = MinimapMath.WorldToMap(zone.transform.position, data.Center, data.Size, data.Yaw);
+                Vector2 z = MinimapMath.WorldToMap(zoneAt, center, size, data.Yaw);
                 var offset = new Vector2((z.x - p.x) * smallMapPx, -(z.y - p.y) * smallMapPx);
                 offset = MinimapMath.ClampToSquare(offset, half - Dot * 0.5f - 2f, out bool clamped);
                 dot.style.translate = new Translate(half + offset.x - Dot * 0.5f, half + offset.y - Dot * 0.5f);
                 dot.style.backgroundColor = zone.IsOpen ? ExitColor : LockedColor;
-                dot.style.opacity = (clamped ? 0.75f : 1f) * StoreyOpacity(zone.transform.position);
+                dot.style.opacity = (clamped ? 0.75f : 1f) * StoreyOpacity(zoneAt);
             }
 
             for (int i = 0; i < bossHomes.Count; i++)
             {
                 VisualElement skull = smallBosses[i];
-                bool alive = bossHealth[i] != null && !bossHealth[i].IsDead;
+                bool alive = BossShown(i);
                 skull.style.display = alive ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!alive)
                     continue;
-                Vector2 b = MinimapMath.WorldToMap(bossHomes[i], data.Center, data.Size, data.Yaw);
+                Vector2 b = MinimapMath.WorldToMap(bossHomes[i], center, size, data.Yaw);
                 var offset = new Vector2((b.x - p.x) * smallMapPx, -(b.y - p.y) * smallMapPx);
                 offset = MinimapMath.ClampToSquare(offset, half - Skull * 0.5f - 2f, out bool clamped);
                 skull.style.translate = new Translate(half + offset.x - Skull * 0.5f, half + offset.y - Skull * 0.5f);
@@ -252,9 +307,11 @@ namespace Dustline.UI
                 }
 
                 for (int i = 0; i < bossHomes.Count; i++)
-                    bigBosses[i].style.display = bossHealth[i] != null && !bossHealth[i].IsDead ? DisplayStyle.Flex : DisplayStyle.None;
+                    bigBosses[i].style.display = BossShown(i) ? DisplayStyle.Flex : DisplayStyle.None;
             }
         }
+
+        bool BossShown(int i) => bossHealth[i] != null && !bossHealth[i].IsDead && MarkAt(bossHomes[i], false, out _);
 
         // 1 on the player's storey (and always on flat maps), faint above and below. Marks lie on the ground.
         float StoreyOpacity(Vector3 mark) => Storeys.Same(mark.y, Storeys.Feet(player)) ? 1f : OtherStorey;
@@ -313,12 +370,13 @@ namespace Dustline.UI
                 if (!shown)
                     continue;
 
-                Vector2 q = MinimapMath.WorldToMap(quests[i].Position, data.Center, data.Size, data.Yaw);
+                MarkAt(quests[i].Position, true, out Vector3 questAt);
+                Vector2 q = MinimapMath.WorldToMap(questAt, center, size, data.Yaw);
                 var offset = new Vector2((q.x - p.x) * smallMapPx, -(q.y - p.y) * smallMapPx);
                 offset = MinimapMath.ClampToSquare(offset, half - QuestMark * 0.5f - 2f, out bool clamped);
                 smallQuests[i].style.translate = new Translate(half + offset.x - QuestMark * 0.5f, half + offset.y - QuestMark * 0.5f);
                 // pulses at the edge, so the way out of the small window is easy to spot
-                smallQuests[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : StoreyOpacity(quests[i].Position);
+                smallQuests[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : StoreyOpacity(questAt);
 
                 if (BigOpen)
                 {
@@ -365,6 +423,20 @@ namespace Dustline.UI
                     marks.Add(new EventMark("Open way", () => blasts.StateOf(site) == BlastState.Open, () => blasts.PlaceOf(site), true));
                 }
             }
+            OldTownDirector oldTown = OldTownDirector.Current;
+            if (oldTown != null)
+            {
+                foreach (OldTownEvent kind in System.Enum.GetValues(typeof(OldTownEvent)))
+                    marks.Add(new EventMark(OldTownEventPlan.MapLabel(kind), () => oldTown.IsRunning(kind), () => oldTown.PlaceOf(kind)));
+                foreach (HourDoor door in OldTownPaths.Current.Doors)
+                    marks.Add(new EventMark("Hour door", () => door.InTime, () => door.Place));
+                // both ends of the tunnel stairs; the one in the other world does not show
+                foreach (OldTownPlan.TunnelStair stair in OldTownPlan.Stairs)
+                {
+                    marks.Add(new EventMark(stair.Name, () => true, () => stair.Town, true));
+                    marks.Add(new EventMark(stair.Name, () => true, () => stair.Below, true));
+                }
+            }
             return marks;
         }
 
@@ -375,7 +447,8 @@ namespace Dustline.UI
             {
                 // the directors create themselves when the scene has loaded, maybe after this view
                 if (HarvestDirector.Current == null && IndustrialDirector.Current == null && DepotDirector.Current == null && ForestDirector.Current == null &&
-                    (QuarryDirector.Current == null || QuarryDirector.Current.Blasts == null))
+                    (QuarryDirector.Current == null || QuarryDirector.Current.Blasts == null) &&
+                    (OldTownDirector.Current == null || OldTownPaths.Current == null || OldTownPaths.Current.Doors.Count == 0))
                     return;
                 events = EventsHere();
                 smallEvents = new VisualElement[events.Count];
@@ -392,12 +465,12 @@ namespace Dustline.UI
 
             for (int i = 0; i < events.Count; i++)
             {
-                bool shown = events[i].Running();
+                bool shown = events[i].Running() && MarkAt(events[i].Place(), false, out _);
                 smallEvents[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 bigEvents[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!shown)
                     continue;
-                Vector2 q = MinimapMath.WorldToMap(events[i].Place(), data.Center, data.Size, data.Yaw);
+                Vector2 q = MinimapMath.WorldToMap(events[i].Place(), center, size, data.Yaw);
                 var offset = new Vector2((q.x - p.x) * smallMapPx, -(q.y - p.y) * smallMapPx);
                 offset = MinimapMath.ClampToSquare(offset, half - QuestMark * 0.5f - 2f, out bool clamped);
                 smallEvents[i].style.translate = new Translate(half + offset.x - QuestMark * 0.5f, half + offset.y - QuestMark * 0.5f);
@@ -460,13 +533,16 @@ namespace Dustline.UI
             {
                 if (zones[i] == null)
                     continue;
-                Vector2 z = MinimapMath.WorldToMap(zones[i].transform.position, data.Center, data.Size, data.Yaw);
+                bool shown = ZoneAt(zones[i], out Vector3 at);
+                if (town)
+                    bigDots[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                Vector2 z = MinimapMath.WorldToMap(at, center, size, data.Yaw);
                 bigDots[i].style.translate = new Translate(z.x * BigInner - Dot * 0.5f, (1f - z.y) * BigInner - Dot * 0.5f);
             }
 
             for (int i = 0; i < bossHomes.Count; i++)
             {
-                Vector2 b = MinimapMath.WorldToMap(bossHomes[i], data.Center, data.Size, data.Yaw);
+                Vector2 b = MinimapMath.WorldToMap(bossHomes[i], center, size, data.Yaw);
                 bigBosses[i].style.translate = new Translate(b.x * BigInner - Skull * 0.5f, (1f - b.y) * BigInner - Skull * 0.5f);
             }
         }

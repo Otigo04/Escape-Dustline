@@ -6,8 +6,9 @@ using UnityEngine.SceneManagement;
 
 namespace Dustline.Raid
 {
-    // Drives the raid clock (RaidClock) of a raid map: puts up short banners, sends reinforcements in from the edge of the
-    // map that look for the player, alerts the patrols near the player, and opens every exit when the storm comes.
+    // Drives the raid clock (RaidClock) of a raid map: puts up short banners, opens every exit when the storm comes and lets
+    // it hurt afterwards (StormToll). Only with RaidClockSettings.Reinforcements, which no map uses, it also sends squads in
+    // from the edge of the map that look for the player, and alerts the patrols near him.
     // Creates itself in raid scenes whose map has a clock (RaidMaps), never in the tutorial or the cheat arena.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class RaidEscalation : MonoBehaviour
@@ -75,6 +76,8 @@ namespace Dustline.Raid
             clock = new RaidClock(easy ? BeginnerValeria.Clock(settings) : settings);
             random = new System.Random();
             current = this;
+            if (!settings.Reinforcements)
+                gameObject.AddComponent<StormToll>().Init(clock, easy);
             if (raidMap.Id == "valeria" && !easy)
                 AssignValeriaTiers(random);
         }
@@ -125,16 +128,18 @@ namespace Dustline.Raid
             switch (e.Kind)
             {
                 case RaidClockEventKind.Warning:
-                    Say($"Dust storm in {ExitRules.Clock(clock.Remaining)}. Head for an exit");
+                    Say(clock.Settings.Reinforcements
+                        ? $"Dust storm in {ExitRules.Clock(clock.Remaining)}. Head for an exit"
+                        : StormToll.EarlyWarning(clock.Remaining, easy));
                     break;
                 case RaidClockEventKind.Phase when e.Phase == RaidPhase.Reinforcements:
                     Say("They heard you. Reinforcements incoming");
                     break;
                 case RaidClockEventKind.Phase when e.Phase == RaidPhase.LastCall:
-                    Say("The storm is closing in. Every exit is open, get out!");
+                    Say(clock.Settings.Reinforcements ? "The storm is closing in. Every exit is open, get out!" : StormToll.LastCall(clock.LastCallRemaining));
                     break;
                 case RaidClockEventKind.Phase when e.Phase == RaidPhase.Overtime:
-                    Say("The storm is here. They are hunting you");
+                    Say(clock.Settings.Reinforcements ? "The storm is here. They are hunting you" : StormToll.Here);
                     break;
                 case RaidClockEventKind.Wave:
                     int count = clock.Allowed(e.Count, reinforcements.Count);
@@ -154,8 +159,8 @@ namespace Dustline.Raid
         // Moves the clock on to the warning before the storm. False if the raid is past it.
         public bool SkipToWarning() => SkipToTime(clock.Duration - clock.Settings.WarnBefore);
 
-        // Moves the clock on to the start of a phase. False if the raid is past it.
-        public bool SkipTo(RaidPhase phase) => SkipToTime(
+        // Moves the clock on to the start of a phase. False if the raid is past it, or the map has no such phase.
+        public bool SkipTo(RaidPhase phase) => (phase != RaidPhase.Reinforcements || clock.Settings.Reinforcements) && SkipToTime(
             phase == RaidPhase.Overtime ? clock.OvertimeTime : phase == RaidPhase.LastCall ? clock.Duration : phase == RaidPhase.Reinforcements ? clock.ReinforceTime : 0f);
 
         bool SkipToTime(float seconds)
@@ -190,7 +195,7 @@ namespace Dustline.Raid
 
         int SpawnWave(RaidManager manager, int count, bool overtime)
         {
-            if (manager.Player == null || !TryPickSpot(manager.Player.transform.position, out Vector3 at))
+            if (!clock.Settings.Reinforcements || manager.Player == null || !TryPickSpot(manager.Player.transform.position, out Vector3 at))
                 return 0;
 
             var spawned = new List<RangedEnemy>();
@@ -307,9 +312,9 @@ namespace Dustline.Raid
         }
 
         // The patrols and guards close to the player go and look where the player is. Bosses stay home.
-        static void AlertNearby(RaidManager manager)
+        void AlertNearby(RaidManager manager)
         {
-            if (manager.Player == null)
+            if (!clock.Settings.Reinforcements || manager.Player == null)
                 return;
             Vector3 player = manager.Player.transform.position;
             foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
@@ -326,7 +331,7 @@ namespace Dustline.Raid
         // Reinforcements keep coming towards the player until they find the player.
         void Hunt(RaidManager manager)
         {
-            if (manager.Player == null)
+            if (!clock.Settings.Reinforcements || manager.Player == null)
                 return;
             Vector3 player = manager.Player.transform.position;
             foreach (RangedEnemy enemy in reinforcements)
