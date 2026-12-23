@@ -53,7 +53,7 @@ namespace Dustline.Tests
                 RaidClockSettings easy = BeginnerValeria.Clock(from);
                 Assert.AreEqual(1, easy.WaveSize);
                 Assert.That(easy.OvertimeWaveSize, Is.LessThanOrEqualTo(2));
-                Assert.That(easy.MaxAlive, Is.LessThanOrEqualTo(3));
+                Assert.That(easy.MaxAlive, Is.LessThanOrEqualTo(2));
             }
             Assert.AreEqual(before, normal.WaveSize);
         }
@@ -79,6 +79,46 @@ namespace Dustline.Tests
                     Assert.AreEqual(1, brains.Single(b => b.Members.Any(m => m.Definition.Rank == EnemyRank.Boss)).Members.Count);
                     Assert.IsTrue(left.Any(e => e.Definition.Rank == EnemyRank.Raider), "raider quests stay possible");
                     CollectionAssert.AreEquivalent(brains.SelectMany(b => b.Members), left, "nobody without a squad");
+                }
+                finally
+                {
+                    EditorSceneManager.ClosePreviewScene(scene);
+                }
+            }
+        }
+
+        [Test]
+        public void EveryStart_IsClear_AndTheSquadsStandApart()
+        {
+            RaidMap map = RaidMaps.All.First(m => m.Id == "valeria");
+            for (int i = 0; i < map.Spawns.Length; i++)
+            {
+                int level = i % 2 == 0 ? 1 : 8;
+                var start = new Vector3(map.Spawns[i].x, 0f, map.Spawns[i].y);
+                var scene = EditorSceneManager.OpenPreviewScene("Assets/_Project/Scenes/Raid.unity");
+                try
+                {
+                    GameObject[] roots = scene.GetRootGameObjects();
+                    BeginnerValeria.Thin(roots, i * 31);
+                    BeginnerValeria.Space(roots, start, level, i * 31);
+                    SquadBrain[] brains = roots.SelectMany(r => r.GetComponentsInChildren<SquadBrain>(true)).ToArray();
+                    RangedEnemy[] left = roots.SelectMany(r => r.GetComponentsInChildren<RangedEnemy>(true)).ToArray();
+                    float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+
+                    Assert.That(left.Length, Is.InRange(4, BeginnerValeria.MostEnemies(level)), $"start {i}");
+                    Assert.AreEqual(1, left.Count(e => e.Definition.Rank == EnemyRank.Boss));
+                    Assert.IsTrue(left.Any(e => e.Definition.Rank == EnemyRank.Raider), "raider quests stay possible");
+                    Assert.IsTrue(left.Any(e => e.Definition.Rank == EnemyRank.Scavenger), "scavenger quests stay possible");
+                    CollectionAssert.AreEquivalent(brains.SelectMany(b => b.Members), left, "nobody without a squad");
+                    foreach (RangedEnemy enemy in left)
+                        Assert.That(Flat(enemy.transform.position, start), Is.GreaterThan(BeginnerValeria.StartClear - 4f), $"start {i}: {enemy.name}");
+                    foreach (SquadBrain brain in brains)
+                    {
+                        Assert.IsTrue(brain.Waypoints.All(w => Flat(w, start) >= BeginnerValeria.RouteClear), $"start {i}: {brain.name} walks by");
+                        foreach (SquadBrain other in brains)
+                            if (other != brain)
+                                Assert.That(Flat(brain.Members[0].transform.position, other.Members[0].transform.position), Is.GreaterThan(BeginnerValeria.Apart - 4f));
+                    }
                 }
                 finally
                 {

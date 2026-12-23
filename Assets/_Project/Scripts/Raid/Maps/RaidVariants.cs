@@ -62,9 +62,19 @@ namespace Dustline.Raid
                 foreach (RaidVariantMark mark in root.GetComponentsInChildren<RaidVariantMark>(true))
                     if (mark != null && !active.Contains(mark.Variant))
                         DestroyImmediate(mark.gameObject);
-            if (BeginnerValeria.ActiveIn(gameObject.scene.name))
+            bool easy = BeginnerValeria.ActiveIn(gameObject.scene.name);
+            if (easy)
                 BeginnerValeria.Thin(gameObject.scene.GetRootGameObjects(), LastSeed);
             RaidSpawns.Apply(gameObject.scene.name, gameObject.scene.GetRootGameObjects(), LastSeed, ForcedSeed.HasValue);
+            if (easy)
+                foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+                {
+                    var player = root.GetComponentInChildren<Player.PlayerController>(true);
+                    if (player == null)
+                        continue;
+                    BeginnerValeria.Space(gameObject.scene.GetRootGameObjects(), player.transform.position, Save.GameSession.Current.Profile.Level, LastSeed);
+                    break;
+                }
         }
     }
 }

@@ -6,7 +6,8 @@ using UnityEngine;
 namespace Dustline.Raid
 {
     // Valeria is the first map. Up to level 10 it goes easy on the player: the enemies stand alone, now and then two of them,
-    // the Warlord has no guards, nobody is a veteran or champion, and reinforcements come one at a time. From level 11 on
+    // the Warlord has no guards, nobody is a veteran or champion, and reinforcements come one at a time. Nobody stands near
+    // the start, the squads keep their distance from each other and do not go to war with each other. From level 11 on
     // everything is as the map was built. The tutorial has its own scene and is not touched, nor is the cheat arena.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class BeginnerValeria
@@ -15,6 +16,19 @@ namespace Dustline.Raid
         public const int LastEasyLevel = 10;
         public const float PairChance = 0.2f;
         public const int MostPairs = 2;
+
+        // nobody this close to where the raid starts, and no round leads by there
+        public const float StartClear = 32f;
+        public const float RouteClear = 25f;
+        // between two squads: a shot (NoiseBus.PlayerShot) calls the next one only from in between
+        public const float Apart = 24f;
+        // the very first levels are quieter still
+        public const int LastFirstLevel = 3;
+        public const int MostAtFirst = 7;
+        public const int Most = 10;
+
+        // How many enemies stand on the map at the start, the Warlord included.
+        public static int MostEnemies(int level) => level <= LastFirstLevel ? MostAtFirst : Most;
 
         public static bool AppliesTo(string mapId, int level) => mapId == MapId && level <= LastEasyLevel;
 
@@ -70,7 +84,7 @@ namespace Dustline.Raid
             RaidClockSettings easy = normal.Copy();
             easy.WaveSize = 1;
             easy.OvertimeWaveSize = Mathf.Min(normal.OvertimeWaveSize, 2);
-            easy.MaxAlive = Mathf.Min(normal.MaxAlive, 3);
+            easy.MaxAlive = Mathf.Min(normal.MaxAlive, 2);
             return easy;
         }
 
@@ -117,6 +131,86 @@ namespace Dustline.Raid
                 for (int i = 0; i < route.Length; i++)
                     route[i] = brain.Waypoints[i];
                 brain.Setup(brain.Routine, route, stay.ToArray());
+            }
+        }
+
+        // Which squads stay (indexes). The boss always does. Of the others raiders and scavengers take turns, so quests for
+        // both stay possible; each one far enough from the start and from those already chosen, until the map is full.
+        public static List<int> Choose(IReadOnlyList<Vector3> at, IReadOnlyList<EnemyRank> ranks, IReadOnlyList<int> sizes, Vector3 start,
+            int most, System.Random random)
+        {
+            var chosen = new List<int>();
+            var raiders = new List<int>();
+            var others = new List<int>();
+            int count = 0;
+            for (int i = 0; i < at.Count; i++)
+                if (ranks[i] == EnemyRank.Boss)
+                {
+                    chosen.Add(i);
+                    count += sizes[i];
+                }
+                else if (Flat(at[i], start) >= StartClear)
+                    (ranks[i] == EnemyRank.Raider ? raiders : others).Insert(random.Next((ranks[i] == EnemyRank.Raider ? raiders : others).Count + 1), i);
+
+            for (bool raider = true; raiders.Count + others.Count > 0; raider = !raider)
+            {
+                List<int> from = raider && raiders.Count > 0 || others.Count == 0 ? raiders : others;
+                int next = from[0];
+                from.RemoveAt(0);
+                if (count + sizes[next] > most || chosen.Exists(c => Flat(at[c], at[next]) < Apart))
+                    continue;
+                chosen.Add(next);
+                count += sizes[next];
+            }
+            return chosen;
+        }
+
+        static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+
+        // Takes away the squads that are too close to the start or to each other. Called once the start of this raid is
+        // settled, after Thin and before anybody counts the enemies.
+        public static void Space(IEnumerable<GameObject> roots, Vector3 start, int level, int seed)
+        {
+            var brains = new List<SquadBrain>();
+            var at = new List<Vector3>();
+            var ranks = new List<EnemyRank>();
+            var sizes = new List<int>();
+            foreach (GameObject root in roots)
+                foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
+                {
+                    RangedEnemy first = null;
+                    foreach (RangedEnemy enemy in brain.Members)
+                        if (enemy != null && enemy.Definition != null && (first == null || enemy.Definition.Rank == EnemyRank.Boss))
+                            first = enemy;
+                    if (first == null)
+                        continue;
+                    brains.Add(brain);
+                    at.Add(first.transform.position);
+                    ranks.Add(first.Definition.Rank);
+                    sizes.Add(brain.Members.Count);
+                }
+
+            List<int> stay = Choose(at, ranks, sizes, start, MostEnemies(level), new System.Random(seed ^ 0x51ED270B));
+            for (int i = 0; i < brains.Count; i++)
+            {
+                SquadBrain brain = brains[i];
+                var members = new List<RangedEnemy>(brain.Members);
+                if (!stay.Contains(i))
+                {
+                    foreach (RangedEnemy enemy in members)
+                        if (enemy != null)
+                            Object.DestroyImmediate(enemy.gameObject);
+                    // only the brain: its object may carry the camp's things
+                    Object.DestroyImmediate(brain);
+                    continue;
+                }
+
+                foreach (Vector3 point in brain.Waypoints)
+                    if (Flat(point, start) < RouteClear)
+                    {
+                        brain.Setup(SquadRoutine.Guard, null, members.ToArray());
+                        break;
+                    }
             }
         }
     }

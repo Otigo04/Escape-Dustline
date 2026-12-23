@@ -140,7 +140,9 @@ namespace Dustline.Raid
                     int count = clock.Allowed(e.Count, reinforcements.Count);
                     if (count > 0 && SpawnWave(manager, count, e.Phase == RaidPhase.Overtime) > 0 && e.Phase == RaidPhase.Reinforcements && clock.Elapsed > clock.ReinforceTime + 1f)
                         Say("More of them are coming");
-                    AlertNearby(manager);
+                    // a beginner does not get the whole neighbourhood on top
+                    if (!easy)
+                        AlertNearby(manager);
                     break;
             }
         }
@@ -331,7 +333,7 @@ namespace Dustline.Raid
                 if (enemy.Mind != null && enemy.Mind.State != MindState.Engaged)
                     enemy.Mind.Alarm(player);
             // in the storm everybody hunts
-            if (clock.Phase == RaidPhase.Overtime)
+            if (clock.Phase == RaidPhase.Overtime && !easy)
                 AlertNearby(manager);
         }
     }
