@@ -29,7 +29,7 @@ namespace Dustline.EditorTools
         }
 
         // a new number imports every sound again
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessAudio()
         {
@@ -52,7 +52,8 @@ namespace Dustline.EditorTools
 
             AudioImporterSampleSettings settings = importer.defaultSampleSettings;
             settings.compressionFormat = AudioCompressionFormat.Vorbis;
-            settings.quality = music ? 0.6f : 0.5f;
+            // Unity does not get smaller than this with less quality; what counts is the length of the tracks (at most 90 s)
+            settings.quality = music ? 0.4f : 0.5f;
             settings.preloadAudioData = !music;
             if (music)
                 settings.loadType = AudioClipLoadType.Streaming;
@@ -65,7 +66,8 @@ namespace Dustline.EditorTools
 
             bool light = path.Contains("/Footsteps/") || path.Contains("/Foley/") || path.Contains("/UI/") || ambience;
             AudioImporterSampleSettings mobile = settings;
-            if (light)
+            // music: nothing above 16 kHz, no phone speaker plays that
+            if (light || music)
             {
                 mobile.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
                 mobile.sampleRateOverride = 32000;

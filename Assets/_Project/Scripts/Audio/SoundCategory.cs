@@ -41,7 +41,7 @@ namespace Dustline.Audio
             {
                 case SoundCategory.Weapons: return new CategoryMix(1f, 80, 6, 0.75f, 3f, 28f);
                 case SoundCategory.Impacts: return new CategoryMix(0.9f, 60, 5, 0.8f, 2f, 22f);
-                case SoundCategory.Footsteps: return new CategoryMix(0.85f, 20, 4, 0.7f, 1.5f, 16f);
+                case SoundCategory.Footsteps: return new CategoryMix(1f, 20, 4, 0.7f, 1.5f, 16f);
                 case SoundCategory.Foley: return new CategoryMix(0.9f, 50, 4, 0.6f, 2f, 20f);
                 case SoundCategory.UI: return new CategoryMix(0.8f, 90, 3, 0f, 1f, 10f);
                 default: return new CategoryMix(1f, 100, 2, 0f, 1f, 10f);

@@ -79,3 +79,48 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | CC0 | `ice_splash` |
 | [Hunting horn tone](https://commons.wikimedia.org/wiki/File:Hunting_horn_tone.ogg) | CC0 | `season_horn`, `stag_call` |
 | [Wolf howls](https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg) | gemeinfrei | `wolf_howl` |
+
+## Musik, zweite Auswahl
+
+38 von Orhan ausgesuchte Stücke, Lizenz auf jeder Seite am 23.12.2026 geprüft. Umgewandelt in Ogg Vorbis (44,1 kHz, stereo), auf -16 LUFS gebracht, Spitzen höchstens -1 dB (echter Limiter). Stille am Anfang und Ende ist abgeschnitten. Damit das Spiel klein bleibt, ist jedes Stück höchstens 90 Sekunden lang (längere enden mit 1,5 s Ausblendung; lange Kampf- und Boss-Stücke beginnen, wo die Musik schon läuft). Die vollen Originale liegen in `~/Dustline/Musik-Auswahl/original`.
+
+| Quelle | Autor | Lizenz | Steckt in |
+|---|---|---|---|
+| [Wasteland Caravan](https://opengameart.org/content/wasteland-caravan) | vitalezzz | CC0 | `music_base_03` |
+| [Desert Settlement](https://opengameart.org/content/desert-settlement) | vitalezzz | CC0 | `music_base_04` |
+| [Lone Scavenger](https://opengameart.org/content/lone-scavenger) | vitalezzz | CC0 | `music_base_05` |
+| [Un désert](https://opengameart.org/content/un-d%C3%A9sert) | Loyalty Freak Music | CC0 | `music_base_06` |
+| [A Small Fire Will Do (Calming Loop)](https://opengameart.org/content/a-small-fire-will-do-calming-loop) | Trex0n | CC0 | `music_base_07` |
+| [In the middle of nowhere](https://opengameart.org/content/in-the-middle-of-nowhere) | Centurion_of_war | CC0 | `music_base_08` |
+| [Lonely Echoes](https://opengameart.org/content/lonely-echoes) | Tsorthan Grove | CC0 | `music_base_09` |
+| [Balance](https://opengameart.org/content/balance-0) | Loyalty Freak Music | CC0 | `music_base_10` |
+| [Richer](https://opengameart.org/content/richer) | Pro Sensory | CC0 | `music_base_11` |
+| [November Snow](https://opengameart.org/content/november-snow) | cynicmusic | CC0 | `music_base_12` |
+| [World Fell (The World Fell Silent)](https://opengameart.org/content/the-world-fell-silent) | Tsorthan Grove | CC0 | `music_explore_03` |
+| [Outpost (The World Fell Silent)](https://opengameart.org/content/the-world-fell-silent) | Tsorthan Grove | CC0 | `music_explore_04` |
+| [Dirty Rain (The World Fell Silent)](https://opengameart.org/content/the-world-fell-silent) | Tsorthan Grove | CC0 | `music_explore_05` |
+| [Wastelands](https://opengameart.org/content/wastelands) | Tsorthan Grove | CC0 | `music_explore_06` |
+| [Dark Ambient Drone](https://opengameart.org/content/dark-ambient-drone) | Tsorthan Grove | CC0 | `music_explore_07` |
+| [Menacing Otherworld](https://opengameart.org/content/menacing-otherworld) | Ruskerdax | CC0 | `music_explore_08` |
+| [Mevalian Winter](https://opengameart.org/content/mevalian-winter) | Tsorthan Grove | CC0 | `music_explore_09` |
+| [Long Winter](https://opengameart.org/content/long-winter) | Indieteur | CC0 | `music_explore_10` |
+| [Forest Exploration](https://opengameart.org/content/forest-exploration) | Tsorthan Grove | CC0 | `music_explore_11` |
+| [Frozen Desert (1:12)](https://opengameart.org/content/frozen-desert-112) | Dizzy Crow | CC0 | `music_explore_12` |
+| [Factory ambiance](https://opengameart.org/content/factory-ambiance) | yd | CC0 | `music_explore_13` |
+| [Dark Forest Theme](https://opengameart.org/content/dark-forest-theme) | cynicmusic | CC0 | `music_explore_14` |
+| [Machines](https://opengameart.org/content/machines) | Tsorthan Grove | CC0 | `music_combat_02` |
+| [Fight or Flee](https://opengameart.org/content/fight-or-flee) | Tsorthan Grove | CC0 | `music_combat_03` |
+| [The Hunt](https://opengameart.org/content/the-hunt) | Sudocolon | CC0 | `music_combat_04` |
+| [Sigil](https://opengameart.org/content/sigil) | Kistol | CC0 | `music_combat_05` |
+| [Hunter-class Lifeform](https://opengameart.org/content/hunter-class-lifeform) | vitalezzz | CC0 | `music_combat_06` |
+| [Action Man](https://opengameart.org/content/action-man) | Indieteur | CC0 | `music_combat_07` |
+| [Bloody Tribute](https://opengameart.org/content/bloody-tribute) | Eldritch Grim | CC0 | `music_combat_08` |
+| [Swordfight III](https://opengameart.org/content/swordfight-iii) | Kistol | CC0 | `music_combat_09` |
+| [Chase](https://opengameart.org/content/chase-2) | Adiutorium | CC0 | `music_combat_10` |
+| [Heavy Boss Battle 1](https://opengameart.org/content/heavy-boss-battle-1) | MintoDog | CC0 | `music_boss_02` |
+| [Boss Battle #8 Metal](https://opengameart.org/content/boss-battle-8-metal) | nene | CC0 | `music_boss_03` |
+| [Boss Battle Music](https://opengameart.org/content/boss-battle-music) | SubspaceAudio | CC0 | `music_boss_04` |
+| [Boss Battle #6 Metal](https://opengameart.org/content/boss-battle-6-metal) | nene | CC0 | `music_boss_05` |
+| [Determined Pursuit (epic orchestra loop)](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | Emma_MA | CC0 | `music_boss_06` |
+| [The Final Battle](https://opengameart.org/content/the-final-battle) | skrjablin | CC0 | `music_boss_07` |
+| [Boss Battle #9 (Metal)](https://opengameart.org/content/boss-battle-9-metal) | nene | CC0 | `music_boss_08` |

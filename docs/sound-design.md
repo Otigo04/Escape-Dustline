@@ -82,7 +82,32 @@ Stellschrauben (alle in `tools/audio/params.py`):
 - Import: mono, Vorbis 0.5, kurze Clips „Decompress On Load“, längere „Compressed In Memory“; Android/iOS: Schritte,
   Foley, UI mit 32 kHz.
 
-## Noch nicht fertig: Musik und Umgebungsgeräusche (Phase 2)
+## Musik (Stand 23.12.)
+
+46 Stücke in `Assets/_Project/Audio/Music`, alle CC0, Herkunft in `QUELLEN.md`. Stücke 03 und höher (bei Kampf und Boss ab 02)
+liegen bei -16 LUFS. Die acht älteren sind leiser, `MusicDirector.Trim` gleicht das beim Abspielen aus.
+
+| Karte | Tag (`music_explore_NN`) | Nacht (`music_night_01`, `02` und dazu) |
+|---|---|---|
+| Valeria, Tutorial | 01, 02, 03, 06 | – |
+| Suburbs | 02, 04, 05 | `music_explore_08` |
+| Industrial | 05, 07, 08 | `music_explore_07` |
+| Harvest | 01, 06, 11 | `music_explore_14` |
+| Depot | 04, 08, 13 | `music_explore_08` |
+| Forest | 09, 10, 11, 14 | `music_explore_14` |
+| Quarry | 04, 06, 07, 12 | `music_explore_07` |
+
+Camp, Kampf und Boss nehmen alle Stücke ihrer Gruppe. Eine neue Karte ohne Eintrag nimmt alle Explore- bzw. Night-Stücke.
+Die Tabelle steht in `MusicDirector.MapSet`.
+
+- **Übergänge:** Kampf und Boss blenden in 0,5 s ein und nach dem Kampf in 3,5 s aus. Das Stück der Karte wartet so lange und
+  läuft an derselben Stelle weiter. Am Ende eines Stücks folgt das nächste mit 3 s Überblendung; erst wenn alle dran waren,
+  wiederholt sich eins.
+- **Lautstärke:** `OutputLimiter` hebt die ganze Mischung um 12 dB an und hält Spitzen bei -1 dB. Hörbarer Musikpegel
+  (`MusicDirector.Level`): Camp 0,7, Kampf und Boss 0,5, Erkunden und Nacht 0,4, Ambience-Bett 1,6 (`MusicPlayer`).
+  Die Pegel der Dateien (Tabelle oben) bleiben wie sie sind.
+
+## Alter Plan: Musik und Umgebungsgeräusche (Phase 2, überholt)
 
 Gewünscht (Orhan, 20.12.): Base chillig/warm (2–3 Loops à ~2 min, gleiche Tonart), Raid zurückhaltend-actionreich mit
 Ebenen (Erkunden / Alarm / Kampf, nach ~10 s ohne Kampf sanft zurück), Nachtvariante dunkler; Ambience-Betten (Tag: Wind,

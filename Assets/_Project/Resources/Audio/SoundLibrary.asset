@@ -359,19 +359,57 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 3b46aaa9a96cbe34a9d2232cf41f1664, type: 3}
     - {fileID: 8300000, guid: 7242e5b4888ec6f4c859548d04d6e421, type: 3}
+    - {fileID: 8300000, guid: 6a07619f42a554c3e8e1507d0ef1cae4, type: 3}
+    - {fileID: 8300000, guid: 27eb7f51aece9401f9be18ac321b14af, type: 3}
+    - {fileID: 8300000, guid: 7a8fe782d0f004fc3acc5d73c5debc43, type: 3}
+    - {fileID: 8300000, guid: 690f1368e1f06450b9199d0fa5d1ed1e, type: 3}
+    - {fileID: 8300000, guid: fccec61ec4ff0496aa68bbfbdfc09388, type: 3}
+    - {fileID: 8300000, guid: 2efca52c9157b4b1fb5ddac1ae52a161, type: 3}
+    - {fileID: 8300000, guid: 2c38d60d0930144b4967f5d5a549e1bd, type: 3}
+    - {fileID: 8300000, guid: 80bfd1ba51b894d9fb21650421b78a50, type: 3}
+    - {fileID: 8300000, guid: a5b6a6d9ed2074c0597bde96b40ff28b, type: 3}
+    - {fileID: 8300000, guid: edce7663e7f2c40438a9b7dad186e938, type: 3}
   - id: music_boss
     category: 5
     clips:
     - {fileID: 8300000, guid: 661cbced59307c24bbeda57184e919ff, type: 3}
+    - {fileID: 8300000, guid: 3c2b44ddad2b64ded8dc4695744d89f0, type: 3}
+    - {fileID: 8300000, guid: 000dd29a55061441f98a0ee522172c80, type: 3}
+    - {fileID: 8300000, guid: 68bbc7789ff8f4638a23498be9a321b0, type: 3}
+    - {fileID: 8300000, guid: 0bde632a8eb634bb082e16ab72adda8a, type: 3}
+    - {fileID: 8300000, guid: 7fdd347ad215d4fbc8442449775f056b, type: 3}
+    - {fileID: 8300000, guid: df4bfb46c0e62462795b93d82a135104, type: 3}
+    - {fileID: 8300000, guid: 700c56cb6d1d641fbbbb9bd76c49ada8, type: 3}
   - id: music_combat
     category: 5
     clips:
     - {fileID: 8300000, guid: 0fdbc1b4dfcb91c41917cdfacf9a33a4, type: 3}
+    - {fileID: 8300000, guid: 61a3b4e5b542540c9b56f8ed2d1a9e0f, type: 3}
+    - {fileID: 8300000, guid: ed16f735ce0e94cc6a2634ae78fe7018, type: 3}
+    - {fileID: 8300000, guid: 9bb7e1b7b27b64ebbbbb7c13b194304c, type: 3}
+    - {fileID: 8300000, guid: b34e30c3310204cc29955027cab5f5c5, type: 3}
+    - {fileID: 8300000, guid: 7708eb82477e24d7cb67b533e1a8b6fc, type: 3}
+    - {fileID: 8300000, guid: 270f05b5d963d48caada018f2ab029ed, type: 3}
+    - {fileID: 8300000, guid: 214508887669d4f6a8455f2179810472, type: 3}
+    - {fileID: 8300000, guid: d10853c0b50e142f28694e0b1689d585, type: 3}
+    - {fileID: 8300000, guid: 153aefa8e4c5247f880d8bc33644fa12, type: 3}
   - id: music_explore
     category: 5
     clips:
     - {fileID: 8300000, guid: 372d0923a48d7ca41a20a9b8ecc20de2, type: 3}
     - {fileID: 8300000, guid: 1afda774e4e21e941a2b4fad33953b30, type: 3}
+    - {fileID: 8300000, guid: a4001ddff8ed64f6b92267cfdc451da1, type: 3}
+    - {fileID: 8300000, guid: 358618c57eabd4071aa8545b22be9d79, type: 3}
+    - {fileID: 8300000, guid: 3745523912f0e400a97f35dac72fb881, type: 3}
+    - {fileID: 8300000, guid: 5599ab1fc7e3546768e06efab5033cb9, type: 3}
+    - {fileID: 8300000, guid: 32f029ce3db0b40a8868cde73a9df466, type: 3}
+    - {fileID: 8300000, guid: 36d4e3e99136d4505b413b11473303be, type: 3}
+    - {fileID: 8300000, guid: d7318c94e7db548fbaa520885e0557a8, type: 3}
+    - {fileID: 8300000, guid: 8749dbf7af1b143f0bcfde0f6140ca10, type: 3}
+    - {fileID: 8300000, guid: 47b6f1313f89c438e87a8928f98a6af7, type: 3}
+    - {fileID: 8300000, guid: b0380afba641d4993973ae1475970a2d, type: 3}
+    - {fileID: 8300000, guid: 4630dc4adbc824d84afe34f39ea2d2aa, type: 3}
+    - {fileID: 8300000, guid: c7177dc3f8b1a4a5d9c9eedab3e2297d, type: 3}
   - id: music_night
     category: 5
     clips:

@@ -121,6 +121,7 @@ namespace Dustline.Audio
             var listenerObject = new GameObject("Audio Listener (player)");
             listenerObject.transform.SetParent(transform, false);
             listenerObject.AddComponent<AudioListener>();
+            listenerObject.AddComponent<AudioOutput>();
             listener = listenerObject.transform;
 
             Footsteps = new FootstepTracker(this);

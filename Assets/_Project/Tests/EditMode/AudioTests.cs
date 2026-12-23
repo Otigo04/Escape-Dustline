@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Dustline.Audio;
 using Dustline.Combat;
+using Dustline.Core;
 using Dustline.Profile;
 using NUnit.Framework;
 using UnityEngine;
@@ -89,6 +90,150 @@ namespace Dustline.Tests
                     mood = MusicDirector.Fallback(mood);
                 Assert.AreEqual(MusicMood.None, mood, start.ToString());
             }
+        }
+
+        static readonly string[] RaidScenes =
+        {
+            SceneNames.Raid, SceneNames.RaidTutorial, SceneNames.RaidSuburbs, SceneNames.RaidIndustrial, SceneNames.RaidHarvest,
+            SceneNames.RaidDepot, SceneNames.RaidForest, SceneNames.RaidQuarry
+        };
+
+        // a misspelled name in the table would quietly shrink the set of a map
+        [Test]
+        public void Music_MapSets_NameOnlyFilesThatExist_AndLeaveNoneOut()
+        {
+            var files = new HashSet<string>();
+            foreach (string file in AudioFiles())
+                files.Add(Path.GetFileNameWithoutExtension(file));
+
+            var used = new HashSet<string>();
+            foreach (string scene in RaidScenes)
+                foreach (MusicMood mood in new[] { MusicMood.Explore, MusicMood.Night })
+                {
+                    IReadOnlyList<string> set = MusicDirector.MapSet(mood, scene);
+                    if (set == null)
+                        continue;
+                    Assert.GreaterOrEqual(set.Count, 3, scene + " " + mood);
+                    CollectionAssert.AllItemsAreUnique(set, scene);
+                    foreach (string track in set)
+                    {
+                        Assert.IsTrue(files.Contains(track), scene + ": " + track);
+                        used.Add(track);
+                    }
+                }
+
+            foreach (string file in files)
+                if (file.StartsWith("music_explore_") || file.StartsWith("music_night_"))
+                    Assert.IsTrue(used.Contains(file), file + " is never played");
+        }
+
+        [Test]
+        public void Music_EveryMapHasItsOwnDaySet_OthersTakeAll()
+        {
+            foreach (string scene in RaidScenes)
+                Assert.IsNotNull(MusicDirector.MapSet(MusicMood.Explore, scene), scene);
+            Assert.IsNull(MusicDirector.MapSet(MusicMood.Explore, "Raid_Later"));
+            Assert.IsNull(MusicDirector.MapSet(MusicMood.Night, "Raid_Later"));
+            Assert.IsNull(MusicDirector.MapSet(MusicMood.Combat, SceneNames.Raid));
+            Assert.IsNull(MusicDirector.MapSet(MusicMood.Base, SceneNames.Base));
+        }
+
+        [Test]
+        public void Music_FightCutsIn_AndLetsGoSlowly()
+        {
+            Assert.LessOrEqual(MusicDirector.FadeSeconds(MusicMood.Explore, MusicMood.Combat), 0.5f);
+            Assert.LessOrEqual(MusicDirector.FadeSeconds(MusicMood.Combat, MusicMood.Boss), 0.5f);
+            Assert.That(MusicDirector.FadeSeconds(MusicMood.Combat, MusicMood.Explore), Is.InRange(3f, 4f));
+            Assert.That(MusicDirector.FadeSeconds(MusicMood.Boss, MusicMood.Night), Is.InRange(3f, 4f));
+            Assert.IsTrue(MusicDirector.Resumes(MusicMood.Explore), "the map track waits during a fight");
+            Assert.IsTrue(MusicDirector.Resumes(MusicMood.Night));
+            Assert.IsFalse(MusicDirector.Resumes(MusicMood.Combat));
+            Assert.IsFalse(MusicDirector.Resumes(MusicMood.Boss));
+        }
+
+        [Test]
+        public void Music_NextTrackStartsBeforeTheEnd()
+        {
+            Assert.IsFalse(MusicDirector.NextIsDue(0f, 120f, true));
+            Assert.IsFalse(MusicDirector.NextIsDue(116f, 120f, true));
+            Assert.IsTrue(MusicDirector.NextIsDue(117.5f, 120f, true));
+            Assert.IsTrue(MusicDirector.NextIsDue(0f, 120f, false), "ended during a hitch");
+            Assert.IsFalse(MusicDirector.NextIsDue(1f, 2f, true), "a very short file still plays");
+        }
+
+        [Test]
+        public void Music_CrossfadeKeepsTheLoudness()
+        {
+            Assert.AreEqual(0f, MusicDirector.FadeGain(0f));
+            Assert.AreEqual(1f, MusicDirector.FadeGain(1f));
+            for (float mix = 0f; mix <= 1f; mix += 0.1f)
+            {
+                float a = MusicDirector.FadeGain(mix), b = MusicDirector.FadeGain(1f - mix);
+                Assert.AreEqual(1f, a * a + b * b, 0.001f);
+            }
+        }
+
+        // a volume above 1 would be cut off by Unity and the track would be too quiet
+        [Test]
+        public void Music_SourceVolumeStaysInRange()
+        {
+            foreach (string file in AudioFiles())
+            {
+                string track = Path.GetFileNameWithoutExtension(file);
+                if (track.StartsWith("music_"))
+                    Assert.LessOrEqual(MusicDirector.Level(MusicMood.Base) * MusicDirector.Trim(track) / OutputLimiter.Boost, 1f, track);
+            }
+
+            Assert.Less(MusicDirector.Level(MusicMood.Explore), MusicDirector.Level(MusicMood.Base), "steps stay on top");
+        }
+
+        [Test]
+        public void TrackPicker_PlaysAllBeforeRepeating_NeverTwiceInARow()
+        {
+            var picker = new TrackPicker();
+            var random = new System.Random(3);
+            string[] set = { "a", "b", "c", "d" };
+            string last = null;
+            CollectionAssert.AreEquivalent(set, new[] { picker.Next(set, random), picker.Next(set, random), picker.Next(set, random), last = picker.Next(set, random) });
+            for (int i = 0; i < 500; i++)
+            {
+                string pick = picker.Next(set, random);
+                Assert.AreNotEqual(last, pick);
+                CollectionAssert.Contains(set, pick);
+                last = pick;
+            }
+
+            // the next map shares the track that was just heard
+            string[] other = { last, "x" };
+            Assert.AreEqual("x", picker.Next(other, random));
+            Assert.AreEqual("solo", picker.Next(new[] { "solo" }, random));
+            Assert.AreEqual("solo", picker.Next(new[] { "solo" }, random));
+            Assert.IsNull(picker.Next(new string[0], random));
+        }
+
+        // ---------- output ----------
+
+        [Test]
+        public void OutputLimiter_LiftsQuietSound_AndNeverClips()
+        {
+            var limiter = new OutputLimiter();
+            limiter.SetSampleRate(48000);
+            var quiet = new[] { 0.01f, -0.02f, 0.05f, 0.1f };
+            limiter.Process(quiet, 2);
+            Assert.AreEqual(0.01f * OutputLimiter.Boost, quiet[0], 0.0001f);
+            Assert.AreEqual(0.1f * OutputLimiter.Boost, quiet[3], 0.0001f);
+
+            var loud = new float[9600];
+            for (int i = 0; i < loud.Length; i++)
+                loud[i] = Mathf.Sin(i * 0.05f) * 1.5f;
+            limiter.Process(loud, 2);
+            foreach (float s in loud)
+                Assert.LessOrEqual(Mathf.Abs(s), OutputLimiter.Ceiling + 0.0001f);
+
+            limiter.Process(new float[48000 * 2], 2);
+            var after = new[] { 0.1f, 0.1f };
+            limiter.Process(after, 2);
+            Assert.AreEqual(0.1f * OutputLimiter.Boost, after[0], 0.01f, "the gain comes back");
         }
 
         // ---------- selection logic ----------
