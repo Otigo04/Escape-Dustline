@@ -1972,7 +1972,7 @@ def plaza(r):
     # twelve big petals and twelve small ones between them, a zero in the heart
     F = []
     for i in range(12):
-        for R0, R1, w, k, a in ((3.6, 12.2, 1.15, ("blossom_d", "cloth_r"), i * math.pi / 6), (13.7, 19.2, .8, ("mint_d", "petrol_l"), (i + .5) * math.pi / 6)):
+        for R0, R1, w, k, a in ((3.6, 12.2, 1.15, ("sky", "sky_d"), i * math.pi / 6), (13.7, 19.2, .8, ("mint_d", "petrol_l"), (i + .5) * math.pi / 6)):
             u, v = Vector((math.sin(a), math.cos(a))), Vector((math.cos(a), -math.sin(a)))
             m_ = R0 + (R1 - R0) * .62
             e_ = R0 + (R1 - R0) * .9
