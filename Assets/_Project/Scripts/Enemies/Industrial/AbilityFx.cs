@@ -69,7 +69,7 @@ namespace Dustline.Enemies
             return free;
         }
 
-        // Hurts whoever may be hurt by this enemy in a circle on its floor. ground is a point on the floor.
+        // Hurts whoever may be hurt by this enemy in a circle on its floor, but nobody behind a wall. ground is a point on the floor.
         public static int HurtCircle(Vector3 ground, float radius, float damage, GameObject source, Faction faction, float shove = 0f)
         {
             int hurt = 0;
@@ -80,7 +80,7 @@ namespace Dustline.Enemies
                     continue;
                 Health victim = all[i];
                 Vector3 at = victim.transform.position;
-                if (BossMath.FlatDistance(at, ground) <= radius && Hurt(victim, ground, damage, source, faction, shove))
+                if (BossMath.FlatDistance(at, ground) <= radius && !Blast.Shielded(ground, victim) && Hurt(victim, ground, damage, source, faction, shove))
                     hurt++;
             }
             return hurt;

@@ -11,9 +11,9 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 - **Du passt jetzt durch, wo es so aussieht.** Die Spielfigur war für das Spiel viel breiter als im Bild und brauchte 1,16 m Platz, jetzt sind es 0,76 m. Dazu wurden auf sieben Karten enge Stellen geöffnet oder sichtbar geschlossen und Kisten aus Möbeln, Wracks und Balken geholt.
 - **Wände bleiben Wände.** Häuser verschwinden nicht mehr, wenn du daneben stehst. Verdeckt dich etwas, öffnet sich nur um dich herum ein rundes Loch. Was im Haus ist, siehst du erst drinnen oder durch die offene Tür.
-- **30 neue Quests** mit eigenen kleinen Geschichten (jetzt 340), dazu sieben Fehler in bestehenden Quests behoben.
-- **Gegner spielen fair.** Explosionen, Granaten und Geschütze treffen nicht mehr durch Wände, Wachen bemerken dich nicht mehr durch Wände, und niemand taucht mehr vor deinen Augen auf.
-- **Fehler melden mit einem Knopf.** F8 am PC, am Handy in den Einstellungen oder im Rucksack: Bild, Karte, Position und letzte Fehler landen in einem Ordner auf deinem Gerät. Es wird nichts verschickt.
+- **30 neue Quests** mit eigenen kleinen Geschichten (jetzt 340), dazu sieben Fehler in bestehenden Quests behoben. Sieben Belohnungen, die es im Spiel nicht gab, sind jetzt echte: Scout Helmet, Scout Pack, Gold Jacket und Ausrüstung bei der Entscheidung am Ende von Akt 5.
+- **Gegner spielen fair.** Explosionen, Granaten, Geschütze und Flächenangriffe der Bosse treffen nicht mehr durch Wände, Wachen bemerken dich nicht mehr durch Wände, und niemand taucht mehr vor deinen Augen auf.
+- **Fehler melden mit einem Knopf.** F8 am PC, am Handy in den Einstellungen, im Rucksack oder nach dem Raid: Bild, Karte, Position und letzte Fehler landen in einem Ordner auf deinem Gerät. Es wird nichts verschickt.
 - **Der gelbe Ring im Tutorial** verschwindet nicht mehr im Boden.
 - **Neue Sounds:** Wolf und Turmfalke haben echte Aufnahmen.
 

@@ -46,7 +46,7 @@ namespace Dustline.UI
             safe.pickingMode = PickingMode.Ignore;
             root.Add(safe);
             // the HUD lies below the buttons and windows added after it
-            hud = new RaidHud(safe, manager, ShowToast);
+            hud = new RaidHud(safe, manager, ShowToast, () => ReportBug(null));
 
             var ctx = new HubContext
             {

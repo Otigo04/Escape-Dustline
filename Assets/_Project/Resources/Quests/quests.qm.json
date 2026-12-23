@@ -192,7 +192,7 @@
         { "kind": "HANDIN", "item": "syringe", "count": 1 },
         { "kind": "HANDIN", "item": "surgical_kit", "count": 1 }
       ],
-      "reward": { "coins": 250, "crystals": 10, "xp_tier": "Boss", "title": "Medic", "cosmetic": "Medic Armband" }
+      "reward": { "coins": 250, "crystals": 10, "xp_tier": "Boss", "title": "Medic", "cosmetic": "backpack_scout" }
     },
 
     {

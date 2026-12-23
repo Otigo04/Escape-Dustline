@@ -203,6 +203,13 @@ namespace Dustline.Quests
             return place != null && !string.IsNullOrEmpty(place.name) ? place.name : placeId;
         }
 
+        // What the wardrobe calls it.
+        public static string CosmeticName(string id)
+        {
+            var catalog = UnityEngine.Resources.Load<Profile.CosmeticCatalog>("CosmeticCatalog");
+            return catalog != null && catalog.TryGet(id, out Profile.CosmeticDefinition cosmetic) ? cosmetic.DisplayName : id;
+        }
+
         // "+900 XP  180 coins  3 crystals  Blueprint: Molotov"
         public static string Reward(QuestReward r, Func<string, string> itemName)
         {
@@ -213,7 +220,7 @@ namespace Dustline.Quests
             foreach (QuestItemCount item in r.items)
                 parts.Add((item.count > 1 ? item.count + "x " : "") + (itemName != null ? itemName(item.item) : item.item));
             if (!string.IsNullOrEmpty(r.title)) parts.Add($"title \"{r.title}\"");
-            if (!string.IsNullOrEmpty(r.cosmetic)) parts.Add(r.cosmetic);
+            if (!string.IsNullOrEmpty(r.cosmetic)) parts.Add(CosmeticName(r.cosmetic));
             foreach (QuestDeal deal in r.deals)
                 parts.Add($"early deal: {(itemName != null ? itemName(deal.item) : deal.item)}");
             return string.Join("  ", parts);

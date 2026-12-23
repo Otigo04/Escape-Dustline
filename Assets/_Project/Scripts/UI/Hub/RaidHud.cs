@@ -22,6 +22,7 @@ namespace Dustline.UI
         readonly PlayerWeapon weapon;
         readonly DodgeAbility dodge;
         readonly System.Action<string> toast;
+        readonly System.Action reportBug;
         readonly ExtractionZone[] zones;
         readonly List<RangedEnemy> bosses = new List<RangedEnemy>();
         float flashAlpha;
@@ -59,11 +60,12 @@ namespace Dustline.UI
         public bool HealHidden { get; set; }
         public bool Tutorial { get; set; }
 
-        public RaidHud(VisualElement safeArea, RaidManager raid, System.Action<string> showToast)
+        public RaidHud(VisualElement safeArea, RaidManager raid, System.Action<string> showToast, System.Action onReportBug = null)
         {
             safe = safeArea;
             manager = raid;
             toast = showToast;
+            reportBug = onReportBug;
             health = raid.Player;
             inventory = raid.PlayerInventory;
             controller = health.GetComponent<PlayerController>();
@@ -474,7 +476,7 @@ namespace Dustline.UI
                 subtitle = $"LEVEL UP!  You are level {GameSession.Current.Profile.Level}  |  +1 skill point\n" +
                            $"+{RaidManager.TutorialCoins} coins   +{RaidManager.TutorialCrystals} crystals";
 
-            var show = new RaidResultShow(result, title, subtitle, manager.ReturnToBase);
+            var show = new RaidResultShow(result, title, subtitle, manager.ReturnToBase, reportBug);
             // what the raid did for the quests (Dustline.Quests) and the weapon: at most three lines, so the result keeps its size
             if (!manager.TutorialRun)
             {

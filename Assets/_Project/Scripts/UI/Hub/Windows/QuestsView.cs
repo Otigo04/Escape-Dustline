@@ -384,7 +384,7 @@ namespace Dustline.UI
                     chips.Add(chip);
                 }
                 if (!string.IsNullOrEmpty(r.title)) chips.Add(RewardText($"Title \"{r.title}\""));
-                if (!string.IsNullOrEmpty(r.cosmetic)) chips.Add(RewardText(r.cosmetic));
+                if (!string.IsNullOrEmpty(r.cosmetic)) chips.Add(RewardText(QuestText.CosmeticName(r.cosmetic)));
                 foreach (QuestDeal deal in r.deals)
                     chips.Add(RewardText("Early deal: " + book.World.ItemName(deal.item)));
             }

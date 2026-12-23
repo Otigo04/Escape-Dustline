@@ -144,7 +144,7 @@ namespace Dustline.Raid
                 if (body == null || body.IsDead || body.Team != Team.Enemy || QuarryModels.IsBoss(body) || QuarryModels.Feet(body) > 1.5f)
                     continue;
                 float amount = BlastMath.DamageAt(BossMath.FlatDistance(body.transform.position, at), BorderMineRules.EnemyExtra, BorderMineRules.BlastRadius);
-                if (amount > 0f)
+                if (amount > 0f && !Blast.Shielded(at, body))
                     body.TakeDamage(new DamageInfo(amount, Team.Player, body.transform.position, gameObject, DamageFlags.Explosive));
             }
             CombatFx.BigExplosion(at + Vector3.up * 0.35f, BorderMineRules.BlastRadius, false);

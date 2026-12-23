@@ -37,7 +37,7 @@ namespace Dustline.UI
         // Extra lines between the numbers and the items (quests, next goal).
         public VisualElement Middle { get; }
 
-        public RaidResultShow(RaidResult result, string title, string subtitle, System.Action onContinue)
+        public RaidResultShow(RaidResult result, string title, string subtitle, System.Action onContinue, System.Action onReport = null)
         {
             this.result = result;
             extracted = result.Outcome == RaidState.Extracted;
@@ -81,6 +81,15 @@ namespace Dustline.UI
             var button = UiKit.Btn("Continue", onContinue, "btn-primary", "btn-big");
             button.name = "result-continue";
             Add(button);
+            if (onReport != null)
+            {
+                var report = UiKit.Btn("Report a bug", onReport, "btn-small");
+                report.name = "result-report";
+                report.style.position = Position.Absolute;
+                report.style.right = 24f;
+                report.style.bottom = 24f;
+                Add(report);
+            }
 
             var rarities = new List<Rarity>();
             foreach (ItemStack stack in shown)

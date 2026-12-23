@@ -255,7 +255,7 @@
       "reward": { "coins": 900, "xp_tier": "XL", "items": [ { "item": "ruby_brooch", "count": 1 } ] }
     },
     {
-      "id": "Q-SD-14-04", "giver": "scrap_dealer", "chapter": 14, "rank": 4, "level": 27, "name": "Nothing to Declare", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-SD-14-03", "Q-MAIN-12-05" ],
+      "id": "Q-SD-14-04", "giver": "scrap_dealer", "chapter": 14, "rank": 4, "level": 27, "name": "Still Nothing to Declare", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-SD-14-03", "Q-MAIN-12-05" ],
       "offer": "My last trip was never finished. I was in the chapel on the far side, at night, with my bag, and I heard them pour the foundation. So I hid the bag behind the altar, went back with empty hands, and Albin said: 'Nothing to declare today?' It was the only time. Go there at night, child, and wait fifteen seconds until the eyes get used to it. Six of the hard ones are in the way. And come back over the white line.",
       "turnin": "Still wrapped in my kitchen towel! (she unwraps it on the counter: a stone that shines, and a small skull that grins) That was for my old age, child. And look, I got old without it. So it is yours. ... If anybody asks you at a border what you have in the bag, you look him in the eye and say good morning. That is the whole trick. It was always the whole trick.",
       "objectives": [

@@ -566,7 +566,7 @@ namespace Dustline.Raid
             void Row(string patch, float z, float chance)
             {
                 Rect lot = System.Array.Find(SuburbsLayout.Patches, p => p.Id == patch).Area;
-                for (float x = lot.xMin + 2f; x <= lot.xMax - 1.5f; x += 2.6f)
+                for (float x = lot.xMin + 2f; x <= lot.xMax - 1.5f; x += 3.3f)
                     if (v.Random.NextDouble() < chance)
                         v.TryAdd(v.Pick(Cars), new Vector3(x, 0f, lot.yMin + z), v.Random.Next(2) * 180f, 1f, 0.1f);
             }

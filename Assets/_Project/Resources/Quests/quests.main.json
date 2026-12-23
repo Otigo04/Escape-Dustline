@@ -120,10 +120,10 @@
       "id": "Q-MAIN-5-02", "giver": "mara", "act": 5, "name": "Whose Loot Is It?", "type": "CHOICE", "level": 10, "maps": [ "industrial" ], "after": [ "Q-MAIN-5-01" ],
       "offer": "There lies what was stolen from the camp, and what the Foreman kept for himself. It is not enough for everyone. Whom should it help first? You have met each of them. You decide.",
       "choices": [
-        { "id": "QM", "label": "The Quartermaster: an infirmary", "reply": "Our hope. So be it.", "reward": { "title": "Dawn", "cosmetic": "Infirmary Tent", "flags": [ "FLAG_END_QM" ] } },
-        { "id": "WD", "label": "The Weapon Dealer: a forge", "reply": "A banner over his stall, then. He will be insufferable.", "reward": { "title": "Forgefire", "cosmetic": "Forge Banner", "flags": [ "FLAG_END_WD" ] } },
-        { "id": "AD", "label": "The Armor Dealer: a watchtower", "reply": "A tower and a guard. The camp will sleep better.", "reward": { "title": "Shieldwall", "cosmetic": "Watchtower", "flags": [ "FLAG_END_AD" ] } },
-        { "id": "SD", "label": "The Scrap Dealer: a place for the caravan", "reply": "The caravan gets a home, and the old woman pays her debt. Fair.", "reward": { "title": "Black Market", "cosmetic": "Caravan Banner", "flags": [ "FLAG_END_SD" ] } }
+        { "id": "QM", "label": "The Quartermaster: an infirmary", "reply": "Our hope. So be it.", "reward": { "title": "Dawn", "items": [ { "item": "trauma_kit", "count": 3 } ], "flags": [ "FLAG_END_QM" ] } },
+        { "id": "WD", "label": "The Weapon Dealer: a forge", "reply": "A banner over his stall, then. He will be insufferable.", "reward": { "title": "Forgefire", "items": [ { "item": "ammo_rifle_ap", "count": 60 } ], "flags": [ "FLAG_END_WD" ] } },
+        { "id": "AD", "label": "The Armor Dealer: a watchtower", "reply": "A tower and a guard. The camp will sleep better.", "reward": { "title": "Shieldwall", "items": [ { "item": "plate_carrier", "count": 1 } ], "flags": [ "FLAG_END_AD" ] } },
+        { "id": "SD", "label": "The Scrap Dealer: a place for the caravan", "reply": "The caravan gets a home, and the old woman pays her debt. Fair.", "reward": { "title": "Black Market", "items": [ { "item": "gold_bar", "count": 1 } ], "flags": [ "FLAG_END_SD" ] } }
       ],
       "reward": { "crystals": 10 }
     },

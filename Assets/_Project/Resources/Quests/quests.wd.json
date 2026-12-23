@@ -124,7 +124,7 @@
       "reward": { "coins": 200, "xp_tier": "L", "items": [ { "item": "ammo_rifle_ap", "count": 20 } ] }
     },
     {
-      "id": "Q-WD-03-05", "giver": "weapon_dealer", "chapter": 3, "name": "Confession", "type": "CHOICE", "after": [ "Q-WD-03-04" ],
+      "id": "Q-WD-03-05", "giver": "weapon_dealer", "chapter": 3, "name": "The Dealer Confesses", "type": "CHOICE", "after": [ "Q-WD-03-04" ],
       "offer": "The Armor Dealer will ask where the raiders get their guns. He is no fool. I do not ask you to lie. I only ask you not to talk of your own accord.",
       "choices": [
         { "id": "A", "label": "\"He has a right to know.\"", "reply": "Yes. He does. Then go. And tell him he can visit me. I still have ammunition. (The Armor Dealer opens his Riot Helmet deal for you.)",
@@ -197,7 +197,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_foreman" }
       ],
-      "reward": { "coins": 1500, "crystals": 10, "xp_tier": "Boss", "title": "Weapon Master", "cosmetic": "Dealer's Apron" }
+      "reward": { "coins": 1500, "crystals": 10, "xp_tier": "Boss", "title": "Weapon Master", "cosmetic": "top_gold" }
     },
 
     {

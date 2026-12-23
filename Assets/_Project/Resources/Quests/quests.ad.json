@@ -117,7 +117,7 @@
     },
 
     {
-      "id": "Q-AD-04-01", "giver": "armor_dealer", "chapter": 4, "name": "The Captain", "type": "BOSS", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
+      "id": "Q-AD-04-01", "giver": "armor_dealer", "chapter": 4, "name": "End of the Captain", "type": "BOSS", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
       "offer": "End him. Then the heights are ours to clean up.",
       "turnin": "Done. Report noted.",
       "objectives": [
@@ -167,7 +167,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 3, "maps": [ "suburbs" ], "min_kills": 1, "place": "s_sunset_heights" }
       ],
-      "reward": { "coins": 800, "crystals": 5, "xp_tier": "XL", "title": "Guardsman", "cosmetic": "Guard Cap" }
+      "reward": { "coins": 800, "crystals": 5, "xp_tier": "XL", "title": "Guardsman", "cosmetic": "hat_helmet" }
     },
 
     {
