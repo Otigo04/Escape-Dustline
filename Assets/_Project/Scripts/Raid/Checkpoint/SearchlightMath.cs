@@ -46,6 +46,17 @@ namespace Dustline.Raid
             return feet < 1.5f && x * x + z * z <= CheckpointPlan.BeamRadius * CheckpointPlan.BeamRadius;
         }
 
+        // Is he inside the building that carries the lamp, the tower or the wall, below its top?
+        public static bool IsBelow(bool tower, Vector3 at, float feet)
+        {
+            if (feet > CheckpointPlan.WalkLevel - 0.6f)
+                return false;
+            if (!tower)
+                return CheckpointPlan.Wall.Contains(new Vector2(at.x, at.z));
+            float x = at.x - CheckpointPlan.Eye.x, z = at.z - CheckpointPlan.Eye.z;
+            return x * x + z * z < CheckpointPlan.EyeRadius * CheckpointPlan.EyeRadius;
+        }
+
         // Is there a roof over this place, whatever its model has for colliders?
         public static bool UnderRoof(Vector3 at)
         {

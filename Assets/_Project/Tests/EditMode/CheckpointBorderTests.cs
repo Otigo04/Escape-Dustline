@@ -62,6 +62,18 @@ namespace Dustline.Tests
             Assert.That(BeamRoofs.Reach(new Vector3(CheckpointPlan.Canopy.center.x, 0f, 0f), Vector3.right, CheckpointPlan.BeamRadius), Is.Zero);
         }
 
+        [Test]
+        public void Cone_IsGoneInsideTheHouseBelowTheLamp()
+        {
+            var room = new Vector3(-23f, 0f, 10f);
+            Assert.IsTrue(SearchlightRules.IsBelow(false, room, 0f));
+            Assert.IsTrue(SearchlightRules.IsBelow(false, room, 4f));
+            Assert.IsFalse(SearchlightRules.IsBelow(false, room, CheckpointPlan.WalkLevel), "on the wall walk one sees it");
+            Assert.IsFalse(SearchlightRules.IsBelow(true, room, 0f));
+            Assert.IsTrue(SearchlightRules.IsBelow(true, CheckpointPlan.Eye, 4f));
+            Assert.IsFalse(SearchlightRules.IsBelow(true, new Vector3(0f, 0f, 0f), 0f));
+        }
+
         // Under a roof that is folded away the light would seem to come through the ceiling.
         [Test]
         public void Beams_KeepAwayFromTheCanopyAndTheCustomsHall()

@@ -28,7 +28,7 @@ namespace Dustline.Raid
         Vector3 source;
         Vector2 at;
         float time, ownCover;
-        bool dead, lit = true, red;
+        bool dead, lit = true, red, onTower;
 
         public bool CanBeShot => !dead;
         public bool OnGround => false;
@@ -66,6 +66,7 @@ namespace Dustline.Raid
         void Build(CheckpointPlan.Searchlight data, Vector3 post, bool tower, RoofThings things)
         {
             source = post;
+            onTower = tower;
             ownCover = tower ? OwnTower : OwnWall;
             sweep = new BeamSweep(data.Path);
             // not all of them at the same end
@@ -144,8 +145,12 @@ namespace Dustline.Raid
             Vector3 body = player.transform.position;
             float x = body.x - at.x, z = body.z - at.y;
             bool shown = on && x * x + z * z < ShowWithin * ShowWithin;
-            if (cone.enabled != shown)
-                cone.enabled = rim.enabled = spot.enabled = edge.enabled = shown;
+            if (rim.enabled != shown)
+                rim.enabled = spot.enabled = edge.enabled = shown;
+            // inside the house below the lamp its roof is folded away, and the beam would hang in the room
+            bool above = shown && !SearchlightRules.IsBelow(onTower, body, QuarryModels.Feet(player));
+            if (cone.enabled != above)
+                cone.enabled = above;
             if (!shown)
                 return false;
 
