@@ -5,6 +5,27 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Build 7 – 23.12.2026
+
+**Thema: Fünf neue Karten, echte Sounds, ein Camp in Vierteln**
+
+- **Fünf neue Karten auf dem Handy:**
+  - **Tungelheim Industrial Zone:** Fabrikhallen mit mehreren Stockwerken, Maschinen und Stromnetz.
+  - **Harvest Fields:** hoher Weizen, in dem sich jeder verstecken kann, und ein verlassenes Erntefest.
+  - **Tungelheim Depot:** Züge fahren nach Plan, und du kannst mitfahren.
+  - **Blackpine Forest:** Winterwald mit Fußspuren, brechendem Eis, Schlitten, Wölfen und Fallen.
+  - **Kestrel Quarry:** ein Steinbruch auf drei Terrassen. Sprengungen öffnen neue Wege, eine Seilbahn trägt dich über die Grube.
+- **Weltkarte von Haldenmark.** Karten schalten sich mit dem Level frei. Jeder Raid startet an einem von sechs zufälligen Punkten.
+- **Neue Bosse:** The Reaper, The Switchman, The Poacher und The Powderman, dazu die Bosse der Industrial Zone. Viele Bosse springen jetzt über Hindernisse, im Kreis laufen hilft nicht mehr.
+- **Echte Sounds.** Schüsse, Schritte, Musik und Umgebung stammen aus richtigen Aufnahmen.
+- **Das Camp hat drei Viertel,** die du selbst verschieben kannst. Über Gebäuden im Ausbau läuft eine Zeitleiste.
+- **Viel mehr zu finden:** neue Waffen, Ausrüstung mit Boni, Stims, Tauschwaren und über 100 neue Quests.
+- **Sammelbuch und Waffen-Meisterschaft:** Kills bringen deine Waffe weiter und schalten Skins frei.
+- **Schmiede mit Warteschlange:** 20 Plätze und alles auf einmal abholen.
+- **Hintergrund:** Erster Handy-Build seit den neuen Karten. Hier zeigt sich, ob Größe, Bildrate und Bedienung mit dem Daumen passen.
+
+---
+
 ## Build 6 – 21.12.2026
 
 **Thema: Zwei Orte statt zwei Wiesen**
