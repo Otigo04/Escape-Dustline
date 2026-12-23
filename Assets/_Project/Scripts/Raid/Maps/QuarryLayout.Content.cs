@@ -243,7 +243,7 @@ namespace Dustline.Raid
             P("Block_B", 13f, 13.4f, 60f), P("MineCart", 1f, -3f, 40f), P("Barrier", -1f, 1f, 170f), P("ToolRack", 21.4f, -37f, 90f), P("SiteTrailer_B", 16f, -40.4f),
 
             // 4 the garage: one truck in pieces, tires as high as a man
-            P("HaulTruck", -11.2f, -65f, 180f), P("TireStack", 16.4f, -61.6f), P("TireStack", 16.6f, -64.6f, 40f), P("TireStack", 19.4f, -62.4f, 80f), P("FuelTank", 19.6f, -70f, 90f), P("FuelTank", -24.4f, -66f, 90f),
+            P("HaulTruck", -11.2f, -65f, 180f), P("TireStack", 16.4f, -61.6f), P("TireStack", 16.6f, -65.7f, 40f), P("TireStack", 20.6f, -62.4f, 80f), P("FuelTank", 19.6f, -70f, 90f), P("FuelTank", -24.4f, -66f, 90f),
             P("Barrier", 15.4f, -83.6f, 4f), P("LightTower", -7.8f, -72.4f), P("HaulTruck_Wreck", -9.4f, -53f, 250f), P("ToolRack", 0f, -58.8f, 180f), P("MineCart", 9f, -58f, 100f), P("Pump", -23.6f, -56f, 180f), P("TireStack", -26f, -80.4f),
 
             // 5 the crusher: it still runs if somebody pulls the lever
@@ -253,15 +253,15 @@ namespace Dustline.Raid
 
             // 6 the drill field: rows of holes, half of them loaded
             P("DrillRig", -30f, 37f, 180f), P("DrillRig", -13.4f, 36f, 180f), P("BlastMats", -25.6f, 36.4f), P("BlastMats", -9f, 32f, 80f), P("KegStack", -18f, 35.4f, 190f), P("DynamiteCrate", -16f, 33f, 30f), P("DynamiteCrate", -27.4f, 32.4f, 100f),
-            P("LightTower", -24f, 31f), P("BlastSign", -33f, 22f, 10f), P("SiteTrailer_B", -50f, 33f), P("ToolRack", -46f, 30.6f, 180f), P("BeerTable", -53f, 37.4f, 20f), P("PowderKeg", -19.8f, 37.4f), P("PowderKeg", -19.9f, 33.6f),
+            P("LightTower", -24f, 31f), P("BlastSign", -33f, 22f, 10f), P("SiteTrailer_B", -50f, 33f), P("ToolRack", -45.6f, 30.6f, 180f), P("BeerTable", -53f, 37.4f, 20f), P("PowderKeg", -19.8f, 37.4f), P("PowderKeg", -19.9f, 33.6f),
             // the rails into the gorge that a blast closed
             P("CartTrack_4", 8f, 31f), P("CartTrack_4", 8f, 35f), P("CartTrack_4", 8f, 39f), P("CartTrack_4", 8f, 43f), P("MineCart", 8f, 35f), P("BlastSign", 14.6f, 39.4f, 15f), P("LightTower", 2.6f, 33f),
             P("Block_C", -67f, 35f, 70f), P("BlockStack", -84f, 37f, 90f), P("Barrier", -76f, 24f, 60f), P("Pump", -62f, 41.6f, 200f),
 
             // 7 the yard of the statue: he never let anybody finish it
-            P("Kestrel", QuarryPlan.Statue.x, QuarryPlan.Statue.z), P("StoneSaw", 44f, -4.4f), P("Block_A", 38.6f, -3.6f, 90f), P("Block_B", 44.4f, 20f, 15f), P("BlockStack", 37f, 21f, 90f), P("Block_C", 34f, 24.6f, 70f),
-            P("ToolRack", 47.4f, 7f, 90f), P("Memorial", 36.6f, 2.8f, 20f), P("SiteTrailer_A", 44.6f, -11.6f), P("LightTower", 34f, 16f), P("BeerTable", 46f, 24f, 100f), P("BlastSign", 33.4f, -6f, 20f),
-            P("Block_B", 35f, 35f, 40f), P("HaulTruck", 28f, 39f, 180f), P("Barrier", 31.6f, -25.4f, 20f), P("TireStack", 42.4f, 33f),
+            P("Kestrel", QuarryPlan.Statue.x, QuarryPlan.Statue.z), P("StoneSaw", 44f, -4.4f), P("Block_A", 38.6f, -3.6f, 90f), P("Block_B", 44.4f, 20f, 15f), P("BlockStack", 37f, 21f, 90f), P("Block_C", 33.3f, 25.5f, 70f),
+            P("ToolRack", 47.95f, 7f, 90f), P("Memorial", 36.6f, 2.8f, 20f), P("SiteTrailer_A", 44.6f, -11.6f), P("LightTower", 34f, 16f), P("BeerTable", 46f, 24f, 100f), P("BlastSign", 33.4f, -6f, 20f),
+            P("Block_B", 35f, 35f, 40f), P("HaulTruck", 28f, 39f, 180f), P("Barrier", 31.6f, -25.4f, 20f), P("TireStack", 42.4f, 32.5f),
 
             // 8 the ropeway: the buckets still go round
             P("ToolRack", -70.4f, 62.6f, 90f), P("LightTower", -73f, 57f), P("MineCart", -70f, 54f, 70f), P("KegStack", -60.2f, 66.4f, 180f), P("SiteTrailer_B", -78f, 66f, 90f), P("Barrier", -52f, 49.4f, 90f), P("Block_B", -77f, 52f, 20f),
@@ -283,7 +283,7 @@ namespace Dustline.Raid
 
             // only in some raids (Variants)
             P("SiteTrailer_B", -48f, -56f, 90f, "camp_lake"), P("BeerTable", -52f, -52.4f, 30f, "camp_lake"), P("SiteTrailer_B", 76f, 8f, 90f, "camp_rim"), P("BeerTable", 72.6f, 9f, 20f, "camp_rim"),
-            P("HaulTruck_Wreck", -6f, -83.6f, 280f, "wreck_road"), P("Block_B", 33f, -39f, 30f, "wreck_belt"), P("HaulTruck_Wreck", 38f, -49.4f, 60f, "wreck_belt"),
+            P("HaulTruck_Wreck", -6f, -83.1f, 280f, "wreck_road"), P("Block_B", 33f, -39f, 30f, "wreck_belt"), P("HaulTruck_Wreck", 38f, -49.4f, 60f, "wreck_belt"),
             P("Deckchairs", -23.4f, -38.6f, 250f, "sunday"), P("Parasol", -23.4f, -41.2f, 0f, "sunday"), P("KegStack", 20f, 41.6f, 200f, "smugglers"), P("DynamiteCrate", 22f, 42f, 60f, "smugglers"),
             P("TireStack", -30f, -58.4f, 0f, "stash_tires"), P("Block_A", 82f, -82f, 0f, "stash_block"), P("Block_C", 40f, 84f, 20f, "stash_rim"), P("BlockStack", -66f, 84.6f, 0f, "stash_trail"),
         };
@@ -359,7 +359,7 @@ namespace Dustline.Raid
             C("Footlocker", QuarryZone.WeighStation, -84.6f, -62f), C("Suitcase", QuarryZone.WeighStation, -42f, -81f), C("AmmoCan", QuarryZone.WeighStation, -68.6f, -56.6f), C("ScrapPile", QuarryZone.WeighStation, -84f, -47f),
 
             // the lake
-            C("DuffelBag", QuarryZone.TurquoiseLake, -36.6f, -46f), C("Suitcase", QuarryZone.TurquoiseLake, -25.8f, -42.4f), C("MedicalBox", QuarryZone.TurquoiseLake, -28.4f, -49.4f), C("SupplyCrate", QuarryZone.TurquoiseLake, -36.6f, -56f),
+            C("DuffelBag", QuarryZone.TurquoiseLake, -36.6f, -46f), C("Suitcase", QuarryZone.TurquoiseLake, -25.8f, -42.4f), C("MedicalBox", QuarryZone.TurquoiseLake, -28.4f, -49.4f), C("SupplyCrate", QuarryZone.TurquoiseLake, -36.6f, -56.4f),
             C("Toolbox", QuarryZone.TurquoiseLake, -66.4f, -15.4f), C("Footlocker", QuarryZone.TurquoiseLake, -62f, -48f), C("ScrapPile", QuarryZone.TurquoiseLake, -70.4f, -42f), C("DuffelBag", QuarryZone.TurquoiseLake, -23.4f, -16.4f),
 
             // the pit floor
@@ -381,7 +381,7 @@ namespace Dustline.Raid
             C("DuffelBag", QuarryZone.DrillField, -55.6f, 35.4f), C("ScrapPile", QuarryZone.DrillField, -66f, 40f), C("Footlocker", QuarryZone.DrillField, -76f, 41.4f), C("MedicalBox", QuarryZone.DrillField, -5f, 33f),
 
             // the yard of the statue
-            C("WeaponCase", QuarryZone.StatueYard, 47f, 0.4f, 270f), C("Toolbox", QuarryZone.StatueYard, 47.4f, 4.4f, 270f), C("SupplyCrate", QuarryZone.StatueYard, 41.4f, 25.6f), C("DuffelBag", QuarryZone.StatueYard, 47.4f, 20.4f),
+            C("WeaponCase", QuarryZone.StatueYard, 47f, 0.4f, 270f), C("Toolbox", QuarryZone.StatueYard, 47.9f, 4.4f, 270f), C("SupplyCrate", QuarryZone.StatueYard, 41.4f, 25.6f), C("DuffelBag", QuarryZone.StatueYard, 47.4f, 20.4f),
             C("Footlocker", QuarryZone.StatueYard, 41f, -13f), C("ScrapPile", QuarryZone.StatueYard, 38f, 33f), C("MedicalBox", QuarryZone.StatueYard, 34.6f, 13.2f), C("AmmoCan", QuarryZone.StatueYard, 23.6f, 33f),
             // the gorge: whoever blasts it open gets this
             C("ArmoredCrate", QuarryZone.DrillField, 11f, 54.4f, 180f), C("WeaponCase", QuarryZone.DrillField, 14.6f, 53f, 220f),
@@ -391,7 +391,7 @@ namespace Dustline.Raid
             C("Suitcase", QuarryZone.CableStation, -44f, 60f), C("AmmoCan", QuarryZone.CableStation, -48.4f, 58.8f), C("MedicalBox", QuarryZone.CableStation, -76f, 48.6f),
 
             // the canteen
-            C("MedicalBox", QuarryZone.Canteen, -4.3f, 68.9f, 270f), C("SupplyCrate", QuarryZone.Canteen, -14.6f, 71.4f, 180f), C("DuffelBag", QuarryZone.Canteen, -23.4f, 57f), C("Suitcase", QuarryZone.Canteen, -25.6f, 68f),
+            C("MedicalBox", QuarryZone.Canteen, -7f, 66.6f), C("SupplyCrate", QuarryZone.Canteen, -14.6f, 71.4f, 180f), C("DuffelBag", QuarryZone.Canteen, -23.4f, 57f), C("Suitcase", QuarryZone.Canteen, -25.6f, 68f),
             C("Footlocker", QuarryZone.Canteen, -25.4f, 63.4f), C("WeaponCase", QuarryZone.Canteen, 0f, 70f, 200f), C("ScrapPile", QuarryZone.Canteen, 24f, 75f), C("Toolbox", QuarryZone.Canteen, 36.6f, 56.4f), C("DuffelBag", QuarryZone.Canteen, 42f, 70f),
 
             // the magazine: around the edge of his yard
@@ -402,7 +402,7 @@ namespace Dustline.Raid
             // only in some raids (Variants)
             C("SupplyCrate", QuarryZone.TurquoiseLake, -45f, -53.4f, 0f, "camp_lake"), C("AmmoCan", QuarryZone.Magazine, 74f, 12f, 0f, "camp_rim"),
             C("AmmoCan", QuarryZone.Garage, 1.4f, -83.6f, 0f, "wreck_road"), C("AmmoCan", QuarryZone.CrusherPlant, 33f, -41f, 0f, "wreck_belt"),
-            C("Suitcase", QuarryZone.TurquoiseLake, -17.4f, -38.6f, 0f, "sunday"), C("WeaponCase", QuarryZone.DrillField, 24f, 40f, 200f, "smugglers"),
+            C("Suitcase", QuarryZone.TurquoiseLake, -17.4f, -38.6f, 0f, "sunday"), C("WeaponCase", QuarryZone.DrillField, 23.3f, 39.7f, 200f, "smugglers"),
             C("WeaponCase", QuarryZone.WeighStation, -32.6f, -60f, 0f, "stash_tires"), C("WeaponCase", QuarryZone.CrusherPlant, 84.4f, -80f, 270f, "stash_block"),
             C("WeaponCase", QuarryZone.Canteen, 36.4f, 82f, 200f, "stash_rim"), C("WeaponCase", QuarryZone.CableStation, -70f, 83.6f, 200f, "stash_trail"),
         };
