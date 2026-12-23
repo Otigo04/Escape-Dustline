@@ -343,6 +343,7 @@ namespace Dustline.Raid
             box.center = Vector3.up * (Height * 0.5f);
             box.size = new Vector3(Width, Height, Depth);
             QuarryModels.Block(root, box.center, box.size);
+            CheckpointModels.NoShadow(root);
             storey = new StoreyThing(root);
         }
 

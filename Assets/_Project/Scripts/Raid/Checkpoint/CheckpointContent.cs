@@ -101,6 +101,13 @@ namespace Dustline.Raid
             return made;
         }
 
+        // For what stands under a roof or lies flat: its shadow is not seen, but costs a draw call for every part.
+        public static void NoShadow(Transform thing)
+        {
+            foreach (Renderer r in thing.GetComponentsInChildren<Renderer>(true))
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
         // Shows one of the looks of a model (State_0, State_1). False when it has none.
         public static bool SetState(Transform model, int state)
         {

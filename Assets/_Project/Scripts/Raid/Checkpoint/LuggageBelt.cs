@@ -112,6 +112,8 @@ namespace Dustline.Raid
             Transform root = QuarryModels.Empty("Belt Piece", transform, new Vector3(piece.X, 0f, piece.Z), yaw);
             Transform model = CheckpointModels.Make(curve ? CheckpointContent.BeltCurve : end ? CheckpointContent.BeltEnd :
                 piece.Kind == BeltPiece.Shape.Flat ? CheckpointContent.BeltFlat : CheckpointContent.Belt, root, root.position, yaw);
+            if (model != null)
+                CheckpointModels.NoShadow(model);
             Transform slats = model != null ? HazardParts.Find(model, curve ? "Anim_BeltTurn" : "Anim_Belt") : null;
             if (slats != null)
                 sliders.Add(new Slider { Part = slats, Rest = slats.position, Right = root.right, Stands = slats.rotation, Curve = curve, Turned = piece.Turned });
