@@ -79,6 +79,14 @@ namespace Dustline.EditorTools
             { "Forest_Ice", ("ice", Color.white) },
             { "Forest_Run", ("ice", new Color(1.12f, 1.08f, 1.05f)) },
             { "Forest_Frost", ("snow", new Color(1.05f, 1.07f, 1.1f)) },
+            // Old Tungelheim: warm stone after the rain, grey setts in the streets
+            { "OldTown_Paving", ("sidewalk", new Color(0.98f, 0.91f, 0.8f)) },
+            { "OldTown_Street", ("cobbles", new Color(0.78f, 0.75f, 0.73f)) },
+            { "OldTown_Square", ("cobbles", new Color(1.05f, 0.94f, 0.79f)) },
+            { "OldTown_Court", ("cobbles", new Color(0.88f, 0.86f, 0.85f)) },
+            { "OldTown_Lawn", ("lawn", new Color(1.05f, 0.94f, 0.72f)) },
+            { "OldTown_Gutter", ("gravel", new Color(0.58f, 0.56f, 0.55f)) },
+            { "OldTown_Puddle", ("water", new Color(0.86f, 0.9f, 0.95f)) },
             // Kestrel Quarry: warm pale limestone, the same grain as trodden snow
             { "Quarry_Stone", ("snow_packed", new Color(1.01f, 0.9f, 0.71f)) },
             { "Quarry_Terrace", ("snow_packed", new Color(1.06f, 0.96f, 0.78f)) },

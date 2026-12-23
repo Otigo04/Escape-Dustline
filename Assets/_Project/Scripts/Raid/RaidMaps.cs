@@ -141,8 +141,13 @@ namespace Dustline.Raid
             {
                 Id = "oldtown", Name = "Old Tungelheim", Short = "Old Town", UnlockLevel = 17, Pin = new UnityEngine.Vector2(0.4155f, 0.4688f),
                 Tagline = "House to house below the town hall",
-                Description = "The old centre of the city: tight alleys, flats with stairs, a tram tunnel below. The clock of the town hall still strikes, and every hour calls more raiders to the square.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, snipers on the roofs", Loot = "Rare to legendary", Boss = "The Mayor"
+                Description = "Three towns on top of each other: roofs with bridges and long jumps, flats somebody left in a hurry, a tram tunnel below. " +
+                              "While the clock of the town hall strikes, nobody hears your shots. Nobody comes to help the raiders either: what you clear stays clear.",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, snipers on the roofs", Loot = "Rare to legendary", Boss = "The Bullnuss",
+                Scene = Dustline.Core.SceneNames.RaidOldTown,
+                // no waves, not even when the time is up: the storm is all that pushes (StormToll)
+                Clock = new RaidClockSettings { Minutes = 22f, Reinforcements = false },
+                Spawns = OldTownLayout.PlayerStarts
             },
             new RaidMap
             {

@@ -76,6 +76,22 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void OldTown_IsPlayable_AndNobodyComesLater()
+        {
+            RaidMap map = RaidMaps.Get("oldtown");
+            Assert.AreEqual(OldTownPlan.MapId, map.Id);
+            Assert.AreEqual("Raid_OldTown", map.Scene);
+            Assert.AreEqual(OldTownPlan.SceneName, map.Scene);
+            Assert.AreSame(map, RaidMaps.ForScene(SceneNames.RaidOldTown));
+            Assert.AreEqual(RaidDifficulty.Hard, map.Difficulty);
+            Assert.AreEqual(17, map.UnlockLevel);
+            Assert.AreEqual(22f, map.Clock.Minutes);
+            Assert.IsFalse(map.Clock.Reinforcements);
+            Assert.AreEqual("The Bullnuss", map.Boss);
+            CollectionAssert.AreEqual(new[] { OldTownPlan.BossHome }, MapBosses.HomesFor(SceneNames.RaidOldTown));
+        }
+
+        [Test]
         public void Industrial_IsPlayable()
         {
             RaidMap map = RaidMaps.Get("industrial");
@@ -85,7 +101,7 @@ namespace Dustline.Tests
             Assert.AreEqual(22f, map.Clock.Minutes);
             Assert.GreaterOrEqual(map.ReinforcementSpots.Length, 3);
             Assert.AreEqual(3, MapBosses.HomesFor(SceneNames.RaidIndustrial).Count);
-            CollectionAssert.AreEqual(new[] { "valeria", "suburbs", "fields", "industrial", "depot", "quarry", "forest" }, RaidMaps.All.Where(m => m.Available).Select(m => m.Id).ToArray());
+            CollectionAssert.AreEqual(new[] { "valeria", "suburbs", "fields", "industrial", "depot", "quarry", "oldtown", "forest" }, RaidMaps.All.Where(m => m.Available).Select(m => m.Id).ToArray());
         }
     }
 }

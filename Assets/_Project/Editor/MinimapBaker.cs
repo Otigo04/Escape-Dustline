@@ -22,7 +22,7 @@ namespace Dustline.EditorTools
         const string Folder = "Assets/_Project/Resources/" + MinimapData.Folder;
         const int Resolution = 1024;
         const float Margin = 4f;
-        static readonly string[] Scenes = { SceneNames.Raid, SceneNames.RaidSuburbs, SceneNames.RaidHarvest, SceneNames.RaidIndustrial, SceneNames.RaidDepot, SceneNames.RaidForest, SceneNames.RaidQuarry, SceneNames.RaidTutorial };
+        static readonly string[] Scenes = { SceneNames.Raid, SceneNames.RaidSuburbs, SceneNames.RaidHarvest, SceneNames.RaidIndustrial, SceneNames.RaidDepot, SceneNames.RaidForest, SceneNames.RaidQuarry, SceneNames.RaidOldTown, SceneNames.RaidTutorial };
 
         [MenuItem("Dustline/Bake Minimaps")]
         public static void BakeAll()
@@ -146,7 +146,7 @@ namespace Dustline.EditorTools
                     HideUnder<ExtractionZone>(root, hidden);
                     HideUnder<ExtractionFlare>(root, hidden);
                     Hide(root.GetComponentsInChildren<ParticleSystemRenderer>(true), hidden);
-                    if (target.name == SceneNames.RaidIndustrial)
+                    if (target.name == SceneNames.RaidIndustrial || target.name == SceneNames.RaidOldTown)
                         HideUpperStoreys(root, hidden);
                 }
             }
@@ -202,6 +202,9 @@ namespace Dustline.EditorTools
                 return new Bounds(Vector3.zero, new Vector3(ForestLayout.Half * 2f, 1f, ForestLayout.Half * 2f));
             if (sceneName == SceneNames.RaidQuarry)
                 return new Bounds(Vector3.zero, new Vector3(QuarryLayout.Half * 2f, 1f, QuarryLayout.Half * 2f));
+            // the town only, the map of the tunnel is drawn by the game (TunnelMap)
+            if (sceneName == SceneNames.RaidOldTown)
+                return new Bounds(Vector3.zero, new Vector3(OldTownLayout.Half * 2f, 1f, OldTownLayout.Half * 2f));
 
             bool any = false;
             var bounds = new Bounds();

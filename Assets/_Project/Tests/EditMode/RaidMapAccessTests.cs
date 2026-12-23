@@ -72,7 +72,8 @@ namespace Dustline.Tests
             Assert.AreEqual("depot", RaidMapAccess.Best(AtLevel(12)).Id);
             Assert.AreEqual("depot", RaidMapAccess.Best(AtLevel(13)).Id);
             Assert.AreEqual("quarry", RaidMapAccess.Best(AtLevel(14)).Id);
-            Assert.AreEqual("quarry", RaidMapAccess.Best(AtLevel(17)).Id);
+            Assert.AreEqual("quarry", RaidMapAccess.Best(AtLevel(16)).Id);
+            Assert.AreEqual("oldtown", RaidMapAccess.Best(AtLevel(17)).Id);
             Assert.AreEqual("forest", RaidMapAccess.Best(AtLevel(18)).Id);
             Assert.AreEqual("forest", RaidMapAccess.Best(AtLevel(50)).Id, "announced maps never count");
         }
