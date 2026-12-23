@@ -72,7 +72,8 @@ namespace Dustline.Raid
 
         static ContainerSpot C(string model, float x, float z, float yaw = 0f, int level = 0) => new ContainerSpot(model, ZoneAt(At(x, z, level)), x, z, level, yaw);
 
-        // x and z from the middle of a section of the wall
+        // x and z from the middle of a section of the wall. Its long walls are 6.5 away: what stands at them touches them nearly, or
+        // there is a slit behind it that looks like a way.
         static ContainerSpot W(string section, string model, float x, float z, int level = 0, float yaw = 0f)
         {
             Vector2 c = System.Array.Find(CheckpointPlan.Sections, s => s.Id == section).Area.center;
@@ -94,8 +95,8 @@ namespace Dustline.Raid
         public static ContainerSpot[] Containers => ownContainers ??= new ContainerSpot[]
         {
             // the queue: out of trunks and glove boxes
-            C("Suitcase", -122.9f, 5.2f, 90f), C("Toolbox", -116.7f, 5.4f, 270f), C("DuffelBag", -110f, 5.6f, 14f), C("AmmoCan", -96.7f, 5.2f, 80f), C("Suitcase", -84.6f, 6.6f, 170f),
-            C("Toolbox", -121.7f, -4.8f, 90f), C("Footlocker", -115.4f, -5f, 260f), C("Suitcase", -104.2f, -5f, 95f), C("MedicalBox", -91f, -6.6f, 180f), C("AmmoCan", -85.4f, -7.6f),
+            C("Suitcase", -122.9f, 5.2f, 90f), C("Toolbox", -116.7f, 5.4f, 270f), C("DuffelBag", -110f, 5.6f, 14f), C("AmmoCan", -96.7f, 5.2f, 80f), C("Suitcase", -84f, 6.9f, 170f),
+            C("Toolbox", -121.7f, -4.8f, 90f), C("Footlocker", -114.9f, -5f, 260f), C("Suitcase", -104.2f, -5f, 95f), C("MedicalBox", -91f, -6.6f, 180f), C("AmmoCan", -85.4f, -7.6f),
             C("Suitcase", -111f, 16.4f, 200f), C("Footlocker", -120.4f, 14.4f, 180f), C("Toolbox", -94.4f, 16.4f), C("DuffelBag", -86.8f, 16.4f, 180f),
             C("Footlocker", -121.6f, -15.2f, 320f), C("Suitcase", -101.6f, -16.6f, 200f), C("Toolbox", -87.6f, -16f, 10f),
             // the meadow
@@ -107,10 +108,10 @@ namespace Dustline.Raid
             C("Footlocker", -83.6f, 47.4f, 270f), C("Toolbox", -93.6f, 74.2f, 180f), C("WeaponCase", -115.4f, 77.4f, 180f),
 
             // the crossing
-            C("AmmoCan", -81.6f, 13.6f, 90f), C("Footlocker", -76.6f, 18.2f, 180f), C("Toolbox", -71.6f, 9.8f, 180f), C("SupplyCrate", -52.4f, 9.8f, 180f), C("Suitcase", -58.6f, -24.4f),
+            C("AmmoCan", -81.6f, 13.6f, 90f), C("Footlocker", -76.6f, 18.2f, 180f), C("Toolbox", -71.6f, 9.8f, 180f), C("SupplyCrate", -52.4f, 10.3f, 180f), C("Suitcase", -58.6f, -24.4f),
             C("Toolbox", -76.8f, -18.6f, 180f), C("WeaponCase", -33f, 12.8f, 180f), C("MedicalBox", -54.8f, 22.6f, 180f),
             // customs hall: what the counters kept
-            C("Suitcase", -46.4f, 33.2f, 200f), C("SupplyCrate", -38f, 34f, 270f), C("ControlCabinet", -55.8f, 52.6f, 180f), C("Footlocker", -60.9f, 45.2f, 90f), C("WeaponCase", -47f, 52.4f, 180f),
+            C("Suitcase", -46.4f, 33.2f, 200f), C("SupplyCrate", -38f, 34f, 270f), C("ControlCabinet", -55.8f, 52.6f, 180f), C("Footlocker", -61.5f, 45.2f, 90f), C("WeaponCase", -47f, 52.4f, 180f),
             C("MedicalBox", -74.6f, 52f, 135f), C("DuffelBag", -66f, 52.65f, 180f), C("ArmoredCrate", -37.8f, 45.6f, 270f),
             C("Footlocker", -61.4f, 74f, 180f), C("Toolbox", -33.6f, 74.6f, 180f),
             // the impound yard, the best place to look before the wall
@@ -119,18 +120,18 @@ namespace Dustline.Raid
             C("AmmoCan", -32.2f, -69.4f),
 
             // in the wall
-            W("barracks", "SupplyCrate", 4.6f, 10.9f, 0, 180f), W("barracks", "MedicalBox", 5.6f, 6f, 0, 270f), W("barracks", "AmmoCan", -5.8f, -4f, 0, 90f), W("barracks", "Footlocker", -5.6f, -10.8f, 1), W("barracks", "DuffelBag", 2.8f, -11f, 1),
-            W("armoury", "ArmoredCrate", -5.6f, -13f, 0, 90f), W("armoury", "WeaponCase", -5.6f, -4f, 0, 90f), W("armoury", "WeaponCase", -5.6f, 5f, 0, 90f), W("armoury", "ArmoredCrate", -4.2f, 14.9f, 0, 180f), W("armoury", "WeaponCase", 5.4f, 13.6f, 0, 270f), W("armoury", "AmmoCan", 5.8f, 4f, 0, 270f),
-            W("armoury", "WeaponCase", -5.6f, -8.6f, 1, 90f), W("armoury", "SupplyCrate", -5.6f, 0.6f, 1, 90f), W("armoury", "AmmoCan", 2.4f, -14.8f, 1),
-            W("gatehouse", "SupplyCrate", 5.4f, 10.6f, 0, 270f), W("gatehouse", "AmmoCan", -5.6f, -10.6f), W("gatehouse", "ControlCabinet", 5.4f, 10.8f, 1, 180f), W("gatehouse", "Suitcase", -5.2f, -10.8f, 1),
-            W("scanner", "Suitcase", 5.4f, 10.4f, 0, 200f), W("scanner", "Suitcase", -5.2f, -10.4f, 0, 20f), W("scanner", "WeaponCase", 5.4f, -10.6f, 1, 270f), W("scanner", "MedicalBox", -5.4f, -10.6f, 1),
-            W("cells", "WeaponCase", -5.2f, -10.9f), W("cells", "ArmoredCrate", -5.4f, 10.4f, 0, 90f), W("cells", "Footlocker", -5.6f, 3f, 0, 90f), W("cells", "WeaponCase", -5.4f, 10.4f, 1, 90f), W("cells", "DuffelBag", -5.4f, 2.6f, 1, 120f),
-            W("signals", "ControlCabinet", 5.4f, -3.2f, 0, 270f), W("signals", "Toolbox", -5.6f, 8.6f, 0, 180f), W("signals", "ArmoredCrate", 5.2f, 8.6f, 1, 180f), W("signals", "AmmoCan", 5.8f, -6.6f, 1, 270f),
+            W("barracks", "SupplyCrate", 4.6f, 10.9f, 0, 180f), W("barracks", "MedicalBox", 6.03f, 6f, 0, 270f), W("barracks", "AmmoCan", -6.18f, -4f, 0, 90f), W("barracks", "Footlocker", -5.6f, -10.8f, 1), W("barracks", "DuffelBag", 2.8f, -11f, 1),
+            W("armoury", "ArmoredCrate", -5.88f, -13f, 0, 90f), W("armoury", "WeaponCase", -6f, -4f, 0, 90f), W("armoury", "WeaponCase", -6f, 5f, 0, 90f), W("armoury", "ArmoredCrate", -4.2f, 14.9f, 0, 180f), W("armoury", "WeaponCase", 6f, 13.6f, 0, 270f), W("armoury", "AmmoCan", 6.18f, 4f, 0, 270f),
+            W("armoury", "WeaponCase", -6f, -8.6f, 1, 90f), W("armoury", "SupplyCrate", -5.88f, 0.6f, 1, 90f), W("armoury", "AmmoCan", 2.4f, -14.8f, 1),
+            W("gatehouse", "SupplyCrate", 5.88f, 10.6f, 0, 270f), W("gatehouse", "AmmoCan", -5.6f, -11.25f), W("gatehouse", "ControlCabinet", 5.4f, 10.8f, 1, 180f), W("gatehouse", "Suitcase", -5.2f, -10.8f, 1),
+            W("scanner", "Suitcase", 5.4f, 10.4f, 0, 200f), W("scanner", "Suitcase", -5.2f, -10.4f, 0, 20f), W("scanner", "WeaponCase", 6f, -10.6f, 1, 270f), W("scanner", "MedicalBox", -5.4f, -11.1f, 1),
+            W("cells", "WeaponCase", -5.2f, -10.9f), W("cells", "ArmoredCrate", -5.88f, 10.4f, 0, 90f), W("cells", "Footlocker", -6.03f, 3f, 0, 90f), W("cells", "WeaponCase", -6f, 10.4f, 1, 90f), W("cells", "DuffelBag", -5.4f, 2.6f, 1, 120f),
+            W("signals", "ControlCabinet", 6.03f, -3.2f, 0, 270f), W("signals", "Toolbox", -5.6f, 8.6f, 0, 180f), W("signals", "ArmoredCrate", 5.2f, 8.6f, 1, 180f), W("signals", "AmmoCan", 6.18f, -6.6f, 1, 270f),
             // on it
-            W("barracks", "AmmoCan", -5.4f, 5f, 2, 90f), W("armoury", "WeaponCase", -5.2f, 6f, 2, 90f), W("scanner", "AmmoCan", -5.4f, 6f, 2, 90f), W("signals", "SupplyCrate", -5.2f, -6f, 2, 90f),
+            W("barracks", "AmmoCan", -6.18f, 5f, 2, 90f), W("armoury", "WeaponCase", -6f, 6f, 2, 90f), W("scanner", "AmmoCan", -6.18f, 6f, 2, 90f), W("signals", "SupplyCrate", -5.88f, -6f, 2, 90f),
 
             // the strip: beside the paths, never in the fields
-            C("AmmoCan", 5.3f, 11.6f, 20f), C("DuffelBag", 26.2f, -45.4f, 10f), C("ArmoredCrate", 9.4f, -42.2f, 118f), C("Toolbox", 25f, -8.4f, 200f), C("MedicalBox", 16.7f, 68.4f, 180f), C("WeaponCase", 21.9f, 68.4f, 180f),
+            C("AmmoCan", 5.3f, 11.6f, 20f), C("DuffelBag", 26.2f, -45.4f, 10f), C("ArmoredCrate", 9.4f, -42.2f, 118f), C("Toolbox", 25f, -8.4f, 200f), C("MedicalBox", 15.87f, 68.4f, 90f), C("WeaponCase", 21.15f, 68.15f, 90f),
             C("SupplyCrate", 33.8f, 44.8f, 90f), C("Footlocker", 10f, 61.6f, 20f), C("ScrapPile", 0.8f, -38.6f),
             C("WeaponCase", 14.2f, 45f, 90f), C("AmmoCan", 21.4f, 40.2f), C("WeaponCase", 17.5f, 51.2f, 180f, 1), C("ControlCabinet", 20.5f, 51.7f, 180f, 1),
             // the river
@@ -150,7 +151,7 @@ namespace Dustline.Raid
             H("exchange", "Suitcase", -2.15f, 2.15f, 180f), H("exchange", "DuffelBag", 2.4f, -0.85f, 270f), H("exchange", "ArmoredCrate", -2.35f, -0.6f, 90f),
             H("truck_hall", "Toolbox", -6.7f, -3.7f, 90f), H("truck_hall", "WeaponCase", -1f, -3.85f), H("truck_hall", "SupplyCrate", 6.8f, -1.8f, 270f),
             // those of the strip: worth the walk through the flowers
-            H("farm", "Footlocker", -5.5f, -3.4f), H("farm", "SupplyCrate", 0.05f, 3.4f, 180f), H("farm", "Suitcase", 0.6f, -3.6f),
+            H("farm", "Footlocker", -5.5f, -3.4f), H("farm", "SupplyCrate", -0.5f, 3.4f, 180f), H("farm", "Suitcase", 0.6f, -3.6f),
             H("greenhouse", "Toolbox", -1.6f, -1.05f), H("greenhouse", "MedicalBox", 3.4f, 0.85f, 180f),
             H("bunker", "ArmoredCrate", 2.95f, 2.3f, 180f), H("bunker", "WeaponCase", -3.4f, -2f, 90f), H("bunker", "AmmoCan", -1.1f, -2.4f),
             C("Suitcase", 11f, -14.6f, 60f), C("DuffelBag", 28.8f, -14.4f, 130f),

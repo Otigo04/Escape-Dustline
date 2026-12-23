@@ -120,11 +120,11 @@ namespace Dustline.Raid
             C("MedicalBox", OldTownZone.TramStreet, 22f, -43.6f, North), C("SupplyCrate", OldTownZone.TramStreet, 35.4f, -43f, North), C("Suitcase", OldTownZone.TramStreet, -56f, -43f, North), C("ScrapPile", OldTownZone.TramStreet, 66f, -43f, North),
 
             // ----- the theatre: foyer, between the seats and behind the stage -----
-            C("Suitcase", OldTownZone.TheatrePlace, 37.4f, -49.4f, West), C("MedicalBox", OldTownZone.TheatrePlace, 46.2f, -47.2f, North), C("SupplyCrate", OldTownZone.TheatrePlace, 61.2f, -48f, North), C("WeaponCase", OldTownZone.TheatrePlace, 64.6f, -53f, East),
-            C("ArmoredCrate", OldTownZone.TheatrePlace, 58.2f, -48.2f, North),
+            C("Suitcase", OldTownZone.TheatrePlace, 37.4f, -49.4f, West), C("MedicalBox", OldTownZone.TheatrePlace, 46.2f, -47.2f, North), C("SupplyCrate", OldTownZone.TheatrePlace, 59.8f, -48.2f, North), C("WeaponCase", OldTownZone.TheatrePlace, 64.6f, -53f, East),
+            C("ArmoredCrate", OldTownZone.TheatrePlace, 57.4f, -48.2f, North),
 
             // ----- the town hall: along the walls, around his floor -----
-            C("ArmoredCrate", OldTownZone.TownHall, -16.4f, 71.9f, North), C("WeaponCase", OldTownZone.TownHall, 12f, 72.2f, North), C("SupplyCrate", OldTownZone.TownHall, -8f, 72f, North), C("AmmoCan", OldTownZone.TownHall, -18.2f, 58f, West), C("MedicalBox", OldTownZone.TownHall, 17.5f, 50f, East),
+            C("ArmoredCrate", OldTownZone.TownHall, -16f, 71.3f, North), C("WeaponCase", OldTownZone.TownHall, 12f, 71.6f, North), C("SupplyCrate", OldTownZone.TownHall, -8f, 72f, North), C("AmmoCan", OldTownZone.TownHall, -18.2f, 58f, West), C("MedicalBox", OldTownZone.TownHall, 17.5f, 50f, East),
 
             // ----- behind the hour doors -----
             V("ArmoredCrate", OldTownZone.TownHall, 0, 0f, 1.1f, North),

@@ -308,9 +308,10 @@ namespace Dustline.EditorTools
                     Lay("Wall_Apron_8", Layout.At(r.center.x, r.yMin + part * (i + 0.5f)), part / Wire, "prop");
             }
             chunks.Lay(root, "Chunk Wall Ends");
-            // low enough to shoot over
+            // low enough to shoot over; the mud goes on for half a meter behind the dragon's teeth, there one can stand
+            const float Mud = 0.45f;
             foreach (Rect r in Layout.Aprons())
-                Block(root, "Block wire", new Vector3(r.center.x, 0.7f, r.center.y), new Vector3(r.width, 1.4f, r.height));
+                Block(root, "Block wire", new Vector3(r.center.x - Mud * 0.5f, 0.7f, r.center.y), new Vector3(r.width - Mud, 1.4f, r.height));
         }
 
         static Bounds BoundsOf(GameObject piece)

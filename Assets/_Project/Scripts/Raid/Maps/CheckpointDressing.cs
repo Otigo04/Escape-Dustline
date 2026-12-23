@@ -649,8 +649,8 @@ namespace Dustline.Raid
             s.C("Truck", -5.6f, -5.1f, 270f, null);
             s.C("Hatch_B", 3.2f, -4.5f, 266f, Yellow);
             s.C("Van_B", 9.6f, -5f, 271f, Red);
-            s.C("Estate_A", 15.8f, -4.6f, 273f, Black);
-            s.C("BakeryTruck", 21.6f, -5.7f, 270f, null);
+            s.C("Estate_A", 15.55f, -4.6f, 273f, Black);
+            s.C("BakeryTruck", 21.8f, -5.7f, 270f, null);
             // eleven weeks, one stroke a day, along the edge of the road
             s.Tally(-24f, 8f, 25);
             s.Tally(-12f, 7.9f, 25);
@@ -869,10 +869,10 @@ namespace Dustline.Raid
                 s.Bar(0f, 2.7f, 2f, 0f, 1.5f, 2f, 0.03f, "steel");
                 s.Box(0f, 0.95f, 2f, 0.6f, 0.5f, 0.45f, "steel_d", 15f);
                 s.Box(0f, 1.42f, 2f, 0.4f, 0.12f, 0.3f, "rust", 15f);
-                s.Tyre(1.9f, 0f, 2.7f);
-                s.Tyre(1.9f, 0.22f, 2.72f);
-                s.Tyre(1.92f, 0.44f, 2.68f);
-                s.Solid(1.9f, 2.7f, 0.6f, 0.6f, 0.6f);
+                s.Tyre(1.45f, 0f, 2.7f);
+                s.Tyre(1.45f, 0.22f, 2.72f);
+                s.Tyre(1.47f, 0.44f, 2.68f);
+                s.Solid(1.45f, 2.7f, 0.6f, 0.6f, 0.6f);
                 s.Table(-0.6f, -1.7f, 1.9f, 0.7f, "wood");
                 s.Box(-1.1f, 0.74f, -1.7f, 0.4f, 0.2f, 0.2f, "red", 8f);
                 s.Box(-0.5f, 0.74f, -1.6f, 0.05f, 0.03f, 0.34f, "steel", 40f);
@@ -1532,7 +1532,7 @@ namespace Dustline.Raid
             yield return new Scene("old_teeth", Zone.PoppyStrip, 0f, 0f, "The older border, from the time when they were afraid of tanks. Now birds use it.", s =>
             {
                 s.P("Strip_Teeth", 1f, 37.6f, 4f);
-                s.P("Strip_Teeth", 5.6f, 38f, 356f);
+                s.P("Strip_Teeth", 6f, 38f, 356f);
                 s.P("Strip_Hedgehog", -2.6f, 35.4f, 20f);
                 s.P("Strip_Hedgehog", 10.4f, 36.4f, 50f);
                 s.P("Strip_Hedgehog", 5f, -43.6f, 10f);
@@ -2030,22 +2030,24 @@ namespace Dustline.Raid
             });
             yield return new Scene("first_concert", Zone.ZeroPlaza, 112.4f, 70f, "Rows of chairs for the first concert. On each lies a programme, and point one is: a minute in which nobody has to be quiet.", s =>
             {
+                // so far that one gets through between two rows
+                const float RowDeep = 1.6f;
                 for (int block = 0; block < 2; block++)
                     for (int row = 0; row < 3; row++)
                     {
-                        float yaw = block == 0 ? 98f : 262f, side = block == 0 ? 1f : -1f, x0 = block == 0 ? -2.7f : -23.4f;
+                        float yaw = block == 0 ? 98f : 262f, side = block == 0 ? 1f : -1f, x0 = block == 0 ? -3.4f : -22.6f;
                         for (int i = 0; i < 5; i++)
                         {
                             // one chair is missing, somebody wanted to sit closer to the river
                             if (block == 1 && row == 2 && i == 3)
                                 continue;
                             Vector2 q = CheckpointLayout.Turn(new Vector2((i - 2f) * 0.82f, 0f), yaw);
-                            float x = x0 + side * row * 1.25f + q.x, z = q.y + 1.4f;
+                            float x = x0 + side * row * RowDeep + q.x, z = q.y + 1.4f;
                             s.Chair(x, z, yaw, (i + row) % 3 == 0 ? "blossom" : "white");
                             if ((i * 3 + row) % 4 != 1)
                                 s.Box(x, 0.472f, z, 0.15f, 0.008f, 0.21f, "coral", yaw + i * 11f);
                         }
-                        s.Solid(x0 + side * row * 1.25f, 1.4f, 3.8f, 0.5f, 0.9f, yaw);
+                        s.Solid(x0 + side * row * RowDeep, 1.4f, 3.8f, 0.5f, 0.9f, yaw);
                     }
             });
             yield return new Scene("guest_rope", Zone.ZeroPlaza, 81.2f, 65.6f, "A rope for the crowd in front of the wheel, four times back and forth. It leads past a bowl of cherries. One round each, as often as you like.", s =>
