@@ -8,8 +8,7 @@ namespace Dustline.World
     // Wall_N, Wall_E, Wall_S and Wall_W. FloorTracker calls View a few times a second:
     // - the player is inside on storey n: the roof and everything above n is gone, and the walls of n on the camera side
     //   are cut down to a low plinth
-    // - the player is outside and the building covers him: the roof and the storeys above him go in that 8 m field, the
-    //   wall in front fades as usual (OcclusionFader)
+    // - the player is outside and the building covers him: it stays whole, the OcclusionFader opens a hole around him
     // - else the whole building shows
     // Inside, a partition ("Inner...") between him and the camera is cut down like an outer wall. The stair to the roof
     // ("Stair...") turns see-through while he is still below it, and its hut on the roof goes when it covers him.
@@ -205,7 +204,8 @@ namespace Dustline.World
             viewedFrom = playerFloor;
             PlayerInside = Contains(player);
             Vector3 toCamera = -cam.transform.forward;
-            if (near && !PlayerInside)
+            // only an open structure still loses its upper storeys from outside: it has no rooms to look into
+            if (near && !PlayerInside && open)
                 FindBlocked(player, playerFloor, toCamera, cam.transform.right);
 
             Vector3 flat = new Vector3(toCamera.x, 0f, toCamera.z).normalized;

@@ -10,7 +10,8 @@ namespace Dustline.Raid
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class BuildingCutaway : MonoBehaviour
     {
-        const float Margin = 0.2f;
+        // none: whoever leans on the wall from outside must not open the house
+        const float Margin = 0f;
 
         [SerializeField] Vector3 center;
         [SerializeField] float yaw;
@@ -44,6 +45,9 @@ namespace Dustline.Raid
 
         // true while the player stands inside and the roof is gone (SuburbsLife hides the window glow then)
         public bool IsOpen => open;
+        public Vector3 Center => center;
+        public float Yaw => yaw;
+        public Vector2 Size => size;
         public Renderer Roof => roof;
         public Renderer Room => inside;
 

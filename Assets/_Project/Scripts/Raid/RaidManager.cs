@@ -388,11 +388,17 @@ namespace Dustline.Raid
                 XpBefore = xpBefore
             };
             FreezePlayer();
-            Ended?.Invoke(Result);
-
-            // The raid result is the biggest change of progress, so save right away.
-            GameSession.Hold(false);
-            GameSession.Flush();
+            // The raid result is the biggest change of progress, so save right away, even if a listener fails: a raid that
+            // is not written down counts as a death on the next start.
+            try
+            {
+                Ended?.Invoke(Result);
+            }
+            finally
+            {
+                GameSession.Hold(false);
+                GameSession.Flush();
+            }
         }
 
         static List<ItemStack> Concat(List<ItemStack> a, List<ItemStack> b)

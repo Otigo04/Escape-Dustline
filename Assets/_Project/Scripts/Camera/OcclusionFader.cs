@@ -6,7 +6,7 @@ namespace Dustline.CameraRig
 {
     // Keeps the player visible behind walls, roofs and props: whatever stands between the camera and the player turns
     // see-through (Dustline/Ghost), and with it the whole set piece it belongs to, so a building never loses just one half.
-    public class OcclusionFader : MonoBehaviour
+    public partial class OcclusionFader : MonoBehaviour
     {
         const float RefreshSeconds = 1.0f;
         const float ReleaseDelay = 0.18f;
@@ -53,6 +53,7 @@ namespace Dustline.CameraRig
 
         void OnDisable()
         {
+            CloseHouses();
             foreach (var pair in faded)
                 Restore(pair.Value);
             faded.Clear();
@@ -73,6 +74,10 @@ namespace Dustline.CameraRig
                 if (pair.Value != null)
                     Destroy(pair.Value);
             ghosts.Clear();
+            foreach (var pair in holed)
+                if (pair.Value != null)
+                    Destroy(pair.Value);
+            holed.Clear();
         }
 
         // Roof pieces (and their gables) of the buildings: "Deco_Roof*" / "Deco_Gable*".
@@ -129,6 +134,8 @@ namespace Dustline.CameraRig
                 Restore(faded[group]);
                 faded.Remove(group);
             }
+            GiveBack(ghostList);
+            GiveBack(hiddenList);
             if (ghostTemplate != null)
                 h.Ghosts = Ghost(ghostList);
             foreach (Renderer r in hiddenList)
@@ -204,6 +211,7 @@ namespace Dustline.CameraRig
             partBounds.Clear();
             groupOf.Clear();
             members.Clear();
+            FindHouses();
             foreach (MeshRenderer r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
             {
                 if (r.GetComponentInParent<Dustline.Characters.CharacterVisual>() != null)
@@ -282,10 +290,14 @@ namespace Dustline.CameraRig
             float now = Time.time;
 
             UpdateHeld();
+            UpdateHouses(right);
 
             blocking.Clear();
             foreach (Renderer r in candidates)
             {
+                // from outside a building only opens around the player (OcclusionFader.Houses)
+                if (r != null && houseOf.TryGetValue(r, out House house) && !house.PlayerInside)
+                    continue;
                 // a building the player stands in is handled by its cutaway alone
                 if (r != null && r.enabled && (BlocksView(r, center, toCamera, right) || UnderRoof(r, target.position)) && (held.Count == 0 || !IsHeld(r)))
                     blocking.Add(groupOf[r]);

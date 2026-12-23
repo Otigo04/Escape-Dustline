@@ -168,7 +168,7 @@ namespace Dustline.World
         {
             Vector3 at = go.transform.position;
             StoreyBuilding building = StoreyBuilding.At(at);
-            bool hidden = building != null && building.IsFloorHidden(at, Storeys.FloorOf(feet));
+            bool hidden = building != null && (building.IsFloorHidden(at, Storeys.FloorOf(feet)) || fader != null && fader.HidesInside(go));
             Seen want = hidden ? Seen.Hidden : otherStorey ? Seen.Dimmed : Seen.Normal;
             if (!actors.TryGetValue(go, out Actor actor))
             {

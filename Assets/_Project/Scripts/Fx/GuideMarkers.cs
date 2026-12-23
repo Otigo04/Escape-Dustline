@@ -56,6 +56,16 @@ namespace Dustline.Fx
                 t.gameObject.SetActive(false);
         }
 
+        // Lifted off the ground towards the camera. The camera looks without perspective, so everything stays where it is on
+        // the screen, but grass, kerbs, gravel and road edges no longer cut into the ring.
+        const float Lift = 0.75f;
+
+        static Vector3 OnGround(Vector3 point)
+        {
+            Camera cam = Camera.main;
+            return cam != null && cam.orthographic ? point + Vector3.up * 0.05f - cam.transform.forward * Lift : point + Vector3.up * 0.12f;
+        }
+
         // Always the ground at 0, except on a map with storeys: there the target's own height is its floor.
         static float Ground(Vector3 target) => Storeys.Active ? target.y : 0f;
 
@@ -67,7 +77,7 @@ namespace Dustline.Fx
                 t.gameObject.SetActive(false);
             target.y = Ground(target);
             ring.gameObject.SetActive(true);
-            ring.position = target + Vector3.up * 0.08f;
+            ring.position = OnGround(target);
             ring.localScale = Vector3.one * (radius * (1f + 0.15f * Mathf.Sin(Time.unscaledTime * 5f)));
         }
 
@@ -82,7 +92,7 @@ namespace Dustline.Fx
             arrow.rotation = Quaternion.Euler(0f, time * 120f, 0f);
 
             ring.gameObject.SetActive(true);
-            ring.position = target + Vector3.up * 0.08f;
+            ring.position = OnGround(target);
             ring.localScale = Vector3.one * (radius * (1f + 0.15f * Mathf.Sin(time * 5f)));
 
             Vector3 way = from.HasValue ? target - from.Value : Vector3.zero;
@@ -100,7 +110,7 @@ namespace Dustline.Fx
 
                 Vector3 start = from.Value;
                 start.y = Storeys.FeetOf(start);
-                trail[i].position = start + direction * along + Vector3.up * 0.07f;
+                trail[i].position = OnGround(start + direction * along);
                 trail[i].rotation = Quaternion.LookRotation(direction, Vector3.up);
                 // the first and the last one fade by size
                 float ease = Mathf.Clamp01(Mathf.Min(along - 0.8f, length - radius - along));
