@@ -1430,6 +1430,7 @@ namespace Dustline.Tests
                                 : place.map == "depot" ? QuestContentTests.DepotContainers().Select(c => c.at)
                                 : place.map == "forest" ? QuestContentTests.ForestContainers().Select(c => c.at)
                                 : place.map == "quarry" ? QuestContentTests.QuarryContainers().Select(c => c.at)
+                                : place.map == "harbor" ? Dustline.Raid.HarborLayout.Containers.Where(c => c.Level == place.floor && c.Variant == null).Select(c => new Vector2(c.X, c.Z))
                                 : place.map == "checkpoint" ? Dustline.Raid.CheckpointLayout.Containers.Where(c => c.Level == place.floor && c.Variant == null).Select(c => new Vector2(c.X, c.Z))
                                 : place.map == "oldtown" ? Dustline.Raid.OldTownLayout.Containers.Where(c => c.Level == place.floor && c.Variant == null).Select(c => new Vector2(c.X, c.Z))
                                 : Dustline.Raid.IndustrialLayout.Containers.Where(c => c.Floor == place.floor && string.IsNullOrEmpty(c.Variant)).Select(c => c.At);

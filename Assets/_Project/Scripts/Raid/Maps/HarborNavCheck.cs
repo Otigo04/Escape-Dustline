@@ -138,7 +138,18 @@ namespace Dustline.Raid
         {
             bool hit = NavMesh.SamplePosition(point, out NavMeshHit at, snap, NavMesh.AllAreas);
             found = at.position;
-            return hit && Mathf.Abs(at.position.y - point.y) < SameFloor;
+            if (hit && Mathf.Abs(at.position.y - point.y) < SameFloor)
+                return true;
+            // the top of a thing that stands there may be nearer than the floor around it (the lamp of the lighthouse)
+            for (int i = 0; i < 8 && snap > 1f; i++)
+            {
+                Vector3 beside = point + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * Mathf.Min(snap, 3f);
+                if (!NavMesh.SamplePosition(beside, out at, 0.5f, NavMesh.AllAreas) || Mathf.Abs(at.position.y - point.y) >= SameFloor)
+                    continue;
+                found = at.position;
+                return true;
+            }
+            return false;
         }
     }
 }

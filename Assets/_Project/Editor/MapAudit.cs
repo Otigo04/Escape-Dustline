@@ -135,6 +135,9 @@ namespace Dustline.EditorTools
         static bool Ground(Vector3 from, out float y)
         {
             bool hit = Physics.Raycast(from, Vector3.down, out RaycastHit h, 2f, ~(1 << DrawnLayer), QueryTriggerInteraction.Ignore);
+            // a ray falls through the seam of two floors, a foot does not
+            if ((!hit || h.distance > 2f * Step + 0.04f) && Physics.SphereCast(from, 0.05f, Vector3.down, out RaycastHit foot, 2f * Step, ~(1 << DrawnLayer), QueryTriggerInteraction.Ignore))
+                (hit, h) = (true, foot);
             y = hit ? h.point.y : 0f;
             return hit;
         }

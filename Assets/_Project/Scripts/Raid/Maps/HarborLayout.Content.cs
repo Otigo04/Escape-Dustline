@@ -75,19 +75,19 @@ namespace Dustline.Raid
         {
             // the village on stilts: one thing in each hut, and what stands on the walks
             C("Suitcase", -102.6f, 52f, 180f), C("MedicalBox", -86.2f, 50.6f, 180f), C("Footlocker", -74f, 52f, 90f), C("Toolbox", -103f, 61.8f, 270f), C("SupplyCrate", -102.2f, 69f, 270f),
-            C("Suitcase", -72f, 60.8f, 270f), C("AmmoCan", -72.8f, 69.6f, 270f), C("Footlocker", -84.4f, 72.2f, 180f), C("DuffelBag", -99.6f, 82.6f, 180f), C("WeaponCase", -83.8f, 83.4f, 180f), C("Toolbox", -73.4f, 84f, 180f),
+            C("Suitcase", -72f, 60.8f, 270f), C("AmmoCan", -74f, 66.95f, 0f), C("Footlocker", -84.4f, 72.2f, 180f), C("DuffelBag", -99.6f, 82.6f, 180f), C("WeaponCase", -81.5f, 83.6f, 180f), C("Toolbox", -73.4f, 84f, 180f),
             C("Toolbox", -109.4f, 91.4f, 180f), C("Suitcase", -85.2f, 87f, 270f), C("Footlocker", -109.3f, 55f, 90f), C("ScrapPile", -77.8f, 73f, 270f), C("DuffelBag", -84.1f, 62.3f, 270f),
             // the mole and the lighthouse
             C("Toolbox", -73.4f, 22.8f, 180f), C("AmmoCan", -67.4f, 15.4f), C("Footlocker", -105.1f, 20.9f, 90f), C("SupplyCrate", -104.7f, 20.9f, 90f, 1), C("WeaponCase", -101.1f, 21.7f, 270f, 2),
             // the market
             C("SupplyCrate", -56.5f, 53.3f, 90f), C("Footlocker", -45.2f, 53.7f, 180f), C("MedicalBox", -36f, 40f, 0f), C("WeaponCase", -28.9f, 52.7f, 180f), C("Toolbox", -56.9f, 39.2f, 90f), C("AmmoCan", -28.9f, 39.9f, 180f),
             C("Suitcase", -52.6f, 33.4f, 20f), C("DuffelBag", -27.4f, 33.6f, 200f), C("Toolbox", -64f, 27f, 270f), C("ScrapPile", -21.6f, 46.4f, 270f),
-            C("SupplyCrate", -57.9f, 72.9f, 90f), C("Footlocker", -55.5f, 73.4f, 0f), C("Toolbox", -37.4f, 75.5f, 270f), C("DuffelBag", -30.2f, 78f, 0f),
+            C("SupplyCrate", -57.9f, 72.9f, 90f), C("Footlocker", -56.8f, 69.75f, 0f), C("Toolbox", -36.75f, 71.65f, 90f), C("DuffelBag", -30.2f, 78f, 0f),
             C("Suitcase", -50.5f, 90.8f, 30f), C("Toolbox", -39.8f, 82.6f, 200f), C("ScrapPile", -52.6f, 59.4f), C("WeaponCase", -63.6f, 85f, 90f), C("Footlocker", -21.8f, 70f, 270f), C("AmmoCan", -31.4f, 91.4f, 180f),
             // Anchor Street: what sailors left as a deposit
             C("Suitcase", -8.1f, 39.8f, 90f), C("MedicalBox", -2.9f, 40f, 180f), C("DuffelBag", -6.7f, 54.1f, 180f), C("Suitcase", -4.1f, 54.3f, 180f), C("SupplyCrate", 15.5f, 47.3f, 90f), C("Footlocker", 19.9f, 41.7f, 180f),
             C("ArmoredCrate", 14.7f, 55.5f, 270f), C("WeaponCase", 13.1f, 52.6f, 0f), C("Suitcase", 20.2f, 71.4f, 270f), C("Suitcase", 13.6f, 62f, 0f), C("DuffelBag", 21f, 62.8f, 270f), C("MedicalBox", 15.2f, 88.4f, 270f), C("SupplyCrate", 8.8f, 88.6f, 90f),
-            C("SupplyCrate", 35.5f, 83.1f, 90f), C("Toolbox", 24.3f, 82.7f, 270f), C("ControlCabinet", 32.7f, 50.7f, 0f), C("WeaponCase", 28.8f, 51f, 180f),
+            C("SupplyCrate", 35.5f, 83.1f, 90f), C("Toolbox", 24.3f, 82.7f, 270f), C("ControlCabinet", 31.5f, 50.9f, 180f), C("WeaponCase", 28.8f, 51f, 180f),
             C("Toolbox", -18.6f, 28f, 90f), C("Suitcase", -14f, 66.3f, 40f), C("Footlocker", 22.7f, 91.8f, 180f), C("AmmoCan", -18.4f, 92.6f, 0f), C("ScrapPile", 35.6f, 60f, 270f), C("DuffelBag", 20.4f, 29.2f, 10f), C("Toolbox", 31.6f, 71.8f, 180f),
             // the aquarium: the best of it behind the large glass
             C("ArmoredCrate", 78.1f, 74.3f, 90f), C("SupplyCrate", 53.3f, 74.1f, 90f), C("WeaponCase", 77.1f, 60.2f, 270f), C("MedicalBox", 54f, 58f, 90f), C("Suitcase", 73.8f, 55.4f, 0f), C("ControlCabinet", 55.9f, 78.7f, 0f),
@@ -111,11 +111,11 @@ namespace Dustline.Raid
             C("Suitcase", -98.2f, -68.9f, 0f), C("ScrapPile", -80f, -72.2f, 0f), C("Footlocker", -72.2f, -84.4f, 270f), C("SupplyCrate", -85f, -87f, 0f), C("Toolbox", -64f, -50f, 270f), C("DuffelBag", -67f, -66f, 90f), C("WeaponCase", -98.9f, -57.5f, 180f), C("AmmoCan", -83.6f, -54.2f, 180f),
             C("Suitcase", -112.4f, -74.4f, 90f), C("Toolbox", -103f, -91.6f, 0f), C("DuffelBag", -99f, -82f, 210f), C("Footlocker", -111.8f, -57.8f, 180f), C("ScrapPile", -65.5f, -87.9f, 356f), C("Suitcase", -80.6f, -91.8f, 0f),
             // Three Sardines
-            C("SupplyCrate", 1.8f, -61.2f, 180f), C("Footlocker", 22.8f, -63.8f, 270f), C("WeaponCase", 22.8f, -71.4f, 270f), C("Toolbox", 2.2f, -72f, 90f), C("ArmoredCrate", 22.8f, -81f, 270f), C("MedicalBox", 10.1f, -83.8f, 0f), C("DuffelBag", 3.2f, -83.8f, 90f),
+            C("SupplyCrate", 1.1f, -78.6f, 90f), C("Footlocker", 22.8f, -63.8f, 270f), C("WeaponCase", 22.8f, -71.4f, 270f), C("Toolbox", 2.2f, -72f, 90f), C("ArmoredCrate", 22.8f, -81f, 270f), C("MedicalBox", 10.1f, -83.8f, 0f), C("DuffelBag", 3.2f, -83.8f, 90f),
             C("AmmoCan", 25f, -54.8f, 270f), C("Suitcase", -2.9f, -92.8f, 0f), C("ScrapPile", 25.4f, -92f, 270f),
             // the jungle: around the fruit hall, the tree house, along the edge of the grove
             C("SupplyCrate", 35.1f, -67.8f, 90f), C("SupplyCrate", 47.7f, -67.3f, 270f), C("ArmoredCrate", 49f, -78f, 270f), C("WeaponCase", 35f, -78f, 90f), C("MedicalBox", 42.1f, -84.8f, 0f), C("Footlocker", 48.1f, -84.5f, 90f), C("Toolbox", 35.3f, -85.1f, 90f),
-            C("DuffelBag", 53.3f, -72.5f, 90f), C("Suitcase", 41f, -91.6f, 0f), C("AmmoCan", 50.8f, -66f, 20f),
+            C("DuffelBag", 53.3f, -72.5f, 90f), C("Suitcase", 41f, -91.6f, 0f), C("AmmoCan", 50.8f, -66.1f, 180f),
             C("Suitcase", 46.3f, -33.2f, 180f), C("WeaponCase", 41.3f, -33.6f, 180f), C("Toolbox", 34f, -39f, 90f), C("Footlocker", 57.4f, -44f, 200f), C("DuffelBag", 62f, -22.4f, 180f), C("SupplyCrate", 96.1f, -26.7f, 270f), C("ArmoredCrate", 100f, -33f, 270f),
             C("WeaponCase", 72f, -84f, 20f), C("MedicalBox", 97f, -86f, 200f), C("Suitcase", 66f, -92f, 0f), C("WeaponCase", 58f, -73f, 90f), C("Footlocker", 92f, -91.4f, 0f), C("AmmoCan", 80f, -30f, 180f),
         };

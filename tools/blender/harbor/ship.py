@@ -396,13 +396,14 @@ def guard(p, cols, pts, y, name="Guard", top="hazard", post="iron"):
         col(cols, name, (abs(x1 - x0) + .1, 1.0, abs(z1 - z0) + .1), ((x0 + x1) / 2, y + .5, (z0 + z1) / 2))
 
 
-def stair(S_, f, to, x, z, w=2.0, wall=True, tread="steel", side="steel_d", steel=False):
+def stair(S_, f, to, x, z, w=2.0, wall=True, tread="steel", side="steel_d", steel=False, run=None):
     """Straight flight of 4 m, 6.4 m long: to "n" climbs to +z, "e" to +x, (x, z) = its south-western corner. Its open side looks to the
     camera. wall: the far side stands against a wall. Returns the hole it needs in the floor above."""
+    run_ = run or RUN
     p, cols, y = S_.part(f, f"Stair_{f}"), S_.lv[f], 4.0 * f
     P = (lambda u, v, h: (x + v, y + h, z + u)) if to == "n" else (lambda u, v, h: (x + u, y + h, z + v))
     up, out = ((0, 0, -1), (-1, 0, 0)) if to == "n" else ((-1, 0, 0), (0, 0, -1))
-    d, k, F = RUN / STEPS, 4.0 / STEPS, []
+    d, k, F = run_ / STEPS, 4.0 / STEPS, []
     for i in range(STEPS):
         u, h = i * d, i * k
         lo = h + .02 if i == 0 else h
@@ -415,39 +416,40 @@ def stair(S_, f, to, x, z, w=2.0, wall=True, tread="steel", side="steel_d", stee
         else:
             F.append(([P(u, 0, max(.02, h - .3)), P(u + d, 0, max(.02, h - .3)), P(u + d, 0, h + k), P(u, 0, h + k)], side, out))
     if steel:                   # dark below the open flight, and two struts
-        F.append(([P(1.2, w - .05, .02), P(RUN, w - .05, .02), P(RUN, w - .05, 3.7), P(1.2, w - .05, .5)], "iron", out))
+        F.append(([P(1.2, w - .05, .02), P(run_, w - .05, .02), P(run_, w - .05, 3.7), P(1.2, w - .05, .5)], "iron", out))
         for q in (.55, .97):
-            s(p, P(RUN * q, .08, 0), P(RUN * q, .08, 4 * q - .25), .12, "iron")
+            s(p, P(run_ * q, .08, 0), P(run_ * q, .08, 4 * q - .25), .12, "iron")
     skin(p, F)
     # the stringer: a coloured band that follows the slope
     n = Vector(out)
-    band = [Vector(P(0, 0, .03)), Vector(P(.0, 0, .32)), Vector(P(RUN - .3, 0, 3.96)), Vector(P(RUN, 0, 3.96)), Vector(P(RUN, 0, 3.66)), Vector(P(.55, 0, .03))]
+    band = [Vector(P(0, 0, .03)), Vector(P(.0, 0, .32)), Vector(P(run_ - .3, 0, 3.96)), Vector(P(run_, 0, 3.96)), Vector(P(run_, 0, 3.66)), Vector(P(.55, 0, .03))]
     skin(p, [([tuple(q + n * .03) for q in band], "teal_d", out), ([tuple(band[1] + n * .03), tuple(band[2] + n * .03), tuple(band[2]), tuple(band[1])], "teal_d", (0, 1, 0))])
     # hand rail, up to the floor above: from there the guard takes over
     for v in (.05,) if wall else (.05, w - .05):
         n_ = 5
         for i in range(n_ + 1):
-            u = .06 + (RUN * .73 - .06) * i / n_
-            s(p, P(u, v, u / RUN * 4 + .1), P(u, v, u / RUN * 4 + 1.0), .06, "iron")
+            u = .06 + (run_ * .73 - .06) * i / n_
+            s(p, P(u, v, u / run_ * 4 + .1), P(u, v, u / run_ * 4 + 1.0), .06, "iron")
         for h, q, key in ((1.02, .08, "hazard"), (.58, .05, "iron")):
-            s(p, P(.06, v, h), P(RUN * .73, v, RUN * .73 / RUN * 4 + h), q, key)
+            s(p, P(.06, v, h), P(run_ * .73, v, run_ * .73 / run_ * 4 + h), q, key)
     # collision: ramp, sides, the closed space below
-    ang, L_ = math.atan2(4, RUN), math.hypot(4, RUN)
+    ang, L_ = math.atan2(4, run_), math.hypot(4, run_)
     yaw = 0 if to == "n" else 90
 
-    def slope(name, v, width, below, above, u0=0.0, u1=RUN):
+    def slope(name, v, width, below, above, u0=0.0, u1=None):
+        u1 = run_ if u1 is None else u1
         q = (u0 + u1) / 2
         n_ = Vector((0, math.cos(ang), -math.sin(ang)) if to == "n" else (-math.sin(ang), math.cos(ang), 0))
-        mid = Vector(P(q, v, q / RUN * 4)) + n_ * ((above - below) / 2 * math.cos(ang))
+        mid = Vector(P(q, v, q / run_ * 4)) + n_ * ((above - below) / 2 * math.cos(ang))
         bev.box("COL_" + name, (width, (below + above) * math.cos(ang), (u1 - u0) / math.cos(ang)), tuple(mid), m("concrete"), cols, bevel=0, rot=(-math.degrees(ang), yaw, 0))
     slope("Ramp", w / 2, w, .25, 0)
     slope("Side_Stair", .05, .1, .3, 1.0)
     if not wall:
         slope("Side_Stair", w - .05, .1, .3, 1.0)
-    for u0, u1, h in ((2.4, 4.0, 1.2), (4.0, RUN, 2.2)):
+    for u0, u1, h in ((2.4, 4.0, 1.2), (4.0, run_, 2.2)):
         size = (w - .02, h, u1 - u0) if to == "n" else (u1 - u0, h, w - .02)
         col(cols, "Stair_Below", size, P((u0 + u1) / 2, w / 2, h / 2))
-    return (x, x + w, z, z + RUN) if to == "n" else (x, x + RUN, z, z + w)
+    return (x, x + w, z, z + run_) if to == "n" else (x, x + run_, z, z + w)
 
 
 def arc(a, y, R, w, t0, t1, n=8):
@@ -1579,7 +1581,7 @@ def Ship_Stern(r):
     for u, v in ((Z0 + .3, -1.0), (.8, 4.3)):
         I.col(S_.lv[1], "Wall_Inner", (u + v) / 2, 5.6, v - u, 3.2, .2, -.1)
     guard(S_.part(1, "Guard_1"), S_.lv[1], [(1.6, 4.36), (-3.95, 4.36), (-3.95, 6.45)], 4.0)
-    roofed = stair(S_, 1, "n", 6.0, -2.7, wall=False)
+    roofed = stair(S_, 1, "n", 6.0, -1.9, wall=False, run=5.6)   # room to step on it from the mess
     q, cols = S_.part(1, "Room_1"), S_.lv[1]
     # mess: the table is laid for five officers, menu on the wall
     rug(q, -3.4, 1.6, 1.0, 3.4, 4.02, ("cloth_r", "cream"))
@@ -1669,7 +1671,7 @@ def Ship_Stern(r):
     E2 = Side(p, "x", -1, IX1)
     S_.lining(E2, IZ0, IZ1, y, trim2, (), HH - .02)
     E2.col(lv, "Wall_E", (IZ0 + IZ1) / 2, y + HH / 2, IZ1 - IZ0, HH, .3, -.15)
-    guard(S_.part(2, "Guard_2"), lv, [(7.9, -2.76), (5.94, -2.76), (5.94, 2.6)], y)
+    guard(S_.part(2, "Guard_2"), lv, [(7.9, -1.96), (5.94, -1.96), (5.94, 2.6)], y)
     # wing over the side
     q = S_.part(2, "Wing_2")
     WX0, WX1, WZ = -4.5, -1.0, -6.9

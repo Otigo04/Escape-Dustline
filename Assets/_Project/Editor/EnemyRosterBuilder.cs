@@ -156,7 +156,11 @@ namespace Dustline.EditorTools
                 .Select(n => AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyRoster.PrefabFolder}/{n}.prefab"))
                 .Where(p => p != null).ToArray();
             var so = new SerializedObject(content);
-            SetArray(so.FindProperty("prefabs"), prefabs);
+            // the builders of the other maps add their own enemies to this list: they stay
+            SerializedProperty listed = so.FindProperty("prefabs");
+            GameObject[] others = Enumerable.Range(0, listed.arraySize).Select(i => listed.GetArrayElementAtIndex(i).objectReferenceValue as GameObject)
+                .Where(p => p != null && !prefabs.Contains(p)).ToArray();
+            SetArray(listed, prefabs.Concat(others).ToArray());
             so.FindProperty("veteranLoot").objectReferenceValue = AssetDatabase.LoadAssetAtPath<LootTable>($"{Root}/LootTables/Loot_Tier2.asset");
             so.FindProperty("championLoot").objectReferenceValue = AssetDatabase.LoadAssetAtPath<LootTable>($"{Root}/LootTables/Loot_Tier3.asset");
             so.ApplyModifiedPropertiesWithoutUndo();

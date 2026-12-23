@@ -239,7 +239,7 @@ namespace Dustline.Raid
         static Sniper[] ownSnipers;
         public static Sniper[] Snipers => ownSnipers ??= new Sniper[]
         {
-            new Sniper("deck", -16f, -30.4f, 1, 180f), new Sniper("boxtown", 46f, 29f, 1, 225f),
+            new Sniper("deck", -9.5f, -30.2f, 1, 180f), new Sniper("boxtown", 46f, 29f, 1, 225f),
         };
 
         // ----- the events -----

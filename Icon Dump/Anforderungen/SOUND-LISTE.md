@@ -336,6 +336,93 @@ Bis die Dateien da sind, spielt das Spiel ähnliche Geräusche.
 | `hydrant_burst` | 1 | P1 | Hydrant platzt auf |
 | `hydrant_water` | 1 | P2 | Wasserfontäne, Schleife |
 
+## Rust Harbor (`Assets/_Project/Audio/Sfx/Foley/`)
+
+Alle Dateien sind da (`tools/audio/recipes.py`, Quellen in `QUELLEN.md`).
+
+| Datei | Anzahl | Prio | Beschreibung |
+|---|---|---|---|
+| `boat_start` | 2 | P1 | Boot springt an |
+| `boat_engine` | 1 | P1 | Bootsmotor, Schleife |
+| `boat_bump` | 3 | P1 | Boot stößt an Holz oder Kai |
+| `boat_moor` | 2 | P1 | Boot legt an, Holz und Tau |
+| `splash_body` | 3 | P1 | jemand fällt ins Wasser |
+| `harpoon_shot` | 3 | P1 | Harpune feuert |
+| `harpoon_hit` | 3 | P1 | Harpune trifft |
+| `harpoon_load` | 2 | P1 | Harpune wird geladen |
+| `water_cannon` | 1 | P1 | Wasserwerfer, Schleife |
+| `water_cannon_end` | 2 | P1 | Wasserwerfer läuft aus |
+| `net_rope_cut` | 2 | P1 | Seil des Netzes reißt |
+| `fish_net_fall` | 2 | P1 | Netz voller Fische fällt |
+| `fish_flop` | 4 | P1 | Fisch zappelt am Boden |
+| `fish_slap` | 4 | P1 | Fisch klatscht auf |
+| `tank_crack` | 3 | P1 | Glas des großen Beckens bekommt Risse |
+| `tank_burst` | 1 | P1 | das große Becken birst |
+| `tank_flood` | 1 | P1 | das Wasser läuft aus |
+| `lighthouse_on` | 1 | P1 | das Licht des Leuchtturms geht an |
+| `neon_on` | 2 | P1 | Neonschild springt an |
+| `jukebox_song` | 1 | P1 | Lied der Jukebox |
+| `karaoke_safe` | 1 | P1 | Tresor der Karaokebar geht auf |
+| `barrel_blast` | 3 | P1 | Fass fliegt in die Luft |
+| `barge_fire` | 1 | P1 | Feuer auf dem brennenden Kahn, Schleife |
+| `barge_blast` | 1 | P1 | der brennende Kahn explodiert |
+| `fire_hiss` | 2 | P1 | Feuer wird gelöscht |
+| `liner_horn` | 1 | P1 | Horn des Geisterschiffs |
+| `liner_bell` | 1 | P1 | Schiffsglocke des Geisterschiffs |
+| `liner_gangway` | 1 | P1 | Landgang wird heruntergelassen |
+| `liner_waltz` | 1 | P1 | Walzer auf dem Geisterschiff |
+| `pilot_boat_run` | 1 | P1 | Lotsenboot fährt |
+| `sub_rise` | 1 | P1 | U-Boot taucht auf |
+| `spout_run` | 1 | P1 | Wasserhose, Schleife |
+| `wave_run` | 1 | P1 | große Welle läuft |
+| `whale_song` | 2 | P1 | Wal singt (NOAA-Aufnahme) |
+| `whale_breach` | 1 | P1 | Wal springt aus dem Wasser |
+| `whale_slap` | 1 | P1 | Wal schlägt auf |
+| `bloom_grow` | 2 | P1 | Dschungel wächst über Nacht |
+| `bloom_open` | 3 | P1 | große Blüte geht auf |
+| `fruit_eat` | 3 | P1 | Obst essen |
+| `fruit_spit` | 3 | P1 | Kern ausspucken |
+| `peanut_call` | 4 | P1 | Papagei Peanut ruft |
+| `peanut_squawk` | 2 | P1 | Papagei Peanut schimpft |
+| `gertrude_snap` | 2 | P1 | Gertrude schnappt zu |
+| `gertrude_spit` | 2 | P1 | Gertrude spuckt aus |
+| `harbor_box_ping` | 3 | P1 | Blech der Container knackt |
+| `harbor_buoy_bell` | 3 | P1 | Glocke einer Boje |
+| `harbor_fruit_drop` | 3 | P1 | Frucht fällt vom Baum |
+| `harbor_gun_mount` | 2 | P1 | an eine Harpune oder einen Werfer treten |
+| `harbor_hull_groan` | 3 | P1 | Rumpf ächzt |
+| `harbor_jungle_birds` | 5 | P1 | Vögel im Dschungel |
+| `harbor_jungle_frogs` | 2 | P1 | Frösche im Dschungel |
+| `harbor_karaoke_waits` | 1 | P1 | die Karaokeanlage wartet auf jemanden |
+| `harbor_neon_buzz` | 2 | P1 | Neonschild summt |
+| `harbor_tank_bubbles` | 2 | P1 | Blasen im Aquarium |
+| `harbor_water_lap` | 4 | P1 | Wasser plätschert am Kai |
+| `harbor_whale_song` | 2 | P1 | ferner Walgesang |
+| `harbor_wreck_moan` | 2 | P1 | Wrack stöhnt im Wind |
+| `mungel_bulb_burst` | 3 | P1 | Knolle platzt |
+| `mungel_coconut_burst` | 4 | P1 | Kokosnuss zerspringt |
+| `mungel_drum` | 4 | P1 | er trommelt sich auf die Brust |
+| `mungel_golden_nut` | 2 | P1 | goldene Kokosnuss |
+| `mungel_grove_blooms` | 1 | P1 | der Hain blüht auf |
+| `mungel_hug` | 2 | P1 | er drückt den Spieler |
+| `mungel_land` | 3 | P1 | er landet schwer |
+| `mungel_liana_snaps` | 2 | P1 | Liane reißt |
+| `mungel_mango` | 2 | P1 | Mango klatscht auf |
+| `mungel_monsoon` | 1 | P1 | Monsun, Schleife |
+| `mungel_peels` | 2 | P1 | Bananenschalen fliegen |
+| `mungel_phase` | 1 | P1 | neue Phase |
+| `mungel_pounce` | 2 | P1 | er springt |
+| `mungel_roots` | 3 | P1 | Wurzeln brechen aus dem Boden |
+| `mungel_slip` | 2 | P1 | jemand rutscht aus |
+| `mungel_stampede` | 2 | P1 | er stürmt los |
+| `mungel_swing` | 2 | P1 | er schwingt an der Liane |
+| `mungel_throw` | 3 | P1 | er wirft |
+| `mungel_thunder` | 2 | P1 | Donner im Monsun |
+| `mungel_vanish` | 2 | P1 | er verschwindet im Laub |
+| `mungel_vine_falls` | 1 | P1 | Ranke fällt |
+| `mungel_vine_rises` | 1 | P1 | Ranke steigt auf |
+| `mungel_whip` | 3 | P1 | Peitschenhieb mit der Liane |
+
 ## Musik (`Assets/_Project/Audio/Music/`)
 
 Läuft im Kreis, das Spiel blendet selbst über. Ohne Gesang. Lautstärke regelt der Spieler unter Einstellungen, „Music“. Fehlt ein Stück, nimmt das Spiel das nächstbeste (Boss → Kampf → Erkunden).
