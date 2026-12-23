@@ -515,12 +515,39 @@ namespace Dustline.Raid
             foreach (Layout.Landmark m in Layout.Landmarks)
                 if (Layout.IsHouse(m))
                     yield return ("the room of " + m.Id, m.Center, 3f);
+            foreach (Layout.Door d in Layout.Doors)
+            {
+                Vector2 behind = d.At - d.Out * 1.2f;
+                yield return ("the step before " + d.House, Layout.At(d.Step.x, d.Step.y), 0.4f);
+                yield return ("behind the door of " + d.House, Layout.At(behind.x, behind.y), 0.5f);
+            }
         }
 
-        // From the first start to everything on the ground.
+        // What a scene of small things puts in the way (BoxColliders of CheckpointDressing.Raise).
+        public static IEnumerable<Box> Blocks()
+        {
+            foreach (CheckpointDressing.Scene s in CheckpointDressing.Scenes)
+                foreach (var (area, yaw, height) in s.Blocks)
+                    yield return new Box("scene " + s.Id, area.center, area.width, area.height, yaw, height);
+        }
+
+        public static IEnumerable<Box> CratesOn(int level)
+        {
+            foreach (Layout.ContainerSpot c in Layout.Containers)
+                if (c.Level == level)
+                {
+                    Vector2 size = ForestDressing.Crate(c.Model);
+                    yield return new Box("crate " + c.Model, new Vector2(c.X, c.Z), size.x, size.y, c.Yaw, 0.8f);
+                }
+        }
+
+        // From the first start to everything on the ground, around the scenes and the crates.
         static void Reach(List<string> problems, List<Box> solids)
         {
-            var grid = new Grid(Map, solids);
+            var all = new List<Box>(solids);
+            all.AddRange(Blocks());
+            all.AddRange(CratesOn(0));
+            var grid = new Grid(Map, all);
             bool[] reached = grid.Reach(Layout.PlayerStarts[0]);
             foreach ((string what, Vector3 at, float within) in Places())
                 if (Layout.LevelOf(at) == 0 && !grid.Near(reached, Flat(at), within))

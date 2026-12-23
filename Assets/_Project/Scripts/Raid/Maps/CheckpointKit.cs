@@ -64,6 +64,29 @@ namespace Dustline.Raid
             Add("Place_Kennels", 14f, 3f, 7f);
             Add("Place_CableMast", 2f, 6f, 2f);
 
+            // the second round: more to search in the west, more to look at in the strip, a whole village
+            Add("Place_PetrolStation", 16f, 6f, 12f);
+            Add("Place_CaravanHotel", 14f, 8f, 9f);
+            Add("Place_FieldHospital", 14f, 5f, 8f);
+            Add("Place_Exchange", 7f, 5f, 6f);
+            Add("Place_TruckHall", 16f, 7f, 10f);
+            Add("Place_FarmRuin", 14f, 7f, 10f);
+            Add("Place_Windmill", 9f, 14f, 9f);
+            Add("Place_Greenhouse", 12f, 5f, 6f);
+            Add("Place_Bunker", 10f, 4f, 8f);
+            Add("Place_PlaneWreck", 14f, 4f, 12f);
+            Add("Place_SpeakerTower", 4f, 11f, 4f);
+            Add("Place_FerrisWheel", 14f, 15f, 6f);
+            Add("Place_Bakery", 12f, 8f, 10f);
+            Add("Place_Cinema", 14f, 9f, 12f);
+            Add("Place_FireStation", 14f, 9f, 11f);
+            Add("Place_RowHouses", 18f, 9f, 9f);
+            Add("Place_SheepBarn", 12f, 7f, 9f);
+            Add("Place_Market", 14f, 4f, 10f);
+            Add("Place_Watermill", 11f, 8f, 9f);
+            Add("Place_FlowerShop", 7f, 5f, 6f);
+            Add("Place_Treehouse", 7f, 9f, 7f);
+
             // the queue
             foreach (string kind in new[] { "Hatch", "Estate", "Pickup", "Oldtimer", "Van", "Micro", "Taxi", "Police" })
                 foreach (string version in new[] { "_A", "_B" })

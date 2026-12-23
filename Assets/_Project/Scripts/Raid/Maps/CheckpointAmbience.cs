@@ -58,6 +58,9 @@ namespace Dustline.Raid
             // the wind over the poppies, on both sides of the road
             new Voice("storm_gust", 17f, 2f, -45f, 34f, 12f, 24f, 0.22f, 1.15f),
             new Voice("storm_gust", 17f, 2f, 28f, 34f, 13f, 25f, 0.22f, 1.05f),
+            // the mill has nothing to grind, the wheel at the fair nobody to lift
+            new Voice("trap_creak", 2f, 8f, -66f, 24f, 11f, 22f, 0.3f, 0.6f),
+            new Voice("trap_creak", 78.6f, 6f, 72.8f, 22f, 12f, 24f, 0.28f, 0.85f),
             // the chapel
             new Voice("furnace_bell", 113f, 9f, -61f, 34f, 24f, 45f, 0.25f, 1.25f),
         };
@@ -115,7 +118,7 @@ namespace Dustline.Raid
         readonly float[] nextVoice = new float[Voices.Length];
 
         // particles in the air at once: poppy petals and cherry blossom never fly at the same place
-        public static float MostParticles => HazeRate * HazeLife + 2f * PetalRate * PetalLife + MistRate * MistLife;
+        public static float MostParticles => HazeRate * HazeLife + 2f * PetalRate * PetalLife + MistRate * MistLife + CheckpointLife.SmokeRate * CheckpointLife.SmokeLife;
 
         public static Stage StageAt(float x)
         {
@@ -187,7 +190,7 @@ namespace Dustline.Raid
         void OnDarkness(float darkness) => night = NightLights.On(darkness);
 
         // Lamps for a room or a place. What glows, blinks or signals (Light_Window, _Red, _Green, _Scan ...) has its own light or none.
-        public static bool IsLamp(string name) => name.StartsWith("Light_Lamp") || name.StartsWith("Light_Counter");
+        public static bool IsLamp(string name) => name.StartsWith("Light_Lamp") || name.StartsWith("Light_Counter") || name.StartsWith("Light_Oven");
 
         void Start()
         {
@@ -207,9 +210,11 @@ namespace Dustline.Raid
             for (int i = 0; i < Lights; i++)
                 lamps[i] = new Lamp { Light = MakeLight(i) };
             var source = Resources.Load<Material>("Fx/CampParticle");
-            if (source == null)
+            if (source != null)
+                particles = new Material(source);
+            CheckpointLife.Create(transform, player, particles);
+            if (particles == null)
                 return;
-            particles = new Material(source);
             haze = AmbientParticles.Create(transform, "Haze", transform.position, HazeRate, HazeLife, 0.05f, 2.4f, new Color(0.72f, 0.77f, 0.84f, 0.06f), AirBox, particles, new Vector2(0.3f, 0.1f));
             // petals sail to the north east, away from the camera: low and quick in the strip, from the trees on the other side
             poppies = AmbientParticles.Create(transform, "Poppy Petals", transform.position, PetalRate, PetalLife, 0.12f, 0.1f, new Color(0.85f, 0.2f, 0.15f, 0.9f), AirBox, particles, new Vector2(1.1f, 0.5f));

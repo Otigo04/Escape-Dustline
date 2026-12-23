@@ -14,7 +14,7 @@ namespace Dustline.Raid
     // Poppies and grass are lists of their own (Meadow, Strays): patches of the kit and single flowers around them. Cars are painted by PaintOf.
     // Nothing stands on a way, in the lane of the tank, on the belt, before a door or in the arena (CheckpointContentTests).
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-    public static class CheckpointDressing
+    public static partial class CheckpointDressing
     {
         // ----- colours -----
 
@@ -126,6 +126,8 @@ namespace Dustline.Raid
             public readonly List<Prop> Props = new List<Prop>();
             public readonly List<Car> Cars = new List<Car>();
             public readonly List<Small> Smalls = new List<Small>();
+            // what hangs on a line and swings in the wind, by the point it hangs from; CheckpointLife shows it, not Raise
+            public readonly List<(Small part, Vector3 hook, float yaw)> Cloths = new List<(Small, Vector3, float)>();
             // x, z, width and depth before the turn (yaw), height
             public readonly List<(Rect area, float yaw, float height)> Blocks = new List<(Rect, float, float)>();
 
@@ -401,6 +403,7 @@ namespace Dustline.Raid
                 {
                     float t = (i + 0.7f) / (items.Length + 0.4f), x = Mathf.Lerp(x1, x2, t), y = Mathf.Lerp(y1, y2, t), z = Mathf.Lerp(z1, z2, t), lean = i % 3 * 3f - 3f;
                     string color = colors[i % colors.Length];
+                    int first = Smalls.Count;
                     switch (items[i])
                     {
                         case 's':
@@ -431,6 +434,9 @@ namespace Dustline.Raid
                             }
                             break;
                     }
+                    for (int n = first; n < Smalls.Count; n++)
+                        Cloths.Add((Smalls[n], new Vector3(At.x + x, y, At.y + z), yaw));
+                    Smalls.RemoveRange(first, Smalls.Count - first);
                 }
             }
 
@@ -615,7 +621,7 @@ namespace Dustline.Raid
 
         // Made when first asked for, like the lists of the layout it reads.
         static Scene[] ownScenes;
-        public static Scene[] Scenes => ownScenes ??= Together(Queue(), Town(), Border(), ImpoundYard(), Strip(), Banks(), Village(), WestLawn(), StaffYard(), Asphalt(), VillageGardens(), CheckpointRooms.Village());
+        public static Scene[] Scenes => ownScenes ??= Together(Queue(), Town(), Border(), ImpoundYard(), Strip(), Banks(), Village(), WestLawn(), StaffYard(), Asphalt(), VillageGardens(), OldLand(), WestBank(), Fair(), WestDoors(), CheckpointRooms.Village());
 
         static Scene[] Together(params IEnumerable<Scene>[] parts)
         {
@@ -725,9 +731,8 @@ namespace Dustline.Raid
             });
 
             // south of the road
-            yield return new Scene("orchestra", Zone.LongQueue, -118.6f, -13.2f, "The Lane Three Orchestra: two violins, a cello, a comb. They only know the one waltz, and now everybody does.", s =>
+            yield return new Scene("orchestra", Zone.LongQueue, -123.4f, -12.6f, "The Lane Three Orchestra: two violins, a cello, a comb. They only know the one waltz, and now everybody does.", s =>
             {
-                s.C("Micro_B", 4.4f, 0.8f, 20f, Red);
                 s.P("Camp_FireBarrel", 0.4f, 1.9f);
                 for (int i = 0; i < 4; i++)
                 {
@@ -745,7 +750,7 @@ namespace Dustline.Raid
                 s.Drum(-2.6f, 0f, 0.9f, 0.2f, 0.03f, "leather", 8);
                 s.Drum(-2.6f, 0.03f, 0.9f, 0.05f, 0.012f, "brass", 6);
             });
-            yield return new Scene("corner_shop", Zone.LongQueue, -108.6f, -13f, "The corner shop has no corner, but it has hours. Soap against eggs, eggs against news, news for nothing.", s =>
+            yield return new Scene("corner_shop", Zone.LongQueue, -97.4f, -21.8f, "The corner shop has no corner, but it has hours. Soap against eggs, eggs against news, news for nothing.", s =>
             {
                 s.C("Estate_B", 3.6f, 0.4f, 352f, White);
                 s.Table(-0.4f, -0.3f, 2.4f, 0.8f, "wood", 0f, 0.8f, "tent_g");
@@ -851,10 +856,10 @@ namespace Dustline.Raid
                 s.Bar(3.3f, 0.2f, 0.6f, 3.66f, 0.42f, 0.5f, 0.05f, "tent_g");
                 s.Chair(3.3f, -1.2f, 70f, "wood");
             });
-            yield return new Scene("workshop", Zone.LongQueue, -98.4f, -63.6f, "Every engine in the queue was mended here at least twice. None of them had to go anywhere.", s =>
+            yield return new Scene("workshop", Zone.LongQueue, -98.4f, -63.2f, "Every engine in the queue was mended here at least twice. None of them had to go anywhere.", s =>
             {
                 s.C("Taxi_A", -4.4f, 1.6f, 12f, null);
-                s.C("Pickup_B", 4.6f, -0.4f, 340f, White);
+                s.C("Pickup_B", 4.6f, 0.4f, 340f, White);
                 foreach (int a in new[] { -1, 1 })
                 {
                     s.Bar(a * 1.2f, 0f, 1.4f, 0f, 2.8f, 2f, 0.1f, "wood_d");
@@ -875,9 +880,9 @@ namespace Dustline.Raid
                 s.Drum(0.1f, 0.74f, -1.7f, 0.08f, 0.2f, "hazard", 7);
                 s.Box(-0.2f, 0.004f, 0.3f, 1.2f, 0.014f, 0.8f, "asphalt_d", 24f);
             });
-            yield return new Scene("wedding", Zone.LongQueue, -105.4f, -72.6f, "Lane one married lane three. The registrar was in lane two, he had his stamp with him.", s =>
+            yield return new Scene("wedding", Zone.LongQueue, -109.6f, -72.6f, "Lane one married lane three. The registrar was in lane two, he had his stamp with him.", s =>
             {
-                s.C("Oldtimer_B", 5.2f, 1.2f, 330f, White);
+                s.C("Oldtimer_B", 1.4f, 5.8f, 290f, White);
                 foreach (float x in new[] { -1.1f, 1.1f })
                 {
                     s.Pole(x, 2.6f, 2.3f, "wood_l", 0.09f);
@@ -897,10 +902,10 @@ namespace Dustline.Raid
                 s.Table(-3f, 1.8f, 0.9f, 0.6f, "wood_l", 0f, 0.74f, "white");
                 s.Book(-3f, 0.755f, 1.8f, "red", 12f);
             });
-            yield return new Scene("turned_back", Zone.LongQueue, -89.4f, -72.2f, "They were turned back four times. The fifth time they stayed at the fire and told the others how it goes.", s =>
+            yield return new Scene("turned_back", Zone.LongQueue, -86.9f, -72.6f, "They were turned back four times. The fifth time they stayed at the fire and told the others how it goes.", s =>
             {
-                s.C("Van_A", 1.6f, 4.3f, 84f, Tan);
-                s.C("Micro_A", -4.4f, 2.4f, 130f, Green);
+                s.C("Van_A", 0.2f, 5.6f, 84f, Tan);
+                s.C("Micro_A", -0.6f, -4.8f, 95f, Green);
                 s.P("Camp_FireBarrel", 0f, 0f);
                 s.Bar(-1.8f, 0.2f, -0.9f, -1.5f, 0.2f, 0.8f, 0.36f, "wood_d");
                 s.Bar(-0.7f, 0.2f, -1.9f, 1f, 0.2f, -1.7f, 0.36f, "wood_d");
@@ -1127,19 +1132,19 @@ namespace Dustline.Raid
                 s.Umbrella(-0.6f, 3.4f, 2.1f, 1.1f, "hazard", "white");
                 s.Solid(-0.6f, 3.4f, 0.2f, 0.2f, 2f);
             });
-            yield return new Scene("football", Zone.WaitingTown, -91.4f, 69f, "Lanes against tents, every Sunday. It stands 114 to 109, and both sides say they are behind.", s =>
+            yield return new Scene("football", Zone.WaitingTown, -93.6f, 69f, "Lanes against tents, every Sunday. It stands 114 to 109, and both sides say they are behind.", s =>
             {
                 s.P("Camp_Goal", -6.4f, 0.4f, 270f);
-                s.P("Camp_Goal", 6f, 0.4f, 90f);
+                s.P("Camp_Goal", 4.4f, 0.4f, 90f);
                 foreach (float z in new[] { -4f, 4.8f })
-                    s.Box(-0.2f, 0.006f, z, 11.6f, 0.014f, 0.09f, "line");
-                foreach (float x in new[] { -6f, -0.2f, 5.6f })
+                    s.Box(-1f, 0.006f, z, 10f, 0.014f, 0.09f, "line");
+                foreach (float x in new[] { -6f, -1f, 4f })
                     s.Box(x, 0.006f, 0.4f, 0.09f, 0.014f, 8.7f, "line");
                 for (int i = 0; i < 16; i++)
                 {
                     float a = i / 16f * 360f;
                     Vector2 q = CheckpointLayout.Turn(new Vector2(0f, 1.6f), a);
-                    s.Box(-0.2f + q.x, 0.006f, 0.4f + q.y, 0.64f, 0.012f, 0.09f, "line", a);
+                    s.Box(-1f + q.x, 0.006f, 0.4f + q.y, 0.64f, 0.012f, 0.09f, "line", a);
                 }
                 s.Ball(1.6f, 0f, 1.2f, 0.14f, "white", "black");
                 s.Board(-3f, 6f, 0f, 1.6f, 0.8f, "black", "line", "hazard");
@@ -1212,9 +1217,9 @@ namespace Dustline.Raid
                     s.Drum(-12f + i * 2f, 0.04f, i % 2 == 0 ? -7f : -8.4f, 0.1f, 0.42f, i == 3 ? "white" : "tent_o", 7);
                 }
             });
-            yield return new Scene("searched", Zone.Inspection, -52.6f, -20.6f, "They took the camper apart in one afternoon and laid everything on the ground, in rows, with numbers. Nothing was found. Nobody put it back.", s =>
+            yield return new Scene("searched", Zone.Inspection, -52.6f, -19.4f, "They took the camper apart in one afternoon and laid everything on the ground, in rows, with numbers. Nothing was found. Nobody put it back.", s =>
             {
-                s.C("Camper", 5.6f, 0.4f, 2f, null);
+                s.C("Camper", -1.4f, -4.9f, 92f, null);
                 string[] things = { "leather", "cloth_r", "petrol_l", "white", "hazard", "sky", "wood_l", "coral" };
                 for (int row = 0; row < 4; row++)
                     for (int i = 0; i < 7; i++)
@@ -1289,7 +1294,7 @@ namespace Dustline.Raid
                 s.Drum(-0.6f, 0f, 0.8f, 0.14f, 0.16f, "wood_l", 9);
                 s.Ball(-0.6f, 0.12f, 0.8f, 0.1f, "blossom", "white");
             });
-            yield return new Scene("unclaimed", Zone.CustomsHall, -48f, 68f, "Unclaimed. The belt brought it, nobody came. After a year somebody arranged it by colour, and one can tell he was happy for a while.", s =>
+            yield return new Scene("unclaimed", Zone.CustomsHall, -46.4f, 57.8f, "Unclaimed. The belt brought it, nobody came. After a year somebody arranged it by colour, and one can tell he was happy for a while.", s =>
             {
                 string[] rainbow = { "red", "coral", "tent_o", "hazard", "grass_l", "tent_g", "mint", "sky", "tent_b", "blue", "leather", "canvas_d" };
                 for (int column = 0; column < 12; column++)
@@ -1308,7 +1313,7 @@ namespace Dustline.Raid
                 s.Stool(0.6f, -2.2f, "wood");
                 s.Case(3.6f, 0f, -1.4f, "blossom", 24f);
             });
-            yield return new Scene("volleyball", Zone.CustomsHall, -66.4f, 67.6f, "The staff yard. Customs against Border Guard, the net is a fishing net from evidence room four.", s =>
+            yield return new Scene("volleyball", Zone.CustomsHall, -65.2f, 67.6f, "The staff yard. Customs against Border Guard, the net is a fishing net from evidence room four.", s =>
             {
                 foreach (float z in new[] { -3.4f, 3.4f })
                 {
@@ -1460,7 +1465,7 @@ namespace Dustline.Raid
         // The strip: for years nobody has set foot in it, so everything is either from before or from a very brave afternoon.
         static IEnumerable<Scene> Strip()
         {
-            yield return new Scene("nothing_to_report", Zone.PoppyStrip, 3f, 11f, "The guard of post three wrote NOTHING TO REPORT three thousand times. On the last page he drew the flowers.", s =>
+            yield return new Scene("nothing_to_report", Zone.PoppyStrip, -2.2f, 9.8f, "The guard of post three wrote NOTHING TO REPORT three thousand times. On the last page he drew the flowers.", s =>
             {
                 s.DeckChair(0f, 0f, 180f, "canvas");
                 s.Umbrella(-1f, 0.5f, 2.2f, 1.2f, "olive", "canvas");
@@ -1483,7 +1488,7 @@ namespace Dustline.Raid
                 s.Shoes(-1.6f, -0.2f, 80f, "leather");
                 s.Shoes(1.6f, 0.3f, 265f, "red");
             });
-            yield return new Scene("the_wing", Zone.PoppyStrip, 23f, -11.4f, "A wing made of tent, broomsticks and hope. It flew for eleven seconds. Everybody on the wall clapped, then remembered themselves.", s =>
+            yield return new Scene("the_wing", Zone.PoppyStrip, 36f, -22.6f, "A wing made of tent, broomsticks and hope. It flew for eleven seconds. Everybody on the wall clapped, then remembered themselves.", s =>
             {
                 s.Box(-1.6f, 0.4f, 0f, 3.4f, 0.05f, 1.5f, "tent_o", 12f, 0f, 9f);
                 s.Box(1.5f, 0.35f, 0.4f, 3f, 0.05f, 1.5f, "tent_b", 18f, 0f, -7f);
@@ -1532,18 +1537,18 @@ namespace Dustline.Raid
                 s.P("Strip_Hedgehog", 10.4f, 36.4f, 50f);
                 s.P("Strip_Hedgehog", 5f, -43.6f, 10f);
                 s.P("Strip_Hedgehog", 0.4f, -42.4f, 65f);
-                s.P("Strip_Hedgehog", 36.4f, -39f, 30f);
+                s.P("Strip_Hedgehog", 38.6f, -27.4f, 30f);
                 s.P("Strip_Teeth", 33f, 38.6f, 90f);
-                s.P("Strip_Hedgehog", 36f, 12f, 45f);
+                s.P("Strip_Hedgehog", 39f, 11f, 45f);
                 s.P("Strip_Teeth", 1.6f, -12f, 90f);
-                s.P("Strip_Crater", 30f, -31.6f, 30f);
-                s.P("Strip_Crater", 12f, 15.6f, 100f);
+                s.P("Strip_Crater", 33.6f, -26.6f, 30f);
+                s.P("Strip_Crater", 14.4f, 15.4f, 100f);
                 s.P("Strip_Crater", 1.6f, 57f, 200f);
-                s.P("Strip_Crater", 27f, -70.6f, 60f);
+                s.P("Strip_Crater", 27.4f, -58f, 60f);
                 s.P("Strip_Scarecrow", 11.6f, -30f, 200f);
-                s.P("Strip_Scarecrow", 33.6f, 24f, 170f);
+                s.P("Strip_Scarecrow", 31.6f, 13.4f, 170f);
                 s.P("Strip_Scarecrow", 12f, -70f, 150f);
-                s.P("Post_Signs_C", 33.4f, 9.4f, 180f);
+                s.P("Post_Signs_C", 30.4f, 9.6f, 180f);
             });
         }
 
@@ -1599,8 +1604,6 @@ namespace Dustline.Raid
                 s.P("Far_Planter", 0.8f, -11.4f, 90f);
                 s.P("Far_Bench", 0.6f, 50f, 90f);
                 s.P("Far_Planter", 0.8f, 47.4f, 90f);
-                s.P("Far_Bench", 0.6f, -34f, 90f);
-                s.P("Far_Planter", 0.8f, -36.6f, 90f);
             });
         }
 
@@ -1619,16 +1622,15 @@ namespace Dustline.Raid
             });
             yield return new Scene("avenue", Zone.FarSide, 100f, 0f, "Cherry trees, planted in the year of the wall. The village meant to have fruit ready.", s =>
             {
-                foreach (float x in new[] { -17f, -9f, -1f })
-                    s.P(x == -9f ? "Far_Cherry_B" : "Far_Cherry_A", x, -7f, x * 41f);
+                foreach (float x in new[] { -17f, -1f })
+                    s.P(x < -9f ? "Far_Cherry_B" : "Far_Cherry_A", x, -7f, x * 41f);
                 s.P("Far_Lampions_6", -13f, -4.9f);
                 s.P("Far_Lampions_6", -6.4f, -4.9f);
                 s.P("Far_Cherry_B", 8f, 4.4f, 50f);
-                s.P("Far_Cherry_A", 11.4f, -13f, 200f);
                 s.P("Far_Cherry_B", 19.4f, -15f, 20f);
                 s.P("Far_Cherry_A", -25f, -9f, 130f);
                 s.P("Far_Signpost", 6.4f, -9f);
-                s.P("Far_Bench", 15.6f, -14f, 0f);
+                s.P("Far_Bench", 18f, -14.2f, 0f);
             });
             yield return new Scene("long_table", Zone.FarSide, 79f, -23f, "The table for four hundred. They began with eight chairs, then somebody looked over with field glasses and counted.", s =>
             {
@@ -1699,18 +1701,15 @@ namespace Dustline.Raid
             {
                 s.P("Far_Planter", -3f, -7f, 90f);
                 s.P("Far_Planter", -3f, -11f, 90f);
-                s.P("Far_BikeStand", -7f, 0.4f);
+                s.P("Far_BikeStand", -3f, 5.4f, 90f);
                 s.P("Far_Bench", 4f, -7f, 270f);
-                s.P("Far_Cherry_B", -14f, 1.6f, 70f);
                 s.P("Far_Cherry_A", 14f, 3f, 20f);
             });
             yield return new Scene("chapel_yard", Zone.FarSide, 113f, -72f, "One bell for every child that came over. It has been polished so often that one can see the wall in it.", s =>
             {
                 s.P("Far_Bench", -4.2f, 2.4f, 180f);
-                s.P("Far_Bench", 4.2f, 2.4f, 180f);
+                s.P("Far_Bench", 2.2f, 2.4f, 180f);
                 s.P("Far_Planter", -2.4f, 2.7f);
-                s.P("Far_Planter", 2.4f, 2.7f);
-                s.P("Far_Cherry_A", 9.6f, 2f, 10f);
                 s.P("Far_Cherry_B", 9.4f, 13f, 80f);
                 for (int i = 0; i < 7; i++)
                     s.Flowers(-7.8f, 0f, 6f + i * 1.1f, i % 2 == 0 ? "blossom" : "white", "white");
@@ -1718,28 +1717,18 @@ namespace Dustline.Raid
             yield return new Scene("orchard", Zone.FarSide, 82f, -70f, "The orchard, one ladder, forty baskets in a row. In one lies a list: who likes jam.", s =>
             {
                 s.P("Far_Cherry_A", -6.4f, 4f, 15f);
-                s.P("Far_Cherry_B", 2.4f, -4f, 95f);
-                s.P("Far_Cherry_A", 9f, -3f, 170f);
-                s.P("Far_Cherry_B", 9.6f, 4f, 230f);
-                s.P("Far_Cherry_A", 16f, -4f, 300f);
-                s.P("Far_Cherry_B", 16.4f, 4f, 40f);
+                s.P("Far_Cherry_B", -2.4f, -6f, 40f);
                 for (int i = 0; i < 10; i++)
                 {
-                    s.Drum(7f + i * 0.62f, 0f, 0.4f, 0.2f, 0.24f, "wood_l", 8);
-                    s.Drum(7f + i * 0.62f, 0.2f, 0.4f, 0.17f, 0.08f, i < 6 ? "poppy" : "wood_d", 7);
+                    s.Drum(-8.4f + i * 0.62f, 0f, -7.6f, 0.2f, 0.24f, "wood_l", 8);
+                    s.Drum(-8.4f + i * 0.62f, 0.2f, -7.6f, 0.17f, 0.08f, i < 6 ? "poppy" : "wood_d", 7);
                 }
                 s.P("Place_BoatHouse", -9.4f, 11.4f);
             });
-            yield return new Scene("north_lawn", Zone.FarSide, 74f, 60f, "The last trees before the river. On one hangs a swing, on the side with the view.", s =>
+            yield return new Scene("north_lawn", Zone.FarSide, 74f, 60f, "The last cherry tree before the river stands so that both banks have something of it. In May the petals choose a side.", s =>
             {
-                s.P("Far_Cherry_A", 1f, 12f, 33f);
-                s.P("Far_Cherry_B", 0.6f, 3.4f, 120f);
-                s.P("Far_Cherry_A", 1.4f, -4.4f, 210f);
+                s.P("Far_Cherry_A", 53.4f, -19.4f, 210f);
                 s.P("Far_Cherry_B", 1f, -45f, 75f);
-                s.P("Far_Cherry_A", 47f, -31f, 20f);
-                s.P("Far_Cherry_B", 53f, -36f, 160f);
-                s.P("Far_Cherry_B", 53f, 14f, 260f);
-                s.P("Far_Cherry_A", 47f, 16f, 90f);
                 s.P("Far_Hedge_4", 4.4f, 16.6f);
             });
         }
@@ -1882,7 +1871,7 @@ namespace Dustline.Raid
                 s.Drum(-0.5f, 0.77f, -0.2f, 0.03f, 0.05f, "white", 6);
                 s.Bench(0f, 1.9f, 2.2f);
             });
-            yield return new Scene("uniforms", Zone.CustomsHall, -78.4f, 66f, "Thirty uniforms on a rail, all pressed. They were handed in on one evening, with a receipt for each.", s =>
+            yield return new Scene("uniforms", Zone.CustomsHall, -75.4f, 61.2f, "Thirty uniforms on a rail, all pressed. They were handed in on one evening, with a receipt for each.", s =>
             {
                 foreach (float z in new[] { -2.2f, 0f, 2.2f })
                 {
@@ -1901,7 +1890,7 @@ namespace Dustline.Raid
                 for (int i = 0; i < 8; i++)
                     s.Shoes(0.05f, -1.9f + i * 0.54f, 90f, "black");
             });
-            yield return new Scene("yard_stacks", Zone.CustomsHall, -56.4f, 75f, "Forms, printed for the next twenty years. The guards built a wall of them against the wind, their best one.", s =>
+            yield return new Scene("yard_stacks", Zone.CustomsHall, -56.4f, 76.6f, "Forms, printed for the next twenty years. The guards built a wall of them against the wind, their best one.", s =>
             {
                 void Stack(float x, float z, float yaw, int high)
                 {
@@ -1914,7 +1903,7 @@ namespace Dustline.Raid
                 Stack(-2.2f, 0f, 4f, 4);
                 Stack(-0.8f, 0.1f, -3f, 5);
                 Stack(0.6f, -0.1f, 2f, 3);
-                Stack(3.4f, -1.4f, 86f, 4);
+                Stack(2.2f, 0f, 86f, 4);
                 s.Drum(0.6f, 1.06f, 0f, 0.06f, 0.22f, "green", 6);
                 s.Chair(0.4f, -1.3f, 10f, "petrol_l");
             });
@@ -1954,7 +1943,7 @@ namespace Dustline.Raid
                     }
                     s.Solid(x, z, 2.4f, 0.66f, 1f, yaw);
                 }
-                Barrier(-2.2f, -0.6f, 12f, "poppy");
+                Barrier(-0.4f, -4.9f, 6f, "poppy");
                 Barrier(1f, 0.4f, -8f, "blossom");
                 Barrier(3.4f, 2.8f, 82f, "hazard");
                 s.Drum(-0.4f, 0f, -1.4f, 0.14f, 0.22f, "mint");
@@ -1997,16 +1986,14 @@ namespace Dustline.Raid
         {
             yield return new Scene("river_row", Zone.FarSide, 74.4f, 0f, "The second row of cherries. The first one was for the view, this one is for whoever does not like to be seen crying.", s =>
             {
-                float[] at = { 30.4f, -14.6f, -33f, -40f, -46.6f };
+                float[] at = { 27f, -14.6f, -46.6f };
                 for (int i = 0; i < at.Length; i++)
                     s.P(i % 2 == 0 ? "Far_Cherry_A" : "Far_Cherry_B", i % 2 * 0.7f, at[i], i * 67f);
                 s.P("Far_Cherry_B", 5.8f, -36.6f, 140f);
                 s.P("Far_Cherry_A", 5.6f, -43.4f, 250f);
-                s.P("Far_Bench", -1.6f, -36.4f, 90f);
                 s.P("Far_Bench", -1.6f, 26.8f, 90f);
-                s.P("Far_Planter", -1.8f, -43.4f, 90f);
             });
-            yield return new Scene("name_gardens", Zone.FarSide, 114.4f, 17.4f, "Six gardens, dug, sown and watered. On each sign stands a family of the queue, and what they said they miss.", s =>
+            yield return new Scene("name_gardens", Zone.FarSide, 117f, 12f, "Six gardens, dug, sown and watered. On each sign stands a family of the queue, and what they said they miss.", s =>
             {
                 string[][] rows = { new[] { "coral", "coral", "white" }, new[] { "grass_l", "poppy" }, new[] { "hazard", "tent_o", "hazard" }, new[] { "blossom", "white" }, new[] { "grass_l", "grass_l", "coral" }, new[] { "poppy", "hazard" } };
                 for (int i = 0; i < 6; i++)
@@ -2036,7 +2023,6 @@ namespace Dustline.Raid
                         }
                 }
                 Row(-0.8f, -5.6f, 5f, 0f, east[0], east[1]);
-                Row(-0.8f, 0.4f, 5f, 0f, east[2], east[1]);
                 Row(-1.4f, 6.4f, 5f, 0f, east[3], east[0]);
                 Row(-8f, 0.4f, 5f, 0f, west[0], west[2]);
                 Row(-8.4f, 6.4f, 5f, 0f, west[3], west[1]);
@@ -2047,7 +2033,7 @@ namespace Dustline.Raid
                 for (int block = 0; block < 2; block++)
                     for (int row = 0; row < 3; row++)
                     {
-                        float yaw = block == 0 ? 98f : 262f, side = block == 0 ? 1f : -1f, x0 = block == 0 ? -1.6f : -23.4f;
+                        float yaw = block == 0 ? 98f : 262f, side = block == 0 ? 1f : -1f, x0 = block == 0 ? -2.7f : -23.4f;
                         for (int i = 0; i < 5; i++)
                         {
                             // one chair is missing, somebody wanted to sit closer to the river
@@ -2062,7 +2048,7 @@ namespace Dustline.Raid
                         s.Solid(x0 + side * row * 1.25f, 1.4f, 3.8f, 0.5f, 0.9f, yaw);
                     }
             });
-            yield return new Scene("guest_rope", Zone.FarSide, 92f, -15f, "A rope for the crowd of the first day, four times back and forth. It leads to a table with a bowl of cherries and the sign: straight on, please.", s =>
+            yield return new Scene("guest_rope", Zone.ZeroPlaza, 81.2f, 65.6f, "A rope for the crowd in front of the wheel, four times back and forth. It leads past a bowl of cherries. One round each, as often as you like.", s =>
             {
                 for (int row = 0; row < 4; row++)
                 {
@@ -2080,9 +2066,9 @@ namespace Dustline.Raid
                         }
                     }
                 }
-                s.Table(5.2f, -2.2f, 1.2f, 0.7f, "wood_l", 90f, 0.74f, "white");
-                s.Drum(5.2f, 0.755f, -2.2f, 0.2f, 0.1f, "sky", 9);
-                s.Drum(5.2f, 0.84f, -2.2f, 0.16f, 0.06f, "poppy", 7);
+                s.Table(4.2f, -1.4f, 1.2f, 0.7f, "wood_l", 90f, 0.74f, "white");
+                s.Drum(4.2f, 0.755f, -1.4f, 0.2f, 0.1f, "sky", 9);
+                s.Drum(4.2f, 0.84f, -1.4f, 0.16f, 0.06f, "poppy", 7);
             });
             yield return new Scene("mown_stripes", Zone.FarSide, 86f, 25.2f, "The lawn is mown in stripes, every second day, against the light. The man who does it was a border guard. Straight lines calm him.", s =>
             {
@@ -2098,10 +2084,10 @@ namespace Dustline.Raid
                 s.Bar(-5.8f, 0.24f, 2.48f, -6.6f, 0.95f, 2.48f, 0.035f, "steel");
                 s.Bar(-6.6f, 0.95f, 2.08f, -6.6f, 0.95f, 2.52f, 0.045f, "rubber");
             });
-            yield return new Scene("picnics", Zone.FarSide, 91.6f, -59f, "Five blankets, five baskets. The village has practised sitting next to strangers, it goes quite well.", s =>
+            yield return new Scene("picnics", Zone.FarSide, 123f, -57.4f, "Five blankets, five baskets. The village has practised sitting next to strangers, it goes quite well.", s =>
             {
                 string[] cloth = { "poppy", "sky", "hazard", "mint", "blossom" };
-                float[] xs = { -5.6f, -2f, 1.8f, 5.6f, 0f }, zs = { 0.4f, 2f, 0.2f, 1.7f, -3.2f };
+                float[] xs = { -2.4f, 0.6f, 3.4f, -1.4f, 2.6f }, zs = { 3.6f, 0.6f, 3.4f, -3.2f, -2.6f };
                 for (int i = 0; i < 5; i++)
                 {
                     float x = xs[i], z = zs[i], yaw = i * 23f - 40f;
@@ -2154,7 +2140,7 @@ namespace Dustline.Raid
                 for (int i = 0; i < 6; i++)
                     s.Box(-1.25f + i * 0.5f, 2.06f, 0.05f, 0.5f, 0.05f, 1.66f, i % 2 == 0 ? "coral" : "white", 0f, -12.5f);
             });
-            yield return new Scene("lantern_makers", Zone.FarSide, 109.4f, 9.6f, "Four hundred lanterns, one for each. They are at three hundred and twelve and have run out of yellow.", s =>
+            yield return new Scene("lantern_makers", Zone.FarSide, 108.6f, 9.6f, "Four hundred lanterns, one for each. They are at three hundred and twelve and have run out of yellow.", s =>
             {
                 s.Table(0f, 0f, 2.4f, 0.9f, "wood_l", 0f, 0.74f);
                 string[] silk = { "poppy", "sky", "blossom", "mint", "coral", "white" };
@@ -2171,7 +2157,7 @@ namespace Dustline.Raid
                     s.Drum(x, 0.26f, z, 0.07f, 0.03f, "wood_d", 6);
                 }
             });
-            yield return new Scene("sheep", Zone.FarSide, 108f, -76.4f, "Five sheep for the corners the mower does not reach. The one in front has been told that visitors are coming.", s =>
+            yield return new Scene("sheep", Zone.FarSide, 109.4f, -76.4f, "Five sheep for the corners the mower does not reach. The one in front has been told that visitors are coming.", s =>
             {
                 for (int i = 0; i < 5; i++)
                 {
@@ -2190,7 +2176,7 @@ namespace Dustline.Raid
                     s.Solid(x, z, 0.7f, 0.8f, 0.8f, yaw);
                 }
             });
-            yield return new Scene("stone_letters", Zone.FarSide, 113.4f, 24.8f, "White stones in the grass. From the ground it is nothing, from a balloon it says HELLO.", s =>
+            yield return new Scene("stone_letters", Zone.FarSide, 80.4f, 31.4f, "White stones in the grass. From the ground it is nothing, from a balloon it says HELLO.", s =>
             {
                 // five by three, as the letters of a scoreboard
                 string[] letters = { "101101111101101", "111100110100111", "100100100100111", "100100100100111", "111101101101111" };
@@ -2249,7 +2235,7 @@ namespace Dustline.Raid
         // How high the grass stands, mostly where no poppies are.
         static float High(Vector2 p) => (1f - Thick(p)) * Ramp(-0.35f, 0.4f, Drift(p, 4.1f)) * Ramp(0f, 2.4f, Room(p));
 
-        static List<Scene> ownOpen;
+        static List<Scene> ownOpen, ownOld;
 
         // Meters to the next thing that wants its place: a path keeps its trodden middle, the road and the lane of the tank their
         // width, and around what somebody built or laid down the ground stays open. Hedgehogs and craters stand in the flowers.
@@ -2272,6 +2258,12 @@ namespace Dustline.Raid
             ownOpen ??= new List<Scene>(Strip()).FindAll(s => s.Id != "old_teeth");
             foreach (Scene s in ownOpen)
                 room = Mathf.Min(room, (p - s.At).magnitude - 2.4f);
+            // what the farms left stands deep in the flowers, only the pond is wet
+            ownOld ??= new List<Scene>(OldLand());
+            foreach (Scene s in ownOld)
+                foreach (var b in s.Blocks)
+                    room = Mathf.Min(room, (p - b.area.center).magnitude - Mathf.Min(b.area.width, b.area.height) * 0.5f - 0.2f);
+            room = Mathf.Min(room, (p - Pond).magnitude - 3.6f);
             return room;
         }
 
@@ -2371,7 +2363,7 @@ namespace Dustline.Raid
         // The other side does not mow these: x, z and the radii. Pink, white and a little yellow.
         public static readonly Vector4[] BlossomLawns =
         {
-            new Vector4(124.6f, 64f, 3f, 6.5f), new Vector4(80f, 66.4f, 3f, 5f), new Vector4(125.6f, 33f, 2.6f, 5.4f), new Vector4(125.4f, -62.4f, 2.6f, 6f), new Vector4(97.4f, -71.4f, 3.8f, 4f), new Vector4(76.6f, 8.6f, 2.6f, 3f),
+            new Vector4(127f, 59f, 1.8f, 5f), new Vector4(125.6f, 37f, 2.6f, 4.8f), new Vector4(126.4f, -65f, 2f, 3.6f), new Vector4(125.6f, -43f, 2.6f, 7f), new Vector4(76.6f, 8.6f, 2.6f, 3f),
         };
 
         // the high grass in the middle of them, two turned patches each where there is room

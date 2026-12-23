@@ -142,9 +142,9 @@ namespace Dustline.Tests
         public void LootForAHardMap()
         {
             Layout.ContainerSpot[] all = Layout.Containers;
-            Assert.That(all.Length, Is.InRange(100, 150));
-            Assert.That(all.Count(c => c.Model == "WeaponCase"), Is.InRange(12, 24));
-            Assert.That(all.Count(c => c.Model == "ArmoredCrate"), Is.InRange(6, 13));
+            Assert.That(all.Length, Is.InRange(150, 190));
+            Assert.That(all.Count(c => c.Model == "WeaponCase"), Is.InRange(12, 26));
+            Assert.That(all.Count(c => c.Model == "ArmoredCrate"), Is.InRange(6, 16));
             // plenty in the quiet west, and hardly any of the good ones there
             Layout.ContainerSpot[] west = all.Where(c => c.X < Layout.QuietWest).ToArray();
             Assert.GreaterOrEqual(west.Length, 35);
@@ -432,7 +432,8 @@ namespace Dustline.Tests
         public void ThePoppiesAreDenseAndThePathsOpen()
         {
             Layout.Prop[] meadow = CheckpointDressing.Meadow;
-            Assert.GreaterOrEqual(meadow.Length, 150);
+            // since the houses of the strip stand in it
+            Assert.GreaterOrEqual(meadow.Length, 85);
             Assert.GreaterOrEqual(meadow.Count(p => p.Piece.StartsWith("Strip_Poppies")), meadow.Length * 0.6f);
             foreach (Layout.Prop p in meadow)
             {
@@ -510,6 +511,20 @@ namespace Dustline.Tests
             }
         }
 
+        // smoke, washing and pigeons: where one sees them, and none on the plaza
+        [Test]
+        public void LifeHasItsPlaces()
+        {
+            Assert.GreaterOrEqual(CheckpointLife.Smokes.Length, 6);
+            Assert.GreaterOrEqual(CheckpointDressing.Scenes.Count(s => s.Cloths.Count > 0), 3);
+            var solids = CheckpointCheck.Solids(0).Concat(CheckpointCheck.Blocks()).Concat(CheckpointCheck.CratesOn(0)).ToArray();
+            None(CheckpointLife.Flocks.Where(f => solids.Any(b => b.Distance(f) < 1.3f)).Select(f => $"pigeons sit in something at {f}"));
+            foreach (Vector2 f in CheckpointLife.Flocks)
+                Assert.IsFalse(CheckpointPlan.InArena(Layout.At(f.x, f.y)) || CheckpointPlan.GetawayLane.Contains(f), $"{f}");
+            Assert.AreEqual(-1, CheckpointLife.Nearest(new[] { Vector3.zero }, new Vector3(CheckpointLife.Within + 1f, 0f, 0f)));
+            Assert.AreEqual(1, CheckpointLife.Nearest(new[] { Vector3.zero, new Vector3(20f, 0f, 0f) }, new Vector3(14f, 0f, 0f)));
+        }
+
         // ----- small things as meshes -----
 
         [Test]
@@ -528,7 +543,7 @@ namespace Dustline.Tests
                 perChunk[chunk] = before + list.Count / 3;
                 triangles += list.Count / 3;
             }
-            Assert.Less(triangles, 130000);
+            Assert.Less(triangles, 150000);
             Assert.Less(perChunk.Values.Max(), 14000);
         }
     }

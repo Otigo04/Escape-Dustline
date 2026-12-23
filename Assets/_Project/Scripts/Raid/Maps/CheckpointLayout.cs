@@ -383,6 +383,12 @@ namespace Dustline.Raid
             new SafePath("breach_to_raft", 3.4f, V(-7f, -50f), V(5f, -51.5f), V(20f, -51f), V(32f, -49f), V(42f, -52f)),
             new SafePath("cells_to_eye", 3.4f, V(-7f, 48f), V(3f, 50f), V(11f, 46f)),
             new SafePath("eye_to_boat", 3.4f, V(29f, 47f), V(36f, 56f), V(43f, 70f)),
+            // to the doors of what stands in it
+            new SafePath("to_greenhouse", 3.4f, V(11.4f, 7f), V(10f, 14.6f)),
+            new SafePath("behind_the_glass", 3.4f, V(-7f, 16.9f), V(-4.8f, 16.9f)),
+            new SafePath("to_bunker", 3.4f, V(34.6f, 7f), V(37f, 17f)),
+            new SafePath("to_farm", 3.4f, V(32f, -49f), V(30.7f, -42.4f)),
+            new SafePath("to_mill", 3.4f, V(13f, -62.8f), V(8.6f, -65f)),
         };
 
         public static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
@@ -397,8 +403,17 @@ namespace Dustline.Raid
             foreach (SafePath path in SafePaths)
                 if (path.Distance(p) <= path.Width * 0.5f + margin)
                     return true;
+            // nobody mines a room, or the step before a door
+            foreach (Landmark m in Landmarks)
+                if (m.Zone == CheckpointZone.PoppyStrip && IsHouse(m) && Grown(m.Area, 0.6f + margin).Contains(p))
+                    return true;
+            foreach (Door d in Doors)
+                if ((d.At - p).magnitude <= DoorClear + margin && CheckpointPlan.Strip.Contains(d.At))
+                    return true;
             return false;
         }
+
+        static Rect Grown(Rect r, float by) => Rect.MinMaxRect(r.xMin - by, r.yMin - by, r.xMax + by, r.yMax + by);
 
         // ----- what stands -----
 
@@ -424,6 +439,16 @@ namespace Dustline.Raid
                 Open = open;
             }
 
+            // a place in the house, from its middle and before its turn
+            public Vector2 Point(float x, float z) => Flat(Center) + Turn(new Vector2(x, z), Yaw);
+
+            // is it inside of the walls, whichever way they are turned?
+            public bool Holds(Vector2 p, float margin = 0f)
+            {
+                Vector2 local = Turn(p - Flat(Center), -Yaw);
+                return Mathf.Abs(local.x) <= Size.x * 0.5f + margin && Mathf.Abs(local.y) <= Size.y * 0.5f + margin;
+            }
+
             public Rect Area
             {
                 get
@@ -441,17 +466,31 @@ namespace Dustline.Raid
             // the waiting
             new Landmark("school_bus", CheckpointZone.WaitingTown, "Car_SchoolBus", -112f, 62f, 90f, 3f, 11f, true),
             new Landmark("kitchen", CheckpointZone.WaitingTown, "Camp_Kitchen", -94f, 38f, 0f, 8f, 6f, true),
+            // the last pump before the border, right where the queue stops
+            new Landmark("petrol", CheckpointZone.LongQueue, "Place_PetrolStation", -110.4f, -14.2f, 0f, 16f, 12f, true),
+            new Landmark("caravan_hotel", CheckpointZone.LongQueue, "Place_CaravanHotel", -97.4f, -72f, 4f, 14f, 9f, true),
+            new Landmark("hospital", CheckpointZone.WaitingTown, "Place_FieldHospital", -78.8f, 71.6f, -4f, 14f, 8f, true),
+            new Landmark("speakers", CheckpointZone.WaitingTown, "Place_SpeakerTower", -126f, 50f, 20f, 4f, 4f, false),
             // the crossing
             new Landmark("canopy", CheckpointZone.Inspection, "Place_Canopy", -59f, 0f, 0f, 30f, 26f, true),
             new Landmark("hall", CheckpointZone.CustomsHall, "Place_CustomsHall", -56f, 39f, 0f, 40f, 30f, true),
             new Landmark("shed", CheckpointZone.Impound, "Place_ImpoundShed", -46f, -33f, 0f, 12f, 9f, true),
             new Landmark("carousel", CheckpointZone.Impound, "Imp_Carousel", -61f, -49f, 0f, 8f, 8f, false),
+            // beside the strong room: whoever paid here paid twice
+            new Landmark("exchange", CheckpointZone.Inspection, "Place_Exchange", -45.6f, -20f, 0f, 7f, 6f, true),
+            new Landmark("truck_hall", CheckpointZone.CustomsHall, "Place_TruckHall", -49f, 69.2f, 0f, 16f, 10f, true),
             // the strip
             new Landmark("eye", CheckpointZone.TheEye, "Eye_Tower", 20f, 46f, 0f, 16f, 16f, true),
             // got through the wall and no further; people walk past it on the south side
             new Landmark("ram_truck", CheckpointZone.TheWall, "Car_RamTruck", -16.5f, -48.1f, 270f, 3.2f, 9.4f, false),
             new Landmark("tank_wreck", CheckpointZone.PoppyStrip, "Tank_Wreck", 12f, -46f, 28f, 3.6f, 7f, false),
             new Landmark("kennels", CheckpointZone.PoppyStrip, "Place_Kennels", 22f, 68f, 0f, 14f, 7f, true),
+            // what stood here before the border, and what it left
+            new Landmark("windmill", CheckpointZone.PoppyStrip, "Place_Windmill", 2f, -66.4f, 24f, 9f, 9f, false),
+            new Landmark("farm", CheckpointZone.PoppyStrip, "Place_FarmRuin", 32.4f, -36f, 6f, 14f, 10f, true),
+            new Landmark("greenhouse", CheckpointZone.PoppyStrip, "Place_Greenhouse", 2.4f, 16.2f, -6f, 12f, 6f, true),
+            new Landmark("bunker", CheckpointZone.PoppyStrip, "Place_Bunker", 35f, 22.6f, 0f, 10f, 8f, true),
+            new Landmark("mail_plane", CheckpointZone.PoppyStrip, "Place_PlaneWreck", 20.2f, -15.6f, 12f, 14f, 12f, false),
             // the river
             new Landmark("bridge", CheckpointZone.River, "Place_Bridge", 58f, 0f, 0f, 24f, 16f, true),
             // the other side: every house with its open front to the south, its walls towards the camera can be cut away
@@ -460,8 +499,53 @@ namespace Dustline.Raid
             new Landmark("duty_free", CheckpointZone.FarSide, "Place_DutyFree", 115f, -30f, 0f, 14f, 12f, true),
             new Landmark("chapel", CheckpointZone.FarSide, "Place_Chapel", 113f, -61f, 0f, 10f, 14f, true),
             new Landmark("border_house", CheckpointZone.FarSide, "Place_BorderHouse", 120f, 3f, 0f, 12f, 10f, true),
+            new Landmark("bakery", CheckpointZone.FarSide, "Place_Bakery", 92.4f, -14.4f, 0f, 12f, 10f, true),
+            new Landmark("flower_shop", CheckpointZone.FarSide, "Place_FlowerShop", 111f, -16.8f, -6f, 7f, 6f, true),
+            new Landmark("fire_station", CheckpointZone.ZeroPlaza, "Place_FireStation", 120.6f, 25.2f, 0f, 14f, 11f, true),
+            new Landmark("market", CheckpointZone.FarSide, "Place_Market", 94.6f, -59f, 0f, 14f, 10f, true),
+            new Landmark("row_houses", CheckpointZone.FarSide, "Place_RowHouses", 94.4f, -70.6f, 0f, 18f, 9f, true),
+            new Landmark("sheep_barn", CheckpointZone.FarSide, "Place_SheepBarn", 122.6f, -73.4f, 0f, 12f, 9f, true),
+            new Landmark("watermill", CheckpointZone.FarSide, "Place_Watermill", 70.2f, -38f, 0f, 11f, 9f, true),
+            // the fair around the plaza
+            new Landmark("ferris_wheel", CheckpointZone.ZeroPlaza, "Place_FerrisWheel", 78.6f, 72.8f, 0f, 14f, 6f, false),
+            new Landmark("treehouse", CheckpointZone.FarSide, "Place_Treehouse", 75.2f, 60.4f, 15f, 7f, 7f, false),
+            new Landmark("cinema", CheckpointZone.ZeroPlaza, "Place_Cinema", 121f, 71.8f, 0f, 14f, 12f, true),
             new Landmark("plaza", CheckpointZone.ZeroPlaza, "Place_Plaza", CheckpointPlan.BossHome.x, CheckpointPlan.BossHome.z, 0f, 44f, 44f, true),
             new Landmark("bandstand", CheckpointZone.ZeroPlaza, "Place_Bandstand", 100f, 74.6f, 0f, 10f, 8f, true),
+        };
+
+        // A way into a house: the middle of the opening, and which way is out (0 = to the south, 90 = to the west).
+        public readonly struct Door
+        {
+            public readonly string House;
+            public readonly Vector2 At, Out;
+
+            public Door(string house, float x, float z, float yaw)
+            {
+                Landmark m = FindLandmark(house);
+                House = house;
+                At = m.Point(x, z);
+                Out = Turn(new Vector2(0f, -1f), m.Yaw + yaw);
+            }
+
+            // where one stands before it
+            public Vector2 Step => At + Out * 1.1f;
+        }
+
+        // no mine lies closer to a door than this, with the PathMargin of BorderMineRules three meters
+        public const float DoorClear = 2.2f;
+
+        // The doors of the second round, from the notes of the models (kit_west2.json, kit_far2.json).
+        static Door[] ownDoors;
+        public static Door[] Doors => ownDoors ??= new Door[]
+        {
+            new Door("petrol", 1.4f, 1.2f, 0f), new Door("caravan_hotel", 0f, -1.1f, 0f), new Door("hospital", 0f, -4f, 0f), new Door("hospital", -7f, 0f, 90f),
+            new Door("exchange", 0f, -2.4f, 0f), new Door("truck_hall", 5f, -5f, 0f), new Door("truck_hall", -8f, 1.2f, 90f),
+            new Door("farm", -1.3f, -5f, 0f), new Door("greenhouse", -6f, 0f, 90f), new Door("greenhouse", 6f, 0f, 270f), new Door("bunker", 2f, -4f, 0f),
+            new Door("bakery", 2.4f, -5f, 0f), new Door("bakery", -6f, 1.4f, 90f), new Door("cinema", 0f, -6f, 0f), new Door("cinema", -7f, -2.6f, 90f),
+            new Door("fire_station", -2.1f, -5.5f, 0f), new Door("fire_station", 4.4f, -5.5f, 0f), new Door("fire_station", -7f, 2.9f, 90f),
+            new Door("row_houses", -1.3f, -4.2f, 0f), new Door("row_houses", 1.4f, 4.2f, 180f), new Door("sheep_barn", -2.3f, -4.5f, 0f), new Door("sheep_barn", -6f, 0.4f, 90f),
+            new Door("watermill", 2.5f, -4.5f, 0f), new Door("watermill", 5.5f, 0.6f, 270f), new Door("flower_shop", 0f, -3f, 0f), new Door("flower_shop", -3.5f, 0f, 90f),
         };
 
         public static Landmark FindLandmark(string id) => System.Array.Find(Landmarks, l => l.Id == id);
@@ -630,6 +714,13 @@ namespace Dustline.Raid
             // where the getaway car comes from, right across the plaza to the quay
             new Road("getaway_east", RoadKind.Street, 5f, 119f, 48f, 130f, 48f, 146f, 47f, OutsideX, 42f),
             new Road("getaway_west", RoadKind.Street, 5f, 81f, 48f, 69.6f, 48f),
+            // before the row houses, to the bakery, for the engine, and to the cinema: nobody here steps into mud
+            new Road("back_lane", RoadKind.Street, 2.4f, 104f, -66f, 105f, -73f, 102.6f, -78f, 85f, -78f, 80.4f, -74f, 77f, -71f),
+            new Road("bread_lane", RoadKind.Street, 2.4f, 103.2f, -21.8f, 94.8f, -21.8f, 86.4f, -21.4f, 84.6f, -19.6f, 84.6f, -13f),
+            new Road("engine_drive", RoadKind.Street, 4.2f, 101f, 17.4f, 118.4f, 17.4f, 125f, 17.4f),
+            new Road("barn_track", RoadKind.Path, 2.6f, 113f, -70.6f, 114.8f, -76f, 122.6f, -78.4f),
+            new Road("mill_walk", RoadKind.Street, 2.4f, 71.6f, -51.4f, 72.4f, -44f),
+            new Road("cinema_walk", RoadKind.Street, 2.8f, 125f, 50f, 123f, 57f, 121f, 64f),
             new Road("boat_walk", RoadKind.Street, 3f, 69.6f, 36f, 74f, 42f, 80f, 45f),
         };
 
@@ -668,7 +759,7 @@ namespace Dustline.Raid
         {
             new Vector4(-94f, 34f, 9f, 6f), new Vector4(-112f, 57f, 9f, 6f), new Vector4(-101f, 48f, 6f, 5f), new Vector4(-90f, 66f, 8f, 6f), new Vector4(-116f, 40f, 6f, 7f), new Vector4(-104f, 17f, 12f, 4.5f),
             new Vector4(-120f, 15f, 6f, 4f), new Vector4(-90f, 13.5f, 7f, 4f), new Vector4(-104f, -14f, 15f, 5.5f), new Vector4(-120f, -20f, 7f, 5f), new Vector4(-90f, -26f, 6f, 5f), new Vector4(-112f, -44f, 10f, 7f),
-            new Vector4(-98f, -62f, 9f, 7f), new Vector4(-118f, -64f, 7f, 6f), new Vector4(-90f, -72f, 6f, 4f),
+            new Vector4(-98f, -62f, 9f, 7f), new Vector4(-118f, -64f, 7f, 6f), new Vector4(-90f, -72f, 6f, 4f), new Vector4(-98f, -77f, 5f, 1.6f), new Vector4(-79f, 66f, 6f, 2.2f),
         };
 
         // ----- helpers -----
@@ -685,13 +776,31 @@ namespace Dustline.Raid
             if (InTower(p.x, p.z))
                 return true;
             foreach (Landmark m in Landmarks)
-                if (IsHouse(m) && m.Area.Contains(Flat(p)))
+                // the farm has lost its roof
+                if (IsHouse(m) && m.Id != "farm" && InRoom(m, Flat(p)))
                     return true;
             return false;
         }
 
-        // a building with a floor, walls and a roof
-        public static bool IsHouse(Landmark m) => System.Array.IndexOf(new[] { "hall", "guest_house", "cafe", "duty_free", "chapel", "border_house" }, m.Id) >= 0;
+        // a building with a floor and walls one searches, all but the farm with a roof
+        public static readonly string[] Houses =
+        {
+            "hall", "guest_house", "cafe", "duty_free", "chapel", "border_house",
+            "petrol", "caravan_hotel", "hospital", "exchange", "truck_hall", "farm", "greenhouse", "bunker",
+            "bakery", "flower_shop", "fire_station", "row_houses", "sheep_barn", "watermill", "cinema"
+        };
+
+        public static bool IsHouse(Landmark m) => System.Array.IndexOf(Houses, m.Id) >= 0;
+
+        // Where a house takes more ground than its room: from the middle, before its turn.
+        static readonly Dictionary<string, Rect> rooms = new Dictionary<string, Rect>
+        {
+            { "petrol", Box(-1.6f, 1.2f, 7.6f, 5.7f) }, { "caravan_hotel", Box(-5.4f, -1.1f, 5.4f, 4f) }, { "row_houses", Box(-2.8f, -3.8f, 2.8f, 3.8f) }, { "watermill", Box(-3f, -4.4f, 5.4f, 4.4f) },
+        };
+
+        public static Rect RoomOf(Landmark m) => rooms.TryGetValue(m.Id, out Rect room) ? room : new Rect(m.Size * -0.5f, m.Size);
+
+        static bool InRoom(Landmark m, Vector2 p) => RoomOf(m).Contains(Turn(p - Flat(m.Center), -m.Yaw));
 
         public static float StandHeight(Vector3 p) => p.y + (Indoors(p) ? MapFloor.Top : 0f);
 

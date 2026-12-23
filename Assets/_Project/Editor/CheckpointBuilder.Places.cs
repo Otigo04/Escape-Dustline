@@ -17,7 +17,7 @@ namespace Dustline.EditorTools
         const float Chunk = 32f, TallPiece = 2.6f, FlatPiece = 1.4f;
 
         // one walks through or below these, their bodies never fade as a whole
-        static readonly string[] Hollow = { "canopy", "bridge", "plaza", "bandstand", "kennels" };
+        static readonly string[] Hollow = { "canopy", "bridge", "plaza", "bandstand", "kennels", "market", "farm", "mail_plane", "ferris_wheel" };
 
         // ----- places -----
 
@@ -86,9 +86,12 @@ namespace Dustline.EditorTools
                     r.gameObject.AddComponent<CameraRig.FadeGroup>();
             }
             Renderer roof = Part(DepotFold.Roof);
+            // only its room, not the forecourt or the race of the mill
+            Rect room = Layout.RoomOf(m);
+            Vector3 middle = m.Center + Quaternion.Euler(0f, m.Yaw, 0f) * new Vector3(room.center.x, 0f, room.center.y);
             if (roof != null)
-                placed.AddComponent<BuildingCutaway>().Setup(m.Center, m.Yaw, m.Size, roof, Part("Wall_N"), Part("Inner"), null, Part("Wall_E"), Part(body), new[] { Part("Wall_S"), Part("Wall_W") }.Concat(lamps).Where(r => r != null).ToArray());
-            else if (Layout.IsHouse(m) && CheckpointCheck.Measured(m.Model))
+                placed.AddComponent<BuildingCutaway>().Setup(middle, m.Yaw, room.size, roof, Part("Wall_N"), Part("Inner"), null, Part("Wall_E"), Part(body), new[] { Part("Wall_S"), Part("Wall_W") }.Concat(lamps).Where(r => r != null).ToArray());
+            else if (Layout.IsHouse(m) && m.Id != "farm" && CheckpointCheck.Measured(m.Model))
                 notes.Add($"{m.Model} has no part Roof, it stays shut over whoever walks in");
             // the shed burns down, the looks of a model are switched by the event
             foreach (Transform state in placed.GetComponentsInChildren<Transform>(true))
