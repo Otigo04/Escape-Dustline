@@ -399,6 +399,13 @@ namespace Dustline.Enemies
                     CombatFx.Splinters(AbilityFx.GroundUnder(transform) + transform.forward * 0.9f + Vector3.up * 0.1f, DestructibleKind.Sandbag, Dust);
                     CombatFx.Shake(0.35f, 0.12f);
                     break;
+                case BossKind.Paulingo:
+                    // a bottle smashed at his own feet
+                    if (!Due(age, 0, 0.36f))
+                        return;
+                    CombatFx.FireBurst(AbilityFx.GroundUnder(transform), 1.4f);
+                    CombatFx.Shake(0.3f, 0.12f);
+                    break;
                 case BossKind.Compactor:
                     // three times the door into the ground
                     if (!Due(age, 0, 0.3f) && !Due(age, 1, 0.58f) && !Due(age, 2, 0.86f))

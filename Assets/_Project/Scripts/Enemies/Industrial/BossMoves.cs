@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Dustline.Enemies
 {
-    public enum BossKind { Foreman, Dynamo, Compactor, Reaper, Switchman, Poacher, Powderman, Bullnuss }
+    public enum BossKind { Foreman, Dynamo, Compactor, Reaper, Switchman, Poacher, Powderman, Bullnuss, Paulingo }
 
     // The clips of the bosses (tools/blender/boss_anim.py). In BossClips a clip is called like the boss and the move:
     // Foreman_Slam.
@@ -18,6 +18,7 @@ namespace Dustline.Enemies
         Snipe, Snare, Butt, Whistle, Vanish,
         Roll, Drill, Clear, Horn, Fuse, Brace,
         Spin, Pound, Shell, Bell, Grab,
+        Fan, HoldUp, Crate,
         // shared
         Roar, Rage, Shot, Hit, Death
     }
@@ -58,7 +59,7 @@ namespace Dustline.Enemies
 
         // Way of one cycle (two steps) in metres of the model: CYCLES in boss_anim.py. Times the scale of the figure.
         public static float Cycle(BossKind boss, bool charging = false) =>
-            charging ? 2.4681f : boss == BossKind.Foreman ? 1.06f : boss == BossKind.Dynamo ? 1.1304f : boss == BossKind.Reaper || boss == BossKind.Switchman ? 1f : boss == BossKind.Poacher ? 0.8704f : boss == BossKind.Powderman || boss == BossKind.Bullnuss ? 1f : 0.9259f;
+            charging ? 2.4681f : boss == BossKind.Foreman ? 1.06f : boss == BossKind.Dynamo ? 1.1304f : boss == BossKind.Reaper || boss == BossKind.Switchman ? 1f : boss == BossKind.Poacher ? 0.8704f : boss == BossKind.Powderman || boss == BossKind.Bullnuss || boss == BossKind.Paulingo ? 1f : 0.9259f;
 
         public static bool IsBase(BossMove move) => move >= BossMove.Idle && move <= BossMove.Link;
 
@@ -70,7 +71,7 @@ namespace Dustline.Enemies
 
         public static bool TryGet(BossKind boss, BossMove move, out BossMoveInfo info)
         {
-            bool foreman = boss == BossKind.Foreman, dynamo = boss == BossKind.Dynamo, compactor = boss == BossKind.Compactor, reaper = boss == BossKind.Reaper, switchman = boss == BossKind.Switchman, poacher = boss == BossKind.Poacher, powderman = boss == BossKind.Powderman, bullnuss = boss == BossKind.Bullnuss;
+            bool foreman = boss == BossKind.Foreman, dynamo = boss == BossKind.Dynamo, compactor = boss == BossKind.Compactor, reaper = boss == BossKind.Reaper, switchman = boss == BossKind.Switchman, poacher = boss == BossKind.Poacher, powderman = boss == BossKind.Powderman, bullnuss = boss == BossKind.Bullnuss, paulingo = boss == BossKind.Paulingo;
             switch (move)
             {
                 case BossMove.Slam when foreman: info = new BossMoveInfo(0.9f, 1.8f, 4, attack: true); return true;
@@ -79,7 +80,7 @@ namespace Dustline.Enemies
                 case BossMove.Arc when dynamo: info = new BossMoveInfo(0.6f, 1.05f, 4, attack: true, fadeIn: 0.08f); return true;
                 case BossMove.Burst when dynamo: info = new BossMoveInfo(1.4f, 2.2f, 4, attack: true); return true;
                 case BossMove.Warn when compactor || bullnuss: info = new BossMoveInfo(0.9f, 0.9f, 4, attack: true, loop: true); return true;
-                case BossMove.Run when compactor || reaper || switchman || powderman || bullnuss: info = new BossMoveInfo(0f, 0.6f, 4, attack: true, loop: true, wholeBody: true, fadeOut: 0.2f); return true;
+                case BossMove.Run when compactor || reaper || switchman || powderman || bullnuss || paulingo: info = new BossMoveInfo(0f, 0.6f, 4, attack: true, loop: true, wholeBody: true, fadeOut: 0.2f); return true;
                 // not an attack: a blast does not wake him up
                 case BossMove.Stun when compactor: info = new BossMoveInfo(0.06f, 2.5f, 4, wholeBody: true, fadeIn: 0.05f); return true;
                 case BossMove.Stun when reaper: info = new BossMoveInfo(0.06f, 2f, 4, wholeBody: true, fadeIn: 0.05f); return true;
@@ -93,7 +94,7 @@ namespace Dustline.Enemies
                 case BossMove.Dive when reaper: info = new BossMoveInfo(0.5f, 0.5f, 4, attack: true, loop: true, wholeBody: true, fadeIn: 0.06f); return true;
                 case BossMove.Leap when reaper: info = new BossMoveInfo(1.1f, 2f, 4, attack: true, wholeBody: true, fadeIn: 0.05f, fadeOut: 0.2f); return true;
                 // over whatever stands between him and the player (BossBase)
-                case BossMove.Leap when switchman || poacher || powderman || bullnuss: info = new BossMoveInfo(1.1f, 2f, 4, attack: true, wholeBody: true, fadeIn: 0.05f, fadeOut: 0.2f); return true;
+                case BossMove.Leap when switchman || poacher || powderman || bullnuss || paulingo: info = new BossMoveInfo(1.1f, 2f, 4, attack: true, wholeBody: true, fadeIn: 0.05f, fadeOut: 0.2f); return true;
                 case BossMove.Harvest when reaper: info = new BossMoveInfo(1.4f, 2.1f, 4, attack: true); return true;
                 case BossMove.Sweep when switchman: info = new BossMoveInfo(1f, 1.75f, 4, attack: true); return true;
                 case BossMove.Back when switchman: info = new BossMoveInfo(0.9f, 1.55f, 4, attack: true); return true;
@@ -133,11 +134,25 @@ namespace Dustline.Enemies
                 case BossMove.Burst when bullnuss: info = new BossMoveInfo(1f, 2.3f, 4, attack: true, wholeBody: true); return true;
                 // dazed by his own hall: as long as the longest daze, the shorter ones skip a part (BullnussMath.DazeClip)
                 case BossMove.Stun when bullnuss: info = new BossMoveInfo(0.06f, 5.25f, 4, wholeBody: true, fadeIn: 0.05f); return true;
+                case BossMove.Throw when paulingo: info = new BossMoveInfo(0.75f, 1.4f, 4, attack: true); return true;
+                case BossMove.Fan when paulingo: info = new BossMoveInfo(0.9f, 1.6f, 4, attack: true); return true;
+                case BossMove.Whistle when paulingo: info = new BossMoveInfo(0.7f, 1.5f, 4, attack: true); return true;
+                // the lighter goes to the end of the wet line
+                case BossMove.Fuse when paulingo: info = new BossMoveInfo(0.5f, 1.1f, 4, attack: true); return true;
+                case BossMove.Vanish when paulingo: info = new BossMoveInfo(0.5f, 0.9f, 4, attack: true, wholeBody: true); return true;
+                case BossMove.Sweep when paulingo: info = new BossMoveInfo(0.8f, 1.6f, 4, attack: true); return true;
+                // the first shot; the second one follows at PaulingoMath.HoldSecond
+                case BossMove.HoldUp when paulingo: info = new BossMoveInfo(1f, 2.4f, 4, attack: true); return true;
+                case BossMove.Signal when paulingo: info = new BossMoveInfo(0.6f, 1.4f, 4, attack: true); return true;
+                case BossMove.Burst when paulingo: info = new BossMoveInfo(0.9f, 1.5f, 4, attack: true, wholeBody: true); return true;
+                case BossMove.Crate when paulingo: info = new BossMoveInfo(0.9f, 1.6f, 4, attack: true, wholeBody: true); return true;
+                // burnt by his own bottle, or put out: the shorter daze skips a part (PaulingoMath.DazeClip)
+                case BossMove.Stun when paulingo: info = new BossMoveInfo(0.06f, 4f, 4, wholeBody: true, fadeIn: 0.05f); return true;
                 case BossMove.Shot when foreman: info = new BossMoveInfo(0f, 0.5f, 1, fadeIn: 0.03f); return true;
                 case BossMove.Shot when compactor: info = new BossMoveInfo(0f, 0.7f, 1, fadeIn: 0.03f); return true;
                 case BossMove.Roar: info = new BossMoveInfo(0.42f, 1.3f, 2); return true;
                 case BossMove.Rage:
-                    info = foreman || reaper || switchman || poacher || powderman || bullnuss ? new BossMoveInfo(0.36f, 1.5f, 3) : dynamo ? new BossMoveInfo(1.02f, 1.6f, 3) : new BossMoveInfo(0.3f, 1.7f, 3);
+                    info = foreman || reaper || switchman || poacher || powderman || bullnuss || paulingo ? new BossMoveInfo(0.36f, 1.5f, 3) : dynamo ? new BossMoveInfo(1.02f, 1.6f, 3) : new BossMoveInfo(0.3f, 1.7f, 3);
                     return true;
                 case BossMove.Hit: info = new BossMoveInfo(0.07f, 0.7f, 0, fadeIn: 0.05f); return true;
                 case BossMove.Death: info = new BossMoveInfo(0f, foreman ? 2.4f : 2.5f, 5, wholeBody: true, fadeIn: 0.12f, fadeOut: 0f); return true;

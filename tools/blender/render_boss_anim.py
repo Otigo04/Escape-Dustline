@@ -56,6 +56,9 @@ BOSSES = {
     # as in OldTownEnemyBuilder (bullnuss/make_bullnuss.py): the nut leaves his hand, the shells close, the helmet comes off
     "Bullnuss": dict(wear=(), only=("Boot", "Toecap"), body="Bullnuss_Body", folder=os.path.join("OldTown", "Enemies"), top="#A8483C", pants="#3B2E38", skin="#C48D68", hair="#2B221E",
                      gun="Acc_BullnussNut", gear=[], left=None, scale=1.65),
+    # as in CheckpointEnemyBuilder (paulingo/make_paulingo.py): his own shoes too, so nothing of the ordinary figure is left
+    "Paulingo": dict(wear=(), only=("Nothing",), body="Paulingo_Body", folder=os.path.join("Checkpoint", "Enemies"), top="#2C2D34", pants="#25272F", skin="#D3A07C", hair="#4A3527",
+                     gun="Acc_PaulingoBottle", gear=[], left=None, scale=1.35),
 }
 HARVEST = os.path.join("Harvest", "Enemies")
 SPARE = Vector((0.150, 0.232, 0.690))
@@ -68,6 +71,10 @@ HANDS = {"stick": ("Acc_PowdermanStick", False, 0.0), "keg": ("Acc_PowdermanKeg"
 WORN_AT, WORN_LONG, WORN_ARCH, WORN_SIZE, WORN_ARM = Vector((-0.300, 0.020, 0.115)), Vector((0.05, -1, 0.06)), Vector((-0.72, 0, 0.70)), 0.52, 0.45
 SHUT_AT = Vector((-0.006, -0.20, 0.66))
 HELD = Vector((-0.326, 0.030, -0.305))
+# Paulingo (PaulingoOutfit): what the right hand holds, place from the grip; the mask in his left hand; phases for the sheets
+RIGHT = {"sack": ("Acc_PaulingoSackHeld", (0, 0, 0)), "canister": ("Acc_PaulingoCanister", (0, 0, 0)), "shotgun": ("Acc_PaulingoShotgun", (0, 0, 0)), "crate": ("Acc_PaulingoCrate", (0.264, 0, -0.03)), "smoke": ("Acc_PaulingoSmoke", (0, 0, 0))}
+MASK = Vector((-0.12, 0, -1.22))
+PHASE = int(opts.get("phase", 1))
 HEAD0 = {b.name: b.head_local.copy() for b in arm.data.bones}
 
 
@@ -166,6 +173,16 @@ def outfit(boss):
             for d, m in imported(os.path.join(enemies, "Acc_BullnussShell" + side + ".fbx"))[0]:
                 for kind, bone, place in (("shell" + side, "Chest", right), ("shut" + side, "Pelvis", shut)):
                     out.append((kind, bone, d, (place if side == "R" else MIRROR @ place @ MIRROR) @ m, {}))
+    elif boss == "Paulingo":
+        for kind, model in (("mask_on", "Mask"), ("face", "Face"), ("hood1", "HoodUp"), ("hood2", "HoodDown"), ("burnt", "Burnt")):
+            found = imported(os.path.join(enemies, "Paulingo_" + model + ".fbx"))[0]
+            out += [(kind, bone, d, m, {}) for (d, m), bone in zip(found, imported.bones)]
+        out += [("back", "Chest", d, Matrix.Translation(HEAD0["Chest"]) @ m, {}) for d, m in imported(os.path.join(enemies, "Acc_PaulingoSack.fbx"))[0]]
+        for kind, (model, at) in RIGHT.items():
+            out += [(kind, "HandR", d, HOLD @ held @ Matrix.Translation(at) @ m, {}) for d, m in imported(os.path.join(enemies, model + ".fbx"))[0]]
+        palm = Matrix.Translation(HEAD0["HandL"] + ca.PALM["L"]) @ held
+        out += [("gun2", "HandL", d, palm @ m, {}) for d, m in imported(os.path.join(enemies, "Acc_PaulingoBottle.fbx"))[0]]
+        out += [("mask", "HandL", d, palm @ Matrix.Translation(MASK) @ m, {}) for d, m in imported(os.path.join(enemies, "Paulingo_Mask.fbx"))[0]]
     elif "body" in b:
         found = imported(os.path.join(enemies, b["left"] + ".fbx"))[0]
         # ReaperOutfit.Belt: two sickles crossed on his back, tucked into the rope; the grip and where blade and edge point
@@ -273,6 +290,12 @@ def snapshot(boss, name, t, at, yaw):
             continue
         if boss == "Bullnuss" and kind != "body" and kind not in ba.bull_at(name, t):
             continue
+        if boss == "Paulingo" and kind != "body":
+            held = ba.hands_at(name, t)
+            off = name == "Paulingo_Death" and t >= ba.MASK_OFF
+            seen = dict(gun="bottle" in held, gun2=PHASE == 2 and "second" in held, mask_on=not off, face=off, hood1=PHASE == 1, hood2=PHASE > 1, burnt=PHASE == 3 and not off, back=PHASE < 3 and "sack" not in held)
+            if not seen.get(kind, kind in held):
+                continue
         q, p = rig.fk(bone)
         if kind.startswith("shut"):
             q, p = Quaternion(), HEAD0[bone]

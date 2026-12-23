@@ -313,6 +313,27 @@ Bis die Dateien da sind, spielt das Spiel ähnliche Geräusche.
 | `wire_hum` | 1 | P2 | Zaun steht unter Strom, Brummen |
 | `lock_pop` | 1 | P2 | Schloss springt durch den Strom auf |
 | `river_boat_run` | 1 | P2 | kleiner Bootsmotor tuckert |
+| `paulingo_bottle` | 2 | P1 | Flasche wird angezündet, Lappen fängt Feuer |
+| `paulingo_throw` | 2 | P1 | Flasche fliegt, flackernd |
+| `paulingo_fire` | 3 | P1 | Flasche zerspringt, Benzin fängt Feuer |
+| `paulingo_backfire` | 1 | P1 | Flasche platzt ihm in der Hand |
+| `paulingo_phase` | 1 | P1 | Phasenwechsel, große Stichflamme |
+| `paulingo_whistle` | 1 | P1 | Pfiff auf zwei Fingern, ruft die Crew |
+| `paulingo_petrol` | 1 | P2 | Benzin gluckert aus dem Kanister |
+| `paulingo_line` | 1 | P2 | Benzinspur entzündet sich und läuft weiter |
+| `paulingo_smoke` | 1 | P2 | Rauchbombe zischt |
+| `paulingo_sack` | 2 | P2 | schwerer Geldsack trifft |
+| `paulingo_shotgun` | 2 | P1 | abgesägte Schrotflinte |
+| `paulingo_ring` | 1 | P2 | Feuerring breitet sich aus |
+| `paulingo_burns` | 1 | P2 | er brennt selbst, Schleife |
+| `paulingo_hiss` | 1 | P2 | Wasser löscht ihn, Zischen |
+| `paulingo_crate` | 1 | P2 | Kiste voller Flaschen klirrt |
+| `paulingo_car` | 1 | P1 | Fluchtwagen rast heran |
+| `paulingo_horn` | 1 | P1 | Hupe des Fluchtwagens |
+| `paulingo_crash` | 1 | P1 | Fluchtwagen kracht |
+| `paulingo_splash` | 1 | P2 | Fluchtwagen landet im Fluss |
+| `hydrant_burst` | 1 | P1 | Hydrant platzt auf |
+| `hydrant_water` | 1 | P2 | Wasserfontäne, Schleife |
 
 ## Musik (`Assets/_Project/Audio/Music/`)
 
