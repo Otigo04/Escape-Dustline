@@ -1237,7 +1237,7 @@ Ein Nebenakt: Er hängt nur an `Q-MAIN-1-02` und läuft neben den Akten III bis 
 | `h_grain_yard` | Hof um die Kathedrale | (6, 58) 44 x 40 | `Q-AD-08-02`, `Q-SD-07-03` |
 | `h_threshing_floor` | Dreschplatz des Reapers | (58, 58) r 10 | `Q-MAIN-7-05`, `Q-MAIN-7-06` |
 | `h_exit_road`, `h_exit_train`, `h_exit_plane` | County Road, Grain Train, Crop Duster | (76, -72), (30, 74), (-70, 66), je r 8 | `Q-MAIN-7-01`, `Q-SD-07-03`, `Q-SD-07-04` |
-| `h_pivot`, `h_fruit_stand` | Beregnungsarm, Obststand | (46, -46) r 5, (-60, -62) r 4 | noch frei |
+| `h_pivot`, `h_fruit_stand` | Beregnungsarm, Obststand | (46, -46) r 5, (-60, -62) r 4 | `Q-QM-15-03`, `Q-SD-15-03` |
 
 ### 10.9 Akt VIII – „The 4:15“ (Depot, Level 12 bis 24)
 
@@ -1401,14 +1401,14 @@ Der Boss kommt wieder, weil er jeden Morgen zur Frühschicht geht. Aber seit dem
 | `k_weigh` | Waage an der Zufahrt | (-66; -64) r 5 | 0 | `Q-MAIN-10-01` |
 | `k_jetty` | Steg am Badeplatz | (-34; -42) r 4 | 0 | `Q-QM-12-01` |
 | `k_wheel` | Schaufelradbagger | (-4; -22) r 6 | 0 | `Q-AD-13-01` |
-| `k_garage` | Werkstatthalle | (4; -66) r 6 | 0 | noch frei |
+| `k_garage` | Werkstatthalle | (4; -66) r 6 | 0 | `Q-AD-16-05` |
 | `k_crusher` | Brecher | (60; -56) r 5 | 0 | noch frei |
 | `k_drill` | Bohrfeld | (-34; 34) r 5 | 1 | `Q-MAIN-10-02`, `Q-QM-12-02`, `Q-AD-13-01`, `Q-AD-13-05` |
 | `k_statue` | Falkenstatue | (34; 4) r 6 | 1 | `Q-MAIN-10-03`, `Q-MAIN-10-06`, `Q-QM-12-04` |
 | `k_vein` | Schlucht mit der Goldader | (11; 51) r 5 | 1 | `Q-SD-12-03` |
 | `k_cable` | Bergstation der Seilbahn | (-66; 60) r 5 | 2 | `Q-MAIN-10-05`, `Q-AD-13-01` |
 | `k_canteen` | Kantine | (-10; 68) r 6 | 2 | `Q-MAIN-10-03`, `Q-QM-12-03` |
-| `k_magazine` | Pulvermagazin | (68; 66) r 9 | 2 | noch frei |
+| `k_magazine` | Pulvermagazin | (68; 66) r 9 | 2 | `Q-WD-16-05` |
 | `k_lookout` | Aussichtspunkt | (56; 10) r 4 | 2 | `Q-MAIN-10-05`, `Q-SD-12-04` |
 | `k_jaws` | Backen des Brechers mit Bandende | (56,5; -56) 7 x 5 | 0 | `Q-AD-13-03` |
 | `k_north_wall` | Fuß der Nordwand, Landeplatz der losen Blöcke | (-17; 11) 82 x 18 | 0 | `Q-WD-13-03` |
@@ -1541,6 +1541,47 @@ Man hört früh von ihm: Am Rand von Idas Klassenbuch rennt ein Mann in Schwarz 
 | `c_yard` | ganzer Abschlepphof | (-61; -49) 46 x 46 | 0 | `Q-SD-14-01` |
 | `c_exit_boat` | Ausgang River Boat | (47.5; 72) r 8 | 0 | `Q-WD-15-04` |
 | `c_exit_border` | Ausgang Border House | (122; -8) r 8 | 0 | `Q-MAIN-12-05`, `Q-MAIN-12-06`, `Q-AD-15-05` |
+
+### 10.15 Kleine Geschichten (30 Quests, 0.6.2)
+
+Datei `quests.stories.json`. Drei Quests je Karte, in Valeria, den Suburbs und der Industrial Zone vier. Keine reine Kill-Liste: Jede nutzt etwas, das nur ihre Karte hat, und erzählt einen kleinen Moment aus der Zeit davor. Keine Kristalle, keine neuen Quest-Items, keine neuen Zieltypen. Kapitel 15 (Quartermaster, Scrap Dealer) und 16 (Weapon Dealer, Armor Dealer); den Rang gibt jede Quest selbst an. In Checkpoint Zero warten alle auf `Q-MAIN-4-03`.
+
+| ID | Titel | Karte | Level | Aufgabe |
+| --- | --- | --- | --- | --- |
+| `Q-QM-15-01` | Two Candles | Valeria | 3 | zwei Kerzen in die Kapelle stellen, nachts zwanzig Sekunden bleiben |
+| `Q-WD-16-01` | A Table by the Window | Valeria | 5 | **Wahl:** den Warlord besiegen, oder nachts in sein Zelt schleichen und wieder raus |
+| `Q-AD-16-01` | The Morning Round | Valeria | 2 | ein Raid am Tag: Wachposten, Farmhaus, Scheune, extrahieren |
+| `Q-SD-15-01` | It Still Has a Horn | Valeria | 4 | vier Schrotthaufen, dann beim eigenen Truck sitzen |
+| `Q-QM-15-02` | Tuesday, Three O'Clock | Suburbs | 5 | am Tag dreißig Sekunden im Park sitzen, ein Jerky essen |
+| `Q-WD-16-02` | The Dripping Tap | Suburbs | 8 | nachts hinter die Theke des Pubs, fünf Kills nachts mit der Pistole |
+| `Q-AD-16-02` | Two Ways to Count | Suburbs | 9 | **Wahl:** von Kirchturm und Schuldach zählen, oder acht Raider |
+| `Q-SD-15-02` | Twelve Minutes, Three Bags | Suburbs | 8 | Schmugglerrunde in einem Raid von höchstens zwölf Minuten |
+| `Q-QM-15-03` | Rain on Order | Harvest Fields | 9 | Ölkanne an den Beregnungsarm, zwanzig Sekunden warten |
+| `Q-AD-16-03` | Where the Rows Lie Flat | Harvest Fields | 11 | nachts auf den Dreschplatz, fünf Kills nachts im Weizen |
+| `Q-SD-15-03` | The Honesty Box | Harvest Fields | 10 | eine Silbermünze in die Kasse des Obststands, über die Straße heim |
+| `Q-QM-15-04` | Days Without an Accident | Industrial Zone | 12 | drei Medizinkisten, fünfzehn Sekunden im Umkleideraum |
+| `Q-WD-16-03` | Liquid Courage | Industrial Zone | 16 | vier Kills unter Iron Stim |
+| `Q-AD-16-04` | Unannounced Visit | Industrial Zone | 18 | ein Raid: Stellwerk, Büro des Foreman, raus |
+| `Q-SD-15-04` | My Husband's Press | Industrial Zone | 15 | **Wahl:** den Compactor besiegen, oder sechs Werkzeugschränke |
+| `Q-QM-15-05` | The Hedgehog Report | Depot 9 | 15 | zwei Jerky für die Igel am Kohlenplatz (nach `Q-MAIN-8-02`) |
+| `Q-WD-16-04` | Tickets, Please | Depot 9 | 16 | am Bahnsteig stehen, vier Pistolen-Kills vom fahrenden Zug |
+| `Q-SD-15-05` | Arms Like a Sailor | Depot 9 | 14 | Picknickplatz am Wasserturm, heim mit der Handdraisine |
+| `Q-WD-16-05` | Keep It Dry | Kestrel Quarry | 16 | fünfzehn Sekunden im Pulvermagazin, drei Munitionskisten |
+| `Q-AD-16-05` | Roadworthy | Kestrel Quarry | 17 | Werkstatthalle, Fahrzeugwaage, raus mit dem Steinlaster |
+| `Q-SD-15-06` | The Bird Does Not Blink | Kestrel Quarry | 18 | nach drei Sprengungen vor dem Falken stehen |
+| `Q-QM-15-06` | The First Batch | Old Tungelheim | 18 | zwei Zucker auf die Theke von Hannes Semmel, dann weg |
+| `Q-AD-16-06` | A Patient for Mr. Uhl | Old Tungelheim | 19 | einen Wecker zu Valentin Uhl, raus nach dem zweiten Glockenschlag |
+| `Q-SD-15-07` | Lost Property | Old Tungelheim | 20 | vier Koffer, unter die Sitze der alten Tram schauen |
+| `Q-QM-15-07` | Old Number Three | Blackpine Forest | 21 | drei Jerky für Suchhündin Nummer drei (nach `Q-QM-09-02`) |
+| `Q-WD-16-06` | A Proper Winter Holiday | Blackpine Forest | 20 | ein Raid: zwei Kills vom Schlitten, Lagerfeuer, letzte Gondel |
+| `Q-AD-16-07` | Noise From the Sawmill | Blackpine Forest | 21 | **Wahl:** sechs Raider im Hof des Sägewerks, oder nachts zuhören |
+| `Q-QM-15-08` | Did Not Say What For | Checkpoint Zero | 24 | der Weg der grauen Katze über die Grenze (nach `Q-MAIN-12-03`) |
+| `Q-WD-16-07` | Other People's Tools | Checkpoint Zero | 25 | drei Kills mit einem Geschütz der Mauer, Kaffee bei den Deckers |
+| `Q-SD-15-08` | Once as a Suitcase | Checkpoint Zero | 24 | Abschlepphof, über das Gepäckband hinaus |
+
+**Neu im Kanon:** der Mann des Scrap Dealers pflegte einen Sommer lang die Autopresse, die heute der Compactor ist; der Armor Dealer kam zu spät zum Geburtstag seiner Tochter und erzählte dem Uhrmacher etwas von einem Unfall; im Sägewerk von Blackpine baut jemand nachts eine Wiege (`Q-AD-16-07`, Wahl B); die graue Katze aus Zollers Buch hatte zwei Zuhause.
+
+**Prüfung:** `python tools/quest_audit.py` prüft alle Quests in Sekunden gegen Layouts, Items, Bosse und Händler. Vor jedem Commit an den Quest-Dateien laufen lassen.
 
 ## 11. Wiederholbare Quests und Events
 
@@ -1718,14 +1759,14 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 
 | Bereich | Quests |
 | --- | --- |
-| Quartermaster | 55 (18 + 10 + 3 + 4 + 3 + 4 + 4 + 4 + 5 Runden) |
-| Weapon Dealer | 65 (20 + 12 + 3 + 3 + 3 + 5 + 5 + 6 + 8 Runden) |
-| Armor Dealer | 64 (17 + 13 + 4 + 4 + 4 + 5 + 5 + 5 + 7 Runden) |
-| Scrap Dealer | 64 (18 + 11 + 4 + 4 + 4 + 4 + 4 + 4 + 11 Runden) |
+| Quartermaster | 63 (18 + 10 + 3 + 4 + 3 + 4 + 4 + 4 + 5 Runden + 8 Geschichten) |
+| Weapon Dealer | 72 (20 + 12 + 3 + 3 + 3 + 5 + 5 + 6 + 8 Runden + 7 Geschichten) |
+| Armor Dealer | 71 (17 + 13 + 4 + 4 + 4 + 5 + 5 + 5 + 7 Runden + 7 Geschichten) |
+| Scrap Dealer | 72 (18 + 11 + 4 + 4 + 4 + 4 + 4 + 4 + 11 Runden + 8 Geschichten) |
 | Hauptstory | 56 (14 + 6 + 6 + 5 + 6 + 6 + 6 + 7) |
 | Boss-Aufträge `Q-IND` | 3 |
 | Geheimquests | 3 |
-| **Summe fest** | **310** |
+| **Summe fest** | **340** |
 | Tägliche Aufträge (Pool) | 9 |
 | Wöchentliche Aufträge (Pool) | 5 |
 | Events (Vorlagen) | 3 |
