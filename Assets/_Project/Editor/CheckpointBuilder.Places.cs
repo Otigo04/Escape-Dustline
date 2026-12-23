@@ -13,6 +13,7 @@ namespace Dustline.EditorTools
     // the dressing in merged chunks, and what is only to be seen beyond the edge.
     public static partial class CheckpointBuilder
     {
+        const float PlazaHeight = 0.0146f;
         const float Chunk = 32f, TallPiece = 2.6f, FlatPiece = 1.4f;
 
         // one walks through or below these, their bodies never fade as a whole
@@ -35,7 +36,15 @@ namespace Dustline.EditorTools
             GameObject placed = Place(m.Model, m.Center, m.Yaw, root);
             if (m.Id == "plaza")
             {
-                // quite flat, a hair above the lawn, whatever height it was built with
+                // pressed flat: its paving just above the roads that lead into it, the petals on it at the top of the floor
+                Bounds built = BoundsOf(placed);
+                float squeeze = (MapFloor.Top - PlazaHeight) / built.size.y;
+                Vector3 up = placed.transform.InverseTransformDirection(Vector3.up);
+                Vector3 scale = placed.transform.localScale;
+                for (int axis = 0; axis < 3; axis++)
+                    if (Mathf.Abs(up[axis]) > 0.5f)
+                        scale[axis] *= squeeze;
+                placed.transform.localScale = scale;
                 placed.transform.position += Vector3.up * (MapFloor.Top - BoundsOf(placed).max.y);
                 foreach (Collider c in placed.GetComponentsInChildren<Collider>(true))
                     Object.DestroyImmediate(c);
