@@ -17,6 +17,8 @@ namespace Dustline.EditorTools
     //   GHOST     he is stopped where nothing is drawn (an invisible wall)
     //   OPEN      he can walk through something solid that is drawn at chest height
     //   OVERLAP   two props that stand in each other
+    //   SUNK      a container that stands in something drawn
+    //   START     a start of the raid, an exit, an enemy or a reinforcement spot in a prop or cut off from the map
     // Works on the colliders and the drawn meshes of the scene, changes nothing and never saves.
     public static class MapAudit
     {
@@ -69,6 +71,7 @@ namespace Dustline.EditorTools
             text.AppendLine($"{sceneName}: {wide.Count * Cell * Cell:0} m2 to walk on, {clock.ElapsedMilliseconds} ms");
 
             Containers(solids, wide, spots, text);
+            Places(sceneName, spots, wide, text);
             Gaps(spots, wide, text);
             Drawn(spots, wide, text);
             Sunk(text);
@@ -234,6 +237,35 @@ namespace Dustline.EditorTools
                         text.AppendLine($"INSIDE\t{Say(c.transform.position)}\t{PathOf(c.transform)}\t{depth:0.00} m in {PathOf(other.transform)} {Say(other.bounds.center)}, out along {Say(way * depth)}");
                 }
             }
+        }
+
+        static void Places(string sceneName, Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
+        {
+            void Check(string what, Vector3 at, float within)
+            {
+                int r = Mathf.CeilToInt(within / Cell);
+                Vector3Int middle = Key(at);
+                for (int x = -r; x <= r; x++)
+                    for (int z = -r; z <= r; z++)
+                        for (int y = -1; y <= 1; y++)
+                            if (x * x + z * z <= r * r && wide.Contains(middle + new Vector3Int(x, y, z)))
+                                return;
+                text.AppendLine($"START\t{Say(at)}\t{what}");
+            }
+
+            Raid.RaidMap map = Raid.RaidMaps.All.FirstOrDefault(m => m.Scene == sceneName);
+            if (map != null)
+            {
+                for (int i = 0; i < map.Spawns.Length; i++)
+                    Check("start " + i, new Vector3(map.Spawns[i].x, 0f, map.Spawns[i].y), 0.25f);
+                // they are moved to the NavMesh when they are used
+                for (int i = 0; i < map.ReinforcementSpots.Length; i++)
+                    Check("reinforcements " + i, new Vector3(map.ReinforcementSpots[i].x, 0f, map.ReinforcementSpots[i].y), 3f);
+            }
+            foreach (Raid.ExtractionZone exit in Object.FindObjectsByType<Raid.ExtractionZone>(FindObjectsInactive.Exclude))
+                Check(exit.name, exit.transform.position, 0.8f);
+            foreach (Enemies.RangedEnemy enemy in Object.FindObjectsByType<Enemies.RangedEnemy>(FindObjectsInactive.Exclude))
+                Check(enemy.name, enemy.transform.position - Vector3.up * World.Storeys.CentreHeight * enemy.transform.lossyScale.y, 0.3f);
         }
 
         static void Gaps(Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
