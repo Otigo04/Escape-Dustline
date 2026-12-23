@@ -5,6 +5,21 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Build 10 – 23.12.2026 (iPhone)
+
+**Thema: Old Tungelheim**
+
+- **Neue Karte: Old Tungelheim (ab Level 17).** Eine Altstadt auf drei Ebenen: 18 begehbare Häuser mit bis zu drei Stockwerken, darüber die Dächer, darunter der Straßenbahntunnel.
+- **Über die Dächer.** 18 Sprünge, 8 Brücken, 3 Markisen, die dich abfedern, und 2 Seilrutschen.
+- **Die Rathausuhr schlägt jede Stunde.** Sie übertönt deinen Lärm und öffnet eine Tür mit Beute. Neue Gegner ruft sie nicht.
+- **Neuer Boss: The Bullnuss.** Der Türsteher im Ratssaal hat neun Attacken: Er rennt Säulen um, wirft seine Nuss, springt, läutet die Glocke, verschließt sich in seiner Schale und wirft dich quer durch den Saal. Rennt er gegen eine Säule, ist er kurz benommen.
+- **Fünf Ereignisse:** Lichter in der Stadt, die letzte Straßenbahn, eine Opernnacht im Theater, ein durchgehender Festwagen und der fallende Uhrzeiger.
+- **In Ruhe looten.** Auch hier kommt kein Nachschub.
+- **Neue Quests und eigene Musik** für die Karte.
+- **Hintergrund:** Einige Geräusche der Karte sind noch Platzhalter.
+
+---
+
 ## Build 9 – 23.12.2026 (iPhone)
 
 **Thema: In Ruhe looten, ruhiger Start in Valeria, lesbare Quests**

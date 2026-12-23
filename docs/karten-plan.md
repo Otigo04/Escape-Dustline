@@ -10,7 +10,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 
 ## 2. Die Karten
 
-12 Karten, 7 spielbar, 5 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
+12 Karten, 8 spielbar, 4 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
 
 | Nr. | ID | Name | Thema | Schwierigkeit | Level | Zusatz | Boss | Besonderheit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 | 5 | `depot` | Tungelheim Depot | Güterbahnhof | mittel | 12 | – | The Switchman | Züge fahren nach Plan, Beute auf dem Zug, **spielbar** |
 | 6 | `quarry` | Kestrel Quarry | Steinbruch | mittel | 14 | – | The Powderman | drei Terrassen, Sprengungen öffnen Wege, Seilbahn, Brecher, lose Blöcke, Falken |
 | 7 | `harbor` | Rust Harbor | Flusshafen | schwer | 15 | – | The Ferryman | Kräne versetzen Container |
-| 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Bullnuss | Häuserkampf auf drei Ebenen, Dächer, Tramtunnel; die Rathausuhr übertönt Lärm und öffnet Stundentüren, **ruft aber keine Gegner**; kein Nachschub (im Bau) |
+| 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Bullnuss | Häuserkampf auf drei Ebenen, Dächer, Tramtunnel; die Rathausuhr übertönt Lärm und öffnet Stundentüren, **ruft aber keine Gegner**; kein Nachschub, **spielbar** |
 | 9 | `forest` | Blackpine Forest | Winterwald auf der Hochebene | schwer | 18 | – | The Poacher | Schnee, Fußspuren, brechendes Eis, Schlitten, Wölfe, Fallen, **spielbar** |
 | 10 | `mine` | Hollow Mine | Bergwerk | schwer | 20 | – | The Lampman | dunkel, die Lampe verrät dich, Aufzug |
 | 11 | `checkpoint` | Checkpoint Zero | Grenzfestung | schwer | 22 | `Q-MAIN-4-03` (The Foreman) | The Warden | Suchscheinwerfer, Alarm schließt das Tor |
@@ -97,7 +97,7 @@ Budget in MB im APK (geschätzt). Gebaut wird nicht streng nach Level, sondern s
 | 2 | Tungelheim Depot | 25 | Industrial: Züge, Wagen, Gleise, Signale, Container, Hallen | **fertig** (22.12.2026): fahrende Züge, Drehscheibe, 5 Events, The Switchman. APK-Größe noch nicht gemessen |
 | 3 | Kestrel Quarry | 25 | Industrial: Stockwerke, Förderband, Laster, Halden | **spielbar** (seit 23.12.2026): Terrassen-Gelände, Schaufelradbagger, Sprengungen, Seilbahn, Brecher, Falkenstatue, 5 Events, The Powderman. APK-Größe noch nicht gemessen |
 | 4 | Rust Harbor | 30 | Container, Kranteile, Hallen | Kai, Lastkähne, Portalkran, Wasser |
-| 5 | Old Tungelheim | 35 | Suburbs-Häuser (Townhouse, Terrace, Shop), Treppen und Stockwerke | **im Bau** (seit 23.12.2026): 18 begehbare Häuser mit Dächern, Uhrturm, Ratssaal, Theater, Straßenbahntunnel, 5 Ereignisse, The Bullnuss |
+| 5 | Old Tungelheim | 35 | Suburbs-Häuser (Townhouse, Terrace, Shop), Treppen und Stockwerke | **spielbar** (seit 23.12.2026): 18 begehbare Häuser mit Dächern, Uhrturm, Ratssaal, Theater, Straßenbahntunnel, 5 Ereignisse, The Bullnuss |
 | 6 | Blackpine Forest | 25 | Bäume, Büsche, Wachturm, Zelte | Jagdhütte, Nebel, Fußspuren, Fallen |
 | 7 | Hollow Mine | 30 | Industrial innen, Rail-Tunnel, Loren | Stollen-Baukasten, Förderturm, Lampenlicht |
 | 8 | Checkpoint Zero | 30 | Mauern, Tore, Wachtürme, Geschütze | Suchscheinwerfer, Grenzmauer, Alarm |
