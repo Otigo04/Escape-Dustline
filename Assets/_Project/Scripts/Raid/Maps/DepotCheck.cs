@@ -61,12 +61,37 @@ namespace Dustline.Raid
                 return least;
             }
 
+            // how far apart two boxes stand, 0 if they touch
+            public static float Gap(Box a, Box b)
+            {
+                if (Overlap(a, b) > 0f)
+                    return 0f;
+                float least = float.MaxValue;
+                foreach (Vector2 c in a.Corners())
+                    least = Mathf.Min(least, b.Distance(c));
+                foreach (Vector2 c in b.Corners())
+                    least = Mathf.Min(least, a.Distance(c));
+                return least;
+            }
+
+            // A slit between two things looks like a way, but nobody fits through it: they should touch, nearly touch or leave
+            // room to walk.
+            public static bool Slit(Box a, Box b)
+            {
+                if ((a.Center - b.Center).magnitude > a.Reach + b.Reach + SlitTo)
+                    return false;
+                float gap = Gap(a, b);
+                return gap > SlitFrom && gap < SlitTo;
+            }
+
+            const float SlitFrom = 0.35f, SlitTo = 1f;
+
             float Along(Vector2 axis) => Half.x * Mathf.Abs(Vector2.Dot(DepotLayout.Turn(Vector2.right, Yaw), axis)) + Half.y * Mathf.Abs(Vector2.Dot(DepotLayout.Turn(Vector2.up, Yaw), axis));
         }
 
         static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
 
-        static IEnumerable<Box> Of(string piece, float x, float z, float yaw, string variant)
+        public static IEnumerable<Box> Of(string piece, float x, float z, float yaw, string variant)
         {
             foreach (Rect r in DepotKit.Footprint(piece))
                 yield return new Box($"{piece} at {x:0.#},{z:0.#}", new Vector2(x, z) + DepotLayout.Turn(r.center, yaw), r.width, r.height, yaw, DepotKit.Info(piece).Size.y, variant);
@@ -154,7 +179,7 @@ namespace Dustline.Raid
         }
 
         // width and depth of the container models
-        static Vector2 SizeOf(string container)
+        public static Vector2 SizeOf(string container)
         {
             switch (container)
             {
