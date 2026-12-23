@@ -10,6 +10,7 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 **Thema: Checkpoint Zero**
 
 - **Neue Karte: Checkpoint Zero (ab Level 22).** Die alte Grenze zwischen Valeria und Tungelheim, bisher die größte Karte. Du reist von Westen nach Osten: Autoschlange, Zeltstadt, Zollhalle, eine 160 Meter lange Mauer, ein vermintes Mohnfeld, der Fluss und dahinter ein heiles Dorf mit Kirschblüten.
+- **Überall steht etwas.** 21 Orte kamen nachträglich dazu, in 16 davon kannst du hineingehen: Tankstelle, Hotel aus gestapelten Wohnwagen, Lazarett, Wechselstube, Lkw-Prüfhalle, Hofruine, Gewächshaus, Wohnbunker, Bäckerei, Kino, Feuerwache, Reihenhaus, Schafstall, Markt, Wassermühle und Blumenladen. Dazu Windmühle, abgestürztes Postflugzeug, Lautsprecherturm, Baumhaus und ein Riesenrad, das sich dreht. 186 Behälter liegen auf der Karte.
 - **Fünf Wege durch die Mauer.** Durch das Tor, auf dem Kofferband durch das Röntgengerät, durch die Räume, durch eine Bresche oder oben über den Wehrgang. Danach geht es mit der Seilrutsche, dem Floß oder über die Brücke weiter.
 - **Suchscheinwerfer und Alarm.** Wer zu lange im Licht steht, löst den Alarm aus: Das Tor fällt, die Wandgeschütze wachen auf. Neue Gegner ruft der Alarm nicht.
 - **Drei Ausgänge.** Der Rückweg im Westen, das Flussboot und das Border House im Osten. Für das Border House brauchst du ein Visum aus dem Turm „The Eye".

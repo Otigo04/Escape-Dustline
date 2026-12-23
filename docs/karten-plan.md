@@ -10,7 +10,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 
 ## 2. Die Karten
 
-12 Karten, 8 spielbar, 1 im Bau (Checkpoint Zero), 3 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
+12 Karten, 9 spielbar, 3 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
 
 | Nr. | ID | Name | Thema | Schwierigkeit | Level | Zusatz | Boss | Besonderheit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 | 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Bullnuss | Häuserkampf auf drei Ebenen, Dächer, Tramtunnel; die Rathausuhr übertönt Lärm und öffnet Stundentüren, **ruft aber keine Gegner**; kein Nachschub, **spielbar** |
 | 9 | `forest` | Blackpine Forest | Winterwald auf der Hochebene | schwer | 18 | – | The Poacher | Schnee, Fußspuren, brechendes Eis, Schlitten, Wölfe, Fallen, **spielbar** |
 | 10 | `mine` | Hollow Mine | Bergwerk | schwer | 20 | – | The Lampman | dunkel, die Lampe verrät dich, Aufzug |
-| 11 | `checkpoint` | Checkpoint Zero | Grenzfestung | schwer | 22 | `Q-MAIN-4-03` (The Foreman) | Paulingo | Reise von West nach Ost durch eine begehbare Mauer: fünf Wege hindurch, Suchscheinwerfer, Alarm schließt das Tor und weckt die Wandgeschütze, **ruft aber niemanden**; Mohnfeld mit Minen, Visum für den Ausgang drüben; kein Nachschub (im Bau) |
+| 11 | `checkpoint` | Checkpoint Zero | Grenzfestung | schwer | 22 | `Q-MAIN-4-03` (The Foreman) | Paulingo | Reise von West nach Ost durch eine begehbare Mauer: fünf Wege hindurch, Suchscheinwerfer, Alarm schließt das Tor und weckt die Wandgeschütze, **ruft aber niemanden**; Mohnfeld mit Minen, Visum für den Ausgang drüben; kein Nachschub |
 | 12 | `signal` | Signal Mountain | Funkstation | schwer | 25 | `Q-MAIN-5-02` (Whose Loot Is It?) | The Announcer | Sender nacheinander abschalten |
 
 Die neuen Bosse und die Stimme auf dem Signal Mountain sind Vorschläge und stehen noch nicht im Questline-Masterplan. Dessen Akt VI (10.7) deutet die Stimme nur an.
@@ -106,7 +106,7 @@ Budget in MB im APK (geschätzt). Gebaut wird nicht streng nach Level, sondern s
 | 5 | Old Tungelheim | 35 | Suburbs-Häuser (Townhouse, Terrace, Shop), Treppen und Stockwerke | **spielbar** (seit 23.12.2026): 18 begehbare Häuser mit Dächern, Uhrturm, Ratssaal, Theater, Straßenbahntunnel, 5 Ereignisse, The Bullnuss |
 | 6 | Blackpine Forest | 25 | Bäume, Büsche, Wachturm, Zelte | Jagdhütte, Nebel, Fußspuren, Fallen |
 | 7 | Hollow Mine | 30 | Industrial innen, Rail-Tunnel, Loren | Stollen-Baukasten, Förderturm, Lampenlicht |
-| 8 | Checkpoint Zero | 35 | wenig: Fahrzeuge, Container, Stockwerke | **im Bau** (seit 23.12.2026): Mauer mit Räumen und Wehrgang, Schlange, Wartestadt, Zollhalle, Mohnstreifen, andere Seite, Suchscheinwerfer, Alarm, Kofferband, 6 Ereignisse, Paulingo |
+| 8 | Checkpoint Zero | 35 | wenig: Fahrzeuge, Container, Stockwerke | **spielbar** (seit 23.12.2026): Mauer mit Räumen und Wehrgang, Schlange, Wartestadt, Zollhalle, Mohnstreifen, andere Seite, Suchscheinwerfer, Alarm, Kofferband, 6 Ereignisse, Paulingo |
 | 9 | Signal Mountain | 30 | Mauern, Hallen innen, Generatoren | Funkmast, Schüsseln, Berggelände |
 
 Summe der neun: 255 MB, mit den drei fertigen (ca. 70 MB) also rund 325 MB und damit unter dem Plan von 360 MB.
