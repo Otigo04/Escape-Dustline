@@ -34,6 +34,8 @@ namespace Dustline.UI
         GameState state;
         HubContext ctx;
         ModalHost modal;
+        // the bug report lies in a layer of its own, above everything
+        ModalHost report;
         BuildHud buildHud;
         HubGuide guide;
         CrateShow crateShow;
@@ -141,6 +143,10 @@ namespace Dustline.UI
             effects.pickingMode = PickingMode.Ignore;
             root.Add(effects);
             guide = new HubGuide(state, modal, root) { OpenShop = () => OpenShop(null), Interact = Interact };
+            report = new ModalHost(root, new HubContext { State = state, Items = items, Cosmetics = ctx.Cosmetics, Config = ctx.Config, Toast = ShowToast });
+            report.Opened += OnModalChanged;
+            report.Closed += OnModalChanged;
+            ctx.ReportBug = () => ReportBug(modal);
 
             HudFit.Keep(safeArea, root);
 
@@ -203,6 +209,7 @@ namespace Dustline.UI
 
             buildHud?.Dispose();
             modal?.Dispose();
+            report?.Dispose();
             if (active == this)
                 active = null;
             if (cameraController != null)
@@ -477,7 +484,7 @@ namespace Dustline.UI
                 nextBuildingTick = Time.unscaledTime + 1f;
                 state.Buildings.Complete(BaseBuilding.BuildingService.Now);
             }
-            bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && crateShow == null;
+            bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && !report.IsOpen && crateShow == null;
             Vector2 auto = WalkInput(walking);
             // two fingers zoom, the stick lets go meanwhile
             if (cameraController.Pinch.Active)
@@ -493,9 +500,14 @@ namespace Dustline.UI
             if (keyboard == null || crateShow != null)
                 return;
 
+            if (keyboard.f8Key.wasPressedThisFrame)
+                ReportBug(null);
+
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
-                if (modal.IsOpen)
+                if (report.IsOpen)
+                    report.Close();
+                else if (modal.IsOpen)
                     modal.Close();
                 else if (placement.Pending != null)
                     placement.CancelPending();
@@ -695,10 +707,19 @@ namespace Dustline.UI
             modal.Open(window);
         }
 
+        void ReportBug(ModalHost veil)
+        {
+            if (!report.IsOpen)
+                StartCoroutine(BugReporter.Open(report, veil));
+        }
+
         void OnModalChanged()
         {
             // joystick and interact button rest while a window is open
-            bool open = modal.IsOpen;
+            bool open = modal.IsOpen || report.IsOpen;
+            // letters typed into a window are no steps
+            if (hub.Player != null)
+                hub.Player.InputEnabled = !open && hub.Mode == HubMode.Explore;
             hud.EnableInClassList("dimmed", open);
             foreach (VisualElement hit in toasts.Children())
                 if (!hit.ClassListContains("leaving"))

@@ -59,10 +59,17 @@ namespace Dustline.UI
             left.Add(WindowParts.Section("About"));
             left.Add(UiKit.Text($"Escape Dustline  |  Alpha {Application.version}  |  Otigo Games, a one-person studio by Orhan", "row-sub"));
             var reset = UiKit.Btn("Reset settings", ResetSettings, "btn-small");
-            reset.style.alignSelf = Align.FlexStart;
             reset.style.marginLeft = 0f;
             reset.style.marginTop = 10f;
-            left.Add(reset);
+            var aboutButtons = UiKit.Div("report-buttons");
+            aboutButtons.Add(reset);
+            if (Ctx.ReportBug != null)
+            {
+                var report = UiKit.Btn("Report a bug", () => Ctx.ReportBug(), "btn-small", "btn-accent");
+                report.style.marginTop = 10f;
+                aboutButtons.Add(report);
+            }
+            left.Add(aboutButtons);
         }
 
         // "Auto: Medium on this device" / "Fewer effect lights, sharper picture ..." in one short line

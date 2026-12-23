@@ -49,7 +49,8 @@ namespace Dustline.Player
 
         void Update()
         {
-            if (!IsDodging && CooldownRemaining <= 0f && (requested || dodge.WasPressedThisFrame()))
+            // not while the game is paused: a space typed into a text field is no dodge
+            if (Time.timeScale > 0f && !IsDodging && CooldownRemaining <= 0f && (requested || dodge.WasPressedThisFrame()))
                 StartDodge();
             requested = false;
 

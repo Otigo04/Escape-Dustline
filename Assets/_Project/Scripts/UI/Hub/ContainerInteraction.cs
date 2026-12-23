@@ -118,7 +118,7 @@ namespace Dustline.UI
                 return;
             }
 
-            nearest = screen.Modal.IsOpen ? null : FindNearest();
+            nearest = screen.WindowOpen ? null : FindNearest();
             bool show = nearest != null;
             bool was = prompt.ClassListContains("visible");
             if (show)
@@ -159,7 +159,7 @@ namespace Dustline.UI
 
         void Interact()
         {
-            if (nearest == null || searching != null || screen.Modal.IsOpen)
+            if (nearest == null || searching != null || screen.WindowOpen)
                 return;
 
             if (nearest.IsOpened)
