@@ -131,17 +131,15 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Freight_BringsCratesAndGuards()
+        public void Freight_BringsCrates()
         {
-            int crates = 0, guards = 0;
+            int crates = 0;
             IReadOnlyList<DepotRun> runs = DepotTimetable.Roll(3, 3600f).Runs(DepotService.Freight);
             for (int i = 0; i < 12; i++)
             {
                 crates += runs[i].Crate ? 1 : 0;
-                guards += runs[i].Guards ? 1 : 0;
             }
             Assert.AreEqual(4, crates);
-            Assert.AreEqual(3, guards);
             Assert.IsTrue(runs[0].West != runs[1].West, "they take turns");
         }
 

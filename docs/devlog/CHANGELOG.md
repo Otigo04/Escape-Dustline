@@ -7,10 +7,13 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ## Build 9 – 23.12.2026 (iPhone)
 
-**Thema: Ruhiger Start in Valeria, lesbare Quests**
+**Thema: In Ruhe looten, ruhiger Start in Valeria, lesbare Quests**
 
-- **Niemand steht mehr am Startpunkt.** Bis Level 10 ist in Valeria der Umkreis von gut 30 Metern um den Start frei. Auf der Karte sind höchstens 7 Gegner (bis Level 3) oder 10 (bis Level 10), mit Abstand zueinander.
-- **Keine Bandenkriege um Anfänger,** und Verstärkung ruft nicht mehr alle Gegner in der Nähe herbei.
+- **Kein Nachschub mehr, auf keiner Karte.** Es kommen keine Wellen, auch nicht nachts oder im Sturm. Was du freigekämpft hast, bleibt frei.
+- **Jeder Raid würfelt die Zahl der Gegner.** Valeria ab Level 11: 8 bis 14, Suburbs 12 bis 18, Quarry 17 bis 24. Vorher standen im Steinbruch fest 65. Trupps, die ein Ereignis bringt, ersetzen Gegner am anderen Ende der Karte.
+- **Der Sturm drängt am Ende.** Eine Minute nach Ablauf der Zeit kostet er 3 Leben pro Sekunde, unter einem Dach nur 1. Anfänger in Valeria verlieren halb so viel.
+- **Niemand steht mehr am Startpunkt.** Bis Level 10 ist in Valeria der Umkreis von gut 30 Metern um den Start frei. Auf der Karte sind 5 bis 7 Gegner (bis Level 3) oder 7 bis 10 (bis Level 10), mit Abstand zueinander.
+- **Keine Bandenkriege um Anfänger.**
 - **Einfache Sachen gehen nie aus.** Der Waffenhändler verkauft Scrap Pistol, Nail Gun, Pipe SMG sowie Pistolen- und Gewehrmunition ab dem ersten Tag unbegrenzt („A lot"). Auch einfache Ausrüstung, Essen und Verbände sind bei den anderen Händlern unbegrenzt.
 - **Tauschgeschäfte** gehen zwei- bis dreimal so oft wie vorher, nur die besten Stücke bleiben Einzelstücke.
 - **Quest-Seite umgebaut.** Schmale Liste links, die Quest mit Text, Aufgaben und Belohnung groß als Hauptfläche. Fast alles ist ohne Scrollen lesbar.

@@ -66,15 +66,20 @@ namespace Dustline.Raid
             if (easy)
                 BeginnerValeria.Thin(gameObject.scene.GetRootGameObjects(), LastSeed);
             RaidSpawns.Apply(gameObject.scene.name, gameObject.scene.GetRootGameObjects(), LastSeed, ForcedSeed.HasValue);
-            if (easy)
-                foreach (GameObject root in gameObject.scene.GetRootGameObjects())
-                {
-                    var player = root.GetComponentInChildren<Player.PlayerController>(true);
-                    if (player == null)
-                        continue;
+            RaidMap map = RaidMaps.ForScene(gameObject.scene.name);
+            if (!easy && !EnemyRange.AppliesTo(map))
+                return;
+            foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+            {
+                var player = root.GetComponentInChildren<Player.PlayerController>(true);
+                if (player == null)
+                    continue;
+                if (easy)
                     BeginnerValeria.Space(gameObject.scene.GetRootGameObjects(), player.transform.position, Save.GameSession.Current.Profile.Level, LastSeed);
-                    break;
-                }
+                else
+                    EnemyRange.Apply(gameObject.scene.GetRootGameObjects(), map, player.transform.position, NightRaid.Active, LastSeed);
+                break;
+            }
         }
     }
 }

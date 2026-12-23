@@ -14,6 +14,8 @@ Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `Harvest
 
 **Kein Nachschub auf keiner Map** (seit 23.12.2026): keine Wellen, niemand wird alarmiert oder auf dich gehetzt, auch nicht nachts oder im Sturm. Nur der Sturm drängt am Ende. Einsteiger in Valeria (bis Level 10) verlieren halb so viel (1,5 draußen, 0,5 drinnen) und hören 60 s und 25 s vor dem Sturm noch eine Warnung. Die alten Wellen gibt es im Code noch hinter `RaidClockSettings.Reinforcements`, keine Map schaltet sie ein.
 
+**Gegnerzahl:** Jede Map würfelt pro Raid eine Zahl in ihrer Spanne (`EnemiesMin`/`EnemiesMax` in `RaidMaps.cs`, nachts obere Hälfte). Trupps, die ein Event oder ein Boss bringt, ersetzen gleich viele ruhige Gegner weit weg vom Spieler (`EnemyRange.MakeRoom`). Sind keine mehr da, kommt der Trupp kleiner oder gar nicht. Ausnahme: Wölfe und Hunde in Blackpine zählen nicht mit.
+
 Die Knöpfe spulen die Uhr vor, nie zurück. Geplante Map-Events, die dabei fällig werden, starten mit.
 
 ## Harvest Fields (5)
@@ -55,7 +57,7 @@ Pro Raid zwei verschiedene: eins zwischen Minute 2:31 und 5:46, eins zwischen 9:
 
 Kein Event, sondern Fahrplan (immer da, `DepotTimetable`):
 
-- **Güterzug, Gleis 1:** alle 90 bis 120 s, 5 m/s, hält 20 s am Güterschuppen, zum Mitfahren. Jeder dritte hat eine Kiste, jeder vierte zwei Wachen.
+- **Güterzug, Gleis 1:** alle 90 bis 120 s, 5 m/s, hält 20 s am Güterschuppen, zum Mitfahren. Jeder dritte hat eine Kiste, Wachen hat keiner.
 - **Express, Gleis 2:** alle 70 bis 110 s, hält nie, tötet. 6 s vorher Glocke, rote Signale, Schranken und glühende Schienen.
 - **Der 4:15, Gleis 3:** steht ab 4:15 Raid-Zeit 45 s am Bahnsteig, danach alle 4 min. Ausgang „The 4:15“: 3 s im Kreis stehen oder beim Abfahren drin sitzen.
 - **Rangierlok:** alle 100 bis 140 s verschiebt sie Wagen auf einem der fünf Gleise, 5 s vorher Glocke und Markierung. Ein Weg von Süd nach Nord bleibt immer offen.

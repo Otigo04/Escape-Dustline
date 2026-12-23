@@ -347,7 +347,8 @@ namespace Dustline.Enemies
             return null;
         }
 
-        // Calls help: a small squad at a point near by that walks to the player. Without the roster asset nobody comes.
+        // Calls help: a small squad at a point near by that walks to the player. They are taken
+        // from the far ends of the map (EnemyRange.MakeRoom): when it is cleared, nobody comes.
         protected void CallSquad(Vector3 at, Vector3 lookAt, params string[] prefabs)
         {
             float feet = Storeys.Feet(transform);
@@ -358,7 +359,8 @@ namespace Dustline.Enemies
             Vector3 toward = lookAt - door;
             toward.y = 0f;
             Quaternion look = toward.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toward) : Quaternion.identity;
-            for (int i = 0; i < prefabs.Length; i++)
+            int room = Dustline.Raid.EnemyRange.MakeRoom(prefabs.Length);
+            for (int i = 0; i < room; i++)
             {
                 Vector3 spot = door + look * new Vector3((i - (prefabs.Length - 1) * 0.5f) * 1.7f, 0f, 0f);
                 if (Storeys.Sample(spot, door.y, 2f, out Vector3 free))

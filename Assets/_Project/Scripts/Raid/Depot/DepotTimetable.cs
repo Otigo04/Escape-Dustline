@@ -109,9 +109,8 @@ namespace Dustline.Raid
         public float End => Start + Motion.Duration;
         public float Enter => Start + Motion.EnterTime;
 
-        // every third freight has a crate, every fourth two guards
+        // every third freight has a crate
         public bool Crate => Service == DepotService.Freight && Number % 3 == 1;
-        public bool Guards => Service == DepotService.Freight && Number % 4 == 2;
     }
 
     // The timetable of one raid: same seed, same trains. The shunter has times only, his moves are in ShuntYard.
