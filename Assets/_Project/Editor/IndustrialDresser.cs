@@ -141,6 +141,14 @@ namespace Dustline.EditorTools
                 return;
             }
 
+            if (Rounded.Contains(piece))
+            {
+                SolidRound(piece, new Vector3(area.center.x, y, area.center.y), 0f, new Vector3(area.width, height, area.height));
+                if (height > 1.9f)
+                    IndustrialBuildingAssembler.NoGround(Grow(area, -area.width * 0.15f, -area.height * 0.15f), y);
+                return;
+            }
+
             // the box around a round piece would stick out at its corners
             bool fits = boxes.Count > 0 && !fit.Model.StandIn && radius <= 0f;
             if (fits)
@@ -166,6 +174,32 @@ namespace Dustline.EditorTools
 
             if (height > 1.9f)
                 IndustrialBuildingAssembler.NoGround(radius > 0f ? Grow(area, -radius * 0.3f, -radius * 0.3f) : area, y);
+        }
+
+        // round or heaped: a plain box would stop the player at corners where nothing is drawn
+        static readonly HashSet<string> Rounded = new HashSet<string> { "Ladle_Big", "Ladle_Small", "Ore_Pile_S", "Scrap_Heap", "Slag_Lump", "Tire_Pile" };
+
+        // The collision of a loose piece that stands on a floor.
+        public static void SolidLoose(string piece, Vector3 at, float yaw, Vector3 size)
+        {
+            if (Rounded.Contains(piece))
+                SolidRound(piece, at, yaw, size);
+            else
+                IndustrialBuildingAssembler.Solid(piece, at + Vector3.up * size.y * 0.5f, size).transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        // three crossing boxes that follow the oval inside the area
+        static void SolidRound(string piece, Vector3 at, float yaw, Vector3 size)
+        {
+            var whole = new GameObject(piece).transform;
+            whole.SetParent(IndustrialBuildingAssembler.Solids, false);
+            whole.SetPositionAndRotation(at + Vector3.up * size.y * 0.5f, Quaternion.Euler(0f, yaw, 0f));
+            foreach (var (x, z) in new[] { (0.97f, 0.4f), (0.74f, 0.74f), (0.4f, 0.97f) })
+            {
+                GameObject part = IndustrialBuildingAssembler.Solid("COL_Round", whole.position, new Vector3(size.x * x, size.y, size.z * z));
+                part.transform.rotation = whole.rotation;
+                part.transform.SetParent(whole, true);
+            }
         }
 
         static void Box(string piece, Matrix4x4 box)
@@ -261,8 +295,7 @@ namespace Dustline.EditorTools
                 at += new Vector3(way.Value.x, 0f, way.Value.y);
                 Place(p.Piece, fit, at, p.Yaw, false, p.Floor);
                 // one box is enough for small things
-                GameObject box = IndustrialBuildingAssembler.Solid(p.Piece, at + Vector3.up * size.y * 0.5f, size);
-                box.transform.rotation = Quaternion.Euler(0f, p.Yaw, 0f);
+                SolidLoose(p.Piece, at, p.Yaw, size);
             }
         }
 

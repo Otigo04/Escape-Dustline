@@ -557,7 +557,8 @@ namespace Dustline.EditorTools
         static void PostsAlong(Layout.Building b, Rect plate, int floor, Transform level)
         {
             Rect inner = Shrink(b.Footprint, b == Layout.Catwalk ? -1f : 1.5f);
-            const float edge = 0.35f;
+            // room to walk between a post and the machine in front of the gallery
+            float edge = b == Layout.Catwalk ? 0.35f : 0.75f;
             void Row(Vector2 from, Vector2 to)
             {
                 float length = Vector2.Distance(from, to);
