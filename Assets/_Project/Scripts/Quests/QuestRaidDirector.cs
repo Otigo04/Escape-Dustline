@@ -47,6 +47,14 @@ namespace Dustline.Quests
         // How many of the four ways are blasted open? Set by the same (condition "blasts:<n>"). Asked once more when the raid
         // ends, so it has to answer still while RaidManager.Extract runs.
         public static Func<int> BlastsOpenedNow;
+        // Does the player stand on a roof (or on a bridge between two roofs) right now? Set by Old Tungelheim (condition "on_roof").
+        public static Func<bool> OnRoofNow;
+        // How often has the town clock struck in this raid? Set by the same (conditions "bells:<n>" and "bell_rings"). Asked once
+        // more when the raid ends, so it has to answer still while RaidManager.Extract runs.
+        public static Func<int> BellsHeardNow;
+        // Does the player ride the last tram, or has he in this raid? Set by the same (condition "rode_tram"). Once true counts
+        // for the whole raid.
+        public static Func<bool> RodeTramNow;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -61,6 +69,9 @@ namespace Dustline.Quests
             InGondolaNow = null;
             OnRopewayNow = null;
             BlastsOpenedNow = null;
+            OnRoofNow = null;
+            BellsHeardNow = null;
+            RodeTramNow = null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -242,6 +253,32 @@ namespace Dustline.Quests
 
         int BlastsOpened => OnQuarry && BlastsOpenedNow != null ? BlastsOpenedNow() : 0;
 
+        // ----- Old Tungelheim -----
+
+        bool rodeTram;
+        int bellsSeen;
+        float bellEnds;
+
+        bool OnOldTown => mapId == OldTownPlan.MapId;
+
+        bool OnRoof => OnOldTown && OnRoofNow != null && OnRoofNow();
+
+        int BellsHeard => OnOldTown && BellsHeardNow != null ? BellsHeardNow() : 0;
+
+        bool BellRings => OnOldTown && Time.time < bellEnds;
+
+        // Every new stroke rings for a while, and a ride on the last tram is not forgotten.
+        void NoteTown()
+        {
+            if (!OnOldTown)
+                return;
+            int bells = BellsHeard;
+            if (bells > bellsSeen)
+                bellEnds = Time.time + OldTownPlan.BellSeconds;
+            bellsSeen = bells;
+            rodeTram |= RodeTramNow != null && RodeTramNow();
+        }
+
         // ----- set up -----
 
         void PlaceWork()
@@ -321,13 +358,14 @@ namespace Dustline.Quests
             if (healer == null && manager.Player != null && manager.Player.TryGetComponent(out healer))
                 healer.Healed += OnHealed;
 
+            NoteTown();
             foreach (LootContainer container in LootContainer.Active)
                 if (container != null && container.IsOpened && seenOpen.Add(container))
                 {
                     Vector3 p = container.transform.position;
                     report.Opened.Add(new OpenRecord
                     {
-                        Kind = container.Definition != null ? container.Definition.Id : "", Body = container.IsCorpse, Worn = WornNow(), Storm = StormRuns, OnTrain = OnTrain, X = p.x, Z = p.z, Time = Now
+                        Kind = container.Definition != null ? container.Definition.Id : "", Body = container.IsCorpse, Worn = WornNow(), Storm = StormRuns, OnTrain = OnTrain, OnRoof = OnRoof, X = p.x, Z = p.z, Time = Now
                     });
                 }
 
@@ -404,7 +442,7 @@ namespace Dustline.Quests
                 }
                 else
                 {
-                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, OnSled = OnSled, OnRopeway = OnRopeway, Blasts = BlastsOpened, Time = Now });
+                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, OnSled = OnSled, OnRopeway = OnRopeway, Blasts = BlastsOpened, OnRoof = OnRoof, BellRings = BellRings, Bells = BellsHeard, Time = Now });
                     if (!zone.Quest.secret)
                         Tell($"{zone.Quest.name}: {zone.Place.name} done, now extract");
                 }
@@ -494,12 +532,13 @@ namespace Dustline.Quests
             return ids.ToArray();
         }
 
-        // a zone that asks for gear, tall crop, the dust storm, a train, the sled, the ropeway or open ways waits until it is so
+        // a zone that asks for gear, tall crop, the dust storm, a train, the sled, the ropeway, open ways, a roof or the clock waits until it is so
         bool ReadyFor(QuestObjective o)
         {
             if ((o.cond.Contains(QuestKinds.InWheat) && !InWheat) || (o.cond.Contains(QuestKinds.Storm) && !StormRuns) ||
                 (o.cond.Contains(QuestKinds.OnTrain) && !OnTrain) || (o.cond.Contains(QuestKinds.OnSled) && !OnSled) ||
-                (o.cond.Contains(QuestKinds.OnRopeway) && !OnRopeway) || !QuestKinds.BlastsReached(o.cond, BlastsOpened))
+                (o.cond.Contains(QuestKinds.OnRopeway) && !OnRopeway) || !QuestKinds.BlastsReached(o.cond, BlastsOpened) ||
+                (o.cond.Contains(QuestKinds.OnRoof) && !OnRoof) || (o.cond.Contains(QuestKinds.BellRings) && !BellRings) || !QuestKinds.BellsReached(o.cond, BellsHeard))
                 return false;
             foreach (string c in o.cond)
                 if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal))
@@ -542,6 +581,9 @@ namespace Dustline.Quests
                 OnSled = OnSled,
                 OnRopeway = OnRopeway,
                 Blasts = BlastsOpened,
+                OnRoof = OnRoof,
+                BellRings = BellRings,
+                Bells = BellsHeard,
                 X = at.x,
                 Z = at.z,
                 Time = Now
@@ -580,6 +622,8 @@ namespace Dustline.Quests
             r.Left415 = In415;
             r.LeftGondola = InGondola;
             r.Blasts = BlastsOpened;
+            r.Bells = BellsHeard;
+            r.RodeTram = rodeTram;
         }
 
         static void Tell(string line) => Note?.Invoke(line);

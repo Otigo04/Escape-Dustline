@@ -74,6 +74,7 @@ namespace Dustline.Quests
                 case "the_switchman": return "The Switchman";
                 case "the_poacher": return "The Poacher";
                 case "the_powderman": return "The Powderman";
+                case "the_bullnuss": return "The Bullnuss";
                 default: return "a boss";
             }
         }
@@ -152,6 +153,10 @@ namespace Dustline.Quests
                 else if (c == QuestKinds.LastGondola) parts.Add("with the gondola");
                 else if (c == QuestKinds.OnRopeway) parts.Add("while riding the ropeway");
                 else if (QuestKinds.BlastsOf(c) > 0) parts.Add(QuestKinds.BlastsOf(c) == 1 ? "with a way blasted open" : $"with {QuestKinds.BlastsOf(c)} ways blasted open");
+                else if (c == QuestKinds.OnRoof) parts.Add("from a roof");
+                else if (c == QuestKinds.BellRings) parts.Add("while the clock strikes");
+                else if (c == QuestKinds.RodeTram) parts.Add("after a ride on the last tram");
+                else if (QuestKinds.BellsOf(c) > 0) parts.Add(QuestKinds.BellsOf(c) == 1 ? "after the clock has struck" : $"after {QuestKinds.BellsOf(c)} strokes of the clock");
                 else if (c == "energy") parts.Add("with an energy weapon");
                 else if (c.StartsWith("weapon:", StringComparison.Ordinal)) parts.Add("with the " + Name(c.Substring(7), itemName));
                 else if (c.StartsWith(QuestKinds.Buff, StringComparison.Ordinal)) parts.Add("on " + Name(QuestKinds.ConditionItem(c), itemName));

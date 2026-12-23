@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "id": "quests.oldtown",
+  "quests": [
+    {
+      "id": "Q-MAIN-11-01", "giver": "mara", "act": 11, "level": 17, "name": "What Time Is It?", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-MAIN-1-02" ],
+      "offer": "Shh. Count with me. ... four, five, six. That is the town hall clock in Old Tungelheim. My mother cooked by that clock. But it is not electric, runner. Somebody has to climb up and wind it, every single evening. Nobody has lived there for years. Go and stand by the fountain, wait until it strikes, and tell me I am not getting old.",
+      "turnin": "So loud that you could not hear your own boots? Yes. That is her. ... And nobody came running? No. Nobody ever did. In Old Tungelheim you did not run when the clock struck. You looked up, and you said: already?",
+      "objectives": [
+        { "kind": "VISIT", "place": "t_fountain", "hold": 10 },
+        { "kind": "EXTRACT", "maps": [ "oldtown" ], "cond": [ "bells:1" ] }
+      ],
+      "reward": { "coins": 460, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-MAIN-11-02", "giver": "mara", "act": 11, "level": 18, "name": "Six Big Turns", "type": "FETCH", "maps": [ "oldtown" ], "after": [ "Q-MAIN-11-01" ],
+      "offer": "Valentin Uhl was the clockmaker. Uhl could not trust anybody, not even himself. So he ran a wire from the tower to his shop, and a little machine there wrote down every turn of the key on a strip of paper. If somebody winds that clock, the strip knows. Look in his shop, in Guild Row. And wipe your feet. He would want that.",
+      "turnin": "Look. Forty small turns, every evening at six, for twenty-six years. That is Valentin. And here is the night they cleared the town. And the next evening, at six: six turns. Six big ones. (she tries it with the coffee mill, and shakes her head) Nobody can do that in six turns, runner. ... Well. One man could.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_clock_roll", "maps": [ "oldtown" ], "places": [ "t_clockmaker" ] }
+      ],
+      "reward": { "coins": 520, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-11-03", "giver": "mara", "act": 11, "level": 19, "name": "In Big Letters", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-MAIN-11-02" ],
+      "offer": "Ferdinand Blei printed every poster in that town. He never threw one away, his flat upstairs is papered with them. Stand in there for a moment and look for a man with a bull's head. And then look at the stage of the theatre. He was up there every autumn, for the festival. I was in row nine. I want to know if you see what I remember.",
+      "turnin": "'Bruno Nussbaum. The strongest man in Haldenmark. Cracks walnuts in the bend of his arm.' Yes! In that terrible bronze helmet. The children called him Bullnuss, and Blei printed it by mistake, two hundred times. Bruno bought them all, he was so proud. ... The rest of the year he was the doorman at the town hall. He held the door for me once. I had a pram.",
+      "objectives": [
+        { "kind": "VISIT", "place": "t_printer", "hold": 15 },
+        { "kind": "VISIT", "place": "t_stage", "hold": 10 }
+      ],
+      "reward": { "coins": 580, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-11-04", "giver": "mara", "act": 11, "level": 20, "name": "The Bullnuss", "type": "BOSS", "maps": [ "oldtown" ], "after": [ "Q-MAIN-11-03" ],
+      "offer": "The raiders have the whole town, but not the town hall. They walk around it. The roof is gone, the big bell came down, and he is still in there, in front of a door that leads to nothing. He does not know you, so you are not on the list. Let him run, runner. He never could stop in time. That hall has six columns, and he has only one head.",
+      "turnin": "He took the helmet off? And sat down in the doorway? ... 'Tell him I held the door.' (she says nothing for a while) The mayor. That night the mayor went past him with two suitcases. 'Hold the door, Bruno. I am back in an hour.' So every evening he winds the clock. And every hour he hears it strike, and thinks: now.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_bullnuss" }
+      ],
+      "reward": { "coins": 1100, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-MAIN-11-05", "giver": "mara", "act": 11, "level": 23, "name": "Not on the List", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-MAIN-11-04" ],
+      "offer": "Hannes Semmel, the baker, stayed that night. He said: I cannot leave, the dough is in. At five he took Bruno two rolls, as always, and got the page of the night to light the oven. He never burned it. Look in the bakery. And the smugglers on the platform want to sell the mayor's chain, and nobody will buy it. Bring me both.",
+      "turnin": "'11:40. Mayor out, back in an hour. 1:05. Fourteen with rifles. Not on the list. 3:10. Forty. Not on the list. 4:15. Train. On time. 4:30. They go home. Mayor: not yet.' ... The road to the station starts behind that door, runner. We stood on the platform and wondered why nobody came after us. ... And the mayor gave this chain for a seat on a cart. It is only plated.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_door_page", "maps": [ "oldtown" ], "places": [ "t_bakery" ] },
+        { "kind": "FETCH", "item": "q_mayor_chain", "maps": [ "oldtown" ], "places": [ "t_platform" ] }
+      ],
+      "reward": { "coins": 850, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-11-06", "giver": "mara", "act": 11, "level": 26, "name": "Back in an Hour", "type": "MULTI", "final": true, "maps": [ "oldtown" ], "after": [ "Q-MAIN-11-05" ],
+      "offer": "He is waiting for the mayor. So we need a mayor. We voted at the fire last night. Eleven for you, two for the dog. Here is the chain, I polished it. Take the hard ones out of town first, that is what mayors are for. Go to him at night, he will not know you yet. Then hang the chain on his door, say sorry, I am late, and leave by the City Gate. Through the front.",
+      "turnin": "There was a light last night in the little flat behind the bakery. That is his. ... Yes, this morning he was at the door again. Of course he was, he likes that door. But there is a new page on the nail in the bakery. Right at the top: 'Mayor. Back.' And below it: 'Bit late.' (she laughs, and has to wipe her eyes) He will still throw you out, runner. He throws everybody out. But he goes home at six now.",
+      "issue": [ { "item": "q_mayor_chain", "count": 1 } ],
+      "objectives": [
+        { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "oldtown" ] },
+        { "kind": "BOSS", "target": "the_bullnuss", "cond": [ "night" ] },
+        { "kind": "PLACE", "item": "q_mayor_chain", "place": "t_hall", "hold": 5 },
+        { "kind": "EXTRACT", "maps": [ "oldtown" ], "place": "t_exit_gate" }
+      ],
+      "reward": { "coins": 3800, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "tesla_scatter", "count": 1 } ], "title": "The Mayor" }
+    },
+
+    {
+      "id": "Q-QM-13-01", "giver": "quartermaster", "chapter": 13, "rank": 3, "level": 17, "name": "Sage and Marigold", "type": "MULTI", "maps": [ "oldtown" ],
+      "offer": "My salve is not my salve. Agnes Lenz had the pharmacy in Old Tungelheim, and she grew half of it on the roof, between the chimneys. Sage, marigold, and something she never told me. Go up there by day, so that you see the colours, and stay for twenty seconds. Smell the leaves. And look through eight boxes in that town. She labelled everything.",
+      "turnin": "It is all still growing? With nobody to water it? (she smells your sleeve, very seriously) Sage. Marigold. And ... mint. It was mint. Eleven years I asked that woman, and she only smiled.",
+      "objectives": [
+        { "kind": "VISIT", "place": "t_garden", "hold": 20, "cond": [ "day" ] },
+        { "kind": "SEARCH", "count": 8, "maps": [ "oldtown" ] }
+      ],
+      "reward": { "coins": 520, "xp_tier": "L", "items": [ { "item": "healing_salve", "count": 5 } ] }
+    },
+    {
+      "id": "Q-QM-13-02", "giver": "quartermaster", "chapter": 13, "rank": 3, "level": 18, "name": "The Doll Doctor", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-QM-13-01" ],
+      "offer": "I did not learn to stitch at the hospital. I learned it from Adele Finck, first floor, Linden Row. She repaired dolls. 'Small stitches,' she said. 'Nobody should see that it hurt.' The children left their patients with her that winter, and nobody came to collect them. Put three sewing kits on her table. And sit with them for a while. A ward should not be empty.",
+      "turnin": "Every one has a ticket on the wrist? Name, complaint, and the day it goes home? (she looks at the board over the beds in our tent, where it is written just like that) ... Yes. I got that from her too.",
+      "objectives": [
+        { "kind": "PLACE", "item": "sewing_kit", "count": 3, "place": "t_dolls", "hold": 5 },
+        { "kind": "VISIT", "place": "t_dolls", "hold": 20 }
+      ],
+      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-13-03", "giver": "quartermaster", "chapter": 13, "rank": 4, "level": 20, "name": "Fourteen Seconds", "type": "VISIT", "maps": [ "oldtown" ], "after": [ "Q-QM-13-02" ],
+      "offer": "This is a prescription, not an errand. When that clock strikes, it is louder than everything else for fourteen seconds. Nobody hears a shot. Nobody hears you. So stand by the fountain when it strikes, for ten seconds, and shout. Whatever is in there. It does not have to be a word. I used to go there on my lunch break.",
+      "turnin": "You are hoarse. Good. Pulse? ... Lower than last week. Do not tell me what it was, that is between you and the bell. ... What did I shout? (she counts bandages for a while) The names of three doctors.",
+      "objectives": [
+        { "kind": "VISIT", "place": "t_fountain", "hold": 10, "cond": [ "bell_rings" ], "text": "Stand by the fountain for 10 s while the clock strikes, extract" }
+      ],
+      "reward": { "coins": 640, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-QM-13-04", "giver": "quartermaster", "chapter": 13, "rank": 4, "level": 24, "name": "Standing Job", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-QM-13-03", "Q-MAIN-11-04" ],
+      "offer": "A man of that weight, on a stone floor, for years. I do not need to see his knees, I can hear them from here. He will not come to me, he cannot leave the door. So the visit goes to him. Leave three rolls of medical tape in the hall. Around the knee, not over it. And eight raiders fewer in that town, please. Every one of them makes him get up.",
+      "turnin": "He put it on? On the outside, over the trousers? (she closes her eyes for a moment) Well. It is a start. ... And he left something for you to bring? Two walnuts. Cracked, clean, not one broken. That is what I call a steady hand. I write: 'Patient cooperative.'",
+      "objectives": [
+        { "kind": "PLACE", "item": "medical_tape", "count": 3, "place": "t_hall", "hold": 5 },
+        { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "oldtown" ] }
+      ],
+      "reward": { "coins": 1050, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+    },
+
+    {
+      "id": "Q-WD-14-01", "giver": "weapon_dealer", "chapter": 14, "rank": 3, "level": 17, "name": "The Roof Terrace", "type": "KILL", "maps": [ "oldtown" ],
+      "offer": "The best tables in Old Tungelheim were on the roofs, youngster. No noise, no tax man, and you saw every guest before he saw you. They laid planks from house to house, so that nobody had to go down for the next round. Go up there and serve eight of that lot from above. And look before you jump. I was thinner then, and it was still close.",
+      "turnin": "Eight, and you never spilled a drop. ... There used to be a table on the third roof with one short leg. You had to put your foot under it. (he moves his foot under the counter, without noticing) Good evenings, those were.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "maps": [ "oldtown" ], "cond": [ "on_roof" ] }
+      ],
+      "reward": { "coins": 680, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 4 } ] }
+    },
+    {
+      "id": "Q-WD-14-02", "giver": "weapon_dealer", "chapter": 14, "rank": 3, "level": 18, "name": "On the Stroke", "type": "KILL", "maps": [ "oldtown" ], "after": [ "Q-WD-14-01" ],
+      "offer": "I tested guns in that town for thirty years, and nobody ever complained. Do you know why? I waited for the clock. Fourteen seconds, every hour, and you could fire a cannon in the kitchen. Five of them, my friend, while it strikes. Not before, not after. Take your time with it. A good hour comes round again.",
+      "turnin": "Five, and the neighbours did not even close the window. ... One day the clock was two minutes late. I was not. That was an expensive kitchen. Here, put these away for the next full hour.",
+      "objectives": [
+        { "kind": "KILL", "count": 5, "maps": [ "oldtown" ], "cond": [ "bell_rings" ] }
+      ],
+      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 80 } ] }
+    },
+    {
+      "id": "Q-WD-14-03", "giver": "weapon_dealer", "chapter": 14, "rank": 3, "level": 20, "name": "The Deep Cellar", "type": "KILL", "maps": [ "oldtown" ], "after": [ "Q-WD-14-02" ],
+      "offer": "A beer cellar has to be cold, dark and quiet, youngster. The tram tunnel was all three, so I had forty barrels down there, behind the second platform. The driver rang when he passed, and I gave him one on Fridays. Now smugglers sleep between the rails. Ten enemies, down there. And when something rings behind you, do not turn round. Jump.",
+      "turnin": "Quiet again? Good. ... And the forty barrels? (you shake your head) Empty. All of them. And stacked, clean, with the taps out? (he thinks about it) Then those were no smugglers. That was somebody who worked in a bar. I am not even angry.",
+      "objectives": [
+        { "kind": "KILL", "count": 10, "maps": [ "oldtown" ], "place": "t_tunnel" }
+      ],
+      "reward": { "coins": 880, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 4 } ] }
+    },
+    {
+      "id": "Q-WD-14-04", "giver": "weapon_dealer", "chapter": 14, "rank": 4, "level": 23, "name": "Out by the Window", "type": "MULTI", "one_raid": true, "raid_minutes": 11, "maps": [ "oldtown" ], "after": [ "Q-WD-14-03" ],
+      "offer": "I was thrown out of every bar in that town, my regular, and always by the same man. In the end I left by the roof, to save him the trouble. There is a rope by the tower. It comes down after the second stroke. Have eight of them on the floor by then, and be on that rope before eleven minutes are over. That is not running away. That is good manners.",
+      "turnin": "Under eleven! Bruno once waited for me at the bottom of that rope. He did not say a word. He gave me my hat. ... This one was made for narrow stairs and short talks. Say hello from me.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "maps": [ "oldtown" ] },
+        { "kind": "EXTRACT", "maps": [ "oldtown" ], "place": "t_exit_rope" }
+      ],
+      "reward": { "coins": 950, "xp_tier": "XL", "items": [ { "item": "drumbeat_smg", "count": 1 } ] }
+    },
+    {
+      "id": "Q-WD-14-05", "giver": "weapon_dealer", "chapter": 14, "rank": 4, "level": 27, "name": "Arm Wrestling", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-WD-14-04", "Q-MAIN-11-04" ],
+      "offer": "That iron nut of his? I had it cast. First prize at the festival, a joke, my regular. Two men rolled it onto the stage. Bruno said thank you and carried it home. I wrestled that arm nineteen times and lost nineteen times. Beat him three times for me. Take six of the good ones. And once, stay until the clock has struck three times. He always said I leave too early.",
+      "turnin": "Three. (he puts his elbow on the counter, looks at it, and takes it away again) Three to nineteen. I can live with that. ... The lady from the power plant left this here for her bill, years ago. I never dared to plug it in. It hums, and it does not know when to stop. I thought of Bruno. I thought of you.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_bullnuss", "count": 3 },
+        { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "oldtown" ] },
+        { "kind": "EXTRACT", "maps": [ "oldtown" ], "cond": [ "bells:3" ] }
+      ],
+      "reward": { "coins": 400, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "storm_coil", "count": 1 } ], "title": "Tough Nut" }
+    },
+
+    {
+      "id": "Q-AD-14-01", "giver": "armor_dealer", "chapter": 14, "rank": 3, "level": 17, "name": "Three Front Doors", "type": "MULTI", "one_raid": true, "maps": [ "oldtown" ],
+      "offer": "House fighting, soldier. A house has two doors and one staircase, and you belong on none of them for long. Learn it in three houses, all in one raid. The bakery, ground floor. The doll doctor, first floor. The herb garden, on the roof. Five seconds each. Listen, look, go on. And close the doors behind you. We are not barbarians.",
+      "turnin": "Ground, first, roof. And what did you hear on the stairs? ... Your own boots. Good. Then you were alone. The day you hear them twice, soldier, stand still. Take the helmet. Those ceilings are low.",
+      "objectives": [
+        { "kind": "VISIT", "place": "t_bakery", "hold": 5 },
+        { "kind": "VISIT", "place": "t_dolls", "hold": 5 },
+        { "kind": "VISIT", "place": "t_garden", "hold": 5 }
+      ],
+      "reward": { "coins": 640, "xp_tier": "L", "items": [ { "item": "riot_helmet", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-14-02", "giver": "armor_dealer", "chapter": 14, "rank": 3, "level": 18, "name": "Clear Is Clear", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-AD-14-01" ],
+      "offer": "The raiders in Old Tungelheim have a weakness, soldier. They are too lazy to send anybody after. A house you have cleared stays cleared. So do it once and do it properly. Ten of them in Linden Row, house by house. And then do what no recruit of mine ever did: take your time. Search ten boxes, and do not run between them.",
+      "turnin": "You sat down? On a bench? Under the lime trees? (long pause) ... Good. That is what it is for, soldier. I cleared streets for twenty years, and I never once sat down in one afterwards.",
+      "objectives": [
+        { "kind": "KILL", "count": 10, "maps": [ "oldtown" ], "place": "t_linden" },
+        { "kind": "SEARCH", "count": 10, "maps": [ "oldtown" ] }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "heavy_boots", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-14-03", "giver": "armor_dealer", "chapter": 14, "rank": 3, "level": 20, "name": "Ask the Pigeons", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-AD-14-02" ],
+      "offer": "Rosalie Tauber kept pigeons on the roofs and wrote me a complaint every Monday. About the bells, the cats, my officers. In all those letters there is one useful line: 'Pigeons do not sit where a man is lying.' They have marksmen up there now. Stand at her lofts for ten seconds and look where no bird sits. Then six of them, from a roof, at twenty meters or more.",
+      "turnin": "Six. She would have written that you were too loud. ... I answered every one of those letters, you know. 'Dear Mrs. Tauber, we are looking into it.' We never looked into it. It was the best report on that town I ever got, and I filed it under pigeons.",
+      "objectives": [
+        { "kind": "VISIT", "place": "t_pigeons", "hold": 10 },
+        { "kind": "KILL", "count": 6, "maps": [ "oldtown" ], "cond": [ "on_roof", "dist:20" ] }
+      ],
+      "reward": { "coins": 780, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-14-04", "giver": "armor_dealer", "chapter": 14, "rank": 4, "level": 24, "name": "The Evening Round", "type": "STREAK", "maps": [ "oldtown" ], "after": [ "Q-AD-14-03" ],
+      "offer": "Every evening one officer walked through Old Tungelheim. Down Linden Row, past the market, up Guild Row. He tried every door handle. People slept better, and they did not even know why. Walk that round, soldier. Three raids in a row, six down each time, and home again. If a round is broken off, it does not count.",
+      "turnin": "Three evenings. And you did try the handles, I can see it on your gloves. ... It was always the youngest who had to walk it. Bruno gave him a coffee at the town hall door, at ten past nine. That officer was me, once. Take the rucksack. A round is longer than it looks.",
+      "objectives": [
+        { "kind": "STREAK", "count": 3, "min_kills": 6, "maps": [ "oldtown" ] }
+      ],
+      "reward": { "coins": 1600, "xp_tier": "XL", "items": [ { "item": "military_ruck", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-14-05", "giver": "armor_dealer", "chapter": 14, "rank": 4, "level": 28, "name": "The First Car", "type": "MULTI", "one_raid": true, "maps": [ "oldtown" ], "after": [ "Q-AD-14-04", "Q-MAIN-11-05" ],
+      "offer": "I stood at the City Gate that night. The first car came through, and I saluted. Ten minutes later the mayor came back, on foot, with his collar up. I thought: good, he is fetching Bruno. So I sent nobody. ... He was going to the tunnel, soldier. Stand where I stood. Take four of their best. Face Bruno. And leave through my gate, all in one raid. Do not salute.",
+      "turnin": "(The old duty book lies open. One line is crossed out: 'Mayor back for Nussbaum.' Below it, in capitals, is a new one.) 'NOBODY WENT.' It is not a nice line. But it is correct. ... Twenty years he had the door and I had the gate, and nobody ever thought about it. That is how you know it was done well. These boots were made for standing. Dismissed.",
+      "objectives": [
+        { "kind": "VISIT", "place": "t_gate", "hold": 10 },
+        { "kind": "KILL", "count": 4, "target": "elite", "maps": [ "oldtown" ] },
+        { "kind": "BOSS", "target": "the_bullnuss" },
+        { "kind": "EXTRACT", "maps": [ "oldtown" ], "place": "t_exit_gate" }
+      ],
+      "reward": { "coins": 1800, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "juggernaut_boots", "count": 1 } ], "title": "Man at the Gate" }
+    },
+
+    {
+      "id": "Q-SD-13-01", "giver": "scrap_dealer", "chapter": 13, "rank": 4, "level": 17, "name": "Opening Hours", "type": "SEARCH", "maps": [ "oldtown" ],
+      "offer": "I know every lock in Haldenmark, child, and three of them made me cry. Uhl built doors without a keyhole. They hang on the clock. It strikes, one opens, and a minute later it is a wall again. You cannot pick a lock that is not there! Empty two of those rooms for me. And if it shuts behind you, stay calm. From inside it always opens. He was a polite man.",
+      "turnin": "So that is what was in there. (she turns every piece round twice) Forty years I dreamed of that door, child, and it was mostly spoons. Good spoons! But still. ... Never open the last door. Then you have something to look forward to. No, that is nonsense. Open it.",
+      "objectives": [
+        { "kind": "SEARCH", "count": 2, "maps": [ "oldtown" ], "places": [ "t_hour_1", "t_hour_2", "t_hour_3" ], "text": "Search 2 containers behind the hour doors in Old Tungelheim (one opens at every stroke of the clock)" }
+      ],
+      "reward": { "coins": 640, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-SD-13-02", "giver": "scrap_dealer", "chapter": 13, "rank": 4, "level": 19, "name": "Everybody Down Here Is Family", "type": "MULTI", "one_raid": true, "maps": [ "oldtown" ], "after": [ "Q-SD-13-01" ],
+      "offer": "The tunnel was mine, child. Not on paper. We brought coffee in below, while the police drank it above. There were rules: no guns, no names, and you greet the driver. And now? Children with rifles, who sell a mayor's chain! Go down to the platform, look at their goods for ten seconds, and do not buy anything. Then call the tram on the Last Line and go home like a lady.",
+      "turnin": "He rang twice when you got on? (she is quiet) Twice means: family. ... I do not know who drives it, child. I never asked, and he never asked what was in my bags. That is the best kind of friend. You can have a hundred of them and never learn a birthday.",
+      "objectives": [
+        { "kind": "VISIT", "place": "t_platform", "hold": 10 },
+        { "kind": "EXTRACT", "maps": [ "oldtown" ], "place": "t_exit_line" }
+      ],
+      "reward": { "coins": 850, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-13-03", "giver": "scrap_dealer", "chapter": 13, "rank": 4, "level": 21, "name": "Standing Room", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-SD-13-02" ],
+      "offer": "We could only pay for standing room, my husband and I. Behind the last column, you saw half a singer. He said: then we come twice, once left and once right. So we saw every opera in two halves. Go to the theatre at night, child, stand in the MIDDLE of the stage for twenty seconds, and look at the seats. And three boxes in that house are surely not locked very well.",
+      "turnin": "And how does it look from up there? ... You can see everybody? Even behind the column? (she puts her hand on the table, flat, next to an empty place) So they saw us. All those evenings. He always bowed at the end, child, the fool. I told him, nobody can see that.",
+      "objectives": [
+        { "kind": "VISIT", "place": "t_stage", "hold": 20, "cond": [ "night" ] },
+        { "kind": "SEARCH", "count": 3, "maps": [ "oldtown" ], "place": "t_theatre" }
+      ],
+      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "old_painting", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-13-04", "giver": "scrap_dealer", "chapter": 13, "rank": 4, "level": 26, "name": "Without a Ticket", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-SD-13-03", "Q-MAIN-11-04" ],
+      "offer": "I have done everything in that town, child, except one thing. I never rode the tram up in the street. I was always below. Some days it still runs, all lit up, nobody at the wheel. When it stops at the market, get on, and wave at people. Look at the old one at the stop too, that was line four. And take eight of the hard men down. They throw stones at it.",
+      "turnin": "You waved? And somebody waved back? ... The doll doctor's window? There is nobody in there, child, that is a doll. (she thinks) Still. It is polite. ... Look what I found in the lining of my good coat. I carried that through every control for thirty years. No wonder it never sat right. Take it. One of us should travel with luggage.",
+      "objectives": [
+        { "kind": "VISIT", "place": "t_tram", "hold": 10 },
+        { "kind": "EXTRACT", "maps": [ "oldtown" ], "cond": [ "rode_tram" ], "text": "Ride the last tram in Old Tungelheim (it does not run in every raid), extract" },
+        { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "oldtown" ] }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "Boss", "xp": 2000, "items": [ { "item": "jeweled_egg", "count": 1 }, { "item": "cut_diamond", "count": 1 } ], "title": "Fare Dodger" }
+    }
+  ]
+}

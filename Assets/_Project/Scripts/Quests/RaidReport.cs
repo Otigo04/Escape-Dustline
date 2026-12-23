@@ -30,6 +30,10 @@ namespace Dustline.Quests
         // Kestrel Quarry: the player rode the ropeway, and so many ways were blasted open
         public bool OnRopeway;
         public int Blasts;
+        // Old Tungelheim: the player stood on a roof, the town clock was striking, and so often it had struck
+        public bool OnRoof;
+        public bool BellRings;
+        public int Bells;
         public float X, Z;
         // seconds into the raid
         public float Time;
@@ -44,6 +48,7 @@ namespace Dustline.Quests
         public string[] Worn;
         public bool Storm;
         public bool OnTrain;
+        public bool OnRoof;
         public float X, Z;
         public float Time;
     }
@@ -63,6 +68,10 @@ namespace Dustline.Quests
         public bool OnRopeway;
         // ways blasted open at that moment
         public int Blasts;
+        // held on a roof, held while the clock struck, and the strokes until then
+        public bool OnRoof;
+        public bool BellRings;
+        public int Bells;
         // PLACE: pieces put down at once
         public int Count;
         public float Time;
@@ -96,6 +105,9 @@ namespace Dustline.Quests
         public bool LeftGondola;
         // Kestrel Quarry: ways blasted open at the end
         public int Blasts;
+        // Old Tungelheim: strokes of the clock until the end, and whether the player rode the last tram
+        public int Bells;
+        public bool RodeTram;
 
         public int BroughtOf(string itemId) => Brought.TryGetValue(itemId ?? "", out int n) ? n : 0;
 
@@ -103,7 +115,7 @@ namespace Dustline.Quests
 
         public RaidReport Copy()
         {
-            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn, EndX = EndX, EndZ = EndZ, Left415 = Left415, LeftGondola = LeftGondola, Blasts = Blasts };
+            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn, EndX = EndX, EndZ = EndZ, Left415 = Left415, LeftGondola = LeftGondola, Blasts = Blasts, Bells = Bells, RodeTram = RodeTram };
             copy.Kills.AddRange(Kills);
             copy.Opened.AddRange(Opened);
             copy.Visited.AddRange(Visited);

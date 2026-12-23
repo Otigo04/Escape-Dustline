@@ -44,6 +44,8 @@ namespace Dustline.Tests
 
         internal static List<(string kind, Vector2 at)> QuarryContainers() => ContainersOf("QuarryLayout");
 
+        internal static List<(string kind, Vector2 at)> OldTownContainers() => ContainersOf("OldTownLayout");
+
         // Kind and place of the containers of a map that are there in every raid. Read by name, so the quests do not care
         // how the layout writes them down (Model or Kind, X and Z or At).
         static List<(string kind, Vector2 at)> ContainersOf(string layout)
@@ -116,6 +118,7 @@ namespace Dustline.Tests
             Drops("depot", DepotContainers().Select(c => c.kind));
             Drops("forest", ForestContainers().Select(c => c.kind));
             Drops("quarry", QuarryContainers().Select(c => c.kind));
+            Drops("oldtown", OldTownContainers().Select(c => c.kind));
             Drops("industrial", IndustrialLayout.Containers.Where(c => string.IsNullOrEmpty(c.Variant)).Select(c => c.Kind));
 
             var config = Resources.Load<HubConfig>("HubConfig");
@@ -208,6 +211,7 @@ namespace Dustline.Tests
                 { "depot", DepotContainers().Select(c => c.kind).ToList() },
                 { "forest", ForestContainers().Select(c => c.kind).ToList() },
                 { "quarry", QuarryContainers().Select(c => c.kind).ToList() },
+                { "oldtown", OldTownContainers().Select(c => c.kind).ToList() },
                 { "industrial", IndustrialLayout.Containers.Select(c => c.Kind).ToList() }
             };
             foreach (QuestDef q in pack.quests)
@@ -231,7 +235,7 @@ namespace Dustline.Tests
                 case QuestKinds.Fetch:
                 case QuestKinds.Visit:
                 case QuestKinds.Place: return 0.5f;
-                // one falcon cache per raid
+                // one falcon cache per raid, the hour doors open one after the other
                 case QuestKinds.Search when o.places.Count > 0: return o.count;
                 case QuestKinds.Search: return o.count / (string.IsNullOrEmpty(o.container) ? 8f : 2.5f);
                 case QuestKinds.Use:
@@ -241,7 +245,7 @@ namespace Dustline.Tests
         }
 
         // What a good raid brings home (economy spec 13).
-        static int Income(string map) => map == "industrial" ? 1500 : map == "forest" ? 1000 : map == "quarry" ? 800 : map == "suburbs" || map == "fields" || map == "depot" ? 650 : 250;
+        static int Income(string map) => map == "industrial" ? 1500 : map == "forest" ? 1000 : map == "oldtown" ? 900 : map == "quarry" ? 800 : map == "suburbs" || map == "fields" || map == "depot" ? 650 : 250;
 
         [Test]
         public void NoReward_IsWorthMoreThanTheWork()
@@ -260,7 +264,7 @@ namespace Dustline.Tests
 
                 var maps = all.SelectMany(o => o.maps.Count > 0 || string.IsNullOrEmpty(o.place) ? o.maps : new List<string> { pack.Place(o.place).map }).ToList();
                 if (maps.Count == 0)
-                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry" };
+                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown" };
                 int income = maps.Where(m => Map(m).UnlockLevel <= OfferedAt(q)).Max(Income);
                 int paid = q.reward.coins + (q.choices.Count > 0 ? q.choices.Max(c => c.reward.coins) : 0) + q.reward.items.Sum(i => Sell(i.item) * i.count);
                 float worth = goods * 1.5f + (raids > 0f ? Mathf.Max(1f, raids) * income : 0f);
@@ -426,9 +430,108 @@ namespace Dustline.Tests
             Assert.Greater(meters / 7f, o.hold + 1f);
         }
 
+        [Test]
+        public void OldTown_GivesEveryTraderWork_AndUsesWhatOnlyItHas()
+        {
+            List<QuestDef> town = pack.quests.Where(q => q.maps.Contains("oldtown")).ToList();
+            Assert.AreEqual(24, town.Count);
+            foreach (string giver in QuestKinds.Givers)
+                Assert.IsTrue(town.Exists(q => q.giver == giver && OfferedAt(q) == 17), $"{giver} has nothing there when the map opens");
+            foreach (QuestDef q in town)
+            {
+                CollectionAssert.AreEqual(new[] { "oldtown" }, q.maps, q.id);
+                Assert.AreEqual(0, q.reward.crystals, q.id);
+                Assert.LessOrEqual(OfferedAt(q), 28, q.id);
+                foreach (QuestObjective o in All(q).Where(o => o.kind == QuestKinds.Kill || o.kind == QuestKinds.Raids || o.kind == QuestKinds.Streak ||
+                                                               o.kind == QuestKinds.Search || o.kind == QuestKinds.Extract))
+                {
+                    CollectionAssert.AreEqual(new[] { "oldtown" }, o.maps, q.id);
+                    // 24 to 28 enemies, and none come later
+                    if (o.kind == QuestKinds.Kill)
+                        Assert.LessOrEqual(o.count, 10, q.id);
+                    Assert.LessOrEqual(o.min_kills, 8, q.id);
+                }
+            }
+            Assert.GreaterOrEqual(town.Count(q => !string.IsNullOrEmpty(q.reward.title)), 4, "titles");
+            Assert.LessOrEqual(town.Count(q => All(q).All(o => o.kind == QuestKinds.Kill || o.kind == QuestKinds.Boss || o.kind == QuestKinds.Streak)), town.Count / 3, "more to do than to shoot");
+
+            // the roofs, the clock and the last tram are only there
+            bool Bells(QuestObjective o) => o.cond.Contains(QuestKinds.BellRings) || o.cond.Exists(c => QuestKinds.BellsOf(c) > 0);
+            Assert.GreaterOrEqual(town.Count(q => All(q).Any(o => o.cond.Contains(QuestKinds.OnRoof))), 2);
+            Assert.GreaterOrEqual(town.Count(q => All(q).Any(Bells)), 4);
+            Assert.GreaterOrEqual(town.Count(q => All(q).Any(o => o.cond.Contains(QuestKinds.RodeTram))), 1);
+            foreach (QuestDef q in pack.quests.Where(q => All(q).Any(o => o.cond.Contains(QuestKinds.OnRoof) || o.cond.Contains(QuestKinds.RodeTram) || Bells(o))))
+                Assert.Contains("oldtown", q.maps, q.id);
+        }
+
+        [Test]
+        public void OldTownPlaces_FitTheSharedPlan()
+        {
+            foreach (OldTownLayout.QuestSpot spot in OldTownLayout.QuestPlaces)
+            {
+                QuestPlace p = pack.Place(spot.Id);
+                Assert.IsNotNull(p, spot.Id);
+                Assert.AreEqual("oldtown", p.map, spot.Id);
+                Assert.AreEqual(spot.Flat, new Vector2(p.x, p.z), spot.Id);
+                Assert.AreEqual(spot.Floor, p.floor, spot.Id);
+                Assert.AreEqual(spot.Radius, p.r, spot.Id);
+                // upstairs and on the roofs there is only something to stand on inside a house
+                if (p.floor > 0)
+                    Assert.IsNotNull(OldTownPlan.HouseAt(p.x, p.z), spot.Id);
+            }
+            foreach (QuestPlace p in pack.places.Where(p => p.map == "oldtown"))
+                Assert.GreaterOrEqual(p.floor, 0, p.id);
+
+            foreach (var (place, exit) in new[] { ("t_exit_gate", OldTownLayout.GateExit), ("t_exit_line", OldTownLayout.TramExit), ("t_exit_rope", OldTownLayout.RopeExit) })
+            {
+                var spot = Array.Find(OldTownLayout.Exits, e => e.Id == exit);
+                Assert.IsTrue(pack.Place(place).Contains(spot.Position.x, spot.Position.z), place);
+                Assert.AreEqual(OldTownLayout.ExitLevel(spot), pack.Place(place).floor, place);
+            }
+
+            QuestPlace tunnel = pack.Place("t_tunnel");
+            Assert.AreEqual(OldTownPlan.Tunnel, new Rect(tunnel.x - tunnel.w / 2f, tunnel.z - tunnel.d / 2f, tunnel.w, tunnel.d));
+            QuestPlace theatre = pack.Place("t_theatre");
+            Assert.AreEqual(OldTownPlan.Theatre, new Rect(theatre.x - theatre.w / 2f, theatre.z - theatre.d / 2f, theatre.w, theatre.d));
+            QuestPlace linden = pack.Place("t_linden");
+            foreach (OldTownPlan.House h in OldTownPlan.Houses)
+                Assert.AreEqual(h.Area.center.x < 0f, linden.Contains(h.Area.center.x, h.Area.center.y), h.Id);
+            QuestPlace hall = pack.Place("t_hall");
+            Assert.IsTrue(OldTownPlan.Arena.Contains(new Vector2(hall.x - hall.r, hall.z - hall.r)) && OldTownPlan.Arena.Contains(new Vector2(hall.x + hall.r, hall.z + hall.r)));
+        }
+
+        [Test]
+        public void EveryHourDoor_CountsForItsQuest()
+        {
+            List<QuestObjective> hunts = pack.quests.Where(q => q.maps.Contains("oldtown")).SelectMany(All).Where(o => o.kind == QuestKinds.Search && o.places.Count > 0).ToList();
+            Assert.AreEqual(1, hunts.Count);
+            Assert.AreEqual(OldTownPlan.HourDoors.Length, OldTownLayout.HourVaults.Length);
+            foreach (OldTownLayout.Vault vault in OldTownLayout.HourVaults)
+                Assert.IsTrue(hunts[0].places.Exists(id => pack.Place(id).Contains(vault.Loot.x, vault.Loot.z)), vault.Id);
+        }
+
+        // The clock strikes often enough for every quest that waits for it, and the rope of Q-WD-14-04 comes down in time.
+        [Test]
+        public void TheTownClock_StrikesInTimeForItsQuests()
+        {
+            const float RaidSeconds = 22f * 60f;
+            float At(int stroke) => OldTownPlan.FirstBell + (stroke - 1) * OldTownPlan.BellEvery;
+            Assert.LessOrEqual(At(QuestKinds.MostBells), RaidSeconds);
+            foreach (QuestDef q in pack.quests.Where(q => q.maps.Contains("oldtown")))
+                foreach (QuestObjective o in All(q))
+                {
+                    foreach (string c in o.cond.Where(c => QuestKinds.BellsOf(c) > 0))
+                        Assert.LessOrEqual(At(QuestKinds.BellsOf(c)), RaidSeconds * 0.6f, q.id);
+                    if (o.kind == QuestKinds.Visit && o.cond.Contains(QuestKinds.BellRings))
+                        Assert.LessOrEqual(o.hold, OldTownPlan.BellSeconds - 3f, q.id);
+                    if (o.kind == QuestKinds.Extract && o.place == "t_exit_rope" && q.raid_minutes > 0)
+                        Assert.GreaterOrEqual(q.raid_minutes * 60f, At(2) + 180f, q.id);
+                }
+        }
+
         // Orhan's wish: on every map a few quests that are worth it for the reward alone.
         [Test]
-        public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry")] string map)
+        public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown")] string map)
         {
             int Prize(QuestDef q) => q.reward.items.Select(i => items.TryGet(i.item, out ItemDefinition item) ? item.SellValue : 0).DefaultIfEmpty(0).Max();
             List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= 600).Select(q => q.id).ToList();
@@ -464,9 +567,9 @@ namespace Dustline.Tests
         [Test]
         public void PlacesWithAContainerToSearch_HaveOne()
         {
-            foreach (string map in new[] { "fields", "depot", "forest", "quarry" })
+            foreach (string map in new[] { "fields", "depot", "forest", "quarry", "oldtown" })
             {
-                List<(string kind, Vector2 at)> containers = map == "fields" ? FieldsContainers() : map == "depot" ? DepotContainers() : map == "forest" ? ForestContainers() : QuarryContainers();
+                List<(string kind, Vector2 at)> containers = map == "fields" ? FieldsContainers() : map == "depot" ? DepotContainers() : map == "forest" ? ForestContainers() : map == "quarry" ? QuarryContainers() : OldTownContainers();
                 foreach (QuestDef q in pack.quests.Where(q => q.maps.Contains(map)))
                     foreach (QuestObjective o in All(q).Where(o => o.kind == QuestKinds.Search && !string.IsNullOrEmpty(o.place)))
                         Assert.IsTrue(containers.Exists(c => pack.Place(o.place).Contains(c.at.x, c.at.y)), $"{q.id}: no container in {o.place}");

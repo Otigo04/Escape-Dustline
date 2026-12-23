@@ -464,6 +464,61 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void OldTown_RoofsStrokesAndTheLastTram_CountAtTheRightMoment()
+        {
+            QuestObjective shoot = O("KILL");
+            shoot.cond.Add("on_roof");
+            QuestObjective loud = O("KILL");
+            loud.cond.Add("bell_rings");
+            QuestObjective shout = O("VISIT");
+            shout.place = "yard";
+            shout.cond.Add("bell_rings");
+            QuestObjective attic = O("SEARCH");
+            attic.cond.Add("on_roof");
+            QuestObjective late = O("EXTRACT", 2);
+            late.cond.Add("bells:3");
+            QuestObjective ride = O("EXTRACT", 2);
+            ride.cond.Add("rode_tram");
+            QuestDef q = Quest("Q1", shoot, loud, shout, attic, late, ride);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport quiet = Raid(true);
+            quiet.Kills.Add(Kill());
+            quiet.Visited.Add(new SpotRecord { Place = "yard", Bells = 2 });
+            quiet.Opened.Add(new OpenRecord { Kind = "supply_crate" });
+            quiet.Bells = 2;
+            book.ApplyRaid(quiet);
+            for (int i = 0; i < 6; i++)
+                Assert.AreEqual(0, book.Progress(q, i), "objective " + i);
+
+            RaidReport good = Raid(true);
+            KillRecord k = Kill();
+            k.OnRoof = true;
+            good.Kills.Add(k);
+            k.OnRoof = false;
+            k.BellRings = true;
+            good.Kills.Add(k);
+            good.Visited.Add(new SpotRecord { Place = "yard", BellRings = true, Bells = 1 });
+            good.Opened.Add(new OpenRecord { Kind = "supply_crate", OnRoof = true });
+            good.Bells = 3;
+            good.RodeTram = true;
+            List<int> live = book.Preview(q, good.Copy());
+            Assert.AreEqual(1, live[4], "the copy for the HUD keeps the strokes");
+            Assert.AreEqual(1, live[5], "and the ride");
+            book.ApplyRaid(good);
+            for (int i = 0; i < 6; i++)
+                Assert.AreEqual(1, book.Progress(q, i), "objective " + i);
+
+            RaidReport died = Raid(false);
+            died.Bells = 5;
+            died.RodeTram = true;
+            book.ApplyRaid(died);
+            Assert.AreEqual(1, book.Progress(q, 4), "only the living heard it");
+            Assert.AreEqual(1, book.Progress(q, 5));
+        }
+
+        [Test]
         public void Search_InAnyOfSeveralPlaces()
         {
             QuestObjective cache = O("SEARCH", 3);
@@ -531,6 +586,11 @@ namespace Dustline.Tests
             Assert.IsFalse(QuestKinds.Heeds("SEARCH", "on_ropeway"));
             Assert.IsFalse(QuestKinds.Heeds("SEARCH", "blasts:2"));
             Assert.IsTrue(QuestKinds.Heeds("EXTRACT", "blasts:2"));
+            Assert.IsTrue(QuestKinds.Heeds("SEARCH", "on_roof"));
+            Assert.IsFalse(QuestKinds.Heeds("EXTRACT", "on_roof"));
+            Assert.IsFalse(QuestKinds.Heeds("EXTRACT", "bell_rings"), "nobody can time that");
+            Assert.IsTrue(QuestKinds.Heeds("EXTRACT", "bells:3"));
+            Assert.IsFalse(QuestKinds.Heeds("KILL", "rode_tram"));
         }
 
         [Test]
@@ -540,6 +600,20 @@ namespace Dustline.Tests
             fine.cond.Add("blasts:4");
             Assert.IsEmpty(QuestPack.Validate(Pack(Quest("Q1", fine))));
             foreach (string wrong in new[] { "blasts:0", "blasts:5", "blasts:all" })
+            {
+                QuestObjective o = O("EXTRACT");
+                o.cond.Add(wrong);
+                StringAssert.Contains("unknown condition", string.Join("\n", QuestPack.Validate(Pack(Quest("Q1", o)))), wrong);
+            }
+        }
+
+        [Test]
+        public void Validator_KnowsOnlyTheStrokesThatFitIntoARaid()
+        {
+            QuestObjective fine = O("EXTRACT");
+            fine.cond.Add("bells:5");
+            Assert.IsEmpty(QuestPack.Validate(Pack(Quest("Q1", fine))));
+            foreach (string wrong in new[] { "bells:0", "bells:6", "bells:noon" })
             {
                 QuestObjective o = O("EXTRACT");
                 o.cond.Add(wrong);
@@ -578,6 +652,17 @@ namespace Dustline.Tests
             Assert.AreEqual("Extract in Kestrel Quarry with a way blasted open", QuestText.Objective(ways, null, null));
             var powderman = new QuestObjective { kind = "BOSS", target = "the_powderman", cond = new List<string> { "night" } };
             Assert.AreEqual("Defeat The Powderman at night", QuestText.Objective(powderman, null, null));
+            var roof = new QuestObjective { kind = "KILL", count = 6, cond = new List<string> { "on_roof", "dist:20" }, maps = new List<string> { "oldtown" } };
+            Assert.AreEqual("Defeat 6 enemies in Old Tungelheim from a roof, from 20+ m", QuestText.Objective(roof, null, null));
+            var stroke = new QuestObjective { kind = "KILL", count = 5, cond = new List<string> { "bell_rings" }, maps = new List<string> { "oldtown" } };
+            Assert.AreEqual("Defeat 5 enemies in Old Tungelheim while the clock strikes", QuestText.Objective(stroke, null, null));
+            var hours = new QuestObjective { kind = "EXTRACT", cond = new List<string> { "bells:3" }, maps = new List<string> { "oldtown" } };
+            Assert.AreEqual("Extract in Old Tungelheim after 3 strokes of the clock", QuestText.Objective(hours, null, null));
+            hours.cond[0] = "bells:1";
+            Assert.AreEqual("Extract in Old Tungelheim after the clock has struck", QuestText.Objective(hours, null, null));
+            hours.cond[0] = "rode_tram";
+            Assert.AreEqual("Extract in Old Tungelheim after a ride on the last tram", QuestText.Objective(hours, null, null));
+            Assert.AreEqual("Defeat The Bullnuss", QuestText.Objective(new QuestObjective { kind = "BOSS", target = "the_bullnuss" }, null, null));
             var raids = new QuestObjective { kind = "RAIDS", count = 4, min_kills = 8, target = "raider" };
             Assert.AreEqual("Extract 4 raids with 8+ raiders down each", QuestText.Objective(raids, null, null));
         }

@@ -21,7 +21,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 | 5 | `depot` | Tungelheim Depot | Güterbahnhof | mittel | 12 | – | The Switchman | Züge fahren nach Plan, Beute auf dem Zug, **spielbar** |
 | 6 | `quarry` | Kestrel Quarry | Steinbruch | mittel | 14 | – | The Powderman | drei Terrassen, Sprengungen öffnen Wege, Seilbahn, Brecher, lose Blöcke, Falken |
 | 7 | `harbor` | Rust Harbor | Flusshafen | schwer | 15 | – | The Ferryman | Kräne versetzen Container |
-| 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Mayor | Häuserkampf, jede volle Stunde Verstärkung |
+| 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Bullnuss | Häuserkampf auf drei Ebenen, Dächer, Tramtunnel; die Rathausuhr übertönt Lärm und öffnet Stundentüren, **ruft aber keine Gegner**; kein Nachschub (im Bau) |
 | 9 | `forest` | Blackpine Forest | Winterwald auf der Hochebene | schwer | 18 | – | The Poacher | Schnee, Fußspuren, brechendes Eis, Schlitten, Wölfe, Fallen, **spielbar** |
 | 10 | `mine` | Hollow Mine | Bergwerk | schwer | 20 | – | The Lampman | dunkel, die Lampe verrät dich, Aufzug |
 | 11 | `checkpoint` | Checkpoint Zero | Grenzfestung | schwer | 22 | `Q-MAIN-4-03` (The Foreman) | The Warden | Suchscheinwerfer, Alarm schließt das Tor |
@@ -36,6 +36,10 @@ Blackpine liegt im Norden der Region: eine Hochebene über den Suburbs, neben Ol
 ### Warum ist die Kestrel Quarry so hell und so warm?
 
 Der Steinbruch liegt ganz im Süden der Region, wo es heiß und trocken ist. Blackpine liegt genau am anderen Ende. Der Boden ist heller Kalkstein, er wirft das Licht zurück, und in der Grube steht die Luft. Der See ist türkis, weil feiner Kalkstaub im Wasser schwebt; giftig ist er nicht. Aus diesem Stein wurde Tungelheim gebaut: das Rathaus, der Bahnhof, die Mauer von Checkpoint Zero. Darum ist das Loch so groß, und darum fehlt der halbe Berg. Die drei Terrassen sind die Arbeitsebenen, der Haul Road ist der Weg der Muldenkipper. Der Name kommt von den Turmfalken (englisch *kestrel*) in den Wänden. Auf der Terrasse steht ein vierzehn Meter hoher Falke aus Stein, noch halb im Block: Jonas Rieker hat ihn in seinen Mittagspausen gehauen, und niemand hat ihn fertig gemacht (Questline-Masterplan, 10.12). Es soll die hellste Karte im Spiel werden, das Gegenbild zum dunklen Winterwald im Norden.
+
+### Warum schlägt in Old Tungelheim noch die Uhr?
+
+Die Altstadt ist das Herz von Tungelheim, älter als die Vorstadt und die Fabriken. Die Rathausuhr hat ein Werk zum Aufziehen, jeden Abend muss jemand hinauf. Das macht Bruno Nussbaum, „The Bullnuss“, früher Kraftmensch und Türsteher am Rathaus: Der Bürgermeister bat ihn in der Nacht der Räumung, die Tür zu halten, er sei in einer Stunde zurück (Questline-Masterplan, 10.13). **Die Uhr ruft niemanden.** Früher stand hier „jede volle Stunde Verstärkung“ und als Boss „The Mayor“. Das gilt nicht mehr (Orhan, 23.12.2026): Alle Gegner sind von Anfang an da, geräumt bleibt geräumt, damit man in Ruhe looten kann. Der Schlag hilft dem Läufer, denn 14 Sekunden lang hört niemand seine Schüsse. Einen Bürgermeister gibt es am Ende trotzdem: Das Camp wählt den Läufer.
 
 ### Wie schnell kommt man da hin?
 
@@ -93,7 +97,7 @@ Budget in MB im APK (geschätzt). Gebaut wird nicht streng nach Level, sondern s
 | 2 | Tungelheim Depot | 25 | Industrial: Züge, Wagen, Gleise, Signale, Container, Hallen | **fertig** (22.12.2026): fahrende Züge, Drehscheibe, 5 Events, The Switchman. APK-Größe noch nicht gemessen |
 | 3 | Kestrel Quarry | 25 | Industrial: Stockwerke, Förderband, Laster, Halden | **spielbar** (seit 23.12.2026): Terrassen-Gelände, Schaufelradbagger, Sprengungen, Seilbahn, Brecher, Falkenstatue, 5 Events, The Powderman. APK-Größe noch nicht gemessen |
 | 4 | Rust Harbor | 30 | Container, Kranteile, Hallen | Kai, Lastkähne, Portalkran, Wasser |
-| 5 | Old Tungelheim | 35 | Suburbs-Häuser (Townhouse, Terrace, Shop), Treppen und Stockwerke | Rathaus, Wohnblock, Straßenbahntunnel |
+| 5 | Old Tungelheim | 35 | Suburbs-Häuser (Townhouse, Terrace, Shop), Treppen und Stockwerke | **im Bau** (seit 23.12.2026): 18 begehbare Häuser mit Dächern, Uhrturm, Ratssaal, Theater, Straßenbahntunnel, 5 Ereignisse, The Bullnuss |
 | 6 | Blackpine Forest | 25 | Bäume, Büsche, Wachturm, Zelte | Jagdhütte, Nebel, Fußspuren, Fallen |
 | 7 | Hollow Mine | 30 | Industrial innen, Rail-Tunnel, Loren | Stollen-Baukasten, Förderturm, Lampenlicht |
 | 8 | Checkpoint Zero | 30 | Mauern, Tore, Wachtürme, Geschütze | Suchscheinwerfer, Grenzmauer, Alarm |

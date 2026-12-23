@@ -798,7 +798,7 @@ namespace Dustline.Quests
                 {
                     int n = 0;
                     foreach (OpenRecord open in r.Opened)
-                        if (open.Time <= limit && RaidConditions(o, r, open.Worn) && Moment(o, false, open.Storm, open.OnTrain, false, false) && ContainerMatches(o, open) && InPlace(o.place, open.X, open.Z) && InAnyPlace(o.places, open.X, open.Z))
+                        if (open.Time <= limit && RaidConditions(o, r, open.Worn) && Moment(o, false, open.Storm, open.OnTrain, false, false, open.OnRoof, false) && ContainerMatches(o, open) && InPlace(o.place, open.X, open.Z) && InAnyPlace(o.places, open.X, open.Z))
                             n++;
                     return n;
                 }
@@ -806,7 +806,8 @@ namespace Dustline.Quests
                 case QuestKinds.Use: return r.UsedOf(o.item);
                 case QuestKinds.Extract: return r.Extracted && r.Seconds <= limit && RaidConditions(o, r, r.Worn) && InPlace(o.place, r.EndX, r.EndZ) &&
                                                  (r.Left415 || !o.cond.Contains(QuestKinds.The415)) && (r.LeftGondola || !o.cond.Contains(QuestKinds.LastGondola)) &&
-                                                 QuestKinds.BlastsReached(o.cond, r.Blasts) ? 1 : 0;
+                                                 QuestKinds.BlastsReached(o.cond, r.Blasts) && QuestKinds.BellsReached(o.cond, r.Bells) &&
+                                                 (r.RodeTram || !o.cond.Contains(QuestKinds.RodeTram)) ? 1 : 0;
                 case QuestKinds.Raids: return r.Extracted && RaidConditions(o, r, r.Worn) && KillsMatching(o, r, limit) >= o.min_kills ? 1 : 0;
                 case QuestKinds.Fetch: return r.Extracted && r.Seconds <= limit ? r.BroughtOf(o.item) : 0;
                 case QuestKinds.Visit:
@@ -814,7 +815,8 @@ namespace Dustline.Quests
                     if (!r.Extracted)
                         return 0;
                     foreach (SpotRecord v in r.Visited)
-                        if (v.Place == o.place && v.Time <= limit && RaidConditions(o, r, v.Worn) && Moment(o, v.InWheat, v.Storm, v.OnTrain, v.OnSled, v.OnRopeway) && QuestKinds.BlastsReached(o.cond, v.Blasts))
+                        if (v.Place == o.place && v.Time <= limit && RaidConditions(o, r, v.Worn) && Moment(o, v.InWheat, v.Storm, v.OnTrain, v.OnSled, v.OnRopeway, v.OnRoof, v.BellRings) &&
+                            QuestKinds.BlastsReached(o.cond, v.Blasts) && QuestKinds.BellsReached(o.cond, v.Bells))
                             return 1;
                     return 0;
                 }
@@ -890,17 +892,19 @@ namespace Dustline.Quests
         }
 
         // Hidden in the crop, in the dust storm (Harvest Fields), riding a train (Tungelheim Depot) the sled (Blackpine Forest) or
-        // the ropeway (Kestrel Quarry).
-        static bool Moment(QuestObjective o, bool inWheat, bool storm, bool onTrain, bool onSled, bool onRopeway) =>
+        // the ropeway (Kestrel Quarry), on a roof, at the stroke of the clock (Old Tungelheim).
+        static bool Moment(QuestObjective o, bool inWheat, bool storm, bool onTrain, bool onSled, bool onRopeway, bool onRoof, bool bellRings) =>
             (inWheat || !o.cond.Contains(QuestKinds.InWheat)) && (storm || !o.cond.Contains(QuestKinds.Storm)) &&
             (onTrain || !o.cond.Contains(QuestKinds.OnTrain)) && (onSled || !o.cond.Contains(QuestKinds.OnSled)) &&
-            (onRopeway || !o.cond.Contains(QuestKinds.OnRopeway));
+            (onRopeway || !o.cond.Contains(QuestKinds.OnRopeway)) && (onRoof || !o.cond.Contains(QuestKinds.OnRoof)) &&
+            (bellRings || !o.cond.Contains(QuestKinds.BellRings));
 
         static bool Has(string[] ids, string id) => ids != null && Array.IndexOf(ids, id) >= 0;
 
         static bool Conditions(QuestObjective o, KillRecord k, RaidReport r)
         {
-            if (!Moment(o, k.InWheat, k.Storm, k.OnTrain, k.OnSled, k.OnRopeway) || (!k.RingStands && o.cond.Contains(QuestKinds.RingStands)) || !QuestKinds.BlastsReached(o.cond, k.Blasts))
+            if (!Moment(o, k.InWheat, k.Storm, k.OnTrain, k.OnSled, k.OnRopeway, k.OnRoof, k.BellRings) || (!k.RingStands && o.cond.Contains(QuestKinds.RingStands)) ||
+                !QuestKinds.BlastsReached(o.cond, k.Blasts) || !QuestKinds.BellsReached(o.cond, k.Bells))
                 return false;
             foreach (string c in o.cond)
             {
