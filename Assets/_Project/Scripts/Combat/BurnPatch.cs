@@ -60,7 +60,7 @@ namespace Dustline.Combat
             // 1 m up: the patch lies on the floor, bodies are measured at their middle
             Vector3 at = transform.position + Vector3.up;
             foreach (Health body in bodies)
-                if (SpecialGrenades.Reaches(at, body, radius))
+                if (SpecialGrenades.Reaches(at, body, radius) && !Blast.Shielded(at, body))
                     // a team never hurts itself, so the fire counts as the other side for each body (like Blast)
                     BurnStatus.Apply(body, perSecond, AfterSeconds, body.Team == Team.Enemy ? Team.Player : Team.Enemy, source);
         }

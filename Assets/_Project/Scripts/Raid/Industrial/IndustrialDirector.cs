@@ -335,7 +335,11 @@ namespace Dustline.Raid
             leak.Override(LeakPerSecond);
             zones.Add(leak);
             Audio.Sfx.Play("gas_leak", LeakPoint);
-            EventSquads.Spawn("Squad (Gas Leak)", new[] { EnemyRoster.Gasser, EnemyRoster.Gasser }, new Vector3(-22f, 0f, 56f), 0.6f, SquadRoutine.Guard, null);
+            // the player may stand right there: then they come from around the corner
+            var post = new Vector3(-22f, 0f, 56f);
+            Vector3 from = EventSquads.OutOfSight(post);
+            bool walk = from != post;
+            EventSquads.Spawn("Squad (Gas Leak)", new[] { EnemyRoster.Gasser, EnemyRoster.Gasser }, from, 0.6f, walk ? SquadRoutine.Patrol : SquadRoutine.Guard, walk ? new[] { post } : null);
             loot.Raise(LeakPoint, LeakLootRadius, 3);
             return LeakSeconds;
         }

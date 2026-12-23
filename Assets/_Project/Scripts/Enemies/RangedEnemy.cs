@@ -470,7 +470,7 @@ namespace Dustline.Enemies
                 // anywhere (that is how the player comes across one)
                 bool level = SameStorey(target);
                 bool seen = level && (!targetIsPlayer || IsOnScreen(Camera.main, transform.position));
-                if (mind == null && !engaged && seen && distance <= SightTo(target))
+                if (mind == null && !engaged && seen && distance <= SightTo(target) && NoWallBefore())
                     engaged = true;
 
                 // the first grenade comes a little after the fight starts
@@ -546,7 +546,7 @@ namespace Dustline.Enemies
                     if (walk == Vector3.zero)
                         walk = toward;
                     // with a NavMesh: no shots into stone, walk until there is a line to the player
-                    bool openShot = level && (!navigator.HasPath || HasClearShot());
+                    bool openShot = level && NoWallBefore();
                     FaceTowards(openShot ? toward : walk);
                     if (seen && openShot)
                     {
@@ -619,7 +619,7 @@ namespace Dustline.Enemies
                 offset.y = 0f;
                 // a rival was only picked in range and in line of sight (FindTarget)
                 sense.SeesPlayer = SameStorey(target) && (targetIsPlayer
-                    ? KeepsTrack || Relentless && engaged && offset.sqrMagnitude < RelentlessWithin * RelentlessWithin || IsOnScreen(Camera.main, transform.position) && offset.magnitude <= SightTo(target) && (!navigator.HasPath || HasClearShot())
+                    ? KeepsTrack || Relentless && engaged && offset.sqrMagnitude < RelentlessWithin * RelentlessWithin || IsOnScreen(Camera.main, transform.position) && offset.magnitude <= SightTo(target) && NoWallBefore()
                     : offset.magnitude <= SightTo(target));
             }
 
@@ -672,7 +672,8 @@ namespace Dustline.Enemies
             // wanted to walk last frame but hardly moved: count up, the mind takes a long block as "arrived"
             Vector3 moved = controller.velocity;
             moved.y = 0f;
-            stuckFor = moved.sqrMagnitude < 0.04f ? stuckFor + Time.deltaTime : 0f;
+            // the steps aside of Unjam are movement too: at the end of a way that does not get there they would go on forever
+            stuckFor = moved.sqrMagnitude < 0.04f || navigator.AtEnd(transform.position) ? stuckFor + Time.deltaTime : 0f;
 
             float pace = mind.State == MindState.Alerted ? 0.9f : mind.State == MindState.Search ? 0.65f : 0.45f;
             return walk * definition.MoveSpeed * pace;
@@ -890,11 +891,18 @@ namespace Dustline.Enemies
             if (windingUp || burstLeft > 0 || reloading || Time.time < nextGrenadeTime || distance > grenade.ThrowRange || distance < grenade.Radius)
                 return false;
 
-            throwing = true;
-            throwEnd = Time.time + ThrowWindup;
             Vector2 scatter = Random.insideUnitCircle * 0.8f;
             throwTarget = target.transform.position + new Vector3(scatter.x, 0f, scatter.y);
             throwTarget.y = target.transform.position.y;
+            // a house in the way: come closer first
+            if (!Grenade.FliesFree(HandPosition(), throwTarget, out _))
+            {
+                nextGrenadeTime = Time.time + 1f;
+                return false;
+            }
+
+            throwing = true;
+            throwEnd = Time.time + ThrowWindup;
             if (flash != null)
                 flash.Flash(new Color(1f, 0.45f, 0.15f), ThrowWindup);
             Barks.Say(this, BarkKind.Grenade);
@@ -1040,7 +1048,7 @@ namespace Dustline.Enemies
             walk = Unjam(walk);
             FaceTowards(walk);
 
-            if (!vest.IsLit && seen && distance <= FuseDistance)
+            if (!vest.IsLit && seen && distance <= FuseDistance && NoWallBefore())
                 vest.LightFuse();
 
             return walk * definition.MoveSpeed * (vest.IsLit ? 0.3f : 1f);
@@ -1153,8 +1161,11 @@ namespace Dustline.Enemies
             return transform.position + Vector3.up * muzzleHeight + flat.normalized * muzzleForward;
         }
 
+        // Nothing solid between this enemy and its target. Only a map without a NavMesh has no walls to ask for.
+        bool NoWallBefore() => !navigator.OnMesh(transform.position, Time.time) || HasClearShot();
+
         // True if nothing solid stands between this enemy and the player. Looked up five times a second, only when a
-        // NavMesh exists (so never in Valeria).
+        // NavMesh exists (NoWallBefore).
         bool HasClearShot()
         {
             if (Time.time < nextLineCheck)
@@ -1208,6 +1219,7 @@ namespace Dustline.Enemies
             Transform muzzle = MuzzleTransform;
             Vector3 flat = (target.transform.position - transform.position).normalized;
             Vector3 origin = muzzle != null ? muzzle.position : transform.position + Vector3.up * muzzleHeight + flat * muzzleForward;
+            origin = Projectile.ClearMuzzle(transform.position, origin);
 
             // from the gun towards the player, so a gun held to the side still points at the target
             Vector3 toTarget = target.transform.position - origin;

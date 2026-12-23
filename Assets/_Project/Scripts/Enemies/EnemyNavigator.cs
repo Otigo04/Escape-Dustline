@@ -36,6 +36,7 @@ namespace Dustline.Enemies
     {
         const float RepathSeconds = 0.4f;
         const float CornerReach = 0.6f;
+        const float EndReach = 0.8f;
         const float SnapDistance = 3f;
         const float GoalMovedSqr = 4f;
 
@@ -47,6 +48,36 @@ namespace Dustline.Enemies
         Vector3 pathGoal;
 
         public bool HasPath { get; private set; }
+
+        bool onMesh;
+        float nextProbe = float.NegativeInfinity;
+
+        // Has this map a NavMesh (and so walls that count)? HasPath does not tell: it is false for a guard that has not walked
+        // yet and for a goal nobody can reach.
+        public bool OnMesh(Vector3 from, float time)
+        {
+            if (onMesh || time < nextProbe)
+                return onMesh;
+            nextProbe = time + 1f;
+            onMesh = Storeys.Sample(from, Storeys.FeetOf(from), SnapDistance, out _);
+            return onMesh;
+        }
+
+        // Stands where the way ends: there is none, or it stops short of a goal that cannot be reached (a spot in a wall).
+        public bool AtEnd(Vector3 from)
+        {
+            if (!onMesh)
+                return false;
+            if (!HasPath)
+                return true;
+            if (next < corners.Length - 1)
+                return false;
+            Vector3 left = corners[corners.Length - 1] - from;
+            if (Storeys.Active && Mathf.Abs(corners[corners.Length - 1].y - Storeys.FeetOf(from)) > 1.2f)
+                return false;
+            left.y = 0f;
+            return left.sqrMagnitude < EndReach * EndReach;
+        }
 
         public Vector3 Direction(Vector3 from, Vector3 goal, float time)
         {
@@ -68,6 +99,7 @@ namespace Dustline.Enemies
 
             if (!Storeys.Sample(from, Storeys.FeetOf(from), SnapDistance, out Vector3 a))
                 return;
+            onMesh = true;
             // the goal is a character's middle or a spot on the ground, both nearest to their own storey
             if (!Storeys.Sample(goal, goal.y, SnapDistance, out Vector3 b))
                 return;

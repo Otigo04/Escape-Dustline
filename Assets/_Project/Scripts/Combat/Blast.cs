@@ -114,7 +114,7 @@ namespace Dustline.Combat
                 Vector3 offset = victim.transform.position - at;
                 offset.y = 0f;
                 float amount = BlastMath.DamageAt(offset.magnitude, damage, radius);
-                if (amount <= 0f)
+                if (amount <= 0f || Shielded(at, victim))
                     continue;
 
                 // a team never hurts itself, so the blast counts as the other side for each victim
@@ -124,6 +124,37 @@ namespace Dustline.Combat
             }
 
             return hurt;
+        }
+
+        // things lower than this are no wall: a blast reaches over crates and sandbags, that is what grenades are for
+        const float WallHeight = 1.6f;
+        const float HalfBody = 0.4f;
+        static readonly RaycastHit[] walls = new RaycastHit[16];
+
+        // Does a wall stand between the blast and this body? Only if it hides the whole body, a post or a tree does not. What a
+        // blast breaks (Destructible) and other bodies are no shelter.
+        public static bool Shielded(Vector3 at, Health body)
+        {
+            Vector3 end = body.transform.position, start = at;
+            float ground = Storeys.GroundAt(at, 0f);
+            start.y = ground + WallHeight;
+            end.y = Mathf.Max(ground, Storeys.Feet(body.transform)) + WallHeight;
+            Vector3 way = end - start;
+            way.y = 0f;
+            if (way.sqrMagnitude < 0.09f || !Walled(start, end))
+                return false;
+            Vector3 side = Vector3.Cross(Vector3.up, way.normalized) * HalfBody;
+            return (Walled(start, start + side) || Walled(start + side, end + side)) && (Walled(start, start - side) || Walled(start - side, end - side));
+        }
+
+        static bool Walled(Vector3 from, Vector3 to)
+        {
+            Vector3 way = to - from;
+            int count = Physics.RaycastNonAlloc(from, way.normalized, walls, way.magnitude, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (walls[i].collider.GetComponentInParent<Health>() == null && walls[i].collider.GetComponentInParent<Destructible>() == null)
+                    return true;
+            return false;
         }
 
         // Throws every living body in reach away from the blast (CharacterController, see KnockbackReceiver). Dodging
@@ -141,7 +172,7 @@ namespace Dustline.Combat
                 Vector3 offset = position - at;
                 offset.y = 0f;
                 float speed = BlastMath.ThrowSpeed(offset.magnitude, radius);
-                if (speed <= 0f)
+                if (speed <= 0f || Shielded(at, body))
                     continue;
 
                 KnockbackReceiver.Throw(body.gameObject, BlastMath.ThrowDirection(at, position, body.transform.forward * -1f) * speed);

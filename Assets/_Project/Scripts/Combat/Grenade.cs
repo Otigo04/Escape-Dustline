@@ -36,8 +36,58 @@ namespace Dustline.Combat
             grenade.faction = faction;
             grenade.from = from;
             grenade.to = Landing(to);
+            if (!FliesFree(from, grenade.to, out Vector3 stop))
+                grenade.to = Landing(stop);
             grenade.Build();
             return grenade;
+        }
+
+        // how high the arc is over the straight line
+        static float Rise(float t) => 4f * 1.6f * t * (1f - t);
+
+        static readonly RaycastHit[] hits = new RaycastHit[16];
+
+        // Does the arc get there, over fences and cover, without going through a wall? Else stop is the place in front of the
+        // wall. Floors, ceilings and bodies do not count.
+        public static bool FliesFree(Vector3 from, Vector3 to, out Vector3 stop)
+        {
+            const int Steps = 12;
+            const float Back = 0.35f;
+            stop = to;
+            Vector3 last = from;
+            for (int i = 1; i <= Steps; i++)
+            {
+                float t = i / (float)Steps;
+                Vector3 next = Vector3.Lerp(from, to, t);
+                next.y += Rise(t);
+                Vector3 way = next - last;
+                float length = way.magnitude, nearest = float.MaxValue;
+                if (length < 0.001f)
+                    continue;
+                int count = Physics.RaycastNonAlloc(last, way / length, hits, length, ~0, QueryTriggerInteraction.Ignore);
+                for (int k = 0; k < count; k++)
+                {
+                    if (hits[k].distance >= nearest || Mathf.Abs(hits[k].normal.y) > 0.5f || hits[k].collider.GetComponentInParent<Health>() != null)
+                        continue;
+                    nearest = hits[k].distance;
+                    stop = hits[k].point;
+                }
+
+                if (nearest < float.MaxValue)
+                {
+                    var flat = new Vector3(stop.x - from.x, 0f, stop.z - from.z);
+                    float far = Mathf.Max(0f, flat.magnitude - Back);
+                    // Landing looks for the ground from here on maps with storeys
+                    float height = Storeys.Active ? stop.y : to.y;
+                    stop = from + flat.normalized * far;
+                    stop.y = height;
+                    return false;
+                }
+
+                last = next;
+            }
+
+            return true;
         }
 
         // Where it comes down: over the edge of a gallery that is the hall below. Unchanged on flat maps.
@@ -103,7 +153,7 @@ namespace Dustline.Combat
             age += Time.deltaTime;
             float t = Mathf.Clamp01(age / definition.FlightSeconds);
             Vector3 position = Vector3.Lerp(from, to, t);
-            position.y += 4f * 1.6f * t * (1f - t);
+            position.y += Rise(t);
             body.position = position;
             if (t < 1f)
                 body.Rotate(720f * Time.deltaTime, 300f * Time.deltaTime, 0f);
@@ -135,7 +185,7 @@ namespace Dustline.Combat
                 Vector3 offset = health.transform.position - to;
                 offset.y = 0f;
                 float damage = definition.DamageAt(offset.magnitude);
-                if (damage > 0f && health.TakeDamage(new DamageInfo(damage, team, health.transform.position, source, DamageFlags.Explosive, faction)))
+                if (damage > 0f && !Blast.Shielded(to, health) && health.TakeDamage(new DamageInfo(damage, team, health.transform.position, source, DamageFlags.Explosive, faction)))
                     Hit?.Invoke(health);
             }
 

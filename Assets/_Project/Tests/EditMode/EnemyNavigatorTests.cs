@@ -66,6 +66,28 @@ namespace Dustline.Tests
             Assert.Greater(Mathf.Abs(dir.z), 0.3f, "the first leg leaves the straight line to get around the wall");
         }
 
+        [Test]
+        public void AGuardThatNeverWalked_KnowsThatTheMapHasWalls()
+        {
+            BuildArena();
+            var nav = new EnemyNavigator();
+            Assert.IsTrue(nav.OnMesh(Arena + new Vector3(-10f, 0f, 0f), 0f));
+            Assert.IsFalse(nav.HasPath, "it has not walked yet");
+            Assert.IsFalse(new EnemyNavigator().OnMesh(new Vector3(9000f, 1f, 9000f), 0f), "a map without a NavMesh");
+        }
+
+        [Test]
+        public void AGoalInsideAWall_HasAnEndInFrontOfIt()
+        {
+            BuildArena();
+            var nav = new EnemyNavigator();
+            Vector3 goal = Arena + new Vector3(-0.3f, 0f, 0f), start = Arena + new Vector3(-10f, 0f, 0f), wall = Arena + new Vector3(-1.4f, 0f, 0f);
+            nav.Direction(start, goal, 0f);
+            Assert.IsFalse(nav.AtEnd(start), "still on the way");
+            nav.Direction(wall, goal, 1f);
+            Assert.IsTrue(nav.AtEnd(wall), "closer it does not get");
+        }
+
         // a 40 x 40 m floor with a wall (not walkable) across the middle, 20 m long
         void BuildArena()
         {

@@ -20,7 +20,7 @@ namespace Dustline.Combat
             NoiseBus.Emit(at, NoiseBus.Explosion * 0.6f);
             foreach (Health health in new List<Health>(Health.Active))
             {
-                if (!Reaches(at, health, definition.Radius) || !Factions.CanHurt(team, faction, health.Team, health.Faction))
+                if (!Reaches(at, health, definition.Radius) || !Factions.CanHurt(team, faction, health.Team, health.Faction) || Blast.Shielded(at, health))
                     continue;
 
                 Vector3 offset = health.transform.position - at;

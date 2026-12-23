@@ -100,7 +100,7 @@ namespace Dustline.Raid
             {
                 squads = true;
                 foreach (Vector2 from in ForestLayout.MarketVisitors)
-                    visitors.Add(EventSquads.Spawn("Squad (Market)", new[] { EnemyRoster.Rifleman, EnemyRoster.Raider, EnemyRoster.Shotgunner }, ForestModels.Ground(from), 0.55f, SquadRoutine.Guard, null));
+                    visitors.Add(EventSquads.Spawn("Squad (Market)", new[] { EnemyRoster.Rifleman, EnemyRoster.Raider, EnemyRoster.Shotgunner }, EventSquads.OutOfSight(ForestModels.Ground(from)), 0.55f, SquadRoutine.Guard, null));
                 nextCall = t;
             }
             if (squads && t >= nextCall)
