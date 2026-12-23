@@ -15,6 +15,8 @@ namespace Dustline.UI
     {
         UIDocument document;
         ModalHost modal;
+        // the bug report lies in a layer of its own, so the window below it stays as it is
+        ModalHost report;
         Button bag;
         Label badge;
         PlayerInventory inventory;
@@ -73,7 +75,11 @@ namespace Dustline.UI
                 if (modal.Current == null || modal.Current.PausesGame)
                     Pause();
             };
-            modal.Closed += Resume;
+            modal.Closed += Unpause;
+            report = new ModalHost(root, new HubContext { State = ctx.State, Items = ctx.Items, Cosmetics = ctx.Cosmetics, Config = ctx.Config, Toast = ShowToast });
+            report.Opened += Pause;
+            report.Closed += Unpause;
+            ctx.ReportBug = () => ReportBug(modal);
             Safe = safe;
             Context = ctx;
 
@@ -87,6 +93,7 @@ namespace Dustline.UI
         // For the container interaction, which lives next to this screen and uses its UI layer.
         public VisualElement Safe { get; private set; }
         public ModalHost Modal => modal;
+        public bool WindowOpen => (modal != null && modal.IsOpen) || (report != null && report.IsOpen);
         public HubContext Context { get; private set; }
         public void Toast(string text) => ShowToast(text);
         public RaidHud Hud => hud;
@@ -108,6 +115,8 @@ namespace Dustline.UI
             hud = null;
             modal?.Dispose();
             modal = null;
+            report?.Dispose();
+            report = null;
         }
 
         void Toggle()
@@ -149,6 +158,21 @@ namespace Dustline.UI
             Time.timeScale = 0f;
         }
 
+        void ReportBug(ModalHost veil)
+        {
+            if (!report.IsOpen)
+                StartCoroutine(BugReporter.Open(report, veil));
+        }
+
+        // A window closed: the raid goes on unless another one still holds it.
+        void Unpause()
+        {
+            if (report.IsOpen || (modal.IsOpen && modal.Current.PausesGame))
+                return;
+
+            Resume();
+        }
+
         void Resume()
         {
             if (!paused)
@@ -165,13 +189,20 @@ namespace Dustline.UI
 
             PointerGuard.Tick(document.rootVisualElement.panel);
             bool over = manager.Result != null;
-            hud?.Tick(modal.IsOpen);
+            hud?.Tick(WindowOpen);
             bag.style.display = over || BagHidden ? DisplayStyle.None : DisplayStyle.Flex;
             if (over && modal.IsOpen)
                 modal.Close();
 
             Keyboard keyboard = Keyboard.current;
-            if (!over && !BagHidden && keyboard != null && (keyboard.tabKey.wasPressedThisFrame || keyboard.bKey.wasPressedThisFrame))
+            if (keyboard != null && keyboard.f8Key.wasPressedThisFrame)
+                ReportBug(null);
+            if (report.IsOpen)
+            {
+                if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                    report.Close();
+            }
+            else if (!over && !BagHidden && keyboard != null && (keyboard.tabKey.wasPressedThisFrame || keyboard.bKey.wasPressedThisFrame))
                 Toggle();
 
             if (toastLabel.ClassListContains("shown") && Time.unscaledTime > toastUntil)

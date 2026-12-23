@@ -214,6 +214,7 @@ Wünsche für den Steinbruch (`QuarrySounds.cs`). Ohne Datei bleibt es an der St
 | `rock_crack` | 2 | P1 | Felsblock löst sich, Knacken und Knirschen, 0,8 s |
 | `rock_roll` | 2 | P1 | Block schlägt auf und rollt aus, etwa 2 s |
 | `kestrel_call` | 3 | P2 | Ruf eines Turmfalken, fern |
+| `kestrel_cry` | 1 | P2 | Falkenschrei, wenn der Powderman tot ist und die Ohrenschützer ab sind |
 | `kestrel_rise` | 2 | P1 | Falke fliegt erschrocken auf, Flügelschlag und kurzer Ruf (Warnzeichen) |
 | `lake_drain` | 1 | P2 | See läuft ab, Gurgeln und Sog, etwa 6 s |
 | `lake_fill` | 1 | P2 | Wasser strömt zurück, etwa 6 s |

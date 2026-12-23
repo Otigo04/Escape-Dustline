@@ -140,6 +140,7 @@ SOUNDS = {
     "wolf_howl": dict(to=L, n=3, max=5.2, gain=-5, slow=True, airy=True, denoise=30, steady=True, low=260, **{"from": cuts("wolf_howls", (3.3, 8.4), (8.6, 13.6), (20.2, 26.0))}, lp=2600),
     "wolf_growl": dict(to=L, n=3, max=0.8, gain=-4, slow=True, **{"from": ["dog-growl", "dog-grumble", "dog-snarl"]}, pitch=-3, lp=4000),
     "wolf_bite": dict(to=L, n=3, max=0.4, gain=-4, **{"from": [[dict(f="dog-snarl", cut=[c, c + 0.32], pitch=p, out=0.12), dict(f="wood_cracking_04", at=0.12, db=-9, pitch=-4)] for c, p in ((0.05, -2), (0.2, -3), (0.12, -1))]}),
+    "wolf_yelp": dict(to=L, n=3, max=0.8, gain=-4, slow=True, **{"from": [[dict(f="dog_whine_118970", cut=[0.26, 0.82], pitch=-3, out=0.25)], [dict(f="dog_whine_118970", cut=[1.68, 2.12], pitch=-3, out=0.2)], [dict(f="dog_yelp_452180", cut=[0.74, 1.1], pitch=-2, out=0.2, db=-3), dict(f="dog_whine_118970", cut=[1.68, 2.1], pitch=-4, at=0.2, out=0.2)]]}, lp=4500),
 
     # ---- music and ambience
     "music_base": dict(to=M, n=2, loop=True, cross=1.5, gain=-3, squeeze=2, **{"from": ["post-apocalyptic_morning_bpm80_0", "spagetti_western"]}),
@@ -168,6 +169,9 @@ QUARRY = {
     "crusher_bite": dict(to=L, n=3, max=0.7, gain=-6, **{"from": [[dict(f="bfh1_rock_breaking_0%d" % k, pitch=-3), dict(f="metal_%s" % m, db=-4, pitch=-4)] for k, m in ((1, "10"), (2, "07"), (3, "09"))]}, lp=4000),
     "rock_crack": dict(to=L, n=2, max=0.9, gain=-3, **{"from": [[dict(f="bfh1_rock_breaking_03", pitch=-4), dict(f="wood_cracking_04", pitch=-6, db=-5), dict(f="stones_04", at=0.3, db=-6)], [dict(f="bfh1_rock_breaking_02", pitch=-5), dict(f="wood_cracking_02", pitch=-7, db=-5), dict(f="stones_04", at=0.35, db=-6, pitch=-2)]]}),
     "rock_roll": dict(to=L, n=2, max=2.2, gain=-2, slow=True, airy=True, low=35, **{"from": [[dict(f="bang_03", lp=500, db=-3), dict(f="bowling_roll-nofadeout", cut=[c, c + 2], lp=1500, **{"in": 0.05, "out": 1.0}), dict(f="stones_0%d" % k, at=0.2, db=-6)] for c, k in ((0.2, 1), (1.0, 3))]}),
+    # a falcon lives between 2 and 8 kHz ("bright"), so it stays well below the other sounds
+    "kestrel_call": dict(to=L, n=3, max=2.2, gain=-9, slow=True, bright=True, denoise=30, low=1200, air=0.3, **{"from": cuts("kestrel_318390888", (1.7, 3.5), (14.9, 16.8), pitch=-1) + cuts("kestrel_229199812", (4.6, 6.5), pitch=-1)}, lp=6500),
+    "kestrel_cry": dict(to=L, n=1, max=2.6, gain=-9, slow=True, bright=True, denoise=30, low=1200, air=0.5, **{"from": cuts("kestrel_318390888", (18.75, 20.8), pitch=-2)}, lp=5500),
     "kestrel_rise": dict(to=L, n=2, max=0.9, gain=-8, slow=True, airy=True, **{"from": [[dict(f="cloth%d.ogg" % k, cut=[0, 0.16], out=0.08, at=[0, 0.11, 0.21, 0.31, 0.42, 0.54], hp=300)] for k in (2, 4)]}, lp=4000),
     "lake_drain": dict(to=L, n=1, max=6, gain=-6, slow=True, airy=True, **{"from": [[dict(f="sfx100v2_loop_water_02", cut=[0, 6], pitch=-5, **{"in": 0.8, "out": 2}), dict(f="water_boiling", cut=[0, 4], at=1, pitch=-8, db=-3, **{"in": 0.8, "out": 1.5})]]}, lp=3000),
     "lake_fill": dict(to=L, n=1, max=6, gain=-6, slow=True, airy=True, **{"from": [[dict(f="sfx100v2_loop_water_03", cut=[0, 6.2], pitch=-3, **{"in": 1.2, "out": 2.2})]]}, lp=3200),

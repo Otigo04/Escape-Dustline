@@ -18,6 +18,8 @@ namespace Dustline.UI
         // coins fly and the screen flashes, for money coming in
         public Action<int> CoinBurst;
         public ModalHost Host;
+        // takes a picture of the game and opens the bug report; null where there is none
+        public Action ReportBug;
         // opens a trader's Quests page by his stock id (deliveries are handed over there); null where there is no camp
         public Action<string> OpenTraderQuests;
     }
@@ -46,6 +48,9 @@ namespace Dustline.UI
 
         // True: the raid stops while this window is open. A container window leaves the game running (searching is risky).
         public virtual bool PausesGame => true;
+
+        // False: a tap on the dimmed background does not close it (something typed would be lost).
+        public virtual bool ClosesOutside => true;
 
         public abstract void Build(VisualElement body);
 
@@ -84,6 +89,9 @@ namespace Dustline.UI
         public bool IsOpen => current != null;
         public HubWindow Current => current;
 
+        // Out of sight for the picture of a bug report, still open.
+        public bool Veiled { set => layer.style.opacity = value ? new StyleFloat(0f) : new StyleFloat(StyleKeyword.Null); }
+
         public event Action Opened;
         public event Action Closed;
 
@@ -94,7 +102,12 @@ namespace Dustline.UI
 
             layer = UiKit.Div("modal-layer");
             dim = UiKit.Div("modal-dim");
-            dim.RegisterCallback<PointerDownEvent>(e => { Close(); e.StopPropagation(); });
+            dim.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (current == null || current.ClosesOutside)
+                    Close();
+                e.StopPropagation();
+            });
             layer.Add(dim);
 
             card = UiKit.Div("window");

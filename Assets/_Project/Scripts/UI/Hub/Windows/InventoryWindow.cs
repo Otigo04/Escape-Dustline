@@ -753,6 +753,9 @@ namespace Dustline.UI
             {
                 detail.Add(UiKit.Text("Tap an item, then where it should go. Tap it twice to move it across.", "gv-hint"));
                 detail.AddToClassList("idle");
+                // the backpack is the pause of the raid, so the bug report has its button here
+                if (Health != null && Ctx.ReportBug != null)
+                    detail.Add(UiKit.Btn("Report a bug", () => Ctx.ReportBug(), "btn-small", "report-in-raid"));
                 return;
             }
 

@@ -303,6 +303,16 @@ MonoBehaviour:
     - {fileID: 8300000, guid: dd9b90c011ec3874a855e7cc6658fa8f, type: 3}
     - {fileID: 8300000, guid: 163e06a23fdbaaa4f9e0b738dddb8a69, type: 3}
     - {fileID: 8300000, guid: d47ed275f05f8ee4bbbabf8138453722, type: 3}
+  - id: kestrel_call
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 15ec39fcfb2f4c5cb4699a26ddcdbcda, type: 3}
+    - {fileID: 8300000, guid: ef13ec14214840dc8e075ed1466abf72, type: 3}
+    - {fileID: 8300000, guid: bbf9e8781b4a419a8fe5f5bc9a920c04, type: 3}
+  - id: kestrel_cry
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: c7b80f1d36af4c559902599c27829249, type: 3}
   - id: kestrel_rise
     category: 3
     clips:
@@ -986,3 +996,9 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 5ce7f8ac1224ddf4e969f9c5e9764c43, type: 3}
     - {fileID: 8300000, guid: d09b886f1c0056d49981fbfe633cd8d4, type: 3}
     - {fileID: 8300000, guid: b748837039d6eeb428ed3c1334aaece1, type: 3}
+  - id: wolf_yelp
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 704c773a2d9043bba680a85d854ec836, type: 3}
+    - {fileID: 8300000, guid: 4a0430047f2349118244c42e5356e8a6, type: 3}
+    - {fileID: 8300000, guid: 6d53abc1a9324c1dbc1130972fdb57f4, type: 3}

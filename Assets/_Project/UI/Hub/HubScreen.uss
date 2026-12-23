@@ -1192,3 +1192,12 @@
 /* short dialogs stay as small as their text */
 .window.compact, .window.wide.compact { width: 1540px; max-width: 98%; height: auto; }
 .trade-stock.plenty { color: rgb(120, 230, 150); }
+
+/* --- Bug report --- */
+.report-shot { height: 380px; margin: 8px 0; border-radius: 16px; background-color: rgb(20, 18, 15); -unity-background-scale-mode: scale-to-fit; }
+.report-buttons { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.report-buttons .btn { margin-left: 0; margin-right: 14px; }
+.report-path { -unity-text-align: upper-left; margin: 8px 0; }
+.report-error { color: rgb(255, 110, 90); }
+.gv-detail.idle .report-in-raid { flex-shrink: 0; align-self: center; margin: 8px 0 0 0; }
+.gv-detail.idle.below .report-in-raid { margin: 0 0 0 12px; }
