@@ -5,6 +5,22 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Build 8 – 23.12.2026 (iPhone)
+
+**Thema: Alles größer, 46 Musikstücke, Zoom und Zielfernrohre**
+
+- **Erster Build auf dem iPhone.** Läuft auf dem iPhone 17 Pro Max sehr flüssig.
+- **Größere Oberfläche.** Fenster nutzen den ganzen Bildschirm, Kacheln und Gegenstände sind größer, ebenso die Anzeigen im Raid und im Camp. Händler zeigen zwölf Waren auf einmal, keine Kachel ist mehr abgeschnitten.
+- **38 neue Musikstücke.** Jede Karte hat ihre eigene Auswahl, das Camp zwölf Stücke, dazu zehn für Kämpfe und acht für Bosse. Nach einem Kampf läuft die Musik der Karte an derselben Stelle weiter.
+- **Alles deutlich lauter,** ohne dass viele Schüsse auf einmal übersteuern.
+- **Zoomen mit zwei Fingern.** Im Camp von ganz nah bis zum ganzen Camp, im Raid ein Stück näher oder weiter weg.
+- **Zielfernrohre:** Red Dot, 2x und 4x. Mehr Reichweite, und du kannst im Raid weiter herauszoomen.
+- **Leichter Einstieg in Valeria.** Bis Level 10 kommen Gegner einzeln, selten zu zweit, und der Boss steht ohne Wachen da.
+- **Mara führt dich nach dem ersten Raid kurz in die Quests ein.**
+- **Hintergrund:** Auf dem großen iPhone war alles zu klein und zu leise. Und wer in den ersten zwei Raids nur stirbt, kommt nicht wieder.
+
+---
+
 ## Build 7 – 23.12.2026
 
 **Thema: Fünf neue Karten, echte Sounds, ein Camp in Vierteln**
