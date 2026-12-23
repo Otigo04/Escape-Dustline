@@ -145,7 +145,7 @@ namespace Dustline.Enemies
 
             if (Mathf.Abs(off) > FireAngle || now < nextShot)
                 return;
-            Projectile.Spawn(weapon, Team.Enemy, muzzle, aim, gameObject, 1f, side);
+            Projectile.Spawn(weapon, Team.Enemy, Projectile.ClearMuzzle(transform.position, muzzle), aim, gameObject, 1f, side);
             CombatFx.Muzzle(muzzle, aim, Team.Enemy, weapon);
             nextShot = now + weapon.FireInterval;
             if (--salvoLeft <= 0)

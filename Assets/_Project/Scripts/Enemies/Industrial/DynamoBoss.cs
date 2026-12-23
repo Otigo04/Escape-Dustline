@@ -189,7 +189,7 @@ namespace Dustline.Enemies
 
         void Shoot()
         {
-            Vector3 origin = transform.position + Vector3.up * 0.3f + aim * 0.7f;
+            Vector3 origin = Projectile.ClearMuzzle(transform.position, transform.position + Vector3.up * 0.3f + aim * 0.7f);
             for (int i = 0; i < bullets; i++)
                 Projectile.Spawn(arc, Team.Enemy, origin, BossMath.Fan(aim, i, bullets, fan), gameObject, 1f, Self.Faction);
             CombatFx.Muzzle(origin, aim, Team.Enemy, arc);

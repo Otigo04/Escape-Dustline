@@ -375,14 +375,14 @@ namespace Dustline.Player
 
         void Fire(Vector3 direction)
         {
-            Vector3 origin = transform.position + Vector3.up * muzzleHeight + direction * muzzleForward;
+            Vector3 origin = Projectile.ClearMuzzle(transform.position, transform.position + Vector3.up * muzzleHeight + direction * muzzleForward);
             Vector3 aimed = direction;
 
             // the real muzzle of the weapon in the hand, if the model has one
             Transform muzzle = avatar != null && avatar.Visual != null ? avatar.Visual.Muzzle : null;
             if (muzzle != null)
             {
-                origin = muzzle.position;
+                origin = Projectile.ClearMuzzle(transform.position, muzzle.position);
                 Vector3 toAimPoint = transform.position + direction * AimConvergence - origin;
                 toAimPoint.y = 0f;
                 if (toAimPoint.sqrMagnitude > 0.01f)
@@ -453,7 +453,7 @@ namespace Dustline.Player
             if (toward.sqrMagnitude > 0.01f)
                 transform.rotation = Quaternion.LookRotation(toward, Vector3.up);
 
-            Grenade thrown = Grenade.Throw(grenade, health.Team, transform.position + Vector3.up * 0.7f, to, gameObject);
+            Grenade thrown = Grenade.Throw(grenade, health.Team, HandPosition, to, gameObject);
             if (thrown != null)
                 thrown.Hit += OnGrenadeHit;
             if (!Dustline.Cheats.CheatFlags.InfiniteGrenades)
@@ -468,7 +468,9 @@ namespace Dustline.Player
             }
         }
 
-        // While aiming the grenade goes where the aim points, otherwise at the nearest enemy in range.
+        Vector3 HandPosition => transform.position + Vector3.up * 0.7f;
+
+        // While aiming the grenade goes where the aim points, otherwise at the nearest enemy in range who is not behind a wall.
         Vector3 ThrowTarget(float range)
         {
             Vector3 position = transform.position;
@@ -482,7 +484,7 @@ namespace Dustline.Player
                         continue;
 
                     float d = Vector3.Distance(other.transform.position, position);
-                    if (d < bestDistance)
+                    if (d < bestDistance && Grenade.FliesFree(HandPosition, other.transform.position, out _))
                     {
                         bestDistance = d;
                         best = other;
