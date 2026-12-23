@@ -392,6 +392,13 @@ namespace Dustline.Enemies
                     CombatFx.Splinters(AbilityFx.GroundUnder(transform) + transform.forward * 0.7f + Vector3.up * 0.1f, DestructibleKind.Sandbag, Dust);
                     CombatFx.Shake(0.3f, 0.1f);
                     break;
+                case BossKind.Bullnuss:
+                    // the nut goes into his own floor
+                    if (!Due(age, 0, 0.36f))
+                        return;
+                    CombatFx.Splinters(AbilityFx.GroundUnder(transform) + transform.forward * 0.9f + Vector3.up * 0.1f, DestructibleKind.Sandbag, Dust);
+                    CombatFx.Shake(0.35f, 0.12f);
+                    break;
                 case BossKind.Compactor:
                     // three times the door into the ground
                     if (!Due(age, 0, 0.3f) && !Due(age, 1, 0.58f) && !Due(age, 2, 0.86f))

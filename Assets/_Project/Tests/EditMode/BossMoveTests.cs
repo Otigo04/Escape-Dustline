@@ -10,7 +10,7 @@ namespace Dustline.Tests
     // left standing when an attack is broken off.
     public class BossMoveTests
     {
-        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman };
+        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss };
 
         static BossMoveInfo Info(BossKind boss, BossMove move)
         {
@@ -36,7 +36,7 @@ namespace Dustline.Tests
             Assert.AreEqual(ReaperBoss.CatchLead, Info(BossKind.Reaper, BossMove.Catch).Contact);
             Assert.AreEqual(ReaperBoss.DiveSeconds, Info(BossKind.Reaper, BossMove.Dive).Contact);
             Assert.AreEqual(ReaperBoss.LeapWarn, Info(BossKind.Reaper, BossMove.Leap).Contact);
-            foreach (BossKind jumper in new[] { BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman })
+            foreach (BossKind jumper in new[] { BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss })
             {
                 Assert.AreEqual(VaultMath.Land, Info(jumper, BossMove.Leap).Contact);
                 Assert.GreaterOrEqual(Info(jumper, BossMove.Leap).Length, VaultMath.End);
@@ -67,6 +67,19 @@ namespace Dustline.Tests
             Assert.AreEqual(PowdermanMath.FuseLight, Info(BossKind.Powderman, BossMove.Fuse).Contact);
             Assert.AreEqual(PowdermanMath.FuseLock, Info(BossKind.Powderman, BossMove.Brace).Contact);
             Assert.AreEqual(PowdermanBoss.StunSeconds, Info(BossKind.Powderman, BossMove.Stun).Length);
+            Assert.AreEqual(BullnussMath.RushWarn, Info(BossKind.Bullnuss, BossMove.Warn).Contact);
+            Assert.AreEqual(BullnussMath.NutWarn, Info(BossKind.Bullnuss, BossMove.Throw).Contact);
+            Assert.AreEqual(BullnussMath.PullWarn, Info(BossKind.Bullnuss, BossMove.Catch).Contact);
+            Assert.AreEqual(BullnussMath.CarouselWarn, Info(BossKind.Bullnuss, BossMove.Spin).Contact);
+            Assert.GreaterOrEqual(Info(BossKind.Bullnuss, BossMove.Spin).Length, BullnussMath.CarouselWarn + BullnussMath.CarouselSeconds);
+            Assert.AreEqual(BullnussMath.CrackerWarn, Info(BossKind.Bullnuss, BossMove.Pound).Contact);
+            Assert.AreEqual(BullnussMath.ShellClose, Info(BossKind.Bullnuss, BossMove.Shell).Contact);
+            Assert.GreaterOrEqual(Info(BossKind.Bullnuss, BossMove.Shell).Length, BullnussMath.ShellClose + BullnussMath.ShellSeconds);
+            Assert.AreEqual(BullnussMath.BellWarn, Info(BossKind.Bullnuss, BossMove.Bell).Contact);
+            Assert.LessOrEqual(Info(BossKind.Bullnuss, BossMove.Bell).Length, BullnussMath.BellGap);
+            Assert.AreEqual(BullnussMath.DoormanWarn, Info(BossKind.Bullnuss, BossMove.Grab).Contact);
+            Assert.AreEqual(BullnussMath.ShotWarn, Info(BossKind.Bullnuss, BossMove.Burst).Contact);
+            Assert.AreEqual(BullnussMath.LongStun, Info(BossKind.Bullnuss, BossMove.Stun).Length);
         }
 
         static IEnumerable<string> Clips()

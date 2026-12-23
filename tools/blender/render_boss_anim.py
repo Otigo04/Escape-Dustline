@@ -11,7 +11,7 @@ import os
 import sys
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -53,6 +53,9 @@ BOSSES = {
     # as in QuarryEnemyBuilder (powderman/make_powderman.py): the eyes are part of the body, the left hand changes what it holds
     "Powderman": dict(wear=(), only=("Boot", "Toecap"), body="Powderman_Body", folder=os.path.join("Quarry", "Enemies"), top="#3E5C78", pants="#3C3A38", skin="#D2A07C", hair="#EFEBE0",
                       gun="Acc_PowdermanBox", gear=[], left=None, scale=1.5),
+    # as in OldTownEnemyBuilder (bullnuss/make_bullnuss.py): the nut leaves his hand, the shells close, the helmet comes off
+    "Bullnuss": dict(wear=(), only=("Boot", "Toecap"), body="Bullnuss_Body", folder=os.path.join("OldTown", "Enemies"), top="#A8483C", pants="#3B2E38", skin="#C48D68", hair="#2B221E",
+                     gun="Acc_BullnussNut", gear=[], left=None, scale=1.65),
 }
 HARVEST = os.path.join("Harvest", "Enemies")
 SPARE = Vector((0.150, 0.232, 0.690))
@@ -60,6 +63,11 @@ LAMP = Vector((0.236, 0.268, 1.086))
 # the Powderman (PowdermanOutfit): the barrel from the chest bone, and model, along the hand or upright, place from the palm
 BARREL = Vector((0, 0.375, 0.07))
 HANDS = {"stick": ("Acc_PowdermanStick", False, 0.0), "keg": ("Acc_PowdermanKeg", False, -0.275), "horn": ("Acc_PowdermanHorn", True, 0.0), "muffs": ("Acc_PowdermanMuffs", False, -0.3)}
+# the Bullnuss (BullnussOutfit): a shell on the shoulder from the chest bone, its long axis and its arch, its size there; closed
+# in front of him from the middle between his feet; where the helmet sits from the palm on its horn
+WORN_AT, WORN_LONG, WORN_ARCH, WORN_SIZE, WORN_ARM = Vector((-0.300, 0.020, 0.115)), Vector((0.05, -1, 0.06)), Vector((-0.72, 0, 0.70)), 0.52, 0.45
+SHUT_AT = Vector((-0.006, -0.20, 0.66))
+HELD = Vector((-0.326, 0.030, -0.305))
 HEAD0 = {b.name: b.head_local.copy() for b in arm.data.bones}
 
 
@@ -106,6 +114,18 @@ def imported(path):
     return out, tip
 
 
+def worn_turn():
+    """Turn of the right shell on the shoulder: upright axis along his shoulder, the arch up and outwards."""
+    def frame(a, b):
+        a = a.normalized()
+        b = (b - a * b.dot(a)).normalized()
+        return Matrix((a, b, a.cross(b))).transposed()
+    return frame(WORN_LONG, WORN_ARCH) @ frame(Vector((0, 0, 1)), Vector((-0.8, -0.6, 0))).transposed()
+
+
+MIRROR = Matrix.Diagonal((-1, 1, 1, 1))
+
+
 def outfit(boss):
     """All meshes of a boss in the rest pose: (kind, bone, mesh, matrix, color overrides)."""
     b, out = BOSSES[boss], []
@@ -137,6 +157,15 @@ def outfit(boss):
         for kind, (model, along, under) in HANDS.items():
             place = Matrix.Translation(HEAD0["HandL"] + ca.PALM["L"] + Vector((0, 0, under))) @ (held if along else Matrix())
             out += [(kind, "HandL", d, place @ m, {}) for d, m in imported(os.path.join(enemies, model + ".fbx"))[0]]
+    elif boss == "Bullnuss":
+        for kind, bone, place in (("helmet", "Head", Matrix.Translation(HEAD0["Head"])), ("held", "HandL", Matrix.Translation(HEAD0["HandL"] + ca.PALM["L"] + HELD))):
+            out += [(kind, bone, d, place @ m, {}) for d, m in imported(os.path.join(enemies, "Acc_BullnussHelmet.fbx"))[0]]
+        right = Matrix.Translation(HEAD0["Chest"] + WORN_AT) @ worn_turn().to_4x4() @ Matrix.Diagonal((WORN_SIZE, WORN_SIZE, WORN_SIZE, 1))
+        shut = Matrix.Translation(SHUT_AT)
+        for side in "RL":
+            for d, m in imported(os.path.join(enemies, "Acc_BullnussShell" + side + ".fbx"))[0]:
+                for kind, bone, place in (("shell" + side, "Chest", right), ("shut" + side, "Pelvis", shut)):
+                    out.append((kind, bone, d, (place if side == "R" else MIRROR @ place @ MIRROR) @ m, {}))
     elif "body" in b:
         found = imported(os.path.join(enemies, b["left"] + ".fbx"))[0]
         # ReaperOutfit.Belt: two sickles crossed on his back, tucked into the rope; the grip and where blade and edge point
@@ -182,6 +211,12 @@ def world(rig, boss, kind):
         out.append(co @ np.array(q.to_matrix()).T + np.array(p))
     return np.vstack(out) if out else np.zeros((1, 3)) + 1
 
+
+if "Bullnuss" in BOSSES:
+    # for BullnussOutfit.WornAt, WornTurn (Unity axes)
+    u = Matrix(((-1, 0, 0), (0, 0, 1), (0, -1, 0)))
+    w = (u @ worn_turn() @ u.inverted()).to_quaternion()
+    print("shell worn at", tuple(round(c, 3) for c in u @ WORN_AT), "turn", tuple(round(c, 5) for c in (w.x, w.y, w.z, w.w)), "held", tuple(round(c, 3) for c in u @ HELD))
 
 current = [None]
 ba.FLOOR = lambda rig: min(world(rig, current[0], "body")[:, 2].min(), world(rig, current[0], "worn")[:, 2].min())
@@ -236,7 +271,16 @@ def snapshot(boss, name, t, at, yaw):
             continue
         if boss == "Powderman" and kind in ("cups", "barrel", *HANDS) and kind not in ba.powder_at(name, t):
             continue
+        if boss == "Bullnuss" and kind != "body" and kind not in ba.bull_at(name, t):
+            continue
         q, p = rig.fk(bone)
+        if kind.startswith("shut"):
+            q, p = Quaternion(), HEAD0[bone]
+        elif boss == "Bullnuss" and kind.startswith("shell"):
+            # goes along with the arm by half: BullnussOutfit.Place
+            aq, ap = rig.fk("Arm" + kind[-1])
+            q = q.slerp(aq, WORN_ARM)
+            p = ap - q @ (HEAD0["Arm" + kind[-1]] - HEAD0[bone])
         if BOSSES[boss].get("hangs") and (kind.startswith("glow_") or kind in ("left", "belt")):
             held, burns = ba.lantern_at(name, t)
             if (kind == "belt" and not held) or (kind != "belt" and not held) or (kind.startswith("glow_") and kind != burns):
