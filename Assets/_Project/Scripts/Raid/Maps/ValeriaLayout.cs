@@ -473,12 +473,12 @@ namespace Dustline.Raid
             new Prop("Sandbags", -21f, -19f, 45f), new Prop("Sandbags", 22f, 30f, 90f), new Prop("Tree_Fallen", 0f, 4f, 80f),
 
             // only in some raids (Variants)
-            new Prop("Campfire", 38f, -51f, 0f, "camp_mill"), new Prop("Tent_Small", 41f, -53f, 200f, "camp_mill"), new Prop("Sandbags", 35f, -45f, 20f, "camp_mill"),
+            new Prop("Campfire", 38f, -51f, 0f, "camp_mill"), new Prop("Tent_Small", 41f, -53f, 200f, "camp_mill"), new Prop("Sandbags", 34.4f, -44.6f, 20f, "camp_mill"),
             new Prop("Campfire", -46f, -22f, 0f, "camp_pond"), new Prop("Tarp_Shelter", -49.5f, -20.5f, 160f, "camp_pond"),
             new Prop("Campfire", -1.5f, -48f, 0f, "camp_scrap"), new Prop("Tarp_Shelter", 0.8f, -48.6f, 250f, "camp_scrap"),
             new Prop("Campfire", -38f, 43f, 0f, "camp_north"), new Prop("Tent_Small", -43f, 46f, 30f, "camp_north"), new Prop("FireBarrel", -35f, 39f, 0f, "camp_north"),
             new Prop("Roadblock", 0f, 30f, 20f, "block_road"), new Prop("Sandbags", 6.5f, 30.5f, 90f, "block_road"), new Prop("Cones", 2f, 27f, 0f, "block_road"),
-            new Prop("Board_Graffiti", 1f, -23.5f, 75f, "block_farm"), new Prop("Sandbags", 4.5f, -26.5f, 0f, "block_farm"), new Prop("Wreck_Burned", 6f, -27.9f, 20f, "block_farm"),
+            new Prop("Board_Graffiti", 1f, -23.5f, 75f, "block_farm"), new Prop("Sandbags", 4.2f, -26f, 0f, "block_farm"), new Prop("Wreck_Burned", 6f, -27.9f, 20f, "block_farm"),
             new Prop("Wreck_Pickup", -31f, 15f, 125f, "convoy"), new Prop("Wreck_Van", -29.1f, 10.4f, 60f, "convoy"), new Prop("JerryCans", -32.9f, 9.3f, 0f, "convoy"),
             new Prop("Crates_Stack", -54f, -8f, 0f, "stash_west"), new Prop("Mattress", -53.5f, -4.5f, 80f, "stash_west"),
             new Prop("Tarp_Shelter", 52f, -33f, 0f, "stash_mill"),
