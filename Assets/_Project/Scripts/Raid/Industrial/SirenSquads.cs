@@ -135,6 +135,37 @@ namespace Dustline.Raid
         // the middle of a body above its feet, a little more for the big ones
         const float BodyMiddle = 1.15f;
 
+        // The place itself, or the closest one around it that is not in the picture and has a way there: nobody appears out of
+        // thin air in front of the player. The place itself when there is none.
+        public static Vector3 OutOfSight(Vector3 at)
+        {
+            Camera view = Camera.main;
+            if (view == null || !Seen(view, at))
+                return at;
+            var way = new NavMeshPath();
+            for (float far = 8f; far <= 40f; far += 4f)
+                for (int i = 0; i < 12; i++)
+                {
+                    Vector3 wish = at + Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward * far;
+                    if (!NavMesh.SamplePosition(wish, out NavMeshHit hit, 2f, NavMesh.AllAreas) || Seen(view, hit.position))
+                        continue;
+                    if (NavMesh.SamplePosition(at, out NavMeshHit goal, 2.5f, NavMesh.AllAreas)
+                        && NavMesh.CalculatePath(hit.position, goal.position, NavMesh.AllAreas, way) && way.status == NavMeshPathStatus.PathComplete)
+                        return hit.position;
+                }
+            return at;
+        }
+
+        // The feet or the head, and the squad stands some way to the left and right.
+        static bool Seen(Camera view, Vector3 at)
+        {
+            const float Margin = -0.05f;
+            for (int i = -1; i <= 1; i++)
+                if (RangedEnemy.IsOnScreen(view, at + Vector3.right * (i * Spread), Margin) || RangedEnemy.IsOnScreen(view, at + new Vector3(i * Spread, 2f, 0f), Margin))
+                    return true;
+            return false;
+        }
+
         // Returns null when nobody is left to come; the event goes on without them.
         public static SquadBrain Spawn(string name, string[] prefabs, Vector3 at, float difficulty, SquadRoutine routine, Vector3[] way)
         {
