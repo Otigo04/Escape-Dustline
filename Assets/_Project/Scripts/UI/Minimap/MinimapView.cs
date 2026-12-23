@@ -582,10 +582,16 @@ namespace Dustline.UI
             return skull;
         }
 
+        static bool OnRoof(Vector3 at)
+        {
+            StoreyBuilding building = StoreyBuilding.At(at);
+            return building != null && building.Storeys > 1 && Storeys.FloorOf(at.y) == building.Storeys - 1;
+        }
+
         static string ExitName(ExtractionZone zone)
         {
             if (zone != null && !string.IsNullOrEmpty(zone.DisplayName))
-                return zone.DisplayName;
+                return zone.DisplayName + (OnRoof(zone.transform.position) ? " (Roof)" : "");
             string name = zone != null ? zone.gameObject.name.Replace("Extraction Zone", "").Trim() : "";
             return string.IsNullOrEmpty(name) ? "Exit" : name;
         }

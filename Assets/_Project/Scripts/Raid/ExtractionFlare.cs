@@ -61,6 +61,8 @@ namespace Dustline.Raid
                 return;
 
             float time = Time.time + seed;
+            // FloorTracker hides the exit together with its roof, but knows nothing of lights
+            glow.enabled = !ring.forceRenderingOff;
             glow.intensity = 5f + Mathf.PerlinNoise(time * 9f, 0f) * 4f;
 
             // the rings breathe, faster while the player is leaving

@@ -11,6 +11,8 @@ namespace Dustline.World
     // - the player is outside and the building covers him: the roof and the storeys above him go in that 8 m field, the
     //   wall in front fades as usual (OcclusionFader)
     // - else the whole building shows
+    // Inside, a partition ("Inner...") between him and the camera is cut down like an outer wall. The stair to the roof
+    // ("Stair...") turns see-through while he is still below it, and its hut on the roof goes when it covers him.
     // An open building (the pipe bridge) has no walls to cut; from below only its supports are left.
     // Containers, loot, breakable props and enemies are not parts of the building, FloorTracker hides those.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -26,6 +28,8 @@ namespace Dustline.World
         // further away than this the building cannot be in the picture together with the player
         const float NearPlayer = 34f;
         const float UnblockDelay = 0.25f;
+        // up to this height over its storey the player still counts as below the next stair
+        const float StairSlack = 0.3f;
 
         static readonly List<StoreyBuilding> all = new List<StoreyBuilding>();
         static readonly Vector3[] outward = { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
@@ -35,7 +39,7 @@ namespace Dustline.World
         [SerializeField, Min(1)] int storeys = 1;
         [SerializeField] bool open;
 
-        enum Look { Normal, Hidden, Cut, Keep }
+        enum Look { Normal, Hidden, Cut, Keep, Ghost }
 
         sealed class Part
         {
@@ -45,6 +49,7 @@ namespace Dustline.World
             public bool Roof;
             // index into outward, -1 = not an outer wall
             public int Wall;
+            public bool AlongX, Inner, Stair;
             public int Field;
             public Bounds Bounds;
             public bool Solid;
@@ -124,16 +129,21 @@ namespace Dustline.World
                         r.gameObject.AddComponent<FadeGroup>();
                     Bounds b = r.bounds;
                     float top = b.max.y - floor * World.Storeys.Height;
+                    int wall = roof ? -1 : WallSide(r.transform, level);
+                    bool stair = r.name.StartsWith("Stair");
                     parts.Add(new Part
                     {
                         Renderer = r,
                         One = new Renderer[] { r },
                         Floor = floor,
                         Roof = roof,
-                        Wall = roof ? -1 : WallSide(r.transform, level),
+                        Wall = wall,
+                        AlongX = wall >= 0 ? wall % 2 == 0 : b.size.x > b.size.z,
+                        Inner = wall < 0 && r.name.StartsWith("Inner"),
+                        Stair = stair,
                         Field = FieldOf(b.center),
                         Bounds = b,
-                        Solid = top <= LowPart || b.size.x * b.size.z > FieldArea
+                        Solid = stair || top <= LowPart || b.size.x * b.size.z > FieldArea
                     });
                 }
             }
@@ -204,14 +214,14 @@ namespace Dustline.World
             {
                 if (part.Renderer == null)
                     continue;
-                Look want = LookOf(part, playerFloor, flat);
+                Look want = LookOf(part, player, playerFloor, toCamera, flat);
                 if (want != part.Look)
                     Set(part, want);
                 touched |= want != Look.Normal;
             }
         }
 
-        Look LookOf(Part part, int playerFloor, Vector3 toCamera)
+        Look LookOf(Part part, Vector3 player, int playerFloor, Vector3 toCamera, Vector3 flat)
         {
             bool blocking = !PlayerInside && Time.time < blockedUntil[part.Field];
             if (StoreyMath.Hidden(part.Floor, part.Roof, playerFloor, PlayerInside, blocking))
@@ -219,8 +229,25 @@ namespace Dustline.World
             if (!PlayerInside || part.Floor != playerFloor)
                 return Look.Normal;
             if (part.Wall >= 0)
-                return !open && Vector3.Dot(outward[part.Wall], toCamera) > 0.3f ? Look.Cut : Look.Keep;
+                return !open && Vector3.Dot(outward[part.Wall], flat) > 0.3f ? Look.Cut : Look.Keep;
+            if (part.Inner)
+                return StoreyMath.WallInFront(part.Bounds.center, part.AlongX, player, flat, part.Look == Look.Cut) ? Look.Cut : Look.Normal;
+            if (part.Stair && Covers(part, player, toCamera))
+            {
+                if (part.Floor == storeys - 1)
+                    return Look.Hidden;
+                if (player.y - World.Storeys.CentreHeight < part.Floor * World.Storeys.Height + StairSlack)
+                    return Look.Ghost;
+            }
             return part.Solid ? Look.Keep : Look.Normal;
+        }
+
+        // Stands this part between the camera and the player? With some slack before it comes back.
+        static bool Covers(Part part, Vector3 player, Vector3 toCamera)
+        {
+            Bounds b = part.Bounds;
+            b.Expand(part.Look == Look.Hidden || part.Look == Look.Ghost ? 0.9f : 0.3f);
+            return b.IntersectRay(new Ray(player, toCamera));
         }
 
         // The fields whose roof or upper storeys stand between the camera and the player.
@@ -238,6 +265,21 @@ namespace Dustline.World
                     {
                         blockedUntil[part.Field] = Time.time + UnblockDelay;
                         break;
+                    }
+            }
+
+            // A roof in one piece goes as a whole, so everything on it goes too: not only what stands in the field of its middle.
+            foreach (Part part in parts)
+            {
+                float until = blockedUntil[part.Field];
+                if (Time.time >= until || !StoreyMath.Hidden(part.Floor, part.Roof, playerFloor, false, true) || part.Bounds.size.x * part.Bounds.size.z <= FieldArea)
+                    continue;
+                for (int z = 0; z < rows; z++)
+                    for (int x = 0; x < columns; x++)
+                    {
+                        float atX = footprint.xMin + (x + 0.5f) * FieldSize, atZ = footprint.yMin + (z + 0.5f) * FieldSize;
+                        if (atX > part.Bounds.min.x && atX < part.Bounds.max.x && atZ > part.Bounds.min.z && atZ < part.Bounds.max.z)
+                            blockedUntil[z * columns + x] = Mathf.Max(blockedUntil[z * columns + x], until);
                     }
             }
         }
@@ -264,6 +306,9 @@ namespace Dustline.World
                 case Look.Cut:
                     fader.Hold(part, none, part.One, none);
                     break;
+                case Look.Ghost:
+                    fader.Hold(part, none, part.One, none);
+                    break;
                 case Look.Keep:
                     fader.Hold(part, none, none, part.One);
                     break;
@@ -276,7 +321,7 @@ namespace Dustline.World
             if (!part.Renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null || !filter.sharedMesh.isReadable)
                 return;
             float height = part.Floor * World.Storeys.Height + PlinthHeight;
-            Mesh mesh = WallCut.Below(filter.sharedMesh, filter.transform.localToWorldMatrix, height, part.Wall % 2 == 0);
+            Mesh mesh = WallCut.Below(filter.sharedMesh, filter.transform.localToWorldMatrix, height, part.AlongX);
 
             // "Chunk": the camera's fader leaves it alone
             var go = new GameObject("Chunk Plinth");

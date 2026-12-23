@@ -5,6 +5,13 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Nächster Build (noch nicht auf dem Handy)
+
+- **Treppen in Old Tungelheim sind frei zu sehen.** Was dich beim Hochgehen verdeckt, wird durchsichtig oder verschwindet: die obere Treppe, das Treppenhäuschen auf dem Dach und die Innenwände vor dir.
+- **Der Dach-Ausgang sieht nicht mehr so aus, als läge er neben dem Haus.** Er liegt ganz auf dem Dach, verschwindet zusammen mit dem Dach und heißt auf der Karte „Tower Rope (Roof)".
+
+---
+
 ## Build 10 – 23.12.2026 (iPhone)
 
 **Thema: Old Tungelheim**

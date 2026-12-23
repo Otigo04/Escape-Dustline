@@ -25,6 +25,18 @@ namespace Dustline.Tests
         public void FloorChangesWithSlack(int current, float feet, int expected) =>
             Assert.AreEqual(expected, StoreyMath.NextFloor(current, feet));
 
+        // The camera looks from the south-west. A wall along x at z 10, one along z at x 10.
+        [TestCase(true, 0f, 12f, false, true)]
+        [TestCase(true, 0f, 8f, false, false)]
+        [TestCase(false, 12f, 0f, false, true)]
+        [TestCase(false, 8f, 0f, false, false)]
+        // in the doorway it stays the way it is
+        [TestCase(true, 0f, 9.9f, true, true)]
+        [TestCase(true, 0f, 9.9f, false, false)]
+        [TestCase(true, 0f, 9.5f, true, false)]
+        public void PartitionInFrontOfThePlayerIsCut(bool alongX, float x, float z, bool cut, bool expected) =>
+            Assert.AreEqual(expected, StoreyMath.WallInFront(new Vector3(10f, 2f, 10f), alongX, new Vector3(x, 1f, z), new Vector3(-0.7f, 0f, -0.7f), cut));
+
         // part floor, roof, player floor, inside, blocking
         // 1. inside: the roof and everything above is gone, his own storey and those below stay
         [TestCase(2, true, 0, true, false, true)]

@@ -136,7 +136,7 @@
     { "id": "t_theatre", "map": "oldtown", "name": "the theatre", "x": 50, "z": -59, "w": 32, "d": 26, "floor": 0 },
     { "id": "t_exit_gate", "map": "oldtown", "name": "the City Gate", "x": -76, "z": -74, "r": 8, "floor": 0 },
     { "id": "t_exit_line", "map": "oldtown", "name": "the Last Line", "x": 58, "z": -140, "r": 8, "floor": 0 },
-    { "id": "t_exit_rope", "map": "oldtown", "name": "the Tower Rope", "x": -23, "z": 37, "r": 8, "floor": 2 },
+    { "id": "t_exit_rope", "map": "oldtown", "name": "the Tower Rope", "x": -25, "z": 37, "r": 8, "floor": 2 },
     { "id": "t_hour_1", "map": "oldtown", "name": "an hour door", "x": -26, "z": 48, "r": 3, "floor": 0 },
     { "id": "t_hour_2", "map": "oldtown", "name": "an hour door", "x": 30, "z": -43, "r": 3, "floor": 0 },
     { "id": "t_hour_3", "map": "oldtown", "name": "an hour door", "x": -60, "z": -42, "r": 3, "floor": 0 },

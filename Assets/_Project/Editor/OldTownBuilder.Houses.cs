@@ -239,7 +239,7 @@ namespace Dustline.EditorTools
                 {
                     GameObject stair = RoofStair(model, h, house);
                     if (stair != null)
-                        parts.Take(stair);
+                        parts.Take(stair, -1, "Stair");
                 }
                 LowerWalls(model);
                 parts.Take(model);

@@ -40,6 +40,7 @@ namespace Dustline.World
         float nextView;
         int round;
         bool registered;
+        ExtractionZone[] exits;
 
         public static FloorTracker Current { get; private set; }
 
@@ -143,6 +144,12 @@ namespace Dustline.World
                 View(LootPickup.Active[i].gameObject, LootPickup.Active[i].transform.position.y, false);
             for (int i = 0; i < Destructible.Active.Count; i++)
                 View(Destructible.Active[i].gameObject, Destructible.Active[i].transform.position.y, false);
+
+            // an exit on a roof goes with the roof, or its ring hangs in the air beside whoever stands below
+            exits ??= FindObjectsByType<ExtractionZone>();
+            foreach (ExtractionZone exit in exits)
+                if (exit != null)
+                    View(exit.gameObject, exit.transform.position.y, false);
 
             // destroyed, or no longer in any list
             gone.Clear();
