@@ -66,7 +66,8 @@ namespace Dustline.UI
             toastLabel.pickingMode = PickingMode.Ignore;
             safe.Add(toastLabel);
 
-            modal = new ModalHost(safe, ctx);
+            // on the whole screen, not in the safe area of the HUD: windows need the room (ModalHost keeps clear of the notch)
+            modal = new ModalHost(root, ctx);
             modal.Opened += () =>
             {
                 if (modal.Current == null || modal.Current.PausesGame)

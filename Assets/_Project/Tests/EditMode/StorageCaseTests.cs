@@ -451,7 +451,7 @@ namespace Dustline.Tests
                 OtherColumns = 7, OtherRows = StorageCases.Rows, PackMinWidth = 560f, OtherTabs = StorageCaseView.TabsHeight,
             };
 
-            float cell = InventoryWindow.PickCell(layout, out _);
+            float cell = InventoryWindow.Pick(layout).Cell;
 
             Assert.GreaterOrEqual(cell, InventoryWindow.MinCell);
             Assert.LessOrEqual(StorageCaseView.TabsHeight + 66f + StorageCases.Rows * cell + 4f, layout.Height);

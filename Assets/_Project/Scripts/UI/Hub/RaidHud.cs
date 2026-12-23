@@ -235,7 +235,7 @@ namespace Dustline.UI
         {
             VisualElement root = safe.parent;
             float width = root != null ? root.resolvedStyle.width : 0f;
-            Rect area = Screen.safeArea;
+            Rect area = ScreenInsets.SafeArea;
             if (!(width > 0f) || Screen.width <= 0 || (area == appliedSafeArea && Mathf.Approximately(width, appliedWidth)))
                 return;
 

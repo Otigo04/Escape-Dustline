@@ -451,7 +451,7 @@ namespace Dustline.UI
             if (root.resolvedStyle.width <= 0f || Screen.width <= 0)
                 return;
 
-            Rect safe = Screen.safeArea;
+            Rect safe = ScreenInsets.SafeArea;
             float k = root.resolvedStyle.width / Screen.width;
             // absolute children ignore padding, so the margins are the position of the safe area itself
             safeArea.style.left = 36f + safe.xMin * k;

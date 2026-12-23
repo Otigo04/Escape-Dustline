@@ -145,7 +145,13 @@ namespace Dustline.UI
             content = UiKit.Div("window-content");
             content.style.transformOrigin = new TransformOrigin(0f, 0f);
             body.Add(content);
-            body.RegisterCallback<GeometryChangedEvent>(e => Fit());
+            body.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                // more room than before (the insets changed): the page may grow back
+                if (fit < 1f && !card.ClassListContains("compact") && e.newRect.height > e.oldRect.height + 2f)
+                    SetFit(1f);
+                Fit();
+            });
             content.RegisterCallback<GeometryChangedEvent>(e => Fit());
             card.Add(body);
 
@@ -161,8 +167,27 @@ namespace Dustline.UI
 
             layer.Add(card);
             root.Add(layer);
+            // turning the phone around moves the notch to the other side without changing the size of the screen
+            layer.schedule.Execute(ApplyInsets).Every(500);
 
             ctx.State.Changed += OnStateChanged;
+        }
+
+        const float EdgeX = 12f, EdgeY = 10f;
+
+        // The window fills the screen except for the notch and the round corners; the dimmed background covers those too.
+        void ApplyInsets()
+        {
+            float width = layer.parent != null ? layer.parent.resolvedStyle.width : 0f;
+            if (!(width > 0f) || Screen.width <= 0)
+                return;
+
+            float k = width / Screen.width;
+            ScreenInsets i = ScreenInsets.ForWindows(ScreenInsets.SafeArea, Screen.width, Screen.height, Screen.orientation);
+            layer.style.paddingLeft = Mathf.Max(EdgeX, i.Left * k);
+            layer.style.paddingRight = Mathf.Max(EdgeX, i.Right * k);
+            layer.style.paddingTop = Mathf.Max(EdgeY, i.Top * k);
+            layer.style.paddingBottom = Mathf.Max(EdgeY, i.Bottom * k);
         }
 
         public void Dispose()
@@ -196,6 +221,7 @@ namespace Dustline.UI
                 header.SendToBack();
             ShowSpeech(window);
 
+            ApplyInsets();
             window.OnOpen();
             SetFit(1f);
             // a window that opens starts at the top of its lists: only its own rebuilds keep their places

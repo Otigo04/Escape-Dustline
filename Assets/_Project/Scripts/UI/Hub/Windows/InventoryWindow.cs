@@ -23,13 +23,18 @@ namespace Dustline.UI
         public const float DetailWidth = 290f;
         // its top edge, below the close button in the corner
         const float DetailTop = 84f;
+        // Under the right grid instead, where that makes the cells bigger: at least this tall, never taller than the maximum.
+        public const float DetailMinHeight = 206f;
+        const float DetailMaxHeight = 260f;
+        const float DetailGap = 12f;
+        const float CloseButtonRoom = 92f;   // the close button floats over the end of the right title line
         const float GearFoot = 40f;      // the armor line under the worn gear
         const float SafeHead = 38f;      // the line above the safe container (with its margin)
         const float ColumnGaps = 24f;
         const float PerColumn = 22f;     // margins around each column
-        const int StashColumns = 7;    // stash columns on screen
-        // the backpack column is never narrower than its title line with the "Store loot" button
-        const float PackHeadWithButton = 560f;
+        const int StashColumns = 6;    // stash columns on screen, the others are swiped in
+        // the backpack column is never narrower than its title line ("Hauler Pack  14 / 42")
+        const float PackHeadWidth = 400f;
 
         readonly string title;
         readonly GridInventory mine;
@@ -101,11 +106,18 @@ namespace Dustline.UI
         VisualElement gearColumn, leftColumn, rightColumn;
         ScrollView backpackScroll;
         int backpackRows = 3;
+        bool detailBelow;
+        VisualElement columnsRow, rightHeadLine, safeHead;
         float cell = DefaultCell;
         VisualElement viewport;
         ScrollView stashScroll, safeScroll;
         VisualElement mineGrid, otherGrid, safeGrid, detail, revealFill;
         Label mineTitle, mineInfo, otherInfo, safeInfo;
+
+        // In the raid the safe container of a big backpack lies under the crate, so the pack has the whole height.
+        // Smaller packs have room for it below them, and the storage is tall itself.
+        public const int TallPack = 6;
+        bool SafeRight => Safe != null && !OtherScrolls && mine.Height >= TallPack;
 
         public InventoryWindow(string title, GridInventory mine, GridInventory other, string otherTitle)
         {
@@ -153,6 +165,7 @@ namespace Dustline.UI
         {
             var root = UiKit.Div("gv-root");
             var columns = UiKit.Div("gv-columns");
+            columnsRow = columns;
 
             // what is worn: a column of its own, one slot under the other, as big as the cells
             gearColumn = null;
@@ -171,8 +184,6 @@ namespace Dustline.UI
             leftHead.Add(mineTitle);
             mineInfo = UiKit.Text("", "gv-info");
             leftHead.Add(mineInfo);
-            if (PutAllLabel != null)
-                leftHead.Add(UiKit.Btn(PutAllLabel, PutAll, "btn-small"));
             left.Add(leftHead);
             mineGrid = CreateGrid(mine);
             // The whole backpack is on screen: Fit shrinks the cells for a big pack. Only if that would make them
@@ -189,16 +200,21 @@ namespace Dustline.UI
             backpackScroll.Add(mineGrid);
             left.Add(backpackScroll);
 
-            // the safe container: one row under the backpack, scrolls sideways when it is wider than the backpack view
+            columns.Add(left);
+
+            var right = UiKit.Div("gv-column");
+            rightColumn = right;
+
+            // the safe container: one row under the backpack (in the raid: under the crate), scrolls sideways when it is too wide
+            safeHead = null;
             safeGrid = null;
             safeScroll = null;
             if (Safe != null)
             {
-                var safeHead = UiKit.Div("gv-safe-head");
+                safeHead = UiKit.Div("gv-safe-head");
                 safeHead.Add(UiKit.Text("Safe container", "gv-safe-title"));
                 safeInfo = UiKit.Text("", "gv-safe-info");
                 safeHead.Add(safeInfo);
-                left.Add(safeHead);
                 safeGrid = CreateGrid(Safe);
                 safeGrid.AddToClassList("gv-safe");
                 safeScroll = new ScrollView(ScrollViewMode.Horizontal);
@@ -210,25 +226,24 @@ namespace Dustline.UI
                 safeScroll.nestedInteractionKind = ScrollView.NestedInteractionKind.ForwardScrolling;
                 DragScroll.Enable(safeScroll);
                 safeScroll.Add(safeGrid);
-                left.Add(safeScroll);
             }
 
-            columns.Add(left);
-
-            var right = UiKit.Div("gv-column");
-            rightColumn = right;
             // tabs already say what is shown and how full it is
             VisualElement tabs = OtherTabs();
             if (tabs != null)
                 right.Add(tabs);
             var rightHead = UiKit.Div("gv-head");
+            rightHeadLine = rightHead;
             if (tabs == null)
                 rightHead.Add(UiKit.Text(otherTitle, "gv-title"));
             otherInfo = UiKit.Text("", "gv-info");
             // the sort button follows the count and stays clear of the close button on the right
             otherInfo.style.flexGrow = 0f;
-            if (OtherScrolls && tabs == null)
+            // a container says here that things are still turning up
+            if ((OtherScrolls || Loot != null) && tabs == null)
                 rightHead.Add(otherInfo);
+            if (PutAllLabel != null)
+                rightHead.Add(UiKit.Btn(PutAllLabel, PutAll, "btn-small", "btn-accent"));
             if (CanSortOther)
             {
                 Button sort = UiKit.Btn("Sort", SortOther, "btn-small");
@@ -270,9 +285,7 @@ namespace Dustline.UI
             columns.Add(right);
 
             detail = UiKit.Div("gv-detail");
-            detail.style.width = DetailWidth;
-            detail.style.marginTop = DetailTop;
-            columns.Add(detail);
+            PlaceDetail();
             root.Add(columns);
             body.Add(root);
 
@@ -299,47 +312,109 @@ namespace Dustline.UI
             public bool Gear;
             public int PackColumns, PackRows;
             public int SafeRows;           // 0 without a safe container
+            public bool SafeRight;         // the safe container lies under the right grid, not under the backpack
             public float PackMinWidth;     // the title line of the backpack column, 0 if it is short
             public int OtherColumns, OtherRows;
             public float OtherTabs;        // height of the tabs above the right grid, 0 without
         }
 
+        public struct Plan
+        {
+            public float Cell;
+            public int VisibleRows;     // backpack rows on screen, the rest is scrolled
+            public bool DetailBelow;    // the detail panel lies under the right grid instead of taking a column
+        }
+
         // The biggest cell that shows every grid whole, the backpack included, without the page scrolling.
-        // A big backpack shrinks the cells down to MinCell; rows that still do not fit are scrolled (visibleRows < PackRows).
-        public static float PickCell(Layout l, out int visibleRows)
+        // A big backpack shrinks the cells down to MinCell; rows that still do not fit are scrolled (VisibleRows < PackRows).
+        // The detail panel goes where it costs the cells the least.
+        public static Plan Pick(Layout l)
+        {
+            Plan beside = Pick(l, false), below = Pick(l, true);
+            return below.Cell > beside.Cell ? below : beside;
+        }
+
+        static Plan Pick(Layout l, bool detailBelow)
         {
             float room = l.Height - HeadHeight - 14f;
+            float safeHead = l.SafeRows > 0 ? SafeHead + 4f : 0f;
             int columns = (l.Gear ? 1 : 0) + l.PackColumns + l.OtherColumns;
-            int panels = (l.Gear ? 3 : 2) + 1;   // the detail panel is a column too
-            float free = l.Width - ColumnGaps - panels * PerColumn - DetailWidth;
+            int panels = (l.Gear ? 3 : 2) + (detailBelow ? 0 : 1);
+            float free = l.Width - ColumnGaps - panels * PerColumn - (detailBelow ? 0f : DetailWidth);
             float byWidth = free / Mathf.Max(1, columns);
             // a narrow pack under a long title line: the column is as wide as the line, the other grids share the rest
             if (l.PackMinWidth > 0f && l.PackColumns * byWidth < l.PackMinWidth)
                 byWidth = (free - l.PackMinWidth) / Mathf.Max(1, columns - l.PackColumns);
             float byGear = l.Gear ? (room - GearFoot) / 5f : MaxCell;
-            float byOther = (room - l.OtherTabs) / Mathf.Max(1, l.OtherRows);
+
+            // the right column: its grid, in the raid the safe container, maybe the detail panel
+            float otherRoom = room - 4f - l.OtherTabs - (l.SafeRight ? safeHead : 0f) - (detailBelow ? DetailGap + DetailMinHeight : 0f);
+            float byOther = otherRoom / Mathf.Max(1, l.OtherRows + (l.SafeRight ? l.SafeRows : 0));
             float rest = Mathf.Min(MaxCell, byGear, byOther, byWidth);
 
-            // the backpack column: its rows, then the safe container with its title line
-            float packRoom = room - 4f - (l.SafeRows > 0 ? SafeHead + 4f : 0f);
-            float byPack = packRoom / Mathf.Max(1, l.PackRows + l.SafeRows);
+            // the backpack column: its rows, at home the safe container with its title line
+            int safeRows = l.SafeRight ? 0 : l.SafeRows;
+            float packRoom = room - 4f - (l.SafeRight ? 0f : safeHead);
+            float byPack = packRoom / Mathf.Max(1, l.PackRows + safeRows);
             float best = Mathf.Max(1f, Mathf.Floor(Mathf.Min(rest, Mathf.Max(MinCell, byPack))));
 
-            visibleRows = Mathf.Clamp(Mathf.FloorToInt((packRoom - l.SafeRows * best) / best + 0.001f), 1, Mathf.Max(1, l.PackRows));
-            return best;
+            return new Plan
+            {
+                Cell = best,
+                VisibleRows = Mathf.Clamp(Mathf.FloorToInt((packRoom - safeRows * best) / best + 0.001f), 1, Mathf.Max(1, l.PackRows)),
+                DetailBelow = detailBelow
+            };
         }
 
-        float PackMinWidth => PutAllLabel != null ? PackHeadWithButton : 0f;
+        // Puts the safe container and the detail panel where they belong; a changed backpack can move both.
+        void PlaceDetail()
+        {
+            VisualElement safeParent = SafeRight ? rightColumn : leftColumn;
+            if (safeHead != null && safeHead.parent != safeParent)
+            {
+                safeParent.Add(safeHead);
+                safeParent.Add(safeScroll);
+                if (detail.parent == rightColumn)
+                    detail.BringToFront();
+            }
+
+            VisualElement parent = detailBelow ? rightColumn : columnsRow;
+            if (detail.parent != parent)
+                parent.Add(detail);
+            detail.EnableInClassList("below", detailBelow);
+            detail.style.width = detailBelow ? StyleKeyword.Auto : new StyleLength(DetailWidth);
+            detail.style.marginTop = detailBelow ? DetailGap : DetailTop;
+            rightHeadLine.style.paddingRight = detailBelow ? CloseButtonRoom : 0f;
+
+            float height = viewport != null ? viewport.layout.height : float.NaN;
+            if (!(height > 0f))
+                return;
+
+            // beside: from below the close button down to the foot of the grids; below: what the right column leaves
+            if (detailBelow)
+            {
+                float used = HeadHeight + OtherTabsHeight + other.Height * cell + 4f + DetailGap;
+                if (SafeRight)
+                    used += SafeHead + 4f + Safe.Height * cell;
+                detail.style.height = Mathf.Min(DetailMaxHeight, height - 14f - used);
+            }
+            else
+            {
+                detail.style.height = height - 14f - DetailTop;
+            }
+        }
+
+        float PackMinWidth => PutAllLabel != null ? PackHeadWidth : 0f;
 
         // Picks the cell size for the room the window has. True if it changed.
         bool Fit()
         {
             float width = viewport != null ? viewport.layout.width : float.NaN;
             float height = viewport != null ? viewport.layout.height : float.NaN;
-            float best = DefaultCell;
+            var plan = new Plan { Cell = DefaultCell, VisibleRows = backpackRows, DetailBelow = detailBelow };
             if (width > 0f && height > 0f)
             {
-                best = PickCell(new Layout
+                plan = Pick(new Layout
                 {
                     Width = width,
                     Height = height,
@@ -347,19 +422,20 @@ namespace Dustline.UI
                     PackColumns = mine.Width,
                     PackRows = mine.Height,
                     SafeRows = Safe != null ? Safe.Height : 0,
+                    SafeRight = SafeRight,
                     PackMinWidth = PackMinWidth,
                     OtherColumns = OtherScrolls ? StashColumns : other.Width,
                     OtherRows = other.Height,
                     OtherTabs = OtherTabsHeight,
-                }, out backpackRows);
-
-                // the panel with the chosen item runs from below the close button down to the foot of the grids
-                if (detail != null)
-                    detail.style.height = height - 14f - DetailTop;
+                });
             }
 
-            bool changed = !Mathf.Approximately(best, cell);
-            cell = best;
+            bool changed = !Mathf.Approximately(plan.Cell, cell) || plan.DetailBelow != detailBelow || plan.VisibleRows != backpackRows;
+            cell = plan.Cell;
+            backpackRows = plan.VisibleRows;
+            detailBelow = plan.DetailBelow;
+            if (detail != null)
+                PlaceDetail();
             if (stashScroll != null)
             {
                 stashScroll.style.width = cell * StashColumns + 4;
@@ -542,7 +618,7 @@ namespace Dustline.UI
             Paint(mineGrid, mine, mine.Width);
             if (safeGrid != null)
             {
-                safeScroll.style.width = viewWidth;
+                safeScroll.style.width = SafeRight ? other.Width * cell + 4 : viewWidth;
                 safeScroll.style.height = Safe.Height * cell + 4;
                 Paint(safeGrid, Safe, Safe.Width);
                 safeInfo.text = $"{Safe.UsedCells} / {Safe.Capacity}  |  kept if you die";
@@ -563,7 +639,7 @@ namespace Dustline.UI
             mineTitle.text = PackName(Gear);
             mineInfo.text = $"{mine.UsedCells} / {mine.Capacity}";
             mineInfo.EnableInClassList("full", mine.UsedCells >= mine.Capacity);
-            otherInfo.text = $"{other.UsedCells} / {other.Capacity}";
+            otherInfo.text = OtherScrolls ? $"{other.UsedCells} / {other.Capacity}" : Loot != null && !Loot.FullyRevealed ? "Searching..." : "";
             PaintDetail();
         }
 
@@ -658,6 +734,7 @@ namespace Dustline.UI
         void PaintDetail()
         {
             detail.Clear();
+            detail.RemoveFromClassList("idle");
             ItemDefinition worn = Gear != null && selectedSlot != EquipSlot.None ? Gear.Get(selectedSlot) : null;
             if (worn != null)
             {
@@ -674,9 +751,8 @@ namespace Dustline.UI
             selectedSlot = EquipSlot.None;
             if (selected == null)
             {
-                detail.Add(UiKit.Text(Loot != null && !Loot.FullyRevealed
-                    ? "Searching the contents..."
-                    : "Tap an item, then where it should go. Tap it twice to move it across.", "gv-hint"));
+                detail.Add(UiKit.Text("Tap an item, then where it should go. Tap it twice to move it across.", "gv-hint"));
+                detail.AddToClassList("idle");
                 return;
             }
 
@@ -715,26 +791,28 @@ namespace Dustline.UI
         // the buttons below it always keep their place.
         void PaintItemInfo(ItemDefinition item, int count, float wear = 0f)
         {
+            var info = UiKit.Div("gv-detail-info");
+            detail.Add(info);
             var head = UiKit.Div("gv-detail-head");
             head.Add(UiKit.ItemIcon(item, "gv-detail-icon"));
             var name = UiKit.Text(count > 1 ? $"{item.DisplayName}  x{count}" : item.DisplayName, "gv-detail-name");
             name.style.color = RarityColors.Get(item.Rarity);
             head.Add(name);
-            detail.Add(head);
+            info.Add(head);
 
-            detail.Add(UiKit.Text($"{item.Rarity}  |  worth {item.SellValue} c", "gv-detail-sub"));
+            info.Add(UiKit.Text($"{item.Rarity}  |  worth {item.SellValue} c", "gv-detail-sub"));
             if (GearWear.Wears(item))
             {
                 Label durability = UiKit.Text(GearWear.IsBroken(wear) ? "BROKEN, repair in the forge" : $"Durability {GearWear.Percent(wear)}%",
                     "gv-detail-sub");
                 durability.EnableInClassList("broken", GearWear.IsBroken(wear));
-                detail.Add(durability);
+                info.Add(durability);
             }
 
             string stats = WindowParts.StatsText(item);
             string about = string.IsNullOrEmpty(stats) || stats == item.Description ? item.Description : stats;
             if (!string.IsNullOrEmpty(about))
-                detail.Add(UiKit.Text(about, "gv-detail-about"));
+                info.Add(UiKit.Text(about, "gv-detail-about"));
         }
 
         // ----- Worn gear (raid) -----

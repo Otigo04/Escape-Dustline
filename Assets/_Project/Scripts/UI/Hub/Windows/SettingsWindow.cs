@@ -29,7 +29,6 @@ namespace Dustline.UI
             left.Add(SliderRow("Master volume", S.masterVolume, 0f, 1f, v => S.masterVolume = v, Percent));
             left.Add(SliderRow("Music", S.musicVolume, 0f, 1f, v => S.musicVolume = v, Percent));
             left.Add(SliderRow("Effects", S.sfxVolume, 0f, 1f, v => S.sfxVolume = v, Percent));
-            left.Add(SwitchRow("Vibration", S.vibration, v => S.vibration = v));
 
             left.Add(WindowParts.Section("Graphics"));
             // Graphics: Auto picks by the device; the level changes resolution, anti-aliasing, shadows and how much the
@@ -42,8 +41,6 @@ namespace Dustline.UI
             }));
             left.Add(graphicsNote);
             left.Add(ChoiceRow("Frame rate", new[] { "30 FPS", "60 FPS" }, S.targetFps >= 60 ? 1 : 0, i => S.targetFps = i == 0 ? 30 : 60));
-            left.Add(SwitchRow("Screen shake", S.screenShake, v => S.screenShake = v));
-            left.Add(SwitchRow("Damage numbers", S.damageNumbers, v => S.damageNumbers = v));
 
             right.Add(WindowParts.Section("Controls"));
             right.Add(SliderRow("Stick size", S.stickSize, 0.7f, 1.5f, v => S.stickSize = v, v => $"{Mathf.RoundToInt(v * 100f)}%"));
@@ -51,13 +48,19 @@ namespace Dustline.UI
             right.Add(SwitchRow("Floating sticks", S.floatingSticks, v => S.floatingSticks = v));
             right.Add(SliderRow("Aim sensitivity", S.aimSensitivity, 0.5f, 2f, v => S.aimSensitivity = v, v => $"{v:0.0}x"));
 
-            right.Add(WindowParts.Section("About"));
-            right.Add(UiKit.Text($"Escape Dustline  |  version {Application.version}", "row-sub"));
-            right.Add(UiKit.Text("A one-person project by Orhan.", "row-sub"));
+            // both columns about equally tall: the page is scaled to fit, one long column would make all of it small
+            right.Add(WindowParts.Section("Feedback"));
+            right.Add(SwitchRow("Vibration", S.vibration, v => S.vibration = v));
+            right.Add(SwitchRow("Screen shake", S.screenShake, v => S.screenShake = v));
+            right.Add(SwitchRow("Damage numbers", S.damageNumbers, v => S.damageNumbers = v));
 
-            right.Add(WindowParts.Section("Data"));
+            left.Add(WindowParts.Section("About"));
+            left.Add(UiKit.Text($"Escape Dustline  |  version {Application.version}  |  a one-person project by Orhan", "row-sub"));
             var reset = UiKit.Btn("Reset settings", ResetSettings, "btn-small");
-            right.Add(reset);
+            reset.style.alignSelf = Align.FlexStart;
+            reset.style.marginLeft = 0f;
+            reset.style.marginTop = 10f;
+            left.Add(reset);
         }
 
         // "Auto: Medium on this device" / "Fewer effect lights, sharper picture ..." in one short line
