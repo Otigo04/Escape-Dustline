@@ -11,7 +11,7 @@ namespace Dustline.Raid
     //  - Small: a cup, a chessboard, washing on a line. Boxes and drums in the colours of the kit, too small for a model of
     //    their own. Raise makes meshes of them, one per colour and chunk, for the builder to fold into its own chunks.
     //  - Blocks: what is solid of the small things (a table, a bed of beans).
-    // Poppies and grass are a list of their own (Meadow): big, flat, without shadows. Cars are painted by PaintOf.
+    // Poppies and grass are lists of their own (Meadow, Strays): patches of the kit and single flowers around them. Cars are painted by PaintOf.
     // Nothing stands on a way, in the lane of the tank, on the belt, before a door or in the arena (CheckpointContentTests).
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class CheckpointDressing
@@ -572,16 +572,18 @@ namespace Dustline.Raid
         public static void Raise(Transform parent, System.Func<string, Color32, Material> material, float chunk = 32f)
         {
             var byChunk = new SortedDictionary<(int x, int z), SortedDictionary<string, (List<Vector3> corners, List<int> triangles)>>();
+            var all = new List<Small>(Strays);
             foreach (Scene scene in Scenes)
-                foreach (Small s in scene.Smalls)
-                {
-                    var key = (Mathf.FloorToInt(s.Center.x / chunk), Mathf.FloorToInt(s.Center.z / chunk));
-                    if (!byChunk.TryGetValue(key, out var colors))
-                        byChunk[key] = colors = new SortedDictionary<string, (List<Vector3>, List<int>)>(System.StringComparer.Ordinal);
-                    if (!colors.TryGetValue(s.Color, out var lists))
-                        colors[s.Color] = lists = (new List<Vector3>(), new List<int>());
-                    Shape(s, lists.corners, lists.triangles);
-                }
+                all.AddRange(scene.Smalls);
+            foreach (Small s in all)
+            {
+                var key = (Mathf.FloorToInt(s.Center.x / chunk), Mathf.FloorToInt(s.Center.z / chunk));
+                if (!byChunk.TryGetValue(key, out var colors))
+                    byChunk[key] = colors = new SortedDictionary<string, (List<Vector3>, List<int>)>(System.StringComparer.Ordinal);
+                if (!colors.TryGetValue(s.Color, out var lists))
+                    colors[s.Color] = lists = (new List<Vector3>(), new List<int>());
+                Shape(s, lists.corners, lists.triangles);
+            }
             foreach (var pair in byChunk)
             {
                 var holder = new GameObject($"Small Things {pair.Key.x} {pair.Key.z}");
@@ -613,7 +615,7 @@ namespace Dustline.Raid
 
         // Made when first asked for, like the lists of the layout it reads.
         static Scene[] ownScenes;
-        public static Scene[] Scenes => ownScenes ??= Together(Queue(), Town(), Border(), ImpoundYard(), Strip(), Banks(), Village(), CheckpointRooms.Village());
+        public static Scene[] Scenes => ownScenes ??= Together(Queue(), Town(), Border(), ImpoundYard(), Strip(), Banks(), Village(), WestLawn(), StaffYard(), Asphalt(), VillageGardens(), CheckpointRooms.Village());
 
         static Scene[] Together(params IEnumerable<Scene>[] parts)
         {
@@ -1742,59 +1744,661 @@ namespace Dustline.Raid
             });
         }
 
+        // ----- more of them: the west lawn, the staff yard, cover on the asphalt, the village that prepared too much -----
+
+        static IEnumerable<Scene> WestLawn()
+        {
+            yield return new Scene("potatoes", Zone.LongQueue, -110.6f, -56.8f, "In the third week somebody buried his potatoes so that they would not be stolen. In the sixth week he had a field.", s =>
+            {
+                for (int row = 0; row < 5; row++)
+                {
+                    float z = -2.8f + row * 1.35f;
+                    s.Box(0f, 0f, z, 7.4f, 0.12f, 0.62f, "soil_d", row % 2 * 1.5f - 0.7f);
+                    for (int i = 0; i < 9; i++)
+                        // the last ones in the last row are dug out already
+                        if (row < 4 || i < 5)
+                            s.Drum(-3.2f + i * 0.8f, 0.11f, z + (i * 5 + row) % 3 * 0.06f - 0.06f, 0.19f, 0.2f + (i * 3 + row) % 4 * 0.04f, (i + row) % 4 == 0 ? "grass" : "grass_d", 5);
+                }
+                s.Drum(1.6f, 0.05f, 2.7f, 0.22f, 0.26f, "wood_l");
+                s.Drum(1.6f, 0.28f, 2.7f, 0.19f, 0.07f, "canvas_d", 6);
+                s.Bar(2.6f, 0f, 2.5f, 2.9f, 1.25f, 2.6f, 0.045f, "wood_l");
+                s.Box(2.58f, 0f, 2.49f, 0.2f, 0.24f, 0.03f, "steel");
+                s.Board(-4.3f, 2.2f, 10f, 0.9f, 0.5f, "white", "petrol", "coral");
+            });
+            yield return new Scene("laundrette", Zone.LongQueue, -88f, -43f, "The laundrette. One tub for whites, one for coloureds, one for uniforms of guards who asked very politely.", s =>
+            {
+                s.P("Camp_Washing", 0f, 2.2f, 82f);
+                string[] water = { "white", "coral", "olive" };
+                for (int i = 0; i < 3; i++)
+                {
+                    s.Drum(-1.5f + i * 1.3f, 0f, -2.4f, 0.46f, 0.52f, "steel", 10);
+                    s.Drum(-1.5f + i * 1.3f, 0.5f, -2.4f, 0.4f, 0.03f, "sky", 10);
+                    s.Box(-1.4f + i * 1.3f, 0.52f, -2.3f, 0.34f, 0.07f, 0.26f, water[i], i * 40f);
+                    s.Solid(-1.5f + i * 1.3f, -2.4f, 0.8f, 0.8f, 0.55f);
+                }
+                s.Table(0f, -4.2f, 1.9f, 0.7f, "wood", 4f);
+                for (int i = 0; i < 4; i++)
+                    s.Box(-0.68f + i * 0.45f, 0.75f, -4.2f, 0.34f, 0.1f + i % 3 * 0.07f, 0.44f, new[] { "white", "sky", "blossom", "olive" }[i], 4f);
+                s.Stool(1.7f, -4.1f, "mint");
+            });
+            yield return new Scene("prams", Zone.LongQueue, -101.6f, -51f, "Eleven weeks are long enough to outgrow a pram. They stand here in a row, in case somebody small moves in.", s =>
+            {
+                string[] hood = { "petrol", "cloth_r", "cream", "olive", "sky", "coral" };
+                for (int i = 0; i < 6; i++)
+                {
+                    float x = -3.1f + i * 1.2f, z = Mathf.Sin(i * 1.4f) * 0.16f;
+                    s.Box(x, 0.42f, z, 0.46f, 0.3f, 0.82f, hood[i]);
+                    s.Box(x, 0.7f, z + 0.24f, 0.48f, 0.3f, 0.34f, hood[i], 0f, 14f);
+                    s.Box(x, 0.72f, z - 0.14f, 0.36f, 0.04f, 0.4f, "white");
+                    s.Bar(x, 0.62f, z + 0.4f, x, 0.98f, z + 0.72f, 0.05f, "steel");
+                    foreach (float a in new[] { -0.25f, 0.25f })
+                        foreach (float b in new[] { -0.28f, 0.28f })
+                            s.Box(x + a, 0f, z + b, 0.04f, 0.32f, 0.32f, "rubber", 0f, 45f);
+                    s.Solid(x, z, 0.5f, 0.8f, 0.9f);
+                }
+                // a hen has moved in
+                s.Drum(-0.7f, 0.76f, -0.2f, 0.13f, 0.18f, "white", 6);
+                s.Drum(-0.7f, 0.92f, -0.3f, 0.06f, 0.12f, "white", 5);
+                s.Box(-0.7f, 1.03f, -0.3f, 0.03f, 0.05f, 0.08f, "poppy");
+            });
+            yield return new Scene("home_stage", Zone.LongQueue, -121.8f, -58.4f, "The Lane Three Theatre, tonight: The Visa, a comedy in one act. The act has been running for nine weeks.", s =>
+            {
+                // the boards, on pallets, with a curtain of bed sheets
+                for (int i = 0; i < 7; i++)
+                    s.Box(-1.8f + i * 0.6f, 0f, 1.2f, 0.56f, 0.34f, 2.4f, i % 3 == 1 ? "wood_l" : "wood");
+                s.Solid(0f, 1.2f, 4.2f, 2.4f, 0.36f);
+                foreach (float x in new[] { -2f, 2f })
+                    s.Box(x, 0.34f, 2.3f, 0.09f, 2.1f, 0.09f, "wood_d");
+                s.Bar(-2f, 2.4f, 2.3f, 2f, 2.4f, 2.3f, 0.05f, "wood_d");
+                for (int i = 0; i < 9; i++)
+                    if (i < 3 || i > 5)
+                        s.Box(-1.76f + i * 0.44f, 0.4f, 2.3f + i % 2 * 0.08f, 0.44f, 1.98f, 0.05f, i % 2 == 0 ? "cloth_r" : "poppy");
+                for (int i = 0; i < 5; i++)
+                    s.Drum(-1.6f + i * 0.8f, 0.34f, 0.14f, 0.08f, 0.13f, "hazard", 6);
+                s.Chair(0.5f, 1.3f, 20f, "white");
+                s.Table(-0.7f, 1.4f, 0.7f, 0.5f, "wood_l", 0f, 0.9f);
+                for (int row = 0; row < 3; row++)
+                    s.Bench(row * 0.3f - 0.3f, -1.5f - row * 1.2f, 3f, row * 2f - 2f, row == 1 ? "coral" : "wood");
+            });
+            yield return new Scene("look_out", Zone.LongQueue, -125.4f, -31f, "From the ladder one sees over the cars to the wall. Ten minutes each, and whoever comes down has to tell the others.", s =>
+            {
+                foreach (float x in new[] { -0.36f, 0.36f })
+                {
+                    s.Bar(x, 0f, -0.8f, x * 0.8f, 2.3f, 0f, 0.07f, "wood_l");
+                    s.Bar(x, 0f, 0.8f, x * 0.8f, 2.3f, 0f, 0.07f, "wood_l");
+                }
+                for (int i = 1; i < 7; i++)
+                    s.Box(0f, i * 0.32f, -0.8f + i * 0.111f, 0.66f, 0.05f, 0.08f, "wood");
+                s.Box(0f, 2.28f, 0f, 0.7f, 0.06f, 0.5f, "coral");
+                s.Solid(0f, 0f, 0.8f, 1.6f, 2.2f);
+                s.Bench(2.2f, -0.6f, 1.8f, 80f);
+                s.Stool(1f, -2f, "mint");
+                s.Tally(-1.6f, -2.2f, 15);
+            });
+            yield return new Scene("sundial", Zone.LongQueue, -125.2f, -44f, "They sold their watches in the fourth week. The sun is free, it only stops when it rains, and then nobody has an appointment.", s =>
+            {
+                s.Bar(0f, 0f, 0f, 0f, 1.7f, 0.5f, 0.09f, "hazard");
+                for (int i = 0; i < 9; i++)
+                {
+                    float a = (i - 4f) * 0.34f;
+                    float x = Mathf.Sin(a) * 2f, z = Mathf.Cos(a) * 2f;
+                    s.Drum(x, 0f, z, 0.17f, 0.1f + i % 3 * 0.03f, i == 4 ? "white" : "concrete", 6);
+                    s.Box(x * 1.18f, 0.012f, z * 1.18f, 0.06f, 0.012f, 0.26f, "line", a * Mathf.Rad2Deg);
+                }
+                s.DeckChair(1.3f, -1.4f, 40f, "tent_b");
+            });
+            yield return new Scene("hen_house", Zone.LongQueue, -88.4f, -61.6f, "The hen house has four doors, all of them from a car. The hens use the one of the driver.", s =>
+            {
+                s.Box(0f, 0.3f, 0f, 1.7f, 0.95f, 1.1f, "wood_l", 8f);
+                s.Box(-0.42f, 0.4f, -0.58f, 0.7f, 0.74f, 0.05f, "blue", 8f);
+                s.Box(0.4f, 0.4f, -0.7f, 0.7f, 0.74f, 0.05f, "red", 30f);
+                s.Box(-0.42f, 0.8f, -0.61f, 0.5f, 0.26f, 0.02f, "glass", 8f);
+                s.Box(0f, 1.25f, -0.32f, 1.9f, 0.06f, 0.8f, "rust", 8f, -24f);
+                s.Box(0f, 1.25f, 0.34f, 1.9f, 0.06f, 0.8f, "rust", 8f, 24f);
+                foreach (float x in new[] { -0.7f, 0.7f })
+                    s.Box(x, 0f, 0f, 0.1f, 0.3f, 0.9f, "wood_d", 8f);
+                s.Solid(0f, 0f, 1.8f, 1.2f, 1.4f, 8f);
+                for (int i = 0; i < 6; i++)
+                {
+                    float x = -2.1f + i * 0.86f, z = -1.7f + Mathf.Sin(i * 2.1f) * 0.6f;
+                    string feathers = i % 3 == 0 ? "leather" : "white";
+                    s.Drum(x, 0.1f, z, 0.13f, 0.19f, feathers, 6);
+                    s.Drum(x + 0.12f, 0.24f, z, 0.06f, 0.15f, feathers, 5);
+                    s.Box(x + 0.12f, 0.38f, z, 0.08f, 0.05f, 0.03f, "poppy");
+                    s.Box(x, 0f, z, 0.03f, 0.1f, 0.1f, "hazard");
+                }
+            });
+        }
+
+        static IEnumerable<Scene> StaffYard()
+        {
+            yield return new Scene("table_tennis", Zone.CustomsHall, -57f, 60.6f, "Table tennis over a net of red tape. The ball was declared, stamped and sealed after every set.", s =>
+            {
+                s.Table(0f, 0f, 2.7f, 1.5f, "petrol", 0f, 0.76f);
+                s.Box(0f, 0.765f, 0f, 0.04f, 0.006f, 1.5f, "white");
+                s.Box(0f, 0.77f, 0f, 0.02f, 0.15f, 1.6f, "poppy");
+                s.Box(-0.9f, 0.77f, 0.3f, 0.17f, 0.025f, 0.24f, "red", 30f);
+                s.Box(1f, 0.77f, -0.4f, 0.17f, 0.025f, 0.24f, "green", 70f);
+                s.Drum(-0.5f, 0.77f, -0.2f, 0.03f, 0.05f, "white", 6);
+                s.Bench(0f, 1.9f, 2.2f);
+            });
+            yield return new Scene("uniforms", Zone.CustomsHall, -78.4f, 66f, "Thirty uniforms on a rail, all pressed. They were handed in on one evening, with a receipt for each.", s =>
+            {
+                foreach (float z in new[] { -2.2f, 0f, 2.2f })
+                {
+                    s.Pole(0f, z, 1.8f, "steel", 0.06f);
+                    s.Solid(0f, z, 0.2f, 0.2f, 1.8f);
+                }
+                s.Bar(0f, 1.78f, -2.2f, 0f, 1.78f, 2.2f, 0.05f, "steel");
+                for (int i = 0; i < 15; i++)
+                    if (i != 7)
+                    {
+                        float z = -2f + i * 0.28f;
+                        s.Box(0f, 0.95f, z, 0.5f, 0.78f, 0.09f, i % 5 == 3 ? "petrol" : "olive");
+                        s.Box(0f, 1.52f, z - 0.05f, 0.3f, 0.1f, 0.012f, "brass");
+                    }
+                // the boots below it, in pairs, polished
+                for (int i = 0; i < 8; i++)
+                    s.Shoes(0.05f, -1.9f + i * 0.54f, 90f, "black");
+            });
+            yield return new Scene("yard_stacks", Zone.CustomsHall, -56.4f, 75f, "Forms, printed for the next twenty years. The guards built a wall of them against the wind, their best one.", s =>
+            {
+                void Stack(float x, float z, float yaw, int high)
+                {
+                    s.Box(x, 0f, z, 1.3f, 0.14f, 1f, "wood", yaw);
+                    for (int i = 0; i < high; i++)
+                        s.Box(x, 0.14f + i * 0.3f, z, 1.2f, 0.28f, 0.92f, i % 2 == 0 ? "paper" : "cream", yaw + i % 3 * 2f - 2f);
+                    s.Box(x, 0.13f, z, 0.1f, high * 0.3f + 0.02f, 0.97f, "petrol_l", yaw);
+                    s.Solid(x, z, 1.3f, 1f, 0.14f + high * 0.3f, yaw);
+                }
+                Stack(-2.2f, 0f, 4f, 4);
+                Stack(-0.8f, 0.1f, -3f, 5);
+                Stack(0.6f, -0.1f, 2f, 3);
+                Stack(3.4f, -1.4f, 86f, 4);
+                s.Drum(0.6f, 1.06f, 0f, 0.06f, 0.22f, "green", 6);
+                s.Chair(0.4f, -1.3f, 10f, "petrol_l");
+            });
+        }
+
+        // Things of the customs that one can stand behind, a different one at each corner of the open asphalt.
+        static IEnumerable<Scene> Asphalt()
+        {
+            yield return new Scene("counters_out", Zone.Inspection, -69f, -19.4f, "On hot days the officers carried their counters out. NEXT PLEASE hangs on all three, and arrows point from each to the next.", s =>
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    float x = -3.4f + i * 3.4f, z = i % 2 * 1.8f - 0.9f, yaw = i * 8f - 8f;
+                    s.Box(x, 0f, z, 2f, 1.05f, 0.66f, "petrol", yaw);
+                    s.Box(x, 1.05f, z, 2.12f, 0.06f, 0.8f, "wood_l", yaw);
+                    s.Box(x, 0.5f, z - 0.34f, 1.96f, 0.1f, 0.03f, "hazard", yaw);
+                    s.Solid(x, z, 2.1f, 0.8f, 1.1f, yaw);
+                    s.Box(x + 0.6f, 1.11f, z, 0.24f, 0.12f, 0.2f, "steel_d", yaw);
+                    s.Box(x - 0.4f, 1.11f, z + 0.05f, 0.24f, 0.012f, 0.32f, "paper", yaw + 14f);
+                    if (i < 2)
+                        s.Box(x + 1.7f, 0.004f, -1.9f, 1.3f, 0.012f, 0.1f, "line", i == 0 ? -20f : 20f);
+                }
+            });
+            yield return new Scene("barrier_garden", Zone.Inspection, -39.4f, -17.4f, "Concrete against lorries. The cleaning lady filled the holes with earth, and since then it is a garden with a very strong fence.", s =>
+            {
+                void Barrier(float x, float z, float yaw, string bloom)
+                {
+                    s.Box(x, 0f, z, 2.4f, 0.3f, 0.66f, "concrete", yaw);
+                    s.Box(x, 0.3f, z, 2.4f, 0.62f, 0.34f, "concrete", yaw);
+                    s.Box(x, 0.9f, z, 2.2f, 0.05f, 0.24f, "soil_d", yaw);
+                    s.Box(x, 0.4f, z - 0.01f, 0.5f, 0.3f, 0.37f, "hazard", yaw);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        Vector2 q = CheckpointLayout.Turn(new Vector2(-0.9f + i * 0.36f, 0f), yaw);
+                        s.Drum(x + q.x, 0.94f, z + q.y, 0.1f, 0.1f, "grass_d", 5);
+                        s.Box(x + q.x, 1.03f, z + q.y, 0.1f, 0.08f, 0.1f, i % 3 == 0 ? "white" : bloom, i * 25f);
+                    }
+                    s.Solid(x, z, 2.4f, 0.66f, 1f, yaw);
+                }
+                Barrier(-2.2f, -0.6f, 12f, "poppy");
+                Barrier(1f, 0.4f, -8f, "blossom");
+                Barrier(3.4f, 2.8f, 82f, "hazard");
+                s.Drum(-0.4f, 0f, -1.4f, 0.14f, 0.22f, "mint");
+                s.Bar(-0.28f, 0.14f, -1.4f, 0.02f, 0.3f, -1.4f, 0.04f, "mint");
+            });
+            yield return new Scene("tyre_fort", Zone.Inspection, -69.2f, 20f, "Spare tyres are not allowed over the border, nobody remembers why. The children of the queue were allowed to build with them.", s =>
+            {
+                void Pile(float x, float z, int high)
+                {
+                    for (int i = 0; i < high; i++)
+                        s.Tyre(x + i % 2 * 0.05f, i * 0.21f, z);
+                    s.Solid(x, z, 0.62f, 0.62f, high * 0.21f);
+                }
+                int[] high = { 5, 5, 4, 5, 3 };
+                for (int i = 0; i < 5; i++)
+                    Pile(-1.5f + i * 0.72f, Mathf.Sin(i * 0.9f) * 0.3f, high[i]);
+                Pile(2.3f, -0.9f, 4);
+                Pile(2.4f, -1.6f, 2);
+                s.Pole(-1.5f, 0.62f, 2f);
+                s.Box(-1.18f, 1.7f, 0.62f, 0.6f, 0.36f, 0.02f, "poppy");
+            });
+            yield return new Scene("exhibits", Zone.Inspection, -46.4f, 19f, "Seized, item by item: one door, one bath, one door that belongs to the bath. Everything has a number, nothing has an owner.", s =>
+            {
+                s.Box(-1.8f, 0f, 0f, 1.8f, 0.62f, 0.84f, "white", 10f);
+                s.Box(-1.8f, 0.6f, 0f, 1.56f, 0.03f, 0.6f, "steel", 10f);
+                s.Solid(-1.8f, 0f, 1.8f, 0.84f, 0.7f, 10f);
+                s.Box(0.8f, 0f, 0.4f, 1.5f, 1.3f, 0.6f, "wood", -6f);
+                s.Box(0.45f, 0.1f, 0.08f, 0.62f, 1.1f, 0.03f, "wood_l", -6f);
+                s.Box(1.18f, 0.1f, 0.16f, 0.62f, 1.1f, 0.03f, "wood_l", -6f);
+                s.Solid(0.8f, 0.4f, 1.5f, 0.6f, 1.3f, -6f);
+                s.Box(3f, 0f, -0.7f, 0.9f, 1.05f, 0.9f, "cream", 24f);
+                s.Box(3f, 1.05f, -0.7f, 0.94f, 0.05f, 0.94f, "steel_d", 24f);
+                s.Solid(3f, -0.7f, 0.9f, 0.9f, 1.1f, 24f);
+                for (int i = 0; i < 3; i++)
+                    s.Box(new[] { -1.8f, 0.8f, 3f }[i], 0.004f, -1.5f, 0.5f, 0.012f, 0.3f, "hazard", i * 7f - 5f);
+            });
+        }
+
+        static IEnumerable<Scene> VillageGardens()
+        {
+            yield return new Scene("river_row", Zone.FarSide, 74.4f, 0f, "The second row of cherries. The first one was for the view, this one is for whoever does not like to be seen crying.", s =>
+            {
+                float[] at = { 30.4f, -14.6f, -33f, -40f, -46.6f };
+                for (int i = 0; i < at.Length; i++)
+                    s.P(i % 2 == 0 ? "Far_Cherry_A" : "Far_Cherry_B", i % 2 * 0.7f, at[i], i * 67f);
+                s.P("Far_Cherry_B", 5.8f, -36.6f, 140f);
+                s.P("Far_Cherry_A", 5.6f, -43.4f, 250f);
+                s.P("Far_Bench", -1.6f, -36.4f, 90f);
+                s.P("Far_Bench", -1.6f, 26.8f, 90f);
+                s.P("Far_Planter", -1.8f, -43.4f, 90f);
+            });
+            yield return new Scene("name_gardens", Zone.FarSide, 114.4f, 17.4f, "Six gardens, dug, sown and watered. On each sign stands a family of the queue, and what they said they miss.", s =>
+            {
+                string[][] rows = { new[] { "coral", "coral", "white" }, new[] { "grass_l", "poppy" }, new[] { "hazard", "tent_o", "hazard" }, new[] { "blossom", "white" }, new[] { "grass_l", "grass_l", "coral" }, new[] { "poppy", "hazard" } };
+                for (int i = 0; i < 6; i++)
+                {
+                    float x = -4.2f + i % 3 * 4.2f, z = i / 3 * 4f - 2f;
+                    s.Bed4(x, z, 3f, 1.7f, 0f, rows[i]);
+                    s.Box(x - 1.2f, 0f, z - 1.15f, 0.05f, 0.66f, 0.05f, "wood_d");
+                    s.Box(x - 1.2f, 0.5f, z - 1.18f, 0.6f, 0.26f, 0.03f, "white", i * 3f - 7f);
+                    s.Box(x - 1.2f, 0.58f, z - 1.2f, 0.4f, 0.05f, 0.02f, i % 2 == 0 ? "petrol" : "coral", i * 3f - 7f);
+                }
+                s.Drum(2.1f, 0f, 0.1f, 0.16f, 0.26f, "sky");
+                s.Bar(2.24f, 0.14f, 0.1f, 2.6f, 0.36f, 0.1f, 0.04f, "sky");
+            });
+            yield return new Scene("flower_lines", Zone.FarSide, 105f, 16f, "The beds follow the walk like people at a parade. Somebody waters them every evening and tells them who is coming.", s =>
+            {
+                string[] east = { "poppy", "white", "blossom", "hazard" }, west = { "blossom", "sky", "white", "coral" };
+                void Row(float x, float z, float length, float yaw, string a, string b)
+                {
+                    s.Box(x, 0f, z, 0.9f, 0.1f, length, "soil_d", yaw);
+                    int n = Mathf.FloorToInt(length / 0.42f);
+                    for (int i = 0; i < n; i++)
+                        foreach (int side in new[] { -1, 1 })
+                        {
+                            Vector2 q = CheckpointLayout.Turn(new Vector2(side * 0.22f, (i + 0.5f) / n * length - length * 0.5f), yaw);
+                            s.Drum(x + q.x, 0.1f, z + q.y, 0.15f, 0.14f, "grass_d", 5);
+                            s.Box(x + q.x, 0.23f + (i + side) % 2 * 0.04f, z + q.y, 0.16f, 0.09f, 0.16f, i / 3 % 2 == 0 ? a : b, i * 37f);
+                        }
+                }
+                Row(-0.8f, -5.6f, 5f, 0f, east[0], east[1]);
+                Row(-0.8f, 0.4f, 5f, 0f, east[2], east[1]);
+                Row(-1.4f, 6.4f, 5f, 0f, east[3], east[0]);
+                Row(-8f, 0.4f, 5f, 0f, west[0], west[2]);
+                Row(-8.4f, 6.4f, 5f, 0f, west[3], west[1]);
+                Row(-25.1f, -22.5f, 4.5f, 90f, west[0], west[2]);
+            });
+            yield return new Scene("first_concert", Zone.ZeroPlaza, 112.4f, 70f, "Rows of chairs for the first concert. On each lies a programme, and point one is: a minute in which nobody has to be quiet.", s =>
+            {
+                for (int block = 0; block < 2; block++)
+                    for (int row = 0; row < 3; row++)
+                    {
+                        float yaw = block == 0 ? 98f : 262f, side = block == 0 ? 1f : -1f, x0 = block == 0 ? -1.6f : -23.4f;
+                        for (int i = 0; i < 5; i++)
+                        {
+                            // one chair is missing, somebody wanted to sit closer to the river
+                            if (block == 1 && row == 2 && i == 3)
+                                continue;
+                            Vector2 q = CheckpointLayout.Turn(new Vector2((i - 2f) * 0.82f, 0f), yaw);
+                            float x = x0 + side * row * 1.25f + q.x, z = q.y + 1.4f;
+                            s.Chair(x, z, yaw, (i + row) % 3 == 0 ? "blossom" : "white");
+                            if ((i * 3 + row) % 4 != 1)
+                                s.Box(x, 0.472f, z, 0.15f, 0.008f, 0.21f, "coral", yaw + i * 11f);
+                        }
+                        s.Solid(x0 + side * row * 1.25f, 1.4f, 3.8f, 0.5f, 0.9f, yaw);
+                    }
+            });
+            yield return new Scene("guest_rope", Zone.FarSide, 92f, -15f, "A rope for the crowd of the first day, four times back and forth. It leads to a table with a bowl of cherries and the sign: straight on, please.", s =>
+            {
+                for (int row = 0; row < 4; row++)
+                {
+                    float z = 2.1f - row * 1.4f, from = row % 2 == 0 ? -3f : -1.8f;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = from + i * 1.6f;
+                        s.Drum(x, 0f, z, 0.17f, 0.04f, "brass", 8);
+                        s.Drum(x, 0.04f, z, 0.03f, 0.9f, "brass", 5);
+                        s.Drum(x, 0.94f, z, 0.06f, 0.07f, "brass", 6);
+                        if (i < 3)
+                        {
+                            s.Bar(x, 0.88f, z, x + 0.8f, 0.64f, z, 0.05f, "poppy");
+                            s.Bar(x + 0.8f, 0.64f, z, x + 1.6f, 0.88f, z, 0.05f, "poppy");
+                        }
+                    }
+                }
+                s.Table(5.2f, -2.2f, 1.2f, 0.7f, "wood_l", 90f, 0.74f, "white");
+                s.Drum(5.2f, 0.755f, -2.2f, 0.2f, 0.1f, "sky", 9);
+                s.Drum(5.2f, 0.84f, -2.2f, 0.16f, 0.06f, "poppy", 7);
+            });
+            yield return new Scene("mown_stripes", Zone.FarSide, 86f, 25.2f, "The lawn is mown in stripes, every second day, against the light. The man who does it was a border guard. Straight lines calm him.", s =>
+            {
+                for (int i = 0; i < 6; i++)
+                    s.Box(1.4f, 0.004f, -2.2f + i * 0.9f, 11.6f - i * 0.9f, 0.014f, 0.45f, "grass_l", 0f);
+                // his mower, at the end of the last one
+                s.Box(-5.6f, 0.12f, 2.3f, 0.5f, 0.16f, 0.4f, "poppy");
+                s.Drum(-5.6f, 0.28f, 2.3f, 0.11f, 0.12f, "iron", 7);
+                foreach (float z in new[] { 2.06f, 2.54f })
+                    foreach (float x in new[] { -5.8f, -5.4f })
+                        s.Box(x, 0f, z, 0.2f, 0.2f, 0.05f, "rubber");
+                s.Bar(-5.8f, 0.24f, 2.12f, -6.6f, 0.95f, 2.12f, 0.035f, "steel");
+                s.Bar(-5.8f, 0.24f, 2.48f, -6.6f, 0.95f, 2.48f, 0.035f, "steel");
+                s.Bar(-6.6f, 0.95f, 2.08f, -6.6f, 0.95f, 2.52f, 0.045f, "rubber");
+            });
+            yield return new Scene("picnics", Zone.FarSide, 91.6f, -59f, "Five blankets, five baskets. The village has practised sitting next to strangers, it goes quite well.", s =>
+            {
+                string[] cloth = { "poppy", "sky", "hazard", "mint", "blossom" };
+                float[] xs = { -5.6f, -2f, 1.8f, 5.6f, 0f }, zs = { 0.4f, 2f, 0.2f, 1.7f, -3.2f };
+                for (int i = 0; i < 5; i++)
+                {
+                    float x = xs[i], z = zs[i], yaw = i * 23f - 40f;
+                    s.Rug(x, z, 2f, 1.6f, cloth[i], "white", yaw);
+                    Vector2 q = CheckpointLayout.Turn(new Vector2(0.62f, 0.36f), yaw), p = CheckpointLayout.Turn(new Vector2(-0.4f, 0.1f), yaw);
+                    s.Crate(x + q.x, z + q.y, 0.44f, 0.24f, 0.3f, "wood_l", yaw, 0.045f, i % 2 == 0 ? "white" : "coral");
+                    s.Plate(x + p.x, 0.046f, z + p.y, i % 2 == 0 ? "tent_o" : "grass_l");
+                    s.Plate(x + p.x * 0.2f, 0.046f, z + p.y - 0.44f, i % 2 == 0 ? "cream" : "poppy");
+                    s.Bottle(x - q.x * 0.4f, 0.046f, z + q.y * 0.9f, i % 2 == 0 ? "green" : "tent_b");
+                }
+            });
+            yield return new Scene("stepping_stones", Zone.FarSide, 76.4f, 19f, "Stones from the guest house to the water. The distance was measured with the steps of a child.", s =>
+            {
+                for (int i = 0; i < 15; i++)
+                {
+                    float t = i / 14f;
+                    s.Drum(Mathf.Lerp(3.6f, -4.8f, t), 0f, Mathf.Lerp(-6.6f, 5.6f, t) + Mathf.Sin(t * 6f) * 0.8f, 0.3f + i * 7 % 3 * 0.04f, 0.05f, i % 4 == 1 ? "cream" : "concrete", 7, 0f, i * 31f);
+                }
+                s.Shoes(-4.4f, 4.4f, 200f, "coral");
+            });
+            yield return new Scene("bee_street", Zone.FarSide, 125.4f, -21f, "Bee Street, numbers 1 to 5. The bees never stopped flying over the wall, they brought poppy honey and no papers.", s =>
+            {
+                string[] paint = { "sky", "hazard", "blossom", "mint", "coral" };
+                for (int i = 0; i < 5; i++)
+                {
+                    float z = -3.6f + i * 1.8f;
+                    s.Box(0f, 0f, z, 0.5f, 0.3f, 0.5f, "wood_d");
+                    s.Box(0f, 0.3f, z, 0.62f, 0.34f, 0.62f, paint[i]);
+                    s.Box(0f, 0.65f, z, 0.58f, 0.24f, 0.58f, "white");
+                    s.Box(0f, 0.89f, z, 0.72f, 0.07f, 0.72f, "steel");
+                    s.Box(-0.33f, 0.32f, z, 0.08f, 0.05f, 0.4f, "wood_d");
+                    s.Solid(0f, z, 0.62f, 0.62f, 0.95f);
+                    s.Flowers(-1.1f, 0f, z + 0.5f, i % 2 == 0 ? "poppy" : "hazard", "white");
+                }
+            });
+            yield return new Scene("jam_stall", Zone.FarSide, 81.4f, -55.6f, "Free jam. The till is only there because the children insisted that a shop needs one.", s =>
+            {
+                s.Table(0f, 0f, 2.6f, 0.8f, "wood_l", 0f, 0.86f, "blossom");
+                string[] jam = { "poppy", "tent_o", "cloth_r", "hazard" };
+                for (int i = 0; i < 14; i++)
+                {
+                    float x = -1.05f + i % 7 * 0.26f, z = i / 7 * 0.28f - 0.06f;
+                    s.Drum(x, 0.875f, z, 0.07f, 0.14f, jam[i % 4], 7);
+                    s.Drum(x, 1.015f, z, 0.075f, 0.03f, "white", 7);
+                }
+                s.Box(0.95f, 0.875f, 0f, 0.34f, 0.24f, 0.3f, "petrol", -10f);
+                foreach (float x in new[] { -1.4f, 1.4f })
+                    foreach (float z in new[] { -0.6f, 0.7f })
+                        s.Box(x, 0f, z, 0.06f, z < 0f ? 1.95f : 2.25f, 0.06f, "white");
+                for (int i = 0; i < 6; i++)
+                    s.Box(-1.25f + i * 0.5f, 2.06f, 0.05f, 0.5f, 0.05f, 1.66f, i % 2 == 0 ? "coral" : "white", 0f, -12.5f);
+            });
+            yield return new Scene("lantern_makers", Zone.FarSide, 109.4f, 9.6f, "Four hundred lanterns, one for each. They are at three hundred and twelve and have run out of yellow.", s =>
+            {
+                s.Table(0f, 0f, 2.4f, 0.9f, "wood_l", 0f, 0.74f);
+                string[] silk = { "poppy", "sky", "blossom", "mint", "coral", "white" };
+                for (int i = 0; i < 5; i++)
+                    s.Drum(-0.95f + i * 0.44f, 0.74f, 0.1f, 0.14f, 0.24f, silk[i], 8);
+                s.Box(0.9f, 0.74f, -0.22f, 0.4f, 0.03f, 0.3f, "blossom", 12f);
+                s.Chair(-0.5f, 0.95f, 0f, "white");
+                s.Chair(0.6f, -0.95f, 180f, "white");
+                // the finished ones, in rows on the grass
+                for (int i = 0; i < 15; i++)
+                {
+                    float x = -3.4f + i % 3 * 0.42f, z = -0.8f + i / 3 * 0.42f;
+                    s.Drum(x, 0f, z, 0.15f, 0.26f, silk[(i * 5 + 2) % 6], 8);
+                    s.Drum(x, 0.26f, z, 0.07f, 0.03f, "wood_d", 6);
+                }
+            });
+            yield return new Scene("sheep", Zone.FarSide, 108f, -76.4f, "Five sheep for the corners the mower does not reach. The one in front has been told that visitors are coming.", s =>
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    float x = -5f + i * 2.5f, z = Mathf.Sin(i * 2.3f) * 0.7f, yaw = i * 67f;
+                    Vector2 head = CheckpointLayout.Turn(new Vector2(0f, -0.56f), yaw);
+                    s.Drum(x, 0.3f, z, 0.34f, 0.24f, i == 2 ? "canvas_d" : "white", 7);
+                    s.Drum(x, 0.54f, z, 0.4f, 0.2f, i == 2 ? "canvas_d" : "white", 7);
+                    s.Drum(x, 0.74f, z, 0.25f, 0.1f, i == 2 ? "canvas_d" : "white", 7);
+                    s.Box(x + head.x, 0.48f, z + head.y, 0.2f, 0.24f, 0.3f, "black", yaw, 12f);
+                    foreach (int a in new[] { -1, 1 })
+                        foreach (int b in new[] { -1, 1 })
+                        {
+                            Vector2 leg = CheckpointLayout.Turn(new Vector2(a * 0.15f, b * 0.2f), yaw);
+                            s.Box(x + leg.x, 0f, z + leg.y, 0.07f, 0.32f, 0.07f, "black", yaw);
+                        }
+                    s.Solid(x, z, 0.7f, 0.8f, 0.8f, yaw);
+                }
+            });
+            yield return new Scene("stone_letters", Zone.FarSide, 113.4f, 24.8f, "White stones in the grass. From the ground it is nothing, from a balloon it says HELLO.", s =>
+            {
+                // five by three, as the letters of a scoreboard
+                string[] letters = { "101101111101101", "111100110100111", "100100100100111", "100100100100111", "111101101101111" };
+                for (int l = 0; l < letters.Length; l++)
+                    for (int i = 0; i < 15; i++)
+                        if (letters[l][i] == '1')
+                            s.Drum(-4.4f + l * 2f + i % 3 * 0.52f, 0f, 0.9f - i / 3 * 0.46f, 0.17f, 0.1f, (i + l) % 5 == 0 ? "cream" : "white", 6, 0f, i * 40f);
+            });
+            yield return new Scene("field_glasses", Zone.River, 69f, -29.4f, "Here they counted. A telescope, a stool and a slate with a stroke for everybody who waved back.", s =>
+            {
+                foreach (float a in new[] { 0.4f, 2.5f, 4.6f })
+                    s.Bar(Mathf.Sin(a) * 0.36f, 0f, Mathf.Cos(a) * 0.36f, 0f, 1.12f, 0f, 0.05f, "wood_d");
+                s.Bar(0.4f, 1.08f, 0f, -0.5f, 1.24f, 0f, 0.14f, "brass");
+                s.Bar(-0.5f, 1.24f, 0f, -0.8f, 1.29f, 0f, 0.18f, "petrol");
+                s.Stool(0.9f, 0.3f, "blossom");
+                s.Board(0.3f, 1.9f, 0f, 1.1f, 0.7f, "asphalt_d", "line", "line", "line");
+            });
+        }
+
         // ----- flowers -----
 
-        // The strip in tiles of 4 m: poppies where nobody walks, grass at their edges, nothing on paths, road and buildings.
-        // No tile lies on another one. The one list for all of it, the same in every raid.
+        // The strip in patches of 4 m: poppies where nobody walks, drifts of grass between them, nothing on paths, road and
+        // buildings. The fields are blobs (Thick, High): patches lie in them turned freely and lap over each other, so the middle
+        // is dense, and where a patch would show its square edge single flowers go on, fewer and fewer, out into the grass
+        // (Strays). The one list for all of it, the same in every raid.
         static Prop[] ownMeadow;
         public static Prop[] Meadow => ownMeadow ??= Sown();
 
+        static Small[] ownStrays;
+        public static Small[] Strays => ownStrays ??= Scattered();
+
         public const float Tile = 4f;
+        const float HalfZ = CheckpointPlan.HalfZ;
+
+        // 0 to 1, always the same for a place
+        static float Chance(float x, float z, float salt)
+        {
+            float v = Mathf.Sin(x * 12.9898f + z * 78.233f + salt * 37.719f) * 437.5853f;
+            return v - Mathf.Floor(v);
+        }
+
+        static float Ramp(float from, float to, float v)
+        {
+            float t = Mathf.Clamp01((v - from) / (to - from));
+            return t * t * (3f - 2f * t);
+        }
+
+        // big soft shapes, with bays of a few meters in their outline
+        static float Drift(Vector2 p, float salt) =>
+            0.55f * Mathf.Sin(p.x * 0.15f + p.y * 0.08f + salt) + 0.45f * Mathf.Sin(p.y * 0.17f - p.x * 0.07f + salt * 2.3f) + 0.28f * Mathf.Sin(p.x * 0.41f + p.y * 0.33f + salt * 3.1f)
+            + 0.2f * Mathf.Sin(p.y * 0.63f - p.x * 0.52f + salt * 1.7f);
+
+        // How thick the poppies stand at a place, 0 to 1.
+        static float Thick(Vector2 p) => Ramp(-0.95f, -0.45f, Drift(p, 1.3f)) * Ramp(0f, 1.9f, Room(p) + 0.8f * Mathf.Sin(p.x * 0.9f + p.y * 0.5f) * Mathf.Sin(p.y * 0.8f - p.x * 0.3f));
+
+        // How high the grass stands, mostly where no poppies are.
+        static float High(Vector2 p) => (1f - Thick(p)) * Ramp(-0.35f, 0.4f, Drift(p, 4.1f)) * Ramp(0f, 2.4f, Room(p));
+
+        static List<Scene> ownOpen;
+
+        // Meters to the next thing that wants its place: a path keeps its trodden middle, the road and the lane of the tank their
+        // width, and around what somebody built or laid down the ground stays open. Hedgehogs and craters stand in the flowers.
+        static float Room(Vector2 p)
+        {
+            Rect strip = CheckpointPlan.Strip;
+            float room = Mathf.Min(Mathf.Min(p.x - strip.xMin, strip.xMax - p.x), HalfZ - 1f - Mathf.Abs(p.y)) - 0.5f;
+            room = Mathf.Min(room, Mathf.Abs(p.y) - CheckpointPlan.RoadWidth * 0.5f - 0.3f);
+            room = Mathf.Min(room, (p - CheckpointLayout.Flat(CheckpointPlan.Eye)).magnitude - CheckpointPlan.EyeRadius - 1f);
+            foreach (CheckpointLayout.SafePath path in CheckpointLayout.SafePaths)
+                room = Mathf.Min(room, path.Distance(p) - 1.2f);
+            for (int i = 1; i < CheckpointLayout.TankCourse.Length; i++)
+                room = Mathf.Min(room, CheckpointLayout.SegmentDistance(p, CheckpointLayout.Flat(CheckpointLayout.TankCourse[i - 1]), CheckpointLayout.Flat(CheckpointLayout.TankCourse[i])) - CheckpointLayout.TankLane * 0.5f);
+            foreach (CheckpointLayout.Landmark m in CheckpointLayout.Landmarks)
+                if (m.Id != "tank_wreck" && m.Area.xMax > strip.xMin && m.Area.xMin < strip.xMax)
+                {
+                    float dx = Mathf.Max(m.Area.xMin - p.x, p.x - m.Area.xMax), dz = Mathf.Max(m.Area.yMin - p.y, p.y - m.Area.yMax);
+                    room = Mathf.Min(room, dx > 0f && dz > 0f ? Mathf.Sqrt(dx * dx + dz * dz) : Mathf.Max(dx, dz));
+                }
+            ownOpen ??= new List<Scene>(Strip()).FindAll(s => s.Id != "old_teeth");
+            foreach (Scene s in ownOpen)
+                room = Mathf.Min(room, (p - s.At).magnitude - 2.4f);
+            return room;
+        }
 
         static Prop[] Sown()
         {
             var list = new List<Prop>();
             string[] red = { "Strip_Poppies_A", "Strip_Poppies_B", "Strip_Poppies_C" };
             Rect strip = CheckpointPlan.Strip;
-            // around what somebody built or laid down the ground stays open; hedgehogs and craters stand in the flowers
-            var open = new List<Scene>(Strip()).FindAll(s => s.Id != "old_teeth");
-            for (int column = 0; strip.xMin + 2.4f + column * Tile <= strip.xMax - 2f; column++)
-                for (int row = 0; 3f + row * Tile <= HalfZ * 2f - 3f; row++)
+            const float step = 3.55f;
+            // where all of a turned patch stands thick enough
+            bool Fits(Vector2 at, float yaw, System.Func<Vector2, float> field, float middle, float corner)
+            {
+                if (field(at) < middle)
+                    return false;
+                foreach (int a in new[] { -1, 0, 1 })
+                    foreach (int b in new[] { -1, 0, 1 })
+                    {
+                        Vector2 p = at + CheckpointLayout.Turn(new Vector2(a, b) * (Tile * 0.5f), yaw);
+                        if (field(p) < corner || Room(p) < 0.1f)
+                            return false;
+                    }
+                return true;
+            }
+            for (int column = 0; strip.xMin + 2f + column * step < strip.xMax; column++)
+                for (int row = 0; 2f + row * step < HalfZ * 2f; row++)
                 {
-                    float x = strip.xMin + 2.4f + column * Tile, z = 3f - HalfZ + row * Tile;
-                    var at = new Vector2(x, z);
-                    if (!Free(at) || open.Exists(s => Mathf.Abs(s.At.x - x) < Tile * 0.5f + 2f && Mathf.Abs(s.At.y - z) < Tile * 0.5f + 1.6f))
-                        continue;
-                    int i = Mathf.RoundToInt(Mathf.Sin(x * 12.9f + z * 78.2f) * 50f);
-                    // the grass comes in drifts, three of four tiles are red
-                    bool grass = Mathf.Sin(x * 0.13f + 1f) + Mathf.Sin(z * 0.11f) + Mathf.Sin((x + z) * 0.07f + 2f) > 1.1f;
-                    i = Mathf.Abs(i);
-                    list.Add(new Prop(grass ? i % 2 == 0 ? "Strip_Grass_A" : "Strip_Grass_B" : red[i % 3], x, z, i % 4 * 90f));
+                    float x = strip.xMin + 2f + column * step, z = 2f - HalfZ + (row + column % 2 * 0.5f) * step;
+                    // a few tries to lie so that it fits
+                    for (int k = 0; k < 10; k++)
+                    {
+                        var at = new Vector2(x + (Chance(x, z, k) - 0.5f) * 1.3f, z + (Chance(x, z, k + 20) - 0.5f) * 1.3f);
+                        float yaw = Mathf.Round(Chance(x, z, k + 40) * 360f);
+                        bool poppies = Fits(at, yaw, Thick, 0.7f, 0.22f);
+                        if (!poppies && !Fits(at, yaw, High, 0.6f, 0.2f))
+                            continue;
+                        // an older neighbour keeps most of its place
+                        if (list.Exists(p => (new Vector2(p.X, p.Z) - at).sqrMagnitude < 3f * 3f))
+                            continue;
+                        int i = Mathf.FloorToInt(Chance(x, z, 60f) * 12f);
+                        list.Add(new Prop(poppies ? red[i % 3] : i % 2 == 0 ? "Strip_Grass_A" : "Strip_Grass_B", at.x, at.y, yaw));
+                        break;
+                    }
                 }
             return list.ToArray();
         }
 
-        const float HalfZ = CheckpointPlan.HalfZ;
-
-        // Room for a tile: a path keeps its trodden middle, the road and the lane of the tank their width.
-        static bool Free(Vector2 at)
+        // Single flowers and blades around the patches, and the blossom meadows of the other side.
+        static Small[] Scattered()
         {
-            const float half = Tile * 0.5f;
-            if (Mathf.Abs(at.y) < CheckpointPlan.RoadWidth * 0.5f + half + 0.2f || CheckpointLayout.InTower(at.x, at.y))
+            var list = new List<Small>();
+            Rect strip = CheckpointPlan.Strip;
+            bool Covered(Vector2 p)
+            {
+                foreach (Prop t in Meadow)
+                {
+                    Vector2 d = p - new Vector2(t.X, t.Z);
+                    if (d.sqrMagnitude > 8f)
+                        continue;
+                    d = CheckpointLayout.Turn(d, -t.Yaw);
+                    if (Mathf.Abs(d.x) < Tile * 0.5f && Mathf.Abs(d.y) < Tile * 0.5f)
+                        return true;
+                }
                 return false;
-            if ((at - CheckpointLayout.Flat(CheckpointPlan.Eye)).magnitude < CheckpointPlan.EyeRadius + half + 1f)
-                return false;
-            foreach (CheckpointLayout.SafePath path in CheckpointLayout.SafePaths)
-                if (path.Distance(at) < half + 0.9f)
-                    return false;
-            for (int i = 1; i < CheckpointLayout.TankCourse.Length; i++)
-                if (CheckpointLayout.SegmentDistance(at, CheckpointLayout.Flat(CheckpointLayout.TankCourse[i - 1]), CheckpointLayout.Flat(CheckpointLayout.TankCourse[i])) < half + CheckpointLayout.TankLane * 0.5f)
-                    return false;
-            var tile = new Rect(at.x - half, at.y - half, Tile, Tile);
-            foreach (CheckpointLayout.Landmark m in CheckpointLayout.Landmarks)
-                if (m.Area.Overlaps(tile) && m.Id != "tank_wreck")
-                    return false;
-            return true;
+            }
+            const float step = 0.62f;
+            for (float x = strip.xMin + 0.6f; x < strip.xMax; x += step)
+                for (float z = 1f - HalfZ; z < HalfZ - 1f; z += step)
+                {
+                    var p = new Vector2(x + (Chance(x, z, 1f) - 0.5f) * step * 1.7f, z + (Chance(x, z, 2f) - 0.5f) * step * 1.7f);
+                    float dice = Chance(x, z, 3f);
+                    if (dice > 0.8f || Room(p) < 0.15f)
+                        continue;
+                    float thick = Thick(p);
+                    if (dice < thick * thick * 0.7f + 0.006f)
+                    {
+                        if (!Covered(p))
+                            Bloom(list, p, "poppy", 0.3f + 0.3f * Chance(x, z, 4f) * (0.4f + thick), 0.09f + 0.03f * Chance(x, z, 5f));
+                    }
+                    else if (dice < High(p) * 0.4f && !Covered(p))
+                        Blade(list, p, 0.24f + 0.26f * Chance(x, z, 4f), Chance(x, z, 5f) < 0.6f ? "grass_l" : "grass_d");
+                }
+            foreach (Vector4 lawn in BlossomLawns)
+                Blossom(list, lawn);
+            return list.ToArray();
+        }
+
+        static void Bloom(List<Small> list, Vector2 p, string color, float height, float r)
+        {
+            float turn = Chance(p.x, p.y, 9f) * 90f;
+            list.Add(new Small(new Vector3(p.x, height * 0.5f, p.y), new Vector3(0.035f, height, 0.035f), "grass_d", turn, 0f, 0f, 3));
+            list.Add(new Small(new Vector3(p.x, height + 0.03f, p.y), new Vector3(r * 2f, 0.07f, r * 2f), color, turn, 0f, 0f, 4));
+        }
+
+        static void Blade(List<Small> list, Vector2 p, float height, string color) =>
+            list.Add(new Small(new Vector3(p.x, height * 0.5f, p.y), new Vector3(0.05f, height, 0.05f), color, Chance(p.x, p.y, 9f) * 120f, Chance(p.x, p.y, 10f) * 24f - 12f, 0f, 3));
+
+        // The other side does not mow these: x, z and the radii. Pink, white and a little yellow.
+        public static readonly Vector4[] BlossomLawns =
+        {
+            new Vector4(124.6f, 64f, 3f, 6.5f), new Vector4(80f, 66.4f, 3f, 5f), new Vector4(125.6f, 33f, 2.6f, 5.4f), new Vector4(125.4f, -62.4f, 2.6f, 6f), new Vector4(97.4f, -71.4f, 3.8f, 4f), new Vector4(76.6f, 8.6f, 2.6f, 3f),
+        };
+
+        // the high grass in the middle of them, two turned patches each where there is room
+        static IEnumerable<Prop> LawnGrass()
+        {
+            foreach (Vector4 lawn in BlossomLawns)
+                for (int i = 0; i < 2; i++)
+                    if (lawn.w > 4.5f)
+                        yield return new Prop(i == 0 ? "Strip_Grass_B" : "Strip_Grass_A", lawn.x + (i - 0.5f) * 0.7f, lawn.y + (i - 0.5f) * 3.7f, Mathf.Round(Chance(lawn.x, lawn.y, i) * 360f));
+        }
+
+        static void Blossom(List<Small> list, Vector4 lawn)
+        {
+            const float step = 0.5f;
+            for (float x = -lawn.z; x <= lawn.z; x += step)
+                for (float z = -lawn.w; z <= lawn.w; z += step)
+                {
+                    var p = new Vector2(lawn.x + x + (Chance(x, z, lawn.x) - 0.5f) * step * 1.6f, lawn.y + z + (Chance(x, z, lawn.y) - 0.5f) * step * 1.6f);
+                    float out_ = new Vector2((p.x - lawn.x) / lawn.z, (p.y - lawn.y) / lawn.w).magnitude + 0.16f * Mathf.Sin(p.x * 1.3f + p.y * 0.9f), dice = Chance(p.x, p.y, 3f);
+                    if (dice > 0.75f * Ramp(1.1f, 0.35f, out_))
+                        continue;
+                    int i = Mathf.FloorToInt(Chance(p.x, p.y, 4f) * 10f);
+                    if (i < 3)
+                        Blade(list, p, 0.2f + 0.2f * Chance(p.x, p.y, 5f), i == 0 ? "grass_d" : "grass_l");
+                    else
+                        Bloom(list, p, i < 7 ? "blossom" : i < 9 ? "white" : "hazard", 0.2f + 0.24f * Chance(p.x, p.y, 5f), 0.07f + 0.03f * Chance(p.x, p.y, 6f));
+                }
         }
 
         // The trodden line of the guards, laid along the safe paths in pieces of 8 m.
@@ -1848,6 +2452,8 @@ namespace Dustline.Raid
             foreach (Prop p in Trails())
                 yield return p;
             foreach (Prop p in Meadow)
+                yield return p;
+            foreach (Prop p in LawnGrass())
                 yield return p;
         }
     }

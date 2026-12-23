@@ -124,14 +124,14 @@ namespace Dustline.Raid
             // the strip: beside the paths, never in the fields
             C("AmmoCan", 5.3f, 11.6f, 20f), C("DuffelBag", 26.2f, -45.4f, 10f), C("ArmoredCrate", 9.4f, -42.2f, 118f), C("Toolbox", 21.4f, -9.6f, 200f), C("MedicalBox", 16.7f, 68.4f, 180f), C("WeaponCase", 21.9f, 68.4f, 180f),
             C("SupplyCrate", 33.8f, 44.8f, 90f), C("Footlocker", 10f, 61.6f, 20f), C("ScrapPile", 0.8f, -38.6f),
-            C("WeaponCase", 14.2f, 45f, 90f), C("AmmoCan", 21.4f, 40.2f), C("WeaponCase", 14.4f, 45.4f, 90f, 1), C("ControlCabinet", 13.9f, 47.7f, 90f, 1),
+            C("WeaponCase", 14.2f, 45f, 90f), C("AmmoCan", 21.4f, 40.2f), C("WeaponCase", 17.5f, 51.2f, 180f, 1), C("ControlCabinet", 20.5f, 51.7f, 180f, 1),
             // the river
             C("Toolbox", 46.8f, 23.6f, 200f), C("DuffelBag", 47.2f, -48f, 90f), C("SupplyCrate", 68.6f, 28f, 90f), C("Suitcase", 69.4f, -48.4f, 180f),
 
             // the other side: everything ready for whoever comes
             C("Suitcase", 85.6f, 9.4f), C("MedicalBox", 91.2f, 15.6f, 180f), C("Footlocker", 93.2f, 14.7f, 270f), C("SupplyCrate", 92f, -26.2f, 180f), C("Suitcase", 96.6f, -32.2f, 300f),
             C("ArmoredCrate", 118.8f, -26.4f, 180f), C("Suitcase", 120f, -30.6f, 270f), C("WeaponCase", 119.4f, -33.4f, 0f), C("ArmoredCrate", 115.8f, -56f, 180f), C("WeaponCase", 110.2f, -56f, 180f),
-            C("ControlCabinet", 115.8f, 9.4f, 180f), C("WeaponCase", 72.6f, -66.6f), C("SupplyCrate", 121.4f, -46f, 270f), C("Footlocker", 84.4f, -38.4f, 180f), C("DuffelBag", 76.2f, 18.4f, 200f), C("ArmoredCrate", 126.2f, -74f, 310f),
+            C("ControlCabinet", 115.8f, 9.4f, 180f), C("WeaponCase", 72.6f, -66.6f), C("SupplyCrate", 121.4f, -46f, 270f), C("Footlocker", 84.4f, -38.4f, 180f), C("DuffelBag", 78f, 20.6f, 200f), C("ArmoredCrate", 126.2f, -74f, 310f),
             // around the plaza, outside of the arena and of the lane his car takes
             C("ArmoredCrate", 124.4f, 40.6f, 270f), C("WeaponCase", 124f, 56f, 270f), C("WeaponCase", 77.6f, 57.4f, 90f), C("SupplyCrate", 85.4f, 71f, 150f), C("MedicalBox", 114.8f, 70.8f, 210f),
         };

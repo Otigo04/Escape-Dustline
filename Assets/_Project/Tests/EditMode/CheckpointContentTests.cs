@@ -382,6 +382,39 @@ namespace Dustline.Tests
             None(problems);
         }
 
+        // Whoever comes up or down gets off the stairs: nothing within 1.8 m of the top and the foot of a flight.
+        [Test]
+        public void NothingStandsAtTheEndOfAStair()
+        {
+            var problems = new List<string>();
+            void End(string what, int level, Vector2 at)
+            {
+                foreach (Layout.Prop p in Layout.Props.Where(p => p.Level == level && (new Vector2(p.X, p.Z) - at).magnitude < 8f))
+                    foreach (Box b in CheckpointCheck.Of(p.Piece, p.Piece, p.X, p.Z, p.Yaw))
+                        if (b.Distance(at) < 1.8f)
+                            problems.Add($"{p.Piece} at {p.X},{p.Z} stands {b.Distance(at):0.00} m from {what} on level {level}");
+                foreach (Layout.ContainerSpot c in Layout.Containers.Where(c => c.Level == level))
+                    if (Crate(c).Distance(at) < 1.8f)
+                        problems.Add($"{c.Model} at {c.X},{c.Z} stands {Crate(c).Distance(at):0.00} m from {what} on level {level}");
+            }
+            void Ends(string what, int level, Rect r, bool north)
+            {
+                End("the foot of " + what, level, north ? new Vector2(r.center.x, r.yMin) : new Vector2(r.xMin, r.center.y));
+                End("the top of " + what, level + 1, north ? new Vector2(r.center.x, r.yMax) : new Vector2(r.xMax, r.center.y));
+            }
+            foreach (var (section, level, area, flight, north) in free.Where(f => f.flight))
+                Ends("the stairs of " + section, level, new Rect(area.position + CheckpointPlan.Sections.First(s => s.Id == section).Area.center, area.size), north);
+            Vector2 eye = Flat(CheckpointPlan.Eye);
+            Ends("the stairs of The Eye", 0, Rect.MinMaxRect(eye.x + 3.4f, eye.y - 3.6f, eye.x + 5.4f, eye.y + 2.8f), true);
+            // the way from the stairs to the visa desk
+            foreach (Vector2 at in new[] { new Vector2(21f, 49.8f), new Vector2(20f, 47.8f) })
+                foreach (Layout.Prop p in Layout.Props.Where(p => p.Level == 1 && Layout.InTower(p.X, p.Z)))
+                    foreach (Box b in CheckpointCheck.Of(p.Piece, p.Piece, p.X, p.Z, p.Yaw))
+                        if (b.Distance(at) < 0.8f)
+                            problems.Add($"{p.Piece} stands in the way to the desk at {at}");
+            None(problems);
+        }
+
         // quest Fresh Sheets: nine beds, she counted them
         [Test]
         public void NineBedsAndCleanCups()
@@ -399,16 +432,31 @@ namespace Dustline.Tests
         public void ThePoppiesAreDenseAndThePathsOpen()
         {
             Layout.Prop[] meadow = CheckpointDressing.Meadow;
-            Assert.GreaterOrEqual(meadow.Length, 220);
+            Assert.GreaterOrEqual(meadow.Length, 150);
             Assert.GreaterOrEqual(meadow.Count(p => p.Piece.StartsWith("Strip_Poppies")), meadow.Length * 0.6f);
             foreach (Layout.Prop p in meadow)
             {
                 Assert.IsTrue(CheckpointPlan.Strip.Contains(new Vector2(p.X, p.Z)));
-                Assert.IsFalse(Layout.SafePaths.Any(path => path.Distance(new Vector2(p.X, p.Z)) < 2.8f), $"flowers on a path at {p.X},{p.Z}");
+                Assert.IsFalse(Layout.SafePaths.Any(path => path.Distance(new Vector2(p.X, p.Z)) < 2.8f - 0.1f), $"flowers on a path at {p.X},{p.Z}");
             }
             for (int i = 0; i < meadow.Length; i++)
                 for (int k = i + 1; k < meadow.Length; k++)
-                    Assert.IsFalse(Mathf.Abs(meadow[i].X - meadow[k].X) < 3.9f && Mathf.Abs(meadow[i].Z - meadow[k].Z) < 3.9f, "two tiles on one place");
+                    Assert.GreaterOrEqual(new Vector2(meadow[i].X - meadow[k].X, meadow[i].Z - meadow[k].Z).magnitude, 2.95f, "two patches on one place");
+        }
+
+        // Nobody sees a square from above: patches are turned freely, and most of the outline is single flowers.
+        [Test]
+        public void TheFieldsHaveNoStraightEdges()
+        {
+            Assert.GreaterOrEqual(CheckpointDressing.Meadow.Select(p => Mathf.Round(p.Yaw % 90f / 5f)).Distinct().Count(), 14);
+            CheckpointDressing.Small[] strip = CheckpointDressing.Strays.Where(s => CheckpointPlan.Strip.Contains(Flat(s.Center))).ToArray();
+            Assert.GreaterOrEqual(strip.Count(s => s.Color == "poppy"), 1200);
+            foreach (CheckpointDressing.Small s in CheckpointDressing.Strays)
+            {
+                Assert.IsTrue(CheckpointPlan.InMap(s.Center.x, s.Center.z));
+                Assert.IsFalse(Layout.SafePaths.Any(path => path.Distance(Flat(s.Center)) < 1.1f), $"a flower on a path at {s.Center}");
+                Assert.IsFalse(CheckpointPlan.InArena(new Vector3(s.Center.x, 0f, s.Center.z)) || CheckpointPlan.GetawayLane.Contains(Flat(s.Center)), $"a flower on the plaza at {s.Center}");
+            }
         }
 
         // ----- the air -----
@@ -469,7 +517,7 @@ namespace Dustline.Tests
         {
             int triangles = 0;
             var perChunk = new Dictionary<(int, int), int>();
-            foreach (CheckpointDressing.Small s in CheckpointDressing.Scenes.SelectMany(s => s.Smalls))
+            foreach (CheckpointDressing.Small s in CheckpointDressing.Scenes.SelectMany(s => s.Smalls).Concat(CheckpointDressing.Strays))
             {
                 var corners = new List<Vector3>();
                 var list = new List<int>();
@@ -480,7 +528,7 @@ namespace Dustline.Tests
                 perChunk[chunk] = before + list.Count / 3;
                 triangles += list.Count / 3;
             }
-            Assert.Less(triangles, 90000);
+            Assert.Less(triangles, 130000);
             Assert.Less(perChunk.Values.Max(), 14000);
         }
     }

@@ -77,7 +77,7 @@ namespace Dustline.Raid
             Wall("signals", "Radio", -4.05f, -0.75f, 270f, 1, "The morning announcement was read here at seven. The voice belonged to the man who also swept."),
 
             // The Eye: BorderPaths looks for this Room_EyeControl
-            new Room(new Prop("Room_EyeControl", 19.6f, 49.9f, 0f, 1), "Five levers. Somebody has written on the wall: please leave them on, it looks friendlier."),
+            new Room(new Prop("Room_EyeControl", 16f, 46f, 270f, 1), "Five levers. Somebody has written on the wall: please leave them on, it looks friendlier."),
             new Room(new Prop("Room_Office", 19.4f, 49.9f), "Whoever went up signed the book here. The last one signed out twice, to be sure."),
 
             // customs hall, behind the counters
