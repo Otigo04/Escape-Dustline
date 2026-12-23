@@ -250,12 +250,12 @@ namespace Dustline.Raid
         {
             SuburbsLayout.FenceOpening gate = System.Array.Find(SuburbsLayout.FenceOpenings, o => o.Gate);
             float z = SuburbsLayout.FenceZ;
-            v.TryAdd("Roadblock", new Vector3(gate.XMin - 3f, 0f, z - 1.7f), -25f, 1f);
-            v.TryAdd("Roadblock", new Vector3(gate.XMax + 3f, 0f, z - 1.7f), 25f, 1f);
+            v.TryAdd("Roadblock", new Vector3(gate.XMin - 2.6f, 0f, z - 1.35f), 0f, 1f);
+            v.TryAdd("Roadblock", new Vector3(gate.XMax + 2.6f, 0f, z - 1.7f), 25f, 1f);
             v.TryAdd("Shed", new Vector3(gate.XMax + 6.5f, 0f, z - 3.2f), 270f, 1.5f);
             v.TryAdd("Sandbags", new Vector3(gate.XMax + 1.6f, 0f, z - 1.3f), 0f, 1.2f);
             v.TryAdd("Lantern_Post", new Vector3(gate.XMax + 2.2f, 0f, z - 4.3f), 270f, 0.4f);
-            v.TryAdd("Board_Graffiti", new Vector3(gate.XMin - 6.5f, 0f, z - 1.6f), 180f, 1.1f);
+            v.TryAdd("Board_Graffiti", new Vector3(gate.XMin - 7.8f, 0f, z - 1f), 180f, 1.1f);
             v.TryAdd("Cones", new Vector3(gate.XMin - 1.2f, 0f, z - 2.6f), 30f, 0.4f);
         }
 
@@ -296,6 +296,7 @@ namespace Dustline.Raid
                     if (shop && !back)
                         continue;
                     string piece = (front ? FrontFence : BackFence)[plot.Palette % 4];
+                    float room = RoomBeside(plot, outward), inset = front ? FenceInset : InsetFor(piece, room);
                     float length = Vector2.Distance(from, to);
                     int count = Mathf.Max(1, Mathf.RoundToInt(length / 2f));
                     for (int i = 0; i < count; i++)
@@ -303,14 +304,45 @@ namespace Dustline.Raid
                         Vector2 on = Vector2.Lerp(from, to, (i + 0.5f) / count);
                         if (FencedByNeighbour(plots, n, on + outward * 0.6f))
                             continue;
-                        Vector2 at = on - outward * 0.3f;
+                        Vector2 at = on - outward * inset;
                         var p = new Vector3(at.x, 0f, at.y);
-                        if (front && driveway && Mathf.Abs(Vector3.Dot(p - drive, Vector3.Cross(Vector3.up, plot.Front))) < 2f)
+                        float yaw = outward.x != 0f ? 90f : 0f;
+                        if (front && driveway && Mathf.Abs(Vector3.Dot(p - drive, Vector3.Cross(Vector3.up, plot.Front))) < DrivewayGap)
                             continue;
-                        v.TryAdd(piece, p, outward.x != 0f ? 90f : 0f, 0f);
+                        if (v.TryAdd(piece, p, yaw, 0f) || inset == FenceInset)
+                            continue;
+                        // no room further out (a sidewalk): beside the house its wall is border enough, else the usual place
+                        if (!plot.InsideHouse(p, room + 0.5f))
+                            v.TryAdd(piece, new Vector3(on.x - outward.x * FenceInset, 0f, on.y - outward.y * FenceInset), yaw, 0f);
                     }
                 }
             }
+        }
+
+        const float FenceInset = 0.3f;
+        // the player is 0.76 m wide; this much stays free wherever it looks as if he could walk
+        const float WalkWidth = 1.05f;
+        // half the opening in the front fence for a car
+        const float DrivewayGap = 2.9f;
+
+        // from the wall of the house to the edge of its lot on this side
+        static float RoomBeside(SuburbsLayout.Plot plot, Vector2 outward)
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, plot.Front);
+            float half = Mathf.Abs(outward.x * right.x + outward.y * right.z) > 0.7f ? plot.HouseSize.x * 0.5f : plot.HouseSize.y * 0.5f;
+            Vector2 center = plot.Area.center;
+            return (center.x - plot.Center.x) * outward.x + (center.y - plot.Center.z) * outward.y +
+                   Mathf.Abs(outward.x) * plot.Area.width * 0.5f + Mathf.Abs(outward.y) * plot.Area.height * 0.5f - half;
+        }
+
+        // How far inside the lot a side or back fence stands. Between it and the house one can walk, or plainly not: a
+        // wire moves out until there is room, a hedge grows right up to the wall.
+        static float InsetFor(string piece, float room)
+        {
+            float half = SuburbsKit.Props[piece].Size.z * 0.5f, free = room - FenceInset - half;
+            if (free < 0.35f || free >= WalkWidth)
+                return FenceInset;
+            return piece == "Hedge" ? room - half - 0.12f : room - half - WalkWidth;
         }
 
         // True if the lot across the edge comes earlier in the list and so has the fence already
@@ -343,7 +375,7 @@ namespace Dustline.Raid
                 if (gap < 3.9f || gap <= best || HasCover(plot, away))
                     continue;
                 best = gap;
-                at = plot.Center + away * (edge - 1.5f) + plot.Front * (plot.HouseSize.y * 0.5f - 1f);
+                at = plot.Center + away * (edge - 1.85f) + plot.Front * (plot.HouseSize.y * 0.5f - 1f);
             }
             return best > 0f;
         }
@@ -362,8 +394,13 @@ namespace Dustline.Raid
         static void Driveways(Village v)
         {
             foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
-                if (Driveway(plot, out Vector3 at, out bool garage))
-                    v.TryAdd(v.Pick(garage ? ShortCars : Cars), at, plot.Yaw + v.Random.Next(2) * 180f + v.Range(-4f, 4f), 1f, 0.1f);
+                if (Driveway(plot, out Vector3 at, out bool garage) &&
+                    v.TryAdd(v.Pick(garage ? ShortCars : Cars), at, plot.Yaw + v.Random.Next(2) * 180f + v.Range(-4f, 4f), 1f, 0.1f))
+                {
+                    // a car is longer than its circle
+                    v.Reserve(at + plot.Front * 1.6f, 1f);
+                    v.Reserve(at - plot.Front * 1.6f, 1f);
+                }
         }
 
         // the low wall around the churchyard, open in the middle towards the Kirchstrasse and the lane; the garden fences
@@ -395,6 +432,15 @@ namespace Dustline.Raid
             }
         }
 
+        // where the car before a garage stands out to the curb
+        static bool BeforeGarage(Vector2 p)
+        {
+            foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
+                if (plot.House == HouseType.BungalowGarage && Driveway(plot, out Vector3 at, out _) && Near(new Vector3(p.x, 0f, p.y), at, 3f))
+                    return true;
+            return false;
+        }
+
         // a lamp every 16 m along the streets, sides taking turns
         static void Lamps(Village v)
         {
@@ -410,7 +456,8 @@ namespace Dustline.Raid
                     // on a sidewalk 0.4 m inside its outer edge, else beside the carriageway
                     float off = road.HasRaisedSidewalk ? road.OuterHalfWidth - 0.4f : road.Width * 0.5f + 0.9f;
                     Vector2 at = point + new Vector2(-direction.y, direction.x) * side * off;
-                    v.TryAdd("Lamp", new Vector3(at.x, 0f, at.y), YawOf(direction), 0.3f);
+                    if (!BeforeGarage(at))
+                        v.TryAdd("Lamp", new Vector3(at.x, 0f, at.y), YawOf(direction), 0.3f);
                 }
             }
         }
@@ -463,7 +510,10 @@ namespace Dustline.Raid
                     ("Trash_Burnt", new Vector3(-5.5f, 0f, -1.2f), 0f, 0.8f),
                 };
                 foreach (var (piece, offset, yaw, radius) in around)
-                    v.TryAdd(piece, post + offset, yaw, radius);
+                    // on the other side of the fire when a fence or a house is in the way
+                    foreach (Vector3 at in new[] { post + offset, post + new Vector3(-offset.x, 0f, offset.z) })
+                        if (HasRoom(v, piece, at) && v.TryAdd(piece, at, yaw, radius))
+                            break;
             }
         }
 
@@ -570,8 +620,14 @@ namespace Dustline.Raid
                 {
                     path.Sample(d, out Vector2 point, out Vector2 direction);
                     Vector2 normal = new Vector2(-direction.y, direction.x);
-                    Vector2 at = point + normal * (path.Width * 0.5f + 1.2f);
-                    v.TryAdd("Bench", new Vector3(at.x, 0f, at.y), YawOf(-normal), 1f);
+                    // across the path when a garden fence is too close
+                    foreach (Vector2 side in new[] { normal, -normal })
+                    {
+                        Vector2 at = point + side * (path.Width * 0.5f + 1.2f);
+                        var p = new Vector3(at.x, 0f, at.y);
+                        if (HasRoom(v, "Bench", p) && v.TryAdd("Bench", p, YawOf(-side), 1f))
+                            break;
+                    }
                 }
             }
         }
@@ -589,9 +645,9 @@ namespace Dustline.Raid
                 for (int i = 0; i < 4; i++)
                 {
                     float cx = r.xMin + width * (i + 0.5f);
-                    v.TryAdd("Shed", new Vector3(cx - 1.4f, 0f, far - side * 1.7f), side < 0f ? 0f : 180f, 1.6f);
-                    v.TryAdd("VegBed", new Vector3(cx + 1.8f, 0f, far - side * 1.6f), 0f, 1f);
-                    v.TryAdd("VegBed", new Vector3(cx + 1.8f, 0f, far - side * 4f), 0f, 1f);
+                    v.TryAdd("Shed", new Vector3(cx - 0.9f, 0f, far - side * 1.7f), side < 0f ? 0f : 180f, 1.6f);
+                    v.TryAdd("VegBed", new Vector3(cx + 2.1f, 0f, far - side * 1.6f), 0f, 1f);
+                    v.TryAdd("VegBed", new Vector3(cx + 2.1f, 0f, far - side * 4f), 0f, 1f);
                     if (i % 2 == 0)
                         v.TryAdd("Clothesline_Colorful", new Vector3(cx - 1.4f, 0f, far - side * 4.6f), 0f, 0.9f);
                     if (i > 0)
@@ -609,7 +665,7 @@ namespace Dustline.Raid
         {
             foreach (SuburbsLayout.Squad squad in SuburbsLayout.Squads)
                 foreach (Vector3 offset in new[] { new Vector3(2.5f, 0f, 2.5f), new Vector3(-2.5f, 0f, 2.5f), new Vector3(2.5f, 0f, -2.5f), new Vector3(-2.5f, 0f, -2.5f) })
-                    if (v.TryAdd("FireBarrel", squad.Position + offset, 0f, 0.5f))
+                    if (HasRoom(v, "FireBarrel", squad.Position + offset) && v.TryAdd("FireBarrel", squad.Position + offset, 0f, 0.5f))
                         break;
         }
 
@@ -625,7 +681,7 @@ namespace Dustline.Raid
                     road.Sample(id == "landstrasse" ? v.Range(24f, 75f) : v.Range(2f, road.Length - 2f), out Vector2 point, out Vector2 direction);
                     float side = v.Random.Next(2) == 0 ? 1f : -1f;
                     Vector2 at = point + new Vector2(-direction.y, direction.x) * side * (road.OuterHalfWidth + 1.1f);
-                    if (v.TryAdd("Roadblock", new Vector3(at.x, 0f, at.y), YawOf(direction) + v.Range(-15f, 15f), 1f, 0.5f))
+                    if (HasRoom(v, "Roadblock", new Vector3(at.x, 0f, at.y)) && v.TryAdd("Roadblock", new Vector3(at.x, 0f, at.y), YawOf(direction) + v.Range(-15f, 15f), 1f, 1.2f))
                         placed++;
                 }
             }
@@ -660,7 +716,7 @@ namespace Dustline.Raid
 
             // the wrecked van across half of the main gate, the gap beside it is the way in
             SuburbsLayout.FenceOpening gate = System.Array.Find(SuburbsLayout.FenceOpenings, o => o.Gate);
-            v.Force("Wreck_Van", new Vector3(gate.XMin + 2.4f, 0f, SuburbsLayout.FenceZ + 0.5f), 96f, 1.2f);
+            v.Force("Wreck_Van", new Vector3(gate.XMin + 2.65f, 0f, SuburbsLayout.FenceZ + 0.5f), 96f, 1.2f);
             v.TryAdd("Roadblock", new Vector3(gate.XMin + 1.5f, 0f, SuburbsLayout.FenceZ + 3.2f), 8f, 1f, 0.3f, true);
 
             Jam(v, "heights", -78f, -24f, -1f, -58f, -44f);
@@ -702,7 +758,7 @@ namespace Dustline.Raid
             // where the children played
             new[] { ("Toys_Pile", 0f, 0f, 20f), ("Bike_KidsFallen", 1.3f, -0.6f, 50f), ("Gnome_Fallen", -1.2f, 0.6f, 0f), ("Bush", 1.4f, 1.2f, 0f) },
             // what was carried out and left
-            new[] { ("Couch_Outdoor", 0f, 0.6f, 180f), ("Fridge_Dumped", 2f, 0.7f, 200f), ("TrashBin", -1.9f, 0.6f, 0f), ("Trash_Burnt", 0.4f, -1.4f, 0f) },
+            new[] { ("Couch_Outdoor", 0f, 0.6f, 180f), ("Fridge_Dumped", 2.7f, 0.7f, 200f), ("TrashBin", -1.9f, 0.6f, 0f), ("Trash_Burnt", 0.4f, -1.4f, 0f) },
             // flowers and hens
             new[] { ("Coop", 0f, 0.6f, 180f), ("Flower_Patch", -1.6f, 0.3f, 0f), ("Flower_Patch", 1.7f, 0.2f, 60f), ("Gnome_Green", 1.4f, 1.1f, 160f) },
         };
@@ -720,31 +776,59 @@ namespace Dustline.Raid
                 float halfRight = Mathf.Abs(right.x) * plot.Area.width * 0.5f + Mathf.Abs(right.z) * plot.Area.height * 0.5f;
                 float halfBack = Mathf.Abs(back.x) * plot.Area.width * 0.5f + Mathf.Abs(back.z) * plot.Area.height * 0.5f;
                 int placed = 0;
-                for (int attempt = 0; attempt < 14 && placed < 2; attempt++)
+                for (int attempt = 0; attempt < 40 && placed < 2; attempt++)
                 {
                     var corner = Corners[(n + placed * 2 + attempt / 5) % Corners.Length];
                     Vector3 middle = center + right * v.Range(-halfRight + 2.2f, halfRight - 2.2f) + back * v.Range(-halfBack + 1.8f, halfBack - 1.6f);
                     int fits = 0;
                     foreach (var (piece, r, b, _) in corner)
-                        if (IsFree(middle + right * r + back * b, Room(piece)))
+                        if (IsFree(middle + right * r + back * b, Room(piece)) && HasRoom(v, piece, middle + right * r + back * b))
                             fits++;
                     if (fits < corner.Length - 1)
                         continue;
                     int added = 0;
                     foreach (var (piece, r, b, yaw) in corner)
-                        if (v.TryAdd(piece, middle + right * r + back * b, plot.Yaw + yaw + v.Range(-5f, 5f), Room(piece), 0.05f))
+                        if (HasRoom(v, piece, middle + right * r + back * b) && v.TryAdd(piece, middle + right * r + back * b, plot.Yaw + yaw + v.Range(-5f, 5f), Room(piece), 0.05f))
                             added++;
                     if (added > 1)
                         placed++;
                 }
 
                 for (int attempt = 0; attempt < 12; attempt++)
-                    if (v.TryAdd("Tree_Leaf", center + right * v.Range(-halfRight + 1.5f, halfRight - 1.5f) + back * v.Range(0f, halfBack - 1.5f), v.Range(0f, 360f), 1.3f))
+                {
+                    Vector3 tree = center + right * v.Range(-halfRight + 1.5f, halfRight - 1.5f) + back * v.Range(0f, halfBack - 1.5f);
+                    if (HasRoom(v, "Tree_Leaf", tree) && v.TryAdd("Tree_Leaf", tree, v.Range(0f, 360f), 1.3f))
                         break;
+                }
                 // flowers along the front of the house, beside the door
                 foreach (float side in new[] { -1f, 1f })
                     v.TryAdd("Flower_Patch", plot.Center + plot.Front * (plot.HouseSize.y * 0.5f + 0.6f) + right * side * (plot.HouseSize.x * 0.5f - 0.7f), v.Range(0f, 360f), 0.4f, 0f);
             }
+        }
+
+        // Solid things leave room to walk between them and a fence or a house (of a tree only the trunk counts).
+        static bool HasRoom(Village v, string piece, Vector3 p)
+        {
+            SuburbsKit.Piece info = SuburbsKit.Props[piece];
+            if (!info.Solid)
+                return true;
+            float body = piece.StartsWith("Tree") ? 0.35f : info.Radius;
+            foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings)
+                if (Grow(b.Footprint, body + WalkWidth).Contains(new Vector2(p.x, p.z)))
+                    return false;
+            foreach (SuburbsLayout.Plot plot in SuburbsLayout.Plots)
+                if (plot.InsideHouse(p, body + WalkWidth))
+                    return false;
+            foreach (PropSpot s in v.Spots)
+            {
+                if (!s.Piece.StartsWith("Fence") && !s.Piece.StartsWith("Wall_") && s.Piece != "Hedge")
+                    continue;
+                Vector3 local = Quaternion.Euler(0f, -s.Yaw, 0f) * (p - s.Position), size = SuburbsKit.Props[s.Piece].Size;
+                float x = Mathf.Max(0f, Mathf.Abs(local.x) - size.x * 0.5f), z = Mathf.Max(0f, Mathf.Abs(local.z) - size.z * 0.5f);
+                if (x * x + z * z < (body + 0.8f) * (body + 0.8f))
+                    return false;
+            }
+            return true;
         }
 
         static float Room(string piece) => Mathf.Min(SuburbsKit.Props[piece].Radius, 1.1f);
@@ -766,15 +850,15 @@ namespace Dustline.Raid
                 if (InAnyPatch(p, 1f, "park"))
                     continue;
                 bool tree = v.Random.NextDouble() < 0.6;
-                if (v.TryAdd(tree ? "Tree_Pine" : "Bush", p, v.Range(0f, 360f), tree ? 1.2f : 0.7f, 0.5f))
+                if ((!tree || HasRoom(v, "Tree_Pine", p)) && v.TryAdd(tree ? "Tree_Pine" : "Bush", p, v.Range(0f, 360f), tree ? 1.2f : 0.7f, 0.5f))
                     edge++;
             }
 
             int clumps = 0;
-            for (int attempt = 0; attempt < 900 && clumps < 36; attempt++)
+            for (int attempt = 0; attempt < 2400 && clumps < 36; attempt++)
             {
                 var middle = new Vector3(v.Range(-74f, 74f), 0f, v.Range(-74f, 74f));
-                if (InAnyPatch(middle, 1f, "park") || !IsFree(middle, 1.4f) || !v.TryAdd("Tree_Leaf", middle, v.Range(0f, 360f), 1.4f, 0.6f))
+                if (InAnyPatch(middle, 1f, "park") || !IsFree(middle, 1.4f) || !HasRoom(v, "Tree_Leaf", middle) || !v.TryAdd("Tree_Leaf", middle, v.Range(0f, 360f), 1.4f, 0.6f))
                     continue;
                 clumps++;
                 for (int i = 0; i < 6; i++)
@@ -782,7 +866,7 @@ namespace Dustline.Raid
                     float angle = v.Range(0f, Mathf.PI * 2f), distance = v.Range(2.2f, 4.5f);
                     Vector3 p = middle + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
                     bool tree = i < 2;
-                    if (!InAnyPatch(p, 0.5f, "park"))
+                    if (!InAnyPatch(p, 0.5f, "park") && (!tree || HasRoom(v, "Tree_Leaf", p)))
                         v.TryAdd(tree ? (i == 0 ? "Tree_Leaf" : "Tree_Pine") : "Bush", p, v.Range(0f, 360f), tree ? 1.3f : 0.7f, 0.2f);
                 }
             }
@@ -859,7 +943,12 @@ namespace Dustline.Raid
                     float side = n % 2 == 0 ? -1f : 1f;
                     var normal = new Vector2(-direction.y, direction.x) * side;
                     Vector2 at = point + normal * (road.OuterHalfWidth - 0.35f);
-                    v.TryAdd(pieces[n % pieces.Length], new Vector3(at.x, 0f, at.y), YawOf(-normal), 0.3f);
+                    string piece = pieces[n % pieces.Length];
+                    if (BeforeGarage(at) || !v.TryAdd(piece, new Vector3(at.x, 0f, at.y), YawOf(-normal), 0.3f) || SuburbsKit.Props[piece].Size.x < 1.2f)
+                        continue;
+                    // the wide ones reach further along the curb than their circle
+                    foreach (float s in new[] { -0.8f, 0.8f })
+                        v.Reserve(new Vector3(at.x + direction.x * s, 0f, at.y + direction.y * s), 0.5f);
                 }
             }
         }
@@ -883,7 +972,7 @@ namespace Dustline.Raid
             // 3 the picnic by the pond
             Add("Picnic_Set", -70f, 17.3f, 20f); Add("Bike_KidsFallen", -72.2f, 18.4f, 70f);
             // 4 the crash in the Schulstrasse
-            Add("Car_Small", 53.6f, -17.4f, 60f); Add("Cones", 51f, -15.8f, 0f);
+            Add("Car_Small", 53.05f, -17.4f, 60f); Add("Cones", 51f, -15.8f, 0f);
             // 5 the camp in the garden of h11
             Add("Tent_Small", 74.6f, -32.6f, 250f); Add("Campfire", 71f, -31.6f, 0f); Add("JerryCans", 73f, -30.4f, 40f);
             // 6 the move that never got finished
@@ -895,13 +984,13 @@ namespace Dustline.Raid
                     Add("Grave_Stone", x, z, z < 4f ? 0f : 180f);
             Add("Flower_Patch", -29.8f, 3.2f, 0f);
             // 8 the workshop in the backyard
-            Add("Workbench", -7f, 20.6f, 180f); Add("Wreck_Pickup", -9.8f, 14.9f, 5f); Add("Barrels_Group", -5f, 17.8f, 0f);
+            Add("Workbench", -7f, 20.6f, 180f); Add("Wreck_Pickup", -9.8f, 14.9f, 5f); Add("Barrels_Group", -5.5f, 17.8f, 0f);
             // 9 the pitch: one goal still standing, one tipped over
             Add("Goal_Post", 57.6f, 38.5f, 90f); Add("Goal_Post", 76.4f, 38.5f, 290f); Add("Luggage_Pile", 62.5f, 35.2f, 30f);
             // 10 the flight to the train
             Add("Luggage_Pile", 47f, 74.6f, 10f); Add("Luggage_Pile", 50.6f, 75f, 200f); Add("Bike_KidsFallen", 52.8f, 74.8f, 0f);
             // 11 the greenhouse in shards
-            Add("Greenhouse_Broken", 66.6f, -72.8f, 90f); Add("Coop", 71.4f, -72.6f, 0f); Add("Gnome_Fallen", 69.2f, -72.2f, 40f);
+            Add("Greenhouse_Broken", 68.5f, -73.4f, 90f); Add("Coop", 73.1f, -72.6f, 0f); Add("Gnome_Fallen", 70.6f, -72.4f, 40f);
             // 12 the queue at the gas station
             foreach (float x in new[] { -70.5f, -65.2f, -55f })
                 Add(x < -70f ? "Car_Kombi" : x < -60f ? "Wreck_Kombi" : "Car_Small", x, -57.8f, 90f);

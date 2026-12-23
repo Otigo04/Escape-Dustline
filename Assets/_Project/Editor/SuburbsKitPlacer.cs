@@ -57,6 +57,41 @@ namespace Dustline.EditorTools
             return instance;
         }
 
+        // Opens what the models leave shut inside. The church tower stands in a corner of the nave and is hidden with the
+        // roof while the player is inside: its collider starts above his head, or he runs into nothing. In the small house
+        // the table stands too close to the kitchen to walk between them.
+        public static void MakeRoom(GameObject building, string model, float yaw)
+        {
+            if (model == "Church")
+            {
+                foreach (BoxCollider box in building.GetComponentsInChildren<BoxCollider>(true))
+                    if (box.name.StartsWith("COL_Tower"))
+                        RaiseBottom(box, 3f);
+            }
+            else if (model.StartsWith("House_Single"))
+            {
+                Vector3 toFront = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 0.5f;
+                foreach (Transform t in building.transform)
+                    if (t.name.StartsWith("Table") || t.name.StartsWith("COL_Table") || t.name.StartsWith("Chair"))
+                        t.position += toFront;
+            }
+        }
+
+        // cuts the lower end off an upright box; its own axes may be turned (Blender)
+        static void RaiseBottom(BoxCollider box, float height)
+        {
+            Vector3 up = box.transform.InverseTransformVector(Vector3.up), size = box.size, center = box.center;
+            int axis = Mathf.Abs(up.x) > Mathf.Abs(up.y) ? (Mathf.Abs(up.x) > Mathf.Abs(up.z) ? 0 : 2) : (Mathf.Abs(up.y) > Mathf.Abs(up.z) ? 1 : 2);
+            float bottom = box.transform.TransformPoint(center).y - size[axis] / Mathf.Abs(up[axis]) * 0.5f;
+            float cut = height - bottom;
+            if (cut <= 0f)
+                return;
+            size[axis] -= cut * Mathf.Abs(up[axis]);
+            center[axis] += cut * up[axis] * 0.5f;
+            box.size = size;
+            box.center = center;
+        }
+
         // Anim_ parts (laundry, rotors, swing seats) are moved by SuburbsLife: a static batch would freeze them
         static bool Moves(Transform t)
         {

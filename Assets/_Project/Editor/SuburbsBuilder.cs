@@ -119,6 +119,7 @@ namespace Dustline.EditorTools
                 if (placed != null)
                 {
                     placed.name = b.Id;
+                    SuburbsKitPlacer.MakeRoom(placed, SuburbsKit.LandmarkModel(b.Kind), b.Yaw);
                     RoomOf(b, out Vector3 roomCenter, out Vector2 roomSize);
                     BuildingFloors.Lower(placed, roomCenter, b.Yaw, roomSize);
                     GroundLook.LayFloor(placed, b.Yaw, b.Kind.ToString(), SuburbsMeshMerge.Store);
@@ -143,6 +144,7 @@ namespace Dustline.EditorTools
                 if (placed != null)
                 {
                     placed.name = p.Id;
+                    SuburbsKitPlacer.MakeRoom(placed, SuburbsKit.HouseModel(p.House, p.Palette), p.Yaw);
                     BuildingFloors.Lower(placed, p.Center, p.Yaw, p.HouseSize);
                     GroundLook.LayFloor(placed, p.Yaw, p.Ruin ? "Ruin" : "House", SuburbsMeshMerge.Store);
                     interior.AddRange(InteriorDressing.Plan(placed, p.Center, p.Yaw, p.HouseSize, p.Ruin ? "Ruin" : "House", ContainersIn(p.Center, p.Yaw, p.HouseSize), p.Id, false,

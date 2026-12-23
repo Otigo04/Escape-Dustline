@@ -230,6 +230,7 @@ namespace Dustline.EditorTools
                 }
 
                 placed.name = s.Id;
+                SuburbsKitPlacer.MakeRoom(placed, s.Model, s.Yaw);
                 BuildingFloors.Lower(placed, s.Center, s.Yaw, s.Size);
                 GroundLook.LayFloor(placed, s.Yaw, ThemeOf(s) + s.Piece, m => SuburbsAssetStore.Add(store, m));
                 if (s.Enterable)

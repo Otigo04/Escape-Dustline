@@ -169,6 +169,8 @@ namespace Dustline.EditorTools
 
         // ----- blockers and edge -----
 
+        const float FenceDepth = 0.2f;
+
         public static void BuildBlockers(Transform level)
         {
             foreach (SuburbsLayout.Blocker b in SuburbsLayout.Blockers)
@@ -183,8 +185,9 @@ namespace Dustline.EditorTools
                 }
                 else if (b.Id.StartsWith("fence"))
                 {
-                    // the wire fence pieces of the dressing show it, the box only blocks
-                    GameObject slab = Slab(level, b.Id, r.center.x, r.center.y, r.width, r.height, 2.2f, Material("Greybox_Fence", new Color(0.45f, 0.45f, 0.42f)));
+                    // the wire fence pieces of the dressing show it, the box only blocks: no thicker than
+                    // the posts, or he runs into air half a meter before the wire
+                    GameObject slab = Slab(level, b.Id, r.center.x, r.center.y, r.width, FenceDepth, 2.2f, Material("Greybox_Fence", new Color(0.45f, 0.45f, 0.42f)));
                     if (AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf("Fence_Wire")) != null)
                         slab.GetComponent<Renderer>().enabled = false;
                 }

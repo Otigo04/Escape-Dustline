@@ -750,7 +750,7 @@ namespace Dustline.Raid
             new Prop("Wreck_Flipped", 38f, 13f, 15f), new Prop("Sandbags", 40.5f, 16f, 90f), new Prop("Barrels_Group", 44.5f, 6f, 0f),
             new Prop("Sandbags", 2f, -46f, 0f), new Prop("Wreck_Pickup", 16f, -57.5f, 95f), new Prop("Crates_Stack", -1.5f, -52f, 80f),
             new Prop("Roadblock", 52f, 40f, 90f), new Prop("Sandbags", 54f, 41f, 0f), new Prop("Tree_Fallen", -74f, 24f, 30f),
-            new Prop("Trash_Burnt", 30f, -37f, 0f), new Prop("Wreck_Kombi", -50f, 36f, 160f), new Prop("Sandbags", 74f, -12f, 90f),
+            new Prop("Trash_Burnt", 31.6f, -37.4f, 0f), new Prop("Wreck_Kombi", -50f, 36f, 160f), new Prop("Sandbags", 74f, -12f, 90f),
 
             // only in some raids (Variants)
             new Prop("Campfire", -66f, 27f, 0f, "camp_park"), new Prop("Tent_Small", -69f, 31f, 200f, "camp_park"), new Prop("Tarp_Shelter", -63f, 31f, 90f, "camp_park"),
@@ -759,7 +759,7 @@ namespace Dustline.Raid
             new Prop("Roadblock", -56f, -54.5f, 90f, "block_main"), new Prop("Sandbags", -53f, -51.9f, 90f, "block_main"), new Prop("Cones", -60f, -57.5f, 0f, "block_main"),
             new Prop("Roadblock", 64f, -12.5f, 90f, "block_allee"), new Prop("Wreck_Burned", 70f, -15.5f, 10f, "block_allee"),
             new Prop("Wreck_Van", 51.5f, -2f, 5f, "convoy"), new Prop("Wreck_Pickup", 48.5f, 6f, 185f, "convoy"), new Prop("JerryCans", 46f, 0f, 0f, "convoy"),
-            new Prop("Crates_Stack", -77.5f, 8f, 0f, "stash_pond"), new Prop("Mattress", -77.5f, 4.5f, 10f, "stash_pond"),
+            new Prop("Crates_Stack", -78f, 8f, 0f, "stash_pond"), new Prop("Mattress", -77.5f, 4.5f, 10f, "stash_pond"),
             new Prop("Tarp_Shelter", -73f, 42f, 0f, "stash_tower"),
             new Prop("Crates_Stack", 78.6f, -32f, 90f, "stash_school"), new Prop("JerryCans", 78.6f, -39.5f, 0f, "stash_school"),
         };
@@ -782,12 +782,12 @@ namespace Dustline.Raid
             new ContainerSpot("Suitcase", SuburbsZone.School, 70.5f, 14.5f), new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 31f, 51f),
             new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, 12f, 72f), new ContainerSpot("WeaponCase", SuburbsZone.SunsetHeights, 36f, 72f),
             new ContainerSpot("SupplyCrate", SuburbsZone.SunsetHeights, -18f, 72f), new ContainerSpot("Suitcase", Allee, 3.5f, -41.1f),
-            new ContainerSpot("Footlocker", Allee, 6.7f, -43.3f), new ContainerSpot("MedicalBox", Allee, 67.5f, -45.2f),
-            new ContainerSpot("Footlocker", Allee, 73.7f, -43f), new ContainerSpot("SupplyCrate", Allee, 50.5f, -44.8f),
-            new ContainerSpot("ScrapPile", Allee, 55.7f, -42f), new ContainerSpot("DuffelBag", SuburbsZone.Park, -14.5f, 37.2f),
-            new ContainerSpot("Footlocker", SuburbsZone.Park, -12.3f, 40.5f), new ContainerSpot("Suitcase", SuburbsZone.Park, -23.5f, 15.8f),
-            new ContainerSpot("Footlocker", SuburbsZone.Park, -25.7f, 12.6f), new ContainerSpot("MedicalBox", SuburbsZone.Park, -1.2f, 36.8f),
-            new ContainerSpot("Footlocker", SuburbsZone.Park, 4f, 39.5f), new ContainerSpot("SupplyCrate", SuburbsZone.Entrance, 5.5f, -72f),
+            new ContainerSpot("Footlocker", Allee, 6.1f, -44f), new ContainerSpot("MedicalBox", Allee, 67.5f, -45.2f),
+            new ContainerSpot("Footlocker", Allee, 71.3f, -42.4f), new ContainerSpot("SupplyCrate", Allee, 50.5f, -44.8f),
+            new ContainerSpot("ScrapPile", Allee, 53.1f, -41.65f), new ContainerSpot("DuffelBag", SuburbsZone.Park, -14.5f, 37.2f),
+            new ContainerSpot("Footlocker", SuburbsZone.Park, -11.8f, 40.45f), new ContainerSpot("Suitcase", SuburbsZone.Park, -23.5f, 15.8f),
+            new ContainerSpot("Footlocker", SuburbsZone.Park, -26.2f, 12.65f), new ContainerSpot("MedicalBox", SuburbsZone.Park, -1.2f, 36.8f),
+            new ContainerSpot("Footlocker", SuburbsZone.Park, 1.55f, 40.1f), new ContainerSpot("SupplyCrate", SuburbsZone.Entrance, 5.5f, -72f),
             new ContainerSpot("Toolbox", SuburbsZone.Entrance, 2.5f, -69.8f), new ContainerSpot("Footlocker", SuburbsZone.Entrance, -71.5f, -32.2f),
             new ContainerSpot("Footlocker", Allee, -33f, -9.1f), new ContainerSpot("Suitcase", Allee, -19f, -43.8f),
             new ContainerSpot("Footlocker", Allee, 35.5f, -44.8f), new ContainerSpot("Footlocker", Allee, 60f, -2.8f),
@@ -795,7 +795,7 @@ namespace Dustline.Raid
             new ContainerSpot("AmmoCan", Allee, -4.5f, -18.8f), new ContainerSpot("ScrapPile", Allee, 9.8f, -15.5f),
             new ContainerSpot("AmmoCan", SuburbsZone.Park, -55f, 16.5f), new ContainerSpot("AmmoCan", SuburbsZone.Supermarket, 41f, 18.5f),
             new ContainerSpot("ScrapPile", SuburbsZone.Entrance, 16f, -62.5f), new ContainerSpot("AmmoCan", Allee, 2f, -48f),
-            new ContainerSpot("ScrapPile", SuburbsZone.Park, -52.5f, 27f), new ContainerSpot("AmmoCan", Allee, 74f, -9.9f),
+            new ContainerSpot("ScrapPile", SuburbsZone.Park, -52.5f, 27f), new ContainerSpot("AmmoCan", Allee, 73.1f, -10.3f),
             new ContainerSpot("ScrapPile", Allee, 30f, -37f), new ContainerSpot("Footlocker", SuburbsZone.Park, -74.5f, -11.2f),
             new ContainerSpot("Suitcase", SuburbsZone.Entrance, -57.5f, -44.8f), new ContainerSpot("Footlocker", SuburbsZone.Entrance, -33f, -45f),
             new ContainerSpot("DuffelBag", Allee, -33f, -32.5f), new ContainerSpot("Footlocker", Allee, -19.5f, -31.2f),
@@ -803,27 +803,27 @@ namespace Dustline.Raid
             new ContainerSpot("Toolbox", SuburbsZone.Park, -33f, 15.9f), new ContainerSpot("Footlocker", SuburbsZone.Park, -57f, -11.8f),
             new ContainerSpot("Suitcase", SuburbsZone.Park, -55f, 2.5f), new ContainerSpot("MedicalBox", Allee, 2f, -25.5f),
             new ContainerSpot("Toolbox", Allee, 21.5f, -3.8f), new ContainerSpot("Footlocker", Allee, 31.5f, -3.8f),
-            new ContainerSpot("Suitcase", Allee, -7f, 5.5f), new ContainerSpot("MedicalBox", SuburbsZone.Park, 2f, 16f),
+            new ContainerSpot("Suitcase", Allee, -7.4f, 5.4f), new ContainerSpot("MedicalBox", SuburbsZone.Park, 2f, 16f),
             new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -42f, 72f), new ContainerSpot("Footlocker", SuburbsZone.SunsetHeights, -66f, 51f),
             new ContainerSpot("SupplyCrate", SuburbsZone.SunsetHeights, -36f, 51f), new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -6f, 51f),
             new ContainerSpot("Footlocker", SuburbsZone.SunsetHeights, 62f, 51f),
 
             // only in some raids (Variants)
             new ContainerSpot("DuffelBag", SuburbsZone.Park, -69f, 27f, 0f, "camp_park"), new ContainerSpot("AmmoCan", SuburbsZone.Park, -63f, 26.5f, 0f, "camp_park"),
-            new ContainerSpot("SupplyCrate", Allee, 60f, -67f, 0f, "camp_allotments"), new ContainerSpot("AmmoCan", Allee, 68f, -64.5f, 0f, "camp_allotments"),
+            new ContainerSpot("SupplyCrate", Allee, 60.8f, -67.2f, 0f, "camp_allotments"), new ContainerSpot("AmmoCan", Allee, 68f, -64.5f, 0f, "camp_allotments"),
             new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -54f, 49f, 0f, "camp_villas"),
             new ContainerSpot("AmmoCan", SuburbsZone.Entrance, -52f, -52.2f, 0f, "block_main"),
             new ContainerSpot("AmmoCan", SuburbsZone.School, 66f, -10f, 0f, "block_allee"),
-            new ContainerSpot("DuffelBag", SuburbsZone.School, 46f, -4f, 0f, "convoy"), new ContainerSpot("Suitcase", SuburbsZone.School, 53.8f, 4f, 0f, "convoy"),
+            new ContainerSpot("DuffelBag", SuburbsZone.School, 47.4f, -4f, 0f, "convoy"), new ContainerSpot("Suitcase", SuburbsZone.School, 53.8f, 4f, 0f, "convoy"),
             new ContainerSpot("SupplyCrate", Allee, -77.5f, 1.5f, 0f, "stash_pond"),
             new ContainerSpot("DuffelBag", SuburbsZone.Park, -70.5f, 42f, 0f, "stash_tower"),
-            new ContainerSpot("SupplyCrate", Allee, 78.6f, -36f, 0f, "stash_school"),
+            new ContainerSpot("SupplyCrate", Allee, 78.6f, -36.7f, 0f, "stash_school"),
 
             // the dead tell what happened (Bodies puts a body next to each): someone who tried the west breach, a medic's
             // bag left outside the gym (the field hospital), a traveller shot on the Landstrasse
             new ContainerSpot("DuffelBag", SuburbsZone.Park, -52.5f, 41.8f),
             new ContainerSpot("MedicalBox", SuburbsZone.School, 64.5f, 5.5f),
-            new ContainerSpot("Suitcase", SuburbsZone.Entrance, -33f, -52f),
+            new ContainerSpot("Suitcase", SuburbsZone.Entrance, -33.2f, -52.8f),
         };
 
         // a body beside each of the last three containers: x, z, yaw
