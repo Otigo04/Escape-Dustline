@@ -35,6 +35,8 @@ namespace Dustline.Raid
                 homes.AddRange(OldTownLayout.BossHomes());
             else if (sceneName == Core.SceneNames.RaidCheckpoint)
                 homes.AddRange(CheckpointLayout.BossHomes());
+            else if (sceneName == Core.SceneNames.RaidHarbor)
+                homes.AddRange(HarborLayout.BossHomes());
             return homes;
         }
 

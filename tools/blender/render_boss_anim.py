@@ -59,6 +59,9 @@ BOSSES = {
     # as in CheckpointEnemyBuilder (paulingo/make_paulingo.py): his own shoes too, so nothing of the ordinary figure is left
     "Paulingo": dict(wear=(), only=("Nothing",), body="Paulingo_Body", folder=os.path.join("Checkpoint", "Enemies"), top="#2C2D34", pants="#25272F", skin="#D3A07C", hair="#4A3527",
                      gun="Acc_PaulingoBottle", gear=[], left=None, scale=1.35),
+    # as in HarborEnemyBuilder (dschungelmungel/make_dschungelmungel.py): barefoot, nothing of the ordinary figure is left
+    "Dschungelmungel": dict(wear=(), only=("Nothing",), body="Mungel_Body", folder=os.path.join("Harbor", "Enemies"), top="#E7DEC8", pants="#33506B", skin="#CF9670", hair="#8A8378",
+                            gun="Acc_MungelCoconut", gear=[], left=None, scale=1.6),
 }
 HARVEST = os.path.join("Harvest", "Enemies")
 SPARE = Vector((0.150, 0.232, 0.690))
@@ -74,6 +77,7 @@ HELD = Vector((-0.326, 0.030, -0.305))
 # Paulingo (PaulingoOutfit): what the right hand holds, place from the grip; the mask in his left hand; phases for the sheets
 RIGHT = {"sack": ("Acc_PaulingoSackHeld", (0, 0, 0)), "canister": ("Acc_PaulingoCanister", (0, 0, 0)), "shotgun": ("Acc_PaulingoShotgun", (0, 0, 0)), "crate": ("Acc_PaulingoCrate", (0.264, 0, -0.03)), "smoke": ("Acc_PaulingoSmoke", (0, 0, 0))}
 MASK = Vector((-0.12, 0, -1.22))
+PARROT = (0.270, 0.0, 1.050)
 PHASE = int(opts.get("phase", 1))
 HEAD0 = {b.name: b.head_local.copy() for b in arm.data.bones}
 
@@ -183,6 +187,14 @@ def outfit(boss):
         palm = Matrix.Translation(HEAD0["HandL"] + ca.PALM["L"]) @ held
         out += [("gun2", "HandL", d, palm @ m, {}) for d, m in imported(os.path.join(enemies, "Acc_PaulingoBottle.fbx"))[0]]
         out += [("mask", "HandL", d, palm @ Matrix.Translation(MASK) @ m, {}) for d, m in imported(os.path.join(enemies, "Paulingo_Mask.fbx"))[0]]
+    elif boss == "Dschungelmungel":
+        for kind, model in (("face", "Head"), ("mask1", "Mask"), ("mask3", "MaskCracked"), ("buds", "Buds"), ("vines", "Vines"), ("bloom", "Bloom")):
+            found = imported(os.path.join(enemies, "Mungel_" + model + ".fbx"))[0]
+            out += [(kind, bone, d, m, {}) for (d, m), bone in zip(found, imported.bones)]
+        palm = Matrix.Translation(HEAD0["HandL"] + ca.PALM["L"]) @ held
+        out += [("mask_held", "HandL", d, palm @ Matrix.Translation(MASK) @ m, {}) for d, m in imported(os.path.join(enemies, "Mungel_MaskCracked.fbx"))[0]]
+        # on the left shoulder (MungelParrot.Seat)
+        out += [("bird", "Chest", d, Matrix.Translation(Vector(PARROT)) @ Matrix.Diagonal((0.72, 0.72, 0.72, 1)) @ m, {}) for d, m in imported(os.path.join(enemies, "Captain_Peanut.fbx"))[0]]
     elif "body" in b:
         found = imported(os.path.join(enemies, b["left"] + ".fbx"))[0]
         # ReaperOutfit.Belt: two sickles crossed on his back, tucked into the rope; the grip and where blade and edge point
@@ -294,6 +306,12 @@ def snapshot(boss, name, t, at, yaw):
             held = ba.hands_at(name, t)
             off = name == "Paulingo_Death" and t >= ba.MASK_OFF
             seen = dict(gun="bottle" in held, gun2=PHASE == 2 and "second" in held, mask_on=not off, face=off, hood1=PHASE == 1, hood2=PHASE > 1, burnt=PHASE == 3 and not off, back=PHASE < 3 and "sack" not in held)
+            if not seen.get(kind, kind in held):
+                continue
+        if boss == "Dschungelmungel" and kind != "body":
+            held = ba.mungel_at(name, t)
+            off = "mask_held" in held
+            seen = dict(face=True, bird=True, mask1=PHASE < 3 and not off, mask3=PHASE == 3 and not off, buds=PHASE == 1, vines=PHASE > 1, bloom=PHASE == 3)
             if not seen.get(kind, kind in held):
                 continue
         q, p = rig.fk(bone)

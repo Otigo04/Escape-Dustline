@@ -76,6 +76,7 @@ namespace Dustline.Quests
                 case "the_powderman": return "The Powderman";
                 case "the_bullnuss": return "The Bullnuss";
                 case "paulingo": return "Paulingo";
+                case "the_dschungelmungel": return "The Dschungelmungel";
                 default: return "a boss";
             }
         }
@@ -164,6 +165,13 @@ namespace Dustline.Quests
                 else if (c == QuestKinds.NoAlarm) parts.Add("without an alarm");
                 else if (c == QuestKinds.CrossedLine) parts.Add("after crossing the white line");
                 else if (c == QuestKinds.WallGun) parts.Add("with a heavy gun on the wall");
+                else if (c == QuestKinds.OnBoat) parts.Add("from a boat");
+                else if (c == QuestKinds.Harpoon) parts.Add("with a harpoon gun");
+                else if (c == QuestKinds.Drowned) parts.Add("by washing them into the harbor");
+                else if (c == QuestKinds.FishNet) parts.Add("with a net full of fish");
+                else if (c == QuestKinds.TankBurst) parts.Add("after breaking the great tank");
+                else if (c == QuestKinds.LampLit) parts.Add("with the lighthouse lit");
+                else if (QuestKinds.LandingOf(c) != null) parts.Add("after landing the boat at " + Landing(QuestKinds.LandingOf(c)));
                 else if (c == "energy") parts.Add("with an energy weapon");
                 else if (c.StartsWith("weapon:", StringComparison.Ordinal)) parts.Add("with the " + Name(c.Substring(7), itemName));
                 else if (c.StartsWith(QuestKinds.Buff, StringComparison.Ordinal)) parts.Add("on " + Name(QuestKinds.ConditionItem(c), itemName));
@@ -173,6 +181,21 @@ namespace Dustline.Quests
             if (worn.Count > 0)
                 parts.Add("wearing " + string.Join(" + ", worn));
             return parts.Count > 0 ? " " + string.Join(", ", parts) : "";
+        }
+
+        // The landings of Rust Harbor (HarborPlan.Landings).
+        public static string Landing(string id)
+        {
+            switch (id)
+            {
+                case "market": return "the fish market";
+                case "steps": return "the harbor steps";
+                case "mole": return "the lighthouse mole";
+                case "beach": return "Cutters' Beach";
+                case "south": return "the south quay";
+                case "barge": return "The Lucky Herring";
+                default: return id;
+            }
         }
 
         static string Name(string id, Func<string, string> itemName) => itemName != null ? itemName(id) : Pretty(id);

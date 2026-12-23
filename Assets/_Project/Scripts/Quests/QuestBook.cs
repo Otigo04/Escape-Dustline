@@ -853,7 +853,7 @@ namespace Dustline.Quests
                         return 0;
                     // the visit of another quest to the same place may have been a shorter one
                     foreach (SpotRecord v in r.Visited)
-                        if (v.Place == o.place && (string.IsNullOrEmpty(v.Quest) || (v.Quest == q.id && v.Objective == index)) && v.Time <= limit && RaidConditions(o, r, v.Worn) && Moment(o, v.InWheat, v.Storm, v.OnTrain, v.OnSled, v.OnRopeway, v.OnRoof, v.BellRings) &&
+                        if (v.Place == o.place && (string.IsNullOrEmpty(v.Quest) || (v.Quest == q.id && v.Objective == index)) && v.Time <= limit && RaidConditions(o, r, v.Worn) && Moment(o, v.InWheat, v.Storm, v.OnTrain, v.OnSled, v.OnRopeway, v.OnRoof, v.BellRings) && (v.OnBoat || !o.cond.Contains(QuestKinds.OnBoat)) &&
                             QuestKinds.BlastsReached(o.cond, v.Blasts) && QuestKinds.BellsReached(o.cond, v.Bells))
                             return 1;
                     return 0;
@@ -917,7 +917,7 @@ namespace Dustline.Quests
             return !open.Body && open.Kind != null && open.Kind.Replace("_", "").IndexOf(o.container, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        // Night, day, worn gear and what happened at Checkpoint Zero, for everything that is no kill. worn: the gear on at that
+        // Night, day, worn gear and what happened at Checkpoint Zero and Rust Harbor, for everything that is no kill. worn: the gear on at that
         // moment.
         static bool RaidConditions(QuestObjective o, RaidReport r, string[] worn)
         {
@@ -930,6 +930,9 @@ namespace Dustline.Quests
                 if (c == QuestKinds.Alarm && !r.Alarm) return false;
                 if (c == QuestKinds.NoAlarm && !r.NoAlarm) return false;
                 if (c == QuestKinds.CrossedLine && !r.CrossedLine) return false;
+                if (c == QuestKinds.TankBurst && !r.TankBurst) return false;
+                if (c == QuestKinds.LampLit && !r.LampLit) return false;
+                if (c.StartsWith(QuestKinds.Landed, StringComparison.Ordinal) && !r.Landed.Contains(c.Substring(QuestKinds.Landed.Length))) return false;
                 if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal) && !Has(worn, c.Substring(QuestKinds.Wear.Length))) return false;
             }
             return true;
@@ -960,6 +963,10 @@ namespace Dustline.Quests
                 if (c == "rifle" && k.WeaponClass != "rifle") return false;
                 if (c == "energy" && !k.Energy) return false;
                 if (c == QuestKinds.WallGun && !k.WallGun) return false;
+                if (c == QuestKinds.OnBoat && !k.OnBoat) return false;
+                if (c == QuestKinds.Harpoon && !k.Harpoon) return false;
+                if (c == QuestKinds.Drowned && !k.Drowned) return false;
+                if (c == QuestKinds.FishNet && !k.FishNet) return false;
                 if (c.StartsWith("weapon:", StringComparison.Ordinal) && k.WeaponId != c.Substring(7)) return false;
                 if (c.StartsWith("dist:", StringComparison.Ordinal) && float.TryParse(c.Substring(5), System.Globalization.NumberStyles.Float,
                         System.Globalization.CultureInfo.InvariantCulture, out float meters) && k.Distance < meters)

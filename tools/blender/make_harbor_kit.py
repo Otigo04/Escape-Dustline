@@ -80,7 +80,8 @@ def faults(name, q, e):
             bad.append(f"{ax} {q['size'][i]} not {p['size'][i]}")
     if p["centre"] and max(map(abs, q["centre"])) > .06 + .01 * max(p["size"]):
         bad.append(f"centre {q['centre']}")
-    if abs(q["ground"]) > .03:
+    # quay walls, stilts and hulls reach into the water
+    if q["ground"] > .03 or q["ground"] < (-2 if p.get("deep") or name.startswith(("Quay_", "Dock_", "Ship_", "Town_Stilt")) else -.03):
         bad.append(f"ground {q['ground']}")
     return bad
 

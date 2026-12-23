@@ -135,10 +135,15 @@ namespace Dustline.Raid
             },
             new RaidMap
             {
-                Id = "harbor", Name = "Rust Harbor", Short = "Harbor", UnlockLevel = 15, Pin = new UnityEngine.Vector2(0.5733f, 0.6675f),
-                Tagline = "Cranes, barges and stolen cargo",
-                Description = "The river port where the raiders ship out what they took. Narrow lanes between containers, a dry dock and barges you can board. The cranes still lift, if you find the key.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Raiders and elite guards", Loot = "Rare to epic", Boss = "The Ferryman"
+                Id = "harbor", Name = "Rust Harbor", Short = "Harbor", EnemiesMin = 18, EnemiesMax = 26, UnlockLevel = 15, Pin = new UnityEngine.Vector2(0.5733f, 0.6675f),
+                Tagline = "Take the boat, mind the jungle",
+                Description = "A harbor around its basin, and the quickest way across is the boat you steer yourself. A freighter with its lamps still on, a street of neon, a village on stilts, a casino that floats. " +
+                              "And a forest that came with the bananas. No help comes for the raiders: what you clear stays clear.",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Raiders and elite guards", Loot = "Rare to epic", Boss = "The Dschungelmungel",
+                Scene = Dustline.Core.SceneNames.RaidHarbor,
+                // no waves, not even when the time is up
+                Clock = new RaidClockSettings { Minutes = 22f, Reinforcements = false },
+                Spawns = HarborLayout.PlayerStarts
             },
             new RaidMap
             {

@@ -133,8 +133,9 @@ Quests benutzen nur Orte, die es in den Map-Specs gibt.
 | `quarry` | Kestrel Quarry | mittel | Waage, Badeplatz am türkisen See, Schaufelradbagger, Werkstatthalle, Brecher, Bohrfeld, Falkenstatue, Goldader, Bergstation, Kantine, Pulvermagazin, Aussichtspunkt (Liste mit Punkten in 10.12), Ausgänge Quarry Gate, Stone Truck, Rim Trail | im Bau (`docs/superpowers/specs/2026-12-23-kestrel-quarry-design.md`) |
 | `oldtown` | Old Tungelheim | schwer | Stadttor, Stierbrunnen, Bäckerei, Puppendoktor, Taubenschläge, Uhrmacher, Druckerei, Kräutergarten auf dem Dach, alte Tram, Theater, Bahnsteig im Tunnel, Ratssaal, drei Stundentüren (Liste mit Punkten in 10.13), Ausgänge City Gate, Last Line, Tower Rope | im Bau (`docs/superpowers/specs/2026-12-23-old-tungelheim-design.md`) |
 | `checkpoint` | Checkpoint Zero | schwer | die Schlange, Schulbus, Feldküche, Zollhalle, Abschlepphof mit Gepäckkarussell, Zellen, Funkraum und Wehrgang in der Mauer, Panzerwrack im Mohn, The Eye, weiße Linie, Café, Gästehaus, Kapelle (Liste mit Punkten in 10.14), Ausgänge The Way Back, River Boat, Border House (nur mit Visum) | im Bau (`docs/superpowers/specs/2026-12-23-checkpoint-zero-design.md`) |
+| `harbor` | Rust Harbor | schwer | Fischmarkt, Pfahldorf, Leuchtturm, Karaokebar, Hotel, Seemannskirche, Aquarium, Boxtown, Laderaum und Brücke der MS Halden, Kasino, Helling, Wracks, Sardinenfabrik, Obsthalle, Baumhaus (Liste mit Punkten in 10.16), Ausgänge Harbor Road, Night Submarine, Pilot Boat (nur bei brennendem Leuchtturm) | im Bau (`docs/superpowers/specs/2026-12-23-rust-harbor-design.md`) |
 
-Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10, Depot 12, Kestrel Quarry 14, Old Tungelheim 17, Blackpine Forest 18, Checkpoint Zero 22 (dazu `Q-MAIN-4-03`). Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die drei übrigen Maps (Rust Harbor, Hollow Mine, Signal Mountain) haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain und Harbor in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
+Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10, Depot 12, Kestrel Quarry 14, Rust Harbor 15, Old Tungelheim 17, Blackpine Forest 18, Checkpoint Zero 22 (dazu `Q-MAIN-4-03`). Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die zwei übrigen Maps (Hollow Mine, Signal Mountain) haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
 
 ### 2.4 Bosse
 
@@ -148,6 +149,7 @@ Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsich
 | **The Powderman** (Dynamit, rollende Fässer, Bohrlochreihen, sprengt die Deckung weg, zieht jeden Angriff mit Horn oder Zuruf vor) | Kestrel Quarry, Pulvermagazin | keins | Powderman's Plunger | Akt X, Weapon Dealer und Armor Dealer Kapitel 13; war der Sprengmeister Anton Rieker (10.12) |
 | **The Bullnuss** (eiserne Nuss an der Ankerkette, rennt in Säulen und ist dann benommen, schlägt die gefallene Glocke, wirft Leute hinaus) | Old Tungelheim, Ratssaal | keins, er ruft nie Hilfe | The Bullnuss Helmet | Akt XI, Weapon Dealer und Armor Dealer Kapitel 14; war Kraftmensch und Türsteher Bruno Nussbaum (10.13) |
 | **Paulingo** (1750 LP, Phasen bei 65 % und 30 %; wirft Molotows, legt Benzinspuren, schwingt den Beutesack, ruft den Fluchtwagen; je weniger Leben, desto schneller und stärker; Flasche aus der Hand schießen, vier Hydranten löschen) | Checkpoint Zero, Zero Plaza | kleine Maskierte (`matchstick`), höchstens drei zugleich und acht im Kampf | Paulingo's Mask | Akt XII (Abzweig `Q-MAIN-12-07`), Weapon Dealer Kapitel 15; ein Bankräuber (10.14) |
+| **The Dschungelmungel** (1550 LP, Phasen bei 66 % und 33 %; Kokosnüsse, Sturmlauf, Lianen, Wurzeln, Bananenschalen; sein Papagei sagt jeden Angriff an und lügt zuletzt manchmal; die Riesenblume Old Gertrude verschluckt ihn, wenn man ihn hineinlockt) | Rust Harbor, Lichtung im Dschungel | keins | The Mungel Mask | Akt XIII (Abzweig `Q-MAIN-13-07`), Weapon Dealer Kapitel 17; war der Schiffskoch Manfred Ungel (10.16) |
 | **The Foreman** (Phasen, ruft Verstärkung, Ofen als Gefahrenzone) | Industrial, Schmelze | Elite-Raider | Foreman's Master Key, Rivet Cannon und Welding Mask (5 %) | Akt IV, Weapon Dealer Kapitel 5 |
 
 ### 2.5 Weltzustands-Flags
@@ -626,6 +628,18 @@ Sie sieht die Schlange mit den Augen einer Ärztin: Latrinen unten, Wasser oben,
 | `Q-QM-14-03` | Breathe In | 24 | Nach einer Fahrt auf dem Kofferband extrahieren | 950 Coins, XP XL, Shadow Stim | `Q-QM-14-02` |
 | `Q-QM-14-04` | Fresh Sheets | 26 | 2× Antibiotics in `c_guest` ablegen, 5 s; `c_guest` 15 s halten; 8 Raider | 1500 Coins, XP XL, 2× Iron Stim | `Q-QM-14-03`, `Q-MAIN-12-05` |
 
+### 6.13 Kapitel 16 – „Vitamin C“ (Rang 3 bis 4, Level 15 bis 23, Rust Harbor)
+
+Kapitel 15 gehört den kleinen Geschichten (10.15). Das ganze Camp hat Zahnfleisch wie Piraten, aber die Hafenleute kamen mit allen Zähnen durch den Winter: Das Schiff, das sie verfluchten, hat sie ernährt. Sie prüft Singen als Medizin, gibt dem letzten Pinguin Salz (Pinguine an Süßwasser brauchen das wirklich) und lässt den Läufer unter dem Walskelett stehen und dann still im Boot sitzen. Das Kalb schwamm damals elf Tage vor dem Hafen auf und ab. Sie kennt das, wegen der neun in der Turnhalle. Am Ende hängt am Zeltpfosten ein Gießplan für den Dschungel mit sieben Namen, und der siebte Tag gehört dem Koch.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-QM-16-01` | Vitamin C | 15 | `b_fruit` 15 s halten; 8 Container durchsuchen | 480 Coins, XP L, 5× Healing Salve | – |
+| `Q-QM-16-02` | Sing It Out | 17 | 2× Rush Soda benutzen; `b_karaoke` 30 s halten nachts | 580 Coins, XP XL, 2× Focus Stim | `Q-QM-16-01` |
+| `Q-QM-16-03` | The Last Penguin | 18 | 3× Salt in `b_aquarium` ablegen, 5 s; `b_aquarium` 20 s halten | 620 Coins, XP XL, Shadow Stim | `Q-QM-16-02` |
+| `Q-QM-16-04` | Under the Boats | 21 | `b_aquarium` 10 s halten; `b_basin` 20 s halten im Boot | 700 Coins, XP XL, 2× Adrenaline | `Q-QM-16-03` |
+| `Q-QM-16-05` | Who Waters Them Now? | 23 | 6× Water Bottle in `b_treehouse` ablegen, 5 s; `b_treehouse` 20 s halten | 600 Coins, XP XL, 2× Iron Stim | `Q-QM-16-04`, `Q-MAIN-13-07` |
+
 ## 7. Questline Weapon Dealer (`WD`) – „Das Fass ist nie leer“
 
 20 Quests in 5 Kapiteln (der Weapon Dealer hat 5 Ränge). Roter Faden: Der Läufer findet heraus, dass der Weapon Dealer den Block Captain bewaffnet hat, und hilft ihm, das wiedergutzumachen oder es zu vertuschen. Die Kapitel-Namen: Frisch angezapft, Gärzeit, Trübes Fass, Letzte Runde, Legenden.
@@ -801,6 +815,19 @@ Mohn statt Biergarten: Im Todesstreifen lief jahrelang niemand, darum blüht er.
 | `Q-WD-15-05` | The Man at the Door | 27 | 8 Gegner mit einem Wandgeschütz; 6 Veteranen oder Champions; nach dem Schritt über die weiße Linie extrahieren | 1700 Coins, XP Boss + 4000, Harvester LMG, Titel „The Bouncer“ | `Q-WD-15-04`, `Q-MAIN-12-05` |
 | `Q-WD-15-06` | Paid in Full | 28 | Paulingo 3× besiegen | 3000 Coins, XP Boss + 4000, Dust Torch, Titel „Paid in Full“ | `Q-WD-15-05`, `Q-MAIN-12-07` |
 
+### 7.14 Kapitel 17 – „Bananenbier“ (Rang 3 bis 4, Level 15 bis 28, Rust Harbor)
+
+Kapitel 16 gehört den kleinen Geschichten (10.15). Das Meer bewegt sich, und Bier mag das nicht. Trotzdem: Boot, Harpune, Kasino, Schiffstaufe ohne Scherben (der Läufer tauft das Schiff nach dem Hund) und eine Tonne Fisch. Zum Schluss die Beichte: Zwölf Kisten auf der Queen of Bananas waren für ihn, für Bananenbier. Auf dem Lieferschein steht „nur gegen Unterschrift des Kochs“.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-WD-17-01` | Cheers, Captain | 15 | 5 Gegner im Boot | 640 Coins, XP L, 4× Frag Grenade | – |
+| `Q-WD-17-02` | One Skewer, Please | 17 | 5 Gegner mit einer Harpune | 680 Coins, XP XL, 80× Ammo Rifle AP | `Q-WD-17-01` |
+| `Q-WD-17-03` | The House Always Wins | 19 | `b_casino` 15 s halten; **Wahl A:** 2× Silver Coins in `b_casino` ablegen, 4 s (2× Whiskey); **Wahl B:** 4 Gegner in `b_barge` (200 Coins) | 520 Coins, XP XL | `Q-WD-17-02` |
+| `Q-WD-17-04` | Never Waste a Bottle | 20 | 1× Whiskey in `b_helling` ablegen, 6 s; `b_helling` 10 s halten | 650 Coins, XP XL, Scope 4x | `Q-WD-17-03` |
+| `Q-WD-17-05` | Catch of the Day | 22 | 3 Gegner unter einem Fischnetz | 80 Coins, XP XL, Breacher | `Q-WD-17-04` |
+| `Q-WD-17-06` | Signature Required | 28 | The Dschungelmungel 3× besiegen; 6 Veteranen oder Champions | 1800 Coins, XP Boss + 4000, Longshot, Titel „The Harpooner“ | `Q-WD-17-05`, `Q-MAIN-13-07` |
+
 ## 8. Questline Armor Dealer (`AD`) – „Das Tor“
 
 17 Quests in 4 Kapiteln. Roter Faden: Der Armor Dealer will die Suburbs zurückholen. Das Tor von Sunset Heights ist sein eigener Entwurf, und er kennt seine Schwachstelle. Der Läufer entscheidet, wie das Tor fällt.
@@ -955,6 +982,18 @@ Seine Mauer (`Q-AD-13-04`). Er hat jede Ladung Stein unterschrieben und war nie 
 | `Q-AD-15-03` | Cracks | 25 | 8 Raider in `c_wall` | 800 Coins, XP XL, Military Ruck | `Q-AD-15-02` |
 | `Q-AD-15-04` | A Quiet Shift | 26 | `c_hall` 10 s halten; `c_line` 10 s halten; ohne einen einzigen Alarm extrahieren – alles in einem Raid | 1650 Coins, XP XL, Night Ops Helmet | `Q-AD-15-03` |
 | `Q-AD-15-05` | Temporary | 28 | `c_walk` 10 s halten; 4 Veteranen oder Champions; durch das Border House nach dem Schritt über die weiße Linie extrahieren – alles in einem Raid | 1450 Coins, XP Boss + 4000, Exo Greaves, Titel „Through the Wall“ | `Q-AD-15-04`, `Q-MAIN-12-05` |
+
+### 8.14 Kapitel 17 – „Seepferdchen“ (Rang 3 bis 4, Level 15 bis 28, Rust Harbor)
+
+Kapitel 16 gehört den kleinen Geschichten (10.15). Sein kleinstes Geheimnis: Der Polizeichef einer Hafenstadt kann nicht schwimmen. Darum war das Patrouillenboot immer „in Reparatur“. Dazwischen der Wasserwerfer, den er nie gegen die Fischer eingesetzt hat, die Hausnummern von Boxtown (auf der Sieben steht sein Name) und ein Strafzettel für ein U-Boot. Zuletzt legt der Läufer an allen sechs Stellen an, und dann steigt der Alte in den Wassertank. Ein Kind im Camp bringt es ihm bei.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-AD-17-01` | Harbor Patrol | 15 | extrahieren nach Landung an `market` und `mole` (ein Raid) | 540 Coins, XP L, Riot Helmet | – |
+| `Q-AD-17-02` | Man Overboard | 17 | 4 Gegner ins Hafenbecken gespült | 620 Coins, XP XL, Plate Carrier | `Q-AD-17-01` |
+| `Q-AD-17-03` | House Numbers | 20 | `b_boxtown` 10 s halten; 6 Raider in `b_boxes` | 480 Coins, XP XL, Night Ops Helmet | `Q-AD-17-02` |
+| `Q-AD-17-04` | Illegally Parked | 22 | `b_wreck` 10 s halten nachts; extrahieren über `b_exit_sub` nachts – alles in einem Raid | 640 Coins, XP XL, Heavy Boots | `Q-AD-17-03` |
+| `Q-AD-17-05` | Seahorse | 28 | 4 Veteranen oder Champions; extrahieren nach Landung an allen sechs Stellen – alles in einem Raid | 1500 Coins, XP Boss + 4000, Juggernaut Boots, Titel „Seahorse“ | `Q-AD-17-04` |
 
 ## 9. Questline Scrap Dealer (`SD`) – „Alles hat seinen Preis“
 
@@ -1113,7 +1152,19 @@ Vierhundertmal ist sie über diese Grenze gegangen und hat keinen einzigen Stemp
 | `Q-SD-14-03` | Forty Yellow Raincoats | 25 | 4× Fabric Roll in `c_kitchen` ablegen, 5 s; `c_chapel` 15 s halten | 900 Coins, XP XL, Ruby Brooch | `Q-SD-14-02` |
 | `Q-SD-14-04` | Nothing to Declare | 27 | `c_chapel` nachts 15 s halten; 6 Veteranen oder Champions; nach dem Schritt über die weiße Linie extrahieren | 1500 Coins, XP Boss + 2000, Cut Diamond, Crystal Skull, Titel „Nothing to Declare“ | `Q-SD-14-03`, `Q-MAIN-12-05` |
 
-## 10. Hauptstory – „Die Dustline“ (12 Akte, 56 Quests)
+### 9.13 Kapitel 16 – „Donnerstags um zehn“ (Rang 4, Level 15 bis 24, Rust Harbor)
+
+Kapitel 15 gehört den kleinen Geschichten (10.15). Münzen im Aquariumbecken, die Hochzeitsnacht im Hotel Dry Land mit dem Meer aus Kreide, Uhren in Räucheraalen und die Suche nach der vierten Sardine. Dahinter liegt ihre Schuld: Der Leuchtturmwärter machte jeden Donnerstag um zehn für ihr Boot zehn Minuten das Licht aus. An jenem Donnerstag fuhr es nicht, sie lag mit Zwiebeln auf den Ohren im Bett und vergaß, ihm Bescheid zu geben. Nach dem Buch des Kapitäns weiß sie nicht mehr, ob das schlecht war oder gut.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-SD-16-01` | Forty Years of Wishes | 15 | extrahieren nachdem das große Becken geborsten ist | 520 Coins, XP L, 3× Silver Coins | – |
+| `Q-SD-16-02` | Room With a View | 17 | 1× Vinyl Record in `b_hotel` ablegen, 5 s; `b_hotel` 20 s halten nachts | 480 Coins, XP XL, Gold Ring | `Q-SD-16-01` |
+| `Q-SD-16-03` | Eel With Filling | 19 | `b_stilts` 10 s halten; 3 Container durchsuchen in `b_village` | 720 Coins, XP XL, Old Watch | `Q-SD-16-02` |
+| `Q-SD-16-04` | The Fourth Sardine | 21 | `b_factory` 10 s halten; 4 Container durchsuchen in `b_cannery` | 200 Coins, XP XL, Gold Bar | `Q-SD-16-03` |
+| `Q-SD-16-05` | Thursday, Ten O'Clock | 24 | `b_church` 10 s halten nachts; 4 Veteranen oder Champions; extrahieren bei brennendem Leuchtturm – alles in einem Raid | 900 Coins, XP Boss + 2000, Jeweled Egg, Pearl Necklace, Titel „Keeper of the Light“ | `Q-SD-16-04`, `Q-MAIN-13-05` |
+
+## 10. Hauptstory – „Die Dustline“ (13 Akte, 63 Quests)
 
 Die Hauptstory verbindet die vier Händler-Linien mit Mara und den drei Bossen. Der rote Faden: Die Raider sind keine zufälligen Banden. Auf Befehlsblättern mit einem Nietenkopf-Stempel steht eine Hand, die den Scrap Warlord, den Block Captain und alles dahinter führt. Der Läufer folgt den Blättern von Map zu Map bis zur Schmelze. Am Ende entscheidet er, wem die Beute des Foreman nützen soll.
 
@@ -1583,6 +1634,70 @@ Datei `quests.stories.json`. Drei Quests je Karte, in Valeria, den Suburbs und d
 
 **Prüfung:** `python tools/quest_audit.py` prüft alle Quests in Sekunden gegen Layouts, Items, Bosse und Händler. Vor jedem Commit an den Quest-Dateien laufen lassen.
 
+### 10.16 Akt XIII – „Obst zuerst“ (Rust Harbor, Level 15 bis 26)
+
+Ein Nebenakt wie VII bis XI: Er hängt nur an `Q-MAIN-1-02`. Er erzählt von einer halben Stunde, die man immer zu haben glaubt. Daten: `Resources/Quests/quests.harbor.json`.
+
+**Die letzte Nacht.** 213 Hafenleute standen am Kai, die MS Halden lag bereit. Die Hafenmeisterin hielt den Liegeplatz bis 22:30 frei: zuerst die Queen of Bananas, „fruit spoils faster than people“. Um 22:00 ging wie jeden Donnerstag der Leuchtturm aus, zehn Minuten, für das Boot des Scrap Dealers. Um 22:06 fuhr der Bananendampfer im Nebel auf den Kai und versperrte die Ausfahrt. Niemand fuhr, niemand wurde verletzt. In der Karaokebar musste jeder einmal singen, damit niemand sitzt und nachdenkt. Um halb sechs kam nass der Koch herein, mit einer Bananenstaude und einem Papagei, und sang Nummer 214: „Sorry“. Langer Applaus.
+
+**Was niemand wusste.** Die Halden hatte Wasser im Laderaum und eine einzige alte Pumpe. Kapitän Behrens war froh, dass er nicht fahren musste, und hat es nie gesagt. Neun Tage hielt er die Maschine warm, damit alle auf einen Bananendampfer böse sein konnten und nicht auf ihn. Ob das Unglück ein Glück war, lässt der Akt offen.
+
+**Die Leute.** Sie treten nicht auf: **Wilma Harms** (Hafenmeisterin), **Lale** (Wirtin von The Drowned Note), **Kapitän Behrens** (MS Halden), **Fiete Kok** (Leuchtturmwärter, schrieb an die Wand: „22:06, a very long noise. 22:10, lamp on. Oh no.“). Als die Raider kamen, fuhren sie in kleinen Booten hinaus. Wie weit, weiß niemand. Seit dem Finale antwortet nachts weit draußen ein Licht.
+
+**The Dschungelmungel** ist Manfred Ungel, Koch der Queen of Bananas, auf der Lohnliste „M. Ungel“. Er ging nach seinem Lied zurück an Bord und goss die Ladung. Sein Papagei Captain Peanut konnte den Namen nie richtig sagen. „Who waters them now?“ Er bewacht den Wald nicht, er traut sich nur nicht, einen Tag frei zu nehmen. Darum kommt er wieder. Der Name wird immer genau so geschrieben, ein Wort nach „The“.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-MAIN-13-01` | It Smells of Bananas | 15 | `b_market` 10 s halten; extrahieren nach Landung an `market` | 420 Coins, XP L | `Q-MAIN-1-02` |
+| `Q-MAIN-13-02` | Fruit First | 16 | `q_berth_order` in `b_market` bergen | 480 Coins, XP XL | `Q-MAIN-13-01` |
+| `Q-MAIN-13-03` | Song Number 214 | 17 | `q_song_list` in `b_karaoke` bergen; `b_hotel` 10 s halten | 560 Coins, XP XL | `Q-MAIN-13-02` |
+| `Q-MAIN-13-04` | Water in the Hold | 19 | `q_halden_log` in `b_bridge` bergen; `b_hold` 10 s halten | 700 Coins, XP XL | `Q-MAIN-13-03` |
+| `Q-MAIN-13-05` | Ten Minutes of Dark | 22 | `b_lamp` 10 s halten nachts; extrahieren bei brennendem Leuchtturm | 850 Coins, XP XL | `Q-MAIN-13-04` |
+| `Q-MAIN-13-06` | The Light Stays On | 26 | 8 Veteranen oder Champions; 1× `q_song_list` in `b_karaoke` ablegen, 5 s; extrahieren über `b_exit_pilot` bei brennendem Leuchtturm | 3600 Coins, XP Boss + 4000, Battle Rifle, Titel „Harbor Light“ | `Q-MAIN-13-05` |
+| `Q-MAIN-13-07` | The Dschungelmungel | 20 | The Dschungelmungel besiegen | 1050 Coins, XP Boss | `Q-MAIN-13-03` |
+
+`Q-MAIN-13-07` ist ein Abzweig nach `Q-MAIN-13-03`. Das Finale (`Q-MAIN-13-06`) hängt nicht daran.
+
+> **Mara (`Q-MAIN-13-06`):** „Und um Mitternacht hat weit draußen etwas geantwortet. Zweimal lang, einmal kurz. Das war kein Stern, Läufer, Sterne zählen nicht. ... Du hast meine Zeile gelesen, ich sehe es dir an. ‚Nummer 215. Mara. Niemand lacht.‘“
+
+**Fundstücke:** `q_berth_order` (Liegeplatz-Zettel, darunter mit Bleistift „Fair enough.“), `q_song_list` (214 Lieder einer Nacht), `q_halden_log` (Buch der MS Halden). Dazu nur im Text: die Wand des Leuchtturms, die Speisekarte der Obsthalle, der Aushang der Sardinenfabrik, der bezahlte Strafzettel.
+
+**Ereignisse** sind gewürfelt (drei von sechs), darum verlangt keine Quest eines. Zwei Nebenquests erzählen davon: Tanzende Raider in `Q-QM-16-02`, der Wal in `Q-QM-16-04`. Beide gehen auch ohne. Kein Text deutet an, dass später im Raid Gegner kommen.
+
+**Bedingungen nur hier** (Haken in `QuestRaidDirector`, gesetzt von der Hafentechnik): `on_boat`, `harpoon`, `drowned`, `fish_net` für Kills (`on_boat` auch für `VISIT`), `tank_burst`, `lamp_lit` und `landed:<Anlegestelle>` für `EXTRACT`.
+
+**Große Preise:** vier Quests mit Titel, nämlich `Q-MAIN-13-06`, `Q-WD-17-06`, `Q-AD-17-05` und `Q-SD-16-05`, dazu `Q-WD-17-05` mit dem Breacher.
+
+**Neu im Kanon:** die Leute oben; das Donnerstagsboot; der Armor Dealer kann nicht schwimmen; das Bananenbier; der Scrap Dealer und ihr Mann hatten eine Tochter (`Q-SD-16-02`).
+
+**Quest-Orte in Rust Harbor** (`quests.places.json`; die ersten sechzehn stehen im Entwurf und in `HarborLayout.QuestPlaces`):
+
+| ID | Ort | Punkt (x; z) | Ebene | Benutzt von |
+| --- | --- | --- | --- | --- |
+| `b_stilts` | the smoke ovens | (-90; 62) r 7 | 0 | `Q-SD-16-03` |
+| `b_lamp` | the lamp of the lighthouse | (-103; 19) r 5 | 2 | `Q-MAIN-13-05` |
+| `b_market` | the fish market | (-43; 46) r 8 | 0 | `Q-MAIN-13-01`, `Q-MAIN-13-02` |
+| `b_karaoke` | The Drowned Note | (17; 43) r 6 | 0 | `Q-MAIN-13-03`, `Q-MAIN-13-06`, `Q-QM-16-02` |
+| `b_hotel` | the hotel Dry Land | (17; 66) r 6 | 0 | `Q-MAIN-13-03`, `Q-SD-16-02` |
+| `b_church` | the seamen's church | (12; 84) r 6 | 0 | `Q-SD-16-05` |
+| `b_aquarium` | the aquarium | (65; 66) r 8 | 0 | `Q-QM-16-03`, `Q-QM-16-04` |
+| `b_boxtown` | the middle of Boxtown | (62; 22) r 8 | 0 | `Q-AD-17-03` |
+| `b_bridge` | the bridge of the MS Halden | (12; -25) r 5 | 2 | `Q-MAIN-13-04` |
+| `b_hold` | the hold of the MS Halden | (-20; -25) r 7 | 0 | `Q-MAIN-13-04` |
+| `b_casino` | The Lucky Herring | (-27; -1) r 7 | 0 | `Q-WD-17-03` |
+| `b_helling` | the slipway | (-32; -68) r 8 | 0 | `Q-WD-17-04` |
+| `b_wreck` | the wrecks on Cutters' Beach | (-86; -70) r 7 | 0 | `Q-AD-17-04` |
+| `b_factory` | the Three Sardines factory | (12; -70) r 8 | 0 | `Q-SD-16-04` |
+| `b_fruit` | the fruit hall | (42; -76) r 7 | 0 | `Q-QM-16-01` |
+| `b_treehouse` | the tree house | (44; -36) r 6 | 0 | `Q-QM-16-05` |
+| `b_village` | the stilt village | (-89; 62,5) 46 x 61 | 0 | `Q-SD-16-03` |
+| `b_boxes` | Boxtown | (63; 22) 50 x 40 | 0 | `Q-AD-17-03` |
+| `b_barge` | The Lucky Herring | (-27; -1) 26 x 12 | 0 | `Q-WD-17-03` |
+| `b_cannery` | the Three Sardines factory | (12; -71) 28 x 38 | 0 | `Q-SD-16-04` |
+| `b_basin` | the harbor basin | (-19; -9) 86 x 46 | 0 | `Q-QM-16-04` |
+| `b_exit_pilot` | the Pilot Boat | (-92; 20) r 8 | 0 | `Q-MAIN-13-06` |
+| `b_exit_sub` | the Night Submarine | (-107; -48) r 8 | 0 | `Q-AD-17-04` |
+
 ## 11. Wiederholbare Quests und Events
 
 Wiederholbare Aufträge halten das Spiel nach den Questlines am Laufen. Sie sind kein Ersatz für das Tagesgesuch der Händler (Spec 8.3): Das Tagesgesuch ist ein besserer Preis, die Aufträge hier sind Aufgaben. Alles wird offline mit dem Datum als Seed gewürfelt.
@@ -1751,7 +1866,7 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 | 20 bis 29 | 750 bis 4000 | XL bis Boss (Finale + 4000) | Epic, ab Level 28 Legendary |
 | 30 bis 38 | 750 bis 6500 | Boss (Finale + 4000 oder + 8000) | Legendary und Titel |
 
-- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields und Depot wie Suburbs 650, Kestrel Quarry 800, Old Tungelheim 900, Blackpine Forest 1000, Checkpoint Zero 1200). Ein Falkenversteck oder ein Container hinter einer Stundentür zählt als ein ganzer Raid.
+- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields und Depot wie Suburbs 650, Kestrel Quarry 800, Rust Harbor 850, Old Tungelheim 900, Blackpine Forest 1000, Checkpoint Zero 1200). Ein Falkenversteck oder ein Container hinter einer Stundentür zählt als ein ganzer Raid.
 - Keine Kristalle: Die 110 sind mit 108 praktisch vergeben.
 - Jedes verlangte Item fällt auf einer offenen Map oder steht bei einem Händler, dessen Rang mit dem Level der Quest erreichbar ist.
 
@@ -1759,14 +1874,14 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 
 | Bereich | Quests |
 | --- | --- |
-| Quartermaster | 63 (18 + 10 + 3 + 4 + 3 + 4 + 4 + 4 + 5 Runden + 8 Geschichten) |
-| Weapon Dealer | 72 (20 + 12 + 3 + 3 + 3 + 5 + 5 + 6 + 8 Runden + 7 Geschichten) |
-| Armor Dealer | 71 (17 + 13 + 4 + 4 + 4 + 5 + 5 + 5 + 7 Runden + 7 Geschichten) |
-| Scrap Dealer | 72 (18 + 11 + 4 + 4 + 4 + 4 + 4 + 4 + 11 Runden + 8 Geschichten) |
-| Hauptstory | 56 (14 + 6 + 6 + 5 + 6 + 6 + 6 + 7) |
+| Quartermaster | 68 (18 + 10 + 3 + 4 + 3 + 4 + 4 + 4 + 5 + 5 Runden + 8 Geschichten) |
+| Weapon Dealer | 78 (20 + 12 + 3 + 3 + 3 + 5 + 5 + 6 + 6 + 8 Runden + 7 Geschichten) |
+| Armor Dealer | 76 (17 + 13 + 4 + 4 + 4 + 5 + 5 + 5 + 5 + 7 Runden + 7 Geschichten) |
+| Scrap Dealer | 77 (18 + 11 + 4 + 4 + 4 + 4 + 4 + 4 + 5 + 11 Runden + 8 Geschichten) |
+| Hauptstory | 63 (14 + 6 + 6 + 5 + 6 + 6 + 6 + 7 + 7) |
 | Boss-Aufträge `Q-IND` | 3 |
 | Geheimquests | 3 |
-| **Summe fest** | **340** |
+| **Summe fest** | **368** |
 | Tägliche Aufträge (Pool) | 9 |
 | Wöchentliche Aufträge (Pool) | 5 |
 | Events (Vorlagen) | 3 |
@@ -1793,7 +1908,7 @@ Von den alten Quests brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-
 
 ### 14.4 Stand der Items in der Wirtschaft
 
-- Je drei Questitems der Harvest Fields, des Depots, des Blackpine Forest, der Kestrel Quarry, von Old Tungelheim und von Checkpoint Zero kommen mit ihrer Map dazu. Die von Depot, Forest, Quarry, Old Tungelheim und Checkpoint Zero stehen samt den Boss-Trophäen bisher nur in `EconomyContent.cs`, noch nicht in `tools/economy/data.js` und `data2.js`: Vor dem nächsten Lauf von `gen-cs.js` müssen sie dort nachgetragen werden, sonst gehen sie verloren.
+- Je drei Questitems der Harvest Fields, des Depots, des Blackpine Forest, der Kestrel Quarry, von Old Tungelheim, von Checkpoint Zero und von Rust Harbor kommen mit ihrer Map dazu. Die von Depot, Forest, Quarry, Old Tungelheim, Checkpoint Zero und Rust Harbor stehen samt den Boss-Trophäen bisher nur in `EconomyContent.cs`, noch nicht in `tools/economy/data.js` und `data2.js`: Vor dem nächsten Lauf von `gen-cs.js` müssen sie dort nachgetragen werden, sonst gehen sie verloren.
 - Die ersten 18 Questitems (5.2) stehen in `tools/economy/data2.js` (Kategorie `Quest`, Status „neu“), im Katalog (`docs/wirtschaft-katalog.md`) und in der Icon-Liste (Paket P5, 18 neue Motive in `motifs.js`).
 - Alles andere sind Katalog-Items. Es wurden keine Items der Wirtschaft verändert.
 - Die Wirtschafts-Invarianten bleiben grün (`node tools/economy/validate.js`): Questitems haben Preis 0 und fallen aus den Preisprüfungen.

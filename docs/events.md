@@ -2,14 +2,14 @@
 
 Stand 23.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Laufende Events haben ein oranges „!“ auf beiden Karten (außer Staubsturm, Blackout, Signalausfall und Whiteout, die sind überall). Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
 
-Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `OldTownDirector`, `CheckpointDirector`, `RaidEscalation`, `StormToll`.
+Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `OldTownDirector`, `CheckpointDirector`, `HarborDirector`, `RaidEscalation`, `StormToll`.
 
 ## Jede Map: Raid-Uhr
 
 | Cheat-Knopf | Was passiert | Wann normal |
 |---|---|---|
 | Storm warning | Banner „Dust storm in 2:00. It will take your health, head for an exit“ | 2 min vor Ablauf |
-| Last call | Sturm kommt, alle Ausgänge offen, 60 s. 10 s vor dem Ende Sirene und letzte Warnung | Valeria 12, Harvest 16, Depot 18, Suburbs, Blackpine und Kestrel 20, Industrial und Old Tungelheim 22, Checkpoint Zero 24 min |
+| Last call | Sturm kommt, alle Ausgänge offen, 60 s. 10 s vor dem Ende Sirene und letzte Warnung | Valeria 12, Harvest 16, Depot 18, Suburbs, Blackpine und Kestrel 20, Industrial, Old Tungelheim und Rust Harbor 22, Checkpoint Zero 24 min |
 | Overtime | Der Sturm zieht Leben ab: draußen 3 pro Sekunde, unter einem Dach oder im Tunnel 1. Unter der Uhr steht rot „STORM -3 HEALTH/S“ | 60 s nach Last call |
 
 **Kein Nachschub auf keiner Map** (seit 23.12.2026): keine Wellen, niemand wird alarmiert oder auf dich gehetzt, auch nicht nachts oder im Sturm. Nur der Sturm drängt am Ende. Einsteiger in Valeria (bis Level 10) verlieren halb so viel (1,5 draußen, 0,5 drinnen) und hören 60 s und 25 s vor dem Sturm noch eine Warnung. Die alten Wellen gibt es im Code noch hinter `RaidClockSettings.Reinforcements`, keine Map schaltet sie ein.
@@ -148,6 +148,28 @@ Kein Event, sondern immer da:
 - **Ausgang Border House:** öffnet erst mit gestempeltem Visum, vorher steht dort „needs exit visa“. Die Visastellen zeigt die Karte mit „^“, bis du eins hast. Der Sturm öffnet ihn wie jeden Ausgang.
 - **Ausgang River Boat:** wird gerufen. Solange du im Kreis stehst, kommt das Boot den Fluss herunter.
 - **Sturm:** In der Mauer, in der Zollhalle und im Eye bist du geschützt, auf dem Wehrgang und in der Bresche nicht.
+
+## Rust Harbor (6)
+
+Pro Raid drei verschiedene (bei 22 min Raid-Uhr): eins zwischen Minute 2:12 und 4:24, eins zwischen 8:08 und 10:20, eins zwischen 14:05 und 16:17. Nie zwei zugleich, auch nicht über das Cheat-Menü. Danach sind mindestens 75 s Ruhe. Steht der Spieler an einem Ausgang oder sitzt er im Boot, wartet das Event. Kein Event bringt Gegner oder ruft welche, Fraktionskämpfe gibt es hier nicht (`NoReinforcementsTests` prüft den Code darauf). Gegner, die ein Schlag über die Kante wirft, fallen ins Wasser. Der Spieler fällt nie hinein.
+
+| Cheat-Knopf | Banner | Was passiert |
+|---|---|---|
+| She is back | SOMETHING BIG IS UNDER THE BOATS | Ein Wal springt dreimal aus dem Wasser, jedes Mal woanders. Schatten und roter Ring zeigen 3 s vorher den Einschlag (25 Schaden, Gegner 120). Danach rollt eine Welle 4 m über den Kai, Streifen 2 s vorher (12 Schaden, Gegner 70). Jeder Sprung spült einen Behälter an Land, der letzte ist ein Waffenkoffer |
+| Ghost liner | NOBODY IS AT THE WHEEL | Nebel und eine Glocke, dann gleitet ein weißer Dampfer an den Nordkai und liegt dort 60 s. Über die Gangway kommst du an Deck: 2 Waffenkoffer, eine Kiste und das Silber der Kapitänstafel. Er tutet 15, 10 und 5 s vor dem Ablegen. Wer dann noch an Bord ist, steht wieder am Kai, mit allem, was an Deck lag (einmal je Raid) |
+| Waterspout | HATS OFF | Eine Wasserhose zieht über das Becken und die Kais, ihr Weg ist am Boden markiert. Sie wirbelt Gegner hoch und lässt sie fallen (95 Schaden), dich schiebt sie weg (7). Es regnet Fische, 2 Kisten und einen Waffenkoffer, Ring 1,6 s vorher |
+| Fire barge | THAT IS NOT A LANTERN | Eine brennende Schute voller Fässer treibt 50 s auf den Ostkai zu, ein Fass nach dem anderen geht hoch (Ring 1,2 s vorher). Lösch sie: 5 s mit der Wasserkanone, 8 s mit dem Boot daneben oder zwei Harpunen in den Rumpf. Dann gehört dir die Ladung, 3 Behälter. Sonst explodiert sie am Kai (Ring 3 s vorher, 55 Schaden, Gegner 220) (einmal je Raid) |
+| Shore leave | LAST ORDERS, SAILORS | 45 s gehen in der Anchor Street alle Leuchtschriften an und die Jukebox spielt. Gegner dort tanzen 30 s, bis du sie triffst oder ihnen zu nahe kommst. Der Tresor hinter der Bar von The Drowned Note steht danach offen: ein Waffenkoffer und Schmuck |
+| Bloom | IT SMELLS OF BANANAS | Acht Riesenblüten wachsen in 20 s an Ostkai und Boxtown und spucken 60 s lang Früchte: Mangos heilen 25, Kokosnüsse explodieren (roter Ring, 24 Schaden, Gegner 110), goldene Bananen sind Beute |
+
+Unter der Uhr steht, was läuft: „SHE SURFACES 0:09“, „LINER ARRIVES 0:18“, „LINER LEAVES 0:42“, „WATERSPOUT 0:20“, „FIRE BARGE 0:31  FIRE 60%“, „FIRE IS OUT“, „SHORE LEAVE 0:30“, „BLOOM 0:50“.
+
+Kein Event, sondern immer da:
+
+- **Ausgang Pilot Boat:** öffnet erst, wenn die Lampe im Leuchtturm brennt, vorher steht dort „light the lighthouse“. Den Schalter zeigt die Karte mit „^“, bis sie brennt. Der Sturm öffnet ihn wie jeden Ausgang.
+- **Ausgang Night Submarine:** wird gerufen. Solange du im Kreis stehst, taucht das U-Boot auf.
+- **Boote:** Liegt der Geisterdampfer da, sind die Anleger „mole“ und „market“ zu („NO ROOM HERE“). Beide liegen am Nordkai und sind zu Fuß erreichbar. Die anderen vier bleiben frei, Boote im Weg werden weggeschoben.
+- **Sturm:** Im Laderaum und auf der Brücke des Frachters und im Leuchtturm bist du geschützt, auf dem Deck nicht.
 
 ## Valeria Village und Tungelheim Suburbs
 

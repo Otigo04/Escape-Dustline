@@ -46,6 +46,8 @@ namespace Dustline.Enemies
         public const string Bullnuss = "Enemy_Bullnuss";
         // Checkpoint Zero (Enemies/Checkpoint, built by Dustline > Build Checkpoint Enemies)
         public const string Paulingo = "Enemy_Paulingo";
+        // Rust Harbor (Enemies/Harbor, built by Dustline > Build Harbor Enemies)
+        public const string Dschungelmungel = "Enemy_Dschungelmungel";
 
         // the map (RaidMaps id) that uses them
         public const string IndustrialMap = "industrial";

@@ -406,6 +406,14 @@ namespace Dustline.Enemies
                     CombatFx.FireBurst(AbilityFx.GroundUnder(transform), 1.4f);
                     CombatFx.Shake(0.3f, 0.12f);
                     break;
+                case BossKind.Dschungelmungel:
+                    // everything that grew in him breaks out
+                    if (!Due(age, 0, 0.36f))
+                        return;
+                    CombatFx.Rustle(transform.position);
+                    CombatFx.Shatter(transform.position + Vector3.up * 0.4f, DestructibleKind.Sandbag, new Color(0.35f, 0.62f, 0.26f), 1.2f);
+                    CombatFx.Shake(0.4f, 0.15f);
+                    break;
                 case BossKind.Compactor:
                     // three times the door into the ground
                     if (!Due(age, 0, 0.3f) && !Due(age, 1, 0.58f) && !Due(age, 2, 0.86f))

@@ -25,7 +25,7 @@ namespace Dustline.EditorTools
         public static readonly string[] Scenes =
         {
             "Raid_Tutorial", "Raid", "Raid_Suburbs", "Raid_Harvest", "Raid_Industrial", "Raid_Depot", "Raid_Quarry",
-            "Raid_OldTown", "Raid_Forest", "Raid_Checkpoint"
+            "Raid_OldTown", "Raid_Forest", "Raid_Checkpoint", "Raid_Harbor"
         };
 
         public const string Folder = "Logs/map-audit";

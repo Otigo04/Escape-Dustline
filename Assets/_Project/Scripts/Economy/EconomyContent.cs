@@ -127,6 +127,7 @@ namespace Dustline.Economy
             new Item("powderman_plunger", "Item_PowdermanPlunger", "Powderman's Plunger", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 2, 1, 1500, 0, "gold_ring", "Horn first, then count, then push. He never skipped the horn again."),
             new Item("bullnuss_helmet", "Item_BullnussHelmet", "The Bullnuss Helmet", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 2, 2, 1, 1500, 0, "gold_ring", "Bronze, one horn, and a walnut shell stuck in the lining. He only took it off for guests."),
             new Item("paulingo_mask", "Item_PaulingoMask", "Paulingo's Mask", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 1, 1, 1500, 0, "gold_ring", "Black wool, two holes, smells of petrol. Over there somebody would have knitted him one for free."),
+            new Item("mungel_mask", "Item_MungelMask", "The Mungel Mask", ItemCategory.Barter, Rarity.Unique, ItemTag.Trophy, 1, 2, 1, 1500, 0, "gold_ring", "Carved from a banana crate. On the inside, in pencil: water the ferns first."),
             new Item("metal_plate", "Item_MetalPlate", "Metal Plate", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Tools, 1, 1, 10, 20, 0, "metal", "Flattened, cut and drilled. Ready for armor."),
             new Item("gun_parts", "Item_GunParts", "Gun Parts", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Tools, 1, 1, 10, 22, 0, "metal", "Springs, pins and a trigger group."),
             new Item("fabric_roll", "Item_FabricRoll", "Fabric Roll", ItemCategory.Barter, Rarity.Uncommon, ItemTag.Household, 1, 1, 10, 14, 0, "energy_bar", "Patched cloth, taped into something useful."),
@@ -321,6 +322,7 @@ namespace Dustline.Economy
             new Share("Loot_CorpsePowderman", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 39, 27, 18, 10, 6, 0 }),
             new Share("Loot_CorpseBullnuss", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
             new Share("Loot_CorpsePaulingo", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 34, 26, 20, 13, 7, 0 }),
+            new Share("Loot_CorpseDschungelmungel", 45, ItemTag.Intel | ItemTag.Valuable, new[] { 39, 27, 18, 10, 6, 0 }),
         };
 
         // Weapons, armor and throwables of the economy catalog that are in the game: names, prices and sizes. Their combat
@@ -561,6 +563,9 @@ namespace Dustline.Economy
             ("Loot_CorpsePaulingo", "shadow_stim", 4),
             ("Loot_CorpsePaulingo", "exo_greaves", 4),
             ("Loot_CorpsePaulingo", "mule_frame", 3),
+            ("Loot_CorpseDschungelmungel", "iron_stim", 4),
+            ("Loot_CorpseDschungelmungel", "ghillie_poncho", 6),
+            ("Loot_CorpseDschungelmungel", "juggernaut_boots", 3),
         };
 
         // Quest items (phase Q): not sold, not in loot tables, placed by the quests themselves.
@@ -608,6 +613,10 @@ namespace Dustline.Economy
             new Item("q_class_register", "Item_QClassRegister", "Class Register", ItemCategory.Quest, Rarity.Uncommon, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Four hundred school days in a bus. The first line is the same every morning."),
             new Item("q_name_book", "Item_QNameBook", "Albin's Name Book", ItemCategory.Quest, Rarity.Rare, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Everybody who ever crossed the white line, by name. Also one cat."),
             new Item("q_morning_tape", "Item_QMorningTape", "Morning Tape", ItemCategory.Quest, Rarity.Rare, ItemTag.None, 1, 1, 1, 0, 0, "electronics", "On the label: Play every day at seven, until you hear from us."),
+            // Rust Harbor
+            new Item("q_berth_order", "Item_QBerthOrder", "Berth Order No. 1", ItemCategory.Quest, Rarity.Uncommon, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Fruit spoils faster than people. Underneath, in pencil: Fair enough."),
+            new Item("q_song_list", "Item_QSongList", "Song List of The Drowned Note", ItemCategory.Quest, Rarity.Rare, ItemTag.None, 1, 1, 1, 0, 0, "raider_orders", "Two hundred and fourteen songs in one night. The last one is called Sorry."),
+            new Item("q_halden_log", "Item_QHaldenLog", "Log of the MS Halden", ItemCategory.Quest, Rarity.Rare, ItemTag.Intel, 1, 1, 1, 0, 0, "raider_orders", "Water in the hold, one pump. The captain never told anybody."),
             // the round of the postman, one letter for every map
             new Item("q_letter", "Item_QLetter", "Undelivered Letter", ItemCategory.Quest, Rarity.Rare, ItemTag.None, 1, 1, 1, 0, 0, "raider_orders", "Stamped, sealed, and a few years late. Tungelheim Post always arrives."),
         };
@@ -690,6 +699,7 @@ namespace Dustline.Economy
             ("Container_CorpsePowderman", "powderman_plunger"),
             ("Container_CorpseBullnuss", "bullnuss_helmet"),
             ("Container_CorpsePaulingo", "paulingo_mask"),
+            ("Container_CorpseDschungelmungel", "mungel_mask"),
         };
     }
 }

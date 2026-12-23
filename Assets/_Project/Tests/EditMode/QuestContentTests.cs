@@ -48,6 +48,8 @@ namespace Dustline.Tests
 
         internal static List<(string kind, Vector2 at)> CheckpointContainers() => ContainersOf("CheckpointLayout");
 
+        internal static List<(string kind, Vector2 at)> HarborContainers() => ContainersOf("HarborLayout");
+
         // Kind and place of the containers of a map that are there in every raid. Read by name, so the quests do not care
         // how the layout writes them down (Model or Kind, X and Z or At).
         static List<(string kind, Vector2 at)> ContainersOf(string layout)
@@ -122,6 +124,7 @@ namespace Dustline.Tests
             Drops("quarry", QuarryContainers().Select(c => c.kind));
             Drops("oldtown", OldTownContainers().Select(c => c.kind));
             Drops("checkpoint", CheckpointContainers().Select(c => c.kind));
+            Drops("harbor", HarborContainers().Select(c => c.kind));
             Drops("industrial", IndustrialLayout.Containers.Where(c => string.IsNullOrEmpty(c.Variant)).Select(c => c.Kind));
 
             var config = Resources.Load<HubConfig>("HubConfig");
@@ -216,6 +219,7 @@ namespace Dustline.Tests
                 { "quarry", QuarryContainers().Select(c => c.kind).ToList() },
                 { "oldtown", OldTownContainers().Select(c => c.kind).ToList() },
                 { "checkpoint", CheckpointContainers().Select(c => c.kind).ToList() },
+                { "harbor", HarborContainers().Select(c => c.kind).ToList() },
                 { "industrial", IndustrialLayout.Containers.Select(c => c.Kind).ToList() }
             };
             foreach (QuestDef q in pack.quests)
@@ -249,7 +253,7 @@ namespace Dustline.Tests
         }
 
         // What a good raid brings home (economy spec 13).
-        static int Income(string map) => map == "industrial" ? 1500 : map == "checkpoint" ? 1200 : map == "forest" ? 1000 : map == "oldtown" ? 900 : map == "quarry" ? 800 : map == "suburbs" || map == "fields" || map == "depot" ? 650 : 250;
+        static int Income(string map) => map == "industrial" ? 1500 : map == "checkpoint" ? 1200 : map == "forest" ? 1000 : map == "oldtown" ? 900 : map == "harbor" ? 850 : map == "quarry" ? 800 : map == "suburbs" || map == "fields" || map == "depot" ? 650 : 250;
 
         [Test]
         public void NoReward_IsWorthMoreThanTheWork()
@@ -268,7 +272,7 @@ namespace Dustline.Tests
 
                 var maps = all.SelectMany(o => o.maps.Count > 0 || string.IsNullOrEmpty(o.place) ? o.maps : new List<string> { pack.Place(o.place).map }).ToList();
                 if (maps.Count == 0)
-                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint" };
+                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor" };
                 int income = maps.Where(m => Map(m).UnlockLevel <= OfferedAt(q)).Max(Income);
                 int paid = q.reward.coins + (q.choices.Count > 0 ? q.choices.Max(c => c.reward.coins) : 0) + q.reward.items.Sum(i => Sell(i.item) * i.count);
                 float worth = goods * 1.5f + (raids > 0f ? Mathf.Max(1f, raids) * income : 0f);
@@ -619,9 +623,81 @@ namespace Dustline.Tests
             Assert.IsTrue(line.Contains(CheckpointPlan.ZeroLineX, line.z), "one stands on the line itself");
         }
 
+        [Test]
+        public void Harbor_GivesEveryTraderWork_AndUsesWhatOnlyItHas()
+        {
+            List<QuestDef> harbor = pack.quests.Where(q => q.maps.Contains("harbor")).ToList();
+            Assert.AreEqual(28, harbor.Count);
+            foreach (string giver in QuestKinds.Givers)
+                Assert.IsTrue(harbor.Exists(q => q.giver == giver && OfferedAt(q) == 15), $"{giver} has nothing there when the map opens");
+            foreach (QuestDef q in harbor)
+            {
+                CollectionAssert.AreEqual(new[] { "harbor" }, q.maps, q.id);
+                Assert.AreEqual(0, q.reward.crystals, q.id);
+                Assert.LessOrEqual(OfferedAt(q), 28, q.id);
+                Assert.IsTrue(All(q).Where(o => o.kind == QuestKinds.Boss).All(o => o.target == "the_dschungelmungel"), q.id);
+                foreach (QuestObjective o in All(q).Where(o => o.kind == QuestKinds.Kill || o.kind == QuestKinds.Search || o.kind == QuestKinds.Extract))
+                {
+                    CollectionAssert.AreEqual(new[] { "harbor" }, o.maps, q.id);
+                    // 18 to 26 enemies, and none come later
+                    if (o.kind == QuestKinds.Kill)
+                        Assert.LessOrEqual(o.count, q.one_raid ? 6 : 8, q.id);
+                }
+            }
+            Assert.GreaterOrEqual(harbor.Count(q => !string.IsNullOrEmpty(q.reward.title)), 4, "titles");
+            Assert.LessOrEqual(harbor.Count(q => All(q).All(o => o.kind == QuestKinds.Kill || o.kind == QuestKinds.Boss)), harbor.Count / 3, "more to do than to shoot");
+
+            // The Dschungelmungel is a detour: the act can be finished without a win over him
+            Assert.IsFalse(WaitsFor(harbor.Find(q => q.id == "Q-MAIN-13-06"), "Q-MAIN-13-07"));
+            Assert.IsFalse(All(harbor.Find(q => q.id == "Q-MAIN-13-06")).Any(o => o.kind == QuestKinds.Boss));
+
+            // all of it is only there, and everything has its quest
+            foreach (string cond in new[] { QuestKinds.OnBoat, QuestKinds.Harpoon, QuestKinds.Drowned, QuestKinds.FishNet, QuestKinds.TankBurst, QuestKinds.LampLit }
+                         .Concat(HarborPlan.Landings.Select(l => QuestKinds.Landed + l.Id)))
+            {
+                List<QuestDef> uses = pack.quests.Where(q => All(q).Any(o => o.cond.Contains(cond))).ToList();
+                Assert.IsNotEmpty(uses, cond);
+                foreach (QuestDef q in uses)
+                    Assert.Contains("harbor", q.maps, q.id);
+            }
+        }
+
+        [Test]
+        public void HarborPlaces_FitTheSharedPlan()
+        {
+            foreach (HarborLayout.QuestSpot spot in HarborLayout.QuestPlaces)
+            {
+                QuestPlace p = pack.Place(spot.Id);
+                Assert.IsNotNull(p, spot.Id);
+                Assert.AreEqual("harbor", p.map, spot.Id);
+                Assert.AreEqual(spot.Flat, new Vector2(p.x, p.z), spot.Id);
+                Assert.AreEqual(spot.Floor, p.floor, spot.Id);
+                Assert.AreEqual(spot.Radius, p.r, spot.Id);
+            }
+            foreach (QuestPlace p in pack.places.Where(p => p.map == "harbor"))
+            {
+                Assert.IsTrue(HarborPlan.InMap(p.x, p.z), p.id);
+                Assert.GreaterOrEqual(p.floor, 0, p.id);
+                // the grove belongs to The Dschungelmungel
+                Assert.Greater(Vector2.Distance(new Vector2(p.x, p.z), new Vector2(HarborPlan.BossHome.x, HarborPlan.BossHome.z)), HarborPlan.ArenaRadius + p.r, p.id);
+            }
+            foreach (var (place, exit) in new[] { ("b_exit_pilot", HarborLayout.PilotBoat), ("b_exit_sub", HarborLayout.NightSub) })
+            {
+                var spot = Array.Find(HarborLayout.Exits, e => e.Id == exit);
+                Assert.IsTrue(pack.Place(place).Contains(spot.Position.x, spot.Position.z), place);
+            }
+
+            foreach (var (id, area) in new[] { ("b_village", HarborPlan.StiltVillage), ("b_boxes", HarborPlan.Boxtown), ("b_barge", HarborPlan.Barge), ("b_cannery", HarborPlan.FishFactory), ("b_basin", HarborPlan.Basin) })
+            {
+                QuestPlace p = pack.Place(id);
+                Assert.AreEqual(area, new Rect(p.x - p.w / 2f, p.z - p.d / 2f, p.w, p.d), id);
+            }
+            Assert.IsTrue(pack.Place("b_lamp").Contains(HarborPlan.LampSwitch.x, HarborPlan.LampSwitch.z));
+        }
+
         // Orhan's wish: on every map a few quests that are worth it for the reward alone.
         [Test]
-        public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint")] string map)
+        public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor")] string map)
         {
             int Prize(QuestDef q) => q.reward.items.Select(i => items.TryGet(i.item, out ItemDefinition item) ? item.SellValue : 0).DefaultIfEmpty(0).Max();
             List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= 600).Select(q => q.id).ToList();
@@ -657,9 +733,9 @@ namespace Dustline.Tests
         [Test]
         public void PlacesWithAContainerToSearch_HaveOne()
         {
-            foreach (string map in new[] { "fields", "depot", "forest", "quarry", "oldtown", "checkpoint" })
+            foreach (string map in new[] { "fields", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor" })
             {
-                List<(string kind, Vector2 at)> containers = map == "fields" ? FieldsContainers() : map == "depot" ? DepotContainers() : map == "forest" ? ForestContainers() : map == "quarry" ? QuarryContainers() : map == "oldtown" ? OldTownContainers() : CheckpointContainers();
+                List<(string kind, Vector2 at)> containers = map == "fields" ? FieldsContainers() : map == "depot" ? DepotContainers() : map == "forest" ? ForestContainers() : map == "quarry" ? QuarryContainers() : map == "oldtown" ? OldTownContainers() : map == "harbor" ? HarborContainers() : CheckpointContainers();
                 foreach (QuestDef q in pack.quests.Where(q => q.maps.Contains(map)))
                     foreach (QuestObjective o in All(q).Where(o => o.kind == QuestKinds.Search && !string.IsNullOrEmpty(o.place)))
                         Assert.IsTrue(containers.Exists(c => pack.Place(o.place).Contains(c.at.x, c.at.y)), $"{q.id}: no container in {o.place}");

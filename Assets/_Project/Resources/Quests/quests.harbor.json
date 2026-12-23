@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "id": "quests.harbor",
+  "quests": [
+    {
+      "id": "Q-MAIN-13-01", "giver": "mara", "act": 13, "level": 15, "name": "It Smells of Bananas", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-MAIN-1-02" ],
+      "offer": "Come outside, runner. Wind from the west. Do you smell it? Rust, salt ... and bananas. Every autumn I think that I am getting old and imagine it. There is no banana within a thousand kilometres. Down there is Rust Harbor. Take one of the small boats, they still run, and land at the fish market. Stand there for ten seconds. Then tell me what an old woman smells.",
+      "turnin": "A forest. (she waits if you laugh) A forest, on the quay, with parrots. And the bow of a ship looks out of it, and on the bow it says Queen of Bananas. ... So I am not old. Good. Sit down. Then I have to tell you about the last night, and I only know half of it.",
+      "objectives": [
+        { "kind": "VISIT", "place": "b_market", "hold": 10 },
+        { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "landed:market" ] }
+      ],
+      "reward": { "coins": 420, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-MAIN-13-02", "giver": "mara", "act": 13, "level": 16, "name": "Fruit First", "type": "FETCH", "maps": [ "harbor" ], "after": [ "Q-MAIN-13-01" ],
+      "offer": "On the last night a ship lay ready for the harbor people. The MS Halden. Two hundred and thirteen of them stood on the quay, with bags, with a canary, with a sewing machine. And they did not go on board. They waited. I never understood for what. Wilma Harms was the harbor master, and Wilma wrote everything down and pinned it up in the fish market. Look there.",
+      "turnin": "'Berth one stays free until 22:30. Queen of Bananas docks first, then Halden sails. Reason: fruit spoils faster than people.' (she reads it again, very quietly) And under it, in pencil, somebody wrote: 'Fair enough.' ... You know what, runner? I would have signed that too. It was half an hour. You always think that you have half an hour.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_berth_order", "maps": [ "harbor" ], "places": [ "b_market" ] }
+      ],
+      "reward": { "coins": 480, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-13-03", "giver": "mara", "act": 13, "level": 17, "name": "Song Number 214", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-MAIN-13-02" ],
+      "offer": "So the banana boat came through the fog, missed the berth, and ran straight up the quay. And there she lay, across the way out. Nobody was hurt. Nobody sailed either. What do two hundred and thirteen people do in such a night? Lale had a bar in Anchor Street, The Drowned Note. She kept a list of who sings what. Bring it to me. And look into the hotel, some of them must have slept.",
+      "turnin": "Everybody had to sing once, so that nobody would sit and think. Two hundred and thirteen names, two hundred and thirteen songs. Wilma Harms sang three verses about a cow. ... And here, half past five in the morning, in another pen: 'Number 214. M. Ungel, cook, Queen of Bananas. Came in wet, with a bunch of bananas and a parrot. Song: Sorry.' And next to it Lale wrote: 'Long applause.'",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_song_list", "maps": [ "harbor" ], "places": [ "b_karaoke" ] },
+        { "kind": "VISIT", "place": "b_hotel", "hold": 10 }
+      ],
+      "reward": { "coins": 560, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-13-04", "giver": "mara", "act": 13, "level": 19, "name": "Water in the Hold", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-MAIN-13-03" ],
+      "offer": "They stayed, runner. They moved into the containers and painted them. But the MS Halden still lies there, as if she wants to leave tomorrow. Captain Behrens sat up on the bridge with the engine warm for nine days. Then he came down and never said one word about it. Bring me his log. And go down into the hold. I want to know how it looks where they would have slept.",
+      "turnin": "Beds, curtains, a night light for the children. Yes. And now listen to the captain. 'Water in the hold again. One pump, and it is older than me. Tonight I take 213 people out to sea with it.' And then, at ten past ten: 'Queen of Bananas aground. We cannot leave. I went into my cabin, so that nobody sees how glad I am.' ... (she closes the book) Nine days he kept that engine warm. For show. So that they could be angry at a banana boat, and not at him.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_halden_log", "maps": [ "harbor" ], "places": [ "b_bridge" ] },
+        { "kind": "VISIT", "place": "b_hold", "hold": 10 }
+      ],
+      "reward": { "coins": 700, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-13-05", "giver": "mara", "act": 13, "level": 22, "name": "Ten Minutes of Dark", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-MAIN-13-04" ],
+      "offer": "One thing I do not understand. There was fog, good. But there is a lighthouse on that mole, and Fiete Kok kept it for thirty years. He got up at night if a moth sat on the glass. How does a ship miss a harbor with a light like that? Go up to the lamp at night, stand there for ten seconds. Fiete wrote on the wall, he never trusted paper. And light it, runner. Whatever it says there.",
+      "turnin": "'22:00, lamp off. As every Thursday. 22:06, a very long noise. 22:10, lamp on. Oh no.' ... As every Thursday? (she looks over to the scrap heap, where it has suddenly become very quiet) Ten minutes of dark, every Thursday at ten. For whom would a man do that, runner? ... No. I will not ask her. She will tell us, or she will not.",
+      "objectives": [
+        { "kind": "VISIT", "place": "b_lamp", "hold": 10, "cond": [ "night" ] },
+        { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "lamp_lit" ] }
+      ],
+      "reward": { "coins": 850, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-13-06", "giver": "mara", "act": 13, "level": 26, "name": "The Light Stays On", "type": "MULTI", "final": true, "maps": [ "harbor" ], "after": [ "Q-MAIN-13-05" ],
+      "offer": "When the raiders came, the harbor people left. One boat after the other, small ones, at night, without a light. Nobody knows how far they got. ... I have added a line to Lale's list. Do not read it before you are there. Send the hard ones away, put the list back on her bar, where it belongs. Then light the lamp and go home with the pilot boat. A light like that is not for us, runner. It is for somebody who is still looking for the harbor.",
+      "turnin": "I saw it from here. The whole camp stood on the wagons. It goes round, and every time it comes past, the children wave. ... And at midnight, far out, something answered. Two long, one short. That was no star, runner, stars do not count. (she wipes her nose) You read my line, I can see it. 'Number 215. Mara. Nobody laughs.' I will sing it when they come in. And you will hold the lamp.",
+      "issue": [ { "item": "q_song_list", "count": 1 } ],
+      "objectives": [
+        { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "harbor" ] },
+        { "kind": "PLACE", "item": "q_song_list", "place": "b_karaoke", "hold": 5 },
+        { "kind": "EXTRACT", "maps": [ "harbor" ], "place": "b_exit_pilot", "cond": [ "lamp_lit" ] }
+      ],
+      "reward": { "coins": 3600, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "battle_rifle", "count": 1 } ], "title": "Harbor Light" }
+    },
+    {
+      "id": "Q-MAIN-13-07", "giver": "mara", "act": 13, "level": 20, "name": "The Dschungelmungel", "type": "BOSS", "maps": [ "harbor" ], "after": [ "Q-MAIN-13-03" ],
+      "offer": "The cook went back on board, after his song. Somebody had to look after the cargo, he said. He watered it. That was years ago, and now it is a forest, and in the forest lives something as big as a door, with a wooden mask. The children in Boxtown have the name from his parrot. It tried to say 'M. Ungel', again and again, and what came out was: The Dschungelmungel. Listen to that parrot, runner, it tells you what he will do. Mostly.",
+      "turnin": "He sat down? And took off the mask? (she puts her hand on your arm) A tired cook. Yes. ... 'Who waters them now?' That was all he asked. Not who are you, not why. All those years everybody thought that he guards the forest. He is just afraid to take a day off. ... He will be up again tomorrow, runner. Plants do not know what a weekend is.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_dschungelmungel" }
+      ],
+      "reward": { "coins": 1050, "xp_tier": "Boss" }
+    },
+
+    {
+      "id": "Q-QM-16-01", "giver": "quartermaster", "chapter": 16, "rank": 3, "level": 15, "name": "Vitamin C", "type": "MULTI", "maps": [ "harbor" ],
+      "offer": "Open your mouth, runner. Wider. Your gums look like the gums of a pirate. The whole camp has them, beans have no vitamins. But the harbor people were locked in for a whole winter, and Lale from the bar still had all her teeth. I want to know how. There is a fruit hall behind the quay, a tree grows through the roof. Stand in it for fifteen seconds and breathe. And look through eight boxes for anything that was once a fruit.",
+      "turnin": "Banana for breakfast, banana soup, banana bread, and on Sundays 'surprise', which was banana. (she looks through the menu for a long time) They cursed that ship every day, and it kept every one of them alive. No fever, no bleeding, not one lost tooth. ... Here, chew this. No, it does not taste good. If it tastes good it is not from me.",
+      "objectives": [
+        { "kind": "VISIT", "place": "b_fruit", "hold": 15 },
+        { "kind": "SEARCH", "count": 8, "maps": [ "harbor" ] }
+      ],
+      "reward": { "coins": 480, "xp_tier": "L", "items": [ { "item": "healing_salve", "count": 5 } ] }
+    },
+    {
+      "id": "Q-QM-16-02", "giver": "quartermaster", "chapter": 16, "rank": 3, "level": 17, "name": "Sing It Out", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-QM-16-01" ],
+      "offer": "I have a man in bed four who has not spoken for three weeks. Nothing is broken. I have read about this: singing sits in another part of the head than talking. Before I try it on him, I try it on you. In Anchor Street there is a karaoke bar. Go at night, two sodas for the courage, and then thirty seconds on that stage. Sometimes the raiders there put down their guns and dance, I am told. If they do, let them. That is also medicine.",
+      "turnin": "And? Pulse? (she holds your wrist and counts) Slower than before. And you are grinning, stop that, I am working. ... I sang to bed four yesterday evening. I sing very badly. He listened to the whole song, and then he said: 'Please stop.' Two words, runner! I had to go outside for a moment.",
+      "objectives": [
+        { "kind": "USE", "item": "rush_soda", "count": 2 },
+        { "kind": "VISIT", "place": "b_karaoke", "hold": 30, "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 580, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-16-03", "giver": "quartermaster", "chapter": 16, "rank": 4, "level": 18, "name": "The Last Penguin", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-QM-16-02" ],
+      "offer": "There is a penguin at the aquarium. One. The others left with the keepers, he was in the bath and missed it. He is healthy, he steals from the fish market. But a penguin on fresh water needs salt, or he gets sick. No, I am not joking, I looked it up. Put three packs of salt into the aquarium. And stay with him for twenty seconds. You do not have to say anything. He is a good listener, they say.",
+      "turnin": "He stood next to you? The whole time? (she writes: 'weight good, plumage good, social') And then he brought you a pebble. ... You do not know what that means. Penguins do not give pebbles to everybody, runner. (she clears her throat) Congratulations. You are engaged. Keep the feet warm.",
+      "objectives": [
+        { "kind": "PLACE", "item": "salt", "count": 3, "place": "b_aquarium", "hold": 5 },
+        { "kind": "VISIT", "place": "b_aquarium", "hold": 20 }
+      ],
+      "reward": { "coins": 620, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-QM-16-04", "giver": "quartermaster", "chapter": 16, "rank": 4, "level": 21, "name": "Under the Boats", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-QM-16-03" ],
+      "offer": "Did you look up in the aquarium? A whale hangs there, only the bones. The label says that she stranded one autumn, and that her calf swam up and down before the harbor for eleven days. That was twenty-six years ago. Whales get old, runner. Stand under the bones for ten seconds. Then take a boat into the basin and sit in it for twenty. If something big comes up beside you, do not shoot. If nothing comes, that is normal. She has no calendar.",
+      "turnin": "You heard something? Under the boat? Like a very long door. (she has stopped writing) ... In my gym hall there were nine that I could not take with me. I go there every year too, you know. I do not do anything there. I just go up and down for a while. ... Thank you. That was not a medical question.",
+      "objectives": [
+        { "kind": "VISIT", "place": "b_aquarium", "hold": 10 },
+        { "kind": "VISIT", "place": "b_basin", "hold": 20, "cond": [ "on_boat" ] }
+      ],
+      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "adrenaline", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-16-05", "giver": "quartermaster", "chapter": 16, "rank": 4, "level": 23, "name": "Who Waters Them Now?", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-QM-16-04", "Q-MAIN-13-07" ],
+      "offer": "Mara told me what he asked. I know this illness. You think that if you sleep one night, everything dies. I had it for two years. There is only one medicine: somebody else does it once, and in the morning it is all still there. Take six bottles of water to the tree house, that is where he sleeps. Water something. Twenty seconds, slowly, at the root, not on the leaves. He will be watching. Let him watch.",
+      "turnin": "Nothing died? No. Nothing ever does. (she pins a sheet to the tent pole) 'Watering, Rust Harbor. Monday: Quartermaster. Tuesday: the Gatekeeper. Wednesday: whoever complains.' There are seven names on it, runner, and the seventh day is his. So he does not think that we want to take it away from him. ... And you know what the parrot said? 'Day off! Day off!' He must have learned that word somewhere long ago.",
+      "objectives": [
+        { "kind": "PLACE", "item": "water_bottle", "count": 6, "place": "b_treehouse", "hold": 5 },
+        { "kind": "VISIT", "place": "b_treehouse", "hold": 20 }
+      ],
+      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+    },
+
+    {
+      "id": "Q-WD-17-01", "giver": "weapon_dealer", "chapter": 17, "rank": 3, "level": 15, "name": "Cheers, Captain", "type": "KILL", "maps": [ "harbor" ],
+      "offer": "I am not a man for the sea. The sea moves, and beer does not like to be moved. But I have heard that somebody left two motorboats down in the harbor, with fuel in them. With fuel, youngster! So you can stand on dry land and shoot, like everybody. Or you can sit down, drive past, and wave. Five enemies from the boat. It will wobble. So aim a little before you aim.",
+      "turnin": "From the boat, all five? And nobody threw up? (he puts down two glasses and then takes one away again) My cousin tried that once with a rowboat. He hit a lamp, a gull and the mayor's hat. You are clearly the more talented side of the family.",
+      "objectives": [
+        { "kind": "KILL", "count": 5, "maps": [ "harbor" ], "cond": [ "on_boat" ] }
+      ],
+      "reward": { "coins": 640, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 4 } ] }
+    },
+    {
+      "id": "Q-WD-17-02", "giver": "weapon_dealer", "chapter": 17, "rank": 3, "level": 17, "name": "One Skewer, Please", "type": "KILL", "maps": [ "harbor" ], "after": [ "Q-WD-17-01" ],
+      "offer": "People always ask me: what is your best gun? And I say: the best gun has only one bullet, and it goes through everybody. Then they laugh. But in the harbor stand three harpoon guns, bolted down, one on the freighter. They were for whales. Shame on them. Now they are for people who stand in a line. Five enemies with a harpoon. If you get two with one shot, do not tell me. I would have to give a round.",
+      "turnin": "Two with one? I told you not to tell me! (he shouts through the whole camp that there is a round, and then quietly to you:) Small glasses. ... My grandfather had a grill with a skewer that long, for weddings. He always said: the meat does not matter, the order matters. Onion in the middle.",
+      "objectives": [
+        { "kind": "KILL", "count": 5, "maps": [ "harbor" ], "cond": [ "harpoon" ] }
+      ],
+      "reward": { "coins": 680, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 80 } ] }
+    },
+    {
+      "id": "Q-WD-17-03", "giver": "weapon_dealer", "chapter": 17, "rank": 3, "level": 19, "name": "The House Always Wins", "type": "CHOICE", "maps": [ "harbor" ], "after": [ "Q-WD-17-02" ],
+      "offer": "In the middle of the basin swims a casino, The Lucky Herring. I lost a good jacket there, a motorcycle, and for one weekend also my bar. Always on seventeen. You only get there with the boat, and that is intention, my friend: nobody walks home angry from a boat. Go in, stand at the roulette for fifteen seconds. And then you have to know what kind of a guest you are.",
+      "choices": [
+        {
+          "id": "A", "label": "\"An honest one.\" Two silver coins on seventeen", "reply": "Ha! That is how I started. Put them down nicely, not thrown.",
+          "turnin": "And seventeen came? (you shake your head) Of course not. In thirty years it came one time, and I was in the toilet. ... But you paid like a gentleman. Here. A man who loses politely gets credit at my counter.",
+          "objectives": [ { "kind": "PLACE", "item": "silver_coins", "count": 2, "place": "b_casino", "hold": 4 } ],
+          "reward": { "items": [ { "item": "whiskey", "count": 2 } ] }
+        },
+        {
+          "id": "B", "label": "\"The last one.\" Four enemies on the barge", "reply": "Oh. Well. Then ask them about a brown leather jacket, size large.",
+          "turnin": "So the house does not always win. (he looks very satisfied, and then a little sad) You know, youngster, a casino where you win is only a boat with a carpet. ... And the jacket? No? Then it still looks good on somebody.",
+          "objectives": [ { "kind": "KILL", "count": 4, "maps": [ "harbor" ], "place": "b_barge" } ],
+          "reward": { "coins": 200 }
+        }
+      ],
+      "objectives": [
+        { "kind": "VISIT", "place": "b_casino", "hold": 15 }
+      ],
+      "reward": { "coins": 520, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-WD-17-04", "giver": "weapon_dealer", "chapter": 17, "rank": 4, "level": 20, "name": "Never Waste a Bottle", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-WD-17-03" ],
+      "offer": "There is a ship in that yard which was never finished, my regular. Half the ribs, no name, nothing. She never touched the water. And do you know why? They had ordered the champagne for the christening, and the workers drank it on the evening before. Then nobody dared to say it. For years! Take a bottle of whiskey to the slipway. But do not smash it. Whoever smashes a full bottle has never carried a crate. You pour. Slowly. And say a name.",
+      "turnin": "What name? (you tell him) ... Hm. (he turns round and sorts bottles that are already sorted) That is a good name for a ship. ... I do not cry, I have hops in my eye. You could have taken any name, you know. The harbor is full of women's names. And you take my dog.",
+      "objectives": [
+        { "kind": "PLACE", "item": "whiskey", "place": "b_helling", "hold": 6 },
+        { "kind": "VISIT", "place": "b_helling", "hold": 10 }
+      ],
+      "reward": { "coins": 650, "xp_tier": "XL", "items": [ { "item": "scope_4x", "count": 1 } ] }
+    },
+    {
+      "id": "Q-WD-17-05", "giver": "weapon_dealer", "chapter": 17, "rank": 4, "level": 22, "name": "Catch of the Day", "type": "KILL", "maps": [ "harbor" ], "after": [ "Q-WD-17-04" ],
+      "offer": "I sell things that go bang since I was nineteen. I thought that I had seen everything. And then somebody tells me that in the harbor nets hang on hooks, with a ton of fish in each. A ton! You shoot the rope, and it goes 'splat'. No powder, no licence, no noise complaint. Why did nobody ever offer me that? Three enemies under a net. And stand to the side, my regular. A herring makes no difference between friend and enemy.",
+      "turnin": "(he sniffs, and moves the glass a little further away from you) I believe you. You do not have to show me proof, I smell it. ... Three men, defeated by lunch. Do you think that they tell it at home? 'What hit you?' ... 'Mackerel.' (he laughs so much that he has to hold the counter)",
+      "objectives": [
+        { "kind": "KILL", "count": 3, "maps": [ "harbor" ], "cond": [ "fish_net" ] }
+      ],
+      "reward": { "coins": 80, "xp_tier": "XL", "items": [ { "item": "breacher", "count": 1 } ] }
+    },
+    {
+      "id": "Q-WD-17-06", "giver": "weapon_dealer", "chapter": 17, "rank": 4, "level": 28, "name": "Signature Required", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-WD-17-05", "Q-MAIN-13-07" ],
+      "offer": "I have to confess something, my regular. The Queen of Bananas ... twelve crates of those were for me. Banana beer. Do not look at me like that, it was an idea! I have paid for them. And I still have the delivery note: 'Handed over only against signature of the cook.' So. The Dschungelmungel, three times. The first time he will not find a pen, the second time not his glasses. And six of the good ones, because they stand on my bananas.",
+      "turnin": "Three crosses and a paw print from the parrot. That is legally valid! (he files it, he has waited years for that) ... He gave you a recipe too? For me? 'Banana beer. Please do not.' (long silence) That is the most honest letter that I ever got from a colleague. ... Take the long one here, from the top shelf. It is like a harpoon, only that you can take it home.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_dschungelmungel", "count": 3 },
+        { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "harbor" ] }
+      ],
+      "reward": { "coins": 1800, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "longshot", "count": 1 } ], "title": "The Harpooner" }
+    },
+
+    {
+      "id": "Q-AD-17-01", "giver": "armor_dealer", "chapter": 17, "rank": 3, "level": 15, "name": "Harbor Patrol", "type": "EXTRACT", "one_raid": true, "maps": [ "harbor" ],
+      "offer": "I was chief of police in a town with a harbor, soldier, and I had one patrol boat. It was always 'in repair'. I made sure of that. Do not ask why. You will drive the patrol now. Land at the fish market, and land at the lighthouse mole. Both in one raid, then home. Straight back, both hands on the wheel, and you greet the fishermen. Also if there are none.",
+      "turnin": "Two landings, no damage to the quay. (he makes a tick on a form that is older than you) That is one patrol more than my department did in eleven years. ... Was it deep? I only ask for the report. ... How deep?",
+      "objectives": [
+        { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "landed:market", "landed:mole" ], "text": "Land the boat at the fish market and at the lighthouse mole, extract" }
+      ],
+      "reward": { "coins": 540, "xp_tier": "L", "items": [ { "item": "riot_helmet", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-17-02", "giver": "armor_dealer", "chapter": 17, "rank": 3, "level": 17, "name": "Man Overboard", "type": "KILL", "maps": [ "harbor" ], "after": [ "Q-AD-17-01" ],
+      "offer": "I ordered a water cannon once. The fishermen wanted to march to the town hall, eighty of them, because of the price of diesel. So I stood on the roof of that thing and had my finger on the button. And in the first row stood a boy with a sign: 'My papa smells of fish and I like it'. I had it sent to the harbor. For fires. ... Those there now have no signs, soldier. Four of them, off the quay and into the water.",
+      "turnin": "Four. (he nods) And the pressure? Good? I looked after it well. ... I never told anybody that I drove home that day and burned the order. They wrote in the paper: 'Chief of police shows weakness'. I cut it out. It hangs in my wardrobe, on the inside.",
+      "objectives": [
+        { "kind": "KILL", "count": 4, "maps": [ "harbor" ], "cond": [ "drowned" ] }
+      ],
+      "reward": { "coins": 620, "xp_tier": "XL", "items": [ { "item": "plate_carrier", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-17-03", "giver": "armor_dealer", "chapter": 17, "rank": 3, "level": 20, "name": "House Numbers", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-AD-17-02" ],
+      "offer": "Boxtown. In my files it says 'unauthorised stacking of containers'. People moved in, painted them yellow and blue, and planted tomatoes on the roof. Then a letter came to me: they ask politely for house numbers. For the post. I wrote back that a box has no number. ... Go and stand in the middle of it for ten seconds. And take six raiders out of there. They do not even wipe their feet.",
+      "turnin": "They have numbers? (he sits down) Painted. In a child's hand. One, two, three, eleven, because eleven is prettier. And on number seven it says 'Chief of Police, if he wants to visit'. ... They kept one free. I wrote them two lines, soldier. Two lines! And they kept a house free.",
+      "objectives": [
+        { "kind": "VISIT", "place": "b_boxtown", "hold": 10 },
+        { "kind": "KILL", "count": 6, "target": "raider", "maps": [ "harbor" ], "place": "b_boxes" }
+      ],
+      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-17-04", "giver": "armor_dealer", "chapter": 17, "rank": 4, "level": 22, "name": "Illegally Parked", "type": "MULTI", "one_raid": true, "maps": [ "harbor" ], "after": [ "Q-AD-17-03" ],
+      "offer": "File 88, soldier. One submarine, on Cutters' Beach, without a permit. We do not have a navy. We have a rowing club. I sent an officer. He put a parking ticket on it, and that was the end of the file. But people say that a second one comes in at night, and picks up whoever calls it. Go to the wrecks after dark, ten seconds, look around. Then get on board of that thing and ask what they want here.",
+      "turnin": "He did not say one word? He gave you a cup of tea, brought you home, and then he handed you this. (he smooths out a wet piece of paper) That is our parking ticket. Paid. With a stamp from a country that I do not know. And a tip. ... File 88 closed. (he does not close it, he puts it into his breast pocket)",
+      "objectives": [
+        { "kind": "VISIT", "place": "b_wreck", "hold": 10, "cond": [ "night" ] },
+        { "kind": "EXTRACT", "maps": [ "harbor" ], "place": "b_exit_sub", "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 640, "xp_tier": "XL", "items": [ { "item": "heavy_boots", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-17-05", "giver": "armor_dealer", "chapter": 17, "rank": 4, "level": 28, "name": "Seahorse", "type": "MULTI", "one_raid": true, "final": true, "maps": [ "harbor" ], "after": [ "Q-AD-17-04" ],
+      "offer": "Close the door. ... I cannot swim. Fifty-eight years old, chief of police in a harbor town, and I cannot swim. Now you know why the boat was always in repair. Last week a child in the camp asked me if I teach her. I said that I have no time. So show me that it can be done, soldier. All six landings in one raid. The market, the steps, the mole, the beach, the south quay and that casino. Four of their best on the way. And come home dry.",
+      "turnin": "All six. (he takes off his boots, then his socks, and folds them) Then it is my turn. The Quartermaster has filled the big water tank, up to here. The child says that one starts by blowing bubbles. ... If anybody asks, soldier, this is an exercise. (much later he comes back, wet, with a seahorse of yellow cloth sewn on his chest, very crooked) She made two. This one is for you.",
+      "objectives": [
+        { "kind": "KILL", "count": 4, "target": "elite", "maps": [ "harbor" ] },
+        { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "landed:market", "landed:steps", "landed:mole", "landed:beach", "landed:south", "landed:barge" ], "text": "Land the boat at all six landings of Rust Harbor, extract" }
+      ],
+      "reward": { "coins": 1500, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "juggernaut_boots", "count": 1 } ], "title": "Seahorse" }
+    },
+
+    {
+      "id": "Q-SD-16-01", "giver": "scrap_dealer", "chapter": 16, "rank": 4, "level": 15, "name": "Forty Years of Wishes", "type": "EXTRACT", "maps": [ "harbor" ],
+      "offer": "In the aquarium is a tank as big as a church, child. And for forty years people threw coins into it and wished something. Silver ones too! They lie there on the bottom, and the only one who counts them is a crab. I ask you: who owns a wish that nobody came to collect? Three shots into the glass, and then you stand next to the door. Not in front of the door. Next to it. I say that because I know you.",
+      "turnin": "You are dripping on my scale. (she turns over one coin after the other) This one is from me, look, I filed a notch into it. I was seven. I wished that I would see a real ocean. ... And then I became a smuggler and saw it every week, and never once looked. ... Here. These are yours. Wish for something, but make it small. The small ones arrive.",
+      "objectives": [
+        { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "tank_burst" ] }
+      ],
+      "reward": { "coins": 520, "xp_tier": "L", "items": [ { "item": "silver_coins", "count": 3 } ] }
+    },
+    {
+      "id": "Q-SD-16-02", "giver": "scrap_dealer", "chapter": 16, "rank": 4, "level": 17, "name": "Room With a View", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-SD-16-01" ],
+      "offer": "Our honeymoon was one night in the seamen's hotel, child. Dry Land, room two. 'With sea view', it said. There was a wall. My husband took a piece of chalk and drew the sea on it, with a little boat, and two people in it. And through the window came the music from the bar down the street, until four. Bring a record there, and stay for twenty seconds in the night. If the chalk is still there, do not touch it. It rubs off.",
+      "turnin": "Still there? The boat too? (she says nothing for a while, and that costs her something) ... Three people? No, child, there were two. (she counts on her fingers, and then she starts to laugh and cannot stop) That old fool. He went back! He went back there without me, and drew our daughter into it.",
+      "objectives": [
+        { "kind": "PLACE", "item": "vinyl_record", "place": "b_hotel", "hold": 5 },
+        { "kind": "VISIT", "place": "b_hotel", "hold": 20, "cond": [ "night" ] }
+      ],
+      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "gold_ring", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-16-03", "giver": "scrap_dealer", "chapter": 16, "rank": 4, "level": 19, "name": "Eel With Filling", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-SD-16-02" ],
+      "offer": "The customs man never put his hand into a smoked eel, child. Remember that for your life. In the stilt village they smoked eels for me, long ones, and into every one went a watch. You bought it at the market, you complained loudly about the price, and at home you had the time. When the raiders came, a few orders were still open. Stand by the smoke ovens for ten seconds, so that you know the smell. Then look into three boxes in that village.",
+      "turnin": "(she cuts, very concentrated, and pulls a watch out by the chain) It still runs! All that time in an eel, and it is two minutes slow. ... And there is a note with it: 'For Mrs. Lindqvist, please do not cook again.' She did, child. The first time. She had very punctual soup.",
+      "objectives": [
+        { "kind": "VISIT", "place": "b_stilts", "hold": 10 },
+        { "kind": "SEARCH", "count": 3, "maps": [ "harbor" ], "place": "b_village" }
+      ],
+      "reward": { "coins": 720, "xp_tier": "XL", "items": [ { "item": "old_watch", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-16-04", "giver": "scrap_dealer", "chapter": 16, "rank": 4, "level": 21, "name": "The Fourth Sardine", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-SD-16-03" ],
+      "offer": "Three Sardines, that is what the factory was called, and three were in every tin. And on every tin it said: 'Whoever finds a fourth one wins a bicycle.' I have opened four thousand tins in my life, child. Four thousand! I do not even like sardines. Go into that factory, stand at the machine for ten seconds and look how they did it. Then open four boxes there. Somewhere is the tin. Or the bicycle.",
+      "turnin": "What is this? A memo? 'To all staff: nobody has ever packed a fourth sardine. We do not have a bicycle. Please do not tell anybody.' (she puts it down, very slowly) ... Forty years. My husband always said: it is a trick. And I said: you have no imagination. ... You will not tell this in the camp, child. The Gatekeeper is at tin nine hundred. He is so happy.",
+      "objectives": [
+        { "kind": "VISIT", "place": "b_factory", "hold": 10 },
+        { "kind": "SEARCH", "count": 4, "maps": [ "harbor" ], "place": "b_cannery" }
+      ],
+      "reward": { "coins": 200, "xp_tier": "XL", "items": [ { "item": "gold_bar", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-16-05", "giver": "scrap_dealer", "chapter": 16, "rank": 4, "level": 24, "name": "Thursday, Ten O'Clock", "type": "MULTI", "one_raid": true, "final": true, "maps": [ "harbor" ], "after": [ "Q-SD-16-04", "Q-MAIN-13-05" ],
+      "offer": "Mara did not ask. So I say it. Every Thursday at ten Fiete turned off the lamp for ten minutes, so that nobody saw my boat. That Thursday my boat did not go. I had a cold, child. I lay in bed with onions on my ears, and I forgot to tell him. ... Go there at night. Ten seconds in the seamen's church, they hang up a little ship for everybody who came home. Four of the hard ones will be in the way. And then light that lamp, and let it burn. Also on Thursday.",
+      "turnin": "One hook was empty? (she takes something out of her apron, a little boat, folded from a price list) Then hang this there next time. ... Mara read me the captain's book, you know. Water in the hold. If I had not forgotten, they would have sailed. ... So was it good or bad, child? I have been a trader for sixty years, and I cannot put a price on it. Here. It was for the day when somebody finds out. I thought that I would have to run.",
+      "objectives": [
+        { "kind": "VISIT", "place": "b_church", "hold": 10, "cond": [ "night" ] },
+        { "kind": "KILL", "count": 4, "target": "elite", "maps": [ "harbor" ] },
+        { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "lamp_lit" ] }
+      ],
+      "reward": { "coins": 900, "xp_tier": "Boss", "xp": 2000, "items": [ { "item": "jeweled_egg", "count": 1 }, { "item": "pearl_necklace", "count": 1 } ], "title": "Keeper of the Light" }
+    }
+  ]
+}

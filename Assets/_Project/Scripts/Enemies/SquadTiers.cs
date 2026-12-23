@@ -35,6 +35,8 @@ namespace Dustline.Enemies
                 AssignOldTown(scene);
             if (scene.name == CheckpointPlan.SceneName)
                 AssignCheckpoint(scene);
+            if (scene.name == HarborPlan.SceneName)
+                AssignHarbor(scene);
             if (scene.name != SuburbsScene)
                 return;
 
@@ -154,6 +156,34 @@ namespace Dustline.Enemies
                 plain[i].enemy.SetTier(EnemyTier.Veteran);
         }
 
+        // Rust Harbor has at least this many veterans and champions before the raid sends up to 8 people away (EnemyRange),
+        // so 4 are left for the quests. About as many as the zones roll anyway.
+        public const int HarborElites = 12;
+
+        // Rust Harbor: by the zone of each squad (HarborLayout).
+        static void AssignHarbor(Scene scene)
+        {
+            var random = new System.Random(System.Environment.TickCount);
+            var plain = new System.Collections.Generic.List<(RangedEnemy enemy, float difficulty)>();
+            int elites = 0;
+            foreach (GameObject root in scene.GetRootGameObjects())
+                foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
+                {
+                    HarborLayout.Squad squad = HarborLayout.FindSquad(brain.name);
+                    if (squad == null)
+                        continue;
+                    float difficulty = HarborLayout.Difficulty(squad.Zone);
+                    elites += AssignSquad(brain, difficulty, squad.Boss, random);
+                    foreach (RangedEnemy member in brain.Members)
+                        if (member != null && member.Tier == EnemyTier.Standard && member.Definition != null && member.Definition.Rank != EnemyRank.Boss)
+                            plain.Add((member, difficulty));
+                }
+            // the hardest places first
+            plain.Sort((a, b) => b.difficulty.CompareTo(a.difficulty));
+            for (int i = 0; i < plain.Count && elites < HarborElites; i++, elites++)
+                plain[i].enemy.SetTier(EnemyTier.Veteran);
+        }
+
         // How hard a squad's spot is (0 to 1): by its zone on the raid maps, 0.3 anywhere else.
         public static float DifficultyOf(SquadBrain brain, out bool bossSquad)
         {
@@ -229,6 +259,15 @@ namespace Dustline.Enemies
                 {
                     bossSquad = squad.Boss;
                     return CheckpointLayout.Difficulty(squad.Zone);
+                }
+            }
+            else if (scene == HarborPlan.SceneName)
+            {
+                HarborLayout.Squad squad = HarborLayout.FindSquad(brain.name);
+                if (squad != null)
+                {
+                    bossSquad = squad.Boss;
+                    return HarborLayout.Difficulty(squad.Zone);
                 }
             }
             else if (RaidMaps.ForScene(scene)?.Id == "valeria")

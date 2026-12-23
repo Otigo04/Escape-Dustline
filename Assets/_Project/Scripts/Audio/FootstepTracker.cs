@@ -20,6 +20,7 @@ namespace Dustline.Audio
             public float Speed;
             public CharacterController Controller;
             public DodgeAbility Dodge;
+            public PlayerController Mover;
             public bool Player;
         }
 
@@ -77,6 +78,7 @@ namespace Dustline.Audio
                         Last = pos,
                         Controller = h.GetComponent<CharacterController>(),
                         Dodge = h.GetComponent<DodgeAbility>(),
+                        Mover = h.GetComponent<PlayerController>(),
                         Player = h.Team == Team.Player
                     };
                     walkers[h] = w;
@@ -86,7 +88,8 @@ namespace Dustline.Audio
                 float moved = new Vector2(pos.x - w.Last.x, pos.z - w.Last.z).magnitude;
                 float climb = Mathf.Abs(pos.y - w.Last.y);
                 w.Last = pos;
-                if (moved > 3f)
+                // in a boat, on a rope: moved along without a step
+                if (moved > 3f || (w.Mover != null && w.Mover.Carried))
                 {
                     w.Distance = 0f; // teleport
                     continue;

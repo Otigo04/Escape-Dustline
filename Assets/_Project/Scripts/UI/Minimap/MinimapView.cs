@@ -50,6 +50,8 @@ namespace Dustline.UI
         readonly bool town;
         // Checkpoint Zero: longer than wide, with storeys only in its wall and in The Eye
         readonly bool border;
+        // Rust Harbor: the same, with storeys in the freighter, the lighthouse and Boxtown
+        readonly bool harbor;
         bool below;
         readonly TunnelMap smallTunnel, bigTunnel;
         readonly VisualElement bigMap;
@@ -114,6 +116,7 @@ namespace Dustline.UI
             smallMapPx = PxFor(size);
             town = sceneName == OldTownPlan.SceneName;
             border = sceneName == CheckpointPlan.SceneName;
+            harbor = sceneName == HarborPlan.SceneName;
 
             // small: left of the backpack button (132 wide at right 0, top 0)
             small = Panel(SmallSize);
@@ -326,7 +329,7 @@ namespace Dustline.UI
             if (floor == shownFloor)
                 return;
             shownFloor = floor;
-            floorBadge.text = border ? BorderFloor(player.position, floor) : "F" + floor;
+            floorBadge.text = border ? BorderFloor(player.position, floor) : harbor ? HarborFloor(player.position, floor) : "F" + floor;
             floorBadge.style.display = floor > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
@@ -341,13 +344,37 @@ namespace Dustline.UI
             return floor <= 0 ? "" : floor == 1 ? " (upstairs)" : " (wall top)";
         }
 
-        // Checkpoint Zero has its exits at both far ends: a name beside a mark on the right goes to its left, or it would run
+        // Rust Harbor: what one is in and how high.
+        public static string HarborFloor(Vector3 at, int floor)
+        {
+            if (floor <= 0)
+                return "";
+            if (HarborPlan.Freighter.Contains(new Vector2(at.x, at.z)))
+                return floor == 1 ? "DECK" : "BRIDGE";
+            return InLighthouse(at) ? floor == 1 ? "WATCH ROOM" : "LAMP ROOM" : "UPSTAIRS";
+        }
+
+        public static string HarborStorey(Vector3 mark)
+        {
+            string floor = HarborFloor(mark, Mathf.RoundToInt(mark.y / Storeys.Height));
+            return floor == "" ? "" : " (" + floor.ToLowerInvariant() + ")";
+        }
+
+        static bool InLighthouse(Vector3 at)
+        {
+            float x = at.x - HarborPlan.LighthouseAt.x, z = at.z - HarborPlan.LighthouseAt.z, r = HarborPlan.LighthouseRadius + 1f;
+            return x * x + z * z < r * r;
+        }
+
+        string StoreyName(Vector3 mark) => border ? BorderStorey(mark) : harbor ? HarborStorey(mark) : "";
+
+        // Checkpoint Zero and Rust Harbor have exits at both far ends: a name beside a mark on the right goes to its left, or it would run
         // off the screen. x: the mark on the map, 0 to 1.
         const float NamesTurn = 0.6f;
 
         void PlaceName(VisualElement label, float x, float mark)
         {
-            if (!border)
+            if (!border && !harbor)
                 return;
             bool left = x > NamesTurn;
             label.style.left = left ? StyleKeyword.Auto : mark + 4f;
@@ -409,7 +436,7 @@ namespace Dustline.UI
                 if (BigOpen)
                 {
                     bigQuests[i].style.translate = new Translate(q.x * BigInner - QuestMark * 0.5f, (1f - q.y) * BigInner - QuestMark * 0.5f);
-                    bigQuestLabels[i].text = border ? quests[i].Label + BorderStorey(questAt) : quests[i].Label;
+                    bigQuestLabels[i].text = quests[i].Label + StoreyName(questAt);
                     PlaceName(bigQuestLabels[i], q.x, QuestMark);
                 }
             }
@@ -475,7 +502,27 @@ namespace Dustline.UI
                 foreach (Vector3 desk in CheckpointPlan.VisaDesks)
                     marks.Add(new EventMark("Exit visa" + BorderStorey(desk), () => !VisaDesk.Granted, () => desk, true));
             }
+            HarborDirector docks = HarborDirector.Current;
+            if (docks != null)
+            {
+                foreach (HarborEvent kind in System.Enum.GetValues(typeof(HarborEvent)))
+                    marks.Add(new EventMark(HarborEventPlan.MapLabel(kind), () => docks.IsRunning(kind), () => docks.PlaceOf(kind)));
+                // the boats to drive, where they lie now
+                for (int i = 0; i < HarborPlan.BoatsAt.Length; i++)
+                {
+                    int number = i;
+                    marks.Add(new EventMark("Boat", () => BoatOf(number) is HarborBoat lies && !lies.Ridden, () => BoatOf(number).transform.position, true));
+                }
+                // what brings the pilot boat, as long as it is dark
+                marks.Add(new EventMark("Light the lamp" + HarborStorey(HarborPlan.LampSwitch), () => !LighthouseLamp.Lit, () => HarborPlan.LampSwitch, true));
+            }
             return marks;
+        }
+
+        static HarborBoat BoatOf(int number)
+        {
+            HarborBoats boats = HarborPaths.Current != null ? HarborPaths.Current.Boats : null;
+            return boats != null && number < boats.Boats.Count ? boats.Boats[number] : null;
         }
 
         // An orange "!" on both maps for every running event. Asked every frame: the combine drives.
@@ -486,7 +533,7 @@ namespace Dustline.UI
                 // the directors create themselves when the scene has loaded, maybe after this view
                 if (HarvestDirector.Current == null && IndustrialDirector.Current == null && DepotDirector.Current == null && ForestDirector.Current == null &&
                     (QuarryDirector.Current == null || QuarryDirector.Current.Blasts == null) &&
-                    CheckpointDirector.Current == null &&
+                    CheckpointDirector.Current == null && (HarborDirector.Current == null || HarborPaths.Current == null) &&
                     (OldTownDirector.Current == null || OldTownPaths.Current == null || OldTownPaths.Current.Doors.Count == 0))
                     return;
                 events = EventsHere();
@@ -517,7 +564,7 @@ namespace Dustline.UI
                 smallEvents[i].style.translate = new Translate(half + offset.x - QuestMark * 0.5f, half + offset.y - QuestMark * 0.5f);
                 if (clamped && events[i].Way)
                     smallEvents[i].style.display = DisplayStyle.None;
-                smallEvents[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : border ? StoreyOpacity(events[i].Place()) : 1f;
+                smallEvents[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : border || harbor ? StoreyOpacity(events[i].Place()) : 1f;
                 if (BigOpen)
                 {
                     bigEvents[i].style.translate = new Translate(q.x * BigInner - QuestMark * 0.5f, (1f - q.y) * BigInner - QuestMark * 0.5f);

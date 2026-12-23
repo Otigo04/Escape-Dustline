@@ -81,7 +81,7 @@ namespace Dustline.Raid
         // Guns the player can man, yaw: where the barrel points. Harpoons go through everybody in a line, the water cannons
         // push people off their feet and off the quay.
         public static readonly (Vector3 at, float yaw)[] Harpoons = { (new Vector3(-43f, 4f, -25f), 180f), (new Vector3(-72f, 0f, 19f), 90f), (new Vector3(28f, 0f, -14f), 90f) };
-        public static readonly (Vector3 at, float yaw)[] WaterCannons = { (new Vector3(-2f, 4f, -30f), 180f), (new Vector3(-24f, 0f, 17f), 0f) };
+        public static readonly (Vector3 at, float yaw)[] WaterCannons = { (new Vector3(-2f, 4f, -30f), 180f), (new Vector3(-24f, 0f, 24f), 180f) };
         // Nets full of fish on a hook: shoot the rope and they come down on whoever stands below.
         public static readonly Vector3[] FishNets = { new Vector3(-50f, 0f, 22f), new Vector3(-34f, 0f, 44f), new Vector3(8f, 0f, -42f), new Vector3(-30f, 0f, -38f) };
 

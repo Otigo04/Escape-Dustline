@@ -563,6 +563,98 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Harbor_BoatGunsWaterNetTankLampAndLandings_CountInTheirRaid()
+        {
+            QuestObjective With(string kind, int count, params string[] conds)
+            {
+                QuestObjective o = O(kind, count);
+                o.cond.AddRange(conds);
+                return o;
+            }
+            QuestDef q = Quest("Q1", With("KILL", 1, "on_boat"), With("KILL", 1, "harpoon"), With("KILL", 1, "drowned"), With("KILL", 1, "fish_net"),
+                With("EXTRACT", 1, "tank_burst"), With("EXTRACT", 1, "lamp_lit"), With("EXTRACT", 1, "landed:market", "landed:barge"));
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            RaidReport plain = Raid(true);
+            plain.Kills.Add(Kill());
+            plain.Landed.Add("market");
+            book.ApplyRaid(plain);
+            for (int i = 0; i < 7; i++)
+                Assert.AreEqual(0, book.Progress(q, i), "objective " + i);
+
+            RaidReport died = Raid(false);
+            died.TankBurst = died.LampLit = true;
+            died.Landed.AddRange(new[] { "market", "barge" });
+            book.ApplyRaid(died);
+            for (int i = 4; i < 7; i++)
+                Assert.AreEqual(0, book.Progress(q, i), "only who comes home: " + i);
+
+            RaidReport wet = Raid(true);
+            for (int i = 0; i < 4; i++)
+            {
+                KillRecord k = Kill();
+                k.OnBoat = i == 0;
+                k.Harpoon = i == 1;
+                k.Drowned = i == 2;
+                k.FishNet = i == 3;
+                wet.Kills.Add(k);
+            }
+            wet.TankBurst = wet.LampLit = true;
+            wet.Landed.AddRange(new[] { "barge", "market" });
+            CollectionAssert.AreEqual(new[] { 1, 1, 1, 1, 1, 1, 1 }, book.Preview(q, wet.Copy()), "the copy for the HUD keeps all of it");
+            book.ApplyRaid(wet);
+            for (int i = 0; i < 7; i++)
+                Assert.AreEqual(1, book.Progress(q, i), "objective " + i);
+        }
+
+        [Test]
+        public void Harbor_AVisitInTheBoat_CountsOnlyThere()
+        {
+            QuestObjective sit = O("VISIT");
+            sit.place = "yard";
+            sit.cond.Add("on_boat");
+            QuestDef q = Quest("Q1", sit);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+            RaidReport ashore = Raid(true);
+            ashore.Visited.Add(new SpotRecord { Place = "yard" });
+            book.ApplyRaid(ashore);
+            Assert.AreEqual(0, book.Progress(q, 0));
+            RaidReport afloat = Raid(true);
+            afloat.Visited.Add(new SpotRecord { Place = "yard", OnBoat = true });
+            book.ApplyRaid(afloat);
+            Assert.AreEqual(1, book.Progress(q, 0));
+        }
+
+        [Test]
+        public void Validator_KnowsOnlyTheLandingsOfTheHarbor()
+        {
+            QuestObjective fine = O("EXTRACT");
+            fine.cond.Add("landed:barge");
+            Assert.IsEmpty(QuestPack.Validate(Pack(Quest("Q1", fine))));
+            foreach (string wrong in new[] { "landed:", "landed:moon" })
+            {
+                QuestObjective o = O("EXTRACT");
+                o.cond.Add(wrong);
+                StringAssert.Contains("unknown condition", string.Join("\n", QuestPack.Validate(Pack(Quest("Q1", o)))), wrong);
+            }
+            foreach (string cond in new[] { "tank_burst", "lamp_lit", "landed:barge" })
+            {
+                Assert.IsTrue(QuestKinds.Heeds("EXTRACT", cond), cond);
+                Assert.IsFalse(QuestKinds.Heeds("KILL", cond), cond);
+            }
+            foreach (string cond in new[] { "harpoon", "drowned", "fish_net" })
+            {
+                Assert.IsTrue(QuestKinds.Heeds("KILL", cond), cond);
+                Assert.IsFalse(QuestKinds.Heeds("BOSS", cond), cond);
+                Assert.IsFalse(QuestKinds.Heeds("EXTRACT", cond), cond);
+            }
+            Assert.IsTrue(QuestKinds.Heeds("VISIT", "on_boat"));
+            Assert.IsFalse(QuestKinds.Heeds("EXTRACT", "on_boat"));
+        }
+
+        [Test]
         public void Search_InAnyOfSeveralPlaces()
         {
             QuestObjective cache = O("SEARCH", 3);
@@ -725,6 +817,20 @@ namespace Dustline.Tests
             {
                 border.cond[0] = cond;
                 Assert.AreEqual("Extract in Checkpoint Zero " + text, QuestText.Objective(border, null, null));
+            }
+            Assert.AreEqual("Defeat The Dschungelmungel", QuestText.Objective(new QuestObjective { kind = "BOSS", target = "the_dschungelmungel" }, null, null));
+            Assert.AreEqual("the_dschungelmungel", QuestRaidDirector.BossId("The Dschungelmungel"));
+            var wet = new QuestObjective { kind = "KILL", count = 5, cond = new List<string> { "on_boat" }, maps = new List<string> { "harbor" } };
+            foreach (var (cond, text) in new[] { ("on_boat", "from a boat"), ("harpoon", "with a harpoon gun"), ("drowned", "by washing them into the harbor"), ("fish_net", "with a net full of fish") })
+            {
+                wet.cond[0] = cond;
+                Assert.AreEqual("Defeat 5 enemies in Rust Harbor " + text, QuestText.Objective(wet, null, null));
+            }
+            var port = new QuestObjective { kind = "EXTRACT", cond = new List<string> { "lamp_lit" }, maps = new List<string> { "harbor" } };
+            foreach (var (cond, text) in new[] { ("lamp_lit", "with the lighthouse lit"), ("tank_burst", "after breaking the great tank"), ("landed:market", "after landing the boat at the fish market") })
+            {
+                port.cond[0] = cond;
+                Assert.AreEqual("Extract in Rust Harbor " + text, QuestText.Objective(port, null, null));
             }
             var raids = new QuestObjective { kind = "RAIDS", count = 4, min_kills = 8, target = "raider" };
             Assert.AreEqual("Extract 4 raids with 8+ raiders down each", QuestText.Objective(raids, null, null));
@@ -1180,11 +1286,11 @@ namespace Dustline.Tests
         {
             QuestPack pack = Bundled(out _);
             int Count(string prefix) => pack.quests.Count(q => q.id.StartsWith(prefix, StringComparison.Ordinal));
-            Assert.AreEqual(18 + 10 + 3 + 4 + 3 + 5 + 4 + 4 + 4 + 8, Count("Q-QM-"));
-            Assert.AreEqual(20 + 12 + 3 + 3 + 3 + 8 + 5 + 5 + 6 + 7, Count("Q-WD-"));
-            Assert.AreEqual(17 + 13 + 4 + 4 + 4 + 7 + 5 + 5 + 5 + 7, Count("Q-AD-"));
-            Assert.AreEqual(18 + 11 + 4 + 4 + 4 + 11 + 4 + 4 + 4 + 8, Count("Q-SD-"));
-            Assert.AreEqual(14 + 6 + 6 + 5 + 6 + 6 + 6 + 7, Count("Q-MAIN-"));
+            Assert.AreEqual(18 + 10 + 3 + 4 + 3 + 5 + 4 + 4 + 4 + 8 + 5, Count("Q-QM-"));
+            Assert.AreEqual(20 + 12 + 3 + 3 + 3 + 8 + 5 + 5 + 6 + 7 + 6, Count("Q-WD-"));
+            Assert.AreEqual(17 + 13 + 4 + 4 + 4 + 7 + 5 + 5 + 5 + 7 + 5, Count("Q-AD-"));
+            Assert.AreEqual(18 + 11 + 4 + 4 + 4 + 11 + 4 + 4 + 4 + 8 + 5, Count("Q-SD-"));
+            Assert.AreEqual(14 + 6 + 6 + 5 + 6 + 6 + 6 + 7 + 7, Count("Q-MAIN-"));
             Assert.AreEqual(3, Count("Q-SEC-"));
 
             // the first quests of the Industrial Zone (masterplan 14.2, plus Q-SD-04-03 that follows Q-SD-04-02, and the boss jobs);
@@ -1220,7 +1326,7 @@ namespace Dustline.Tests
             }
             foreach (EconomyContent.Item item in EconomyContent.QuestItems)
                 Assert.IsTrue(used.Contains(item.Id), $"quest item {item.Id} is used by no quest");
-            Assert.AreEqual(18 + 3 + 3 + 3 + 3 + 1 + 3 + 3, EconomyContent.QuestItems.Length);
+            Assert.AreEqual(18 + 3 + 3 + 3 + 3 + 1 + 3 + 3 + 3, EconomyContent.QuestItems.Length);
         }
 
         [Test]

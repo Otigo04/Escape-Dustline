@@ -24,7 +24,7 @@ namespace Dustline.Quests
         public string place = "";
         // FETCH: where the item lies, one piece per place; SEARCH: a container in any one of them counts
         public List<string> places = new List<string>();
-        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor, the_reaper, the_switchman, the_poacher, the_powderman, the_bullnuss, paulingo) or any
+        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor, the_reaper, the_switchman, the_poacher, the_powderman, the_bullnuss, paulingo, the_dschungelmungel) or any
         public string target = "";
         // KILL and BOSS: night, day, pistol, rifle, energy, weapon:<item id>, dist:<meters>, buff:<item id> (its effect runs)
         // Harvest Fields: in_wheat (the player stands in tall crop), storm (the dust storm runs), ring_stands (BOSS: at least a
@@ -39,6 +39,9 @@ namespace Dustline.Quests
         // Checkpoint Zero, for EXTRACT, RAIDS and STREAK: visa (stamped in that raid), rode_belt (through the scanner on the
         // luggage belt), alarm (it rang), no_alarm (it never did), crossed_line (over the white line); for KILL: wall_gun (from
         // one of the heavy guns on the wall)
+        // Rust Harbor: on_boat (the player sits in a boat; KILL and VISIT); for KILL: harpoon (from a manned harpoon), drowned
+        // (washed into the harbor), fish_net (under a net full of fish); for EXTRACT, RAIDS and STREAK: tank_burst (the great
+        // tank broke in that raid), lamp_lit (the lighthouse was lit), landed:<id> (got out of the boat there, HarborPlan.Landings)
         // these and VISIT, SEARCH, EXTRACT, RAIDS, STREAK: wear:<item id>, all of them at once; the raid kinds know night and day too
         public List<string> cond = new List<string>();
         // VISIT and PLACE: seconds to stay inside the place
@@ -283,8 +286,27 @@ namespace Dustline.Quests
         public const string CrossedLine = "crossed_line";
         public const string WallGun = "wall_gun";
 
+        // Rust Harbor only: how an enemy fell, and what happened at any time in that raid
+        public const string OnBoat = "on_boat";
+        public const string Harpoon = "harpoon";
+        public const string Drowned = "drowned";
+        public const string FishNet = "fish_net";
+        public const string TankBurst = "tank_burst";
+        public const string LampLit = "lamp_lit";
+        public const string Landed = "landed:";
+
+        // The landing a condition like "landed:barge" asks for, null if it is another condition or no landing of the harbor.
+        public static string LandingOf(string cond)
+        {
+            if (!cond.StartsWith(Landed, StringComparison.Ordinal))
+                return null;
+            string id = cond.Substring(Landed.Length);
+            return Array.Exists(Raid.HarborPlan.Landings, l => l.Id == id) ? id : null;
+        }
+
         public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy", InWheat, Storm, RingStands, OnTrain, The415, OnSled, LastGondola, OnRopeway, OnRoof, BellRings, RodeTram,
-            Visa, RodeBelt, Alarm, NoAlarm, CrossedLine, WallGun };
+            Visa, RodeBelt, Alarm, NoAlarm, CrossedLine, WallGun,
+            OnBoat, Harpoon, Drowned, FishNet, TankBurst, LampLit };
         // conditions that name an item: the weapon in hand, a worn piece of gear, a supply whose effect runs
         public const string Weapon = "weapon:";
         public const string Wear = "wear:";
@@ -306,13 +328,14 @@ namespace Dustline.Quests
                 return kind == Boss;
             if (cond == The415 || cond == LastGondola || cond == RodeTram)
                 return kind == Extract;
-            if (cond == Visa || cond == RodeBelt || cond == Alarm || cond == NoAlarm || cond == CrossedLine)
+            if (cond == Visa || cond == RodeBelt || cond == Alarm || cond == NoAlarm || cond == CrossedLine ||
+                cond == TankBurst || cond == LampLit || cond.StartsWith(Landed, StringComparison.Ordinal))
                 return kind == Extract || kind == Streak || kind == Raids;
-            if (cond == WallGun)
+            if (cond == WallGun || cond == Harpoon || cond == Drowned || cond == FishNet)
                 return kind == Kill || kind == Streak || kind == Raids;
             if (cond.StartsWith(Blasts, StringComparison.Ordinal) || cond.StartsWith(Bells, StringComparison.Ordinal))
                 return kind == Kill || kind == Boss || kind == Visit || kind == Extract || kind == Streak || kind == Raids;
-            if (cond == OnSled || cond == OnRopeway)
+            if (cond == OnSled || cond == OnRopeway || cond == OnBoat)
                 return kind == Kill || kind == Visit || kind == Streak || kind == Raids;
             if (cond == BellRings)
                 return kind == Kill || kind == Boss || kind == Visit || kind == Streak || kind == Raids;
@@ -329,7 +352,7 @@ namespace Dustline.Quests
         }
 
         public static readonly string[] Targets = { "", "any", "raider", "scavenger", "elite" };
-        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor", "the_reaper", "the_switchman", "the_poacher", "the_powderman", "the_bullnuss", "paulingo" };
+        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor", "the_reaper", "the_switchman", "the_poacher", "the_powderman", "the_bullnuss", "paulingo", "the_dschungelmungel" };
         public static readonly string[] States = { "tutorial", "camp", "built", "rank2" };
         public static readonly string[] Givers = { "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer", Mara };
 

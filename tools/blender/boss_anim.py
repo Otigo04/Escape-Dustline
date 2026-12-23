@@ -1,4 +1,4 @@
-"""Moves of the bosses (Industrial Zone, Harvest Fields, Tungelheim Depot, Blackpine Forest, Kestrel Quarry, Old Tungelheim, Checkpoint Zero), keyed by script on the skeleton of char5.py (60 fps).
+"""Moves of the bosses (Industrial Zone, Harvest Fields, Tungelheim Depot, Blackpine Forest, Kestrel Quarry, Old Tungelheim, Checkpoint Zero, Rust Harbor), keyed by script on the skeleton of char5.py (60 fps).
 
 They go into their own file, Art/Models/BossClips.fbx (skeleton and clips, no mesh), so Character.fbx and everybody who
 uses it stays as it is. In Unity: Dustline > Build Boss Clips. Played by Scripts/Enemies/Industrial/BossAnimator.cs; the
@@ -1924,6 +1924,292 @@ def paulingo():
     ], back=False, ground=True)
 
 
+# ---------------- The Dschungelmungel of Rust Harbor: bare hands like hams, moves like the biggest animal of the forest, and is a cook ----------------
+
+def fist(x=0.0, y=0.0):
+    """A fist that hangs down, its knuckles pushed to x and y."""
+    return tool((x, y, -1), (0, -1, 0))
+
+
+def high(x=0.0, y=0.0):
+    return tool((x, y, 1), (0, 1, 0))
+
+
+M_AIM = on(REST, p=(0, 0, -0.115), pr=(8, 0, 0), sp=(13, 0, 0), ch=(9, 0, 0), ne=(-6, 0, 0), he=(-18, 0, 0),
+           fl=(0.24, -0.08, 0, 0, 24), fr=(-0.24, 0.08, 0, 0, -28),
+           rp=(-0.54, -0.28, 0.52), ra=fist(-0.15, -0.35), re=(-0.9, 0.4, 0.0), lp=(0.54, -0.30, 0.54), la=fist(0.15, -0.35), le=(0.9, 0.4, 0.0))
+M_IDLE = on(M_AIM, p=(0.02, 0, -0.050), pr=(0, 2, 0), sp=(5, -1, 0), ch=(3, -1, 0), ne=(2, 0, 0), he=(-4, 0, 0), fl=(0.21, -0.03, 0, 0, 20), fr=(-0.21, 0.03, 0, 0, -22),
+            rp=(-0.50, -0.10, 0.54), ra=fist(-0.05, -0.15), lp=(0.50, -0.10, 0.54), la=fist(0.05, -0.15))
+M_CARRY = on(M_AIM, p=(0, 0, -0.085), pr=(6, 0, 0), sp=(11, 0, 0), ch=(8, 0, 0), he=(-16, 0, 0), rp=(-0.54, -0.18, 0.54), lp=(0.54, -0.18, 0.54))
+# four feet
+M_RUN = on(M_AIM, p=(0, 0.10, -0.115), pr=(34, 0, 0), sp=(26, 0, 0), ch=(12, 0, 0), ne=(-24, 0, 0), he=(-42, 0, 0), rp=(-0.34, -0.44, 0.12), ra=fist(0, -0.1), re=(-0.9, 0.5, 0.2), lp=(0.34, -0.44, 0.12), la=fist(0, -0.1), le=(0.9, 0.5, 0.2))
+# arms over the head, on a liana
+M_HANG = dict(rp=(-0.10, -0.10, 1.40), ra=high(0.05), re=(-0.9, -0.2, 0.0), rs=(0.03, 0, 0.09), lp=(0.12, -0.12, 1.28), la=high(-0.05), le=(0.9, -0.2, 0.0), ls=(-0.03, 0, 0.09))
+FREE = dict(rs=(0, 0, 0), ls=(0, 0, 0))
+MUNGEL_MASK_OFF = 1.42
+
+
+def mungel_at(name, t):
+    """What is in his hands (MungelOutfit.cs)."""
+    if name == "Dschungelmungel_Throw":
+        return ("gun",) if 0.16 <= t < 0.70 else ()
+    return ("mask_held",) if name == "Dschungelmungel_Death" and t >= MUNGEL_MASK_OFF else ()
+
+
+def dschungelmungel():
+    def stand(v, w):
+        # breathes like a bellows, listens to the parrot on his left shoulder
+        b, s = math.sin(2 * w), math.sin(w)
+        inc(v, "p", 0.022 * s, 0, 0.008 * b)
+        inc(v, "pr", 0, 2.0 * s, 0)
+        inc(v, "sp", 1.8 * b, 1.4 * s, 0)
+        inc(v, "ch", -4.0 * b, 0, 2.0 * s)
+        inc(v, "he", 2.0 * b, 6 * max(0.0, s), 16 * s)
+        inc(v, "rp", 0.010 * s, 0, 0.014 * b)
+        inc(v, "lp", 0.010 * s, 0, 0.014 * b)
+        inc(v, "rs", 0, 0, 0.018 * b)
+        inc(v, "ls", 0, 0, 0.018 * b)
+    loop("Dschungelmungel_Idle", 4.4, M_IDLE, stand)
+
+    def ready(v, w):
+        # from one leg to the other, the fists almost on the ground
+        b, s = math.sin(2 * w), math.sin(w)
+        inc(v, "p", 0.045 * s, 0, 0.014 * b)
+        inc(v, "pr", 0, 4.0 * s, 0)
+        inc(v, "sp", 2.0 * b, 2.5 * s, 0)
+        inc(v, "ch", -3.0 * b, 1.5 * s, 4.0 * s)
+        inc(v, "he", 1.5 * b, -4.0 * s, -4.0 * s)
+        inc(v, "rp", 0.020 * s, 0.020 * b, 0.040 * s)
+        inc(v, "lp", 0.020 * s, -0.020 * b, -0.040 * s)
+    loop("Dschungelmungel_Aim", 1.8, M_AIM, ready)
+
+    walk("Dschungelmungel_Walk", M_CARRY, dict(fa=0.215, fb=-0.315, duty=0.53, lift=0.085, drop=0.085, bob=0.024, low=0.07, strike=-8.0, off=38.0,
+                                               sway=0.060, roll=10.0, hips=9.0, chest=15.0, wide=0.180, toes=16, swing=dict(rp=0.13, lp=0.13)))
+
+    # a gallop: the fists reach out and pull the ground under him, the feet land behind them
+    G = dict(fa=0.10, fb=-0.40, duty=0.30, lift=0.13, strike=8.0, off=52.0)
+    CYCLES["Dschungelmungel_Run"] = (G["fa"] - G["fb"]) / G["duty"]
+
+    def gallop(v, w):
+        u = w / (2 * math.pi)
+        c, s = math.cos(w), math.sin(w)
+        inc(v, "p", 0, 0.020 * s, 0.035 * math.cos(w - 0.9))
+        inc(v, "pr", 9 * c, 0, 0)
+        inc(v, "sp", -12 * c, 0, 0)
+        inc(v, "ch", -5 * c, 0, 4 * s)
+        inc(v, "he", 7 * c, 0, -3 * s)
+        for ch, sx, off in (("fl", 1, 0.50), ("fr", -1, 0.60)):
+            f, z, pitch = ca.foot_path(u + off, G)
+            v[ch] = [sx * 0.20, 0.10 - f, z - ca.planted(0.0, pitch)[1], pitch, sx * 10]
+        for ch, tw, sx, off in (("rp", "ra", -1, 0.0), ("lp", "la", 1, 0.10)):
+            q = (u + off) % 1.0
+            if q < G["duty"]:
+                k = q / G["duty"]
+                y, z = -0.62 + 0.50 * k, 0.075
+            else:
+                k = (q - G["duty"]) / (1 - G["duty"])
+                y, z = -0.12 - 0.50 * (k * k * (3 - 2 * k)), 0.075 + 0.17 * math.sin(math.pi * k)
+            v[ch] = [sx * 0.33, y, z]
+            v[tw] = list(fist(0, -0.25 if y < -0.4 else 0.25 * (y + 0.4) * 3))
+    loop("Dschungelmungel_Run", 0.6, M_RUN, gallop)
+
+    # drums on his chest and paws the ground: here he comes
+    def paw(v, w):
+        s = math.sin(2 * w)
+        inc(v, "p", 0.02 * math.sin(w), 0.02 * s, 0.012 * s)
+        inc(v, "ch", 0, 0, 7 * math.sin(2 * w))
+        inc(v, "he", 0, 0, -6 * math.sin(2 * w))
+        for ch, sx, k in (("rp", -1, max(0.0, s)), ("lp", 1, max(0.0, -s))):
+            v[ch] = [sx * (0.15 + 0.20 * k), -0.40 - 0.10 * k, 0.70 + 0.08 * k]
+        u = (w / (2 * math.pi)) % 1.0
+        k = math.sin(math.pi * min(1.0, u / 0.6)) if u < 0.6 else 0.0
+        v["fr"] = [-0.22, 0.02 + 0.30 * (0.5 - 0.5 * math.cos(2 * math.pi * u)), 0.055 * k, 26 * (0.5 - 0.5 * math.cos(2 * math.pi * u)), -14]
+    loop("Dschungelmungel_Warn", 0.9, on(M_AIM, p=(0, 0.02, -0.165), pr=(16, 0, 0), sp=(22, 0, 0), ch=(12, 0, 0), ne=(-12, 0, 0), he=(-34, 0, 0), fl=(0.24, -0.16, 0, 0, 16),
+                                         ra=tool((0.92, 0.35, 0.1)), re=(-0.9, 0.2, 0.3), la=tool((-0.92, 0.35, 0.1)), le=(0.9, 0.2, 0.3)), paw)
+
+    # nuts out of the net, both arms behind him, and all of them over the top
+    move("Dschungelmungel_Throw", 1.5, M_AIM, [
+        K(0.16, p=(0, 0.02, -0.17), pr=(12, 0, 0), sp=(20, 0, 0), ch=(14, 0, 0), he=(-26, 0, 0), rp=(-0.42, -0.02, 0.48), ra=fist(0.1, 0.1), lp=(0.42, -0.02, 0.48), la=fist(-0.1, 0.1)),
+        K(0.42, p=(0, 0.07, -0.04), pr=(-6, 0, 0), sp=(-14, 0, 0), ch=(-14, 0, 0), ne=(0, 0, 0), he=(4, 0, 0), rp=(-0.34, 0.04, 1.27), ra=high(0, 0.6), re=(-0.9, -0.2, 0.2), rs=(0, 0, 0.06), lp=(0.34, 0.04, 1.27), la=high(0, 0.6), le=(0.9, -0.2, 0.2), ls=(0, 0, 0.06),
+          fl=(0.22, -0.24, 0.09, -6, 14)),
+        K(0.56, p=(0, 0.09, -0.04), pr=(-8, 0, 0), sp=(-17, 0, 0), ch=(-17, 0, 0), he=(8, 0, 0), rp=(-0.32, 0.12, 1.26), lp=(0.32, 0.12, 1.26), fl=(0.22, -0.30, 0.12, -10, 12)),
+        K(0.70, True, p=(0, -0.08, -0.15), pr=(14, 0, 0), sp=(22, 0, 0), ch=(18, 0, 0), ne=(-4, 0, 0), he=(-30, 0, 0), rp=(-0.26, -0.54, 0.98), ra=tool((0, -1, 0.1)), re=(-0.9, 0.1, 0.2), rs=(0, -0.05, 0), lp=(0.26, -0.54, 0.98), la=tool((0, -1, 0.1)), le=(0.9, 0.1, 0.2), ls=(0, -0.05, 0),
+          fl=(0.23, -0.32, 0, 0, 14), fr=(-0.22, 0.16, 0, 26, -24)),
+        K(0.84, p=(0, -0.10, -0.18), sp=(28, 0, 0), ch=(22, 0, 0), rp=(-0.32, -0.50, 0.52), ra=fist(0, -0.5), lp=(0.32, -0.50, 0.52), la=fist(0, -0.5)),
+        K(1.16, p=(0, -0.02, -0.13), pr=(9, 0, 0), sp=(16, 0, 0), ch=(11, 0, 0), he=(-20, 0, 0), fl=(0.24, -0.18, 0.03, 4, 20), fr=(-0.24, 0.10, 0, 6, -28), re=(-0.9, 0.4, 0.0), le=(0.9, 0.4, 0.0), **FREE),
+    ], contact=0.7, tremble=[(0.40, 0.58, 0.8)])
+
+    # up into the lianas: leaves the ground at 0.35, holds one at 1.05, lets go of the tree at 2.25, stamps at 3.25 (MungelMath.Swing...)
+    legs = lambda y, z, p=30: dict(fl=(0.15, y, z, p, 10), fr=(-0.15, y + 0.05, z + 0.03, p + 6, -10))
+    move("Dschungelmungel_Swing", 4.0, M_AIM, [
+        K(0.24, p=(0, 0.02, -0.23), pr=(16, 0, 0), sp=(28, 0, 0), ch=(18, 0, 0), he=(-40, 0, 0), rp=(-0.46, 0.06, 0.42), ra=fist(0, 0.4), lp=(0.46, 0.06, 0.42), la=fist(0, 0.4), fl=(0.22, -0.12, 0, 0, 16), fr=(-0.22, 0.10, 0, 12, -20)),
+        K(0.40, p=(0, 0, 0.06), pr=(0, 0, 0), sp=(-8, 0, 0), ch=(-8, 0, 0), ne=(0, 0, 0), he=(-10, 0, 0), rp=(-0.30, -0.16, 1.34), ra=high(), lp=(0.30, -0.16, 1.34), la=high(), rs=(0, 0, 0.07), ls=(0, 0, 0.07), **legs(0.14, 0.10, 48)),
+        K(0.78, p=(0, 0, 0.03), pr=(8, 0, 0), sp=(4, 0, 0), ch=(0, 0, 0), he=(-10, 0, 0), rp=(-0.26, -0.20, 1.32), lp=(0.26, -0.22, 1.30), **legs(-0.14, 0.24, 20)),
+        K(1.05, True, p=(0, 0, 0.0), pr=(-6, 0, 0), sp=(-6, 0, 0), ch=(-4, 0, 0), ne=(0, 0, 0), he=(-6, 0, 0), **M_HANG, **legs(0.16, 0.12, 50)),
+        K(1.30, pr=(-2, 4, 6), he=(-8, 0, 10), **legs(-0.04, 0.16, 36)),
+        # one arm out: he enjoys this
+        K(1.70, pr=(-4, -5, -8), sp=(-6, -4, 0), he=(-10, 0, -14), lp=(0.62, -0.16, 1.06), la=tool((0.9, -0.2, 0.4)), ls=(0, 0, 0.03), **legs(0.08, 0.14, 44)),
+        K(2.10, pr=(12, 0, 0), sp=(10, 0, 0), ch=(4, 0, 0), he=(-20, 0, 0), lp=(0.12, -0.12, 1.28), la=high(-0.05), ls=(-0.03, 0, 0.09), **legs(0.22, 0.18, 56)),
+        # feet first
+        K(2.55, pr=(-22, 0, 0), sp=(-4, 0, 0), ch=(4, 0, 0), he=(6, 0, 0), fl=(0.16, -0.46, 0.34, -30, 8), fr=(-0.16, -0.42, 0.30, -30, -8)),
+        K(2.95, pr=(-18, 0, 0), sp=(2, 0, 0), ch=(6, 0, 0), he=(0, 0, 0), fl=(0.18, -0.46, 0.30, -26, 10), fr=(-0.18, -0.42, 0.28, -26, -10), **M_HANG),
+        K(3.10, p=(0, 0, 0.02), pr=(0, 0, 0), sp=(0, 0, 0), ch=(0, 0, 0), rp=(-0.36, -0.14, 1.26), ra=high(), lp=(0.36, -0.14, 1.26), la=high(), fl=(0.20, -0.26, 0.16, -6, 12), fr=(-0.20, 0.04, 0.16, 6, -16)),
+        K(3.25, True, p=(0, -0.03, -0.235), pr=(16, 0, 0), sp=(28, 0, 0), ch=(20, 0, 0), ne=(-6, 0, 0), he=(-38, 0, 0), rp=(-0.36, -0.44, 0.14), ra=fist(0, -0.1), re=(-0.9, 0.3, 0.3), lp=(0.36, -0.44, 0.14), la=fist(0, -0.1), le=(0.9, 0.3, 0.3), rs=(0, -0.02, -0.02), ls=(0, -0.02, -0.02),
+          fl=(0.26, -0.20, 0, 0, 20), fr=(-0.26, 0.08, 0, 10, -26)),
+        K(3.36, p=(0, -0.03, -0.245), sp=(31, 0, 0), ch=(22, 0, 0)),
+        K(3.62, p=(0, -0.02, -0.20), sp=(24, 0, 0), ch=(16, 0, 0), he=(-32, 0, 0), rp=(-0.40, -0.40, 0.24), lp=(0.40, -0.40, 0.24), **FREE),
+    ], contact=3.25, tremble=[(3.25, 3.5, 2.0)])
+
+    # four beats, every one with the whole body: 0.9, 1.45, 2.0, 2.55
+    def drum(t, right):
+        a, b = ("rp", "ra", "rs"), ("lp", "la", "ls")
+        s = -1
+        if not right:
+            a, b, s = b, a, 1
+        inward = tool((-s * 0.92, 0.35, 0.1))
+        up = {a[0]: (s * 0.58, -0.16, 1.10), a[1]: tool((s * 0.55, -0.2, 0.8)), a[2]: (0, 0, 0.05), b[0]: (-s * 0.17, -0.33, 0.86)}
+        down = {a[0]: (s * 0.15, -0.32, 0.88), a[1]: inward, a[2]: (0, 0, 0), b[0]: (-s * 0.46, -0.28, 0.98), b[1]: tool((s * -0.55, -0.3, 0.7))}
+        return [K(t - 0.24, p=(s * -0.03, 0.05, -0.05), pr=(-4, s * -4, 0), sp=(-9, 0, 0), ch=(-11, 0, s * -12), ne=(-4, 0, 0), he=(-6, 0, s * 10), fl=(0.25, -0.08, 0.07 if not right else 0, 0, 22), fr=(-0.25, 0.08, 0.07 if right else 0, 0, -26), **up),
+                K(t, True, p=(s * 0.02, 0.0, -0.15), pr=(6, 0, 0), sp=(6, 0, 0), ch=(3, 0, s * 8), he=(-20, 0, s * -6), fl=(0.25, -0.08, 0, 0, 22), fr=(-0.25, 0.08, 0, 0, -26), **down)]
+    move("Dschungelmungel_Drum", 3.4, M_AIM, [
+        K(0.36, p=(0, 0.05, -0.02), pr=(-6, 0, 0), sp=(-12, 0, 0), ch=(-14, 0, 0), ne=(-6, 0, 0), he=(-12, 0, 0), rp=(-0.66, -0.10, 1.04), ra=tool((-0.8, -0.2, 0.5)), re=(-0.9, 0.2, -0.2), lp=(0.66, -0.10, 1.04), la=tool((0.8, -0.2, 0.5)), le=(0.9, 0.2, -0.2)),
+    ] + drum(0.9, True) + drum(1.45, False) + drum(2.0, True) + drum(2.55, False) + [
+        K(2.86, p=(0, 0.04, -0.06), pr=(-2, 0, 0), sp=(-6, 0, 0), ch=(-8, 0, 0), he=(-12, 0, 0), rp=(-0.62, -0.20, 0.90), ra=tool((-0.6, -0.5, 0.2)), lp=(0.62, -0.20, 0.90), la=tool((0.6, -0.5, 0.2)), **FREE),
+    ], contact=0.9, tremble=[(0.9, 1.1, 1.2), (1.45, 1.65, 1.2), (2.0, 2.2, 1.2), (2.55, 2.8, 1.6)])
+
+    # the fist into the ground up to the wrist, and he feels for something down there
+    move("Dschungelmungel_Pound", 1.7, M_AIM, [
+        K(0.30, p=(0.02, 0.05, -0.05), pr=(-4, 0, -12), sp=(-10, 0, -8), ch=(-12, 0, -16), ne=(0, 0, 6), he=(0, 0, 22), rp=(-0.50, 0.06, 1.22), ra=high(-0.3, 0.4), re=(-0.9, 0.1, 0.2), rs=(0, 0, 0.07), lp=(0.50, -0.34, 0.80), la=tool((0.2, -1, 0.1)), fl=(0.23, -0.18, 0.05, 0, 16)),
+        K(0.68, p=(0.02, 0.09, -0.03), pr=(-7, 0, -16), sp=(-14, 0, -10), ch=(-15, 0, -20), he=(4, 0, 28), rp=(-0.46, 0.12, 1.25), lp=(0.46, -0.40, 0.84), fl=(0.23, -0.30, 0.13, -8, 12)),
+        K(0.90, True, p=(0, -0.10, -0.235), pr=(20, 0, 6), sp=(32, 0, 6), ch=(24, 0, 10), ne=(-6, 0, -4), he=(-42, 0, -10), rp=(-0.12, -0.56, 0.05), ra=fist(0.1, -0.15), re=(-0.9, 0.2, 0.3), rs=(0, -0.05, -0.03), lp=(0.52, -0.16, 0.66), la=fist(0.4, -0.2), fl=(0.25, -0.32, 0, 0, 16), fr=(-0.24, 0.16, 0, 28, -24)),
+        K(1.00, p=(0, -0.10, -0.245), sp=(35, 0, 6), rp=(-0.12, -0.56, 0.035)),
+        K(1.28, p=(0, -0.09, -0.235), sp=(33, 0, 2), ch=(24, 0, 4), rp=(-0.10, -0.56, 0.045), fl=(0.25, -0.32, 0, 0, 16)),
+        K(1.48, p=(0, 0, -0.16), pr=(11, 0, 0), sp=(17, 0, 0), ch=(12, 0, 0), he=(-22, 0, 0), rp=(-0.46, -0.36, 0.44), fl=(0.24, -0.18, 0.03, 4, 20), fr=(-0.24, 0.10, 0, 6, -28), **FREE),
+    ], contact=0.9, tremble=[(0.92, 1.30, 1.6)])
+
+    # peels out of the apron, a turn like a ball of the ship's cooks, whoops
+    move("Dschungelmungel_Spin", 1.5, M_AIM, [
+        K(0.18, p=(0, 0.02, -0.17), pr=(12, 0, 0), sp=(20, 0, 0), ch=(12, 0, 0), he=(-16, 0, 0), rp=(-0.16, -0.36, 0.52), ra=fist(0.3, 0), lp=(0.16, -0.38, 0.52), la=fist(-0.3, 0)),
+        K(0.48, p=(-0.05, 0.02, -0.12), pr=(3, -4, -34), sp=(2, 0, -16), ch=(0, 0, -30), ne=(0, 0, 14), he=(-8, 0, 40), rp=(-0.58, 0.18, 0.92), ra=tool((-0.7, 0.7, 0)), lp=(0.16, -0.46, 0.88), la=tool((-0.7, -0.7, 0)), fl=(0.22, -0.16, 0, 24, -10), fr=(-0.24, 0.06, 0, 0, -44)),
+        K(0.80, True, p=(0.05, -0.02, -0.12), pr=(3, 4, 40), sp=(4, 0, 18), ch=(0, 0, 34), ne=(0, 0, -14), he=(-10, 0, -44), rp=(-0.10, -0.56, 0.92), ra=tool((0.6, -0.8, 0.1)), rs=(0, -0.04, 0), lp=(0.60, 0.16, 0.94), la=tool((0.7, 0.7, 0)), fl=(0.24, -0.10, 0, 0, 50), fr=(-0.20, 0.10, 0.04, 34, 14)),
+        K(0.94, p=(0.05, -0.02, -0.13), ch=(0, 0, 42), rp=(0.16, -0.48, 0.92), ra=tool((0.95, -0.3, 0.1)), lp=(0.54, 0.24, 0.92)),
+        K(1.20, p=(0, 0, -0.10), pr=(5, 0, 8), sp=(8, 0, 4), ch=(6, 0, 8), he=(-14, 0, -8), rp=(-0.44, -0.36, 0.70), ra=tool((-0.2, -0.8, -0.5)), lp=(0.56, -0.18, 0.70), la=tool((0.4, -0.5, -0.7)), fl=(0.24, -0.09, 0.02, 0, 30), fr=(-0.24, 0.09, 0, 6, -18), **FREE),
+    ], contact=0.8)
+
+    # a vine out of the fist: far back, and round with the shoulders
+    move("Dschungelmungel_Whip", 2.1, M_AIM, [
+        K(0.36, p=(-0.04, 0.05, -0.11), pr=(0, -4, -22), sp=(0, -4, -14), ch=(-4, -4, -26), ne=(0, 0, 14), he=(-6, 0, 40), rp=(-0.60, 0.16, 0.92), ra=tool((-0.6, 0.8, 0.1)), re=(-0.9, 0.2, -0.1), lp=(0.34, -0.46, 0.84), la=tool((-0.1, -1, 0.1)), fl=(0.23, -0.18, 0.03, 0, 16)),
+        # once round over the head
+        K(0.68, p=(0, 0.05, -0.06), pr=(-3, 0, -10), sp=(-8, 0, -4), ch=(-10, 0, -6), he=(-2, 0, 14), rp=(-0.40, -0.18, 1.32), ra=high(0.3, -0.3), rs=(0, 0, 0.07), lp=(0.50, -0.34, 0.86)),
+        K(1.02, p=(-0.05, 0.08, -0.10), pr=(-2, -5, -30), sp=(-6, -4, -18), ch=(-9, -4, -34), ne=(0, 0, 18), he=(-4, 0, 54), rp=(-0.56, 0.24, 1.02), ra=tool((-0.5, 0.85, 0.2)), rs=(0, 0.04, 0.02), lp=(0.28, -0.48, 0.90), fl=(0.23, -0.30, 0.08, -6, 12)),
+        K(1.30, True, p=(0.04, -0.08, -0.16), pr=(10, 4, 26), sp=(16, 3, 14), ch=(10, 3, 28), ne=(0, 0, -12), he=(-24, 0, -36), rp=(-0.06, -0.58, 0.84), ra=tool((0.3, -0.95, -0.05)), re=(-0.9, 0.0, 0.1), rs=(0, -0.05, 0), lp=(0.58, 0.06, 0.70), la=fist(0.4, 0.3), fl=(0.25, -0.32, 0, 0, 24), fr=(-0.22, 0.16, 0, 30, -16)),
+        K(1.42, p=(0.05, -0.08, -0.17), ch=(10, 3, 38), rp=(0.18, -0.48, 0.80), ra=tool((0.9, -0.4, -0.05))),
+        # and pulls
+        K(1.72, p=(0, 0.06, -0.14), pr=(0, 0, -6), sp=(4, 0, -4), ch=(0, 0, -8), he=(-14, 0, 12), rp=(-0.40, -0.14, 0.80), ra=tool((0.2, -0.9, 0.1)), re=(-0.9, 0.4, 0.0), lp=(0.36, -0.30, 0.80), la=tool((-0.2, -0.9, 0.1)), fl=(0.25, -0.24, 0, 0, 22), fr=(-0.24, 0.12, 0, 4, -26), **FREE),
+    ], contact=1.3)
+
+    # come here, my friend: a hug that lifts you off your feet, and he rocks you
+    rock = [K(0.62 + 0.4 * i, p=(0.05 if i % 2 else -0.05, 0.04, -0.09 - 0.02 * (i % 2)), pr=(-2, 5 if i % 2 else -5, 0), sp=(-3, 4 if i % 2 else -4, 0), ch=(-4, 3 if i % 2 else -3, 0), he=(8, 10 if i % 2 else -10, 8 if i % 2 else -8),
+              rp=(0.04, -0.46, 0.84), lp=(-0.02, -0.48, 0.74)) for i in range(5)]
+    move("Dschungelmungel_Grab", 2.8, M_AIM, [
+        K(0.14, p=(0, 0.02, -0.12), sp=(6, 0, 0), ch=(4, 0, 0), rp=(-0.62, -0.34, 0.84), ra=tool((-0.3, -1, 0)), lp=(0.62, -0.34, 0.80), la=tool((0.3, -1, 0))),
+        K(0.30, True, p=(0, -0.02, -0.12), pr=(4, 0, 0), sp=(12, 0, 0), ch=(8, 0, 0), he=(-4, 0, 0), rp=(0.04, -0.46, 0.82), ra=tool((1, -0.1, 0.05)), re=(-0.9, 0.0, 0.1), rs=(0, -0.05, 0), lp=(-0.02, -0.48, 0.72), la=tool((-1, -0.1, 0.05)), le=(0.9, 0.0, 0.1), ls=(0, -0.05, 0)),
+    ] + rock + [
+        K(2.46, p=(0, 0.03, -0.08), pr=(0, 0, 0), sp=(-6, 0, 0), ch=(-8, 0, 0), he=(-6, 0, 0), rp=(-0.62, -0.26, 0.96), ra=tool((-0.6, -0.7, 0.2)), re=(-0.9, 0.2, -0.2), lp=(0.62, -0.26, 0.96), la=tool((0.6, -0.7, 0.2)), le=(0.9, 0.2, -0.2), **FREE),
+    ], contact=0.3)
+
+    # pulls the leaves over his head
+    move("Dschungelmungel_Vanish", 0.9, M_AIM, [
+        K(0.26, p=(0, 0.03, -0.02), pr=(-4, 0, 0), sp=(-10, 0, 0), ch=(-10, 0, 0), he=(-2, 0, 0), rp=(-0.58, -0.10, 1.18), ra=high(-0.4, 0), re=(-0.9, 0.1, 0.0), rs=(0, 0, 0.05), lp=(0.58, -0.10, 1.18), la=high(0.4, 0), le=(0.9, 0.1, 0.0), ls=(0, 0, 0.05)),
+        K(0.60, True, p=(0, 0.0, -0.30), pr=(18, 0, 0), sp=(38, 0, 0), ch=(28, 0, 0), ne=(14, 0, 0), he=(26, 0, 0), rp=(-0.10, -0.38, 0.60), ra=tool((0.9, 0.2, 0.2)), re=(-0.9, 0.0, 0.3), lp=(0.10, -0.40, 0.66), la=tool((-0.9, 0.2, 0.2)), le=(0.9, 0.0, 0.3), fl=(0.24, -0.16, 0, 0, 20), fr=(-0.24, 0.12, 0, 16, -24), **FREE),
+        K(0.72, p=(0, 0.0, -0.31), sp=(40, 0, 0)),
+    ], contact=0.6)
+
+    # up there he is the king: jumps with both fists on the flower, drums, and laughs at the sky
+    def king(v, w):
+        s = math.sin(2 * w)
+        c = max(0.0, math.cos(w)) ** 0.7 - max(0.0, -math.cos(w)) ** 0.7
+        inc(v, "p", 0, 0, 0.020 * abs(s))
+        inc(v, "sp", 4 * abs(s), 0, 6 * c)
+        inc(v, "ch", 0, 5 * c, 12 * c)
+        inc(v, "he", -4 * abs(s), 0, -14 * c)
+        v["rp"] = [-0.40 - 0.08 * max(0.0, c), -0.34 + 0.14 * max(0.0, c), 0.50 + 0.66 * max(0.0, c)]
+        v["lp"] = [0.40 + 0.08 * max(0.0, -c), -0.34 + 0.14 * max(0.0, -c), 0.50 + 0.66 * max(0.0, -c)]
+    loop("Dschungelmungel_King", 0.96, on(M_AIM, p=(0, 0.04, -0.20), pr=(4, 0, 0), sp=(6, 0, 0), ch=(4, 0, 0), ne=(-4, 0, 0), he=(-16, 0, 0), fl=(0.30, -0.18, 0, 0, 40), fr=(-0.30, -0.14, 0, 0, -40),
+                                          ra=fist(0, -0.3), la=fist(0, -0.3)), king)
+
+    # his own peel: both feet over his head, and then he lies there like a turtle. Between 0.6 and 4.1 everything repeats after
+    # half a second, so a shorter rest leaves out some of it (MungelMath.SlipSkip)
+    lie = dict(p=(0, 0.10, -0.33), pr=(-78, 0, 0), sp=(12, 0, 0), ch=(14, 0, 0), ne=(18, 0, 0), he=(24, 0, 0), re=(-0.9, 0.3, 0.1), le=(0.9, 0.3, 0.1))
+    row = []
+    for i in range(15):
+        a = 1 if i % 2 else -1
+        row.append(K(0.60 + 0.25 * i, he=(24, 6 * a, 10 * a), pr=(-78, 5 * a, 0), fl=(0.20, -0.34 - 0.08 * a, 0.40 + 0.09 * a, -60, 14), fr=(-0.20, -0.34 + 0.08 * a, 0.40 - 0.09 * a, -60, -14),
+                     rp=(-0.62, 0.10 - 0.10 * a, 0.34 + 0.10 * a), ra=tool((-0.8, -0.3, 0.5)), lp=(0.62, 0.10 + 0.10 * a, 0.34 - 0.10 * a), la=tool((0.8, -0.3, 0.5)), **{k: v for k, v in lie.items() if k not in ("pr", "he")}))
+    move("Dschungelmungel_Slip", 5.0, M_AIM, [
+        K(0.14, p=(0, -0.02, 0.05), pr=(-30, 0, 0), sp=(-6, 0, 0), ch=(-6, 0, 0), ne=(6, 0, 0), he=(6, 0, 0), rp=(-0.62, -0.06, 1.02), ra=tool((-0.8, -0.2, 0.6)), lp=(0.62, -0.10, 1.06), la=tool((0.8, -0.2, 0.6)), fl=(0.20, -0.44, 0.34, -40, 12), fr=(-0.20, -0.34, 0.24, -30, -12)),
+        K(0.35, True, rp=(-0.64, 0.0, 0.30), lp=(0.64, 0.0, 0.30), fl=(0.20, -0.36, 0.66, -80, 14), fr=(-0.20, -0.30, 0.60, -80, -14), **lie),
+    ] + row + [
+        K(4.38, p=(0, 0.08, -0.38), pr=(-20, 0, 0), sp=(20, 0, 0), ch=(16, 0, 0), ne=(4, 0, 0), he=(4, 0, 0), rp=(-0.52, 0.16, 0.12), ra=fist(-0.1, 0.2), lp=(0.52, 0.16, 0.12), la=fist(0.1, 0.2), fl=(0.25, -0.40, 0, 0, 16), fr=(-0.25, -0.30, 0, 0, -20)),
+        K(4.68, p=(0, 0.02, -0.24), pr=(18, 0, 0), sp=(32, 0, 0), ch=(20, 0, 0), ne=(0, 0, 0), he=(-10, 0, 0), rp=(-0.40, -0.36, 0.26), ra=fist(), lp=(0.40, -0.36, 0.30), la=fist(), fl=(0.24, -0.14, 0.02, 2, 22), fr=(-0.24, 0.02, 0.03, 8, -26)),
+    ], contact=0.35, ground=True, tremble=[(0.35, 0.58, 2.0)])
+
+    # birds round his head: on one knee, the big head goes round and round
+    dizzy = []
+    for i in range(12):
+        a = math.pi * 0.5 * i
+        dizzy.append(K(0.56 + 0.30 * i, p=(0.030 * math.cos(a), 0.03, -0.235), sp=(18 + 5 * math.sin(a), 7 * math.cos(a), 0), ch=(12 + 4 * math.sin(a), 5 * math.cos(a), 0), ne=(8, 5 * math.cos(a), 0), he=(10 + 12 * math.sin(a), 16 * math.cos(a), 0),
+                       rp=(-0.44 + 0.02 * math.cos(a), -0.26, 0.26), lp=(0.42 + 0.02 * math.cos(a), -0.30, 0.42), ra=fist(-0.1, -0.1), la=fist(0.1, -0.3)))
+    move("Dschungelmungel_Stun", 5.0, M_AIM, [
+        K(0.06, True, p=(0, 0.07, -0.06), pr=(-6, 0, 0), sp=(-14, 0, 4), ch=(-15, 0, 8), ne=(-6, 0, 0), he=(-12, 0, -8), rp=(-0.66, -0.06, 0.98), ra=tool((-0.8, -0.2, 0.5)), lp=(0.66, -0.10, 0.96), la=tool((0.8, -0.2, 0.5))),
+        K(0.30, p=(0.03, 0.08, -0.14), pr=(2, 5, 0), sp=(2, 6, 0), ch=(0, 6, 0), he=(4, 12, 0), rp=(-0.62, -0.14, 0.78), ra=fist(-0.4, -0.2), lp=(0.60, -0.14, 0.86), la=fist(0.4, -0.2), fl=(0.25, -0.02, 0.05, 10, 24), fr=(-0.25, 0.14, 0, 6, -28)),
+        K(0.52, pr=(10, 0, 0), fl=(0.25, -0.22, 0, 0, 20), fr=(-0.23, 0.20, 0, 44, -16)),
+    ] + dizzy + [
+        K(4.30, p=(0, 0.02, -0.17), pr=(9, 0, 0), sp=(16, 0, 0), ch=(10, 0, 0), ne=(0, 0, 0), he=(-4, 0, 0), rp=(-0.48, -0.26, 0.44), lp=(0.50, -0.28, 0.48), fl=(0.24, -0.16, 0, 0, 22), fr=(-0.24, 0.12, 0.02, 14, -26)),
+        # shakes it off like a wet dog
+        K(4.46, he=(-10, 0, 26), ch=(6, 0, -8)), K(4.60, he=(-10, 0, -26), ch=(6, 0, 8)), K(4.74, he=(-12, 0, 20), ch=(7, 0, -5)), K(4.88, he=(-16, 0, -8)),
+    ], contact=0.06, tremble=[(0.06, 0.40, 2.0)])
+
+    # Peanut! Come back! Both arms after him
+    move("Dschungelmungel_Signal", 1.6, M_AIM, [
+        K(0.24, p=(0, 0.04, -0.03), pr=(-4, 0, 0), sp=(-8, 0, 0), ch=(-10, 0, 0), ne=(-6, 0, 0), he=(-18, 0, 10), rp=(-0.56, -0.30, 1.04), ra=tool((-0.3, -0.8, 0.5)), re=(-0.9, 0.2, -0.3), lp=(0.50, -0.34, 1.16), la=tool((0.2, -0.7, 0.7)), le=(0.9, 0.2, -0.3), ls=(0, 0, 0.05)),
+        K(0.50, he=(-22, 0, 24), lp=(0.44, -0.38, 1.10)), K(0.72, he=(-24, 0, 6), lp=(0.52, -0.30, 1.20)), K(0.94, he=(-24, 0, -14), lp=(0.44, -0.38, 1.12)),
+        K(1.16, he=(-22, 0, -20), lp=(0.50, -0.32, 1.16), rp=(-0.58, -0.30, 0.98)),
+        # shoulders down
+        K(1.40, p=(0, 0.01, -0.11), pr=(4, 0, 0), sp=(12, 0, 0), ch=(10, 0, 0), ne=(4, 0, 0), he=(6, 0, 0), rp=(-0.52, -0.18, 0.54), ra=fist(), lp=(0.52, -0.18, 0.54), la=fist(), re=(-0.9, 0.4, 0.0), le=(0.9, 0.4, 0.0), **FREE),
+    ], contact=0.24)
+
+    roar("Dschungelmungel_Roar", 1.3, M_AIM,
+         low=dict(rp=(-0.40, -0.40, 0.40), ra=fist(), lp=(0.40, -0.40, 0.40), la=fist()),
+         wide=dict(rp=(-0.68, -0.10, 1.04), ra=tool((-0.8, -0.3, 0.5)), re=(-0.9, 0.2, -0.2), lp=(0.68, -0.10, 1.04), la=tool((0.8, -0.3, 0.5)), le=(0.9, 0.2, -0.2)))
+    # the next phase: both fists into the ground, and what grows down there comes up through him
+    move("Dschungelmungel_Rage", 1.5, M_AIM, [
+        K(0.18, p=(0, 0.05, 0.0), pr=(-6, 0, 0), sp=(-14, 0, 0), ch=(-14, 0, 0), ne=(0, 0, 0), he=(4, 0, 0), rp=(-0.34, 0.0, 1.28), ra=high(0, 0.3), rs=(0, 0, 0.07), lp=(0.34, 0.0, 1.28), la=high(0, 0.3), ls=(0, 0, 0.07)),
+        K(0.36, True, p=(0, -0.05, -0.245), pr=(18, 0, 0), sp=(32, 0, 0), ch=(22, 0, 0), ne=(4, 0, 0), he=(-8, 0, 0), rp=(-0.26, -0.48, 0.10), ra=fist(), re=(-0.9, 0.3, 0.3), lp=(0.26, -0.48, 0.10), la=fist(), le=(0.9, 0.3, 0.3), fl=(0.26, -0.20, 0, 0, 22), **FREE),
+        K(0.60, p=(0, -0.04, -0.25), sp=(35, 0, 0), ch=(24, 0, 0), ne=(10, 0, 0), he=(16, 0, 0), rp=(-0.26, -0.48, 0.09), lp=(0.26, -0.48, 0.09)),
+        K(0.90, True, p=(0, 0.05, 0.0), pr=(-7, 0, 0), sp=(-15, 0, 0), ch=(-18, 0, 0), ne=(-8, 0, 0), he=(-18, 0, 0), rp=(-0.68, -0.08, 1.08), ra=tool((-0.8, -0.2, 0.6)), re=(-0.9, 0.2, -0.2), lp=(0.68, -0.08, 1.08), la=tool((0.8, -0.2, 0.6)), le=(0.9, 0.2, -0.2)),
+        K(1.22, p=(0, 0.05, -0.01), sp=(-16, 0, 0), ch=(-19, 0, 0), he=(-20, 0, 0), rp=(-0.68, -0.08, 1.05), lp=(0.68, -0.08, 1.05), fl=(0.25, -0.14, 0, 0, 24)),
+    ], contact=0.36, tremble=[(0.40, 0.88, 1.4), (0.90, 1.28, 1.8)])
+
+    hit("Dschungelmungel_Hit", M_AIM, dict(rp=(-0.62, -0.06, 0.80), ra=tool((-0.6, -0.4, -0.3)), lp=(0.62, -0.14, 0.78), la=tool((0.6, -0.5, -0.2))))
+
+    # sits down like after a very long shift, takes the mask off and looks at the flowers: who waters them now?
+    sit = dict(fl=(0.26, -0.44, 0, 0, 20), fr=(-0.26, -0.40, 0, 0, -24))
+    move("Dschungelmungel_Death", 2.5, M_AIM, [
+        K(0.12, p=(0, 0.07, -0.08), pr=(-4, 0, -4), sp=(-12, -3, -4), ch=(-15, -3, -6), ne=(0, 0, 0), he=(-10, 0, 4), rp=(-0.62, -0.08, 0.86), ra=tool((-0.6, -0.7, 0)), lp=(0.62, -0.14, 0.84), la=tool((0.6, -0.7, 0))),
+        K(0.42, p=(0.01, 0.05, -0.17), pr=(6, 0, 0), sp=(16, 4, 0), ch=(13, 4, 0), ne=(5, 0, 0), he=(8, 6, 0), fl=(0.25, -0.24, 0.03, 0, 18), fr=(-0.25, -0.04, 0, 0, -24), rp=(-0.52, -0.14, 0.50), ra=fist(), lp=(0.52, -0.16, 0.50), la=fist()),
+        K(0.86, True, p=(0, 0.14, -0.42), pr=(-4, 0, 0), sp=(12, 0, 0), ch=(9, 0, 0), ne=(4, 0, 0), he=(8, 0, 0), rp=(-0.50, -0.10, 0.22), ra=fist(-0.1, 0.1), re=(-0.9, 0.4, 0.2), lp=(0.48, -0.26, 0.36), la=fist(0, -0.6), le=(0.9, 0.4, 0.2), **sit),
+        K(0.96, p=(0, 0.14, -0.41), sp=(17, 0, 0), ch=(13, 0, 0), he=(12, 0, 0)),
+        K(1.24, sp=(8, 0, 0), ch=(6, 0, 0), ne=(4, 0, 0), he=(6, 0, 0), lp=(0.16, -0.24, 0.86), la=tool((-0.35, 0.1, 0.9), (0, 0.3, 0)), le=(1, 0.0, 0.0), ls=(0, 0, 0.05)),
+        K(1.42, sp=(8, 0, 0), ch=(6, 0, 0), ne=(4, 0, 0), he=(6, 0, 0), lp=(0.16, -0.24, 0.87), la=tool((-0.35, 0.1, 0.9), (0, 0.3, 0)), le=(1, 0.0, 0.0), ls=(0, 0, 0.05)),
+        K(1.62, he=(-4, 0, 0), lp=(0.32, -0.40, 0.84), la=tool((-0.1, -0.7, 0.6)), ls=(0, 0, 0.04)),
+        K(2.02, sp=(12, 0, 0), ch=(9, 0, 4), ne=(8, 0, 4), he=(16, 0, 10), lp=(0.34, -0.46, 0.46), la=tool((-0.2, -1, 0.1)), ls=(0, 0, 0), le=(0.9, 0.3, 0.1)),
+        # up at the flowers, and his head a little on one side for the parrot
+        K(2.36, sp=(5, 0, 0), ch=(2, 0, 3), ne=(-3, 0, 4), he=(-12, 8, 12)),
+        K(2.50, p=(0, 0.14, -0.42), pr=(-4, 0, 0), sp=(5, 0, 0), ch=(2, 0, 3), ne=(-3, 0, 4), he=(-13, 9, 13), rp=(-0.50, -0.10, 0.225), lp=(0.34, -0.46, 0.455), la=tool((-0.2, -1, 0.1)), **sit),
+    ], back=False, ground=True)
+
+
 def leap(name, base, wind, up, top, down, hit, stuck, free):
     """The jump over whatever hides the player (the way through the air is made by BossBase): the body of all of them, the
     hands of each. The times are those of Reaper_Leap."""
@@ -1983,6 +2269,15 @@ leap("Paulingo_Leap", X_AIM,
      stuck=dict(rp=(-0.36, -0.42, 0.60), ra=tool((-0.10, -0.95, -0.10)), lp=(0.36, -0.42, 0.60), la=tool((0.10, -0.95, -0.10))),
      free=dict(rp=(-0.48, -0.24, 0.78), ra=tool((-0.25, -1, 0.0)), lp=(0.45, -0.32, 0.78), la=tool((0.25, -1, 0.0))))
 
+leap("Dschungelmungel_Leap", M_AIM,
+     wind=dict(rp=(-0.46, 0.06, 0.44), ra=fist(0, 0.4), lp=(0.46, 0.06, 0.44), la=fist(0, 0.4)),
+     up=dict(rp=(-0.40, -0.12, 1.22), ra=high(-0.2), re=(-0.9, 0.0, 0.1), lp=(0.40, -0.12, 1.22), la=high(0.2), le=(0.9, 0.0, 0.1)),
+     top=dict(rp=(-0.30, 0.04, 1.28), ra=high(0, 0.5), rs=(0, 0, 0.07), lp=(0.30, 0.04, 1.28), la=high(0, 0.5), ls=(0, 0, 0.07)),
+     down=dict(rp=(-0.28, -0.40, 1.08), ra=tool((0, -0.8, 0.6)), lp=(0.28, -0.40, 1.08), la=tool((0, -0.8, 0.6))),
+     hit=dict(rp=(-0.34, -0.50, 0.14), ra=fist(0, -0.1), re=(-0.9, 0.3, 0.3), rs=(0, 0, 0), lp=(0.34, -0.50, 0.14), la=fist(0, -0.1), le=(0.9, 0.3, 0.3), ls=(0, 0, 0)),
+     stuck=dict(rp=(-0.36, -0.46, 0.20), ra=fist(0, -0.1), lp=(0.36, -0.46, 0.20), la=fist(0, -0.1)),
+     free=dict(rp=(-0.50, -0.30, 0.46), ra=fist(-0.1, -0.3), lp=(0.50, -0.30, 0.46), la=fist(0.1, -0.3)))
+
 
 foreman()
 dynamo()
@@ -1993,6 +2288,7 @@ poacher()
 powderman()
 bullnuss()
 paulingo()
+dschungelmungel()
 
 
 def key_all(rig, only=None):

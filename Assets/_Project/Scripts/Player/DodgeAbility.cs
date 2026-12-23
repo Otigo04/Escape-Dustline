@@ -65,7 +65,15 @@ namespace Dustline.Player
         }
 
         // For the on-screen button.
-        public void RequestDodge() => requested = true;
+        public void RequestDodge()
+        {
+            Pressed?.Invoke();
+            // held by somebody: the press is for getting free, not for a roll afterwards
+            requested = enabled;
+        }
+
+        // The on-screen button was pressed, also while no roll is possible.
+        public event System.Action Pressed;
 
         // The skill tree (Evasion) takes up to 0.75 s off, light or powered gear a little more; never below 1 s.
         public float Cooldown => Mathf.Max(1f, cooldown - (GameSession.Current != null ? GameSession.Current.Tree.DodgeCooldownCut : 0f)

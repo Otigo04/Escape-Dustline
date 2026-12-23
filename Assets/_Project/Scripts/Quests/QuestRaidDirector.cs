@@ -68,6 +68,21 @@ namespace Dustline.Quests
         // Does the player sit at one of the heavy guns on the wall walk? Asked at the moment an enemy falls, so it has to be
         // true still while the death of whoever the gun hits is told (condition "wall_gun").
         public static Func<bool> WallGunKillNow;
+        // The seven of Rust Harbor, all set by its mechanics (HarborPaths).
+        // Does the player sit in a boat right now? (condition "on_boat")
+        public static Func<bool> OnBoatNow;
+        // Has the player got out of the boat at this landing (HarborPlan.Landings: "market", "barge" ...)? Asked every frame for
+        // every landing. Once true counts for the whole raid, so "right now" and "in this raid" are both fine. (condition "landed:<id>")
+        public static Func<string, bool> BoatLandedNow;
+        // The next three are asked at the moment an enemy falls, like WallGunKillNow: is it a harpoon the player mans, the water of
+        // the harbor he was washed into, or a net full of fish that brings him down? (conditions "harpoon", "drowned", "fish_net")
+        public static Func<bool> HarpoonKillNow;
+        public static Func<bool> DrownedNow;
+        public static Func<bool> FishNetKillNow;
+        // Is the great tank of the aquarium broken, does the lamp of the lighthouse burn? Asked every frame, once true counts for
+        // the whole raid. (conditions "tank_burst" and "lamp_lit")
+        public static Func<bool> TankBurstNow;
+        public static Func<bool> LampLitNow;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -90,6 +105,13 @@ namespace Dustline.Quests
             AlarmRaisedNow = null;
             ZeroLineCrossedNow = null;
             WallGunKillNow = null;
+            OnBoatNow = null;
+            BoatLandedNow = null;
+            HarpoonKillNow = null;
+            DrownedNow = null;
+            FishNetKillNow = null;
+            TankBurstNow = null;
+            LampLitNow = null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -321,6 +343,32 @@ namespace Dustline.Quests
             crossedLine |= ZeroLineCrossedNow != null && ZeroLineCrossedNow();
         }
 
+        // ----- Rust Harbor -----
+
+        bool OnHarbor => mapId == HarborPlan.MapId;
+
+        bool OnBoat => OnHarbor && OnBoatNow != null && OnBoatNow();
+
+        bool ByHarpoon => OnHarbor && HarpoonKillNow != null && HarpoonKillNow();
+
+        bool ByWater => OnHarbor && DrownedNow != null && DrownedNow();
+
+        bool ByFishNet => OnHarbor && FishNetKillNow != null && FishNetKillNow();
+
+        // Where the boat has landed, the broken tank and the lamp are not forgotten.
+        void NoteHarbor()
+        {
+            if (!OnHarbor)
+                return;
+            report.TankBurst |= TankBurstNow != null && TankBurstNow();
+            report.LampLit |= LampLitNow != null && LampLitNow();
+            if (BoatLandedNow == null)
+                return;
+            foreach (HarborPlan.Landing landing in HarborPlan.Landings)
+                if (!report.Landed.Contains(landing.Id) && BoatLandedNow(landing.Id))
+                    report.Landed.Add(landing.Id);
+        }
+
         // ----- set up -----
 
         void PlaceWork()
@@ -402,6 +450,7 @@ namespace Dustline.Quests
 
             NoteTown();
             NoteBorder();
+            NoteHarbor();
             foreach (LootContainer container in LootContainer.Active)
                 if (container != null && container.IsOpened && seenOpen.Add(container))
                 {
@@ -517,7 +566,7 @@ namespace Dustline.Quests
                 }
                 else
                 {
-                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, OnSled = OnSled, OnRopeway = OnRopeway, Blasts = BlastsOpened, OnRoof = OnRoof, BellRings = BellRings, Bells = BellsHeard, Time = Now });
+                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, OnSled = OnSled, OnRopeway = OnRopeway, OnBoat = OnBoat, Blasts = BlastsOpened, OnRoof = OnRoof, BellRings = BellRings, Bells = BellsHeard, Time = Now });
                     if (!zone.Quest.secret)
                         Tell($"{zone.Quest.name}: {zone.Place.name} done, now extract");
                 }
@@ -607,12 +656,12 @@ namespace Dustline.Quests
             return ids.ToArray();
         }
 
-        // a zone that asks for gear, tall crop, the dust storm, a train, the sled, the ropeway, open ways, a roof or the clock waits until it is so
+        // a zone that asks for gear, tall crop, the dust storm, a train, the sled, the ropeway, a boat, open ways, a roof or the clock waits until it is so
         bool ReadyFor(QuestObjective o)
         {
             if ((o.cond.Contains(QuestKinds.InWheat) && !InWheat) || (o.cond.Contains(QuestKinds.Storm) && !StormRuns) ||
                 (o.cond.Contains(QuestKinds.OnTrain) && !OnTrain) || (o.cond.Contains(QuestKinds.OnSled) && !OnSled) ||
-                (o.cond.Contains(QuestKinds.OnRopeway) && !OnRopeway) || !QuestKinds.BlastsReached(o.cond, BlastsOpened) ||
+                (o.cond.Contains(QuestKinds.OnRopeway) && !OnRopeway) || (o.cond.Contains(QuestKinds.OnBoat) && !OnBoat) || !QuestKinds.BlastsReached(o.cond, BlastsOpened) ||
                 (o.cond.Contains(QuestKinds.OnRoof) && !OnRoof) || (o.cond.Contains(QuestKinds.BellRings) && !BellRings) || !QuestKinds.BellsReached(o.cond, BellsHeard))
                 return false;
             foreach (string c in o.cond)
@@ -660,6 +709,10 @@ namespace Dustline.Quests
                 BellRings = BellRings,
                 Bells = BellsHeard,
                 WallGun = AtWallGun,
+                OnBoat = OnBoat,
+                Harpoon = ByHarpoon,
+                Drowned = ByWater,
+                FishNet = ByFishNet,
                 X = at.x,
                 Z = at.z,
                 Time = Now

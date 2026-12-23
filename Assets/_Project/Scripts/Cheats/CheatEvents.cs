@@ -54,6 +54,8 @@ namespace Dustline.Cheats
             list.Add(NextBell());
             foreach (CheckpointEvent kind in Enum.GetValues(typeof(CheckpointEvent)))
                 list.Add(Checkpoint(kind));
+            foreach (HarborEvent kind in Enum.GetValues(typeof(HarborEvent)))
+                list.Add(Harbor(kind));
             return list;
         }
 
@@ -188,6 +190,19 @@ namespace Dustline.Cheats
             {
                 CheckpointDirector director = CheckpointDirector.Current;
                 return Force(CheckpointPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
+        static Entry Harbor(HarborEvent kind) => new Entry
+        {
+            Map = HarborPlan.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => HarborDirector.Current != null && HarborDirector.Current.IsRunning(kind),
+            Place = () => HarborDirector.Current != null ? HarborDirector.Current.PlaceOf(kind) : Vector3.zero,
+            Beside = () => HarborDirector.Current.BesideOf(kind),
+            Start = () =>
+            {
+                HarborDirector director = HarborDirector.Current;
+                return Force(HarborPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
             }
         };
 
@@ -383,6 +398,32 @@ namespace Dustline.Cheats
                 case CheckpointEvent.LostLuggage: return "20 suitcases fly, each bursts with loot";
                 case CheckpointEvent.Fireworks: return "Shed blows up, 40 s rockets, some fly flat, 3 crates";
                 default: return "Lightning in mines and wire, 4 cabinets open";
+            }
+        }
+
+        static string NameOf(HarborEvent kind)
+        {
+            switch (kind)
+            {
+                case HarborEvent.SheIsBack: return "She is back";
+                case HarborEvent.GhostLiner: return "Ghost liner";
+                case HarborEvent.Waterspout: return "Waterspout";
+                case HarborEvent.FireBarge: return "Fire barge";
+                case HarborEvent.ShoreLeave: return "Shore leave";
+                default: return "Bloom";
+            }
+        }
+
+        static string HintOf(HarborEvent kind)
+        {
+            switch (kind)
+            {
+                case HarborEvent.SheIsBack: return "Whale leaps 3 times, waves over the quay, 3 crates";
+                case HarborEvent.GhostLiner: return "Lies 60 s at the north quay, 3 crates on deck";
+                case HarborEvent.Waterspout: return "Whirls up enemies, rains fish, 3 crates";
+                case HarborEvent.FireBarge: return "Put the fire out for 3 crates, or she blows up";
+                case HarborEvent.ShoreLeave: return "45 s neon, enemies dance 30 s, safe opens";
+                default: return "80 s blossoms: mangos heal, coconuts blow up";
             }
         }
     }

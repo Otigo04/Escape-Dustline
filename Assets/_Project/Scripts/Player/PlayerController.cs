@@ -38,6 +38,9 @@ namespace Dustline.Player
         // Something carries him (a bucket of the ropeway): he turns, but neither walks nor falls.
         public bool Carried { get; set; }
 
+        // Where he looks while he is carried and does not aim (the bow of his boat). Zero: where the stick points.
+        public Vector3 CarriedFacing { get; set; }
+
         // World-space input direction of the last frame, zero when idle.
         public Vector3 MoveDirection { get; private set; }
 
@@ -91,7 +94,8 @@ namespace Dustline.Player
                 verticalVelocity = 0f;
                 horizontalVelocity = Vector3.zero;
             }
-            else if (controller.isGrounded && transform.position.y > 0f)
+            // on the water there is nowhere to come back to
+            else if (!Carried && controller.isGrounded && transform.position.y > 0f)
             {
                 lastSafePosition = transform.position;
             }
@@ -125,7 +129,7 @@ namespace Dustline.Player
             {
                 horizontalVelocity = Vector3.zero;
                 verticalVelocity = 0f;
-                Face(direction);
+                Face(CarriedFacing.sqrMagnitude > 0.0001f ? new Vector3(CarriedFacing.x, 0f, CarriedFacing.z) : direction);
                 return;
             }
 

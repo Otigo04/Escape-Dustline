@@ -84,7 +84,7 @@ for block in re.split(r"new RaidMap\s*\{", read("Scripts", "Raid", "RaidMaps.cs"
         bosses=[b.strip().lower().replace(" ", "_") for b in boss.split(",")])
 
 LAYOUT = dict(valeria="Valeria", suburbs="Suburbs", fields="Harvest", industrial="Industrial", depot="Depot", quarry="Quarry",
-              oldtown="OldTown", forest="Forest", checkpoint="Checkpoint")
+              oldtown="OldTown", forest="Forest", checkpoint="Checkpoint", harbor="Harbor")
 houses = {m[0]: (float(m[1]) + float(m[3]) / 2, float(m[2]) + 7) for m in
           re.findall(rf'new House\("(\w+)", {NUM}, {NUM}, {NUM}', read("Scripts", "Raid", "OldTown", "OldTownPlan.cs"))}
 doors = [tuple(map(float, m)) for m in re.findall(rf"Vector3\({NUM}, {NUM}, {NUM}\)",
@@ -211,11 +211,13 @@ KINDS, CONDS, TARGETS, BOSSES, STATES, GIVERS = (table(n) for n in ("All", "Cond
 XP = dict((a, int(b)) for a, b in re.findall(r'case "(\w+)": return (\d+);', data))
 RAID = [k for k in KINDS if k not in ("HANDIN", "DELIVER", "STATE")]
 
+LANDINGS = re.findall(r'new Landing\("(\w+)"', read("Scripts", "Raid", "Harbor", "HarborPlan.cs"))
 # where a condition can come true, and what the raid director asks for it
 ONLY = dict(in_wheat="fields", storm="fields", ring_stands="fields", on_train="depot", the_415="depot", on_sled="forest", last_gondola="forest",
             on_ropeway="quarry", on_roof="oldtown", bell_rings="oldtown", rode_tram="oldtown", visa="checkpoint", rode_belt="checkpoint",
-            alarm="checkpoint", no_alarm="checkpoint", crossed_line="checkpoint", wall_gun="checkpoint")
-hooks = re.findall(r"public static Func<\w+> (\w+);", read("Scripts", "Quests", "QuestRaidDirector.cs"))
+            alarm="checkpoint", no_alarm="checkpoint", crossed_line="checkpoint", wall_gun="checkpoint",
+            on_boat="harbor", harpoon="harbor", drowned="harbor", fish_net="harbor", tank_burst="harbor", lamp_lit="harbor")
+hooks = re.findall(r"public static Func<[\w, ]+> (\w+);", read("Scripts", "Quests", "QuestRaidDirector.cs"))
 raid_code = "\n".join(asset(p) for p in glob.glob(os.path.join(CODE, "Raid", "**", "*.cs"), recursive=True))
 for hook in hooks:
     if not re.search(rf"QuestRaidDirector\.{hook} = (?!null)", raid_code):
@@ -226,10 +228,10 @@ def heeds(kind, cond):  # QuestKinds.Heeds
     raids = kind in ("STREAK", "RAIDS")
     if cond == "ring_stands": return kind == "BOSS"
     if cond in ("the_415", "last_gondola", "rode_tram"): return kind == "EXTRACT"
-    if cond in ("visa", "rode_belt", "alarm", "no_alarm", "crossed_line"): return kind == "EXTRACT" or raids
-    if cond == "wall_gun": return kind == "KILL" or raids
+    if cond in ("visa", "rode_belt", "alarm", "no_alarm", "crossed_line", "tank_burst", "lamp_lit") or cond.startswith("landed:"): return kind == "EXTRACT" or raids
+    if cond in ("wall_gun", "harpoon", "drowned", "fish_net"): return kind == "KILL" or raids
     if cond.startswith(("blasts:", "bells:")): return kind in ("KILL", "BOSS", "VISIT", "EXTRACT") or raids
-    if cond in ("on_sled", "on_ropeway"): return kind in ("KILL", "VISIT") or raids
+    if cond in ("on_sled", "on_ropeway", "on_boat"): return kind in ("KILL", "VISIT") or raids
     if cond == "bell_rings": return kind in ("KILL", "BOSS", "VISIT") or raids
     if cond in ("on_train", "on_roof"): return kind in ("KILL", "VISIT", "SEARCH") or raids
     if kind in ("KILL", "BOSS"): return True
@@ -320,7 +322,7 @@ def where_of(q, o):
     if spots:
         found = {places[s]["map"] for s in spots if s in places} & (set(o["maps"]) if o.get("maps") else set(LAYOUT))
     for c in o.get("cond", []):
-        only = ONLY.get(c) or ("quarry" if c.startswith("blasts:") else "oldtown" if c.startswith("bells:") else None)
+        only = ONLY.get(c) or ("quarry" if c.startswith("blasts:") else "oldtown" if c.startswith("bells:") else "harbor" if c.startswith("landed:") else None)
         if only:
             found &= {only}
     if o["kind"] == "BOSS" and o.get("target") not in (None, "", "any"):
@@ -373,7 +375,7 @@ def check_objective(q, o, w):
 
     slots = []
     for c in cond:
-        if c not in CONDS and not re.fullmatch(r"(weapon|wear|buff):\w+|dist:[\d.]+|blasts:[1-4]|bells:[1-5]", c):
+        if c not in CONDS and not re.fullmatch(r"(weapon|wear|buff):\w+|dist:[\d.]+|blasts:[1-4]|bells:[1-5]|landed:(" + "|".join(LANDINGS) + ")", c):
             bad(w, f"unknown condition {c}")
         elif not heeds(kind, c):
             bad(w, f"condition {c} is never looked at")
@@ -465,7 +467,7 @@ def check_objective(q, o, w):
                     bad(w, f"{count} in one raid, there are {len(fit)}")
 
 
-INCOME = dict(industrial=1500, checkpoint=1200, forest=1000, oldtown=900, quarry=800, suburbs=650, fields=650, depot=650, valeria=250)
+INCOME = dict(industrial=1500, checkpoint=1200, forest=1000, oldtown=900, harbor=850, quarry=800, suburbs=650, fields=650, depot=650, valeria=250)
 
 
 def raids(o):  # QuestContentTests.Raids

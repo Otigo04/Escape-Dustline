@@ -326,6 +326,16 @@ namespace Dustline.EditorTools
                 content.maps = maps.ToArray();
             }
 
+            // and Rust Harbor: fuel for the boats, crates of the market and the cannery, all of it on level 0
+            if (content.For(HarborPlan.MapId) == null)
+            {
+                var maps = new List<DestructibleContent.MapScatter>(content.maps)
+                {
+                    Map(HarborPlan.MapId, (Barrel, 14), (Canister, 8), (Crate, 16), (Fence, 0), (Sandbags, 5))
+                };
+                content.maps = maps.ToArray();
+            }
+
             EditorUtility.SetDirty(content);
         }
 

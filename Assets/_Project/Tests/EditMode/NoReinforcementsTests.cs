@@ -62,10 +62,10 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void FactionWars_EverywhereButInTheOldTownAndAtTheBorder()
+        public void FactionWars_EverywhereButInTheOldTownAtTheBorderAndInTheHarbor()
         {
             foreach (RaidMap map in RaidMaps.All)
-                Assert.AreEqual(map.Id != OldTownPlan.MapId && map.Id != CheckpointPlan.MapId, FactionFeud.AllowedOn(map), map.Id);
+                Assert.AreEqual(map.Id != OldTownPlan.MapId && map.Id != CheckpointPlan.MapId && map.Id != HarborPlan.MapId, FactionFeud.AllowedOn(map), map.Id);
             Assert.IsTrue(FactionFeud.AllowedOn(null));
         }
 
@@ -77,6 +77,10 @@ namespace Dustline.Tests
         // The same for Checkpoint Zero, its alarm and its events.
         [Test]
         public void Checkpoint_HasNoCodeThatMakesEnemiesOrCallsThem() => CallsNobody("Raid/Checkpoint", "Enemies/Checkpoint");
+
+        // The same for Rust Harbor, its machines, its events and its boss.
+        [Test]
+        public void Harbor_HasNoCodeThatMakesEnemiesOrCallsThem() => CallsNobody("Raid/Harbor", "Enemies/Harbor");
 
         static void CallsNobody(string raid, string boss)
         {

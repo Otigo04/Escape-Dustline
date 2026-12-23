@@ -36,6 +36,11 @@ namespace Dustline.Quests
         public int Bells;
         // Checkpoint Zero: the player sat at a heavy gun on the wall walk
         public bool WallGun;
+        // Rust Harbor: the player sat in a boat, the enemy fell to a manned harpoon, into the water, or under a net full of fish
+        public bool OnBoat;
+        public bool Harpoon;
+        public bool Drowned;
+        public bool FishNet;
         public float X, Z;
         // seconds into the raid
         public float Time;
@@ -68,6 +73,8 @@ namespace Dustline.Quests
         public bool OnTrain;
         public bool OnSled;
         public bool OnRopeway;
+        // held in a boat
+        public bool OnBoat;
         // ways blasted open at that moment
         public int Blasts;
         // held on a roof, held while the clock struck, and the strokes until then
@@ -134,6 +141,11 @@ namespace Dustline.Quests
         public bool Alarm;
         public bool NoAlarm;
         public bool CrossedLine;
+        // Rust Harbor, at any time in the raid: the great tank broke, the lighthouse was lit, and the landings where the player
+        // got out of the boat (HarborPlan.Landings)
+        public bool TankBurst;
+        public bool LampLit;
+        public readonly List<string> Landed = new List<string>();
 
         public int BroughtOf(string itemId) => Brought.TryGetValue(itemId ?? "", out int n) ? n : 0;
 
@@ -142,11 +154,12 @@ namespace Dustline.Quests
         public RaidReport Copy()
         {
             var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn, EndX = EndX, EndZ = EndZ, Left415 = Left415, LeftGondola = LeftGondola, Blasts = Blasts, Bells = Bells, RodeTram = RodeTram,
-                Visa = Visa, RodeBelt = RodeBelt, Alarm = Alarm, NoAlarm = NoAlarm, CrossedLine = CrossedLine };
+                Visa = Visa, RodeBelt = RodeBelt, Alarm = Alarm, NoAlarm = NoAlarm, CrossedLine = CrossedLine, TankBurst = TankBurst, LampLit = LampLit };
             copy.Kills.AddRange(Kills);
             copy.Opened.AddRange(Opened);
             copy.Visited.AddRange(Visited);
             copy.Placed.AddRange(Placed);
+            copy.Landed.AddRange(Landed);
             foreach (KeyValuePair<string, int> pair in Brought)
                 copy.Brought[pair.Key] = pair.Value;
             foreach (KeyValuePair<string, int> pair in Used)

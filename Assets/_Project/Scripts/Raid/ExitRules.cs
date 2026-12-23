@@ -9,7 +9,8 @@ namespace Dustline.Raid
     // TwoBlasts: shut until BlastsNeeded ways of Kestrel Quarry are blasted free (QuarryBlasts.Opened).
     // TwoBells: shut until the clock of Old Tungelheim has struck BellsNeeded times (TownClock.Strikes).
     // Visa: shut until the player has a stamped exit visa of Checkpoint Zero (VisaDesk.Granted).
-    public enum ExitRule { Always, OpensAfter, CallIn, Train, Gondola, TwoBlasts, TwoBells, Visa }
+    // Lamp: shut until the lamp of the lighthouse of Rust Harbor burns (LighthouseLamp.Lit).
+    public enum ExitRule { Always, OpensAfter, CallIn, Train, Gondola, TwoBlasts, TwoBells, Visa, Lamp }
 
     // The pure rules of an exit, for ExtractionZone and the tests.
     public static class ExitRules
@@ -30,13 +31,13 @@ namespace Dustline.Raid
         // The storm of the raid clock (RaidClock, last call) opens every exit.
         // heldBackUntil: shut until this raid time whatever the rule says, 0 = not held back (RaidSpawns).
         // blasts: how many ways are blasted free so far (TwoBlasts), how often the clock has struck (TwoBells), or how many
-        // visas the player has (Visa).
+        // visas the player has (Visa), 1 when the lamp burns (Lamp).
         public static bool IsOpen(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen, float heldBackUntil = 0f, int blasts = 0) =>
             forcedOpen || elapsed >= OpenTime(rule, opensAfter, heldBackUntil) && (!Comes(rule) || Wait(rule, opensAfter, elapsed) <= 0f) && Missing(rule, blasts) == 0;
 
         static int Missing(ExitRule rule, int done) =>
             rule == ExitRule.TwoBlasts ? Mathf.Max(0, BlastsNeeded - done) : rule == ExitRule.TwoBells ? Mathf.Max(0, BellsNeeded - done) :
-            rule == ExitRule.Visa ? Mathf.Max(0, 1 - done) : 0;
+            rule == ExitRule.Visa || rule == ExitRule.Lamp ? Mathf.Max(0, 1 - done) : 0;
 
         // It is only there for a while, and comes again.
         static bool Comes(ExitRule rule) => rule == ExitRule.Train || rule == ExitRule.Gondola;
@@ -70,7 +71,7 @@ namespace Dustline.Raid
             rule == ExitRule.CallIn && !forcedOpen ? Mathf.Max(baseHold, CallInHold) : baseHold;
 
         // A short line for the minimap and the HUD: "opens 2:13", "call-in", "train in 2:13", "gondola in 2:13", "2 blasts to go", "1 bell to go",
-        // "needs exit visa" or empty.
+        // "needs exit visa", "light the lighthouse" or empty.
         public static string Status(ExitRule rule, float opensAfter, float elapsed, bool forcedOpen, float heldBackUntil = 0f, int blasts = 0)
         {
             if (forcedOpen)
@@ -86,6 +87,8 @@ namespace Dustline.Raid
             int missing = Missing(rule, blasts);
             if (missing > 0 && rule == ExitRule.Visa)
                 return "needs exit visa";
+            if (missing > 0 && rule == ExitRule.Lamp)
+                return "light the lighthouse";
             if (missing > 0)
                 return missing + (rule == ExitRule.TwoBells ? " bell" : " blast") + (missing == 1 ? " to go" : "s to go");
             float open = OpenTime(rule, opensAfter, heldBackUntil);

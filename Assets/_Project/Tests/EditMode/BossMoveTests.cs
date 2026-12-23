@@ -10,7 +10,7 @@ namespace Dustline.Tests
     // left standing when an attack is broken off.
     public class BossMoveTests
     {
-        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss, BossKind.Paulingo };
+        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss, BossKind.Paulingo, BossKind.Dschungelmungel };
 
         static BossMoveInfo Info(BossKind boss, BossMove move)
         {
@@ -36,7 +36,7 @@ namespace Dustline.Tests
             Assert.AreEqual(ReaperBoss.CatchLead, Info(BossKind.Reaper, BossMove.Catch).Contact);
             Assert.AreEqual(ReaperBoss.DiveSeconds, Info(BossKind.Reaper, BossMove.Dive).Contact);
             Assert.AreEqual(ReaperBoss.LeapWarn, Info(BossKind.Reaper, BossMove.Leap).Contact);
-            foreach (BossKind jumper in new[] { BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss, BossKind.Paulingo })
+            foreach (BossKind jumper in new[] { BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss, BossKind.Paulingo, BossKind.Dschungelmungel })
             {
                 Assert.AreEqual(VaultMath.Land, Info(jumper, BossMove.Leap).Contact);
                 Assert.GreaterOrEqual(Info(jumper, BossMove.Leap).Length, VaultMath.End);
@@ -92,6 +92,22 @@ namespace Dustline.Tests
             Assert.AreEqual(PaulingoMath.BurnWarn, Info(BossKind.Paulingo, BossMove.Burst).Contact);
             Assert.AreEqual(PaulingoMath.CrateWarn, Info(BossKind.Paulingo, BossMove.Crate).Contact);
             Assert.AreEqual(PaulingoMath.StunClip, Info(BossKind.Paulingo, BossMove.Stun).Length);
+            const BossKind mungel = BossKind.Dschungelmungel;
+            Assert.AreEqual(MungelMath.NutsWarn, Info(mungel, BossMove.Throw).Contact);
+            Assert.AreEqual(MungelMath.PawWarn, Info(mungel, BossMove.Warn).Contact);
+            Assert.AreEqual(MungelMath.SwingLand, Info(mungel, BossMove.Swing).Contact);
+            Assert.AreEqual(MungelMath.SwingLength, Info(mungel, BossMove.Swing).Length);
+            Assert.AreEqual(MungelMath.DrumWarn, Info(mungel, BossMove.Drum).Contact);
+            Assert.AreEqual(MungelMath.DrumLength, Info(mungel, BossMove.Drum).Length);
+            Assert.AreEqual(MungelMath.RootsWarn, Info(mungel, BossMove.Pound).Contact);
+            Assert.AreEqual(MungelMath.PeelsWarn, Info(mungel, BossMove.Spin).Contact);
+            Assert.AreEqual(MungelMath.WhipWarn, Info(mungel, BossMove.Whip).Contact);
+            Assert.GreaterOrEqual(Info(mungel, BossMove.Grab).Length, MungelMath.HugLongest);
+            Assert.AreEqual(MungelMath.VanishAt, Info(mungel, BossMove.Vanish).Contact);
+            Assert.AreEqual(MungelMath.RainCall, Info(mungel, BossMove.Roar).Contact);
+            Assert.AreEqual(MungelMath.SlipClip, Info(mungel, BossMove.Slip).Length);
+            Assert.AreEqual(MungelMath.StunClip, Info(mungel, BossMove.Stun).Length);
+            Assert.GreaterOrEqual(Info(mungel, BossMove.Signal).Length, MungelMath.ParrotRest);
         }
 
         static IEnumerable<string> Clips()

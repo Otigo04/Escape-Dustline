@@ -35,7 +35,7 @@ namespace Dustline.Raid
         BuildingCutaway[] houses;
         ParticleSystem dust;
         float bite, nextGust, nextLook, before = float.PositiveInfinity;
-        bool sheltered, oldTown, checkpoint;
+        bool sheltered, oldTown, checkpoint, harbor;
 
         // For the line under the raid clock, empty as long as it does not hurt.
         public string Line { get; private set; } = "";
@@ -103,6 +103,16 @@ namespace Dustline.Raid
             return CheckpointPlan.CustomsHall.Contains(flat) || CheckpointPlan.Canopy.Contains(flat) || CheckpointLayout.VaultSpot.Area.Contains(flat) ? true : (bool?)null;
         }
 
+        // The same for Rust Harbor. In the hold of the freighter one is indoors, on her deck one is not, and on her bridge one is
+        // again. The lighthouse is closed on every floor. The other houses are found like everywhere (null).
+        public static bool? UnderRoofOfHarbor(Vector3 at, float feet)
+        {
+            if (HarborPlan.Freighter.Contains(new Vector2(at.x, at.z)))
+                return Storeys.FloorOf(feet) != 1;
+            float x = at.x - HarborPlan.LighthouseAt.x, z = at.z - HarborPlan.LighthouseAt.z;
+            return x * x + z * z < HarborPlan.LighthouseRadius * HarborPlan.LighthouseRadius ? true : (bool?)null;
+        }
+
         // Inside a building with storeys? On top of its last storey one is outside, and so on an open structure.
         public static bool Covers(StoreyBuilding building, Vector3 at, float feet) =>
             !building.IsOpenStructure && building.Contains(at) && Storeys.FloorOf(feet) < building.Storeys;
@@ -116,6 +126,7 @@ namespace Dustline.Raid
             string map = RaidMaps.ForScene(gameObject.scene.name)?.Id;
             oldTown = map == OldTownPlan.MapId;
             checkpoint = map == CheckpointPlan.MapId;
+            harbor = map == HarborPlan.MapId;
             current = this;
         }
 
@@ -198,7 +209,7 @@ namespace Dustline.Raid
             float feet = Storeys.Feet(body);
             if (oldTown && UnderRoofOfOldTown(at, feet))
                 return true;
-            bool? known = checkpoint ? UnderRoofOfCheckpoint(at, feet) : null;
+            bool? known = checkpoint ? UnderRoofOfCheckpoint(at, feet) : harbor ? UnderRoofOfHarbor(at, feet) : null;
             if (known.HasValue)
                 return known.Value;
             for (int i = 0; i < StoreyBuilding.All.Count; i++)

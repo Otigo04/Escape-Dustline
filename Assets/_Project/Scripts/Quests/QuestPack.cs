@@ -261,7 +261,7 @@ namespace Dustline.Quests
                 if (checks.MapExists != null && !checks.MapExists(map))
                     errors.Add($"{where}: unknown map '{map}'");
             foreach (string c in o.cond)
-                if (Array.IndexOf(QuestKinds.Conditions, c) < 0 && QuestKinds.ConditionItem(c) == null && QuestKinds.BlastsOf(c) == 0 && QuestKinds.BellsOf(c) == 0 &&
+                if (Array.IndexOf(QuestKinds.Conditions, c) < 0 && QuestKinds.ConditionItem(c) == null && QuestKinds.BlastsOf(c) == 0 && QuestKinds.BellsOf(c) == 0 && QuestKinds.LandingOf(c) == null &&
                     !(c.StartsWith("dist:", StringComparison.Ordinal) && float.TryParse(c.Substring(5), System.Globalization.NumberStyles.Float,
                         System.Globalization.CultureInfo.InvariantCulture, out _)))
                     errors.Add($"{where}: unknown condition '{c}'");
