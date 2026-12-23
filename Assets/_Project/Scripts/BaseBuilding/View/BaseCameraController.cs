@@ -1,4 +1,5 @@
 using System;
+using Dustline.CameraRig;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,8 +14,11 @@ namespace Dustline.BaseBuilding.View
         [SerializeField] float yaw = 45f;
         [SerializeField] float distance = 60f;
         [SerializeField] float startSize = 14.5f;
-        [SerializeField] float minSize = 5f;
-        [SerializeField] float maxSize = 18f;
+
+        // From one person to the whole camp (wider and the end of the ground shows in the corners). Not serialized: the scene must not keep old limits.
+        const float minSize = 3.2f, maxSize = 18f;
+        // from this view size on the middle of the picture moves from the player to the middle of the camp
+        const float WholeCampFrom = 11f;
 
         // How far past the plot edge the focus may go, in meters.
         [SerializeField] float margin = 3f;
@@ -75,7 +79,8 @@ namespace Dustline.BaseBuilding.View
         public void Follow(Transform target)
         {
             followTarget = target;
-            targetSize = followSize;
+            float wanted = Save.GameSession.Current != null ? Save.GameSession.Current.Settings.campView : 0f;
+            targetSize = wanted > 0f ? Mathf.Clamp(wanted, minSize, maxSize) : followSize;
             glideTarget = null;
             if (target != null)
                 followVelocity = Vector3.zero;
@@ -99,8 +104,24 @@ namespace Dustline.BaseBuilding.View
 
         public bool IsFollowing => followTarget != null;
 
+        // Zooming while the player walks; the size stays in the settings.
+        public PinchZoom Pinch { get; } = new PinchZoom();
+
+        void ZoomWalking()
+        {
+            float factor = Pinch.Read();
+            if (Mathf.Approximately(factor, 1f))
+                return;
+            targetSize = Mathf.Clamp(targetSize * factor, minSize, maxSize);
+            if (Save.GameSession.Current != null)
+                Save.GameSession.Current.Settings.campView = targetSize;
+        }
+
         void Update()
         {
+            if (followTarget != null)
+                ZoomWalking();
+
             // glide to the wanted view size
             if (!Mathf.Approximately(cam.orthographicSize, targetSize) && (followTarget != null || !HasUserZoomed))
                 cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, targetSize, ref sizeVelocity, 0.25f);
@@ -134,7 +155,10 @@ namespace Dustline.BaseBuilding.View
             if (followTarget == null)
                 return;
 
-            focus = Vector3.SmoothDamp(focus, new Vector3(followTarget.position.x, 0f, followTarget.position.z), ref followVelocity, 0.10f);
+            var player = new Vector3(followTarget.position.x, 0f, followTarget.position.z);
+            var middle = new Vector3(plotSize.x * 0.5f, 0f, plotSize.y * 0.5f);
+            Vector3 goal = Vector3.Lerp(player, middle, Mathf.InverseLerp(WholeCampFrom, maxSize, cam.orthographicSize));
+            focus = Vector3.SmoothDamp(focus, goal, ref followVelocity, 0.10f);
             Apply();
         }
 

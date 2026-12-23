@@ -11,13 +11,13 @@ namespace Dustline.Loot
     public struct GearModifiers
     {
         // The names are saved in the item assets: only append.
-        public float MoveSpeed, Reload, Spread, Noise, Search, Healing, Dodge, Damage, Armor;
+        public float MoveSpeed, Reload, Spread, Noise, Search, Healing, Dodge, Damage, Armor, Range, View;
 
-        public const int Count = 9;
+        public const int Count = 11;
 
         // The most all gear and stims together can change, per field: the worst and the best.
-        static readonly float[] Lowest = { -0.25f, -0.3f, -0.5f, -0.5f, -0.5f, -0.5f, -1f, -0.25f, 0f };
-        static readonly float[] Highest = { 0.25f, 0.3f, 0.5f, 0.6f, 0.5f, 0.5f, 0.75f, 0.25f, 0.5f };
+        static readonly float[] Lowest = { -0.25f, -0.3f, -0.5f, -0.5f, -0.5f, -0.5f, -1f, -0.25f, 0f, -0.3f, 0f };
+        static readonly float[] Highest = { 0.25f, 0.3f, 0.5f, 0.6f, 0.5f, 0.5f, 0.75f, 0.25f, 0.5f, 0.4f, 0.5f };
 
         public float this[int field]
         {
@@ -34,6 +34,8 @@ namespace Dustline.Loot
                     case 6: return Dodge;
                     case 7: return Damage;
                     case 8: return Armor;
+                    case 9: return Range;
+                    case 10: return View;
                     default: throw new ArgumentOutOfRangeException(nameof(field));
                 }
             }
@@ -50,6 +52,8 @@ namespace Dustline.Loot
                     case 6: Dodge = value; break;
                     case 7: Damage = value; break;
                     case 8: Armor = value; break;
+                    case 9: Range = value; break;
+                    case 10: View = value; break;
                     default: throw new ArgumentOutOfRangeException(nameof(field));
                 }
             }
@@ -112,7 +116,7 @@ namespace Dustline.Loot
             }
         }
 
-        static readonly string[] Words = { "Speed", "Reload", "Aim", "Quiet", "Search", "Healing", "Dodge", "Damage", "Armor" };
+        static readonly string[] Words = { "Speed", "Reload", "Aim", "Quiet", "Search", "Healing", "Dodge", "Damage", "Armor", "Range", "View" };
 
         static string Line(int field, float value)
         {
@@ -126,7 +130,9 @@ namespace Dustline.Loot
                 case 5: return Percent(value) + " healing";
                 case 6: return (-value).ToString("+0.##;-0.##", CultureInfo.InvariantCulture) + "s dodge cooldown";
                 case 7: return Percent(value) + " damage";
-                default: return Percent(-value) + " damage taken";
+                case 8: return Percent(-value) + " damage taken";
+                case 9: return Percent(value) + " weapon range";
+                default: return Percent(value) + " view when zoomed out";
             }
         }
 

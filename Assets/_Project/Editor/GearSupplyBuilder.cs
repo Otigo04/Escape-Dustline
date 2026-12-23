@@ -73,7 +73,7 @@ namespace Dustline.EditorTools
         public static void StockTraders()
         {
             Dictionary<string, ItemDefinition> items = LoadItems();
-            foreach (var (stockName, level, id) in EconomyContent.Shelves)
+            foreach (var (stockName, level, id) in EconomyContent.Shelves.Concat(ScopeBuilder.Shelves))
             {
                 var stock = AssetDatabase.LoadAssetAtPath<TraderStock>($"{Root}/Trading/Stock_{stockName}.asset");
                 if (stock == null || !items.TryGetValue(id, out ItemDefinition item) || stock.Ranks.Length < level || stock.Items.Contains(item))
@@ -86,6 +86,20 @@ namespace Dustline.EditorTools
                     goods.GetArrayElementAtIndex(goods.arraySize - 1).objectReferenceValue = item;
                 });
             }
+        }
+
+        // for ScopeBuilder
+        internal static ItemDefinition Make(EconomyContent.Item data, GearModifiers mods, EquipSlot slot)
+        {
+            var missing = new List<string>();
+            ItemDefinition item = MakeItem(data, LoadItems(), missing);
+            Set(item, so =>
+            {
+                so.FindProperty("equipSlot").intValue = (int)slot;
+                SetModifiers(so, mods);
+            });
+            AddToCatalog(new List<ItemDefinition> { item });
+            return item;
         }
 
         static ItemDefinition MakeItem(EconomyContent.Item data, Dictionary<string, ItemDefinition> items, List<string> missing)
@@ -135,6 +149,8 @@ namespace Dustline.EditorTools
             p.FindPropertyRelative(nameof(GearModifiers.Dodge)).floatValue = mods.Dodge;
             p.FindPropertyRelative(nameof(GearModifiers.Damage)).floatValue = mods.Damage;
             p.FindPropertyRelative(nameof(GearModifiers.Armor)).floatValue = mods.Armor;
+            p.FindPropertyRelative(nameof(GearModifiers.Range)).floatValue = mods.Range;
+            p.FindPropertyRelative(nameof(GearModifiers.View)).floatValue = mods.View;
         }
 
         static void AddToCatalog(List<ItemDefinition> made)

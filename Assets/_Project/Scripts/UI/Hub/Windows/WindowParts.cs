@@ -61,6 +61,9 @@ namespace Dustline.UI
             if (item.Grenade != null)
                 return $"Blast damage {item.Grenade.Damage:0}  |  radius {item.Grenade.Radius:0.#} m";
 
+            if (item.EquipSlot == EquipSlot.Optic)
+                return item.EffectText;
+
             if (item.EquipSlot != EquipSlot.None)
                 return $"Absorbs {Mathf.RoundToInt(item.DamageReduction * 100f)}% of damage" + (item.FireProof ? "  |  Fireproof" : string.Empty) + Effect(item);
 

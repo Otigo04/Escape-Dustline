@@ -39,13 +39,13 @@ namespace Dustline.Combat
 
         // Creates a projectile for the weapon. Returns null if the weapon has no projectile prefab.
         public static Projectile Spawn(WeaponDefinition weapon, Team team, Vector3 origin, Vector3 direction, GameObject source, float damageScale = 1f,
-            Faction faction = Faction.None)
+            Faction faction = Faction.None, float rangeScale = 1f)
         {
             if (weapon == null || weapon.ProjectilePrefab == null || direction.sqrMagnitude < 0.0001f)
                 return null;
 
             Projectile projectile = Instantiate(weapon.ProjectilePrefab, origin, Quaternion.LookRotation(direction, Vector3.up));
-            projectile.Launch(team, weapon.Damage * damageScale, direction.normalized, weapon.ProjectileSpeed, weapon.Range * 1.5f, source);
+            projectile.Launch(team, weapon.Damage * damageScale, direction.normalized, weapon.ProjectileSpeed, weapon.Range * rangeScale * 1.5f, source);
             projectile.weapon = weapon;
             projectile.pierceLeft = weapon.Pierce;
             projectile.faction = faction;

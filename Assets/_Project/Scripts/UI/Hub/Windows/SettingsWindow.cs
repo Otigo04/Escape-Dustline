@@ -47,6 +47,8 @@ namespace Dustline.UI
             right.Add(SliderRow("Stick opacity", S.stickOpacity, 0.2f, 1f, v => S.stickOpacity = v, Percent));
             right.Add(SwitchRow("Floating sticks", S.floatingSticks, v => S.floatingSticks = v));
             right.Add(SliderRow("Aim sensitivity", S.aimSensitivity, 0.5f, 2f, v => S.aimSensitivity = v, v => $"{v:0.0}x"));
+            right.Add(SliderRow("Raid zoom", CameraRig.RaidView.Normal / S.raidView, CameraRig.RaidView.Normal / CameraRig.RaidView.Farthest,
+                CameraRig.RaidView.Normal / CameraRig.RaidView.Closest, v => S.raidView = CameraRig.RaidView.Normal / v, v => $"{Mathf.RoundToInt(v * 100f)}%"));
 
             // both columns about equally tall: the page is scaled to fit, one long column would make all of it small
             right.Add(WindowParts.Section("Feedback"));

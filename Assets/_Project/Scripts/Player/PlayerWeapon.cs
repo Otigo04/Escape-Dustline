@@ -284,7 +284,7 @@ namespace Dustline.Player
                 assistTargets.Add(other.transform.position);
             }
 
-            return AimAssist.Adjust(transform.position, direction, assistTargets, weapon.Range);
+            return AimAssist.Adjust(transform.position, direction, assistTargets, Reach);
         }
 
         // ----- Ammunition -----
@@ -356,7 +356,7 @@ namespace Dustline.Player
 
             Vector3 from = transform.position, best = default;
             from.y = Storeys.Feet(transform);
-            float bestDistance = weapon.Range;
+            float bestDistance = Reach;
             foreach (Health other in Health.Active)
             {
                 if (other == null || other.IsDead || other.Team == health.Team || !Storeys.SameFeet(transform, other.transform))
@@ -370,7 +370,7 @@ namespace Dustline.Player
                 best = to;
             }
 
-            return bestDistance < weapon.Range ? Storeys.Tilt(shot, from, best) : shot;
+            return bestDistance < Reach ? Storeys.Tilt(shot, from, best) : shot;
         }
 
         void Fire(Vector3 direction)
@@ -398,7 +398,7 @@ namespace Dustline.Player
             {
                 float spread = UnityEngine.Random.Range(-spreadDegrees, spreadDegrees) * 0.5f;
                 shot = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
-                Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject, damage);
+                Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject, damage, rangeScale: GearEffects.WeaponRange);
                 if (projectile != null)
                     projectile.HitTarget += OnHit;
             }
@@ -416,6 +416,9 @@ namespace Dustline.Player
             if (UsesAmmo && magazine <= 0)
                 Reload();
         }
+
+        // the range of the weapon with the scope on it
+        float Reach => weapon.Range * GearEffects.WeaponRange;
 
         bool hitCounted;
 
@@ -532,7 +535,7 @@ namespace Dustline.Player
             if (!show)
                 return;
 
-            float length = ShowAimLine ? weapon.Range : Mathf.Min(weapon.Range, AimLineLength);
+            float length = ShowAimLine ? Reach : Mathf.Min(Reach, AimLineLength);
             aimLine.position = transform.position + Vector3.up * 0.05f + aimDirection * (muzzleForward + length * 0.5f);
             aimLine.rotation = Quaternion.LookRotation(aimDirection, Vector3.up);
             aimLine.localScale = new Vector3((ShowAimLine ? 0.05f : 0.035f) / Mathf.Max(0.01f, transform.lossyScale.x), 0.02f, length / Mathf.Max(0.01f, transform.lossyScale.z));

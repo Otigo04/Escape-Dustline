@@ -227,6 +227,13 @@ namespace Dustline.UI
             return picked != null && picked != panel.visualTree;
         }
 
+        bool BlocksPinch(Vector2 screenPosition)
+        {
+            IPanel panel = safe.panel;
+            return panel == null || VirtualJoystick.BlocksPinch(panel,
+                RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screenPosition.x, Screen.height - screenPosition.y)));
+        }
+
         Vector4 appliedSafeArea;
         float appliedWidth;
 
@@ -264,7 +271,10 @@ namespace Dustline.UI
                 flash.style.opacity = flashAlpha;
             }
 
-            if (windowOpen)
+            CameraRig.IsometricFollowCamera view = CameraRig.IsometricFollowCamera.Current;
+            if (view != null && view.Pinch.Blocked == null)
+                view.Pinch.Blocked = BlocksPinch;
+            if (windowOpen || (view != null && view.Pinch.Active))
             {
                 moveStick.Cancel();
                 aimStick.Cancel();

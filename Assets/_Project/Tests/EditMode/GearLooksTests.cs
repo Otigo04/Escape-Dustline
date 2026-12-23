@@ -29,7 +29,8 @@ namespace Dustline.Tests
             int count = 0;
             foreach (ItemDefinition item in Catalog.Items)
             {
-                if (item == null || !item.IsEquipment || item.EquipSlot == EquipSlot.Weapon)
+                // a scope sits on the weapon, not on the body
+                if (item == null || !item.IsEquipment || item.EquipSlot == EquipSlot.Weapon || item.EquipSlot == EquipSlot.Optic)
                     continue;
 
                 string look = GearLooks.For(item);

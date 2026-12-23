@@ -99,7 +99,7 @@ namespace Dustline.UI
             Ctx.Host.Rebuild();
         }
 
-        static readonly EquipSlot[] GearSlots = { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
+        static readonly EquipSlot[] GearSlots = { EquipSlot.Weapon, EquipSlot.Optic, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
 
         GridInventory.Entry selected;
         EquipSlot selectedSlot;
@@ -828,7 +828,8 @@ namespace Dustline.UI
             head.Add(UiKit.Text("Wearing", "gv-gear-title"));
             gearColumn.Add(head);
 
-            float size = cell - 6f;
+            // six pieces above each other have to fit into the window
+            float size = Mathf.Min(cell - 6f, 98f);
             foreach (EquipSlot slotKind in GearSlots)
             {
                 ItemDefinition item = Gear.Get(slotKind);

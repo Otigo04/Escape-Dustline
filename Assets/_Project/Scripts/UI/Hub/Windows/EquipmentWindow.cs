@@ -9,7 +9,7 @@ namespace Dustline.UI
     // The locker: what the character wears into the raid, with the numbers that follow from it.
     public class EquipmentWindow : HubWindow
     {
-        static readonly EquipSlot[] Slots = { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
+        static readonly EquipSlot[] Slots = { EquipSlot.Weapon, EquipSlot.Optic, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
 
         public override string Title => "Equipment";
         public override bool Wide => true;
@@ -53,7 +53,7 @@ namespace Dustline.UI
         VisualElement CreateSlot(EquipSlot slot, ItemDefinition item)
         {
             var card = UiKit.Div("slot");
-            card.Add(UiKit.Text(slot.ToString().ToUpperInvariant(), "slot-title"));
+            card.Add(UiKit.Text(slot == EquipSlot.Optic ? "SCOPE" : slot.ToString().ToUpperInvariant(), "slot-title"));
 
             if (item == null)
             {
@@ -90,7 +90,7 @@ namespace Dustline.UI
             stats.Add(Stat("Damage", w.Damage.ToString("0")));
             stats.Add(Stat("Fire rate", $"{rate:0.0}/s"));
             stats.Add(Stat("DPS", (w.Damage * rate).ToString("0")));
-            stats.Add(Stat("Range", $"{w.Range:0} m"));
+            stats.Add(Stat("Range", $"{w.Range * (1f + equipment.Modifiers.Capped.Range):0} m"));
         }
 
         static string SlotIconName(EquipSlot slot)
@@ -98,6 +98,7 @@ namespace Dustline.UI
             switch (slot)
             {
                 case EquipSlot.Weapon: return "slot_weapon";
+                case EquipSlot.Optic: return "scope_reddot";
                 case EquipSlot.Head: return "slot_head";
                 case EquipSlot.Body: return "slot_body";
                 case EquipSlot.Backpack: return "tab_backpack";

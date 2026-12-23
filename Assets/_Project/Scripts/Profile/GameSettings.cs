@@ -27,6 +27,10 @@ namespace Dustline.Profile
         public bool floatingSticks = false;
         public float aimSensitivity = 1f;
 
+        // How far the view is zoomed out (half its height in meters): in the raid, and walking through the camp (0 = never changed).
+        public float raidView = CameraRig.RaidView.Normal;
+        public float campView;
+
         public bool screenShake = true;
         public bool damageNumbers = true;
 
@@ -46,6 +50,9 @@ namespace Dustline.Profile
             stickSize = Mathf.Clamp(stickSize, 0.7f, 1.5f);
             stickOpacity = Mathf.Clamp(stickOpacity, 0.2f, 1f);
             aimSensitivity = Mathf.Clamp(aimSensitivity, 0.5f, 2f);
+            // up to what the best scope allows; what counts in a raid is the scope worn there
+            raidView = Mathf.Clamp(raidView, CameraRig.RaidView.Closest, CameraRig.RaidView.Limit(0.5f));
+            campView = Mathf.Clamp(campView, 0f, 40f);
         }
 
         public GameSettings Copy() => (GameSettings)MemberwiseClone();
@@ -66,6 +73,8 @@ namespace Dustline.Profile
             stickOpacity = other.stickOpacity;
             floatingSticks = other.floatingSticks;
             aimSensitivity = other.aimSensitivity;
+            raidView = other.raidView;
+            campView = other.campView;
             screenShake = other.screenShake;
             damageNumbers = other.damageNumbers;
             Clamp();

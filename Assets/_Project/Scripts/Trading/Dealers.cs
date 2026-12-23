@@ -64,7 +64,7 @@ namespace Dustline.Trading
             // quest items have no price and go back to the quest giver (questline masterplan 4.4)
             if (item == null || item.Category == ItemCategory.Quest)
                 return TradeGoods.None;
-            if (item.EquipSlot == EquipSlot.Weapon)
+            if (item.EquipSlot == EquipSlot.Weapon || item.EquipSlot == EquipSlot.Optic)
                 return TradeGoods.Weapons;
             if (item.EquipSlot != EquipSlot.None)
                 return TradeGoods.Armor;

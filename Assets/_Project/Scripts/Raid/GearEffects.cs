@@ -30,6 +30,7 @@ namespace Dustline.Raid
         public static float Healing => 1f + Now.Healing;
         public static float Damage => 1f + Now.Damage;
         public static float Noise => 1f - Now.Noise;
+        public static float WeaponRange => 1f + Now.Range;
 
         // The part of the damage that gets through armor and stims. They stack like armor pieces, up to the same cap.
         public static float DamageTaken(Equipment worn, ActiveBuffs buffs = null)

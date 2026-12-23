@@ -51,10 +51,10 @@ namespace Dustline.Raid
             return RaidGearResult.Ok;
         }
 
-        // Takes a piece of armor off. Weapon and backpack are only swapped, never taken off.
+        // Takes a piece of armor or the scope off. Weapon and backpack are only swapped, never taken off.
         public static RaidGearResult TakeOff(Equipment gear, GridInventory backpack, GridInventory other, EquipSlot slot)
         {
-            if (slot != EquipSlot.Head && slot != EquipSlot.Body && slot != EquipSlot.Feet)
+            if (slot != EquipSlot.Head && slot != EquipSlot.Body && slot != EquipSlot.Feet && slot != EquipSlot.Optic)
                 return RaidGearResult.NotRemovable;
 
             ItemDefinition worn = gear.Get(slot);

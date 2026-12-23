@@ -8,6 +8,8 @@ namespace Dustline.Loot
         Head,
         Body,
         Feet,
-        Backpack
+        Backpack,
+        // a scope on the weapon (saved by name and number: only append)
+        Optic
     }
 }

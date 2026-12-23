@@ -321,7 +321,7 @@ namespace Dustline.UI
             var equipment = Ctx.State.Equipment;
             var box = UiKit.Div("rs-loadout");
             var slots = UiKit.Div("rs-slots");
-            foreach (EquipSlot slot in new[] { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack })
+            foreach (EquipSlot slot in new[] { EquipSlot.Weapon, EquipSlot.Optic, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack })
             {
                 ItemDefinition item = equipment.Get(slot);
                 var cell = UiKit.Div("inv-slot", "gear", "rs-slot");

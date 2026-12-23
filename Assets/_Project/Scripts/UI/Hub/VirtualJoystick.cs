@@ -41,6 +41,15 @@ namespace Dustline.UI
         // Held and already steering (not a press that may still turn out to be a tap).
         public bool IsSteering => IsHeld && !gesture.CouldBeTap(Time.unscaledTime);
 
+        // True if a pinch must not start here (panel position): on a control, but the free part of a stick's zone does not count.
+        public static bool BlocksPinch(IPanel panel, Vector2 at)
+        {
+            VisualElement picked = panel.Pick(at);
+            if (picked == null || picked == panel.visualTree)
+                return false;
+            return !(picked is VirtualJoystick stick) || stick.ring.worldBound.Contains(at);
+        }
+
         // The visible circle, for guidance that points at the stick.
         public VisualElement Ring => ring;
 

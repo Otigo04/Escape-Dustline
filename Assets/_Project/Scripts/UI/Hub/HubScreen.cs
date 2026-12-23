@@ -146,6 +146,8 @@ namespace Dustline.UI
 
             active = this;
             cameraController.IsOverUi = IsPointerOverUi;
+            cameraController.Pinch.Blocked = at => VirtualJoystick.BlocksPinch(root.panel,
+                RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(at.x, Screen.height - at.y)));
 
             state.Changed += Refresh;
             state.Profile.LevelUp += OnLevelUp;
@@ -392,6 +394,7 @@ namespace Dustline.UI
             bar.Add(MenuButton("ui_gear", "Gear", () => OpenWindow(new EquipmentWindow())));
             bar.Add(MenuButton("ui_look", "Look", () => OpenWindow(new CharacterWindow())));
             var character = MenuButton("raid_kills", "Character", () => OpenWindow(ProfileWindow.Open(ctx.State)));
+            character.name = "character";
             characterDot = UiKit.Div("dot-badge");
             characterDot.pickingMode = PickingMode.Ignore;
             character.Add(characterDot);
@@ -476,6 +479,9 @@ namespace Dustline.UI
             }
             bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && crateShow == null;
             Vector2 auto = WalkInput(walking);
+            // two fingers zoom, the stick lets go meanwhile
+            if (cameraController.Pinch.Active)
+                joystick.Cancel();
             hub.Player.ExternalInput = walking ? (walkTo.Active ? auto : joystick.Value) : Vector2.zero;
             if (!walking)
                 joystick.Cancel();
