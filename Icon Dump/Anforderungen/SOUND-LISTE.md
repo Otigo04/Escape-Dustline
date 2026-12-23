@@ -222,6 +222,48 @@ Wünsche für den Steinbruch (`QuarrySounds.cs`). Ohne Datei bleibt es an der St
 | `truck_crash` | 1 | P2 | Muldenkipper kippt um, Blech, Steine, Nachhall |
 | `shift_whistle` | 1 | P2 | Dampfpfeife der Schicht, zwei Töne |
 
+## Old Tungelheim (`Assets/_Project/Audio/Sfx/Foley/`)
+
+Wünsche für die Altstadt und The Bullnuss. Bis eine Datei da ist, spielt ein vorhandener, ähnlicher Klang. Am wichtigsten sind die mit „Warnzeichen“.
+
+| Datei | Varianten | Prio | Beschreibung |
+|---|---|---|---|
+| `roof_leap` | 2 | P2 | Absprung vom Dachrand, Stiefel auf Ziegel, kurzer Atemstoß |
+| `roof_land` | 3 | P1 | Landung auf Dachziegeln, dumpf, ein, zwei Ziegel klappern |
+| `zip_ride` | 2 | P2 | Rolle surrt am Stahlseil, etwa 2 s, wird aneinandergereiht |
+| `zip_end` | 1 | P2 | Rolle schlägt am Ende an |
+| `awning_bounce` | 2 | P2 | Fall in eine Markise, Stoff spannt und federt |
+| `tunnel_stairs` | 2 | P2 | Schritte auf Steintreppe mit Hall, etwa 1 s |
+| `town_bell` | 2 | P1 | große Turmglocke, ein Schlag mit langem Nachhall, trägt über die ganze Karte, nicht schrill |
+| `pigeons_up` | 2 | P2 | Taubenschwarm fliegt auf |
+| `hour_door` | 1 | P1 | schwere Tür mit Uhrwerk rollt auf, Zahnräder und Stein, etwa 2 s |
+| `ghost_tram` | 2 | P1 | leere Straßenbahn rast durch den Tunnel, kommt und geht, etwa 4 s (Warnzeichen) |
+| `tram_bell` | 2 | P1 | Straßenbahnklingel, zweimal kurz |
+| `town_power_on` | 1 | P2 | Strom kommt zurück, Schütz und Summen, etwa 1,5 s |
+| `town_power_off` | 1 | P2 | Strom fällt aus, Summen sinkt ab |
+| `shutter_roll` | 2 | P2 | Rollladen eines Geschäfts fährt hoch |
+| `tram_run` | 2 | P2 | Straßenbahn fährt, etwa 2 s, wird aneinandergereiht |
+| `tram_brake` | 1 | P2 | Straßenbahn bremst, Schienenquietschen ohne schrille Höhen |
+| `opera_music` | 1 | P2 | altes Orchester vom Band, leicht verzerrt, 1 bis 2 min |
+| `curtain_run` | 1 | P2 | Theatervorhang fährt auf, Rollen und schwerer Stoff |
+| `stage_lift` | 1 | P2 | Bühnenaufzug fährt hoch, etwa 2 s |
+| `float_organ` | 1 | P2 | Jahrmarktsorgel, verstimmt, etwa 10 s, im Kreis |
+| `float_roll` | 2 | P1 | Festwagen rollt über Pflaster, etwa 2 s, wird aneinandergereiht (Warnzeichen) |
+| `float_crash` | 1 | P2 | Festwagen zerschellt, Holz, Blech, Orgel verstummt |
+| `hand_creak` | 1 | P1 | Uhrzeiger löst sich, Metall ächzt hoch oben (Warnzeichen) |
+| `hand_impact` | 1 | P1 | tonnenschwerer Zeiger schlägt ins Pflaster |
+| `gear_drop` | 3 | P2 | Zahnrad fällt auf Stein und trudelt aus |
+| `bullnuss_snort` | 3 | P1 | Stier-Schnauben vor dem Ansturm (Warnzeichen) |
+| `bullnuss_rush` | 2 | P1 | schwere Schritte im Lauf, immer schneller |
+| `bullnuss_column` | 2 | P1 | er rennt in eine Säule, Stein bricht |
+| `bullnuss_wall` | 1 | P2 | er rennt gegen die Wand, dumpf |
+| `bullnuss_throw` | 2 | P2 | Eisennuss fliegt los, tiefes Sausen |
+| `bullnuss_chain` | 2 | P2 | Kette spannt sich und rasselt |
+| `bullnuss_nut` | 2 | P1 | Eisennuss schlägt in den Boden |
+| `bullnuss_land` | 2 | P1 | er landet nach dem Sprung, Platten bersten |
+| `bullnuss_shell` | 2 | P2 | Walnussschale klappt zu, holzig und hart |
+| `bullnuss_shell_break` | 1 | P2 | Schale zerplatzt in Splitter |
+
 ## Musik (`Assets/_Project/Audio/Music/`)
 
 Läuft im Kreis, das Spiel blendet selbst über. Ohne Gesang. Lautstärke regelt der Spieler unter Einstellungen, „Music“. Fehlt ein Stück, nimmt das Spiel das nächstbeste (Boss → Kampf → Erkunden).

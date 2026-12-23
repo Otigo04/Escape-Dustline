@@ -96,6 +96,7 @@ liegen bei -16 LUFS. Die acht älteren sind leiser, `MusicDirector.Trim` gleicht
 | Depot | 04, 08, 13 | `music_explore_08` |
 | Forest | 09, 10, 11, 14 | `music_explore_14` |
 | Quarry | 04, 06, 07, 12 | `music_explore_07` |
+| Old Town | 02, 03, 05, 08 | `music_explore_08` |
 
 Camp, Kampf und Boss nehmen alle Stücke ihrer Gruppe. Eine neue Karte ohne Eintrag nimmt alle Explore- bzw. Night-Stücke.
 Die Tabelle steht in `MusicDirector.MapSet`.
