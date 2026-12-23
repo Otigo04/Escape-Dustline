@@ -1,0 +1,365 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1165375980635241532
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 660714759245368903}
+  - component: {fileID: 6596166323389134275}
+  - component: {fileID: 7664187263622171919}
+  - component: {fileID: 2708029034377547155}
+  - component: {fileID: 1448644327033345134}
+  - component: {fileID: 1581590392852516653}
+  - component: {fileID: 7678008550654065475}
+  - component: {fileID: 6257060683541363226}
+  - component: {fileID: 5774205811410882419}
+  - component: {fileID: 5448646255132389680}
+  - component: {fileID: 2381040673261290631}
+  - component: {fileID: 2708093311708775735}
+  m_Layer: 0
+  m_Name: Enemy_Paulingo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &660714759245368903
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1.35, y: 1.35, z: 1.35}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1921760965594971291}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &6596166323389134275
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &7664187263622171919
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 4a27242940b883b4196858902bd059f1, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!143 &2708029034377547155
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2
+  m_Radius: 0.5
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1448644327033345134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b0afbfd246bb0a4a874f5c0e20e4d67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Combat.Health
+  team: 1
+  maxHealth: 40
+--- !u!114 &1581590392852516653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a029ebbd6c9c9b240946ea6092df489c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Combat.HitFlash
+  damageColor: {r: 1, g: 1, b: 1, a: 1}
+  damageDuration: 0.1
+--- !u!114 &7678008550654065475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27090867dc09e344b9fa3d6e3f3094e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.RangedEnemy
+  definition: {fileID: 11400000, guid: 0322700f7a0c64df19f8ce2ef3a8c24e, type: 2}
+  muzzleHeight: 0.3
+  muzzleForward: 0.6
+  telegraphColor: {r: 1, g: 0.9, b: 0.3, a: 1}
+  deathDelay: 0.35
+  tier: 0
+--- !u!114 &6257060683541363226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15845104567713f4b9c5b8a3ccda9595, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyHealthBar
+  height: 2.16
+  width: 1.2
+--- !u!114 &5774205811410882419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba5dae8696f3e549909090b10ea0830, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Characters.EnemyAvatar
+  characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
+  weaponModel: {fileID: 919132149155446097, guid: 86e753f311c29429abdc308127ab1e54, type: 3}
+  look:
+    skinTone: 0
+    hairColor: 0
+    hair: 
+    hat: 
+    top: top_black
+    pants: pants_black
+    backpack: 
+  extras: []
+  randomLook: 0
+  runSpeed: 3
+--- !u!114 &5448646255132389680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf8f50d1ea2944381a455536e2106529, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.PaulingoOutfit
+  body: {fileID: 919132149155446097, guid: 311a6b9907a864fca9f11dd034194b5c, type: 3}
+  mask: {fileID: 919132149155446097, guid: 16718633efec2494f88849c47cf62401, type: 3}
+  face: {fileID: 919132149155446097, guid: 93bf07bb311494a55830ca2ad68c96c3, type: 3}
+  hoodUp: {fileID: 919132149155446097, guid: b16f40778bb004a2487ee06d805fe6dc, type: 3}
+  hoodDown: {fileID: 919132149155446097, guid: e7947bd6fafaa40e6b4d3288cfc6027c, type: 3}
+  burnt: {fileID: 919132149155446097, guid: f2da9094c16c647acbcbae7cb76c2fad, type: 3}
+  sack: {fileID: 919132149155446097, guid: bebcb25c9902447f1bd2fa0a4a89527b, type: 3}
+  bottle: {fileID: 919132149155446097, guid: 86e753f311c29429abdc308127ab1e54, type: 3}
+  sackHeld: {fileID: 919132149155446097, guid: 98914a5102e434b5a874255a53650868, type: 3}
+  canister: {fileID: 919132149155446097, guid: 9a032a91abf32459f88bd525f8017c74, type: 3}
+  shotgun: {fileID: 919132149155446097, guid: 3525305387be644588a1665d0d6506f1, type: 3}
+  crate: {fileID: 919132149155446097, guid: c095029342b0847a584d9c367d98424f, type: 3}
+  smoke: {fileID: 919132149155446097, guid: b46bdeb0efb3645cd8de20c9a6d3b414, type: 3}
+--- !u!114 &2381040673261290631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f7b483f0eea49fa927c0f51a228123, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.PaulingoBoss
+  leash: 28
+  crewPrefab: {fileID: 2606216387564788463, guid: a4707fee1ebc04bbdbc8292ffbdaf78c, type: 3}
+  bottleModel: {fileID: 919132149155446097, guid: 86e753f311c29429abdc308127ab1e54, type: 3}
+  hydrantModel: {fileID: 919132149155446097, guid: ffd04fff5b67a4843bf15ff0bbea5ed6, type: 3}
+  capModel: {fileID: 919132149155446097, guid: 0afb79fc4ee5e4a14a2ddff91aeb17e9, type: 3}
+  carModel: {fileID: 919132149155446097, guid: 755d7f00a4f174480a258a6e00be301b, type: 3}
+  bottleDamage: 22
+  roundDamage: 20
+  sackDamage: 30
+  shotDamage: 26
+  carDamage: 45
+  chargeDamage: 28
+  rainDamage: 24
+  selfBurn: 60
+--- !u!114 &2708093311708775735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165375980635241532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c40c5fb60a15405ba0ee56cac658ce60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.BossAnimator
+--- !u!1 &6005277451494961948
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1921760965594971291}
+  - component: {fileID: 8828112493184122901}
+  - component: {fileID: 5205235883611586765}
+  m_Layer: 0
+  m_Name: Facing Marker
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1921760965594971291
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6005277451494961948}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.4, z: 0.5}
+  m_LocalScale: {x: 0.3, y: 0.3, z: 0.5}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 660714759245368903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &8828112493184122901
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6005277451494961948}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &5205235883611586765
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6005277451494961948}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 18da3cadec903d9468ee5eb2ef13ddba, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}

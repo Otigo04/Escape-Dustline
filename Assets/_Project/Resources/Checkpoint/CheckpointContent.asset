@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bda5eb840c6ae484583b0e2ab12f75e8, type: 3}
+  m_Name: CheckpointContent
+  m_EditorClassIdentifier: Dustline::Dustline.Raid.CheckpointContent
+  prefabs:
+  - {fileID: 7374577177003401492, guid: cf63e8422bebf42ca98328d82889ac87, type: 3}
+  - {fileID: 931582460321007420, guid: 83d3911502cf340b1a2a897f5faaed4d, type: 3}
+  - {fileID: 6797732436307084494, guid: 1b3f54cef761b46dea36b7e9a0e328a7, type: 3}
+  - {fileID: 3457921846269334486, guid: 5866cf5efbf4e403cbefdf0f7585d7f6, type: 3}
+  - {fileID: 3496248143392553935, guid: f7bd941f1692043da8d41afa297caccc, type: 3}
+  - {fileID: 3922604558774000870, guid: 2e58ef5902a1a4011be09e57aa5c9811, type: 3}
+  - {fileID: 5083203946273323540, guid: b8a5cf3067fa948f0854faa41a1272ba, type: 3}
+  - {fileID: 127949357745486475, guid: ab83202f581644225b27479b5d0972e0, type: 3}
+  - {fileID: 561514702219542009, guid: e480084451e9b4437bf54078b25c0efe, type: 3}
+  - {fileID: 6459674546706919408, guid: 1ea1d1a1931c642aa9672e24675e7fa5, type: 3}
+  - {fileID: 5066566676982060212, guid: 50f5d65ab14804c728bdd281f4c300a2, type: 3}
+  - {fileID: 7103377389874570782, guid: 996fc3e478eec4a69b7b10e446b79c70, type: 3}
+  - {fileID: 2122328624100828287, guid: 730a7d4972f04447bb4be46a9581d575, type: 3}
+  - {fileID: 2074956817064703683, guid: 4079fe3c52a1943c4a66fcf7aa18c74c, type: 3}
+  - {fileID: 902981774920274827, guid: b84f73cdc82f14e64839b0332b00c266, type: 3}
+  - {fileID: 5697668348648635886, guid: c4e5de03725ca44b49583f9e432202c3, type: 3}
+  - {fileID: 4847039245594007495, guid: 412f16c554acf4ef5b7c8dd2b93516eb, type: 3}
+  - {fileID: 1380943402486037889, guid: d7e18e4d9a6f6437a8ee3387a6375196, type: 3}
+  - {fileID: 6530263914210431366, guid: d32a6cc7d590f44dbbe39de801890c89, type: 3}
+  - {fileID: 6886724006958084017, guid: 624a1c33cfcf946c8a88ae76e1d95f98, type: 3}
+  - {fileID: 9127424821445672170, guid: 3e409496e61bb462b87d19472694bbbe, type: 3}
+  - {fileID: 3597110567713868165, guid: c0a3ae90e1c4b4547aaa5fbf4e1be035, type: 3}
