@@ -68,6 +68,10 @@ namespace Dustline.Raid
             if (!Active || map == null || map.Clock == null || Object.FindAnyObjectByType<RaidManager>() == null)
                 return;
 
+            // beginners in Valeria meet single enemies at night too, only tougher ones
+            if (BeginnerValeria.ActiveIn(scene.name))
+                return;
+
             EnemyContent content = EnemyContent.Load();
             if (content == null)
                 return;

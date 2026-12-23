@@ -29,6 +29,8 @@ namespace Dustline.Raid
         RaidClock clock;
         RaidMap map;
         System.Random random;
+        // the first map goes easy on beginners (BeginnerValeria)
+        bool easy;
         readonly List<RangedEnemy> reinforcements = new List<RangedEnemy>();
         float nextHunt;
 
@@ -68,10 +70,12 @@ namespace Dustline.Raid
         public void Init(RaidMap raidMap)
         {
             map = raidMap;
-            clock = new RaidClock(NightRaid.Active ? NightRaid.Clock(raidMap.Clock) : raidMap.Clock);
+            easy = BeginnerValeria.ActiveIn(gameObject.scene.name);
+            RaidClockSettings settings = NightRaid.Active ? NightRaid.Clock(raidMap.Clock) : raidMap.Clock;
+            clock = new RaidClock(easy ? BeginnerValeria.Clock(settings) : settings);
             random = new System.Random();
             current = this;
-            if (raidMap.Id == "valeria")
+            if (raidMap.Id == "valeria" && !easy)
                 AssignValeriaTiers(random);
         }
 
@@ -192,7 +196,7 @@ namespace Dustline.Raid
             toPlayer.y = 0f;
             Quaternion look = toPlayer.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toPlayer.normalized) : Quaternion.identity;
             Vector3 side = look * Vector3.right;
-            float difficulty = ReinforcementDifficulty(map, clock.Elapsed / 60f, overtime);
+            float difficulty = easy ? 0f : ReinforcementDifficulty(map, clock.Elapsed / 60f, overtime);
             for (int i = 0; i < count; i++)
             {
                 Vector3 point = at + side * ((i - (count - 1) * 0.5f) * Spread);
