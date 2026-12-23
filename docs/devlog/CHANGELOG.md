@@ -5,6 +5,17 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Build 9 – 23.12.2026 (iPhone)
+
+**Thema: Ruhiger Start in Valeria, lesbare Quests**
+
+- **Niemand steht mehr am Startpunkt.** Bis Level 10 ist in Valeria der Umkreis von gut 30 Metern um den Start frei. Auf der Karte sind höchstens 7 Gegner (bis Level 3) oder 10 (bis Level 10), mit Abstand zueinander.
+- **Keine Bandenkriege um Anfänger,** und Verstärkung ruft nicht mehr alle Gegner in der Nähe herbei.
+- **Quest-Seite umgebaut.** Schmale Liste links, die Quest mit Text, Aufgaben und Belohnung groß als Hauptfläche. Fast alles ist ohne Scrollen lesbar.
+- **Hintergrund:** Im Test von Build 8 standen an einem Startpunkt bis zu sechs Gegner im Umkreis von 25 Metern.
+
+---
+
 ## Build 8 – 23.12.2026 (iPhone)
 
 **Thema: Alles größer, 46 Musikstücke, Zoom und Zielfernrohre**
