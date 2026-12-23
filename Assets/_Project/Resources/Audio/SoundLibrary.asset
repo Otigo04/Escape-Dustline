@@ -29,6 +29,20 @@ MonoBehaviour:
     category: 6
     clips:
     - {fileID: 8300000, guid: 7fecb9cdb5247ff45a75d5f719dddf2d, type: 3}
+  - id: barge_blast
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: ae5d6a7975418e4408077c3a43c2728b, type: 3}
+  - id: barge_fire
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: e3d3f38cf8f8da54bb568a2c677e41fd, type: 3}
+  - id: barrel_blast
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 93397e2cb53d81847aa9623853b3860c, type: 3}
+    - {fileID: 8300000, guid: 0e61c7c6db3514349ae493828d824705, type: 3}
+    - {fileID: 8300000, guid: 3756ebed582dd654db434cc37934053f, type: 3}
   - id: blast_horn
     category: 3
     clips:
@@ -39,6 +53,37 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: d3be36f39b5dc2d418db317034ad58b6, type: 3}
     - {fileID: 8300000, guid: b1e2b2edb838fcc4b98cdb84c8abd208, type: 3}
+  - id: bloom_grow
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: af3557f086fd83a4982026a83fdf9037, type: 3}
+    - {fileID: 8300000, guid: b5a74a76ac7cc6348b588c87abcc3c44, type: 3}
+  - id: bloom_open
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 9272589e2d1497a4eb633427c58d25be, type: 3}
+    - {fileID: 8300000, guid: 395979bc7151ec64388f7b71fff42517, type: 3}
+    - {fileID: 8300000, guid: ccd79693512307046b892dfae989eb72, type: 3}
+  - id: boat_bump
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 4ba1e9ddc9857ff44b5a219083767780, type: 3}
+    - {fileID: 8300000, guid: 17006a74a68c0404fa3b9cb7631ad624, type: 3}
+    - {fileID: 8300000, guid: b05f9ccc9fd273148870b2707114b46e, type: 3}
+  - id: boat_engine
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 4a0bd38d68a1f7c498475d7aa98d5a7a, type: 3}
+  - id: boat_moor
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 09b1d1e9b6820e8478a745c370f4c25f, type: 3}
+    - {fileID: 8300000, guid: 2d0c0a2f8c7afe04bb0d70d61e3b751d, type: 3}
+  - id: boat_start
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 605c674a516e8764ab6107fcb713afab, type: 3}
+    - {fileID: 8300000, guid: d2409056ce9b2e048acb76d0bf9ec58f, type: 3}
   - id: body_fall
     category: 3
     clips:
@@ -184,12 +229,48 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 58bfa773568f75747a30d07046fcb008, type: 3}
     - {fileID: 8300000, guid: dd8abd3cd8971634bb137c706ecd845d, type: 3}
+  - id: fire_hiss
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: d9ed4cf2ba17cb7448ca297bc0fd7cf2, type: 3}
+    - {fileID: 8300000, guid: 7a3217202f54b814697be5b8b905f509, type: 3}
+  - id: fish_flop
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 17cc582c93194a6459efaab433747954, type: 3}
+    - {fileID: 8300000, guid: fd3702a02c3f42f4a852b31dc041c59f, type: 3}
+    - {fileID: 8300000, guid: 63909f372c1b56a419ac057496d28cd7, type: 3}
+    - {fileID: 8300000, guid: 528acc696b77fed4188af7119d71a8bb, type: 3}
+  - id: fish_net_fall
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: df8b7097e1430dd4f963117024cbc7b2, type: 3}
+    - {fileID: 8300000, guid: 3f5757b5b1cb15d4d80fc16fc7d6f589, type: 3}
+  - id: fish_slap
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: f5db5e2a3eae61b4284e98b9e8d69a40, type: 3}
+    - {fileID: 8300000, guid: 4e3970abcfd4f4745948a141e93609af, type: 3}
+    - {fileID: 8300000, guid: a47ee012ca1d3a04fb16cdd3bda33ace, type: 3}
+    - {fileID: 8300000, guid: 73eada348eb3e5a4bbc7b36ada4414ed, type: 3}
   - id: flap_board
     category: 3
     clips:
     - {fileID: 8300000, guid: ebe2653e442415d44b61a7c2e73b0ba3, type: 3}
     - {fileID: 8300000, guid: 8acf397886e7b9d4abc3fbfa0d63ae5d, type: 3}
     - {fileID: 8300000, guid: 25c4de5f24efba04496c61fb2511f05b, type: 3}
+  - id: fruit_eat
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 2fd414343b266a243b77396fbe1d1b02, type: 3}
+    - {fileID: 8300000, guid: 79e9efcf61b0a20409f9b5dd73d54143, type: 3}
+    - {fileID: 8300000, guid: 26cdcfeb8db760a4892abef61bc90117, type: 3}
+  - id: fruit_spit
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 7608cf923ffc62c4cb636f3dbac9b4a2, type: 3}
+    - {fileID: 8300000, guid: 3e4f61c9600c6a04bb802f722c0f4c2e, type: 3}
+    - {fileID: 8300000, guid: 4e3aab51cd4940c4bb3afeb38e278778, type: 3}
   - id: furnace_bell
     category: 3
     clips:
@@ -203,6 +284,16 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: bf673a235f0b81a4a9ac789c737eaa57, type: 3}
     - {fileID: 8300000, guid: 39d86814d78fa2245b79a9cea9ca8c02, type: 3}
+  - id: gertrude_snap
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 8bc41bcdac3646a499a7e7706ea18b81, type: 3}
+    - {fileID: 8300000, guid: 040cf2ebfa9473644b4be14e435ff112, type: 3}
+  - id: gertrude_spit
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: e8cd26c144907d249a278f939380dfe4, type: 3}
+    - {fileID: 8300000, guid: 35ba8c18bbadbb84d840ef374dbf43d9, type: 3}
   - id: ghost_arrival
     category: 3
     clips:
@@ -226,6 +317,96 @@ MonoBehaviour:
     - {fileID: 8300000, guid: fcffb54b989c81542b9b702ee6b5aaea, type: 3}
     - {fileID: 8300000, guid: dccce627a6ae428469f75371318e5885, type: 3}
     - {fileID: 8300000, guid: ed068f2c48de21e4098eea73e06201f8, type: 3}
+  - id: harbor_box_ping
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: e4491506ecab34f48afc4a44170f089b, type: 3}
+    - {fileID: 8300000, guid: c0976c158a2652e408d38d5b1fd0a853, type: 3}
+    - {fileID: 8300000, guid: d910be50e9cc69c428aab1352fb5e05c, type: 3}
+  - id: harbor_buoy_bell
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 74046972456ada343ab04f73b94a521e, type: 3}
+    - {fileID: 8300000, guid: b4357d3f4ab6593489dc39c88bdd4152, type: 3}
+    - {fileID: 8300000, guid: b8d49ffca23178d4fb11b2b0194c6fd9, type: 3}
+  - id: harbor_fruit_drop
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: eb9bf5a67cc61ff4cb7da2c7678cf662, type: 3}
+    - {fileID: 8300000, guid: e13b91241d42602429e4a09d9456fdc7, type: 3}
+    - {fileID: 8300000, guid: f235e483a8b4fc6409e9b0c2f1185f86, type: 3}
+  - id: harbor_gun_mount
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 667ffa6e04e565849bf491afde46ef14, type: 3}
+    - {fileID: 8300000, guid: d681e3843fe47644eaf9cf2bbacdd3dd, type: 3}
+  - id: harbor_hull_groan
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 6501d165806424e4ab1e6b4e1995f514, type: 3}
+    - {fileID: 8300000, guid: 14aeef5d3b2d31f49814fbf990b71433, type: 3}
+    - {fileID: 8300000, guid: f5b8332890a4aa54a8f20ba0af501965, type: 3}
+  - id: harbor_jungle_birds
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 6fee625855b6a454f863be5eb2ab9dce, type: 3}
+    - {fileID: 8300000, guid: b9451f6c9cb6ebc4f975ebb10dcb3f08, type: 3}
+    - {fileID: 8300000, guid: 9e99926be119b584d98d838eece57041, type: 3}
+    - {fileID: 8300000, guid: c8338bea7f99e394f8feb5a456f15696, type: 3}
+    - {fileID: 8300000, guid: 56d5fc5c2f598da4695ba4133522b1da, type: 3}
+  - id: harbor_jungle_frogs
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 201a3b13b02cb4e44947359775a69be4, type: 3}
+    - {fileID: 8300000, guid: 4e07b55f6fc6c8a4cb0edaa8c93b2f14, type: 3}
+  - id: harbor_karaoke_waits
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 978c7285a1e2b0c4a96f00cf92a2d9da, type: 3}
+  - id: harbor_neon_buzz
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: c3110513ca04afc4f86798422e8c3651, type: 3}
+    - {fileID: 8300000, guid: 56f24f572cff110429326d8c52543e07, type: 3}
+  - id: harbor_tank_bubbles
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: cc12e1c7d923f584e970ac70e55b64ca, type: 3}
+    - {fileID: 8300000, guid: 81f951f54b9a07f418c3bea827739a08, type: 3}
+  - id: harbor_water_lap
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 13a08fd85d6cb7d4f8256d54cacceee3, type: 3}
+    - {fileID: 8300000, guid: 28a3cbbb65a85bf439e091801c673b91, type: 3}
+    - {fileID: 8300000, guid: 69f0e34df4276a043b7e9f80173f4354, type: 3}
+    - {fileID: 8300000, guid: 5811e9acbb99a87419cc4539c47a4c8a, type: 3}
+  - id: harbor_whale_song
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: def3efaebbb4a2748b543011b063c1af, type: 3}
+    - {fileID: 8300000, guid: f73de872daabf0d4cbfc548971fc26ae, type: 3}
+  - id: harbor_wreck_moan
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 4c6e3de63a47b4d43982d88b699641ee, type: 3}
+    - {fileID: 8300000, guid: 85b92e2f8966d304a97272a1a42eb3d2, type: 3}
+  - id: harpoon_hit
+    category: 1
+    clips:
+    - {fileID: 8300000, guid: 54d01eb30817d444b886dd9ef6adcab1, type: 3}
+    - {fileID: 8300000, guid: 07c19d557bb60d143beabec0d7d1352c, type: 3}
+    - {fileID: 8300000, guid: fa1d8aa1d2c09ec488c7c456f5c7ce84, type: 3}
+  - id: harpoon_load
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: f94e39eb5faa5ab4fbc54aa3ba78c860, type: 3}
+    - {fileID: 8300000, guid: eecee6a9539379e469870ffb3fc81a80, type: 3}
+  - id: harpoon_shot
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 2b975522d93c2064f9b339240b9ebda7, type: 3}
+    - {fileID: 8300000, guid: 7d3467cdcdf8e45469abae59f39ce035, type: 3}
+    - {fileID: 8300000, guid: 14635efefacfedc40851bab553221de5, type: 3}
   - id: heartbeat
     category: 3
     clips:
@@ -303,6 +484,14 @@ MonoBehaviour:
     - {fileID: 8300000, guid: dd9b90c011ec3874a855e7cc6658fa8f, type: 3}
     - {fileID: 8300000, guid: 163e06a23fdbaaa4f9e0b738dddb8a69, type: 3}
     - {fileID: 8300000, guid: d47ed275f05f8ee4bbbabf8138453722, type: 3}
+  - id: jukebox_song
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 34a491ba80b62ba4181827d45dcf6375, type: 3}
+  - id: karaoke_safe
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 0d30813b01c6b8e4599cd41b54365101, type: 3}
   - id: kestrel_call
     category: 3
     clips:
@@ -331,6 +520,26 @@ MonoBehaviour:
     category: 3
     clips:
     - {fileID: 8300000, guid: 8ca38b50dc18c48468686c446d190498, type: 3}
+  - id: lighthouse_on
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 720ae4353acee2243a70fd1acaae7b1c, type: 3}
+  - id: liner_bell
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 2ed30f2298193054f8a348428cf51769, type: 3}
+  - id: liner_gangway
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 77a3940786377a24b9d6dc7d0a0c9d31, type: 3}
+  - id: liner_horn
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: efdb43c43a5b93e408eaa6f5dc1d5839, type: 3}
+  - id: liner_waltz
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 239776a7ff978e745a6709e8e3fb7ef4, type: 3}
   - id: loot_reveal
     category: 3
     clips:
@@ -364,6 +573,125 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 69e713a703aec1d4898347caa36a6552, type: 3}
     - {fileID: 8300000, guid: 3c9f37b2f6091de48a1d7ee8231b2bc5, type: 3}
     - {fileID: 8300000, guid: 98843324779dd6e4ca0ba70cac405ddc, type: 3}
+  - id: mungel_bulb_burst
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: f18143c265c9568499952f7084a0cd47, type: 3}
+    - {fileID: 8300000, guid: bfeee21745191fe409d94acbb2b6cc80, type: 3}
+    - {fileID: 8300000, guid: 75697e4a1033df342bca7b3d23c0e311, type: 3}
+  - id: mungel_coconut_burst
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 432dd94a51ea655438cc1dd9877bee07, type: 3}
+    - {fileID: 8300000, guid: 64599a556591f0a4a9ad416b1d10083d, type: 3}
+    - {fileID: 8300000, guid: f6c072beaaf143e46bd3f218c5e8c57e, type: 3}
+    - {fileID: 8300000, guid: 82f437b525ca50640876ff28470ad8ef, type: 3}
+  - id: mungel_drum
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 0dc1c6bf15271a44da7c54484b84d068, type: 3}
+    - {fileID: 8300000, guid: b39b07aaee1e7154f95662a58f208e90, type: 3}
+    - {fileID: 8300000, guid: fa04ad03e5e8c134abd810fb211592f0, type: 3}
+    - {fileID: 8300000, guid: 38210f81a6bea2144b27573995eb71b0, type: 3}
+  - id: mungel_golden_nut
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 60fa09091b622684296b6021a1cbbc68, type: 3}
+    - {fileID: 8300000, guid: 282967405c3996a4591b860cff955d85, type: 3}
+  - id: mungel_grove_blooms
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 56d57d7cba419eb4c80f0569b73f7eec, type: 3}
+  - id: mungel_hug
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 0eb5c2c9350303043b24d6479e660a22, type: 3}
+    - {fileID: 8300000, guid: 98c0641e140df424dbb52b688c1b5710, type: 3}
+  - id: mungel_land
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 26653d5c451cc0842bda469a084d53ce, type: 3}
+    - {fileID: 8300000, guid: ffe0dfa2955b15a42b52f4c3b4a538b6, type: 3}
+    - {fileID: 8300000, guid: e736e9c16397f54439d2d67df2e4e81b, type: 3}
+  - id: mungel_liana_snaps
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 9f3edc1345df63f4084906ebffb569bc, type: 3}
+    - {fileID: 8300000, guid: 4b1be0f1cab11cc4aa0de4de9fd8346b, type: 3}
+  - id: mungel_mango
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 03517937aa3b8a348915f9ba5a228e8e, type: 3}
+    - {fileID: 8300000, guid: 423c6db62e4c1d347b318ab4a2c45c1b, type: 3}
+  - id: mungel_monsoon
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 2db8e903d5176514985c7920bab3ecdf, type: 3}
+  - id: mungel_peels
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 2a3040063595af1479de55df2fe88a61, type: 3}
+    - {fileID: 8300000, guid: 8ece61599cfdcf248a2c8a8a2da32c9f, type: 3}
+  - id: mungel_phase
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 390879c86ad82b44094d894b25004368, type: 3}
+  - id: mungel_pounce
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: d134ae6ff10167c44b3c1f52f7fb144e, type: 3}
+    - {fileID: 8300000, guid: d0db47d589517c44397a729f4cbb2444, type: 3}
+  - id: mungel_roots
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 8f7233e9c67b7a842869628f3a7de9a7, type: 3}
+    - {fileID: 8300000, guid: 1a495f58a09ef1844ae2c4a1d7934124, type: 3}
+    - {fileID: 8300000, guid: f30d7d842a1cb824288640a31113887c, type: 3}
+  - id: mungel_slip
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 733b326efdff22948ad51e39792d7912, type: 3}
+    - {fileID: 8300000, guid: 694e526f5d9bba043bf5f859550eb25f, type: 3}
+  - id: mungel_stampede
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 2965ff6a0b89439479f41d24dbcd3ca9, type: 3}
+    - {fileID: 8300000, guid: d8d61a4d9a56fe84f8242cefd267b1c9, type: 3}
+  - id: mungel_swing
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 83596082d8b50b342a82d7fe539b1bde, type: 3}
+    - {fileID: 8300000, guid: 5eb2c352faa7d1f47801fc0cf4949110, type: 3}
+  - id: mungel_throw
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: babcf4cd951326f4fb1d0b93faea8070, type: 3}
+    - {fileID: 8300000, guid: b7f65323a4ae38c4a9248fe7e3233983, type: 3}
+    - {fileID: 8300000, guid: bee8314039ce86d4a98642b980bf2b29, type: 3}
+  - id: mungel_thunder
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 30d2a856be851b341a93d350d8fb518f, type: 3}
+    - {fileID: 8300000, guid: 95a9e695f3121484fa07689b90e7ca1c, type: 3}
+  - id: mungel_vanish
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 0fc236cb28a080b4f9d3eabc99d35d52, type: 3}
+    - {fileID: 8300000, guid: 816516255cbe5684183a9cf08e2d0859, type: 3}
+  - id: mungel_vine_falls
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 5ab00f9935399ac44b21edb1475f6f2e, type: 3}
+  - id: mungel_vine_rises
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 21dbc72c895e19d4e93bd1d52bd5ae3e, type: 3}
+  - id: mungel_whip
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: fba18d87a73995d40bf280d0ebcf68a3, type: 3}
+    - {fileID: 8300000, guid: fd55ca2e7063a294eb9da19e03632b2c, type: 3}
+    - {fileID: 8300000, guid: 27cea482692343d4b8fed84da7bd9055, type: 3}
   - id: music_base
     category: 5
     clips:
@@ -425,6 +753,32 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 78eba1c0155d8f14792045774d282e05, type: 3}
     - {fileID: 8300000, guid: ef9dce49b0a661d4497f8479216d6e63, type: 3}
+  - id: neon_on
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 25b7c90bbe14ba24ba9b00b6b63c592a, type: 3}
+    - {fileID: 8300000, guid: 481ce3303cbfecc40a5fd90114c8ae79, type: 3}
+  - id: net_rope_cut
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 7243053f8e5e8c840a59ad6dc39c50ed, type: 3}
+    - {fileID: 8300000, guid: a2c0578f572b83b4db956b6d820fec33, type: 3}
+  - id: peanut_call
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: af98c113aa34f7943887df036838f00b, type: 3}
+    - {fileID: 8300000, guid: 38c0421f82b46a145813c80947ff324a, type: 3}
+    - {fileID: 8300000, guid: f3ae10abe9234d8489accdb1c568f1ee, type: 3}
+    - {fileID: 8300000, guid: 5f15734cd67809d49b20ad63827e24cf, type: 3}
+  - id: peanut_squawk
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: d2e97f989f901024dafb4f77a6ae14db, type: 3}
+    - {fileID: 8300000, guid: b3f5c014a02f8db41907a864846cf1bd, type: 3}
+  - id: pilot_boat_run
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: d5725b80b2d9be94a8e4dab0e54d422b, type: 3}
   - id: pivot_start
     category: 3
     clips:
@@ -711,6 +1065,16 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 6412cd2d41256f14887e62befef6507a, type: 3}
     - {fileID: 8300000, guid: be747dd7dfb0aac4db76b4e363816ccd, type: 3}
+  - id: splash_body
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 5fde9c6ed0e34fa44ba71309246e5bde, type: 3}
+    - {fileID: 8300000, guid: 449ea9fcb13f1ed47953ace54b667ad3, type: 3}
+    - {fileID: 8300000, guid: 66d2c3ad013de9d4faf5b84290ec2846, type: 3}
+  - id: spout_run
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 037d9f3d05fc236438b37f2c263ddf30, type: 3}
   - id: sprinkler
     category: 3
     clips:
@@ -898,6 +1262,24 @@ MonoBehaviour:
     category: 3
     clips:
     - {fileID: 8300000, guid: 62afb17c4324f5c4aad1b8c9ff7067a2, type: 3}
+  - id: sub_rise
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 1b2b6779d5b107244b5127eb940fd70d, type: 3}
+  - id: tank_burst
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: adba2d30d6447704fa371ddd7d0d2d10, type: 3}
+  - id: tank_crack
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: f25e2fc6e3a7984449cf1253f837f6fc, type: 3}
+    - {fileID: 8300000, guid: 44d6ab4251f70334cbce6491041745a5, type: 3}
+    - {fileID: 8300000, guid: e79feb93fe55c7a49ae1f58055ab2d82, type: 3}
+  - id: tank_flood
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 417c5981d7bda1d4f916d1de66d96fd1, type: 3}
   - id: train_brake
     category: 3
     clips:
@@ -966,12 +1348,38 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 44b48809884acfc48aa3045a17083f53, type: 3}
     - {fileID: 8300000, guid: 4868f9207ae295e45bfc3025163e07f9, type: 3}
     - {fileID: 8300000, guid: 6181e8736568320458480f3beb11c67d, type: 3}
+  - id: water_cannon
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 9d9e05f914eb8c64e8fa179d29776c1d, type: 3}
+  - id: water_cannon_end
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 3653e6f9eb6f1034180944d6ca1e5acf, type: 3}
+    - {fileID: 8300000, guid: 4031eec21336ecf4380dd74fbd3828d0, type: 3}
+  - id: wave_run
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 3bd418f3e0377554db5536a9cb349d22, type: 3}
   - id: weapon_swap
     category: 0
     clips:
     - {fileID: 8300000, guid: 5d027a6d3e1b0a044884111cdb998cbc, type: 3}
     - {fileID: 8300000, guid: 3432ee9d91008dd4badbb30630368826, type: 3}
     - {fileID: 8300000, guid: 79bfd9a36814dc84980993e9d5b044d0, type: 3}
+  - id: whale_breach
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 270b1228f5836524880d7fc879b52c12, type: 3}
+  - id: whale_slap
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 9f9c4186e7d25d444964e0151a1cdfeb, type: 3}
+  - id: whale_song
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 278bfc7738a26cc44bd3f8bca5b1c64c, type: 3}
+    - {fileID: 8300000, guid: 871bb42766b135a4390107de562db6cf, type: 3}
   - id: whiteout_wind
     category: 3
     clips:

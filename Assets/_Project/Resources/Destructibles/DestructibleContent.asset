@@ -152,3 +152,15 @@ MonoBehaviour:
       count: 0
     - piece: Sandbags_Wall
       count: 8
+  - mapId: harbor
+    counts:
+    - piece: Barrel_Explosive
+      count: 14
+    - piece: GasCanister
+      count: 8
+    - piece: Crate_Breakable
+      count: 16
+    - piece: Fence_Planks
+      count: 0
+    - piece: Sandbags_Wall
+      count: 5

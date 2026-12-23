@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9033bf117dd44132ba144a203555901, type: 3}
+  m_Name: Container_CorpseDschungelmungel
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.ContainerDefinition
+  id: corpsedschungelmungel
+  displayName: The Dschungelmungel
+  description: 'An apron with banana stains, a watering plan for eleven years, and a pay slip of the Queen of Bananas: M. Ungel, cook.'
+  table: {fileID: 11400000, guid: 9de51355e5737584a9ad991b11f835e8, type: 2}
+  guaranteed:
+  - item: {fileID: 11400000, guid: 6b7dbd4df35073548ba8f715bd60112a, type: 2}
+    weight: 1
+    minCount: 50
+    maxCount: 70
+  - item: {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: 6172d34d0eb718041833024041e00cd1, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 18517e94d87d1d5418399b16962337ca, type: 2}
+    weight: 0.4
+    minCount: 1
+    maxCount: 1
+  minItems: 2
+  maxItems: 3
+  bonusTable: {fileID: 11400000, guid: 1679b3d2c4dc54a5eb753cc4cd353ab3, type: 2}
+  bonusMin: 1
+  bonusMax: 2
+  trophy: {fileID: 11400000, guid: c5cd8cceeb2041847b51ebfa7e3bb067, type: 2}
+  searchSeconds: 2.2
+  revealSeconds: 0.6
