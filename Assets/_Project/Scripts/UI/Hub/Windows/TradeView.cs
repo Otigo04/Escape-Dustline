@@ -314,7 +314,7 @@ namespace Dustline.UI
         }
 
         // A thin bar on the right shows that there is more below, since no half row gives it away. Not a touch target.
-        static void ScrollBar(ScrollView list)
+        internal static void ScrollBar(ScrollView list)
         {
             var bar = UiKit.Div("trade-bar");
             var thumb = UiKit.Div("trade-bar-thumb");

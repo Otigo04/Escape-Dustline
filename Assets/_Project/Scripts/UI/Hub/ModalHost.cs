@@ -362,6 +362,17 @@ namespace Dustline.UI
             if (room <= 0f || needed <= 0f || float.IsNaN(room) || float.IsNaN(needed))
                 return;
 
+            // a page that takes the height it gets (PageFit) needs no shrinking, also when a line of guidance comes or goes
+            VisualElement fitting = content.Q(className: PageFit.Class);
+            if (fitting != null)
+            {
+                float least = fitting.layout.y + PageFit.Least;
+                float full = float.IsNaN(least) ? 1f : Mathf.Min(1f, room / least);
+                if (Mathf.Abs(full - fit) > 0.005f)
+                    SetFit(full);
+                return;
+            }
+
             // only ever smaller while a window is open, so it cannot swing back and forth
             float wanted = Mathf.Min(1f, room / needed);
             if (wanted < fit - 0.005f)

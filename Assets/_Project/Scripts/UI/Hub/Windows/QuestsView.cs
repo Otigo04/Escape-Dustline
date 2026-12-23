@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // Quests, two places, one view (questline masterplan). The Quests page of a trader: his questline by chapter on the
-    // left, the picked quest on the right with what he says, the objectives with their progress, the reward and the
+    // left (narrow), the picked quest as the main part of the page on the right with what he says, the objectives with their progress, the reward and the
     // buttons that move it on (accept, turn in, pick an option, deliver, a new crate, give up). The journal on the
     // Character screen: every open quest of every giver, grouped into ready / active / available, the same right side.
     // A chip switches to Mara's main story in both. Styled in Resources/UI/Quests.uss, every row has a fixed height so a
@@ -90,6 +90,7 @@ namespace Dustline.UI
             list.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             list.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
             DragScroll.Enable(list);
+            TradeView.ScrollBar(list);
 
             list.Add(Chips(ctx, stock, book));
             if (journal && !story)
@@ -329,6 +330,7 @@ namespace Dustline.UI
             scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             scroll.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
             DragScroll.Enable(scroll);
+            TradeView.ScrollBar(scroll);
 
             string said = reply ?? (status == QuestStatus.Done || status == QuestStatus.Ready ? book.TurnInText(q) : q.offer);
             if (status == QuestStatus.Ready && string.IsNullOrEmpty(said))
@@ -349,12 +351,14 @@ namespace Dustline.UI
             if (later != null)
                 scroll.Add(UiKit.Text(later, "quest-later"));
             side.Add(scroll);
-            // the reward sits outside the scrolling text, so it is always in sight
-            side.Add(RewardRow(ctx, book, q.reward, picked));
+            // reward and buttons sit outside the scrolling text, side by side where there is room, always in sight
+            var foot = UiKit.Div("quest-foot");
+            foot.Add(RewardRow(ctx, book, q.reward, picked));
 
             var buttons = UiKit.Div("quest-buttons");
             AddButtons(buttons, ctx, stock, book, q, status, delivery, saved);
-            side.Add(buttons);
+            foot.Add(buttons);
+            side.Add(foot);
         }
 
         // "REWARD" and one chip per part: XP, coins and crystals with their icons, items with theirs, titles as text.

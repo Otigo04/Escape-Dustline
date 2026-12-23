@@ -7,6 +7,10 @@ namespace Dustline.UI
     // window shrinking the whole page (ModalHost scales content that is too tall).
     public static class PageFit
     {
+        // marks such a part: ModalHost leaves the page at full size, since it takes the height it gets
+        public const string Class = "page-fit";
+        public const float Least = 300f;
+
         // above: a guess of what sits above the part, used until the page is laid out; margin: the header of the window
         public static void Fill(VisualElement body, VisualElement root, float above, float margin = 60f)
         {
@@ -19,7 +23,8 @@ namespace Dustline.UI
             }
             if (room <= 0f)
                 return;
-            root.style.height = Mathf.Max(300f, room - above);
+            root.AddToClassList(Class);
+            root.style.height = Mathf.Max(Least, room - above);
             root.style.flexGrow = 0f;
             root.style.flexShrink = 0f;
             // once laid out: exactly the room below where the page really starts (the guess above stays on the safe side)
@@ -38,7 +43,7 @@ namespace Dustline.UI
                     watched.RegisterCallback<GeometryChangedEvent>(FitAgain);
                 }
                 float exact = window.layout.height - root.layout.y - 6f;
-                if (!float.IsNaN(exact) && exact > 300f && Mathf.Abs(exact - root.layout.height) > 2f)
+                if (!float.IsNaN(exact) && exact > Least && Mathf.Abs(exact - root.layout.height) > 2f)
                     root.style.height = exact;
             }
             root.RegisterCallback<GeometryChangedEvent>(FitAgain);
