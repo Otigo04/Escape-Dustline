@@ -27,7 +27,7 @@ namespace Dustline.Raid
         public static readonly Prop[] Streets =
         {
             // the market: the festival was to begin at noon. One row of stalls behind the fountain, the way to the town hall stays open
-            P("Stall_A", -13.4f, 26f), P("Stall_B", -8.4f, 26f), P("Stall_C", 6.6f, 27.6f), P("Stall_A", 11.4f, 27.6f), P("CrateStack", -10.9f, 28.4f), P("CrateStack", 9f, 30.2f),
+            P("Stall_A", -13.4f, 26f), P("Stall_B", -8.4f, 26f), P("Stall_C", 6.6f, 27.6f), P("Stall_A", 11.4f, 27.6f), P("CrateStack", -10.9f, 29.3f), P("CrateStack", 9f, 30.2f),
             P("Bench", -5.4f, 12f, 270f), P("Bench", 0f, 17.6f), P("Bench", 0f, 6.8f, 180f),
             P("Planter", -4.6f, 34f), P("Planter", 4.6f, 34f), P("Planter", -4.6f, 40f), P("Planter", 4.6f, 40f), P("Lantern", -4.6f, 37f), P("Lantern", 4.6f, 37f), P("PosterColumn", 8.6f, 36.6f),
             // the café in the south east corner, its chairs still out
