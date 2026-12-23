@@ -1,8 +1,24 @@
-# Morgen weitermachen (Stand 22.12., 1 Uhr nachts, PC)
+# Morgen weitermachen (Stand 23.12., nachts, PC)
+
+Zuerst `git pull`, dann diese Datei, dann in `docs/next-session.md` den Abschnitt „23.12., PC“. Gearbeitet wird auf dem Branch `quarry` (enthält alles Bisherige), noch nicht in `main`.
+
+## Hier geht es weiter
+
+1. **Rückmeldung von Orhan abwarten:** Eine Runde Kestrel Quarry spielen: Passt die Schwierigkeit von The Powderman? Ist die Lautstärke von Musik und Effekten jetzt angenehm?
+2. **Quarry, im Spiel noch nicht angesehen:** Schüsse aus der Gondel, Laster auf den Rampen, Wiederfüllen des Sees.
+3. **Sounds ohne Aufnahme:** `wolf_yelp` (Wolfsjaulen), `kestrel_call` und `kestrel_cry` (Falkenruf).
+4. **Nur auf Ansage von Orhan:** nach `main` mergen, APK bauen (Punkte 1 bis 4 unten), am Handy messen.
+5. **Danach:** nächste Karte laut `docs/karten-plan.md`.
+
+Nur auf dem PC, nicht im Repo: Rohaufnahmen in `.claude/audio-raw` (`python tools/audio/master.py .claude/audio-raw AUSGABE`), Prüfskripte in `.claude/check-scripts` (enthalten noch Pfade in den alten Temp-Ordner). Vor jedem Skript in Unity prüfen, ob Orhan gerade spielt.
+
+---
+
+# Ältere Liste (Stand 22.12., 1 Uhr nachts, PC)
 
 Zuerst `git pull`, dann diese Datei, dann `docs/next-session.md` (Details je Bereich). Gearbeitet wird auf dem Branch `layout-verdichten`, noch nicht in `main`.
 
-## 0. Heute zuerst
+## 0. Damals zuerst
 
 1. **APK bauen und messen (von Orhan am 22.12. verschoben, erst auf Ansage).** Der Build vom 22.12. um 1:08 brach nach wenigen Sekunden ab: `Build process aborted (Detecting Android SDK)`. Grund ungeklärt. Zuerst in Unity unter Preferences > External Tools prüfen, ob SDK, NDK und JDK gefunden werden, dann `Dustline > Build Android Dev APK`. `Builds/Android/Dustline-dev.apk` ist noch die alte vom 21.12. (166,7 MB, ohne Industrial-Map).
 2. **Größe vergleichen.** Alt unkomprimiert: Meshes 176 MB, Bilder 50 MB, Compute-Shader 30,8 MB (27,5 davon aus `com.unity.ai.inference`). Im neuen Build prüfen, ob `InferenceShaderStripper` wirkt; er lief noch in keinem Build. Danach auch `Dustline > Build Android Release APK` (neu, ohne Dev-Anteile).
