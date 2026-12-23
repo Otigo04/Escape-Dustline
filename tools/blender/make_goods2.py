@@ -765,7 +765,76 @@ def q_evac_order():
     return r
 
 
-GOODS = [q_letter, q_blast_log, q_falcon_sketch, q_evac_order, q_search_book, q_pilot_log, q_gondola_ticket, q_signal_log, q_passenger_list, q_arrived_flap, q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
+# ---------------------------------------------------------------- Old Tungelheim
+
+def q_clock_roll():
+    r = root("q_clock_roll")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -20, 180))
+    # a paper strip, half unrolled: forty small ticks and six thick ones
+    box("Strip", (0.62, 0.01, 0.24), (-0.04, 0.012, 0), m('paper'), t, 0)
+    box("Edge", (0.62, 0.004, 0.012), (-0.04, 0.0185, 0.1), m('gold_d'), t, 0)
+    box("Edge2", (0.62, 0.004, 0.012), (-0.04, 0.0185, -0.1), m('gold_d'), t, 0)
+    for i in range(11):
+        box("Tick", (0.009, 0.004, 0.05), (-0.325 + i * 0.026, 0.019, 0.035), m('steel_d'), t, 0, rot=(0, (i * 7) % 9 - 4, 0))
+    for i in range(6):
+        box("Turn", (0.022, 0.005, 0.12), (-0.01 + i * 0.037, 0.019, 0), m('ruby'), t, 0, rot=(0, (i * 5) % 7 - 3, 0))
+    cyl("Roll", 0.095, 0.24, (0.28, 0.1, 0), m('paper'), t, 14, rot=FWD)
+    cyl("Core", 0.05, 0.262, (0.28, 0.1, 0), m('wood'), t, 10, rot=FWD)
+    cyl("Pin", 0.02, 0.3, (0.28, 0.1, 0), m('brass'), t, 8, rot=FWD)
+    # the key it was all about
+    cyl("Shaft", 0.013, 0.2, (-0.14, 0.03, -0.19), m('brass'), t, 8, rot=SIDE)
+    ring("Bow", 0.045, 0.013, (-0.28, 0.03, -0.19), m('brass'), t, axis="y")
+    box("Bit", (0.03, 0.014, 0.05), (-0.055, 0.03, -0.212), m('gold_d'), t, 0)
+    return r
+
+
+def q_door_page():
+    r = root("q_door_page")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -12, 0))
+    # it stands, so the big clumsy writing can be seen
+    box("Page", (0.46, 0.6, 0.012), (0, 0.3, 0), m('white'), t, 0.006)
+    for i in range(8):
+        box("Rule", (0.42, 0.005, 0.004), (0, 0.47 - i * 0.056, 0.007), m('crystal_d'), t, 0)
+    box("Margin", (0.006, 0.58, 0.004), (0.15, 0.3, 0.008), m('red'), t, 0)
+    for i, (w, ok) in enumerate(((0.2, 1), (0.14, 1), (0.23, 0), (0.17, 1), (0.21, 1), (0.12, 0), (0.18, 1))):
+        y = 0.448 - i * 0.056
+        box("Name", (w, 0.022, 0.006), (0.13 - w / 2, y, 0.01), m('ribbon' if ok else 'ruby'), t, 0.003, rot=(0, 0, (i * 3) % 5 - 2))
+        box("Tick", (0.026, 0.026, 0.006), (0.188, y, 0.01), m('green' if ok else 'ruby'), t, 0, rot=(0, 0, 45))
+    # torn off its nail
+    cyl("Hole", 0.017, 0.006, (0, 0.555, 0.008), m('black'), t, 8, rot=FWD)
+    box("Tear", (0.012, 0.045, 0.006), (0.004, 0.585, 0.008), m('black'), t, 0)
+    # flour
+    for x, y, k in ((-0.15, 0.12, 0.05), (-0.09, 0.07, 0.03), (0.12, 0.05, 0.035)):
+        blob("Flour", (k, k * 0.8, 0.008), (x, y, 0.01), m('snow'), t, 1)
+    return r
+
+
+def q_mayor_chain():
+    r = root("q_mayor_chain")
+    t = lp.empty("Pad", (0, 0, 0), r, (0, -10, 0))
+    # links in a wide loop, heavy plates between them
+    n = 15
+    for i in range(n):
+        a = math.radians(-90 + 18 + (360 - 36) * i / (n - 1))
+        x, y = 0.25 * math.cos(a), 0.42 + 0.24 * math.sin(a)
+        if i % 2:
+            box("Plate", (0.075, 0.055, 0.022), (x, y, 0), m('gold' if i != 5 else 'silver_d'), t, 0.008, rot=(0, 0, math.degrees(a) + 90))
+            cyl("Stone", 0.014, 0.012, (x, y, 0.015), m('ruby'), t, 8, rot=FWD)
+        else:
+            ring("Link", 0.028, 0.009, (x, y, 0), m('gold_l'), t, axis="z")
+    # the medallion with the bull of the town
+    cyl("Medal", 0.13, 0.03, (0, 0.13, 0.01), m('gold'), t, 16, rot=FWD)
+    ring("Rim", 0.125, 0.012, (0, 0.13, 0.026), m('gold_l'), t, axis="z")
+    blob("Head", (0.042, 0.056, 0.02), (0, 0.115, 0.03), m('ruby'), t, 1)
+    box("Brow", (0.1, 0.026, 0.02), (0, 0.15, 0.033), m('ruby'), t, 0.005)
+    for s in (-1, 1):
+        pipe("Horn", [(s * 0.045, 0.155, 0.034), (s * 0.082, 0.165, 0.034), (s * 0.09, 0.2, 0.034)], 0.011, m('white'), t, 6)
+    # where the plating is gone
+    box("Worn", (0.05, 0.02, 0.006), (-0.07, 0.06, 0.027), m('silver_d'), t, 0, rot=(0, 0, 40))
+    return r
+
+
+GOODS = [q_clock_roll, q_door_page, q_mayor_chain, q_letter, q_blast_log, q_falcon_sketch, q_evac_order, q_search_book, q_pilot_log, q_gondola_ticket, q_signal_log, q_passenger_list, q_arrived_flap, q_harvest_log, q_whetstone, q_combine_box, dead_flashlight, padlock, paint_can, rope_coil, hammer, video_tape, alarm_clock, pill_bottle, thermos, engine_piston, walkie_talkie,
          stethoscope, map_case, geiger_counter, microscope, pocket_generator, satellite_receiver,
          lucky_dice, snow_globe, bowling_trophy, perfume_bottle, gold_tooth, brass_compass, silver_coins, vintage_camera, war_medal, music_box,
          golden_duck, ruby_brooch, marble_bust, crystal_skull]
