@@ -2,7 +2,7 @@
 
 Stand 23.12.2026. Map-ID `checkpoint`, Szene `Raid_Checkpoint`, Level 22 und `Q-MAIN-4-03`, Schwierigkeit schwer. Texte im Spiel englisch, Dokumente deutsch, Kommentare im Code englisch und knapp.
 
-**Auftrag von Orhan:** „ein richtig geiler Ort, so richtig viel Zeug, viel Action“, ein bisschen größer als die letzten Karten. **Keine Karte darf aufgebaut sein wie eine andere, jede ist einzigartig.** Keine Container-Rätsel, nichts Repetitives. Kein Nachschub, man muss in Ruhe looten können. **Der Boss kommt später:** Orhan schickt eine eigene Anweisung. Bis dahin bleibt sein Platz frei, niemand erfindet Boss, Angriffe oder Geschichte dazu.
+**Auftrag von Orhan:** „ein richtig geiler Ort, so richtig viel Zeug, viel Action“, ein bisschen größer als die letzten Karten. **Keine Karte darf aufgebaut sein wie eine andere, jede ist einzigartig.** Keine Container-Rätsel, nichts Repetitives. Kein Nachschub, man muss in Ruhe looten können. Der Boss heißt **Paulingo** (Vorgabe in Abschnitt 3).
 
 ## 1. Die Idee
 
@@ -51,7 +51,7 @@ Palette und Leuchtfarben stehen in `tools/blender/checkpoint/kit.py`; die Farben
 | TheEye | (20, 46), 0 und 4 | runder Turm, Schaltraum der Scheinwerfer | 0.8 |
 | River | (58, 0) | Fluss, Zero Bridge mit der weißen Linie, Fährfloß, Angelsteg | 0.6 |
 | FarSide | (100, -29) | Dorfplatz, Café, Duty Free, Gästehaus, Kapelle, Kirschallee, Grenzhaus | 0.6 |
-| ZeroPlaza | (100, 48) | runder Festplatz mit Fahnen, Bühne am Rand, für den Boss freigehalten | später |
+| ZeroPlaza | (100, 48) | runder Festplatz mit Fahnen, Bühne am Rand, Arena von Paulingo, vier Hydranten | 0.9 |
 
 **Kein leerer Meter:** Vom Start bis zum Grenzhaus kommt alle 20 bis 25 m etwas Neues. Jede Zone hat zwei Wege hinein und hinaus. Straßen und Wege führen sichtbar weiter (im Westen die Landstraße mit noch mehr Autos hinter dem Rand, im Osten die Allee, Fluss und Mauer laufen über den Rand hinaus).
 
@@ -79,7 +79,31 @@ Palette und Leuchtfarben stehen in `tools/blender/checkpoint/kit.py`; die Farben
   - *Lost Luggage* „ALL BAGS MUST GO“: Das Kofferband dreht durch und schießt zwanzig Koffer in hohem Bogen über Halle und Streifen, jeder platzt beim Aufprall auf.
   - *Confiscated Fireworks* „WHO KEEPS FIREWORKS IN A SHED“: Der Schuppen im Hof brennt. 40 s Raketen in allen Farben, ein paar fliegen flach (Bahnen am Boden), dazu Schätze aus dem gesprengten Schuppen. Gegner nahebei sind geblendet.
   - *Thunderstorm* „THE WIRE HUMS“: Blitze schlagen in Masten, Draht und Minenfeld (Bodenring 2 s vorher), Ketten von Minen gehen hoch, elektrische Schlösser springen auf: vier Schränke in der Mauer.
-- **Boss-Haken:** `BossHome` und die Arena bleiben frei und eben. `MapBosses` und Prefabs erst, wenn der Boss da ist; die Karte muss ohne Boss vollständig laufen (Tests dürfen das für diese eine Karte erlauben). Der Platzhaltername in `RaidMaps` bleibt stehen.
+- **Boss:** Paulingo auf dem Festplatz, siehe unten. Arena frei und eben, `BossVault` von Anfang an wie bei den anderen Bossen.
+
+### Paulingo (`paulingo`, Vorgabe von Orhan vom 23.12.2026)
+
+**Vorgabe:** Er heißt genau „Paulingo“. Hauptfähigkeit: Er wirft Molotowcocktails. Er ruft kleine Raider herbei, die auch Molotows werfen. **Je weniger Leben er hat, desto stärker wird er**, mit Phasen, die ihn sichtbar verändern. Schlicht schwarz gekleidet, Kapuze, Sturmhaube wie ein Räuber, etwas größer als normal. Dazu weitere starke Angriffe.
+
+**Figur:** Räuber, ganz in Schwarz: Kapuzenpulli mit hochgezogener Kapuze, gestrickte Sturmhaube mit Augenschlitzen, Handschuhe, Turnschuhe, Gurt mit klirrenden Flaschen, Beutesack über der Schulter. Maßstab 1,35. Das Schwarz braucht Kanten, Falten und einen warmen Feuerschein als Randlicht, damit er auf dem hellen Festplatz nicht zum Fleck wird. Einzige Farbe: die glühenden Lappen der Flaschen.
+**Leben:** 1750, Phasen bei 65 % und 30 %. Zusätzlich steigen Tempo, Wurffolge und Schaden **stufenlos** mit dem fehlenden Leben (bis +35 % Tempo, +30 % Schaden), rein und testbar in `PaulingoPlan`.
+**Aussehen je Phase:** 1 Kapuze auf, Sack über der Schulter. 2 Kapuze fällt, Sack brennt, eine Flasche in jeder Hand. 3 er steht selbst in Flammen, Ärmel verkohlt, Augen glühen.
+**Der Trick im Kampf:** Holt er aus, leuchtet die Flasche. **Schießt man ihm die Flasche aus der Hand, brennt er selbst**: 3 s benommen, anderthalbfacher Schaden. Fliegende Flaschen lassen sich in der Luft zerschießen. Vier **Hydranten** am Platzrand (`CheckpointPlan.Hydrants`): anschießen, 6 s Wasserfontäne löscht alles im Umkreis von 6 m, danach 25 s Pause.
+
+Feuerpfützen brennen 6 s, höchstens 10 gleichzeitig, immer mit einem freien Weg. Jeden Angriff sieht man kommen, nie derselbe zweimal hintereinander.
+1. **Molotov** „HAVE A DRINK!“: Bogenwurf auf den Spieler, Bodenring 0,9 s, Pfütze 2,5 m.
+2. **Round on Me** „THIS ROUND'S ON ME!“: drei, später fünf Flaschen als Fächer mit Lücken, zielt vor den laufenden Spieler.
+3. **The Crew** „BOYS! LIGHT IT UP!“: pfeift, zwei kleine Maskierte (`Matchstick`) klettern über den Platzrand und werfen kleine Molotows. **Ausnahme von „kein Nachschub“, ausdrücklich von Orhan gewünscht:** nur im Bosskampf, höchstens drei zugleich, höchstens acht im ganzen Kampf, sie verlassen den Platz nicht, zählen nicht für `EnemiesMin/Max`, geben kaum Beute, und fliehen, wenn Paulingo fällt oder der Kampf abbricht.
+4. **Fuse** „CATCH ME IF YOU CAN!“: sprintet mit leckem Kanister um den Spieler, die Benzinspur glänzt 1,2 s und geht dann der Länge nach hoch. Rechtzeitig heraustreten oder die Spur selbst mit einem Schuss zünden, solange er darauf steht: Dann trifft sie ihn.
+5. **Smoke and Sack** „NOW YOU SEE ME...“: Rauchbombe, er ist weg, Fußspuren zeigen den Weg, dann schwingt er von der Seite den schweren Beutesack (Halbkreis 3 m, 0,8 s Warnung). Danebengeschlagen fallen Münzen heraus.
+6. **Hold-Up** „HANDS UP!“: abgesägte Flinte, Kegel 9 m, 1 s Warnung, zwei Schüsse, der zweite neu gezielt.
+7. beim Wechsel auf 65 % und danach selten **The Getaway** „WHERE'S MY RIDE?“: Ein schwarzer Fluchtwagen rast quer über den Platz (`CheckpointPlan.GetawayLane`, Bahn 1,6 s vorher), plättet alles, zieht Feuer hinter sich her und setzt zwei Matchsticks ab, sofern die Grenze es erlaubt.
+8. ab 65 % **Ring of Fire** „NOBODY LEAVES!“: ein Feuerring um den Platz zieht sich zusammen, zwei Lücken wandern langsam. Hindurch oder mit der Rolle.
+9. ab 30 % **Burning Man** „NOW I'M WARM!“: zündet sich selbst an, jeder Schritt hinterlässt Flammen, drei Sturmläufe. Im Wasser eines Hydranten zischt er aus: 4 s benommen.
+10. ab 30 % **Last Call** „LAST CALL!“: wirft einen ganzen Kasten hoch, zwölf Flaschen regnen in einem Muster mit klaren sicheren Bahnen.
+**Tod:** Das Feuer geht aus, er zieht die Haube ab, darunter ein ganz gewöhnliches Gesicht. „Heh. I just wanted across.“ Trophäe `paulingo_mask` „Paulingo's Mask“.
+
+**Geschichte (Vorschlag, Orhan darf ändern):** Paulingo hat die Bank von Tungelheim ausgeraubt und wollte mit dem Sack über die Grenze. Er stand als Einziger nicht in der Schlange. Drüben gab es nichts zu kaufen und niemanden zu bestehlen: Alles war umsonst. Das hat er nicht verkraftet.
 
 ## 4. Grenzen fürs Handy
 
@@ -111,6 +135,7 @@ Je Bild höchstens 130 Draw Calls ohne Gegner. Statische Teile in Stücken von 3
 | **P4 Ausstattung** | `tools/blender/checkpoint/props.py` und ihre FBX |
 | **T1 Grenztechnik** | `Scripts/Raid/Checkpoint/`: `Searchlight*`, `BorderAlarm`, `BorderGate`, `WallTurret`, `WallGun`, `BorderMine*`, `LuggageBelt`, `RopeRaft`, `EscapeLine`, `VisaDesk`, `BorderPaths*`; `PlayerController.cs`; Tests `CheckpointBorderTests` |
 | **T2 Ereignisse, Ende** | `Scripts/Raid/Checkpoint/`: `CheckpointDirector*`, `CheckpointContent`, `CheckpointEventPlan`, `Breakthrough`, `PatchworkBalloon`, `BorderOpen`, `LostLuggage`, `ShedFireworks`, `WireStorm`; `RaidClock.cs`, `RaidEscalation.cs`, `FactionFeud.cs`, `StormToll.cs`, `ExtractionZone.cs`, `ExitRules.cs`, `RaidClockView.cs`, `MinimapView.cs`, `CheatEvents.cs`, `docs/events.md`; Tests `CheckpointEventTests`, `NoReinforcementsTests`, `CheatTests` |
+| **B Boss** | `Scripts/Enemies/Checkpoint/**`, `Editor/CheckpointEnemyBuilder.cs`, `tools/blender/paulingo/`, `boss_anim.py`, `render_boss_anim.py`, `BossMoves.cs`, `BossAnimator.cs`, `BossTrophies.cs`, `Art/Models/Checkpoint/Enemies/`, `BossClips.fbx`; Tests `PaulingoTests`, `BossMoveTests` |
 | **Q Quests, Lore** | `Resources/Quests/*.json`, `Scripts/Quests/**`, `EconomyContent.cs`, `docs/questline-masterplan.md`, `docs/karten-plan.md`; Tests `Quest*Tests`, `TraderContentTests` |
 
 `CheckpointPlan.cs`, `tools/blender/checkpoint/kit.py`, `tools/blender/make_checkpoint_kit.py`, dieses Dokument, Sounds, Musik, Unity und git gehören der Hauptsession. Wer dort oder in einem fremden Paket etwas braucht, schreibt es in seinen Abschlussbericht.
@@ -164,5 +189,6 @@ Ordner `Assets/_Project/Art/Models/Checkpoint/`. Ursprung Mitte der Grundfläche
 
 - **T1 liefert** `BorderAlarm.Current` mit `bool Ringing`, `event Action<bool> Changed`, `void Raise(Vector3 at)`, `void Silence(float seconds)` (Scheinwerfer, Alarm und Geschütze aus); `BorderGate.Current` mit `bool Shut`, `void ForceOpen(float seconds)`, `void Ram()`; `LuggageBelt.Current` mit `void Overdrive(float seconds)` und `Vector3 PointAt(float t)`; `BorderMines.TriggerAround(Vector3 at, float radius)`; `VisaDesk.Granted` (statisch, je Raid) mit `event Action GrantedChanged`; `BorderPaths.Travelling`.
 - **T2 liefert** `CheckpointDirector` (wie `QuarryDirector` und `OldTownDirector`: `Current`, `Force`, `IsRunning`, `PlaceOf`, `Changed`), `CheckpointContent` (Prefab-Liste in `Resources/Checkpoint`, befüllt durch `CheckpointContentBuilder` von M1), `ExitRule.Visa` für `border_house`. Nutzt die Schnittstellen von T1.
+- **B liefert** Prefab `Enemy_Paulingo`, `Enemy_Matchstick`, Leiche `Container_CorpsePaulingo` und stellt Hydranten und Fluchtwagen zur Laufzeit selbst auf (eigene Modelle). M1 trägt ihn in `MapBosses` und `RaidMaps` ein und hält Arena, Hydranten und `GetawayLane` frei.
 - **Q** legt in `QuestRaidDirector` die Haken `VisaStampedNow`, `BeltRiddenNow`, `AlarmRaisedNow`, `ZeroLineCrossedNow`, `WallGunKillNow` an; **T1** setzt sie.
 - **M1 stellt** Festes unter seinem Dateinamen auf. Scheinwerfer, Geschütze, Tor, Minen, Band, Floß, Seil, Schreibtische und alle Ereignisse stellen T1 und T2 zur Laufzeit auf, Orte aus `CheckpointPlan` oder `CheckpointLayout`. **M1 legt die Listen in `CheckpointLayout` als Erstes an** (`Exits`, `PlayerStarts`, `EventSpots`, `TankCourse`, `BalloonCourse`, `BeltCourse`, `Lockers`, `VaultSpot`, `Snipers`, `CrushableCars`, `SafePaths`), damit M2, T1 und T2 dagegen übersetzen können.

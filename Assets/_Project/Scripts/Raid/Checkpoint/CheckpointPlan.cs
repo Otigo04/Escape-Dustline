@@ -157,9 +157,13 @@ namespace Dustline.Raid
 
         // East of the river: a tidy little place that has been waiting for guests.
         public static readonly Rect FarVillage = Rect.MinMaxRect(74f, -72f, 126f, 14f);
-        // Kept free for the boss, whose design follows: a round, flat plaza. Nothing of the other packages reaches into it.
+        // The arena of Paulingo: a round, flat plaza. Nothing of the other packages reaches into it.
         public static readonly Vector3 BossHome = new Vector3(100f, 0f, 48f);
         public const float ArenaRadius = 21f, BossLeash = 28f;
+        // Shot open they put out the fire around them. They stand just inside the edge of the arena.
+        public static readonly Vector3[] Hydrants = { new Vector3(86.5f, 0f, 34.5f), new Vector3(113.5f, 0f, 34.5f), new Vector3(86.5f, 0f, 61.5f), new Vector3(113.5f, 0f, 61.5f) };
+        // His getaway car races through here from east to west: free of everything up to the edge of the map.
+        public static readonly Rect GetawayLane = Rect.MinMaxRect(74f, 45.5f, 130f, 50.5f);
 
         // Offices that stamp an exit visa, one is enough for the Border House.
         public static readonly Vector3[] VisaDesks = { new Vector3(-56f, 0f, 48f), new Vector3(-23f, 4f, 0f), new Vector3(20f, 4f, 46f) };
