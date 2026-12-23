@@ -80,18 +80,9 @@ namespace Dustline.Raid
             return mesh;
         }
 
-        // Both rings lie flat.
-        public static void Lay(Mesh tube, Vector3[] buffer, Vector3 from, float fromRadius, Vector3 to, float toRadius)
+        public static void Set(Mesh tube, Vector3[] rings)
         {
-            int around = buffer.Length / 2;
-            for (int i = 0; i < around; i++)
-            {
-                float a = i * Mathf.PI * 2f / around;
-                var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                buffer[i * 2] = from + out_ * fromRadius;
-                buffer[i * 2 + 1] = to + out_ * toRadius;
-            }
-            tube.vertices = buffer;
+            tube.vertices = rings;
             tube.RecalculateBounds();
         }
     }

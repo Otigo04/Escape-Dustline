@@ -130,7 +130,7 @@ namespace Dustline.Raid
 
         public static readonly Searchlight[] Searchlights =
         {
-            new Searchlight("gate_west", new Vector3(-27f, 10f, 14f), new Vector2(-46f, 16f), new Vector2(-46f, -16f)),
+            new Searchlight("gate_west", new Vector3(-27f, 10f, 14f), new Vector2(-39.5f, 17f), new Vector2(-39.5f, -17f)),
             new Searchlight("gate_east", new Vector3(-19f, 10f, 14f), new Vector2(0f, 9f), new Vector2(38f, 9f), new Vector2(38f, -9f)),
             new Searchlight("south", new Vector3(-19f, 10f, -44f), new Vector2(0f, -46f), new Vector2(40f, -46f)),
             new Searchlight("north", new Vector3(20f, 10f, 46f), new Vector2(0f, 58f), new Vector2(2f, 38f), new Vector2(40f, 36f)),

@@ -51,7 +51,7 @@ namespace Dustline.Raid
         {
             var p = new Vector2(at.x, at.z);
             Vector2 eye = new Vector2(CheckpointPlan.Eye.x, CheckpointPlan.Eye.z);
-            return CheckpointPlan.Wall.Contains(p) || CheckpointPlan.Canopy.Contains(p) || CheckpointPlan.CustomsHall.Contains(p) ||
+            return CheckpointPlan.Wall.Contains(p) || CheckpointPlan.Canopy.Contains(p) || CheckpointPlan.CustomsHall.Contains(p) || BeamRoofs.Covers(p.x, p.y) ||
                    (p - eye).sqrMagnitude < CheckpointPlan.EyeRadius * CheckpointPlan.EyeRadius;
         }
     }

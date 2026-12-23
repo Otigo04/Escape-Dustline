@@ -51,6 +51,37 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Light_EndsOnARoof()
+        {
+            var box = new BeamRoofs.Box(new Vector2(10f, 0f), new Vector2(8f, 4f), 90f, 5f);
+            Assert.IsTrue(box.Covers(11.9f, 3.9f), "turned: 4 wide, 8 deep");
+            Assert.IsFalse(box.Covers(13f, 0f));
+            // from above onto the roof at 5, and past the house
+            Assert.That(box.Enters(new Vector3(10f, 10f, 0f), new Vector3(10f, 0f, 0f)), Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(box.Enters(new Vector3(0f, 10f, 9f), new Vector3(20f, 0f, 9f)), Is.EqualTo(1f));
+            Assert.That(BeamRoofs.Reach(new Vector3(CheckpointPlan.Canopy.center.x, 0f, 0f), Vector3.right, CheckpointPlan.BeamRadius), Is.Zero);
+        }
+
+        // Under a roof that is folded away the light would seem to come through the ceiling.
+        [Test]
+        public void Beams_KeepAwayFromTheCanopyAndTheCustomsHall()
+        {
+            foreach (CheckpointPlan.Searchlight light in CheckpointPlan.Searchlights)
+            {
+                var sweep = new BeamSweep(light.Path);
+                for (float t = 0f; t <= sweep.Period; t += 0.25f)
+                {
+                    Vector2 at = sweep.At(t);
+                    foreach (Rect roof in new[] { CheckpointPlan.Canopy, CheckpointPlan.CustomsHall })
+                    {
+                        var near = new Vector2(Mathf.Clamp(at.x, roof.xMin, roof.xMax), Mathf.Clamp(at.y, roof.yMin, roof.yMax));
+                        Assert.That((near - at).magnitude, Is.GreaterThan(CheckpointPlan.BeamRadius), light.Id + " at " + at);
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void Meter_NeedsTimeInTheLightAndForgets()
         {
             var meter = new SpotMeter();

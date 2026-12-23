@@ -13,7 +13,7 @@ namespace Dustline.Raid
         const float LampHealth = 45f, LampRadius = 0.34f, GlassBefore = 0.36f;
         const int Around = 28;
         // the ring stands up from the ground, higher than the poppies
-        const float RimHeight = 0.95f, SpotLift = 0.07f;
+        const float RimHeight = 0.95f, SpotLift = 0.07f, EdgeWidth = 0.22f;
         // the parapet, or the roof of the tower, right at the lamp does not count as cover
         const float OwnWall = 3f, OwnTower = 9f;
         const float ShowWithin = 75f;
@@ -23,8 +23,8 @@ namespace Dustline.Raid
         Quaternion headRest;
         Renderer[] lamp = new Renderer[0];
         MeshRenderer cone, spot, edge, rim;
-        Mesh coneMesh, rimMesh;
-        readonly Vector3[] coneRing = new Vector3[Around * 2], rimRing = new Vector3[Around * 2];
+        Mesh coneMesh, rimMesh, spotMesh, edgeMesh;
+        readonly Vector3[] coneRing = new Vector3[Around * 2], rimRing = new Vector3[Around * 2], spotRing = new Vector3[Around * 2], edgeRing = new Vector3[Around * 2];
         Vector3 source;
         Vector2 at;
         float time, ownCover;
@@ -105,12 +105,13 @@ namespace Dustline.Raid
             cone = BorderLight.Shape("Cone", transform, coneMesh, null);
             rimMesh = BorderLight.Tube("Searchlight Rim", Around, 1f, 0f);
             rim = BorderLight.Shape("Rim", transform, rimMesh, null);
-            spot = BorderLight.Shape("Spot", transform, Enemies.AbilityFx.Disc, null);
-            edge = BorderLight.Shape("Edge", transform, Enemies.AbilityFx.Edge, null);
+            spotMesh = BorderLight.Tube("Searchlight Spot", Around, 1f, 1f);
+            spot = BorderLight.Shape("Spot", transform, spotMesh, null);
+            edgeMesh = BorderLight.Tube("Searchlight Edge", Around, 1f, 1f);
+            edge = BorderLight.Shape("Edge", transform, edgeMesh, null);
             // these lie in the world
             foreach (MeshRenderer part in new[] { cone, rim, spot, edge })
                 part.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            spot.transform.localScale = edge.transform.localScale = new Vector3(CheckpointPlan.BeamRadius, 1f, CheckpointPlan.BeamRadius);
             red = true;
             Tint(false);
         }
@@ -150,14 +151,38 @@ namespace Dustline.Raid
 
             Tint(alarm);
             Vector3 ground = Spot;
-            BorderLight.Lay(coneMesh, coneRing, source + (ground - source).normalized * GlassBefore, LampRadius, ground + Vector3.up * SpotLift, CheckpointPlan.BeamRadius);
-            BorderLight.Lay(rimMesh, rimRing, ground + Vector3.up * SpotLift, CheckpointPlan.BeamRadius, ground + Vector3.up * RimHeight, CheckpointPlan.BeamRadius);
-            spot.transform.position = ground + Vector3.up * SpotLift;
-            edge.transform.position = ground + Vector3.up * (SpotLift + 0.01f);
+            Lay(ground);
             // the lamp looks to +z
             if (head != null)
                 head.rotation = Quaternion.LookRotation(ground - source) * headRest;
             return Has(player);
+        }
+
+        // The light on the ground and the cone above it. Both end where a house begins.
+        void Lay(Vector3 ground)
+        {
+            Vector3 from = source + (ground - source).normalized * GlassBefore;
+            for (int i = 0; i < Around; i++)
+            {
+                float a = i * Mathf.PI * 2f / Around;
+                var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                float reach = BeamRoofs.Reach(ground, way, CheckpointPlan.BeamRadius);
+                bool whole = reach > CheckpointPlan.BeamRadius - 0.01f;
+                Vector3 low = ground + way * reach + Vector3.up * SpotLift, glass = from + way * LampRadius;
+                Vector3 far = ground + way * CheckpointPlan.BeamRadius + Vector3.up * SpotLift;
+                coneRing[i * 2] = glass;
+                coneRing[i * 2 + 1] = Vector3.Lerp(glass, far, BeamRoofs.Enters(glass, far));
+                rimRing[i * 2] = low;
+                rimRing[i * 2 + 1] = low + Vector3.up * (whole ? RimHeight - SpotLift : 0f);
+                spotRing[i * 2] = ground + Vector3.up * SpotLift;
+                spotRing[i * 2 + 1] = low;
+                edgeRing[i * 2] = ground + way * Mathf.Max(0f, reach - EdgeWidth) + Vector3.up * (SpotLift + 0.01f);
+                edgeRing[i * 2 + 1] = low + Vector3.up * 0.01f;
+            }
+            BorderLight.Set(coneMesh, coneRing);
+            BorderLight.Set(rimMesh, rimRing);
+            BorderLight.Set(spotMesh, spotRing);
+            BorderLight.Set(edgeMesh, edgeRing);
         }
 
         bool Has(Health player)
@@ -193,6 +218,10 @@ namespace Dustline.Raid
                 Destroy(coneMesh);
             if (rimMesh != null)
                 Destroy(rimMesh);
+            if (spotMesh != null)
+                Destroy(spotMesh);
+            if (edgeMesh != null)
+                Destroy(edgeMesh);
         }
     }
 }
