@@ -52,6 +52,8 @@ namespace Dustline.Cheats
             foreach (OldTownEvent kind in Enum.GetValues(typeof(OldTownEvent)))
                 list.Add(OldTown(kind));
             list.Add(NextBell());
+            foreach (CheckpointEvent kind in Enum.GetValues(typeof(CheckpointEvent)))
+                list.Add(Checkpoint(kind));
             return list;
         }
 
@@ -172,6 +174,20 @@ namespace Dustline.Cheats
                     return "It is ringing already.";
                 clock.StrikeNow();
                 return $"Bell {clock.Strikes + 1} strikes.";
+            }
+        };
+
+        // Only one at a time: while one runs the others say they cannot start.
+        static Entry Checkpoint(CheckpointEvent kind) => new Entry
+        {
+            Map = CheckpointPlan.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => CheckpointDirector.Current != null && CheckpointDirector.Current.IsRunning(kind),
+            Place = () => CheckpointDirector.Current != null ? CheckpointDirector.Current.PlaceOf(kind) : Vector3.zero,
+            Beside = () => CheckpointDirector.Current.BesideOf(kind),
+            Start = () =>
+            {
+                CheckpointDirector director = CheckpointDirector.Current;
+                return Force(CheckpointPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
             }
         };
 
@@ -341,6 +357,32 @@ namespace Dustline.Cheats
                 case OldTownEvent.OperaNight: return "75 s, 3 crates on the stage, music hides shots";
                 case OldTownEvent.RunawayFloat: return "Rolls through the streets, deadly, 4 crates";
                 default: return "Clock hand crashes down, brass rains";
+            }
+        }
+
+        static string NameOf(CheckpointEvent kind)
+        {
+            switch (kind)
+            {
+                case CheckpointEvent.Breakthrough: return "Breakthrough";
+                case CheckpointEvent.PatchworkBalloon: return "Patchwork balloon";
+                case CheckpointEvent.BorderOpen: return "Border open";
+                case CheckpointEvent.LostLuggage: return "Lost luggage";
+                case CheckpointEvent.Fireworks: return "Fireworks";
+                default: return "Thunderstorm";
+            }
+        }
+
+        static string HintOf(CheckpointEvent kind)
+        {
+            switch (kind)
+            {
+                case CheckpointEvent.Breakthrough: return "Tank rolls from the queue to the poppies, deadly, 3 crates";
+                case CheckpointEvent.PatchworkBalloon: return "Drops 5 bags, lands beyond the river, 3 crates";
+                case CheckpointEvent.BorderOpen: return "60 s green lights, gate and vault open, no alarm";
+                case CheckpointEvent.LostLuggage: return "20 suitcases fly, each bursts with loot";
+                case CheckpointEvent.Fireworks: return "Shed blows up, 40 s rockets, some fly flat, 3 crates";
+                default: return "Lightning in mines and wire, 4 cabinets open";
             }
         }
     }

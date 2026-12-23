@@ -35,7 +35,7 @@ namespace Dustline.Raid
         BuildingCutaway[] houses;
         ParticleSystem dust;
         float bite, nextGust, nextLook, before = float.PositiveInfinity;
-        bool sheltered, oldTown;
+        bool sheltered, oldTown, checkpoint;
 
         // For the line under the raid clock, empty as long as it does not hurt.
         public string Line { get; private set; } = "";
@@ -89,6 +89,20 @@ namespace Dustline.Raid
             return OldTownPlan.HouseAt(at.x, at.z) != null || OldTownPlan.Theatre.Contains(new Vector2(at.x, at.z)) || Mathf.Abs(at.x - tower.x) < 4f && Mathf.Abs(at.z - tower.z) < 4f;
         }
 
+        // The same for Checkpoint Zero: true under a roof, false under the open sky, null where its plan does not know. In the
+        // wall one is indoors, on top of it and in the gap the truck tore one is not.
+        public static bool? UnderRoofOfCheckpoint(Vector3 at, float feet)
+        {
+            CheckpointPlan.Section? section = CheckpointPlan.SectionAt(at.x, at.z);
+            if (section != null)
+                return feet < CheckpointPlan.WalkLevel - Storeys.SameWithin && section.Value.Kind != CheckpointPlan.SectionKind.Breach;
+            float x = at.x - CheckpointPlan.Eye.x, z = at.z - CheckpointPlan.Eye.z;
+            if (x * x + z * z < CheckpointPlan.EyeRadius * CheckpointPlan.EyeRadius)
+                return feet < CheckpointPlan.WalkLevel - Storeys.SameWithin;
+            var flat = new Vector2(at.x, at.z);
+            return CheckpointPlan.CustomsHall.Contains(flat) || CheckpointPlan.Canopy.Contains(flat) || CheckpointLayout.VaultSpot.Area.Contains(flat) ? true : (bool?)null;
+        }
+
         // Inside a building with storeys? On top of its last storey one is outside, and so on an open structure.
         public static bool Covers(StoreyBuilding building, Vector3 at, float feet) =>
             !building.IsOpenStructure && building.Contains(at) && Storeys.FloorOf(feet) < building.Storeys;
@@ -99,7 +113,9 @@ namespace Dustline.Raid
         {
             clock = raidClock;
             beginner = forBeginner;
-            oldTown = RaidMaps.ForScene(gameObject.scene.name)?.Id == OldTownPlan.MapId;
+            string map = RaidMaps.ForScene(gameObject.scene.name)?.Id;
+            oldTown = map == OldTownPlan.MapId;
+            checkpoint = map == CheckpointPlan.MapId;
             current = this;
         }
 
@@ -182,6 +198,9 @@ namespace Dustline.Raid
             float feet = Storeys.Feet(body);
             if (oldTown && UnderRoofOfOldTown(at, feet))
                 return true;
+            bool? known = checkpoint ? UnderRoofOfCheckpoint(at, feet) : null;
+            if (known.HasValue)
+                return known.Value;
             for (int i = 0; i < StoreyBuilding.All.Count; i++)
                 if (Covers(StoreyBuilding.All[i], at, feet))
                     return true;

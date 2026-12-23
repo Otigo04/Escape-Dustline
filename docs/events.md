@@ -2,14 +2,14 @@
 
 Stand 23.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Laufende Events haben ein oranges „!“ auf beiden Karten (außer Staubsturm, Blackout, Signalausfall und Whiteout, die sind überall). Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
 
-Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `OldTownDirector`, `RaidEscalation`, `StormToll`.
+Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `OldTownDirector`, `CheckpointDirector`, `RaidEscalation`, `StormToll`.
 
 ## Jede Map: Raid-Uhr
 
 | Cheat-Knopf | Was passiert | Wann normal |
 |---|---|---|
 | Storm warning | Banner „Dust storm in 2:00. It will take your health, head for an exit“ | 2 min vor Ablauf |
-| Last call | Sturm kommt, alle Ausgänge offen, 60 s. 10 s vor dem Ende Sirene und letzte Warnung | Valeria 12, Harvest 16, Depot 18, Suburbs, Blackpine und Kestrel 20, Industrial und Old Tungelheim 22 min |
+| Last call | Sturm kommt, alle Ausgänge offen, 60 s. 10 s vor dem Ende Sirene und letzte Warnung | Valeria 12, Harvest 16, Depot 18, Suburbs, Blackpine und Kestrel 20, Industrial und Old Tungelheim 22, Checkpoint Zero 24 min |
 | Overtime | Der Sturm zieht Leben ab: draußen 3 pro Sekunde, unter einem Dach oder im Tunnel 1. Unter der Uhr steht rot „STORM -3 HEALTH/S“ | 60 s nach Last call |
 
 **Kein Nachschub auf keiner Map** (seit 23.12.2026): keine Wellen, niemand wird alarmiert oder auf dich gehetzt, auch nicht nachts oder im Sturm. Nur der Sturm drängt am Ende. Einsteiger in Valeria (bis Level 10) verlieren halb so viel (1,5 draußen, 0,5 drinnen) und hören 60 s und 25 s vor dem Sturm noch eine Warnung. Die alten Wellen gibt es im Code noch hinter `RaidClockSettings.Reinforcements`, keine Map schaltet sie ein.
@@ -127,6 +127,27 @@ Kein Event, sondern immer da:
 - **Rathausuhr:** schlägt zuerst nach 3:00, dann alle 4 min. 14 s lang hört niemand Schüsse, und die nächste Stundentür geht auf. Sie ruft niemanden.
 - **Ausgang Tower Rope:** öffnet nach zwei Schlägen, vorher steht dort „2 bells to go“.
 - **Ausgang Last Line:** im Tunnel, wird gerufen. Solange du im Kreis stehst, fährt die Bahn ein, die Geisterbahn bleibt dann weg.
+
+## Checkpoint Zero (6)
+
+Pro Raid drei verschiedene (bei 24 min Raid-Uhr): eins zwischen Minute 2:24 und 4:34, eins zwischen 8:38 und 11:17, eins zwischen 14:53 und 17:46. Nie zwei zugleich, auch nicht über das Cheat-Menü: Läuft eins, startet kein zweites. Danach sind mindestens 75 s Ruhe. Steht der Spieler an einem Ausgang oder fährt er Floß oder Seil, wartet das Event, bis er 6 s wieder auf eigenen Füßen steht. Kein Event bringt Gegner oder ruft welche, Fraktionskämpfe gibt es hier nicht (`NoReinforcementsTests` prüft den Code darauf).
+
+| Cheat-Knopf | Banner | Was passiert |
+|---|---|---|
+| Breakthrough | SOMETHING HEAVY IS COMING | 8 s Motor, dann rollt der Panzer aus der Warteschlange los, rote Bahn voraus. Er walzt Autos platt, bricht die Schranken, drückt das Haupttor ein (es bleibt für den Raid offen) und zündet Minen. Am Ende seines Wegs im Mohn geht die Luke auf: 3 Behälter (einmal je Raid) |
+| Patchwork balloon | LOOK UP | Ein Ballon aus Bettlaken zieht von West nach Ost über die Karte und wirft fünf Säcke ab, ein Ring zeigt 3 s vorher wo. Er landet jenseits des Flusses, dort liegen 3 Behälter (einmal je Raid) |
+| Border open | THE BORDER IS OPEN FOR SIXTY SECONDS | 60 s sind alle Lampen am Tor grün, Tor und Schranken offen, Alarm, Scheinwerfer und Geschütze aus. Der Tresorraum steht offen: Waffenkoffer, Kiste und Schmuck. Er schließt danach wieder, aber nie, solange du drin bist. Das Border House braucht weiter ein Visum |
+| Lost luggage | ALL BAGS MUST GO | Das Kofferband dreht durch und schleudert 20 Koffer über Zollhalle und Streifen. Ein roter Ring zeigt mindestens 2 s vorher den Einschlag (15 Schaden, Gegner 60). Jeder platzt auf, der letzte ist der beste (einmal je Raid) |
+| Fireworks | WHO KEEPS FIREWORKS IN A SHED | 6 s brennt der Schuppen im Hof der beschlagnahmten Sachen, dann fliegt er in die Luft (roter Kreis, 55 Schaden, Gegner 200). 40 s Raketen, sieben davon flach über den Hof, rote Bahn 1,8 s vorher. Gegner im Umkreis von 20 m sind geblendet, Schüsse hört dort niemand. Ein Waffenkoffer und 2 Kisten (einmal je Raid) |
+| Thunderstorm | THE WIRE HUMS | Es wird dunkel und regnet. 14 Blitze im Abstand von 3 s in Mast, Draht, Minenfelder und Mohn, Ring 2 s vorher (40 Schaden, Gegner 140 und betäubt). Vier Schränke mit Elektroschloss in der Mauer springen auf und bleiben offen |
+
+Unter der Uhr steht, was läuft: „TANK ROLLS 0:06“, „BALLOON LANDS 0:31“, „BORDER CLOSES 0:42“, „7 BAGS LEFT“, „FIREWORKS 0:31“, „LIGHTNING 0:30“.
+
+Kein Event, sondern immer da:
+
+- **Ausgang Border House:** öffnet erst mit gestempeltem Visum, vorher steht dort „needs exit visa“. Die Visastellen zeigt die Karte mit „^“, bis du eins hast. Der Sturm öffnet ihn wie jeden Ausgang.
+- **Ausgang River Boat:** wird gerufen. Solange du im Kreis stehst, kommt das Boot den Fluss herunter.
+- **Sturm:** In der Mauer, in der Zollhalle und im Eye bist du geschützt, auf dem Wehrgang und in der Bresche nicht.
 
 ## Valeria Village und Tungelheim Suburbs
 

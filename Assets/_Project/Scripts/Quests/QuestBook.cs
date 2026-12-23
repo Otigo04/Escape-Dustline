@@ -879,13 +879,19 @@ namespace Dustline.Quests
             return !open.Body && open.Kind != null && open.Kind.Replace("_", "").IndexOf(o.container, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        // Night, day and worn gear, for everything that is no kill. worn: the gear on at that moment.
+        // Night, day, worn gear and what happened at Checkpoint Zero, for everything that is no kill. worn: the gear on at that
+        // moment.
         static bool RaidConditions(QuestObjective o, RaidReport r, string[] worn)
         {
             foreach (string c in o.cond)
             {
                 if (c == "night" && !r.Night) return false;
                 if (c == "day" && r.Night) return false;
+                if (c == QuestKinds.Visa && !r.Visa) return false;
+                if (c == QuestKinds.RodeBelt && !r.RodeBelt) return false;
+                if (c == QuestKinds.Alarm && !r.Alarm) return false;
+                if (c == QuestKinds.NoAlarm && !r.NoAlarm) return false;
+                if (c == QuestKinds.CrossedLine && !r.CrossedLine) return false;
                 if (c.StartsWith(QuestKinds.Wear, StringComparison.Ordinal) && !Has(worn, c.Substring(QuestKinds.Wear.Length))) return false;
             }
             return true;
@@ -915,6 +921,7 @@ namespace Dustline.Quests
                 if (c == "pistol" && k.WeaponClass != "pistol") return false;
                 if (c == "rifle" && k.WeaponClass != "rifle") return false;
                 if (c == "energy" && !k.Energy) return false;
+                if (c == QuestKinds.WallGun && !k.WallGun) return false;
                 if (c.StartsWith("weapon:", StringComparison.Ordinal) && k.WeaponId != c.Substring(7)) return false;
                 if (c.StartsWith("dist:", StringComparison.Ordinal) && float.TryParse(c.Substring(5), System.Globalization.NumberStyles.Float,
                         System.Globalization.CultureInfo.InvariantCulture, out float meters) && k.Distance < meters)

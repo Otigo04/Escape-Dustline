@@ -33,6 +33,8 @@ namespace Dustline.Raid
                 homes.AddRange(QuarryLayout.BossHomes());
             else if (sceneName == Core.SceneNames.RaidOldTown)
                 homes.AddRange(OldTownLayout.BossHomes());
+            else if (sceneName == Core.SceneNames.RaidCheckpoint)
+                homes.AddRange(CheckpointLayout.BossHomes());
             return homes;
         }
 

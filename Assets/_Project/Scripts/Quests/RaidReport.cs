@@ -34,6 +34,8 @@ namespace Dustline.Quests
         public bool OnRoof;
         public bool BellRings;
         public int Bells;
+        // Checkpoint Zero: the player sat at a heavy gun on the wall walk
+        public bool WallGun;
         public float X, Z;
         // seconds into the raid
         public float Time;
@@ -108,6 +110,13 @@ namespace Dustline.Quests
         // Old Tungelheim: strokes of the clock until the end, and whether the player rode the last tram
         public int Bells;
         public bool RodeTram;
+        // Checkpoint Zero, at any time in the raid: a stamped visa, a ride on the luggage belt, an alarm (or none until the end),
+        // and a step over the white line on the bridge
+        public bool Visa;
+        public bool RodeBelt;
+        public bool Alarm;
+        public bool NoAlarm;
+        public bool CrossedLine;
 
         public int BroughtOf(string itemId) => Brought.TryGetValue(itemId ?? "", out int n) ? n : 0;
 
@@ -115,7 +124,8 @@ namespace Dustline.Quests
 
         public RaidReport Copy()
         {
-            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn, EndX = EndX, EndZ = EndZ, Left415 = Left415, LeftGondola = LeftGondola, Blasts = Blasts, Bells = Bells, RodeTram = RodeTram };
+            var copy = new RaidReport { Map = Map, Extracted = Extracted, Night = Night, Seconds = Seconds, Heals = Heals, Worn = Worn, EndX = EndX, EndZ = EndZ, Left415 = Left415, LeftGondola = LeftGondola, Blasts = Blasts, Bells = Bells, RodeTram = RodeTram,
+                Visa = Visa, RodeBelt = RodeBelt, Alarm = Alarm, NoAlarm = NoAlarm, CrossedLine = CrossedLine };
             copy.Kills.AddRange(Kills);
             copy.Opened.AddRange(Opened);
             copy.Visited.AddRange(Visited);

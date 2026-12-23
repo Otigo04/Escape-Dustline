@@ -55,6 +55,19 @@ namespace Dustline.Quests
         // Does the player ride the last tram, or has he in this raid? Set by the same (condition "rode_tram"). Once true counts
         // for the whole raid.
         public static Func<bool> RodeTramNow;
+        // The five of Checkpoint Zero, all set by its border mechanics. The first four are asked every frame, and once true
+        // they count for the whole raid, so it does not matter whether they answer "right now" or "in this raid".
+        // Has a visa desk stamped the player's visa? (condition "visa")
+        public static Func<bool> VisaStampedNow;
+        // Does the luggage belt carry the player through the scanner in the wall? (condition "rode_belt")
+        public static Func<bool> BeltRiddenNow;
+        // Does the alarm of the wall ring? (conditions "alarm" and "no_alarm")
+        public static Func<bool> AlarmRaisedNow;
+        // Has the player walked over the white line on the bridge, from west to east? (condition "crossed_line")
+        public static Func<bool> ZeroLineCrossedNow;
+        // Does the player sit at one of the heavy guns on the wall walk? Asked at the moment an enemy falls, so it has to be
+        // true still while the death of whoever the gun hits is told (condition "wall_gun").
+        public static Func<bool> WallGunKillNow;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -72,6 +85,11 @@ namespace Dustline.Quests
             OnRoofNow = null;
             BellsHeardNow = null;
             RodeTramNow = null;
+            VisaStampedNow = null;
+            BeltRiddenNow = null;
+            AlarmRaisedNow = null;
+            ZeroLineCrossedNow = null;
+            WallGunKillNow = null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -279,6 +297,25 @@ namespace Dustline.Quests
             rodeTram |= RodeTramNow != null && RodeTramNow();
         }
 
+        // ----- Checkpoint Zero -----
+
+        bool visa, rodeBelt, alarm, crossedLine;
+
+        bool OnCheckpoint => mapId == CheckpointPlan.MapId;
+
+        bool AtWallGun => OnCheckpoint && WallGunKillNow != null && WallGunKillNow();
+
+        // A stamp, a ride, an alarm and a step over the line are not forgotten.
+        void NoteBorder()
+        {
+            if (!OnCheckpoint)
+                return;
+            visa |= VisaStampedNow != null && VisaStampedNow();
+            rodeBelt |= BeltRiddenNow != null && BeltRiddenNow();
+            alarm |= AlarmRaisedNow != null && AlarmRaisedNow();
+            crossedLine |= ZeroLineCrossedNow != null && ZeroLineCrossedNow();
+        }
+
         // ----- set up -----
 
         void PlaceWork()
@@ -359,6 +396,7 @@ namespace Dustline.Quests
                 healer.Healed += OnHealed;
 
             NoteTown();
+            NoteBorder();
             foreach (LootContainer container in LootContainer.Active)
                 if (container != null && container.IsOpened && seenOpen.Add(container))
                 {
@@ -584,6 +622,7 @@ namespace Dustline.Quests
                 OnRoof = OnRoof,
                 BellRings = BellRings,
                 Bells = BellsHeard,
+                WallGun = AtWallGun,
                 X = at.x,
                 Z = at.z,
                 Time = Now
@@ -624,6 +663,13 @@ namespace Dustline.Quests
             r.Blasts = BlastsOpened;
             r.Bells = BellsHeard;
             r.RodeTram = rodeTram;
+            NoteBorder();
+            r.Visa = visa;
+            r.RodeBelt = rodeBelt;
+            r.Alarm = alarm;
+            // without an alarm on the map nobody can keep it quiet
+            r.NoAlarm = OnCheckpoint && AlarmRaisedNow != null && !alarm;
+            r.CrossedLine = crossedLine;
         }
 
         static void Tell(string line) => Note?.Invoke(line);

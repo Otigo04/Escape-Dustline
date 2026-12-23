@@ -62,22 +62,28 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void FactionWars_EverywhereButInTheOldTown()
+        public void FactionWars_EverywhereButInTheOldTownAndAtTheBorder()
         {
             foreach (RaidMap map in RaidMaps.All)
-                Assert.AreEqual(map.Id != OldTownPlan.MapId, FactionFeud.AllowedOn(map), map.Id);
+                Assert.AreEqual(map.Id != OldTownPlan.MapId && map.Id != CheckpointPlan.MapId, FactionFeud.AllowedOn(map), map.Id);
             Assert.IsTrue(FactionFeud.AllowedOn(null));
         }
 
         // Nothing that belongs to Old Tungelheim may make an enemy or send for one. Reads the code itself, because an event
         // that did it would only show in a raid.
         [Test]
-        public void OldTown_HasNoCodeThatMakesEnemiesOrCallsThem()
+        public void OldTown_HasNoCodeThatMakesEnemiesOrCallsThem() => CallsNobody("Raid/OldTown", "Enemies/OldTown");
+
+        // The same for Checkpoint Zero, its alarm and its events.
+        [Test]
+        public void Checkpoint_HasNoCodeThatMakesEnemiesOrCallsThem() => CallsNobody("Raid/Checkpoint", "Enemies/Checkpoint");
+
+        static void CallsNobody(string raid, string boss)
         {
             string scripts = Path.Combine(Application.dataPath, "_Project/Scripts");
-            var files = new List<string>(Directory.GetFiles(Path.Combine(scripts, "Raid/OldTown"), "*.cs", SearchOption.AllDirectories));
+            var files = new List<string>(Directory.GetFiles(Path.Combine(scripts, raid), "*.cs", SearchOption.AllDirectories));
             Assert.Greater(files.Count, 10);
-            string enemies = Path.Combine(scripts, "Enemies/OldTown");
+            string enemies = Path.Combine(scripts, boss);
             if (Directory.Exists(enemies))
                 files.AddRange(Directory.GetFiles(enemies, "*.cs", SearchOption.AllDirectories));
             string[] forbidden =

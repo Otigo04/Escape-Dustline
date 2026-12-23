@@ -10,7 +10,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 
 ## 2. Die Karten
 
-12 Karten, 8 spielbar, 4 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
+12 Karten, 8 spielbar, 1 im Bau (Checkpoint Zero), 3 angekündigt. 10 davon öffnen bis Level 20, die letzten zwei brauchen zusätzlich die Hauptstory.
 
 | Nr. | ID | Name | Thema | Schwierigkeit | Level | Zusatz | Boss | Besonderheit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Alternativen: **Dornmark** (kürzer, aber nah an „Denmark“) und **Tungel Bas
 | 8 | `oldtown` | Old Tungelheim | Altstadt | schwer | 17 | – | The Bullnuss | Häuserkampf auf drei Ebenen, Dächer, Tramtunnel; die Rathausuhr übertönt Lärm und öffnet Stundentüren, **ruft aber keine Gegner**; kein Nachschub, **spielbar** |
 | 9 | `forest` | Blackpine Forest | Winterwald auf der Hochebene | schwer | 18 | – | The Poacher | Schnee, Fußspuren, brechendes Eis, Schlitten, Wölfe, Fallen, **spielbar** |
 | 10 | `mine` | Hollow Mine | Bergwerk | schwer | 20 | – | The Lampman | dunkel, die Lampe verrät dich, Aufzug |
-| 11 | `checkpoint` | Checkpoint Zero | Grenzfestung | schwer | 22 | `Q-MAIN-4-03` (The Foreman) | The Warden | Suchscheinwerfer, Alarm schließt das Tor |
+| 11 | `checkpoint` | Checkpoint Zero | Grenzfestung | schwer | 22 | `Q-MAIN-4-03` (The Foreman) | Paulingo | Reise von West nach Ost durch eine begehbare Mauer: fünf Wege hindurch, Suchscheinwerfer, Alarm schließt das Tor und weckt die Wandgeschütze, **ruft aber niemanden**; Mohnfeld mit Minen, Visum für den Ausgang drüben; kein Nachschub (im Bau) |
 | 12 | `signal` | Signal Mountain | Funkstation | schwer | 25 | `Q-MAIN-5-02` (Whose Loot Is It?) | The Announcer | Sender nacheinander abschalten |
 
 Die neuen Bosse und die Stimme auf dem Signal Mountain sind Vorschläge und stehen noch nicht im Questline-Masterplan. Dessen Akt VI (10.7) deutet die Stimme nur an.
@@ -40,6 +40,12 @@ Der Steinbruch liegt ganz im Süden der Region, wo es heiß und trocken ist. Bla
 ### Warum schlägt in Old Tungelheim noch die Uhr?
 
 Die Altstadt ist das Herz von Tungelheim, älter als die Vorstadt und die Fabriken. Die Rathausuhr hat ein Werk zum Aufziehen, jeden Abend muss jemand hinauf. Das macht Bruno Nussbaum, „The Bullnuss“, früher Kraftmensch und Türsteher am Rathaus: Der Bürgermeister bat ihn in der Nacht der Räumung, die Tür zu halten, er sei in einer Stunde zurück (Questline-Masterplan, 10.13). **Die Uhr ruft niemanden.** Früher stand hier „jede volle Stunde Verstärkung“ und als Boss „The Mayor“. Das gilt nicht mehr (Orhan, 23.12.2026): Alle Gegner sind von Anfang an da, geräumt bleibt geräumt, damit man in Ruhe looten kann. Der Schlag hilft dem Läufer, denn 14 Sekunden lang hört niemand seine Schüsse. Einen Bürgermeister gibt es am Ende trotzdem: Das Camp wählt den Läufer.
+
+### Warum ist die Grenze von Checkpoint Zero noch zu?
+
+Ist sie nicht. Sie wurde für drei Tage geschlossen. Der Befehl kam als Tonband, das man jeden Morgen um sieben abspielen sollte, „bis Sie von uns hören“. Also waren es jeden Morgen wieder drei Tage, die Schlange wurde länger, und um die drei Tage herum wuchs eine Mauer aus dem Stein der Kestrel Quarry. Darum steht im Westen eine kleine Stadt aus Autos und Zelten, und auf der anderen Seite sind bis heute die Tische gedeckt (Questline-Masterplan, 10.14). **Der Alarm ruft niemanden:** Er schließt das Tor und weckt die Wandgeschütze, aber alle Gegner (20 bis 28) sind von Anfang an da, und was geräumt ist, bleibt geräumt. Die anderen vier Wege durch die Mauer bleiben offen.
+
+Der Boss ist **Paulingo**, der Einzige, der nicht in der Schlange stand: Er hat die Bank von Tungelheim ausgeraubt und wollte drüben reich sein, aber dort war alles umsonst. Nun wirft er auf dem Festplatz Molotows. Nur in seinem Kampf kommen Gegner dazu, von Orhan so gewünscht: kleine Maskierte, höchstens drei zugleich und acht insgesamt, die den Platz nicht verlassen.
 
 ### Wie schnell kommt man da hin?
 
@@ -100,10 +106,10 @@ Budget in MB im APK (geschätzt). Gebaut wird nicht streng nach Level, sondern s
 | 5 | Old Tungelheim | 35 | Suburbs-Häuser (Townhouse, Terrace, Shop), Treppen und Stockwerke | **spielbar** (seit 23.12.2026): 18 begehbare Häuser mit Dächern, Uhrturm, Ratssaal, Theater, Straßenbahntunnel, 5 Ereignisse, The Bullnuss |
 | 6 | Blackpine Forest | 25 | Bäume, Büsche, Wachturm, Zelte | Jagdhütte, Nebel, Fußspuren, Fallen |
 | 7 | Hollow Mine | 30 | Industrial innen, Rail-Tunnel, Loren | Stollen-Baukasten, Förderturm, Lampenlicht |
-| 8 | Checkpoint Zero | 30 | Mauern, Tore, Wachtürme, Geschütze | Suchscheinwerfer, Grenzmauer, Alarm |
+| 8 | Checkpoint Zero | 35 | wenig: Fahrzeuge, Container, Stockwerke | **im Bau** (seit 23.12.2026): Mauer mit Räumen und Wehrgang, Schlange, Wartestadt, Zollhalle, Mohnstreifen, andere Seite, Suchscheinwerfer, Alarm, Kofferband, 6 Ereignisse, Paulingo |
 | 9 | Signal Mountain | 30 | Mauern, Hallen innen, Generatoren | Funkmast, Schüsseln, Berggelände |
 
-Summe der neun: 250 MB, mit den drei fertigen (ca. 70 MB) also rund 320 MB und damit unter dem Plan von 360 MB.
+Summe der neun: 255 MB, mit den drei fertigen (ca. 70 MB) also rund 325 MB und damit unter dem Plan von 360 MB.
 
 **Eine neue Karte einschalten:** Szene bauen, in `RaidMaps.cs` beim vorhandenen Eintrag `Scene`, `Clock` und `ReinforcementSpots` setzen, `Resources/UI/map_<id>.png` anlegen, die Liste in `RaidMapsTests.Industrial_IsPlayable` ergänzen. Schild, Weg und Sperre auf der Weltkarte stimmen dann schon.
 

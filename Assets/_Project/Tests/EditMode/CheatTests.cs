@@ -54,6 +54,7 @@ namespace Dustline.Tests
             int industrial = Enum.GetValues(typeof(Dustline.Raid.IndustrialEvent)).Length, harvest = Enum.GetValues(typeof(Dustline.Raid.HarvestEvent)).Length;
             int quarry = Enum.GetValues(typeof(Dustline.Raid.QuarryEvent)).Length, onQuarry = 0;
             int oldTown = Enum.GetValues(typeof(Dustline.Raid.OldTownEvent)).Length, onOldTown = 0;
+            int checkpoint = Enum.GetValues(typeof(Dustline.Raid.CheckpointEvent)).Length, onCheckpoint = 0;
             int depot = Enum.GetValues(typeof(Dustline.Raid.DepotEvent)).Length, forest = Enum.GetValues(typeof(Dustline.Raid.ForestEvent)).Length;
             var names = new System.Collections.Generic.HashSet<string>();
             int onIndustrial = 0, onHarvest = 0, onDepot = 0, onForest = 0;
@@ -69,6 +70,7 @@ namespace Dustline.Tests
                 onForest += entry.Map == Dustline.Raid.ForestPlan.MapId ? 1 : 0;
                 onQuarry += entry.Map == Dustline.Raid.QuarryPlan.MapId ? 1 : 0;
                 onOldTown += entry.Map == Dustline.Raid.OldTownPlan.MapId ? 1 : 0;
+                onCheckpoint += entry.Map == Dustline.Raid.CheckpointPlan.MapId ? 1 : 0;
             }
             Assert.AreEqual(industrial, onIndustrial);
             Assert.AreEqual(harvest, onHarvest);
@@ -78,6 +80,7 @@ namespace Dustline.Tests
             Assert.AreEqual(quarry + 1, onQuarry);
             // and the next bell
             Assert.AreEqual(oldTown + 1, onOldTown);
+            Assert.AreEqual(checkpoint, onCheckpoint);
         }
 
         [Test]

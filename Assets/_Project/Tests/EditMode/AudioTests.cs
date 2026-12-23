@@ -95,7 +95,7 @@ namespace Dustline.Tests
         static readonly string[] RaidScenes =
         {
             SceneNames.Raid, SceneNames.RaidTutorial, SceneNames.RaidSuburbs, SceneNames.RaidIndustrial, SceneNames.RaidHarvest,
-            SceneNames.RaidDepot, SceneNames.RaidForest, SceneNames.RaidQuarry, SceneNames.RaidOldTown
+            SceneNames.RaidDepot, SceneNames.RaidForest, SceneNames.RaidQuarry, SceneNames.RaidOldTown, SceneNames.RaidCheckpoint
         };
 
         // a misspelled name in the table would quietly shrink the set of a map

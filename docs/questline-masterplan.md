@@ -61,7 +61,7 @@ Die beiden späteren Händler sind nur vorgemerkt. Es gibt dafür kein Gebäude,
 
 ## 1. Überblick und Konventionen
 
-Der Plan umfasst **4 Händler mit 229 Story-Quests in 54 Kapiteln, 49 Hauptstory-Quests in 11 Akten, 3 Boss-Aufträge (`Q-IND`), 3 Geheimquests**, dazu wiederholbare Aufträge und ein Endgame. Jede Quest, jedes Item und jeder Dialog hat eine feste ID, damit neue Inhalte ohne Umbau dazukommen.
+Der Plan umfasst **4 Händler mit 248 Story-Quests in 58 Kapiteln, 56 Hauptstory-Quests in 12 Akten, 3 Boss-Aufträge (`Q-IND`), 3 Geheimquests**, dazu wiederholbare Aufträge und ein Endgame. Jede Quest, jedes Item und jeder Dialog hat eine feste ID, damit neue Inhalte ohne Umbau dazukommen.
 
 ### 1.1 Designziele
 
@@ -76,7 +76,7 @@ Der Plan umfasst **4 Händler mit 229 Story-Quests in 54 Kapiteln, 49 Hauptstory
 | Objekt | Schema | Beispiel |
 | --- | --- | --- |
 | Händler | Stock-ID aus dem Spiel, Kürzel `QM`, `WD`, `AD`, `SD` (später `ZEI`, `FOR`) | `weapon_dealer`, `WD` |
-| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `fields`, `industrial`, `depot`, `forest`, `quarry`, `oldtown` |
+| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `fields`, `industrial`, `depot`, `forest`, `quarry`, `oldtown`, `checkpoint` |
 | Quest | `Q-<KÜRZEL>-<KAPITEL>-<NR>` | `Q-WD-02-02` |
 | Hauptstory-Quest | `Q-MAIN-<AKT>-<NR>` | `Q-MAIN-3-02` |
 | Wiederholbare Quest | `R-<KÜRZEL>-<NR>`, `R-WEEK-<NR>` | `R-QM-01` |
@@ -132,8 +132,9 @@ Quests benutzen nur Orte, die es in den Map-Specs gibt.
 | `forest` | Blackpine Forest | schwer | Försterhaus, Wintermarkt mit Baum und Karussell, Sägewerk, Jägerlager, gefrorener See mit Flugzeug und Bootshaus, Seilbahnstation, Steinkreis, Wolfshöhle, Jagdhütte, Rodelbahn (Liste mit Punkten in 10.10), Ausgänge Forest Road, Last Gondola, Ranger Flare | im Bau (`docs/superpowers/specs/2026-12-22-blackpine-forest-design.md`) |
 | `quarry` | Kestrel Quarry | mittel | Waage, Badeplatz am türkisen See, Schaufelradbagger, Werkstatthalle, Brecher, Bohrfeld, Falkenstatue, Goldader, Bergstation, Kantine, Pulvermagazin, Aussichtspunkt (Liste mit Punkten in 10.12), Ausgänge Quarry Gate, Stone Truck, Rim Trail | im Bau (`docs/superpowers/specs/2026-12-23-kestrel-quarry-design.md`) |
 | `oldtown` | Old Tungelheim | schwer | Stadttor, Stierbrunnen, Bäckerei, Puppendoktor, Taubenschläge, Uhrmacher, Druckerei, Kräutergarten auf dem Dach, alte Tram, Theater, Bahnsteig im Tunnel, Ratssaal, drei Stundentüren (Liste mit Punkten in 10.13), Ausgänge City Gate, Last Line, Tower Rope | im Bau (`docs/superpowers/specs/2026-12-23-old-tungelheim-design.md`) |
+| `checkpoint` | Checkpoint Zero | schwer | die Schlange, Schulbus, Feldküche, Zollhalle, Abschlepphof mit Gepäckkarussell, Zellen, Funkraum und Wehrgang in der Mauer, Panzerwrack im Mohn, The Eye, weiße Linie, Café, Gästehaus, Kapelle (Liste mit Punkten in 10.14), Ausgänge The Way Back, River Boat, Border House (nur mit Visum) | im Bau (`docs/superpowers/specs/2026-12-23-checkpoint-zero-design.md`) |
 
-Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10, Depot 12, Kestrel Quarry 14, Old Tungelheim 17, Blackpine Forest 18. Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die vier übrigen Maps haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain, Harbor, Checkpoint Zero in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
+Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10, Depot 12, Kestrel Quarry 14, Old Tungelheim 17, Blackpine Forest 18, Checkpoint Zero 22 (dazu `Q-MAIN-4-03`). Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die drei übrigen Maps (Rust Harbor, Hollow Mine, Signal Mountain) haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain und Harbor in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
 
 ### 2.4 Bosse
 
@@ -146,6 +147,7 @@ Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsich
 | **The Poacher** (lange Büchse, wirft Bäreneisen, pfeift zwei Hunde heran, löscht am Ende die Lampen: dann sieht man nur noch seine Spuren) | Blackpine Forest, Jagdhütte | zwei Hunde | Poacher's Whistle | Akt IX, Weapon Dealer Kapitel 10; war der Förster Elias Kray (10.10) |
 | **The Powderman** (Dynamit, rollende Fässer, Bohrlochreihen, sprengt die Deckung weg, zieht jeden Angriff mit Horn oder Zuruf vor) | Kestrel Quarry, Pulvermagazin | keins | Powderman's Plunger | Akt X, Weapon Dealer und Armor Dealer Kapitel 13; war der Sprengmeister Anton Rieker (10.12) |
 | **The Bullnuss** (eiserne Nuss an der Ankerkette, rennt in Säulen und ist dann benommen, schlägt die gefallene Glocke, wirft Leute hinaus) | Old Tungelheim, Ratssaal | keins, er ruft nie Hilfe | The Bullnuss Helmet | Akt XI, Weapon Dealer und Armor Dealer Kapitel 14; war Kraftmensch und Türsteher Bruno Nussbaum (10.13) |
+| **Paulingo** (1750 LP, Phasen bei 65 % und 30 %; wirft Molotows, legt Benzinspuren, schwingt den Beutesack, ruft den Fluchtwagen; je weniger Leben, desto schneller und stärker; Flasche aus der Hand schießen, vier Hydranten löschen) | Checkpoint Zero, Zero Plaza | kleine Maskierte (`matchstick`), höchstens drei zugleich und acht im Kampf | Paulingo's Mask | Akt XII (Abzweig `Q-MAIN-12-07`), Weapon Dealer Kapitel 15; ein Bankräuber (10.14) |
 | **The Foreman** (Phasen, ruft Verstärkung, Ofen als Gefahrenzone) | Industrial, Schmelze | Elite-Raider | Foreman's Master Key, Rivet Cannon und Welding Mask (5 %) | Akt IV, Weapon Dealer Kapitel 5 |
 
 ### 2.5 Weltzustands-Flags
@@ -315,6 +317,19 @@ Die Arten, die das Spiel schon zählt (`QuestKind` in `TraderRanks.cs`), und die
 | Bedingung `bell_rings` | die Uhr schlägt gerade: 14 s ab jedem neuen Schlag (`OldTownPlan.BellSeconds`), abgeleitet aus `BellsHeardNow` | `KILL`, `BOSS`, `STREAK`, `RAIDS` (beim Kill), `VISIT` (beim Halten) |
 | Bedingung `rode_tram` | der Läufer ist in diesem Raid mit der Last Tram gefahren (`QuestRaidDirector.RodeTramNow`; einmal „ja“ gilt für den ganzen Raid) | `EXTRACT` |
 
+**Neu für Checkpoint Zero** (nur dort erfüllbar, `QuestContentTests` prüft das). Die Grenztechnik der Map setzt fünf statische Funktionen am `QuestRaidDirector`; ohne sie gilt „nein“:
+
+| Baustein | Bedeutung | Gilt für |
+| --- | --- | --- |
+| Bedingung `visa` | ein Visum wurde in diesem Raid gestempelt (`VisaStampedNow`) | `EXTRACT`, `STREAK`, `RAIDS` (am Ende des Raids) |
+| Bedingung `rode_belt` | der Läufer ist auf dem Kofferband durch die Mauer gefahren (`BeltRiddenNow`) | wie `visa` |
+| Bedingung `alarm` | in diesem Raid hat der Alarm geläutet (`AlarmRaisedNow`) | wie `visa` |
+| Bedingung `no_alarm` | es gab bis zum Ende keinen Alarm; ohne die Funktion gilt auch das als „nein“ | wie `visa` |
+| Bedingung `crossed_line` | der Läufer ist über die weiße Linie gegangen (`ZeroLineCrossedNow`) | wie `visa` |
+| Bedingung `wall_gun` | der Läufer sitzt beim Kill an einem Wandgeschütz (`WallGunKillNow`) | `KILL`, `STREAK`, `RAIDS` (beim Kill) |
+
+Die ersten vier Funktionen fragt der Director in jedem Bild; einmal „ja“ gilt für den ganzen Raid.
+
 Der Validator meldet eine Bedingung, auf die die Art nicht achtet.
 
 ### 4.3 Belohnungs-Bausteine
@@ -386,7 +401,7 @@ Die Wirtschaft hat Vorrang. Dieses Kapitel sagt nur, welches Katalog-Item welche
 | Markierungsspray, Funkmarker, Bolzenschneider, Dosimeter, Gasmaske | entfällt | `PLACE` und `VISIT` brauchen kein Werkzeug; `lockpick_set` übernimmt Schlösser |
 | Händler-Abzeichen | Kosmetik und Titel | über den Tailor |
 
-### 5.2 Neue Questitems (33)
+### 5.2 Neue Questitems (36)
 
 Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`), im Katalog und in der Icon-Liste. Seltenheit gibt die Farbe des Rahmens an, hat aber keinen Wert.
 
@@ -425,6 +440,9 @@ Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`),
 | `q_clock_roll` | Clockmaker's Paper Roll | 1x1 | Uncommon | Old Tungelheim, Uhrmacher | `Q-MAIN-11-02` |
 | `q_door_page` | Page from the Door List | 1x1 | Rare | Old Tungelheim, Bäckerei | `Q-MAIN-11-05` |
 | `q_mayor_chain` | Mayor's Chain | 1x1 | Rare | Old Tungelheim, Bahnsteig im Tunnel; in `Q-MAIN-11-06` ausgegeben | `Q-MAIN-11-05`, `Q-MAIN-11-06` |
+| `q_class_register` | Class Register | 1x1 | Uncommon | Checkpoint Zero, Schulbus | `Q-MAIN-12-02` |
+| `q_name_book` | Albin's Name Book | 1x1 | Rare | Checkpoint Zero, Zollhalle | `Q-MAIN-12-03` |
+| `q_morning_tape` | Morning Tape | 1x1 | Rare | Checkpoint Zero, Funkraum in der Mauer; in `Q-MAIN-12-06` ausgegeben | `Q-MAIN-12-04`, `Q-MAIN-12-06` |
 
 Die Gemini-Motive stehen in `tools/economy/motifs.js`, die Liste in `Icon Dump/Anforderungen/ICON-LISTE-WIRTSCHAFT.md` (Paket P5).
 
@@ -597,6 +615,17 @@ Woher sie kann, was sie kann: Die Salve ist von der Apothekerin Agnes Lenz, die 
 | `Q-QM-13-03` | Fourteen Seconds | 20 | `t_fountain` 10 s halten, während die Uhr schlägt | 640 Coins, XP XL, Shadow Stim | `Q-QM-13-02` |
 | `Q-QM-13-04` | Standing Job | 24 | 3× Medical Tape in `t_hall` ablegen, 5 s; 8 Raider | 1050 Coins, XP XL, 2× Iron Stim | `Q-QM-13-03`, `Q-MAIN-11-04` |
 
+### 6.12 Kapitel 14 – „Wartezimmer“ (Rang 4, Level 22 bis 26, Checkpoint Zero)
+
+Sie sieht die Schlange mit den Augen einer Ärztin: Latrinen unten, Wasser oben, die Ältesten am Ofen, kein Ausbruch in einem ganzen Jahr. Niemand hat das angeordnet. Der Bäcker Toni Krume führte in seinem Laster eine Strichliste, „bezahlt“ und „später“, und zählte „später“ nie nach. Ida Kreiders Lied zum Händewaschen dauert zwanzig Sekunden, und ein Kind im Camp summt es noch. Der Kofferscanner wird ihr Röntgengerät. Am Ende stehen im Gästehaus der Deckers neun gemachte Betten, so viele wie bei ihr.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-QM-14-01` | The Waiting Room | 22 | `c_kitchen` 15 s halten; 8 Container durchsuchen | 780 Coins, XP L, 2× Trauma Kit | `Q-MAIN-4-03` |
+| `Q-QM-14-02` | No School Today | 23 | 4× Soap in `c_school` ablegen, 5 s; `c_school` 20 s halten | 880 Coins, XP XL, 2× Focus Stim | `Q-QM-14-01` |
+| `Q-QM-14-03` | Breathe In | 24 | Nach einer Fahrt auf dem Kofferband extrahieren | 950 Coins, XP XL, Shadow Stim | `Q-QM-14-02` |
+| `Q-QM-14-04` | Fresh Sheets | 26 | 2× Antibiotics in `c_guest` ablegen, 5 s; `c_guest` 15 s halten; 8 Raider | 1500 Coins, XP XL, 2× Iron Stim | `Q-QM-14-03`, `Q-MAIN-12-05` |
+
 ## 7. Questline Weapon Dealer (`WD`) – „Das Fass ist nie leer“
 
 20 Quests in 5 Kapiteln (der Weapon Dealer hat 5 Ränge). Roter Faden: Der Läufer findet heraus, dass der Weapon Dealer den Block Captain bewaffnet hat, und hilft ihm, das wiedergutzumachen oder es zu vertuschen. Die Kapitel-Namen: Frisch angezapft, Gärzeit, Trübes Fass, Letzte Runde, Legenden.
@@ -759,6 +788,19 @@ Die besten Tische standen auf den Dächern, und der tiefste Keller war der Stra�
 | `Q-WD-14-04` | Out by the Window ⏱ | 23 | 8 Gegner; über das Tower Rope extrahieren – alles in einem Raid, 11 Minuten (das Seil öffnet nach 7) | 950 Coins, XP XL, Drumbeat SMG | `Q-WD-14-03` |
 | `Q-WD-14-05` | Arm Wrestling | 27 | The Bullnuss 3× besiegen; 6 Veteranen oder Champions; einmal nach dem dritten Schlag extrahieren | 400 Coins, XP Boss + 4000, Dynamo's Storm Coil, Titel „Tough Nut“ | `Q-WD-14-04`, `Q-MAIN-11-04` |
 
+### 7.13 Kapitel 15 – „Der Mann an der Tür“ (Rang 4, Level 22 bis 28, Checkpoint Zero)
+
+Mohn statt Biergarten: Im Todesstreifen lief jahrelang niemand, darum blüht er. Er schickt den Läufer an Geschütze mit Rückenlehne, zu einem Panzer mit Rotschwänzen im Rohr und mit der letzten Runde aufs Boot. Der rote Faden ist sein alter Türsteher, der niemanden hineinließ: „Wen beschützt du?“ – „Die Tür.“ Mit seinem Zeugnis ging der Mann zur Grenze. Und ein Satz, der zur ganzen Map gehört: Man darf Nein sagen, aber man darf nicht „gleich“ sagen. Zuletzt treibt er bei Paulingo eine alte Zeche ein, samt Flaschenpfand.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-WD-15-01` | Mind the Flowers | 22 | 6 Gegner in `c_strip` | 920 Coins, XP L, 5× Frag Grenade | `Q-MAIN-4-03` |
+| `Q-WD-15-02` | Please Take a Seat | 23 | 5 Gegner mit einem Wandgeschütz | 980 Coins, XP XL, 100× Rifle Ammo AP | `Q-WD-15-01` |
+| `Q-WD-15-03` | Tenants | 24 | `c_tank` 10 s halten; 6 Gegner ab 40 m | 1000 Coins, XP XL, Ridge DMR | `Q-WD-15-02` |
+| `Q-WD-15-04` | Closing Time ⏱ | 26 | 6 Gegner; mit dem River Boat extrahieren – alles in einem Raid, 14 Minuten | 1450 Coins, XP XL, 5× Shock Grenade | `Q-WD-15-03` |
+| `Q-WD-15-05` | The Man at the Door | 27 | 8 Gegner mit einem Wandgeschütz; 6 Veteranen oder Champions; nach dem Schritt über die weiße Linie extrahieren | 1700 Coins, XP Boss + 4000, Harvester LMG, Titel „The Bouncer“ | `Q-WD-15-04`, `Q-MAIN-12-05` |
+| `Q-WD-15-06` | Paid in Full | 28 | Paulingo 3× besiegen | 3000 Coins, XP Boss + 4000, Dust Torch, Titel „Paid in Full“ | `Q-WD-15-05`, `Q-MAIN-12-07` |
+
 ## 8. Questline Armor Dealer (`AD`) – „Das Tor“
 
 17 Quests in 4 Kapiteln. Roter Faden: Der Armor Dealer will die Suburbs zurückholen. Das Tor von Sunset Heights ist sein eigener Entwurf, und er kennt seine Schwachstelle. Der Läufer entscheidet, wie das Tor fällt.
@@ -901,6 +943,18 @@ Häuserkampf in Ruhe: Was geräumt ist, bleibt geräumt, und danach setzt man si
 | `Q-AD-14-03` | Ask the Pigeons | 20 | `t_pigeons` 10 s halten; 6 Gegner von einem Dach aus, ab 20 m | 780 Coins, XP XL, Night Ops Helmet | `Q-AD-14-02` |
 | `Q-AD-14-04` | The Evening Round | 24 | Serie: 3 Raids nacheinander extrahieren, je 6+ Kills | 1600 Coins, XP XL, Military Ruck | `Q-AD-14-03` |
 | `Q-AD-14-05` | The First Car | 28 | `t_gate` 10 s halten; 4 Veteranen oder Champions; The Bullnuss; durch das City Gate extrahieren – alles in einem Raid | 1800 Coins, XP Boss + 4000, Juggernaut Boots, Titel „Man at the Gate“ | `Q-AD-14-04`, `Q-MAIN-11-05` |
+
+### 8.13 Kapitel 15 – „Vorläufig“ (Rang 4, Level 22 bis 28, Checkpoint Zero)
+
+Seine Mauer (`Q-AD-13-04`). Er hat jede Ladung Stein unterschrieben und war nie drin. Auf dem Plan hießen die Zellen „Diensträume“. Bestellt war „vorläufig, nach drei Tagen zu entfernen“, aber mit dem guten Stein: „Wenn etwas wieder weg soll, nimmt man nicht den guten Stein.“ Der Alarm ist ein Versprechen, dass jemand kommt. Es kommt niemand. Zoller schrieb ihm jahrelang „Quiet shift. Nothing happened.“, und er hielt ihn für faul. Zum Schluss unterschreibt er die leere Zeile: „Removed.“ Die Mauer bleibt stehen, aber man geht hindurch. Die Mauer, für die der Helm aus `Q-AD-10-06` gedacht war und die nie gebaut wurde, ist eine andere.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-AD-15-01` | Load-Bearing | 22 | `c_cells` 5 s halten; `c_signals` 5 s halten; `c_walk` 5 s halten – alles in einem Raid | 1050 Coins, XP L, Plate Carrier | `Q-MAIN-4-03` |
+| `Q-AD-15-02` | False Alarm | 23 | Nach einem Alarm extrahieren | 1000 Coins, XP XL, Gas Mask | `Q-AD-15-01` |
+| `Q-AD-15-03` | Cracks | 25 | 8 Raider in `c_wall` | 800 Coins, XP XL, Military Ruck | `Q-AD-15-02` |
+| `Q-AD-15-04` | A Quiet Shift | 26 | `c_hall` 10 s halten; `c_line` 10 s halten; ohne einen einzigen Alarm extrahieren – alles in einem Raid | 1650 Coins, XP XL, Night Ops Helmet | `Q-AD-15-03` |
+| `Q-AD-15-05` | Temporary | 28 | `c_walk` 10 s halten; 4 Veteranen oder Champions; durch das Border House nach dem Schritt über die weiße Linie extrahieren – alles in einem Raid | 1450 Coins, XP Boss + 4000, Exo Greaves, Titel „Through the Wall“ | `Q-AD-15-04`, `Q-MAIN-12-05` |
 
 ## 9. Questline Scrap Dealer (`SD`) – „Alles hat seinen Preis“
 
@@ -1048,7 +1102,18 @@ Die drei Stundentüren von Valentin Uhl haben kein Schlüsselloch, das nimmt sie
 | `Q-SD-13-03` | Standing Room | 21 | `t_stage` nachts 20 s halten; 3 Container im Theater (`t_theatre`) | 600 Coins, XP XL, Old Painting | `Q-SD-13-02` |
 | `Q-SD-13-04` | Without a Ticket | 26 | `t_tram` 10 s halten; extrahieren nach einer Fahrt mit der Last Tram; 8 Veteranen oder Champions | 1000 Coins, XP Boss + 2000, Jeweled Egg, Cut Diamond, Titel „Fare Dodger“ | `Q-SD-13-03`, `Q-MAIN-11-04` |
 
-## 10. Hauptstory – „Die Dustline“ (11 Akte, 49 Quests)
+### 9.12 Kapitel 14 – „Nichts zu verzollen“ (Rang 4, Level 22 bis 27, Checkpoint Zero)
+
+Vierhundertmal ist sie über diese Grenze gegangen und hat keinen einzigen Stempel im Pass. Albin wusste alles und schrieb „visiting family“ in sein Buch. Im Abschlepphof liegt, was man den Leuten abnahm: „Und wir waren die Verbrecher.“ Den Flicks verkaufte sie vierzig gelbe Regenmäntel zu teuer; daraus wurde der Ballon. Ihre letzte Fahrt endete in der Kapelle drüben, als sie das Fundament gossen. Die Tasche liegt noch hinter dem Altar.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-SD-14-01` | Lost and Found | 22 | `c_impound` 10 s halten; 4 Container in `c_yard` durchsuchen | 900 Coins, XP L, Music Box | `Q-MAIN-4-03` |
+| `Q-SD-14-02` | An Honest Stamp | 23 | Mit gestempeltem Visum extrahieren | 880 Coins, XP XL, Gold Ring | `Q-SD-14-01` |
+| `Q-SD-14-03` | Forty Yellow Raincoats | 25 | 4× Fabric Roll in `c_kitchen` ablegen, 5 s; `c_chapel` 15 s halten | 900 Coins, XP XL, Ruby Brooch | `Q-SD-14-02` |
+| `Q-SD-14-04` | Nothing to Declare | 27 | `c_chapel` nachts 15 s halten; 6 Veteranen oder Champions; nach dem Schritt über die weiße Linie extrahieren | 1500 Coins, XP Boss + 2000, Cut Diamond, Crystal Skull, Titel „Nothing to Declare“ | `Q-SD-14-03`, `Q-MAIN-12-05` |
+
+## 10. Hauptstory – „Die Dustline“ (12 Akte, 56 Quests)
 
 Die Hauptstory verbindet die vier Händler-Linien mit Mara und den drei Bossen. Der rote Faden: Die Raider sind keine zufälligen Banden. Auf Befehlsblättern mit einem Nietenkopf-Stempel steht eine Hand, die den Scrap Warlord, den Block Captain und alles dahinter führt. Der Läufer folgt den Blättern von Map zu Map bis zur Schmelze. Am Ende entscheidet er, wem die Beute des Foreman nützen soll.
 
@@ -1410,6 +1475,73 @@ Der Boss kommt wieder, weil er seine Tür mag und jeden hinauswirft, das ist sei
 | `t_hour_2` | Stundentür am Theater | (30; -43) r 3 | 0 | `Q-SD-13-01` |
 | `t_hour_3` | Stundentür an der Tramstraße | (-60; -42) r 3 | 0 | `Q-SD-13-01` |
 
+### 10.14 Akt XII – „Drei Tage“ (Checkpoint Zero, Level 22 bis 28)
+
+Er öffnet mit der Map nach `Q-MAIN-4-03` (The Foreman). Er erzählt vom Warten auf eine Erlaubnis, die niemand mehr geben musste. Daten: `Resources/Quests/quests.checkpoint.json`.
+
+**Die Geschichte.** Früher standen dort zwei Hütten und eine Brücke mit einer weißen Linie. Der Grenzer Albin Zoller kannte alle beim Namen und schrieb jeden Übertritt in ein Buch, auch den der grauen Katze. Dann kam der Befehl: drei Tage geschlossen, Nummern statt Namen. Er kam als Tonband, mit einer ruhigen Stimme wie beim Wetterbericht, und mit dem Zettel: „Play every day at seven, until you hear from us.“ Also spielte man es jeden Morgen, und jeden Morgen waren es wieder drei Tage. Nach dem Datum auf dem Etikett war es am vierten Tag vorbei. **Die Grenze war die ganze Zeit offen.** Alle warteten, dass ein anderer etwas sagt. Um die drei Tage herum wuchs über ein Jahr die Mauer aus dem Stein der Kestrel Quarry (`Q-AD-13-04`). In der Nacht der Räumung stellten sich die Autos aus Tungelheim hinten an.
+
+**Die Leute.** Sie treten nicht auf, man erfährt von ihnen aus Texten und Fundstücken:
+
+- **Albin Zoller**, Grenzer. Nach „numbers, no names“ schrieb er nur noch: „I will not manage that.“
+- **Ida Kreider**, Lehrerin im Schulbus: 26 Kinder aus drei Ländern, vierhundert Tage Klassenbuch, jede Stunde beginnt mit der Durchsage.
+- **Gustav Reiher**, verkaufte früher Fahrkarten und gab die Wartenummern aus. „Wer eine Nummer hat, schläft besser.“ Die Anzeige kam nie über null.
+- **Toni Krume**, Bäcker im Laster, Lehrling von Hannes Semmel (10.13).
+- **Familie Flick**, Eltern und vier Kinder, nähte aus Bettlaken und vierzig gelben Regenmänteln einen Ballon. Sie sind drüben angekommen.
+- **Hedwig und Oskar Decker** deckten auf der anderen Seite jeden Morgen die Tische. Eines Tages gingen sie hinüber, um zu sehen, wo alle bleiben. Gustav gab ihnen 318 und 319.
+
+**Mara** hatte Nummer 317. Sie sagte den Deckers: nur drei Tage. Am neunzehnten Tag drehte sie um, wegen der Kinder. Wo sie Wasser fand, machte sie Feuer, und das ist das Camp. Ob die Deckers wieder zu Hause sind, bleibt offen: Die Tassen sind sauber, und im Gästehaus sind die Betten gemacht.
+
+**Die zwei Stimmen.** Die ruhige auf dem Band ist die Stimme aus Akt VI (10.7). Sie bleibt namenlos und wird hier nur beschrieben, nicht aufgelöst. Die müde im Lautsprecher („THE BORDER IS OPEN FOR SIXTY SECONDS“) ist Albin. Er sitzt irgendwo in der Mauer und drückt den Knopf, wenn er es nicht mehr aushält. Im Finale antwortet er Mara mit ihrem Namen.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-MAIN-12-01` | For Three Days | 22 | `c_queue` 10 s halten; extrahieren | 620 Coins, XP L | `Q-MAIN-4-03` |
+| `Q-MAIN-12-02` | Now Serving Zero | 22 | `q_class_register` in `c_school` bergen | 720 Coins, XP XL | `Q-MAIN-12-01` |
+| `Q-MAIN-12-03` | He Knew Everybody | 23 | `q_name_book` in `c_hall` bergen; `c_line` 10 s halten | 800 Coins, XP XL | `Q-MAIN-12-02` |
+| `Q-MAIN-12-04` | The Morning Tape | 24 | `q_morning_tape` in `c_signals` bergen; `c_eye` 10 s halten | 1000 Coins, XP XL | `Q-MAIN-12-03` |
+| `Q-MAIN-12-05` | The Other Side | 25 | `c_cafe` 15 s halten; durch das Border House mit gestempeltem Visum extrahieren | 1200 Coins, XP XL | `Q-MAIN-12-04` |
+| `Q-MAIN-12-06` | Further Notice | 28 | 8 Veteranen oder Champions; `q_morning_tape` (ausgegeben) in `c_signals` ablegen, 5 s; durch das Border House nach dem Schritt über die weiße Linie extrahieren | 4000 Coins, XP Boss + 4000, Plasma Rifle, Titel „Number One“ | `Q-MAIN-12-05` |
+| `Q-MAIN-12-07` | Paulingo | 26 | Paulingo besiegen | 1400 Coins, XP Boss | `Q-MAIN-12-05` |
+
+> **Mara (`Q-MAIN-12-06`):** „Sieben Uhr. Komm, setz dich, hör zu. ... ‚Guten Morgen. Hier ist Mara, Nummer 317. Die Grenze ist offen. Sie war die ganze Zeit offen. Bitte fahrt langsam, da sind Kinder.‘ (es knistert lange, dann sagt eine müde Stimme: ‚Guten Morgen, Mara. Geh nur.‘)“
+
+**Die Geschichte von Paulingo** (Vorgabe von Orhan, 23.12.2026; der Name wird immer genau so geschrieben, ohne „The“). Er hat die Bank von Tungelheim ausgeraubt und wollte mit dem Sack über die Grenze. **Er stand als Einziger nicht in der Schlange.** Drüben wollte er reich sein. Aber dort war alles umsonst: der Kuchen, das Bett, die Musik am Sonntag. Er hielt Hedwig Decker die Flinte hin, und sie fragte: „Mit Sahne?“ Das hat er nicht verkraftet. Seitdem sitzt er auf dem runden Festplatz und wirft Feuer: ein Räuber in einem Dorf, in dem es nichts zu rauben gibt. Unter der Maske ist ein ganz gewöhnliches Gesicht. „Heh. I just wanted across.“ Er kommt wieder, weil er sonst nichts zu tun hat.
+
+Man hört früh von ihm: Am Rand von Idas Klassenbuch rennt ein Mann in Schwarz am Schulbus vorbei, und die Kinder zeigen ihm das Ende der Schlange (`Q-MAIN-12-02`). Im kaputten Fenster des Cafés hängt ein zweiter Zettel: „To the gentleman in the mask: it is free. It was free yesterday too. Please use the door.“ (`Q-MAIN-12-05`). Seine Rufe („This round's on me!“, „Last call!“) hat er aus der Kneipe des Weapon Dealers, wo er nach einer Runde für einundvierzig Leute durchs Klofenster verschwand (`Q-WD-15-06`).
+
+`Q-MAIN-12-07` ist ein Abzweig nach `Q-MAIN-12-05`. Das Finale (`Q-MAIN-12-06`) hängt nicht daran, der Akt lässt sich auch ohne Sieg über ihn beenden.
+
+**Der Alarm ruft niemanden.** Kein Text darf andeuten, dass später im Raid Gegner kommen. Es sind 20 bis 28, alle von Anfang an da. Einzige Ausnahme, von Orhan gewünscht: Im Kampf pfeift Paulingo seine kleinen Maskierten herbei. Sie bleiben auf dem Platz und fliehen, wenn er fällt. Kill-Ziele bleiben bei höchstens acht und zählen über mehrere Raids, in Aufträgen für einen Raid bei höchstens sechs. Ereignisse sind gewürfelt (drei von sechs), darum verlangt keine Quest eines.
+
+**Neu im Kanon:** die Leute oben; Paulingo und der Bankraub in Tungelheim; Maras Nummer 317 und wie das Camp entstand; die Sperre begann über ein Jahr vor der Räumung; der Türsteher des Weapon Dealers ging zur Grenze (er bleibt namenlos und ist nicht Bruno Nussbaum); die vierhundert Übertritte des Scrap Dealers.
+
+**Große Preise:** sechs Quests, nämlich `Q-MAIN-12-06`, `Q-WD-15-05`, `Q-WD-15-06`, `Q-AD-15-05` und `Q-SD-14-04` mit Titel, dazu `Q-WD-15-03` mit dem Ridge DMR.
+
+**Quest-Orte in Checkpoint Zero** (`quests.places.json`; die ersten dreizehn stehen im Entwurf):
+
+| ID | Ort | Punkt (x; z) | Ebene | Benutzt von |
+| --- | --- | --- | --- | --- |
+| `c_queue` | die Schlange, zwischen den Autos | (-104; 0) r 6 | 0 | `Q-MAIN-12-01` |
+| `c_school` | Schule im Schulbus von Ida Kreider | (-112; 62) r 6 | 0 | `Q-MAIN-12-02`, `Q-QM-14-02` |
+| `c_kitchen` | Feldküche in der Wartestadt, daneben nähten die Flicks | (-94; 36) r 6 | 0 | `Q-QM-14-01`, `Q-SD-14-03` |
+| `c_hall` | Zollhalle | (-56; 40) r 7 | 0 | `Q-MAIN-12-03`, `Q-AD-15-04` |
+| `c_impound` | Gepäckkarussell im Abschlepphof | (-61; -49) r 7 | 0 | `Q-SD-14-01` |
+| `c_cells` | Zellen in der Mauer | (-23; 48) r 6 | 1 | `Q-AD-15-01` |
+| `c_signals` | Funkraum in der Mauer | (-23; 70) r 6 | 1 | `Q-MAIN-12-04`, `Q-MAIN-12-06`, `Q-AD-15-01` |
+| `c_walk` | Wehrgang | (-23; -28) r 6 | 2 | `Q-AD-15-01`, `Q-AD-15-05` |
+| `c_tank` | altes Panzerwrack im Mohn, im Rohr nisten Rotschwänze | (12; -46) r 5 | 0 | `Q-WD-15-03` |
+| `c_eye` | The Eye, der runde Turm | (20; 46) r 6 | 1 | `Q-MAIN-12-04` |
+| `c_line` | die weiße Linie auf der Brücke | (58; 0) r 4 | 0 | `Q-MAIN-12-03`, `Q-AD-15-04` |
+| `c_cafe` | Café der Deckers | (92; -34) r 6 | 0 | `Q-MAIN-12-05` |
+| `c_chapel` | weiße Kapelle | (112; -58) r 6 | 0 | `Q-SD-14-03`, `Q-SD-14-04` |
+| `c_guest` | Gästehaus der Deckers | (88; 13) r 6 | 0 | `Q-QM-14-04` |
+| `c_strip` | ganzer Mohnstreifen | (18; 0) 56 x 160 | 0 | `Q-WD-15-01` |
+| `c_wall` | ganze Mauer, alle Ebenen | (-23; 0) 14 x 160 | 0 | `Q-AD-15-03` |
+| `c_yard` | ganzer Abschlepphof | (-61; -49) 46 x 46 | 0 | `Q-SD-14-01` |
+| `c_exit_boat` | Ausgang River Boat | (47.5; 72) r 8 | 0 | `Q-WD-15-04` |
+| `c_exit_border` | Ausgang Border House | (122; -8) r 8 | 0 | `Q-MAIN-12-05`, `Q-MAIN-12-06`, `Q-AD-15-05` |
+
 ## 11. Wiederholbare Quests und Events
 
 Wiederholbare Aufträge halten das Spiel nach den Questlines am Laufen. Sie sind kein Ersatz für das Tagesgesuch der Händler (Spec 8.3): Das Tagesgesuch ist ein besserer Preis, die Aufträge hier sind Aufgaben. Alles wird offline mit dem Datum als Seed gewürfelt.
@@ -1578,7 +1710,7 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 | 20 bis 29 | 750 bis 4000 | XL bis Boss (Finale + 4000) | Epic, ab Level 28 Legendary |
 | 30 bis 38 | 750 bis 6500 | Boss (Finale + 4000 oder + 8000) | Legendary und Titel |
 
-- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields und Depot wie Suburbs 650, Kestrel Quarry 800, Old Tungelheim 900, Blackpine Forest 1000). Ein Falkenversteck oder ein Container hinter einer Stundentür zählt als ein ganzer Raid.
+- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields und Depot wie Suburbs 650, Kestrel Quarry 800, Old Tungelheim 900, Blackpine Forest 1000, Checkpoint Zero 1200). Ein Falkenversteck oder ein Container hinter einer Stundentür zählt als ein ganzer Raid.
 - Keine Kristalle: Die 110 sind mit 108 praktisch vergeben.
 - Jedes verlangte Item fällt auf einer offenen Map oder steht bei einem Händler, dessen Rang mit dem Level der Quest erreichbar ist.
 
@@ -1586,14 +1718,14 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 
 | Bereich | Quests |
 | --- | --- |
-| Quartermaster | 51 (18 + 10 + 3 + 4 + 3 + 4 + 4 + 5 Runden) |
-| Weapon Dealer | 59 (20 + 12 + 3 + 3 + 3 + 5 + 5 + 8 Runden) |
-| Armor Dealer | 59 (17 + 13 + 4 + 4 + 4 + 5 + 5 + 7 Runden) |
-| Scrap Dealer | 60 (18 + 11 + 4 + 4 + 4 + 4 + 4 + 11 Runden) |
-| Hauptstory | 49 (14 + 6 + 6 + 5 + 6 + 6 + 6) |
+| Quartermaster | 55 (18 + 10 + 3 + 4 + 3 + 4 + 4 + 4 + 5 Runden) |
+| Weapon Dealer | 65 (20 + 12 + 3 + 3 + 3 + 5 + 5 + 6 + 8 Runden) |
+| Armor Dealer | 64 (17 + 13 + 4 + 4 + 4 + 5 + 5 + 5 + 7 Runden) |
+| Scrap Dealer | 64 (18 + 11 + 4 + 4 + 4 + 4 + 4 + 4 + 11 Runden) |
+| Hauptstory | 56 (14 + 6 + 6 + 5 + 6 + 6 + 6 + 7) |
 | Boss-Aufträge `Q-IND` | 3 |
 | Geheimquests | 3 |
-| **Summe fest** | **284** |
+| **Summe fest** | **310** |
 | Tägliche Aufträge (Pool) | 9 |
 | Wöchentliche Aufträge (Pool) | 5 |
 | Events (Vorlagen) | 3 |
@@ -1620,7 +1752,7 @@ Von den alten Quests brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-
 
 ### 14.4 Stand der Items in der Wirtschaft
 
-- Je drei Questitems der Harvest Fields, des Depots, des Blackpine Forest, der Kestrel Quarry und von Old Tungelheim kommen mit ihrer Map dazu. Die von Depot, Forest, Quarry und Old Tungelheim stehen samt den Boss-Trophäen bisher nur in `EconomyContent.cs`, noch nicht in `tools/economy/data.js` und `data2.js`: Vor dem nächsten Lauf von `gen-cs.js` müssen sie dort nachgetragen werden, sonst gehen sie verloren.
+- Je drei Questitems der Harvest Fields, des Depots, des Blackpine Forest, der Kestrel Quarry, von Old Tungelheim und von Checkpoint Zero kommen mit ihrer Map dazu. Die von Depot, Forest, Quarry, Old Tungelheim und Checkpoint Zero stehen samt den Boss-Trophäen bisher nur in `EconomyContent.cs`, noch nicht in `tools/economy/data.js` und `data2.js`: Vor dem nächsten Lauf von `gen-cs.js` müssen sie dort nachgetragen werden, sonst gehen sie verloren.
 - Die ersten 18 Questitems (5.2) stehen in `tools/economy/data2.js` (Kategorie `Quest`, Status „neu“), im Katalog (`docs/wirtschaft-katalog.md`) und in der Icon-Liste (Paket P5, 18 neue Motive in `motifs.js`).
 - Alles andere sind Katalog-Items. Es wurden keine Items der Wirtschaft verändert.
 - Die Wirtschafts-Invarianten bleiben grün (`node tools/economy/validate.js`): Questitems haben Preis 0 und fallen aus den Preisprüfungen.

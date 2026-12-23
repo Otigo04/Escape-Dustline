@@ -519,6 +519,49 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Checkpoint_StampBeltAlarmLineAndGun_CountInTheirRaid()
+        {
+            QuestObjective seat = O("KILL");
+            seat.cond.Add("wall_gun");
+            QuestDef q = Quest("Q1", seat);
+            foreach (string cond in new[] { "visa", "rode_belt", "alarm", "no_alarm", "crossed_line" })
+            {
+                QuestObjective way = O("EXTRACT", 3);
+                way.cond.Add(cond);
+                q.objectives.Add(way);
+            }
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+
+            // a raid on another map: nothing of it happened, and no alarm rang where there is none
+            RaidReport quiet = Raid(true);
+            quiet.Kills.Add(Kill());
+            book.ApplyRaid(quiet);
+            for (int i = 0; i < 6; i++)
+                Assert.AreEqual(0, book.Progress(q, i), "objective " + i);
+
+            RaidReport loud = Raid(true);
+            KillRecord k = Kill();
+            k.WallGun = true;
+            loud.Kills.Add(k);
+            loud.Visa = loud.RodeBelt = loud.Alarm = loud.CrossedLine = true;
+            List<int> live = book.Preview(q, loud.Copy());
+            CollectionAssert.AreEqual(new[] { 1, 1, 1, 1, 0, 1 }, live, "the copy for the HUD keeps all of it");
+            book.ApplyRaid(loud);
+            RaidReport calm = Raid(true);
+            calm.NoAlarm = true;
+            book.ApplyRaid(calm);
+            for (int i = 0; i < 6; i++)
+                Assert.AreEqual(1, book.Progress(q, i), "objective " + i);
+
+            RaidReport died = Raid(false);
+            died.Visa = died.RodeBelt = died.Alarm = died.CrossedLine = died.NoAlarm = true;
+            book.ApplyRaid(died);
+            for (int i = 1; i < 6; i++)
+                Assert.AreEqual(1, book.Progress(q, i), "only who comes home crossed the border: " + i);
+        }
+
+        [Test]
         public void Search_InAnyOfSeveralPlaces()
         {
             QuestObjective cache = O("SEARCH", 3);
@@ -591,6 +634,14 @@ namespace Dustline.Tests
             Assert.IsFalse(QuestKinds.Heeds("EXTRACT", "bell_rings"), "nobody can time that");
             Assert.IsTrue(QuestKinds.Heeds("EXTRACT", "bells:3"));
             Assert.IsFalse(QuestKinds.Heeds("KILL", "rode_tram"));
+            foreach (string cond in new[] { "visa", "rode_belt", "alarm", "no_alarm", "crossed_line" })
+            {
+                Assert.IsTrue(QuestKinds.Heeds("EXTRACT", cond), cond);
+                Assert.IsFalse(QuestKinds.Heeds("KILL", cond), cond);
+                Assert.IsFalse(QuestKinds.Heeds("VISIT", cond), cond);
+            }
+            Assert.IsTrue(QuestKinds.Heeds("KILL", "wall_gun"));
+            Assert.IsFalse(QuestKinds.Heeds("EXTRACT", "wall_gun"));
         }
 
         [Test]
@@ -662,7 +713,18 @@ namespace Dustline.Tests
             Assert.AreEqual("Extract in Old Tungelheim after the clock has struck", QuestText.Objective(hours, null, null));
             hours.cond[0] = "rode_tram";
             Assert.AreEqual("Extract in Old Tungelheim after a ride on the last tram", QuestText.Objective(hours, null, null));
+            Assert.AreEqual("Defeat Paulingo", QuestText.Objective(new QuestObjective { kind = "BOSS", target = "paulingo" }, null, null));
+            Assert.AreEqual("paulingo", QuestRaidDirector.BossId("Paulingo"));
             Assert.AreEqual("Defeat The Bullnuss", QuestText.Objective(new QuestObjective { kind = "BOSS", target = "the_bullnuss" }, null, null));
+            var seat = new QuestObjective { kind = "KILL", count = 5, cond = new List<string> { "wall_gun" }, maps = new List<string> { "checkpoint" } };
+            Assert.AreEqual("Defeat 5 enemies in Checkpoint Zero with a heavy gun on the wall", QuestText.Objective(seat, null, null));
+            var border = new QuestObjective { kind = "EXTRACT", cond = new List<string> { "visa" }, maps = new List<string> { "checkpoint" } };
+            foreach (var (cond, text) in new[] { ("visa", "with a stamped visa"), ("rode_belt", "after a ride on the luggage belt"), ("alarm", "after an alarm"),
+                                                 ("no_alarm", "without an alarm"), ("crossed_line", "after crossing the white line") })
+            {
+                border.cond[0] = cond;
+                Assert.AreEqual("Extract in Checkpoint Zero " + text, QuestText.Objective(border, null, null));
+            }
             var raids = new QuestObjective { kind = "RAIDS", count = 4, min_kills = 8, target = "raider" };
             Assert.AreEqual("Extract 4 raids with 8+ raiders down each", QuestText.Objective(raids, null, null));
         }

@@ -41,6 +41,9 @@ namespace Dustline.Audio
         static readonly string[] quarry = { "music_explore_04", "music_explore_06", "music_explore_07", "music_explore_12" };
         static readonly string[] oldTown = { "music_explore_02", "music_explore_03", "music_explore_05", "music_explore_08" };
 
+        // placeholders until the map has tracks of its own
+        static readonly string[] checkpoint = { "music_explore_05", "music_explore_12", "music_explore_13" };
+
         // The night tracks plus a dark one that suits the map.
         static readonly string[] nightDrone = { "music_night_01", "music_night_02", "music_explore_07" };
         static readonly string[] nightMenace = { "music_night_01", "music_night_02", "music_explore_08" };
@@ -88,6 +91,7 @@ namespace Dustline.Audio
                     case Core.SceneNames.RaidForest: return forest;
                     case Core.SceneNames.RaidQuarry: return quarry;
                     case Core.SceneNames.RaidOldTown: return oldTown;
+                    case Core.SceneNames.RaidCheckpoint: return checkpoint;
                 }
             }
             else if (mood == MusicMood.Night)
@@ -95,7 +99,8 @@ namespace Dustline.Audio
                 switch (scene)
                 {
                     case Core.SceneNames.RaidIndustrial:
-                    case Core.SceneNames.RaidQuarry: return nightDrone;
+                    case Core.SceneNames.RaidQuarry:
+                    case Core.SceneNames.RaidCheckpoint: return nightDrone;
                     case Core.SceneNames.RaidSuburbs:
                     case Core.SceneNames.RaidDepot:
                     case Core.SceneNames.RaidOldTown: return nightMenace;

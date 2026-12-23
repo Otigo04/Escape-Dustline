@@ -75,6 +75,7 @@ namespace Dustline.Quests
                 case "the_poacher": return "The Poacher";
                 case "the_powderman": return "The Powderman";
                 case "the_bullnuss": return "The Bullnuss";
+                case "paulingo": return "Paulingo";
                 default: return "a boss";
             }
         }
@@ -157,6 +158,12 @@ namespace Dustline.Quests
                 else if (c == QuestKinds.BellRings) parts.Add("while the clock strikes");
                 else if (c == QuestKinds.RodeTram) parts.Add("after a ride on the last tram");
                 else if (QuestKinds.BellsOf(c) > 0) parts.Add(QuestKinds.BellsOf(c) == 1 ? "after the clock has struck" : $"after {QuestKinds.BellsOf(c)} strokes of the clock");
+                else if (c == QuestKinds.Visa) parts.Add("with a stamped visa");
+                else if (c == QuestKinds.RodeBelt) parts.Add("after a ride on the luggage belt");
+                else if (c == QuestKinds.Alarm) parts.Add("after an alarm");
+                else if (c == QuestKinds.NoAlarm) parts.Add("without an alarm");
+                else if (c == QuestKinds.CrossedLine) parts.Add("after crossing the white line");
+                else if (c == QuestKinds.WallGun) parts.Add("with a heavy gun on the wall");
                 else if (c == "energy") parts.Add("with an energy weapon");
                 else if (c.StartsWith("weapon:", StringComparison.Ordinal)) parts.Add("with the " + Name(c.Substring(7), itemName));
                 else if (c.StartsWith(QuestKinds.Buff, StringComparison.Ordinal)) parts.Add("on " + Name(QuestKinds.ConditionItem(c), itemName));

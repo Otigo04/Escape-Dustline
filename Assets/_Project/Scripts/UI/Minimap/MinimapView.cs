@@ -48,6 +48,8 @@ namespace Dustline.UI
         Vector2 center;
         float size, smallMapPx;
         readonly bool town;
+        // Checkpoint Zero: longer than wide, with storeys only in its wall and in The Eye
+        readonly bool border;
         bool below;
         readonly TunnelMap smallTunnel, bigTunnel;
         readonly VisualElement bigMap;
@@ -81,6 +83,7 @@ namespace Dustline.UI
         List<EventMark> events;
         static readonly Color EventColor = new Color(1f, 0.5f, 0.15f), WayColor = new Color(0.9f, 0.86f, 0.76f);
         VisualElement[] smallEvents, bigEvents;
+        readonly List<Label> bigEventLabels = new List<Label>();
 
         // maps with upper floors: marks on another storey are faint, a badge shows the player's own (hidden on the ground)
         const float OtherStorey = 0.35f;
@@ -110,6 +113,7 @@ namespace Dustline.UI
             size = data.Size;
             smallMapPx = PxFor(size);
             town = sceneName == OldTownPlan.SceneName;
+            border = sceneName == CheckpointPlan.SceneName;
 
             // small: left of the backpack button (132 wide at right 0, top 0)
             small = Panel(SmallSize);
@@ -322,8 +326,32 @@ namespace Dustline.UI
             if (floor == shownFloor)
                 return;
             shownFloor = floor;
-            floorBadge.text = "F" + floor;
+            floorBadge.text = border ? BorderFloor(player.position, floor) : "F" + floor;
             floorBadge.style.display = floor > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        // Checkpoint Zero: the badge says what one is in, the top of the wall has a name of its own.
+        public static string BorderFloor(Vector3 at, int floor) =>
+            floor <= 0 ? "" : CheckpointPlan.SectionAt(at.x, at.z) == null ? "EYE F" + floor : floor >= 2 ? "WALL TOP" : "WALL F" + floor;
+
+        // Checkpoint Zero, behind the name of a mark on the big map: it does not lie on the ground.
+        public static string BorderStorey(Vector3 mark)
+        {
+            int floor = Mathf.RoundToInt(mark.y / Storeys.Height);
+            return floor <= 0 ? "" : floor == 1 ? " (upstairs)" : " (wall top)";
+        }
+
+        // Checkpoint Zero has its exits at both far ends: a name beside a mark on the right goes to its left, or it would run
+        // off the screen. x: the mark on the map, 0 to 1.
+        const float NamesTurn = 0.6f;
+
+        void PlaceName(VisualElement label, float x, float mark)
+        {
+            if (!border)
+                return;
+            bool left = x > NamesTurn;
+            label.style.left = left ? StyleKeyword.Auto : mark + 4f;
+            label.style.right = left ? mark + 4f : StyleKeyword.Auto;
         }
 
         static Label FloorBadge()
@@ -381,7 +409,8 @@ namespace Dustline.UI
                 if (BigOpen)
                 {
                     bigQuests[i].style.translate = new Translate(q.x * BigInner - QuestMark * 0.5f, (1f - q.y) * BigInner - QuestMark * 0.5f);
-                    bigQuestLabels[i].text = quests[i].Label;
+                    bigQuestLabels[i].text = border ? quests[i].Label + BorderStorey(questAt) : quests[i].Label;
+                    PlaceName(bigQuestLabels[i], q.x, QuestMark);
                 }
             }
         }
@@ -437,6 +466,15 @@ namespace Dustline.UI
                     marks.Add(new EventMark(stair.Name, () => true, () => stair.Below, true));
                 }
             }
+            CheckpointDirector checkpoint = CheckpointDirector.Current;
+            if (checkpoint != null)
+            {
+                foreach (CheckpointEvent kind in System.Enum.GetValues(typeof(CheckpointEvent)))
+                    marks.Add(new EventMark(CheckpointEventPlan.MapLabel(kind), () => checkpoint.IsRunning(kind), () => checkpoint.PlaceOf(kind)));
+                // the offices that stamp a visa, as long as he needs one
+                foreach (Vector3 desk in CheckpointPlan.VisaDesks)
+                    marks.Add(new EventMark("Exit visa" + BorderStorey(desk), () => !VisaDesk.Granted, () => desk, true));
+            }
             return marks;
         }
 
@@ -448,6 +486,7 @@ namespace Dustline.UI
                 // the directors create themselves when the scene has loaded, maybe after this view
                 if (HarvestDirector.Current == null && IndustrialDirector.Current == null && DepotDirector.Current == null && ForestDirector.Current == null &&
                     (QuarryDirector.Current == null || QuarryDirector.Current.Blasts == null) &&
+                    CheckpointDirector.Current == null &&
                     (OldTownDirector.Current == null || OldTownPaths.Current == null || OldTownPaths.Current.Doors.Count == 0))
                     return;
                 events = EventsHere();
@@ -459,7 +498,9 @@ namespace Dustline.UI
                     string sign = events[i].Way ? "^" : "!";
                     smallEvents[i] = AddQuestMark(small, smallArrow, color, sign);
                     bigEvents[i] = AddQuestMark(big, bigArrow, color, sign);
-                    bigEvents[i].Add(MarkLabel(events[i].Label, color));
+                    Label name = MarkLabel(events[i].Label, color);
+                    bigEvents[i].Add(name);
+                    bigEventLabels.Add(name);
                 }
             }
 
@@ -476,9 +517,12 @@ namespace Dustline.UI
                 smallEvents[i].style.translate = new Translate(half + offset.x - QuestMark * 0.5f, half + offset.y - QuestMark * 0.5f);
                 if (clamped && events[i].Way)
                     smallEvents[i].style.display = DisplayStyle.None;
-                smallEvents[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : 1f;
+                smallEvents[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : border ? StoreyOpacity(events[i].Place()) : 1f;
                 if (BigOpen)
+                {
                     bigEvents[i].style.translate = new Translate(q.x * BigInner - QuestMark * 0.5f, (1f - q.y) * BigInner - QuestMark * 0.5f);
+                    PlaceName(bigEventLabels[i], q.x, QuestMark);
+                }
             }
         }
 
@@ -538,6 +582,7 @@ namespace Dustline.UI
                     bigDots[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 Vector2 z = MinimapMath.WorldToMap(at, center, size, data.Yaw);
                 bigDots[i].style.translate = new Translate(z.x * BigInner - Dot * 0.5f, (1f - z.y) * BigInner - Dot * 0.5f);
+                PlaceName(bigLabels[i], z.x, Dot);
             }
 
             for (int i = 0; i < bossHomes.Count; i++)

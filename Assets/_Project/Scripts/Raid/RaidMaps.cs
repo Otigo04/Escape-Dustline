@@ -173,10 +173,15 @@ namespace Dustline.Raid
             },
             new RaidMap
             {
-                Id = "checkpoint", Name = "Checkpoint Zero", Short = "Checkpoint 0", UnlockLevel = 22, UnlockQuest = "Q-MAIN-4-03", Pin = new UnityEngine.Vector2(0.2091f, 0.2631f),
+                Id = "checkpoint", Name = "Checkpoint Zero", Short = "Checkpoint 0", EnemiesMin = 20, EnemiesMax = 28, UnlockLevel = 22, UnlockQuest = "Q-MAIN-4-03", Pin = new UnityEngine.Vector2(0.2091f, 0.2631f),
                 Tagline = "The wall across the Dustline",
-                Description = "The old border crossing, now the fortress of the raiders. Searchlights, an alarm that locks the gate, and a wall with only three ways through.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, turrets, heavy armor", Loot = "Epic to legendary", Boss = "The Warden"
+                Description = "The old border crossing, now the fortress of the raiders. A walk on top of the wall, searchlights below it, an alarm that locks the gate, and five ways through for whoever looks. " +
+                              "No help comes for the raiders: what you clear stays clear.",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, turrets, heavy armor", Loot = "Epic to legendary", Boss = "Paulingo",
+                Scene = Dustline.Core.SceneNames.RaidCheckpoint,
+                // no waves, not even when the time is up
+                Clock = new RaidClockSettings { Minutes = 24f, Reinforcements = false },
+                Spawns = CheckpointLayout.PlayerStarts
             },
             new RaidMap
             {

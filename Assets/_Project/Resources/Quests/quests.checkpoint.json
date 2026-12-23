@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "id": "quests.checkpoint",
+  "quests": [
+    {
+      "id": "Q-MAIN-12-01", "giver": "mara", "act": 12, "level": 22, "name": "For Three Days", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-4-03" ],
+      "offer": "There is a road where the cars have waited so long that grass grows on the roofs. I know it well, runner. I stood in it. At the end was a bridge with a white line, and on the line a sign: closed for three days. Nobody was angry. Three days, you can do that. ... Go and stand between those cars for a moment. Then come home. I want to hear if anybody moved up.",
+      "turnin": "Not one car length? (she nods) A tablecloth on a hood, and the cups still on it. Yes. That was a nice evening. ... We always left a little gap in front, you know. In case it goes on. You do not want to be the one who sleeps when it goes on.",
+      "objectives": [
+        { "kind": "VISIT", "place": "c_queue", "hold": 10 },
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ] }
+      ],
+      "reward": { "coins": 620, "xp_tier": "L" }
+    },
+    {
+      "id": "Q-MAIN-12-02", "giver": "mara", "act": 12, "level": 22, "name": "Now Serving Zero", "type": "FETCH", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-01" ],
+      "offer": "I had number 317. Gustav Reiher gave them out, from a little booth. He sold tram tickets before, and he could not see people stand around without a ticket. A person with a number sleeps better, he said. The booth never got past zero. ... And Ida Kreider had the school, in the bus. Twenty-six children, three countries. Bring me her class register. Teachers write down everything.",
+      "turnin": "Look. Every lesson starts the same way. 'Seven o'clock, announcement: three more days.' Day one. Day two. (she turns many pages) Day four hundred. Still three more days, and under it: 'Fractions.' ... She could count, runner. We all could. Why did nobody count? ... And here, in the margin: 'A man in black ran past the window, with a sack. He did not queue. The children knocked on the glass and pointed to the end of the line.'",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_class_register", "maps": [ "checkpoint" ], "places": [ "c_school" ] }
+      ],
+      "reward": { "coins": 720, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-12-03", "giver": "mara", "act": 12, "level": 23, "name": "He Knew Everybody", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-02" ],
+      "offer": "Before the wall there were two huts, and Albin Zoller. Forty years he stood on that bridge. He did not ask for papers. He said: good morning, Hedwig, how is the knee? And he wrote you into his book. Then the order came: numbers, no names. The book must still be in the customs hall. And please, stand on the white line for ten seconds. Just so that somebody does it again.",
+      "turnin": "'Hedwig Decker, over, with jam. Hedwig Decker, back, without jam. The grey cat, over. Did not say what for.' (she laughs, and then she stops) ... Here. My name. I went over once, for a dance. 'Mara, over, new shoes. Mara, back, carrying the shoes.' On the last page there is only one line: 'From tomorrow, numbers. I will not manage that.'",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_name_book", "maps": [ "checkpoint" ], "places": [ "c_hall" ] },
+        { "kind": "VISIT", "place": "c_line", "hold": 10 }
+      ],
+      "reward": { "coins": 800, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-12-04", "giver": "mara", "act": 12, "level": 24, "name": "The Morning Tape", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-03" ],
+      "offer": "Every morning at seven there was a voice in the loudspeakers. Calm, like the weather report. 'The border is closed for three days.' I always thought that a man sits up there and reads it to us. Go into the wall, to the signal room. Look what he reads from. And climb the round tower in the strip, The Eye. They could see everything from there. I want to know what they saw.",
+      "turnin": "No man. A tape. (she reads the label twice) 'Play every day at seven, until you hear from us.' And a date. Three days from that date, runner ... that is over on day four. It was open. The whole time it was open. They played it every morning because nobody told them to stop. And we stood there every morning because nobody told us to go. ... And from the tower? You see the line, and nobody on it. Yes. That is what they saw.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_morning_tape", "maps": [ "checkpoint" ], "places": [ "c_signals" ] },
+        { "kind": "VISIT", "place": "c_eye", "hold": 10 }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-12-05", "giver": "mara", "act": 12, "level": 25, "name": "The Other Side", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-04" ],
+      "offer": "Hedwig and Oskar Decker had the cafe on the far side. Every morning they set the tables, all of them, for when we come. Every evening they cleared them again. One day two old people stood behind me in the queue. From the wrong direction. They only wanted to see where everybody was, and Gustav gave them 318 and 319. ... Get a stamp, go over, sit down at one of those tables. And go out by the Border House. For all of us.",
+      "turnin": "'Gone over to see where you all are. Key is under the geranium.' (she folds the note, very small) I told them: it is only three days. On day nineteen I turned round, because of the children. Where we found water I lit a fire, and that is this camp. ... The cups were clean, you say? Then I do not think that they are still standing there. ... And a second note, in the broken window? 'To the gentleman in the mask: it is free. It was free yesterday too. Please use the door.'",
+      "objectives": [
+        { "kind": "VISIT", "place": "c_cafe", "hold": 15 },
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ], "place": "c_exit_border", "cond": [ "visa" ] }
+      ],
+      "reward": { "coins": 1200, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-12-06", "giver": "mara", "act": 12, "level": 28, "name": "Further Notice", "type": "MULTI", "final": true, "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-05" ],
+      "offer": "'Play every day, until you hear from us.' So they will hear from us. I spoke on the tape last night, over the old voice. It took me eleven tries, I am not a radio person. Send the hard ones away first, so that nobody shoots at my first word. Then put the tape back in the signal room, exactly where it was. And then do what we never did. Walk through, runner. To the Border House, and out.",
+      "turnin": "Seven o'clock. Come here, sit, listen. ... 'Good morning. This is Mara, number 317. The border is open. It was open the whole time. Please drive slowly, there are children.' (it crackles for a long time, and then a tired voice says: 'Good morning, Mara. Go ahead.') ... That was no tape. That is Albin. He is still in there somewhere. And he said Mara. (she holds out a paper ticket) For you. I wrote it myself. Number one.",
+      "issue": [ { "item": "q_morning_tape", "count": 1 } ],
+      "objectives": [
+        { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "checkpoint" ] },
+        { "kind": "PLACE", "item": "q_morning_tape", "place": "c_signals", "hold": 5 },
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ], "place": "c_exit_border", "cond": [ "crossed_line" ] }
+      ],
+      "reward": { "coins": 4000, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "plasma_rifle", "count": 1 } ], "title": "Number One" }
+    },
+    {
+      "id": "Q-MAIN-12-07", "giver": "mara", "act": 12, "level": 26, "name": "Paulingo", "type": "BOSS", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-05" ],
+      "offer": "One man did not stand in our queue. He ran past all of us, black hood, black mask, a sack on his back. Paulingo. He had robbed the bank of Tungelheim and wanted to be rich on the other side. And over there everything is free, runner. The cake, the bed, the band on Sundays. He pointed a gun at Hedwig, and she asked: with cream? Now he sits on the round square and throws fire. Shoot the bottle out of his hand. And remember where the hydrants are.",
+      "turnin": "'I just wanted across.' That is all? And under the mask? (you shrug) A face. Yes. That is usually what is under there. ... He had a whole bank on his back, and nobody over there wanted to see it. They gave him a chair. I think that was the worst day of his life. ... He will be back tomorrow, runner. He is a robber in a village where everything is free. What else should he do all day?",
+      "objectives": [
+        { "kind": "BOSS", "target": "paulingo" }
+      ],
+      "reward": { "coins": 1400, "xp_tier": "Boss" }
+    },
+
+    {
+      "id": "Q-QM-14-01", "giver": "quartermaster", "chapter": 14, "rank": 4, "level": 22, "name": "The Waiting Room", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-4-03" ],
+      "offer": "I know waiting rooms. After one hour people cough. After three hours they are friends. After a year, runner, I do not know, nobody has studied it. In the queue at the border there is a tent town with a field kitchen. Toni Krume baked for all of them, in a truck, and Semmel had only taught him rolls. Stand there for fifteen seconds and look at it like a doctor. Where did they wash, who had the bed next to the stove? And look through eight boxes.",
+      "turnin": "The latrines downhill, the water uphill, and the oldest next to the stove. (she puts down her pen) Nobody ordered that. No doctor, no list, and in a whole year not one outbreak. And a tally in the bread truck, 'paid' and 'later', and nobody ever counted 'later'. ... I have nine beds and a board with rules. I think I will take the board down.",
+      "objectives": [
+        { "kind": "VISIT", "place": "c_kitchen", "hold": 15 },
+        { "kind": "SEARCH", "count": 8, "maps": [ "checkpoint" ] }
+      ],
+      "reward": { "coins": 780, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-14-02", "giver": "quartermaster", "chapter": 14, "rank": 4, "level": 23, "name": "No School Today", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-QM-14-01" ],
+      "offer": "Mara let me read that class register. Between fractions and rivers it says every day: 'Hands.' Ida Kreider had a song for it, twenty seconds long, because soap needs twenty seconds. No doctor can make children do that. She had twenty-six of them, and no running water. Put four pieces of soap in her bus. And stay for the length of the song. You may sing. I will not ask.",
+      "turnin": "You did sing. (she does not look up) I can tell by your hands. ... There is a child in this camp who hums when he washes. I asked him where he has that from. He said: from the bus. He was four. He does not remember the bus. He remembers the song.",
+      "objectives": [
+        { "kind": "PLACE", "item": "soap", "count": 4, "place": "c_school", "hold": 5 },
+        { "kind": "VISIT", "place": "c_school", "hold": 20 }
+      ],
+      "reward": { "coins": 880, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-QM-14-03", "giver": "quartermaster", "chapter": 14, "rank": 4, "level": 24, "name": "Breathe In", "type": "EXTRACT", "maps": [ "checkpoint" ], "after": [ "Q-QM-14-02" ],
+      "offer": "You cough at night, runner. Do not argue, the tent is thin. I need a picture of your chest, and my X-ray machine is a lamp and a good guess. But in that wall there is a scanner, for suitcases. So. In the customs hall you lie down on the luggage belt, you breathe in, and you hold it until you are on the other side. Then you come home. No metal in the pockets, please.",
+      "turnin": "(she holds the picture against the lamp for a long time) Lungs clear. Heart in the right place. One rib was broken once, badly set, that was not me. And here, in the stomach ... is that a coin? (she looks at you) We will not talk about it. But you can sleep. And so can I.",
+      "objectives": [
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "rode_belt" ], "text": "Ride the luggage belt through the wall at Checkpoint Zero, extract" }
+      ],
+      "reward": { "coins": 950, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+    },
+    {
+      "id": "Q-QM-14-04", "giver": "quartermaster", "chapter": 14, "rank": 4, "level": 26, "name": "Fresh Sheets", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-QM-14-03", "Q-MAIN-12-05" ],
+      "offer": "In the guest house on the far side the beds are made, you say. Corners folded, a jug of water on every table. That is not a hotel, runner. Somebody expected people who had not slept lying down for a year. Put two packs of antibiotics on the night table there, that is what was missing. Stay with the beds for fifteen seconds. And take eight raiders off the road that leads there. People should arrive in peace.",
+      "turnin": "Nine beds. You counted them? Nine, like mine? (she straightens a blanket that is already straight) The Deckers and I never met. But if they had told me 'nine', I would have known the whole house. ... I always thought that I keep these beds for the sick. Perhaps I just keep them for whoever comes.",
+      "objectives": [
+        { "kind": "PLACE", "item": "antibiotics", "count": 2, "place": "c_guest", "hold": 5 },
+        { "kind": "VISIT", "place": "c_guest", "hold": 15 },
+        { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "checkpoint" ] }
+      ],
+      "reward": { "coins": 1500, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+    },
+
+    {
+      "id": "Q-WD-15-01", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 22, "name": "Mind the Flowers", "type": "KILL", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-4-03" ],
+      "offer": "They call it the death strip. For years nobody was allowed to walk in it, my friend, and do you know what grows where nobody walks? Poppies. A whole field, up to the knee. Now there are armed people standing in it, and they pick their noses. Six of them, in the strip. Stay on the trodden paths. Where it blinks, do not step. But if somebody else wants to step there ... you do not have to warn him.",
+      "turnin": "(he looks at your boots for a long time) Not one petal. You went around. That is what I like about you, youngster: you break the people and not the furniture. ... I will put a poppy on the counter. No, not from there. A paper one.",
+      "objectives": [
+        { "kind": "KILL", "count": 6, "maps": [ "checkpoint" ], "place": "c_strip" }
+      ],
+      "reward": { "coins": 920, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 5 } ] }
+    },
+    {
+      "id": "Q-WD-15-02", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 23, "name": "Please Take a Seat", "type": "KILL", "maps": [ "checkpoint" ], "after": [ "Q-WD-15-01" ],
+      "offer": "I have poured beer for fifty years, standing up. And up on that wall they have guns with a seat. With a backrest! Whoever planned that never had to earn his money. Sit down at one of the heavy guns, it holds for twelve seconds and then it is hot, like my first coffee machine. Five enemies from the chair. They do not all have to fall in one evening.",
+      "turnin": "And? Comfortable? (you say that it shakes) Of course it shakes. Everything that has a seat and makes noise shakes, my father drove a tractor. ... I thought about a chair for behind the counter. But then who comes to the front when somebody cries? No. A good host stands.",
+      "objectives": [
+        { "kind": "KILL", "count": 5, "maps": [ "checkpoint" ], "cond": [ "wall_gun" ] }
+      ],
+      "reward": { "coins": 980, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 100 } ] }
+    },
+    {
+      "id": "Q-WD-15-03", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 24, "name": "Tenants", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-WD-15-02" ],
+      "offer": "There is a tank in the poppies. Two times they came to me for a shell that fits, and two times I said: closed today. You know why? A pair of redstarts lives in the barrel. Every spring. Stand next to it for ten seconds and be quiet, tell me if they are home. And then six enemies from forty meters or more. From far away, my friend. Nobody shoots next to a nest.",
+      "turnin": "Four eggs? In the barrel? (he takes a glass and polishes it, although it is clean) Then that is the only gun in Haldenmark that does what it should. ... Here. This one reaches far, so you can be loud somewhere else. The tenants say thank you.",
+      "objectives": [
+        { "kind": "VISIT", "place": "c_tank", "hold": 10 },
+        { "kind": "KILL", "count": 6, "maps": [ "checkpoint" ], "cond": [ "dist:40" ] }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "ridge_dmr", "count": 1 } ] }
+    },
+    {
+      "id": "Q-WD-15-04", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 26, "name": "Closing Time", "type": "MULTI", "one_raid": true, "raid_minutes": 14, "maps": [ "checkpoint" ], "after": [ "Q-WD-15-03" ],
+      "offer": "The hardest job in a bar is not the pouring, youngster. It is the end. You have to get everybody out, and they must like you for it. I do it like this: lights on, chairs up, coat in the hand. Fourteen minutes. Six enemies, then call the boat at the river and be on it. The man on the boat does not wait for people who tell one more story. I know him. He never waited for me.",
+      "turnin": "Lights on, chairs up, gone! You have the talent. ... The people in that queue had it the other way round, you know. Somebody told them: we open soon. For years. That is the worst thing you can do to a guest. You can say no to a man. But you cannot say soon.",
+      "objectives": [
+        { "kind": "KILL", "count": 6, "maps": [ "checkpoint" ] },
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ], "place": "c_exit_boat" }
+      ],
+      "reward": { "coins": 1450, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 5 } ] }
+    },
+    {
+      "id": "Q-WD-15-05", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 27, "name": "The Man at the Door", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-WD-15-04", "Q-MAIN-12-05" ],
+      "offer": "I once had a doorman who let nobody in. Nobody! The bar was empty, the beer went flat, and he was so proud. I asked him: who do you protect? He said: the door. ... That wall is my doorman, my regular. Eight enemies from the heavy guns, so that it works for us for once. Six of the good ones. And then you walk over the white line like a guest, and come home.",
+      "turnin": "He went to work at the border, that doorman. Good references. I wrote them myself, I wanted to be rid of him. (he shakes his head) So part of that wall is my fault, my friend. ... Take this. It has no seat, so you will not get lazy. And if somebody asks at my door who you are: you are the one who decides now.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "maps": [ "checkpoint" ], "cond": [ "wall_gun" ] },
+        { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "checkpoint" ] },
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "crossed_line" ] }
+      ],
+      "reward": { "coins": 1700, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "harvester_lmg", "count": 1 } ], "title": "The Bouncer" }
+    },
+    {
+      "id": "Q-WD-15-06", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 28, "name": "Paid in Full", "type": "BOSS", "maps": [ "checkpoint" ], "after": [ "Q-WD-15-05", "Q-MAIN-12-07" ],
+      "offer": "'This round's on me!' You know where he has that from? From my bar, youngster. He stood on the table, he shouted it, everybody cheered, and then he climbed out of the toilet window. Forty-one glasses. I still have the slip. And the bottles that he throws, look at the bottom: that is my stamp. There is a deposit on those! Beat Paulingo three times. Once for the round, once for the window, once for the bottles.",
+      "turnin": "(he takes the slip off the nail, forty-one lines, and tears it in half) Paid. ... You know what makes me sad, my friend? He could have asked. I have never in my life sent a man away because of one round. But he always had to take it. ... Here, this one also makes fire, but it asks for no deposit. And if he ever comes in through the door, I will pour him one. Through the door!",
+      "objectives": [
+        { "kind": "BOSS", "target": "paulingo", "count": 3 }
+      ],
+      "reward": { "coins": 3000, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "dust_torch", "count": 1 } ], "title": "Paid in Full" }
+    },
+
+    {
+      "id": "Q-AD-15-01", "giver": "armor_dealer", "chapter": 15, "rank": 4, "level": 22, "name": "Load-Bearing", "type": "MULTI", "one_raid": true, "maps": [ "checkpoint" ], "after": [ "Q-MAIN-4-03" ],
+      "offer": "You know who ordered the stone for that wall, soldier. Three loads a day, for a year. I signed for every one of them, and I never went inside. Not once. A man should know what he paid for. The cells, the signal room, the wall walk: five seconds in each, all in one raid. Do not tell me what it looks like. Tell me what it was for.",
+      "turnin": "Cells with a door that locks from outside. A radio that only sends. And a walk on top where you look down at people. (he is silent) On the plan it said 'service rooms'. ... I asked about the thickness, soldier. I asked about the frost. I was so proud that I asked good questions.",
+      "objectives": [
+        { "kind": "VISIT", "place": "c_cells", "hold": 5 },
+        { "kind": "VISIT", "place": "c_signals", "hold": 5 },
+        { "kind": "VISIT", "place": "c_walk", "hold": 5 }
+      ],
+      "reward": { "coins": 1050, "xp_tier": "L", "items": [ { "item": "plate_carrier", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-15-02", "giver": "armor_dealer", "chapter": 15, "rank": 4, "level": 23, "name": "False Alarm", "type": "EXTRACT", "maps": [ "checkpoint" ], "after": [ "Q-AD-15-01" ],
+      "offer": "An alarm is a promise. It says: somebody will come. I want to know if that wall keeps its promise. Stand in the searchlight until it howls. The gate will fall and the guns on the wall will wake up, so have a corner ready. Then listen. Do not run. Count who comes to help them. And then bring me the number, on your own legs.",
+      "turnin": "Nobody. (he writes it down anyway: zero) Sirens, red light, two tons of gate, and not one man turned his head. They heard it too often. ... I had a drawer full of alarms once. I called it 'pending'. If you ring for everything, soldier, then you ring for nothing.",
+      "objectives": [
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "alarm" ], "text": "Set off the alarm at Checkpoint Zero, extract" }
+      ],
+      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "gas_mask", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-15-03", "giver": "armor_dealer", "chapter": 15, "rank": 4, "level": 25, "name": "Cracks", "type": "KILL", "maps": [ "checkpoint" ], "after": [ "Q-AD-15-02" ],
+      "offer": "A wall is as good as the people inside it. My builder told me that, and he meant the bricklayers. Now raiders sleep in there. They have the bunks, the armoury and the best stone in Haldenmark around them, and they think that they are safe. Eight of them, inside the wall or on top of it. You may use any floor. I paid for all of them.",
+      "turnin": "Eight. And the wall? Not a scratch? (he almost smiles, and then he does not) I ordered it 'temporary'. It says so on the paper: temporary measure, one season. But I took the good stone. If you want something to go away again, soldier, you do not take the good stone. I knew that. I just did not want to be asked why it fell down.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "checkpoint" ], "place": "c_wall" }
+      ],
+      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "military_ruck", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-15-04", "giver": "armor_dealer", "chapter": 15, "rank": 4, "level": 26, "name": "A Quiet Shift", "type": "MULTI", "one_raid": true, "maps": [ "checkpoint" ], "after": [ "Q-AD-15-03" ],
+      "offer": "The best report I ever got from that border had four words: 'Quiet shift. Nothing happened.' It was signed A. Zoller, every week, for years. I thought that the man was lazy. Do his shift, soldier. Ten seconds in the customs hall, ten seconds on the white line, and home. One raid, and no alarm from the first step to the last. Then you tell me if that is lazy.",
+      "turnin": "Not one light on you? And you are sweating. (he pulls a chair over with his foot) Nothing happened. Do you know how much work that is? ... I had his reports stamped 'no action needed' and sent him a wall. He never needed one. He had a pencil.",
+      "objectives": [
+        { "kind": "VISIT", "place": "c_hall", "hold": 10 },
+        { "kind": "VISIT", "place": "c_line", "hold": 10 },
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "no_alarm" ] }
+      ],
+      "reward": { "coins": 1650, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-15-05", "giver": "armor_dealer", "chapter": 15, "rank": 4, "level": 28, "name": "Temporary", "type": "MULTI", "one_raid": true, "maps": [ "checkpoint" ], "after": [ "Q-AD-15-04", "Q-MAIN-12-05" ],
+      "offer": "I found my own order. 'Temporary. To be removed after three days.' There is a line at the bottom for the man who confirms that it is done. It is empty, soldier. I cannot take that wall down, I am old and the stone is good. But you can make it a wall that people walk through. Ten seconds on top of it, four of their best, over the white line and out by the Border House. One raid. Stand straight.",
+      "turnin": "(he puts the paper on the table and signs it, slowly, with the full name) Done. 'Removed.' The inspector will find a wall. So let him. ... I built it to protect people, and I put them on the wrong side of it. You can wear these, they carry you when you think that you cannot walk any further. I should have ordered legs, soldier. Not stone.",
+      "objectives": [
+        { "kind": "VISIT", "place": "c_walk", "hold": 10 },
+        { "kind": "KILL", "count": 4, "target": "elite", "maps": [ "checkpoint" ] },
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ], "place": "c_exit_border", "cond": [ "crossed_line" ] }
+      ],
+      "reward": { "coins": 1450, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "exo_greaves", "count": 1 } ], "title": "Through the Wall" }
+    },
+
+    {
+      "id": "Q-SD-14-01", "giver": "scrap_dealer", "chapter": 14, "rank": 4, "level": 22, "name": "Lost and Found", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-4-03" ],
+      "offer": "They have a yard behind the customs, child. Everything that people were not allowed to take over the border lies there. Accordions. Wedding dresses. A stuffed badger. Three hundred suitcases, and every one was packed by somebody who thought: this I cannot leave behind. Stand by the baggage carousel for ten seconds, some people waited there for a week. Then open four things in that yard for me. And do not throw the clothes around. Somebody folded them.",
+      "turnin": "A jar of buttons, a christening gown and a key with a ribbon. (she lays them side by side on the counter) You know what is strange, child? For forty years I carried things over that border which nobody should have. And they took from people the things that everybody should have. ... And we were the criminals.",
+      "objectives": [
+        { "kind": "VISIT", "place": "c_impound", "hold": 10 },
+        { "kind": "SEARCH", "count": 4, "maps": [ "checkpoint" ], "place": "c_yard" }
+      ],
+      "reward": { "coins": 900, "xp_tier": "L", "items": [ { "item": "music_box", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-14-02", "giver": "scrap_dealer", "chapter": 14, "rank": 4, "level": 23, "name": "An Honest Stamp", "type": "EXTRACT", "maps": [ "checkpoint" ], "after": [ "Q-SD-14-01" ],
+      "offer": "Four hundred times I crossed that border, child. Brandy in the hot-water bottle, coffee in the doll's pram, once a whole clarinet player. And not one stamp! Not one. I am seventy-four and my passport is as empty as a church on Monday. There are visa desks in the customs hall, in the gatehouse and in the round tower. Get a stamp, a real one, with a bang. And bring it home so that I can look at it.",
+      "turnin": "'Exit visa granted.' (she runs her thumb over the ink) So that is how it feels. Hm. It is a bit boring. ... Albin knew, of course. He always looked at the doll's pram and said: 'Good morning, how big the little one has got.' And he wrote me into his book. Every time. Under 'visiting family'.",
+      "objectives": [
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "visa" ] }
+      ],
+      "reward": { "coins": 880, "xp_tier": "XL", "items": [ { "item": "gold_ring", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-14-03", "giver": "scrap_dealer", "chapter": 14, "rank": 4, "level": 25, "name": "Forty Yellow Raincoats", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-SD-14-02" ],
+      "offer": "One winter the Flicks came to me from the queue. Father, mother, four children. They bought forty yellow raincoats. I thought: that is a very careful family. ... They sewed a balloon, child! Bedsheets and raincoats, at night, behind the field kitchen. Put four rolls of fabric there, in case somebody else wants to start. And then look at the chapel on the far side for fifteen seconds. That is where the wind goes.",
+      "turnin": "A bit of yellow in the hedge? With a double seam? (she has to sit down) Then they came over. All six, child! In my raincoats! ... I gave them a bad price, you know. I have been ashamed of it for years. If they come back, I will buy it all again. For what they paid, and a bit more. Not much more.",
+      "objectives": [
+        { "kind": "PLACE", "item": "fabric_roll", "count": 4, "place": "c_kitchen", "hold": 5 },
+        { "kind": "VISIT", "place": "c_chapel", "hold": 15 }
+      ],
+      "reward": { "coins": 900, "xp_tier": "XL", "items": [ { "item": "ruby_brooch", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-14-04", "giver": "scrap_dealer", "chapter": 14, "rank": 4, "level": 27, "name": "Nothing to Declare", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-SD-14-03", "Q-MAIN-12-05" ],
+      "offer": "My last trip was never finished. I was in the chapel on the far side, at night, with my bag, and I heard them pour the foundation. So I hid the bag behind the altar, went back with empty hands, and Albin said: 'Nothing to declare today?' It was the only time. Go there at night, child, and wait fifteen seconds until the eyes get used to it. Six of the hard ones are in the way. And come back over the white line.",
+      "turnin": "Still wrapped in my kitchen towel! (she unwraps it on the counter: a stone that shines, and a small skull that grins) That was for my old age, child. And look, I got old without it. So it is yours. ... If anybody asks you at a border what you have in the bag, you look him in the eye and say good morning. That is the whole trick. It was always the whole trick.",
+      "objectives": [
+        { "kind": "VISIT", "place": "c_chapel", "hold": 15, "cond": [ "night" ] },
+        { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "checkpoint" ] },
+        { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "crossed_line" ] }
+      ],
+      "reward": { "coins": 1500, "xp_tier": "Boss", "xp": 2000, "items": [ { "item": "cut_diamond", "count": 1 }, { "item": "crystal_skull", "count": 1 } ], "title": "Nothing to Declare" }
+    }
+  ]
+}

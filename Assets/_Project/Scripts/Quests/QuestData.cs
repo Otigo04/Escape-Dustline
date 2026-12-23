@@ -24,7 +24,7 @@ namespace Dustline.Quests
         public string place = "";
         // FETCH: where the item lies, one piece per place; SEARCH: a container in any one of them counts
         public List<string> places = new List<string>();
-        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor, the_reaper, the_switchman, the_poacher, the_powderman, the_bullnuss) or any
+        // KILL: any, raider, scavenger, elite; BOSS: the boss id (scrap_warlord, block_captain, the_foreman, the_dynamo, the_compactor, the_reaper, the_switchman, the_poacher, the_powderman, the_bullnuss, paulingo) or any
         public string target = "";
         // KILL and BOSS: night, day, pistol, rifle, energy, weapon:<item id>, dist:<meters>, buff:<item id> (its effect runs)
         // Harvest Fields: in_wheat (the player stands in tall crop), storm (the dust storm runs), ring_stands (BOSS: at least a
@@ -36,6 +36,9 @@ namespace Dustline.Quests
         // Old Tungelheim: on_roof (the player stands on a roof; VISIT and SEARCH too), bell_rings (the town clock strikes at that
         // moment; VISIT too), bells:<n> (it has struck at least n times; EXTRACT too, not SEARCH), rode_tram (EXTRACT: rode the
         // last tram in that raid)
+        // Checkpoint Zero, for EXTRACT, RAIDS and STREAK: visa (stamped in that raid), rode_belt (through the scanner on the
+        // luggage belt), alarm (it rang), no_alarm (it never did), crossed_line (over the white line); for KILL: wall_gun (from
+        // one of the heavy guns on the wall)
         // these and VISIT, SEARCH, EXTRACT, RAIDS, STREAK: wear:<item id>, all of them at once; the raid kinds know night and day too
         public List<string> cond = new List<string>();
         // VISIT and PLACE: seconds to stay inside the place
@@ -272,7 +275,16 @@ namespace Dustline.Quests
             return true;
         }
 
-        public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy", InWheat, Storm, RingStands, OnTrain, The415, OnSled, LastGondola, OnRopeway, OnRoof, BellRings, RodeTram };
+        // Checkpoint Zero only: what the player did at any time in that raid, counted when he extracts, and the heavy guns
+        public const string Visa = "visa";
+        public const string RodeBelt = "rode_belt";
+        public const string Alarm = "alarm";
+        public const string NoAlarm = "no_alarm";
+        public const string CrossedLine = "crossed_line";
+        public const string WallGun = "wall_gun";
+
+        public static readonly string[] Conditions = { "night", "day", "pistol", "rifle", "energy", InWheat, Storm, RingStands, OnTrain, The415, OnSled, LastGondola, OnRopeway, OnRoof, BellRings, RodeTram,
+            Visa, RodeBelt, Alarm, NoAlarm, CrossedLine, WallGun };
         // conditions that name an item: the weapon in hand, a worn piece of gear, a supply whose effect runs
         public const string Weapon = "weapon:";
         public const string Wear = "wear:";
@@ -294,6 +306,10 @@ namespace Dustline.Quests
                 return kind == Boss;
             if (cond == The415 || cond == LastGondola || cond == RodeTram)
                 return kind == Extract;
+            if (cond == Visa || cond == RodeBelt || cond == Alarm || cond == NoAlarm || cond == CrossedLine)
+                return kind == Extract || kind == Streak || kind == Raids;
+            if (cond == WallGun)
+                return kind == Kill || kind == Streak || kind == Raids;
             if (cond.StartsWith(Blasts, StringComparison.Ordinal) || cond.StartsWith(Bells, StringComparison.Ordinal))
                 return kind == Kill || kind == Boss || kind == Visit || kind == Extract || kind == Streak || kind == Raids;
             if (cond == OnSled || cond == OnRopeway)
@@ -313,7 +329,7 @@ namespace Dustline.Quests
         }
 
         public static readonly string[] Targets = { "", "any", "raider", "scavenger", "elite" };
-        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor", "the_reaper", "the_switchman", "the_poacher", "the_powderman", "the_bullnuss" };
+        public static readonly string[] Bosses = { "", "any", "scrap_warlord", "block_captain", "the_foreman", "the_dynamo", "the_compactor", "the_reaper", "the_switchman", "the_poacher", "the_powderman", "the_bullnuss", "paulingo" };
         public static readonly string[] States = { "tutorial", "camp", "built", "rank2" };
         public static readonly string[] Givers = { "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer", Mara };
 

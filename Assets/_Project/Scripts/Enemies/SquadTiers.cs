@@ -33,6 +33,8 @@ namespace Dustline.Enemies
                 AssignQuarry(scene);
             if (scene.name == OldTownPlan.SceneName)
                 AssignOldTown(scene);
+            if (scene.name == CheckpointPlan.SceneName)
+                AssignCheckpoint(scene);
             if (scene.name != SuburbsScene)
                 return;
 
@@ -124,6 +126,34 @@ namespace Dustline.Enemies
                 }
         }
 
+        // Checkpoint Zero has at least this many veterans and champions before the raid sends up to 8 people away (EnemyRange),
+        // so 4 are left for the quests. About as many as the zones roll anyway.
+        public const int CheckpointElites = 12;
+
+        // Checkpoint Zero: by the zone of each squad (CheckpointLayout).
+        static void AssignCheckpoint(Scene scene)
+        {
+            var random = new System.Random(System.Environment.TickCount);
+            var plain = new System.Collections.Generic.List<(RangedEnemy enemy, float difficulty)>();
+            int elites = 0;
+            foreach (GameObject root in scene.GetRootGameObjects())
+                foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
+                {
+                    CheckpointLayout.Squad squad = CheckpointLayout.FindSquad(brain.name);
+                    if (squad == null)
+                        continue;
+                    float difficulty = CheckpointLayout.Difficulty(squad.Zone);
+                    elites += AssignSquad(brain, difficulty, squad.Boss, random);
+                    foreach (RangedEnemy member in brain.Members)
+                        if (member != null && member.Tier == EnemyTier.Standard && member.Definition != null && member.Definition.Rank != EnemyRank.Boss)
+                            plain.Add((member, difficulty));
+                }
+            // the hardest places first
+            plain.Sort((a, b) => b.difficulty.CompareTo(a.difficulty));
+            for (int i = 0; i < plain.Count && elites < CheckpointElites; i++, elites++)
+                plain[i].enemy.SetTier(EnemyTier.Veteran);
+        }
+
         // How hard a squad's spot is (0 to 1): by its zone on the raid maps, 0.3 anywhere else.
         public static float DifficultyOf(SquadBrain brain, out bool bossSquad)
         {
@@ -190,6 +220,15 @@ namespace Dustline.Enemies
                 {
                     bossSquad = squad.Boss;
                     return OldTownLayout.Difficulty(squad.Zone);
+                }
+            }
+            else if (scene == CheckpointPlan.SceneName)
+            {
+                CheckpointLayout.Squad squad = CheckpointLayout.FindSquad(brain.name);
+                if (squad != null)
+                {
+                    bossSquad = squad.Boss;
+                    return CheckpointLayout.Difficulty(squad.Zone);
                 }
             }
             else if (RaidMaps.ForScene(scene)?.Id == "valeria")

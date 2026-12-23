@@ -24,7 +24,7 @@ namespace Dustline.UI
         readonly VisualElement pill;
         readonly Label time;
         readonly Label banner;
-        // one line of the map under the clock: the next trains (Tungelheim Depot), what is about to end (Old Tungelheim)
+        // one line of the map under the clock: the next trains (Tungelheim Depot), what is about to end (Old Tungelheim, Checkpoint Zero)
         readonly Label trains;
         float bannerUntil;
 
@@ -118,7 +118,8 @@ namespace Dustline.UI
             ForestDirector forest = ForestDirector.Current;
             QuarryDirector quarry = QuarryDirector.Current;
             OldTownDirector town = OldTownDirector.Current;
-            string line = depot != null ? depot.HudLine : forest != null ? forest.HudLine : quarry != null ? quarry.HudLine : town != null ? town.HudLine : "";
+            CheckpointDirector checkpoint = CheckpointDirector.Current;
+            string line = depot != null ? depot.HudLine : forest != null ? forest.HudLine : quarry != null ? quarry.HudLine : town != null ? town.HudLine : checkpoint != null ? checkpoint.HudLine : "";
             // when the storm takes health nothing else matters
             string storm = StormToll.Current != null ? StormToll.Current.Line : "";
             if (storm != "")
@@ -130,7 +131,7 @@ namespace Dustline.UI
                 // written a few times a second by the director of the map
                 trains.text = line;
                 trains.style.top = town != null ? LineTopTown : LineTop;
-                trains.style.color = (storm != "" || (depot != null ? depot.HudAlarm : forest != null ? forest.HudAlarm : quarry != null ? quarry.HudAlarm : town.HudAlarm)) ? Storm : Calm;
+                trains.style.color = (storm != "" || (depot != null ? depot.HudAlarm : forest != null ? forest.HudAlarm : quarry != null ? quarry.HudAlarm : town != null ? town.HudAlarm : checkpoint != null && checkpoint.HudAlarm)) ? Storm : Calm;
             }
 
             if (banner.style.display == DisplayStyle.Flex && (Time.unscaledTime > bannerUntil || !visible))

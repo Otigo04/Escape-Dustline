@@ -316,6 +316,16 @@ namespace Dustline.EditorTools
                 content.maps = maps.ToArray();
             }
 
+            // and Checkpoint Zero: fuel in the queue, sandbags at the posts, crates of the customs, all of it on level 0
+            if (content.For(CheckpointPlan.MapId) == null)
+            {
+                var maps = new List<DestructibleContent.MapScatter>(content.maps)
+                {
+                    Map(CheckpointPlan.MapId, (Barrel, 12), (Canister, 10), (Crate, 16), (Fence, 0), (Sandbags, 8))
+                };
+                content.maps = maps.ToArray();
+            }
+
             EditorUtility.SetDirty(content);
         }
 

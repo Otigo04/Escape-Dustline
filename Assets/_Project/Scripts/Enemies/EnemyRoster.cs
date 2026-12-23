@@ -44,6 +44,8 @@ namespace Dustline.Enemies
         public const string Powderman = "Enemy_Powderman";
         // Old Tungelheim (Enemies/OldTown, built by Dustline > Build Old Town Enemies)
         public const string Bullnuss = "Enemy_Bullnuss";
+        // Checkpoint Zero (Enemies/Checkpoint, built by Dustline > Build Checkpoint Enemies)
+        public const string Paulingo = "Enemy_Paulingo";
 
         // the map (RaidMaps id) that uses them
         public const string IndustrialMap = "industrial";
