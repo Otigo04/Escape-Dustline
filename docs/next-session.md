@@ -5,6 +5,18 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## 24.12. nachts, PC: Rust Harbor steht in Unity (Branch `harbor`, hier weitermachen)
+
+- **Stand:** Karte gebaut („everything reachable“), Spec `docs/superpowers/specs/2026-12-23-rust-harbor-design.md`, gemeinsame Zahlen in `Raid/Harbor/HarborPlan.cs`. Nicht in `main`, keine Version gebaut.
+- **Tests:** Voller EditMode-Lauf: 2437 grün, 8 rot. Die 8 sind behoben und einzeln grün, ebenso alle Harbor- und Boss-Tests nach dem letzten Bau. **Der volle Lauf danach steht noch aus.**
+- **Im Play Mode geprüft:** fünf Bootsfahrten (Treppe, Markt, Mole, Südkai, Casino, Treppe), alle sechs Events, zwei Bosskämpfe per Skript bis zum Tod, höchstens 135 Draw Calls an 60 Stellen, keine Fehler aus dem Spiel.
+- **Zuletzt geändert, im Spiel noch nicht angesehen:** sichtbare Flammen auf dem brennenden Kahn (`FireBarge.Kindle`), neuer Boden der Boss-Arena (`litter` in `tools/blender/harbor/wild.py`).
+- **Noch nicht geprüft:** Harpune, Wasserwerfer, Netz, Aquarium, Lampe, Ausgänge, Tod im Boot, Anleger am Strand, steckenbleibende Gegner, Klang der neuen Sounds, Partikel im Monsun, Messung am Handy.
+- **Fehlt:** Bild `Resources/UI/map_harbor.png` (1280x720), Hafen auf der Weltkarte (`build_harbor()` in `make_world_map.py`) prüfen, eigene Musik (jetzt Stücke der anderen Karten).
+- **Bauen:** Build Harbor Enemies, Build Harbor Content, Build Rust Harbor, danach `Audit All Maps`. Reste im Prüfer: SEALED/START im Casino (Insel, nur per Boot), OPEN im Dschungel (vor allem Pflanzen); einige GAP und POCKET sind noch nicht einzeln angesehen.
+- **`Build Enemy Roster` behält jetzt die Gegner der anderen Karten.** Vorher fielen beim Lauf 19 aus `EnemyContent` heraus.
+- Prüfskripte nur auf dem PC: `.claude/check-scripts/harbor` (enthalten Pfade in den alten Temp-Ordner).
+
 ## 23.12. abends, PC: Alpha 0.6.2 (in `main`, nicht veröffentlicht)
 
 - **Karten-Prüfer:** `Dustline > Audit All Maps` (`Editor/MapAudit.cs`), Ergebnis in `Logs/map-audit/<Szene>.txt`. Er läuft jede Karte mit der echten Breite der Figur ab: GAP (sieht offen aus, ist zu eng), POCKET, SEALED, INSIDE, SUNK, START (Start, Ausgang, Gegner, Nachschub), GHOST, OPEN, OVERLAP. Nach jedem Umbau einer Karte laufen lassen.

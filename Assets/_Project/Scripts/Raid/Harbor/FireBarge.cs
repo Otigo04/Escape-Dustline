@@ -117,6 +117,7 @@ namespace Dustline.Raid
                 barrels[i] = HarborModels.Part(barge, "Anim_Barrel_" + i);
             if (Profile.GraphicsApplier.Knobs.EffectLights != Profile.EffectLights.None)
                 glow = ForestModels.Lamp(barge, "Barge Fire", at + Vector3.up * 4f, new Color(1f, 0.55f, 0.2f), 16f, 5f);
+            Kindle();
             WaterCannon.Douse += OnDouse;
             HarpoonGun.Hit += OnHarpoon;
             listening = true;
@@ -196,6 +197,7 @@ namespace Dustline.Raid
             if (!Running)
                 return;
             t += dt;
+            Flicker();
             if (sinks >= 0f)
             {
                 sinks += dt;
@@ -233,6 +235,37 @@ namespace Dustline.Raid
                 blastRing.ShowDisc(BargeDrift.BlastAt, BargeDrift.BlastRadius, 1f - left / BargeDrift.BlastWarn);
             if (left <= 0f)
                 Blow(ground, loot);
+        }
+
+        // The fire on her deck, seen from far: a few burning places that shrink while it is put out. X, z on the deck and size.
+        static readonly Vector3[] Hearths = { new Vector3(-5.4f, 0.9f, 1.3f), new Vector3(-3.4f, -0.9f, 1.7f), new Vector3(-1.2f, 1.1f, 1.5f), new Vector3(0.9f, -0.8f, 1.8f), new Vector3(3f, 1f, 1.6f), new Vector3(5.2f, -0.6f, 1.4f) };
+        static readonly Mesh[] pools = new Mesh[3];
+        readonly Transform[] fires = new Transform[Hearths.Length];
+
+        void Kindle()
+        {
+            for (int i = 0; i < fires.Length; i++)
+            {
+                Mesh pool = pools[i % pools.Length];
+                if (pool == null)
+                    pool = pools[i % pools.Length] = Enemies.PaulingoFlames.Pool(i);
+                fires[i] = QuarryModels.Empty("Deck Fire", barge, barge.position);
+                fires[i].localPosition = new Vector3(Hearths[i].x, 1.12f, Hearths[i].y);
+                fires[i].localRotation = Quaternion.Euler(0f, i * 67f, 0f);
+                Enemies.PaulingoFlames.Show(fires[i].gameObject, pool);
+            }
+        }
+
+        void Flicker()
+        {
+            float size = Running && !Saved ? Mathf.Sqrt(Fire) : 0f;
+            for (int i = 0; i < fires.Length; i++)
+                if (fires[i] != null)
+                {
+                    fires[i].gameObject.SetActive(size > 0.02f);
+                    float wide = Hearths[i].z * size;
+                    fires[i].localScale = new Vector3(wide, wide * (1.5f + 0.5f * Mathf.PerlinNoise(t * 3.5f, i * 7.3f)), wide);
+                }
         }
 
         void Burn()

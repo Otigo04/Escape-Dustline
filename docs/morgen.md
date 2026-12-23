@@ -1,3 +1,11 @@
+# Weitermachen (Stand 24.12., 1 Uhr nachts, PC)
+
+1. **Rückmeldung von Orhan zu Rust Harbor** (hat in der Nacht kurz hineingespielt): Karte, Boot, Boss?
+2. Vollen EditMode-Lauf starten, dann die Listen „noch nicht angesehen“, „noch nicht geprüft“ und „fehlt“ in `docs/next-session.md`, Abschnitt „24.12. nachts, PC“.
+3. Nur auf Ansage von Orhan: `harbor` nach `main` mergen, Version bauen.
+
+---
+
 # Weitermachen (Stand 23.12., 22 Uhr, PC)
 
 1. **Orhan spielt 0.6.2 an** (`Builds/Windows/EscapeDustline-0.6.2/`, nur auf dem PC): Fühlt sich das Loch in den Wänden gut an? Stimmt die schmalere Figur? Gefallen die neuen Quests?

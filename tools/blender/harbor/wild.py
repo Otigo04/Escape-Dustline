@@ -1747,9 +1747,100 @@ def kitchen(r):
     NOTES["Wild_Kitchen"] = "Works from -z. Light_Fire: oven door. Roof: the awning. Perch for the parrot at about (-2.55, 1.4, -0.7)."
 
 
-@prop("Wild_Grove", (42, .1, 42), 1300)
+def litter(r, seeds):
+    """What makes the arena a clearing: trodden trails, his bare feet, a stone spiral, roots, tufts and leaves. All flat, in the tones
+    of the ground, nothing yellow (peels are a danger here) and nothing red."""
+    g = random.Random(31)
+    keys = "soil trunk_d soil_d algae_d leaf_d vine concrete_d concrete_w leaf".split()
+    V, F, T = [], [], []
+
+    def flat_(pts, y, key):
+        o = len(V)
+        V.extend((x, y, z) for x, z in pts)
+        F.extend([o, o + i, o + i + 1] for i in range(1, len(pts) - 1))
+        T.extend([keys.index(key)] * (len(pts) - 2))
+
+    def blob(x, z, a, b, turn, y, key, n=7, rough=.18):
+        c, s_ = math.cos(turn), math.sin(turn)
+        q = []
+        for i in range(n):
+            t = TAU * i / n
+            k = 1 + g.uniform(-rough, rough)
+            u, v = math.cos(t) * a * k, math.sin(t) * b * k
+            q.append((x + u * c - v * s_, z + u * s_ + v * c))
+        flat_(q, y, key)
+
+    # a trail he has trodden, once around and across
+    side = []
+    for i in range(84):
+        t = TAU * i / 84
+        R = 12.2 + 1.3 * math.sin(3 * t + .6)
+        inn, out_ = R - g.uniform(.6, .95), R + g.uniform(.6, .95)
+        side.append(((math.cos(t) * inn, math.sin(t) * inn), (math.cos(t) * out_, math.sin(t) * out_)))
+    for i in range(84):
+        A, B = side[i], side[(i + 1) % 84]
+        flat_([A[0], A[1], B[1], B[0]], .03, "soil")
+    # the spiral of flat stones he sits in
+    for i in range(54):
+        t = .9 + i * .29
+        R = .9 + .235 * t
+        blob(math.cos(t) * R, math.sin(t) * R, g.uniform(.13, .2), g.uniform(.09, .14), t + 1.57, .055, g.choice(("concrete_d", "concrete_d", "concrete_w")), 6)
+    # bare feet, large ones, five toes
+    for i in range(34):
+        t = TAU * i / 34
+        R = 12.2 + 1.3 * math.sin(3 * t + .6) + (.34 if i % 2 else -.34)
+        x, z, h_ = math.cos(t) * R, math.sin(t) * R, t + 1.57
+        c, s_ = math.cos(h_), math.sin(h_)
+        P = lambda u, v: (x + u * c - v * s_, z + u * s_ + v * c)
+        blob(*P(-.2, 0), .15, .12, h_, .05, "trunk_d", 7, .05)
+        blob(*P(.1, 0), .24, .17, h_, .055, "trunk_d", 8, .05)
+        for k in range(5):
+            blob(*P(.4 - abs(k - (1 if i % 2 else 3)) * .035, (k - 2) * .085), .055, .042, h_, .055, "trunk_d", 5, .05)
+    # roots that creep in from the rim
+    for i in range(22):
+        t = TAU * (i + g.uniform(-.3, .3)) / 22
+        R, w, last = 20.2, .17, None
+        for k in range(6):
+            p = (math.cos(t) * R, math.sin(t) * R)
+            n = (-math.sin(t) * w, math.cos(t) * w)
+            now = ((p[0] - n[0], p[1] - n[1]), (p[0] + n[0], p[1] + n[1]))
+            if last:
+                flat_([last[0], last[1], now[1], now[0]], .06, "trunk_d")
+            last = now
+            R -= g.uniform(.6, 1.2)
+            t += g.uniform(-.05, .05)
+            w *= .72
+    # tufts: more of them where the moss is
+    for _ in range(170):
+        R = 20 * math.sqrt(g.random())
+        t = g.uniform(0, TAU)
+        if R < 6 or R < 13 and g.random() < .55:
+            continue
+        x, z = math.cos(t) * R, math.sin(t) * R
+        for k in range(5):
+            h_ = t + k * TAU / 5 + g.uniform(-.25, .25)
+            L_, w = g.uniform(.2, .42), .045
+            flat_([(x - math.sin(h_) * w, z + math.cos(h_) * w), (x + math.sin(h_) * w, z - math.cos(h_) * w), (x + math.cos(h_) * L_, z + math.sin(h_) * L_)], .07, g.choice(("leaf_d", "leaf_d", "vine")))
+    # fallen leaves, blown together in a few places
+    heaps = [(g.uniform(-15, 15), g.uniform(-15, 15)) for _ in range(9)]
+    for i in range(230):
+        if i % 2:
+            hx, hz = heaps[i % 9]
+            x, z = hx + g.gauss(0, 1.3), hz + g.gauss(0, 1.3)
+        else:
+            R, t = 19.5 * math.sqrt(g.random()), g.uniform(0, TAU)
+            x, z = math.cos(t) * R, math.sin(t) * R
+        if math.hypot(x, z) > 19.8:
+            continue
+        h_, L_ = g.uniform(0, TAU), g.uniform(.17, .34)
+        c, s_ = math.cos(h_), math.sin(h_)
+        flat_([(x - c * L_, z - s_ * L_), (x - s_ * L_ * .42, z + c * L_ * .42), (x + c * L_, z + s_ * L_), (x + s_ * L_ * .42, z - c * L_ * .42)], .08, g.choice(("leaf_d", "algae_d", "soil", "vine")))
+    shell(group(r, "Litter"), V, F, " ".join(keys), T, up=True)
+
+
+@prop("Wild_Grove", (42, .1, 42), 6000)
 def grove(r):
-    """Ground of the arena. One plane at 2 cm, a mosaic of dark tones, no layers: every warning on it can be read."""
+    """Ground of the arena. A mosaic of dark tones at 2 cm, and on it flat and quiet what lies and grows there: every warning can be read."""
     g = random.Random(9)
     radii = (0, 2.4, 5.0, 7.8, 10.8, 13.8, 16.8, 19.4)
     count = (1, 8, 14, 20, 26, 30, 34, 38)
@@ -1798,7 +1889,8 @@ def grove(r):
             q = min(.62, .62 if k == 1 else .5)
             f.leaf(p, h, .09, -.08, q, .15, BLADE, ((1, 1, 0), (0, 1, 0), (1, 2, 0))[(i + k) % 3], ridge=.2)
     f.emit(r, "leaf_d vine leaf")
-    NOTES["Wild_Grove"] = "Floor: one plane at 0.02 m up to radius 20.5, no collision. Leaves only on the rim, at most 0.1 m high."
+    litter(r, seeds)
+    NOTES["Wild_Grove"] = "Floor: a plane at 0.02 m up to radius 20.5 with flat litter on it up to 0.08 m, no collision. Leaves only on the rim, at most 0.1 m high."
 
 
 # ================================================================ Bloom: the flowers of the event, fruit

@@ -5,6 +5,19 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Rust Harbor – in Arbeit (Branch `harbor`, noch nicht veröffentlicht)
+
+**Thema: Rust Harbor, die neue Karte ab Level 15**
+
+- **Ein vielfältiger Hafen.** Pfahldorf auf dem Wasser, Fischmarkt, Ankerstraße mit Karaokebar und Hotel, Aquarium, Boxtown aus bunten Containern auf zwei Ebenen, der Frachter MS Halden mit Laderaum, Deck und Brücke, ein schwimmendes Casino, Leuchtturm, Werft, Strand mit Wracks, Fischfabrik und ein Dschungel.
+- **Boote zum Selberfahren.** Sechs Anleger, zum Casino kommst du nur übers Wasser.
+- **Der Hafen kämpft mit.** Harpunen, Wasserwerfer, Netze voller Fische und ein großes Aquarium, das birst.
+- **Sechs Ereignisse:** Wal, Geisterschiff, Wasserhose, brennender Kahn, Landgang, Dschungelblüte.
+- **Neuer Boss: The Dschungelmungel.**
+- **28 neue Quests** und 80 neue Sounds, darunter ein echter Wal.
+
+---
+
 ## Alpha 0.6.2 (Build 12) – 23.12.2026 (noch nicht veröffentlicht)
 
 **Thema: Platz zum Laufen, keine Blicke durch Wände, neue Quests**
