@@ -19,7 +19,7 @@ namespace Dustline.Raid
                 d.Book(0.18f, 0.4f, 0.05f, "teal", -20f);
                 d.Solid(0f, 0f, 0.7f, 0.45f, 0.5f);
             });
-            yield return new Scene("in_stilt_2", Zone.StiltVillage, -84.4f, 50f, "Forty jars of buttons. He sold fish, she only took buttons for change.", (s, d) =>
+            yield return new Scene("in_stilt_2", Zone.StiltVillage, -84.2f, 50f, "Forty jars of buttons. He sold fish, she only took buttons for change.", (s, d) =>
             {
                 string[] colors = { "coral", "teal", "hazard", "sky", "pink", "white" };
                 d.Crate(0f, 0f, 0.8f, 0.5f, 0.4f, "wood");
@@ -34,33 +34,33 @@ namespace Dustline.Raid
                 d.Teddy(0f, 0.44f, 0f, "sand");
                 d.Solid(0f, 0f, 0.8f, 0.5f, 0.6f);
             });
-            yield return new Scene("in_stilt_4", Zone.StiltVillage, -103.8f, 61f, "He built the harbor from matches. It is finished but for the crane, there were no more matches.", (s, d) =>
+            yield return new Scene("in_stilt_4", Zone.StiltVillage, -103.6f, 61f, "He built the harbor from matches. It is finished but for the crane, there were no more matches.", (s, d) =>
             {
                 d.Table(0f, 0f, 0.8f, 0.5f, "wood_l");
                 for (int i = 0; i < 5; i++)
                     d.Box(i * 0.13f - 0.26f, 0.74f, i % 2 * 0.16f - 0.08f, 0.09f, 0.08f + i % 3 * 0.05f, 0.1f, "sand");
                 d.Solid(0f, 0f, 0.8f, 0.5f, 0.8f);
             });
-            yield return new Scene("in_stilt_5", Zone.StiltVillage, -103.8f, 70f, "Shoes for eight feet. They left barefoot, it was August.", (s, d) =>
+            yield return new Scene("in_stilt_5", Zone.StiltVillage, -104.5f, 70.4f, "Shoes for eight feet. They left barefoot, it was August.", (s, d) =>
             {
                 string[] colors = { "coral", "petrol", "leather", "hazard" };
                 for (int i = 0; i < 4; i++)
                     d.Shoes(i * 0.32f - 0.48f, 0f, 0f, colors[i]);
             });
-            yield return new Scene("in_stilt_6", Zone.StiltVillage, -74f, 60f, "A drum kit of pots. The neighbours asked for it to be moved to the mainland.", (s, d) =>
+            yield return new Scene("in_stilt_6", Zone.StiltVillage, -74.2f, 60.1f, "A drum kit of pots. The neighbours asked for it to be moved to the mainland.", (s, d) =>
             {
                 d.Pot(-0.3f, 0f, 0f, "petrol", 0.2f);
                 d.Pot(0.12f, 0f, 0.1f, "coral", 0.16f);
                 d.Pot(0.45f, 0f, -0.05f, "steel", 0.13f);
                 d.Solid(0.05f, 0f, 1f, 0.45f, 0.4f);
             });
-            yield return new Scene("in_stilt_7", Zone.StiltVillage, -74f, 69f, "The radio is warm. Nobody admits to it.", (s, d) =>
+            yield return new Scene("in_stilt_7", Zone.StiltVillage, -73.6f, 69.2f, "The radio is warm. Nobody admits to it.", (s, d) =>
             {
                 d.Crate(0f, 0f, 0.6f, 0.55f, 0.45f, "buoy_w");
                 d.Radio(0f, 0.55f, 0f, 8f, "teal");
                 d.Solid(0f, 0f, 0.6f, 0.45f, 0.8f);
             });
-            yield return new Scene("in_stilt_8", Zone.StiltVillage, -85.6f, 71f, "Everything here is lashed down. She was a cook at sea for thirty years and does not trust floors.", (s, d) =>
+            yield return new Scene("in_stilt_8", Zone.StiltVillage, -85.1f, 71.3f, "Everything here is lashed down. She was a cook at sea for thirty years and does not trust floors.", (s, d) =>
             {
                 d.Crate(0f, 0f, 0.8f, 0.6f, 0.45f, "deck");
                 d.Box(-0.2f, 0.6f, 0f, 0.05f, 0.02f, 0.47f, "rope");
@@ -68,13 +68,13 @@ namespace Dustline.Raid
                 d.Bottle(0f, 0.6f, 0f, "green");
                 d.Solid(0f, 0f, 0.8f, 0.45f, 0.8f);
             });
-            yield return new Scene("in_stilt_9", Zone.StiltVillage, -98f, 82f, "A chessboard, white to move. The other board stands across the water; they shouted.", (s, d) =>
+            yield return new Scene("in_stilt_9", Zone.StiltVillage, -98.4f, 82.2f, "A chessboard, white to move. The other board stands across the water; they shouted.", (s, d) =>
             {
                 d.Crate(0f, 0f, 0.6f, 0.6f, 0.6f, "wood_d");
                 d.Chess(0f, 0.6f, 0f, 0f);
                 d.Solid(0f, 0f, 0.6f, 0.6f, 0.7f);
             });
-            yield return new Scene("in_stilt_10", Zone.StiltVillage, -82.6f, 82f, "The other board. Black has thought about it since June.", (s, d) =>
+            yield return new Scene("in_stilt_10", Zone.StiltVillage, -82.8f, 81.6f, "The other board. Black has thought about it since June.", (s, d) =>
             {
                 d.Drum(0f, 0f, 0f, 0.3f, 0.62f, "buoy", 10);
                 d.Chess(0f, 0.62f, 0f, 45f);
@@ -88,7 +88,7 @@ namespace Dustline.Raid
             });
 
             // ----- on board and up the light -----
-            yield return new Scene("in_ship_hold_a", Zone.Freighter, -20.3f, -24.6f, "The stowaways' corner: two cups, one blanket, a calendar of a country that no longer exists.", (s, d) =>
+            yield return new Scene("in_ship_hold_a", Zone.Freighter, -20.1f, -24.2f, "The stowaways' corner: two cups, one blanket, a calendar of a country that no longer exists.", (s, d) =>
             {
                 d.Crate(0f, 0f, 0.7f, 0.45f, 0.5f, "wood_l");
                 d.Cup(-0.12f, 0.45f, 0f, "coral");
@@ -105,7 +105,7 @@ namespace Dustline.Raid
                 }
                 d.Solid(0f, 0f, 0.8f, 0.5f, 0.6f);
             });
-            yield return new Scene("in_ship_stern", Zone.Freighter, 13.5f, -25f, "The engineer's garden. The engine room had the best climate on board.", (s, d) =>
+            yield return new Scene("in_ship_stern", Zone.Freighter, 13.5f, -23.4f, "The engineer's garden. The engine room had the best climate on board.", (s, d) =>
             {
                 d.Flowers(-0.25f, 0f, 0f, "hibiscus", "coral");
                 d.Flowers(0.2f, 0f, 0.05f, "banana", "teal");
@@ -119,7 +119,7 @@ namespace Dustline.Raid
             });
 
             // ----- the boxes -----
-            yield return new Scene("in_box_a", Zone.Boxtown, 48f, 34f, "Six toothbrushes in a tin, each with a name. One says GUEST.", (s, d) =>
+            yield return new Scene("in_box_a", Zone.Boxtown, 48.4f, 34.2f, "Six toothbrushes in a tin, each with a name. One says GUEST.", (s, d) =>
             {
                 d.Crate(0f, 0f, 0.6f, 0.7f, 0.4f, "box_t");
                 d.Drum(0f, 0.7f, 0f, 0.07f, 0.12f, "steel", 8);
@@ -127,14 +127,14 @@ namespace Dustline.Raid
                     d.Box(i * 0.04f - 0.04f, 0.78f, 0f, 0.015f, 0.13f, 0.015f, i == 0 ? "coral" : i == 1 ? "teal" : "hazard");
                 d.Solid(0f, 0f, 0.6f, 0.4f, 0.9f);
             });
-            yield return new Scene("in_box_c", Zone.Boxtown, 76f, 34f, "Her sewing table. The flags of nine shipping lines have become one summer dress.", (s, d) =>
+            yield return new Scene("in_box_c", Zone.Boxtown, 75.5f, 34.9f, "Her sewing table. The flags of nine shipping lines have become one summer dress.", (s, d) =>
             {
                 d.Table(0f, 0f, 0.9f, 0.5f, "wood_l");
                 d.Box(-0.1f, 0.74f, 0f, 0.32f, 0.22f, 0.14f, "black");
                 d.Box(0.25f, 0.74f, 0f, 0.26f, 0.04f, 0.34f, "coral");
                 d.Solid(0f, 0f, 0.9f, 0.5f, 0.95f);
             });
-            yield return new Scene("in_box_d", Zone.Boxtown, 48f, 12f, "A bottle per letter that was answered. There are three. The crate would take sixty.", (s, d) =>
+            yield return new Scene("in_box_d", Zone.Boxtown, 48.1f, 12.2f, "A bottle per letter that was answered. There are three. The crate would take sixty.", (s, d) =>
             {
                 d.Crate(0f, 0f, 0.8f, 0.35f, 0.5f, "wood_d");
                 for (int i = 0; i < 3; i++)

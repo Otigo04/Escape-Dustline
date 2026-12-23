@@ -183,7 +183,7 @@ namespace Dustline.Raid
                     d.Drum(i * 0.9f - 1.95f, 0.8f, 0.2f, 0.17f, 0.04f, "glass", 8, 0f);
                 }
                 d.Solid(0f, 0f, 4.2f, 1.9f, 1.4f);
-                s.P("Wild_Rocks_A", 0f, 3.2f, 40f);
+                s.P("Wild_Rocks_A", -1f, 3.1f, 40f);
             });
             yield return new Scene("sand_ship", Zone.CuttersBeach, -97.2f, -86.4f, "A ship of sand, true to scale. The tide has asked for it eleven times and gets a no.", (s, d) =>
             {
@@ -198,8 +198,8 @@ namespace Dustline.Raid
             });
             yield return new Scene("whale_bones", Zone.CuttersBeach, -75.4f, -55f, "The bones were here before the harbor. It was built around them, one does not argue.", (s, d) =>
             {
-                s.P("Wild_WhaleBones", 0.2f, 0f, 20f);
-                s.P("Wild_Rocks_B", 2.9f, 4.8f, 10f);
+                s.P("Wild_WhaleBones", -0.4f, 3.1f, 20f);
+                s.P("Wild_Rocks_B", 2.4f, 4.5f, 10f);
             });
             yield return new Scene("surf_club", Zone.CuttersBeach, -69.4f, -76f, "The surf club has two members and no waves. The meetings were legendary.", (s, d) =>
             {
@@ -210,11 +210,11 @@ namespace Dustline.Raid
             });
             yield return new Scene("sub_garden", Zone.CuttersBeach, -78.6f, -50f, "The submarine's crew planted sea holly on the bow. For camouflage, it says in the log.", (s, d) =>
             {
-                s.P("Wild_Dune", -0.3f, -1.2f);
-                s.P("Wild_Reeds", 4f, -1.1f);
+                s.P("Wild_Driftwood_B", -0.1f, 0.2f);
+                s.P("Wild_Reeds", 3.6f, -2f);
                 s.P("Prop_LifeRing", -3.7f, 0.2f, 20f);
             });
-            yield return new Scene("treasure_hole", Zone.CuttersBeach, -72f, -91f, "They dug for the treasure for a summer. In the hole lies an IOU.", (s, d) =>
+            yield return new Scene("treasure_hole", Zone.CuttersBeach, -72.2f, -91.4f, "They dug for the treasure for a summer. In the hole lies an IOU.", (s, d) =>
             {
                 Stain(d, 0f, 0f, 1f, "soil_d", 0.012f);
                 d.Drum(1.6f, 0f, 0.3f, 0.7f, 0.5f, "sand_d", 8);
@@ -222,7 +222,7 @@ namespace Dustline.Raid
                 d.Solid(1.6f, 0.3f, 1.2f, 1.2f, 0.6f);
                 d.Bar(1.5f, 0.5f, 0.1f, 1.9f, 1.7f, 0.2f, 0.05f, "wood_l");
                 d.Box(0f, 0.013f, 0f, 0.2f, 0.01f, 0.28f, "paper", 30f);
-                s.P("Wild_Rocks_C", 7f, -0.1f, 0f);
+                s.P("Wild_Rocks_C", 10f, 0.4f, 0f);
             });
             yield return new Scene("drift_gallery", Zone.CuttersBeach, -110f, -56f, "Driftwood with names. This one is called Aunt, one sees it at once.", (s, d) =>
             {
@@ -237,17 +237,17 @@ namespace Dustline.Raid
                 d.Shoes(1.9f, -1.4f, 20f, "leather");
                 s.P("Prop_Barrels_B", 3.4f, 1.6f, 40f);
             });
-            yield return new Scene("tide_table", Zone.CuttersBeach, -60.6f, -47.1f, "High tide, low tide, tide of visitors. The last column is zeros, and then one: you.", (s, d) =>
+            yield return new Scene("tide_table", Zone.CuttersBeach, -60.2f, -46.9f, "High tide, low tide, tide of visitors. The last column is zeros, and then one: you.", (s, d) =>
             {
                 d.Board(0f, 0f, 0f, 1.6f, 1.1f, "blue", "white", "white", "white", "banana");
-                s.P("Prop_Fence_4", -15.2f, 2.8f, 4f);
-                s.P("Prop_Bench", 0.7f, -2.5f, 0f);
+                s.P("Prop_Fence_4", -15.3f, 2.6f, 4f);
+                s.P("Prop_Bench", 0.4f, -3.3f, 0f);
             });
             yield return new Scene("south_dunes", Zone.CuttersBeach, -92f, -90.6f, "Behind this dune one cannot hear the harbor. There is a hollow in the shape of two people.", (s, d) =>
             {
-                s.P("Wild_Dune", 3.8f, -2.2f, 0f);
+                s.P("Wild_Reeds", 3.9f, -2f, 0f);
                 s.P("Wild_Reeds", -5.1f, -1.5f);
-                s.P("Wild_Rocks_B", -0.6f, 2.1f, 70f);
+                s.P("Wild_Rocks_B", -0.5f, 1.3f, 70f);
             });
             yield return new Scene("message_stones", Zone.CuttersBeach, -60.8f, -56f, "Stones in the sand, large enough for a plane: WE ARE FINE, SEND LEMONS.", (s, d) =>
             {
@@ -255,12 +255,21 @@ namespace Dustline.Raid
                     d.Drum(Mathf.Sin(i * 0.8f) * 0.5f, 0f, i * 0.34f - 1.4f, 0.15f, 0.12f, i % 2 == 0 ? "white" : "bone", 6);
                 s.P("Wild_Rocks_C", 7.6f, -4.7f, 30f);
             });
-            yield return new Scene("captains_bath", Zone.CuttersBeach, -92f, -64.2f, "The bath of the first class. The tide fills it at six, bring a towel.", (s, d) =>
+            yield return new Scene("captains_bath", Zone.CuttersBeach, -91.9f, -64f, "The bath of the first class. The tide fills it at six, bring a towel.", (s, d) =>
             {
                 d.Box(0f, 0.1f, 0f, 1.8f, 0.5f, 0.8f, "white");
                 d.Box(0f, 0.6f, 0f, 1.6f, 0.02f, 0.62f, "sky");
                 d.Box(-0.8f, 0.6f, 0f, 0.08f, 0.24f, 0.08f, "brass");
                 d.Solid(0f, 0f, 1.8f, 0.8f, 0.7f);
+            });
+            yield return new Scene("crab_parliament", Zone.CuttersBeach, -105f, -70.1f, "Four crabs around a tin. The motion has been before the house since low tide.", (s, d) =>
+            {
+                Can(d, 0f, 0f, 0f, "hazard");
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 seat = Off(0.8f + i % 2 * 0.15f, 0f, i * 90f + 20f);
+                    s.Props.Add(new HarborLayout.Prop("Wild_Crab", s.At.x + seat.x, s.At.y + seat.y, i * 90f + 110f));
+                }
             });
             yield return new Scene("last_sandcastle", Zone.CuttersBeach, -101.4f, -45.8f, "A castle with a moat, a flag and a mooring for liners. High water respects it, so far.", (s, d) =>
             {
@@ -311,8 +320,8 @@ namespace Dustline.Raid
             });
             yield return new Scene("smoke_break", Zone.FishFactory, 26.2f, -64f, "A bench, an ashtray, a view of the jungle. It was a wall when the bench was put here.", (s, d) =>
             {
-                s.P("Prop_Bench", -1.7f, 0.8f, 90f);
-                s.P("Prop_Bin", -1.6f, 2.1f);
+                s.P("Prop_Bench", -1.8f, 2.6f, 90f);
+                s.P("Prop_Bin", -1.7f, 3.9f);
                 s.P("Prop_Cans_A", 3.1f, -6f, 90f);
                 s.P("Prop_Crates_A", 3.3f, -12.7f, 90f);
             });
@@ -337,7 +346,7 @@ namespace Dustline.Raid
             });
             yield return new Scene("banana_count", Zone.Jungle, 36.2f, -58.9f, "Freight papers: 212,000 bananas. Counted on arrival: one forest.", (s, d) =>
             {
-                s.P(Sitting("Wild_Parrot"), 1.8f, -1.6f, 230f);
+                s.P("Wild_Parrot_Sit", 1.8f, -1.6f, 230f);
                 s.P("Wild_BananaPile", 0f, 0.4f, 20f);
                 d.Table(3f, 0.4f, 1f, 0.7f, "wood");
                 Bananas(d, 3f, 0.74f, 0.4f, 30f);
@@ -363,15 +372,15 @@ namespace Dustline.Raid
             });
             yield return new Scene("tea_of_the_castaways", Zone.Jungle, 46.7f, -62.8f, "Four of the crew stayed the first winter. The cups hang on lianas, for order.", (s, d) =>
             {
-                s.P(Sitting("Wild_Parrot"), 2f, -1.6f, 40f);
+                s.P("Wild_Parrot_Sit", 2f, -1.6f, 40f);
                 s.P("Prop_Hammock", 0f, 0f, 14f);
                 s.P("Prop_Campfire", 4.3f, -0.3f);
-                s.P("Wild_Lianas_A", -3.6f, -1.8f, 0f);
+                s.P("Wild_Lianas_A", -0.7f, -1f, 0f);
                 d.Cup(2.2f, 0f, 0.8f, "teal_l");
             });
             yield return new Scene("steamer_piano", Zone.Jungle, 62f, -84f, "The ship's piano. A fern plays the bass, slowly.", (s, d) =>
             {
-                s.P(Sitting("Wild_Parrot"), -1.8f, -1.4f, 150f);
+                s.P("Wild_Parrot_Sit", -1.8f, -1.4f, 150f);
                 d.Box(0f, 0f, 0f, 1.5f, 1.2f, 0.6f, "wood_d", -8f);
                 d.Box(0f, 0.7f, -0.42f, 1.4f, 0.1f, 0.3f, "wood_d", -8f);
                 d.Box(0f, 0.8f, -0.44f, 1.3f, 0.02f, 0.2f, "white", -8f);

@@ -66,7 +66,7 @@ namespace Dustline.Raid
                 d.Bar(-2.2f, 1.6f, 0f, 2.2f, 1.6f, 0f, 0.16f, "steel");
                 d.Box(0f, 1.2f, -0.3f, 1f, 0.05f, 1f, "cloth_r", 0f, 14f);
                 s.P("Prop_WaterTank", 6.2f, -0.1f);
-                s.P("Prop_Crates_A", -3.9f, -1.1f, 10f);
+                s.P("Prop_Crates_A", -3.8f, -0.9f, 10f);
             });
             yield return new Scene("fish_transport", Zone.Aquarium, 74.8f, 84.8f, "Travelling tanks with air holes. LIVE ANIMALS, THIS SIDE UP, SAY HELLO.", (s, d) =>
             {
@@ -82,6 +82,7 @@ namespace Dustline.Raid
                 s.P("Prop_HandCart", 4.4f, -0.2f, 80f);
                 s.P("Prop_Barrels_A", -5.8f, -0.2f);
             });
+            yield return new Scene("in_penguins", Zone.Aquarium, 91f, 68f, "Number eleven. The other ten took the ship, he had not finished his round.", (s, d) => s.P("Wild_Penguin", 0f, 0f, 200f));
             yield return new Scene("penguin_steps", Zone.Aquarium, 88f, 60.6f, "Small wet footprints, all in one direction. One pair comes back.", (s, d) =>
             {
                 for (int i = 0; i < 14; i++)
@@ -112,7 +113,7 @@ namespace Dustline.Raid
             });
             yield return new Scene("road_block", Zone.Aquarium, 103.9f, 71.5f, "ROAD CLOSED. The road disagrees.", (s, d) =>
             {
-                s.P("Prop_Barrier", -3.6f, 2.5f, 8f);
+                s.P("Prop_Barrier", -3.1f, 2.8f, 8f);
                 s.P("Prop_Barrier", 4.6f, 0.5f, -12f);
                 s.P("Prop_Sandbags", 7f, -1.6f, 90f);
                 d.Drum(-2f, 0f, 0.3f, 0.2f, 0.5f, "buoy", 8);
@@ -152,7 +153,7 @@ namespace Dustline.Raid
                     d.Drum(Mathf.Sin(i * 2.4f) * 0.19f * Mathf.Sqrt(i), 0.35f, Mathf.Cos(i * 2.4f) * 0.19f * Mathf.Sqrt(i), 0.09f, 0.06f, i % 3 == 0 ? "blossom" : i % 3 == 1 ? "bone" : "salmon", 6);
                 d.Solid(0f, 0f, 1.8f, 1.8f, 0.45f);
             });
-            yield return new Scene("shell_game", Zone.Aquarium, 99.7f, 64.6f, "Three cups, one pearl. The queue of losers was so nice that people lost on purpose.", (s, d) =>
+            yield return new Scene("shell_game", Zone.Aquarium, 100.6f, 64.1f, "Three cups, one pearl. The queue of losers was so nice that people lost on purpose.", (s, d) =>
             {
                 d.Table(0f, 0f, 1.1f, 0.6f, "pink");
                 for (int i = 0; i < 3; i++)
@@ -317,7 +318,7 @@ namespace Dustline.Raid
                     d.Box(i * 0.7f - 0.6f, 0.24f, -1.56f - i % 2 * 0.3f, 0.09f, 0.12f, 0.09f, "red", i * 70f);
                 }
                 s.P("Prop_Fence_4", 0.2f, 3f);
-                s.P("Prop_Fence_4", 3.8f, 0.9f, 90f);
+                s.P("Prop_Fence_4", 3.4f, 1.1f, 90f);
             });
             yield return new Scene("kiln", Zone.Boxtown, 69.2f, 22.6f, "Bricks for a real house. They have eighty-four, a house needs nine thousand. It was a start.", (s, d) =>
             {
@@ -380,7 +381,7 @@ namespace Dustline.Raid
             {
                 s.P("Prop_FoodCart_B", 0f, 0f, 90f);
                 s.P("Prop_CafeTable", 0.4f, -4.4f, 10f);
-                s.P("Prop_Barrels_A", 0.6f, 5f, 90f);
+                s.P("Prop_Barrels_A", 0.4f, 5.1f, 90f);
                 s.Smoke(0f, 2.4f, 0f);
             });
             yield return new Scene("harpoon_pillows", Zone.Boxtown, 34.7f, -17f, "Sandbags, sewn from curtains. War with flowers on it.", (s, d) =>
@@ -391,7 +392,7 @@ namespace Dustline.Raid
             });
             yield return new Scene("gate_of_boxtown", Zone.Boxtown, 38.6f, 40.4f, "BOXTOWN, population: come in.", (s, d) =>
             {
-                s.P("Prop_NeonSign_C", 3.2f, -2.6f, 90f);
+                s.P("Prop_NeonSign_C", 2.3f, -3.4f, 90f);
                 s.P("Prop_Planter_C", 1.2f, -4.3f, 90f);
                 s.P("Prop_Scooter", 5.1f, 0f, 100f);
             });
@@ -416,14 +417,14 @@ namespace Dustline.Raid
                 s.P("Prop_Planter_B", 2.9f, 2.2f, 10f);
             });
             // the upper walks: 4 m wide, half of it stays free
-            yield return new Scene("roof_melons", Zone.Boxtown, 55f, 29.9f, "Melons with a sea view. They are carried down in a pram.", (s, d) => d.Bed4(0f, 0.4f, 2f, 0.7f, 0f, "leaf_l"), 1);
+            yield return new Scene("roof_melons", Zone.Boxtown, 55.1f, 30.1f, "Melons with a sea view. They are carried down in a pram.", (s, d) => d.Bed4(0f, 0.4f, 2f, 0.7f, 0f, "leaf_l"), 1);
             yield return new Scene("sky_chairs", Zone.Boxtown, 69f, 30f, "From here one saw the ship that did not leave. They kept the chairs all the same.", (s, d) =>
             {
                 d.DeckChair(-0.5f, 0f, 0f, "box_y");
                 d.DeckChair(0.5f, 0f, 0f, "box_t");
                 Lantern(d, 1.2f, 0f, 0.3f);
             }, 1);
-            yield return new Scene("walk_library", Zone.Boxtown, 55f, 8.2f, "Eleven books. All have a new ending, written by whoever could not stand the old one.", (s, d) =>
+            yield return new Scene("walk_library", Zone.Boxtown, 54.7f, 7.4f, "Eleven books. All have a new ending, written by whoever could not stand the old one.", (s, d) =>
             {
                 d.Box(0f, 0f, 0.3f, 1.2f, 1.4f, 0.3f, "wood");
                 string[] colors = { "red", "teal", "banana", "blue", "mint", "violet" };
@@ -431,7 +432,7 @@ namespace Dustline.Raid
                     d.Box(i % 6 * 0.17f - 0.43f, 0.3f + i / 6 * 0.5f, 0.13f, 0.12f, 0.32f, 0.08f, colors[i % 6]);
                 d.Solid(0f, 0.3f, 1.2f, 0.34f, 1.4f);
             }, 1);
-            yield return new Scene("walk_radio", Zone.Boxtown, 69f, 8.3f, "The radio plays one station: the sea, live.", (s, d) =>
+            yield return new Scene("walk_radio", Zone.Boxtown, 68.6f, 8.5f, "The radio plays one station: the sea, live.", (s, d) =>
             {
                 d.Crate(0f, 0.2f, 0.7f, 0.6f, 0.5f, "box_b");
                 d.Radio(0f, 0.6f, 0.2f);

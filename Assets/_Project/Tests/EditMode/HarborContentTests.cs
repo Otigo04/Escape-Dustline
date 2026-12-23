@@ -110,6 +110,14 @@ namespace Dustline.Tests
             Assert.GreaterOrEqual(all.Count(c => c.Zone == HarborZone.Barge), 3);
         }
 
+        // what lies behind the great pane comes out with the water (GreatTank)
+        [Test]
+        public void TheGreatTankIsEmpty()
+        {
+            None(Layout.Containers.Where(c => c.Level == 0 && Crate(c).Corners().Any(HarborPlan.GreatTank.Contains)).Select(c => $"{c.Model} at {c.X},{c.Z} lies in the tank"));
+            Assert.AreEqual(1, Layout.Props.Count(p => p.Piece == "Wild_Penguin"), "there is one penguin");
+        }
+
         // ----- scenes -----
 
         [Test]
@@ -205,6 +213,10 @@ namespace Dustline.Tests
 
         static bool Far(Box a, Box b) => (a.Center - b.Center).magnitude > a.Reach + b.Reach + Walk;
 
+        // a crate or the scene of a room, in a house, a ship or a wreck
+        static bool Indoors((string group, Box box, bool soft) thing, int level) =>
+            thing.group.StartsWith("in_") || thing.group.StartsWith("crate ") && (level > 0 || Layout.Landmarks.Any(m => m.Open && m.Id != "grove" && m.Holds(thing.box.Center)));
+
         // small things may lie on a piece of their own scene
         static bool Belongs((string group, Box box, bool soft) small, (string group, Box box, bool soft) piece)
         {
@@ -232,8 +244,18 @@ namespace Dustline.Tests
                 }
                 for (int i = 0; i < own.Length; i++)
                 {
+                    // Furnished rooms are full of nooks. A crate in one stands against something, then the gap beside it is no way;
+                    // whether one gets to the crate HarborCheck looks after.
+                    bool room = Indoors(own[i], level);
+                    float back = float.MaxValue;
                     foreach (Box b in others)
-                        Look(own[i].box, b, own[i].soft);
+                    {
+                        Look(own[i].box, b, own[i].soft || room);
+                        if (room && !Far(own[i].box, b))
+                            back = Mathf.Min(back, Box.Gap(own[i].box, b));
+                    }
+                    if (room && !own[i].soft && back > Shut + 0.02f && back < Walk - 0.02f)
+                        problems.Add($"level {level}: {own[i].box.Name} stands loose, {back:0.00} m from the next thing");
                     for (int k = i + 1; k < own.Length; k++)
                         if (own[i].group != own[k].group && !(own[i].soft && own[k].soft) && !Far(own[i].box, own[k].box) && !Belongs(own[i], own[k]) && !Belongs(own[k], own[i]))
                             Look(own[i].box, own[k].box, own[i].soft || own[k].soft);
@@ -271,6 +293,8 @@ namespace Dustline.Tests
                 Free("the harpoon", Flat(at), 1.5f);
                 Line("the harpoon", Flat(at), Flat(at) + Heading(yaw) * 12f, 1.2f);
             }
+            foreach (Layout.Prop b in Layout.Backdrop.Where(p => p.Piece == "Wild_Brook_8"))
+                Line("the brook", new Vector2(b.X - 3.5f, b.Z), new Vector2(b.X + 3.5f, b.Z), 2f);
             foreach (Layout.Squad s in Guards.Where(s => s.Level == 0))
                 foreach (Vector3 p in s.Waypoints.Append(s.Position))
                     Free(s.Id, Flat(p), 0.5f);

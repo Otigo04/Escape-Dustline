@@ -90,7 +90,7 @@ namespace Dustline.Raid
             });
             yield return new Scene("pot_wall", Zone.StiltVillage, -107.2f, 60.8f, "Lobster pots. The lobsters use them as a guest house.", (s, d) =>
             {
-                s.P("Prop_Pots_B", -0.4f, -2f, 90f);
+                s.P("Prop_Pots_B", -0.8f, -2.2f, 90f);
                 Coil(d, -0.2f, 1.6f, 0.3f);
             });
             yield return new Scene("buoy_school", Zone.StiltVillage, -109.6f, 67.7f, "Every buoy has a face. The third one is the teacher.", (s, d) =>
@@ -104,7 +104,7 @@ namespace Dustline.Raid
                 }
                 d.Solid(0f, 0f, 0.55f, 2f, 0.8f);
             });
-            yield return new Scene("village_post", Zone.StiltVillage, -68.8f, 46.6f, "Eleven letter boxes for eleven huts. Number seven gets the most, from number eight.", (s, d) =>
+            yield return new Scene("village_post", Zone.StiltVillage, -69f, 46.2f, "Eleven letter boxes for eleven huts. Number seven gets the most, from number eight.", (s, d) =>
             {
                 d.Box(0f, 0.9f, 0f, 2f, 0.06f, 0.3f, "wood_d");
                 foreach (float x in new[] { -0.9f, 0.9f })
@@ -114,7 +114,7 @@ namespace Dustline.Raid
                     d.Box(i % 4 * 0.48f - 0.72f, 0.96f + i / 4 * 0.32f, 0f, 0.42f, 0.28f, 0.3f, colors[i]);
                 d.Solid(0f, 0f, 2f, 0.4f, 1.6f);
             });
-            yield return new Scene("cat_bench", Zone.StiltVillage, -99.5f, 46.5f, "The bench belongs to a cat. Everybody else asks first.", (s, d) =>
+            yield return new Scene("cat_bench", Zone.StiltVillage, -99.7f, 46.1f, "The bench belongs to a cat. Everybody else asks first.", (s, d) =>
             {
                 s.P("Prop_Bench", 0f, 0f);
                 d.Box(0.3f, 0.5f, -0.05f, 0.4f, 0.16f, 0.24f, "tent_o", 10f);
@@ -132,13 +132,14 @@ namespace Dustline.Raid
                 s.P("Prop_Barrels_A", -0.1f, -1.4f, 5f);
                 d.Bar(1.3f, 0.5f, -0.2f, 1.7f, 0.5f, 0f, 0.04f, "wood_l");
             });
-            yield return new Scene("east_walk_pots", Zone.StiltVillage, -77.6f, 57f, "Tomatoes in fish crates. They taste of the sea, a little, if one wants them to.", (s, d) => d.Bed4(0f, 0f, 2.2f, 0.7f, 90f, "poppy"));
+            yield return new Scene("east_walk_pots", Zone.StiltVillage, -78f, 57.2f, "Tomatoes in fish crates. They taste of the sea, a little, if one wants them to.", (s, d) => d.Bed4(0f, 0f, 2.2f, 0.7f, 90f, "poppy"));
             yield return new Scene("moored", Zone.StiltVillage, -96f, 52f, "They are tied with bows, so that the children can untie them.", (s, d) =>
             {
                 s.P("Ship_Rowboat_A", 0.6f, 0f, 84f, HarborPlan.WaterY);
                 s.P("Ship_Rowboat_B", 27f, 13.8f, 10f, HarborPlan.WaterY);
                 s.P("Ship_Rowboat_A", 2.4f, 21.4f, 160f, HarborPlan.WaterY);
             });
+            yield return new Scene("cat_ferry", Zone.StiltVillage, -92f, 64f, "A raft for one cat. It goes across when the fish is better over there.", (s, d) => s.P("Dock_Corner", -0.9f, 4.9f, 0f, HarborPlan.WaterY + 0.1f));
             yield return new Scene("pier_lights", Zone.StiltVillage, -91.7f, 34.5f, "Lights for the way home. The third one is for a cat and hangs lower.", (s, d) =>
             {
                 for (int i = 0; i < 3; i++)
@@ -204,8 +205,8 @@ namespace Dustline.Raid
             yield return new Scene("gull_court", Zone.FishMarket, -46.4f, 28.6f, "Five gulls sat here every morning and decided who had to share.", (s, d) =>
             {
                 s.P("Prop_Crates_A", 0f, 0f, 14f);
-                s.P(Sitting("Wild_Gull"), 1.9f, -0.4f, 200f);
-                s.P(Sitting("Wild_Gull"), -2f, -0.8f, 120f);
+                s.P("Wild_Gull_Sit", 1.9f, -0.4f, 200f);
+                s.P("Wild_Gull_Sit", -2f, -0.8f, 120f);
             });
             yield return new Scene("tired_forklift", Zone.FishMarket, -39f, 26f, "It has carried forty thousand tons of herring and dreams of flowers. Somebody has noticed.", (s, d) =>
             {
@@ -219,6 +220,7 @@ namespace Dustline.Raid
                 s.P("Prop_CafeTable", 2.8f, -1.2f, 70f);
                 s.Smoke(0f, 2.4f, 0.3f);
             });
+            yield return new Scene("kerb_sale", Zone.FishMarket, -56f, 32.4f, "The stall outside the hall sold what the hall did not want to know about.", (s, d) => s.P("Prop_IceTable_B", 0f, 0f, 0f));
             yield return new Scene("ice_blocks", Zone.FishMarket, -34f, 22.8f, "Ice for the night shift. The children cut windows into it and looked at summer.", (s, d) =>
             {
                 d.Box(0f, 0f, 0f, 0.9f, 0.6f, 0.6f, "ice", 6f);
@@ -299,7 +301,7 @@ namespace Dustline.Raid
                 for (int i = 0; i < 4; i++)
                     Bucket(d, i * 0.5f - 2f, -1f - i % 2 * 0.3f, tries[i], tries[i]);
                 Stain(d, 0.8f, -1.2f, 0.6f, "sky");
-                s.P("Prop_Scaffold_4", 7.1f, 6.2f);
+                s.P("Prop_Scaffold_4", 7f, 7.6f);
             });
             yield return new Scene("anchor_yard", Zone.FishMarket, -62.4f, 62.1f, "Anchors nobody wanted to pull up. They were happy where they lay, says the label.", (s, d) =>
             {
@@ -365,7 +367,7 @@ namespace Dustline.Raid
             });
             yield return new Scene("smoker_wood", Zone.FishMarket, -64f, 74f, "Beech for the smokehouse. One log is carved into a herring and nobody burns it.", (s, d) =>
             {
-                s.P("Prop_Timber", 2.8f, 3.7f, 90f);
+                s.P("Prop_Timber", 3f, 4.1f, 90f);
                 s.P("Prop_Crates_B", 1f, 6f, 12f);
             });
             yield return new Scene("oar_fence", Zone.FishMarket, -40f, 33.4f, "Oars, planted like a fence. In May two of them had leaves.", (s, d) =>
@@ -419,8 +421,8 @@ namespace Dustline.Raid
                 Hung(s, d, "Prop_NeonSign_B", 0f, 0f, 0f, 1.4f);
                 d.Stool(1.9f, 0.2f, "red");
             });
-            yield return new Scene("hot_eel", Zone.AnchorStreet, 14.2f, 74.2f, "It said HOTEL once. Business has been better since.", (s, d) => Hung(s, d, "Prop_NeonSign_E", 0f, 0f, 0f, 2.1f));
-            yield return new Scene("singers_queue", Zone.AnchorStreet, 10.1f, 35.2f, "They queued here with their song in their hand. Number forty was always the captain, always the same song.", (s, d) =>
+            yield return new Scene("hot_eel", Zone.AnchorStreet, 14.4f, 74.6f, "It said HOTEL once. Business has been better since.", (s, d) => Hung(s, d, "Prop_NeonSign_E", 0f, 0f, 0f, 2.1f));
+            yield return new Scene("singers_queue", Zone.AnchorStreet, 9.8f, 34f, "They queued here with their song in their hand. Number forty was always the captain, always the same song.", (s, d) =>
             {
                 for (int i = 0; i < 3; i++)
                 {
@@ -576,7 +578,7 @@ namespace Dustline.Raid
             yield return new Scene("menu_whale", Zone.AnchorStreet, 24.9f, 73.8f, "Today: soup. Yesterday: soup. Tomorrow, says the chalk, we will surprise you with soup.", (s, d) =>
             {
                 d.Board(0f, 0f, 0f, 1.2f, 0.9f, "black", "white", "banana", "white");
-                s.P("Prop_CafeTable", 1.8f, 1.6f, 0f);
+                s.P("Prop_CafeTable", 1.7f, 1.4f, 0f);
                 s.P("Prop_CafeTable", 8f, 0.4f, 45f);
             });
             yield return new Scene("diner_back", Zone.AnchorStreet, 28f, 89.6f, "Potatoes, eleven sacks, peeled for a ship that was late.", (s, d) =>
