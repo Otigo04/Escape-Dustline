@@ -123,6 +123,7 @@ namespace Dustline.Quests
         // first time a quest item that spoils was in the backpack
         readonly Dictionary<string, float> pickedUp = new Dictionary<string, float>();
         readonly Dictionary<string, int> spoilSeconds = new Dictionary<string, int>();
+        readonly CarriedIn carriedIn = new CarriedIn();
         PlayerHealer healer;
         float nextScan;
         // how much wheat stood around the Reaper's floor at the start (0 = not known yet)
@@ -220,6 +221,10 @@ namespace Dustline.Quests
             }
 
             report.Night = RaidTimeChoice.Current == RaidTime.Night;
+            if (manager.PlayerInventory != null)
+                foreach (GridInventory.Entry e in manager.PlayerInventory.Inventory.Entries)
+                    if (e.Item != null && e.Item.Category == ItemCategory.Quest)
+                        carriedIn.Add(e.Item.Id, e.Count);
             PlaceWork();
         }
 
@@ -428,12 +433,43 @@ namespace Dustline.Quests
                 return;
             foreach (Find find in finds)
             {
-                if (find.Done || pack.CountOf(find.Item) <= 0)
+                // of several pieces of one kind (the dog tags) only as many are found as the backpack holds: the nearest ones
+                if (find.Done || carriedIn.Found(find.Item.Id, pack.CountOf(find.Item)) <= FoundOf(find.Item) || !Nearest(find))
                     continue;
                 find.Done = true;
                 if (!find.Quest.secret)
-                    Tell($"{find.Quest.name}: {find.Item.DisplayName} found, now extract");
+                    Tell(LeftOf(find.Item) > 0 ? $"{find.Quest.name}: {find.Item.DisplayName} found, {LeftOf(find.Item)} left" : $"{find.Quest.name}: {find.Item.DisplayName} found, now extract");
             }
+        }
+
+        int FoundOf(ItemDefinition item)
+        {
+            int n = 0;
+            foreach (Find find in finds)
+                if (find.Done && find.Item == item)
+                    n++;
+            return n;
+        }
+
+        int LeftOf(ItemDefinition item)
+        {
+            int n = 0;
+            foreach (Find find in finds)
+                if (!find.Done && find.Item == item)
+                    n++;
+            return n;
+        }
+
+        // Is no other open spot of the same item closer to the player?
+        bool Nearest(Find find)
+        {
+            if (manager.Player == null)
+                return true;
+            Vector3 player = manager.Player.transform.position;
+            foreach (Find other in finds)
+                if (other != find && !other.Done && other.Item == find.Item && (other.At - player).sqrMagnitude < (find.At - player).sqrMagnitude)
+                    return false;
+            return true;
         }
 
         void UpdateZones()
@@ -474,6 +510,7 @@ namespace Dustline.Quests
                     int need = Mathf.Max(1, zone.Data.count - book.Progress(zone.Quest, zone.Objective));
                     int put = Mathf.Min(need, pack.CountOf(item));
                     pack.Remove(item, put);
+                    carriedIn.Placed(item.Id, put);
                     report.Placed.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Count = put, Time = Now });
                     NotePlaced(zone.Place);
                     Tell($"{zone.Quest.name}: {(put > 1 ? put + "x " : "")}{item.DisplayName} placed");
@@ -686,7 +723,15 @@ namespace Dustline.Quests
                 foreach (GridInventory.Entry e in manager.PlayerInventory.Inventory.Entries)
                     if (e.Item != null && e.Item.Category == ItemCategory.Quest)
                         live.Brought[e.Item.Id] = live.BroughtOf(e.Item.Id) + e.Count;
+            OnlyFound(live);
             return live;
+        }
+
+        // A quest item brought from home and carried out again is no second find.
+        void OnlyFound(RaidReport r)
+        {
+            foreach (string id in new List<string>(r.Brought.Keys))
+                r.Brought[id] = carriedIn.Found(id, r.Brought[id]);
         }
 
         // ----- the end -----
@@ -719,6 +764,7 @@ namespace Dustline.Quests
                     report.Brought[id] = report.BroughtOf(id) + stack.Count;
                 }
 
+            OnlyFound(report);
             lines.AddRange(book.ApplyRaid(report));
             int ready = 0;
             foreach (QuestDef q in book.Pack.quests)

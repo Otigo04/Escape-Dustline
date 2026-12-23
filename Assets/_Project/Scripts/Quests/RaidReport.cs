@@ -79,6 +79,23 @@ namespace Dustline.Quests
         public float Time;
     }
 
+    // The quest items the player had in the backpack when the raid began (handed out to be placed, or found before). Only what
+    // is there beyond them was found in this raid.
+    public sealed class CarriedIn
+    {
+        readonly Dictionary<string, int> pieces = new Dictionary<string, int>();
+
+        public void Add(string itemId, int count) => pieces[itemId] = Of(itemId) + count;
+
+        int Of(string itemId) => pieces.TryGetValue(itemId, out int n) ? n : 0;
+
+        // Put down in the raid: the pieces from home go first.
+        public void Placed(string itemId, int count) => pieces[itemId] = System.Math.Max(0, Of(itemId) - count);
+
+        // How many of the pieces in the backpack are from this raid.
+        public int Found(string itemId, int inBackpack) => System.Math.Max(0, inBackpack - Of(itemId));
+    }
+
     // What one raid did for the quests. Filled by QuestRaidDirector while the raid runs, handed to QuestBook.ApplyRaid at the end.
     // Plain data, so tests build it by hand.
     public class RaidReport

@@ -92,6 +92,7 @@ namespace Dustline.Tests
             Assert.AreEqual(1, next.Stats.deaths);
             Assert.IsTrue(next.AbandonedRaidNotice);
             Assert.IsFalse(next.ResolveAbandonedRaid(), "only once");
+            Assert.IsTrue(next.QuestsSave.raidLost, "a running quest series breaks, as with a death");
             Assert.IsFalse(next.ToSaveData().raidInProgress);
         }
 

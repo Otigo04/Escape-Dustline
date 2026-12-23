@@ -16,6 +16,8 @@ namespace Dustline.Quests
         // puts pieces into storage; returns how many did not fit
         int Give(string itemId, int count);
         bool ItemExists(string itemId);
+        // handed out or found for a quest, no goods of the player: whatever is left over is thrown away with the quest
+        bool IsQuestItem(string itemId);
         string ItemName(string itemId);
         // 0 when the trader is not built
         int TraderRank(string traderId);
@@ -272,14 +274,19 @@ namespace Dustline.Quests
             return QuestResult.Ok;
         }
 
-        // Puts issued items into storage, all or nothing.
+        // Puts issued items into storage, all or nothing. A quest item that is still in the backpack from an abandoned quest
+        // counts, so nobody gets a second one.
         bool Issue(List<QuestItemCount> items)
         {
             var given = new List<QuestItemCount>();
             foreach (QuestItemCount give in items)
             {
-                int left = world.Give(give.item, give.count);
-                given.Add(new QuestItemCount { item = give.item, count = give.count - left });
+                int spare = world.IsQuestItem(give.item) && !StillNeeded(give.item) ? world.Owned(give.item) : 0;
+                int count = give.count - spare;
+                if (count <= 0)
+                    continue;
+                int left = world.Give(give.item, count);
+                given.Add(new QuestItemCount { item = give.item, count = count - left });
                 if (left > 0)
                 {
                     foreach (QuestItemCount back in given)
@@ -389,15 +396,16 @@ namespace Dustline.Quests
             saved.state = QuestState.Done;
             saved.counts.Clear();
             Save.tracked.Remove(q.id);
-            // the found quest items go to the trader; spare copies no open quest needs are thrown away
+            // the found quest items go to the trader; spare copies no open quest needs are thrown away. Goods a quest asked to
+            // put down somewhere (candles, grenades, silver) are the player's own: what is left of them stays in the storage
             foreach (QuestObjective o in list)
                 if (o.kind == QuestKinds.Fetch)
                     world.Take(o.item, Math.Min(o.count, world.Stored(o.item)));
             foreach (QuestObjective o in list)
-                if ((o.kind == QuestKinds.Fetch || o.kind == QuestKinds.Place || o.kind == QuestKinds.Deliver) && !StillNeeded(o.item))
+                if ((o.kind == QuestKinds.Fetch || o.kind == QuestKinds.Place || o.kind == QuestKinds.Deliver) && world.IsQuestItem(o.item) && !StillNeeded(o.item))
                     world.Take(o.item, world.Stored(o.item));
             foreach (QuestItemCount give in q.issue)
-                if (!StillNeeded(give.item))
+                if (world.IsQuestItem(give.item) && !StillNeeded(give.item))
                     world.Take(give.item, world.Stored(give.item));
 
             Pay(q.reward);
@@ -627,6 +635,12 @@ namespace Dustline.Quests
         public void Refresh()
         {
             bool dirty = PayOwed();
+            if (Save.raidLost)
+            {
+                BreakStreaks();
+                Save.raidLost = false;
+                dirty = true;
+            }
             foreach (QuestDef q in Pack.quests)
             {
                 if (!q.auto && !q.secret)
@@ -647,11 +661,27 @@ namespace Dustline.Quests
                     SavedQuest saved = Save.Find(q.id);
                     saved.state = QuestState.Done;
                     saved.counts.Clear();
+                    Save.tracked.Remove(q.id);
                     dirty = true;
                 }
             }
             if (dirty)
                 changed?.Invoke();
+        }
+
+        // A raid the app was closed in counts as a death (GameState.ResolveAbandonedRaid), so it breaks every running series.
+        void BreakStreaks()
+        {
+            foreach (SavedQuest s in Save.quests)
+            {
+                QuestDef q = s.state == QuestState.Active ? Def(s.id) : null;
+                if (q == null)
+                    continue;
+                List<QuestObjective> list = q.Objectives(s.choice);
+                for (int i = 0; i < list.Count; i++)
+                    if (list[i].kind == QuestKinds.Streak && s.Count(i) < list[i].count)
+                        s.Set(i, 0);
+            }
         }
 
         // ----- raids -----
@@ -719,7 +749,8 @@ namespace Dustline.Quests
             return lines;
         }
 
-        // What the objectives of a running quest would show if the raid ended now with this report (the HUD tracker).
+        // What the objectives of a running quest would show if the raid ended now with this report (the HUD tracker). A quest
+        // for one raid shows what this raid has done so far, although it only counts once everything is done.
         public List<int> Preview(QuestDef q, RaidReport report)
         {
             var counts = new List<int>();
@@ -728,8 +759,14 @@ namespace Dustline.Quests
                 return counts;
             SavedQuest after = s.state == QuestState.Active ? Applied(q, s, report) : s;
             List<QuestObjective> list = q.Objectives(s.choice);
+            float limit = q.raid_minutes > 0 ? q.raid_minutes * 60f : float.MaxValue;
             for (int i = 0; i < list.Count; i++)
-                counts.Add(Math.Min(list[i].count, Count(list[i], after, i)));
+            {
+                int n = Count(list[i], after, i);
+                if (q.one_raid && s.state == QuestState.Active && QuestKinds.InRaid(list[i].kind))
+                    n = Math.Max(n, Delta(q, list[i], i, report, limit));
+                counts.Add(Math.Min(list[i].count, n));
+            }
             return counts;
         }
 
@@ -749,7 +786,7 @@ namespace Dustline.Quests
                 {
                     if (!QuestKinds.InRaid(list[i].kind))
                         continue;
-                    fresh[i] = Math.Min(list[i].count, Delta(q, list[i], i, 0, r, limit));
+                    fresh[i] = Math.Min(list[i].count, Delta(q, list[i], i, r, limit));
                     all &= fresh[i] >= list[i].count;
                 }
                 if (all)
@@ -773,13 +810,13 @@ namespace Dustline.Quests
                         copy.Set(i, copy.Count(i) + 1);
                     continue;
                 }
-                copy.Set(i, Math.Min(o.count, copy.Count(i) + Delta(q, o, i, copy.Count(i), r, limit)));
+                copy.Set(i, Math.Min(o.count, copy.Count(i) + Delta(q, o, i, r, limit)));
             }
             return copy;
         }
 
         // What one raid adds to one objective.
-        int Delta(QuestDef q, QuestObjective o, int index, int had, RaidReport r, float limit)
+        int Delta(QuestDef q, QuestObjective o, int index, RaidReport r, float limit)
         {
             if (!OnMap(o, r.Map))
                 return 0;
@@ -814,8 +851,9 @@ namespace Dustline.Quests
                 {
                     if (!r.Extracted)
                         return 0;
+                    // the visit of another quest to the same place may have been a shorter one
                     foreach (SpotRecord v in r.Visited)
-                        if (v.Place == o.place && v.Time <= limit && RaidConditions(o, r, v.Worn) && Moment(o, v.InWheat, v.Storm, v.OnTrain, v.OnSled, v.OnRopeway, v.OnRoof, v.BellRings) &&
+                        if (v.Place == o.place && (string.IsNullOrEmpty(v.Quest) || (v.Quest == q.id && v.Objective == index)) && v.Time <= limit && RaidConditions(o, r, v.Worn) && Moment(o, v.InWheat, v.Storm, v.OnTrain, v.OnSled, v.OnRopeway, v.OnRoof, v.BellRings) &&
                             QuestKinds.BlastsReached(o.cond, v.Blasts) && QuestKinds.BellsReached(o.cond, v.Bells))
                             return 1;
                     return 0;

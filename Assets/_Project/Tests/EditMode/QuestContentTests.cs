@@ -280,7 +280,7 @@ namespace Dustline.Tests
         public void HarvestFields_FillsTheGapBeforeTheIndustrialZone()
         {
             List<QuestDef> fields = pack.quests.Where(q => q.maps.Contains("fields")).ToList();
-            Assert.AreEqual(20 + 5, fields.Count);
+            Assert.AreEqual(20 + 5 + 3, fields.Count);
             foreach (string giver in QuestKinds.Givers)
                 Assert.IsTrue(fields.Exists(q => q.giver == giver && OfferedAt(q) < 10), $"{giver} has nothing there before level 10");
             foreach (QuestDef q in fields)
@@ -302,7 +302,7 @@ namespace Dustline.Tests
         public void Depot_GivesEveryTraderWork_AndUsesItsTrains()
         {
             List<QuestDef> depot = pack.quests.Where(q => q.maps.Contains("depot")).ToList();
-            Assert.AreEqual(20 + 5, depot.Count);
+            Assert.AreEqual(20 + 5 + 3, depot.Count);
             foreach (string giver in QuestKinds.Givers)
                 Assert.IsTrue(depot.Exists(q => q.giver == giver && OfferedAt(q) < 14), $"{giver} has nothing there before level 14");
             foreach (QuestDef q in depot)
@@ -328,7 +328,7 @@ namespace Dustline.Tests
         public void Forest_GivesEveryTraderWork_AndUsesItsWaysToTravel()
         {
             List<QuestDef> forest = pack.quests.Where(q => q.maps.Contains("forest")).ToList();
-            Assert.AreEqual(20 + 5, forest.Count);
+            Assert.AreEqual(20 + 5 + 3, forest.Count);
             foreach (string giver in QuestKinds.Givers)
                 Assert.IsTrue(forest.Exists(q => q.giver == giver && OfferedAt(q) == 18), $"{giver} has nothing there when the map opens");
             foreach (QuestDef q in forest)
@@ -354,7 +354,7 @@ namespace Dustline.Tests
         public void Quarry_GivesEveryTraderWork_AndUsesWhatOnlyItHas()
         {
             List<QuestDef> quarry = pack.quests.Where(q => q.maps.Contains("quarry")).ToList();
-            Assert.AreEqual(24, quarry.Count);
+            Assert.AreEqual(24 + 3, quarry.Count);
             foreach (string giver in QuestKinds.Givers)
                 Assert.IsTrue(quarry.Exists(q => q.giver == giver && OfferedAt(q) == 14), $"{giver} has nothing there when the map opens");
             foreach (QuestDef q in quarry)
@@ -438,7 +438,7 @@ namespace Dustline.Tests
         public void OldTown_GivesEveryTraderWork_AndUsesWhatOnlyItHas()
         {
             List<QuestDef> town = pack.quests.Where(q => q.maps.Contains("oldtown")).ToList();
-            Assert.AreEqual(24, town.Count);
+            Assert.AreEqual(24 + 3, town.Count);
             foreach (string giver in QuestKinds.Givers)
                 Assert.IsTrue(town.Exists(q => q.giver == giver && OfferedAt(q) == 17), $"{giver} has nothing there when the map opens");
             foreach (QuestDef q in town)
@@ -539,7 +539,7 @@ namespace Dustline.Tests
         public void Checkpoint_GivesEveryTraderWork_AndUsesWhatOnlyItHas()
         {
             List<QuestDef> border = pack.quests.Where(q => q.maps.Contains("checkpoint")).ToList();
-            Assert.AreEqual(26, border.Count);
+            Assert.AreEqual(26 + 3, border.Count);
             foreach (string giver in QuestKinds.Givers)
                 Assert.IsTrue(border.Exists(q => q.giver == giver && OfferedAt(q) == 22), $"{giver} has nothing there when the map opens");
             foreach (QuestDef q in border)

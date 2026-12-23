@@ -167,6 +167,7 @@ namespace Dustline.Save
             Equipment.ApplyWear(GearWear.PerDeath);
             Stats.deaths++;
             Stats.raids++;
+            QuestsSave.raidLost = true;
             AbandonedRaidNotice = true;
             RaiseChanged();
             return true;

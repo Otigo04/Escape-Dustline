@@ -54,6 +54,7 @@ namespace Dustline.Tests
             }
 
             public bool ItemExists(string id) => Known.Contains(id);
+            public bool IsQuestItem(string id) => id.StartsWith("q_", StringComparison.Ordinal);
             public string ItemName(string id) => id;
             public int TraderRank(string id) => Ranks.TryGetValue(id, out int r) ? r : 0;
             public bool TraderBuilt(string id) => TraderRank(id) > 0;
@@ -855,6 +856,95 @@ namespace Dustline.Tests
             Assert.AreEqual(0, book.Progress(q, 2), "a crate is no body");
         }
 
+        // Two quests at one place: three seconds for the one are not half a minute for the other.
+        [Test]
+        public void Visit_CountsOnlyForTheQuestThatWasHeld()
+        {
+            QuestObjective brief = O("VISIT"), longer = O("VISIT");
+            brief.place = longer.place = "yard";
+            brief.hold = 3f;
+            longer.hold = 30f;
+            QuestDef a = Quest("A", brief), b = Quest("B", longer);
+            QuestBook book = Book(Pack(a, b));
+            book.Accept("A");
+            book.Accept("B");
+            RaidReport raid = Raid(true);
+            raid.Visited.Add(new SpotRecord { Place = "yard", Quest = "A", Objective = 0, Time = 20f });
+            book.ApplyRaid(raid);
+            Assert.AreEqual(QuestStatus.Ready, book.Status(a));
+            Assert.AreEqual(QuestStatus.Active, book.Status(b));
+        }
+
+        [Test]
+        public void TurnIn_KeepsThePlayersOwnGoods_AndThrowsAwayOnlyQuestItems()
+        {
+            QuestObjective goods = O("PLACE", 2), crate = O("PLACE");
+            goods.place = crate.place = "yard";
+            goods.item = "frag_grenade";
+            crate.item = "q_crate";
+            QuestDef q = Quest("Q1", goods, crate);
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+            world.Storage["frag_grenade"] = 7;
+            world.Storage["q_crate"] = 1;
+            RaidReport raid = Raid(true);
+            raid.Placed.Add(new SpotRecord { Place = "yard", Quest = "Q1", Objective = 0, Count = 2 });
+            raid.Placed.Add(new SpotRecord { Place = "yard", Quest = "Q1", Objective = 1, Count = 1 });
+            book.ApplyRaid(raid);
+            Assert.AreEqual(QuestResult.Ok, book.Claim("Q1"));
+            Assert.AreEqual(7, world.Stored("frag_grenade"), "the other grenades belong to the player");
+            Assert.AreEqual(0, world.Stored("q_crate"), "a spare quest item is of no use to anybody");
+        }
+
+        [Test]
+        public void CarriedIn_OnlyWhatIsFoundInTheRaidCounts()
+        {
+            var home = new CarriedIn();
+            Assert.AreEqual(1, home.Found("q_tag", 1), "nothing brought along");
+            home.Add("q_tag", 1);
+            Assert.AreEqual(0, home.Found("q_tag", 1), "the piece from the last raid");
+            Assert.AreEqual(2, home.Found("q_tag", 3));
+            Assert.AreEqual(0, home.Found("q_tag", 0), "lost on the way");
+            home.Placed("q_tag", 1);
+            Assert.AreEqual(1, home.Found("q_tag", 1), "the old one lies at its place, this one is new");
+        }
+
+        [Test]
+        public void ARaidTheAppWasClosedIn_BreaksTheSeries_AndNothingElse()
+        {
+            QuestDef series = Quest("S", O("STREAK", 3)), kills = Quest("K", O("KILL", 5));
+            QuestBook book = Book(Pack(series, kills));
+            book.Accept("S");
+            book.Accept("K");
+            RaidReport good = Raid(true);
+            good.Kills.Add(Kill());
+            book.ApplyRaid(good);
+            Assert.AreEqual(1, book.Progress(series, 0));
+
+            book.Save.raidLost = true;
+            book.Refresh();
+            Assert.AreEqual(0, book.Progress(series, 0));
+            Assert.AreEqual(1, book.Progress(kills, 0));
+            book.ApplyRaid(good);
+            book.Refresh();
+            Assert.AreEqual(1, book.Progress(series, 0), "it breaks once, not with every look");
+        }
+
+        [Test]
+        public void Preview_OfAQuestForOneRaid_ShowsWhatIsDoneSoFar()
+        {
+            QuestDef q = Quest("Q1", O("KILL", 3), O("SEARCH", 2));
+            q.one_raid = true;
+            QuestBook book = Book(Pack(q));
+            book.Accept("Q1");
+            RaidReport raid = Raid(true);
+            raid.Kills.Add(Kill());
+            raid.Kills.Add(Kill());
+            CollectionAssert.AreEqual(new[] { 2, 0 }, book.Preview(q, raid));
+            book.ApplyRaid(raid);
+            Assert.AreEqual(0, book.Progress(q, 0), "all or nothing");
+        }
+
         [Test]
         public void Choice_AddsItsObjectivesAndReward_AndSetsItsFlag()
         {
@@ -1090,10 +1180,10 @@ namespace Dustline.Tests
         {
             QuestPack pack = Bundled(out _);
             int Count(string prefix) => pack.quests.Count(q => q.id.StartsWith(prefix, StringComparison.Ordinal));
-            Assert.AreEqual(18 + 10 + 3 + 4 + 3 + 5 + 4 + 4 + 4, Count("Q-QM-"));
-            Assert.AreEqual(20 + 12 + 3 + 3 + 3 + 8 + 5 + 5 + 6, Count("Q-WD-"));
-            Assert.AreEqual(17 + 13 + 4 + 4 + 4 + 7 + 5 + 5 + 5, Count("Q-AD-"));
-            Assert.AreEqual(18 + 11 + 4 + 4 + 4 + 11 + 4 + 4 + 4, Count("Q-SD-"));
+            Assert.AreEqual(18 + 10 + 3 + 4 + 3 + 5 + 4 + 4 + 4 + 8, Count("Q-QM-"));
+            Assert.AreEqual(20 + 12 + 3 + 3 + 3 + 8 + 5 + 5 + 6 + 7, Count("Q-WD-"));
+            Assert.AreEqual(17 + 13 + 4 + 4 + 4 + 7 + 5 + 5 + 5 + 7, Count("Q-AD-"));
+            Assert.AreEqual(18 + 11 + 4 + 4 + 4 + 11 + 4 + 4 + 4 + 8, Count("Q-SD-"));
             Assert.AreEqual(14 + 6 + 6 + 5 + 6 + 6 + 6 + 7, Count("Q-MAIN-"));
             Assert.AreEqual(3, Count("Q-SEC-"));
 
