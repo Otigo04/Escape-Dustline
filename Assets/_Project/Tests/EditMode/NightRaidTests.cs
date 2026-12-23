@@ -42,7 +42,7 @@ namespace Dustline.Tests
         [Test]
         public void Clock_AtNight_ReinforcesEarlierAndHarder_WithoutChangingTheMap()
         {
-            var day = new RaidClockSettings { Minutes = 12f, ReinforceAt = 0.6f, WaveEvery = 90f, WaveSize = 2, OvertimeWaveSize = 3, MaxAlive = 8 };
+            var day = new RaidClockSettings { Reinforcements = true, Minutes = 12f, ReinforceAt = 0.6f, WaveEvery = 90f, WaveSize = 2, OvertimeWaveSize = 3, MaxAlive = 8 };
             RaidClockSettings night = NightRaid.Clock(day);
 
             Assert.AreEqual(NightRaid.ReinforceAt, night.ReinforceAt, 1e-5);
@@ -51,6 +51,8 @@ namespace Dustline.Tests
             Assert.AreEqual(4, night.OvertimeWaveSize);
             Assert.AreEqual(11, night.MaxAlive);
             Assert.AreEqual(12f, night.Minutes);
+            Assert.IsTrue(night.Reinforcements);
+            Assert.IsFalse(NightRaid.Clock(new RaidClockSettings()).Reinforcements, "the night does not bring them back");
             // the map's own settings stay
             Assert.AreEqual(0.6f, day.ReinforceAt);
             Assert.AreEqual(2, day.WaveSize);

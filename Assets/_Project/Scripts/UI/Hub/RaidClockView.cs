@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // The raid clock in the HUD: a small pill left of the minimap (top right) with the time to the storm, turning orange
-    // with the reinforcements and red in the storm, and a short banner under the top edge for what the clock brings.
+    // in the last two minutes and red in the storm, and a short banner under the top edge for what the clock brings.
     // Fixed sizes, inline styles. Hidden when the raid has no clock (tutorial, arena).
     public sealed class RaidClockView
     {
@@ -116,13 +116,17 @@ namespace Dustline.UI
             ForestDirector forest = ForestDirector.Current;
             QuarryDirector quarry = QuarryDirector.Current;
             string line = depot != null ? depot.HudLine : forest != null ? forest.HudLine : quarry != null ? quarry.HudLine : "";
+            // when the storm takes health nothing else matters
+            string storm = StormToll.Current != null ? StormToll.Current.Line : "";
+            if (storm != "")
+                line = storm;
             bool timetable = show && line != "";
             trains.style.display = timetable ? DisplayStyle.Flex : DisplayStyle.None;
             if (timetable)
             {
                 // written a few times a second by the director of the map
                 trains.text = line;
-                trains.style.color = (depot != null ? depot.HudAlarm : forest != null ? forest.HudAlarm : quarry.HudAlarm) ? Storm : Calm;
+                trains.style.color = (storm != "" || (depot != null ? depot.HudAlarm : forest != null ? forest.HudAlarm : quarry.HudAlarm)) ? Storm : Calm;
             }
 
             if (banner.style.display == DisplayStyle.Flex && (Time.unscaledTime > bannerUntil || !visible))

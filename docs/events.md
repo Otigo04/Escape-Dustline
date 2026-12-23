@@ -2,19 +2,21 @@
 
 Stand 23.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Laufende Events haben ein oranges „!“ auf beiden Karten (außer Staubsturm, Blackout, Signalausfall und Whiteout, die sind überall). Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
 
-Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `RaidEscalation`.
+Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `RaidEscalation`, `StormToll`.
 
 ## Jede Map: Raid-Uhr
 
 | Cheat-Knopf | Was passiert | Wann normal |
 |---|---|---|
-| Reinforcements | Erste Welle kommt vom Kartenrand, Patrouillen suchen dich. Danach alle 90 s eine Welle | nach 60 % der Zeit: Valeria 7:12, Harvest 9:36, Depot 10:48, Suburbs, Blackpine und Kestrel 12:00, Industrial 13:12 |
-| One more wave | Ein Trupp sofort, die Uhr bleibt stehen, wo sie ist | nur Cheat |
-| Storm warning | Banner „Dust storm in 2:00“ | 2 min vor Ablauf |
-| Last call | Sturm kommt, alle Ausgänge offen, 60 s | Valeria 12, Harvest 16, Depot 18, Suburbs, Blackpine und Kestrel 20, Industrial 22 min |
-| Overtime | Alle 30 s eine Welle, alle jagen dich | 60 s nach Last call |
+| Storm warning | Banner „Dust storm in 2:00. It will take your health, head for an exit“ | 2 min vor Ablauf |
+| Last call | Sturm kommt, alle Ausgänge offen, 60 s. 10 s vor dem Ende Sirene und letzte Warnung | Valeria 12, Harvest 16, Depot 18, Suburbs, Blackpine und Kestrel 20, Industrial und Old Tungelheim 22 min |
+| Overtime | Der Sturm zieht Leben ab: draußen 3 pro Sekunde, unter einem Dach oder im Tunnel 1. Unter der Uhr steht rot „STORM -3 HEALTH/S“ | 60 s nach Last call |
 
-Die Knöpfe spulen die Uhr vor, nie zurück. Geplante Map-Events, die dabei fällig werden, starten mit. Nachts kommt die Verstärkung schon nach 45 % und mit einem Gegner mehr pro Welle.
+**Kein Nachschub auf keiner Map** (seit 23.12.2026): keine Wellen, niemand wird alarmiert oder auf dich gehetzt, auch nicht nachts oder im Sturm. Nur der Sturm drängt am Ende. Einsteiger in Valeria (bis Level 10) verlieren halb so viel (1,5 draußen, 0,5 drinnen) und hören 60 s und 25 s vor dem Sturm noch eine Warnung. Die alten Wellen gibt es im Code noch hinter `RaidClockSettings.Reinforcements`, keine Map schaltet sie ein.
+
+**Gegnerzahl:** Jede Map würfelt pro Raid eine Zahl in ihrer Spanne (`EnemiesMin`/`EnemiesMax` in `RaidMaps.cs`, nachts obere Hälfte). Trupps, die ein Event oder ein Boss bringt, ersetzen gleich viele ruhige Gegner weit weg vom Spieler (`EnemyRange.MakeRoom`). Sind keine mehr da, kommt der Trupp kleiner oder gar nicht. Ausnahme: Wölfe und Hunde in Blackpine zählen nicht mit.
+
+Die Knöpfe spulen die Uhr vor, nie zurück. Geplante Map-Events, die dabei fällig werden, starten mit.
 
 ## Harvest Fields (5)
 
@@ -55,7 +57,7 @@ Pro Raid zwei verschiedene: eins zwischen Minute 2:31 und 5:46, eins zwischen 9:
 
 Kein Event, sondern Fahrplan (immer da, `DepotTimetable`):
 
-- **Güterzug, Gleis 1:** alle 90 bis 120 s, 5 m/s, hält 20 s am Güterschuppen, zum Mitfahren. Jeder dritte hat eine Kiste, jeder vierte zwei Wachen.
+- **Güterzug, Gleis 1:** alle 90 bis 120 s, 5 m/s, hält 20 s am Güterschuppen, zum Mitfahren. Jeder dritte hat eine Kiste, Wachen hat keiner.
 - **Express, Gleis 2:** alle 70 bis 110 s, hält nie, tötet. 6 s vorher Glocke, rote Signale, Schranken und glühende Schienen.
 - **Der 4:15, Gleis 3:** steht ab 4:15 Raid-Zeit 45 s am Bahnsteig, danach alle 4 min. Ausgang „The 4:15“: 3 s im Kreis stehen oder beim Abfahren drin sitzen.
 - **Rangierlok:** alle 100 bis 140 s verschiebt sie Wagen auf einem der fünf Gleise, 5 s vorher Glocke und Markierung. Ein Weg von Süd nach Nord bleibt immer offen.

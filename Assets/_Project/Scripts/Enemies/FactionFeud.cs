@@ -38,10 +38,13 @@ namespace Dustline.Enemies
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Create(scene);
 
+        // Not in Old Tungelheim: whoever sits in his house there stays in it, so a house is quiet once it is cleared.
+        public static bool AllowedOn(RaidMap map) => map == null || map.Id != OldTownPlan.MapId;
+
         static void Create(Scene scene)
         {
             // no wars around a beginner either (BeginnerValeria)
-            if (!EnemyFactions.ActiveIn(scene.name) || BeginnerValeria.ActiveIn(scene.name))
+            if (!EnemyFactions.ActiveIn(scene.name) || BeginnerValeria.ActiveIn(scene.name) || !AllowedOn(RaidMaps.ForScene(scene.name)))
                 return;
             if (FindAnyObjectByType<RaidManager>() == null || FindAnyObjectByType<FactionFeud>() != null)
                 return;

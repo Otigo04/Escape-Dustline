@@ -35,10 +35,8 @@ namespace Dustline.Cheats
             var list = new List<Entry>
             {
                 Clock("Storm warning", "Banner, 2 min to the storm", RaidPhase.Calm),
-                Clock("Reinforcements", "Skips the clock to the first wave", RaidPhase.Reinforcements),
-                new Entry { Name = "One more wave", Hint = "A squad from the map edge, the clock stays", Start = Wave },
                 Clock("Last call", "Every exit opens, 60 s left", RaidPhase.LastCall),
-                Clock("Overtime", "Waves that hunt you", RaidPhase.Overtime)
+                Clock("Overtime", "The storm takes 3 health/s, 1 indoors", RaidPhase.Overtime)
             };
             foreach (IndustrialEvent kind in Enum.GetValues(typeof(IndustrialEvent)))
                 list.Add(Industrial(kind));
@@ -66,14 +64,6 @@ namespace Dustline.Cheats
                 return done ? $"{name}: now." : $"{name}: the raid is past that.";
             }
         };
-
-        static string Wave()
-        {
-            if (!CheatActions.InRaid || RaidEscalation.Current == null)
-                return "Only in a raid with a clock.";
-            int came = RaidEscalation.Current.CallWave();
-            return came > 0 ? $"{came} on the way." : "No free spot out of sight. Move and try again.";
-        }
 
         static Entry Industrial(IndustrialEvent kind) => new Entry
         {
