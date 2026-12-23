@@ -151,5 +151,32 @@ namespace Dustline.Tests
             Assert.AreEqual(0, junk.CountOf(scrap));
             Assert.AreEqual(8, junk.CountOf(metal));
         }
+
+        [Test]
+        public void SimpleThings_NeverRunOut_GoodOnesDo()
+        {
+            var dealer = UnityEditor.AssetDatabase.LoadAssetAtPath<TraderStock>("Assets/_Project/ScriptableObjects/Trading/Stock_WeaponDealer.asset");
+            List<TradeOffer> offers = dealer.Offers();
+            foreach (string id in new[] { "scrap_pistol", "nail_gun", "pipe_smg", "ammo_pistol", "ammo_rifle" })
+            {
+                TradeOffer offer = offers.Find(o => o.Item.Id == id && !o.IsBarter);
+                Assert.IsNotNull(offer, id);
+                Assert.AreEqual(1, offer.RequiredLevel, id);
+                Assert.AreEqual(0, offer.Limit, id);
+                Assert.Greater(offer.Coins, offer.Item.SellValue * offer.Count, id + ": no money out of thin air");
+                for (int i = 0; i < 12; i++)
+                    Assert.AreEqual(TradeResult.Ok, TradeService.BuyOffer(state, offer, 1), id);
+            }
+            foreach (TradeOffer offer in offers)
+                if (offer.IsBarter || offer.Item.Rarity >= Rarity.Rare)
+                    Assert.Greater(offer.Limit, 0, offer.Key);
+        }
+
+        [Test]
+        public void Barters_CanBeDoneSeveralTimes_ExceptForTheBestThings()
+        {
+            Assert.AreEqual(15, TraderRestock.BarterLimit(scrap));
+            Assert.AreEqual(2, TraderRestock.BarterLimit(rifle));
+        }
     }
 }

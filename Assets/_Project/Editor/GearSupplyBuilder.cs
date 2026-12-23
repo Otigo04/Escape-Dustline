@@ -69,11 +69,20 @@ namespace Dustline.EditorTools
             Debug.Log($"Gear and supplies built: {EconomyContent.Wear.Length} pieces of gear, {EconomyContent.Supplies.Length} supplies.");
         }
 
+        // The Weapon Dealer has the simplest gun and the plain rounds from the first day.
+        static readonly (string stock, int level, string item)[] Basics =
+        {
+            ("WeaponDealer", 1, "scrap_pistol"), ("WeaponDealer", 1, "ammo_pistol"), ("WeaponDealer", 1, "ammo_rifle")
+        };
+        const int ScrapPistolPrice = 30;
+
         // Puts what has a price on the traders' shelves. Build Traders rewrites the ranks and calls this again.
         public static void StockTraders()
         {
             Dictionary<string, ItemDefinition> items = LoadItems();
-            foreach (var (stockName, level, id) in EconomyContent.Shelves.Concat(ScopeBuilder.Shelves))
+            if (items.TryGetValue("scrap_pistol", out ItemDefinition pistol) && pistol.BuyPrice != ScrapPistolPrice)
+                Set(pistol, so => so.FindProperty("buyPrice").intValue = ScrapPistolPrice);
+            foreach (var (stockName, level, id) in EconomyContent.Shelves.Concat(ScopeBuilder.Shelves).Concat(Basics))
             {
                 var stock = AssetDatabase.LoadAssetAtPath<TraderStock>($"{Root}/Trading/Stock_{stockName}.asset");
                 if (stock == null || !items.TryGetValue(id, out ItemDefinition item) || stock.Ranks.Length < level || stock.Items.Contains(item))

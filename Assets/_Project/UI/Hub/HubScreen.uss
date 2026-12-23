@@ -1191,3 +1191,4 @@
 .slot-row.compact .slot-icon { width: 168px; height: 168px; }
 /* short dialogs stay as small as their text */
 .window.compact, .window.wide.compact { width: 1540px; max-width: 98%; height: auto; }
+.trade-stock.plenty { color: rgb(120, 230, 150); }

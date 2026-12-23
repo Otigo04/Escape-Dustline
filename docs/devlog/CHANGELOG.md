@@ -11,6 +11,8 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 - **Niemand steht mehr am Startpunkt.** Bis Level 10 ist in Valeria der Umkreis von gut 30 Metern um den Start frei. Auf der Karte sind höchstens 7 Gegner (bis Level 3) oder 10 (bis Level 10), mit Abstand zueinander.
 - **Keine Bandenkriege um Anfänger,** und Verstärkung ruft nicht mehr alle Gegner in der Nähe herbei.
+- **Einfache Sachen gehen nie aus.** Der Waffenhändler verkauft Scrap Pistol, Nail Gun, Pipe SMG sowie Pistolen- und Gewehrmunition ab dem ersten Tag unbegrenzt („A lot"). Auch einfache Ausrüstung, Essen und Verbände sind bei den anderen Händlern unbegrenzt.
+- **Tauschgeschäfte** gehen zwei- bis dreimal so oft wie vorher, nur die besten Stücke bleiben Einzelstücke.
 - **Quest-Seite umgebaut.** Schmale Liste links, die Quest mit Text, Aufgaben und Belohnung groß als Hauptfläche. Fast alles ist ohne Scrollen lesbar.
 - **Hintergrund:** Im Test von Build 8 standen an einem Startpunkt bis zu sechs Gegner im Umkreis von 25 Metern.
 

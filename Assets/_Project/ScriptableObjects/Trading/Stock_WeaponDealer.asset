@@ -25,6 +25,9 @@ MonoBehaviour:
     - {fileID: 11400000, guid: bef393177fbd2cc43830e2d5b28df8e1, type: 2}
     - {fileID: 11400000, guid: 93d3b608711a6f549a4181763b49caa4, type: 2}
     - {fileID: 11400000, guid: e0741eb8e260c4c9297c97d5006b7128, type: 2}
+    - {fileID: 11400000, guid: ca67b9413d9f3d74781e1fb87a6d0980, type: 2}
+    - {fileID: 11400000, guid: 008d94ba8902cb84ea76476a9be6cce7, type: 2}
+    - {fileID: 11400000, guid: 6b7dbd4df35073548ba8f715bd60112a, type: 2}
     quests: []
     coins: 0
     materials: []

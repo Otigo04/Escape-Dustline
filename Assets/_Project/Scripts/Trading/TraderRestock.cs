@@ -13,7 +13,7 @@ namespace Dustline.Trading
         public int count;
     }
 
-    // Every trader has a limited amount of each good and fills his shelves every three hours. The traders restock one after
+    // The simple things (Plenty) never run out. Of everything else a trader has a limited amount of each good and fills his shelves every three hours. The traders restock one after
     // the other, 45 minutes apart, so there is something new in the camp more often than every three hours.
     public static class TraderRestock
     {
@@ -99,9 +99,25 @@ namespace Dustline.Trading
             return null;
         }
 
-        // The deals per restock for a good sold for coins (ammunition: boxes).
+        // What a player always gets for coins, so nobody goes out empty-handed after a bad raid: plain pistol and rifle
+        // rounds, common guns and gear, common food and bandages. Materials stay limited, they feed the crafting.
+        public static bool Plenty(ItemDefinition item)
+        {
+            if (item.Id == RifleAmmo)
+                return true;
+            return item.Rarity <= Rarity.Common &&
+                   (item.Category == ItemCategory.Ammo || item.Category == ItemCategory.Equipment || item.Category == ItemCategory.Consumable);
+        }
+
+        // uncommon, but the plain round of every rifle
+        const string RifleAmmo = "ammo_rifle";
+
+        // The deals per restock for a good sold for coins (ammunition: boxes), 0 for no limit.
         public static int CoinLimit(ItemDefinition item)
         {
+            if (Plenty(item))
+                return 0;
+
             switch (item.Category)
             {
                 case ItemCategory.Material: return ByRarity(item.Rarity, 30, 20, 10, 4);
@@ -115,7 +131,7 @@ namespace Dustline.Trading
 
         // The swaps per restock for a barter deal.
         public static int BarterLimit(ItemDefinition item) =>
-            item.IsEquipment ? 1 : ByRarity(item.Rarity, 5, 4, 3, 1);
+            item.IsEquipment ? ByRarity(item.Rarity, 5, 3, 2, 1) : ByRarity(item.Rarity, 15, 10, 6, 2);
 
         static int ByRarity(Rarity rarity, int common, int uncommon, int rare, int better) =>
             rarity <= Rarity.Common ? common : rarity == Rarity.Uncommon ? uncommon : rarity == Rarity.Rare ? rare : better;

@@ -64,7 +64,9 @@ namespace Dustline.UI
 
                 VisualElement info = tile.Q(className: "trade-info");
                 info.Add(locked ? UiKit.Text("Level " + offer.RequiredLevel, "trade-lock") : CostLine(ctx, offer, 1));
-                if (!locked && offer.Limit > 0)
+                if (!locked && offer.Limit <= 0)
+                    tile.Q(className: "trade-look").Add(UiKit.Text("A lot", "trade-stock", "plenty"));
+                else if (!locked)
                 {
                     int left = TraderRestock.Left(ctx.State, offer, level);
                     tile.EnableInClassList("sold-out", left == 0);
@@ -103,8 +105,8 @@ namespace Dustline.UI
                 if (offer.Count > 1)
                     side.Add(UiKit.Text($"{offer.Count * quantity} pieces", "trade-label"));
                 int limit = TraderRestock.LimitOf(offer, level);
-                if (!locked && limit > 0)
-                    side.Add(UiKit.Text($"In stock: {TraderRestock.Left(ctx.State, offer, level)} of {limit}", "trade-label"));
+                if (!locked)
+                    side.Add(UiKit.Text(limit > 0 ? $"In stock: {TraderRestock.Left(ctx.State, offer, level)} of {limit}" : "In stock: a lot", "trade-label"));
                 side.Add(Stepper(ctx, max));
 
                 string label = locked ? "Locked" : max <= 0 ? Reason(ctx, offer, level) : "Buy";
