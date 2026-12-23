@@ -1956,23 +1956,23 @@ def sector(R0, R1, a0, a1, k=1):
 
 @building("Place_Plaza", (44, .05, 44), 2500)
 def plaza(r):
-    """A rosette of petals for the first dance. Completely flat."""
+    """A rosette of petals for the first dance. Completely flat. Dark slate, so fire and warnings stand out on it."""
     fl = group(r, "Floor")
     g = random.Random(48)
     P, N = [], 48
     T = 2 * math.pi / N
-    for q, (R0, R1, ks, off) in enumerate(((21.0, 22.0, ("concrete_l", "white"), 0), (19.6, 21.0, ("blossom", "blossom_l", "blossom", "white"), 0), (16.6, 19.6, ("cream", "white", "cream", "concrete_l"), 0),
-                                           (13.4, 16.6, ("concrete_l", "cream", "cream", "white"), 0), (12.6, 13.4, ("mint", "mint_d"), 0))):
+    for q, (R0, R1, ks, off) in enumerate(((21.0, 22.0, ("steel", "steel_l"), 0), (19.6, 21.0, ("blossom_d", "steel", "blossom_d", "petrol_l"), 0), (16.6, 19.6, ("roof", "petrol", "roof", "petrol_l"), 0),
+                                           (13.4, 16.6, ("petrol", "roof", "roof", "petrol_l"), 0), (12.6, 13.4, ("mint", "mint_d"), 0))):
         P += [(sector(R0, R1, i * T, (i + 1) * T), ks[(i + q) % len(ks)] if q in (0, 1, 4) else g.choice(ks)) for i in range(N)]
     M, TM = 24, 2 * math.pi / 24
-    for R0, R1, ks in ((9.6, 12.6, ("cream", "white", "cream")), (6.4, 9.6, ("white", "blossom_l", "cream")), (3.0, 6.4, ("cream", "white"))):
-        P += [(sector(R0, R1, i * TM, (i + 1) * TM, 2 if R0 > 9 else 1), g.choice(ks)) for i in range(M)]
-    P.append(([(math.sin(i * TM) * 3.0, math.cos(i * TM) * 3.0) for i in range(M)], "coral"))
+    for R0, R1, ks in ((9.6, 12.6, ("roof", "petrol", "roof")), (6.4, 9.6, ("petrol", "roof_d", "roof")), (3.0, 6.4, ("roof", "petrol"))):
+        P += [(sector(R0, R1, i * TM, (i + 1) * TM, 2), g.choice(ks)) for i in range(M)]
+    P.append(([(math.sin(i * T) * 3.0, math.cos(i * T) * 3.0) for i in range(N)], "petrol_d"))
     flat(fl, P)
     # twelve big petals and twelve small ones between them, a zero in the heart
     F = []
     for i in range(12):
-        for R0, R1, w, k, a in ((3.6, 12.2, 1.15, ("blossom", "blossom_d"), i * math.pi / 6), (13.7, 19.2, .8, ("mint", "mint_d"), (i + .5) * math.pi / 6)):
+        for R0, R1, w, k, a in ((3.6, 12.2, 1.15, ("blossom_d", "cloth_r"), i * math.pi / 6), (13.7, 19.2, .8, ("mint_d", "petrol_l"), (i + .5) * math.pi / 6)):
             u, v = Vector((math.sin(a), math.cos(a))), Vector((math.cos(a), -math.sin(a)))
             m_ = R0 + (R1 - R0) * .62
             e_ = R0 + (R1 - R0) * .9
