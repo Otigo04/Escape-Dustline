@@ -1180,10 +1180,10 @@ namespace Dustline.Tests
         {
             QuestPack pack = Bundled(out _);
             int Count(string prefix) => pack.quests.Count(q => q.id.StartsWith(prefix, StringComparison.Ordinal));
-            Assert.AreEqual(18 + 10 + 3 + 4 + 3 + 5 + 4 + 4 + 4, Count("Q-QM-"));
-            Assert.AreEqual(20 + 12 + 3 + 3 + 3 + 8 + 5 + 5 + 6, Count("Q-WD-"));
-            Assert.AreEqual(17 + 13 + 4 + 4 + 4 + 7 + 5 + 5 + 5, Count("Q-AD-"));
-            Assert.AreEqual(18 + 11 + 4 + 4 + 4 + 11 + 4 + 4 + 4, Count("Q-SD-"));
+            Assert.AreEqual(18 + 10 + 3 + 4 + 3 + 5 + 4 + 4 + 4 + 8, Count("Q-QM-"));
+            Assert.AreEqual(20 + 12 + 3 + 3 + 3 + 8 + 5 + 5 + 6 + 7, Count("Q-WD-"));
+            Assert.AreEqual(17 + 13 + 4 + 4 + 4 + 7 + 5 + 5 + 5 + 7, Count("Q-AD-"));
+            Assert.AreEqual(18 + 11 + 4 + 4 + 4 + 11 + 4 + 4 + 4 + 8, Count("Q-SD-"));
             Assert.AreEqual(14 + 6 + 6 + 5 + 6 + 6 + 6 + 7, Count("Q-MAIN-"));
             Assert.AreEqual(3, Count("Q-SEC-"));
 
