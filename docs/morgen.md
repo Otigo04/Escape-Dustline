@@ -1,3 +1,11 @@
+# Weitermachen (Stand 23.12., 22 Uhr, PC)
+
+1. **Orhan spielt 0.6.2 an** (`Builds/Windows/EscapeDustline-0.6.2/`, nur auf dem PC): Fühlt sich das Loch in den Wänden gut an? Stimmt die schmalere Figur? Gefallen die neuen Quests?
+2. **Nur auf Ansage:** `fix/alpha-0.6.2` nach `main`, Handy-Build 12, Version an die Freunde.
+3. Danach die offenen Punkte in `docs/next-session.md`, Abschnitt „23.12. abends, PC“.
+
+---
+
 # Morgen weitermachen (Stand 23.12., nachts, PC)
 
 Zuerst `git pull`, dann diese Datei, dann in `docs/next-session.md` den Abschnitt „23.12., PC“. Gearbeitet wird auf dem Branch `quarry` (enthält alles Bisherige), noch nicht in `main`.

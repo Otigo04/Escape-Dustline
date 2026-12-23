@@ -5,6 +5,16 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## 23.12. abends, PC: Alpha 0.6.2 (Branch `fix/alpha-0.6.2`, nicht in `main`, nicht veröffentlicht)
+
+- **Karten-Prüfer:** `Dustline > Audit All Maps` (`Editor/MapAudit.cs`), Ergebnis in `Logs/map-audit/<Szene>.txt`. Er läuft jede Karte mit der echten Breite der Figur ab: GAP (sieht offen aus, ist zu eng), POCKET, SEALED, INSIDE, SUNK, START (Start, Ausgang, Gegner, Nachschub), GHOST, OPEN, OVERLAP. Nach jedem Umbau einer Karte laufen lassen.
+- **Bekannte Reste, geprüft:** Kirchenbänke (Valeria, Suburbs), dicht geparkte Autos (Suburbs 24..27, 12), schmaler Streifen hinter der Theke im Pub (Depot), Checkpoint: Schulbus, Mauerdach, The Eye oben, Schafstall (Absicht). SEALED/START in Old Town: Tunnel und Dächer, erreichbar über Türen und Sprünge. START im Quarry: der Nachschub wird ohnehin aufs NavMesh gesetzt.
+- **Figur:** `PlayerController.BodyRadius` 0.34, `BodySkin` 0.04. Wer Props setzt, lässt mindestens 1 m oder schließt die Lücke sichtbar.
+- **Wände:** `OcclusionFader.Houses.cs` und `Ghost.shader` (`_DustlineHole`, Radius 2,5 m). Draw Calls mit und ohne Loch gleich.
+- **Draw Calls im Editor, Spitzenwerte je Karte (60 Stellen):** Valeria 223, Suburbs 246, Harvest 141, Industrial 277, Quarry 131, Depot 171, Forest 141, Old Town 152, Checkpoint 159. Über dem alten Ziel von 130, am Handy messen.
+- **Neu:** `tools/quest_audit.py` (Quests prüfen ohne Unity), `Dustline > Build Windows Release`.
+- **Offen:** Flächenangriffe der Bosse (`AbilityFx.HurtCircle`) und der Zusatzschaden der Grenzminen gehen noch durch Wände. Auf dem Ergebnisbildschirm fehlt am Handy ein Knopf zum Fehlermelden. Sieben Belohnungen (Kosmetik) in Quests gibt es im Spiel noch nicht.
+
 ## Projekt „Lebendige Maps“ (21.12., Mac) – Überblick, am PC hier weitermachen
 
 Orhan nach Build 5: Maps leer und tot, Straßen wirken zu breit, Props hässlich, Platzierung zufällig. Spec `docs/superpowers/specs/2026-12-21-lebendige-maps-design.md` (mit Abschnitt „Glaubwürdigkeit“: Straßen enden nie einfach, Boden detaillierter, low poly aber schön). Drei Teile:
