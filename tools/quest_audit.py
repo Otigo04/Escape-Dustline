@@ -454,10 +454,10 @@ def check_objective(q, o, w):
         if want != "body":
             for m in here:
                 spots = [s for s in o.get("places", []) + [o.get("place")] if s in places]
-                fit = [c for c in boxes[m] if want.lower() in c[0].lower() and (not spots or any(inside(places[s], c[1], c[2]) for s in spots))]
+                fit = [c for c in boxes[m] if want.lower() in c[0].replace("_", "").lower() and (not spots or any(inside(places[s], c[1], c[2]) for s in spots))]
                 if not fit:
                     # the falcon caches are no layout containers, the director puts them there
-                    if m == "quarry" and all(s.startswith("k_cache") for s in spots):
+                    if m == "quarry" and spots and all(s.startswith("k_cache") for s in spots):
                         continue
                     if len(here) == 1:
                         bad(w, f"no {want or 'container'} there on {m}")
@@ -498,7 +498,7 @@ def check_reward(q, w):
     work, goods = sum(map(raids, asked)), sum(sell(o["item"]) * o.get("count", 1) for o in asked if o["kind"] == "HANDIN")
     if q.get("final") or q["id"] == "Q-MAIN-5-01" or work <= 0 and goods <= 0:
         return
-    used = [m for o in asked for m in (o.get("maps", []) if o.get("maps") or not o.get("place") else [places[o["place"]]["map"]])] or list(LAYOUT)
+    used = [m for o in asked for m in (o.get("maps", []) if o.get("maps") or o.get("place") not in places else [places[o["place"]]["map"]])] or list(LAYOUT)
     income = max([INCOME[m] for m in used if maps[m]["level"] <= offered(q)] + [0])
     worth = goods * 1.5 + (max(1, work) * income if work > 0 else 0)
     if paid > worth:
