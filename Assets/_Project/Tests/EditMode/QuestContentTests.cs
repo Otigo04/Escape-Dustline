@@ -55,7 +55,7 @@ namespace Dustline.Tests
             var list = new List<(string, Vector2)>();
             Type type = typeof(RaidMaps).Assembly.GetType("Dustline.Raid." + layout);
             Assert.IsNotNull(type, layout);
-            var spots = type.GetField("Containers")?.GetValue(null) as System.Collections.IEnumerable;
+            var spots = (type.GetField("Containers")?.GetValue(null) ?? type.GetProperty("Containers")?.GetValue(null)) as System.Collections.IEnumerable;
             Assert.IsNotNull(spots, layout + ".Containers");
             foreach (object spot in spots)
             {

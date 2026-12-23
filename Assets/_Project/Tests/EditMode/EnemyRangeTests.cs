@@ -21,7 +21,8 @@ namespace Dustline.Tests
             foreach (RaidMap map in Playable)
             {
                 Assert.That(map.EnemiesMin, Is.GreaterThanOrEqualTo(5), map.Id);
-                Assert.That(map.EnemiesMax, Is.InRange(map.EnemiesMin + 4, 26), map.Id);
+                // Checkpoint Zero has more than half as much ground again as the other late maps
+                Assert.That(map.EnemiesMax, Is.InRange(map.EnemiesMin + 4, map.Id == CheckpointPlan.MapId ? 28 : 26), map.Id);
             }
         }
 
