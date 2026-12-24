@@ -97,11 +97,15 @@ namespace Dustline.Enemies
         // Hook for voice lines: what was said, by whom and where. Called after the text is shown.
         public static event System.Action<BarkKind, string, Vector3> Said;
 
+        // Set by the raid: true while this one must not give himself away by a line.
+        public static System.Func<RangedEnemy, bool> Hushed;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             limiter = new BarkLimiter();
             Said = null;
+            Hushed = null;
             roll = 0;
         }
 
@@ -152,6 +156,9 @@ namespace Dustline.Enemies
             if (speaker == null || speaker.Health == null || speaker.Health.IsDead || !Application.isPlaying)
                 return false;
             Vector3 head = speaker.transform.position;
+            // nobody shouts through a roof: it would show where he is (Raid.Houses)
+            if (Hushed != null && Hushed(speaker))
+                return false;
             if (!RangedEnemy.IsOnScreen(Camera.main, head, 0.02f))
                 return false;
 

@@ -179,7 +179,13 @@ namespace Dustline.Enemies
         // How fast it walks: 1 = normal. Set by an ability.
         public float MovePace { get; set; } = 1f;
 
-        float SightTo(Health body) => Mathf.Min(EffectiveDetectionRange() * (mind != null && mind.IsWary(Time.time) ? WarySight : 1f), CoverTo(body));
+        float SightTo(Health body)
+        {
+            float range = Mathf.Min(EffectiveDetectionRange() * (mind != null && mind.IsWary(Time.time) ? WarySight : 1f), CoverTo(body));
+            return Rest != null ? Rest.Sight(range) : range;
+        }
+        // busy with something else when the raid starts (EnemyRest.Settle), null for most
+        public EnemyRest Rest { get; set; }
         // on guard since the squad found one of its dead (BodyWatch)
         const float WarySight = 1.15f;
         // goes about its round however far the player is (EnemySleep)
@@ -465,6 +471,18 @@ namespace Dustline.Enemies
             if (engaged && targetIsPlayer && target != null && !target.IsDead)
                 FightsPlayer();
 
+            // still getting to his feet
+            if (Rest != null && Rest.Holds)
+            {
+                StopAim();
+                StopArc();
+                windingUp = false;
+                throwing = false;
+                burstLeft = 0;
+                Move(Vector3.zero);
+                return;
+            }
+
             // thrown by a blast: nothing but the fall
             if (knock != null && knock.IsStaggered)
             {
@@ -651,6 +669,14 @@ namespace Dustline.Enemies
 
             mind.Tick(sense);
             engaged = mind.State == MindState.Engaged;
+            if (Rest != null)
+            {
+                if (!mind.IsIdle)
+                    Rest.Rise();
+                // whoever comes through his door has a moment before the first shot
+                if (engaged && Rest.Startle() is float moment && moment > 0f)
+                    nextShotTime = Mathf.Max(nextShotTime, Time.time + moment);
+            }
             Dustline.Raid.SnowTracks.Hunt(ref trail, this);
             BarkOnChange(mind.State);
         }
@@ -814,7 +840,7 @@ namespace Dustline.Enemies
         void LookAround()
         {
             bool searching = mind.State == MindState.Search;
-            if (mind.Routine == SquadRoutine.Camp && !searching)
+            if (!searching && (mind.Routine == SquadRoutine.Camp || Rest != null && Rest.Resting && Rest.Pose != RestPose.Stand))
                 return;
 
             if (Time.time >= nextLookTurn)

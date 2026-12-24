@@ -42,6 +42,8 @@ namespace Dustline.Enemies
         public Faction Faction { get; private set; }
         // where the squad was at the start (its post or first waypoint): where a rival squad comes looking for it
         public Vector3 Home => home;
+        // from how much of the distance the squad hears noises: less in a house or beside loud music
+        public float Hearing { get; set; } = 1f;
         public static IReadOnlyList<SquadBrain> All => all;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -175,7 +177,7 @@ namespace Dustline.Enemies
                 snapshot.Add(new SquadAlarm.Member { State = member.Mind.State, Position = member.transform.position, LastKnown = member.Mind.LastKnown });
             }
 
-            if (SquadAlarm.Decide(snapshot, lastCheck, out Vector3 at))
+            if (SquadAlarm.Decide(snapshot, lastCheck, out Vector3 at, Hearing))
             {
                 // everyone gets their own spot around it, so they spread out instead of jamming on one point
                 for (int i = 0; i < members.Length; i++)
