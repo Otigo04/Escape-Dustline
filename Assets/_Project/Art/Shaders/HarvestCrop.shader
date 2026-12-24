@@ -155,9 +155,9 @@ Shader "Dustline/HarvestCrop"
                 ambient += _HarvestFill.rgb * saturate(crop.normal.y);
                 float3 toTorch = crop.position - _HarvestTorch.xyz;
                 float reach2 = dot(toTorch, toTorch) + 0.01;
-                float cone = smoothstep(0.9, 0.965, dot(toTorch, _HarvestTorchDir.xyz) / sqrt(reach2));
+                float cone = smoothstep(0.8, 0.951, dot(toTorch, _HarvestTorchDir.xyz) / sqrt(reach2));
                 float fade = saturate(1.0 - reach2 / (_HarvestTorchDir.w * _HarvestTorchDir.w + 0.01));
-                ambient += float3(1.0, 0.9, 0.7) * (_HarvestTorch.w * cone * fade * fade * min(8.0 / reach2, 2.5));
+                ambient += float3(1.0, 0.9, 0.7) * (_HarvestTorch.w * cone * fade * fade * min(28.0 / reach2, 1.6));
 
                 float flicker = 0.75 + 0.25 * sin(_HarvestPhase.y + crop.position.x * 3.1 + crop.position.z * 4.7);
                 float3 embers = float3(2.4, 0.72, 0.1) * (crop.mask.g * flicker * (0.35 + 0.65 * weight));
