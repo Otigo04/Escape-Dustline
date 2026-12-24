@@ -263,7 +263,7 @@ namespace Dustline.Tests
                 foreach (CampSize size in Enum.GetValues(typeof(CampSize)))
                     for (int i = 0; i < 100; i++)
                     {
-                        List<string> guards = CampPlan.Guards(size, rules, false, random);
+                        List<string> guards = CampPlan.Guards(size, rules, random);
                         Assert.AreEqual(Mathf.Min(CampPlan.MostGuards, 2 + (int)size + rules.CampGuards), guards.Count);
                         Assert.IsTrue(guards.Any(g => !EnemyRoster.Specialists.Contains(g) && g != EnemyRoster.CampChief), "at least one plain man");
                         string[] special = guards.Where(EnemyRoster.Specialists.Contains).ToArray();
@@ -274,7 +274,6 @@ namespace Dustline.Tests
                         Assert.AreEqual(rules.PatrolSize, patrol.Count);
                     }
             }
-            CollectionAssert.AreEqual(new[] { EnemyRoster.Raider }, CampPlan.Guards(CampSize.Small, DifficultyRules.Of(RaidDifficulty.Easy), true, random), "beginners: one man");
         }
 
         // Fullest map, most camps, longest patrols: still within what a phone and the player can take.
@@ -287,6 +286,8 @@ namespace Dustline.Tests
                 DifficultyRules.Row rules = DifficultyRules.Of(map);
                 int camps = CampPlan.Sites(id).Select(s => Mathf.Min(CampPlan.MostGuards, 2 + (int)s.Size + rules.CampGuards)).OrderByDescending(n => n).Take(rules.CampsMax).Sum();
                 Assert.LessOrEqual(map.EnemiesMax + camps, rules.Most + 1, id + ": every camp gets its guards");
+                // the stronghold stands in for one camp, the houses take what is left
+                Assert.LessOrEqual(map.EnemiesMax + rules.FortMen + Mathf.Max(0, rules.CampsMin - 1) * 3, rules.Most, id + ": the stronghold and a few camps");
                 Assert.LessOrEqual(rules.Most, 48, id);
             }
         }

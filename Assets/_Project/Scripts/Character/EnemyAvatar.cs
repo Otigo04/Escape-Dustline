@@ -20,6 +20,9 @@ namespace Dustline.Characters
         CharacterController controller;
         CharacterVisual visual;
         Health health;
+        // off duty when the raid starts, null for most
+        Enemies.EnemyRest rest;
+        public void Show(Enemies.EnemyRest offDuty) => rest = offDuty;
 
         public CharacterVisual Visual => visual;
 
@@ -58,9 +61,17 @@ namespace Dustline.Characters
             Vector3 v = controller.velocity;
             v.y = 0f;
             float speed01 = Mathf.Clamp01(v.magnitude / runSpeed);
-            visual.SetDead(health != null && health.IsDead);
+            bool dead = health != null && health.IsDead;
+            visual.SetDead(dead);
+            bool resting = rest != null && !dead;
+            if (resting)
+                rest.Before(visual);
             // an enemy that stands still is aiming at the player
-            visual.Tick(Time.deltaTime, speed01, speed01 < 0.15f, weaponModel != null);
+            // and one off duty has the gun down
+            bool idle = resting && rest.Resting && rest.Pose != RestPose.Stand;
+            visual.Tick(Time.deltaTime, speed01, speed01 < 0.15f && !idle, weaponModel != null && !idle);
+            if (resting)
+                rest.After(visual, Time.deltaTime);
         }
     }
 }

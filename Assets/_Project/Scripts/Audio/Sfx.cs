@@ -104,6 +104,14 @@ namespace Dustline.Audio
                 s.Play(s.Find(ids.Close), position, 0.8f, 0.96f, 0.04f, false, false);
         }
 
+        // A shot from a fight somewhere far off, whoever fights there.
+        public static void DistantShot(string kind, Vector3 position, float volume)
+        {
+            AudioService s = S;
+            if (s != null)
+                s.Play(s.Find("shot_" + kind + "_far"), position, volume, Random.Range(0.95f, 1.03f), 0.04f, false, true);
+        }
+
         static string CasingId(Surface surface)
         {
             switch (surface)

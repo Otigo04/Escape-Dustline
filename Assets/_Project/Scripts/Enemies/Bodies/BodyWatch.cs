@@ -90,7 +90,7 @@ namespace Dustline.Enemies
             for (int i = 0; i < members.Count && lines > 0; i++)
             {
                 RangedEnemy member = members[i];
-                if (member == null || member.Mind == null || member.Health.IsDead || member.Asleep)
+                if (member == null || member.Mind == null || member.Health.IsDead || member.Asleep || member.Rest != null && member.Rest.Resting && member.Rest.Pose == Characters.RestPose.Sleep)
                     continue;
                 BodyLedger.Body body = ledger.Look(squad, member.Faction, member.transform.position, member.transform.forward, rules.BodySight, free, ref lines);
                 if (body == null)

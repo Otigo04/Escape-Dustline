@@ -181,6 +181,206 @@ def Jaw_Trap():
     return r
 
 
+# ---------------------------------------------------------------- pieces of a fortress (Raid/Forts)
+
+def Fort_Wall():
+    """Palisade, 2.4 m wide: sharpened logs, two beams, a patch of sheet metal, props behind. Front (+z) looks outwards."""
+    r = lp.empty("Fort_Wall")
+    wood = [m("wood"), m("woodd"), m("woodl"), m("bark")]
+    for i in range(9):
+        x = -1.06 + i * 0.265
+        h = 2.05 + (i * 53 % 7) * 0.055
+        lean = (i * 31 % 5 - 2) * 0.8
+        cyl("Log", 0.135, h, (x, h / 2, 0), wood[(i * 5) % 4], r, 7, rot=(0, i * 23, lean), tone=None)
+        cyl("Tip", 0.135, 0.3, (x - math.sin(math.radians(lean)) * h / 2, h + 0.14, 0), m("woodl"), r, 7, 0.0, rot=(0, i * 23, lean))
+    for y, a in ((0.62, 0.8), (1.62, -1.2)):
+        box("Beam", (2.38, 0.14, 0.09), (0, y, 0.17), m("woodd"), r, 0.015, rot=(0, 0, a))
+        box("Beam", (2.38, 0.14, 0.09), (0, y + 0.05, -0.17), m("wood"), r, 0.015, rot=(0, 0, -a))
+        for x in (-0.9, 0.0, 0.9):
+            cyl("Bolt", 0.035, 0.03, (x, y + x * math.sin(math.radians(a)), 0.225), m("steel"), r, 6, rot=(90, 0, 0))
+    box("Sheet", (0.86, 0.98, 0.03), (0.52, 1.12, 0.235), m("rust"), r, 0, rot=(0, 0, -4))
+    for k in range(5):
+        box("Rib", (0.045, 0.98, 0.03), (0.52 - 0.34 + k * 0.17, 1.12, 0.255), m("rust_d"), r, 0, rot=(0, 0, -4))
+    for s in (-1, 1):
+        seg("Prop", (s * 0.8, 0.02, -0.26), (s * 0.8, 1.6, -0.14), 0.1, 0.08, m("woodd"), r)
+    for i in range(6):
+        seg("Wire", (-1.15 + i * 0.4, 2.02 + (i % 2) * 0.13, 0.15), (-0.75 + i * 0.4, 2.02 + ((i + 1) % 2) * 0.13, 0.15), 0.014, 0.014, m("steel"), r)
+    col("Wall", (2.4, 2.2, 0.5), (0, 1.1, 0), r)
+    return r
+
+
+def Fort_WallScrap():
+    """The same width out of what lay around: car doors, sheets, a road sign, tires at the foot."""
+    r = lp.empty("Fort_WallScrap")
+    for x in (-1.1, 0.02, 1.1):
+        seg("Post", (x, 0, -0.08), (x + 0.03, 2.25, -0.08), 0.14, 0.14, m("woodd"), r, 0.015)
+    box("Rail", (2.36, 0.12, 0.08), (0, 1.98, -0.02), m("wood"), r, 0.012, rot=(0, 0, 1))
+    box("Rail", (2.36, 0.12, 0.08), (0, 0.5, -0.02), m("wood"), r, 0.012, rot=(0, 0, -1))
+    box("SheetA", (1.2, 1.55, 0.035), (-0.56, 1.22, 0.06), [m("metal"), m("metal_d")], r, 0, rot=(0, 0, 2.5), tone=side_dark)
+    for k in range(7):
+        box("Rib", (0.05, 1.55, 0.03), (-0.56 - 0.5 + k * 0.167, 1.22 + (k - 3) * 0.007, 0.082), m("metal_d"), r, 0, rot=(0, 0, 2.5))
+    # a car door
+    box("Door", (1.02, 0.72, 0.09), (0.6, 0.98, 0.1), [m("teal"), m("steel_d")], r, 0.03, rot=(0, 0, -5), tone=side_dark)
+    for a, b in (((0.12, 1.38), (0.3, 1.85)), ((0.3, 1.85), (0.88, 1.8)), ((0.88, 1.8), (1.08, 1.3))):
+        seg("Frame", (a[0], a[1], 0.1), (b[0], b[1], 0.1), 0.06, 0.06, m("teal"), r)
+    box("Handle", (0.17, 0.04, 0.04), (0.95, 1.18, 0.16), m("steel"), r, 0, rot=(0, 0, -5))
+    box("Scratch", (0.5, 0.05, 0.02), (0.5, 0.86, 0.15), m("rust"), r, 0, rot=(0, 0, 14))
+    cyl("Sign", 0.34, 0.03, (-0.72, 1.5, 0.12), red(), r, 8, rot=(90, 22, 0))
+    box("SignBar", (0.44, 0.11, 0.02), (-0.72, 1.5, 0.145), bone(), r, 0, rot=(0, 0, -7))
+    for i, x in enumerate((-0.92, -0.38, 0.95)):
+        gear.ring("Tire", 0.24, 0.085, (x, 0.27, 0.12), m("tire"), r, 'z', 9, 5)
+    for i in range(7):
+        x = -1.05 + i * 0.35
+        cyl("Spike", 0.045, 0.42, (x, 2.28, -0.02), m("rust_d") if i % 2 else m("steel_d"), r, 5, 0.0, rot=(18, 0, (i * 37 % 5 - 2) * 5))
+    col("Wall", (2.4, 2.2, 0.5), (0, 1.1, 0), r)
+    return r
+
+
+def Fort_Gate():
+    """Two posts and a beam with the skull: the way in stays open, 2.4 m wide. A lantern and red rags."""
+    r = lp.empty("Fort_Gate")
+    for s in (-1, 1):
+        cyl("Post", 0.17, 3.3, (s * 1.4, 1.65, 0), [m("bark"), m("woodl")], r, 8, 0.14, bevel=0.015, tone=top_light)
+        for y in (0.7, 2.2):
+            cyl("Band", 0.185, 0.09, (s * 1.4, y, 0), m("iron"), r, 8)
+        cyl("Tip", 0.14, 0.3, (s * 1.4, 3.45, 0), m("woodl"), r, 8, 0.0)
+        seg("Brace", (s * 1.36, 2.35, 0), (s * 0.85, 2.92, 0), 0.09, 0.09, m("woodd"), r)
+        box("Rag", (0.2, 0.62, 0.02), (s * 1.4, 1.62, 0.175), red(), r, 0, rot=(3, 0, s * 4))
+        for i in range(3):
+            seg("Stake", (s * (1.35 - i * 0.02), 0.05 + i * 0.25, 0.05), (s * 1.5, 0.35 + i * 0.3, 0.44), 0.07, 0.07, m("wood"), r)
+    seg("Beam", (-1.72, 3.0, 0), (1.72, 2.94, 0), 0.2, 0.2, m("woodd"), r, 0.02)
+    box("Board", (1.25, 0.7, 0.06), (0, 2.98, 0.13), [m("rust"), m("rust_d")], r, 0.01, rot=(0, 0, 2), tone=side_dark)
+    _skull(r, (0, 3.03, 0.175), 1.35)
+    for s in (-1, 1):
+        seg("Bone", (s * 0.2, 2.78, 0.17), (s * 0.52, 3.18, 0.17), 0.05, 0.03, bone(), r)
+    seg("Hook", (0.98, 2.95, 0.02), (0.98, 2.62, 0.02), 0.02, 0.02, m("iron"), r)
+    cyl("LampCap", 0.1, 0.06, (0.98, 2.6, 0.02), m("iron"), r, 7, 0.04)
+    cyl("LampGlass", 0.08, 0.2, (0.98, 2.47, 0.02), glow("camp_lamp", "#FFD98A"), r, 7, 0.07)
+    for s in (-1, 1):
+        col("Post" + ("L" if s < 0 else "R"), (0.4, 3.2, 0.4), (s * 1.4, 1.6, 0), r)
+    return r
+
+
+def Fort_Sign():
+    """Keep out: a skull on two boards."""
+    r = lp.empty("Fort_Sign")
+    seg("Post", (0, 0, 0), (0.05, 1.75, 0), 0.11, 0.11, m("woodd"), r, 0.012)
+    box("Board", (0.96, 0.5, 0.05), (0.03, 1.5, 0.07), [m("woodl"), m("woodd")], r, 0.012, rot=(0, 0, -4), tone=side_dark)
+    box("Plank", (0.84, 0.17, 0.05), (0.02, 1.09, 0.07), m("wood"), r, 0.01, rot=(0, 0, 5))
+    _skull(r, (0.03, 1.56, 0.105), 1.0)
+    for s in (-1, 1):
+        seg("Cross", (-0.3 * s, 1.02, 0.105), (0.3 * s, 1.17, 0.105), 0.045, 0.02, red(), r)
+    for i in range(5):
+        a = i * 1.26
+        cyl("Stone", 0.12, 0.14, (math.cos(a) * 0.17, 0.06, math.sin(a) * 0.17), m("conc" if i % 2 else "conc_d"), r, 5, 0.08, rot=(0, i * 50, 0))
+    col("Post", (0.3, 1.7, 0.3), (0, 0.85, 0), r)
+    return r
+
+
+def Fort_Dummy():
+    """Training dummy: a sack on a post with an old helmet, slashed and shot through."""
+    r = lp.empty("Fort_Dummy")
+    for s in (0, 90):
+        box("Foot", (0.9, 0.09, 0.13), (0, 0.05, 0), m("woodd"), r, 0.012, rot_y=s)
+    seg("Post", (0, 0.05, 0), (0, 1.7, 0), 0.11, 0.11, m("wood"), r)
+    seg("Arms", (-0.56, 1.3, 0), (0.56, 1.34, 0), 0.08, 0.08, m("wood"), r)
+    cyl("Sack", 0.2, 0.72, (0, 1.08, 0), [m("sand2"), m("sand")], r, 8, 0.25, bevel=0.05, tone=top_light)
+    cyl("Rope", 0.225, 0.05, (0, 0.88, 0), m("rope"), r, 8)
+    cyl("Rope", 0.25, 0.05, (0, 1.25, 0), m("rope"), r, 8)
+    cyl("Mark", 0.13, 0.02, (0, 1.1, 0.235), bone(), r, 9, rot=(85, 0, 0))
+    cyl("Mark", 0.075, 0.025, (0, 1.1, 0.24), red(), r, 9, rot=(85, 0, 0))
+    cyl("Head", 0.14, 0.26, (0, 1.62, 0), m("sand"), r, 8, 0.12, bevel=0.03)
+    cyl("Helmet", 0.2, 0.17, (0.01, 1.76, 0), m("olive"), r, 8, 0.11, bevel=0.02, rot=(4, 0, -7))
+    for s in (-1, 1):
+        box("Eye", (0.06, 0.015, 0.02), (s * 0.055, 1.64, 0.135), m("soot"), r, 0, rot=(0, 0, 40))
+        box("Eye", (0.06, 0.015, 0.02), (s * 0.055, 1.64, 0.135), m("soot"), r, 0, rot=(0, 0, -40))
+    seg("Straw", (-0.6, 1.3, 0), (-0.78, 1.24, 0.05), 0.09, 0.09, yellow(), r)
+    seg("Straw", (0.6, 1.34, 0), (0.78, 1.32, -0.04), 0.09, 0.09, yellow(), r)
+    col("Dummy", (0.6, 1.7, 0.5), (0, 0.85, 0), r)
+    return r
+
+
+def Fort_Weights():
+    """Bench and barbell from axles and car wheels."""
+    r = lp.empty("Fort_Weights")
+    box("Bench", (0.42, 0.09, 1.25), (0, 0.48, -0.12), [red(), m("bark")], r, 0.025, tone=side_dark)
+    for z in (-0.62, 0.36):
+        box("Leg", (0.4, 0.44, 0.08), (0, 0.22, z), m("woodd"), r, 0.012)
+    for s in (-1, 1):
+        seg("Stand", (s * 0.42, 0, 0.42), (s * 0.4, 1.06, 0.36), 0.08, 0.08, m("steel_d"), r)
+        gear.ring("Wheel", 0.27, 0.075, (s * 0.8, 1.1, 0.36), m("tire"), r, 'x', 10, 5)
+        cyl("Rim", 0.17, 0.08, (s * 0.8, 1.1, 0.36), m("steel"), r, 9, rot=(0, 0, 90))
+    cyl("Bar", 0.028, 1.95, (0, 1.1, 0.36), m("steel"), r, 6, rot=(0, 0, 90))
+    for i in range(3):
+        cyl("Disc", 0.2 - i * 0.03, 0.06, (0.72, 0.03 + i * 0.06, -0.5), m("iron" if i % 2 == 0 else "steel_d"), r, 9)
+    col("Bench", (1.3, 1.2, 1.3), (0, 0.6, 0), r)
+    return r
+
+
+def Fort_Bedroll():
+    """A place to sleep: mat, blanket thrown back, rolled jacket. Flat, one walks over it."""
+    r = lp.empty("Fort_Bedroll")
+    box("Mat", (0.86, 0.06, 1.95), (0, 0.05, 0), [m("olive"), m("olive_d")], r, 0.02, tone=side_dark)
+    box("Blanket", (0.92, 0.07, 0.62), (0.02, 0.085, -0.62), red(), r, 0.025, rot_y=3)
+    box("Fold", (0.9, 0.1, 0.17), (0.02, 0.1, -0.3), m("beige_d"), r, 0.03, rot_y=3)
+    cyl("Pillow", 0.1, 0.56, (0, 0.13, 0.82), m("sand3"), r, 7, bevel=0.02, rot=(0, 0, 90))
+    cyl("Can", 0.045, 0.12, (0.6, 0.06, 0.6), m("fgreen"), r, 7)
+    cyl("Boot", 0.07, 0.24, (-0.6, 0.12, -0.7), m("bark"), r, 6, 0.06)
+    box("Toe", (0.13, 0.09, 0.2), (-0.6, 0.045, -0.62), m("bark"), r, 0.02)
+    return r
+
+
+def Fort_Radio():
+    """The music: a boombox on an ammo crate, wired to a car battery."""
+    r = lp.empty("Fort_Radio")
+    box("Crate", (0.86, 0.5, 0.52), (0, 0.25, 0), [m("olive"), m("olive_d")], r, 0.02, tone=side_dark)
+    for x in (-0.3, 0.3):
+        box("Band", (0.07, 0.52, 0.54), (x, 0.25, 0), m("olive_d"), r, 0.008)
+    box("Case", (0.74, 0.36, 0.2), (0, 0.69, 0), [m("iron"), m("soot")], r, 0.025, tone=side_dark)
+    for s in (-1, 1):
+        cyl("Speaker", 0.125, 0.03, (s * 0.23, 0.67, 0.105), m("steel"), r, 10, rot=(90, 0, 0))
+        cyl("Cone", 0.09, 0.035, (s * 0.23, 0.67, 0.11), m("soot"), r, 10, rot=(90, 0, 0))
+    box("Deck", (0.17, 0.11, 0.02), (0, 0.63, 0.105), m("steel_d"), r, 0)
+    box("Dial", (0.62, 0.045, 0.02), (0, 0.825, 0.1), glow("camp_lamp", "#FFD98A"), r, 0)
+    gear.pipe("Grip", [(-0.27, 0.87, 0), (-0.24, 0.98, 0), (0.24, 0.98, 0), (0.27, 0.87, 0)], 0.02, m("steel"), r, 5)
+    seg("Antenna", (0.3, 0.87, -0.05), (0.52, 1.42, -0.08), 0.012, 0.012, m("steel"), r)
+    box("Battery", (0.28, 0.2, 0.18), (0.66, 0.1, 0.1), [m("soot"), red()], r, 0.012, tone=top_light)
+    gear.pipe("Cable", [(0.66, 0.2, 0.1), (0.6, 0.42, 0.12), (0.4, 0.6, 0.08)], 0.014, red(), r, 4)
+    for x, z in ((-0.6, 0.18), (-0.66, -0.05)):
+        cyl("Bottle", 0.04, 0.2, (x, 0.1, z), m("fgreen"), r, 6)
+        cyl("Neck", 0.018, 0.09, (x, 0.24, z), m("fgreen"), r, 5)
+    col("Radio", (0.9, 0.9, 0.55), (0, 0.45, 0), r)
+    return r
+
+
+def Fort_Seat():
+    """A log to sit on, 0.45 m high. No box: somebody sits on it."""
+    r = lp.empty("Fort_Seat")
+    cyl("Log", 0.2, 1.0, (0, 0.24, 0), [m("bark"), m("woodl")], r, 8, bevel=0.015, rot=(0, 0, 90), tone=lambda f: 1 if abs(f.normal.y) > 0.9 else 0)
+    for s in (-1, 1):
+        cyl("End", 0.165, 0.02, (s * 0.505, 0.24, 0), m("woodl"), r, 8, rot=(0, 0, 90))
+        box("Wedge", (0.12, 0.12, 0.5), (s * 0.3, 0.05, 0), m("woodd"), r, 0.01)
+    box("Cloth", (0.46, 0.03, 0.34), (0.05, 0.445, 0.02), red(), r, 0, rot=(0, 8, 0))
+    return r
+
+
+def Fort_Cards():
+    """An upturned crate with a game of cards on it, for two."""
+    r = lp.empty("Fort_Cards")
+    box("Crate", (0.56, 0.5, 0.56), (0, 0.27, 0), m("woodl"), r, 0.015)
+    for y in (0.08, 0.27, 0.46):
+        for s in (-1, 1):
+            box("SlatX", (0.6, 0.09, 0.03), (0, y, s * 0.285), m("woodd"), r, 0.008)
+            box("SlatZ", (0.03, 0.09, 0.6), (s * 0.285, y, 0), m("woodd"), r, 0.008)
+    white = life.mat("camp_white", "#DAD6C8")
+    for x, z, a in ((-0.1, 0.17, 12), (0.02, 0.19, -6), (0.13, -0.17, 24), (0.0, -0.19, -14)):
+        box("Card", (0.09, 0.012, 0.13), (x, 0.527, z), white, r, 0, rot=(0, a, 0))
+    box("Deck", (0.09, 0.05, 0.13), (-0.17, 0.545, -0.02), red(), r, 0.005, rot=(0, 20, 0))
+    cyl("Mug", 0.045, 0.1, (0.18, 0.57, 0.08), m("olive"), r, 8)
+    col("Cards", (0.6, 0.8, 0.6), (0, 0.4, 0), r)
+    return r
+
+
 # ---------------------------------------------------------------- what the specialists carry on the back
 
 def Acc_MedicPack():
@@ -273,7 +473,8 @@ def Acc_ChiefBanner():
 
 
 PACK = (0, 0.5, -0.4)
-PIECES = [Camp_Watchpost, Camp_Spikes, Camp_Table, Camp_Banner, Camp_Siren, Jaw_Trap]
+FORT = [Fort_Wall, Fort_WallScrap, Fort_Gate, Fort_Sign, Fort_Dummy, Fort_Weights, Fort_Bedroll, Fort_Radio, Fort_Seat, Fort_Cards]
+PIECES = [Camp_Watchpost, Camp_Spikes, Camp_Table, Camp_Banner, Camp_Siren, Jaw_Trap] + FORT
 GEAR = [Acc_MedicPack, Acc_ShellPack, Acc_Horn, Acc_AmmoPack, Acc_TrapPack, Acc_ChiefBanner]
 
 

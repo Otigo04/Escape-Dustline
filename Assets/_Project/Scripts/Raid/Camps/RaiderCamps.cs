@@ -8,14 +8,14 @@ using UnityEngine.SceneManagement;
 
 namespace Dustline.Raid
 {
-    // Puts the raiders on a map who do not belong to its own squads: camps with guards, a crate and an alarm, patrols on long
-    // rounds, and one more man here and there. How many of each says DifficultyRules, where says CampPlan; every raid rolls
-    // again. All of them stand there before the raid starts, nobody is made while it runs. On Valeria it is one small camp, for
-    // beginners with a single guard and in the first raids none.
+    // Puts the raiders on a map who do not belong to its own squads: a stronghold (Raid/Forts), people in the houses
+    // (Raid/Indoors), camps with guards, a crate and an alarm, patrols on long rounds, and one more man here and there. How many of each says DifficultyRules, where says CampPlan; every raid rolls
+    // again. All of them stand there before the raid starts, nobody is made while it runs. Beginners in
+    // Valeria get no camps and patrols, but a few people at home, a quarrel to listen to, and from level 4 on a small stronghold.
     // Works on the loaded scene: after every Awake (squads, boss guards), before Start gives the squads their minds and
     // RaidManager counts everybody. So the enemies are only instantiated here, not registered (EnemyRoster.Spawn).
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-    public sealed class RaiderCamps : MonoBehaviour
+    public sealed partial class RaiderCamps : MonoBehaviour
     {
         const float LevelWithin = 0.45f;
 
@@ -45,8 +45,10 @@ namespace Dustline.Raid
         EnemyContent enemies;
         Vector3 start;
         bool easy;
-        int alive;
+        int alive, level, indoorsBefore;
         Material flame;
+        RaiderCampContent content;
+        List<Houses.House> houses;
 
         void Place(RaidMap raidMap)
         {
@@ -64,41 +66,52 @@ namespace Dustline.Raid
             foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
                 if (enemy.Definition != null)
                     alive++;
+            level = Save.GameSession.Current != null ? Save.GameSession.Current.Profile.Level : 1;
+            content = RaiderCampContent.Load();
+            houses = Houses.Find();
+            Barks.Hushed = new HouseHush(houses, player.transform).Hushed;
+            Physics.SyncTransforms();
+
+            float began = Time.realtimeSinceStartup;
             int before = alive;
-            int camps = PlaceCamps(squads);
-            int afterCamps = alive;
-            if (!easy)
+            bool stronghold = PlaceFort(squads);
+            int afterFort = alive;
+            // the houses leave room for the camps
+            int indoors = PlaceIndoors(squads, rules.Most - alive - (easy ? 0 : Mathf.Max(0, rules.CampsMin - 1) * 3));
+            int camps = 0, inCamps = alive;
+            if (easy)
+                PlaceQuarrel();
+            else
             {
+                camps = PlaceCamps(stronghold ? 1 : 0);
+                inCamps = alive - inCamps;
                 PlacePatrols();
                 Strengthen(squads);
             }
             KeepAsleep();
-            Debug.Log($"[Raider Camps] {map.Id} ({rules.Label}): {before} enemies of the map, {camps} camps with {afterCamps - before}, patrols and extra men {alive - afterCamps}, in all {alive}");
+            Debug.Log($"[Raider Camps] {map.Id} ({rules.Label}): {before} enemies of the map ({indoorsBefore} of them indoors), stronghold {(fort != null ? afterFort - before : 0)}, at home {indoors}, {camps} camps with {(easy ? 0 : inCamps)}, in all {alive}, {(Time.realtimeSinceStartup - began) * 1000f:0} ms");
         }
 
         // ----- camps -----
 
-        int PlaceCamps(SquadBrain[] squads)
+        // instead: a stronghold counts as one of them
+        int PlaceCamps(int instead)
         {
-            RaiderCampContent content = RaiderCampContent.Load();
-            int wanted = easy ? Save.GameSession.Current.Profile.Level <= BeginnerValeria.LastFirstLevel ? 0 : 1 : random.Next(rules.CampsMin, rules.CampsMax + 1);
-            if (content == null || wanted == 0)
+            int wanted = random.Next(rules.CampsMin, rules.CampsMax + 1) - instead;
+            if (content == null || wanted <= 0)
                 return 0;
 
-            // a beginner's squads stay apart from each other, the camp too
             var others = new List<Vector3>();
-            if (easy)
-                foreach (SquadBrain squad in squads)
-                    foreach (RangedEnemy member in squad.Members)
-                        if (member != null)
-                            others.Add(member.transform.position);
+            if (fort != null)
+                others.Add(fort.Centre);
 
             int placed = 0;
             foreach (CampPlan.Site site in CampPlan.Choose(CampPlan.Sites(map.Id), start, others, random))
             {
-                if (placed >= wanted || alive >= rules.Most)
+                // one patrol still has to fit
+                if (placed >= wanted || placed > 0 && alive >= rules.Most - rules.PatrolSize - 1)
                     break;
-                if (Free(site) && PlaceCamp(site, content))
+                if (Free(site) && (fort == null || fort.Away(site.At) > FortPlanner.WallAt + 12f) && PlaceCamp(site))
                     placed++;
             }
             return placed;
@@ -118,11 +131,11 @@ namespace Dustline.Raid
             return true;
         }
 
-        bool PlaceCamp(in CampPlan.Site site, RaiderCampContent content)
+        bool PlaceCamp(in CampPlan.Site site)
         {
             CampKits.Kit kit = CampKits.Of(site.Size);
             GameObject prefab = content.Camp(site.Size);
-            List<string> guards = CampPlan.Guards(site.Size, rules, easy, random);
+            List<string> guards = CampPlan.Guards(site.Size, rules, random);
             if (prefab == null || guards.Count == 0)
                 return false;
 
@@ -183,6 +196,8 @@ namespace Dustline.Raid
         {
             if (flame != null)
                 Destroy(flame);
+            foreach (Mesh mesh in merged)
+                Destroy(mesh);
         }
 
         // ----- patrols -----

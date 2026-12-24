@@ -24,12 +24,14 @@ namespace Dustline.Raid
         public const float Apart = 24f;
         // the very first levels are quieter still
         public const int LastFirstLevel = 3;
-        public const int FewestAtFirst = 5;
-        public const int MostAtFirst = 7;
-        public const int Fewest = 7;
-        public const int Most = 10;
+        public const int FewestAtFirst = 6;
+        public const int MostAtFirst = 8;
+        public const int Fewest = 8;
+        public const int Most = 11;
 
-        // How many enemies stand on the map at the start, the Warlord included.
+        // How many of the scene's enemies stand on the map at the start, the Warlord included. On top of them come the people in
+        // the houses (IndoorPlan.EasyMen), from level 2 on a raider and a scavenger who are after each other (RaiderCamps.PlaceQuarrel)
+        // and from level 4 on a small stronghold one can walk around (FortPlan.EasyMen).
         public static int MostEnemies(int level) => level <= LastFirstLevel ? MostAtFirst : Most;
         public static int FewestEnemies(int level) => level <= LastFirstLevel ? FewestAtFirst : Fewest;
 

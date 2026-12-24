@@ -78,7 +78,7 @@ namespace Dustline.Enemies
             info.Clear();
             foreach (SquadBrain squad in SquadBrain.All)
             {
-                if (squad == null || squad.Faction == Faction.None)
+                if (squad == null || squad.Stays || squad.Faction == Faction.None)
                     continue;
                 int alive = squad.Alive(out bool idle);
                 squads.Add(squad);

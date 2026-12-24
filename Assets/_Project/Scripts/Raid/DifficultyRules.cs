@@ -30,6 +30,11 @@ namespace Dustline.Raid
             // share of guards and patrolmen with a job of their own (medic, grenadier, ...), 0..1
             public float Specialists;
 
+            // men in the stronghold of the raiders, their leader included (Raid/Forts); it stands in for one camp
+            public int FortMen;
+            // how many are at home in the houses, those of the scene included (Raid/Indoors)
+            public int Indoors;
+
             // how hard the place of a camp, a patrol or a new arrival counts, 0..1: who comes and which tier (RaidThreat adds to it)
             public float Danger;
 
@@ -48,7 +53,7 @@ namespace Dustline.Raid
             public int ArrivalsMin, ArrivalsMax, ArrivalSizeMin, ArrivalSizeMax;
             public float FirstArrival, ArrivalGap;
 
-            // camps, patrols, extra men and arrivals stop at this many enemies on the map
+            // strongholds, houses, camps, patrols, extra men and arrivals stop at this many enemies on the map
             public int Most;
         }
 
@@ -57,26 +62,26 @@ namespace Dustline.Raid
             new Row
             {
                 Label = "Easy", Css = "easy", SentAway = 6, ExtraMember = 0f, Patrols = 0, PatrolSize = 0, CampsMin = 1, CampsMax = 1, CampGuards = 0,
-                Specialists = 0f, Danger = 0.1f, AlarmSeconds = 7f, AlarmSquads = 0, AlarmReach = 0f, Most = 17,
+                Specialists = 0f, Danger = 0.1f, AlarmSeconds = 7f, AlarmSquads = 0, AlarmReach = 0f, FortMen = 5, Indoors = 4, Most = 22,
                 BodySight = 8f, BodySeconds = 4f, WarySeconds = 0f, BodyWarnsSquad = false
             },
             new Row
             {
-                Label = "Medium", Css = "medium", SentAway = 5, ExtraMember = 0.15f, Patrols = 1, PatrolSize = 2, CampsMin = 1, CampsMax = 2, CampGuards = 0,
-                Specialists = 0.3f, Danger = 0.35f, AlarmSeconds = 5.5f, AlarmSquads = 1, AlarmReach = 45f, Most = 30,
+                Label = "Medium", Css = "medium", SentAway = 5, ExtraMember = 0.15f, Patrols = 1, PatrolSize = 2, CampsMin = 2, CampsMax = 2, CampGuards = 0,
+                Specialists = 0.3f, Danger = 0.35f, AlarmSeconds = 5.5f, AlarmSquads = 1, AlarmReach = 45f, FortMen = 7, Indoors = 8, Most = 36,
                 BodySight = 11f, BodySeconds = 5f, WarySeconds = 30f, BodyWarnsSquad = true
             },
             new Row
             {
                 Label = "Hard", Css = "hard", SentAway = 4, ExtraMember = 0.3f, Patrols = 2, PatrolSize = 2, CampsMin = 2, CampsMax = 3, CampGuards = 1,
-                Specialists = 0.5f, Danger = 0.55f, AlarmSeconds = 4.5f, AlarmSquads = 1, AlarmReach = 60f, Most = 40,
+                Specialists = 0.5f, Danger = 0.55f, AlarmSeconds = 4.5f, AlarmSquads = 1, AlarmReach = 60f, FortMen = 9, Indoors = 10, Most = 44,
                 BodySight = 14f, BodySeconds = 6f, WarySeconds = 60f, BodyWarnsSquad = true,
                 ArrivalsMin = 1, ArrivalsMax = 2, ArrivalSizeMin = 1, ArrivalSizeMax = 3, FirstArrival = 240f, ArrivalGap = 300f
             },
             new Row
             {
                 Label = "Very Hard", Css = "veryhard", SentAway = 3, ExtraMember = 0.5f, Patrols = 3, PatrolSize = 3, CampsMin = 3, CampsMax = 3, CampGuards = 1,
-                Specialists = 0.7f, Danger = 0.75f, AlarmSeconds = 3.5f, AlarmSquads = 2, AlarmReach = 80f, Most = 48,
+                Specialists = 0.7f, Danger = 0.75f, AlarmSeconds = 3.5f, AlarmSquads = 2, AlarmReach = 80f, FortMen = 11, Indoors = 11, Most = 48,
                 BodySight = 17f, BodySeconds = 7f, WarySeconds = 90f, BodyWarnsSquad = true,
                 ArrivalsMin = 2, ArrivalsMax = 3, ArrivalSizeMin = 2, ArrivalSizeMax = 4, FirstArrival = 210f, ArrivalGap = 240f
             }

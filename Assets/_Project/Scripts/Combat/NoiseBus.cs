@@ -88,8 +88,8 @@ namespace Dustline.Combat
             noises.Add(new Noise(position, radius, time));
         }
 
-        // The latest noise after `since` that reaches the listener.
-        public static bool Heard(Vector3 listener, float since, out Vector3 position)
+        // The latest noise after `since` that reaches the listener. hearing: a share of the distance, for ears behind walls.
+        public static bool Heard(Vector3 listener, float since, out Vector3 position, float hearing = 1f)
         {
             for (int i = noises.Count - 1; i >= 0; i--)
             {
@@ -100,7 +100,7 @@ namespace Dustline.Combat
                     continue;
                 Vector3 d = n.Position - listener;
                 d.y = 0f;
-                float radius = Storeys.Same(n.Position, listener) ? n.Radius : n.Radius * OtherStorey;
+                float radius = hearing * (Storeys.Same(n.Position, listener) ? n.Radius : n.Radius * OtherStorey);
                 if (d.sqrMagnitude <= radius * radius)
                 {
                     position = n.Position;
