@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using Dustline.Enemies;
 using Dustline.Player;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Dustline.Raid
 {
     // The animals of a raid map: cats, dogs, rats and hens roam around their home, crows and pigeons peck and lift off when
-    // the player comes close. Where they live comes from the map's dressing (Life). No sounds, no collision, no effect on
-    // the fight. Only what the camera sees moves.
+    // the player comes close. Where they live comes from the map's dressing (Life). They keep to the NavMesh, so no wall, no
+    // fence and no shut door is walked through, and they make way for the player. No sounds, no effect on the fight. Only
+    // what the camera sees moves.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class WildLife : MonoBehaviour
     {
@@ -22,14 +24,32 @@ namespace Dustline.Raid
         const float ScreenMargin = -0.25f;
         const float CatSpeed = 0.9f, DogSpeed = 1.5f, RatSpeed = 2.4f, HenSpeed = 0.6f;
 
+        const int MostCorners = 12;
+        // closer than this they run from the player
+        const float Shy = 1.9f, HurryFactor = 2.4f;
+        const float WalkReach = 24f, RunReach = 38f;
+        // the height a shut door or a crate is felt at
+        const float Whiskers = 0.3f;
+        static readonly string[] legNames = { "Anim_Leg_FL", "Anim_Leg_FR", "Anim_Leg_BL", "Anim_Leg_BR" };
+
         sealed class Walker
         {
             public Transform Body;
             // the turn the FBX root brings along (Blender axes)
             public Quaternion Model;
-            public Vector3 Home, Target;
-            public float Speed, Radius, WaitUntil, Bob;
+            public Vector3 Home, At;
+            // the way to the next place: Corner is the one it walks to, Count of them are used
+            public readonly Vector3[] Corners = new Vector3[MostCorners];
+            public int Corner, Count;
+            public float Speed, Radius, WaitUntil, NextFlight, Yaw, Now, Phase, Height;
+            public bool Hurries;
             public int Seed, Step;
+            // hips (Anim_Leg_FL, FR, BL, BR) and tail with their rest pose
+            public readonly Transform[] Legs = new Transform[AnimalGait.Legs];
+            public readonly Quaternion[] LegRest = new Quaternion[AnimalGait.Legs];
+            public Transform Tail;
+            public Quaternion TailRest;
+            public float LegLength, Reach;
         }
 
         sealed class Crow
@@ -49,10 +69,13 @@ namespace Dustline.Raid
         float nextFlock;
         Transform player;
         Camera cam;
+        NavMeshPath path;
+        readonly RaycastHit[] felt = new RaycastHit[8];
 
         void Start()
         {
             cam = Camera.main;
+            path = new NavMeshPath();
             PlayerController controller = FindAnyObjectByType<PlayerController>();
             player = controller != null ? controller.transform : null;
             foreach (LifeSpot spot in map == Map.Valeria ? ValeriaDressing.Life() : SuburbsDressing.Life())
@@ -106,8 +129,33 @@ namespace Dustline.Raid
                 NoShadows(body);
             if (tint.HasValue)
                 Tint(body, tint.Value);
-            walkers.Add(new Walker { Body = body.transform, Model = model.transform.rotation, Home = home, Target = home, Speed = speed, Radius = radius, Seed = walkers.Count + 11 });
+            // home is where it can walk; without such a place it stays put
+            if (NavMesh.SamplePosition(home, out NavMeshHit ground, 2f, NavMesh.AllAreas))
+                home = new Vector3(ground.position.x, home.y, ground.position.z);
+            else
+                radius = 0f;
+            int seed = walkers.Count + 11;
+            var w = new Walker
+            {
+                Body = body.transform, Model = model.transform.rotation, Home = home, At = home, Speed = speed, Radius = radius, Seed = seed,
+                Yaw = seed * 67f % 360f, WaitUntil = Time.time + seed % 5, Height = GroundAt(home)
+            };
+            for (int i = 0; i < legNames.Length; i++)
+            {
+                w.Legs[i] = FindDeep(body.transform, legNames[i]);
+                if (w.Legs[i] == null)
+                    continue;
+                w.LegRest[i] = w.Legs[i].localRotation;
+                w.LegLength = Mathf.Max(0.05f, w.Legs[i].position.y - home.y);
+            }
+            w.Tail = FindDeep(body.transform, "Anim_Tail");
+            if (w.Tail != null)
+                w.TailRest = w.Tail.localRotation;
+            Pose(w, 0f);
+            walkers.Add(w);
         }
+
+        float GroundAt(Vector3 p) => map == Map.Suburbs ? SuburbsLayout.GroundHeight(p) : 0f;
 
         void AddCrow(Vector3 perch, float scale)
         {
@@ -183,28 +231,110 @@ namespace Dustline.Raid
 
         void UpdateWalker(Walker w, float time, float dt)
         {
-            if (!Seen(w.Body.position))
+            if (!Seen(w.At))
                 return;
 
-            Vector3 to = w.Target - w.Body.position;
-            to.y = 0f;
-            if (to.magnitude < 0.2f)
+            bool shy = player != null && !w.Hurries && Flat(player.position - w.At) < Shy * Shy;
+            if (shy && w.Radius > 0f && time >= w.NextFlight)
             {
-                if (time < w.WaitUntil)
+                w.NextFlight = time + 0.5f;
+                w.Hurries = Flee(w);
+            }
+            if (w.Corner >= w.Count)
+            {
+                w.Hurries = false;
+                w.Now = Mathf.MoveTowards(w.Now, 0f, w.Speed * 4f * dt);
+                Pose(w, time);
+                if (time < w.WaitUntil || w.Radius <= 0f)
                     return;
                 w.Step++;
-                w.Target = LifeMath.Wander(w.Home, w.Radius, w.Seed, w.Step);
+                FindWay(w, LifeMath.Wander(w.Home, w.Radius, w.Seed, w.Step));
                 // pause before the next stroll
-                w.WaitUntil = time + 1.5f + (w.Step % 4);
+                w.WaitUntil = time + 1.5f + w.Step % 4;
                 return;
             }
 
-            Vector3 step = to.normalized * Mathf.Min(w.Speed * dt, to.magnitude);
-            w.Bob += dt * w.Speed * 9f;
-            Vector3 p = w.Body.position + step;
-            p.y = Mathf.Abs(Mathf.Sin(w.Bob)) * 0.04f;
-            w.Body.position = p;
-            w.Body.rotation = Quaternion.RotateTowards(w.Body.rotation, Quaternion.LookRotation(to) * w.Model, 360f * dt);
+            Vector3 goal = w.Corners[w.Corner], before = w.At;
+            bool last = w.Corner == w.Count - 1;
+            AnimalGait.Walk(ref w.At, ref w.Yaw, ref w.Now, goal, w.Speed * (w.Hurries ? HurryFactor : 1f), w.Hurries ? 420f : 200f, dt);
+            // a wide turn must not lead it into a wall: there it keeps to the straight way, which is free
+            if (NavMesh.Raycast(OnMesh(before), OnMesh(w.At), out NavMeshHit _, NavMesh.AllAreas))
+                w.At = Vector3.MoveTowards(before, new Vector3(goal.x, before.y, goal.z), w.Now * dt);
+            float moved = Mathf.Sqrt(Flat(w.At - before));
+            w.Reach = Mathf.Lerp(WalkReach, RunReach, Mathf.InverseLerp(w.Speed, w.Speed * HurryFactor, w.Now));
+            w.Phase += moved * AnimalGait.StepsPerMeter(w.LegLength, w.Reach);
+            if (Flat(goal - w.At) < (last ? 0.01f : 0.12f))
+                w.Corner++;
+            w.Height = Mathf.MoveTowards(w.Height, GroundAt(w.At), 0.9f * dt);
+            Pose(w, time);
+        }
+
+        static float Flat(Vector3 v) => v.x * v.x + v.z * v.z;
+
+        // the NavMesh lies a little above the ground
+        static Vector3 OnMesh(Vector3 p) => NavMesh.SamplePosition(p, out NavMeshHit hit, 0.6f, NavMesh.AllAreas) ? hit.position : p;
+
+        // Body and legs for this moment. Standing, the legs are straight and a dog's tail wags now and then.
+        static void Pose(Walker w, float time)
+        {
+            float stride = w.Reach * Mathf.Clamp01(w.Now / (w.Speed * 0.5f));
+            float dip = w.LegLength > 0f ? AnimalGait.Dip(w.Phase, w.LegLength, stride) : Mathf.Abs(Mathf.Sin(w.Phase * 6f)) * 0.03f;
+            w.Body.SetPositionAndRotation(new Vector3(w.At.x, w.Height + dip, w.At.z), Quaternion.Euler(0f, w.Yaw, 0f) * w.Model);
+            for (int i = 0; i < w.Legs.Length; i++)
+                if (w.Legs[i] != null)
+                    w.Legs[i].localRotation = w.LegRest[i] * Quaternion.AngleAxis(AnimalGait.Swing(i, w.Phase, stride), Vector3.right);
+            if (w.Tail != null)
+            {
+                bool wags = Mathf.Sin(time * 0.6f + w.Seed) > 0.2f;
+                w.Tail.localRotation = w.TailRest * Quaternion.AngleAxis(wags ? Mathf.Sin(time * 11f) * 24f : 0f, Vector3.forward);
+            }
+        }
+
+        // Out of the player's way: straight away from him or to a side, still around its home if possible.
+        bool Flee(Walker w)
+        {
+            Vector3 away = w.At - player.position;
+            away.y = 0f;
+            away = away.sqrMagnitude > 0.01f ? away.normalized : Quaternion.Euler(0f, w.Yaw, 0f) * Vector3.forward;
+            for (int i = 0; i < 5; i++)
+                if (FindWay(w, w.At + Quaternion.Euler(0f, (i % 2 == 0 ? 1f : -1f) * ((i + 1) / 2) * 50f, 0f) * away * 4f))
+                    return true;
+            return false;
+        }
+
+        // A way over the NavMesh that is no long detour and that nothing solid stands in: the NavMesh does not know shut
+        // doors. False: it stays where it is and tries another place later.
+        bool FindWay(Walker w, Vector3 to)
+        {
+            w.Corner = w.Count = 0;
+            if (!NavMesh.SamplePosition(to, out NavMeshHit goal, 1f, NavMesh.AllAreas)
+                || !NavMesh.CalculatePath(OnMesh(w.At), goal.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete)
+                return false;
+            int count = path.GetCornersNonAlloc(w.Corners);
+            if (count < 2 || count >= MostCorners)
+                return false;
+            float length = 0f;
+            for (int i = 1; i < count; i++)
+            {
+                length += Vector3.Distance(w.Corners[i - 1], w.Corners[i]);
+                if (length > w.Radius * 2f + 4f || Stands(w.Corners[i - 1], w.Corners[i]))
+                    return false;
+            }
+            w.Corner = 1;
+            w.Count = count;
+            return true;
+        }
+
+        bool Stands(Vector3 from, Vector3 to)
+        {
+            from.y = GroundAt(from) + Whiskers;
+            to.y = GroundAt(to) + Whiskers;
+            Vector3 way = to - from;
+            int count = Physics.RaycastNonAlloc(from, way.normalized, felt, way.magnitude, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (!(felt[i].collider is CharacterController))
+                    return true;
+            return false;
         }
 
         void UpdateCrow(Crow c, float time, float dt)
