@@ -11,10 +11,15 @@ namespace Dustline.UI
     // The end of a raid as a small show: the loot appears piece by piece with the best last, the value counts up, records
     // get a stamp, the XP bar runs. Everything has its place from the start, so nothing jumps. A tap finishes the show;
     // the Continue button works at any time. Uses unscaled time.
+    // Three parts: title on top, in the middle the numbers (left) and the loot (right), at the bottom the buttons. Only the
+    // middle gives way when the room is short, and scrolls; title and Continue always stand there whole.
     public class RaidResultShow : VisualElement
     {
-        // two rows of nine
-        const int MaxTiles = 18;
+        // The sizes the parts are laid out with, in panel units; a test adds them up for the smallest room (HudFit).
+        public const int Columns = 6, Rows = 3, MaxTiles = Columns * Rows;
+        public const float TileSize = 100f, TileGap = 8f, LootWidth = Columns * (TileSize + TileGap) + 4f;
+        // title with a subtitle of two lines, the row of buttons, and the gaps above and below the middle
+        public const float HeadHeight = 172f, FootHeight = 104f, Gap = 10f;
         const float XpSeconds = 1.3f;
 
         readonly RaidResult result;
@@ -34,8 +39,10 @@ namespace Dustline.UI
 
         public bool Done => done;
 
-        // Extra lines between the numbers and the items (quests, next goal).
+        // Extra lines under the numbers (quests, mastery).
         public VisualElement Middle { get; }
+        // Left of the Continue button (next goal).
+        public VisualElement FootLeft { get; }
 
         public RaidResultShow(RaidResult result, string title, string subtitle, System.Action onContinue, System.Action onReport = null)
         {
@@ -50,15 +57,22 @@ namespace Dustline.UI
 
             var head = UiKit.Text(title, "result-title");
             head.style.color = extracted ? new Color(0.4f, 0.9f, 0.5f) : new Color(0.95f, 0.3f, 0.3f);
-            Add(head);
+            var top = UiKit.Div("result-head");
+            top.Add(head);
             UiKit.PopIn(head);
-            Add(UiKit.Text(subtitle, "result-sub"));
+            top.Add(UiKit.Text(subtitle, "result-sub"));
+            Add(top);
+
+            var body = UiKit.Div("result-body");
+            Add(body);
+            ScrollView left = Part("result-left");
+            body.Add(left);
 
             var numbers = UiKit.Div("result-numbers");
             if (extracted)
                 (lootLabel, lootRecord) = Number(numbers, "LOOT VALUE", "0 c");
             (_, killRecord) = Number(numbers, result.Kills == 1 ? "KILL" : "KILLS", result.Kills.ToString());
-            Add(numbers);
+            left.Add(numbers);
 
             var xp = UiKit.Div("result-xp");
             levelLabel = UiKit.Text("", "result-level");
@@ -66,29 +80,43 @@ namespace Dustline.UI
             xpFill = UiKit.Div("bar-fill", "xp", "result-xp-fill");
             track.Add(xpFill);
             xpLabel = UiKit.Text("", "result-xp-gain");
-            xp.Add(levelLabel);
+            var xpTexts = UiKit.Div("result-xp-texts");
+            xpTexts.Add(levelLabel);
+            xpTexts.Add(xpLabel);
+            xp.Add(xpTexts);
             xp.Add(track);
-            xp.Add(xpLabel);
-            Add(xp);
+            left.Add(xp);
 
             Middle = UiKit.Div("result-middle");
-            Add(Middle);
+            left.Add(Middle);
 
             shown.AddRange(StorageWindow.Group(new List<ItemStack>(result.Items)));
             RaidShowMath.SortForShow(shown);
-            Add(BuildItems());
+            // without loot the numbers stand in the middle
+            left.EnableInClassList("alone", shown.Count == 0);
+            if (shown.Count > 0)
+            {
+                ScrollView loot = Part("result-loot");
+                loot.style.width = LootWidth;
+                loot.Add(BuildItems());
+                body.Add(loot);
+            }
 
+            var foot = UiKit.Div("result-foot");
+            foot.style.height = FootHeight;
+            FootLeft = UiKit.Div("result-foot-side");
+            foot.Add(FootLeft);
             var button = UiKit.Btn("Continue", onContinue, "btn-primary", "btn-big");
             button.name = "result-continue";
-            Add(button);
+            foot.Add(button);
+            var footRight = UiKit.Div("result-foot-side", "right");
+            foot.Add(footRight);
+            Add(foot);
             if (onReport != null)
             {
                 var report = UiKit.Btn("Report a bug", onReport, "btn-small");
                 report.name = "result-report";
-                report.style.position = Position.Absolute;
-                report.style.right = 24f;
-                report.style.bottom = 24f;
-                Add(report);
+                footRight.Add(report);
             }
 
             var rarities = new List<Rarity>();
@@ -108,8 +136,20 @@ namespace Dustline.UI
             {
                 if (!(e.target is Button))
                     Finish();
-            });
+            }, TrickleDown.TrickleDown);
             schedule.Execute(Tick).Every(16).Until(() => done);
+        }
+
+        // A part of the middle: as tall as the room that is left, swiped up and down if its content is taller.
+        static ScrollView Part(string className)
+        {
+            var view = new ScrollView(ScrollViewMode.Vertical);
+            view.AddToClassList(className);
+            view.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            view.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            view.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(view);
+            return view;
         }
 
         static (Label, VisualElement) Number(VisualElement parent, string caption, string text)
@@ -139,6 +179,8 @@ namespace Dustline.UI
                 }
 
                 var tile = UiKit.Div("result-item", "pop");
+                tile.style.width = tile.style.height = TileSize;
+                tile.style.marginLeft = tile.style.marginRight = tile.style.marginTop = tile.style.marginBottom = TileGap * 0.5f;
                 if (hidden > 0 && i == 0)
                     tile.Add(UiKit.Text($"+{hidden}", "result-item-more"));
                 else

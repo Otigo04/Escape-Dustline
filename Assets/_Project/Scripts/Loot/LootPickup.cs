@@ -20,6 +20,9 @@ namespace Dustline.Loot
         [SerializeField, Min(0f)] float armDelay = 0.4f;
         [SerializeField, Min(0.1f)] float retryDelayWhenFull = 1f;
 
+        // how high it floats over the ground
+        const float Hover = 0.4f;
+
         float armedAt;
         float nextTry;
         bool modelApplied;
@@ -60,7 +63,7 @@ namespace Dustline.Loot
                 position.y = hit.point.y;
             }
 
-            LootPickup pickup = Instantiate(prefab, position + Vector3.up * 0.4f, Quaternion.identity);
+            LootPickup pickup = Instantiate(prefab, position + Vector3.up * Hover, Quaternion.identity);
             pickup.item = item;
             pickup.count = count;
             pickup.ApplyRarityColor();
@@ -75,7 +78,7 @@ namespace Dustline.Loot
                 return null;
 
             var go = new GameObject("Loot " + item.DisplayName);
-            go.transform.position = position + Vector3.up * 0.4f;
+            go.transform.position = position + Vector3.up * Hover;
             LootPickup pickup = go.AddComponent<LootPickup>();
             pickup.item = item;
             pickup.count = count;
@@ -145,6 +148,13 @@ namespace Dustline.Loot
             if (waitForExit)
                 return;
 
+            // not through a wall
+            if (!ReachableFrom(player.transform.position))
+            {
+                nextTry = Time.time + 0.2f;
+                return;
+            }
+
             int leftover = player.Collect(item, count, Wear);
             if (leftover <= 0)
             {
@@ -156,6 +166,11 @@ namespace Dustline.Loot
             count = leftover;
             nextTry = Time.time + retryDelayWhenFull;
         }
+
+        ReachLine.Memory reach;
+
+        // No wall between the player's middle and the pickup (ReachLine).
+        public bool ReachableFrom(Vector3 player) => reach.Reaches(player, transform, null, transform.position.y - Hover);
 
         void ApplyRarityColor()
         {

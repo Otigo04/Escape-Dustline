@@ -15,6 +15,12 @@ namespace Dustline.UI
         // The ammunition: in the bottom row left of the dodge button, where no thumb rests.
         public const float AmmoWidth = 300f, AmmoHeight = 106f, AmmoRight = 556f, AmmoBottom = 24f;
 
+        // The world prompt (SEARCH, OPEN): left of the grenade button and above the ammunition, where the right thumb gets
+        // to without letting go of the phone. A fixed size, so a long name never pushes it over something else.
+        public const float PromptWidth = 330f, PromptHeight = 116f, PromptRight = 548f, PromptBottom = 164f;
+        // the extraction bar in the middle (.hud-extract), and where it goes while the prompt shows
+        public const float ExtractBottom = 190f, ExtractAbovePrompt = PromptBottom + PromptHeight + 12f;
+
         // left hand: offsets from the left and the bottom edge, right of the move stick
         public const float HealSize = 124f, HealLeft = 400f, HealBottom = 36f;
         // The chip with the chosen item sticks out of the button's lower right corner.

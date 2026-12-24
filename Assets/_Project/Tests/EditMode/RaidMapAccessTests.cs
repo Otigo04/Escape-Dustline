@@ -7,6 +7,7 @@ using Dustline.Profile;
 using Dustline.Quests;
 using Dustline.Raid;
 using Dustline.Save;
+using Dustline.UI;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -158,15 +159,24 @@ namespace Dustline.Tests
             }
         }
 
-        // The signposts are 196 x 90 and stand above their pin. Checked at the 16:9 reference and on a flat 19.5:9 phone.
-        [TestCase(856f)]
-        [TestCase(770f)]
-        public void Signposts_NeverOverlap(float height)
+        // The signposts stand above their pin and grow with the map. The room of the window on a 21:9, 19.5:9 and 16:9 phone
+        // and on a 4:3 and a nearly square tablet.
+        [TestCase(1760f, 760f)]
+        [TestCase(1700f, 783f)]
+        [TestCase(1588f, 882f)]
+        [TestCase(1366f, 1020f)]
+        [TestCase(1290f, 1080f)]
+        public void Signposts_NeverOverlap(float roomWidth, float roomHeight)
         {
-            float width = height * 16f / 9f;
-            Rect[] signs = RaidMaps.All.Select(m => new Rect(m.Pin.x * width - 98f, m.Pin.y * height - 90f, 196f, 90f)).ToArray();
-            var camp = new Rect(RaidMaps.CampPin.x * width - 86f, RaidMaps.CampPin.y * height - 74f, 172f, 48f);
-            var heading = new Rect(24f, 4f, 360f, 96f);
+            WorldMapLayout.Sizes fit = WorldMapLayout.Fit(new Vector2(roomWidth, roomHeight));
+            float width = fit.MapWidth, height = fit.MapHeight, scale = fit.Sign;
+            Assert.LessOrEqual(height, roomHeight + 0.5f);
+            float w = WorldMapLayout.SignWidth * scale, h = WorldMapLayout.SignHeight * scale, cw = WorldMapLayout.CampWidth * scale, ch = WorldMapLayout.CampHeight * scale;
+            Rect[] signs = RaidMaps.All.Select(m => new Rect(m.Pin.x * width - w * 0.5f, m.Pin.y * height - h, w, h)).ToArray();
+            var camp = new Rect(RaidMaps.CampPin.x * width - cw * 0.5f, RaidMaps.CampPin.y * height - WorldMapLayout.CampLift - ch, cw, ch);
+            // the map stands on the lower edge, the heading hangs from the upper one
+            var heading = new Rect(24f, 4f - (roomHeight - height), 360f, 96f);
+            Assert.LessOrEqual(WorldMapLayout.PinsEnd * width + fit.Panel, roomWidth + 1f, "the panel covers signposts");
             for (int i = 0; i < signs.Length; i++)
             {
                 string id = RaidMaps.All[i].Id;

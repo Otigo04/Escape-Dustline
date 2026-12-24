@@ -3,26 +3,26 @@
 .codex { flex-direction: column; }
 
 .codex-tabs { flex-direction: row; flex-shrink: 0; margin-bottom: 8px; }
-.tab.codex-tab { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 76px; margin: 0 4px; padding: 4px 6px 10px 6px; align-items: center; justify-content: center; }
-.codex-tab-name { font-size: 28px; margin: 0; padding: 0; white-space: nowrap; }
-.codex-tab-count { font-size: 24px; margin: 0; padding: 0; color: rgb(255, 228, 170); }
+.tab.codex-tab { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 84px; margin: 0 4px; padding: 2px 6px 10px 6px; align-items: center; justify-content: center; }
+.codex-tab-name { font-size: 33px; margin: 0; padding: 0; white-space: nowrap; }
+.codex-tab-count { font-size: 29px; margin: -6px 0 0 0; padding: 0; color: rgb(255, 228, 170); }
 .codex-dot { position: absolute; right: -4px; top: -6px; }
 
 .codex-head { flex-direction: row; align-items: center; flex-shrink: 0; height: 96px; margin-bottom: 8px; }
 .codex-progress { flex-grow: 1; flex-shrink: 1; margin-right: 18px; }
 .codex-track { margin-bottom: 6px; }
 .codex-marks { flex-direction: row; }
-.codex-mark { flex-grow: 1; flex-basis: 0; font-size: 22px; margin: 0; padding: 0; -unity-text-align: middle-right; color: rgb(167, 157, 143); }
+.codex-mark { flex-grow: 1; flex-basis: 0; font-size: 27px; margin: 0; padding: 0; white-space: normal; -unity-text-align: upper-right; color: rgb(167, 157, 143); }
 .codex-mark.reached { color: rgb(255, 214, 120); }
 .codex-mark.claimed { color: rgb(120, 230, 150); }
-.btn.codex-claim { width: 220px; height: 76px; flex-shrink: 0; }
+.btn.codex-claim { width: 240px; height: 84px; flex-shrink: 0; }
 
 .codex-scroll { flex-grow: 1; flex-shrink: 1; min-height: 0; }
-.codex-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; flex-shrink: 0; padding-bottom: 12px; }
+.codex-grid { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; flex-shrink: 0; padding-bottom: 12px; }
 
-.codex-tile { width: 178px; height: 196px; margin: 5px; padding: 12px 8px; flex-shrink: 0; align-items: center; justify-content: space-between; }
+.codex-tile { width: 11.8%; height: 226px; margin: 5px 0.34%; padding: 14px 8px 10px 8px; flex-shrink: 0; align-items: center; justify-content: space-between; }
 .codex-tile.frame { -unity-slice-scale: 0.4px; }
 .codex-tile.missing { border-radius: 18px; background-color: rgba(196, 146, 96, 0.10); border-width: 3px; border-color: rgba(240, 206, 160, 0.1); }
-.codex-icon { width: 112px; height: 112px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
-.codex-name { font-size: 22px; margin: 0; padding: 0; height: 56px; overflow: hidden; white-space: normal; -unity-text-align: middle-center; }
+.codex-icon { width: 126px; height: 126px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.codex-name { font-size: 27px; margin: 0; padding: 0; height: 66px; overflow: hidden; white-space: normal; -unity-text-align: middle-center; }
 .codex-tile.missing .codex-name { color: rgb(149, 134, 120); }

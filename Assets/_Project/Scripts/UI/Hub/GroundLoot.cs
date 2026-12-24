@@ -45,12 +45,21 @@ namespace Dustline.UI
             {
                 float angle = i++ * 55f - 80f;
                 Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * player.forward;
-                Vector3 position = player.position + direction * 1.4f;
-                position.y = player.position.y;
+                Vector3 position = player.position + direction * RoomTowards(player, direction, 1.4f);
                 LootPickup dropped = LootPickup.SpawnDropped(stack.Item, stack.Count, position);
                 if (dropped != null)
                     dropped.Wear = stack.Wear;
             }
+        }
+
+        // How far something can be dropped this way: it stays on the player's side of a wall, where he can pick it up again.
+        static float RoomTowards(Transform player, Vector3 direction, float distance)
+        {
+            const float body = 0.25f;
+            foreach (RaycastHit hit in Physics.RaycastAll(player.position, direction, distance + body, ~0, QueryTriggerInteraction.Ignore))
+                if (hit.collider.GetComponentInParent<Combat.Health>() == null)
+                    distance = Mathf.Min(distance, Mathf.Max(0f, hit.distance - body));
+            return distance;
         }
 
         static bool InRange(LootPickup pickup, Vector3 position)
@@ -60,7 +69,8 @@ namespace Dustline.UI
 
             Vector3 offset = pickup.transform.position - position;
             offset.y = 0f;
-            return offset.sqrMagnitude <= Range * Range && Storeys.Same(pickup.transform.position.y, Storeys.FeetOf(position));
+            return offset.sqrMagnitude <= Range * Range && Storeys.Same(pickup.transform.position.y, Storeys.FeetOf(position))
+                && pickup.ReachableFrom(position);
         }
     }
 }

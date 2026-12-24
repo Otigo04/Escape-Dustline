@@ -2,13 +2,13 @@
 
 .mastery { flex-direction: row; }
 
-.mastery-scroll { width: 580px; flex-shrink: 0; margin-right: 20px; min-height: 0; }
+.mastery-scroll { width: 648px; flex-shrink: 0; margin-right: 20px; min-height: 0; }
 .mastery-grid { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; padding-bottom: 12px; }
-.mastery-tile { width: 180px; height: 184px; margin: 5px; padding: 10px 6px; flex-shrink: 0; flex-direction: column; align-items: center; justify-content: space-between;
+.mastery-tile { width: 204px; height: 208px; margin: 5px; padding: 10px 6px; flex-shrink: 0; flex-direction: column; align-items: center; justify-content: space-between;
     border-radius: 18px; background-color: rgba(196, 146, 96, 0.10); border-width: 3px; border-color: rgba(240, 206, 160, 0.1); }
 .mastery-tile.selected { border-color: rgb(255, 178, 74); background-color: rgba(255, 178, 74, 0.16); }
-.mastery-icon { width: 92px; height: 92px; flex-shrink: 0; }
-.mastery-tile-name { font-size: 22px; margin: 0; padding: 0; white-space: normal; max-height: 50px; overflow: hidden; -unity-text-align: middle-center; }
+.mastery-icon { width: 104px; height: 104px; flex-shrink: 0; }
+.mastery-tile-name { font-size: 27px; margin: 0; padding: 0; white-space: normal; max-height: 64px; overflow: hidden; -unity-text-align: middle-center; }
 
 .mastery-pips { flex-direction: row; justify-content: center; flex-shrink: 0; }
 .mastery-pip { width: 20px; height: 8px; margin: 0 2px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.18); }
@@ -17,20 +17,20 @@
 
 .mastery-detail { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .mastery-stage { flex-grow: 1; flex-shrink: 1; min-height: 120px; border-radius: 18px; background-color: rgba(0, 0, 0, 0.25); -unity-background-scale-mode: scale-to-fit; }
-.mastery-hint { position: absolute; right: 16px; bottom: 8px; font-size: 22px; margin: 0; }
+.mastery-hint { position: absolute; right: 16px; bottom: 8px; font-size: 28px; margin: 0; }
 
 .mastery-head { flex-direction: row; justify-content: space-between; align-items: center; flex-shrink: 0; margin-top: 8px; }
-.mastery-name { font-size: 40px; margin: 0; padding: 0; }
-.mastery-level { font-size: 30px; margin: 0; padding: 0; color: rgb(255, 214, 120); }
+.mastery-name { font-size: 46px; margin: 0; padding: 0; }
+.mastery-level { font-size: 38px; margin: 0; padding: 0; color: rgb(255, 214, 120); }
 .mastery-track { flex-shrink: 0; margin: 4px 0; }
-.mastery-next { font-size: 24px; margin: 0 0 8px 0; padding: 0; flex-shrink: 0; color: rgb(206, 197, 183); }
+.mastery-next { font-size: 30px; margin: 0 0 8px 0; padding: 0; flex-shrink: 0; color: rgb(206, 197, 183); }
 
 .mastery-skins { flex-direction: row; flex-shrink: 0; }
-.mastery-skin { flex-grow: 1; flex-shrink: 1; flex-basis: 0; height: 156px; margin: 0 4px; padding: 16px 4px 12px 4px; flex-direction: column; align-items: center; justify-content: space-between;
+.mastery-skin { flex-grow: 1; flex-shrink: 1; flex-basis: 0; height: 158px; margin: 0 4px; padding: 14px 4px 8px 4px; flex-direction: column; align-items: center; justify-content: space-between;
     border-radius: 16px; background-color: rgba(196, 146, 96, 0.10); border-width: 3px; border-color: rgba(240, 206, 160, 0.1); }
 .mastery-skin.selected { border-color: rgb(255, 178, 74); background-color: rgba(255, 178, 74, 0.16); }
 .mastery-swatch { width: 92px; height: 46px; border-radius: 12px; overflow: hidden; flex-shrink: 0; }
 .mastery-accent { position: absolute; right: 0; top: 0; bottom: 0; width: 34px; }
 .mastery-skin.locked .mastery-swatch { opacity: 0.45; }
-.mastery-skin-name { font-size: 24px; margin: 0; padding: 0; }
-.mastery-skin-state { font-size: 20px; margin: 0; padding: 0; color: rgb(187, 177, 162); }
+.mastery-skin-name { font-size: 29px; margin: 0; padding: 0; }
+.mastery-skin-state { font-size: 25px; margin: 0; padding: 0; color: rgb(187, 177, 162); }

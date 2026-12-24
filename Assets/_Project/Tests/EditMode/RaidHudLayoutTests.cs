@@ -66,6 +66,50 @@ namespace Dustline.Tests
             Assert.Less(ammo.yMax, 190f);
         }
 
+        static Rect Prompt(Vector2 safe) =>
+            Right(safe, RaidHudLayout.PromptRight, RaidHudLayout.PromptBottom, RaidHudLayout.PromptWidth, RaidHudLayout.PromptHeight);
+
+        // SEARCH and the like: under the right thumb, on nothing else. 21:9 and 4:3 as well.
+        [Test]
+        public void Prompt_CoversNothing_AndIsInReachOfTheThumb(
+            [Values(2520f, 2400f, 2340f, 1920f, 1440f)] float width, [Values(0f, 100f, 200f)] float notch)
+        {
+            // tablets have no notch
+            if (width < 1600f)
+                notch = 0f;
+            Vector2 safe = Safe(width, 1080f, notch);
+            Rect prompt = Prompt(safe);
+            foreach (KeyValuePair<string, Rect> part in Fixed(safe))
+                Assert.IsFalse(prompt.Overlaps(part.Value), "prompt over " + part.Key);
+            Rect ammo = Right(safe, RaidHudLayout.AmmoRight, RaidHudLayout.AmmoBottom, RaidHudLayout.AmmoWidth, RaidHudLayout.AmmoHeight);
+            var heal = new Rect(RaidHudLayout.HealLeft, RaidHudLayout.HealBottom - RaidHudLayout.ChipDown,
+                RaidHudLayout.HealSize + RaidHudLayout.ChipOut, RaidHudLayout.HealSize + RaidHudLayout.ChipDown);
+            Rect chip = Right(safe, RaidHudLayout.GrenadeRight - RaidHudLayout.ChipOut, RaidHudLayout.GrenadeBottom - RaidHudLayout.ChipDown,
+                RaidHudLayout.ChipSize, RaidHudLayout.ChipSize);
+            Assert.IsFalse(prompt.Overlaps(ammo), "prompt over ammo");
+            Assert.IsFalse(prompt.Overlaps(heal), "prompt over heal");
+            Assert.IsFalse(prompt.Overlaps(chip), "prompt over the grenade chip");
+            // the largest stick of the settings (150 %) still leaves it free
+            Assert.IsFalse(prompt.Overlaps(Right(safe, 25f, 25f, 390f, 390f)), "prompt over a large aim stick");
+            Assert.GreaterOrEqual(RaidHudLayout.ExtractAbovePrompt, prompt.yMax, "the extraction bar gives way");
+
+            // from the middle of the aim stick to the near edge of the button
+            var stick = new Vector2(safe.x - 220f, 220f);
+            var near = new Vector2(Mathf.Clamp(stick.x, prompt.xMin, prompt.xMax), Mathf.Clamp(stick.y, prompt.yMin, prompt.yMax));
+            Assert.Less(Vector2.Distance(stick, near), 340f, "too far for the thumb");
+            Assert.Less(prompt.yMax, safe.y * 0.5f, "in the lower half");
+        }
+
+        // The result of a raid: title, all three rows of loot and the buttons fit into the smallest room.
+        [Test]
+        public void Result_FitsWithItsButtons()
+        {
+            float middle = HudFit.MinHeight - RaidResultShow.HeadHeight - RaidResultShow.FootHeight - 2f * RaidResultShow.Gap;
+            Assert.GreaterOrEqual(middle, RaidResultShow.Rows * (RaidResultShow.TileSize + RaidResultShow.TileGap));
+            // the numbers next to the loot keep their room, on a square tablet too
+            Assert.GreaterOrEqual(1290f - RaidResultShow.LootWidth - 32f, 560f);
+        }
+
         // the smallest room the HUD is laid out for: nothing fixed lies on anything else
         [Test]
         public void FixedParts_CoverEachOtherNowhere_OnTheSmallestRoom()

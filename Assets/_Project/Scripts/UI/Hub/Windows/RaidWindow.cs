@@ -13,10 +13,7 @@ namespace Dustline.UI
     public class RaidWindow : HubWindow
     {
         const int StorageWarning = 12;
-        const float MapAspect = 16f / 9f;
-        // the signposts end here (part of the map's width), so the panel may cover everything right of it
-        const float PinsEnd = 0.655f;
-        const float PanelMin = 580f, PanelMax = 700f;
+        const float MapAspect = WorldMapLayout.MapAspect;
 
         // the last pick of this session
         static string lastPick;
@@ -25,7 +22,7 @@ namespace Dustline.UI
         // starts from the last pick of this session
         RaidTime time = RaidTimeChoice.Current;
 
-        VisualElement root, map, panel;
+        VisualElement root, map, panel, camp;
         Vector2 size;
         readonly Dictionary<string, Button> pins = new Dictionary<string, Button>();
 
@@ -50,9 +47,9 @@ namespace Dustline.UI
             map = UiKit.Div("wm-map");
             var picture = Resources.Load<Texture2D>("UI/world_map");
             if (picture != null)
-                map.style.backgroundImage = new StyleBackground(picture);
+                root.style.backgroundImage = map.style.backgroundImage = new StyleBackground(picture);
             map.Add(Routes());
-            map.Add(Camp());
+            map.Add(camp = Camp());
             pins.Clear();
             foreach (RaidMap place in RaidMaps.All)
                 map.Add(Pin(place));
@@ -69,17 +66,30 @@ namespace Dustline.UI
             Select(selected);
         }
 
-        // The map is as tall as the window and keeps its shape, the panel takes the rest of the width.
         void Fit(Vector2 room)
         {
             if (float.IsNaN(room.x) || float.IsNaN(room.y) || room.x <= 0f || room.y <= 0f)
                 return;
             size = room;
-            float width = room.y * MapAspect;
-            map.style.width = width;
-            map.style.height = room.y;
-            panel.style.width = Mathf.Clamp(room.x - width * PinsEnd, PanelMin, PanelMax);
+            WorldMapLayout.Sizes fit = WorldMapLayout.Fit(room);
+            map.style.width = fit.MapWidth;
+            map.style.height = fit.MapHeight;
+            var scale = new Scale(new Vector2(fit.Sign, fit.Sign));
+            foreach (Button pin in pins.Values)
+                pin.style.scale = scale;
+            camp.style.scale = scale;
+            bool wider = !Mathf.Approximately(panelWidth, fit.Panel);
+            panel.style.width = panelWidth = fit.Panel;
+            // the title takes its letters from the width
+            if (wider && title != null)
+                title.style.fontSize = TitleSize(selected);
         }
+
+        float panelWidth = WorldMapLayout.PanelMin;
+        Label title;
+
+        // clear of the close button in the corner
+        float TitleSize(RaidMap place) => WorldMapLayout.TitleSize(place.Name.Length, panelWidth - 140f, 62f);
 
         VisualElement Heading()
         {
@@ -122,17 +132,15 @@ namespace Dustline.UI
             pin.EnableInClassList("soon", !place.Available);
             PlaceAt(pin, place.Pin);
 
+            // the name over the whole width, below it a strip in the colour of the difficulty
             var sign = UiKit.Div("wm-sign");
             sign.pickingMode = PickingMode.Ignore;
+            sign.Add(UiKit.Text(place.Short, "wm-name"));
             var badge = UiKit.Div("wm-badge");
             badge.pickingMode = PickingMode.Ignore;
             badge.Add(UiKit.Icon(UiKit.UiIcon(status.Open ? "raid_skull" : place.Available ? "ui_lock" : "ui_build_time"), "wm-badge-icon"));
+            badge.Add(UiKit.Text(status.Open ? place.Difficulty.ToString() : status.Short, "wm-state"));
             sign.Add(badge);
-            var text = UiKit.Div("wm-sign-text");
-            text.pickingMode = PickingMode.Ignore;
-            text.Add(UiKit.Text(place.Short, "wm-name"));
-            text.Add(UiKit.Text(status.Open ? place.Difficulty.ToString() : status.Short, "wm-state"));
-            sign.Add(text);
             pin.Add(sign);
 
             var pole = UiKit.Div("wm-pole");
@@ -241,7 +249,7 @@ namespace Dustline.UI
         // The picture of the map with its name; a map that is not built yet shows its place on the world map, enlarged.
         VisualElement Banner(RaidMap place)
         {
-            const float width = 680f, height = 128f, zoom = 2100f;
+            const float width = WorldMapLayout.PanelMax, height = 148f, zoom = 2600f;
             var banner = UiKit.Div("wm-banner");
             Texture2D art = Resources.Load<Texture2D>("UI/map_" + place.Id);
             if (art != null)
@@ -257,7 +265,9 @@ namespace Dustline.UI
             }
 
             banner.Add(UiKit.Div("wm-banner-shade"));
-            banner.Add(UiKit.Text(place.Name, "wm-title"));
+            title = UiKit.Text(place.Name, "wm-title");
+            title.style.fontSize = TitleSize(place);
+            banner.Add(title);
             var line = UiKit.Div("wm-banner-line");
             string difficulty = place.Difficulty.ToString();
             line.Add(UiKit.Text(difficulty.ToUpperInvariant(), "rs-diff", "rs-diff-" + difficulty.ToLowerInvariant()));
