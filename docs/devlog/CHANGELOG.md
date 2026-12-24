@@ -21,6 +21,7 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 - **Die Welt fühlt sich echter an:** dichter Waldrand statt unsichtbarer Wand, runde Teiche mit Schilf, Türen, die aufschwingen, Tiere mit richtigen Beinen, dunklere Nächte und eine Taschenlampe, die etwas bringt.
 - **Dinge zum Benutzen:** Funkgerät (ruft ein Versorgungsflugzeug), Wasserpumpe, Plattenspieler, Lagerfeuer.
 - **Häuser mit echten Zimmern.** Wohnzimmer, Schlafzimmer, Bad, Küche. Und Leute darin: einer durchsucht Schränke, einer schläft, zwei spielen Karten.
+- **Erste Häuser mit Obergeschoss.** Drei Häuser in Valeria haben eine Treppe, oben liegen Schlafzimmer, Bad und Arbeitszimmer.
 - **Raider-Festungen.** In vielen Raids wird ein Gebäude zur Festung mit Mauer, Tor, Wachen und Anführer. Ihr Radio hörst du, bevor du sie siehst.
 - **Schlüssel.** 25 verschlossene Räume auf 10 Karten, jeder mit eigenem Schlüssel und Beute dahinter.
 - **Kartenränder, die aussehen wie eine Landschaft:** Wald, Felsen, Mauern, Zäune, Felder, gesperrte Straßen.

@@ -18,8 +18,8 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 ## 24.12. nachmittags, Mac: zweite Runde nach Orhans Test (Branch `feedback-0.6.1`)
 
 - **Stand:** zusammengeführt sind Oberfläche, Questreihen je Person, Balance und Season Pass, Schlüssel, Raider in Häusern und Festungen, Zimmer, Kartenränder, Sounds. Nicht gepusht; Push und Handy-Version erst, wenn Orhan getestet und freigegeben hat.
-- **Noch in Arbeit:** `fb2/houses` (Obergeschosse in Valeria, Zimmer in Checkpoint und Harbor). Möbel und `fb2/gadgets` sind drin.
-- **Voller EditMode-Lauf** vor den letzten Korrekturen: 2890 von 2900 grün. Danach noch einmal laufen lassen.
+- **Noch in Arbeit:** `fb2/houses` (Zimmer in Checkpoint und Harbor). Möbel, drei Häuser mit Obergeschoss in Valeria und `fb2/gadgets` sind drin.
+- **Voller EditMode-Lauf:** 2955 von 2956 grün. `BossFightTests.Threat_...` war rot, weil vorher ein Raid im Play Mode lief; nach dem Neuladen der Skripte ist er grün.
 - **Plünderer:** `Enemy_Ranged` hat keine Figur, die Karten-Bauer ziehen ihn an. Für alle, die erst im Raid kommen, gibt es `Enemy_Scavenger` (`Build Raider Specialists`).
 - **Entscheidungen von Orhan:** Season Pass mit dauerhaften Vorteilen (`Profile/Perks.cs`: Bauzeit -25 %, +10 % XP und mehr), starkes Teil um Raid 25; Raider Supply 500 Kristalle, einmal je Spieler; Starter Bundle 350; Extraction 8,5 s (`ExitRules.Hold`).
 - **Neu beim Bauen:** `Build Keys` und `Build Raider Camps` sind nötig. `Plant Forest Around Raid Map` nicht mehr ausführen, es holt den alten Wald zurück. `Audit All Maps` meldet jetzt auch ROOM, DOOR, STAIR und INWALL.
