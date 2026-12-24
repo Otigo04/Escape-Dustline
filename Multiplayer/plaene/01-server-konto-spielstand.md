@@ -17,7 +17,7 @@
 - Sichern: **Sign in with Apple** und **Google** verknüpfen. Wer auf iOS Google anbietet, muss eine gleichwertige datensparsame Anmeldung anbieten (Apple-Regel 4.8), Apple-Login erfüllt das.
 - Das Spiel erinnert freundlich ans Sichern: nach dem Tutorial, nach Level 5 und **vor dem ersten Kauf**.
 - Ist das Apple/Google-Konto schon mit einem anderen Spielstand verknüpft: beide zeigen (Level, Coins, zuletzt gespielt), Spieler wählt, Rückfrage. Nie still überschreiben.
-- Name: 3 bis 16 Zeichen, Wortfilter, nicht eindeutig. Dazu eine kurze Spieler-ID wie `DL-7K3F9Q` für Freunde und Support.
+- Name: 3 bis 16 Zeichen, Wortfilter, nicht eindeutig. Dazu ein eindeutiger Spielercode wie `#K7M2XP` für Freunde und Support, sichtbar neben dem Namen und im Character-Fenster. Format und Zeichenvorrat stehen in `Profile/PlayerCode.cs`. Der Server würfelt ihn, prüft die Eindeutigkeit und vergibt ihn einmal fest; das Handy zeigt ihn nur an.
 
 **Spielstand**
 
@@ -52,14 +52,15 @@
 
 ## Aufgaben
 
-- [ ] **1. Server lokal:** `Multiplayer/server/` mit Docker Compose (Nakama auf **feste Version**, PostgreSQL), TypeScript-Modul, Testlauf. *Fertig, wenn* ein Befehl alles startet und `hello` antwortet.
+- [x] **0. Vorarbeit im Spiel:** Neuerer Spielstand wird nicht mehr durch das Backup oder ein neues Spiel ersetzt (`SaveService.NewerSave`, `UpdateScreen`). Eine vorgestellte Uhr lässt sich mit Serverzeit zurückholen (`GameState.CorrectClock`). Spielercode vorbereitet, bleibt ohne Server leer.
+- [ ] **1. Server in der Cloud:** `Multiplayer/server/` mit Nakama auf **fester Version**, PostgreSQL, TypeScript-Modul, Testlauf. *Fertig, wenn* ein Befehl alles startet und `hello` antwortet.
 - [ ] **2. Absichern:** alle Standard-Schlüssel ersetzt (`server_key`, `session.encryption_key`, `session.refresh_encryption_key`, `runtime.http_key`, Konsolen-Passwort), direkte Client-Schreibzugriffe gesperrt. *Fertig, wenn* ein Test zeigt, dass ein normaler Client weder Speicher noch Geldbörse direkt ändern kann.
 - [ ] **3. `save_get` / `save_put`** mit `rev`, Größenlimit (Start 512 KB), Verlauf. *Tests:* erster Stand, normaler Stand, veraltete `baseRev`, zwei gleichzeitige, kaputtes JSON, doppelte `opId`.
 - [ ] **4. Unity-Grundlage:** `IBackend`, `FakeBackend`, `NakamaBackend` in eigener Assembly, Verbindungszustand, Wiederholen.
 - [ ] **5. Gast-Anmeldung** und Startablauf in der Szene `Boot`.
 - [ ] **6. Cloud-Spielstand:** neue Klasse `CloudSave` neben `SaveService`, `GameSession` bleibt die einzige Tür für das Spiel. *Tests:* offline geändert und später hochgeladen, Konflikt, Absturz zwischen lokal und Server.
 - [ ] **7. Übernahme alter Spielstände:** Server leer und lokal vorhanden: hochladen, lokale Kopie als `save.before-online.json` behalten. *Test* mit echten Ständen alter Testversionen.
-- [ ] **8. Serverzeit in `LiveClock`** und in alle Stellen, die heute die Geräteuhr lesen: `BuildingService.Now`, `CraftingService.Now`, `TraderRestock.DeviceNow`, `HubScreen`, `GiftWindow`, `MailWindow`, `UpgradeBars`, `StoreGoods`. Zwischen zwei Abfragen mit `Time.realtimeSinceStartup` weiterzählen. *Fertig, wenn* Uhr vorstellen nichts beschleunigt.
+- [ ] **8. Serverzeit:** nach `hello` und bei jeder Rückkehr in die App `GameState.CorrectClock` aufrufen. Dann alle Stellen umstellen, die heute die Geräteuhr lesen: `BuildingService.Now`, `CraftingService.Now`, `TraderRestock.DeviceNow`, `HubScreen`, `GiftWindow`, `MailWindow`, `UpgradeBars`, `StoreGoods`. Zwischen zwei Abfragen mit `Time.realtimeSinceStartup` weiterzählen. *Fertig, wenn* Uhr vorstellen nichts beschleunigt.
 - [ ] **9. Apple und Google verknüpfen**, Konflikt-Fenster, Erinnerungen.
 - [ ] **10. Konto löschen** im Spiel (Apple und Google verlangen es) und als Webseite (Google). 14 Tage Bedenkzeit, danach endgültig.
 - [ ] **11. Staging-Server**, Sicherung und **einmal geprobte Wiederherstellung** (Plan 8).

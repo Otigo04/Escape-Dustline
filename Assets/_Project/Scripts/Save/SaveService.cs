@@ -9,6 +9,8 @@ namespace Dustline.Save
     // Writing: JSON goes to save.tmp first, the previous file is kept as save.bak, then the new file takes its place.
     // Reading: save.json, then save.tmp (a write that was cut off after the old file was removed), then save.bak.
     // A file that cannot be read is copied to save.corrupt.json before anything is overwritten, so nothing is lost silently.
+    // A file of a newer version of the game is not damaged: it is left alone, neither replaced by an older backup nor
+    // overwritten (NewerSave). The player has to update the game.
     public class SaveService
     {
         public const string FileName = "save.json";
@@ -28,10 +30,14 @@ namespace Dustline.Save
         string BackupPath => Path.Combine(directory, BackupFileName);
         string CorruptPath => Path.Combine(directory, CorruptFileName);
 
-        // Returns null if there is nothing usable (new game). The warning says what went wrong, or is null.
+        // True if the last Load found the progress of a newer version of the game. Nothing may be written then.
+        public bool NewerSave { get; private set; }
+
+        // Returns null if there is nothing usable (new game, or NewerSave). The warning says what went wrong, or is null.
         public SaveData Load(out string warning)
         {
             warning = null;
+            NewerSave = false;
             bool mainExists = File.Exists(MainPath);
 
             string problem = null;
@@ -39,6 +45,11 @@ namespace Dustline.Save
             {
                 if (TryRead(MainPath, out SaveData main, out problem))
                     return main;
+                if (NewerSave)
+                {
+                    warning = NewerWarning(problem);
+                    return null;
+                }
             }
 
             foreach (string fallback in new[] { TempPath, BackupPath })
@@ -57,6 +68,12 @@ namespace Dustline.Save
                     return restored;
                 }
 
+                if (NewerSave)
+                {
+                    warning = NewerWarning(fallbackProblem);
+                    return null;
+                }
+
                 problem ??= fallbackProblem;
             }
 
@@ -69,17 +86,24 @@ namespace Dustline.Save
             return null;
         }
 
+        static string NewerWarning(string problem) => $"The save file was {problem}. It is left untouched, the game needs an update.";
+
         public void Write(SaveData data)
         {
+            bool mainExists = File.Exists(MainPath);
+            bool mainReadable = mainExists && TryRead(MainPath, out _, out _);
+            if (mainExists && !mainReadable && NewerSave)
+                throw new InvalidOperationException("the save file belongs to a newer version of the game");
+
             Directory.CreateDirectory(directory);
 
             string json = JsonUtility.ToJson(data, true);
             File.WriteAllText(TempPath, json);
 
-            if (File.Exists(MainPath))
+            if (mainExists)
             {
                 // Only a readable file becomes the backup, so a damaged file never replaces a good backup.
-                if (TryRead(MainPath, out _, out _))
+                if (mainReadable)
                     File.Copy(MainPath, BackupPath, true);
 
                 File.Delete(MainPath);
@@ -88,10 +112,11 @@ namespace Dustline.Save
             File.Move(TempPath, MainPath);
         }
 
-        static bool TryRead(string path, out SaveData data, out string problem)
+        bool TryRead(string path, out SaveData data, out string problem)
         {
             data = null;
             problem = null;
+            NewerSave = false;
 
             try
             {
@@ -115,6 +140,7 @@ namespace Dustline.Save
             if (data.version > SaveData.CurrentVersion)
             {
                 problem = $"saved by a newer version ({data.version})";
+                NewerSave = true;
                 data = null;
                 return false;
             }

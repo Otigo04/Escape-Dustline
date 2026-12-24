@@ -123,7 +123,22 @@ namespace Dustline.UI
             var info = UiKit.Div("profile-info");
             var field = new TextField { value = profile.Name, maxLength = PlayerProfile.MaxNameLength };
             field.AddToClassList("name-field");
-            info.Add(UiKit.Text("Name", "setting-name"));
+            var nameHead = UiKit.Div("profile-name-head");
+            nameHead.Add(UiKit.Text("Name", "setting-name"));
+            string code = Ctx.State.PlayerCode;
+            if (code.Length > 0)
+            {
+                // a tap copies it, to send it to a friend
+                Label codeLabel = UiKit.Text(code, "profile-code");
+                codeLabel.pickingMode = PickingMode.Position;
+                codeLabel.RegisterCallback<ClickEvent>(_ =>
+                {
+                    GUIUtility.systemCopyBuffer = code;
+                    Ctx.Toast($"{code} copied");
+                });
+                nameHead.Add(codeLabel);
+            }
+            info.Add(nameHead);
             var nameRow = UiKit.Div("profile-name-row");
             nameRow.Add(field);
             nameRow.Add(UiKit.Btn("Save name", () =>

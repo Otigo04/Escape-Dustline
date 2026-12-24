@@ -4,6 +4,8 @@ namespace Dustline.Pass
 {
     // The only time source of live content (docs/liveops-konzept.md 3.6, season pass spec section 10).
     // Now never goes back: it is the latest time ever seen, so turning the device clock back does not open a day twice.
+    // The server can correct it (Correct). From then on the device clock no longer counts, and this is the only way back for
+    // somebody whose clock once stood in the future.
     // Days start at 04:00 local time, weeks on Monday 04:00. Plain C#: tests pass their own clock and time zone.
     public class LiveClock
     {
@@ -13,23 +15,48 @@ namespace Dustline.Pass
         readonly Func<DateTime> deviceUtc;
         readonly Func<DateTime, TimeSpan> utcOffset;
 
+        readonly Func<double> uptime;
+        long trustedUtc;
+        double trustedAt;
+
+        // True once the server has told the time.
+        public bool Trusted { get; private set; }
+
         // The high-water mark in unix seconds (saved with the game).
         public long LastSeenUtc { get; private set; }
 
-        public LiveClock(Func<DateTime> deviceUtc = null, Func<DateTime, TimeSpan> utcOffset = null)
+        public LiveClock(Func<DateTime> deviceUtc = null, Func<DateTime, TimeSpan> utcOffset = null, Func<double> uptime = null)
         {
+            this.uptime = uptime ?? (() => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency);
             this.deviceUtc = deviceUtc ?? (() => DateTime.UtcNow);
             this.utcOffset = utcOffset ?? (utc => TimeZoneInfo.Local.GetUtcOffset(utc));
         }
 
-        public void Restore(long lastSeenUtc) => LastSeenUtc = Math.Max(LastSeenUtc, lastSeenUtc);
+        // The mark of a save file. It cannot overrule the server.
+        public void Restore(long lastSeenUtc)
+        {
+            if (!Trusted)
+                LastSeenUtc = Math.Max(LastSeenUtc, lastSeenUtc);
+        }
 
-        // max(device clock, latest time seen). Moves the mark forward.
+        // The time of the server in unix seconds. It may lie before the mark: then the device clock was wrong, not the server.
+        // Has to be called again when the app comes back to the front, the uptime may stand still while the phone sleeps.
+        public void Correct(long serverUtc)
+        {
+            if (serverUtc <= 0)
+                return;
+            trustedUtc = serverUtc;
+            trustedAt = uptime();
+            LastSeenUtc = serverUtc;
+            Trusted = true;
+        }
+
+        // The server's time plus what has passed since, or without a server max(device clock, latest time seen). Moves the mark forward.
         public DateTime NowUtc
         {
             get
             {
-                long device = ToUnix(deviceUtc());
+                long device = Trusted ? trustedUtc + (long)Math.Max(0, uptime() - trustedAt) : ToUnix(deviceUtc());
                 if (device > LastSeenUtc)
                     LastSeenUtc = device;
                 return FromUnix(LastSeenUtc);

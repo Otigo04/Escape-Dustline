@@ -32,6 +32,8 @@ namespace Dustline.Save
 
         // Profile, equipment, cosmetics, settings. Added after the first test builds; older files get the defaults.
         public string playerName = "";
+        // Profile.PlayerCode, given by the server. Older files and players without an account: empty.
+        public string playerCode = "";
         public int totalXp;
         // the level curve totalXp was earned on (PlayerProfile.Curve). Older files lack it: 0, converted on load.
         public int xpCurve;

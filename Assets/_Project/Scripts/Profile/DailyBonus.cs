@@ -19,6 +19,9 @@ namespace Dustline.Profile
             Streak = System.Math.Max(0, System.Math.Min(streak, CycleLength));
         }
 
+        // A claim from a day that has not come yet (wrong device clock) counts as today's, so the next one is due tomorrow.
+        public void NotAfter(int today) => LastClaimDay = System.Math.Min(LastClaimDay, today);
+
         public bool CanClaim(int today) => today > LastClaimDay;
 
         // The streak day (1..7) the next claim would count as. Gaps between claims do not matter.

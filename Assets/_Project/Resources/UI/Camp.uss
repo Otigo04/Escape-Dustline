@@ -89,6 +89,9 @@
 .hud.dimmed .upgrade-here { opacity: 0; }
 
 /* the renown frame around the profile card */
+/* the code of the player, small behind the name */
+.profile-name-line { flex-direction: row; align-items: center; }
+.profile-name-line .profile-code { font-size: 32px; color: rgb(208, 198, 181); margin: 0 0 10px 14px; padding: 0; }
 .profile-card.renown-rope { border-width: 4px; border-color: rgb(176, 146, 100); }
 .profile-card.renown-bronze { border-width: 4px; border-color: rgb(205, 127, 50); }
 .profile-card.renown-silver { border-width: 4px; border-color: rgb(226, 217, 203); }
