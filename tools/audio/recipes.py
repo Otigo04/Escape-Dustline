@@ -314,3 +314,14 @@ SOUNDS.update({
     "gertrude_snap": dict(to=L, n=2, max=1.0, gain=3, low=32, lp=3000, airy=True, **{"from": [[dict(f="wood_hit_03", pitch=-8), dict(f="qubodupImpactMeat01", pitch=-6, db=-2), dict(f="slime_%02d" % k, at=0.08, db=-3, pitch=-6)] for k in (9, 13)]}),
     "gertrude_spit": dict(to=L, n=2, max=1.4, gain=1, low=35, slow=True, airy=True, lp=3000, **{"from": [[dict(f="burp_0%d" % k, pitch=-6), dict(f="spit_0%d" % s, at=0.4, db=-3, pitch=-5), dict(f="slime_10", at=0.45, db=-4, pitch=-4)] for k, s in ((1, 1), (2, 2))]}),
 })
+
+# ---- keys and locked doors, the way out, the first start (feedback of 24 December 2026)
+SOUNDS.update({
+    "door_locked": dict(to=L, n=2, max=1.1, gain=-5, slow=True, airy=True, **{"from": [[dict(f="LockedDoorHandleJiggle.wav")], [dict(f="LockedDoorHandleJiggle.wav", pitch=-1.5)]]}),
+    "key_unlock": dict(to=L, n=1, max=1.7, gain=-1, slow=True, airy=True, **{"from": [[dict(f="lock_and_door", cut=[1.9, 3.3], out=0.15), dict(f="UnlockDoor.wav", at=1.0, db=-2)]]}),
+    "door_open": dict(to=L, n=3, max=1.2, gain=-4, slow=True, airy=True, **{"from": ["qubodup-DoorOpen01.flac", "qubodup-DoorOpen04.flac", "qubodup-DoorOpen06.flac"]}),
+    # the last bars of the orchestra on a blast
+    "sting_extracted": dict(to=L, n=1, max=5.5, gain=6, low=28, slow=True, airy=True, bright=True, denoise=0, air=0.0, **{"from": [[dict(f="excitement", cut=[25.75, 29.7], denoise=0, out=0.25), dict(f="game_boom", db=-3, lp=900, denoise=0), dict(f="game_boom", at=3.05, db=-8, lp=500, denoise=0)]]}),
+    # the second part of the trailer piece starts at full strength
+    "sting_start": dict(to=L, n=1, max=14, gain=6, low=28, slow=True, airy=True, bright=True, denoise=0, air=0.0, **{"from": [[dict(f="generic_trailer", cut=[82.05, 95.0], denoise=0, out=5.0)]]}),
+})

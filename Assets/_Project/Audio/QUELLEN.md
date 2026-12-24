@@ -25,7 +25,11 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [Creaky Door Hinge Spooky](https://opengameart.org/content/creaky-door-hinge-spooky) | CC0 | `crane_groan` |
 | [Crickets Ambient Noise - loopable](https://opengameart.org/content/crickets-ambient-noise-loopable) | CC0 | `amb_night` |
 | [Dog Snarl Grunt Grumble](https://opengameart.org/content/dog-snarl-grunt-grumble) | CC0 | `wolf_bite`, `wolf_growl` |
-| [Door Lock Sounds](https://opengameart.org/content/door-lock-sounds) | CC0 | `crate_open`, `reload_cell_out` |
+| [Door Lock Sounds](https://opengameart.org/content/door-lock-sounds) | CC0 | `crate_open`, `reload_cell_out`, `door_locked`, `key_unlock` |
+| [Opening lock and door](https://opengameart.org/content/opening-lock-and-door) | CC0 | `key_unlock` |
+| [Door Open, Door Close Set](https://opengameart.org/content/door-open-door-close-set) | CC0 | `door_open` |
+| [Orchestral Excitement [0:30]](https://opengameart.org/content/orchestral-excitement-030) | CC0 | `sting_extracted` (dazu unsere eigene `explosion_01`) |
+| [Generic trailer music](https://opengameart.org/content/generic-trailer-music) | CC0 | `sting_start` |
 | [Electric Buzz](https://opengameart.org/content/electric-buzz) | CC0 | `electric_zap` |
 | [Electricity Game Sound Pack](https://opengameart.org/content/electricity-game-sound-pack) | CC0 | `electric_crackle`, `electric_zap`, `reload_cell_in`, `shot_energy`, `shot_energy_far`, `shot_railgun`, `shot_railgun_far` |
 | [EmptyCity: Background Music](https://opengameart.org/content/emptycity-background-music) | CC0 | `music_explore` |

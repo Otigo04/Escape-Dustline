@@ -132,6 +132,11 @@ Die alten, selbst erzeugten Sounds sind gelöscht. Das Spiel ist jetzt **stumm**
 | `power_down` | 1 | P2 | Strom fällt aus, Maschinen laufen aus |
 | `power_up` | 1 | P3 | Strom kommt zurück, Summen fährt hoch |
 | `vault_door` | 1 | P2 | schwere Tresortür rollt auf |
+| `door_locked` | 2 | P2 | Klinke rüttelt, die Tür ist abgeschlossen |
+| `key_unlock` | 1 | P2 | Schlüssel ins Schloss, dreht, Riegel springt auf (1,7 s) |
+| `door_open` | 3 | P2 | Tür geht auf |
+| `sting_extracted` | 1 | P1 | Raid geschafft: Orchesterschlag mit Wumms (5 s) |
+| `sting_start` | 1 | P1 | Actionmusik zum ersten Ladebildschirm nach dem Studio-Logo (13 s, blendet aus) |
 | `crane_groan` | 2 | P3 | Kran ächzt |
 | `crate_drop` | 2 | P3 | Kiste oder Autowürfel kracht auf den Boden |
 | `metal_drip` | 3 | P3 | Tropfen auf Blech |

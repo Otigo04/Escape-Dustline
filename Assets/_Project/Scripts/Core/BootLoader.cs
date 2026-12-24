@@ -8,7 +8,11 @@ namespace Dustline.Core
     {
         void Start()
         {
-            StudioIntro.Play(() => Dustline.UI.LoadingScreen.Load(SceneNames.Base));
+            StudioIntro.Play(() =>
+            {
+                Dustline.UI.LoadingScreen.Load(SceneNames.Base);
+                Dustline.Audio.StartSting.Play();
+            });
         }
     }
 }

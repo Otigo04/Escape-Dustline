@@ -23,6 +23,7 @@ namespace Dustline.UI
         };
 
         static LoadingScreen running;
+        public static bool Showing => running != null;
         // asked for while a load was still on screen (the camp sends a new player straight on to the tutorial)
         static string queued;
 

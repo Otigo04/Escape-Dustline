@@ -467,6 +467,8 @@ namespace Dustline.UI
             moveStick.Cancel();
             aimStick.Cancel();
             controls.style.display = DisplayStyle.None;
+            if (extracted)
+                Audio.Sfx.PlayFlat("sting_extracted");
 
             bool tutorialDone = extracted && manager.TutorialRun;
             string title = tutorialDone ? "TUTORIAL COMPLETE" : extracted ? "EXTRACTED" : "YOU DIED";
