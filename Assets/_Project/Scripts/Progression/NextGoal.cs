@@ -167,8 +167,8 @@ namespace Dustline.Progression
             return new Goal(GoalTarget.Raid, "Go on a raid: loot, XP and coins wait out there");
         }
 
-        // A quest in this state: ready ones first by the order of the files, running ones the tracked first, new ones the
-        // main story first. Null without one.
+        // A quest in this state: the main story first, then the traders; of the running ones the tracked first. Null
+        // without one.
         static Goal? QuestGoal(Quests.QuestBook quests, Quests.QuestStatus status)
         {
             if (quests == null)
@@ -176,10 +176,7 @@ namespace Dustline.Progression
             var candidates = new List<Quests.QuestDef>();
             if (status == Quests.QuestStatus.Active)
                 candidates.AddRange(quests.TrackedOrRunning());
-            foreach (Quests.QuestDef q in quests.Pack.quests)
-                if (q.IsStory && !candidates.Contains(q))
-                    candidates.Add(q);
-            foreach (Quests.QuestDef q in quests.Pack.quests)
+            foreach (Quests.QuestDef q in quests.Journal(status))
                 if (!candidates.Contains(q))
                     candidates.Add(q);
 

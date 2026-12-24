@@ -695,12 +695,37 @@ namespace Dustline.Tests
             Assert.IsTrue(pack.Place("b_lamp").Contains(HarborPlan.LampSwitch.x, HarborPlan.LampSwitch.z));
         }
 
-        // Orhan's wish: on every map a few quests that are worth it for the reward alone.
+        // Feedback 0.6.1: after three hours the player had the best guns and far too much money. Good gear comes late, a quest
+        // hands out a few magazines and not a crate, and the coins are a help and no income.
+        [Test]
+        public void Rewards_AreAHelp_GoodGearComesLate()
+        {
+            int coins = 0;
+            foreach (QuestDef q in pack.quests)
+            {
+                coins += q.reward.coins + (q.choices.Count > 0 ? q.choices.Max(c => c.reward.coins) : 0);
+                Assert.LessOrEqual(q.reward.coins, 1200, q.id);
+                foreach (QuestItemCount r in q.reward.items.Concat(q.choices.SelectMany(c => c.reward.items)))
+                {
+                    if (!items.TryGet(r.item, out ItemDefinition item))
+                        continue;
+                    if (item.Category == ItemCategory.Ammo)
+                        Assert.LessOrEqual(r.count, r.item.EndsWith("ap") || r.item.EndsWith("hp") ? 30 : 40, $"{q.id}: {r.count} {r.item}");
+                    if (!item.IsEquipment || item.Rarity < Rarity.Epic)
+                        continue;
+                    Assert.GreaterOrEqual(OfferedAt(q), item.Rarity == Rarity.Epic ? 14 : 26, $"{q.id}: {r.item} is {item.Rarity}");
+                }
+            }
+            Assert.LessOrEqual(coins, 150000);
+        }
+
+        // Orhan's wish: on every map a few quests that are worth it for the reward alone. On the first map that is a rare gun:
+        // nothing epic before level 14.
         [Test]
         public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor")] string map)
         {
             int Prize(QuestDef q) => q.reward.items.Select(i => items.TryGet(i.item, out ItemDefinition item) ? item.SellValue : 0).DefaultIfEmpty(0).Max();
-            List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= 600).Select(q => q.id).ToList();
+            List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= (map == "valeria" ? 300 : 600)).Select(q => q.id).ToList();
             Assert.GreaterOrEqual(prizes.Count, map == "valeria" || map == "suburbs" ? 1 : 2, string.Join(", ", prizes));
         }
 

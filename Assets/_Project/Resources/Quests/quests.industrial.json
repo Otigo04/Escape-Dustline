@@ -14,7 +14,7 @@
       "offer": "The turbine hall still hums. Someone wired himself into it and calls himself the Dynamo. As long as he has power, the Foreman has power.",
       "turnin": "The lights over the plant went out. I saw it from the camp.",
       "objectives": [{ "kind": "BOSS", "target": "the_dynamo" }],
-      "reward": { "coins": 900, "xp_tier": "Boss" }
+      "reward": { "coins": 450, "xp_tier": "Boss" }
     },
     {
       "id": "Q-IND-02",
@@ -28,7 +28,7 @@
       "offer": "In the scrapyard a man walks around inside a car press. The Compactor. What he crushes there are not only cars.",
       "turnin": "Scrap to scrap. Rest now, before you go back in.",
       "objectives": [{ "kind": "BOSS", "target": "the_compactor" }],
-      "reward": { "coins": 1000, "xp_tier": "Boss" }
+      "reward": { "coins": 500, "xp_tier": "Boss" }
     },
     {
       "id": "Q-IND-03",
@@ -46,7 +46,7 @@
         { "kind": "BOSS", "target": "the_dynamo" },
         { "kind": "BOSS", "target": "the_compactor" }
       ],
-      "reward": { "coins": 2500, "xp_tier": "Boss", "items": [{ "item": "military_ruck", "count": 1 }] }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "items": [{ "item": "tactical_pack", "count": 1 }] }
     }
   ]
 }

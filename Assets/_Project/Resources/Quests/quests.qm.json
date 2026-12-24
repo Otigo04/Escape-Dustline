@@ -10,7 +10,7 @@
         { "kind": "HANDIN", "item": "medical_tape", "count": 3 },
         { "kind": "HANDIN", "item": "antiseptic", "count": 2 }
       ],
-      "reward": { "coins": 40, "xp_tier": "S", "items": [ { "item": "medkit", "count": 1 } ] }
+      "reward": { "coins": 35, "xp_tier": "S", "items": [ { "item": "medkit", "count": 1 } ] }
     },
     {
       "id": "Q-QM-01-02", "giver": "quartermaster", "chapter": 1, "name": "The Logbook", "type": "FETCH", "maps": [ "valeria" ],
@@ -19,7 +19,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_nurse_logbook", "maps": [ "valeria" ], "places": [ "v_farmhouse" ] }
       ],
-      "reward": { "coins": 50, "xp_tier": "M", "items": [ { "item": "valeria_chapel_key", "count": 1 } ] }
+      "reward": { "coins": 25, "xp_tier": "M", "items": [ { "item": "valeria_chapel_key", "count": 1 } ] }
     },
     {
       "id": "Q-QM-01-03", "giver": "quartermaster", "chapter": 1, "name": "Night Watch", "type": "KILL", "maps": [ "valeria" ],
@@ -28,7 +28,7 @@
       "objectives": [
         { "kind": "KILL", "count": 8, "maps": [ "valeria" ], "cond": [ "night" ] }
       ],
-      "reward": { "coins": 60, "xp_tier": "M", "items": [ { "item": "healing_salve", "count": 2 } ] }
+      "reward": { "coins": 30, "xp_tier": "M", "items": [ { "item": "healing_salve", "count": 2 } ] }
     },
     {
       "id": "Q-QM-01-04", "giver": "quartermaster", "chapter": 1, "name": "The Chapel Depot", "type": "MULTI", "maps": [ "valeria" ], "after": [ "Q-QM-01-02" ],
@@ -38,7 +38,7 @@
         { "kind": "SEARCH", "count": 2, "maps": [ "valeria" ], "place": "v_chapel" },
         { "kind": "EXTRACT", "maps": [ "valeria" ] }
       ],
-      "reward": { "coins": 80, "crystals": 3, "xp_tier": "L", "items": [ { "item": "bp_molotov", "count": 1 } ] }
+      "reward": { "coins": 40, "crystals": 3, "xp_tier": "L", "items": [ { "item": "bp_molotov", "count": 1 } ] }
     },
 
     {
@@ -69,7 +69,7 @@
         { "kind": "SEARCH", "count": 3, "maps": [ "suburbs" ], "container": "MedicalBox" },
         { "kind": "EXTRACT", "maps": [ "suburbs" ] }
       ],
-      "reward": { "coins": 180, "xp_tier": "L" }
+      "reward": { "coins": 90, "xp_tier": "L" }
     },
     {
       "id": "Q-QM-02-04", "giver": "quartermaster", "chapter": 2, "name": "Cold Chain", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
@@ -78,7 +78,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_cooler_box", "maps": [ "suburbs" ], "places": [ "s_market_fridge" ], "spoil": 240 }
       ],
-      "reward": { "coins": 220, "xp_tier": "L" }
+      "reward": { "coins": 110, "xp_tier": "L" }
     },
     {
       "id": "Q-QM-02-05", "giver": "quartermaster", "chapter": 2, "name": "Chalk Marks", "type": "VISIT", "level": 4, "maps": [ "suburbs" ],
@@ -89,7 +89,7 @@
         { "kind": "VISIT", "place": "s_church", "hold": 3 },
         { "kind": "VISIT", "place": "s_fence", "hold": 3 }
       ],
-      "reward": { "coins": 200, "crystals": 3, "xp_tier": "L", "items": [ { "item": "bp_tripwire", "count": 1 } ] }
+      "reward": { "coins": 100, "crystals": 3, "xp_tier": "L", "items": [ { "item": "bp_tripwire", "count": 1 } ] }
     },
 
     {
@@ -101,7 +101,7 @@
         { "kind": "HANDIN", "item": "circuit_board", "count": 2 },
         { "kind": "HANDIN", "item": "wiring_harness", "count": 1 }
       ],
-      "reward": { "coins": 260, "xp_tier": "L" }
+      "reward": { "coins": 220, "xp_tier": "L" }
     },
     {
       "id": "Q-QM-03-02", "giver": "quartermaster", "chapter": 3, "name": "Steady Hand", "type": "KILL", "level": 4, "maps": [ "suburbs" ],
@@ -110,7 +110,7 @@
       "objectives": [
         { "kind": "KILL", "count": 8, "maps": [ "suburbs" ], "cond": [ "night", "pistol" ] }
       ],
-      "reward": { "coins": 280, "xp_tier": "L", "items": [ { "item": "focus_stim", "count": 2 } ] }
+      "reward": { "coins": 140, "xp_tier": "L", "items": [ { "item": "focus_stim", "count": 2 } ] }
     },
     {
       "id": "Q-QM-03-03", "giver": "quartermaster", "chapter": 3, "name": "The Medical Case", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
@@ -119,7 +119,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_medical_reserve", "maps": [ "suburbs" ], "places": [ "s_villa_safe" ] }
       ],
-      "reward": { "coins": 250, "xp_tier": "XL", "items": [ { "item": "trauma_kit", "count": 3 }, { "item": "adrenaline", "count": 1 } ] }
+      "reward": { "coins": 120, "xp_tier": "XL", "items": [ { "item": "trauma_kit", "count": 3 }, { "item": "adrenaline", "count": 1 } ] }
     },
     {
       "id": "Q-QM-03-04", "giver": "quartermaster", "chapter": 3, "name": "Confession", "type": "CHOICE", "after": [ "Q-QM-03-03" ],
@@ -128,7 +128,7 @@
         { "id": "A", "label": "\"You tried to save them.\"", "reply": "I tell myself that every evening. It does not help. But that you say it helps a little.",
           "reward": { "crystals": 3, "flags": [ "FLAG_QM_VERGEBEN" ] } },
         { "id": "B", "label": "\"The Armor Dealer has to know.\"", "reply": "Yes. Probably. I will not run away. (The Armor Dealer pays you for the word.)",
-          "reward": { "coins": 200, "flags": [ "FLAG_QM_ARMOR_INFORMIERT" ] } },
+          "reward": { "coins": 100, "flags": [ "FLAG_QM_ARMOR_INFORMIERT" ] } },
         { "id": "C", "label": "(Leave without a word)", "reply": "I see.",
           "reward": { "flags": [ "FLAG_QM_SCHWEIGEN" ] } }
       ]
@@ -141,7 +141,7 @@
         { "kind": "HEAL", "count": 10 },
         { "kind": "EXTRACT", "count": 3 }
       ],
-      "reward": { "coins": 250, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 1 } ] }
+      "reward": { "coins": 120, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 1 } ] }
     },
 
     {
@@ -151,7 +151,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "block_captain", "cond": [ "night" ] }
       ],
-      "reward": { "coins": 500, "crystals": 5, "xp_tier": "Boss", "title": "Night Shift" }
+      "reward": { "coins": 250, "crystals": 5, "xp_tier": "Boss", "title": "Night Shift" }
     },
     {
       "id": "Q-QM-04-02", "giver": "quartermaster", "chapter": 4, "name": "Bulk Order", "type": "HANDIN",
@@ -163,7 +163,7 @@
         { "kind": "HANDIN", "item": "saline", "count": 3 },
         { "kind": "HANDIN", "item": "stethoscope", "count": 2 }
       ],
-      "reward": { "coins": 600, "xp_tier": "XL" }
+      "reward": { "coins": 550, "xp_tier": "XL" }
     },
     {
       "id": "Q-QM-04-03", "giver": "quartermaster", "chapter": 4, "name": "House Rules", "type": "STREAK", "level": 4, "maps": [ "suburbs" ],
@@ -172,7 +172,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 3, "maps": [ "suburbs", "industrial" ] }
       ],
-      "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "mre", "count": 4 } ] }
+      "reward": { "coins": 200, "xp_tier": "XL", "items": [ { "item": "mre", "count": 4 } ] }
     },
     {
       "id": "Q-QM-04-04", "giver": "quartermaster", "chapter": 4, "name": "Nine Beds", "type": "HANDIN", "final": true,
@@ -192,7 +192,7 @@
         { "kind": "HANDIN", "item": "syringe", "count": 1 },
         { "kind": "HANDIN", "item": "surgical_kit", "count": 1 }
       ],
-      "reward": { "coins": 250, "crystals": 10, "xp_tier": "Boss", "title": "Medic", "cosmetic": "backpack_scout" }
+      "reward": { "coins": 210, "crystals": 10, "xp_tier": "Boss", "title": "Medic", "cosmetic": "backpack_scout" }
     },
 
     {
@@ -205,7 +205,7 @@
         { "kind": "HANDIN", "item": "alarm_clock" },
         { "kind": "HANDIN", "item": "stethoscope" }
       ],
-      "reward": { "coins": 130, "xp_tier": "M", "items": [ { "item": "healing_salve", "count": 2 } ] }
+      "reward": { "coins": 100, "xp_tier": "M", "items": [ { "item": "healing_salve", "count": 2 } ] }
     },
     {
       "id": "Q-QM-05-02", "giver": "quartermaster", "chapter": 5, "rank": 3, "level": 8, "name": "Eat Something", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-QM-05-01" ],
@@ -216,7 +216,7 @@
         { "kind": "USE", "item": "jerky", "count": 2 },
         { "kind": "EXTRACT", "count": 2, "maps": [ "suburbs", "fields" ] }
       ],
-      "reward": { "coins": 200, "xp_tier": "L", "items": [ { "item": "mre", "count": 3 }, { "item": "rush_soda", "count": 2 } ] }
+      "reward": { "coins": 100, "xp_tier": "L", "items": [ { "item": "mre", "count": 3 }, { "item": "rush_soda", "count": 2 } ] }
     },
     {
       "id": "Q-QM-05-03", "giver": "quartermaster", "chapter": 5, "rank": 3, "level": 9, "name": "Bad Water", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-QM-05-02" ],
@@ -226,7 +226,7 @@
         { "kind": "VISIT", "place": "s_drain", "hold": 20 },
         { "kind": "SEARCH", "count": 3, "maps": [ "suburbs" ], "container": "MedicalBox" }
       ],
-      "reward": { "coins": 230, "xp_tier": "L", "items": [ { "item": "antibiotics", "count": 2 } ] }
+      "reward": { "coins": 120, "xp_tier": "L", "items": [ { "item": "antibiotics", "count": 2 } ] }
     },
     {
       "id": "Q-QM-05-04", "giver": "quartermaster", "chapter": 5, "rank": 3, "level": 13, "name": "Yellow Barrels", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-QM-05-03" ],
@@ -235,7 +235,7 @@
       "objectives": [
         { "kind": "SEARCH", "count": 3, "maps": [ "industrial" ], "container": "HazmatDrum", "cond": [ "wear:gas_mask" ] }
       ],
-      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "medic_vest", "count": 1 } ] }
+      "reward": { "coins": 250, "xp_tier": "XL", "items": [ { "item": "medic_vest", "count": 1 } ] }
     },
     {
       "id": "Q-QM-05-05", "giver": "quartermaster", "chapter": 5, "rank": 3, "level": 15, "name": "The Cure", "type": "HANDIN", "after": [ "Q-QM-05-04" ],
@@ -246,7 +246,7 @@
         { "kind": "HANDIN", "item": "pill_bottle", "count": 3 },
         { "kind": "HANDIN", "item": "stethoscope" }
       ],
-      "reward": { "coins": 320, "xp_tier": "XL", "title": "Fever Breaker", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+      "reward": { "coins": 200, "xp_tier": "XL", "title": "Fever Breaker", "items": [ { "item": "trauma_kit", "count": 2 } ] }
     },
 
     {
@@ -257,7 +257,7 @@
         { "kind": "USE", "item": "combat_stim", "count": 2 },
         { "kind": "KILL", "count": 6, "maps": [ "suburbs", "industrial" ], "cond": [ "buff:combat_stim" ] }
       ],
-      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "combat_stim", "count": 3 } ] }
+      "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "combat_stim", "count": 3 } ] }
     },
     {
       "id": "Q-QM-06-02", "giver": "quartermaster", "chapter": 6, "rank": 4, "level": 18, "name": "Soft Steps", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-QM-06-01" ],
@@ -267,7 +267,7 @@
         { "kind": "USE", "item": "shadow_stim", "count": 2 },
         { "kind": "KILL", "count": 10, "maps": [ "industrial" ], "cond": [ "night", "wear:silent_soles" ] }
       ],
-      "reward": { "coins": 900, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 2 } ] }
+      "reward": { "coins": 450, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 2 } ] }
     },
     {
       "id": "Q-QM-06-03", "giver": "quartermaster", "chapter": 6, "rank": 4, "level": 20, "name": "White Vest", "type": "STREAK", "maps": [ "suburbs" ], "after": [ "Q-QM-06-02" ],
@@ -276,7 +276,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 3, "maps": [ "suburbs", "industrial" ], "min_kills": 3, "cond": [ "wear:medic_vest" ] }
       ],
-      "reward": { "coins": 1100, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 1 }, { "item": "trauma_kit", "count": 2 } ] }
+      "reward": { "coins": 550, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 1 }, { "item": "trauma_kit", "count": 2 } ] }
     },
     {
       "id": "Q-QM-06-04", "giver": "quartermaster", "chapter": 6, "rank": 4, "level": 23, "name": "A Real Ward", "type": "HANDIN", "after": [ "Q-QM-06-03" ],
@@ -288,7 +288,7 @@
         { "kind": "HANDIN", "item": "gas_analyzer" },
         { "kind": "HANDIN", "item": "stethoscope", "count": 2 }
       ],
-      "reward": { "coins": 750, "xp_tier": "Boss", "items": [ { "item": "iron_stim", "count": 2 } ] }
+      "reward": { "coins": 470, "xp_tier": "Boss", "items": [ { "item": "iron_stim", "count": 2 } ] }
     },
     {
       "id": "Q-QM-06-05", "giver": "quartermaster", "chapter": 6, "rank": 4, "level": 28, "name": "Nobody Left Behind", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-QM-06-04" ],
@@ -298,7 +298,7 @@
         { "kind": "RAIDS", "count": 9, "maps": [ "suburbs", "industrial" ], "min_kills": 6 },
         { "kind": "USE", "item": "trauma_kit", "count": 5 }
       ],
-      "reward": { "coins": 4000, "xp_tier": "Boss", "xp": 4000, "title": "Chief Medic", "items": [ { "item": "iron_stim", "count": 3 }, { "item": "shadow_stim", "count": 3 } ] }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "title": "Chief Medic", "items": [ { "item": "iron_stim", "count": 3 }, { "item": "shadow_stim", "count": 3 } ] }
     }
   ]
 }

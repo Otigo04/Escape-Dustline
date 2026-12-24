@@ -10,7 +10,7 @@
         { "kind": "VISIT", "place": "b_market", "hold": 10 },
         { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "landed:market" ] }
       ],
-      "reward": { "coins": 420, "xp_tier": "L" }
+      "reward": { "coins": 210, "xp_tier": "L" }
     },
     {
       "id": "Q-MAIN-13-02", "giver": "mara", "act": 13, "level": 16, "name": "Fruit First", "type": "FETCH", "maps": [ "harbor" ], "after": [ "Q-MAIN-13-01" ],
@@ -19,7 +19,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_berth_order", "maps": [ "harbor" ], "places": [ "b_market" ] }
       ],
-      "reward": { "coins": 480, "xp_tier": "XL" }
+      "reward": { "coins": 240, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-13-03", "giver": "mara", "act": 13, "level": 17, "name": "Song Number 214", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-MAIN-13-02" ],
@@ -29,7 +29,7 @@
         { "kind": "FETCH", "item": "q_song_list", "maps": [ "harbor" ], "places": [ "b_karaoke" ] },
         { "kind": "VISIT", "place": "b_hotel", "hold": 10 }
       ],
-      "reward": { "coins": 560, "xp_tier": "XL" }
+      "reward": { "coins": 280, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-13-04", "giver": "mara", "act": 13, "level": 19, "name": "Water in the Hold", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-MAIN-13-03" ],
@@ -39,7 +39,7 @@
         { "kind": "FETCH", "item": "q_halden_log", "maps": [ "harbor" ], "places": [ "b_bridge" ] },
         { "kind": "VISIT", "place": "b_hold", "hold": 10 }
       ],
-      "reward": { "coins": 700, "xp_tier": "XL" }
+      "reward": { "coins": 350, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-13-05", "giver": "mara", "act": 13, "level": 22, "name": "Ten Minutes of Dark", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-MAIN-13-04" ],
@@ -49,7 +49,7 @@
         { "kind": "VISIT", "place": "b_lamp", "hold": 10, "cond": [ "night" ] },
         { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "lamp_lit" ] }
       ],
-      "reward": { "coins": 850, "xp_tier": "XL" }
+      "reward": { "coins": 420, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-13-06", "giver": "mara", "act": 13, "level": 26, "name": "The Light Stays On", "type": "MULTI", "final": true, "maps": [ "harbor" ], "after": [ "Q-MAIN-13-05" ],
@@ -61,7 +61,7 @@
         { "kind": "PLACE", "item": "q_song_list", "place": "b_karaoke", "hold": 5 },
         { "kind": "EXTRACT", "maps": [ "harbor" ], "place": "b_exit_pilot", "cond": [ "lamp_lit" ] }
       ],
-      "reward": { "coins": 3600, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "battle_rifle", "count": 1 } ], "title": "Harbor Light" }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "battle_rifle", "count": 1 } ], "title": "Harbor Light" }
     },
     {
       "id": "Q-MAIN-13-07", "giver": "mara", "act": 13, "level": 20, "name": "The Dschungelmungel", "type": "BOSS", "maps": [ "harbor" ], "after": [ "Q-MAIN-13-03" ],
@@ -70,7 +70,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_dschungelmungel" }
       ],
-      "reward": { "coins": 1050, "xp_tier": "Boss" }
+      "reward": { "coins": 520, "xp_tier": "Boss" }
     },
 
     {
@@ -81,7 +81,7 @@
         { "kind": "VISIT", "place": "b_fruit", "hold": 15 },
         { "kind": "SEARCH", "count": 8, "maps": [ "harbor" ] }
       ],
-      "reward": { "coins": 480, "xp_tier": "L", "items": [ { "item": "healing_salve", "count": 5 } ] }
+      "reward": { "coins": 240, "xp_tier": "L", "items": [ { "item": "healing_salve", "count": 5 } ] }
     },
     {
       "id": "Q-QM-16-02", "giver": "quartermaster", "chapter": 16, "rank": 3, "level": 17, "name": "Sing It Out", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-QM-16-01" ],
@@ -91,7 +91,7 @@
         { "kind": "USE", "item": "rush_soda", "count": 2 },
         { "kind": "VISIT", "place": "b_karaoke", "hold": 30, "cond": [ "night" ] }
       ],
-      "reward": { "coins": 580, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
+      "reward": { "coins": 290, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
     },
     {
       "id": "Q-QM-16-03", "giver": "quartermaster", "chapter": 16, "rank": 4, "level": 18, "name": "The Last Penguin", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-QM-16-02" ],
@@ -101,7 +101,7 @@
         { "kind": "PLACE", "item": "salt", "count": 3, "place": "b_aquarium", "hold": 5 },
         { "kind": "VISIT", "place": "b_aquarium", "hold": 20 }
       ],
-      "reward": { "coins": 620, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+      "reward": { "coins": 310, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
     },
     {
       "id": "Q-QM-16-04", "giver": "quartermaster", "chapter": 16, "rank": 4, "level": 21, "name": "Under the Boats", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-QM-16-03" ],
@@ -111,7 +111,7 @@
         { "kind": "VISIT", "place": "b_aquarium", "hold": 10 },
         { "kind": "VISIT", "place": "b_basin", "hold": 20, "cond": [ "on_boat" ] }
       ],
-      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "adrenaline", "count": 2 } ] }
+      "reward": { "coins": 350, "xp_tier": "XL", "items": [ { "item": "adrenaline", "count": 2 } ] }
     },
     {
       "id": "Q-QM-16-05", "giver": "quartermaster", "chapter": 16, "rank": 4, "level": 23, "name": "Who Waters Them Now?", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-QM-16-04", "Q-MAIN-13-07" ],
@@ -121,7 +121,7 @@
         { "kind": "PLACE", "item": "water_bottle", "count": 6, "place": "b_treehouse", "hold": 5 },
         { "kind": "VISIT", "place": "b_treehouse", "hold": 20 }
       ],
-      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+      "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
     },
 
     {
@@ -131,7 +131,7 @@
       "objectives": [
         { "kind": "KILL", "count": 5, "maps": [ "harbor" ], "cond": [ "on_boat" ] }
       ],
-      "reward": { "coins": 640, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 4 } ] }
+      "reward": { "coins": 320, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 4 } ] }
     },
     {
       "id": "Q-WD-17-02", "giver": "weapon_dealer", "chapter": 17, "rank": 3, "level": 17, "name": "One Skewer, Please", "type": "KILL", "maps": [ "harbor" ], "after": [ "Q-WD-17-01" ],
@@ -140,7 +140,7 @@
       "objectives": [
         { "kind": "KILL", "count": 5, "maps": [ "harbor" ], "cond": [ "harpoon" ] }
       ],
-      "reward": { "coins": 680, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 80 } ] }
+      "reward": { "coins": 340, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 30 } ] }
     },
     {
       "id": "Q-WD-17-03", "giver": "weapon_dealer", "chapter": 17, "rank": 3, "level": 19, "name": "The House Always Wins", "type": "CHOICE", "maps": [ "harbor" ], "after": [ "Q-WD-17-02" ],
@@ -156,13 +156,13 @@
           "id": "B", "label": "\"The last one.\" Four enemies on the barge", "reply": "Oh. Well. Then ask them about a brown leather jacket, size large.",
           "turnin": "So the house does not always win. (he looks very satisfied, and then a little sad) You know, youngster, a casino where you win is only a boat with a carpet. ... And the jacket? No? Then it still looks good on somebody.",
           "objectives": [ { "kind": "KILL", "count": 4, "maps": [ "harbor" ], "place": "b_barge" } ],
-          "reward": { "coins": 200 }
+          "reward": { "coins": 100 }
         }
       ],
       "objectives": [
         { "kind": "VISIT", "place": "b_casino", "hold": 15 }
       ],
-      "reward": { "coins": 520, "xp_tier": "XL" }
+      "reward": { "coins": 260, "xp_tier": "XL" }
     },
     {
       "id": "Q-WD-17-04", "giver": "weapon_dealer", "chapter": 17, "rank": 4, "level": 20, "name": "Never Waste a Bottle", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-WD-17-03" ],
@@ -172,7 +172,7 @@
         { "kind": "PLACE", "item": "whiskey", "place": "b_helling", "hold": 6 },
         { "kind": "VISIT", "place": "b_helling", "hold": 10 }
       ],
-      "reward": { "coins": 650, "xp_tier": "XL", "items": [ { "item": "scope_4x", "count": 1 } ] }
+      "reward": { "coins": 320, "xp_tier": "XL", "items": [ { "item": "scope_4x", "count": 1 } ] }
     },
     {
       "id": "Q-WD-17-05", "giver": "weapon_dealer", "chapter": 17, "rank": 4, "level": 22, "name": "Catch of the Day", "type": "KILL", "maps": [ "harbor" ], "after": [ "Q-WD-17-04" ],
@@ -181,7 +181,7 @@
       "objectives": [
         { "kind": "KILL", "count": 3, "maps": [ "harbor" ], "cond": [ "fish_net" ] }
       ],
-      "reward": { "coins": 80, "xp_tier": "XL", "items": [ { "item": "breacher", "count": 1 } ] }
+      "reward": { "coins": 40, "xp_tier": "XL", "items": [ { "item": "breacher", "count": 1 } ] }
     },
     {
       "id": "Q-WD-17-06", "giver": "weapon_dealer", "chapter": 17, "rank": 4, "level": 28, "name": "Signature Required", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-WD-17-05", "Q-MAIN-13-07" ],
@@ -191,7 +191,7 @@
         { "kind": "BOSS", "target": "the_dschungelmungel", "count": 3 },
         { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "harbor" ] }
       ],
-      "reward": { "coins": 1800, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "longshot", "count": 1 } ], "title": "The Harpooner" }
+      "reward": { "coins": 900, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "longshot", "count": 1 } ], "title": "The Harpooner" }
     },
 
     {
@@ -201,7 +201,7 @@
       "objectives": [
         { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "landed:market", "landed:mole" ], "text": "Land the boat at the fish market and at the lighthouse mole, extract" }
       ],
-      "reward": { "coins": 540, "xp_tier": "L", "items": [ { "item": "riot_helmet", "count": 1 } ] }
+      "reward": { "coins": 270, "xp_tier": "L", "items": [ { "item": "riot_helmet", "count": 1 } ] }
     },
     {
       "id": "Q-AD-17-02", "giver": "armor_dealer", "chapter": 17, "rank": 3, "level": 17, "name": "Man Overboard", "type": "KILL", "maps": [ "harbor" ], "after": [ "Q-AD-17-01" ],
@@ -210,7 +210,7 @@
       "objectives": [
         { "kind": "KILL", "count": 4, "maps": [ "harbor" ], "cond": [ "drowned" ] }
       ],
-      "reward": { "coins": 620, "xp_tier": "XL", "items": [ { "item": "plate_carrier", "count": 1 } ] }
+      "reward": { "coins": 310, "xp_tier": "XL", "items": [ { "item": "plate_carrier", "count": 1 } ] }
     },
     {
       "id": "Q-AD-17-03", "giver": "armor_dealer", "chapter": 17, "rank": 3, "level": 20, "name": "House Numbers", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-AD-17-02" ],
@@ -220,7 +220,7 @@
         { "kind": "VISIT", "place": "b_boxtown", "hold": 10 },
         { "kind": "KILL", "count": 6, "target": "raider", "maps": [ "harbor" ], "place": "b_boxes" }
       ],
-      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+      "reward": { "coins": 240, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
     },
     {
       "id": "Q-AD-17-04", "giver": "armor_dealer", "chapter": 17, "rank": 4, "level": 22, "name": "Illegally Parked", "type": "MULTI", "one_raid": true, "maps": [ "harbor" ], "after": [ "Q-AD-17-03" ],
@@ -230,7 +230,7 @@
         { "kind": "VISIT", "place": "b_wreck", "hold": 10, "cond": [ "night" ] },
         { "kind": "EXTRACT", "maps": [ "harbor" ], "place": "b_exit_sub", "cond": [ "night" ] }
       ],
-      "reward": { "coins": 640, "xp_tier": "XL", "items": [ { "item": "heavy_boots", "count": 1 } ] }
+      "reward": { "coins": 320, "xp_tier": "XL", "items": [ { "item": "heavy_boots", "count": 1 } ] }
     },
     {
       "id": "Q-AD-17-05", "giver": "armor_dealer", "chapter": 17, "rank": 4, "level": 28, "name": "Seahorse", "type": "MULTI", "one_raid": true, "final": true, "maps": [ "harbor" ], "after": [ "Q-AD-17-04" ],
@@ -240,7 +240,7 @@
         { "kind": "KILL", "count": 4, "target": "elite", "maps": [ "harbor" ] },
         { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "landed:market", "landed:steps", "landed:mole", "landed:beach", "landed:south", "landed:barge" ], "text": "Land the boat at all six landings of Rust Harbor, extract" }
       ],
-      "reward": { "coins": 1500, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "juggernaut_boots", "count": 1 } ], "title": "Seahorse" }
+      "reward": { "coins": 750, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "juggernaut_boots", "count": 1 } ], "title": "Seahorse" }
     },
 
     {
@@ -250,7 +250,7 @@
       "objectives": [
         { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "tank_burst" ] }
       ],
-      "reward": { "coins": 520, "xp_tier": "L", "items": [ { "item": "silver_coins", "count": 3 } ] }
+      "reward": { "coins": 260, "xp_tier": "L", "items": [ { "item": "silver_coins", "count": 3 } ] }
     },
     {
       "id": "Q-SD-16-02", "giver": "scrap_dealer", "chapter": 16, "rank": 4, "level": 17, "name": "Room With a View", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-SD-16-01" ],
@@ -260,7 +260,7 @@
         { "kind": "PLACE", "item": "vinyl_record", "place": "b_hotel", "hold": 5 },
         { "kind": "VISIT", "place": "b_hotel", "hold": 20, "cond": [ "night" ] }
       ],
-      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "gold_ring", "count": 1 } ] }
+      "reward": { "coins": 240, "xp_tier": "XL", "items": [ { "item": "gold_ring", "count": 1 } ] }
     },
     {
       "id": "Q-SD-16-03", "giver": "scrap_dealer", "chapter": 16, "rank": 4, "level": 19, "name": "Eel With Filling", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-SD-16-02" ],
@@ -270,7 +270,7 @@
         { "kind": "VISIT", "place": "b_stilts", "hold": 10 },
         { "kind": "SEARCH", "count": 3, "maps": [ "harbor" ], "place": "b_village" }
       ],
-      "reward": { "coins": 720, "xp_tier": "XL", "items": [ { "item": "old_watch", "count": 1 } ] }
+      "reward": { "coins": 360, "xp_tier": "XL", "items": [ { "item": "old_watch", "count": 1 } ] }
     },
     {
       "id": "Q-SD-16-04", "giver": "scrap_dealer", "chapter": 16, "rank": 4, "level": 21, "name": "The Fourth Sardine", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-SD-16-03" ],
@@ -280,7 +280,7 @@
         { "kind": "VISIT", "place": "b_factory", "hold": 10 },
         { "kind": "SEARCH", "count": 4, "maps": [ "harbor" ], "place": "b_cannery" }
       ],
-      "reward": { "coins": 200, "xp_tier": "XL", "items": [ { "item": "gold_bar", "count": 1 } ] }
+      "reward": { "coins": 100, "xp_tier": "XL", "items": [ { "item": "gold_bar", "count": 1 } ] }
     },
     {
       "id": "Q-SD-16-05", "giver": "scrap_dealer", "chapter": 16, "rank": 4, "level": 24, "name": "Thursday, Ten O'Clock", "type": "MULTI", "one_raid": true, "final": true, "maps": [ "harbor" ], "after": [ "Q-SD-16-04", "Q-MAIN-13-05" ],
@@ -291,7 +291,7 @@
         { "kind": "KILL", "count": 4, "target": "elite", "maps": [ "harbor" ] },
         { "kind": "EXTRACT", "maps": [ "harbor" ], "cond": [ "lamp_lit" ] }
       ],
-      "reward": { "coins": 900, "xp_tier": "Boss", "xp": 2000, "items": [ { "item": "jeweled_egg", "count": 1 }, { "item": "pearl_necklace", "count": 1 } ], "title": "Keeper of the Light" }
+      "reward": { "coins": 450, "xp_tier": "Boss", "xp": 500, "items": [ { "item": "jeweled_egg", "count": 1 }, { "item": "pearl_necklace", "count": 1 } ], "title": "Keeper of the Light" }
     }
   ]
 }

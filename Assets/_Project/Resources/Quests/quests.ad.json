@@ -9,7 +9,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_badge", "maps": [ "valeria" ], "places": [ "v_guard_post" ] }
       ],
-      "reward": { "coins": 40, "xp_tier": "M" }
+      "reward": { "coins": 20, "xp_tier": "M" }
     },
     {
       "id": "Q-AD-01-02", "giver": "armor_dealer", "chapter": 1, "name": "Patrol", "type": "KILL", "maps": [ "valeria" ],
@@ -18,7 +18,7 @@
       "objectives": [
         { "kind": "KILL", "count": 12, "maps": [ "valeria" ] }
       ],
-      "reward": { "coins": 50, "xp_tier": "M", "items": [ { "item": "padded_jacket", "count": 1 } ] }
+      "reward": { "coins": 25, "xp_tier": "M", "items": [ { "item": "padded_jacket", "count": 1 } ] }
     },
     {
       "id": "Q-AD-01-03", "giver": "armor_dealer", "chapter": 1, "name": "Supplies", "type": "HANDIN",
@@ -38,7 +38,7 @@
       "objectives": [
         { "kind": "VISIT", "place": "v_warlord_lookout", "hold": 30 }
       ],
-      "reward": { "coins": 80, "crystals": 3, "xp_tier": "L" }
+      "reward": { "coins": 40, "crystals": 3, "xp_tier": "L" }
     },
 
     {
@@ -48,7 +48,7 @@
       "objectives": [
         { "kind": "KILL", "count": 10, "target": "raider", "maps": [ "suburbs" ] }
       ],
-      "reward": { "coins": 130, "xp_tier": "M", "items": [ { "item": "kevlar_vest", "count": 1 } ] }
+      "reward": { "coins": 60, "xp_tier": "M", "items": [ { "item": "kevlar_vest", "count": 1 } ] }
     },
     {
       "id": "Q-AD-02-02", "giver": "armor_dealer", "chapter": 2, "name": "Duty Roster", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
@@ -57,7 +57,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_patrol_plan", "maps": [ "suburbs" ], "places": [ "s_market_office" ] }
       ],
-      "reward": { "coins": 140, "xp_tier": "L" }
+      "reward": { "coins": 70, "xp_tier": "L" }
     },
     {
       "id": "Q-AD-02-03", "giver": "armor_dealer", "chapter": 2, "name": "The Fallen", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
@@ -66,7 +66,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_dog_tag", "count": 4, "maps": [ "suburbs" ], "places": [ "s_gas_station", "s_allee", "s_park", "s_schoolyard" ] }
       ],
-      "reward": { "coins": 180, "xp_tier": "L", "title": "Homecomer", "items": [ { "item": "biker_helmet", "count": 1 } ] }
+      "reward": { "coins": 90, "xp_tier": "L", "title": "Homecomer", "items": [ { "item": "biker_helmet", "count": 1 } ] }
     },
     {
       "id": "Q-AD-02-04", "giver": "armor_dealer", "chapter": 2, "name": "Situation Report", "type": "HANDIN",
@@ -77,7 +77,7 @@
         { "kind": "HANDIN", "item": "transmitter", "count": 1 },
         { "kind": "HANDIN", "item": "raider_orders", "count": 2 }
       ],
-      "reward": { "coins": 70, "crystals": 3, "xp_tier": "L", "items": [ { "item": "ghillie_poncho", "count": 1 } ] }
+      "reward": { "coins": 35, "crystals": 3, "xp_tier": "L", "items": [ { "item": "ghillie_poncho", "count": 1 } ] }
     },
 
     {
@@ -89,7 +89,7 @@
         { "kind": "HANDIN", "item": "battery_pack", "count": 2 },
         { "kind": "HANDIN", "item": "circuit_board", "count": 1 }
       ],
-      "reward": { "coins": 170, "xp_tier": "L" }
+      "reward": { "coins": 120, "xp_tier": "L" }
     },
     {
       "id": "Q-AD-03-02", "giver": "armor_dealer", "chapter": 3, "name": "Bridgehead", "type": "MULTI", "level": 4, "maps": [ "suburbs" ],
@@ -98,7 +98,7 @@
       "objectives": [
         { "kind": "RAIDS", "count": 3, "maps": [ "suburbs" ], "target": "raider", "min_kills": 5 }
       ],
-      "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "scav_coat", "count": 1 } ] }
+      "reward": { "coins": 150, "xp_tier": "XL", "items": [ { "item": "scav_coat", "count": 1 } ] }
     },
     {
       "id": "Q-AD-03-03", "giver": "armor_dealer", "chapter": 3, "name": "Gatehouse", "type": "VISIT", "level": 4, "maps": [ "suburbs" ],
@@ -107,13 +107,13 @@
       "objectives": [
         { "kind": "VISIT", "place": "s_gatehouse", "hold": 5 }
       ],
-      "reward": { "coins": 280, "xp_tier": "XL" }
+      "reward": { "coins": 140, "xp_tier": "XL" }
     },
     {
       "id": "Q-AD-03-04", "giver": "armor_dealer", "chapter": 3, "name": "The Plan", "type": "DIALOG",
       "offer": "I will be honest. We cannot starve the Captain out. But I know his gate. I had it designed when it still meant protection. It has two weak points: the blast point at the pillar and the gatehouse with the switch. One of them helps us. You decide.",
       "turnin": "Behind the gate: the Captain, his people, and everything he took. We take it back.",
-      "reward": { "coins": 100, "xp_tier": "M", "items": [ { "item": "bp_assault_rig", "count": 1 } ] }
+      "reward": { "coins": 50, "xp_tier": "M", "items": [ { "item": "bp_assault_rig", "count": 1 } ] }
     },
 
     {
@@ -123,7 +123,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "block_captain" }
       ],
-      "reward": { "coins": 500, "xp_tier": "Boss" }
+      "reward": { "coins": 250, "xp_tier": "Boss" }
     },
     {
       "id": "Q-AD-04-02", "giver": "armor_dealer", "chapter": 4, "name": "Radios", "type": "HANDIN", "after": [ "Q-AD-03-04" ],
@@ -132,7 +132,7 @@
       "objectives": [
         { "kind": "HANDIN", "item": "transmitter", "count": 3 }
       ],
-      "reward": { "coins": 220, "xp_tier": "L" }
+      "reward": { "coins": 190, "xp_tier": "L" }
     },
     {
       "id": "Q-AD-04-03", "giver": "armor_dealer", "chapter": 4, "name": "The Gate", "type": "CHOICE", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
@@ -149,7 +149,7 @@
           "objectives": [ { "kind": "VISIT", "place": "s_gatehouse", "hold": 12 } ],
           "reward": { "flags": [ "FLAG_AD_TOR_LEISE" ], "items": [ { "item": "lockpick_set", "count": 1 } ] } }
       ],
-      "reward": { "coins": 500, "crystals": 5, "xp_tier": "XL" }
+      "reward": { "coins": 250, "crystals": 5, "xp_tier": "XL" }
     },
     {
       "id": "Q-AD-04-04", "giver": "armor_dealer", "chapter": 4, "name": "Clean-Up", "type": "KILL", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-04-03" ],
@@ -158,7 +158,7 @@
       "objectives": [
         { "kind": "KILL", "count": 10, "target": "elite", "maps": [ "suburbs" ], "place": "s_sunset_heights" }
       ],
-      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "bp_mule_frame", "count": 1 } ] }
+      "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "bp_mule_frame", "count": 1 } ] }
     },
     {
       "id": "Q-AD-04-05", "giver": "armor_dealer", "chapter": 4, "name": "Honor Guard", "type": "STREAK", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
@@ -167,7 +167,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 3, "maps": [ "suburbs" ], "min_kills": 1, "place": "s_sunset_heights" }
       ],
-      "reward": { "coins": 800, "crystals": 5, "xp_tier": "XL", "title": "Guardsman", "cosmetic": "hat_helmet" }
+      "reward": { "coins": 400, "crystals": 5, "xp_tier": "XL", "title": "Guardsman", "cosmetic": "hat_helmet" }
     },
 
     {
@@ -177,7 +177,7 @@
       "objectives": [
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "suburbs" ], "cond": [ "wear:kevlar_vest", "wear:biker_helmet" ] }
       ],
-      "reward": { "coins": 180, "xp_tier": "L", "items": [ { "item": "raider_helmet", "count": 1 } ] }
+      "reward": { "coins": 90, "xp_tier": "L", "items": [ { "item": "raider_helmet", "count": 1 } ] }
     },
     {
       "id": "Q-AD-05-02", "giver": "armor_dealer", "chapter": 5, "rank": 2, "level": 7, "name": "Quarters", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-AD-05-01" ],
@@ -189,7 +189,7 @@
         { "kind": "HANDIN", "item": "hammer" },
         { "kind": "HANDIN", "item": "paint_can", "count": 2 }
       ],
-      "reward": { "coins": 260, "xp_tier": "L", "items": [ { "item": "windbreaker", "count": 1 } ] }
+      "reward": { "coins": 130, "xp_tier": "L", "items": [ { "item": "windbreaker", "count": 1 } ] }
     },
     {
       "id": "Q-AD-05-03", "giver": "armor_dealer", "chapter": 5, "rank": 2, "level": 10, "name": "Shift Whistle", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-AD-05-02" ],
@@ -199,7 +199,7 @@
         { "kind": "VISIT", "place": "i_gate_lodge", "hold": 20 },
         { "kind": "KILL", "count": 10, "target": "raider", "maps": [ "industrial" ] }
       ],
-      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "plate_carrier", "count": 1 } ] }
+      "reward": { "coins": 240, "xp_tier": "XL", "items": [ { "item": "plate_carrier", "count": 1 } ] }
     },
     {
       "id": "Q-AD-05-04", "giver": "armor_dealer", "chapter": 5, "rank": 3, "level": 13, "name": "Thick Skin", "type": "HANDIN", "after": [ "Q-AD-05-03" ],
@@ -210,7 +210,7 @@
         { "kind": "HANDIN", "item": "metal_plate", "count": 2 },
         { "kind": "HANDIN", "item": "fabric_roll", "count": 2 }
       ],
-      "reward": { "coins": 200, "xp_tier": "L", "items": [ { "item": "scav_coat", "count": 1 } ] }
+      "reward": { "coins": 100, "xp_tier": "L", "items": [ { "item": "scav_coat", "count": 1 } ] }
     },
 
     {
@@ -220,7 +220,7 @@
       "objectives": [
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "suburbs" ], "cond": [ "wear:ghillie_poncho", "dist:12" ] }
       ],
-      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "gas_mask", "count": 1 } ] }
+      "reward": { "coins": 250, "xp_tier": "XL", "items": [ { "item": "gas_mask", "count": 1 } ] }
     },
     {
       "id": "Q-AD-06-02", "giver": "armor_dealer", "chapter": 6, "rank": 3, "level": 17, "name": "Forced March", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-AD-06-01" ], "one_raid": true, "raid_minutes": 10,
@@ -233,7 +233,7 @@
         { "kind": "USE", "item": "rush_soda" },
         { "kind": "EXTRACT", "maps": [ "industrial" ] }
       ],
-      "reward": { "coins": 900, "xp_tier": "XL", "title": "Pathrunner", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+      "reward": { "coins": 450, "xp_tier": "XL", "title": "Pathrunner", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
     },
 
     {
@@ -243,7 +243,7 @@
       "objectives": [
         { "kind": "KILL", "count": 15, "target": "raider", "maps": [ "industrial" ], "cond": [ "night", "wear:night_ops_helmet" ] }
       ],
-      "reward": { "coins": 1300, "xp_tier": "XL", "items": [ { "item": "assault_rig", "count": 1 } ] }
+      "reward": { "coins": 650, "xp_tier": "XL", "items": [ { "item": "assault_rig", "count": 1 } ] }
     },
     {
       "id": "Q-AD-07-02", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 24, "name": "Under Load", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-AD-07-01" ],
@@ -252,7 +252,7 @@
       "objectives": [
         { "kind": "RAIDS", "count": 4, "maps": [ "industrial" ], "min_kills": 8, "target": "raider", "cond": [ "wear:assault_rig" ] }
       ],
-      "reward": { "coins": 2200, "xp_tier": "Boss", "items": [ { "item": "military_ruck", "count": 1 } ] }
+      "reward": { "coins": 1100, "xp_tier": "Boss", "items": [ { "item": "military_ruck", "count": 1 } ] }
     },
     {
       "id": "Q-AD-07-03", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 26, "name": "Steel for One Man", "type": "HANDIN", "after": [ "Q-AD-07-02" ],
@@ -263,7 +263,7 @@
         { "kind": "HANDIN", "item": "metal_plate", "count": 3 },
         { "kind": "HANDIN", "item": "charge_coil", "count": 2 }
       ],
-      "reward": { "coins": 800, "xp_tier": "Boss" }
+      "reward": { "coins": 540, "xp_tier": "Boss" }
     },
     {
       "id": "Q-AD-07-04", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 28, "name": "Foundation", "type": "STREAK", "maps": [ "industrial" ], "after": [ "Q-AD-07-03" ],
@@ -272,7 +272,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 3, "maps": [ "industrial" ], "min_kills": 8, "target": "raider", "cond": [ "wear:heavy_boots" ] }
       ],
-      "reward": { "coins": 1500, "xp_tier": "Boss", "items": [ { "item": "juggernaut_boots", "count": 1 } ] }
+      "reward": { "coins": 750, "xp_tier": "Boss", "items": [ { "item": "juggernaut_boots", "count": 1 } ] }
     },
     {
       "id": "Q-AD-07-05", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 31, "name": "Head Held High", "type": "BOSS", "maps": [ "industrial" ], "after": [ "Q-AD-07-04" ],
@@ -281,7 +281,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_foreman", "cond": [ "night", "wear:juggernaut_boots" ] }
       ],
-      "reward": { "coins": 750, "xp_tier": "Boss", "items": [ { "item": "juggernaut_helm", "count": 1 } ] }
+      "reward": { "coins": 380, "xp_tier": "Boss", "items": [ { "item": "juggernaut_helm", "count": 1 } ] }
     },
     {
       "id": "Q-AD-07-06", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 35, "name": "The Worst Day", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-AD-07-05" ],
@@ -292,7 +292,7 @@
         { "kind": "BOSS", "target": "the_compactor", "cond": [ "wear:juggernaut_boots", "wear:juggernaut_helm" ] },
         { "kind": "KILL", "count": 10, "target": "elite", "maps": [ "industrial" ], "cond": [ "wear:juggernaut_boots", "wear:juggernaut_helm" ] }
       ],
-      "reward": { "coins": 4000, "xp_tier": "Boss", "xp": 4000, "title": "Juggernaut", "items": [ { "item": "juggernaut_suit", "count": 1 } ] }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "title": "Juggernaut", "items": [ { "item": "juggernaut_suit", "count": 1 } ] }
     },
     {
       "id": "Q-AD-07-07", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 38, "name": "The Wall", "type": "STREAK", "maps": [ "industrial" ], "after": [ "Q-AD-07-06" ],
@@ -301,7 +301,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 5, "maps": [ "industrial" ], "min_kills": 10, "cond": [ "wear:juggernaut_suit", "wear:juggernaut_helm", "wear:juggernaut_boots" ] }
       ],
-      "reward": { "coins": 6500, "xp_tier": "Boss", "xp": 8000, "title": "The Wall", "items": [ { "item": "iron_stim", "count": 5 } ] }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 2000, "title": "The Wall", "items": [ { "item": "iron_stim", "count": 5 } ] }
     }
   ]
 }

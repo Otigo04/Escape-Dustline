@@ -356,16 +356,17 @@ namespace Dustline.Quests
         public static readonly string[] States = { "tutorial", "camp", "built", "rank2" };
         public static readonly string[] Givers = { "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer", Mara };
 
-        // XP steps of the masterplan (4.3)
+        // XP steps of the masterplan (4.3). A quarter of what they were up to 0.6.2: quests gave 70 % of all XP, now it is about
+        // a third (feedback 0.6.1, level 8 after some 20 good raids).
         public static int TierXp(string tier)
         {
             switch (tier)
             {
-                case "S": return 150;
-                case "M": return 400;
-                case "L": return 900;
-                case "XL": return 2000;
-                case "Boss": return 4000;
+                case "S": return 50;
+                case "M": return 100;
+                case "L": return 225;
+                case "XL": return 500;
+                case "Boss": return 1000;
                 default: return 0;
             }
         }

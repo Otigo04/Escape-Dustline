@@ -7,10 +7,11 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // Quests, two places, one view (questline masterplan). The Quests page of a trader: his questline by chapter on the
+    // Quests, two places, one view (questline masterplan). The Quests page of a trader: his quests on the
     // left (narrow), the picked quest as the main part of the page on the right with what he says, the objectives with their progress, the reward and the
     // buttons that move it on (accept, turn in, pick an option, deliver, a new crate, give up). The journal on the
-    // Character screen: every open quest of every giver, grouped into ready / active / available, the same right side.
+    // Character screen: the open quests of every giver, the same right side. The list is grouped by map, what can be done now on
+    // top, then the few quests these lead to, the finished ones folded away. Two filters: the map and the kind of work.
     // A chip switches to Mara's main story in both. Styled in Resources/UI/Quests.uss, every row has a fixed height so a
     // claim never moves the list. Remembers what is picked while the window is rebuilt.
     public sealed class QuestsView
@@ -54,29 +55,34 @@ namespace Dustline.UI
             if (!journal && stock == null)
                 story = true;
 
-            List<QuestDef> quests;
-            var sections = new List<(string title, List<QuestDef> quests)>();
-            if (journal && !story)
+            string giver = story ? QuestKinds.Mara : journal ? null : stock.Id;
+            // what can be done now, map by map; on one map what is ready first, then running, then new
+            var quests = new List<QuestDef>();
+            foreach (QuestStatus status in new[] { QuestStatus.Ready, QuestStatus.Active, QuestStatus.Available })
+                quests.AddRange(book.Journal(status).FindAll(q => giver == null || q.giver == giver));
+            List<QuestDef> done = book.Journal(QuestStatus.Done).FindAll(q => giver == null || q.giver == giver);
+            // at most the next few: they show what the open ones lead to
+            List<QuestDef> next = book.NextWave();
+            if (giver != null)
             {
-                quests = new List<QuestDef>();
-                foreach (var (status, title) in new[] { (QuestStatus.Ready, "Ready to turn in"), (QuestStatus.Active, "Active"), (QuestStatus.Available, "Available") })
-                {
-                    List<QuestDef> part = book.Journal(status);
-                    if (part.Count == 0)
-                        continue;
-                    sections.Add((title, part));
-                    quests.AddRange(part);
-                }
+                QuestDef upcoming = book.Upcoming(giver);
+                next = upcoming != null ? new List<QuestDef> { upcoming } : new List<QuestDef>();
             }
-            else
-                quests = book.Visible(story ? QuestKinds.Mara : stock.Id);
+            // the filter offers only maps there is something on; the rest of the page follows it
+            var maps = Maps(quests, done);
+            if (mapFilter != null && !maps.Contains(mapFilter))
+                mapFilter = null;
+            bool anyOpen = quests.Count > 0;
+            quests = quests.FindAll(Passes);
+            done = done.FindAll(Passes);
+            next = next.FindAll(Passes);
             List<QuestDef> deliveries = story || journal ? new List<QuestDef>() : book.DeliveriesTo(stock.Id);
             foreach (QuestDef q in quests)
                 if (book.IsNew(q))
                     fresh.Add(q.id);
             QuestDef pick = book.Def(selected);
-            if (pick == null || (!quests.Contains(pick) && !deliveries.Contains(pick)))
-                pick = FirstOpen(book, deliveries.Count > 0 ? deliveries : quests);
+            if (pick == null || (!quests.Contains(pick) && !deliveries.Contains(pick) && !done.Contains(pick) && !next.Contains(pick)))
+                pick = FirstOpen(book, deliveries.Count > 0 ? deliveries : quests.Count > 0 ? quests : next);
             selected = pick?.id;
 
             var root = UiKit.Div("trade", "quests");
@@ -93,42 +99,33 @@ namespace Dustline.UI
             TradeView.ScrollBar(list);
 
             list.Add(Chips(ctx, stock, book));
-            if (journal && !story)
-            {
-                foreach (var (title, part) in sections)
-                {
-                    list.Add(UiKit.Text(title, "quest-chapter"));
-                    foreach (QuestDef q in part)
-                        list.Add(Card(ctx, book, q, false));
-                }
-                if (sections.Count == 0)
-                    list.Add(WindowParts.Hint("No open quests. The traders give new ones as their rank grows, Mara's story is under Main story."));
-            }
-            else if (deliveries.Count > 0)
+            list.Add(Filters(ctx, maps));
+            if (deliveries.Count > 0)
             {
                 list.Add(UiKit.Text("Deliveries for you", "quest-chapter"));
                 foreach (QuestDef q in deliveries)
                     list.Add(Card(ctx, book, q, true));
             }
 
-            int shownChapter = -1;
-            int rank = story || journal ? 0 : book.World.TraderRank(stock.Id);
-            foreach (QuestDef q in journal && !story ? new List<QuestDef>() : quests)
+            foreach (string map in Maps(quests))
             {
-                QuestStatus status = book.Status(q);
-                // locked quests only of the next chapter, so the list shows what comes without spoiling all of it
-                if (status == QuestStatus.Locked && !story && q.Rank > rank + 1)
-                    continue;
-                int chapter = story ? q.act : q.chapter;
-                if (chapter != shownChapter)
-                {
-                    shownChapter = chapter;
-                    list.Add(UiKit.Text(ChapterTitle(stock, q), "quest-chapter"));
-                }
-                list.Add(Card(ctx, book, q, false));
+                list.Add(UiKit.Text(QuestLines.MapTitle(map), "quest-chapter"));
+                foreach (QuestDef q in quests)
+                    if (QuestLines.MapOf(q) == map)
+                        list.Add(Card(ctx, book, q, false));
             }
-            if (quests.Count == 0 && deliveries.Count == 0 && !(journal && !story))
-                list.Add(WindowParts.Hint(story ? "Mara has nothing for you yet." : "Nothing for you yet. Come back with a higher rank."));
+            if (quests.Count == 0 && deliveries.Count == 0)
+                list.Add(WindowParts.Hint(anyOpen ? "No open quest fits the filter." : story ? "Mara has nothing for you right now."
+                    : journal ? "No open quests right now." : "Nothing for you right now. Finish your open quests first."));
+
+            if (next.Count > 0)
+            {
+                bool waits = book.RunningCount() > 0 || book.Journal(QuestStatus.Available).Count > 0;
+                list.Add(UiKit.Text(waits ? "Finish the open quests, then:" : "Next", "quest-chapter", "quest-next"));
+                foreach (QuestDef q in next)
+                    list.Add(Card(ctx, book, q, false));
+            }
+            AddDone(list, ctx, book, done);
             root.Add(list);
             RevealPick(list, pick);
 
@@ -142,6 +139,124 @@ namespace Dustline.UI
 
             // looked at: they stop counting as new on the HUD (the cards keep their NEW while this window is open)
             book.MarkSeen(quests);
+        }
+
+        // ----- filter and groups -----
+
+        // null = every map; "" = work in the camp or on any map
+        string mapFilter;
+        QuestSort sortFilter = QuestSort.None;
+        // the row of choices that is open below the two filter buttons
+        enum Picking { Nothing, Map, Kind }
+        Picking picking;
+        // the finished quests: folded away, then one line per map, then the quests of that map
+        bool doneOpen;
+        string doneMap;
+
+        bool Passes(QuestDef q) =>
+            (mapFilter == null || QuestLines.MapOf(q) == mapFilter) && (sortFilter == QuestSort.None || (QuestLines.SortOf(q) & sortFilter) != 0);
+
+        // The maps of these quests in the order they open, "" (any map) last.
+        static List<string> Maps(params List<QuestDef>[] lists)
+        {
+            var maps = new List<string>();
+            foreach (List<QuestDef> quests in lists)
+                foreach (QuestDef q in quests)
+                    if (!maps.Contains(QuestLines.MapOf(q)))
+                        maps.Add(QuestLines.MapOf(q));
+            maps.Sort((a, b) => QuestLines.MapIndex(a).CompareTo(QuestLines.MapIndex(b)));
+            return maps;
+        }
+
+        // Two buttons, map and kind. A tap opens the choices below, a second one closes them.
+        VisualElement Filters(HubContext ctx, List<string> maps)
+        {
+            var box = UiKit.Div("quest-filters");
+            var row = UiKit.Div("quest-filter-row");
+            row.Add(FilterButton(ctx, Picking.Map, mapFilter == null ? "All maps" : QuestLines.MapShort(mapFilter), mapFilter != null));
+            row.Add(FilterButton(ctx, Picking.Kind, QuestLines.SortTitle(sortFilter), sortFilter != QuestSort.None));
+            box.Add(row);
+            if (picking == Picking.Nothing)
+                return box;
+
+            var choices = UiKit.Div("quest-filter-choices");
+            if (picking == Picking.Map)
+            {
+                choices.Add(FilterChoice(ctx, "All maps", mapFilter == null, () => mapFilter = null));
+                foreach (string map in maps)
+                {
+                    string value = map;
+                    choices.Add(FilterChoice(ctx, QuestLines.MapShort(map), mapFilter == map, () => mapFilter = value));
+                }
+            }
+            else
+                foreach (QuestSort sort in new[] { QuestSort.None, QuestSort.Bring, QuestSort.Fight, QuestSort.Explore })
+                {
+                    QuestSort value = sort;
+                    choices.Add(FilterChoice(ctx, QuestLines.SortTitle(sort), sortFilter == sort, () => sortFilter = value));
+                }
+            box.Add(choices);
+            return box;
+        }
+
+        VisualElement FilterButton(HubContext ctx, Picking what, string text, bool active)
+        {
+            var button = UiKit.Btn(text, () =>
+            {
+                picking = picking == what ? Picking.Nothing : what;
+                ctx.Host.Rebuild();
+            }, "tab", "plain", "quest-filter");
+            button.name = "quest-filter-" + what.ToString().ToLowerInvariant();
+            button.EnableInClassList("selected", active || picking == what);
+            return button;
+        }
+
+        VisualElement FilterChoice(HubContext ctx, string text, bool selected, System.Action choose)
+        {
+            var button = UiKit.Btn(text, () =>
+            {
+                choose();
+                picking = Picking.Nothing;
+                ctx.Host.Rebuild();
+            }, "tab", "plain", "quest-filter-choice");
+            button.EnableInClassList("selected", selected);
+            return button;
+        }
+
+        void AddDone(ScrollView list, HubContext ctx, QuestBook book, List<QuestDef> done)
+        {
+            if (done.Count == 0)
+                return;
+            list.Add(Fold(ctx, "quest-done", $"Completed  ({done.Count})", doneOpen, () => doneOpen = !doneOpen));
+            if (!doneOpen)
+                return;
+            foreach (string map in Maps(done))
+            {
+                string value = map;
+                List<QuestDef> here = done.FindAll(q => QuestLines.MapOf(q) == value);
+                VisualElement fold = Fold(ctx, "quest-done-" + map, $"{QuestLines.MapTitle(map)}  ({here.Count})", doneMap == map, () => doneMap = doneMap == value ? null : value);
+                fold.AddToClassList("quest-fold-map");
+                list.Add(fold);
+                if (doneMap != map)
+                    continue;
+                foreach (QuestDef q in here)
+                    list.Add(Card(ctx, book, q, false));
+            }
+        }
+
+        // A line that opens and closes what is below it.
+        static VisualElement Fold(HubContext ctx, string name, string text, bool open, System.Action toggle)
+        {
+            var fold = UiKit.Div("quest-fold");
+            fold.name = name;
+            fold.Add(UiKit.Text(open ? "-" : "+", "quest-fold-sign"));
+            fold.Add(UiKit.Text(text, "quest-fold-text"));
+            fold.RegisterCallback<ClickEvent>(e =>
+            {
+                toggle();
+                ctx.Host.Rebuild();
+            });
+            return fold;
         }
 
         // The page is as tall as the window has room for, so a long list scrolls instead of the window shrinking the
@@ -216,14 +331,6 @@ namespace Dustline.UI
             return row;
         }
 
-        static string ChapterTitle(TraderStock stock, QuestDef q)
-        {
-            if (q.IsStory)
-                return $"Act {q.act}";
-            string title = stock != null && q.chapter >= 1 && q.chapter <= stock.Ranks.Length ? stock.Ranks[q.chapter - 1].title : "";
-            return string.IsNullOrEmpty(title) ? $"Chapter {q.chapter}" : $"Chapter {q.chapter}  ·  {title}";
-        }
-
         VisualElement Card(HubContext ctx, QuestBook book, QuestDef q, bool delivery)
         {
             QuestStatus status = book.Status(q);
@@ -271,8 +378,9 @@ namespace Dustline.UI
         // the first open objective with its count, or why it is locked
         static string SubLine(QuestBook book, QuestDef q, QuestStatus status)
         {
+            // the next ones stand under "Finish the open quests": only a level or a rank is worth a word
             if (status == QuestStatus.Locked)
-                return book.LockReason(q);
+                return book.WaitsFor(q) ?? QuestLines.MapShort(QuestLines.MapOf(q));
             if (status == QuestStatus.Done)
                 return "Done";
             if (status == QuestStatus.Ready)
@@ -551,7 +659,7 @@ namespace Dustline.UI
                             }
                             abandonArmed = null;
                             if (book.Abandon(q.id) == QuestResult.Ok)
-                                ctx.Toast($"Abandoned: {q.name}. You can take it again any time");
+                                ctx.Toast($"Abandoned: {q.name}. You can take it again later");
                             ctx.Host.Rebuild();
                         }, "btn-small", "plain", "quest-abandon");
                         abandon.name = "quest-abandon";

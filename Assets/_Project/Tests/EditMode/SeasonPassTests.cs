@@ -306,12 +306,12 @@ namespace Dustline.Tests
         public void ChallengeProgressClaimOnceAndNotOutsideTheWindow()
         {
             PassService pass = Make();
-            PassTask kill = save.tasks.Find(t => t.id == "CH-S-6"); // 150 kills, from week 6
-            PassTask extract = save.tasks.Find(t => t.id == "CH-S-1"); // 10 extractions, week 1
+            PassTask kill = save.tasks.Find(t => t.id == "CH-S-6"); // 500 kills, from week 6
+            PassTask extract = save.tasks.Find(t => t.id == "CH-S-1"); // 30 extractions, week 1
             pass.OnEvent(new ProgressEvent { Name = "kill", Count = 200 });
             Assert.AreEqual(0, kill.count, "locked until week 6");
 
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 30; i++)
                 pass.OnEvent(new ProgressEvent { Name = "raid_extract", Count = 1 });
             Assert.IsTrue(extract.done);
             int sp = save.sp;
@@ -406,7 +406,7 @@ namespace Dustline.Tests
             save.sp = PassMath.SpAtTierStart(pack, 4); // tier 3
             save.premium = true;
             PassTask season = save.tasks.Find(t => t.id == "CH-S-1");
-            season.count = 10;
+            season.count = 30;
             season.done = true;
 
             now = pack.End.AddHours(1);

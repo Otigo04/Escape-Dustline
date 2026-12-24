@@ -10,7 +10,7 @@
         { "kind": "KILL", "count": 5, "maps": [ "valeria" ] },
         { "kind": "HANDIN", "item": "cigarettes", "count": 2 }
       ],
-      "reward": { "coins": 40, "xp_tier": "S", "items": [ { "item": "ammo_pistol", "count": 40 } ] }
+      "reward": { "coins": 20, "xp_tier": "S", "items": [ { "item": "ammo_pistol", "count": 40 } ] }
     },
     {
       "id": "Q-WD-01-02", "giver": "weapon_dealer", "chapter": 1, "name": "The Stock Book", "type": "FETCH", "maps": [ "valeria" ],
@@ -19,7 +19,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_supply_ledger", "maps": [ "valeria" ], "places": [ "v_ruin_cellar" ] }
       ],
-      "reward": { "coins": 50, "xp_tier": "M", "items": [ { "item": "pipe_smg", "count": 1 } ] }
+      "reward": { "coins": 25, "xp_tier": "M", "items": [ { "item": "pipe_smg", "count": 1 } ] }
     },
     {
       "id": "Q-WD-01-03", "giver": "weapon_dealer", "chapter": 1, "name": "Old Friend", "type": "HANDIN",
@@ -29,7 +29,7 @@
       "objectives": [
         { "kind": "DELIVER", "item": "q_dispatch_crate", "to": "scrap_dealer" }
       ],
-      "reward": { "coins": 30, "xp_tier": "S", "items": [ { "item": "rusty_bolts", "count": 4 } ] }
+      "reward": { "coins": 15, "xp_tier": "S", "items": [ { "item": "rusty_bolts", "count": 4 } ] }
     },
     {
       "id": "Q-WD-01-04", "giver": "weapon_dealer", "chapter": 1, "name": "Empties", "type": "HANDIN", "final": true,
@@ -40,7 +40,7 @@
         { "kind": "HANDIN", "item": "hammer", "count": 2 },
         { "kind": "HANDIN", "item": "rusty_bolts", "count": 1 }
       ],
-      "reward": { "coins": 25, "crystals": 3, "xp_tier": "M", "items": [ { "item": "scrap_crossbow", "count": 1 }, { "item": "bp_crossbow", "count": 1 } ] }
+      "reward": { "coins": 10, "crystals": 3, "xp_tier": "M", "items": [ { "item": "scrap_crossbow", "count": 1 }, { "item": "bp_crossbow", "count": 1 } ] }
     },
 
     {
@@ -50,7 +50,7 @@
       "objectives": [
         { "kind": "KILL", "count": 15, "cond": [ "weapon:sawed_off" ] }
       ],
-      "reward": { "coins": 120, "xp_tier": "M", "items": [ { "item": "ammo_pistol", "count": 40 } ] }
+      "reward": { "coins": 60, "xp_tier": "M", "items": [ { "item": "ammo_pistol", "count": 40 } ] }
     },
     {
       "id": "Q-WD-02-02", "giver": "weapon_dealer", "chapter": 2, "name": "Lot 77", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
@@ -59,7 +59,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_ammo_case", "maps": [ "suburbs" ], "places": [ "s_market_store" ] }
       ],
-      "reward": { "coins": 150, "xp_tier": "L", "deals": [ { "trader": "weapon_dealer", "item": "ammo_rifle_ap" } ] }
+      "reward": { "coins": 80, "xp_tier": "L", "deals": [ { "trader": "weapon_dealer", "item": "ammo_rifle_ap" } ] }
     },
     {
       "id": "Q-WD-02-03", "giver": "weapon_dealer", "chapter": 2, "name": "Scout", "type": "MULTI", "level": 4, "maps": [ "suburbs" ],
@@ -71,7 +71,7 @@
         { "kind": "VISIT", "place": "s_camp_school", "hold": 3 },
         { "kind": "FETCH", "item": "q_shipping_papers", "maps": [ "suburbs" ], "places": [ "s_market_office" ] }
       ],
-      "reward": { "coins": 130, "xp_tier": "L", "items": [ { "item": "service_pistol", "count": 1 } ] }
+      "reward": { "coins": 60, "xp_tier": "L", "items": [ { "item": "service_pistol", "count": 1 } ] }
     },
     {
       "id": "Q-WD-02-04", "giver": "weapon_dealer", "chapter": 2, "name": "Family Silver", "type": "HANDIN",
@@ -92,7 +92,7 @@
         { "kind": "HANDIN", "item": "raider_orders", "count": 3 },
         { "kind": "HANDIN", "item": "raider_ledger", "count": 1 }
       ],
-      "reward": { "coins": 250, "xp_tier": "L" }
+      "reward": { "coins": 220, "xp_tier": "L" }
     },
     {
       "id": "Q-WD-03-02", "giver": "weapon_dealer", "chapter": 3, "name": "The IOU", "type": "FETCH", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-WD-03-01" ],
@@ -101,7 +101,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_captain_iou", "maps": [ "suburbs" ], "places": [ "s_villa_safe" ] }
       ],
-      "reward": { "coins": 220, "xp_tier": "XL", "items": [ { "item": "bp_suppressor", "count": 1 } ] }
+      "reward": { "coins": 110, "xp_tier": "XL", "items": [ { "item": "bp_suppressor", "count": 1 } ] }
     },
     {
       "id": "Q-WD-03-03", "giver": "weapon_dealer", "chapter": 3, "name": "Final Notice", "type": "MULTI", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-WD-03-02" ],
@@ -112,7 +112,7 @@
         { "kind": "PLACE", "item": "q_final_notice", "place": "s_villa_desk", "hold": 3 },
         { "kind": "KILL", "count": 3, "target": "raider", "maps": [ "suburbs" ], "place": "s_sunset_heights" }
       ],
-      "reward": { "coins": 260, "xp_tier": "XL" }
+      "reward": { "coins": 130, "xp_tier": "XL" }
     },
     {
       "id": "Q-WD-03-04", "giver": "weapon_dealer", "chapter": 3, "name": "Recall", "type": "SEARCH", "level": 4, "maps": [ "suburbs" ],
@@ -121,7 +121,7 @@
       "objectives": [
         { "kind": "SEARCH", "count": 4, "maps": [ "suburbs" ], "container": "WeaponCase" }
       ],
-      "reward": { "coins": 200, "xp_tier": "L", "items": [ { "item": "ammo_rifle_ap", "count": 20 } ] }
+      "reward": { "coins": 100, "xp_tier": "L", "items": [ { "item": "ammo_rifle_ap", "count": 20 } ] }
     },
     {
       "id": "Q-WD-03-05", "giver": "weapon_dealer", "chapter": 3, "name": "The Dealer Confesses", "type": "CHOICE", "after": [ "Q-WD-03-04" ],
@@ -141,7 +141,7 @@
       "objectives": [
         { "kind": "KILL", "count": 20, "target": "raider", "cond": [ "rifle", "dist:15" ] }
       ],
-      "reward": { "coins": 500, "xp_tier": "XL" }
+      "reward": { "coins": 250, "xp_tier": "XL" }
     },
     {
       "id": "Q-WD-04-02", "giver": "weapon_dealer", "chapter": 4, "name": "The Red Notebook", "type": "FETCH", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-WD-03-03" ],
@@ -150,7 +150,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_red_notebook", "maps": [ "suburbs" ], "places": [ "s_villa_safe" ] }
       ],
-      "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "stash_map_industrial", "count": 1 } ] }
+      "reward": { "coins": 200, "xp_tier": "XL", "items": [ { "item": "stash_map_industrial", "count": 1 } ] }
     },
     {
       "id": "Q-WD-04-03", "giver": "weapon_dealer", "chapter": 4, "name": "Last Call", "type": "BOSS", "level": 4, "maps": [ "suburbs" ],
@@ -159,7 +159,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "block_captain" }
       ],
-      "reward": { "coins": 600, "crystals": 5, "xp_tier": "Boss", "title": "Last Call" }
+      "reward": { "coins": 300, "crystals": 5, "xp_tier": "Boss", "title": "Last Call" }
     },
     {
       "id": "Q-WD-04-04", "giver": "weapon_dealer", "chapter": 4, "name": "Regular", "type": "STREAK", "level": 4, "maps": [ "suburbs" ],
@@ -168,7 +168,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 5, "maps": [ "suburbs", "industrial" ] }
       ],
-      "reward": { "coins": 800, "xp_tier": "XL", "title": "Regular", "items": [ { "item": "bp_drum_mag", "count": 1 } ] }
+      "reward": { "coins": 400, "xp_tier": "XL", "title": "Regular", "items": [ { "item": "bp_drum_mag", "count": 1 } ] }
     },
 
     {
@@ -178,7 +178,7 @@
       "objectives": [
         { "kind": "KILL", "count": 15, "maps": [ "industrial" ], "cond": [ "energy" ] }
       ],
-      "reward": { "coins": 1000, "xp_tier": "XL" }
+      "reward": { "coins": 500, "xp_tier": "XL" }
     },
     {
       "id": "Q-WD-05-02", "giver": "weapon_dealer", "chapter": 5, "name": "The Collector", "type": "HANDIN", "level": 10, "maps": [ "industrial" ], "final": true,
@@ -197,7 +197,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_foreman" }
       ],
-      "reward": { "coins": 1500, "crystals": 10, "xp_tier": "Boss", "title": "Weapon Master", "cosmetic": "top_gold" }
+      "reward": { "coins": 750, "crystals": 10, "xp_tier": "Boss", "title": "Weapon Master", "cosmetic": "top_gold" }
     },
 
     {
@@ -208,7 +208,7 @@
         { "kind": "KILL", "count": 8, "cond": [ "weapon:pipe_smg" ] },
         { "kind": "KILL", "count": 8, "cond": [ "weapon:service_pistol" ] }
       ],
-      "reward": { "coins": 150, "xp_tier": "L", "items": [ { "item": "machine_pistol", "count": 1 } ] }
+      "reward": { "coins": 80, "xp_tier": "L", "items": [ { "item": "machine_pistol", "count": 1 } ] }
     },
     {
       "id": "Q-WD-06-02", "giver": "weapon_dealer", "chapter": 6, "rank": 2, "level": 8, "name": "Quiet Beer", "type": "KILL", "maps": [ "suburbs" ], "after": [ "Q-WD-06-01" ],
@@ -217,7 +217,7 @@
       "objectives": [
         { "kind": "KILL", "count": 6, "maps": [ "suburbs", "fields" ], "cond": [ "night", "weapon:scrap_crossbow" ] }
       ],
-      "reward": { "coins": 240, "xp_tier": "L", "items": [ { "item": "lever_rifle", "count": 1 } ] }
+      "reward": { "coins": 120, "xp_tier": "L", "items": [ { "item": "lever_rifle", "count": 1 } ] }
     },
     {
       "id": "Q-WD-06-03", "giver": "weapon_dealer", "chapter": 6, "rank": 2, "level": 10, "name": "Grandfather's Rifle", "type": "KILL", "maps": [ "suburbs" ], "after": [ "Q-WD-06-02" ],
@@ -226,7 +226,7 @@
       "objectives": [
         { "kind": "KILL", "count": 12, "maps": [ "suburbs", "fields", "industrial" ], "cond": [ "weapon:lever_rifle", "dist:12" ] }
       ],
-      "reward": { "coins": 420, "xp_tier": "L", "items": [ { "item": "ammo_rifle_hp", "count": 40 } ] }
+      "reward": { "coins": 210, "xp_tier": "L", "items": [ { "item": "ammo_rifle_hp", "count": 30 } ] }
     },
     {
       "id": "Q-WD-06-04", "giver": "weapon_dealer", "chapter": 6, "rank": 3, "level": 12, "name": "Spare Parts", "type": "MULTI", "maps": [ "suburbs" ], "after": [ "Q-WD-06-03" ],
@@ -237,7 +237,7 @@
         { "kind": "HANDIN", "item": "gunpowder", "count": 2 },
         { "kind": "KILL", "count": 10, "maps": [ "suburbs", "fields", "industrial" ], "cond": [ "night", "weapon:machine_pistol" ] }
       ],
-      "reward": { "coins": 480, "xp_tier": "L", "items": [ { "item": "burst_carbine", "count": 1 } ] }
+      "reward": { "coins": 240, "xp_tier": "L", "items": [ { "item": "burst_carbine", "count": 1 } ] }
     },
     {
       "id": "Q-WD-06-05", "giver": "weapon_dealer", "chapter": 6, "rank": 3, "level": 14, "name": "Big Pour", "type": "KILL", "maps": [ "industrial" ], "after": [ "Q-WD-06-04" ],
@@ -246,7 +246,7 @@
       "objectives": [
         { "kind": "KILL", "count": 12, "target": "raider", "maps": [ "industrial" ], "cond": [ "weapon:pump_shotgun" ] }
       ],
-      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 3 } ] }
+      "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 3 } ] }
     },
     {
       "id": "Q-WD-06-06", "giver": "weapon_dealer", "chapter": 6, "rank": 3, "level": 17, "name": "Three at a Time", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-WD-06-05" ],
@@ -256,7 +256,7 @@
         { "kind": "KILL", "count": 18, "maps": [ "industrial" ], "cond": [ "weapon:burst_carbine" ] },
         { "kind": "USE", "item": "focus_stim", "count": 2 }
       ],
-      "reward": { "coins": 1200, "xp_tier": "XL", "title": "Steady Pour", "items": [ { "item": "ammo_rifle_ap", "count": 60 } ] }
+      "reward": { "coins": 600, "xp_tier": "XL", "title": "Steady Pour", "items": [ { "item": "ammo_rifle_ap", "count": 30 } ] }
     },
 
     {
@@ -266,7 +266,7 @@
       "objectives": [
         { "kind": "KILL", "count": 20, "maps": [ "industrial" ], "cond": [ "weapon:drumbeat_smg" ] }
       ],
-      "reward": { "coins": 1200, "xp_tier": "XL", "items": [ { "item": "ammo_pistol_hp", "count": 80 } ] }
+      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "ammo_pistol_hp", "count": 30 } ] }
     },
     {
       "id": "Q-WD-07-02", "giver": "weapon_dealer", "chapter": 7, "rank": 4, "level": 22, "name": "Door Opener", "type": "BOSS", "maps": [ "industrial" ], "after": [ "Q-WD-07-01" ],
@@ -275,7 +275,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_compactor", "cond": [ "weapon:breacher" ] }
       ],
-      "reward": { "coins": 1300, "xp_tier": "Boss", "items": [ { "item": "battle_rifle", "count": 1 } ] }
+      "reward": { "coins": 650, "xp_tier": "Boss", "items": [ { "item": "battle_rifle", "count": 1 } ] }
     },
     {
       "id": "Q-WD-07-03", "giver": "weapon_dealer", "chapter": 7, "rank": 4, "level": 24, "name": "Full Bodied", "type": "KILL", "maps": [ "suburbs" ], "after": [ "Q-WD-07-02" ],
@@ -284,7 +284,7 @@
       "objectives": [
         { "kind": "KILL", "count": 20, "target": "raider", "maps": [ "suburbs", "industrial" ], "cond": [ "weapon:battle_rifle", "dist:15" ] }
       ],
-      "reward": { "coins": 1500, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 100 } ] }
+      "reward": { "coins": 750, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 30 } ] }
     },
     {
       "id": "Q-WD-07-04", "giver": "weapon_dealer", "chapter": 7, "rank": 4, "level": 26, "name": "Fine Mechanics", "type": "HANDIN", "after": [ "Q-WD-07-03" ],
@@ -295,7 +295,7 @@
         { "kind": "HANDIN", "item": "optic_lens", "count": 2 },
         { "kind": "HANDIN", "item": "reloading_press" }
       ],
-      "reward": { "coins": 1000, "xp_tier": "Boss" }
+      "reward": { "coins": 700, "xp_tier": "Boss" }
     },
     {
       "id": "Q-WD-07-05", "giver": "weapon_dealer", "chapter": 7, "rank": 5, "level": 30, "name": "Harvest Time", "type": "KILL", "maps": [ "industrial" ], "after": [ "Q-WD-07-04" ],
@@ -305,7 +305,7 @@
         { "kind": "KILL", "count": 40, "maps": [ "industrial" ], "cond": [ "weapon:harvester_lmg" ] },
         { "kind": "USE", "item": "iron_stim", "count": 2 }
       ],
-      "reward": { "coins": 3000, "xp_tier": "Boss", "items": [ { "item": "grinder_lmg", "count": 1 } ] }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "items": [ { "item": "harvester_lmg", "count": 1 } ] }
     },
     {
       "id": "Q-WD-07-06", "giver": "weapon_dealer", "chapter": 7, "rank": 5, "level": 34, "name": "One Shot", "type": "KILL", "maps": [ "industrial" ], "after": [ "Q-WD-07-05" ],
@@ -314,7 +314,7 @@
       "objectives": [
         { "kind": "KILL", "count": 15, "target": "elite", "maps": [ "industrial" ], "cond": [ "weapon:longshot", "dist:20" ] }
       ],
-      "reward": { "coins": 3000, "xp_tier": "Boss", "xp": 4000, "title": "Master Brewer", "items": [ { "item": "rail_gun", "count": 1 } ] }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "title": "Master Brewer", "items": [ { "item": "rail_gun", "count": 1 } ] }
     }
   ]
 }

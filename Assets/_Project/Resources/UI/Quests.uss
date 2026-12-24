@@ -15,6 +15,25 @@
 .quest-title-badge { margin-left: 16px; font-size: 24px; color: rgb(255, 214, 120); -unity-font-style: bold; }
 .quest-chapter { height: 48px; margin: 8px 0 0 6px; font-size: 34px; color: rgb(255, 204, 90); -unity-text-align: lower-left; flex-shrink: 0; }
 
+.quest-next { font-size: 28px; color: rgb(208, 198, 181); }
+
+/* the two filters and their choices; every line is tall enough for a thumb */
+.quest-filters { flex-shrink: 0; margin: 2px 0 0 0; }
+.quest-filter-row { flex-direction: row; flex-shrink: 0; }
+.quest-filter { flex-grow: 1; flex-shrink: 1; flex-basis: 0; height: 68px; margin: 0 6px; padding: 0 10px; font-size: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quest-filter .btn-label, .quest-filter-choice .btn-label { font-size: 28px; }
+.quest-filter-choices { flex-direction: row; flex-wrap: wrap; margin: 6px 0 0 0; padding: 6px 0; border-radius: 16px; background-color: rgba(0, 0, 0, 0.25); }
+.quest-filter-choice { height: 64px; margin: 4px 6px; padding: 0 18px; font-size: 26px; flex-shrink: 0; }
+
+/* finished quests: folded away */
+.quest-fold {
+    flex-direction: row; align-items: center; height: 72px; margin: 10px 6px 4px 6px; padding: 0 18px; flex-shrink: 0;
+    border-radius: 16px; background-color: rgba(0, 0, 0, 0.25);
+}
+.quest-fold-map { height: 64px; margin: 4px 6px 4px 30px; background-color: rgba(196, 146, 96, 0.09); }
+.quest-fold-sign { width: 34px; font-size: 38px; margin: 0; padding: 0; color: rgb(255, 204, 90); -unity-text-align: middle-center; }
+.quest-fold-text { font-size: 28px; margin: 0 0 0 10px; padding: 0; color: rgb(236, 226, 200); -unity-font-style: bold; }
+
 .quest-card {
     flex-direction: row; align-items: center; height: 96px; margin: 5px 6px; padding: 0 18px 0 10px; flex-shrink: 0;
     border-radius: 18px; background-color: rgba(196, 146, 96, 0.09); border-width: 3px; border-color: rgba(240, 206, 160, 0.08);

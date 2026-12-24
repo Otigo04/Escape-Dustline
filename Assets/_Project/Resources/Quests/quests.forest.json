@@ -10,7 +10,7 @@
         { "kind": "VISIT", "place": "f_ranger_house", "hold": 10 },
         { "kind": "VISIT", "place": "f_market_tree", "hold": 10 }
       ],
-      "reward": { "coins": 500, "xp_tier": "L" }
+      "reward": { "coins": 250, "xp_tier": "L" }
     },
     {
       "id": "Q-MAIN-9-02", "giver": "mara", "act": 9, "level": 19, "name": "The Search Book", "type": "FETCH", "maps": [ "forest" ], "after": [ "Q-MAIN-9-01" ],
@@ -19,7 +19,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_search_book", "maps": [ "forest" ], "places": [ "f_ranger_house" ] }
       ],
-      "reward": { "coins": 550, "xp_tier": "XL" }
+      "reward": { "coins": 280, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-9-03", "giver": "mara", "act": 9, "level": 20, "name": "Good Ice, Bad Ice", "type": "FETCH", "maps": [ "forest" ], "after": [ "Q-MAIN-9-02" ],
@@ -28,7 +28,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_pilot_log", "maps": [ "forest" ], "places": [ "f_plane" ] }
       ],
-      "reward": { "coins": 750, "xp_tier": "XL" }
+      "reward": { "coins": 380, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-9-04", "giver": "mara", "act": 9, "level": 21, "name": "The Poacher", "type": "BOSS", "maps": [ "forest" ], "after": [ "Q-MAIN-9-03" ],
@@ -37,7 +37,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_poacher" }
       ],
-      "reward": { "coins": 1200, "xp_tier": "Boss" }
+      "reward": { "coins": 600, "xp_tier": "Boss" }
     },
     {
       "id": "Q-MAIN-9-05", "giver": "mara", "act": 9, "level": 23, "name": "What Leaves No Tracks", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-MAIN-9-04" ],
@@ -47,7 +47,7 @@
         { "kind": "FETCH", "item": "q_gondola_ticket", "maps": [ "forest" ], "places": [ "f_gondola" ] },
         { "kind": "EXTRACT", "maps": [ "forest" ], "cond": [ "last_gondola" ] }
       ],
-      "reward": { "coins": 900, "xp_tier": "XL" }
+      "reward": { "coins": 450, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-9-06", "giver": "mara", "act": 9, "level": 28, "name": "Number Sixty-Four", "type": "MULTI", "final": true, "maps": [ "forest" ], "after": [ "Q-MAIN-9-05" ],
@@ -60,7 +60,7 @@
         { "kind": "PLACE", "item": "q_gondola_ticket", "place": "f_lodge", "hold": 5 },
         { "kind": "EXTRACT", "maps": [ "forest" ], "cond": [ "last_gondola" ] }
       ],
-      "reward": { "coins": 4000, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "longshot", "count": 1 } ], "title": "Last One Out" }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "longshot", "count": 1 } ], "title": "Last One Out" }
     },
 
     {
@@ -71,7 +71,7 @@
         { "kind": "VISIT", "place": "f_camp", "hold": 20 },
         { "kind": "USE", "item": "mre", "count": 2 }
       ],
-      "reward": { "coins": 480, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+      "reward": { "coins": 240, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 2 } ] }
     },
     {
       "id": "Q-QM-09-02", "giver": "quartermaster", "chapter": 9, "rank": 4, "level": 20, "name": "Clear Eyes", "type": "VISIT", "maps": [ "forest" ], "after": [ "Q-QM-09-01" ],
@@ -80,7 +80,7 @@
       "objectives": [
         { "kind": "VISIT", "place": "f_wolf_den", "hold": 20 }
       ],
-      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "antibiotics", "count": 2 } ] }
+      "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "antibiotics", "count": 2 } ] }
     },
     {
       "id": "Q-QM-09-03", "giver": "quartermaster", "chapter": 9, "rank": 4, "level": 24, "name": "Found", "type": "EXTRACT", "maps": [ "forest" ], "after": [ "Q-QM-09-02", "Q-MAIN-9-05" ],
@@ -89,7 +89,7 @@
       "objectives": [
         { "kind": "EXTRACT", "count": 2, "maps": [ "forest" ], "place": "f_exit_flare" }
       ],
-      "reward": { "coins": 1400, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
     },
 
     {
@@ -99,7 +99,7 @@
       "objectives": [
         { "kind": "KILL", "count": 5, "maps": [ "forest" ], "cond": [ "on_sled" ] }
       ],
-      "reward": { "coins": 550, "xp_tier": "L", "items": [ { "item": "shock_grenade", "count": 3 } ] }
+      "reward": { "coins": 280, "xp_tier": "L", "items": [ { "item": "shock_grenade", "count": 3 } ] }
     },
     {
       "id": "Q-WD-10-02", "giver": "weapon_dealer", "chapter": 10, "rank": 4, "level": 20, "name": "On the Rocks", "type": "KILL", "maps": [ "forest" ], "after": [ "Q-WD-10-01" ],
@@ -108,7 +108,7 @@
       "objectives": [
         { "kind": "KILL", "count": 6, "maps": [ "forest" ], "place": "f_lake" }
       ],
-      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 80 } ] }
+      "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 30 } ] }
     },
     {
       "id": "Q-WD-10-03", "giver": "weapon_dealer", "chapter": 10, "rank": 4, "level": 24, "name": "Fair Chase", "type": "BOSS", "maps": [ "forest" ], "after": [ "Q-WD-10-02", "Q-WD-08-03", "Q-MAIN-9-04" ],
@@ -117,7 +117,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_poacher", "cond": [ "weapon:hunting_rifle" ] }
       ],
-      "reward": { "coins": 850, "xp_tier": "Boss", "items": [ { "item": "military_ruck", "count": 1 } ] }
+      "reward": { "coins": 420, "xp_tier": "Boss", "items": [ { "item": "military_ruck", "count": 1 } ] }
     },
 
     {
@@ -129,7 +129,7 @@
         { "kind": "VISIT", "place": "f_stone_circle", "hold": 3 },
         { "kind": "VISIT", "place": "f_sled_start", "hold": 3 }
       ],
-      "reward": { "coins": 600, "xp_tier": "L", "items": [ { "item": "scav_coat", "count": 1 } ] }
+      "reward": { "coins": 300, "xp_tier": "L", "items": [ { "item": "scav_coat", "count": 1 } ] }
     },
     {
       "id": "Q-AD-10-02", "giver": "armor_dealer", "chapter": 10, "rank": 3, "level": 20, "name": "Three Winters", "type": "STREAK", "maps": [ "forest" ], "after": [ "Q-AD-10-01" ],
@@ -138,7 +138,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 3, "min_kills": 5, "maps": [ "forest" ] }
       ],
-      "reward": { "coins": 1300, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+      "reward": { "coins": 650, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
     },
     {
       "id": "Q-AD-10-03", "giver": "armor_dealer", "chapter": 10, "rank": 4, "level": 22, "name": "Good Timber", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-AD-10-02" ],
@@ -148,7 +148,7 @@
         { "kind": "KILL", "count": 10, "target": "raider", "maps": [ "forest" ], "place": "f_sawmill_yard" },
         { "kind": "VISIT", "place": "f_sawmill", "hold": 25 }
       ],
-      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "composite_plate", "count": 1 } ] }
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "composite_plate", "count": 1 } ] }
     },
     {
       "id": "Q-AD-10-04", "giver": "armor_dealer", "chapter": 10, "rank": 4, "level": 25, "name": "An Uninvited Guest", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-AD-10-03", "Q-MAIN-9-05" ],
@@ -158,7 +158,7 @@
         { "kind": "VISIT", "place": "f_lodge", "hold": 25 },
         { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "forest" ] }
       ],
-      "reward": { "coins": 1200, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
     },
 
     {
@@ -168,7 +168,7 @@
       "objectives": [
         { "kind": "SEARCH", "count": 5, "maps": [ "forest" ], "place": "f_market" }
       ],
-      "reward": { "coins": 600, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 2 } ] }
+      "reward": { "coins": 300, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 2 } ] }
     },
     {
       "id": "Q-SD-09-02", "giver": "scrap_dealer", "chapter": 9, "rank": 4, "level": 19, "name": "Let There Be Light", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-SD-09-01" ],
@@ -178,7 +178,7 @@
         { "kind": "PLACE", "item": "car_battery", "place": "f_market_tree", "hold": 5 },
         { "kind": "VISIT", "place": "f_carousel", "hold": 20 }
       ],
-      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "music_box", "count": 1 } ] }
+      "reward": { "coins": 350, "xp_tier": "XL", "items": [ { "item": "music_box", "count": 1 } ] }
     },
     {
       "id": "Q-SD-09-03", "giver": "scrap_dealer", "chapter": 9, "rank": 4, "level": 21, "name": "The Honest Road", "type": "MULTI", "one_raid": true, "maps": [ "forest" ], "after": [ "Q-SD-09-02" ],
@@ -188,7 +188,7 @@
         { "kind": "VISIT", "place": "f_boathouse", "hold": 5 },
         { "kind": "SEARCH", "count": 2, "maps": [ "forest" ], "place": "f_lake" }
       ],
-      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+      "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
     },
     {
       "id": "Q-SD-09-04", "giver": "scrap_dealer", "chapter": 9, "rank": 4, "level": 26, "name": "Three Rolls of Silver", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-SD-09-03", "Q-MAIN-9-05" ],
@@ -198,7 +198,7 @@
         { "kind": "PLACE", "item": "silver_coins", "count": 3, "place": "f_stone_circle", "hold": 5 },
         { "kind": "VISIT", "place": "f_stone_circle", "hold": 30, "cond": [ "night" ] }
       ],
-      "reward": { "coins": 650, "xp_tier": "XL", "items": [ { "item": "ruby_brooch", "count": 1 } ] }
+      "reward": { "coins": 320, "xp_tier": "XL", "items": [ { "item": "ruby_brooch", "count": 1 } ] }
     }
   ]
 }
