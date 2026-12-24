@@ -177,5 +177,24 @@ namespace Dustline.Tests
                 Assert.Less(Enumerable.Range(1, row.Length - 1).Count(i => row[i] == row[i - 1]), row.Length * 0.15f, c.Scene);
             }
         }
+
+        // Where the map has ground of its own, the border starts just above its sheets: in one height they would flicker.
+        [Test]
+        public void OverTheGroundOfAMap_TheBorderStaysAboveIt()
+        {
+            foreach (MapBorder.Course c in MapBorders.All.Where(c => c.Over))
+                foreach (var layer in MapBorder.Ground(c))
+                    foreach (Vector3 p in layer.Value)
+                        Assert.GreaterOrEqual(p.y, MapBorder.Sheets - 0.0001f, $"{c.Scene} {c.Name} {layer.Key} at {p}");
+        }
+
+        // The great hall of Old Tungelheim reaches out over the gardens: a tree beside it must not cover a player in it.
+        [Test]
+        public void BesideTheGreatHall_NothingHidesWhoIsInIt()
+        {
+            Rect hall = MapBorders.OldTownGardens.Annex.Value;
+            Assert.Less(MapBorder.HighestAt(MapBorders.OldTownGardens, new Vector2(hall.xMin - 0.5f, hall.center.y)), 2f);
+            Assert.Greater(MapBorder.HighestAt(MapBorders.OldTownGardens, new Vector2(hall.xMax + 5f, hall.center.y)), 100f);
+        }
     }
 }

@@ -25,7 +25,7 @@ namespace Dustline.EditorTools
 
         public static Transform Build(Transform level, string scene)
         {
-            var root = new GameObject("Edge").transform;
+            var root = new GameObject(MapBorder.Root).transform;
             root.SetParent(level, false);
             SuburbsMeshStore store = SuburbsAssetStore.Create(Meshes + scene + "_Border.asset");
             var made = new List<Object>();
@@ -109,7 +109,7 @@ namespace Dustline.EditorTools
                     continue;
                 var (x, z, near) = patch.Key;
                 // "Chunk" and "Forest": the camera never hides them (OcclusionFader)
-                Mesh mesh = SuburbsPalette.Flatten($"{(near ? "Chunk Edge" : "Forest")} {course.Name}{x} {z}", patch.Value);
+                Mesh mesh = SuburbsPalette.Flatten($"{(near ? "Chunk Edge" : MapBorder.FarRow)} {course.Name}{x} {z}", patch.Value);
                 Show(root, mesh, SuburbsPalette.Material, near ? ShadowCastingMode.On : ShadowCastingMode.Off, store);
             }
         }

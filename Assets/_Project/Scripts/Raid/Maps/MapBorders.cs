@@ -199,6 +199,8 @@ namespace Dustline.Raid
             Tall = "Oak*2 Birch*2 Beech*3", Young = "Young_Leaf*3 Sapling*3", Shrubs = "Thorn*5 Hazel*3 Bramble", Small = "Grass*4 Flowers*4",
             Own = p => Mathf.Max(p.y - 54f, p.x - OldTownLayout.Half - 4f) > 0f && p.x > -OldTownLayout.Half && p.y > -OldTownLayout.Half ? Mathf.Min(HouseFree(p), Mathf.Abs(p.x - 3f) - 26f) : -1f,
             Ways = new[] { new Way(new[] { new Vector2(78f, -30f), new Vector2(114f, -30f) }, 5.4f, WayKind.Free) },
+            // the great hall
+            Annex = Rect.MinMaxRect(-23f, 54f, 29f, 78f),
         });
 
         // the same behind the great hall, which reaches farther north

@@ -30,6 +30,9 @@ namespace Dustline.Raid
         const float Diagonal = 0.70710678f;
         // so far the edge of the raised ground dips into the ground of the map
         const float Under = 0.06f;
+        // the sheets of the maps (paving, needles, verges) lie up to here; two surfaces in this range flicker
+        const float Clear = 0.05f;
+        public const float Sheets = 0.022f;
 
         public sealed class Way
         {
@@ -108,6 +111,8 @@ namespace Dustline.Raid
             public Func<Vector2, float> Own;
             // nothing grows or stands there
             public Func<Vector2, bool> Keep;
+            // a part of the map that reaches out over the edge of this course: nothing may hide a player in there either
+            public Rect? Annex;
             // the relief is this much of the usual one
             public float Relief = 1f;
             // above 0: the ground never falls below this, it lies over the ground the map has out there
@@ -306,7 +311,7 @@ namespace Dustline.Raid
                 for (int l = 0; l < layers.Length; l++)
                     shares[l] = Share(c, p, layers[l]);
                 known[i, k] = true;
-                heights[p] = HeightAt(c, p) - (c.Over ? Under : 0f);
+                heights[p] = c.Over ? HeightAt(c, p) - Under : OffTheSheets(HeightAt(c, p));
                 return grid[i, k] = new Corner(p, shares);
             }
 
@@ -321,14 +326,13 @@ namespace Dustline.Raid
                 // on the plane of the whole triangle: the cut pieces join without a gap
                 float ha = heights[a], hb = heights[b], hd = heights[d], area = Cross(b - a, d - a);
                 Vector3 Lift(Vector2 p) => new Vector3(p.x, ha + (hb - ha) * Cross(p - a, d - a) / area + (hd - ha) * Cross(b - a, p - a) / area, p.y);
-                for (int i = 2; i < shape.Count; i++)
-                {
-                    if (Mathf.Abs(Cross(shape[i - 1].At - shape[0].At, shape[i].At - shape[0].At)) < 1e-5f)
-                        continue;
-                    list.Add(Lift(shape[0].At));
-                    list.Add(Lift(shape[i - 1].At));
-                    list.Add(Lift(shape[i].At));
-                }
+                List<Vector3> points = shape.ConvertAll(s => Lift(s.At));
+                if (c.Over)
+                    points = Above(points, Sheets);
+                Vector2 On(int i) => new Vector2(points[i].x - points[0].x, points[i].z - points[0].z);
+                for (int i = 2; i < points.Count; i++)
+                    if (Mathf.Abs(Cross(On(i - 1), On(i))) >= 1e-5f)
+                        list.AddRange(new[] { points[0], points[i - 1], points[i] });
             }
 
             for (int i = 1; i < xs.Length; i++)
@@ -355,6 +359,26 @@ namespace Dustline.Raid
                 }
             return result;
         }
+
+        // The part of a flat shape over a height: where the map has ground of its own, the border begins just above it. Going
+        // through it the two would flicker along the whole line.
+        static List<Vector3> Above(List<Vector3> shape, float height)
+        {
+            var kept = new List<Vector3>();
+            for (int i = 0; i < shape.Count; i++)
+            {
+                Vector3 a = shape[i], b = shape[(i + 1) % shape.Count];
+                if (a.y >= height)
+                    kept.Add(a);
+                if (a.y >= height != b.y >= height)
+                    kept.Add(Vector3.Lerp(a, b, (height - a.y) / (b.y - a.y)));
+            }
+            return kept;
+        }
+
+        // No corner of the border lies in the thin range where the verges and needles of a map reach out over it, so it crosses
+        // them on a short line and does not run along with them for a meter.
+        public static float OffTheSheets(float height) => height >= Clear ? height : height >= Clear * 0.5f ? Clear : Mathf.Min(height, 0f);
 
         static void Split(List<Corner> shape, int layer, out List<Corner> inside, out List<Corner> outside)
         {
@@ -390,16 +414,27 @@ namespace Dustline.Raid
 
         // ----- plants and what else stands there -----
 
+        public const string Root = "Edge", FarRow = "Forest";
+
+        // The far rows are merged without a fade: they stand outside and HighestAt keeps each of them below the look of the
+        // camera at a player, so they never come between the two (MapBorderTests.Things_StayBelowTheLookOfTheCamera).
+        public static bool IsFarRow(Renderer r) => r.name.StartsWith(FarRow + " ") && r.transform.parent != null && r.transform.parent.name == Root;
+
         // How high something may be at p without hiding a player who stands on the map: along the look of the camera, from p
         // to the first place he can stand on.
         public static float HighestAt(Course c, Vector2 p)
         {
+            float map = HighestAt(Rect.MinMaxRect(-c.HalfX, -c.HalfZ, c.HalfX, c.HalfZ), p);
+            return c.Annex.HasValue ? Mathf.Min(map, HighestAt(c.Annex.Value, p)) : map;
+        }
+
+        static float HighestAt(Rect area, Vector2 p)
+        {
             float near = 0f, far = float.MaxValue;
             for (int axis = 0; axis < 2; axis++)
             {
-                float half = axis == 0 ? c.HalfX : c.HalfZ, at = axis == 0 ? p.x : p.y;
-                near = Mathf.Max(near, (-half - at) / Diagonal);
-                far = Mathf.Min(far, (half - at) / Diagonal);
+                near = Mathf.Max(near, (area.min[axis] - p[axis]) / Diagonal);
+                far = Mathf.Min(far, (area.max[axis] - p[axis]) / Diagonal);
             }
             return near >= far ? float.MaxValue : 0.8f + near * LookDown;
         }

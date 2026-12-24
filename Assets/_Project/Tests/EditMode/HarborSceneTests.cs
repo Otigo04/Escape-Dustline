@@ -114,7 +114,7 @@ namespace Dustline.Tests
             {
                 foreach (MeshRenderer r in GameObject.Find(Level).GetComponentsInChildren<MeshRenderer>())
                 {
-                    if (!r.enabled || new[] { "Chunk ", "Ground", "Floor", "Light_", "Glow_" }.Any(r.name.StartsWith) || r.bounds.size.y < 1f || r.GetComponentInParent<StoreyBuilding>() != null)
+                    if (!r.enabled || new[] { "Chunk ", "Ground", "Floor", "Light_", "Glow_" }.Any(r.name.StartsWith) || MapBorder.IsFarRow(r) || r.bounds.size.y < 1f || r.GetComponentInParent<StoreyBuilding>() != null)
                         continue;
                     if (Mathf.Max(r.bounds.size.x, r.bounds.size.z) > 14f)
                         Assert.IsNotNull(r.GetComponentInParent<CameraRig.FadeGroup>(), r.name);
