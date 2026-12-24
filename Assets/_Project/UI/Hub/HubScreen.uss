@@ -997,6 +997,7 @@
 .rs-diff-easy { background-color: rgb(94, 217, 123); }
 .rs-diff-medium { background-color: rgb(242, 163, 58); }
 .rs-diff-hard { background-color: rgb(217, 83, 79); }
+.rs-diff-veryhard { background-color: rgb(146, 56, 178); color: rgb(250, 240, 255); }
 .rs-detail { flex-grow: 1; flex-shrink: 1; padding: 16px 22px; border-radius: 22px; background-color: rgba(20, 17, 15, 0.82); border-width: 3px; border-color: rgba(240, 206, 160, 0.1); margin-right: 100px; }
 .rs-detail-head { flex-direction: row; align-items: center; }
 .rs-title { font-size: 46px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 18px; }

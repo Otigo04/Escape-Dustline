@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace Dustline.Raid
 {
-    // How many enemies a raid has. Every map has a range (RaidMap.EnemiesMin to EnemiesMax, the boss included); the raid rolls
+    // How many enemies a raid has. Every map has a range (RaidMap.EnemiesMin to EnemiesMax, the boss included,
+    // the lower end higher on hard maps, DifficultyRules.Fewest); the raid rolls
     // a number in it and takes squads away from the scene until it fits. Nobody comes later: whoever an event or a boss
     // brings along is swapped for somebody far away (MakeRoom), so the number never grows and cleared stays cleared.
     // Not in the tutorial and not in the cheat arena. Beginners in Valeria have rules of their own (BeginnerValeria).
@@ -174,7 +175,7 @@ namespace Dustline.Raid
             }
 
             int left = 0;
-            int[] keep = Choose(squads, start, Roll(map.EnemiesMin, map.EnemiesMax, night, random), random);
+            int[] keep = Choose(squads, start, Roll(DifficultyRules.Fewest(map), map.EnemiesMax, night, random), random);
             for (int i = 0; i < keep.Length; i++)
             {
                 left += keep[i];

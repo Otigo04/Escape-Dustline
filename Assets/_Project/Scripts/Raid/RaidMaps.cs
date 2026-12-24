@@ -4,7 +4,9 @@ namespace Dustline.Raid
     {
         Easy,
         Medium,
-        Hard
+        Hard,
+        // last, so saved numbers stay valid; shown as "Very Hard" (DifficultyRules)
+        VeryHard
     }
 
     // A place to raid, as shown on the map screen. A map without a scene is only announced.
@@ -114,7 +116,7 @@ namespace Dustline.Raid
                 Id = "depot", Name = "Tungelheim Depot", Short = "Rail Depot", EnemiesMin = 15, EnemiesMax = 21, UnlockLevel = 12, Pin = new UnityEngine.Vector2(0.4129f, 0.6862f),
                 Tagline = "Freight trains that still run",
                 Description = "The freight yard between the Suburbs and the river. Trains roll through on a timetable: they block your way, cover you, or run you over. The best crates ride on them.",
-                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads, guards on the trains", Loot = "Uncommon to epic", Boss = "The Switchman",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Raiders in squads, guards on the trains", Loot = "Uncommon to epic", Boss = "The Switchman",
                 Scene = Dustline.Core.SceneNames.RaidDepot,
                 Clock = new RaidClockSettings { Minutes = 18f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
                 Spawns = DepotLayout.PlayerStarts,
@@ -126,7 +128,7 @@ namespace Dustline.Raid
                 Id = "quarry", Name = "Kestrel Quarry", Short = "Quarry", EnemiesMin = 17, EnemiesMax = 24, UnlockLevel = 14, Pin = new UnityEngine.Vector2(0.5733f, 0.9343f),
                 Tagline = "A deep pit, one ramp, live charges",
                 Description = "Terraces cut into the rock with a single ramp down. Sirens warn before each blast, and each blast opens a new way through the rubble. Whoever holds the rim holds the pit.",
-                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders with explosives", Loot = "Rare to epic", Boss = "The Powderman",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Raiders with explosives", Loot = "Rare to epic", Boss = "The Powderman",
                 Scene = Dustline.Core.SceneNames.RaidQuarry,
                 Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
                 Spawns = QuarryLayout.PlayerStarts,
@@ -138,7 +140,7 @@ namespace Dustline.Raid
                 Id = "harbor", Name = "Rust Harbor", Short = "Harbor", EnemiesMin = 18, EnemiesMax = 26, UnlockLevel = 15, Pin = new UnityEngine.Vector2(0.5733f, 0.6675f),
                 Tagline = "Take the boat, mind the jungle",
                 Description = "A harbor around its basin, and the quickest way across is the boat you steer yourself. A freighter with its lamps still on, a street of neon, a village on stilts, a casino that floats. " +
-                              "And a forest that came with the bananas. No help comes for the raiders: what you clear stays clear.",
+                              "And a forest that came with the bananas. Nobody new comes: what you clear stays clear.",
                 Difficulty = RaidDifficulty.Hard, Enemies = "Raiders and elite guards", Loot = "Rare to epic", Boss = "The Dschungelmungel",
                 Scene = Dustline.Core.SceneNames.RaidHarbor,
                 // no waves, not even when the time is up
@@ -150,7 +152,7 @@ namespace Dustline.Raid
                 Id = "oldtown", Name = "Old Tungelheim", Short = "Old Town", EnemiesMin = 18, EnemiesMax = 26, UnlockLevel = 17, Pin = new UnityEngine.Vector2(0.4155f, 0.4688f),
                 Tagline = "House to house below the town hall",
                 Description = "Three towns on top of each other: roofs with bridges and long jumps, flats somebody left in a hurry, a tram tunnel below. " +
-                              "While the clock of the town hall strikes, nobody hears your shots. Nobody comes to help the raiders either: what you clear stays clear.",
+                              "While the clock of the town hall strikes, nobody hears your shots. Nobody new comes: what you clear stays clear.",
                 Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, snipers on the roofs", Loot = "Rare to legendary", Boss = "The Bullnuss",
                 Scene = Dustline.Core.SceneNames.RaidOldTown,
                 // no waves, not even when the time is up: the storm is all that pushes (StormToll)
@@ -162,7 +164,7 @@ namespace Dustline.Raid
                 Id = "forest", Name = "Blackpine Forest", Short = "Blackpine", EnemiesMin = 17, EnemiesMax = 25, UnlockLevel = 18, Pin = new UnityEngine.Vector2(0.2551f, 0.4523f),
                 Tagline = "High in the north, where the winter stayed",
                 Description = "A cold plateau above the old town, in the shadow of the mountains. Down in the valley the wheat is ripe, up here the snow never left. Footprints show who passed and how long ago. The hunting lodge in the clearing belongs to a man who does not like guests.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Hunters, traps, few but deadly", Loot = "Rare to legendary", Boss = "The Poacher",
+                Difficulty = RaidDifficulty.VeryHard, Enemies = "Hunters, traps, few but deadly", Loot = "Rare to legendary", Boss = "The Poacher",
                 Scene = Dustline.Core.SceneNames.RaidForest,
                 Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
                 Spawns = ForestLayout.PlayerStarts,
@@ -174,15 +176,15 @@ namespace Dustline.Raid
                 Id = "mine", Name = "Hollow Mine", Short = "Hollow Mine", UnlockLevel = 20, Pin = new UnityEngine.Vector2(0.0934f, 0.4454f),
                 Tagline = "Underground, and the lamps are out",
                 Description = "Tunnels on three levels below the old headframe. It is dark, so your lamp shows you the way and shows you to everybody else. The lift is the only quick way out.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders in the dark", Loot = "Epic to legendary", Boss = "The Lampman"
+                Difficulty = RaidDifficulty.VeryHard, Enemies = "Elite raiders in the dark", Loot = "Epic to legendary", Boss = "The Lampman"
             },
             new RaidMap
             {
                 Id = "checkpoint", Name = "Checkpoint Zero", Short = "Checkpoint 0", EnemiesMin = 20, EnemiesMax = 28, UnlockLevel = 22, UnlockQuest = "Q-MAIN-4-03", Pin = new UnityEngine.Vector2(0.2091f, 0.2631f),
                 Tagline = "The wall across the Dustline",
                 Description = "The old border crossing, now the fortress of the raiders. A walk on top of the wall, searchlights below it, an alarm that locks the gate, and five ways through for whoever looks. " +
-                              "No help comes for the raiders: what you clear stays clear.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, turrets, heavy armor", Loot = "Epic to legendary", Boss = "Paulingo",
+                              "Nobody new comes: what you clear stays clear.",
+                Difficulty = RaidDifficulty.VeryHard, Enemies = "Elite raiders, turrets, heavy armor", Loot = "Epic to legendary", Boss = "Paulingo",
                 Scene = Dustline.Core.SceneNames.RaidCheckpoint,
                 // no waves, not even when the time is up
                 Clock = new RaidClockSettings { Minutes = 24f, Reinforcements = false },
@@ -193,7 +195,7 @@ namespace Dustline.Raid
                 Id = "signal", Name = "Signal Mountain", Short = "Signal Mtn.", UnlockLevel = 25, UnlockQuest = "Q-MAIN-5-02", Pin = new UnityEngine.Vector2(0.526f, 0.2037f),
                 Tagline = "The voice that gives the orders",
                 Description = "A radio station above the clouds. Every order in Haldenmark was read out here. Switch the transmitters off one by one, while the whole mountain hears you do it.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "The best the raiders have left", Loot = "Epic to legendary", Boss = "The Announcer"
+                Difficulty = RaidDifficulty.VeryHard, Enemies = "The best the raiders have left", Loot = "Epic to legendary", Boss = "The Announcer"
             },
         };
 
