@@ -16,6 +16,8 @@ namespace Dustline.Pass
         public bool premium;
         // crystals, store, grant
         public string premiumSource = "";
+        // what premium gives at once was paid; older files lack it, then it is paid on the next load
+        public bool instantPaid;
         public List<int> claimedFree = new List<int>();
         public List<int> claimedPremium = new List<int>();
         public List<int> skipped = new List<int>();
@@ -37,6 +39,7 @@ namespace Dustline.Pass
             daySp = 0;
             premium = false;
             premiumSource = "";
+            instantPaid = false;
             claimedFree.Clear();
             claimedPremium.Clear();
             skipped.Clear();

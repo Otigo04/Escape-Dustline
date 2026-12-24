@@ -179,7 +179,7 @@ namespace Dustline.Save
         // A bigger storage after an upgrade. The grid only ever grows.
         void ApplyBuildingLevels()
         {
-            int columns = BuildingLevels.StorageColumns(Buildings.Level("storage"));
+            int columns = BuildingLevels.StorageColumns(Buildings.Level("storage")) + ExtraStorageColumns;
             if (columns > Storage.Width)
                 Storage.Resize(columns, Storage.Height);
 
@@ -434,7 +434,7 @@ namespace Dustline.Save
         public OwnedGrids GoodsAt(GoodsPlace place) =>
             place == GoodsPlace.Backpack ? new OwnedGrids(new[] { Backpack }) : place == GoodsPlace.Safe ? new OwnedGrids(new[] { SafeBox }) : Owned;
 
-        // The one place that prices a sale: base value of up to count owned pieces, with the renown bonus (once).
+        // The one place that prices a sale: base value of up to count owned pieces, with the bonus of renown and perk (once).
         public int SalePrice(ItemDefinition item, int count, GoodsPlace place = GoodsPlace.Storage)
         {
             if (item == null || count <= 0)
@@ -455,7 +455,8 @@ namespace Dustline.Save
                 left -= taken;
             }
 
-            long coins = Renown.ApplySellBonus((long)Math.Round(worth, MidpointRounding.AwayFromZero));
+            long coins = (long)Math.Round(worth, MidpointRounding.AwayFromZero);
+            coins += coins * SellBonus / 1000;
             return (int)Math.Min(coins, int.MaxValue);
         }
 
@@ -534,6 +535,7 @@ namespace Dustline.Save
             data.renownLevel = Renown.Level;
             data.renownProgress = Renown.Progress;
             data.renownDonated = Renown.TotalDonated;
+            data.perks.AddRange(perks);
             data.seasonPass = PassSave;
             data.passHistory.AddRange(PassHistory);
             data.clockSeenUtc = Clock.LastSeenUtc;
@@ -584,6 +586,7 @@ namespace Dustline.Save
             state.Tidy.Restore(data.tidyBefore);
 
             // before the stash, so a bigger storage has room for every saved place; the tree first, it adds safe cells
+            state.RestorePerks(data.perks);
             state.Tree.Restore(data.treeRanks, data.treeRespecs);
             state.Buildings.Restore(data.buildings, data.builders);
             state.ApplyBuildingLevels();

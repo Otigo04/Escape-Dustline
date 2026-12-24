@@ -13,13 +13,14 @@ module.exports = pack => {
       .map(x => ({ kind: x[1], id: x[2], min: +x[3] || 1, max: +x[4] || 1, r: R.indexOf(x[5]), w: +x[6] })) };
   }
   const label = x => x.kind === 'ITEM' ? `${x.count > 1 ? x.count + ' ' : ''}${d.items[x.id].name}` : x.kind === 'COINS' ? `${x.count} Münzen` : x.kind === 'CRYSTALS' ? `${x.count} Kristalle`
-    : x.kind === 'CRATE' ? `${x.count > 1 ? x.count + ' ' : ''}${crates[x.id].name}` : x.kind === 'CASE' ? `${x.id} größer` : x.kind === 'WEAPON_SKIN' ? `Skin ${x.id}` : x.id;
+    : x.kind === 'CRATE' ? `${x.count > 1 ? x.count + ' ' : ''}${crates[x.id].name}` : x.kind === 'PERK' ? `Vorteil ${x.id} (für immer)` : x.kind === 'CASE' ? `${x.id} größer` : x.kind === 'WEAPON_SKIN' ? `Skin ${x.id}` : x.id;
   const worth = x => x.kind === 'ITEM' ? (d.items[x.id].buy || d.items[x.id].sell * 4) * x.count : x.kind === 'COINS' ? x.count : 0;
   const gems = x => x.kind === 'CRYSTALS' ? x.count : x.kind === 'CRATE' ? crates[x.id].price * x.count : 0;
   const total = { free: [0, 0], premium: [0, 0] };
   const cell = (t, k) => { const v = t[k].reduce((s, x) => s + worth(x), 0), g = t[k].reduce((s, x) => s + gems(x), 0); total[k][0] += v; total[k][1] += g;
     return `${t[k].map(label).join(' + ')} | ${[v ? v + ' M' : '', g ? g + ' K' : ''].filter(Boolean).join(', ') || 'Optik'}`; };
   console.log('Wert: M = Händlerpreis in Münzen, K = Kristalle (Kisten zum Preis im Shop)\n\n| Tier | ab Level | Premium | Wert | Gratis | Wert |\n|---|---|---|---|---|---|');
+  console.log(`| Kauf | | ${pack.season_pass.premium.instant.map(label).join(' + ')} | sofort | | |`);
   for (const t of tiers) console.log(`| ${t.tier}${t.tier % 5 ? '' : ' *'} | ${t.premium_level || ''} | ${cell(t, 'premium')} | ${cell(t, 'free')} |`);
   console.log(`| Summe | | | ${total.premium.join(' M, ')} K | | ${total.free.join(' M, ')} K |`);
 
@@ -39,13 +40,15 @@ module.exports = pack => {
         if (x.kind === 'C') h.earn(n); else if (x.kind === 'I') give(s, h, x.id, n);
       });
       const hook = (s, raid, h) => {
+        const pay = x => { if (x.kind === 'PERK') s.perks.add(x.id); else if (x.kind === 'ITEM') give(s, h, x.id, x.count); else if (x.kind === 'COINS') h.earn(x.count); else if (x.kind === 'CRATE') for (let c = 0; c < x.count; c++) open(s, h, crates[x.id]); };
+        if (premium && !got.has('sofort')) { got.add('sofort'); pack.season_pass.premium.instant.forEach(pay); }
         let sum = 0;
         for (const t of tiers) {
           if ((sum += t.sp) > raid * SP_PER_RAID) break;
           for (const k of premium ? ['free', 'premium'] : ['free']) {
             if (got.has(t.tier + k) || k === 'premium' && s.level < (t.premium_level || 0)) continue;
             got.add(t.tier + k);
-            for (const x of t[k]) if (x.kind === 'ITEM') give(s, h, x.id, x.count); else if (x.kind === 'COINS') h.earn(x.count); else if (x.kind === 'CRATE') for (let c = 0; c < x.count; c++) open(s, h, crates[x.id]);
+            t[k].forEach(pay);
           }
         }
       };
@@ -55,7 +58,7 @@ module.exports = pack => {
   };
   console.log('\n| Raids | Tier | | Level | verdient | in der Hand | getragen |\n|---|---|---|---|---|---|---|');
   const rows = { Gratis: run(false), Premium: run(true) }, L = ['C', 'U', 'R', 'E', 'L', 'X'];
-  for (const raids of [20, 50, 100]) {
+  for (const raids of [20, 25, 30, 50, 100]) {
     let sum = 0; const tier = tiers.filter(t => (sum += t.sp) <= raids * SP_PER_RAID).length;
     for (const [name, o] of Object.entries(rows)) { const m = o.marks[raids], f = x => x / m.n;
       console.log(`| ${raids} | ${tier} | ${name} | ${f(m.level).toFixed(1)} | ${Math.round(f(m.earned))} | ${Math.round(f(m.hand))} | ${m.worn.map((x, i) => f(x) >= 0.05 ? `${L[i]} ${f(x).toFixed(1)}` : '').filter(Boolean).join(', ')} |`); }

@@ -54,8 +54,9 @@ namespace Dustline.BaseBuilding
         // Forges: 5 % less craft time per level (level 10 = 55 % of the time) ...
         public static float CraftTimeFactor(int level) => 1f - 0.05f * (Clamp(level) - 1);
 
-        public static int CraftSeconds(int recipeSeconds, int level) =>
-            recipeSeconds <= 0 ? 0 : Math.Max(1, (int)Math.Round(recipeSeconds * CraftTimeFactor(level)));
+        public static int CraftSeconds(int recipeSeconds, int level) => CraftSeconds(recipeSeconds, CraftTimeFactor(level));
+        public static int CraftSeconds(int recipeSeconds, float factor) =>
+            recipeSeconds <= 0 ? 0 : Math.Max(1, (int)Math.Round(recipeSeconds * factor));
 
         // ... and bigger batches: how often a recipe can be made in one job. The places in the queue are bought (CraftPlaces).
         static readonly int[] Batch = { 0, 3, 6, 12, 15, 18, 22, 26, 30, 35, 40 };
@@ -69,14 +70,17 @@ namespace Dustline.BaseBuilding
         public static int OldSafeSlots(int level) => 3 + (Clamp(level) + 2) / 2;
 
         // One line about what the building does at a level, for the upgrade card.
-        public static string Effect(string id, int level)
+        public static string Effect(string id, int level) => Effect(id, level, CraftTimeFactor(level), 0);
+
+        // The same with what the perks of a camp add (GameState.BuildingEffect).
+        public static string Effect(string id, int level, float craftTime, int extraColumns)
         {
             switch (id)
             {
-                case "storage": return $"{StorageColumns(level) * StorageRows} cells";
+                case "storage": return $"{(StorageColumns(level) + extraColumns) * StorageRows} cells";
                 case "weapon_forge":
                 case "armor_forge":
-                    int faster = (int)Math.Round((1f - CraftTimeFactor(level)) * 100f);
+                    int faster = (int)Math.Round((1f - craftTime) * 100f);
                     string gear = level >= Crafting.CraftingService.LegendaryForge ? "Legendary" : level >= Crafting.CraftingService.EpicForge ? "Epic"
                         : level >= Crafting.CraftingService.RareForge ? "Rare" : "Uncommon";
                     return $"{gear} gear, up to {CraftBatch(level)} at once" + (faster > 0 ? $", {faster}% faster" : "");

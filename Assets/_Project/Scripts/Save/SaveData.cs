@@ -109,6 +109,8 @@ namespace Dustline.Save
         public Pass.SavedPass seasonPass = new Pass.SavedPass();
         public List<Pass.SavedPassResult> passHistory = new List<Pass.SavedPassResult>();
         public long clockSeenUtc;
+        // Lasting perks from premium passes (Profile.Perks). Older files lack them: none; a running premium pass pays its own.
+        public List<string> perks = new List<string>();
 
         // Daily and weekly orders (Dustline.Orders). Older files lack them: the board draws new ones.
         public Orders.SavedOrders orders = new Orders.SavedOrders();

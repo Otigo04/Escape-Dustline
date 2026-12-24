@@ -59,7 +59,7 @@ namespace Dustline.BaseBuilding
             Take(state, BuildingLevels.MetalId, BuildingLevels.MetalCost(next));
             Take(state, BuildingLevels.ElectronicsId, BuildingLevels.ElectronicsCost(next));
             state.Wallet.TrySpend(Currency.Coins, BuildingLevels.CoinCost(next));
-            state.Buildings.Begin(id, now, BuildingLevels.Seconds(next));
+            state.Buildings.Begin(id, now, state.UpgradeSeconds(next));
             // a 0 second level (none today) would be done at once
             state.Buildings.Complete(now);
             return UpgradeResult.Ok;

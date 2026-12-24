@@ -159,6 +159,8 @@ namespace Dustline.Pass
         public int sp_boost;
         // Who claimed premium tiers of an older pack than this may claim them again: their contents were replaced since.
         public string reopens_before;
+        // paid the moment premium is bought, whatever tier the player has
+        public List<PassReward> instant = new List<PassReward>();
     }
 
     [Serializable]
@@ -245,8 +247,9 @@ namespace Dustline.Pass
         };
 
         // What this build can pay out; DECO, TITLE, FRAME, PROSPERITY need their systems first (spec P9).
-        // CRATE = openings of a crystal crate, CASE = the next size of a storage case, WEAPON_SKIN = one of WeaponSkins.Bought.
-        public static readonly string[] SupportedKinds = { "ITEM", "COINS", "CRYSTALS", "COSMETIC", "CRATE", "CASE", "WEAPON_SKIN" };
+        // CRATE = openings of a crystal crate, CASE = the next size of a storage case, WEAPON_SKIN = one of WeaponSkins.Bought,
+        // PERK = one of Profile.Perks, kept forever, premium only.
+        public static readonly string[] SupportedKinds = { "ITEM", "COINS", "CRYSTALS", "COSMETIC", "CRATE", "CASE", "WEAPON_SKIN", "PERK" };
 
         // Never in a track. Premium may make a player stronger (decided by Orhan, 24.12.2026), but not skip the way: no XP, no
         // SP, no finished buildings.
@@ -257,8 +260,9 @@ namespace Dustline.Pass
 
         // Weapons and armor: only on the premium track, one piece, and no earlier than this tier and player level.
         // Indexed by rarity, Common to Legendary; Unique gear stays with its boss.
-        static readonly int[] gearTier = { 1, 1, 1, 10, 28 };
-        static readonly int[] gearLevel = { 1, 1, 3, 12, 22 };
+        // Epic from tier 5 and level 8: a strong piece after about 25 raids is what premium is bought for (Orhan, 24.12.2026).
+        static readonly int[] gearTier = { 1, 1, 1, 5, 28 };
+        static readonly int[] gearLevel = { 1, 1, 3, 8, 22 };
         public const int MaxLegendaries = 2;
 
         public static void Check(PassPack pack, PassChecks checks, List<string> errors)
@@ -306,7 +310,7 @@ namespace Dustline.Pass
 
                     foreach (PassReward r in track)
                     {
-                        CheckReward(r, name, checks, errors, cosmeticIds, premium ? tier : null);
+                        CheckReward(r, name, checks, errors, cosmeticIds, premium ? tier : null, premium);
                         if (r.kind == "ITEM" && checks.Item?.Invoke(r.id) is ItemDefinition gear && gear.IsEquipment && gear.Rarity >= Rarity.Legendary)
                             legendaries++;
                         if (r.kind == "COINS")
@@ -326,6 +330,18 @@ namespace Dustline.Pass
 
             if (legendaries > MaxLegendaries)
                 errors.Add($"{legendaries} legendary pieces (max {MaxLegendaries})");
+
+            foreach (PassReward r in p.premium.instant)
+            {
+                CheckReward(r, "Premium at once", checks, errors, cosmeticIds, perks: true);
+                if (r.kind == "COINS")
+                    coins += r.count;
+                if (r.kind == "CRYSTALS")
+                {
+                    crystals += r.count;
+                    premiumCrystals += r.count;
+                }
+            }
 
             foreach (PassReward r in p.overflow.reward)
             {
@@ -422,7 +438,7 @@ namespace Dustline.Pass
                 errors.Add("Weekly pool smaller than twice the draw");
         }
 
-        static void CheckReward(PassReward r, string where, PassChecks checks, List<string> errors, HashSet<string> cosmeticIds, PassTier premiumTier = null)
+        static void CheckReward(PassReward r, string where, PassChecks checks, List<string> errors, HashSet<string> cosmeticIds, PassTier premiumTier = null, bool perks = false)
         {
             if (r == null)
             {
@@ -463,6 +479,15 @@ namespace Dustline.Pass
                     errors.Add($"{where}: cosmetic {r.id} twice");
                 if (checks.CosmeticExists != null && !checks.CosmeticExists(r.id))
                     errors.Add($"{where}: cosmetic {r.id} does not exist");
+            }
+            else if (r.kind == "PERK")
+            {
+                if (!perks)
+                    errors.Add($"{where}: perk {r.id} belongs to premium");
+                if (Profile.Perks.Get(r.id) == null)
+                    errors.Add($"{where}: perk {r.id} does not exist");
+                if (!cosmeticIds.Add("perk:" + r.id))
+                    errors.Add($"{where}: perk {r.id} twice");
             }
             else if (r.kind == "CRATE" && Economy.Crates.Get(r.id) == null)
                 errors.Add($"{where}: crate {r.id} does not exist");
