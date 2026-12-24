@@ -55,13 +55,15 @@ KINDS = {
     "Shop": (8.0, 9.0, 3.2),
     "BungalowGarage": (15.0, 7.0, 2.7),
     "Farmhouse": (14.0, 9.0, 3.0),
+    # one can go up here: a real storey on top, 4 m above the first (World/Storeys)
+    "TwoStorey": (7.0, 9.0, 3.9),
 }
 # door openings (x of the centre, width) on the front wall, as Unity needs them
 DOORS = {
     "Single": [(0.0, 2.0)], "Double": [(0.0, 2.0)], "Bungalow": [(0.0, 2.0)],
     "SingleUpper": [(0.0, 2.0)], "DoubleUpper": [(0.0, 2.0)],
     "Townhouse": [(0.0, 1.8)], "Terrace": [(-6.0, 1.6), (0.0, 1.6), (6.0, 1.6)], "Shop": [(0.0, 1.8)],
-    "BungalowGarage": [(-2.0, 2.0)], "Farmhouse": [(0.0, 2.0)],
+    "BungalowGarage": [(-2.0, 2.0)], "Farmhouse": [(0.0, 2.0)], "TwoStorey": [(-0.9, 1.8)],
 }
 
 FIX = dict(
@@ -757,6 +759,138 @@ def _townhouse(c):
         rf.moss(1.2, 0.55, -1 if p % 2 else 1, w=1.2, d=1.4)
 
 
+def _two_storey(c):
+    """A townhouse with a real upper floor. What belongs to it is called Up_*, the roof Deco_Roof*/Deco_Gable*, the flight
+    Stair*; everything else is the ground floor. The editor (TwoStoreyHouse) sorts the parts into a StoreyBuilding."""
+    W, D, H = 7.0, 9.0, 3.9
+    S, H2 = interior.rooms.STOREY, 6.8
+    p = c.p
+    plan = interior.rooms.plan_of(f"House_TwoStorey_{p}")
+    wall, wall2, sh = c.m("plaster"), c.m("plaster2"), c.m("accent")
+    dx, dw = DOORS["TwoStorey"][0]
+    shell(c, W, D, H, [(dx, dw)], [(-W / 2, W / 2, wall)])
+    door(c, dx, dw, D, colour=("accent_d", "door_red", "door_blue", "door_green")[p], canopy_w=2.3)
+    wear(c, W, D, 3.0, sides=("front", "left"))
+
+    # the walls above, set off by a band of wood on all sides
+    zi, xi = D / 2 - T, W / 2 - T
+    for s, side in ((1, "front"), (-1, "back")):
+        wall_x(c, "Up_Wall_" + side.capitalize(), side, -W / 2, W / 2, H2, wall2, D, y0=H)
+    for s, side in ((-1, "Left"), (1, "Right")):
+        wall_z(c, "Up_Wall_" + side, s * (W / 2 - T / 2), -zi, zi, H2, wall2, y0=H)
+    for s in (-1, 1):
+        for y, h, d, m in ((H + 0.06, 0.24, 0.1, "wood_d"), (H2 - 0.1, 0.16, 0.08, "plaster_d")):
+            box("Up_Band", (W + 2 * d, h, d), (0, y, s * (D / 2 + d / 2)), c.m(m), c.r, bevel=0)
+            box("Up_Band", (d, h, D), (s * (W / 2 + d / 2), y, 0), c.m(m), c.r, bevel=0)
+
+    # windows on both floors, each with its reveal and pane on the inside
+    def win(side, along, y, w, h, up=False, **k):
+        pre = set(bpy.data.objects)
+        window(c, side, along, y, w, h, W, D, **k)
+        s = 1 if side in ("front", "right") else -1
+        for grow, off, m in ((0.12, 0.015, "frame"), (0.0, 0.03, "glass_l")):
+            size = (w + grow, h + grow, 0.03) if side in ("front", "back") else (0.03, h + grow, w + grow)
+            at = (along, y, s * (zi - off)) if side in ("front", "back") else (s * (xi - off), y, along)
+            box("Deco_WindowIn", size, at, c.m(m), c.r, bevel=0)
+        if up:
+            for o in list(bpy.data.objects):
+                if o not in pre:
+                    o.name = "Up_" + o.name
+
+    win("front", -2.75, 1.6, 0.8, 1.25, shutters=None, planter=(p % 2 == 0))
+    win("front", 1.35, 1.6, 0.9, 1.25, shutters=sh, loose=(p == 1))
+    win("left", 2.4, 1.6, 1.0, 1.1)
+    win("left", -1.9, 1.6, 1.0, 1.1, boarded=(p == 3))
+    win("back", -1.8, 1.6, 1.0, 1.1)
+    win("back", 0.9, 1.7, 0.7, 0.8)
+    y = S + 1.55
+    for x in (-2.05, 0.0, 2.05):
+        win("front", x, y, 0.85, 1.25, up=True, shutters=sh, planter=(x == 0.0 or p % 2 == 0), boarded=(p == 3 and x > 0))
+    for z in (2.7, -0.4, -3.1):
+        win("left", z, y, 0.9, 1.1, up=True)
+    for z in (2.7, -0.8):
+        win("right", z, y, 0.9, 1.1, up=True)
+    win("back", -1.7, y, 0.7, 0.8, up=True)
+    win("back", 1.7, y, 0.9, 1.1, up=True)
+
+    _stair(c, plan, S)
+    inside(c)
+
+    rf = Roof(c, 0, 0, D, W, H2, 2.8, over_s=0.45, over_e=0.5, axis="z")
+    rf.gable([wall2], rows=4, vent=False)
+    with RoofBlock(c):
+        box("Deco_Gable_WinFrame", (0.9, 1.0, 0.06), (0, H2 + 0.95, D / 2 + 0.03), c.m("frame"), c.r, bevel=0)
+        box("Deco_Gable_Win", (0.7, 0.8, 0.07), (0, H2 + 0.95, D / 2 + 0.035), c.m("glass"), c.r, bevel=0)
+        # timber in the gable: two rafters and a beam
+        for s in (-1, 1):
+            seg("Deco_Gable_Timber", (s * 3.2, H2 + 0.12, D / 2 + 0.04), (0.0, H2 + 2.62, D / 2 + 0.04), 0.14, 0.08, c.m("timber"), c.r)
+        box("Deco_Gable_Timber", (6.2, 0.16, 0.08), (0, H2 + 0.16, D / 2 + 0.04), c.m("timber"), c.r, bevel=0)
+        box("Deco_Gable_Vent", (0.5, 0.5, 0.06), (0, H2 + 1.0, -D / 2 - 0.03), c.m("wood_d"), c.r, bevel=0)
+        top = rf.chimney(-2.4, 1.4 if p % 2 else -1.4, above=1.2)
+        if p != 1:
+            rf.antenna(-2.4, 1.4 if p % 2 else -1.4, top)
+        rf.moss(1.2, 0.55, -1 if p % 2 else 1, w=1.2, d=1.4)
+
+
+def _stair(c, plan, S):
+    """The flight along the right wall, its closed side, the floor above with the opening, the railing around it."""
+    x, foot, head, w = plan.stair
+    xi, zi = KINDS[c.kind][0] / 2 - T, KINDS[c.kind][1] / 2 - T
+    left, right = x - w / 2, x + w / 2
+    side = left - 0.06                       # the middle of the closed side, 12 cm thick
+    n, run = 20, foot - head
+    wood, wood_d, plaster = c.m("wood"), c.m("wood_d"), c.m("plaster3")
+    for i in range(n - 1):
+        z1 = foot - run * i / n
+        y = S * (i + 1) / n
+        # the tread reaches a little over the one below
+        box("Stair_Step", (w, 0.05, run / n + 0.03), (x, y - 0.025, z1 - run / n / 2 + 0.015), wood, c.r, bevel=0)
+        box("Stair_Riser", (w, S / n - 0.05, 0.03), (x, y - 0.05 - (S / n - 0.05) / 2, z1 - 0.015), wood_d, c.r, bevel=0)
+    box("Stair_Riser", (w, S / n - 0.12, 0.03), (x, S - 0.12 - (S / n - 0.12) / 2, head + run / n - 0.015), wood_d, c.r, bevel=0)
+    prism("Stair_Side", [(foot, 0.0), (foot, 0.22), (head, S - 0.13), (head, 0.0)], 0.06, (side, 0, 0), plaster, c.r)
+    prism("Stair_String", [(foot, 0.22), (foot, 0.4), (head + 0.14, S - 0.13), (head, S - 0.13)], 0.075, (side, 0, 0), wood_d, c.r)
+    box("Stair_End", (w + 0.12, S - 0.13, 0.12), (x - 0.06, (S - 0.13) / 2, head - 0.06), plaster, c.r, bevel=0)
+    slope = S / run
+    hand = lambda z: (foot - z) * slope + 0.95  # noqa: E731
+    top = head + 0.3
+    seg("Stair_Rail", (side, hand(foot - 0.05), foot - 0.05), (side, hand(top), top), 0.07, 0.07, wood_d, c.r)
+    k = 7
+    for i in range(k):
+        z = foot - 0.05 - (foot - 0.05 - top) * i / (k - 1)
+        base = (foot - z) * slope + 0.2
+        box("Stair_Rail", (0.05, hand(z) - base, 0.05), (side, (hand(z) + base) / 2, z), wood_d, c.r, bevel=0)
+
+    # the floor above: three plates around the opening
+    hole1 = plan.upper.rooms[0].z1
+    plates = [(-xi, left - 0.12, -zi, zi), (left - 0.12, xi, hole1, zi), (left - 0.12, xi, -zi, head)]
+    for a, b, z0, z1 in plates:
+        box("Up_Floor", (b - a, 0.12, z1 - z0), ((a + b) / 2, S - 0.06, (z0 + z1) / 2), c.m("floor_wood"), c.r, bevel=0)
+        # up to the middle of the outer walls, one stands on it
+        a2, b2 = a - (0.12 if a == -xi else 0), b + (0.12 if b == xi else 0)
+        q0, q1 = z0 - (0.12 if z0 == -zi else 0), z1 + (0.12 if z1 == zi else 0)
+        kit.col("Up_Deck", (b2 - a2, 0.3, q1 - q0), ((a2 + b2) / 2, S - 0.15, (q0 + q1) / 2), c.r)
+    ln = hole1 - head
+    mid = (hole1 + head) / 2
+    box("Up_Rail", (0.07, 0.07, ln), (side, S + 0.97, mid), wood_d, c.r, bevel=0)
+    box("Up_Rail", (0.12, 0.08, ln), (side, S + 0.04, mid), wood_d, c.r, bevel=0)
+    for i in range(11):
+        thick = 0.1 if i in (0, 10) else 0.045
+        box("Up_Rail", (thick, 0.92 if thick < 0.1 else 1.06, thick), (side, S + (0.5 if thick < 0.1 else 0.53), head + 0.05 + (ln - 0.1) * i / 10), wood_d, c.r, bevel=0)
+
+    # what one walks on and against
+    ang, long = math.atan2(S, run), math.hypot(S, run)
+    ny, nz = math.cos(ang), math.sin(ang)
+    box("COL_RampWood", (w, 0.2, long), (x, S / 2 - 0.1 * ny, (foot + head) / 2 - 0.1 * nz), kit.M("col", "#FF00FF"), c.r, bevel=0,
+        rot=(math.degrees(ang), 0, 0))
+    k = 8
+    for i in range(k):
+        z1, z0 = foot - run * i / k, foot - run * (i + 1) / k
+        h = min((foot - z0) * slope + 0.9, S + 1.0)
+        kit.col("StairSide", (0.12, h, z1 - z0), (side, h / 2, (z0 + z1) / 2), c.r)
+    kit.col("StairEnd", (w + 0.12, S - 0.3, 0.12), (x - 0.06, (S - 0.3) / 2, head - 0.06), c.r)
+    kit.col("Up_Rail", (0.12, 1.0, ln), (side, S + 0.5, mid), c.r)
+
+
 def _terrace(c):
     W, D, H, H2 = 18.0, 8.0, 3.0, 2.5
     p = c.p
@@ -982,7 +1116,7 @@ BUILD = {
     "Townhouse": _townhouse,
     "Terrace": _terrace,
     "Shop": _shop,
-    "Farmhouse": _farmhouse,
+    "Farmhouse": _farmhouse, "TwoStorey": _two_storey,
 }
 
 
@@ -1100,9 +1234,48 @@ def cutaway_report(root, kind):
                 rerouted_to_roof=sorted(rerouted), errors=errors)
 
 
+def storey_report(root, kind):
+    """The same for a house with a real upper floor: emulates TwoStoreyHouse in the editor. Everything has its storey, the
+    parts of the storeys keep to their height, all outer walls are there, one renderer per group."""
+    bpy.context.view_layer.update()
+    W, D, _ = KINDS[kind]
+    groups, mats, errors = {}, set(), []
+    for o in root.children_recursive:
+        n = contract.base(o.name)
+        if o.type != 'MESH' or n.startswith("COL_") or not o.data.vertices:
+            continue
+        lo, hi = contract._unity_box(root, o)
+        up = n.startswith("Up_")
+        bare = n[3:] if up else n
+        if n.startswith(("Deco_Roof", "Deco_Gable")):
+            g = "Roof"
+        else:
+            cx, cz = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
+            if n.startswith("Stair"):
+                g = "Stair"
+            elif bare.startswith(("Floor", "Room_", "Rail", "Wall_Partition", "Wall_DoorPost", "Deco_Rug")):
+                g = "Rooms"
+            elif abs(cz) / (D / 2) >= abs(cx) / (W / 2):
+                g = "Wall_Front" if cz > 0 else "Wall_Back"
+            else:
+                g = "Wall_Right" if cx > 0 else "Wall_Left"
+            g = ("L1 " if up else "L0 ") + g
+            # the hand rail of the flight ends beside the railing above
+            if hi[1] > (7.0 if up else 4.8 if n == "Stair_Rail" else 4.03) or up and lo[1] < 3.8:
+                errors.append(f"{n} reaches from {lo[1]:.2f} to {hi[1]:.2f} m, {g}")
+        e = groups.setdefault(g, [99.0, -99.0])
+        e[0], e[1] = min(e[0], lo[1]), max(e[1], hi[1])
+        mats |= {s.material.name for s in o.material_slots if s.material}
+    want = [f"L{f} {g}" for f in (0, 1) for g in ("Rooms", "Wall_Back", "Wall_Front", "Wall_Left", "Wall_Right")] + ["L0 Stair", "Roof"]
+    if sorted(groups) != sorted(want):
+        errors.append(f"groups {sorted(groups)}")
+    return dict(kind=kind, groups=sorted(groups), renderers=len(groups), room_top=round(groups["L1 Rooms"][1], 2), roof_covers=True, materials=len(mats),
+                walls_top=round(groups["L1 Wall_Front"][1], 2), rerouted_to_roof=[], errors=errors)
+
+
 def _checked(kind, p):
     root = house(kind, p)
-    rep = cutaway_report(root, kind)
+    rep = (storey_report if kind == "TwoStorey" else cutaway_report)(root, kind)
     W, D, _ = KINDS[kind]
     rep["errors"] += contract.doorway_errors(root, [(x, D / 2, w) for x, w in DOORS[kind]], DOOR_H)
     rep["errors"] += contract.roof_errors(root)
@@ -1117,4 +1290,4 @@ def _checked(kind, p):
 
 PROPS = {f"House_{k}_{p}": (lambda k=k, p=p: _checked(k, p)) for k in KINDS for p in range(len(kit.PALETTES))}
 # the outside stays below 3000, the rooms with their furniture take the rest
-BUDGET = {key: 7200 for key in PROPS}
+BUDGET = {key: 9000 if "TwoStorey" in key else 7200 for key in PROPS}

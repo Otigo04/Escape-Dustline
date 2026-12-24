@@ -112,6 +112,9 @@ namespace Dustline.Audio
             for (int i = 0; i < buildings.Count && !upstairs; i++)
                 if (buildings[i] != null && buildings[i].Contains(position))
                     return BuildingFloor(buildings[i].name);
+            // the houses with an upper floor among the meadows (Valeria) have boards on both floors
+            if (Storeys.Active && fallback == Surface.Grass && StoreyBuilding.At(position) != null)
+                return Surface.Wood;
 
             int count = Physics.RaycastNonAlloc(position + Vector3.up * 0.6f, Vector3.down, downHits, 1.6f, ~0, QueryTriggerInteraction.Ignore);
             Collider best = null;
@@ -208,7 +211,7 @@ namespace Dustline.Audio
             buildings.AddRange(Object.FindObjectsByType<BuildingCutaway>(FindObjectsSortMode.None));
             bool snow = scene.name.Contains("Forest");
             fallback = scene.name.Contains("Base") ? Surface.Dirt : snow ? Surface.Snow : scene.name.Contains("Quarry") ? Surface.Gravel
-                : Storeys.Active ? Surface.Concrete : Surface.Grass;
+                : Storeys.Active && scene.name != Core.SceneNames.Raid ? Surface.Concrete : Surface.Grass;
             BuildGrid(snow);
         }
 

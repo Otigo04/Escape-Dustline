@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dustline.World;
 using UnityEngine;
 
 namespace Dustline.Raid
@@ -177,20 +178,28 @@ namespace Dustline.Raid
             HousePlan plan = HousePlans.Of(model);
             if (plan == null)
                 return;
+            Add(list, map, building, plan, 0, centre + Vector3.up * MapFloor.Top, yaw);
+            if (plan.Upper != null)
+                Add(list, map, building, plan.Upper, plan.Rooms.Length, centre + Vector3.up * Storeys.Height, yaw);
+        }
+
+        // the rooms of one storey, numbered from first; centre lies on its floor
+        static void Add(List<HouseRoom> list, string map, string building, HousePlan plan, int first, Vector3 centre, float yaw)
+        {
             for (int i = 0; i < plan.Rooms.Length; i++)
             {
                 HousePlan.Room r = plan.Rooms[i];
                 var door = new RoomDoor(Set(r.DoorX, r.DoorZ, centre, yaw), r.DoorWidth, Mathf.Repeat(yaw + r.DoorYaw, 360f));
                 Vector3? spot = r.Spot.HasValue ? Set(r.Spot.Value.x, r.Spot.Value.z, centre, yaw) : (Vector3?)null;
                 float spotYaw = r.Spot.HasValue ? Mathf.Repeat(yaw + r.Spot.Value.y, 360f) : 0f;
-                list.Add(new HouseRoom(map, building, i, r.Kind, Set(r.Area.center.x, r.Area.center.y, centre, yaw), r.Area.size, yaw, door, r.Lockable, spot, spotYaw));
+                list.Add(new HouseRoom(map, building, first + i, r.Kind, Set(r.Area.center.x, r.Area.center.y, centre, yaw), r.Area.size, yaw, door, r.Lockable, spot, spotYaw));
             }
         }
 
         static Vector3 Set(float x, float z, Vector3 centre, float yaw)
         {
             Vector2 turned = ToWorld(new Vector2(x, z), yaw);
-            return new Vector3(centre.x + turned.x, centre.y + MapFloor.Top, centre.z + turned.y);
+            return new Vector3(centre.x + turned.x, centre.y, centre.z + turned.y);
         }
 
         // Quaternion.Euler(0, yaw, 0) on the plan, without the engine

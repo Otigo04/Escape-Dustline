@@ -44,9 +44,36 @@ namespace Dustline.Raid
             }
         }
 
+        // A straight flight of stairs to the floor above: the middle of it across, where its foot and its head are, how wide.
+        public readonly struct Flight
+        {
+            public readonly float X, Foot, Head, Width;
+
+            public Flight(float x, float foot, float head, float width)
+            {
+                X = x;
+                Foot = foot;
+                Head = head;
+                Width = width;
+            }
+        }
+
         public readonly Room[] Rooms;
         // the inner walls and the furniture one cannot walk through, not the outer walls
         public readonly Solid[] Solids;
+
+        // the floor above, Storeys.Height higher, null: there is none. Its first room is the landing the flight leads to
+        public readonly HousePlan Upper;
+        // from here to Upper
+        public readonly Flight Stair;
+        // this is the floor above of another plan
+        public bool IsUpper { get; private set; }
+
+        public HousePlan(Room[] rooms, float[] solids, Flight stair, Room[] upperRooms, float[] upperSolids) : this(rooms, solids)
+        {
+            Stair = stair;
+            Upper = new HousePlan(upperRooms, upperSolids) { IsUpper = true };
+        }
 
         // solids: five numbers each (x, z, size x, size z, height)
         public HousePlan(Room[] rooms, float[] solids)

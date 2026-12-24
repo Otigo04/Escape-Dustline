@@ -60,13 +60,20 @@ namespace Dustline.Tests
             return b.Plan.Rooms.Any(r => Rect.MinMaxRect(r.Area.xMin - 0.35f, r.Area.yMin - 0.35f, r.Area.xMax + 0.35f, r.Area.yMax + 0.35f).Contains(l));
         }
 
+        // the storeys of a plan, from the ground up
+        static IEnumerable<HousePlan> Floors(HousePlan plan) => plan.Upper == null ? new[] { plan } : new[] { plan, plan.Upper };
+
+        // which of them this stands on
+        static HousePlan FloorAt(HouseRooms.Placed b, Vector3 p) => b.Plan.Upper != null && p.y - b.Centre.y > 2f ? b.Plan.Upper : b.Plan;
+
         [Test]
         public void EveryRoomOfEveryPlan_CanBeWalkedTo_ByThePlayerAndByTheEnemies()
         {
             foreach (string model in HousePlans.Models)
             {
-                HousePlan plan = HousePlans.Of(model);
-                Assert.IsNotEmpty(HouseWalk.FrontDoors(plan), model + " has no door to the outside");
+                HousePlan whole = HousePlans.Of(model);
+                Assert.IsNotEmpty(HouseWalk.FrontDoors(whole), model + " has no door to the outside");
+                foreach (HousePlan plan in Floors(whole))
                 foreach (float radius in new[] { Player, Agent })
                 {
                     var walk = new HouseWalk(plan, radius, radius == Player ? HouseWalk.Leaves(plan) : null);
@@ -80,7 +87,7 @@ namespace Dustline.Tests
         public void Doors_AreWideEnough()
         {
             foreach (string model in HousePlans.Models)
-                foreach (HousePlan.Room r in HousePlans.Of(model).Rooms)
+                foreach (HousePlan.Room r in Floors(HousePlans.Of(model)).SelectMany(f => f.Rooms))
                     Assert.GreaterOrEqual(r.DoorWidth, 1.1f, $"{model} {r.Kind}");
         }
 
@@ -89,13 +96,60 @@ namespace Dustline.Tests
         {
             foreach (string model in HousePlans.Models.Where(m => (m.StartsWith("House_") && !m.StartsWith("House_Shop")) || m.StartsWith("Villa")))
             {
-                HousePlan plan = HousePlans.Of(model);
+                List<HousePlan.Room> rooms = Floors(HousePlans.Of(model)).SelectMany(f => f.Rooms).ToList();
                 foreach (RoomKind kind in new[] { RoomKind.Living, RoomKind.Bedroom, RoomKind.Bathroom })
-                    Assert.IsTrue(plan.Rooms.Any(r => r.Kind == kind), $"{model} has no {kind}");
+                    Assert.IsTrue(rooms.Any(r => r.Kind == kind), $"{model} has no {kind}");
                 // the terrace is three small flats with the stove in the living room
                 if (!model.StartsWith("House_Terrace"))
-                    Assert.IsTrue(plan.Rooms.Any(r => r.Kind == RoomKind.Kitchen), model + " has no kitchen");
+                    Assert.IsTrue(rooms.Any(r => r.Kind == RoomKind.Kitchen), model + " has no kitchen");
             }
+        }
+
+        // The flight of a house with an upper floor: whoever is in the house gets to its foot, it is no steeper than the player
+        // (45 degrees) and the NavMesh take, wide enough for the enemies, and rises by a whole storey under an open ceiling.
+        [Test]
+        public void Stairs_AreClimbed_ByThePlayerAndByTheEnemies()
+        {
+            string[] two = HousePlans.Models.Where(m => HousePlans.Of(m).Upper != null).ToArray();
+            Assert.AreEqual(4, two.Length, "House_TwoStorey in four colours");
+            foreach (string model in two)
+            {
+                HousePlan plan = HousePlans.Of(model);
+                HousePlan.Flight stair = plan.Stair;
+                Assert.Less(Mathf.Atan2(World.Storeys.Height, stair.Foot - stair.Head) * Mathf.Rad2Deg, 40f, model + ": too steep");
+                Assert.GreaterOrEqual(stair.Width, 1.6f, model + ": too narrow for the NavMesh");
+                foreach (float radius in new[] { Player, Agent })
+                    Assert.IsTrue(new HouseWalk(plan, radius, radius == Player ? HouseWalk.Leaves(plan) : null).Reaches(new Vector2(stair.X, stair.Foot + radius), 0.25f), $"{model}: radius {radius} does not get to the foot of the stair");
+
+                HousePlan.Room landing = plan.Upper.Rooms[0];
+                Assert.AreEqual(stair.X, landing.DoorX, 0.01f, model);
+                Assert.AreEqual(stair.Head, landing.DoorZ, 0.01f, model);
+                // the opening in the floor is shut off on its long side, and long enough to walk up under it upright
+                HousePlan.Solid hole = plan.Upper.Solids.First(s => Mathf.Abs(s.X - s.SizeX * 0.5f - (stair.X - stair.Width * 0.5f - 0.12f)) < 0.05f && s.Z - s.SizeZ * 0.5f < stair.Head + 0.05f);
+                float rises = (stair.Foot - (hole.Z + hole.SizeZ * 0.5f)) / (stair.Foot - stair.Head) * World.Storeys.Height;
+                Assert.GreaterOrEqual(World.Storeys.Height - 0.3f - rises, 2.3f, model + ": he hits his head on the floor above");
+            }
+        }
+
+        [Test]
+        public void UpperFloors_AreOnlyOnMapsThatCanShowThem_AndHoldAContainer()
+        {
+            foreach (string map in HouseRooms.Maps)
+                foreach (HouseRooms.Placed b in HouseRooms.Buildings(map).Where(b => b.Plan.Upper != null))
+                {
+                    // the other builders make a building of one storey out of every model, and StoreyBuilding only knows N, E, S, W
+                    Assert.AreEqual("valeria", map, b.Building);
+                    Assert.AreEqual(0f, Mathf.Repeat(b.Yaw, 90f), 0.01f, b.Building + " stands askew");
+                    Assert.IsTrue(Containers(map).Any(c => c.Variant == null && Within(b, c.Position) && FloorAt(b, c.Position).IsUpper), b.Building + ": no reason to go up");
+                    List<HouseRoom> rooms = HouseRooms.In(map, b.Building);
+                    CollectionAssert.AreEqual(Enumerable.Range(0, rooms.Count), rooms.Select(r => r.Index));
+                    foreach (HouseRoom r in rooms.Where(r => r.Index >= b.Plan.Rooms.Length))
+                    {
+                        Assert.AreEqual(World.Storeys.Height, r.Floor, 0.01f, r.Id);
+                        Assert.AreSame(r, HouseRooms.At(map, r.Centre + Vector3.up * 1.1f), r.Id);
+                    }
+                }
+            Assert.AreEqual(3, HouseRooms.Buildings("valeria").Count(b => b.Plan.Upper != null));
         }
 
         [Test]
@@ -104,21 +158,22 @@ namespace Dustline.Tests
             foreach (string map in HouseRooms.Maps)
             {
                 foreach (HouseRooms.Placed b in HouseRooms.Buildings(map))
+                foreach (HousePlan plan in Floors(b.Plan))
                 {
-                    var inside = Containers(map).Where(c => Within(b, c.Position)).ToList();
+                    var inside = Containers(map).Where(c => Within(b, c.Position) && FloorAt(b, c.Position) == plan).ToList();
                     List<HousePlan.Solid> solids = inside.Select(c => Box(b, c.Model, c.Position, c.Yaw)).ToList();
-                    var walk = new HouseWalk(b.Plan, Player, solids.Concat(HouseWalk.Leaves(b.Plan)));
+                    var walk = new HouseWalk(plan, Player, solids.Concat(HouseWalk.Leaves(plan)));
                     for (int i = 0; i < inside.Count; i++)
                     {
                         Vector2 at = b.Local(inside[i].Position), front = at + HouseWalk.In(inside[i].Yaw - b.Yaw) * 0.95f;
                         string who = $"{map} {b.Building} ({b.Model}): the {inside[i].Model} at {inside[i].Position}";
-                        foreach (HousePlan.Solid s in b.Plan.Solids)
+                        foreach (HousePlan.Solid s in plan.Solids)
                             Assert.IsFalse(Mathf.Abs(at.x - s.X) < (s.SizeX + solids[i].SizeX) * 0.5f - 0.05f && Mathf.Abs(at.y - s.Z) < (s.SizeZ + solids[i].SizeZ) * 0.5f - 0.05f, $"{who} stands in a wall or in furniture at ({s.X}, {s.Z})");
                         Assert.IsTrue(walk.Reaches(front, 0.35f), who + " cannot be reached from its front");
                     }
 
                     // with the containers in it every room is still open
-                    foreach (HousePlan.Room r in b.Plan.Rooms)
+                    foreach (HousePlan.Room r in plan.Rooms)
                         Assert.Greater(walk.FloorIn(r), 0.25f, $"{map} {b.Building}: the containers shut off the {r.Kind}");
                 }
             }
@@ -133,10 +188,11 @@ namespace Dustline.Tests
             var closed = new List<string>();
             foreach (string map in HouseRooms.Maps)
                 foreach (HouseRooms.Placed b in HouseRooms.Buildings(map))
+                foreach (HousePlan plan in Floors(b.Plan))
                 {
-                    var inside = Containers(map).Where(c => Within(b, c.Position)).ToList();
+                    var inside = Containers(map).Where(c => Within(b, c.Position) && FloorAt(b, c.Position) == plan).ToList();
                     List<HousePlan.Solid> solids = inside.Select(c => Box(b, c.Model, c.Position, c.Yaw)).ToList();
-                    var walk = new HouseWalk(b.Plan, Agent, solids);
+                    var walk = new HouseWalk(plan, Agent, solids);
                     for (int i = 0; i < inside.Count; i++)
                     {
                         HousePlan.Solid own = solids[i];
@@ -150,7 +206,7 @@ namespace Dustline.Tests
                             if (walk.Nearest(edge + way * StandOff, Within45, Roomy, out Vector2 stand))
                             {
                                 Vector2 near = Vector2.Lerp(Closest(own, stand), middle, 0.35f);
-                                open = !b.Plan.Solids.Any(s => s.Height >= OverCover && Crosses(s, stand, near));
+                                open = !plan.Solids.Any(s => s.Height >= OverCover && Crosses(s, stand, near));
                             }
                         }
 
@@ -208,7 +264,7 @@ namespace Dustline.Tests
                     foreach (var p in places.Where(p => p.Map == map))
                         Assert.IsFalse(r.Contains(new Vector3(p.X, 0f, p.Z)), $"{map}: quest place {p.Id} lies in the lockable room {r.Id} ({r.Kind})");
                     foreach (var c in Containers(map).Where(c => c.Variant == null))
-                        Assert.IsFalse(r.Contains(c.Position), $"{map}: the {c.Model} at {c.Position} would be locked up in {r.Id}");
+                        Assert.IsFalse(r.Contains(c.Position) && Mathf.Abs(c.Position.y - r.Floor) < 2f, $"{map}: the {c.Model} at {c.Position} would be locked up in {r.Id}");
                     Assert.IsTrue(r.Spot.HasValue, $"{map}: no place for loot in {r.Id}");
                 }
             }

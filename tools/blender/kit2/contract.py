@@ -280,10 +280,12 @@ def layer_errors(root, fine=0.05, apart=0.0009, least=0.03):
             mt = o.material_slots[t.material_index].material if o.material_slots else None
             faces.append((a.z - drop, mt.name if mt else "", n, a, b, c))
     found = {}
-    for highest in (0.6, 2.4):
+    # and the same on the floor above, where there is one
+    slices = [(-1.0, 0.6), (-1.0, 2.4)] + ([(3.9, 4.6), (3.9, 6.4)] if any(f[2].startswith("Up_") for f in faces) else [])
+    for lowest, highest in slices:
         cells = {}
         for y, look, n, a, b, c in faces:
-            if y > highest:
+            if not lowest < y <= highest:
                 continue
             for i in range(math.ceil((min(a.x, b.x, c.x) - 0.0137) / fine), math.floor((max(a.x, b.x, c.x) - 0.0137) / fine) + 1):
                 for k in range(math.ceil((min(a.y, b.y, c.y) - 0.0193) / fine), math.floor((max(a.y, b.y, c.y) - 0.0193) / fine) + 1):

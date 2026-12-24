@@ -82,6 +82,7 @@ namespace Dustline.EditorTools
             Places(sceneName, spots, wide, text);
             Rooms(sceneName, spots, wide, text);
             Stairs(solids, spots, wide, text);
+            Flights(sceneName, solids, spots, wide, text);
             Gaps(spots, wide, text);
             Layers(text);
             Drawn(spots, wide, text);
@@ -327,6 +328,32 @@ namespace Dustline.EditorTools
                         text.AppendLine($"DOOR\t{Say(room.Door.Position)}\t{room.Id} {room.Kind}, shut {(side < 0f ? "before" : side > 0f ? "behind" : "in")} the opening");
                         break;
                     }
+            }
+        }
+
+        // Houses with an upper floor: the plan has a flight, so there is a ramp, and one gets from its foot to its head.
+        static void Flights(string sceneName, Collider[] solids, Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
+        {
+            Raid.RaidMap map = Raid.RaidMaps.All.FirstOrDefault(m => m.Scene == sceneName);
+            if (map == null)
+                return;
+            foreach (Raid.HouseRooms.Placed house in Raid.HouseRooms.Buildings(map.Id))
+            {
+                if (house.Plan.Upper == null)
+                    continue;
+                Raid.HousePlan.Flight stair = house.Plan.Stair;
+                Vector3 On(float z, float y)
+                {
+                    Vector2 turned = Raid.HouseRooms.ToWorld(new Vector2(stair.X, z), house.Yaw);
+                    return house.Centre + new Vector3(turned.x, y, turned.y);
+                }
+                Vector3 foot = On(stair.Foot, 0f), head = On(stair.Head, World.Storeys.Height);
+                if (!solids.OfType<BoxCollider>().Any(b => Slope(b, out Vector3 low, out Vector3 high) && Vector3.Distance(low, foot) < 0.4f && Vector3.Distance(high, head) < 0.4f))
+                    text.AppendLine($"STAIR\t{Say(foot)}\t{house.Building}\tno ramp under the flight of the plan");
+                if (!Near(foot, 1f, 0.8f, spots, wide))
+                    text.AppendLine($"STAIR\t{Say(foot)}\t{house.Building}\tnobody gets to its foot");
+                if (!Near(head, 1f, 0.8f, spots, wide))
+                    text.AppendLine($"STAIR\t{Say(head)}\t{house.Building}\tnobody gets to its head");
             }
         }
 
