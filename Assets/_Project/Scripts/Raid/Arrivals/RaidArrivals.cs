@@ -163,7 +163,7 @@ namespace Dustline.Raid
             Quaternion look = way.sqrMagnitude > 0.01f ? Quaternion.LookRotation(way) : Quaternion.identity;
             var group = new List<RangedEnemy>();
             var kinds = new List<string>();
-            float difficulty = RaidEscalation.ReinforcementDifficulty(map, RaidEscalation.Elapsed / 60f, false) + RaidThreat.Current.Elite;
+            float difficulty = rules.Danger + EnemyTiers.Escalation(RaidEscalation.Elapsed / 60f) + RaidThreat.Current.Elite;
             for (int i = 0; i < size; i++)
             {
                 Vector3 point = at + look * Vector3.right * ((i - (size - 1) * 0.5f) * Spread);
