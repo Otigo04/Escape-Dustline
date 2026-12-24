@@ -35,6 +35,13 @@ namespace Dustline.EditorTools
             EditorSceneManager.OpenScene(path);
             Physics.SyncTransforms();
             LootContainer[] all = Object.FindObjectsByType<LootContainer>(FindObjectsInactive.Exclude);
+            // without a NavMesh there is no place to stand, every container would be listed
+            if (NavMesh.CalculateTriangulation().vertices.Length == 0)
+            {
+                text.AppendLine($"{Path.GetFileNameWithoutExtension(path)}: {all.Length} containers, not checked: the NavMesh is only built when the raid starts");
+                return;
+            }
+
             var closed = new List<string>();
             foreach (LootContainer c in all)
             {
