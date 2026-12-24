@@ -10,7 +10,7 @@
         { "kind": "VISIT", "place": "k_weigh", "hold": 10 },
         { "kind": "EXTRACT", "maps": [ "quarry" ], "cond": [ "blasts:1" ] }
       ],
-      "reward": { "coins": 380, "xp_tier": "L" }
+      "reward": { "coins": 190, "xp_tier": "L" }
     },
     {
       "id": "Q-MAIN-10-02", "giver": "mara", "act": 10, "level": 15, "name": "Number 2207", "type": "FETCH", "maps": [ "quarry" ], "after": [ "Q-MAIN-10-01" ],
@@ -19,7 +19,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_blast_log", "maps": [ "quarry" ], "places": [ "k_drill" ] }
       ],
-      "reward": { "coins": 450, "xp_tier": "XL" }
+      "reward": { "coins": 220, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-10-03", "giver": "mara", "act": 10, "level": 16, "name": "On the Back of the Menu", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-MAIN-10-02" ],
@@ -29,7 +29,7 @@
         { "kind": "FETCH", "item": "q_falcon_sketch", "maps": [ "quarry" ], "places": [ "k_canteen" ] },
         { "kind": "VISIT", "place": "k_statue", "hold": 15 }
       ],
-      "reward": { "coins": 520, "xp_tier": "XL" }
+      "reward": { "coins": 260, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-10-04", "giver": "mara", "act": 10, "level": 18, "name": "The Powderman", "type": "BOSS", "maps": [ "quarry" ], "after": [ "Q-MAIN-10-03" ],
@@ -38,7 +38,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_powderman" }
       ],
-      "reward": { "coins": 1000, "xp_tier": "Boss" }
+      "reward": { "coins": 500, "xp_tier": "Boss" }
     },
     {
       "id": "Q-MAIN-10-05", "giver": "mara", "act": 10, "level": 21, "name": "Listen for the Sirens", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-MAIN-10-04" ],
@@ -48,7 +48,7 @@
         { "kind": "FETCH", "item": "q_evac_order", "maps": [ "quarry" ], "places": [ "k_cable" ] },
         { "kind": "VISIT", "place": "k_lookout", "hold": 15 }
       ],
-      "reward": { "coins": 750, "xp_tier": "XL" }
+      "reward": { "coins": 380, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-10-06", "giver": "mara", "act": 10, "level": 26, "name": "All Clear", "type": "MULTI", "final": true, "maps": [ "quarry" ], "after": [ "Q-MAIN-10-05" ],
@@ -61,7 +61,7 @@
         { "kind": "PLACE", "item": "q_evac_order", "place": "k_statue", "hold": 5 },
         { "kind": "EXTRACT", "maps": [ "quarry" ], "place": "k_exit_rim" }
       ],
-      "reward": { "coins": 3600, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "harvester_lmg", "count": 1 } ], "title": "All Clear" }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "harvester_lmg", "count": 1 } ], "title": "All Clear" }
     },
 
     {
@@ -72,7 +72,7 @@
         { "kind": "VISIT", "place": "k_jetty", "hold": 30, "cond": [ "day" ] },
         { "kind": "USE", "item": "healing_salve", "count": 2 }
       ],
-      "reward": { "coins": 420, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+      "reward": { "coins": 210, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 2 } ] }
     },
     {
       "id": "Q-QM-12-02", "giver": "quartermaster", "chapter": 12, "rank": 3, "level": 15, "name": "Say That Again", "type": "VISIT", "maps": [ "quarry" ], "after": [ "Q-QM-12-01" ],
@@ -81,7 +81,7 @@
       "objectives": [
         { "kind": "VISIT", "place": "k_drill", "hold": 20, "cond": [ "blasts:2" ] }
       ],
-      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
+      "reward": { "coins": 250, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
     },
     {
       "id": "Q-QM-12-03", "giver": "quartermaster", "chapter": 12, "rank": 4, "level": 17, "name": "Six Tins of Beans", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-QM-12-02" ],
@@ -91,7 +91,7 @@
         { "kind": "PLACE", "item": "canned_beans", "count": 6, "place": "k_canteen", "hold": 5 },
         { "kind": "VISIT", "place": "k_canteen", "hold": 20 }
       ],
-      "reward": { "coins": 560, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+      "reward": { "coins": 280, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
     },
     {
       "id": "Q-QM-12-04", "giver": "quartermaster", "chapter": 12, "rank": 4, "level": 22, "name": "Second Opinion", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-QM-12-03", "Q-MAIN-10-04" ],
@@ -101,7 +101,7 @@
         { "kind": "PLACE", "item": "stethoscope", "place": "k_statue", "hold": 5 },
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "quarry" ] }
       ],
-      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
     },
 
     {
@@ -112,7 +112,7 @@
         { "kind": "KILL", "count": 10, "maps": [ "quarry" ] },
         { "kind": "EXTRACT", "maps": [ "quarry" ], "cond": [ "blasts:2" ] }
       ],
-      "reward": { "coins": 600, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 4 } ] }
+      "reward": { "coins": 300, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 4 } ] }
     },
     {
       "id": "Q-WD-13-02", "giver": "weapon_dealer", "chapter": 13, "rank": 3, "level": 16, "name": "Bucket Service", "type": "KILL", "maps": [ "quarry" ], "after": [ "Q-WD-13-01" ],
@@ -121,7 +121,7 @@
       "objectives": [
         { "kind": "KILL", "count": 4, "maps": [ "quarry" ], "cond": [ "on_ropeway" ] }
       ],
-      "reward": { "coins": 620, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 80 } ] }
+      "reward": { "coins": 310, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 30 } ] }
     },
     {
       "id": "Q-WD-13-03", "giver": "weapon_dealer", "chapter": 13, "rank": 3, "level": 19, "name": "On the House", "type": "KILL", "maps": [ "quarry" ], "after": [ "Q-WD-13-02" ],
@@ -130,7 +130,7 @@
       "objectives": [
         { "kind": "KILL", "count": 10, "target": "raider", "maps": [ "quarry" ], "place": "k_north_wall" }
       ],
-      "reward": { "coins": 850, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 4 } ] }
+      "reward": { "coins": 420, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 4 } ] }
     },
     {
       "id": "Q-WD-13-04", "giver": "weapon_dealer", "chapter": 13, "rank": 4, "level": 22, "name": "Faster Than the Plan", "type": "MULTI", "one_raid": true, "raid_minutes": 8, "maps": [ "quarry" ], "after": [ "Q-WD-13-03" ],
@@ -140,7 +140,7 @@
         { "kind": "KILL", "count": 6, "maps": [ "quarry" ] },
         { "kind": "EXTRACT", "maps": [ "quarry" ], "cond": [ "blasts:4" ] }
       ],
-      "reward": { "coins": 950, "xp_tier": "XL", "items": [ { "item": "hand_cannon", "count": 1 } ] }
+      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "hand_cannon", "count": 1 } ] }
     },
     {
       "id": "Q-WD-13-05", "giver": "weapon_dealer", "chapter": 13, "rank": 4, "level": 26, "name": "The Big One", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-WD-13-04", "Q-MAIN-10-04" ],
@@ -151,7 +151,7 @@
         { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "quarry" ] },
         { "kind": "EXTRACT", "maps": [ "quarry" ], "cond": [ "blasts:4" ] }
       ],
-      "reward": { "coins": 200, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "scrap_launcher", "count": 1 } ], "title": "The Big One" }
+      "reward": { "coins": 100, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "scrap_launcher", "count": 1 } ], "title": "The Big One" }
     },
 
     {
@@ -163,7 +163,7 @@
         { "kind": "VISIT", "place": "k_drill", "hold": 5 },
         { "kind": "VISIT", "place": "k_cable", "hold": 5 }
       ],
-      "reward": { "coins": 560, "xp_tier": "L", "items": [ { "item": "plate_carrier", "count": 1 } ] }
+      "reward": { "coins": 280, "xp_tier": "L", "items": [ { "item": "plate_carrier", "count": 1 } ] }
     },
     {
       "id": "Q-AD-13-02", "giver": "armor_dealer", "chapter": 13, "rank": 3, "level": 16, "name": "King of the Hill", "type": "KILL", "maps": [ "quarry" ], "after": [ "Q-AD-13-01" ],
@@ -172,7 +172,7 @@
       "objectives": [
         { "kind": "KILL", "count": 12, "target": "raider", "maps": [ "quarry" ], "place": "k_rim" }
       ],
-      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "heavy_boots", "count": 1 } ] }
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "heavy_boots", "count": 1 } ] }
     },
     {
       "id": "Q-AD-13-03", "giver": "armor_dealer", "chapter": 13, "rank": 3, "level": 18, "name": "Keep Hands Clear", "type": "KILL", "maps": [ "quarry" ], "after": [ "Q-AD-13-02" ],
@@ -181,7 +181,7 @@
       "objectives": [
         { "kind": "KILL", "count": 4, "target": "raider", "maps": [ "quarry" ], "place": "k_jaws" }
       ],
-      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "riot_helmet", "count": 1 } ] }
+      "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "riot_helmet", "count": 1 } ] }
     },
     {
       "id": "Q-AD-13-04", "giver": "armor_dealer", "chapter": 13, "rank": 4, "level": 23, "name": "Three Loads of Stone", "type": "STREAK", "maps": [ "quarry" ], "after": [ "Q-AD-13-03" ],
@@ -190,7 +190,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 3, "min_kills": 6, "maps": [ "quarry" ] }
       ],
-      "reward": { "coins": 1400, "xp_tier": "XL", "items": [ { "item": "warlord_plate", "count": 1 } ] }
+      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "warlord_plate", "count": 1 } ] }
     },
     {
       "id": "Q-AD-13-05", "giver": "armor_dealer", "chapter": 13, "rank": 4, "level": 28, "name": "The Inspection", "type": "MULTI", "one_raid": true, "maps": [ "quarry" ], "after": [ "Q-AD-13-04", "Q-MAIN-10-05" ],
@@ -202,7 +202,7 @@
         { "kind": "BOSS", "target": "the_powderman" },
         { "kind": "EXTRACT", "maps": [ "quarry" ], "place": "k_exit_rim" }
       ],
-      "reward": { "coins": 1700, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "juggernaut_suit", "count": 1 } ], "title": "Safety First" }
+      "reward": { "coins": 850, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "juggernaut_suit", "count": 1 } ], "title": "Safety First" }
     },
 
     {
@@ -212,7 +212,7 @@
       "objectives": [
         { "kind": "SEARCH", "count": 2, "maps": [ "quarry" ], "places": [ "k_cache_1", "k_cache_2", "k_cache_3", "k_cache_4", "k_cache_5", "k_cache_6" ], "text": "Search 2 falcon caches in Kestrel Quarry (look below the circling falcon)" }
       ],
-      "reward": { "coins": 480, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 2 } ] }
+      "reward": { "coins": 240, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 2 } ] }
     },
     {
       "id": "Q-SD-12-02", "giver": "scrap_dealer", "chapter": 12, "rank": 4, "level": 16, "name": "Nothing to Declare", "type": "MULTI", "one_raid": true, "maps": [ "quarry" ], "after": [ "Q-SD-12-01" ],
@@ -222,7 +222,7 @@
         { "kind": "VISIT", "place": "k_ropeway", "hold": 4, "cond": [ "on_ropeway" ], "text": "Ride the ropeway from the cable station, extract" },
         { "kind": "EXTRACT", "maps": [ "quarry" ], "place": "k_exit_truck" }
       ],
-      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+      "reward": { "coins": 350, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
     },
     {
       "id": "Q-SD-12-03", "giver": "scrap_dealer", "chapter": 12, "rank": 4, "level": 20, "name": "Fool's Gold", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-SD-12-02" ],
@@ -232,7 +232,7 @@
         { "kind": "VISIT", "place": "k_vein", "hold": 20 },
         { "kind": "SEARCH", "count": 10, "maps": [ "quarry" ] }
       ],
-      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "gold_bar", "count": 1 } ] }
+      "reward": { "coins": 350, "xp_tier": "XL", "items": [ { "item": "gold_bar", "count": 1 } ] }
     },
     {
       "id": "Q-SD-12-04", "giver": "scrap_dealer", "chapter": 12, "rank": 4, "level": 25, "name": "The Ring and the Bird", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-SD-12-03", "Q-MAIN-10-04" ],
@@ -243,7 +243,7 @@
         { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "quarry" ] },
         { "kind": "VISIT", "place": "k_lookout", "hold": 30, "cond": [ "night" ] }
       ],
-      "reward": { "coins": 1000, "xp_tier": "Boss", "xp": 2000, "items": [ { "item": "exo_greaves", "count": 1 }, { "item": "gold_ring", "count": 1 } ], "title": "Falconer" }
+      "reward": { "coins": 500, "xp_tier": "Boss", "xp": 500, "items": [ { "item": "silent_soles", "count": 1 }, { "item": "gold_ring", "count": 1 } ], "title": "Falconer" }
     }
   ]
 }

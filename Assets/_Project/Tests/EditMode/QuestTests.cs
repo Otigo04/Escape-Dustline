@@ -860,7 +860,7 @@ namespace Dustline.Tests
             Assert.AreEqual(QuestResult.Ok, book.Claim("Q1"));
             Assert.AreEqual(0, world.Stored("q_crate"), "the quest item goes to the trader");
             Assert.AreEqual(50, world.Coins);
-            Assert.AreEqual(400, world.Xp, "XP tier M");
+            Assert.AreEqual(100, world.Xp, "XP tier M");
             CollectionAssert.Contains(emitted, "quest_done");
             Assert.AreEqual(QuestStatus.Done, book.Status(q));
         }

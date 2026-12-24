@@ -4,6 +4,16 @@ Stand 2026-12-20 · Orhan · überarbeitet nach der Entscheidung „Wirtschaft g
 
 Dieser Plan beschreibt die Händler-Questlines, die Hauptstory und die wiederholbaren Aufträge für Escape Dustline. Er baut auf dem Spiel auf, wie es ist: Camp, die vier Händler, die drei Maps, die drei Bosse, Coins und Kristalle. Der erste Entwurf (Welt „Kaltenbruch“, sechs andere Händler, Kron und Dollar) ist ersetzt. Alle Dialoge sind deutsche Entwürfe; im Spiel stehen die Texte englisch (Konvention aus `docs/hub-plan.md`).
 
+## Regeln seit dem Feedback zu 0.6.1
+
+Diese Regeln gelten vor allem, was weiter unten steht. Coins, Items und XP in den Quest-Tabellen unten sind die alten Werte, es zählen die JSON-Dateien.
+
+- **Wellen statt Liste.** Offen sind der nächste Schritt der Hauptstory und je eine Quest von zwei Händlern (`QuestBook.WaveSize` = 3), möglichst auf derselben Map. Sind alle erledigt, kommt die nächste Welle. Nie sind mehr als 5 offen (`QuestBook.MaxOpen`). Alte Spielstände behalten jede angenommene Quest; Neues kommt erst, wenn wieder Platz ist.
+- **Reihenfolge.** `QuestLines` sortiert alle Quests nach Map-Freischaltung, Map, Level und Kapitel. `after`, Rang und Level gelten weiter, und keine Quest schickt auf eine gesperrte Map. Neue Quests brauchen dafür keine Handarbeit. Geheime Quests stehen in keiner Welle.
+- **Markierungen im Raid** nur für verfolgte Quests, die erste davon groß.
+- **Belohnungen.** Alle XP-Stufen ein Viertel der alten Werte, Coins etwa die Hälfte (höchstens 1200 je Quest). Epische Waffen und Rüstung erst ab Level 14, legendäre und einzigartige ab Level 26. Munition höchstens 40 Stück, AP und HP 30. Test: `Rewards_AreAHelp_GoodGearComesLate`.
+- **Aufträge.** Tages- und Wochenaufträge verlangen etwa das Zwei- bis Vierfache der Tabellen in Abschnitt 11, die Belohnung ist gleich geblieben (`orders.base.json`).
+
 ## Abgleich mit der Wirtschaft
 
 Entscheidung von Orhan (2026-12-20): Die Wirtschaft aus `docs/superpowers/specs/2026-12-20-economy-design.md` und `docs/wirtschaft-katalog.md` ist verbindlich (Option a), dazu wird die Questline eingepasst (Option c). Was in der Wirtschaft schon steht, wird benutzt. Was fehlt und die Quests wirklich brauchen, wird hinzugefügt. Es wird nichts Neues erfunden, was nicht aus dem Spiel oder dem alten Plan kommt.
@@ -17,7 +27,7 @@ Entscheidung von Orhan (2026-12-20): Die Wirtschaft aus `docs/superpowers/specs/
 | Graumarken | **Kristalle** | 1 Graumarke = 2 Kristalle, nur an Kapitel-Finalen, Bossen und Enden. Kristalle gibt es nur einmalig und gedeckelt (14.1). |
 | Händlerumsatz (400.000 ₭ …) | Rang-Kosten in Coins | Die Kosten stehen in `TraderContentBuilder.cs` (zum Beispiel Weapon Dealer 400 / 1200 / 3000 / 8000). |
 | Ruf (REP, LL1 bis LL4) | **Händler-Rang 1 bis 4 (Weapon Dealer 5)** | Der Rang kommt aus den Rang-Quests der Händler (`TraderRanks.cs`), nicht aus Ruf. Rabatt und Verkaufsbonus je Rang stehen in der Spec (8.2). |
-| XP in Zehntausenden | Spiel-XP | `PlayerProfile.XpForLevel`: Level 1 zu 2 kostet 600 XP, Level 10 zu 11 etwa 21.300. Hier als Stufen S 150 / M 400 / L 900 / XL 2000 / Boss 4000. |
+| XP in Zehntausenden | Spiel-XP | `PlayerProfile.XpForLevel`: Level 1 zu 2 kostet 600 XP, Level 10 zu 11 etwa 21.300. Hier als Stufen S 50 / M 100 / L 225 / XL 500 / Boss 1000. |
 
 Preisregeln für Belohnungen: Eine Abgabe-Quest zahlt Coins plus Itemwert (Verkaufswert laut Katalog) höchstens das 1,5-Fache des Abgabewerts. Sonst druckt die Quest Geld und bricht Invariante 3 der Spec. Fund-Quests (ein Questitem bergen) haben keinen Abgabewert und zahlen nach dem Kapitelband.
 
@@ -57,7 +67,7 @@ Die beiden späteren Händler sind nur vorgemerkt. Es gibt dafür kein Gebäude,
 
 - Quest-Belohnungen und Abgaben nutzen nur Katalog-Items und die Preise aus der Spec. Kein Quest-Item hat einen Preis.
 - Blaupausen aus dem Katalog (`bp_…`) sind die Belohnungen für Kapitel-Finale. Alle 9 sind verteilt (Abschnitt 5.3).
-- Die Rang-Quests der Händler bleiben, wie sie in `TraderContentBuilder.cs` stehen. Die Story-Quests aus diesem Plan sind **zusätzliche Aufträge**: Sie öffnen mit dem Rang ihres Kapitels, sind freiwillig und blockieren keinen Rang.
+- Die Rang-Quests der Händler bleiben, wie sie in `TraderContentBuilder.cs` stehen. Die Story-Quests aus diesem Plan sind **zusätzliche Aufträge**: Sie kommen in kleinen Wellen (nächster Abschnitt), sind freiwillig und blockieren keinen Rang.
 
 ## 1. Überblick und Konventionen
 
@@ -338,7 +348,7 @@ Der Validator meldet eine Bedingung, auf die die Art nicht achtet.
 
 | Baustein | Code | Beschreibung |
 | --- | --- | --- |
-| Erfahrung | `XP` | Stufen S 150 / M 400 / L 900 / XL 2000 / Boss 4000 |
+| Erfahrung | `XP` | Stufen S 50 / M 100 / L 225 / XL 500 / Boss 1000 |
 | Münzen | `COINS` | nach Kapitelband (14.1) |
 | Kristalle | `CRYSTALS` | nur Kapitel-Finale, Bosse, Enden; höchstens 110 aus allen Festquests zusammen |
 | Item | `ITEM` | Katalog-Item |

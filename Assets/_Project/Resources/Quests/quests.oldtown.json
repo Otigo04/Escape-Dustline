@@ -10,7 +10,7 @@
         { "kind": "VISIT", "place": "t_fountain", "hold": 10 },
         { "kind": "EXTRACT", "maps": [ "oldtown" ], "cond": [ "bells:1" ] }
       ],
-      "reward": { "coins": 460, "xp_tier": "L" }
+      "reward": { "coins": 230, "xp_tier": "L" }
     },
     {
       "id": "Q-MAIN-11-02", "giver": "mara", "act": 11, "level": 18, "name": "Six Big Turns", "type": "FETCH", "maps": [ "oldtown" ], "after": [ "Q-MAIN-11-01" ],
@@ -19,7 +19,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_clock_roll", "maps": [ "oldtown" ], "places": [ "t_clockmaker" ] }
       ],
-      "reward": { "coins": 520, "xp_tier": "XL" }
+      "reward": { "coins": 260, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-11-03", "giver": "mara", "act": 11, "level": 19, "name": "In Big Letters", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-MAIN-11-02" ],
@@ -29,7 +29,7 @@
         { "kind": "VISIT", "place": "t_printer", "hold": 15 },
         { "kind": "VISIT", "place": "t_stage", "hold": 10 }
       ],
-      "reward": { "coins": 580, "xp_tier": "XL" }
+      "reward": { "coins": 290, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-11-04", "giver": "mara", "act": 11, "level": 20, "name": "The Bullnuss", "type": "BOSS", "maps": [ "oldtown" ], "after": [ "Q-MAIN-11-03" ],
@@ -38,7 +38,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_bullnuss" }
       ],
-      "reward": { "coins": 1100, "xp_tier": "Boss" }
+      "reward": { "coins": 550, "xp_tier": "Boss" }
     },
     {
       "id": "Q-MAIN-11-05", "giver": "mara", "act": 11, "level": 23, "name": "Not on the List", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-MAIN-11-04" ],
@@ -48,7 +48,7 @@
         { "kind": "FETCH", "item": "q_door_page", "maps": [ "oldtown" ], "places": [ "t_bakery" ] },
         { "kind": "FETCH", "item": "q_mayor_chain", "maps": [ "oldtown" ], "places": [ "t_platform" ] }
       ],
-      "reward": { "coins": 850, "xp_tier": "XL" }
+      "reward": { "coins": 420, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-11-06", "giver": "mara", "act": 11, "level": 26, "name": "Back in an Hour", "type": "MULTI", "final": true, "maps": [ "oldtown" ], "after": [ "Q-MAIN-11-05" ],
@@ -61,7 +61,7 @@
         { "kind": "PLACE", "item": "q_mayor_chain", "place": "t_hall", "hold": 5 },
         { "kind": "EXTRACT", "maps": [ "oldtown" ], "place": "t_exit_gate" }
       ],
-      "reward": { "coins": 3800, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "tesla_scatter", "count": 1 } ], "title": "The Mayor" }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "tesla_scatter", "count": 1 } ], "title": "The Mayor" }
     },
 
     {
@@ -72,7 +72,7 @@
         { "kind": "VISIT", "place": "t_garden", "hold": 20, "cond": [ "day" ] },
         { "kind": "SEARCH", "count": 8, "maps": [ "oldtown" ] }
       ],
-      "reward": { "coins": 520, "xp_tier": "L", "items": [ { "item": "healing_salve", "count": 5 } ] }
+      "reward": { "coins": 260, "xp_tier": "L", "items": [ { "item": "healing_salve", "count": 5 } ] }
     },
     {
       "id": "Q-QM-13-02", "giver": "quartermaster", "chapter": 13, "rank": 3, "level": 18, "name": "The Doll Doctor", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-QM-13-01" ],
@@ -82,7 +82,7 @@
         { "kind": "PLACE", "item": "sewing_kit", "count": 3, "place": "t_dolls", "hold": 5 },
         { "kind": "VISIT", "place": "t_dolls", "hold": 20 }
       ],
-      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
+      "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
     },
     {
       "id": "Q-QM-13-03", "giver": "quartermaster", "chapter": 13, "rank": 4, "level": 20, "name": "Fourteen Seconds", "type": "VISIT", "maps": [ "oldtown" ], "after": [ "Q-QM-13-02" ],
@@ -91,7 +91,7 @@
       "objectives": [
         { "kind": "VISIT", "place": "t_fountain", "hold": 10, "cond": [ "bell_rings" ], "text": "Stand by the fountain for 10 s while the clock strikes, extract" }
       ],
-      "reward": { "coins": 640, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+      "reward": { "coins": 320, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
     },
     {
       "id": "Q-QM-13-04", "giver": "quartermaster", "chapter": 13, "rank": 4, "level": 24, "name": "Standing Job", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-QM-13-03", "Q-MAIN-11-04" ],
@@ -101,7 +101,7 @@
         { "kind": "PLACE", "item": "medical_tape", "count": 3, "place": "t_hall", "hold": 5 },
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "oldtown" ] }
       ],
-      "reward": { "coins": 1050, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+      "reward": { "coins": 520, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
     },
 
     {
@@ -111,7 +111,7 @@
       "objectives": [
         { "kind": "KILL", "count": 8, "maps": [ "oldtown" ], "cond": [ "on_roof" ] }
       ],
-      "reward": { "coins": 680, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 4 } ] }
+      "reward": { "coins": 340, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 4 } ] }
     },
     {
       "id": "Q-WD-14-02", "giver": "weapon_dealer", "chapter": 14, "rank": 3, "level": 18, "name": "On the Stroke", "type": "KILL", "maps": [ "oldtown" ], "after": [ "Q-WD-14-01" ],
@@ -120,7 +120,7 @@
       "objectives": [
         { "kind": "KILL", "count": 5, "maps": [ "oldtown" ], "cond": [ "bell_rings" ] }
       ],
-      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 80 } ] }
+      "reward": { "coins": 350, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 30 } ] }
     },
     {
       "id": "Q-WD-14-03", "giver": "weapon_dealer", "chapter": 14, "rank": 3, "level": 20, "name": "The Deep Cellar", "type": "KILL", "maps": [ "oldtown" ], "after": [ "Q-WD-14-02" ],
@@ -129,7 +129,7 @@
       "objectives": [
         { "kind": "KILL", "count": 10, "maps": [ "oldtown" ], "place": "t_tunnel" }
       ],
-      "reward": { "coins": 880, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 4 } ] }
+      "reward": { "coins": 440, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 4 } ] }
     },
     {
       "id": "Q-WD-14-04", "giver": "weapon_dealer", "chapter": 14, "rank": 4, "level": 23, "name": "Out by the Window", "type": "MULTI", "one_raid": true, "raid_minutes": 11, "maps": [ "oldtown" ], "after": [ "Q-WD-14-03" ],
@@ -139,7 +139,7 @@
         { "kind": "KILL", "count": 8, "maps": [ "oldtown" ] },
         { "kind": "EXTRACT", "maps": [ "oldtown" ], "place": "t_exit_rope" }
       ],
-      "reward": { "coins": 950, "xp_tier": "XL", "items": [ { "item": "drumbeat_smg", "count": 1 } ] }
+      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "drumbeat_smg", "count": 1 } ] }
     },
     {
       "id": "Q-WD-14-05", "giver": "weapon_dealer", "chapter": 14, "rank": 4, "level": 27, "name": "Arm Wrestling", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-WD-14-04", "Q-MAIN-11-04" ],
@@ -150,7 +150,7 @@
         { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "oldtown" ] },
         { "kind": "EXTRACT", "maps": [ "oldtown" ], "cond": [ "bells:3" ] }
       ],
-      "reward": { "coins": 400, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "storm_coil", "count": 1 } ], "title": "Tough Nut" }
+      "reward": { "coins": 200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "storm_coil", "count": 1 } ], "title": "Tough Nut" }
     },
 
     {
@@ -162,7 +162,7 @@
         { "kind": "VISIT", "place": "t_dolls", "hold": 5 },
         { "kind": "VISIT", "place": "t_garden", "hold": 5 }
       ],
-      "reward": { "coins": 640, "xp_tier": "L", "items": [ { "item": "riot_helmet", "count": 1 } ] }
+      "reward": { "coins": 320, "xp_tier": "L", "items": [ { "item": "riot_helmet", "count": 1 } ] }
     },
     {
       "id": "Q-AD-14-02", "giver": "armor_dealer", "chapter": 14, "rank": 3, "level": 18, "name": "Clear Is Clear", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-AD-14-01" ],
@@ -172,7 +172,7 @@
         { "kind": "KILL", "count": 10, "maps": [ "oldtown" ], "place": "t_linden" },
         { "kind": "SEARCH", "count": 10, "maps": [ "oldtown" ] }
       ],
-      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "heavy_boots", "count": 1 } ] }
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "heavy_boots", "count": 1 } ] }
     },
     {
       "id": "Q-AD-14-03", "giver": "armor_dealer", "chapter": 14, "rank": 3, "level": 20, "name": "Ask the Pigeons", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-AD-14-02" ],
@@ -182,7 +182,7 @@
         { "kind": "VISIT", "place": "t_pigeons", "hold": 10 },
         { "kind": "KILL", "count": 6, "maps": [ "oldtown" ], "cond": [ "on_roof", "dist:20" ] }
       ],
-      "reward": { "coins": 780, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+      "reward": { "coins": 390, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
     },
     {
       "id": "Q-AD-14-04", "giver": "armor_dealer", "chapter": 14, "rank": 4, "level": 24, "name": "The Evening Round", "type": "STREAK", "maps": [ "oldtown" ], "after": [ "Q-AD-14-03" ],
@@ -191,7 +191,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 3, "min_kills": 6, "maps": [ "oldtown" ] }
       ],
-      "reward": { "coins": 1600, "xp_tier": "XL", "items": [ { "item": "military_ruck", "count": 1 } ] }
+      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "military_ruck", "count": 1 } ] }
     },
     {
       "id": "Q-AD-14-05", "giver": "armor_dealer", "chapter": 14, "rank": 4, "level": 28, "name": "The First Car", "type": "MULTI", "one_raid": true, "maps": [ "oldtown" ], "after": [ "Q-AD-14-04", "Q-MAIN-11-05" ],
@@ -203,7 +203,7 @@
         { "kind": "BOSS", "target": "the_bullnuss" },
         { "kind": "EXTRACT", "maps": [ "oldtown" ], "place": "t_exit_gate" }
       ],
-      "reward": { "coins": 1800, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "juggernaut_boots", "count": 1 } ], "title": "Man at the Gate" }
+      "reward": { "coins": 900, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "juggernaut_boots", "count": 1 } ], "title": "Man at the Gate" }
     },
 
     {
@@ -213,7 +213,7 @@
       "objectives": [
         { "kind": "SEARCH", "count": 2, "maps": [ "oldtown" ], "places": [ "t_hour_1", "t_hour_2", "t_hour_3" ], "text": "Search 2 containers behind the hour doors in Old Tungelheim (one opens at every stroke of the clock)" }
       ],
-      "reward": { "coins": 640, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 2 } ] }
+      "reward": { "coins": 320, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 2 } ] }
     },
     {
       "id": "Q-SD-13-02", "giver": "scrap_dealer", "chapter": 13, "rank": 4, "level": 19, "name": "Everybody Down Here Is Family", "type": "MULTI", "one_raid": true, "maps": [ "oldtown" ], "after": [ "Q-SD-13-01" ],
@@ -223,7 +223,7 @@
         { "kind": "VISIT", "place": "t_platform", "hold": 10 },
         { "kind": "EXTRACT", "maps": [ "oldtown" ], "place": "t_exit_line" }
       ],
-      "reward": { "coins": 850, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+      "reward": { "coins": 420, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
     },
     {
       "id": "Q-SD-13-03", "giver": "scrap_dealer", "chapter": 13, "rank": 4, "level": 21, "name": "Standing Room", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-SD-13-02" ],
@@ -233,7 +233,7 @@
         { "kind": "VISIT", "place": "t_stage", "hold": 20, "cond": [ "night" ] },
         { "kind": "SEARCH", "count": 3, "maps": [ "oldtown" ], "place": "t_theatre" }
       ],
-      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "old_painting", "count": 1 } ] }
+      "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "old_painting", "count": 1 } ] }
     },
     {
       "id": "Q-SD-13-04", "giver": "scrap_dealer", "chapter": 13, "rank": 4, "level": 26, "name": "Without a Ticket", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-SD-13-03", "Q-MAIN-11-04" ],
@@ -244,7 +244,7 @@
         { "kind": "EXTRACT", "maps": [ "oldtown" ], "cond": [ "rode_tram" ], "text": "Ride the last tram in Old Tungelheim (it does not run in every raid), extract" },
         { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "oldtown" ] }
       ],
-      "reward": { "coins": 1000, "xp_tier": "Boss", "xp": 2000, "items": [ { "item": "jeweled_egg", "count": 1 }, { "item": "cut_diamond", "count": 1 } ], "title": "Fare Dodger" }
+      "reward": { "coins": 500, "xp_tier": "Boss", "xp": 500, "items": [ { "item": "jeweled_egg", "count": 1 }, { "item": "cut_diamond", "count": 1 } ], "title": "Fare Dodger" }
     }
   ]
 }

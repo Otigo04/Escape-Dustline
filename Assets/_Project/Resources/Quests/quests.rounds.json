@@ -9,7 +9,7 @@
       "objectives": [
         {"kind": "PLACE", "item": "q_letter", "place": "v_farmhouse", "hold": 4}
       ],
-      "reward": {"coins": 140, "xp_tier": "M", "items": [{"item": "bandage", "count": 3}]}
+      "reward": {"coins": 70, "xp_tier": "M", "items": [{"item": "bandage", "count": 3}]}
     },
     {
       "id": "Q-SD-11-02", "giver": "scrap_dealer", "chapter": 11, "rank": 3, "level": 6, "name": "To the Top Floor", "type": "MULTI", "maps": ["suburbs"], "after": ["Q-SD-11-01"], "issue": [{"item": "q_letter", "count": 1}],
@@ -19,7 +19,7 @@
         {"kind": "PLACE", "item": "q_letter", "place": "s_church_tower", "hold": 4},
         {"kind": "SEARCH", "count": 4, "maps": ["suburbs"]}
       ],
-      "reward": {"coins": 420, "xp_tier": "L", "items": [{"item": "scav_stim", "count": 1}]}
+      "reward": {"coins": 210, "xp_tier": "L", "items": [{"item": "scav_stim", "count": 1}]}
     },
     {
       "id": "Q-SD-11-03", "giver": "scrap_dealer", "chapter": 11, "rank": 3, "level": 9, "name": "To the Gentleman in the Wheat", "type": "MULTI", "maps": ["fields"], "after": ["Q-SD-11-02"], "issue": [{"item": "q_letter", "count": 1}],
@@ -29,7 +29,7 @@
         {"kind": "PLACE", "item": "q_letter", "place": "h_fruit_stand", "hold": 4},
         {"kind": "VISIT", "place": "h_deep_wheat", "hold": 15, "cond": ["in_wheat"]}
       ],
-      "reward": {"coins": 420, "xp_tier": "L", "items": [{"item": "focus_stim", "count": 1}]}
+      "reward": {"coins": 210, "xp_tier": "L", "items": [{"item": "focus_stim", "count": 1}]}
     },
     {
       "id": "Q-SD-11-04", "giver": "scrap_dealer", "chapter": 11, "rank": 4, "level": 13, "name": "Locker Seventeen", "type": "MULTI", "maps": ["industrial"], "after": ["Q-SD-11-03"], "issue": [{"item": "q_letter", "count": 1}],
@@ -39,7 +39,7 @@
         {"kind": "PLACE", "item": "q_letter", "place": "i_locker_room", "hold": 4},
         {"kind": "EXTRACT", "count": 1, "maps": ["industrial"]}
       ],
-      "reward": {"coins": 1100, "xp_tier": "XL", "items": [{"item": "gold_bar", "count": 1}]}
+      "reward": {"coins": 550, "xp_tier": "XL", "items": [{"item": "gold_ring", "count": 1}]}
     },
     {
       "id": "Q-SD-11-05", "giver": "scrap_dealer", "chapter": 11, "rank": 4, "level": 16, "name": "Carriage Three, Seat Forty", "type": "MULTI", "maps": ["depot"], "after": ["Q-SD-11-04"], "issue": [{"item": "q_letter", "count": 1}],
@@ -49,7 +49,7 @@
         {"kind": "PLACE", "item": "q_letter", "place": "d_platform", "hold": 4},
         {"kind": "EXTRACT", "count": 1, "maps": ["depot"], "cond": ["the_415"]}
       ],
-      "reward": {"coins": 600, "xp_tier": "XL", "items": [{"item": "silver_coins", "count": 1}]}
+      "reward": {"coins": 300, "xp_tier": "XL", "items": [{"item": "silver_coins", "count": 1}]}
     },
     {
       "id": "Q-SD-11-06", "giver": "scrap_dealer", "chapter": 11, "rank": 4, "level": 26, "name": "The Last Letter", "type": "MULTI", "maps": ["forest"], "after": ["Q-SD-11-05"], "issue": [{"item": "q_letter", "count": 1}], "final": true,
@@ -60,7 +60,7 @@
         {"kind": "VISIT", "place": "f_market_tree", "hold": 25, "cond": ["night"]},
         {"kind": "EXTRACT", "count": 1, "maps": ["forest"], "cond": ["last_gondola"]}
       ],
-      "reward": {"coins": 3000, "xp_tier": "Boss", "xp": 4000, "items": [{"item": "mule_frame", "count": 1}, {"item": "gold_bar", "count": 1}], "title": "Last Postman"}
+      "reward": {"coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [{"item": "mule_frame", "count": 1}, {"item": "gold_bar", "count": 1}], "title": "Last Postman"}
     },
     {
       "id": "Q-QM-10-01", "giver": "quartermaster", "chapter": 10, "rank": 3, "level": 11, "name": "Metal Fever", "type": "SEARCH", "maps": ["industrial"],
@@ -69,7 +69,7 @@
       "objectives": [
         {"kind": "SEARCH", "count": 3, "maps": ["industrial"], "container": "MedicalBox"}
       ],
-      "reward": {"coins": 700, "xp_tier": "XL", "items": [{"item": "trauma_kit", "count": 2}]}
+      "reward": {"coins": 350, "xp_tier": "XL", "items": [{"item": "trauma_kit", "count": 2}]}
     },
     {
       "id": "Q-QM-10-02", "giver": "quartermaster", "chapter": 10, "rank": 4, "level": 16, "name": "Night Air", "type": "VISIT", "maps": ["industrial"], "after": ["Q-QM-10-01"],
@@ -78,7 +78,7 @@
       "objectives": [
         {"kind": "VISIT", "place": "i_control_room", "hold": 30, "cond": ["night", "wear:gas_mask"]}
       ],
-      "reward": {"coins": 900, "xp_tier": "XL", "items": [{"item": "iron_stim", "count": 1}]}
+      "reward": {"coins": 450, "xp_tier": "XL", "items": [{"item": "iron_stim", "count": 1}]}
     },
     {
       "id": "Q-WD-11-01", "giver": "weapon_dealer", "chapter": 11, "rank": 2, "level": 11, "name": "After-Work Beer", "type": "KILL", "maps": ["industrial"],
@@ -87,7 +87,7 @@
       "objectives": [
         {"kind": "KILL", "count": 10, "maps": ["industrial"], "cond": ["pistol"]}
       ],
-      "reward": {"coins": 1200, "xp_tier": "XL", "items": [{"item": "ammo_pistol_hp", "count": 60}]}
+      "reward": {"coins": 600, "xp_tier": "XL", "items": [{"item": "ammo_pistol_hp", "count": 30}]}
     },
     {
       "id": "Q-WD-11-02", "giver": "weapon_dealer", "chapter": 11, "rank": 3, "level": 18, "name": "Hot Metal", "type": "KILL", "maps": ["industrial"], "after": ["Q-WD-11-01"],
@@ -96,7 +96,7 @@
       "objectives": [
         {"kind": "KILL", "count": 10, "maps": ["industrial"], "cond": ["energy"]}
       ],
-      "reward": {"coins": 1000, "xp_tier": "XL", "items": [{"item": "plasma_rifle", "count": 1}]}
+      "reward": {"coins": 500, "xp_tier": "XL", "items": [{"item": "arc_pistol", "count": 1}]}
     },
     {
       "id": "Q-WD-11-03", "giver": "weapon_dealer", "chapter": 11, "rank": 4, "level": 24, "name": "Three Men, One Shift", "type": "MULTI", "maps": ["industrial"], "after": ["Q-WD-11-02", "Q-IND-03"], "one_raid": true,
@@ -107,7 +107,7 @@
         {"kind": "BOSS", "target": "the_dynamo"},
         {"kind": "BOSS", "target": "the_compactor"}
       ],
-      "reward": {"coins": 1000, "xp_tier": "Boss", "xp": 4000, "items": [{"item": "rivet_cannon", "count": 1}], "title": "Shift Killer"}
+      "reward": {"coins": 500, "xp_tier": "Boss", "xp": 1000, "items": [{"item": "grinder_lmg", "count": 1}], "title": "Shift Killer"}
     },
     {
       "id": "Q-AD-11-01", "giver": "armor_dealer", "chapter": 11, "rank": 2, "level": 11, "name": "Hard Hat Area", "type": "KILL", "maps": ["industrial"],
@@ -116,7 +116,7 @@
       "objectives": [
         {"kind": "KILL", "count": 12, "target": "raider", "maps": ["industrial"], "cond": ["wear:riot_helmet"]}
       ],
-      "reward": {"coins": 1400, "xp_tier": "XL", "items": [{"item": "composite_plate", "count": 1}]}
+      "reward": {"coins": 700, "xp_tier": "XL", "items": [{"item": "composite_plate", "count": 1}]}
     },
     {
       "id": "Q-AD-11-02", "giver": "armor_dealer", "chapter": 11, "rank": 3, "level": 17, "name": "Clock In, Clock Out", "type": "MULTI", "maps": ["industrial"], "after": ["Q-AD-11-01"], "one_raid": true, "raid_minutes": 10,
@@ -128,7 +128,7 @@
         {"kind": "VISIT", "place": "i_control_room", "hold": 2},
         {"kind": "EXTRACT", "count": 1, "maps": ["industrial"]}
       ],
-      "reward": {"coins": 1500, "xp_tier": "XL", "items": [{"item": "assault_rig", "count": 1}]}
+      "reward": {"coins": 750, "xp_tier": "XL", "items": [{"item": "assault_rig", "count": 1}]}
     },
     {
       "id": "Q-SD-10-01", "giver": "scrap_dealer", "chapter": 10, "rank": 4, "level": 12, "name": "Pay Day Never Came", "type": "SEARCH", "maps": ["industrial"],
@@ -137,7 +137,7 @@
       "objectives": [
         {"kind": "SEARCH", "count": 2, "maps": ["industrial"], "container": "PayrollSafe"}
       ],
-      "reward": {"coins": 700, "xp_tier": "XL", "items": [{"item": "gold_bar", "count": 1}]}
+      "reward": {"coins": 350, "xp_tier": "XL", "items": [{"item": "gold_ring", "count": 1}]}
     },
     {
       "id": "Q-SD-10-02", "giver": "scrap_dealer", "chapter": 10, "rank": 4, "level": 19, "name": "The Boss's Chair", "type": "MULTI", "maps": ["industrial"], "after": ["Q-SD-10-01"],
@@ -147,7 +147,7 @@
         {"kind": "VISIT", "place": "i_foreman_office", "hold": 45},
         {"kind": "KILL", "count": 3, "target": "elite", "maps": ["industrial"]}
       ],
-      "reward": {"coins": 700, "xp_tier": "XL", "items": [{"item": "jeweled_egg", "count": 1}]}
+      "reward": {"coins": 350, "xp_tier": "XL", "items": [{"item": "jeweled_egg", "count": 1}]}
     },
     {
       "id": "Q-AD-08-05", "giver": "armor_dealer", "chapter": 8, "rank": 2, "level": 11, "name": "Weeding", "type": "KILL", "maps": ["fields"], "after": ["Q-AD-08-01"],
@@ -156,7 +156,7 @@
       "objectives": [
         {"kind": "KILL", "count": 20, "target": "raider", "maps": ["fields"]}
       ],
-      "reward": {"coins": 1100, "xp_tier": "XL", "items": [{"item": "ammo_rifle_ap", "count": 60}]}
+      "reward": {"coins": 550, "xp_tier": "XL", "items": [{"item": "ammo_rifle_ap", "count": 30}]}
     },
     {
       "id": "Q-QM-07-04", "giver": "quartermaster", "chapter": 7, "rank": 4, "level": 13, "name": "Doctor's Orders: Nothing", "type": "MULTI", "maps": ["fields"], "after": ["Q-QM-07-01"],
@@ -166,7 +166,7 @@
         {"kind": "VISIT", "place": "h_deep_wheat", "hold": 60, "cond": ["in_wheat", "day"]},
         {"kind": "EXTRACT", "count": 1, "maps": ["fields"], "place": "h_exit_road"}
       ],
-      "reward": {"coins": 450, "xp_tier": "XL", "items": [{"item": "focus_stim", "count": 2}]}
+      "reward": {"coins": 220, "xp_tier": "XL", "items": [{"item": "focus_stim", "count": 2}]}
     },
     {
       "id": "Q-WD-08-04", "giver": "weapon_dealer", "chapter": 8, "rank": 3, "level": 18, "name": "High Noon at the Windmill", "type": "KILL", "maps": ["fields"], "after": ["Q-WD-08-02"],
@@ -175,7 +175,7 @@
       "objectives": [
         {"kind": "KILL", "count": 6, "target": "elite", "maps": ["fields"], "cond": ["day", "rifle", "dist:16"]}
       ],
-      "reward": {"coins": 600, "xp_tier": "XL", "items": [{"item": "battle_rifle", "count": 1}]}
+      "reward": {"coins": 300, "xp_tier": "XL", "items": [{"item": "battle_rifle", "count": 1}]}
     },
     {
       "id": "Q-SD-07-05", "giver": "scrap_dealer", "chapter": 7, "rank": 4, "level": 23, "name": "First Prize", "type": "MULTI", "maps": ["fields"], "after": ["Q-SD-07-04", "Q-MAIN-7-04"],
@@ -186,7 +186,7 @@
         {"kind": "VISIT", "place": "h_fair", "hold": 20, "cond": ["night"]},
         {"kind": "BOSS", "target": "the_reaper"}
       ],
-      "reward": {"coins": 1600, "xp_tier": "Boss", "xp": 2000, "items": [{"item": "exo_greaves", "count": 1}], "title": "First Prize"}
+      "reward": {"coins": 800, "xp_tier": "Boss", "xp": 500, "items": [{"item": "heavy_boots", "count": 1}], "title": "First Prize"}
     },
     {
       "id": "Q-WD-09-04", "giver": "weapon_dealer", "chapter": 9, "rank": 3, "level": 13, "name": "Closing the Buffet", "type": "KILL", "maps": ["depot"], "after": ["Q-WD-09-01"],
@@ -195,7 +195,7 @@
       "objectives": [
         {"kind": "KILL", "count": 18, "maps": ["depot"]}
       ],
-      "reward": {"coins": 900, "xp_tier": "XL", "items": [{"item": "ammo_rifle", "count": 120}]}
+      "reward": {"coins": 450, "xp_tier": "XL", "items": [{"item": "ammo_rifle", "count": 40}]}
     },
     {
       "id": "Q-QM-08-05", "giver": "quartermaster", "chapter": 8, "rank": 4, "level": 16, "name": "Do Not Lean Out", "type": "MULTI", "maps": ["depot"], "after": ["Q-QM-08-01"],
@@ -205,7 +205,7 @@
         {"kind": "USE", "item": "mre", "count": 1},
         {"kind": "VISIT", "place": "d_freight_line", "hold": 20, "cond": ["on_train", "wear:scav_goggles"]}
       ],
-      "reward": {"coins": 500, "xp_tier": "XL", "items": [{"item": "shadow_stim", "count": 1}]}
+      "reward": {"coins": 250, "xp_tier": "XL", "items": [{"item": "shadow_stim", "count": 1}]}
     },
     {
       "id": "Q-SD-08-05", "giver": "scrap_dealer", "chapter": 8, "rank": 4, "level": 18, "name": "A Table for One", "type": "MULTI", "maps": ["depot"], "after": ["Q-SD-08-02"],
@@ -215,7 +215,7 @@
         {"kind": "VISIT", "place": "d_dining_car", "hold": 45, "cond": ["night"]},
         {"kind": "KILL", "count": 6, "maps": ["depot"], "cond": ["night"]}
       ],
-      "reward": {"coins": 300, "xp_tier": "XL", "items": [{"item": "gold_bar", "count": 1}]}
+      "reward": {"coins": 150, "xp_tier": "XL", "items": [{"item": "gold_bar", "count": 1}]}
     },
     {
       "id": "Q-AD-09-05", "giver": "armor_dealer", "chapter": 9, "rank": 4, "level": 23, "name": "The Whole Timetable", "type": "MULTI", "maps": ["depot"], "after": ["Q-AD-09-04", "Q-MAIN-8-04"], "one_raid": true,
@@ -226,7 +226,7 @@
         {"kind": "BOSS", "target": "the_switchman"},
         {"kind": "EXTRACT", "count": 1, "maps": ["depot"], "cond": ["the_415"]}
       ],
-      "reward": {"coins": 550, "xp_tier": "Boss", "xp": 2000, "items": [{"item": "juggernaut_boots", "count": 1}], "title": "Right on Time"}
+      "reward": {"coins": 280, "xp_tier": "Boss", "xp": 500, "items": [{"item": "heavy_boots", "count": 1}], "title": "Right on Time"}
     },
     {
       "id": "Q-AD-10-05", "giver": "armor_dealer", "chapter": 10, "rank": 3, "level": 19, "name": "Shovel Duty", "type": "KILL", "maps": ["forest"], "after": ["Q-AD-10-01"],
@@ -235,7 +235,7 @@
       "objectives": [
         {"kind": "KILL", "count": 20, "target": "raider", "maps": ["forest"]}
       ],
-      "reward": {"coins": 1800, "xp_tier": "XL", "items": [{"item": "night_ops_helmet", "count": 1}]}
+      "reward": {"coins": 900, "xp_tier": "XL", "items": [{"item": "night_ops_helmet", "count": 1}]}
     },
     {
       "id": "Q-WD-10-04", "giver": "weapon_dealer", "chapter": 10, "rank": 4, "level": 22, "name": "Shaken, Not Spilled", "type": "KILL", "maps": ["forest"], "after": ["Q-WD-10-01"],
@@ -244,7 +244,7 @@
       "objectives": [
         {"kind": "KILL", "count": 4, "maps": ["forest"], "cond": ["on_sled", "pistol"]}
       ],
-      "reward": {"coins": 700, "xp_tier": "XL", "items": [{"item": "shock_grenade", "count": 4}]}
+      "reward": {"coins": 350, "xp_tier": "XL", "items": [{"item": "shock_grenade", "count": 4}]}
     },
     {
       "id": "Q-SD-09-05", "giver": "scrap_dealer", "chapter": 9, "rank": 4, "level": 24, "name": "Silent Night", "type": "MULTI", "maps": ["forest"], "after": ["Q-SD-09-02"], "one_raid": true,
@@ -255,7 +255,7 @@
         {"kind": "VISIT", "place": "f_stone_circle", "hold": 20, "cond": ["night"]},
         {"kind": "EXTRACT", "count": 1, "maps": ["forest"], "cond": ["last_gondola"]}
       ],
-      "reward": {"coins": 900, "xp_tier": "XL", "items": [{"item": "cut_diamond", "count": 1}]}
+      "reward": {"coins": 450, "xp_tier": "XL", "items": [{"item": "cut_diamond", "count": 1}]}
     },
     {
       "id": "Q-AD-10-06", "giver": "armor_dealer", "chapter": 10, "rank": 4, "level": 28, "name": "The Coldest Night", "type": "MULTI", "maps": ["forest"], "after": ["Q-AD-10-04"], "one_raid": true,
@@ -266,7 +266,7 @@
         {"kind": "BOSS", "target": "the_poacher", "cond": ["night"]},
         {"kind": "EXTRACT", "count": 1, "maps": ["forest"], "cond": ["last_gondola"]}
       ],
-      "reward": {"coins": 2200, "xp_tier": "Boss", "xp": 4000, "items": [{"item": "juggernaut_helm", "count": 1}], "title": "Winterproof"}
+      "reward": {"coins": 1100, "xp_tier": "Boss", "xp": 1000, "items": [{"item": "juggernaut_helm", "count": 1}], "title": "Winterproof"}
     },
     {
       "id": "Q-AD-12-01", "giver": "armor_dealer", "chapter": 12, "rank": 2, "level": 7, "name": "Hide and Seek", "type": "MULTI", "maps": ["valeria"],
@@ -276,7 +276,7 @@
         {"kind": "VISIT", "place": "v_ruin", "hold": 40, "cond": ["wear:ghillie_poncho"]},
         {"kind": "KILL", "count": 4, "target": "raider", "maps": ["valeria"]}
       ],
-      "reward": {"coins": 180, "xp_tier": "L", "items": [{"item": "scav_stim", "count": 1}]}
+      "reward": {"coins": 90, "xp_tier": "L", "items": [{"item": "scav_stim", "count": 1}]}
     },
     {
       "id": "Q-WD-12-01", "giver": "weapon_dealer", "chapter": 12, "rank": 2, "level": 8, "name": "The King Is Dead, Again", "type": "BOSS", "maps": ["valeria"],
@@ -285,7 +285,7 @@
       "objectives": [
         {"kind": "BOSS", "target": "scrap_warlord", "count": 3, "cond": ["night"], "maps": ["valeria"]}
       ],
-      "reward": {"coins": 500, "xp_tier": "Boss", "items": [{"item": "hunting_rifle", "count": 1}]}
+      "reward": {"coins": 250, "xp_tier": "Boss", "items": [{"item": "hand_cannon", "count": 1}]}
     },
     {
       "id": "Q-QM-11-01", "giver": "quartermaster", "chapter": 11, "rank": 3, "level": 6, "name": "House Calls", "type": "MULTI", "maps": ["suburbs"], "one_raid": true,
@@ -296,7 +296,7 @@
         {"kind": "VISIT", "place": "s_church", "hold": 10, "cond": ["day"]},
         {"kind": "VISIT", "place": "s_schoolyard", "hold": 10, "cond": ["day"]}
       ],
-      "reward": {"coins": 600, "xp_tier": "L", "items": [{"item": "healing_salve", "count": 3}]}
+      "reward": {"coins": 300, "xp_tier": "L", "items": [{"item": "healing_salve", "count": 3}]}
     },
     {
       "id": "Q-WD-12-02", "giver": "weapon_dealer", "chapter": 12, "rank": 3, "level": 14, "name": "Noise Complaint", "type": "MULTI", "maps": ["suburbs"], "after": ["Q-WD-12-01"],
@@ -306,7 +306,7 @@
         {"kind": "BOSS", "target": "block_captain", "count": 2, "maps": ["suburbs"]},
         {"kind": "KILL", "count": 10, "maps": ["suburbs"]}
       ],
-      "reward": {"coins": 1300, "xp_tier": "Boss", "items": [{"item": "breacher", "count": 1}]}
+      "reward": {"coins": 650, "xp_tier": "Boss", "items": [{"item": "breacher", "count": 1}]}
     }
   ]
 }

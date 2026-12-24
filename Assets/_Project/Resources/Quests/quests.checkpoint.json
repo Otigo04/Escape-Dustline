@@ -10,7 +10,7 @@
         { "kind": "VISIT", "place": "c_queue", "hold": 10 },
         { "kind": "EXTRACT", "maps": [ "checkpoint" ] }
       ],
-      "reward": { "coins": 620, "xp_tier": "L" }
+      "reward": { "coins": 310, "xp_tier": "L" }
     },
     {
       "id": "Q-MAIN-12-02", "giver": "mara", "act": 12, "level": 22, "name": "Now Serving Zero", "type": "FETCH", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-01" ],
@@ -19,7 +19,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_class_register", "maps": [ "checkpoint" ], "places": [ "c_school" ] }
       ],
-      "reward": { "coins": 720, "xp_tier": "XL" }
+      "reward": { "coins": 360, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-12-03", "giver": "mara", "act": 12, "level": 23, "name": "He Knew Everybody", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-02" ],
@@ -29,7 +29,7 @@
         { "kind": "FETCH", "item": "q_name_book", "maps": [ "checkpoint" ], "places": [ "c_hall" ] },
         { "kind": "VISIT", "place": "c_line", "hold": 10 }
       ],
-      "reward": { "coins": 800, "xp_tier": "XL" }
+      "reward": { "coins": 400, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-12-04", "giver": "mara", "act": 12, "level": 24, "name": "The Morning Tape", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-03" ],
@@ -39,7 +39,7 @@
         { "kind": "FETCH", "item": "q_morning_tape", "maps": [ "checkpoint" ], "places": [ "c_signals" ] },
         { "kind": "VISIT", "place": "c_eye", "hold": 10 }
       ],
-      "reward": { "coins": 1000, "xp_tier": "XL" }
+      "reward": { "coins": 500, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-12-05", "giver": "mara", "act": 12, "level": 25, "name": "The Other Side", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-04" ],
@@ -49,7 +49,7 @@
         { "kind": "VISIT", "place": "c_cafe", "hold": 15 },
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "place": "c_exit_border", "cond": [ "visa" ] }
       ],
-      "reward": { "coins": 1200, "xp_tier": "XL" }
+      "reward": { "coins": 600, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-12-06", "giver": "mara", "act": 12, "level": 28, "name": "Further Notice", "type": "MULTI", "final": true, "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-05" ],
@@ -61,7 +61,7 @@
         { "kind": "PLACE", "item": "q_morning_tape", "place": "c_signals", "hold": 5 },
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "place": "c_exit_border", "cond": [ "crossed_line" ] }
       ],
-      "reward": { "coins": 4000, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "plasma_rifle", "count": 1 } ], "title": "Number One" }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "plasma_rifle", "count": 1 } ], "title": "Number One" }
     },
     {
       "id": "Q-MAIN-12-07", "giver": "mara", "act": 12, "level": 26, "name": "Paulingo", "type": "BOSS", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-12-05" ],
@@ -70,7 +70,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "paulingo" }
       ],
-      "reward": { "coins": 1400, "xp_tier": "Boss" }
+      "reward": { "coins": 700, "xp_tier": "Boss" }
     },
 
     {
@@ -81,7 +81,7 @@
         { "kind": "VISIT", "place": "c_kitchen", "hold": 15 },
         { "kind": "SEARCH", "count": 8, "maps": [ "checkpoint" ] }
       ],
-      "reward": { "coins": 780, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+      "reward": { "coins": 390, "xp_tier": "L", "items": [ { "item": "trauma_kit", "count": 2 } ] }
     },
     {
       "id": "Q-QM-14-02", "giver": "quartermaster", "chapter": 14, "rank": 4, "level": 23, "name": "No School Today", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-QM-14-01" ],
@@ -91,7 +91,7 @@
         { "kind": "PLACE", "item": "soap", "count": 4, "place": "c_school", "hold": 5 },
         { "kind": "VISIT", "place": "c_school", "hold": 20 }
       ],
-      "reward": { "coins": 880, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
+      "reward": { "coins": 440, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
     },
     {
       "id": "Q-QM-14-03", "giver": "quartermaster", "chapter": 14, "rank": 4, "level": 24, "name": "Breathe In", "type": "EXTRACT", "maps": [ "checkpoint" ], "after": [ "Q-QM-14-02" ],
@@ -100,7 +100,7 @@
       "objectives": [
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "rode_belt" ], "text": "Ride the luggage belt through the wall at Checkpoint Zero, extract" }
       ],
-      "reward": { "coins": 950, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
     },
     {
       "id": "Q-QM-14-04", "giver": "quartermaster", "chapter": 14, "rank": 4, "level": 26, "name": "Fresh Sheets", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-QM-14-03", "Q-MAIN-12-05" ],
@@ -111,7 +111,7 @@
         { "kind": "VISIT", "place": "c_guest", "hold": 15 },
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "checkpoint" ] }
       ],
-      "reward": { "coins": 1500, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+      "reward": { "coins": 750, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
     },
 
     {
@@ -121,7 +121,7 @@
       "objectives": [
         { "kind": "KILL", "count": 6, "maps": [ "checkpoint" ], "place": "c_strip" }
       ],
-      "reward": { "coins": 920, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 5 } ] }
+      "reward": { "coins": 460, "xp_tier": "L", "items": [ { "item": "frag_grenade", "count": 5 } ] }
     },
     {
       "id": "Q-WD-15-02", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 23, "name": "Please Take a Seat", "type": "KILL", "maps": [ "checkpoint" ], "after": [ "Q-WD-15-01" ],
@@ -130,7 +130,7 @@
       "objectives": [
         { "kind": "KILL", "count": 5, "maps": [ "checkpoint" ], "cond": [ "wall_gun" ] }
       ],
-      "reward": { "coins": 980, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 100 } ] }
+      "reward": { "coins": 490, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 30 } ] }
     },
     {
       "id": "Q-WD-15-03", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 24, "name": "Tenants", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-WD-15-02" ],
@@ -140,7 +140,7 @@
         { "kind": "VISIT", "place": "c_tank", "hold": 10 },
         { "kind": "KILL", "count": 6, "maps": [ "checkpoint" ], "cond": [ "dist:40" ] }
       ],
-      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "ridge_dmr", "count": 1 } ] }
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "ridge_dmr", "count": 1 } ] }
     },
     {
       "id": "Q-WD-15-04", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 26, "name": "Closing Time", "type": "MULTI", "one_raid": true, "raid_minutes": 14, "maps": [ "checkpoint" ], "after": [ "Q-WD-15-03" ],
@@ -150,7 +150,7 @@
         { "kind": "KILL", "count": 6, "maps": [ "checkpoint" ] },
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "place": "c_exit_boat" }
       ],
-      "reward": { "coins": 1450, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 5 } ] }
+      "reward": { "coins": 720, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 5 } ] }
     },
     {
       "id": "Q-WD-15-05", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 27, "name": "The Man at the Door", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-WD-15-04", "Q-MAIN-12-05" ],
@@ -161,7 +161,7 @@
         { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "checkpoint" ] },
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "crossed_line" ] }
       ],
-      "reward": { "coins": 1700, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "harvester_lmg", "count": 1 } ], "title": "The Bouncer" }
+      "reward": { "coins": 850, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "harvester_lmg", "count": 1 } ], "title": "The Bouncer" }
     },
     {
       "id": "Q-WD-15-06", "giver": "weapon_dealer", "chapter": 15, "rank": 4, "level": 28, "name": "Paid in Full", "type": "BOSS", "maps": [ "checkpoint" ], "after": [ "Q-WD-15-05", "Q-MAIN-12-07" ],
@@ -170,7 +170,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "paulingo", "count": 3 }
       ],
-      "reward": { "coins": 3000, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "dust_torch", "count": 1 } ], "title": "Paid in Full" }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "dust_torch", "count": 1 } ], "title": "Paid in Full" }
     },
 
     {
@@ -182,7 +182,7 @@
         { "kind": "VISIT", "place": "c_signals", "hold": 5 },
         { "kind": "VISIT", "place": "c_walk", "hold": 5 }
       ],
-      "reward": { "coins": 1050, "xp_tier": "L", "items": [ { "item": "plate_carrier", "count": 1 } ] }
+      "reward": { "coins": 520, "xp_tier": "L", "items": [ { "item": "plate_carrier", "count": 1 } ] }
     },
     {
       "id": "Q-AD-15-02", "giver": "armor_dealer", "chapter": 15, "rank": 4, "level": 23, "name": "False Alarm", "type": "EXTRACT", "maps": [ "checkpoint" ], "after": [ "Q-AD-15-01" ],
@@ -191,7 +191,7 @@
       "objectives": [
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "alarm" ], "text": "Set off the alarm at Checkpoint Zero, extract" }
       ],
-      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "gas_mask", "count": 1 } ] }
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "gas_mask", "count": 1 } ] }
     },
     {
       "id": "Q-AD-15-03", "giver": "armor_dealer", "chapter": 15, "rank": 4, "level": 25, "name": "Cracks", "type": "KILL", "maps": [ "checkpoint" ], "after": [ "Q-AD-15-02" ],
@@ -200,7 +200,7 @@
       "objectives": [
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "checkpoint" ], "place": "c_wall" }
       ],
-      "reward": { "coins": 800, "xp_tier": "XL", "items": [ { "item": "military_ruck", "count": 1 } ] }
+      "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "military_ruck", "count": 1 } ] }
     },
     {
       "id": "Q-AD-15-04", "giver": "armor_dealer", "chapter": 15, "rank": 4, "level": 26, "name": "A Quiet Shift", "type": "MULTI", "one_raid": true, "maps": [ "checkpoint" ], "after": [ "Q-AD-15-03" ],
@@ -211,7 +211,7 @@
         { "kind": "VISIT", "place": "c_line", "hold": 10 },
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "no_alarm" ] }
       ],
-      "reward": { "coins": 1650, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+      "reward": { "coins": 820, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
     },
     {
       "id": "Q-AD-15-05", "giver": "armor_dealer", "chapter": 15, "rank": 4, "level": 28, "name": "Temporary", "type": "MULTI", "one_raid": true, "maps": [ "checkpoint" ], "after": [ "Q-AD-15-04", "Q-MAIN-12-05" ],
@@ -222,7 +222,7 @@
         { "kind": "KILL", "count": 4, "target": "elite", "maps": [ "checkpoint" ] },
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "place": "c_exit_border", "cond": [ "crossed_line" ] }
       ],
-      "reward": { "coins": 1450, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "exo_greaves", "count": 1 } ], "title": "Through the Wall" }
+      "reward": { "coins": 720, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "exo_greaves", "count": 1 } ], "title": "Through the Wall" }
     },
 
     {
@@ -233,7 +233,7 @@
         { "kind": "VISIT", "place": "c_impound", "hold": 10 },
         { "kind": "SEARCH", "count": 4, "maps": [ "checkpoint" ], "place": "c_yard" }
       ],
-      "reward": { "coins": 900, "xp_tier": "L", "items": [ { "item": "music_box", "count": 1 } ] }
+      "reward": { "coins": 450, "xp_tier": "L", "items": [ { "item": "music_box", "count": 1 } ] }
     },
     {
       "id": "Q-SD-14-02", "giver": "scrap_dealer", "chapter": 14, "rank": 4, "level": 23, "name": "An Honest Stamp", "type": "EXTRACT", "maps": [ "checkpoint" ], "after": [ "Q-SD-14-01" ],
@@ -242,7 +242,7 @@
       "objectives": [
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "visa" ] }
       ],
-      "reward": { "coins": 880, "xp_tier": "XL", "items": [ { "item": "gold_ring", "count": 1 } ] }
+      "reward": { "coins": 440, "xp_tier": "XL", "items": [ { "item": "gold_ring", "count": 1 } ] }
     },
     {
       "id": "Q-SD-14-03", "giver": "scrap_dealer", "chapter": 14, "rank": 4, "level": 25, "name": "Forty Yellow Raincoats", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-SD-14-02" ],
@@ -252,7 +252,7 @@
         { "kind": "PLACE", "item": "fabric_roll", "count": 4, "place": "c_kitchen", "hold": 5 },
         { "kind": "VISIT", "place": "c_chapel", "hold": 15 }
       ],
-      "reward": { "coins": 900, "xp_tier": "XL", "items": [ { "item": "ruby_brooch", "count": 1 } ] }
+      "reward": { "coins": 450, "xp_tier": "XL", "items": [ { "item": "ruby_brooch", "count": 1 } ] }
     },
     {
       "id": "Q-SD-14-04", "giver": "scrap_dealer", "chapter": 14, "rank": 4, "level": 27, "name": "Still Nothing to Declare", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-SD-14-03", "Q-MAIN-12-05" ],
@@ -263,7 +263,7 @@
         { "kind": "KILL", "count": 6, "target": "elite", "maps": [ "checkpoint" ] },
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "cond": [ "crossed_line" ] }
       ],
-      "reward": { "coins": 1500, "xp_tier": "Boss", "xp": 2000, "items": [ { "item": "cut_diamond", "count": 1 }, { "item": "crystal_skull", "count": 1 } ], "title": "Nothing to Declare" }
+      "reward": { "coins": 750, "xp_tier": "Boss", "xp": 500, "items": [ { "item": "cut_diamond", "count": 1 }, { "item": "crystal_skull", "count": 1 } ], "title": "Nothing to Declare" }
     }
   ]
 }

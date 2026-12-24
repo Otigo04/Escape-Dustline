@@ -811,34 +811,20 @@ namespace Dustline.Quests
             Save.owed.Add(new SavedOwed { item = itemId, count = count });
         }
 
-        bool paying;
-
         // Gives what is owed and fits: items the game knows now (a later build) and storage room. True if anything moved.
-        // Every piece that lands in the storage wakes the HUD, and the HUD asks for the book, which pays what is owed
-        // (Refresh): without the guard the same reward came again and again until the storage was full (31 pistols, 0.6.1).
+        // A debt is struck off before it is paid: storing the item tells the camp's windows, those ask for the quests, and that
+        // comes back in here. With the debt still open every reward was paid again and again until the storage was full.
         public bool PayOwed()
         {
-            if (paying || Save.owed.Count == 0)
-                return false;
-            paying = true;
             bool moved = false;
-            try
+            foreach (SavedOwed o in new List<SavedOwed>(Save.owed))
             {
-                foreach (SavedOwed o in new List<SavedOwed>(Save.owed))
-                {
-                    if (!world.ItemExists(o.item))
-                        continue;
-                    int left = world.Give(o.item, o.count);
-                    if (left == o.count)
-                        continue;
-                    moved = true;
-                    o.count = left;
-                }
-                Save.owed.RemoveAll(o => o.count <= 0);
-            }
-            finally
-            {
-                paying = false;
+                if (!world.ItemExists(o.item) || !Save.owed.Remove(o) || o.count <= 0)
+                    continue;
+                int left = world.Give(o.item, o.count);
+                moved |= left < o.count;
+                if (left > 0)
+                    Owe(o.item, left);
             }
             return moved;
         }

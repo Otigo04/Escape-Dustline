@@ -10,7 +10,7 @@
         { "kind": "VISIT", "place": "d_board", "hold": 10 },
         { "kind": "EXTRACT", "maps": [ "depot" ] }
       ],
-      "reward": { "coins": 300, "xp_tier": "L" }
+      "reward": { "coins": 150, "xp_tier": "L" }
     },
     {
       "id": "Q-MAIN-8-02", "giver": "mara", "act": 8, "level": 13, "name": "Expected", "type": "FETCH", "maps": [ "depot" ], "after": [ "Q-MAIN-8-01" ],
@@ -19,7 +19,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_signal_log", "maps": [ "depot" ], "places": [ "d_signal_box" ] }
       ],
-      "reward": { "coins": 380, "xp_tier": "XL" }
+      "reward": { "coins": 190, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-8-03", "giver": "mara", "act": 8, "level": 15, "name": "The Missing Flap", "type": "FETCH", "maps": [ "depot" ], "after": [ "Q-MAIN-8-02" ],
@@ -29,7 +29,7 @@
         { "kind": "FETCH", "item": "q_passenger_list", "maps": [ "depot" ], "places": [ "d_platform" ] },
         { "kind": "FETCH", "item": "q_arrived_flap", "maps": [ "depot" ], "places": [ "d_hump_tower" ] }
       ],
-      "reward": { "coins": 480, "xp_tier": "XL" }
+      "reward": { "coins": 240, "xp_tier": "XL" }
     },
     {
       "id": "Q-MAIN-8-04", "giver": "mara", "act": 8, "level": 16, "name": "The Switchman", "type": "BOSS", "maps": [ "depot" ], "after": [ "Q-MAIN-8-03" ],
@@ -38,7 +38,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_switchman" }
       ],
-      "reward": { "coins": 900, "xp_tier": "Boss" }
+      "reward": { "coins": 450, "xp_tier": "Boss" }
     },
     {
       "id": "Q-MAIN-8-05", "giver": "mara", "act": 8, "level": 24, "name": "Arrived", "type": "MULTI", "final": true, "maps": [ "depot" ], "after": [ "Q-MAIN-8-04" ],
@@ -51,7 +51,7 @@
         { "kind": "PLACE", "item": "q_arrived_flap", "place": "d_board", "hold": 5 },
         { "kind": "EXTRACT", "maps": [ "depot" ], "cond": [ "the_415" ] }
       ],
-      "reward": { "coins": 3200, "xp_tier": "Boss", "xp": 4000, "items": [ { "item": "drumbeat_smg", "count": 1 } ], "title": "Stationmaster" }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "drumbeat_smg", "count": 1 } ], "title": "Stationmaster" }
     },
 
     {
@@ -62,7 +62,7 @@
         { "kind": "VISIT", "place": "d_dining_car", "hold": 10 },
         { "kind": "SEARCH", "count": 4, "maps": [ "depot" ], "place": "d_nordstern" }
       ],
-      "reward": { "coins": 300, "xp_tier": "L", "items": [ { "item": "antibiotics", "count": 2 } ] }
+      "reward": { "coins": 150, "xp_tier": "L", "items": [ { "item": "antibiotics", "count": 2 } ] }
     },
     {
       "id": "Q-QM-08-02", "giver": "quartermaster", "chapter": 8, "rank": 4, "level": 14, "name": "Night Sleeper", "type": "VISIT", "maps": [ "depot" ], "after": [ "Q-QM-08-01" ],
@@ -71,7 +71,7 @@
       "objectives": [
         { "kind": "VISIT", "place": "d_sleeper", "hold": 30, "cond": [ "night" ] }
       ],
-      "reward": { "coins": 420, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
+      "reward": { "coins": 210, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
     },
     {
       "id": "Q-QM-08-03", "giver": "quartermaster", "chapter": 8, "rank": 4, "level": 16, "name": "Hot Water", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-QM-08-02" ],
@@ -82,7 +82,7 @@
         { "kind": "VISIT", "place": "d_water_tower", "hold": 10 },
         { "kind": "USE", "item": "healing_salve", "count": 3 }
       ],
-      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "trauma_kit", "count": 2 } ] }
+      "reward": { "coins": 250, "xp_tier": "XL", "items": [ { "item": "trauma_kit", "count": 2 } ] }
     },
     {
       "id": "Q-QM-08-04", "giver": "quartermaster", "chapter": 8, "rank": 4, "level": 20, "name": "Headcount", "type": "EXTRACT", "maps": [ "depot" ], "after": [ "Q-QM-08-03", "Q-MAIN-8-04" ],
@@ -91,7 +91,7 @@
       "objectives": [
         { "kind": "EXTRACT", "count": 3, "maps": [ "depot" ], "cond": [ "the_415" ] }
       ],
-      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
     },
 
     {
@@ -101,7 +101,7 @@
       "objectives": [
         { "kind": "KILL", "count": 6, "maps": [ "depot" ], "cond": [ "on_train" ] }
       ],
-      "reward": { "coins": 360, "xp_tier": "L", "items": [ { "item": "ammo_rifle_ap", "count": 60 } ] }
+      "reward": { "coins": 180, "xp_tier": "L", "items": [ { "item": "ammo_rifle_ap", "count": 30 } ] }
     },
     {
       "id": "Q-WD-09-02", "giver": "weapon_dealer", "chapter": 9, "rank": 3, "level": 14, "name": "Last Call at the Terminus", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-WD-09-01" ],
@@ -111,7 +111,7 @@
         { "kind": "VISIT", "place": "d_square", "hold": 15 },
         { "kind": "KILL", "count": 10, "maps": [ "depot" ], "cond": [ "pistol" ] }
       ],
-      "reward": { "coins": 600, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 3 } ] }
+      "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 3 } ] }
     },
     {
       "id": "Q-WD-09-03", "giver": "weapon_dealer", "chapter": 9, "rank": 3, "level": 18, "name": "Signal Distance", "type": "BOSS", "maps": [ "depot" ], "after": [ "Q-WD-09-02", "Q-MAIN-8-04" ],
@@ -120,7 +120,7 @@
       "objectives": [
         { "kind": "BOSS", "target": "the_switchman", "cond": [ "dist:12" ] }
       ],
-      "reward": { "coins": 280, "xp_tier": "Boss", "items": [ { "item": "dust_torch", "count": 1 } ] }
+      "reward": { "coins": 140, "xp_tier": "Boss", "items": [ { "item": "dust_torch", "count": 1 } ] }
     },
 
     {
@@ -132,7 +132,7 @@
         { "kind": "VISIT", "place": "d_signal_box", "hold": 3 },
         { "kind": "VISIT", "place": "d_platform", "hold": 3 }
       ],
-      "reward": { "coins": 320, "xp_tier": "L", "items": [ { "item": "heavy_boots", "count": 1 } ] }
+      "reward": { "coins": 160, "xp_tier": "L", "items": [ { "item": "heavy_boots", "count": 1 } ] }
     },
     {
       "id": "Q-AD-09-02", "giver": "armor_dealer", "chapter": 9, "rank": 3, "level": 14, "name": "Ticket Control", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-AD-09-01" ],
@@ -142,7 +142,7 @@
         { "kind": "VISIT", "place": "d_yard", "hold": 20 },
         { "kind": "KILL", "count": 12, "target": "raider", "maps": [ "depot" ] }
       ],
-      "reward": { "coins": 620, "xp_tier": "XL", "items": [ { "item": "tactical_pack", "count": 1 } ] }
+      "reward": { "coins": 310, "xp_tier": "XL", "items": [ { "item": "tactical_pack", "count": 1 } ] }
     },
     {
       "id": "Q-AD-09-03", "giver": "armor_dealer", "chapter": 9, "rank": 3, "level": 17, "name": "The Wall on Wheels", "type": "KILL", "maps": [ "depot" ], "after": [ "Q-AD-09-02" ],
@@ -151,7 +151,7 @@
       "objectives": [
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "depot" ], "cond": [ "on_train", "wear:riot_helmet" ] }
       ],
-      "reward": { "coins": 700, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 1 } ] }
+      "reward": { "coins": 350, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 1 } ] }
     },
     {
       "id": "Q-AD-09-04", "giver": "armor_dealer", "chapter": 9, "rank": 3, "level": 21, "name": "Six Minutes", "type": "MULTI", "one_raid": true, "raid_minutes": 6, "maps": [ "depot" ], "after": [ "Q-AD-09-03" ],
@@ -162,7 +162,7 @@
         { "kind": "KILL", "count": 6, "maps": [ "depot" ] },
         { "kind": "EXTRACT", "maps": [ "depot" ], "cond": [ "the_415" ] }
       ],
-      "reward": { "coins": 1000, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+      "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
     },
 
     {
@@ -172,7 +172,7 @@
       "objectives": [
         { "kind": "VISIT", "place": "d_freight_line", "hold": 12, "cond": [ "on_train" ] }
       ],
-      "reward": { "coins": 360, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 1 } ] }
+      "reward": { "coins": 180, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 1 } ] }
     },
     {
       "id": "Q-SD-08-02", "giver": "scrap_dealer", "chapter": 8, "rank": 4, "level": 13, "name": "Fell Off a Train", "type": "SEARCH", "maps": [ "depot" ], "after": [ "Q-SD-08-01" ],
@@ -181,7 +181,7 @@
       "objectives": [
         { "kind": "SEARCH", "count": 2, "maps": [ "depot" ], "cond": [ "on_train" ] }
       ],
-      "reward": { "coins": 480, "xp_tier": "XL" }
+      "reward": { "coins": 240, "xp_tier": "XL" }
     },
     {
       "id": "Q-SD-08-03", "giver": "scrap_dealer", "chapter": 8, "rank": 4, "level": 15, "name": "The Handcar", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-SD-08-02" ],
@@ -191,7 +191,7 @@
         { "kind": "SEARCH", "count": 3, "maps": [ "depot" ], "place": "d_goods_shed" },
         { "kind": "EXTRACT", "maps": [ "depot" ], "place": "d_exit_handcar" }
       ],
-      "reward": { "coins": 620, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
+      "reward": { "coins": 310, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
     },
     {
       "id": "Q-SD-08-04", "giver": "scrap_dealer", "chapter": 8, "rank": 4, "level": 19, "name": "Ten Past Four", "type": "MULTI", "maps": [ "depot" ], "after": [ "Q-SD-08-03", "Q-SD-05-05", "Q-MAIN-8-04" ],
@@ -202,7 +202,7 @@
         { "kind": "PLACE", "item": "q_pocket_watch", "place": "d_signal_box", "hold": 5 },
         { "kind": "VISIT", "place": "d_signal_box", "hold": 30, "cond": [ "night" ] }
       ],
-      "reward": { "coins": 600, "xp_tier": "XL" }
+      "reward": { "coins": 300, "xp_tier": "XL" }
     }
   ]
 }

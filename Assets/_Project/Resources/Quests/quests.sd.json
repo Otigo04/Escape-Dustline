@@ -20,7 +20,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_pocket_watch", "maps": [ "valeria" ], "places": [ "v_ruin" ] }
       ],
-      "reward": { "coins": 50, "xp_tier": "M", "items": [ { "item": "sling_bag", "count": 1 } ] }
+      "reward": { "coins": 25, "xp_tier": "M", "items": [ { "item": "sling_bag", "count": 1 } ] }
     },
     {
       "id": "Q-SD-01-03", "giver": "scrap_dealer", "chapter": 1, "name": "Customer Request", "type": "HANDIN",
@@ -30,7 +30,7 @@
         { "kind": "HANDIN", "item": "vinyl_record", "count": 2 },
         { "kind": "HANDIN", "item": "brass_lighter", "count": 1 }
       ],
-      "reward": { "coins": 35, "xp_tier": "S" }
+      "reward": { "coins": 30, "xp_tier": "S" }
     },
     {
       "id": "Q-SD-01-04", "giver": "scrap_dealer", "chapter": 1, "name": "Road Toll", "type": "KILL", "maps": [ "valeria" ],
@@ -39,7 +39,7 @@
       "objectives": [
         { "kind": "KILL", "count": 8, "maps": [ "valeria" ] }
       ],
-      "reward": { "coins": 60, "xp_tier": "M" }
+      "reward": { "coins": 30, "xp_tier": "M" }
     },
     {
       "id": "Q-SD-01-05", "giver": "scrap_dealer", "chapter": 1, "name": "A Favor", "type": "HANDIN",
@@ -61,7 +61,7 @@
         { "kind": "VISIT", "place": "s_owl_rail", "hold": 2 },
         { "kind": "VISIT", "place": "s_owl_field", "hold": 2 }
       ],
-      "reward": { "coins": 100, "xp_tier": "M", "items": [ { "item": "valeria_barn_key", "count": 1 }, { "item": "stash_map_valeria", "count": 1 } ] }
+      "reward": { "coins": 50, "xp_tier": "M", "items": [ { "item": "valeria_barn_key", "count": 1 }, { "item": "stash_map_valeria", "count": 1 } ] }
     },
     {
       "id": "Q-SD-02-02", "giver": "scrap_dealer", "chapter": 2, "name": "The Green Book", "type": "FETCH", "maps": [ "valeria" ], "after": [ "Q-SD-02-01" ],
@@ -70,7 +70,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_smuggler_book", "maps": [ "valeria" ], "places": [ "v_barn" ] }
       ],
-      "reward": { "coins": 140, "xp_tier": "L" }
+      "reward": { "coins": 70, "xp_tier": "L" }
     },
     {
       "id": "Q-SD-02-03", "giver": "scrap_dealer", "chapter": 2, "name": "Duty Free", "type": "PLACE", "level": 4, "maps": [ "suburbs" ],
@@ -81,7 +81,7 @@
         { "kind": "PLACE", "item": "q_dispatch_crate", "place": "s_rail_crossing", "hold": 3 },
         { "kind": "PLACE", "item": "q_dispatch_crate", "place": "s_drain", "hold": 3 }
       ],
-      "reward": { "coins": 150, "xp_tier": "L" }
+      "reward": { "coins": 80, "xp_tier": "L" }
     },
     {
       "id": "Q-SD-02-04", "giver": "scrap_dealer", "chapter": 2, "name": "Holy Goods", "type": "FETCH", "maps": [ "valeria" ],
@@ -90,7 +90,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_icon_crate", "maps": [ "valeria" ], "places": [ "v_chapel_box" ] }
       ],
-      "reward": { "coins": 180, "xp_tier": "L", "items": [ { "item": "silver_cutlery", "count": 1 } ] }
+      "reward": { "coins": 90, "xp_tier": "L", "items": [ { "item": "silver_cutlery", "count": 1 } ] }
     },
     {
       "id": "Q-SD-02-05", "giver": "scrap_dealer", "chapter": 2, "name": "Free Passage", "type": "CHOICE", "level": 4, "maps": [ "suburbs" ],
@@ -99,11 +99,11 @@
         { "id": "A", "label": "Pay them: hand in 4 cigarettes", "reply": "Paid, then. Bring the smokes.",
           "turnin": "Paid and polite. Cheap, too.",
           "objectives": [ { "kind": "HANDIN", "item": "cigarettes", "count": 4 } ],
-          "reward": { "coins": 120 } },
+          "reward": { "coins": 60 } },
         { "id": "B", "label": "Take them out: 6 at the way in", "reply": "Removed, then. Six of them, at the way in.",
           "turnin": "No more toll. No more toll men either. Business is business.",
           "objectives": [ { "kind": "KILL", "count": 6, "maps": [ "suburbs" ], "place": "s_entrance_area" } ],
-          "reward": { "coins": 220 } }
+          "reward": { "coins": 110 } }
       ],
       "reward": { "xp_tier": "M" }
     },
@@ -117,7 +117,7 @@
         { "kind": "PLACE", "item": "transmitter", "place": "s_market_roof", "hold": 4 },
         { "kind": "PLACE", "item": "transmitter", "place": "s_school_roof", "hold": 4 }
       ],
-      "reward": { "coins": 220, "xp_tier": "XL", "items": [ { "item": "stash_map_suburbs", "count": 1 } ] }
+      "reward": { "coins": 110, "xp_tier": "XL", "items": [ { "item": "stash_map_suburbs", "count": 1 } ] }
     },
     {
       "id": "Q-SD-03-02", "giver": "scrap_dealer", "chapter": 3, "name": "Clone Wars", "type": "HANDIN",
@@ -138,7 +138,7 @@
         { "kind": "HANDIN", "item": "raider_orders", "count": 3 },
         { "kind": "HANDIN", "item": "encrypted_phone", "count": 1 }
       ],
-      "reward": { "coins": 200, "xp_tier": "L" }
+      "reward": { "coins": 140, "xp_tier": "L" }
     },
     {
       "id": "Q-SD-03-04", "giver": "scrap_dealer", "chapter": 3, "name": "Terminals", "type": "MULTI", "level": 4, "maps": [ "suburbs" ], "one_raid": true, "raid_minutes": 6,
@@ -149,7 +149,7 @@
         { "kind": "VISIT", "place": "s_school_office", "hold": 20 },
         { "kind": "VISIT", "place": "s_pub", "hold": 20 }
       ],
-      "reward": { "coins": 320, "xp_tier": "XL", "items": [ { "item": "scope_thermal", "count": 1 } ] }
+      "reward": { "coins": 160, "xp_tier": "XL", "items": [ { "item": "scope_thermal", "count": 1 } ] }
     },
 
     {
@@ -168,7 +168,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_stolen_list", "maps": [ "industrial" ], "places": [ "i_foreman_office" ] }
       ],
-      "reward": { "coins": 700, "xp_tier": "XL" }
+      "reward": { "coins": 350, "xp_tier": "XL" }
     },
     {
       "id": "Q-SD-04-03", "giver": "scrap_dealer", "chapter": 4, "name": "Amends", "type": "CHOICE", "level": 10, "maps": [ "industrial" ], "after": [ "Q-SD-04-02" ],
@@ -177,7 +177,7 @@
         { "id": "A", "label": "\"Mara has to know.\"", "reply": "Yes. She has to. I will go myself. With what I still have.",
           "reward": { "crystals": 5, "title": "Honest", "flags": [ "FLAG_SD_LISTE_CAMP" ] } },
         { "id": "B", "label": "\"Forget the list.\"", "reply": "I never forget anything. I am just very good at keeping quiet.",
-          "reward": { "coins": 600, "flags": [ "FLAG_SD_LISTE_BEHALTEN" ] } }
+          "reward": { "coins": 300, "flags": [ "FLAG_SD_LISTE_BEHALTEN" ] } }
       ]
     },
     {
@@ -200,7 +200,7 @@
         { "kind": "HANDIN", "item": "lucky_dice" },
         { "kind": "HANDIN", "item": "bowling_trophy" }
       ],
-      "reward": { "coins": 170, "xp_tier": "L", "items": [ { "item": "scav_goggles", "count": 1 } ] }
+      "reward": { "coins": 80, "xp_tier": "L", "items": [ { "item": "scav_goggles", "count": 1 } ] }
     },
     {
       "id": "Q-SD-05-02", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 7, "name": "The Needle", "type": "HANDIN", "after": [ "Q-SD-05-01" ],
@@ -210,7 +210,7 @@
         { "kind": "HANDIN", "item": "brass_compass", "count": 2 },
         { "kind": "HANDIN", "item": "map_case" }
       ],
-      "reward": { "coins": 180, "xp_tier": "L" }
+      "reward": { "coins": 130, "xp_tier": "L" }
     },
     {
       "id": "Q-SD-05-03", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 8, "name": "Owls Fly at Night", "type": "VISIT", "maps": [ "suburbs" ], "after": [ "Q-SD-05-02" ],
@@ -220,7 +220,7 @@
         { "kind": "VISIT", "place": "s_owl_field", "hold": 5, "cond": [ "night", "wear:sneakers" ] },
         { "kind": "VISIT", "place": "s_owl_rail", "hold": 5, "cond": [ "night", "wear:sneakers" ] }
       ],
-      "reward": { "coins": 260, "xp_tier": "L", "items": [ { "item": "silent_soles", "count": 1 } ] }
+      "reward": { "coins": 130, "xp_tier": "L", "items": [ { "item": "silent_soles", "count": 1 } ] }
     },
     {
       "id": "Q-SD-05-04", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 10, "name": "The Signal Lamp", "type": "MULTI", "maps": [ "industrial" ], "after": [ "Q-SD-05-03" ],
@@ -231,14 +231,14 @@
         { "kind": "HANDIN", "item": "dead_flashlight", "count": 2 },
         { "kind": "HANDIN", "item": "battery_pack" }
       ],
-      "reward": { "coins": 480, "xp_tier": "XL", "items": [ { "item": "map_case", "count": 1 } ] }
+      "reward": { "coins": 240, "xp_tier": "XL", "items": [ { "item": "map_case", "count": 1 } ] }
     },
     {
       "id": "Q-SD-05-05", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 11, "name": "The Last Train", "type": "CHOICE", "after": [ "Q-SD-05-04" ],
       "offer": "'23:40. Special train, no number. Gave it green.' That was the night it all broke. On that train sat the Foreman and his men. My husband let them in, child. He just did his job. What do I do with that?",
       "choices": [
         { "id": "A", "label": "\"He could not know who was on it.\"", "reply": "No. He could not. He would have pulled the switch and jumped on the tracks himself. ... Thank you, child. I will tell people about him again.", "reward": { "title": "Signalman" } },
-        { "id": "B", "label": "\"Then we clean up after him.\"", "reply": "Ha! Now you talk like family. Good. His debt is my debt, and I always pay. Here, for the road.", "reward": { "coins": 500 } }
+        { "id": "B", "label": "\"Then we clean up after him.\"", "reply": "Ha! Now you talk like family. Good. His debt is my debt, and I always pay. Here, for the road.", "reward": { "coins": 250 } }
       ],
       "reward": { "xp_tier": "XL" }
     },
@@ -250,7 +250,7 @@
         { "kind": "SEARCH", "count": 3, "maps": [ "industrial" ], "container": "PayrollSafe" },
         { "kind": "USE", "item": "scav_stim", "count": 2 }
       ],
-      "reward": { "coins": 750, "xp_tier": "XL", "items": [ { "item": "tactical_pack", "count": 1 } ] }
+      "reward": { "coins": 380, "xp_tier": "XL", "items": [ { "item": "tactical_pack", "count": 1 } ] }
     },
 
     {
@@ -263,7 +263,7 @@
         { "kind": "HANDIN", "item": "gold_tooth", "count": 2 },
         { "kind": "HANDIN", "item": "brass_compass" }
       ],
-      "reward": { "coins": 330, "xp_tier": "XL" }
+      "reward": { "coins": 240, "xp_tier": "XL" }
     },
     {
       "id": "Q-SD-06-02", "giver": "scrap_dealer", "chapter": 6, "rank": 4, "level": 18, "name": "Shelf Two: Evenings", "type": "HANDIN", "after": [ "Q-SD-06-01" ],
@@ -275,7 +275,7 @@
         { "kind": "HANDIN", "item": "war_medal", "count": 2 },
         { "kind": "HANDIN", "item": "video_tape", "count": 2 }
       ],
-      "reward": { "coins": 620, "xp_tier": "XL" }
+      "reward": { "coins": 430, "xp_tier": "XL" }
     },
     {
       "id": "Q-SD-06-03", "giver": "scrap_dealer", "chapter": 6, "rank": 4, "level": 24, "name": "Shelf Three: Rich People", "type": "HANDIN", "after": [ "Q-SD-06-02" ],
@@ -286,7 +286,7 @@
         { "kind": "HANDIN", "item": "ruby_brooch" },
         { "kind": "HANDIN", "item": "marble_bust" }
       ],
-      "reward": { "coins": 1200, "xp_tier": "Boss" }
+      "reward": { "coins": 830, "xp_tier": "Boss" }
     },
     {
       "id": "Q-SD-06-04", "giver": "scrap_dealer", "chapter": 6, "rank": 4, "level": 30, "name": "Shelf Four: The Skull", "type": "HANDIN", "after": [ "Q-SD-06-03" ],
@@ -297,7 +297,7 @@
         { "kind": "HANDIN", "item": "cut_diamond" },
         { "kind": "HANDIN", "item": "crystal_skull" }
       ],
-      "reward": { "coins": 1500, "xp_tier": "Boss", "xp": 4000, "title": "Curator", "items": [ { "item": "mule_frame", "count": 1 } ] }
+      "reward": { "coins": 750, "xp_tier": "Boss", "xp": 1000, "title": "Curator", "items": [ { "item": "mule_frame", "count": 1 } ] }
     },
     {
       "id": "Q-SD-06-05", "giver": "scrap_dealer", "chapter": 6, "rank": 4, "level": 34, "name": "The Whole Road", "type": "STREAK", "maps": [ "industrial" ], "after": [ "Q-SD-06-04" ],
@@ -306,7 +306,7 @@
       "objectives": [
         { "kind": "STREAK", "count": 5, "maps": [ "industrial" ], "min_kills": 5, "cond": [ "wear:mule_frame" ] }
       ],
-      "reward": { "coins": 5000, "xp_tier": "Boss", "xp": 4000, "title": "Heir of the Road", "items": [ { "item": "exo_greaves", "count": 1 } ] }
+      "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "title": "Heir of the Road", "items": [ { "item": "exo_greaves", "count": 1 } ] }
     }
   ]
 }
