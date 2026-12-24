@@ -5,6 +5,25 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Das große Feedback-Update – in Arbeit (Branch `feedback-0.6.1`, noch nicht veröffentlicht)
+
+**Thema: Ein Freund hat 0.6.1 rund dreieinhalb Stunden gespielt, und wir haben fast alles umgebaut, was ihn gestört hat**
+
+- **Raider-Lager.** Auf den Karten stehen jetzt Lager mit Zelten, Feuer, Wachturm und Sirene, jedes Mal an anderen Stellen. Wer die Sirene hört, sollte sie zerschießen.
+- **Sechs neue Raider:** Medic, Grenadier, Hornblower, Machine Gunner, Trapper und Camp Chief. Jeder hat eine Schwäche.
+- **Neue Schwierigkeit VERY HARD.** Blackpine Forest und Checkpoint Zero, mit 43 bis 48 Gegnern.
+- **Du bist nicht allein.** Auf HARD und VERY HARD kommen ab und zu Raider von außen dazu. Findet einer seinen toten Kameraden, sucht der ganze Trupp nach dir.
+- **Bosse sind echte Kämpfe.** Sie taumeln nicht mehr dauernd, bewegen sich mehr, haben Wachen und auf HARD rufen sie Hilfe. Jeder Boss hat eigene Musik.
+- **Weniger Beute, mehr Freude daran.** Seltenes ist wieder selten, das Level steigt langsamer, etwa Level 8 nach 20 Raids.
+- **Quests kommen in kleinen Wellen.** Höchstens drei neue auf einmal, sortiert nach Karte. Im Raid siehst du nur, was hier zu tun ist.
+- **Inventar:** Stapel teilen, Rucksack sortieren, direkt aus Rucksack und Safe verkaufen, ein eigener Platz für das Visier. Beim Wechsel des Rucksacks geht nichts mehr verloren.
+- **Truhen gehen nicht mehr durch Wände auf**, und der Knopf SEARCH liegt besser für den Daumen.
+- **Die Welt fühlt sich echter an:** dichter Waldrand statt unsichtbarer Wand, runde Teiche mit Schilf, Türen, die aufschwingen, Tiere mit richtigen Beinen, dunklere Nächte und eine Taschenlampe, die etwas bringt.
+- **Dinge zum Benutzen:** Funkgerät (ruft ein Versorgungsflugzeug), Wasserpumpe, Plattenspieler, Lagerfeuer.
+- **Neuer Shop** mit Build, SHOP und Trading, dazu Bundles. Das Founder Bundle hat einen Skin für alle Waffen, den es sonst nicht gibt.
+
+---
+
 ## Rust Harbor – in Arbeit (Branch `harbor`, noch nicht veröffentlicht)
 
 **Thema: Rust Harbor, die neue Karte ab Level 15**

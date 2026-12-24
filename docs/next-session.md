@@ -5,7 +5,17 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
-## 24.12. nachts, PC: Rust Harbor steht in Unity (Branch `harbor`, hier weitermachen)
+## 24.12. mittags, Mac: Feedback zu 0.6.1 umgesetzt (Branch `feedback-0.6.1`, hier weitermachen)
+
+- **Stand:** Branch von `harbor`, nicht gepusht, keine Version gebaut. Acht Bereiche zusammengeführt: Inventar, HUD, Quests, Wirtschaft, Bosse, Shop, Welt, Raider. Die Notizen des Testers liegen nur lokal in `Feedback/` (nicht ins Repo).
+- **Entscheidungen von Orhan:** etwa Level 8 nach 20 Raids, wenig Beute; Quests in Wellen (3, die nächste, wenn nur noch eine offen ist); Bosse rufen Hilfe nur ab HARD; Raider kommen mitten im Raid nur auf HARD und VERY HARD; Season Pass 1000 Kristalle; Kristalle 4,99 bis 99,99 €; Pay-to-win ist gewollt.
+- **Stellschrauben:** `Raid/DifficultyRules.cs` (Lager, Streifen, Nachzügler, Obergrenze), `Enemies/RaidThreat.cs` (Schaden, Zielen), `Economy/LootLevels.cs` (Beute, XP je Karte), `Store/StoreBundles.cs` (Inhalt der Bundles), `Raid/Life/LifePlan.cs` (Dinge zum Benutzen).
+- **Neubauen:** Build Life Content, die Karten, Build Destructibles, Build Raider Specialists, Build Raider Camps, danach `Audit All Maps` und `Audit Container Reach`. Nach `Build Enemy Roster` immer Build Raider Specialists.
+- **Im Play Mode angesehen:** alle Fenster im Camp, alle zehn Karten mit Lagern, Nacht in Suburbs, Rand des Tutorials, Teich in Valeria. Ein alter Spielstand lädt mit gleichem Level.
+- **Noch nicht gespielt:** Bosskämpfe von Hand, Alarm und Nachzügler im Verlauf, Reaktion auf Tote, Türen im Kampf, Kauf eines Bundles, Tierbewegung, Bildrate am Handy (vor allem Checkpoint und Forest).
+- **Vor dem Verkauf nötig:** Produkte in App Store und Play Store anlegen, Verträge und Steuern, Altersfreigabe, Kisten in Belgien und den Niederlanden, rechtliche Prüfung. Empfohlen: Cloud-Spielstand, sonst sind gekaufte Kristalle beim Löschen der App weg.
+
+## 24.12. nachts, PC: Rust Harbor steht in Unity (Branch `harbor`)
 
 - **Stand:** Karte gebaut („everything reachable“), Spec `docs/superpowers/specs/2026-12-23-rust-harbor-design.md`, gemeinsame Zahlen in `Raid/Harbor/HarborPlan.cs`. Nicht in `main`, keine Version gebaut.
 - **Tests:** Voller EditMode-Lauf: 2437 grün, 8 rot. Die 8 sind behoben und einzeln grün, ebenso alle Harbor- und Boss-Tests nach dem letzten Bau. **Der volle Lauf danach steht noch aus.**
