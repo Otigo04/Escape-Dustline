@@ -2,6 +2,8 @@
 Stand: 2026-12-20. Export des Artifacts https://claude.ai/artifact/8T2gK6o8G96d3trepNhLmN (privat). Beide kommen aus denselben Daten, Begründungen und Architektur stehen in `docs/superpowers/specs/2026-12-20-economy-design.md`. Alle Zahlen sind Vorschläge bis zum Balancing. Namen im Spiel englisch, Text deutsch.
 Status in den Tabellen: **neu** = neues Item, **geändert** = bestehendes Asset mit neuen Werten, leer = unverändert.
 
+> Stand vor dem 24.12.2026. Preise, Rezepte und Fundorte von Ausrüstung haben sich danach geändert: `docs/analyse-progression.md`, Abschnitt 9, und `Scripts/Economy/ForgeRecipes.cs`.
+
 ## Überblick
 | Kennzahl | Wert |
 | --- | --- |
