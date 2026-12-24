@@ -93,6 +93,12 @@ namespace Dustline.Loot
             return Vector3.Distance(nearest, point);
         }
 
+        ReachLine.Memory reach;
+
+        // No wall between the player's middle and the container (ReachLine). The distance is up to the caller.
+        public bool ReachableFrom(Vector3 player) =>
+            reach.Reaches(player, transform, isCorpse ? null : GetComponentInChildren<Collider>(), GroundHeight);
+
         void Awake()
         {
             if (lid == null)
