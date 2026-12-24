@@ -101,7 +101,8 @@ def _bookshelf(p):
     p.box(p.w, p.h, 0.05, 0, 0, 0.025, p.wood_d)
     for s in (-1, 1):
         p.box(0.05, p.h, p.d, s * (p.w / 2 - 0.025), 0, p.d / 2, p.wood)
-    for y in (0.05, 0.6, 1.15, p.h - 0.04):
+    # the top lies between the sides and a little lower: in one plane with them it flickers
+    for y in (0.05, 0.6, 1.15, p.h - 0.06):
         p.box(p.w - 0.1, 0.04, p.d - 0.04, 0, y, p.d / 2, p.wood)
     p.goods((0.09, 0.64, 1.19), p.w - 0.14, p.d - 0.12, p.d / 2)
 
@@ -163,7 +164,7 @@ def _fridge(p):
 
 def _cupboard(p):
     p.box(p.w, 0.85, p.d, 0, 0, p.d / 2, p.wood)
-    p.box(p.w - 0.06, p.h - 0.85, p.d - 0.12, 0, 0.85, (p.d - 0.12) / 2, p.wood_d)
+    p.box(p.w - 0.06, p.h - 0.88, p.d - 0.12, 0, 0.85, (p.d - 0.12) / 2, p.wood_d)
     p.box(p.w + 0.04, 0.05, p.d, 0, p.h - 0.05, p.d / 2 - 0.03, p.wood)
     for s in (-1, 1):
         p.box(p.w / 2 - 0.12, 0.55, 0.02, s * p.w / 4, 1.0, p.d - 0.11, "#8FA9B3")
@@ -362,7 +363,7 @@ def _bench(p):
 
 
 def _oven(p):
-    p.box(p.w, p.h, p.d - 0.04, 0, 0, p.d / 2 - 0.02, "#8A4F3B")
+    p.box(p.w, p.h - 0.05, p.d - 0.04, 0, 0, p.d / 2 - 0.02, "#8A4F3B")
     p.box(p.w + 0.04, 0.1, p.d, 0, p.h - 0.1, p.d / 2, "#683A2D")
     p.box(0.8, 0.36, 0.04, 0, 0.72, p.d - 0.03, IRON)
     p.box(0.5, 0.1, 0.04, 0, 0.82, p.d - 0.01, "#E07A30")
@@ -515,8 +516,12 @@ def build(root, model, wall_hex, door_hex="#4A3424"):
             box("Deco_Rug_Tiles", (w - 0.04, 0.016, d - 0.04), (cx, 0.108, cz), M(TILES[r.kind]), root, bevel=0)
         elif r.kind in RUGS:
             rw, rd = min(w * 0.45, 2.4), min(d * 0.45, 1.7)
-            box("Deco_Rug", (rw, 0.02, rd), (cx, 0.11, cz), M(CLOTH[(i * 2 + len(model)) % len(CLOTH)]), root, bevel=0)
-            box("Deco_Rug", (rw - 0.3, 0.02, rd - 0.3), (cx, 0.116, cz), M("#C9B48F"), root, bevel=0)
+            # the border lies around the middle, not under it: Unity lays all of a rug flat at one height (MapFloor.DropFor)
+            border = M(CLOTH[(i * 2 + len(model)) % len(CLOTH)])
+            open_below(box("Deco_Rug", (rw - 0.3, 0.02, rd - 0.3), (cx, 0.11, cz), M("#C9B48F"), root, bevel=0))
+            for s in (-1, 1):
+                open_below(box("Deco_Rug", (rw, 0.02, 0.15), (cx, 0.11, cz + s * (rd / 2 - 0.075)), border, root, bevel=0))
+                open_below(box("Deco_Rug", (0.15, 0.02, rd - 0.3), (cx + s * (rw / 2 - 0.075), 0.11, cz), border, root, bevel=0))
         for k, (name, x, z, back) in enumerate(r.pieces):
             if name.startswith("Spot"):
                 continue

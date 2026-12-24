@@ -10,6 +10,14 @@ namespace Dustline.Tests
     public class MapFloorTests
     {
         [Test]
+        public void FurnitureOfTheFloorPlans_MovesAsAWhole()
+        {
+            // foot, a board as thin as a rug at the height of the floor slab, a lid: all go up by the same 2 cm
+            foreach (float bottom in new[] { 0f, 0.1f, 0.12f, 0.8f })
+                Assert.AreEqual(-MapFloor.Top, MapFloor.DropFor("Room_Shelf", bottom, bottom + 0.04f), 1e-5f);
+        }
+
+        [Test]
         public void TheSlabAndWhatLiesOnIt_MoveDownToTheFloorTop()
         {
             Assert.AreEqual(MapFloor.Drop, MapFloor.DropFor("Floor", 0f, 0.1f), 1e-5f);

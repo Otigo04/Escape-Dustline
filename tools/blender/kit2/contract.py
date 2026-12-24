@@ -124,6 +124,7 @@ def check(name, old_builder, new_builder, budget=600, keep=False):
         at = [inv @ o.matrix_world.translation for o in doors]
         errors += doorway_errors(new, [(-p.x, -p.y, 1.4) for p in at], 2.3)
         errors += roof_errors(new)
+        errors += layer_errors(new)
     if old is not None:
         old_name = old.name[len("OLD__"):]
         if base(new.name) != old_name:
@@ -241,6 +242,66 @@ def roof_errors(root):
             if hit is not None and p.z > hit.z + 0.02:
                 bad[n] = max(bad.get(n, 0.0), p.z - hit.z)
     return [f"{n} sticks {d:.2f} m through the roof" for n, d in sorted(bad.items())]
+
+
+def _lowered(name, lo, hi):
+    """Wie weit Unity ein Teil beim Bauen der Karte senkt: MapFloor.DropFor/LiftFor (Boden 0,10 -> 0,02, Teppiche flach
+    auf 0,03, Möbel als Ganzes vom Untergrund auf den Boden)."""
+    if name.startswith("Room_"):
+        return -0.02
+    if name.startswith("Floor") and abs(hi - 0.1) < 0.03:
+        return 0.08
+    if abs(lo - 0.1) < 0.03:
+        return hi - 0.03 if hi - lo < 0.06 else lo - 0.02
+    if -0.04 < lo < 0.02 and not name.startswith(("Floor", "Wall", "Door", "Deco_Roof", "Deco_Window", "Deco_Plinth")):
+        return lo - 0.02
+    return 0.0
+
+
+def layer_errors(root, fine=0.05, apart=0.0009, least=0.03):
+    """Zwei Farben in einer Ebene flimmern: nirgends liegen zwei Flächen, die nach oben zeigen, auf gleicher Höhe
+    übereinander. Gleiche Prüfung wie MapAudit.Layers, auf den Höhen, die Unity daraus macht. Zweimal: was am Boden zu
+    sehen ist (unter Tischplatten hindurch) und was von oben zu sehen ist, wenn das Dach weg ist."""
+    bpy.context.view_layer.update()
+    inv = root.matrix_world.inverted()
+    faces = []
+    for o in _meshes(root):
+        n = base(o.name)
+        if n.startswith(("Deco_Roof", "Deco_Gable")) or not o.data.vertices:
+            continue
+        lo, hi = _unity_box(root, o)
+        drop, m = _lowered(n, lo[1], hi[1]), inv @ o.matrix_world
+        o.data.calc_loop_triangles()
+        for t in o.data.loop_triangles:
+            a, b, c = (m @ o.data.vertices[i].co for i in t.vertices)
+            up = (b - a).cross(c - a)
+            if up.z < 0.999 * up.length or up.z < 1e-6:
+                continue
+            mt = o.material_slots[t.material_index].material if o.material_slots else None
+            faces.append((a.z - drop, mt.name if mt else "", n, a, b, c))
+    found = {}
+    for highest in (0.6, 2.4):
+        cells = {}
+        for y, look, n, a, b, c in faces:
+            if y > highest:
+                continue
+            for i in range(math.ceil((min(a.x, b.x, c.x) - 0.0137) / fine), math.floor((max(a.x, b.x, c.x) - 0.0137) / fine) + 1):
+                for k in range(math.ceil((min(a.y, b.y, c.y) - 0.0193) / fine), math.floor((max(a.y, b.y, c.y) - 0.0193) / fine) + 1):
+                    x, z = i * fine + 0.0137, k * fine + 0.0193
+                    if all((q.x - p.x) * (z - p.y) - (q.y - p.y) * (x - p.x) >= 0 for p, q in ((a, b), (b, c), (c, a))):
+                        cells.setdefault((i, k), []).append((y, look, n))
+        for (i, k), at in cells.items():
+            top = max(at)
+            for y, look, n in at:
+                if look != top[1] and top[0] - y < apart:
+                    e = found.setdefault((" / ".join(sorted((n, top[2]))), highest), [0, -(i * fine), -(k * fine), y])
+                    e[0] += 1
+                    break
+    worst = {}
+    for (names, _), e in found.items():
+        if e[0] * fine * fine >= least and e[0] > worst.get(names, [0])[0]:
+            worst[names] = e
+    return [f"{names} lie in one plane: {e[0] * fine * fine:.2f} m2 at height {e[3]:.2f}, e.g. x {e[1]:.1f} z {e[2]:.1f}" for names, e in sorted(worst.items())]
 
 
 def remove(root):

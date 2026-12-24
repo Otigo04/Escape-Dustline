@@ -14,6 +14,7 @@ namespace Dustline.Raid
         public const float ModelFloorTop = 0.1f;
         public const float Drop = ModelFloorTop - Top;
         const float Tolerance = 0.03f;
+        public const string Furniture = "Room_";
         // how far a rug, a mat or a painted line may stand proud of the floor; what stands indoors stands at this height,
         // so it sinks into neither the boards nor the rug
         public const float RugHeight = 0.01f;
@@ -30,6 +31,10 @@ namespace Dustline.Raid
         // How far a part of a building model moves down, 0 if it stays. Rugs end up flat on the floor, the rest stands on it.
         public static float DropFor(string name, float bottom, float top)
         {
+            // furniture of the floor plans comes in many parts (kit2/interior.py): they move together, or the lid of a
+            // freezer sinks into it and the lowest board of a shelf ends up in the tiles
+            if (name.StartsWith(Furniture))
+                return -Top;
             if (IsModelFloor(name, top))
                 return Drop;
             if (!RestsOnModelFloor(bottom))

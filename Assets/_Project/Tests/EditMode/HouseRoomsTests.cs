@@ -11,8 +11,10 @@ namespace Dustline.Tests
     // to every container, so do the enemies; and what may be locked shuts nothing else off.
     public class HouseRoomsTests
     {
-        // PlayerController.BodyRadius and its skin; the NavMesh agent with the half cell the bake loses
-        const float Player = 0.38f, Agent = 0.56f;
+        // PlayerController.BodyRadius and its skin; the NavMesh agent (0.5) with what the bake loses on its 17 cm voxels, worst
+        // in a turned house. Measured on the baked maps: with 0.66 this finds the containers Audit Container Reach found,
+        // and a strip of 1.4 m before one was gone as well (Roomy).
+        const float Player = 0.395f, Agent = 0.65f, Roomy = 0.72f;
 
         static IEnumerable<(string Model, Vector3 Position, float Yaw, string Variant)> Containers(string map)
         {
@@ -67,7 +69,7 @@ namespace Dustline.Tests
                 Assert.IsNotEmpty(HouseWalk.FrontDoors(plan), model + " has no door to the outside");
                 foreach (float radius in new[] { Player, Agent })
                 {
-                    var walk = new HouseWalk(plan, radius);
+                    var walk = new HouseWalk(plan, radius, radius == Player ? HouseWalk.Leaves(plan) : null);
                     foreach (HousePlan.Room r in plan.Rooms)
                         Assert.Greater(walk.FloorIn(r), 0.25f, $"{model}: nobody with radius {radius} gets into the {r.Kind} at {r.Area.center}");
                 }
@@ -104,13 +106,8 @@ namespace Dustline.Tests
                 foreach (HouseRooms.Placed b in HouseRooms.Buildings(map))
                 {
                     var inside = Containers(map).Where(c => Within(b, c.Position)).ToList();
-                    var solids = inside.Select(c => (c, l: b.Local(c.Position))).Select(c =>
-                    {
-                        Vector2 size = DepotCheck.SizeOf(c.c.Model);
-                        bool turned = Mathf.Abs(HouseWalk.In(c.c.Yaw - b.Yaw).x) > 0.5f;
-                        return new HousePlan.Solid(c.l.x, c.l.y, turned ? size.y : size.x, turned ? size.x : size.y, 0.8f);
-                    }).ToList();
-                    var walk = new HouseWalk(b.Plan, Player, solids);
+                    List<HousePlan.Solid> solids = inside.Select(c => Box(b, c.Model, c.Position, c.Yaw)).ToList();
+                    var walk = new HouseWalk(b.Plan, Player, solids.Concat(HouseWalk.Leaves(b.Plan)));
                     for (int i = 0; i < inside.Count; i++)
                     {
                         Vector2 at = b.Local(inside[i].Position), front = at + HouseWalk.In(inside[i].Yaw - b.Yaw) * 0.95f;
@@ -125,6 +122,64 @@ namespace Dustline.Tests
                         Assert.Greater(walk.FloorIn(r), 0.25f, $"{map} {b.Building}: the containers shut off the {r.Kind}");
                 }
             }
+        }
+
+        // What the game asks before it opens a container (ReachLine.HasOpenSide): next to one of its sides the NavMesh is near
+        // enough to stand on, and no wall, wardrobe or shelf stands on the line at chest height.
+        [Test]
+        public void Containers_HaveAnOpenSide()
+        {
+            const float StandOff = 0.55f, Within45 = 0.45f, OverCover = 1.4f;
+            var closed = new List<string>();
+            foreach (string map in HouseRooms.Maps)
+                foreach (HouseRooms.Placed b in HouseRooms.Buildings(map))
+                {
+                    var inside = Containers(map).Where(c => Within(b, c.Position)).ToList();
+                    List<HousePlan.Solid> solids = inside.Select(c => Box(b, c.Model, c.Position, c.Yaw)).ToList();
+                    var walk = new HouseWalk(b.Plan, Agent, solids);
+                    for (int i = 0; i < inside.Count; i++)
+                    {
+                        HousePlan.Solid own = solids[i];
+                        bool open = false;
+                        for (int k = 0; k < 12 && !open; k++)
+                        {
+                            float a = k * Mathf.PI / 6f;
+                            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                            var middle = new Vector2(own.X, own.Z);
+                            Vector2 edge = Closest(own, middle + way * 6f);
+                            if (walk.Nearest(edge + way * StandOff, Within45, Roomy, out Vector2 stand))
+                            {
+                                Vector2 near = Vector2.Lerp(Closest(own, stand), middle, 0.35f);
+                                open = !b.Plan.Solids.Any(s => s.Height >= OverCover && Crosses(s, stand, near));
+                            }
+                        }
+
+                        if (!open)
+                            closed.Add($"{map} {b.Building} ({b.Model}): the {inside[i].Model} at {inside[i].Position}, in the model at ({own.X:0.00}, {own.Z:0.00})");
+                    }
+                }
+            Assert.IsEmpty(closed, string.Join("\n", closed));
+        }
+
+        static HousePlan.Solid Box(HouseRooms.Placed b, string model, Vector3 position, float yaw)
+        {
+            Vector2 at = b.Local(position), size = DepotCheck.SizeOf(model);
+            bool turned = Mathf.Abs(HouseWalk.In(yaw - b.Yaw).x) > 0.5f;
+            return new HousePlan.Solid(at.x, at.y, turned ? size.y : size.x, turned ? size.x : size.y, 0.8f);
+        }
+
+        static Vector2 Closest(HousePlan.Solid s, Vector2 p) =>
+            new Vector2(Mathf.Clamp(p.x, s.X - s.SizeX * 0.5f, s.X + s.SizeX * 0.5f), Mathf.Clamp(p.y, s.Z - s.SizeZ * 0.5f, s.Z + s.SizeZ * 0.5f));
+
+        static bool Crosses(HousePlan.Solid s, Vector2 from, Vector2 to)
+        {
+            for (float t = 0f; t <= 1f; t += 0.02f)
+            {
+                Vector2 p = Vector2.Lerp(from, to, t);
+                if (Mathf.Abs(p.x - s.X) < s.SizeX * 0.5f && Mathf.Abs(p.y - s.Z) < s.SizeZ * 0.5f)
+                    return true;
+            }
+            return false;
         }
 
         [Test]
