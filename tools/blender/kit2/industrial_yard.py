@@ -971,6 +971,8 @@ def tank_stairs(r, R, h, n, a0, turn):
             pts.append((ca * (R - .06), h * t, sa * (R - .06)))
             s(r, pts[-1], (pts[-1][0], h * t + .9, pts[-1][2]), .05, "yel")
     tube(r, [(x, y + .9, z) for x, y, z in pts], .04, "yel", 4)
+    # a gate at the foot: the way up is shut
+    bx(r, (.64, 1.45, .06), (math.cos(a0) * (R - .34), .74, math.sin(a0) * (R - .34)), "yel", rot_y=-math.degrees(a0))
 
 
 def rust_runs(r, R, y1, n, seed, count):

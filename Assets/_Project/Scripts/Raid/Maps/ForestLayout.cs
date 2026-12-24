@@ -458,7 +458,7 @@ namespace Dustline.Raid
         {
             // the trailhead: what the hikers left at their cars, the ranger's rooms
             C("Suitcase", ForestZone.Trailhead, -74f, -66f), C("DuffelBag", ForestZone.Trailhead, -67.4f, -63.4f), C("Footlocker", ForestZone.Trailhead, -80f, -68.6f), C("MedicalBox", ForestZone.Trailhead, -55.4f, -61.8f),
-            C("Toolbox", ForestZone.Trailhead, -60.6f, -63.4f), C("SupplyCrate", ForestZone.Trailhead, -56f, -55.6f), C("DuffelBag", ForestZone.Trailhead, -48f, -70.4f), C("AmmoCan", ForestZone.Trailhead, -22f, -78f),
+            C("Toolbox", ForestZone.Trailhead, -61f, -63.6f), C("SupplyCrate", ForestZone.Trailhead, -56f, -55.6f), C("DuffelBag", ForestZone.Trailhead, -48f, -70.4f), C("AmmoCan", ForestZone.Trailhead, -22f, -78f),
             C("Suitcase", ForestZone.Trailhead, -45f, -80f), C("ScrapPile", ForestZone.Trailhead, 28f, -72.4f),
 
             // the market: behind the counters and around the tree

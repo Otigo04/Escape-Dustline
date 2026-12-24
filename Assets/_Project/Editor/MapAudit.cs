@@ -20,6 +20,9 @@ namespace Dustline.EditorTools
     //   SUNK      a container that stands in something drawn
     //   LAYERS    two flat surfaces of the ground on each other that are too close: they flicker
     //   START     a start of the raid, an exit, an enemy or a reinforcement spot in a prop or cut off from the map
+    //   ROOM      a room of a floor plan (HouseRooms) he does not get into
+    //   DOOR      an opening of a floor plan he does not get through
+    //   STAIR     a flight of stairs he gets to but not up, or that nobody has shut
     // Works on the colliders and the drawn meshes of the scene, changes nothing and never saves.
     public static class MapAudit
     {
@@ -75,6 +78,8 @@ namespace Dustline.EditorTools
 
             Containers(solids, wide, spots, text);
             Places(sceneName, spots, wide, text);
+            Rooms(sceneName, spots, wide, text);
+            Stairs(solids, spots, wide, text);
             Gaps(spots, wide, text);
             Layers(text);
             Drawn(spots, wide, text);
@@ -299,6 +304,104 @@ namespace Dustline.EditorTools
                         text.AppendLine($"INSIDE\t{Say(c.transform.position)}\t{PathOf(c.transform)}\t{depth:0.00} m in {PathOf(other.transform)} {Say(other.bounds.center)}, out along {Say(way * depth)}");
                 }
             }
+        }
+
+        // from the way in to every room, with his real width
+        static void Rooms(string sceneName, Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
+        {
+            Raid.RaidMap map = Raid.RaidMaps.All.FirstOrDefault(m => m.Scene == sceneName);
+            if (map == null)
+                return;
+            foreach (Raid.HouseRoom room in Raid.HouseRooms.Of(map.Id))
+            {
+                bool inside = wide.Any(k => Mathf.Abs(spots[k].Y - room.Floor) < 1f && room.Contains(At(k, 0f), -0.2f));
+                if (!inside)
+                    text.AppendLine($"ROOM\t{Say(room.Centre)}\t{room.Id} {room.Kind}");
+                Vector3 way = Quaternion.Euler(0f, room.Door.Yaw, 0f) * Vector3.forward;
+                foreach (float side in new[] { -0.7f, 0f, 0.7f })
+                    if (!Near(room.Door.Position + way * side, 0.5f, 1f, spots, wide))
+                    {
+                        text.AppendLine($"DOOR\t{Say(room.Door.Position)}\t{room.Id} {room.Kind}, shut {(side < 0f ? "before" : side > 0f ? "behind" : "in")} the opening");
+                        break;
+                    }
+            }
+        }
+
+        static bool Near(Vector3 at, float within, float height, Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide)
+        {
+            int r = Mathf.CeilToInt(within / Cell);
+            Vector3Int middle = Key(at);
+            for (int x = -r; x <= r; x++)
+                for (int z = -r; z <= r; z++)
+                    for (int y = -1; y <= 1; y++)
+                    {
+                        Vector3Int key = middle + new Vector3Int(x, y, z);
+                        if (x * x + z * z <= r * r && wide.Contains(key) && Mathf.Abs(spots[key].Y - at.y) < height)
+                            return true;
+                    }
+            return false;
+        }
+
+        // Stairs that lead nowhere and are nailed up at the foot: they read as shut (the models have the boards).
+        static readonly string[] ShutStairs = { "Cathedral", "cathedral", "SignalBox", "signal_box", "BucketWheel" };
+
+        // Every ramp under a flight of stairs: who gets to its foot has to get to its head. And stairs that are one solid
+        // block have to be shut.
+        static void Stairs(Collider[] solids, Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
+        {
+            foreach (BoxCollider box in solids.OfType<BoxCollider>())
+            {
+                string name = box.name;
+                if (name.Contains("Side") || name.Contains("Rail") || name.Contains("Guard"))
+                    continue;
+                if (name == "COL_Stairs" || name == "COL_Stair")
+                {
+                    string path = PathOf(box.transform);
+                    if (!ShutStairs.Any(path.Contains))
+                        text.AppendLine($"STAIR\t{Say(box.bounds.center)}\t{path}\tsolid: looks like stairs, nobody gets up");
+                    continue;
+                }
+
+                if (!Slope(box, out Vector3 foot, out Vector3 head) || !Near(foot, 1f, 0.8f, spots, wide))
+                    continue;
+                if (!Near(head, 1f, 0.8f, spots, wide))
+                    text.AppendLine($"STAIR\t{Say(foot)}\t{PathOf(box.transform)}\tends at {Say(head)}, he does not get there");
+            }
+        }
+
+        // the lower and the upper end of a sloped box that rises more than a metre, on its upper side
+        static bool Slope(BoxCollider box, out Vector3 foot, out Vector3 head)
+        {
+            foot = head = default;
+            Transform t = box.transform;
+            var axes = new Vector3[3];
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 unit = i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward;
+                axes[i] = t.TransformVector(unit * box.size[i]);
+            }
+
+            int along = 0, thick = 0;
+            for (int i = 1; i < 3; i++)
+            {
+                if (axes[i].magnitude > axes[along].magnitude)
+                    along = i;
+                if (axes[i].magnitude < axes[thick].magnitude)
+                    thick = i;
+            }
+
+            Vector3 run = axes[along], up = axes[thick];
+            if (run.y < 0f)
+                run = -run;
+            if (up.y < 0f)
+                up = -up;
+            float angle = Vector3.Angle(run, new Vector3(run.x, 0f, run.z));
+            if (run.y < 1f || angle < 12f || angle > 50f || Vector3.Angle(up, Vector3.up) > 50f)
+                return false;
+            Vector3 middle = t.TransformPoint(box.center) + up * 0.5f;
+            foot = middle - run * 0.5f;
+            head = middle + run * 0.5f;
+            return true;
         }
 
         static void Places(string sceneName, Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
