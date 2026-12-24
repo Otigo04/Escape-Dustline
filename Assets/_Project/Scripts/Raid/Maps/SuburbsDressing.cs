@@ -8,12 +8,15 @@ namespace Dustline.Raid
         public readonly string Piece;
         public readonly Vector3 Position;
         public readonly float Yaw;
+        // along its width: the pieces of a fence are drawn out from post to post (FenceRun)
+        public readonly float Stretch;
 
-        public PropSpot(string piece, Vector3 position, float yaw)
+        public PropSpot(string piece, Vector3 position, float yaw, float stretch = 1f)
         {
             Piece = piece;
             Position = position;
             Yaw = yaw;
+            Stretch = stretch;
         }
     }
 
@@ -68,7 +71,15 @@ namespace Dustline.Raid
                 taken.Add((p, radius));
             }
 
-            public bool TryAdd(string piece, Vector3 p, float yaw, float radius, float gap = 0.3f, bool onRoad = false)
+            // a torn piece of wire, from the post it still hangs on
+            public void Tear(Vector2 post, Vector2 end)
+            {
+                PropSpot spot = FenceRun.Piece("Fence_Wire", post, end);
+                Spots.Add(spot);
+                taken.Add((spot.Position, 0.6f));
+            }
+
+            public bool TryAdd(string piece, Vector3 p, float yaw, float radius, float gap = 0.3f, bool onRoad = false, float stretch = 1f)
             {
                 if (!IsFree(p, radius, onRoad, SuburbsKit.IsStreetEdge(piece)))
                     return false;
@@ -79,7 +90,7 @@ namespace Dustline.Raid
                     if ((Flat(p) - Flat(q)).sqrMagnitude < (radius + r + gap) * (radius + r + gap))
                         return false;
 
-                Spots.Add(new PropSpot(piece, p, yaw));
+                Spots.Add(new PropSpot(piece, p, yaw, stretch));
                 if (radius > 0f)
                     taken.Add((p, radius));
                 return true;
@@ -118,6 +129,7 @@ namespace Dustline.Raid
             Trees(village);
             Greenery(village);
             GardenGates.Open(village.Spots, Stories());
+            FenceRun.Join(village.Spots);
             return village.Spots;
         }
 
@@ -224,23 +236,24 @@ namespace Dustline.Raid
             {
                 if (!b.Id.StartsWith("fence"))
                     continue;
-                // 2 m pieces, squeezed a little so they run from post to post (the blocker is invisible)
+                // from post to post over the whole blocker (which is invisible)
                 int count = Mathf.Max(1, Mathf.CeilToInt(b.Area.width / 2f - 0.01f));
                 float step = b.Area.width / count;
                 for (int i = 0; i < count; i++)
-                    v.Spots.Add(new PropSpot("Fence_Wire", new Vector3(b.Area.xMin + step * (i + 0.5f), 0f, b.Area.center.y), 0f));
+                    v.Spots.Add(FenceRun.Piece("Fence_Wire", new Vector2(b.Area.xMin + step * i, b.Area.center.y), new Vector2(b.Area.xMin + step * (i + 1), b.Area.center.y)));
             }
         }
 
-        // torn wire at each breach: the ends bent outwards, the gap itself stays free to walk through
+        // torn wire at each breach: the last piece hangs on its post and is bent outwards, the gap itself stays free to walk through
         static void Breaches(Village v)
         {
             foreach (SuburbsLayout.FenceOpening o in SuburbsLayout.FenceOpenings)
             {
                 if (o.Gate)
                     continue;
-                v.Force("Fence_Wire", new Vector3(o.XMin - 0.3f, 0f, SuburbsLayout.FenceZ - 0.7f), 38f, 0.6f);
-                v.Force("Fence_Wire", new Vector3(o.XMax + 0.3f, 0f, SuburbsLayout.FenceZ - 0.7f), -42f, 0.6f);
+                float z = SuburbsLayout.FenceZ + 0.5f;
+                v.Tear(new Vector2(o.XMin, z), new Vector2(o.XMin - 0.5f, z - 1.8f));
+                v.Tear(new Vector2(o.XMax, z), new Vector2(o.XMax + 0.65f, z - 1.75f));
             }
         }
 
@@ -299,6 +312,7 @@ namespace Dustline.Raid
                     float room = RoomBeside(plot, outward), inset = front ? FenceInset : InsetFor(piece, room);
                     float length = Vector2.Distance(from, to);
                     int count = Mathf.Max(1, Mathf.RoundToInt(length / 2f));
+                    float stretch = length / count / FenceRun.Span(piece);
                     for (int i = 0; i < count; i++)
                     {
                         Vector2 on = Vector2.Lerp(from, to, (i + 0.5f) / count);
@@ -309,11 +323,11 @@ namespace Dustline.Raid
                         float yaw = outward.x != 0f ? 90f : 0f;
                         if (front && driveway && Mathf.Abs(Vector3.Dot(p - drive, Vector3.Cross(Vector3.up, plot.Front))) < DrivewayGap)
                             continue;
-                        if (v.TryAdd(piece, p, yaw, 0f) || inset == FenceInset)
+                        if (v.TryAdd(piece, p, yaw, 0f, stretch: stretch) || inset == FenceInset)
                             continue;
                         // no room further out (a sidewalk): beside the house its wall is border enough, else the usual place
                         if (!plot.InsideHouse(p, room + 0.5f))
-                            v.TryAdd(piece, new Vector3(on.x - outward.x * FenceInset, 0f, on.y - outward.y * FenceInset), yaw, 0f);
+                            v.TryAdd(piece, new Vector3(on.x - outward.x * FenceInset, 0f, on.y - outward.y * FenceInset), yaw, 0f, stretch: stretch);
                     }
                 }
             }

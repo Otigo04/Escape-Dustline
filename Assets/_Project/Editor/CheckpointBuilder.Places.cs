@@ -183,6 +183,22 @@ namespace Dustline.EditorTools
                     Fold(holder, chunks.At(Layout.At(at.x, at.y), Chunk, true));
                     Object.DestroyImmediate(holder.gameObject);
                 }
+                // the model has its posts at the start and in the middle: the run ends with one of its own, at a gate or a corner
+                if (f.Piece == "Post_Fence_4")
+                {
+                    // local x runs to the east, or to the south on a line that runs north
+                    Vector2 end = f.Yaw == 0f ? (f.From.x > f.To.x ? f.From : f.To) : f.From.y < f.To.y ? f.From : f.To;
+                    Transform holder = Group(root, "Post_Fence_End");
+                    var post = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    Object.DestroyImmediate(post.GetComponent<Collider>());
+                    post.transform.SetParent(holder, false);
+                    post.transform.localPosition = new Vector3(-0.065f, 1.15f, 0f);
+                    post.transform.localScale = new Vector3(0.13f, 2.3f, 0.13f);
+                    post.GetComponent<Renderer>().sharedMaterial = WallStone(0);
+                    holder.SetPositionAndRotation(Layout.At(end.x, end.y), Quaternion.Euler(0f, f.Yaw, 0f));
+                    Fold(holder, chunks.At(Layout.At(end.x, end.y), Chunk, true));
+                    Object.DestroyImmediate(holder.gameObject);
+                }
                 Vector2 middle = (f.From + f.To) * 0.5f;
                 Block(root, "Block fence", new Vector3(middle.x, tall * 0.5f, middle.y), new Vector3(f.Length, tall, Layout.FenceThick), f.Yaw);
             }

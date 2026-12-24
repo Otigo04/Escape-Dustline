@@ -384,7 +384,7 @@ namespace Dustline.EditorTools
                     Place(p.Piece, OnFloor(p), p.Yaw, root);
             foreach (PropSpot spot in ForestDressing.Generate())
                 if (!ForestKit.IsTree(spot.Piece))
-                    Place(spot.Piece, spot.Position, spot.Yaw, root);
+                    SuburbsKitPlacer.Stretch(Place(spot.Piece, spot.Position, spot.Yaw, root), spot);
             // small things cast no shadow (phones)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)

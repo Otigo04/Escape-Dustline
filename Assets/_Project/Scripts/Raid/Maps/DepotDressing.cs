@@ -148,6 +148,7 @@ namespace Dustline.Raid
                     spots.Add(new PropSpot(Next(0f, 1f) < 0.2f ? "Flower_Patch" : "Grass_Tuft", p, Next(0f, 360f)));
             }
 
+            FenceRun.Join(spots);
             return spots;
         }
 
@@ -210,18 +211,8 @@ namespace Dustline.Raid
         }
 
         // a fence or wall as pieces side by side, each turned along the line
-        static void Line(List<PropSpot> spots, string piece, Vector2 from, Vector2 to)
-        {
-            float length = DepotKit.Info(piece).Size.x;
-            Vector2 dir = (to - from).normalized;
-            float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg + 90f;
-            int n = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(from, to) / length));
-            for (int i = 0; i < n; i++)
-            {
-                Vector2 at = Vector2.Lerp(from, to, (i + 0.5f) / n);
-                spots.Add(new PropSpot(piece, new Vector3(at.x, 0f, at.y), yaw));
-            }
-        }
+        static void Line(List<PropSpot> spots, string piece, Vector2 from, Vector2 to) =>
+            FenceRun.Lay(spots, piece, DepotKit.Info(piece).Size.x, from, to);
 
         // asphalt, cobbles, tiles or the platform: nothing grows there
         static bool Hard(Vector3 p)

@@ -122,6 +122,7 @@ namespace Dustline.Raid
                     spots.Add(new PropSpot(piece, p, Next(0f, 360f)));
             }
 
+            FenceRun.Join(spots);
             return spots;
         }
 
@@ -243,18 +244,8 @@ namespace Dustline.Raid
 
         static void Add(List<PropSpot> spots, string piece, float x, float z, float yaw) => spots.Add(new PropSpot(piece, new Vector3(x, 0f, z), yaw));
 
-        static void Fence(List<PropSpot> spots, string piece, Vector2 from, Vector2 to)
-        {
-            float length = ValeriaKit.Info(piece).Size.x;
-            Vector2 dir = (to - from).normalized;
-            float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg + 90f;
-            int n = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(from, to) / length));
-            for (int i = 0; i < n; i++)
-            {
-                Vector2 at = Vector2.Lerp(from, to, (i + 0.5f) / n);
-                spots.Add(new PropSpot(piece, new Vector3(at.x, 0f, at.y), yaw));
-            }
-        }
+        static void Fence(List<PropSpot> spots, string piece, Vector2 from, Vector2 to) =>
+            FenceRun.Lay(spots, piece, ValeriaKit.Info(piece).Size.x, from, to);
 
         // room for a piece of this radius here: off the roads, out of buildings and blockers, away from what matters
         public static bool Free(Vector3 p, float radius, List<PropSpot> placed, float buildingGap = 2f)

@@ -317,8 +317,8 @@ namespace Dustline.Raid
                     d.Box(i * 0.7f - 0.6f, 0f, -1.5f - i % 2 * 0.3f, 0.2f, 0.24f, 0.28f, i == 1 ? "leather" : "white", i * 70f);
                     d.Box(i * 0.7f - 0.6f, 0.24f, -1.56f - i % 2 * 0.3f, 0.09f, 0.12f, 0.09f, "red", i * 70f);
                 }
-                s.P("Prop_Fence_4", 0.2f, 3f);
-                s.P("Prop_Fence_4", 3.4f, 1.1f, 90f);
+                s.P("Prop_Fence_4", 1.4f, 3f);
+                s.P("Prop_Fence_4", 3.56f, 1.1f, 90f);
             });
             yield return new Scene("kiln", Zone.Boxtown, 69.2f, 22.6f, "Bricks for a real house. They have eighty-four, a house needs nine thousand. It was a start.", (s, d) =>
             {
