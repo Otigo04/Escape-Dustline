@@ -257,7 +257,8 @@ namespace Dustline.UI
 
             var skip = IconBtn($"Skip tier  {pass.SkipPrice}", "ui_crystal", () => ShowSkip(pass), "btn-small");
             skip.name = "pass-skip";
-            skip.SetEnabled(pass.CheckSkip() == PassResult.Ok);
+            // stays open without enough crystals: the card says how many are missing
+            skip.SetEnabled(pass.CheckSkip() == PassResult.Ok || pass.CheckSkip() == PassResult.NotEnoughCrystals);
             buttons.Add(skip);
             head.Add(buttons);
             body.Add(head);
@@ -491,9 +492,9 @@ namespace Dustline.UI
                 foreach (PassReward r in t.premium)
                     if (r.kind == "CRYSTALS")
                         total += r.count;
-            panel.Add(UiKit.Text($"A second reward on every tier: outfits, coins, materials and {total} crystals back over the season. No power, only looks and comfort.", "popup-text"));
+            panel.Add(UiKit.Text($"A second reward on every tier: outfits, coins, materials and {total} crystals. Each one is paid when you reach its tier. No power, only looks and comfort.", "popup-text"));
             panel.Add(UiKit.Text(back > 0 ? $"You get {back} crystals back right away for the tiers you already reached." : "Tiers you reach later pay out as you go.", "popup-sub"));
-            panel.Add(UiKit.Text($"Price {pass.PremiumPrice} crystals, {pass.PremiumPrice - total} after the crystals in the track.", "popup-sub"));
+            panel.Add(UiKit.Text($"Price {pass.PremiumPrice} crystals, for this season only. It ends in {Duration(pass.TimeLeft)}.", "popup-sub"));
 
             int crystals = Ctx.State.Wallet.Crystals;
             var buttons = UiKit.Div("pass-popup-buttons");
@@ -510,7 +511,7 @@ namespace Dustline.UI
                 buttons.Add(buy);
             }
             else
-                panel.Add(UiKit.Text($"You need {pass.PremiumPrice - crystals} more crystals.", "popup-text", "pass-missing"));
+                WindowParts.AddMissingCrystals(panel, buttons, pass.PremiumPrice - crystals, Ctx);
             panel.Add(buttons);
             Ctx.Host.ShowPopup(panel);
         }
@@ -523,14 +524,20 @@ namespace Dustline.UI
             panel.Add(UiKit.Text($"Costs {pass.SkipPrice} crystals. {pass.SkipsLeft} skips left this season, up to tier {pass.Pack.season_pass.skip.max_tier}. Its rewards are paid at once.", "popup-text"));
             var buttons = UiKit.Div("pass-popup-buttons");
             buttons.Add(UiKit.Btn("Not now", Ctx.Host.HidePopup, "btn-small", "plain"));
-            var go = IconBtn($"Skip  {pass.SkipPrice}", "ui_crystal", () =>
+            int missing = pass.SkipPrice - Ctx.State.Wallet.Crystals;
+            if (missing > 0)
+                WindowParts.AddMissingCrystals(panel, buttons, missing, Ctx);
+            else
             {
-                PassResult result = pass.Skip();
-                Ctx.Host.HidePopup();
-                Report(result, $"Tier {tier} reached");
-            }, "btn-accent");
-            go.name = "pass-skip-buy";
-            buttons.Add(go);
+                var go = IconBtn($"Skip  {pass.SkipPrice}", "ui_crystal", () =>
+                {
+                    PassResult result = pass.Skip();
+                    Ctx.Host.HidePopup();
+                    Report(result, $"Tier {tier} reached");
+                }, "btn-accent");
+                go.name = "pass-skip-buy";
+                buttons.Add(go);
+            }
             panel.Add(buttons);
             Ctx.Host.ShowPopup(panel);
         }

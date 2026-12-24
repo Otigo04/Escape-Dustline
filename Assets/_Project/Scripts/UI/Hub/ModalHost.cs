@@ -22,6 +22,8 @@ namespace Dustline.UI
         public Action ReportBug;
         // opens a trader's Quests page by his stock id (deliveries are handed over there); null where there is no camp
         public Action<string> OpenTraderQuests;
+        // opens the crystal page of the shop; null where there is no camp
+        public Action OpenCrystals;
     }
 
     // One content page inside the modal window (storage, trader, settings ...).

@@ -114,7 +114,8 @@ namespace Dustline.UI
                 Config = Resources.Load<HubConfig>("HubConfig"),
                 Toast = ShowToast,
                 CoinBurst = BurstCoins,
-                OpenTraderQuests = OpenTraderQuests
+                OpenTraderQuests = OpenTraderQuests,
+                OpenCrystals = () => OpenShop(ShopTab.Crystals)
             };
 
             BuildHud(safeArea);
@@ -478,6 +479,9 @@ namespace Dustline.UI
 
             PointerGuard.Tick(document.rootVisualElement.panel);
             AnnounceFinishedCrafts();
+            // also purchases that were finished later: approved by a parent, or cut off by a crash
+            for (string notice = Store.CrystalShop.Current.TakeNotice(); notice != null; notice = Store.CrystalShop.Current.TakeNotice())
+                ShowToast(notice);
             if (Time.unscaledTime >= nextBuildingTick)
             {
                 // upgrades run on real time, so they also finish while the game was closed

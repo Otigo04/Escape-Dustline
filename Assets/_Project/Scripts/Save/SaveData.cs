@@ -129,6 +129,9 @@ namespace Dustline.Save
         public List<string> unlockedMaps = new List<string>();
         public int mapsVersion;
 
+        // Crystals bought for real money, by store transaction (Dustline.Store). Older files lack it: nothing bought yet.
+        public Store.SavedStore store = new Store.SavedStore();
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

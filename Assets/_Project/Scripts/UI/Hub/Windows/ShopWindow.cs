@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Dustline.BaseBuilding;
 using Dustline.Economy;
 using Dustline.Loot;
+using Dustline.Store;
 using Dustline.Trading;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -15,7 +16,8 @@ namespace Dustline.UI
         Trading,
         Defense,
         Decorations,
-        Crates
+        Crates,
+        Crystals
     }
 
     // The shop, as in Clash of Clans: first the categories as big tiles, then the things of the picked category.
@@ -43,10 +45,35 @@ namespace Dustline.UI
         public override string Title => "Shop";
         public override bool FullScreen => true;
 
+        public override void OnOpen()
+        {
+            CrystalShop.Current.Changed += OnStoreChanged;
+            if (tab == ShopTab.Crystals)
+                CrystalShop.Current.Connect();
+        }
+
+        public override void OnClose() => CrystalShop.Current.Changed -= OnStoreChanged;
+
+        // The answer can come inside the click on a price, so the page is rebuilt a tick later.
+        void OnStoreChanged()
+        {
+            if (tab == ShopTab.Crystals && page != null)
+                page.schedule.Execute(() =>
+                {
+                    if (tab == ShopTab.Crystals && Ctx.Host.Current == this)
+                        Ctx.Host.Rebuild();
+                });
+        }
+
+        VisualElement page;
+
         public override void Build(VisualElement body)
         {
+            page = body;
             if (tab == null)
                 BuildOverview(body);
+            else if (tab == ShopTab.Crystals)
+                BuildCrystals(body);
             else
                 BuildCategory(body, tab.Value);
         }
@@ -81,16 +108,25 @@ namespace Dustline.UI
             foreach (ShopTab t in Enum.GetValues(typeof(ShopTab)))
             {
                 ShopTab value = t;
-                var tile = new Button(() => { tab = value; Ctx.Host.Rebuild(); }) { name = "cat-" + value };
+                var tile = new Button(() => OpenTab(value)) { name = "cat-" + value };
                 tile.AddToClassList("cat-tile");
                 tile.Add(UiKit.Icon(TileArt(value), "cat-icon"));
                 tile.Add(UiKit.Text(TileName(value), "cat-name"));
                 tile.Add(UiKit.Text(TileAbout(value), "cat-about"));
-                tile.Add(UiKit.Text(Count(value) + " things", "cat-count"));
+                tile.Add(UiKit.Text(Count(value) + (value == ShopTab.Crystals ? " packs" : " things"), "cat-count"));
                 row.Add(tile);
             }
 
             body.Add(row);
+        }
+
+        void OpenTab(ShopTab value)
+        {
+            tab = value;
+            // the store may have been out of reach when the game started
+            if (value == ShopTab.Crystals)
+                CrystalShop.Current.Connect();
+            Ctx.Host.Rebuild();
         }
 
         static string TileName(ShopTab value) => value == ShopTab.Crates ? "Crates" : value.ToString();
@@ -110,6 +146,7 @@ namespace Dustline.UI
                 case ShopTab.Trading: return "bld_trader_post";
                 case ShopTab.Defense: return "deco_sandbags";
                 case ShopTab.Decorations: return "deco_campfire";
+                case ShopTab.Crystals: return "ui_crystal";
                 default: return "crate_raider";
             }
         }
@@ -122,6 +159,7 @@ namespace Dustline.UI
                 case ShopTab.Trading: return "Traders who buy your loot";
                 case ShopTab.Defense: return "Walls and cover";
                 case ShopTab.Decorations: return "Make the camp feel like home";
+                case ShopTab.Crystals: return "Packs for real money";
                 default: return "Outfits and more, bought with crystals";
             }
         }
@@ -140,6 +178,9 @@ namespace Dustline.UI
                 case ShopTab.Decorations:
                     foreach (DecorationDefinition d in catalog.Decorations)
                         n += d != null && d.Defense == (value == ShopTab.Defense) ? 1 : 0;
+                    break;
+                case ShopTab.Crystals:
+                    n = CrystalPacks.All.Length;
                     break;
                 default:
                     n = Crates.All.Length;
@@ -239,7 +280,7 @@ namespace Dustline.UI
             if (!stored && !Ctx.State.Wallet.CanAfford(Currency.Coins, definition.CoinCost))
                 Ctx.Toast("Not enough coins. Go on a raid!");
             else if (!stored && !Ctx.State.Wallet.CanAfford(Currency.Crystals, definition.CrystalCost))
-                Ctx.Toast("Not enough crystals");
+                WindowParts.ShowMissingCrystals(Ctx, definition.DisplayName, definition.CrystalCost);
             else
                 place(definition);
         }
@@ -258,7 +299,13 @@ namespace Dustline.UI
 
             var buttons = UiKit.Div("crate-buttons");
             buttons.Add(UiKit.Btn("Odds", () => ShowOdds(crate), "btn-small"));
-            var open = UiKit.Btn("Open!", () => openCrate(crate), "btn-accent");
+            var open = UiKit.Btn("Open!", () =>
+            {
+                if (Ctx.State.Wallet.CanAfford(Currency.Crystals, crate.Price))
+                    openCrate(crate);
+                else
+                    WindowParts.ShowMissingCrystals(Ctx, crate.Name, crate.Price);
+            }, "btn-accent");
             open.name = "crate-" + crate.Id;
             buttons.Add(open);
             card.Add(buttons);
@@ -268,17 +315,162 @@ namespace Dustline.UI
         void ShowOdds(CrateType crate)
         {
             var panel = UiKit.Div("odds");
-            panel.Add(UiKit.Text(crate.Name + " - main reward", "gv-title"));
-            foreach (var (rarity, chance) in Crates.Odds(crate))
-            {
-                var line = UiKit.Text($"{rarity}: {chance * 100f:0.#}%", "odds-line");
-                line.style.color = RarityColors.Get(rarity);
-                panel.Add(line);
-            }
+            panel.Add(UiKit.Text(crate.Name, "gv-title"));
 
-            panel.Add(UiKit.Text("Outfits you already own turn into coins.", "store-about"));
+            // everything that can come out with its chance, for both kinds of draw
+            var columns = UiKit.Div("odds-columns");
+            columns.Add(OddsColumn(crate, crate.Guaranteed, $"1 reward, {crate.Guaranteed} or better"));
+            columns.Add(OddsColumn(crate, Rarity.Common, $"{CrateType.RewardsPerCrate - 1} more rewards, each"));
+            panel.Add(columns);
+
+            panel.Add(UiKit.Text("Outfits you already own and things that do not fit turn into coins.", "store-about"));
             panel.Add(UiKit.Btn("OK", Ctx.Host.HidePopup, "btn-small", "btn-primary"));
             Ctx.Host.ShowPopup(panel);
         }
+
+        VisualElement OddsColumn(CrateType crate, Rarity atLeast, string title)
+        {
+            var column = UiKit.Div("odds-column");
+            column.Add(UiKit.Text(title, "odds-title"));
+            var list = new ScrollView(ScrollViewMode.Vertical);
+            list.AddToClassList("odds-list");
+            foreach (var (drop, chance) in CrateOdds.PerReward(crate, atLeast))
+            {
+                var row = UiKit.Div("odds-row");
+                string count = drop.Min == drop.Max ? drop.Max > 1 ? $" x{drop.Max}" : "" : $" x{drop.Min}-{drop.Max}";
+                var name = UiKit.Text(DropName(drop) + count, "odds-name");
+                name.style.color = RarityColors.Get(drop.Rarity);
+                row.Add(name);
+                row.Add(UiKit.Text(CrateOdds.Percent(chance), "odds-chance"));
+                list.Add(row);
+            }
+            column.Add(list);
+            return column;
+        }
+
+        string DropName(CrateDrop drop)
+        {
+            switch (drop.Kind)
+            {
+                case CrateRewardKind.Coins:
+                    return "Coins";
+                case CrateRewardKind.Cosmetic:
+                    return Ctx.Cosmetics != null && Ctx.Cosmetics.TryGet(drop.Id, out Profile.CosmeticDefinition cosmetic) ? cosmetic.DisplayName : drop.Id;
+                case CrateRewardKind.Decoration:
+                    foreach (DecorationDefinition d in catalog.Decorations)
+                        if (d != null && d.Id == drop.Id)
+                            return d.DisplayName;
+                    return drop.Id;
+                default:
+                    return Ctx.Items != null && Ctx.Items.TryGet(drop.Id, out ItemDefinition item) ? item.DisplayName : drop.Id;
+            }
+        }
+
+        // ----- Crystals for real money -----
+
+        // Amount, bonus, sum and the price of the store on every card, all cards alike: nothing is pushed.
+        void BuildCrystals(VisualElement body)
+        {
+            CrystalStore store = CrystalShop.Current;
+            body.Add(Head("CRYSTALS", true));
+
+            var status = UiKit.Div("crystal-status");
+            status.Add(UiKit.Text(StatusText(store), "crystal-status-text"));
+            if (store.State == StoreState.Unavailable)
+            {
+                var again = UiKit.Btn("Try again", store.Connect, "btn-small", "plain");
+                again.name = "crystals-retry";
+                status.Add(again);
+            }
+            body.Add(status);
+
+            var row = DragScroll.Carousel("shop-crystals-row");
+            foreach (CrystalPack pack in CrystalPacks.All)
+                row.Add(PackCard(store, pack));
+            body.Add(row);
+
+            body.Add(UiKit.Text("One-time purchase, paid through the store of your phone. Crystals buy crates, the season pass, decorations and waiting time. "
+                + "You also earn them by playing. They are kept in the save on this device.", "crystal-note"));
+        }
+
+        static string StatusText(CrystalStore store)
+        {
+            if (store.WaitingCount > 0)
+                return "A purchase is being booked...";
+            if (store.Buying != null)
+                return "Waiting for the store...";
+            switch (store.State)
+            {
+                case StoreState.Ready: return store.IsTest ? "TEST STORE: no real money, development build only" : "";
+                case StoreState.Connecting: return "Connecting to the store...";
+                case StoreState.Unavailable: return "The store cannot be reached. Nothing can be bought right now.";
+                default: return "Crystals are not on sale in this version.";
+            }
+        }
+
+        VisualElement PackCard(CrystalStore store, CrystalPack pack)
+        {
+            var card = UiKit.Div("store-card", "crystal-card");
+            card.Add(UiKit.Icon(UiKit.UiIcon("ui_crystal"), "crystal-icon"));
+            card.Add(UiKit.Text(Number(pack.Amount), "crystal-amount"));
+            card.Add(UiKit.Text(pack.Bonus > 0 ? $"+{Number(pack.Bonus)} bonus" : "", "crystal-bonus"));
+            card.Add(UiKit.Text($"{Number(pack.Total)} crystals in total", "store-about"));
+
+            string price = store.Price(pack);
+            var buy = UiKit.Btn(price ?? "Not available", () => BuyPack(store, pack), "btn-accent", "crystal-buy", "plain");
+            buy.name = "crystals-" + pack.Amount;
+            buy.SetEnabled(price != null && store.Buying == null);
+            card.Add(buy);
+            card.Add(UiKit.Text(store.IsDeferred(pack) ? "Waiting for approval" : "", "crystal-wait"));
+            return card;
+        }
+
+        static string Number(int n) => n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture);
+
+        void BuyPack(CrystalStore store, CrystalPack pack)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (store.IsTest)
+            {
+                AskTestStore(store, pack);
+                return;
+            }
+#endif
+            StartPurchase(store, pack);
+        }
+
+        void StartPurchase(CrystalStore store, CrystalPack pack)
+        {
+            BuyResult result = store.Buy(pack);
+            if (result == BuyResult.Busy)
+                Ctx.Toast("Another purchase is still open");
+            else if (result == BuyResult.Unavailable)
+                Ctx.Toast(CrystalStore.Describe(StoreFailure.Unavailable));
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // stands in for the payment sheet of the phone
+        void AskTestStore(CrystalStore store, CrystalPack pack)
+        {
+            var panel = UiKit.Div("popup-card", "pass-popup");
+            panel.Add(UiKit.Text("Test store", "popup-name"));
+            panel.Add(UiKit.Text($"{pack.Sku}\n{store.Price(pack)}, no real money. What should the store answer?", "popup-text"));
+            var buttons = UiKit.Div("popup-buttons");
+            foreach (TestStore.Answer answer in Enum.GetValues(typeof(TestStore.Answer)))
+            {
+                TestStore.Answer value = answer;
+                var button = UiKit.Btn(value.ToString(), () =>
+                {
+                    TestStore.Next = value;
+                    Ctx.Host.HidePopup();
+                    StartPurchase(store, pack);
+                }, "btn-small", "plain");
+                button.name = "test-store-" + value.ToString().ToLowerInvariant();
+                buttons.Add(button);
+            }
+            panel.Add(buttons);
+            Ctx.Host.ShowPopup(panel);
+        }
+#endif
     }
 }

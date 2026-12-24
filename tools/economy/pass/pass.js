@@ -71,7 +71,7 @@ if (valueIn > B.value_in_max) err(`Itemwert ${valueIn} > Budget ${B.value_in_max
 const price = P.premium.price.crystals;
 const netPremium = price - tot.premium.crystals; // was der Käufer netto zahlt, ohne Gratis-Spur
 if (netPremium < 0) err(`Premium zahlt mehr Kristalle zurück (${tot.premium.crystals}) als es kostet (${price}): Geldschleife`);
-if (netPremium > price * 0.5) warn(`Netto-Kosten ${netPremium} über 50 % des Preises: Premium wirkt teuer`);
+if (tot.premium.crystals > price * 0.5) err(`Premium zahlt ${tot.premium.crystals} Kristalle zurück, mehr als die Hälfte des Preises ${price}`);
 if (P.skip.price_crystals <= maxTierCrystals) err(`Skip-Preis ${P.skip.price_crystals} <= Kristalle je Tier ${maxTierCrystals}: Geldschleife`);
 if (P.premium.sp_boost !== 0) err("Premium darf keinen SP-Boost haben");
 if (P.skip.max_tier > tiers.length - 4) err("Skip darf die letzten 4 Tiers nicht überspringen");

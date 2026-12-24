@@ -227,6 +227,8 @@ namespace Dustline.Pass
         public const int MaxDailyCap = 600;
         public const int MinSkipPrice = 12;
         public const int MaxCrystalsPerTier = 12;
+        // the premium track gives back at most this share of its price
+        public const float MaxPremiumReturn = 0.5f;
 
         public static readonly string[] KnownEvents =
         {
@@ -327,6 +329,8 @@ namespace Dustline.Pass
                 errors.Add("Premium price must be above 0");
             if (premiumCrystals >= price)
                 errors.Add($"Premium gives back {premiumCrystals} crystals for a price of {price}: money loop");
+            else if (premiumCrystals > price * MaxPremiumReturn)
+                errors.Add($"Premium gives back {premiumCrystals} crystals, more than half of its price {price}");
             if (p.premium.sp_boost != 0)
                 errors.Add("Premium must not boost SP");
             if (maxTierCrystals > MaxCrystalsPerTier)

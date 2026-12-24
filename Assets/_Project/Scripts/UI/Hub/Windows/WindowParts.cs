@@ -16,6 +16,29 @@ namespace Dustline.UI
 
         public static Label Hint(string text) => UiKit.Text(text, "hint");
 
+        // Not enough crystals: the number that is missing, and a way to the crystal page (where there is a camp).
+        public static void AddMissingCrystals(VisualElement panel, VisualElement buttons, int missing, HubContext ctx)
+        {
+            panel.Add(UiKit.Text($"You need {missing} more {UiKit.Plural(missing, "crystal", "crystals")}.", "popup-text", "pass-missing"));
+            if (ctx.OpenCrystals == null)
+                return;
+            var get = UiKit.Btn("Get crystals", () => { ctx.Host.HidePopup(); ctx.OpenCrystals(); }, "btn-small", "plain");
+            get.name = "get-crystals";
+            buttons.Add(get);
+        }
+
+        public static void ShowMissingCrystals(HubContext ctx, string what, int price)
+        {
+            var panel = UiKit.Div("popup-card", "pass-popup");
+            panel.Add(UiKit.Text(what, "popup-name"));
+            panel.Add(UiKit.Text($"Costs {price} crystals.", "popup-text"));
+            var buttons = UiKit.Div("pass-popup-buttons");
+            buttons.Add(UiKit.Btn("Not now", ctx.Host.HidePopup, "btn-small", "plain"));
+            AddMissingCrystals(panel, buttons, price - ctx.State.Wallet.Crystals, ctx);
+            panel.Add(buttons);
+            ctx.Host.ShowPopup(panel);
+        }
+
         // Thin durability bar of worn gear (GearWear). Green, yellow under 50 %, red under 25 %, empty and red when broken.
         // Absolute inside slots and grid items (class "overlay"), so it never changes the size of what it sits on.
         public static VisualElement DurabilityBar(float wear, bool overlay = false)

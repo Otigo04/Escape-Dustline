@@ -1,0 +1,333 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Dustline.Store
+{
+    public enum StoreState
+    {
+        // no store in this build
+        Off,
+        Connecting,
+        Ready,
+        Unavailable
+    }
+
+    public enum BuyResult
+    {
+        Started,
+        Unavailable,
+        // another purchase is still open
+        Busy
+    }
+
+    // Selling crystals for real money. The order that must never change:
+    //   store reports a paid purchase -> receipt check -> crystals and transaction id into the save, written to disk ->
+    //   only then confirm at the store.
+    // Closed or crashed in between: the store delivers the purchase again at the next start. If the id is already in the
+    // save it is only confirmed, so nobody is paid twice and nobody loses crystals. Plain C#, tested without a scene.
+    public sealed class CrystalStore : IStoreEvents
+    {
+        // after this long without an answer another purchase may be started; a late answer still counts
+        public const double AnswerSeconds = 120;
+        public const double RetrySeconds = 5;
+
+        enum Check { Open, Running, Valid }
+
+        sealed class Waiting
+        {
+            public StorePurchase Purchase;
+            public CrystalPack Pack;
+            public Check Check;
+            // booked in memory, but the file could not be written yet
+            public bool Unsaved;
+            public double RetryAt;
+        }
+
+        readonly ICrystalLedger ledger;
+        readonly IStoreProvider provider;
+        readonly IReceiptValidator validator;
+        readonly List<Waiting> waiting = new List<Waiting>();
+        readonly Dictionary<string, string> prices = new Dictionary<string, string>();
+        readonly HashSet<string> deferred = new HashSet<string>();
+        readonly Queue<string> notices = new Queue<string>();
+        double now;
+        double buyingSince;
+
+        public CrystalStore(ICrystalLedger ledger, IStoreProvider provider, IReceiptValidator validator = null, bool allowTestStore = false)
+        {
+            this.ledger = ledger;
+            this.validator = validator ?? new DeviceOnlyValidator();
+            // a store without real money must never reach players
+            if (provider != null && provider.IsTest && !allowTestStore)
+            {
+                Debug.LogError("The test store is not allowed in this build. Crystal packs are off.");
+                provider = null;
+            }
+            this.provider = provider;
+        }
+
+        public StoreState State { get; private set; } = StoreState.Off;
+        public bool IsTest => provider != null && provider.IsTest;
+
+        // the pack whose payment is open right now, or null
+        public string Buying { get; private set; }
+
+        // paid purchases whose crystals are not booked yet (a raid is running, the check has no connection)
+        public int WaitingCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (Waiting w in waiting)
+                    if (!ledger.Knows(w.Purchase.TransactionId))
+                        n++;
+                return n;
+            }
+        }
+
+        // The state, a price or an open purchase changed.
+        public event Action Changed;
+
+        // The price text of the store. Null: this pack cannot be bought now.
+        public string Price(CrystalPack pack) =>
+            State == StoreState.Ready && prices.TryGetValue(pack.Sku, out string price) ? price : null;
+
+        public bool IsDeferred(CrystalPack pack) => deferred.Contains(pack.Sku);
+
+        // The next message for the player, or null.
+        public string TakeNotice() => notices.Count > 0 ? notices.Dequeue() : null;
+
+        public void Connect()
+        {
+            if (provider == null || State == StoreState.Connecting || State == StoreState.Ready)
+                return;
+            State = StoreState.Connecting;
+            Changed?.Invoke();
+            try
+            {
+                provider.Connect(CrystalPacks.All, this);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                OnUnavailable(e.Message);
+            }
+        }
+
+        public BuyResult Buy(CrystalPack pack)
+        {
+            // without a save file the crystals could not be kept: do not take money for them
+            if (provider == null || pack == null || Price(pack) == null || !ledger.CanSave)
+                return BuyResult.Unavailable;
+            if (Buying != null)
+                return BuyResult.Busy;
+
+            Buying = pack.Sku;
+            buyingSince = now;
+            Changed?.Invoke();
+            try
+            {
+                provider.Buy(pack.Sku);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                OnFailed(pack.Sku, StoreFailure.Unknown);
+            }
+            return BuyResult.Started;
+        }
+
+        // Call about once a second: tries again what could not be finished.
+        public void Tick(double time)
+        {
+            now = time;
+            if (Buying != null && now - buyingSince >= AnswerSeconds)
+            {
+                Buying = null;
+                Changed?.Invoke();
+            }
+            Work();
+        }
+
+        // ----- answers of the store -----
+
+        void IStoreEvents.OnReady(IReadOnlyDictionary<string, string> offers)
+        {
+            prices.Clear();
+            foreach (KeyValuePair<string, string> offer in offers)
+                if (!string.IsNullOrEmpty(offer.Value) && CrystalPacks.Get(offer.Key) != null)
+                    prices[offer.Key] = offer.Value;
+            State = prices.Count > 0 ? StoreState.Ready : StoreState.Unavailable;
+            Changed?.Invoke();
+        }
+
+        void IStoreEvents.OnUnavailable(string reason) => OnUnavailable(reason);
+
+        void OnUnavailable(string reason)
+        {
+            Debug.Log("Crystal store is not available: " + reason);
+            State = StoreState.Unavailable;
+            prices.Clear();
+            Buying = null;
+            Changed?.Invoke();
+        }
+
+        void IStoreEvents.OnPending(StorePurchase purchase)
+        {
+            if (purchase == null)
+                return;
+            Answered(purchase.Sku);
+
+            CrystalPack pack = CrystalPacks.Get(purchase.Sku);
+            // Left open on purpose: an unknown pack may be known to a newer version, and without an id the crystals could
+            // be paid twice. The store keeps the purchase.
+            if (pack == null || string.IsNullOrEmpty(purchase.TransactionId))
+            {
+                Debug.LogError($"Purchase of '{purchase.Sku}' cannot be booked (transaction '{purchase.TransactionId}').");
+                notices.Enqueue("Your purchase could not be booked yet. It stays open at the store");
+                Changed?.Invoke();
+                return;
+            }
+
+            if (!waiting.Exists(w => w.Purchase.TransactionId == purchase.TransactionId))
+            {
+                waiting.Add(new Waiting { Purchase = purchase, Pack = pack });
+                if (!ledger.CanSave && !ledger.Knows(purchase.TransactionId))
+                    notices.Enqueue("Purchase received. The crystals arrive when you are back in the camp");
+            }
+            Work();
+            Changed?.Invoke();
+        }
+
+        void IStoreEvents.OnFailed(string sku, StoreFailure failure) => OnFailed(sku, failure);
+
+        void OnFailed(string sku, StoreFailure failure)
+        {
+            // nobody is waiting for the answer to an old purchase
+            bool asked = Buying != null && (sku == null || sku == Buying);
+            Answered(sku);
+            if (asked)
+                notices.Enqueue(Describe(failure));
+            Changed?.Invoke();
+        }
+
+        void IStoreEvents.OnDeferred(string sku)
+        {
+            Answered(sku);
+            if (sku != null)
+                deferred.Add(sku);
+            notices.Enqueue("Waiting for approval. The crystals arrive once the payment is approved");
+            Changed?.Invoke();
+        }
+
+        void Answered(string sku)
+        {
+            if (sku == null || sku == Buying)
+                Buying = null;
+        }
+
+        // ----- booking -----
+
+        void Work()
+        {
+            for (int i = waiting.Count - 1; i >= 0; i--)
+                // a check or a save may answer at once and shorten the list
+                if (i < waiting.Count)
+                    Work(waiting[i]);
+        }
+
+        void Work(Waiting w)
+        {
+            if (now < w.RetryAt)
+                return;
+
+            string id = w.Purchase.TransactionId;
+            bool booked = ledger.Knows(id);
+            if (booked && !w.Unsaved)
+            {
+                Confirm(w);
+                return;
+            }
+
+            if (!booked)
+            {
+                if (w.Check == Check.Open)
+                {
+                    w.Check = Check.Running;
+                    validator.Check(w.Purchase, verdict => OnChecked(w, verdict));
+                    return;
+                }
+                if (w.Check == Check.Running || !ledger.CanSave)
+                    return;
+
+                ledger.Book(id, w.Pack);
+                w.Unsaved = true;
+            }
+
+            if (!ledger.CanSave || !ledger.Save())
+            {
+                w.RetryAt = now + RetrySeconds;
+                return;
+            }
+
+            w.Unsaved = false;
+            deferred.Remove(w.Pack.Sku);
+            notices.Enqueue($"+{w.Pack.Total} crystals. Thank you!");
+            Confirm(w);
+            Changed?.Invoke();
+        }
+
+        void OnChecked(Waiting w, ReceiptVerdict verdict)
+        {
+            // answered twice
+            if (w.Check != Check.Running)
+                return;
+
+            switch (verdict)
+            {
+                case ReceiptVerdict.Valid:
+                    w.Check = Check.Valid;
+                    Work(w);
+                    break;
+                case ReceiptVerdict.Later:
+                    w.Check = Check.Open;
+                    w.RetryAt = now + RetrySeconds;
+                    break;
+                default:
+                    // not confirmed either: if the check was wrong, the store gives the money back or delivers again
+                    waiting.Remove(w);
+                    notices.Enqueue(Describe(StoreFailure.Invalid));
+                    Changed?.Invoke();
+                    break;
+            }
+        }
+
+        void Confirm(Waiting w)
+        {
+            waiting.Remove(w);
+            try
+            {
+                provider.Confirm(w.Purchase.TransactionId);
+            }
+            catch (Exception e)
+            {
+                // the store delivers it again, then the known id is only confirmed
+                Debug.LogException(e);
+            }
+        }
+
+        public static string Describe(StoreFailure failure)
+        {
+            switch (failure)
+            {
+                case StoreFailure.Cancelled: return "Purchase cancelled";
+                case StoreFailure.Declined: return "The store declined the payment";
+                case StoreFailure.Unavailable: return "The store is not available right now";
+                case StoreFailure.AlreadyPending: return "An earlier purchase is still being processed";
+                case StoreFailure.Invalid: return "The purchase could not be verified";
+                default: return "The purchase did not go through";
+            }
+        }
+    }
+}

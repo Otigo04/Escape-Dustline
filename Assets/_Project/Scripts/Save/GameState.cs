@@ -106,6 +106,21 @@ namespace Dustline.Save
         // The camp mailbox (Dustline.Mail.Mailbox works on this block).
         public Mail.SavedMail MailSave { get; private set; } = new Mail.SavedMail();
 
+        // Purchases for real money that were paid out (Dustline.Store.CrystalStore).
+        public Store.SavedStore StoreSave { get; private set; } = new Store.SavedStore();
+
+        // Crystals and transaction id go into the same save file, so one is never written without the other.
+        public void BookPurchase(string transactionId, Store.CrystalPack pack)
+        {
+            if (pack == null || string.IsNullOrEmpty(transactionId) || StoreSave.Knows(transactionId))
+                return;
+            StoreSave.purchases.Add(new Store.SavedPurchase
+            {
+                transactionId = transactionId, sku = pack.Sku, crystals = pack.Total, at = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+            });
+            Wallet.Add(Currency.Crystals, pack.Total);
+        }
+
         // Raid maps that stay open whatever level they ask for (Dustline.Raid.RaidMapAccess).
         public const int MapsVersion = 1;
         // the maps that could be played before maps had levels
@@ -500,6 +515,7 @@ namespace Dustline.Save
             data.mapsVersion = MapsVersion;
             data.quests = QuestsSave;
             data.mail = MailSave;
+            data.store = StoreSave;
             data.raidInProgress = RaidInProgress;
             data.craftPlaces = CraftPlacesBought;
             foreach (Crafting.CraftJob job in craftJobs)
@@ -567,6 +583,11 @@ namespace Dustline.Save
             }
             if (data.mail != null)
                 state.MailSave = data.mail;
+            if (data.store != null)
+            {
+                data.store.Heal();
+                state.StoreSave = data.store;
+            }
             state.RaidInProgress = data.raidInProgress;
             state.RestoreMaps(data);
 
