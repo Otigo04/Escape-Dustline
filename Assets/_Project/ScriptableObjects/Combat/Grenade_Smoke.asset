@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21b9c8c214e28594f8e1b549db179273, type: 3}
+  m_Name: Grenade_Smoke
+  m_EditorClassIdentifier: Dustline::Dustline.Combat.GrenadeDefinition
+  damage: 1
+  radius: 3.5
+  fuseSeconds: 0.9
+  flightSeconds: 0.7
+  throwRange: 9
+  model: {fileID: 919132149155446097, guid: 771632bcd89d34a5cbd841a5815d173a, type: 3}
+  burnDamage: 0
+  burnSeconds: 0
+  stunSeconds: 0
+  kind: 1
+  effectSeconds: 11
+  noiseRadius: 8

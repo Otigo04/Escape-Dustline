@@ -116,6 +116,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: dc2746dcfe2ad9e4ca12e72b5c99e1ca, type: 3}
     - {fileID: 8300000, guid: 3f633ed748d827748852325a33b38a5a, type: 3}
     - {fileID: 8300000, guid: 6c79f14b37e1a2c478c8598235952b06, type: 3}
+  - id: charge_beep
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: ec3d7d578878a4d429c4195e4a51734b, type: 3}
   - id: combine_engine
     category: 3
     clips:
@@ -180,6 +184,11 @@ MonoBehaviour:
     category: 3
     clips:
     - {fileID: 8300000, guid: 007065adcab114d4f9586ec9b3a83a10, type: 3}
+  - id: decoy_ring
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: f3005eac5b2444b82be9867688635758, type: 3}
+    - {fileID: 8300000, guid: be20c6b111a2b40cc968e7adfcaab37a, type: 3}
   - id: derail_crash
     category: 3
     clips:
@@ -270,6 +279,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: ebe2653e442415d44b61a7c2e73b0ba3, type: 3}
     - {fileID: 8300000, guid: 8acf397886e7b9d4abc3fbfa0d63ae5d, type: 3}
     - {fileID: 8300000, guid: 25c4de5f24efba04496c61fb2511f05b, type: 3}
+  - id: flashbang_bang
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: aef0d19e2f8104c109de174a48bfa4b6, type: 3}
   - id: fort_radio
     category: 3
     clips:
@@ -592,6 +605,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 69e713a703aec1d4898347caa36a6552, type: 3}
     - {fileID: 8300000, guid: 3c9f37b2f6091de48a1d7ee8231b2bc5, type: 3}
     - {fileID: 8300000, guid: 98843324779dd6e4ca0ba70cac405ddc, type: 3}
+  - id: mine_arm
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: ee25f36441fff46deaf178f8a1ac99ff, type: 3}
   - id: mungel_bulb_burst
     category: 3
     clips:
@@ -973,6 +990,11 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 119d237e9c1a7244ab15780959b648e2, type: 3}
     - {fileID: 8300000, guid: 1186bb95233bf4f4aab23b510aa3fc4f, type: 3}
     - {fileID: 8300000, guid: 278197417a481d240a3fba0f71d4dd14, type: 3}
+  - id: shot_pistol_suppressed
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 262d1ee70c5934ab092ad0aa43eb68c3, type: 3}
+    - {fileID: 8300000, guid: 00b00e7dc737244f58afb5600af065ba, type: 3}
   - id: shot_railgun
     category: 0
     clips:
@@ -1014,6 +1036,12 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 2cfcb26a2e649b24fba11d92f59ee4c8, type: 3}
     - {fileID: 8300000, guid: b3749a233859baa40a839379d8bc85ba, type: 3}
     - {fileID: 8300000, guid: 47e59da36e512f64fbdd1057c72d334d, type: 3}
+  - id: shot_rifle_suppressed
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 2eff4925ca5d24080a5b2d679a97de5a, type: 3}
+    - {fileID: 8300000, guid: 13e2270850e584dcf8dbc87cda0c6ce8, type: 3}
+    - {fileID: 8300000, guid: 65c378aff81464232a8c23759a797220, type: 3}
   - id: shot_sawedoff
     category: 0
     clips:
@@ -1056,6 +1084,12 @@ MonoBehaviour:
     - {fileID: 8300000, guid: be796863320e3264eafd39d26f750819, type: 3}
     - {fileID: 8300000, guid: 2b6e5e1e927bcde47ae115118230c887, type: 3}
     - {fileID: 8300000, guid: 6c141f1bd1017034984b27cb60162c2c, type: 3}
+  - id: shot_smg_suppressed
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: afe7ea4336fa74299ab4a51060f1b3a6, type: 3}
+    - {fileID: 8300000, guid: 4b91370f0c7e04949a4832974c39f66a, type: 3}
+    - {fileID: 8300000, guid: c8c9ed8fe8b7c4f9daa02f570a55e4b9, type: 3}
   - id: shot_sniper
     category: 0
     clips:
@@ -1070,6 +1104,11 @@ MonoBehaviour:
     - {fileID: 8300000, guid: c701cbf1bb43cab489f7ad620dfe49ec, type: 3}
     - {fileID: 8300000, guid: 49f818199a2f03342a4bada04106a2df, type: 3}
     - {fileID: 8300000, guid: a44b1d8ccdd42d74fb90e4294aea771d, type: 3}
+  - id: shot_sniper_suppressed
+    category: 0
+    clips:
+    - {fileID: 8300000, guid: 0998b90ebd01b427f8bce73988b9df78, type: 3}
+    - {fileID: 8300000, guid: c960509d9487642e1ab671685200c677, type: 3}
   - id: slag_flow
     category: 3
     clips:
@@ -1084,6 +1123,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 6412cd2d41256f14887e62befef6507a, type: 3}
     - {fileID: 8300000, guid: be747dd7dfb0aac4db76b4e363816ccd, type: 3}
+  - id: smoke_hiss
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: fb87a6085cb624301a71aa52715eeaa3, type: 3}
   - id: splash_body
     category: 3
     clips:
@@ -1271,6 +1314,11 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 7f37ae7c08f8d004f9a6371cf7fc95bd, type: 3}
     - {fileID: 8300000, guid: e491679c982c98149836978efc9747ac, type: 3}
     - {fileID: 8300000, guid: 3d316eb42ee8a744e81a68a6bb3b805d, type: 3}
+  - id: sticky_attach
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: ac7477e473a424a53bbff56ac2132955, type: 3}
+    - {fileID: 8300000, guid: b000ff048578e4c99b346b8c6a1d892a, type: 3}
   - id: sting_extracted
     category: 3
     clips:

@@ -35,6 +35,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 9e91769555df52143a826646c06712cb, type: 2}
     - {fileID: 11400000, guid: de7f5e893f168ed49a2fd401afcbe600, type: 2}
     - {fileID: 11400000, guid: d1c0f5a0288086f43900a6fe03f82051, type: 2}
+    - {fileID: 11400000, guid: 2b1ccd3907f5e4b299d90d20b9e7ef6b, type: 2}
     quests: []
     coins: 0
     materials: []
@@ -49,6 +50,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7d238755f1511b94f92803fb0cd0f7db, type: 2}
     - {fileID: 11400000, guid: 0f727f1b3d7648944b4ac6c5714671c8, type: 2}
     - {fileID: 11400000, guid: 282a2f5d358f9604fb06a7246be08362, type: 2}
+    - {fileID: 11400000, guid: 6f05a418610fb4d4298e9df51150aefe, type: 2}
     quests:
     - kind: 0
       item: {fileID: 0}
@@ -68,6 +70,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6172d34d0eb718041833024041e00cd1, type: 2}
     - {fileID: 11400000, guid: 41d2702b6bfa2984488a26d363c99ed8, type: 2}
     - {fileID: 11400000, guid: 10179ec101cb6c54faea24ec90109a8c, type: 2}
+    - {fileID: 11400000, guid: 82b0acedf923041d68d3a56fbf8b60cc, type: 2}
     quests:
     - kind: 6
       item: {fileID: 0}

@@ -23,6 +23,7 @@ MonoBehaviour:
   buyPrice: 18
   equipSlot: 0
   ammoDamage: 1
+  ammoTier: 0
   weapon: {fileID: 0}
   healAmount: 0
   damageReduction: 0
@@ -37,12 +38,18 @@ MonoBehaviour:
     Dodge: 0
     Damage: 0
     Armor: 0
+    Range: 0
+    View: 0
   effectSeconds: 0
   worldModel: {fileID: 919132149155446097, guid: 73149cb453fddac45b8793c28fc4b1a5, type: 3}
   icon: {fileID: 21300000, guid: 21d0658bc71dbcf43aeb999eb3a680fc, type: 3}
   size: {x: 1, y: 2}
   ammoType: 0
   grenade: {fileID: 0}
+  fits: 0
+  suppression: 0
+  thermal: 0
+  wearRate: 1
   carrySize: {x: 0, y: 0}
   wornModel: 
   wornColor: {r: 1, g: 1, b: 1, a: 1}

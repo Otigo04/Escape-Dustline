@@ -14,27 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Loot.LootTable
   entries:
   - item: {fileID: 11400000, guid: 6172d34d0eb718041833024041e00cd1, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 854a2bc9ab4344a51ac82871f93b8760, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 9094358e97962426883306e5ed4de000, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 41d2702b6bfa2984488a26d363c99ed8, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: f52bee0dd0f8ced44b2d49e48c233d35, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 72a671b3fabd3674f8401c6e95900d23, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 948d5fca47dd21e40b6b4822fdd98b8e, type: 2}
@@ -50,11 +50,11 @@ MonoBehaviour:
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 5c4e2f53dbc442847843eb01bd4c532d, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 307195af6a0f63145bee2ce065e7b136, type: 2}
@@ -62,19 +62,19 @@ MonoBehaviour:
     minCount: 1
     maxCount: 2
   - item: {fileID: 11400000, guid: 13dfb23eb8e0c924d8c0d828e8db85ef, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 12ec0f0295b144dbeae764a4e895d11a, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 47e40f41d50a68544ac29cd42f60ca63, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 71d1f8118917d2e45b48401da7b3a69d, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: bd9c6be8419963b4d9a1953f623f4070, type: 2}
@@ -82,7 +82,7 @@ MonoBehaviour:
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 2dbdbd71a0ec04e4c803a224953773d5, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: ba1d7a6d9df7af04fb2001b6ba65f16b, type: 2}
@@ -90,11 +90,11 @@ MonoBehaviour:
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 94892b8fae38ad04a84bb985533a6585, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 6e792a23d0bae694e8d5e22ab01b675e, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 0078ed9db7c0bc14a899bb8fd3963b2f, type: 2}
@@ -102,11 +102,11 @@ MonoBehaviour:
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: e3b606473db2a433fb979b23c3fe9d87, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 258a310df44ea6e4bbed9878e47020ed, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 71c97054776d7674ca49cc33ace53780, type: 2}
@@ -114,15 +114,15 @@ MonoBehaviour:
     minCount: 1
     maxCount: 2
   - item: {fileID: 11400000, guid: 75e19b3e09cbe3044828c3fb7db945b1, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: a9879c349ad74364e8f497ba21a0d95c, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 2
   - item: {fileID: 11400000, guid: 116afc44c514b804896b0fba00e34e78, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 635aa25176106af4a8d3b99ff0ee07c2, type: 2}
@@ -130,15 +130,15 @@ MonoBehaviour:
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 18517e94d87d1d5418399b16962337ca, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 4c5f358213d02944e83666b4001cac8e, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: ffe2e666b8e8e4e35b617e226944c497, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 283f2946d75e7b341acfcf97a2feb82a, type: 2}
@@ -150,47 +150,63 @@ MonoBehaviour:
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 15dab945dd5564b4aaa3b0d4c7f007c4, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 1fc9ba12caf8e8543b5a95e871dee2b0, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 1217f2959076f4e4d902217d290ca2a1, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: a18c2754a99657949b4526c5f13dc6dd, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: b634f99a1fad0c84b88d9857a87cd0db, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
+  - item: {fileID: 11400000, guid: 20573ffe622fc4dccabf5e3a5c76a5d4, type: 2}
+    weight: 0.54878044
+    minCount: 1
+    maxCount: 1
   - item: {fileID: 11400000, guid: 11c0b12afb51547508ef87de0b692962, type: 2}
-    weight: 0.625
+    weight: 0.54878044
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: 690c6f038e52f4ace9341d03da89c734, type: 2}
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 04bd8d1c9a7c387459089043ee68132d, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 14c04ee5b66894442935b636f4f4a1c4, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 7c92c4fb70074f4448dda6346d81cae6, type: 2}
     weight: 0.44117647
     minCount: 1
     maxCount: 3
+  - item: {fileID: 11400000, guid: e83e42c8b30e24571bcc7ff565f65ce7, type: 2}
+    weight: 0.54878044
+    minCount: 1
+    maxCount: 3
+  - item: {fileID: 11400000, guid: 0c950da9f45454a2487e1e1c343aa847, type: 2}
+    weight: 0.54878044
+    minCount: 1
+    maxCount: 1
   - item: {fileID: 11400000, guid: 2fbf3675ec2675e4da4ffeed23fe5f6b, type: 2}
     weight: 0.44117647
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 1dbe7678ed60398449e7a273dbd52a5f, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: a7d365c9a5220894da120a35cd158af8, type: 2}
@@ -198,7 +214,7 @@ MonoBehaviour:
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 6ffd0eda8556f0141a279afabc8dd5d7, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 2
   - item: {fileID: 11400000, guid: 4d45f7b1de2e38345a6a7a11bccfe6de, type: 2}
@@ -206,15 +222,19 @@ MonoBehaviour:
     minCount: 1
     maxCount: 2
   - item: {fileID: 11400000, guid: 10179ec101cb6c54faea24ec90109a8c, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 2
+  - item: {fileID: 11400000, guid: 82b0acedf923041d68d3a56fbf8b60cc, type: 2}
+    weight: 0.54878044
+    minCount: 1
+    maxCount: 3
   - item: {fileID: 11400000, guid: 3e6e5660362dae44d840c8a4ac8a25a0, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 2
   - item: {fileID: 11400000, guid: 585054a561e0c37408070791f4c82efb, type: 2}
-    weight: 0.625
+    weight: 0.54878044
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 6ad6cc3b742a1274abba73c080f91fa3, type: 2}
@@ -226,15 +246,15 @@ MonoBehaviour:
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 4a7f10192f726814dab162a7747fd6e8, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 5299db58613192b42ba47b1d1679cebb, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 3a740b77498235a4cbc0e50d0e0074d7, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: d96ec6403ca7dc34893ee06f38339743, type: 2}
@@ -246,11 +266,11 @@ MonoBehaviour:
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: f9965655f34b40041808652499260bd5, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 61097fb596eeb8447861cad941c7958d, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 32e545a8ede61b345873519cbf6cdf01, type: 2}
@@ -258,31 +278,31 @@ MonoBehaviour:
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: cfa0c71999e4f3d4b8ec9a695cccac17, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 3
   - item: {fileID: 11400000, guid: 88114cd9ca0a42848a98c1ff0977f7ac, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 65aaaea0adb3a914da1a35919ea0d06c, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 4f0872921ad062f4693c8d35fc716a19, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 3c3e96e3ebada7f458d67d5de0bb227a, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 0eb223f56437eb042830dd9768cc19a4, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 2
   - item: {fileID: 11400000, guid: f854838e69ffecc4b9712f3f4fa083c5, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 8630c2d0aa312394c975089d138b10f4, type: 2}
@@ -294,11 +314,11 @@ MonoBehaviour:
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: bdbe1d311285ab14289a46ad3e44e897, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 4427f22cf8794dd4f8ba7ac193337904, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: d1f25b07ec14dc044bb399f26a5bea62, type: 2}
@@ -306,11 +326,11 @@ MonoBehaviour:
     minCount: 1
     maxCount: 2
   - item: {fileID: 11400000, guid: 23197b5af9f111b4b9201224c7a78d34, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: cddc853f09ad3a645a0e8059e63c293c, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 13b154f756856ac409f0ec4df072dd9e, type: 2}
@@ -330,23 +350,35 @@ MonoBehaviour:
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 4736c244a7948b748a6b40cec036f7a0, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: e3beb11688572fe43b8453d58a462f89, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 3
+  - item: {fileID: 11400000, guid: 64de4e56aa09b412181d9dad1c1544f2, type: 2}
+    weight: 0.1875
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: f21f98a38ebfd413c807529bd78ec217, type: 2}
+    weight: 0.1875
+    minCount: 1
+    maxCount: 1
   - item: {fileID: 11400000, guid: ea560f141edda5441a6530a88f858445, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 2
   - item: {fileID: 11400000, guid: ee8b6b771386a3741a14df40e6577e54, type: 2}
     weight: 0.12500001
     minCount: 1
     maxCount: 1
+  - item: {fileID: 11400000, guid: c3fc776ce5ba744848c7dae055710645, type: 2}
+    weight: 0.1875
+    minCount: 1
+    maxCount: 1
   - item: {fileID: 11400000, guid: 9d8085f43ffbcae499e7a5cb8f4daef4, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 3e4fa05eba545a44cb636421614d06f8, type: 2}
@@ -354,7 +386,7 @@ MonoBehaviour:
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: a2a40cc810b1d4b3ba7cdbe83c6fe495, type: 2}
-    weight: 0.21428573
+    weight: 0.1875
     minCount: 1
     maxCount: 1
   minRolls: 1

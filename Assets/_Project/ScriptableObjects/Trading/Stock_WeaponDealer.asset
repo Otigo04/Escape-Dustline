@@ -28,6 +28,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: ca67b9413d9f3d74781e1fb87a6d0980, type: 2}
     - {fileID: 11400000, guid: 008d94ba8902cb84ea76476a9be6cce7, type: 2}
     - {fileID: 11400000, guid: 6b7dbd4df35073548ba8f715bd60112a, type: 2}
+    - {fileID: 11400000, guid: 3a6ef7e226fd349f48eb4c33c9d118b1, type: 2}
     quests: []
     coins: 0
     materials: []
@@ -41,6 +42,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 54057071ffcf8c34ab794ae7629914f2, type: 2}
     - {fileID: 11400000, guid: 258a310df44ea6e4bbed9878e47020ed, type: 2}
     - {fileID: 11400000, guid: a478d0cbfcd58410895d70bfd8aac8c3, type: 2}
+    - {fileID: 11400000, guid: 1c3fd455a927b41cb8dede8f964f6d2f, type: 2}
     quests:
     - kind: 2
       item: {fileID: 0}
@@ -62,6 +64,10 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 04bd8d1c9a7c387459089043ee68132d, type: 2}
     - {fileID: 11400000, guid: 15dab945dd5564b4aaa3b0d4c7f007c4, type: 2}
     - {fileID: 11400000, guid: 72a671b3fabd3674f8401c6e95900d23, type: 2}
+    - {fileID: 11400000, guid: e83e42c8b30e24571bcc7ff565f65ce7, type: 2}
+    - {fileID: 11400000, guid: 690c6f038e52f4ace9341d03da89c734, type: 2}
+    - {fileID: 11400000, guid: 20573ffe622fc4dccabf5e3a5c76a5d4, type: 2}
+    - {fileID: 11400000, guid: 0c950da9f45454a2487e1e1c343aa847, type: 2}
     quests:
     - kind: 3
       item: {fileID: 0}
@@ -87,6 +93,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 3a740b77498235a4cbc0e50d0e0074d7, type: 2}
     - {fileID: 11400000, guid: 5299db58613192b42ba47b1d1679cebb, type: 2}
     - {fileID: 11400000, guid: 11c0b12afb51547508ef87de0b692962, type: 2}
+    - {fileID: 11400000, guid: c3fc776ce5ba744848c7dae055710645, type: 2}
     quests:
     - kind: 4
       item: {fileID: 0}
@@ -106,6 +113,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 6530e6aa3601f8f4a8409aa3db5fe7b7, type: 2}
     - {fileID: 11400000, guid: 4f0872921ad062f4693c8d35fc716a19, type: 2}
     - {fileID: 11400000, guid: c40de78719dbdbf4aa6a12ec58e64cb3, type: 2}
+    - {fileID: 11400000, guid: 64de4e56aa09b412181d9dad1c1544f2, type: 2}
     quests:
     - kind: 4
       item: {fileID: 0}

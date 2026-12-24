@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21b9c8c214e28594f8e1b549db179273, type: 3}
+  m_Name: Grenade_Sticky
+  m_EditorClassIdentifier: Dustline::Dustline.Combat.GrenadeDefinition
+  damage: 110
+  radius: 1.8
+  fuseSeconds: 0.6
+  flightSeconds: 0.6
+  throwRange: 8
+  model: {fileID: 919132149155446097, guid: ff79ad83767b84ad5978b5b8c25284ed, type: 3}
+  burnDamage: 0
+  burnSeconds: 0
+  stunSeconds: 0
+  kind: 5
+  effectSeconds: 2.2
+  noiseRadius: 0
