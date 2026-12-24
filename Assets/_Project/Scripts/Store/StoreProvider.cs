@@ -11,7 +11,7 @@ namespace Dustline.Store
         Unavailable,
         // an older purchase of the same offer is not finished yet
         AlreadyPending,
-        // a one-time offer this store account has bought before
+        // an offer with a limit that was bought before
         AlreadyOwned,
         // the receipt check said no
         Invalid,
@@ -88,6 +88,8 @@ namespace Dustline.Store
         bool CanSave { get; }
         // this transaction was handed out, or a one-time offer is owned already
         bool Knows(string transactionId, StoreOffer offer);
+        // this offer was handed out before, whatever the transaction
+        bool Owns(StoreOffer offer);
         // hands out the goods and remembers the transaction
         void Book(string transactionId, StoreOffer offer, bool restored);
         // writes the save file now; false if that failed

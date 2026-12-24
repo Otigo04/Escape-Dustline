@@ -72,6 +72,8 @@ namespace Dustline.Store
 
         public bool Knows(string transactionId, StoreOffer offer) => GameSession.IsLoaded && StoreGoods.Knows(GameSession.Current, transactionId, offer);
 
+        public bool Owns(StoreOffer offer) => GameSession.IsLoaded && GameSession.Current.StoreSave.Owns(offer.Sku);
+
         public void Book(string transactionId, StoreOffer offer, bool restored) => StoreGoods.Book(GameSession.Current, transactionId, offer, restored);
 
         public bool Save() => GameSession.SaveNow();

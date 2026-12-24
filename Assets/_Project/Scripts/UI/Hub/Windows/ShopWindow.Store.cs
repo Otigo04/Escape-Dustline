@@ -35,12 +35,15 @@ namespace Dustline.UI
             card.Add(UiKit.Icon(Resources.Load<Sprite>("Icons/" + bundle.Icon), "bundle-icon"));
             card.Add(UiKit.Text(bundle.Name, "store-name"));
             card.Add(UiKit.Text(bundle.About, "store-about"));
-            card.Add(UiKit.Text(owned ? "OWNED" : store.IsDeferred(bundle) ? "Waiting for approval" : store.Price(bundle) ?? "Not available", "bundle-price"));
+            card.Add(UiKit.Text(Limit(bundle), "bundle-limit"));
+            card.Add(UiKit.Text(owned ? bundle.OneTime ? "OWNED" : "BOUGHT" : store.IsDeferred(bundle) ? "Waiting for approval" : store.Price(bundle) ?? "Not available", "bundle-price"));
             var open = UiKit.Btn("What is inside", () => ShowBundle(store, bundle), "btn-accent", "crystal-buy", "plain");
             open.name = "bundle-" + bundle.Sku.Substring(bundle.Sku.LastIndexOf('_') + 1);
             card.Add(open);
             return card;
         }
+
+        static string Limit(StoreBundle bundle) => bundle.OneTime ? "Once per store account" : bundle.OncePerSave ? "Once per game" : "";
 
         // The exact contents, the rules and the price.
         void ShowBundle(OfferStore store, StoreBundle bundle)
@@ -76,7 +79,7 @@ namespace Dustline.UI
             }
             foreach (BundlePart part in bundle.Items)
                 if (Ctx.Items != null && Ctx.Items.TryGet(part.Id, out ItemDefinition item))
-                    list.Add(PartRow(item.Icon, item.DisplayName, part.Count, RarityColors.Get(item.Rarity)));
+                    list.Add(PartRow(item.Icon, item.IsEquipment ? $"{item.DisplayName} ({item.Rarity})" : item.DisplayName, part.Count, RarityColors.Get(item.Rarity)));
             once.Add(list);
             columns.Add(once);
             panel.Add(columns);
@@ -84,18 +87,22 @@ namespace Dustline.UI
             string rules = "Items arrive in your mailbox and wait there until you have room. They are ordinary gear: packed in your backpack they are lost when you die in a raid, worn gear stays but wears down.";
             if (bundle.OneTime)
                 rules = "Can be bought once. \"Yours for good\" is never lost and comes back with Restore purchases; supplies are handed out once and do not come back. " + rules;
+            else if (bundle.OncePerSave)
+                rules = "Can be bought once per game. It cannot be restored: after a reinstall or a new game its contents are gone, and it can be bought again for the full price. " + rules;
+            else
+                rules = "Can be bought as often as you like. It cannot be restored. " + rules;
             panel.Add(UiKit.Text(rules, "store-about", "bundle-rules"));
 
             var buttons = UiKit.Div("popup-buttons");
             buttons.Add(UiKit.Btn("Not now", Ctx.Host.HidePopup, "btn-small", "plain"));
             string price = store.Price(bundle);
-            var buy = UiKit.Btn(store.Owns(bundle) ? "Owned" : price != null ? "Buy for " + price : "Not available", () =>
+            var buy = UiKit.Btn(store.Owns(bundle) ? bundle.OneTime ? "Owned" : "Bought" : price != null ? "Buy for " + price : "Not available", () =>
             {
                 Ctx.Host.HidePopup();
                 BuyOffer(store, bundle);
             }, "btn-accent", "plain", "bundle-buy");
             buy.name = "bundle-buy";
-            buy.SetEnabled(price != null && store.Buying == null && !store.Owns(bundle));
+            buy.SetEnabled(price != null && store.Buying == null && !store.Owns(bundle) && !(bundle.Limited && store.IsDeferred(bundle)));
             buttons.Add(buy);
             panel.Add(buttons);
             Ctx.Host.OnPopupDismissed(DisposePreview);
@@ -318,7 +325,7 @@ namespace Dustline.UI
             columns.Add(OddsColumn(crate, Rarity.Common, $"{CrateType.RewardsPerCrate - 1} more rewards, each"));
             panel.Add(columns);
 
-            panel.Add(UiKit.Text("Outfits you already own and things that do not fit turn into coins.", "store-about"));
+            panel.Add(UiKit.Text("Outfits you already own turn into coins. Items that do not fit into your storage go to the mailbox.", "store-about"));
             panel.Add(UiKit.Btn("OK", done ?? Ctx.Host.HidePopup, "btn-small", "btn-primary"));
             Ctx.Host.ShowPopup(panel);
         }
@@ -334,7 +341,7 @@ namespace Dustline.UI
                 var row = UiKit.Div("odds-row");
                 string count = drop.Min == drop.Max ? drop.Max > 1 ? $" x{drop.Max}" : "" : $" x{drop.Min}-{drop.Max}";
                 var name = UiKit.Text(DropName(drop) + count, "odds-name");
-                name.style.color = RarityColors.Get(drop.Rarity);
+                name.style.color = RarityColors.Get(RealRarity(drop));
                 row.Add(name);
                 row.Add(UiKit.Text(CrateOdds.Percent(chance), "odds-chance"));
                 list.Add(row);
@@ -342,6 +349,10 @@ namespace Dustline.UI
             column.Add(list);
             return column;
         }
+
+        // the rarity of the item itself, a crate rates some of its piles higher
+        Rarity RealRarity(CrateDrop drop) =>
+            drop.Kind == CrateRewardKind.Item && Ctx.Items != null && Ctx.Items.TryGet(drop.Id, out ItemDefinition item) ? item.Rarity : drop.Rarity;
 
         string DropName(CrateDrop drop)
         {

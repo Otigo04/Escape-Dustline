@@ -1284,3 +1284,4 @@
 .bundle-part-name { flex-grow: 1; }
 .bundle-rules { margin: 10px 14px 0 14px; }
 .popup-buttons .bundle-buy { min-height: 96px; min-width: 420px; font-size: 42px; }
+.bundle-limit { font-size: 28px; min-height: 36px; color: rgb(255, 214, 120); }

@@ -14,15 +14,20 @@ namespace Dustline.Store
         public decimal FallbackPrice { get; }
         // Bought once per store account ("non-consumable" at the stores) and restorable. Everything else can be bought again.
         public bool OneTime { get; }
+        // Sold once per save only. For the stores it is an ordinary consumable, because everything in it is used up and there
+        // is nothing to restore; the limit is kept in the save. A new save may buy it again, for the full price and contents.
+        public bool OncePerSave { get; }
+        public bool Limited => OneTime || OncePerSave;
         public abstract string Title { get; }
         // crystals the buyer gets, bonus included
         public abstract int CrystalTotal { get; }
 
-        protected StoreOffer(string id, decimal fallbackPrice, bool oneTime)
+        protected StoreOffer(string id, decimal fallbackPrice, bool oneTime, bool oncePerSave = false)
         {
             Sku = SkuPrefix + id;
             FallbackPrice = fallbackPrice;
             OneTime = oneTime;
+            OncePerSave = oncePerSave;
         }
     }
 

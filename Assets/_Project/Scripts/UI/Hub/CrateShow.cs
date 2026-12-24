@@ -146,15 +146,13 @@ namespace Dustline.UI
             }
         }
 
-        // The glow climbs one rarity at a time. Shortly before the end it teases the next one, which it may or may not reach.
+        // The glow climbs one rarity at a time up to the one of the prize, never above it.
         void TickCharge()
         {
             float t = Mathf.Clamp01(time / ChargeSeconds);
             int top = (int)Prize.Drop.Rarity;
             // the climb ends at 70 %, then it hangs
             int level = Mathf.Min(top, Mathf.FloorToInt(Mathf.Clamp01(t / 0.7f) * (top + 1)));
-            bool tease = t > 0.78f && t < 0.93f && top < (int)Rarity.Legendary && Mathf.Repeat(t * 22f, 1f) < 0.5f;
-            var rarity = (Rarity)(tease ? level + 1 : level);
 
             if (level != stage)
             {
@@ -166,7 +164,7 @@ namespace Dustline.UI
             }
 
             float power = 0.25f + 0.75f * t;
-            glow.Set(RarityColors.Get(rarity), power);
+            glow.Set(RarityColors.Get((Rarity)level), power);
             float shake = 4f + 26f * t * t;
             box.style.translate = new Translate(UnityEngine.Random.Range(-shake, shake), UnityEngine.Random.Range(-shake, shake) * 0.4f);
             box.style.rotate = new Rotate(UnityEngine.Random.Range(-shake, shake) * 0.25f);
@@ -213,9 +211,8 @@ namespace Dustline.UI
                 CrateReward shown;
                 if (i == PrizeIndex)
                     shown = Prize;
-                else if (i == PrizeIndex + 1 || i == PrizeIndex - 2)
-                    shown = Crates.Pick(crate, random, Rarity.Epic);   // so close
                 else
+                    // drawn with the real odds: no staged near misses, crystals can cost money
                     shown = Crates.Pick(crate, random, Rarity.Common);
                 strip.Add(Card(shown, "reel-card"));
             }

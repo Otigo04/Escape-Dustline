@@ -97,8 +97,9 @@ namespace Dustline.Store
 
         public bool IsDeferred(StoreOffer offer) => deferred.Contains(offer.Sku);
 
-        // a one-time offer the player has
-        public bool Owns(StoreOffer offer) => offer.OneTime && ledger.Knows(string.Empty, offer);
+        // An offer with a limit that cannot be bought again: handed out, or paid and on its way. Only new purchases are
+        // refused: what was paid is always handed out, even if a slow answer lets a second payment through.
+        public bool Owns(StoreOffer offer) => offer.Limited && (ledger.Owns(offer) || waiting.Exists(w => w.Offer == offer));
 
         // Restore purchases is running
         public bool Restoring { get; private set; }
@@ -128,7 +129,7 @@ namespace Dustline.Store
             // without a save file the goods could not be kept: do not take money for them
             if (provider == null || offer == null || Price(offer) == null || !ledger.CanSave)
                 return BuyResult.Unavailable;
-            if (Owns(offer))
+            if (Owns(offer) || (offer.Limited && IsDeferred(offer)))
                 return BuyResult.AlreadyOwned;
             if (Buying != null)
                 return BuyResult.Busy;
@@ -371,7 +372,7 @@ namespace Dustline.Store
                 case StoreFailure.Declined: return "The store declined the payment";
                 case StoreFailure.Unavailable: return "The store is not available right now";
                 case StoreFailure.AlreadyPending: return "An earlier purchase is still being processed";
-                case StoreFailure.AlreadyOwned: return "You own this already. Use Restore purchases if it is missing";
+                case StoreFailure.AlreadyOwned: return "You have bought this already";
                 case StoreFailure.Invalid: return "The purchase could not be verified";
                 default: return "The purchase did not go through";
             }
