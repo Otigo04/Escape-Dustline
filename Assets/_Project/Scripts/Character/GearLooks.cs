@@ -116,6 +116,13 @@ namespace Dustline.Characters
             }
         }
 
+        // The suppressor on the gun, null when there is none or it does not fit.
+        public static GameObject MuzzleModel(Profile.Equipment worn)
+        {
+            ItemDefinition item = worn != null ? worn.Attachment(EquipSlot.Muzzle) : null;
+            return item != null ? item.WorldModel : null;
+        }
+
         // Rifles, shotguns and everything long is held with both hands, pistols with one.
         public static bool TwoHanded(ItemDefinition item)
         {

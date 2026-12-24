@@ -17,7 +17,7 @@ namespace Dustline.Loot
 
         // The most all gear and stims together can change, per field: the worst and the best.
         static readonly float[] Lowest = { -0.25f, -0.3f, -0.5f, -0.5f, -0.5f, -0.5f, -1f, -0.25f, 0f, -0.3f, 0f };
-        static readonly float[] Highest = { 0.25f, 0.3f, 0.5f, 0.6f, 0.5f, 0.5f, 0.75f, 0.25f, 0.5f, 0.4f, 0.5f };
+        static readonly float[] Highest = { 0.25f, 0.3f, 0.5f, 0.6f, 0.5f, 0.5f, 0.75f, 0.25f, 0.5f, 0.45f, 0.5f };
 
         public float this[int field]
         {

@@ -17,6 +17,12 @@ namespace Dustline.Combat
             if (definition == null || !definition.IsSpecial)
                 return false;
 
+            if (definition.Kind != GrenadeKind.Ordinary)
+            {
+                Gadget(definition, at, team, faction, source, hit);
+                return true;
+            }
+
             NoiseBus.Emit(at, NoiseBus.Explosion * 0.6f);
             foreach (Health health in new List<Health>(Health.Active))
             {
@@ -48,6 +54,58 @@ namespace Dustline.Combat
             }
 
             return true;
+        }
+
+        // Smoke, flash, decoy, mine and sticky bomb: what is there once it has landed.
+        static void Gadget(GrenadeDefinition definition, Vector3 at, Team team, Faction faction, GameObject source, System.Action<Health> hit)
+        {
+            Vector3 ground = at;
+            ground.y = Storeys.GroundAt(at, 0f);
+            switch (definition.Kind)
+            {
+                case GrenadeKind.Smoke:
+                    NoiseBus.Emit(at, definition.NoiseRadius);
+                    SmokeCloud.Create(ground, definition.Radius, definition.EffectSeconds);
+                    Dustline.Audio.Sfx.Play("smoke_hiss", ground);
+                    break;
+                case GrenadeKind.Flash:
+                    Flash(definition, at, ground, team, faction, source, hit);
+                    break;
+                case GrenadeKind.Decoy:
+                    NoiseDecoy.Create(ground, definition);
+                    break;
+                case GrenadeKind.Mine:
+                    PlacedCharge.Mine(definition, ground, team, faction, source, hit);
+                    break;
+                default:
+                    PlacedCharge.Sticky(definition, at, ground, team, faction, source, hit);
+                    break;
+            }
+        }
+
+        // Blinds everyone hostile who has it in sight, the player too when he stands close (his own as well).
+        static void Flash(GrenadeDefinition definition, Vector3 at, Vector3 ground, Team team, Faction faction, GameObject source, System.Action<Health> hit)
+        {
+            NoiseBus.Emit(at, definition.NoiseRadius);
+            foreach (Health health in new List<Health>(Health.Active))
+            {
+                if (health != null && health.Team == Team.Player)
+                {
+                    if (Storeys.Same(at, health.transform.position))
+                        PlayerGlare.Flash(at, definition.Radius, health);
+                    continue;
+                }
+
+                if (!Reaches(at, health, definition.Radius) || !Factions.CanHurt(team, faction, health.Team, health.Faction) || Blast.Shielded(at, health))
+                    continue;
+                var info = new DamageInfo(definition.Damage, team, health.transform.position, source, DamageFlags.None, faction);
+                if (!health.TakeDamage(info))
+                    continue;
+                FlashStatus.Apply(health, definition.EffectSeconds);
+                hit?.Invoke(health);
+            }
+
+            CombatFx.Flashbang(ground, definition.Radius);
         }
 
         // Inside the circle (flat), alive and on the same storey.

@@ -21,7 +21,7 @@ namespace Dustline.Fx
         readonly HitStopModel stop = new HitStopModel();
 
         FxAssets assets;
-        ParticleSystem flash, glow, sparks, smoke, ring, casings, debris, scorch;
+        ParticleSystem flash, glow, sparks, smoke, ring, casings, debris, scorch, cloud;
 
         struct LightSlot { public Light light; public float age, duration, peak; }
         readonly LightSlot[] lights = new LightSlot[LightCount];
@@ -148,6 +148,11 @@ namespace Dustline.Fx
             Fade(scorch, 0.7f);
             Shrink(scorch, 1f, 1f);
 
+            // smoke grenades: few, big and soft, so a cloud costs little fill rate (about 14 puffs alive in one)
+            cloud = MakeSystem("Cloud", assets.smoke, ParticleSystemRenderMode.Billboard, 48, 0f);
+            Swell(cloud);
+            Shrink(cloud, 0.55f, 1.15f);
+
             casings = MakeSystem("Casings", assets.solid, ParticleSystemRenderMode.Mesh, 80, 3.2f);
             ConfigureMeshParticles(casings, 3f);
             debris = MakeSystem("Debris", assets.solid, ParticleSystemRenderMode.Mesh, 160, 4.5f);
@@ -199,6 +204,18 @@ namespace Dustline.Fx
             gradient.SetKeys(
                 new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
                 new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, hold), new GradientAlphaKey(0f, 1f) });
+            col.color = gradient;
+        }
+
+        // In softly, stays, out softly: puffs that follow each other without a flicker.
+        static void Swell(ParticleSystem ps)
+        {
+            ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
+            col.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
             col.color = gradient;
         }
 
@@ -333,6 +350,30 @@ namespace Dustline.Fx
                 Shake.AddTrauma(Mathf.Clamp(0.05f + weapon.Damage * 0.004f, 0f, 0.3f));
                 Shake.AddKick(-direction * (0.05f + weapon.Damage * 0.0035f));
                 Shake.AddPunch(0.004f + weapon.Damage * 0.0002f);
+            }
+        }
+
+        // With a suppressor: a breath of smoke, no flash, no light, and the camera hardly moves.
+        public void SuppressedShot(Vector3 position, Vector3 direction, Team team, WeaponDefinition weapon)
+        {
+            direction.y = 0f;
+            direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
+            if (assets != null)
+            {
+                Emit(glow, position + direction * 0.08f, Vector3.zero, 0.55f, new Color(1f, 0.72f, 0.36f, 0.35f), 0.05f);
+                Emit(smoke, position + direction * 0.12f, direction * Random.Range(0.8f, 1.6f) + Vector3.up * 0.4f, 0.32f,
+                    new Color(0.78f, 0.76f, 0.72f, 0.34f), Random.Range(0.4f, 0.7f), Random.Range(0f, 360f), Random.Range(-25f, 25f));
+                Vector3 side = Vector3.Cross(Vector3.up, direction);
+                if (!weapon.HasBeam && Knobs.Debris)
+                    EmitSolid(casings, position - direction * 0.45f, side * Random.Range(1.8f, 3f) + Vector3.up * Random.Range(2.2f, 3.4f),
+                        new Vector3(0.05f, 0.05f, 0.11f), new Color(0.93f, 0.72f, 0.28f), 2.2f);
+            }
+
+            Dustline.Audio.Sfx.SuppressedShot(weapon, position);
+            if (team == Team.Player)
+            {
+                Shake.AddTrauma(Mathf.Clamp(0.03f + weapon.Damage * 0.002f, 0f, 0.15f));
+                Shake.AddKick(-direction * (0.04f + weapon.Damage * 0.0025f));
             }
         }
 
@@ -830,6 +871,58 @@ namespace Dustline.Fx
             ShowLight(FxLightKind.Big, ground + Vector3.up * 0.8f, current, radius * 2.4f, Mathf.Min(10f, radius * 2f), 0.3f);
             Dustline.Audio.Sfx.Explosion(ground);
             Shake.AddTrauma(0.3f);
+        }
+
+        public void SmokePuff(Vector3 position, float size)
+        {
+            if (assets == null)
+                return;
+            // the particles are unlit: at night the cloud is as dark as everything around it
+            float light = Mathf.Lerp(1f, 0.32f, Raid.DayNightCycle.CurrentDarkness);
+            float shade = Random.Range(0.72f, 0.84f) * light;
+            Vector3 drift = new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(0.02f, 0.12f), Random.Range(-0.25f, 0.25f));
+            Emit(cloud, position, drift, size * Random.Range(0.85f, 1.15f), new Color(shade, shade, shade * 1.02f, 0.62f), Random.Range(2f, 2.6f),
+                Random.Range(0f, 360f), Random.Range(-14f, 14f));
+        }
+
+        public void Flashbang(Vector3 ground, float radius)
+        {
+            if (assets != null)
+            {
+                Vector3 at = ground + Vector3.up * 0.5f;
+                Emit(glow, at, Vector3.zero, radius * 0.9f, new Color(1f, 0.98f, 0.9f, 0.85f), 0.45f);
+                Emit(ring, ground + Vector3.up * 0.06f, Vector3.zero, radius * 1.6f, new Color(1f, 0.97f, 0.82f, 0.6f), 0.5f);
+                for (int i = 0, n = Count(14); i < n; i++)
+                {
+                    Vector3 v = Random.onUnitSphere * Random.Range(3f, 8f);
+                    v.y = Mathf.Abs(v.y) + 1f;
+                    Emit(sparks, at, v, Random.Range(0.04f, 0.08f), new Color(1f, 0.95f, 0.75f), Random.Range(0.2f, 0.45f));
+                }
+                Emit(smoke, at, Vector3.up * 0.7f, 1.1f, new Color(0.7f, 0.7f, 0.68f, 0.45f), 1.1f, Random.Range(0f, 360f));
+            }
+
+            ShowLight(FxLightKind.Big, ground + Vector3.up, new Color(1f, 0.97f, 0.88f), radius * 1.6f, radius, 0.45f);
+            Dustline.Audio.Sfx.Play("flashbang_bang", ground);
+            Shake.AddTrauma(0.2f);
+        }
+
+        public void NoiseRing(Vector3 ground, float radius)
+        {
+            if (assets != null)
+                Emit(ring, ground + Vector3.up * 0.06f, Vector3.zero, radius * 2f, new Color(1f, 0.82f, 0.3f, 0.6f), 0.7f);
+        }
+
+        public void Twinkle(Vector3 position, Color color)
+        {
+            if (assets != null)
+                Emit(glow, position, Vector3.zero, 0.42f, new Color(color.r, color.g, color.b, 0.9f), 0.28f);
+        }
+
+        // A warm body in a thermal sight: behind walls the glow is hidden like the body itself.
+        public void Heat(Vector3 position, float size, float strength)
+        {
+            if (assets != null)
+                Emit(glow, position, Vector3.zero, size, new Color(1f, 0.42f, 0.12f, 0.55f * strength), 0.5f);
         }
 
         public void Arc(Vector3 from, Vector3 to, Color color)

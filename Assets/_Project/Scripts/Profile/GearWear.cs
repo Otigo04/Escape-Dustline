@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Dustline.Profile
 {
-    // Wear of the worn gear (docs/analyse-progression.md, F3 and T3). The weapon and the armor pieces lose durability with every
-    // raid; the backpack does not. Wear is the used-up share (0 = like new, 1 = broken), so a save without it means "like new".
+    // Wear of the worn gear (docs/analyse-progression.md, F3 and T3). The weapon, its suppressor and the armor pieces lose durability with every
+    // raid; the backpack and the sight do not. Wear is the used-up share (0 = like new, 1 = broken), so a save without it means "like new".
     // A broken piece is never lost: it stays where it is, gives nothing (no armor, the weapon is not used) and cannot be put on
     // until it is repaired in the forge.
     public static class GearWear
@@ -18,7 +18,7 @@ namespace Dustline.Profile
         public const int UnsoldPriceFactor = 15;
 
         public static bool Wears(EquipSlot slot) =>
-            slot == EquipSlot.Weapon || slot == EquipSlot.Head || slot == EquipSlot.Body || slot == EquipSlot.Feet;
+            slot == EquipSlot.Weapon || slot == EquipSlot.Head || slot == EquipSlot.Body || slot == EquipSlot.Feet || slot == EquipSlot.Muzzle;
 
         public static bool Wears(ItemDefinition item) => item != null && item.IsEquipment && Wears(item.EquipSlot);
 

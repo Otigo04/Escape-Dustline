@@ -1,3 +1,4 @@
+using Dustline.Combat;
 using Dustline.Loot;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -77,6 +78,8 @@ namespace Dustline.UI
             if (item.EquipSlot == EquipSlot.Backpack)
                 return $"Carries {item.CarrySize.x} x {item.CarrySize.y} cells" + Effect(item);
 
+            if (item.Grenade != null && item.Grenade.Kind != GrenadeKind.Ordinary)
+                return GadgetText(item.Grenade);
             if (item.Grenade != null && item.Grenade.StunSeconds > 0f)
                 return $"Stuns {item.Grenade.StunSeconds:0.#} s  |  radius {item.Grenade.Radius:0.#} m";
             if (item.Grenade != null && item.Grenade.BurnDamage > 0f)
@@ -84,8 +87,15 @@ namespace Dustline.UI
             if (item.Grenade != null)
                 return $"Blast damage {item.Grenade.Damage:0}  |  radius {item.Grenade.Radius:0.#} m";
 
-            if (item.EquipSlot == EquipSlot.Optic)
-                return item.EffectText;
+            if (WeaponFit.IsAttachment(item.EquipSlot))
+            {
+                string does = item.EffectText;
+                if (item.Suppression > 0f)
+                    does = $"-{Mathf.RoundToInt(item.Suppression * 100f)}% shot noise, no flash" + (does.Length > 0 ? "  |  " + does : string.Empty);
+                if (item.Thermal)
+                    does += "  |  Warm bodies glow in the dark";
+                return does + "  |  " + WeaponFit.Text(item.Fits);
+            }
 
             if (item.EquipSlot != EquipSlot.None)
                 return $"Absorbs {Mathf.RoundToInt(item.DamageReduction * 100f)}% of damage" + (item.FireProof ? "  |  Fireproof" : string.Empty) + Effect(item);
@@ -94,6 +104,19 @@ namespace Dustline.UI
                 return $"Heals {item.HealAmount} HP" + Effect(item);
 
             return item.Description ?? string.Empty;
+        }
+
+        // What a smoke grenade, a flashbang, a decoy, a mine or a sticky bomb does, in one line.
+        public static string GadgetText(GrenadeDefinition g)
+        {
+            switch (g.Kind)
+            {
+                case GrenadeKind.Smoke: return $"Nobody sees through it for {g.EffectSeconds:0} s  |  radius {g.Radius:0.#} m";
+                case GrenadeKind.Flash: return $"Blinds enemies for {g.EffectSeconds:0.#} s  |  radius {g.Radius:0.#} m";
+                case GrenadeKind.Decoy: return $"Rings for {g.EffectSeconds:0} s and lures enemies within {g.NoiseRadius:0} m";
+                case GrenadeKind.Mine: return $"Goes off when an enemy comes close  |  Damage {g.Damage:0}  |  radius {g.Radius:0.#} m";
+                default: return $"Sticks to an enemy, goes off after {g.EffectSeconds:0.#} s  |  Damage {g.Damage:0}  |  radius {g.Radius:0.#} m";
+            }
         }
 
         // What an item does and what is written about it, for a side panel: whole at any length, it scrolls if there is too

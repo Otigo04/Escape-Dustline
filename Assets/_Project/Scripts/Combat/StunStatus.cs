@@ -24,8 +24,10 @@ namespace Dustline.Combat
             if (target == null || target.IsDead || seconds <= 0f)
                 return;
 
-            if (target.TryGetComponent(out RangedEnemy enemy) && enemy.Definition != null)
-                seconds = SecondsFor(enemy.Definition.Rank, seconds);
+            // a boss who has just shaken one off is not held again at once (BossPoise)
+            seconds = BossPoise.For(target, seconds, BossFactor);
+            if (seconds <= 0f)
+                return;
             if (!target.TryGetComponent(out StunStatus stun))
                 stun = target.gameObject.AddComponent<StunStatus>();
             stun.until = Mathf.Max(stun.until, Time.time + seconds);

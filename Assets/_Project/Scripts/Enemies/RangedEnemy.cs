@@ -89,6 +89,21 @@ namespace Dustline.Enemies
         LineRenderer throwArc;
         const float ThrowWindup = 0.75f;
 
+        // veterans of the hard maps carry a flashbang too; one of them flies at most every FlashPause seconds in the whole raid
+        GrenadeDefinition flashbang;
+        bool throwsFlash;
+        static float nextFlashbang;
+
+        // smoke or a flash between it and the target: it only knows where he was, shoots there blindly for a moment and
+        // then goes to look
+        bool veiled;
+        float veiledSince, nextVeilLook;
+        bool veilLook;
+        Vector3 knownAt;
+        const float BlindFireSeconds = 3f;
+        const float BlindFireSpread = 16f;
+        const float BlindPace = 0.3f;
+
         // reloads: volleys left in the magazine, -1 = not loaded yet
         int volleysLeft = -1;
         bool reloading;
@@ -145,6 +160,7 @@ namespace Dustline.Enemies
             PlayerEngagedAt = BossEngagedAt = float.NegativeInfinity;
             active.Clear();
             sharedGrenade = null;
+            nextFlashbang = 0f;
         }
 
         // The distance at which this enemy notices the player, used for every "do I see the player" decision.
@@ -312,6 +328,8 @@ namespace Dustline.Enemies
         public bool IsSuppressing => Time.time < suppressUntil;
         public bool IsReloading => reloading;
         public bool CarriesGrenade => grenade != null;
+        // smoke or a flash hides the target from it right now
+        public bool IsVeiled => veiled;
         // where a bark floats, over the head
         public float HeadHeight => 2.1f * transform.lossyScale.y;
 
@@ -392,6 +410,7 @@ namespace Dustline.Enemies
                 grenadeCooldown = Mathf.Max(definition.GrenadeCooldown, 9f) * EnemyGrenades.VeteranCooldownScale;
                 grenadeOnlyAtCover = true;
             }
+            flashbang = EnemyGrenades.CarriesFlash(RaidThreat.Difficulty, definition.Rank, definition.Role, tier) ? EnemyGrenades.Flashbang() : null;
         }
 
         static GrenadeDefinition sharedGrenade;
@@ -505,9 +524,24 @@ namespace Dustline.Enemies
                 volleysLeft = -1;
             }
 
+            // blinded: staggers back, no shots, no sense of direction
+            if (FlashStatus.On(gameObject))
+            {
+                StopAim();
+                StopArc();
+                windingUp = false;
+                throwing = false;
+                burstLeft = 0;
+                flankOrder = false;
+                Vector3 stagger = Quaternion.Euler(0f, Mathf.Sin(Time.time * 1.7f + zigzagPhase) * 100f, 0f) * -transform.forward;
+                Move(EnemySteps.Free(transform.position, Storeys.Feet(transform), stagger, 0.8f) * (definition.MoveSpeed * BlindPace));
+                return;
+            }
+
             if (target != null && !target.IsDead)
             {
-                Vector3 offset = target.transform.position - transform.position;
+                LookThroughSmoke();
+                Vector3 offset = Known - transform.position;
                 offset.y = 0f;
                 float distance = offset.magnitude;
 
@@ -533,7 +567,7 @@ namespace Dustline.Enemies
                 if (engaged && level && ability != null)
                 {
                     abilityMoved = false;
-                    if (ability.Tick(this, target, distance, seen && HasClearShot(), Time.deltaTime))
+                    if (ability.Tick(this, target, distance, seen && !veiled && HasClearShot(), Time.deltaTime))
                     {
                         StopAim();
                         StopArc();
@@ -606,6 +640,25 @@ namespace Dustline.Enemies
                         else if (Weight == 2 && !throwing)
                             desired = ChooseMovement(toward, walk, distance) * BossWindupPace;
                     }
+                    else if (veiled && !Hunts)
+                    {
+                        // into the smoke where he was seen last, for a moment; then there, and look
+                        coveredSince = float.PositiveInfinity;
+                        throwing = false;
+                        StopArc();
+                        if (seen && Time.time - veiledSince < BlindFireSeconds && distance > 0.5f && level)
+                        {
+                            FaceTowards(toward);
+                            UpdateShooting(toward, distance);
+                        }
+                        else
+                        {
+                            StopAim();
+                            windingUp = false;
+                            burstLeft = 0;
+                            desired = distance > EnemyMind.ArriveDistance ? Unjam(walk) * (definition.MoveSpeed * VeiledPace) : Vector3.zero;
+                        }
+                    }
                     else
                     {
                         // a player who hides behind cover for a while gets a grenade (seen, but no line to shoot)
@@ -651,6 +704,41 @@ namespace Dustline.Enemies
             }
 
             Move(desired);
+        }
+
+        const float VeiledPace = 0.7f;
+
+        // Knows where the player is without seeing him (an ability, a boss in the fight): smoke only costs him the shot.
+        bool Hunts => KeepsTrack || Relentless;
+
+        // Where it believes the target to be.
+        Vector3 Known => veiled && !Hunts ? knownAt : target.transform.position;
+
+        // Remembers the last place while smoke or a flash hides the target. Looks five times a second.
+        void LookThroughSmoke()
+        {
+            bool now = Veil();
+            if (now && !veiled)
+            {
+                veiledSince = Time.time;
+                flankOrder = false;
+                slotGood = false;
+            }
+            veiled = now;
+            if (!veiled)
+                knownAt = target.transform.position;
+        }
+
+        bool Veil()
+        {
+            if (!SmokeCloud.Any)
+                return FlashStatus.On(gameObject);
+            if (Time.time >= nextVeilLook)
+            {
+                nextVeilLook = Time.time + 0.2f;
+                veilLook = SmokeCloud.Blocks(transform.position, target.transform.position, Weight == 2 ? SmokeSight.BossNear : SmokeSight.Near);
+            }
+            return veilLook || FlashStatus.On(gameObject);
         }
 
         // What the squad member noticed this frame goes to its mind; the mind's fight state is this enemy's engaged.
@@ -769,7 +857,9 @@ namespace Dustline.Enemies
         // Where to walk in the fight: the own spot around the player when it is reachable and has a line to him, else he himself.
         Vector3 Goal(bool level, float distance)
         {
-            Vector3 at = target.transform.position;
+            Vector3 at = Known;
+            if (veiled && !Hunts)
+                return at;
             if (!level || !targetIsPlayer || Weight == 2 || Time.time < slotBanUntil || distance < 2f)
                 return at;
 
@@ -943,7 +1033,7 @@ namespace Dustline.Enemies
                 throwing = false;
                 StopArc();
                 nextGrenadeTime = Time.time + grenadeCooldown;
-                Grenade.Throw(grenade, Team.Enemy, HandPosition(), throwTarget, gameObject, faction);
+                Grenade.Throw(throwsFlash ? flashbang : grenade, Team.Enemy, HandPosition(), throwTarget, gameObject, faction);
                 Dustline.Audio.Sfx.GrenadeThrow(transform.position);
                 return false;
             }
@@ -961,6 +1051,10 @@ namespace Dustline.Enemies
                 return false;
             }
 
+            // now and then the flashbang instead: same arc, same shout, no damage worth the name
+            throwsFlash = flashbang != null && targetIsPlayer && Time.time >= nextFlashbang && Random.value < EnemyGrenades.FlashChance;
+            if (throwsFlash)
+                nextFlashbang = Time.time + EnemyGrenades.FlashPause;
             throwing = true;
             throwEnd = Time.time + ThrowWindup;
             if (flash != null)
@@ -1139,6 +1233,12 @@ namespace Dustline.Enemies
         {
             if (aimLocked)
                 return lockedDirection;
+            if (veiled && !Hunts)
+            {
+                Vector3 blind = knownAt - origin;
+                blind.y = 0f;
+                return blind.sqrMagnitude > 0.0001f ? blind.normalized : Vector3.zero;
+            }
             Vector3 point = EnemyAim.LeadPoint(origin, target.transform.position, TargetVelocity(), weapon.ProjectileSpeed, Lead(), extraSeconds);
             Vector3 to = point - origin;
             to.y = 0f;
@@ -1226,7 +1326,8 @@ namespace Dustline.Enemies
         }
 
         // Nothing solid between this enemy and its target. Only a map without a NavMesh has no walls to ask for.
-        bool NoWallBefore() => !navigator.OnMesh(transform.position, Time.time) || HasClearShot();
+        // Smoke and a flash in the eyes count as well.
+        bool NoWallBefore() => !Veil() && (!navigator.OnMesh(transform.position, Time.time) || HasClearShot());
 
         // True if nothing solid stands between this enemy and the player. Looked up five times a second, only when a
         // NavMesh exists (NoWallBefore).
@@ -1281,12 +1382,12 @@ namespace Dustline.Enemies
                 return;
 
             Transform muzzle = MuzzleTransform;
-            Vector3 flat = (target.transform.position - transform.position).normalized;
+            Vector3 flat = (Known - transform.position).normalized;
             Vector3 origin = muzzle != null ? muzzle.position : transform.position + Vector3.up * muzzleHeight + flat * muzzleForward;
             origin = Projectile.ClearMuzzle(transform.position, origin);
 
             // from the gun towards the player, so a gun held to the side still points at the target
-            Vector3 toTarget = target.transform.position - origin;
+            Vector3 toTarget = Known - origin;
             toTarget.y = 0f;
             if (toTarget.sqrMagnitude < 0.0001f)
                 return;
@@ -1297,7 +1398,7 @@ namespace Dustline.Enemies
                 aimed = toTarget.normalized;
             aimed = Leaned(aimed);
             Vector3 direction = aimed;
-            float spreadDegrees = weapon.SpreadDegrees * tierStats.Spread;
+            float spreadDegrees = weapon.SpreadDegrees * tierStats.Spread + (veiled ? BlindFireSpread : 0f);
             // a shotgun fires several pellets at once, each with its own spread
             for (int i = 0; i < weapon.Pellets; i++)
             {
@@ -1377,6 +1478,8 @@ namespace Dustline.Enemies
         bool InLineOfSight(Vector3 to)
         {
             Vector3 from = transform.position + Vector3.up * 1f;
+            if (SmokeCloud.Blocks(transform.position, to))
+                return false;
             to += Vector3.up * 1f;
             return Open(from, to);
         }
@@ -1433,6 +1536,8 @@ namespace Dustline.Enemies
                 {
                     target = player;
                     targetIsPlayer = true;
+                    // that is where the shot came from
+                    knownAt = player.transform.position;
                 }
             }
             else if (info.SourceFaction != Faction.None && info.Source != null && (target == null || !targetIsPlayer || Time.time >= playerAggroUntil)

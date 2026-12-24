@@ -30,10 +30,15 @@ namespace Dustline.Fx
         public static float Strength(float damage) => Mathf.Lerp(0.8f, 1.6f, Mathf.InverseLerp(6f, 50f, damage));
 
         // A shot leaves the muzzle: flash, light, sparks, smoke, shell, sound and (for the player) camera recoil.
-        public static void Muzzle(Vector3 position, Vector3 direction, Team team, WeaponDefinition weapon)
+        // suppressed: hardly a flash and the quiet shot.
+        public static void Muzzle(Vector3 position, Vector3 direction, Team team, WeaponDefinition weapon, bool suppressed = false)
         {
             FxHost h = Host;
-            if (h != null && weapon != null)
+            if (h == null || weapon == null)
+                return;
+            if (suppressed && !weapon.IsSilent)
+                h.SuppressedShot(position, direction, team, weapon);
+            else
                 h.MuzzleFlash(position, direction, team, weapon);
         }
 
@@ -148,6 +153,46 @@ namespace Dustline.Fx
             FxHost h = Host;
             if (h != null)
                 h.Shock(ground, radius);
+        }
+
+        // One soft ball of thick smoke that grows and fades (SmokeCloud).
+        public static void SmokePuff(Vector3 position, float size)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.SmokePuff(position, size);
+        }
+
+        // A flashbang goes off: one white burst, no flicker.
+        public static void Flashbang(Vector3 ground, float radius)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Flashbang(ground, radius);
+        }
+
+        // A thin ring on the ground that shows a noise.
+        public static void NoiseRing(Vector3 ground, float radius)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.NoiseRing(ground, radius);
+        }
+
+        // A small light dot: the lamp of a mine, stars over a blinded head.
+        public static void Twinkle(Vector3 position, Color color)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Twinkle(position, color);
+        }
+
+        // The glow of a warm body in a thermal sight (ThermalView).
+        public static void Heat(Vector3 position, float size, float strength)
+        {
+            FxHost h = Host;
+            if (h != null)
+                h.Heat(position, size, strength);
         }
 
         // A small lightning between two points.

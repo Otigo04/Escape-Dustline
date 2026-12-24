@@ -27,12 +27,13 @@ namespace Dustline.UI
         readonly List<RangedEnemy> bosses = new List<RangedEnemy>();
         float flashAlpha;
         float flashFade;
+        float glareAlpha;
 
         // The hit flash: a red rim at the screen edges, the middle stays clear. How long it fades, in seconds.
         public const float FlashSeconds = 0.35f;
         static Texture2D edgeTexture;
 
-        readonly VisualElement safe, controls, flash, bossBox, extractBox, extractFill;
+        readonly VisualElement safe, controls, flash, glare, bossBox, extractBox, extractFill;
         readonly HealthDisplay healthDisplay;
         readonly SegmentBar bossBar;
         readonly Label bossName, extractLabel;
@@ -91,6 +92,11 @@ namespace Dustline.UI
             flash.pickingMode = PickingMode.Ignore;
             flash.style.backgroundImage = new StyleBackground(EdgeTexture());
             safe.Add(flash);
+
+            // a flashbang in the eyes: white over the fight, but under every button and bar
+            glare = UiKit.Div("hud-glare");
+            glare.pickingMode = PickingMode.Ignore;
+            safe.Add(glare);
 
             controls = UiKit.Div("hud");
             controls.pickingMode = PickingMode.Ignore;
@@ -262,6 +268,10 @@ namespace Dustline.UI
             flash.style.right = -40f - inset.Right;
             flash.style.top = -30f - inset.Top;
             flash.style.bottom = -30f - inset.Bottom;
+            glare.style.left = flash.style.left;
+            glare.style.right = flash.style.right;
+            glare.style.top = flash.style.top;
+            glare.style.bottom = flash.style.bottom;
         }
 
         public void Tick(bool windowOpen)
@@ -275,6 +285,13 @@ namespace Dustline.UI
                 // real time, so a hit stop does not hold the red
                 flashAlpha = Mathf.Max(0f, flashAlpha - Time.unscaledDeltaTime * flashFade);
                 flash.style.opacity = flashAlpha;
+            }
+
+            float white = PlayerGlare.Alpha;
+            if (white != glareAlpha)
+            {
+                glareAlpha = white;
+                glare.style.opacity = white;
             }
 
             CameraRig.IsometricFollowCamera view = CameraRig.IsometricFollowCamera.Current;

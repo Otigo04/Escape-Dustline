@@ -105,7 +105,7 @@ namespace Dustline.UI
             Ctx.Host.Rebuild();
         }
 
-        static readonly EquipSlot[] GearSlots = { EquipSlot.Weapon, EquipSlot.Optic, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
+        static readonly EquipSlot[] GearSlots = { EquipSlot.Weapon, EquipSlot.Optic, EquipSlot.Muzzle, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
 
         GridInventory.Entry selected;
         EquipSlot selectedSlot;
@@ -982,11 +982,28 @@ namespace Dustline.UI
                 durability.EnableInClassList("broken", GearWear.IsBroken(wear));
                 info.Add(durability);
             }
+            if (Gear != null && selectedSlot != EquipSlot.None && Gear.Get(selectedSlot) == item && Gear.IsMisfit(selectedSlot))
+            {
+                Label misfit = UiKit.Text("Does not fit the weapon you carry", "gv-detail-sub");
+                misfit.AddToClassList("broken");
+                info.Add(misfit);
+            }
 
             info.Add(WindowParts.About(item, "gv-detail-about"));
         }
 
         // ----- Worn gear (raid) -----
+
+        // the space round each piece
+        const float GearGap = 6f;
+        public static int GearCount => GearSlots.Length;
+
+        // Seven pieces above each other have to fit into the window, whatever the cells of the grids are.
+        public static float GearSize(float cell, float height, float head)
+        {
+            float size = Mathf.Min(cell - 6f, 98f);
+            return height > 0f ? Mathf.Clamp((height - 14f - head - GearFoot) / GearSlots.Length - GearGap, 56f, size) : size;
+        }
 
         void PaintGear()
         {
@@ -1000,8 +1017,7 @@ namespace Dustline.UI
             head.Add(UiKit.Text("Wearing", "gv-gear-title"));
             gearColumn.Add(head);
 
-            // six pieces above each other have to fit into the window
-            float size = Mathf.Min(cell - 6f, 98f);
+            float size = GearSize(cell, viewport != null ? viewport.layout.height : float.NaN, Head);
             foreach (EquipSlot slotKind in GearSlots)
             {
                 ItemDefinition item = Gear.Get(slotKind);

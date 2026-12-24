@@ -609,7 +609,8 @@ namespace Dustline.Characters
 
         // Puts a weapon model (item world model) into the right hand. Null removes it.
         // bothHands: the left hand holds the fore end (long guns, GearLooks.TwoHanded).
-        public void SetWeapon(GameObject weaponModel, bool bothHands = false, Mastery.WeaponSkin skin = null)
+        // muzzleModel: a suppressor on the barrel, the shot then leaves at its tip.
+        public void SetWeapon(GameObject weaponModel, bool bothHands = false, Mastery.WeaponSkin skin = null, GameObject muzzleModel = null)
         {
             twoHanded = bothHands && weaponModel != null;
             if (weaponInstance != null)
@@ -633,6 +634,9 @@ namespace Dustline.Characters
                 }
             }
 
+            if (muzzleModel != null && Muzzle != null)
+                Muzzle = ScrewOn(muzzleModel, weaponInstance.transform, Muzzle);
+
             // the gun's parts as one mesh too
             if (Application.isPlaying)
                 CharacterBake.Bake(weaponInstance.transform, new List<Renderer>(weaponInstance.GetComponentsInChildren<Renderer>(true)), null);
@@ -641,6 +645,22 @@ namespace Dustline.Characters
             weaponInstance.transform.localPosition = Vector3.zero;
             // In the bind pose the arm hangs down, so the gun points down along the arm. The animation raises the arm and the gun with it.
             weaponInstance.transform.localRotation = Quaternion.Inverse(handHoldBind) * Quaternion.Euler(90f, 0f, 0f) * modelRotation;
+        }
+
+        // Both models point their barrel the same way, so only the import turn of the gun has to come off. Returns the new tip.
+        static Transform ScrewOn(GameObject model, Transform gun, Transform muzzle)
+        {
+            Transform part = Instantiate(model, gun).transform;
+            Vector3 size = model.transform.localScale, held = gun.localScale;
+            part.localPosition = gun.InverseTransformPoint(muzzle.position);
+            part.localRotation = Quaternion.Inverse(gun.localRotation) * model.transform.localRotation;
+            part.localScale = new Vector3(size.x / Mathf.Max(1e-4f, held.x), size.y / Mathf.Max(1e-4f, held.y), size.z / Mathf.Max(1e-4f, held.z));
+            foreach (Collider c in part.GetComponentsInChildren<Collider>(true))
+                Destroy(c);
+            foreach (Transform t in part.GetComponentsInChildren<Transform>(true))
+                if (t.name == "MuzzlePoint")
+                    return t;
+            return muzzle;
         }
 
         // ----- Animation -----

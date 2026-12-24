@@ -163,6 +163,7 @@ namespace Dustline.UI
             {
                 case EquipSlot.Weapon: return "slot_weapon";
                 case EquipSlot.Optic: return "slot_optic";
+                case EquipSlot.Muzzle: return "slot_muzzle";
                 case EquipSlot.Head: return "slot_head";
                 case EquipSlot.Body: return "slot_body";
                 case EquipSlot.Backpack: return "slot_backpack";

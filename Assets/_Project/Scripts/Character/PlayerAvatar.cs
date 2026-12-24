@@ -84,7 +84,7 @@ namespace Dustline.Characters
         void OnEquipmentChanged()
         {
             ItemDefinition item = worn.WeaponItem;
-            visual.SetWeapon(item != null ? item.WorldModel : null, GearLooks.TwoHanded(item), Mastery.WeaponMastery.SkinOf(state, item));
+            visual.SetWeapon(item != null ? item.WorldModel : null, GearLooks.TwoHanded(item), Mastery.WeaponMastery.SkinOf(state, item), GearLooks.MuzzleModel(worn));
             visual.SetGear(worn);
             OnLookChanged();
         }

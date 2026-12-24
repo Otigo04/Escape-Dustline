@@ -64,7 +64,7 @@ namespace Dustline.Trading
             // keys hang on the key ring and are not sold; quest items have no price and go back to the quest giver (questline masterplan 4.4)
             if (item == null || item.Category == ItemCategory.Quest || item.Category == ItemCategory.Key)
                 return TradeGoods.None;
-            if (item.EquipSlot == EquipSlot.Weapon || item.EquipSlot == EquipSlot.Optic)
+            if (item.EquipSlot == EquipSlot.Weapon || WeaponFit.IsAttachment(item.EquipSlot))
                 return TradeGoods.Weapons;
             if (item.EquipSlot != EquipSlot.None)
                 return TradeGoods.Armor;
