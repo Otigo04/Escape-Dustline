@@ -1,4 +1,5 @@
 using Dustline.Economy;
+using Dustline.Combat;
 using Dustline.Loot;
 using Dustline.Save;
 
@@ -43,7 +44,7 @@ namespace Dustline.Crafting
                 int level = output.Rarity >= Rarity.Legendary ? LegendaryForge : output.Rarity == Rarity.Epic ? EpicForge : output.Rarity == Rarity.Rare ? RareForge : 1;
                 return output.EquipSlot == EquipSlot.Backpack && level > 1 ? System.Math.Min(level + 2, BaseBuilding.BuildingLevels.MaxLevel) : level;
             }
-            return output.Category == ItemCategory.Ammo && output.AmmoDamage > 1.5f ? 4 : output.Category == ItemCategory.Ammo && output.AmmoDamage > 1f ? 2 : 1;
+            return output.AmmoTier == AmmoTier.HollowPoint ? 4 : output.AmmoTier == AmmoTier.ArmorPiercing ? 2 : 1;
         }
 
         // Ammunition, grenades and the like are made in batches; weapons and armor one piece per job, so gear never arrives in heaps.

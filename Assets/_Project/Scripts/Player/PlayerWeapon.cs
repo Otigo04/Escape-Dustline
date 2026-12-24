@@ -55,8 +55,7 @@ namespace Dustline.Player
         bool firing;
         readonly System.Collections.Generic.List<Vector3> assistTargets = new System.Collections.Generic.List<Vector3>();
 
-        int magazine;
-        ItemDefinition loadedAmmo;
+        readonly LoadedRounds rounds = new LoadedRounds();
         bool firstLoadDone;
         float reloadStart, reloadEnd;
 
@@ -78,7 +77,7 @@ namespace Dustline.Player
         public bool Holstered { get; set; }
 
         public bool UsesAmmo => weapon != null && weapon.AmmoType != AmmoType.None && inventory != null;
-        public int Magazine => magazine;
+        public int Magazine => rounds.Count;
         public int Reserve => UsesAmmo ? inventory.Inventory.CountAmmo(weapon.AmmoType) : 0;
         public bool IsReloading => reloadEnd > 0f;
         public float ReloadProgress => IsReloading ? Mathf.InverseLerp(reloadStart, reloadEnd, Time.time) : 0f;
@@ -170,7 +169,7 @@ namespace Dustline.Player
                 ThrowGrenade();
 
             // a burst ends early when the aim, the magazine or the moment is gone
-            if (!IsAiming || IsReloading || (UsesAmmo && magazine <= 0) || (dodge != null && dodge.IsDodging))
+            if (!IsAiming || IsReloading || (UsesAmmo && rounds.Count <= 0) || (dodge != null && dodge.IsDodging))
                 burst.Cancel();
 
             // the rest of a burst comes by itself, also when the stick is no longer pushed far enough to fire
@@ -184,7 +183,7 @@ namespace Dustline.Player
             if (!inBurst && (Time.time < nextFireTime || IsReloading))
                 return;
 
-            if (UsesAmmo && magazine <= 0)
+            if (UsesAmmo && rounds.Count <= 0)
             {
                 if (!Reload() && Time.time >= nextDryClick)
                 {
@@ -292,7 +291,7 @@ namespace Dustline.Player
         // Starts a reload. False if there is nothing to do or no ammunition.
         public bool Reload()
         {
-            if (!UsesAmmo || IsReloading || health.IsDead || magazine >= weapon.MagazineSize || Reserve <= 0)
+            if (!UsesAmmo || IsReloading || health.IsDead || rounds.Count >= weapon.MagazineSize || Reserve <= 0)
                 return false;
 
             float multiplier = state != null ? state.ReloadTimeMultiplier : 1f;
@@ -317,35 +316,48 @@ namespace Dustline.Player
             if (!UsesAmmo)
                 return;
 
-            int taken = inventory.Inventory.TakeAmmo(weapon.AmmoType, weapon.MagazineSize - magazine, out ItemDefinition ammo);
-            if (taken > 0)
+            // the best kind ends up on top and is fired first
+            List<ItemStack> taken = inventory.Inventory.TakeAmmo(weapon.AmmoType, weapon.MagazineSize - rounds.Count, ArmorAhead());
+            for (int i = taken.Count - 1; i >= 0; i--)
+                rounds.Load(taken[i].Item, taken[i].Count);
+        }
+
+        // What the nearest enemy wears: a reload picks the rounds for him. Light when nobody is near.
+        ArmorClass ArmorAhead()
+        {
+            var armor = ArmorClass.Light;
+            float nearest = Reach * Reach;
+            foreach (Health other in Health.Active)
             {
-                magazine += taken;
-                loadedAmmo = ammo;
+                if (other == null || other.IsDead || other.Team == health.Team)
+                    continue;
+                float distance = (other.transform.position - transform.position).sqrMagnitude;
+                if (distance >= nearest)
+                    continue;
+                nearest = distance;
+                armor = other.Armor;
             }
+            return armor;
         }
 
         // Empties the magazine at the end of a raid. The rounds go back to the owner.
-        public ItemStack Unload()
+        public List<ItemStack> Unload()
         {
-            var rounds = new ItemStack(loadedAmmo, loadedAmmo != null ? magazine : 0);
-            magazine = 0;
             reloadEnd = 0f;
-            return rounds;
+            return rounds.TakeAll();
         }
 
         // Changes the weapon in the middle of a raid. Returns the rounds that were in the magazine, the new weapon
         // loads from the backpack on the next frame.
-        public ItemStack ChangeWeapon(WeaponDefinition next)
+        public List<ItemStack> ChangeWeapon(WeaponDefinition next)
         {
-            ItemStack rounds = Unload();
+            List<ItemStack> unloaded = Unload();
             weapon = next;
             burst.Cancel();
             Dustline.Audio.Sfx.WeaponSwap(transform.position);
-            loadedAmmo = null;
             firstLoadDone = false;
             nextFireTime = 0f;
-            return rounds;
+            return unloaded;
         }
 
         // On a stair the shot leans towards the enemy the aim points at. Unchanged on flat maps.
@@ -391,14 +403,16 @@ namespace Dustline.Player
 
             aimed = Leaned(aimed);
             float spreadDegrees = weapon.SpreadDegrees * (state != null ? state.SpreadMultiplier : 1f);
-            float damage = (loadedAmmo != null ? loadedAmmo.AmmoDamage : 1f) * (state != null ? state.Tree.DamageMultiplier : 1f) * GearEffects.Damage;
+            ItemDefinition round = rounds.Next;
+            float damage = (round != null ? round.AmmoDamage : 1f) * (state != null ? state.Tree.DamageMultiplier : 1f) * GearEffects.Damage;
             Vector3 shot = aimed;
             hitCounted = false;
             for (int i = 0; i < weapon.Pellets; i++)
             {
                 float spread = UnityEngine.Random.Range(-spreadDegrees, spreadDegrees) * 0.5f;
                 shot = Quaternion.AngleAxis(spread, Vector3.up) * aimed;
-                Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject, damage, rangeScale: GearEffects.WeaponRange);
+                Projectile projectile = Projectile.Spawn(weapon, health.Team, origin, shot, gameObject, damage, rangeScale: GearEffects.WeaponRange,
+                    round: round != null ? round.AmmoTier : AmmoTier.Plain);
                 if (projectile != null)
                     projectile.HitTarget += OnHit;
             }
@@ -408,12 +422,12 @@ namespace Dustline.Player
             NoiseBus.Emit(transform.position, NoiseBus.PlayerShot * weapon.NoiseScale * (state != null ? state.Tree.NoiseMultiplier : 1f) * GearEffects.Noise);
 
             if (UsesAmmo && !Dustline.Cheats.CheatFlags.InfiniteAmmo)
-                magazine--;
+                rounds.Spend();
             if (state != null)
                 state.Stats.shotsFired++;
             Fired?.Invoke();
 
-            if (UsesAmmo && magazine <= 0)
+            if (UsesAmmo && rounds.Count <= 0)
                 Reload();
         }
 

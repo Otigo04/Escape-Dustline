@@ -43,6 +43,9 @@ namespace Dustline.Combat
             set => damageTakenMultiplier = Mathf.Clamp01(value);
         }
 
+        // What the body wears against bullets: only the grade of the round looks at it.
+        public ArmorClass Armor { get; set; }
+
         public float Current
         {
             get
@@ -103,6 +106,7 @@ namespace Dustline.Combat
                 return false;
 
             float amount = Dustline.Cheats.CheatFlags.PlayerDamage(info.Amount, info.SourceTeam, team) * damageTakenMultiplier * ModifierFactor(info)
+                           * Ballistics.ArmorFactor(info.Round, Armor)
                            * Factions.DamageFactor(info.SourceTeam, team);
             // enemies are more dangerous on the harder maps
             amount = Dustline.Enemies.RaidThreat.Raise(info, team, amount, maxHealth);

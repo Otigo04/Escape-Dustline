@@ -27,7 +27,7 @@ namespace Dustline.Tests
             rifle = ItemDefinition.CreateRuntime("Rifle", ItemCategory.Equipment, Rarity.Rare, 1, "test_rifle", 100,
                 equipSlot: EquipSlot.Weapon, weapon: rifleWeapon);
             plain = ItemDefinition.CreateRuntime("Rifle Rounds", ItemCategory.Ammo, Rarity.Common, 100, "ammo_test", 1, ammoType: AmmoType.Rifle);
-            ap = ItemDefinition.CreateRuntime("Rifle AP", ItemCategory.Ammo, Rarity.Rare, 100, "ammo_test_ap", 2, ammoType: AmmoType.Rifle);
+            ap = ItemDefinition.CreateRuntime("Rifle AP", ItemCategory.Ammo, Rarity.Rare, 100, "ammo_test_ap", 2, ammoType: AmmoType.Rifle, ammoTier: AmmoTier.ArmorPiercing);
             pack = ItemDefinition.CreateRuntime("Big Pack", ItemCategory.Equipment, Rarity.Rare, 1, "test_pack", 50,
                 equipSlot: EquipSlot.Backpack, carrySize: new Vector2Int(6, 7));
             frag = ItemDefinition.CreateRuntime("Frag", ItemCategory.Throwable, Rarity.Common, 5, "test_frag", 10);

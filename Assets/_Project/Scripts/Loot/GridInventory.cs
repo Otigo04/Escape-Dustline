@@ -274,29 +274,26 @@ namespace Dustline.Loot
             return total;
         }
 
-        // Takes up to count rounds. ammo is the item that was taken (null if none).
-        // Takes rounds of one kind of weapon, the hardest hitting first (hollow points before armor piercing before plain).
-        // ammo is the first kind that was taken.
-        public int TakeAmmo(AmmoType type, int count, out ItemDefinition ammo)
+        // Takes up to count rounds for one kind of weapon, those that hurt this armor most first. Returns what was taken, kind by kind.
+        public List<ItemStack> TakeAmmo(AmmoType type, int count, ArmorClass against = ArmorClass.None)
         {
-            ammo = null;
+            var taken = new List<ItemStack>();
             int remaining = count;
             var candidates = new List<Entry>();
             foreach (Entry e in entries)
                 if (!e.Hidden && type != AmmoType.None && e.Item.AmmoType == type)
                     candidates.Add(e);
-            candidates.Sort((a, b) => b.Item.AmmoDamage.CompareTo(a.Item.AmmoDamage));
+            candidates.Sort((a, b) => b.Item.AmmoDamageAgainst(against).CompareTo(a.Item.AmmoDamageAgainst(against)));
 
             foreach (Entry e in candidates)
             {
                 if (remaining <= 0)
                     break;
 
-                if (ammo == null)
-                    ammo = e.Item;
-                int taken = Mathf.Min(e.Count, remaining);
-                e.Count -= taken;
-                remaining -= taken;
+                int part = Mathf.Min(e.Count, remaining);
+                taken.Add(new ItemStack(e.Item, part));
+                e.Count -= part;
+                remaining -= part;
                 if (e.Count <= 0)
                     entries.Remove(e);
             }
@@ -304,7 +301,7 @@ namespace Dustline.Loot
             if (remaining != count)
                 Changed?.Invoke();
 
-            return count - remaining;
+            return taken;
         }
 
         // First visible stack that matches.

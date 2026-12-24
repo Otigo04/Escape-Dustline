@@ -83,9 +83,9 @@ const ECON = {
     { id: "ammo_rifle_ap", name: "Rifle Ammo AP", cat: "Ammo", r: 1, tags: [], size: "1x1", stack: 60, sell: 1, buy: 8, status: "ist" },
     { id: "energy_cell_ap", name: "Charged Cell", cat: "Ammo", r: 1, tags: [], size: "1x1", stack: 60, sell: 1, buy: 10, status: "ist" },
     { id: "energy_cell", name: "Energy Cell", cat: "Ammo", r: 2, tags: [], size: "1x1", stack: 60, sell: 1, buy: 5, status: "ist" },
-    { id: "ammo_pistol_hp", name: "Pistol Ammo HP", cat: "Ammo", r: 2, tags: [], size: "1x1", stack: 60, sell: 1, buy: 8, status: "ist" },
-    { id: "ammo_rifle_hp", name: "Rifle Ammo HP", cat: "Ammo", r: 2, tags: [], size: "1x1", stack: 60, sell: 1, buy: 15, status: "ist" },
-    { id: "energy_cell_hp", name: "Overcharged Cell", cat: "Ammo", r: 2, tags: [], size: "1x1", stack: 60, sell: 1, buy: 20, status: "ist" },
+    { id: "ammo_pistol_hp", name: "Pistol Ammo HP", cat: "Ammo", r: 2, tags: [], size: "1x1", stack: 60, sell: 1, buy: 5, status: "ist" },
+    { id: "ammo_rifle_hp", name: "Rifle Ammo HP", cat: "Ammo", r: 2, tags: [], size: "1x1", stack: 60, sell: 1, buy: 10, status: "ist" },
+    { id: "energy_cell_hp", name: "Overcharged Cell", cat: "Ammo", r: 2, tags: [], size: "1x1", stack: 60, sell: 1, buy: 12, status: "ist" },
     { id: "frag_grenade", name: "Frag Grenade", cat: "Throwable", r: 2, tags: [], size: "1x1", stack: 5, sell: 15, buy: 60, status: "ist" },
 
     // ---- NEW: barter goods (Tauschwaren) ----

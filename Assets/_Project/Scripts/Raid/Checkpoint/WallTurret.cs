@@ -57,6 +57,7 @@ namespace Dustline.Raid
             QuarryModels.Block(transform, body.center, body.size);
             health = gameObject.AddComponent<Health>();
             health.Configure(Team.Enemy, MaxHealth);
+            health.Armor = ArmorClass.Heavy;
             health.Died += OnDied;
             gameObject.AddComponent<EnemyHealthBar>().Height = 2.1f;
             gameObject.AddComponent<HitFlash>();

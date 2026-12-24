@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Dustline.Combat;
 using Dustline.Loot;
 using Dustline.Raid;
@@ -209,12 +210,14 @@ namespace Dustline.Tests
             grid.Add(pistol, 20);
             grid.Add(rifle, 9);
 
-            Assert.AreEqual(12, grid.TakeAmmo(AmmoType.Pistol, 12, out ItemDefinition taken));
-            Assert.AreSame(pistol, taken);
+            List<ItemStack> taken = grid.TakeAmmo(AmmoType.Pistol, 12);
+            Assert.AreEqual(1, taken.Count);
+            Assert.AreSame(pistol, taken[0].Item);
+            Assert.AreEqual(12, taken[0].Count);
             Assert.AreEqual(8, grid.CountAmmo(AmmoType.Pistol));
             Assert.AreEqual(9, grid.CountAmmo(AmmoType.Rifle));
-            Assert.AreEqual(8, grid.TakeAmmo(AmmoType.Pistol, 12, out _));
-            Assert.AreEqual(0, grid.TakeAmmo(AmmoType.Pistol, 12, out _));
+            Assert.AreEqual(8, grid.TakeAmmo(AmmoType.Pistol, 12)[0].Count);
+            Assert.IsEmpty(grid.TakeAmmo(AmmoType.Pistol, 12));
         }
     }
 

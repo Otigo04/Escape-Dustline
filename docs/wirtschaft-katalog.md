@@ -260,15 +260,15 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 | Nails | `ammo_nail` | Common | – | Nail Gun | 1x1 | 60 | 0 | 1 | **neu** |
 | Crossbow Bolts | `ammo_bolt` | Common | – | Scrap Crossbow · aufhebbar | 1x1 | 20 | 1 | 5 | **neu** |
 | Rifle Ammo | `ammo_rifle` | Uncommon | – | – | 1x1 | 60 | 1 | 4 |  |
-| Pistol Ammo AP | `ammo_pistol_ap` | Uncommon | – | Schaden × 1,3 | 1x1 | 60 | 1 | 4 |  |
-| Rifle Ammo AP | `ammo_rifle_ap` | Uncommon | – | Schaden × 1,3 | 1x1 | 60 | 1 | 8 |  |
+| Pistol Ammo AP | `ammo_pistol_ap` | Uncommon | – | Schaden × 0,9, gegen Panzerung bis × 1,2 | 1x1 | 60 | 1 | 4 |  |
+| Rifle Ammo AP | `ammo_rifle_ap` | Uncommon | – | Schaden × 0,9, gegen Panzerung bis × 1,2 | 1x1 | 60 | 1 | 8 |  |
 | Charged Cell | `energy_cell_ap` | Uncommon | – | – | 1x1 | 60 | 1 | 10 |  |
 | Buckshot Shells | `ammo_shell` | Uncommon | – | Schrotflinten · 9 Kugeln | 1x1 | 30 | 1 | 6 | **neu** |
 | Flares | `ammo_flare` | Uncommon | – | Flare Pistol | 1x1 | 10 | 1 | 10 | **neu** |
 | Energy Cell | `energy_cell` | Rare | – | – | 1x1 | 60 | 1 | 5 |  |
-| Pistol Ammo HP | `ammo_pistol_hp` | Rare | – | Schaden × 1,6 | 1x1 | 60 | 1 | 8 |  |
-| Rifle Ammo HP | `ammo_rifle_hp` | Rare | – | Schaden × 1,6 | 1x1 | 60 | 1 | 15 |  |
-| Overcharged Cell | `energy_cell_hp` | Rare | – | – | 1x1 | 60 | 1 | 20 |  |
+| Pistol Ammo HP | `ammo_pistol_hp` | Rare | – | Schaden × 1,25, gegen Panzerung bis × 0,6 | 1x1 | 60 | 1 | 5 |  |
+| Rifle Ammo HP | `ammo_rifle_hp` | Rare | – | Schaden × 1,2, gegen Panzerung bis × 0,6 | 1x1 | 60 | 1 | 10 |  |
+| Overcharged Cell | `energy_cell_hp` | Rare | – | – | 1x1 | 60 | 1 | 12 |  |
 | Slug Shells | `ammo_slug` | Rare | – | Schrotflinten · 1 Kugel, Schaden × 4 | 1x1 | 30 | 1 | 12 | **neu** |
 | Torch Fuel | `ammo_fuel` | Rare | Treibstoff | Dust Torch | 1x1 | 60 | 1 | 8 | **neu** |
 | .50 Rounds | `ammo_50` | Epic | – | Longshot .50 | 1x1 | 20 | 3 | 25 | **neu** |

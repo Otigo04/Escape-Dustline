@@ -19,10 +19,11 @@ MonoBehaviour:
   tags: 0
   maxStack: 60
   sellValue: 1
-  description: Hollow point. Hits 60% harder.
-  buyPrice: 8
+  description: 'Tears bare skin: scavengers and animals. Armor stops it, bosses laugh at it.'
+  buyPrice: 5
   equipSlot: 0
-  ammoDamage: 1.6
+  ammoDamage: 1.25
+  ammoTier: 2
   weapon: {fileID: 0}
   healAmount: 0
   damageReduction: 0

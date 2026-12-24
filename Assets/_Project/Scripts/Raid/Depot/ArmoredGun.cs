@@ -33,6 +33,7 @@ namespace Dustline.Raid
             gun.rest = car.Turret != null ? Quaternion.Inverse(Quaternion.LookRotation(car.Root.forward)) * car.Turret.rotation : Quaternion.identity;
             gun.health = car.Root.gameObject.AddComponent<Health>();
             gun.health.Configure(Team.Enemy, MaxHealth);
+            gun.health.Armor = ArmorClass.Heavy;
             gun.health.Died += gun.OnDied;
             car.Root.gameObject.AddComponent<EnemyHealthBar>().Height = 5f;
             return gun;

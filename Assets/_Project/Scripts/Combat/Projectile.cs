@@ -33,13 +33,14 @@ namespace Dustline.Combat
         // what fired it, for the kill (weapon mastery)
         WeaponDefinition weapon;
         float scale = 1f;
+        AmmoTier round;
 
         // Fires when this bullet hurt someone.
         public event System.Action<Health> HitTarget;
 
         // Creates a projectile for the weapon. Returns null if the weapon has no projectile prefab.
         public static Projectile Spawn(WeaponDefinition weapon, Team team, Vector3 origin, Vector3 direction, GameObject source, float damageScale = 1f,
-            Faction faction = Faction.None, float rangeScale = 1f)
+            Faction faction = Faction.None, float rangeScale = 1f, AmmoTier round = AmmoTier.Plain)
         {
             if (weapon == null || weapon.ProjectilePrefab == null || direction.sqrMagnitude < 0.0001f)
                 return null;
@@ -53,6 +54,7 @@ namespace Dustline.Combat
             if (weapon.BurnDamage > 0f || weapon.ChainTargets > 0 || weapon.BlastRadius > 0f)
                 projectile.special = weapon;
             projectile.scale = damageScale;
+            projectile.round = round;
             if (weapon.HasBeam)
                 CombatFx.AttachTracer(projectile, team, weapon.Damage * damageScale, weapon.ProjectileSpeed, direction.normalized, weapon.BeamColor);
             return projectile;
@@ -143,9 +145,9 @@ namespace Dustline.Combat
                 Vector3 point = hit.distance > 0f ? hit.point : origin;
                 bool applied = false;
                 if (nearestHealth != null)
-                    applied = nearestHealth.TakeDamage(new DamageInfo(damage, team, point, source, flags, faction, weapon));
+                    applied = nearestHealth.TakeDamage(new DamageInfo(damage, team, point, source, flags, faction, weapon, round));
                 else if (hit.collider.GetComponentInParent<Destructible>() is Destructible prop)
-                    prop.TakeDamage(new DamageInfo(damage, team, point, source, flags, faction, weapon));
+                    prop.TakeDamage(new DamageInfo(damage, team, point, source, flags, faction, weapon, round));
                 if (applied)
                     HitTarget?.Invoke(nearestHealth);
 
@@ -217,7 +219,7 @@ namespace Dustline.Combat
                 Vector3 at = other.transform.position;
                 CombatFx.Arc(from, at, special.BeamColor);
                 float amount = damage * special.ChainFactor;
-                if (!other.TakeDamage(new DamageInfo(amount, team, at, source, flags, faction, weapon)))
+                if (!other.TakeDamage(new DamageInfo(amount, team, at, source, flags, faction, weapon, round)))
                     continue;
                 CombatFx.Impact(at, from - at, at - from, team, amount, other, other.IsDead);
                 HitTarget?.Invoke(other);
@@ -241,7 +243,7 @@ namespace Dustline.Combat
                 Vector3 offset = other.transform.position - at;
                 offset.y = 0f;
                 float amount = BlastMath.DamageAt(offset.magnitude, damage, special.BlastRadius);
-                if (amount > 0f && !Blast.Shielded(at, other) && other.TakeDamage(new DamageInfo(amount, team, other.transform.position, source, DamageFlags.Explosive, faction, weapon)))
+                if (amount > 0f && !Blast.Shielded(at, other) && other.TakeDamage(new DamageInfo(amount, team, other.transform.position, source, DamageFlags.Explosive, faction, weapon, round)))
                     HitTarget?.Invoke(other);
             }
 
