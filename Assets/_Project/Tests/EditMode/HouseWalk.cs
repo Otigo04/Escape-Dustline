@@ -58,7 +58,9 @@ namespace Dustline.Tests
             return true;
         }
 
-        bool Hits(HousePlan.Solid s, Vector2 p)
+        bool Hits(HousePlan.Solid s, Vector2 p) => Hits(s, p, radius);
+
+        static bool Hits(HousePlan.Solid s, Vector2 p, float radius)
         {
             float dx = Mathf.Max(0f, Mathf.Abs(p.x - s.X) - s.SizeX * 0.5f), dz = Mathf.Max(0f, Mathf.Abs(p.y - s.Z) - s.SizeZ * 0.5f);
             return dx * dx + dz * dz < radius * radius;
@@ -99,6 +101,47 @@ namespace Dustline.Tests
                 if (((Vector2)c * Cell - p).sqrMagnitude <= reach * reach)
                     return true;
             return false;
+        }
+
+        // The leaves of the front doors as they stand open into the house: two halves, one at each side of the opening
+        // (tools/blender/kit2/houses.py: door). Enemies walk through them, the player does not.
+        public static List<HousePlan.Solid> Leaves(HousePlan plan)
+        {
+            var list = new List<HousePlan.Solid>();
+            foreach (HousePlan.Room r in FrontDoors(plan))
+                if (Mathf.Abs(Mathf.DeltaAngle(r.DoorYaw, 180f)) < 1f && r.DoorWidth < 2.5f)
+                    foreach (float side in new[] { -1f, 1f })
+                        list.Add(new HousePlan.Solid(r.DoorX + side * (r.DoorWidth * 0.5f - 0.05f), r.Area.yMax - r.DoorWidth * 0.25f, 0.08f, r.DoorWidth * 0.5f, 2.2f));
+            return list;
+        }
+
+        // the place one gets to that is nearest to a point, like NavMesh.SamplePosition; free: how much room it needs around it
+        public bool Nearest(Vector2 p, float within, float free, out Vector2 at)
+        {
+            at = p;
+            float best = within * within;
+            bool any = false;
+            foreach (Vector2Int c in reached)
+            {
+                float d = ((Vector2)c * Cell - p).sqrMagnitude;
+                if (d > best || !Roomy((Vector2)c * Cell, free))
+                    continue;
+                best = d;
+                at = (Vector2)c * Cell;
+                any = true;
+            }
+            return any;
+        }
+
+        // away from the walls and the furniture; the containers do not count, one stands right before them
+        bool Roomy(Vector2 p, float free)
+        {
+            if (p.x < inside.xMin + free || p.x > inside.xMax - free || p.y < inside.yMin + free || p.y > inside.yMax - free)
+                return false;
+            foreach (HousePlan.Solid s in plan.Solids)
+                if (Hits(s, p, free))
+                    return false;
+            return true;
         }
 
         // the square metres of a room one can stand on

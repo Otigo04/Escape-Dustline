@@ -536,7 +536,7 @@ namespace Dustline.Raid
             // goods shed: three on the pallets around the middle, the best at the back wall; dock, yard and the keeper's house
             C("SupplyCrate", DepotZone.GoodsShed, -45.8f, -34f), C("Toolbox", DepotZone.GoodsShed, -38f, -41.6f), C("SupplyCrate", DepotZone.GoodsShed, -46.6f, -41.4f), C("WeaponCase", DepotZone.GoodsShed, -31f, -35f, 270f),
             C("SupplyCrate", DepotZone.GoodsShed, -58.6f, -26.8f), C("DuffelBag", DepotZone.GoodsShed, -40.6f, -22.9f), C("SupplyCrate", DepotZone.GoodsShed, -76.6f, -44.4f, 38f), C("AmmoCan", DepotZone.GoodsShed, -57.6f, -46.6f), C("ScrapPile", DepotZone.GoodsShed, -29f, -54.8f),
-            C("Suitcase", DepotZone.GoodsShed, -19.06f, -10.76f, 270f), C("MedicalBox", DepotZone.GoodsShed, -16.26f, -9.29f, 270f), C("Footlocker", DepotZone.GoodsShed, -11.4f, -5.4f), C("Footlocker", DepotZone.GoodsShed, -14.6f, -41.6f),
+            C("Suitcase", DepotZone.GoodsShed, -19.06f, -10.76f, 270f), C("MedicalBox", DepotZone.GoodsShed, -21.23f, -4.96f, 180f), C("Footlocker", DepotZone.GoodsShed, -11.4f, -5.4f), C("Footlocker", DepotZone.GoodsShed, -14.6f, -41.6f),
 
             // the yard: in the lanes between the wagons, at the buffers, under the tower
             C("SupplyCrate", DepotZone.MarshallingYard, 15f, -47.2f), C("AmmoCan", DepotZone.MarshallingYard, -9f, -55.6f), C("Toolbox", DepotZone.MarshallingYard, 24f, -38.8f), C("DuffelBag", DepotZone.MarshallingYard, 47f, -38.8f),
@@ -559,8 +559,8 @@ namespace Dustline.Raid
             C("Suitcase", DepotZone.Nordstern, -20f, 58.4f), C("DuffelBag", DepotZone.Nordstern, -38f, 58.4f), C("Footlocker", DepotZone.Nordstern, -64f, 70.4f), C("AmmoCan", DepotZone.Nordstern, -26f, 76.4f),
 
             // the square and its houses
-            C("SupplyCrate", DepotZone.TownSquare, -21.14f, 52.51f, 90f), C("MedicalBox", DepotZone.TownSquare, -15.69f, 54.14f, 90f), C("SupplyCrate", DepotZone.TownSquare, 28.26f, 51.26f, 0f), C("Suitcase", DepotZone.TownSquare, 23.5f, 51.26f, 0f),
-            C("Toolbox", DepotZone.TownSquare, -42.09f, 49.64f, 180f), C("Suitcase", DepotZone.TownSquare, -35.36f, 48.96f, 270f), C("DuffelBag", DepotZone.TownSquare, 5f, 69.8f), C("WeaponCase", DepotZone.TownSquare, 23.4f, 69.2f, 200f),
+            C("SupplyCrate", DepotZone.TownSquare, -20.92f, 48.86f, 0f), C("MedicalBox", DepotZone.TownSquare, -15.69f, 54.3f, 90f), C("SupplyCrate", DepotZone.TownSquare, 28.26f, 51.26f, 0f), C("Suitcase", DepotZone.TownSquare, 23.75f, 51.26f, 0f),
+            C("Toolbox", DepotZone.TownSquare, -41.93f, 49.64f, 180f), C("Suitcase", DepotZone.TownSquare, -35.36f, 48.96f, 270f), C("DuffelBag", DepotZone.TownSquare, 5f, 69.8f), C("WeaponCase", DepotZone.TownSquare, 23.4f, 69.2f, 200f),
             C("AmmoCan", DepotZone.TownSquare, 15.8f, 53.6f), C("Footlocker", DepotZone.TownSquare, -8.6f, 47.4f), C("ScrapPile", DepotZone.TownSquare, 27.6f, 44.8f),
 
             // the roundhouse: at the edge of the circle, where he can see you take it

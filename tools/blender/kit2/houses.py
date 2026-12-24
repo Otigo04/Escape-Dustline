@@ -235,7 +235,8 @@ def door(c, x, w, D, cz=0.0, colour="accent_d", canopy=True, lamp=True, glass=Fa
     for s in (-1, 1):
         box("Deco_DoorFrame", (0.12, DOOR_H, T + 0.1), (x + s * (w / 2 + 0.06), DOOR_H / 2, zf - T / 2), wd, c.r, bevel=0)
     box("Deco_DoorFrame", (w + 0.36, 0.16, T + 0.1), (x, DOOR_H + 0.08, zf - T / 2), wd, c.r, bevel=0)
-    leaves = 2 if w >= 1.7 else 1
+    # one leaf of 1.6 m stood across the narrow living rooms of the terrace and shut the way to the back
+    leaves = 2 if w >= 1.5 else 1
     lw = w / leaves - 0.04
     lm = c.m("glass") if glass else c.m(colour)
     for k in range(leaves):
@@ -248,7 +249,7 @@ def door(c, x, w, D, cz=0.0, colour="accent_d", canopy=True, lamp=True, glass=Fa
     lp.empty("Door", kit.U(x, 0, zf), parent=c.r)
     if steps:
         # flat flagstones: the floor inside lies 2 cm above the ground (MapFloor), one would wade through real steps
-        box("Deco_Step", (w + 0.6, 0.04, 0.6), (x, 0.02, zf + 0.7), c.m("concrete"), c.r, bevel=0)
+        box("Deco_Step", (w + 0.6, 0.04, 0.58), (x, 0.02, zf + 0.71), c.m("concrete"), c.r, bevel=0)
         box("Deco_Step", (w + 0.3, 0.05, 0.42), (x, 0.025, zf + 0.21), c.m("stone_l"), c.r, bevel=0)
     if canopy:
         cw = (canopy_w or w + 0.8) / 2

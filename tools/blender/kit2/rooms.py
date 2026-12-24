@@ -19,14 +19,15 @@ import zlib
 T = 0.25            # outer wall
 TI = 0.12           # inner wall
 DOOR = 1.4          # inner opening. The NavMesh agent has a radius of 0.5, so 1.4 leaves it a lane of 0.4
-WALK = 0.56         # half the width that has to stay free (agent 0.5 and a bit for the voxels)
+WALK = 0.66         # half the width that has to stay free: agent 0.5, and the bake on 17 cm voxels loses the rest in a turned house
+ROOMY = 0.74        # the same where one stands before a container: a strip of 1.4 m still vanished from the NavMesh
 STEP = 0.1          # grid of the way check
 LEAF = 1.35         # the front door's leaves swing this far in
 
 # what stands in the rooms: width along the wall, depth, height, blocks the way
 PIECES = {
     "Sofa": (2.0, 0.85, 0.8, True), "Armchair": (0.85, 0.85, 0.8, True), "Tv": (1.3, 0.45, 1.1, True),
-    "Bookshelf": (1.2, 0.35, 1.75, True), "Dining": (1.5, 1.5, 0.75, True), "Fireplace": (1.6, 0.6, 1.2, True),
+    "Bookshelf": (1.2, 0.35, 1.75, True), "Dining": (1.4, 1.4, 0.75, True), "Fireplace": (1.25, 0.6, 1.2, True),
     "Plant": (0.45, 0.45, 0.9, True), "Kitchen": (2.4, 0.65, 0.95, True), "KitchenS": (1.8, 0.65, 0.95, True),
     "Fridge": (0.7, 0.68, 1.75, True), "Cupboard": (1.0, 0.42, 1.7, True), "Table": (0.9, 1.3, 0.75, True),
     "Bin": (0.35, 0.35, 0.5, True), "Bed": (1.5, 2.05, 0.95, True), "BedS": (1.0, 2.0, 0.9, True),
@@ -242,8 +243,15 @@ def _doorways(plan, room):
 
 def _front_of(name, x, z, back):
     """Where one stands to use a piece."""
-    d = PIECES[name][1] / 2 + WALK + 0.06
+    d = PIECES[name][1] / 2 + WALK + (0.01 if name.startswith("Spot") else 0.06)
     return {"n": (x, z - d), "s": (x, z + d), "e": (x - d, z), "w": (x + d, z)}[back]
+
+
+def _roomy(room, rects, p):
+    """Room to stand at p, before a container (its own place does not count, no container fills it)."""
+    x, z = p
+    return room.x0 + ROOMY <= x <= room.x1 - ROOMY and room.z0 + ROOMY <= z <= room.z1 - ROOMY and all(
+        math.hypot(max(abs(x - rx) - sx / 2, 0), max(abs(z - rz) - sz / 2, 0)) >= ROOMY for rx, rz, sx, sz in rects)
 
 
 def _connected(room, rects, points):
@@ -316,25 +324,35 @@ def _free_places(room, name, rects, keep, rng):
     return out
 
 
-def furnish(plan, room, rng):
+def furnish(plan, room, rng, eased=0):
+    """eased: 1 = the container gets its place first, 2 = and the last needed piece may be left out, 3 = only the container is needed."""
     text = FURNITURE[room.style]
     must, _, more = text.partition("|")
     if room.preset:
         must = more = ""
-    names = [(n, True, False) for n in must.split()] + [(n, False, False) for n in more.split()] + [(n, False, True) for n in MORE.get(room.style, "").split()]
+    must = must.split()
+    if eased:
+        must.sort(key=lambda n: not n.startswith("Spot"))
+    if eased > 1:
+        kept = 1 if eased > 2 else max(len(must) - 1, 1)
+        must, more = must[:kept], " ".join(must[kept:]) + " " + more
+    names = [(n, True, False) for n in must] + [(n, False, False) for n in more.split()] + [(n, False, True) for n in MORE.get(room.style, "").split()]
     doors = _doorways(plan, room)
     keep = [k for k, _ in doors]
     points = [p for _, p in doors]
     rects = [(x, z, sx, sz) for x, z, sx, sz, _ in room.fixed]
+    fronts = []             # before the containers: (point, rectangle of the container)
     rects += [b for b in plan.blocks if _overlap(b, ((room.x0 + room.x1) / 2, (room.z0 + room.z1) / 2, room.x1 - room.x0, room.z1 - room.z0))]
     for name, x, z, back in room.preset:
         room.pieces.append((name, x, z, back))
         rects.append((x, z) + footprint(name, back))
         if name in ("Spot", "SpotWide", "Toilet", "Sink"):
             points.append(_front_of(name, x, z, back))
+        if name.startswith("Spot"):
+            fronts.append((points[-1], rects[-1]))
         if room.x0 > x - rects[-1][2] / 2 + 0.01 or room.x1 < x + rects[-1][2] / 2 - 0.01 or room.z0 > z - rects[-1][3] / 2 + 0.01 or room.z1 < z + rects[-1][3] / 2 - 0.01:
             raise RuntimeError(f"{name} stands in a wall of {room.style}")
-    if room.preset and not _connected(room, rects, points):
+    if room.preset and not (_connected(room, rects, points) and all(_roomy(room, [r for r in rects if r != own], p) for p, own in fronts)):
         raise RuntimeError(f"the pieces set by hand block {room.style}")
     gap = 0.03
     whole = (room.x1 - room.x0) * (room.z1 - room.z0)
@@ -355,8 +373,9 @@ def furnish(plan, room, rng):
                 me = (x, z, sx, sz)
                 if any(_overlap(me, k) for k in keep) or any(_overlap(me, r, 0.02) for r in rects):
                     continue
-                # some layouts put a long case onto a common place, a little to the side
-                if late and any(p[0] == "Spot" and _overlap(me, p[1:3] + footprint("SpotWide", p[3]), 0.3) for p in room.pieces):
+                # some layouts put a long case onto a common place, a little to the side (the weapon case of the guard post
+                # lies in such a living room)
+                if (late or not needed and room.style == "LivingFire") and any(p[0] == "Spot" and _overlap(me, p[1:3] + footprint("SpotWide", p[3]), 0.3) for p in room.pieces):
                     continue
                 # into a corner or next to another piece rather than in the middle of a wall; tall pieces at the back
                 corner = min(a - lo, hi - a)
@@ -378,7 +397,12 @@ def furnish(plan, room, rng):
         for _, x, z, back in found[:60]:
             sx, sz = footprint(name, back)
             use = [_front_of(name, x, z, back)] if name in ("Spot", "SpotWide", "Toilet", "Sink") else []
-            if _connected(room, rects + [(x, z, sx, sz)], points + use):
+            me = (x, z, sx, sz)
+            stand = fronts + ([(use[0], me)] if name.startswith("Spot") else [])
+            if not all(_roomy(room, [r for r in rects + [me] if r != own], p) for p, own in stand):
+                continue
+            if _connected(room, rects + [me], points + use):
+                fronts = stand
                 room.pieces.append((name, round(x, 3), round(z, 3), back))
                 rects.append((x, z, sx, sz))
                 points += use
@@ -508,7 +532,7 @@ def terrace():
 def shop():
     # sales room in front (the counter faces the door), storeroom, toilet and office side by side behind
     return Plan([
-        Room("SalesRoom", -3.75, -0.7, 3.75, 4.25, ("n", 0.0, 1.8), fixed=[(-2.35, 1.0, 2.2, 0.7, 1.05)]),
+        Room("SalesRoom", -3.75, -0.7, 3.75, 4.25, ("n", 0.0, 1.8), fixed=[(-2.35, 1.06, 2.2, 0.7, 1.05)]),
         Room("Storeroom", -3.75, -4.25, -0.9, -0.82, ("n", -2.2, DOOR)),
         Room("Toilet", -0.78, -4.25, 0.9, -0.82, ("n", 0.05, DOOR)),
         Room("Office", 1.02, -4.25, 3.75, -0.82, ("n", 2.4, DOOR), lock=True),
@@ -531,9 +555,9 @@ def villa():
     plan = single_a()
     living, bedroom = plan.rooms[0], plan.rooms[2]
     living.style = "LivingWide"
-    living.preset = [("SpotWide", -3.64, 1.131, "w"), ("Sofa", -3.2, 3.295, "n"), ("CoffeeTable", -2.9, 2.35, "n"), ("Fireplace", -3.43, -0.07, "s"), ("Dining", -0.76, 1.62, "n")]
+    living.preset = [("SpotWide", -3.64, 1.131, "w"), ("Sofa", -3.2, 3.295, "n"), ("CoffeeTable", -2.9, 2.35, "n"), ("Fireplace", -3.605, -0.07, "s"), ("Dining", -0.93, 1.68, "n")]
     bedroom.style = "Bedroom"
-    bedroom.preset = [("Spot", -3.64, -1.2, "w"), ("Bed", -1.955, -2.97, "e"), ("Wardrobe", -3.92, -2.914, "w"), ("Nightstand", -1.13, -1.97, "e")]
+    bedroom.preset = [("Spot", -3.64, -1.27, "w"), ("Bed", -1.955, -2.97, "e"), ("Wardrobe", -3.92, -2.914, "w"), ("Nightstand", -1.13, -1.97, "e")]
     return plan
 
 
@@ -545,7 +569,7 @@ def villa_large():
              preset=[("Spot", -6.14, 0.583, "w"), ("Sofa", -3.35, 4.295, "n"), ("CoffeeTable", -3.6, 3.2, "n"), ("Fireplace", -5.92, 4.42, "n"),
                      ("Piano", -6.145, 2.75, "w"), ("Bookshelf", -2.525, 0.23, "e"), ("Armchair", -2.775, 2.95, "e"), ("Plant", -3.027, -0.145, "s")]),
         Room("Kitchen", 2.32, -0.4, 6.75, 4.75, ("w", 1.6, DOOR),
-             preset=[("Spot", 6.14, 0.28, "e"), ("Kitchen", 2.675, 3.52, "w"), ("Fridge", 6.38, 4.37, "e"), ("DiningBig", 4.85, 2.25, "n"), ("Cupboard", 3.769, 4.51, "n")]),
+             preset=[("Spot", 6.14, 0.37, "e"), ("Kitchen", 2.675, 3.52, "w"), ("Fridge", 6.38, 4.37, "e"), ("DiningBig", 4.85, 2.25, "n"), ("Cupboard", 3.769, 4.51, "n")]),
         Room("OfficeWide", -2.2, -4.75, 2.2, -0.02, ("n", 0.0, DOOR)),
         Room("Bedroom", -6.75, -4.75, -2.32, -0.52, ("n", -4.2, DOOR)),
         Room("Bathroom", 2.32, -2.44, 6.75, -0.52, ("n", 3.4, DOOR)),
@@ -556,11 +580,11 @@ def villa_large():
 
 def supermarket():
     # four rows of shelves on either side of the way in, a till before every second aisle
-    shelves = [(s * x, 1.2, 0.9, 4.6, 1.8) for s in (-1, 1) for x in (4.4, 6.7, 9.0, 11.3)]
-    tills = [(s * x, 5.55, 0.9, 1.9, 0.9) for s in (-1, 1) for x in (4.6, 7.0, 9.4)]
-    goods = [("Spot", -13.07, -2.29, "s")] + [("Cooler", -13.37, z, "w") for z in (1.3, 2.75, 4.2)] + [("Cooler", 13.37, z, "e") for z in (-2.1, -0.65, 0.8, 2.25, 3.7)]
+    shelves = [(s * x, 1.3, 0.9, 4.5, 1.8) for s in (-1, 1) for x in (4.3, 6.6, 8.9, 11.2)]
+    tills = [(s * x, 5.55, 0.9, 1.9, 0.9) for s in (-1, 1) for x in (4.3, 6.6, 8.9)]
+    goods = [("Spot", -12.95, -2.29, "s")] + [("Cooler", -13.37, z, "w") for z in (1.3, 2.75, 4.2)] + [("Cooler", 13.37, z, "e") for z in (-2.1, -0.65, 0.8, 2.25, 3.7)]
     goods += [("Freezer", x, z, "w") for x in (-1.35, 1.35) for z in (0.1, 2.35)] + [("Shelf", x, -2.645, "s") for x in (-10.4, -4.6, 4.5, 9.6, 11.4)]
-    goods += [("Trolleys", 11.6, 6.42, "n"), ("Trolleys", -11.6, 6.42, "n"), ("Trolleys", -11.6, 5.4, "n"), ("Pallet", -2.7, 4.3, "n"), ("Pallet", 2.7, 4.3, "n")]
+    goods += [("Trolleys", 11.75, 6.42, "n"), ("Trolleys", -11.75, 6.42, "n"), ("Trolleys", -11.75, 5.4, "n"), ("Pallet", -2.7, 4.3, "n"), ("Pallet", 2.7, 4.3, "n")]
     return Plan([
         Room("Market", -13.75, -2.9, 13.75, 6.75, ("n", 0.0, 4.0), fixed=shelves + tills, preset=goods),
         Room("Stores", -13.75, -6.75, -4.6, -3.02, ("n", -7.0, 1.6)),
@@ -573,12 +597,12 @@ def supermarket():
 def school():
     def desks(s):
         # three rows of three, each desk with its chair behind it; none before the door to the room at the back
-        return [(s * x, z, 1.1, 1.1, 0.75) for x in (4.9, 6.35, 7.8) for z in (-1.07, 1.3, 3.67) if x > 5 or z > 0] + [(s * 10.2, 1.0, 0.8, 1.6, 0.8)]
+        return [(s * x, z, 1.1, 1.0, 0.75) for x in (4.72, 6.14, 7.56) for z in (-1.12, 1.3, 3.72) if x > 5 or z > 0] + [(s * 10.2, 1.0, 0.8, 1.6, 0.8)]
     return Plan([
         Room("Hall", -2.6, -0.4, 2.6, 4.25, ("n", 0.0, 4.0),
              preset=[("Lockers", -2.375, 3.25, "w"), ("Lockers", 2.375, 3.25, "e"), ("Bench", 1.77, -0.17, "s"), ("Bookshelf", -1.7, -0.2, "s")]),
         Room("Class", -10.75, -1.64, -2.72, 4.25, ("e", 1.2, 1.6), fixed=desks(-1), preset=[("Spot", -10.14, 3.419, "w")]),
-        Room("Class", 2.72, -1.64, 10.75, 4.25, ("w", 1.2, 1.6), fixed=desks(1), preset=[("Spot", 10.14, -0.96, "e")]),
+        Room("Class", 2.72, -1.64, 10.75, 4.25, ("w", 1.2, 1.6), fixed=desks(1), preset=[("Spot", 10.14, -0.88, "e")]),
         Room("Washroom", -2.6, -4.25, 2.6, -0.52, ("n", 0.0, DOOR)),
         Room("Office", -10.75, -4.25, -2.72, -1.76, ("n", -4.2, DOOR), lock=True),
         Room("Stores", 2.72, -4.25, 10.75, -1.76, ("n", 4.2, DOOR)),
@@ -588,7 +612,7 @@ def school():
 
 def gym():
     return Plan([
-        Room("Gym", -6.75, -4.25, 3.2, 4.25, ("n", 0.0, 4.0), fixed=[(-3.9, 3.9, 3.0, 0.4, 0.45), (-6.0, -0.6, 1.5, 5.0, 1.05)], preset=[("Spot", 2.59, 3.57, "e")]),
+        Room("Gym", -6.75, -4.25, 3.2, 4.25, ("n", 0.0, 4.0), fixed=[(-3.9, 3.9, 3.0, 0.4, 0.45), (-6.0, -0.6, 1.5, 5.0, 1.05)], preset=[("Spot", 2.59, 3.5, "e")]),
         Room("Lockers", 3.32, 0.1, 6.75, 4.25, ("w", 1.6, DOOR), lock=True),
         Room("Storeroom", 3.32, -4.25, 6.75, -0.02, ("w", -1.8, DOOR)),
     ], _w(("z", 3.26, -4.25, 4.25), ("x", 0.04, 3.26, 6.75)), [(0.0, 4.0)], 4.5)
@@ -649,10 +673,10 @@ def plan_of(model):
         for i, r in enumerate(plan.rooms):
             error = None
             # the order decides what fits: a few tries, the first that sets everything needed
-            for attempt in range(40):
+            for attempt in range(1 if r.preset else 160):
                 r.pieces = []
                 try:
-                    furnish(plan, r, random.Random(seed + i * 101 + attempt * 7919))
+                    furnish(plan, r, random.Random(seed + i * 101 + attempt * 7919), attempt // 40)
                     error = None
                     break
                 except RuntimeError as e:

@@ -18,7 +18,7 @@ namespace Dustline.Raid
                     continue;
                 Bounds b = renderer.bounds;
                 float drop = MapFloor.DropFor(renderer.name, b.min.y - baseY, b.max.y - baseY);
-                if (drop <= 0f && InRoom(renderer.name, b, toLocal * (b.center - center), size))
+                if (drop == 0f && InRoom(renderer.name, b, toLocal * (b.center - center), size))
                     drop = -MapFloor.LiftFor(b.min.y - baseY);
                 if (Mathf.Abs(drop) < 1e-4f)
                     continue;
