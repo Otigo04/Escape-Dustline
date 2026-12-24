@@ -55,6 +55,14 @@ namespace Dustline.UI
         {
             if (shown == null)
             {
+                int keys = state.Keys.Keys.Count;
+                if (keys > 0)
+                {
+                    Button ring = UiKit.Btn($"Keys {keys}", () => Ctx.Host.Open(new KeyRingWindow()), "btn-small", "plain");
+                    ring.name = "key-ring";
+                    head.Add(ring);
+                }
+
                 bool any = false;
                 foreach (StorageCase box in state.Cases)
                     any |= box.Owned;

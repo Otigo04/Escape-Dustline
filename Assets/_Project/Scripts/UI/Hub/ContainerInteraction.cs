@@ -39,6 +39,10 @@ namespace Dustline.UI
         LootContainer searching;
         float elapsed, duration, nextRustle;
 
+        // SEARCH shows or runs: the doors wait (DoorInteraction)
+        public DoorInteraction Doors { private get; set; }
+        public bool Busy => searching != null || nearest != null;
+
         InventoryWindow window;
         LootContainer windowContainer;
 
@@ -146,7 +150,7 @@ namespace Dustline.UI
         {
             prompt.EnableInClassList("visible", show);
             if (screen.Hud != null)
-                screen.Hud.PromptShown = show;
+                screen.Hud.PromptShown = show || Doors != null && Doors.Showing;
         }
 
         LootContainer FindNearest()
