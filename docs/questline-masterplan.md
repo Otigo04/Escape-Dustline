@@ -8,11 +8,11 @@ Dieser Plan beschreibt die Händler-Questlines, die Hauptstory und die wiederhol
 
 Diese Regeln gelten vor allem, was weiter unten steht. Coins, Items und XP in den Quest-Tabellen unten sind die alten Werte, es zählen die JSON-Dateien.
 
-- **Wellen statt Liste.** Offen sind der nächste Schritt der Hauptstory und je eine Quest von zwei Händlern (`QuestBook.WaveSize` = 3), möglichst auf derselben Map. Sind alle erledigt, kommt die nächste Welle. Nie sind mehr als 5 offen (`QuestBook.MaxOpen`). Alte Spielstände behalten jede angenommene Quest; Neues kommt erst, wenn wieder Platz ist.
+- **Wellen statt Liste.** Offen sind der nächste Schritt der Hauptstory und je eine Quest von zwei Händlern (`QuestBook.WaveSize` = 3), möglichst auf derselben Map. Sobald nur noch eine davon übrig ist, kommt die nächste Welle; eine schwere Quest hält also nichts auf und bleibt daneben offen. Nie sind mehr als 5 offen (`QuestBook.MaxOpen`): Bei mehreren Resten wird die nächste Welle kleiner oder wartet, bis Platz ist. Alte Spielstände behalten jede angenommene Quest; Neues kommt erst, wenn wieder Platz ist.
 - **Reihenfolge.** `QuestLines` sortiert alle Quests nach Map-Freischaltung, Map, Level und Kapitel. `after`, Rang und Level gelten weiter, und keine Quest schickt auf eine gesperrte Map. Neue Quests brauchen dafür keine Handarbeit. Geheime Quests stehen in keiner Welle.
 - **Markierungen im Raid** nur für verfolgte Quests, die erste davon groß.
 - **Belohnungen.** Alle XP-Stufen ein Viertel der alten Werte, Coins etwa die Hälfte (höchstens 1200 je Quest). Epische Waffen und Rüstung erst ab Level 14, legendäre und einzigartige ab Level 26. Munition höchstens 40 Stück, AP und HP 30. Test: `Rewards_AreAHelp_GoodGearComesLate`.
-- **Aufträge.** Tages- und Wochenaufträge verlangen etwa das Zwei- bis Vierfache der Tabellen in Abschnitt 11, die Belohnung ist gleich geblieben (`orders.base.json`).
+- **Aufträge.** Tagesaufträge verlangen etwa das Doppelte bis Dreifache der ersten Fassung, Wochenaufgaben ungefähr so viel wie damals, Saisonaufgaben des Passes mehr. Ein Gelegenheitsspieler (20 Minuten an 5 Tagen je Woche) soll alle 30 Pass-Stufen mit kleiner Reserve schaffen (`tools/economy/pass/pass.js`). Es zählen `orders.base.json` und das Pass-Paket.
 
 ## Abgleich mit der Wirtschaft
 

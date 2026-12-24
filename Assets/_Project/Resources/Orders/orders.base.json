@@ -21,12 +21,12 @@
   {"id":"OR-D-H4","scope":"daily","diff":"hard","name":"Barter goods","event":"handin_cat","count":5,"cat":"Valuable","xp":180,"coins":120},
   {"id":"OR-D-H5","scope":"daily","diff":"hard","name":"Rich pickings","event":"raid_extract_value","count":2,"minLoot":600,"xp":240,"coins":140,"needs":["level:6"]},
 
-  {"id":"OR-W-1","scope":"weekly","name":"Spring cleaning","event":"kill","count":150,"xp":500,"coins":300,"crystals":2},
-  {"id":"OR-W-2","scope":"weekly","name":"The collector","event":"handin_cat","count":15,"cat":"Valuable","xp":500,"coins":270,"crystals":2},
-  {"id":"OR-W-3","scope":"weekly","name":"Survivor","event":"raid_extract_streak","count":8,"xp":500,"coins":240,"crystals":2},
-  {"id":"OR-W-4","scope":"weekly","name":"Supply chain","event":"quest_daily","count":12,"xp":500,"coins":180,"crystals":2},
-  {"id":"OR-W-5","scope":"weekly","name":"Regular","event":"raid_extract","count":25,"xp":500,"coins":270,"crystals":2},
-  {"id":"OR-W-6","scope":"weekly","name":"Thorough","event":"search","count":100,"xp":500,"coins":240,"crystals":2},
-  {"id":"OR-W-7","scope":"weekly","name":"Boss hunt","event":"boss_kill","count":4,"xp":500,"coins":360,"crystals":2,"needs":["level:8"]}
+  {"id":"OR-W-1","scope":"weekly","name":"Spring cleaning","event":"kill","count":60,"xp":500,"coins":300,"crystals":2},
+  {"id":"OR-W-2","scope":"weekly","name":"The collector","event":"handin_cat","count":3,"cat":"Valuable","xp":500,"coins":270,"crystals":2},
+  {"id":"OR-W-3","scope":"weekly","name":"Survivor","event":"raid_extract_streak","count":4,"xp":500,"coins":240,"crystals":2},
+  {"id":"OR-W-4","scope":"weekly","name":"Supply chain","event":"quest_daily","count":4,"xp":500,"coins":180,"crystals":2},
+  {"id":"OR-W-5","scope":"weekly","name":"Regular","event":"raid_extract","count":7,"xp":500,"coins":270,"crystals":2},
+  {"id":"OR-W-6","scope":"weekly","name":"Thorough","event":"search","count":45,"xp":500,"coins":240,"crystals":2},
+  {"id":"OR-W-7","scope":"weekly","name":"Boss hunt","event":"boss_kill","count":1,"xp":500,"coins":360,"crystals":2,"needs":["level:8"]}
  ]
 }

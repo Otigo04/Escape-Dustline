@@ -323,7 +323,7 @@ namespace Dustline.Tests
         public void ChallengeProgressClaimOnceAndNotOutsideTheWindow()
         {
             PassService pass = Make();
-            PassTask kill = save.tasks.Find(t => t.id == "CH-S-6"); // 500 kills, from week 6
+            PassTask kill = save.tasks.Find(t => t.id == "CH-S-6"); // 250 kills, from week 6
             PassTask extract = save.tasks.Find(t => t.id == "CH-S-1"); // 30 extractions, week 1
             pass.OnEvent(new ProgressEvent { Name = "kill", Count = 200 });
             Assert.AreEqual(0, kill.count, "locked until week 6");

@@ -3,13 +3,14 @@
 //   node tools/economy/pass/pass.js path/zu/pack.json    # eine andere Saison
 //   node tools/economy/pass/pass.js --runs 2000 --md out.md
 // Alle Spieler-Annahmen stehen unten in ARCH [geschätzt, abgeleitet aus tools/economy/sim, Szenario fix].
+//   --orders path/zu/orders.json                       # andere Aufträge als orders.base.json
 // Spec: docs/superpowers/specs/2026-12-20-battle-pass-design.md
 
 global.ECON = require("../data.js"); require("../data2.js"); const E = global.ECON;
 const fs = require("fs");
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf("--" + n); return i >= 0 ? args[i + 1] : d; };
-const file = args.find((a, i) => a.endsWith(".json") && args[i - 1] !== "--md") || __dirname + "/pk.se.staubwinter.json";
+const file = args.find((a, i) => a.endsWith(".json") && !["--md", "--orders"].includes(args[i - 1])) || __dirname + "/pk.se.staubwinter.json";
 const pack = JSON.parse(fs.readFileSync(file, "utf8"));
 const P = pack.season_pass;
 const byId = Object.fromEntries(E.items.map(i => [i.id, i]));
@@ -104,43 +105,80 @@ const earliestDay = (() => { // Obergrenze: jeden Tag Tageslimit, jede Woche all
 if (earliestDay < weeks * 7 * 0.45) err(`Frühestes Ende Tag ${earliestDay} < 45 % der Laufzeit: Tageslimit zu hoch oder Tiers zu billig`);
 
 // ---------- Simulation ----------
-// Spielertypen [geschätzt aus sim/ergebnis.md Szenario fix: Raids je Spieltag, Tod-Quote]
+// Spielertypen [geschätzt aus sim/ergebnis.md Szenario fix: Raids je Spieltag, Tod-Quote]. Ob eine Aufgabe fertig wird, folgt
+// aus ihrer Größe: je Raid werden Kills, Kisten, Waren usw. gezählt (je Extraktion: mat, med, val, sell; je Spieltag: craft).
+// boss und night = Anteil der Raids mit besiegtem Boss bzw. bei Nacht, qd = geholte Story-Quests je Raid.
 const ARCH = {
-  "Gelegenheit light (20 min, 3 Tage/Woche)": { pd: 3 / 7, raids: 2.4, ext: 0.72, qd: 1.2, qwk: 1, story: 0.8, dch: [0.7, 0.3, 0.05], wch: 0.3, ms: 0.12, cry: 14 },
-  "Gelegenheit (20 min, 5 Tage/Woche)": { pd: 5 / 7, raids: 2.4, ext: 0.72, qd: 1.2, qwk: 2, story: 0.8, dch: [0.7, 0.3, 0.05], wch: 0.45, ms: 0.18, cry: 18 },
-  "Regelmäßig (60 min, 6 Tage/Woche)": { pd: 6 / 7, raids: 6.3, ext: 0.69, qd: 2.4, qwk: 3, story: 0.8, dch: [0.98, 0.8, 0.45], wch: 0.85, ms: 0.45, cry: 40 },
-  "Hardcore (180 min, 7 Tage/Woche)": { pd: 1, raids: 18.4, ext: 0.84, qd: 4, qwk: 4, story: 0.5, dch: [1, 0.97, 0.8], wch: 1, ms: 0.65, cry: 42 },
+  "Gelegenheit light (20 min, 3 Tage/Woche)": { pd: 3 / 7, raids: 2.4, ext: 0.72, kill: 9, search: 7, mat: 8, med: 1.2, val: 0.6, sell: 220, craft: 1.3, boss: 0.12, night: 0.3, story: 0.8, cry: 14 },
+  "Gelegenheit (20 min, 5 Tage/Woche)": { pd: 5 / 7, raids: 2.4, ext: 0.72, kill: 9, search: 7, mat: 8, med: 1.2, val: 0.6, sell: 220, craft: 1.3, boss: 0.12, night: 0.3, story: 0.8, cry: 18 },
+  "Regelmäßig (60 min, 6 Tage/Woche)": { pd: 6 / 7, raids: 6.3, ext: 0.69, kill: 10, search: 7, mat: 8, med: 1.2, val: 0.8, sell: 320, craft: 2.5, boss: 0.25, night: 0.3, story: 0.8, cry: 40 },
+  "Hardcore (180 min, 7 Tage/Woche)": { pd: 1, raids: 18.4, ext: 0.84, kill: 11, search: 6, mat: 8, med: 1.2, val: 1, sell: 450, craft: 4, boss: 0.4, night: 0.3, story: 0.5, cry: 42 },
 };
+const orderFile = __dirname + "/../../../Assets/_Project/Resources/Orders/orders.base.json";
+const ORDERS = JSON.parse(fs.readFileSync(opt("orders", orderFile), "utf8"));
 let seed = 1337; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 const poisson = l => { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; };
 const src = Object.fromEntries(P.sp.sources.map(s => [s.event, s.sp]));
-const dsp = { easy: 100, medium: 150, hard: 250 };
 const days = weeks * 7;
 const tierOfSp = sp => { let a = 0, t = 0; for (const x of tiers) { if (a + x.sp <= sp) { a += x.sp; t = x.tier; } else break; } return t; };
 const cum = []; { let a = 0; for (const x of tiers) { a += x.sp; cum.push(a); } }
 
+// Ein Spieltag als Zähler je Ereignis
+// run.n = Extraktionen in Folge, run.stock = Waren im Lager; beides läuft über die Tage weiter. want(ereignis) = es gibt eine
+// offene Aufgabe dafür: dann spielt man danach (öfter nachts, öfter zum Boss, mehr Crafting) und gibt Waren aus dem Lager ab.
+function playDay(a, run, want) {
+  const n = { raids: poisson(a.raids), raid_extract: 0, kill: 0, search: 0, boss_kill: 0, raid_extract_night: 0, rich: 0, best: 0, mat: 0, med: 0, val: 0, sell_coins: 0, craft: poisson(a.craft * (want("craft") ? 2 : 1)) };
+  const boss = a.boss * (want("boss_kill") ? 1.5 : 1), night = want("raid_extract_night") ? 0.6 : a.night;
+  for (let i = 0; i < n.raids; i++) {
+    const out = rnd() < a.ext;
+    n.kill += poisson(out ? a.kill : a.kill * 0.6); n.search += poisson(out ? a.search : a.search * 0.6);
+    if (rnd() < boss) n.boss_kill++;
+    if (!out) { run.n = 0; continue; }
+    n.raid_extract++; n.best = Math.max(n.best, ++run.n);
+    if (rnd() < night) n.raid_extract_night++;
+    if (rnd() < 0.4) n.rich++;
+    run.stock.mat += poisson(a.mat); run.stock.med += poisson(a.med); run.stock.val += poisson(a.val); n.sell_coins += a.sell * (0.5 + rnd());
+  }
+  for (const [k, most] of [["mat", 60], ["med", 8], ["val", 6]]) if (want(k)) { n[k] = Math.min(run.stock[k], most); run.stock[k] -= n[k]; }
+  return n;
+}
+const got = (c, n) => c.event === "raid_extract_streak" ? 0 : c.event === "raid_extract_value" ? n.rich
+  : c.event === "handin_tag" || c.event === "handin_cat" ? (c.tag || c.cat) === "Material" ? n.mat : (c.tag || c.cat) === "Medical" ? n.med : n.val
+  : n[c.event] || 0;
+const add = (t, n) => { t.count += got(t.c, n); if (t.c.event === "raid_extract_streak") t.count = Math.max(t.count, n.best); };
+const draw = (list, k) => { const l = [...list], o = []; while (o.length < k && l.length) o.push({ c: l.splice(Math.floor(rnd() * l.length), 1)[0], count: 0 }); return o; };
+// welche Tage der Woche gespielt wird: immer gleich viele, an zufälligen Tagen
+const playDays = k => draw([0, 1, 2, 3, 4, 5, 6], k).map(x => x.c);
+const full = t => t.count >= t.c.count;
+const pool = (list, scope, diff) => list.filter(c => c.scope === scope && (!diff || c.diff === diff));
+const DIFF = ["easy", "medium", "hard"];
+
 function life(a, premiumFrom) {
-  let sp = 0, skips = 0, crystals = 0;
+  let sp = 0, skips = 0;
   const finish = { day: null };
   const tierAt = [];
-  const ms = by("season").map(c => ({ sp: c.sp, from: (c.weeks || [1, weeks])[0], done: false }));
+  const ms = by("season").map(c => ({ c, count: 0, from: (c.weeks || [1, weeks])[0], done: false }));
+  let wch, word, on; const run = { n: 0, stock: { mat: 0, med: 0, val: 0 } };
   for (let d = 0; d < days; d++) {
     const wk = Math.floor(d / 7) + 1;
-    const playing = rnd() < a.pd;
-    if (playing) {
-      const raids = poisson(a.raids);
-      let ext = 0; for (let i = 0; i < raids; i++) if (rnd() < a.ext) ext++;
-      let act = ext * src.raid_extract + (raids - ext) * src.raid_death + src.daily_claim + Math.round(a.qd * (0.7 + 0.3 * rnd())) * src.quest_daily + Math.round(raids * 0.3 * a.story * 0.8) * src.quest_story;
-      let ch = 0; ["easy", "medium", "hard"].forEach((k, i) => { if (rnd() < a.dch[i]) ch += dsp[k]; });
-      let gain = act + ch;
+    if (d % 7 === 0) { on = playDays(Math.round(a.pd * 7)); wch = draw(by("weekly"), P.sp.weekly_draw); word = draw(pool(ORDERS.orders, "weekly"), ORDERS.weekly_draw); }
+    if (on.includes(d % 7)) {
+      const orders = DIFF.flatMap(k => draw(pool(ORDERS.orders, "daily", k), 1)), chs = DIFF.flatMap(k => draw(pool(by("daily"), "daily", k), 1));
+      const open = [...orders, ...chs, ...wch, ...word, ...ms.filter(m => wk >= m.from)].filter(t => !full(t));
+      const want = e => open.some(t => t.c.event === e || t.c.event.startsWith("handin") && { mat: "Material", med: "Medical", val: "Valuable" }[e] === (t.c.tag || t.c.cat));
+      const n = playDay(a, run, want);
+      for (const t of [...orders, ...chs, ...wch, ...word]) add(t, n);
+      for (const m of ms) if (wk >= m.from) add(m, n);
+      const claimed = orders.filter(full).length;
+      for (const t of word) if (t.c.event === "quest_daily") t.count += claimed;
+      let gain = n.raid_extract * src.raid_extract + (n.raids - n.raid_extract) * src.raid_death + src.daily_claim + claimed * src.quest_daily + Math.round(n.raids * 0.3 * a.story * 0.8) * src.quest_story;
+      gain += sum(chs.filter(full), t => t.c.sp);
       const behind = (d / days) * tiers.length - tierOfSp(sp) >= P.sp.catchup.behind_tiers;
       if (behind) gain *= P.sp.catchup.mult;
       sp += Math.min(P.sp.daily_cap * (behind ? P.sp.catchup.mult : 1), gain);
-    }
-    if (d % 7 === 6) { // Wochenende: Wochenaufgaben, Wochenaufträge, Saison-Aufgaben
-      for (let i = 0; i < P.sp.weekly_draw; i++) if (rnd() < a.wch) sp += 600;
-      sp += Math.round(a.qwk * a.pd * 1.2) * src.quest_weekly * 0.7;
-      for (const m of ms) if (!m.done && wk >= m.from && rnd() < a.ms) { m.done = true; sp += m.sp; }
+      // Wochen- und Saisonaufgaben zählen nicht zum Tageslimit
+      for (const t of [...wch, ...ms]) if (!t.done && full(t)) { t.done = true; sp += t.c.sp; }
+      for (const t of word) if (!t.done && full(t)) { t.done = true; sp += src.quest_weekly; }
     }
     tierAt[d] = tierOfSp(sp);
     if (finish.day === null && sp >= cum[cum.length - 1]) finish.day = d + 1;

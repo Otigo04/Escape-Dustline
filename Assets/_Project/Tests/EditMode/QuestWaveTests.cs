@@ -96,7 +96,7 @@ namespace Dustline.Tests
         // ----- small packs -----
 
         [Test]
-        public void Wave_IsTheStoryAndTwoTraders_TheNextOpensWhenAllAreDone()
+        public void Wave_IsTheStoryAndTwoTraders_TheNextOpensWhenOneIsLeft()
         {
             var world = new FakeWorld().RanksAt(1);
             QuestBook book = new QuestBook(Pack(
@@ -112,11 +112,39 @@ namespace Dustline.Tests
             List<string> teaser = book.NextWave().Select(q => q.id).ToList();
             CollectionAssert.IsNotEmpty(teaser);
             CollectionAssert.IsEmpty(teaser.Intersect(first));
+            Assert.AreEqual(NextWaveNeed.AllButOne, book.NeedForNextWave());
             Finish(book, first[0]);
+            CollectionAssert.AreEquivalent(first.Skip(1), Offers(book), "two are left: nothing new yet");
             Finish(book, first[1]);
-            CollectionAssert.AreEqual(new[] { first[2] }, Offers(book), "nothing new before the last one is done");
-            Finish(book, first[2]);
-            CollectionAssert.AreEquivalent(teaser, Offers(book), "exactly what the teaser promised");
+            CollectionAssert.AreEquivalent(teaser.Append(first[2]), Offers(book), "what the teaser promised, and the one that is left stays");
+            Assert.AreEqual(NextWaveNeed.AllButOneOfTheNewest, book.NeedForNextWave());
+        }
+
+        [Test]
+        public void Leftovers_PileUpToTheCap_ThenNothingNewUntilThereIsRoom([Values(true, false)] bool taken)
+        {
+            var quests = new List<QuestDef>();
+            for (int i = 0; i < 40; i++)
+                quests.Add(Quest("Q" + i, QuestKinds.Givers[i % QuestKinds.Givers.Length]));
+            QuestBook book = new QuestBook(Pack(quests.ToArray()), new SavedQuests(), new FakeWorld().RanksAt(1));
+
+            // always leaves one of the newest wave
+            Offers(book);
+            for (int guard = 0; guard < 40 && book.Save.wave.Count(id => !book.IsDone(id)) > 1; guard++)
+            {
+                if (taken)
+                    foreach (string id in Offers(book))
+                        book.Accept(id);
+                Finish(book, book.Save.wave.First(id => !book.IsDone(id)));
+                Assert.LessOrEqual(Open(book), QuestBook.MaxOpen);
+            }
+            Assert.AreEqual(QuestBook.MaxOpen, Open(book));
+            Assert.AreEqual(NextWaveNeed.Room, book.NeedForNextWave());
+
+            List<string> open = book.Journal(QuestStatus.Active).Select(q => q.id).Concat(Offers(book)).ToList();
+            Finish(book, open[0]);
+            Assert.AreEqual(QuestBook.MaxOpen, Open(book), "one done, one new");
+            Assert.AreEqual(1, book.Journal(QuestStatus.Active).Select(q => q.id).Concat(Offers(book)).Except(open).Count());
         }
 
         [Test]
@@ -201,7 +229,7 @@ namespace Dustline.Tests
         // ----- the real quests, played to the end -----
 
         // Plays the whole pack: takes what is offered, finishes one, and so on. grow is asked when nothing is left to do.
-        static List<QuestDef> PlayThrough(QuestPack pack, FakeWorld world, Func<bool> grow, Func<int, int> pick, Action afterEach = null)
+        static List<QuestDef> PlayThrough(QuestPack pack, FakeWorld world, Func<bool> grow, Func<int, int> pick, Action afterEach = null, string skip = null)
         {
             QuestBook book = new QuestBook(pack, new SavedQuests(), world);
             var played = new List<QuestDef>();
@@ -222,7 +250,7 @@ namespace Dustline.Tests
                     Assert.AreEqual(QuestResult.Ok, book.Accept(q.id));
                 }
                 Assert.LessOrEqual(Open(book), QuestBook.MaxOpen, $"after {played.Count} quests");
-                List<QuestDef> running = book.Save.quests.Where(s => s.state == QuestState.Active).Select(s => book.Def(s.id)).Where(q => !q.secret).ToList();
+                List<QuestDef> running = book.Save.quests.Where(s => s.state == QuestState.Active).Select(s => book.Def(s.id)).Where(q => !q.secret && q.id != skip).ToList();
                 if (running.Count == 0)
                 {
                     if (!grow())
@@ -270,6 +298,21 @@ namespace Dustline.Tests
             QuestPack pack = Bundled();
             var world = new FakeWorld { Level = 60 }.RanksAt(5);
             AssertAll(pack, PlayThrough(pack, world, () => false, n => n - 1));
+        }
+
+        // One hard quest is never finished: everything that does not need it comes all the same.
+        [Test]
+        public void Bundled_OneQuestIsNeverFinished_TheRestGoesOn([Values("Q-QM-01-01", "Q-WD-01-01", "Q-SD-01-02", "Q-MAIN-3-02")] string hard)
+        {
+            QuestPack pack = Bundled();
+            Assert.IsNotNull(pack.Find(hard));
+            var blocked = new HashSet<string> { hard };
+            while (pack.quests.Count(q => !blocked.Contains(q.id) && q.after.Exists(blocked.Contains) && blocked.Add(q.id)) > 0) { }
+
+            var world = new FakeWorld { Level = 60 }.RanksAt(5);
+            List<QuestDef> played = PlayThrough(pack, world, () => false, n => 0, skip: hard);
+            var missing = pack.quests.Where(q => !q.secret && !q.auto && !blocked.Contains(q.id) && !played.Contains(q)).Select(q => q.id).ToList();
+            Assert.IsEmpty(missing, string.Join(", ", missing));
         }
 
         [Test]

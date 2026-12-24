@@ -44,6 +44,18 @@ namespace Dustline.Quests
         Done
     }
 
+    // What opens the next wave of quests (QuestBook.NeedForNextWave).
+    public enum NextWaveNeed
+    {
+        AllButOne,
+        // there are older quests as well, they do not count
+        AllButOneOfTheNewest,
+        // too many quests are open
+        Room,
+        // a level or a trader rank
+        Unlock
+    }
+
     public enum QuestResult
     {
         Ok,
@@ -60,8 +72,8 @@ namespace Dustline.Quests
     // state machine runs in tests: Locked -> Available -> (Accept) Active -> Ready -> (Claim) Done. Raids report through
     // ApplyRaid once they end; goods, ranks and the tutorial are read live from the world.
     // Quests come in small waves (Orhan, feedback 0.6.1): the next step of the main story and one quest each of two traders,
-    // on the same map where possible. Once all of them are done the next wave opens, so at most MaxOpen quests are offered
-    // or running. A save from before that keeps every quest it has taken; nothing new comes until there is room again.
+    // on the same map where possible. Once only one of them is left the next wave opens, so one hard quest holds nothing
+    // up. At most MaxOpen quests are offered or running: with more leftovers the next wave is smaller or waits. A save from before that keeps every quest it has taken; nothing new comes until there is room again.
     public class QuestBook
     {
         // a wave with a step of the main story; without one it is a quest smaller
@@ -170,7 +182,7 @@ namespace Dustline.Quests
             if (Save.Find(q.id) != null)
                 return false;
             UpdateWave();
-            return Save.wave.Contains(q.id) && Requirement(q) == null;
+            return (Save.wave.Contains(q.id) || Save.leftover.Contains(q.id)) && Requirement(q) == null;
         }
 
         // Is this quest of the wave still to be done? One that cannot be taken any more (its trader was torn down) does not
@@ -187,39 +199,63 @@ namespace Dustline.Quests
         // what the last look for quests that found nothing new was based on, so nobody looks again before something changed
         int lastLook;
 
-        // Opens the next wave once every quest of the last one is done. A wave that found too few quests (at the start only
-        // one trader is built) is filled up as long as none of it is done.
-        void UpdateWave()
+        // Quests of the wave still to be done, and whether one of it is done already.
+        int WavePending(out bool started)
         {
             int pending = 0;
-            bool started = false;
+            started = false;
             foreach (string id in Save.wave)
             {
                 if (Pending(id))
                     pending++;
                 started |= IsDone(id);
             }
-            if (pending > 0 && (started || pending >= WaveSize))
+            return pending;
+        }
+
+        // Is this wave far enough for new quests? With one quest left the next wave opens. One that found too few quests (at
+        // the start only one trader is built) is filled up as long as none of it is done.
+        static bool WaveOver(int pending, bool started) => started ? pending <= 1 : pending < WaveSize;
+
+        // How many more quests may open now.
+        int Room()
+        {
+            int offered = 0;
+            foreach (List<string> list in new[] { Save.wave, Save.leftover })
+                foreach (string id in list)
+                    if (Save.Find(id) == null && Pending(id))
+                        offered++;
+            return MaxOpen - RunningCount() - offered;
+        }
+
+        void UpdateWave()
+        {
+            int pending = WavePending(out bool started);
+            if (!WaveOver(pending, started))
                 return;
             int look = Look();
             if (look == lastLook)
                 return;
-
+            int room = Room();
             var wave = new List<QuestDef>();
-            foreach (string id in Save.wave)
-                if (pending > 0 && Pending(id))
-                    wave.Add(Def(id));
-            int offered = 0;
-            foreach (QuestDef q in wave)
-                if (Save.Find(q.id) == null)
-                    offered++;
+            // nothing done yet: more quests for the same wave. Otherwise a new one, and what is left stays open beside it
+            if (!started)
+                foreach (string id in Save.wave)
+                    if (Pending(id))
+                        wave.Add(Def(id));
             int before = wave.Count;
-            Fill(wave, before + MaxOpen - RunningCount() - offered, null);
+            if (room > 0)
+                Fill(wave, before + room, null);
             if (wave.Count == before)
             {
                 lastLook = look;
                 return;
             }
+            if (started)
+                foreach (string id in Save.wave)
+                    if (!IsDone(id) && !Save.leftover.Contains(id))
+                        Save.leftover.Add(id);
+            Save.leftover.RemoveAll(IsDone);
             Save.wave.Clear();
             foreach (QuestDef q in wave)
                 Save.wave.Add(q.id);
@@ -251,7 +287,7 @@ namespace Dustline.Quests
         {
             var open = new List<QuestDef>();
             foreach (QuestDef q in order)
-                if (!q.auto && !wave.Contains(q) && (done == null || !done.Contains(q.id)) && Save.Find(q.id) == null && MapsReady(q) && Requirement(q, done) == null)
+                if (!q.auto && !wave.Contains(q) && !Save.wave.Contains(q.id) && !Save.leftover.Contains(q.id) && (done == null || !done.Contains(q.id)) && Save.Find(q.id) == null && MapsReady(q) && Requirement(q, done) == null)
                     open.Add(q);
             if (open.Count == 0)
                 return;
@@ -281,11 +317,11 @@ namespace Dustline.Quests
             foreach (SavedQuest s in Save.quests)
                 if (Def(s.id) is QuestDef had)
                     served[had.giver]++;
-            // the teaser looks past quests that are offered but not taken yet
-            if (done != null)
-                foreach (string id in done)
-                    if (Save.Find(id) == null && Def(id) is QuestDef soon)
-                        served[soon.giver]++;
+            // offered and not taken yet counts as well
+            foreach (List<string> list in new[] { Save.wave, Save.leftover })
+                foreach (string id in list)
+                    if (Save.Find(id) == null && Def(id) is QuestDef offered)
+                        served[offered.giver]++;
             var traders = new List<string>(givers);
             traders.Remove(QuestKinds.Mara);
             foreach (bool sameMap in new[] { true, false })
@@ -311,17 +347,41 @@ namespace Dustline.Quests
             }
         }
 
-        // The teaser: the quests that open once everything offered and running is done. If nothing does yet, the first one
-        // that waits for a level or a trader (LockReason says for what). Empty at the very end.
+        // What the player has to do for the next wave, for the line above the teaser.
+        public NextWaveNeed NeedForNextWave()
+        {
+            UpdateWave();
+            int pending = WavePending(out bool started);
+            if (WaveOver(pending, started))
+                return Room() <= 0 ? NextWaveNeed.Room : NextWaveNeed.Unlock;
+            return Leftovers() > 0 ? NextWaveNeed.AllButOneOfTheNewest : NextWaveNeed.AllButOne;
+        }
+
+        // Open quests from before this wave.
+        int Leftovers()
+        {
+            int n = 0;
+            foreach (string id in Save.leftover)
+                if (Save.Find(id) == null && Pending(id))
+                    n++;
+            foreach (SavedQuest s in Save.quests)
+                if (IsRunning(s, out _) && !Save.wave.Contains(s.id))
+                    n++;
+            return n;
+        }
+
+        // The teaser: what the open quests lead to. One that needs the very quest that is left comes a little later (its
+        // Requirement says so). If nothing follows yet, the first one that waits for a level or a trader. Empty at the end.
         public List<QuestDef> NextWave()
         {
             UpdateWave();
             var done = new HashSet<string>(Save.wave);
+            done.UnionWith(Save.leftover);
             foreach (SavedQuest s in Save.quests)
                 if (IsRunning(s, out _))
                     done.Add(s.id);
             var wave = new List<QuestDef>();
-            Fill(wave, MaxOpen, done);
+            Fill(wave, Math.Max(1, MaxOpen - 1 - Leftovers()), done);
             if (wave.Count == 0)
                 foreach (QuestDef q in order)
                     if (!q.auto && !done.Contains(q.id) && Save.Find(q.id) == null && MapsReady(q) && q.after.TrueForAll(id => IsDone(id) || done.Contains(id)))
@@ -339,7 +399,7 @@ namespace Dustline.Quests
             if (next != null)
                 return next;
             foreach (QuestDef q in order)
-                if (q.giver == giver && !q.auto && Save.Find(q.id) == null && MapsReady(q) && !Save.wave.Contains(q.id))
+                if (q.giver == giver && !q.auto && Save.Find(q.id) == null && MapsReady(q) && !Save.wave.Contains(q.id) && !Save.leftover.Contains(q.id))
                     return q;
             return null;
         }
@@ -351,8 +411,8 @@ namespace Dustline.Quests
             return reason ?? (Offered(q) ? null : "After your open quests");
         }
 
-        // The level or the trader rank a quest still waits for, null when only other quests stand before it.
-        public string WaitsFor(QuestDef q) => RankReason(q) ?? LevelReason(q);
+        // The level, the trader rank or the quest it still waits for, null when it only waits for its wave.
+        public string WaitsFor(QuestDef q) => RankReason(q) ?? LevelReason(q) ?? Requirement(q);
 
         // What the quest itself asks for before it can be offered, null when all of that is met.
         // done: quests that count as done already.
@@ -754,7 +814,7 @@ namespace Dustline.Quests
             UpdateWave();
             var list = new List<QuestDef>();
             foreach (string giver in givers)
-                foreach (string id in Save.wave)
+                foreach (string id in Save.wave.Concat(Save.leftover))
                     if (Def(id) is QuestDef q && q.giver == giver && Status(q) == QuestStatus.Available)
                         list.Add(q);
             return list;

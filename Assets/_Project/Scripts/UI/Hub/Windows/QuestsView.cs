@@ -116,12 +116,13 @@ namespace Dustline.UI
             }
             if (quests.Count == 0 && deliveries.Count == 0)
                 list.Add(WindowParts.Hint(anyOpen ? "No open quest fits the filter." : story ? "Mara has nothing for you right now."
-                    : journal ? "No open quests right now." : "Nothing for you right now. Finish your open quests first."));
+                    : journal ? "No open quests right now." : "Nothing for you right now. Work on your open quests first."));
 
             if (next.Count > 0)
             {
-                bool waits = book.RunningCount() > 0 || book.Journal(QuestStatus.Available).Count > 0;
-                list.Add(UiKit.Text(waits ? "Finish the open quests, then:" : "Next", "quest-chapter", "quest-next"));
+                // a trader's next quest does not have to be in the next wave
+                bool soon = giver == null || book.NextWave().Contains(next[0]);
+                list.Add(UiKit.Text(soon ? NextTitle(book.NeedForNextWave()) : "Later", "quest-chapter", "quest-next"));
                 foreach (QuestDef q in next)
                     list.Add(Card(ctx, book, q, false));
             }
@@ -270,6 +271,17 @@ namespace Dustline.UI
         const float JournalTop = 96f;
         const float TraderTop = 128f;
 
+        static string NextTitle(NextWaveNeed need)
+        {
+            switch (need)
+            {
+                case NextWaveNeed.AllButOne: return "When only one quest is left:";
+                case NextWaveNeed.AllButOneOfTheNewest: return "When only one of the newest is left:";
+                case NextWaveNeed.Room: return $"{QuestBook.MaxOpen} quests at most. Finish one, then:";
+                default: return "Next";
+            }
+        }
+
         // The first time a page shows, the picked card is scrolled into view (the journal opened at a quest far down).
         // After that the list keeps the place the player scrolled to (ModalHost restores it on every rebuild).
         void RevealPick(ScrollView list, QuestDef pick)
@@ -378,7 +390,7 @@ namespace Dustline.UI
         // the first open objective with its count, or why it is locked
         static string SubLine(QuestBook book, QuestDef q, QuestStatus status)
         {
-            // the next ones stand under "Finish the open quests": only a level or a rank is worth a word
+            // the next ones stand under NextTitle: what else they wait for, or their map
             if (status == QuestStatus.Locked)
                 return book.WaitsFor(q) ?? QuestLines.MapShort(QuestLines.MapOf(q));
             if (status == QuestStatus.Done)
