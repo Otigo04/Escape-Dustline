@@ -235,3 +235,10 @@ Committet, **nicht gepusht** (Abnahme durch Orhan offen). 220 EditMode-Tests gr�
 - **NPC-Porträts:** `Dustline > Render NPC Portraits` -> `Resources/Portraits`. Nach Änderungen am NPC-Aussehen neu ausführen.
 - **Modelle:** `tools/blender/make_camp.py` (Zelt, Wegweiser, Shop-Icons).
 
+## Quest-Aktionen mit Knopf (Feedback-Runde 3, Branch `fb3/quests`)
+
+- **Regel:** Was man im Raid mit den Händen tut, braucht einen Knopf und dauert immer 15 s (`QuestActions.Seconds`): jedes `PLACE` und jedes `VISIT` mit dem Feld `action` (Wort aus `QuestActions`, z. B. `read`, `hack`), optional `thing` (woran). `hold` gilt nur noch für `VISIT` ohne `action`: hingehen, halten, warten bleibt automatisch.
+- **Aufbau:** `QuestActions` (Regeln, Zeitablauf `QuestActionRun`, ohne Unity), `QuestRaidDirector.JobHere/CanDo/Finish` (Orte, Items), `UI/Hub/QuestInteraction` (Knopf an der Stelle von SEARCH, eine Reihe höher, solange SEARCH oder eine Tür dort steht). Abbruch: laufen, zielen, Rolle, heilen, Treffer, Knopf „Cancel“. Items verschwinden erst am Ende, auch aus dem Safe.
+- **Ursache des alten Fehlers:** Die Zone lief von selbst, legte beim Durchlaufen nach 3 bis 6 s ab, war nach einem Teil der Stücke für den ganzen Raid zu und sagte nichts, wenn das Item fehlte.
+- **Markierung:** `Fx/QuestSpotMarker`, dünner durchsichtiger Ring (höchstens 2,2 m), weg sobald man im Ort steht.
+- `tools/quest_audit.py` prüft `action`, `thing` und `hold`.
