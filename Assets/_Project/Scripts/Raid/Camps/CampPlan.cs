@@ -50,7 +50,7 @@ namespace Dustline.Raid
                 } },
             { "suburbs", new[]
                 {
-                    new Site("field_edge", 26.1f, 0f, -73.1f, CampSize.Medium, 0f),
+                    new Site("field_edge", 22.7f, 0f, -60.5f, CampSize.Medium, 0f),
                     new Site("west_gardens", -37.1f, 0f, -73.4f, CampSize.Medium, 0f),
                     new Site("church_green", -6.4f, 0f, -5.1f, CampSize.Medium, 180f)
                 } },
@@ -116,7 +116,7 @@ namespace Dustline.Raid
                     new Site("den_side", -69.1f, 0.1f, 30.1f, CampSize.Small, 90f),
                     new Site("middle", 33.1f, 0f, 0.4f, CampSize.Small, 0f),
                     new Site("lift", 64.6f, 0f, 6.1f, CampSize.Small, 270f),
-                    new Site("ice_edge", -18.4f, 0f, 5.9f, CampSize.Small, 180f),
+                    new Site("ice_edge", -22.4f, 0f, 5.9f, CampSize.Small, 180f),
                     new Site("shore", -61.4f, 0f, 2.1f, CampSize.Small, 90f)
                 } },
             { "checkpoint", new[]

@@ -942,6 +942,23 @@ namespace Dustline.Quests
             return list;
         }
 
+        // What the raid HUD shows on this map: the tracked quests with something left to do here, else the first running ones
+        // that have. A quest of another map would only be in the way.
+        public List<QuestDef> ShownOn(string map)
+        {
+            var here = new List<QuestDef>();
+            foreach ((QuestDef quest, int _, QuestObjective _) in RaidWork(map))
+                if (!here.Contains(quest))
+                    here.Add(quest);
+            List<QuestDef> tracked = here.FindAll(q => IsTracked(q.id));
+            if (tracked.Count > 0)
+                return tracked;
+            here.RemoveAll(q => q.secret);
+            if (here.Count > QuestPack.MaxTracked)
+                here.RemoveRange(QuestPack.MaxTracked, here.Count - QuestPack.MaxTracked);
+            return here;
+        }
+
         // Whether a quest has something to do in a raid (only those show in the raid HUD).
         public bool HasRaidWork(QuestDef q)
         {

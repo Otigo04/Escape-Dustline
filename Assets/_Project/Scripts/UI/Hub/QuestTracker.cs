@@ -161,7 +161,7 @@ namespace Dustline.UI
             nextRefresh = Time.unscaledTime + 0.25f;
 
             RaidReport live = director.LiveReport();
-            List<QuestDef> quests = book.TrackedOrRunning();
+            List<QuestDef> quests = book.ShownOn(live.Map);
             for (int i = 0; i < rows.Count; i++)
             {
                 bool shown = i < quests.Count;

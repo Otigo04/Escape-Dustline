@@ -1189,6 +1189,21 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void TheRaidHud_ShowsOnlyQuestsOfThisMap()
+        {
+            QuestObjective north = O("KILL"), south = O("KILL");
+            north.maps.Add("north");
+            south.maps.Add("south");
+            QuestBook book = Book(Pack(Quest("A", north), Quest("B", south)));
+            book.Accept("A");
+            book.Accept("B");
+            book.Track("B", false);
+            CollectionAssert.AreEqual(new[] { "A" }, book.ShownOn("north").ConvertAll(q => q.id));
+            CollectionAssert.AreEqual(new[] { "B" }, book.ShownOn("south").ConvertAll(q => q.id), "not tracked, but the only one here");
+            Assert.IsEmpty(book.ShownOn("east"));
+        }
+
+        [Test]
         public void Preview_ShowsTheRaidSoFar_WithoutChangingTheSave()
         {
             QuestDef q = Quest("Q1", O("KILL", 5));
