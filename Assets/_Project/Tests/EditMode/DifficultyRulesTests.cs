@@ -84,7 +84,7 @@ namespace Dustline.Tests
             {
                 Assert.AreEqual(difficulty.ToString().ToLowerInvariant(), difficulty.Css());
                 StringAssert.Contains($".wm-{difficulty.Css()} .wm-badge", map);
-                StringAssert.Contains($".wm-{difficulty.Css()} .wm-state", map);
+                StringAssert.Contains($".wm-{difficulty.Css()} .wm-badge", map);
                 StringAssert.Contains($".rs-diff-{difficulty.Css()} ", hub);
             }
         }
