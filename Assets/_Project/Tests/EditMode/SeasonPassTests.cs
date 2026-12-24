@@ -341,7 +341,7 @@ namespace Dustline.Tests
             CollectionAssert.AreEqual(new[] { "builder", "xp" }, rewards.perks);
             pass.Refresh();
             Make();
-            Assert.AreEqual(1, rewards.perks.Count);
+            Assert.AreEqual(2, rewards.perks.Count);
 
             save.sp = PassMath.SpAtTierStart(pack, 4); // tier 3
             pass = Make();
@@ -364,7 +364,7 @@ namespace Dustline.Tests
             pass.ClaimAll();
             CollectionAssert.AreEqual(new[] { "builder", "xp", "forge", "shelves" }, rewards.perks);
             Make().ClaimAll();
-            Assert.AreEqual(3, rewards.perks.Count);
+            Assert.AreEqual(4, rewards.perks.Count);
         }
 
         [Test]

@@ -127,12 +127,16 @@
     { "id": "mara_voice", "giver": "mara", "name": "The Voice at Night",
       "quests": [ "Q-MAIN-6-01", "Q-MAIN-6-02", "Q-MAIN-6-03", "Q-MAIN-6-04", "Q-MAIN-6-05", "Q-MAIN-6-06" ] },
     { "id": "mara_harbor", "giver": "mara", "name": "The Banana Boat",
-      "quests": [ "Q-MAIN-13-01", "Q-MAIN-13-02", "Q-MAIN-13-03", "Q-MAIN-13-04", "Q-MAIN-13-07", "Q-MAIN-13-05", "Q-MAIN-13-06" ] },
+      "quests": [ "Q-MAIN-13-01", "Q-MAIN-13-02", "Q-MAIN-13-03", "Q-MAIN-13-04", "Q-MAIN-13-05", "Q-MAIN-13-06" ] },
+    { "id": "mara_mungel", "giver": "mara", "name": "The Tired Cook",
+      "quests": [ "Q-MAIN-13-07" ] },
     { "id": "mara_oldtown", "giver": "mara", "name": "The Town Clock",
       "quests": [ "Q-MAIN-11-01", "Q-MAIN-11-02", "Q-MAIN-11-03", "Q-MAIN-11-04", "Q-MAIN-11-05", "Q-MAIN-11-06" ] },
     { "id": "mara_forest", "giver": "mara", "name": "Sixty-Four",
       "quests": [ "Q-MAIN-9-01", "Q-MAIN-9-02", "Q-MAIN-9-03", "Q-MAIN-9-04", "Q-MAIN-9-05", "Q-MAIN-9-06" ] },
     { "id": "mara_checkpoint", "giver": "mara", "name": "Number 317",
-      "quests": [ "Q-MAIN-12-01", "Q-MAIN-12-02", "Q-MAIN-12-03", "Q-MAIN-12-04", "Q-MAIN-12-05", "Q-MAIN-12-07", "Q-MAIN-12-06" ] }
+      "quests": [ "Q-MAIN-12-01", "Q-MAIN-12-02", "Q-MAIN-12-03", "Q-MAIN-12-04", "Q-MAIN-12-05", "Q-MAIN-12-06" ] },
+    { "id": "mara_paulingo", "giver": "mara", "name": "The Man in the Mask",
+      "quests": [ "Q-MAIN-12-07" ] }
   ]
 }

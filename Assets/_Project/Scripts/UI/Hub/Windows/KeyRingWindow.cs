@@ -16,6 +16,7 @@ namespace Dustline.UI
             KeyRing ring = Ctx.State.Keys;
             body.Add(WindowParts.Hint("Keys you bring home hang here. They take no space, are with you in every raid and are not lost when you die."));
             var list = new ScrollView(ScrollViewMode.Vertical);
+            DragScroll.Enable(list);
             DragScroll.Keep(list, "key-ring");
             list.AddToClassList("trade-list");
             body.Add(list);
