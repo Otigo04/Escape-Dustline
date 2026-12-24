@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The faces of the people who talk (Resources/Portraits, rendered by Dustline > Render NPC Portraits).
+    // The faces of the people who talk (Resources/Portraits: drawn pictures, the rest rendered by Dustline > Render NPC Portraits).
     public static class Portraits
     {
         // The file name for a speaker: "Mara (radio)" and "Camp Elder" are both Mara.
@@ -45,11 +45,10 @@ namespace Dustline.UI
             VisualElement face = round.Q("face");
             bool found = !string.IsNullOrEmpty(giver) && Apply(face, Quests.QuestKinds.GiverName(giver));
             round.style.display = found ? DisplayStyle.Flex : DisplayStyle.None;
-            // Mara's picture is a close-up already
-            bool closeUp = giver == Quests.QuestKinds.Mara;
-            face.style.width = face.style.height = Length.Percent(closeUp ? 100f : 170f);
-            face.style.left = Length.Percent(closeUp ? 0f : giver == "weapon_dealer" ? -48f : -37f);
-            face.style.top = Length.Percent(closeUp ? 0f : -2f);
+            face.style.width = face.style.height = Length.Percent(170f);
+            // the heads do not all sit in the middle of their picture
+            face.style.left = Length.Percent(giver == "weapon_dealer" ? -48f : giver == Quests.QuestKinds.Mara ? -30f : -37f);
+            face.style.top = Length.Percent(-2f);
         }
 
         // Sets the face as the element's background. False if there is none for this speaker.

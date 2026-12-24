@@ -12,11 +12,12 @@ using UnityEngine.SceneManagement;
 namespace Dustline.EditorTools
 {
     // Photographs the head of every NPC for the dialogs: Resources/Portraits/<npc id>.png.
-    // Run again after changing an NPC's look (HubLayout) or the character model.
+    // Run again after changing an NPC's look (HubLayout) or the character model. Drawn portraits are left alone.
     public static class PortraitRenderer
     {
         const string Folder = "Assets/_Project/Resources/Portraits";
         const int Size = 256;
+        static readonly string[] Drawn = { "elder", "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer" };
 
         [MenuItem("Dustline/Render NPC Portraits")]
         public static void Render()
@@ -46,6 +47,8 @@ namespace Dustline.EditorTools
 
         static void Shoot(HubLayout.Npc npc, GameObject model, CosmeticCatalog cosmetics)
         {
+            if (System.Array.IndexOf(Drawn, npc.Id) >= 0)
+                return;
             Scene stage = EditorSceneManager.NewPreviewScene();
             var target = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             try
