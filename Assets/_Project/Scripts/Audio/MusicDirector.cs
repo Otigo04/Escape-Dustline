@@ -19,6 +19,8 @@ namespace Dustline.Audio
     {
         // Combat music stays this long after the last enemy lost interest, so it does not flicker.
         public const float CombatHold = 10f;
+        // The music of a boss is his: it goes with him, a moment after he fell or let go of the player.
+        public const float BossHold = 4f;
         public const float NightDarkness = 0.5f;
 
         // Fade times in seconds.
@@ -46,6 +48,19 @@ namespace Dustline.Audio
 
         static readonly string[] harbor = { "music_explore_03", "music_explore_09", "music_explore_12", "music_explore_14" };
 
+        // Every boss has his own piece (one or two): whoever hears it knows who is coming. The Industrial Zone has three bosses
+        // and three pieces. The first bosses get those that start at full strength; music_boss_01 takes its time.
+        static readonly string[] warlord = { "music_boss_03" };
+        static readonly string[] captain = { "music_boss_02" };
+        static readonly string[] reaper = { "music_boss_06", "music_boss_01" };
+        static readonly string[] foundry = { "music_boss_05", "music_boss_08", "music_boss_03" };
+        static readonly string[] switchman = { "music_boss_04" };
+        static readonly string[] powderman = { "music_boss_05" };
+        static readonly string[] mungel = { "music_boss_08" };
+        static readonly string[] bullnuss = { "music_boss_07" };
+        static readonly string[] poacher = { "music_boss_06" };
+        static readonly string[] paulingo = { "music_boss_07", "music_boss_03" };
+
         // The night tracks plus a dark one that suits the map.
         static readonly string[] nightDrone = { "music_night_01", "music_night_02", "music_explore_07" };
         static readonly string[] nightMenace = { "music_night_01", "music_night_02", "music_explore_08" };
@@ -57,7 +72,7 @@ namespace Dustline.Audio
                 return MusicMood.Base;
             if (!IsRaid(scene))
                 return MusicMood.None;
-            if (sinceBoss < CombatHold)
+            if (sinceBoss < BossHold)
                 return MusicMood.Boss;
             if (sinceCombat < CombatHold)
                 return MusicMood.Combat;
@@ -113,6 +128,23 @@ namespace Dustline.Audio
                 }
             }
 
+            else if (mood == MusicMood.Boss)
+            {
+                switch (scene)
+                {
+                    case Core.SceneNames.Raid: return warlord;
+                    case Core.SceneNames.RaidSuburbs: return captain;
+                    case Core.SceneNames.RaidHarvest: return reaper;
+                    case Core.SceneNames.RaidIndustrial: return foundry;
+                    case Core.SceneNames.RaidDepot: return switchman;
+                    case Core.SceneNames.RaidQuarry: return powderman;
+                    case Core.SceneNames.RaidHarbor: return mungel;
+                    case Core.SceneNames.RaidOldTown: return bullnuss;
+                    case Core.SceneNames.RaidForest: return poacher;
+                    case Core.SceneNames.RaidCheckpoint: return paulingo;
+                }
+            }
+
             return null;
         }
 
@@ -152,8 +184,9 @@ namespace Dustline.Audio
             switch (mood)
             {
                 case MusicMood.Base: return 0.7f;
-                case MusicMood.Combat:
-                case MusicMood.Boss: return 0.5f;
+                case MusicMood.Combat: return 0.5f;
+                // clearly above the music of an ordinary fight, or nobody notices the change
+                case MusicMood.Boss: return 0.72f;
                 default: return 0.4f;
             }
         }

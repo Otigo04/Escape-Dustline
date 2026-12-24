@@ -366,6 +366,7 @@ namespace Dustline.Enemies
                 if (player == null || player.IsDead)
                     player = FindPlayer();
                 Leashed = player != null && homeSet && BossMath.OutOfLeash(home, player.transform.position, BossMath.Leash(leash, IsProvoked), Leashed);
+                Self.LetsGo = Leashed;
                 // four times a second is enough for the health bar
                 if (BossMath.Heals(Leashed, IsProvoked) && Body.Fraction < 1f)
                     Body.Heal(BossMath.Healing(Body.Max, 0.25f));

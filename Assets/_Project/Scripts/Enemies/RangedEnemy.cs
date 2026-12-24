@@ -159,6 +159,23 @@ namespace Dustline.Enemies
         // A boss who jumps after the player does not forget him behind a crate, once the fight has begun.
         public bool Relentless { get; set; }
         const float RelentlessWithin = 20f;
+        // Set by a boss while he walks home, the player is out of his arena.
+        public bool LetsGo
+        {
+            get => letsGo;
+            set
+            {
+                if (value && !letsGo && engaged)
+                    BossFightOver();
+                letsGo = value;
+            }
+        }
+        bool letsGo;
+
+        // The boss fell or let go: the music fades now and does not go through the hold of a fight first. Whoever is still
+        // fighting (his guards, another boss) sets the times again in the next frame.
+        static void BossFightOver() => PlayerEngagedAt = BossEngagedAt = float.NegativeInfinity;
+
         // How fast it walks: 1 = normal. Set by an ability.
         public float MovePace { get; set; } = 1f;
 
@@ -441,6 +458,8 @@ namespace Dustline.Enemies
 
             if (mind != null)
                 Think();
+            if (engaged && targetIsPlayer && target != null && !target.IsDead)
+                FightsPlayer();
 
             // thrown by a blast: nothing but the fall
             if (knock != null && knock.IsStaggered)
@@ -629,14 +648,17 @@ namespace Dustline.Enemies
             mind.Tick(sense);
             engaged = mind.State == MindState.Engaged;
             Dustline.Raid.SnowTracks.Hunt(ref trail, this);
-            if (engaged && targetIsPlayer)
-            {
-                PlayerEngagedAt = Time.time;
-                if (definition.Rank == EnemyRank.Boss)
-                    BossEngagedAt = Time.time;
-            }
-
             BarkOnChange(mind.State);
+        }
+
+        // The music listens. A boss on his way home (LetsGo) is no fight any more.
+        void FightsPlayer()
+        {
+            if (LetsGo)
+                return;
+            PlayerEngagedAt = Time.time;
+            if (definition.Rank == EnemyRank.Boss)
+                BossEngagedAt = Time.time;
         }
 
         // Says what changed: the player (or the other faction) spotted, a noise heard, the player lost.
@@ -1399,6 +1421,9 @@ namespace Dustline.Enemies
             burstLeft = 0;
             controller.enabled = false;
             enabled = false;
+            // his music ends with him; another boss who is still fighting brings it back in the same moment
+            if (definition != null && definition.Rank == EnemyRank.Boss)
+                BossFightOver();
 
             // the body stays and can be searched like a container
             if (definition != null && definition.Corpse != null)
