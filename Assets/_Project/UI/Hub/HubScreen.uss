@@ -504,6 +504,7 @@
 .gv-head { flex-direction: row; align-items: center; height: 58px; margin-bottom: 8px; align-self: stretch; }
 .gv-head-icon { width: 50px; height: 50px; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
 .gv-title { font-size: 34px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 18px; }
+.gv-head > .gv-title { flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gv-info { font-size: 28px; color: rgb(188, 178, 162); -unity-font-style: bold; margin-right: 14px; flex-grow: 1; white-space: nowrap; }
 .gv-info.full { color: rgb(255, 120, 100); }
 .gv-grid { border-width: 2px; border-color: rgba(240, 206, 160, 0.14); border-radius: 8px; background-color: rgba(11, 10, 8, 0.6); flex-shrink: 0; }
@@ -522,13 +523,14 @@
 .gv-hint { flex-grow: 1; font-size: 24px; color: rgb(189, 178, 161); -unity-text-align: middle-center; white-space: normal; }
 .gv-detail-head { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 8px; }
 .gv-detail-icon { width: 72px; height: 72px; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
-.gv-detail-name { flex-shrink: 1; font-size: 28px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: normal; margin: 0; }
-.gv-detail-sub { flex-shrink: 0; font-size: 21px; color: rgb(202, 192, 175); white-space: normal; -unity-text-align: middle-left; margin: 2px 0; }
+.gv-detail-name { flex-shrink: 1; font-size: 32px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: normal; margin: 0; }
+.gv-detail-sub { flex-shrink: 0; font-size: 25px; color: rgb(202, 192, 175); white-space: normal; -unity-text-align: middle-left; margin: 2px 0; }
 .gv-detail-sub.broken { color: rgb(255, 110, 90); -unity-font-style: bold; }
-.gv-detail-about { flex-shrink: 1; font-size: 20px; color: rgb(169, 158, 142); white-space: normal; overflow: hidden; -unity-text-align: upper-left; margin: 6px 0 0 0; }
-.gv-buttons { flex-grow: 1; flex-shrink: 0; flex-direction: column; justify-content: flex-end; align-items: stretch; margin-top: 8px; }
-.gv-buttons .btn { margin: 8px 0 0 0; }
-.gv-buttons .gv-detail-sub { -unity-text-align: middle-center; }
+.gv-detail-about { font-size: 24px; color: rgb(202, 192, 175); white-space: normal; -unity-text-align: upper-left; margin: 6px 0 0 0; }
+.gv-buttons { flex-grow: 0; flex-shrink: 0; flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-top: 8px; }
+.gv-buttons .btn { width: 100%; margin: 8px 0 0 0; }
+.gv-buttons .btn.half { width: 48.5%; padding-left: 4px; padding-right: 4px; font-size: 31px; }
+.gv-buttons .gv-detail-sub { width: 100%; -unity-text-align: middle-center; }
 
 /* Raid briefing: low gear cards, so the buttons stay on screen */
 .slot-row.compact .slot { min-height: 178px; padding: 10px; }
@@ -957,7 +959,15 @@
 .trade-lock { font-size: 30px; -unity-font-style: bold; color: rgb(236, 110, 90); }
 .trade-side { width: 480px; flex-shrink: 0; margin-left: 10px; padding: 14px 20px; align-items: center; border-radius: 22px; background-color: rgba(0, 0, 0, 0.3); }
 .trade-side > * { flex-shrink: 0; }
-.trade-side > .trade-stats { flex-shrink: 1; min-height: 0; overflow: hidden; }
+.trade-side > .about { align-self: stretch; margin: 8px 0; min-height: 64px; }
+.trade-about { font-size: 27px; color: rgb(224, 214, 198); white-space: normal; -unity-text-align: upper-left; margin: 0 0 8px 0; padding: 0; }
+.trade-get { flex-direction: row; align-items: center; justify-content: center; }
+.trade-get .trade-label { margin: 0 14px 0 0; }
+.trade-note { font-size: 24px; color: rgb(202, 192, 175); white-space: normal; -unity-text-align: middle-center; margin: 6px 0 0 0; }
+.trade-place { font-size: 24px; color: rgb(150, 214, 255); -unity-text-align: middle-center; white-space: normal; margin: 0; padding: 0; }
+/* what an item does and its description, in a side panel (WindowParts.About): scrolls instead of being cut */
+.about { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; padding-right: 12px; }
+.about-stats { color: rgb(255, 238, 205); }
 .trade-pick { flex-direction: row; align-items: center; align-self: stretch; }
 .trade-pick-text { flex-grow: 1; flex-shrink: 1; margin-left: 14px; }
 .trade-pick .trade-title, .trade-pick .trade-label { -unity-text-align: middle-left; margin: 0; }
@@ -1130,12 +1140,11 @@
 .window.full.inventory .window-header { right: 16px; top: 10px; }
 .gv-detail.idle { background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
 /* the detail panel under the right grid: facts on the left, buttons on the right */
-.gv-detail.below { align-self: stretch; margin: 0; flex-direction: row; }
-.gv-detail-info { flex-shrink: 1; }
-.gv-detail.below .gv-detail-info { width: 44%; padding-right: 14px; }
+.gv-detail.below { align-self: flex-start; margin: 0 10px; flex-direction: row; }
+.gv-detail-info { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
+.gv-detail.below .gv-detail-info { flex-grow: 0; flex-basis: auto; width: 44%; padding-right: 14px; }
 .gv-detail.below .gv-buttons { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-content: flex-end; align-items: center; flex-shrink: 1; width: 56%; margin-top: 0; }
-.gv-detail.below .gv-buttons .btn { margin: 6px 0 0 8px; }
-.gv-detail.below .gv-buttons .btn { font-size: 29px; padding: 10px 18px; margin: 5px 0 0 6px; }
+.gv-detail.below .gv-buttons .btn { width: auto; font-size: 29px; padding: 10px 18px; margin: 5px 0 0 6px; }
 .gv-detail.below .gv-detail-name { font-size: 29px; }
 .gv-detail.below .gv-detail-head { margin-bottom: 0; }
 .gv-detail.below .gv-detail-icon { width: 60px; height: 60px; }
@@ -1177,6 +1186,8 @@
 .trade-tile .price-icon { width: 46px; height: 46px; flex-shrink: 0; }
 .trade-tile .price-value { font-size: 40px; }
 .trade-side { width: 430px; }
+.trade-side.deal { width: 480px; }
+.trade-tile .trade-name.long { left: 40px; right: 40px; top: 7px; height: 50px; font-size: 22px; white-space: normal; }
 .trade-tile .trade-cost { align-self: stretch; }
 
 /* --- Shop and equipment: cards over the whole height --- */
@@ -1201,3 +1212,24 @@
 .report-error { color: rgb(255, 110, 90); }
 .gv-detail.idle .report-in-raid { flex-shrink: 0; align-self: center; margin: 8px 0 0 0; }
 .gv-detail.idle.below .report-in-raid { margin: 0 0 0 12px; }
+
+/* --- Inventory: big buttons, the block right of the backpack, splitting a stack --- */
+.gv-buttons .btn.half .btn-label { font-size: 31px; }
+/* the flat panel under the grid is only 206 high: three rows of buttons have to fit */
+.gv-detail.below .gv-buttons .btn.half { width: 47%; font-size: 26px; padding: 6px 6px 8px 6px; }
+.gv-detail.below .gv-buttons .btn.half .btn-label { font-size: 26px; }
+.gv-right { flex-shrink: 0; align-items: flex-start; }
+.gv-right-row { flex-direction: row; align-items: flex-start; }
+.gv-safe-head.right, .gv-scroll.right { margin-left: 10px; }
+.gv-head .btn { flex-shrink: 0; }
+.btn.take-all { height: 78px; min-width: 250px; margin-left: 12px; padding: 8px 28px 14px 28px; }
+.btn.take-all, .btn.take-all .btn-label { font-size: 46px; }
+.popup-card.split-card { width: 640px; }
+.split-head { flex-direction: row; align-items: center; justify-content: center; align-self: stretch; }
+.split-title { flex-shrink: 1; white-space: normal; margin: 0; }
+.split-amount { font-size: 62px; -unity-font-style: bold; color: white; -unity-text-align: middle-center; margin: 0; }
+.split-row { flex-direction: row; align-items: center; justify-content: center; align-self: stretch; margin-top: 8px; }
+.split-row .btn { margin: 0 5px; }
+.split-step { width: 92px; height: 84px; padding: 0 0 6px 0; flex-shrink: 0; }
+.btn.split-step { font-size: 54px; }
+.split-slider { min-width: 200px; }

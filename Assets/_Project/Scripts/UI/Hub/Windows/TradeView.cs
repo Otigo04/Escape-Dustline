@@ -17,6 +17,7 @@ namespace Dustline.UI
     {
         int selectedOffer = -1;
         ItemDefinition selectedSale;
+        GoodsPlace selectedPlace;
         int quantity = 1;
 
         public bool HasChoice => selectedOffer >= 0;
@@ -87,7 +88,7 @@ namespace Dustline.UI
 
             root.Add(list);
 
-            var side = UiKit.Div("trade-side");
+            var side = UiKit.Div("trade-side", "deal");
             if (selectedOffer < 0)
             {
                 side.Add(post);
@@ -98,7 +99,7 @@ namespace Dustline.UI
                 bool locked = offer.RequiredLevel > level;
                 int max = TradeService.MaxDeals(ctx.State, offer, level);
                 quantity = Mathf.Clamp(quantity, 1, Mathf.Max(1, max));
-                Details(side, offer.Item, ctx.State.CountOwned(offer.Item));
+                Details(side, offer.Item, $"In your storage: {ctx.State.CountOwned(offer.Item)}");
                 if (offer.IsBarter)
                     side.Add(UiKit.Text("You hand over", "trade-label"));
                 side.Add(CostLine(ctx, offer, quantity));
@@ -161,38 +162,31 @@ namespace Dustline.UI
 
         public void BuildSell(VisualElement body, HubContext ctx, Dealer dealer)
         {
-            var owned = new Dictionary<ItemDefinition, int>();
-            var order = new List<ItemDefinition>();
-            foreach (ItemStack stack in ctx.State.Owned.Snapshot())
-            {
-                if (!Dealers.Accepts(dealer, stack.Item))
-                    continue;
-
-                if (!owned.ContainsKey(stack.Item))
-                {
-                    owned[stack.Item] = 0;
-                    order.Add(stack.Item);
-                }
-
-                owned[stack.Item] += stack.Count;
-            }
-
-            order.Sort((a, b) => (b.SellValue * owned[b]).CompareTo(a.SellValue * owned[a]));
-            if (selectedSale != null && !owned.ContainsKey(selectedSale))
+            // one tile per item and place, so nobody sells the ammo in his backpack while clearing out the storage.
+            // The best first, what is packed for the next raid at the end.
+            List<Dealers.Goods> order = Dealers.GoodsFor(ctx.State, dealer);
+            order.Sort((a, b) => a.Packed != b.Packed ? a.Packed.CompareTo(b.Packed)
+                : ((long)b.Item.SellValue * b.Count).CompareTo((long)a.Item.SellValue * a.Count));
+            int chosen = order.FindIndex(g => g.Item == selectedSale && g.Place == selectedPlace);
+            if (chosen < 0)
                 selectedSale = null;
 
             var root = UiKit.Div("trade");
             PageFit.Fill(body, root, 110f);
             var list = TileList("trade-sell-" + dealer.BuildingId, out VisualElement tiles);
-            foreach (ItemDefinition item in order)
+            for (int i = 0; i < order.Count; i++)
             {
-                ItemDefinition picked = item;
-                var tile = Tile(item, "x" + owned[item], selectedSale == item, false);
-                tile.name = "sale-" + item.Id;
-                tile.Q(className: "trade-info").Add(WindowParts.Price(ctx.State.SalePrice(item, 1)));
+                Dealers.Goods picked = order[i];
+                var tile = Tile(picked.Item, "x" + picked.Count, i == chosen, false);
+                tile.name = "sale-" + picked.Item.Id + (picked.Place == GoodsPlace.Storage ? "" : "-" + picked.Place.ToString().ToLowerInvariant());
+                VisualElement info = tile.Q(className: "trade-info");
+                info.Add(WindowParts.Price(ctx.State.SalePrice(picked.Item, 1, picked.Place)));
+                if (picked.Place != GoodsPlace.Storage)
+                    info.Add(UiKit.Text(PlaceName(picked.Place), "trade-place"));
                 tile.RegisterCallback<ClickEvent>(e =>
                 {
-                    selectedSale = picked;
+                    selectedSale = picked.Item;
+                    selectedPlace = picked.Place;
                     quantity = 1;
                     ctx.Host.Rebuild();
                 });
@@ -200,30 +194,32 @@ namespace Dustline.UI
             }
 
             if (order.Count == 0)
-                tiles.Add(WindowParts.Hint($"Nothing in your storage that I buy. Bring me {Dealers.Describe(dealer.Buys)}."));
+                tiles.Add(WindowParts.Hint($"You have nothing that I buy. Bring me {Dealers.Describe(dealer.Buys)}."));
             root.Add(list);
 
-            var side = UiKit.Div("trade-side");
+            var side = UiKit.Div("trade-side", "deal");
             int worth = Dealers.ValueOfAll(ctx.State, dealer);
-            side.Add(UiKit.Text($"Buys {Dealers.Describe(dealer.Buys)}", "trade-title"));
             if (selectedSale == null)
             {
+                side.Add(UiKit.Text($"Buys {Dealers.Describe(dealer.Buys)}", "trade-title"));
                 side.Add(UiKit.Text(order.Count > 0 ? "Pick what you want to sell." : "", "gv-hint"));
             }
             else
             {
-                int have = owned[selectedSale];
+                int have = order[chosen].Count;
                 quantity = Mathf.Clamp(quantity, 1, have);
-                Details(side, selectedSale, have);
-                side.Add(UiKit.Text("You get", "trade-label"));
-                side.Add(WindowParts.Price(ctx.State.SalePrice(selectedSale, quantity)));
-                string hint = SellHint(ctx.State, selectedSale, quantity);
+                Details(side, selectedSale, $"In your {PlaceName(selectedPlace).ToLowerInvariant()}: {have}");
+                var get = UiKit.Div("trade-get");
+                get.Add(UiKit.Text("You get", "trade-label"));
+                get.Add(WindowParts.Price(ctx.State.SalePrice(selectedSale, quantity, selectedPlace)));
+                side.Add(get);
+                string hint = SellHint(ctx.State, selectedSale, quantity, selectedPlace);
                 if (!string.IsNullOrEmpty(hint))
-                    side.Add(UiKit.Text(hint, "gv-hint"));
+                    side.Add(UiKit.Text(hint, "trade-note"));
                 side.Add(Stepper(ctx, have));
                 var sell = UiKit.Btn("Sell", () =>
                 {
-                    Paid(ctx, Dealers.Sell(ctx.State, dealer, selectedSale, quantity));
+                    Paid(ctx, Dealers.Sell(ctx.State, dealer, selectedSale, quantity, selectedPlace));
                     quantity = 1;
                     ctx.Host.Rebuild();
                 }, "btn-primary", "btn-big");
@@ -241,18 +237,23 @@ namespace Dustline.UI
                 }, "btn-accent", "btn-small");
                 all.name = "sell-everything";
                 side.Add(all);
+                if (order.Exists(g => g.Packed))
+                    side.Add(UiKit.Text("Packed supplies and gear stay with you", "trade-note"));
             }
 
             root.Add(side);
             body.Add(root);
         }
 
+        static string PlaceName(GoodsPlace place) =>
+            place == GoodsPlace.Backpack ? "Backpack" : place == GoodsPlace.Safe ? "Safe container" : "Storage";
+
         // "+0.9 % Renown" when the camp's renown raises the price.
-        public static string SellHint(GameState state, ItemDefinition item, int count)
+        public static string SellHint(GameState state, ItemDefinition item, int count, GoodsPlace place = GoodsPlace.Storage)
         {
             int permille = state.Renown.SellBonus;
             string renown = permille > 0 ? $"+{permille / 10f:0.#} % Renown" : null;
-            float wear = WornWear(state, item);
+            float wear = WornWear(state, item, place);
             if (wear <= 0f)
                 return renown;
 
@@ -261,9 +262,9 @@ namespace Dustline.UI
         }
 
         // The wear of the piece that would be sold first (0 when new or not gear).
-        static float WornWear(GameState state, ItemDefinition item)
+        static float WornWear(GameState state, ItemDefinition item, GoodsPlace place)
         {
-            foreach (GridInventory.Entry entry in state.Owned.InTakeOrder())
+            foreach (GridInventory.Entry entry in state.GoodsAt(place).InTakeOrder())
                 if (entry.Item == item)
                     return entry.Wear;
             return 0f;
@@ -296,6 +297,7 @@ namespace Dustline.UI
             return list;
         }
 
+        const int LongName = 17;   // letters that fit on one line of a tile
         const float TileGap = 10f, LowestTile = 180f;
 
         // Tiles as high as it takes for whole rows to fill the list: none is cut off at the lower edge.
@@ -355,13 +357,15 @@ namespace Dustline.UI
             var info = UiKit.Div("trade-info");
             var name = UiKit.Text(item.DisplayName, "trade-name");
             name.style.color = RarityColors.Get(item.Rarity);
+            // "Compactor's Scrap Launcher" takes two lines
+            name.EnableInClassList("long", item.DisplayName.Length > LongName);
             tile.Insert(0, name);
             tile.Add(info);
             return tile;
         }
 
-        // The chosen item: picture, name and how many the player has in one row, its values below.
-        static void Details(VisualElement side, ItemDefinition item, int owned)
+        // The chosen item: picture, name and how many the player has in one row, below it all that is known about it.
+        static void Details(VisualElement side, ItemDefinition item, string owned)
         {
             var head = UiKit.Div("trade-pick");
             head.Add(UiKit.ItemIcon(item, "trade-big-icon"));
@@ -369,12 +373,10 @@ namespace Dustline.UI
             var name = UiKit.Text(item.DisplayName, "trade-title");
             name.style.color = RarityColors.Get(item.Rarity);
             text.Add(name);
-            text.Add(UiKit.Text($"In your storage: {owned}", "trade-label"));
+            text.Add(UiKit.Text(owned, "trade-label"));
             head.Add(text);
             side.Add(head);
-            string stats = WindowParts.StatsText(item);
-            if (!string.IsNullOrEmpty(stats))
-                side.Add(UiKit.Text(stats, "gv-detail-sub", "trade-stats"));
+            side.Add(WindowParts.About(item, "trade-about"));
         }
 
         // minus, the number of deals, plus and the most that is possible

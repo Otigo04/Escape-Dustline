@@ -73,6 +73,26 @@ namespace Dustline.UI
             return item.Description ?? string.Empty;
         }
 
+        // What an item does and what is written about it, for a side panel: whole at any length, it scrolls if there is too
+        // little room (with a thin bar on the right as the sign for more).
+        public static ScrollView About(ItemDefinition item, string textClass)
+        {
+            var view = new ScrollView(ScrollViewMode.Vertical);
+            view.AddToClassList("about");
+            view.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            view.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            view.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(view);
+            TradeView.ScrollBar(view);
+
+            string stats = StatsText(item);
+            if (!string.IsNullOrEmpty(stats) && stats != item.Description)
+                view.Add(UiKit.Text(stats, "about-stats", textClass));
+            if (!string.IsNullOrEmpty(item.Description))
+                view.Add(UiKit.Text(item.Description, textClass));
+            return view;
+        }
+
         // What gear or a stim changes, as the end of a stats line.
         static string Effect(ItemDefinition item) => item.EffectText.Length > 0 ? "  |  " + item.EffectText : string.Empty;
 

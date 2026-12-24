@@ -50,11 +50,11 @@ namespace Dustline.Tests
         public void CellAndRows_FitTheColumnHeight()
         {
             InventoryWindow.Layout layout = Raid(6, 7);
-            float cell = InventoryWindow.Pick(layout).Cell;
-            int visible = InventoryWindow.Pick(layout).VisibleRows;
+            InventoryWindow.Plan plan = InventoryWindow.Pick(layout);
 
-            // head 66, pack, safe title 38 + its grid, borders: nothing below the edge of the window body
-            float used = 66f + visible * cell + 4f + 38f + cell + 4f;
+            // head 66, pack, safe title 38 + its grid, borders: nothing below the edge of the window body.
+            // The safe container may lie right of the backpack instead (EveryGrid_StaysInsideTheWindow).
+            float used = 66f + plan.VisibleRows * plan.Cell + 4f + (plan.SafeRight ? 0f : 38f + plan.Cell + 4f);
             Assert.That(used, Is.LessThanOrEqualTo(layout.Height - 14f + 0.5f));
         }
 
@@ -95,14 +95,15 @@ namespace Dustline.Tests
         static InventoryWindow.Layout Phone(int packColumns, int packRows, int otherRows) => new InventoryWindow.Layout
         {
             Width = 1610f, Height = 775f, Gear = true,
-            PackColumns = packColumns, PackRows = packRows, SafeRows = 1, SafeRight = packRows >= InventoryWindow.TallPack,
+            PackColumns = packColumns, PackRows = packRows, SafeRows = 1, Head = InventoryWindow.TallHead,
             OtherColumns = 6, OtherRows = otherRows,
         };
 
         [TestCase(5, 3, 3, 105f)]   // pockets and a small crate: was 86
         [TestCase(6, 5, 4, 100f)]   // was 79
-        [TestCase(6, 7, 3, 95f)]    // the biggest pack: was 72
-        [TestCase(6, 7, 6, 90f)]
+        [TestCase(6, 7, 3, 95f)]    // the Hauler Pack: was 72
+        [TestCase(6, 7, 6, 88f)]    // 90 before "Take all" got a bigger line
+        [TestCase(7, 8, 6, 80f)]    // the Mule Frame, the biggest pack: was 72
         public void Raid_FillsTheScreen(int columns, int rows, int otherRows, float atLeast)
         {
             Assert.That(InventoryWindow.Pick(Phone(columns, rows, otherRows)).Cell, Is.GreaterThanOrEqualTo(atLeast));
@@ -110,17 +111,67 @@ namespace Dustline.Tests
 
         [Test]
         public void EveryGrid_StaysInsideTheWindow(
-            [Values(5, 6)] int columns, [Values(3, 5, 7)] int rows, [Values(3, 4, 5, 6)] int otherRows)
+            [Values(5, 6, 7)] int columns, [Values(3, 5, 7, 8)] int rows, [Values(3, 4, 5, 6)] int otherRows)
         {
             InventoryWindow.Layout l = Phone(columns, rows, otherRows);
             InventoryWindow.Plan plan = InventoryWindow.Pick(l);
 
-            float width = 24f + 3 * 22f + (1 + columns + 6) * plan.Cell + (plan.DetailBelow ? 0f : 22f + InventoryWindow.DetailWidth);
+            float width = 24f + 3 * 22f + (1 + columns + 6) * plan.Cell + (plan.DetailBelow ? 0f : 22f + plan.DetailWidth);
             Assert.That(width, Is.LessThanOrEqualTo(l.Width + 0.5f));
 
-            float right = 66f + otherRows * plan.Cell + 4f + (l.SafeRight ? 42f + plan.Cell : 0f) + (plan.DetailBelow ? 12f + InventoryWindow.DetailMinHeight : 0f);
+            float right = l.Head + otherRows * plan.Cell + 4f + (plan.SafeRight ? 42f + plan.Cell : 0f) + (plan.DetailBelow ? 12f + InventoryWindow.DetailMinHeight : 0f);
             Assert.That(right, Is.LessThanOrEqualTo(l.Height - 14f + 0.5f));
-            Assert.That(66f + plan.VisibleRows * plan.Cell + 4f + (l.SafeRight ? 0f : 42f + plan.Cell), Is.LessThanOrEqualTo(l.Height - 14f + 0.5f));
+            Assert.That(l.Head + plan.VisibleRows * plan.Cell + 4f + (plan.SafeRight ? 0f : 42f + plan.Cell), Is.LessThanOrEqualTo(l.Height - 14f + 0.5f));
+        }
+
+        // the storage at home: tabs above it, swiped sideways, so more columns can be shown
+        static InventoryWindow.Layout Home(float width, float height, int packColumns, int packRows) => new InventoryWindow.Layout
+        {
+            Width = width, Height = height, Gear = true,
+            PackColumns = packColumns, PackRows = packRows, SafeRows = 1, PackMinWidth = 480f,
+            OtherColumns = 6, OtherMaxColumns = 12, OtherRows = 6, OtherTabs = StorageCaseView.TabsHeight,
+        };
+
+        [TestCase(1610f, 775f, 5, 3)]    // iPhone, 19.5:9
+        [TestCase(1610f, 775f, 7, 8)]
+        [TestCase(1736f, 760f, 5, 3)]    // Android, 20:9
+        [TestCase(1736f, 760f, 6, 6)]
+        [TestCase(1736f, 760f, 7, 8)]
+        [TestCase(1600f, 880f, 5, 3)]    // 16:9
+        [TestCase(1600f, 880f, 7, 8)]
+        [TestCase(1378f, 1024f, 5, 3)]   // tablet, 4:3
+        [TestCase(1378f, 1024f, 7, 8)]
+        public void Storage_FillsEveryScreen_AndStaysInside(float width, float height, int columns, int rows)
+        {
+            InventoryWindow.Layout l = Home(width, height, columns, rows);
+            InventoryWindow.Plan plan = InventoryWindow.Pick(l);
+
+            Assert.That(plan.VisibleRows, Is.EqualTo(rows), "rows hidden behind a scroll");
+            Assert.That(plan.Cell, Is.GreaterThanOrEqualTo(76f));
+
+            float used = 24f + UnityEngine.Mathf.Max(plan.Cell + 8f, 100f) + 14f + UnityEngine.Mathf.Max(columns * plan.Cell, 480f) + 22f
+                + plan.OtherColumns * plan.Cell + 22f + (plan.DetailBelow ? 0f : 22f + plan.DetailWidth);
+            Assert.That(used, Is.LessThanOrEqualTo(width + 0.5f));
+            // no more than one column of cells stays empty, unless the panel is as wide as it gets
+            if (plan.DetailWidth < 459f || plan.DetailBelow)
+                Assert.That(width - used, Is.LessThanOrEqualTo(plan.Cell + 30f));
+
+            float foot = height - 14f;
+            float safe = 42f + plan.Cell;
+            Assert.That(66f + rows * plan.Cell + 4f + (plan.SafeRight ? 0f : safe), Is.LessThanOrEqualTo(foot + 0.5f));
+            Assert.That(l.OtherTabs + 66f + 6 * plan.Cell + 4f + (plan.SafeRight ? safe : 0f)
+                + (plan.DetailBelow ? 12f + InventoryWindow.DetailMinHeight : 0f), Is.LessThanOrEqualTo(foot + 0.5f));
+        }
+
+        [Test]
+        public void EmptySlots_AllHaveTheirOwnBlueOutline()
+        {
+            foreach (Loot.EquipSlot slot in new[] { Loot.EquipSlot.Weapon, Loot.EquipSlot.Optic, Loot.EquipSlot.Head, Loot.EquipSlot.Body, Loot.EquipSlot.Feet, Loot.EquipSlot.Backpack })
+            {
+                string icon = StorageWindow.SlotIconName(slot);
+                StringAssert.StartsWith("slot_", icon, slot.ToString());
+                Assert.IsNotNull(UiKit.UiIcon(icon), icon);
+            }
         }
 
         [Test]
