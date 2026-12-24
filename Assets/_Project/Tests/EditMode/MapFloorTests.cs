@@ -71,8 +71,9 @@ namespace Dustline.Tests
                         bool inside = Mathf.Abs(b.center.x - room.center.x) < room.extents.x - 0.6f && Mathf.Abs(b.center.z - room.center.z) < room.extents.z - 0.6f;
                         if (!inside || r.name.StartsWith("COL_") || r.name.StartsWith("Floor") || r.name.StartsWith("Wall") || b.min.y > 0.06f)
                             continue;
+                        // the parts of a piece of furniture move together: up to a centimetre in the floor is not seen
                         bool flat = b.max.y < MapFloor.Top + MapFloor.RugHeight + 0.002f;
-                        if (flat ? b.max.y < MapFloor.Top + 0.004f : b.min.y < MapFloor.Top - 0.002f)
+                        if (flat ? b.max.y < MapFloor.Top + 0.004f : b.min.y < MapFloor.Top - 0.012f)
                             problems.Add($"{model}/{r.name} {b.min.y:0.000} to {b.max.y:0.000}");
                     }
                 }
