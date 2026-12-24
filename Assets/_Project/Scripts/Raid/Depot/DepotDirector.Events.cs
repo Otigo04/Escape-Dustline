@@ -104,7 +104,7 @@ namespace Dustline.Raid
                 default: StartMail(now); break;
             }
             running[(int)kind] = true;
-            RaidEscalation.Announce(DepotEventPlan.Banner(kind));
+            RaidEscalation.AnnounceEvent(DepotEventPlan.Banner(kind), EventIcons.Of(kind));
             Changed?.Invoke(kind, places[(int)kind], true);
         }
 

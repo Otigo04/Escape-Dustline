@@ -85,6 +85,7 @@ namespace Dustline.Raid
         }
 
         protected override string Banner(int kind) => ValeriaEventPlan.Banner((ValeriaEvent)kind);
+        protected override string Icon(int kind) => EventIcons.Of((ValeriaEvent)kind);
         public override string MapLabel(int kind) => ValeriaEventPlan.MapLabel((ValeriaEvent)kind);
 
         public bool IsRunning(ValeriaEvent kind) => IsRunning((int)kind);

@@ -22,6 +22,18 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void EventLine_NamesTheEventOnce_AndTellsHowFar()
+        {
+            string mark = Dustline.UI.MinimapView.EventText("Hay cart", 73.6f);
+            Assert.AreEqual("! Hay cart  74 m", mark);
+            Assert.AreEqual("! Hay cart", Dustline.UI.MinimapView.EventText("Hay cart", 3f));
+            Assert.AreEqual(mark, Dustline.UI.RaidClockView.WithEvent("", mark));
+            Assert.AreEqual("HAY CART 0:04, 74 m", Dustline.UI.RaidClockView.WithEvent("HAY CART 0:04", mark));
+            Assert.AreEqual("HAY CART 0:04", Dustline.UI.RaidClockView.WithEvent("HAY CART 0:04", "! Hay cart"));
+            Assert.AreEqual("POWER IS ON 0:57\n! Lotto machine", Dustline.UI.RaidClockView.WithEvent("POWER IS ON 0:57", "! Lotto machine"));
+        }
+
+        [Test]
         public void Calm_UntilSixtyPercent()
         {
             var clock = new RaidClock(Valeria());

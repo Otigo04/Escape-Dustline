@@ -45,12 +45,12 @@ namespace Dustline.Profile
         public static readonly Perk[] All =
         {
             new Perk(Builder, "Master Builder", "Camp upgrades take 25% less time", "ui_build_time"),
-            new Perk(Xp, "Fast Learner", "10% more XP from raids, quests and orders", "ui_level"),
+            new Perk(Xp, "Fast Learner", "10% more XP from raids, quests and orders", "perk_xp"),
             new Perk(Forge, "Night Shift", "Forges work 20% faster", "ui_hammer"),
             new Perk(Shelves, "Extra Shelves", "24 more storage cells", "ui_storage"),
             new Perk(Repair, "Gunsmith Friend", "Repairs cost 25% less", "act_craft"),
             new Perk(Gift, "Bigger Gift", "50% more coins from the daily gift", "ui_gift"),
-            new Perk(Trader, "Good Name", "Traders pay you 5% more", "act_sell")
+            new Perk(Trader, "Good Name", "Traders pay you 5% more", "perk_trader")
         };
 
         public static Perk Get(string id) => Array.Find(All, p => p.Id == id);

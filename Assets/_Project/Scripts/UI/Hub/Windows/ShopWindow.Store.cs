@@ -219,7 +219,7 @@ namespace Dustline.UI
         VisualElement PackCard(OfferStore store, CrystalPack pack)
         {
             var card = UiKit.Div("store-card", "crystal-card");
-            card.Add(UiKit.Icon(UiKit.UiIcon("ui_crystal"), "crystal-icon"));
+            card.Add(UiKit.Icon(UiKit.UiIcon(pack.Icon), "crystal-icon"));
             card.Add(UiKit.Text(Number(pack.Amount), "crystal-amount"));
             card.Add(UiKit.Text(pack.Bonus > 0 ? $"+{Number(pack.Bonus)} bonus" : "", "crystal-bonus"));
             card.Add(UiKit.Text($"{Number(pack.CrystalTotal)} crystals in total", "store-about"));

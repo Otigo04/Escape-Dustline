@@ -80,6 +80,7 @@ namespace Dustline.Raid
 
         protected override PlannedPlaceEvent[] Roll(int seed, float duration) => SuburbsEventPlan.Roll(seed, duration);
         protected override string Banner(int kind) => SuburbsEventPlan.Banner((SuburbsEvent)kind);
+        protected override string Icon(int kind) => EventIcons.Of((SuburbsEvent)kind);
         public override string MapLabel(int kind) => SuburbsEventPlan.MapLabel((SuburbsEvent)kind);
 
         public bool IsRunning(SuburbsEvent kind) => IsRunning((int)kind);

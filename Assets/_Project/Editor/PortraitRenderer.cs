@@ -17,7 +17,7 @@ namespace Dustline.EditorTools
     {
         const string Folder = "Assets/_Project/Resources/Portraits";
         const int Size = 256;
-        static readonly string[] Drawn = { "elder", "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer" };
+        static readonly string[] Drawn = { "elder", "quartermaster", "weapon_dealer", "armor_dealer", "scrap_dealer", "tailor" };
 
         [MenuItem("Dustline/Render NPC Portraits")]
         public static void Render()

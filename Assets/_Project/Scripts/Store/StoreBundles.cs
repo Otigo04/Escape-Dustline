@@ -81,7 +81,7 @@ namespace Dustline.Store
         public static readonly StoreBundle Founder = new StoreBundle("founder", "Founder Bundle", 19.99m, true)
         {
             About = "For everyone who is here from the start. An epic kit and a look nobody else can get.",
-            Icon = "crate_treasure",
+            Icon = "bundle_founder",
             Skin = FounderSkin,
             PlayerTitle = "Founder",
             Outfit = new[] { "founder_hat", "founder_jacket", "founder_pants" },
@@ -102,7 +102,7 @@ namespace Dustline.Store
             new StoreBundle("starter", "Starter Bundle", 2.99m, oncePerSave: true)
             {
                 About = "A decent kit for the first raids.",
-                Icon = "crate_scrap",
+                Icon = "bundle_starter",
                 // far more than 2.99 buys as a pack, on purpose: the entry offer, only once per save
                 Crystals = 350,
                 Parcels = new[]
@@ -114,7 +114,7 @@ namespace Dustline.Store
             new StoreBundle("raider", "Raider Supply", 4.99m, oncePerSave: true)
             {
                 About = "Rounds, meds and grenades for many raids.",
-                Icon = "crate_armory",
+                Icon = "bundle_raider",
                 Crystals = 500,
                 Parcels = new[]
                 {
@@ -125,7 +125,7 @@ namespace Dustline.Store
             new StoreBundle("builder", "Builder Bundle", 9.99m)
             {
                 About = "Materials for the camp and the forges.",
-                Icon = "bld_storage",
+                Icon = "bundle_builder",
                 Crystals = 500,
                 Parcels = new[]
                 {

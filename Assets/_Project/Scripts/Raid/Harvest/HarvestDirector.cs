@@ -178,7 +178,7 @@ namespace Dustline.Raid
 
             running[(int)kind] = true;
             endsAt[(int)kind] = Time.time + seconds;
-            RaidEscalation.Announce(HarvestEventPlan.Banner(kind));
+            RaidEscalation.AnnounceEvent(HarvestEventPlan.Banner(kind), EventIcons.Of(kind));
             Changed?.Invoke(kind, places[(int)kind], true);
         }
 

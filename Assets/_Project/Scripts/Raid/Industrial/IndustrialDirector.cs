@@ -239,7 +239,7 @@ namespace Dustline.Raid
 
             running[(int)kind] = true;
             endsAt[(int)kind] = Time.time + seconds;
-            RaidEscalation.Announce(IndustrialEventPlan.Banner(kind));
+            RaidEscalation.AnnounceEvent(IndustrialEventPlan.Banner(kind), EventIcons.Of(kind));
             Changed?.Invoke(kind, PlaceOf(kind), true);
         }
 

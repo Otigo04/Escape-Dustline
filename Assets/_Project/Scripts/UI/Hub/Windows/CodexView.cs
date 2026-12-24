@@ -121,7 +121,7 @@ namespace Dustline.UI
             tile.name = "codex-" + entry.Id;
 
             Sprite sprite = entry.Item != null ? entry.Item.Icon
-                : UiKit.UiIcon(entry.Enemy.Rank == EnemyRank.Boss ? "quest_boss" : "raid_kills");
+                : UiKit.UiIcon(entry.Enemy.Rank == EnemyRank.Boss ? UiKit.BossIcon(entry.Enemy.name) : "raid_kills");
             var icon = UiKit.Icon(sprite, "codex-icon");
             tile.Add(icon);
 

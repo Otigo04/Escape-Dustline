@@ -8,6 +8,9 @@ namespace Dustline.Store
         public int Amount { get; }
         public int Bonus { get; }
 
+        // picture in Resources/Icons
+        public string Icon => "crystals_" + Amount;
+
         public CrystalPack(int amount, int bonus, decimal fallbackPrice) : base("crystals_" + amount, fallbackPrice, false)
         {
             Amount = amount;

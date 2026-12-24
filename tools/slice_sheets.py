@@ -21,10 +21,47 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "Icon Dump")
 OUT = os.path.join(ROOT, "Assets", "_Project", "UI", "Icons")
+OUT_UI = os.path.join(ROOT, "Assets", "_Project", "Resources", "Icons")  # Mapping mit "ui": true, außer was dort in "items" steht
 MAPPING = os.path.join(ROOT, "tools", "sheets", "mapping.json")
 SIZE = 512
 ALPHA_T = 24      # ab hier zählt ein Pixel als Inhalt (Glow darunter bleibt erhalten, zählt aber nicht für die Box)
 SPECK = 3         # Zeilen/Spalten mit höchstens so vielen Inhaltspixeln gelten als leer (Staub)
+
+
+def key_white(im, glow=False, holes=False, stop=1.0):
+    """Weißer Hintergrund (Gemini-JPEG): durchsichtig wird nur, was vom Rand aus erreichbar ist, dazu große rein weiße
+    Inseln (Ring). Weiße Motive bleiben ganz. Je Icon im Mapping:
+    glow  = Leuchten, Rauch, Funken: der ganze helle Verlauf wird durchscheinend und verliert sein Weiß.
+    stop  = bis zu welchem Anteil der Zellenhöhe das Leuchten gilt (darunter liegt helles Motiv).
+    holes = auch kleine und leicht getönte weiße Inseln sind Öffnungen (Krone, Fallschirmleinen)."""
+    from scipy import ndimage
+    rgb = np.array(im.convert("RGB")).astype(float)
+    low = rgb.min(axis=2)
+    light = low > 236
+    if glow:
+        end = int(len(low) * stop)
+        light[:end] = low[:end] > 120
+    seen, _ = ndimage.label(light)
+    edge = np.unique(np.concatenate([seen[0], seen[-1], seen[:, 0], seen[:, -1]]))
+    back = np.isin(seen, edge[edge > 0])
+    gray = rgb.max(axis=2) - low < 8  # ein bläulicher Glanz ist keine Öffnung
+    pure, n = ndimage.label((low > (236 if holes else 251)) & gray & ~back)
+    if n:
+        size = ndimage.sum(np.ones_like(low), pure, np.arange(1, n + 1))
+        back |= np.isin(pure, np.where(size > (70 if holes else 900))[0] + 1)
+    alpha = np.ones_like(low)
+    rim = ndimage.binary_dilation(back, iterations=3 if glow else 5)  # Saum aus dem Weiß herausrechnen
+    span = 200 if glow else 110
+    alpha[rim] = np.clip((252 - low[rim]) / span, 0, 1)
+    a = np.maximum(alpha, 1 / 255)[:, :, None]
+    clean = np.where(alpha[:, :, None] < 1, np.clip((rgb - 255 * (1 - a)) / a, 0, 255), rgb)
+    return Image.fromarray(np.dstack([clean, alpha * 255]).round().astype(np.uint8))
+
+
+def is_white(im):
+    rgb = np.array(im.convert("RGB"))
+    a = np.array(im.getchannel("A"))
+    return a.min() > 247 and min(rgb[:6, :6].min(), rgb[:6, -6:].min(), rgb[-6:, :6].min(), rgb[-6:, -6:].min()) > 240
 
 
 def load(path):
@@ -134,14 +171,17 @@ def main():
         ids = cfg["ids"]
         assert len(ids) == rows * cols, f"{name}: {len(ids)} ids fuer {rows}x{cols}"
         print(f"{name}  {cfg.get('package', '')}  {rows}x{cols}")
-        im = load(path)
+        raw = Image.open(path).convert("RGBA")
+        white = is_white(raw)  # dann stellt key_white jede Zelle einzeln frei
+        im = key_white(raw) if white else load(path)
         mask = np.array(im.getchannel("A")) > ALPHA_T
         boxes, warn = cell_boxes(mask, rows, cols)
         for wmsg in warn:
             print("  WARNUNG:", wmsg)
         preview = []
         for item_id, box in zip(ids, boxes):
-            icon = to_icon(im.crop(box))
+            cell = key_white(raw.crop(box), item_id in cfg.get("glow", []), item_id in cfg.get("holes", []), cfg.get("stop", {}).get(item_id, 1.0)) if white else im.crop(box)
+            icon = to_icon(cell)
             if item_id is None:
                 if icon is not None:
                     print(f"  WARNUNG: Zelle ohne id enthaelt Inhalt {box}")
@@ -150,8 +190,9 @@ def main():
                 print(f"  LEER: {item_id}")
                 continue
             if not args.dry:
-                os.makedirs(OUT, exist_ok=True)
-                icon.save(os.path.join(OUT, item_id + ".png"), optimize=True)
+                out = OUT_UI if cfg.get("ui") and item_id not in cfg.get("items", []) else OUT
+                os.makedirs(out, exist_ok=True)
+                icon.save(os.path.join(out, item_id + ".png"), optimize=True)
             preview.append((item_id, icon))
             total += 1
         if args.preview:

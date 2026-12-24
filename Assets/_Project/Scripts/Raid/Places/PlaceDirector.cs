@@ -35,6 +35,7 @@ namespace Dustline.Raid
         protected abstract PlaceEvent[] Make();
         protected abstract PlannedPlaceEvent[] Roll(int seed, float duration);
         protected abstract string Banner(int kind);
+        protected abstract string Icon(int kind);
         public abstract string MapLabel(int kind);
 
         public int Count => events.Length;
@@ -204,7 +205,7 @@ namespace Dustline.Raid
                 return;
             active = kind;
             places[kind] = events[kind].Place;
-            RaidEscalation.Announce(Banner(kind));
+            RaidEscalation.AnnounceEvent(Banner(kind), Icon(kind));
             Changed?.Invoke(kind, places[kind], true);
         }
 

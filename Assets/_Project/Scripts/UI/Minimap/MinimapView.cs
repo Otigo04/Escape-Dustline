@@ -542,6 +542,37 @@ namespace Dustline.UI
             return boats != null && number < boats.Boats.Count ? boats.Boats[number] : null;
         }
 
+        // The running event closest to the player with its distance, for the line under the raid clock. Empty: nothing runs.
+        public string EventLine { get; private set; } = "";
+        float nextEventLine;
+
+        void WriteEventLine()
+        {
+            if (Time.unscaledTime < nextEventLine)
+                return;
+            nextEventLine = Time.unscaledTime + 0.25f;
+            EventLine = "";
+            RaidManager manager = RaidManager.Instance;
+            if (manager == null || manager.Player == null)
+                return;
+            Vector3 here = manager.Player.transform.position;
+            float best = float.MaxValue;
+            foreach (EventMark mark in events)
+            {
+                if (mark.Way || !mark.Running())
+                    continue;
+                Vector3 to = mark.Place() - here;
+                to.y = 0f;
+                if (to.magnitude >= best)
+                    continue;
+                best = to.magnitude;
+                EventLine = EventText(mark.Label, best);
+            }
+        }
+
+        // "! Hay cart  84 m", without a distance for one that stands next to it
+        public static string EventText(string label, float meters) => meters < 8f ? "! " + label : $"! {label}  {Mathf.RoundToInt(meters)} m";
+
         // An orange "!" on both maps for every running event. Asked every frame: the combine drives.
         void TickEvents(Vector2 p, float half)
         {
@@ -568,6 +599,7 @@ namespace Dustline.UI
                 }
             }
 
+            WriteEventLine();
             for (int i = 0; i < events.Count; i++)
             {
                 bool shown = events[i].Running() && MarkAt(events[i].Place(), false, out _);

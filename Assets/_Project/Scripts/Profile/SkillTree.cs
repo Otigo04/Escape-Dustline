@@ -85,11 +85,11 @@ namespace Dustline.Profile
             new Node { Skill = TreeSkill.Health, Branch = TreeBranch.Survival, Tier = 0, Name = "Toughness", Icon = "stat_health" },
             new Node { Skill = TreeSkill.Healing, Branch = TreeBranch.Survival, Tier = 1, Name = "First aid", Icon = "stat_heal" },
             new Node { Skill = TreeSkill.Dodge, Branch = TreeBranch.Survival, Tier = 2, Name = "Evasion", Icon = "act_dodge" },
-            new Node { Skill = TreeSkill.Quiet, Branch = TreeBranch.Survival, Tier = 3, Name = "Silent", Icon = "set_sound" },
+            new Node { Skill = TreeSkill.Quiet, Branch = TreeBranch.Survival, Tier = 3, Name = "Silent", Icon = "skill_quiet" },
             new Node { Skill = TreeSkill.Looting, Branch = TreeBranch.Scavenger, Tier = 0, Name = "Quick hands", Icon = "act_search" },
             new Node { Skill = TreeSkill.Extraction, Branch = TreeBranch.Scavenger, Tier = 1, Name = "Escape artist", Icon = "raid_extract" },
-            new Node { Skill = TreeSkill.LootLuck, Branch = TreeBranch.Scavenger, Tier = 2, Name = "Lucky find", Icon = "crate_treasure" },
-            new Node { Skill = TreeSkill.Inventory, Branch = TreeBranch.Scavenger, Tier = 3, Name = "Hidden pocket", Icon = "bld_container" },
+            new Node { Skill = TreeSkill.LootLuck, Branch = TreeBranch.Scavenger, Tier = 2, Name = "Lucky find", Icon = "skill_luck" },
+            new Node { Skill = TreeSkill.Inventory, Branch = TreeBranch.Scavenger, Tier = 3, Name = "Hidden pocket", Icon = "skill_pocket" },
         };
 
         public static IReadOnlyList<Node> Nodes => nodes;

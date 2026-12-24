@@ -88,7 +88,7 @@ namespace Dustline.Raid
             if (!ready || over || running[(int)kind] || manager == null || manager.Player == null || !Begin(kind, manager.Player.transform.position))
                 return;
             running[(int)kind] = true;
-            RaidEscalation.Announce(QuarryEventPlan.Banner(kind));
+            RaidEscalation.AnnounceEvent(QuarryEventPlan.Banner(kind), EventIcons.Of(kind));
             Changed?.Invoke(kind, places[(int)kind], true);
         }
 

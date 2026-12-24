@@ -34,7 +34,7 @@ namespace Dustline.UI
             ("equip", "act_equip"), ("sort", "act_sort"), ("drop", "act_drop"), ("pick up", "act_pickup"), ("barter", "act_barter"), ("craft", "act_craft"), ("place", "act_place"), ("rotate", "act_rotate"),
             ("store", "act_store"), ("deselect", "act_deselect"), ("done", "act_done"), ("shop", "ui_shop"), ("deploy", "act_deploy"),
             ("claim", "act_claim"), ("save name", "act_rename"), ("reset", "act_reset"), ("x", "ui_close"),
-            ("all", "tab_all"), ("materials", "tab_materials"), ("valuables", "tab_valuables"), ("gear", "tab_armor"), ("supplies", "tab_consumables"),
+            ("learn", "ui_learn"), ("all", "tab_all"), ("materials", "tab_materials"), ("valuables", "tab_valuables"), ("gear", "tab_armor"), ("supplies", "tab_consumables"),
             ("hair", "tab_hair"), ("hat", "tab_hat"), ("top", "tab_top"), ("pants", "tab_pants"), ("backpack", "tab_backpack"), ("skin", "tab_skin"),
         };
 
@@ -104,7 +104,6 @@ namespace Dustline.UI
         static readonly System.Collections.Generic.Dictionary<string, string> IconFallbacks = new System.Collections.Generic.Dictionary<string, string>
         {
             { "ui_storage", "ui_crate" }, { "act_search", "ui_crate" }, { "ui_look", "ui_person" }, { "ui_build", "ui_hammer" }, { "ui_settings", "ui_gear" },
-            { "case_junk", "crate_scrap" }, { "case_ammo", "crate_armory" }, { "case_medical", "crate_medic" },
         };
 
         public static Sprite UiIcon(string name)
@@ -113,6 +112,21 @@ namespace Dustline.UI
             if (sprite == null && IconFallbacks.TryGetValue(name, out string fallback))
                 sprite = Resources.Load<Sprite>("Icons/" + fallback);
             return sprite;
+        }
+
+        static readonly string[] Bosses =
+        {
+            "warlord", "captain", "reaper", "foreman", "dynamo", "compactor", "switchman", "powderman", "dschungelmungel", "bullnuss", "poacher", "paulingo"
+        };
+
+        // The face of a boss. Takes the name of its asset (Enemy_Foreman) as well as the target of a quest (the_foreman).
+        public static string BossIcon(string id)
+        {
+            if (!string.IsNullOrEmpty(id))
+                foreach (string boss in Bosses)
+                    if (id.IndexOf(boss, StringComparison.OrdinalIgnoreCase) >= 0)
+                        return "boss_" + boss;
+            return "quest_boss";
         }
 
         // An item icon, or a gray tile with the item's first letter if it has none.

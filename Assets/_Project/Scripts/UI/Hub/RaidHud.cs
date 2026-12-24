@@ -344,6 +344,7 @@ namespace Dustline.UI
                     minimap.Tick();
             }
 
+            clockView.EventLine = minimap != null ? minimap.EventLine : "";
             clockView.Tick(!Tutorial && manager.State == RaidState.Running);
             questTracker.Tick(!Tutorial && manager.State == RaidState.Running);
 

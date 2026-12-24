@@ -97,7 +97,7 @@ namespace Dustline.Raid
             if (!ready || over || AnyRunning() || manager == null || manager.Player == null || !Begin(kind))
                 return;
             running[(int)kind] = true;
-            RaidEscalation.Announce(HarborEventPlan.Banner(kind));
+            RaidEscalation.AnnounceEvent(HarborEventPlan.Banner(kind), EventIcons.Of(kind));
             Changed?.Invoke(kind, places[(int)kind], true);
         }
 

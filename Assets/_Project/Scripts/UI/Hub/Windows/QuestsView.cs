@@ -610,13 +610,13 @@ namespace Dustline.UI
             if (item != null && o.kind != QuestKinds.State)
                 row.Add(UiKit.ItemIcon(item, "need-icon"));
             else
-                row.Add(UiKit.Icon(UiKit.UiIcon(Icon(o.kind)), "need-icon"));
+                row.Add(UiKit.Icon(UiKit.UiIcon(o.kind == QuestKinds.Boss ? UiKit.BossIcon(o.target) : Icon(o.kind)), "need-icon"));
             string text = QuestText.Objective(o, book.Pack, book.World.ItemName);
             row.Add(UiKit.Text(o.count > 1 || status == QuestStatus.Active || status == QuestStatus.Ready ? $"{text}  {done}/{o.count}" : text, "need-text", "quest-objective-text"));
             return row;
         }
 
-        static string Icon(string kind)
+        public static string Icon(string kind)
         {
             switch (kind)
             {
@@ -625,6 +625,14 @@ namespace Dustline.UI
                 case QuestKinds.Search: return "quest_search";
                 case QuestKinds.HandIn:
                 case QuestKinds.Deliver: return "quest_handin";
+                case QuestKinds.Fetch: return "quest_fetch";
+                case QuestKinds.Visit: return "quest_visit";
+                case QuestKinds.Place: return "quest_place";
+                case QuestKinds.Streak: return "quest_streak";
+                case QuestKinds.Raids: return "quest_raids";
+                case QuestKinds.Heal: return "quest_heal";
+                case QuestKinds.Use: return "quest_use";
+                case QuestKinds.State: return "quest_state";
                 default: return "quest_extract";
             }
         }

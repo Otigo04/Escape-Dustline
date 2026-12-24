@@ -153,7 +153,7 @@ namespace Dustline.Raid
             if (SupplyPlane.Create(loot, at, true) == null)
                 return false;
             planeUntil = Time.time + SupplyPlane.Lead + SupplyPlane.FallSeconds + 1f;
-            RaidEscalation.Announce(HarvestEventPlan.Banner(HarvestEvent.SupplyDrop));
+            RaidEscalation.AnnounceEvent(HarvestEventPlan.Banner(HarvestEvent.SupplyDrop), EventIcons.Of(HarvestEvent.SupplyDrop));
             return true;
         }
     }

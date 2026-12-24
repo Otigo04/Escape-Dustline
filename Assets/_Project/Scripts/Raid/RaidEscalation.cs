@@ -26,6 +26,8 @@ namespace Dustline.Raid
         public static bool ExitsForced => current != null && current.clock.ExitsForced;
         // a short line for the HUD (RaidClockView): banner text
         public static event System.Action<string> Banner;
+        // the same for an event of the map: shown bigger, longer and with a sound
+        public static event System.Action<string, string> EventBanner;
 
         RaidClock clock;
         RaidMap map;
@@ -51,6 +53,7 @@ namespace Dustline.Raid
         {
             current = null;
             Banner = null;
+            EventBanner = null;
         }
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Create(scene);
@@ -190,8 +193,11 @@ namespace Dustline.Raid
             return count > 0 ? SpawnWave(manager, count, clock.Phase == RaidPhase.Overtime) : 0;
         }
 
-        // The same banner for the events of a map.
+        // The same banner for what happens on a map.
         public static void Announce(string text) => Say(text);
+
+        // One of the planned events of the map begins; its picture comes from EventIcons.
+        public static void AnnounceEvent(string text, string icon) => EventBanner?.Invoke(text, icon);
 
         int SpawnWave(RaidManager manager, int count, bool overtime)
         {
