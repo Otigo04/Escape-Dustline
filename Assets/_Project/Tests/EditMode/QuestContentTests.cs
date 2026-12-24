@@ -719,13 +719,13 @@ namespace Dustline.Tests
             Assert.LessOrEqual(coins, 150000);
         }
 
-        // Orhan's wish: on every map a few quests that are worth it for the reward alone. On the first map that is a rare gun:
-        // nothing epic before level 14.
+        // Orhan's wish: on every map a few quests that are worth it for the reward alone (230 = the cheapest epic gun,
+        // found gear sells for less since the feedback on 0.6.1). On the first map a rare gun: nothing epic before level 14.
         [Test]
         public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor")] string map)
         {
             int Prize(QuestDef q) => q.reward.items.Select(i => items.TryGet(i.item, out ItemDefinition item) ? item.SellValue : 0).DefaultIfEmpty(0).Max();
-            List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= (map == "valeria" ? 300 : 600)).Select(q => q.id).ToList();
+            List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= (map == "valeria" ? 100 : 230)).Select(q => q.id).ToList();
             Assert.GreaterOrEqual(prizes.Count, map == "valeria" || map == "suburbs" ? 1 : 2, string.Join(", ", prizes));
         }
 
