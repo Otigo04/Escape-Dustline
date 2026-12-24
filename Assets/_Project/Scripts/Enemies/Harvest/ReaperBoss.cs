@@ -61,7 +61,7 @@ namespace Dustline.Enemies
         const float RowsNext = 0.85f, RowsEnd = 0.75f, RowsLead = 0.35f;
 
         public const float HandsCall = 0.42f;
-        const float HandsEnd = 1.2f, HandsRing = 9f, HandsShield = 0.25f;
+        const float HandsEnd = 1.2f, HandsRing = 9f, HandsShield = 0.45f;
 
         public const float HarvestWarn = 1.4f;
         const float HarvestEnd = 1.9f, KeepOff = 5f, FireRadius = 1.6f, FireSide = 100f;

@@ -555,8 +555,11 @@ namespace Dustline.Enemies
                             UpdateShooting(toward, distance);
 
                         // Stand still while winding up, so the shot is readable.
+                        // A boss does not: his warnings are bigger, and he must not be a target that waits.
                         if (!windingUp && !throwing)
                             desired = ChooseMovement(toward, walk, distance);
+                        else if (Weight == 2 && !throwing)
+                            desired = ChooseMovement(toward, walk, distance) * BossWindupPace;
                     }
                     else
                     {
@@ -959,6 +962,9 @@ namespace Dustline.Enemies
             }
         }
 
+        // how fast a boss goes sideways while he shoots, and what is left of his pace while he takes aim
+        const float BossDrift = 0.8f, BossWindupPace = 0.6f;
+
         Vector3 ChooseMovement(Vector3 toward, Vector3 walk, float distance)
         {
             float speed = definition.MoveSpeed;
@@ -1026,7 +1032,7 @@ namespace Dustline.Enemies
                 nextStrafeFlip = Time.time + Random.Range(1.5f, 3f);
             }
 
-            return side * (strafeSign * speed * 0.4f);
+            return side * (strafeSign * speed * (Weight == 2 ? BossDrift : 0.4f));
         }
 
         // How many other enemies within 15 m are fighting right now.

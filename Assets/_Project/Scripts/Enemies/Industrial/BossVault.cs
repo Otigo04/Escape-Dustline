@@ -7,8 +7,8 @@ namespace Dustline.Enemies
     // between them, slower while the player only keeps his distance. Plain C#, tested without a scene.
     public sealed class ChasePatience
     {
-        public const float Blocked = 1.3f, Chasing = 4f, Calms = 3f;
-        public const float FirstAfter = 3f, Every = 7f, EveryLater = 4.5f;
+        public const float Blocked = 1.1f, Chasing = 3f, Calms = 3f;
+        public const float FirstAfter = 3f, Every = 5.5f, EveryLater = 3.8f;
 
         float spent, nextJump;
 

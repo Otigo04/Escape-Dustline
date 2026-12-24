@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyDefinition
   displayName: The Compactor
   rank: 2
-  maxHealth: 1150
-  moveSpeed: 1.9
+  maxHealth: 900
+  moveSpeed: 2.4
   detectionRange: 16
   preferredMinDistance: 2.5
   preferredMaxDistance: 6
   windupSeconds: 0.6
-  turnSpeed: 75
+  turnSpeed: 105
   weapon: {fileID: 11400000, guid: 9b1287b2e079d1744914be30cab8efc9, type: 2}
   grenade: {fileID: 0}
   grenadeCooldown: 7

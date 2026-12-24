@@ -444,8 +444,11 @@ namespace Dustline.Fx
             SpawnNumber(point + Vector3.up * 1.1f, shown, big ? new Color(1f, 0.62f, 0.15f) : new Color(1f, 0.96f, 0.7f), big ? 1.5f : 1f, killed);
 
             if (!killed)
-                Knock(target, bulletDirection, 2.4f + damage * 0.07f);
+                Knock(target, bulletDirection, HitShove(damage));
         }
+
+        // Shove of one bullet (m/s) on a body of ordinary weight (HitWeight).
+        public static float HitShove(float damage) => 2.4f + damage * 0.07f;
 
         static void Knock(Health target, Vector3 direction, float speed)
         {

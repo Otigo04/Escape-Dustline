@@ -162,30 +162,31 @@ namespace Dustline.EditorTools
         static void Bosses()
         {
             // the marksman's telegraph on purpose: a red line for the whole windup, fixed at the end, three rivets along it
-            Enemy(EnemyRoster.Foreman, "The Foreman", health: 1000f, speed: 2.6f, detection: 18f, min: 5f, max: 10f, windup: 0.7f, weapon: "Weapon_ForemanRivets",
+            Enemy(EnemyRoster.Foreman, "The Foreman", health: 1000f, speed: 3f, detection: 18f, min: 4f, max: 9f, windup: 0.7f, weapon: "Weapon_ForemanRivets",
                 corpse: "CorpseForeman", rank: EnemyRank.Boss);
             Role(EnemyRoster.Foreman, EnemyRole.Marksman, lead: 0.5f, noise: 0.25f, line: true, flank: 0f, turn: 220f, lockSeconds: 0.15f);
-            Prefab(EnemyRoster.Foreman, "rivet_cannon", "grinder_lmg", 1.45f, Look(1, "top_black", "pants_brown"), new[] { "Extra_Apron", "Extra_Beard" }, 2.6f,
+            Prefab(EnemyRoster.Foreman, "rivet_cannon", "grinder_lmg", 1.45f, Look(1, "top_black", "pants_brown"), new[] { "Extra_Apron", "Extra_Beard" }, 3f,
                 Mask(), Shoulders("Rivet Shoulders", "Acc_RivetShoulders", Rust), Hammer());
             Ability<ForemanBoss>(EnemyRoster.Foreman, ("leash", 48f));
             Ability<BossAnimator>(EnemyRoster.Foreman);
 
-            Enemy(EnemyRoster.Dynamo, "The Dynamo", health: 780f, speed: 3f, detection: 17f, min: 7f, max: 11f, windup: 0.6f, weapon: null,
+            Enemy(EnemyRoster.Dynamo, "The Dynamo", health: 720f, speed: 3.3f, detection: 17f, min: 7f, max: 11f, windup: 0.6f, weapon: null,
                 corpse: "CorpseDynamo", rank: EnemyRank.Boss);
             Role(EnemyRoster.Dynamo, EnemyRole.Gunner, lead: 0f, noise: 0f, line: false, flank: 0f);
-            Prefab(EnemyRoster.Dynamo, "storm_coil", "tesla_scatter", 1.3f, Look(0, "top_blue", "pants_black", "hair_long"), new[] { "Extra_Vest", "Extra_Glasses" }, 3f,
+            Prefab(EnemyRoster.Dynamo, "storm_coil", "tesla_scatter", 1.3f, Look(0, "top_blue", "pants_black", "hair_long"), new[] { "Extra_Vest", "Extra_Glasses" }, 3.3f,
                 Helmet("Acc_InsulatorHelm", new Color(0.24f, 0.37f, 0.47f)), Pack("Coil", "Acc_CoilPack", Rust),
                 Glow("Core", GearBone.Chest, new Vector3(0f, -0.08f, 0.32f), 0.17f, Cyan));
             Ability<DynamoBoss>(EnemyRoster.Dynamo, ("leash", 42f), ("arc", Asset<WeaponDefinition>($"{WeaponFolder}/Weapon_DynamoArc.asset")));
             Ability<BossAnimator>(EnemyRoster.Dynamo);
 
-            Enemy(EnemyRoster.Compactor, "The Compactor", health: 1150f, speed: 1.9f, detection: 16f, min: 2.5f, max: 6f, windup: 0.6f, weapon: "Weapon_CompactorScrap",
+            Enemy(EnemyRoster.Compactor, "The Compactor", health: 900f, speed: 2.4f, detection: 16f, min: 2.5f, max: 6f, windup: 0.6f, weapon: "Weapon_CompactorScrap",
                 corpse: "CorpseCompactor", rank: EnemyRank.Boss);
-            Role(EnemyRoster.Compactor, EnemyRole.Tank, lead: 0.3f, noise: 0.3f, line: true, flank: 0f, turn: 75f);
-            Prefab(EnemyRoster.Compactor, "scrap_launcher", "grinder_lmg", 1.5f, Look(2, "top_red", "pants_black", "hair_mohawk"), new[] { "Extra_Tape", "Extra_Beard" }, 1.9f,
+            Role(EnemyRoster.Compactor, EnemyRole.Tank, lead: 0.3f, noise: 0.3f, line: true, flank: 0f, turn: 105f);
+            Prefab(EnemyRoster.Compactor, "scrap_launcher", "grinder_lmg", 1.5f, Look(2, "top_red", "pants_black", "hair_mohawk"), new[] { "Extra_Tape", "Extra_Beard" }, 2.4f,
                 Door("Acc_CarDoor", new Vector3(-0.36f, -0.83f, 0.55f), new Vector3(1.3f, 1.5f, 0.12f), new Color(0.24f, 0.37f, 0.47f)),
                 Shoulders("Tire Plates", "Acc_TirePlates", Dark));
-            Ability<ShieldPlate>(EnemyRoster.Compactor);
+            // half, not a quarter: he is a threat behind his door, not a wall that eats magazines
+            Ability<ShieldPlate>(EnemyRoster.Compactor, ("frontFactor", 0.55f));
             Ability<CompactorBoss>(EnemyRoster.Compactor, ("leash", 42f));
             Ability<BossAnimator>(EnemyRoster.Compactor);
         }

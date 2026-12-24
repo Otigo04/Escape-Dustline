@@ -6,7 +6,7 @@ namespace Dustline.Enemies
     public static class BossMath
     {
         public const float HealPerSecond = 0.04f;
-        public const float GridFactor = 0.3f;
+        public const float GridFactor = 0.5f;
         public const float MaskOffFactor = 1.2f;
         public const float StunFactor = 2f;
         public const float StunSeconds = 2.5f;
@@ -25,6 +25,14 @@ namespace Dustline.Enemies
 
         // Health given back in this time by a boss that went home.
         public static float Healing(float maxHealth, float dt) => maxHealth * HealPerSecond * Mathf.Max(0f, dt);
+
+        // A player who shoots him from outside the arena is hunted this much farther, and nothing heals meanwhile.
+        public const float ProvokedLeash = 16f;
+        public const float ProvokedSeconds = 5f;
+
+        public static float Leash(float leash, bool provoked) => provoked ? leash + ProvokedLeash : leash;
+
+        public static bool Heals(bool leashed, bool provoked) => leashed && !provoked;
 
         public static float FlatDistance(Vector3 a, Vector3 b)
         {

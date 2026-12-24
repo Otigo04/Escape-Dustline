@@ -8,12 +8,12 @@ namespace Dustline.Enemies
 {
     // What the three bosses of the Industrial Zone share: phases by health (each starts once), one special attack at a
     // time with a breather in between, and a leash: a player who leaves the arena is not chased, the boss walks home and
-    // heals. Everything works in any scene without setup; the map may set home and leash with Configure.
+    // heals, unless the player goes on shooting at him from out there: then he comes. Everything works in any scene without setup; the map may set home and leash with Configure.
     public abstract class BossBase : EnemyAbility
     {
         [SerializeField, Min(5f)] float leash = 36f;
 
-        const float Breather = 1.1f;
+        const float Breather = 0.8f;
 
         readonly PhaseGate gate = new PhaseGate();
         readonly EnemyNavigator navigator = new EnemyNavigator();
@@ -39,6 +39,9 @@ namespace Dustline.Enemies
         public Vector3 Home => home;
         // on the way home, the player is out of the arena
         public bool Leashed { get; private set; }
+        // the player hurt him a moment ago
+        float provokedUntil = float.NegativeInfinity;
+        public bool IsProvoked => Time.time < provokedUntil;
 
         protected abstract float[] PhaseAt { get; }
 
@@ -52,6 +55,9 @@ namespace Dustline.Enemies
         protected virtual float BasePace => 1f;
         protected virtual float Rest => Breather;
         protected virtual string VaultLine => "";
+        // The clip of the jump. A boss without one of his own borrows an attack: its blow lands when he does.
+        protected virtual BossMove VaultMove => BossMove.Leap;
+        float showVaultAt;
         public bool IsVaulting => jumping;
         // Where the warning lies for a landing here, and what the landing does to the ground.
         protected virtual Vector3 VaultMark(Vector3 ground) => ground;
@@ -69,6 +75,23 @@ namespace Dustline.Enemies
             base.Awake();
             animator = GetComponent<BossAnimator>();
             Self.Relentless = VaultDamage > 0f;
+            Body.Damaged += Provoked;
+        }
+
+        protected override void OnDestroy()
+        {
+            if (Body != null)
+                Body.Damaged -= Provoked;
+            base.OnDestroy();
+        }
+
+        void Provoked(Health hurt, DamageInfo info)
+        {
+            if (!KillCredit.IsPlayerKill(info))
+                return;
+            provokedUntil = Time.time + BossMath.ProvokedSeconds;
+            // not only at the next look
+            nextLook = 0f;
         }
 
         // Plays a move, age seconds into it. Only for the eye: without a BossAnimator the fight is the same.
@@ -169,7 +192,10 @@ namespace Dustline.Enemies
             Self.KeepsTrack = true;
             patience.Jumped(now, Phase);
             AttackStarts(VaultLine, AbilityFx.Danger, VaultMath.Land);
-            Show(BossMove.Leap);
+            float early = BossMoves.TryGet(Kind, VaultMove, out BossMoveInfo clip) ? VaultMath.Land - clip.Contact : 0f;
+            showVaultAt = early > 0f ? early : float.PositiveInfinity;
+            if (early <= 0f)
+                Show(VaultMove, -early);
             Jump(target, 0f, dt);
             return true;
         }
@@ -212,6 +238,11 @@ namespace Dustline.Enemies
 
         void Jump(Health target, float age, float dt)
         {
+            if (age >= showVaultAt)
+            {
+                showVaultAt = float.PositiveInfinity;
+                Show(VaultMove);
+            }
             if (age < VaultMath.Follow)
                 PlanJump(target);
             Vector3 way = jumpTo - transform.position;
@@ -331,9 +362,9 @@ namespace Dustline.Enemies
                 nextLook = Time.time + 0.25f;
                 if (player == null || player.IsDead)
                     player = FindPlayer();
-                Leashed = player != null && homeSet && BossMath.OutOfLeash(home, player.transform.position, leash, Leashed);
+                Leashed = player != null && homeSet && BossMath.OutOfLeash(home, player.transform.position, BossMath.Leash(leash, IsProvoked), Leashed);
                 // four times a second is enough for the health bar
-                if (Leashed && Body.Fraction < 1f)
+                if (BossMath.Heals(Leashed, IsProvoked) && Body.Fraction < 1f)
                     Body.Heal(BossMath.Healing(Body.Max, 0.25f));
             }
         }

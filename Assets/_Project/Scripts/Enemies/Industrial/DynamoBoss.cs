@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Dustline.Enemies
 {
-    // The Dynamo. While one of her fuse boxes is alive she takes only 30 % of the damage: break the boxes first (the
+    // The Dynamo. While one of her fuse boxes is alive she takes only half of the damage: break the boxes first (the
     // current runs visibly from them to her). She shoots an even fan with gaps to stand in, shown as a cone, and
     // discharges in a wide ring. At 50 % the boxes come back once with half their health.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -21,11 +21,13 @@ namespace Dustline.Enemies
         [SerializeField, Min(0f)] float burstDamage = 45f;
         [SerializeField, Min(1f)] float burstRadius = 6f;
 
-        const float ArcEvery = 1.8f;
+        const float ArcEvery = 1.5f;
         public const float ArcWarn = 0.6f;
         const float ArcLock = 0.2f;
         public const float BurstWarn = 1.4f;
-        const float BurstEvery = 12f;
+        const float BurstEvery = 9f;
+        // after a jump the discharge follows at once: get out of the ring
+        const float BurstAfterJump = 0.5f;
         const float BoxDistance = 8f;
 
         static readonly float[] phases = { 0.5f };
@@ -42,6 +44,11 @@ namespace Dustline.Enemies
         public override BossKind Kind => BossKind.Dynamo;
         public override bool Carried => Fighting && BoxesAlive > 0;
         protected override float[] PhaseAt => phases;
+        protected override float VaultDamage => 26f;
+        protected override string VaultLine => "GROUND FAULT!";
+        protected override BossMove VaultMove => BossMove.Burst;
+        protected override float BasePace => 1f + 0.15f * Phase;
+        protected override void Vaulted(Vector3 ground) => nextBurst = Mathf.Min(nextBurst, Time.time + BurstAfterJump);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Shorted = null;
@@ -190,8 +197,10 @@ namespace Dustline.Enemies
         void Shoot()
         {
             Vector3 origin = Projectile.ClearMuzzle(transform.position, transform.position + Vector3.up * 0.3f + aim * 0.7f);
-            for (int i = 0; i < bullets; i++)
-                Projectile.Spawn(arc, Team.Enemy, origin, BossMath.Fan(aim, i, bullets, fan), gameObject, 1f, Self.Faction);
+            // without the first set of boxes the fan is denser; the gaps are still wide enough to stand in
+            int count = Phase > 0 ? bullets + 2 : bullets;
+            for (int i = 0; i < count; i++)
+                Projectile.Spawn(arc, Team.Enemy, origin, BossMath.Fan(aim, i, count, fan), gameObject, 1f, Self.Faction);
             CombatFx.Muzzle(origin, aim, Team.Enemy, arc);
             NoiseBus.Emit(transform.position, NoiseBus.EnemyShot);
         }
