@@ -84,6 +84,13 @@ namespace Dustline.Tests
             Assert.AreEqual(outcome == RaidState.Extracted ? "5000 c" : "5", show.Q<Label>(className: "result-number-value").text);
             Assert.IsEmpty(show.Query(className: "result-item").Where(e => e.ClassListContains("pop")).ToList(), "all items shown");
             Assert.LessOrEqual(show.Query(className: "result-item").ToList().Count, 18);
+
+            // Continue stands in the row of buttons at the bottom, never inside a part that scrolls away
+            VisualElement button = show.Q("result-continue"), foot = show.Q(className: "result-foot");
+            Assert.AreSame(foot, button.parent);
+            Assert.AreSame(show, foot.parent);
+            Assert.AreSame(foot, show.ElementAt(show.childCount - 1));
+            Assert.AreSame(show, show.Q(className: "result-head").parent);
             Assert.AreEqual(1, show.Query(className: "result-record").Where(e => !e.ClassListContains("pop")).ToList().Count);
         }
     }

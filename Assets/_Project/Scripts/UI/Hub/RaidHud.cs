@@ -58,6 +58,10 @@ namespace Dustline.UI
         public HealPicker HealPicker => healPicker;
         public VisualElement AimStick => aimStick.Ring;
         public bool HealHidden { get; set; }
+        // The choice of the heal or the grenade button is open.
+        public bool ChoiceOpen => healPicker.IsOpen || (grenadePicker != null && grenadePicker.IsOpen);
+        // The world prompt shows (ContainerInteraction): the extraction bar makes room for it.
+        public bool PromptShown { get; set; }
         public bool Tutorial { get; set; }
 
         public RaidHud(VisualElement safeArea, RaidManager raid, System.Action<string> showToast, System.Action onReportBug = null)
@@ -374,6 +378,7 @@ namespace Dustline.UI
             if (!show)
                 return;
 
+            extractBox.style.bottom = PromptShown ? RaidHudLayout.ExtractAbovePrompt : RaidHudLayout.ExtractBottom;
             extractFill.style.width = Length.Percent(active.Progress01 * 100f);
             // a closed exit says when it opens, a call-in warns that it is loud
             if (!active.IsOpen)
@@ -477,7 +482,7 @@ namespace Dustline.UI
                            $"+{RaidManager.TutorialCoins} coins   +{RaidManager.TutorialCrystals} crystals";
 
             var show = new RaidResultShow(result, title, subtitle, manager.ReturnToBase, reportBug);
-            // what the raid did for the quests (Dustline.Quests) and the weapon: at most three lines, so the result keeps its size
+            // what the raid did for the quests (Dustline.Quests) and the weapon: at most three
             if (!manager.TutorialRun)
             {
                 string mastery = MasteryLine();
@@ -487,14 +492,12 @@ namespace Dustline.UI
                     lines.Add($"<color=#8CD2FF>{mastery}</color>");
                 if (lines.Count > 0)
                 {
-                    var progress = UiKit.Text(string.Join("\n", lines), "result-sub");
-                    progress.style.color = new Color(1f, 0.84f, 0.47f);
-                    progress.style.fontSize = 26f;
+                    var progress = UiKit.Text(string.Join("\n", lines), "result-quests");
                     show.Middle.Add(progress);
                 }
             }
             if (!manager.TutorialRun)
-                AddNextGoal(show.Middle);
+                AddNextGoal(show.FootLeft);
             safe.Add(show);
         }
 

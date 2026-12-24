@@ -83,6 +83,11 @@ namespace Dustline.UI
             text.Add(promptAction);
             prompt.Add(icon);
             prompt.Add(text);
+            // under the right thumb, clear of every other control (RaidHudLayout)
+            prompt.style.right = RaidHudLayout.PromptRight;
+            prompt.style.bottom = RaidHudLayout.PromptBottom;
+            prompt.style.width = RaidHudLayout.PromptWidth;
+            prompt.style.height = RaidHudLayout.PromptHeight;
             safe.Add(prompt);
 
             searchBox = UiKit.Div("search-box");
@@ -106,7 +111,7 @@ namespace Dustline.UI
             if (over)
             {
                 CancelSearch();
-                prompt.RemoveFromClassList("visible");
+                ShowPrompt(false);
                 return;
             }
 
@@ -118,7 +123,8 @@ namespace Dustline.UI
                 return;
             }
 
-            nearest = screen.WindowOpen ? null : FindNearest();
+            // the choice of a grenade or a bandage opens over the same place and goes first
+            nearest = screen.WindowOpen || screen.Hud != null && screen.Hud.ChoiceOpen ? null : FindNearest();
             bool show = nearest != null;
             bool was = prompt.ClassListContains("visible");
             if (show)
@@ -127,13 +133,20 @@ namespace Dustline.UI
                 promptAction.text = nearest.IsOpened ? "Open" : "Search";
             }
 
-            prompt.EnableInClassList("visible", show);
+            ShowPrompt(show);
             if (show && !was)
                 UiKit.Bump(prompt);
 
             Keyboard keyboard = Keyboard.current;
             if (show && keyboard != null && keyboard.eKey.wasPressedThisFrame)
                 Interact();
+        }
+
+        void ShowPrompt(bool show)
+        {
+            prompt.EnableInClassList("visible", show);
+            if (screen.Hud != null)
+                screen.Hud.PromptShown = show;
         }
 
         LootContainer FindNearest()
@@ -147,7 +160,7 @@ namespace Dustline.UI
                     continue;
 
                 float d = c.DistanceFrom(position);
-                if (d < bestDistance)
+                if (d < bestDistance && c.ReachableFrom(position))
                 {
                     bestDistance = d;
                     best = c;
@@ -179,7 +192,7 @@ namespace Dustline.UI
             if (avatar != null && avatar.Visual != null)
                 avatar.Visual.SetSearching(true);
 
-            prompt.RemoveFromClassList("visible");
+            ShowPrompt(false);
             searchLabel.text = container.Definition.DisplayName;
             searchFill.style.width = Length.Percent(0f);
             searchBox.style.display = DisplayStyle.Flex;

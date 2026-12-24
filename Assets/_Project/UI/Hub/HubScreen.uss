@@ -484,8 +484,8 @@
 
 
 /* --- Lootable containers (raid) --- */
-/* left of the minimap, above the reload button: on a low screen there is no room between the two */
-.raid-interact { position: absolute; right: 340px; bottom: 512px; }
+/* place and size come from RaidHudLayout.Prompt* */
+.raid-interact { position: absolute; }
 .search-box { position: absolute; left: 50%; bottom: 300px; width: 640px; margin-left: -320px; align-items: stretch; }
 .search-label { font-size: 36px; -unity-font-style: bold; color: rgb(255, 238, 205); -unity-text-align: middle-center; margin-bottom: 10px; }
 .search-fill { background-color: rgb(255, 204, 90); transition-duration: 0s; }
@@ -1094,25 +1094,39 @@
 .result-item { transition-property: opacity, scale; transition-duration: 0.18s; }
 .result-item.lost { opacity: 0.55; }
 .result-item-more { font-size: 44px; -unity-font-style: bold; color: rgb(218, 207, 192); }
-/* the page has to fit 934 px with three quest lines and the next goal, so everything is a little smaller here */
+/* Title, middle and buttons under each other (RaidResultShow has the sizes). Title and buttons never give way; the middle
+   takes what is left and scrolls. The padding keeps all of it inside the safe area, only the dark background reaches out. */
+.result { padding: 30px 40px; }
 .result > * { flex-shrink: 0; }
-.result .result-title { font-size: 84px; }
-.result .result-sub { font-size: 30px; margin-bottom: 8px; }
-.result .result-item { width: 116px; height: 116px; margin: 6px; }
-.result .result-item-icon { width: 80px; height: 80px; }
-.result .next-goal.in-result { margin-bottom: 12px; }
-.result-numbers { flex-direction: row; justify-content: center; height: 96px; }
-.result-number { width: 440px; align-items: center; }
-.result-number-caption { font-size: 24px; color: rgb(194, 184, 167); }
-.result-number-value { font-size: 52px; -unity-font-style: bold; color: rgb(255, 224, 130); margin: -4px 0; }
-.result-record { position: absolute; left: 315px; top: 34px; font-size: 24px; -unity-font-style: bold; color: rgb(20, 14, 4); background-color: rgb(255, 200, 70); border-radius: 12px; padding: 0 14px; rotate: 6deg; transition-property: opacity, scale; transition-duration: 0.2s; }
-.result-xp { flex-direction: row; align-items: center; justify-content: center; height: 46px; margin-bottom: 8px; }
-.result-level { width: 190px; font-size: 36px; -unity-font-style: bold; -unity-text-align: middle-right; margin-right: 20px; transition-property: scale; transition-duration: 0.14s; }
-.result-xp-track { width: 700px; }
+.result-head { align-items: center; }
+.result .result-title { font-size: 76px; }
+.result .result-sub { font-size: 30px; margin: 0; padding: 0; }
+.result > .result-body { flex-direction: row; align-self: stretch; justify-content: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; max-height: 440px; margin: 10px 0; }
+.result-left { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 0; max-width: 860px; }
+.result-left.alone { max-width: 900px; }
+.result-loot { flex-grow: 0; flex-shrink: 0; min-height: 0; margin-left: 32px; }
+.result .result-items { width: 100%; max-height: none; margin: 0; overflow: visible; justify-content: flex-start; }
+.result .result-item-icon { width: 72px; height: 72px; }
+.result .result-item-count { right: 8px; bottom: 2px; font-size: 28px; }
+.result-foot { flex-direction: row; align-items: center; align-self: stretch; }
+.result-foot .btn-big { flex-shrink: 0; width: 340px; height: 96px; margin: 0; padding: 0 20px 8px 20px; font-size: 48px; }
+.result-foot-side { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; flex-direction: row; justify-content: flex-start; align-items: center; margin-right: 18px; }
+.result-foot-side.right { justify-content: flex-end; margin: 0 0 0 18px; }
+.result .next-goal.in-result { margin: 0; max-width: 100%; flex-shrink: 1; align-self: auto; }
+.result-numbers { flex-direction: row; justify-content: center; height: 124px; flex-shrink: 0; }
+.result-number { flex-grow: 1; flex-basis: 0; align-items: center; }
+.result-number-caption { font-size: 26px; color: rgb(194, 184, 167); }
+.result-number-value { font-size: 58px; -unity-font-style: bold; color: rgb(255, 224, 130); margin: -6px 0 -4px 0; }
+.result-record { font-size: 24px; -unity-font-style: bold; color: rgb(20, 14, 4); background-color: rgb(255, 200, 70); border-radius: 12px; padding: 0 14px; margin: 0; rotate: -3deg; transition-property: opacity, scale; transition-duration: 0.2s; }
+.result-xp { flex-shrink: 0; margin: 0 6px 12px 6px; }
+.result-xp-texts { flex-direction: row; justify-content: space-between; align-items: flex-end; height: 44px; }
+.result-level { font-size: 36px; -unity-font-style: bold; margin: 0; padding: 0; transition-property: scale; transition-duration: 0.14s; }
+.result-xp-track { align-self: stretch; }
 .result-xp-fill { transition-duration: 0s; }
-.result-xp-gain { width: 330px; font-size: 32px; -unity-font-style: bold; color: rgb(120, 200, 255); margin-left: 20px; }
+.result-xp-gain { font-size: 34px; -unity-font-style: bold; color: rgb(120, 200, 255); margin: 0; padding: 0; }
 .result-xp-gain.level-up { color: rgb(255, 214, 90); }
-.result-middle { align-items: center; }
+.result-middle { align-items: center; flex-shrink: 0; }
+.result-quests { font-size: 27px; color: rgb(255, 214, 120); white-space: normal; -unity-text-align: middle-center; margin: 0; padding: 0; }
 
 /* the red dot sits on the corner of a tab, outside its text */
 .tab-dot { right: -10px; top: -10px; }
@@ -1142,8 +1156,11 @@
 .gv-detail.below .gv-detail-sub { font-size: 24px; margin: 0; padding: 0; }
 .gv-detail.below .gv-detail-about { font-size: 23px; margin: 0; padding: 0; }
 .gv-detail.below .gv-hint { font-size: 27px; }
-.raid-interact { padding: 6px 30px 14px 20px; }
-.raid-interact .interact-icon { width: 96px; height: 96px; }
+.raid-interact { min-width: 0; padding: 4px 18px 12px 16px; }
+.raid-interact .interact-icon { width: 84px; height: 84px; margin-right: 10px; flex-shrink: 0; }
+.raid-interact .interact-text { flex-grow: 1; min-width: 0; }
+.raid-interact .interact-title { max-width: 100%; margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.raid-interact .interact-action { font-size: 48px; margin: -4px 0 0 0; padding: 0; }
 .setting { min-height: 76px; margin: 5px 0; padding: 6px 18px; }
 
 /* --- Wide windows use the whole screen --- */
