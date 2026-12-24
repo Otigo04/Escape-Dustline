@@ -37,6 +37,13 @@ namespace Dustline.Loot
         public float SearchSeconds => Mathf.Max(0.2f, searchSeconds);
         public float RevealSeconds => Mathf.Max(0.1f, revealSeconds);
 
+        // However good skill, tree and gear are: searching stays a risk.
+        public const float ShortestSearch = 1.2f, ShortestReveal = 0.5f;
+
+        // With the multiplier of the player (GameState.SearchTimeMultiplier).
+        public float SearchTime(float multiplier) => Mathf.Max(Mathf.Min(ShortestSearch, SearchSeconds), SearchSeconds * multiplier);
+        public float RevealTime(float multiplier) => Mathf.Max(Mathf.Min(ShortestReveal, RevealSeconds), RevealSeconds * multiplier);
+
         public static ContainerDefinition CreateRuntime(string displayName, LootTable table, int minItems, int maxItems, float searchSeconds = 2f, float revealSeconds = 1f)
         {
             var def = CreateInstance<ContainerDefinition>();

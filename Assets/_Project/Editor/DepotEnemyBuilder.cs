@@ -184,8 +184,8 @@ namespace Dustline.EditorTools
                     E("old_watch", 1f), E("pack_big", 0.15f));
                 so.FindProperty("minItems").intValue = 2;
                 so.FindProperty("maxItems").intValue = 3;
-                so.FindProperty("searchSeconds").floatValue = 2.2f;
-                so.FindProperty("revealSeconds").floatValue = 0.6f;
+                so.FindProperty("searchSeconds").floatValue = 4f;
+                so.FindProperty("revealSeconds").floatValue = 1f;
                 so.FindProperty("bonusTable").objectReferenceValue = AssetDatabase.LoadAssetAtPath<LootTable>($"{Root}/LootTables/Loot_Tier3.asset");
                 so.FindProperty("bonusMin").intValue = 1;
                 so.FindProperty("bonusMax").intValue = 2;

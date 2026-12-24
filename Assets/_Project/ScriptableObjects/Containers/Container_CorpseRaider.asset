@@ -39,5 +39,5 @@ MonoBehaviour:
     maxCount: 1
   minItems: 1
   maxItems: 3
-  searchSeconds: 1.4
-  revealSeconds: 0.6
+  searchSeconds: 3
+  revealSeconds: 1

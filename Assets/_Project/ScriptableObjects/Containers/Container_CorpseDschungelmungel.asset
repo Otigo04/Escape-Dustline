@@ -43,5 +43,5 @@ MonoBehaviour:
   bonusMin: 1
   bonusMax: 2
   trophy: {fileID: 11400000, guid: c5cd8cceeb2041847b51ebfa7e3bb067, type: 2}
-  searchSeconds: 2.2
-  revealSeconds: 0.6
+  searchSeconds: 4
+  revealSeconds: 1

@@ -62,7 +62,7 @@ namespace Dustline.Profile
         // Floors where the use-based skills (PlayerSkills, up to level 10) and the tree touch the same value.
         public const float ReloadFloor = 0.45f;
         public const float SpreadFloor = 0.45f;
-        public const float SearchFloor = 0.32f;
+        public const float SearchFloor = 0.5f;
 
         public static float Combine(float useMultiplier, float treeMultiplier, float floor) =>
             Mathf.Max(floor, useMultiplier * treeMultiplier);

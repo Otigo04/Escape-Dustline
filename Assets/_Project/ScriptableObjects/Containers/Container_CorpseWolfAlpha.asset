@@ -35,5 +35,5 @@ MonoBehaviour:
   bonusMin: 0
   bonusMax: 0
   trophy: {fileID: 0}
-  searchSeconds: 1.6
-  revealSeconds: 0.6
+  searchSeconds: 3
+  revealSeconds: 1

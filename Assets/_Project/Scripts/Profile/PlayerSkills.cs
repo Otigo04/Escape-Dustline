@@ -18,8 +18,8 @@ namespace Dustline.Profile
     public class PlayerSkills
     {
         public const int MaxLevel = 10;
-        public const float SpeedBonusPerLevel = 0.07f;
-        public const float MinTimeMultiplier = 0.4f;
+        public const float SpeedBonusPerLevel = 0.04f;
+        public const float MinTimeMultiplier = 0.6f;
         public const float SpreadBonusPerLevel = 0.05f;
         public const float ReloadBonusPerLevel = 0.05f;
         public const float ThrowBonusPerLevel = 0.04f;

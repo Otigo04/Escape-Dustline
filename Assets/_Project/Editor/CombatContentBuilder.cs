@@ -97,7 +97,7 @@ namespace Dustline.EditorTools
         {
             EnemyGun("Weapon_CaptainRifle", "Captain Rifle", damage: 8f, interval: 1.6f, range: 15f, spread: 6f, burst: 3, burstInterval: 0.11f);
 
-            Corpse("CorpseCaptain", "Block Captain", 2.2f, 2, 3,
+            Corpse("CorpseCaptain", "Block Captain", 4f, 2, 3,
                 new[]
                 {
                     G("ammo_rifle", 1f, 30, 45), G("frag_grenade", 1f, 1, 2), G("medkit", 1f), G("gold_ring", 0.8f), G("pack_scout", 0.4f), G("burst_carbine", 0.25f)
@@ -357,13 +357,13 @@ namespace Dustline.EditorTools
 
         static void Corpses()
         {
-            Corpse("CorpseScavenger", "Scavenger", 1.2f, 1, 2,
+            Corpse("CorpseScavenger", "Scavenger", 2.5f, 1, 2,
                 new[] { G("ammo_pistol", 0.85f, 8, 18), G("bandage", 0.3f), G("frag_grenade", 0.08f) },
                 new[] { E("scrap", 30, 1, 3), E("cloth", 24, 1, 2), E("energy_bar", 10), E("silver_locket", 5), E("old_watch", 4), E("metal", 16) });
-            Corpse("CorpseRaider", "Raider", 1.4f, 1, 3,
+            Corpse("CorpseRaider", "Raider", 3f, 1, 3,
                 new[] { G("ammo_pistol", 1f, 20, 40), G("rattler_smg", 0.12f), G("medkit", 0.25f), G("frag_grenade", 0.3f), G("pack_small", 0.15f) },
                 new[] { E("scrap", 20, 1, 3), E("electronics", 20, 1, 2), E("metal", 32, 1, 3), E("painkillers", 12), E("gold_ring", 6), E("old_watch", 6) });
-            Corpse("CorpseWarlord", "Warlord", 2f, 2, 3,
+            Corpse("CorpseWarlord", "Warlord", 4f, 2, 3,
                 new[]
                 {
                     G("rattler_smg", 0.35f), G("ammo_rifle", 1f, 30, 40), G("ammo_pistol", 1f, 30, 60), G("frag_grenade", 1f, 1, 3),
@@ -394,7 +394,7 @@ namespace Dustline.EditorTools
             so.FindProperty("minItems").intValue = min;
             so.FindProperty("maxItems").intValue = max;
             so.FindProperty("searchSeconds").floatValue = searchSeconds;
-            so.FindProperty("revealSeconds").floatValue = 0.6f;
+            so.FindProperty("revealSeconds").floatValue = 1f;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

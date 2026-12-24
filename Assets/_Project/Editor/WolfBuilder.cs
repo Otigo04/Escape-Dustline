@@ -203,8 +203,8 @@ namespace Dustline.EditorTools
             // a coat, and what was left of the last one it met
             LootTable plain = Table("Loot_CorpseWolf", 1, 1, E("cloth", 30, 1, 2), E("jerky", 10), E("gold_tooth", 2), E("gold_ring", 1));
             LootTable good = Table("Loot_CorpseWolfAlpha", 1, 2, E("cloth", 20, 2, 4), E("jerky", 10, 1, 2), E("gold_tooth", 8), E("gold_ring", 6), E("silver_locket", 5));
-            content.corpse = Body("Container_CorpseWolf", "corpsewolf", "Wolf", "A winter coat, and ribs under it.", plain, 1.2f, 1, 1, E("cloth", 0.6f, 1, 2));
-            content.alphaCorpse = Body("Container_CorpseWolfAlpha", "corpsewolfalpha", "Pack Leader", "Old scars, and a collar worn through long ago.", good, 1.6f, 1, 2,
+            content.corpse = Body("Container_CorpseWolf", "corpsewolf", "Wolf", "A winter coat, and ribs under it.", plain, 2f, 1, 1, E("cloth", 0.6f, 1, 2));
+            content.alphaCorpse = Body("Container_CorpseWolfAlpha", "corpsewolfalpha", "Pack Leader", "Old scars, and a collar worn through long ago.", good, 3f, 1, 2,
                 E("cloth", 1f, 2, 3), E("jerky", 0.7f, 1, 2), E("gold_tooth", 0.5f));
             content.moonLoot = AssetDatabase.LoadAssetAtPath<LootTable>($"{Root}/LootTables/Loot_Tier3.asset");
         }
@@ -234,7 +234,7 @@ namespace Dustline.EditorTools
                 so.FindProperty("minItems").intValue = min;
                 so.FindProperty("maxItems").intValue = max;
                 so.FindProperty("searchSeconds").floatValue = seconds;
-                so.FindProperty("revealSeconds").floatValue = 0.6f;
+                so.FindProperty("revealSeconds").floatValue = 1f;
             });
             return body;
         }

@@ -191,7 +191,7 @@ namespace Dustline.UI
         {
             searching = container;
             elapsed = 0f;
-            duration = container.Definition.SearchSeconds * GameSession.Current.SearchTimeMultiplier;
+            duration = container.Definition.SearchTime(GameSession.Current.SearchTimeMultiplier);
             nextRustle = 0f;
             if (avatar != null && avatar.Visual != null)
                 avatar.Visual.SetSearching(true);
@@ -314,7 +314,7 @@ namespace Dustline.UI
                 return;
             }
 
-            float seconds = windowContainer.Definition.RevealSeconds * GameSession.Current.SearchTimeMultiplier;
+            float seconds = windowContainer.Definition.RevealTime(GameSession.Current.SearchTimeMultiplier);
             windowContainer.Loot.Tick(Time.deltaTime, seconds);
             window.Tick(seconds);
         }
