@@ -100,21 +100,24 @@ namespace Dustline.Raid
             return false;
         }
 
-        // Where the living bosses are. Returns how many enemies live.
+        // Where the living bosses are. Returns how many enemies live, as DifficultyRules.Most counts them.
         int Bosses()
         {
             bosses.Clear();
-            int alive = 0;
+            int alive = 0, home = 0;
             IReadOnlyList<RangedEnemy> all = RangedEnemy.Active;
             for (int i = 0; i < all.Count; i++)
             {
                 if (all[i] == null || all[i].Health == null || all[i].Health.IsDead)
                     continue;
-                alive++;
+                if (all[i].AtHome)
+                    home++;
+                else
+                    alive++;
                 if (all[i].Definition != null && all[i].Definition.Rank == EnemyRank.Boss)
                     bosses.Add(all[i].transform.position);
             }
-            return alive;
+            return alive + Mathf.Min(home, rules.Indoors);
         }
 
         bool FindWayIn(Vector3 player, out Vector3 at)

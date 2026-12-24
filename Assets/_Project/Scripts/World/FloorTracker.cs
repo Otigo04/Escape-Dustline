@@ -50,7 +50,15 @@ namespace Dustline.World
         public event System.Action<int> FloorChanged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Current = null;
+        static void ResetStatics()
+        {
+            Current = null;
+            things.Clear();
+        }
+
+        // Things put on an upper storey after the buildings woke up (a bedroll, a table): they hide with their floor.
+        static readonly List<GameObject> things = new List<GameObject>();
+        public static void Keep(GameObject thing) => things.Add(thing);
 
         void OnEnable()
         {
@@ -145,6 +153,12 @@ namespace Dustline.World
                 View(LootPickup.Active[i].gameObject, LootPickup.Active[i].transform.position.y, false);
             for (int i = 0; i < Destructible.Active.Count; i++)
                 View(Destructible.Active[i].gameObject, Destructible.Active[i].transform.position.y, false);
+
+            for (int i = things.Count - 1; i >= 0; i--)
+                if (things[i] == null)
+                    things.RemoveAt(i);
+                else
+                    View(things[i], things[i].transform.position.y, false);
 
             // an exit on a roof goes with the roof, or its ring hangs in the air beside whoever stands below
             exits ??= FindObjectsByType<ExtractionZone>();

@@ -45,7 +45,9 @@ namespace Dustline.Raid
         EnemyContent enemies;
         Vector3 start;
         bool easy;
-        int alive, level, indoorsBefore;
+        // extra: at home on top of what counts for DifficultyRules.Most
+        int alive, level, indoorsBefore, homesNow, extra;
+        Transform player;
         Material flame;
         RaiderCampContent content;
         List<Houses.House> houses;
@@ -56,10 +58,11 @@ namespace Dustline.Raid
             rules = DifficultyRules.Of(map);
             random = new System.Random(System.Environment.TickCount);
             enemies = EnemyContent.Load();
-            var player = FindAnyObjectByType<Player.PlayerController>();
-            if (enemies == null || player == null)
+            var controller = FindAnyObjectByType<Player.PlayerController>();
+            if (enemies == null || controller == null)
                 return;
-            start = player.transform.position;
+            player = controller.transform;
+            start = player.position;
             easy = BeginnerValeria.ActiveIn(gameObject.scene.name);
 
             SquadBrain[] squads = FindObjectsByType<SquadBrain>();
@@ -69,7 +72,7 @@ namespace Dustline.Raid
             level = Save.GameSession.Current != null ? Save.GameSession.Current.Profile.Level : 1;
             content = RaiderCampContent.Load();
             houses = Houses.Find();
-            Barks.Hushed = new HouseHush(houses, player.transform).Hushed;
+            Barks.Hushed = new HouseHush(houses, player).Hushed;
             Physics.SyncTransforms();
 
             float began = Time.realtimeSinceStartup;
@@ -77,7 +80,7 @@ namespace Dustline.Raid
             bool stronghold = PlaceFort(squads);
             int afterFort = alive;
             // the houses leave room for the camps
-            int indoors = PlaceIndoors(squads, rules.Most - alive - (easy ? 0 : Mathf.Max(0, rules.CampsMin - 1) * 3));
+            int indoors = PlaceIndoors(rules.Most - alive - (easy ? 0 : Mathf.Max(0, rules.CampsMin - 1) * 3));
             int camps = 0, inCamps = alive;
             if (easy)
                 PlaceQuarrels();
@@ -89,7 +92,7 @@ namespace Dustline.Raid
                 Strengthen(squads);
             }
             KeepAsleep();
-            Debug.Log($"[Raider Camps] {map.Id} ({rules.Label}): {before} enemies of the map ({indoorsBefore} of them indoors), stronghold {(fort != null ? afterFort - before : 0)}, at home {indoors}, {camps} camps with {(easy ? 0 : inCamps)}, in all {alive}, {(Time.realtimeSinceStartup - began) * 1000f:0} ms");
+            Debug.Log($"[Raider Camps] {map.Id} ({rules.Label}): {before} enemies of the map ({indoorsBefore} of them indoors), stronghold {(fort != null ? afterFort - before : 0)}, at home {indoors} ({homesNow} of {houses.Count} houses), {camps} camps with {(easy ? 0 : inCamps)}, in all {alive + extra}, {(Time.realtimeSinceStartup - began) * 1000f:0} ms");
         }
 
         // ----- camps -----

@@ -14,7 +14,8 @@ const ASSUME = {
   before: { crates: 7, kills: 5.5, boss: 0.85, death: 0, quests: 1.6, questXp: () => 1750, questCoins: () => 700, orders: 0.7, sellLeft: 0.75 },
   // mehr Gegner und schwerere Bosse; Quests mit den Zahlen vom Zweig fb/quests (Schnitt der Belohnungen je Stufe,
   // ein Viertel der XP, die Hälfte der Münzen, in kleinen Wellen; Aufträge verlangen das Doppelte bis Vierfache)
-  after: { crates: 7, kills: 8, boss: 0.5, death: 0.08, quests: 1.5, questXp: l => l < 10 ? 265 : l < 15 ? 460 : l < 22 ? 500 : 740,
+  // home: Leute in den Häusern (Raid/Indoors, etwa sechs Häuser betreten, knapp die Hälfte bewohnt), meist Scavenger mit fast leeren Taschen
+  after: { crates: 7, kills: 8, home: 3, boss: 0.5, death: 0.08, quests: 1.5, questXp: l => l < 10 ? 265 : l < 15 ? 460 : l < 22 ? 500 : 740,
     questCoins: l => l < 5 ? 127 : l < 10 ? 141 : l < 15 ? 320 : l < 22 ? 358 : 678, orders: 0.5, sellLeft: 0.75 },
 };
 const RAIDS_PER_DAY = 7, MARKS = [5, 10, 20, 25, 30, 50, 100], R = ['C', 'U', 'R', 'E', 'L', 'X'];
@@ -26,17 +27,17 @@ function rules(d) {
   const maps = d.code('Raid/RaidMaps.cs'), unlock = {}, fixed = {};
   for (const m of maps.matchAll(/Id = "(\w+)"[^\n]*?UnlockLevel = (\d+)/g)) unlock[m[1]] = +m[2];
   for (const m of maps.matchAll(/Id = "(\w+)"[^{]*?(?:\{[^{}]*\}[^{]*?)*?LootLevel = (?:Economy\.LootLevels\.VeryHard|(\d))/g)) fixed[m[1]] = +(m[2] || 7);
-  let levels = null, from = null, luck = 1;
+  let levels = null, from = null, luck = 1, home = 1;
   try {
     const t = d.code('Economy/LootLevels.cs');
     levels = [...t.matchAll(/Number = (\d), Crate = ([\d.]+)f, Body = ([\d.]+)f, Xp = ([\d.]+)f, Rarity = new\[\] \{ ([^}]*)\}/g)]
       .map(m => ({ n: +m[1], crate: +m[2], body: +m[3], xp: +m[4], rarity: m[5].split(',').map(parseFloat) }));
     from = t.match(/int\[\] from = \{ ([^}]*)\}/)[1].split(',').map(Number);
-    luck = get(t, 'BossLuck', 1);
+    luck = get(t, 'BossLuck', 1); home = get(t, 'HomeShare', 1);
   } catch { /* Stand vor den Loot-Stufen */ }
   const orders = JSON.parse(d.file('Assets/_Project/Resources/Orders/orders.base.json'));
   const avg = (scope, key) => { const o = orders.orders.filter(x => x.scope === scope); return o.reduce((s, x) => s + (x[key] || 0), 0) / o.length; };
-  return { curve, unlock, fixed, levels, from, luck, forge: !!levels,
+  return { curve, unlock, fixed, levels, from, luck, home, forge: !!levels,
     killXp: get(rewards, 'XpPerKill'), extractXp: get(rewards, 'XpExtractBonus'), lootDiv: get(rewards, 'LootValueDivisor'), bossXp: get(rewards, 'XpPerBoss', 25),
     wearRun: get(wear, 'PerExtraction'), wearDeath: get(wear, 'PerDeath'), repair: get(wear, 'RepairShare'), unsold: get(wear, 'UnsoldPriceFactor', 0),
     day: { xp: 3 * avg('daily', 'xp'), coins: 3 * avg('daily', 'coins') }, week: { xp: 4 * avg('weekly', 'xp'), coins: 4 * avg('weekly', 'coins') } };
@@ -67,7 +68,7 @@ function play(d, r, A, rnd, out, only) {
     let kept = [];
     list.forEach(([item, n], i) => {
       if (item === box.trophy) return kept.push([item, n]);
-      if (kind !== 'boss') { let s = kind === 'crate' ? level.crate : level.body; if (item.category === 4) s = (1 + s) / 2; if (rnd() >= s) return; }
+      if (kind !== 'boss') { let s = kind === 'crate' ? level.crate : kind === 'home' ? level.body * r.home : level.body; if (item.category === 4) s = (1 + s) / 2; if (rnd() >= s) return; }
       if (graded(item)) {
         let c = level.rarity[item.rarity];
         if (kind === 'boss') c = i < sure && c > 0 ? 1 : c * r.luck;
@@ -97,6 +98,12 @@ function play(d, r, A, rnd, out, only) {
       hp += (raider ? 85 : 40) * (champ ? 1.8 : vet ? 1.35 : 1);
       loot.push(...roll(d.containers[raider ? 'CorpseRaider' : 'CorpseScavenger'], champ ? d.tables.Loot_Tier3 : vet ? d.tables.Loot_Tier2 : null, 1, 1, level, 'body'));
     }
+    const guests = many(A.home || 0);
+    for (let i = 0; i < guests; i++) {
+      const raider = stage >= 4 && rnd() < 0.35;
+      hp += raider ? 85 : 40;
+      loot.push(...roll(d.containers[raider ? 'CorpseRaider' : 'CorpseScavenger'], null, 1, 1, level, 'home'));
+    }
     if (boss) { loot.push(...roll(d.containers[map[2]], null, 0, 0, level, 'boss')); hp += 700; }
     // Was in den Rucksack passt: bessere Ausrüstung und Metall (Forge) zuerst, dann das Wertvollste je Feld; ein Teil der Felder ist mit Munition und Verbandszeug belegt
     let room = Math.max(8, (s.gear[5] ? s.gear[5].carry : 12) - 6);
@@ -115,7 +122,7 @@ function play(d, r, A, rnd, out, only) {
     if (s.rounds < 0) { pay(Math.min(s.coins, -s.rounds * 2)); s.rounds = 0; }
     pay(Math.min(s.coins, whole * (s.perks.has('repair') ? 0.75 : 1) * (dead ? r.wearDeath : r.wearRun)));
 
-    let xp = (kills * r.killXp + (boss ? r.bossXp : 0)) * (level ? level.xp : 1), value = 0;
+    let xp = ((kills + guests) * r.killXp + (boss ? r.bossXp : 0)) * (level ? level.xp : 1), value = 0;
     if (!dead) {
       for (const [item, n] of carry) {
         value += item.sell * n;

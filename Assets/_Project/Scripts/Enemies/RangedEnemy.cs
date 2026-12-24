@@ -204,6 +204,8 @@ namespace Dustline.Enemies
         public EnemyRest Rest { get; set; }
         // on guard since the squad found one of its dead (BodyWatch)
         const float WarySight = 1.15f;
+        // one of the people in the houses (Raid/Indoors): sleeps sooner than others, and his body holds less
+        public bool AtHome { get; set; }
         // goes about its round however far the player is (EnemySleep)
         public bool StaysAwake { get; set; }
 
@@ -261,6 +263,9 @@ namespace Dustline.Enemies
                 // the avatar drives the animation by hand; without it the figure stands frozen and costs nothing off screen
                 if (avatar != null)
                     avatar.enabled = !value;
+                // a houseful of people far away: not even a figure
+                if (AtHome && avatar != null && avatar.Visual != null)
+                    avatar.Visual.gameObject.SetActive(!value);
             }
         }
 
@@ -766,7 +771,7 @@ namespace Dustline.Enemies
                 if (!mind.IsIdle)
                     Rest.Rise();
                 // whoever comes through his door has a moment before the first shot
-                if (engaged && Rest.Startle() is float moment && moment > 0f)
+                if (engaged && targetIsPlayer && Rest.Startle() is float moment && moment > 0f)
                     nextShotTime = Mathf.Max(nextShotTime, Time.time + moment);
             }
             Dustline.Raid.SnowTracks.Hunt(ref trail, this);
@@ -1570,6 +1575,7 @@ namespace Dustline.Enemies
             {
                 var body = gameObject.AddComponent<LootContainer>();
                 body.SetupCorpse(definition.Corpse);
+                body.AtHome = AtHome;
                 // veterans and champions carry something better (existing tier tables, EnemyContent)
                 EnemyContent content = tier != EnemyTier.Standard ? EnemyContent.Load() : null;
                 if (content != null && content.LootFor(tier) != null)

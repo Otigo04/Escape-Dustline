@@ -13,7 +13,9 @@ namespace Dustline.Economy
         // a boss body: nothing is thinned out, only what is too good for the map is swapped
         Boss,
         // a crate behind a locked door (Raid/Keys): half as much is thinned out, and good things stay more often
-        Locked
+        Locked,
+        // somebody who was at home in a house (Raid/Indoors): there are many of them, so they carry little
+        Home
     }
 
     // How rich a map is. The loot tables are shared by all maps; what a map really gives is decided here.
@@ -46,6 +48,9 @@ namespace Dustline.Economy
         public const float BossLuck = 2f;
         // The same for the crates of a locked room.
         public const float LockedLuck = 1.5f;
+
+        // What lies on the body of somebody at home, of what other bodies hold.
+        public const float HomeShare = 0.4f;
 
         static readonly LootLevel[] all =
         {
@@ -104,7 +109,7 @@ namespace Dustline.Economy
 
                 if (source != LootSource.Boss)
                 {
-                    float stays = source == LootSource.Crate ? level.Crate : source == LootSource.Locked ? (1f + level.Crate) * 0.5f : level.Body;
+                    float stays = source == LootSource.Crate ? level.Crate : source == LootSource.Locked ? (1f + level.Crate) * 0.5f : source == LootSource.Home ? level.Body * HomeShare : level.Body;
                     if (stack.Item.Category == ItemCategory.Ammo)
                         stays = (1f + stays) * 0.5f;
                     if (random.NextDouble() >= stays)
