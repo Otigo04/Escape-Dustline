@@ -134,8 +134,8 @@ namespace Dustline.Raid
         static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
 
         // Thins out the scene for this raid. Called by RaidVariants once the start is settled, before anybody counts the
-        // enemies. Returns how many are left.
-        public static int Apply(IEnumerable<GameObject> roots, RaidMap map, Vector3 start, bool night, int seed)
+        // enemies. Returns how many are left. reserved: places to keep free for those who still join (BossGuards).
+        public static int Apply(IEnumerable<GameObject> roots, RaidMap map, Vector3 start, bool night, int seed, int reserved = 0)
         {
             var random = new System.Random(seed ^ 0x3A7F19C5);
             var brains = new List<SquadBrain>();
@@ -174,7 +174,7 @@ namespace Dustline.Raid
             }
 
             int left = 0;
-            int[] keep = Choose(squads, start, Roll(map.EnemiesMin, map.EnemiesMax, night, random), random);
+            int[] keep = Choose(squads, start, Mathf.Min(Roll(map.EnemiesMin, map.EnemiesMax, night, random), map.EnemiesMax - reserved), random);
             for (int i = 0; i < keep.Length; i++)
             {
                 left += keep[i];

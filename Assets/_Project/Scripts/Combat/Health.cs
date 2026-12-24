@@ -33,6 +33,8 @@ namespace Dustline.Combat
 
         // The last hit that landed, the killing blow once dead: who gets the kill (KillCredit).
         public DamageInfo LastDamage { get; private set; }
+        // What that hit really took, after armor and everything else.
+        public float LastTaken { get; private set; }
 
         // 1 = full damage. Armor lowers it (0.2 = takes only 20 %). Clamped to 0..1.
         public float DamageTakenMultiplier
@@ -102,6 +104,9 @@ namespace Dustline.Combat
 
             float amount = Dustline.Cheats.CheatFlags.PlayerDamage(info.Amount, info.SourceTeam, team) * damageTakenMultiplier * ModifierFactor(info)
                            * Factions.DamageFactor(info.SourceTeam, team);
+            // enemies are more dangerous on the harder maps
+            amount = Dustline.Enemies.RaidThreat.Raise(info, team, amount, maxHealth);
+            LastTaken = amount;
             current = Mathf.Max(0f, current - amount);
             LastDamage = info;
             Damaged?.Invoke(this, info);

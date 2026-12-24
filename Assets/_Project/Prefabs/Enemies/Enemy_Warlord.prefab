@@ -107,6 +107,7 @@ GameObject:
   - component: {fileID: 5042366900469107630}
   - component: {fileID: 2481684698870003744}
   - component: {fileID: 6731668727032003186}
+  - component: {fileID: 7120934458812003317}
   m_Layer: 0
   m_Name: Enemy_Warlord
   m_TagString: Untagged
@@ -298,3 +299,18 @@ MonoBehaviour:
   - Extra_Beard
   - Extra_Tape
   runSpeed: 3.5
+--- !u!114 &7120934458812003317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5907609141751604996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 431d67f987634943a6f7de408e033129, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Enemies.WarlordBoss
+  leash: 36
+  kickDamage: 18
+  chargeDamage: 28

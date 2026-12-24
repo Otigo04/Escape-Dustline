@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Dustline.Raid
 {
     // Valeria is the first map. Up to level 10 it goes easy on the player: the enemies stand alone, now and then two of them,
-    // the Warlord has no guards, nobody is a veteran or champion, and reinforcements come one at a time. Nobody stands near
+    // the Warlord has no guards (from level 4 on one raider, BossGuards), nobody is a veteran or champion, and reinforcements come one at a time. Nobody stands near
     // the start, the squads keep their distance from each other and do not go to war with each other. From level 11 on
     // everything is as the map was built. The tutorial has its own scene and is not touched, nor is the cheat arena.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]

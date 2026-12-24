@@ -8,12 +8,12 @@ namespace Dustline.Enemies
 {
     // What the three bosses of the Industrial Zone share: phases by health (each starts once), one special attack at a
     // time with a breather in between, and a leash: a player who leaves the arena is not chased, the boss walks home and
-    // heals. Everything works in any scene without setup; the map may set home and leash with Configure.
+    // heals, unless the player goes on shooting at him from out there: then he comes. Everything works in any scene without setup; the map may set home and leash with Configure.
     public abstract class BossBase : EnemyAbility
     {
         [SerializeField, Min(5f)] float leash = 36f;
 
-        const float Breather = 1.1f;
+        const float Breather = 0.8f;
 
         readonly PhaseGate gate = new PhaseGate();
         readonly EnemyNavigator navigator = new EnemyNavigator();
@@ -39,6 +39,9 @@ namespace Dustline.Enemies
         public Vector3 Home => home;
         // on the way home, the player is out of the arena
         public bool Leashed { get; private set; }
+        // the player hurt him a moment ago
+        float provokedUntil = float.NegativeInfinity;
+        public bool IsProvoked => Time.time < provokedUntil;
 
         protected abstract float[] PhaseAt { get; }
 
@@ -52,6 +55,9 @@ namespace Dustline.Enemies
         protected virtual float BasePace => 1f;
         protected virtual float Rest => Breather;
         protected virtual string VaultLine => "";
+        // The clip of the jump. A boss without one of his own borrows an attack: its blow lands when he does.
+        protected virtual BossMove VaultMove => BossMove.Leap;
+        float showVaultAt;
         public bool IsVaulting => jumping;
         // Where the warning lies for a landing here, and what the landing does to the ground.
         protected virtual Vector3 VaultMark(Vector3 ground) => ground;
@@ -69,6 +75,23 @@ namespace Dustline.Enemies
             base.Awake();
             animator = GetComponent<BossAnimator>();
             Self.Relentless = VaultDamage > 0f;
+            Body.Damaged += Provoked;
+        }
+
+        protected override void OnDestroy()
+        {
+            if (Body != null)
+                Body.Damaged -= Provoked;
+            base.OnDestroy();
+        }
+
+        void Provoked(Health hurt, DamageInfo info)
+        {
+            if (!KillCredit.IsPlayerKill(info))
+                return;
+            provokedUntil = Time.time + BossMath.ProvokedSeconds;
+            // not only at the next look
+            nextLook = 0f;
         }
 
         // Plays a move, age seconds into it. Only for the eye: without a BossAnimator the fight is the same.
@@ -102,6 +125,9 @@ namespace Dustline.Enemies
             {
                 PhaseStarted(gate.Phase);
                 Show(BossMove.Rage);
+                string[] reserve = BossGuards.Reserve(Kind, gate.Phase);
+                if (reserve.Length > 0 && Self.TargetIsPlayer)
+                    CallReserve(target, reserve);
             }
 
             if (Leashed)
@@ -169,7 +195,10 @@ namespace Dustline.Enemies
             Self.KeepsTrack = true;
             patience.Jumped(now, Phase);
             AttackStarts(VaultLine, AbilityFx.Danger, VaultMath.Land);
-            Show(BossMove.Leap);
+            float early = BossMoves.TryGet(Kind, VaultMove, out BossMoveInfo clip) ? VaultMath.Land - clip.Contact : 0f;
+            showVaultAt = early > 0f ? early : float.PositiveInfinity;
+            if (early <= 0f)
+                Show(VaultMove, -early);
             Jump(target, 0f, dt);
             return true;
         }
@@ -212,6 +241,11 @@ namespace Dustline.Enemies
 
         void Jump(Health target, float age, float dt)
         {
+            if (age >= showVaultAt)
+            {
+                showVaultAt = float.PositiveInfinity;
+                Show(VaultMove);
+            }
             if (age < VaultMath.Follow)
                 PlanJump(target);
             Vector3 way = jumpTo - transform.position;
@@ -331,9 +365,10 @@ namespace Dustline.Enemies
                 nextLook = Time.time + 0.25f;
                 if (player == null || player.IsDead)
                     player = FindPlayer();
-                Leashed = player != null && homeSet && BossMath.OutOfLeash(home, player.transform.position, leash, Leashed);
+                Leashed = player != null && homeSet && BossMath.OutOfLeash(home, player.transform.position, BossMath.Leash(leash, IsProvoked), Leashed);
+                Self.LetsGo = Leashed;
                 // four times a second is enough for the health bar
-                if (Leashed && Body.Fraction < 1f)
+                if (BossMath.Heals(Leashed, IsProvoked) && Body.Fraction < 1f)
                     Body.Heal(BossMath.Healing(Body.Max, 0.25f));
             }
         }
@@ -346,6 +381,32 @@ namespace Dustline.Enemies
                     return all[i];
             return null;
         }
+
+        // Help from out of sight, behind him: nobody appears in the picture. With no such place nobody comes.
+        protected void CallReserve(Health target, params string[] prefabs)
+        {
+            Vector3 player = target.transform.position, away = transform.position - player;
+            away.y = 0f;
+            away = away.sqrMagnitude > 0.01f ? away.normalized : -transform.forward;
+            float feet = Storeys.Feet(transform);
+            if (!Storeys.Sample(transform.position, feet, 2f, out Vector3 here))
+                return;
+            wayIn ??= new UnityEngine.AI.NavMeshPath();
+            for (int i = 0; i < 30; i++)
+            {
+                // farther round every time, then farther off
+                float turn = (i % 6 + 1) / 2 * 32f * (i % 2 == 0 ? 1f : -1f);
+                Vector3 wish = transform.position + Quaternion.Euler(0f, turn, 0f) * away * (12f + i / 6 * 4f);
+                if (!Storeys.Sample(wish, feet, 2f, out Vector3 door) || RangedEnemy.IsOnScreen(Camera.main, door, -0.08f) && Camera.main != null)
+                    continue;
+                if (!UnityEngine.AI.NavMesh.CalculatePath(here, door, UnityEngine.AI.NavMesh.AllAreas, wayIn) || wayIn.status != UnityEngine.AI.NavMeshPathStatus.PathComplete)
+                    continue;
+                CallSquad(door, player, prefabs);
+                return;
+            }
+        }
+
+        UnityEngine.AI.NavMeshPath wayIn;
 
         // Calls help: a small squad at a point near by that walks to the player. They are taken
         // from the far ends of the map (EnemyRange.MakeRoom): when it is cleared, nobody comes.

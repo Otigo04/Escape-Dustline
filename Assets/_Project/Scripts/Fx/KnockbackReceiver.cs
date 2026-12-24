@@ -1,3 +1,4 @@
+using Dustline.Enemies;
 using UnityEngine;
 
 namespace Dustline.Fx
@@ -9,7 +10,7 @@ namespace Dustline.Fx
     {
         const float MaxSpeed = 7f;
         const float MaxThrow = 14f;
-        const float Damping = 12f;
+        public const float Damping = 12f;
         // a thrown body brakes softer, so the throw reads as a throw (about 2 m from the middle of a barrel)
         const float ThrowDamping = 6.5f;
         // above this speed the body is staggered: an enemy does not shoot or walk until it lands
@@ -19,12 +20,17 @@ namespace Dustline.Fx
         Vector3 velocity;
         bool thrown;
         float stunnedUntil;
+        HitWeight.Share weight = HitWeight.Full;
 
         // thrown by a blast or stunned: an enemy neither walks nor shoots (RangedEnemy)
         public bool IsStaggered => Time.time < stunnedUntil || (thrown && velocity.sqrMagnitude > StaggerSpeed * StaggerSpeed);
 
+        // Added on the first hit, when the tier of the enemy is settled.
+        void Awake() => weight = HitWeight.Of(gameObject);
+
         public void Add(Vector3 impulse)
         {
+            impulse *= weight.Bullet;
             impulse.y = 0f;
             velocity = Vector3.ClampMagnitude(velocity + impulse, Mathf.Max(MaxSpeed, thrown ? velocity.magnitude : 0f));
         }

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyDefinition
   displayName: The Dynamo
   rank: 2
-  maxHealth: 780
-  moveSpeed: 3
+  maxHealth: 720
+  moveSpeed: 3.3
   detectionRange: 17
   preferredMinDistance: 7
   preferredMaxDistance: 11

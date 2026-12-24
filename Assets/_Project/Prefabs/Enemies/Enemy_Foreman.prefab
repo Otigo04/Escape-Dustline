@@ -301,7 +301,7 @@ MonoBehaviour:
   - Extra_Apron
   - Extra_Beard
   randomLook: 0
-  runSpeed: 2.6
+  runSpeed: 3
 --- !u!114 &1197880580928461984
 MonoBehaviour:
   m_ObjectHideFlags: 0

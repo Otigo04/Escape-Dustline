@@ -159,6 +159,23 @@ namespace Dustline.Enemies
         // A boss who jumps after the player does not forget him behind a crate, once the fight has begun.
         public bool Relentless { get; set; }
         const float RelentlessWithin = 20f;
+        // Set by a boss while he walks home, the player is out of his arena.
+        public bool LetsGo
+        {
+            get => letsGo;
+            set
+            {
+                if (value && !letsGo && engaged)
+                    BossFightOver();
+                letsGo = value;
+            }
+        }
+        bool letsGo;
+
+        // The boss fell or let go: the music fades now and does not go through the hold of a fight first. Whoever is still
+        // fighting (his guards, another boss) sets the times again in the next frame.
+        static void BossFightOver() => PlayerEngagedAt = BossEngagedAt = float.NegativeInfinity;
+
         // How fast it walks: 1 = normal. Set by an ability.
         public float MovePace { get; set; } = 1f;
 
@@ -441,6 +458,8 @@ namespace Dustline.Enemies
 
             if (mind != null)
                 Think();
+            if (engaged && targetIsPlayer && target != null && !target.IsDead)
+                FightsPlayer();
 
             // thrown by a blast: nothing but the fall
             if (knock != null && knock.IsStaggered)
@@ -555,8 +574,11 @@ namespace Dustline.Enemies
                             UpdateShooting(toward, distance);
 
                         // Stand still while winding up, so the shot is readable.
+                        // A boss does not: his warnings are bigger, and he must not be a target that waits.
                         if (!windingUp && !throwing)
                             desired = ChooseMovement(toward, walk, distance);
+                        else if (Weight == 2 && !throwing)
+                            desired = ChooseMovement(toward, walk, distance) * BossWindupPace;
                     }
                     else
                     {
@@ -626,14 +648,17 @@ namespace Dustline.Enemies
             mind.Tick(sense);
             engaged = mind.State == MindState.Engaged;
             Dustline.Raid.SnowTracks.Hunt(ref trail, this);
-            if (engaged && targetIsPlayer)
-            {
-                PlayerEngagedAt = Time.time;
-                if (definition.Rank == EnemyRank.Boss)
-                    BossEngagedAt = Time.time;
-            }
-
             BarkOnChange(mind.State);
+        }
+
+        // The music listens. A boss on his way home (LetsGo) is no fight any more.
+        void FightsPlayer()
+        {
+            if (LetsGo)
+                return;
+            PlayerEngagedAt = Time.time;
+            if (definition.Rank == EnemyRank.Boss)
+                BossEngagedAt = Time.time;
         }
 
         // Says what changed: the player (or the other faction) spotted, a noise heard, the player lost.
@@ -828,7 +853,7 @@ namespace Dustline.Enemies
                     float pace = IsSuppressing ? 0.7f : 1f;
                     if (!targetIsPlayer && !IsOnScreen(Camera.main, transform.position))
                         pace = UnseenInfightPace;
-                    nextShotTime = Time.time + weapon.FireInterval * pace / Mathf.Max(0.1f, WeaponPace);
+                    nextShotTime = Time.time + weapon.FireInterval * pace / Mathf.Max(0.1f, WeaponPace * RaidThreat.Current.Pace);
                     aimLocked = false;
                     if (--volleysLeft <= 0)
                         StartReload(weapon);
@@ -858,10 +883,11 @@ namespace Dustline.Enemies
             {
                 aimLocked = false;
                 windingUp = true;
-                windupEnd = Time.time + definition.WindupSeconds;
+                float windup = RaidThreat.Windup(definition.WindupSeconds, definition.Rank);
+                windupEnd = Time.time + windup;
                 if (flash != null)
-                    flash.Flash(telegraphColor, definition.WindupSeconds);
-                CombatFx.Telegraph(MuzzleTransform, definition.WindupSeconds);
+                    flash.Flash(telegraphColor, windup);
+                CombatFx.Telegraph(MuzzleTransform, windup);
             }
         }
 
@@ -950,7 +976,7 @@ namespace Dustline.Enemies
         void StartReload(WeaponDefinition weapon)
         {
             reloading = true;
-            float seconds = weapon.ReloadSeconds / Mathf.Max(0.1f, WeaponPace);
+            float seconds = weapon.ReloadSeconds / Mathf.Max(0.1f, WeaponPace * RaidThreat.Current.Pace);
             reloadEnd = Time.time + seconds;
             if (IsOnScreen(Camera.main, transform.position))
             {
@@ -958,6 +984,9 @@ namespace Dustline.Enemies
                 Dustline.Audio.Sfx.Reload(weapon, seconds, transform);
             }
         }
+
+        // how fast a boss goes sideways while he shoots, and what is left of his pace while he takes aim
+        const float BossDrift = 0.8f, BossWindupPace = 0.6f;
 
         Vector3 ChooseMovement(Vector3 toward, Vector3 walk, float distance)
         {
@@ -1026,7 +1055,8 @@ namespace Dustline.Enemies
                 nextStrafeFlip = Time.time + Random.Range(1.5f, 3f);
             }
 
-            return side * (strafeSign * speed * 0.4f);
+            // the harder the map, the less anybody stands about
+            return side * (strafeSign * speed * (Weight == 2 ? BossDrift : 0.4f * (2f * RaidThreat.Current.Pace - 1f)));
         }
 
         // How many other enemies within 15 m are fighting right now.
@@ -1067,7 +1097,7 @@ namespace Dustline.Enemies
             return targetBody != null ? targetBody.velocity : Vector3.zero;
         }
 
-        float Lead() => EnemyAim.RollLead(Mathf.Min(1f, definition.AimLead + (definition.AimLead > 0f ? tierStats.LeadBonus : 0f)),
+        float Lead() => EnemyAim.RollLead(Mathf.Min(1f, definition.AimLead + (definition.AimLead > 0f ? tierStats.LeadBonus + RaidThreat.Current.Lead : 0f)),
             definition.AimNoise * tierStats.Noise, EnemyAim.Gaussian);
 
         // Where the next bullet goes, from origin: the locked direction, else the lead point of the moving player.
@@ -1391,6 +1421,9 @@ namespace Dustline.Enemies
             burstLeft = 0;
             controller.enabled = false;
             enabled = false;
+            // his music ends with him; another boss who is still fighting brings it back in the same moment
+            if (definition != null && definition.Rank == EnemyRank.Boss)
+                BossFightOver();
 
             // the body stays and can be searched like a container
             if (definition != null && definition.Corpse != null)
