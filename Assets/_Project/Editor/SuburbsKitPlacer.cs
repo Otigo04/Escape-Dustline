@@ -93,6 +93,18 @@ namespace Dustline.EditorTools
             return false;
         }
 
+        // Draws the piece of a fence out along its width, collider and all (FenceRun). The axes of the model may be turned
+        // (Blender), so the one that lies along the fence is looked for.
+        public static void Stretch(GameObject placed, in PropSpot spot)
+        {
+            if (placed == null || Mathf.Abs(spot.Stretch - 1f) < 0.0005f)
+                return;
+            Vector3 along = Quaternion.Inverse(placed.transform.rotation) * (Quaternion.Euler(0f, spot.Yaw, 0f) * Vector3.right), scale = placed.transform.localScale;
+            int axis = Mathf.Abs(along.x) > 0.7f ? 0 : Mathf.Abs(along.y) > 0.7f ? 1 : 2;
+            scale[axis] *= spot.Stretch;
+            placed.transform.localScale = scale;
+        }
+
         // a prop, or its stand-in box when the model is missing
         public static GameObject PlaceProp(string piece, Vector3 position, float yaw, Transform parent)
         {

@@ -70,7 +70,7 @@ namespace Dustline.Tests
                 Assert.That(DifficultyRules.Fewest(map), Is.InRange(map.EnemiesMin, map.EnemiesMax - 3), map.Id);
                 Assert.Greater(DifficultyRules.Of(map).Most, map.EnemiesMax, map.Id + ": room for camps");
             }
-            Assert.AreEqual(8, DifficultyRules.Fewest(RaidMaps.Get("valeria")));
+            Assert.AreEqual(10, DifficultyRules.Fewest(RaidMaps.Get("valeria")));
             Assert.AreEqual(25, DifficultyRules.Fewest(RaidMaps.Get("checkpoint")));
         }
 

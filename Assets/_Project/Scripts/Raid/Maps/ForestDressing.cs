@@ -179,6 +179,7 @@ namespace Dustline.Raid
                         Remember(cells, spot);
                     }
                 }
+            FenceRun.Join(spots);
             return spots;
         }
 
@@ -571,14 +572,7 @@ namespace Dustline.Raid
         }
 
         // a fence as pieces side by side, each turned along the line
-        static void Line(List<PropSpot> spots, string piece, Vector2 from, Vector2 to)
-        {
-            float length = ForestKit.Info(piece).Size.x;
-            Vector2 dir = (to - from).normalized;
-            float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg + 90f;
-            int n = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(from, to) / length));
-            for (int i = 0; i < n; i++)
-                spots.Add(new PropSpot(piece, ForestLayout.On(Vector2.Lerp(from, to, (i + 0.5f) / n)), yaw));
-        }
+        static void Line(List<PropSpot> spots, string piece, Vector2 from, Vector2 to) =>
+            FenceRun.Lay(spots, piece, ForestKit.Info(piece).Size.x, from, to, ForestLayout.On);
     }
 }

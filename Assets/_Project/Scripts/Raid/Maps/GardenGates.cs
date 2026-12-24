@@ -115,7 +115,7 @@ namespace Dustline.Raid
                         continue;
                     // of a tree only the trunk stands in the way
                     bool tree = spot.Piece == "Tree_Leaf" || spot.Piece == "Tree_Pine";
-                    Fill(region, spot.Position, spot.Yaw, tree ? 0.4f : piece.Size.x, tree ? 0.4f : piece.Size.z);
+                    Fill(region, spot.Position, spot.Yaw, tree ? 0.4f : piece.Size.x * spot.Stretch, tree ? 0.4f : piece.Size.z);
                 }
 
             sizes = new List<int>();

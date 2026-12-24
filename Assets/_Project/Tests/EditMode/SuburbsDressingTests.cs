@@ -74,7 +74,8 @@ namespace Dustline.Tests
         {
             foreach (PropSpot p in Props)
                 foreach (Vector3 keep in KeepClear())
-                    Assert.GreaterOrEqual(Vector3.Distance(Flat(p.Position), Flat(keep)), 1.5f, $"{p.Piece} at {p.Position} too close to {keep}");
+                    // a piece of a fence may have moved a little towards its neighbour's post (FenceRun.Join)
+                    Assert.GreaterOrEqual(Vector3.Distance(Flat(p.Position), Flat(keep)), FenceRun.IsLine(p.Piece) ? 1.4f : 1.5f, $"{p.Piece} at {p.Position} too close to {keep}");
         }
 
         [Test]

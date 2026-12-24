@@ -586,7 +586,7 @@ namespace Dustline.Raid
             new FenceLine("Strip_Wire_4", -9.6f, -79.5f, 49.4f, -79.5f), new FenceLine("Strip_Wire_4", -9.6f, 79.5f, 49.4f, 79.5f),
             // hedges around the other side
             new FenceLine("Far_Hedge_4", 66.6f, -79.4f, 129.4f, -79.4f), new FenceLine("Far_Hedge_4", 66.6f, 79.4f, 129.4f, 79.4f),
-            new FenceLine("Far_Hedge_4", 129.4f, -79f, 129.4f, -12.8f), new FenceLine("Far_Hedge_4", 129.4f, -3.2f, 129.4f, 43.6f), new FenceLine("Far_Hedge_4", 129.4f, 52.4f, 129.4f, 79f),
+            new FenceLine("Far_Hedge_4", 129.4f, -79.4f, 129.4f, -12.8f), new FenceLine("Far_Hedge_4", 129.4f, -3.2f, 129.4f, 43.6f), new FenceLine("Far_Hedge_4", 129.4f, 52.4f, 129.4f, 79.4f),
         };
 
         // where roads leave the map: they go on out there, but not for us

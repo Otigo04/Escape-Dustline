@@ -164,6 +164,7 @@ namespace Dustline.Raid
                 spots.Add(spot);
                 Remember(cells, spot);
             }
+            FenceRun.Join(spots);
             return spots;
         }
 
@@ -387,15 +388,8 @@ namespace Dustline.Raid
             Line(spots, new Vector2(Edge, -Edge), new Vector2(Edge, -78f));
         }
 
-        static void Line(List<PropSpot> spots, Vector2 from, Vector2 to)
-        {
-            float length = QuarryKit.Info("Quarry_Fence").Size.x;
-            Vector2 dir = (to - from).normalized;
-            float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg + 90f;
-            int n = Mathf.Max(1, Mathf.FloorToInt(Vector2.Distance(from, to) / length));
-            for (int i = 0; i < n; i++)
-                spots.Add(new PropSpot("Quarry_Fence", QuarryLayout.On(from + dir * ((i + 0.5f) * length)), yaw));
-        }
+        static void Line(List<PropSpot> spots, Vector2 from, Vector2 to) =>
+            FenceRun.Lay(spots, "Quarry_Fence", QuarryKit.Info("Quarry_Fence").Size.x, from, to, QuarryLayout.On);
 
         // Pines and bushes beyond the edges, where nobody walks: on the plateau behind the high rock (its top). What grows on the plain
         // in the south and west is the matter of MapBorders.

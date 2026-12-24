@@ -40,6 +40,10 @@ namespace Dustline.Raid
                     AddLight(t);
                 else if (t.name.StartsWith("Anim_Cloth"))
                     sway.Add((t, t.localRotation, 8f, 1.6f));
+                else if (t.name.StartsWith("Anim_SwingSeat"))
+                    sway.Add((t, t.localRotation, 9f, 1.3f));
+                else if (t.name.StartsWith("Anim_SeesawBoard"))
+                    sway.Add((t, t.localRotation, 6f, 0.5f));
                 else if (t.name.StartsWith("Anim_Rotor"))
                     rotors.Add(t);
                 else if (t.name.StartsWith("Anim_Lantern"))
@@ -53,6 +57,19 @@ namespace Dustline.Raid
                 if (p.Piece == "Campfire")
                     AmbientParticles.Create(transform, "Smoke Column", p.Position + Vector3.up * 0.3f, 2.2f, 12f, 1f, 2.6f,
                         new Color(0.22f, 0.21f, 0.2f, 0.5f), new Vector3(0.8f, 0.2f, 0.8f), particles, new Vector2(0.9f, 0.3f));
+            foreach (PropSpot p in ValeriaScenes.Spots())
+                if (p.Piece == "Campfire")
+                    AmbientParticles.Create(transform, "Smoke Column", p.Position + Vector3.up * 0.3f, 2.2f, 12f, 1f, 2.6f,
+                        new Color(0.22f, 0.21f, 0.2f, 0.5f), new Vector3(0.8f, 0.2f, 0.8f), particles, new Vector2(0.9f, 0.3f));
+            // mist over the pond, flies over the rubbish of the camp and the scrapyard, paper blown over the square and the bus stop
+            AmbientParticles.Create(transform, "Mist", new Vector3(-34f, 0.5f, -28f), 2.5f, 9f, 0.12f, 2.6f,
+                new Color(0.82f, 0.86f, 0.88f, 0.16f), new Vector3(12f, 0.2f, 8f), particles, new Vector2(0.25f, 0.1f));
+            foreach (var at in new[] { new Vector3(48.6f, 0.9f, 47f), new Vector3(-5f, 0.9f, -44.5f) })
+                AmbientParticles.Create(transform, "Flies", at, 7f, 1.6f, 0.05f, 0.05f,
+                    new Color(0.08f, 0.08f, 0.08f, 0.9f), new Vector3(1.4f, 0.8f, 1.4f), particles, new Vector2(0.7f, 0.6f));
+            foreach (var at in new[] { new Vector3(-6f, 0.25f, 5f), new Vector3(-51f, 0.25f, -41f), new Vector3(0f, 0.25f, 50f) })
+                AmbientParticles.Create(transform, "Paper", at, 1.2f, 7f, 0.03f, 0.2f,
+                    new Color(0.86f, 0.84f, 0.78f, 0.95f), new Vector3(8f, 0.3f, 6f), particles, new Vector2(1.6f, 0.5f));
             // two ruins still smoulder, seen from far
             foreach (var at in new[] { new Vector3(-31f, 2.5f, -49f), new Vector3(-40.5f, 2.5f, 36.5f) })
                 AmbientParticles.Create(transform, "Smoke Column", at, 2f, 13f, 1f, 2.8f,

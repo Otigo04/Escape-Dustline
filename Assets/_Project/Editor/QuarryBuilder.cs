@@ -401,7 +401,11 @@ namespace Dustline.EditorTools
                 Place("Quarry_CableMast", at, Layout.CableMastYaw, root);
             Place("Quarry_HaulTruck_Wreck", Layout.LakeTruck, Layout.LakeTruckYaw, root);
             foreach (PropSpot spot in QuarryDressing.Generate())
-                Place(spot.Piece, spot.Position, spot.Yaw, root).transform.localScale *= QuarryDressing.Scale(spot);
+            {
+                GameObject placed = Place(spot.Piece, spot.Position, spot.Yaw, root);
+                placed.transform.localScale *= QuarryDressing.Scale(spot);
+                SuburbsKitPlacer.Stretch(placed, spot);
+            }
             // small things cast no shadow (phones)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)

@@ -46,7 +46,8 @@ namespace Dustline.Raid
             { "valeria", new[]
                 {
                     new Site("south_field", -0.4f, 0f, -31.6f, CampSize.Small, 0f),
-                    new Site("well", 23.6f, 0f, 16.4f, CampSize.Small, 180f)
+                    new Site("well", 23.6f, 0f, 16.4f, CampSize.Small, 180f),
+                    new Site("north_field", -28.9f, 0f, 37f, CampSize.Small, 180f)
                 } },
             { "suburbs", new[]
                 {

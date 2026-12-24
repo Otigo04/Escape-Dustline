@@ -122,6 +122,7 @@ namespace Dustline.Raid
                     spots.Add(new PropSpot(piece, p, Next(0f, 360f)));
             }
 
+            FenceRun.Join(spots);
             return spots;
         }
 
@@ -159,6 +160,8 @@ namespace Dustline.Raid
             Add(spots, "Luggage_Pile", -5.6f, 44f, 40f);
             // hens by the farmhouse
             Add(spots, "Coop", 20.6f, -31.4f, 180f);
+            // and the places between the houses
+            spots.AddRange(ValeriaScenes.Spots());
             return spots;
         }
 
@@ -224,6 +227,8 @@ namespace Dustline.Raid
             foreach (ValeriaLayout.Prop prop in ValeriaLayout.Props)
                 if (Vector3.Distance(p, prop.Position) < radius + 0.6f)
                     return false;
+            if (ValeriaScenes.Near(p, radius + 0.1f))
+                return false;
             return Vector3.Distance(p, ValeriaLayout.PlayerStart) > radius + 3f;
         }
 
@@ -234,8 +239,11 @@ namespace Dustline.Raid
             foreach (var (kind, x, z) in new[]
                      {
                          ("Crow", 49f, -47f), ("Crow", 15f, -47f), ("Crow", -18f, -11f), ("Crow", 46f, -14f), ("Crow", -42f, -12f), ("Crow", 20f, 45f),
-                         ("Pigeon", -3f, 1.5f), ("Pigeon", -12f, 8.5f), ("Hen", 22.4f, -33f), ("Hen", 30f, -40f), ("Dog", 10f, -28f), ("Dog", -8f, 28.6f),
+                         ("Pigeon", -3f, 1.5f), ("Pigeon", -9.5f, 2f), ("Hen", 22.4f, -33f), ("Hen", 30f, -40f), ("Dog", 10f, -28f), ("Dog", -8f, 28.6f),
                          ("Cat", -19f, 26f), ("Cat", -7f, -12f), ("Cat", 36f, -22f), ("Rat", 0f, -47f), ("Rat", 39f, 46f),
+                         // 0.6.1: the new places (ValeriaScenes) have theirs
+                         ("Crow", -46.5f, -34f), ("Crow", 51f, 46f), ("Crow", 25.5f, 51.6f), ("Crow", 12.5f, -48f), ("Crow", -10f, -21f),
+                         ("Pigeon", -51f, -41f), ("Pigeon", 17f, 40.2f), ("Hen", -51.5f, 34.5f), ("Dog", -48f, -31f), ("Cat", -9f, 7f), ("Cat", 38f, 25f), ("Rat", 1f, 50.4f),
                      })
                 spots.Add(new LifeSpot(kind, new Vector3(x, 0f, z)));
             return spots;
@@ -243,18 +251,8 @@ namespace Dustline.Raid
 
         static void Add(List<PropSpot> spots, string piece, float x, float z, float yaw) => spots.Add(new PropSpot(piece, new Vector3(x, 0f, z), yaw));
 
-        static void Fence(List<PropSpot> spots, string piece, Vector2 from, Vector2 to)
-        {
-            float length = ValeriaKit.Info(piece).Size.x;
-            Vector2 dir = (to - from).normalized;
-            float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg + 90f;
-            int n = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(from, to) / length));
-            for (int i = 0; i < n; i++)
-            {
-                Vector2 at = Vector2.Lerp(from, to, (i + 0.5f) / n);
-                spots.Add(new PropSpot(piece, new Vector3(at.x, 0f, at.y), yaw));
-            }
-        }
+        static void Fence(List<PropSpot> spots, string piece, Vector2 from, Vector2 to) =>
+            FenceRun.Lay(spots, piece, ValeriaKit.Info(piece).Size.x, from, to);
 
         // room for a piece of this radius here: off the roads, out of buildings and blockers, away from what matters
         public static bool Free(Vector3 p, float radius, List<PropSpot> placed, float buildingGap = 2f)
@@ -293,6 +291,10 @@ namespace Dustline.Raid
                     return false;
             if (Vector3.Distance(p, ValeriaLayout.PlayerStart) < radius + 6f)
                 return false;
+            // the ground a raider camp may take (CampPlan)
+            foreach (CampPlan.Site site in CampPlan.Sites("valeria"))
+                if (Vector3.Distance(p, site.At) < radius + CampKits.Of(site.Size).Ground)
+                    return false;
             foreach (PropSpot other in placed)
                 if (Vector3.Distance(p, other.Position) < radius + ValeriaKit.Info(other.Piece).Radius)
                     return false;

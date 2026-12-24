@@ -248,6 +248,7 @@ namespace Dustline.EditorTools
             foreach (PropSpot spot in SuburbsDressing.Generate().Concat(SuburbsDressing.OnRoads()).Concat(SuburbsDressing.Stories()).Concat(fixedProps))
             {
                 GameObject placed = SuburbsKitPlacer.PlaceProp(spot.Piece, spot.Position, spot.Yaw, root);
+                SuburbsKitPlacer.Stretch(placed, spot);
                 if (SuburbsKit.IsLifeProp(spot.Piece))
                     SuburbsWindowGlow.AttachNightGlow(placed);
             }

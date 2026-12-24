@@ -21,16 +21,16 @@ namespace Dustline.Raid
         public const float StartClear = 32f;
         public const float RouteClear = 25f;
         // between two squads: a shot (NoiseBus.PlayerShot) calls the next one only from in between
-        public const float Apart = 24f;
+        public const float Apart = 20f;
         // the very first levels are quieter still
         public const int LastFirstLevel = 3;
-        public const int FewestAtFirst = 6;
-        public const int MostAtFirst = 8;
-        public const int Fewest = 8;
-        public const int Most = 11;
+        public const int FewestAtFirst = 7;
+        public const int MostAtFirst = 9;
+        public const int Fewest = 10;
+        public const int Most = 13;
 
         // How many of the scene's enemies stand on the map at the start, the Warlord included. On top of them come the people in
-        // the houses (IndoorPlan.EasyMen), from level 2 on a raider and a scavenger who are after each other (RaiderCamps.PlaceQuarrel)
+        // the houses (IndoorPlan.EasyMen), from level 2 on a raider and a scavenger who are after each other, from level 5 on two such pairs (RaiderCamps.PlaceQuarrels)
         // and from level 4 on a small stronghold one can walk around (FortPlan.EasyMen).
         public static int MostEnemies(int level) => level <= LastFirstLevel ? MostAtFirst : Most;
         public static int FewestEnemies(int level) => level <= LastFirstLevel ? FewestAtFirst : Fewest;

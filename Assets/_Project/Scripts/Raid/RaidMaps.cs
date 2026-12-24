@@ -59,7 +59,7 @@ namespace Dustline.Raid
         {
             new RaidMap
             {
-                Id = "valeria", Name = "Valeria Village", Short = "Valeria", EnemiesMin = 8, EnemiesMax = 14, UnlockLevel = 1, Pin = new UnityEngine.Vector2(0.0907f, 0.6651f),
+                Id = "valeria", Name = "Valeria Village", Short = "Valeria", EnemiesMin = 10, EnemiesMax = 16, UnlockLevel = 1, Pin = new UnityEngine.Vector2(0.0907f, 0.6651f),
                 Tagline = "A farm, a chapel and an old guard post",
                 Description = "A farming village where your truck went off the road. Scavengers by the crash, a farm, a chapel, a ruin with a cellar. The Scrap Warlord camps at the far end.",
                 Difficulty = RaidDifficulty.Easy, Enemies = "Scavengers and a few raiders", Boss = "Scrap Warlord",

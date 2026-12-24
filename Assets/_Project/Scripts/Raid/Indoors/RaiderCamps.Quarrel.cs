@@ -9,33 +9,42 @@ namespace Dustline.Raid
     // what is left, or meet the winner, who is hurt. And now and then shots from beyond the village (DistantFight).
     public sealed partial class RaiderCamps
     {
-        const int QuarrelFromLevel = 2;
+        const int QuarrelFromLevel = 2, TwoQuarrelsFromLevel = 5;
         // the raider stands so far from the scavenger, in his sight
         const float QuarrelApart = 5f;
         // from everybody else, so they do not mix in
         const float QuarrelAlone = 15f;
 
-        void PlaceQuarrel()
+        void PlaceQuarrels()
         {
             gameObject.AddComponent<DistantFight>();
-            if (level < QuarrelFromLevel || alive + 2 > rules.Most)
+            if (level < QuarrelFromLevel)
                 return;
             var others = new List<Vector3>();
             foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
                 others.Add(enemy.transform.position);
+            int left = level < TwoQuarrelsFromLevel ? 1 : 2;
+            // two sites are at least CampPlan.Apart from each other, so one fight at a time
             foreach (CampPlan.Site site in CampPlan.Shuffled(CampPlan.Sites(map.Id), random))
             {
+                if (left <= 0 || alive + 2 > rules.Most)
+                    return;
                 if (ArrivalPlan.Flat(site.At, start) < CampPlan.FromStart || !ArrivalPlan.ClearOf(site.At, others, QuarrelAlone) || !Free(site))
                     continue;
-                Vector3 way = Quaternion.Euler(0f, site.Yaw, 0f) * Vector3.right * (QuarrelApart * 0.5f);
-                RangedEnemy raider = Make(EnemyRoster.Raider, site.At + way, Quaternion.LookRotation(-way), " (Quarrel)");
-                RangedEnemy scavenger = Make(EnemyRoster.Scavenger, site.At - way, Quaternion.LookRotation(way), " (Quarrel)");
-                if (raider != null)
-                    Squad("Squad Quarrel Raider", site.At + way, SquadRoutine.Guard, null, new List<RangedEnemy> { raider });
-                if (scavenger != null)
-                    Squad("Squad Quarrel Scavenger", site.At - way, SquadRoutine.Guard, null, new List<RangedEnemy> { scavenger });
-                return;
+                Quarrel(site);
+                left--;
             }
+        }
+
+        void Quarrel(in CampPlan.Site site)
+        {
+            Vector3 way = Quaternion.Euler(0f, site.Yaw, 0f) * Vector3.right * (QuarrelApart * 0.5f);
+            RangedEnemy raider = Make(EnemyRoster.Raider, site.At + way, Quaternion.LookRotation(-way), " (Quarrel)");
+            RangedEnemy scavenger = Make(EnemyRoster.Scavenger, site.At - way, Quaternion.LookRotation(way), " (Quarrel)");
+            if (raider != null)
+                Squad("Squad Quarrel Raider " + site.Id, site.At + way, SquadRoutine.Guard, null, new List<RangedEnemy> { raider });
+            if (scavenger != null)
+                Squad("Squad Quarrel Scavenger " + site.Id, site.At - way, SquadRoutine.Guard, null, new List<RangedEnemy> { scavenger });
         }
     }
 

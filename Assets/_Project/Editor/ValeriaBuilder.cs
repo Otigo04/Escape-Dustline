@@ -397,7 +397,7 @@ namespace Dustline.EditorTools
                 if (p.Variant == null)
                     Place(p.Piece, p.Position, p.Yaw, root);
             foreach (PropSpot spot in ValeriaDressing.Generate())
-                Place(spot.Piece, spot.Position, spot.Yaw, root);
+                SuburbsKitPlacer.Stretch(Place(spot.Piece, spot.Position, spot.Yaw, root), spot);
             foreach (PropSpot spot in interior)
                 BuildingFloors.Seat(Place(spot.Piece, spot.Position, spot.Yaw, root), spot.Position.y);
             // small things cast no shadow (phones)

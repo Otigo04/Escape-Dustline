@@ -9,6 +9,8 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 **Thema: Ein Freund hat 0.6.1 rund dreieinhalb Stunden gespielt, und wir haben fast alles umgebaut, was ihn gestört hat**
 
+- **Mehr los in Valeria.** 22 neue kleine Orte zwischen den Häusern: Fußballplatz, Spielplatz, Markt, Feldlazarett, Gewächshaus, Autofriedhof und mehr. Dazu drei neue Patrouillen, mehr Tiere und manchmal zwei Schießereien, die ohne dich anfangen.
+- **Zäune hängen zusammen.** Auf allen Karten teilen sich die Zaunstücke ihre Pfosten, Lücken sind jetzt nur noch echte Durchgänge.
 - **Raider-Lager.** Auf den Karten stehen jetzt Lager mit Zelten, Feuer, Wachturm und Sirene, jedes Mal an anderen Stellen. Wer die Sirene hört, sollte sie zerschießen.
 - **Sechs neue Raider:** Medic, Grenadier, Hornblower, Machine Gunner, Trapper und Camp Chief. Jeder hat eine Schwäche.
 - **Neue Schwierigkeit VERY HARD.** Blackpine Forest und Checkpoint Zero, mit 43 bis 48 Gegnern.
