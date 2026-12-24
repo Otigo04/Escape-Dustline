@@ -92,6 +92,10 @@ namespace Dustline.UI
             label = null;
             return null;
         }
+        // First buttons of the chosen item for what only this window can do with it (learning a blueprint).
+        protected virtual void AddItemButtons(VisualElement buttons, GridInventory grid, GridInventory.Entry entry) { }
+        // A dot on the item: something can be done with it right now.
+        protected virtual bool HasDot(ItemDefinition item) => false;
         // Why the right grid does not take an item (GridInventory.Filter).
         protected virtual string OtherRefuses => "This does not go in there";
 
@@ -891,6 +895,12 @@ namespace Dustline.UI
             if (entry.Item.MaxStack > 1)
                 box.Add(UiKit.Text(entry.Count.ToString(), "gv-count"));
             AddWear(box, entry.Item, entry.Wear);
+            if (HasDot(entry.Item))
+            {
+                VisualElement dot = UiKit.Div("dot-badge");
+                dot.pickingMode = PickingMode.Ignore;
+                box.Add(dot);
+            }
             return box;
         }
 
@@ -930,6 +940,7 @@ namespace Dustline.UI
             var buttons = UiKit.Div("gv-buttons");
             if (item.IsEquipment && Equip != null)
                 buttons.Add(UiKit.Btn("Equip", EquipSelected, "btn-small", "btn-primary"));
+            AddItemButtons(buttons, GridOf(selected), selected);
             if (item.HealAmount > 0 && Health != null && inMine)
             {
                 var use = UiKit.Btn("Use", () => Use(item), "btn-small", "btn-primary");

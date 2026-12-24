@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Dustline.Crafting;
 using Dustline.Loot;
 using Dustline.Raid;
 using Dustline.Save;
@@ -131,6 +132,41 @@ namespace Dustline.UI
 
             label = "To case";
             return state.CaseFor(item)?.Grid;
+        }
+
+        // ----- Blueprints -----
+
+        protected override bool HasDot(ItemDefinition item) => item.Category == ItemCategory.Blueprint && Blueprints.Check(state, item) == LearnResult.Ok;
+
+        protected override void AddItemButtons(VisualElement buttons, GridInventory grid, GridInventory.Entry entry)
+        {
+            LearnResult check = Blueprints.Check(state, entry.Item);
+            if (check == LearnResult.NotABlueprint)
+                return;
+            if (check == LearnResult.AlreadyKnown)
+            {
+                buttons.Add(UiKit.Text("Already learned. The Scrap Dealer buys it", "gv-detail-sub"));
+                return;
+            }
+
+            Button learn = UiKit.Btn("Learn", () => Learn(grid, entry), "btn-small", "btn-primary");
+            learn.name = "learn-" + entry.Item.Id;
+            learn.SetEnabled(check == LearnResult.Ok);
+            buttons.Add(learn);
+            if (check == LearnResult.ForgeLevel)
+                buttons.Add(UiKit.Text($"Needs {Blueprints.Requirement(Blueprints.Of(entry.Item))}", "gv-detail-sub", "broken"));
+        }
+
+        void Learn(GridInventory grid, GridInventory.Entry entry)
+        {
+            var blueprint = Blueprints.Of(entry.Item);
+            if (Blueprints.Learn(state, grid, entry) != LearnResult.Ok)
+                return;
+            Audio.Sfx.PlayFlat("crate_reveal", 0.9f, 1.1f);
+            string name = blueprint.Item.Name.Replace("Blueprint: ", "");
+            Ctx.Toast($"Learned: {name}. Make it at the {Blueprints.ForgeName(blueprint.Workshop)}");
+            Moved?.Invoke();
+            Ctx.Host.Rebuild();
         }
 
         // Several stacks of one item become one row.

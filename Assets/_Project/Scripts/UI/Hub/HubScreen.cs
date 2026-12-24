@@ -750,6 +750,10 @@ namespace Dustline.UI
         void OnBuildingFinished(string id, int level)
         {
             ShowToast($"The {CampWindow.NameOf(id)} reached level {level}!");
+            // a blueprint that has waited in the storage for this level
+            ItemDefinition blueprint = Crafting.Blueprints.Learnable(state, id);
+            if (blueprint != null)
+                ShowToast($"You can learn this now: {blueprint.DisplayName}");
             RefreshInteract();
         }
 

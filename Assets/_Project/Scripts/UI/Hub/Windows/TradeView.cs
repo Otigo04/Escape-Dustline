@@ -243,6 +243,8 @@ namespace Dustline.UI
                 side.Add(all);
                 if (order.Exists(g => g.Packed))
                     side.Add(UiKit.Text("Packed supplies and gear stay with you", "trade-note"));
+                else if (order.Exists(g => !Dealers.SoldWithAll(ctx.State, g)))
+                    side.Add(UiKit.Text("Blueprints you can still learn stay with you", "trade-note"));
             }
 
             root.Add(side);
