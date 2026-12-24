@@ -157,6 +157,8 @@ namespace Dustline.Pass
         public string iap_sku;
         public bool retroactive = true;
         public int sp_boost;
+        // Who claimed premium tiers of an older pack than this may claim them again: their contents were replaced since.
+        public string reopens_before;
     }
 
     [Serializable]
@@ -168,7 +170,9 @@ namespace Dustline.Pass
     [Serializable]
     public class PassSkip
     {
+        // the first skip of the season; every further one costs price_step more
         public int price_crystals;
+        public int price_step;
         public int max_per_season;
         public int max_tier;
     }
@@ -186,6 +190,8 @@ namespace Dustline.Pass
     {
         public int tier;
         public int sp;
+        // The premium reward waits until the player has this level (0 = at once), so gear cannot arrive too early.
+        public int premium_level;
         public List<PassReward> free = new List<PassReward>();
         public List<PassReward> premium = new List<PassReward>();
     }
@@ -219,6 +225,7 @@ namespace Dustline.Pass
     {
         public Func<string, ItemDefinition> Item;
         public Func<string, bool> CosmeticExists;
+        public Func<string, bool> SkinExists;
     }
 
     // The load-time checks of spec section 12 that the game can run (V1 to V9 and the runtime clamps of LiveGuards).
@@ -226,7 +233,7 @@ namespace Dustline.Pass
     {
         public const int MaxDailyCap = 600;
         public const int MinSkipPrice = 12;
-        public const int MaxCrystalsPerTier = 12;
+        public const int MaxCrystalsPerTier = 55;
         // the premium track gives back at most this share of its price
         public const float MaxPremiumReturn = 0.5f;
 
@@ -237,14 +244,22 @@ namespace Dustline.Pass
             "quest_done"
         };
 
-        // what this build can pay out; DECO, TITLE, FRAME, WEAPON_SKIN, PROSPERITY need their systems first (spec P9)
-        public static readonly string[] SupportedKinds = { "ITEM", "COINS", "CRYSTALS", "COSMETIC" };
+        // What this build can pay out; DECO, TITLE, FRAME, PROSPERITY need their systems first (spec P9).
+        // CRATE = openings of a crystal crate, CASE = the next size of a storage case, WEAPON_SKIN = one of WeaponSkins.Bought.
+        public static readonly string[] SupportedKinds = { "ITEM", "COINS", "CRYSTALS", "COSMETIC", "CRATE", "CASE", "WEAPON_SKIN" };
 
-        // never in a track (pay-to-win)
-        public static readonly string[] PowerKinds = { "WEAPON", "ARMOR", "BACKPACK", "XP_BOOST", "SP_BOOST", "TIMER_SKIP" };
+        // Never in a track. Premium may make a player stronger (decided by Orhan, 24.12.2026), but not skip the way: no XP, no
+        // SP, no finished buildings.
+        public static readonly string[] ShortcutKinds = { "XP_BOOST", "SP_BOOST", "TIMER_SKIP" };
 
         static readonly ItemCategory[] AllowedCategories =
-            { ItemCategory.Material, ItemCategory.Consumable, ItemCategory.Ammo, ItemCategory.Component, ItemCategory.Barter };
+            { ItemCategory.Material, ItemCategory.Consumable, ItemCategory.Ammo, ItemCategory.Component, ItemCategory.Barter, ItemCategory.Throwable };
+
+        // Weapons and armor: only on the premium track, one piece, and no earlier than this tier and player level.
+        // Indexed by rarity, Common to Legendary; Unique gear stays with its boss.
+        static readonly int[] gearTier = { 1, 1, 1, 10, 28 };
+        static readonly int[] gearLevel = { 1, 1, 3, 12, 22 };
+        public const int MaxLegendaries = 2;
 
         public static void Check(PassPack pack, PassChecks checks, List<string> errors)
         {
@@ -268,7 +283,7 @@ namespace Dustline.Pass
             // V1 tiers, V2 kinds, V3 items, V4 budget
             if (p.tiers.Count == 0)
                 errors.Add("No tiers");
-            int coins = 0, crystals = 0, premiumCrystals = 0, maxTierCrystals = 0;
+            int coins = 0, crystals = 0, premiumCrystals = 0, maxTierCrystals = 0, legendaries = 0;
             var cosmeticIds = new HashSet<string>();
             for (int i = 0; i < p.tiers.Count; i++)
             {
@@ -291,7 +306,9 @@ namespace Dustline.Pass
 
                     foreach (PassReward r in track)
                     {
-                        CheckReward(r, name, checks, errors, cosmeticIds);
+                        CheckReward(r, name, checks, errors, cosmeticIds, premium ? tier : null);
+                        if (r.kind == "ITEM" && checks.Item?.Invoke(r.id) is ItemDefinition gear && gear.IsEquipment && gear.Rarity >= Rarity.Legendary)
+                            legendaries++;
                         if (r.kind == "COINS")
                             coins += r.count;
                         if (r.kind == "CRYSTALS")
@@ -306,6 +323,9 @@ namespace Dustline.Pass
 
                 maxTierCrystals = Math.Max(maxTierCrystals, tierCrystals);
             }
+
+            if (legendaries > MaxLegendaries)
+                errors.Add($"{legendaries} legendary pieces (max {MaxLegendaries})");
 
             foreach (PassReward r in p.overflow.reward)
             {
@@ -339,6 +359,8 @@ namespace Dustline.Pass
             {
                 if (p.skip.price_crystals <= maxTierCrystals || p.skip.price_crystals < MinSkipPrice)
                     errors.Add($"Skip price {p.skip.price_crystals} must be above the crystals of a tier and at least {MinSkipPrice}");
+                if (p.skip.price_step < 0)
+                    errors.Add("Skips must not get cheaper");
                 if (p.skip.max_tier > p.tiers.Count - 4)
                     errors.Add("Skips must not reach the last 4 tiers");
             }
@@ -400,7 +422,7 @@ namespace Dustline.Pass
                 errors.Add("Weekly pool smaller than twice the draw");
         }
 
-        static void CheckReward(PassReward r, string where, PassChecks checks, List<string> errors, HashSet<string> cosmeticIds)
+        static void CheckReward(PassReward r, string where, PassChecks checks, List<string> errors, HashSet<string> cosmeticIds, PassTier premiumTier = null)
         {
             if (r == null)
             {
@@ -408,9 +430,9 @@ namespace Dustline.Pass
                 return;
             }
 
-            if (Array.IndexOf(PowerKinds, r.kind) >= 0)
+            if (Array.IndexOf(ShortcutKinds, r.kind) >= 0)
             {
-                errors.Add($"{where}: power reward {r.kind}");
+                errors.Add($"{where}: shortcut reward {r.kind}");
                 return;
             }
             if (Array.IndexOf(SupportedKinds, r.kind) < 0)
@@ -428,8 +450,10 @@ namespace Dustline.Pass
                 ItemDefinition item = checks.Item(r.id);
                 if (item == null)
                     errors.Add($"{where}: item {r.id} is not in the catalog");
+                else if (item.IsEquipment)
+                    CheckGear(r, item, where, premiumTier, errors);
                 else if (Array.IndexOf(AllowedCategories, item.Category) < 0)
-                    errors.Add($"{where}: {r.id} is {item.Category} (power)");
+                    errors.Add($"{where}: {r.id} is {item.Category}, not allowed");
                 else if (item.Rarity > Rarity.Rare)
                     errors.Add($"{where}: {r.id} is above rare");
             }
@@ -440,6 +464,25 @@ namespace Dustline.Pass
                 if (checks.CosmeticExists != null && !checks.CosmeticExists(r.id))
                     errors.Add($"{where}: cosmetic {r.id} does not exist");
             }
+            else if (r.kind == "CRATE" && Economy.Crates.Get(r.id) == null)
+                errors.Add($"{where}: crate {r.id} does not exist");
+            else if (r.kind == "CASE" && Array.Find(StorageCases.All, c => c.Id == r.id) == null)
+                errors.Add($"{where}: storage case {r.id} does not exist");
+            else if (r.kind == "WEAPON_SKIN" && checks.SkinExists != null && !checks.SkinExists(r.id))
+                errors.Add($"{where}: weapon skin {r.id} does not exist");
+        }
+
+        static void CheckGear(PassReward r, ItemDefinition item, string where, PassTier tier, List<string> errors)
+        {
+            int rarity = (int)item.Rarity;
+            if (tier == null)
+                errors.Add($"{where}: {r.id} is gear, only for premium tiers");
+            else if (rarity >= gearTier.Length)
+                errors.Add($"{where}: {r.id} is {item.Rarity} gear, that is never given away");
+            else if (r.count != 1)
+                errors.Add($"{where}: {r.id} must be one piece");
+            else if (tier.tier < gearTier[rarity] || tier.premium_level < gearLevel[rarity])
+                errors.Add($"{where}: {r.id} is {item.Rarity} gear, not before tier {gearTier[rarity]} and level {gearLevel[rarity]}");
         }
     }
 }

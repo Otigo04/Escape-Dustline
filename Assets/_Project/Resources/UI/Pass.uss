@@ -78,6 +78,8 @@
 .pass-reward { min-width: 92px; max-width: 190px; margin: 0 2px; align-items: center; }
 .pass-reward-icon { width: 84px; height: 84px; -unity-background-scale-mode: scale-to-fit; }
 .pass-reward-text { font-size: 24px; color: rgb(255, 255, 255); -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; max-width: 190px; }
+.pass-level { font-size: 26px; color: rgb(255, 178, 74); -unity-font-style: bold; -unity-text-align: middle-center; }
+.pass-reward.rarity-legendary .pass-reward-text { color: rgb(255, 196, 80); }
 .pass-reward.rarity-epic .pass-reward-text { color: rgb(214, 160, 255); }
 .pass-reward.rarity-rare .pass-reward-text { color: rgb(120, 200, 255); }
 .pass-cell-state { height: 56px; align-items: center; justify-content: center; }

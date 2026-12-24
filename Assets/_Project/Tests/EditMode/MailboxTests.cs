@@ -14,6 +14,7 @@ namespace Dustline.Tests
             public int Coins;
             public int Gems;
             public bool Fits = true;
+            public int Level => 50;
             public int Crystals => Gems;
             public bool TrySpendCrystals(int amount) => false;
             public bool CanFit(IEnumerable<PassReward> rewards) => Fits;

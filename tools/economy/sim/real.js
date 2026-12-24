@@ -132,6 +132,8 @@ function play(d, r, A, rnd, out, only) {
     if (raid % RAIDS_PER_DAY === 0) { addXp(r.day.xp * A.orders); earn(r.day.coins * A.orders + 125); }
     if (raid % (RAIDS_PER_DAY * 7) === 0) { addXp(r.week.xp * A.orders); earn(r.week.coins * A.orders); }
 
+    if (A.afterRaid) A.afterRaid(s, raid, { earn, better });
+
     // Ausgeben: erst die Waffenschmiede, dann Ausrüstung bauen, dann die anderen Gebäude; etwas bleibt in der Hand
     const reserve = 300 + 60 * s.level;
     for (let tries = 0; tries < 12; tries++) {

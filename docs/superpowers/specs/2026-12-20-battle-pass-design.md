@@ -1,5 +1,7 @@
 # Season Pass (Battle Pass) hinter dem Geschenk-Button
 
+> **Stand 24.12.2026 (Pack 2.0.0, Entscheidung Orhan: Premium darf stärker machen, aber nicht abkürzen).** Premium kostet 1000 Kristalle und gibt 300 zurück. Neue Arten: `CRATE`, `CASE`, `WEAPON_SKIN`; Ausrüstung als `ITEM` nur in Premium, mit `premium_level` (selten ab Level 3, episch ab Tier 10 und Level 12, legendär ab Tier 28 und Level 22, höchstens zwei). Verboten bleiben XP, SP und Zeit. Tier überspringen: 60 Kristalle, jedes weitere 20 mehr, höchstens 8 je Saison und bis Tier 25. `reopens_before` öffnet abgeholte Premium-Stufen alter Packs einmal neu. Zahlen: `tools/economy/pass/ergebnis.md`. Wo der Text unten widerspricht, gilt dieser Absatz.
+
 Stand 2026-12-20 · Entwurf von Claude im Auftrag von Orhan · alle Zahlen sind Platzhalter, aber gegen die Simulation gerechnet (`tools/economy/pass/pass.js`).
 
 Bezug: `docs/liveops-konzept.md` (Packs, Saison 8 Wochen, `LiveClock`, Budget, „Saisonbuch“), `docs/analyse-progression.md` (Quellen, Senken, Kristall-Einkommen, Tickets T1 bis T10), `docs/superpowers/specs/2026-12-20-economy-design.md` (Katalog, Invarianten, Kristall-Deckel). **Der Season Pass ist das „Saisonbuch“ des Liveops-Konzepts**, nur mit zwei Spuren (Gratis und Premium) und einem Fenster hinter dem Geschenk-Button statt am Aushang.

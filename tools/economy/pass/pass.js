@@ -2,26 +2,29 @@
 //   node tools/economy/pass/pass.js                      # Prüfung + Simulation der Beispiel-Saison
 //   node tools/economy/pass/pass.js path/zu/pack.json    # eine andere Saison
 //   node tools/economy/pass/pass.js --runs 2000 --md out.md
+//   node tools/economy/pass/pass.js --compare            # Inhalt je Tier und Premium gegen Gratis nach 20/50/100 Raids
 // Alle Spieler-Annahmen stehen unten in ARCH [geschätzt, abgeleitet aus tools/economy/sim, Szenario fix].
 //   --orders path/zu/orders.json                       # andere Aufträge als orders.base.json
 // Spec: docs/superpowers/specs/2026-12-20-battle-pass-design.md
 
-global.ECON = require("../data.js"); require("../data2.js"); const E = global.ECON;
+const { load } = require("../sim/assets.js"); const GAME = load(); // Items und Kisten aus den echten Assets
 const fs = require("fs");
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf("--" + n); return i >= 0 ? args[i + 1] : d; };
 const file = args.find((a, i) => a.endsWith(".json") && !["--md", "--orders"].includes(args[i - 1])) || __dirname + "/pk.se.staubwinter.json";
 const pack = JSON.parse(fs.readFileSync(file, "utf8"));
 const P = pack.season_pass;
-const byId = Object.fromEntries(E.items.map(i => [i.id, i]));
+const byId = GAME.items;
 
 // ---------- Prüfung ----------
 const errs = [], warns = [];
 const err = m => errs.push(m), warn = m => warns.push(m);
 const KNOWN_EVENTS = ["raid_extract", "raid_death", "daily_claim", "quest_daily", "quest_story", "quest_weekly", "kill", "search", "boss_kill", "handin_tag", "handin_cat", "sell_coins", "craft", "raid_extract_night", "raid_extract_value", "raid_extract_streak"];
-const KNOWN_KINDS = ["ITEM", "COINS", "CRYSTALS", "COSMETIC", "DECO", "TITLE", "FRAME", "WEAPON_SKIN", "PROSPERITY"];
-const POWER_KINDS = ["WEAPON", "ARMOR", "BACKPACK", "XP_BOOST", "SP_BOOST", "TIMER_SKIP"]; // dürfen nie in einer Spur stehen
-const ALLOWED_ITEM_CATS = ["Material", "Consumable", "Ammo", "Component", "Barter"]; // Material/Verbrauch/Munition/Komponente/Tauschware, nie Equipment
+const KNOWN_KINDS = ["ITEM", "COINS", "CRYSTALS", "COSMETIC", "DECO", "TITLE", "FRAME", "WEAPON_SKIN", "CRATE", "CASE", "PROSPERITY"];
+const SHORTCUT_KINDS = ["XP_BOOST", "SP_BOOST", "TIMER_SKIP"]; // dürfen nie in einer Spur stehen (Entscheidung Orhan 24.12.: Stärke ja, Abkürzung nein)
+const ALLOWED_ITEM_CATS = [0, 1, 4, 5, 6, 7]; // Verbrauch, Material, Munition, Granate, Tauschware, Komponente; Ausrüstung nur nach GEAR
+// Ausrüstung: nur Premium, frühestens ab Tier und Spieler-Level je Seltenheit (wie PassValidator), höchstens zwei legendäre
+const GEAR = [[1, 1], [1, 1], [1, 3], [10, 12], [28, 22]]; let legendaries = 0;
 const MAX_ITEM_RARITY = 2; // r: 0 Common .. 5; Spur-Items höchstens Rare (r=2: Adrenaline, Electronics)
 
 const tiers = P.tiers;
@@ -39,13 +42,19 @@ for (const t of tiers) {
     if (!t[track] || !t[track].length) err(`Tier ${t.tier} ${track}: leer`);
     for (const r of t[track] || []) {
       if (!KNOWN_KINDS.includes(r.kind)) err(`Tier ${t.tier} ${track}: unbekannte Art ${r.kind}`);
-      if (POWER_KINDS.includes(r.kind)) err(`Tier ${t.tier} ${track}: Macht-Belohnung ${r.kind}`);
+      if (SHORTCUT_KINDS.includes(r.kind)) err(`Tier ${t.tier} ${track}: Abkürzung ${r.kind}`);
       if (!(r.count >= 1)) err(`Tier ${t.tier} ${track}: count < 1`);
       if (r.kind === "ITEM") {
         const it = byId[r.id];
         if (!it) { err(`Tier ${t.tier} ${track}: Item ${r.id} nicht im Katalog`); continue; }
-        if (!ALLOWED_ITEM_CATS.includes(it.cat)) err(`Tier ${t.tier} ${track}: ${r.id} Kategorie ${it.cat} nicht erlaubt (Macht)`);
-        if (it.r > MAX_ITEM_RARITY) err(`Tier ${t.tier} ${track}: ${r.id} Seltenheit ${it.r} über Klemme`);
+        if (it.slot > 0) {
+          const g = GEAR[it.rarity];
+          if (track === "free" || !g || r.count !== 1 || t.tier < g[0] || (t.premium_level || 0) < g[1]) err(`Tier ${t.tier} ${track}: Ausrüstung ${r.id} hier nicht erlaubt`);
+          if (it.rarity === 4 && ++legendaries > 2) err("Mehr als zwei legendäre Teile");
+        } else {
+          if (!ALLOWED_ITEM_CATS.includes(it.category)) err(`Tier ${t.tier} ${track}: ${r.id} Kategorie ${it.category} nicht erlaubt`);
+          if (it.rarity > MAX_ITEM_RARITY) err(`Tier ${t.tier} ${track}: ${r.id} Seltenheit ${it.rarity} über Klemme`);
+        }
         tot[track].value += valueOf(r);
       }
       if (r.kind === "COINS") tot[track].coins += r.count;
@@ -53,7 +62,7 @@ for (const t of tiers) {
       if (["COSMETIC", "DECO", "TITLE", "FRAME", "WEAPON_SKIN"].includes(r.kind)) {
         tot[track].cos++;
         if (ids.has(r.id)) err("Kosmetik-ID doppelt: " + r.id); ids.add(r.id);
-        if (!/^(hat|jacket|top|scarf|pants|backpack|outfit|deco|title|frame|skin|hair)_/.test(r.id)) warn(`ID ${r.id} folgt nicht dem Namensschema`);
+        if (!/^(hat|jacket|top|scarf|pants|backpack|outfit|deco|title|frame|skin|hair|glacier)_?/.test(r.id)) warn(`ID ${r.id} folgt nicht dem Namensschema`);
       }
     }
   }
@@ -105,6 +114,7 @@ const earliestDay = (() => { // Obergrenze: jeden Tag Tageslimit, jede Woche all
 if (earliestDay < weeks * 7 * 0.45) err(`Frühestes Ende Tag ${earliestDay} < 45 % der Laufzeit: Tageslimit zu hoch oder Tiers zu billig`);
 
 // ---------- Simulation ----------
+const skipPrice = n => P.skip.price_crystals + (P.skip.price_step || 0) * n;
 // Spielertypen [geschätzt aus sim/ergebnis.md Szenario fix: Raids je Spieltag, Tod-Quote]. Ob eine Aufgabe fertig wird, folgt
 // aus ihrer Größe: je Raid werden Kills, Kisten, Waren usw. gezählt (je Extraktion: mat, med, val, sell; je Spieltag: craft).
 // boss und night = Anteil der Raids mit besiegtem Boss bzw. bei Nacht, qd = geholte Story-Quests je Raid.
@@ -187,7 +197,7 @@ function life(a, premiumFrom) {
   // Kristall-Skip: ein Spieler, der zum Ende noch < Tier 30 ist, kauft Skips (bis Deckel), falls er das kann
   let tier = raw, spent = 0;
   const canSpend = a.cry * weeks; // grobe Kristall-Einnahme der Saison (sim fix), ohne Premium
-  while (tier < tiers.length && tier < P.skip.max_tier && skips < P.skip.max_per_season && spent + P.skip.price_crystals <= canSpend * 0.5) { tier++; skips++; spent += P.skip.price_crystals; }
+  while (tier < tiers.length && tier < P.skip.max_tier && skips < P.skip.max_per_season && spent + skipPrice(skips) <= canSpend * 0.5) { tier++; spent += skipPrice(skips++); }
   return { sp, tier: raw, tierSkip: tier, finish: finish.day, skips, ovStages: Math.min(ov.max, Math.max(0, Math.floor((sp - cum[cum.length - 1]) / ov.every_sp))), tierAt };
 }
 const pct = (arr, p) => { const a = arr.filter(x => x !== null).sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : null; };
@@ -208,7 +218,7 @@ out.push(`Saison ${pack.id} v${pack.version}: ${weeks} Wochen, ${tiers.length} T
 out.push(`Free: Coins ${tot.free.coins}, Kristalle ${tot.free.crystals}, Itemwert ${tot.free.value}, Kosmetik ${tot.free.cos}`);
 out.push(`Premium: Coins ${tot.premium.coins}, Kristalle ${tot.premium.crystals}, Itemwert ${tot.premium.value}, Kosmetik ${tot.premium.cos}; Preis ${price} (netto ${netPremium})`);
 out.push(`Überlauf: ${ov.max} x ${ov.every_sp} SP, Coins ${ovCoins}. Coins gesamt ${coinsIn}/${B.coins_in_max}, Kristalle ${crystalsIn}/${B.crystals_in_max}, Itemwert ${valueIn}/${B.value_in_max}`);
-out.push(`Kristalle: max je Tier ${maxTierCrystals}, Skip ${P.skip.price_crystals}/Tier (max ${P.skip.max_per_season}, bis Tier ${P.skip.max_tier})`);
+out.push(`Kristalle: max je Tier ${maxTierCrystals}, Skip ab ${P.skip.price_crystals}, jeder weitere +${P.skip.price_step || 0} (max ${P.skip.max_per_season}, bis Tier ${P.skip.max_tier})`);
 out.push(`Aufgaben: Tages-Maximum ${dailyMax} SP, Wochen-Maximum ${weeklyMax} SP, Saison-Aufgaben ${seasonSp} SP; frühestes Ende (Obergrenze) Tag ${earliestDay} von ${days}`);
 out.push("");
 out.push("| Spielertyp | fertig (Tier 30) | Median Tag fertig | schnellste 25 % | Tier Tag 28 | Tier Tag 56 | Tier Ende, 10. Perzentil | +Skip, 10. Perzentil | Überlauf-Stufen |");
@@ -217,6 +227,9 @@ for (const r of rows) out.push(`| ${r.name} | ${(r.done * 100).toFixed(0)} % | $
 if (warns.length) out.push("", ...warns.map(w => "WARN " + w));
 out.push("", errs.length ? errs.map(e => "FEHLER " + e).join("\n") + `\nFAIL ${errs.length}` : "OK");
 const text = out.join("\n");
+if (args.includes("--compare")) require("./compare.js")(pack);
+else {
 const md = opt("md", null);
 if (md) { fs.writeFileSync(md, text + "\n"); console.log("geschrieben:", md); } else console.log(text);
+}
 process.exitCode = errs.length ? 1 : 0;

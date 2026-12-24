@@ -22,6 +22,8 @@ namespace Dustline.Tests
             public readonly Dictionary<string, int> items = new Dictionary<string, int>();
             public readonly List<string> cosmetics = new List<string>();
 
+            public int level = 50;
+            public int Level => level;
             public int Crystals => crystals;
 
             public bool TrySpendCrystals(int amount)
@@ -88,7 +90,8 @@ namespace Dustline.Tests
             var checks = new PassChecks
             {
                 Item = id => items.TryGet(id, out ItemDefinition item) ? item : null,
-                CosmeticExists = id => cosmetics.TryGet(id, out _)
+                CosmeticExists = id => cosmetics.TryGet(id, out _),
+                SkinExists = id => Mastery.WeaponSkins.IsBought(Mastery.WeaponSkins.Find(id))
             };
             var errors = new List<string>();
             Assert.IsNotNull(PassPack.Load(shipped.text, checks, errors), string.Join("; ", errors));
@@ -128,23 +131,28 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void ValidatorRejectsPowerAndMoneyLoops()
+        public void ValidatorRejectsShortcutsEarlyGearAndMoneyLoops()
         {
-            Assert.That(Errors(Mutate(p => p.season_pass.tiers[0].premium[0] = new PassReward { kind = "WEAPON", id = "scrap_pistol", count = 1 })),
-                Has.Some.Contains("power"));
+            Assert.That(Errors(Mutate(p => p.season_pass.tiers[0].premium[0] = new PassReward { kind = "XP_BOOST", id = "xp", count = 1 })),
+                Has.Some.Contains("shortcut"));
             Assert.That(Errors(Mutate(p => p.season_pass.premium.sp_boost = 1)), Has.Some.Contains("boost"));
             Assert.That(Errors(Mutate(p => p.season_pass.skip.price_crystals = 12)), Has.Some.Contains("Skip price"));
             Assert.That(Errors(Mutate(p => p.season_pass.premium.price.crystals = 100)), Has.Some.Contains("money loop"));
-            Assert.That(Errors(Mutate(p => p.season_pass.premium.price.crystals = 200)), Has.Some.Contains("more than half"));
+            Assert.That(Errors(Mutate(p => p.season_pass.premium.price.crystals = 500)), Has.Some.Contains("more than half"));
             Assert.That(Errors(Mutate(p => p.season_pass.sp.daily_cap = 900)), Has.Some.Contains("Daily cap"));
             Assert.That(Errors(Mutate(p => p.season_pass.tiers[2].free[0].kind = "TITLE")), Has.Some.Contains("not supported"));
             Assert.That(Errors("{ not json"), Is.Not.Empty);
 
-            // an equipment item in a track is power too
-            ItemDefinition gun = ItemDefinition.CreateRuntime("Gun", ItemCategory.Equipment, Rarity.Common, 1, "scrap_pistol");
-            var checks = new PassChecks { Item = id => id == "scrap_pistol" ? gun : ItemDefinition.CreateRuntime(id, ItemCategory.Material, Rarity.Common, 99, id) };
-            Assert.That(Errors(Mutate(p => p.season_pass.tiers[1].free[0] = new PassReward { kind = "ITEM", id = "scrap_pistol", count = 1 }), checks),
-                Has.Some.Contains("power"));
+            // gear: never free, strong pieces not early and only with the level for them, few legendary ones
+            var items = Resources.Load<ItemCatalog>("ItemCatalog");
+            var checks = new PassChecks { Item = id => items.TryGet(id, out ItemDefinition item) ? item : null };
+            PassReward Gun(string id, int count = 1) => new PassReward { kind = "ITEM", id = id, count = count };
+            Assert.That(Errors(Mutate(p => p.season_pass.tiers[1].free[0] = Gun("scrap_pistol")), checks), Has.Some.Contains("only for premium"));
+            Assert.That(Errors(Mutate(p => p.season_pass.tiers[5].premium[0] = Gun("battle_rifle")), checks), Has.Some.Contains("not before tier"));
+            Assert.That(Errors(Mutate(p => p.season_pass.tiers[24].premium_level = 0), checks), Has.Some.Contains("not before tier"));
+            Assert.That(Errors(Mutate(p => p.season_pass.tiers[24].premium[0].count = 2), checks), Has.Some.Contains("one piece"));
+            Assert.That(Errors(Mutate(p => p.season_pass.tiers[29].premium[1] = Gun("rail_gun")), checks), Has.Some.Contains("legendary pieces"));
+            Assert.That(Errors(Mutate(p => p.season_pass.tiers[29].premium[0] = Gun("storm_coil")), checks), Has.Some.Contains("never given away"));
         }
 
         // ----- tiers -----
@@ -233,13 +241,19 @@ namespace Dustline.Tests
             Assert.AreEqual(999, rewards.crystals);
 
             rewards.crystals = 1000;
-            Assert.AreEqual(48, pass.RetroactiveCrystals);
+            rewards.level = 11;
+            Assert.AreEqual(100, pass.RetroactiveCrystals);
             Assert.AreEqual(PassResult.Ok, pass.BuyPremium(new CrystalPurchase()));
             Assert.IsTrue(save.premium);
             Assert.AreEqual("crystals", save.premiumSource);
-            Assert.AreEqual(48, rewards.crystals, "tiers 3, 6, 9, 12 give 12 each at once");
-            Assert.AreEqual(12, save.claimedPremium.Count);
-            Assert.Contains("top_black", rewards.cosmetics);
+            Assert.AreEqual(100, rewards.crystals, "tiers 3 and 8 give 50 each at once");
+            Assert.AreEqual(11, save.claimedPremium.Count, "the epic gear of tier 10 waits for level 12");
+            Assert.Contains("glacier_hat", rewards.cosmetics);
+            Assert.AreEqual(PassResult.NeedsLevel, pass.Claim(10, true));
+            Assert.IsFalse(rewards.items.ContainsKey("drumbeat_smg"));
+            rewards.level = 12;
+            Assert.AreEqual(PassResult.Ok, pass.Claim(10, true));
+            Assert.AreEqual(1, rewards.items["drumbeat_smg"]);
             Assert.AreEqual(PassResult.AlreadyPremium, pass.BuyPremium(new CrystalPurchase()));
             Assert.AreEqual(PassResult.AlreadyClaimed, pass.Claim(1, true));
         }
@@ -248,19 +262,21 @@ namespace Dustline.Tests
         public void SkipCostsCrystalsPaysTheTierAndIsCapped()
         {
             PassService pass = Make();
-            rewards.crystals = 14;
+            rewards.crystals = 59;
             Assert.AreEqual(PassResult.NotEnoughCrystals, pass.Skip());
 
-            rewards.crystals = 1000;
+            rewards.crystals = 2000;
             Assert.AreEqual(PassResult.Ok, pass.Skip());
             Assert.AreEqual(1, pass.Tier);
-            Assert.AreEqual(985, rewards.crystals);
+            Assert.AreEqual(1940, rewards.crystals);
+            Assert.AreEqual(80, pass.SkipPrice, "every skip is dearer than the last one");
             Assert.AreEqual(50, rewards.coins, "tier 1 free is paid");
             Assert.IsTrue(pass.Claimed(1, false));
 
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 7; i++)
                 Assert.AreEqual(PassResult.Ok, pass.Skip());
-            Assert.AreEqual(10, pass.Tier);
+            Assert.AreEqual(8, pass.Tier);
+            Assert.AreEqual(2000 - 1040 + 5, rewards.crystals, "eight skips cost more than premium itself; tier 8 free gives 5 back");
             Assert.AreEqual(PassResult.SkipLimit, pass.Skip());
 
             // not past tier 25
@@ -268,6 +284,68 @@ namespace Dustline.Tests
             save.sp = PassMath.SpAtTierStart(pack, 26);
             Assert.AreEqual(25, pass.Tier);
             Assert.AreEqual(PassResult.SkipLimit, pass.Skip());
+        }
+
+        // Every fifth tier is a highlight, and nothing in the premium track is a shortcut.
+        [Test]
+        public void PremiumTrack_HasGearAtEveryFifthTier_AndFewCoins()
+        {
+            var items = Resources.Load<ItemCatalog>("ItemCatalog");
+            int coins = 0;
+            foreach (PassTier t in pack.season_pass.tiers)
+            {
+                bool gear = false;
+                foreach (PassReward r in t.premium)
+                {
+                    gear |= r.kind == "ITEM" && items.TryGet(r.id, out ItemDefinition item) && item.IsEquipment && item.Rarity >= Rarity.Rare;
+                    coins += r.kind == "COINS" ? r.count : 0;
+                }
+                if (t.tier % 5 == 0)
+                    Assert.IsTrue(gear, "tier " + t.tier);
+                Assert.LessOrEqual(t.premium.Count, 2, "a card shows two rewards");
+                Assert.LessOrEqual(t.free.Count, 2);
+            }
+            Assert.LessOrEqual(coins, 1000);
+        }
+
+        [Test]
+        public void OldPackVersion_KeepsProgress_AndOpensThePremiumTiersAgain()
+        {
+            Make();
+            save.sp = 3000;
+            save.premium = true;
+            save.packVersion = "1.0.1";
+            save.claimedFree.AddRange(new[] { 1, 2 });
+            save.claimedPremium.AddRange(new[] { 1, 2 });
+            save.skipped.Add(6);
+
+            PassService pass = Make();
+            Assert.AreEqual(6, pass.Tier);
+            Assert.IsTrue(save.premium);
+            Assert.IsTrue(pass.Claimed(1, false));
+            Assert.AreEqual(PassResult.Ok, pass.Claim(1, true));
+            Make();
+            Assert.IsTrue(save.claimedPremium.Contains(1), "only once");
+        }
+
+        [Test]
+        public void GameRewards_PayCratesCasesAndSkins()
+        {
+            GameState state = GameState.CreateNew();
+            var pay = new GameStateRewards(state);
+            pay.Grant(new PassReward { kind = "CRATE", id = "raider", count = 2 });
+            Assert.AreEqual(2, state.StoreSave.Crates("raider"));
+            pay.Grant(new PassReward { kind = "WEAPON_SKIN", id = "glacier", count = 1 });
+            pay.Grant(new PassReward { kind = "WEAPON_SKIN", id = "glacier", count = 1 });
+            Assert.AreEqual(1, state.StoreSave.skins.Count);
+
+            int coins = state.Wallet.Coins;
+            for (int i = 0; i < 3; i++)
+                pay.Grant(new PassReward { kind = "CASE", id = StorageCases.AmmoId, count = 1 });
+            Assert.AreEqual(3, state.Case(StorageCases.AmmoId).Level);
+            Assert.AreEqual(coins, state.Wallet.Coins);
+            pay.Grant(new PassReward { kind = "CASE", id = StorageCases.AmmoId, count = 1 });
+            Assert.AreEqual(coins + GameStateRewards.FullCaseCoins, state.Wallet.Coins);
         }
 
         [Test]

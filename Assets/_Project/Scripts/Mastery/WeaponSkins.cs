@@ -39,10 +39,13 @@ namespace Dustline.Mastery
             new WeaponSkin("gold", "Gold", new Color(1.00f, 0.69f, 0.20f), new Color(0.98f, 0.93f, 0.80f))
         };
 
-        // Bought once, for every weapon there is and will be (Store.StoreBundles).
+        public const string GlacierSkin = "glacier";
+
+        // Bought once, for every weapon there is and will be: with a bundle (Store.StoreBundles) or the premium season pass.
         public static readonly WeaponSkin[] Bought =
         {
-            new WeaponSkin(Store.StoreBundles.FounderSkin, "Founder", new Color(0.15f, 0.17f, 0.23f), new Color(1.00f, 0.47f, 0.10f), 0.65f)
+            new WeaponSkin(Store.StoreBundles.FounderSkin, "Founder", new Color(0.15f, 0.17f, 0.23f), new Color(1.00f, 0.47f, 0.10f), 0.65f),
+            new WeaponSkin(GlacierSkin, "Glacier", new Color(0.12f, 0.42f, 0.52f), new Color(0.62f, 0.95f, 1.00f), 0.7f)
         };
 
         public static bool IsBought(WeaponSkin skin) => skin != null && System.Array.IndexOf(Bought, skin) >= 0;

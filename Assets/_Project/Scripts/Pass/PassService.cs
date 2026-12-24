@@ -25,13 +25,17 @@ namespace Dustline.Pass
         Closed,
         AlreadyPremium,
         SkipLimit,
-        Nothing
+        Nothing,
+        // the premium reward waits for a higher player level
+        NeedsLevel
     }
 
     // Where rewards go and crystals come from. The game passes GameState, tests a plain fake.
     public interface IPassRewards
     {
         int Crystals { get; }
+        // level of the player
+        int Level { get; }
         bool TrySpendCrystals(int amount);
         // true if every item fits into the storage
         bool CanFit(IEnumerable<PassReward> rewards);
@@ -95,7 +99,7 @@ namespace Dustline.Pass
         SeasonPassData P => Pack.season_pass;
 
         public int PremiumPrice => P.premium.price.crystals;
-        public int SkipPrice => P.skip.price_crystals;
+        public int SkipPrice => P.skip.price_crystals + P.skip.price_step * Save.skipped.Count;
         public int SkipsLeft => Math.Max(0, P.skip.max_per_season - Save.skipped.Count);
         public int DailyCap => (int)Math.Round(P.sp.daily_cap * CatchUpMult);
 
@@ -153,6 +157,15 @@ namespace Dustline.Pass
                 if (!string.IsNullOrEmpty(Save.seasonId))
                     history.Add(new SavedPassResult { id = Save.seasonId, tier = Save.lastSeenTier, premium = Save.premium });
                 Save.Reset(Pack.id, Pack.version);
+                dirty = true;
+            }
+
+            else if (Save.packVersion != Pack.version)
+            {
+                // a new version of the running season: tiers, SP and premium stay
+                if (Version.TryParse(P.premium.reopens_before, out Version since) && (!Version.TryParse(Save.packVersion, out Version had) || had < since))
+                    Save.claimedPremium.Clear();
+                Save.packVersion = Pack.version;
                 dirty = true;
             }
 
@@ -303,7 +316,11 @@ namespace Dustline.Pass
         public bool CanClaimPhase => Phase == PassPhase.Active || Phase == PassPhase.Grace;
 
         public bool Claimable(int tier, bool premium) =>
-            CanClaimPhase && Reached(tier) && !Claimed(tier, premium) && (!premium || Save.premium);
+            CanClaimPhase && Reached(tier) && !Claimed(tier, premium) && (!premium || (Save.premium && LevelMet(tier)));
+
+        // The level the premium reward of a tier waits for, 0 = none.
+        public int PremiumLevel(int tier) => P.tiers[tier - 1].premium_level;
+        public bool LevelMet(int tier) => Rewards.Level >= PremiumLevel(tier);
 
         public PassResult Claim(int tier, bool premium)
         {
@@ -315,6 +332,8 @@ namespace Dustline.Pass
                 return PassResult.AlreadyClaimed;
             if (premium && !Save.premium)
                 return PassResult.NeedsPremium;
+            if (premium && !LevelMet(tier))
+                return PassResult.NeedsLevel;
 
             List<PassReward> rewards = premium ? P.tiers[tier - 1].premium : P.tiers[tier - 1].free;
             if (!Rewards.CanFit(rewards))
@@ -441,7 +460,8 @@ namespace Dustline.Pass
 
         public bool CanBuyPremium => Phase == PassPhase.Active && !Save.premium;
 
-        // Premium for the season. Retroactive: every premium tier reached so far is paid right away.
+        // Premium for the season. Retroactive: every premium tier reached so far is paid right away, except gear that still
+        // waits for a higher level (claimed later like any other tier).
         public PassResult BuyPremium(IPassPurchase purchase)
         {
             if (Phase != PassPhase.Active)
@@ -455,7 +475,7 @@ namespace Dustline.Pass
             Save.premiumSource = purchase.Source;
             if (P.premium.retroactive)
                 for (int tier = 1; tier <= Tier; tier++)
-                    if (!Claimed(tier, true))
+                    if (!Claimed(tier, true) && LevelMet(tier))
                     {
                         Pay(P.tiers[tier - 1].premium, null);
                         Save.claimedPremium.Add(tier);
@@ -471,7 +491,7 @@ namespace Dustline.Pass
             {
                 int n = 0;
                 for (int tier = 1; tier <= Tier; tier++)
-                    if (!Claimed(tier, true))
+                    if (!Claimed(tier, true) && LevelMet(tier))
                         foreach (PassReward r in P.tiers[tier - 1].premium)
                             if (r.kind == "CRYSTALS")
                                 n += r.count;
@@ -490,7 +510,8 @@ namespace Dustline.Pass
             return PassResult.Ok;
         }
 
-        // Buys the next tier (not the SP). Its rewards are paid right away.
+        // Buys the next tier (not the SP). Its rewards are paid right away, gear only with the level for it. Few per season and
+        // each dearer than the last one: help for the end of a season, no way around it.
         public PassResult Skip()
         {
             PassResult check = CheckSkip();
@@ -513,7 +534,7 @@ namespace Dustline.Pass
 
         // ----- season end -----
 
-        // After the grace period: everything reached and not claimed is paid once (spec section 10).
+        // After the grace period: everything reached and not claimed is paid once, whatever the level (spec section 10).
         void Settle()
         {
             LastSettlement.Clear();
@@ -570,6 +591,7 @@ namespace Dustline.Pass
                 case PassResult.StorageFull: return "Your storage is full";
                 case PassResult.Closed: return "The season is closed";
                 case PassResult.AlreadyPremium: return "Premium is already unlocked";
+                case PassResult.NeedsLevel: return "Your level is too low for this reward";
                 case PassResult.SkipLimit: return "No more skips this season";
                 default: return string.Empty;
             }
