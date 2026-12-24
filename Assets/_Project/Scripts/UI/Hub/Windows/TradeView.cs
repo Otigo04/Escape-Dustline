@@ -88,7 +88,7 @@ namespace Dustline.UI
 
             root.Add(list);
 
-            var side = UiKit.Div("trade-side", "deal");
+            var side = UiKit.Div("trade-side", "picked");
             if (selectedOffer < 0)
             {
                 side.Add(post);
@@ -197,7 +197,7 @@ namespace Dustline.UI
                 tiles.Add(WindowParts.Hint($"You have nothing that I buy. Bring me {Dealers.Describe(dealer.Buys)}."));
             root.Add(list);
 
-            var side = UiKit.Div("trade-side", "deal");
+            var side = UiKit.Div("trade-side", "picked");
             int worth = Dealers.ValueOfAll(ctx.State, dealer);
             if (selectedSale == null)
             {
@@ -284,6 +284,8 @@ namespace Dustline.UI
             var list = new ScrollView(ScrollViewMode.Vertical);
             DragScroll.Keep(list, key);
             list.AddToClassList("trade-list");
+            // whole rows only (FitRows), nothing is cut at the edge
+            list.AddToClassList(ScrollLook.NoFadeClass);
             list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             list.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             list.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
@@ -293,7 +295,6 @@ namespace Dustline.UI
             list.Add(tiles);
             VisualElement flow = tiles;
             list.contentViewport.RegisterCallback<GeometryChangedEvent>(e => FitRows(flow, e.newRect.height));
-            ScrollBar(list);
             return list;
         }
 
@@ -317,29 +318,8 @@ namespace Dustline.UI
                     tile.style.height = height;
         }
 
-        // A thin bar on the right shows that there is more below, since no half row gives it away. Not a touch target.
-        internal static void ScrollBar(ScrollView list)
-        {
-            var bar = UiKit.Div("trade-bar");
-            var thumb = UiKit.Div("trade-bar-thumb");
-            bar.pickingMode = PickingMode.Ignore;
-            thumb.pickingMode = PickingMode.Ignore;
-            bar.Add(thumb);
-            list.hierarchy.Add(bar);
-            void Show()
-            {
-                float room = list.contentViewport.layout.height, all = list.contentContainer.layout.height;
-                bool more = room > 0f && all > room + 2f;
-                bar.style.display = more ? DisplayStyle.Flex : DisplayStyle.None;
-                if (!more)
-                    return;
-                thumb.style.height = Length.Percent(room / all * 100f);
-                thumb.style.top = Length.Percent(Mathf.Clamp(list.scrollOffset.y / all, 0f, 1f - room / all) * 100f);
-            }
-            list.verticalScroller.valueChanged += v => Show();
-            list.contentContainer.RegisterCallback<GeometryChangedEvent>(e => Show());
-            list.contentViewport.RegisterCallback<GeometryChangedEvent>(e => Show());
-        }
+        // Every list has it from DragScroll.Enable by now; kept for the pages that still ask for it.
+        internal static void ScrollBar(ScrollView list) => ScrollLook.Apply(list);
 
         // One item of the grid in its rarity frame: name on top, picture and count on the left, price on the right.
         static VisualElement Tile(ItemDefinition item, string count, bool selected, bool locked)
@@ -372,6 +352,7 @@ namespace Dustline.UI
             var text = UiKit.Div("trade-pick-text");
             var name = UiKit.Text(item.DisplayName, "trade-title");
             name.style.color = RarityColors.Get(item.Rarity);
+            name.EnableInClassList("long", item.DisplayName.Length > LongName);
             text.Add(name);
             text.Add(UiKit.Text(owned, "trade-label"));
             head.Add(text);

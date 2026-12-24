@@ -770,7 +770,10 @@ namespace Dustline.UI
             // the whole backpack; the safe container scrolls sideways under it when it is wider
             float viewWidth = mine.Width * cell + 4;
             leftColumn.style.width = Mathf.Max(viewWidth, PackHeadWidth);
-            backpackScroll.style.width = viewWidth;
+            // a pack too tall for the screen: the thumb stands in the gap beside the cells, not on them
+            bool cut = backpackRows < mine.Height;
+            backpackScroll.EnableInClassList("cut", cut);
+            backpackScroll.style.width = viewWidth + (cut ? 10f : 0f);
             backpackScroll.style.height = Mathf.Min(mine.Height, backpackRows) * cell + 4;
             rightColumn.style.width = OtherWidth;
             PaintGear();

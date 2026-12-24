@@ -107,7 +107,7 @@ namespace Dustline.Tests
             float middle = HudFit.MinHeight - RaidResultShow.HeadHeight - RaidResultShow.FootHeight - 2f * RaidResultShow.Gap;
             Assert.GreaterOrEqual(middle, RaidResultShow.Rows * (RaidResultShow.TileSize + RaidResultShow.TileGap));
             // the numbers next to the loot keep their room, on a square tablet too
-            Assert.GreaterOrEqual(1290f - RaidResultShow.LootWidth - 32f, 560f);
+            Assert.GreaterOrEqual(1290f - RaidResultShow.LootWidth - ScrollLook.Gutter - 32f, 560f);
         }
 
         // the smallest room the HUD is laid out for: nothing fixed lies on anything else

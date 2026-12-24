@@ -97,7 +97,7 @@ namespace Dustline.UI
         }
 
         // What an item does and what is written about it, for a side panel: whole at any length, it scrolls if there is too
-        // little room (with a thin bar on the right as the sign for more).
+        // little room.
         public static ScrollView About(ItemDefinition item, string textClass)
         {
             var view = new ScrollView(ScrollViewMode.Vertical);
@@ -106,7 +106,6 @@ namespace Dustline.UI
             view.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             view.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
             DragScroll.Enable(view);
-            TradeView.ScrollBar(view);
 
             string stats = StatsText(item);
             if (!string.IsNullOrEmpty(stats) && stats != item.Description)

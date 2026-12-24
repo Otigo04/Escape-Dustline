@@ -97,7 +97,7 @@ namespace Dustline.UI
             if (shown.Count > 0)
             {
                 ScrollView loot = Part("result-loot");
-                loot.style.width = LootWidth;
+                loot.style.width = LootWidth + ScrollLook.Gutter;
                 loot.Add(BuildItems());
                 body.Add(loot);
             }

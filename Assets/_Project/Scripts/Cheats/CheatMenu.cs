@@ -137,6 +137,7 @@ namespace Dustline.Cheats
 
             var scroll = new ScrollView(ScrollViewMode.Vertical) { touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped };
             scroll.AddToClassList("cheat-body");
+            UI.DragScroll.Enable(scroll);
             panel.Add(scroll);
             body = scroll;
 
@@ -420,6 +421,8 @@ namespace Dustline.Cheats
 
             itemList = new ScrollView(ScrollViewMode.Vertical);
             itemList.style.height = 520;
+            // no mouse drag of its own: the page around it takes that one
+            UI.ScrollLook.Apply(itemList);
             body.Add(itemList);
             FillItems();
         }
