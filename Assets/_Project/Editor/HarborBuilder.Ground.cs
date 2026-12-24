@@ -349,19 +349,25 @@ namespace Dustline.EditorTools
 
             var stone = new Faces();
             var sand = new Faces();
+            var flat = new Quads();
             foreach (Layout.Edge e in Layout.EdgesOf(Layout.OutsideX, Layout.OutsideZ))
             {
                 if (e.Of != Surface.Land)
                     continue;
                 Vector3 a = new Vector3(e.From.x, 0f, e.From.y), b = new Vector3(e.To.x, 0f, e.To.y), away = new Vector3(e.Out.x, 0f, e.Out.y);
                 if (Layout.IsBeach(e))
+                {
                     sand.Add(a, b, away * SandSlope + Vector3.down * QuayDeep, Vector3.up + away * 0.4f);
+                    // where it reaches the water it runs out in shallow tongues, no ruled line
+                    PondBuilder.Bank(e.From, e.To, e.Out, SandSlope * -HarborPlan.WaterY / QuayDeep, flat.Vertices, flat.Triangles);
+                }
                 else
                     // a little behind the wall of the kit
                     stone.Add(a - away * 0.04f, b - away * 0.04f, Vector3.down * QuayDeep, away);
             }
             stone.Lay(level, "Ground Quay Wall", Mat("Harbor_QuayWall", Hex(0x7E8482)));
             sand.Lay(level, "Ground Shore Slope", GroundMaterial(Kind.WetSand));
+            Sheet(level, "Ground Shore Edge", flat, HarborPlan.WaterY + 0.012f, GroundMaterial(Kind.WetSand));
 
             // Nobody swims: a low edge along everything that ends at the water, to shoot over.
             Transform edge = Group(level, "Water Edge");

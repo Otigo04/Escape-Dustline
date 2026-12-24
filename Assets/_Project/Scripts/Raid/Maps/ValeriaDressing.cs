@@ -101,8 +101,10 @@ namespace Dustline.Raid
                         var p = sideways
                             ? new Vector3(low ? b.Area.xMin - 0.6f : b.Area.xMax + 0.6f, 0f, Next(b.Area.yMin, b.Area.yMax))
                             : new Vector3(Next(b.Area.xMin, b.Area.xMax), 0f, low ? b.Area.yMin - 0.6f : b.Area.yMax + 0.6f);
+                        // room beside the pond: then it stands on the bank next to it
+                        Vector2 bank = Pond.Valeria.Beside(new Vector2(p.x, p.z), low ? 0.2f : 0.45f);
                         if (Fits(p, 0.5f))
-                            spots.Add(new PropSpot("Reed_Clump", p, Next(0f, 360f)));
+                            spots.Add(new PropSpot("Reed_Clump", new Vector3(bank.x, 0f, bank.y), Next(0f, 360f)));
                     }
 
             // rows on the fields

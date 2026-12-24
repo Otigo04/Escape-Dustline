@@ -178,10 +178,9 @@ namespace Dustline.EditorTools
                 Rect r = b.Area;
                 if (b.Id == "pond")
                 {
-                    // a low invisible wall keeps people out, the water is a flat band
-                    Slab(level, "pond", r.center.x, r.center.y, r.width, r.height, 0.8f, Material("Ground_Water", new Color(0.24f, 0.38f, 0.42f)))
-                        .GetComponent<Renderer>().enabled = false;
-                    Quad(level, "Ground Water", r, 0.02f, Material("Ground_Water", new Color(0.24f, 0.38f, 0.42f)));
+                    // a low invisible wall along the shore keeps people out
+                    PondBuilder.Build(level, Pond.Suburbs, 0.028f, Material("Ground_Dirt", new Color(0.55f, 0.45f, 0.32f)), Material("Ground_Water", new Color(0.24f, 0.38f, 0.42f)),
+                        Material("Ground_WaterDeep", new Color(0.17f, 0.29f, 0.34f)), m => SuburbsAssetStore.Add(groundStore, m));
                 }
                 else if (b.Id.StartsWith("fence"))
                 {

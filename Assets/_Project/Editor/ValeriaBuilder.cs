@@ -185,9 +185,8 @@ namespace Dustline.EditorTools
                 Rect r = b.Area;
                 if (b.Id == "pond")
                 {
-                    SuburbsGeometry.Slab(level, "pond", r.center.x, r.center.y, r.width, r.height, 0.8f, Mat("Valeria_Water", new Color(0.24f, 0.36f, 0.38f)))
-                        .GetComponent<Renderer>().enabled = false;
-                    Quad(level, "Ground Water", r, 0.025f, Mat("Valeria_Water", new Color(0.24f, 0.36f, 0.38f)));
+                    PondBuilder.Build(level, Pond.Valeria, 0.028f, Mat("Valeria_Garden", new Color(0.4f, 0.33f, 0.22f)), Mat("Valeria_Water", new Color(0.24f, 0.36f, 0.38f)),
+                        Mat("Valeria_WaterDeep", new Color(0.17f, 0.28f, 0.31f)), m => SuburbsAssetStore.Add(store, m));
                 }
                 else
                 {

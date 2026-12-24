@@ -898,7 +898,12 @@ namespace Dustline.Raid
                         var p = sideways
                             ? new Vector3(end < 0f ? b.Area.xMin + end : b.Area.xMax + end, 0f, v.Range(b.Area.yMin, b.Area.yMax))
                             : new Vector3(v.Range(b.Area.xMin, b.Area.xMax), 0f, end < 0f ? b.Area.yMin + end : b.Area.yMax + end);
-                        v.TryAdd("Reed_Clump", p, v.Range(0f, 360f), 0.5f, 0f);
+                        if (!v.TryAdd("Reed_Clump", p, v.Range(0f, 360f), 0.5f, 0f))
+                            continue;
+                        // room beside the pond: it stands on the bank next to it
+                        PropSpot reed = v.Spots[v.Spots.Count - 1];
+                        Vector2 bank = Pond.Suburbs.Beside(Flat(p), end < 0f ? 0.2f : 0.45f);
+                        v.Spots[v.Spots.Count - 1] = new PropSpot(reed.Piece, new Vector3(bank.x, 0f, bank.y), reed.Yaw);
                     }
 
             foreach (string id in new[] { "field", "field_east" })

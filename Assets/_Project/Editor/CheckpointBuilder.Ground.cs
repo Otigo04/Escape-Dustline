@@ -313,6 +313,10 @@ namespace Dustline.EditorTools
 
             Face("Ground Bank West", new Vector3(West, 0f, -Z), new Vector3(West, 0f, Z), new Vector3(West + BankSlope, BedHeight, Z), new Vector3(West + BankSlope, BedHeight, -Z), GroundMaterial(Layout.GroundKind.Bank));
             Face("Ground Quay Wall", new Vector3(East, BedHeight, -Z), new Vector3(East, BedHeight, Z), new Vector3(East, 0f, Z), new Vector3(East, 0f, -Z), Mat("Checkpoint_QuayWall", Hex(0xB9B3A2)));
+            // the bank runs out into the water in shallow tongues, no ruled line
+            var shallow = new Quads();
+            PondBuilder.Bank(new Vector2(West, -Z), new Vector2(West, Z), Vector2.right, 0.2f, shallow.Vertices, shallow.Triangles);
+            Sheet(level, "Ground Bank Edge", shallow, WaterHeight + 0.012f, GroundMaterial(Layout.GroundKind.Bank));
             // light at its banks, dark where it is deep
             var water = new Quads();
             var random = new System.Random(58);
