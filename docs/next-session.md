@@ -27,6 +27,14 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Neu beim Bauen:** `Build Keys` und `Build Raider Camps` sind nötig. `Plant Forest Around Raid Map` nicht mehr ausführen, es holt den alten Wald zurück. `Audit All Maps` meldet jetzt auch ROOM, DOOR, STAIR und INWALL.
 - **Porträts** von Mara, Quartermaster und Scrap Dealer sind gezeichnet; `Render NPC Portraits` lässt sie in Ruhe.
 
+## 24.12. abends: vierte Runde (Branch `feedback-0.6.1`, nicht gepusht)
+
+- **Baupläne** (`Economy/BlueprintPlan.cs`, `Build Blueprints`): 10 Stück, lernen im Lager, Rezept braucht Schmiede-Level. `EconomyContent.cs` nicht neu erzeugen, der Generator kennt den Stand nicht mehr. Wer noch auf Dietrich oder Schatzkarte wartet, bekommt Rauch- oder Blendgranate (`QuestBook.Instead`).
+- **Leute in Häusern:** Anteil je Schwierigkeit in `DifficultyRules.Homes`; Valeria gemessen 10 von 24 Häusern, Suburbs 22 von 54. Wer weiter als 30 m weg ist, schläft.
+- **Tiere** prüfen Boden und Weg gegen Dinge ohne Collider (`Raid/Maps/AnimalGround.cs`).
+- **Ton:** Nur noch ein AudioListener (`Editor/OneListener.cs`), 0,7 s Stille nach jedem Ladebildschirm.
+- **Quest-Knopf** klein über der Waffe (`RaidHudLayout.ActionWidth/Height`).
+
 ## 24.12. abends: Verlust beim Tod und der Name im Camp (Branch `fb4/loss`)
 
 - **Verlust beim Tod** (`Profile/GearLoss.cs`, alle Zahlen dort; Anwendung `GameState.LoseGear`): Jedes getragene Teil würfelt für sich, 30 %, höchstens 2 je Tod, unter Level 5 höchstens 1. Im Tutorial und in der Arena nichts. Der Rest nutzt sich wie bisher um 25 % ab. Skins und Outfits sind nie betroffen.
@@ -36,7 +44,7 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Simulation** (`real.js`, 600 Läufe): Level und Einkommen unverändert (Level 7,9 nach 20 Raids), je Tod im Schnitt 1,2 Teile. Auch bei 30 % Toden bleiben Level und Einkommen gleich, getragen werden nach 20 Raids 2,1 statt 2,7 seltene Teile.
 
 - **Der Name:** Nach der ersten Ankunft fragt Mara einmal nach dem Namen (`UI/Hub/Windows/NameWindow.cs`, Regeln `Profile/NameIntro.cs`, gespeichert als `nameAsked`), noch vor Skillpunkt und Camp-Schritten. Überspringen lässt „Survivor“. Alte Spielstände ohne eigenen Namen werden in einem ruhigen Moment gefragt. Mara begrüßt danach bei jeder Rückkehr mit Namen. Umbenennen geht im Character-Fenster. `PlayerProfile.CleanName` entfernt Tags, Klammern und unsichtbare Zeichen.
-- **Noch zu prüfen:** Tastatur am Handy (Dialog steht oben, Textfeld ohne Android-Eingabezeile), Ergebnisbildschirm nach einem Tod, Hinweiszeile im Raid-Fenster. Die Tests sind kompiliert, aber noch nicht in Unity gelaufen.
+- **Noch zu prüfen:** Tastatur am Handy (Dialog steht oben, Textfeld ohne Android-Eingabezeile). Tests grün, Dialog, Hinweiszeile und Ergebnis im Editor angesehen.
 
 ## 24.12. nachmittags: Schlüssel und verschlossene Räume (Branch `fb2/keys`)
 
