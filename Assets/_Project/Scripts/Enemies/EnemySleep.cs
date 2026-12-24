@@ -41,7 +41,7 @@ namespace Dustline.Enemies
                     continue;
                 Vector3 offset = enemy.transform.position - player;
                 offset.y = 0f;
-                enemy.Asleep = ShouldSleep(enemy.Asleep, enemy.Mind.IsIdle && !enemy.IsEngaged, offset.magnitude);
+                enemy.Asleep = ShouldSleep(enemy.Asleep, enemy.Mind.IsIdle && !enemy.IsEngaged && !enemy.StaysAwake, offset.magnitude);
                 if (enemy.Asleep)
                     Sleeping++;
             }

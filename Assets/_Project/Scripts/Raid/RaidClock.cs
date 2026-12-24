@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Dustline.Raid
 {
     // Calm: nothing happens. LastCall: the clock ran out, a dust storm closes in, every exit opens. Overtime: after the last
-    // call the storm takes health (StormToll). Nobody new comes at any time: cleared stays cleared.
+    // call the storm takes health (StormToll). Nobody comes because of the clock; the few who walk in on hard maps are RaidArrivals.
     // Only with RaidClockSettings.Reinforcements, which no map uses: from 60 % of the time a squad walks in now and then and
     // the patrols look for the player (Reinforcements), and in overtime heavy squads hunt him instead of the storm.
     public enum RaidPhase { Calm, Reinforcements, LastCall, Overtime }

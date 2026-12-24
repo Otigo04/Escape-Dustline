@@ -49,6 +49,10 @@ namespace Dustline.Enemies
         float searchUntil;
         bool alarmPending;
         Vector3 alarmAt;
+        // a dead comrade: first go to him, then have a look further on (Investigate)
+        bool leadPending, further;
+        Vector3 leadAt, furtherAt;
+        float leadSeconds, warySeconds, waryUntil = float.NegativeInfinity;
 
         public EnemyMind(Vector3 post, SquadRoutine routine, Vector3[] waypoints)
         {
@@ -64,7 +68,13 @@ namespace Dustline.Enemies
         public Vector3 Destination { get; private set; }
         public Vector3 LastKnown { get; private set; }
         // going about its routine, no alarm waiting (EnemySleep)
-        public bool IsIdle => State == MindState.Routine && !alarmPending;
+        public bool IsIdle => State == MindState.Routine && !alarmPending && !leadPending;
+        // on the way to a body or searching around it: slowly, with the gun up
+        public bool Careful { get; private set; }
+        // nothing more urgent to do than to look at a body
+        public bool CanInvestigate => State == MindState.Routine || State == MindState.Return;
+        // back at the routine after a body was found, but on guard for a while
+        public bool IsWary(float now) => now < waryUntil;
 
         // Noise heard or a squad mate in a fight: go and look. Taken into account on the next Tick.
         public void Alarm(Vector3 position)
@@ -73,10 +83,25 @@ namespace Dustline.Enemies
             alarmAt = position;
         }
 
+        // A dead comrade lies there: go and look around for so many seconds, then the same at a second place, then back to the
+        // routine, wary for a while. A noise, a mate's fight or the player come first and end it.
+        public void Investigate(Vector3 position, Vector3? thenAt, float seconds, float wary)
+        {
+            leadPending = true;
+            leadAt = position;
+            further = thenAt.HasValue;
+            furtherAt = thenAt ?? position;
+            leadSeconds = seconds;
+            warySeconds = wary;
+        }
+
+        void ForgetLead() => leadPending = further = Careful = false;
+
         public void Tick(MindSense s)
         {
             if (s.SeesPlayer || s.WasHit)
             {
+                ForgetLead();
                 if (State != MindState.Engaged)
                     State = MindState.Engaged;
                 lastSeen = s.Time;
@@ -87,8 +112,19 @@ namespace Dustline.Enemies
             alarmPending = false;
             if (alarm && State != MindState.Engaged)
             {
+                ForgetLead();
                 State = MindState.Alerted;
                 LastKnown = alarmAt;
+            }
+            else if (leadPending)
+            {
+                leadPending = false;
+                if (CanInvestigate)
+                {
+                    State = MindState.Alerted;
+                    Careful = true;
+                    LastKnown = leadAt;
+                }
             }
 
             switch (State)
@@ -111,7 +147,7 @@ namespace Dustline.Enemies
                     if (s.Blocked || Arrived(s, LastKnown, AlarmReach))
                     {
                         State = MindState.Search;
-                        searchUntil = s.Time + SearchSeconds;
+                        searchUntil = s.Time + (Careful ? leadSeconds : SearchSeconds);
                         Stand();
                     }
                     else
@@ -122,8 +158,18 @@ namespace Dustline.Enemies
                     break;
 
                 case MindState.Search:
-                    if (s.Time >= searchUntil)
+                    if (s.Time >= searchUntil && Careful && further)
                     {
+                        further = false;
+                        State = MindState.Alerted;
+                        LastKnown = furtherAt;
+                        Go(LastKnown);
+                    }
+                    else if (s.Time >= searchUntil)
+                    {
+                        if (Careful)
+                            waryUntil = s.Time + warySeconds;
+                        Careful = false;
                         State = MindState.Return;
                         Go(HomeFrom(s.Position));
                     }

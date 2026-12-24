@@ -26,7 +26,9 @@ namespace Dustline.Enemies
         Hurt,
         // the other faction is in sight (scavengers vs raiders)
         RivalRaiders,
-        RivalScavengers
+        RivalScavengers,
+        // a dead comrade was found (BodyWatch)
+        Body
     }
 
     // When an enemy may shout: lively but never a wall of text. At most one line every GlobalGap seconds in the whole
@@ -116,7 +118,8 @@ namespace Dustline.Enemies
             new[] { "Man down!", "We lost one!", "He's down!" },
             new[] { "I'm hit!", "Argh!", "Damn it!" },
             new[] { "Raiders!", "Raider scum!", "Raiders, shoot 'em!" },
-            new[] { "Scavs!", "Clear out the scavs!", "Scav rats!" }
+            new[] { "Scavs!", "Clear out the scavs!", "Scav rats!" },
+            new[] { "One of ours is dead!", "Body here!", "Who did this?", "Stay sharp!" }
         };
 
         // The line for a kind; pick cycles through the variants.
@@ -134,6 +137,7 @@ namespace Dustline.Enemies
                 case BarkKind.RivalRaiders:
                 case BarkKind.RivalScavengers: return new Color(1f, 0.85f, 0.35f);
                 case BarkKind.ManDown:
+                case BarkKind.Body:
                 case BarkKind.Hurt: return new Color(1f, 0.7f, 0.62f);
                 default: return new Color(1f, 0.97f, 0.9f);
             }

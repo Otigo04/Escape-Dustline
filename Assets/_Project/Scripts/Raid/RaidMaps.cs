@@ -140,7 +140,7 @@ namespace Dustline.Raid
                 Id = "harbor", Name = "Rust Harbor", Short = "Harbor", EnemiesMin = 18, EnemiesMax = 26, UnlockLevel = 15, Pin = new UnityEngine.Vector2(0.5733f, 0.6675f),
                 Tagline = "Take the boat, mind the jungle",
                 Description = "A harbor around its basin, and the quickest way across is the boat you steer yourself. A freighter with its lamps still on, a street of neon, a village on stilts, a casino that floats. " +
-                              "And a forest that came with the bananas. Nobody new comes: what you clear stays clear.",
+                              "And a forest that came with the bananas. Do not feel safe because it got quiet.",
                 Difficulty = RaidDifficulty.Hard, Enemies = "Raiders and elite guards", Loot = "Rare to epic", Boss = "The Dschungelmungel",
                 Scene = Dustline.Core.SceneNames.RaidHarbor,
                 // no waves, not even when the time is up
@@ -152,7 +152,7 @@ namespace Dustline.Raid
                 Id = "oldtown", Name = "Old Tungelheim", Short = "Old Town", EnemiesMin = 18, EnemiesMax = 26, UnlockLevel = 17, Pin = new UnityEngine.Vector2(0.4155f, 0.4688f),
                 Tagline = "House to house below the town hall",
                 Description = "Three towns on top of each other: roofs with bridges and long jumps, flats somebody left in a hurry, a tram tunnel below. " +
-                              "While the clock of the town hall strikes, nobody hears your shots. Nobody new comes: what you clear stays clear.",
+                              "While the clock of the town hall strikes, nobody hears your shots. Do not feel safe because it got quiet.",
                 Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, snipers on the roofs", Loot = "Rare to legendary", Boss = "The Bullnuss",
                 Scene = Dustline.Core.SceneNames.RaidOldTown,
                 // no waves, not even when the time is up: the storm is all that pushes (StormToll)
@@ -183,7 +183,7 @@ namespace Dustline.Raid
                 Id = "checkpoint", Name = "Checkpoint Zero", Short = "Checkpoint 0", EnemiesMin = 20, EnemiesMax = 28, UnlockLevel = 22, UnlockQuest = "Q-MAIN-4-03", Pin = new UnityEngine.Vector2(0.2091f, 0.2631f),
                 Tagline = "The wall across the Dustline",
                 Description = "The old border crossing, now the fortress of the raiders. A walk on top of the wall, searchlights below it, an alarm that locks the gate, and five ways through for whoever looks. " +
-                              "Nobody new comes: what you clear stays clear.",
+                              "Do not feel safe because it got quiet.",
                 Difficulty = RaidDifficulty.VeryHard, Enemies = "Elite raiders, turrets, heavy armor", Loot = "Epic to legendary", Boss = "Paulingo",
                 Scene = Dustline.Core.SceneNames.RaidCheckpoint,
                 // no waves, not even when the time is up

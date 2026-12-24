@@ -6,8 +6,8 @@ namespace Dustline.Raid
 {
     // How many enemies a raid has. Every map has a range (RaidMap.EnemiesMin to EnemiesMax, the boss included,
     // the lower end higher on hard maps, DifficultyRules.Fewest); the raid rolls
-    // a number in it and takes squads away from the scene until it fits. Nobody comes later: whoever an event or a boss
-    // brings along is swapped for somebody far away (MakeRoom), so the number never grows and cleared stays cleared.
+    // a number in it and takes squads away from the scene until it fits. Nobody comes later, except a small group now and then on hard maps (RaidArrivals): whoever an event or a boss
+    // brings along is swapped for somebody far away (MakeRoom), so the number does not grow.
     // Not in the tutorial and not in the cheat arena. Beginners in Valeria have rules of their own (BeginnerValeria).
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class EnemyRange
@@ -175,7 +175,7 @@ namespace Dustline.Raid
             }
 
             int left = 0;
-            int[] keep = Choose(squads, start, Roll(DifficultyRules.Fewest(map), map.EnemiesMax, night, random) - reserved, random);
+            int[] keep = Choose(squads, start, Mathf.Min(Roll(DifficultyRules.Fewest(map), map.EnemiesMax, night, random), map.EnemiesMax - reserved), random);
             for (int i = 0; i < keep.Length; i++)
             {
                 left += keep[i];

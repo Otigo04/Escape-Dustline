@@ -9,7 +9,8 @@ using UnityEngine;
 
 namespace Dustline.Tests
 {
-    // Nobody new comes, on no map: what is cleared stays cleared, so there is time to loot. And what comes instead, the storm.
+    // The clock sends nobody, on no map, and no event of the three late maps does: there is time to loot. The few raiders who walk
+    // in on Hard and Very Hard maps are ArrivalTests. And what comes instead, the storm.
     public class NoReinforcementsTests
     {
         static List<RaidClockEvent> Run(RaidClock clock, float seconds, float step = 0.5f)

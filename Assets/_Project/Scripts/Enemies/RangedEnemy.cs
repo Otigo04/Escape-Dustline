@@ -179,7 +179,11 @@ namespace Dustline.Enemies
         // How fast it walks: 1 = normal. Set by an ability.
         public float MovePace { get; set; } = 1f;
 
-        float SightTo(Health body) => Mathf.Min(EffectiveDetectionRange(), CoverTo(body));
+        float SightTo(Health body) => Mathf.Min(EffectiveDetectionRange() * (mind != null && mind.IsWary(Time.time) ? WarySight : 1f), CoverTo(body));
+        // on guard since the squad found one of its dead (BodyWatch)
+        const float WarySight = 1.15f;
+        // goes about its round however far the player is (EnemySleep)
+        public bool StaysAwake { get; set; }
 
         float CoverTo(Health body) => SeesThroughCover ? float.PositiveInfinity : CoverRange(body);
 
@@ -671,7 +675,7 @@ namespace Dustline.Enemies
             if (state == MindState.Engaged)
                 Barks.Say(this, targetIsPlayer ? BarkKind.Spotted : Barks.RivalLine(faction));
             else if (state == MindState.Alerted && before == MindState.Routine)
-                Barks.Say(this, BarkKind.Alerted);
+                Barks.Say(this, mind.Careful ? BarkKind.Body : BarkKind.Alerted);
             else if (state == MindState.Search && before == MindState.Engaged && targetIsPlayer)
                 Barks.Say(this, BarkKind.Searching);
         }
@@ -700,7 +704,7 @@ namespace Dustline.Enemies
             // the steps aside of Unjam are movement too: at the end of a way that does not get there they would go on forever
             stuckFor = moved.sqrMagnitude < 0.04f || navigator.AtEnd(transform.position) ? stuckFor + Time.deltaTime : 0f;
 
-            float pace = mind.State == MindState.Alerted ? 0.9f : mind.State == MindState.Search ? 0.65f : 0.45f;
+            float pace = mind.Careful ? 0.55f : mind.State == MindState.Alerted ? 0.9f : mind.State == MindState.Search ? 0.65f : 0.45f;
             return walk * definition.MoveSpeed * pace;
         }
 
@@ -1425,6 +1429,7 @@ namespace Dustline.Enemies
             if (definition != null && definition.Rank == EnemyRank.Boss)
                 BossFightOver();
 
+            BodyWatch.Fell(this);
             // the body stays and can be searched like a container
             if (definition != null && definition.Corpse != null)
             {

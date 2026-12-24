@@ -38,6 +38,12 @@ namespace Dustline.Tests
                 DifficultyRules.Row row = DifficultyRules.Of(All[i]), before = DifficultyRules.Of(All[i - 1]);
                 Assert.GreaterOrEqual(row.CampGuards, before.CampGuards);
                 Assert.GreaterOrEqual(row.AlarmSquads, before.AlarmSquads);
+                Assert.GreaterOrEqual(row.ArrivalsMin, before.ArrivalsMin);
+                Assert.GreaterOrEqual(row.ArrivalsMax, before.ArrivalsMax);
+                Assert.GreaterOrEqual(row.ArrivalSizeMax, before.ArrivalSizeMax);
+                Assert.GreaterOrEqual(row.BodySight, before.BodySight);
+                Assert.GreaterOrEqual(row.BodySeconds, before.BodySeconds);
+                Assert.GreaterOrEqual(row.WarySeconds, before.WarySeconds);
                 Assert.GreaterOrEqual(row.PatrolSize, before.PatrolSize);
                 Assert.GreaterOrEqual(row.CampsMin, before.CampsMin);
                 Assert.GreaterOrEqual(row.CampsMax, row.CampsMin);
