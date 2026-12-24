@@ -986,17 +986,38 @@ def supermarket():
     patch("Deco_Roof_Puddle", 0.9, (2.0, top, 4.4), c["puddle"], r, seed=3, h=0.015)
     # inside: rows of shelves and the tills; store, office, toilet and cold room behind (kit2/rooms.py)
     plan = interior.build(r, "Supermarket", "#B9B4A8", "#5A6068")
-    shelf = [C("shelf", "#9AA3A8"), C("shelf_d", "#7E878C")]
-    for x, z, sx, sz, h in plan.rooms[0].fixed:
+    goods = [C("goods" + str(k), v) for k, v in enumerate(("#B0473A", "#D2B048", "#4F7A9A", "#6E9A4A", "#C08A4A", "#D8D4CA"))]
+    steel, spine, belt = C("shelf", "#9AA3A8"), C("shelf_d", "#7E878C"), c["iron"]
+    for i, (x, z, sx, sz, h) in enumerate(plan.rooms[0].fixed):
         if h < 1.2:
-            box("Deco_Checkout", (sx, h, sz), (x, h / 2, z), red, r, bevel=0.02, tone=side_dark)
-            box("Deco_CheckoutBelt", (1.6, 0.04, 0.5), (x - 0.3, h + 0.02, z), c["iron"], r, bevel=0)
+            # a till: the belt, the cash desk at its end, a sign on a pole
+            box("Deco_Checkout", (sx, h - 0.1, sz), (x, (h - 0.1) / 2, z), red, r, bevel=0, tone=side_dark)
+            box("Deco_CheckoutBelt", (0.5, 0.04, sz - 0.7), (x - 0.1, h - 0.08, z - 0.3), belt, r, bevel=0)
+            box("Deco_CheckoutDesk", (0.36, 0.3, 0.34), (x + 0.2, h + 0.05, z + sz / 2 - 0.24), spine, r, bevel=0)
+            box("Deco_CheckoutPole", (0.05, 1.3, 0.05), (x + sx / 2 - 0.05, h + 0.55, z + sz / 2 - 0.06), steel, r, bevel=0)
+            box("Deco_CheckoutSign", (0.34, 0.26, 0.06), (x + sx / 2 - 0.05, h + 1.2, z + sz / 2 - 0.06), goods[1], r, bevel=0)
+            for k in range(3):
+                box("Deco_Goods", (0.16, 0.14 + 0.05 * (k % 2), 0.16), (x - 0.12, h + 0.01, z - 0.8 + k * 0.32), goods[(i + k * 2) % 6], r, bevel=0)
             col("Checkout", (sx, h, sz), (x, h / 2, z), r)
             continue
-        box("Shelf", (sx, h, sz), (x, h / 2, z), shelf, r, bevel=0.02, tone=side_dark)
+        # a row of shelves seen from both sides: foot, back panel, boards, and on them the goods, here and there a gap
+        box("Shelf", (sx, 0.16, sz), (x, 0.08, z), spine, r, bevel=0)
+        box("Shelf", (0.08, h - 0.1, sz), (x, h / 2 + 0.05, z), spine, r, bevel=0)
+        for s in (-1, 1):
+            box("Shelf", (sx, h - 0.1, 0.05), (x, h / 2, z + s * (sz / 2 - 0.03)), steel, r, bevel=0)
+        for k, y in enumerate((0.62, 1.08, 1.54)):
+            box("Shelf", (sx - 0.06, 0.04, sz - 0.08), (x, y, z), steel, r, bevel=0)
+        for k, y in enumerate((0.16, 0.64, 1.10, 1.56)):
+            for s in (-1, 1):
+                a, n = z - sz / 2 + 0.1, 0
+                while a < z + sz / 2 - 0.3:
+                    seed = i * 7 + k * 5 + n * 3 + s
+                    w = min(0.7 + (seed % 4) * 0.14, z + sz / 2 - 0.1 - a)
+                    if seed % 9:
+                        gh = 0.2 + (seed % 3) * 0.06
+                        interior.open_below(box("Deco_Goods", (0.32, gh, w - 0.05), (x + s * 0.23, y + gh / 2, a + w / 2), goods[seed % 6], r, bevel=0))
+                    a, n = a + w, n + 1
         col("Shelf", (sx, h, sz), (x, h / 2, z), r)
-        for k, hex_value in enumerate(("#B0473A", "#D2B048", "#4F7A9A", "#6E9A4A")):
-            box("Deco_Goods", (sx + 0.05, 0.25, sz - 0.4), (x, 0.45 + k * 0.42, z), C("goods" + str(k), hex_value), r, bevel=0)
     patch("Deco_Spill", 0.6, (1.0, 0.1, 0.5), C("goods1", "#D2B048"), r, seed=8, h=0.02)
     return r
 
@@ -1069,11 +1090,21 @@ def school():
             continue
         s = 1 if room.x0 > 0 else -1
         for x, z, sx, sz, h in room.fixed:
-            if sz > 1.0:
+            if h > 0.76:
                 kit.piece(r, "TeacherDesk", (sx, h, sz), (x, h / 2, z), "#6E5038", solid=True)
+                box("Deco_Book", (0.3, 0.06, 0.24), (x, h + 0.03, z - 0.4), C("goods0", "#B0473A"), r, bevel=0)
+                cyl("Deco_Globe", 0.15, 0.26, (x, h + 0.2, z + 0.5), C("goods2", "#4F7A9A"), r, verts=8)
                 continue
-            kit.piece(r, "Desk", (sx, h, sz), (x, h / 2, z), "#8A6440", solid=True)
-            box("Deco_Book", (0.3, 0.03, 0.22), (x + 0.2, h + 0.015, z), c["white"], r, bevel=0)
+            # the desk towards the board, the chair behind it
+            at = x + s * 0.24
+            box("Deco_Desk", (0.55, 0.05, sz - 0.06), (at, h - 0.03, z), C("desk_top", "#A98458"), r, bevel=0)
+            for e in (-1, 1):
+                box("Deco_Desk", (0.45, h - 0.06, 0.05), (at, (h - 0.06) / 2, z + e * (sz / 2 - 0.1)), c["steel_d"], r, bevel=0)
+            for e in (-1, 1):
+                box("Deco_SchoolChair", (0.38, 0.42, 0.38), (x - s * 0.33, 0.21, z + e * 0.28), C("desk_wood", "#8A6440"), r, bevel=0)
+                box("Deco_SchoolChair", (0.05, 0.4, 0.38), (x - s * 0.5, 0.62, z + e * 0.28), C("desk_wood", "#8A6440"), r, bevel=0)
+            box("Deco_Book", (0.22, 0.03, 0.3), (at, h + 0.01, z + 0.25 * (1 if (x + z) % 1 < 0.5 else -1)), c["white"], r, bevel=0)
+            kit.col("Desk", (sx, h, sz), (x, h / 2, z), r)
         # the blackboard hangs on the end wall
         xw = s * (W / 2 - T - 0.04)
         box("Deco_Blackboard", (0.06, 1.2, 3.0), (xw, 1.6, 1.0), C("board_green", "#2F4A3A"), r, bevel=0)
@@ -1144,10 +1175,16 @@ def gym():
     cyl("Deco_FloorCircle", 1.2, 0.02, (hx, 0.11, 0), C("gym_line_r", "#A8453A"), r, verts=12, caps=False)
     box("Deco_Hoop", (1.2, 0.9, 0.08), (hx, 3.2, -D / 2 + 0.4), c["white"], r, bevel=0.01)
     cyl("Deco_HoopRing", 0.24, 0.04, (hx, 2.95, -D / 2 + 0.75), C("gym_ball", "#C8703A"), r, verts=10, caps=False)
-    for x in (-5.6, -3.4):
+    for x in (-3.9, -1.7):
         kit.piece(r, "Deco_Mat", (2.0, 0.12, 1.0), (x, 0.17, -3.5), "#3F6A93")
     x, z, sx, sz, h = hall.fixed[0]
     kit.piece(r, "Bench", (sx, h, sz), (x, h / 2, z), "#8A6440", solid=True)
+    # the stand for the spectators: three steps along the wall
+    x, z, sx, sz, h = hall.fixed[1]
+    for k in range(3):
+        d = sx * (3 - k) / 3
+        box("Room_Stand", (d, h / 3 - 0.02, sz), (x - sx / 2 + d / 2, h / 3 * (k + 0.5), z), C("stand" + str(k % 2), ("#8A6440", "#6E5038")[k % 2]), r, bevel=0)
+    kit.col("Stand", (sx, h, sz), (x, h / 2, z), r)
     for k in range(2):
         cyl("Deco_Ball", 0.13, 0.24, (-2.0 + k * 0.4, 0.22, 3.2), C("gym_ball", "#C8703A"), r, verts=8)
     return r
@@ -1320,10 +1357,11 @@ PROPS = {
     "bakery": bakery, "pavilion": pavilion, "supermarket": supermarket, "school": school, "gym": gym,
     "villa": villa, "water_tower": water_tower,
 }
+# the furnished ones cost more; each stays one renderer for its rooms
 BUDGET = {
     "gas_station": 5500, "bus_shelter": 3000, "barn": 3000, "church": 4000, "pub": 5500, "bakery": 5500,
-    "pavilion": 3000, "supermarket": 6500, "school": 6500, "gym": 5500, "villa": 5500, "water_tower": 3000,
+    "pavilion": 3000, "supermarket": 13500, "school": 9600, "gym": 5500, "villa": 5500, "water_tower": 3000,
     "GasStation": 5500, "BusShelter": 3000, "Barn": 3000, "Church": 4000, "Pub": 5500, "Bakery": 5500,
-    "Pavilion": 3000, "Supermarket": 6500, "School": 6500, "Gym": 5500, "Villa": 5500, "VillaLarge": 6500,
+    "Pavilion": 3000, "Supermarket": 13500, "School": 9600, "Gym": 5500, "Villa": 5500, "VillaLarge": 7200,
     "WaterTower": 3000,
 }

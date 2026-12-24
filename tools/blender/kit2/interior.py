@@ -3,7 +3,8 @@
 Inner walls are drawn only LOW high and capped with a dark cut line: while the player is inside, the game takes the roof
 off and looks down at an angle, a wall up to the ceiling would hide him and the room behind it (StoreyBuilding cuts its
 walls the same way). Their COL_ boxes reach up to the ceiling, nobody shoots or looks over them.
-Everything here lies in the room and below CutawayMath.RoomMaxHeight, so Unity folds it into the one renderer "Inside".
+Everything here lies below CutawayMath.RoomMaxHeight. What is called "Room_" goes into the one renderer "Inside", however close to
+a wall it stands; the pictures go with the wall they hang on (SuburbsMeshMerge.BuildingGroups).
 Furniture is built of plain boxes with its foot at height 0 (Unity lifts it onto the floor).
 """
 import bmesh
@@ -54,11 +55,11 @@ class Piece:
         """sx along the wall, sy up from y, sz out of the wall; u, v = its middle, y = its foot."""
         x, z = self.at(u, v)
         size = (sx, sy, sz) if self.back in "ns" else (sz, sy, sx)
-        return open_below(box("Deco_" + self.name + part, size, (x, y + sy / 2, z), M(colour), self.root, bevel=0))
+        return open_below(box("Room_" + self.name + part, size, (x, y + sy / 2, z), M(colour), self.root, bevel=0))
 
     def cyl(self, r, h, u, y, v, colour, verts=8, r2=None):
         x, z = self.at(u, v)
-        return cyl("Deco_" + self.name, r, h, (x, y + h / 2, z), M(colour), self.root, verts=verts, r2=r2)
+        return cyl("Room_" + self.name, r, h, (x, y + h / 2, z), M(colour), self.root, verts=verts, r2=r2)
 
     def chair(self, u, v, toward):
         """toward: which way it looks, +1 out of the wall, -1 to the wall."""
@@ -130,8 +131,8 @@ def _fireplace(p):
 
 def _plant(p):
     x, z = p.at(0, p.d / 2)
-    cyl("Deco_Pot", 0.13, 0.32, (x, 0.16, z), M("#8A4F3B"), p.root, verts=7, r2=0.18)
-    blob("Deco_Plant", (0.24, 0.3, 0.24), (x, 0.6, z), [M("#344F24"), M("#4F7A30"), M("#7A9E40")], p.root, seed=p.seed % 50, subdiv=1)
+    cyl("Room_Pot", 0.13, 0.32, (x, 0.16, z), M("#8A4F3B"), p.root, verts=7, r2=0.18)
+    blob("Room_Plant", (0.24, 0.3, 0.24), (x, 0.6, z), [M("#344F24"), M("#4F7A30"), M("#7A9E40")], p.root, seed=p.seed % 50, subdiv=1)
 
 
 def _kitchen(p):
@@ -378,7 +379,108 @@ def _safe(p):
     p.cyl(0.09, 0.05, 0.12, 0.55, p.d - 0.04, "#A9ACA8", verts=8)
 
 
+def _piano(p):
+    p.box(p.w, 0.62, 0.55, 0, 0, 0.275, DARK)
+    p.box(p.w, 0.6, 0.3, 0, 0.62, 0.15, DARK)
+    p.box(p.w - 0.16, 0.05, 0.16, 0, 0.62, 0.47, "#F1EEDF")
+    for i in range(6):
+        p.box(0.05, 0.03, 0.09, -0.5 + i * 0.2, 0.67, 0.44, DARK)
+    p.box(0.4, 0.24, 0.02, 0, 0.86, 0.32, "#E6DED0")
+    p.box(0.7, 0.08, 0.32, 0, 0.42, 0.95, p.cloth)
+    p.box(0.6, 0.42, 0.24, 0, 0, 0.95, p.wood_d)
+
+
+def _dining_big(p):
+    c = p.d / 2
+    p.box(1.8, 0.07, 0.86, 0, 0.7, c, p.wood)
+    for u in (-0.78, 0.78):
+        p.box(0.1, 0.7, 0.6, u, 0, c, p.wood_d)
+    for u in (-0.55, 0.0, 0.55):
+        p.chair(u, 0.25, 1)
+        p.chair(u, p.d - 0.25, -1)
+    p.box(1.1, 0.01, 0.34, 0, 0.77, c, p.cloth)
+    for u in (-0.55, 0.0, 0.55):
+        for v in (-0.28, 0.28):
+            p.cyl(0.1, 0.02, u, 0.77, c + v, WHITE, verts=7)
+    p.cyl(0.06, 0.2, 0, 0.78, c, "#4F7A9A", verts=6)
+
+
+def _coffee_table(p):
+    c = p.d / 2
+    p.box(p.w, 0.05, p.d, 0, 0.36, c, p.wood)
+    for u in (-p.w / 2 + 0.07, p.w / 2 - 0.07):
+        p.box(0.07, 0.36, p.d - 0.1, u, 0, c, p.wood_d)
+    p.box(0.26, 0.03, 0.2, -0.2, 0.41, c, GOODS[p.seed % len(GOODS)])
+    p.cyl(0.05, 0.1, 0.22, 0.41, c + 0.06, WHITE, verts=6)
+
+
+def _island(p):
+    p.box(p.w - 0.1, 0.86, p.d - 0.12, 0, 0, p.d / 2, WHITE_D)
+    p.box(p.w, 0.06, p.d, 0, 0.86, p.d / 2, p.wood)
+    p.box(0.4, 0.03, 0.28, -0.4, 0.92, p.d / 2, "#A98458")
+    p.cyl(0.13, 0.1, 0.35, 0.92, p.d / 2, STEEL, verts=8)
+
+
+def _freezer(p):
+    p.box(p.w, 0.8, p.d, 0, 0, p.d / 2, WHITE)
+    p.box(p.w + 0.02, 0.12, p.d + 0.02, 0, 0.1, p.d / 2, "#4F7A9A")
+    p.box(p.w - 0.16, 0.02, p.d - 0.16, 0, 0.8, p.d / 2, "#33424C")
+    n = 7
+    for i in range(n):
+        for v in (0.28, p.d - 0.28):
+            p.box(0.24, 0.06, 0.3, -p.w / 2 + 0.24 + i * (p.w - 0.48) / (n - 1), 0.81, v, GOODS[(p.seed + i * 2 + int(v * 3)) % len(GOODS)])
+    for u in (-p.w / 2 + 0.03, 0, p.w / 2 - 0.03):
+        p.box(0.05, 0.1, p.d, u, 0.8, p.d / 2, STEEL)
+
+
+def _pallet(p):
+    p.box(p.w, 0.12, p.d, 0, 0, p.d / 2, p.wood_d)
+    c = GOODS[p.seed % len(GOODS)]
+    for i, u in enumerate((-0.38, 0.0, 0.38)):
+        for v in (0.24, p.d - 0.24):
+            p.box(0.36, 0.38, 0.4, u, 0.12, v, "#B9925E" if i % 2 else "#A98458")
+            if (i + int(v * 2) + p.seed) % 3:
+                p.box(0.34, 0.34, 0.38, u, 0.5, v, c)
+
+
+def _trolleys(p):
+    c = p.d / 2
+    for i in range(5):
+        u = -p.w / 2 + 0.42 + i * 0.27
+        p.box(0.05, 0.42, 0.5, u + 0.36, 0.45, c, STEEL)
+        p.box(0.05, 0.62, 0.5, u - 0.36, 0.38, c, STEEL_D)
+        p.box(0.05, 0.05, 0.54, u - 0.38, 0.98, c, "#B0473A")
+    for v in (-0.24, 0.24):
+        p.box(p.w - 0.1, 0.05, 0.04, 0, 0.84, c + v, STEEL)
+        p.box(p.w - 0.1, 0.05, 0.04, 0, 0.44, c + v, STEEL)
+        p.box(p.w - 0.1, 0.05, 0.04, 0, 0.1, c + v, STEEL_D)
+    p.box(p.w - 0.1, 0.03, 0.46, 0, 0.42, c, STEEL_D)
+
+
+def _mats(p):
+    for i in range(4):
+        p.box(p.w - (i % 2) * 0.08, 0.15, p.d - (i % 2) * 0.06, 0.02 * (i % 3), i * 0.16, p.d / 2, ("#3F6A93", "#4F7A9A")[i % 2])
+
+
+def _vault_box(p):
+    for i in range(4):
+        p.box(p.w - i * 0.1, 0.22, p.d - i * 0.06, 0, i * 0.23, p.d / 2, p.wood if i % 2 else "#A98458")
+    p.box(p.w - 0.36, 0.16, p.d - 0.2, 0, 0.92, p.d / 2, "#7A4E33")
+
+
+def _ball_rack(p):
+    for u in (-p.w / 2 + 0.03, p.w / 2 - 0.03):
+        p.box(0.05, p.h, p.d, u, 0, p.d / 2, STEEL_D)
+    for i, y in enumerate((0.15, 0.55, 0.95)):
+        p.box(p.w, 0.04, p.d - 0.06, 0, y, p.d / 2, STEEL)
+        for k in range(4):
+            if (p.seed + i + k) % 5:
+                p.cyl(0.12, 0.22, -0.48 + k * 0.32, y + 0.04, p.d / 2, ("#C8703A", "#D8D4CA", "#3F6A93")[(i + k) % 3], verts=8)
+
+
 BUILD = {
+    "Piano": _piano, "DiningBig": _dining_big, "CoffeeTable": _coffee_table, "Island": _island, "Freezer": _freezer, "Pallet": _pallet,
+    "Trolleys": _trolleys, "Mats": _mats, "VaultBox": _vault_box, "BallRack": _ball_rack,
     "Sofa": _sofa, "Armchair": _sofa, "Tv": _tv, "Bookshelf": _bookshelf, "Dining": _dining, "Fireplace": _fireplace, "Plant": _plant, "Kitchen": _kitchen,
     "KitchenS": _kitchen, "Fridge": _fridge, "Cupboard": _cupboard, "Table": _table, "Bin": _bin, "Bed": _bed, "BedS": _bed, "Nightstand": _nightstand,
     "Wardrobe": _wardrobe, "Dresser": _dresser, "Toilet": _toilet, "Sink": _sink, "Tub": _tub, "Shower": _shower, "Washer": _washer, "Shelf": _shelf,
@@ -422,9 +524,39 @@ def build(root, model, wall_hex, door_hex="#4A3424"):
             BUILD[name](Piece(root, name, x, z, back, seed))
             sx, sz = rooms.footprint(name, back)
             kit.col(name, (sx, rooms.PIECES[name][2], sz), (x, rooms.PIECES[name][2] / 2, z), root)
+    _pictures(root, plan)
     for x, z, sx, sz in plan.blocks:
         _boarded_stairs(root, x, z, sx, sz, wall, cap)
     return plan
+
+
+HUNG = {"Living": 3, "Bedroom": 2, "Hall": 2, "Office": 2, "Classroom": 4, "Bar": 4, "Kitchen": 1, "Gym": 3}
+
+
+def _pictures(root, plan):
+    """Pictures, maps and notices on the outer walls, where nothing tall stands before them. Inner walls are drawn too low."""
+    x0, x1 = min(r.x0 for r in plan.rooms), max(r.x1 for r in plan.rooms)
+    z0, z1 = min(r.z0 for r in plan.rooms), max(r.z1 for r in plan.rooms)
+    for i, r in enumerate(plan.rooms):
+        solid = [(x, z) + rooms.footprint(n, b) + (rooms.PIECES[n][2],) for n, x, z, b in r.pieces if not n.startswith("Spot")] + list(r.fixed)
+        places = []
+        for side, wall in (("s", abs(r.z0 - z0) < 0.01), ("w", abs(r.x0 - x0) < 0.01), ("e", abs(r.x1 - x1) < 0.01), ("n", abs(r.z1 - z1) < 0.01)):
+            if not wall:
+                continue
+            lo, hi = (r.x0, r.x1) if side in "ns" else (r.z0, r.z1)
+            a = lo + 0.7
+            while a < hi - 0.65:
+                x, z = {"s": (a, r.z0), "n": (a, r.z1), "w": (r.x0, a), "e": (r.x1, a)}[side]
+                free = all(abs(x - q[0]) > q[2] / 2 + 0.5 or abs(z - q[1]) > q[3] / 2 + 0.5 or q[4] < 1.15 for q in solid)
+                if free and not (side == "n" and any(abs(x - f) < w / 2 + 0.9 for f, w in plan.fronts)):
+                    places.append((side, x, z))
+                a += 1.5
+        for k, (side, x, z) in enumerate(places[(i * 3) % 2::2][:HUNG.get(r.kind, 0)]):
+            w, h = ((0.7, 0.5), (0.45, 0.6), (0.95, 0.6))[(i + k) % 3]
+            dx, dz = {"s": (0, 1), "n": (0, -1), "w": (1, 0), "e": (-1, 0)}[side]
+            for grow, off, colour in ((0.08, 0.02, "#4A3424"), (0.0, 0.035, CLOTH[(i + k * 2) % len(CLOTH)] if k % 2 else "#C9B48F")):
+                size = (w + grow, h + grow, 0.03) if side in "ns" else (0.03, h + grow, w + grow)
+                box("Deco_Picture", size, (x + dx * off, 1.62, z + dz * off), M(colour), root, bevel=0)
 
 
 def _boarded_stairs(root, x, z, sx, sz, wall, cap):
