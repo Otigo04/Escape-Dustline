@@ -65,6 +65,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1dbe7678ed60398449e7a273dbd52a5f, type: 2}
     - {fileID: 11400000, guid: a18c2754a99657949b4526c5f13dc6dd, type: 2}
     - {fileID: 11400000, guid: 75e19b3e09cbe3044828c3fb7db945b1, type: 2}
+    - {fileID: 11400000, guid: 97d0274d39bf74395a38d37b4b086627, type: 2}
     quests:
     - kind: 3
       item: {fileID: 0}

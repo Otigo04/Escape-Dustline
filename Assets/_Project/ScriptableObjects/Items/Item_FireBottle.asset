@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_FireBottle
   m_EditorClassIdentifier: Dustline::Dustline.Loot.ItemDefinition
   id: fire_bottle
-  displayName: Fire Bottle
+  displayName: Molotov
   category: 5
   rarity: 1
   tags: 32
@@ -23,15 +23,33 @@ MonoBehaviour:
   buyPrice: 44
   equipSlot: 0
   ammoDamage: 1
+  ammoTier: 0
   weapon: {fileID: 0}
   healAmount: 0
   damageReduction: 0
   fireProof: 0
+  modifiers:
+    MoveSpeed: 0
+    Reload: 0
+    Spread: 0
+    Noise: 0
+    Search: 0
+    Healing: 0
+    Dodge: 0
+    Damage: 0
+    Armor: 0
+    Range: 0
+    View: 0
+  effectSeconds: 0
   worldModel: {fileID: 919132149155446097, guid: aaf8428f3b55d0a4da8c61a9517177da, type: 3}
   icon: {fileID: 21300000, guid: f7de4693f6d4368439ee79dda6f965c9, type: 3}
   size: {x: 1, y: 1}
   ammoType: 0
   grenade: {fileID: 11400000, guid: 16f372fc344952b478853ba1f68eef29, type: 2}
+  fits: 0
+  suppression: 0
+  thermal: 0
+  wearRate: 1
   carrySize: {x: 0, y: 0}
   wornModel: 
   wornColor: {r: 1, g: 1, b: 1, a: 1}

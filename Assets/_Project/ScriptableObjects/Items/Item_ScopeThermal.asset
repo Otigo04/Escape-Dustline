@@ -20,7 +20,7 @@ MonoBehaviour:
   maxStack: 1
   sellValue: 260
   description: Warm bodies glow. In the dark and through smoke, never through walls.
-  buyPrice: 0
+  buyPrice: 7500
   equipSlot: 6
   ammoDamage: 1
   ammoTier: 0
