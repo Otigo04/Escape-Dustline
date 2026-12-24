@@ -360,6 +360,7 @@ namespace Dustline.EditorTools
                 else if (piece == "Quarry_Jetty" && t.name.StartsWith("Floor") && t.TryGetComponent(out MeshFilter _) && t.GetComponent<Collider>() == null)
                     t.gameObject.AddComponent<BoxCollider>();
             }
+            SwingDoorBuilder.Solid(instance, piece, yaw);
             return instance;
         }
 

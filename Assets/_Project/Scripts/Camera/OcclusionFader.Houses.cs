@@ -27,6 +27,8 @@ namespace Dustline.CameraRig
         {
             public Renderer Renderer;
             public bool Inside;
+            // a door leaf stays as it is in the hole: it shows where the entrance is
+            public bool Door;
             public Bounds Bounds;
             public Material[] Solid;
         }
@@ -40,6 +42,8 @@ namespace Dustline.CameraRig
             public bool PlayerInside;
             public float Open;
             public float LastBlocking = float.NegativeInfinity;
+            // found when the building first gives way (OcclusionFader.Entrances)
+            public List<Doorway> Doorways;
 
             public bool Alive => Cutaway != null || Storeys != null;
             public bool Contains(Vector3 point) => Cutaway != null ? Cutaway.Contains(point) : Storeys != null && Storeys.Contains(point);
@@ -78,7 +82,7 @@ namespace Dustline.CameraRig
                 if (r.name.StartsWith("COL_") || r.GetComponentInParent<Combat.Health>() != null || r.GetComponentInParent<LootContainer>() != null ||
                     r.GetComponentInParent<LootPickup>() != null || r.GetComponentInParent<Combat.Destructible>() != null || r.GetComponent<TextMesh>() != null)
                     continue;
-                var part = new HousePart { Renderer = r, Inside = !IsShell(r, house), Bounds = r.bounds };
+                var part = new HousePart { Renderer = r, Inside = !IsShell(r, house), Door = r.GetComponentInParent<SwingDoor>() != null, Bounds = r.bounds };
                 if (house.Parts.Count == 0)
                     house.Bounds = part.Bounds;
                 else
@@ -115,6 +119,7 @@ namespace Dustline.CameraRig
             Shader.SetGlobalVector(ScreenHoleId, new Vector4(middle.x, middle.y, HoleRadius / Mathf.Max(0.1f, height), 0f));
 
             bool anyOpen = false;
+            House around = null;
             foreach (House house in houses)
             {
                 if (!house.Alive)
@@ -126,6 +131,7 @@ namespace Dustline.CameraRig
                 house.PlayerInside = house.Contains(target.position);
                 if (house.PlayerInside)
                 {
+                    around = house;
                     // from here on the cutaway decides
                     Close(house);
                     continue;
@@ -142,9 +148,10 @@ namespace Dustline.CameraRig
                 }
 
                 anyOpen = true;
+                around ??= house;
                 foreach (HousePart part in house.Parts)
                 {
-                    if (part.Renderer == null)
+                    if (part.Renderer == null || part.Door)
                         continue;
                     bool inHole = InHole(part.Bounds, centre, right, up) && !IsHeld(part.Renderer);
                     if (inHole && part.Solid == null)
@@ -161,6 +168,8 @@ namespace Dustline.CameraRig
                     }
                 }
             }
+
+            ShowEntrances(around);
 
             if (Storeys.Active)
                 return;
@@ -238,6 +247,7 @@ namespace Dustline.CameraRig
 
         void CloseHouses()
         {
+            HideEntrances();
             foreach (House house in houses)
                 Close(house);
             foreach (var pair in unseen)

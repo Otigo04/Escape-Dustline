@@ -347,6 +347,7 @@ namespace Dustline.EditorTools
                 else if (t.name.StartsWith("Deck_") && t.TryGetComponent(out MeshFilter deck) && t.GetComponent<Collider>() == null)
                     t.gameObject.AddComponent<MeshCollider>().sharedMesh = deck.sharedMesh;
             }
+            SwingDoorBuilder.Solid(instance, piece, yaw);
             return instance;
         }
 

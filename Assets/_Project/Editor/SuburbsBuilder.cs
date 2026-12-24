@@ -147,6 +147,7 @@ namespace Dustline.EditorTools
                     placed.name = p.Id;
                     SuburbsKitPlacer.MakeRoom(placed, SuburbsKit.HouseModel(p.House, p.Palette), p.Yaw);
                     BuildingFloors.Lower(placed, p.Center, p.Yaw, p.HouseSize);
+                    SwingDoorBuilder.Hang(placed, p.Center, p.Yaw, p.HouseSize, SuburbsLayout.DoorsOf(p.House));
                     GroundLook.LayFloor(placed, p.Yaw, p.Ruin ? "Ruin" : "House", SuburbsMeshMerge.Store);
                     interior.AddRange(InteriorDressing.Plan(placed, p.Center, p.Yaw, p.HouseSize, p.Ruin ? "Ruin" : "House", ContainersIn(p.Center, p.Yaw, p.HouseSize), p.Id, false,
                         System.Array.ConvertAll(SuburbsLayout.DoorsOf(p.House), d => d.X)));
