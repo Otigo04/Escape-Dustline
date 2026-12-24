@@ -105,9 +105,9 @@ namespace Dustline.Tests
                 var front = new GameObject("Front");
                 front.transform.position = new Vector3(0f, 0f, 5f);
                 health.TakeDamage(new DamageInfo(100f, Team.Player, Vector3.zero, front));
-                Assert.AreEqual(265f, health.Current, 0.01f);
+                Assert.AreEqual(240f, health.Current, 0.01f);
                 health.TakeDamage(new DamageInfo(100f, Team.Player, Vector3.zero, front, DamageFlags.Piercing));
-                Assert.AreEqual(165f, health.Current, 0.01f);
+                Assert.AreEqual(140f, health.Current, 0.01f);
                 Object.DestroyImmediate(front);
             }
             finally

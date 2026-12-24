@@ -10,7 +10,7 @@ namespace Dustline.Enemies
     {
         [SerializeField, Range(0f, 180f)] float frontHalfAngle = 55f;
         [SerializeField, Range(0f, 180f)] float backHalfAngle = 50f;
-        [SerializeField, Min(0f)] float frontFactor = 0.25f;
+        [SerializeField, Min(0f)] float frontFactor = 0.5f;
         [SerializeField, Min(0f)] float backFactor = 1.3f;
         // the part of IndustrialGear that is the door
         [SerializeField] string part = "Shield";
@@ -54,7 +54,7 @@ namespace Dustline.Enemies
         }
 
         // The factor for a hit coming from the direction toAttacker (from the bearer to the shooter).
-        public static float FactorFor(Vector3 forward, Vector3 toAttacker, DamageFlags flags, float frontHalf = 55f, float front = 0.25f,
+        public static float FactorFor(Vector3 forward, Vector3 toAttacker, DamageFlags flags, float frontHalf = 55f, float front = 0.5f,
             float backHalf = 50f, float back = 1.3f)
         {
             if ((flags & (DamageFlags.Piercing | DamageFlags.Explosive)) != 0)

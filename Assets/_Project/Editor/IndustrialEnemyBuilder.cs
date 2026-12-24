@@ -185,7 +185,7 @@ namespace Dustline.EditorTools
             Prefab(EnemyRoster.Compactor, "scrap_launcher", "grinder_lmg", 1.5f, Look(2, "top_red", "pants_black", "hair_mohawk"), new[] { "Extra_Tape", "Extra_Beard" }, 2.4f,
                 Door("Acc_CarDoor", new Vector3(-0.36f, -0.83f, 0.55f), new Vector3(1.3f, 1.5f, 0.12f), new Color(0.24f, 0.37f, 0.47f)),
                 Shoulders("Tire Plates", "Acc_TirePlates", Dark));
-            // half, not a quarter: he is a threat behind his door, not a wall that eats magazines
+            // about half: he is a threat behind his door, not a wall that eats magazines
             Ability<ShieldPlate>(EnemyRoster.Compactor, ("frontFactor", 0.55f));
             Ability<CompactorBoss>(EnemyRoster.Compactor, ("leash", 42f));
             Ability<BossAnimator>(EnemyRoster.Compactor);

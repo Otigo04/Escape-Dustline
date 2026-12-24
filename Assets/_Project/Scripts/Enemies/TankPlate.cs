@@ -3,13 +3,13 @@ using UnityEngine;
 
 namespace Dustline.Enemies
 {
-    // The tank's steel plate: hits from the front (120 degree arc) take only 35 %, the fuel canister on the back is the
+    // The tank's steel plate: hits from the front (120 degree arc) take only 60 %, the fuel canister on the back is the
     // weak point (130 %). Piercing shots (Rail Gun) and blasts ignore the plate. The tank turns slowly, so walking around it
     // or a dodge to its side is the answer.
     [RequireComponent(typeof(Health))]
     public class TankPlate : MonoBehaviour, IDamageModifier
     {
-        public const float FrontFactor = 0.35f;
+        public const float FrontFactor = 0.6f;
         public const float BackFactor = 1.3f;
         public const float FrontHalfAngle = 60f;
         public const float BackHalfAngle = 50f;

@@ -339,6 +339,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.ShieldPlate
   frontHalfAngle: 55
   backHalfAngle: 50
-  frontFactor: 0.25
+  frontFactor: 0.5
   backFactor: 1.3
   part: Shield

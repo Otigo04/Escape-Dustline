@@ -67,10 +67,10 @@ namespace Dustline.Tests
         public void Shield_HoldsInFront_AndOpensAtTheSide()
         {
             Vector3 forward = Vector3.forward;
-            Assert.AreEqual(0.25f, ShieldPlate.FactorFor(forward, At(0f), DamageFlags.None));
+            Assert.AreEqual(0.5f, ShieldPlate.FactorFor(forward, At(0f), DamageFlags.None));
             foreach (float side in new[] { 1f, -1f })
             {
-                Assert.AreEqual(0.25f, ShieldPlate.FactorFor(forward, At(54f * side), DamageFlags.None));
+                Assert.AreEqual(0.5f, ShieldPlate.FactorFor(forward, At(54f * side), DamageFlags.None));
                 Assert.AreEqual(1f, ShieldPlate.FactorFor(forward, At(56f * side), DamageFlags.None));
             }
             Assert.AreEqual(1.3f, ShieldPlate.FactorFor(forward, At(180f), DamageFlags.None));
