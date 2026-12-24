@@ -156,8 +156,8 @@ namespace Dustline.Quests
         // how much wheat stood around the Reaper's floor at the start (0 = not known yet)
         float ringAtStart;
 
-        // A place to reach (VISIT) or to put an item down (PLACE).
-        sealed class Zone
+        // A place to reach or to do something in (VISIT), or to put an item down (PLACE).
+        internal sealed class Zone
         {
             public QuestPlace Place;
             public QuestDef Quest;
@@ -165,7 +165,10 @@ namespace Dustline.Quests
             public QuestObjective Data;
             public float Held;
             public bool Done;
-            public GuideMarkers Marker;
+            // PLACE: what goes there, and how many pieces already did in this raid
+            public ItemDefinition Item;
+            public int Put;
+            public QuestSpotMarker Marker;
         }
 
         // A quest item hidden for this raid: where it lies, until it is in the backpack.
@@ -457,9 +460,11 @@ namespace Dustline.Quests
                     if (place == null)
                         continue;
                     var zone = new Zone { Place = place, Quest = quest, Objective = index, Data = o };
+                    if (o.kind == QuestKinds.Place && items != null && items.TryGet(o.item, out ItemDefinition put))
+                        zone.Item = put;
                     // secrets are found, not shown
                     if (!quest.secret)
-                        zone.Marker = GuideMarkers.Create();
+                        zone.Marker = QuestSpotMarker.Create(new Vector3(place.x, place.Height, place.z), place.w > 0f ? Mathf.Max(place.w, place.d) * 0.5f : place.r);
                     zones.Add(zone);
                 }
             }
@@ -579,62 +584,166 @@ namespace Dustline.Quests
             return true;
         }
 
+        // Marks the places and counts the seconds of those the player only has to be in. What is done with the hands waits for
+        // its button (JobHere, Finish).
         void UpdateZones()
         {
             if (manager.Player == null)
                 return;
-            Vector3 player = manager.Player.transform.position;
-            GridInventory pack = manager.PlayerInventory != null ? manager.PlayerInventory.Inventory : null;
-            ItemCatalog items = null;
             foreach (Zone zone in zones)
             {
                 if (zone.Done)
                     continue;
-                var center = new Vector3(zone.Place.x, zone.Place.Height, zone.Place.z);
-                float radius = zone.Place.w > 0f ? Mathf.Max(zone.Place.w, zone.Place.d) * 0.5f : zone.Place.r;
-                if (marked.Contains(zone.Quest))
-                    zone.Marker?.ShowArea(center, Mathf.Min(radius, 6f));
-                else
-                    zone.Marker?.Hide();
-
-                bool inside = zone.Place.Contains(player.x, player.z) && zone.Place.OnFloor(Storeys.Feet(manager.Player.transform));
-                if (inside && zone.Data.cond.Count > 0 && !ReadyFor(zone.Data))
-                    inside = false;
-                ItemDefinition item = null;
-                if (zone.Data.kind == QuestKinds.Place)
-                {
-                    items ??= Resources.Load<ItemCatalog>("ItemCatalog");
-                    if (items == null || !items.TryGet(zone.Data.item, out item) || pack == null || pack.CountOf(item) <= 0)
-                        inside = false;
-                }
-
-                zone.Held = inside ? zone.Held + Time.deltaTime : 0f;
-                if (zone.Held < Mathf.Max(0.3f, zone.Data.hold))
+                bool here = IsIn(zone);
+                bool ready = here && ReadyFor(zone.Data);
+                Mark(zone, here, ready);
+                if (zone.Data.ByHand)
                     continue;
 
-                zone.Done = true;
-                zone.Marker?.Hide();
-                if (zone.Data.kind == QuestKinds.Place)
-                {
-                    // everything this objective still needs, as far as the backpack has it
-                    int need = Mathf.Max(1, zone.Data.count - book.Progress(zone.Quest, zone.Objective));
-                    int put = Mathf.Min(need, pack.CountOf(item));
-                    pack.Remove(item, put);
-                    carriedIn.Placed(item.Id, put);
-                    report.Placed.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Count = put, Time = Now });
-                    NotePlaced(zone.Place);
-                    Tell(zone.Quest, $"{zone.Quest.name}: {(put > 1 ? put + "x " : "")}{item.DisplayName} placed");
-                }
-                else
-                {
-                    report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, OnSled = OnSled, OnRopeway = OnRopeway, OnBoat = OnBoat, Blasts = BlastsOpened, OnRoof = OnRoof, BellRings = BellRings, Bells = BellsHeard, Time = Now });
-                    if (!zone.Quest.secret)
-                        Tell(zone.Quest, $"{zone.Quest.name}: {zone.Place.name} done, now extract");
-                }
+                zone.Held = ready ? zone.Held + Time.deltaTime : 0f;
+                if (zone.Held >= Mathf.Max(0.3f, zone.Data.hold))
+                    Visited(zone);
             }
         }
 
-        // The zone the player stands in right now and how far the hold is (the HUD shows it), or null.
+        // Only near its storey and only of the tracked quests; gone as soon as the player is there.
+        void Mark(Zone zone, bool here, bool ready)
+        {
+            if (zone.Marker == null)
+                return;
+            if (!marked.Contains(zone.Quest) || ready || !zone.Place.OnFloor(Storeys.Feet(manager.Player.transform)))
+                zone.Marker.Hide();
+            else if (here)
+                zone.Marker.ShowFaint();
+            else
+                zone.Marker.Show();
+        }
+
+        bool IsIn(Zone zone)
+        {
+            Transform player = manager.Player.transform;
+            return zone.Place.Contains(player.position.x, player.position.z) && zone.Place.OnFloor(Storeys.Feet(player));
+        }
+
+        void Visited(Zone zone)
+        {
+            zone.Done = true;
+            zone.Marker?.Hide();
+            report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, OnSled = OnSled, OnRopeway = OnRopeway, OnBoat = OnBoat, Blasts = BlastsOpened, OnRoof = OnRoof, BellRings = BellRings, Bells = BellsHeard, Time = Now });
+            if (!zone.Quest.secret)
+                Tell(zone.Quest, $"{zone.Quest.name}: {zone.Place.name} done, now extract");
+        }
+
+        // ----- work with the hands -----
+
+        // Something to do where the player stands: what the button shows. Item is null when nothing is put down.
+        public readonly struct Job
+        {
+            internal readonly Zone Zone;
+            public readonly ItemDefinition Item;
+            // pieces the objective still needs
+            public readonly int Left;
+            // false: the item is missing
+            public readonly bool Ready;
+
+            internal Job(Zone zone, ItemDefinition item, int left, bool ready)
+            {
+                Zone = zone;
+                Item = item;
+                Left = left;
+                Ready = ready;
+            }
+
+            public bool Exists => Zone != null;
+            public QuestActions.Verb Verb => QuestActions.Of(Zone.Data);
+            // what it is done with or to
+            public string Thing => Item != null ? Item.DisplayName : string.IsNullOrEmpty(Zone.Data.thing) ? Zone.Place.name : Zone.Data.thing;
+            public Vector3 At => new Vector3(Zone.Place.x, Zone.Place.Height, Zone.Place.z);
+            public bool Same(Job other) => Zone == other.Zone && Ready == other.Ready && Left == other.Left;
+        }
+
+        // The job the button offers here, Exists is false when there is none. A job without its item is only told for the
+        // tracked quests: the others would nag.
+        public Job JobHere()
+        {
+            Job best = default;
+            if (!Working)
+                return best;
+            QuestActions.Offer bestOffer = default;
+            Vector3 player = manager.Player.transform.position;
+            for (int i = 0; i < zones.Count; i++)
+            {
+                Zone zone = zones[i];
+                if (zone.Done || !zone.Data.ByHand || !IsIn(zone) || !ReadyFor(zone.Data))
+                    continue;
+                Job job = JobOf(zone);
+                bool tracked = marked.Contains(zone.Quest);
+                if (!job.Ready && !tracked)
+                    continue;
+                var offer = new QuestActions.Offer(job.Ready, tracked, Vector2.Distance(new Vector2(player.x, player.z), new Vector2(zone.Place.x, zone.Place.z)), i);
+                if (best.Exists && !QuestActions.Before(offer, bestOffer))
+                    continue;
+                best = job;
+                bestOffer = offer;
+            }
+            return best;
+        }
+
+        // Can the job still be done: the raid runs, the player is there and has the item?
+        public bool CanDo(Job job) => Working && job.Exists && !job.Zone.Done && IsIn(job.Zone) && ReadyFor(job.Zone.Data) && JobOf(job.Zone).Ready;
+
+        bool Working => !ended && book != null && manager != null && manager.State == RaidState.Running && manager.Player != null && !manager.Player.IsDead;
+
+        Job JobOf(Zone zone)
+        {
+            if (zone.Data.kind != QuestKinds.Place)
+                return new Job(zone, null, 1, true);
+            return new Job(zone, zone.Item, LeftAt(zone), zone.Item != null && Carried(zone.Item) > 0);
+        }
+
+        int LeftAt(Zone zone) => QuestActions.Left(zone.Data.count, book.Progress(zone.Quest, zone.Objective), zone.Put);
+
+        // in the backpack and in the safe container
+        int Carried(ItemDefinition item) =>
+            (manager.PlayerInventory != null ? manager.PlayerInventory.Inventory.CountOf(item) : 0) + (manager.Safe != null ? manager.Safe.CountOf(item) : 0);
+
+        // The time is up: now it counts, and only now the items leave the backpack. False if it could not be done any more.
+        public bool Finish(Job job)
+        {
+            if (!CanDo(job))
+                return false;
+            Zone zone = job.Zone;
+            if (zone.Data.kind != QuestKinds.Place)
+            {
+                Visited(zone);
+                return true;
+            }
+
+            ItemDefinition item = zone.Item;
+            GridInventory pack = manager.PlayerInventory != null ? manager.PlayerInventory.Inventory : null;
+            int put = QuestActions.ToPut(zone.Data.count, book.Progress(zone.Quest, zone.Objective), zone.Put, Carried(item));
+            int fromPack = pack != null ? Mathf.Min(put, pack.CountOf(item)) : 0;
+            if (fromPack > 0)
+            {
+                pack.Remove(item, fromPack);
+                carriedIn.Placed(item.Id, fromPack);
+            }
+            if (put > fromPack)
+                manager.Safe.Remove(item, put - fromPack);
+
+            zone.Put += put;
+            int left = LeftAt(zone);
+            // with too few pieces the place stays open for the rest
+            zone.Done = left <= 0;
+            if (zone.Done)
+                zone.Marker?.Hide();
+            report.Placed.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Count = put, Time = Now });
+            NotePlaced(zone.Place);
+            Tell(zone.Quest, $"{zone.Quest.name}: {(put > 1 ? put + "x " : "")}{item.DisplayName} done{(left > 0 ? $", {left} left" : "")}");
+            return true;
+        }
+
+        // The place the player has to stay in and how far the hold is (the HUD shows it), or null.
         public (string text, float progress)? ActiveZone
         {
             get
@@ -643,8 +752,7 @@ namespace Dustline.Quests
                     if (!zone.Done && zone.Held > 0f && !zone.Quest.secret)
                     {
                         float hold = Mathf.Max(0.3f, zone.Data.hold);
-                        string verb = zone.Data.kind == QuestKinds.Place ? "PLACING" : "HOLDING";
-                        return ($"{verb}  {zone.Place.name.ToUpperInvariant()}  {Mathf.Max(0f, hold - zone.Held):0}s", Mathf.Clamp01(zone.Held / hold));
+                        return ($"HOLDING  {zone.Place.name.ToUpperInvariant()}  {Mathf.Max(0f, hold - zone.Held):0}s", Mathf.Clamp01(zone.Held / hold));
                     }
                 return null;
             }

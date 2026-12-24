@@ -87,7 +87,9 @@ namespace Dustline.UI
             {
                 var search = gameObject.AddComponent<ContainerInteraction>();
                 search.Init(this, manager);
-                gameObject.AddComponent<DoorInteraction>().Init(this, manager, search);
+                var doors = gameObject.AddComponent<DoorInteraction>();
+                doors.Init(this, manager, search);
+                gameObject.AddComponent<QuestInteraction>().Init(this, manager, search, doors);
             }
         }
 

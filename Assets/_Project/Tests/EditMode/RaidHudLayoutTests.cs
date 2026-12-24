@@ -100,6 +100,23 @@ namespace Dustline.Tests
             Assert.Less(prompt.yMax, safe.y * 0.5f, "in the lower half");
         }
 
+        // The button of a quest action one row up, while SEARCH or a door shows below it.
+        [Test]
+        public void LiftedActionButton_CoversNothing(
+            [Values(2520f, 2400f, 2340f, 1920f, 1440f)] float width, [Values(0f, 100f, 200f)] float notch)
+        {
+            if (width < 1600f)
+                notch = 0f;
+            Vector2 safe = Safe(width, 1080f, notch);
+            Rect lifted = Right(safe, RaidHudLayout.PromptRight, RaidHudLayout.ActionLifted, RaidHudLayout.PromptWidth, RaidHudLayout.PromptHeight);
+            Assert.IsFalse(lifted.Overlaps(Prompt(safe)), "over SEARCH");
+            foreach (KeyValuePair<string, Rect> part in Fixed(safe))
+                Assert.IsFalse(lifted.Overlaps(part.Value), "over " + part.Key);
+            Assert.GreaterOrEqual(RaidHudLayout.ExtractAboveAction, lifted.yMax, "the extraction bar gives way");
+            // .search-box: starts 300 above the edge, a line of text and a bar
+            Assert.GreaterOrEqual(RaidHudLayout.ExtractAboveAction, 300f + 90f, "and does not lie on the bar of the action");
+        }
+
         // The result of a raid: title, all three rows of loot and the buttons fit into the smallest room.
         [Test]
         public void Result_FitsWithItsButtons()
