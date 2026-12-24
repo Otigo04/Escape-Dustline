@@ -135,10 +135,13 @@ namespace Dustline.Core
             // the first frames after the start are long ones
             yield return null;
             yield return null;
+            // the output has to stand before the first sound: when it came in between, the volume jumped
+            _ = Audio.AudioService.Instance;
             AudioClip clip = Resources.Load<AudioClip>(Sound);
             var source = gameObject.AddComponent<AudioSource>();
             source.spatialBlend = 0f;
-            source.volume = GameSession.Current != null ? GameSession.Current.Settings.sfxVolume : 1f;
+            // the file is mastered to full scale, the output boost is taken off
+            source.volume = (GameSession.Current != null ? GameSession.Current.Settings.sfxVolume : 1f) / Audio.OutputLimiter.Boost;
             if (clip != null)
             {
                 source.clip = clip;

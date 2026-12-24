@@ -15,6 +15,18 @@ namespace Dustline.Audio
         // another output (headphones) may run at another rate
         void ReadRate(bool deviceChanged) => limiter.SetSampleRate(AudioSettings.outputSampleRate);
 
-        void OnAudioFilterRead(float[] data, int channels) => limiter.Process(data, channels);
+        // The longest wait between two blocks since the last reset, in ms. Far above the length of a block the sound card ran
+        // dry, which is heard as a crackle.
+        public static double LongestGap;
+        long last;
+
+        void OnAudioFilterRead(float[] data, int channels)
+        {
+            long now = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (last != 0)
+                LongestGap = System.Math.Max(LongestGap, (now - last) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+            last = now;
+            limiter.Process(data, channels);
+        }
     }
 }

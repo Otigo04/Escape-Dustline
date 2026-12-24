@@ -244,10 +244,13 @@ namespace Dustline.Tests
         {
             var limiter = new OutputLimiter();
             limiter.SetSampleRate(48000);
-            var quiet = new[] { 0.01f, -0.02f, 0.05f, 0.1f };
+            int d = limiter.Delay * 2;
+            var quiet = new float[d + 4];
+            quiet[0] = 0.01f;
+            quiet[3] = 0.1f;
             limiter.Process(quiet, 2);
-            Assert.AreEqual(0.01f * OutputLimiter.Boost, quiet[0], 0.0001f);
-            Assert.AreEqual(0.1f * OutputLimiter.Boost, quiet[3], 0.0001f);
+            Assert.AreEqual(0.01f * OutputLimiter.Boost, quiet[d], 0.0001f);
+            Assert.AreEqual(0.1f * OutputLimiter.Boost, quiet[d + 3], 0.0001f);
 
             var loud = new float[9600];
             for (int i = 0; i < loud.Length; i++)
@@ -257,9 +260,35 @@ namespace Dustline.Tests
                 Assert.LessOrEqual(Mathf.Abs(s), OutputLimiter.Ceiling + 0.0001f);
 
             limiter.Process(new float[48000 * 2], 2);
-            var after = new[] { 0.1f, 0.1f };
+            var after = new float[d + 2];
+            after[0] = after[1] = 0.1f;
             limiter.Process(after, 2);
-            Assert.AreEqual(0.1f * OutputLimiter.Boost, after[0], 0.01f, "the gain comes back");
+            Assert.AreEqual(0.1f * OutputLimiter.Boost, after[d], 0.01f, "the gain comes back");
+        }
+
+        // A loud hit over a steady tone: the gain may not jump from one sample to the next, that is the pop.
+        [Test]
+        public void OutputLimiter_TurnsDownInARamp()
+        {
+            var limiter = new OutputLimiter();
+            limiter.SetSampleRate(48000);
+            var data = new float[24000];
+            for (int i = 0; i < data.Length; i++)
+                data[i] = i >= 12000 && i < 12200 ? 1.5f : 0.2f;
+            // in blocks, like the audio thread
+            var heard = new List<float>();
+            for (int i = 0; i < data.Length; i += 1000)
+            {
+                var block = new float[1000];
+                System.Array.Copy(data, i, block, 0, 1000);
+                limiter.Process(block, 1);
+                heard.AddRange(block);
+            }
+
+            int hit = 12000 + limiter.Delay;
+            for (int i = limiter.Delay + 1; i < hit; i++)
+                Assert.Less(Mathf.Abs(heard[i] - heard[i - 1]), 0.02f, "sample " + i);
+            Assert.That(heard[hit], Is.InRange(OutputLimiter.Ceiling - 0.05f, OutputLimiter.Ceiling + 0.001f));
         }
 
         // ---------- selection logic ----------
