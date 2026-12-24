@@ -881,12 +881,18 @@ namespace Dustline.Quests
             Save.owed.Add(new SavedOwed { item = itemId, count = count });
         }
 
+        // Rewards that were promised and never built. Who still waits for one gets what the quest pays today.
+        static string Instead(string itemId) => itemId == "lockpick_set" ? "smoke_grenade" : itemId.StartsWith("stash_map_", StringComparison.Ordinal) ? "flashbang" : null;
+
         // Gives what is owed and fits: items the game knows now (a later build) and storage room. True if anything moved.
         // A debt is struck off before it is paid: storing the item tells the camp's windows, those ask for the quests, and that
         // comes back in here. With the debt still open every reward was paid again and again until the storage was full.
         public bool PayOwed()
         {
             bool moved = false;
+            foreach (SavedOwed o in Save.owed)
+                if (!world.ItemExists(o.item) && Instead(o.item) is string other && world.ItemExists(other))
+                    o.item = other;
             foreach (SavedOwed o in new List<SavedOwed>(Save.owed))
             {
                 if (!world.ItemExists(o.item) || !Save.owed.Remove(o) || o.count <= 0)
