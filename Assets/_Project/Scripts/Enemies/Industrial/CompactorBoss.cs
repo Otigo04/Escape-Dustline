@@ -146,7 +146,8 @@ namespace Dustline.Enemies
             // the frame in which the warning ends has no speed yet, but the run has begun
             if (speed > 0f || charge.Step == ChargeStep.Run)
             {
-                Self.AbilityMove(direction * speed);
+                // the lane says how far and how fast, whatever his pace
+                Self.AbilityMove(direction * (speed / Self.MovePace));
                 return;
             }
 

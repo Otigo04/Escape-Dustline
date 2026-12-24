@@ -310,6 +310,8 @@ namespace Dustline.Enemies
         {
             // night raids roll tougher squads
             difficulty += NightRaid.Active ? NightRaid.TierBonus : 0f;
+            // and the later maps have more of them everywhere
+            difficulty += RaidThreat.Of(brain.gameObject.scene.name).Elite;
             int elites = 0;
             bool champion = false;
             foreach (RangedEnemy member in brain.Members)

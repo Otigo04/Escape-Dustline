@@ -109,11 +109,12 @@ namespace Dustline.EditorTools
             body.FindProperty("bonusMax").intValue = 2;
             body.ApplyModifiedPropertiesWithoutUndo();
 
-            Enemy("Enemy_Captain", "Block Captain", EnemyRank.Boss, health: 650f, speed: 2.8f, detection: 15f, min: 5f, max: 10f, windup: 0.5f,
-                weapon: "Weapon_CaptainRifle", corpse: "CorpseCaptain", grenade: "Grenade_Enemy", cooldown: 7f);
+            Enemy("Enemy_Captain", "Block Captain", EnemyRank.Boss, health: 600f, speed: 3f, detection: 15f, min: 5f, max: 10f, windup: 0.5f,
+                weapon: "Weapon_CaptainRifle", corpse: "CorpseCaptain", grenade: "Grenade_Enemy", cooldown: 10f);
             EnemyPrefab("Enemy_Captain", "dustline_ar", 1.35f, 2.1f,
                 new Appearance { skinTone = 1, hairColor = 1, hair = "hair_short", hat = "hat_cap", top = "top_black", pants = "pants_black" },
                 "Extra_Vest", "Extra_Glasses");
+            Fights<CaptainBoss>("Enemy_Captain");
         }
 
         [MenuItem("Dustline/Build Combat Content")]
@@ -419,8 +420,8 @@ namespace Dustline.EditorTools
 
             Enemy("Enemy_Raider", "Raider", EnemyRank.Raider, health: 85f, speed: 3.3f, detection: 13f, min: 5f, max: 8f, windup: 0.45f,
                 weapon: "Weapon_RaiderSmg", corpse: "CorpseRaider", grenade: null, cooldown: 7f);
-            Enemy("Enemy_Warlord", "Scrap Warlord", EnemyRank.Boss, health: 520f, speed: 2.5f, detection: 13f, min: 4f, max: 9f, windup: 0.6f,
-                weapon: "Weapon_WarlordSmg", corpse: "CorpseWarlord", grenade: "Grenade_Enemy", cooldown: 6f);
+            Enemy("Enemy_Warlord", "Scrap Warlord", EnemyRank.Boss, health: 460f, speed: 2.8f, detection: 13f, min: 4f, max: 9f, windup: 0.5f,
+                weapon: "Weapon_WarlordSmg", corpse: "CorpseWarlord", grenade: "Grenade_Enemy", cooldown: 9f);
 
             EnemyPrefab("Enemy_Raider", "rattler_smg", 1.08f, 1.65f,
                 new Appearance { skinTone = 1, hairColor = 0, hair = "", hat = "hat_beanie", top = "top_black", pants = "pants_camo" },
@@ -428,6 +429,7 @@ namespace Dustline.EditorTools
             EnemyPrefab("Enemy_Warlord", "rattler_smg", 1.45f, 2.2f,
                 new Appearance { skinTone = 2, hairColor = 0, hair = "", hat = "hat_helmet", top = "top_red", pants = "pants_black", backpack = "backpack_big" },
                 "Extra_Vest", "Extra_Beard", "Extra_Tape");
+            Fights<WarlordBoss>("Enemy_Warlord");
             CleanPrefab($"{EnemyPrefabFolder}/Enemy_Ranged.prefab");
         }
 
@@ -493,6 +495,23 @@ namespace Dustline.EditorTools
                 avatar.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(root, $"{EnemyPrefabFolder}/{asset}.prefab");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        // The way a boss fights, on top of his gun (BossBase).
+        static void Fights<T>(string asset) where T : BossBase
+        {
+            string path = $"{EnemyPrefabFolder}/{asset}.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                if (root.GetComponent<T>() == null)
+                    root.AddComponent<T>();
+                PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally
             {

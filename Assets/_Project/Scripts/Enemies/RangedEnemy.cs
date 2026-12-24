@@ -831,7 +831,7 @@ namespace Dustline.Enemies
                     float pace = IsSuppressing ? 0.7f : 1f;
                     if (!targetIsPlayer && !IsOnScreen(Camera.main, transform.position))
                         pace = UnseenInfightPace;
-                    nextShotTime = Time.time + weapon.FireInterval * pace / Mathf.Max(0.1f, WeaponPace);
+                    nextShotTime = Time.time + weapon.FireInterval * pace / Mathf.Max(0.1f, WeaponPace * RaidThreat.Current.Pace);
                     aimLocked = false;
                     if (--volleysLeft <= 0)
                         StartReload(weapon);
@@ -861,10 +861,11 @@ namespace Dustline.Enemies
             {
                 aimLocked = false;
                 windingUp = true;
-                windupEnd = Time.time + definition.WindupSeconds;
+                float windup = RaidThreat.Windup(definition.WindupSeconds, definition.Rank);
+                windupEnd = Time.time + windup;
                 if (flash != null)
-                    flash.Flash(telegraphColor, definition.WindupSeconds);
-                CombatFx.Telegraph(MuzzleTransform, definition.WindupSeconds);
+                    flash.Flash(telegraphColor, windup);
+                CombatFx.Telegraph(MuzzleTransform, windup);
             }
         }
 
@@ -953,7 +954,7 @@ namespace Dustline.Enemies
         void StartReload(WeaponDefinition weapon)
         {
             reloading = true;
-            float seconds = weapon.ReloadSeconds / Mathf.Max(0.1f, WeaponPace);
+            float seconds = weapon.ReloadSeconds / Mathf.Max(0.1f, WeaponPace * RaidThreat.Current.Pace);
             reloadEnd = Time.time + seconds;
             if (IsOnScreen(Camera.main, transform.position))
             {
@@ -1032,7 +1033,8 @@ namespace Dustline.Enemies
                 nextStrafeFlip = Time.time + Random.Range(1.5f, 3f);
             }
 
-            return side * (strafeSign * speed * (Weight == 2 ? BossDrift : 0.4f));
+            // the harder the map, the less anybody stands about
+            return side * (strafeSign * speed * (Weight == 2 ? BossDrift : 0.4f * (2f * RaidThreat.Current.Pace - 1f)));
         }
 
         // How many other enemies within 15 m are fighting right now.
@@ -1073,7 +1075,7 @@ namespace Dustline.Enemies
             return targetBody != null ? targetBody.velocity : Vector3.zero;
         }
 
-        float Lead() => EnemyAim.RollLead(Mathf.Min(1f, definition.AimLead + (definition.AimLead > 0f ? tierStats.LeadBonus : 0f)),
+        float Lead() => EnemyAim.RollLead(Mathf.Min(1f, definition.AimLead + (definition.AimLead > 0f ? tierStats.LeadBonus + RaidThreat.Current.Lead : 0f)),
             definition.AimNoise * tierStats.Noise, EnemyAim.Gaussian);
 
         // Where the next bullet goes, from origin: the locked direction, else the lead point of the moving player.

@@ -423,6 +423,9 @@ namespace Dustline.Fx
         {
             float shown = damage * target.DamageTakenMultiplier;
             bool onPlayer = target.Team == Team.Player;
+            // on him the number is what it really cost
+            if (onPlayer && target.LastTaken > 0f)
+                shown = target.LastTaken;
 
             if (onPlayer)
             {

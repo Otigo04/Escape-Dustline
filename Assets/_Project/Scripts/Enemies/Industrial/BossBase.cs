@@ -125,6 +125,9 @@ namespace Dustline.Enemies
             {
                 PhaseStarted(gate.Phase);
                 Show(BossMove.Rage);
+                string[] reserve = BossGuards.Reserve(Kind, gate.Phase);
+                if (reserve.Length > 0 && Self.TargetIsPlayer)
+                    CallReserve(target, reserve);
             }
 
             if (Leashed)
@@ -377,6 +380,32 @@ namespace Dustline.Enemies
                     return all[i];
             return null;
         }
+
+        // Help from out of sight, behind him: nobody appears in the picture. With no such place nobody comes.
+        protected void CallReserve(Health target, params string[] prefabs)
+        {
+            Vector3 player = target.transform.position, away = transform.position - player;
+            away.y = 0f;
+            away = away.sqrMagnitude > 0.01f ? away.normalized : -transform.forward;
+            float feet = Storeys.Feet(transform);
+            if (!Storeys.Sample(transform.position, feet, 2f, out Vector3 here))
+                return;
+            wayIn ??= new UnityEngine.AI.NavMeshPath();
+            for (int i = 0; i < 30; i++)
+            {
+                // farther round every time, then farther off
+                float turn = (i % 6 + 1) / 2 * 32f * (i % 2 == 0 ? 1f : -1f);
+                Vector3 wish = transform.position + Quaternion.Euler(0f, turn, 0f) * away * (12f + i / 6 * 4f);
+                if (!Storeys.Sample(wish, feet, 2f, out Vector3 door) || RangedEnemy.IsOnScreen(Camera.main, door, -0.08f) && Camera.main != null)
+                    continue;
+                if (!UnityEngine.AI.NavMesh.CalculatePath(here, door, UnityEngine.AI.NavMesh.AllAreas, wayIn) || wayIn.status != UnityEngine.AI.NavMeshPathStatus.PathComplete)
+                    continue;
+                CallSquad(door, player, prefabs);
+                return;
+            }
+        }
+
+        UnityEngine.AI.NavMeshPath wayIn;
 
         // Calls help: a small squad at a point near by that walks to the player. They are taken
         // from the far ends of the map (EnemyRange.MakeRoom): when it is cleared, nobody comes.
