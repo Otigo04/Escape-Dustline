@@ -5,7 +5,7 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
-## Das große Feedback-Update – in Arbeit (Branch `feedback-0.6.1`, noch nicht veröffentlicht)
+## Alpha 0.6.9 (Build 13) – 24.12.2026 (Android, das große Feedback-Update)
 
 **Thema: Ein Freund hat 0.6.1 rund dreieinhalb Stunden gespielt, und wir haben fast alles umgebaut, was ihn gestört hat**
 
