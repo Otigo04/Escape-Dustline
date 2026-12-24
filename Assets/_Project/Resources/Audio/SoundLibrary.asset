@@ -190,6 +190,17 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 8f928ea16fb7f334c933a80f064ce585, type: 3}
     - {fileID: 8300000, guid: e8ae1aada0820cf4cbce6f9fa8d02263, type: 3}
     - {fileID: 8300000, guid: c36d4faf8e4278d47a6131638f47b755, type: 3}
+  - id: door_locked
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 7b99b47107e074282aed8ff32bf51bb1, type: 3}
+    - {fileID: 8300000, guid: 45df91658d18440a7a1d903e5508ea44, type: 3}
+  - id: door_open
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: ad574905043d94a40bfa7c2c1a7f5b4d, type: 3}
+    - {fileID: 8300000, guid: 640d1f89d27eb4276919e99d2327a11b, type: 3}
+    - {fileID: 8300000, guid: 276b12738ef074baaa337215f2b4d35b, type: 3}
   - id: dry_fire
     category: 0
     clips:
@@ -259,6 +270,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: ebe2653e442415d44b61a7c2e73b0ba3, type: 3}
     - {fileID: 8300000, guid: 8acf397886e7b9d4abc3fbfa0d63ae5d, type: 3}
     - {fileID: 8300000, guid: 25c4de5f24efba04496c61fb2511f05b, type: 3}
+  - id: fort_radio
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 855b41780d1764054a4ac8dc315f6c3c, type: 3}
   - id: fruit_eat
     category: 3
     clips:
@@ -507,6 +522,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 1d9316d19d1ab7240802bdbe3ca76d38, type: 3}
     - {fileID: 8300000, guid: 936458b86dfdb9e40bc60ed97edf2a0f, type: 3}
+  - id: key_unlock
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 7a1dbc2a781ee4fa7877bcea7be721dc, type: 3}
   - id: kill_streak
     category: 3
     clips:
@@ -1252,6 +1271,14 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 7f37ae7c08f8d004f9a6371cf7fc95bd, type: 3}
     - {fileID: 8300000, guid: e491679c982c98149836978efc9747ac, type: 3}
     - {fileID: 8300000, guid: 3d316eb42ee8a744e81a68a6bb3b805d, type: 3}
+  - id: sting_extracted
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: cb7217b61b7154a4ab57d8c14ca6acfe, type: 3}
+  - id: sting_start
+    category: 3
+    clips:
+    - {fileID: 8300000, guid: 57f61c87ffc06411995dff1b4279cfd3, type: 3}
   - id: storm_gust
     category: 3
     clips:

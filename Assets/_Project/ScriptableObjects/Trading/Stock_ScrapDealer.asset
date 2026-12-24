@@ -21,6 +21,7 @@ MonoBehaviour:
     items:
     - {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
     - {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
+    - {fileID: 11400000, guid: 80de424f4588841888ab2756bc65c2c9, type: 2}
     quests: []
     coins: 0
     materials: []
@@ -29,6 +30,8 @@ MonoBehaviour:
     story: A scale never lies. Fill my crates and I will sell you metal at fair weight, and trade a grenade or two.
     items:
     - {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+    - {fileID: 11400000, guid: 6c1f67b2eebe949f9a5f63a5a51c9fbc, type: 2}
+    - {fileID: 11400000, guid: ef215d4bef73246bf8959af2efcc2bce, type: 2}
     quests:
     - kind: 1
       item: {fileID: 0}
@@ -43,6 +46,8 @@ MonoBehaviour:
     story: People pay silly money for circuits. I do not ask where you got them. I only ask for more.
     items:
     - {fileID: 11400000, guid: d64eab1a264105a4d8437753bc51e440, type: 2}
+    - {fileID: 11400000, guid: 18eeeff9c628e48a9ac895c14e5fa48f, type: 2}
+    - {fileID: 11400000, guid: 4b664afd8c6fc4c00b29e34e354c3f27, type: 2}
     quests:
     - kind: 6
       item: {fileID: 0}
@@ -58,7 +63,9 @@ MonoBehaviour:
     minLevel: 0
   - title: The Black Market
     story: 'Now I trade in things that have no price tag: goods for goods. Rings, watches, lockets. You know where to look.'
-    items: []
+    items:
+    - {fileID: 11400000, guid: f793270c81a7a439488f0ce480b72810, type: 2}
+    - {fileID: 11400000, guid: 02ab7d1e443c74551b1c723df39b0dd8, type: 2}
     quests:
     - kind: 8
       item: {fileID: 0}
