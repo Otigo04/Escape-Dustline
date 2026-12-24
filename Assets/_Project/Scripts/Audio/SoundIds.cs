@@ -14,7 +14,7 @@ namespace Dustline.Audio
             "reload_mag_out", "reload_mag_in", "reload_slide", "reload_bolt", "reload_shell", "reload_pump",
             "reload_cell_out", "reload_cell_in", "casing_concrete", "casing_dirt", "casing_grass", "impact_flesh",
             "impact_glass", "player_hurt", "body_fall", "crate_open", "loot_reveal", "crate_reveal", "loot_rummage", "heartbeat",
-            "kill_streak", "dodge_roll", "ui_tap", "door_locked", "key_unlock", "door_open", "sting_extracted", StartSting.Id
+            "kill_streak", "dodge_roll", "ui_tap", "door_locked", "key_unlock", "door_open", "sting_extracted", "fort_radio", StartSting.Id
         };
 
         public static readonly string[] ShotKinds =
