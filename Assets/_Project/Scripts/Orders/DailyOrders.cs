@@ -65,7 +65,7 @@ namespace Dustline.Orders
         public static void Grant(GameState state, OrderDef def)
         {
             if (def.xp > 0)
-                state.Profile.AddXp(def.xp);
+                state.Profile.AddXp(state.XpGain(def.xp));
             if (def.coins > 0)
                 state.Wallet.Add(Currency.Coins, def.coins);
             if (def.crystals > 0)

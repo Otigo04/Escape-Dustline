@@ -338,7 +338,7 @@ namespace Dustline.Tests
             PassService pass = Make();
             rewards.crystals = 1000;
             Assert.AreEqual(PassResult.Ok, pass.BuyPremium(new CrystalPurchase()));
-            CollectionAssert.AreEqual(new[] { "builder" }, rewards.perks);
+            CollectionAssert.AreEqual(new[] { "builder", "xp" }, rewards.perks);
             pass.Refresh();
             Make();
             Assert.AreEqual(1, rewards.perks.Count);
@@ -346,7 +346,7 @@ namespace Dustline.Tests
             save.sp = PassMath.SpAtTierStart(pack, 4); // tier 3
             pass = Make();
             Assert.AreEqual(PassResult.Ok, pass.Claim(3, true));
-            CollectionAssert.AreEqual(new[] { "builder", "forge" }, rewards.perks);
+            CollectionAssert.AreEqual(new[] { "builder", "xp", "forge" }, rewards.perks);
         }
 
         // Premium was bought before there were perks: the file has no instantPaid.
@@ -360,9 +360,9 @@ namespace Dustline.Tests
             save.claimedPremium.AddRange(new[] { 1, 2, 3, 4, 5, 6, 7 });
 
             PassService pass = Make();
-            CollectionAssert.AreEqual(new[] { "builder" }, rewards.perks);
+            CollectionAssert.AreEqual(new[] { "builder", "xp" }, rewards.perks);
             pass.ClaimAll();
-            CollectionAssert.AreEqual(new[] { "builder", "forge", "shelves" }, rewards.perks);
+            CollectionAssert.AreEqual(new[] { "builder", "xp", "forge", "shelves" }, rewards.perks);
             Make().ClaimAll();
             Assert.AreEqual(3, rewards.perks.Count);
         }
@@ -380,6 +380,7 @@ namespace Dustline.Tests
                         at.Add(r.id, t.tier);
             CollectionAssert.AreEquivalent(Array.ConvertAll(Profile.Perks.All, p => p.Id), at.Keys);
             Assert.AreEqual(0, at[Profile.Perks.Builder]);
+            Assert.AreEqual(0, at[Profile.Perks.Xp]);
             Assert.LessOrEqual(at[Profile.Perks.Forge], 7);
             Assert.LessOrEqual(at[Profile.Perks.Shelves], 7);
 

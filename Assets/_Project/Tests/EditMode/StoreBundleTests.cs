@@ -168,6 +168,7 @@ namespace Dustline.Tests
         {
             StoreBundle raider = System.Array.Find(StoreBundles.All, b => b.Name == "Raider Supply");
             Assert.AreEqual(500, raider.Crystals);
+            Assert.IsTrue(raider.OncePerSave, "else nobody would buy the pack");
             Assert.AreEqual(CrystalPacks.All[0].CrystalTotal, raider.Crystals);
         }
 

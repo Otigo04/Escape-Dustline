@@ -111,7 +111,7 @@ namespace Dustline.Store
                     new BundleParcel("Starter Bundle: supplies", ("ammo_pistol", 180), ("medkit", 5), ("bandage", 10))
                 }
             },
-            new StoreBundle("raider", "Raider Supply", 4.99m)
+            new StoreBundle("raider", "Raider Supply", 4.99m, oncePerSave: true)
             {
                 About = "Rounds, meds and grenades for many raids.",
                 Icon = "crate_armory",

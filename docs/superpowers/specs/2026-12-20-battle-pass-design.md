@@ -2,11 +2,12 @@
 
 > **Stand 24.12.2026 (Pack 2.0.0, Entscheidung Orhan: Premium darf stärker machen, aber nicht abkürzen).** Premium kostet 1000 Kristalle und gibt 300 zurück. Neue Arten: `CRATE`, `CASE`, `WEAPON_SKIN`; Ausrüstung als `ITEM` nur in Premium, mit `premium_level` (selten ab Level 3, episch ab Tier 10 und Level 12, legendär ab Tier 28 und Level 22, höchstens zwei). Verboten bleiben XP, SP und Zeit. Tier überspringen: 60 Kristalle, jedes weitere 20 mehr, höchstens 8 je Saison und bis Tier 25. `reopens_before` öffnet abgeholte Premium-Stufen alter Packs einmal neu. Zahlen: `tools/economy/pass/ergebnis.md`. Wo der Text unten widerspricht, gilt dieser Absatz.
 >
-> **Pack 2.1.0 (24.12.2026, Entscheidung Orhan: ein starkes Teil um Raid 25 und etwas Dauerhaftes).** Battle Rifle auf Tier 5 ab Level 8 (episch jetzt ab Tier 5 und Level 8). Neue Art `PERK` (`Profile/Perks.cs`, gespeichert in `SaveData.perks`): bleibt für immer, zählt nie doppelt, ein späterer Pass zahlt dafür eine Armory Crate. Keine Vorteile auf XP oder Schaden. `premium.instant` wird beim Kauf gezahlt, laufende Premium-Pässe bekommen es beim nächsten Laden (`instantPaid`).
+> **Pack 2.1.0 (24.12.2026, Entscheidung Orhan: ein starkes Teil um Raid 25 und etwas Dauerhaftes).** Battle Rifle auf Tier 5 ab Level 8 (episch jetzt ab Tier 5 und Level 8). Neue Art `PERK` (`Profile/Perks.cs`, gespeichert in `SaveData.perks`): bleibt für immer, zählt nie doppelt, ein späterer Pass zahlt dafür eine Armory Crate. Kein Vorteil auf Schaden; +10 % XP seit Orhans Entscheidung vom 24.12.2026. `premium.instant` wird beim Kauf gezahlt, laufende Premium-Pässe bekommen es beim nächsten Laden (`instantPaid`).
 >
 > | Vorteil | Ab | Wirkung | Grenze |
 > |---|---|---|---|
 > | Master Builder | Kauf | Ausbau im Camp 25 % kürzer | nichts anderes verkürzt ihn |
+> | Fast Learner | Kauf | +10 % XP aus Raids, Quests und Aufträgen | nicht für das Tutorial und die Übungs-Skills |
 > | Night Shift | Tier 3 | Schmieden 20 % schneller | mal Schmiede-Level, nie unter 40 % der Zeit (Level 10: 44 %) |
 > | Extra Shelves | Tier 7 | 24 Lagerfelder | einmalig, zum Lager-Level dazu |
 > | Gunsmith Friend | Tier 13 | Reparatur 25 % billiger | nichts anderes senkt sie |

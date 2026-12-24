@@ -81,7 +81,7 @@ function play(d, r, A, rnd, out, only) {
   const s = { level: 1, xp: 0, coins: 150, metal: 0, elec: 0, cloth: 0, scrap: 0, earned: 0, spent: 0, builds: Array(9).fill(1), forge: 1, gear: {}, rounds: 60, perks: new Set() }; // perks: Profile/Perks.cs, nur mit Premium
   out.trophies = new Set(only ? MAPS.map(m => d.containers[m[2]].trophy.id) : []);
   if (only) s.gear[5] = d.items.pack_big;
-  const addXp = n => { s.xp += n; const need = () => { const k = s.level - 1; return r.curve[0] + r.curve[1] * k + r.curve[2] * k * k; }; while (s.level < 50 && s.xp >= need()) { s.xp -= need(); s.level++; } };
+  const addXp = n => { s.xp += s.perks.has('xp') ? n * 1.1 : n; const need = () => { const k = s.level - 1; return r.curve[0] + r.curve[1] * k + r.curve[2] * k * k; }; while (s.level < 50 && s.xp >= need()) { s.xp -= need(); s.level++; } };
   const earn = n => { s.coins += n; s.earned += n; }, pay = n => { s.coins -= n; s.spent += n; };
   const better = (i, slot) => { const o = s.gear[slot]; return !o || i.rarity > o.rarity || (i.rarity === o.rarity && i.sell > o.sell); };
 

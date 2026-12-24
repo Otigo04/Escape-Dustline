@@ -237,7 +237,7 @@ namespace Dustline.Quests
         public static string Reward(QuestReward r, Func<string, string> itemName)
         {
             var parts = new List<string>();
-            if (r.Xp > 0) parts.Add($"+{r.Xp} XP");
+            if (r.Xp > 0) parts.Add($"+{Save.GameSession.Current?.XpGain(r.Xp) ?? r.Xp} XP");
             if (r.coins > 0) parts.Add($"{r.coins} coins");
             if (r.crystals > 0) parts.Add($"{r.crystals} {(r.crystals == 1 ? "crystal" : "crystals")}");
             foreach (QuestItemCount item in r.items)

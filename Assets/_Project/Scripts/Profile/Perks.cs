@@ -21,12 +21,14 @@ namespace Dustline.Profile
     }
 
     // What premium season pass buyers keep forever, also after the season. A perk is owned or not, it never stacks with itself:
-    // a later pass that has it again pays ReplacementCrate instead (Pass.GameStateRewards). Only comfort, never XP or damage.
+    // a later pass that has it again pays ReplacementCrate instead (Pass.GameStateRewards). Comfort and a little XP, never damage.
     // The numbers are used in GameState.Perks.cs, each with its limit together with what the camp gives already.
     public static class Perks
     {
-        public const string Builder = "builder", Forge = "forge", Shelves = "shelves", Repair = "repair", Gift = "gift", Trader = "trader";
+        public const string Builder = "builder", Forge = "forge", Shelves = "shelves", Repair = "repair", Gift = "gift", Trader = "trader", Xp = "xp";
 
+        // Raids, quests and orders; not the first raid and not the practice skills.
+        public const int XpPercent = 10;
         // Camp upgrades take a quarter less time. Nothing else makes them shorter.
         public const float UpgradeTime = 0.75f;
         // On top of the forge level (55 % of the time at level 10); both together never go below the floor.
@@ -43,6 +45,7 @@ namespace Dustline.Profile
         public static readonly Perk[] All =
         {
             new Perk(Builder, "Master Builder", "Camp upgrades take 25% less time", "ui_build_time"),
+            new Perk(Xp, "Fast Learner", "10% more XP from raids, quests and orders", "ui_level"),
             new Perk(Forge, "Night Shift", "Forges work 20% faster", "ui_hammer"),
             new Perk(Shelves, "Extra Shelves", "24 more storage cells", "ui_storage"),
             new Perk(Repair, "Gunsmith Friend", "Repairs cost 25% less", "act_craft"),

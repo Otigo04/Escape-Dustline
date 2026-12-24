@@ -740,7 +740,7 @@ namespace Dustline.UI
                     int xp = 0;
                     foreach (PassTask t in orders.Save.tasks)
                         if (t.done && !t.claimed && orders.Def(t.id) != null)
-                            xp += orders.Def(t.id).xp;
+                            xp += Ctx.State.XpGain(orders.Def(t.id).xp);
                     if (orders.ClaimAll() > 0)
                         Ctx.Toast($"+{xp} XP");
                     Ctx.Host.Rebuild();
@@ -773,7 +773,7 @@ namespace Dustline.UI
                     continue;
                 Action claim = task.done && !task.claimed ? () => ClaimOrder(orders, o) : (Action)null;
                 string coins = o.crystals > 0 ? $"{o.coins} c  {o.crystals} crystals" : $"{o.coins} coins";
-                VisualElement row = TaskRow(o, task, o.name, $"{task.count} / {o.count}", new[] { $"+{o.xp} XP", coins }, claim);
+                VisualElement row = TaskRow(o, task, o.name, $"{task.count} / {o.count}", new[] { $"+{Ctx.State.XpGain(o.xp)} XP", coins }, claim);
                 row.AddToClassList("order");
                 if (orders.CanReroll(o.id))
                     row.Q(className: "ch-right").Add(RerollButton(orders, task, o));

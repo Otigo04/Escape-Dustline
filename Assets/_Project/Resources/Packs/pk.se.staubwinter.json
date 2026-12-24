@@ -81,7 +81,7 @@
    "retroactive": true,
    "sp_boost": 0,
    "reopens_before": "2.1.0",
-   "instant": [{"kind":"PERK","id":"builder","count":1},{"kind":"CRATE","id":"armory","count":1}]
+   "instant": [{"kind":"PERK","id":"builder","count":1},{"kind":"PERK","id":"xp","count":1},{"kind":"CRATE","id":"armory","count":1}]
   },
   "skip": {
    "price_crystals": 60,

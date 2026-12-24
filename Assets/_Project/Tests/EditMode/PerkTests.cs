@@ -38,6 +38,19 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Xp_GivesTenPercentMore_AlsoFromOrders()
+        {
+            Assert.AreEqual(250, With().XpGain(250));
+            GameState state = With(Perks.Xp);
+            Assert.AreEqual(275, state.XpGain(250));
+            Assert.AreEqual(2, state.XpGain(1));
+            Assert.AreEqual(0, state.XpGain(0));
+            int before = state.Profile.Xp;
+            Orders.DailyOrders.Grant(state, new Orders.OrderDef { xp = 20 });
+            Assert.AreEqual(before + 22, state.Profile.Xp);
+        }
+
+        [Test]
         public void Forge_AddsToTheForgeLevel_NeverBelowTheFloor()
         {
             GameState state = With(Perks.Forge);

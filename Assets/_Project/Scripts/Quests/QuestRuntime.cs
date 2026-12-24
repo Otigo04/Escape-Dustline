@@ -196,7 +196,7 @@ namespace Dustline.Quests
         public void Grant(int coins, int crystals, int xp)
         {
             if (xp > 0)
-                state.Profile.AddXp(xp);
+                state.Profile.AddXp(state.XpGain(xp));
             if (coins > 0)
                 state.Wallet.Add(Currency.Coins, coins);
             if (crystals > 0)
