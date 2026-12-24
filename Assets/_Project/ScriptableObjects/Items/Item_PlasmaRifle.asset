@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 0
   maxStack: 1
-  sellValue: 1300
+  sellValue: 400
   description: Slow green bolts that melt armor and pride.
-  buyPrice: 5200
+  buyPrice: 10000
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: cf5518895ee0b2b4f8566f4cf0e09229, type: 2}

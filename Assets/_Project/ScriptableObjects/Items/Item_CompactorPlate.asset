@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 5
   tags: 256
   maxStack: 1
-  sellValue: 1500
+  sellValue: 660
   description: A car door, pressed flat, with a dent for every scavenger.
   buyPrice: 0
   equipSlot: 0

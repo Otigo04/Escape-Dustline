@@ -146,21 +146,30 @@ namespace Dustline.Profile
             return level >= MaxLevel ? 0 : (int)left;
         }
 
+        // XP by use. Small on purpose (feedback 0.6.1: level 10 after 137 crates): level 5 is about 25 raids away, level 10 far
+        // more than 100. The curve stays as it was, so levels already reached stay too.
+        public const int XpForHit = 1;
+        public const int XpForKill = 5;
+        public const int XpForReload = 1;
+        public const int XpForThrow = 3;
+        public const int XpForGrenadeHit = 4;
+        public const int XpForGrenadeKill = 8;
+
         // Searching XP for finding an item of this rarity.
         public static int XpForFind(Rarity rarity)
         {
             switch (rarity)
             {
-                case Rarity.Common: return 10;
-                case Rarity.Uncommon: return 18;
-                case Rarity.Rare: return 35;
-                case Rarity.Epic: return 70;
-                case Rarity.Legendary: return 140;
-                default: return 250;
+                case Rarity.Common: return 3;
+                case Rarity.Uncommon: return 5;
+                case Rarity.Rare: return 9;
+                case Rarity.Epic: return 16;
+                case Rarity.Legendary: return 30;
+                default: return 50;
             }
         }
 
         // For finishing the search of a container.
-        public const int XpForOpening = 12;
+        public const int XpForOpening = 5;
     }
 }

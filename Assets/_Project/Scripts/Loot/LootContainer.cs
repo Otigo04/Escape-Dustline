@@ -135,7 +135,8 @@ namespace Dustline.Loot
             loot = preset != null
                 ? ContainerLoot.FromStacks(preset)
                 : definition != null
-                ? ContainerLoot.Roll(definition.Table, definition.MinItems + extra, definition.MaxItems + extra, random, GuaranteedWithTrophy(random), Bonus)
+                ? ContainerLoot.Roll(definition.Table, definition.MinItems + extra, definition.MaxItems + extra, random, GuaranteedWithTrophy(random), Bonus,
+                    level: Economy.LootLevels.Current, source: Source, wishes: Economy.LootWishes.Current())
                 : new ContainerLoot();
             if (extras != null)
             {
@@ -147,6 +148,9 @@ namespace Dustline.Loot
             }
             CombatFx.ContainerOpened(transform.position + Vector3.up * 0.4f);
         }
+
+        // Only boss bodies have a trophy.
+        Economy.LootSource Source => definition.Trophy != null ? Economy.LootSource.Boss : isCorpse ? Economy.LootSource.Body : Economy.LootSource.Crate;
 
         // One extra item with the given chance (capped at 50 %). Draws no random number without a chance, so seeds stay the same.
         public static int ExtraItems(System.Random random, float chance) =>

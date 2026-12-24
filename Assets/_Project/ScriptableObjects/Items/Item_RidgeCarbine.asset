@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 0
   maxStack: 1
-  sellValue: 700
+  sellValue: 260
   description: One careful shot after another.
-  buyPrice: 2600
+  buyPrice: 5000
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: 940f896234ac5df429e7ed868d4bf102, type: 2}

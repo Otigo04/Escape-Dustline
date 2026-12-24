@@ -195,3 +195,86 @@ Nicht umgesetzt, weil sie Code oder Unity-Assets ändern. Jeweils mit genauen We
 - `tools/economy/README.md`: Befehle für die Simulation.
 
 Nicht geändert: Spec-Entscheidungen, die Orhan schon getroffen hat (Karawane 40 Kristalle pro Woche). F7 steht hier nur als Vorschlag.
+
+## 9. Neu ausbalanciert nach dem Test von 0.6.1 (24.12.2026)
+
+Rückmeldung: nach 3,5 Stunden (20 Raids) Level 20, 31.766 Münzen, halbe Ausrüstung legendär. Ziel: etwa Level 8 nach 20 guten Raids, viel weniger Loot, kaum seltener Loot auf den ersten Karten. Dieser Abschnitt ersetzt die Zahlen aus 1 bis 7, wo sie sich widersprechen (auch F9: Aufträge geben jetzt 80 bis 240 XP am Tag und 500 in der Woche).
+
+**Was sich geändert hat**
+
+- **Loot-Stufe je Karte** (`Economy/LootLevels.cs`): 7 Stufen, eine Zeile je Stufe. Valeria 1, Suburbs und Fields 2, Industrial und Depot 3, Quarry und Harbor 4, Old Town 5, Forest und Mine 6, Checkpoint und Signal 7 (Very Hard). Eine Karte kann ihre Stufe mit `RaidMap.LootLevel` selbst setzen. Episch gibt es ab Stufe 3, legendär ab Stufe 5.
+- **Gesuchte Ware** (`Economy/LootWishes.cs`): was eine laufende Quest noch braucht, kommt zusätzlich in Kisten (12 %) und Leichen (5 %) vor.
+- **XP-Kurve** 500 + 400·s + 22·s² (s = Level − 1). Alte Spielstände werden einmal umgerechnet und behalten ihr Level.
+- **Preise**: gefundene Ausrüstung bringt weniger, beim Händler kostet sie deutlich mehr. Trophäen 540 bis 900.
+- **Forge**: 50 statt 34 Rezepte, gute Ausrüstung für rund 35 bis 55 % des Händlerpreises. Selten ab Forge 3, episch ab 6, legendär ab 8, Rucksäcke zwei Stufen später.
+- **Metall**: mehr in Werkzeugkisten, Waffenkisten, Schrott und bei Raidern.
+- **Senken**: 3 % Verschleiß je Raid, 25 % je Tod, auch Fundstücke ohne Händlerpreis kosten Reparatur.
+
+**Ergebnis** (`node tools/economy/sim/real.js`, liest die echten Assets, 200 Läufe, etwa 2 Sekunden)
+
+**Vorher (830e93f7)**
+
+| Raids | Level | verdient | in der Hand | Forge | getragen (Teile je Seltenheit) |
+|---|---|---|---|---|---|
+| 5 | 10.2 | 9123 | 9162 | 1.1 | C 0.5, U 0.7, R 1.1, E 1.0, L 1.1, X 0.0 |
+| 10 | 14.1 | 26360 | 25309 | 2.1 | C 0.1, U 0.2, R 1.3, E 1.6, L 1.7, X 0.1 |
+| 20 | 18.7 | 66951 | 61562 | 3.1 | R 0.5, E 1.9, L 2.5, X 0.1 |
+| 50 | 27.2 | 194503 | 174263 | 4.0 | R 0.1, E 1.0, L 3.9, X 0.1 |
+| 100 | 35.3 | 412178 | 366103 | 5.0 | E 0.4, L 4.5, X 0.1 |
+
+Loot-Wert je geglücktem Raid nach 0: 1073, 1: 1693, 2: 1954, 3: 3939, 4: 3528, 5: 3845, 6: 4174, 7: 4328, 8: 4012, 9: 4573  
+Metall je Raid 5.5, Ausrüstung gefunden je Raid C 0.021 U 0.336 R 2.621 E 1.424 L 0.212 X 0.001, gebaut je Raid 0.00  
+Munition je Raid: gebraucht 94, gefunden 337
+
+**Nachher**
+
+| Raids | Level | verdient | in der Hand | Forge | getragen (Teile je Seltenheit) |
+|---|---|---|---|---|---|
+| 5 | 4.0 | 1461 | 863 | 1.9 | C 1.3, U 1.5, R 1.0 |
+| 10 | 5.5 | 3581 | 966 | 2.6 | C 0.7, U 2.2, R 1.7 |
+| 20 | 7.9 | 7866 | 1087 | 3.0 | C 0.1, U 1.2, R 3.7 |
+| 50 | 13.0 | 29123 | 2007 | 4.4 | U 0.1, R 4.3, E 0.6 |
+| 100 | 19.8 | 82119 | 5111 | 6.0 | R 1.5, E 3.3, L 0.2 |
+
+Loot-Wert je geglücktem Raid nach 1: 304, 2: 482, 3: 756, 4: 892, 5: 1145, 6: 1283  
+Metall je Raid 9.5, Ausrüstung gefunden je Raid C 0.307 U 0.408 R 0.585 E 0.091 L 0.002 X 0.000, gebaut je Raid 0.06  
+Munition je Raid: gebraucht 118, gefunden 269
+
+**Vorher, je geglücktem Raid**
+
+| Karte | Loot-Wert | Metall | seltene Teile | epische | legendäre |
+|---|---|---|---|---|---|
+| valeria | 2543 | 3.5 | 1.42 | 0.16 | 0.60 |
+| suburbs | 3076 | 2.3 | 1.85 | 1.45 | 0.18 |
+| fields | 2876 | 2.1 | 2.36 | 1.11 | 0.21 |
+| industrial | 4225 | 0.5 | 1.80 | 2.45 | 0.38 |
+| depot | 2794 | 1.6 | 2.90 | 1.13 | 0.17 |
+| quarry | 2823 | 1.6 | 2.92 | 1.21 | 0.20 |
+| harbor | 2922 | 0.7 | 3.27 | 1.54 | 0.12 |
+| oldtown | 2941 | 0.5 | 3.29 | 1.54 | 0.22 |
+| forest | 2783 | 1.0 | 3.06 | 1.28 | 0.18 |
+| checkpoint | 3043 | 0.6 | 3.23 | 1.65 | 0.19 |
+
+**Nachher, je geglücktem Raid**
+
+| Karte | Loot-Wert | Metall | seltene Teile | epische | legendäre |
+|---|---|---|---|---|---|
+| valeria | 414 | 6.6 | 0.34 | 0.00 | 0.00 |
+| suburbs | 521 | 8.5 | 0.34 | 0.00 | 0.00 |
+| fields | 518 | 9.9 | 0.31 | 0.00 | 0.00 |
+| industrial | 799 | 13.0 | 0.58 | 0.11 | 0.00 |
+| depot | 684 | 10.9 | 0.56 | 0.04 | 0.00 |
+| quarry | 809 | 11.7 | 0.70 | 0.13 | 0.00 |
+| harbor | 880 | 12.0 | 1.04 | 0.13 | 0.00 |
+| oldtown | 1086 | 10.6 | 1.61 | 0.29 | 0.01 |
+| forest | 1143 | 8.8 | 1.73 | 0.40 | 0.02 |
+| checkpoint | 1439 | 5.3 | 2.92 | 0.80 | 0.05 |
+
+**Annahmen und Grenzen**
+
+- 7 Kisten je Raid wie beim Tester; vorher 5,5 Kills und 85 % Bosse, nachher 8 Kills, 50 % Bosse und 8 % Tode.
+- 1,5 Quests je Raid mit den Belohnungen vom Zweig `fb/quests`, dazu die Hälfte der Aufträge. Mit 1 Quest je Raid ist es nach 20 Raids Level 7,0, mit 2 Quests Level 8,1.
+- "Vorher" trifft das Level des Testers (18,7 statt 20), rechnet aber zu viele Münzen (62.000 statt 32.000 in der Hand). Die Münzen sind also eher ein Vergleich als eine Vorhersage.
+- Munition zählt alle Sorten zusammen; was zur eigenen Waffe nicht passt, fehlt in der Praxis.
+
+Weitere Prüfungen: `node tools/economy/sim/check.js` (Preise, Rezepte, Tauschgeschäfte), `node tools/economy/sim/quests.js` (Abgaben, die lange dauern würden; ohne die gesuchte Ware gerechnet).

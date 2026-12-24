@@ -70,8 +70,12 @@ namespace Dustline.Loot
         // Rolls the table until between minItems and maxItems stacks are there, plus the guaranteed entries
         // (their weight is the chance from 0 to 1), plus between bonus.Min and bonus.Max stacks from the bonus table.
         // Without a bonus the result for a seed is the same as before bonuses existed.
+        // With a loot level the result is brought down to what the map gives (Economy.LootLevels);
+        // wishes = goods a quest is waiting for (Economy.LootWishes).
         public static ContainerLoot Roll(LootTable table, int minItems, int maxItems, System.Random random,
-            IReadOnlyList<LootEntry> guaranteed = null, LootBonus bonus = default, int columns = Columns, int rows = Rows)
+            IReadOnlyList<LootEntry> guaranteed = null, LootBonus bonus = default, int columns = Columns, int rows = Rows,
+            Economy.LootLevel level = null, Economy.LootSource source = Economy.LootSource.Crate,
+            IReadOnlyList<ItemDefinition> wishes = null)
         {
             var rolled = new List<ItemStack>();
 
@@ -87,6 +91,7 @@ namespace Dustline.Loot
                 }
             }
 
+            int sure = rolled.Count;
             if (table != null && maxItems > 0)
             {
                 minItems = Mathf.Max(0, minItems);
@@ -110,6 +115,10 @@ namespace Dustline.Loot
                     rolled.RemoveRange(wanted, rolled.Count - wanted);
             }
 
+            Economy.LootLevels.Apply(rolled, level, source, sure, table, random);
+            // first, so it always finds its place
+            if (Economy.LootWishes.TryRoll(wishes, level, source, random, out ItemStack wish))
+                rolled.Insert(0, wish);
             return FromStacks(rolled, columns, rows);
         }
 

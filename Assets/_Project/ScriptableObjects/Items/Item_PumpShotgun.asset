@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 2
   tags: 0
   maxStack: 1
-  sellValue: 270
+  sellValue: 105
   description: The sound alone clears a hallway.
-  buyPrice: 1000
+  buyPrice: 1500
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: 4a3ef40cfee34234d88f3efbb36315c3, type: 2}

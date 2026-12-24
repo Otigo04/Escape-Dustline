@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 0
   maxStack: 1
-  sellValue: 600
+  sellValue: 280
   description: Made from what the Scrap Warlord wore. Absorbs 42% damage.
-  buyPrice: 2400
+  buyPrice: 5500
   equipSlot: 3
   ammoDamage: 1
   weapon: {fileID: 0}

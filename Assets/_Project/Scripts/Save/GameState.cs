@@ -490,6 +490,8 @@ namespace Dustline.Save
 
             data.playerName = Profile.Name;
             data.totalXp = Profile.TotalXp;
+            data.xpCurve = PlayerProfile.Curve;
+            data.safeSlots = SafeBox.Width;
 
             foreach (KeyValuePair<EquipSlot, ItemDefinition> pair in Equipment.All)
                 data.equipment.Add(new SavedEquip { slot = pair.Key.ToString(), itemId = pair.Value.Id, wear = Equipment.WearOf(pair.Key) });
@@ -575,6 +577,9 @@ namespace Dustline.Save
             state.Tree.Restore(data.treeRanks, data.treeRespecs);
             state.Buildings.Restore(data.buildings, data.builders);
             state.ApplyBuildingLevels();
+            // cells the player already had stay, also those from before the container grew more slowly
+            state.ResizeSafeBox(data.safeSlots > 0 ? data.safeSlots
+                : BuildingLevels.OldSafeSlots(state.Buildings.Level("container")) + state.Tree.BonusSafeSlots);
             state.Renown.Restore(data.renownLevel, data.renownProgress, data.renownDonated);
             if (data.seasonPass != null)
                 state.PassSave = data.seasonPass;
@@ -646,7 +651,7 @@ namespace Dustline.Save
             state.RestoreCases(data.cases, items, problems);
 
             state.Profile.Rename(data.playerName);
-            state.Profile.AddXp(data.totalXp, silent: true);
+            state.Profile.AddXp(data.xpCurve < PlayerProfile.Curve ? PlayerProfile.FromOldCurve(data.totalXp) : data.totalXp, silent: true);
 
             foreach (SavedEquip saved in data.equipment)
             {

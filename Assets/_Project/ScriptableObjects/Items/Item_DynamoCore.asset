@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 5
   tags: 256
   maxStack: 1
-  sellValue: 1400
+  sellValue: 660
   description: Still spinning. The whole plant went quiet without it.
   buyPrice: 0
   equipSlot: 0

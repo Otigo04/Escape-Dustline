@@ -244,7 +244,8 @@ namespace Dustline.Tests
         public void Locker_SafeSlotsGrowFromFour()
         {
             Assert.AreEqual(4, BuildingLevels.SafeSlots(1));
-            Assert.AreEqual(9, BuildingLevels.SafeSlots(10));
+            Assert.AreEqual(5, BuildingLevels.SafeSlots(3));
+            Assert.AreEqual(8, BuildingLevels.SafeSlots(10));
         }
     }
 }

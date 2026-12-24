@@ -34,7 +34,7 @@ namespace Dustline.EditorTools
             {
                 Id = "tool_cabinet", Name = "Tool Cabinet", Model = "ToolCabinet", MinItems = 2, MaxItems = 5, SearchSeconds = 2f,
                 Description = "A red workshop cart. Every drawer sticks, but the good tools are still inside.",
-                Entries = new[] { ("metal", 22f, 1, 3), ("rusty_bolts", 16f, 1, 3), ("scrap", 12f, 1, 3), ("screwdriver_set", 12f, 1, 1), ("duct_tape", 10f, 1, 2), ("pipe_wrench", 9f, 1, 1),
+                Entries = new[] { ("metal", 34f, 2, 4), ("rusty_bolts", 16f, 1, 3), ("scrap", 12f, 1, 3), ("screwdriver_set", 12f, 1, 1), ("duct_tape", 10f, 1, 2), ("pipe_wrench", 9f, 1, 1),
                     ("oil_can", 8f, 1, 1), ("hand_drill", 5f, 1, 1), ("toolkit", 4f, 1, 1), ("spark_plug", 7f, 1, 2), ("nail_gun", 2.5f, 1, 1), ("thermite_powder", 1f, 1, 1) },
             },
             new Kind
@@ -64,7 +64,7 @@ namespace Dustline.EditorTools
                 Description = "Steel, foam and a warning strip. The Foreman's crew ships its weapons in these.",
                 Entries = new[] { ("energy_cell", 18f, 10, 24), ("ammo_rifle", 16f, 12, 28), ("ammo_pistol", 12f, 15, 30), ("frag_grenade", 10f, 1, 1), ("shock_grenade", 8f, 1, 1), ("nail_gun", 7f, 1, 1),
                     ("rattler_smg", 6f, 1, 1), ("arc_pistol", 5f, 1, 1), ("riot_helmet", 5f, 1, 1), ("plate_carrier", 4f, 1, 1), ("grinder_lmg", 1.6f, 1, 1), ("tesla_scatter", 1.2f, 1, 1),
-                    ("plasma_rifle", 1f, 1, 1), ("dust_torch", 1f, 1, 1), ("rail_gun", 0.3f, 1, 1) },
+                    ("plasma_rifle", 1f, 1, 1), ("dust_torch", 1f, 1, 1), ("rail_gun", 0.3f, 1, 1), ("metal", 20f, 2, 4) },
             },
         };
 

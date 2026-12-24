@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 4
   tags: 2
   maxStack: 1
-  sellValue: 1500
+  sellValue: 600
   description: Pre-war servos. Post-war attitude.
   buyPrice: 0
   equipSlot: 4

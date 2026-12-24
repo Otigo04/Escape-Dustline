@@ -183,7 +183,7 @@ namespace Dustline.EditorTools
                 so.FindProperty("description").stringValue = "Three name tags, a red mitten, and a list of the missing. The last name on it is his own: Kray.";
                 so.FindProperty("table").objectReferenceValue = table;
                 Entries(so.FindProperty("guaranteed"), E("ammo_rifle", 1f, 60, 90), E("medkit", 1f), E("frag_grenade", 0.8f, 1, 2),
-                    E("old_watch", 1f), E("pack_big", 0.4f));
+                    E("old_watch", 1f), E("pack_big", 0.15f));
                 so.FindProperty("minItems").intValue = 2;
                 so.FindProperty("maxItems").intValue = 3;
                 so.FindProperty("searchSeconds").floatValue = 2.2f;

@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 1
   tags: 0
   maxStack: 1
-  sellValue: 110
+  sellValue: 50
   description: Grandfather's brass. Work the lever, breathe, repeat.
   buyPrice: 440
   equipSlot: 1

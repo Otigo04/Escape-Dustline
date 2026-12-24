@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 4
   tags: 0
   maxStack: 1
-  sellValue: 1450
+  sellValue: 580
   description: Every step is a statement. A slow one.
   buyPrice: 0
   equipSlot: 4

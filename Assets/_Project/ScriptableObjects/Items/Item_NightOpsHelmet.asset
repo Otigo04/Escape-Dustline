@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 2
   maxStack: 1
-  sellValue: 520
+  sellValue: 230
   description: Own the dark.
-  buyPrice: 2000
+  buyPrice: 4500
   equipSlot: 2
   ammoDamage: 1
   weapon: {fileID: 0}

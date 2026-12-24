@@ -358,7 +358,7 @@ namespace Dustline.Tests
         public void Profile_AddXp_LevelsUpAndKeepsTheRest()
         {
             var profile = new PlayerProfile();
-            int gained = profile.AddXp(350);   // level 1 needs 350
+            int gained = profile.AddXp(500);   // level 1 needs 500
             Assert.AreEqual(1, gained);
             Assert.AreEqual(2, profile.Level);
             Assert.AreEqual(0, profile.Xp);
@@ -395,27 +395,44 @@ namespace Dustline.Tests
             int levelUps = 0;
             profile.LevelUp += _ => levelUps++;
             Assert.AreEqual(0, profile.AddXp(-50));
-            profile.AddXp(350);
+            profile.AddXp(500);
             Assert.AreEqual(1, levelUps);
         }
 
         [Test]
         public void Profile_XpCurve_MatchesTheProgressionAnalysis()
         {
-            Assert.AreEqual(350, PlayerProfile.XpForLevel(1));
-            Assert.AreEqual(528, PlayerProfile.XpForLevel(2));
-            Assert.AreEqual(12582, TotalXpToReach(10));
-            Assert.AreEqual(889742, TotalXpToReach(PlayerProfile.MaxLevel));
+            Assert.AreEqual(500, PlayerProfile.XpForLevel(1));
+            Assert.AreEqual(922, PlayerProfile.XpForLevel(2));
+            Assert.AreEqual(13902, TotalXpToReach(8));
+            Assert.AreEqual(1331428, TotalXpToReach(PlayerProfile.MaxLevel));
         }
 
         [Test]
-        public void Profile_OldSave_KeepsItsTotalXp_AndOnlyLevelsUp()
+        public void Profile_OldSave_KeepsItsLevel_OnTheSlowerCurve()
         {
-            // 5000 XP was level 4 on the old curve (600 + 1300 + 2200); on the new one it is level 6 (3890 + 1110).
-            var loaded = new PlayerProfile("Old", 5000);
-            Assert.AreEqual(6, loaded.Level);
-            Assert.AreEqual(1110, loaded.Xp);
-            Assert.AreEqual(5000, loaded.TotalXp);
+            // up to 0.6.2 level 20 took 72k XP; the file keeps the level, half of the next one and the 19 skill points
+            int old = 0;
+            for (int l = 1; l < 20; l++)
+                old += PlayerProfile.OldXpForLevel(l);
+            old += PlayerProfile.OldXpForLevel(20) / 2;
+
+            SaveData data = SaveData.CreateEmpty();
+            data.totalXp = old;
+            GameState loaded = GameState.FromSaveData(data, null);
+            Assert.AreEqual(20, loaded.Profile.Level);
+            Assert.AreEqual(0.5f, loaded.Profile.Progress, 0.01f);
+            Assert.AreEqual(19, loaded.Profile.SkillPoints);
+
+            // converted once: the next file is on today's curve
+            SaveData again = loaded.ToSaveData();
+            Assert.AreEqual(PlayerProfile.Curve, again.xpCurve);
+            Assert.AreEqual(loaded.Profile.TotalXp, GameState.FromSaveData(again, null).Profile.TotalXp);
+
+            data.totalXp = int.MaxValue;
+            Assert.AreEqual(PlayerProfile.MaxLevel, GameState.FromSaveData(data, null).Profile.Level);
+            data.totalXp = 0;
+            Assert.AreEqual(1, GameState.FromSaveData(data, null).Profile.Level);
         }
 
         static int TotalXpToReach(int level)

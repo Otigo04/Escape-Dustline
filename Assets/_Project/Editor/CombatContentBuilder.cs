@@ -100,7 +100,7 @@ namespace Dustline.EditorTools
             Corpse("CorpseCaptain", "Block Captain", 2.2f, 2, 3,
                 new[]
                 {
-                    G("ammo_rifle", 1f, 30, 45), G("frag_grenade", 1f, 1, 2), G("medkit", 1f), G("gold_ring", 0.8f), G("pack_big", 0.4f)
+                    G("ammo_rifle", 1f, 30, 45), G("frag_grenade", 1f, 1, 2), G("medkit", 1f), G("gold_ring", 0.8f), G("pack_scout", 0.4f), G("burst_carbine", 0.25f)
                 },
                 new[] { E("electronics", 20, 2, 4), E("metal", 20, 3, 5), E("adrenaline", 15), E("old_watch", 15), E("work_helmet", 8) });
             var body = new SerializedObject(Load<ContainerDefinition>($"{ContainerFolder}/Container_CorpseCaptain.asset"));
@@ -136,6 +136,7 @@ namespace Dustline.EditorTools
             Trader();
 
             EconomyBaseline.Apply();
+            ForgeRecipeBuilder.Apply();
             EconomyLoot.Apply();
             AssetDatabase.SaveAssets();
             Debug.Log("Combat content built.");
@@ -360,13 +361,13 @@ namespace Dustline.EditorTools
                 new[] { G("ammo_pistol", 0.85f, 8, 18), G("bandage", 0.3f), G("frag_grenade", 0.08f) },
                 new[] { E("scrap", 30, 1, 3), E("cloth", 24, 1, 2), E("energy_bar", 10), E("silver_locket", 5), E("old_watch", 4), E("metal", 16) });
             Corpse("CorpseRaider", "Raider", 1.4f, 1, 3,
-                new[] { G("ammo_pistol", 1f, 20, 40), G("rattler_smg", 0.25f), G("medkit", 0.25f), G("frag_grenade", 0.3f), G("pack_small", 0.15f) },
-                new[] { E("scrap", 20, 1, 3), E("electronics", 20, 1, 2), E("metal", 20, 1, 3), E("painkillers", 12), E("gold_ring", 6), E("old_watch", 6) });
+                new[] { G("ammo_pistol", 1f, 20, 40), G("rattler_smg", 0.12f), G("medkit", 0.25f), G("frag_grenade", 0.3f), G("pack_small", 0.15f) },
+                new[] { E("scrap", 20, 1, 3), E("electronics", 20, 1, 2), E("metal", 32, 1, 3), E("painkillers", 12), E("gold_ring", 6), E("old_watch", 6) });
             Corpse("CorpseWarlord", "Warlord", 2f, 2, 3,
                 new[]
                 {
-                    G("dustline_ar", 0.6f), G("ammo_rifle", 1f, 30, 40), G("ammo_pistol", 1f, 30, 60), G("frag_grenade", 1f, 1, 3),
-                    G("medkit", 1f), G("pack_big", 0.6f), G("gold_ring", 1f)
+                    G("rattler_smg", 0.35f), G("ammo_rifle", 1f, 30, 40), G("ammo_pistol", 1f, 30, 60), G("frag_grenade", 1f, 1, 3),
+                    G("medkit", 1f), G("pack_scout", 0.35f), G("gold_ring", 1f), G("plate_carrier", 0.15f)
                 },
                 new[] { E("electronics", 20, 2, 4), E("metal", 20, 3, 5), E("adrenaline", 15), E("old_watch", 15), E("work_helmet", 8) });
         }

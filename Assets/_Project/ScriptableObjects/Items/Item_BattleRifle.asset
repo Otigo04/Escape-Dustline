@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 0
   maxStack: 1
-  sellValue: 850
+  sellValue: 300
   description: Big rounds, no hurry. Goes where you point it.
-  buyPrice: 3200
+  buyPrice: 6200
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: c1e651eff6a3bdd47a575140b85a7202, type: 2}

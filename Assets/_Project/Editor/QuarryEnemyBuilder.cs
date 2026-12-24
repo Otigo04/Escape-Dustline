@@ -171,7 +171,7 @@ namespace Dustline.EditorTools
                 so.FindProperty("description").stringValue = "A pit watch stopped at 6:14, a foreman's whistle, and a photo of two brothers in front of a drill. On the back: Jonas and me, first shift.";
                 so.FindProperty("table").objectReferenceValue = table;
                 Entries(so.FindProperty("guaranteed"), E("ammo_rifle", 1f, 40, 60), E("medkit", 1f), E("frag_grenade", 1f, 2, 3),
-                    E("old_watch", 1f), E("pack_big", 0.4f));
+                    E("old_watch", 1f), E("pack_big", 0.15f));
                 so.FindProperty("minItems").intValue = 2;
                 so.FindProperty("maxItems").intValue = 3;
                 so.FindProperty("searchSeconds").floatValue = 2.2f;

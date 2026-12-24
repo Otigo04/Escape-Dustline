@@ -15,10 +15,10 @@ MonoBehaviour:
   workshop: 0
   output: {fileID: 11400000, guid: 258a310df44ea6e4bbed9878e47020ed, type: 2}
   outputCount: 1
-  coinCost: 360
+  coinCost: 150
   seconds: 120
   ingredients:
+  - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
+    count: 14
   - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
     count: 6
-  - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
-    count: 7

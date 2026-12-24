@@ -41,49 +41,49 @@ namespace Dustline.EditorTools
                 coins = 40, seconds = 30, size = new Vector2Int(3, 2), parts = new[] { ("scrap", 6), ("metal", 2) } },
             new Gun { id = "service_pistol", asset = "ServicePistol", name = "Service Pistol", about = "Plain, black, always works.",
                 kind = WeaponClass.Pistol, rarity = Rarity.Uncommon, damage = 14f, interval = 0.3f, range = 12f, speed = 26f, spread = 2f,
-                reload = 1.3f, ammo = AmmoType.Pistol, magazine = 15, pellets = 1, burst = 1, noise = 1f, sell = 75, buy = 300, level = 1,
+                reload = 1.3f, ammo = AmmoType.Pistol, magazine = 15, pellets = 1, burst = 1, noise = 1f, sell = 40, buy = 300, level = 1,
                 coins = 120, seconds = 60, size = new Vector2Int(2, 1), parts = new[] { ("scrap", 4), ("metal", 4) } },
             // one bolt at a time, but nobody hears it
             new Gun { id = "scrap_crossbow", asset = "ScrapCrossbow", name = "Scrap Crossbow", about = "Leaf springs and a string. Nobody hears it coming.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Uncommon, damage = 46f, interval = 0.4f, range = 17f, speed = 28f, spread = 0.5f,
-                reload = 1.3f, ammo = AmmoType.Rifle, magazine = 1, pellets = 1, burst = 1, noise = 0.15f, sell = 85, buy = 340, level = 2,
+                reload = 1.3f, ammo = AmmoType.Rifle, magazine = 1, pellets = 1, burst = 1, noise = 0.15f, sell = 45, buy = 340, level = 2,
                 coins = 140, seconds = 75, size = new Vector2Int(3, 2), parts = new[] { ("scrap", 10), ("cloth", 4) } },
             new Gun { id = "lever_rifle", asset = "LeverRifle", name = "Lever Rifle", about = "Grandfather's brass. Work the lever, breathe, repeat.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Uncommon, damage = 30f, interval = 0.72f, range = 17f, speed = 32f, spread = 1f,
-                reload = 2.6f, ammo = AmmoType.Rifle, magazine = 8, pellets = 1, burst = 1, noise = 1f, sell = 110, buy = 440, level = 2,
+                reload = 2.6f, ammo = AmmoType.Rifle, magazine = 8, pellets = 1, burst = 1, noise = 1f, sell = 50, buy = 440, level = 2,
                 coins = 170, seconds = 90, size = new Vector2Int(5, 1), parts = new[] { ("scrap", 6), ("metal", 6) } },
             new Gun { id = "machine_pistol", asset = "MachinePistol", name = "Machine Pistol", about = "Empty in a second and a half. Make it count.",
                 kind = WeaponClass.Pistol, rarity = Rarity.Rare, damage = 6f, interval = 0.075f, range = 8f, speed = 24f, spread = 11f,
-                reload = 1.5f, ammo = AmmoType.Pistol, magazine = 20, pellets = 1, burst = 1, noise = 1f, sell = 230, buy = 720, level = 2,
+                reload = 1.5f, ammo = AmmoType.Pistol, magazine = 20, pellets = 1, burst = 1, noise = 1f, sell = 90, buy = 1100, level = 2,
                 coins = 360, seconds = 120, size = new Vector2Int(2, 2), parts = new[] { ("scrap", 6), ("metal", 7) } },
             new Gun { id = "pump_shotgun", asset = "PumpShotgun", name = "Pump Shotgun", about = "The sound alone clears a hallway.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Rare, damage = 9f, interval = 0.95f, range = 9f, speed = 26f, spread = 18f,
-                reload = 2.6f, ammo = AmmoType.Pistol, magazine = 5, pellets = 8, burst = 1, noise = 1f, sell = 270, buy = 1000, level = 3,
+                reload = 2.6f, ammo = AmmoType.Pistol, magazine = 5, pellets = 8, burst = 1, noise = 1f, sell = 105, buy = 1500, level = 3,
                 coins = 450, seconds = 150, size = new Vector2Int(4, 1), parts = new[] { ("scrap", 8), ("metal", 8) } },
             new Gun { id = "burst_carbine", asset = "BurstCarbine", name = "Burst Carbine", about = "Three rounds per pull, one hole if you hold still.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Rare, damage = 12f, interval = 0.58f, range = 16f, speed = 34f, spread = 2f,
-                reload = 2f, ammo = AmmoType.Rifle, magazine = 24, pellets = 1, burst = 3, burstInterval = 0.07f, noise = 1f, sell = 300, buy = 1100, level = 3,
+                reload = 2f, ammo = AmmoType.Rifle, magazine = 24, pellets = 1, burst = 3, burstInterval = 0.07f, noise = 1f, sell = 115, buy = 1650, level = 3,
                 coins = 500, seconds = 180, size = new Vector2Int(4, 2), parts = new[] { ("metal", 9), ("electronics", 2) } },
             new Gun { id = "drumbeat_smg", asset = "DrumbeatSmg", name = "Drumbeat SMG", about = "Fifty heavy rounds, one steady beat.",
                 kind = WeaponClass.Pistol, rarity = Rarity.Epic, damage = 10f, interval = 0.11f, range = 12f, speed = 25f, spread = 6f,
-                reload = 2.8f, ammo = AmmoType.Pistol, magazine = 50, pellets = 1, burst = 1, noise = 1f, sell = 650, buy = 2300, level = 4,
+                reload = 2.8f, ammo = AmmoType.Pistol, magazine = 50, pellets = 1, burst = 1, noise = 1f, sell = 250, buy = 4500, level = 4,
                 coins = 1100, seconds = 240, size = new Vector2Int(4, 2), parts = new[] { ("metal", 12), ("scrap", 8) } },
             new Gun { id = "breacher", asset = "Breacher", name = "Breacher", about = "A shotgun that forgot how to stop.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Epic, damage = 7f, interval = 0.42f, range = 8f, speed = 25f, spread = 24f,
-                reload = 3.2f, ammo = AmmoType.Pistol, magazine = 12, pellets = 7, burst = 1, noise = 1.1f, sell = 720, buy = 2800, level = 4,
+                reload = 3.2f, ammo = AmmoType.Pistol, magazine = 12, pellets = 7, burst = 1, noise = 1.1f, sell = 270, buy = 5400, level = 4,
                 coins = 1250, seconds = 300, size = new Vector2Int(4, 2), parts = new[] { ("metal", 14), ("electronics", 2) } },
             new Gun { id = "battle_rifle", asset = "BattleRifle", name = "Battle Rifle", about = "Big rounds, no hurry. Goes where you point it.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Epic, damage = 25f, interval = 0.25f, range = 18f, speed = 36f, spread = 2f,
-                reload = 2.4f, ammo = AmmoType.Rifle, magazine = 20, pellets = 1, burst = 1, noise = 1.1f, sell = 850, buy = 3200, level = 4,
+                reload = 2.4f, ammo = AmmoType.Rifle, magazine = 20, pellets = 1, burst = 1, noise = 1.1f, sell = 300, buy = 6200, level = 4,
                 coins = 1450, seconds = 360, size = new Vector2Int(5, 2), parts = new[] { ("metal", 14), ("electronics", 4) } },
             // slower than the Grinder, but it reaches further and stays on the target
             new Gun { id = "harvester_lmg", asset = "HarvesterLmg", name = "Harvester LMG", about = "Belt-fed. Mows from one end of the street to the other.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Epic, damage = 16f, interval = 0.125f, range = 17f, speed = 32f, spread = 4.5f,
-                reload = 4.2f, ammo = AmmoType.Rifle, magazine = 60, pellets = 1, burst = 1, noise = 1.2f, sell = 980, buy = 3800, level = 5,
+                reload = 4.2f, ammo = AmmoType.Rifle, magazine = 60, pellets = 1, burst = 1, noise = 1.2f, sell = 330, buy = 7500, level = 5,
                 coins = 1700, seconds = 420, size = new Vector2Int(5, 2), parts = new[] { ("metal", 18), ("scrap", 10) } },
             new Gun { id = "longshot", asset = "Longshot", name = "Longshot .50", about = "One round, one problem less. The whole map hears it.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Legendary, damage = 140f, interval = 2f, range = 26f, speed = 70f, spread = 0f,
-                reload = 3.2f, ammo = AmmoType.Rifle, magazine = 5, pellets = 1, burst = 1, noise = 1.4f, sell = 1800, buy = 7000, level = 5,
+                reload = 3.2f, ammo = AmmoType.Rifle, magazine = 5, pellets = 1, burst = 1, noise = 1.4f, sell = 700, buy = 15000, level = 5,
                 coins = 3000, seconds = 780, size = new Vector2Int(5, 2), parts = new[] { ("metal", 20), ("electronics", 10) } },
         };
 
@@ -120,6 +120,8 @@ namespace Dustline.EditorTools
             // the containers (calls AddLoot), then the tiers that are filled by rarity
             EconomyLoot.Apply();
             CombatContentBuilder.BuildLootTiers();
+            EconomyBaseline.Apply();
+            ForgeRecipeBuilder.Apply();
             AssetDatabase.SaveAssets();
             Debug.Log($"Weapon pack 2 built: {Guns.Length} weapons.");
         }

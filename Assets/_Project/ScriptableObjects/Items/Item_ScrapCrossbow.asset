@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 1
   tags: 0
   maxStack: 1
-  sellValue: 85
+  sellValue: 45
   description: Leaf springs and a string. Nobody hears it coming.
   buyPrice: 340
   equipSlot: 1

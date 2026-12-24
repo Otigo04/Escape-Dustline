@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 1
   tags: 0
   maxStack: 1
-  sellValue: 80
+  sellValue: 35
   description: Light soles and a tight lace. Made for running. Absorbs 10% damage.
   buyPrice: 320
   equipSlot: 4

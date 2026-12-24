@@ -62,9 +62,11 @@ namespace Dustline.BaseBuilding
         public static int CraftBatch(int level) => Batch[Clamp(level)];
 
         // Locker: the safe pockets that keep their content when the player dies in a raid (T5, GDD: 4 places).
-        // 4 at level 1, one more per level, 13 at level 10.
-        // 4 at level 1, one more on every even level, 9 at level 10: a big safe would take the sting out of dying
-        public static int SafeSlots(int level) => 3 + (Clamp(level) + 2) / 2;
+        // 4 at level 1, one more at level 3, 5, 7 and 9, 8 at level 10: a big safe would take the sting out of dying
+        // (feedback 0.6.1: 9 to 10 cells after three hours).
+        public static int SafeSlots(int level) => 3 + (Clamp(level) + 1) / 2;
+        // up to version 0.6.2; files from then keep their cells
+        public static int OldSafeSlots(int level) => 3 + (Clamp(level) + 2) / 2;
 
         // One line about what the building does at a level, for the upgrade card.
         public static string Effect(string id, int level)
@@ -75,7 +77,9 @@ namespace Dustline.BaseBuilding
                 case "weapon_forge":
                 case "armor_forge":
                     int faster = (int)Math.Round((1f - CraftTimeFactor(level)) * 100f);
-                    return faster > 0 ? $"Craft up to {CraftBatch(level)} at once, {faster}% faster" : $"Craft up to {CraftBatch(level)} at once";
+                    string gear = level >= Crafting.CraftingService.LegendaryForge ? "Legendary" : level >= Crafting.CraftingService.EpicForge ? "Epic"
+                        : level >= Crafting.CraftingService.RareForge ? "Rare" : "Uncommon";
+                    return $"{gear} gear, up to {CraftBatch(level)} at once" + (faster > 0 ? $", {faster}% faster" : "");
                 case "container": return $"{SafeSlots(level)} safe slots";
                 default: return string.Empty;
             }

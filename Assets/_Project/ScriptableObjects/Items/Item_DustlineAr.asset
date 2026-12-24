@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 4
   tags: 0
   maxStack: 1
-  sellValue: 1500
+  sellValue: 600
   description: The best the forge can make.
-  buyPrice: 4500
+  buyPrice: 12000
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: 1001a83b10dc0e440a160b023b7ab86f, type: 2}

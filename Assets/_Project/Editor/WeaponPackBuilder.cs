@@ -38,36 +38,36 @@ namespace Dustline.EditorTools
         {
             new Gun { id = "sawed_off", asset = "SawedOff", name = "Sawed-Off", about = "Two barrels, no manners. Deadly up close.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Uncommon, damage = 9f, interval = 0.9f, range = 8f, speed = 24f, spread = 24f,
-                reload = 1.8f, ammo = AmmoType.Pistol, magazine = 2, pellets = 6, sell = 140, coins = 200, seconds = 60, beam = None,
+                reload = 1.8f, ammo = AmmoType.Pistol, magazine = 2, pellets = 6, sell = 50, coins = 200, seconds = 60, beam = None,
                 size = new Vector2Int(3, 1), parts = new[] { ("scrap", 6), ("metal", 3) } },
             new Gun { id = "hand_cannon", asset = "HandCannon", name = "Hand Cannon", about = "Kicks like a mule, hits like two.",
                 kind = WeaponClass.Pistol, rarity = Rarity.Rare, damage = 42f, interval = 0.75f, range = 13f, speed = 30f, spread = 2f,
-                reload = 1.8f, ammo = AmmoType.Pistol, magazine = 7, pellets = 1, sell = 320, coins = 500, seconds = 90, beam = None,
+                reload = 1.8f, ammo = AmmoType.Pistol, magazine = 7, pellets = 1, sell = 110, coins = 500, seconds = 90, beam = None,
                 size = new Vector2Int(2, 1), parts = new[] { ("scrap", 6), ("metal", 6) } },
             new Gun { id = "arc_pistol", asset = "ArcPistol", name = "Arc Pistol", about = "Old-world tech. Spits charged light.",
                 kind = WeaponClass.Pistol, rarity = Rarity.Rare, damage = 18f, interval = 0.25f, range = 12f, speed = 34f, spread = 1.5f,
-                reload = 1.2f, ammo = AmmoType.Energy, magazine = 20, pellets = 1, sell = 380, coins = 600, seconds = 120,
+                reload = 1.2f, ammo = AmmoType.Energy, magazine = 20, pellets = 1, sell = 130, coins = 600, seconds = 120,
                 beam = new Color(0.2f, 0.9f, 1f, 1f), size = new Vector2Int(2, 1), parts = new[] { ("electronics", 4), ("metal", 4) } },
             new Gun { id = "ridge_dmr", asset = "RidgeCarbine", name = "Ridge Carbine", about = "One careful shot after another.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Epic, damage = 32f, interval = 0.45f, range = 19f, speed = 36f, spread = 1f,
-                reload = 2.2f, ammo = AmmoType.Rifle, magazine = 15, pellets = 1, sell = 700, coins = 1200, seconds = 240, beam = None,
+                reload = 2.2f, ammo = AmmoType.Rifle, magazine = 15, pellets = 1, sell = 260, coins = 1200, seconds = 240, beam = None,
                 size = new Vector2Int(5, 1), parts = new[] { ("metal", 10), ("electronics", 3) } },
             new Gun { id = "grinder_lmg", asset = "Grinder", name = "Grinder LMG", about = "Eighty rounds and no reason to stop.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Epic, damage = 13f, interval = 0.09f, range = 15f, speed = 30f, spread = 7f,
-                reload = 3.6f, ammo = AmmoType.Rifle, magazine = 80, pellets = 1, sell = 900, coins = 1600, seconds = 360, beam = None,
+                reload = 3.6f, ammo = AmmoType.Rifle, magazine = 80, pellets = 1, sell = 310, coins = 1600, seconds = 360, beam = None,
                 size = new Vector2Int(5, 2), parts = new[] { ("metal", 14), ("scrap", 10) } },
             new Gun { id = "tesla_scatter", asset = "TeslaScatter", name = "Tesla Scatter", about = "A fistful of lightning.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Epic, damage = 14f, interval = 0.6f, range = 9f, speed = 28f, spread = 28f,
-                reload = 2f, ammo = AmmoType.Energy, magazine = 10, pellets = 5, sell = 1000, coins = 1800, seconds = 360,
+                reload = 2f, ammo = AmmoType.Energy, magazine = 10, pellets = 5, sell = 340, coins = 1800, seconds = 360,
                 beam = new Color(0.62f, 0.45f, 1f, 1f), size = new Vector2Int(4, 2), parts = new[] { ("electronics", 8), ("metal", 6) } },
             new Gun { id = "plasma_rifle", asset = "PlasmaRifle", name = "Plasma Rifle", about = "Slow green bolts that melt armor and pride.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Epic, damage = 40f, interval = 0.35f, range = 15f, speed = 20f, spread = 2f,
-                reload = 2f, ammo = AmmoType.Energy, magazine = 24, pellets = 1, sell = 1300, coins = 2200, seconds = 480,
+                reload = 2f, ammo = AmmoType.Energy, magazine = 24, pellets = 1, sell = 400, coins = 2200, seconds = 480,
                 beam = new Color(0.45f, 1f, 0.3f, 1f), size = new Vector2Int(4, 2), parts = new[] { ("electronics", 10), ("metal", 10) } },
             // pierces two bodies and the tank's plate (pierce = 2, set by Dustline > Build Enemy Roster); no longer one-shots raiders
             new Gun { id = "rail_gun", asset = "RailGun", name = "Rail Gun", about = "Through the plate, through him, through the one behind.",
                 kind = WeaponClass.Rifle, rarity = Rarity.Legendary, damage = 52f, interval = 0.6f, range = 22f, speed = 80f, spread = 0f,
-                reload = 2.8f, ammo = AmmoType.Energy, magazine = 6, pellets = 1, sell = 2200, coins = 3500, seconds = 900,
+                reload = 2.8f, ammo = AmmoType.Energy, magazine = 6, pellets = 1, sell = 800, coins = 3500, seconds = 900,
                 beam = new Color(1f, 0.3f, 0.75f, 1f), size = new Vector2Int(5, 2), parts = new[] { ("electronics", 16), ("metal", 14) } },
         };
 
@@ -122,6 +122,7 @@ namespace Dustline.EditorTools
             Times();
             AddToCatalogs(made, recipes, cell);
             EconomyBaseline.Apply();
+            ForgeRecipeBuilder.Apply();
             AssetDatabase.SaveAssets();
             Debug.Log($"Weapon pack built: {Guns.Length} weapons and energy cells.");
         }

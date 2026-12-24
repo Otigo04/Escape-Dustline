@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 2
   tags: 0
   maxStack: 1
-  sellValue: 380
+  sellValue: 130
   description: Old-world tech. Spits charged light.
-  buyPrice: 1150
+  buyPrice: 1750
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: 14c6ba35f733e1a41ba2cd018526d0bb, type: 2}

@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 2
   tags: 0
   maxStack: 1
-  sellValue: 300
+  sellValue: 115
   description: Three rounds per pull, one hole if you hold still.
-  buyPrice: 1100
+  buyPrice: 1650
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: f71af080b81ffd8469556cc84dccf11a, type: 2}

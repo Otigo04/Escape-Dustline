@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 0
   maxStack: 1
-  sellValue: 650
+  sellValue: 250
   description: Fifty heavy rounds, one steady beat.
-  buyPrice: 2300
+  buyPrice: 4500
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: 041b657c1119bec41a03375d4e33dde3, type: 2}
