@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyDefinition
   displayName: Block Captain
   rank: 2
-  maxHealth: 650
-  moveSpeed: 2.8
+  maxHealth: 600
+  moveSpeed: 3
   detectionRange: 15
   preferredMinDistance: 5
   preferredMaxDistance: 10
@@ -23,7 +23,7 @@ MonoBehaviour:
   turnSpeed: 360
   weapon: {fileID: 11400000, guid: 9a73cc9a7a2a8470799a3b2d29bcc06b, type: 2}
   grenade: {fileID: 11400000, guid: 121e74638830c9f47a0545a08507a3b0, type: 2}
-  grenadeCooldown: 7
+  grenadeCooldown: 10
   corpse: {fileID: 11400000, guid: 366f82d999ee646d9b64a66e742be704, type: 2}
   role: 0
   aimLead: 0.75

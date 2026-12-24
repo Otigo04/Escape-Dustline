@@ -211,7 +211,7 @@ MonoBehaviour:
   - Extra_Vest
   - Extra_Glasses
   randomLook: 0
-  runSpeed: 3
+  runSpeed: 3.3
 --- !u!114 &8320855327852981183
 MonoBehaviour:
   m_ObjectHideFlags: 0

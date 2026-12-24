@@ -77,7 +77,7 @@ namespace Dustline.Raid
                 if (easy)
                     BeginnerValeria.Space(gameObject.scene.GetRootGameObjects(), player.transform.position, Save.GameSession.Current.Profile.Level, LastSeed);
                 else
-                    EnemyRange.Apply(gameObject.scene.GetRootGameObjects(), map, player.transform.position, NightRaid.Active, LastSeed);
+                    EnemyRange.Apply(gameObject.scene.GetRootGameObjects(), map, player.transform.position, NightRaid.Active, LastSeed, Enemies.BossGuards.Extra(map.Id));
                 break;
             }
         }

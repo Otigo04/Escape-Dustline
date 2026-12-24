@@ -171,7 +171,8 @@ namespace Dustline.Combat
                 Vector3 position = body.transform.position;
                 Vector3 offset = position - at;
                 offset.y = 0f;
-                float speed = BlastMath.ThrowSpeed(offset.magnitude, radius);
+                // a boss stands in the blast: it hurts him, but it does not break off what he is doing (trains and presses still throw him)
+                float speed = BlastMath.ThrowSpeed(offset.magnitude, radius) * Dustline.Enemies.HitWeight.Of(body.gameObject).Blast;
                 if (speed <= 0f || Shielded(at, body))
                     continue;
 

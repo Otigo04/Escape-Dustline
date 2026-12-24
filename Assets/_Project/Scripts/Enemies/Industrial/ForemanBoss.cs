@@ -20,8 +20,8 @@ namespace Dustline.Enemies
 
         const float SlamTrigger = 3f;
         public const float SlamWarn = 0.9f;
-        const float SlamEvery = 6f;
-        const float TapEvery = 25f;
+        const float SlamEvery = 4.5f;
+        const float TapEvery = 16f;
         const float TapWarn = 2f;
         public const float TapCall = 0.8f;
         public const float ShiftWarn = 1.4f;
@@ -39,6 +39,11 @@ namespace Dustline.Enemies
 
         public override BossKind Kind => BossKind.Foreman;
         protected override float[] PhaseAt => phases;
+        // whoever keeps away from the hammer gets it from above
+        protected override float VaultDamage => 32f;
+        protected override string VaultLine => "MIND YOUR HEAD!";
+        protected override BossMove VaultMove => BossMove.Slam;
+        protected override float BasePace => 1f + 0.12f * Phase;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => TapRequested = null;

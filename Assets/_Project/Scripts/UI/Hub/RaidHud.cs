@@ -389,7 +389,7 @@ namespace Dustline.UI
 
         void OnDamaged(Health source, DamageInfo info)
         {
-            float strength = FlashStrength(info.Amount * source.DamageTakenMultiplier, source.Max);
+            float strength = FlashStrength(source.LastTaken, source.Max);
             if (strength <= flashAlpha)
                 return;
             flashAlpha = strength;

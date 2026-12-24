@@ -22,14 +22,16 @@ namespace Dustline.Enemies
 
         public const float ChargeWarn = 0.9f;
         const float ChargeSpeed = 9f;
-        const float ChargeEvery = 9f;
+        const float ChargeEvery = 6.5f;
+        // below half his health a charge that hit no wall is followed by a second one
+        const float ChargeAgain = 0.5f;
         const float ChargeWidth = 2.2f;
         public const float MagnetWarn = 0.8f;
         public const float MagnetSeconds = 2f;
         const float MagnetSpeed = 2.2f;
         const float MagnetRange = 9f;
-        const float MagnetEvery = 14f;
-        const float CubeEvery = 10f;
+        const float MagnetEvery = 11f;
+        const float CubeEvery = 7f;
         public const float CubeWarn = 1.3f;
 
         static readonly float[] phases = { 0.5f };
@@ -44,10 +46,14 @@ namespace Dustline.Enemies
         Vector3 direction, last;
         CharacterController pulled;
         float way, start, nextCharge = float.PositiveInfinity, nextMagnet, nextCube;
-        bool struck;
+        bool struck, again, dizzy;
 
         public override BossKind Kind => BossKind.Compactor;
         protected override float[] PhaseAt => phases;
+        protected override float VaultDamage => 34f;
+        protected override string VaultLine => "FLATTEN!";
+        protected override BossMove VaultMove => BossMove.Warn;
+        protected override float BasePace => 1f + 0.2f * Phase;
         public bool IsStunned => charge.Step == ChargeStep.Stunned;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -140,12 +146,14 @@ namespace Dustline.Enemies
             // the frame in which the warning ends has no speed yet, but the run has begun
             if (speed > 0f || charge.Step == ChargeStep.Run)
             {
-                Self.AbilityMove(direction * speed);
+                // the lane says how far and how fast, whatever his pace
+                Self.AbilityMove(direction * (speed / Self.MovePace));
                 return;
             }
 
             if (charge.Step == ChargeStep.Stunned)
             {
+                dizzy = true;
                 if (running)
                 {
                     Show(BossMove.Stun);
@@ -166,7 +174,9 @@ namespace Dustline.Enemies
                 return;
             }
 
-            nextCharge = Time.time + ChargeEvery;
+            again = Phase > 0 && !again && !dizzy;
+            dizzy = false;
+            nextCharge = Time.time + (again ? ChargeAgain : ChargeEvery);
             if (shield != null)
                 shield.Lowered = false;
             AttackEnds();
@@ -214,6 +224,8 @@ namespace Dustline.Enemies
             if (age >= MagnetWarn + MagnetSeconds)
             {
                 nextMagnet = now + MagnetEvery;
+                // pulled in, now run him over
+                nextCharge = Mathf.Min(nextCharge, now + 1f);
                 AttackEnds();
             }
         }

@@ -26,9 +26,9 @@ namespace Dustline.Tests
         {
             (string name, Func<DifficultyRules.Row, float> of)[] columns =
             {
-                ("sent away", r => -r.SentAway), ("tier bonus", r => r.TierBonus), ("extra member", r => r.ExtraMember),
+                ("sent away", r => -r.SentAway), ("extra member", r => r.ExtraMember),
                 ("patrolmen", r => r.Patrols * r.PatrolSize), ("camps", r => r.CampsMin + r.CampsMax), ("specialists", r => r.Specialists),
-                ("alarm time", r => -r.AlarmSeconds), ("alarm squads", r => r.AlarmSquads), ("alarm reach", r => r.AlarmReach), ("most", r => r.Most)
+                ("alarm time", r => -r.AlarmSeconds), ("alarm reach", r => r.AlarmReach), ("most", r => r.Most)
             };
             foreach (var column in columns)
                 for (int i = 1; i < All.Length; i++)
@@ -37,6 +37,8 @@ namespace Dustline.Tests
             {
                 DifficultyRules.Row row = DifficultyRules.Of(All[i]), before = DifficultyRules.Of(All[i - 1]);
                 Assert.GreaterOrEqual(row.CampGuards, before.CampGuards);
+                Assert.GreaterOrEqual(row.AlarmSquads, before.AlarmSquads);
+                Assert.GreaterOrEqual(row.PatrolSize, before.PatrolSize);
                 Assert.GreaterOrEqual(row.CampsMin, before.CampsMin);
                 Assert.GreaterOrEqual(row.CampsMax, row.CampsMin);
             }
@@ -81,12 +83,17 @@ namespace Dustline.Tests
             }
         }
 
+        // How hard one enemy hits and how many are veterans has one source, by map: RaidThreat. It has to agree with the names.
         [Test]
-        public void TierBonus_OnlyOnRaidMaps()
+        public void ThreatOfTheMaps_AgreesWithTheirDifficulty()
         {
-            Assert.AreEqual(0f, DifficultyRules.TierBonus("Hub"));
-            Assert.AreEqual(0f, DifficultyRules.TierBonus(null));
-            Assert.AreEqual(DifficultyRules.Of(RaidDifficulty.VeryHard).TierBonus, DifficultyRules.TierBonus(CheckpointPlan.SceneName));
+            RaidMap[] maps = RaidMaps.All.Where(m => m.Available).ToArray();
+            foreach (RaidMap a in maps)
+                foreach (RaidMap b in maps.Where(b => b.Difficulty > a.Difficulty))
+                {
+                    Assert.Greater(Dustline.Enemies.RaidThreat.For(b.Id, 60).Damage, Dustline.Enemies.RaidThreat.For(a.Id, 60).Damage, $"{a.Id}, {b.Id}");
+                    Assert.GreaterOrEqual(Dustline.Enemies.RaidThreat.For(b.Id, 60).Elite, Dustline.Enemies.RaidThreat.For(a.Id, 60).Elite, $"{a.Id}, {b.Id}");
+                }
         }
     }
 }

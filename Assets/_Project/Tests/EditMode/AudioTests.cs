@@ -77,6 +77,7 @@ namespace Dustline.Tests
             Assert.AreEqual(MusicMood.Night, MusicDirector.Mood("Raid_Suburbs", 99f, 99f, 1f));
             Assert.AreEqual(MusicMood.Combat, MusicDirector.Mood("Raid", 3f, 99f, 1f));
             Assert.AreEqual(MusicMood.Boss, MusicDirector.Mood("Raid", 3f, 3f, 0f));
+            Assert.AreEqual(MusicMood.Combat, MusicDirector.Mood("Raid", 5f, 5f, 0f), "the boss is gone, his guards are not");
             Assert.AreEqual("amb_industrial", MusicDirector.Ambience("Raid_Industrial", 0f));
         }
 
@@ -136,6 +137,31 @@ namespace Dustline.Tests
             Assert.IsNull(MusicDirector.MapSet(MusicMood.Night, "Raid_Later"));
             Assert.IsNull(MusicDirector.MapSet(MusicMood.Combat, SceneNames.Raid));
             Assert.IsNull(MusicDirector.MapSet(MusicMood.Base, SceneNames.Base));
+        }
+
+        [Test]
+        public void Music_EveryBossHasHisOwn_LouderThanAnOrdinaryFight()
+        {
+            var files = new HashSet<string>();
+            foreach (string file in AudioFiles())
+                files.Add(Path.GetFileNameWithoutExtension(file));
+            var used = new HashSet<string>();
+            foreach (string scene in RaidScenes)
+            {
+                if (scene == SceneNames.RaidTutorial)
+                    continue;
+                IReadOnlyList<string> set = MusicDirector.MapSet(MusicMood.Boss, scene);
+                Assert.IsNotNull(set, scene);
+                foreach (string track in set)
+                {
+                    Assert.IsTrue(files.Contains(track), scene + ": " + track);
+                    used.Add(track);
+                }
+            }
+            foreach (string file in files)
+                if (file.StartsWith("music_boss_"))
+                    Assert.IsTrue(used.Contains(file), file + " is never played");
+            Assert.Greater(MusicDirector.Level(MusicMood.Boss), MusicDirector.Level(MusicMood.Combat) * 1.3f);
         }
 
         [Test]

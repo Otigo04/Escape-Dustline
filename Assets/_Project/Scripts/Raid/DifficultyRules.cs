@@ -2,9 +2,11 @@ using UnityEngine;
 
 namespace Dustline.Raid
 {
-    // What a difficulty is worth: one row per RaidDifficulty, everything that makes a map harder than the next one in one
-    // place (names, tiers, squads, patrols, camps, alarms). A map only says which row it is (RaidMap.Difficulty). Every
-    // column gets harder from row to row (DifficultyRulesTests).
+    // What a difficulty is worth: one row per RaidDifficulty with who stands on a map and how they work together: squads,
+    // patrols, camps, alarms, specialists. How hard one enemy hits, aims and shoots and how many are veterans is not here,
+    // that goes by map (Enemies.RaidThreat). A map only says which row it is (RaidMap.Difficulty). More enemies shall mean
+    // more fights, not one that nobody wins: groups stay small, and whoever is called comes one squad after the other.
+    // No column gets easier from row to row (DifficultyRulesTests).
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class DifficultyRules
     {
@@ -16,9 +18,7 @@ namespace Dustline.Raid
 
             // of the enemies in the scene at most so many are sent away before the raid (EnemyRange)
             public int SentAway;
-            // added to the difficulty of a squad's spot when veterans and champions are rolled (SquadTiers)
-            public float TierBonus;
-            // chance that a squad of the scene has one more man
+            // chance that a small squad of the scene (one or two) has one more man
             public float ExtraMember;
 
             // squads of the raiders that walk long rounds, on top of the scene
@@ -43,23 +43,23 @@ namespace Dustline.Raid
         {
             new Row
             {
-                Label = "Easy", Css = "easy", SentAway = 6, TierBonus = 0f, ExtraMember = 0f, Patrols = 0, PatrolSize = 0, CampsMin = 1, CampsMax = 1, CampGuards = 0,
+                Label = "Easy", Css = "easy", SentAway = 6, ExtraMember = 0f, Patrols = 0, PatrolSize = 0, CampsMin = 1, CampsMax = 1, CampGuards = 0,
                 Specialists = 0f, AlarmSeconds = 7f, AlarmSquads = 0, AlarmReach = 0f, Most = 17
             },
             new Row
             {
-                Label = "Medium", Css = "medium", SentAway = 5, TierBonus = 0.08f, ExtraMember = 0.15f, Patrols = 1, PatrolSize = 2, CampsMin = 1, CampsMax = 2, CampGuards = 0,
+                Label = "Medium", Css = "medium", SentAway = 5, ExtraMember = 0.15f, Patrols = 1, PatrolSize = 2, CampsMin = 1, CampsMax = 2, CampGuards = 0,
                 Specialists = 0.3f, AlarmSeconds = 5.5f, AlarmSquads = 1, AlarmReach = 45f, Most = 30
             },
             new Row
             {
-                Label = "Hard", Css = "hard", SentAway = 4, TierBonus = 0.18f, ExtraMember = 0.3f, Patrols = 2, PatrolSize = 2, CampsMin = 2, CampsMax = 3, CampGuards = 1,
-                Specialists = 0.5f, AlarmSeconds = 4.5f, AlarmSquads = 2, AlarmReach = 60f, Most = 40
+                Label = "Hard", Css = "hard", SentAway = 4, ExtraMember = 0.3f, Patrols = 2, PatrolSize = 2, CampsMin = 2, CampsMax = 3, CampGuards = 1,
+                Specialists = 0.5f, AlarmSeconds = 4.5f, AlarmSquads = 1, AlarmReach = 60f, Most = 40
             },
             new Row
             {
-                Label = "Very Hard", Css = "veryhard", SentAway = 3, TierBonus = 0.32f, ExtraMember = 0.5f, Patrols = 3, PatrolSize = 3, CampsMin = 3, CampsMax = 3, CampGuards = 2,
-                Specialists = 0.7f, AlarmSeconds = 3.5f, AlarmSquads = 3, AlarmReach = 80f, Most = 48
+                Label = "Very Hard", Css = "veryhard", SentAway = 3, ExtraMember = 0.5f, Patrols = 3, PatrolSize = 3, CampsMin = 3, CampsMax = 3, CampGuards = 1,
+                Specialists = 0.7f, AlarmSeconds = 3.5f, AlarmSquads = 2, AlarmReach = 80f, Most = 48
             }
         };
 
@@ -74,12 +74,5 @@ namespace Dustline.Raid
 
         // The fewest enemies of the scene that stay: the map's own number, or more where the difficulty sends fewer away.
         public static int Fewest(RaidMap map) => map == null ? 0 : Mathf.Min(map.EnemiesMax, Mathf.Max(map.EnemiesMin, map.EnemiesMax - Of(map).SentAway));
-
-        // For SquadTiers. 0 in a scene that is no raid map, in the arena and for beginners in Valeria.
-        public static float TierBonus(string scene)
-        {
-            RaidMap map = Cheats.ArenaSession.Active ? null : RaidMaps.ForScene(scene);
-            return map == null ? 0f : Of(map).TierBonus;
-        }
     }
 }

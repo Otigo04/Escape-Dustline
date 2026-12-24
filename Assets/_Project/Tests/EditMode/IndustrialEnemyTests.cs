@@ -104,8 +104,8 @@ namespace Dustline.Tests
         [Test]
         public void Dynamo_TakesLittle_WhileABoxLives()
         {
-            Assert.AreEqual(0.3f, BossMath.ShieldedBy(3));
-            Assert.AreEqual(0.3f, BossMath.ShieldedBy(1));
+            Assert.AreEqual(0.5f, BossMath.ShieldedBy(3));
+            Assert.AreEqual(0.5f, BossMath.ShieldedBy(1));
             Assert.AreEqual(1f, BossMath.ShieldedBy(0));
         }
 

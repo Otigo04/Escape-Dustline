@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Dustline.Enemies
 {
-    public enum BossKind { Foreman, Dynamo, Compactor, Reaper, Switchman, Poacher, Powderman, Bullnuss, Paulingo, Dschungelmungel }
+    public enum BossKind { Foreman, Dynamo, Compactor, Reaper, Switchman, Poacher, Powderman, Bullnuss, Paulingo, Dschungelmungel, Warlord, Captain }
 
     // The clips of the bosses (tools/blender/boss_anim.py). In BossClips a clip is called like the boss and the move:
     // Foreman_Slam.
@@ -64,7 +64,10 @@ namespace Dustline.Enemies
 
         public static bool IsBase(BossMove move) => move >= BossMove.Idle && move <= BossMove.Link;
 
-        public static bool HasBase(BossKind boss, BossMove move) => IsBase(move) && (move != BossMove.Link || boss == BossKind.Dynamo);
+        // The first two bosses fight with the ordinary figure and have no clips of their own.
+        public static bool HasClips(BossKind boss) => boss != BossKind.Warlord && boss != BossKind.Captain;
+
+        public static bool HasBase(BossKind boss, BossMove move) => HasClips(boss) && IsBase(move) && (move != BossMove.Link || boss == BossKind.Dynamo);
 
         // The name of the clip, null if this boss has no such move.
         public static string Clip(BossKind boss, BossMove move) =>
@@ -72,6 +75,9 @@ namespace Dustline.Enemies
 
         public static bool TryGet(BossKind boss, BossMove move, out BossMoveInfo info)
         {
+            info = default;
+            if (!HasClips(boss))
+                return false;
             bool foreman = boss == BossKind.Foreman, dynamo = boss == BossKind.Dynamo, compactor = boss == BossKind.Compactor, reaper = boss == BossKind.Reaper, switchman = boss == BossKind.Switchman, poacher = boss == BossKind.Poacher, powderman = boss == BossKind.Powderman, bullnuss = boss == BossKind.Bullnuss, paulingo = boss == BossKind.Paulingo, mungel = boss == BossKind.Dschungelmungel;
             switch (move)
             {
