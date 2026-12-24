@@ -44,6 +44,16 @@ namespace Dustline.UI
             return string.IsNullOrEmpty(title) ? id : title;
         }
 
+        // What the next level brings. The locker gets a slot only every second level: then it says when.
+        public static string NextEffect(Save.GameState state, string id, int level)
+        {
+            string now = state.BuildingEffect(id, level);
+            for (int l = level + 1; l <= BuildingLevels.MaxLevel; l++)
+                if (state.BuildingEffect(id, l) != now)
+                    return (l == level + 1 ? "Next: " : $"Level {l}: ") + state.BuildingEffect(id, l);
+            return "";
+        }
+
         // True if at least one upgrade could start right now (the red dot on the camp button).
         public static bool AnyUpgradeReady(Save.GameState state)
         {
@@ -142,7 +152,7 @@ namespace Dustline.UI
 
             card.Add(UiKit.Text(state.BuildingEffect(id, level), "item-card-sub", "camp-effect"));
             if (!max)
-                card.Add(UiKit.Text("Next: " + state.BuildingEffect(id, next), "item-card-sub", "camp-next"));
+                card.Add(UiKit.Text(NextEffect(state, id, level), "item-card-sub", "camp-next"));
 
             var foot = UiKit.Div("item-card-foot");
             if (state.Buildings.IsUpgrading(id))

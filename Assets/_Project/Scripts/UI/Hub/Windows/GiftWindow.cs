@@ -353,6 +353,7 @@ namespace Dustline.UI
             var rewardRow = UiKit.Div("pass-rewards");
             foreach (PassReward r in rewards)
                 rewardRow.Add(RewardView(claimed ? r : Paid(r)));
+            rewardRow.EnableInClassList("two", rewards.Count > 1);
             cell.Add(rewardRow);
 
             var state = UiKit.Div("pass-cell-state");

@@ -78,6 +78,9 @@
 .pass-reward { min-width: 92px; max-width: 190px; margin: 0 2px; align-items: center; }
 .pass-reward-icon { width: 84px; height: 84px; -unity-background-scale-mode: scale-to-fit; }
 .pass-reward-text { font-size: 24px; color: rgb(255, 255, 255); -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; max-width: 190px; }
+/* two rewards share a card: a long name takes two lines */
+.pass-rewards.two .pass-reward { max-width: 98px; }
+.pass-rewards.two .pass-reward-text { max-width: 98px; white-space: normal; font-size: 21px; }
 .pass-reward.perk .pass-reward-icon { border-radius: 42px; border-width: 3px; border-color: rgb(255, 214, 120); }
 .pass-level { font-size: 26px; color: rgb(255, 178, 74); -unity-font-style: bold; -unity-text-align: middle-center; }
 .pass-reward.rarity-legendary .pass-reward-text { color: rgb(255, 196, 80); }
