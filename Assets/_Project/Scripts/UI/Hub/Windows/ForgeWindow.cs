@@ -109,7 +109,7 @@ namespace Dustline.UI
 
         VisualElement CreateCard(CraftingRecipe recipe)
         {
-            int most = CraftingService.MaxBatch(Ctx.State, workshop);
+            int most = CraftingService.MaxBatch(Ctx.State, recipe);
             int batch = BatchOf(recipe);
             CraftResult check = CraftingService.Check(Ctx.State, recipe, batch);
             ItemDefinition output = recipe.Output;
@@ -156,7 +156,7 @@ namespace Dustline.UI
         // Ammunition, grenades and the like start with three at once, gear with one.
         int BatchOf(CraftingRecipe recipe)
         {
-            int most = CraftingService.MaxBatch(Ctx.State, workshop);
+            int most = CraftingService.MaxBatch(Ctx.State, recipe);
             if (batches.TryGetValue(recipe, out int wanted))
                 return Mathf.Clamp(wanted, 1, most);
             return recipe.Output.MaxStack > 1 ? Mathf.Clamp(CraftingService.Affordable(Ctx.State, recipe), 1, 3) : 1;

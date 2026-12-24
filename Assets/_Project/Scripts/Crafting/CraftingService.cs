@@ -28,6 +28,10 @@ namespace Dustline.Crafting
         public static int MaxBatch(GameState state, Workshop workshop) =>
             BaseBuilding.BuildingLevels.CraftBatch(state.Buildings.Level(BuildingId(workshop)));
 
+        // Ammunition, grenades and the like are made in batches; weapons and armor one piece per job, so gear never arrives in heaps.
+        public static int MaxBatch(GameState state, CraftingRecipe recipe) =>
+            recipe.Output != null && recipe.Output.Category == ItemCategory.Equipment ? 1 : MaxBatch(state, recipe.Workshop);
+
         // How long a recipe takes in this camp's forge. In a batch every piece after the first takes half the time.
         public static int Seconds(GameState state, CraftingRecipe recipe, int batch = 1)
         {
@@ -38,7 +42,7 @@ namespace Dustline.Crafting
         // The biggest batch the materials, the coins and the forge allow right now (0 if not even one).
         public static int Affordable(GameState state, CraftingRecipe recipe)
         {
-            int most = MaxBatch(state, recipe.Workshop);
+            int most = MaxBatch(state, recipe);
             if (recipe.CoinCost > 0)
                 most = System.Math.Min(most, state.Wallet.Coins / recipe.CoinCost);
             foreach (Ingredient ingredient in recipe.Ingredients)
@@ -58,7 +62,7 @@ namespace Dustline.Crafting
 
         public static CraftResult Check(GameState state, CraftingRecipe recipe, int batch = 1)
         {
-            if (recipe == null || recipe.Output == null || batch < 1 || batch > MaxBatch(state, recipe.Workshop))
+            if (recipe == null || recipe.Output == null || batch < 1 || batch > MaxBatch(state, recipe))
                 return CraftResult.InvalidRecipe;
 
             if (JobCount(state, recipe.Workshop) >= CraftPlaces.Unlocked(state))

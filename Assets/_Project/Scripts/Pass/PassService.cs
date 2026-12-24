@@ -320,8 +320,9 @@ namespace Dustline.Pass
             if (!Rewards.CanFit(rewards))
                 return PassResult.StorageFull;
 
-            Pay(rewards, null);
+            // marked before it is paid: paying tells the windows, and nothing may claim it a second time from there
             (premium ? Save.claimedPremium : Save.claimedFree).Add(tier);
+            Pay(rewards, null);
             changed?.Invoke();
             return PassResult.Ok;
         }
@@ -335,8 +336,8 @@ namespace Dustline.Pass
             if (!Rewards.CanFit(P.overflow.reward))
                 return PassResult.StorageFull;
 
-            Pay(P.overflow.reward, null);
             Save.overflowClaimed++;
+            Pay(P.overflow.reward, null);
             changed?.Invoke();
             return PassResult.Ok;
         }

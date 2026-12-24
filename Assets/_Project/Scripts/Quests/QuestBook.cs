@@ -546,20 +546,20 @@ namespace Dustline.Quests
         }
 
         // Gives what is owed and fits: items the game knows now (a later build) and storage room. True if anything moved.
+        // A debt is struck off before it is paid: storing the item tells the camp's windows, those ask for the quests, and that
+        // comes back in here. With the debt still open every reward was paid again and again until the storage was full.
         public bool PayOwed()
         {
             bool moved = false;
             foreach (SavedOwed o in new List<SavedOwed>(Save.owed))
             {
-                if (!world.ItemExists(o.item))
+                if (!world.ItemExists(o.item) || !Save.owed.Remove(o) || o.count <= 0)
                     continue;
                 int left = world.Give(o.item, o.count);
-                if (left == o.count)
-                    continue;
-                moved = true;
-                o.count = left;
+                moved |= left < o.count;
+                if (left > 0)
+                    Owe(o.item, left);
             }
-            Save.owed.RemoveAll(o => o.count <= 0);
             return moved;
         }
 

@@ -99,10 +99,11 @@ namespace Dustline.Mail
             if (!rewards.CanFit(m.attachments))
                 return MailResult.StorageFull;
 
-            foreach (PassReward r in m.attachments)
-                rewards.Grant(r);
+            // marked before it is paid: paying tells the windows, and nothing may claim it a second time from there
             m.claimed = true;
             m.read = true;
+            foreach (PassReward r in m.attachments)
+                rewards.Grant(r);
             changed?.Invoke();
             return MailResult.Ok;
         }
