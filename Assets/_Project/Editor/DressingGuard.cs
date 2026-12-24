@@ -37,7 +37,7 @@ namespace Dustline.EditorTools
         // ----- the finished map (MapAudit) -----
 
         static readonly Regex Dressing = new Regex("Dressing|Chunk|Small Things|Yard|Pieces");
-        static readonly Regex NotDressing = new Regex("^(Buildings|Storeys|Edge|Colliders)$|Ramp|Lake|Chunk Floor|Ground|Forest|Chunk Edge");
+        static readonly Regex NotDressing = new Regex("^(Buildings|Storeys|Edge|Colliders|Quay|Tunnel)$|Ramp|Lake|Chunk Floor|Ground|Forest|Chunk Edge");
 
         static bool Under(Transform t, Regex name)
         {
@@ -48,6 +48,11 @@ namespace Dustline.EditorTools
         }
 
         public static bool IsDressing(Transform t) => t.name.StartsWith("Chunk Inside") || Under(t, Dressing) && !Under(t, NotDressing);
+
+        // A landmark in one piece (Place_Kennels, Town_Theatre) is drawn by a chunk that hangs right beside its own walls. The
+        // furniture of a house is a chunk of its own and stays checked.
+        public static bool SameModel(Transform drawn, Transform wall) =>
+            drawn.name.StartsWith("Chunk ") && !drawn.name.StartsWith("Chunk Inside") && wall.parent != null && drawn.parent == wall.parent;
 
         // The walls of buildings: those of a prop (a bus stop, a stall) are drawn by the same chunk as the prop.
         public static List<(BoxCollider box, WallCut.Wall wall)> BuildingWalls()

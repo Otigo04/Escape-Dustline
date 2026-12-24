@@ -409,7 +409,7 @@ namespace Dustline.EditorTools
 
         static void Places(string sceneName, Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
         {
-            void Check(string what, Vector3 at, float within)
+            bool Open(Vector3 at, float within)
             {
                 int r = Mathf.CeilToInt(within / Cell);
                 Vector3Int middle = Key(at);
@@ -417,8 +417,14 @@ namespace Dustline.EditorTools
                     for (int z = -r; z <= r; z++)
                         for (int y = -1; y <= 1; y++)
                             if (x * x + z * z <= r * r && wide.Contains(middle + new Vector3Int(x, y, z)))
-                                return;
-                text.AppendLine($"START\t{Say(at)}\t{what}");
+                                return true;
+                return false;
+            }
+
+            void Check(string what, Vector3 at, float within)
+            {
+                if (!Open(at, within))
+                    text.AppendLine($"START\t{Say(at)}\t{what}");
             }
 
             Raid.RaidMap map = Raid.RaidMaps.All.FirstOrDefault(m => m.Scene == sceneName);
@@ -426,9 +432,14 @@ namespace Dustline.EditorTools
             {
                 for (int i = 0; i < map.Spawns.Length; i++)
                     Check("start " + i, new Vector3(map.Spawns[i].x, 0f, map.Spawns[i].y), 0.25f);
-                // they are moved to the NavMesh when they are used
+                // they are moved to the NavMesh when they are used, on the storey that has one there (RaidEscalation.SampleSpot):
+                // the terrace and the rim of the quarry lie higher up
                 for (int i = 0; i < map.ReinforcementSpots.Length; i++)
-                    Check("reinforcements " + i, new Vector3(map.ReinforcementSpots[i].x, 0f, map.ReinforcementSpots[i].y), 3f);
+                {
+                    var spot = new Vector3(map.ReinforcementSpots[i].x, 0f, map.ReinforcementSpots[i].y);
+                    if (!Enumerable.Range(0, World.Storeys.MaxFloor + 1).Any(floor => Open(spot + Vector3.up * (floor * World.Storeys.Height), 3f)))
+                        text.AppendLine($"START\t{Say(spot)}\treinforcements {i}");
+                }
             }
             foreach (Raid.ExtractionZone exit in Object.FindObjectsByType<Raid.ExtractionZone>(FindObjectsInactive.Exclude))
                 Check(exit.name, exit.transform.position, 0.8f);
@@ -691,6 +702,9 @@ namespace Dustline.EditorTools
                 int[] corners = mesh.triangles;
                 foreach (var (box, wall) in near)
                 {
+                    // the parts of one model may touch
+                    if (DressingGuard.SameModel(r.transform, box.transform))
+                        continue;
                     var cells = new HashSet<Vector3Int>();
                     for (int i = 0; i + 2 < corners.Length; i += 3)
                     {
