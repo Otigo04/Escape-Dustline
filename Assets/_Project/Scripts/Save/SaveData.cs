@@ -92,6 +92,8 @@ namespace Dustline.Save
 
         // Renown, the endless coin sink (T8). Older files start at 0.
         public int renownLevel;
+        // how far renown was explained (Profile.RenownIntro). Older files lack it: it is explained once.
+        public int renownIntro;
         public long renownProgress;
         public long renownDonated;
 

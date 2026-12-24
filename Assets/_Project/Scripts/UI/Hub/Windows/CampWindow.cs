@@ -53,17 +53,31 @@ namespace Dustline.UI
             return false;
         }
 
+        // True while the page is open and was never looked at (the red dot on the camp button and on the tab).
+        public static bool RenownWaiting(Save.GameState state) =>
+            RenownIntro.Waiting(state.RenownIntro, state.Profile.Level, state.Renown);
+
+        bool RenownOpen => RenownIntro.Open(Ctx.State.Profile.Level, Ctx.State.Renown);
+
+        public override void OnOpen() => ExplainOnce();
+
         public override void Build(VisualElement body)
         {
+            if (!RenownOpen)
+                page = Page.Buildings;
             body.AddToClassList("camp-body");
             var bar = UiKit.Div("inv-bar");
             var tabs = UiKit.Div("tabs");
             foreach (Page value in System.Enum.GetValues(typeof(Page)))
             {
                 Page wanted = value;
-                var tab = UiKit.Btn(wanted.ToString(), () => { page = wanted; Ctx.Host.Rebuild(); }, "tab", "plain");
+                bool closed = wanted == Page.Renown && !RenownOpen;
+                var tab = UiKit.Btn(closed ? $"{wanted}  (level {RenownIntro.FromLevel})" : wanted.ToString(), () => { page = wanted; Ctx.Host.Rebuild(); ExplainOnce(); }, "tab", "plain");
                 tab.name = "camp-tab-" + wanted.ToString().ToLowerInvariant();
                 tab.EnableInClassList("selected", wanted == page);
+                tab.SetEnabled(!closed);
+                if (wanted == Page.Renown && RenownWaiting(Ctx.State))
+                    UiKit.AddDot(tab, "tab-dot");
                 tabs.Add(tab);
             }
             bar.Add(tabs);
@@ -81,6 +95,9 @@ namespace Dustline.UI
             }
             else
             {
+                var help = UiKit.Btn("?", ShowIntro, "btn-small", "plain", "renown-help");
+                help.name = "renown-help";
+                bar.Add(help);
                 body.Add(bar);
                 BuildRenown(body);
             }
@@ -237,6 +254,55 @@ namespace Dustline.UI
         }
 
         // ----- Renown -----
+
+        // The first look at the page comes with the explanation.
+        void ExplainOnce()
+        {
+            if (page == Page.Renown && RenownOpen && RenownIntro.Explain(Ctx.State.RenownIntro))
+                ShowIntro();
+        }
+
+        // What it is, how you get it, what it gives. Mara speaks; read once it stays away, the ? brings it back.
+        void ShowIntro()
+        {
+            var card = UiKit.Div("popup-card", "renown-intro");
+            var head = UiKit.Div("renown-intro-head");
+            var face = UiKit.Div("speech-face", "renown-intro-face");
+            Portraits.Apply(face, "Mara");
+            head.Add(face);
+            var words = UiKit.Div("renown-intro-words");
+            words.Add(UiKit.Text("The camp remembers", "renown-intro-title"));
+            words.Add(UiKit.Text("\"Coins to spare? Give some to the camp. People here do not forget who helps.\"", "renown-intro-said"));
+            head.Add(words);
+            card.Add(head);
+
+            var cards = UiKit.Div("renown-intro-cards");
+            cards.Add(IntroCard("ui_flag", "What it is", "Your good name in the camp. It has levels of its own and never ends."));
+            cards.Add(IntroCard("ui_coin", "How you get it", $"Give coins. The first level costs {Renown.CostFor(0)}, each one {(Renown.Growth - 1.0) * 100.0:0}% more. Coins you give are gone for good."));
+            cards.Add(IntroCard("ui_gift", "What it gives you",
+                $"+{Percent(Renown.SellBonusPermillePerLevel)}% sell price per level, up to +{Renown.SellBonusPermille(Renown.SellBonusLevelCap) / 10}%. A frame for your profile. A decoration every {Renown.DecorationEvery} levels."));
+            card.Add(cards);
+
+            var ok = UiKit.Btn("Got it", Ctx.Host.HidePopup, "btn-primary", "plain", "renown-intro-ok");
+            ok.name = "renown-intro-ok";
+            card.Add(ok);
+            Ctx.Host.OnPopupDismissed(() =>
+            {
+                Ctx.Host.OnPopupDismissed(null);
+                if (Ctx.State.RenownIntro != RenownIntroStep.Over)
+                    Ctx.State.SetRenownIntro(RenownIntroStep.Over);
+            });
+            Ctx.Host.ShowPopup(card);
+        }
+
+        static VisualElement IntroCard(string icon, string title, string text)
+        {
+            var card = UiKit.Div("renown-intro-card");
+            card.Add(UiKit.Icon(UiKit.UiIcon(icon), "renown-intro-icon"));
+            card.Add(UiKit.Text(title, "renown-intro-name"));
+            card.Add(UiKit.Text(text, "renown-intro-text"));
+            return card;
+        }
 
         static readonly int[] DonateSteps = { 100, 1000 };
 
