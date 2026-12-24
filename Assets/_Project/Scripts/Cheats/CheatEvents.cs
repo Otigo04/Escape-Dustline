@@ -58,6 +58,8 @@ namespace Dustline.Cheats
                 list.Add(Harbor(kind));
             foreach (ValeriaEvent kind in Enum.GetValues(typeof(ValeriaEvent)))
                 list.Add(Valeria(kind));
+            foreach (SuburbsEvent kind in Enum.GetValues(typeof(SuburbsEvent)))
+                list.Add(Suburbs(kind));
             return list;
         }
 
@@ -219,6 +221,20 @@ namespace Dustline.Cheats
             {
                 ValeriaDirector director = ValeriaDirector.Current;
                 return Force(ValeriaEventPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
+        // Only one at a time, like at Checkpoint Zero.
+        static Entry Suburbs(SuburbsEvent kind) => new Entry
+        {
+            Map = SuburbsEventPlan.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => SuburbsDirector.Current != null && SuburbsDirector.Current.IsRunning(kind),
+            Place = () => SuburbsDirector.Current != null ? SuburbsDirector.Current.PlaceOf((int)kind) : Vector3.zero,
+            Beside = () => SuburbsDirector.Current.BesideOf((int)kind),
+            Start = () =>
+            {
+                SuburbsDirector director = SuburbsDirector.Current;
+                return Force(SuburbsEventPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
             }
         };
 
@@ -464,6 +480,30 @@ namespace Dustline.Cheats
                 case ValeriaEvent.StuckTrader: return "Hold the wheel for 8 s, he pays with a crate";
                 case ValeriaEvent.HenRun: return "8 hens cross the village, 4 carry something";
                 default: return "76 s, enemies see 55 %, crate at the lantern";
+            }
+        }
+
+        static string NameOf(SuburbsEvent kind)
+        {
+            switch (kind)
+            {
+                case SuburbsEvent.IceCreamTruck: return "Ice cream truck";
+                case SuburbsEvent.PowerBack: return "Power back";
+                case SuburbsEvent.CarAlarms: return "Car alarms";
+                case SuburbsEvent.ClosingSale: return "Closing sale";
+                default: return "Fire drill";
+            }
+        }
+
+        static string HintOf(SuburbsEvent kind)
+        {
+            switch (kind)
+            {
+                case SuburbsEvent.IceCreamTruck: return "3 stops, a cone heals 20, crate at the end";
+                case SuburbsEvent.PowerBack: return "60 s light, lotto machine pays after 10 s";
+                case SuburbsEvent.CarAlarms: return "4 cars in a row, the last boot opens, shuts after 65 s";
+                case SuburbsEvent.ClosingSale: return "Store room behind the supermarket opens for 60 s";
+                default: return "50 s, up to 3 squads line up in the yard, crate behind the school";
             }
         }
     }

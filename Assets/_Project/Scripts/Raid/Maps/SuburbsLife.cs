@@ -55,6 +55,31 @@ namespace Dustline.Raid
         }
 
         readonly List<Lamp> lamps = new List<Lamp>();
+        // the houses that stay dark at night. Only with Power they are lit, too
+        readonly List<(Renderer glow, BuildingCutaway cutaway)> darkWindows = new List<(Renderer, BuildingCutaway)>();
+        // an event of the raid switches everything on, whatever the time (PowerBack)
+        static bool power;
+        static SuburbsLife here;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            power = false;
+            here = null;
+        }
+
+        // The raid is gone and its lamps with it: only the switch goes back.
+        public static void ForgetPower() => power = false;
+
+        public static void Power(bool on)
+        {
+            if (power == on)
+                return;
+            power = on;
+            if (here != null)
+                here.OnDarkness(DayNightCycle.CurrentDarkness);
+        }
+
         // street lamps and barrel fires light up once it is dark enough (Tag-Nacht part 2, NightLights)
         bool lightsOn;
         readonly List<Transform> cloths = new List<Transform>();
@@ -73,7 +98,7 @@ namespace Dustline.Raid
             if (particle != null)
                 particleMaterial = new Material(particle);
             cam = Camera.main;
-            lightsOn = NightLights.On(DayNightCycle.CurrentDarkness);
+            lightsOn = power || NightLights.On(DayNightCycle.CurrentDarkness);
 
             var marks = new List<Transform>();
             transform.GetComponentsInChildren(true, marks);
@@ -98,11 +123,11 @@ namespace Dustline.Raid
                     rockers.Add((t, t.localRotation, 7f, 1.1f));
                 else if (t.name == "Glow_Night" && t.TryGetComponent(out Renderer night))
                     nightGlows.Add(night);
-                else if (t.name == "Glow_Windows" && Lit(t.parent.name))
+                else if (t.name == "Glow_Windows")
                 {
                     var glow = t.GetComponent<Renderer>();
                     if (glow != null)
-                        windows.Add((glow, t.parent.GetComponent<BuildingCutaway>()));
+                        (Lit(t.parent.name) ? windows : darkWindows).Add((glow, t.parent.GetComponent<BuildingCutaway>()));
                 }
             }
             ShowWindows();
@@ -140,13 +165,22 @@ namespace Dustline.Raid
                     new Color(1f, 0.9f, 0.65f, 0.45f), new Vector3(SuburbsLayout.Half * 2f, 2.5f, SuburbsLayout.Half * 2f), particleMaterial);
         }
 
-        void OnEnable() => DayNightCycle.DarknessChanged += OnDarkness;
+        void OnEnable()
+        {
+            here = this;
+            DayNightCycle.DarknessChanged += OnDarkness;
+        }
 
-        void OnDisable() => DayNightCycle.DarknessChanged -= OnDarkness;
+        void OnDisable()
+        {
+            if (here == this)
+                here = null;
+            DayNightCycle.DarknessChanged -= OnDarkness;
+        }
 
         void OnDarkness(float darkness)
         {
-            lightsOn = NightLights.On(darkness);
+            lightsOn = power || NightLights.On(darkness);
             ShowWindows();
         }
 
@@ -163,6 +197,8 @@ namespace Dustline.Raid
         {
             foreach (var (glow, cutaway) in windows)
                 glow.enabled = lightsOn && (cutaway == null || !cutaway.IsOpen);
+            foreach (var (glow, cutaway) in darkWindows)
+                glow.enabled = power && (cutaway == null || !cutaway.IsOpen);
             foreach (Renderer glow in nightGlows)
                 glow.enabled = lightsOn;
         }
@@ -236,6 +272,11 @@ namespace Dustline.Raid
             // the glow goes while the player is inside and the cutaway shows the room
             foreach (var (glow, cutaway) in windows)
                 if (lightsOn && cutaway != null)
+                    glow.enabled = !cutaway.IsOpen;
+            if (!power)
+                return;
+            foreach (var (glow, cutaway) in darkWindows)
+                if (cutaway != null)
                     glow.enabled = !cutaway.IsOpen;
         }
     }

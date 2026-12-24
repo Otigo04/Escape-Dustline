@@ -10,6 +10,7 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 **Thema: Ein Freund hat 0.6.1 rund dreieinhalb Stunden gespielt, und wir haben fast alles umgebaut, was ihn gestört hat**
 
 - **Mehr los in Valeria.** 22 neue kleine Orte zwischen den Häusern: Fußballplatz, Spielplatz, Markt, Feldlazarett, Gewächshaus, Autofriedhof und mehr. Dazu drei neue Patrouillen, mehr Tiere und manchmal zwei Schießereien, die ohne dich anfangen.
+- **Eigene Events in Valeria und den Suburbs.** Je fünf neue, zwei pro Raid: ein Heuwagen ohne Bremse, flüchtende Hühner, ein Händler mit Radbruch, ein Eiswagen im Dienst, ein Schlussverkauf von genau 60 Sekunden. Wer neu ist, bekommt in Valeria nur die friedlichen.
 - **Quests zum Anpacken.** Wer etwas platzieren, lesen, hacken oder untersuchen soll, drückt einen Knopf und arbeitet 15 Sekunden. Wer dabei läuft, zielt oder getroffen wird, muss neu anfangen.
 - **Freie Sicht im Haus.** Bist du drin, treten Nachbarhäuser ganz zur Seite, und Wände und Möbel bleiben fest.
 - **Die Taschenlampe endet an der Wand.** Kein Licht mehr durch Mauern und Türen.

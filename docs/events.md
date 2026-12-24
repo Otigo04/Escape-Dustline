@@ -2,7 +2,7 @@
 
 Stand 24.12.2026. Alles hier lässt sich im Cheat-Menü auslösen: Reiter **Events** (F1, DEV-Knopf oder drei Finger). Läuft ein Event, ist sein Knopf grün. **Go there** teleportiert neben das Event. Laufende Events haben ein oranges „!“ auf beiden Karten (außer Staubsturm, Blackout, Signalausfall und Whiteout, die sind überall). Map-Events gehen nur im Raid auf ihrer Map, nicht in der Arena.
 
-Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `OldTownDirector`, `CheckpointDirector`, `HarborDirector`, `ValeriaDirector`, `RaidEscalation`, `StormToll`.
+Im Code: `CheatEvents.cs` (Liste für das Menü), `IndustrialDirector`, `HarvestDirector`, `DepotDirector`, `ForestDirector`, `QuarryDirector`, `OldTownDirector`, `CheckpointDirector`, `HarborDirector`, `ValeriaDirector`, `SuburbsDirector`, `RaidEscalation`, `StormToll`.
 
 ## Jede Map: Raid-Uhr
 
@@ -185,9 +185,21 @@ Pro Raid zwei verschiedene (bei 12 min Raid-Uhr): eins zwischen Minute 1:41 und 
 
 Im Code: `ValeriaDirector.Current.Force(ValeriaEvent.ChapelBell)`. Plan und Orte: `ValeriaEventPlan.cs`.
 
-## Tungelheim Suburbs
+## Tungelheim Suburbs (5)
 
-Keine eigenen Events, nur die Raid-Uhr. Acht weitere Maps sind erst angekündigt und haben noch keine Szene.
+Pro Raid zwei verschiedene (bei 20 min Raid-Uhr): eins zwischen Minute 2:48 und 5:36, eins zwischen 10:24 und 13:36. Sonst die gleichen Regeln wie in Valeria, ohne Levelgrenze.
+
+| Cheat-Knopf | Banner | Was passiert |
+|---|---|---|
+| Ice cream truck | THE ICE CREAM MAN IS STILL ON SHIFT | Ein Eiswagen fährt seine Runde mit drei Stopps zu 9 s. Ein Eis am Fenster heilt 20, die Melodie hört man 13 m weit. Er bremst für jeden. Am Ende fällt eine Kiste heraus |
+| Power back | SOMEBODY PAID THE ELECTRICITY BILL | 60 s ist überall Strom, alle Fenster und Lampen gehen an. Der Lotto-Automat an der Kreuzung zahlt nach 10 s Hebelziehen vier Kleinigkeiten aus, laut (13 m) |
+| Car alarms | WHO TOUCHED THE CAR | Vier Autos nacheinander heulen los, je 14 m weit zu hören. Beim letzten springt der Kofferraum auf. Nach 65 s ist er wieder zu |
+| Closing sale | CLOSING SALE. SIXTY SECONDS | Das Lager hinter dem Supermarkt öffnet genau 60 s, darin steht eine Kiste. Was dann noch drin ist, bleibt drin. Du wirst nie eingesperrt. Steht dort in diesem Raid schon etwas anderes, kommt ein anderes Event |
+| Fire drill | THIS IS A DRILL. WALK, DO NOT RUN | 50 s Feueralarm in der Schule. Bis zu drei vorhandene Trupps stellen sich auf dem Hof auf, hinter der Schule steht eine Kiste |
+
+Im Code: `SuburbsDirector.Current.Force(SuburbsEvent.IceCreamTruck)`. Plan und Orte: `SuburbsEventPlan.cs`.
+
+Acht weitere Maps sind erst angekündigt und haben noch keine Szene.
 
 ## Kein Event, aber auch wechselnd (nicht im Reiter)
 

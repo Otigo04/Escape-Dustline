@@ -67,14 +67,17 @@ namespace Dustline.Raid
         static void Create(Scene scene)
         {
             RaidMap map = RaidMaps.ForScene(scene.name);
-            bool valeria = map != null && map.Id == ValeriaEventPlan.MapId;
-            if (!valeria || Cheats.ArenaSession.Active)
+            bool valeria = map != null && map.Id == ValeriaEventPlan.MapId, suburbs = map != null && map.Id == SuburbsEventPlan.MapId;
+            if (!valeria && !suburbs || Cheats.ArenaSession.Active)
                 return;
             if (FindAnyObjectByType<RaidManager>() == null || FindAnyObjectByType<PlaceDirector>() != null)
                 return;
-            var go = new GameObject("Valeria Director");
+            var go = new GameObject(valeria ? "Valeria Director" : "Suburbs Director");
             SceneManager.MoveGameObjectToScene(go, scene);
-            go.AddComponent<ValeriaDirector>();
+            if (valeria)
+                go.AddComponent<ValeriaDirector>();
+            else
+                go.AddComponent<SuburbsDirector>();
         }
 
         void Awake() => current = this;
