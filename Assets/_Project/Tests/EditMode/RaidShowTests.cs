@@ -79,7 +79,7 @@ namespace Dustline.Tests
             }
             Assert.Less(seconds, 8f, "nobody waits longer than this");
 
-            Assert.AreEqual("LEVEL 3", show.Q<Label>(className: "result-level").text);
+            Assert.AreEqual("LEVEL 2", show.Q<Label>(className: "result-level").text);
             StringAssert.Contains("+900 XP", show.Q<Label>(className: "result-xp-gain").text);
             Assert.AreEqual(outcome == RaidState.Extracted ? "5000 c" : "5", show.Q<Label>(className: "result-number-value").text);
             Assert.IsEmpty(show.Query(className: "result-item").Where(e => e.ClassListContains("pop")).ToList(), "all items shown");

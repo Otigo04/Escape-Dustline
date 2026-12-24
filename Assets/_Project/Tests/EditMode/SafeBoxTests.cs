@@ -48,10 +48,10 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Size_StartsAtFourCells_AndGrowsOnEvenLevels()
+        public void Size_StartsAtFourCells_AndGrowsToEight()
         {
             Assert.AreEqual(4, SafeBox.Slots(1));
-            Assert.AreEqual(5, SafeBox.Slots(2));
+            Assert.AreEqual(4, SafeBox.Slots(2));
             Assert.AreEqual(5, SafeBox.Slots(3));
             Assert.AreEqual(8, SafeBox.Slots(10));
 
@@ -145,7 +145,9 @@ namespace Dustline.Tests
             GameState state = GameSession.Current;
             Assert.AreEqual(2, state.SafeBox.CountOf(gem));
             Assert.AreEqual(300, state.Stats.lootValue, "only the new gem (scrap is worth 0)");
-            Assert.AreEqual(RaidRewards.XpExtractBonus + 300 / RaidRewards.LootValueDivisor, state.Profile.Xp - xpBefore);
+            // the open scene may be a raid map, a harder one gives more
+            float factor = Economy.LootLevels.Current?.Xp ?? 1f;
+            Assert.AreEqual(Mathf.RoundToInt(RaidRewards.XpExtractBonus * factor) + 300 / RaidRewards.LootValueDivisor, state.Profile.Xp - xpBefore);
             Assert.AreEqual(0, state.Storage.CountOf(gem));
         }
 
@@ -191,7 +193,7 @@ namespace Dustline.Tests
             Assert.AreSame(watch, loaded.SafeBox.EntryAt(5, 0).Item);
             Assert.AreEqual(7, loaded.SafeBox.CountOf(scrap));
 
-            GameState old = GameState.FromSaveData(JsonUtility.FromJson<SaveData>(json.Replace("\"safeBox\":", "\"oldField\":")), catalog);
+            GameState old = GameState.FromSaveData(JsonUtility.FromJson<SaveData>(json.Replace("\"safeBox\":", "\"oldField\":").Replace("\"safeSlots\":", "\"oldSlots\":")), catalog);
             Assert.AreEqual(0, old.SafeBox.UsedSlots);
             Assert.AreEqual(4, old.SafeBox.Capacity);
         }

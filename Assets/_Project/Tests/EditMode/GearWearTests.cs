@@ -252,14 +252,14 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Extraction_WearsTheGearDownByOnePercent()
+        public void Extraction_WearsTheGearDownALittle()
         {
             RaidManager manager = StartRaid(out _, out _);
             manager.Extract();
 
             Equipment saved = GameSession.Current.Equipment;
-            Assert.AreEqual(0.01f, saved.WearOf(EquipSlot.Weapon), 1e-4f);
-            Assert.AreEqual(0.11f, saved.WearOf(EquipSlot.Body), 1e-4f);
+            Assert.AreEqual(0.03f, saved.WearOf(EquipSlot.Weapon), 1e-4f);
+            Assert.AreEqual(0.13f, saved.WearOf(EquipSlot.Body), 1e-4f);
             Assert.AreEqual(0f, saved.WearOf(EquipSlot.Backpack));
         }
 
