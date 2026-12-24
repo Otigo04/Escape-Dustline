@@ -19,7 +19,7 @@
     { "id": "s_schoolyard", "map": "suburbs", "name": "the schoolyard", "x": 62, "z": 16, "r": 4 },
     { "id": "s_market_office", "map": "suburbs", "name": "the supermarket office", "x": 31, "z": 36, "r": 4 },
     { "id": "s_market_store", "map": "suburbs", "name": "the supermarket storeroom", "x": 38, "z": 30, "r": 4 },
-    { "id": "s_market_fridge", "map": "suburbs", "name": "the supermarket cold room", "x": 22, "z": 30, "r": 4 },
+    { "id": "s_market_fridge", "map": "suburbs", "name": "the supermarket cold room", "x": 23, "z": 36.5, "r": 4 },
     { "id": "s_villa_safe", "map": "suburbs", "name": "the Captain's villa", "x": 31, "z": 51, "r": 4 },
     { "id": "s_villa_desk", "map": "suburbs", "name": "the Captain's desk", "x": 31, "z": 53, "r": 3 },
     { "id": "s_school_office", "map": "suburbs", "name": "the school office", "x": 58, "z": 27.5, "r": 4 },
