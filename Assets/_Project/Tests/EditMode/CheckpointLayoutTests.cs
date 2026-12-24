@@ -176,7 +176,8 @@ namespace Dustline.Tests
         public void TheStarts_HaveRoom()
         {
             string[] second = Layout.Doors.Select(d => d.House).Concat(new[] { "speakers", "windmill", "mail_plane", "market", "ferris_wheel", "treehouse" }).Distinct().ToArray();
-            Assert.AreEqual(21, second.Length);
+            // the border house can be entered as well since it has rooms
+            Assert.AreEqual(22, second.Length);
             foreach (Layout.Landmark m in Layout.Landmarks.Where(m => second.Contains(m.Id)))
                 foreach (Vector2 start in Layout.PlayerStarts)
                     Assert.GreaterOrEqual(Whole(m).Distance(start), 12f, $"{m.Id} and the start {start}");

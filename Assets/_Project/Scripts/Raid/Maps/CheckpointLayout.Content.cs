@@ -138,7 +138,7 @@ namespace Dustline.Raid
             C("Toolbox", 46.8f, 23.6f, 200f), C("DuffelBag", 47.2f, -48f, 90f), C("SupplyCrate", 68.6f, 28f, 90f), C("Suitcase", 69.4f, -48.4f, 180f),
 
             // the other side: everything ready for whoever comes
-            C("Suitcase", 88.3f, 9f), C("MedicalBox", 91.2f, 15.6f, 180f), C("Footlocker", 93.2f, 14.7f, 270f), C("SupplyCrate", 94.2f, -26.1f, 180f), C("Suitcase", 96.6f, -32.2f, 300f),
+            C("Suitcase", 88.7f, 10.1f, 270f), C("MedicalBox", 89.75f, 14.3f, 90f), C("Footlocker", 92.9f, 13.75f), C("SupplyCrate", 94.2f, -26.1f, 180f), C("Suitcase", 96.6f, -32.2f, 300f),
             C("ArmoredCrate", 118.8f, -26.4f, 180f), C("Suitcase", 120f, -30.6f, 270f), C("WeaponCase", 119.4f, -33.4f, 0f), C("ArmoredCrate", 115.8f, -56f, 180f), C("WeaponCase", 110.2f, -56f, 180f),
             C("WeaponCase", 72.6f, -66.6f), C("SupplyCrate", 121.4f, -46f, 270f), C("Footlocker", 84.4f, -38.4f, 180f), C("DuffelBag", 78f, 20.6f, 200f),
             // around the plaza, outside of the arena and of the lane his car takes
@@ -146,20 +146,20 @@ namespace Dustline.Raid
 
             // the houses of the west: what one leaves behind where one only meant to stay a night
             H("petrol", "Toolbox", -0.9f, 2.1f, 90f), H("petrol", "SupplyCrate", 3.45f, 1.95f),
-            H("caravan_hotel", "Suitcase", -4.6f, 0f, 90f), H("caravan_hotel", "WeaponCase", 1.4f, 3.3f, 180f), H("caravan_hotel", "DuffelBag", 4.6f, 0f, 270f),
-            H("hospital", "MedicalBox", -4.6f, -2.7f), H("hospital", "SupplyCrate", 4.7f, -2.7f), H("hospital", "MedicalBox", 5f, 2.6f, 180f),
+            H("caravan_hotel", "Suitcase", -4.75f, 1.6f, 90f), H("caravan_hotel", "WeaponCase", -3.3f, -0.45f), H("caravan_hotel", "DuffelBag", 4.6f, 0f, 270f),
+            H("hospital", "MedicalBox", -4.6f, -2.7f), H("hospital", "SupplyCrate", 4.7f, -2.7f), H("hospital", "MedicalBox", 4.4f, 2.75f, 180f),
             H("exchange", "Suitcase", -2.15f, 2.15f, 180f), H("exchange", "DuffelBag", 2.4f, -0.85f, 270f), H("exchange", "ArmoredCrate", -2.35f, -0.6f, 90f),
             H("truck_hall", "Toolbox", -6.7f, -3.7f, 90f), H("truck_hall", "WeaponCase", -1f, -3.85f), H("truck_hall", "SupplyCrate", 6.8f, -1.8f, 270f),
             // those of the strip: worth the walk through the flowers
             H("farm", "Footlocker", -5.5f, -3.4f), H("farm", "SupplyCrate", -0.5f, 3.4f, 180f), H("farm", "Suitcase", 0.6f, -3.6f),
             H("greenhouse", "Toolbox", -1.6f, -1.05f), H("greenhouse", "MedicalBox", 3.4f, 0.85f, 180f),
-            H("bunker", "ArmoredCrate", 2.95f, 2.3f, 180f), H("bunker", "WeaponCase", -3.4f, -2f, 90f), H("bunker", "AmmoCan", -1.1f, -2.4f),
+            H("bunker", "ArmoredCrate", 2.95f, 2.3f, 180f), H("bunker", "WeaponCase", -3.4f, -2f, 90f), H("bunker", "AmmoCan", 0.2f, -2.6f),
             C("Suitcase", 11f, -14.6f, 60f), C("DuffelBag", 28.8f, -14.4f, 130f),
             // the village: nothing is locked, some of it is already wrapped
             H("bakery", "SupplyCrate", 4.3f, -2.9f), H("bakery", "Suitcase", -4.3f, -3f, 90f), H("bakery", "Footlocker", 0.9f, 2.7f, 180f),
             H("cinema", "SupplyCrate", 2.9f, -3.6f), H("cinema", "Suitcase", -3.2f, -3.7f), H("cinema", "WeaponCase", 5.35f, 3.6f, 180f),
             H("fire_station", "MedicalBox", -5.6f, -3.4f, 90f), H("fire_station", "Toolbox", 1.5f, -3.5f, 270f), H("fire_station", "ArmoredCrate", 3.5f, 4.2f, 180f),
-            H("row_houses", "Suitcase", 1.9f, -2.7f), H("row_houses", "SupplyCrate", -0.6f, 3f, 180f),
+            H("row_houses", "Suitcase", 2.15f, -2.8f, 270f), H("row_houses", "SupplyCrate", -0.6f, 3f, 180f),
             H("sheep_barn", "Footlocker", -4.5f, -2.9f), H("sheep_barn", "DuffelBag", 3.2f, -2.9f), H("sheep_barn", "ArmoredCrate", 0.1f, 1.9f, 180f),
             H("market", "SupplyCrate", 0f, 3.9f, 180f), H("market", "Suitcase", 6f, -0.9f, 270f), H("market", "MedicalBox", -6.1f, 1f, 90f),
             H("watermill", "SupplyCrate", -1.9f, -2.7f, 90f), H("watermill", "Toolbox", 0.4f, -2.9f),
