@@ -62,3 +62,9 @@
 .stacked .tree-pips { margin: -2px 0 2px 0; }
 .stacked .tree-pip { width: 20px; height: 20px; margin: 0 3px; }
 .stacked .tree-pip.double { width: 28px; }
+
+/* little height (the guide line is up): name and next step only */
+.short .tree-node-now { display: none; }
+.short .tree-node { overflow: hidden; }
+.short .tree-node-icon { width: 64px; height: 64px; }
+.short .tree-node .tree-plus { width: 72px; height: 72px; }

@@ -198,7 +198,7 @@ namespace Dustline.UI
 
         // Less width than this (a wide notch, 16:9, tablets): smaller pictures and letters. With enough height as well the
         // rank goes under the name.
-        const float NarrowTree = 1660f, StackedTree = 570f;
+        const float NarrowTree = 1660f, StackedTree = 570f, ShortTree = 560f;
 
         void BuildTree(VisualElement body)
         {
@@ -229,6 +229,8 @@ namespace Dustline.UI
                 bool narrow = e.newRect.width < NarrowTree;
                 columns.EnableInClassList("narrow", narrow);
                 columns.EnableInClassList("stacked", narrow && e.newRect.height >= StackedTree);
+                // the guide line above the tabs takes height: two lines per card instead of three
+                columns.EnableInClassList("short", e.newRect.height < ShortTree);
             });
             foreach (TreeBranch branch in System.Enum.GetValues(typeof(TreeBranch)))
             {

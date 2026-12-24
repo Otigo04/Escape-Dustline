@@ -80,8 +80,8 @@
 .wm-panel .rs-fact-value { font-size: 31px; }
 .wm-panel .rs-loadout { margin: 4px 0 8px 0; padding: 8px 12px; }
 .wm-panel .rs-slots { justify-content: space-between; }
-.wm-panel .inv-slot.gear.rs-slot { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 132px; height: 112px; margin: 2px; }
-.wm-panel .rs-slot .inv-icon { width: 84px; height: 84px; }
+.wm-panel .inv-slot.gear.rs-slot { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 132px; height: 84px; margin: 2px; }
+.wm-panel .rs-slot .inv-icon { width: 66px; height: 66px; }
 .wm-panel .row-warn { font-size: 28px; }
 .wm-panel .rs-summary { font-size: 29px; white-space: normal; }
 
