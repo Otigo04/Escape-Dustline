@@ -169,6 +169,28 @@ namespace Dustline.Quests
             public ItemDefinition Item;
             public int Put;
             public QuestSpotMarker Marker;
+            // Work in a house is done in the house, not from the street through its wall. Null: no house, or none with room.
+            public Houses.House House;
+        }
+
+        List<Houses.House> houses;
+
+        Houses.House HouseOf(QuestPlace place)
+        {
+            houses ??= Houses.Find();
+            var centre = new Vector3(place.x, 0f, place.z);
+            foreach (Houses.House house in houses)
+            {
+                if (!house.Contains(centre, -0.5f))
+                    continue;
+                // somewhere in there one has to be able to stand, else the work could never be done
+                Vector2 half = house.Size * 0.5f - Vector2.one * 0.6f;
+                for (float x = -half.x; x <= half.x; x += 0.75f)
+                    for (float y = -half.y; y <= half.y; y += 0.75f)
+                        if (Houses.Ground(house, new Vector2(x, y), Mathf.Max(0, place.floor), out Vector3 at) && place.Contains(at.x, at.z))
+                            return house;
+            }
+            return null;
         }
 
         // A quest item hidden for this raid: where it lies, until it is in the backpack.
@@ -462,6 +484,8 @@ namespace Dustline.Quests
                     var zone = new Zone { Place = place, Quest = quest, Objective = index, Data = o };
                     if (o.kind == QuestKinds.Place && items != null && items.TryGet(o.item, out ItemDefinition put))
                         zone.Item = put;
+                    if (o.ByHand)
+                        zone.House = HouseOf(place);
                     // secrets are found, not shown
                     if (!quest.secret)
                         zone.Marker = QuestSpotMarker.Create(new Vector3(place.x, place.Height, place.z), place.w > 0f ? Mathf.Max(place.w, place.d) * 0.5f : place.r);
@@ -622,7 +646,7 @@ namespace Dustline.Quests
         bool IsIn(Zone zone)
         {
             Transform player = manager.Player.transform;
-            return zone.Place.Contains(player.position.x, player.position.z) && zone.Place.OnFloor(Storeys.Feet(player));
+            return zone.Place.Contains(player.position.x, player.position.z) && zone.Place.OnFloor(Storeys.Feet(player)) && (zone.House == null || zone.House.Contains(player.position));
         }
 
         void Visited(Zone zone)
