@@ -936,7 +936,10 @@
 .cat-icon { width: 240px; height: 240px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
 .cat-name { font-size: 46px; -unity-font-style: bold; color: rgb(255, 214, 120); -unity-text-align: middle-center; }
 .cat-about { min-height: 72px; font-size: 28px; color: rgb(217, 207, 191); white-space: normal; -unity-text-align: middle-center; }
-.cat-count { font-size: 30px; color: rgb(150, 220, 150); -unity-font-style: bold; margin-top: 8px; }
+.cat-tile.main { flex-grow: 1.35; max-width: 600px; background-color: rgba(255, 178, 74, 0.22); border-width: 6px; border-color: rgb(255, 178, 74); }
+.cat-tile.main .cat-icon { width: 330px; height: 330px; }
+.cat-tile.main .cat-name { font-size: 72px; }
+.shop-tabs { margin: 0 20px 0 0; flex-wrap: nowrap; }
 .shop-back { margin: 0 24px 0 0; }
 
 /* Dealers: what a trader buys */
@@ -1250,3 +1253,34 @@
 .split-step { width: 92px; height: 84px; padding: 0 0 6px 0; flex-shrink: 0; }
 .btn.split-step { font-size: 54px; }
 .split-slider { min-width: 200px; }
+
+/* ===== Crystal packs and crate odds (ShopWindow) ===== */
+.crystal-status { flex-direction: row; align-items: center; min-height: 72px; }
+.crystal-status-text { font-size: 30px; color: rgb(255, 214, 120); white-space: normal; flex-shrink: 1; }
+.crystal-card { width: 390px; min-height: 560px; }
+.crystal-icon { width: 170px; height: 170px; -unity-background-scale-mode: scale-to-fit; }
+.crystal-amount { font-size: 84px; color: rgb(120, 214, 255); -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 2px; }
+.crystal-bonus { font-size: 38px; min-height: 48px; color: rgb(150, 220, 150); -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 2px; }
+.crystal-buy { align-self: stretch; min-height: 104px; font-size: 46px; }
+.crystal-wait { min-height: 34px; font-size: 26px; color: rgb(255, 214, 120); }
+.crystal-note { font-size: 28px; color: rgb(217, 207, 191); white-space: normal; margin-top: 8px; }
+.popup .odds { width: 1300px; align-self: center; padding: 20px 30px; background-color: rgb(38, 32, 27); border-radius: 26px; }
+.odds-columns { flex-direction: row; align-self: stretch; }
+.odds-column { flex-grow: 1; flex-basis: 0; margin: 0 14px; }
+.odds-title { font-size: 32px; color: rgb(255, 214, 120); -unity-font-style: bold; margin-bottom: 6px; }
+.odds-list { height: 520px; }
+.odds-row { flex-direction: row; justify-content: space-between; padding-right: 16px; }
+.odds-name { font-size: 28px; flex-shrink: 1; white-space: normal; }
+.odds-chance { font-size: 28px; color: rgb(238, 229, 216); }
+.store-restore { margin-left: auto; }
+.bundle-card { width: 430px; min-height: 560px; }
+.bundle-card.founder { border-color: rgb(255, 120, 26); border-width: 5px; }
+.bundle-icon { width: 230px; height: 200px; -unity-background-scale-mode: scale-to-fit; }
+.bundle-price { font-size: 46px; color: rgb(255, 236, 200); -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 2px; }
+.bundle-view .odds-list { height: 460px; }
+.bundle-stage { height: 170px; border-radius: 18px; margin-bottom: 8px; background-color: rgba(0, 0, 0, 0.25); -unity-background-scale-mode: scale-to-fit; }
+.bundle-row { justify-content: flex-start; align-items: center; min-height: 62px; }
+.bundle-part-icon { width: 56px; height: 56px; margin-right: 14px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.bundle-part-name { flex-grow: 1; }
+.bundle-rules { margin: 10px 14px 0 14px; }
+.popup-buttons .bundle-buy { min-height: 96px; min-width: 420px; font-size: 42px; }

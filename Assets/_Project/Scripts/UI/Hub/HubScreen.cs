@@ -114,7 +114,8 @@ namespace Dustline.UI
                 Config = Resources.Load<HubConfig>("HubConfig"),
                 Toast = ShowToast,
                 CoinBurst = BurstCoins,
-                OpenTraderQuests = OpenTraderQuests
+                OpenTraderQuests = OpenTraderQuests,
+                OpenCrystals = () => OpenShop(ShopTab.Crystals)
             };
 
             BuildHud(safeArea);
@@ -478,6 +479,9 @@ namespace Dustline.UI
 
             PointerGuard.Tick(document.rootVisualElement.panel);
             AnnounceFinishedCrafts();
+            // also purchases that were finished later: approved by a parent, or cut off by a crash
+            for (string notice = Store.GameStore.Current.TakeNotice(); notice != null; notice = Store.GameStore.Current.TakeNotice())
+                ShowToast(notice);
             if (Time.unscaledTime >= nextBuildingTick)
             {
                 // upgrades run on real time, so they also finish while the game was closed
@@ -574,7 +578,7 @@ namespace Dustline.UI
             // paid and booked: write it down before the show starts
             GameSession.Flush();
             modal.Close();
-            crateShow = new CrateShow(crate, rewards, items, ctx.Cosmetics, placeables, state.Wallet.CanAfford(Economy.Currency.Crystals, crate.Price), again =>
+            crateShow = new CrateShow(crate, rewards, items, ctx.Cosmetics, placeables, Economy.Crates.CanOpen(crate, state), again =>
             {
                 crateShow.RemoveFromHierarchy();
                 crateShow = null;

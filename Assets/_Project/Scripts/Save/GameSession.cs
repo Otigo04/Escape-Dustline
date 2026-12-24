@@ -31,6 +31,12 @@ namespace Dustline.Save
 
         public static bool IsDirty => dirty;
 
+        // True once there is a game (asking does not load it).
+        public static bool IsLoaded => current != null;
+
+        // False during a raid and in sessions without a save file.
+        public static bool CanSave => current != null && service != null && !held;
+
         // While a raid runs nothing is written: quitting in the middle of it leaves the save as it was before the raid.
         public static void Hold(bool value) => held = value;
 
@@ -71,6 +77,17 @@ namespace Dustline.Save
                 // Keep the flag, the next flush tries again.
                 Debug.LogError($"Saving failed: {exception.Message}");
             }
+        }
+
+        // Writes right now. True only if the file is really written (bought crystals: the store is told after this).
+        public static bool SaveNow()
+        {
+            if (!CanSave)
+                return false;
+
+            MarkDirty();
+            Flush();
+            return !dirty;
         }
 
         public static void FlushIfDue()

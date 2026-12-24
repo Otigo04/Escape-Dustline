@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "id": "pk.se.staubwinter",
- "version": "1.0.0",
+ "version": "1.0.1",
  "kind": "season",
  "minApp": "0.9.0",
  "delivery": "bundled",
@@ -22,7 +22,7 @@
  "budget": {
   "coins_in_max": 2000,
   "crystals_in_max": 150,
-  "crystals_out_min": 180,
+  "crystals_out_min": 1000,
   "value_in_max": 3000,
   "coins_sink_min": 0
  },
@@ -75,7 +75,7 @@
   },
   "premium": {
    "price": {
-    "crystals": 180
+    "crystals": 1000
    },
    "iap_sku": null,
    "retroactive": true,

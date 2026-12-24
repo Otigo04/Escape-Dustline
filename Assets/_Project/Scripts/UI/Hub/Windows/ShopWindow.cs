@@ -3,24 +3,38 @@ using System.Collections.Generic;
 using Dustline.BaseBuilding;
 using Dustline.Economy;
 using Dustline.Loot;
+using Dustline.Store;
 using Dustline.Trading;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
+    // The big tiles of the overview, in this order.
+    public enum ShopCategory
+    {
+        Build,
+        Shop,
+        Trading
+    }
+
+    // The pages. Each belongs to a category (ShopWindow.CategoryOf); a category with several shows them as tabs.
     public enum ShopTab
     {
         Buildings,
-        Trading,
         Defense,
         Decorations,
-        Crates
+        Bundles,
+        Crystals,
+        Crates,
+        Trading
     }
 
-    // The shop, as in Clash of Clans: first the categories as big tiles, then the things of the picked category.
-    // Picking an object closes the shop and shows its preview on the plot; it is paid when the player confirms the spot.
-    public class ShopWindow : HubWindow
+    // The window behind the Shop button of the camp, as in Clash of Clans: first the categories as big tiles, then the
+    // things of the picked one. Build and Trading sell for coins, SHOP holds crates, crystals and bundles
+    // (ShopWindow.Store.cs). Picking an object closes the window and shows its preview on the plot; it is paid when the
+    // player confirms the spot.
+    public partial class ShopWindow : HubWindow
     {
         readonly PlaceableCatalog catalog;
         readonly Action<PlaceableDefinition> place;
@@ -40,28 +54,102 @@ namespace Dustline.UI
             this.tab = tab;
         }
 
-        public override string Title => "Shop";
+        // not just "Shop": one of its categories is called SHOP
+        public override string Title => "Camp Shop";
         public override bool FullScreen => true;
+
+        public override void OnOpen()
+        {
+            GameStore.Current.Changed += OnStoreChanged;
+            if (SellsForMoney(tab))
+                GameStore.Current.Connect();
+        }
+
+        public override void OnClose()
+        {
+            GameStore.Current.Changed -= OnStoreChanged;
+            DisposePreview();
+        }
+
+        static bool SellsForMoney(ShopTab? value) => value == ShopTab.Bundles || value == ShopTab.Crystals;
+
+        public static ShopCategory CategoryOf(ShopTab value)
+        {
+            switch (value)
+            {
+                case ShopTab.Bundles:
+                case ShopTab.Crystals:
+                case ShopTab.Crates: return ShopCategory.Shop;
+                case ShopTab.Trading: return ShopCategory.Trading;
+                default: return ShopCategory.Build;
+            }
+        }
+
+        // The pages of a category, the first one opens with its tile.
+        public static List<ShopTab> PagesOf(ShopCategory category)
+        {
+            var pages = new List<ShopTab>();
+            foreach (ShopTab t in Enum.GetValues(typeof(ShopTab)))
+                if (CategoryOf(t) == category)
+                    pages.Add(t);
+            return pages;
+        }
+
+        // The answer can come inside the click on a price, so the page is rebuilt a tick later.
+        void OnStoreChanged()
+        {
+            if (SellsForMoney(tab) && page != null)
+                page.schedule.Execute(() =>
+                {
+                    if (SellsForMoney(tab) && Ctx.Host.Current == this)
+                        Ctx.Host.Rebuild();
+                });
+        }
+
+        VisualElement page;
 
         public override void Build(VisualElement body)
         {
+            page = body;
             if (tab == null)
                 BuildOverview(body);
+            else if (tab == ShopTab.Crystals)
+                BuildCrystals(body);
+            else if (tab == ShopTab.Bundles)
+                BuildBundles(body);
             else
                 BuildCategory(body, tab.Value);
         }
 
-        VisualElement Head(string heading, bool back)
+        // Overview: only the heading. Inside a category: back, its name and its pages as tabs.
+        VisualElement Head(ShopTab? current)
         {
             var head = UiKit.Div("shop-head");
-            if (back)
+            if (current == null)
+                head.Add(UiKit.Text("CAMP SHOP", "shop-heading"));
+            else
             {
-                var button = UiKit.Btn("Shop", () => { tab = null; Ctx.Host.Rebuild(); }, "btn-small", "shop-back");
+                var button = UiKit.Btn("Back", () => { tab = null; Ctx.Host.Rebuild(); }, "btn-small", "shop-back", "plain");
                 button.name = "shop-back";
                 head.Add(button);
-            }
 
-            head.Add(UiKit.Text(heading, "shop-heading"));
+                ShopCategory category = CategoryOf(current.Value);
+                head.Add(UiKit.Text(TileName(category).ToUpperInvariant(), "shop-heading"));
+                List<ShopTab> pages = PagesOf(category);
+                if (pages.Count > 1)
+                {
+                    var tabs = UiKit.Div("tabs", "shop-tabs");
+                    foreach (ShopTab t in pages)
+                    {
+                        ShopTab value = t;
+                        var pick = UiKit.Btn(value.ToString(), () => OpenTab(value), "tab", "plain");
+                        pick.name = "shop-tab-" + value;
+                        pick.EnableInClassList("selected", value == current);
+                        tabs.Add(pick);
+                    }
+                    head.Add(tabs);
+                }
+            }
 
             var money = UiKit.Div("shop-money");
             money.Add(UiKit.Icon(UiKit.UiIcon("ui_coin"), "price-icon"));
@@ -72,86 +160,62 @@ namespace Dustline.UI
             return head;
         }
 
-        // The categories, big and tappable.
+        // The categories, big and tappable. SHOP in the middle is the big one.
         void BuildOverview(VisualElement body)
         {
-            body.Add(Head("SHOP", false));
+            body.Add(Head(null));
 
             var row = UiKit.Div("cat-row");
-            foreach (ShopTab t in Enum.GetValues(typeof(ShopTab)))
+            foreach (ShopCategory c in Enum.GetValues(typeof(ShopCategory)))
             {
-                ShopTab value = t;
-                var tile = new Button(() => { tab = value; Ctx.Host.Rebuild(); }) { name = "cat-" + value };
+                ShopCategory value = c;
+                var tile = new Button(() => OpenTab(PagesOf(value)[0])) { name = "cat-" + value };
                 tile.AddToClassList("cat-tile");
-                tile.Add(UiKit.Icon(TileArt(value), "cat-icon"));
+                tile.EnableInClassList("main", value == ShopCategory.Shop);
+                tile.Add(UiKit.Icon(Resources.Load<Sprite>("Icons/" + TileArt(value)), "cat-icon"));
                 tile.Add(UiKit.Text(TileName(value), "cat-name"));
                 tile.Add(UiKit.Text(TileAbout(value), "cat-about"));
-                tile.Add(UiKit.Text(Count(value) + " things", "cat-count"));
                 row.Add(tile);
             }
 
             body.Add(row);
         }
 
-        static string TileName(ShopTab value) => value == ShopTab.Crates ? "Crates" : value.ToString();
-
-        // the painted scene of the category (cat_*.png), or a building when there is none yet
-        static Sprite TileArt(ShopTab value)
+        void OpenTab(ShopTab value)
         {
-            Sprite art = Resources.Load<Sprite>("Icons/cat_" + value.ToString().ToLowerInvariant());
-            return art != null ? art : Resources.Load<Sprite>("Icons/" + TileIcon(value));
+            tab = value;
+            // the store may have been out of reach when the game started
+            if (SellsForMoney(value))
+                GameStore.Current.Connect();
+            Ctx.Host.Rebuild();
         }
 
-        static string TileIcon(ShopTab value)
+        static string TileName(ShopCategory value) => value == ShopCategory.Shop ? "SHOP" : value.ToString();
+
+        // the painted scenes of the categories
+        static string TileArt(ShopCategory value)
         {
             switch (value)
             {
-                case ShopTab.Buildings: return "bld_weapon_forge";
-                case ShopTab.Trading: return "bld_trader_post";
-                case ShopTab.Defense: return "deco_sandbags";
-                case ShopTab.Decorations: return "deco_campfire";
-                default: return "crate_raider";
+                case ShopCategory.Build: return "cat_buildings";
+                case ShopCategory.Shop: return "cat_crates";
+                default: return "cat_trading";
             }
         }
 
-        static string TileAbout(ShopTab value)
+        static string TileAbout(ShopCategory value)
         {
             switch (value)
             {
-                case ShopTab.Buildings: return "Forges, storage and a locker for your camp";
-                case ShopTab.Trading: return "Traders who buy your loot";
-                case ShopTab.Defense: return "Walls and cover";
-                case ShopTab.Decorations: return "Make the camp feel like home";
-                default: return "Outfits and more, bought with crystals";
+                case ShopCategory.Build: return "Buildings, defense and decorations for your camp";
+                case ShopCategory.Shop: return "Bundles, crystals and crates";
+                default: return "Traders who buy your loot";
             }
-        }
-
-        int Count(ShopTab value)
-        {
-            int n = 0;
-            switch (value)
-            {
-                case ShopTab.Buildings:
-                case ShopTab.Trading:
-                    foreach (BuildingDefinition b in catalog.Buildings)
-                        n += b != null && Dealers.IsDealer(b.Id) == (value == ShopTab.Trading) ? 1 : 0;
-                    break;
-                case ShopTab.Defense:
-                case ShopTab.Decorations:
-                    foreach (DecorationDefinition d in catalog.Decorations)
-                        n += d != null && d.Defense == (value == ShopTab.Defense) ? 1 : 0;
-                    break;
-                default:
-                    n = Crates.All.Length;
-                    break;
-            }
-
-            return n;
         }
 
         void BuildCategory(VisualElement body, ShopTab current)
         {
-            body.Add(Head(TileName(current).ToUpperInvariant(), true));
+            body.Add(Head(current));
 
             var grid = DragScroll.Carousel("shop-" + current + "-row");
             switch (current)
@@ -239,46 +303,9 @@ namespace Dustline.UI
             if (!stored && !Ctx.State.Wallet.CanAfford(Currency.Coins, definition.CoinCost))
                 Ctx.Toast("Not enough coins. Go on a raid!");
             else if (!stored && !Ctx.State.Wallet.CanAfford(Currency.Crystals, definition.CrystalCost))
-                Ctx.Toast("Not enough crystals");
+                WindowParts.ShowMissingCrystals(Ctx, definition.DisplayName, definition.CrystalCost);
             else
                 place(definition);
-        }
-
-        VisualElement CrateCard(CrateType crate)
-        {
-            var card = UiKit.Div("store-card", "crate-card");
-            card.style.borderTopColor = card.style.borderBottomColor = card.style.borderLeftColor = card.style.borderRightColor = crate.Color;
-            card.Add(UiKit.Icon(Resources.Load<Sprite>("Icons/crate_" + crate.Id), "crate-icon"));
-            var name = UiKit.Text(crate.Name, "store-name");
-            name.style.color = crate.Color;
-            card.Add(name);
-            card.Add(UiKit.Text(crate.Blurb, "store-about"));
-            card.Add(UiKit.Text($"{CrateType.RewardsPerCrate} rewards", "store-state"));
-            card.Add(WindowParts.Price(0, crate.Price, Ctx.State.Wallet.CanAfford(Currency.Crystals, crate.Price)));
-
-            var buttons = UiKit.Div("crate-buttons");
-            buttons.Add(UiKit.Btn("Odds", () => ShowOdds(crate), "btn-small"));
-            var open = UiKit.Btn("Open!", () => openCrate(crate), "btn-accent");
-            open.name = "crate-" + crate.Id;
-            buttons.Add(open);
-            card.Add(buttons);
-            return card;
-        }
-
-        void ShowOdds(CrateType crate)
-        {
-            var panel = UiKit.Div("odds");
-            panel.Add(UiKit.Text(crate.Name + " - main reward", "gv-title"));
-            foreach (var (rarity, chance) in Crates.Odds(crate))
-            {
-                var line = UiKit.Text($"{rarity}: {chance * 100f:0.#}%", "odds-line");
-                line.style.color = RarityColors.Get(rarity);
-                panel.Add(line);
-            }
-
-            panel.Add(UiKit.Text("Outfits you already own turn into coins.", "store-about"));
-            panel.Add(UiKit.Btn("OK", Ctx.Host.HidePopup, "btn-small", "btn-primary"));
-            Ctx.Host.ShowPopup(panel);
         }
     }
 }

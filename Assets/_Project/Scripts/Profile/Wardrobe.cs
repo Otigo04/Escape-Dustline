@@ -39,6 +39,8 @@ namespace Dustline.Profile
                 return WardrobeResult.Unknown;
             if (Owns(cosmetic))
                 return WardrobeResult.AlreadyOwned;
+            if (cosmetic.StoreOnly)
+                return WardrobeResult.Unknown;
             if (!wallet.CanAfford(Currency.Coins, cosmetic.CoinPrice))
                 return WardrobeResult.NotEnoughCoins;
             if (!wallet.CanAfford(Currency.Crystals, cosmetic.CrystalPrice))
@@ -60,6 +62,13 @@ namespace Dustline.Profile
             owned.Add(cosmetic.Id);
             Changed?.Invoke();
             return true;
+        }
+
+        // Part of a purchase: kept by id, so it cannot get lost even if this version does not know the piece yet.
+        public void GrantBought(string id)
+        {
+            if (!string.IsNullOrEmpty(id) && owned.Add(id))
+                Changed?.Invoke();
         }
 
         // Wears an owned cosmetic. For optional slots (hat, backpack, hair) Unwear takes it off.

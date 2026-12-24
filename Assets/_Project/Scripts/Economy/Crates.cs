@@ -62,8 +62,8 @@ namespace Dustline.Economy
         public Rarity Guaranteed;
     }
 
-    // The crates sold for crystals. Crystals are earned in the game only. Plain C#, tested without a scene.
-    // If crystals are ever sold for money, the odds shown by Odds() have to stay visible (store rules).
+    // The crates sold for crystals. Crystals can be bought for money, so the odds of every
+    // single drop have to stay visible (store rules, Store.CrateOdds). Plain C#, tested without a scene.
     public static class Crates
     {
         static CrateDrop I(string id, int min, int max, Rarity r, float w) => new CrateDrop(CrateRewardKind.Item, id, min, max, r, w);
@@ -237,11 +237,15 @@ namespace Dustline.Economy
             return odds;
         }
 
+        // An opening from a bundle is used first, then crystals.
+        public static bool CanOpen(CrateType crate, GameState state) =>
+            state.StoreSave.Crates(crate.Id) > 0 || state.Wallet.CanAfford(Currency.Crystals, crate.Price);
+
         // Pays for the crate and puts everything where it belongs right away, so closing the game during the show loses
         // nothing. Null if there are not enough crystals.
         public static List<CrateReward> Open(CrateType crate, GameState state, ItemCatalog items, CosmeticCatalog cosmetics, System.Random random)
         {
-            if (crate == null || !state.Wallet.TrySpend(Currency.Crystals, crate.Price))
+            if (crate == null || !(state.StoreSave.TakeCrate(crate.Id) || state.Wallet.TrySpend(Currency.Crystals, crate.Price)))
                 return null;
 
             List<CrateReward> rewards = Roll(crate, random);

@@ -106,6 +106,9 @@ namespace Dustline.Save
         // The camp mailbox (Dustline.Mail.Mailbox works on this block).
         public Mail.SavedMail MailSave { get; private set; } = new Mail.SavedMail();
 
+        // Purchases for real money that were paid out (Dustline.Store.StoreGoods works on this block).
+        public Store.SavedStore StoreSave { get; private set; } = new Store.SavedStore();
+
         // Raid maps that stay open whatever level they ask for (Dustline.Raid.RaidMapAccess).
         public const int MapsVersion = 1;
         // the maps that could be played before maps had levels
@@ -535,6 +538,7 @@ namespace Dustline.Save
             data.mapsVersion = MapsVersion;
             data.quests = QuestsSave;
             data.mail = MailSave;
+            data.store = StoreSave;
             data.raidInProgress = RaidInProgress;
             data.craftPlaces = CraftPlacesBought;
             foreach (Crafting.CraftJob job in craftJobs)
@@ -605,6 +609,11 @@ namespace Dustline.Save
             }
             if (data.mail != null)
                 state.MailSave = data.mail;
+            if (data.store != null)
+            {
+                data.store.Heal();
+                state.StoreSave = data.store;
+            }
             state.RaidInProgress = data.raidInProgress;
             state.RestoreMaps(data);
 

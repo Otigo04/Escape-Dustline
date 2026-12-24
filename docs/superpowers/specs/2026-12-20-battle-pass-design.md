@@ -8,7 +8,7 @@ Bezug: `docs/liveops-konzept.md` (Packs, Saison 8 Wochen, `LiveClock`, Budget, �
 
 1. **Eine Saison = ein Pack** (`kind: "season"`, 8 Wochen). Der Pass ist ein Block `season_pass` in der `pack.json`: 30 Tiers, zwei Spuren, Aufgabenliste, Preis. Eine neue Saison ist eine neue JSON-Datei plus Texte und Icons, **kein Code** (Abschnitt 11).
 2. **Fortschritt nur durchs Spielen.** Saison-Punkte (SP) kommen aus Raids, Quests, Tagesbonus und Aufgaben. Ein **Tageslimit von 400 SP** hält Vielspieler flach und gibt Gelegenheitsspielern Luft. Premium gibt **keinen SP-Boost**.
-3. **Premium kostet 180 Kristalle** (Spielwährung), gibt aber 120 Kristalle zurück: **netto 60**. Die Gratis-Spur gibt 25 Kristalle. Ein Spieler mit Kristall-Einkommen der Simulation (18 bis 40 pro Woche) kann Premium aus erspielten Kristallen bezahlen. Kauf mit Echtgeld ist als Anbieter-Steckplatz vorbereitet, nicht gebaut (Abschnitt 15).
+3. **Premium kostet 1000 Kristalle** (Entscheidung Orhan, 0.6.2; vorher 180), gibt 120 Kristalle zurück: **netto 880**. Die Gratis-Spur gibt 25 Kristalle. Mit dem Kristall-Einkommen der Simulation (18 bis 40 pro Woche) ist Premium in einer Saison nicht erspielbar. Kristalle gibt es im Camp Shop auch für Echtgeld (`Scripts/Store`).
 4. **Nur Komfort und Kosmetik, nie Macht.** Spuren enthalten Kosmetik, Deko, Titel, Rohstoffe, Verbrauchsgüter, Coins und Kristalle in kleinen Mengen. Keine Waffen, Rüstung, Rucksäcke, keine Zeit-Skips, keine XP-Boosts. Das prüft der Validator.
 5. **Rechnung (Simulation, 3000 Läufe je Typ):** Gelegenheit 5 Tage pro Woche fertig an Tag 52 (94 % schaffen es), Regelmäßig an Tag 39, Hardcore an Tag 35. Danach läuft der **Überlauf** (5 Stufen) und füllt bei Regelmäßigen genau die letzten Wochen. Wer nur 3 Tage pro Woche spielt, kommt auf Tier 23 und mit Kristall-Skips auf Tier 25 (Abschnitt 4).
 6. **Offline und fair:** Zeit nur über `LiveClock` (Hochwassermarke, Tageswechsel 04:00). Die Saison endet nie hart: 72 Stunden Gnadenfrist zum Abholen, danach wird **alles Erreichte automatisch gutgeschrieben**. Verloren geht nur, was man nie erreicht hat.
@@ -154,15 +154,15 @@ Einordnung der Budgets: Liveops 3.5 erlaubt Coins aus einem Event höchstens 10 
 
 | Größe | Wert | Quelle |
 | --- | --- | --- |
-| Preis Premium | **180 Kristalle** | Vorschlag, Entscheidung Orhan |
+| Preis Premium | **1000 Kristalle** | Entscheidung Orhan |
 | Kristalle in der Premium-Spur | 120 (10 Tiers à 12: 3, 6, ..., 30) | Datei |
 | Kristalle in der Gratis-Spur | 25 (5 Tiers à 5) | Datei |
-| **Netto-Kosten für Premium** | **60** | 180 − 120 |
+| **Netto-Kosten für Premium** | **880** | 1000 − 120 |
 | Wert zum Vergleich | eine Raider Crate kostet 60, ein Warlord Vault 150, die Treasure Chest 220 (`Crates.cs`) | Code |
 
-Premium kostet also etwa **eine Raider Crate** an Kristallen, gibt dafür 10 Kosmetik-Stücke, Coins und Rohstoffe. Das ist die Regel: **Premium soll sich selbst tragen und ein Netto-Nullsummenspiel bleiben**. Der Validator verlangt: Premium-Rückfluss kleiner als Preis (sonst Geldschleife), Netto-Kosten höchstens die Hälfte des Preises (sonst „zu teuer“, nur Warnung).
+Der Validator verlangt: Premium-Rückfluss höchstens die Hälfte des Preises (`PassPack.MaxPremiumReturn`), damit der Pass sich nie selbst bezahlt.
 
-**Kann der Spieler es bezahlen?** Kristall-Einnahmen laut `analyse-progression.md` Szenario `fix` (Tabelle 4.2): Gelegenheit 18, Regelmäßig 40 pro Woche, Start 50 (20 plus 30 Tutorial). Regelmäßig hat die 180 nach etwa 3,5 Wochen, wenn er nichts anderes kauft. Gelegenheit hat sie nach etwa 6 Wochen (mit 25 Gratis-Kristallen vom Pass früher). Weil die Freischaltung **rückwirkend** ist (alle schon erreichten Premium-Tiers werden sofort gutgeschrieben, inklusive ihrer Kristalle), bekommt ein Käufer in Woche 3 bei Tier 12 sofort 48 Kristalle zurück. Wer erst in der letzten Woche kauft, bekommt alles auf einmal und hat nur die Stufen verpasst, in denen er nichts gespürt hätte (Kosmetik hat er dann kürzer). Empfehlung für **Saison 1: Einführungspreis 120** (Entscheidung Orhan), damit der erste Pass niemanden ausschließt.
+**Kann der Spieler es bezahlen?** (Rechnung zum alten Preis von 180, mit 1000 gilt sie nicht mehr.) Kristall-Einnahmen laut `analyse-progression.md` Szenario `fix` (Tabelle 4.2): Gelegenheit 18, Regelmäßig 40 pro Woche, Start 50 (20 plus 30 Tutorial). Regelmäßig hat die 180 nach etwa 3,5 Wochen, wenn er nichts anderes kauft. Gelegenheit hat sie nach etwa 6 Wochen (mit 25 Gratis-Kristallen vom Pass früher). Weil die Freischaltung **rückwirkend** ist (alle schon erreichten Premium-Tiers werden sofort gutgeschrieben, inklusive ihrer Kristalle), bekommt ein Käufer in Woche 3 bei Tier 12 sofort 48 Kristalle zurück. Wer erst in der letzten Woche kauft, bekommt alles auf einmal und hat nur die Stufen verpasst, in denen er nichts gespürt hätte (Kosmetik hat er dann kürzer). Empfehlung für **Saison 1: Einführungspreis 120** (Entscheidung Orhan), damit der erste Pass niemanden ausschließt.
 
 ### 6.2 Kristall-Deckel pro Woche
 
@@ -194,7 +194,7 @@ Das Fenster nutzt das vorhandene `HubWindow`-Gerüst (Titel, `tabs`, Inhalt, Kar
 +------------------------------------------------------------------------------------+
 |  STAUBWINTER                Tier 14      Noch 23 Tage 6 Std                          |
 |  [=========================>---------------------]  14 200 / 18 000 SP (Tier 15)    |
-|  Heute: 280 / 400 SP        [ Unlock Premium: 180 ◆ ]       [ Skip tier: 15 ◆ ]     |
+|  Heute: 280 / 400 SP        [ Unlock Premium: 1000 ◆ ]       [ Skip tier: 15 ◆ ]     |
 +------------------------------------------------------------------------------------+
 |  PREMIUM  |  [Jacke]   |  100 C     | 12 ◆       | 25 Metal   | Pelzmütze | 12 ◆ ...  |
 |  (Schloss)|    1       |    2       |    3       |    4       |    5      |   6       |
@@ -211,7 +211,7 @@ Tab **Season Pass**:
 
 - **Kopf:** Saison-Name, aktuelle Stufe, Rest-Zeit (aus `LiveClock`, in Gnadenfrist „Endet, abholen bis ...“), SP-Balken zur nächsten Stufe, Tageslimit-Anzeige (`Heute 280 / 400`).
 - **Stufenleiste:** zwei Zeilen (oben Premium, unten Gratis) mit je einer Karte pro Stufe, 2340 Breite zeigt etwa 7 Karten, DragScroll wie die Inventare. Karten mit Zustand: gesperrt (grau), erreicht (hell, Knopf „Abholen“), abgeholt (Häkchen, `tag-ok`), Premium ohne Freischaltung (Schloss, Abdunkeln, tippen öffnet die Freischalt-Karte). Meilenstein-Karten (alle 5 Tiers, Capstone) größer.
-- **Knöpfe:** „Unlock Premium: 180 Kristalle“ (öffnet Bestätigungs-Karte mit Liste der Premium-Belohnungen, **sofortigem Rückfluss** der schon erreichten Stufen und Netto-Kosten), „Skip tier“ (zeigt Preis, Rest-Zahl, Bestätigung), „Alle abholen“.
+- **Knöpfe:** „Unlock Premium: 1000 Kristalle“ (öffnet Bestätigungs-Karte mit Liste der Premium-Belohnungen, **sofortigem Rückfluss** der schon erreichten Stufen und Netto-Kosten), „Skip tier“ (zeigt Preis, Rest-Zahl, Bestätigung), „Alle abholen“.
 - **Einzel-Vorschau:** Antippen einer Kosmetik zeigt sie am Charakter (wie im Outfit-Fenster).
 - Nach Stufe 30: Leiste endet in der Überlauf-Anzeige (5 Pips).
 
@@ -254,7 +254,7 @@ Passt in das Schema aus Liveops 3.2 (`kind: "season"`, `window`, `budget`, `requ
       "sources": [ { "event": "raid_extract", "sp": 40, "capped": true }, { "event": "quest_weekly", "sp": 150, "capped": false } ],
       "daily_draw": { "easy": 1, "medium": 1, "hard": 1 }, "weekly_draw": 4
     },
-    "premium": { "price": { "crystals": 180 }, "iap_sku": null, "retroactive": true, "sp_boost": 0 },
+    "premium": { "price": { "crystals": 1000 }, "iap_sku": null, "retroactive": true, "sp_boost": 0 },
     "skip": { "price_crystals": 15, "max_per_season": 10, "max_tier": 25 },
     "overflow": { "every_sp": 2500, "max": 5, "reward": [ { "kind": "COINS", "count": 80 }, { "kind": "PROSPERITY", "count": 1 } ] },
     "tiers": [ { "tier": 1, "sp": 600, "free": [ { "kind": "COINS", "count": 50 } ], "premium": [ { "kind": "COSMETIC", "id": "jacket_winter_patched", "count": 1 } ] } ],
@@ -339,7 +339,7 @@ Gleicher Stil wie `tools/economy/validate.js`: eine Datei, `OK` oder `FAIL n`. U
 | V2 | Belohnungsart bekannt, `count ≥ 1`, keine Macht-Art (Waffe, Rüstung, Rucksack, XP-/SP-Boost, Timer-Skip) | umgesetzt |
 | V3 | Item-Belohnung existiert im Katalog (`data.js`), Kategorie nur Material, Verbrauchsgut, Munition, Komponente, Tauschware, Seltenheit höchstens Rare | umgesetzt |
 | V4 | Budget: Coins, Kristalle, Itemwert (inklusive Überlauf) unter `budget` | umgesetzt |
-| V5 | Premium-Rückfluss < Preis (Geldschleife), Netto über 50 % des Preises = Warnung | umgesetzt |
+| V5 | Premium-Rückfluss höchstens 50 % des Preises | umgesetzt |
 | V6 | Skip-Preis > größte Kristall-Summe je Tier, Skip nicht in den letzten 4 Tiers | umgesetzt |
 | V7 | `premium.sp_boost == 0` | umgesetzt |
 | V8 | Ereignisse (Quellen, Aufgaben) bekannt, Aufgaben-IDs eindeutig, `count`/`sp` gültig, `handin_tag` hat `tag` | umgesetzt |
@@ -418,7 +418,7 @@ Regeln, damit es später ohne Umbau geht: Premium ist ein **Flag am Spielstand**
 | # | Frage | Empfehlung |
 | --- | --- | --- |
 | 1 | Premium-Spur mit Coins, Rohstoffen und Kristallen (dieser Entwurf) oder nur Kosmetik (Liveops 6.1)? | wie Entwurf, weil die Kristalle den Preis tragen; sonst Preis auf 60 und Kristalle raus |
-| 2 | Preis in Kristallen: 180 (Regelfall), Saison 1 mit Einführungspreis 120? | 180, Saison 1 mit 120 |
+| 2 | Preis in Kristallen | entschieden: 1000 |
 | 3 | Tier-Skip: 15 pro Tier, 10 pro Saison, bis Tier 25: einführen oder streichen? | einführen, gedeckelt |
 | 4 | Kristall-Deckel pro Woche: 60 bei Karawane 20 (F7) oder 75 bei Karawane 40 | F7 (20 Kristalle) annehmen, Deckel 60 |
 | 5 | Echtgeld später: ja, nein, erst nach M3? Gleiche Belohnung inklusive Premium-Kristallen oder ohne? | erst nach M3, Belohnung ohne die 120 Premium-Kristalle, nur Kosmetik und Komfort |

@@ -97,6 +97,22 @@ namespace Dustline.Tests
             Assert.AreEqual(8, pack.Weeks);
         }
 
+        // Decided by Orhan (24.12.2026): 1000 crystals. The track gives some back, but clearly less than half.
+        [Test]
+        public void PremiumCostsAThousandAndGivesClearlyLessBack()
+        {
+            Assert.AreEqual(1000, Make().PremiumPrice);
+            int back = 0;
+            foreach (PassTier t in pack.season_pass.tiers)
+                foreach (PassReward r in t.premium)
+                    if (r.kind == "CRYSTALS")
+                        back += r.count;
+            Assert.Greater(back, 0);
+            Assert.LessOrEqual(back, pack.season_pass.premium.price.crystals * PassValidator.MaxPremiumReturn);
+            // nobody has to buy a second pack because a few crystals are missing
+            Assert.That(Store.CrystalPacks.All, Has.Some.Matches<Store.CrystalPack>(p => p.Amount == pack.season_pass.premium.price.crystals));
+        }
+
         static string Mutate(Action<PassPack> change)
         {
             PassPack p = JsonUtility.FromJson<PassPack>(File.ReadAllText(ToolsPack));
@@ -119,6 +135,7 @@ namespace Dustline.Tests
             Assert.That(Errors(Mutate(p => p.season_pass.premium.sp_boost = 1)), Has.Some.Contains("boost"));
             Assert.That(Errors(Mutate(p => p.season_pass.skip.price_crystals = 12)), Has.Some.Contains("Skip price"));
             Assert.That(Errors(Mutate(p => p.season_pass.premium.price.crystals = 100)), Has.Some.Contains("money loop"));
+            Assert.That(Errors(Mutate(p => p.season_pass.premium.price.crystals = 200)), Has.Some.Contains("more than half"));
             Assert.That(Errors(Mutate(p => p.season_pass.sp.daily_cap = 900)), Has.Some.Contains("Daily cap"));
             Assert.That(Errors(Mutate(p => p.season_pass.tiers[2].free[0].kind = "TITLE")), Has.Some.Contains("not supported"));
             Assert.That(Errors("{ not json"), Is.Not.Empty);
@@ -210,12 +227,12 @@ namespace Dustline.Tests
         {
             PassService pass = Make();
             save.sp = PassMath.SpAtTierStart(pack, 13); // tier 12 reached
-            rewards.crystals = 179;
+            rewards.crystals = 999;
             Assert.AreEqual(PassResult.NotEnoughCrystals, pass.BuyPremium(new CrystalPurchase()));
             Assert.IsFalse(save.premium);
-            Assert.AreEqual(179, rewards.crystals);
+            Assert.AreEqual(999, rewards.crystals);
 
-            rewards.crystals = 180;
+            rewards.crystals = 1000;
             Assert.AreEqual(48, pass.RetroactiveCrystals);
             Assert.AreEqual(PassResult.Ok, pass.BuyPremium(new CrystalPurchase()));
             Assert.IsTrue(save.premium);
