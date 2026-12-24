@@ -8,7 +8,31 @@ namespace Dustline.Audio
     {
         readonly OutputLimiter limiter = new OutputLimiter();
 
-        void Awake() => ReadRate(false);
+        // The start of the game: logo and first music go straight to the output, their files are loud enough. A script in the
+        // sound path is held by the clean-up of the memory and the first loading screen is full of it. See OutputLimiter.
+        public static bool Direct { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Forget() => Direct = false;
+
+        void Awake()
+        {
+            ReadRate(false);
+            enabled = !Direct;
+        }
+
+        // Called by the AudioService, also while this component is off.
+        public void Follow()
+        {
+            limiter.Muted = UI.LoadingScreen.Showing;
+            if (enabled == !Direct)
+                return;
+            if (!Direct)
+                limiter.StartSoft();
+            last = 0;
+            enabled = !Direct;
+        }
+
         void OnEnable() => AudioSettings.OnAudioConfigurationChanged += ReadRate;
         void OnDisable() => AudioSettings.OnAudioConfigurationChanged -= ReadRate;
 

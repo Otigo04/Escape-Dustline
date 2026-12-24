@@ -85,6 +85,8 @@ namespace Dustline.Audio
         public SoundLibrary Library => library;
         public Transform Listener => listener;
 
+        AudioOutput output;
+
         // ---------- setup ----------
 
         void Awake()
@@ -121,7 +123,7 @@ namespace Dustline.Audio
             var listenerObject = new GameObject("Audio Listener (player)");
             listenerObject.transform.SetParent(transform, false);
             listenerObject.AddComponent<AudioListener>();
-            listenerObject.AddComponent<AudioOutput>();
+            output = listenerObject.AddComponent<AudioOutput>();
             listener = listenerObject.transform;
 
             Footsteps = new FootstepTracker(this);
@@ -267,6 +269,7 @@ namespace Dustline.Audio
 
         void Update()
         {
+            output.Follow();
             for (int i = 0; i < VoiceCount; i++)
             {
                 if (voices[i].Busy && !sources[i].isPlaying)

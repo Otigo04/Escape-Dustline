@@ -324,8 +324,8 @@ SOUNDS.update({
     "fort_radio": dict(to=L, n=1, max=12.4, gain=-3, slow=True, airy=True, bright=True, low=400, denoise=0, air=0.0, **{"from": [[dict(f="wasteland_caravan", cut=[24, 36.3], hp=520, lp=2600, denoise=0, out=0.5, **{"in": 0.3})]]}),
     # the last bars of the orchestra on a blast
     "sting_extracted": dict(to=L, n=1, max=5.5, gain=6, low=28, slow=True, airy=True, bright=True, denoise=0, air=0.0, **{"from": [[dict(f="excitement", cut=[25.75, 29.7], denoise=0, out=0.25), dict(f="game_boom", db=-3, lp=900, denoise=0), dict(f="game_boom", at=3.05, db=-8, lp=500, denoise=0)]]}),
-    # the second part of the trailer piece starts at full strength
-    "sting_start": dict(to=L, n=1, max=14, gain=6, low=28, slow=True, airy=True, bright=True, denoise=0, air=0.0, **{"from": [[dict(f="generic_trailer", cut=[82.05, 95.0], denoise=0, out=5.0)]]}),
+    # the second part of the trailer piece starts at full strength; 12 dB hotter, it plays without the output boost
+    "sting_start": dict(to=L, n=1, max=14, gain=18, low=28, slow=True, airy=True, bright=True, denoise=0, air=0.0, **{"from": [[dict(f="generic_trailer", cut=[82.05, 95.0], denoise=0, out=5.0)]]}),
 })
 
 # ---- grenades, mines and suppressors. "game_" = our own finished sounds (Audio/Sfx) as raw material, "synth_beep" = two plain tones

@@ -5,13 +5,15 @@ namespace Dustline.Audio
     // Lifts the whole mix and holds the peaks below full scale, so many shots at once get dense instead of distorted. The
     // sound files are quiet on purpose (a shot peaks at -13 dB); without this a phone speaker plays far below its limit.
     // It hears a peak 3 ms before it plays it and turns down in a smooth ramp: a gain that jumps is heard as a pop.
-    // Pure, AudioOutput feeds it. All memory is taken once, Process runs on the audio thread.
+    // Muted fades it out and in again: while a map loads the clean-up of the memory holds the audio thread for longer than
+    // the buffer lasts, and only silence survives that without a crackle. Pure, AudioOutput feeds it. All memory is taken once, Process runs on the audio thread.
     public sealed class OutputLimiter
     {
         public const float Boost = 4f;       // +12 dB
         public const float Ceiling = 0.89f;  // -1 dB
         const double ReleaseSeconds = 0.12;
         const double LookaheadSeconds = 0.003;
+        const double FadeOutSeconds = 0.15, FadeInSeconds = 0.8;
         const int MaxWindow = 600, MaxChannels = 8;
 
         readonly float[] delayed = new float[MaxWindow * MaxChannels];
@@ -21,10 +23,17 @@ namespace Dustline.Audio
         readonly long[] lowAt = new long[MaxWindow];
 
         volatile int wantedRate = 48000;
+        volatile bool muted, soft;
+        float level = Boost, down, up;
         int rate, window, at, channelsNow, lowHead, lowCount;
         long frame;
         double sum;
         float gain, release;
+
+        public bool Muted { get => muted; set => muted = value; }
+
+        // The mix was already heard without this limiter: takes over from the plain level and goes up to the boost.
+        public void StartSoft() => soft = true;
 
         // Frames between a sound going in and coming out.
         public int Delay => Window(wantedRate) - 1;
@@ -43,6 +52,8 @@ namespace Dustline.Audio
             channelsNow = channels;
             window = Window(hertz);
             release = (float)(1.0 - Math.Exp(-1.0 / (ReleaseSeconds * hertz)));
+            down = (float)(Boost / (FadeOutSeconds * hertz));
+            up = (float)(Boost / (FadeInSeconds * hertz));
             Array.Clear(delayed, 0, delayed.Length);
             for (int i = 0; i < gains.Length; i++)
                 gains[i] = 1f;
@@ -59,7 +70,15 @@ namespace Dustline.Audio
                 return;
             if (rate != wantedRate || channelsNow != channels)
                 Reset(wantedRate, channels);
+            bool takeOver = soft;
+            if (takeOver)
+            {
+                soft = false;
+                Reset(wantedRate, channels);
+                level = 1f;
+            }
 
+            bool quiet = muted;
             for (int i = 0; i + channels <= data.Length; i += channels, frame++)
             {
                 float peak = 0f;
@@ -84,13 +103,17 @@ namespace Dustline.Audio
                 gain = Math.Min(lowValue[lowHead], gain + (1f - gain) * release);
                 sum += gain - gains[at];
                 gains[at] = gain;
-                float smooth = (float)(sum / window) * Boost;
+                level = quiet ? Math.Max(0f, level - down) : Math.Min(Boost, level + up);
+                float smooth = (float)(sum / window) * level;
+                // the delay line is still empty: the first frames cross over from the sound as it comes in
+                float direct = takeOver && frame < window * 2 ? Math.Min(1f, 2f - frame / (float)window) : 0f;
 
                 int next = (at + 1) % window;
                 for (int c = 0; c < channels; c++)
                 {
-                    delayed[at * channels + c] = data[i + c];
-                    data[i + c] = delayed[next * channels + c] * smooth;
+                    float dry = data[i + c];
+                    delayed[at * channels + c] = dry;
+                    data[i + c] = delayed[next * channels + c] * smooth * (1f - direct) + dry * direct;
                 }
 
                 at = next;

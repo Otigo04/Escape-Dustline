@@ -291,6 +291,29 @@ namespace Dustline.Tests
             Assert.That(heard[hit], Is.InRange(OutputLimiter.Ceiling - 0.05f, OutputLimiter.Ceiling + 0.001f));
         }
 
+        [Test]
+        public void OutputLimiter_MutesAndTakesOver_WithoutAJump()
+        {
+            var limiter = new OutputLimiter();
+            limiter.SetSampleRate(48000);
+            limiter.StartSoft();
+            float before = 0.1f; // heard without the limiter until now
+            foreach (bool muted in new[] { false, true, false })
+            {
+                limiter.Muted = muted;
+                var data = new float[48000];
+                System.Array.Fill(data, 0.1f);
+                limiter.Process(data, 1);
+                foreach (float s in data)
+                {
+                    Assert.Less(Mathf.Abs(s - before), 0.002f);
+                    before = s;
+                }
+
+                Assert.AreEqual(muted ? 0f : 0.1f * OutputLimiter.Boost, before, 0.0001f);
+            }
+        }
+
         // ---------- selection logic ----------
 
         [Test]
