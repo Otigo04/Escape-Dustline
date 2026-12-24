@@ -141,6 +141,11 @@ def bucket_wheel(r):
     for i in range(9):
         x, y, z = lerp((8.75, 3.35, -1.9), (11.6, .05, -1.9), (i + .5) / 9)
         bx(r, (.3, .05, .82), (x, y + .06, z), "steel")
+    # nailed up at the foot: nobody gets onto the machine
+    for q in (-.6, .6):
+        bx(r, (.1, 1.6, .1), (11.56, .8, -1.9 + q), "wood_d")
+    for y, a in ((.5, 7), (.95, -8), (1.35, 4)):
+        b(r, (.05, .17, 1.4), (11.625, y, -1.9), "wood_l", bevel=0, rot=(a, 0, 0))
     # --- mast: two legs that meet high above, and its stays
     for q in (-1, 1):
         s(r, (2.6, 3.4, q * 2.0), (2.9, 11.3, q * .55), .34, "yellow")

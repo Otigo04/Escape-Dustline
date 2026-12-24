@@ -117,6 +117,13 @@ def check(name, old_builder, new_builder, budget=600, keep=False):
     sp_new = specials(new)
     if res["tris_new"] > budget:
         errors.append(f"budget: {res['tris_new']} tris > {budget}")
+    # Häuser: jede Tür (Empty "Door", mindestens 1,4 m breit) ist frei, nichts sticht durchs Dach
+    doors = [o for o in new.children_recursive if base(o.name) == "Door" and o.type == 'EMPTY']
+    if doors:
+        inv = new.matrix_world.inverted()
+        at = [inv @ o.matrix_world.translation for o in doors]
+        errors += doorway_errors(new, [(-p.x, -p.y, 1.4) for p in at], 2.3)
+        errors += roof_errors(new)
     if old is not None:
         old_name = old.name[len("OLD__"):]
         if base(new.name) != old_name:
@@ -141,6 +148,9 @@ def check(name, old_builder, new_builder, budget=600, keep=False):
         for k, e in sp_old.items():
             n = sp_new.get(k)
             if n is None:
+                if k.startswith("COL_") and k not in STRUCTURE and "Door" in sp_old:
+                    warnings.append(k + ": furniture of the old model")
+                    continue
                 missing.append(k)
                 continue
             if not e["types"] <= n["types"]:
@@ -171,6 +181,66 @@ def check(name, old_builder, new_builder, budget=600, keep=False):
             if rt is not None:
                 remove(rt)
     return res
+
+
+# was in einer Türöffnung stehen darf: Rahmen, Flügel, Stufen, Boden (und alles, was über der Öffnung hängt)
+ABOVE_ROOF = ("Tower", "Deco_Tower", "Deco_Belfry", "Deco_Clock", "Deco_Cross", "Deco_Spire", "Pillar")      # Turm, Stützen im Dach
+# Möbel kommen seit den Grundrissen aus kit2/rooms.py, ihre Kollision heißt nicht mehr wie im alten Haus
+STRUCTURE = ("COL_Back", "COL_Front", "COL_Left", "COL_Right", "COL_Pillar", "COL_Tower", "COL_Partition", "COL_Pump", "COL_SignPost")
+IN_DOORWAY = ("Deco_DoorFrame", "Deco_DoorLeaf", "Deco_Step", "Floor", "Deco_Rug", "Deco_Path")
+
+
+def _unity_box(root, o):
+    """Kleinster Quader des Teils in Unity-Achsen relativ zur Wurzel: (min, max)."""
+    m = root.matrix_world.inverted() @ o.matrix_world
+    pts = [m @ v.co for v in o.data.vertices]
+    ps = [(-p.x, p.z, -p.y) for p in pts]
+    return [min(p[i] for p in ps) for i in range(3)], [max(p[i] for p in ps) for i in range(3)]
+
+
+def doorway_errors(root, doors, height, depth=0.9):
+    """Nichts Sichtbares schwebt in einer offenen Tür: Putzflecken, Leisten, Bretter enden am Rahmen. doors = [(x, z der
+    Außenwand, Breite)] in der Vorderwand. Geprüft wird der Gang durch die Tür, depth nach innen und nach außen."""
+    bpy.context.view_layer.update()
+    out = []
+    for o in _meshes(root):
+        n = base(o.name)
+        if n.startswith(IN_DOORWAY) or not o.data.vertices:
+            continue
+        lo, hi = _unity_box(root, o)
+        for x, z, w in doors:
+            if hi[0] > x - w / 2 + 0.03 and lo[0] < x + w / 2 - 0.03 and hi[2] > z - depth and lo[2] < z + depth \
+                    and hi[1] > 0.13 and lo[1] < height - 0.25:
+                out.append(f"{n} floats in the doorway at x {x:g}")
+    return out
+
+
+def roof_errors(root):
+    """Nichts vom Erdgeschoss (Vordach, Wandkrone, Schüssel) stößt durch das Dach: über jeder Ecke liegt Dach oder nichts."""
+    from mathutils.bvhtree import BVHTree
+    bpy.context.view_layer.update()
+    inv = root.matrix_world.inverted()
+    verts, polys = [], []
+    for o in _meshes(root):
+        if base(o.name) in ("Deco_Roof", "Deco_Roof_Garage"):
+            m, k = inv @ o.matrix_world, len(verts)
+            verts += [m @ v.co for v in o.data.vertices]
+            polys += [[k + i for i in p.vertices] for p in o.data.polygons]
+    if not polys:
+        return []
+    tree = BVHTree.FromPolygons(verts, polys)
+    bad = {}
+    for o in _meshes(root):
+        n = base(o.name)
+        if n.startswith(("Deco_Roof", "Deco_Gable") + ABOVE_ROOF):
+            continue
+        m = inv @ o.matrix_world
+        for v in o.data.vertices:
+            p = m @ v.co
+            hit = tree.ray_cast(Vector((p.x, p.y, 60.0)), Vector((0, 0, -1)))[0]
+            if hit is not None and p.z > hit.z + 0.02:
+                bad[n] = max(bad.get(n, 0.0), p.z - hit.z)
+    return [f"{n} sticks {d:.2f} m through the roof" for n, d in sorted(bad.items())]
 
 
 def remove(root):

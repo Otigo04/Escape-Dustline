@@ -1547,6 +1547,10 @@ def church(r):
     col(r, "Pulpit", (2.5, 2.4, 1.6), (0, 1.2, zb - .8))
     for i in range(4):                                                       # steps up to it
         b(r, (.8, .34 * (i + 1), .36), (1.75, .17 * (i + 1) + .01, zb - 1.6 + i * .38), "wood_d wood wood", 0)
+    for e in (-1, 1):
+        b(r, (.09, 1.3, .09), (1.75 + e * .4, .65, zb - 1.77), "wood_d", 0)
+    for y, a in ((.75, 5), (1.1, -6)):                                       # shut with two boards
+        b(r, (1.0, .15, .05), (1.75, y, zb - 1.83), "wood", 0, rot=(0, 0, a))
     col(r, "Steps", (.85, 1.2, 1.7), (1.75, .6, zb - .95))
     # pews
     for j, z in enumerate((-3.3, -1.9, -.5, .9)):

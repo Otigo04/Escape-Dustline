@@ -245,6 +245,9 @@ def cathedral(r):
     rails(r, [(-8.68, .3), (-8.68, 2.7)], 2.8, "yellow", 1.0)
     s(r, (-8.95, 3.4, .32), (-8.95, .9, -3.6), .05, "yellow")
     s(r, (-8.95, .02, -3.6), (-8.95, .95, -3.58), .1, "yellow")
+    # nailed up at the foot: the landing leads nowhere
+    for y, a in ((.5, 7), (.95, -8), (1.35, 4)):
+        b(r, (1.5, .17, .05), (-9.58, y, -3.92), "wood_l", bevel=0, rot=(0, 0, a))
     col(r, "Stairs", (1.6, 3, 6.4), (-9.5, 1.5, -.7))
     # bucket lift
     b(r, (1.1, 3.94, .8), (-8.7, 1.97, -5.4), "red", bevel=.04)

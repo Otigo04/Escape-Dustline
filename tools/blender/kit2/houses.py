@@ -26,6 +26,7 @@ import os
 import random
 import re
 import sys
+import zlib
 
 _T = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for _p in (_T, os.path.join(os.environ.get("DUSTLINE_ROOT", ""), "tools", "blender")):
@@ -35,7 +36,8 @@ for _p in (_T, os.path.join(os.environ.get("DUSTLINE_ROOT", ""), "tools", "blend
 import bpy  # noqa: E402
 import lp  # noqa: E402
 import make_suburbs_kit as kit  # noqa: E402
-from kit2.bev import mat, box, cyl, prism, blob, seg, grp  # noqa: E402
+from kit2 import contract, interior  # noqa: E402
+from kit2.bev import mat, box, cyl, prism, blob, seg  # noqa: E402
 
 T = 0.25           # wall thickness
 DOOR_H = 2.3
@@ -100,8 +102,10 @@ class Ctx:
             roof=pal["roof"], roof_d=shade(pal["roof"], 0.78), roof_l=shade(pal["roof"], 1.12),
             accent=pal["accent"], accent_d=shade(pal["accent"], 0.78),
         )
-        self.rng = random.Random(hash(kind) % 1000 * 7 + p * 131)
+        self.rng = random.Random(zlib.crc32(kind.encode()) % 1000 * 7 + p * 131)
         self.r = lp.empty(f"House_{kind}_{p}")
+        self.used = []       # (side, from, to, bottom, top) of the windows, nothing else hangs there
+        self.wear = None
 
     def m(self, key):
         if key in FIX:
@@ -129,6 +133,8 @@ def window(c, side, along, y, w, h, W, D, cx=0.0, cz=0.0, shutters=None, loose=F
            sill=True, planter=False, frame_key="frame"):
     """Window on the outside of a wall: frame, pane (Deco_Window), cross, sill, shutters, boards, flower box."""
     fr = c.m(frame_key)
+    reach = w * 1.0 + 0.12 if shutters is not None else w / 2 + 0.17
+    c.used.append((side, along - reach, along + reach, y - h / 2 - (0.4 if planter else 0.16), y + h / 2 + 0.1))
     wbox(c, "Deco_WindowFrame", side, along, y, w + 0.16, h + 0.16, 0.06, 0.03, fr, W, D, cx, cz)
     wbox(c, "Deco_Window", side, along, y, w, h, 0.07, 0.04, c.m("glass"), W, D, cx, cz)
     if cross and not boarded and (side == "front" or h > 1.3):
@@ -141,9 +147,11 @@ def window(c, side, along, y, w, h, W, D, cx=0.0, cz=0.0, shutters=None, loose=F
         for k in (-1, 1):
             if loose and k > 0 and side in ("front", "back"):
                 s = 1 if side == "front" else -1
+                # hangs on the frame and stands half open
                 size = (w * 0.5, h + 0.02, 0.05)
-                ctr = (cx + along + w / 2 + 0.12 + w * 0.2, y - 0.08, cz + s * (D / 2 + 0.2))
-                box("Deco_Shutter", size, ctr, shutters, c.r, bevel=0, rot=(0, s * 50, 6))
+                ang, half = math.radians(50), w * 0.25
+                ctr = (cx + along + w / 2 + 0.08 + math.cos(ang) * half, y, cz + s * (D / 2 + 0.05 + math.sin(ang) * half))
+                box("Deco_Shutter", size, ctr, shutters, c.r, bevel=0, rot_y=-s * 50)
                 continue
             wbox(c, "Deco_Shutter", side, along + k * (w * 0.75 + 0.1), y, w * 0.5, h + 0.08, 0.06, 0.03, shutters,
                  W, D, cx, cz)
@@ -205,7 +213,8 @@ def shell(c, W, D, H, doors, bands, cx=0.0, cz=0.0, floor="floor", plinth_h=0.45
     for x, w in doors:
         m = next(mm for a, b, mm in bands if a - 0.01 <= x <= b + 0.01)
         zf = cz + D / 2 - T / 2
-        box("Wall_Front", (w, H - DOOR_H, T), (x, DOOR_H + (H - DOOR_H) / 2, zf), m, c.r, bevel=0)
+        # a little lower than the wall: under the hipped roof its edge would lie in the roof's face
+        box("Wall_Front", (w, H - DOOR_H - 0.05, T), (x, DOOR_H + (H - DOOR_H - 0.05) / 2, zf), m, c.r, bevel=0)
     # plinth: stone band around the outside, broken at the doors
     st = [c.m("stone"), c.m("stone_l")]
     tone = lambda f: 1 if f.normal.y > 0.5 else 0  # noqa: E731
@@ -238,8 +247,9 @@ def door(c, x, w, D, cz=0.0, colour="accent_d", canopy=True, lamp=True, glass=Fa
             box("Deco_DoorLeaf_Glass", (0.07, 1.2, lw - 0.2), (lx, 1.35, zf - T - lw / 2 - 0.02), lm, c.r, bevel=0)
     lp.empty("Door", kit.U(x, 0, zf), parent=c.r)
     if steps:
-        box("Deco_Step", (w + 0.6, 0.16, 0.6), (x, 0.08, zf + 0.3), c.m("concrete"), c.r, bevel=0)
-        box("Deco_Step", (w + 0.2, 0.14, 0.32), (x, 0.23, zf + 0.16), c.m("stone_l"), c.r, bevel=0)
+        # flat flagstones: the floor inside lies 2 cm above the ground (MapFloor), one would wade through real steps
+        box("Deco_Step", (w + 0.6, 0.04, 0.6), (x, 0.02, zf + 0.7), c.m("concrete"), c.r, bevel=0)
+        box("Deco_Step", (w + 0.3, 0.05, 0.42), (x, 0.025, zf + 0.21), c.m("stone_l"), c.r, bevel=0)
     if canopy:
         cw = (canopy_w or w + 0.8) / 2
         prism("Deco_Canopy", [(zf, 2.62), (zf + 0.85, 2.5), (zf + 0.85, 2.57), (zf, 2.78)], cw, (x, 0, 0),
@@ -253,18 +263,35 @@ def door(c, x, w, D, cz=0.0, colour="accent_d", canopy=True, lamp=True, glass=Fa
 
 
 def wear(c, W, D, H, cx=0.0, cz=0.0, sides=("front", "left")):
-    """Damp along the plinth, a peeled patch with bricks, moss at the foot, downpipe on the front left corner."""
+    """Remembered until the windows hang (house)."""
+    c.wear = (W, D, H, cx, cz, sides)
+
+
+def _wear(c, W, D, H, cx, cz, sides):
+    """Damp along the plinth, a peeled patch with bricks, moss at the foot, downpipe on the front left corner. All of it
+    lies on a wall: what would reach across a door opening ends at the frame."""
     rng = c.rng
+
+    def on_wall(name, side, along, y, w, h, dep, off, m):
+        lo, hi = along - w / 2, along + w / 2
+        gaps = [(x - cx - dw / 2 - 0.14, x - cx + dw / 2 + 0.14) for x, dw in DOORS[c.kind]] if side == "front" else []
+        gaps += [(a, b) for s, a, b, y0, y1 in c.used if s == side and y - h / 2 < y1 and y + h / 2 > y0]
+        parts = [(a, b) for a, b in _cut(lo, hi, gaps) if b - a > 0.25]
+        if parts:
+            a, b = max(parts, key=lambda q: q[1] - q[0])
+            wbox(c, name, side, (a + b) / 2, y, b - a, h, dep, off, m, W, D, cx, cz)
+
     for side in sides:
         L = W if side in ("front", "back") else D
         a = rng.uniform(-L * 0.3, L * 0.3)
-        wbox(c, "Deco_Damp", side, a, 0.62, rng.uniform(1.6, 2.6), 0.32, 0.03, 0.006, c.m("plaster_d"), W, D, cx, cz)
+        on_wall("Deco_Damp", side, a, 0.62, rng.uniform(1.6, 2.6), 0.32, 0.03, 0.006, c.m("plaster_d"))
         b = rng.uniform(-L * 0.35, L * 0.35)
-        wbox(c, "Deco_Peel", side, b, rng.uniform(1.9, H - 0.5), rng.uniform(0.6, 0.9), 0.42, 0.04, 0.008,
-             c.m("brick" if rng.random() < 0.5 else "brick_d"), W, D, cx, cz)
-    wbox(c, "Deco_Moss", "front", -W * 0.3 + rng.uniform(-0.5, 0.5), 0.47, 1.3, 0.06, 0.12, 0.08, c.m("moss"), W, D, cx, cz)
+        on_wall("Deco_Peel", side, b, rng.uniform(1.9, H - 0.5), rng.uniform(0.6, 0.9), 0.42, 0.04, 0.008,
+                c.m("brick" if rng.random() < 0.5 else "brick_d"))
+    on_wall("Deco_Moss", "front", -W * 0.3 + rng.uniform(-0.5, 0.5), 0.47, 1.3, 0.06, 0.12, 0.08, c.m("moss"))
     sd = c.m("steel_d")
-    box("Deco_Downpipe", (0.09, H, 0.09), (cx - W / 2 - 0.06, H / 2, cz + D / 2 + 0.08), sd, c.r, bevel=0)
+    hp = H - 0.12 if c.kind.startswith("Bungalow") else H      # its eaves hang lower than the wall
+    box("Deco_Downpipe", (0.09, hp, 0.09), (cx - W / 2 - 0.06, hp / 2, cz + D / 2 + 0.08), sd, c.r, bevel=0)
     box("Deco_Downpipe", (0.1, 0.08, 0.3), (cx - W / 2 - 0.06, 0.05, cz + D / 2 + 0.2), sd, c.r, bevel=0)
 
 
@@ -488,83 +515,17 @@ def flat_roof(c, x0, x1, z0, z1, y, edge="concrete", eh=0.18):
             c.m(edge), c.r, bevel=0.01)
 
 
-# ================================================================ furniture
+# ================================================================ inside
 
-def furn(c, name, size, center, hex_value, solid=False, rot_y=0.0, parent=None):
-    o = kit.piece(parent or c.r, name, size, center, hex_value, solid=solid, rot_y=rot_y)
-    return o
-
-
-def furnish_new(c, kind, root=None):
-    r = root or c.r
-    accent = kit.PALETTES[c.p]["accent"]
-    P = lambda *a, **k: kit.piece(r, *a, **k)  # noqa: E731
-    if kind == "Townhouse":
-        for i in range(8):
-            hgt = 0.28 * (i + 1)
-            P("Deco_Stair", (0.9, hgt, 0.45), (2.75, hgt / 2, 2.45 - i * 0.45), "#6E5038")
-        kit.col("Stairs", (0.9, 2.24, 3.6), (2.75, 1.12, 0.87), r)
-        P("Kitchen", (2.4, 0.9, 0.65), (-1.6, 0.45, -3.9), "#B8B2A6", solid=True)
-        P("Fridge", (0.7, 1.8, 0.65), (0.3, 0.9, -3.9), "#D8D4CA", solid=True)
-        P("Sofa", (0.85, 0.8, 2.0), (-2.8, 0.4, -0.8), accent, solid=True)
-        P("Table", (1.0, 0.75, 0.8), (-2.2, 0.38, 2.7), "#8A6440", solid=True)
-        kit.chair(r, -2.6, 2.0)
-        kit.chair(r, -1.8, 2.0)
-        kit.rug(r, -0.6, -0.6, 1.6, 2.2, accent)
-    elif kind == "Terrace":
-        P("Kitchen", (2.4, 0.9, 0.65), (-7.4, 0.45, -3.45), "#B8B2A6", solid=True)
-        P("Table", (1.2, 0.75, 0.8), (-7.7, 0.38, 1.2), "#8A6440", solid=True)
-        kit.chair(r, -8.1, 0.5)
-        kit.chair(r, -7.3, 0.5)
-        P("Sofa", (2.0, 0.8, 0.85), (-1.4, 0.4, -3.3), accent, solid=True)
-        P("Shelf", (0.4, 1.8, 1.6), (2.55, 0.9, -2.6), "#6E5038", solid=True)
-        P("TvTable", (1.2, 0.5, 0.45), (-1.4, 0.25, 0.9), "#5B4632", solid=True)
-        P("Deco_Tv", (0.9, 0.55, 0.08), (-1.4, 0.78, 0.95), "#25272B")
-        kit.rug(r, -1.2, -1.2, 2.0, 1.4, accent)
-        P("Bed", (2.0, 0.55, 1.4), (7.6, 0.33, -3.0), "#8C7B6A", solid=True)
-        P("Deco_Blanket", (1.4, 0.12, 1.42), (7.9, 0.62, -3.0), accent)
-        P("Wardrobe", (1.3, 2.0, 0.6), (4.4, 1.0, -3.45), "#6E5038", solid=True)
-        kit.rug(r, 6.6, 0.4, 1.6, 1.2, "#7A5A3A")
-    elif kind == "Shop":
-        P("Counter", (2.6, 1.0, 0.7), (-2.2, 0.5, -1.4), "#7A4E33", solid=True)
-        P("Deco_CounterTop", (2.7, 0.05, 0.8), (-2.2, 1.02, -1.4), "#B8B2A6")
-        P("Deco_Register", (0.45, 0.3, 0.4), (-2.9, 1.2, -1.45), "#3A3D42")
-        P("Shelf", (4.4, 2.0, 0.45), (0.9, 1.0, -4.0), "#9AA3A8", solid=True)
-        for k, hx in enumerate(("#B0473A", "#D2B048", "#4F7A9A")):
-            P("Deco_Goods", (4.2, 0.22, 0.5), (0.9, 0.45 + k * 0.5, -3.98), hx)
-        P("Shelf", (0.5, 1.6, 3.0), (3.45, 0.8, -0.5), "#9AA3A8", solid=True)
-        for k, hx in enumerate(("#4F7A9A", "#C08A4A")):
-            P("Deco_Goods", (0.55, 0.22, 2.8), (3.45, 0.5 + k * 0.55, -0.5), hx)
-        P("Fridge", (0.9, 2.0, 0.7), (-3.3, 1.0, -3.85), "#D8D4CA", solid=True)
-        P("Deco_FridgeGlass", (0.7, 1.4, 0.04), (-3.3, 1.15, -3.48), "#5C7480")
-        P("Crate", (0.6, 0.5, 0.6), (2.7, 0.25, 3.3), "#8A6440", solid=True)
-        P("Crate", (0.6, 0.45, 0.6), (2.65, 0.73, 3.3), "#A98458")
-        P("Deco_Display", (1.6, 0.4, 0.5), (-2.4, 0.2, 3.85), "#6E5038")
-    elif kind == "Farmhouse":
-        P("Stove", (1.2, 1.1, 0.9), (-5.9, 0.55, -3.6), "#6E6A64", solid=True)
-        P("Deco_StovePipe", (0.25, 1.3, 0.25), (-5.9, 1.75, -3.9), "#3A3A3C")
-        P("Table", (2.4, 0.75, 1.0), (-2.6, 0.38, -1.4), "#8A6440", solid=True)
-        for z in (-2.2, -0.6):
-            P("Bench", (2.2, 0.45, 0.35), (-2.6, 0.23, z), "#6E5038")
-        P("Kitchen", (3.0, 0.9, 0.65), (1.2, 0.45, -4.05), "#B8B2A6", solid=True)
-        P("Bed", (2.0, 0.55, 1.5), (5.4, 0.33, -3.4), "#8C7B6A", solid=True)
-        P("Deco_Blanket", (1.4, 0.12, 1.52), (5.7, 0.62, -3.4), accent)
-        P("Wardrobe", (0.6, 2.0, 1.3), (6.35, 1.0, 0.6), "#6E5038", solid=True)
-        P("Chest", (1.0, 0.6, 0.6), (3.4, 0.3, -4.0), "#7A5A3A", solid=True)
-        kit.rug(r, 2.4, -0.6, 2.4, 1.6, "#8A2E2E")
-    elif kind == "Garage":
-        P("Workbench", (2.0, 0.9, 0.6), (5.6, 0.45, -2.95), "#7A5A3A", solid=True)
-        P("Deco_Vice", (0.2, 0.2, 0.3), (4.9, 1.0, -2.9), "#3A3D42")
-        P("Shelf", (0.45, 1.8, 1.8), (7.0, 0.9, -0.9), "#9AA3A8", solid=True)
-        for k, hx in enumerate(("#A2463A", "#5A6068", "#C8B03C")):
-            P("Deco_Goods", (0.5, 0.2, 1.6), (7.0, 0.4 + k * 0.5, -0.9), hx)
-        for i in range(3):
-            cyl("Deco_Tyre", 0.34, 0.22, (4.2, 0.24 + i * 0.23, 1.7), c.m("iron"), r, verts=10)
-        kit.col("Tyres", (0.7, 0.7, 0.7), (4.2, 0.35, 1.7), r)
-        cyl("Barrel", 0.3, 0.9, (6.8, 0.45, 1.6), [c.m("rust"), c.m("steel_d")], r, verts=10,
-            tone=lambda f: 1 if abs(f.normal.y) > 0.5 else 0)
-        kit.col("Barrel", (0.6, 0.9, 0.6), (6.8, 0.45, 1.6), r)
-        P("Deco_JerryCan", (0.2, 0.4, 0.4), (6.2, 0.2, 1.9), "#5E6B3A")
+def inside(c):
+    """Rooms and furniture from the floor plan (kit2/rooms.py)."""
+    interior.build(c.r, f"House_{c.kind}_{c.p}", mix(c.cols["plaster"], "#D8CDB8", 0.35))
+    if c.kind == "Shop":
+        x, z, sx, sz, h = interior.rooms.plan_of(f"House_Shop_{c.p}").rooms[0].fixed[0]
+        P = lambda *a, **k: kit.piece(c.r, *a, **k)  # noqa: E731
+        P("Counter", (sx, h - 0.05, sz), (x, (h - 0.05) / 2, z), "#7A4E33", solid=True)
+        P("Deco_CounterTop", (sx + 0.1, 0.05, sz + 0.1), (x, h - 0.02, z), "#B8B2A6")
+        P("Deco_Register", (0.45, 0.3, 0.4), (x - 0.5, h + 0.14, z), "#3A3D42")
 
 
 # ================================================================ kinds
@@ -580,7 +541,8 @@ def _single(c, upper):
     wall = c.m("plaster")
     sh = c.m("accent")
     shell(c, W, D, H, [(0.0, 2.0)], [(-W / 2, W / 2, wall)])
-    door(c, 0.0, 2.0, D, colour="accent_d")
+    # one storey: the eaves reach over the door, a canopy would stick out from under them
+    door(c, 0.0, 2.0, D, colour="accent_d", canopy=upper)
     wear(c, W, D, H)
     shutters = sh if p != 3 else None
     window(c, "front", -2.75, 1.6, 1.1, 1.2, W, D, shutters=sh, planter=(p in (1, 2)))
@@ -589,7 +551,7 @@ def _single(c, upper):
     window(c, "right", 0.5, 1.6, 1.1, 1.2, W, D, shutters=shutters, boarded=(p == 1))
     for x in (-2.0, 2.0):
         window(c, "back", x, 1.6, 1.0, 1.1, W, D)
-    kit.furnish(c.r, "Single", p)
+    inside(c)
     with RoofBlock(c):
         y = H
         if upper:
@@ -619,17 +581,17 @@ def _double(c, upper):
     wl, wr = c.m("plaster"), c.m("plaster2")
     sh, sh2 = c.m("accent"), c.m("accent_d")
     shell(c, W, D, H, [(0.0, 2.0)], [(-W / 2, 0, wl), (0, W / 2, wr)])
-    door(c, 0.0, 2.0, D, colour="accent_d", canopy_w=2.9)
+    door(c, 0.0, 2.0, D, colour="accent_d", canopy=upper, canopy_w=2.9)
     wear(c, W, D, H, sides=("front", "left", "right"))
-    for x in (-5.0, -2.4):
+    for x in (-5.0, -2.65):
         window(c, "front", x, 1.6, 1.0, 1.15, W, D, shutters=sh, planter=(x == -5.0 and p % 2 == 0))
-    for x in (2.4, 5.0):
+    for x in (2.65, 5.0):
         window(c, "front", x, 1.6, 1.0, 1.15, W, D, shutters=sh2 if p != 2 else None, boarded=(x == 5.0 and p in (1, 3)))
     for x in (-4.2, -1.4, 1.4, 4.2):
         window(c, "back", x, 1.6, 1.0, 1.1, W, D)
     window(c, "left", 0.0, 1.6, 1.0, 1.1, W, D, shutters=sh)
     window(c, "right", 0.0, 1.6, 1.0, 1.1, W, D, shutters=sh2 if p != 2 else None)
-    kit.furnish(c.r, "Double", p)
+    inside(c)
     with RoofBlock(c):
         y = H
         if upper:
@@ -664,7 +626,7 @@ def _bungalow(c, garage):
     wall = c.m("plaster")
     sh = c.m("accent")
     shell(c, W, D, H, [(cx, 2.0)], [(cx - W / 2, cx + W / 2, wall)], cx=cx, right=not garage)
-    door(c, cx, 2.0, D, colour="accent_d", canopy_w=2.6)
+    door(c, cx, 2.0, D, colour="accent_d", canopy=False)
     wear(c, W, D, H, cx=cx, sides=("front", "left"))
     # picture window with flower box, small window, back and sides
     window(c, "front", -3.2, 1.45, 2.2, 1.3, W, D, cx=cx, planter=True, shutters=None)
@@ -674,19 +636,11 @@ def _bungalow(c, garage):
     window(c, "left", 0.0, 1.5, 1.1, 1.1, W, D, cx=cx, shutters=sh if p % 2 == 0 else None)
     if not garage:
         window(c, "right", 0.0, 1.5, 1.1, 1.1, W, D, cx=cx, shutters=sh if p % 2 == 0 else None)
+    inside(c)
     if garage:
-        inner = grp("Interior", c.r, center=(cx, 0, 0))
-        kit.furnish(inner, "Bungalow", p)
         _garage(c, cx + W / 2, H)
-    else:
-        kit.furnish(c.r, "Bungalow", p)
-    # satellite dish on the wall (ground floor group, below the eaves)
-    if p in (1, 3):
-        box("Deco_DishArm", (0.06, 0.06, 0.35), (cx - W / 2 + 1.4, 2.35, D / 2 + 0.18), c.m("steel_d"), c.r, bevel=0)
-        cyl("Deco_Dish", 0.32, 0.08, (cx - W / 2 + 1.4, 2.3, D / 2 + 0.38), c.m("awning_w"), c.r, verts=10,
-            rot=(70, 0, 0))
     with RoofBlock(c):
-        rf = Roof(c, cx, 0, W, D, H, 1.4, over_s=0.7, over_e=0.5 if garage else 0.7)
+        rf = Roof(c, cx, 0, W, D, H, 1.4, over_s=0.7, over_e=0.7)
         rf.hip(rows=3)
         top = rf.chimney(cx + 2.4, -1.0 if p % 2 else 1.0, above=1.0)
         if p == 0:
@@ -703,7 +657,7 @@ def _garage(c, x0, Hh):
     # the bungalow's east wall: outside part in front of the garage, partition with a doorway behind it
     x = x0 - T / 2
     wall_z(c, "Wall_Right", x, zf, 3.5, Hh, c.m("plaster"))
-    for z0, z1 in ((-3.5, -0.4), (0.8, zf)):
+    for z0, z1 in ((-3.5, -0.5), (0.9, zf)):
         wall_z(c, "Wall_Partition", x, z0, z1, 2.4, c.m("plaster"), t=0.2)
     box("Floor", (W - 0.1, 0.1, D - 0.1), (gx, 0.05, gz), c.m("concrete"), c.r, bevel=0)
     wall_z(c, "Wall_Right", x0 + W - T / 2, gz - D / 2, zf, Hg, gm)
@@ -731,11 +685,10 @@ def _garage(c, x0, Hh):
         tone=lambda f: 1 if f.normal.y > 0.5 else 0)
     box("Deco_Driveway", (W - 0.6, 0.03, 0.9), (gx, 0.015, zf + 0.45), c.m("concrete_d"), c.r, bevel=0)
     window(c, "right", gz - 1.0, 1.6, 0.9, 0.5, 2 * (x0 + W), 7.0, cross=False, sill=False)
-    furnish_new(c, "Garage")
     with RoofBlock(c):
         # shed roof of corrugated sheet, falling to the back
         za, zb = zf + 0.3, gz - D / 2 - 0.2
-        xa, xb = x0 - 0.05, x0 + W + 0.5
+        xa, xb = x0 - 0.05, x0 + W + 0.76
         ya, yb = Hg + 0.35, Hg + 0.02
         prism("Deco_Roof_Garage", [(za, ya), (zb, yb), (zb, yb - 0.1), (za, ya - 0.1)], (xb - xa) / 2,
               ((xa + xb) / 2, 0, 0), [c.m("garage"), c.m("garage_d")], c.r, bevel=0.01,
@@ -758,13 +711,13 @@ def _townhouse(c):
     shell(c, W, D, H, [(0.0, 1.8)], [(-W / 2, W / 2, wall)])
     door(c, 0.0, 1.8, D, colour=("accent_d", "door_red", "door_blue", "door_green")[p], canopy_w=2.3)
     wear(c, W, D, H, sides=("front", "left"))
-    window(c, "front", -2.25, 1.6, 0.9, 1.25, W, D, shutters=sh, planter=(p % 2 == 0))
-    window(c, "front", 2.25, 1.6, 0.9, 1.25, W, D, shutters=sh, loose=(p == 1))
+    window(c, "front", -2.4, 1.6, 0.9, 1.25, W, D, shutters=sh, planter=(p % 2 == 0))
+    window(c, "front", 2.4, 1.6, 0.9, 1.25, W, D, shutters=sh, loose=(p == 1))
     for z in (-2.4, 1.2):
         window(c, "left", z, 1.6, 1.0, 1.1, W, D, boarded=(p == 3 and z > 0))
         window(c, "right", z, 1.6, 1.0, 1.1, W, D)
     window(c, "back", 1.4, 1.6, 1.0, 1.1, W, D)
-    furnish_new(c, "Townhouse")
+    inside(c)
     with RoofBlock(c):
         y = upper_floor(c, W, D, H, H2, [(-W / 2, W / 2, c.m("plaster2"))])
         y1 = H + 0.2
@@ -819,18 +772,14 @@ def _terrace(c):
     sh = c.m("accent")
     for i, x in enumerate(ux):
         for s in (-1, 1):
-            window(c, "front", x + s * 1.85, 1.6, 0.9, 1.15, W, D, shutters=sh if i != 1 else None,
+            window(c, "front", x + s * 1.98, 1.6, 0.8, 1.15, W, D, shutters=sh if i != 1 else None,
                    planter=(i == 1 and s < 0), boarded=(i == (p % 3) and s > 0 and p != 0))
         window(c, "back", x - 1.2, 1.6, 1.0, 1.1, W, D, sill=False)
-    # partitions between the units (2.4 m, stay in the room), each with a doorway
-    for x in (-3.0, 3.0):
-        for z0, z1 in ((-D / 2 + T, -0.5), (0.7, D / 2 - T)):
-            wall_z(c, "Wall_Partition", x, z0, z1, 2.4, c.m("plaster_d"), t=0.2)
     # dividing walls at the front: low garden walls between the doors
     for x in (-3.0, 3.0):
         box("Deco_DivWall", (0.25, 0.8, 1.2), (x, 0.4, D / 2 + 0.6), c.m("brick"), c.r, bevel=0)
     box("Deco_Bin", (0.6, 1.0, 0.6), (-8.4, 0.5, D / 2 + 0.45), c.m("bin"), c.r, bevel=0)
-    furnish_new(c, "Terrace")
+    inside(c)
     with RoofBlock(c):
         y = upper_floor(c, W, D, H, H2, [(a, b, walls[order[i]]) for i, (a, b, _) in enumerate(bands)])
         y1 = H + 0.2
@@ -880,12 +829,10 @@ def _shop(c):
         box("Deco_SignLetter", (lw, 0.26, 0.03), (x + lw / 2, 2.82, zf + 0.1), c.m("sign_txt"), c.r, bevel=0)
         x += lw + rng.uniform(0.1, 0.2) + (0.3 if rng.random() < 0.2 else 0)
     # striped awning over both windows (one stripe torn on some palettes)
-    stripes = 10
-    aw = (W - 0.6) / stripes
-    for i in range(stripes):
-        ax = -W / 2 + 0.3 + aw * (i + 0.5)
-        if abs(ax) < 0.9:
-            continue
+    # four stripes over each window, none over the door
+    aw = (W / 2 - 0.3 - 1.0) / 4
+    for i in range(8):
+        ax = -W / 2 + 0.3 + aw * (i + 0.5) if i < 4 else 1.0 + aw * (i - 3.5)
         torn = (p in (1, 3) and i == 2 + p)
         y_end = 1.95 if torn else 2.18
         m = c.m("accent") if i % 2 == 0 else c.m("awning_w")
@@ -901,7 +848,7 @@ def _shop(c):
     wear(c, W, D, H, sides=("left",))
     box("Deco_Crate", (0.6, 0.45, 0.5), (-3.3, 0.23, zf + 0.5), c.m("wood_l"), c.r, bevel=0)
     box("Deco_Crate", (0.6, 0.45, 0.5), (-3.25, 0.68, zf + 0.5), c.m("wood_m"), c.r, bevel=0, rot_y=12)
-    furnish_new(c, "Shop")
+    inside(c)
     with RoofBlock(c):
         y = upper_floor(c, W, D, H, H2, [(-W / 2, W / 2, c.m("plaster2"))], cornice="accent_d")
         y1 = H + 0.2
@@ -951,7 +898,7 @@ def _farmhouse(c):
     wear(c, W, D, H, sides=("front", "left", "right"))
     sh = c.m("accent") if p != 3 else c.m("wood_m")
     for x in (-5.2, -2.6, 2.6, 5.2):
-        window(c, "front", x, 1.7, 0.9, 1.1, W, D, shutters=sh, planter=(x in (-2.6, 2.6)),
+        window(c, "front", x, 1.7, 0.9, 1.1, W, D, shutters=sh, planter=(x == 2.6),
                boarded=(p == 1 and x == 5.2))
     for x in (-3.0, 3.0):
         window(c, "back", x, 1.7, 0.9, 1.0, W, D)
@@ -968,10 +915,10 @@ def _farmhouse(c):
     box("Deco_Bench", (1.6, 0.08, 0.4), (-1.9, 0.45, D / 2 + 0.4), c.m("wood"), c.r, bevel=0.01)
     for s in (-1, 1):
         box("Deco_BenchLeg", (0.08, 0.45, 0.35), (-1.9 + s * 0.65, 0.22, D / 2 + 0.4), c.m("wood_d"), c.r, bevel=0)
-    box("Deco_Woodpile", (0.6, 1.3, 3.0), (-W / 2 - 0.4, 0.65, -0.5), [c.m("wood_l"), c.m("wood_m")], c.r, bevel=0,
+    box("Deco_Woodpile", (0.6, 1.2, 2.4), (-W / 2 - 0.4, 0.6, -0.25), [c.m("wood_l"), c.m("wood_m")], c.r, bevel=0,
         tone=lambda f: 0 if abs(f.normal.x) > 0.5 else 1)
-    box("Deco_WoodpileRoof", (0.8, 0.06, 3.2), (-W / 2 - 0.42, 1.36, -0.5), c.m("wood_d"), c.r, bevel=0, rot=(0, 0, -12))
-    furnish_new(c, "Farmhouse")
+    box("Deco_WoodpileRoof", (0.8, 0.06, 2.5), (-W / 2 - 0.42, 1.26, -0.25), c.m("wood_d"), c.r, bevel=0, rot=(0, 0, -12))
+    inside(c)
     with RoofBlock(c):
         y = upper_floor(c, W, D, H, H2, [(-W / 2, W / 2, c.m("plaster3"))], cornice="timber")
         y1 = H + 0.2
@@ -1075,6 +1022,8 @@ def house(kind, palette_index):
         raise KeyError(f"unknown house kind {kind}")
     c = Ctx(kind, palette_index)
     BUILD[kind](c)
+    if c.wear:
+        _wear(c, *c.wear)
     _balance(c, kind)
     return c.r
 
@@ -1153,6 +1102,9 @@ def cutaway_report(root, kind):
 def _checked(kind, p):
     root = house(kind, p)
     rep = cutaway_report(root, kind)
+    W, D, _ = KINDS[kind]
+    rep["errors"] += contract.doorway_errors(root, [(x, D / 2, w) for x, w in DOORS[kind]], DOOR_H)
+    rep["errors"] += contract.roof_errors(root)
     print(f"HOUSECHECK {root.name}: renderers {rep['renderers']} {rep['groups']}  room top {rep['room_top']} m  "
           f"roof covers middle {rep['roof_covers']}  materials {rep['materials']}  walls top {rep['walls_top']}"
           + (f"  rerouted {rep['rerouted_to_roof']}" if rep["rerouted_to_roof"] else "")
@@ -1163,4 +1115,5 @@ def _checked(kind, p):
 
 
 PROPS = {f"House_{k}_{p}": (lambda k=k, p=p: _checked(k, p)) for k in KINDS for p in range(len(kit.PALETTES))}
-BUDGET = {key: 3000 for key in PROPS}
+# the outside stays below 3000, the rooms with their furniture take the rest
+BUDGET = {key: 6200 for key in PROPS}

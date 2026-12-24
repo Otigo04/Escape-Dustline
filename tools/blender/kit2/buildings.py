@@ -19,6 +19,7 @@ import types
 import lp
 import make_suburbs_kit as kit
 from make_suburbs_kit import U, col, DOOR_H, T
+from kit2 import interior
 from kit2.bev import mat, box, cyl, prism, blob, patch, seg
 
 
@@ -43,6 +44,9 @@ def _register_old():
 
 
 _register_old()
+
+
+SILL = 0.05     # flagstone at a door
 
 
 def C(key, hex_value):
@@ -194,8 +198,9 @@ def shell(r, W, D, H, wall, door_w, c, cx=0.0, cz=0.0, plinth=None, ph=0.4, door
         box("Deco_DoorFrame", (0.14, DOOR_H, T + 0.1), (cx + s * (door_w / 2 + 0.07), DOOR_H / 2, zf), fm, r, bevel=0.01)
     box("Deco_DoorFrame", (door_w + 0.42, 0.16, T + 0.1), (cx, DOOR_H + 0.08, zf), fm, r, bevel=0.01)
     if step:
-        box("Deco_Step", (door_w + 0.5, 0.14, 0.6), (cx, 0.07, cz + D / 2 + 0.3), [c["concrete"], c["concrete_d"]], r,
-            bevel=0.02, tone=pt)
+        # a flagstone, not a step: the floor inside lies 2 cm above the ground (MapFloor), one would wade through a step
+        box("Deco_Step", (door_w + 0.5, SILL, 0.8), (cx, SILL / 2, cz + D / 2 + 0.4), [c["concrete"], c["concrete_d"]], r,
+            bevel=0, tone=pt)
     lp.empty("Door", U(cx, 0, cz + D / 2), parent=r)
 
 
@@ -345,12 +350,8 @@ def gas_station():
     streak(bk, -2.0, H - 0.1, 1.6, c["rust"])
     crack(rt, -1.0, 2.6, 1.4, c, seed=2)
     downpipe(Face(r, "back", W, D, cx, cz), 3.3, H, c)
-    # inside (as old)
-    kit.piece(r, "Shelf", (3.0, 1.6, 0.5), (-3.2, 0.8, -4.55), "#9AA3A8", solid=True)
-    kit.piece(r, "Counter", (1.6, 1.0, 0.6), (-5.0, 0.5, -0.9), "#A2463A", solid=True)
-    box("Deco_Goods", (2.9, 0.22, 0.42), (-3.2, 1.02, -4.5), C("goods_y", "#D2B048"), r, bevel=0)
-    box("Deco_Goods", (2.9, 0.22, 0.42), (-3.2, 0.55, -4.5), C("goods_b", "#4F7A9A"), r, bevel=0)
-    box("Deco_Register", (0.4, 0.25, 0.35), (-5.2, 1.13, -0.9), c["iron"], r, bevel=0.01)
+    # inside: shop, office, toilet (kit2/rooms.py)
+    interior.build(r, "GasStation", "#C9C4B6")
 
     # ---- canopy on four pillars (old spots), with bollard guards
     steel = [C("gas_pillar", "#D8D4CA"), c["steel_d"]]
@@ -555,7 +556,7 @@ def church():
     stone_k = C("church_stone_k", "#8C8475")
     slate = [C("slate", "#4B4C52"), C("slate_d", "#393A3F"), C("slate_l", "#5C5D63")]
     shell(r, W, D, H, stone, 2.2, c, plinth=[c["stone"], c["stone_d"]], ph=0.6, frame=stone_k)
-    box("Deco_Step", (3.4, 0.14, 0.9), (0, 0.07, D / 2 + 0.45), [c["concrete"], c["concrete_d"]], r, bevel=0.02,
+    box("Deco_Step", (3.4, SILL, 0.9), (0, SILL / 2, D / 2 + 0.45), [c["concrete"], c["concrete_d"]], r, bevel=0,
         tone=lambda f: 1 if f.normal.y < 0.5 else 0)
     fr, bk, lf, rt = (Face(r, s, W, D) for s in ("front", "back", "left", "right"))
     # portal: pointed arch over the door, open double leaves
@@ -663,7 +664,9 @@ def pub():
     for f in (fr, bk, lf, rt):
         L = f.length
         f.box("Deco_Timber", (L + 0.04, 0.18, 0.06), (0, H - 0.12, 0.03), beam)
-        f.box("Deco_Timber", (L + 0.04, 0.16, 0.06), (0, 0.62, 0.03), beam)
+        # the sill plate ends at the door posts
+        for a, w in (((-L / 4 - 0.56, L / 2 - 1.08), (L / 4 + 0.56, L / 2 - 1.08)) if f is fr else ((0, L + 0.04),)):
+            f.box("Deco_Timber", (w, 0.16, 0.06), (a, 0.62, 0.03), beam)
         posts = [-L / 2 + 0.1, L / 2 - 0.1] + ([-1.3, 1.3] if f is fr else [-L / 6, L / 6])
         for a in posts:
             f.box("Deco_Timber", (0.16, H - 0.7, 0.06), (a, 0.62 + (H - 0.7) / 2, 0.03), beam)
@@ -717,17 +720,14 @@ def pub():
     roof_patch(r, yt, -1, -2.0, 2.4, 3.8, 2.0, c["moss_d"])
     roof_patch(r, yt, 1, -1.0, 3.2, 3.8, 0.6, c["iron"], name="Deco_Roof_Hole")
     chimney(r, -W * 0.3, H + 1.4, -D * 0.1, c)
-    # inside (old)
-    kit.piece(r, "Counter", (4.0, 1.05, 0.7), (-1.0, 0.55, -2.7), "#4A3424", solid=True)
-    box("Deco_CounterTop", (4.1, 0.06, 0.8), (-1.0, 1.1, -2.7), c["wood"], r, bevel=0.01)
-    box("Deco_Tap", (0.08, 0.3, 0.08), (-1.6, 1.28, -2.7), C("Gold_tap", "#B38B3A"), r, bevel=0)
-    for x in (-3.2, 3.0):
-        cyl("Table", 0.45, 0.75, (x, 0.38, 1.6), [c["wood"], c["wood_d"]], r, verts=10, tone=side_dark)
-        col("Table", (0.9, 0.75, 0.9), (x, 0.38, 1.6), r)
-        kit.chair(r, x - 0.7, 1.6)
-        kit.chair(r, x + 0.7, 1.6)
-    for x in (2.8, 3.6):
-        barrel(r, x, -3.0, c, y=0.0, name="Deco_Barrel", hoops=False)
+    # inside: the bar with its counter, kitchen, toilet and store behind (kit2/rooms.py)
+    plan = interior.build(r, "Pub", "#B9A27C")
+    x, z, sx, sz, h = plan.rooms[0].fixed[0]
+    kit.piece(r, "Counter", (sx, h, sz), (x, h / 2, z), "#4A3424", solid=True)
+    box("Deco_CounterTop", (sx + 0.1, 0.06, sz + 0.1), (x, h + 0.03, z), c["wood"], r, bevel=0.01)
+    box("Deco_Tap", (0.08, 0.3, 0.08), (x - 0.6, h + 0.2, z), C("Gold_tap", "#B38B3A"), r, bevel=0)
+    for k in range(3):
+        cyl("Deco_Stool", 0.17, 0.62, (x - 1.0 + k, 0.31, z + 0.62), [c["wood"], c["wood_d"]], r, verts=7)
     return r
 
 
@@ -790,14 +790,13 @@ def bakery():
     roof_patch(r, yt, 1, -2.0, 1.4, 2.6, 1.5, c["moss"])
     roof_patch(r, yt, -1, 1.2, 2.0, 3.4, 1.4, c["moss_d"])
     chimney(r, W * 0.28, H + 1.2, -D * 0.2, c)
-    # inside (old)
-    kit.piece(r, "Counter", (3.4, 1.0, 0.7), (0.4, 0.5, -2.45), "#8A6440", solid=True)
-    box("Deco_CounterGlass", (3.2, 0.3, 0.5), (0.4, 1.15, -2.4), c["glass_l"], r, bevel=0)
-    kit.piece(r, "Shelf", (0.45, 1.9, 2.2), (-3.55, 0.95, -1.4), "#6E5038", solid=True)
-    for i in range(3):
-        kit.piece(r, "Deco_Bread", (0.3, 0.15, 1.8), (-3.4, 0.6 + i * 0.55, -1.4), "#C08A4A")
-    box("Deco_Oven", (1.4, 1.5, 0.8), (2.9, 0.75, -2.9), [c["brick"], c["brick_d"]], r, bevel=0.03, tone=side_dark)
-    box("Deco_OvenDoor", (0.7, 0.4, 0.06), (2.9, 0.8, -2.48), c["iron"], r, bevel=0)
+    # inside: the shop, the bakehouse and a store (kit2/rooms.py)
+    plan = interior.build(r, "Bakery", "#CDBB98")
+    x, z, sx, sz, h = plan.rooms[0].fixed[0]
+    kit.piece(r, "Counter", (sx, h, sz), (x, h / 2, z), "#8A6440", solid=True)
+    box("Deco_CounterGlass", (sx - 0.2, 0.3, 0.5), (x, h + 0.15, z), c["glass_l"], r, bevel=0)
+    for k in range(3):
+        kit.piece(r, "Deco_Bread", (0.4, 0.13, 0.28), (x - 0.65 + k * 0.65, h + 0.08, z), "#C08A4A")
     return r
 
 
@@ -985,19 +984,20 @@ def supermarket():
     box("Deco_Roof_Patch", (2.2, 0.02, 1.6), (9.0, top + 0.01, 3.8), C("market_roof_p", "#4E4E50"), r, bevel=0)
     patch("Deco_Roof_Puddle", 1.2, (-11.0, top, -4.0), c["puddle"], r, seed=2, h=0.015)
     patch("Deco_Roof_Puddle", 0.9, (2.0, top, 4.4), c["puddle"], r, seed=3, h=0.015)
-    # inside (old): shelf rows with goods, carts, checkouts
+    # inside: rows of shelves and the tills; store, office, toilet and cold room behind (kit2/rooms.py)
+    plan = interior.build(r, "Supermarket", "#B9B4A8", "#5A6068")
     shelf = [C("shelf", "#9AA3A8"), C("shelf_d", "#7E878C")]
-    for x in (-9.0, -4.5, 4.5, 9.0):
-        box("Shelf", (0.9, 1.8, 6.0), (x, 0.9, -2.5), shelf, r, bevel=0.02, tone=side_dark)
-        col("Shelf", (0.9, 1.8, 6.0), (x, 0.9, -2.5), r)
+    for x, z, sx, sz, h in plan.rooms[0].fixed:
+        if h < 1.2:
+            box("Deco_Checkout", (sx, h, sz), (x, h / 2, z), red, r, bevel=0.02, tone=side_dark)
+            box("Deco_CheckoutBelt", (1.6, 0.04, 0.5), (x - 0.3, h + 0.02, z), c["iron"], r, bevel=0)
+            col("Checkout", (sx, h, sz), (x, h / 2, z), r)
+            continue
+        box("Shelf", (sx, h, sz), (x, h / 2, z), shelf, r, bevel=0.02, tone=side_dark)
+        col("Shelf", (sx, h, sz), (x, h / 2, z), r)
         for k, hex_value in enumerate(("#B0473A", "#D2B048", "#4F7A9A", "#6E9A4A")):
-            box("Deco_Goods", (0.95, 0.25, 5.6), (x, 0.45 + k * 0.42, -2.5), C("goods" + str(k), hex_value), r, bevel=0)
-    for x, z, rr in ((-2.2, 2.5, 30), (2.6, 3.4, -60), (-11.5, 3.0, 80)):
-        kit.piece(r, "Deco_Cart", (0.6, 0.5, 0.9), (x, 0.25, z), "#9AA3A8", rot_y=rr)
-    for x in (-6.0, 6.0):
-        box("Deco_Checkout", (2.4, 0.9, 0.8), (x, 0.45, 3.8), red, r, bevel=0.02, tone=side_dark)
-        box("Deco_CheckoutBelt", (1.6, 0.04, 0.5), (x - 0.3, 0.92, 3.8), c["iron"], r, bevel=0)
-    patch("Deco_Spill", 0.6, (1.0, 0.1, -0.5), C("goods1", "#D2B048"), r, seed=8, h=0.02)
+            box("Deco_Goods", (sx + 0.05, 0.25, sz - 0.4), (x, 0.45 + k * 0.42, z), C("goods" + str(k), hex_value), r, bevel=0)
+    patch("Deco_Spill", 0.6, (1.0, 0.1, 0.5), C("goods1", "#D2B048"), r, seed=8, h=0.02)
     return r
 
 
@@ -1027,7 +1027,7 @@ def school():
         window(f, 1.8, 1.5, 1.4, 1.2, c, cross=False)
     # entrance: steps, porch slab on two columns, letters and clock (old spot)
     for k in range(2):
-        box("Deco_Step", (5.2 - k * 0.6, 0.15, 1.0 - k * 0.4), (0, 0.075 + k * 0.15, D / 2 + 0.5 - k * 0.2),
+        box("Deco_Step", (5.2 - k * 0.6, SILL - k * 0.02, 0.5), (0, SILL / 2 - k * 0.01, D / 2 + 0.25 + k * 0.5),
             [c["concrete"], c["concrete_d"]], r, bevel=0, tone=lambda f: 1 if f.normal.y < 0.5 else 0)
     fr.box("Deco_Canopy", (5.4, 0.25, 1.0), (0, 2.75, 0.5), [c["concrete"], c["concrete_d"]], bevel=0.02, tone=under_dark)
     for s in (-1, 1):
@@ -1062,15 +1062,23 @@ def school():
     box("Deco_Roof_Patch", (2.4, 0.02, 1.6), (-2.5, top + 0.01, 2.2), C("school_roof_p", "#45423E"), r, bevel=0)
     patch("Deco_Roof_Puddle", 1.0, (8.0, top, 2.4), c["puddle"], r, seed=6, h=0.015)
     patch("Deco_Roof_Moss", 0.8, (-9.5, top, -3.0), c["moss"], r, seed=7, h=0.02)
-    # inside (old): desks, chairs, teacher's desk, blackboard
-    for x in (-2.0, 0.0, 2.0):
-        for z in (-2.9, -1.7):
-            kit.piece(r, "Desk", (1.2, 0.75, 0.6), (x, 0.38, z), "#8A6440")
-            kit.chair(r, x, z + 0.55)
-    kit.piece(r, "TeacherDesk", (1.6, 0.8, 0.8), (-8.5, 0.4, -2.8), "#6E5038", solid=True)
-    kit.piece(r, "Deco_Blackboard", (4.0, 1.4, 0.08), (0.0, 1.8, -4.33), "#2F4A3A")
-    box("Deco_BlackboardFrame", (4.2, 0.08, 0.14), (0.0, 1.08, -4.3), c["wood"], r, bevel=0)
-    box("Deco_Chalk", (0.9, 0.04, 0.02), (-1.0, 2.0, -4.28), c["white"], r, bevel=0)
+    # inside: the hall, a classroom on either side, toilet, office and store behind (kit2/rooms.py)
+    plan = interior.build(r, "School", "#C4B08A")
+    for room in plan.rooms:
+        if room.kind != "Classroom":
+            continue
+        s = 1 if room.x0 > 0 else -1
+        for x, z, sx, sz, h in room.fixed:
+            if sz > 1.0:
+                kit.piece(r, "TeacherDesk", (sx, h, sz), (x, h / 2, z), "#6E5038", solid=True)
+                continue
+            kit.piece(r, "Desk", (sx, h, sz), (x, h / 2, z), "#8A6440", solid=True)
+            box("Deco_Book", (0.3, 0.03, 0.22), (x + 0.2, h + 0.015, z), c["white"], r, bevel=0)
+        # the blackboard hangs on the end wall
+        xw = s * (W / 2 - T - 0.04)
+        box("Deco_Blackboard", (0.06, 1.2, 3.0), (xw, 1.6, 1.0), C("board_green", "#2F4A3A"), r, bevel=0)
+        box("Deco_BlackboardFrame", (0.12, 0.08, 3.1), (xw - s * 0.02, 0.97, 1.0), c["wood"], r, bevel=0)
+        box("Deco_Chalk", (0.02, 0.04, 0.9), (xw - s * 0.04, 1.8, 0.7), c["white"], r, bevel=0)
     return r
 
 
@@ -1103,7 +1111,7 @@ def gym():
         window(fr, x, 5.6, 2.2, 1.0, c, sill=False)
     rt.box("Deco_ExitDoor", (1.1, 2.1, 0.06), (2.6, 1.05, 0.03), C("gym_green", "#3E6A4A"))
     rt.box("Deco_ExitSign", (0.4, 0.2, 0.05), (2.6, 2.35, 0.04), C("Glow_green", "#5FBF6A"))
-    box("Deco_ExitStep", (0.9, 0.15, 1.4), (W / 2 + 0.45, 0.075, 2.6), [c["concrete"]], r, bevel=0.02)
+    box("Deco_ExitStep", (0.9, SILL, 1.4), (W / 2 + 0.45, SILL / 2, 2.6), [c["concrete"]], r, bevel=0.02)
     # entrance canopy, emblem (ball) over it, letters
     fr.box("Deco_Canopy", (5.0, 0.2, 1.3), (0, 2.85, 0.65), [c["steel"], c["steel_d"]], bevel=0.02, tone=under_dark)
     cyl("Deco_Emblem", 0.75, 0.06, (0, 4.6, D / 2 + 0.03), C("gym_ball", "#C8703A"), r, verts=12, rot=(90, 0, 0))
@@ -1127,19 +1135,21 @@ def gym():
     roof_patch(r, yt, 1, -3.5, 1.5, 4.0, 2.2, c["rust"], name="Deco_Roof_Rust")
     roof_patch(r, yt, -1, 3.0, 2.0, 4.6, 1.8, c["moss"])
     roof_patch(r, yt, 1, 4.5, 3.0, 4.6, 1.4, c["moss_d"])
-    # inside (old): lines, hoop, mats, vault box, bench
-    box("Deco_Floorlines", (W - 1.0, 0.02, 0.1), (0, 0.11, 0), c["white"], r, bevel=0)
-    box("Deco_Floorlines", (0.1, 0.02, D - 1.0), (0, 0.11, 0), c["white"], r, bevel=0)
-    cyl("Deco_FloorCircle", 1.2, 0.02, (0, 0.11, 0), C("gym_line_r", "#A8453A"), r, verts=12, caps=False)
-    box("Deco_Hoop", (1.2, 0.9, 0.08), (0, 3.2, -D / 2 + 0.4), c["white"], r, bevel=0.01)
-    cyl("Deco_HoopRing", 0.24, 0.04, (0, 2.95, -D / 2 + 0.75), C("gym_ball", "#C8703A"), r, verts=10, caps=False)
-    for x in (-4.5, -2.0, 2.0):
-        kit.piece(r, "Deco_Mat", (2.0, 0.12, 1.0), (x, 0.17, -3.2), "#3F6A93")
-    kit.piece(r, "VaultBox", (1.4, 1.1, 0.8), (5.0, 0.55, 3.0), "#B9925E", solid=True)
-    box("Deco_VaultTop", (1.42, 0.1, 0.82), (5.0, 1.12, 3.0), C("gym_leather", "#7A5A3A"), r, bevel=0.02)
-    kit.piece(r, "Bench", (3.0, 0.45, 0.4), (-3.5, 0.23, 3.6), "#8A6440", solid=True)
+    # inside: the court (lines, hoop, mats, bench), changing room and store at the side (kit2/rooms.py)
+    plan = interior.build(r, "Gym", "#B9A88A", "#5A6068")
+    hall = plan.rooms[0]
+    hx, hw = (hall.x0 + hall.x1) / 2, hall.x1 - hall.x0
+    box("Deco_Floorlines", (hw - 0.8, 0.02, 0.1), (hx, 0.11, 0), c["white"], r, bevel=0)
+    box("Deco_Floorlines", (0.1, 0.02, D - 1.0), (hx, 0.11, 0), c["white"], r, bevel=0)
+    cyl("Deco_FloorCircle", 1.2, 0.02, (hx, 0.11, 0), C("gym_line_r", "#A8453A"), r, verts=12, caps=False)
+    box("Deco_Hoop", (1.2, 0.9, 0.08), (hx, 3.2, -D / 2 + 0.4), c["white"], r, bevel=0.01)
+    cyl("Deco_HoopRing", 0.24, 0.04, (hx, 2.95, -D / 2 + 0.75), C("gym_ball", "#C8703A"), r, verts=10, caps=False)
+    for x in (-5.6, -3.4):
+        kit.piece(r, "Deco_Mat", (2.0, 0.12, 1.0), (x, 0.17, -3.5), "#3F6A93")
+    x, z, sx, sz, h = hall.fixed[0]
+    kit.piece(r, "Bench", (sx, h, sz), (x, h / 2, z), "#8A6440", solid=True)
     for k in range(2):
-        cyl("Deco_Ball", 0.13, 0.24, (-2.0 + k * 0.4, 0.22, 3.0), C("gym_ball", "#C8703A"), r, verts=8)
+        cyl("Deco_Ball", 0.13, 0.24, (-2.0 + k * 0.4, 0.22, 3.2), C("gym_ball", "#C8703A"), r, verts=8)
     return r
 
 
@@ -1174,12 +1184,13 @@ def villa(name, W, D):
     villa_window(lf, 0)
     villa_window(rt, 0, askew=True)
     # porch: steps, two columns (Pillar, old spots), roof slab with balustrade on top
+    # the porch floor: three courses of flagstones, flat (see shell)
     for k in range(3):
-        box("Deco_Step", (3.6 - k * 0.4, 0.16, 1.5 - k * 0.35), (0, 0.08 + k * 0.16, D / 2 + 0.75 - k * 0.17),
-            [c["concrete"], c["concrete_d"]], r, bevel=0, tone=lambda f: 1 if f.normal.y < 0.5 else 0)
+        box("Deco_Step", (3.9 - k * 0.3, SILL - k * 0.01, 0.52), (0, SILL / 2 - k * 0.005, D / 2 + 0.26 + k * 0.52),
+            [c["concrete"], c["concrete_d"]] if k % 2 else [c["concrete_d"], c["concrete"]], r, bevel=0, tone=lambda f: 1 if f.normal.y < 0.5 else 0)
     for s in (-1, 1):
-        cyl("Pillar", 0.16, 2.6, (s * 1.6, 1.45, D / 2 + 1.0), wall, r, verts=8, tone=side_dark)
-        box("Deco_PillarBase", (0.44, 0.2, 0.44), (s * 1.6, 0.1 + 0.48, D / 2 + 1.0), stone_l, r, bevel=0.02)
+        cyl("Pillar", 0.16, 2.75, (s * 1.6, 1.4, D / 2 + 1.0), wall, r, verts=8, tone=side_dark)
+        box("Deco_PillarBase", (0.44, 0.2, 0.44), (s * 1.6, 0.1 + SILL, D / 2 + 1.0), stone_l, r, bevel=0.02)
         box("Deco_PillarCap", (0.44, 0.18, 0.44), (s * 1.6, 2.8, D / 2 + 1.0), stone_l, r, bevel=0.02)
         plant_pot(r, s * 2.2, D / 2 + 1.2, c, s=1.2, seed=5 + s, name="Deco_Urn")
     box("Deco_Roof_Porch", (4.0, 0.2, 1.6), (0, 2.95, D / 2 + 0.7), [dark, C("villa_trim_d", "#30353A")], r, bevel=0.02,
@@ -1203,23 +1214,13 @@ def villa(name, W, D):
     roof_patch(r, yt, 1, W * 0.2, 1.4, 2.6, 1.4, c["moss"])
     roof_patch(r, yt, -1, -W * 0.15, 2.0, 3.6, 1.6, c["moss_d"])
     chimney(r, -W * 0.3, H + 1.0, -D * 0.2, c, brick=[C("villa_chim", "#8B8378"), C("villa_chim_d", "#6E675F")])
-    # inside (old)
-    hx, hz = W / 2, D / 2
-    kit.piece(r, "Sofa", (2.2, 0.8, 0.9), (-hx + 1.8, 0.4, -hz + 0.75), "#5E4A6A", solid=True)
-    kit.piece(r, "Bed", (2.0, 0.55, 1.5), (hx - 1.4, 0.33, -hz + 1.2), "#8C7B6A", solid=True)
-    kit.piece(r, "Fireplace", (0.6, 1.2, 1.6), (-hx + 0.45, 0.6, 0.6), "#8B8378", solid=True)
-    kit.piece(r, "Deco_Fire", (0.1, 0.4, 0.9), (-hx + 0.78, 0.35, 0.6), "#E07A30")
-    kit.piece(r, "Table", (1.2, 0.75, 0.9), (hx - 1.5, 0.38, hz - 1.6), "#8A6440", solid=True)
-    kit.rug(r, -hx + 2.2, -0.4, 2.4, 1.6, "#6A3A3A")
+    # inside: the rooms of a home (kit2/rooms.py)
+    interior.build(r, name, "#CFC8B8", "#3F4548")
     if big:
-        # boss villa: winter garden glass on the right (old), safe, barricades, sandbags at the porch
+        # boss villa: winter garden glass on the right (old), sandbags at the porch
         box("Deco_Glass", (0.06, 2.0, 3.0), (W / 2 + 0.04, 1.2, -1.5), c["glass_l"], r, bevel=0)
         for k in range(4):
             box("Deco_GlassFrame", (0.1, 2.1, 0.08), (W / 2 + 0.06, 1.2, -3.0 + k * 1.0), dark, r, bevel=0)
-        kit.piece(r, "Safe", (0.8, 1.0, 0.8), (0.0, 0.5, -hz + 0.6), "#3A3D42", solid=True)
-        box("Deco_SafeDial", (0.2, 0.2, 0.05), (0.0, 0.6, -hz + 1.02), C("Silver_dial", "#A9ACA8"), r, bevel=0)
-        for x in (-hx + 1.6, hx - 1.6):
-            kit.piece(r, "Barricade", (1.8, 1.0, 0.5), (x, 0.5, hz - 1.2), "#6E5038", solid=True, rot_y=15 if x < 0 else -15)
         sand = [C("sandbag", "#A89A72"), C("sandbag_d", "#8A7C58")]
         for s in (-1, 1):
             for k in range(3):
@@ -1320,9 +1321,9 @@ PROPS = {
     "villa": villa, "water_tower": water_tower,
 }
 BUDGET = {
-    "gas_station": 3000, "bus_shelter": 3000, "barn": 3000, "church": 4000, "pub": 3000, "bakery": 3000,
-    "pavilion": 3000, "supermarket": 4000, "school": 4000, "gym": 3000, "villa": 3000, "water_tower": 3000,
-    "GasStation": 3000, "BusShelter": 3000, "Barn": 3000, "Church": 4000, "Pub": 3000, "Bakery": 3000,
-    "Pavilion": 3000, "Supermarket": 4000, "School": 4000, "Gym": 3000, "Villa": 3000, "VillaLarge": 3000,
+    "gas_station": 5500, "bus_shelter": 3000, "barn": 3000, "church": 4000, "pub": 5500, "bakery": 5500,
+    "pavilion": 3000, "supermarket": 6500, "school": 6500, "gym": 5500, "villa": 5500, "water_tower": 3000,
+    "GasStation": 5500, "BusShelter": 3000, "Barn": 3000, "Church": 4000, "Pub": 5500, "Bakery": 5500,
+    "Pavilion": 3000, "Supermarket": 6500, "School": 6500, "Gym": 5500, "Villa": 5500, "VillaLarge": 6500,
     "WaterTower": 3000,
 }

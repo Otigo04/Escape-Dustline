@@ -1067,6 +1067,11 @@ def signal_box(r):
     s(r, (x - .57, 1.05, -2.15), (x - .57, 4.2, 1.1), .05, "brass_d")
     for z, y in ((-2.1, .2), (-.5, 1.7)):
         s(r, (x - .56, y, z), (x - .56, y + .95, z), .09, "bottle_d")
+    # nailed up: the room above is shut, nobody shall try the stairs
+    for e in (-1, 1):
+        bx(r, (.1, 1.6, .1), (x + e * .52, .8, -2.3), "wood_d")
+    for y, a in ((.5, 7), (.95, -8), (1.35, 4)):
+        b(r, (1.3, .17, .05), (x, y, -2.36), "wood_l", bevel=0, rot=(0, 0, a))
     rails(r, [(x - .6, 1.1), (x - .6, 2.38)], 3.3, "brass_d", .95, mid=False)
     s(r, (x - .6, 4.25, 2.38), (x + .55, 4.25, 2.38), .07, "brass_d")
     ds = Side(r, "x", -1, W - cx)
