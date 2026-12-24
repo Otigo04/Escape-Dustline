@@ -113,6 +113,7 @@ namespace Dustline.UI
                 Cosmetics = Resources.Load<CosmeticCatalog>("CosmeticCatalog"),
                 Config = Resources.Load<HubConfig>("HubConfig"),
                 Toast = ShowToast,
+                ToastFrom = ShowToastFrom,
                 CoinBurst = BurstCoins,
                 OpenTraderQuests = OpenTraderQuests,
                 OpenCrystals = () => OpenShop(ShopTab.Crystals)
@@ -926,6 +927,19 @@ namespace Dustline.UI
         {
             line.Q<Label>(className: "next-goal-text").text = goal.Text;
             line.Q(className: "next-goal-icon").style.backgroundImage = new StyleBackground(UiKit.UiIcon(GoalIcon(goal.Target)));
+            // a quest shows whom it is for
+            VisualElement giver = line.Q("goal-giver");
+            Quests.QuestDef quest = goal.Target == Progression.GoalTarget.Quests ? Quests.QuestRuntime.Current?.Def(goal.Id) : null;
+            if (giver == null && quest != null)
+            {
+                giver = Portraits.Round(quest.giver, 44f);
+                giver.name = "goal-giver";
+                giver.style.marginRight = 8f;
+                line.Insert(0, giver);
+            }
+            if (giver != null)
+                Portraits.ShowGiver(giver, quest?.giver);
+            line.Q(className: "next-goal-icon").style.display = quest != null ? DisplayStyle.None : DisplayStyle.Flex;
             line.EnableInClassList("fresh", goal.Fresh);
             line.Q<Label>(className: "next-goal-new").text = goal.Target == Progression.GoalTarget.Quests && goal.Progress >= 1f ? "DONE" : "NEW";
             VisualElement track = line.Q(className: "next-goal-track");
@@ -1008,7 +1022,10 @@ namespace Dustline.UI
 
         // ----- Messages -----
 
-        public void ShowToast(string text)
+        public void ShowToast(string text) => ShowToastFrom(null, text);
+
+        // giver: whose quest it is about, his face stands in front of the message
+        void ShowToastFrom(string giver, string text)
         {
             if (string.IsNullOrEmpty(text))
                 return;
@@ -1019,7 +1036,17 @@ namespace Dustline.UI
             // stays see-through for touches, so it never hides a button there. The message is one line high: a clear
             // frame around it is the touch area (a child inside the label would stop it from measuring its text).
             var hit = UiKit.Div("toast-hit");
-            hit.Add(toast);
+            if (giver != null)
+            {
+                var row = UiKit.Div("toast-from");
+                row.style.flexDirection = FlexDirection.Row;
+                row.style.alignItems = Align.Center;
+                row.Add(Portraits.Round(giver, 84f));
+                row.Add(toast);
+                hit.Add(row);
+            }
+            else
+                hit.Add(toast);
             hit.pickingMode = modal != null && modal.IsOpen ? PickingMode.Ignore : PickingMode.Position;
             hit.RegisterCallback<PointerDownEvent>(e =>
             {
@@ -1040,8 +1067,8 @@ namespace Dustline.UI
         {
             hit.AddToClassList("leaving");
             hit.pickingMode = PickingMode.Ignore;
-            foreach (VisualElement toast in hit.Children())
-                toast.AddToClassList("leaving");
+            hit.Query(className: "toast").ForEach(toast => toast.AddToClassList("leaving"));
+            hit.Query(className: "npc-face").ForEach(face => face.style.opacity = 0f);
         }
 
         void OnLevelUp(int level)
