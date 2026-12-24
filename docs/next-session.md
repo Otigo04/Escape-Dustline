@@ -35,6 +35,9 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Nie ohne Waffe:** Ohne brauchbare Waffe in Hand, Lager und Rucksack leiht das Camp eine Scrap Pistol (mit 30 Schuss, falls keine da sind). Geliehene Pistolen (`lentPistols`) verkaufen sich für 0. Die Startpistole würfelt nicht, wenn sie die letzte Waffe ist.
 - **Simulation** (`real.js`, 600 Läufe): Level und Einkommen unverändert (Level 7,9 nach 20 Raids), je Tod im Schnitt 1,2 Teile. Auch bei 30 % Toden bleiben Level und Einkommen gleich, getragen werden nach 20 Raids 2,1 statt 2,7 seltene Teile.
 
+- **Der Name:** Nach der ersten Ankunft fragt Mara einmal nach dem Namen (`UI/Hub/Windows/NameWindow.cs`, Regeln `Profile/NameIntro.cs`, gespeichert als `nameAsked`), noch vor Skillpunkt und Camp-Schritten. Überspringen lässt „Survivor“. Alte Spielstände ohne eigenen Namen werden in einem ruhigen Moment gefragt. Mara begrüßt danach bei jeder Rückkehr mit Namen. Umbenennen geht im Character-Fenster. `PlayerProfile.CleanName` entfernt Tags, Klammern und unsichtbare Zeichen.
+- **Noch zu prüfen:** Tastatur am Handy (Dialog steht oben, Textfeld ohne Android-Eingabezeile), Ergebnisbildschirm nach einem Tod, Hinweiszeile im Raid-Fenster. Die Tests sind kompiliert, aber noch nicht in Unity gelaufen.
+
 ## 24.12. nachmittags: Schlüssel und verschlossene Räume (Branch `fb2/keys`)
 
 - **Stand:** 25 Räume auf 10 Karten, je ein Schlüssel. Plan mit Räumen, Preisen und Chancen: `Raid/Keys/KeyPlan.cs`. Die Türen stehen nicht in den Szenen, `KeyDirector` misst beim Start des Raids die Öffnung und hängt sie ein. Steinbruch, Altstadt, Wald und der Schuppen hinter der Kapelle in Valeria bekommen dafür eine kleine Hütte.

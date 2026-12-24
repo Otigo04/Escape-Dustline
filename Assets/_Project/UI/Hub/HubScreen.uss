@@ -852,6 +852,11 @@
 .window-rule { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background-image: resource("UI/divider_bar"); -unity-slice-left: 24; -unity-slice-right: 24; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-slice-scale: 0.65px; }
 .window-rule-gem { position: absolute; left: 50%; top: 0; width: 42px; height: 26px; margin-left: -21px; background-image: resource("UI/divider_gem"); -unity-background-scale-mode: stretch-to-fill; }
 .window.compact .window-header { padding-bottom: 0; }
+/* the camp asks for the name (NameWindow): the button stands beside the field, above the keyboard of a phone */
+.name-row { flex-direction: row; align-items: center; margin: 4px 0 6px 0; }
+.name-row .name-field { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 16px 0 0; }
+.name-row .name-field TextElement { font-size: 46px; }
+.name-row .btn { flex-shrink: 0; margin: 0; }
 .window.compact .window-rule, .window.full .window-rule { display: none; }
 .window.full .window-header { padding-bottom: 0; }
 

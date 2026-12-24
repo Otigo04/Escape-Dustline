@@ -233,6 +233,10 @@ namespace Dustline.Save
         public void MarkArrivalSeen() { ArrivalSeen = true; RaiseChanged(); }
         public void MarkSkillTipSeen() { SkillTipSeen = true; RaiseChanged(); }
 
+        // The camp has asked for the player's name (Profile.NameIntro), answered or not.
+        public bool NameAsked { get; private set; }
+        public void MarkNameAsked() { NameAsked = true; RaiseChanged(); }
+
         public int CampStep { get; private set; }
         public int CampTold { get; private set; }
         public void SetCampStep(int step) { CampStep = step; RaiseChanged(); }
@@ -531,6 +535,7 @@ namespace Dustline.Save
             data.tutorialDone = TutorialDone;
             data.arrivalSeen = ArrivalSeen;
             data.skillTipSeen = SkillTipSeen;
+            data.nameAsked = NameAsked;
             data.campStep = CampStep;
             data.campTold = CampTold;
             data.firstRaidDone = FirstRaidDone;
@@ -705,6 +710,7 @@ namespace Dustline.Save
             state.TutorialDone = data.tutorialDone;
             state.ArrivalSeen = data.arrivalSeen;
             state.SkillTipSeen = data.skillTipSeen;
+            state.NameAsked = data.nameAsked || state.Profile.Name != PlayerProfile.DefaultName;
             state.CampStep = data.campStep;
             state.CampTold = data.campTold;
             state.FirstRaidDone = Quests.QuestIntro.RaidDone(data.firstRaidDone, data.stats != null ? data.stats.extractions : 0);

@@ -172,7 +172,8 @@ namespace Dustline.UI
             OnModeChanged();
             OnNearestChanged();
 
-            if (state.AbandonedRaidNotice)
+            bool bad = state.AbandonedRaidNotice;
+            if (bad)
             {
                 state.AbandonedRaidNotice = false;
                 ShowToast("Your last raid never ended. It counts as lost: the backpack is gone");
@@ -187,6 +188,8 @@ namespace Dustline.UI
                 OpenOnArrival = null;
                 OpenGoal(goal);
             }
+            else if (state.NameAsked && state.CampStep >= (int)CampStep.Done && !bad)
+                ShowToastFrom(Quests.QuestKinds.Mara, Profile.NameIntro.Greeting(state.Profile.Name, state.Stats.raids));
         }
 
         void OnDisable()
