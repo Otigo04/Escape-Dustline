@@ -59,14 +59,28 @@ namespace Dustline.Quests
     // The quests of one save (questline masterplan): which are open, what counts, what they pay. Plain C#, so the
     // state machine runs in tests: Locked -> Available -> (Accept) Active -> Ready -> (Claim) Done. Raids report through
     // ApplyRaid once they end; goods, ranks and the tutorial are read live from the world.
+    // Quests come in small waves (Orhan, feedback 0.6.1): the next step of the main story and one quest each of two traders,
+    // on the same map where possible. Once all of them are done the next wave opens, so at most MaxOpen quests are offered
+    // or running. A save from before that keeps every quest it has taken; nothing new comes until there is room again.
     public class QuestBook
     {
+        // a wave with a step of the main story; without one it is a quest smaller
+        public const int WaveSize = 3;
+        // offered and running together, at any time (the leftovers of an old save can be more)
+        public const int MaxOpen = 5;
+
         public QuestPack Pack { get; }
         public SavedQuests Save { get; }
 
         readonly IQuestWorld world;
         readonly Action changed;
         readonly Action<string> emit;
+        readonly Dictionary<string, QuestDef> defs = new Dictionary<string, QuestDef>();
+        readonly List<QuestDef> order;
+        // the level the maps of a quest are open from
+        readonly Dictionary<string, int> mapLevels = new Dictionary<string, int>();
+        // the givers in the order of the journal: the main story first
+        readonly List<string> givers = new List<string>();
 
         // changed: the save has to be written. emit: progress bus (quest_done).
         public QuestBook(QuestPack pack, SavedQuests save, IQuestWorld world, Action changed = null, Action<string> emit = null)
@@ -77,11 +91,24 @@ namespace Dustline.Quests
             this.changed = changed;
             this.emit = emit;
             Save.Heal();
+            foreach (QuestDef q in pack.quests)
+                if (!string.IsNullOrEmpty(q.id) && !defs.ContainsKey(q.id))
+                    defs.Add(q.id, q);
+            order = QuestLines.Build(pack);
+            foreach (QuestDef q in order)
+                mapLevels.Add(q.id, QuestLines.MapLevel(q));
+            givers.Add(QuestKinds.Mara);
+            foreach (string giver in QuestKinds.Givers)
+                if (giver != QuestKinds.Mara)
+                    givers.Add(giver);
+            foreach (QuestDef q in pack.quests)
+                if (!givers.Contains(q.giver))
+                    givers.Add(q.giver);
         }
 
         public IQuestWorld World => world;
 
-        public QuestDef Def(string questId) => Pack.Find(questId);
+        public QuestDef Def(string questId) => questId != null && defs.TryGetValue(questId, out QuestDef q) ? q : null;
 
         // ----- status -----
 
@@ -92,9 +119,8 @@ namespace Dustline.Quests
             SavedQuest saved = Save.Find(q.id);
             if (saved != null && saved.state == QuestState.Done)
                 return QuestStatus.Done;
-            foreach (string map in q.maps)
-                if (!world.MapAvailable(map))
-                    return QuestStatus.Hidden;
+            if (!MapsReady(q))
+                return QuestStatus.Hidden;
             if (saved != null)
             {
                 bool complete = IsComplete(q, saved);
@@ -105,33 +131,261 @@ namespace Dustline.Quests
 
             if (q.secret)
                 return QuestStatus.Hidden;
-            return LockReason(q) == null ? QuestStatus.Available : QuestStatus.Locked;
+            return Offered(q) ? QuestStatus.Available : QuestStatus.Locked;
+        }
+
+        bool MapsReady(QuestDef q)
+        {
+            foreach (string map in q.maps)
+                if (!world.MapAvailable(map))
+                    return false;
+            return true;
         }
 
         public QuestStatus Status(string questId) => Status(Def(questId));
 
-        // Why a quest is not open yet, null when it is.
+        // ----- the waves -----
+
+        // Every quest in the order they come (QuestLines).
+        public IReadOnlyList<QuestDef> Order => order;
+
+        bool IsRunning(SavedQuest s, out QuestDef q)
+        {
+            q = s.state == QuestState.Active ? Def(s.id) : null;
+            return q != null && !q.secret && MapsReady(q);
+        }
+
+        // Quests taken and not turned in yet.
+        public int RunningCount()
+        {
+            int n = 0;
+            foreach (SavedQuest s in Save.quests)
+                if (IsRunning(s, out _))
+                    n++;
+            return n;
+        }
+
+        bool Offered(QuestDef q)
+        {
+            if (Save.Find(q.id) != null)
+                return false;
+            UpdateWave();
+            return Save.wave.Contains(q.id) && Requirement(q) == null;
+        }
+
+        // Is this quest of the wave still to be done? One that cannot be taken any more (its trader was torn down) does not
+        // hold the others up.
+        bool Pending(string questId)
+        {
+            QuestDef q = Def(questId);
+            if (q == null || !MapsReady(q))
+                return false;
+            SavedQuest saved = Save.Find(questId);
+            return saved != null ? saved.state != QuestState.Done : Requirement(q) == null;
+        }
+
+        // what the last look for quests that found nothing new was based on, so nobody looks again before something changed
+        int lastLook;
+
+        // Opens the next wave once every quest of the last one is done. A wave that found too few quests (at the start only
+        // one trader is built) is filled up as long as none of it is done.
+        void UpdateWave()
+        {
+            int pending = 0;
+            bool started = false;
+            foreach (string id in Save.wave)
+            {
+                if (Pending(id))
+                    pending++;
+                started |= IsDone(id);
+            }
+            if (pending > 0 && (started || pending >= WaveSize))
+                return;
+            int look = Look();
+            if (look == lastLook)
+                return;
+
+            var wave = new List<QuestDef>();
+            foreach (string id in Save.wave)
+                if (pending > 0 && Pending(id))
+                    wave.Add(Def(id));
+            int offered = 0;
+            foreach (QuestDef q in wave)
+                if (Save.Find(q.id) == null)
+                    offered++;
+            int before = wave.Count;
+            Fill(wave, before + MaxOpen - RunningCount() - offered, null);
+            if (wave.Count == before)
+            {
+                lastLook = look;
+                return;
+            }
+            Save.wave.Clear();
+            foreach (QuestDef q in wave)
+                Save.wave.Add(q.id);
+        }
+
+        // Changes with everything that can open a quest: the level, the ranks, what is taken and done.
+        int Look()
+        {
+            int hash = 17;
+            unchecked
+            {
+                hash = hash * 31 + world.PlayerLevel;
+                foreach (string giver in givers)
+                    hash = hash * 31 + (giver == QuestKinds.Mara ? 0 : world.TraderRank(giver));
+                int done = 0;
+                foreach (SavedQuest s in Save.quests)
+                    if (s.state == QuestState.Done)
+                        done++;
+                hash = hash * 31 + Save.quests.Count;
+                hash = hash * 31 + done;
+                hash = hash * 31 + Save.wave.Count;
+            }
+            return hash == 0 ? 1 : hash;
+        }
+
+        // Adds quests to a wave up to its size, never more than most: the main story first, then the traders who had the
+        // fewest so far, one each, on the map of the story if they have work there. done: counted as done already.
+        void Fill(List<QuestDef> wave, int most, ICollection<string> done)
+        {
+            var open = new List<QuestDef>();
+            foreach (QuestDef q in order)
+                if (!q.auto && !wave.Contains(q) && (done == null || !done.Contains(q.id)) && Save.Find(q.id) == null && MapsReady(q) && Requirement(q, done) == null)
+                    open.Add(q);
+            if (open.Count == 0)
+                return;
+
+            QuestDef story = wave.Find(q => q.IsStory);
+            if (story == null && wave.Count < most)
+            {
+                story = open.Find(q => q.IsStory);
+                if (story != null)
+                {
+                    wave.Insert(0, story);
+                    open.Remove(story);
+                }
+            }
+            int size = Math.Min(most, story != null ? WaveSize : WaveSize - 1);
+            string map = "";
+            foreach (QuestDef q in wave)
+                if (map.Length == 0)
+                    map = QuestLines.MapOf(q);
+            foreach (QuestDef q in open)
+                if (map.Length == 0)
+                    map = QuestLines.MapOf(q);
+
+            var served = new Dictionary<string, int>();
+            foreach (string giver in givers)
+                served[giver] = 0;
+            foreach (SavedQuest s in Save.quests)
+                if (Def(s.id) is QuestDef had)
+                    served[had.giver]++;
+            // the teaser looks past quests that are offered but not taken yet
+            if (done != null)
+                foreach (string id in done)
+                    if (Save.Find(id) == null && Def(id) is QuestDef soon)
+                        served[soon.giver]++;
+            var traders = new List<string>(givers);
+            traders.Remove(QuestKinds.Mara);
+            foreach (bool sameMap in new[] { true, false })
+                foreach (string trader in traders.OrderBy(t => served[t]))
+                {
+                    if (wave.Count >= size)
+                        return;
+                    if (wave.Exists(q => q.giver == trader))
+                        continue;
+                    QuestDef next = open.Find(q => q.giver == trader && (!sameMap || QuestLines.MapOf(q) == map || QuestLines.MapOf(q).Length == 0));
+                    if (next == null)
+                        continue;
+                    wave.Add(next);
+                    open.Remove(next);
+                }
+            // fewer traders than places: a second one of the same
+            foreach (QuestDef q in open)
+            {
+                if (wave.Count >= size)
+                    return;
+                if (!q.IsStory)
+                    wave.Add(q);
+            }
+        }
+
+        // The teaser: the quests that open once everything offered and running is done. If nothing does yet, the first one
+        // that waits for a level or a trader (LockReason says for what). Empty at the very end.
+        public List<QuestDef> NextWave()
+        {
+            UpdateWave();
+            var done = new HashSet<string>(Save.wave);
+            foreach (SavedQuest s in Save.quests)
+                if (IsRunning(s, out _))
+                    done.Add(s.id);
+            var wave = new List<QuestDef>();
+            Fill(wave, MaxOpen, done);
+            if (wave.Count == 0)
+                foreach (QuestDef q in order)
+                    if (!q.auto && !done.Contains(q.id) && Save.Find(q.id) == null && MapsReady(q) && q.after.TrueForAll(id => IsDone(id) || done.Contains(id)))
+                    {
+                        wave.Add(q);
+                        break;
+                    }
+            return wave;
+        }
+
+        // The next quest of this giver that is neither offered nor taken, for his page. Null at the end of his line.
+        public QuestDef Upcoming(string giver)
+        {
+            QuestDef next = NextWave().Find(q => q.giver == giver);
+            if (next != null)
+                return next;
+            foreach (QuestDef q in order)
+                if (q.giver == giver && !q.auto && Save.Find(q.id) == null && MapsReady(q) && !Save.wave.Contains(q.id))
+                    return q;
+            return null;
+        }
+
+        // Why a quest is not offered yet, null when it is.
         public string LockReason(QuestDef q)
         {
-            if (!q.IsStory)
-            {
-                if (!world.TraderBuilt(q.giver))
-                    return $"Build the {QuestKinds.GiverName(q.giver)}";
-                if (world.TraderRank(q.giver) < q.Rank)
-                    return $"{QuestKinds.GiverName(q.giver)} rank {q.Rank}";
-            }
+            string reason = Requirement(q);
+            return reason ?? (Offered(q) ? null : "After your open quests");
+        }
+
+        // The level or the trader rank a quest still waits for, null when only other quests stand before it.
+        public string WaitsFor(QuestDef q) => RankReason(q) ?? LevelReason(q);
+
+        // What the quest itself asks for before it can be offered, null when all of that is met.
+        // done: quests that count as done already.
+        string Requirement(QuestDef q, ICollection<string> done = null)
+        {
+            string rank = RankReason(q);
+            if (rank != null)
+                return rank;
             foreach (string after in q.after)
             {
-                SavedQuest done = Save.Find(after);
-                if (done == null || done.state != QuestState.Done)
+                if (!IsDone(after) && (done == null || !done.Contains(after)))
                 {
                     QuestDef before = Def(after);
                     return "After \"" + (before != null ? before.name : after) + "\"";
                 }
             }
-            if (q.level > 0 && world.PlayerLevel < q.level)
-                return $"Level {q.level}";
-            return null;
+            return LevelReason(q);
+        }
+
+        string RankReason(QuestDef q)
+        {
+            if (q.IsStory)
+                return null;
+            if (!world.TraderBuilt(q.giver))
+                return $"Build the {QuestKinds.GiverName(q.giver)}";
+            return world.TraderRank(q.giver) < q.Rank ? $"{QuestKinds.GiverName(q.giver)} rank {q.Rank}" : null;
+        }
+
+        // its own level, and never a map that is still locked (secret quests are not offered, they keep to their own level)
+        string LevelReason(QuestDef q)
+        {
+            int level = q.secret || !mapLevels.TryGetValue(q.id, out int map) ? q.level : Math.Max(q.level, map);
+            return world.PlayerLevel < level ? $"Level {level}" : null;
         }
 
         public bool IsDone(string questId)
@@ -213,10 +467,8 @@ namespace Dustline.Quests
         public List<QuestDef> DeliveriesTo(string traderId)
         {
             var list = new List<QuestDef>();
-            foreach (QuestDef q in Pack.quests)
+            foreach (QuestDef q in Journal(QuestStatus.Active))
             {
-                if (Status(q) != QuestStatus.Active)
-                    continue;
                 List<QuestObjective> objectives = Objectives(q);
                 for (int i = 0; i < objectives.Count; i++)
                     if (objectives[i].kind == QuestKinds.Deliver && DeliverTo(q, objectives[i]) == traderId && Progress(q, i) < objectives[i].count)
@@ -249,9 +501,12 @@ namespace Dustline.Quests
         public int ReadyCount(string giver = null)
         {
             int n = 0;
-            foreach (QuestDef q in Pack.quests)
-                if ((giver == null || q.giver == giver) && Status(q) == QuestStatus.Ready)
+            foreach (SavedQuest s in Save.quests)
+            {
+                QuestDef q = s.state == QuestState.Active ? Def(s.id) : null;
+                if (q != null && (giver == null || q.giver == giver) && Status(q) == QuestStatus.Ready)
                     n++;
+            }
             return n;
         }
 
@@ -469,13 +724,10 @@ namespace Dustline.Quests
         // What waits in the journal: quests to turn in and new quests not looked at yet.
         public int Waiting()
         {
-            int n = 0;
-            foreach (QuestDef q in Pack.quests)
-            {
-                QuestStatus status = Status(q);
-                if (status == QuestStatus.Ready || (status == QuestStatus.Available && !Save.seen.Contains(q.id)))
+            int n = ReadyCount();
+            foreach (QuestDef q in Offers())
+                if (!Save.seen.Contains(q.id))
                     n++;
-            }
             return n;
         }
 
@@ -483,14 +735,28 @@ namespace Dustline.Quests
         // usual order, each in the order of the files.
         public List<QuestDef> Journal(QuestStatus status)
         {
+            if (status == QuestStatus.Available)
+                return Offers();
             var list = new List<QuestDef>();
-            foreach (string giver in QuestKinds.Givers.OrderBy(g => g == QuestKinds.Mara ? 0 : 1))
+            bool touched = status == QuestStatus.Active || status == QuestStatus.Ready || status == QuestStatus.Done;
+            foreach (string giver in givers)
+            {
                 foreach (QuestDef q in Pack.quests)
-                    if (q.giver == giver && Status(q) == status)
+                    if (q.giver == giver && (!touched || Save.Find(q.id) != null) && Status(q) == status)
                         list.Add(q);
-            foreach (QuestDef q in Pack.quests)
-                if (Array.IndexOf(QuestKinds.Givers, q.giver) < 0 && Status(q) == status)
-                    list.Add(q);
+            }
+            return list;
+        }
+
+        // The new quests to take, the main story first.
+        List<QuestDef> Offers()
+        {
+            UpdateWave();
+            var list = new List<QuestDef>();
+            foreach (string giver in givers)
+                foreach (string id in Save.wave)
+                    if (Def(id) is QuestDef q && q.giver == giver && Status(q) == QuestStatus.Available)
+                        list.Add(q);
             return list;
         }
 
@@ -545,21 +811,35 @@ namespace Dustline.Quests
             Save.owed.Add(new SavedOwed { item = itemId, count = count });
         }
 
+        bool paying;
+
         // Gives what is owed and fits: items the game knows now (a later build) and storage room. True if anything moved.
+        // Every piece that lands in the storage wakes the HUD, and the HUD asks for the book, which pays what is owed
+        // (Refresh): without the guard the same reward came again and again until the storage was full (31 pistols, 0.6.1).
         public bool PayOwed()
         {
+            if (paying || Save.owed.Count == 0)
+                return false;
+            paying = true;
             bool moved = false;
-            foreach (SavedOwed o in new List<SavedOwed>(Save.owed))
+            try
             {
-                if (!world.ItemExists(o.item))
-                    continue;
-                int left = world.Give(o.item, o.count);
-                if (left == o.count)
-                    continue;
-                moved = true;
-                o.count = left;
+                foreach (SavedOwed o in new List<SavedOwed>(Save.owed))
+                {
+                    if (!world.ItemExists(o.item))
+                        continue;
+                    int left = world.Give(o.item, o.count);
+                    if (left == o.count)
+                        continue;
+                    moved = true;
+                    o.count = left;
+                }
+                Save.owed.RemoveAll(o => o.count <= 0);
             }
-            Save.owed.RemoveAll(o => o.count <= 0);
+            finally
+            {
+                paying = false;
+            }
             return moved;
         }
 
@@ -647,10 +927,8 @@ namespace Dustline.Quests
                     continue;
                 if (Save.Find(q.id) == null)
                 {
-                    bool mapsOk = true;
-                    foreach (string map in q.maps)
-                        mapsOk &= world.MapAvailable(map);
-                    if (mapsOk && LockReason(q) == null)
+                    // neither waits for a wave
+                    if (MapsReady(q) && Requirement(q) == null)
                     {
                         Save.quests.Add(new SavedQuest { id = q.id });
                         dirty = true;
@@ -696,10 +974,7 @@ namespace Dustline.Quests
                 QuestDef q = Def(s.id);
                 if (q == null)
                     continue;
-                bool mapsOk = true;
-                foreach (string m in q.maps)
-                    mapsOk &= world.MapAvailable(m);
-                if (!mapsOk)
+                if (!MapsReady(q))
                     continue;
                 List<QuestObjective> list = q.Objectives(s.choice);
                 for (int i = 0; i < list.Count; i++)

@@ -892,6 +892,7 @@ namespace Dustline.Tests
             o.min_kills = 1;
             QuestDef q = Quest("Q1", o);
             QuestBook book = Book(Pack(q));
+            world.Level = 4; // the suburbs are open
             book.Accept("Q1");
 
             RaidReport good = Raid(true, "suburbs");
@@ -1143,6 +1144,8 @@ namespace Dustline.Tests
             Assert.AreEqual(QuestStatus.Done, book.Status(story));
 
             world.Maps.Add("industrial");
+            Assert.AreEqual(QuestStatus.Locked, book.Status(far), "no quest on a map that is still locked");
+            world.Level = 10;
             Assert.AreEqual(QuestStatus.Available, book.Status(far), "opens the day the map exists");
         }
 
@@ -1174,6 +1177,7 @@ namespace Dustline.Tests
         public void Tracking_KeepsAtMostTwo()
         {
             QuestDef a = Quest("A", O("KILL")), b = Quest("B", O("KILL")), c = Quest("C", O("KILL"));
+            c.giver = QuestKinds.Mara; // a wave of three has a step of the main story
             QuestBook book = Book(Pack(a, b, c));
             book.Accept("A");
             book.Accept("B");
