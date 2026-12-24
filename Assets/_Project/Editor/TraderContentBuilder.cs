@@ -101,6 +101,7 @@ namespace Dustline.EditorTools
 
             IndustrialWeaponBuilder.StockTraders();
             GearSupplyBuilder.StockTraders();
+            KeyContentBuilder.StockTraders();
             EconomyBaseline.Apply();
             EconomyContentBuilder.ApplyDeals();
             AssetDatabase.SaveAssets();

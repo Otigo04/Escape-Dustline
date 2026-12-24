@@ -15,6 +15,14 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Noch nicht gespielt:** Bosskämpfe von Hand, Alarm und Nachzügler im Verlauf, Reaktion auf Tote, Türen im Kampf, Kauf eines Bundles, Tierbewegung, Bildrate am Handy (vor allem Checkpoint und Forest).
 - **Vor dem Verkauf nötig:** Produkte in App Store und Play Store anlegen, Verträge und Steuern, Altersfreigabe, Kisten in Belgien und den Niederlanden, rechtliche Prüfung. Empfohlen: Cloud-Spielstand, sonst sind gekaufte Kristalle beim Löschen der App weg.
 
+## 24.12. nachmittags: Schlüssel und verschlossene Räume (Branch `fb2/keys`)
+
+- **Stand:** 25 Räume auf 10 Karten, je ein Schlüssel. Plan mit Räumen, Preisen und Chancen: `Raid/Keys/KeyPlan.cs`. Die Türen stehen nicht in den Szenen, `KeyDirector` misst beim Start des Raids die Öffnung und hängt sie ein. Steinbruch, Altstadt, Wald und der Schuppen hinter der Kapelle in Valeria bekommen dafür eine kleine Hütte.
+- **Regeln:** Schlüssel nutzen sich ab (Common und Uncommon 10, Rare 8, Epic 5, Legendary 3 Mal). Nach Hause gebrachte hängen am Schlüsselbund (Lager, Knopf „Keys“): kein Platz, immer dabei, gehen beim Tod nicht verloren, unverkäuflich. Im Raid zählen Bund, Rucksack und Safe.
+- **Beute:** ein Raum ist je nach Karte etwa 17 bis 91 % eines normalen Raids wert, Tabelle mit `node tools/economy/sim/keys.js`.
+- **Bauen:** `Dustline/Build Keys`. Ohne diesen Lauf gibt es keine Schlüssel, dann bleiben alle Räume offen.
+- **Noch nicht im Spiel angesehen.** Im Log nach `[Keys]` suchen: dort steht, welcher Raum offen bleibt oder einen zweiten Weg hinein hat.
+
 ## 24.12. nachts, PC: Rust Harbor steht in Unity (Branch `harbor`)
 
 - **Stand:** Karte gebaut („everything reachable“), Spec `docs/superpowers/specs/2026-12-23-rust-harbor-design.md`, gemeinsame Zahlen in `Raid/Harbor/HarborPlan.cs`. Nicht in `main`, keine Version gebaut.

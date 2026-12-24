@@ -52,6 +52,7 @@ namespace Dustline.Save
             // before RaiseChanged, so listeners see the new size
             Equipment.Changed += ResizeBackpack;
             Backpack.Changed += RaiseChanged;
+            Keys.Changed += RaiseChanged;
             SafeBox.Changed += RaiseChanged;
             Profile.Changed += RaiseChanged;
             Equipment.Changed += RaiseChanged;
@@ -499,6 +500,7 @@ namespace Dustline.Save
             data.totalXp = Profile.TotalXp;
             data.xpCurve = PlayerProfile.Curve;
             data.safeSlots = SafeBox.Width;
+            data.keyRing = Keys.ToSave();
 
             foreach (KeyValuePair<EquipSlot, ItemDefinition> pair in Equipment.All)
                 data.equipment.Add(new SavedEquip { slot = pair.Key.ToString(), itemId = pair.Value.Id, wear = Equipment.WearOf(pair.Key) });
@@ -664,6 +666,7 @@ namespace Dustline.Save
             }
 
             state.RestoreCases(data.cases, items, problems);
+            state.Keys.Restore(data.keyRing);
 
             state.Profile.Rename(data.playerName);
             state.Profile.AddXp(data.xpCurve < PlayerProfile.Curve ? PlayerProfile.FromOldCurve(data.totalXp) : data.totalXp, silent: true);
@@ -742,6 +745,7 @@ namespace Dustline.Save
 
             if (data.loadoutVersion < LoadoutVersion)
                 state.AddStarterSupplies(items);
+            state.HangUpKeys();
             return state;
         }
 

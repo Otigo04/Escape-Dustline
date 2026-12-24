@@ -332,8 +332,8 @@ namespace Dustline.EditorTools
             var entries = new List<LootEntry>();
             foreach (var (rarity, weight) in shares)
             {
-                // quest items are placed by the quests, never rolled
-                ItemDefinition[] pool = items.Values.Where(i => i.Rarity == rarity && i.Category != ItemCategory.Quest).OrderBy(i => i.Id).ToArray();
+                // quest items are placed by the quests, keys by the locked rooms (KeyDirector): never rolled
+                ItemDefinition[] pool = items.Values.Where(i => i.Rarity == rarity && i.Category != ItemCategory.Quest && i.Category != ItemCategory.Key).OrderBy(i => i.Id).ToArray();
                 ItemDefinition[] barter = pool.Where(i => i.Category == ItemCategory.Barter).ToArray();
                 ItemDefinition[] rest = pool.Where(i => i.Category != ItemCategory.Barter).ToArray();
                 float barterShare = barter.Length == 0 ? 0f : rest.Length == 0 ? 1f : BarterShare;

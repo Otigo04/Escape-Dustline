@@ -84,7 +84,11 @@ namespace Dustline.UI
             Context = ctx;
 
             if (GetComponent<ContainerInteraction>() == null)
-                gameObject.AddComponent<ContainerInteraction>().Init(this, manager);
+            {
+                var search = gameObject.AddComponent<ContainerInteraction>();
+                search.Init(this, manager);
+                gameObject.AddComponent<DoorInteraction>().Init(this, manager, search);
+            }
         }
 
         Label toastLabel;

@@ -46,7 +46,7 @@ namespace Dustline.Cheats
         }
 
         // The tabs of the item list. "All" first.
-        public static readonly string[] Groups = { "All", "Weapons", "Ammo", "Grenades", "Armor", "Backpacks", "Healing", "Barter", "Other" };
+        public static readonly string[] Groups = { "All", "Weapons", "Ammo", "Grenades", "Armor", "Backpacks", "Healing", "Barter", "Keys", "Other" };
 
         public static string GroupOf(ItemDefinition item)
         {
@@ -66,6 +66,8 @@ namespace Dustline.Cheats
                 return "Healing";
             if (item.Category == ItemCategory.Barter || item.Category == ItemCategory.Valuable)
                 return "Barter";
+            if (item.Category == ItemCategory.Key)
+                return "Keys";
             return "Other";
         }
 

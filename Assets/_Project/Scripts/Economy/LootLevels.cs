@@ -11,7 +11,9 @@ namespace Dustline.Economy
         // a fallen enemy
         Body,
         // a boss body: nothing is thinned out, only what is too good for the map is swapped
-        Boss
+        Boss,
+        // a crate behind a locked door (Raid/Keys): half as much is thinned out, and good things stay more often
+        Locked
     }
 
     // How rich a map is. The loot tables are shared by all maps; what a map really gives is decided here.
@@ -42,6 +44,8 @@ namespace Dustline.Economy
 
         // Boss bodies keep rare things this many times as often as crates, as far as the map has them at all.
         public const float BossLuck = 2f;
+        // The same for the crates of a locked room.
+        public const float LockedLuck = 1.5f;
 
         static readonly LootLevel[] all =
         {
@@ -92,7 +96,7 @@ namespace Dustline.Economy
                 ItemStack stack = rolled[i];
                 if (stack.IsEmpty)
                     continue;
-                if (stack.Item.Category == ItemCategory.Quest || stack.Item.HasTag(ItemTag.Trophy))
+                if (stack.Item.Category == ItemCategory.Quest || stack.Item.Category == ItemCategory.Key || stack.Item.HasTag(ItemTag.Trophy))
                 {
                     kept.Add(stack);
                     continue;
@@ -100,7 +104,7 @@ namespace Dustline.Economy
 
                 if (source != LootSource.Boss)
                 {
-                    float stays = source == LootSource.Crate ? level.Crate : level.Body;
+                    float stays = source == LootSource.Crate ? level.Crate : source == LootSource.Locked ? (1f + level.Crate) * 0.5f : level.Body;
                     if (stack.Item.Category == ItemCategory.Ammo)
                         stays = (1f + stays) * 0.5f;
                     if (random.NextDouble() >= stays)
@@ -112,6 +116,8 @@ namespace Dustline.Economy
                     float chance = level.Chance(stack.Item.Rarity);
                     if (source == LootSource.Boss)
                         chance = i < sure && chance > 0f ? 1f : chance * BossLuck;
+                    else if (source == LootSource.Locked)
+                        chance *= LockedLuck;
                     if (random.NextDouble() >= chance)
                     {
                         if (TryMaterial(table, random, out ItemStack material))
@@ -123,7 +129,7 @@ namespace Dustline.Economy
             }
 
             // a crate is worth the walk: at least a handful of material (a body may be empty)
-            if (kept.Count == 0 && source == LootSource.Crate && TryMaterial(table, random, out ItemStack rest))
+            if (kept.Count == 0 && (source == LootSource.Crate || source == LootSource.Locked) && TryMaterial(table, random, out ItemStack rest))
                 kept.Add(rest);
             rolled.Clear();
             rolled.AddRange(kept);

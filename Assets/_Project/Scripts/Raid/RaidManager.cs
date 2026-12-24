@@ -356,6 +356,8 @@ namespace Dustline.Raid
             // the safe container keeps everything, whatever the outcome
             if (safe != null)
                 state.SafeBox.CopyFrom(safe);
+            // keys that came home in the safe container go on the key ring
+            state.HangUpKeys();
             state.Stats.raids++;
             // the raid ended properly: no penalty on the next start (written by the flush below)
             state.MarkRaidEnded();

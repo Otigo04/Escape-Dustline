@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Dustline.Loot;
 using Dustline.Profile;
 
 namespace Dustline.Save
@@ -40,6 +41,9 @@ namespace Dustline.Save
         public GameSettings settings = new GameSettings();
         public int lastDailyDay = -1;
         public int dailyStreak;
+
+        // The keys the player owns (KeyRing). Older files have none, keys that lie in their grids are hung up on load.
+        public List<SavedKey> keyRing = new List<SavedKey>();
 
         // Skills (added with the lootable containers; older files start at level 1).
         // the curve the XP of the use-based skills was earned on (PlayerSkills.Curve). Older files lack it: 0, converted on load.
