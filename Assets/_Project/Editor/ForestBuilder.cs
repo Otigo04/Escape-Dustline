@@ -90,6 +90,8 @@ namespace Dustline.EditorTools
                 PlaceStructures(level.transform);
                 PlaceDressing(level.transform);
                 PlantSurroundings(level.transform);
+                // snow on top
+                MapEdgeBuilder.Plant(level.transform, MapEdges.Forest, new MapEdgeBuilder.Colors(0x34503F, 0x5E7768, 0xE6EDF0, 0x5C646B, 0x7C858C, 0xE6EDF0), StoreGround);
                 PlaceContainers(scene);
                 // the crowns are drawn as copies of a few meshes (ForestTrees)
                 SuburbsPalette.Material.enableInstancing = true;

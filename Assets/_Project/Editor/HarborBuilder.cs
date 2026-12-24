@@ -104,6 +104,7 @@ namespace Dustline.EditorTools
                 Step("dressing", () => PlaceDressing(level.transform));
                 Step("small things", () => PlaceSmallThings(level.transform));
                 Step("backdrop", () => PlaceBackdrop(level.transform));
+                Step("edge", () => MapEdgeBuilder.Plant(level.transform, MapEdges.Harbor, new MapEdgeBuilder.Colors(0x2F6B45, 0x3F8A50, 0x6BAF58, 0x7E776A, 0x9C9483, 0xBBB19C), StoreGround));
                 Step("containers", () => PlaceContainers(scene));
             }
             finally

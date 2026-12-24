@@ -82,6 +82,7 @@ namespace Dustline.EditorTools
             GroundDetailBuilder.Build(level.transform, GroundDetail.Generate(GroundDetail.Valeria(), ValeriaDressing.Seed), true, m => SuburbsAssetStore.Add(store, m));
             PowerLines.Build(level.transform, ValeriaDressing.Generate(), m => SuburbsAssetStore.Add(store, m));
             PlantForest(level.transform);
+            MapEdgeBuilder.Plant(level.transform, MapEdges.Valeria, new MapEdgeBuilder.Colors(0x3F5B34, 0x567542, 0x708F50, 0x6E6A61, 0x8A857A, 0xA39D90), m => SuburbsAssetStore.Add(store, m));
             level.AddComponent<ValeriaLife>();
             SuburbsBuilder.AddAnimals(level, WildLife.Map.Valeria);
             level.AddComponent<RaidVariants>().Setup(ValeriaLayout.Variants);

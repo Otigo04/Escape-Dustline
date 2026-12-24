@@ -71,6 +71,7 @@ namespace Dustline.EditorTools
             GroundDetailBuilder.Build(level.transform, GroundDetail.Generate(GroundDetail.Suburbs(), SuburbsDressing.Seed), false, SuburbsMeshMerge.Store);
             PowerLines.Build(level.transform, SuburbsDressing.Generate(), SuburbsMeshMerge.Store);
             SuburbsGeometry.PlantForest(level.transform);
+            MapEdgeBuilder.Plant(level.transform, MapEdges.Suburbs, new MapEdgeBuilder.Colors(0x3F5B34, 0x567542, 0x708F50, 0x6E6A61, 0x8A857A, 0xA39D90), SuburbsMeshMerge.Store);
             AddLife(level);
             level.AddComponent<RaidVariants>().Setup(SuburbsLayout.Variants);
 

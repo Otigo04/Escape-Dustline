@@ -22,6 +22,12 @@ namespace Dustline.EditorTools
         static readonly Vector2[] PostSpots = { new Vector2(12.6f, -13f), new Vector2(13.4f, -17f) };
         static readonly Vector2 EnemySpot = new Vector2(12.5f, -3f);
 
+        const string Surroundings = "Tutorial Surroundings";
+        const string EdgeMeshes = "Assets/_Project/Art/Models/Environment/TutorialEdge.asset";
+        const string EdgeTexture = "Assets/_Project/Art/Materials/Tutorial/TutorialEdge.png", EdgeMaterial = "Assets/_Project/Art/Materials/Tutorial/TutorialEdge.mat";
+        // lower ones he steps onto, that looks right
+        const float LeastRock = 0.24f;
+
         [MenuItem("Dustline/Build Tutorial")]
         public static void Build()
         {
@@ -29,7 +35,7 @@ namespace Dustline.EditorTools
             if (scene.path != ScenePath)
                 scene = EditorSceneManager.OpenScene(ScenePath);
 
-            GameObject containers = null, enemies = null, loot = null, exit = null, old = null;
+            GameObject containers = null, enemies = null, loot = null, exit = null, old = null, around = null, scenery = null;
             foreach (GameObject root in scene.GetRootGameObjects())
             {
                 switch (root.name)
@@ -39,6 +45,8 @@ namespace Dustline.EditorTools
                     case "Loot": loot = root; break;
                     case "Extraction Zone": exit = root; break;
                     case "Tutorial": old = root; break;
+                    case Surroundings: around = root; break;
+                    case "Raid Environment": scenery = root; break;
                 }
             }
 
@@ -50,6 +58,10 @@ namespace Dustline.EditorTools
 
             if (old != null)
                 Object.DestroyImmediate(old);
+
+            if (around != null)
+                Object.DestroyImmediate(around);
+            BuildSurroundings(scenery);
 
             var tutorial = new GameObject("Tutorial");
             var director = tutorial.AddComponent<TutorialDirector>();
@@ -90,6 +102,40 @@ namespace Dustline.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("Tutorial built.");
+        }
+
+        // The map itself stays as it was. New are the bushes in front of the woods, right where the invisible walls are, and
+        // the colliders of the rocks: the model of the surroundings came without any.
+        static void BuildSurroundings(GameObject scenery)
+        {
+            Transform root = new GameObject(Surroundings).transform;
+            SuburbsMeshStore meshes = SuburbsAssetStore.Create(EdgeMeshes);
+            SuburbsPalette.Begin(EdgeTexture, EdgeMaterial);
+            MapEdgeBuilder.Plant(root, MapEdges.Tutorial, new MapEdgeBuilder.Colors(0x3C6328, 0x4E7B32, 0x67953F, 0x6E6A61, 0x8A857A, 0xA39D90), m => SuburbsAssetStore.Add(meshes, m));
+            SuburbsPalette.End();
+
+            if (scenery == null)
+            {
+                Debug.LogError("Tutorial: the scene misses Raid Environment, its rocks get no colliders.");
+                return;
+            }
+            Transform solid = new GameObject("Rocks").transform;
+            solid.SetParent(root, false);
+            foreach (MeshRenderer rock in scenery.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Bounds b = rock.bounds;
+                // behind the walls nobody gets to them
+                if (!rock.name.StartsWith("Raid_Rock") || b.max.y < LeastRock || Mathf.Max(Mathf.Abs(b.center.x) - b.extents.x, Mathf.Abs(b.center.z) - b.extents.z) > MapEdges.TutorialHalf)
+                    continue;
+                // two boxes, one of them turned: eight corners fit a rock better than four
+                foreach (float turn in new[] { 0f, 45f })
+                {
+                    var box = new GameObject("COL_" + rock.name);
+                    box.transform.SetParent(solid, false);
+                    box.transform.SetPositionAndRotation(new Vector3(b.center.x, b.max.y * 0.5f, b.center.z), Quaternion.Euler(0f, turn, 0f));
+                    box.AddComponent<BoxCollider>().size = new Vector3(b.size.x * 0.66f, b.max.y, b.size.z * 0.66f);
+                }
+            }
         }
 
         static LootContainer CopyContainer(GameObject containers, string definition, Vector2 spot, Transform parent, string name)
