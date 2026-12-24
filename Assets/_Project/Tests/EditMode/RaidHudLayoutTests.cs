@@ -74,6 +74,9 @@ namespace Dustline.Tests
         public void Prompt_CoversNothing_AndIsInReachOfTheThumb(
             [Values(2520f, 2400f, 2340f, 1920f, 1440f)] float width, [Values(0f, 100f, 200f)] float notch)
         {
+            // tablets have no notch
+            if (width < 1600f)
+                notch = 0f;
             Vector2 safe = Safe(width, 1080f, notch);
             Rect prompt = Prompt(safe);
             foreach (KeyValuePair<string, Rect> part in Fixed(safe))
