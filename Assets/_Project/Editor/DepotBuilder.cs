@@ -97,8 +97,7 @@ namespace Dustline.EditorTools
                 PlaceDressing(level.transform);
                 BuildGroundDetail(level.transform);
                 PowerLines.Build(level.transform, DepotDressing.Generate(), StorePiece);
-                PlantForest(level.transform);
-                MapEdgeBuilder.Plant(level.transform, MapEdges.Depot, new MapEdgeBuilder.Colors(0x43523A, 0x596849, 0x74805A, 0x5F5C58, 0x7A7670, 0x928D84), StoreGround);
+                MapBorderBuilder.Build(level.transform, Core.SceneNames.RaidDepot);
                 PlaceContainers(scene);
             }
             finally
@@ -469,6 +468,12 @@ namespace Dustline.EditorTools
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)
                     r.shadowCastingMode = ShadowCastingMode.Off;
+            DressingGuard.Clear(root);
+            DressingGuard.Indoors(root, (room, chunk) =>
+            {
+                DepotFold.Movers(room, StorePiece);
+                DepotFold.Merge(room, _ => chunk, StorePiece);
+            });
             ClipScan.NoteChildren("prop", root);
             MergeDressing(root, level);
             PlaceVariantProps(level);
@@ -498,6 +503,7 @@ namespace Dustline.EditorTools
                 holder.AddComponent<RaidVariantMark>().Variant = group.Key;
                 foreach (ValeriaLayout.Prop p in group)
                     Place(p.Piece, OnFloor(p), p.Yaw, holder.transform);
+                DressingGuard.Clear(holder.transform);
                 ClipScan.NoteChildren("prop", holder.transform, group.Key);
                 DepotFold.Merge(holder, _ => "Chunk Variant " + group.Key, StorePiece);
             }

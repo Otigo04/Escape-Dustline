@@ -79,6 +79,7 @@ namespace Dustline.CameraRig
                     Destroy(pair.Value);
             holed.Clear();
             DropEntrances();
+            DropShades();
         }
 
         // Roof pieces (and their gables) of the buildings: "Deco_Roof*" / "Deco_Gable*".
@@ -213,6 +214,7 @@ namespace Dustline.CameraRig
             groupOf.Clear();
             members.Clear();
             FindHouses();
+            ForgetSightings();
             foreach (MeshRenderer r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
             {
                 if (r.GetComponentInParent<Dustline.Characters.CharacterVisual>() != null)

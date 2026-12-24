@@ -95,8 +95,8 @@ namespace Dustline.Tests
                     foreach (string part in new[] { "Deco_Roof", "Wall_Front", "Wall_Back", "Wall_Left", "Wall_Right" })
                         if (part != "Deco_Roof" || !plot.Ruin)
                             CollectionAssert.Contains(names, part, plot.Id);
-                    // each door leaf swings on its own (SwingDoor)
-                    Assert.LessOrEqual(names.Count(n => !n.StartsWith("Deco_DoorLeaf")), 6, plot.Id + ": " + string.Join(", ", names));
+                    // each door leaf swings on its own (SwingDoor), what stands about in there is one more (DressingGuard.Indoors)
+                    Assert.LessOrEqual(names.Count(n => !n.StartsWith("Deco_DoorLeaf") && !n.StartsWith("Chunk Inside")), 6, plot.Id + ": " + string.Join(", ", names));
                 }
             });
         }

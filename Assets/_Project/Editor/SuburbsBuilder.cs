@@ -66,12 +66,13 @@ namespace Dustline.EditorTools
             interior.Clear();
             PlaceBuildings(level.transform);
             Transform dressing = PlaceDressing(level.transform);
+            DressingGuard.Clear(dressing);
+            DressingGuard.Indoors(dressing, (room, chunk) => SuburbsMeshMerge.Merge(room, _ => chunk, false));
             SuburbsChunkMerger.Merge(dressing, level.transform);
             PlaceVariantProps(level.transform);
             GroundDetailBuilder.Build(level.transform, GroundDetail.Generate(GroundDetail.Suburbs(), SuburbsDressing.Seed), false, SuburbsMeshMerge.Store);
             PowerLines.Build(level.transform, SuburbsDressing.Generate(), SuburbsMeshMerge.Store);
-            SuburbsGeometry.PlantForest(level.transform);
-            MapEdgeBuilder.Plant(level.transform, MapEdges.Suburbs, new MapEdgeBuilder.Colors(0x3F5B34, 0x567542, 0x708F50, 0x6E6A61, 0x8A857A, 0xA39D90), SuburbsMeshMerge.Store);
+            MapBorderBuilder.Build(level.transform, Core.SceneNames.RaidSuburbs);
             AddLife(level);
             level.AddComponent<RaidVariants>().Setup(SuburbsLayout.Variants);
 
@@ -277,6 +278,7 @@ namespace Dustline.EditorTools
                     if (placed != null && PrefabUtility.IsPartOfPrefabInstance(placed))
                         PrefabUtility.UnpackPrefabInstance(placed, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 }
+                DressingGuard.Clear(holder.transform);
                 SuburbsMeshMerge.Merge(holder, r => "Chunk Variant " + group.Key);
             }
         }

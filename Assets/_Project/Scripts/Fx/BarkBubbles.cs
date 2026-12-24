@@ -127,6 +127,11 @@ namespace Dustline.Fx
                     continue;
                 }
 
+                // whoever the player cannot see does not show where he stands by talking
+                bool seen = !World.Unseen.Is(b.follow.gameObject);
+                b.text.GetComponent<MeshRenderer>().enabled = seen;
+                b.shadow.GetComponent<MeshRenderer>().enabled = seen;
+
                 Follow(b, cam);
                 // a pop, a slow rise, a fade over the last third; a grenade warning shakes a little
                 float pop = b.age < 0.12f ? Mathf.Lerp(1.6f, 1f, b.age / 0.12f) : 1f;

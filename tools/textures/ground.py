@@ -311,6 +311,89 @@ def water(seed):
     return image(base + line[..., None] * np.array((34, 42, 40)))
 
 
+def root(d, rng, x, y, turn, length, width, color):
+    """A root half in the ground: it winds, gets thinner, branches off and has a light upper edge."""
+    steps = max(4, int(length / 34))
+    pts = [(x, y)]
+    for i in range(steps):
+        turn += rng.uniform(-0.38, 0.38)
+        pts.append((pts[-1][0] + math.cos(turn) * length / steps, pts[-1][1] + math.sin(turn) * length / steps))
+        if 1 < i < steps - 2 and rng.random() < 0.3 and width > 5:
+            root(d, rng, *pts[-1], turn + rng.choice((-1, 1)) * rng.uniform(0.5, 1.0), length * 0.42, width * 0.55, color)
+    for shift, tone, wide in ((4, 0.58, 1.15), (0, 1.0, 1.0), (-0.3, 1.24, 0.36)):
+        for i in range(steps):
+            (ax, ay), (bx, by) = pts[i], pts[i + 1]
+            wa, wb = width * wide * (1 - i / steps * 0.8), width * wide * (1 - (i + 1) / steps * 0.8)
+            k = max(1e-3, math.hypot(bx - ax, by - ay))
+            nx, ny = -(by - ay) / k, (bx - ax) / k
+            o = shift if shift > 0 else shift * width
+            poly(d, [(ax + nx * wa, ay + ny * wa + o), (bx + nx * wb, by + ny * wb + o), (bx - nx * wb, by - ny * wb + o), (ax - nx * wa, ay - ny * wa + o)], np.array(color) * tone)
+
+
+def leaf_litter(d, rng, count, tones, near=None):
+    for _ in range(count):
+        x, y = rng.uniform(0, N, 2)
+        if near is not None and near[int(y) % N, int(x) % N] < rng.uniform(0.2, 0.8):
+            continue
+        tone = np.array(tones[rng.integers(0, len(tones))], float) * rng.uniform(0.86, 1.14)
+        a, r = rng.uniform(0, math.tau), rng.uniform(6, 12)
+        tip = (math.cos(a) * r, math.sin(a) * r)
+        side = (-math.sin(a) * r * 0.45, math.cos(a) * r * 0.45)
+        poly(d, [(x - tip[0] + 2, y - tip[1] + 3), (x + side[0] + 2, y + side[1] + 3), (x + tip[0] + 2, y + tip[1] + 3), (x - side[0] + 2, y - side[1] + 3)], tone * 0.5)
+        poly(d, [(x - tip[0], y - tip[1]), (x + side[0], y + side[1]), (x + tip[0], y + tip[1]), (x - side[0], y - side[1])], tone)
+        poly(d, [(x - tip[0], y - tip[1]), (x + side[0], y + side[1]), (x + tip[0], y + tip[1])], tone * 1.12)
+
+
+def forest_floor(seed):
+    """Under the trees: needles and old leaves on dark earth, moss, twigs and roots."""
+    rng = np.random.default_rng(seed)
+    big, mid, moss = noise(rng, 2.6), noise(rng, 0.55, 3), noise(rng, 1.5, 3)
+    base = ramp(big * 0.5 + mid * 0.5, [(66, 54, 36), (84, 68, 44), (102, 83, 53)])
+    green = np.clip((moss - 0.62) * 4.5, 0, 1)[..., None]
+    base = base * (1 - green) + ramp(mid, [(62, 74, 34), (80, 94, 42), (100, 112, 52)]) * green
+    img = image(base)
+    d = ImageDraw.Draw(img)
+    for _ in range(26):
+        x, y = rng.uniform(0, N, 2)
+        root(d, rng, x, y, rng.uniform(0, math.tau), PX * rng.uniform(1.2, 3.0), rng.uniform(6, 13), (92, 72, 52))
+    for _ in range(14000):
+        x, y = rng.uniform(0, N, 2)
+        here = base[int(y) % N, int(x) % N]
+        a, r = rng.uniform(0, math.tau), rng.uniform(8, 17)
+        w = 1.5
+        poly(d, [(x - math.sin(a) * w, y + math.cos(a) * w), (x + math.cos(a) * r, y + math.sin(a) * r), (x + math.sin(a) * w, y - math.cos(a) * w)], here * (rng.uniform(1.16, 1.42) if rng.random() < 0.55 else rng.uniform(0.6, 0.8)))
+    leaf_litter(d, rng, 3000, [(136, 92, 48), (118, 74, 40), (150, 116, 60), (98, 72, 46)], 1 - moss)
+    for _ in range(150):
+        x, y = rng.uniform(0, N, 2)
+        crack(d, rng, x, y, rng.uniform(0, math.tau), PX * rng.uniform(0.2, 0.55), 3.4, (58, 44, 32))
+    for _ in range(80):
+        x, y = rng.uniform(0, N, 2)
+        pebble(d, rng, x, y, rng.uniform(5, 11), np.array((122, 116, 104), float))
+    return img
+
+
+def undergrowth(seed):
+    """Between meadow and wood: long dark grass, the first leaves, bare spots."""
+    rng = np.random.default_rng(seed)
+    big, mid = noise(rng, 2.2), noise(rng, 0.6)
+    base = ramp(big * 0.6 + mid * 0.4, [(72, 82, 42), (88, 101, 50), (107, 118, 60)])
+    bare = np.clip((noise(rng, 0.9, 3) - 0.7) * 4, 0, 1)[..., None]
+    base = base * (1 - bare) + ramp(mid, [(84, 68, 44), (104, 85, 56)]) * bare
+    img = image(base)
+    d = ImageDraw.Draw(img)
+    for _ in range(6200):
+        x, y = rng.uniform(0, N, 2)
+        here = base[int(y) % N, int(x) % N]
+        shade = rng.uniform(0.72, 0.9) if rng.random() < 0.5 else rng.uniform(1.08, 1.28)
+        for _ in range(rng.integers(3, 6)):
+            a = -math.pi / 2 + rng.uniform(-1.1, 1.1)
+            length, w = PX * rng.uniform(0.1, 0.24), PX * rng.uniform(0.012, 0.022)
+            bx = x + rng.uniform(-6, 6)
+            poly(d, [(bx - w, y), (bx + w, y), (bx + math.cos(a) * length, y + math.sin(a) * length)], here * shade)
+    leaf_litter(d, rng, 1500, [(136, 100, 52), (120, 80, 44), (152, 126, 66)])
+    return img
+
+
 def macro(seed):
     """Light and dark clouds around middle grey, laid over the others as a detail map (x2) so no tile repeats visibly."""
     rng = np.random.default_rng(seed)
@@ -332,6 +415,8 @@ TEXTURES = {
     "planks": lambda: planks(12),
     "tiles": lambda: tiles(13),
     "concrete": lambda: concrete(14),
+    "forest_floor": lambda: forest_floor(15),
+    "undergrowth": lambda: undergrowth(16),
     "macro": lambda: macro(11),
 }
 

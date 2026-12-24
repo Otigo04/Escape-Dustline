@@ -21,7 +21,7 @@ namespace Dustline.Tests
             foreach (MeshRenderer rock in roots.First(g => g.name == "Raid Environment").GetComponentsInChildren<MeshRenderer>().Where(r => r.name.StartsWith("Raid_Rock")))
             {
                 Bounds b = rock.bounds;
-                if (b.max.y < 0.24f || Mathf.Max(Mathf.Abs(b.center.x), Mathf.Abs(b.center.z)) > MapEdges.TutorialHalf)
+                if (b.max.y < 0.24f || Mathf.Max(Mathf.Abs(b.center.x), Mathf.Abs(b.center.z)) > MapBorders.TutorialHalf)
                     continue;
                 Assert.IsTrue(Physics.CheckSphere(new Vector3(b.center.x, b.max.y * 0.5f, b.center.z), 0.1f), rock.name + " can be walked through");
             }

@@ -26,6 +26,7 @@ namespace Dustline.World
         sealed class Actor
         {
             public Seen Seen;
+            // of a dimmed one
             public Renderer[] Renderers;
             public Canvas[] Canvases;
             public int Round;
@@ -160,6 +161,8 @@ namespace Dustline.World
             {
                 if (go != null)
                     Show(go, actors[go], Seen.Normal);
+                else
+                    Unseen.Show(go);
                 actors.Remove(go);
             }
         }
@@ -180,21 +183,20 @@ namespace Dustline.World
             actor.Round = round;
             if (actor.Seen != want)
                 Show(go, actor, want);
+            else if (want == Seen.Hidden)
+                Unseen.Hide(go);
         }
 
         void Show(GameObject go, Actor actor, Seen want)
         {
             // back to normal first: the renderers may have changed since
-            if (actor.Seen != Seen.Normal)
+            if (actor.Seen == Seen.Hidden)
+                Unseen.Show(go);
+            else if (actor.Seen == Seen.Dimmed)
             {
                 foreach (Renderer r in actor.Renderers)
-                {
-                    if (r == null)
-                        continue;
-                    r.forceRenderingOff = false;
-                    if (actor.Seen == Seen.Dimmed)
+                    if (r != null)
                         Tint(r, false);
-                }
                 foreach (Canvas c in actor.Canvases)
                     if (c != null)
                         c.enabled = true;
@@ -204,15 +206,15 @@ namespace Dustline.World
             if (want == Seen.Normal)
                 return;
 
-            actor.Renderers = go.GetComponentsInChildren<Renderer>(true);
-            actor.Canvases = go.GetComponentsInChildren<Canvas>(true);
-            foreach (Renderer r in actor.Renderers)
+            if (want == Seen.Hidden)
             {
-                if (want == Seen.Hidden)
-                    r.forceRenderingOff = true;
-                else
-                    Tint(r, true);
+                Unseen.Hide(go);
+                return;
             }
+            actor.Renderers = go.GetComponentsInChildren<Renderer>(true);
+            foreach (Renderer r in actor.Renderers)
+                Tint(r, true);
+            actor.Canvases = go.GetComponentsInChildren<Canvas>(true);
             foreach (Canvas c in actor.Canvases)
                 c.enabled = false;
         }

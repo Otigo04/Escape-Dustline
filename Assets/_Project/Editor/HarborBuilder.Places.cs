@@ -177,6 +177,7 @@ namespace Dustline.EditorTools
                 foreach (Renderer r in piece.GetComponentsInChildren<Renderer>(true))
                     if (r.bounds.size.y < FlatPiece || Green(piece.name))
                         r.shadowCastingMode = ShadowCastingMode.Off;
+            DressingGuard.Clear(root);
             ClipScan.NoteChildren("prop", root);
             MergeDressing(root, level);
 
@@ -190,6 +191,7 @@ namespace Dustline.EditorTools
                 holder.AddComponent<RaidVariantMark>().Variant = group.Key;
                 foreach (Layout.Prop p in group)
                     Settle(Place(p.Piece, OnStorey(p), p.Yaw, holder.transform), false);
+                DressingGuard.Clear(holder.transform);
                 ClipScan.NoteChildren("prop", holder.transform, group.Key);
                 DepotFold.Merge(holder, _ => "Chunk Variant " + group.Key, StorePiece);
             }

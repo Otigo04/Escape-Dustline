@@ -89,9 +89,7 @@ namespace Dustline.EditorTools
                 GroundLook.Apply(level.transform, StoreGround);
                 PlaceStructures(level.transform);
                 PlaceDressing(level.transform);
-                PlantSurroundings(level.transform);
-                // snow on top
-                MapEdgeBuilder.Plant(level.transform, MapEdges.Forest, new MapEdgeBuilder.Colors(0x34503F, 0x5E7768, 0xE6EDF0, 0x5C646B, 0x7C858C, 0xE6EDF0), StoreGround);
+                MapBorderBuilder.Build(level.transform, Core.SceneNames.RaidForest);
                 PlaceContainers(scene);
                 // the crowns are drawn as copies of a few meshes (ForestTrees)
                 SuburbsPalette.Material.enableInstancing = true;
@@ -393,6 +391,12 @@ namespace Dustline.EditorTools
                     r.shadowCastingMode = ShadowCastingMode.Off;
             var chunks = new Dictionary<(int x, int z, bool shadows), Dictionary<Material, List<CombineInstance>>>();
             PlantTrees(level, chunks);
+            DressingGuard.Clear(root);
+            DressingGuard.Indoors(root, (room, chunk) =>
+            {
+                DepotFold.Movers(room, StorePiece);
+                DepotFold.Merge(room, _ => chunk, StorePiece);
+            });
             ClipScan.NoteChildren("prop", root);
             MergeDressing(root, level, chunks);
             PlaceVariantProps(level);
@@ -419,6 +423,7 @@ namespace Dustline.EditorTools
                 holder.AddComponent<RaidVariantMark>().Variant = group.Key;
                 foreach (ValeriaLayout.Prop p in group)
                     DepotFold.Movers(Place(p.Piece, OnFloor(p), p.Yaw, holder.transform), StorePiece);
+                DressingGuard.Clear(holder.transform);
                 ClipScan.NoteChildren("prop", holder.transform, group.Key);
                 DepotFold.Merge(holder, _ => "Chunk Variant " + group.Key, StorePiece);
             }

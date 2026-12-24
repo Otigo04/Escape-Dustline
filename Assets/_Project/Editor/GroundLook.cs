@@ -288,10 +288,25 @@ namespace Dustline.EditorTools
             mesh.uv = uv;
         }
 
-        static bool Dress(Material material)
+        // A material of its own for ground that is not in the list above (MapBorderBuilder).
+        public static Material Paint(string path, string texture, Color tint)
         {
-            if (material == null || !Looks.TryGetValue(material.name, out var look))
-                return false;
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            if (!Dress(material, (texture, tint)))
+                Debug.LogError($"No ground texture {texture} for {path}");
+            return material;
+        }
+
+        static bool Dress(Material material) => material != null && Looks.TryGetValue(material.name, out var look) && Dress(material, look);
+
+        static bool Dress(Material material, (string texture, Color tint) look)
+        {
             Texture2D texture = Load(look.texture), clouds = Load("macro");
             if (texture == null || clouds == null)
                 return false;

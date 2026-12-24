@@ -22,7 +22,8 @@ namespace Dustline.EditorTools
 
         static void BuildGround(Transform level)
         {
-            float size = Layout.Half * 2f + 4f;
+            // the ground beyond it begins right at the edge (MapBorder)
+            float size = Layout.Half * 2f;
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "Ground";
             go.transform.SetParent(level, false);
@@ -30,10 +31,6 @@ namespace Dustline.EditorTools
             go.transform.localScale = new Vector3(size, 0.2f, size);
             go.GetComponent<Renderer>().sharedMaterial = Snow();
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
-            // on into the wood that is only seen, without collision
-            float outer = OuterEnd + PatchSize * 2f;
-            RoadMesh.Strip(new[] { new Vector2(0f, -outer), new Vector2(0f, outer) }, outer * 2f, out Vector3[] v, out int[] t);
-            Flat(level, "Ground Outside", v, t, -0.02f, Snow());
 
             var random = new System.Random(ForestDressing.Seed + 1);
             float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
@@ -41,7 +38,12 @@ namespace Dustline.EditorTools
             // deep fresh snow in soft patches
             var deep = new Shapes();
             for (int i = 0; i < 90; i++)
-                deep.Blob(new Vector2(Next(-86f, 86f), Next(-86f, 86f)), new Vector2(Next(3f, 8f), Next(2f, 5f)), 26, 0.3f, random);
+            {
+                Vector2 at = new Vector2(Next(-86f, 86f), Next(-86f, 86f)), radius = new Vector2(Next(3f, 8f), Next(2f, 5f));
+                // beyond the edge the ground is not level
+                if (Mathf.Abs(at.x) + radius.x * 1.3f < Layout.Half && Mathf.Abs(at.y) + radius.y * 1.3f < Layout.Half)
+                    deep.Blob(at, radius, 26, 0.3f, random);
+            }
             deep.Lay(level, "Ground Deep Snow", DeepHeight, Mat("Forest_Deep", new Color(0.95f, 0.97f, 1f)));
 
             // the old trees let hardly any snow through

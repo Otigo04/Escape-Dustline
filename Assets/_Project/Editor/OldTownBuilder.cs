@@ -98,6 +98,7 @@ namespace Dustline.EditorTools
                 Step("arena", () => PlaceArena(level.transform));
                 Step("facades", () => PlaceFacades(level.transform));
                 Step("tunnel", () => PlaceTunnel(level.transform));
+                Step("edge", () => MapBorderBuilder.Build(level.transform, Core.SceneNames.RaidOldTown));
                 Step("dressing", () => PlaceDressing(level.transform));
                 Step("containers", () => PlaceContainers(scene));
             }
@@ -425,6 +426,7 @@ namespace Dustline.EditorTools
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)
                     r.shadowCastingMode = ShadowCastingMode.Off;
+            DressingGuard.Clear(root);
             ClipScan.NoteChildren("prop", root);
             MergeDressing(root, level);
 
@@ -438,6 +440,7 @@ namespace Dustline.EditorTools
                 holder.AddComponent<RaidVariantMark>().Variant = group.Key;
                 foreach (Layout.Prop p in group)
                     Settle(Place(p.Piece, p.Position, p.Yaw, holder.transform), false);
+                DressingGuard.Clear(holder.transform);
                 ClipScan.NoteChildren("prop", holder.transform, group.Key);
                 DepotFold.Merge(holder, _ => "Chunk Variant " + group.Key, StorePiece);
             }

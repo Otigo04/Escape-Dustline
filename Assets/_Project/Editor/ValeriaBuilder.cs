@@ -81,8 +81,7 @@ namespace Dustline.EditorTools
             PlaceDressing(level.transform);
             GroundDetailBuilder.Build(level.transform, GroundDetail.Generate(GroundDetail.Valeria(), ValeriaDressing.Seed), true, m => SuburbsAssetStore.Add(store, m));
             PowerLines.Build(level.transform, ValeriaDressing.Generate(), m => SuburbsAssetStore.Add(store, m));
-            PlantForest(level.transform);
-            MapEdgeBuilder.Plant(level.transform, MapEdges.Valeria, new MapEdgeBuilder.Colors(0x3F5B34, 0x567542, 0x708F50, 0x6E6A61, 0x8A857A, 0xA39D90), m => SuburbsAssetStore.Add(store, m));
+            MapBorderBuilder.Build(level.transform, Core.SceneNames.Raid);
             level.AddComponent<ValeriaLife>();
             SuburbsBuilder.AddAnimals(level, WildLife.Map.Valeria);
             level.AddComponent<RaidVariants>().Setup(ValeriaLayout.Variants);
@@ -123,7 +122,8 @@ namespace Dustline.EditorTools
 
         static void BuildGround(Transform level)
         {
-            float size = ValeriaLayout.Half * 2f + 4f;
+            // the ground beyond it begins right at the edge (MapBorder)
+            float size = ValeriaLayout.Half * 2f;
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "Ground";
             go.transform.SetParent(level, false);
@@ -393,6 +393,8 @@ namespace Dustline.EditorTools
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)
                     r.shadowCastingMode = ShadowCastingMode.Off;
+            DressingGuard.Clear(root);
+            DressingGuard.Indoors(root, (room, chunk) => Merge(room, _ => chunk));
             MergeDressing(root, level);
             PlaceVariantProps(level);
         }
@@ -415,6 +417,7 @@ namespace Dustline.EditorTools
                     if (placed != null && PrefabUtility.IsPartOfPrefabInstance(placed))
                         PrefabUtility.UnpackPrefabInstance(placed, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 }
+                DressingGuard.Clear(holder.transform);
                 Merge(holder, r => "Chunk Variant " + group.Key);
             }
         }
@@ -494,82 +497,6 @@ namespace Dustline.EditorTools
                 renderer.shadowCastingMode = pair.Key.shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
             }
-        }
-
-        const float ForestEnd = 92f, TreeSpacing = 3f, ForestChunk = 16f;
-
-        // A wood around the valley, merged per patch and material, without shadows; low on the camera side.
-        static void PlantForest(Transform level)
-        {
-            var pine = AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf("Tree_Pine"));
-            if (pine == null)
-                return;
-            // every submesh with its own material (kit2 parts carry several materials in one mesh)
-            var parts = new List<(Mesh mesh, int sub, Matrix4x4 local, Material material)>();
-            foreach (MeshFilter filter in pine.GetComponentsInChildren<MeshFilter>(true))
-            {
-                if (filter.name.StartsWith("COL_"))
-                    continue;
-                Material[] own = filter.GetComponent<MeshRenderer>().sharedMaterials;
-                for (int sub = 0; sub < filter.sharedMesh.subMeshCount; sub++)
-                    parts.Add((filter.sharedMesh, sub, pine.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix, own[Mathf.Min(sub, own.Length - 1)]));
-            }
-
-            float start = ValeriaLayout.Half + 1.2f;
-            var chunks = new Dictionary<(int, int), Dictionary<Material, List<CombineInstance>>>();
-            var random = new System.Random(77);
-            float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            int steps = Mathf.CeilToInt(2f * ForestEnd / TreeSpacing);
-            for (int i = 0; i <= steps; i++)
-            for (int j = 0; j <= steps; j++)
-            {
-                float x = -ForestEnd + i * TreeSpacing + Next(-0.8f, 0.8f);
-                float z = -ForestEnd + j * TreeSpacing + Next(-0.8f, 0.8f);
-                if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) < start)
-                    continue;
-                float height = Next(5f, 8f);
-                float nearSide = Mathf.Max(-x, -z) - start;
-                if (nearSide > 0f && Mathf.Max(x, z) < start)
-                    height = Mathf.Min(height, 1.2f + nearSide * 0.9f);
-                Matrix4x4 place = Matrix4x4.TRS(new Vector3(x, 0f, z), Quaternion.Euler(0f, Next(0f, 360f), 0f), Vector3.one * (height / 6.5f)) *
-                                  Matrix4x4.Rotate(pine.transform.rotation);
-                var key = (Mathf.FloorToInt(x / ForestChunk), Mathf.FloorToInt(z / ForestChunk));
-                if (!chunks.TryGetValue(key, out var byMaterial))
-                    chunks[key] = byMaterial = new Dictionary<Material, List<CombineInstance>>();
-                foreach (var (mesh, sub, local, material) in parts)
-                {
-                    if (!byMaterial.TryGetValue(material, out var list))
-                        byMaterial[material] = list = new List<CombineInstance>();
-                    list.Add(new CombineInstance { mesh = mesh, subMeshIndex = sub, transform = place * local });
-                }
-            }
-
-            var root = new GameObject("Forest").transform;
-            root.SetParent(level, false);
-            // one palette mesh per patch (like the Suburbs forest), not one per material
-            foreach (var pair in chunks)
-            {
-                Mesh mesh = SuburbsPalette.Flatten($"Forest {pair.Key.Item1} {pair.Key.Item2}", pair.Value);
-                SuburbsAssetStore.Add(store, mesh);
-                var go = new GameObject(mesh.name);
-                go.transform.SetParent(root, false);
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = SuburbsPalette.Material;
-                renderer.shadowCastingMode = ShadowCastingMode.Off;
-                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
-            }
-
-            var floor = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            floor.name = "Forest Floor";
-            Object.DestroyImmediate(floor.GetComponent<Collider>());
-            floor.transform.SetParent(root, false);
-            floor.transform.SetPositionAndRotation(new Vector3(0f, -0.05f, 0f), Quaternion.Euler(90f, 0f, 0f));
-            floor.transform.localScale = new Vector3(ForestEnd * 2f + 60f, ForestEnd * 2f + 60f, 1f);
-            var floorMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/ForestFloor.mat");
-            if (floorMaterial != null)
-                floor.GetComponent<MeshRenderer>().sharedMaterial = floorMaterial;
-            floor.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
         // ----- content -----

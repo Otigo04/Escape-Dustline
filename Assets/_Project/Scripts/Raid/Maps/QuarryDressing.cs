@@ -397,8 +397,8 @@ namespace Dustline.Raid
                 spots.Add(new PropSpot("Quarry_Fence", QuarryLayout.On(from + dir * ((i + 0.5f) * length)), yaw));
         }
 
-        // Pines and bushes beyond the edges, where nobody walks: on the plain in the south and west (height 0), on the plateau behind
-        // the high rock (its top).
+        // Pines and bushes beyond the edges, where nobody walks: on the plateau behind the high rock (its top). What grows on the plain
+        // in the south and west is the matter of MapBorders.
         public static List<PropSpot> Outside()
         {
             var random = new System.Random(Seed + 5);
@@ -411,7 +411,7 @@ namespace Dustline.Raid
                 if (out_ < 3f || Noise(p + new Vector2(5f, 70f), 12f) < 0.5f)
                     continue;
                 float y = PlateauAt(p.x, p.y);
-                bool way = false;
+                bool way = y <= 0f;
                 foreach (SuburbsLayout.Road road in QuarryLayout.Roads)
                     way |= road.DistanceTo(p) < road.HalfWidth + 2f;
                 // not on the brink
