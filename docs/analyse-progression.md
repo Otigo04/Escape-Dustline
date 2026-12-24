@@ -45,7 +45,7 @@ Gelesen aus dem Code **[code]**, aus den Dokumenten **[spec]**, oder geschätzt 
 | Rüstungs-Stufen | T1 300, T2 +600, T3 +1120, T4 +3200 Münzen (Armor-Dealer-Rang 1 bis 4) | [code] |
 | Rucksäcke | Taschen 15 Zellen, Small 20 (80), Scout 30 (200), Hauler 42 (440) | [code] `carrySize` |
 | Händler-Ränge | Münzen und Zähler (Kills, Extraktionen, Bosse, Lootwert ...), zusammen 22 150 Münzen | [code] `TraderContentBuilder` |
-| Tod | Rucksack weg, getragene Ausrüstung bleibt | [code] `RaidManager` |
+| Tod | Rucksack weg, getragene Ausrüstung bleibt (seit 24.12. nicht mehr, siehe `Profile/GearLoss.cs`) | [code] `RaidManager` |
 | Tagesbonus | 50 bis 200 Münzen, 5 Kristalle am 7. Tag, Serie beginnt nach einem Fehltag neu | [code] `DailyBonus` |
 | Kristalle Start | 20 + 30 aus dem Tutorial | [spec] Base-Plan, [code] `TutorialCrystals` |
 | Raid-Dauer | Valeria 3,5, Suburbs 5,5, Industrial 7,5 Minuten | [spec] GDD |

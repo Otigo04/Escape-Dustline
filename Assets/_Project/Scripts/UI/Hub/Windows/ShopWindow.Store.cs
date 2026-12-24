@@ -86,7 +86,7 @@ namespace Dustline.UI
             columns.Add(once);
             panel.Add(columns);
 
-            string rules = "Items arrive in your mailbox and wait there until you have room. They are ordinary gear: packed in your backpack they are lost when you die in a raid, worn gear stays but wears down.";
+            string rules = "Items arrive in your mailbox and wait there until you have room. If you die in a raid, everything in your backpack is lost. " + Profile.GearLoss.ShopNote;
             if (bundle.OneTime)
                 rules = "Can be bought once. \"Yours for good\" is never lost and comes back with Restore purchases; supplies are handed out once and do not come back. " + rules;
             else if (bundle.OncePerSave)
@@ -327,7 +327,7 @@ namespace Dustline.UI
             columns.Add(OddsColumn(crate, Rarity.Common, $"{CrateType.RewardsPerCrate - 1} more rewards, each"));
             panel.Add(columns);
 
-            panel.Add(UiKit.Text("Outfits you already own turn into coins. Items that do not fit into your storage go to the mailbox.", "store-about"));
+            panel.Add(UiKit.Text("Outfits you already own turn into coins. Items that do not fit into your storage go to the mailbox. " + Profile.GearLoss.ShopNote, "store-about"));
             panel.Add(UiKit.Btn("OK", done ?? Ctx.Host.HidePopup, "btn-small", "btn-primary"));
             Ctx.Host.ShowPopup(panel);
         }

@@ -216,8 +216,8 @@ namespace Dustline.UI
             if (pieces.Count == 0)
             {
                 body.Add(WindowParts.Hint(workshop == Workshop.WeaponForge
-                    ? "Your weapons are in good shape. Every raid wears them down a little, a death a lot."
-                    : "Your armor is in good shape. Every raid wears it down a little, a death a lot."));
+                    ? "Your weapons are in good shape. Every raid wears them down a little, a death a lot, and it can cost you the piece."
+                    : "Your armor is in good shape. Every raid wears it down a little, a death a lot, and it can cost you the piece."));
                 return;
             }
 

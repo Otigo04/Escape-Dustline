@@ -1,6 +1,7 @@
 // Fortschritt mit den ECHTEN Zahlen aus dem Projekt: node tools/economy/sim/real.js [Git-Stand für "vorher"] [Läufe]
 // Spielt einen Raid nach dem anderen (Kisten der Karten-Szenen, Leichen, Bosse, Tagesaufträge, Reparatur, Munition, Forge, Ausbau)
 // und druckt Level, Münzen, Metall und Ausrüstung nach 5/10/20/25/30/50/100 Raids. Vorher = Git-Stand, nachher = Arbeitsstand. Dauer: Sekunden.
+// Verlust beim Tod: Zahlen aus Profile/GearLoss.cs. Weitere Tabellen: ohne Verlust, und beides mit 30 % Toden.
 // "Vorher" trifft das Level des Testers (0.6.1: 20 Raids, 17 Bosse, Level 20, 52.000 Loot-Wert, 31.766 Münzen in der Hand).
 const { load } = require('./assets.js');
 
@@ -40,7 +41,12 @@ function rules(d) {
   const avg = (scope, key) => { const o = orders.orders.filter(x => x.scope === scope); return o.reduce((s, x) => s + (x[key] || 0), 0) / o.length; };
   let blueprints = true;
   try { d.code('Economy/BlueprintPlan.cs'); } catch { blueprints = false; }
-  return { blueprints, curve, unlock, fixed, levels, from, luck, forge: !!levels,
+  let loss = null;
+  try {
+    const t = d.code('Profile/GearLoss.cs');
+    loss = { chance: get(t, 'Chance'), max: get(t, 'MaxPieces'), below: get(t, 'BeginnerBelowLevel'), few: get(t, 'MaxPiecesBeginner') };
+  } catch { /* Stand vor dem Verlust beim Tod */ }
+  return { blueprints, loss, curve, unlock, fixed, levels, from, luck, forge: !!levels,
     killXp: get(rewards, 'XpPerKill'), extractXp: get(rewards, 'XpExtractBonus'), lootDiv: get(rewards, 'LootValueDivisor'), bossXp: get(rewards, 'XpPerBoss', 25),
     wearRun: get(wear, 'PerExtraction'), wearDeath: get(wear, 'PerDeath'), repair: get(wear, 'RepairShare'), unsold: get(wear, 'UnsoldPriceFactor', 0),
     day: { xp: 3 * avg('daily', 'xp'), coins: 3 * avg('daily', 'coins') }, week: { xp: 4 * avg('weekly', 'xp'), coins: 4 * avg('weekly', 'coins') } };
@@ -119,6 +125,21 @@ function play(d, r, A, rnd, out, only) {
     if (s.rounds < 0) { pay(Math.min(s.coins, -s.rounds * 2)); s.rounds = 0; }
     pay(Math.min(s.coins, whole * (s.perks.has('repair') ? 0.75 : 1) * (dead ? r.wearDeath : r.wearRun)));
 
+    // Verlust beim Tod: jedes Teil würfelt; danach billiger Ersatz vom Händler (gewöhnlich oder ungewöhnlich), wenn das Geld reicht
+    if (dead) {
+      out.deaths++;
+      if (r.loss && !A.noLoss) {
+        let hit = Object.keys(s.gear).filter(() => rnd() < r.loss.chance);
+        while (hit.length > (s.level < r.loss.below ? r.loss.few : r.loss.max)) hit.splice(Math.floor(rnd() * hit.length), 1);
+        for (const slot of hit) {
+          out.lost++; out.lostWorth += worth(s.gear[slot]); delete s.gear[slot];
+          const spare = Object.values(d.items).filter(i => i.slot === +slot && i.rarity <= 1 && i.buy > 0 && i.buy <= s.coins * 0.6).sort((a, b) => b.rarity - a.rarity || b.buy - a.buy)[0];
+          if (spare) { pay(spare.buy); s.gear[slot] = spare; out.rebuy += spare.buy; }
+        }
+        if (hit.length) out.hit++;
+      }
+    }
+
     let xp = (kills * r.killXp + (boss ? r.bossXp : 0)) * (level ? level.xp : 1), value = 0;
     if (!dead) {
       for (const [item, n] of carry) {
@@ -162,7 +183,8 @@ function play(d, r, A, rnd, out, only) {
   }
 }
 
-const fresh = () => ({ marks: {}, boxes: {}, finds: [0, 0, 0, 0, 0, 0], value: {}, metal: 0, raids: 0, need: 0, found: 0, crafted: 0 });
+const fresh = () => ({ marks: {}, boxes: {}, finds: [0, 0, 0, 0, 0, 0], value: {}, metal: 0, raids: 0, need: 0, found: 0, crafted: 0,
+  deaths: 0, hit: 0, lost: 0, lostWorth: 0, rebuy: 0 });
 
 // Was eine Karte im Schnitt bringt (Trophäe schon einmal geholt, großer Rucksack).
 function perMap(rev, kind, runs = 600) {
@@ -175,10 +197,10 @@ function perMap(rev, kind, runs = 600) {
   }
 }
 
-function simulate(rev, kind, runs) {
+function simulate(rev, kind, runs, change) {
   const d = load(rev), r = rules(d);
   const out = fresh();
-  for (let i = 0; i < runs; i++) play(d, r, ASSUME[kind], random(1000 + i), out);
+  for (let i = 0; i < runs; i++) play(d, r, { ...ASSUME[kind], ...change }, random(1000 + i), out);
   return out;
 }
 
@@ -188,6 +210,7 @@ function print(title, o) {
   console.log('Loot-Wert je geglücktem Raid nach', Object.keys(o.value).map(k => `${k}: ${Math.round(o.value[k][0] / o.value[k][1])}`).join(', '));
   console.log(`Metall je Raid ${(o.metal / o.raids).toFixed(1)}, Ausrüstung gefunden je Raid ${o.finds.map((x, i) => `${R[i]} ${(x / o.raids).toFixed(3)}`).join(' ')}, gebaut je Raid ${(o.crafted / o.raids).toFixed(2)}`);
   console.log(`Munition je Raid: gebraucht ${Math.round(o.need / o.raids)}, gefunden ${Math.round(o.found / o.raids)}`);
+  if (o.lost) console.log(`Tod: ${(o.deaths / o.raids * 100).toFixed(0)} % der Raids, in ${(o.hit / o.deaths * 100).toFixed(0)} % der Tode geht etwas verloren, im Schnitt ${(o.lost / o.deaths).toFixed(2)} Teile (Wert neu ${Math.round(o.lostWorth / o.deaths)} Münzen), Ersatz ${Math.round(o.rebuy / o.deaths)} Münzen je Tod`);
 }
 
 if (require.main === module) {
@@ -195,6 +218,8 @@ if (require.main === module) {
   const old = process.argv[2] || '830e93f7';
   print(`Vorher (${old})`, simulate(old, 'before', runs));
   print('Nachher (Arbeitsstand)', simulate(undefined, 'after', runs));
+  print('Nachher ohne Verlust beim Tod', simulate(undefined, 'after', runs, { noLoss: true }));
+  for (const noLoss of [true, false]) print(`Nachher, 30 % Tode, ${noLoss ? 'ohne' : 'mit'} Verlust`, simulate(undefined, 'after', runs, { death: 0.3, noLoss }));
   for (const [title, rev, kind] of [['Vorher', old, 'before'], ['Nachher', undefined, 'after']]) {
     console.log(`\n${title}, je geglücktem Raid\n| Karte | Loot-Wert | Metall | seltene Teile | epische | legendäre |\n|---|---|---|---|---|---|`);
     perMap(rev, kind);

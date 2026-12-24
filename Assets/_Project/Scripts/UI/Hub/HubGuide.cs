@@ -33,8 +33,8 @@ namespace Dustline.UI
         CampStep? shown;
 
         // ----- the introduction to the quests -----
-        const string QuestsText =
-            "The traders and I have work for you. Take a quest before you head out, and the same raid pays you extra coins and experience.";
+        string QuestsText =>
+            $"The traders and I have work for you, {state.Profile.Name}. Take a quest before you head out, and the same raid pays you extra coins and experience.";
         // the camp has to be quiet this long before Mara starts to talk about quests
         const float CalmSeconds = 1.5f;
         const float GoodbyeSeconds = 8f;
@@ -103,6 +103,14 @@ namespace Dustline.UI
                 if (!modal.IsOpen)
                     modal.Open(new StoryWindow("Your new home", "Mara (Camp Elder)", ArrivalText, "I'll stay",
                         state.MarkArrivalSeen));
+                return;
+            }
+
+            bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen;
+            if (goodbye == null && Profile.NameIntro.Due(state.NameAsked, state.CampTold == 0 && !state.SkillTipSeen, walking,
+                    Time.unscaledTime - busyAt >= CalmSeconds))
+            {
+                modal.Open(new NameWindow());
                 return;
             }
 
@@ -222,7 +230,7 @@ namespace Dustline.UI
             {
                 case CampStep.OpenStorage:
                     title = "Four walls and a lock";
-                    text = "Look at that. Walk over and open it: everything you bring back from a raid is kept in there.";
+                    text = $"Look at that, {state.Profile.Name}. Walk over and open it: everything you bring back from a raid is kept in there.";
                     break;
                 case CampStep.WeaponForge:
                     title = "Bullets are life";
@@ -244,7 +252,8 @@ namespace Dustline.UI
                     break;
                 case CampStep.OpenLocker:
                     title = "Dress for the dust";
-                    text = "Open the Locker and check what you are wearing. What you wear goes with you on the raid.";
+                    text = "Open the Locker and check what you are wearing. What you wear goes with you on the raid, " +
+                           "and if you die out there, a piece of it may not come back.";
                     break;
                 case CampStep.TraderPost:
                     title = "Word travels";
@@ -253,16 +262,16 @@ namespace Dustline.UI
                 case CampStep.Trade:
                     speaker = "Quartermaster";
                     title = "A new neighbour";
-                    text = "Nice spot. You need supplies, I have them. Help me grow this post and I will stock better things.";
+                    text = $"Nice spot, {state.Profile.Name}. You need supplies, I have them. Help me grow this post and I will stock better things.";
                     break;
                 case CampStep.Raid:
                     title = "Back into the dust";
-                    text = "You are set. The signpost at the far end is your way out. Walk there, loot what you can, " +
+                    text = $"You are set, {state.Profile.Name}. The signpost at the far end is your way out. Walk there, loot what you can, " +
                            "and leave through the green smoke to keep it.";
                     break;
                 case CampStep.Done:
                     title = "A real camp";
-                    text = "That is a camp again. Build more, craft better and do not die out there. " +
+                    text = $"That is a camp again, {state.Profile.Name}. Build more, craft better and do not die out there. " +
                            "And if you fancy a new outfit, there is a Tailor Tent in the Shop, under Build.";
                     break;
                 default:

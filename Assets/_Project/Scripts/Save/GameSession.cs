@@ -144,7 +144,7 @@ namespace Dustline.Save
 
             Dustline.Core.FreshStartSwitch.SkipTutorialIfAsked(state);
             // the app was closed in the middle of a raid: that raid counts as a death
-            bool abandoned = state.ResolveAbandonedRaid();
+            bool abandoned = state.ResolveAbandonedRaid(catalog);
             if (abandoned)
                 Debug.Log("The last raid did not end (app closed or crashed). It counts as a death.");
             Use(state, diskService);

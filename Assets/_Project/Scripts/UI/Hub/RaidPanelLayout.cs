@@ -18,6 +18,8 @@ namespace Dustline.UI
         // left and right of the text: the padding of the panel and the gutter of ScrollLook
         public const float SideRoom = 54f;
         public const float DescriptionGap = 8f, Fact = 38f;
+        // the line under the loadout that says what a death can cost (GearLoss.Hint)
+        public const float Risk = 32f;
 
         public static bool Tight(float height) => height < TightBelow;
 
@@ -28,7 +30,7 @@ namespace Dustline.UI
             bool tight = Tight(height);
             float room = height - (tight ? 138f : 158f) - (tight ? 92f : 104f) - 16f;
             if (open)
-                room -= (tight ? 90f : 102f) + 122f + (panelWidth < 800f ? 2f : 1f) * Line;
+                room -= (tight ? 90f : 102f) + 122f + Risk + (panelWidth < 800f ? 2f : 1f) * Line;
             return room;
         }
 

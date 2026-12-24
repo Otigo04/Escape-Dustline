@@ -129,6 +129,7 @@ namespace Dustline.UI
             nameRow.Add(UiKit.Btn("Save name", () =>
             {
                 profile.Rename(field.value);
+                Ctx.State.MarkNameAsked();
                 field.value = profile.Name;
                 Ctx.Toast($"Name set to {profile.Name}");
             }, "btn-small", "btn-primary"));

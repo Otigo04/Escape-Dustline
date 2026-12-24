@@ -77,8 +77,10 @@ namespace Dustline.Tests
             GameState state = Veteran();
             GameSession.Use(state, new SaveService(directory));
             Manager().BeginRaidSave();
+            Assert.AreNotEqual(0, OnDisk().raidSeed, "what a death costs is decided at the start");
 
             SaveData saved = OnDisk();
+            saved.raidSeed = GearLossTests.Seed(state, keep: EquipSlot.Body);
             Assert.IsTrue(saved.raidInProgress, "the mark is on disk before the raid runs");
             Assert.AreEqual(5, saved.backpack[0].count);
 
@@ -87,7 +89,7 @@ namespace Dustline.Tests
             Assert.IsTrue(next.ResolveAbandonedRaid());
             Assert.AreEqual(0, next.Backpack.CountOf(scrap), "the backpack is lost");
             Assert.AreEqual(2, next.SafeBox.CountOf(scrap), "the safe container keeps its content");
-            Assert.AreEqual(vest, next.Equipment.Get(EquipSlot.Body), "worn gear stays");
+            Assert.AreEqual(vest, next.Equipment.Get(EquipSlot.Body), "this time the vest stays");
             Assert.AreEqual(GearWear.PerDeath, next.Equipment.WearOf(EquipSlot.Body), 0.0001f);
             Assert.AreEqual(1, next.Stats.deaths);
             Assert.IsTrue(next.AbandonedRaidNotice);
@@ -102,6 +104,7 @@ namespace Dustline.Tests
             GameState state = Veteran();
             GameSession.Use(state, new SaveService(directory));
             Manager().BeginRaidSave();
+            state.RaidSeed = GearLossTests.Seed(state, keep: EquipSlot.Body);
             manager.EndRaid(RaidState.Died);
 
             Assert.IsFalse(state.RaidInProgress);

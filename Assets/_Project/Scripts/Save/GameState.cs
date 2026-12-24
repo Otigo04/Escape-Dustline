@@ -144,6 +144,8 @@ namespace Dustline.Save
 
         public void MarkRaidStarted()
         {
+            if (!RaidInProgress || RaidSeed == 0)
+                RaidSeed = Guid.NewGuid().GetHashCode() | 1;
             RaidInProgress = true;
             RaiseChanged();
         }
@@ -153,14 +155,15 @@ namespace Dustline.Save
             if (!RaidInProgress)
                 return;
             RaidInProgress = false;
+            RaidSeed = 0;
             FirstRaidDone = true;
             RaiseChanged();
         }
 
         // A raid that never ended (the app was closed or crashed in it) counts as a death, as in RaidManager.EndRaid:
-        // the packed backpack is lost, the worn gear wears down, the safe container keeps what it had before the raid.
-        // Returns true if there was such a raid.
-        public bool ResolveAbandonedRaid()
+        // the packed backpack is lost, the worn gear wears down and some of it is lost (GearLoss), the safe container keeps
+        // what it had before the raid. items: where a lent pistol comes from. Returns true if there was such a raid.
+        public bool ResolveAbandonedRaid(ItemCatalog items = null)
         {
             if (!RaidInProgress)
                 return false;
@@ -169,6 +172,8 @@ namespace Dustline.Save
             FirstRaidDone = true;
             Backpack.TakeAll();
             Equipment.ApplyWear(GearWear.PerDeath);
+            AbandonedLoss = LoseGear(items);
+            RaidSeed = 0;
             Stats.deaths++;
             Stats.raids++;
             QuestsSave.raidLost = true;
@@ -227,6 +232,10 @@ namespace Dustline.Save
         public void FinishTutorial() { TutorialDone = true; RaiseChanged(); }
         public void MarkArrivalSeen() { ArrivalSeen = true; RaiseChanged(); }
         public void MarkSkillTipSeen() { SkillTipSeen = true; RaiseChanged(); }
+
+        // The camp has asked for the player's name (Profile.NameIntro), answered or not.
+        public bool NameAsked { get; private set; }
+        public void MarkNameAsked() { NameAsked = true; RaiseChanged(); }
 
         public int CampStep { get; private set; }
         public int CampTold { get; private set; }
@@ -412,7 +421,7 @@ namespace Dustline.Save
             return state;
         }
 
-        // A new player starts with the Scrap Pistol in hand. Also heals old save files that have no weapon.
+        // A new player starts with the Scrap Pistol in hand.
         void EquipStartWeaponIfMissing(ItemCatalog items)
         {
             if (Equipment.WeaponItem != null || items == null)
@@ -443,7 +452,7 @@ namespace Dustline.Save
 
             // pieces go in the order TakeOwned takes them (cases first, last ones first); worn gear is worth less (GearWear.SellFactor)
             double worth = 0;
-            int left = count;
+            int left = PaidPieces(item, count);
             foreach (GridInventory.Entry e in GoodsAt(place).InTakeOrder())
             {
                 if (left <= 0)
@@ -472,6 +481,7 @@ namespace Dustline.Save
 
             int paid = SalePrice(item, count, place);
             GoodsAt(place).Take(item, count);
+            ForgetLent(item);
             Wallet.Add(Currency.Coins, paid);
             // the season pass counts sales (sell_coins) and goods given to traders (handin)
             Pass.Progress.Emit("sell_coins", paid);
@@ -525,6 +535,7 @@ namespace Dustline.Save
             data.tutorialDone = TutorialDone;
             data.arrivalSeen = ArrivalSeen;
             data.skillTipSeen = SkillTipSeen;
+            data.nameAsked = NameAsked;
             data.campStep = CampStep;
             data.campTold = CampTold;
             data.firstRaidDone = FirstRaidDone;
@@ -552,6 +563,8 @@ namespace Dustline.Save
             data.mail = MailSave;
             data.store = StoreSave;
             data.raidInProgress = RaidInProgress;
+            data.raidSeed = RaidSeed;
+            data.lentPistols = LentPistols;
             data.craftPlaces = CraftPlacesBought;
             foreach (Crafting.CraftJob job in craftJobs)
                 data.crafting.Add(new SavedCraftJob { itemId = job.Item.Id, count = job.Count, workshop = (int)job.Workshop, startAt = job.StartAt, readyAt = job.ReadyAt });
@@ -628,6 +641,8 @@ namespace Dustline.Save
                 state.StoreSave = data.store;
             }
             state.RaidInProgress = data.raidInProgress;
+            state.RaidSeed = data.raidSeed;
+            state.LentPistols = Math.Max(0, data.lentPistols);
             state.RestoreMaps(data);
 
             // the storage grid keeps the places of its items
@@ -687,8 +702,6 @@ namespace Dustline.Save
                     problems?.Add($"Unknown equipped item '{saved.itemId}' was skipped.");
             }
 
-            state.EquipStartWeaponIfMissing(items);
-
             state.Wardrobe.Restore(data.appearance, data.ownedCosmetics);
             state.Settings.CopyFrom(data.settings);
             state.Daily.Restore(data.lastDailyDay, data.dailyStreak);
@@ -699,6 +712,7 @@ namespace Dustline.Save
             state.TutorialDone = data.tutorialDone;
             state.ArrivalSeen = data.arrivalSeen;
             state.SkillTipSeen = data.skillTipSeen;
+            state.NameAsked = data.nameAsked || state.Profile.Name != PlayerProfile.DefaultName;
             state.CampStep = data.campStep;
             state.CampTold = data.campTold;
             state.FirstRaidDone = Quests.QuestIntro.RaidDone(data.firstRaidDone, data.stats != null ? data.stats.extractions : 0);
@@ -752,6 +766,8 @@ namespace Dustline.Save
                 state.AddStarterSupplies(items);
             state.HangUpKeys();
             state.RestoreBlueprints(data);
+            // files without any weapon that works
+            state.LendWeapon(items, withRounds: false);
             return state;
         }
 

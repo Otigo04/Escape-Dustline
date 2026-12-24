@@ -55,7 +55,7 @@ Größte Spaß-Killer:
 | 5 | Raid-Inventar, Auto-Sort, Tap-to-Equip | fertig | `GridInventory`, `InventoryWindow`, Rucksäcke 15 bis 42 Zellen | Code, Play; Equip im Raid nie von Hand angetippt |
 | 6 | Loot-Kategorien (Verbrauch, Material, Wertsachen, Ausrüstung) | fertig, übertroffen | `ItemCategory` + Barter, Component; 231 Items im Katalog | Code |
 | 7 | Lärm lockt Gegner an | teilweise | `NoiseBus` (Schuss 22 m, Explosion 28 m) wirkt nur auf Trupps (`SquadBrain`); Valeria hat keine Trupps | Code |
-| 8 | Tod: Raid-Inventar weg, sicherer Container bleibt | fertig | `RaidManager`, `SafeBox` (3 + Locker-Level, +5 Skill), dazu Verschleiß 25 % je Tod (`GearWear`) | Code, Test |
+| 8 | Tod: Raid-Inventar weg, sicherer Container bleibt | fertig | `RaidManager`, `SafeBox` (3 + Locker-Level, +5 Skill), dazu Verschleiß 25 % je Tod (`GearWear`) und seit 24.12. zufälliger Verlust getragener Teile (`GearLoss`) | Code, Test |
 | 9 | Container 4 Plätze, upgradebar | fertig | `BuildingLevels.SafeSlots` = 3 + Level (4 bis 13) | Code, Test |
 | 10 | Versicherung gegen Kristalle | fehlt | kein Treffer für „insurance“ im Code | Code |
 | 11 | 3 Maps mit steigender Schwierigkeit | teilweise (2 von 3) | `RaidMaps`: Valeria (`Raid.unity`), Suburbs (`Raid_Suburbs.unity`), Industrial „Coming soon“ | Code |
@@ -141,7 +141,7 @@ Befunde:
 
 ### 3.3 Risiko und Belohnung
 
-- Tod [Code]: Rucksack weg, getragene Waffe und Rüstung bleiben, verlieren aber 25 % Haltbarkeit. Reparatur = 20 % des Kaufpreises × verlorener Anteil, also 5 % des Kaufpreises (Rail Gun 450 Münzen). Safe-Inhalt bleibt.
+- Tod [Code]: Rucksack weg, getragene Waffe und Rüstung bleiben, verlieren aber 25 % Haltbarkeit. Reparatur = 20 % des Kaufpreises × verlorener Anteil, also 5 % des Kaufpreises (Rail Gun 450 Münzen). Safe-Inhalt bleibt. **Seit 24.12.:** je Teil 30 % Verlust, höchstens 2 (`GearLoss`).
 - Die Simulation für heute zeigt: ein Tod kostet etwa 0,8 bis 1,1 Raid-Gewinne [Sim]. Das ist gesund für Mobile.
 - **Lücke: Spiel schließen rettet vor dem Tod.** `RaidManager.Start` hält den Spielstand an (`GameSession.Hold(true)`), „closing the game in the middle leaves the save as before the raid“. Wer kurz vor dem Tod die App beendet, verliert nur Zeit, keinen Loot, keine Ausrüstung, keinen Verschleiß [Code]. Auf dem Handy liegt das nahe (App wischen).
 - Im Spätspiel schützt der Safe bis 18 Zellen (13 + Hidden pocket 5). Bei einem Scout Pack (30 Zellen) sind die wertvollsten Funde fast immer sicher, der Tod verliert seinen Stachel.

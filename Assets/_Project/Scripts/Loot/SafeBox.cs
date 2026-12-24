@@ -13,7 +13,7 @@ namespace Dustline.Loot
         // Cells at this level of the container building (1 = start), the rule of BuildingLevels.SafeSlots.
         public static int Slots(int containerLevel) => BaseBuilding.BuildingLevels.SafeSlots(containerLevel);
 
-        // Loot only: worn gear (weapons, armor, backpacks) does not go in. Gear is never lost anyway.
+        // Loot only: worn gear (weapons, armor, backpacks) does not go in. Its risk is part of a raid (GearLoss).
         // Quest items neither (questline masterplan 4.4): they have to be carried out.
         public static bool Allows(ItemDefinition item) => item != null && !item.IsEquipment && item.Category != ItemCategory.Quest;
 

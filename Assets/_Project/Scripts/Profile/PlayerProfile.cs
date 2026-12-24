@@ -86,24 +86,47 @@ namespace Dustline.Profile
             }
         }
 
-        // Trims, removes control characters, limits the length. Empty becomes the default name.
+        // Whether something is left of it that can be a name.
+        public static bool IsName(string raw) => Strip(raw).Length > 0;
+
+        // The name as it is kept and shown: see Strip. Empty becomes the default name.
         public static string CleanName(string raw)
         {
-            if (string.IsNullOrWhiteSpace(raw))
-                return DefaultName;
+            string name = Strip(raw);
+            return name.Length > 0 ? name : DefaultName;
+        }
 
-            var chars = new System.Text.StringBuilder();
-            foreach (char c in raw.Trim())
+        // Takes out rich text tags (and every < and >, so a name never changes how a text looks), control and invisible
+        // characters and double spaces, and limits the length.
+        static string Strip(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+                return string.Empty;
+
+            string text = System.Text.RegularExpressions.Regex.Replace(raw, "<[^<>]*>", "");
+            var name = new System.Text.StringBuilder();
+            for (int i = 0; i < text.Length; i++)
             {
-                if (!char.IsControl(c))
-                    chars.Append(c);
+                char c = text[i];
+                if (char.IsWhiteSpace(c))
+                {
+                    if (name.Length > 0 && name[name.Length - 1] != ' ')
+                        name.Append(' ');
+                    continue;
+                }
+
+                // an emoji is two characters: both or none
+                bool pair = i + 1 < text.Length && char.IsSurrogatePair(c, text[i + 1]);
+                if (name.Length + (pair ? 2 : 1) > MaxNameLength)
+                    break;
+                if (pair)
+                    name.Append(c).Append(text[++i]);
+                else if (c != '<' && c != '>' && !char.IsControl(c) && !char.IsSurrogate(c)
+                         && char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format)
+                    name.Append(c);
             }
 
-            string cleaned = chars.ToString().Trim();
-            if (cleaned.Length == 0)
-                return DefaultName;
-
-            return cleaned.Length > MaxNameLength ? cleaned.Substring(0, MaxNameLength).TrimEnd() : cleaned;
+            return name.ToString().Trim();
         }
 
         public void Rename(string newName)

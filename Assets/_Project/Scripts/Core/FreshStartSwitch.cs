@@ -25,6 +25,7 @@ namespace Dustline.Core
             state.FinishTutorial();
             state.MarkArrivalSeen();
             state.MarkSkillTipSeen();
+            state.MarkNameAsked();
             state.SetCampStep((int)Dustline.Hub.CampStep.Done);
             state.SetCampTold((int)Dustline.Hub.CampStep.Done + 1);
 #endif

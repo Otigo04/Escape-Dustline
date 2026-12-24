@@ -88,6 +88,7 @@
 .wm-panel .rs-slot .inv-icon { width: 66px; height: 66px; }
 .wm-panel .row-warn { font-size: 28px; }
 .wm-panel .rs-summary { font-size: 29px; white-space: normal; margin: 0; padding: 0; }
+.wm-panel .rs-risk { font-size: 26px; height: 32px; color: rgb(194, 184, 167); margin: 0; padding: 0; white-space: nowrap; }
 .wm-panel .rs-loadout .row-warn { margin: 0; padding: 0; }
 
 .wm-lock {

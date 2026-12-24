@@ -5,7 +5,7 @@ namespace Dustline.Profile
 {
     // Wear of the worn gear (docs/analyse-progression.md, F3 and T3). The weapon, its suppressor and the armor pieces lose durability with every
     // raid; the backpack and the sight do not. Wear is the used-up share (0 = like new, 1 = broken), so a save without it means "like new".
-    // A broken piece is never lost: it stays where it is, gives nothing (no armor, the weapon is not used) and cannot be put on
+    // A death can also cost a piece for good (GearLoss). A broken piece does not vanish: it stays where it is, gives nothing (no armor, the weapon is not used) and cannot be put on
     // until it is repaired in the forge.
     public static class GearWear
     {

@@ -24,7 +24,7 @@ Mobile-Spiel für Android und iOS, von Orhan solo entwickelt, in Unity 6.7 LTS m
 - Raid-Inventar: 8 Plätze zum Start, Auto-Sort und Tap-to-Equip statt Drag-and-Drop
 - Loot-Kategorien: Verbrauchsgüter, Materialien, Wertgegenstände, Ausrüstung
 - Lärm (Schiesse, Kämpfe) lockt weitere Gegner an
-- Tod: Raid-Inventar geht verloren, Items im sicheren Container bleiben erhalten
+- Tod: Raid-Inventar geht verloren, Items im sicheren Container bleiben erhalten. Von der getragenen Ausrüstung geht zufällig ein Teil verloren (je Teil 30 %, höchstens 2, unter Level 5 höchstens 1), der Rest nutzt sich ab
 - Container: 4 Plätze zum Start, in der Basis upgradebar
 - Versicherung: Premium-Währung schützt Teile des Raid-Loots beim Tod, darf nie pay-to-win sein
 

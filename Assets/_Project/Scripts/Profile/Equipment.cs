@@ -17,7 +17,7 @@ namespace Dustline.Profile
     }
 
     // What the player wears and carries into a raid: one item per slot. The item left storage when it was equipped.
-    // Equipped gear is not lost when you die (placeholder rule, see docs/hub-plan.md).
+    // A death can cost some of it (GearLoss).
     public class Equipment
     {
         readonly Dictionary<EquipSlot, ItemDefinition> slots = new Dictionary<EquipSlot, ItemDefinition>();
