@@ -58,8 +58,7 @@ namespace Dustline.EditorTools
         }
 
         // Opens what the models leave shut inside. The church tower stands in a corner of the nave and is hidden with the
-        // roof while the player is inside: its collider starts above his head, or he runs into nothing. In the small house
-        // the table stands too close to the kitchen to walk between them.
+        // roof while the player is inside: its collider starts above his head, or he runs into nothing.
         public static void MakeRoom(GameObject building, string model, float yaw)
         {
             if (model == "Church")
@@ -67,13 +66,6 @@ namespace Dustline.EditorTools
                 foreach (BoxCollider box in building.GetComponentsInChildren<BoxCollider>(true))
                     if (box.name.StartsWith("COL_Tower"))
                         RaiseBottom(box, 3f);
-            }
-            else if (model.StartsWith("House_Single"))
-            {
-                Vector3 toFront = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 0.5f;
-                foreach (Transform t in building.transform)
-                    if (t.name.StartsWith("Table") || t.name.StartsWith("COL_Table") || t.name.StartsWith("Chair"))
-                        t.position += toFront;
             }
         }
 

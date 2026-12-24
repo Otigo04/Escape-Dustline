@@ -236,7 +236,8 @@ namespace Dustline.EditorTools
                 if (s.Piece != ValeriaPiece.Landmark)
                     SwingDoorBuilder.Hang(placed, s.Center, s.Yaw, s.Size, SuburbsLayout.DoorsOf(s.House));
                 GroundLook.LayFloor(placed, s.Yaw, ThemeOf(s) + s.Piece, m => SuburbsAssetStore.Add(store, m));
-                if (s.Enterable)
+                // a building with a floor plan is furnished by its model
+                if (s.Enterable && HousePlans.Of(s.Model) == null)
                     interior.AddRange(InteriorDressing.Plan(placed, s.Center, s.Yaw, s.Size, ThemeOf(s), ContainersIn(s), s.Id, true, s.DoorXs));
                 Merge(placed, SuburbsMeshMerge.BuildingGroups(s.Center, s.Yaw, s.Size));
                 // a ruin: the roof fell in long ago

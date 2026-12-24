@@ -13,8 +13,10 @@ namespace Dustline.Raid
             // the middle of the opening it is entered by, and the way through it into the room (0 = +z, 90 = +x)
             public readonly float DoorX, DoorZ, DoorWidth, DoorYaw;
             public readonly bool Lockable;
+            // where a container stands in it: x, the way it faces, z. Free floor in front of it. Null: no room for one
+            public readonly Vector3? Spot;
 
-            public Room(RoomKind kind, float xMin, float zMin, float xMax, float zMax, float doorX, float doorZ, float doorWidth, float doorYaw, bool lockable = false)
+            public Room(RoomKind kind, float xMin, float zMin, float xMax, float zMax, float doorX, float doorZ, float doorWidth, float doorYaw, bool lockable = false, Vector3? spot = null)
             {
                 Kind = kind;
                 Area = Rect.MinMaxRect(xMin, zMin, xMax, zMax);
@@ -23,31 +25,44 @@ namespace Dustline.Raid
                 DoorWidth = doorWidth;
                 DoorYaw = doorYaw;
                 Lockable = lockable;
+                Spot = spot;
+            }
+        }
+
+        // What stands in the way inside: a box on the floor, its middle, its size and how high it goes.
+        public readonly struct Solid
+        {
+            public readonly float X, Z, SizeX, SizeZ, Height;
+
+            public Solid(float x, float z, float sizeX, float sizeZ, float height)
+            {
+                X = x;
+                Z = z;
+                SizeX = sizeX;
+                SizeZ = sizeZ;
+                Height = height;
             }
         }
 
         public readonly Room[] Rooms;
+        // the inner walls and the furniture one cannot walk through, not the outer walls
+        public readonly Solid[] Solids;
 
-        public HousePlan(params Room[] rooms)
+        // solids: five numbers each (x, z, size x, size z, height)
+        public HousePlan(Room[] rooms, float[] solids)
         {
             Rooms = rooms;
+            Solids = new Solid[solids.Length / 5];
+            for (int i = 0; i < Solids.Length; i++)
+                Solids[i] = new Solid(solids[i * 5], solids[i * 5 + 1], solids[i * 5 + 2], solids[i * 5 + 3], solids[i * 5 + 4]);
         }
     }
 
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-    public static class HousePlans
+    // The plans themselves are in HousePlans.Data.cs, written by tools/blender/kit2/rooms.py.
+    public static partial class HousePlans
     {
         static readonly Dictionary<string, HousePlan> byModel = new Dictionary<string, HousePlan>();
-
-        static HousePlans()
-        {
-            // Townhouse 7 x 9: hall and living room in front, kitchen, storeroom behind
-            for (int palette = 0; palette < SuburbsKit.Palettes; palette++)
-                byModel["House_Townhouse_" + palette] = new HousePlan(
-                    new HousePlan.Room(RoomKind.Living, -3.25f, -0.6f, 3.25f, 4.25f, 0f, 4.5f, 1.8f, 180f),
-                    new HousePlan.Room(RoomKind.Kitchen, -3.25f, -4.25f, 0.6f, -0.7f, -1f, -0.65f, 1.3f, 180f),
-                    new HousePlan.Room(RoomKind.Storeroom, 0.7f, -4.25f, 3.25f, -0.7f, 2f, -0.65f, 1.3f, 180f, true));
-        }
 
         public static HousePlan Of(string model) => model != null && byModel.TryGetValue(model, out HousePlan plan) ? plan : null;
         public static IEnumerable<string> Models => byModel.Keys;

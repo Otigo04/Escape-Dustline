@@ -525,7 +525,8 @@ namespace Dustline.EditorTools
                     BuildingFloors.Lower(placed, s.Center, s.Yaw, s.Size);
                     string theme = s.Model.StartsWith("House_") ? "House" : s.Model;
                     GroundLook.LayFloor(placed, s.Yaw, theme, StorePiece);
-                    if (s.Enterable)
+                    // a building with a floor plan is furnished by its model
+                    if (s.Enterable && HousePlans.Of(s.Model) == null)
                         interior.AddRange(InteriorDressing.Plan(placed, s.Center, s.Yaw, s.Size, theme, Layout.Containers.Where(c => s.Inside(c.Position, 0f)).Select(c => c.Position),
                             s.Id, true, s.LocalDoors.Select(d => d.x).ToArray()));
                 }
