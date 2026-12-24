@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa2b4d23d822c44ada86eb65d93b3fdd, type: 3}
+  m_Name: RaiderCampContent
+  m_EditorClassIdentifier: Dustline::Dustline.Raid.RaiderCampContent
+  camps:
+  - {fileID: 484474879020877596, guid: f323f239ab32f4de1bcea4f20a13c482, type: 3}
+  - {fileID: 2812419053043608252, guid: 30179295b8fb24edd92f4b352b43ada9, type: 3}
+  - {fileID: 4776057953124752591, guid: 4bb2c36f559ba4100ba4ddd12c230557, type: 3}
+  crates:
+  - {fileID: 3260702040773916722, guid: 60eeead3a632841538891011489d5533, type: 3}
+  - {fileID: 9186948597444817468, guid: 632ed0e002665456293dbe450590fb07, type: 3}
+  - {fileID: 3011679615868400394, guid: d3f3d43d9fbd24491bfd93b07ed535bf, type: 3}
+  siren: {fileID: 4527907744798553346, guid: baec5ea7751e54848baabb729f908d53, type: 3}
