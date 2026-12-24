@@ -25,6 +25,7 @@ namespace Dustline.EditorTools
             { "Ground_Field", ("field", Color.white) },
             { "Ground_Gravel", ("gravel", Color.white) },
             { "Ground_Water", ("water", Color.white) },
+            { "Ground_WaterDeep", ("water", new Color(0.7f, 0.78f, 0.84f)) },
             { "Floor_Planks", ("planks", Color.white) },
             { "Floor_Tiles", ("tiles", Color.white) },
             { "Floor_Concrete", ("concrete", Color.white) },
@@ -37,6 +38,7 @@ namespace Dustline.EditorTools
             { "Valeria_Cobbles", ("cobbles", Color.white) },
             { "Valeria_Wheat", ("field", new Color(1f, 0.97f, 0.9f)) },
             { "Valeria_Water", ("water", new Color(0.95f, 1f, 0.95f)) },
+            { "Valeria_WaterDeep", ("water", new Color(0.66f, 0.76f, 0.76f)) },
             // Harvest Fields: dry and golden
             { "Harvest_Meadow", ("meadow", new Color(1.12f, 1f, 0.72f)) },
             { "Harvest_WheatSoil", ("dirt", new Color(1.05f, 0.92f, 0.7f)) },

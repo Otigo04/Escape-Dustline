@@ -313,6 +313,9 @@ namespace Dustline.Raid
                 Kind = kind;
                 Area = new Rect(xMin, zMin, width, depth);
             }
+
+            // Gardens and fields lie under the ways and yards that cross them (Suburbs, Valeria): two at one height flicker.
+            public float Height => Kind == PatchKind.Garden || Kind == PatchKind.Field ? 0.01f : 0.02f;
         }
 
         public sealed class Blocker

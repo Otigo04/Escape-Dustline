@@ -20,6 +20,9 @@ namespace Dustline.Hub
             public CharacterVisual Visual;
             public Vector3 Target;
             public float WaitUntil;
+            public CapsuleCollider Body;
+            // how long the player has been walking against them, and how long somebody has been in the way
+            public float Pushed, Held;
         }
 
         // Where the fire effects are modelled; the whole group moves to the fire that burns.
@@ -36,12 +39,16 @@ namespace Dustline.Hub
         Material particleMaterial, grassMaterial, stoneMaterial, pathMaterial, pathEdgeMaterial;
         Light fireLight;
         readonly List<Settler> settlers = new List<Settler>();
+        HubNpc[] staff = new HubNpc[0];
+        float nextStaff;
         CampClutter clutter;
         CampPathView paths;
         CampDressing dressing;
 
         // The trodden paths between the buildings (null without the clutter material).
         public CampPathView Paths => paths;
+        // Nobody walks into him, and they make room for him.
+        public Dustline.Player.PlayerController Player { get; set; }
         // The camp's own places (null without the model).
         public CampDressing Dressing => dressing;
         System.Random random = new System.Random(11);
@@ -133,7 +140,7 @@ namespace Dustline.Hub
             foreach (Settler s in settlers)
                 foreach (RectInt rect in occupied)
                     if (rect.Contains(new Vector2Int((int)s.Root.position.x, (int)s.Root.position.z)))
-                        s.Root.position = s.Target = SafeSpot;
+                        s.Root.position = s.Target = Free(SafeSpot, s);
 
             PlaceFires();
 
@@ -379,7 +386,7 @@ namespace Dustline.Hub
             // the first one sits by the fire, later ones arrive from the gate
             Vector2Int market = quarters.At(QuarterId.Market);
             Vector3 gather = new Vector3(market.x, 0f, market.y) + GatherOffset;
-            go.transform.position = settlers.Count == 0 ? (Taken(gather) ? SafeSpot : gather) : new Vector3(16f + (float)random.NextDouble() * 2f - 1f, 0f, 26f);
+            go.transform.position = Free(settlers.Count == 0 ? (Taken(gather) ? SafeSpot : gather) : new Vector3(16f + (float)random.NextDouble() * 2f - 1f, 0f, 26f), null);
 
             CharacterVisual visual = CharacterVisual.Create(model, go.transform);
             visual.Apply(new Appearance
@@ -393,7 +400,69 @@ namespace Dustline.Hub
                 backpack = string.Empty
             }, cosmetics);
 
-            settlers.Add(new Settler { Root = go.transform, Visual = visual, Target = go.transform.position, WaitUntil = Time.time + 1f });
+            var body = go.AddComponent<CapsuleCollider>();
+            body.height = 1.75f;
+            body.radius = SettlerManners.BodyRadius;
+            body.center = new Vector3(0f, 0.88f, 0f);
+
+            settlers.Add(new Settler { Body = body, Root = go.transform, Visual = visual, Target = go.transform.position, WaitUntil = Time.time + 1f });
+        }
+
+        static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
+
+        // A place around this one where nobody stands.
+        Vector3 Free(Vector3 spot, Settler own)
+        {
+            Vector2 p = SettlerManners.FreeSpot(Flat(spot), at => !Taken(new Vector3(at.x, 0f, at.y)) && !Meets(own, at + Vector2.one * 100f, at));
+            return new Vector3(p.x, spot.y, p.y);
+        }
+
+        // Would a step from here to there end in the player, a trader or another settler?
+        bool Meets(Settler own, Vector2 from, Vector2 to)
+        {
+            if (Player != null && SettlerManners.Blocks(from, to, Flat(Player.transform.position), SettlerManners.FromPlayer))
+                return true;
+            foreach (Settler other in settlers)
+                if (other != own && SettlerManners.Blocks(from, to, Flat(other.Root.position), SettlerManners.FromEachOther))
+                    return true;
+            foreach (HubNpc person in staff)
+                if (person != null && SettlerManners.Blocks(from, to, Flat(person.transform.position), SettlerManners.FromEachOther))
+                    return true;
+            return false;
+        }
+
+        // Whoever stands in the player's way steps aside. If there is no room at all he walks through them, he is never shut in.
+        void MakeRoom(Settler s)
+        {
+            if (Player == null)
+                return;
+            Vector2 at = Flat(s.Root.position), player = Flat(Player.transform.position), walking = Flat(Player.MoveDirection);
+            if (!SettlerManners.Pushed(at, player, walking))
+            {
+                s.Pushed = 0f;
+                if (!s.Body.enabled && Vector2.Distance(at, player) > SettlerManners.FromPlayer)
+                    s.Body.enabled = true;
+                return;
+            }
+            s.Pushed += Time.deltaTime;
+            if (s.Pushed < SettlerManners.Patience)
+                return;
+            s.Pushed = 0f;
+            StepAside(s, at, player, walking);
+        }
+
+        void StepAside(Settler s, Vector2 at, Vector2 player, Vector2 walking)
+        {
+            Vector3 from = s.Root.position;
+            if (SettlerManners.Aside(at, player, walking, p => Walkable(from, new Vector3(p.x, 0f, p.y)) && !Meets(s, at, p), out Vector2 place))
+            {
+                s.Target = new Vector3(place.x, from.y, place.y);
+                s.WaitUntil = 0f;
+            }
+            else
+            {
+                s.Body.enabled = false;
+            }
         }
 
         // Is something built at this spot, or does a piece of the camp stand there?
@@ -438,14 +507,37 @@ namespace Dustline.Hub
             if (fireLight != null)
                 fireLight.intensity = 2.6f + Mathf.PerlinNoise(Time.time * 7f, 0.3f) * 1.4f;
 
+            if (Time.time >= nextStaff)
+            {
+                nextStaff = Time.time + 3f;
+                staff = FindObjectsByType<HubNpc>(FindObjectsSortMode.None);
+            }
+
             foreach (Settler s in settlers)
             {
+                MakeRoom(s);
                 Vector3 way = s.Target - s.Root.position;
                 way.y = 0f;
                 bool walking = way.magnitude > 0.15f && Time.time >= s.WaitUntil;
                 if (walking)
                 {
-                    s.Root.position += way.normalized * Mathf.Min(way.magnitude, SettlerSpeed * Time.deltaTime);
+                    Vector3 step = way.normalized * Mathf.Min(way.magnitude, SettlerSpeed * Time.deltaTime);
+                    if (Meets(s, Flat(s.Root.position), Flat(s.Root.position + step)))
+                    {
+                        // somebody is there: wait for a moment, then go elsewhere
+                        walking = false;
+                        s.Held += Time.deltaTime;
+                        if (s.Held > 0.8f)
+                        {
+                            s.Held = 0f;
+                            s.Target = s.Root.position;
+                        }
+                    }
+                    else
+                    {
+                        s.Held = 0f;
+                        s.Root.position += step;
+                    }
                     s.Root.rotation = Quaternion.RotateTowards(s.Root.rotation, Quaternion.LookRotation(way), 360f * Time.deltaTime);
                 }
                 else if (way.magnitude <= 0.15f)

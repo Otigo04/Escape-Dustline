@@ -44,6 +44,36 @@ namespace Dustline.Tests
             }
         }
 
+        // two surfaces of different color at one height flicker where they overlap
+        [Test]
+        public void Marks_OfDifferentColor_NeverLieAtOneHeight()
+        {
+            foreach (GroundDetail.Map map in Maps())
+            {
+                List<GroundSpot> spots = GroundDetail.Generate(map, 5).Where(s => s.Mark != GroundMark.Tuft && s.Mark != GroundMark.TuftDry).ToList();
+                for (int i = 0; i < spots.Count; i++)
+                    for (int k = i + 1; k < spots.Count; k++)
+                        Assert.IsFalse(GroundDetail.Flickers(spots[i], spots[k]), $"{spots[i].Mark} and {spots[k].Mark} at {spots[i].Position}");
+            }
+        }
+
+        [Test]
+        public void Patches_OfDifferentGround_NeverLieAtOneHeight()
+        {
+            void Check(string map, SuburbsLayout.Patch[] patches, System.Func<SuburbsLayout.Patch, float> height)
+            {
+                foreach (SuburbsLayout.Patch a in patches)
+                    foreach (SuburbsLayout.Patch b in patches)
+                        if (a != b && a.Kind != b.Kind && a.Area.Overlaps(b.Area))
+                            Assert.Greater(Mathf.Abs(height(a) - height(b)), GroundDetail.LeastStep, $"{map}: {a.Id} and {b.Id}");
+            }
+
+            Check("Valeria", ValeriaLayout.Patches, p => p.Height);
+            Check("Suburbs", SuburbsLayout.Patches, p => p.Height);
+            // the heights of DepotBuilder
+            Check("Depot", DepotLayout.Patches, p => DepotLayout.LowPatch(p) ? 0.007f : 0.0095f);
+        }
+
         [Test]
         public void ValeriaStories_StandInNoBuildingAndOnNoContainer()
         {

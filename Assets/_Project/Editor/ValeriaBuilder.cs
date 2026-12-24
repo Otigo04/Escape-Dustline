@@ -82,6 +82,7 @@ namespace Dustline.EditorTools
             GroundDetailBuilder.Build(level.transform, GroundDetail.Generate(GroundDetail.Valeria(), ValeriaDressing.Seed), true, m => SuburbsAssetStore.Add(store, m));
             PowerLines.Build(level.transform, ValeriaDressing.Generate(), m => SuburbsAssetStore.Add(store, m));
             PlantForest(level.transform);
+            MapEdgeBuilder.Plant(level.transform, MapEdges.Valeria, new MapEdgeBuilder.Colors(0x3F5B34, 0x567542, 0x708F50, 0x6E6A61, 0x8A857A, 0xA39D90), m => SuburbsAssetStore.Add(store, m));
             level.AddComponent<ValeriaLife>();
             SuburbsBuilder.AddAnimals(level, WildLife.Map.Valeria);
             level.AddComponent<RaidVariants>().Setup(ValeriaLayout.Variants);
@@ -132,7 +133,8 @@ namespace Dustline.EditorTools
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
 
             foreach (SuburbsLayout.Patch patch in ValeriaLayout.Patches)
-                Quad(level, "Ground " + patch.Id, patch.Area, 0.02f, PatchMaterial(patch.Kind));
+                // gardens and fields lie under the ways and yards that cross them, as in the Suburbs: two at one height flicker
+                Quad(level, "Ground " + patch.Id, patch.Area, patch.Height, PatchMaterial(patch.Kind));
 
             // verge, road and dirt paths, round ends, turning circles (shared with the Suburbs, SuburbsGeometry.BuildRoads)
             SuburbsGeometry.BuildRoads(level, ValeriaLayout.Roads, ValeriaLayout.Patches, ValeriaLayout.Half, store,
@@ -184,9 +186,8 @@ namespace Dustline.EditorTools
                 Rect r = b.Area;
                 if (b.Id == "pond")
                 {
-                    SuburbsGeometry.Slab(level, "pond", r.center.x, r.center.y, r.width, r.height, 0.8f, Mat("Valeria_Water", new Color(0.24f, 0.36f, 0.38f)))
-                        .GetComponent<Renderer>().enabled = false;
-                    Quad(level, "Ground Water", r, 0.025f, Mat("Valeria_Water", new Color(0.24f, 0.36f, 0.38f)));
+                    PondBuilder.Build(level, Pond.Valeria, 0.028f, Mat("Valeria_Garden", new Color(0.4f, 0.33f, 0.22f)), Mat("Valeria_Water", new Color(0.24f, 0.36f, 0.38f)),
+                        Mat("Valeria_WaterDeep", new Color(0.17f, 0.28f, 0.31f)), m => SuburbsAssetStore.Add(store, m));
                 }
                 else
                 {
@@ -232,6 +233,8 @@ namespace Dustline.EditorTools
                 placed.name = s.Id;
                 SuburbsKitPlacer.MakeRoom(placed, s.Model, s.Yaw);
                 BuildingFloors.Lower(placed, s.Center, s.Yaw, s.Size);
+                if (s.Piece != ValeriaPiece.Landmark)
+                    SwingDoorBuilder.Hang(placed, s.Center, s.Yaw, s.Size, SuburbsLayout.DoorsOf(s.House));
                 GroundLook.LayFloor(placed, s.Yaw, ThemeOf(s) + s.Piece, m => SuburbsAssetStore.Add(store, m));
                 if (s.Enterable)
                     interior.AddRange(InteriorDressing.Plan(placed, s.Center, s.Yaw, s.Size, ThemeOf(s), ContainersIn(s), s.Id, true, s.DoorXs));

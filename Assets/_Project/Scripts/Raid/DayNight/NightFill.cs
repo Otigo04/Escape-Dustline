@@ -7,12 +7,14 @@ namespace Dustline.Raid
 {
     // A soft moonlight from above that only the world receives, not the characters (phone test: the night was far too
     // dark on a phone screen; Orhan wants the surroundings readable while enemies stay as dark as they are).
+    // Tester of 0.6.1: with it at 0.55 the night was so bright that the flashlight did nothing. Now it only keeps the shapes
+    // of the surroundings readable, seeing well is the flashlight's job.
     // Works through a rendering layer: at raid start every renderer outside a character gets FillLayer, and this light
     // only lights that layer. Its strength follows the darkness, 0 by day.
     public sealed class NightFill : MonoBehaviour
     {
         public const uint FillLayer = 1u << 5;
-        public const float MaxIntensity = 0.55f;
+        public const float MaxIntensity = 0.27f;
         static readonly Color MoonColor = new Color(0.62f, 0.7f, 1f);
 
         Light fill;

@@ -96,6 +96,7 @@ namespace Dustline.EditorTools
                 PlaceDressing(level.transform);
                 PlaceArena(level.transform);
                 PlaceSurroundings(level.transform);
+                MapEdgeBuilder.Plant(level.transform, MapEdges.Quarry, new MapEdgeBuilder.Colors(0x6B7345, 0x8A8F55, 0xA8A768, 0x857A68, 0xA39680, 0xC0B39B), StoreGround);
                 PlaceContainers(scene);
             }
             finally
@@ -359,6 +360,7 @@ namespace Dustline.EditorTools
                 else if (piece == "Quarry_Jetty" && t.name.StartsWith("Floor") && t.TryGetComponent(out MeshFilter _) && t.GetComponent<Collider>() == null)
                     t.gameObject.AddComponent<BoxCollider>();
             }
+            SwingDoorBuilder.Solid(instance, piece, yaw);
             return instance;
         }
 

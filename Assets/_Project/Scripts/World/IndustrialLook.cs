@@ -117,9 +117,11 @@ namespace Dustline.World
             s.SunColor = Color.Lerp(s.SunColor, SunTint, 0.45f);
             s.SunIntensity *= 0.95f;
             s.ShadowStrength *= 0.85f;
-            s.AmbientSky = Dim(Color.Lerp(s.AmbientSky, SkyTint, 0.5f));
-            s.AmbientEquator = Dim(Color.Lerp(s.AmbientEquator, HorizonTint, 0.5f));
-            s.AmbientGround = Dim(Color.Lerp(s.AmbientGround, GroundTint, 0.5f));
+            // little of the haze's grey at night, or the zone is the only map without a dark one
+            float haze = Mathf.Lerp(0.5f, 0.15f, Mathf.Clamp01(s.Darkness));
+            s.AmbientSky = Dim(Color.Lerp(s.AmbientSky, SkyTint, haze));
+            s.AmbientEquator = Dim(Color.Lerp(s.AmbientEquator, HorizonTint, haze));
+            s.AmbientGround = Dim(Color.Lerp(s.AmbientGround, GroundTint, haze));
             s.Darkness = Mathf.Max(s.Darkness, LampDarkness);
             if (blackout <= 0f)
                 return s;

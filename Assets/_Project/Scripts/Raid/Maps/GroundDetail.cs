@@ -220,7 +220,84 @@ namespace Dustline.Raid
                     Add(GroundMark.Dirt, at, height, p.Yaw, 2.6f, 2.6f);
             }
 
-            return spots;
+            return Separate(spots);
+        }
+
+        // Two marks of different color at the same height flicker where they lie on each other: the later one goes.
+        // Heights are kept to a 1024th of a meter (MeshShrinker), so less than this is the same.
+        public const float LeastStep = 0.00095f;
+
+        public static List<GroundSpot> Separate(List<GroundSpot> spots)
+        {
+            const float Cell = 4f;
+            var kept = new List<GroundSpot>(spots.Count);
+            var cells = new Dictionary<(int, int), List<GroundSpot>>();
+            foreach (GroundSpot spot in spots)
+            {
+                if (Family(spot.Mark) < 0)
+                {
+                    kept.Add(spot);
+                    continue;
+                }
+                int x = Mathf.FloorToInt(spot.Position.x / Cell), z = Mathf.FloorToInt(spot.Position.y / Cell);
+                bool free = true;
+                for (int i = x - 1; i <= x + 1 && free; i++)
+                    for (int k = z - 1; k <= z + 1 && free; k++)
+                        if (cells.TryGetValue((i, k), out List<GroundSpot> near))
+                            foreach (GroundSpot other in near)
+                                if (Flickers(spot, other))
+                                {
+                                    free = false;
+                                    break;
+                                }
+                if (!free)
+                    continue;
+                kept.Add(spot);
+                if (!cells.TryGetValue((x, z), out List<GroundSpot> own))
+                    cells[(x, z)] = own = new List<GroundSpot>();
+                own.Add(spot);
+            }
+            return kept;
+        }
+
+        // Marks that look the same where they meet: grass is cut from one texture, earth from another. -1: blades and
+        // leaves, they do not lie flat over anything for long.
+        static int Family(GroundMark mark)
+        {
+            switch (mark)
+            {
+                case GroundMark.Tuft:
+                case GroundMark.TuftDry:
+                case GroundMark.Leaves: return -1;
+                case GroundMark.GrassLight:
+                case GroundMark.GrassDark: return 100;
+                case GroundMark.Dirt:
+                case GroundMark.Mud: return 101;
+                default: return (int)mark;
+            }
+        }
+
+        public static bool Flickers(GroundSpot a, GroundSpot b)
+        {
+            if (Family(a.Mark) == Family(b.Mark) || Family(a.Mark) < 0 || Family(b.Mark) < 0 || Mathf.Abs(a.Height - b.Height) >= LeastStep)
+                return false;
+            // as turned boxes, a little smaller than they are: the corners of a patch are cut off
+            Vector2 way = b.Position - a.Position;
+            foreach (float yaw in new[] { a.Yaw, a.Yaw + 90f, b.Yaw, b.Yaw + 90f })
+            {
+                float r = yaw * Mathf.Deg2Rad;
+                var axis = new Vector2(Mathf.Sin(r), Mathf.Cos(r));
+                if (Mathf.Abs(Vector2.Dot(way, axis)) > Half(a, axis) + Half(b, axis))
+                    return false;
+            }
+            return true;
+        }
+
+        static float Half(GroundSpot s, Vector2 axis)
+        {
+            float r = s.Yaw * Mathf.Deg2Rad;
+            var along = new Vector2(Mathf.Sin(r), Mathf.Cos(r));
+            return 0.45f * (Mathf.Abs(Vector2.Dot(along, axis)) * s.Size.y + Mathf.Abs(Vector2.Dot(new Vector2(along.y, -along.x), axis)) * s.Size.x);
         }
 
         // No straight cut between grass and road: tongues of grass reach over the edges of ways, streets and paved places.

@@ -288,8 +288,8 @@ namespace Dustline.Raid
             PlayerFlashlight torch = PlayerFlashlight.Instance;
             bool on = torch != null && torch.On;
             Transform holder = on ? torch.transform : null;
-            Vector3 at = on ? holder.TransformPoint(0f, 1.4f, 0.3f) : Vector3.zero;
-            Vector3 way = on ? holder.rotation * new Vector3(0f, -0.259f, 0.966f) : Vector3.forward;
+            Vector3 at = on ? holder.TransformPoint(PlayerFlashlight.Mount) : Vector3.zero;
+            Vector3 way = on ? holder.rotation * PlayerFlashlight.Aim : Vector3.forward;
             Shader.SetGlobalVector(TorchId, new Vector4(at.x, at.y, at.z, on ? 1f : 0f));
             Shader.SetGlobalVector(TorchDirId, new Vector4(way.x, way.y, way.z, PlayerFlashlight.Range));
         }

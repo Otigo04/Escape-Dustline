@@ -987,6 +987,11 @@ def slide():
 
 # ================================================================ Tiere (keine Kollision, SuburbsLife bewegt sie)
 
+def leg_pivot(r, x, y, z):
+    """Hüfte oder Schulter eines Tiers: Unity schwingt das Bein um diesen Punkt (AnimalLegs), F/B vorn/hinten, L/R."""
+    return bev.grp(f"Anim_Leg_{'B' if z < 0 else 'F'}{'L' if x < 0 else 'R'}", r, (x, y, z))
+
+
 def cat():
     """Getigerte Streunerkatze: kantiger Körper, Kopf mit Ohren (eins eingerissen), weiße Pfoten, Ringelschwanz."""
     r = lp.empty("Cat")
@@ -1005,8 +1010,9 @@ def cat():
               m("nose"), r, rot=(0, s * 20, s * -15))
     for x in (-0.065, 0.065):
         for z in (-0.15, 0.13):
-            box("Leg", (0.045, 0.16, 0.05), (x, 0.09, z), m("cat"), r, bevel=0)
-            box("Paw", (0.05, 0.03, 0.065), (x, 0.015, z + 0.01), m("cat_w"), r, bevel=0)
+            g = leg_pivot(r, x, 0.17, z)
+            box("Leg", (0.045, 0.16, 0.05), (0, -0.08, 0), m("cat"), g, bevel=0)
+            box("Paw", (0.05, 0.03, 0.065), (0, -0.155, 0.01), m("cat_w"), g, bevel=0)
     # Schwanz in drei Gliedern, hochgebogen, Ringe
     pts = [(0, 0.24, -0.22), (0, 0.22, -0.36), (0.03, 0.29, -0.47), (0.07, 0.41, -0.5)]
     for i, (a, b) in enumerate(zip(pts, pts[1:])):
@@ -1038,11 +1044,13 @@ def dog():
     box("Deco_Tag", (0.035, 0.04, 0.01), (0, 0.6, 0.41), m("yel"), r, bevel=0)
     for x in (-0.085, 0.085):
         for z in (-0.24, 0.22):
-            box("Leg", (0.07, 0.38, 0.08), (x, 0.19, z), [m("dog"), m("dog_l")], r, bevel=0, taper=1.15,
-                tone=lambda f: 1 if f.center.y < -0.12 else 0)
-            box("Paw", (0.075, 0.04, 0.1), (x, 0.02, z + 0.02), m("dog_l"), r, bevel=0)
-    seg("Tail", (0, 0.6, -0.34), (0, 0.72, -0.48), 0.06, 0.06, m("dog"), r)
-    seg("Tail", (0, 0.72, -0.48), (0.03, 0.78, -0.58), 0.07, 0.06, m("dog_d"), r)
+            g = leg_pivot(r, x, 0.44, z)
+            box("Leg", (0.07, 0.42, 0.08), (0, -0.23, 0), [m("dog"), m("dog_l")], g, bevel=0, taper=1.15,
+                tone=lambda f: 1 if f.center.y < -0.14 else 0)
+            box("Paw", (0.075, 0.04, 0.1), (0, -0.42, 0.02), m("dog_l"), g, bevel=0)
+    g = bev.grp("Anim_Tail", r, (0, 0.6, -0.34))
+    seg("Tail", (0, 0, 0), (0, 0.12, -0.14), 0.06, 0.06, m("dog"), g)
+    seg("Tail", (0, 0.12, -0.14), (0.03, 0.18, -0.24), 0.07, 0.06, m("dog_d"), g)
     box("Deco_Scar", (0.01, 0.02, 0.1), (0.16, 0.58, -0.1), m("dog_l"), r, bevel=0, rot=(20, 0, 0))
     return r
 
@@ -1087,8 +1095,9 @@ def hen():
     for x in (-1, 1):
         box("Plume", (0.025, 0.09, 0.17), (x * 0.1, 0.215, -0.025), feather, r, bevel=0, rot=(-12, x * 4, 0))
         box("Tail", (0.03, 0.15, 0.09), (x * 0.022, 0.305, -0.155), feather, r, bevel=0, rot=(-28, x * 12, 0))
-        seg("Leg", (x * 0.045, 0.13, 0.0), (x * 0.045, 0.0, 0.01), 0.018, 0.018, horn, r)
-        box("Foot", (0.05, 0.01, 0.07), (x * 0.045, 0.005, 0.025), horn, r, bevel=0)
+        g = leg_pivot(r, x * 0.045, 0.13, 0.0)
+        seg("Leg", (0, 0, 0), (0, -0.13, 0.01), 0.018, 0.018, horn, g)
+        box("Foot", (0.05, 0.01, 0.07), (0, -0.125, 0.025), horn, g, bevel=0)
     return r
 
 

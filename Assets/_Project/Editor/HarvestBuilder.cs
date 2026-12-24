@@ -97,6 +97,7 @@ namespace Dustline.EditorTools
                 BuildGroundDetail(level.transform);
                 PowerLines.Build(level.transform, HarvestDressing.Generate(), StorePiece);
                 PlantForest(level.transform);
+                MapEdgeBuilder.Plant(level.transform, MapEdges.Harvest, new MapEdgeBuilder.Colors(0x5E6A34, 0x7F8743, 0xA89B52, 0x7A6F5C, 0x958871, 0xB0A287), StoreGround);
                 PlaceContainers(scene);
             }
             finally

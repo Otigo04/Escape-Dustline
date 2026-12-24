@@ -78,6 +78,7 @@ namespace Dustline.CameraRig
                 if (pair.Value != null)
                     Destroy(pair.Value);
             holed.Clear();
+            DropEntrances();
         }
 
         // Roof pieces (and their gables) of the buildings: "Deco_Roof*" / "Deco_Gable*".

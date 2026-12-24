@@ -62,7 +62,7 @@ namespace Dustline.EditorTools
 
         // The root of an imported model is turned (the axes of Blender), and so are the axes of its moving parts. The game gives
         // both a rotation of its own and would lose that turn: the prefab gets a root and moving parts that are not turned.
-        static GameObject Upright(GameObject model)
+        internal static GameObject Upright(GameObject model)
         {
             DepotFold.Unpack(model);
             var root = new GameObject(model.name);
