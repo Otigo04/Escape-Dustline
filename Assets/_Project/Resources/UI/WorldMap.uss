@@ -7,43 +7,41 @@
     margin: 0; padding: 0;
 }
 
-.wm-root { background-color: rgb(39, 30, 24); }
-/* width and height come from the window: always as tall as the window, in the shape of the picture */
-.wm-map { position: absolute; left: 0; top: 0; -unity-background-scale-mode: stretch-to-fill; }
+/* on a squarer screen the map does not reach the upper edge: the same picture, dark, fills the rest */
+.wm-root { background-color: rgb(39, 30, 24); -unity-background-scale-mode: scale-and-crop; -unity-background-image-tint-color: rgb(84, 72, 62); }
+/* width and height come from the window (WorldMapLayout), in the shape of the picture */
+.wm-map { position: absolute; left: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
 .wm-routes { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 
 /* ends above y = 100, the signpost of the checkpoint starts there on a flat phone */
 .wm-heading { position: absolute; left: 24px; top: 4px; }
-.wm-region { font-size: 58px; letter-spacing: 8px; color: rgb(255, 214, 120); text-shadow: 0 3px 2px rgba(0, 0, 0, 0.6); }
-.wm-region-sub { font-size: 24px; color: rgb(227, 217, 204); margin: -6px 0 0 2px; padding: 0; text-shadow: 0 2px 1px rgba(0, 0, 0, 0.7); }
+.wm-region { font-size: 60px; letter-spacing: 8px; color: rgb(255, 214, 120); text-shadow: 0 3px 2px rgba(0, 0, 0, 0.6); }
+.wm-region-sub { font-size: 28px; color: rgb(227, 217, 204); margin: -10px 0 0 2px; padding: 0; text-shadow: 0 2px 1px rgba(0, 0, 0, 0.7); }
 
-/* ----- signposts: the foot of the pole stands on the place, the whole box is the touch target ----- */
+/* ----- signposts: the foot of the pole stands on the place, the whole box is the touch target. The sizes are those of
+   WorldMapLayout, the window scales a signpost with the map around its foot ----- */
 .wm-pin {
-    position: absolute; width: 196px; height: 90px; translate: -50% -100%; margin: 0; padding: 0;
+    position: absolute; width: 210px; height: 100px; translate: -50% -100%; transform-origin: 50% 100%; margin: 0; padding: 0;
     background-color: rgba(0, 0, 0, 0); background-image: none; border-width: 0; align-items: center;
 }
 .wm-pin:hover { background-color: rgba(0, 0, 0, 0); }
-.wm-pin:active { scale: 0.96 0.96; }
+.wm-pin:active .wm-sign { scale: 0.96 0.96; }
 .wm-sign {
-    flex-direction: row; align-items: center; width: 196px; height: 68px; border-radius: 14px; flex-shrink: 0; overflow: hidden;
+    align-items: stretch; width: 210px; height: 84px; border-radius: 14px; flex-shrink: 0; overflow: hidden;
     background-color: rgba(39, 30, 24, 0.95); border-width: 3px; border-color: rgb(140, 104, 70);
 }
-.wm-pole { width: 6px; height: 22px; background-color: rgb(39, 30, 24); border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; flex-shrink: 0; }
-.wm-badge { width: 44px; height: 62px; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 7px; }
-.wm-badge-icon { width: 34px; height: 34px; -unity-background-scale-mode: scale-to-fit; }
-.wm-sign-text { flex-grow: 1; flex-shrink: 1; overflow: hidden; }
-.wm-name { font-size: 27px; color: rgb(255, 248, 236); white-space: nowrap; }
-.wm-state { font-size: 23px; color: rgb(187, 177, 162); margin-top: -4px; white-space: nowrap; }
+.wm-pole { width: 6px; height: 16px; background-color: rgb(39, 30, 24); border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; flex-shrink: 0; }
+.wm-name { height: 42px; flex-shrink: 0; font-size: 36px; color: rgb(255, 248, 236); white-space: nowrap; -unity-text-align: middle-center; }
+.wm-badge { height: 36px; flex-shrink: 0; flex-direction: row; align-items: center; justify-content: center; }
+.wm-badge-icon { width: 30px; height: 30px; margin-right: 8px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.wm-state { font-size: 30px; color: rgb(30, 22, 16); white-space: nowrap; }
 
 .wm-easy .wm-badge { background-color: rgb(94, 217, 123); }
 .wm-medium .wm-badge { background-color: rgb(242, 163, 58); }
-.wm-hard .wm-badge { background-color: rgb(217, 83, 79); }
-.wm-easy .wm-state { color: rgb(130, 226, 152); }
-.wm-medium .wm-state { color: rgb(248, 184, 98); }
-.wm-hard .wm-state { color: rgb(244, 128, 118); }
+.wm-hard .wm-badge { background-color: rgb(226, 98, 90); }
 
 .wm-pin.locked .wm-badge, .wm-pin.soon .wm-badge { background-color: rgb(82, 67, 54); }
-.wm-pin.locked .wm-state, .wm-pin.soon .wm-state { color: rgb(199, 188, 171); }
+.wm-pin.locked .wm-state, .wm-pin.soon .wm-state { color: rgb(232, 222, 206); }
 .wm-pin.locked .wm-sign { border-color: rgb(108, 86, 66); }
 .wm-pin.soon .wm-sign { border-color: rgba(240, 206, 160, 0.14); background-color: rgba(39, 30, 24, 0.82); }
 .wm-pin.soon .wm-name { color: rgb(214, 203, 186); }
@@ -54,47 +52,51 @@
 .wm-pin.selected .wm-name { color: rgb(255, 214, 120); }
 
 .wm-camp {
-    position: absolute; translate: -50% -100%; width: 172px; height: 48px; flex-direction: row; align-items: center; justify-content: center;
+    position: absolute; translate: -50% -100%; transform-origin: 50% 100%; width: 186px; height: 50px; flex-direction: row; align-items: center; justify-content: center;
     margin-top: -26px; border-radius: 24px; background-color: rgba(255, 204, 90, 0.95); border-width: 3px; border-color: rgb(39, 30, 24);
 }
 .wm-camp-icon { width: 34px; height: 34px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; }
-.wm-camp-name { font-size: 28px; color: rgb(39, 30, 24); }
+.wm-camp-name { font-size: 34px; color: rgb(39, 30, 24); }
 
 /* ----- side panel ----- */
 .wm-panel {
-    position: absolute; right: 0; top: 0; bottom: 0; width: 580px; padding: 0 20px 16px 20px;
+    position: absolute; right: 0; top: 0; bottom: 0; width: 600px; padding: 0 20px 16px 20px;
     background-color: rgb(39, 30, 24); border-left-width: 3px; border-color: rgb(140, 104, 70);
 }
 .wm-banner {
-    height: 128px; margin: 0 -20px 10px -20px; padding: 0 20px 10px 20px; flex-shrink: 0; justify-content: flex-end; overflow: hidden;
+    height: 148px; margin: 0 -20px 10px -20px; padding: 0 20px 10px 20px; flex-shrink: 0; justify-content: flex-end; overflow: hidden;
     -unity-background-scale-mode: scale-and-crop; background-color: rgb(66, 53, 42);
 }
 .wm-banner-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(28, 21, 17, 0.58); }
-.wm-title { font-size: 46px; color: rgb(255, 214, 120); white-space: nowrap; margin-right: 96px; text-shadow: 0 3px 2px rgba(0, 0, 0, 0.6); }
+.wm-title { font-size: 46px; color: rgb(255, 214, 120); white-space: nowrap; margin-right: 100px; text-shadow: 0 3px 2px rgba(0, 0, 0, 0.6); }
 .wm-banner-line { flex-direction: row; align-items: center; }
-.wm-panel .rs-diff { flex-shrink: 0; }
-.wm-tagline { font-size: 24px; color: rgb(240, 232, 220); margin: 0 0 0 12px; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
+.wm-panel .rs-diff { flex-shrink: 0; font-size: 28px; }
+.wm-tagline { font-size: 29px; color: rgb(240, 232, 220); margin: 0 0 0 12px; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
 
 .wm-scroll { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
-.wm-desc { font-size: 24px; margin: 0 0 8px 0; }
+.wm-desc { font-size: 29px; margin: 0 0 8px 0; }
 .wm-panel .rs-fact { align-items: flex-start; }
-.wm-panel .rs-fact-label { width: 120px; flex-shrink: 0; font-size: 22px; }
-.wm-panel .rs-fact-value { font-size: 24px; }
+.wm-panel .rs-fact-label { width: 130px; flex-shrink: 0; font-size: 28px; }
+.wm-panel .rs-fact-value { font-size: 31px; }
 .wm-panel .rs-loadout { margin: 4px 0 8px 0; padding: 8px 12px; }
-.wm-panel .inv-slot.gear.rs-slot { width: 88px; height: 88px; margin: 2px; }
-.wm-panel .rs-summary { font-size: 23px; white-space: normal; }
+.wm-panel .rs-slots { justify-content: space-between; }
+.wm-panel .inv-slot.gear.rs-slot { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 132px; height: 112px; margin: 2px; }
+.wm-panel .rs-slot .inv-icon { width: 84px; height: 84px; }
+.wm-panel .row-warn { font-size: 28px; }
+.wm-panel .rs-summary { font-size: 29px; white-space: normal; }
 
 .wm-lock {
     flex-direction: row; align-items: center; min-height: 72px; margin: 0 0 12px 0; padding: 8px 16px; border-radius: 16px; flex-shrink: 0;
     background-color: rgb(66, 53, 42); border-width: 2px; border-color: rgba(240, 206, 160, 0.14);
 }
 .wm-lock-icon { width: 44px; height: 44px; margin-right: 14px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
-.wm-lock-text { font-size: 26px; color: rgb(255, 214, 120); white-space: normal; flex-shrink: 1; margin: 0; padding: 0; }
+.wm-lock-text { font-size: 32px; color: rgb(255, 214, 120); white-space: normal; flex-shrink: 1; margin: 0; padding: 0; }
 
 .wm-time { flex-direction: row; align-items: center; flex-shrink: 0; margin: 6px 0 8px 0; }
-.wm-time .segment { width: 124px; height: 88px; margin: 0 8px 0 0; padding: 0 0 6px 0; -unity-text-align: middle-center; }
-.wm-time-hint { font-size: 23px; color: rgb(227, 217, 204); white-space: normal; flex-grow: 1; flex-shrink: 1; margin: 0 0 0 6px; padding: 0; }
+.wm-time .segment { width: 150px; height: 88px; font-size: 42px; margin: 0 8px 0 0; padding: 0 0 6px 0; -unity-text-align: middle-center; }
+.wm-time-hint { font-size: 29px; color: rgb(227, 217, 204); white-space: normal; flex-grow: 1; flex-shrink: 1; margin: 0 0 0 6px; padding: 0; }
 
 .wm-actions { flex-direction: row; align-items: center; flex-shrink: 0; }
-.wm-actions .btn.wm-pack { width: 262px; height: 92px; margin: 0 10px 0 0; padding: 0 8px 6px 8px; flex-shrink: 0; }
-.wm-actions .btn.wm-deploy { flex-grow: 1; flex-shrink: 1; height: 100px; margin: 0; padding: 0 12px 8px 12px; }
+.wm-actions .btn.wm-pack { width: 42%; max-width: 330px; height: 100px; margin: 0 10px 0 0; padding: 0 8px 6px 8px; flex-shrink: 0; }
+.wm-actions .btn.wm-deploy { flex-grow: 1; flex-shrink: 1; height: 104px; margin: 0; padding: 0 12px 8px 12px; font-size: 52px; }
+.wm-actions .btn.wm-deploy .btn-label { font-size: 52px; }

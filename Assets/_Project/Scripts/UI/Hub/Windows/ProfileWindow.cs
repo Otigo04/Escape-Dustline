@@ -6,8 +6,8 @@ namespace Dustline.UI
 {
     // The character screen: name and level, the quest journal (every open quest and Mara's story, QuestsView), the skill
     // tree (T9), the codex (CodexView), the weapon mastery (MasteryView), the skills that grow by use, and everything the survivor has done so far. The profile card and the
-    // Character button open it; their red dot means something waits in the journal. The tree is styled in
-    // Resources/UI/SkillTree.uss.
+    // Character button open it; their red dot means something waits in the journal. Styled in Resources/UI/Profile.uss,
+    // the tree in Resources/UI/SkillTree.uss.
     public class ProfileWindow : HubWindow
     {
         enum Page { Overview, Quests, Codex, Weapons, Tree, Practice, Statistics }
@@ -56,11 +56,10 @@ namespace Dustline.UI
 
         public override void Build(VisualElement body)
         {
-            var style = Resources.Load<StyleSheet>("UI/SkillTree");
-            if (style != null && !body.styleSheets.Contains(style))
-                body.styleSheets.Add(style);
+            AddStyle(body, "UI/SkillTree");
+            AddStyle(body, "UI/Profile");
 
-            var tabs = UiKit.Div("tabs");
+            var tabs = UiKit.Div("tabs", "profile-tabs");
             Quests.QuestBook book = Quests.QuestRuntime.Current;
             foreach (Page p in System.Enum.GetValues(typeof(Page)))
             {
@@ -94,12 +93,29 @@ namespace Dustline.UI
             }
         }
 
+        internal static void AddStyle(VisualElement body, string path)
+        {
+            var style = Resources.Load<StyleSheet>(path);
+            if (style != null && !body.styleSheets.Contains(style))
+                body.styleSheets.Add(style);
+        }
+
+        // A page takes all the room below the tabs, so the window does not have to shrink it.
+        static VisualElement FullPage(VisualElement body)
+        {
+            var root = UiKit.Div("profile-page");
+            PageFit.Fill(body, root, 96f, 150f);
+            body.Add(root);
+            return root;
+        }
+
         void BuildOverview(VisualElement body)
         {
+            body = FullPage(body);
             PlayerProfile profile = Ctx.State.Profile;
             PlayerStats s = Ctx.State.Stats;
 
-            var header = UiKit.Div("profile-header");
+            var header = UiKit.Div("profile-who", "profile-panel");
             var badge = UiKit.Div("level-badge", "big");
             badge.Add(UiKit.Text(profile.Level.ToString(), "level-number"));
             header.Add(badge);
@@ -108,37 +124,41 @@ namespace Dustline.UI
             var field = new TextField { value = profile.Name, maxLength = PlayerProfile.MaxNameLength };
             field.AddToClassList("name-field");
             info.Add(UiKit.Text("Name", "setting-name"));
-            info.Add(field);
-            info.Add(UiKit.Btn("Save name", () =>
+            var nameRow = UiKit.Div("profile-name-row");
+            nameRow.Add(field);
+            nameRow.Add(UiKit.Btn("Save name", () =>
             {
                 profile.Rename(field.value);
                 field.value = profile.Name;
                 Ctx.Toast($"Name set to {profile.Name}");
             }, "btn-small", "btn-primary"));
+            info.Add(nameRow);
             header.Add(info);
             body.Add(header);
 
-            body.Add(WindowParts.Section("Experience"));
+            var xp = UiKit.Div("profile-xp", "profile-panel");
+            var texts = UiKit.Div("profile-xp-texts");
+            texts.Add(UiKit.Text("Experience", "profile-xp-title"));
+            texts.Add(UiKit.Text(profile.IsMaxLevel ? "Max level reached" : $"{profile.Xp} / {profile.XpToNext} XP to level {profile.Level + 1}", "profile-xp-value"));
+            xp.Add(texts);
             var track = UiKit.Div("bar-track", "tall");
             var fill = UiKit.Div("bar-fill", "xp");
             fill.style.width = Length.Percent(profile.Progress * 100f);
             track.Add(fill);
-            body.Add(track);
-            body.Add(UiKit.Text(profile.IsMaxLevel ? "Max level reached" : $"{profile.Xp} / {profile.XpToNext} XP to level {profile.Level + 1}", "row-sub"));
+            xp.Add(track);
+            body.Add(xp);
 
-            var stats = UiKit.Div("stats");
-            stats.Add(Stat("Level", profile.Level.ToString()));
-            stats.Add(Stat("Raids", s.raids.ToString()));
-            stats.Add(Stat("Survived", $"{Mathf.RoundToInt(s.SurvivalRate * 100f)}%"));
-            stats.Add(Stat("Kills", s.Kills.ToString()));
-            body.Add(stats);
+            Tiles(body, "large",
+                ("Raids", s.raids.ToString()), ("Extracted", s.extractions.ToString()), ("Survived", Percent(s.SurvivalRate)),
+                ("Kills", s.Kills.ToString()), ("Bosses", s.bossKills.ToString()));
         }
 
         void BuildSkills(VisualElement body)
         {
             PlayerSkills skills = Ctx.State.Skills;
-            body.Add(UiKit.Text("These grow by doing. Skill points go into the skill tree.", "skill-points"));
-            var row = DragScroll.Carousel("skill-row");
+            body = FullPage(body);
+            body.Add(UiKit.Text("These grow by doing. Skill points go into the skill tree.", "practice-hint"));
+            var row = UiKit.Div("practice-row");
             body.Add(row);
             SkillRow(row, skills, Skill.Searching, "Searching", "Search crates and bodies, find items.",
                 $"Search time -{Percent(1f - skills.SearchTimeMultiplier)}");
@@ -154,33 +174,38 @@ namespace Dustline.UI
 
         void SkillRow(VisualElement body, PlayerSkills skills, Skill skill, string name, string how, string effect)
         {
-            var card = UiKit.Div("item-card", "skill-card");
-            var level = UiKit.Div("skill-level");
-            level.Add(UiKit.Text(skills.Level(skill).ToString(), "skill-level-number"));
-            level.Add(UiKit.Text("LVL", "skill-level-label"));
+            var card = UiKit.Div("practice-card");
+            var level = UiKit.Div("practice-level");
+            level.Add(UiKit.Text("Level", "practice-level-label"));
+            level.Add(UiKit.Text(skills.Level(skill).ToString(), "practice-level-number"));
             card.Add(level);
-            card.Add(UiKit.Text(name, "item-card-name"));
-            card.Add(UiKit.Text(how, "item-card-sub"));
+            card.Add(UiKit.Text(name, "practice-name"));
+            card.Add(UiKit.Text(how, "practice-how"));
+            card.Add(UiKit.Text(effect, "practice-effect"));
 
-            var foot = UiKit.Div("item-card-foot");
-            foot.Add(UiKit.Text(effect, "skill-effect"));
-            var track = UiKit.Div("bar-track", "skill-track");
+            var foot = UiKit.Div("practice-foot");
+            var track = UiKit.Div("bar-track");
             var fill = UiKit.Div("bar-fill", "xp");
             fill.style.width = Length.Percent(skills.Progress(skill) * 100f);
             track.Add(fill);
             foot.Add(track);
-            foot.Add(UiKit.Text(skills.Maxed(skill) ? "Max level" : $"{skills.XpInCurrentLevel(skill)} / {skills.XpToNext(skill)} XP", "item-card-sub"));
+            foot.Add(UiKit.Text(skills.Maxed(skill) ? "Max level" : $"{skills.XpInCurrentLevel(skill)} / {skills.XpToNext(skill)} XP", "practice-xp"));
             card.Add(foot);
             body.Add(card);
         }
 
         // ----- Skill tree (T9) -----
 
+        // Less width than this (a wide notch, 16:9, tablets): smaller pictures and letters. With enough height as well the
+        // rank goes under the name.
+        const float NarrowTree = 1660f, StackedTree = 570f;
+
         void BuildTree(VisualElement body)
         {
             Save.GameState state = Ctx.State;
             SkillTree tree = state.Tree;
             int free = state.FreeSkillPoints;
+            body = FullPage(body);
 
             var bar = UiKit.Div("tree-bar");
             var points = UiKit.Text(free > 0 ? $"SKILL POINTS: {free}" : "Skill points: 0", "tree-points");
@@ -199,6 +224,12 @@ namespace Dustline.UI
             body.Add(bar);
 
             var columns = UiKit.Div("tree-columns");
+            columns.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                bool narrow = e.newRect.width < NarrowTree;
+                columns.EnableInClassList("narrow", narrow);
+                columns.EnableInClassList("stacked", narrow && e.newRect.height >= StackedTree);
+            });
             foreach (TreeBranch branch in System.Enum.GetValues(typeof(TreeBranch)))
             {
                 var column = UiKit.Div("tree-branch", "tree-" + branch.ToString().ToLowerInvariant());
@@ -297,43 +328,43 @@ namespace Dustline.UI
         void BuildStatistics(VisualElement body)
         {
             PlayerStats s = Ctx.State.Stats;
+            body = FullPage(body);
 
-            body.Add(WindowParts.Section("Raids"));
-            Tiles(body,
+            StatRow(body, "Raids",
                 ("Raids", s.raids.ToString()), ("Extracted", s.extractions.ToString()), ("Died", s.deaths.ToString()),
                 ("Survival rate", Percent(s.SurvivalRate)), ("Loot value", s.lootValue + " c"),
                 ("Best raid", s.bestLootValue + " c"), ("Most kills", s.bestKills.ToString()));
-
-            body.Add(WindowParts.Section("Kills"));
-            Tiles(body,
+            StatRow(body, "Kills",
                 ("Total", s.Kills.ToString()), ("Scavengers", s.scavengerKills.ToString()), ("Raiders", s.raiderKills.ToString()),
                 ("Bosses", s.bossKills.ToString()));
-
-            body.Add(WindowParts.Section("Looting"));
-            Tiles(body,
+            StatRow(body, "Looting",
                 ("Crates searched", s.containersSearched.ToString()), ("Bodies searched", s.bodiesSearched.ToString()),
                 ("Items found", s.itemsLooted.ToString()));
-
-            body.Add(WindowParts.Section("Combat"));
-            Tiles(body,
+            StatRow(body, "Combat",
                 ("Shots fired", s.shotsFired.ToString()), ("Hits", s.shotsHit.ToString()), ("Accuracy", Percent(s.Accuracy)),
                 ("Grenades thrown", s.grenadesThrown.ToString()));
         }
 
-        static void Tiles(VisualElement body, params (string label, string value)[] tiles)
+        static void StatRow(VisualElement body, string name, params (string label, string value)[] tiles)
         {
-            var row = UiKit.Div("stats");
-            foreach (var (label, value) in tiles)
-                row.Add(Stat(label, value));
+            var row = UiKit.Div("stat-row");
+            row.Add(UiKit.Text(name, "stat-row-name"));
+            Tiles(row, null, tiles);
             body.Add(row);
         }
 
-        static VisualElement Stat(string label, string value)
+        // Tiles with a number that share the whole width.
+        static void Tiles(VisualElement body, string size, params (string label, string value)[] tiles)
         {
-            var e = UiKit.Div("stat");
-            e.Add(UiKit.Text(value, "stat-value"));
-            e.Add(UiKit.Text(label, "stat-label"));
-            return e;
+            var row = UiKit.Div("profile-tiles", size);
+            foreach (var (label, value) in tiles)
+            {
+                var tile = UiKit.Div("profile-tile");
+                tile.Add(UiKit.Text(value, "profile-tile-value"));
+                tile.Add(UiKit.Text(label, "profile-tile-label"));
+                row.Add(tile);
+            }
+            body.Add(row);
         }
     }
 }

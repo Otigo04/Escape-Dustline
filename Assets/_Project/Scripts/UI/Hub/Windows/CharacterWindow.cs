@@ -47,7 +47,9 @@ namespace Dustline.UI
             // hats and hair are picked without the helmet on
             preview?.Refresh(tab != Tab.Hair && tab != Tab.Hat);
 
-            var layout = UiKit.Div("char-layout");
+            ProfileWindow.AddStyle(body, "UI/Profile");
+            var layout = UiKit.Div("char-layout", "char-look");
+            PageFit.Fill(body, layout, 0f, 150f);
 
             // left: preview
             previewElement = UiKit.Div("char-preview");
