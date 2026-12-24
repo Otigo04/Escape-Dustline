@@ -107,8 +107,8 @@ GameObject:
   - component: {fileID: 6986471730806837376}
   - component: {fileID: 7282090485698436893}
   - component: {fileID: 2955989829904471142}
-  - component: {fileID: 6777680220938181594}
-  - component: {fileID: 3359998306807552336}
+  - component: {fileID: 6329852734599902924}
+  - component: {fileID: 6977064425520847646}
   m_Layer: 0
   m_Name: Enemy_Grenadier
   m_TagString: Untagged
@@ -301,7 +301,7 @@ MonoBehaviour:
   - Extra_Glasses
   randomLook: 0
   runSpeed: 2.8
---- !u!114 &6777680220938181594
+--- !u!114 &6329852734599902924
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -325,7 +325,7 @@ MonoBehaviour:
     size: {x: 0, y: 0, z: 0}
     color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     glow: 0
---- !u!114 &3359998306807552336
+--- !u!114 &6977064425520847646
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

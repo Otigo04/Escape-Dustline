@@ -120,9 +120,29 @@ namespace Dustline.EditorTools
         {
             GameObject[] prefabs = EnemyRoster.Specialists.Append(EnemyRoster.CampChief).Select(n => Asset<GameObject>($"{EnemyRoster.PrefabFolder}/{n}.prefab")).ToArray();
             Append(Asset<EnemyContent>(ContentPath), "prefabs", prefabs);
+            DressedScavenger();
             var cheats = AssetDatabase.LoadAssetAtPath<ScriptableObject>(CheatPath);
             if (cheats != null)
                 Append(cheats, "enemies", prefabs);
+        }
+
+        // The scavenger for those who come during a raid: Enemy_Ranged with the figure of the scavengers in the tutorial map.
+        static void DressedScavenger()
+        {
+            EnemyAvatar look = IndustrialBuilder.ScavengerLook(out GameObject keep);
+            if (look == null)
+            {
+                Debug.LogError("No scavenger with a figure in the tutorial map: scavengers who come during a raid stay plain");
+                return;
+            }
+            var man = (GameObject)PrefabUtility.InstantiatePrefab(Asset<GameObject>($"{EnemyRoster.PrefabFolder}/{EnemyRoster.Scavenger}.prefab"));
+            EditorUtility.CopySerialized(look, man.AddComponent<EnemyAvatar>());
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(man, $"{EnemyRoster.PrefabFolder}/Enemy_Scavenger.prefab");
+            Object.DestroyImmediate(man);
+            Object.DestroyImmediate(keep);
+            var content = new SerializedObject(Asset<EnemyContent>(ContentPath));
+            content.FindProperty("scavenger").objectReferenceValue = saved;
+            content.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // Adds what is not in the list yet, the rest stays as it is.

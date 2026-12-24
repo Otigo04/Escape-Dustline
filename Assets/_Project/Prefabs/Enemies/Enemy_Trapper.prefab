@@ -107,8 +107,8 @@ GameObject:
   - component: {fileID: 2988276591466713026}
   - component: {fileID: 2776539718827040188}
   - component: {fileID: 3967106148159611961}
-  - component: {fileID: 2661260935852505634}
-  - component: {fileID: 5241647514506246937}
+  - component: {fileID: 2080289686645722141}
+  - component: {fileID: 403768721552405291}
   m_Layer: 0
   m_Name: Enemy_Trapper
   m_TagString: Untagged
@@ -301,7 +301,7 @@ MonoBehaviour:
   - Extra_Tape
   randomLook: 0
   runSpeed: 3.4
---- !u!114 &2661260935852505634
+--- !u!114 &2080289686645722141
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -325,7 +325,7 @@ MonoBehaviour:
     size: {x: 0, y: 0, z: 0}
     color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     glow: 0
---- !u!114 &5241647514506246937
+--- !u!114 &403768721552405291
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

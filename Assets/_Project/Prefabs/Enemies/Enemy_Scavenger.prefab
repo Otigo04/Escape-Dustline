@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &9110798424636334461
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7116825677067859271, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      propertyPath: m_Name
+      value: Enemy_Scavenger
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7248893367263755436}
+  m_SourcePrefab: {fileID: 100100000, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+--- !u!1 &1959613715496668551 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7296390703516134650, guid: c585aa5855872b04c9d0ec801d7f19c5, type: 3}
+  m_PrefabInstance: {fileID: 9110798424636334461}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7248893367263755436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1959613715496668551}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba5dae8696f3e549909090b10ea0830, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Dustline::Dustline.Characters.EnemyAvatar
+  characterModel: {fileID: 919132149155446097, guid: 5ac2f867e776ae5478a20a4dc7f007aa, type: 3}
+  weaponModel: {fileID: 919132149155446097, guid: 8845f0469ba4b8344ba57e52e964e3f8, type: 3}
+  look:
+    skinTone: 3
+    hairColor: 0
+    hair: hair_buzz
+    hat: 
+    top: top_red
+    pants: pants_black
+    backpack: 
+  extras:
+  - Extra_Hood
+  - Extra_Vest
+  randomLook: 0
+  runSpeed: 3.5

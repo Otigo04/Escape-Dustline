@@ -107,8 +107,8 @@ GameObject:
   - component: {fileID: 4202394952087265730}
   - component: {fileID: 8457342468373184975}
   - component: {fileID: 3958259691893090137}
-  - component: {fileID: 8074753674005866014}
-  - component: {fileID: 7829260555717178420}
+  - component: {fileID: 5982607577917121694}
+  - component: {fileID: 9114533447214692306}
   m_Layer: 0
   m_Name: Enemy_CampChief
   m_TagString: Untagged
@@ -302,7 +302,7 @@ MonoBehaviour:
   - Extra_Tape
   randomLook: 0
   runSpeed: 3.1
---- !u!114 &8074753674005866014
+--- !u!114 &5982607577917121694
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -337,7 +337,7 @@ MonoBehaviour:
     size: {x: 0, y: 0, z: 0}
     color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     glow: 0
---- !u!114 &7829260555717178420
+--- !u!114 &9114533447214692306
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -438,7 +438,7 @@ namespace Dustline.EditorTools
 
         // The scavenger prefab has no avatar, the scavengers of the tutorial map carry it (see ValeriaBuilder). Copied onto
         // a temporary object, which the caller destroys.
-        static Characters.EnemyAvatar ScavengerLook(out GameObject keep)
+        internal static Characters.EnemyAvatar ScavengerLook(out GameObject keep)
         {
             keep = null;
             if (!File.Exists(TutorialScene))

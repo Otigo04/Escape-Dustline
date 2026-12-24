@@ -12,6 +12,17 @@ namespace Dustline.Tests
     {
         static readonly string[] Everybody = EnemyRoster.Specialists.Append(EnemyRoster.CampChief).ToArray();
 
+        // A scavenger placed in a house during the raid was a red capsule.
+        [Test]
+        public void EveryRaiderOfARaid_HasAFigure()
+        {
+            var content = Resources.Load<EnemyContent>("Enemies/EnemyContent");
+            foreach (string kind in new[] { EnemyRoster.Scavenger, EnemyRoster.Raider, EnemyRoster.Rifleman, EnemyRoster.Shotgunner, EnemyRoster.Tank, EnemyRoster.Bomber, EnemyRoster.Stormer, EnemyRoster.CampChief })
+                Assert.IsNotNull(content.Prefab(kind).GetComponent<Dustline.Characters.EnemyAvatar>(), kind);
+            foreach (string kind in EnemyRoster.Specialists)
+                Assert.IsNotNull(content.Prefab(kind).GetComponent<Dustline.Characters.EnemyAvatar>(), kind);
+        }
+
         [Test]
         public void SpecialistsComeOneByOne_TheWorstLast()
         {

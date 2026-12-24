@@ -11,6 +11,9 @@ namespace Dustline.Enemies
     public class EnemyContent : ScriptableObject
     {
         [SerializeField] GameObject[] prefabs = new GameObject[0];
+        // Enemy_Ranged has no figure of its own, the map builders dress the ones they place. This one is dressed, for all who
+        // come during a raid. Written by Dustline > Build Raider Specialists.
+        [SerializeField] GameObject scavenger;
         [SerializeField] LootTable veteranLoot;
         [SerializeField] LootTable championLoot;
 
@@ -23,6 +26,8 @@ namespace Dustline.Enemies
         // The prefab with this name (EnemyRoster constants), null if unknown.
         public GameObject Prefab(string prefabName)
         {
+            if (prefabName == EnemyRoster.Scavenger && scavenger != null)
+                return scavenger;
             foreach (GameObject prefab in prefabs)
                 if (prefab != null && prefab.name == prefabName)
                     return prefab;

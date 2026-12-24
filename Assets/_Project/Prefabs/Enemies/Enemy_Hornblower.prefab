@@ -107,8 +107,8 @@ GameObject:
   - component: {fileID: 8555448883038730161}
   - component: {fileID: 4606312269739524979}
   - component: {fileID: 880357148006359713}
-  - component: {fileID: 8230886411903555055}
-  - component: {fileID: 5989823960146027348}
+  - component: {fileID: 1378452963359231503}
+  - component: {fileID: 6573825786929033306}
   m_Layer: 0
   m_Name: Enemy_Hornblower
   m_TagString: Untagged
@@ -300,7 +300,7 @@ MonoBehaviour:
   - Extra_Scarf
   randomLook: 0
   runSpeed: 4.6
---- !u!114 &8230886411903555055
+--- !u!114 &1378452963359231503
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -324,7 +324,7 @@ MonoBehaviour:
     size: {x: 0, y: 0, z: 0}
     color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     glow: 0
---- !u!114 &5989823960146027348
+--- !u!114 &6573825786929033306
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

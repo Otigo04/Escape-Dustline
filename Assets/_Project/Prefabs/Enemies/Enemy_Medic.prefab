@@ -107,8 +107,8 @@ GameObject:
   - component: {fileID: 4417485205180869133}
   - component: {fileID: 2555188252189687334}
   - component: {fileID: 2881267002777358050}
-  - component: {fileID: 5035555750022240526}
-  - component: {fileID: 6743622353804435954}
+  - component: {fileID: 8143409012370005003}
+  - component: {fileID: 8074684517259810881}
   m_Layer: 0
   m_Name: Enemy_Medic
   m_TagString: Untagged
@@ -300,7 +300,7 @@ MonoBehaviour:
   - Extra_Vest
   randomLook: 0
   runSpeed: 3.5
---- !u!114 &5035555750022240526
+--- !u!114 &8143409012370005003
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -335,7 +335,7 @@ MonoBehaviour:
     size: {x: 0, y: 0, z: 0}
     color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     glow: 0
---- !u!114 &6743622353804435954
+--- !u!114 &8074684517259810881
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
