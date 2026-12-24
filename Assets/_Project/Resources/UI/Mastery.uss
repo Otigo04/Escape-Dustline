@@ -34,3 +34,4 @@
 .mastery-skin.locked .mastery-swatch { opacity: 0.45; }
 .mastery-skin-name { font-size: 24px; margin: 0; padding: 0; }
 .mastery-skin-state { font-size: 20px; margin: 0; padding: 0; color: rgb(187, 177, 162); }
+.mastery-all { flex-shrink: 0; align-self: center; margin: 10px 0 0 0; min-height: 72px; }

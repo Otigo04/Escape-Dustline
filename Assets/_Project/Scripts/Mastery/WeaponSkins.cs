@@ -10,13 +10,16 @@ namespace Dustline.Mastery
         public readonly string Name;
         public readonly Color Main;
         public readonly Color Accent;
+        // 0 to 1: how much a painted part shines; 0 keeps the shine of the weapon
+        public readonly float Shine;
 
-        public WeaponSkin(string id, string name, Color main, Color accent)
+        public WeaponSkin(string id, string name, Color main, Color accent, float shine = 0f)
         {
             Id = id;
             Name = name;
             Main = main;
             Accent = accent;
+            Shine = shine;
         }
     }
 
@@ -27,6 +30,7 @@ namespace Dustline.Mastery
     {
         public enum Part { Main, Accent, Keep }
 
+        // opened by the mastery of a weapon (WeaponMastery.Steps)
         public static readonly WeaponSkin[] All =
         {
             new WeaponSkin("sandstorm", "Sandstorm", new Color(0.80f, 0.65f, 0.42f), new Color(0.40f, 0.27f, 0.16f)),
@@ -34,6 +38,14 @@ namespace Dustline.Mastery
             new WeaponSkin("crimson", "Crimson", new Color(0.70f, 0.12f, 0.14f), new Color(0.15f, 0.13f, 0.15f)),
             new WeaponSkin("gold", "Gold", new Color(1.00f, 0.69f, 0.20f), new Color(0.98f, 0.93f, 0.80f))
         };
+
+        // Bought once, for every weapon there is and will be (Store.StoreBundles).
+        public static readonly WeaponSkin[] Bought =
+        {
+            new WeaponSkin(Store.StoreBundles.FounderSkin, "Founder", new Color(0.15f, 0.17f, 0.23f), new Color(1.00f, 0.47f, 0.10f), 0.65f)
+        };
+
+        public static bool IsBought(WeaponSkin skin) => skin != null && System.Array.IndexOf(Bought, skin) >= 0;
 
         // painted copies of the weapon materials, made once
         static readonly Dictionary<(string skin, Material source), Material> painted = new Dictionary<(string, Material), Material>();
@@ -44,6 +56,9 @@ namespace Dustline.Mastery
         public static WeaponSkin Find(string id)
         {
             foreach (WeaponSkin skin in All)
+                if (skin.Id == id)
+                    return skin;
+            foreach (WeaponSkin skin in Bought)
                 if (skin.Id == id)
                     return skin;
             return null;
@@ -100,6 +115,8 @@ namespace Dustline.Mastery
                 return copy;
             copy = new Material(source) { name = source.name + " " + skin.Id, hideFlags = HideFlags.DontSave };
             copy.SetColor("_BaseColor", Paint(skin, part, source.GetColor("_BaseColor")));
+            if (skin.Shine > 0f && copy.HasProperty("_Smoothness"))
+                copy.SetFloat("_Smoothness", skin.Shine);
             painted[(skin.Id, source)] = copy;
             return copy;
         }

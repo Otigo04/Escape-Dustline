@@ -2,31 +2,23 @@ using System;
 
 namespace Dustline.Store
 {
-    // One crystal pack sold for real money. The price the player sees and pays always comes from the store (it knows the
-    // country and the currency); FallbackPrice is only shown by the test store.
-    public sealed class CrystalPack
+    // One crystal pack.
+    public sealed class CrystalPack : StoreOffer
     {
-        public const string SkuPrefix = "com.otigo.dustline.crystals_";
-
-        // the product id in App Store Connect and Google Play; never change one that is on sale
-        public string Sku { get; }
         public int Amount { get; }
         public int Bonus { get; }
-        public decimal FallbackPrice { get; }
 
-        public CrystalPack(int amount, int bonus, decimal fallbackPrice)
+        public CrystalPack(int amount, int bonus, decimal fallbackPrice) : base("crystals_" + amount, fallbackPrice, false)
         {
-            Sku = SkuPrefix + amount;
             Amount = amount;
             Bonus = bonus;
-            FallbackPrice = fallbackPrice;
         }
 
-        // what the player gets
-        public int Total => Amount + Bonus;
+        public override string Title => $"{CrystalTotal} crystals";
+        public override int CrystalTotal => Amount + Bonus;
     }
 
-    // The packs on sale. Bigger packs always give more crystals for the money (CrystalStoreTests checks the ladder).
+    // The packs on sale. Bigger packs never give fewer crystals for the money (OfferStoreTests checks the ladder).
     public static class CrystalPacks
     {
         public static readonly CrystalPack[] All =

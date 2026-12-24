@@ -18,15 +18,16 @@ namespace Dustline.Store
         Started,
         Unavailable,
         // another purchase is still open
-        Busy
+        Busy,
+        AlreadyOwned
     }
 
-    // Selling crystals for real money. The order that must never change:
-    //   store reports a paid purchase -> receipt check -> crystals and transaction id into the save, written to disk ->
+    // Selling crystals and bundles for real money. The order that must never change:
+    //   store reports a paid purchase -> receipt check -> goods and transaction id into the save, written to disk ->
     //   only then confirm at the store.
     // Closed or crashed in between: the store delivers the purchase again at the next start. If the id is already in the
-    // save it is only confirmed, so nobody is paid twice and nobody loses crystals. Plain C#, tested without a scene.
-    public sealed class CrystalStore : IStoreEvents
+    // save it is only confirmed, so nobody is paid twice and nobody loses what he paid for. Plain C#, tested without a scene.
+    public sealed class OfferStore : IStoreEvents
     {
         // after this long without an answer another purchase may be started; a late answer still counts
         public const double AnswerSeconds = 120;
@@ -37,14 +38,14 @@ namespace Dustline.Store
         sealed class Waiting
         {
             public StorePurchase Purchase;
-            public CrystalPack Pack;
+            public StoreOffer Offer;
             public Check Check;
             // booked in memory, but the file could not be written yet
             public bool Unsaved;
             public double RetryAt;
         }
 
-        readonly ICrystalLedger ledger;
+        readonly IPurchaseLedger ledger;
         readonly IStoreProvider provider;
         readonly IReceiptValidator validator;
         readonly List<Waiting> waiting = new List<Waiting>();
@@ -53,15 +54,16 @@ namespace Dustline.Store
         readonly Queue<string> notices = new Queue<string>();
         double now;
         double buyingSince;
+        double restoringSince;
 
-        public CrystalStore(ICrystalLedger ledger, IStoreProvider provider, IReceiptValidator validator = null, bool allowTestStore = false)
+        public OfferStore(IPurchaseLedger ledger, IStoreProvider provider, IReceiptValidator validator = null, bool allowTestStore = false)
         {
             this.ledger = ledger;
             this.validator = validator ?? new DeviceOnlyValidator();
             // a store without real money must never reach players
             if (provider != null && provider.IsTest && !allowTestStore)
             {
-                Debug.LogError("The test store is not allowed in this build. Crystal packs are off.");
+                Debug.LogError("The test store is not allowed in this build. Nothing is sold.");
                 provider = null;
             }
             this.provider = provider;
@@ -70,17 +72,17 @@ namespace Dustline.Store
         public StoreState State { get; private set; } = StoreState.Off;
         public bool IsTest => provider != null && provider.IsTest;
 
-        // the pack whose payment is open right now, or null
+        // the offer whose payment is open right now, or null
         public string Buying { get; private set; }
 
-        // paid purchases whose crystals are not booked yet (a raid is running, the check has no connection)
+        // paid purchases whose goods are not booked yet (a raid is running, the check has no connection)
         public int WaitingCount
         {
             get
             {
                 int n = 0;
                 foreach (Waiting w in waiting)
-                    if (!ledger.Knows(w.Purchase.TransactionId))
+                    if (!ledger.Knows(w.Purchase.TransactionId, w.Offer))
                         n++;
                 return n;
             }
@@ -89,11 +91,17 @@ namespace Dustline.Store
         // The state, a price or an open purchase changed.
         public event Action Changed;
 
-        // The price text of the store. Null: this pack cannot be bought now.
-        public string Price(CrystalPack pack) =>
-            State == StoreState.Ready && prices.TryGetValue(pack.Sku, out string price) ? price : null;
+        // The price text of the store. Null: this offer cannot be bought now.
+        public string Price(StoreOffer offer) =>
+            State == StoreState.Ready && prices.TryGetValue(offer.Sku, out string price) ? price : null;
 
-        public bool IsDeferred(CrystalPack pack) => deferred.Contains(pack.Sku);
+        public bool IsDeferred(StoreOffer offer) => deferred.Contains(offer.Sku);
+
+        // a one-time offer the player has
+        public bool Owns(StoreOffer offer) => offer.OneTime && ledger.Knows(string.Empty, offer);
+
+        // Restore purchases is running
+        public bool Restoring { get; private set; }
 
         // The next message for the player, or null.
         public string TakeNotice() => notices.Count > 0 ? notices.Dequeue() : null;
@@ -106,7 +114,7 @@ namespace Dustline.Store
             Changed?.Invoke();
             try
             {
-                provider.Connect(CrystalPacks.All, this);
+                provider.Connect(StoreOffers.All, this);
             }
             catch (Exception e)
             {
@@ -115,27 +123,58 @@ namespace Dustline.Store
             }
         }
 
-        public BuyResult Buy(CrystalPack pack)
+        public BuyResult Buy(StoreOffer offer)
         {
-            // without a save file the crystals could not be kept: do not take money for them
-            if (provider == null || pack == null || Price(pack) == null || !ledger.CanSave)
+            // without a save file the goods could not be kept: do not take money for them
+            if (provider == null || offer == null || Price(offer) == null || !ledger.CanSave)
                 return BuyResult.Unavailable;
+            if (Owns(offer))
+                return BuyResult.AlreadyOwned;
             if (Buying != null)
                 return BuyResult.Busy;
 
-            Buying = pack.Sku;
+            Buying = offer.Sku;
             buyingSince = now;
             Changed?.Invoke();
             try
             {
-                provider.Buy(pack.Sku);
+                provider.Buy(offer.Sku);
             }
             catch (Exception e)
             {
                 Debug.LogException(e);
-                OnFailed(pack.Sku, StoreFailure.Unknown);
+                OnFailed(offer.Sku, StoreFailure.Unknown);
             }
             return BuyResult.Started;
+        }
+
+        // For a new phone or a new game: brings the one-time purchases back.
+        public void Restore()
+        {
+            if (State != StoreState.Ready || Restoring)
+                return;
+            Restoring = true;
+            restoringSince = now;
+            Changed?.Invoke();
+            try
+            {
+                provider.Restore(ok => EndRestore(ok ? "Restore finished" : "The purchases could not be restored"));
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EndRestore("The purchases could not be restored");
+            }
+        }
+
+        void EndRestore(string notice)
+        {
+            // answered twice, or after the time was up
+            if (!Restoring)
+                return;
+            Restoring = false;
+            notices.Enqueue(notice);
+            Changed?.Invoke();
         }
 
         // Call about once a second: tries again what could not be finished.
@@ -147,16 +186,18 @@ namespace Dustline.Store
                 Buying = null;
                 Changed?.Invoke();
             }
+            if (Restoring && now - restoringSince >= AnswerSeconds)
+                EndRestore("The purchases could not be restored");
             Work();
         }
 
         // ----- answers of the store -----
 
-        void IStoreEvents.OnReady(IReadOnlyDictionary<string, string> offers)
+        void IStoreEvents.OnReady(IReadOnlyDictionary<string, string> offered)
         {
             prices.Clear();
-            foreach (KeyValuePair<string, string> offer in offers)
-                if (!string.IsNullOrEmpty(offer.Value) && CrystalPacks.Get(offer.Key) != null)
+            foreach (KeyValuePair<string, string> offer in offered)
+                if (!string.IsNullOrEmpty(offer.Value) && StoreOffers.Get(offer.Key) != null)
                     prices[offer.Key] = offer.Value;
             State = prices.Count > 0 ? StoreState.Ready : StoreState.Unavailable;
             Changed?.Invoke();
@@ -166,10 +207,11 @@ namespace Dustline.Store
 
         void OnUnavailable(string reason)
         {
-            Debug.Log("Crystal store is not available: " + reason);
+            Debug.Log("The store is not available: " + reason);
             State = StoreState.Unavailable;
             prices.Clear();
             Buying = null;
+            Restoring = false;
             Changed?.Invoke();
         }
 
@@ -179,10 +221,10 @@ namespace Dustline.Store
                 return;
             Answered(purchase.Sku);
 
-            CrystalPack pack = CrystalPacks.Get(purchase.Sku);
-            // Left open on purpose: an unknown pack may be known to a newer version, and without an id the crystals could
+            StoreOffer offer = StoreOffers.Get(purchase.Sku);
+            // Left open on purpose: an unknown offer may be known to a newer version, and without an id the goods could
             // be paid twice. The store keeps the purchase.
-            if (pack == null || string.IsNullOrEmpty(purchase.TransactionId))
+            if (offer == null || string.IsNullOrEmpty(purchase.TransactionId))
             {
                 Debug.LogError($"Purchase of '{purchase.Sku}' cannot be booked (transaction '{purchase.TransactionId}').");
                 notices.Enqueue("Your purchase could not be booked yet. It stays open at the store");
@@ -192,9 +234,9 @@ namespace Dustline.Store
 
             if (!waiting.Exists(w => w.Purchase.TransactionId == purchase.TransactionId))
             {
-                waiting.Add(new Waiting { Purchase = purchase, Pack = pack });
-                if (!ledger.CanSave && !ledger.Knows(purchase.TransactionId))
-                    notices.Enqueue("Purchase received. The crystals arrive when you are back in the camp");
+                waiting.Add(new Waiting { Purchase = purchase, Offer = offer });
+                if (!ledger.CanSave && !ledger.Knows(purchase.TransactionId, offer))
+                    notices.Enqueue("Purchase received. It arrives when you are back in the camp");
             }
             Work();
             Changed?.Invoke();
@@ -217,7 +259,7 @@ namespace Dustline.Store
             Answered(sku);
             if (sku != null)
                 deferred.Add(sku);
-            notices.Enqueue("Waiting for approval. The crystals arrive once the payment is approved");
+            notices.Enqueue("Waiting for approval. Your purchase arrives once the payment is approved");
             Changed?.Invoke();
         }
 
@@ -243,7 +285,7 @@ namespace Dustline.Store
                 return;
 
             string id = w.Purchase.TransactionId;
-            bool booked = ledger.Knows(id);
+            bool booked = ledger.Knows(id, w.Offer);
             if (booked && !w.Unsaved)
             {
                 Confirm(w);
@@ -261,7 +303,7 @@ namespace Dustline.Store
                 if (w.Check == Check.Running || !ledger.CanSave)
                     return;
 
-                ledger.Book(id, w.Pack);
+                ledger.Book(id, w.Offer, w.Purchase.Restored && w.Offer.OneTime);
                 w.Unsaved = true;
             }
 
@@ -272,8 +314,8 @@ namespace Dustline.Store
             }
 
             w.Unsaved = false;
-            deferred.Remove(w.Pack.Sku);
-            notices.Enqueue($"+{w.Pack.Total} crystals. Thank you!");
+            deferred.Remove(w.Offer.Sku);
+            notices.Enqueue(w.Purchase.Restored ? $"{w.Offer.Title} restored" : Thanks(w.Offer));
             Confirm(w);
             Changed?.Invoke();
         }
@@ -317,6 +359,10 @@ namespace Dustline.Store
             }
         }
 
+        static string Thanks(StoreOffer offer) => offer is StoreBundle bundle && bundle.Parcels.Length > 0
+            ? $"{offer.Title}: thank you! The items are in your mailbox"
+            : $"+{offer.Title}. Thank you!";
+
         public static string Describe(StoreFailure failure)
         {
             switch (failure)
@@ -325,6 +371,7 @@ namespace Dustline.Store
                 case StoreFailure.Declined: return "The store declined the payment";
                 case StoreFailure.Unavailable: return "The store is not available right now";
                 case StoreFailure.AlreadyPending: return "An earlier purchase is still being processed";
+                case StoreFailure.AlreadyOwned: return "You own this already. Use Restore purchases if it is missing";
                 case StoreFailure.Invalid: return "The purchase could not be verified";
                 default: return "The purchase did not go through";
             }

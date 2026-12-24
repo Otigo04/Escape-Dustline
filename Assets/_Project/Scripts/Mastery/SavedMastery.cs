@@ -12,6 +12,8 @@ namespace Dustline.Mastery
         public int kills;
         // id of the skin it wears (WeaponSkins), empty: as it was made
         public string skin = string.Empty;
+        // made to look as it was made although every weapon wears a bought skin (SavedMastery.everySkin)
+        public bool standard;
     }
 
     // The weapon mastery block of the save file. Plain fields for JsonUtility; older files lack it and start at zero.
@@ -20,6 +22,8 @@ namespace Dustline.Mastery
     public class SavedMastery
     {
         public List<SavedWeaponMastery> weapons = new List<SavedWeaponMastery>();
+        // id of a bought skin that every weapon wears unless it has a choice of its own, also weapons found later
+        public string everySkin = string.Empty;
 
         public SavedWeaponMastery Find(string id)
         {
@@ -40,6 +44,7 @@ namespace Dustline.Mastery
         public void Heal()
         {
             weapons ??= new List<SavedWeaponMastery>();
+            everySkin ??= string.Empty;
             weapons.RemoveAll(w => w == null || string.IsNullOrEmpty(w.id));
             foreach (SavedWeaponMastery w in weapons)
             {

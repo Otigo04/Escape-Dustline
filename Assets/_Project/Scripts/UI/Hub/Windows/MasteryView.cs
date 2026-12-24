@@ -132,7 +132,13 @@ namespace Dustline.UI
             skins.Add(Skin(ctx, null, worn, shown));
             foreach (WeaponSkin skin in WeaponSkins.All)
                 skins.Add(Skin(ctx, skin, worn, shown));
+            foreach (WeaponSkin skin in WeaponSkins.Bought)
+                skins.Add(Skin(ctx, skin, worn, shown));
             detail.Add(skins);
+            // a bought skin is for all weapons, so it can be put on all of them at once
+            foreach (WeaponSkin skin in WeaponSkins.Bought)
+                if (state.StoreSave.OwnsSkin(skin.Id))
+                    detail.Add(AllWeapons(ctx, skin));
             return detail;
         }
 
@@ -153,6 +159,19 @@ namespace Dustline.UI
             ticker?.Pause();
             ticker = stage.schedule.Execute(() => preview?.Tick(Time.unscaledDeltaTime)).Every(16);
             return stage;
+        }
+
+        static VisualElement AllWeapons(HubContext ctx, WeaponSkin skin)
+        {
+            bool on = WeaponMastery.OnAll(ctx.State, skin);
+            var button = UiKit.Btn(on ? $"Take {skin.Name} off all weapons" : $"{skin.Name} on all weapons", () =>
+            {
+                WeaponMastery.WearOnAll(ctx.State, on ? null : skin);
+                ctx.Toast(on ? $"{skin.Name} is off" : $"Every weapon wears {skin.Name} now, new ones too");
+                ctx.Host.Rebuild();
+            }, "btn-small", "plain", "mastery-all");
+            button.name = "skin-all-" + skin.Id;
+            return button;
         }
 
         VisualElement Skin(HubContext ctx, WeaponSkin skin, WeaponSkin worn, WeaponSkin shown)
@@ -179,6 +198,7 @@ namespace Dustline.UI
 
             string status = skin == worn ? "Worn"
                 : open ? "Tap to wear"
+                : WeaponSkins.IsBought(skin) ? Store.StoreBundles.WithSkin(skin.Id)?.Name ?? "Shop"
                 : WeaponMastery.Steps[WeaponMastery.LevelOf(skin.Id) - 1].Kills + " kills";
             card.Add(UiKit.Text(status, "mastery-skin-state"));
             return card;

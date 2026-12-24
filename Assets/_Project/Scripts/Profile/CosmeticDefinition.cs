@@ -22,6 +22,8 @@ namespace Dustline.Profile
         [SerializeField] Rarity rarity = Rarity.Common;
         [SerializeField, Min(0)] int coinPrice;
         [SerializeField, Min(0)] int crystalPrice;
+        // Comes with a bundle from the shop (Store.StoreBundles) and in no other way.
+        [SerializeField] bool storeOnly;
         [SerializeField] string modelName = "";
         [SerializeField] Color color = Color.white;
 
@@ -36,10 +38,11 @@ namespace Dustline.Profile
         public string ModelName => modelName;
         public Color Color => color;
 
-        public bool IsFree => CoinPrice == 0 && CrystalPrice == 0;
+        public bool StoreOnly => storeOnly;
+        public bool IsFree => !storeOnly && CoinPrice == 0 && CrystalPrice == 0;
 
         public static CosmeticDefinition CreateRuntime(string id, string displayName, CosmeticSlot slot, int coinPrice = 0, int crystalPrice = 0,
-            string modelName = "", Color? color = null, Rarity rarity = Rarity.Common)
+            string modelName = "", Color? color = null, Rarity rarity = Rarity.Common, bool storeOnly = false)
         {
             var c = CreateInstance<CosmeticDefinition>();
             c.name = id;
@@ -51,6 +54,7 @@ namespace Dustline.Profile
             c.modelName = modelName;
             c.color = color ?? Color.white;
             c.rarity = rarity;
+            c.storeOnly = storeOnly;
             return c;
         }
     }

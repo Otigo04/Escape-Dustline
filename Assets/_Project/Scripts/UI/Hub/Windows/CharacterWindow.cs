@@ -149,6 +149,10 @@ namespace Dustline.UI
             {
                 card.Add(UiKit.Btn("Wear", () => Wear(c), "btn-small"));
             }
+            else if (c.StoreOnly)
+            {
+                card.Add(WindowParts.Tag("Shop bundle", ""));
+            }
             else
             {
                 bool affordable = Ctx.State.Wallet.CanAfford(Currency.Coins, c.CoinPrice) && Ctx.State.Wallet.CanAfford(Currency.Crystals, c.CrystalPrice);

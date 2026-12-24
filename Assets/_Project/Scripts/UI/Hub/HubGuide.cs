@@ -232,7 +232,7 @@ namespace Dustline.UI
                 case CampStep.Done:
                     title = "A real camp";
                     text = "That is a camp again. Build more, craft better and do not die out there. " +
-                           "And if you fancy a new outfit, there is a Tailor Tent in the Shop.";
+                           "And if you fancy a new outfit, there is a Tailor Tent in the Shop, under Build.";
                     break;
                 default:
                     return;
@@ -460,10 +460,11 @@ namespace Dustline.UI
                     return;
 
                 VisualElement button = root.Q("shop-" + building);
-                string category = Trading.Dealers.IsDealer(building) ? "Trading" : "Buildings";
-                // not in the category yet: first its tile, inside another category the way back
+                bool trader = Trading.Dealers.IsDealer(building);
+                string category = trader ? "Trading" : "Build";
+                // not on the page yet: first the tile of its category, there the Buildings tab, in another category the way back
                 modal.SetHint(button != null ? $"Tap Build on the {NameOf(building)}" : $"Open {category} and pick the {NameOf(building)}");
-                pointer.PointAt(button ?? root.Q("cat-" + category) ?? root.Q("shop-back"));
+                pointer.PointAt(button ?? root.Q("cat-" + category) ?? (trader ? null : root.Q("shop-tab-Buildings")) ?? root.Q("shop-back"));
             }
             else if (step == CampStep.OpenStorage && modal.Current is StorageWindow)
                 modal.SetHint("Your loot is safe in here. Close with X when you are done");

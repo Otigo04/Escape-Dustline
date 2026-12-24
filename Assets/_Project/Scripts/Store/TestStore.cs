@@ -5,7 +5,7 @@ using System.Globalization;
 
 namespace Dustline.Store
 {
-    // A store without money, for the editor and development builds. Not compiled into release builds, and CrystalStore
+    // A store without money, for the editor and development builds. Not compiled into release builds, and OfferStore
     // refuses it there as well. The shop asks which answer the store should give (Next).
     public sealed class TestStore : IStoreProvider
     {
@@ -13,16 +13,18 @@ namespace Dustline.Store
 
         public static Answer Next = Answer.Pay;
 
+        // one-time offers bought since the game started, for Restore
+        readonly Dictionary<string, string> owned = new Dictionary<string, string>();
         IStoreEvents events;
 
         public bool IsTest => true;
 
-        public void Connect(IReadOnlyList<CrystalPack> packs, IStoreEvents target)
+        public void Connect(IReadOnlyList<StoreOffer> offers, IStoreEvents target)
         {
             events = target;
             var prices = new Dictionary<string, string>();
-            foreach (CrystalPack pack in packs)
-                prices[pack.Sku] = pack.FallbackPrice.ToString("0.00", CultureInfo.InvariantCulture) + " EUR";
+            foreach (StoreOffer offer in offers)
+                prices[offer.Sku] = offer.FallbackPrice.ToString("0.00", CultureInfo.InvariantCulture) + " EUR";
             events.OnReady(prices);
         }
 
@@ -35,11 +37,23 @@ namespace Dustline.Store
                 case Answer.Cancel: events.OnFailed(sku, StoreFailure.Cancelled); break;
                 case Answer.Decline: events.OnFailed(sku, StoreFailure.Declined); break;
                 case Answer.Defer: events.OnDeferred(sku); break;
-                default: events.OnPending(new StorePurchase { Sku = sku, TransactionId = "test-" + Guid.NewGuid().ToString("N") }); break;
+                default:
+                    string id = "test-" + Guid.NewGuid().ToString("N");
+                    if (StoreOffers.Get(sku) is { OneTime: true })
+                        owned[sku] = id;
+                    events.OnPending(new StorePurchase { Sku = sku, TransactionId = id });
+                    break;
             }
         }
 
         public void Confirm(string transactionId) { }
+
+        public void Restore(Action<bool> done)
+        {
+            foreach (KeyValuePair<string, string> purchase in owned)
+                events.OnPending(new StorePurchase { Sku = purchase.Key, TransactionId = purchase.Value, Restored = true });
+            done(true);
+        }
     }
 
     // Development builds on a phone: the real store first (sandbox accounts), the test store when it has nothing to sell.
@@ -47,7 +61,7 @@ namespace Dustline.Store
     {
         readonly IStoreProvider real;
         readonly TestStore test = new TestStore();
-        IReadOnlyList<CrystalPack> packs;
+        IReadOnlyList<StoreOffer> offers;
         IStoreEvents events;
         bool useTest;
 
@@ -55,9 +69,9 @@ namespace Dustline.Store
 
         public bool IsTest => useTest || real.IsTest;
 
-        public void Connect(IReadOnlyList<CrystalPack> all, IStoreEvents target)
+        public void Connect(IReadOnlyList<StoreOffer> all, IStoreEvents target)
         {
-            packs = all;
+            offers = all;
             events = target;
             useTest = false;
             real.Connect(all, this);
@@ -79,6 +93,14 @@ namespace Dustline.Store
                 real.Confirm(transactionId);
         }
 
+        public void Restore(Action<bool> done)
+        {
+            if (useTest)
+                test.Restore(done);
+            else
+                real.Restore(done);
+        }
+
         void IStoreEvents.OnReady(IReadOnlyDictionary<string, string> prices)
         {
             useTest = false;
@@ -88,7 +110,7 @@ namespace Dustline.Store
         void IStoreEvents.OnUnavailable(string reason)
         {
             useTest = true;
-            test.Connect(packs, events);
+            test.Connect(offers, events);
         }
 
         void IStoreEvents.OnPending(StorePurchase purchase) => events.OnPending(purchase);

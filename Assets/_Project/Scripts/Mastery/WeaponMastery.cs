@@ -109,6 +109,8 @@ namespace Dustline.Mastery
         {
             if (skin == null)
                 return true;
+            if (WeaponSkins.IsBought(skin))
+                return state.StoreSave.OwnsSkin(skin.Id);
             int level = LevelOf(skin.Id);
             return level > 0 && Level(state, weapon) >= level;
         }
@@ -118,8 +120,12 @@ namespace Dustline.Mastery
         {
             if (state == null || weapon == null)
                 return null;
-            WeaponSkin skin = WeaponSkins.Find(state.MasterySave.Find(weapon.Id)?.skin);
-            return Unlocked(state, weapon, skin) ? skin : null;
+            SavedWeaponMastery saved = state.MasterySave.Find(weapon.Id);
+            WeaponSkin own = WeaponSkins.Find(saved?.skin);
+            if (own != null && Unlocked(state, weapon, own))
+                return own;
+            WeaponSkin every = saved != null && saved.standard ? null : WeaponSkins.Find(state.MasterySave.everySkin);
+            return WeaponSkins.IsBought(every) && Unlocked(state, weapon, every) ? every : null;
         }
 
         // False if the skin is not open yet.
@@ -129,11 +135,42 @@ namespace Dustline.Mastery
                 return false;
             string id = skin != null ? skin.Id : string.Empty;
             SavedWeaponMastery saved = state.MasterySave.GetOrAdd(weapon.Id);
-            if (saved.skin == id)
+            if (saved.skin == id && saved.standard == (skin == null))
                 return true;
             saved.skin = id;
+            saved.standard = skin == null;
             state.NotifyStatsChanged();
             MasteryTracker.RaiseSkinChanged();
+            return true;
+        }
+
+        // A bought skin goes on every weapon, also on those found later; choices made for single weapons are replaced.
+        // null takes it off everywhere. False if the skin is not owned.
+        public static bool WearOnAll(GameState state, WeaponSkin skin)
+        {
+            if (skin != null && (!WeaponSkins.IsBought(skin) || !Unlocked(state, null, skin)))
+                return false;
+            string before = state.MasterySave.everySkin;
+            state.MasterySave.everySkin = skin != null ? skin.Id : string.Empty;
+            foreach (SavedWeaponMastery w in state.MasterySave.weapons)
+                if (skin != null || w.skin == before)
+                {
+                    w.skin = string.Empty;
+                    w.standard = false;
+                }
+            state.NotifyStatsChanged();
+            MasteryTracker.RaiseSkinChanged();
+            return true;
+        }
+
+        // True while the skin is on every weapon.
+        public static bool OnAll(GameState state, WeaponSkin skin)
+        {
+            if (skin == null || state.MasterySave.everySkin != skin.Id)
+                return false;
+            foreach (SavedWeaponMastery w in state.MasterySave.weapons)
+                if (w.standard || (!string.IsNullOrEmpty(w.skin) && w.skin != skin.Id))
+                    return false;
             return true;
         }
 

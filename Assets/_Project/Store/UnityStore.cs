@@ -9,7 +9,7 @@ using UnityEngine.Purchasing;
 
 namespace Dustline.StoreSdk
 {
-    // The App Store and Google Play through Unity IAP 5. No rules in here: what is paid out and when is CrystalStore's job.
+    // The App Store and Google Play through Unity IAP 5. No rules in here: what is paid out and when is OfferStore's job.
     // Its own assembly, so the game itself does not depend on the purchasing package.
     public sealed class UnityStore : IStoreProvider
     {
@@ -19,6 +19,8 @@ namespace Dustline.StoreSdk
         StoreController store;
         IStoreEvents events;
         bool connecting;
+        // set while Restore purchases runs
+        Action<bool> restored;
 
         UnityStore(string storeName) => this.storeName = storeName;
 
@@ -30,12 +32,12 @@ namespace Dustline.StoreSdk
         static void Register()
         {
             if (Application.platform == RuntimePlatform.IPhonePlayer)
-                CrystalShop.UseSdk(() => new UnityStore(AppleAppStore.Name));
+                GameStore.UseSdk(() => new UnityStore(AppleAppStore.Name));
             else if (Application.platform == RuntimePlatform.Android)
-                CrystalShop.UseSdk(() => new UnityStore(GooglePlay.Name));
+                GameStore.UseSdk(() => new UnityStore(GooglePlay.Name));
         }
 
-        public async void Connect(IReadOnlyList<CrystalPack> packs, IStoreEvents target)
+        public async void Connect(IReadOnlyList<StoreOffer> offers, IStoreEvents target)
         {
             events = target;
             if (connecting)
@@ -46,16 +48,20 @@ namespace Dustline.StoreSdk
                 if (store == null)
                 {
                     products = new List<ProductDefinition>();
-                    foreach (CrystalPack pack in packs)
-                        products.Add(new ProductDefinition(pack.Sku, ProductType.Consumable));
+                    foreach (StoreOffer offer in offers)
+                        products.Add(new ProductDefinition(offer.Sku, offer.OneTime ? ProductType.NonConsumable : ProductType.Consumable));
                     store = UnityIAPServices.StoreController(storeName);
                     // all of them before Connect: an open purchase of the last session can come at once
                     store.OnStoreConnected += OnConnected;
                     store.OnStoreDisconnected += failure => events.OnUnavailable(failure.Message);
-                    store.OnProductsFetched += _ => ReportPrices("no crystal pack is on sale");
+                    store.OnProductsFetched += _ => ReportPrices("nothing is on sale");
                     store.OnProductsFetchFailed += failure => ReportPrices(failure.FailureReason);
-                    store.OnPurchasesFetched += _ => { };
-                    store.OnPurchasesFetchFailed += failure => Debug.LogWarning("Open purchases could not be read: " + failure.Message);
+                    store.OnPurchasesFetched += OnPurchasesFetched;
+                    store.OnPurchasesFetchFailed += failure =>
+                    {
+                        Debug.LogWarning("Purchases could not be read: " + failure.Message);
+                        EndRestore(false);
+                    };
                     store.OnPurchasePending += OnPurchasePending;
                     store.OnPurchaseConfirmed += OnConfirmed;
                     store.OnPurchaseFailed += OnPurchaseFailed;
@@ -100,17 +106,56 @@ namespace Dustline.StoreSdk
                 store.ConfirmPurchase(order);
         }
 
+        // Apple brings the purchases of the account back to the device first. On Google Play that call does nothing, there
+        // (and for what Apple has finished) FetchPurchases lists what the account owns.
+        public void Restore(Action<bool> done)
+        {
+            restored = done;
+            store.RestoreTransactions((ok, error) =>
+            {
+                if (ok)
+                    store.FetchPurchases();
+                else
+                {
+                    Debug.Log("Restore failed: " + error);
+                    EndRestore(false);
+                }
+            });
+        }
+
+        void EndRestore(bool ok)
+        {
+            Action<bool> done = restored;
+            restored = null;
+            done?.Invoke(ok);
+        }
+
+        // Finished purchases of one-time offers. Open ones have come through OnPurchasePending already.
+        void OnPurchasesFetched(UnityEngine.Purchasing.Orders orders)
+        {
+            foreach (ConfirmedOrder order in orders.ConfirmedOrders)
+                if (StoreOffers.Get(ProductId(order)) is { OneTime: true })
+                    events.OnPending(Describe(order, true));
+            EndRestore(true);
+        }
+
+        static StorePurchase Describe(Order order, bool again) => new StorePurchase
+        {
+            Sku = ProductId(order),
+            TransactionId = order.Info.TransactionID,
+            Receipt = order.Info.Apple?.jwsRepresentation ?? order.Info.Receipt,
+            Restored = again
+        };
+
         void OnPurchasePending(PendingOrder order)
         {
             string id = order.Info.TransactionID;
             if (!string.IsNullOrEmpty(id))
                 open[id] = order;
-            events.OnPending(new StorePurchase
-            {
-                Sku = ProductId(order),
-                TransactionId = id,
-                Receipt = order.Info.Apple?.jwsRepresentation ?? order.Info.Receipt
-            });
+            // Apple reports restored purchases here too. What was paid but never handed out has come at the start already
+            // (ReportPrices), before anybody can press Restore.
+            bool again = restored != null && StoreOffers.Get(ProductId(order)) is { OneTime: true };
+            events.OnPending(Describe(order, again));
         }
 
         void OnConfirmed(Order order)
@@ -127,7 +172,7 @@ namespace Dustline.StoreSdk
             Debug.Log($"Purchase failed: {order.FailureReason} {order.Details}");
             StoreFailure failure = Translate(order.FailureReason);
             events.OnFailed(SkuOf(order), failure);
-            // the pack is paid already but was never finished: ask for it
+            // it is paid already: ask for it
             if (failure == StoreFailure.AlreadyPending)
                 store.FetchPurchases();
         }
@@ -162,7 +207,7 @@ namespace Dustline.StoreSdk
         static string SkuOf(Order order)
         {
             string id = ProductId(order);
-            return CrystalPacks.Get(id) != null ? id : null;
+            return StoreOffers.Get(id) != null ? id : null;
         }
 
         static string ProductId(Order order)
