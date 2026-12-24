@@ -115,7 +115,7 @@ namespace Dustline.Economy
 
         public static IEnumerable<EconomyContent.Item> Items => Throwables.Select(t => t.Item).Concat(Attachments.Select(a => a.Item));
 
-        // Traders: stock asset, level of the post, item. The thermal scope is only found, made or earned.
+        // Traders: stock asset, level of the post, item. The thermal scope is only found or made.
         public static readonly (string stock, int level, string item)[] Shelves =
         {
             ("Quartermaster", 1, "noise_maker"), ("Quartermaster", 2, "smoke_grenade"), ("Quartermaster", 3, "tripwire_mine"),

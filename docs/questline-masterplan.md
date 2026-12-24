@@ -1049,7 +1049,7 @@ Kapitel 16 gehört den kleinen Geschichten (10.15). Sein kleinstes Geheimnis: De
 | `Q-SD-03-01` | Antennenwald | `PLACE` | 3× `transmitter` (ausgegeben) auf Kirchturm, Supermarktdach und Schuldach anbringen | 220 Coins · `stash_map_suburbs` · XP XL |
 | `Q-SD-03-02` | Klonkrieger | `HANDIN` | 2× `circuit_board`, 1× `transmitter`, 2× `copper_wire` (204) | 180 Coins · `control_keycard` · XP L |
 | `Q-SD-03-03` | Datenleck | `HANDIN` | 3× `raider_orders`, 1× `encrypted_phone` (145) | 200 Coins · XP L |
-| `Q-SD-03-04` | Terminals ⏱ | `MULTI` | In einem Raid 3 Funkterminals je 20 Sekunden bedienen (Supermarkt-Büro, Schulbüro, Kneipe), `raid_minutes<=6` | 320 Coins · `scope_thermal` · XP XL |
+| `Q-SD-03-04` | Terminals ⏱ | `MULTI` | In einem Raid 3 Funkterminals je 20 Sekunden bedienen (Supermarkt-Büro, Schulbüro, Kneipe), `raid_minutes<=6` | 320 Coins · `scope_2x` · XP XL |
 
 > **OFFER `Q-SD-03-01` – Scrap Dealer:** „Drei hohe Punkte, drei Sender, ein Netz. Ich seh dann, wer sich im Raid wohin bewegt, und kann dich besser bezahlen. Und bevor du fragst: Auf dem Kirchturm sitzt ein Schütze. Nicht mein Problem.“\
 > **TURNIN `Q-SD-03-01` – Scrap Dealer:** „Das Signal steht. Jetzt weiß ich, wo die Kisten liegen, bevor die Raider sie finden. Kindchen, ich muss dich öfter einladen.“\

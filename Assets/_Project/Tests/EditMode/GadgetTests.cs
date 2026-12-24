@@ -354,6 +354,9 @@ namespace Dustline.Tests
                 Assert.GreaterOrEqual(low, item.Sell * recipe.Count, item.Id + " makes money out of nothing");
                 if (item.Buy > 0)
                     Assert.Less(low, item.Buy * recipe.Count, item.Id + ": nobody would make it");
+                // like LootLevelTests.Forge_IsTheCheapWayToGoodGear, before the assets exist
+                if (item.Buy > 0 && item.Category == ItemCategory.Equipment && item.Rarity >= Rarity.Rare)
+                    Assert.LessOrEqual(recipe.Coins + recipe.Parts.Sum(p => p.count * worth[p.id].buy), item.Buy * 0.8f, item.Id);
             }
         }
 

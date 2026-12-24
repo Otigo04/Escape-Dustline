@@ -143,13 +143,13 @@
     {
       "id": "Q-SD-03-04", "giver": "scrap_dealer", "chapter": 3, "name": "Terminals", "type": "MULTI", "level": 4, "maps": [ "suburbs" ], "one_raid": true, "raid_minutes": 6,
       "offer": "The raiders have radio terminals for their orders. Three of them, twenty seconds each. If you are quick, it is all over before they get it. Six minutes, child, in one raid.",
-      "turnin": "Their net is mine now. Take the scope, it sees warm bodies at night.",
+      "turnin": "Their net is mine now. Take the scope, then you see them before they see you.",
       "objectives": [
         { "kind": "VISIT", "place": "s_market_office", "hold": 20 },
         { "kind": "VISIT", "place": "s_school_office", "hold": 20 },
         { "kind": "VISIT", "place": "s_pub", "hold": 20 }
       ],
-      "reward": { "coins": 160, "xp_tier": "XL", "items": [ { "item": "scope_thermal", "count": 1 } ] }
+      "reward": { "coins": 160, "xp_tier": "XL", "items": [ { "item": "scope_2x", "count": 1 } ] }
     },
 
     {

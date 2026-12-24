@@ -23,6 +23,13 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Bauen:** `Dustline/Build Keys`. Ohne diesen Lauf gibt es keine Schlüssel, dann bleiben alle Räume offen.
 - **Noch nicht im Spiel angesehen.** Im Log nach `[Keys]` suchen: dort steht, welcher Raum offen bleibt oder einen zweiten Weg hinein hat.
 
+## 24.12. abends: Wurfwaffen, Visiere, Schalldämpfer (Branch `fb2/gadgets`)
+
+- **Stand:** 5 Wurfwaffen, 4 Visiere, 3 Schalldämpfer, neuer Platz `EquipSlot.Muzzle` (Nummer 7, am Ende). Alle Zahlen in `Economy/GadgetPlan.cs`, Rezepte in `ForgeRecipes.cs`.
+- **Regeln:** Rauch in `Combat/SmokeCloud.cs`, Blenden in `FlashStatus.cs`. Bosse sind nach jedem Festhalten (Blitz oder Strom) 10 s immun. Was auf welche Waffe passt: `Loot/WeaponFit.cs`. Was nicht passt, bleibt dran und wirkt nicht.
+- **Bauen:** `Dustline/Build Gadgets`. Ohne diesen Lauf gibt es die Items nicht. Die Quest „Terminals“ (Level 4) gibt jetzt das 2x Scope statt des Thermal Scope: Episches kommt erst ab Level 14.
+- **Noch nicht in Unity angesehen**, die Tests mit Unity-Objekten sind noch nicht gelaufen. Zehn Sounds fehlen (`SOUND-LISTE.md`), bis dahin bleiben sie still oder nehmen eine leise Ersatzaufnahme.
+
 ## 24.12. nachts, PC: Rust Harbor steht in Unity (Branch `harbor`)
 
 - **Stand:** Karte gebaut („everything reachable“), Spec `docs/superpowers/specs/2026-12-23-rust-harbor-design.md`, gemeinsame Zahlen in `Raid/Harbor/HarborPlan.cs`. Nicht in `main`, keine Version gebaut.

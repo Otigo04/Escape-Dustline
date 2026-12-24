@@ -21,6 +21,8 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 - **Die Welt fühlt sich echter an:** dichter Waldrand statt unsichtbarer Wand, runde Teiche mit Schilf, Türen, die aufschwingen, Tiere mit richtigen Beinen, dunklere Nächte und eine Taschenlampe, die etwas bringt.
 - **Dinge zum Benutzen:** Funkgerät (ruft ein Versorgungsflugzeug), Wasserpumpe, Plattenspieler, Lagerfeuer.
 - **Neuer Shop** mit Build, SHOP und Trading, dazu Bundles. Das Founder Bundle hat einen Skin für alle Waffen, den es sonst nicht gibt.
+- **Taktik statt nur Bumm:** Rauchgranate, Blendgranate, Lärmdose, Haftbombe und Mine. Im Rauch verlieren dich die Raider und schießen dorthin, wo du eben noch warst.
+- **Vier neue Visiere** (Holo, 3x, 6x, Wärmebild) **und drei Schalldämpfer** mit eigenem Platz an der Waffe. Gedämpfte Schüsse hört nur, wer nah dran ist.
 
 ---
 
