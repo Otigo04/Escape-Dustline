@@ -5,19 +5,15 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
-## Nächster Build (nach 0.6.9)
-
-- **Alles läuft etwas ruhiger.** Du, alle Gegner und die Wölfe gehen gut 20 Prozent langsamer, die Schritte passen dazu. Förderbänder und der führerlose Mähdrescher sind mitgebremst. Kugeln, Ausweichrolle und die Sturmangriffe der Bosse bleiben so schnell wie vorher.
-- **Events melden sich leise.** Statt des großen Schilds in der Bildmitte steht ein kleiner Hinweis unter der Raid-Uhr.
-- **Aufgeräumt:** „Report a bug“ im Rucksack ist nicht mehr abgeschnitten, und die Leiste beim Umbauen des Lagers ist so breit wie ihr Inhalt.
-
 ## Alpha 0.6.9 (Build 13) – 24.12.2026 (Android, das große Feedback-Update)
 
 **Thema: Ein Freund hat 0.6.1 rund dreieinhalb Stunden gespielt, und wir haben fast alles umgebaut, was ihn gestört hat**
 
+- **Alles läuft etwas ruhiger.** Du, alle Gegner und die Wölfe gehen gut 20 Prozent langsamer, die Schritte passen dazu. Förderbänder und der führerlose Mähdrescher sind mitgebremst. Kugeln, Ausweichrolle und die Sturmangriffe der Bosse bleiben so schnell wie vorher.
+- **Aufgeräumt:** „Report a bug“ im Rucksack ist nicht mehr abgeschnitten, und die Leiste beim Umbauen des Lagers ist so breit wie ihr Inhalt.
 - **Mehr los in Valeria.** 22 neue kleine Orte zwischen den Häusern: Fußballplatz, Spielplatz, Markt, Feldlazarett, Gewächshaus, Autofriedhof und mehr. Dazu drei neue Patrouillen, mehr Tiere und manchmal zwei Schießereien, die ohne dich anfangen.
 - **Eigene Events in Valeria und den Suburbs.** Je fünf neue, zwei pro Raid: ein Heuwagen ohne Bremse, flüchtende Hühner, ein Händler mit Radbruch, ein Eiswagen im Dienst, ein Schlussverkauf von genau 60 Sekunden. Wer neu ist, bekommt in Valeria nur die friedlichen.
-- **Events sind nicht mehr zu übersehen.** Großer Hinweis mit Glocke, und unter der Raid-Uhr steht, wie weit es bis dorthin ist, auf allen zehn Karten.
+- **Events sind nicht mehr zu übersehen.** Kleiner Hinweis unter der Raid-Uhr mit Glocke, und unter der Raid-Uhr steht, wie weit es bis dorthin ist, auf allen zehn Karten.
 - **Neue gemalte Bilder überall.** Jeder der zwölf Bosse hat im Codex und in den Quests sein eigenes Gesicht, jede Aufgabenart und jedes Event ein eigenes Symbol. Kristallpakete, Bundles, Kisten, Ausrüstung, Wurfwaffen und Deko sind neu gemalt, die Schneiderei hat endlich ein Porträt, und auch die letzten vier Karten haben ein Bild.
 - **Quests zeigen den Weg.** Wo du suchen oder kämpfen sollst, steht jetzt auch auf der Karte, und am Ende der richtige Ausgang. Der Schuppen hinter der Kapelle zählt für die Quest, die dir seinen Schlüssel gibt. „Recall“ braucht drei statt vier Waffenkoffer. Ein paar Dialoge passen besser zusammen.
 - **Schlüssel lohnen sich überall.** Der Schuppen hinter der Kapelle und das letzte Pfahlhaus im Hafen sind jetzt wirklich abgeschlossen, und kleine Hinterzimmer haben die volle Beute.
