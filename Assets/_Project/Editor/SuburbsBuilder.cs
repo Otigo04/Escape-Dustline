@@ -303,7 +303,8 @@ namespace Dustline.EditorTools
                     go.GetComponent<Renderer>().sharedMaterial = material;
                 }
 
-                Part(PrimitiveType.Cube, new Vector3(0.1f, 0.006f, 0f), new Vector3(1.2f, 0.01f, 2.1f), Vector3.zero, stain);
+                // its top 3 mm above the lawn of the park
+                Part(PrimitiveType.Cube, new Vector3(0.1f, 0.008f, 0f), new Vector3(1.2f, 0.01f, 2.1f), Vector3.zero, stain);
                 Part(PrimitiveType.Capsule, new Vector3(0f, 0.16f, 0.1f), new Vector3(0.55f, 0.85f, 0.3f), new Vector3(90f, 0f, 0f), tarp);
                 Part(PrimitiveType.Cube, new Vector3(0f, 0.05f, 0.15f), new Vector3(0.9f, 0.08f, 1.7f), new Vector3(0f, 4f, 0f), tarp);
                 Part(PrimitiveType.Cube, new Vector3(-0.12f, 0.08f, -0.88f), new Vector3(0.13f, 0.16f, 0.26f), new Vector3(0f, -8f, 0f), boots);

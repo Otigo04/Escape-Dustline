@@ -1066,7 +1066,7 @@ namespace Dustline.Raid
             new Container { Kind = "Footlocker", Zone = IndustrialZone.Factory, At = new Vector2(21.75f, -21f), Floor = 0 },
             new Container { Kind = "DuffelBag", Zone = IndustrialZone.Factory, At = new Vector2(40.75f, -9.25f), Floor = 0 },
             new Container { Kind = "MedicalBox", Zone = IndustrialZone.Factory, At = new Vector2(40.75f, -21f), Floor = 1 },
-            new Container { Kind = "Footlocker", Zone = IndustrialZone.Factory, At = new Vector2(19f, -21f), Floor = 1 },
+            new Container { Kind = "Footlocker", Zone = IndustrialZone.Factory, At = new Vector2(23.25f, -21f), Floor = 1 },
             new Container { Kind = "MedicalBox", Zone = IndustrialZone.Factory, At = new Vector2(64.75f, -21f), Floor = 0 },
             new Container { Kind = "WeaponCase", Zone = IndustrialZone.Factory, At = new Vector2(49f, -9.25f), Floor = 0 },
             new Container { Kind = "SupplyCrate", Zone = IndustrialZone.PowerPlant, At = new Vector2(-103f, 13f), Floor = 0 },

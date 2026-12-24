@@ -1981,7 +1981,8 @@ def mold_stack(k, w, d, h):
 @piece("Slag_Channel", (6, 2, .3), budget=600, col=False)
 def slag_channel(k, w, d, h):
     """Walkable gutter with sloped banks (Deck_): cooled crust, a few glowing cracks."""
-    prof = [(-d / 2, 0), (d / 2, 0), (d / 2 - .4, h - .02), (.42, h - .02), (.3, .12), (-.3, .12), (-.42, h - .02), (-d / 2 + .4, h - .02)]
+    # the bottom stays 2 cm below the glow: the weathering moves it by up to 1 cm
+    prof = [(-d / 2, 0), (d / 2, 0), (d / 2 - .4, h - .02), (.42, h - .02), (.3, .105), (-.3, .105), (-.42, h - .02), (-d / 2 + .4, h - .02)]
     k.p("brick_d/conc_d", prof, w, (0, 0, 0)).name = "Deck_Channel"
     n = 6
     for s in (-1, 1):

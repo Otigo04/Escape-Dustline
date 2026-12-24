@@ -16,7 +16,7 @@ namespace Dustline.EditorTools
     {
         // over the ground, at least 2 mm apart (the dirt tracks lie between, CheckpointBuilder.Tracks.cs), all below the floors
         // of the houses (MapFloor.Top). Marks and puddles are in the west, streets in the east: they never meet
-        const float TroddenHeight = 0.0028f, WornHeight = 0.0052f, StreetEdgeHeight = 0.015f, StreetHeight = 0.0174f, MarkHeight = 0.015f, PuddleHeight = 0.0176f;
+        const float TroddenHeight = 0.0028f, WornHeight = 0.0052f, StreetEdgeHeight = 0.0158f, StreetHeight = 0.0174f, MarkHeight = 0.015f, WarningHeight = 0.0163f, PuddleHeight = 0.0176f;
         // the river is full to the brim: raft, boat and piers are built for a water line at 0
         const float WaterHeight = -0.06f, BedHeight = -1.1f, BankSlope = 2.2f;
 
@@ -209,7 +209,7 @@ namespace Dustline.EditorTools
                 for (float z = -5f; z < 5f; z += 1.25f)
                     warn.Add(x, z, x + 1.4f, z + 0.6f);
             Sheet(level, "Ground Paint", paint, MarkHeight, Mat("Checkpoint_Paint", Hex(0xC9C6BB)));
-            Sheet(level, "Ground Warning", warn, MarkHeight, Mat("Checkpoint_Warning", Hex(0xC79A2C)));
+            Sheet(level, "Ground Warning", warn, WarningHeight, Mat("Checkpoint_Warning", Hex(0xC79A2C)));
         }
 
         sealed class Quads
