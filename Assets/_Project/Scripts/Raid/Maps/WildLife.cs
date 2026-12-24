@@ -13,7 +13,8 @@ namespace Dustline.Raid
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class WildLife : MonoBehaviour
     {
-        public enum Map { Suburbs, Valeria }
+        // Spots: a map without animals in its scene, MapLife says who lives where
+        public enum Map { Suburbs, Valeria, Spots }
 
         [SerializeField] Map map;
         [SerializeField] GameObject catModel;
@@ -72,13 +73,26 @@ namespace Dustline.Raid
         NavMeshPath path;
         readonly RaycastHit[] felt = new RaycastHit[8];
 
+        List<LifeSpot> given;
+
+        // Before Start, for a map that has no animals of its own.
+        public void Setup(LifeContent content, List<LifeSpot> spots)
+        {
+            map = Map.Spots;
+            given = spots;
+            catModel = content.cat;
+            dogModel = content.dog;
+            crowModel = content.crow;
+            henModel = content.hen;
+        }
+
         void Start()
         {
             cam = Camera.main;
             path = new NavMeshPath();
             PlayerController controller = FindAnyObjectByType<PlayerController>();
             player = controller != null ? controller.transform : null;
-            foreach (LifeSpot spot in map == Map.Valeria ? ValeriaDressing.Life() : SuburbsDressing.Life())
+            foreach (LifeSpot spot in given ?? (map == Map.Valeria ? ValeriaDressing.Life() : SuburbsDressing.Life()))
             {
                 switch (spot.Kind)
                 {
@@ -155,7 +169,18 @@ namespace Dustline.Raid
             walkers.Add(w);
         }
 
-        float GroundAt(Vector3 p) => map == Map.Suburbs ? SuburbsLayout.GroundHeight(p) : 0f;
+        float GroundAt(Vector3 p)
+        {
+            if (map != Map.Spots)
+                return map == Map.Suburbs ? SuburbsLayout.GroundHeight(p) : 0f;
+            // the other maps have quays, terraces and platforms: what is really under it. Its own height when there is nothing
+            int count = Physics.RaycastNonAlloc(p + Vector3.up * 0.7f, Vector3.down, felt, 1.6f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.NegativeInfinity;
+            for (int i = 0; i < count; i++)
+                if (!(felt[i].collider is CharacterController) && felt[i].normal.y > 0.6f)
+                    best = Mathf.Max(best, felt[i].point.y);
+            return float.IsNegativeInfinity(best) ? p.y : best;
+        }
 
         void AddCrow(Vector3 perch, float scale)
         {
@@ -266,6 +291,9 @@ namespace Dustline.Raid
             if (Flat(goal - w.At) < (last ? 0.01f : 0.12f))
                 w.Corner++;
             w.Height = Mathf.MoveTowards(w.Height, GroundAt(w.At), 0.9f * dt);
+            // up and down a ramp the next look at the ground starts from here
+            if (map == Map.Spots)
+                w.At.y = w.Height;
             Pose(w, time);
         }
 

@@ -26,12 +26,15 @@ namespace Dustline.Raid
 
         public static float Seconds => Lead + FallSeconds + SmokeSeconds;
 
-        // Null when the map has no crate to copy.
-        public static SupplyPlane Create(EventLoot loot, Vector3 at)
+        // Null when the map has no crate to copy. plain: a supply crate with what such a crate holds, nothing on top
+        // (MapLife, where anybody can call the plane).
+        public static SupplyPlane Create(EventLoot loot, Vector3 at, bool plain = false)
         {
-            LootContainer box = loot.Make(EventLoot.Weapons, at + Vector3.up * FlyHeight, Quaternion.Euler(0f, 30f, 0f), null);
+            LootContainer box = loot.Make(plain ? EventLoot.Crate : EventLoot.Weapons, at + Vector3.up * FlyHeight, Quaternion.Euler(0f, 30f, 0f), null);
             if (box == null)
                 return null;
+            if (plain)
+                box.SetBonus(null, 0, 0);
             var go = new GameObject("Supply Plane");
             var made = go.AddComponent<SupplyPlane>();
             made.target = at;
