@@ -78,10 +78,10 @@ namespace Dustline.UI
             foreach (Button pin in pins.Values)
                 pin.style.scale = scale;
             camp.style.scale = scale;
-            bool wider = !Mathf.Approximately(panelWidth, fit.Panel);
+            panel.EnableInClassList("tight", RaidPanelLayout.Tight(room.y));
             panel.style.width = panelWidth = fit.Panel;
             // the title takes its letters from the width
-            if (wider && title != null)
+            if (title != null)
                 title.style.fontSize = TitleSize(selected);
         }
 
@@ -89,7 +89,7 @@ namespace Dustline.UI
         Label title;
 
         // clear of the close button in the corner
-        float TitleSize(RaidMap place) => WorldMapLayout.TitleSize(place.Name.Length, panelWidth - 140f, 62f);
+        float TitleSize(RaidMap place) => WorldMapLayout.TitleSize(place.Name.Length, panelWidth - 140f, RaidPanelLayout.Tight(size.y) ? 54f : 62f);
 
         VisualElement Heading()
         {
@@ -205,23 +205,29 @@ namespace Dustline.UI
 
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.AddToClassList("wm-scroll");
-            scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
-            scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            // it ends after a whole line (KeepLinesWhole)
+            scroll.AddToClassList(ScrollLook.NoFadeClass);
             scroll.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
             DragScroll.Enable(scroll);
             if (!status.Open)
                 scroll.Add(LockNote(status));
+            else
+                foreach (string warning in Warnings())
+                    scroll.Add(UiKit.Text(warning, "row-warn", "wm-warn"));
             scroll.Add(UiKit.Text(place.Description, "rs-desc", "wm-desc"));
-            var facts = UiKit.Div("rs-facts");
-            facts.Add(Fact("Enemies", place.Enemies));
-            facts.Add(Fact("Boss", place.Boss));
-            scroll.Add(facts);
-            if (status.Open)
-                scroll.Add(Loadout());
-            panel.Add(scroll);
+            scroll.Add(Fact("Enemies", place.Enemies));
+            scroll.Add(Fact("Boss", place.Boss));
+            var text = UiKit.Div("wm-text");
+            text.Add(scroll);
+            KeepLinesWhole(text, scroll);
+            panel.Add(text);
 
+            // gear and day or night always stand there whole, only the text above gives way
             if (status.Open)
+            {
+                panel.Add(Loadout());
                 panel.Add(TimeChoice());
+            }
 
             var actions = UiKit.Div("wm-actions");
             if (status.Open)
@@ -236,6 +242,40 @@ namespace Dustline.UI
             go.SetEnabled(RaidDeploy.Allowed(Ctx.State, place));
             actions.Add(go);
             panel.Add(actions);
+        }
+
+        // Ends the text after a whole line, however much room the screen leaves for it.
+        static void KeepLinesWhole(VisualElement room, ScrollView scroll)
+        {
+            var breaks = new List<float>();
+            void Fit()
+            {
+                float height = room.layout.height;
+                if (!(height > 0f) || !(scroll.contentContainer.layout.height > 0f))
+                    return;
+                breaks.Clear();
+                foreach (VisualElement part in scroll.Children())
+                    AddBreaks(part, breaks);
+                height = RaidPanelLayout.Snap(height, breaks);
+                if (Mathf.Abs(height - scroll.resolvedStyle.height) > 0.5f)
+                    scroll.style.height = height;
+            }
+            room.RegisterCallback<GeometryChangedEvent>(e => Fit());
+            scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(e => Fit());
+        }
+
+        // The lower edges of the lines of a text, or of a whole row.
+        static void AddBreaks(VisualElement part, List<float> breaks)
+        {
+            if (part is Label label && !string.IsNullOrEmpty(label.text))
+            {
+                float line = label.MeasureTextSize("X", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+                float top = part.layout.y + part.resolvedStyle.paddingTop;
+                int lines = line > 0f ? Mathf.RoundToInt(part.contentRect.height / line) : 1;
+                for (int i = 1; i < lines; i++)
+                    breaks.Add(top + part.contentRect.height * i / lines);
+            }
+            breaks.Add(part.layout.yMax);
         }
 
         void Deploy(RaidMap place)
@@ -324,7 +364,7 @@ namespace Dustline.UI
             return row;
         }
 
-        // What you take along, and what is wrong with it.
+        // What you take along.
         VisualElement Loadout()
         {
             var equipment = Ctx.State.Equipment;
@@ -366,25 +406,31 @@ namespace Dustline.UI
 
             string summary = weapon == null
                 ? "No weapon equipped. Open the storage and put one on first."
-                : $"Armor {Mathf.RoundToInt(equipment.DamageReduction * 100f)}%   |   {rounds} rounds   |   {grenades} {(grenades == 1 ? "grenade" : "grenades")}   |   {meds} {(meds == 1 ? "med" : "meds")}   |   backpack {pack.UsedCells}/{pack.Capacity}";
-            // the warnings go above the slots, so they are seen without scrolling
-            int warnings = 0;
+                : $"Armor {Mathf.RoundToInt(equipment.DamageReduction * 100f)}%  |  {rounds} rounds  |  {grenades} {(grenades == 1 ? "grenade" : "grenades")}  |  {meds} {(meds == 1 ? "med" : "meds")}  |  backpack {pack.UsedCells}/{pack.Capacity}";
             box.Add(UiKit.Text(summary, weapon == null || rounds == 0 ? "row-warn" : "rs-summary"));
-            if (weapon != null && rounds == 0 && weapon.AmmoType != AmmoType.None)
-                box.Insert(warnings++, UiKit.Text("No rounds packed for this weapon.", "row-warn"));
+            return box;
+        }
 
-            foreach (string line in Dustline.Profile.GearWear.Warnings(equipment))
-                box.Insert(warnings++, UiKit.Text(line, "row-warn"));
+        // What is wrong with the loadout, above the description so it is seen without scrolling.
+        List<string> Warnings()
+        {
+            var lines = new List<string>();
+            var weapon = Ctx.State.Equipment.Weapon;
+            if (weapon != null && weapon.AmmoType != AmmoType.None && Ctx.State.Backpack.CountAmmo(weapon.AmmoType) == 0)
+                lines.Add("No rounds packed for this weapon.");
 
             // loot that finds no room at the end is only kept as far as the backpack goes
             GridInventory storage = Ctx.State.Storage;
             int free = storage.Capacity - storage.UsedCells;
             if (free <= StorageWarning)
-                box.Insert(warnings++, UiKit.Text(free <= 0
-                    ? "Storage is full! Loot has to stay in your backpack or is left behind. Sell something at a trader first."
-                    : $"Storage almost full: {free} cells left. Sell loot at a trader before you go.", "row-warn"));
+                lines.Add(free <= 0 ? "Storage is full! Sell something at a trader first." : $"Storage almost full: {free} cells left.");
 
-            return box;
+            List<string> worn = Dustline.Profile.GearWear.Warnings(Ctx.State.Equipment);
+            if (worn.Count > 2)
+                lines.Add($"{worn.Count} pieces of your gear are worn out - repair at the Forge");
+            else
+                lines.AddRange(worn);
+            return lines;
         }
     }
 }

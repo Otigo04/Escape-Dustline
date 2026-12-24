@@ -74,17 +74,21 @@
 .wm-panel .rs-diff { flex-shrink: 0; font-size: 28px; }
 .wm-tagline { font-size: 29px; color: rgb(240, 232, 220); margin: 0 0 0 12px; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
 
-.wm-scroll { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
-.wm-desc { font-size: 29px; margin: 0 0 8px 0; }
-.wm-panel .rs-fact { align-items: flex-start; }
-.wm-panel .rs-fact-label { width: 130px; flex-shrink: 0; font-size: 28px; }
-.wm-panel .rs-fact-value { font-size: 31px; }
-.wm-panel .rs-loadout { margin: 4px 0 8px 0; padding: 8px 12px; }
+/* the only part that gives way (RaidPanelLayout has these sizes): the scroll view inside ends after a whole line */
+.wm-text { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; overflow: hidden; }
+.wm-scroll { flex-grow: 0; flex-shrink: 0; height: 100%; }
+.wm-desc { font-size: 29px; margin: 0 0 8px 0; padding: 0; flex-shrink: 0; }
+.wm-warn { margin: 0 0 4px 0; padding: 0; white-space: normal; flex-shrink: 0; }
+.wm-panel .rs-fact { align-items: center; min-height: 38px; margin: 0; flex-shrink: 0; }
+.wm-panel .rs-fact-label { width: 124px; flex-shrink: 0; font-size: 28px; margin: 0; padding: 0; }
+.wm-panel .rs-fact-value { font-size: 30px; margin: 0; padding: 0; }
+.wm-panel .rs-loadout { margin: 6px 0 4px 0; padding: 8px 12px; flex-shrink: 0; }
 .wm-panel .rs-slots { justify-content: space-between; }
 .wm-panel .inv-slot.gear.rs-slot { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 132px; height: 84px; margin: 2px; }
 .wm-panel .rs-slot .inv-icon { width: 66px; height: 66px; }
 .wm-panel .row-warn { font-size: 28px; }
-.wm-panel .rs-summary { font-size: 29px; white-space: normal; }
+.wm-panel .rs-summary { font-size: 29px; white-space: normal; margin: 0; padding: 0; }
+.wm-panel .rs-loadout .row-warn { margin: 0; padding: 0; }
 
 .wm-lock {
     flex-direction: row; align-items: center; min-height: 72px; margin: 0 0 12px 0; padding: 8px 16px; border-radius: 16px; flex-shrink: 0;
@@ -101,3 +105,9 @@
 .wm-actions .btn.wm-pack { width: 42%; max-width: 330px; height: 100px; margin: 0 10px 0 0; padding: 0 8px 6px 8px; flex-shrink: 0; }
 .wm-actions .btn.wm-deploy { flex-grow: 1; flex-shrink: 1; height: 104px; margin: 0; padding: 0 12px 8px 12px; font-size: 52px; }
 .wm-actions .btn.wm-deploy .btn-label { font-size: 52px; }
+
+/* flat phones (RaidPanelLayout.TightBelow): a lower picture and lower buttons, so the text has room */
+.wm-panel.tight .wm-banner { height: 128px; }
+.wm-panel.tight .wm-time .segment { height: 76px; font-size: 38px; }
+.wm-panel.tight .wm-actions .btn.wm-pack { height: 88px; }
+.wm-panel.tight .wm-actions .btn.wm-deploy { height: 92px; font-size: 48px; }
