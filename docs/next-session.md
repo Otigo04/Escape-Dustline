@@ -27,7 +27,20 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Neu beim Bauen:** `Build Keys` und `Build Raider Camps` sind nötig. `Plant Forest Around Raid Map` nicht mehr ausführen, es holt den alten Wald zurück. `Audit All Maps` meldet jetzt auch ROOM, DOOR, STAIR und INWALL.
 - **Porträts** von Mara, Quartermaster und Scrap Dealer sind gezeichnet; `Render NPC Portraits` lässt sie in Ruhe.
 
-## 24.12. abends: vierte Runde (Branch `feedback-0.6.1`, gepusht, hier weitermachen)
+## 24.12. spätabends, PC: Events, Kisten-Knopf, Gemini-Liste (Branch `feedback-0.6.1`, hier weitermachen)
+
+- **Events geprüft:** Alle zehn Karten im Zeitraffer gespielt, die geplanten Events starten überall von selbst (Valeria und Suburbs je zwei). Der Tester hat 0.6.1 gespielt: dort gab es in Valeria und den Suburbs noch keine eigenen Events, die anderen Karten öffnen erst ab Level 7. Dazu war der Hinweis klein, kurz und ohne Ton.
+- **Neuer Event-Hinweis:** `RaidEscalation.AnnounceEvent` statt `Announce`, großes Banner für 6 s mit Glocke (`harbor_buoy_bell`, Klang noch von niemandem angehört), Entfernung unter der Uhr (`MinimapView.EventLine`).
+- **Kisten-Knopf „To cases“** (vorher „Sort into cases“): nimmt Beute aus dem Rucksack mit, packt die Kiste bei Lücken neu, nennt volle Kisten.
+- **Festungen:** Wandteile mit gepackten Normalen ließ `CombineMeshes` weg, `RaiderCamps.Merge` entpackt sie jetzt.
+- **Suburbs-Events und Heuwagen** im Spiel angesehen: starten, enden, Kiste am Schluss ist da.
+- **Offen, Schlüsselräume:** Im Log fehlen Plätze für Kisten (Valeria `valeria_store_key`, Suburbs `suburbs_office_key`, `suburbs_pharmacy_key`), und `valeria_chapel_key` blieb in einem Raid offen (kein Platz für die Hütte).
+- **Bilder von Orhan sind da und eingebaut** (94 Icons und das Porträt der Schneiderei). Quellen: `Icon Dump/sheet_*` (nur lokal, nicht im Repo), Zuordnung in `tools/sheets/mapping.json`. `tools/slice_sheets.py` stellt jetzt auch weiße Hintergründe frei (`glow`, `holes`, `stop` je Icon). Event-Symbole: `EventIcons`, Bosse: `UiKit.BossIcon`, Test: `IconTests`.
+- **Kartenbilder** für Quarry, Harbor, Old Town und Checkpoint aus dem Spiel gerendert (`Resources/UI/map_*.png`).
+- **Gemalt, aber noch ohne Platz im Spiel** (`sheet_07`, `sheet_09`, `sheet_10`): Bärenfalle, Streugranate, Mörser-Peilsender, neun Tag-Abzeichen, Karawane, Tauschbrett, Sammlung, Werkbank.
+- **Noch im 3D-Look:** `biker_helmet` (das gelieferte Bild ist schwarz, der Helm im Spiel rot), `shock_grenade`, `welding_mask`.
+
+## 24.12. abends: vierte Runde (Branch `feedback-0.6.1`, gepusht)
 
 - **Als Nächstes:** alle EditMode-Tests laufen lassen (zuletzt 3075 grün, das war vor den Events; danach nur Event- und Cheat-Tests, 33 grün, und danach kam noch die Bretter-Korrektur), Suburbs-Events im Spiel ansehen, Heuwagen bis zum Ende rollen lassen (Kiste am Schluss), dann Handy-Version bauen und die Bildrate messen. Merge nach `main` erst auf Orhans Ansage.
 - **Events in Valeria und Suburbs:** je 5, zwei pro Raid (`Raid/Valeria`, `Raid/Suburbs`, `Raid/Places`). Alle fünf in Valeria liefen im Spiel, die in Suburbs hat noch niemand gesehen. Heuwagen und Eiswagen fahren verstreute Bretter um (`PlaceRide.Smash`). Zum Testen: Cheat-Menü, Reiter Events.
