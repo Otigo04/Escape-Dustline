@@ -2,6 +2,7 @@
 """Checks every quest in Resources/Quests against the real sources of the game, without Unity.
 
     python tools/quest_audit.py            prints the problems, exit code 1 if there are any
+    python tools/quest_audit.py --lines    the stories (quests.lines.json) per person, with the level every step opens at
     python tools/quest_audit.py --list     one line per quest as well (level it opens at, maps, what it asks for)
 
 What it reads: the quest files, QuestData.cs (fields, kinds, conditions), RaidMaps.cs, the layouts (containers, exits),
@@ -242,7 +243,7 @@ def heeds(kind, cond):  # QuestKinds.Heeds
 
 # ----- the quests -----
 
-quests, places, order = {}, {}, []
+quests, places, order, lines = {}, {}, [], []
 for path in sorted(glob.glob(os.path.join(ROOT, "Resources", "Quests", "*.json"))):
     name = os.path.basename(path)
     if not os.path.exists(path + ".meta"):
@@ -261,12 +262,50 @@ for path in sorted(glob.glob(os.path.join(ROOT, "Resources", "Quests", "*.json")
             bad(name, f"quest {q['id']} comes twice")
         quests[q["id"]] = q
         order.append(q)
+    lines += pack.get("lines", [])
 
 
 def known(where, thing, cls):
     for key in thing:
         if key not in fields[cls]:
             bad(where, f"field '{key}' is not in {cls}, Unity drops it silently")
+
+
+# the stories: every step waits for the one before it (QuestPack.Link)
+in_line = {}
+for line in lines:
+    w = f"line {line.get('id')}"
+    known(w, line, "Storyline")
+    if not line.get("name") or len(line["name"]) > 24:
+        bad(w, "no name, or one that does not fit beside the dots (24 letters)")
+    if not 3 <= len(line.get("quests", [])) <= 12:
+        bad(w, f"{len(line.get('quests', []))} quests, a story has 3 to 12")
+    for i, step in enumerate(line.get("quests", [])):
+        q = quests.get(step)
+        if not q:
+            bad(w, f"unknown quest {step}")
+            continue
+        if q["giver"] != line["giver"]:
+            bad(w, f"{step} is the quest of {q['giver']}")
+        if q.get("secret"):
+            bad(w, f"{step} is secret, those are found")
+        if step in in_line:
+            bad(w, f"{step} stands in {in_line[step]} already")
+        in_line[step] = line["id"]
+        if i and line["quests"][i - 1] not in q.setdefault("after", []):
+            q["after"].append(line["quests"][i - 1])
+for key in ("id", "name"):
+    for value in {l.get(key) for l in lines}:
+        if sum(l.get(key) == value for l in lines) > 1:
+            bad(f"line {value}", f"the {key} belongs to two lines")
+for q in order:
+    if not q.get("secret") and q["id"] not in in_line:
+        bad(q["id"], "stands in no line (quests.lines.json)")
+for giver in GIVERS:
+    if not os.path.exists(os.path.join(ROOT, "Resources", "Portraits", ("elder" if giver == "mara" else giver) + ".png")):
+        bad(giver, "gives quests and has no portrait")
+    if not any(l["giver"] == giver and not quests.get(l["quests"][0], {}).get("after") and quests.get(l["quests"][0], {}).get("level", 0) <= 1 for l in lines):
+        bad(giver, "has no story that can start at once")
 
 
 def objectives(q):
@@ -509,6 +548,19 @@ def check_reward(q, w):
         bad(w, f"pays {paid} for goods worth {goods}")
 
 
+# a story goes forward: a step that opens at a lower level than the one before it stands in the wrong place
+def own_level(q):
+    level = max([1, q.get("level", 0)] + [maps[m]["level"] for m in q.get("maps", []) if m in maps])
+    return max(level, ranks[q["giver"]][min(rank_of(q), len(ranks[q["giver"]])) - 1]) if q["giver"] in ranks else level
+
+
+for line in lines:
+    # a talk or a hand-in without a level or a map of its own simply follows the one before
+    steps = [quests[s] for s in line["quests"] if s in quests and (quests[s]["giver"] in ranks or quests[s].get("level") or quests[s].get("maps"))]
+    for a, b in zip(steps, steps[1:]):
+        if own_level(b) < own_level(a):
+            bad(f"line {line['id']}", f"{b['id']} (level {own_level(b)}) stands after {a['id']} (level {own_level(a)})")
+
 titles, names = {}, {}
 flags = {f for q in order for r in rewards(q) for f in r.get("flags", [])}
 for q in order:
@@ -597,6 +649,10 @@ for i in items.values():
     if i["category"] == QUEST and i["id"] not in used_items:
         bad(f"quest item {i['id']}", "no quest uses it")
 
+if "--lines" in sys.argv:
+    for giver in GIVERS:
+        for line in [l for l in lines if l["giver"] == giver]:
+            print(f"{giver:14} {line['name']:24} " + " > ".join(f"{quests[s]['name']} ({offered(quests[s])})" for s in line["quests"]))
 if "--list" in sys.argv:
     for q in order:
         print(f"{offered(q):3} {q['id']:14} {','.join(q.get('maps', [])) or '-':22} {q['name']}: " +
@@ -605,5 +661,5 @@ for line in notes:
     print("note   ", line)
 for line in problems:
     print("PROBLEM", line)
-print(f"{len(order)} quests, {len(places)} places, {len(items)} items, {crystals} of {cap} crystals: {len(problems)} problems")
+print(f"{len(order)} quests in {len(lines)} lines, {len(places)} places, {len(items)} items, {crystals} of {cap} crystals: {len(problems)} problems")
 sys.exit(1 if problems else 0)

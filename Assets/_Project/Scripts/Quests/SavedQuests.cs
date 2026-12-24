@@ -50,9 +50,10 @@ namespace Dustline.Quests
         public List<SavedOwed> owed = new List<SavedOwed>();
         // new quests the player has looked at in the journal or at the trader (they stop counting as new)
         public List<string> seen = new List<string>();
-        // the wave of quests that is open now (QuestBook.UpdateWave); older files lack it and get their first one
+        // the quests that are open now, offered or taken (QuestBook.UpdateOpen); one that is done leaves it when the next step
+        // of its line has been looked for
         public List<string> wave = new List<string>();
-        // quests of earlier waves that are still open
+        // up to 0.6.1 the open quests of earlier waves; now they are part of the list above
         public List<string> leftover = new List<string>();
         // the app was closed in the middle of a raid: the next QuestBook.Refresh breaks the running series (STREAK)
         public bool raidLost;
@@ -88,7 +89,10 @@ namespace Dustline.Quests
             owed.RemoveAll(o => o == null || string.IsNullOrEmpty(o.item) || o.count <= 0);
             tracked.RemoveAll(string.IsNullOrEmpty);
             wave.RemoveAll(string.IsNullOrEmpty);
-            leftover.RemoveAll(string.IsNullOrEmpty);
+            foreach (string id in leftover)
+                if (!string.IsNullOrEmpty(id) && !wave.Contains(id))
+                    wave.Add(id);
+            leftover.Clear();
         }
     }
 

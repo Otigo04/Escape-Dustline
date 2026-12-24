@@ -3,7 +3,7 @@
   "id": "quests.stories",
   "quests": [
     { "id": "Q-QM-15-01", "giver": "quartermaster", "chapter": 15, "rank": 1, "level": 3, "name": "Two Candles", "type": "MULTI", "maps": [ "valeria" ],
-      "offer": "There is a chapel in Valeria with half a roof. My first patient is buried behind it. I had no doctor's bag then, only a kitchen knife and hot water. I promised him a light, and then I was busy for years. Take two candles there, at night. Stay until your eyes get used to it.",
+      "offer": "The nights are quieter now, so I can ask you something. There is a chapel in Valeria with half a roof. My first patient is buried behind it. I had no doctor's bag then, only a kitchen knife and hot water. I promised him a light, and then I was busy for years. Take two candles there, at night. Stay until your eyes get used to it.",
       "turnin": "Did the wind blow them out? No? ... He was afraid of the dark, you know. A big man with hands like shovels. He told nobody but me. And now you. Keep it for yourself, runner.",
       "objectives": [
         { "kind": "PLACE", "item": "candle", "count": 2, "place": "v_chapel", "hold": 4 },
@@ -69,7 +69,7 @@
       ],
       "reward": { "coins": 300, "xp_tier": "L", "items": [ { "item": "scav_stim", "count": 1 } ] } },
     { "id": "Q-QM-15-03", "giver": "quartermaster", "chapter": 15, "rank": 3, "level": 9, "name": "Rain on Order", "type": "MULTI", "maps": [ "fields" ],
-      "offer": "In the Harvest Fields there is a long iron arm that walks in a circle and makes rain. It is so rusty that you hear it scream from the road. I have nine people with a cough from that dust. Put an oil can down at the pivot, somebody out there still turns it. And stay a bit. I want to know if it smells of rain.",
+      "offer": "The masks help. Rain would help more. In the Harvest Fields there is a long iron arm that walks in a circle and makes rain. It is so rusty that you hear it scream from the road. And I have nine people with a cough from that dust by now. Put an oil can down at the pivot, somebody out there still turns it. And stay a bit. I want to know if it smells of rain.",
       "turnin": "It does? ... (she opens the tent flap, although there is nothing to see) My mother said rain has no smell, it is only the ground saying thank you. She was not a scientist. But she was never wrong about laundry.",
       "objectives": [
         { "kind": "PLACE", "item": "oil_can", "count": 1, "place": "h_pivot", "hold": 4 },

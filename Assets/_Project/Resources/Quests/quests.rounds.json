@@ -279,7 +279,7 @@
       "reward": {"coins": 90, "xp_tier": "L", "items": [{"item": "scav_stim", "count": 1}]}
     },
     {
-      "id": "Q-WD-12-01", "giver": "weapon_dealer", "chapter": 12, "rank": 2, "level": 8, "name": "The King Is Dead, Again", "type": "BOSS", "maps": ["valeria"],
+      "id": "Q-WD-12-01", "giver": "weapon_dealer", "chapter": 12, "rank": 2, "level": 8, "name": "The King Is Dead, Again", "type": "BOSS", "maps": ["valeria"], "after": [ "Q-MAIN-2-02" ],
       "offer": "They crown a new Warlord every week, my friend. New head, same crown, same bad manners. Take it off three of them, at night, when he is holding court. After the third one they will think about a republic.",
       "turnin": "Three crowns. I could open a dentist's. Here, this hung over my bar. It wants to go hunting, and I only ever let it look.",
       "objectives": [

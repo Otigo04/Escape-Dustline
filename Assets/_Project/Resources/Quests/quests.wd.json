@@ -54,7 +54,7 @@
     },
     {
       "id": "Q-WD-02-02", "giver": "weapon_dealer", "chapter": 2, "name": "Lot 77", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
-      "offer": "Lot 77. The best batch I ever had. Armor piercing, in a case in the supermarket storeroom. Bring it, and I sell you some before my rules allow it.",
+      "offer": "The stock book says that one thing is still out there. Lot 77. The best batch I ever had. Armor piercing, in a case in the supermarket storeroom. Bring it, and I sell you some before my rules allow it.",
       "turnin": "Lot 77. Still sealed. You just earned yourself early access, runner.",
       "objectives": [
         { "kind": "FETCH", "item": "q_ammo_case", "maps": [ "suburbs" ], "places": [ "s_market_store" ] }
@@ -85,7 +85,7 @@
     },
 
     {
-      "id": "Q-WD-03-01", "giver": "weapon_dealer", "chapter": 3, "name": "Rumor Mill", "type": "HANDIN",
+      "id": "Q-WD-03-01", "giver": "weapon_dealer", "chapter": 3, "name": "Rumor Mill", "type": "HANDIN", "after": [ "Q-WD-02-03" ],
       "offer": "Rumor says the raiders' rifles come from an old depot. I want to know who tells that story. Bring me everything they write down.",
       "turnin": "(serial number 4400 jumps out at him) There it is. Okay. Sit down. I have to tell you something... no. Not yet. First I need an IOU back.",
       "objectives": [
@@ -116,7 +116,7 @@
     },
     {
       "id": "Q-WD-03-04", "giver": "weapon_dealer", "chapter": 3, "name": "Recall", "type": "SEARCH", "level": 4, "maps": [ "suburbs" ],
-      "offer": "Weapon cases in the suburbs. Open them. If the serial numbers start with 44, I want to know.",
+      "offer": "While he sweats, we count. Weapon cases in the suburbs. Open them. If the serial numbers start with 44, I want to know.",
       "turnin": "All of them. Four-four, four-four, four-four. My rifles. Every single one.",
       "objectives": [
         { "kind": "SEARCH", "count": 4, "maps": [ "suburbs" ], "container": "WeaponCase" }
@@ -260,7 +260,7 @@
     },
 
     {
-      "id": "Q-WD-07-01", "giver": "weapon_dealer", "chapter": 7, "rank": 4, "level": 20, "name": "Drum Roll", "type": "KILL", "maps": [ "industrial" ],
+      "id": "Q-WD-07-01", "giver": "weapon_dealer", "chapter": 7, "rank": 4, "level": 20, "name": "Drum Roll", "type": "KILL", "maps": [ "industrial" ], "after": [ "Q-WD-04-04" ],
       "offer": "Now the strong stuff, regular. The Drumbeat. A full drum, and nobody asks for a second round. Twenty in the factories.",
       "turnin": "I heard the beat all the way down here. I tapped my foot. Do not tell the Armor Dealer.",
       "objectives": [

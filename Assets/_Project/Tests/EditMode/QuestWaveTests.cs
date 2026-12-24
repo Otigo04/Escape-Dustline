@@ -8,8 +8,8 @@ using NUnit.Framework;
 
 namespace Dustline.Tests
 {
-    // Quests come in small waves (feedback 0.6.1: about 80 were open at once): never more than a handful, one wave after
-    // the other, and nobody ever gets stuck.
+    // Every person tells stories quest by quest (Storyline), and there is always something to do but never more than a handful
+    // (feedback 0.6.1: about 80 were open at once). Nobody ever gets stuck.
     public class QuestWaveTests
     {
         sealed class FakeWorld : IQuestWorld
@@ -81,6 +81,15 @@ namespace Dustline.Tests
             return QuestPack.Merge(packs);
         }
 
+        static QuestPack WithLines(QuestPack pack, params string[][] lines)
+        {
+            foreach (string[] quests in lines)
+                pack.lines.Add(new Storyline { id = "line_" + quests[0], giver = pack.Find(quests[0]).giver, name = quests[0], quests = quests.ToList() });
+            pack.Link();
+            Assert.IsEmpty(QuestPack.Validate(pack));
+            return pack;
+        }
+
         static List<string> Offers(QuestBook book) => book.Journal(QuestStatus.Available).Select(q => q.id).ToList();
 
         static int Open(QuestBook book) =>
@@ -96,11 +105,11 @@ namespace Dustline.Tests
         // ----- small packs -----
 
         [Test]
-        public void Wave_IsTheStoryAndTwoTraders_TheNextOpensWhenOneIsLeft()
+        public void Start_TheStoryAndTwoTraders_NewOnesWhenOneIsLeft()
         {
             var world = new FakeWorld().RanksAt(1);
             QuestBook book = new QuestBook(Pack(
-                Quest("M1", QuestKinds.Mara), Quest("M2", QuestKinds.Mara, "M1"),
+                Quest("M1", QuestKinds.Mara),
                 Quest("W1", "weapon_dealer"), Quest("W2", "weapon_dealer"),
                 Quest("A1", "armor_dealer"), Quest("S1", "scrap_dealer"), Quest("Q1", "quartermaster")), new SavedQuests(), world);
 
@@ -109,46 +118,96 @@ namespace Dustline.Tests
             Assert.AreEqual("M1", first[0], "the story leads");
             Assert.AreEqual(3, first.Select(id => book.Def(id).giver).Distinct().Count(), "three different people");
 
-            List<string> teaser = book.NextWave().Select(q => q.id).ToList();
+            List<string> teaser = book.Teaser().Select(q => q.id).ToList();
             CollectionAssert.IsNotEmpty(teaser);
             CollectionAssert.IsEmpty(teaser.Intersect(first));
-            Assert.AreEqual(NextWaveNeed.AllButOne, book.NeedForNextWave());
             Finish(book, first[0]);
             CollectionAssert.AreEquivalent(first.Skip(1), Offers(book), "two are left: nothing new yet");
             Finish(book, first[1]);
             CollectionAssert.AreEquivalent(teaser.Append(first[2]), Offers(book), "what the teaser promised, and the one that is left stays");
-            Assert.AreEqual(NextWaveNeed.AllButOneOfTheNewest, book.NeedForNextWave());
         }
 
         [Test]
-        public void Leftovers_PileUpToTheCap_ThenNothingNewUntilThereIsRoom([Values(true, false)] bool taken)
+        public void Line_TheSamePersonGoesOnAtOnce()
         {
-            var quests = new List<QuestDef>();
-            for (int i = 0; i < 40; i++)
-                quests.Add(Quest("Q" + i, QuestKinds.Givers[i % QuestKinds.Givers.Length]));
-            QuestBook book = new QuestBook(Pack(quests.ToArray()), new SavedQuests(), new FakeWorld().RanksAt(1));
+            QuestPack pack = WithLines(Pack(Quest("W1", "weapon_dealer"), Quest("W2", "weapon_dealer"), Quest("W3", "weapon_dealer"),
+                Quest("A1", "armor_dealer"), Quest("S1", "scrap_dealer")), new[] { "W1", "W2", "W3" });
+            QuestBook book = new QuestBook(pack, new SavedQuests(), new FakeWorld().RanksAt(1));
 
-            // always leaves one of the newest wave
-            Offers(book);
-            for (int guard = 0; guard < 40 && book.Save.wave.Count(id => !book.IsDone(id)) > 1; guard++)
-            {
-                if (taken)
-                    foreach (string id in Offers(book))
-                        book.Accept(id);
-                Finish(book, book.Save.wave.First(id => !book.IsDone(id)));
-                Assert.LessOrEqual(Open(book), QuestBook.MaxOpen);
-            }
-            Assert.AreEqual(QuestBook.MaxOpen, Open(book));
-            Assert.AreEqual(NextWaveNeed.Room, book.NeedForNextWave());
-
-            List<string> open = book.Journal(QuestStatus.Active).Select(q => q.id).Concat(Offers(book)).ToList();
-            Finish(book, open[0]);
-            Assert.AreEqual(QuestBook.MaxOpen, Open(book), "one done, one new");
-            Assert.AreEqual(1, book.Journal(QuestStatus.Active).Select(q => q.id).Concat(Offers(book)).Except(open).Count());
+            CollectionAssert.AreEquivalent(new[] { "W1", "A1", "S1" }, Offers(book));
+            Assert.AreEqual("W2", book.NextStep(book.Def("W1")).id);
+            Finish(book, "W1");
+            CollectionAssert.AreEquivalent(new[] { "W2", "A1", "S1" }, Offers(book), "the next step, without waiting for the others");
+            Finish(book, "W2");
+            CollectionAssert.Contains(Offers(book), "W3");
+            Assert.IsNull(book.NextStep(book.Def("W3")));
         }
 
         [Test]
-        public void Wave_StaysTheSame_WhenLevelsAndRanksRise()
+        public void Line_AStepOpensTheLineOfSomebodyElse()
+        {
+            QuestPack pack = WithLines(Pack(Quest("W1", "weapon_dealer"), Quest("W2", "weapon_dealer"), Quest("S1", "scrap_dealer", "W1"), Quest("S2", "scrap_dealer"),
+                Quest("Q1", "quartermaster"), Quest("A1", "armor_dealer")), new[] { "W1", "W2" }, new[] { "S1", "S2" });
+            QuestBook book = new QuestBook(pack, new SavedQuests(), new FakeWorld().RanksAt(1));
+
+            CollectionAssert.DoesNotContain(Offers(book), "S1");
+            CollectionAssert.AreEqual(new[] { "S1" }, book.Opens(book.Def("W1")).Select(l => l.quests[0]));
+            Finish(book, "W1");
+            CollectionAssert.IsSubsetOf(new[] { "W2", "S1" }, Offers(book));
+        }
+
+        [Test]
+        public void Line_ThatNeedsALevel_SaysSoAndGoesOnByItself()
+        {
+            QuestPack pack = Pack(Quest("W1", "weapon_dealer"), Quest("W2", "weapon_dealer"), Quest("A1", "armor_dealer"), Quest("S1", "scrap_dealer"));
+            pack.Find("W2").level = 6;
+            WithLines(pack, new[] { "W1", "W2" });
+            var world = new FakeWorld().RanksAt(1);
+            QuestBook book = new QuestBook(pack, new SavedQuests(), world);
+
+            Finish(book, "W1");
+            CollectionAssert.DoesNotContain(Offers(book), "W2");
+            CollectionAssert.AreEqual(new[] { "W2" }, book.Paused().Select(q => q.id));
+            Assert.AreEqual("Goes on: Level 6", book.PauseText(book.Def("W2")));
+            world.Level = 6;
+            CollectionAssert.Contains(Offers(book), "W2");
+            CollectionAssert.IsEmpty(book.Paused());
+        }
+
+        [Test]
+        public void Story_GoesOnBesideTheThreeStalls()
+        {
+            QuestDef camp = Quest("M1", QuestKinds.Mara);
+            camp.objectives[0] = new QuestObjective { kind = QuestKinds.State, item = "built", count = 3 };
+            QuestBook book = new QuestBook(Pack(camp, Quest("M2", QuestKinds.Mara), Quest("M3", QuestKinds.Mara), Quest("W1", "weapon_dealer"), Quest("A1", "armor_dealer")),
+                new SavedQuests(), new FakeWorld().RanksAt(1));
+            List<string> offers = Offers(book);
+            CollectionAssert.IsSubsetOf(new[] { "M1", "M2" }, offers);
+            CollectionAssert.DoesNotContain(offers, "M3");
+            Assert.AreEqual(4, offers.Count, "two traders as well");
+        }
+
+        [Test]
+        public void Caps_HoldForThePageAndForEveryPerson()
+        {
+            // every quest opens two more lines: without the caps this would explode
+            var quests = new List<QuestDef>();
+            for (int i = 0; i < 60; i++)
+                quests.Add(i == 0 ? Quest("Q0", QuestKinds.Mara) : Quest("Q" + i, QuestKinds.Givers[i % QuestKinds.Givers.Length], "Q" + (i - 1) / 2));
+            QuestBook book = new QuestBook(Pack(quests.ToArray()), new SavedQuests(), new FakeWorld().RanksAt(1));
+            for (int done = 0; done < 60; done++)
+            {
+                List<string> open = Offers(book);
+                CollectionAssert.IsNotEmpty(open, $"after {done}");
+                Assert.LessOrEqual(open.Count, QuestBook.MaxOpen);
+                Assert.LessOrEqual(open.GroupBy(id => book.Def(id).giver).Max(g => g.Count()), QuestBook.MaxPerGiver);
+                Finish(book, open[done % open.Count]);
+            }
+            Assert.AreEqual(60, book.Journal(QuestStatus.Done).Count);
+        }
+
+        [Test]
+        public void Open_StaysTheSame_WhenLevelsAndRanksRise()
         {
             QuestDef early = Quest("W0", "weapon_dealer");
             early.level = 2;
@@ -160,7 +219,7 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Wave_IsFilledUp_WhenAnotherTraderIsBuilt()
+        public void Start_IsFilledUp_WhenAnotherTraderIsBuilt()
         {
             var world = new FakeWorld();
             world.Ranks["quartermaster"] = 1;
@@ -193,6 +252,43 @@ namespace Dustline.Tests
                 Finish(book, "W" + i);
             }
             CollectionAssert.IsNotEmpty(Offers(book));
+        }
+
+        // 0.6.1 kept two lists and knew no lines: what was offered or taken there stays, also in the middle of a line.
+        [Test]
+        public void OldSave_WithWaves_KeepsOffersAndGoesOnInTheLines()
+        {
+            QuestPack pack = WithLines(Pack(Quest("W1", "weapon_dealer"), Quest("W2", "weapon_dealer"), Quest("W3", "weapon_dealer"), Quest("W4", "weapon_dealer"),
+                Quest("A1", "armor_dealer"), Quest("A2", "armor_dealer")), new[] { "W1", "W2", "W3", "W4" }, new[] { "A1", "A2" });
+            var save = new SavedQuests { wave = { "W1", "W3" }, leftover = { "A2" } };
+            save.quests.Add(new SavedQuest { id = "W3", counts = { 2 } });
+            save.quests.Add(new SavedQuest { id = "W2", state = QuestState.Done });
+            QuestBook book = new QuestBook(pack, save, new FakeWorld().RanksAt(1));
+
+            CollectionAssert.AreEquivalent(new[] { "W1", "A2" }, Offers(book));
+            Assert.AreEqual(QuestStatus.Active, book.Status("W3"));
+            Assert.AreEqual(2, book.Progress(book.Def("W3"), 0));
+            Assert.AreEqual(QuestStatus.Done, book.Status("W2"));
+
+            Finish(book, "W3");
+            CollectionAssert.DoesNotContain(Offers(book), "W4", "the line still has an open quest");
+            Finish(book, "W1");
+            CollectionAssert.Contains(Offers(book), "W4", "what is done already is not asked again");
+            Finish(book, "A2");
+            CollectionAssert.Contains(Offers(book), "A1");
+        }
+
+        // A quest an old save took that its line would not offer yet can be given up and taken again.
+        [Test]
+        public void OldSave_AnAbandonedQuestStaysOpen()
+        {
+            QuestPack pack = WithLines(Pack(Quest("W1", "weapon_dealer"), Quest("W2", "weapon_dealer")), new[] { "W1", "W2" });
+            var save = new SavedQuests();
+            save.quests.Add(new SavedQuest { id = "W2" });
+            QuestBook book = new QuestBook(pack, save, new FakeWorld().RanksAt(1));
+            Assert.AreEqual(QuestResult.Ok, book.Abandon("W2"));
+            Assert.AreEqual(QuestStatus.Available, book.Status("W2"));
+            Assert.AreEqual(QuestResult.Ok, book.Accept("W2"));
         }
 
         [Test]
@@ -336,6 +432,39 @@ namespace Dustline.Tests
                 return !full;
             }
             AssertAll(pack, PlayThrough(pack, world, Grow, n => random.Next(n), Something));
+        }
+
+        // ----- the lines of the real quests -----
+
+        [Test]
+        public void Bundled_EveryQuestStandsInOneLine_AndTheLinesFit()
+        {
+            QuestPack pack = Bundled();
+            Assert.IsEmpty(QuestPack.Validate(pack));
+            List<string> inLines = pack.lines.SelectMany(l => l.quests).ToList();
+            CollectionAssert.AreEquivalent(pack.quests.Where(q => !q.secret).Select(q => q.id), inLines);
+            foreach (Storyline line in pack.lines)
+            {
+                Assert.That(line.quests.Count, Is.InRange(3, 12), line.id);
+                Assert.LessOrEqual(line.name.Length, 24, line.id + ": the name has to fit beside the dots");
+            }
+            Assert.AreEqual(pack.lines.Count, pack.lines.Select(l => l.name).Distinct().Count(), "two lines with one name");
+        }
+
+        // At the start of the game every trader has a story that waits for nobody else.
+        [Test]
+        public void Bundled_EveryPersonHasAStoryFromTheStart()
+        {
+            QuestPack pack = Bundled();
+            foreach (string giver in QuestKinds.Givers)
+                Assert.IsTrue(pack.lines.Exists(l => l.giver == giver && pack.Find(l.quests[0]) is QuestDef q && q.after.Count == 0 && q.level <= 1 && q.Rank == 1), giver);
+        }
+
+        [Test]
+        public void EveryGiver_HasAPortrait()
+        {
+            foreach (string giver in QuestKinds.Givers.Concat(Bundled().quests.Select(q => q.giver)).Distinct())
+                Assert.IsTrue(File.Exists("Assets/_Project/Resources/Portraits/" + Dustline.UI.Portraits.KeyFor(QuestKinds.GiverName(giver)) + ".png"), giver);
         }
 
         // ----- groups of the journal -----

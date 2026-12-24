@@ -30,6 +30,7 @@ namespace Dustline.Quests
         public string id = "";
         public List<QuestPlace> places = new List<QuestPlace>();
         public List<QuestDef> quests = new List<QuestDef>();
+        public List<Storyline> lines = new List<Storyline>();
 
         public QuestDef Find(string questId)
         {
@@ -87,6 +88,10 @@ namespace Dustline.Quests
             if (id == null) id = "";
             if (places == null) places = new List<QuestPlace>();
             if (quests == null) quests = new List<QuestDef>();
+            lines ??= new List<Storyline>();
+            lines.RemoveAll(l => l == null);
+            foreach (Storyline l in lines)
+                l.quests ??= new List<string>();
             places.RemoveAll(p => p == null);
             quests.RemoveAll(q => q == null);
             foreach (QuestDef q in quests)
@@ -145,8 +150,22 @@ namespace Dustline.Quests
                 foreach (QuestDef q in p.quests)
                     if (questIds.Add(q.id))
                         merged.quests.Add(q);
+                merged.lines.AddRange(p.lines);
             }
+            merged.Link();
             return merged;
+        }
+
+        // Every step of a line waits for the one before it.
+        public void Link()
+        {
+            var defs = new Dictionary<string, QuestDef>();
+            foreach (QuestDef q in quests)
+                defs[q.id ?? ""] = q;
+            foreach (Storyline l in lines)
+                for (int i = 1; i < l.quests.Count; i++)
+                    if (defs.TryGetValue(l.quests[i], out QuestDef q) && !q.after.Contains(l.quests[i - 1]))
+                        q.after.Add(l.quests[i - 1]);
         }
 
         // ----- checks -----
@@ -172,6 +191,24 @@ namespace Dustline.Quests
             foreach (QuestDef q in pack.quests)
                 if (string.IsNullOrEmpty(q.id) || !ids.Add(q.id))
                     errors.Add($"quest '{q.id}': id missing or used twice");
+
+            var lineIds = new HashSet<string>();
+            var inLine = new HashSet<string>();
+            foreach (Storyline l in pack.lines)
+            {
+                if (string.IsNullOrEmpty(l.id) || !lineIds.Add(l.id))
+                    errors.Add($"line '{l.id}': id missing or used twice");
+                if (string.IsNullOrEmpty(l.name) || l.quests.Count == 0)
+                    errors.Add($"line '{l.id}': no name or no quests");
+                foreach (string id in l.quests)
+                {
+                    QuestDef q = pack.Find(id);
+                    if (q == null || q.giver != l.giver || q.secret)
+                        errors.Add($"line '{l.id}': '{id}' is unknown, secret or the quest of somebody else");
+                    if (!inLine.Add(id))
+                        errors.Add($"line '{l.id}': '{id}' stands in two lines");
+                }
+            }
 
             var flagsSet = new HashSet<string>();
             foreach (QuestDef q in pack.quests)

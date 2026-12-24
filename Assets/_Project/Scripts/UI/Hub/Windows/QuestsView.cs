@@ -11,7 +11,8 @@ namespace Dustline.UI
     // left (narrow), the picked quest as the main part of the page on the right with what he says, the objectives with their progress, the reward and the
     // buttons that move it on (accept, turn in, pick an option, deliver, a new crate, give up). The journal on the
     // Character screen: the open quests of every giver, the same right side. The list is grouped by map, what can be done now on
-    // top, then the few quests these lead to, the finished ones folded away. Two filters: the map and the kind of work.
+    // top, then the stories that start next and those on hold, the finished ones folded away. Every quest shows
+    // the face of its giver, the story it belongs to (Storyline) and how far that is. Two filters: the map and the kind of work.
     // A chip switches to Mara's main story in both. Styled in Resources/UI/Quests.uss, every row has a fixed height so a
     // claim never moves the list. Remembers what is picked while the window is rebuilt.
     public sealed class QuestsView
@@ -61,13 +62,13 @@ namespace Dustline.UI
             foreach (QuestStatus status in new[] { QuestStatus.Ready, QuestStatus.Active, QuestStatus.Available })
                 quests.AddRange(book.Journal(status).FindAll(q => giver == null || q.giver == giver));
             List<QuestDef> done = book.Journal(QuestStatus.Done).FindAll(q => giver == null || q.giver == giver);
-            // at most the next few: they show what the open ones lead to
-            List<QuestDef> next = book.NextWave();
-            if (giver != null)
-            {
-                QuestDef upcoming = book.Upcoming(giver);
-                next = upcoming != null ? new List<QuestDef> { upcoming } : new List<QuestDef>();
-            }
+            // the journal: which stories start next. One person: what he has for you after the open quests
+            List<QuestDef> next = giver == null ? book.Teaser() : new List<QuestDef>();
+            QuestDef upcoming = giver != null ? book.Upcoming(giver) : null;
+            if (upcoming != null)
+                next.Add(upcoming);
+            // stories that wait for a level, a rank or somebody else, one line each and only a few
+            List<QuestDef> paused = book.Paused(giver).FindAll(q => !next.Contains(q));
             // the filter offers only maps there is something on; the rest of the page follows it
             var maps = Maps(quests, done);
             if (mapFilter != null && !maps.Contains(mapFilter))
@@ -76,12 +77,15 @@ namespace Dustline.UI
             quests = quests.FindAll(Passes);
             done = done.FindAll(Passes);
             next = next.FindAll(Passes);
+            paused = paused.FindAll(Passes);
+            if (paused.Count > MaxPaused)
+                paused.RemoveRange(MaxPaused, paused.Count - MaxPaused);
             List<QuestDef> deliveries = story || journal ? new List<QuestDef>() : book.DeliveriesTo(stock.Id);
             foreach (QuestDef q in quests)
                 if (book.IsNew(q))
                     fresh.Add(q.id);
             QuestDef pick = book.Def(selected);
-            if (pick == null || (!quests.Contains(pick) && !deliveries.Contains(pick) && !done.Contains(pick) && !next.Contains(pick)))
+            if (pick == null || (!quests.Contains(pick) && !deliveries.Contains(pick) && !done.Contains(pick) && !next.Contains(pick) && !paused.Contains(pick)))
                 pick = FirstOpen(book, deliveries.Count > 0 ? deliveries : quests.Count > 0 ? quests : next);
             selected = pick?.id;
 
@@ -120,10 +124,14 @@ namespace Dustline.UI
 
             if (next.Count > 0)
             {
-                // a trader's next quest does not have to be in the next wave
-                bool soon = giver == null || book.NextWave().Contains(next[0]);
-                list.Add(UiKit.Text(soon ? NextTitle(book.NeedForNextWave()) : "Later", "quest-chapter", "quest-next"));
+                list.Add(UiKit.Text(giver == null ? "When only one quest is left:" : "Comes next", "quest-chapter", "quest-next"));
                 foreach (QuestDef q in next)
+                    list.Add(Card(ctx, book, q, false));
+            }
+            if (paused.Count > 0)
+            {
+                list.Add(UiKit.Text("Stories on hold", "quest-chapter", "quest-next"));
+                foreach (QuestDef q in paused)
                     list.Add(Card(ctx, book, q, false));
             }
             AddDone(list, ctx, book, done);
@@ -143,6 +151,8 @@ namespace Dustline.UI
         }
 
         // ----- filter and groups -----
+
+        const int MaxPaused = 3;
 
         // null = every map; "" = work in the camp or on any map
         string mapFilter;
@@ -271,17 +281,6 @@ namespace Dustline.UI
         const float JournalTop = 96f;
         const float TraderTop = 128f;
 
-        static string NextTitle(NextWaveNeed need)
-        {
-            switch (need)
-            {
-                case NextWaveNeed.AllButOne: return "When only one quest is left:";
-                case NextWaveNeed.AllButOneOfTheNewest: return "When only one of the newest is left:";
-                case NextWaveNeed.Room: return $"{QuestBook.MaxOpen} quests at most. Finish one, then:";
-                default: return "Next";
-            }
-        }
-
         // The first time a page shows, the picked card is scrolled into view (the journal opened at a quest far down).
         // After that the list keeps the place the player scrolled to (ModalHost restores it on every rebuild).
         void RevealPick(ScrollView list, QuestDef pick)
@@ -349,16 +348,20 @@ namespace Dustline.UI
             var card = UiKit.Div("quest-card", "status-" + status.ToString().ToLowerInvariant());
             card.name = "quest-" + q.id;
             card.EnableInClassList("selected", q.id == selected);
+            // whose quest it is; the small sign on the picture says how it stands
+            var who = UiKit.Div("quest-who");
+            who.Add(Portraits.Round(q.giver, 84f));
             var mark = UiKit.Div("quest-mark");
             mark.Add(UiKit.Text(Mark(status), "quest-mark-text"));
-            card.Add(mark);
+            who.Add(mark);
+            card.Add(who);
 
             var text = UiKit.Div("quest-card-text");
             text.Add(UiKit.Text(q.name, "quest-card-name"));
-            string sub = delivery ? $"From the {QuestKinds.GiverName(q.giver)}" : SubLine(book, q, status);
-            if (journal && !story && !delivery)
-                sub = (q.IsStory ? "Mara, main story" : QuestKinds.GiverName(q.giver)) + "  ·  " + sub;
-            text.Add(UiKit.Text(sub, "quest-card-sub"));
+            text.Add(UiKit.Text(delivery ? $"From {From(q)}" : SubLine(book, q, status), "quest-card-sub"));
+            // done ones are many and all alike
+            if (status != QuestStatus.Done && LineRow(book, q) is VisualElement line)
+                text.Add(line);
             card.Add(text);
 
             string badge = status == QuestStatus.Ready ? "READY" : status == QuestStatus.Available && fresh.Contains(q.id) ? "NEW" : book.IsTracked(q.id) ? "TRACKED" : null;
@@ -373,6 +376,28 @@ namespace Dustline.UI
                 ctx.Host.Rebuild();
             });
             return card;
+        }
+
+        static string From(QuestDef q) => q.IsStory ? "Mara" : "the " + QuestKinds.GiverName(q.giver);
+
+        // The name of the story and a dot per quest of it: done, this one, still to come. Null for a quest on its own.
+        static VisualElement LineRow(QuestBook book, QuestDef q)
+        {
+            Storyline line = book.LineOf(q.id);
+            if (line == null || line.quests.Count < 2)
+                return null;
+            var row = UiKit.Div("quest-line");
+            row.Add(UiKit.Text(line.name, "quest-line-name"));
+            var dots = UiKit.Div("quest-dots");
+            foreach (string id in line.quests)
+            {
+                var dot = UiKit.Div("quest-dot");
+                dot.EnableInClassList("done", book.IsDone(id));
+                dot.EnableInClassList("here", id == q.id);
+                dots.Add(dot);
+            }
+            row.Add(dots);
+            return row;
         }
 
         static string Mark(QuestStatus status)
@@ -390,9 +415,9 @@ namespace Dustline.UI
         // the first open objective with its count, or why it is locked
         static string SubLine(QuestBook book, QuestDef q, QuestStatus status)
         {
-            // the next ones stand under NextTitle: what else they wait for, or their map
+            // what a story waits for, or the map a new one leads to
             if (status == QuestStatus.Locked)
-                return book.WaitsFor(q) ?? QuestLines.MapShort(QuestLines.MapOf(q));
+                return book.LineOf(q.id) is Storyline line && book.IsStarted(line) ? book.PauseText(q) : book.WaitsFor(q) ?? QuestLines.MapShort(QuestLines.MapOf(q));
             if (status == QuestStatus.Done)
                 return "Done";
             if (status == QuestStatus.Ready)
@@ -435,12 +460,22 @@ namespace Dustline.UI
         void Details(VisualElement side, HubContext ctx, TraderStock stock, QuestBook book, QuestDef q, bool delivery)
         {
             QuestStatus status = book.Status(q);
+            var top = UiKit.Div("quest-head");
+            top.Add(Portraits.Round(q.giver, 148f));
+            var titles = UiKit.Div("quest-head-text");
             var head = UiKit.Text(q.name, "trade-title", "quest-name");
             head.name = "quest-name";
-            side.Add(head);
+            titles.Add(head);
             string where = q.maps.Count > 0 ? "  ·  " + QuestText.MapName(q.maps[0]) : "";
-            string chapter = q.IsStory ? $"From Mara, main story act {q.act}" : $"From the {QuestKinds.GiverName(q.giver)}, chapter {q.chapter}";
-            side.Add(UiKit.Text(chapter + where, "trade-label", "quest-meta"));
+            titles.Add(UiKit.Text((q.IsStory ? "Mara, main story" : QuestKinds.GiverName(q.giver)) + where, "trade-label", "quest-meta"));
+            if (LineRow(book, q) is VisualElement line)
+            {
+                Storyline of = book.LineOf(q.id);
+                line.Add(UiKit.Text($"{of.quests.IndexOf(q.id) + 1} of {of.quests.Count}", "quest-line-count"));
+                titles.Add(line);
+            }
+            top.Add(titles);
+            side.Add(top);
 
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             // buttons like Track rebuild the window: the text stays where it was read, another quest starts at the top
@@ -470,6 +505,7 @@ namespace Dustline.UI
             string later = Later(q.reward, picked);
             if (later != null)
                 scroll.Add(UiKit.Text(later, "quest-later"));
+            AddNext(scroll, book, q);
             side.Add(scroll);
             // reward and buttons sit outside the scrolling text, side by side where there is room, always in sight
             var foot = UiKit.Div("quest-foot");
@@ -479,6 +515,27 @@ namespace Dustline.UI
             AddButtons(buttons, ctx, stock, book, q, status, delivery, saved);
             foot.Add(buttons);
             side.Add(foot);
+        }
+
+        // What follows: the next quest of this story, and the people who come up with something because of this one.
+        static void AddNext(VisualElement parent, QuestBook book, QuestDef q)
+        {
+            QuestDef next = book.NextStep(q);
+            if (next != null && !book.IsDone(next.id))
+                parent.Add(NextRow(next, book.Status(next) == QuestStatus.Locked && book.IsDone(q.id) ? book.PauseText(next) : "Then: " + next.name));
+            else if (next == null && book.LineOf(q.id) is Storyline line && line.quests.Count > 1)
+                parent.Add(NextRow(null, $"The last quest of \"{line.name}\""));
+            foreach (Storyline opens in book.Opens(q))
+                parent.Add(NextRow(book.Def(opens.quests[0]), $"Opens: {opens.name}  ({QuestKinds.GiverName(opens.giver)})"));
+        }
+
+        static VisualElement NextRow(QuestDef next, string text)
+        {
+            var row = UiKit.Div("quest-then");
+            if (next != null)
+                row.Add(Portraits.Round(next.giver, 48f));
+            row.Add(UiKit.Text(text, "quest-then-text"));
+            return row;
         }
 
         // "REWARD" and one chip per part: XP, coins and crystals with their icons, items with theirs, titles as text.
@@ -586,7 +643,7 @@ namespace Dustline.UI
                     var give = UiKit.Btn(have ? "Hand over" : "Not in storage", () =>
                     {
                         QuestResult r = book.Deliver(q.id, index);
-                        ctx.Toast(r == QuestResult.Ok ? $"Delivered. Back to the {QuestKinds.GiverName(q.giver)} for the reward" : "It has to be in your storage");
+                        ctx.Toast(r == QuestResult.Ok ? $"Delivered. Back to {From(q)} for the reward" : "It has to be in your storage");
                         ctx.Host.Rebuild();
                     }, "btn-primary", "btn-big");
                     give.name = "quest-deliver";
@@ -680,6 +737,20 @@ namespace Dustline.UI
                     }
                     break;
                 }
+                // just turned in: the same person goes on
+                case QuestStatus.Done when book.NextStep(q) is QuestDef next && book.Status(next) == QuestStatus.Available:
+                {
+                    var on = UiKit.Btn("Next: " + next.name, () =>
+                    {
+                        selected = next.id;
+                        reply = null;
+                        revealed = false;
+                        ctx.Host.Rebuild();
+                    }, "btn-primary", "btn-big");
+                    on.name = "quest-next-step";
+                    row.Add(on);
+                    break;
+                }
                 case QuestStatus.Ready:
                 {
                     var claim = UiKit.Btn("Turn in", () =>
@@ -728,7 +799,11 @@ namespace Dustline.UI
 
         static void Paid(HubContext ctx, QuestDef q)
         {
-            ctx.Toast($"Quest done: {q.name}");
+            string text = $"Quest done: {q.name}";
+            if (ctx.ToastFrom != null)
+                ctx.ToastFrom(q.giver, text);
+            else
+                ctx.Toast(text);
             if (q.reward.coins > 0)
                 ctx.CoinBurst?.Invoke(q.reward.coins);
         }

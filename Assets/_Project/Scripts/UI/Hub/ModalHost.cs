@@ -15,6 +15,8 @@ namespace Dustline.UI
         public CosmeticCatalog Cosmetics;
         public Dustline.Hub.HubConfig Config;
         public Action<string> Toast;
+        // a message with the face of a quest giver (QuestKinds) in front; null where there is no camp
+        public Action<string, string> ToastFrom;
         // coins fly and the screen flashes, for money coming in
         public Action<int> CoinBurst;
         public ModalHost Host;
