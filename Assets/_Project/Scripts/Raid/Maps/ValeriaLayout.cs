@@ -405,7 +405,7 @@ namespace Dustline.Raid
             new ContainerSpot("Suitcase", ValeriaZone.Roadside, -11.39f, -38.81f, 238f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, -13.49f, -40.46f, 328f),
             new ContainerSpot("Toolbox", ValeriaZone.Roadside, -35.22f, -47.79f, 159f), new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -27.3f, -45.69f, 249f),
             new ContainerSpot("MedicalBox", ValeriaZone.Village, -1.86f, -3.34f, 270f), new ContainerSpot("Footlocker", ValeriaZone.Village, -8.14f, -6.95f, 90f),
-            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -46.97f, -5.41f, 108f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -43.32f, -7.75f, 288f),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -46.97f, -5.41f, 108f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -42.74f, -11.62f, 198f),
             new ContainerSpot("Suitcase", ValeriaZone.Village, -34.13f, 7.81f, 213f), new ContainerSpot("Footlocker", ValeriaZone.Village, -37.98f, 4.01f, 33f),
             new ContainerSpot("DuffelBag", ValeriaZone.Village, -33.01f, 24.61f, 213f), new ContainerSpot("Footlocker", ValeriaZone.Village, -39.05f, 25.94f, 123f),
             new ContainerSpot("Footlocker", ValeriaZone.Village, 9.86f, 16.5f, 90f), new ContainerSpot("MedicalBox", ValeriaZone.Village, 15.14f, 17.34f, 270f),
@@ -423,7 +423,7 @@ namespace Dustline.Raid
             new ContainerSpot("MedicalBox", ValeriaZone.Village, 9.36f, 7.73f, 90f, null, 1), new ContainerSpot("Footlocker", ValeriaZone.Village, 14.6f, 7.36f, 0f),
             new ContainerSpot("DuffelBag", ValeriaZone.Village, 6.3f, 35.12f, 248f), new ContainerSpot("Footlocker", ValeriaZone.Village, 1.85f, 46.27f, 248f),
             new ContainerSpot("Toolbox", ValeriaZone.GuardPost, 20.86f, 4.21f, 90f), new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 27.16f, 3.36f, 0f),
-            new ContainerSpot("Suitcase", ValeriaZone.Roadside, 10.32f, -17.58f, 297f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, 8.75f, -15.32f, 27f),
+            new ContainerSpot("Suitcase", ValeriaZone.Roadside, 10.32f, -17.58f, 297f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, 6.63f, -14.52f, 297f),
 
             // only in some raids (Variants)
             new ContainerSpot("DuffelBag", ValeriaZone.Farmstead, 47f, -51f, 0f, "camp_mill"), new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 45.2f, -44.7f, 0f, "camp_mill"),
