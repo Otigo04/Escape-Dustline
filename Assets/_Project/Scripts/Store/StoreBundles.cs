@@ -53,7 +53,8 @@ namespace Dustline.Store
         // sent as letters, so a full storage loses nothing
         public BundleParcel[] Parcels = Array.Empty<BundleParcel>();
 
-        public StoreBundle(string id, string name, decimal fallbackPrice, bool oneTime = false) : base("bundle_" + id, fallbackPrice, oneTime) => Name = name;
+        public StoreBundle(string id, string name, decimal fallbackPrice, bool oneTime = false, bool oncePerSave = false)
+            : base("bundle_" + id, fallbackPrice, oneTime, oncePerSave) => Name = name;
 
         public override string Title => Name;
         public override int CrystalTotal => Crystals;
@@ -71,14 +72,15 @@ namespace Dustline.Store
     }
 
     // THE place for what is in a bundle. The shop page, the letters and the tests all read it from here.
-    // Weapons and armor stay at Rare or below: money buys looks and a head start, never the best gear (StoreBundleTests).
+    // Weapons and armor: up to Epic in the Founder Bundle, up to Rare in the others (StoreBundleTests). Legendary gear comes
+    // from crates and the late maps.
     public static class StoreBundles
     {
         public const string FounderSkin = "founder";
 
         public static readonly StoreBundle Founder = new StoreBundle("founder", "Founder Bundle", 19.99m, true)
         {
-            About = "For everyone who is here from the start. A look nobody else can get.",
+            About = "For everyone who is here from the start. An epic kit and a look nobody else can get.",
             Icon = "crate_treasure",
             Skin = FounderSkin,
             PlayerTitle = "Founder",
@@ -87,9 +89,9 @@ namespace Dustline.Store
             Crates = new[] { new BundlePart("outfit", 3) },
             Parcels = new[]
             {
-                new BundleParcel("Founder Bundle: weapons", ("burst_carbine", 1), ("pump_shotgun", 1)),
-                new BundleParcel("Founder Bundle: gear", ("tactical_pack", 1), ("plate_carrier", 1), ("riot_helmet", 1)),
-                new BundleParcel("Founder Bundle: ammo and meds", ("ammo_rifle", 240), ("ammo_pistol", 240), ("medkit", 10), ("bandage", 20), ("adrenaline", 3), ("frag_grenade", 6)),
+                new BundleParcel("Founder Bundle: weapons", ("battle_rifle", 1), ("drumbeat_smg", 1)),
+                new BundleParcel("Founder Bundle: gear", ("military_ruck", 1), ("assault_rig", 1), ("night_ops_helmet", 1)),
+                new BundleParcel("Founder Bundle: ammo and meds", ("ammo_rifle", 280), ("ammo_pistol", 300), ("medkit", 10), ("bandage", 20), ("adrenaline", 3), ("frag_grenade", 6)),
                 new BundleParcel("Founder Bundle: materials", ("scrap", 150), ("metal", 100), ("cloth", 100), ("electronics", 30), ("gun_parts", 10))
             }
         };
@@ -97,7 +99,7 @@ namespace Dustline.Store
         public static readonly StoreBundle[] All =
         {
             Founder,
-            new StoreBundle("starter", "Starter Bundle", 2.99m)
+            new StoreBundle("starter", "Starter Bundle", 2.99m, oncePerSave: true)
             {
                 About = "A decent kit for the first raids.",
                 Icon = "crate_scrap",

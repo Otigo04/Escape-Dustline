@@ -250,14 +250,14 @@ namespace Dustline.Economy
 
             List<CrateReward> rewards = Roll(crate, random);
             foreach (CrateReward reward in rewards)
-                Grant(reward, state, items, cosmetics);
+                Grant(crate, reward, state, items, cosmetics);
             return rewards;
         }
 
-        // Coins paid instead of something that cannot be taken (owned outfit, full storage).
+        // Coins paid instead of something that cannot be taken (owned outfit); items without room go to the mailbox.
         public static int Compensation(Rarity rarity) => 40 << (int)rarity;
 
-        static void Grant(CrateReward reward, GameState state, ItemCatalog items, CosmeticCatalog cosmetics)
+        static void Grant(CrateType crate, CrateReward reward, GameState state, ItemCatalog items, CosmeticCatalog cosmetics)
         {
             CrateDrop drop = reward.Drop;
             switch (drop.Kind)
@@ -285,7 +285,7 @@ namespace Dustline.Economy
 
                     int left = state.StoreItem(item, reward.Count);
                     if (left > 0)
-                        state.Wallet.Add(Currency.Coins, Compensation(drop.Rarity));
+                        Store.StoreGoods.SendRest(state, crate.Name, drop.Id, left);
                     break;
             }
         }

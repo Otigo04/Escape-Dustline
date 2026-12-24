@@ -80,6 +80,8 @@ namespace Dustline.Tests
 
             public bool Knows(string id, StoreOffer offer) => Booked.Exists(b => b.id == id || (offer.OneTime && b.sku == offer.Sku));
 
+            public bool Owns(StoreOffer offer) => Booked.Exists(b => b.sku == offer.Sku);
+
             public void Book(string id, StoreOffer offer, bool restored)
             {
                 Booked.Add((id, offer.Sku, restored));
@@ -414,6 +416,44 @@ namespace Dustline.Tests
             store.Restore();
             Assert.AreEqual(1, ledger.Booked.Count, "restoring what is there changes nothing");
             Assert.IsFalse(store.Owns(Small));
+        }
+
+        [Test]
+        public void Starter_IsSoldOncePerSave_ButEveryPaymentIsHandedOut()
+        {
+            StoreBundle starter = Array.Find(StoreBundles.All, b => b.OncePerSave);
+            Assert.IsFalse(starter.OneTime, "an ordinary consumable for the stores");
+            var ledger = new FakeLedger();
+            var shop = new ScriptedStore();
+            OfferStore store = Connected(ledger, shop);
+
+            store.Buy(starter);
+            shop.Events.OnDeferred(starter.Sku);
+            Assert.AreEqual(BuyResult.AlreadyOwned, store.Buy(starter), "waiting for approval");
+            shop.Pay(starter.Sku);
+            Assert.AreEqual(BuyResult.AlreadyOwned, store.Buy(starter));
+
+            // a second payment that slipped through is paid money
+            shop.Pay(starter.Sku);
+            Assert.AreEqual(2, ledger.SavedBooked.Count);
+
+            // a new save: nothing comes back, but it is for sale again
+            var fresh = new FakeLedger();
+            store = Connected(fresh, shop);
+            store.Restore();
+            Assert.AreEqual(0, fresh.Booked.Count);
+            Assert.AreEqual(BuyResult.Started, store.Buy(starter));
+        }
+
+        [Test]
+        public void Starter_PaidButNotBookedYet_CannotBeBoughtAgain()
+        {
+            StoreBundle starter = Array.Find(StoreBundles.All, b => b.OncePerSave);
+            var ledger = new FakeLedger { DiskWorks = false };
+            var shop = new ScriptedStore();
+            OfferStore store = Connected(ledger, shop);
+            shop.Pay(starter.Sku);
+            Assert.AreEqual(BuyResult.AlreadyOwned, store.Buy(starter));
         }
 
         [Test]

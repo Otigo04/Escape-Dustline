@@ -58,14 +58,24 @@ namespace Dustline.Tests
             }
         }
 
-        // Money buys looks and a head start, never the best gear.
+        // Legendary gear comes from crates and the late maps.
         [Test]
-        public void Gear_IsRareAtMost()
+        public void Gear_IsEpicAtMostInTheFounderBundle_AndRareInTheOthers()
         {
             foreach (StoreBundle bundle in StoreBundles.All)
                 foreach (BundlePart part in bundle.Items)
                     if (Item(part.Id).IsEquipment)
-                        Assert.LessOrEqual((int)Item(part.Id).Rarity, (int)Rarity.Rare, $"{bundle.Name}: {part.Id}");
+                        Assert.LessOrEqual((int)Item(part.Id).Rarity, (int)(bundle == Founder ? Rarity.Epic : Rarity.Rare), $"{bundle.Name}: {part.Id}");
+        }
+
+        [Test]
+        public void Founder_HasAnEpicKit_WithRoundsForItsWeapons()
+        {
+            ItemDefinition[] kit = Founder.Items.Select(p => Item(p.Id)).ToArray();
+            foreach (EquipSlot slot in new[] { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Backpack })
+                Assert.IsTrue(kit.Any(i => i.EquipSlot == slot && i.Rarity == Rarity.Epic), slot.ToString());
+            foreach (ItemDefinition weapon in kit.Where(i => i.Weapon != null))
+                Assert.IsTrue(kit.Any(i => i.Category == ItemCategory.Ammo && i.AmmoType == weapon.Weapon.AmmoType), weapon.Id);
         }
 
         [Test]
@@ -118,7 +128,7 @@ namespace Dustline.Tests
         [Test]
         public void OtherBundles_CanBeBoughtAgain()
         {
-            StoreBundle starter = StoreBundles.All.First(b => !b.OneTime);
+            StoreBundle starter = StoreBundles.All.First(b => !b.Limited);
             GameState state = NewGame();
             StoreGoods.Book(state, "t1", starter);
             StoreGoods.Book(state, "t2", starter);
@@ -133,13 +143,13 @@ namespace Dustline.Tests
             state.StoreItem(scrap, 100000);
             StoreGoods.Book(state, "t1", Founder);
             Mailbox box = new Mailbox(state.MailSave, new Pass.GameStateRewards(state, Items, Cosmetics), () => 4000000000L);
-            MailMessage letter = box.Letters.Find(m => m.attachments.Exists(a => a.id == "burst_carbine"));
+            MailMessage letter = box.Letters.Find(m => m.attachments.Exists(a => a.id == "battle_rifle"));
             Assert.AreEqual(MailResult.StorageFull, box.Claim(letter.id));
             Assert.AreEqual(MailResult.GiftWaiting, box.Delete(letter.id));
 
             state.TakeOwned(scrap, 100000);
             Assert.AreEqual(MailResult.Ok, box.Claim(letter.id));
-            Assert.AreEqual(1, state.Owned.Count(Item("burst_carbine")));
+            Assert.AreEqual(1, state.Owned.Count(Item("battle_rifle")));
         }
 
         [Test]
@@ -152,6 +162,21 @@ namespace Dustline.Tests
             state.StoreSave.AddCrates("outfit", 1);
             Assert.IsNotNull(Crates.Open(crate, state, Items, Cosmetics, new System.Random(1)));
             Assert.IsNull(Crates.Open(crate, state, Items, Cosmetics, new System.Random(1)));
+        }
+
+        // With a full storage nothing of a paid crate shrinks into a few coins.
+        [Test]
+        public void Crate_WithoutRoom_SendsItsItemsByMail()
+        {
+            GameState state = NewGame();
+            state.StoreItem(Item("scrap"), 100000);
+            state.Wallet.Add(Currency.Crystals, 100000);
+            CrateType crate = Crates.Get("armory");
+            List<CrateReward> rewards = Crates.Open(crate, state, Items, Cosmetics, new System.Random(3));
+            var sent = state.MailSave.inbox.SelectMany(m => m.attachments).ToList();
+            foreach (CrateReward reward in rewards.Where(r => r.Drop.Kind == CrateRewardKind.Item))
+                Assert.IsTrue(sent.Exists(a => a.id == reward.Drop.Id && a.count <= reward.Count), reward.Drop.Id);
+            Assert.AreEqual(rewards.Count, sent.Count);
         }
 
         [Test]

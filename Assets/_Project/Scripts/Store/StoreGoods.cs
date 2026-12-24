@@ -37,6 +37,18 @@ namespace Dustline.Store
             state.NotifyStatsChanged();
         }
 
+        // Paid goods that found no room: they wait in the mailbox instead of being lost.
+        public static void SendRest(GameState state, string from, string itemId, int count)
+        {
+            var letter = new MailMessage
+            {
+                id = "rest." + Guid.NewGuid().ToString("N"), from = from, subject = from + ": no room",
+                body = "Your storage was full. Claim it whenever you have room, this letter does not expire."
+            };
+            letter.attachments.Add(new PassReward { kind = "ITEM", id = itemId, count = count });
+            new Mailbox(state.MailSave, null, () => DateTimeOffset.UtcNow.ToUnixTimeSeconds(), state.NotifyStatsChanged).Deliver(letter);
+        }
+
         static void GivePermanent(GameState state, StoreBundle bundle)
         {
             if (bundle.Skin != null && !state.StoreSave.OwnsSkin(bundle.Skin))
