@@ -261,6 +261,19 @@ namespace Dustline.Raid
             return live;
         }
 
+        readonly Dictionary<Mesh, Mesh> plain = new Dictionary<Mesh, Mesh>();
+
+        // A copy with plain normals, one per kind of piece.
+        Mesh Plain(Mesh packed)
+        {
+            if (plain.TryGetValue(packed, out Mesh copy))
+                return copy;
+            copy = LakeIce.Unpacked(packed);
+            plain[packed] = copy;
+            merged.Add(copy);
+            return copy;
+        }
+
         // The pieces of a group are drawn as one. Their boxes stay where they are.
         void Merge(Transform group)
         {
@@ -274,6 +287,9 @@ namespace Dustline.Raid
                 Mesh mesh = parts[i].sharedMesh;
                 if (mesh == null || !mesh.isReadable || mesh.subMeshCount > 1 || parts[i].GetComponent<MeshRenderer>().sharedMaterial != material)
                     return;
+                // CombineMeshes leaves out meshes with packed normals: the wall would be there but not to be seen
+                if (mesh.GetVertexAttributeFormat(UnityEngine.Rendering.VertexAttribute.Normal) != UnityEngine.Rendering.VertexAttributeFormat.Float32)
+                    mesh = Plain(mesh);
                 all[i] = new CombineInstance { mesh = mesh, transform = group.worldToLocalMatrix * parts[i].transform.localToWorldMatrix };
             }
             var one = new Mesh { name = group.name };
