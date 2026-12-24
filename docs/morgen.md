@@ -1,3 +1,13 @@
+# Weitermachen (Stand 25.12., 1 Uhr nachts, PC)
+
+Branch `feedback-0.6.1`. Zuerst `git pull`, dann in `docs/next-session.md` den Abschnitt „25.12. nachts, PC“.
+
+1. **Rückmeldung von Orhan zu 0.7.0 auf dem Handy:** Startet die APK? Fallen der Panzer von Bullnuss und der Loader jetzt schnell genug? Passt das ruhigere Tempo? Bildrate bei Nacht und in Checkpoint und Forest?
+2. **Neue Platten nachmessen:** Boss-Bot auf Old Town und Industrial laufen lassen (Ziel: je unter 20 s) und klären, warum er den Loader beim Foreman so oft verfehlt.
+3. **Nur auf Ansage von Orhan:** Windows-Version 0.7.0 bauen, `feedback-0.6.1` nach `main` mergen, Multiplayer weitermachen (Branch `online-phase1`).
+
+---
+
 # Weitermachen (Stand 24.12., 1 Uhr nachts, PC)
 
 1. **Rückmeldung von Orhan zu Rust Harbor** (hat in der Nacht kurz hineingespielt): Karte, Boot, Boss?

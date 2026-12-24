@@ -5,6 +5,17 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## 25.12. nachts, PC: Boss-Test, Version 0.7.0 (Branch `feedback-0.6.1`, hier weitermachen)
+
+- **APK 0.7.0 (Build 14)** liegt in `Builds/Android/Dustline-0.7.0-alpha.apk` (Release, 382 MB, gleiche Signatur wie 0.6.9). Noch auf keinem Handy gestartet. Die Windows-Version ist noch 0.6.9.
+- **Alle zwölf Bosse mit einem Bot gespielt** (Burst Carbine, Level 14, Godmode, fast jeder Schuss trifft): Warlord 9 s, Captain 19, Switchman 21, Powderman 23, Foreman 25, Compactor 26, Poacher 26, Bullnuss 32, Paulingo 36, Reaper 42, Dschungelmungel 44, Dynamo 53. Wachen fallen in 1 bis 5 s, nur zwei nicht: der Panzer von Bullnuss brauchte 33 s, der Loader 36 s (beim Foreman nach 150 s noch 49 % Leben, der Bot traf ihn dort selten).
+- **Deshalb schwächere Platten:** `TankPlate.FrontFactor` 0,35 → 0,6, Loader `ShieldPlate.frontFactor` 0,25 → 0,5 (auch im Prefab `Enemy_Loader`, der Wert ist dort gespeichert). Gerechnet rund 19 und 18 s, **noch nicht nachgemessen**.
+- **Nicht geklärt:** warum der Bot den Loader beim Foreman so oft verfehlte (70 Treffer bei 306 Schuss). Vielleicht steht dort etwas im Weg.
+- **Icons:** Orhan wollte erst alle 310 Item-Icons neu, hat sich dann aber für die Gemini-Bilder entschieden. Im Spiel ist nichts geändert. Der fertige eigene Satz lässt sich mit `tools/blender/make_item_icons.py` in rund 30 s rendern (höchstens zwei Blender gleichzeitig, bei vier ging neben Unity der Speicher aus).
+- **Multiplayer pausiert:** Paket 1.0 liegt auf dem Branch `online-phase1`. Weiter erst auf Orhans Ansage, für 1.1 braucht es einen gemieteten Cloud-Server.
+- **Tests:** voller EditMode-Lauf nach allen Änderungen: 3116 von 3116 grün.
+- **Skripte (nur PC):** `.claude/check-scripts/boss/` (`one.sh <Szene> burst_carbine`, Editor muss im Play Mode sein; vorher Spielstand sichern und prüfen, ob Orhan spielt).
+
 ## 24.12. mittags, Mac: Feedback zu 0.6.1 umgesetzt (Branch `feedback-0.6.1`, hier weitermachen)
 
 - **Stand:** Branch von `harbor`, nicht gepusht, keine Version gebaut. Acht Bereiche zusammengeführt: Inventar, HUD, Quests, Wirtschaft, Bosse, Shop, Welt, Raider. Die Notizen des Testers liegen nur lokal in `Feedback/` (nicht ins Repo).
