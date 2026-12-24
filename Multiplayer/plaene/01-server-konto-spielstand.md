@@ -1,0 +1,79 @@
+# Plan 1: Server, Konto, Cloud-Spielstand
+
+**Ziel:** Jeder Spieler hat ein Konto. Der Spielstand liegt auf dem Server und überlebt Löschen und Handywechsel.
+**Nicht dabei:** Schutz vor manipulierten Spielständen (kommt in Phase 2 und 4).
+
+## Startcheck (Code-Stand 24.12.2026)
+
+- `Save/GameSession.cs`: `Use(state, service)`, `Flush()`, `SaveNow()`, `Hold(bool)`. Während eines Raids wird nicht gespeichert.
+- `Save/SaveService.cs`: schreibt `save.json` (etwa 30 KB) über eine Temp-Datei.
+- `Save/SaveData.cs`: `version`, `raidInProgress`, Regel „Felder nur ergänzen“.
+- `Pass/LiveClock.cs`: nimmt die Uhr als Parameter, geht nie rückwärts.
+
+## Aufbau
+
+**Konto**
+- Erster Start: Gast-Konto ohne Eingabe. Eine selbst erzeugte GUID als Geräte-ID, abgelegt in Keychain bzw. Keystore, nicht `deviceUniqueIdentifier`.
+- Sichern: **Sign in with Apple** und **Google** verknüpfen. Wer auf iOS Google anbietet, muss eine gleichwertige datensparsame Anmeldung anbieten (Apple-Regel 4.8), Apple-Login erfüllt das.
+- Das Spiel erinnert freundlich ans Sichern: nach dem Tutorial, nach Level 5 und **vor dem ersten Kauf**.
+- Ist das Apple/Google-Konto schon mit einem anderen Spielstand verknüpft: beide zeigen (Level, Coins, zuletzt gespielt), Spieler wählt, Rückfrage. Nie still überschreiben.
+- Name: 3 bis 16 Zeichen, Wortfilter, nicht eindeutig. Dazu eine kurze Spieler-ID wie `DL-7K3F9Q` für Freunde und Support.
+
+**Spielstand**
+
+| Objekt | Inhalt |
+|---|---|
+| `save/main` | `{ rev, saveVersion, clientVersion, savedAt, deviceId, json }` |
+| `save_history/<Zeit>` | Kopien: je 1 der letzten 7 Tage und 1 vor jeder Wiederherstellung |
+
+- Das Handy schickt `baseRev`. Passt sie nicht zum Server, kommt `CONFLICT`.
+- Lokal bleibt `save.json` als Zwischenspeicher mit `rev` und „noch nicht hochgeladen“.
+- Hochladen: 10 s nach der letzten Änderung, sofort nach Raid-Ende, Kauf und beim Wechsel in den Hintergrund. Nicht bei jedem Tipp.
+- Nur ein Gerät gleichzeitig: Neues Gerät übernimmt, altes zeigt „Auf anderem Gerät angemeldet“.
+
+**RPCs**
+
+| RPC | rein | raus |
+|---|---|---|
+| `hello` | Version, Plattform, Gerät | Serverzeit, `minVersion`, Wartungstext, Schalter für Funktionen |
+| `save_get` | – | `rev`, `json` |
+| `save_put` | `baseRev`, `json` | neue `rev` oder `CONFLICT` |
+| `profile_set_name` | Name | Name oder `NAME_REJECTED` |
+| `account_delete` | Bestätigung | Löschtermin |
+
+## Verhalten ohne Netz (Annahme Mischform)
+
+| Situation | Verhalten |
+|---|---|
+| Start ohne Netz | „Keine Verbindung“ mit Wiederholen |
+| Netz weg im Camp | Hinweis, Shop und Handel gesperrt, Umsehen geht |
+| Netz weg im Solo-Raid | Raid läuft weiter, Ergebnis wird später hochgeladen |
+| App im Raid beendet | wie heute: zählt als Tod (`ResolveAbandonedRaid`) |
+
+## Aufgaben
+
+- [ ] **1. Server lokal:** `Multiplayer/server/` mit Docker Compose (Nakama auf **feste Version**, PostgreSQL), TypeScript-Modul, Testlauf. *Fertig, wenn* ein Befehl alles startet und `hello` antwortet.
+- [ ] **2. Absichern:** alle Standard-Schlüssel ersetzt (`server_key`, `session.encryption_key`, `session.refresh_encryption_key`, `runtime.http_key`, Konsolen-Passwort), direkte Client-Schreibzugriffe gesperrt. *Fertig, wenn* ein Test zeigt, dass ein normaler Client weder Speicher noch Geldbörse direkt ändern kann.
+- [ ] **3. `save_get` / `save_put`** mit `rev`, Größenlimit (Start 512 KB), Verlauf. *Tests:* erster Stand, normaler Stand, veraltete `baseRev`, zwei gleichzeitige, kaputtes JSON, doppelte `opId`.
+- [ ] **4. Unity-Grundlage:** `IBackend`, `FakeBackend`, `NakamaBackend` in eigener Assembly, Verbindungszustand, Wiederholen.
+- [ ] **5. Gast-Anmeldung** und Startablauf in der Szene `Boot`.
+- [ ] **6. Cloud-Spielstand:** neue Klasse `CloudSave` neben `SaveService`, `GameSession` bleibt die einzige Tür für das Spiel. *Tests:* offline geändert und später hochgeladen, Konflikt, Absturz zwischen lokal und Server.
+- [ ] **7. Übernahme alter Spielstände:** Server leer und lokal vorhanden: hochladen, lokale Kopie als `save.before-online.json` behalten. *Test* mit echten Ständen alter Testversionen.
+- [ ] **8. Serverzeit in `LiveClock`** und in alle Stellen, die heute die Geräteuhr lesen: `BuildingService.Now`, `CraftingService.Now`, `TraderRestock.DeviceNow`, `HubScreen`, `GiftWindow`, `MailWindow`, `UpgradeBars`, `StoreGoods`. Zwischen zwei Abfragen mit `Time.realtimeSinceStartup` weiterzählen. *Fertig, wenn* Uhr vorstellen nichts beschleunigt.
+- [ ] **9. Apple und Google verknüpfen**, Konflikt-Fenster, Erinnerungen.
+- [ ] **10. Konto löschen** im Spiel (Apple und Google verlangen es) und als Webseite (Google). 14 Tage Bedenkzeit, danach endgültig.
+- [ ] **11. Staging-Server**, Sicherung und **einmal geprobte Wiederherstellung** (Plan 8).
+
+## Abnahme
+
+- Handy A spielt, App löschen, neu installieren, anmelden: alles da.
+- Handy A und B gleichzeitig: kein Stand geht still verloren.
+- Flugmodus im Raid an, Raid beenden, Flugmodus aus: Beute ist auf dem Server.
+- Alter Teststand kommt vollständig an.
+
+## Fallen
+
+- **iOS beendet Apps im Hintergrund schnell.** Beim Wechsel erst lokal schreiben, dann hochladen.
+- **Neuer Spielstand, alte App:** Ist `saveVersion` höher als bekannt, nicht laden und nicht überschreiben, sondern Update verlangen.
+- **Leerer Stand überschreibt vollen Stand:** Server lehnt ab, wenn Fortschritt (`totalXp`, Zahl der Raids) stark fällt, und hebt den Versuch zur Prüfung auf.
+- **Gast löscht App:** Konto ist sehr wahrscheinlich verloren. Deshalb die Erinnerung.
