@@ -38,6 +38,7 @@ namespace Dustline.Enemies
         bool shiftPending, maskOff;
 
         public override BossKind Kind => BossKind.Foreman;
+        protected override bool AnnouncesHelp => true;
         protected override float[] PhaseAt => phases;
         // whoever keeps away from the hammer gets it from above
         protected override float VaultDamage => 32f;
@@ -65,7 +66,10 @@ namespace Dustline.Enemies
                 return;
             }
 
-            shiftPending = true;
+            shiftPending = CallsHelp;
+            // no shift to send: the furnace has to do it
+            if (!CallsHelp)
+                nextTap = Mathf.Min(nextTap, Time.time + 1f);
             maskOff = true;
             Self.WeaponPace = 1.25f;
             Transform mask = TryGetComponent(out IndustrialGear gear) ? gear.Find("Mask") : null;
@@ -117,7 +121,11 @@ namespace Dustline.Enemies
                     break;
                 case Attack.Shift:
                     shiftPending = false;
-                    CallSquad(Home + gate, target.transform.position, EnemyRoster.Riveter, EnemyRoster.Riveter, EnemyRoster.Loader);
+                    // through the gate, unless the player is looking at it
+                    if (Camera.main != null && RangedEnemy.IsOnScreen(Camera.main, Home + gate, -0.08f))
+                        CallReserve(target);
+                    else
+                        CallSquad(Home + gate, target.transform.position);
                     break;
             }
             AttackEnds();

@@ -6,8 +6,8 @@ namespace Dustline.Enemies
 
     // What the Scrap Warlord does next, as plain C#. He is the first boss of the game: three moves, every one announced
     // for about a second and with one clear answer. Close to him: the kick, step back. Farther off: the charge, step
-    // aside and let him run into something. In between three grenades, keep moving. Below half his health he calls his men
-    // once and everything comes faster.
+    // aside and let him run into something. In between three grenades, keep moving. Below half his health everything
+    // comes faster, and he calls his men once, where bosses do that (Calls). Where not, he gets furious instead.
     public sealed class WarlordPlan
     {
         public const float KickWarn = 0.7f, ChargeWarn = 1f, VolleyWarn = 0.8f, RallyWarn = 1.2f;
@@ -26,7 +26,11 @@ namespace Dustline.Enemies
         static readonly float[] volleyEvery = { 11f, 8f };
 
         float nextKick, nextCharge, nextVolley;
-        bool begun, rallied;
+        bool begun, enraged;
+
+        // Set when a phase begins: do men come to him on this map, and if not, does he make up for it himself?
+        public bool Calls, Furious;
+        const float FuriousEvery = 0.8f;
 
         public static float WeaponPace(int phase) => phase > 0 ? 1.3f : 1f;
         public static float WalkPace(int phase) => phase > 0 ? 1.25f : 1.05f;
@@ -40,8 +44,17 @@ namespace Dustline.Enemies
                 nextCharge = now + FirstAfter;
                 nextVolley = now + FirstAfter * 2f;
             }
-            if (phase > 0 && !rallied)
-                return WarlordMove.Rally;
+            if (phase > 0 && !enraged)
+            {
+                if (Calls)
+                    return WarlordMove.Rally;
+                enraged = true;
+                if (Furious)
+                {
+                    nextCharge = Mathf.Min(nextCharge, now + 0.8f);
+                    nextVolley = Mathf.Min(nextVolley, now + 1.6f);
+                }
+            }
             if (distance <= KickReach && now >= nextKick)
                 return WarlordMove.Kick;
             if (!clear)
@@ -56,13 +69,14 @@ namespace Dustline.Enemies
         public void Done(WarlordMove move, float now, int phase)
         {
             int p = Mathf.Clamp(phase, 0, 1);
+            float pace = p > 0 && Furious ? FuriousEvery : 1f;
             switch (move)
             {
                 case WarlordMove.Kick: nextKick = now + kickEvery[p]; break;
-                case WarlordMove.Charge: nextCharge = now + chargeEvery[p]; break;
-                case WarlordMove.Volley: nextVolley = now + volleyEvery[p]; break;
+                case WarlordMove.Charge: nextCharge = now + chargeEvery[p] * pace; break;
+                case WarlordMove.Volley: nextVolley = now + volleyEvery[p] * pace; break;
                 case WarlordMove.Rally:
-                    rallied = true;
+                    enraged = true;
                     // the men are his attack for a moment
                     nextCharge = Mathf.Max(nextCharge, now + 2f);
                     break;
@@ -76,8 +90,5 @@ namespace Dustline.Enemies
             Vector3 along = velocity.sqrMagnitude > 0.5f ? velocity.normalized : Vector3.Cross(Vector3.up, toward).normalized;
             return player + along * (i == 0 ? 0f : i == 1 ? VolleyApart : -VolleyApart);
         }
-
-        // How many men come: one for a beginner (BeginnerValeria), two for everybody else.
-        public static int Men(bool beginner) => beginner ? 1 : 2;
     }
 }

@@ -7,7 +7,7 @@ namespace Dustline.Enemies
 {
     // The Block Captain, the boss of the Suburbs. His rifle is the ordinary gun of RangedEnemy; on top of it come a wide
     // volley with gaps to stand in, mortar shells that follow the player in steps, a dash out of the line of fire, and
-    // his guard at 60 % of his health. When and why: CaptainPlan.
+    // at 60 % of his health his guard or, below Hard, more of the mortar. When and why: CaptainPlan.
     public sealed class CaptainBoss : BossBase
     {
         [SerializeField, Min(0f)] float shellDamage = 30f;
@@ -35,6 +35,7 @@ namespace Dustline.Enemies
 
         public override BossKind Kind => BossKind.Captain;
         protected override float[] PhaseAt => phases;
+        protected override bool AnnouncesHelp => true;
 
         protected override void Awake()
         {
@@ -59,6 +60,10 @@ namespace Dustline.Enemies
         {
             Self.WeaponPace = CaptainPlan.WeaponPace(phase);
             Self.MovePace = CaptainPlan.WalkPace(phase);
+            plan.Calls = CallsHelp;
+            plan.Furious = Furious;
+            if (phase == 1 && !CallsHelp)
+                AbilityFx.Shout(Self, "I'LL DO THIS MYSELF!", AbilityFx.Danger);
         }
 
         protected override bool Fight(Health target, float distance, bool clearShot, float dt)
@@ -97,7 +102,7 @@ namespace Dustline.Enemies
                     if (move == CaptainMove.Mortar)
                         Mark(target, now);
                     else
-                        CallReserve(target, EnemyRoster.Raider, EnemyRoster.Shotgunner);
+                        CallReserve(target);
                     break;
             }
             plan.Done(move, now, Phase);

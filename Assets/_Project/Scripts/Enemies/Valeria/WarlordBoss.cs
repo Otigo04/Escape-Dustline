@@ -7,7 +7,7 @@ namespace Dustline.Enemies
 {
     // The Scrap Warlord, the boss of Valeria. His SMG is the ordinary gun of RangedEnemy; on top of it he kicks whoever
     // comes too close, charges down a lane (into a wall: stunned, everything hurts him more), throws three grenades at
-    // once and calls his men at half his health. When and why: WarlordPlan.
+    // once and at half his health calls his men or, on an easy map, gets furious. When and why: WarlordPlan.
     public sealed class WarlordBoss : BossBase, IDamageModifier
     {
         [SerializeField, Min(0f)] float kickDamage = 18f;
@@ -25,6 +25,7 @@ namespace Dustline.Enemies
 
         public override BossKind Kind => BossKind.Warlord;
         protected override float[] PhaseAt => phases;
+        protected override bool AnnouncesHelp => true;
         public bool IsStunned => charge.Step == ChargeStep.Stunned;
 
         public float DamageFactor(in DamageInfo info) => IsStunned ? WarlordPlan.StunFactor : 1f;
@@ -41,6 +42,10 @@ namespace Dustline.Enemies
         {
             Self.WeaponPace = WarlordPlan.WeaponPace(phase);
             Self.MovePace = WarlordPlan.WalkPace(phase);
+            plan.Calls = CallsHelp;
+            plan.Furious = Furious;
+            if (!CallsHelp)
+                AbilityFx.Shout(Self, "NOW YOU MADE ME ANGRY!", AbilityFx.Danger);
         }
 
         protected override bool Fight(Health target, float distance, bool clearShot, float dt)
@@ -81,7 +86,7 @@ namespace Dustline.Enemies
                     Throw(target);
                     break;
                 case WarlordMove.Rally:
-                    CallMen(target);
+                    CallReserve(target);
                     break;
             }
             plan.Done(move, now, Phase);
@@ -186,7 +191,7 @@ namespace Dustline.Enemies
             last = here;
         }
 
-        // ----- grenades and men -----
+        // ----- grenades -----
 
         void Throw(Health target)
         {
@@ -204,14 +209,6 @@ namespace Dustline.Enemies
                     Grenade.Throw(grenade, Team.Enemy, hand, spot, gameObject, Self.Faction);
             }
             Audio.Sfx.GrenadeThrow(transform.position);
-        }
-
-        void CallMen(Health target)
-        {
-            if (WarlordPlan.Men(Raid.BeginnerValeria.ActiveIn(gameObject.scene.name)) > 1)
-                CallReserve(target, EnemyRoster.Raider, EnemyRoster.Raider);
-            else
-                CallReserve(target, EnemyRoster.Raider);
         }
 
         protected override void Interrupt()

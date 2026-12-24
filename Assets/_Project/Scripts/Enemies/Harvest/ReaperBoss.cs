@@ -136,6 +136,7 @@ namespace Dustline.Enemies
 
         protected override void PhaseStarted(int phase)
         {
+            plan.Furious = Furious;
             if (phase == 1)
             {
                 AbilityFx.Shout(Self, "Eleven are in. One is missing.", AbilityFx.Order);

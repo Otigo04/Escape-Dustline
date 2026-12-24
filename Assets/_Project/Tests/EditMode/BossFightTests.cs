@@ -17,9 +17,9 @@ namespace Dustline.Tests
         static readonly BossKind[] All = (BossKind[])System.Enum.GetValues(typeof(BossKind));
 
         // Runs a plan for a while at one distance and counts what it does.
-        static Dictionary<WarlordMove, int> Warlord(int phase, float distance, bool clear, float seconds)
+        static Dictionary<WarlordMove, int> Warlord(int phase, float distance, bool clear, float seconds, bool calls = false, bool furious = false)
         {
-            var plan = new WarlordPlan();
+            var plan = new WarlordPlan { Calls = calls, Furious = furious };
             var count = new Dictionary<WarlordMove, int>();
             for (float now = 100f; now < 100f + seconds; now += 0.5f)
             {
@@ -39,7 +39,7 @@ namespace Dustline.Tests
             Assert.That(far[WarlordMove.Charge], Is.InRange(4, 6));
             Assert.That(far[WarlordMove.Volley], Is.InRange(3, 5));
             Assert.IsFalse(far.ContainsKey(WarlordMove.Kick));
-            Assert.IsFalse(far.ContainsKey(WarlordMove.Rally), "his men come in the second phase");
+            Assert.IsFalse(far.ContainsKey(WarlordMove.Rally), "nothing of the second phase");
             Dictionary<WarlordMove, int> near = Warlord(0, 2f, true, 40f);
             Assert.Greater(near[WarlordMove.Kick], 8);
             Assert.IsFalse(near.ContainsKey(WarlordMove.Charge), "no charge without a way to step aside");
@@ -47,13 +47,15 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Warlord_SecondPhase_CallsOnce_AndIsFaster()
+        public void Warlord_SecondPhase_IsFaster_AndCallsOnceOrGetsFurious()
         {
-            Dictionary<WarlordMove, int> rage = Warlord(1, 8f, true, 40f);
-            Assert.AreEqual(1, rage[WarlordMove.Rally]);
-            Assert.Greater(rage[WarlordMove.Charge], Warlord(0, 8f, true, 40f)[WarlordMove.Charge]);
-            Assert.AreEqual(1, WarlordPlan.Men(true));
-            Assert.AreEqual(2, WarlordPlan.Men(false));
+            Dictionary<WarlordMove, int> calm = Warlord(0, 8f, true, 60f), alone = Warlord(1, 8f, true, 60f), furious = Warlord(1, 8f, true, 60f, furious: true);
+            Assert.AreEqual(1, Warlord(1, 8f, true, 60f, calls: true)[WarlordMove.Rally]);
+            Assert.IsFalse(alone.ContainsKey(WarlordMove.Rally), "no call where nobody comes");
+            Assert.IsFalse(furious.ContainsKey(WarlordMove.Rally));
+            Assert.Greater(alone[WarlordMove.Charge], calm[WarlordMove.Charge]);
+            Assert.Greater(furious[WarlordMove.Charge], alone[WarlordMove.Charge]);
+            Assert.Greater(furious[WarlordMove.Volley], alone[WarlordMove.Volley]);
         }
 
         [Test]
@@ -83,9 +85,9 @@ namespace Dustline.Tests
         [Test]
         public void Captain_UsesEverything_AndDashesOnlyUnderFire()
         {
-            CaptainMove[] Run(int phase, bool clear, bool underFire)
+            CaptainMove[] Run(int phase, bool clear, bool underFire, bool calls = false, bool furious = false)
             {
-                var plan = new CaptainPlan();
+                var plan = new CaptainPlan { Calls = calls, Furious = furious };
                 var list = new List<CaptainMove>();
                 for (float now = 50f; now < 90f; now += 0.5f)
                 {
@@ -103,7 +105,9 @@ namespace Dustline.Tests
             Assert.IsFalse(calm.Contains(CaptainMove.Dash));
             Assert.Greater(Run(0, true, true).Count(m => m == CaptainMove.Dash), 5, "whoever just keeps shooting has to aim again");
             Assert.IsTrue(Run(0, false, false).All(m => m == CaptainMove.Mortar), "behind cover only the mortar reaches");
-            Assert.AreEqual(1, Run(1, true, false).Count(m => m == CaptainMove.Rally));
+            Assert.AreEqual(1, Run(1, true, false, calls: true).Count(m => m == CaptainMove.Rally));
+            Assert.IsFalse(Run(1, true, false).Contains(CaptainMove.Rally), "no call where nobody comes");
+            Assert.Greater(Run(1, true, false, furious: true).Count(m => m == CaptainMove.Mortar), Run(1, true, false).Count(m => m == CaptainMove.Mortar));
             Assert.Greater(Run(2, true, false).Length, calm.Length);
         }
 
@@ -135,22 +139,56 @@ namespace Dustline.Tests
             foreach (BossKind boss in All)
             {
                 Assert.That(BossGuards.Of(boss).Length, Is.InRange(2, 3), boss.ToString());
-                foreach (string prefab in BossGuards.Of(boss).Concat(BossGuards.Reserve(boss, 1)))
+                foreach (string prefab in BossGuards.Of(boss).Concat(BossGuards.Reserve(boss, Rated((RaidDifficulty)3))))
                     Assert.IsNotNull(content.Prefab(prefab), prefab);
                 Assert.AreEqual(1, RaidMaps.All.Count(m => BossGuards.On(m.Id).Contains(boss)), boss + " belongs to one map");
             }
             foreach (RaidMap map in RaidMaps.All.Where(m => m.EnemiesMax > 0))
-                Assert.LessOrEqual(BossGuards.Extra(map.Id), map.EnemiesMax - map.EnemiesMin, map.Id + ": the raid still reaches its least number");
+                Assert.LessOrEqual(BossGuards.Extra(map), map.EnemiesMax - map.EnemiesMin, map.Id + ": the raid still reaches its least number");
+        }
+
+        // ----- men who come during the fight -----
+
+        static RaidMap Rated(RaidDifficulty difficulty) => new RaidMap { Id = "somewhere", Difficulty = difficulty };
+
+        [Test]
+        public void EveryBoss_CallsMen_FromHardOn_AndNobodyBelow()
+        {
+            // the number behind Hard is the next rating, whatever its name
+            RaidDifficulty above = RaidDifficulty.Hard + 1;
+            foreach (BossKind boss in All)
+            {
+                Assert.IsEmpty(BossGuards.Reserve(boss, Rated(RaidDifficulty.Easy)), boss.ToString());
+                Assert.IsEmpty(BossGuards.Reserve(boss, Rated(RaidDifficulty.Medium)), boss.ToString());
+                Assert.AreEqual(2, BossGuards.Reserve(boss, Rated(RaidDifficulty.Hard)).Length, boss.ToString());
+                Assert.AreEqual(3, BossGuards.Reserve(boss, Rated(above)).Length, boss.ToString());
+                Assert.IsEmpty(BossGuards.Reserve(boss, null), "a scene that is no map");
+                // one more guard from the start where nobody comes later
+                Assert.AreEqual(BossGuards.Of(boss).Length + 1, BossGuards.AtStart(boss, Rated(RaidDifficulty.Medium)).Length, boss.ToString());
+                Assert.AreEqual(BossGuards.Of(boss).Length, BossGuards.AtStart(boss, Rated(RaidDifficulty.Hard)).Length, boss.ToString());
+            }
+        }
+
+        [Test]
+        public void TheMaps_FollowTheirRating()
+        {
+            foreach (RaidMap map in RaidMaps.All)
+                Assert.AreEqual(map.Difficulty != RaidDifficulty.Easy && map.Difficulty != RaidDifficulty.Medium, BossGuards.CallsHelp(map), map.Id);
+            Assert.IsFalse(BossGuards.CallsHelp(RaidMaps.Get("valeria")), "the first boss of the game fights without");
+            foreach (string id in new[] { "oldtown", "checkpoint", "harbor" })
+                Assert.IsTrue(BossGuards.CallsHelp(RaidMaps.Get(id)), id);
         }
 
         [Test]
         public void Beginners_MeetTheWarlordAlone_ThenWithOneRaider()
         {
-            Assert.IsEmpty(BossGuards.For(BossKind.Warlord, "valeria", 1));
-            Assert.IsEmpty(BossGuards.For(BossKind.Warlord, "valeria", BeginnerValeria.LastFirstLevel));
-            Assert.AreEqual(1, BossGuards.For(BossKind.Warlord, "valeria", BeginnerValeria.LastFirstLevel + 1).Length);
-            Assert.AreEqual(2, BossGuards.For(BossKind.Warlord, "valeria", BeginnerValeria.LastEasyLevel + 1).Length);
-            Assert.AreEqual(3, BossGuards.For(BossKind.Captain, "suburbs", 1).Length);
+            RaidMap valeria = RaidMaps.Get("valeria");
+            Assert.IsEmpty(BossGuards.For(BossKind.Warlord, valeria, 1));
+            Assert.IsEmpty(BossGuards.For(BossKind.Warlord, valeria, BeginnerValeria.LastFirstLevel));
+            Assert.AreEqual(1, BossGuards.For(BossKind.Warlord, valeria, BeginnerValeria.LastFirstLevel + 1).Length);
+            Assert.AreEqual(BossGuards.AtStart(BossKind.Warlord, valeria).Length, BossGuards.For(BossKind.Warlord, valeria, BeginnerValeria.LastEasyLevel + 1).Length);
+            RaidMap suburbs = RaidMaps.Get("suburbs");
+            Assert.AreEqual(BossGuards.AtStart(BossKind.Captain, suburbs).Length, BossGuards.For(BossKind.Captain, suburbs, 1).Length);
         }
 
         [Test]
