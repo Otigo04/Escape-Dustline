@@ -143,7 +143,7 @@ namespace Dustline.Raid
             Add(spots, "Flower_Patch", -13.4f, -11f, 0f);
             // 6 the picnic in the orchard
             Add(spots, "Picnic_Set", -49.5f, -5f, 25f);
-            Add(spots, "Bike_KidsFallen", -47.6f, -3.4f, 60f);
+            Add(spots, "Bike_KidsFallen", -48.8f, -2.5f, 60f);
             // 7 the camp in the kitchen garden
             Add(spots, "Mattress", -24.5f, 29.6f, 5f);
             Add(spots, "JerryCans", -26f, 30.2f, 30f);

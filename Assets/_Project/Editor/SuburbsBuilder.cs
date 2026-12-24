@@ -66,6 +66,7 @@ namespace Dustline.EditorTools
             interior.Clear();
             PlaceBuildings(level.transform);
             Transform dressing = PlaceDressing(level.transform);
+            DressingGuard.Clear(dressing);
             SuburbsChunkMerger.Merge(dressing, level.transform);
             PlaceVariantProps(level.transform);
             GroundDetailBuilder.Build(level.transform, GroundDetail.Generate(GroundDetail.Suburbs(), SuburbsDressing.Seed), false, SuburbsMeshMerge.Store);
@@ -274,6 +275,7 @@ namespace Dustline.EditorTools
                     if (placed != null && PrefabUtility.IsPartOfPrefabInstance(placed))
                         PrefabUtility.UnpackPrefabInstance(placed, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 }
+                DressingGuard.Clear(holder.transform);
                 SuburbsMeshMerge.Merge(holder, r => "Chunk Variant " + group.Key);
             }
         }

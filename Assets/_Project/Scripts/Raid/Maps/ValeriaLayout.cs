@@ -448,7 +448,7 @@ namespace Dustline.Raid
             new Prop("Board_Graffiti", 26f, 36f, 300f), new Prop("Board_Graffiti", 43f, 33f, 30f), new Prop("Roadblock", 36f, 31f, 10f),
             new Prop("Wreck_Flipped", 46f, 42f, 75f), new Prop("FireBarrel", 31f, 38f), new Prop("FireBarrel", 42f, 47f), new Prop("Lantern_Post", 38f, 36f),
             new Prop("Dumpster", -5f, 27.1f, 90f), new Prop("Bench", -10.5f, 4.5f, 90f), new Prop("Lamp", -10f, 6f), new Prop("Lamp", 7f, 17f),
-            new Prop("Fridge_Dumped", -40f, 30f, 30f), new Prop("Mattress", -33f, 37f, 10f), new Prop("Planter_Overgrown", -34f, 30f),
+            new Prop("Fridge_Dumped", -40f, 30f, 30f), new Prop("Mattress", -33f, 37f, 10f), new Prop("Planter_Overgrown", -33.4f, 30.9f),
             new Prop("RoadSign_Bent", -11.5f, 48f, 180f), new Prop("Roadblock", -9f, 46f, 0f), new Prop("RoadSign_Bent", -42f, -40f, 45f),
             new Prop("Lantern_Post", -48f, 40f), new Prop("Crates_Stack", -48f, 46f, 90f),
             new Prop("Sandbags", 6f, -48f, 0f), new Prop("Cones", 10f, -48f),
@@ -475,7 +475,7 @@ namespace Dustline.Raid
             // only in some raids (Variants)
             new Prop("Campfire", 38f, -51f, 0f, "camp_mill"), new Prop("Tent_Small", 41f, -53f, 200f, "camp_mill"), new Prop("Sandbags", 34.4f, -44.6f, 20f, "camp_mill"),
             new Prop("Campfire", -46f, -22f, 0f, "camp_pond"), new Prop("Tarp_Shelter", -49.5f, -20.5f, 160f, "camp_pond"),
-            new Prop("Campfire", -1.5f, -48f, 0f, "camp_scrap"), new Prop("Tarp_Shelter", 0.8f, -48.6f, 250f, "camp_scrap"),
+            new Prop("Campfire", -1.5f, -48f, 0f, "camp_scrap"), new Prop("Tarp_Shelter", 0.9f, -48.3f, 250f, "camp_scrap"),
             new Prop("Campfire", -38f, 43f, 0f, "camp_north"), new Prop("Tent_Small", -43f, 46f, 30f, "camp_north"), new Prop("FireBarrel", -35f, 39f, 0f, "camp_north"),
             new Prop("Roadblock", 0f, 30f, 20f, "block_road"), new Prop("Sandbags", 6.5f, 30.5f, 90f, "block_road"), new Prop("Cones", 2f, 27f, 0f, "block_road"),
             new Prop("Board_Graffiti", 1f, -23.5f, 75f, "block_farm"), new Prop("Sandbags", 4.2f, -26f, 0f, "block_farm"), new Prop("Wreck_Burned", 6f, -27.9f, 20f, "block_farm"),

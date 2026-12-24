@@ -20,7 +20,7 @@ namespace Dustline.EditorTools
             foreach (MeshRenderer r in building.GetComponentsInChildren<MeshRenderer>(true))
             {
                 string n = r.name;
-                if (n.StartsWith("COL_") || n.StartsWith("Floor") || n.StartsWith("Wall") || n.StartsWith("Deco_Roof") || n.StartsWith("Deco_Gable"))
+                if (n.StartsWith("COL_") || n.StartsWith("Floor") || n.StartsWith("Wall") && !n.Contains("Partition") || n.StartsWith("Deco_Roof") || n.StartsWith("Deco_Gable"))
                     continue;
                 Bounds b = r.bounds;
                 if (b.size.y < 0.06f || b.min.y > TallestInside)

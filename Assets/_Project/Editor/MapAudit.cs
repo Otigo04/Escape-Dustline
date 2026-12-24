@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using Dustline.Loot;
 using Dustline.Player;
+using Dustline.Raid;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace Dustline.EditorTools
     //   GHOST     he is stopped where nothing is drawn (an invisible wall)
     //   OPEN      he can walk through something solid that is drawn at chest height
     //   OVERLAP   two props that stand in each other
+    //   INWALL    dressing that stands in the wall of a building (what has a collider and what has none)
     //   SUNK      a container that stands in something drawn
     //   LAYERS    two flat surfaces of the ground on each other that are too close: they flicker
     //   START     a start of the raid, an exit, an enemy or a reinforcement spot in a prop or cut off from the map
@@ -78,6 +80,7 @@ namespace Dustline.EditorTools
             Gaps(spots, wide, text);
             Layers(text);
             Drawn(spots, wide, text);
+            InWall(text);
             Sunk(text);
             Overlaps(solids, text);
             text.AppendLine($"done in {clock.ElapsedMilliseconds} ms");
@@ -564,6 +567,40 @@ namespace Dustline.EditorTools
                 var others = Physics.OverlapBox(centre, half, box.transform.rotation, 1 << DrawnLayer).Select(o => o.name).Where(n => !n.Contains(c.name)).Distinct().ToArray();
                 if (others.Length > 0)
                     text.AppendLine($"SUNK\t{Say(c.transform.position)}\t{own1}\tin {string.Join(" | ", others.Take(4))}");
+            }
+        }
+
+        // The folded chunks of dressing against the walls of the buildings, triangle by triangle. DressingGuard keeps this
+        // empty when a map is built; what turns up here was put down past it.
+        static void InWall(StringBuilder text)
+        {
+            var walls = DressingGuard.BuildingWalls();
+            foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+            {
+                if (!r.enabled || !r.TryGetComponent(out MeshFilter f) || f.sharedMesh == null || !DressingGuard.IsDressing(r.transform))
+                    continue;
+                var near = walls.FindAll(w => w.wall.Bounds.Intersects(r.bounds));
+                if (near.Count == 0)
+                    continue;
+                Mesh mesh = Readable(f.sharedMesh);
+                Matrix4x4 place = r.localToWorldMatrix;
+                Vector3[] points = System.Array.ConvertAll(mesh.vertices, v => place.MultiplyPoint3x4(v));
+                int[] corners = mesh.triangles;
+                foreach (var (box, wall) in near)
+                {
+                    var cells = new HashSet<Vector3Int>();
+                    for (int i = 0; i + 2 < corners.Length; i += 3)
+                    {
+                        Vector3 a = points[corners[i]], b = points[corners[i + 1]], c = points[corners[i + 2]];
+                        if (WallCut.Cuts(wall, a, b, c))
+                        {
+                            Vector3 middle = (a + b + c) / 3f / Cell;
+                            cells.Add(new Vector3Int(Mathf.RoundToInt(middle.x), 0, Mathf.RoundToInt(middle.z)));
+                        }
+                    }
+                    foreach (List<Vector3Int> group in Clusters(cells, 3))
+                        text.AppendLine($"INWALL\t{Say(new Vector3(group[0].x * Cell, box.bounds.min.y, group[0].z * Cell))}\t{PathOf(r.transform)}\tin {PathOf(box.transform)}");
+                }
             }
         }
 

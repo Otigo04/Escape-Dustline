@@ -392,6 +392,7 @@ namespace Dustline.EditorTools
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
                 if (r.bounds.size.y < 1.4f)
                     r.shadowCastingMode = ShadowCastingMode.Off;
+            DressingGuard.Clear(root);
             MergeDressing(root, level);
             PlaceVariantProps(level);
         }
@@ -414,6 +415,7 @@ namespace Dustline.EditorTools
                     if (placed != null && PrefabUtility.IsPartOfPrefabInstance(placed))
                         PrefabUtility.UnpackPrefabInstance(placed, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 }
+                DressingGuard.Clear(holder.transform);
                 Merge(holder, r => "Chunk Variant " + group.Key);
             }
         }

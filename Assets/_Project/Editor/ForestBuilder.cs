@@ -391,6 +391,7 @@ namespace Dustline.EditorTools
                     r.shadowCastingMode = ShadowCastingMode.Off;
             var chunks = new Dictionary<(int x, int z, bool shadows), Dictionary<Material, List<CombineInstance>>>();
             PlantTrees(level, chunks);
+            DressingGuard.Clear(root);
             ClipScan.NoteChildren("prop", root);
             MergeDressing(root, level, chunks);
             PlaceVariantProps(level);
@@ -417,6 +418,7 @@ namespace Dustline.EditorTools
                 holder.AddComponent<RaidVariantMark>().Variant = group.Key;
                 foreach (ValeriaLayout.Prop p in group)
                     DepotFold.Movers(Place(p.Piece, OnFloor(p), p.Yaw, holder.transform), StorePiece);
+                DressingGuard.Clear(holder.transform);
                 ClipScan.NoteChildren("prop", holder.transform, group.Key);
                 DepotFold.Merge(holder, _ => "Chunk Variant " + group.Key, StorePiece);
             }
