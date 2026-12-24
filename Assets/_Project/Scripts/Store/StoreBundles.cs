@@ -103,7 +103,8 @@ namespace Dustline.Store
             {
                 About = "A decent kit for the first raids.",
                 Icon = "crate_scrap",
-                Crystals = 150,
+                // far more than 2.99 buys as a pack, on purpose: the entry offer, only once per save
+                Crystals = 350,
                 Parcels = new[]
                 {
                     new BundleParcel("Starter Bundle: gear", ("service_pistol", 1), ("raider_helmet", 1), ("pack_scout", 1)),

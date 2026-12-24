@@ -19,8 +19,10 @@ namespace Dustline.Loot
         [SerializeField, TextArea] string description = "";
         [SerializeField, Min(0)] int buyPrice;
         [SerializeField] EquipSlot equipSlot = EquipSlot.None;
-        // Ammunition only: how much harder a round hits than the plain one (armor piercing 1.3, hollow point 1.6).
+        // Ammunition only: how hard a round hits a body without armor, compared with the plain one (AP 0.9, HP 1.25), and its
+        // grade, which decides what armor does to it (Ballistics).
         [SerializeField] float ammoDamage = 1f;
+        [SerializeField] AmmoTier ammoTier;
         [SerializeField] WeaponDefinition weapon;
         [SerializeField, Min(0)] int healAmount;
         [SerializeField, Range(0f, 0.8f)] float damageReduction;
@@ -95,6 +97,9 @@ namespace Dustline.Loot
         public int Height => Mathf.Max(1, size.y);
         public AmmoType AmmoType => ammoType;
         public float AmmoDamage => ammoDamage > 0f ? ammoDamage : 1f;
+        public AmmoTier AmmoTier => ammoTier;
+        // How hard it hits a body with this armor, 1 = the plain round.
+        public float AmmoDamageAgainst(ArmorClass armor) => AmmoDamage * Ballistics.ArmorFactor(ammoTier, armor);
         public GrenadeDefinition Grenade => grenade;
         public Vector2Int CarrySize => carrySize;
         public string WornModel => wornModel;
@@ -108,7 +113,7 @@ namespace Dustline.Loot
             string id = null, int sellValue = 0, int buyPrice = 0, EquipSlot equipSlot = EquipSlot.None,
             WeaponDefinition weapon = null, float damageReduction = 0f, int healAmount = 0, Vector2Int? size = null,
             AmmoType ammoType = AmmoType.None, Vector2Int carrySize = default, float ammoDamage = 1f, ItemTag tags = ItemTag.None,
-            GearModifiers modifiers = default, float effectSeconds = 0f)
+            GearModifiers modifiers = default, float effectSeconds = 0f, AmmoTier ammoTier = AmmoTier.Plain)
         {
             var item = CreateInstance<ItemDefinition>();
             item.name = displayName;
@@ -127,6 +132,7 @@ namespace Dustline.Loot
             item.ammoType = ammoType;
             item.carrySize = carrySize;
             item.ammoDamage = ammoDamage;
+            item.ammoTier = ammoTier;
             item.tags = tags;
             item.modifiers = modifiers;
             item.effectSeconds = Mathf.Max(0f, effectSeconds);

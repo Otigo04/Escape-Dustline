@@ -198,7 +198,7 @@ namespace Dustline.UI
 
             string status = skin == worn ? "Worn"
                 : open ? "Tap to wear"
-                : WeaponSkins.IsBought(skin) ? Store.StoreBundles.WithSkin(skin.Id)?.Name ?? "Shop"
+                : WeaponSkins.IsBought(skin) ? Store.StoreBundles.WithSkin(skin.Id)?.Name ?? "Season Pass"
                 : WeaponMastery.Steps[WeaponMastery.LevelOf(skin.Id) - 1].Kills + " kills";
             card.Add(UiKit.Text(status, "mastery-skin-state"));
             return card;

@@ -139,10 +139,9 @@ namespace Dustline.Raid
             pushedFor = 0f;
             own = weapon.Weapon;
             // the rounds in his magazine go back into the backpack, what does not fit lies at his feet
-            ItemStack rounds = weapon.ChangeWeapon(standIn);
-            if (!rounds.IsEmpty)
+            PlayerInventory pack = RaidManager.Instance != null ? RaidManager.Instance.PlayerInventory : null;
+            foreach (ItemStack rounds in weapon.ChangeWeapon(standIn))
             {
-                PlayerInventory pack = RaidManager.Instance != null ? RaidManager.Instance.PlayerInventory : null;
                 int left = pack != null ? pack.Inventory.Add(rounds.Item, rounds.Count) : rounds.Count;
                 if (left > 0)
                     LootPickup.SpawnDropped(rounds.Item, left, seat);

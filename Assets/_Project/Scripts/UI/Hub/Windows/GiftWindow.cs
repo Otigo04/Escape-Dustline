@@ -358,6 +358,12 @@ namespace Dustline.UI
                 state.Add(claim);
             }
             cell.Add(state);
+            // gear waits for a level: said before anybody pays for it
+            if (premium && !claimed && !pass.LevelMet(t))
+            {
+                state.Clear();
+                state.Add(UiKit.Text($"Level {pass.PremiumLevel(t)}", "pass-level"));
+            }
 
             if (locked)
                 cell.RegisterCallback<ClickEvent>(_ => ShowPremium(pass));
@@ -409,6 +415,21 @@ namespace Dustline.UI
                     text = CosmeticName(r.id);
                     rarity = Rarity.Epic;
                     break;
+                case "WEAPON_SKIN":
+                    icon = UiKit.UiIcon("tab_skin");
+                    text = "Weapon skin";
+                    rarity = Rarity.Legendary;
+                    break;
+                case "CRATE":
+                    icon = UiKit.UiIcon("crate_" + r.id);
+                    text = "x" + r.count;
+                    rarity = Rarity.Epic;
+                    break;
+                case "CASE":
+                    icon = UiKit.UiIcon(Case(r.id)?.Icon);
+                    text = Case(r.id)?.Name ?? r.id;
+                    rarity = Rarity.Rare;
+                    break;
             }
             view.AddToClassList("rarity-" + rarity.ToString().ToLowerInvariant());
             view.Add(UiKit.Icon(icon, "pass-reward-icon"));
@@ -419,6 +440,8 @@ namespace Dustline.UI
         string CosmeticName(string id) =>
             Ctx.Cosmetics != null && Ctx.Cosmetics.TryGet(id, out CosmeticDefinition c) ? c.DisplayName : id;
 
+        static StorageCaseDefinition Case(string id) => System.Array.Find(StorageCases.All, c => c.Id == id);
+
         string Describe(PassReward r)
         {
             switch (r.kind)
@@ -427,6 +450,9 @@ namespace Dustline.UI
                 case "CRYSTALS": return $"{r.count} crystals";
                 case "ITEM": return Ctx.Items != null && Ctx.Items.TryGet(r.id, out ItemDefinition item) ? $"{r.count} {item.DisplayName}" : r.id;
                 case "COSMETIC": return CosmeticName(r.id);
+                case "WEAPON_SKIN": return Mastery.WeaponSkins.Find(r.id)?.Name + " skin for all weapons";
+                case "CRATE": return $"{r.count} {Economy.Crates.Get(r.id)?.Name}";
+                case "CASE": return "bigger " + Case(r.id)?.Name;
                 default: return r.id;
             }
         }
@@ -492,7 +518,7 @@ namespace Dustline.UI
                 foreach (PassReward r in t.premium)
                     if (r.kind == "CRYSTALS")
                         total += r.count;
-            panel.Add(UiKit.Text($"A second reward on every tier: outfits, coins, materials and {total} crystals. Each one is paid when you reach its tier. No power, only looks and comfort.", "popup-text"));
+            panel.Add(UiKit.Text($"A second reward on every tier: epic gear, a legendary rifle on the last one, crates, the Glacier outfit, a skin for all weapons and {total} crystals back. Paid when you reach the tier. The strongest gear also needs a player level, shown on its card.", "popup-text"));
             panel.Add(UiKit.Text(back > 0 ? $"You get {back} crystals back right away for the tiers you already reached." : "Tiers you reach later pay out as you go.", "popup-sub"));
             panel.Add(UiKit.Text($"Price {pass.PremiumPrice} crystals, for this season only. It ends in {Duration(pass.TimeLeft)}.", "popup-sub"));
 
@@ -521,7 +547,7 @@ namespace Dustline.UI
             int tier = pass.Tier + 1;
             var panel = UiKit.Div("popup-card", "pass-popup");
             panel.Add(UiKit.Text($"Skip to tier {tier}?", "popup-name"));
-            panel.Add(UiKit.Text($"Costs {pass.SkipPrice} crystals. {pass.SkipsLeft} skips left this season, up to tier {pass.Pack.season_pass.skip.max_tier}. Its rewards are paid at once.", "popup-text"));
+            panel.Add(UiKit.Text($"Costs {pass.SkipPrice} crystals. The next one costs more. {pass.SkipsLeft} left this season, up to tier {pass.Pack.season_pass.skip.max_tier}. Rewards are paid at once, gear only with the level for it.", "popup-text"));
             var buttons = UiKit.Div("pass-popup-buttons");
             buttons.Add(UiKit.Btn("Not now", Ctx.Host.HidePopup, "btn-small", "plain"));
             int missing = pass.SkipPrice - Ctx.State.Wallet.Crystals;

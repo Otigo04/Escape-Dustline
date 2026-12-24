@@ -42,6 +42,8 @@ namespace Dustline.Save
         public int dailyStreak;
 
         // Skills (added with the lootable containers; older files start at level 1).
+        // the curve the XP of the use-based skills was earned on (PlayerSkills.Curve). Older files lack it: 0, converted on load.
+        public int skillCurve;
         public int searchingXp;
         public int marksmanshipXp;
         public int reloadingXp;

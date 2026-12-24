@@ -356,6 +356,8 @@ namespace Dustline.Enemies
             if (definition != null)
                 health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health * Mathf.Max(0.1f, HealthScale()));
             health.DamageTakenMultiplier = tierStats.DamageTaken;
+            if (definition != null)
+                health.Armor = EnemyArmor.Of(definition.Rank, definition.MaxHealth, tier);
             if (tier != EnemyTier.Standard)
                 transform.localScale *= tierStats.Scale;
             PickGrenade();
@@ -412,6 +414,8 @@ namespace Dustline.Enemies
             if (definition != null)
                 health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health * Mathf.Max(0.1f, HealthScale()));
             health.DamageTakenMultiplier = tierStats.DamageTaken;
+            if (definition != null)
+                health.Armor = EnemyArmor.Of(definition.Rank, definition.MaxHealth, tier);
             transform.localScale *= tierStats.Scale / oldScale;
             PickGrenade();
             if (started)

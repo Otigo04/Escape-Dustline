@@ -113,9 +113,21 @@ namespace Dustline.Tests
         [Test]
         public void ExitRules_CallInHoldsLong_UntilTheStorm()
         {
-            Assert.AreEqual(ExitRules.CallInHold, ExitRules.HoldSeconds(ExitRule.CallIn, 3f, false));
-            Assert.AreEqual(3f, ExitRules.HoldSeconds(ExitRule.CallIn, 3f, true));
-            Assert.AreEqual(3f, ExitRules.HoldSeconds(ExitRule.Always, 3f, false));
+            Assert.AreEqual(ExitRules.CallInHold, ExitRules.HoldSeconds(ExitRule.CallIn, false));
+            Assert.AreEqual(ExitRules.Hold, ExitRules.HoldSeconds(ExitRule.CallIn, true));
+        }
+
+        // 8 to 9 seconds on every exit; the full skill saves a little, nothing gets it below 7.
+        [Test]
+        public void ExitRules_EveryExitTakesEightToNineSeconds_AndNeverLessThanSeven()
+        {
+            foreach (ExitRule rule in System.Enum.GetValues(typeof(ExitRule)))
+            {
+                if (rule != ExitRule.CallIn)
+                    Assert.That(ExitRules.HoldSeconds(rule, false), Is.InRange(8f, 9f), rule.ToString());
+                Assert.GreaterOrEqual(ExitRules.HoldSeconds(rule, false, 1f - 5 * Profile.SkillTree.ExtractionPerRank), ExitRules.ShortestHold, rule.ToString());
+                Assert.AreEqual(ExitRules.ShortestHold, ExitRules.HoldSeconds(rule, false, 0.1f), rule.ToString());
+            }
         }
 
         [Test]

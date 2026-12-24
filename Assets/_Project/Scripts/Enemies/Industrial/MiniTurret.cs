@@ -82,6 +82,7 @@ namespace Dustline.Enemies
             body.radius = 0.38f;
             health = gameObject.AddComponent<Health>();
             health.Configure(Team.Enemy, MaxHealth);
+            health.Armor = ArmorClass.Heavy;
             health.Faction = side;
             health.Died += OnDied;
             gameObject.AddComponent<EnemyHealthBar>();

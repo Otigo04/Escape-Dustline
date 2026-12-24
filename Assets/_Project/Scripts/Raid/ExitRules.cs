@@ -15,7 +15,14 @@ namespace Dustline.Raid
     // The pure rules of an exit, for ExtractionZone and the tests.
     public static class ExitRules
     {
+        // How long the player stands in an exit, the same on every map (no map or scene has its own number).
+        public const float Hold = 8.5f;
+        // a call-in takes a little longer: it is always open and pays for that with noise and time
         public const float CallInHold = 10f;
+        // the one exit of the tutorial, nobody is after the player there
+        public const float TutorialHold = 5f;
+        // no skill makes it shorter than this
+        public const float ShortestHold = 7f;
         // how often and how far a call-in exit is heard while the player holds it
         public const float CallInNoiseEvery = 2f;
         public const float CallInNoiseRadius = 24f;
@@ -67,8 +74,9 @@ namespace Dustline.Raid
         static float OpenTime(ExitRule rule, float opensAfter, float heldBackUntil) =>
             rule == ExitRule.OpensAfter || Comes(rule) ? Mathf.Max(opensAfter, heldBackUntil) : heldBackUntil;
 
-        public static float HoldSeconds(ExitRule rule, float baseHold, bool forcedOpen) =>
-            rule == ExitRule.CallIn && !forcedOpen ? Mathf.Max(baseHold, CallInHold) : baseHold;
+        // skill: what the skill tree makes of the time (1 = nothing)
+        public static float HoldSeconds(ExitRule rule, bool forcedOpen, float skill = 1f) =>
+            Mathf.Max(ShortestHold, (rule == ExitRule.CallIn && !forcedOpen ? CallInHold : Hold) * skill);
 
         // A short line for the minimap and the HUD: "opens 2:13", "call-in", "train in 2:13", "gondola in 2:13", "2 blasts to go", "1 bell to go",
         // "needs exit visa", "light the lighthouse" or empty.

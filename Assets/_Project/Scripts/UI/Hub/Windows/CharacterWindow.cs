@@ -153,7 +153,7 @@ namespace Dustline.UI
             }
             else if (c.StoreOnly)
             {
-                card.Add(WindowParts.Tag("Shop bundle", ""));
+                card.Add(WindowParts.Tag(System.Array.Exists(Store.StoreBundles.All, b => System.Array.IndexOf(b.Outfit, c.Id) >= 0) ? "Shop bundle" : "Season Pass", ""));
             }
             else
             {

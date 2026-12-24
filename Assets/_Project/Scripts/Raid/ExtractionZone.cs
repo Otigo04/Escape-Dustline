@@ -3,11 +3,10 @@ using UnityEngine;
 
 namespace Dustline.Raid
 {
-    // The way out. The player has to stand inside for a few seconds, leaving resets the progress.
+    // The way out. The player has to stand inside for a while (ExitRules.Hold), leaving resets the progress.
     public class ExtractionZone : MonoBehaviour
     {
         [SerializeField, Min(0.5f)] float radius = 2.5f;
-        [SerializeField, Min(0.1f)] float holdSeconds = 3f;
         [SerializeField] Transform visual;
         // how this exit works (ExitRules); set by the map builders, Always on the old maps
         [SerializeField] ExitRule rule = ExitRule.Always;
@@ -22,13 +21,15 @@ namespace Dustline.Raid
 
         // Closed for now, for example until the tutorial is through.
         public bool Locked { get; set; }
+        // The exit of the tutorial: a short hold.
+        public bool Teaches { get; set; }
 
         public float Radius => radius;
         public ExitRule Rule => rule;
         public string DisplayName => displayName;
-        // The skill tree (Escape artist) makes it up to 40 % shorter.
-        public float HoldSeconds => ExitRules.HoldSeconds(rule, holdSeconds, RaidEscalation.ExitsForced) *
-                                    (Save.GameSession.Current != null ? Save.GameSession.Current.Tree.ExtractionMultiplier : 1f);
+        // The skill tree (Escape artist) makes it a little shorter.
+        public float HoldSeconds => Teaches ? ExitRules.TutorialHold : ExitRules.HoldSeconds(rule, RaidEscalation.ExitsForced,
+            Save.GameSession.Current != null ? Save.GameSession.Current.Tree.ExtractionMultiplier : 1f);
         // Open now: not locked (tutorial) and past its time, or the storm opened every exit.
         public bool IsOpen => !Locked && ExitRules.IsOpen(rule, opensAfter, RaidEscalation.Elapsed, RaidEscalation.ExitsForced, heldBackUntil, Done);
         // "opens in 2:13", "call-in, loud", "train in 1:40", "leaves in 0:31", "1 blast to go", "1 bell to go", "needs exit visa",

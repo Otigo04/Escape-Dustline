@@ -78,7 +78,7 @@ namespace Dustline.Tests
             Assert.AreEqual(1.25f, tree.HealMultiplier, 0.001f);
             Assert.AreEqual(0.75f, tree.DodgeCooldownCut, 0.001f);
             Assert.AreEqual(0.80f, tree.NoiseMultiplier, 0.001f);
-            Assert.AreEqual(0.60f, tree.ExtractionMultiplier, 0.001f);
+            Assert.AreEqual(0.85f, tree.ExtractionMultiplier, 0.001f);
             Assert.AreEqual(0.20f, tree.ExtraItemChance, 0.001f);
             Assert.AreEqual(5, tree.BonusSafeSlots);
 

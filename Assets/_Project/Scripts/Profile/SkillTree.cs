@@ -55,7 +55,7 @@ namespace Dustline.Profile
         public const float DodgePerRank = 0.15f;         // -0.75 s dodge cooldown (3 s -> 2.25 s)
         public const float QuietPerRank = 0.04f;         // -20 % shot noise radius
         public const float LootingPerRank = 0.04f;       // -20 % search and reveal time
-        public const float ExtractionPerRank = 0.08f;    // -40 % extraction time (3 s -> 1.8 s)
+        public const float ExtractionPerRank = 0.03f;    // -15 % extraction time (8.5 s -> 7.2 s), never below ExitRules.ShortestHold
         public const float LootLuckPerRank = 0.04f;      // 20 % chance for one more item per crate or body
         public const int InventoryPerRank = 1;           // +1 cell in the safe container per rank
 

@@ -31,6 +31,7 @@ namespace Dustline.Enemies
             body.enabled = false;
             health = gameObject.AddComponent<Health>();
             health.Configure(Team.Enemy, MaxHealth);
+            health.Armor = ArmorClass.Heavy;
             health.enabled = false;
             health.Died += _ => Break();
 
@@ -55,6 +56,7 @@ namespace Dustline.Enemies
         protected override void Landed()
         {
             health.Configure(Team.Enemy, MaxHealth);
+            health.Armor = ArmorClass.Heavy;
             health.Faction = Side;
             health.enabled = true;
             body.enabled = true;

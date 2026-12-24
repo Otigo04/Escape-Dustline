@@ -72,7 +72,8 @@ namespace Dustline.Pass
                 var checks = new PassChecks
                 {
                     Item = items != null ? id => items.TryGet(id, out ItemDefinition item) ? item : null : (Func<string, ItemDefinition>)null,
-                    CosmeticExists = cosmetics != null ? id => cosmetics.TryGet(id, out _) : (Func<string, bool>)null
+                    CosmeticExists = cosmetics != null ? id => cosmetics.TryGet(id, out _) : (Func<string, bool>)null,
+                    SkinExists = id => Mastery.WeaponSkins.IsBought(Mastery.WeaponSkins.Find(id))
                 };
 
                 foreach (TextAsset file in Resources.LoadAll<TextAsset>(PackFolder))
@@ -111,9 +112,12 @@ namespace Dustline.Pass
         }
     }
 
-    // Pays pass rewards into the game state. Items that do not fit are paid as coins at their sell value.
+    // Pays pass rewards into the game state. Items that do not fit wait in the mailbox.
     public class GameStateRewards : IPassRewards
     {
+        // for a storage case that has its biggest size already
+        public const int FullCaseCoins = 600;
+
         readonly GameState state;
         readonly ItemCatalog items;
         readonly CosmeticCatalog cosmetics;
@@ -126,6 +130,7 @@ namespace Dustline.Pass
         }
 
         public int Crystals => state.Wallet.Crystals;
+        public int Level => state.Profile.Level;
 
         public bool TrySpendCrystals(int amount) => state.Wallet.TrySpend(Currency.Crystals, amount);
 
@@ -153,12 +158,23 @@ namespace Dustline.Pass
                     {
                         int left = state.StoreItem(item, r.count);
                         if (left > 0)
-                            state.Wallet.Add(Currency.Coins, left * item.SellValue);
+                            Store.StoreGoods.SendRest(state, "Season pass", r.id, left);
                     }
                     break;
                 case "COSMETIC":
                     if (cosmetics != null && cosmetics.TryGet(r.id, out CosmeticDefinition cosmetic))
                         state.Wardrobe.Grant(cosmetic);
+                    break;
+                case "WEAPON_SKIN":
+                    if (!state.StoreSave.OwnsSkin(r.id))
+                        state.StoreSave.skins.Add(r.id);
+                    break;
+                case "CRATE":
+                    state.StoreSave.AddCrates(r.id, r.count);
+                    break;
+                case "CASE":
+                    if (!state.GrowCase(r.id))
+                        state.Wallet.Add(Currency.Coins, FullCaseCoins);
                     break;
             }
         }

@@ -6,13 +6,6 @@ using Dustline.Save;
 
 namespace Dustline.Cheats
 {
-    public enum AmmoTier
-    {
-        Plain,
-        ArmorPiercing,
-        HollowPoint
-    }
-
     // A ready loadout for the arena and the cheat menu. Items by catalog id; ids that do not exist are skipped.
     public sealed class LoadoutPreset
     {
@@ -85,21 +78,11 @@ namespace Dustline.Cheats
                 if (item == null || item.AmmoType != type)
                     continue;
                 any ??= item;
-                if (TierOf(item) == tier)
+                if (item.AmmoTier == tier)
                     return item;
             }
 
             return any;
-        }
-
-        public static AmmoTier TierOf(ItemDefinition ammo)
-        {
-            string id = ammo != null ? ammo.Id : string.Empty;
-            if (id.EndsWith("_ap", StringComparison.OrdinalIgnoreCase))
-                return AmmoTier.ArmorPiercing;
-            if (id.EndsWith("_hp", StringComparison.OrdinalIgnoreCase))
-                return AmmoTier.HollowPoint;
-            return AmmoTier.Plain;
         }
 
         // Wears the preset's weapon and gear (like new) and packs the backpack with rounds and supplies.

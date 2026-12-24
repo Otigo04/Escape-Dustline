@@ -103,6 +103,7 @@ function play(d, r, A, rnd, out, only) {
     const wish = ([i, n]) => i.slot > 0 && i.slot < 6 && better(i, i.slot) ? 1e6 + i.sell : i.sell * n / i.cells * (i.id === 'metal' ? 4 : 1);
     const carry = loot.filter(([i]) => i.category !== 4).sort((x, y) => wish(y) - wish(x))
       .filter(([i, n]) => { const c = i.cells * Math.ceil(n / Math.max(1, i.stack)); if (c > room) return false; room -= c; return true; });
+    if (out.stacks) for (const [i] of loot) out.stacks[i.rarity]++;
     if (out.seen) for (const [i, n] of loot) out.seen[i.id] = (out.seen[i.id] || 0) + n;
     const dead = rnd() < A.death, gear = Object.values(s.gear);
     const worth = i => i.buy || i.sell * r.unsold, whole = gear.filter(g => g.slot < 5).reduce((n, g) => n + worth(g), 0) * r.repair;
@@ -130,6 +131,8 @@ function play(d, r, A, rnd, out, only) {
     for (let q = many(A.quests); q > 0; q--) { addXp(A.questXp(s.level)); earn(A.questCoins(s.level)); }
     if (raid % RAIDS_PER_DAY === 0) { addXp(r.day.xp * A.orders); earn(r.day.coins * A.orders + 125); }
     if (raid % (RAIDS_PER_DAY * 7) === 0) { addXp(r.week.xp * A.orders); earn(r.week.coins * A.orders); }
+
+    if (A.afterRaid) A.afterRaid(s, raid, { earn, better });
 
     // Ausgeben: erst die Waffenschmiede, dann Ausrüstung bauen, dann die anderen Gebäude; etwas bleibt in der Hand
     const reserve = 300 + 60 * s.level;

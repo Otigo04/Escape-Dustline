@@ -35,7 +35,7 @@ Diese Datei wird am Ende jeder Session aktualisiert. Die nächste Session liest 
   - Kampf: `Health` (Team, Schaden, Heilung, Tod, Unverwundbarkeit über `IInvulnerable`), `DodgeAbility` ist jetzt `IInvulnerable`, `InvulnerabilityFlag`, `Projectile` (SphereCast pro Frame), `WeaponDefinition`, `PlayerWeapon` (Auto-Zielen, Pistol, schießt nicht beim Ausweichen), `HitFlash`.
   - Gegner: `EnemyDefinition`, `RangedEnemy` (Erkennung ab 14 m, hält 6 bis 9 m Abstand, 0,35 s Vorwarnung vor jedem Schuss, driftet seitlich), `EnemyHealthBar`, Prefab `Enemy_Ranged`.
   - Loot: `Rarity` mit GDD-Farben, `ItemCategory`, `ItemDefinition`, `Inventory` (8 Plätze, Stapel), `LootTable`, `LootPickup` (automatisch aufsammeln, bei vollem Inventar bleibt es liegen), `LootDropper`, `SessionStash` (Lager nur im Speicher, 100 Plätze als Platzhalter). 6 Items und eine Loot-Tabelle als Assets.
-  - Raid: `RaidManager` (Running, Extracted, Died), `ExtractionZone` (3 s halten, Verlassen setzt zurück), `RaidResult`.
+  - Raid: `RaidManager` (Running, Extracted, Died), `ExtractionZone` (8,5 s halten, `ExitRules.Hold` für alle Karten, Verlassen setzt zurück), `RaidResult`.
   - UI: `UiFactory`, `RaidHud` (Lebensbalken, 8 Inventar-Slots mit Rarity-Rahmen, Extraktionsbalken, Meldungen, roter Treffer-Blitz, Ergebnisbildschirm), `BaseScreen` (Lageranzeige, Start Raid).
   - Szenen: `Raid` hat Startpunkt in der Ecke (-16, -16), 4 Gegner, 5 Pickups, Extraktionszone bei (16, 16). `Base` hat den Bildschirm.
 - 36 EditMode-Tests (`Assets/_Project/Tests/EditMode`) für Health, Inventar, Loot-Tabelle, Lager und RaidManager, alle grün. Konsole ohne eigene Warnungen.

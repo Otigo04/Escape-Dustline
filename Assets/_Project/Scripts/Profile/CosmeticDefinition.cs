@@ -22,7 +22,7 @@ namespace Dustline.Profile
         [SerializeField] Rarity rarity = Rarity.Common;
         [SerializeField, Min(0)] int coinPrice;
         [SerializeField, Min(0)] int crystalPrice;
-        // Comes with a bundle from the shop (Store.StoreBundles) and in no other way.
+        // Comes with a bundle from the shop (Store.StoreBundles) or the premium season pass and in no other way.
         [SerializeField] bool storeOnly;
         [SerializeField] string modelName = "";
         [SerializeField] Color color = Color.white;

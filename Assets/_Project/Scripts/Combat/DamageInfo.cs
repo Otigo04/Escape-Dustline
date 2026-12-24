@@ -24,9 +24,11 @@ namespace Dustline.Combat
         public readonly Faction SourceFaction;
         // the weapon it came from (also its fire, lightning and shells), null for grenades, blasts and hazards
         public readonly WeaponDefinition Weapon;
+        // the grade of the bullet, what armor makes of it (Ballistics)
+        public readonly AmmoTier Round;
 
         public DamageInfo(float amount, Team sourceTeam, Vector3 hitPoint = default, GameObject source = null, DamageFlags flags = DamageFlags.None,
-            Faction sourceFaction = Faction.None, WeaponDefinition weapon = null)
+            Faction sourceFaction = Faction.None, WeaponDefinition weapon = null, AmmoTier round = AmmoTier.Plain)
         {
             Amount = amount;
             SourceTeam = sourceTeam;
@@ -35,6 +37,7 @@ namespace Dustline.Combat
             Flags = flags;
             SourceFaction = sourceFaction;
             Weapon = weapon;
+            Round = round;
         }
 
         public bool Has(DamageFlags flag) => (Flags & flag) != 0;

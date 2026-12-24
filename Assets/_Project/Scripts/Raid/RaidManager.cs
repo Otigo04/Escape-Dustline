@@ -154,10 +154,10 @@ namespace Dustline.Raid
             if (items == null)
                 return;
 
-            // the plainest kind of round for this weapon
+            // the plain round for this weapon
             ItemDefinition plain = null;
             foreach (ItemDefinition item in items.Items)
-                if (item != null && item.AmmoType == weapon.AmmoType && (plain == null || item.AmmoDamage < plain.AmmoDamage))
+                if (item != null && item.AmmoType == weapon.AmmoType && item.AmmoTier == AmmoTier.Plain)
                     plain = item;
 
             if (plain != null)
@@ -257,13 +257,15 @@ namespace Dustline.Raid
             if (slot == EquipSlot.Weapon && player.TryGetComponent(out PlayerWeapon weapon))
             {
                 // the loaded rounds go back into the backpack, else to the other side (the weapon left a place free there)
-                ItemStack rounds = weapon.ChangeWeapon(Gear.Weapon);
-                int left = rounds.IsEmpty ? 0 : pack.Add(rounds.Item, rounds.Count);
-                if (left > 0)
-                    left = other.Add(rounds.Item, left);
-                // both sides are full: they lie on the ground
-                if (left > 0)
-                    LootPickup.SpawnDropped(rounds.Item, left, player.transform.position);
+                foreach (ItemStack rounds in weapon.ChangeWeapon(Gear.Weapon))
+                {
+                    int left = pack.Add(rounds.Item, rounds.Count);
+                    if (left > 0)
+                        left = other.Add(rounds.Item, left);
+                    // both sides are full: they lie on the ground
+                    if (left > 0)
+                        LootPickup.SpawnDropped(rounds.Item, left, player.transform.position);
+                }
             }
         }
 
@@ -281,9 +283,10 @@ namespace Dustline.Raid
             GridInventory carried = playerInventory != null ? playerInventory.Inventory : null;
 
             // the rounds in the magazine count as carried
-            ItemStack rounds = player != null && player.TryGetComponent(out PlayerWeapon weapon) ? weapon.Unload() : default;
+            List<ItemStack> rounds = player != null && player.TryGetComponent(out PlayerWeapon weapon) ? weapon.Unload() : new List<ItemStack>();
+            var roundsLeft = new List<ItemStack>();
 
-            int notStored = 0, roundsLeft = 0;
+            int notStored = 0;
             var items = new List<ItemStack>();
             var loot = new List<ItemStack>();
             var kept = new GridInventory(state.Backpack.Width, state.Backpack.Height);
@@ -316,9 +319,11 @@ namespace Dustline.Raid
                 foreach (ItemStack stack in loot)
                     state.Stats.lootValue += stack.Item.SellValue * stack.Count;
 
-                if (!rounds.IsEmpty)
+                foreach (ItemStack stack in rounds)
                 {
-                    roundsLeft = kept.Add(rounds.Item, rounds.Count);
+                    int left = kept.Add(stack.Item, stack.Count);
+                    if (left > 0)
+                        roundsLeft.Add(new ItemStack(stack.Item, left));
                 }
 
                 // The gear worn at the end is the saved gear now. Everything packed is in kept already and the size of the
@@ -346,8 +351,8 @@ namespace Dustline.Raid
             }
 
             state.Backpack.CopyFrom(kept);
-            if (roundsLeft > 0)
-                state.KeepItem(new ItemStack(rounds.Item, roundsLeft));
+            foreach (ItemStack stack in roundsLeft)
+                state.KeepItem(stack);
             // the safe container keeps everything, whatever the outcome
             if (safe != null)
                 state.SafeBox.CopyFrom(safe);

@@ -50,20 +50,26 @@ namespace Dustline.EditorTools
             public string id, asset, name, about;
             public AmmoType type;
             public Rarity rarity;
+            public AmmoTier tier;
+            // against a body without armor; what armor does to the grade is in Ballistics
             public float damage;
             public int buy;
         }
 
-        // Rounds in three grades: plain (the old items), armor piercing (green) and hollow point (blue). Better rounds hit harder,
-        // the weapon takes the best ones in the backpack first.
+        const string ArmorPiercing = "Bites through armor: raiders, heavies, bosses. Weaker against bare skin.";
+        const string HollowPoint = "Tears bare skin: scavengers and animals. Armor stops it, bosses laugh at it.";
+
+        // Rounds in three grades: plain (the old items), armor piercing (green) and hollow point (blue). None is simply the best:
+        // AP is made for armor and weak against rags, HP the other way round (Combat/Ballistics.cs). A reload picks the kind
+        // that suits the nearest enemy.
         static readonly Ammo[] AmmoTiers =
         {
-            new Ammo { id = "ammo_pistol_ap", asset = "AmmoPistolAp", name = "Pistol Ammo AP", about = "Armor piercing. Hits 30% harder.", type = AmmoType.Pistol, rarity = Rarity.Uncommon, damage = 1.3f, buy = 4 },
-            new Ammo { id = "ammo_pistol_hp", asset = "AmmoPistolHp", name = "Pistol Ammo HP", about = "Hollow point. Hits 60% harder.", type = AmmoType.Pistol, rarity = Rarity.Rare, damage = 1.6f, buy = 8 },
-            new Ammo { id = "ammo_rifle_ap", asset = "AmmoRifleAp", name = "Rifle Ammo AP", about = "Armor piercing. Hits 30% harder.", type = AmmoType.Rifle, rarity = Rarity.Uncommon, damage = 1.3f, buy = 8 },
-            new Ammo { id = "ammo_rifle_hp", asset = "AmmoRifleHp", name = "Rifle Ammo HP", about = "Hollow point. Hits 60% harder.", type = AmmoType.Rifle, rarity = Rarity.Rare, damage = 1.6f, buy = 15 },
-            new Ammo { id = "energy_cell_ap", asset = "EnergyCellAp", name = "Charged Cell", about = "A stronger charge. Hits 30% harder.", type = AmmoType.Energy, rarity = Rarity.Uncommon, damage = 1.3f, buy = 10 },
-            new Ammo { id = "energy_cell_hp", asset = "EnergyCellHp", name = "Overcharged Cell", about = "Runs hot. Hits 60% harder.", type = AmmoType.Energy, rarity = Rarity.Rare, damage = 1.6f, buy = 20 },
+            new Ammo { id = "ammo_pistol_ap", asset = "AmmoPistolAp", name = "Pistol Ammo AP", tier = AmmoTier.ArmorPiercing, about = ArmorPiercing, type = AmmoType.Pistol, rarity = Rarity.Uncommon, damage = 0.9f, buy = 4 },
+            new Ammo { id = "ammo_pistol_hp", asset = "AmmoPistolHp", name = "Pistol Ammo HP", tier = AmmoTier.HollowPoint, about = HollowPoint, type = AmmoType.Pistol, rarity = Rarity.Rare, damage = 1.25f, buy = 5 },
+            new Ammo { id = "ammo_rifle_ap", asset = "AmmoRifleAp", name = "Rifle Ammo AP", tier = AmmoTier.ArmorPiercing, about = ArmorPiercing, type = AmmoType.Rifle, rarity = Rarity.Uncommon, damage = 0.9f, buy = 8 },
+            new Ammo { id = "ammo_rifle_hp", asset = "AmmoRifleHp", name = "Rifle Ammo HP", tier = AmmoTier.HollowPoint, about = HollowPoint, type = AmmoType.Rifle, rarity = Rarity.Rare, damage = 1.2f, buy = 10 },
+            new Ammo { id = "energy_cell_ap", asset = "EnergyCellAp", name = "Charged Cell", tier = AmmoTier.ArmorPiercing, about = ArmorPiercing, type = AmmoType.Energy, rarity = Rarity.Uncommon, damage = 0.9f, buy = 10 },
+            new Ammo { id = "energy_cell_hp", asset = "EnergyCellHp", name = "Overcharged Cell", tier = AmmoTier.HollowPoint, about = HollowPoint, type = AmmoType.Energy, rarity = Rarity.Rare, damage = 1.2f, buy = 12 },
         };
 
         [MenuItem("Dustline/Build Traders")]
@@ -299,6 +305,7 @@ namespace Dustline.EditorTools
                     so.FindProperty("description").stringValue = a.about;
                     so.FindProperty("ammoType").intValue = (int)a.type;
                     so.FindProperty("ammoDamage").floatValue = a.damage;
+                    so.FindProperty("ammoTier").intValue = (int)a.tier;
                     so.FindProperty("size").vector2IntValue = Vector2Int.one;
                     so.FindProperty("icon").objectReferenceValue = Sprite(a.id);
                     // the dropped box looks like the plain one

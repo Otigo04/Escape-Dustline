@@ -508,6 +508,7 @@ namespace Dustline.Save
             data.settings = Settings.Copy();
             data.lastDailyDay = Daily.LastClaimDay;
             data.dailyStreak = Daily.Streak;
+            data.skillCurve = PlayerSkills.Curve;
             data.searchingXp = Skills.SearchingTotalXp;
             data.marksmanshipXp = Skills.TotalXp(Skill.Marksmanship);
             data.reloadingXp = Skills.TotalXp(Skill.Reloading);
@@ -683,10 +684,9 @@ namespace Dustline.Save
             state.Wardrobe.Restore(data.appearance, data.ownedCosmetics);
             state.Settings.CopyFrom(data.settings);
             state.Daily.Restore(data.lastDailyDay, data.dailyStreak);
-            state.Skills.RestoreSearching(data.searchingXp);
-            state.Skills.Restore(Skill.Marksmanship, data.marksmanshipXp);
-            state.Skills.Restore(Skill.Reloading, data.reloadingXp);
-            state.Skills.Restore(Skill.Throwing, data.throwingXp);
+            foreach (var (skill, xp) in new[] { (Skill.Searching, data.searchingXp), (Skill.Marksmanship, data.marksmanshipXp),
+                         (Skill.Reloading, data.reloadingXp), (Skill.Throwing, data.throwingXp) })
+                state.Skills.Restore(skill, data.skillCurve < PlayerSkills.Curve ? PlayerSkills.FromOldCurve(skill, xp) : xp);
             // Points that older files spent on the use-based skills (searchingBonus ...) come back as free tree points (T9).
             state.TutorialDone = data.tutorialDone;
             state.ArrivalSeen = data.arrivalSeen;

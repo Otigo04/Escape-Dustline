@@ -147,6 +147,16 @@ namespace Dustline.Save
             return CaseResult.Ok;
         }
 
+        // The next size as a gift (season pass). False if it is the biggest already.
+        public bool GrowCase(string id)
+        {
+            StorageCase box = Case(id);
+            if (box == null || box.Next == null)
+                return false;
+            box.RaiseTo(box.Level + 1);
+            return true;
+        }
+
         public static string Describe(CaseResult result)
         {
             switch (result)

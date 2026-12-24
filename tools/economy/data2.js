@@ -23,7 +23,7 @@
     rattler_smg: "7 Schaden · 0,11 s · 10 m · 8°", hunting_rifle: "48 Schaden · 1,10 s · 21 m · 0,5°",
     dustline_ar: "15 Schaden · 0,14 s · 17 m · 3°", work_helmet: "Kopf · 8 % Schutz", scrap_vest: "Körper · 12 % Schutz",
     trail_boots: "Füße · 5 % Schutz", bandage: "+25 LP", energy_bar: "+15 LP", painkillers: "+40 LP", medkit: "+70 LP",
-    adrenaline: "+50 LP", ammo_pistol_ap: "Schaden × 1,3", ammo_rifle_ap: "Schaden × 1,3", ammo_pistol_hp: "Schaden × 1,6", ammo_rifle_hp: "Schaden × 1,6"
+    adrenaline: "+50 LP", ammo_pistol_ap: "Schaden × 0,9, gegen Panzerung bis × 1,2", ammo_rifle_ap: "Schaden × 0,9, gegen Panzerung bis × 1,2", ammo_pistol_hp: "Schaden × 1,25, gegen Panzerung bis × 0,6", ammo_rifle_hp: "Schaden × 1,2, gegen Panzerung bis × 0,6"
   };
   E.items.forEach(i => { if (known[i.id]) i.st = known[i.id]; });
 
