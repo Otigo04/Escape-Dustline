@@ -4,8 +4,9 @@ using UnityEngine;
 
 namespace Dustline.Raid
 {
-    // Opens a building while the player stands in it: the roof goes, the two walls on the camera side turn to ghosts,
-    // the far walls and the room stay solid. The fading itself is done by the camera's OcclusionFader.
+    // Opens a building while the player stands in it: the roof goes, the two walls on the camera side are cut down to a low
+    // plinth (as in a StoreyBuilding), the far walls and the room stay solid. Nothing in here is see-through: two faint walls
+    // over the grass and the floor were hard to read. The renderers are held by the camera's OcclusionFader.
     // Set up by the suburbs builder with the building's footprint and its merged roof, wall and inside renderers.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class BuildingCutaway : MonoBehaviour
@@ -29,6 +30,9 @@ namespace Dustline.Raid
         static OcclusionFader fader;
         static Camera cam;
         bool open;
+        // by WallSide; made when the wall goes for the first time, null while a mesh cannot be read
+        readonly GameObject[] plinths = new GameObject[4];
+        readonly bool[] plinthTried = new bool[4];
 
         public void Setup(Vector3 footprintCenter, float footprintYaw, Vector2 footprintSize, Renderer roofRenderer,
             Renderer frontWall, Renderer backWall, Renderer leftWall, Renderer rightWall, Renderer room,
@@ -98,15 +102,26 @@ namespace Dustline.Raid
             if (!open)
             {
                 fader.Release(this);
+                HidePlinths();
                 return;
             }
 
             var near = CutawayMath.NearSides(yaw, -cam.transform.forward);
+            var gone = new System.Collections.Generic.List<Renderer>(roofParts) { roof };
             var ghosted = new System.Collections.Generic.List<Renderer>();
             var keep = new System.Collections.Generic.List<Renderer> { inside };
             foreach (WallSide side in new[] { WallSide.Front, WallSide.Back, WallSide.Left, WallSide.Right })
-                (near.Contains(side) ? ghosted : keep).Add(Wall(side));
-            var gone = new System.Collections.Generic.List<Renderer>(roofParts) { roof };
+            {
+                if (!near.Contains(side))
+                {
+                    keep.Add(Wall(side));
+                    continue;
+                }
+                GameObject plinth = Plinth(side);
+                if (plinth != null)
+                    plinth.SetActive(true);
+                (plinth != null ? gone : ghosted).Add(Wall(side));
+            }
             fader.Hold(this, gone, ghosted, keep);
         }
 
@@ -114,7 +129,49 @@ namespace Dustline.Raid
         {
             if (open && fader != null)
                 fader.Release(this);
+            HidePlinths();
             open = false;
+        }
+
+        void HidePlinths()
+        {
+            foreach (GameObject plinth in plinths)
+                if (plinth != null)
+                    plinth.SetActive(false);
+        }
+
+        // The lower part of a wall. The cut is made in the space of the house, its walls run along x and z there.
+        GameObject Plinth(WallSide side)
+        {
+            int index = (int)side;
+            if (plinthTried[index])
+                return plinths[index];
+            plinthTried[index] = true;
+            Renderer wall = Wall(side);
+            if (wall == null || !wall.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null || !filter.sharedMesh.isReadable)
+                return null;
+
+            var place = new Vector3(center.x, transform.position.y, center.z);
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            Matrix4x4 toHouse = Matrix4x4.TRS(place, turn, Vector3.one).inverse * filter.transform.localToWorldMatrix;
+            Mesh mesh = World.WallCut.Below(filter.sharedMesh, toHouse, World.StoreyBuilding.PlinthHeight, side == WallSide.Front || side == WallSide.Back);
+
+            // "Chunk": the camera's fader leaves it alone
+            var go = new GameObject("Chunk Plinth") { layer = wall.gameObject.layer };
+            go.transform.SetPositionAndRotation(place, turn);
+            go.transform.SetParent(transform, true);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = fader.SolidMaterials(wall);
+            renderer.renderingLayerMask = wall.renderingLayerMask;
+            return plinths[index] = go;
+        }
+
+        void OnDestroy()
+        {
+            foreach (GameObject plinth in plinths)
+                if (plinth != null)
+                    Destroy(plinth.GetComponent<MeshFilter>().sharedMesh);
         }
     }
 }

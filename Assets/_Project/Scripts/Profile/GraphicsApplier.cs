@@ -64,6 +64,8 @@ namespace Dustline.Profile
             copy.supportsHDR = k.Hdr;
             copy.shadowDistance = k.ShadowDistance;
             copy.mainLightShadowmapResolution = k.ShadowResolution;
+            // the player's flashlight is the only lamp with a shadow map
+            copy.additionalLightsShadowmapResolution = k.FlashlightShadow;
             copy.maxAdditionalLightsCount = k.LightsPerObject;
             if (QualitySettings.renderPipeline != copy)
                 QualitySettings.renderPipeline = copy;

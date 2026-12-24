@@ -30,6 +30,8 @@ namespace Dustline.CameraRig
         readonly Dictionary<Transform, List<Renderer>> members = new Dictionary<Transform, List<Renderer>>();
         readonly Dictionary<Transform, Faded> faded = new Dictionary<Transform, Faded>();
         readonly Dictionary<Material, Material> ghosts = new Dictionary<Material, Material>();
+        // a ghost or holed material back to the solid one: nobody ever takes a see-through material for the original
+        readonly Dictionary<Material, Material> solidOf = new Dictionary<Material, Material>();
         readonly HashSet<Transform> blocking = new HashSet<Transform>();
         readonly List<Transform> release = new List<Transform>();
         MaterialPropertyBlock block;
@@ -40,6 +42,7 @@ namespace Dustline.CameraRig
             public readonly List<Material[]> materials = new List<Material[]>();
             public readonly List<ShadowCastingMode> shadows = new List<ShadowCastingMode>();
             public float opacity = 1f;
+            public float target = GhostOpacity;
             public float lastBlocking;
         }
 
@@ -53,6 +56,7 @@ namespace Dustline.CameraRig
 
         void OnDisable()
         {
+            StandBack(null);
             CloseHouses();
             foreach (var pair in faded)
                 Restore(pair.Value);
@@ -78,6 +82,7 @@ namespace Dustline.CameraRig
                 if (pair.Value != null)
                     Destroy(pair.Value);
             holed.Clear();
+            solidOf.Clear();
             DropEntrances();
             DropShades();
         }
@@ -95,6 +100,16 @@ namespace Dustline.CameraRig
             while (t.parent != null && t.parent.parent != null)
                 t = t.parent;
             return t;
+        }
+
+        // In a building every renderer stands for itself: its walls and its room belong to the cutaway, and a door leaf or a
+        // crate that covers the player must never take the whole house with it.
+        Transform FadesWith(Renderer r)
+        {
+            if (houseOf.ContainsKey(r))
+                return r.transform;
+            Transform group = GroupOf(r.transform);
+            return houseRoots.Contains(group) ? r.transform : group;
         }
 
         // ----- held renderers (the cutaway of a building the player stands in) -----
@@ -247,7 +262,7 @@ namespace Dustline.CameraRig
                         continue;
                     partBounds[r] = blockers.ToArray();
                     candidates.Add(r);
-                    Transform mergedGroup = GroupOf(r.transform);
+                    Transform mergedGroup = FadesWith(r);
                     groupOf[r] = mergedGroup;
                     if (!members.TryGetValue(mergedGroup, out List<Renderer> mergedList))
                         members[mergedGroup] = mergedList = new List<Renderer>();
@@ -271,12 +286,13 @@ namespace Dustline.CameraRig
                     continue;
 
                 candidates.Add(r);
-                Transform group = GroupOf(r.transform);
+                Transform group = FadesWith(r);
                 groupOf[r] = group;
                 if (!members.TryGetValue(group, out List<Renderer> list))
                     members[group] = list = new List<Renderer>();
                 list.Add(r);
             }
+            FindCoverers();
         }
 
         void LateUpdate()
@@ -299,12 +315,15 @@ namespace Dustline.CameraRig
             foreach (Renderer r in candidates)
             {
                 // from outside a building only opens around the player (OcclusionFader.Houses)
-                if (r != null && houseOf.TryGetValue(r, out House house) && !house.PlayerInside)
+                if (r != null && houseOf.TryGetValue(r, out House house) && (!house.PlayerInside || house.Aside))
                     continue;
                 // a building the player stands in is handled by its cutaway alone
                 if (r != null && r.enabled && (BlocksView(r, center, toCamera, right) || UnderRoof(r, target.position)) && (held.Count == 0 || !IsHeld(r)))
                     blocking.Add(groupOf[r]);
             }
+
+            // what stands before the house he is in, a tree or a shed (OcclusionFader.Neighbours)
+            blocking.UnionWith(coverers);
 
             foreach (Transform group in blocking)
             {
@@ -313,6 +332,7 @@ namespace Dustline.CameraRig
                 if (!faded.TryGetValue(group, out Faded f))
                     faded[group] = f = Ghost(members[group]);
                 f.lastBlocking = now;
+                f.target = coverers.Contains(group) ? AsideOpacity : GhostOpacity;
             }
 
             release.Clear();
@@ -320,7 +340,7 @@ namespace Dustline.CameraRig
             {
                 Faded f = pair.Value;
                 bool wanted = pair.Key != null && now - f.lastBlocking <= ReleaseDelay;
-                f.opacity = Mathf.MoveTowards(f.opacity, wanted ? GhostOpacity : 1f, FadeSpeed * Time.unscaledDeltaTime);
+                f.opacity = Mathf.MoveTowards(f.opacity, wanted ? f.target : 1f, FadeSpeed * Time.unscaledDeltaTime);
                 if (!wanted && f.opacity >= 1f)
                     release.Add(pair.Key);
                 else
@@ -342,7 +362,7 @@ namespace Dustline.CameraRig
                 if (r == null)
                     continue;
 
-                Material[] original = r.sharedMaterials;
+                Material[] original = SolidMaterials(r);
                 var swapped = new Material[original.Length];
                 for (int i = 0; i < original.Length; i++)
                     swapped[i] = GhostOf(original[i]);
@@ -359,6 +379,16 @@ namespace Dustline.CameraRig
             return f;
         }
 
+        // What a renderer wears when nothing fades it.
+        public Material[] SolidMaterials(Renderer r)
+        {
+            Material[] now = r.sharedMaterials;
+            for (int i = 0; i < now.Length; i++)
+                if (now[i] != null && solidOf.TryGetValue(now[i], out Material solid))
+                    now[i] = solid;
+            return now;
+        }
+
         Material GhostOf(Material source)
         {
             if (source == null)
@@ -372,6 +402,7 @@ namespace Dustline.CameraRig
             if (source.HasProperty(BaseMapId))
                 ghost.SetTexture(BaseMapId, source.GetTexture(BaseMapId));
             ghosts[source] = ghost;
+            solidOf[ghost] = source;
             return ghost;
         }
 
