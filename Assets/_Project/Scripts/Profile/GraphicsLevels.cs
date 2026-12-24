@@ -18,6 +18,7 @@ namespace Dustline.Profile
         public bool Hdr;
         public float ShadowDistance;
         public int ShadowResolution;     // main light shadow map
+        public int FlashlightShadow;     // shadow map of the flashlight: 256, 512 or 1024 (LightBlockers)
         public int LightsPerObject;      // URP additional lights per object
         public EffectLights EffectLights;
         public int MaxEffectLights;      // simultaneous muzzle/impact/explosion lights
@@ -78,19 +79,19 @@ namespace Dustline.Profile
                 case GraphicsLevel.Low:
                     return new GraphicsKnobs
                     {
-                        RenderScale = 0.7f, Msaa = 1, Hdr = false, ShadowDistance = 20f, ShadowResolution = 1024, LightsPerObject = 2,
+                        RenderScale = 0.7f, Msaa = 1, Hdr = false, ShadowDistance = 20f, ShadowResolution = 1024, FlashlightShadow = 256, LightsPerObject = 2,
                         EffectLights = EffectLights.None, MaxEffectLights = 0, ParticleDensity = 0.4f, Debris = false, TelegraphLight = false
                     };
                 case GraphicsLevel.Medium:
                     return new GraphicsKnobs
                     {
-                        RenderScale = 0.85f, Msaa = 2, Hdr = true, ShadowDistance = 24f, ShadowResolution = 1024, LightsPerObject = 4,
+                        RenderScale = 0.85f, Msaa = 2, Hdr = true, ShadowDistance = 24f, ShadowResolution = 1024, FlashlightShadow = 512, LightsPerObject = 4,
                         EffectLights = EffectLights.Important, MaxEffectLights = 1, ParticleDensity = 0.7f, Debris = true, TelegraphLight = false
                     };
                 default:
                     return new GraphicsKnobs
                     {
-                        RenderScale = 1f, Msaa = 4, Hdr = true, ShadowDistance = 24f, ShadowResolution = 2048, LightsPerObject = 4,
+                        RenderScale = 1f, Msaa = 4, Hdr = true, ShadowDistance = 24f, ShadowResolution = 2048, FlashlightShadow = 1024, LightsPerObject = 4,
                         EffectLights = EffectLights.All, MaxEffectLights = 2, ParticleDensity = 1f, Debris = true, TelegraphLight = true
                     };
             }

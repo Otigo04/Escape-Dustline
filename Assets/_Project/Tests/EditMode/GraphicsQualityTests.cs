@@ -56,6 +56,8 @@ namespace Dustline.Tests
             Assert.AreEqual(0.7f, low.RenderScale, 0.001f);
             Assert.AreEqual(0.85f, mid.RenderScale, 0.001f);
             Assert.AreEqual(1f, high.RenderScale, 0.001f);
+            Assert.Less(low.FlashlightShadow, mid.FlashlightShadow);
+            Assert.Less(mid.FlashlightShadow, high.FlashlightShadow);
             Assert.AreEqual(1, low.Msaa);
             Assert.AreEqual(2, mid.Msaa);
             Assert.AreEqual(4, high.Msaa);
