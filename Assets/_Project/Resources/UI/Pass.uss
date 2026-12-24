@@ -107,18 +107,19 @@
 .ch-col { flex-grow: 1; flex-basis: 0; margin: 0 8px; }
 .ch-title { font-size: 40px; color: rgb(236, 150, 52); height: 52px; }
 .ch-row {
-    flex-direction: row; align-items: center; height: 94px; margin-bottom: 8px; padding: 6px 12px; border-radius: 18px;
+    flex-direction: row; align-items: center; height: 97px; margin-bottom: 5px; padding: 6px 12px; border-radius: 18px;
     background-color: rgba(196, 146, 96, 0.09); border-width: 2px; border-color: rgba(240, 206, 160, 0.1);
 }
 .ch-row.done { border-color: rgb(255, 214, 90); background-color: rgba(255, 214, 90, 0.14); }
 .ch-row.locked { opacity: 0.5; }
 .ch-icon { width: 60px; height: 60px; flex-shrink: 0; margin-right: 10px; -unity-background-scale-mode: scale-to-fit; }
 .ch-info { flex-grow: 1; flex-shrink: 1; }
-.ch-text { font-size: 24px; color: rgb(255, 255, 255); white-space: nowrap; overflow: hidden; }
-.ch-track { height: 12px; margin: 4px 0 2px 0; }
+.ch-text { font-size: 24px; color: rgb(255, 255, 255); white-space: normal; margin: 0; padding: 0; }
+.ch-foot { flex-direction: row; align-items: center; height: 22px; }
+.ch-track { height: 12px; margin: 0 10px 0 0; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .ch-fill { background-color: rgb(120, 200, 255); }
 .ch-row.done .ch-fill { background-color: rgb(255, 214, 90); }
-.ch-count { font-size: 20px; color: rgb(194, 184, 167); }
+.ch-count { font-size: 20px; color: rgb(194, 184, 167); margin: 0; padding: 0; flex-shrink: 0; }
 .ch-right { width: 130px; flex-shrink: 0; align-items: center; margin-left: 8px; }
 .ch-sp { font-size: 24px; color: rgb(120, 214, 255); -unity-font-style: bold; }
 

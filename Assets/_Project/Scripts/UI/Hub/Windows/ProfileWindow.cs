@@ -170,6 +170,10 @@ namespace Dustline.UI
                 $"Throw range +{Percent(skills.ThrowRangeMultiplier - 1f)}");
         }
 
+        // 99999, 123K, 4.5M: a big number must fit its tile.
+        public static string Short(long n) =>
+            n < 100_000 ? n.ToString() : n < 1_000_000 ? n / 1000 + "K" : (n / 100_000 / 10f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "M";
+
         static string Percent(float share) => $"{Mathf.RoundToInt(share * 100f)}%";
 
         void SkillRow(VisualElement body, PlayerSkills skills, Skill skill, string name, string how, string effect)
@@ -334,8 +338,8 @@ namespace Dustline.UI
 
             StatRow(body, "Raids",
                 ("Raids", s.raids.ToString()), ("Extracted", s.extractions.ToString()), ("Died", s.deaths.ToString()),
-                ("Survival rate", Percent(s.SurvivalRate)), ("Loot value", s.lootValue + " c"),
-                ("Best raid", s.bestLootValue + " c"), ("Most kills", s.bestKills.ToString()));
+                ("Survival rate", Percent(s.SurvivalRate)), ("Loot value", Short(s.lootValue) + " c"),
+                ("Best raid", Short(s.bestLootValue) + " c"), ("Most kills", s.bestKills.ToString()));
             StatRow(body, "Kills",
                 ("Total", s.Kills.ToString()), ("Scavengers", s.scavengerKills.ToString()), ("Raiders", s.raiderKills.ToString()),
                 ("Bosses", s.bossKills.ToString()));

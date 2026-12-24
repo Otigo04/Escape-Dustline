@@ -168,6 +168,8 @@ namespace Dustline.UI
                 Fit();
             });
             content.RegisterCallback<GeometryChangedEvent>(e => Fit());
+            // the width of the card never depends on what is in it, so this cannot swing
+            card.RegisterCallback<GeometryChangedEvent>(e => card.EnableInClassList("slim", e.newRect.width < SlimBelow));
             card.Add(body);
 
             // small pop-up on top of the window (item details and the like)
@@ -189,6 +191,8 @@ namespace Dustline.UI
         }
 
         const float EdgeX = 12f, EdgeY = 10f;
+        // narrower windows (16:9, tablets, a wide notch) get the tighter rows of ".window.slim"
+        const float SlimBelow = 1700f;
 
         // The window fills the screen except for the notch and the round corners; the dimmed background covers those too.
         void ApplyInsets()
