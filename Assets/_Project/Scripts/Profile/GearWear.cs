@@ -9,10 +9,13 @@ namespace Dustline.Profile
     // until it is repaired in the forge.
     public static class GearWear
     {
-        public const float PerExtraction = 0.01f;
+        // Feedback 0.6.1 (too much money): a raid wears gear down three times as fast as before, so repairs are a steady cost.
+        public const float PerExtraction = 0.03f;
         public const float PerDeath = 0.25f;
         // Repair costs this share of the buy price for the whole durability.
         public const float RepairShare = 0.2f;
+        // Gear no trader sells is repaired as if it cost this many times its sell value (it used to be nearly free).
+        public const int UnsoldPriceFactor = 15;
 
         public static bool Wears(EquipSlot slot) =>
             slot == EquipSlot.Weapon || slot == EquipSlot.Head || slot == EquipSlot.Body || slot == EquipSlot.Feet;
@@ -48,13 +51,15 @@ namespace Dustline.Profile
         // Durability in whole percent, as shown to the player.
         public static int Percent(float wear) => Mathf.Clamp(Mathf.RoundToInt((1f - Clamp(wear)) * 100f), 0, 100);
 
-        // Coins to make the piece like new: ceil(buy price x lost share x 0.2). Nothing worn costs nothing.
+        static int RepairPrice(ItemDefinition item) => item.BuyPrice > 0 ? item.BuyPrice : item.SellValue * UnsoldPriceFactor;
+
+        // Coins to make the piece like new: ceil(price x lost share x 0.2). Nothing worn costs nothing.
         public static int RepairCost(ItemDefinition item, float wear)
         {
             if (item == null || wear <= 0f)
                 return 0;
 
-            return Mathf.Max(1, Mathf.CeilToInt(item.BuyPrice * Clamp(wear) * RepairShare - 0.0001f));
+            return Mathf.Max(1, Mathf.CeilToInt(RepairPrice(item) * Clamp(wear) * RepairShare - 0.0001f));
         }
     }
 }

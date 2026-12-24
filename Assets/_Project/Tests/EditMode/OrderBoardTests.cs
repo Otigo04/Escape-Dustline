@@ -60,7 +60,7 @@ namespace Dustline.Tests
             Assert.AreEqual(4, pack.weekly_draw);
             foreach (OrderDef o in pack.orders)
             {
-                Assert.GreaterOrEqual(o.xp, o.scope == "daily" ? 400 : 2000, o.id);
+                Assert.GreaterOrEqual(o.xp, o.scope == "daily" ? OrderPack.MinDailyXp : OrderPack.MinWeeklyXp, o.id);
                 Assert.Greater(o.coins, 0, o.id);
                 Assert.IsFalse(string.IsNullOrEmpty(o.name), o.id);
             }
@@ -76,7 +76,7 @@ namespace Dustline.Tests
             List<string> errors = OrderPack.Validate(pack, true);
             Assert.IsTrue(errors.Exists(e => e.Contains("unknown event")));
             Assert.IsTrue(errors.Exists(e => e.Contains("count")));
-            Assert.IsTrue(errors.Exists(e => e.Contains("400 XP")));
+            Assert.IsTrue(errors.Exists(e => e.Contains("50 XP")));
             Assert.IsTrue(errors.Exists(e => e.Contains("crystals a week")));
         }
 

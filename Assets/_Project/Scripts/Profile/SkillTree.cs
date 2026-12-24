@@ -38,6 +38,7 @@ namespace Dustline.Profile
         public const int MaxRank = 5;
         public const int SkillCount = 12;
         public const int PointsPerTier = 3;
+        public const int PocketStep = 2;
         public const int FullTreeCost = SkillCount * (MaxRank + 1);
 
         // Respec: 100 coins per spent point, doubled with every respec, never more than RespecCap.
@@ -140,11 +141,15 @@ namespace Dustline.Profile
 
         public static int TierRequirement(int tier) => tier * PointsPerTier;
 
-        public bool Unlocked(TreeSkill skill)
+        // Points in the branch the next rank asks for. Hidden pocket wants 2 more for every rank it already has, on top of its
+        // own points: every cell of the safe container is a decision for the branch (feedback 0.6.1). Learned ranks stay.
+        public int Requirement(TreeSkill skill)
         {
-            Node n = NodeOf(skill);
-            return SpentIn(n.Branch) >= TierRequirement(n.Tier);
+            int needed = TierRequirement(NodeOf(skill).Tier);
+            return skill == TreeSkill.Inventory ? needed + Rank(skill) * PocketStep + CostUpTo(Rank(skill)) : needed;
         }
+
+        public bool Unlocked(TreeSkill skill) => SpentIn(NodeOf(skill).Branch) >= Requirement(skill);
 
         public int NextCost(TreeSkill skill) => Maxed(skill) ? 0 : CostOfRank(Rank(skill) + 1);
 

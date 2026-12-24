@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 0
   maxStack: 1
-  sellValue: 720
+  sellValue: 270
   description: A shotgun that forgot how to stop.
-  buyPrice: 2800
+  buyPrice: 5400
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: 72868cd24f02d1742a6cb22cc7eedf23, type: 2}

@@ -24,7 +24,6 @@ namespace Dustline.Raid
 
         // Given at the start of a raid if there is no round for the weapon at all, so nobody is stuck.
         const int EmergencyRounds = 30;
-        const int BossXp = 25;
 
 
         public static RaidManager Instance { get; private set; }
@@ -360,7 +359,7 @@ namespace Dustline.Raid
             if (!TutorialRun)
                 Pass.Progress.RaidEnded(extracted, Kills, bossKills, loot, RaidTimeChoice.Current == RaidTime.Night);
 
-            int xp = NightRaid.Xp(RaidRewards.Xp(outcome, Kills, extracted ? Concat(loot, inSafe) : loot) + bossKills * BossXp, NightRaid.Active);
+            int xp = NightRaid.Xp(RaidRewards.Xp(outcome, Kills, extracted ? Concat(loot, inSafe) : loot, bossKills, Economy.LootLevels.Current?.Xp ?? 1f), NightRaid.Active);
             if (TutorialRun && extracted && !state.TutorialDone)
             {
                 xp = state.Profile.XpToNext - state.Profile.Xp;

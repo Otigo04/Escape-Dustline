@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fee99f68a4edac4a9771e917548a41a, type: 3}
+  m_Name: Recipe_RunnerBoots
+  m_EditorClassIdentifier: Dustline::Dustline.Crafting.CraftingRecipe
+  workshop: 1
+  output: {fileID: 11400000, guid: e95d382a8df2d4a8bb7122bce0b330ed, type: 2}
+  outputCount: 1
+  coinCost: 50
+  seconds: 60
+  ingredients:
+  - item: {fileID: 11400000, guid: 8d55d13bfd9325348846e45149fd967a, type: 2}
+    count: 12
+  - item: {fileID: 11400000, guid: 4c9db8782de7d0e47867cdb26465b6e4, type: 2}
+    count: 4

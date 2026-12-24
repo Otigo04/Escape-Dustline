@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 2
   tags: 0
   maxStack: 1
-  sellValue: 110
+  sellValue: 70
   description: A military hauler. Carry everything.
-  buyPrice: 440
+  buyPrice: 900
   equipSlot: 5
   ammoDamage: 1
   weapon: {fileID: 0}

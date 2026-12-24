@@ -4,11 +4,12 @@ using UnityEngine;
 namespace Dustline.Profile
 {
     // Name, level and experience of the player. Plain C#.
-    // Levelling is a long grind but not a wall (docs/analyse-progression.md, F1): 350 XP for level 2,
-    // then 528, 742, ... (350 + 160·s + 18·s², s = level - 1). Level 10 needs 12.6k XP in total, level 20 72k,
-    // level 50 about 890k. Raids give roughly 30 to 120 XP, quests and contracts the rest.
+    // Levelling is a long grind but not a wall (docs/analyse-progression.md): 500 XP for level 2, then 922, 1388, ...
+    // (500 + 400·s + 22·s², s = level - 1). Level 8 needs 13.9k XP in total and is about 20 good raids away, level 22 158k,
+    // level 50 about 1.3 million. Feedback 0.6.1: the old curve was at level 20 after 20 raids.
     // Levels open trader ranks (TraderRank.minLevel). Every level gives 1 skill point (GDD) for the skill tree (SkillTree).
-    // The save stores only the total XP, so a curve change recomputes the level on load and never loses XP.
+    // The save stores the total XP and the curve it was earned on (SaveData.xpCurve): a file from an older curve keeps its
+    // level and the progress inside it (FromOldCurve), so nobody loses a level, a building, a map or a skill point.
     public class PlayerProfile
     {
         public const int MaxLevel = 50;
@@ -44,7 +45,33 @@ namespace Dustline.Profile
         public static int XpForLevel(int level)
         {
             int step = Mathf.Max(1, level) - 1;
+            return 500 + 400 * step + 22 * step * step;
+        }
+
+        // The curve XpForLevel follows. Raise it with every change of the curve and keep the old one below.
+        public const int Curve = 1;
+
+        // The curve up to version 0.6.2 (SaveData.xpCurve 0).
+        public static int OldXpForLevel(int level)
+        {
+            int step = Mathf.Max(1, level) - 1;
             return 350 + 160 * step + 18 * step * step;
+        }
+
+        // Total XP on today's curve for the same level and the same share of the next one.
+        public static int FromOldCurve(int totalXp)
+        {
+            int at = 1;
+            long left = Mathf.Max(0, totalXp), total = 0;
+            while (at < MaxLevel && left >= OldXpForLevel(at))
+            {
+                left -= OldXpForLevel(at);
+                total += XpForLevel(at);
+                at++;
+            }
+            if (at < MaxLevel)
+                total += (long)((double)left / OldXpForLevel(at) * XpForLevel(at));
+            return (int)Math.Min(total, int.MaxValue);
         }
 
         // All XP ever earned, used for the save file.

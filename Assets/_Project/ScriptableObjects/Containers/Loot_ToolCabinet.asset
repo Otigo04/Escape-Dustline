@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Loot.LootTable
   entries:
   - item: {fileID: 11400000, guid: f77f8a0dd178c734baa5460fbe3091fa, type: 2}
-    weight: 22
-    minCount: 1
-    maxCount: 3
+    weight: 34
+    minCount: 2
+    maxCount: 4
   - item: {fileID: 11400000, guid: 5ed62da9dd8726543be9fbbbf54d21d4, type: 2}
     weight: 16
     minCount: 1

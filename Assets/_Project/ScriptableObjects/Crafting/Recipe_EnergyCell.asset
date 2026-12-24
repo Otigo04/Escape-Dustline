@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Crafting.CraftingRecipe
   workshop: 0
   output: {fileID: 11400000, guid: 13dfb23eb8e0c924d8c0d828e8db85ef, type: 2}
-  outputCount: 10
+  outputCount: 15
   coinCost: 12
   seconds: 20
   ingredients:

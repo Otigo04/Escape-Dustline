@@ -170,7 +170,7 @@ namespace Dustline.EditorTools
                 so.FindProperty("description").stringValue = "A ring of keys for doors that are gone, a fairground medal, and a note in the mayor's hand: Hold the door, Bruno. Ten minutes.";
                 so.FindProperty("table").objectReferenceValue = table;
                 Entries(so.FindProperty("guaranteed"), E("ammo_rifle", 1f, 50, 70), E("medkit", 1f, 1, 2), E("frag_grenade", 1f, 2, 3),
-                    E("old_watch", 1f), E("pack_big", 0.4f));
+                    E("old_watch", 1f), E("pack_big", 0.15f));
                 so.FindProperty("minItems").intValue = 2;
                 so.FindProperty("maxItems").intValue = 3;
                 so.FindProperty("searchSeconds").floatValue = 2.2f;

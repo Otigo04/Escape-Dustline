@@ -244,7 +244,7 @@ namespace Dustline.UI
             info.Add(UiKit.Text(now, "tree-node-now"));
             string next;
             if (!unlocked)
-                next = $"Needs {SkillTree.TierRequirement(node.Tier)} pts in {SkillTree.BranchName(node.Branch)}";
+                next = $"Needs {tree.Requirement(node.Skill)} pts in {SkillTree.BranchName(node.Branch)}";
             else if (maxed)
                 next = "Max rank";
             else

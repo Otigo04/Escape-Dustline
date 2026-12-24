@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 4
   tags: 0
   maxStack: 1
-  sellValue: 2200
+  sellValue: 800
   description: Through the plate, through him, through the one behind.
-  buyPrice: 9000
+  buyPrice: 18000
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: f01665037d8b6544786f3938d183dacc, type: 2}

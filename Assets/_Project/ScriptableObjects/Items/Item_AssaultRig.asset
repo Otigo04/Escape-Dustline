@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 0
   maxStack: 1
-  sellValue: 580
+  sellValue: 260
   description: Plates, pouches, purpose.
-  buyPrice: 2300
+  buyPrice: 5000
   equipSlot: 3
   ammoDamage: 1
   weapon: {fileID: 0}

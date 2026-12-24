@@ -210,7 +210,7 @@ namespace Dustline.EditorTools
 
             var sure = new List<LootEntry>
             {
-                E("ammo_rifle", 1f, 40, 60), E("energy_cell", 1f, 20, 40), E("frag_grenade", 1f, 1, 2), E("medkit", 1f), E("gold_ring", 0.8f), E("pack_big", 0.4f)
+                E("ammo_rifle", 1f, 40, 60), E("energy_cell", 1f, 20, 40), E("frag_grenade", 1f, 1, 2), E("medkit", 1f), E("gold_ring", 0.8f), E("pack_big", 0.15f)
             };
             sure.AddRange(prizes.Select(p => E(p.id, p.chance)));
 

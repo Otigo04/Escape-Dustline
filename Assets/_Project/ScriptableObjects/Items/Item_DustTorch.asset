@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 3
   tags: 32
   maxStack: 1
-  sellValue: 680
+  sellValue: 260
   description: Bring your own marshmallows.
   buyPrice: 0
   equipSlot: 1

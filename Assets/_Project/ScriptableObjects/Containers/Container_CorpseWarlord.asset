@@ -17,8 +17,8 @@ MonoBehaviour:
   description: A fallen warlord.
   table: {fileID: 11400000, guid: 160275b33f3a7424b960c57aab2b832a, type: 2}
   guaranteed:
-  - item: {fileID: 11400000, guid: 0a8013878244cd24a89b9377f1875d5e, type: 2}
-    weight: 0.6
+  - item: {fileID: 11400000, guid: 1fc9ba12caf8e8543b5a95e871dee2b0, type: 2}
+    weight: 0.35
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 6b7dbd4df35073548ba8f715bd60112a, type: 2}
@@ -37,12 +37,16 @@ MonoBehaviour:
     weight: 1
     minCount: 1
     maxCount: 1
-  - item: {fileID: 11400000, guid: 18517e94d87d1d5418399b16962337ca, type: 2}
-    weight: 0.6
+  - item: {fileID: 11400000, guid: aad3946e03475f04ab61b9809168a0e5, type: 2}
+    weight: 0.35
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: cfa0c71999e4f3d4b8ec9a695cccac17, type: 2}
     weight: 1
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: ffe2e666b8e8e4e35b617e226944c497, type: 2}
+    weight: 0.15
     minCount: 1
     maxCount: 1
   minItems: 2

@@ -309,7 +309,7 @@ namespace Dustline.Player
 
             reloadEnd = 0f;
             FillMagazine();
-            state?.Skills.AddXp(Skill.Reloading, 4);
+            state?.Skills.AddXp(Skill.Reloading, PlayerSkills.XpForReload);
         }
 
         void FillMagazine()
@@ -431,7 +431,7 @@ namespace Dustline.Player
             if (!hitCounted)
                 state.Stats.shotsHit++;
             hitCounted = true;
-            state.Skills.AddXp(Skill.Marksmanship, target.IsDead ? 12 : 2);
+            state.Skills.AddXp(Skill.Marksmanship, target.IsDead ? PlayerSkills.XpForKill : PlayerSkills.XpForHit);
         }
 
         // ----- Grenades -----
@@ -464,7 +464,7 @@ namespace Dustline.Player
             if (state != null)
             {
                 state.Stats.grenadesThrown++;
-                state.Skills.AddXp(Skill.Throwing, 8);
+                state.Skills.AddXp(Skill.Throwing, PlayerSkills.XpForThrow);
             }
         }
 
@@ -501,7 +501,7 @@ namespace Dustline.Player
 
         void OnGrenadeHit(Health target)
         {
-            state?.Skills.AddXp(Skill.Throwing, target.IsDead ? 20 : 10);
+            state?.Skills.AddXp(Skill.Throwing, target.IsDead ? PlayerSkills.XpForGrenadeKill : PlayerSkills.XpForGrenadeHit);
         }
 
         // A thin bar from the player towards the aim, as long as the weapon's range.

@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 2
   tags: 0
   maxStack: 1
-  sellValue: 200
+  sellValue: 95
   description: Steel toes, steel soles, steel nerves. Absorbs 16% damage.
-  buyPrice: 800
+  buyPrice: 1200
   equipSlot: 4
   ammoDamage: 1
   weapon: {fileID: 0}

@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 5
   tags: 257
   maxStack: 1
-  sellValue: 5600
+  sellValue: 1400
   description: Built to hold a bridge together.
   buyPrice: 0
   equipSlot: 1

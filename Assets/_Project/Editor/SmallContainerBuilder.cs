@@ -61,7 +61,7 @@ namespace Dustline.EditorTools
             {
                 Id = "scrap_pile", Name = "Scrap Pile", Model = "ScrapPile", MinItems = 1, MaxItems = 3, SearchSeconds = 1.5f,
                 Description = "Sheet metal, pipes and an old tire. Something useful might be under it.",
-                Entries = new[] { new Entry("scrap", 34, 1, 3), new Entry("metal", 26, 1, 2), new Entry("cloth", 16), new Entry("electronics", 8), new Entry("ammo_pistol", 4, 4, 8) },
+                Entries = new[] { new Entry("scrap", 34, 1, 3), new Entry("metal", 26, 1, 3), new Entry("cloth", 16), new Entry("electronics", 8), new Entry("ammo_pistol", 4, 4, 8) },
                 Build = ScrapPile,
             },
         };

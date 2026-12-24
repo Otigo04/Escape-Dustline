@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 2
   tags: 8
   maxStack: 1
-  sellValue: 185
+  sellValue: 90
   description: White once. Everything you need is on the left side.
-  buyPrice: 740
+  buyPrice: 1100
   equipSlot: 3
   ammoDamage: 1
   weapon: {fileID: 0}

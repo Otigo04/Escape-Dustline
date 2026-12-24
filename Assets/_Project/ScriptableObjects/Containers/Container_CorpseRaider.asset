@@ -22,7 +22,7 @@ MonoBehaviour:
     minCount: 20
     maxCount: 40
   - item: {fileID: 11400000, guid: 1fc9ba12caf8e8543b5a95e871dee2b0, type: 2}
-    weight: 0.25
+    weight: 0.12
     minCount: 1
     maxCount: 1
   - item: {fileID: 11400000, guid: 776f205ca9d64c741bb30aab58115478, type: 2}

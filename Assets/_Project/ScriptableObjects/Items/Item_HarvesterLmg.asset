@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 0
   maxStack: 1
-  sellValue: 980
+  sellValue: 330
   description: Belt-fed. Mows from one end of the street to the other.
-  buyPrice: 3800
+  buyPrice: 7500
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: a6714a48f8d4a60419bff2d3e6c3057c, type: 2}

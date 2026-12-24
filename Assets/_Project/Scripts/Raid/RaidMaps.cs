@@ -18,13 +18,15 @@ namespace Dustline.Raid
         public string Description;
         public RaidDifficulty Difficulty;
         public string Enemies;
-        public string Loot;
+        public string Loot => Economy.LootLevels.For(this).Text;
         public string Boss;
         // null until the map exists
         public string Scene;
         // player level that opens the map, and for the late ones a quest that has to be done as well (RaidMapAccess)
         public int UnlockLevel = 1;
         public string UnlockQuest;
+        // what the crates and bodies give (Economy.LootLevels, 1 to LootLevels.VeryHard); 0 = by UnlockLevel
+        public int LootLevel;
         // place on Resources/UI/world_map.png: 0..1 from the left and from the top (written by tools/blender/make_world_map.py)
         public UnityEngine.Vector2 Pin;
         // the raid clock and its escalation (RaidClock); null = no clock
@@ -58,7 +60,7 @@ namespace Dustline.Raid
                 Tagline = "A farm, a chapel and an old guard post",
                 Description = "A farming village in the valley, where your truck went off the road. Scavengers by the crash, a farm and a chapel, " +
                               "the ruin with its cellar and an old guard post. The Scrap Warlord keeps a camp at the far end.",
-                Difficulty = RaidDifficulty.Easy, Enemies = "Scavengers and a few raiders", Loot = "Common to rare", Boss = "Scrap Warlord",
+                Difficulty = RaidDifficulty.Easy, Enemies = "Scavengers and a few raiders", Boss = "Scrap Warlord",
                 Scene = Dustline.Core.SceneNames.Raid,
                 Clock = new RaidClockSettings { Minutes = 12f, WaveEvery = 90f, WaveSize = 2, OvertimeEvery = 30f, OvertimeWaveSize = 3, MaxAlive = 8 },
                 Spawns = ValeriaLayout.PlayerStarts,
@@ -71,7 +73,7 @@ namespace Dustline.Raid
                 Tagline = "Rows of houses, cars and crossfire",
                 Description = "Streets and gardens, a lot of cover and a lot of raiders. Houses you can walk into, a supermarket, a school and a gated block at the far end where the Block Captain sits. " +
                               "Better crates, tougher fights.",
-                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads", Loot = "Uncommon to epic", Boss = "Block Captain",
+                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads", Boss = "Block Captain",
                 Scene = Dustline.Core.SceneNames.RaidSuburbs,
                 Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
                 Spawns = SuburbsLayout.PlayerStarts,
@@ -88,7 +90,7 @@ namespace Dustline.Raid
                 Id = "fields", Name = "Harvest Fields", Short = "Harvest Fields", EnemiesMin = 13, EnemiesMax = 19, UnlockLevel = 7, Pin = new UnityEngine.Vector2(0.2472f, 0.9293f),
                 Tagline = "Tall wheat, silos and a man with a scythe",
                 Description = "Open farmland south of the road. The wheat hides you as long as you stay low, and it hides everybody else too. When the dust storm rolls in, nobody sees far.",
-                Difficulty = RaidDifficulty.Medium, Enemies = "Scavengers and raider patrols", Loot = "Uncommon to rare", Boss = "The Reaper",
+                Difficulty = RaidDifficulty.Medium, Enemies = "Scavengers and raider patrols", Boss = "The Reaper",
                 Scene = Dustline.Core.SceneNames.RaidHarvest,
                 Clock = new RaidClockSettings { Minutes = 16f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 11 },
                 Spawns = HarvestLayout.PlayerStarts,
@@ -98,10 +100,10 @@ namespace Dustline.Raid
             new RaidMap
             {
                 Id = "industrial", Name = "Tungelheim Industrial Zone", Short = "Industrial", EnemiesMin = 16, EnemiesMax = 24, UnlockLevel = 10, Pin = new UnityEngine.Vector2(0.4063f, 0.9012f),
-                Tagline = "Factories, rails and the best loot",
+                Tagline = "Factories, rails and rich crates",
                 Description = "Rusted factories, a rail yard, a power plant and a smelter that never goes cold. Halls with upper floors, machines that still run " +
                               "and three bosses. Only the best geared come back from here.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, heavy armor", Loot = "Rare to legendary",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, heavy armor",
                 Boss = "The Foreman, The Dynamo, The Compactor",
                 Scene = Dustline.Core.SceneNames.RaidIndustrial,
                 Clock = new RaidClockSettings { Minutes = 22f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
@@ -114,7 +116,7 @@ namespace Dustline.Raid
                 Id = "depot", Name = "Tungelheim Depot", Short = "Rail Depot", EnemiesMin = 15, EnemiesMax = 21, UnlockLevel = 12, Pin = new UnityEngine.Vector2(0.4129f, 0.6862f),
                 Tagline = "Freight trains that still run",
                 Description = "The freight yard between the Suburbs and the river. Trains roll through on a timetable: they block your way, cover you, or run you over. The best crates ride on them.",
-                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads, guards on the trains", Loot = "Uncommon to epic", Boss = "The Switchman",
+                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads, guards on the trains", Boss = "The Switchman",
                 Scene = Dustline.Core.SceneNames.RaidDepot,
                 Clock = new RaidClockSettings { Minutes = 18f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
                 Spawns = DepotLayout.PlayerStarts,
@@ -126,7 +128,7 @@ namespace Dustline.Raid
                 Id = "quarry", Name = "Kestrel Quarry", Short = "Quarry", EnemiesMin = 17, EnemiesMax = 24, UnlockLevel = 14, Pin = new UnityEngine.Vector2(0.5733f, 0.9343f),
                 Tagline = "A deep pit, one ramp, live charges",
                 Description = "Terraces cut into the rock with a single ramp down. Sirens warn before each blast, and each blast opens a new way through the rubble. Whoever holds the rim holds the pit.",
-                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders with explosives", Loot = "Rare to epic", Boss = "The Powderman",
+                Difficulty = RaidDifficulty.Medium, Enemies = "Raiders with explosives", Boss = "The Powderman",
                 Scene = Dustline.Core.SceneNames.RaidQuarry,
                 Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
                 Spawns = QuarryLayout.PlayerStarts,
@@ -139,7 +141,7 @@ namespace Dustline.Raid
                 Tagline = "Take the boat, mind the jungle",
                 Description = "A harbor around its basin, and the quickest way across is the boat you steer yourself. A freighter with its lamps still on, a street of neon, a village on stilts, a casino that floats. " +
                               "And a forest that came with the bananas. No help comes for the raiders: what you clear stays clear.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Raiders and elite guards", Loot = "Rare to epic", Boss = "The Dschungelmungel",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Raiders and elite guards", Boss = "The Dschungelmungel",
                 Scene = Dustline.Core.SceneNames.RaidHarbor,
                 // no waves, not even when the time is up
                 Clock = new RaidClockSettings { Minutes = 22f, Reinforcements = false },
@@ -151,7 +153,7 @@ namespace Dustline.Raid
                 Tagline = "House to house below the town hall",
                 Description = "Three towns on top of each other: roofs with bridges and long jumps, flats somebody left in a hurry, a tram tunnel below. " +
                               "While the clock of the town hall strikes, nobody hears your shots. Nobody comes to help the raiders either: what you clear stays clear.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, snipers on the roofs", Loot = "Rare to legendary", Boss = "The Bullnuss",
+                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, snipers on the roofs", Boss = "The Bullnuss",
                 Scene = Dustline.Core.SceneNames.RaidOldTown,
                 // no waves, not even when the time is up: the storm is all that pushes (StormToll)
                 Clock = new RaidClockSettings { Minutes = 22f, Reinforcements = false },
@@ -162,7 +164,7 @@ namespace Dustline.Raid
                 Id = "forest", Name = "Blackpine Forest", Short = "Blackpine", EnemiesMin = 17, EnemiesMax = 25, UnlockLevel = 18, Pin = new UnityEngine.Vector2(0.2551f, 0.4523f),
                 Tagline = "High in the north, where the winter stayed",
                 Description = "A cold plateau above the old town, in the shadow of the mountains. Down in the valley the wheat is ripe, up here the snow never left. Footprints show who passed and how long ago. The hunting lodge in the clearing belongs to a man who does not like guests.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Hunters, traps, few but deadly", Loot = "Rare to legendary", Boss = "The Poacher",
+                LootLevel = 6, Difficulty = RaidDifficulty.Hard, Enemies = "Hunters, traps, few but deadly", Boss = "The Poacher",
                 Scene = Dustline.Core.SceneNames.RaidForest,
                 Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
                 Spawns = ForestLayout.PlayerStarts,
@@ -174,7 +176,7 @@ namespace Dustline.Raid
                 Id = "mine", Name = "Hollow Mine", Short = "Hollow Mine", UnlockLevel = 20, Pin = new UnityEngine.Vector2(0.0934f, 0.4454f),
                 Tagline = "Underground, and the lamps are out",
                 Description = "Tunnels on three levels below the old headframe. It is dark, so your lamp shows you the way and shows you to everybody else. The lift is the only quick way out.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders in the dark", Loot = "Epic to legendary", Boss = "The Lampman"
+                LootLevel = 6, Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders in the dark", Boss = "The Lampman"
             },
             new RaidMap
             {
@@ -182,7 +184,7 @@ namespace Dustline.Raid
                 Tagline = "The wall across the Dustline",
                 Description = "The old border crossing, now the fortress of the raiders. A walk on top of the wall, searchlights below it, an alarm that locks the gate, and five ways through for whoever looks. " +
                               "No help comes for the raiders: what you clear stays clear.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, turrets, heavy armor", Loot = "Epic to legendary", Boss = "Paulingo",
+                LootLevel = Economy.LootLevels.VeryHard, Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, turrets, heavy armor", Boss = "Paulingo",
                 Scene = Dustline.Core.SceneNames.RaidCheckpoint,
                 // no waves, not even when the time is up
                 Clock = new RaidClockSettings { Minutes = 24f, Reinforcements = false },
@@ -193,7 +195,7 @@ namespace Dustline.Raid
                 Id = "signal", Name = "Signal Mountain", Short = "Signal Mtn.", UnlockLevel = 25, UnlockQuest = "Q-MAIN-5-02", Pin = new UnityEngine.Vector2(0.526f, 0.2037f),
                 Tagline = "The voice that gives the orders",
                 Description = "A radio station above the clouds. Every order in Haldenmark was read out here. Switch the transmitters off one by one, while the whole mountain hears you do it.",
-                Difficulty = RaidDifficulty.Hard, Enemies = "The best the raiders have left", Loot = "Epic to legendary", Boss = "The Announcer"
+                LootLevel = Economy.LootLevels.VeryHard, Difficulty = RaidDifficulty.Hard, Enemies = "The best the raiders have left", Boss = "The Announcer"
             },
         };
 

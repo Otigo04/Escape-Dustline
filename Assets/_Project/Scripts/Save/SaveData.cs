@@ -32,6 +32,8 @@ namespace Dustline.Save
         // Profile, equipment, cosmetics, settings. Added after the first test builds; older files get the defaults.
         public string playerName = "";
         public int totalXp;
+        // the level curve totalXp was earned on (PlayerProfile.Curve). Older files lack it: 0, converted on load.
+        public int xpCurve;
         public List<SavedEquip> equipment = new List<SavedEquip>();
         public List<string> ownedCosmetics = new List<string>();
         public Appearance appearance = new Appearance();
@@ -81,6 +83,8 @@ namespace Dustline.Save
 
         // The safe container with the place of every item (T5). Older files lack it: it starts empty.
         public List<SavedCell> safeBox = new List<SavedCell>();
+        // How many cells it has, so a player never loses one to a balance change. Older files lack it: 0, the old rule counts.
+        public int safeSlots;
 
         // Building levels and running upgrades (B5). Older files lack them: every building at level 1, 2 builders.
         public List<BaseBuilding.SavedBuilding> buildings = new List<BaseBuilding.SavedBuilding>();

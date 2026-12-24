@@ -32,17 +32,17 @@ namespace Dustline.EditorTools
         static readonly Armor[] NewArmor =
         {
             new Armor { id = "raider_helmet", asset = "RaiderHelmet", name = "Raider Helmet", about = "Taken off a raider who no longer needs it.", icon = "work_helmet",
-                slot = EquipSlot.Head, rarity = Rarity.Uncommon, reduction = 0.14f, sell = 70, buy = 280, size = new Vector2Int(2, 2) },
+                slot = EquipSlot.Head, rarity = Rarity.Uncommon, reduction = 0.14f, sell = 35, buy = 280, size = new Vector2Int(2, 2) },
             new Armor { id = "riot_helmet", asset = "RiotHelmet", name = "Riot Helmet", about = "Thick plastic and a visor. Stops most things.", icon = "work_helmet",
-                slot = EquipSlot.Head, rarity = Rarity.Rare, reduction = 0.22f, sell = 160, buy = 640, size = new Vector2Int(2, 2) },
+                slot = EquipSlot.Head, rarity = Rarity.Rare, reduction = 0.22f, sell = 80, buy = 960, size = new Vector2Int(2, 2) },
             new Armor { id = "plate_carrier", asset = "PlateCarrier", name = "Plate Carrier", about = "Steel plates in a canvas vest. Heavy and honest.", icon = "scrap_vest",
-                slot = EquipSlot.Body, rarity = Rarity.Rare, reduction = 0.26f, sell = 120, buy = 480, size = new Vector2Int(2, 2) },
+                slot = EquipSlot.Body, rarity = Rarity.Rare, reduction = 0.26f, sell = 80, buy = 800, size = new Vector2Int(2, 2) },
             new Armor { id = "warlord_plate", asset = "WarlordPlate", name = "Warlord Plate", about = "Made from what the Scrap Warlord wore.", icon = "scrap_vest",
-                slot = EquipSlot.Body, rarity = Rarity.Epic, reduction = 0.42f, sell = 600, buy = 2400, size = new Vector2Int(2, 3) },
+                slot = EquipSlot.Body, rarity = Rarity.Epic, reduction = 0.42f, sell = 280, buy = 5500, size = new Vector2Int(2, 3) },
             new Armor { id = "runner_boots", asset = "RunnerBoots", name = "Dust Runner Boots", about = "Light soles and a tight lace. Made for running.", icon = "trail_boots",
-                slot = EquipSlot.Feet, rarity = Rarity.Uncommon, reduction = 0.10f, sell = 80, buy = 320, size = new Vector2Int(2, 2) },
+                slot = EquipSlot.Feet, rarity = Rarity.Uncommon, reduction = 0.10f, sell = 35, buy = 320, size = new Vector2Int(2, 2) },
             new Armor { id = "heavy_boots", asset = "HeavyBoots", name = "Heavy Boots", about = "Steel toes, steel soles, steel nerves.", icon = "trail_boots",
-                slot = EquipSlot.Feet, rarity = Rarity.Rare, reduction = 0.16f, sell = 200, buy = 800, size = new Vector2Int(2, 2) },
+                slot = EquipSlot.Feet, rarity = Rarity.Rare, reduction = 0.16f, sell = 95, buy = 1200, size = new Vector2Int(2, 2) },
         };
 
         struct Ammo

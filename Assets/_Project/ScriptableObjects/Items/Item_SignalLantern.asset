@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 5
   tags: 256
   maxStack: 1
-  sellValue: 1500
+  sellValue: 660
   description: Red, then green. He never once mixed them up. Except once.
   buyPrice: 0
   equipSlot: 0

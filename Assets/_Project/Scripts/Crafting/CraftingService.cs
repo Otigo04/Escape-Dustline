@@ -12,7 +12,8 @@ namespace Dustline.Crafting
         NotEnoughCoins,
         StorageFull,
         QueueFull,
-        NotReady
+        NotReady,
+        ForgeLevel
     }
 
     // Crafting from storage. All checks happen first, so a failed craft never takes anything.
@@ -27,6 +28,23 @@ namespace Dustline.Crafting
         // How often a recipe can be made in one job.
         public static int MaxBatch(GameState state, Workshop workshop) =>
             BaseBuilding.BuildingLevels.CraftBatch(state.Buildings.Level(BuildingId(workshop)));
+
+        public const int RareForge = 3, EpicForge = 6, LegendaryForge = 8;
+
+        // Level the forge needs for a recipe: better gear and better rounds ask for a better forge (feedback 0.6.1). A bigger
+        // backpack means more loot from every raid, so it comes later than the armor of its rarity.
+        public static int ForgeLevel(CraftingRecipe recipe)
+        {
+            ItemDefinition output = recipe.Output;
+            if (output == null)
+                return 1;
+            if (output.IsEquipment)
+            {
+                int level = output.Rarity >= Rarity.Legendary ? LegendaryForge : output.Rarity == Rarity.Epic ? EpicForge : output.Rarity == Rarity.Rare ? RareForge : 1;
+                return output.EquipSlot == EquipSlot.Backpack && level > 1 ? System.Math.Min(level + 2, BaseBuilding.BuildingLevels.MaxLevel) : level;
+            }
+            return output.Category == ItemCategory.Ammo && output.AmmoDamage > 1.5f ? 4 : output.Category == ItemCategory.Ammo && output.AmmoDamage > 1f ? 2 : 1;
+        }
 
         // Ammunition, grenades and the like are made in batches; weapons and armor one piece per job, so gear never arrives in heaps.
         public static int MaxBatch(GameState state, CraftingRecipe recipe) =>
@@ -64,6 +82,9 @@ namespace Dustline.Crafting
         {
             if (recipe == null || recipe.Output == null || batch < 1 || batch > MaxBatch(state, recipe))
                 return CraftResult.InvalidRecipe;
+
+            if (state.Buildings.Level(BuildingId(recipe.Workshop)) < ForgeLevel(recipe))
+                return CraftResult.ForgeLevel;
 
             if (JobCount(state, recipe.Workshop) >= CraftPlaces.Unlocked(state))
                 return CraftResult.QueueFull;
@@ -189,6 +210,9 @@ namespace Dustline.Crafting
             return scratch.CanStore(recipe.Output, recipe.OutputCount * batch);
         }
 
+        public static string Describe(CraftResult result, CraftingRecipe recipe) =>
+            result == CraftResult.ForgeLevel && recipe != null ? $"Needs forge level {ForgeLevel(recipe)}" : Describe(result);
+
         public static string Describe(CraftResult result)
         {
             switch (result)
@@ -198,6 +222,7 @@ namespace Dustline.Crafting
                 case CraftResult.StorageFull: return "Your storage is full";
                 case CraftResult.InvalidRecipe: return "This recipe is not available";
                 case CraftResult.QueueFull: return "No free place in the queue";
+                case CraftResult.ForgeLevel: return "Your forge is too simple for this";
                 case CraftResult.NotReady: return "It is already done. Collect it";
                 default: return string.Empty;
             }

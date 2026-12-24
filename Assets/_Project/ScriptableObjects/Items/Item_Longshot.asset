@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 4
   tags: 0
   maxStack: 1
-  sellValue: 1800
+  sellValue: 700
   description: One round, one problem less. The whole map hears it.
-  buyPrice: 7000
+  buyPrice: 15000
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: a55505e9cdd07814988ee514ac6a6cb6, type: 2}

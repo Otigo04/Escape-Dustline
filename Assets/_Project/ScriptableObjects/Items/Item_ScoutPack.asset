@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 1
   tags: 0
   maxStack: 1
-  sellValue: 50
+  sellValue: 30
   description: Light frame, bed roll, plenty of room.
   buyPrice: 200
   equipSlot: 5

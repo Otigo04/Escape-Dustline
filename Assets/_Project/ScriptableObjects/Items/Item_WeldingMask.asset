@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 5
   tags: 256
   maxStack: 1
-  sellValue: 4800
+  sellValue: 1200
   description: The last thing many workers saw.
   buyPrice: 0
   equipSlot: 2

@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 4
   tags: 0
   maxStack: 1
-  sellValue: 1500
+  sellValue: 620
   description: 'Visibility: optional.'
   buyPrice: 0
   equipSlot: 2

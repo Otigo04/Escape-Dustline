@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 5
   tags: 256
   maxStack: 1
-  sellValue: 1500
+  sellValue: 720
   description: 'Carved from a banana crate. On the inside, in pencil: water the ferns first.'
   buyPrice: 0
   equipSlot: 0

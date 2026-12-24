@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 5
   tags: 257
   maxStack: 1
-  sellValue: 5400
+  sellValue: 1350
   description: Everything is ammunition if you press hard enough.
   buyPrice: 0
   equipSlot: 1

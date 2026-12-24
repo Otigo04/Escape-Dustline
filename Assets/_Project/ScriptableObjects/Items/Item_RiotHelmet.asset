@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 2
   tags: 0
   maxStack: 1
-  sellValue: 160
+  sellValue: 80
   description: Thick plastic and a visor. Stops most things. Absorbs 22% damage.
-  buyPrice: 640
+  buyPrice: 960
   equipSlot: 2
   ammoDamage: 1
   weapon: {fileID: 0}

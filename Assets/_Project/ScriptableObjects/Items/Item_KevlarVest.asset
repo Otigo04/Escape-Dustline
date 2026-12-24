@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 1
   tags: 0
   maxStack: 1
-  sellValue: 75
+  sellValue: 40
   description: Police surplus. Holes patched.
   buyPrice: 300
   equipSlot: 3

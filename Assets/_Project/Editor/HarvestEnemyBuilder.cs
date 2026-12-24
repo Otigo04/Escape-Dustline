@@ -181,7 +181,7 @@ namespace Dustline.EditorTools
                 so.FindProperty("description").stringValue = "Straw, sackcloth, and a name tag: Lindner.";
                 so.FindProperty("table").objectReferenceValue = table;
                 Entries(so.FindProperty("guaranteed"), E("ammo_rifle", 1f, 40, 60), E("ammo_pistol", 1f, 30, 50), E("medkit", 1f), E("frag_grenade", 0.8f, 1, 2),
-                    E("gold_ring", 0.8f), E("pack_big", 0.4f), E("harvester_lmg", 0.05f));
+                    E("gold_ring", 0.8f), E("pack_big", 0.15f), E("harvester_lmg", 0.05f));
                 so.FindProperty("minItems").intValue = 2;
                 so.FindProperty("maxItems").intValue = 3;
                 so.FindProperty("searchSeconds").floatValue = 2.2f;

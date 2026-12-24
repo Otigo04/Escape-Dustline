@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 0
   maxStack: 1
-  sellValue: 520
+  sellValue: 230
   description: Built for marches nobody came back from.
-  buyPrice: 2000
+  buyPrice: 6000
   equipSlot: 5
   ammoDamage: 1
   weapon: {fileID: 0}

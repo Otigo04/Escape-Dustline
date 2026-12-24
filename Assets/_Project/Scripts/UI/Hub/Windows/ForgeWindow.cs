@@ -148,7 +148,7 @@ namespace Dustline.UI
             craft.SetEnabled(check == CraftResult.Ok);
             foot.Add(craft);
             if (check != CraftResult.Ok)
-                foot.Add(UiKit.Text(CraftingService.Describe(check), "row-warn"));
+                foot.Add(UiKit.Text(CraftingService.Describe(check, recipe), "row-warn"));
             card.Add(foot);
             return card;
         }

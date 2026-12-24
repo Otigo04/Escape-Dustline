@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 5
   tags: 256
   maxStack: 1
-  sellValue: 1800
+  sellValue: 680
   description: Opens the smelter vault. And a lot of questions.
   buyPrice: 0
   equipSlot: 0

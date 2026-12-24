@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 5
   tags: 256
   maxStack: 1
-  sellValue: 1500
+  sellValue: 800
   description: One long note, and the whole forest stands still and listens.
   buyPrice: 0
   equipSlot: 0

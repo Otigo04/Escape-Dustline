@@ -18,9 +18,9 @@ MonoBehaviour:
   rarity: 3
   tags: 0
   maxStack: 1
-  sellValue: 600
+  sellValue: 230
   description: One shot, long range. Make it count.
-  buyPrice: 1800
+  buyPrice: 3600
   equipSlot: 1
   ammoDamage: 1
   weapon: {fileID: 11400000, guid: dbc7de255b0bacc42889e96948a0b503, type: 2}

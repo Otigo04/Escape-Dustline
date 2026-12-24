@@ -695,12 +695,13 @@ namespace Dustline.Tests
             Assert.IsTrue(pack.Place("b_lamp").Contains(HarborPlan.LampSwitch.x, HarborPlan.LampSwitch.z));
         }
 
-        // Orhan's wish: on every map a few quests that are worth it for the reward alone.
+        // Orhan's wish: on every map a few quests that are worth it for the reward alone (230 = the cheapest epic gun,
+        // found gear sells for less since the feedback on 0.6.1).
         [Test]
         public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor")] string map)
         {
             int Prize(QuestDef q) => q.reward.items.Select(i => items.TryGet(i.item, out ItemDefinition item) ? item.SellValue : 0).DefaultIfEmpty(0).Max();
-            List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= 600).Select(q => q.id).ToList();
+            List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= 230).Select(q => q.id).ToList();
             Assert.GreaterOrEqual(prizes.Count, map == "valeria" || map == "suburbs" ? 1 : 2, string.Join(", ", prizes));
         }
 

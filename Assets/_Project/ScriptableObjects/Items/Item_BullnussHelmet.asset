@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 5
   tags: 256
   maxStack: 1
-  sellValue: 1500
+  sellValue: 780
   description: Bronze, one horn, and a walnut shell stuck in the lining. He only took it off for guests.
   buyPrice: 0
   equipSlot: 0

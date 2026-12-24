@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 1
   tags: 0
   maxStack: 1
-  sellValue: 140
+  sellValue: 50
   description: Two barrels, no manners. Deadly up close.
   buyPrice: 420
   equipSlot: 1
