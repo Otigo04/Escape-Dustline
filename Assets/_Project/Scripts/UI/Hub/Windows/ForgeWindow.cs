@@ -121,6 +121,11 @@ namespace Dustline.UI
             name.style.color = RarityColors.Get(output.Rarity);
             card.Add(name);
             card.Add(UiKit.Text(WindowParts.StatsText(output), "item-card-sub"));
+            if (check == CraftResult.Blueprint)
+            {
+                card.Add(LockedFoot(Blueprints.For(output)));
+                return card;
+            }
 
             var needs = UiKit.Div("needs");
             foreach (Ingredient ingredient in recipe.Ingredients)
@@ -151,6 +156,21 @@ namespace Dustline.UI
                 foot.Add(UiKit.Text(CraftingService.Describe(check, recipe), "row-warn"));
             card.Add(foot);
             return card;
+        }
+
+        // Instead of materials and buttons: the lock and where the blueprint comes from, or that it waits to be learned.
+        VisualElement LockedFoot(BlueprintPlan.Blueprint blueprint)
+        {
+            var foot = UiKit.Div("item-card-foot");
+            var row = UiKit.Div("needs");
+            row.Add(UiKit.Icon(UiKit.UiIcon("ui_lock"), "job-lock"));
+            row.Add(UiKit.Text("Needs blueprint", "row-warn"));
+            foot.Add(row);
+            string text = !Blueprints.Holds(Ctx.State, blueprint) ? blueprint.Source
+                : Ctx.State.Buildings.Level(CraftingService.BuildingId(workshop)) >= blueprint.Level ? "You have it. Learn it in your storage"
+                : $"You have it. Learn it at {Blueprints.Requirement(blueprint)}";
+            foot.Add(UiKit.Text(text, "item-card-sub"));
+            return foot;
         }
 
         // Ammunition, grenades and the like start with three at once, gear with one.

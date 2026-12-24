@@ -14,7 +14,8 @@ namespace Dustline.Crafting
         StorageFull,
         QueueFull,
         NotReady,
-        ForgeLevel
+        ForgeLevel,
+        Blueprint
     }
 
     // Crafting from storage. All checks happen first, so a failed craft never takes anything.
@@ -39,6 +40,10 @@ namespace Dustline.Crafting
             ItemDefinition output = recipe.Output;
             if (output == null)
                 return 1;
+            // what is learned from a blueprint says its level there
+            BlueprintPlan.Blueprint blueprint = Blueprints.For(output);
+            if (blueprint != null)
+                return blueprint.Level;
             if (output.IsEquipment)
             {
                 int level = output.Rarity >= Rarity.Legendary ? LegendaryForge : output.Rarity == Rarity.Epic ? EpicForge : output.Rarity == Rarity.Rare ? RareForge : 1;
@@ -83,6 +88,9 @@ namespace Dustline.Crafting
         {
             if (recipe == null || recipe.Output == null || batch < 1 || batch > MaxBatch(state, recipe))
                 return CraftResult.InvalidRecipe;
+
+            if (!Blueprints.Knows(state, recipe.Output))
+                return CraftResult.Blueprint;
 
             if (state.Buildings.Level(BuildingId(recipe.Workshop)) < ForgeLevel(recipe))
                 return CraftResult.ForgeLevel;
@@ -223,6 +231,7 @@ namespace Dustline.Crafting
                 case CraftResult.StorageFull: return "Your storage is full";
                 case CraftResult.InvalidRecipe: return "This recipe is not available";
                 case CraftResult.QueueFull: return "No free place in the queue";
+                case CraftResult.Blueprint: return "Needs blueprint";
                 case CraftResult.ForgeLevel: return "Your forge is too simple for this";
                 case CraftResult.NotReady: return "It is already done. Collect it";
                 default: return string.Empty;

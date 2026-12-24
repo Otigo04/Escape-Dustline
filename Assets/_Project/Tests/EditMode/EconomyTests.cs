@@ -27,6 +27,7 @@ namespace Dustline.Tests
             Assert.AreEqual(5, (int)ItemCategory.Throwable);
             Assert.AreEqual(6, (int)ItemCategory.Barter);
             Assert.AreEqual(7, (int)ItemCategory.Component);
+            Assert.AreEqual(10, (int)ItemCategory.Blueprint);
         }
 
         [Test]

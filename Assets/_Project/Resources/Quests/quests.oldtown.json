@@ -125,11 +125,11 @@
     {
       "id": "Q-WD-14-03", "giver": "weapon_dealer", "chapter": 14, "rank": 3, "level": 20, "name": "The Deep Cellar", "type": "KILL", "maps": [ "oldtown" ], "after": [ "Q-WD-14-02" ],
       "offer": "A beer cellar has to be cold, dark and quiet, youngster. The tram tunnel was all three, so I had forty barrels down there, behind the second platform. The driver rang when he passed, and I gave him one on Fridays. Now smugglers sleep between the rails. Ten enemies, down there. And when something rings behind you, do not turn round. Jump.",
-      "turnin": "Quiet again? Good. ... And the forty barrels? (you shake your head) Empty. All of them. And stacked, clean, with the taps out? (he thinks about it) Then those were no smugglers. That was somebody who worked in a bar. I am not even angry.",
+      "turnin": "Quiet again? Good. ... And the forty barrels? (you shake your head) Empty. All of them. And stacked, clean, with the taps out? (he thinks about it) Then those were no smugglers. That was somebody who worked in a bar. I am not even angry. ... And this drawing lay on the last one? A scope that sees what is warm. Keep it. My beer is cold, I find it without.",
       "objectives": [
         { "kind": "KILL", "count": 10, "maps": [ "oldtown" ], "place": "t_tunnel" }
       ],
-      "reward": { "coins": 440, "xp_tier": "XL", "items": [ { "item": "shock_grenade", "count": 4 } ] }
+      "reward": { "coins": 440, "xp_tier": "XL", "items": [ { "item": "bp_thermal", "count": 1 } ] }
     },
     {
       "id": "Q-WD-14-04", "giver": "weapon_dealer", "chapter": 14, "rank": 4, "level": 23, "name": "Out by the Window", "type": "MULTI", "one_raid": true, "raid_minutes": 11, "maps": [ "oldtown" ], "after": [ "Q-WD-14-03" ],

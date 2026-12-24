@@ -54,14 +54,14 @@
     {
       "id": "Q-SD-02-01", "giver": "scrap_dealer", "chapter": 2, "name": "Owl Path", "type": "VISIT", "level": 4, "maps": [ "suburbs" ],
       "offer": "There is a path past the raiders to the exits. My husband marked it for me, with owls. Whoever knows it gets out. Whoever does not runs into their arms. Follow the owls.",
-      "turnin": "Four owls. Now you know my path. Here, the barn key, and a map of what lies along the way in the valley.",
+      "turnin": "Four owls. Now you know my path. Here, the barn key, and something for the way through the valley.",
       "objectives": [
         { "kind": "VISIT", "place": "s_owl_entrance", "hold": 2 },
         { "kind": "VISIT", "place": "s_owl_allee", "hold": 2 },
         { "kind": "VISIT", "place": "s_owl_rail", "hold": 2 },
         { "kind": "VISIT", "place": "s_owl_field", "hold": 2 }
       ],
-      "reward": { "coins": 50, "xp_tier": "M", "items": [ { "item": "valeria_barn_key", "count": 1 }, { "item": "stash_map_valeria", "count": 1 } ] }
+      "reward": { "coins": 75, "xp_tier": "M", "items": [ { "item": "valeria_barn_key", "count": 1 } ] }
     },
     {
       "id": "Q-SD-02-02", "giver": "scrap_dealer", "chapter": 2, "name": "The Green Book", "type": "FETCH", "maps": [ "valeria" ], "after": [ "Q-SD-02-01" ],
@@ -117,7 +117,7 @@
         { "kind": "PLACE", "item": "transmitter", "place": "s_market_roof", "action": "install" },
         { "kind": "PLACE", "item": "transmitter", "place": "s_school_roof", "action": "install" }
       ],
-      "reward": { "coins": 110, "xp_tier": "XL", "items": [ { "item": "stash_map_suburbs", "count": 1 } ] }
+      "reward": { "coins": 180, "xp_tier": "XL" }
     },
     {
       "id": "Q-SD-03-02", "giver": "scrap_dealer", "chapter": 3, "name": "Clone Wars", "type": "HANDIN",

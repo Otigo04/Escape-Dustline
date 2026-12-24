@@ -71,6 +71,12 @@ for guid in re.findall(r"guid: (\w+), type: 2", read("Resources", "ItemCatalog.a
 QUEST = 8  # ItemCategory.Quest
 
 planned = dict((m[0], int(m[1])) for m in re.findall(r'\("(\w+)", "[^"]*", "[^"]*", (\d+)\)', read("Scripts", "Economy", "EconomyContent.cs")))
+# what is not built yet, but stands in a plan with everything it needs: the builder only has to run
+recipes = {m for m in re.findall(r'new Recipe\("\w+", Workshop\.\w+, "(\w+)"', read("Scripts", "Economy", "ForgeRecipes.cs"))}
+blueprints = {m[0]: dict(teaches=m[1], sell=int(m[2]), forge=m[3], level=int(m[4])) for m in re.findall(
+    r'Plan\("(\w+)", "\w+", "(\w+)", "[^"]*", Rarity\.\w+, (\d+), \d+, Workshop\.(\w+), (\d+),', read("Scripts", "Economy", "BlueprintPlan.cs"))}
+if len(blueprints) != len(re.findall(r'^            Plan\("', read("Scripts", "Economy", "BlueprintPlan.cs"), re.M)):
+    bad("BlueprintPlan.cs", "written in a new way, fix the pattern here")
 cosmetics = set(re.findall(r"^  id: (\S+)", "\n".join(asset(p) for p in guids.values() if os.sep + "Cosmetics" + os.sep in os.path.normpath(p)), re.M))
 
 maps = {}
@@ -535,21 +541,36 @@ def raids(o):  # QuestContentTests.Raids
     return {"BOSS": 1.5 * n, "STREAK": n, "RAIDS": n, "EXTRACT": n, "FETCH": .5, "VISIT": .5, "PLACE": .5, "USE": n / 4, "HEAL": n / 4}.get(kind, 0)
 
 
+def without_function(item):
+    """why a reward would be of no use to the player, or None"""
+    if item in blueprints:
+        teaches = blueprints[item]["teaches"]
+        if teaches not in items:
+            return f"teaches {teaches}, which is not in the game"
+        return None if teaches in recipes else f"teaches {teaches}, no forge makes it (ForgeRecipes)"
+    if item not in items:
+        return "is only planned, the player would wait for it for good" if item in planned else "is not in the game"
+    if item.startswith("bp_"):
+        return "is a blueprint that teaches nothing (BlueprintPlan)"
+    return "is a quest item, it has no use after the quest" if items[item]["category"] == QUEST else None
+
+
 def check_reward(q, w):
     for r in rewards(q):
         known(w, r, "QuestReward")
         if r.get("xp_tier") and r["xp_tier"] not in XP:
             bad(w, f"unknown XP tier {r['xp_tier']}")
         for i in r.get("items", []):
-            if i["item"] not in items and i["item"] not in planned:
-                bad(w, f"reward item '{i['item']}' is not in the game")
+            useless = without_function(i["item"])
+            if useless:
+                bad(w, f"reward item '{i['item']}' {useless}")
         for d in r.get("deals", []):
             if d["trader"] not in ranks or d["item"] not in items:
                 bad(w, f"deal {d['trader']}:{d['item']} does not exist")
         if r.get("cosmetic") and r["cosmetic"] not in cosmetics:
             notes.append(f"{w}: cosmetic {r['cosmetic']} is not in the game yet")
 
-    sell = lambda i: items[i]["sell"] if i in items else 0
+    sell = lambda i: items[i]["sell"] if i in items else blueprints[i]["sell"] if i in blueprints else 0
     asked = objectives(q)
     paid = q.get("reward", {}).get("coins", 0) + max([c.get("reward", {}).get("coins", 0) for c in q.get("choices", [])] + [0]) + \
         sum(sell(i["item"]) * i.get("count", 1) for i in q.get("reward", {}).get("items", []))
@@ -577,6 +598,12 @@ for line in lines:
     for a, b in zip(steps, steps[1:]):
         if own_level(b) < own_level(a):
             bad(f"line {line['id']}", f"{b['id']} (level {own_level(b)}) stands after {a['id']} (level {own_level(a)})")
+
+for b, plan in blueprints.items():
+    if without_function(b):
+        bad(f"blueprint {b}", without_function(b))
+    if not 1 <= plan["level"] <= 10:
+        bad(f"blueprint {b}", f"asks for forge level {plan['level']}")
 
 titles, names = {}, {}
 flags = {f for q in order for r in rewards(q) for f in r.get("flags", [])}

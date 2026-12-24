@@ -4,7 +4,7 @@ namespace Dustline.Economy
 {
     // Everything the forges make, in one place: asset name (Recipe_...), forge, output, pieces, coins, seconds, materials.
     // Crafting costs about half of the trader's price and mostly metal (feedback 0.6.1: the forges were pointless), but the
-    // good things need a better forge (CraftingService.ForgeLevel). Written into the assets by Dustline > Build Forge Recipes;
+    // good things need a better forge (CraftingService.ForgeLevel), and some a blueprint first (BlueprintPlan). Written into the assets by Dustline > Build Forge Recipes;
     // the content builders call it at the end, so none of them brings old costs back.
     public static class ForgeRecipes
     {
@@ -43,6 +43,7 @@ namespace Dustline.Economy
             new Recipe("SmokeGrenade", Workshop.WeaponForge, "smoke_grenade", 1, 8, 30, ("scrap", 2), ("cloth", 2)),
             new Recipe("Flashbang", Workshop.WeaponForge, "flashbang", 1, 8, 40, ("metal", 1), ("electronics", 1), ("scrap", 1)),
             new Recipe("StickyBomb", Workshop.WeaponForge, "sticky_bomb", 1, 14, 60, ("metal", 2), ("electronics", 1), ("cloth", 1)),
+            new Recipe("FireBottle", Workshop.WeaponForge, "fire_bottle", 2, 8, 30, ("scrap", 3), ("cloth", 2), ("matchbox", 1)),
             new Recipe("TripwireMine", Workshop.WeaponForge, "tripwire_mine", 1, 15, 60, ("metal", 2), ("electronics", 1), ("scrap", 2)),
             new Recipe("SodaSuppressor", Workshop.WeaponForge, "soda_suppressor", 1, 4, 20, ("scrap", 3), ("cloth", 1)),
             new Recipe("HoloSight", Workshop.WeaponForge, "scope_holo", 1, 45, 120, ("electronics", 1), ("metal", 3)),
@@ -50,7 +51,7 @@ namespace Dustline.Economy
             new Recipe("Suppressor", Workshop.WeaponForge, "suppressor", 1, 90, 180, ("metal", 11), ("scrap", 4)),
             new Recipe("LongSuppressor", Workshop.WeaponForge, "suppressor_long", 1, 190, 300, ("metal", 20), ("electronics", 2)),
             new Recipe("LongScope", Workshop.WeaponForge, "scope_6x", 1, 170, 300, ("metal", 12), ("electronics", 4)),
-            new Recipe("ThermalScope", Workshop.WeaponForge, "scope_thermal", 1, 400, 480, ("electronics", 18), ("metal", 12)),
+            new Recipe("ThermalScope", Workshop.WeaponForge, "scope_thermal", 1, 1800, 900, ("nv_tube", 1), ("optic_lens", 2), ("electronics", 24), ("metal", 16)),
             new Recipe("PipeSmg", Workshop.WeaponForge, "pipe_smg", 1, 20, 30, ("scrap", 5), ("metal", 2)),
             new Recipe("ServicePistol", Workshop.WeaponForge, "service_pistol", 1, 50, 60, ("scrap", 5), ("metal", 5)),
             new Recipe("ScrapCrossbow", Workshop.WeaponForge, "scrap_crossbow", 1, 60, 75, ("scrap", 10), ("cloth", 4)),
@@ -79,6 +80,7 @@ namespace Dustline.Economy
             new Recipe("ScoutPack", Workshop.ArmorForge, "pack_scout", 1, 30, 45, ("cloth", 8), ("scrap", 3), ("metal", 2)),
             new Recipe("HaulerPack", Workshop.ArmorForge, "pack_big", 1, 180, 120, ("cloth", 24), ("metal", 10), ("electronics", 3)),
             new Recipe("MilitaryRuck", Workshop.ArmorForge, "military_ruck", 1, 1300, 420, ("cloth", 60), ("metal", 26), ("electronics", 8)),
+            new Recipe("MuleFrame", Workshop.ArmorForge, "mule_frame", 1, 3200, 780, ("cloth", 80), ("metal", 60), ("electronics", 12)),
             new Recipe("TrailBoots", Workshop.ArmorForge, "trail_boots", 1, 15, 30, ("cloth", 6), ("metal", 1)),
             new Recipe("RunnerBoots", Workshop.ArmorForge, "runner_boots", 1, 50, 60, ("cloth", 12), ("scrap", 4)),
             new Recipe("HeavyBoots", Workshop.ArmorForge, "heavy_boots", 1, 170, 150, ("metal", 16), ("cloth", 12)),
@@ -89,6 +91,7 @@ namespace Dustline.Economy
             new Recipe("ScrapVest", Workshop.ArmorForge, "scrap_vest", 1, 15, 60, ("cloth", 5), ("scrap", 5)),
             new Recipe("KevlarVest", Workshop.ArmorForge, "kevlar_vest", 1, 60, 60, ("cloth", 12), ("metal", 3)),
             new Recipe("PlateCarrier", Workshop.ArmorForge, "plate_carrier", 1, 140, 150, ("metal", 16), ("cloth", 8)),
+            new Recipe("GhilliePoncho", Workshop.ArmorForge, "ghillie_poncho", 1, 150, 180, ("cloth", 34), ("scrap", 6)),
             new Recipe("AssaultRig", Workshop.ArmorForge, "assault_rig", 1, 1000, 420, ("metal", 40), ("cloth", 24), ("electronics", 4)),
             new Recipe("WarlordPlate", Workshop.ArmorForge, "warlord_plate", 1, 1200, 480, ("metal", 54), ("cloth", 14), ("electronics", 6)),
         };

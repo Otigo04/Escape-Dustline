@@ -346,7 +346,8 @@ namespace Dustline.Tests
         [Test]
         public void Recipes_CostMoreThanTheResultSellsFor_AndLessThanItsPrice()
         {
-            var worth = new Dictionary<string, (int sell, int buy)> { { "scrap", (2, 6) }, { "cloth", (3, 9) }, { "metal", (5, 15) }, { "electronics", (12, 40) } };
+            var worth = new Dictionary<string, (int sell, int buy)> { { "scrap", (2, 6) }, { "cloth", (3, 9) }, { "metal", (5, 15) }, { "electronics", (12, 40) },
+                { "nv_tube", (240, 240) }, { "optic_lens", (58, 58) } };
             foreach (EconomyContent.Item item in GadgetPlan.Items)
             {
                 ForgeRecipes.Recipe recipe = ForgeRecipes.All.Single(r => r.Output == item.Id);

@@ -20,7 +20,7 @@ namespace Dustline.Hub
         {
             None,
             Quest,    // a finished quest to turn in here
-            Goods,    // something the forge has finished
+            Goods,    // something the forge has finished, or a blueprint in the storage that can be learned
             Upgrade   // the next level can be paid right now
         }
 
@@ -246,7 +246,8 @@ namespace Dustline.Hub
         {
             string giver = GiverAt(place);
             bool quest = giver != null && quests != null && quests.ReadyCount(giver) > 0;
-            bool goods = (place == HubPlace.WeaponForge && GoodsReady(Workshop.WeaponForge)) || (place == HubPlace.ArmorForge && GoodsReady(Workshop.ArmorForge));
+            bool goods = (place == HubPlace.WeaponForge && GoodsReady(Workshop.WeaponForge)) || (place == HubPlace.ArmorForge && GoodsReady(Workshop.ArmorForge))
+                || (place == HubPlace.Storage && Blueprints.Learnable(state) != null);
             string building = BuildingAt(place);
             bool upgrade = building != null && BuildingService.Check(state, building) == UpgradeResult.Ok;
             return Pick(quest, goods, upgrade);

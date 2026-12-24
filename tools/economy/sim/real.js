@@ -17,6 +17,8 @@ const ASSUME = {
   after: { crates: 7, kills: 8, boss: 0.5, death: 0.08, quests: 1.5, questXp: l => l < 10 ? 265 : l < 15 ? 460 : l < 22 ? 500 : 740,
     questCoins: l => l < 5 ? 127 : l < 10 ? 141 : l < 15 ? 320 : l < 22 ? 358 : 678, orders: 0.5, sellLeft: 0.75 },
 };
+// Ab diesem Level hat der Spieler den Bauplan aus der Quest (Economy/BlueprintPlan.cs), vorher baut die Forge das nicht
+const BLUEPRINT = { scrap_crossbow: 1, ghillie_poncho: 13, assault_rig: 13, drumbeat_smg: 20, mule_frame: 22, longshot: 30 };
 const RAIDS_PER_DAY = 7, MARKS = [5, 10, 20, 25, 30, 50, 100], R = ['C', 'U', 'R', 'E', 'L', 'X'];
 
 function rules(d) {
@@ -36,7 +38,9 @@ function rules(d) {
   } catch { /* Stand vor den Loot-Stufen */ }
   const orders = JSON.parse(d.file('Assets/_Project/Resources/Orders/orders.base.json'));
   const avg = (scope, key) => { const o = orders.orders.filter(x => x.scope === scope); return o.reduce((s, x) => s + (x[key] || 0), 0) / o.length; };
-  return { curve, unlock, fixed, levels, from, luck, forge: !!levels,
+  let blueprints = true;
+  try { d.code('Economy/BlueprintPlan.cs'); } catch { blueprints = false; }
+  return { blueprints, curve, unlock, fixed, levels, from, luck, forge: !!levels,
     killXp: get(rewards, 'XpPerKill'), extractXp: get(rewards, 'XpExtractBonus'), lootDiv: get(rewards, 'LootValueDivisor'), bossXp: get(rewards, 'XpPerBoss', 25),
     wearRun: get(wear, 'PerExtraction'), wearDeath: get(wear, 'PerDeath'), repair: get(wear, 'RepairShare'), unsold: get(wear, 'UnsoldPriceFactor', 0),
     day: { xp: 3 * avg('daily', 'xp'), coins: 3 * avg('daily', 'coins') }, week: { xp: 4 * avg('weekly', 'xp'), coins: 4 * avg('weekly', 'coins') } };
@@ -145,6 +149,7 @@ function play(d, r, A, rnd, out, only) {
     for (const c of d.recipes) {
       const i = c.out; if (!(i.slot > 0 && i.slot < 6) || !s.gear[i.slot] && i.rarity > 1 || s.gear[i.slot] && i.rarity <= s.gear[i.slot].rarity) continue;
       if (r.forge && s.forge < [1, 1, 3, 6, 8, 99][i.rarity] + (i.slot === 5 && i.rarity > 1 ? 2 : 0)) continue;
+      if (r.blueprints && BLUEPRINT[i.id] > s.level) continue;
       const need = id => (c.parts.find(p => p.item.id === id) || { count: 0 }).count;
       if (s.coins < c.coins || s.metal < need('metal') || s.elec < need('electronics') || s.cloth < need('cloth')) continue;
       pay(c.coins); s.metal -= need('metal'); s.elec -= need('electronics'); s.cloth -= need('cloth');

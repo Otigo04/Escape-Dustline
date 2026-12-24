@@ -93,7 +93,7 @@ namespace Dustline.Economy
             },
             new Attachment
             {
-                Item = Part("scope_thermal", "Item_ScopeThermal", "Thermal Scope", Rarity.Epic, 1, 260, 0, "Warm bodies glow. In the dark and through smoke, never through walls."),
+                Item = Part("scope_thermal", "Item_ScopeThermal", "Thermal Scope", Rarity.Epic, 1, 260, 7500, "Warm bodies glow. In the dark and through smoke, never through walls."),
                 Slot = EquipSlot.Optic, Fits = LongGuns, Mods = new GearModifiers { Range = 0.25f, View = 0.2f }, Thermal = true
             },
             new Attachment
@@ -115,13 +115,15 @@ namespace Dustline.Economy
 
         public static IEnumerable<EconomyContent.Item> Items => Throwables.Select(t => t.Item).Concat(Attachments.Select(a => a.Item));
 
-        // Traders: stock asset, level of the post, item. The thermal scope is only found or made.
+        // Traders: stock asset, level of the post, item. The thermal scope is for the last rank and costs like the best guns:
+        // the blueprint (BlueprintPlan) is the way to it.
         public static readonly (string stock, int level, string item)[] Shelves =
         {
             ("Quartermaster", 1, "noise_maker"), ("Quartermaster", 2, "smoke_grenade"), ("Quartermaster", 3, "tripwire_mine"),
             ("WeaponDealer", 1, "soda_suppressor"), ("WeaponDealer", 2, "flashbang"), ("WeaponDealer", 3, "sticky_bomb"),
             ("WeaponDealer", 3, "scope_holo"), ("WeaponDealer", 3, "scope_3x"), ("WeaponDealer", 3, "suppressor"),
-            ("WeaponDealer", 4, "suppressor_long"), ("WeaponDealer", 5, "scope_6x")
+            ("WeaponDealer", 4, "suppressor_long"), ("WeaponDealer", 5, "scope_6x"),
+            ("WeaponDealer", 5, "scope_thermal")
         };
 
         // Percent of a container table's ordinary weight (like EconomyContent.GearLoot): they take the place of other things, a
