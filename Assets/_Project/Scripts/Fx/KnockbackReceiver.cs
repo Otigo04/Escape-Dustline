@@ -38,10 +38,6 @@ namespace Dustline.Fx
         // A blast throws the body (flat), stronger than a bullet's shove.
         public void AddThrow(Vector3 impulse)
         {
-            // a boss stands in the blast: it hurts him, but it does not break off what he is doing
-            if (weight.Blast <= 0f)
-                return;
-            impulse *= weight.Blast;
             impulse.y = 0f;
             velocity = Vector3.ClampMagnitude(velocity + impulse, MaxThrow);
             thrown = true;
