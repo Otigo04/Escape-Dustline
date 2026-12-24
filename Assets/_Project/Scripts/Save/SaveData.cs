@@ -125,6 +125,10 @@ namespace Dustline.Save
         // Set (and written once) when a raid starts, cleared when it ends. Still set on load: the app was closed in the
         // middle of a raid, which counts as a death (GameState.ResolveAbandonedRaid). Older files: false.
         public bool raidInProgress;
+        // What decides which worn gear a death in that raid costs (GameState.RaidSeed). Older files: 0.
+        public int raidSeed;
+        // Start pistols lent by the camp, they sell for nothing (GameState.LentPistols). Older files: 0.
+        public int lentPistols;
 
         // The camp mailbox (Dustline.Mail). Older files lack it: empty, the built-in letters arrive once.
         public Mail.SavedMail mail = new Mail.SavedMail();

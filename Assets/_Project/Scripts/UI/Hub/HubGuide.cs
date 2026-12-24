@@ -244,7 +244,8 @@ namespace Dustline.UI
                     break;
                 case CampStep.OpenLocker:
                     title = "Dress for the dust";
-                    text = "Open the Locker and check what you are wearing. What you wear goes with you on the raid.";
+                    text = "Open the Locker and check what you are wearing. What you wear goes with you on the raid, " +
+                           "and if you die out there, a piece of it may not come back.";
                     break;
                 case CampStep.TraderPost:
                     title = "Word travels";

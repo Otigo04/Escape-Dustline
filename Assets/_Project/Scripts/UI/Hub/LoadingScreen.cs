@@ -20,6 +20,7 @@ namespace Dustline.UI
             "A dodge at the right moment is worth more than armor.",
             "Your forges keep working while you are away.",
             "Pack rounds before you leave the camp.",
+            "Die out there and some of what you wear can stay out there. Keep a spare in the storage.",
         };
 
         static LoadingScreen running;

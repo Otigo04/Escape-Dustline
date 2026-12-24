@@ -492,6 +492,9 @@ namespace Dustline.UI
             bool tutorialDone = extracted && manager.TutorialRun;
             string title = tutorialDone ? "TUTORIAL COMPLETE" : extracted ? "EXTRACTED" : "YOU DIED";
             string subtitle = extracted ? "Loot secured in storage, supplies stay packed" : "Everything in your backpack is lost";
+            int gearLost = result.Gear?.Lost.Count ?? 0;
+            if (gearLost > 0)
+                subtitle += $", and {gearLost} worn {UiKit.Plural(gearLost, "piece", "pieces")}";
             if (result.ItemsNotStored > 0)
             {
                 int packed = result.ItemsNotStored - result.ItemsLost;

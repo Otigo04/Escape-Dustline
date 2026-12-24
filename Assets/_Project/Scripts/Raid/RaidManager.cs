@@ -14,8 +14,8 @@ namespace Dustline.Raid
 {
     // Owns the state of one raid. The raid ends when the player extracts or dies.
     // The player takes the packed backpack in. Extraction secures the loot in storage and keeps the supplies (ammo, meds,
-    // grenades) packed; death loses everything in the backpack. Worn gear stays (worn down,
-    // GearWear), and the safe container keeps its content either way.
+    // grenades) packed; death loses everything in the backpack. Worn gear wears down
+    // (GearWear), a death also costs some of it for good (GearLoss). The safe container keeps its content either way.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class RaidManager : MonoBehaviour
     {
@@ -341,16 +341,20 @@ namespace Dustline.Raid
             }
             else
             {
-                // what was brought in stays, so the backpack keeps the size of the saved gear
+                // what was put on in the raid is lost like all loot, the backpack has the size of the saved gear
                 kept.TakeAll();
                 kept.Resize(state.Backpack.Width, state.Backpack.Height);
-                // the gear that was brought in stays, worn down (GearWear: never lost, repaired in the forge)
+                // the gear that was brought in wears down (GearWear), some of it is lost below
                 if (!TutorialRun)
                     state.Equipment.ApplyWear(GearWear.PerDeath);
                 state.Stats.deaths++;
             }
 
             state.Backpack.CopyFrom(kept);
+            // after the backpack was emptied: a lost pack makes it smaller. Nothing goes in the tutorial or in the arena.
+            GearLossReport gearLoss = null;
+            if (!extracted && !TutorialRun && state.TutorialDone && !Cheats.ArenaSession.Active)
+                gearLoss = state.LoseGear(Resources.Load<ItemCatalog>("ItemCatalog"));
             foreach (ItemStack stack in roundsLeft)
                 state.KeepItem(stack);
             // the safe container keeps everything, whatever the outcome
@@ -389,7 +393,8 @@ namespace Dustline.Raid
                 LootRecord = lootRecord,
                 KillRecord = killRecord,
                 LevelBefore = levelBefore,
-                XpBefore = xpBefore
+                XpBefore = xpBefore,
+                Gear = gearLoss
             };
             FreezePlayer();
             // The raid result is the biggest change of progress, so save right away, even if a listener fails: a raid that

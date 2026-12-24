@@ -87,6 +87,9 @@ namespace Dustline.UI
             xp.Add(track);
             left.Add(xp);
 
+            if (result.Gear != null && result.Gear.Lost.Count + result.Gear.Kept.Count > 0)
+                left.Add(BuildGear(result.Gear));
+
             Middle = UiKit.Div("result-middle");
             left.Add(Middle);
 
@@ -198,6 +201,40 @@ namespace Dustline.UI
                 items.Add(tile);
             }
             return items;
+        }
+
+        // What a death did to the worn gear: the lost pieces with their names, below them small what came back.
+        static VisualElement BuildGear(GearLossReport gear)
+        {
+            var box = UiKit.Div("result-gear");
+            if (gear.Lost.Count > 0)
+            {
+                var row = UiKit.Div("result-gear-row");
+                foreach (ItemStack stack in gear.Lost)
+                {
+                    var piece = UiKit.Div("result-gear-lost");
+                    piece.Add(UiKit.ItemIcon(stack.Item, "result-gear-icon"));
+                    var texts = UiKit.Div("result-gear-texts");
+                    texts.Add(UiKit.Text(stack.Item.DisplayName, "result-gear-name"));
+                    texts.Add(UiKit.Text("LOST", "result-gear-tag"));
+                    piece.Add(texts);
+                    row.Add(piece);
+                }
+                box.Add(row);
+            }
+
+            if (gear.Kept.Count > 0)
+            {
+                var row = UiKit.Div("result-gear-row");
+                row.Add(UiKit.Text(gear.Lost.Count > 0 ? "Came back" : "All your worn gear came back", "result-gear-caption"));
+                foreach (ItemStack stack in gear.Kept)
+                    row.Add(UiKit.ItemIcon(stack.Item, "result-gear-kept"));
+                box.Add(row);
+            }
+
+            if (gear.Lent != null)
+                box.Add(UiKit.Text($"The camp lends you a {gear.Lent.DisplayName}", "result-gear-caption"));
+            return box;
         }
 
         void Tick()

@@ -27,6 +27,9 @@ namespace Dustline.Raid
         public int LevelBefore { get; set; } = 1;
         public int XpBefore { get; set; }
 
+        // What a death did to the worn gear. Null after an extraction, in the tutorial and in the arena.
+        public Profile.GearLossReport Gear { get; set; }
+
         // Experience the player got for the raid (already added to the profile).
         public int XpEarned { get; }
 

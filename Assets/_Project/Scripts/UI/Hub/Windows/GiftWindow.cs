@@ -587,6 +587,7 @@ namespace Dustline.UI
             panel.Add(UiKit.Text($"At once: {string.Join(", ", pass.Pack.season_pass.premium.instant.ConvertAll(r => Describe(Paid(r))))}. Then a second reward on every tier: an epic Battle Rifle on tier 5, more epic gear, a legendary rifle on the last one, crates, the Glacier outfit and {total} crystals back. Strong gear also needs a player level, shown on its card.", "popup-text"));
             panel.Add(UiKit.Text(back > 0 ? $"You get {back} crystals back right away for the tiers you already reached." : "Tiers you reach later pay out as you go.", "popup-sub"));
             panel.Add(UiKit.Text($"Price {pass.PremiumPrice} crystals for the rewards of this season. It ends in {Duration(pass.TimeLeft)}.", "popup-sub"));
+            panel.Add(UiKit.Text(Profile.GearLoss.ShopNote, "popup-sub"));
 
             int crystals = Ctx.State.Wallet.Crystals;
             var buttons = UiKit.Div("pass-popup-buttons");

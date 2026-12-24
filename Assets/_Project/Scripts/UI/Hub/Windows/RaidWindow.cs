@@ -29,6 +29,14 @@ namespace Dustline.UI
         public override string Title => "Raid";
         public override bool FullScreen => true;
 
+        // nobody stands here without any weapon that works (GameState.LendWeapon)
+        public override void OnOpen()
+        {
+            ItemDefinition lent = Ctx.State.LendWeapon(Ctx.Items);
+            if (lent != null)
+                Ctx.Toast($"The camp lends you a {lent.DisplayName}");
+        }
+
         public override void Build(VisualElement body)
         {
             var style = Resources.Load<StyleSheet>("UI/WorldMap");
@@ -408,6 +416,7 @@ namespace Dustline.UI
                 ? "No weapon equipped. Open the storage and put one on first."
                 : $"Armor {Mathf.RoundToInt(equipment.DamageReduction * 100f)}%  |  {rounds} rounds  |  {grenades} {(grenades == 1 ? "grenade" : "grenades")}  |  {meds} {(meds == 1 ? "med" : "meds")}  |  backpack {pack.UsedCells}/{pack.Capacity}";
             box.Add(UiKit.Text(summary, weapon == null || rounds == 0 ? "row-warn" : "rs-summary"));
+            box.Add(UiKit.Text(Dustline.Profile.GearLoss.Hint(Ctx.State.Profile.Level), "rs-risk"));
             return box;
         }
 

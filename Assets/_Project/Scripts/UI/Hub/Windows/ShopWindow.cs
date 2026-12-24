@@ -253,6 +253,8 @@ namespace Dustline.UI
                 row.Add(UiKit.Btn("Move things around", editCamp, "btn-small"));
                 body.Add(row);
             }
+            else
+                body.Add(UiKit.Text(Profile.GearLoss.ShopNote, "store-about"));
         }
 
         VisualElement Card(PlaceableDefinition definition, string icon, string about)

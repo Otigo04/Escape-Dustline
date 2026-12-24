@@ -1141,6 +1141,15 @@
 .result-xp-gain.level-up { color: rgb(255, 214, 90); }
 .result-middle { align-items: center; flex-shrink: 0; }
 .result-quests { font-size: 27px; color: rgb(255, 214, 120); white-space: normal; -unity-text-align: middle-center; margin: 0; padding: 0; }
+/* a death: the worn pieces that are gone, and small below them what came back */
+.result-gear { flex-shrink: 0; margin: 0 6px 10px 6px; }
+.result-gear-row { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; margin-bottom: 6px; }
+.result-gear-lost { flex-direction: row; align-items: center; margin: 0 6px 4px 6px; padding: 6px 18px 6px 10px; border-radius: 16px; border-width: 2px; border-color: rgb(214, 84, 70); background-color: rgba(120, 34, 28, 0.35); }
+.result-gear-icon { width: 72px; height: 72px; margin-right: 12px; -unity-background-scale-mode: scale-to-fit; }
+.result-gear-name { font-size: 28px; margin: 0; padding: 0; }
+.result-gear-tag { font-size: 28px; -unity-font-style: bold; color: rgb(242, 100, 84); margin: 0; padding: 0; }
+.result-gear-caption { font-size: 26px; color: rgb(194, 184, 167); -unity-text-align: middle-center; margin: 0 8px; padding: 0; }
+.result-gear-kept { width: 48px; height: 48px; margin: 0 4px; -unity-background-scale-mode: scale-to-fit; }
 
 /* the red dot sits on the corner of a tab, outside its text */
 .tab-dot { right: -10px; top: -10px; }

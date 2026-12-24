@@ -176,6 +176,10 @@ namespace Dustline.UI
             {
                 state.AbandonedRaidNotice = false;
                 ShowToast("Your last raid never ended. It counts as lost: the backpack is gone");
+                if (state.AbandonedLoss != null && state.AbandonedLoss.Lost.Count > 0)
+                    ShowToast($"Worn gear you lost with it: {state.AbandonedLoss.LostNames()}");
+                if (state.AbandonedLoss?.Lent != null)
+                    ShowToast($"The camp lends you a {state.AbandonedLoss.Lent.DisplayName}");
             }
             if (OpenOnArrival.HasValue)
             {
