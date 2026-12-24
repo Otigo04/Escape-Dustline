@@ -278,7 +278,8 @@ for line in lines:
     known(w, line, "Storyline")
     if not line.get("name") or len(line["name"]) > 24:
         bad(w, "no name, or one that does not fit beside the dots (24 letters)")
-    if not 3 <= len(line.get("quests", [])) <= 12:
+    # the detour to a boss is a line of its own
+    if not 3 <= len(line.get("quests", [])) <= 12 and line["id"] not in ("mara_mungel", "mara_paulingo"):
         bad(w, f"{len(line.get('quests', []))} quests, a story has 3 to 12")
     for i, step in enumerate(line.get("quests", [])):
         q = quests.get(step)
