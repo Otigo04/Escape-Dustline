@@ -30,6 +30,22 @@ namespace Dustline.Raid
             Create(SceneManager.GetActiveScene());
         }
 
+        // The camps and forts ask before they put anybody or anything there, whichever of the two comes first.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void TellTheCamps() => Houses.Locked = InLockedHouse;
+
+        static bool InLockedHouse(Vector3 point)
+        {
+            RaidMap map = RaidMaps.ForScene(SceneManager.GetActiveScene().name);
+            if (map == null)
+                return false;
+            foreach (LockedRoom room in KeyPlan.On(map.Id))
+                foreach (LockPlace place in LockPlan.Of(room))
+                    if (!place.Hut && place.Contains(point, 0.3f))
+                        return true;
+            return false;
+        }
+
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Create(scene);
 
         static void Create(Scene scene)
@@ -275,6 +291,8 @@ namespace Dustline.Raid
         // Level ground, nothing on it, and a way around it.
         static bool HutFits(LockPlace place)
         {
+            if (RaiderCamps.OnFortGround(place.Centre))
+                return false;
             float x = LockPlan.HutWidth * 0.5f + LockPlan.HutWall + LockPlan.HutRoom, z = LockPlan.HutDepth * 0.5f + LockPlan.HutWall + LockPlan.HutRoom;
             for (int i = -2; i <= 2; i++)
                 for (int k = -2; k <= 2; k++)
