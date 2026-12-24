@@ -13,6 +13,7 @@ from mathutils import Vector
 from checkpoint import places as _P
 from checkpoint.places import *  # noqa: F401,F403
 from checkpoint.places import _gaps
+from home import Home
 
 PROPS.clear()
 NOTES.clear()
@@ -364,6 +365,7 @@ def caravanhotel(r):
          + [(q_, k) for q_, k in tiles(-6.6, -1.0, -4.45, Z0, 3, 2, lambda i, j: "grass" if (i + j) % 2 else "grass_d")] + tiles(1.0, 6.7, -4.45, Z0, 3, 2, lambda i, j: "grass_d" if (i + j) % 2 else "grass")
          + planks(-1.0, 1.0, -4.45, Z0, 2, ("wood_l", "wood"), .58))
     flat(fl, [(rect(-.7, .7, -.7, 1.5), "coral")], .034)
+    flat(fl, tiles(2.44, 5.24, -.88, 3.78, 5, 8, lambda i, j: "white" if (i + j) % 2 else "mint"), .034)
     # ---- ground floor: a mobile home
     h = Hull(r, ws, ww, -X, X, Z0, Z1, H, T, "mint white white", S=[(-1.0, 1.0, 0, 2.2), (-4.5, -2.0, 1.15, 2.05), (2.0, 4.5, 1.15, 2.05)], W=[(.5, 2.4, 1.15, 2.05)], E=[(.5, 2.4, 1.15, 2.05)], tones=(0, 1, 2))
     h.door("S", 0, "coral")
@@ -468,30 +470,31 @@ def caravanhotel(r):
         c(r, .2, .8, (x, .42, z), k, 8)
         c(r, .08, .16, (x, .88, z), "iron", 6)
     col(r, "Gas", (1.2, .9, 1.0), (6.35, .45, 3.9))
-    # ---- inside: reception, keys (all still there), a bed that folds out of the wall
-    b(r, (.7, 1.0, 1.9), (3.2, .5, 2.7), "wood_d wood white", 0)
-    c(r, .1, .1, (3.2, 1.05, 2.2), "hazard", 8, r2=.03)
-    b(r, (.34, .06, .46), (3.2, 1.03, 2.9), "coral", 0)
-    col(r, "Desk", (.7, 1, 1.9), (3.2, .5, 2.7))
+    # ---- inside: reception with the keys (all still there), the best room in the west, the washroom for all three floors
+    h_ = Home(globals(), r, "mint white white", "coral", 2.35, .14)
+    h_.wall("x", -1.95, Z0 + .1, Z1 - .1, [(.75, 1.5)])
+    h_.wall("x", 2.35, Z0 + .1, Z1 - .1, [(.75, 1.5)])
+    b(r, (1.9, 1.0, .66), (1.0, .5, 2.7), "wood_d wood white", 0)
+    c(r, .1, .1, (.4, 1.05, 2.6), "hazard", 8, r2=.03)
+    b(r, (.46, .06, .34), (1.2, 1.03, 2.66), "coral", 0)
+    col(r, "Desk", (1.9, 1, .66), (1.0, .5, 2.7))
     n = h.inn("N")
-    n.box(3.9, 1.6, 1.7, .9, .08, "wood_d", .03)
-    n.many([(rc(3.3 + .4 * (i % 4), 1.86 - .48 * (i // 4), .08, .2), "hazard") for i in range(8)], .08)
-    chair(r, 4.3, 3.0, 90, "wood", "coral")
+    n.box(1.0, 1.6, 1.7, .9, .08, "wood_d", .03)
+    n.many([(rc(.4 + .4 * (i % 4), 1.86 - .48 * (i // 4), .08, .2), "hazard") for i in range(8)], .08)
+    chair(r, 1.0, 3.38, 180, "wood", "coral")
     b(r, (1.9, .36, .95), (-4.2, .2, 3.25), "wood_d wood wood", 0)
     b(r, (1.86, .2, .9), (-4.2, .46, 3.25), "white", 0)
     b(r, (1.2, .1, .93), (-3.88, .56, 3.25), "coral", 0)
     b(r, (.4, .14, .6), (-4.9, .6, 3.25), "mint", 0)
     col(r, "Bed", (1.9, .7, .95), (-4.2, .35, 3.25))
+    h_.night(-2.98, 3.5, 0, "wood", "hazard")
     n.box(-4.2, 1.75, 1.1, .75, .06, "hazard", .02)                             # picture of the sea, of the caravan by the sea
-    n.many([(rc(-4.2, 1.88, .94, .33), "mint"), (rc(-4.2, 1.57, .94, .28), "wood_l"), (rc(-4.05, 1.68, .3, .18), "white")][:2], .064)
+    n.many([(rc(-4.2, 1.88, .94, .33), "mint"), (rc(-4.2, 1.57, .94, .28), "wood_l")], .064)
     n.quad(-4.05, 1.68, .3, .18, .078, "coral")
-    b(r, (2.0, .42, .7), (-.9, .24, 3.4), "mint", 0)                              # sofa
-    b(r, (2.0, .5, .2), (-.9, .66, 3.68), "mint", 0)
-    for e in (-1, 1):
-        b(r, (.2, .6, .74), (-.9 + e * 1.06, .32, 3.4), "mint", 0)
-    b(r, (.4, .3, .16), (-1.4, .6, 3.5), "coral", 0, rot_y=10)
-    col(r, "Sofa", (2.3, .8, .8), (-.9, .4, 3.4))
-    NOTES["Place_CaravanHotel"] = ("Entrance: south, x 0 (2.0 m). Ground floor x -5.2..5.2, z -0.9..3.8. Boxes: (-4.6, 0.0, 270), (1.4, 3.3, 0), (4.6, 0.0, 90). The upper caravans, the balcony and the awning are "
+    h_.tub(4.3, 3.36, 0, 1.7, "white", "mint", "iron")
+    h_.toilet(2.8, 3.4, 0, "white", "coral")
+    h_.basin(4.95, 1.7, 90, "white", "glass", "coral", "iron")
+    NOTES["Place_CaravanHotel"] = ("Entrance: south, x 0 (2.0 m). Ground floor z -0.9..3.8: bedroom x -5.2..-2, reception x -1.9..2.3, washroom x 2.4..5.2, doors at z 0.75 (1.5 m). Boxes: (-4.6, 0.0, 270), (4.6, 0.0, 90). The upper caravans, the balcony and the awning are "
                                    "in Roof and go while the player is inside; not walkable. Light_Sign: HOTEL.")
 
 
@@ -589,6 +592,15 @@ def hospital(r):
         b(r, (.36, .05, .36), (x, .05, 2.7), "steel", 0)
         s(r, (x - .14, 1.75, 2.7), (x + .14, 1.75, 2.7), .04, "steel")
         b(r, (.16, .26, .07), (x - .1, 1.58, 2.7), k, 0)
+    # ---- the doctor's room behind a wall of canvas: his table under the lamp
+    h_ = Home(globals(), r, "canvas white white", "wood", 1.9, .08)
+    h_.wall("x", 3.5, -Z + .06, -.1, [(-1.35, 1.6)])
+    h_.wall("x", 3.5, .1, Z - .06)
+    b(r, (.74, .12, 1.9), (5.95, .84, 1.85), "steel mint mint", 0)
+    b(r, (.5, .1, .36), (5.95, .94, 2.5), "white", 0)
+    for e in (-1, 1):
+        bx(r, (.6, .78, .1), (5.95, .4, 1.85 + e * .7), "steel")
+    col(r, "Table", (.76, 1, 1.9), (5.95, .5, 1.85))
     # ---- medicine table and the waiting line: one skeleton, number 1
     b(r, (.7, .06, 1.9), (6.0, .86, -.6), "steel", 0)
     b(r, (.62, .05, 1.8), (6.0, .3, -.6), "steel", 0)
@@ -601,9 +613,9 @@ def hospital(r):
     b(r, (.4, .22, .4), (6.0, .44, -1.0), "canvas_d", 0)
     col(r, "Table", (.8, 1, 2.0), (6.0, .5, -.6))
     for i in range(3):
-        chair(r, 2.3 + i * .62, -2.8, 180, "wood", "mint_d")
-    col(r, "Chairs", (1.8, .9, .5), (2.92, .45, -2.8))
-    p = spot(r, 2.92, -2.8, 180)                                             # he waits
+        chair(r, 1.75 + i * .62, -2.8, 180, "wood", "mint_d")
+    col(r, "Chairs", (1.8, .9, .5), (2.37, .45, -2.8))
+    p = spot(r, 2.37, -2.8, 180)                                             # he waits
     bx(p, (.3, .12, .2), (0, .56, .02), "white")
     s(p, (0, .6, .06), (0, 1.12, .1), .07, "white")
     for i in range(3):
@@ -623,7 +635,7 @@ def hospital(r):
     Wall(p, (-.12, -.33), (.12, -.33)).text("1", 0, .67, .09, "white", .014, .26)
     hold(p)
     NOTES["Place_FieldHospital"] = ("Entrances: south x 0 (2.2 m), west z 0 (2.0 m). Beds stand along the north wall (z 1..3.1), aisle z -3.2..0.9 with two thin poles at x +-3.5. "
-                                    "Boxes: (-4.6, -2.7, 180), (4.7, -2.7, 180), (5.0, 2.6, 0). Inner_1: rails and curtains between the beds.")
+                                    "The doctor has x 3.6..6.4, door z -1.35 (1.6 m). Boxes: (-4.6, -2.7, 180), (4.7, -2.7, 180), (4.4, 2.75, 0). Inner_1: rails and curtains between the beds.")
 
 
 @house("Place_Exchange", (7, 5, 6), 5000, dict(char="petrol_d", wood_d="wood", wood_l="wood", concrete="concrete_l", grass_d="grass", grass_l="grass"))
@@ -1231,9 +1243,10 @@ def bunker(r):
     g = random.Random(44)
     X, Z, H, T = 4.25, 3.2, 2.6, .6
     flat(fl, planks(-X, X, -Z, Z, 6, ("wood", "wood", "wood_l"), .6) + [(rect(1.0, 3.0, -4, -Z), "concrete_w")])
-    flat(fl, [(rect(-3.1, .7, -1.5, 1.3), "poppy_d")], .034)
-    flat(fl, [(rect(-2.85, .45, -1.25, 1.05), "cream")], .046)
-    flat(fl, [(rect(-2.65, .25, -1.05, .85), "poppy_d"), ], .058)
+    flat(fl, [(rect(-.1, 2.7, -.95, 1.55), "poppy_d")], .034)
+    flat(fl, [(rect(.15, 2.45, -.7, 1.3), "cream")], .046)
+    flat(fl, [(rect(.35, 2.25, -.5, 1.1), "poppy_d")], .058)
+    flat(fl, tiles(-3.94, -.98, -2.88, -.32, 6, 5, lambda i, j: "cream" if (i + j) % 2 else "mint"), .034)
     flat(fl, [(rect(1.4, 2.6, -3.95, -3.3), "poppy_d")], .034)
     h = Hull(r, ws, ww, -X, X, -Z, Z, H, T, "concrete_w concrete_w mint", S=[(1.1, 2.9, 0, 2.05), (-3.0, -.6, 1.3, 1.65)], W=[(-1.3, 1.3, 1.3, 1.65)], tones=(0, 1, 2), cut=1.0)
     # ---- battered foot, chamfered corner blocks, hoods over the slits
@@ -1303,26 +1316,26 @@ def bunker(r):
         e_.plate([(.3 + q * .95, .8), (.3 + q * .62, .86), (.3 + q * .66, 1.4), (.3 + q * .5, 2.2), (.3 + q * .95, 2.2)][::q], .1, .15, "poppy")
     e_.bar(-.75, 2.22, 1.35, 2.22, .05, "iron", .13)
     # sofa, arm chair, table with the shell, television on an ammunition box, lamp
-    p = spot(r, -1.2, 2.3, 0)
+    h_ = Home(globals(), r, "cream mint mint", "wood", 2.4, .14)
+    h_.wall("x", -.9, -Z + T / 2, Z - T / 2, [(.6, 1.5)])
+    h_.wall("z", -.25, -X + T / 2, -.98, [(-1.85, 1.45)])
+    h_.bed(-2.95, 2.4, 270, "poppy", "wood", "cream", .9, 1.9)
+    h_.wardrobe(-3.66, .45, 270, 1.0, "wood", "wood_l", 1.8)
+    h_.toilet(-3.55, -.72, 270, "cream", "wood")
+    p = spot(r, .65, 2.4, 0)
     b(p, (2.4, .42, .85), (0, .25, 0), "petrol", .06)
     b(p, (2.4, .55, .25), (0, .68, .36), "petrol", .06)
     for q in (-1, 1):
         b(p, (.26, .66, .87), (q * 1.2, .36, 0), "petrol", .06)
         b(p, (.42, .36, .16), (q * .72, .64, .16), "poppy" if q < 0 else "hazard", 0, rot=(-14, q * 12, 0))
-    col(r, "Sofa", (2.7, .9, .9), (-1.2, .45, 2.3))
-    p = spot(r, -3.25, .35, 270)
-    b(p, (1.0, .42, .85), (0, .25, 0), "petrol", .06)
-    b(p, (1.0, .6, .24), (0, .7, .36), "petrol", .06)
+    col(r, "Sofa", (2.7, .9, .9), (.65, .45, 2.4))
+    b(r, (1.2, .08, .7), (1.2, .46, .3), "wood_l", 0)
     for q in (-1, 1):
-        b(p, (.2, .62, .85), (q * .5, .34, 0), "petrol", 0)
-    col(r, "Chair", (.95, .9, 1.2), (-3.25, .45, .35))
-    b(r, (1.2, .08, .7), (-1.2, .46, .3), "wood_l", 0)
-    for q in (-1, 1):
-        b(r, (.1, .44, .6), (-1.2 + q * .48, .22, .3), "wood", 0)
-    c(r, .1, .38, (-1.0, .68, .3), "hazard", 8)
-    poppies(r, [(-1.03, .28), (-.97, .33), (-1.0, .36), (-.96, .25)], 3, .84, (.22, .36), size=.1)
-    c(r, .06, .1, (-1.5, .55, .2), "white", 7)
-    col(r, "Table", (1.2, .5, .7), (-1.2, .25, .3))
+        b(r, (.1, .44, .6), (1.2 + q * .48, .22, .3), "wood", 0)
+    c(r, .1, .38, (1.4, .68, .3), "hazard", 8)
+    poppies(r, [(1.37, .28), (1.43, .33), (1.4, .36), (1.44, .25)], 3, .84, (.22, .36), size=.1)
+    c(r, .06, .1, (1.0, .55, .2), "white", 7)
+    col(r, "Table", (1.2, .5, .7), (1.2, .25, .3))
     b(r, (.6, .5, 1.1), (3.55, .27, -.9), "grass_d", 0)                                       # box under the television
     Wall(r, (3.25, -.35), (3.25, -1.45)).text("AMMO", 0, .2, .16, "hazard", .014, .24, 1.45)
     b(r, (.5, .62, .8), (3.55, .82, -.9), "wood", 0)
@@ -1334,23 +1347,23 @@ def bunker(r):
     for q in (-1, 1):
         s(r, (3.55, 1.1, -.9), (3.55, 1.5, -.9 + q * .24), .03, "iron")
     col(r, "Television", (.7, 1.2, 1.1), (3.55, .6, -.9))
-    c(r, .2, .06, (.6, .05, 2.45), "iron", 8)
-    c(r, .03, 1.5, (.6, .8, 2.45), "iron", 5)
-    c(r, .34, .36, (.6, 1.62, 2.45), "hazard", 9, r2=.2)
-    c(lit, .2, .1, (.6, 1.42, 2.45), "glow_window", 7)
+    c(r, .2, .06, (-.55, .05, -2.55), "iron", 8)
+    c(r, .03, 1.5, (-.55, .8, -2.55), "iron", 5)
+    c(r, .34, .36, (-.55, 1.62, -2.55), "hazard", 9, r2=.2)
+    c(lit, .2, .1, (-.55, 1.42, -2.55), "glow_window", 7)
     # cuckoo clock and a certificate: tidiest bunker of the sector
-    n.plate([(1.3, 1.5), (1.9, 1.5), (1.9, 1.95), (2.0, 1.93), (1.6, 2.3), (1.2, 1.93), (1.3, 1.95)], .0, .16, "wood")
-    n.disc(1.6, 1.74, .17, .174, "white", 10)
-    n.bar(1.6, 1.74, 1.6, 1.87, .03, "iron", .2)
-    n.bar(1.6, 1.74, 1.69, 1.7, .03, "iron", .2)
+    n.plate([(2.6, 1.5), (3.2, 1.5), (3.2, 1.95), (3.3, 1.93), (2.9, 2.3), (2.5, 1.93), (2.6, 1.95)], .0, .16, "wood")
+    n.disc(2.9, 1.74, .17, .174, "white", 10)
+    n.bar(2.9, 1.74, 2.9, 1.87, .03, "iron", .2)
+    n.bar(2.9, 1.74, 2.99, 1.7, .03, "iron", .2)
     for q in (-1, 1):
-        n.bar(1.6 + q * .1, 1.5, 1.6 + q * .1, 1.12 + q * .08, .02, "iron", .08)
-        n.box(1.6 + q * .1, 1.1 + q * .08, .07, .16, .07, "hazard", .08)
-    n.box(-1.2, 1.75, 1.15, .72, .06, "hazard", .03)
-    n.quad(-1.2, 1.75, 1.0, .58, .074, "white")
-    n.text("1ST PRIZE", -1.2, 1.8, .06, "iron", .088, .26, 1.45)
-    star(n, -1.2, 1.63, .1, .088, "poppy")
-    NOTES["Place_Bunker"] = ("Entrance: south x 2.0 (1.8 m). Room x -3.9..3.9, z -2.9..2.9. Boxes: (3.3, 2.3, 0), (-3.4, -2.3, 270), (-0.7, -2.4, 180). Light_Lamp: television and standard lamp.")
+        n.bar(2.9 + q * .1, 1.5, 2.9 + q * .1, 1.12 + q * .08, .02, "iron", .08)
+        n.box(2.9 + q * .1, 1.1 + q * .08, .07, .16, .07, "hazard", .08)
+    n.box(.65, 1.75, 1.15, .72, .06, "hazard", .03)
+    n.quad(.65, 1.75, 1.0, .58, .074, "white")
+    n.text("1ST PRIZE", .65, 1.8, .06, "iron", .088, .26, 1.45)
+    star(n, .65, 1.63, .1, .088, "poppy")
+    NOTES["Place_Bunker"] = ("Entrance: south x 2.0 (1.8 m). Living room x -0.8..3.9, z -2.9..2.9; bedroom x -3.9..-1, z -0.2..2.9 (door z 0.6, 1.5 m); store and toilet south of it (door x -1.85, 1.45 m). Boxes: (2.95, 2.3, 0), (-3.4, -2, 270). Light_Lamp: television and standard lamp.")
 
 
 @house("Place_PlaneWreck", (14, 4, 12), 5000, dict(iron="char", wood_d="wood", grass_l="grass", concrete_d="steel", poppy_d="poppy", glass="sky"))

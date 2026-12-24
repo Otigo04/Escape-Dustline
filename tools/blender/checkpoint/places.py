@@ -16,6 +16,7 @@ from mathutils import Matrix, Vector
 
 from checkpoint.kit import *  # noqa: F401,F403
 from checkpoint.kit import _owner, _tree
+from home import Home
 
 CUT = 1.1          # metres: height of the camera side walls while the roof is hidden
 
@@ -1479,7 +1480,7 @@ def sash(w, a, y0, y1, wd, trim="white", pane="glass", nx=1, o=0.0, fw=.1):
         w.box(a - wd / 2 + wd * i / (nx + 1), (y0 + y1) / 2, .06, y1 - y0, .06, trim, o + .03)
 
 
-@building("Place_GuestHouse", (14, 8, 12), 5000)
+@building("Place_GuestHouse", (14, 8, 12), 6000)
 def guesthouse(r):
     """A meadow grows on the roof. Forty-one beds were made up every morning, and the feather beds hang over the balcony to air."""
     top, fl, ws, ww = group(r, "Roof"), group(r, "Floor"), group(r, "Wall_S"), group(r, "Wall_W")
@@ -1488,9 +1489,10 @@ def guesthouse(r):
     ZN, RY = 5.6, 7.35                                                  # ridge along z
     cut = 1.0
     flat(fl, planks(-X, X, -Z, Z, 3, ("wood_l", "wood", "wood_l", "canvas"), .8) + [(rect(-3.4, -.6, -5.6, -Z), "concrete_l"), (rect(X, 6.75, 1.1, 3.3), "concrete_l")])
-    flat(fl, [(rect(-4.6, -.6, -2.6, 1.0), "sky"), ], .034)
-    flat(fl, [(rect(-4.4, -.8, -2.4, .8), "white"), ], .046)
-    flat(fl, [(rect(-4.2, -1.0, -2.2, .6), "sky"), ], .058)
+    flat(fl, [(rect(-3.1, -.3, -3.6, -1.2), "sky")], .034)
+    flat(fl, [(rect(-2.95, -.45, -3.45, -1.35), "white")], .046)
+    flat(fl, [(rect(-2.8, -.6, -3.3, -1.5), "sky")], .058)
+    flat(fl, tiles(-5.88, -3.68, -4.58, -.48, 4, 8, lambda i, j: "mint" if (i + j) % 2 else "white"), .034)
     # ---- white plaster below
     south, west, north, east = sides(r, X, Z)
     DS, DE = (-3.0, -1.0, 0, 2.4), (1.2, 3.2, 0, 2.3)
@@ -1585,23 +1587,27 @@ def guesthouse(r):
     b(top, (1.1, .14, 1.1), (2.2, 7.5, 2.9), "wood_d", 0)
     for e in (-1, 1):
         s(top, (2.2 + e * .3, 7.5, 2.9), (2.2, 7.96, 2.9), .1, "wood_d", .5)
-    # ---- two rooms inside
-    inn = group(r, "Inner_1")
-    w = Wall(inn, (1.3, -Z + T / 2), (1.3, Z - T / 2))
-    w.solid(None, -w.L / 2, w.L / 2, 2.7, .18, "cream white cream", [(-1.0, 1.0, 0, 2.2)], tones=tn)
-    doorway(w, w, 0, 2.0, 2.2, "wood", .34, .16, None)
-    for a0, a1 in ((-w.L / 2, -1.2), (1.2, w.L / 2)):
-        w.box((a0 + a1) / 2, .5, a1 - a0 - .02, .96, .24, "sky")
-        w.box((a0 + a1) / 2, 1.0, a1 - a0 - .02, .08, .3, "white")
-    inN = Wall(r, (-X + T / 2, Z - T / 2), (X - T / 2, Z - T / 2))
-    inN.box(-1.8, 1.8, 1.5, 1.0, .1, "wood_d", .03)                         # key board, every key is there
-    inN.many([(rc(-2.38 + (i % 6) * .23, 2.06 - .3 * (i // 6), .05, .16), "brass") for i in range(18)], .096)
+    # ---- five rooms: lounge and bathroom in front, the family room behind them, two bedrooms in the east
+    h = Home(globals(), r, "cream white cream", "wood")
+    zi, xi = Z - T / 2, X - T / 2
+    h.wall("x", 1.3, -zi, zi, [(-1.45, 1.6)])
+    k = h.wall("z", -.4, -xi, 1.22, [(.32, 1.55)])
+    h.wall("z", .3, 1.38, xi, [(2.85, 1.6)])
+    h.wall("x", -3.6, -zi, -.48, [(-1.7, 1.5)])
+    k.box(.55, 1.75, 1.5, 1.0, .1, "wood_d", h.T / 2 + .01)               # key board, every key is there
+    k.many([(rc(-.03 + (i % 6) * .23, 2.01 - .3 * (i // 6), .05, .16), "brass") for i in range(18)], h.T / 2 + .076)
+    h.desk(-1.75, -1.12, 0, 1.1, .6, "wood_l", "wood")
+    h.tub(-4.95, -4.15, 180)
+    h.toilet(-5.5, -2.6, 270)
+    h.basin(-5.6, -1.6, 270)
+    h.wardrobe(-5.6, -.82, 270, .6, "wood_l", "white", 1.7)
+    h.wardrobe(5.55, 3.9, 90, 1.1, "wood_l", "white")
     wallcol(r, "z", -Z, -XO, XO, 3.2, [(-2, 2.0)], T)
     wallcol(r, "z", Z, -XO, XO, 3.2, (), T)
     wallcol(r, "x", -X, -ZO, ZO, 3.2, (), T, "Side")
     wallcol(r, "x", X, -ZO, ZO, 3.2, [(2.2, 2.0)], T, "Side")
-    wallcol(r, "x", 1.3, -Z, Z, 2.7, [(0, 2.0)], .2, "Inner")
-    NOTES["Place_GuestHouse"] = "Entrances: south x -2 (2.0 m), east z 2.2 (2.0 m). Two rooms: x -5.9..1.2 and x 1.4..5.9, z +-4.6, door between them at z 0 (2.0 m). Room_GuestBeds fits in both. The balcony is not walkable."
+    NOTES["Place_GuestHouse"] = ("Entrances: south x -2 (2.0 m), east z 2.2 (2.0 m). Rooms: lounge x -3.5..1.2, z -4.6..-0.5; bathroom x -5.9..-3.7 beside it; family room x -5.9..1.2, z -0.3..4.6 "
+                                 "(Room_GuestBeds stands there); bedrooms x 1.4..5.9, z -4.6..0.2 and 0.4..4.6. The other beds are placed by CheckpointRooms. The balcony is not walkable.")
 
 
 @building("Place_Chapel", (10, 13, 14), 5000)
@@ -1749,45 +1755,65 @@ def borderhouse(r):
     g = random.Random(22)
     # lane z -3.9..0.3 along x, the house stands on its north side
     P = [(rect(-6 + i, -5 + i, -4.1 + j * 1.1, -3.0 + j * 1.1), g.choice(("cream", "concrete_l", "white", "cream"))) for i in range(12) for j in range(4)]
-    P += [(rect(-6, 6, -4.9, -4.1), "concrete_l"), (rect(-6, 6, .3, 4.7), "concrete_l")]
+    P += [(rect(-6, 6, -4.9, -4.1), "concrete_l"), (rect(-6, 6, .3, .9), "concrete_l"), (rect(-6, -3.6, .9, 4.3), "concrete_l"), (rect(4.8, 6, .9, 4.3), "concrete_l"), (rect(-6, 6, 4.3, 4.7), "concrete_l")]
+    P += planks(-3.6, 1.55, .9, 4.3, 6, ("wood_l", "canvas", "wood_l", "wood"), .57) + planks(1.55, 4.8, .9, 4.3, 7, ("wood", "wood_l"), .57)
     flat(fl, P)
     flat(fl, [(rect(.9, 1.2, -4.0, .2), "white")] + [([(-4.6 + k * 1.3, -2.6), (-3.9 + k * 1.3, -1.9), (-4.6 + k * 1.3, -1.2), (-4.9 + k * 1.3, -1.2), (-4.2 + k * 1.3, -1.9), (-4.9 + k * 1.3, -2.6)], "coral") for k in range(3)], .034)
     ground_text(fl, "BYE", 3.6, -1.9, .7, "coral", .034, (1, 0), .22, 1.5)
-    # ---- the house, butter yellow with white corners
-    hx, z0, z1, H = 4.2, .9, 4.3, 3.0
+    # ---- the house, butter yellow with white corners: the officer's room with the counter, and where he slept
+    ws, ww = group(r, "Wall_S"), group(r, "Wall_W")
+    hx, z0, z1, H, T, cut = 4.2, .9, 4.3, 3.0, .2, 1.0
     xc, zc = .6, (z0 + z1) / 2
-    b(r, (2 * hx, H, z1 - z0), (xc, H / 2, zc), "hazard_d cream cream", 0)
-    F = sides(r, hx, (z1 - z0) / 2, (xc, zc))
-    flat(r, planks(xc - hx + .12, xc + hx - .12, z0 + .12, z1 - .12, 6, ("wood_l", "canvas", "wood_l", "wood"), .55), H + .014)       # loft boards, seen when the roof is off
-    b(r, (1.1, .12, 1.1), (3.2, H + .06, 2.7), "mint_d mint mint", 0)
+    M, F = sides(r, hx - T / 2, (z1 - z0) / 2 - T / 2, (xc, zc)), sides(r, hx, (z1 - z0) / 2, (xc, zc))
+    DX = -3.1                                                                # the door, a on the south wall
+    wins = ([(-.95, 1.95, 1.28, 2.28), (2.8, 3.7, 1.25, 2.3)], [(-1.2, -.3, 1.25, 2.3), (.3, 1.2, 1.25, 2.3)], [], [])
+    for i, w in enumerate(M):
+        L = hx if i in (0, 2) else (z1 - z0) / 2 - T
+        w.solid((ws, ww, None, None)[i], -L, L, H, T, "hazard_d cream cream", ([(DX - .8, DX + .8, 0, 2.25)] if i == 0 else []) + wins[i], cut if i < 2 else None, tones=(0, 1, 2))
     for i, w in enumerate(F):
+        up = w.on((ws, ww)[i]) if i < 2 else w
         L = w.L / 2
-        w.box(0, .2, w.L + .1, .4, .14, "concrete_l", .02)
+        gaps = [(DX - 1.0, DX + 1.0)] if i == 0 else []
+        for a0, a1 in _gaps(-L - .05, L + .05, gaps):
+            w.box((a0 + a1) / 2, .2, a1 - a0, .4, .14, "concrete_l", .02)
         for e in (-1, 1):
-            w.box(e * (L - .12), H / 2, .3, H - .02, .1, "white", .03)
-        w.box(0, H - .12, w.L - .3, .2, .1, "white", .03)
+            if (i, e) != (0, -1):                                            # there the door frame stands
+                for y0, y1, q in ((.02, cut - .04, w), (cut + .06, H - .04, up)):
+                    q.box(e * (L - .12), (y0 + y1) / 2, .3, y1 - y0, .1, "white", .03)
+        up.box(0, H - .12, w.L - .3, .2, .1, "white", .03)
         k = round(w.L / .5)
-        w.many([(rc(-L + .3 + (w.L - .6) * (j + .5) / k, 1.65, .05, 2.4), "straw") for j in range(k)], .012)
-    f = F[0]
-    f.box(-1.5, 1.78, 2.9, 1.24, .12, "white", .03)                          # the counter window, open
-    f.quad(-1.5, 1.78, 2.6, 1.0, .1, "blue_d")
-    f.box(-1.5, 1.12, 3.2, .12, .6, "wood_l", .24)
+        at = [-L + .3 + (w.L - .6) * (j + .5) / k for j in range(k)]
+        free = lambda a: not any(g0 - .12 < a < g1 + .12 for g0, g1 in gaps + [(p[0], p[1]) for p in wins[i]])
+        if i > 1:                                                            # the far walls are not cut
+            w.many([(rc(a, 1.65, .05, 2.4), "straw") for a in at], .012)
+            continue
+        w.many([(rc(a, .7, .05, .5), "straw") for a in at if not gaps or not gaps[0][0] < a < gaps[0][1]], .012)
+        if any(free(a) for a in at):
+            up.many([(rc(a, 1.95, .05, 1.7), "straw") for a in at if free(a)], .012)
+    doorway(M[0], M[0].on(ws), DX, 1.6, 2.25, "mint_d", .4, .16, cut)
+    f, fu = F[0], F[0].on(ws)
+    fu.box(.5, 2.36, 3.1, .12, .3, "white", .06)                             # the counter window, open
+    f.box(.5, 1.12, 3.2, .12, .6, "wood_l", .24)
     for e in (-1, 1):
-        f.box(-1.5 + e * .72, 1.8, 1.3, 1.2, .05, "glass" if e < 0 else "sky", .13 if e > 0 else .11)
-    f.box(-.95, 1.22, .5, .1, .36, "red", .32)                              # guest book, and a bell
-    f.box(-.95, 1.28, .46, .06, .32, "paper", .32)
-    rev(r, [(0, .11), (.05, .1), (.12, .02)], f.at(-2.2, 1.17, .34), "brass", 7)
-    f.box(1.75, 1.2, 1.1, 2.3, .1, "mint_d", .03)                           # the door
-    f.quad(1.75, 1.72, .7, .8, .094, "glass")
-    f.quad(1.75, .7, .7, .7, .094, "mint")
-    f.box(1.36, 1.15, .08, .16, .1, "brass", .1)
-    f.box(1.75, 2.42, 1.4, .14, .3, "white", .1)
-    sash(f, 3.35, 1.25, 2.3, .8, "white", "sky")
-    flowerbox(f, 3.35, .98, 1.0, 3, .16, "mint_d")
-    wl = F[1]
-    for a in (-.75, .75):
-        sash(wl, a, 1.25, 2.3, .9, "white", "glass")
-        flowerbox(wl, a, .98, 1.1, 5 + int(a > 0), .16, "mint_d")
+        fu.box(.5 + e * 1.0, 1.78, .86, 1.0, .05, "glass" if e < 0 else "sky", -.08)
+    f.box(1.05, 1.22, .5, .1, .36, "red", .32)                               # guest book, and a bell
+    f.box(1.05, 1.28, .46, .06, .32, "paper", .32)
+    rev(r, [(0, .11), (.05, .1), (.12, .02)], f.at(-.2, 1.17, .34), "brass", 7)
+    glaze(fu, 3.25, 1.25, 2.3, .9, "white", "sky", 1, 0, .1, .1, sill=False)
+    flowerbox(f, 3.25, .8, 1.0, 3, .16, "mint_d")
+    for k_, a in enumerate((-.75, .75)):
+        glaze(F[1].on(ww), a, 1.25, 2.3, .9, "white", "glass", 1, 0, .1, .1, sill=False)
+        flowerbox(F[1], a, .8, 1.1, 5 + k_, .16, "mint_d")
+    wallcol(r, "z", z0 + T / 2, xc - hx, xc + hx, H, [(xc + DX, 1.6)], T)
+    wallcol(r, "z", z1 - T / 2, xc - hx, xc + hx, H, (), T)
+    for x in (xc - hx + T / 2, xc + hx - T / 2):
+        wallcol(r, "x", x, z0 + T, z1 - T, H, (), T, "Side")
+    h = Home(globals(), r, "cream white cream", "mint_d", 2.5, .14)
+    h.wall("x", 1.55, z0 + T, z1 - T, [(3.3, 1.45)])
+    h.desk(.55, 1.45, 180, 1.8, .66, "wood_l", "wood")
+    h.wardrobe(-.6, 3.82, 0, 1.5, "mint_d", "mint", 1.8)                         # the stamps of eleven weeks
+    h.bed(4.1, 2.12, 180, "coral", "wood_l")
+    h.basin(4.35, 3.75, 90)
     # ---- posts and the big roof, light and flat like a hat
     for x in (-5.2, -1.7, 1.8, 5.3):
         b(r, (.5, .5, .5), (x, .25, -4.45), "concrete_l white white", 0)
@@ -1840,9 +1866,9 @@ def borderhouse(r):
     for y, q, k in ((2.66, lr, "glow_red"), (2.2, lg, "glow_green")):
         lw.on(q).plate([(math.cos(math.pi * i / 4) * .15, y + math.sin(math.pi * i / 4) * .15) for i in range(8)], .0, .05, k)
         lw.box(0, y + .2, .4, .05, .16, "petrol_d", .07)
-    for z in (-4.35,):                                                   # a second pair on the front of the house for the camera
-        b(lg, (.34, .2, .12), (xc + 1.75, 2.62, z0 - .06), "glow_green", 0)
-        b(lr, (.34, .2, .12), (xc + 1.25, 2.62, z0 - .06), "glow_red", 0)
+    for z in (-4.35,):                                                   # a second pair on the post of the barrier for the camera
+        b(lg, (.34, .2, .12), (2.58, 1.17, .5), "glow_green", 0)
+        b(lr, (.34, .2, .12), (2.22, 1.17, .5), "glow_red", 0)
     # bench with a forgotten umbrella, tubs with flowers
     b(r, (1.9, .1, .5), (-4.9, .5, 2.4), "wood wood_l wood_l", 0, rot_y=90)
     b(r, (1.9, .44, .08), (-4.67, .74, 2.4), "wood_l", 0, rot_y=90)
@@ -1852,10 +1878,9 @@ def borderhouse(r):
     for x, z in ((-5.5, .75), (5.5, .9)):
         rev(r, [(0, .26), (.42, .36), (.44, .28)], (x, .02, z), "coral_d coral", 8, lambda k, i: i % 2)
     flowers(r, [(-5.5, .75, .36), (5.5, .9, .36)], 8, .4)
-    col(r, "House", (2 * hx, 3, z1 - z0), (xc, 1.5, zc))
     col(r, "Bench", (.6, .9, 1.9), (-4.8, .45, 2.4))
     point(r, "Point_Exit", (4.8, 0, -1.9))
-    NOTES["Place_BorderHouse"] = ("Gate lane along x at z -4..0.2 (4.2 m wide), open at both ends (-x: from the village, +x: out). The house itself is closed. Anim_Arm at (2.4, .92, .1): local x rotation +80 degrees (the end at -z "
+    NOTES["Place_BorderHouse"] = ("Gate lane along x at z -4..0.2 (4.2 m wide), open at both ends (-x: from the village, +x: out). House: door south x -2.5 (1.6 m), office x -3.4..1.5, bedroom x 1.6..4.6, z 1.1..4.1, door between them z 3.3. Anim_Arm at (2.4, .92, .1): local x rotation +80 degrees (the end at -z "
                                   "goes up) opens it. Light_Green and Light_Red switch.")
 
 

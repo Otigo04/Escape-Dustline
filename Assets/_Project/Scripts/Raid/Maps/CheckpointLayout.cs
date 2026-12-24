@@ -539,7 +539,7 @@ namespace Dustline.Raid
         static Door[] ownDoors;
         public static Door[] Doors => ownDoors ??= new Door[]
         {
-            new Door("petrol", 1.4f, 1.2f, 0f), new Door("caravan_hotel", 0f, -1.1f, 0f), new Door("hospital", 0f, -4f, 0f), new Door("hospital", -7f, 0f, 90f),
+            new Door("border_house", -2.5f, 0.9f, 0f), new Door("petrol", 1.4f, 1.2f, 0f), new Door("caravan_hotel", 0f, -1.1f, 0f), new Door("hospital", 0f, -4f, 0f), new Door("hospital", -7f, 0f, 90f),
             new Door("exchange", 0f, -2.4f, 0f), new Door("truck_hall", 5f, -5f, 0f), new Door("truck_hall", -8f, 1.2f, 90f),
             new Door("farm", -1.3f, -5f, 0f), new Door("greenhouse", -6f, 0f, 90f), new Door("greenhouse", 6f, 0f, 270f), new Door("bunker", 2f, -4f, 0f),
             new Door("bakery", 2.4f, -5f, 0f), new Door("bakery", -6f, 1.4f, 90f), new Door("cinema", 0f, -6f, 0f), new Door("cinema", -7f, -2.6f, 90f),

@@ -10,6 +10,7 @@ import sys
 from mathutils import Vector
 
 from checkpoint.kit import *  # noqa: F401,F403
+from home import Home
 from checkpoint import kit as _k
 
 _was = set(_k.PROPS)
@@ -332,15 +333,18 @@ def bakery(r):
     col(r, "Oven", (2.5, 2.4, 2.1), (3.75, 1.2, 2.85))
     s(r, (2.3, .02, 2.6), (2.16, 2.2, 3.7), .06, "wood_l")             # peel against the wall
     b(r, (.36, .5, .05), (2.17, 2.3, 3.74), "wood_l", 0)
+    # the shop in front, the bakehouse behind it
+    h = Home(globals(), r, "cream white cream", "wood_d")
+    h.wall("z", -.5, -X + T / 2, X - T / 2, [(2.3, 1.7)])
     # counter in the shop window, wares on it
-    b(r, (3.8, .84, .7), (-2.4, .43, -1.2), "sky", 0)
-    b(r, (4.0, .1, .86), (-2.4, .9, -1.2), "white", 0)
-    Wall(r, (-4.3, -1.55), (-.5, -1.55)).many([(rc(-1.42 + .95 * i, .44, .7, .5), "white") for i in range(4)], .014)
-    col(r, "Counter", (4.0, 1, .86), (-2.4, .5, -1.2))
+    b(r, (3.8, .84, .7), (-2.4, .43, -1.75), "sky", 0)
+    b(r, (4.0, .1, .86), (-2.4, .9, -1.75), "white", 0)
+    Wall(r, (-4.3, -2.1), (-.5, -2.1)).many([(rc(-1.42 + .95 * i, .44, .7, .5), "white") for i in range(4)], .014)
+    col(r, "Counter", (4.0, 1, .86), (-2.4, .5, -1.75))
     for i in range(7):
-        loaf(r, -4.1 + i * .42, .95, -1.2 + (.16 if i % 2 else -.14), .44, ("wood", "wood_l", "rust_l")[i % 3], g.uniform(-30, 30), .2)
-    rev(r, [(.95, .3), (1.0, .3), (1.04, .06), (1.2, .05), (1.24, .26), (1.36, .24), (1.38, 0)], (-.85, 0, -1.2), "white blossom", 10, lambda k, i: 1 if k in (3, 4, 5) else 0)
-    bx(r, (.1, .1, .1), (-.85, 1.42, -1.2), "coral")
+        loaf(r, -4.1 + i * .42, .95, -1.75 + (.16 if i % 2 else -.14), .44, ("wood", "wood_l", "rust_l")[i % 3], g.uniform(-30, 30), .2)
+    rev(r, [(.95, .3), (1.0, .3), (1.04, .06), (1.2, .05), (1.24, .26), (1.36, .24), (1.38, 0)], (-.85, 0, -1.75), "white blossom", 10, lambda k, i: 1 if k in (3, 4, 5) else 0)
+    bx(r, (.1, .1, .1), (-.85, 1.42, -1.75), "coral")
     # shelves of bread along the far wall
     inN = Wall(r, (-X, Z - T / 2), (X, Z - T / 2))
     ys = rack(r, inN, -1.5, 5.6, 1.8, .5, 3)
@@ -350,10 +354,10 @@ def bakery(r):
             loaf(r, x, y + .03, Z - T / 2 - .27, (.5, .42, .56)[(i + j) % 3], ("wood_l", "rust_l", "wood")[(i * 2 + j) % 3], g.uniform(-8, 8), .24 if j else .28)
     col(r, "Shelf", (5.6, 1.8, .6), (-1.5, .9, 3.66))
     # dough on the table, flour everywhere
-    box_table(r, -1.6, 1.35, 2.2, 1.0)
+    box_table(r, -1.6, 1.5, 2.2, 1.0)
     for i in range(3):
-        b(r, (.4, .16, .4), (-2.3 + i * .6, .87, 1.3 + .12 * (i % 2)), "white", 0, taper=.7, rot_y=i * 25)
-    c(r, .07, .62, (-.8, .87, 1.6), "wood", 6, "x")
+        b(r, (.4, .16, .4), (-2.3 + i * .6, .87, 1.45 + .12 * (i % 2)), "white", 0, taper=.7, rot_y=i * 25)
+    c(r, .07, .62, (-.8, .87, 1.75), "wood", 6, "x")
     flat(fl, [(blot(-1.0, .5, .6, 3), "white"), (blot(.9, 1.6, .4, 5), "white")], .034)
     for i, (x, z) in enumerate(((4.6, .9), (4.62, .25), (4.05, .6))):
         b(r, (.5, .72 - .1 * (i % 2), .46), (x, .36 - .05 * (i % 2), z), "canvas white cream", .05, taper=.8, rot_y=i * 17)
@@ -363,7 +367,7 @@ def bakery(r):
         c(r, .28, .55, (x, .28, -4.62), "wood_l", 7, r2=.34)
         for i in range(4):
             s(r, (x + .1 * math.cos(i * 1.6), .3, -4.62 + .1 * math.sin(i * 1.6)), (x + .24 * math.cos(i * 1.6), 1.1 + .1 * (i % 2), -4.62 + .24 * math.sin(i * 1.6)), .11, "rust_l")
-    NOTES["Place_Bakery"] = "Entrances: south x 2.4 (2.0 m), west z 1.4 (1.8 m). Free spots for boxes (x, z, yaw): (4.3, -2.9, 0), (-4.3, -3.0, 90), (0.9, 2.7, 180). Counter, table, oven, shelf are built in. Smoke may rise from (3.75, 6.6, 2.7)."
+    NOTES["Place_Bakery"] = "Entrances: south x 2.4 (2.0 m), west z 1.4 (1.8 m). Free spots for boxes (x, z, yaw): (4.3, -2.9, 0), (-4.3, -3.0, 90), (0.9, 2.7, 180). Counter, table, oven, shelf are built in; a wall at z -0.5 with a door at x 2.3 (1.7 m) parts shop and bakehouse. Smoke may rise from (3.75, 6.6, 2.7)."
 
 
 # ================================================================ cinema
@@ -623,6 +627,9 @@ def firestation(r):
     for z, L in ((-2.7, 3.2), (3.15, 3.4)):
         w.box(a_(z), .5, L, .1, .26, "poppy")
     wallcol(r, "x", XM, ZS, ZN, 2.8, [(.2, 2.0)], .2, "Inner")
+    h = Home(globals(), r, "cream white white", "poppy", 2.7)
+    h.wall("z", 1.75, XM + .1, X - T / 2, [(3.45, 1.6)])
+    h.kitchen(6.1, -2.55, 90, 1.5, "white", "wood_l", "iron", "steel_l")
     b(r, (1.0, .5, 2.1), (5.85, .27, 3.7), "wood wood white", 0)          # bed, made
     b(r, (1.04, .14, 1.4), (5.85, .55, 3.35), "sky", 0)
     b(r, (.7, .16, .4), (5.85, .58, 4.45), "white", 0)
@@ -635,7 +642,7 @@ def firestation(r):
     # lamp over the gate
     s(ws, (-2.1, 3.42, S.at(0, 0)[2]), (-2.1, 3.42, S.at(0, 0, .5)[2]), .06, "iron")
     c(ws, .13, .2, (-2.1, 3.34, S.at(0, 0, .5)[2]), "glow_red", 7)
-    NOTES["Place_FireStation"] = ("Entrances: gate south x -2.1 (4.2 m), south x 4.4 (1.8 m), west z 2.9 (1.8 m), inner door x 2.4 z 0.2 (2.0 m). Around the engine 3.2 m left, 3.3 m right, 1.6 m behind. "
+    NOTES["Place_FireStation"] = ("Entrances: gate south x -2.1 (4.2 m), south x 4.4 (1.8 m), west z 2.9 (1.8 m), inner door x 2.4 z 0.2 (2.0 m), from there to the bunk room z > 1.8 a door at x 3.45 (1.6 m). Around the engine 3.2 m left, 3.3 m right, 1.6 m behind. "
                                   "Free spots for boxes (x, z, yaw): (-5.6, -3.4, 90), (1.5, -3.5, 270), (3.3, 4.2, 180).")
 
 
@@ -662,8 +669,8 @@ def rowhouses(r):
     # ---- ground: three front gardens' worth of paving
     flat(fl, planks(-2.7, 2.7, -3.6, 3.6, 4, ("wood_l", "wood"), .72, "z")
          + tiles(-8.9, 8.9, -4.45, -3.9, 18, 1, lambda i, j: ("white", "concrete_l")[i % 2]) + [(rect(.55, 2.25, 3.9, 4.45), "concrete_l")])
-    flat(fl, [(rect(-.5, 2.3, -1.7, 1.1), "coral")], .034)
-    flat(fl, [(rect(-.3, 2.1, -1.5, .9), "white")], .046)
+    flat(fl, [(rect(-.3, 2.5, -1.95, .75), "coral")], .034)
+    flat(fl, [(rect(-.1, 2.3, -1.75, .55), "white")], .046)
     # ---- left house, sky blue with a stepped gable. It stands between the camera and its neighbour, so it is cut like a wall
     x0, hx, z0, z1 = -5.97, 2.93, -3.7, 3.8
     zc, hz = (z0 + z1) / 2, (z1 - z0) / 2
@@ -739,7 +746,7 @@ def rowhouses(r):
     b(top, (.8, 1.5, .8), (-1.5, 7.3, 1.9), "white", 0)
     b(top, (.96, .14, .96), (-1.5, 8.05, 1.9), "coral", 0)
     # ---- the table is laid, with a cake
-    x, z = .9, -.3
+    x, z = 1.2, -.55
     c(r, .75, .08, (x, .78, z), "white", 10)
     c(r, .1, .76, (x, .38, z), "wood", 6)
     c(r, .4, .06, (x, .05, z), "wood", 8)
@@ -753,6 +760,9 @@ def rowhouses(r):
     c(r, .23, .05, (x, 1.02, z), "white", 9)
     for i in range(3):
         bx(r, (.04, .16, .04), (x + .1 * math.cos(i * 2.1), 1.1, z + .1 * math.sin(i * 2.1)), "coral")
+    h = Home(globals(), r, "cream white cream", "white", 2.5)
+    h.wall("z", .95, -X + T / 2, X - T / 2, [(-.7, 1.6)])
+    flat(fl, tiles(-2.66, 2.66, 1.04, 3.58, 6, 3, lambda i, j: "white" if (i + j) % 2 else "sky"), .034)
     # stove, bed, coat hooks at two heights
     b(r, (1.0, .9, .7), (-2.1, .46, 3.15), "sky sky white", 0)
     Wall(r, (-2.6, 2.8), (-1.6, 2.8)).many([(rc(0, .42, .7, .4), "petrol"), (rc(0, .76, .7, .1), "white")], .014)
@@ -763,17 +773,17 @@ def rowhouses(r):
     I.box(1.9, 1.5, 1.7, .1, .08, "wood", .03)
     for i, (k, h) in enumerate((("petrol", .9), ("coral", .8), ("sky", .5))):
         I.box(1.4 + i * .5, 1.47 - h / 2, .34, h, .14, k, .08)
-    b(r, (.9, .42, 1.9), (-2.15, .23, -.1), "wood", 0)
-    b(r, (.94, .16, 1.3), (-2.15, .5, -.35), "blossom", 0)
-    b(r, (.7, .16, .36), (-2.15, .52, .6), "white", 0)
-    col(r, "Bed", (.95, .7, 1.9), (-2.15, .35, -.1))
+    b(r, (.9, .42, 1.9), (-2.15, .23, -.2), "wood", 0)
+    b(r, (.94, .16, 1.3), (-2.15, .5, -.45), "blossom", 0)
+    b(r, (.7, .16, .36), (-2.15, .52, .5), "white", 0)
+    col(r, "Bed", (.95, .7, 1.9), (-2.15, .35, -.2))
     col(r, "HouseL", (5.86, 6, 7.5), (-5.93, 3, .05))
     col(r, "HouseR", (5.86, 6, 7.2), (5.93, 3, .1))
     for x_ in (-8.4, 8.3):
         b(r, (.7, .46, .5), (x_, .23, -4.15), "white", 0)
         for i in range(3):
             bx(r, (.26, .3, .4), (x_ - .22 + i * .22, .56, -4.15), ("grass", "blossom", "grass")[i], rot_y=i * 20)
-    NOTES["Place_RowHouses"] = ("Only the middle house (x -2.7..2.7, z -3.6..3.6) can be entered: south x -1.3 (1.7 m), north x 1.4 (1.7 m). Free spots for boxes (x, z, yaw): (1.9, -2.7, 0), (-0.6, 3.0, 180). "
+    NOTES["Place_RowHouses"] = ("Only the middle house (x -2.7..2.7, z -3.6..3.6) can be entered, parlour in front and kitchen behind z 0.95 (door x -0.7, 1.6 m): south x -1.3 (1.7 m), north x 1.4 (1.7 m). Free spots for boxes (x, z, yaw): (1.9, -2.7, 0), (-0.6, 3.0, 180). "
                                 "The left house is part of Wall_W above 1 m, otherwise it would hide the room.")
 
 

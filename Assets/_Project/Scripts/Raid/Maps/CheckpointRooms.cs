@@ -84,7 +84,7 @@ namespace Dustline.Raid
             House("hall", "Archive", 16.4f, 11.6f, 0f, "What was taken away was written down three times, once for each cupboard."),
 
             // the village
-            House("guest_house", "GuestBeds", -1.75f, 2.1f, 0f, "For a family with a small child. They do not know yet which one."),
+            House("guest_house", "GuestBeds", -3f, 2.1f, 0f, "For a family with a small child. They do not know yet which one."),
             House("cafe", "CafeCounter", -2f, 1.1f, 0f, "The cups are washed every morning, whether somebody drank from them or not."),
             House("duty_free", "DutyFreeShelves", -2f, 2f, 0f, "Everything has a price tag, and on every tag stands: for you."),
         };
@@ -114,21 +114,23 @@ namespace Dustline.Raid
         {
             yield return new CheckpointDressing.Scene("nine_beds", CheckpointZone.FarSide, 88f, 13f, "Nine beds. Each has a different quilt, so that everybody can say: that one is mine.", s =>
             {
-                for (int i = 0; i < 3; i++)
-                    MadeBed(s, -4.75f, -3.95f + i * 1.35f, 270f, quilts[i]);
+                // one in the lounge for whoever comes late, four in the south bedroom, two at the back door
+                MadeBed(s, 0.18f, -4.05f, 90f, quilts[0]);
                 for (int i = 0; i < 3; i++)
                     MadeBed(s, 2.1f + i * 1.5f, -3.55f, 180f, quilts[3 + i]);
-                MadeBed(s, 2.1f, 3.5f, 0f, quilts[6]);
+                MadeBed(s, 4.85f, -0.35f, 90f, quilts[1]);
+                for (int i = 0; i < 2; i++)
+                    MadeBed(s, 1.95f + i * 1.45f, 3.55f, 0f, quilts[i == 0 ? 2 : 6]);
                 // a jug of water and a glass, and slippers
-                s.Table(4.4f, 0.1f, 0.7f, 0.5f, "wood_l", 0f, 0.62f, "white");
-                s.Drum(4.3f, 0.635f, 0.1f, 0.08f, 0.22f, "sky");
-                s.Cup(4.55f, 0.635f, 0.15f, "glass");
-                s.Shoes(2.1f, -2.3f, 0f, "mint");
+                s.Table(4.55f, 4.2f, 0.7f, 0.5f, "wood_l", 0f, 0.62f, "white");
+                s.Drum(4.45f, 0.635f, 4.2f, 0.08f, 0.22f, "sky");
+                s.Cup(4.7f, 0.635f, 4.25f, "glass");
+                s.Shoes(2.1f, -2.35f, 0f, "mint");
                 s.Shoes(3.6f, -2.3f, 0f, "coral");
                 s.Shoes(5.1f, -2.3f, 0f, "sky");
             });
             // the end of the counter and the wall leave a slit
-            yield return new CheckpointDressing.Scene("flour_corner", CheckpointZone.FarSide, 87.68f, -15.6f, "Flour for a hundred years, it says on the box. Somebody has crossed it out and written: for tomorrow.", s =>
+            yield return new CheckpointDressing.Scene("flour_corner", CheckpointZone.FarSide, 87.68f, -16.15f, "Flour for a hundred years, it says on the box. Somebody has crossed it out and written: for tomorrow.", s =>
             {
                 s.Crate(0f, 0f, 0.6f, 0.74f, 0.8f, "wood_l");
                 s.Box(-0.02f, 0.74f, 0.12f, 0.46f, 0.24f, 0.34f, "canvas", 8f);

@@ -23,6 +23,7 @@ from checkpoint.west2 import *  # noqa: F401,F403
 from checkpoint.west2 import _gaps, _soup
 from kit2 import contract
 from harbor.kit import *  # noqa: F401,F403
+from home import Home
 
 # the border kit has put its own palette into the shared helpers and registered its houses: back to the harbor
 _h.C, _h.GLOW = _K.C, _K.GLOW
@@ -1198,16 +1199,16 @@ def hotel(r):
     b(r, (.3, .22, .24), (5.2, 1.26, -.1), "black", 0)
     col(r, "Reception", (3.1, 1.2, .8), (4.2, .6, -.18))
     iw = Wall(inn, (-X + T / 2, zp), (X - T / 2, zp))
-    D = (-4.6, -.7)                                                         # doors of the two rooms
-    iw.solid(None, -iw.L / 2, iw.L / 2, H - .05, .18, "teal teal white", [(d - .85, d + .85, 0, 2.3) for d in D])
+    D = (-4.6, -.7, 1.6)                                                         # doors: room 1, the bathroom, room 2
+    iw.solid(None, -iw.L / 2, iw.L / 2, H - .05, .18, "teal teal white", [(d - .8, d + .8, 0, 2.3) for d in D])
     for d in D:
-        doorway(iw, iw, d, 1.7, 2.3, "wood_d", .3, .13, None)
+        doorway(iw, iw, d, 1.6, 2.3, "wood_d", .3, .13, None)
     ff = iw.on(inn)
     ff.c = iw.c + iw.n * .09
     for i, d in enumerate(D):
         ff.box(d, 2.72, .5, .4, .05, "brass", .01)
-        ff.text(str(i + 1), d, 2.6, .16, "black", .04, .26)
-    wallcol(r, "z", zp, -X, X, 3.2, [(d, 1.7) for d in D], .18, "Inner")
+        ff.text(("1", "0", "2")[i], d, 2.6, .16, "black", .04, .26)
+    wallcol(r, "z", zp, -X, X, 3.2, [(d, 1.6) for d in D], .18, "Inner")
     ff.box(4.2, 1.95, 2.5, 1.1, .1, "wood_d", .04)                                        # keys: all there, but one
     for i in range(8):
         for j in range(3):
@@ -1244,7 +1245,7 @@ def hotel(r):
         s(r, (x * .98, 2.66, zp - .3), (x * .98, 2.66, zp), .06, "brass")
     # ---- two rooms: a tidy one, and one with a hammock because the bed stood still
     il = Wall(inn, (1.6, Z1 - T / 2), (1.6, zp + .09))
-    x2 = -2.75
+    x2 = -2.4
     il = Wall(inn, (x2, Z1 - T / 2), (x2, zp + .09))
     il.solid(None, -il.L / 2, il.L / 2, H - .06, .16, "teal white white")
     col(r, "Inner", (.16, 3.2, Z1 - zp - .2), (x2, 1.6, (Z1 + zp) / 2))
@@ -1257,7 +1258,14 @@ def hotel(r):
     col(r, "Wardrobe", (1.4, 1.95, .5), (-3.65, .97, 4.12))
     nw = h.inn("N")
     picture(nw, -5.65, 2.3, .9, .6, "sky", "brass", [([(-.45, -.3), (.45, -.3), (.45, -.08), (-.45, -.08)], "teal"), ([(-.2, -.1), (.2, -.1), (.13, -.18), (-.14, -.18)], "red")])
-    # room 2 is long; two sleeping places, a table, and a sea chart with every dry place marked
+    # the bathroom between them: two zeros on the door, one fell off
+    hm = Home(globals(), r, "teal white white", "wood_d", H - .1)
+    hm.wall("x", .5, zp + .09, Z1 - T / 2)
+    flat(fl, tiles(x2 + .08, .42, zp + .09, Z1 - T / 2, 6, 6, lambda i, j: "white" if (i + j) % 2 else "teal"), .034)
+    hm.tub(-1.36, 4.04, 0, 1.8, "white", "sky", "brass")
+    hm.toilet(.06, 3.0, 90, "white", "wood")
+    hm.basin(-2.06, 2.5, 270, "white", "sky", "wood", "brass")
+    # room 2: two sleeping places and a sea chart with every dry place marked
     bed(r, 5.6, 3.3, 0, "coral", "wood_d", 1.15, 2.0, messy=14)
     col(r, "Bed", (1.2, .9, 2.15), (5.6, .45, 3.3))
     for x in (.75, 3.35):
@@ -1268,16 +1276,12 @@ def hotel(r):
     hold(shell(r, [[(.8 + 2.5 * i / n, 1.55 - .95 * math.sin(math.pi * i / n) + .22 * abs(j - 1) * math.sin(math.pi * i / n), 3.7 + (j - 1) * .42 * math.sin(math.pi * i / n) ** .5) for j in range(3)] for i in range(n + 1)], lambda i, j: .03, "coral white", lambda p_, i, j: i % 2))
     hold(b(r, (.4, .12, .4), (1.7, .84, 3.7), "teal", 0, rot=(0, 0, -18)))
     col(r, "Hammock", (2.9, 1.2, .9), (2.05, .6, 3.7))
-    table(r, -1.95, 4.0, 1.1, .62, "wood", .76)
-    b(r, (.5, .03, .36), (-2.0, .78, 4.0), "white", 0, rot_y=-8)
-    bottles(r, -1.62, -1.5, .74, 4.1, 3)
-    col(r, "Table", (1.1, .8, .65), (-1.95, .4, 4.0))
     nw.box(2.05, 2.35, 2.2, 1.2, .05, "wood_d", .01)
     nw.quad(2.05, 2.35, 2.04, 1.04, .05, "sky")
     nw.poly([(1.2, 2.0), (1.7, 2.1), (1.9, 2.5), (1.5, 2.75), (1.15, 2.5)], .062, "banana")
     nw.poly([(2.5, 2.2), (2.9, 2.1), (2.95, 2.6), (2.6, 2.7)], .062, "banana")
     nw.disc(2.15, 2.3, .07, .062, "red", 6)
-    NOTES["Town_Hotel"] = ("Doors: south x 0 (2.4 m), east z -1.2 (1.6 m); room 1 door x -4.6, room 2 door x -0.7 (1.7 m each) in the partition at z 1.15. Room 1 x -6.3..-2.8, room 2 x -2.7..6.3. "
+    NOTES["Town_Hotel"] = ("Doors: south x 0 (2.4 m), east z -1.2 (1.6 m); doors in the partition at z 1.15 (1.6 m each): room 1 x -4.6, bathroom x -0.7, room 2 x 1.6. Room 1 x -6.3..-2.5, bathroom x -2.3..0.4, room 2 x 0.6..6.3. "
                            "Boxes: (-3.25, 1.85, 270), (4.0, 2.0, 180), (-2.4, -3.7, 180) lobby. Upper decks are not walkable, they belong to Roof.")
 
 
@@ -1599,7 +1603,7 @@ def portoffice(r):
     clockl = pivot(pivot(r, "Roof_Clock"), "Light_Clock")
     X, Z0, Z1, H, T = 3.95, -3.7, 3.7, 3.4, .3
     flat(fl, planks(-X, X, Z0, Z1, 21, ("wood", "wood_d", "wood"), .6) + [(rect(-2.4, -.2, -4.4, Z0), "concrete"), (rect(X, 4.45, .5, 2.5), "concrete")])
-    rug(fl, rect(-2.9, .2, -2.4, .1), "blue", "teal")
+    rug(fl, rect(-2.1, -.1, -2.75, -.35), "blue", "teal")
     h = Shell(r, -X, X, Z0, Z1, H, T, "rust rust cream", S=[(-2.2, -.4, 0, 2.5), (1.0, 3.2, 1.2, 2.5)], W=[(-2.6, -.8, 1.2, 2.5), (.8, 2.6, 1.2, 2.5)], E=[(.6, 2.4, 0, 2.3)])
     for q, seed in zip("SWNE", (3, 4, 5, 6)):                                     # bricks
         hol = [(min(h.a(q, o[0]), h.a(q, o[1])), max(h.a(q, o[0]), h.a(q, o[1])), o[2], o[3]) for o in h.open[q]]
@@ -1678,14 +1682,24 @@ def portoffice(r):
     f.box(0, 3.04, 5.2, .52, .1, "blue_d", .03)
     f.text("HARBOR MASTER", 0, 2.9, .19, "white", .096, .25, 1.45)
     # ---- inside
-    b(r, (2.6, .74, 1.05), (1.9, .39, 1.1), "wood_d wood_d wood", 0)                          # desk with the big book
-    b(r, (.8, .07, .55), (1.6, .8, 1.05), "cream", 0, rot_y=6)
-    b(r, (.03, .075, .56), (1.6, .805, 1.05), "red", 0, rot_y=6)
-    hold(rev(r, [(0, .1), (.04, .1), (.3, .03), (.34, .12), (.44, .02)], (2.7, .76, 1.2), "brass", 7))
-    c(lit, .07, .05, (2.7, 1.12, 1.2), "glow_window", 6)
-    b(r, (.4, .2, .3), (.95, .85, 1.3), "black", 0, rot_y=-14)
-    col(r, "Desk", (2.6, .9, 1.05), (1.9, .45, 1.1))
-    chair(r, 1.9, 2.15, 0, "wood_d", "red")
+    # office in front, the archive with the chart behind it, in the east two steps from the desk: his bed and his stove
+    hm = Home(globals(), r, "cream white cream", "white", 2.7)
+    zi, xi = Z1 - T / 2, X - T / 2
+    hm.wall("x", .3, -zi, zi, [(-1.6, 1.55)])
+    hm.wall("z", .6, -xi, .22, [(-1.35, 1.55)])
+    p = spot(r, -3.0, -.95, 90)
+    b(p, (2.4, .74, 1.05), (0, .39, 0), "wood_d wood_d wood", 0)                             # desk with the big book
+    b(p, (.8, .07, .55), (-.3, .8, -.05), "cream", 0, rot_y=6)
+    b(p, (.03, .075, .56), (-.3, .805, -.05), "red", 0, rot_y=6)
+    hold(rev(p, [(0, .1), (.04, .1), (.3, .03), (.34, .12), (.44, .02)], (.8, .76, .1), "brass", 7))
+    q = spot(lit, -3.0, -.95, 90)
+    c(q, .07, .05, (.8, 1.12, .1), "glow_window", 6)
+    b(p, (.4, .2, .3), (-.95, .85, .2), "black", 0, rot_y=-14)
+    col(r, "Desk", (1.05, .9, 2.4), (-3.0, .45, -.95))
+    chair(r, -2.05, -.95, 90, "wood_d", "red")
+    bed(r, .97, 2.44, 0, "blue", "wood_d", .95, 1.95)
+    col(r, "Bed", (1.0, .9, 2.05), (.94, .45, 2.45))
+    hm.kitchen(3.46, -.75, 90, 1.7, "teal", "wood", "iron", "steel")
     n = h.inn("N")
     n.box(-1.35, 2.0, 3.9, 1.9, .07, "wood_d", .01)                                          # the chart of the harbour
     n.quad(-1.35, 2.0, 3.7, 1.7, .06, "sky")
@@ -1715,7 +1729,7 @@ def portoffice(r):
         s(r, (-3.1 + math.cos(t) * .4, .02, -2.9 + math.sin(t) * .4), (-3.1, 1.25, -2.9), .06, "wood")
     log(r, (-2.75, 1.2, -2.7), (-3.5, 1.5, -3.15), .1, "brass", 7, .06)
     col(r, "Telescope", (.8, 1.4, .8), (-3.1, .7, -2.9))
-    NOTES["Town_PortOffice"] = "Doors: south x -1.3 (1.8 m), east z 1.5 (1.8 m). Desk x 0.6..3.2, z 0.6..1.6. Boxes: (0.5, 3.0, 0), (-0.8, 2.9, 0). The upper bridge belongs to Roof. Light_Clock: the two dials (south, west)."
+    NOTES["Town_PortOffice"] = "Doors: south x -1.3 (1.8 m), east z 1.5 (1.8 m). Office x -3.8..0.2, z -3.5..0.5; archive x -3.8..0.2, z 0.7..3.5 (door x -1.35); his room x 0.4..3.8 (door z -1.6, 1.55 m each). Boxes: (-2.2, 3.1, 0), (-0.55, 3.1, 0). The upper bridge belongs to Roof. Light_Clock: the two dials (south, west)."
 
 
 def ice_table(r, x, z, L, yaw, seed, load="fish", D=1.15):

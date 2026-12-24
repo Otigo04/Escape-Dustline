@@ -85,9 +85,9 @@ namespace Dustline.Raid
             C("SupplyCrate", -57.9f, 72.9f, 90f), C("Footlocker", -56.8f, 69.75f, 0f), C("Toolbox", -36.75f, 71.65f, 90f), C("DuffelBag", -30.2f, 78f, 0f),
             C("Suitcase", -50.5f, 90.8f, 30f), C("Toolbox", -39.8f, 82.6f, 200f), C("ScrapPile", -52.6f, 59.4f), C("WeaponCase", -63.6f, 85f, 90f), C("Footlocker", -21.8f, 70f, 270f), C("AmmoCan", -31.4f, 91.4f, 180f),
             // Anchor Street: what sailors left as a deposit
-            C("Suitcase", -8.1f, 39.8f, 90f), C("MedicalBox", -2.9f, 40f, 180f), C("DuffelBag", -6.7f, 54.1f, 180f), C("Suitcase", -4.1f, 54.3f, 180f), C("SupplyCrate", 15.5f, 47.3f, 90f), C("Footlocker", 19.9f, 41.7f, 180f),
-            C("ArmoredCrate", 14.7f, 55.5f, 270f), C("WeaponCase", 13.1f, 52.6f, 0f), C("Suitcase", 20.2f, 71.4f, 270f), C("Suitcase", 13.6f, 62f, 0f), C("DuffelBag", 21f, 62.8f, 270f), C("MedicalBox", 15.2f, 88.4f, 270f), C("SupplyCrate", 8.8f, 88.6f, 90f),
-            C("SupplyCrate", 35.5f, 83.1f, 90f), C("Toolbox", 24.3f, 82.7f, 270f), C("ControlCabinet", 31.5f, 50.9f, 180f), C("WeaponCase", 28.8f, 51f, 180f),
+            C("Suitcase", -8.1f, 39.8f, 90f), C("MedicalBox", -2.9f, 40f, 180f), C("DuffelBag", -6.7f, 54.1f, 180f), C("Suitcase", -4.1f, 54.3f, 180f), C("SupplyCrate", 19.1f, 48.4f, 180f), C("Footlocker", 19.9f, 41.7f, 180f),
+            C("ArmoredCrate", 14.7f, 55.5f, 270f), C("WeaponCase", 13.1f, 52.6f, 0f), C("Suitcase", 20.35f, 71.4f, 270f), C("Suitcase", 13.6f, 62f, 0f), C("DuffelBag", 21f, 62.8f, 270f), C("MedicalBox", 15.2f, 88.4f, 270f), C("SupplyCrate", 8.8f, 88.6f, 90f),
+            C("SupplyCrate", 35.5f, 83.1f, 90f), C("Toolbox", 24.3f, 82.7f, 270f), C("ControlCabinet", 30.45f, 51.1f, 180f), C("WeaponCase", 28.8f, 51.1f, 180f),
             C("Toolbox", -18.6f, 28f, 90f), C("Suitcase", -14f, 66.3f, 40f), C("Footlocker", 22.7f, 91.8f, 180f), C("AmmoCan", -18.4f, 92.6f, 0f), C("ScrapPile", 35.6f, 60f, 270f), C("DuffelBag", 20.4f, 29.2f, 10f), C("Toolbox", 31.6f, 71.8f, 180f),
             // the aquarium: the best of it behind the large glass
             C("ArmoredCrate", 78.1f, 74.3f, 90f), C("SupplyCrate", 53.3f, 74.1f, 90f), C("WeaponCase", 77.1f, 60.2f, 270f), C("MedicalBox", 54f, 58f, 90f), C("Suitcase", 73.8f, 55.4f, 0f), C("ControlCabinet", 55.9f, 78.7f, 0f),
