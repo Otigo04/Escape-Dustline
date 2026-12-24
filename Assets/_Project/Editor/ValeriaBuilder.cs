@@ -133,7 +133,8 @@ namespace Dustline.EditorTools
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
 
             foreach (SuburbsLayout.Patch patch in ValeriaLayout.Patches)
-                Quad(level, "Ground " + patch.Id, patch.Area, 0.02f, PatchMaterial(patch.Kind));
+                // gardens and fields lie under the ways and yards that cross them, as in the Suburbs: two at one height flicker
+                Quad(level, "Ground " + patch.Id, patch.Area, patch.Height, PatchMaterial(patch.Kind));
 
             // verge, road and dirt paths, round ends, turning circles (shared with the Suburbs, SuburbsGeometry.BuildRoads)
             SuburbsGeometry.BuildRoads(level, ValeriaLayout.Roads, ValeriaLayout.Patches, ValeriaLayout.Half, store,

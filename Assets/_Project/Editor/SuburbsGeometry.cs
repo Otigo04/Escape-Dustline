@@ -37,7 +37,7 @@ namespace Dustline.EditorTools
             // under their clean edge instead of with a slanted cut
             foreach (SuburbsLayout.Patch patch in SuburbsLayout.Patches)
                 // grass and fields lie under the ways that cross them (park, allotments)
-                Quad(level, "Ground " + patch.Id, patch.Area, patch.Kind == PatchKind.Garden || patch.Kind == PatchKind.Field ? 0.01f : 0.02f, PatchMaterial(patch.Kind));
+                Quad(level, "Ground " + patch.Id, patch.Area, patch.Height, PatchMaterial(patch.Kind));
 
             BuildRoads(level, SuburbsLayout.Roads, SuburbsLayout.Patches, SuburbsLayout.Half, groundStore,
                 Material("Ground_Curb", new Color(0.62f, 0.6f, 0.55f)), Material("Ground_Asphalt", new Color(0.29f, 0.29f, 0.3f)),

@@ -271,7 +271,7 @@ namespace Dustline.Raid
         public static readonly SuburbsLayout.Patch[] Patches =
         {
             new SuburbsLayout.Patch("village_square", PatchKind.Paving, -16f, -0.5f, 17.5f, 10.75f),
-            new SuburbsLayout.Patch("farmyard", PatchKind.Paving, 18f, -42.5f, 17.5f, 12f),
+            new SuburbsLayout.Patch("farmyard", PatchKind.Paving, 17.5f, -42.5f, 18f, 12f),
             new SuburbsLayout.Patch("machine_yard", PatchKind.Paving, 19f, -19f, 11f, 11.5f),
             new SuburbsLayout.Patch("wheat", PatchKind.Field, 44.5f, -54f, 10.5f, 21f),
             new SuburbsLayout.Patch("potato_field", PatchKind.Field, 11f, -54f, 9.5f, 13f),

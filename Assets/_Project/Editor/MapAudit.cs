@@ -18,6 +18,7 @@ namespace Dustline.EditorTools
     //   OPEN      he can walk through something solid that is drawn at chest height
     //   OVERLAP   two props that stand in each other
     //   SUNK      a container that stands in something drawn
+    //   LAYERS    two flat surfaces of the ground on each other that are too close: they flicker
     //   START     a start of the raid, an exit, an enemy or a reinforcement spot in a prop or cut off from the map
     // Works on the colliders and the drawn meshes of the scene, changes nothing and never saves.
     public static class MapAudit
@@ -73,6 +74,7 @@ namespace Dustline.EditorTools
             Containers(solids, wide, spots, text);
             Places(sceneName, spots, wide, text);
             Gaps(spots, wide, text);
+            Layers(text);
             Drawn(spots, wide, text);
             Sunk(text);
             Overlaps(solids, text);
@@ -349,6 +351,90 @@ namespace Dustline.EditorTools
             }
 
             return readable[mesh] = copy;
+        }
+
+        // The ground from above in small cells: the two upper surfaces of different color must be a millimeter apart.
+        static void Layers(StringBuilder text)
+        {
+            const float Fine = 0.25f, Apart = 0.0009f, Highest = 0.6f;
+            var top = new Dictionary<Vector2Int, (float y, int look, string name)>();
+            var below = new Dictionary<Vector2Int, (float y, int look, string name)>();
+            foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+            {
+                if (!r.enabled || r.bounds.min.y > Highest || !r.TryGetComponent(out MeshFilter f) || f.sharedMesh == null || r.GetComponentInParent<Dustline.Combat.Health>() != null)
+                    continue;
+                Mesh mesh = f.sharedMesh;
+                Matrix4x4 place = r.transform.localToWorldMatrix;
+                using (Mesh.MeshDataArray data = MeshUtility.AcquireReadOnlyMeshData(mesh))
+                {
+                    int count = data[0].vertexCount;
+                    var points = new Unity.Collections.NativeArray<Vector3>(count, Unity.Collections.Allocator.Temp);
+                    data[0].GetVertices(points);
+                    var uv = new Unity.Collections.NativeArray<Vector2>(count, Unity.Collections.Allocator.Temp);
+                    bool painted = data[0].HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0);
+                    if (painted)
+                        data[0].GetUVs(0, uv);
+                    for (int s = 0; s < data[0].subMeshCount; s++)
+                    {
+                        if (data[0].GetSubMesh(s).topology != MeshTopology.Triangles)
+                            continue;
+                        Material material = r.sharedMaterials[Mathf.Min(s, r.sharedMaterials.Length - 1)];
+                        // a palette has a pixel for each color, everything else is one look
+                        bool palette = painted && material != null && material.mainTexture != null && material.mainTexture.width == 32;
+                        var part = new Unity.Collections.NativeArray<int>(data[0].GetSubMesh(s).indexCount, Unity.Collections.Allocator.Temp);
+                        data[0].GetIndices(part, s);
+                        for (int t = 0; t + 2 < part.Length; t += 3)
+                        {
+                            Vector3 a = place.MultiplyPoint3x4(points[part[t]]), b = place.MultiplyPoint3x4(points[part[t + 1]]), c = place.MultiplyPoint3x4(points[part[t + 2]]);
+                            Vector3 up = Vector3.Cross(b - a, c - a);
+                            if (up.y < 0.999f * up.magnitude || up.y < 1e-6f || a.y > Highest || a.y < -2f)
+                                continue;
+                            int look = material == null ? 0 : material.GetHashCode();
+                            if (palette)
+                                look = look * 31 + Mathf.FloorToInt(uv[part[t]].x * 32f) + 32 * Mathf.FloorToInt(uv[part[t]].y * 32f);
+                            int x0 = Mathf.CeilToInt(Mathf.Min(a.x, b.x, c.x) / Fine), x1 = Mathf.FloorToInt(Mathf.Max(a.x, b.x, c.x) / Fine);
+                            int z0 = Mathf.CeilToInt(Mathf.Min(a.z, b.z, c.z) / Fine), z1 = Mathf.FloorToInt(Mathf.Max(a.z, b.z, c.z) / Fine);
+                            for (int x = x0; x <= x1; x++)
+                                for (int z = z0; z <= z1; z++)
+                                {
+                                    float px = x * Fine, pz = z * Fine;
+                                    float Edge(Vector3 p, Vector3 q) => (q.z - p.z) * (px - p.x) - (q.x - p.x) * (pz - p.z);
+                                    if (Edge(a, b) < 0f || Edge(b, c) < 0f || Edge(c, a) < 0f)
+                                        continue;
+                                    var cell = new Vector2Int(x, z);
+                                    var here = (a.y, look, r.name);
+                                    bool any = top.TryGetValue(cell, out var first);
+                                    if (!any || a.y > first.y)
+                                    {
+                                        if (any && first.look != look)
+                                            below[cell] = first;
+                                        top[cell] = here;
+                                    }
+                                    else if (look != first.look && (!below.TryGetValue(cell, out var second) || a.y > second.y))
+                                    {
+                                        below[cell] = here;
+                                    }
+                                }
+                        }
+                        part.Dispose();
+                    }
+                    uv.Dispose();
+                    points.Dispose();
+                }
+            }
+
+            var close = new Dictionary<Vector3Int, string>();
+            foreach (var pair in below)
+            {
+                var first = top[pair.Key];
+                if (first.look != pair.Value.look && first.y - pair.Value.y < Apart)
+                    close[new Vector3Int(pair.Key.x, 0, pair.Key.y)] = first.name + " / " + pair.Value.name;
+            }
+            foreach (List<Vector3Int> group in Clusters(close.Keys, 1).Where(g => g.Count >= 3).OrderByDescending(g => g.Count))
+            {
+                Vector3Int middle = group[group.Count / 2];
+                text.AppendLine($"LAYERS\t{Say(new Vector3(middle.x * Fine, 0f, middle.z * Fine))}\t{group.Count * Fine * Fine:0.0} m2\t{string.Join(" | ", group.Select(k => close[k]).Distinct().Take(3))}");
+            }
         }
 
         static void Drawn(Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
