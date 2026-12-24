@@ -6,7 +6,7 @@ Wunsch: Eine Kiste wie die Scav Junk Box in Tarkov, in der der ganze Tausch- und
 
 - Kisten sind eine **feste Erweiterung des Lagers**, kein Gegenstand. Man schiebt nichts herum, und es gibt keine Kiste in der Kiste.
 - Über dem Lager liegen vier Reiter: **Storage | Junk | Ammo | Medical**, jeweils mit Füllstand. Eine noch nicht gekaufte Kiste zeigt Schloss und Preis, ein Tipp darauf öffnet die Seite mit dem Kaufknopf.
-- **Sort into cases** räumt mit einem Tipp alles Passende aus dem Lager in die gekauften Kisten. Was keinen Platz findet, bleibt im Lager.
+- **To cases** räumt mit einem Tipp alles Passende aus dem Lager und die Beute aus dem Rucksack in die gekauften Kisten. Munition, Heilsachen und Granaten im Rucksack bleiben für den nächsten Raid gepackt. Passt etwas wegen Lücken nicht, wird die Kiste neu gepackt; ist sie wirklich voll, nennt die Meldung sie beim Namen.
 - Beute aus dem Raid, Einkäufe, Belohnungen und fertige Handwerksstücke landen zuerst in der passenden Kiste. Ist sie voll, gehen sie ins Lager.
 - „Store loot“ verteilt den Rucksack ebenso. Zurück geht es mit „Take“ (Rucksack) oder „To storage“ (Lager).
 - Der Inhalt zählt überall als Besitz: Schmieden, Ausbau, Quests, Abgaben, Händler, Verkauf. Verbraucht wird zuerst aus der Kiste, dann aus dem Lager.

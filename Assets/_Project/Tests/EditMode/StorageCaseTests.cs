@@ -310,6 +310,60 @@ namespace Dustline.Tests
             Assert.AreEqual(1, state.Storage.CountOf(battery));
         }
 
+        [Test]
+        public void Sorting_TakesTheLootOutOfTheBackpack_AndLeavesTheSupplies()
+        {
+            StorageCase junk = Buy(StorageCases.JunkId);
+            StorageCase ammoCase = Buy(StorageCases.AmmoId);
+            state.Backpack.Add(scrap, 5);
+            state.Backpack.Add(watch, 1);
+            state.Backpack.Add(ammo, 30);
+
+            int moved = state.SortIntoCases(out int left);
+
+            Assert.AreEqual(5, moved);
+            Assert.AreEqual(0, left);
+            Assert.AreEqual(5, junk.Grid.CountOf(scrap));
+            Assert.AreEqual(1, state.Backpack.CountOf(watch), "no case for valuables");
+            Assert.AreEqual(30, state.Backpack.CountOf(ammo), "packed for the raid");
+            Assert.AreEqual(0, ammoCase.Grid.CountOf(ammo));
+        }
+
+        [Test]
+        public void Sorting_PacksACaseAgain_WhenOnlyGapsAreLeft()
+        {
+            StorageCase junk = Buy(StorageCases.JunkId);
+            // a full stack in every second cell: half of the case is free, but nowhere two by two cells
+            for (int y = 0; y < junk.Grid.Height; y++)
+                for (int x = (y & 1); x < junk.Grid.Width; x += 2)
+                    Assert.IsNotNull(junk.Grid.Place(scrap, scrap.MaxStack, x, y, false));
+            int before = junk.Grid.CountOf(scrap);
+            state.Storage.Add(battery, 2);
+
+            int moved = state.SortIntoCases(out int left);
+
+            Assert.AreEqual(2, moved);
+            Assert.AreEqual(0, left);
+            Assert.AreEqual(2, junk.Grid.CountOf(battery));
+            Assert.AreEqual(before, junk.Grid.CountOf(scrap));
+        }
+
+        [Test]
+        public void SortMessage_NamesTheFullCase()
+        {
+            StorageCase junk = Buy(StorageCases.JunkId);
+            Fill(junk.Grid, scrap);
+            state.Storage.Add(scrap, 10);
+            var full = new List<StorageCase>();
+
+            int moved = state.SortIntoCases(out int left, full);
+
+            CollectionAssert.AreEqual(new[] { junk }, full);
+            Assert.AreEqual("Junk Case is full", StorageWindow.SortMessage(moved, left, full));
+            Assert.AreEqual("Moved 3 pieces into your cases. Junk Case is full", StorageWindow.SortMessage(3, 1, full));
+            Assert.AreEqual("Everything is in its case already", StorageWindow.SortMessage(0, 0, new List<StorageCase>()));
+        }
+
         // ----- The rest of the game -----
 
         [Test]

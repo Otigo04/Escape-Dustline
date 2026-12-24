@@ -27,6 +27,8 @@ namespace Dustline.UI
             OtherScrolls = true;
             TakeAllLabel = null;
             PutAllLabel = "Store loot";
+            // the line also holds the key ring and the case button, without pictures all of them fit over the grid
+            PlainOtherButtons = true;
             CanSortOther = true;
             MoveToOtherLabel = "Store";
             MoveToMineLabel = "Take";
@@ -61,6 +63,10 @@ namespace Dustline.UI
                 {
                     Button ring = UiKit.Btn($"Keys {keys}", () => Ctx.Host.Open(new KeyRingWindow()), "btn-small", "plain");
                     ring.name = "key-ring";
+                    ring.text = "";
+                    ring.Add(UiKit.Icon(UiKit.UiIcon("ui_keyring"), "btn-icon"));
+                    ring.Add(UiKit.Text(keys.ToString(), "btn-label"));
+                    ring.AddToClassList("has-icon");
                     head.Add(ring);
                 }
 
@@ -70,7 +76,7 @@ namespace Dustline.UI
                 if (!any)
                     return;
 
-                Button sort = UiKit.Btn("Sort into cases", SortIntoCases, "btn-small", "btn-accent", "plain");
+                Button sort = UiKit.Btn("To cases", SortIntoCases, "btn-small", "btn-accent", "plain");
                 sort.name = "sort-into-cases";
                 head.Add(sort);
             }
@@ -105,18 +111,28 @@ namespace Dustline.UI
                 return;
             }
 
-            Ctx.Toast(first ? $"{shown.Definition.Name} bought. Tap Sort into cases to fill it" : $"{shown.Definition.Name} is bigger now");
+            Ctx.Toast(first ? $"{shown.Definition.Name} bought. Tap To cases to fill it" : $"{shown.Definition.Name} is bigger now");
             // after the first one the storage is shown, that is where the sort button is
             Show(first ? null : shown);
         }
 
         void SortIntoCases()
         {
-            int moved = state.SortIntoCases(out int left);
-            Ctx.Toast(left > 0 ? $"Sorted {moved}, no room for {left} more"
-                : moved > 0 ? $"Sorted {moved} {UiKit.Plural(moved, "piece", "pieces")} into your cases" : "Nothing to sort");
+            var full = new List<StorageCase>();
+            int moved = state.SortIntoCases(out int left, full);
+            Ctx.Toast(SortMessage(moved, left, full));
             Moved?.Invoke();
             Ctx.Host.Rebuild();
+        }
+
+        // What the button did. A full case is named, so it is clear why something stays behind.
+        public static string SortMessage(int moved, int left, IReadOnlyList<StorageCase> full)
+        {
+            string done = moved > 0 ? $"Moved {moved} {UiKit.Plural(moved, "piece", "pieces")} into your cases" : "";
+            if (left <= 0)
+                return moved > 0 ? done : "Everything is in its case already";
+            string names = full.Count == 1 ? full[0].Definition.Name + " is full" : "Your cases are full";
+            return moved > 0 ? $"{done}. {names}" : names;
         }
 
         // "Store loot" puts everything where it belongs, whatever tab is open.

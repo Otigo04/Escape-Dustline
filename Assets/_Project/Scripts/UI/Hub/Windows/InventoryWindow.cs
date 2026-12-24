@@ -60,6 +60,8 @@ namespace Dustline.UI
         public int OtherMaxHeight = 6;
         // The storage can be sorted: big things first, then by kind.
         public bool CanSortOther;
+        // No pictures on the buttons above the right grid, where there are many of them.
+        public bool PlainOtherButtons;
         // The word on the move button, by the side the item is on (drop in the raid, store at home).
         public string MoveToOtherLabel = "Move";
         public string MoveToMineLabel = "Move";
@@ -258,10 +260,10 @@ namespace Dustline.UI
             if ((OtherScrolls || Loot != null) && tabs == null)
                 rightHead.Add(otherInfo);
             if (PutAllLabel != null)
-                rightHead.Add(UiKit.Btn(PutAllLabel, PutAll, "btn-small", "btn-accent"));
+                rightHead.Add(UiKit.Btn(PutAllLabel, PutAll, "btn-small", "btn-accent", PlainOtherButtons ? "plain" : null));
             if (CanSortOther)
             {
-                Button sort = UiKit.Btn("Sort", () => Sort(other), "btn-small");
+                Button sort = UiKit.Btn("Sort", () => Sort(other), "btn-small", PlainOtherButtons ? "plain" : null);
                 sort.name = "sort-other";
                 rightHead.Add(sort);
             }

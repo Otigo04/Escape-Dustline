@@ -103,25 +103,39 @@ namespace Dustline.Save
             return null;
         }
 
-        // Moves everything that matches from the storage into the bought cases, big things first. What finds no room stays.
-        // Returns the number of pieces moved, left is the number that stayed behind although it matches.
-        public int SortIntoCases(out int left)
+        public int SortIntoCases(out int left) => SortIntoCases(out left, null);
+
+        // Moves everything that matches from the storage and the loot in the backpack into the bought cases, big things first.
+        // Ammo, healing items and grenades in the backpack are packed for the next raid and stay there ("Store loot" leaves
+        // them too). What finds no room stays, but only after the case was packed again without gaps.
+        // Returns the number of pieces moved, left is the number that stayed behind although it matches, full gets the cases
+        // that had no room.
+        public int SortIntoCases(out int left, ICollection<StorageCase> full)
         {
             int moved = 0, stayed = 0;
             Batch(() =>
             {
-                var matching = new List<GridInventory.Entry>();
+                var matching = new List<(GridInventory From, GridInventory.Entry Entry)>();
                 foreach (GridInventory.Entry e in Storage.Entries)
                     if (!e.Hidden && CaseFor(e.Item) != null)
-                        matching.Add(e);
-                matching.Sort((a, b) => (b.Width * b.Height).CompareTo(a.Width * a.Height));
+                        matching.Add((Storage, e));
+                foreach (GridInventory.Entry e in Backpack.Entries)
+                    if (!e.Hidden && !e.Item.IsSupply && CaseFor(e.Item) != null)
+                        matching.Add((Backpack, e));
+                matching.Sort((a, b) => (b.Entry.Width * b.Entry.Height).CompareTo(a.Entry.Width * a.Entry.Height));
 
-                foreach (GridInventory.Entry e in matching)
+                var packed = new HashSet<StorageCase>();
+                foreach (var (from, e) in matching)
                 {
+                    StorageCase box = CaseFor(e.Item);
                     int count = e.Count;
-                    int gone = Storage.MoveTo(e, CaseFor(e.Item).Grid);
+                    int gone = from.MoveTo(e, box.Grid);
+                    if (gone < count && packed.Add(box) && box.Grid.Sort())
+                        gone += from.MoveTo(e, box.Grid);
                     moved += gone;
                     stayed += count - gone;
+                    if (gone < count && full != null && !full.Contains(box))
+                        full.Add(box);
                 }
             });
             left = stayed;
