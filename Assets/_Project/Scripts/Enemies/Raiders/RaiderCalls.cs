@@ -35,7 +35,7 @@ namespace Dustline.Enemies
 
         static bool Comes(SquadBrain squad, Vector3 caller, Faction side, bool everybody)
         {
-            if (squad.Faction != side || !everybody && !squad.TryGetComponent(out RoamingSquad _) || !Storeys.Same(squad.Home, caller))
+            if (squad.Faction != side || squad.Stays || !everybody && !squad.TryGetComponent(out RoamingSquad _) || !Storeys.Same(squad.Home, caller))
                 return false;
             foreach (RangedEnemy member in squad.Members)
                 if (member != null && member.Definition != null && member.Definition.Rank == EnemyRank.Boss)

@@ -248,7 +248,7 @@ namespace Dustline.Raid
             return best;
         }
 
-        static List<T> Shuffled<T>(IReadOnlyList<T> from, System.Random random)
+        public static List<T> Shuffled<T>(IReadOnlyList<T> from, System.Random random)
         {
             var list = new List<T>(from);
             for (int i = list.Count - 1; i > 0; i--)
@@ -263,10 +263,8 @@ namespace Dustline.Raid
 
         // Who guards a camp, the chief first. Small two, Medium three, Large four, more where the difficulty says so, but never
         // over MostGuards. A chief leads the bigger ones where camps have an alarm for more than one squad or guards on top.
-        public static List<string> Guards(CampSize size, DifficultyRules.Row rules, bool beginner, System.Random random)
+        public static List<string> Guards(CampSize size, DifficultyRules.Row rules, System.Random random)
         {
-            if (beginner)
-                return new List<string> { EnemyRoster.Raider };
             var guards = new List<string>();
             int count = Mathf.Min(MostGuards, 2 + (int)size + rules.CampGuards);
             if (size != CampSize.Small && rules.CampGuards > 0)
@@ -279,6 +277,14 @@ namespace Dustline.Raid
         {
             var men = new List<string>();
             Fill(men, rules.PatrolSize, rules, random);
+            return men;
+        }
+
+        // So many raiders, whoever they are.
+        public static List<string> Men(int count, DifficultyRules.Row rules, System.Random random)
+        {
+            var men = new List<string>();
+            Fill(men, count, rules, random);
             return men;
         }
 

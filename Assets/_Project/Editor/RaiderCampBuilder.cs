@@ -14,7 +14,8 @@ using Object = UnityEngine.Object;
 
 namespace Dustline.EditorTools
 {
-    // The prefabs of the raider camps: one per size from CampKits, its crate and the alarm, and the list of them in
+    // The prefabs of the raider camps: one per size from CampKits, its crate and the alarm, the single pieces of the strongholds
+    // (FortPlanner.Models), and the list of them in
     // Resources/Camps/RaiderCampContent.asset. A camp is two meshes with one material (the watchpost apart, so it alone fades in
     // front of the player), boxes that stop bullets and carve the NavMesh, and keeps the scattered barrels away. The maps and
     // their scenes are not touched: RaiderCamps puts the camps there when a raid starts. Models: the props of the Suburbs and
@@ -45,6 +46,7 @@ namespace Dustline.EditorTools
                     crates.Add(Crate(kit, stage, m => SuburbsAssetStore.Add(store, m)));
                 }
                 GameObject siren = Siren(stage, m => SuburbsAssetStore.Add(store, m));
+                GameObject[] pieces = FortPlanner.Models.Select(m => FortPiece(m, stage, mesh => SuburbsAssetStore.Add(store, mesh))).ToArray();
                 SuburbsPalette.End();
 
                 var content = AssetDatabase.LoadAssetAtPath<RaiderCampContent>(ContentPath);
@@ -53,6 +55,7 @@ namespace Dustline.EditorTools
                 content.camps = camps.ToArray();
                 content.crates = crates.ToArray();
                 content.siren = siren;
+                content.pieces = pieces;
                 EditorUtility.SetDirty(content);
                 AssetDatabase.SaveAssets();
             }
@@ -106,6 +109,16 @@ namespace Dustline.EditorTools
             box.size = from.size;
             Hole(root, null, new Bounds(box.center, box.size));
             Object.DestroyImmediate(block.gameObject);
+            return Save(root);
+        }
+
+        // One thing of a stronghold for itself: RaiderCamps sets them up around a house when the raid starts and draws them as
+        // one, so the mesh stays readable and all of them share the palette.
+        static GameObject FortPiece(string model, Scene stage, Action<Mesh> store)
+        {
+            GameObject root = Root(RaiderCampContent.PiecePrefix + model, stage);
+            Place(model, Vector3.zero, 0f, root.transform);
+            Fold(root.transform, store);
             return Save(root);
         }
 

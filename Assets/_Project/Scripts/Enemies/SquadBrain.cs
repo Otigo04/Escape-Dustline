@@ -42,6 +42,8 @@ namespace Dustline.Enemies
         public Faction Faction { get; private set; }
         // where the squad was at the start (its post or first waypoint): where a rival squad comes looking for it
         public Vector3 Home => home;
+        // lives where it stands (a house, a stronghold): nobody sends it to war or to somebody else's alarm
+        public bool Stays { get; set; }
         // from how much of the distance the squad hears noises: less in a house or beside loud music
         public float Hearing { get; set; } = 1f;
         public static IReadOnlyList<SquadBrain> All => all;

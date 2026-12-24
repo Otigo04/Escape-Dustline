@@ -19,16 +19,21 @@ namespace Dustline.Raid
         static readonly Color Red = new Color(1f, 0.2f, 0.12f);
 
         Health health;
-        SquadBrain guards;
+        readonly System.Collections.Generic.List<SquadBrain> guards = new System.Collections.Generic.List<SquadBrain>();
+        bool fort;
         DifficultyRules.Row rules;
         Transform lamp;
         float nextCheck, charge, nextBlink, nextCall;
         int calls;
         bool rung;
 
-        public void Init(SquadBrain squad, DifficultyRules.Row row)
+        public void Init(SquadBrain squad, DifficultyRules.Row row) => Init(new[] { squad }, row, false);
+
+        // stronghold: everybody who lives there comes, and on harder maps the others too
+        public void Init(System.Collections.Generic.IEnumerable<SquadBrain> squads, DifficultyRules.Row row, bool stronghold)
         {
-            guards = squad;
+            guards.AddRange(squads);
+            fort = stronghold;
             rules = row;
             health = GetComponent<Health>();
             health.Configure(Team.Enemy, MaxHealth);
@@ -90,6 +95,12 @@ namespace Dustline.Raid
             nextCall = Time.time;
             lamp.gameObject.SetActive(true);
             Audio.Sfx.Play("quarry_siren", transform.position, 0.8f, 1.1f);
+            if (!fort || fighter == null)
+                return;
+            foreach (SquadBrain squad in guards)
+                if (squad != null)
+                    squad.SendTo(fighter.Target.transform.position);
+            RaidEscalation.Announce("STRONGHOLD ALARM! THEY ALL KNOW YOU ARE HERE");
         }
 
         void Ring(RangedEnemy fighter)
@@ -100,7 +111,7 @@ namespace Dustline.Raid
             calls--;
             nextCall = Time.time + NextSquad;
             int come = RaiderCalls.Call(transform.position, fighter.Target.transform.position, rules.AlarmReach, 1, fighter.Faction);
-            if (first)
+            if (first && !fort)
                 RaidEscalation.Announce(come > 0 ? "CAMP ALARM! HELP IS ON THE WAY" : "CAMP ALARM! NOBODY ANSWERS");
             if (come == 0)
                 calls = 0;
@@ -110,16 +121,19 @@ namespace Dustline.Raid
         RangedEnemy Fighter(out bool alive)
         {
             alive = false;
-            if (guards == null)
-                return null;
-            for (int i = 0; i < guards.Members.Count; i++)
+            for (int s = 0; s < guards.Count; s++)
             {
-                RangedEnemy guard = guards.Members[i];
-                if (guard == null || guard.Health == null || guard.Health.IsDead)
+                if (guards[s] == null)
                     continue;
-                alive = true;
-                if (guard.IsEngaged && guard.TargetIsPlayer && guard.Target != null)
-                    return guard;
+                for (int i = 0; i < guards[s].Members.Count; i++)
+                {
+                    RangedEnemy guard = guards[s].Members[i];
+                    if (guard == null || guard.Health == null || guard.Health.IsDead)
+                        continue;
+                    alive = true;
+                    if (guard.IsEngaged && guard.TargetIsPlayer && guard.Target != null)
+                        return guard;
+                }
             }
             return null;
         }

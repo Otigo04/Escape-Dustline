@@ -364,6 +364,23 @@ def Fort_Seat():
     return r
 
 
+def Fort_Cards():
+    """An upturned crate with a game of cards on it, for two."""
+    r = lp.empty("Fort_Cards")
+    box("Crate", (0.56, 0.5, 0.56), (0, 0.27, 0), m("woodl"), r, 0.015)
+    for y in (0.08, 0.27, 0.46):
+        for s in (-1, 1):
+            box("SlatX", (0.6, 0.09, 0.03), (0, y, s * 0.285), m("woodd"), r, 0.008)
+            box("SlatZ", (0.03, 0.09, 0.6), (s * 0.285, y, 0), m("woodd"), r, 0.008)
+    white = life.mat("camp_white", "#DAD6C8")
+    for x, z, a in ((-0.1, 0.17, 12), (0.02, 0.19, -6), (0.13, -0.17, 24), (0.0, -0.19, -14)):
+        box("Card", (0.09, 0.012, 0.13), (x, 0.527, z), white, r, 0, rot=(0, a, 0))
+    box("Deck", (0.09, 0.05, 0.13), (-0.17, 0.545, -0.02), red(), r, 0.005, rot=(0, 20, 0))
+    cyl("Mug", 0.045, 0.1, (0.18, 0.57, 0.08), m("olive"), r, 8)
+    col("Cards", (0.6, 0.8, 0.6), (0, 0.4, 0), r)
+    return r
+
+
 # ---------------------------------------------------------------- what the specialists carry on the back
 
 def Acc_MedicPack():
@@ -456,7 +473,7 @@ def Acc_ChiefBanner():
 
 
 PACK = (0, 0.5, -0.4)
-FORT = [Fort_Wall, Fort_WallScrap, Fort_Gate, Fort_Sign, Fort_Dummy, Fort_Weights, Fort_Bedroll, Fort_Radio, Fort_Seat]
+FORT = [Fort_Wall, Fort_WallScrap, Fort_Gate, Fort_Sign, Fort_Dummy, Fort_Weights, Fort_Bedroll, Fort_Radio, Fort_Seat, Fort_Cards]
 PIECES = [Camp_Watchpost, Camp_Spikes, Camp_Table, Camp_Banner, Camp_Siren, Jaw_Trap] + FORT
 GEAR = [Acc_MedicPack, Acc_ShellPack, Acc_Horn, Acc_AmmoPack, Acc_TrapPack, Acc_ChiefBanner]
 

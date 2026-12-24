@@ -9,6 +9,9 @@ namespace Dustline.Raid
         [SerializeField, Min(0.5f)] float radius = 4f;
         public float Radius => radius;
 
+        // one made while the raid starts
+        public void Setup(float metres) => radius = metres;
+
         void OnDrawGizmosSelected()
         {
             Gizmos.color = new Color(1f, 0.4f, 0.1f, 0.6f);

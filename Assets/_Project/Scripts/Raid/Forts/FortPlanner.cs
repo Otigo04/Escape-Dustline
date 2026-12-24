@@ -15,6 +15,12 @@ namespace Dustline.Raid
         public const string Wall = "Fort_Wall", Scrap = "Fort_WallScrap", Gate = "Fort_Gate", Sign = "Fort_Sign", Dummy = "Fort_Dummy", Weights = "Fort_Weights",
             Bedroll = "Fort_Bedroll", Radio = "Fort_Radio", Seat = "Fort_Seat", Cards = "Fort_Cards";
 
+        // everything Plan may set up, apart from crates
+        public static readonly string[] Models =
+        {
+            Wall, Scrap, Gate, Sign, Dummy, Weights, Bedroll, Radio, Seat, Cards, CampKits.Watchpost, CampKits.Siren, CampKits.Banner, CampKits.Campfire, "Camp_Table", "Tent_Small"
+        };
+
         // from the house to the wall
         public const float WallAt = 5.2f;
         public const float WallWidth = 2.4f, GateWidth = 3.2f;
