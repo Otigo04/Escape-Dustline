@@ -5,6 +5,15 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Alpha 0.7.0 (Build 14) – 25.12.2026 (Android)
+
+**Thema: Boss-Wachen sind keine Kugelschwämme mehr**
+
+- **Panzer und Türträger fallen schneller.** Die Platte des Panzers lässt von vorne 60 statt 35 Prozent Schaden durch, die Stahltür des Loaders 50 statt 25. Vorher hielt der Panzer von Bullnuss länger durch als Bullnuss selbst. Von hinten geht es weiterhin am schnellsten.
+- Sonst wie 0.6.9: das große Feedback-Update mit ruhigerem Tempo.
+
+---
+
 ## Alpha 0.6.9 (Build 13) – 24.12.2026 (Android, das große Feedback-Update)
 
 **Thema: Ein Freund hat 0.6.1 rund dreieinhalb Stunden gespielt, und wir haben fast alles umgebaut, was ihn gestört hat**
