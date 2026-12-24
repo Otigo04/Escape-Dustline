@@ -80,7 +80,7 @@ namespace Dustline.Raid
             int indoors = PlaceIndoors(squads, rules.Most - alive - (easy ? 0 : Mathf.Max(0, rules.CampsMin - 1) * 3));
             int camps = 0, inCamps = alive;
             if (easy)
-                PlaceQuarrel();
+                PlaceQuarrels();
             else
             {
                 camps = PlaceCamps(stronghold ? 1 : 0);

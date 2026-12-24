@@ -357,6 +357,12 @@ namespace Dustline.Raid
             new Squad("north_lane", ValeriaZone.Village, 6f, 28f, false, M(Rifleman), M(Scavenger)).Patrol(5f, 26f, -3f, 46f, 14f, 52.5f, 17f, 33f),
             new Squad("toll", ValeriaZone.Roadside, -15f, -35.5f, false, M(Scavenger, 2)).Camp(),
 
+            // 0.6.1: three more rounds through the land between the houses, which had nobody in it: the west meadow with the
+            // football pitch, the orchard and the pond, the edge of the forest behind the guard post
+            new Squad("meadow", ValeriaZone.Village, -44f, 15.5f, false, M(Scavenger, 2)).Patrol(-44f, 15.5f, -46f, 27f, -49.5f, 37f, -46f, 24f, -50f, 19f),
+            new Squad("orchard", ValeriaZone.Village, -33f, -14f, false, M(Raider), M(Scavenger)).Patrol(-33f, -14f, -30f, -9f, -29f, -19.5f, -18f, -17.5f, -26f, -21f, -41f, -16f),
+            new Squad("east_watch", ValeriaZone.GuardPost, 43.5f, 26f, false, M(Raider), M(Scavenger)).Patrol(43.5f, 26f, 47f, 33f, 47.5f, 24f, 34f, 22f, 31.5f, 14f),
+
             // only in some raids (Variants): camps at the mill, by the pond, in the scrapyard and in the north
             new Squad("camp_mill", ValeriaZone.Farmstead, 47f, -47f, false, M(Raider), M(Scavenger)).Camp().Optional("camp_mill"),
             new Squad("camp_pond", ValeriaZone.Village, -46f, -19f, false, M(Scavenger, 2)).Camp().Optional("camp_pond"),

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Dustline.Enemies;
 using Dustline.Raid;
 using NUnit.Framework;
 using UnityEngine;
@@ -178,10 +179,12 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void Squads_TenFixedGroupsAndSomeCamps_OneBossWithTwoGuards()
+        public void Squads_ThirteenFixedGroupsAndSomeCamps_OneBossWithTwoGuards()
         {
-            // Build 5 (Orhan: "more enemies"): ten squads in every raid, a few camps only in some
-            Assert.That(ValeriaLayout.Squads.Count(s => s.Variant == null), Is.InRange(9, 12));
+            // Build 5 (Orhan: "more enemies"): many squads in every raid, a few camps only in some
+            // 0.6.1 ("in valeria ist viel zu wenig los"): three rounds more
+            Assert.That(ValeriaLayout.Squads.Count(s => s.Variant == null), Is.InRange(12, 14));
+            Assert.That(ValeriaLayout.Squads.Count(s => s.Routine == SquadRoutine.Patrol), Is.GreaterThanOrEqualTo(7));
             Assert.That(ValeriaLayout.Squads.Count(s => s.Variant != null), Is.InRange(2, 6));
             Assert.IsTrue(ValeriaLayout.Squads.Where(s => s.Boss).All(s => s.Variant == null), "the boss is always there");
             ValeriaLayout.Squad[] bosses = ValeriaLayout.Squads.Where(s => s.Boss).ToArray();
