@@ -106,10 +106,10 @@ if (earliestDay < weeks * 7 * 0.45) err(`Frühestes Ende Tag ${earliestDay} < 45
 // ---------- Simulation ----------
 // Spielertypen [geschätzt aus sim/ergebnis.md Szenario fix: Raids je Spieltag, Tod-Quote]
 const ARCH = {
-  "Gelegenheit light (20 min, 3 Tage/Woche)": { pd: 3 / 7, raids: 2.4, ext: 0.72, qd: 2, qwk: 2, story: 0.8, dch: [0.9, 0.55, 0.10], wch: 0.6, ms: 0.18, cry: 14 },
-  "Gelegenheit (20 min, 5 Tage/Woche)": { pd: 5 / 7, raids: 2.4, ext: 0.72, qd: 2, qwk: 3, story: 0.8, dch: [0.9, 0.55, 0.10], wch: 0.7, ms: 0.25, cry: 18 },
-  "Regelmäßig (60 min, 6 Tage/Woche)": { pd: 6 / 7, raids: 6.3, ext: 0.69, qd: 3, qwk: 4, story: 0.8, dch: [0.98, 0.9, 0.6], wch: 0.95, ms: 0.5, cry: 40 },
-  "Hardcore (180 min, 7 Tage/Woche)": { pd: 1, raids: 18.4, ext: 0.84, qd: 4, qwk: 4, story: 0.5, dch: [1, 1, 0.9], wch: 1, ms: 0.7, cry: 42 },
+  "Gelegenheit light (20 min, 3 Tage/Woche)": { pd: 3 / 7, raids: 2.4, ext: 0.72, qd: 1.2, qwk: 1, story: 0.8, dch: [0.7, 0.3, 0.05], wch: 0.3, ms: 0.12, cry: 14 },
+  "Gelegenheit (20 min, 5 Tage/Woche)": { pd: 5 / 7, raids: 2.4, ext: 0.72, qd: 1.2, qwk: 2, story: 0.8, dch: [0.7, 0.3, 0.05], wch: 0.45, ms: 0.18, cry: 18 },
+  "Regelmäßig (60 min, 6 Tage/Woche)": { pd: 6 / 7, raids: 6.3, ext: 0.69, qd: 2.4, qwk: 3, story: 0.8, dch: [0.98, 0.8, 0.45], wch: 0.85, ms: 0.45, cry: 40 },
+  "Hardcore (180 min, 7 Tage/Woche)": { pd: 1, raids: 18.4, ext: 0.84, qd: 4, qwk: 4, story: 0.5, dch: [1, 0.97, 0.8], wch: 1, ms: 0.65, cry: 42 },
 };
 let seed = 1337; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 const poisson = l => { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; };
