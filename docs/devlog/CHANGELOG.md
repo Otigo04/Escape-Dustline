@@ -10,6 +10,7 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 **Thema: Ein Freund hat 0.6.1 rund dreieinhalb Stunden gespielt, und wir haben fast alles umgebaut, was ihn gestört hat**
 
 - **Mehr los in Valeria.** 22 neue kleine Orte zwischen den Häusern: Fußballplatz, Spielplatz, Markt, Feldlazarett, Gewächshaus, Autofriedhof und mehr. Dazu drei neue Patrouillen, mehr Tiere und manchmal zwei Schießereien, die ohne dich anfangen.
+- **Eigene Events in Valeria und den Suburbs.** Je fünf neue, zwei pro Raid: ein Heuwagen ohne Bremse, flüchtende Hühner, ein Händler mit Radbruch, ein Eiswagen im Dienst, ein Schlussverkauf von genau 60 Sekunden. Wer neu ist, bekommt in Valeria nur die friedlichen.
 - **Sterben tut jetzt weh.** Wer im Raid stirbt, verliert zufällig bis zu zwei getragene Teile, Anfänger höchstens eins. Das Ergebnis zeigt, was weg ist und was zurückkam. Ohne Waffe steht niemand da: dann leiht das Camp eine Pistole.
 - **Baupläne.** Zehn Baupläne aus Quests, Kisten und von Bossen. Im Lager lernen, in der Schmiede bauen, den Molotov zum Beispiel ab Waffenschmiede Level 2. Das Wärmebild-Visier ist das große Ziel für später.
 - **Das Camp will dich kennenlernen.** Nach dem Tutorial fragt Mara nach deinem Namen, und danach wirst du damit angesprochen.
