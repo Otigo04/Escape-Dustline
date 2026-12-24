@@ -12,7 +12,7 @@ namespace Dustline.Raid
     public static class FortPlan
     {
         // from the start to the wall of the fortress
-        public const float FromStart = 19f, EasyFromStart = 24f;
+        public const float FromStart = 18f, EasyFromStart = 24f;
         // nothing of it stands this close to an exit
         public const float FromExit = 7f;
         // the player is told when he comes this close to the wall
@@ -38,11 +38,11 @@ namespace Dustline.Raid
 
         static readonly Dictionary<string, Site[]> sites = new Dictionary<string, Site[]>
         {
-            { "valeria", new[] { new Site("tractor_shed", 26f, -46.5f), new Site("machine_barn", 34f, -13f), new Site("crash_farm", -31f, -49f) } },
+            { "valeria", new[] { new Site("tractor_shed", 26f, -46.5f), new Site("crash_farm", -31f, -49f) } },
             { "suburbs", new[] { new Site("supermarket", 31f, 32f), new Site("farm_shed", 4f, -72f), new Site("barn", -14f, -72f) } },
             { "fields", new[] { new Site("cathedral", 6f, 58f), new Site("fuel_stop", 0f, -61.5f), new Site("workshop", -21.2f, -41.5f) } },
             { "industrial", new[] { new Site("machine_hall", 42f, -39f), new Site("cold_store", 27f, -72f), new Site("social_block", 30f, -15f) } },
-            { "depot", new[] { new Site("goods_shed", -42f, -38f), new Site("post_office", -39f, 46.5f), new Site("keeper_house", -19.4f, -8.6f) } },
+            { "depot", new[] { new Site("goods_shed", -42f, -38f), new Site("post_office", -39f, 46.5f) } },
             { "quarry", new[] { new Site("garage", 4f, -65.9f), new Site("canteen", -10f, 69.2f) } },
             { "harbor", new[] { new Site("fish_hall", -43f, 46f), new Site("factory", 12f, -71f) } },
             { "oldtown", new[] { new Site("house_se3", 63f, -13f), new Site("house_se1", 28f, -13f) } },
@@ -59,7 +59,7 @@ namespace Dustline.Raid
                     Lane(50f, -57f, 54.2f, -50f), Lane(39.3f, -61f, 44.4f, -50f), Lane(9.3f, -27.7f, 72.4f, -21.5f), Lane(42.3f, -27.7f, 48.4f, -1.6f), Lane(47f, -23f, 54.7f, -21.5f),
                     Lane(9f, -85.2f, 10.4f, -61f), Lane(9f, -85.2f, 44.4f, -79.8f), Lane(15f, -81f, 24.7f, -65.3f), Lane(11.2f, -22.2f, 12.4f, -18f), Lane(39.8f, -2.7f, 43.7f, -1.6f)
                 } },
-            { "depot", new[] { Lane(-32.7f, -46.4f, -22.6f, -25.6f), Lane(-33f, 36f, -28f, 44f), Lane(-30.2f, -19.7f, -10.6f, -17.3f), Lane(-30.2f, -19.7f, -27.3f, 1f), Lane(-27.2f, 1f, -12f, 2.4f) } },
+            { "depot", new[] { Lane(-32.7f, -46.4f, -22.6f, -25.6f), Lane(-33f, 36f, -28f, 44f) } },
             { "oldtown", new[] { Lane(-80f, -26.7f, 80f, -25f) } }
         };
 

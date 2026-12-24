@@ -95,7 +95,8 @@ namespace Dustline.Tests
             foreach ((Vector2 size, Ground ground, FortPlanner.Yard yard) in Yards())
             {
                 Assert.GreaterOrEqual(yard.Walls, 4, size.ToString());
-                Assert.GreaterOrEqual(yard.Gates.Count, 2, size.ToString());
+                Assert.GreaterOrEqual(yard.WaysIn, 2, size.ToString());
+                Assert.GreaterOrEqual(yard.Gates.Count, 1, size.ToString());
                 Rect[] solid = Solid(yard).ToArray();
                 // walk from outside over a fine grid, half a metre away from everything
                 const float Cell = 0.25f;

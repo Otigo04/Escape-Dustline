@@ -76,6 +76,8 @@ namespace Dustline.Raid
             public Vector2? Fire, Music;
             public Piece? Siren;
             public int Walls;
+            // how many openings the line of the wall has once everything stands, gates and whatever stayed open
+            public int WaysIn;
         }
 
         // Width and depth of what blocks the way; zero: one walks over it.
@@ -114,6 +116,7 @@ namespace Dustline.Raid
             plan.BuildWalls(big);
             plan.FillYard(men, big);
             plan.WalkRound();
+            plan.CountWaysIn();
             return plan.Yard;
         }
 
@@ -558,6 +561,40 @@ namespace Dustline.Raid
                 float yaw = YawOf(Outward(at));
                 if (Stand(Task.Sleep, at, yaw))
                     Yard.Pieces.Add(new Piece(Bedroll, at, yaw + 180f));
+            }
+
+            // Once around on the line of the wall: every stretch of more than a metre where one gets through.
+            public void CountWaysIn()
+            {
+                bool open = false, first = false, any = false;
+                float from = 0f, at = 0f;
+                for (int s = 0; s < 4; s++)
+                {
+                    var side = new Side(s, half);
+                    float way = s == 0 || s == 3 ? 1f : -1f;
+                    for (float t = -side.Length; t < side.Length; t += 0.25f, at += 0.25f)
+                    {
+                        bool now = Clear(side.On(half, t * way));
+                        if (!any)
+                            (first, any) = (now, true);
+                        if (now && !open)
+                            from = at;
+                        if (!now && open && at - from >= 1f)
+                            Yard.WaysIn++;
+                        open = now;
+                    }
+                }
+                // the last one goes on where the first one began
+                if (open && (!first || Yard.WaysIn == 0) && at - from >= 1f)
+                    Yard.WaysIn++;
+            }
+
+            bool Clear(Vector2 p)
+            {
+                foreach (Rect r in solid)
+                    if (Away(r, p) < 0.5f)
+                        return false;
+                return free(p);
             }
 
             // ----- the round -----

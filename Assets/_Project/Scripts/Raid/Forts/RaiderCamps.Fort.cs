@@ -32,7 +32,7 @@ namespace Dustline.Raid
                     continue;
                 List<Vector2> doors = Houses.Openings(house);
                 FortPlanner.Yard yard = FortPlanner.Plan(house.Size, Remembered(p => MayBuild(house, p, exits)), doors, men, map.Difficulty > RaidDifficulty.Easy, random);
-                if (doors.Count == 0 || yard.Walls < FewestWalls || yard.Posts.Count < men - FortPlan.Inside(men) || yard.Gates.Count < 2 || !Houses.Reaches(start, On(house, yard.Gates[0])))
+                if (doors.Count == 0 || yard.Walls < FewestWalls || yard.Posts.Count < men - FortPlan.Inside(men) || yard.Gates.Count == 0 || yard.WaysIn < 2 || !Houses.Reaches(start, On(house, yard.Gates[0])))
                     continue;
                 fort = house;
                 SendAway(squads, house);
