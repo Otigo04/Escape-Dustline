@@ -24,7 +24,10 @@ namespace Dustline.Audio
         // Called by the AudioService, also while this component is off.
         public void Follow()
         {
-            limiter.Muted = UI.LoadingScreen.Showing;
+            // the first moments of a map still clean up
+            if (UI.LoadingScreen.Showing)
+                quietUntil = Time.unscaledTime + 0.7f;
+            limiter.Muted = Time.unscaledTime < quietUntil;
             if (enabled == !Direct)
                 return;
             if (!Direct)
@@ -43,6 +46,7 @@ namespace Dustline.Audio
         // dry, which is heard as a crackle.
         public static double LongestGap;
         long last;
+        float quietUntil;
 
         void OnAudioFilterRead(float[] data, int channels)
         {
