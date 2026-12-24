@@ -39,6 +39,13 @@ namespace Dustline.Loot
         [SerializeField] AmmoType ammoType = AmmoType.None;
         // Grenades: what happens when it is thrown.
         [SerializeField] GrenadeDefinition grenade;
+        // Sights and suppressors: the guns they go on (none = all), the share of the shot's noise a suppressor swallows, and
+        // whether a sight shows warm bodies in the dark (ThermalView).
+        [SerializeField] GunKinds fits;
+        [SerializeField, Range(0f, 0.9f)] float suppression;
+        [SerializeField] bool thermal;
+        // Worn gear: how fast it wears out, 1 = like everything else.
+        [SerializeField, Min(0f)] float wearRate = 1f;
         // Backpacks: the size of the inventory grid while it is worn, and the model part shown on the character.
         [SerializeField] Vector2Int carrySize;
         [SerializeField] string wornModel = "";
@@ -75,6 +82,11 @@ namespace Dustline.Loot
         public bool FireProof => fireProof;
 
         public GearModifiers Modifiers => modifiers;
+
+        public GunKinds Fits => fits;
+        public float Suppression => suppression;
+        public bool Thermal => thermal;
+        public float WearRate => wearRate > 0f ? wearRate : 1f;
 
         // Supplies: how long the effect of one piece lasts.
         public float EffectSeconds => Mathf.Max(0f, effectSeconds);
@@ -136,6 +148,18 @@ namespace Dustline.Loot
             item.tags = tags;
             item.modifiers = modifiers;
             item.effectSeconds = Mathf.Max(0f, effectSeconds);
+            return item;
+        }
+
+        // A sight or a suppressor.
+        public static ItemDefinition CreateAttachment(string id, EquipSlot slot, GunKinds fits, GearModifiers modifiers = default,
+            float suppression = 0f, float wearRate = 1f, bool thermal = false)
+        {
+            ItemDefinition item = CreateRuntime(id, ItemCategory.Equipment, Rarity.Rare, 1, id, equipSlot: slot, modifiers: modifiers);
+            item.fits = fits;
+            item.suppression = suppression;
+            item.wearRate = wearRate;
+            item.thermal = thermal;
             return item;
         }
     }

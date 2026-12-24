@@ -55,7 +55,7 @@ namespace Dustline.Profile
 
             foreach (var pair in slots)
                 if (pair.Value != null && GearWear.Wears(pair.Key))
-                    wear[pair.Key] = GearWear.Clamp(WearOf(pair.Key) + amount);
+                    wear[pair.Key] = GearWear.Clamp(WearOf(pair.Key) + amount * pair.Value.WearRate);
             Changed?.Invoke();
         }
 
@@ -84,11 +84,33 @@ namespace Dustline.Profile
             {
                 GearModifiers sum = default;
                 foreach (var pair in slots)
-                    if (pair.Value != null && !GearWear.IsBroken(WearOf(pair.Key)))
+                    if (Works(pair.Key, pair.Value))
                         sum += pair.Value.Modifiers;
                 return sum;
             }
         }
+
+        // the gun it is about, broken or not (Unity objects: no ?.)
+        WeaponDefinition HeldWeapon => WeaponItem != null ? WeaponItem.Weapon : null;
+
+        static float MuzzleShare(ItemDefinition item) => item != null ? item.Suppression : 0f;
+
+        // Worn, in one piece and, for a sight or suppressor, on a gun it fits.
+        bool Works(EquipSlot slot, ItemDefinition item) =>
+            item != null && !GearWear.IsBroken(WearOf(slot)) && (!WeaponFit.IsAttachment(slot) || WeaponFit.Fits(item, HeldWeapon));
+
+        // The sight or suppressor that does something right now, null without one, when it is broken or does not fit.
+        public ItemDefinition Attachment(EquipSlot slot)
+        {
+            ItemDefinition item = Get(slot);
+            return WeaponFit.IsAttachment(slot) && Works(slot, item) ? item : null;
+        }
+
+        // It is on, but does not go on the gun in the hand.
+        public bool IsMisfit(EquipSlot slot) => WeaponFit.IsAttachment(slot) && !WeaponFit.Fits(Get(slot), HeldWeapon);
+
+        // The share of a shot's noise the suppressor swallows, 0 without one.
+        public float Suppression => MuzzleShare(Attachment(EquipSlot.Muzzle));
 
         // The stacking rule on its own, for balance math: 1 - (1 - a)(1 - b)..., capped at ArmorCap.
         public static float Stack(params float[] pieces)

@@ -64,7 +64,17 @@ namespace Dustline.Player
             }
         }
 
-        public static string LabelOf(GrenadeDefinition grenade) =>
-            grenade.StunSeconds > 0f ? "Shock" : grenade.BurnDamage > 0f ? "Fire" : "Blast";
+        public static string LabelOf(GrenadeDefinition grenade)
+        {
+            switch (grenade.Kind)
+            {
+                case GrenadeKind.Smoke: return "Smoke";
+                case GrenadeKind.Flash: return "Flash";
+                case GrenadeKind.Decoy: return "Lure";
+                case GrenadeKind.Mine: return "Mine";
+                case GrenadeKind.Sticky: return "Sticky";
+                default: return grenade.StunSeconds > 0f ? "Shock" : grenade.BurnDamage > 0f ? "Fire" : "Blast";
+            }
+        }
     }
 }

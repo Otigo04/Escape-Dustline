@@ -16,7 +16,7 @@ namespace Dustline.Audio
 
         sealed class WeaponIds
         {
-            public string Kind, Close, Far;
+            public string Kind, Close, Far, Suppressed;
             public bool Casing, Automatic;
         }
 
@@ -58,6 +58,7 @@ namespace Dustline.Audio
                     Kind = kind,
                     Close = "shot_" + kind,
                     Far = "shot_" + kind + "_far",
+                    Suppressed = SoundIds.Suppressed(kind),
                     Casing = WeaponSound.EjectsCasing(kind),
                     Automatic = weapon.FireInterval < 0.2f
                 };
@@ -102,6 +103,21 @@ namespace Dustline.Audio
                 s.Play(s.Find(ids.Far), position, 1f, Random.Range(0.97f, 1.02f), 0.04f, false, true);
             else
                 s.Play(s.Find(ids.Close), position, 0.8f, 0.96f, 0.04f, false, false);
+        }
+
+        // The kinds of guns a suppressor fits have a recording of their own ("shot_<kind>_suppressed"). Until it is there the
+        // muffled distant one does it, quietly.
+        public static void SuppressedShot(WeaponDefinition weapon, Vector3 position)
+        {
+            AudioService s = S;
+            WeaponIds ids = Ids(weapon);
+            if (s == null || ids == null)
+                return;
+            SoundLibrary.Entry own = s.Find(ids.Suppressed);
+            if (own != null && own.clips != null && own.clips.Length > 0)
+                s.Play(own, position, 0.8f, 1f, 0.03f, false, false);
+            else
+                s.Play(s.Find(ids.Far), position, 0.35f, 1.12f, 0.04f, false, false);
         }
 
         // A shot from a fight somewhere far off, whoever fights there.

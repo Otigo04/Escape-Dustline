@@ -56,7 +56,7 @@ namespace Dustline.UI
             visual.Apply(state.Wardrobe.Look, catalog);
             var weapon = state.Equipment.WeaponItem;
             visual.SetWeapon(weapon != null ? weapon.WorldModel : null, GearLooks.TwoHanded(weapon),
-                Mastery.WeaponMastery.SkinOf(state, weapon));
+                Mastery.WeaponMastery.SkinOf(state, weapon), GearLooks.MuzzleModel(state.Equipment));
         }
 
         public void Rotate(float degrees) => yaw += degrees;

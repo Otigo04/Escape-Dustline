@@ -7,7 +7,7 @@ namespace Dustline.EditorTools
 {
     // Builds the scopes (docs/wirtschaft-katalog.md, "Optik"): worn in their own place next to the weapon, they give range and
     // let the player zoom out farther in the raid. The Weapon Dealer sells them, containers hold them by rarity. Safe to run
-    // again. The Thermal Scope is still to come: it needs enemies that glow at night.
+    // again. The other sights and the suppressors: GadgetBuilder.
     public static class ScopeBuilder
     {
         const string Icons = "Assets/_Project/Resources/Icons";

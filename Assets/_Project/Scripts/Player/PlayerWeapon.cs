@@ -115,6 +115,9 @@ namespace Dustline.Player
             if (equipped != null)
                 weapon = equipped;
 
+            if (!TryGetComponent(out ThermalView _))
+                gameObject.AddComponent<ThermalView>();
+
             // Armor lowers the damage the player takes.
             if (worn != null)
                 health.DamageTakenMultiplier = GearEffects.DamageTaken(worn, RaidManager.Instance != null ? RaidManager.Instance.Buffs : null);
@@ -276,6 +279,8 @@ namespace Dustline.Player
             {
                 if (other == null || other.IsDead || other.Team == health.Team || !Storeys.SameFeet(transform, other.transform))
                     continue;
+                if (SmokeCloud.Blocks(transform.position, other.transform.position))
+                    continue;
                 Vector3 target = other.transform.position + Vector3.up * 0.9f;
                 if (Physics.Linecast(eye, target, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)
                     && hit.transform != other.transform && !hit.transform.IsChildOf(other.transform))
@@ -420,9 +425,11 @@ namespace Dustline.Player
                     projectile.HitTarget += OnHit;
             }
 
-            CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : shot, health.Team, weapon);
+            Equipment gear = GearEffects.Worn;
+            float suppression = gear != null ? gear.Suppression : 0f;
+            CombatFx.Muzzle(origin, weapon.Pellets > 1 ? aimed : shot, health.Team, weapon, suppression > 0f);
             // a shot is heard by the squads around
-            NoiseBus.Emit(transform.position, NoiseBus.PlayerShot * weapon.NoiseScale * (state != null ? state.Tree.NoiseMultiplier : 1f) * GearEffects.Noise);
+            NoiseBus.Emit(transform.position, GearEffects.ShotNoise(weapon.NoiseScale, (state != null ? state.Tree.NoiseMultiplier : 1f) * GearEffects.Noise, suppression));
 
             if (UsesAmmo && !Dustline.Cheats.CheatFlags.InfiniteAmmo)
                 rounds.Spend();
@@ -498,7 +505,8 @@ namespace Dustline.Player
                 float bestDistance = range;
                 foreach (Health other in Health.Active)
                 {
-                    if (other.Team == health.Team || other.IsDead || !Storeys.SameFeet(transform, other.transform))
+                    if (other.Team == health.Team || other.IsDead || !Storeys.SameFeet(transform, other.transform)
+                        || SmokeCloud.Blocks(transform.position, other.transform.position))
                         continue;
 
                     float d = Vector3.Distance(other.transform.position, position);

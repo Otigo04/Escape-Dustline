@@ -102,24 +102,30 @@ namespace Dustline.Combat
         public static float RingHeight(Vector3 to) => Storeys.GroundAt(to, 0f) + 0.07f;
         public static float BlastHeight(Vector3 to) => Storeys.GroundAt(to, 0f) + 0.3f;
 
-        void Build()
+        // The thing itself, also for what stays on the ground after the throw.
+        public static Transform ModelOf(GrenadeDefinition definition, Transform parent)
         {
             GameObject model;
             if (definition.Model != null)
             {
-                model = Instantiate(definition.Model, transform);
+                model = Instantiate(definition.Model, parent);
                 model.transform.localScale *= 1.8f;
             }
             else
             {
                 model = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                model.transform.SetParent(transform, false);
+                model.transform.SetParent(parent, false);
                 model.transform.localScale = Vector3.one * 0.25f;
             }
 
             foreach (Collider c in model.GetComponentsInChildren<Collider>())
                 Destroy(c);
-            body = model.transform;
+            return model.transform;
+        }
+
+        void Build()
+        {
+            body = ModelOf(definition, transform);
 
             var ringObject = new GameObject("Blast Ring");
             ringObject.transform.SetParent(transform, false);
@@ -168,8 +174,14 @@ namespace Dustline.Combat
 
         void Explode()
         {
-            if (SpecialGrenades.Explode(definition, to, team, faction, source, Hit)) { Destroy(gameObject); return; }
+            if (!SpecialGrenades.Explode(definition, to, team, faction, source, Hit))
+                BlastAt(definition, to, team, faction, source, Hit);
+            Destroy(gameObject);
+        }
 
+        // The blast of a grenade or a placed charge: hurts everyone this side may hurt, breaks cover, throws bodies.
+        public static void BlastAt(GrenadeDefinition definition, Vector3 to, Team team, Faction faction, GameObject source, System.Action<Health> hit)
+        {
             Vector3 centre = to;
             centre.y = BlastHeight(to);
             NoiseBus.Emit(to, NoiseBus.Explosion);
@@ -186,13 +198,12 @@ namespace Dustline.Combat
                 offset.y = 0f;
                 float damage = definition.DamageAt(offset.magnitude);
                 if (damage > 0f && !Blast.Shielded(to, health) && health.TakeDamage(new DamageInfo(damage, team, health.transform.position, source, DamageFlags.Explosive, faction)))
-                    Hit?.Invoke(health);
+                    hit?.Invoke(health);
             }
 
             Destructible.BlastAll(to, definition.Damage, definition.Radius, source);
             Blast.Throw(to, definition.Radius, thrown);
             CombatFx.Explosion(centre, definition.Radius);
-            Destroy(gameObject);
         }
     }
 }

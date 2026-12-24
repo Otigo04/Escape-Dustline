@@ -9,7 +9,7 @@ namespace Dustline.UI
     // The locker: what the character wears into the raid, with the numbers that follow from it.
     public class EquipmentWindow : HubWindow
     {
-        static readonly EquipSlot[] Slots = { EquipSlot.Weapon, EquipSlot.Optic, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
+        static readonly EquipSlot[] Slots = { EquipSlot.Weapon, EquipSlot.Optic, EquipSlot.Muzzle, EquipSlot.Head, EquipSlot.Body, EquipSlot.Feet, EquipSlot.Backpack };
 
         public override string Title => "Equipment";
         public override bool Wide => true;
@@ -71,6 +71,8 @@ namespace Dustline.UI
             name.style.color = RarityColors.Get(item.Rarity);
             card.Add(name);
             card.Add(UiKit.Text(WindowParts.StatsText(item), "slot-sub"));
+            if (Ctx.State.Equipment.IsMisfit(slot))
+                card.Add(UiKit.Text("Does not fit this weapon", "slot-misfit"));
 
             // the starting weapon can be swapped but a character always holds something
             card.Add(UiKit.Btn("Take off", () => Unequip(slot), "btn-small"));

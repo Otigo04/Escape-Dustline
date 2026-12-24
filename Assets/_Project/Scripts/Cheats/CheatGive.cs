@@ -52,7 +52,7 @@ namespace Dustline.Cheats
         {
             if (item == null)
                 return "Other";
-            if (item.EquipSlot == EquipSlot.Weapon)
+            if (item.EquipSlot == EquipSlot.Weapon || WeaponFit.IsAttachment(item.EquipSlot))
                 return "Weapons";
             if (item.EquipSlot == EquipSlot.Backpack)
                 return "Backpacks";

@@ -72,7 +72,7 @@ namespace Dustline.UI
                 return Kind.Ammo;
             if (item.Category == ItemCategory.Throwable)
                 return Kind.Grenades;
-            if (item.EquipSlot == EquipSlot.Weapon)
+            if (item.EquipSlot == EquipSlot.Weapon || WeaponFit.IsAttachment(item.EquipSlot))
                 return Kind.Weapons;
             return item.EquipSlot == EquipSlot.Backpack ? Kind.Packs : Kind.Armor;
         }

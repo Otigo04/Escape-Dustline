@@ -1,3 +1,4 @@
+using Dustline.Combat;
 using Dustline.Loot;
 using Dustline.Profile;
 using Dustline.Save;
@@ -31,6 +32,19 @@ namespace Dustline.Raid
         public static float Damage => 1f + Now.Damage;
         public static float Noise => 1f - Now.Noise;
         public static float WeaponRange => 1f + Now.Range;
+
+        // The gear that counts right now: the raid's own, else the saved one.
+        public static Equipment Worn => RaidManager.Instance != null ? RaidManager.Instance.Gear : GameSession.Current?.Equipment;
+
+        // A suppressed shot is still a shot: somebody this close always hears it.
+        public const float QuietestShot = 5f;
+
+        // How far a shot of the player is heard, in metres.
+        public static float ShotNoise(float weaponNoise, float multipliers, float suppression)
+        {
+            float loud = NoiseBus.PlayerShot * weaponNoise * multipliers;
+            return suppression <= 0f ? loud : Mathf.Min(loud, Mathf.Max(QuietestShot, loud * (1f - suppression)));
+        }
 
         // The part of the damage that gets through armor and stims. They stack like armor pieces, up to the same cap.
         public static float DamageTaken(Equipment worn, ActiveBuffs buffs = null)

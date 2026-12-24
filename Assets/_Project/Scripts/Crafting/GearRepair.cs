@@ -13,7 +13,7 @@ namespace Dustline.Crafting
         NotEnoughCoins
     }
 
-    // Repairs worn gear in the forges (GearWear): the weapon forge repairs weapons, the armor forge armor. Coins only, no
+    // Repairs worn gear in the forges (GearWear): the weapon forge repairs weapons and suppressors, the armor forge armor. Coins only, no
     // waiting. Covers the worn gear and the pieces lying in the backpack and the storage.
     public static class GearRepair
     {
@@ -35,7 +35,8 @@ namespace Dustline.Crafting
         {
             if (!GearWear.Wears(item))
                 return false;
-            return workshop == Workshop.WeaponForge ? item.EquipSlot == EquipSlot.Weapon : item.EquipSlot != EquipSlot.Weapon;
+            bool gun = item.EquipSlot == EquipSlot.Weapon || item.EquipSlot == EquipSlot.Muzzle;
+            return workshop == Workshop.WeaponForge ? gun : !gun;
         }
 
         // Everything this forge can repair: worn pieces first, then the backpack, then the storage.

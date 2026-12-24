@@ -29,6 +29,8 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 - **Der Season Pass lohnt sich:** Waffen, Rüstung und Vorteile, die für immer bleiben.
 - **Neue Musik und Sounds** beim ersten Start, bei einer geschafften Extraction und an Schlössern.
 - **Neuer Shop** mit Build, SHOP und Trading, dazu Bundles. Das Founder Bundle hat einen Skin für alle Waffen, den es sonst nicht gibt.
+- **Taktik statt nur Bumm:** Rauchgranate, Blendgranate, Lärmdose, Haftbombe und Mine. Im Rauch verlieren dich die Raider und schießen dorthin, wo du eben noch warst.
+- **Vier neue Visiere** (Holo, 3x, 6x, Wärmebild) **und drei Schalldämpfer** mit eigenem Platz an der Waffe. Gedämpfte Schüsse hört nur, wer nah dran ist.
 
 ---
 

@@ -62,6 +62,15 @@ namespace Dustline.Enemies
         public const float MostPerHit = 0.7f;
 
         public static Level Current { get; private set; } = Neutral;
+        // of the raid map that is loaded, null everywhere else (camp, arena, tests)
+        public static RaidDifficulty? Difficulty { get; private set; }
+
+        static void Enter(string scene)
+        {
+            Current = Of(scene);
+            RaidMap map = Cheats.ArenaSession.Active ? null : RaidMaps.ForScene(scene);
+            Difficulty = map != null ? map.Difficulty : (RaidDifficulty?)null;
+        }
 
         public static Level For(string mapId, int playerLevel)
         {
@@ -86,18 +95,19 @@ namespace Dustline.Enemies
         static void Hook()
         {
             Current = Neutral;
+            Difficulty = null;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         // Play pressed in a raid scene.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void First() => Current = Of(SceneManager.GetActiveScene().name);
+        static void First() => Enter(SceneManager.GetActiveScene().name);
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (mode == LoadSceneMode.Single)
-                Current = Of(scene.name);
+                Enter(scene.name);
         }
 
         // What a hit on this body really takes: amount after armor and everything else.

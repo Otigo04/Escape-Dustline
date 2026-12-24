@@ -327,3 +327,17 @@ SOUNDS.update({
     # the second part of the trailer piece starts at full strength
     "sting_start": dict(to=L, n=1, max=14, gain=6, low=28, slow=True, airy=True, bright=True, denoise=0, air=0.0, **{"from": [[dict(f="generic_trailer", cut=[82.05, 95.0], denoise=0, out=5.0)]]}),
 })
+
+# ---- grenades, mines and suppressors. "game_" = our own finished sounds (Audio/Sfx) as raw material, "synth_beep" = two plain tones
+SOUNDS.update({
+    "shot_pistol_suppressed": dict(to=W, n=2, max=0.4, gain=-9, lp=3400, shrill=-8, airy=True, **{"from": [[dict(f="game_shot_pistol_01", cut=[0, 0.16], out=0.11, lp=1500, denoise=0), dict(f="game_steam_hiss_01", cut=[0.1, 0.24], out=0.12, db=-11, denoise=0), dict(f="game_reload_slide_01", at=0.05, db=-12, out=0.05, denoise=0)]] * 2}),
+    "shot_smg_suppressed": dict(to=W, n=3, max=0.3, gain=-9, lp=3600, shrill=-8, airy=True, **{"from": [[dict(f="game_shot_smg_01", cut=[0, 0.12], out=0.08, lp=1800, denoise=0), dict(f="game_steam_hiss_01", cut=[0.1, 0.2], out=0.09, db=-12, denoise=0)]] * 3}),
+    "shot_rifle_suppressed": dict(to=W, n=3, max=0.5, gain=-7, lp=2800, shrill=-8, airy=True, **{"from": [[dict(f="game_shot_rifle_01", cut=[0, 0.22], out=0.16, lp=1100, denoise=0), dict(f="game_steam_hiss_01", cut=[0.1, 0.28], out=0.16, db=-10, denoise=0)]] * 3}),
+    "shot_sniper_suppressed": dict(to=W, n=2, max=0.7, gain=-5, lp=2200, shrill=-8, airy=True, **{"from": [[dict(f="game_shot_sniper_01", cut=[0, 0.34], out=0.26, lp=800, denoise=0), dict(f="game_steam_hiss_01", cut=[0.1, 0.34], out=0.2, db=-11, denoise=0)]] * 2}),
+    "smoke_hiss": dict(to=L, n=1, max=3.2, gain=-4, slow=True, airy=True, lp=4200, shrill=-8, **{"from": [[dict(f="game_explosion_01", cut=[0, 0.22], out=0.16, lp=700, db=-3, denoise=0), dict(f="game_gas_leak_01", at=0.08, cut=[0, 3.0], out=1.6, db=-4, denoise=0)]]}),
+    "flashbang_bang": dict(to=W, n=1, max=1.6, gain=-1, lp=5200, shrill=-6, airy=True, **{"from": [[dict(f="game_shot_rifle_01", cut=[0, 0.3], out=0.2, denoise=0), dict(f="game_explosion_01", cut=[0, 1.5], out=0.9, db=-3, hp=140, pitch=4, denoise=0)]]}),
+    "decoy_ring": dict(to=L, n=2, max=1.0, gain=-3, slow=True, airy=True, bright=True, lp=5200, shrill=-6, **{"from": [[dict(f="game_furnace_bell_01", cut=[0, 0.16], out=0.1, pitch=p, denoise=0, at=[0, 0.07, 0.14, 0.21, 0.28, 0.35, 0.42, 0.49, 0.56, 0.63, 0.7])] for p in (9, 8)]}),
+    "mine_arm": dict(to=L, n=1, max=0.7, gain=-9, slow=True, airy=True, bright=True, **{"from": [[dict(f="game_grenade_pin_01", cut=[0, 0.2], out=0.08, denoise=0), dict(f="synth_beep_a", at=0.28, db=-9, denoise=0), dict(f="synth_beep_b", at=0.44, db=-9, denoise=0)]]}),
+    "charge_beep": dict(to=L, n=1, max=0.2, gain=-10, airy=True, bright=True, **{"from": [[dict(f="synth_beep_b", denoise=0)]]}),
+    "sticky_attach": dict(to=L, n=2, max=0.45, gain=-5, airy=True, lp=3600, **{"from": [[dict(f="game_fish_slap_01", pitch=-2, denoise=0), dict(f="game_dry_fire_01", at=0.03, db=-10, denoise=0)]] * 2}),
+})

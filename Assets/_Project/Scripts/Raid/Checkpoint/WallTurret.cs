@@ -135,7 +135,7 @@ namespace Dustline.Raid
         bool Sees(Health player)
         {
             Vector3 at = player.transform.position;
-            if (player.IsDead || !TurretRules.InArc(transform.position, yaw, at) || SearchlightRules.UnderRoof(at))
+            if (player.IsDead || !TurretRules.InArc(transform.position, yaw, at) || SmokeCloud.Blocks(transform.position, at) || SearchlightRules.UnderRoof(at))
                 return false;
             Vector3 from = Muzzle(at - transform.position);
             return !Physics.Linecast(from, at, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore) || hit.collider.GetComponentInParent<Health>() == player;

@@ -91,6 +91,21 @@ namespace Dustline.Enemies
 
         public static bool Carries(bool hasOwn, EnemyRank rank, EnemyRole role, EnemyTier tier) =>
             hasOwn || (rank == EnemyRank.Raider && tier != EnemyTier.Standard && (role == EnemyRole.Gunner || role == EnemyRole.Stormer));
+
+        // The same men throw a flashbang now and then, on hard maps and above: rarely, one in the whole raid at a time, and
+        // with the arc and the shout of every other grenade. Smoke they do not use.
+        public const float FlashChance = 0.35f;
+        public const float FlashPause = 25f;
+
+        public static bool CarriesFlash(Raid.RaidDifficulty? difficulty, EnemyRank rank, EnemyRole role, EnemyTier tier) =>
+            difficulty >= Raid.RaidDifficulty.Hard && Carries(false, rank, role, tier);
+
+        // From the item, so no enemy asset has to point at it. Null until "Dustline > Build Gadgets" has run.
+        public static GrenadeDefinition Flashbang()
+        {
+            Loot.ItemCatalog catalog = Resources.Load<Loot.ItemCatalog>("ItemCatalog");
+            return catalog != null && catalog.TryGet("flashbang", out Loot.ItemDefinition item) && item != null ? item.Grenade : null;
+        }
     }
 
     // The fight between factions the raid sets up now and then: a squad that is doing nothing walks over to a hostile
