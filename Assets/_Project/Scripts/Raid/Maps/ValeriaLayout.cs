@@ -385,7 +385,7 @@ namespace Dustline.Raid
             // village: chapel, houses, store, ruin and its cellar
             new ContainerSpot("Suitcase", ValeriaZone.Village, -22f, -1.5f), new ContainerSpot("MedicalBox", ValeriaZone.Village, -20f, 6.5f),
             new ContainerSpot("DuffelBag", ValeriaZone.Village, -12.34f, 17.86f, 0f), new ContainerSpot("Toolbox", ValeriaZone.Village, -21.75f, 17.86f, 0f),
-            new ContainerSpot("MedicalBox", ValeriaZone.Village, -9.14f, 18.55f, 90f), new ContainerSpot("SupplyCrate", ValeriaZone.Village, -43.89f, 39.14f, 160f),
+            new ContainerSpot("MedicalBox", ValeriaZone.Village, -9.14f, 18.55f, 90f), new ContainerSpot("SupplyCrate", ValeriaZone.Village, -42.01f, 33.97f, 70f),
             new ContainerSpot("Suitcase", ValeriaZone.Village, -37.54f, 33.7f, 340f), new ContainerSpot("DuffelBag", ValeriaZone.Village, -3.5f, 9f),
 
             // guard post
@@ -399,16 +399,16 @@ namespace Dustline.Raid
 
             // Build 5: two in every new building (the middle and a free corner, make_suburbs_kit.furnish), a second
             // one in two village houses, small finds outside (scrapyard, sandbags, wrecks)
-            new ContainerSpot("Suitcase", ValeriaZone.Roadside, -11.39f, -38.81f, 238f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, -10.87f, -43.24f, 328f),
+            new ContainerSpot("Suitcase", ValeriaZone.Roadside, -11.39f, -38.81f, 238f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, -13.49f, -40.46f, 328f),
             new ContainerSpot("Toolbox", ValeriaZone.Roadside, -35.22f, -47.79f, 159f), new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -27.3f, -45.69f, 249f),
             new ContainerSpot("MedicalBox", ValeriaZone.Village, -1.86f, -3.34f, 270f), new ContainerSpot("Footlocker", ValeriaZone.Village, -8.14f, -6.95f, 90f),
-            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -46.97f, -5.41f, 108f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -42.42f, -10.15f, 18f),
+            new ContainerSpot("SupplyCrate", ValeriaZone.Village, -46.97f, -5.41f, 108f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -43.32f, -7.75f, 288f),
             new ContainerSpot("Suitcase", ValeriaZone.Village, -34.13f, 7.81f, 213f), new ContainerSpot("Footlocker", ValeriaZone.Village, -37.98f, 4.01f, 33f),
             new ContainerSpot("DuffelBag", ValeriaZone.Village, -33.01f, 24.61f, 213f), new ContainerSpot("Footlocker", ValeriaZone.Village, -39.05f, 25.94f, 123f),
             new ContainerSpot("Footlocker", ValeriaZone.Village, 9.86f, 16.5f, 90f), new ContainerSpot("MedicalBox", ValeriaZone.Village, 15.14f, 17.34f, 270f),
-            new ContainerSpot("Suitcase", ValeriaZone.Village, -14.53f, 31.4f, 68f), new ContainerSpot("Footlocker", ValeriaZone.Village, -14.65f, 37.8f, 158f),
+            new ContainerSpot("Suitcase", ValeriaZone.Village, -9.38f, 31.33f, 338f), new ContainerSpot("Footlocker", ValeriaZone.Village, -12.38f, 35.91f, 68f),
             new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 23.34f, -43.36f, 180f), new ContainerSpot("ScrapPile", ValeriaZone.Farmstead, 29.64f, -44.22f, 270f),
-            new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 47.42f, -1.15f, 245f), new ContainerSpot("MedicalBox", ValeriaZone.GuardPost, 47.4f, -5.61f, 335f),
+            new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 47.42f, -1.15f, 245f), new ContainerSpot("MedicalBox", ValeriaZone.GuardPost, 45.14f, -2.53f, 335f),
             new ContainerSpot("SupplyCrate", ValeriaZone.Farmstead, 34f, -11.5f), new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 32f, -14.5f),
             new ContainerSpot("Footlocker", ValeriaZone.Village, -11.36f, 24.14f, 270f), new ContainerSpot("Footlocker", ValeriaZone.Village, -26.03f, 21.76f, 270f),
             new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -2.5f, -42.5f), new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -5f, -47.5f),
@@ -418,9 +418,9 @@ namespace Dustline.Raid
             // layout B: the new houses (both town houses, the terrace, the smithy, the house at the crossing)
             new ContainerSpot("Suitcase", ValeriaZone.Village, 10.07f, -0.64f, 0f), new ContainerSpot("Footlocker", ValeriaZone.Village, 14.55f, -0.64f, 0f),
             new ContainerSpot("MedicalBox", ValeriaZone.Village, 15.79f, 12.64f, 180f), new ContainerSpot("Footlocker", ValeriaZone.Village, 9.59f, 12.64f, 180f),
-            new ContainerSpot("DuffelBag", ValeriaZone.Village, 9.72f, 34.13f, 338f), new ContainerSpot("Footlocker", ValeriaZone.Village, 4.42f, 44.72f, 338f),
+            new ContainerSpot("DuffelBag", ValeriaZone.Village, 6.3f, 35.12f, 248f), new ContainerSpot("Footlocker", ValeriaZone.Village, 1.85f, 46.27f, 248f),
             new ContainerSpot("Toolbox", ValeriaZone.GuardPost, 20.86f, 4.21f, 90f), new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 27.16f, 3.36f, 0f),
-            new ContainerSpot("Suitcase", ValeriaZone.Roadside, 10.32f, -17.58f, 297f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, 11.02f, -11.42f, 207f),
+            new ContainerSpot("Suitcase", ValeriaZone.Roadside, 10.32f, -17.58f, 297f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, 8.75f, -15.32f, 27f),
 
             // only in some raids (Variants)
             new ContainerSpot("DuffelBag", ValeriaZone.Farmstead, 47f, -51f, 0f, "camp_mill"), new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 45.2f, -44.7f, 0f, "camp_mill"),

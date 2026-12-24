@@ -796,7 +796,7 @@ namespace Dustline.Raid
             new ContainerSpot("Footlocker", Allee, 39.14f, -42.93f, 270f), new ContainerSpot("Footlocker", Allee, 56.36f, -1.39f, 90f),
             new ContainerSpot("Footlocker", Allee, 51.34f, -27.39f, 0f), new ContainerSpot("DuffelBag", SuburbsZone.SunsetHeights, -62.36f, 73.27f, 270f),
             new ContainerSpot("AmmoCan", Allee, -4.5f, -18.8f), new ContainerSpot("ScrapPile", Allee, 9.8f, -15.5f),
-            new ContainerSpot("AmmoCan", SuburbsZone.Park, -55f, 16.5f), new ContainerSpot("AmmoCan", SuburbsZone.Supermarket, 31.48f, 38.14f, 180f),
+            new ContainerSpot("AmmoCan", SuburbsZone.Park, -55f, 16.5f), new ContainerSpot("AmmoCan", SuburbsZone.Supermarket, 32.7f, 38.39f, 180f),
             new ContainerSpot("ScrapPile", SuburbsZone.Entrance, 16f, -62.5f), new ContainerSpot("AmmoCan", Allee, 2f, -48f),
             new ContainerSpot("ScrapPile", SuburbsZone.Park, -52.5f, 27f), new ContainerSpot("AmmoCan", Allee, 73.1f, -10.3f),
             new ContainerSpot("ScrapPile", Allee, 30f, -37f), new ContainerSpot("Footlocker", SuburbsZone.Park, -76.4f, -9.57f, 0f),

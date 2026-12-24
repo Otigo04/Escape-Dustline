@@ -46,6 +46,10 @@ MonoBehaviour:
   size: {x: 1, y: 1}
   ammoType: 0
   grenade: {fileID: 0}
+  fits: 0
+  suppression: 0
+  thermal: 0
+  wearRate: 1
   carrySize: {x: 0, y: 0}
   wornModel: 
   wornColor: {r: 1, g: 1, b: 1, a: 1}
