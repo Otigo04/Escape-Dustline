@@ -655,6 +655,13 @@ def ranger_house(r):
     # ---- the room: bed and stove, the desk with the radio under the wall of the missing
     rug(r, -.6, .5, 2.6, 1.7, ("pine", "cream_d", "pine_l"))
     bed(r, -3.0, 1.75, 180, "pine_l", w=1.1)
+    # his bedroom: a wall one looks over (the camera stands above), solid up to the ceiling like the inner walls of the houses
+    for z0, z1 in ((.65, ZB - .25), (ZF + .25, -.75)):
+        bx(r, (.12, 1.15, z1 - z0), (-2.1, .575, (z0 + z1) / 2), "plank_d")
+        bx(r, (.16, .06, z1 - z0 + .02), (-2.1, 1.18, (z0 + z1) / 2), "log_d")
+        col(r, "Inner", (.12, 2.4, z1 - z0), (-2.1, 1.2, (z0 + z1) / 2))
+    for z in (.65, -.75):
+        bx(r, (.2, 1.3, .14), (-2.1, .65, z), "log_l")
     stove(r, lamp, 3.05, 2.2, pipe=2.72)
     firewood(r, 3.3, 1.0, .9, .5, 90, 8, .4)
     p = table(r, .75, 2.32, 2.2, .75)

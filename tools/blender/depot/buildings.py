@@ -1067,6 +1067,11 @@ def signal_box(r):
     s(r, (x - .57, 1.05, -2.15), (x - .57, 4.2, 1.1), .05, "brass_d")
     for z, y in ((-2.1, .2), (-.5, 1.7)):
         s(r, (x - .56, y, z), (x - .56, y + .95, z), .09, "bottle_d")
+    # nailed up: the room above is shut, nobody shall try the stairs
+    for e in (-1, 1):
+        bx(r, (.1, 1.6, .1), (x + e * .52, .8, -2.3), "wood_d")
+    for y, a in ((.5, 7), (.95, -8), (1.35, 4)):
+        b(r, (1.3, .17, .05), (x, y, -2.36), "wood_l", bevel=0, rot=(0, 0, a))
     rails(r, [(x - .6, 1.1), (x - .6, 2.38)], 3.3, "brass_d", .95, mid=False)
     s(r, (x - .6, 4.25, 2.38), (x + .55, 4.25, 2.38), .07, "brass_d")
     ds = Side(r, "x", -1, W - cx)
@@ -1127,7 +1132,7 @@ def hump_tower(r):
         s(r, (x, 10.3, z), (x, 10.75, z), .08, "soot")
         b(r, (.62, .42, .3), (x, 10.85, z), "soot", bevel=0, rot=(18, a, 0))
         b(r, (.5, .3, .1), (x + math.sin(w) * .15, 10.8, z + math.cos(w) * .15), "glow_white", bevel=0, rot=(18, a, 0))
-    # a stair winds round the stem
+    # a stair winds round the stem; its lowest metre is gone and what is left is nailed up
     n, y0, y1 = 26, .95, 6.9
     F = []
     turn = lambda t: math.radians(200 + 400 * t)
@@ -1139,6 +1144,11 @@ def hump_tower(r):
               ([(q[2][0], y, q[2][1]), (q[3][0], y, q[3][1]), (q[3][0], y - .22, q[3][1]), (q[2][0], y - .22, q[2][1])], "bottle", (q[2][0], 0, q[2][1])),
               ([(q[0][0], y, q[0][1]), (q[3][0], y, q[3][1]), (q[3][0], y - .22, q[3][1]), (q[0][0], y - .22, q[0][1])], "bottle_l", (-math.cos(a0), 0, math.sin(a0)))]
     skin(r, F)
+    ca = turn(-.01)
+    for R_ in (.98, 1.9):
+        bx(r, (.09, 1.7, .09), (math.sin(ca) * R_, y0 + .75, math.cos(ca) * R_), "wood_d", rot_y=110)
+    for y, tilt in ((1.3, 6), (1.75, -7), (2.2, 5)):
+        b(r, (1.15, .17, .05), (math.sin(ca) * 1.42, y, math.cos(ca) * 1.42), "wood_l", bevel=0, rot=(0, 110, tilt))["held"] = True
     prev = None
     for i in range(0, n + 1, 2):
         t = i / n

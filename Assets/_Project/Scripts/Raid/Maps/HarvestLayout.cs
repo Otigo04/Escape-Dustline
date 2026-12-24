@@ -404,14 +404,14 @@ namespace Dustline.Raid
         {
             // roadside: behind the fruit stand, at the bus stop, around the tipped truck, in and behind the fuel stop
             C("SupplyCrate", HarvestZone.Roadside, -63.6f, -58.4f), C("Suitcase", HarvestZone.Roadside, -41.6f, -69f), C("DuffelBag", HarvestZone.Roadside, -20.5f, -71.2f),
-            C("ScrapPile", HarvestZone.Roadside, -15.5f, -79.8f), C("Toolbox", HarvestZone.Roadside, -4.6f, -58.4f), C("MedicalBox", HarvestZone.Roadside, 4.6f, -58.4f),
+            C("ScrapPile", HarvestZone.Roadside, -15.5f, -79.8f), C("Toolbox", HarvestZone.Roadside, -4.6f, -58.4f), C("MedicalBox", HarvestZone.Roadside, 0.84f, -61.64f, 0f),
             C("Footlocker", HarvestZone.Roadside, -9.4f, -57f), C("AmmoCan", HarvestZone.Roadside, 58.5f, -71.2f), C("DuffelBag", HarvestZone.Roadside, 61.5f, -79.8f),
             C("Footlocker", HarvestZone.Roadside, -77.5f, -79.8f),
             // inside the bale fort on the stubble, and the cart left between the rows
             C("SupplyCrate", HarvestZone.Roadside, 5f, -36.4f, 180f), C("ScrapPile", HarvestZone.Roadside, -7.5f, -47.5f), C("Footlocker", HarvestZone.Roadside, 16.5f, -50.5f),
 
             // homestead: farmhouse, barn (hayloft side and the corner behind the gate), workshop, hen yard, garden, orchard
-            C("MedicalBox", HarvestZone.Homestead, -46.1f, -38f), C("Suitcase", HarvestZone.Homestead, -45.5f, -44f), C("SupplyCrate", HarvestZone.Homestead, -31.4f, -24.2f),
+            C("MedicalBox", HarvestZone.Homestead, -50.14f, -47.07f, 90f), C("Suitcase", HarvestZone.Homestead, -48.81f, -37.31f, 180f), C("SupplyCrate", HarvestZone.Homestead, -31.4f, -24.2f),
             C("Toolbox", HarvestZone.Homestead, -41.7f, -26.4f), C("AmmoCan", HarvestZone.Homestead, -31.2f, -30.4f), C("Toolbox", HarvestZone.Homestead, -20.2f, -44f),
             C("SupplyCrate", HarvestZone.Homestead, -22.2f, -38f), C("Footlocker", HarvestZone.Homestead, -65.2f, -30.6f), C("Footlocker", HarvestZone.Homestead, -58.6f, -51.6f),
             C("Suitcase", HarvestZone.Homestead, -76.5f, -49.5f), C("DuffelBag", HarvestZone.Homestead, -59.5f, -20.5f),
@@ -433,13 +433,13 @@ namespace Dustline.Raid
             C("AmmoCan", HarvestZone.Fairground, -50.5f, 17.5f), C("Suitcase", HarvestZone.Fairground, -56.4f, 5.8f),
 
             // the graveyard: in the office, in the cabs and between the wrecks
-            C("WeaponCase", HarvestZone.Graveyard, 74f, 15.8f), C("Toolbox", HarvestZone.Graveyard, 76.7f, 13.5f), C("SupplyCrate", HarvestZone.Graveyard, 48.2f, 19.8f),
+            C("WeaponCase", HarvestZone.Graveyard, 72.85f, 18.94f, 180f), C("Toolbox", HarvestZone.Graveyard, 76f, 12.66f, 0f), C("SupplyCrate", HarvestZone.Graveyard, 48.2f, 19.8f),
             C("Toolbox", HarvestZone.Graveyard, 78.6f, -1.6f), C("DuffelBag", HarvestZone.Graveyard, 70.6f, -12.8f), C("ScrapPile", HarvestZone.Graveyard, 47.9f, -2.2f),
             C("ScrapPile", HarvestZone.Graveyard, 66.8f, 9f), C("AmmoCan", HarvestZone.Graveyard, 55f, 11.2f), C("MedicalBox", HarvestZone.Graveyard, 56f, -12.9f),
 
             // the airstrip: hangar, office, the plane's hold, under the windmill, a hole in the sunflowers
             C("SupplyCrate", HarvestZone.Airstrip, -35.4f, 61.4f), C("Toolbox", HarvestZone.Airstrip, -36f, 69f), C("WeaponCase", HarvestZone.Airstrip, -34.8f, 65.4f, 270f),
-            C("MedicalBox", HarvestZone.Airstrip, -52f, 49.5f), C("Footlocker", HarvestZone.Airstrip, -49.7f, 52.2f), C("DuffelBag", HarvestZone.Airstrip, -62f, 69.6f),
+            C("MedicalBox", HarvestZone.Airstrip, -49.72f, 53.14f, 180f), C("Footlocker", HarvestZone.Airstrip, -53.36f, 45.86f, 0f), C("DuffelBag", HarvestZone.Airstrip, -62f, 69.6f),
             C("Suitcase", HarvestZone.Airstrip, -78.4f, 53.4f), C("AmmoCan", HarvestZone.Airstrip, -45.4f, 78f),
 
             // the Cathedral: the offerings before the idol, the sacks in the west aisle, the yard and the train

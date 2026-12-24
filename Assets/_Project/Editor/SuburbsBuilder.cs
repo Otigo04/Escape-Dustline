@@ -124,7 +124,8 @@ namespace Dustline.EditorTools
                     RoomOf(b, out Vector3 roomCenter, out Vector2 roomSize);
                     BuildingFloors.Lower(placed, roomCenter, b.Yaw, roomSize);
                     GroundLook.LayFloor(placed, b.Yaw, b.Kind.ToString(), SuburbsMeshMerge.Store);
-                    if (b.Enterable)
+                    // a building with a floor plan is furnished by its model
+                    if (b.Enterable && HousePlans.Of(SuburbsKit.LandmarkModel(b.Kind)) == null)
                         interior.AddRange(InteriorDressing.Plan(placed, roomCenter, b.Yaw, roomSize, b.Kind.ToString(), ContainersIn(roomCenter, b.Yaw, roomSize), b.Id, false));
                     var panes = SuburbsWindowGlow.Collect(placed);
                     SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(roomCenter, b.Yaw, roomSize));
@@ -149,7 +150,8 @@ namespace Dustline.EditorTools
                     BuildingFloors.Lower(placed, p.Center, p.Yaw, p.HouseSize);
                     SwingDoorBuilder.Hang(placed, p.Center, p.Yaw, p.HouseSize, SuburbsLayout.DoorsOf(p.House));
                     GroundLook.LayFloor(placed, p.Yaw, p.Ruin ? "Ruin" : "House", SuburbsMeshMerge.Store);
-                    interior.AddRange(InteriorDressing.Plan(placed, p.Center, p.Yaw, p.HouseSize, p.Ruin ? "Ruin" : "House", ContainersIn(p.Center, p.Yaw, p.HouseSize), p.Id, false,
+                    if (HousePlans.Of(SuburbsKit.HouseModel(p.House, p.Palette)) == null)
+                        interior.AddRange(InteriorDressing.Plan(placed, p.Center, p.Yaw, p.HouseSize, p.Ruin ? "Ruin" : "House", ContainersIn(p.Center, p.Yaw, p.HouseSize), p.Id, false,
                         System.Array.ConvertAll(SuburbsLayout.DoorsOf(p.House), d => d.X)));
                     var panes = SuburbsWindowGlow.Collect(placed);
                     SuburbsMeshMerge.Merge(placed, SuburbsMeshMerge.BuildingGroups(p.Center, p.Yaw, p.HouseSize));

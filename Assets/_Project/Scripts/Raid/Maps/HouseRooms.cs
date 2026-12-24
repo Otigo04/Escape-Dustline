@@ -24,8 +24,11 @@ namespace Dustline.Raid
         public readonly RoomDoor Door;
         // one door only, no quest place in it and no way out through it: it may be locked
         public readonly bool Lockable;
+        // where a container fits, against a wall with free floor before it, and the way it faces; null: none fits
+        public readonly Vector3? Spot;
+        public readonly float SpotYaw;
 
-        public HouseRoom(string map, string building, int index, RoomKind kind, Vector3 centre, Vector2 size, float yaw, RoomDoor door, bool lockable)
+        public HouseRoom(string map, string building, int index, RoomKind kind, Vector3 centre, Vector2 size, float yaw, RoomDoor door, bool lockable, Vector3? spot = null, float spotYaw = 0f)
         {
             Map = map;
             Building = building;
@@ -36,6 +39,8 @@ namespace Dustline.Raid
             Yaw = yaw;
             Door = door;
             Lockable = lockable;
+            Spot = spot;
+            SpotYaw = spotYaw;
         }
 
         public string Id => $"{Building}_{Index}";
@@ -100,24 +105,70 @@ namespace Dustline.Raid
             return null;
         }
 
-        static HouseRoom[] Build(string map)
+        // A building whose model has a floor plan, where the layout of its map puts it.
+        public readonly struct Placed
         {
-            var list = new List<HouseRoom>();
+            public readonly string Building, Model;
+            public readonly Vector3 Centre;
+            public readonly float Yaw;
+
+            public Placed(string building, string model, Vector3 centre, float yaw)
+            {
+                Building = building;
+                Model = model;
+                Centre = centre;
+                Yaw = yaw;
+            }
+
+            public HousePlan Plan => HousePlans.Of(Model);
+            // a point of the world in the space of the model
+            public Vector2 Local(Vector3 p) => ToLocal(new Vector2(p.x - Centre.x, p.z - Centre.z), Yaw);
+        }
+
+        public static readonly string[] Maps = { "valeria", "suburbs", HarvestLayout.MapId, DepotLayout.MapId };
+
+        public static List<Placed> Buildings(string map)
+        {
+            var list = new List<Placed>();
+            void Put(string id, string model, Vector3 centre, float yaw)
+            {
+                if (HousePlans.Of(model) != null)
+                    list.Add(new Placed(id, model, centre, yaw));
+            }
+
             switch (map)
             {
                 case "valeria":
                     foreach (ValeriaLayout.Structure s in ValeriaLayout.Structures)
                         if (s.Enterable)
-                            Add(list, map, s.Id, s.Model, s.Center, s.Yaw);
+                            Put(s.Id, s.Model, s.Center, s.Yaw);
                     break;
                 case "suburbs":
                     foreach (SuburbsLayout.Building b in SuburbsLayout.Buildings)
                         if (b.Enterable)
-                            Add(list, map, b.Id, SuburbsKit.LandmarkModel(b.Kind), b.Center, b.Yaw);
+                            Put(b.Id, SuburbsKit.LandmarkModel(b.Kind), b.Center, b.Yaw);
                     foreach (SuburbsLayout.Plot p in SuburbsLayout.Plots)
-                        Add(list, map, p.Id, SuburbsKit.HouseModel(p.House, p.Palette), p.Center, p.Yaw);
+                        Put(p.Id, SuburbsKit.HouseModel(p.House, p.Palette), p.Center, p.Yaw);
+                    break;
+                case HarvestLayout.MapId:
+                    foreach (HarvestLayout.Structure s in HarvestLayout.Structures)
+                        if (s.Enterable)
+                            Put(s.Id, s.Model, s.Center, s.Yaw);
+                    break;
+                case DepotLayout.MapId:
+                    foreach (DepotLayout.Structure s in DepotLayout.Structures)
+                        if (s.Enterable)
+                            Put(s.Id, s.Model, s.Floor > 0f ? s.Center + Vector3.up * DepotPlan.RailTop : s.Center, s.Yaw);
                     break;
             }
+            return list;
+        }
+
+        static HouseRoom[] Build(string map)
+        {
+            var list = new List<HouseRoom>();
+            foreach (Placed b in Buildings(map))
+                Add(list, map, b.Building, b.Model, b.Centre, b.Yaw);
             return list.ToArray();
         }
 
@@ -130,7 +181,9 @@ namespace Dustline.Raid
             {
                 HousePlan.Room r = plan.Rooms[i];
                 var door = new RoomDoor(Set(r.DoorX, r.DoorZ, centre, yaw), r.DoorWidth, Mathf.Repeat(yaw + r.DoorYaw, 360f));
-                list.Add(new HouseRoom(map, building, i, r.Kind, Set(r.Area.center.x, r.Area.center.y, centre, yaw), r.Area.size, yaw, door, r.Lockable));
+                Vector3? spot = r.Spot.HasValue ? Set(r.Spot.Value.x, r.Spot.Value.z, centre, yaw) : (Vector3?)null;
+                float spotYaw = r.Spot.HasValue ? Mathf.Repeat(yaw + r.Spot.Value.y, 360f) : 0f;
+                list.Add(new HouseRoom(map, building, i, r.Kind, Set(r.Area.center.x, r.Area.center.y, centre, yaw), r.Area.size, yaw, door, r.Lockable, spot, spotYaw));
             }
         }
 
