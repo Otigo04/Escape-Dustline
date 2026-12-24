@@ -35965,7 +35965,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Dustline::Dustline.Raid.ExtractionZone
   radius: 2.5
-  holdSeconds: 3
   visual: {fileID: 2045938173}
   rule: 8
   opensAfter: 0
@@ -93270,7 +93269,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Dustline::Dustline.Raid.ExtractionZone
   radius: 2.5
-  holdSeconds: 3
   visual: {fileID: 600493686}
   rule: 2
   opensAfter: 0
@@ -95814,7 +95812,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Dustline::Dustline.Raid.ExtractionZone
   radius: 2.5
-  holdSeconds: 3
   visual: {fileID: 1070911832}
   rule: 0
   opensAfter: 0

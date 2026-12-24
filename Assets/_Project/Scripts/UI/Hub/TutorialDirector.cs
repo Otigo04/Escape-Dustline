@@ -66,7 +66,10 @@ namespace Dustline.UI
             if (enemy != null)
                 enemy.gameObject.SetActive(false);
             if (exit != null)
+            {
+                exit.Teaches = true;
                 exit.Locked = true;
+            }
         }
 
         void Start()
