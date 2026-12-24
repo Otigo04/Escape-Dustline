@@ -287,7 +287,7 @@ namespace Dustline.Raid
 
     public sealed class BeltPath
     {
-        public const float Speed = 2.5f, RageSpeed = 6f, Top = 0.35f;
+        public const float Speed = 2.5f * Dustline.World.Pace.Walk, RageSpeed = 6f, Top = 0.35f;
         // the last meters, where it sets everybody down
         const float SlowFrom = 1.8f, SlowSpeed = 1.4f;
         const float Pull = 0.9f;

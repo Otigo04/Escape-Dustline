@@ -34,7 +34,7 @@ namespace Dustline.Raid
         public const float HeatGrace = 1.5f;
         public const float GasThickAfter = 3f;
         public const float GasThickFactor = 1.6f;
-        public const float BeltSpeed = 1.6f;
+        public const float BeltSpeed = 1.6f * Dustline.World.Pace.Walk;
         public const float ExitDelay = 20f;
         // the period of a hazard that never stops
         const float Always = 0f;

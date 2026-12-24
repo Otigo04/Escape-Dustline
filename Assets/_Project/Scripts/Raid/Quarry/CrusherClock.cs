@@ -10,7 +10,7 @@ namespace Dustline.Raid
     {
         public const float WarnSeconds = 2f, RunSeconds = 30f, PauseSeconds = 20f;
         public const float BlowEvery = 0.8f;
-        public const float BeltSpeed = 3f;
+        public const float BeltSpeed = 3f * Dustline.World.Pace.Walk;
         public const float BlowDamage = 60f;
         // the part of the belt where the jaws reach
         const float JawsFrom = 55.2f, JawsTo = 59f;

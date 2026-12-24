@@ -7,7 +7,7 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ## Nächster Build (nach 0.6.9)
 
-- **Alles läuft etwas ruhiger.** Du, alle Gegner und die Wölfe gehen 12 Prozent langsamer, die Schritte passen dazu. Kugeln, Ausweichrolle und die Sturmangriffe der Bosse bleiben so schnell wie vorher.
+- **Alles läuft etwas ruhiger.** Du, alle Gegner und die Wölfe gehen gut 20 Prozent langsamer, die Schritte passen dazu. Förderbänder und der führerlose Mähdrescher sind mitgebremst. Kugeln, Ausweichrolle und die Sturmangriffe der Bosse bleiben so schnell wie vorher.
 - **Events melden sich leise.** Statt des großen Schilds in der Bildmitte steht ein kleiner Hinweis unter der Raid-Uhr.
 - **Aufgeräumt:** „Report a bug“ im Rucksack ist nicht mehr abgeschnitten, und die Leiste beim Umbauen des Lagers ist so breit wie ihr Inhalt.
 

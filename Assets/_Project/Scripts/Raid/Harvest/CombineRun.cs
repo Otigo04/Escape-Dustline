@@ -16,7 +16,7 @@ namespace Dustline.Raid
     public sealed class CombineRun : MonoBehaviour, IKillCreditRelay
     {
         public const float WarnSeconds = 5f;
-        public const float Speed = 3.2f;
+        public const float Speed = 3.2f * Dustline.World.Pace.Walk;
         public const float CutWidth = 5f;
         public const float MaxHealth = 700f;
         const float HeaderDamage = 400f;
