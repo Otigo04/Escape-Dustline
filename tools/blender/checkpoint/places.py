@@ -891,7 +891,8 @@ def hall(r):
         t, R = math.pi * k / 4, 2.6 if k % 2 == 0 else 1.7
         u, v = Vector((math.sin(t), math.cos(t))), Vector((math.cos(t), -math.sin(t)))
         c0 = Vector((cx, cz))
-        star_ += [([tuple(c0), tuple(c0 + u * .62 + v * .34), tuple(c0 + u * R)], "white"), ([tuple(c0), tuple(c0 + u * R), tuple(c0 + u * .62 - v * .34)], "mint")]
+        au, av = .7 * math.cos(math.pi / 8), .7 * math.sin(math.pi / 8)      # half way to the next point: they meet there, none lies on another
+        star_ += [([tuple(c0), tuple(c0 + u * au + v * av), tuple(c0 + u * R)], "white"), ([tuple(c0), tuple(c0 + u * R), tuple(c0 + u * au - v * av)], "mint")]
     flat(fl, star_, .058)
     flat(fl, [(rect(-11.6, 15.2, -5.05, -4.95), "brass"), (rect(-11.6, 15.2, -3.05, -2.95), "hazard")] +
          [(rect(x - .06, x + .06, -14.0, 14.0), "brass") for x in (-12.0,)] + [(rect(-19, -12.2, .7, 1.7), "petrol_l")], .034)

@@ -1747,6 +1747,11 @@ def kitchen(r):
     NOTES["Wild_Kitchen"] = "Works from -z. Light_Fire: oven door. Roof: the awning. Perch for the parrot at about (-2.55, 1.4, -0.7)."
 
 
+# The map presses the grove flat, 8 cm become 5.4 mm (HarborBuilder.PlaceLandmark). What lies on one another needs 15 steps of
+# the mesh grid (1/1024 m) here, that is one millimetre there: less flickers on a phone.
+GROVE_FLOOR, GROVE_TRAIL, GROVE_FEET, GROVE_ROOTS, GROVE_TUFTS, GROVE_LEAVES = ((7 + 15 * i) / 1024 for i in range(6))
+
+
 def litter(r, seeds):
     """What makes the arena a clearing: trodden trails, his bare feet, a stone spiral, roots, tufts and leaves. All flat, in the tones
     of the ground, nothing yellow (peels are a danger here) and nothing red."""
@@ -1779,12 +1784,12 @@ def litter(r, seeds):
         side.append(((math.cos(t) * inn, math.sin(t) * inn), (math.cos(t) * out_, math.sin(t) * out_)))
     for i in range(84):
         A, B = side[i], side[(i + 1) % 84]
-        flat_([A[0], A[1], B[1], B[0]], .03, "soil")
+        flat_([A[0], A[1], B[1], B[0]], GROVE_TRAIL, "soil")
     # the spiral of flat stones he sits in
     for i in range(54):
         t = .9 + i * .29
         R = .9 + .235 * t
-        blob(math.cos(t) * R, math.sin(t) * R, g.uniform(.13, .2), g.uniform(.09, .14), t + 1.57, .055, g.choice(("concrete_d", "concrete_d", "concrete_w")), 6)
+        blob(math.cos(t) * R, math.sin(t) * R, g.uniform(.13, .2), g.uniform(.09, .14), t + 1.57, GROVE_FEET, g.choice(("concrete_d", "concrete_d", "concrete_w")), 6)
     # bare feet, large ones, five toes
     for i in range(34):
         t = TAU * i / 34
@@ -1792,20 +1797,20 @@ def litter(r, seeds):
         x, z, h_ = math.cos(t) * R, math.sin(t) * R, t + 1.57
         c, s_ = math.cos(h_), math.sin(h_)
         P = lambda u, v: (x + u * c - v * s_, z + u * s_ + v * c)
-        blob(*P(-.2, 0), .15, .12, h_, .05, "trunk_d", 7, .05)
-        blob(*P(.1, 0), .24, .17, h_, .055, "trunk_d", 8, .05)
+        blob(*P(-.2, 0), .15, .12, h_, GROVE_FEET, "trunk_d", 7, .05)
+        blob(*P(.1, 0), .24, .17, h_, GROVE_FEET, "trunk_d", 8, .05)
         for k in range(5):
-            blob(*P(.4 - abs(k - (1 if i % 2 else 3)) * .035, (k - 2) * .085), .055, .042, h_, .055, "trunk_d", 5, .05)
+            blob(*P(.4 - abs(k - (1 if i % 2 else 3)) * .035, (k - 2) * .085), .055, .042, h_, GROVE_FEET, "trunk_d", 5, .05)
     # roots that creep in from the rim
     for i in range(22):
         t = TAU * (i + g.uniform(-.3, .3)) / 22
-        R, w, last = 20.2, .17, None
+        R, w, last = 19.8, .17, None        # out from under the leaves of the rim
         for k in range(6):
             p = (math.cos(t) * R, math.sin(t) * R)
             n = (-math.sin(t) * w, math.cos(t) * w)
             now = ((p[0] - n[0], p[1] - n[1]), (p[0] + n[0], p[1] + n[1]))
             if last:
-                flat_([last[0], last[1], now[1], now[0]], .06, "trunk_d")
+                flat_([last[0], last[1], now[1], now[0]], GROVE_ROOTS, "trunk_d")
             last = now
             R -= g.uniform(.6, 1.2)
             t += g.uniform(-.05, .05)
@@ -1820,8 +1825,11 @@ def litter(r, seeds):
         for k in range(5):
             h_ = t + k * TAU / 5 + g.uniform(-.25, .25)
             L_, w = g.uniform(.2, .42), .045
-            flat_([(x - math.sin(h_) * w, z + math.cos(h_) * w), (x + math.sin(h_) * w, z - math.cos(h_) * w), (x + math.cos(h_) * L_, z + math.sin(h_) * L_)], .07, g.choice(("leaf_d", "leaf_d", "vine")))
+            pick = g.choice(("leaf_d", "leaf_d", "vine"))
+            tone = tone if k else pick      # one colour each, the blades overlap
+            flat_([(x - math.sin(h_) * w, z + math.cos(h_) * w), (x + math.sin(h_) * w, z - math.cos(h_) * w), (x + math.cos(h_) * L_, z + math.sin(h_) * L_)], GROVE_TUFTS, tone)
     # fallen leaves, blown together in a few places
+    lie = []
     heaps = [(g.uniform(-15, 15), g.uniform(-15, 15)) for _ in range(9)]
     for i in range(230):
         if i % 2:
@@ -1834,20 +1842,24 @@ def litter(r, seeds):
             continue
         h_, L_ = g.uniform(0, TAU), g.uniform(.17, .34)
         c, s_ = math.cos(h_), math.sin(h_)
-        flat_([(x - c * L_, z - s_ * L_), (x - s_ * L_ * .42, z + c * L_ * .42), (x + c * L_, z + s_ * L_), (x + s_ * L_ * .42, z - c * L_ * .42)], .08, g.choice(("leaf_d", "algae_d", "soil", "vine")))
+        pick = g.choice(("leaf_d", "algae_d", "soil", "vine"))
+        # all at one height, so leaves that touch are of one colour
+        pick = next((q[3] for q in lie if math.hypot(q[0] - x, q[1] - z) < q[2] + L_), pick)
+        lie.append((x, z, L_, pick))
+        flat_([(x - c * L_, z - s_ * L_), (x - s_ * L_ * .42, z + c * L_ * .42), (x + c * L_, z + s_ * L_), (x + s_ * L_ * .42, z - c * L_ * .42)], GROVE_LEAVES, pick)
     shell(group(r, "Litter"), V, F, " ".join(keys), T, up=True)
 
 
 @prop("Wild_Grove", (42, .1, 42), 6000)
 def grove(r):
-    """Ground of the arena. A mosaic of dark tones at 2 cm, and on it flat and quiet what lies and grows there: every warning can be read."""
+    """Ground of the arena. A mosaic of dark tones, and on it flat and quiet what lies and grows there: every warning can be read."""
     g = random.Random(9)
     radii = (0, 2.4, 5.0, 7.8, 10.8, 13.8, 16.8, 19.4)
     count = (1, 8, 14, 20, 26, 30, 34, 38)
     rings = []
     for k, (R, n) in enumerate(zip(radii, count)):
-        rings.append([(0, .02, 0)] if k == 0 else [polar(R + g.uniform(-.55, .55), TAU * (i + g.uniform(-.25, .25)) / n, .02) for i in range(n)])
-    rim = [polar(20.55, TAU * i / 48, .02) for i in range(48)]
+        rings.append([(0, GROVE_FLOOR, 0)] if k == 0 else [polar(R + g.uniform(-.55, .55), TAU * (i + g.uniform(-.25, .25)) / n, GROVE_FLOOR) for i in range(n)])
+    rim = [polar(20.55, TAU * i / 48, GROVE_FLOOR) for i in range(48)]
     rings.append(rim)
     V, F, T = [], [], []
     ofs = []
@@ -1890,7 +1902,7 @@ def grove(r):
             f.leaf(p, h, .09, -.08, q, .15, BLADE, ((1, 1, 0), (0, 1, 0), (1, 2, 0))[(i + k) % 3], ridge=.2)
     f.emit(r, "leaf_d vine leaf")
     litter(r, seeds)
-    NOTES["Wild_Grove"] = "Floor: a plane at 0.02 m up to radius 20.5 with flat litter on it up to 0.08 m, no collision. Leaves only on the rim, at most 0.1 m high."
+    NOTES["Wild_Grove"] = "Floor: a plane at 7 mm up to radius 20.5 with flat litter on it up to 0.08 m, no collision. Leaves only on the rim, at most 0.1 m high."
 
 
 # ================================================================ Bloom: the flowers of the event, fruit

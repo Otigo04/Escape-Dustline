@@ -16,11 +16,14 @@ namespace Dustline.EditorTools
     // and what is kept free of breakable things.
     public static partial class HarborBuilder
     {
-        // over the ground, at least 2 mm apart, all below the floors of the houses (MapFloor.Top)
-        const float PatchHeight = 0.0026f, WayHeight = 0.0048f, WayStep = 0.0022f, StreetEdgeHeight = 0.0116f, StreetHeight = 0.0138f, MarkHeight = 0.016f, PuddleHeight = 0.0182f;
+        // over the ground, at least 2 mm apart (the yellow lines 1 mm above the white ones and below the puddles), all below the
+        // floors of the houses (MapFloor.Top)
+        const float PatchHeight = 0.0026f, WayHeight = 0.0048f, WayStep = 0.0022f, StreetEdgeHeight = 0.0116f, StreetHeight = 0.0138f, MarkHeight = 0.016f, WarningHeight = 0.0171f, PuddleHeight = 0.0182f;
         const float QuayDeep = 1.9f, SandSlope = 3.4f;
         // the kit builds the wall of the quay this far before its origin, the coping reaches as far behind it
         const float QuayFace = 0.5f;
+        // a corner stone reaches this far along both edges, the coping starts behind it
+        const float QuayCorner = 1f;
 
         static Color Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
 
@@ -174,7 +177,7 @@ namespace Dustline.EditorTools
                 paint.Add(pitch.xMin + 0.4f, z - 0.06f, pitch.xMax - 0.4f, z + 0.06f);
             foreach (float x in new[] { pitch.xMin + 0.4f, pitch.center.x, pitch.xMax - 0.4f })
                 paint.Add(x - 0.06f, pitch.yMin + 0.5f, x + 0.06f, pitch.yMax - 0.5f);
-            Sheet(level, "Ground Warning", warn, MarkHeight, Mat("Harbor_Warning", Hex(0xC79A2C)));
+            Sheet(level, "Ground Warning", warn, WarningHeight, Mat("Harbor_Warning", Hex(0xC79A2C)));
             Sheet(level, "Ground Paint", paint, MarkHeight, Mat("Harbor_Paint", Hex(0xC9C6BB)));
         }
 
@@ -422,7 +425,7 @@ namespace Dustline.EditorTools
                     continue;
                 Vector2 along = (e.To - e.From).normalized;
                 bool first = Layout.Juts(e.From, -along, e.Out), last = Layout.Juts(e.To, along, e.Out);
-                Vector2 from = e.From + (first ? along * QuayFace : Vector2.zero), to = e.To - (last ? along * QuayFace : Vector2.zero);
+                Vector2 from = e.From + (first ? along * QuayCorner : Vector2.zero), to = e.To - (last ? along * QuayCorner : Vector2.zero);
                 float length = (to - from).magnitude;
                 int count = Mathf.Max(1, Mathf.RoundToInt(length / 4f));
                 float part = length / count;

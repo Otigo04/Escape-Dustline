@@ -186,7 +186,7 @@ namespace Dustline.Raid
             {
                 s.P("Prop_Goal", -7.4f, 0f, 270f);
                 s.P("Prop_Goal", 7.4f, 0f, 90f);
-                d.Chalk(0f, 0f, 0.08f, 6.4f);
+                // the middle line is the painted one of the pitch (HarborBuilder)
                 foreach (int a in new[] { -1, 1 })
                     d.Chalk(0f, a * 3.2f, 14.4f, 0.08f);
                 d.Ball(2.6f, 0.01f, -1.4f, 0.16f, "white", "black");
