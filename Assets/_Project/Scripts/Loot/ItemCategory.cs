@@ -13,6 +13,8 @@ namespace Dustline.Loot
         Barter,
         Component,
         // Quest items (questline masterplan 4.4): no price, not sold, not in the safe container, gone after the turn-in.
-        Quest
+        Quest,
+        // Opens one locked room of one map (Raid/Keys). At home it hangs on the key ring (KeyRing), never in the storage.
+        Key
     }
 }

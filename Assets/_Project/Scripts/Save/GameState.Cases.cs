@@ -50,13 +50,33 @@ namespace Dustline.Save
         // Takes from the cases first, then from the storage. Returns the number removed.
         public int TakeOwned(ItemDefinition item, int count) => Owned.Take(item, count);
 
-        public bool CanStore(ItemDefinition item, int count) => Owned.CanStore(item, count);
+        public bool CanStore(ItemDefinition item, int count) => KeyRing.IsKey(item) || Owned.CanStore(item, count);
 
         // Into the matching case if it is bought, then into the storage. Returns the rest that did not fit.
-        public int StoreItem(ItemDefinition item, int count) => Owned.Store(item, count);
+        // A key goes on the key ring, there is always room for it.
+        public int StoreItem(ItemDefinition item, int count) => StoreItem(new ItemStack(item, count));
 
         // The same for a stack that keeps its wear.
-        public int StoreItem(ItemStack stack) => Owned.Store(stack);
+        public int StoreItem(ItemStack stack)
+        {
+            if (!KeyRing.IsKey(stack.Item))
+                return Owned.Store(stack);
+            Keys.Add(stack.Item, stack.Count);
+            return 0;
+        }
+
+        // The keys the player owns, with him in every raid.
+        public KeyRing Keys { get; } = new KeyRing();
+
+        // Hangs up the keys that lie in the grids: after a raid (safe container, a full backpack) and after loading.
+        public int HangUpKeys()
+        {
+            int moved = Keys.TakeFrom(Storage) + Keys.TakeFrom(Backpack) + Keys.TakeFrom(SafeBox);
+            foreach (StorageCase box in Cases)
+                if (box.Owned)
+                    moved += Keys.TakeFrom(box.Grid);
+            return moved;
+        }
 
         // Puts one stack of another grid (the backpack) away. Returns the number of pieces moved.
         public int StoreFrom(GridInventory source, GridInventory.Entry entry)

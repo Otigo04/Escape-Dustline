@@ -124,6 +124,8 @@ namespace Dustline.Trading
                 case ItemCategory.Ammo: return ByRarity(item.Rarity, 8, 5, 4, 2);
                 case ItemCategory.Consumable: return ByRarity(item.Rarity, 10, 5, 3, 1);
                 case ItemCategory.Throwable: return ByRarity(item.Rarity, 6, 5, 4, 2);
+                // one key lasts for many raids
+                case ItemCategory.Key: return 1;
                 case ItemCategory.Equipment: return ByRarity(item.Rarity, 3, 2, 1, 1);
                 default: return ByRarity(item.Rarity, 5, 3, 2, 1);
             }
