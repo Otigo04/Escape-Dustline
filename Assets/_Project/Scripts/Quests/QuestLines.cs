@@ -20,8 +20,8 @@ namespace Dustline.Quests
 
     // The order of all quests. It follows the maps as they open: first everything the maps of the first levels have, then what
     // the next map brings, and so on; within one step map by map. A quest never stands before one it waits for (after).
-    // QuestBook makes its small waves from it. Pure logic over the quest files, so nobody has to keep hundreds of "after"
-    // fields.
+    // QuestBook starts the lines of the givers (Storyline) in it. Pure logic over the quest files, so nobody has to keep
+    // hundreds of "after" fields.
     public static class QuestLines
     {
         // levels per step once every map is open
@@ -54,6 +54,24 @@ namespace Dustline.Quests
             foreach (QuestDef q in sorted)
                 Place(q, defs, order, placed);
             return order;
+        }
+
+        // The storylines in the order of their first quest; what stands in none is a line of one quest.
+        public static List<Storyline> Lines(QuestPack pack, List<QuestDef> order)
+        {
+            var of = new Dictionary<string, Storyline>();
+            foreach (Storyline line in pack.lines)
+                foreach (string id in line.quests)
+                    of[id] = line;
+            var lines = new List<Storyline>();
+            foreach (QuestDef q in order)
+            {
+                if (!of.TryGetValue(q.id, out Storyline line))
+                    line = new Storyline { id = q.id, giver = q.giver, name = q.name, quests = { q.id } };
+                if (!lines.Contains(line))
+                    lines.Add(line);
+            }
+            return lines;
         }
 
         // the quests it waits for go first

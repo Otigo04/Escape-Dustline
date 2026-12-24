@@ -3,7 +3,7 @@
   "id": "quests.ad",
   "quests": [
     {
-      "id": "Q-AD-01-01", "giver": "armor_dealer", "chapter": 1, "name": "Badge", "type": "FETCH", "maps": [ "valeria" ],
+      "id": "Q-AD-01-01", "giver": "armor_dealer", "chapter": 1, "name": "Badge", "type": "FETCH", "maps": [ "valeria" ], "after": [ "Q-QM-02-01" ],
       "offer": "The Quartermaster says you are useful. I decide that myself. My old badge is in the guard post. Get it. That is no favor. That is a test.",
       "turnin": "The mayor pinned that on my chest. Twenty years of service. ... Test passed. Dismissed.",
       "objectives": [
@@ -81,7 +81,7 @@
     },
 
     {
-      "id": "Q-AD-03-01", "giver": "armor_dealer", "chapter": 3, "name": "Demolition Man", "type": "HANDIN",
+      "id": "Q-AD-03-01", "giver": "armor_dealer", "chapter": 3, "name": "Demolition Man", "type": "HANDIN", "after": [ "Q-AD-02-03" ],
       "offer": "Grenades, batteries and a circuit board. Do not ask what for. You will see.",
       "turnin": "Enough to make a point. A loud one.",
       "objectives": [
@@ -118,7 +118,7 @@
 
     {
       "id": "Q-AD-04-01", "giver": "armor_dealer", "chapter": 4, "name": "End of the Captain", "type": "BOSS", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-03-04" ],
-      "offer": "End him. Then the heights are ours to clean up.",
+      "offer": "The gate is open. End him. Then the heights are ours to clean up.",
       "turnin": "Done. Report noted.",
       "objectives": [
         { "kind": "BOSS", "target": "block_captain" }
@@ -153,7 +153,7 @@
     },
     {
       "id": "Q-AD-04-04", "giver": "armor_dealer", "chapter": 4, "name": "Clean-Up", "type": "KILL", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-04-03" ],
-      "offer": "The gate is down. Now the elite behind it. Ten of their best, inside Sunset Heights.",
+      "offer": "The gate is down, and so is the Captain. Now the elite he left behind. Ten of their best, inside Sunset Heights.",
       "turnin": "The heights are quiet. Take this frame. It carries what a mule would refuse.",
       "objectives": [
         { "kind": "KILL", "count": 10, "target": "elite", "maps": [ "suburbs" ], "place": "s_sunset_heights" }
@@ -215,7 +215,7 @@
 
     {
       "id": "Q-AD-06-01", "giver": "armor_dealer", "chapter": 6, "rank": 3, "level": 14, "name": "Part of the Hedge", "type": "KILL", "maps": [ "suburbs" ], "after": [ "Q-AD-02-04", "Q-AD-05-04" ],
-      "offer": "You have the poncho. Now learn to use it. Eight raiders in the suburbs, twelve meters or more. If they see your face, you did it wrong.",
+      "offer": "You can hide in the poncho. Now learn to fight in it. Eight raiders in the suburbs, twelve meters or more. If they see your face, you did it wrong.",
       "turnin": "My scout reports: eight raiders down, and nobody was there. Only a hedge. Best report of the week.",
       "objectives": [
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "suburbs" ], "cond": [ "wear:ghillie_poncho", "dist:12" ] }
@@ -237,7 +237,7 @@
     },
 
     {
-      "id": "Q-AD-07-01", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 22, "name": "Night Exercise", "type": "KILL", "maps": [ "industrial" ],
+      "id": "Q-AD-07-01", "giver": "armor_dealer", "chapter": 7, "rank": 4, "level": 22, "name": "Night Exercise", "type": "KILL", "maps": [ "industrial" ], "after": [ "Q-AD-06-02" ],
       "offer": "Lights out. Fifteen raiders in the factories, at night, with the night helmet on. They are afraid of the dark. From now on they are afraid of you.",
       "turnin": "They have started to leave the lamps on. Costs them fuel. Good work, soldier. This rig was meant for my best man. He is not here any more. You are.",
       "objectives": [

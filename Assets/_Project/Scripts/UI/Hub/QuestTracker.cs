@@ -24,7 +24,18 @@ namespace Dustline.UI
         static readonly Color Done = new Color(0.55f, 0.92f, 0.6f);
 
         readonly VisualElement box;
-        readonly List<(Label name, Label task)> rows = new List<(Label, Label)>();
+        // face: the giver, set again only when the quest of the row changes
+        sealed class Row
+        {
+            public VisualElement Box, Face;
+            public Label Name, Task;
+            public string Giver;
+        }
+
+        const float FaceSize = 46f;
+
+        readonly List<Row> rows = new List<Row>();
+        readonly VisualElement noteFace;
         readonly Label note;
         readonly VisualElement holdTrack, holdFill;
         readonly Label hold;
@@ -89,9 +100,14 @@ namespace Dustline.UI
                 Label name = Line(22f, Gold, true);
                 name.style.marginRight = 22f;
                 Label task = Line(21f, Soft, false);
-                box.Add(name);
-                box.Add(task);
-                rows.Add((name, task));
+                var row = new Row { Box = Side(), Face = Portraits.Round(null, FaceSize), Name = name, Task = task };
+                VisualElement text = Column();
+                text.Add(name);
+                text.Add(task);
+                row.Box.Add(row.Face);
+                row.Box.Add(text);
+                box.Add(row.Box);
+                rows.Add(row);
             }
 
             hold = Line(20f, Gold, true);
@@ -107,10 +123,34 @@ namespace Dustline.UI
             box.Add(holdTrack);
 
             note = Line(21f, Done, true);
-            box.Add(note);
+            VisualElement noteRow = Side();
+            noteFace = Portraits.Round(null, FaceSize);
+            VisualElement noteText = Column();
+            noteText.Add(note);
+            noteRow.Add(noteFace);
+            noteRow.Add(noteText);
+            box.Add(noteRow);
             parent.Add(box);
 
             QuestRaidDirector.Note += Show;
+        }
+
+        static VisualElement Side()
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.FlexStart;
+            row.style.marginTop = row.style.marginBottom = 2f;
+            return row;
+        }
+
+        static VisualElement Column()
+        {
+            var column = new VisualElement { pickingMode = PickingMode.Ignore };
+            column.style.flexGrow = column.style.flexShrink = 1f;
+            column.style.flexBasis = 0f;
+            column.style.marginLeft = 10f;
+            return column;
         }
 
         static Label Line(float size, Color color, bool bold)
@@ -142,6 +182,7 @@ namespace Dustline.UI
         void Show(string text)
         {
             note.text = text;
+            Portraits.ShowGiver(noteFace, QuestRaidDirector.NoteGiver);
             noteUntil = Time.unscaledTime + NoteSeconds;
             nextRefresh = 0f;
         }
@@ -165,16 +206,18 @@ namespace Dustline.UI
             for (int i = 0; i < rows.Count; i++)
             {
                 bool shown = i < quests.Count;
-                rows[i].name.style.display = rows[i].task.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                rows[i].Box.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!shown)
                     continue;
                 QuestDef q = quests[i];
-                rows[i].name.text = q.name.ToUpperInvariant();
+                if (rows[i].Giver != q.giver)
+                    Portraits.ShowGiver(rows[i].Face, rows[i].Giver = q.giver);
+                rows[i].Name.text = q.name.ToUpperInvariant();
                 List<int> counts = book.Preview(q, live);
                 (string task, bool done) = Next(book, q, counts);
-                rows[i].task.text = open && !done ? All(book, q, counts) ?? task : task;
-                rows[i].task.style.color = done ? Done : Soft;
-                rows[i].task.style.whiteSpace = open ? WhiteSpace.Normal : WhiteSpace.NoWrap;
+                rows[i].Task.text = open && !done ? All(book, q, counts) ?? task : task;
+                rows[i].Task.style.color = done ? Done : Soft;
+                rows[i].Task.style.whiteSpace = open ? WhiteSpace.Normal : WhiteSpace.NoWrap;
             }
 
             var zone = director.ActiveZone;
@@ -193,7 +236,7 @@ namespace Dustline.UI
             }
 
             bool noting = Time.unscaledTime < noteUntil;
-            note.style.display = noting ? DisplayStyle.Flex : DisplayStyle.None;
+            note.parent.parent.style.display = noting ? DisplayStyle.Flex : DisplayStyle.None;
             box.style.display = quests.Count > 0 || zone.HasValue || spoil.HasValue || noting ? DisplayStyle.Flex : DisplayStyle.None;
         }
 

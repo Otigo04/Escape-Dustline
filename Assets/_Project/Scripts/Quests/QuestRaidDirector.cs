@@ -28,6 +28,10 @@ namespace Dustline.Quests
 
         // The lines of the last raid ("Night Watch: Defeat 8 enemies 5/8"), for the result screen.
         public static List<string> LastLines { get; private set; } = new List<string>();
+        // the giver of each of these lines, "" where nobody speaks
+        public static List<string> LastGivers { get; private set; } = new List<string>();
+        // the giver of the quest the last Note was about, null for none
+        public static string NoteGiver { get; private set; }
         // A line for the HUD when an objective moves during the raid.
         public static event Action<string> Note;
         // Does the dust storm run right now? Set by the HarvestDirector (condition "storm").
@@ -89,6 +93,7 @@ namespace Dustline.Quests
         {
             Current = null;
             LastLines = new List<string>();
+            LastGivers = new List<string>();
             Note = null;
             StormNow = null;
             OnTrainNow = null;
@@ -261,6 +266,7 @@ namespace Dustline.Quests
             report.Map = map;
             startTime = Time.time;
             LastLines = new List<string>();
+            LastGivers = new List<string>();
             // before the HUD, so the result screen sees the quests already counted
             manager.Ended += OnEnded;
             manager.EnemyDefeated += OnEnemyDefeated;
@@ -539,7 +545,7 @@ namespace Dustline.Quests
                     continue;
                 find.Done = true;
                 if (!find.Quest.secret)
-                    Tell(LeftOf(find.Item) > 0 ? $"{find.Quest.name}: {find.Item.DisplayName} found, {LeftOf(find.Item)} left" : $"{find.Quest.name}: {find.Item.DisplayName} found, now extract");
+                    Tell(find.Quest, LeftOf(find.Item) > 0 ? $"{find.Quest.name}: {find.Item.DisplayName} found, {LeftOf(find.Item)} left" : $"{find.Quest.name}: {find.Item.DisplayName} found, now extract");
             }
         }
 
@@ -617,13 +623,13 @@ namespace Dustline.Quests
                     carriedIn.Placed(item.Id, put);
                     report.Placed.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Count = put, Time = Now });
                     NotePlaced(zone.Place);
-                    Tell($"{zone.Quest.name}: {(put > 1 ? put + "x " : "")}{item.DisplayName} placed");
+                    Tell(zone.Quest, $"{zone.Quest.name}: {(put > 1 ? put + "x " : "")}{item.DisplayName} placed");
                 }
                 else
                 {
                     report.Visited.Add(new SpotRecord { Place = zone.Place.id, Quest = zone.Quest.id, Objective = zone.Objective, Worn = WornNow(), InWheat = InWheat, Storm = StormRuns, OnTrain = OnTrain, OnSled = OnSled, OnRopeway = OnRopeway, OnBoat = OnBoat, Blasts = BlastsOpened, OnRoof = OnRoof, BellRings = BellRings, Bells = BellsHeard, Time = Now });
                     if (!zone.Quest.secret)
-                        Tell($"{zone.Quest.name}: {zone.Place.name} done, now extract");
+                        Tell(zone.Quest, $"{zone.Quest.name}: {zone.Place.name} done, now extract");
                 }
             }
         }
@@ -652,7 +658,7 @@ namespace Dustline.Quests
                 if (e.Item != null && spoilSeconds.ContainsKey(e.Item.Id) && !pickedUp.ContainsKey(e.Item.Id))
                 {
                     pickedUp[e.Item.Id] = Now;
-                    Tell($"{e.Item.DisplayName}: extract within {spoilSeconds[e.Item.Id] / 60f:0.#} minutes");
+                    Tell(null, $"{e.Item.DisplayName}: extract within {spoilSeconds[e.Item.Id] / 60f:0.#} minutes");
                 }
         }
 
@@ -686,7 +692,7 @@ namespace Dustline.Quests
                 List<QuestObjective> list = book.Objectives(q);
                 for (int i = 0; i < list.Count; i++)
                     if (list[i].kind == QuestKinds.Use && list[i].item == item.Id && book.Progress(q, i) + report.UsedOf(item.Id) <= list[i].count)
-                        Tell($"{q.name}: {item.DisplayName} {book.Progress(q, i) + report.UsedOf(item.Id)}/{list[i].count}");
+                        Tell(q, $"{q.name}: {item.DisplayName} {book.Progress(q, i) + report.UsedOf(item.Id)}/{list[i].count}");
             }
         }
 
@@ -789,7 +795,7 @@ namespace Dustline.Quests
                 for (int i = 0; i < list.Count && i < now.Count; i++)
                     if ((list[i].kind == QuestKinds.Kill || list[i].kind == QuestKinds.Boss) && now[i] > book.Progress(q, i))
                     {
-                        Tell($"{q.name}: {now[i]}/{list[i].count}");
+                        Tell(q, $"{q.name}: {now[i]}/{list[i].count}");
                         break;
                     }
             }
@@ -817,7 +823,11 @@ namespace Dustline.Quests
             r.CrossedLine = crossedLine;
         }
 
-        static void Tell(string line) => Note?.Invoke(line);
+        static void Tell(QuestDef quest, string line)
+        {
+            NoteGiver = quest?.giver;
+            Note?.Invoke(line);
+        }
 
         // The raid so far as if the player extracted now with what is in the backpack (the HUD tracker previews it).
         public RaidReport LiveReport()
@@ -856,6 +866,7 @@ namespace Dustline.Quests
             GameState state = GameSession.Current;
 
             var lines = new List<string>();
+            var givers = new List<string>();
             if (report.Extracted)
                 foreach (ItemStack stack in result.Items)
                 {
@@ -867,17 +878,25 @@ namespace Dustline.Quests
                         // too late: it went off on the way (masterplan 6.2, Q-QM-02-04)
                         state?.TakeOwned(stack.Item, stack.Count);
                         lines.Add($"{stack.Item.DisplayName} spoiled on the way. Faster next time.");
+                        givers.Add("");
                         continue;
                     }
                     report.Brought[id] = report.BroughtOf(id) + stack.Count;
                 }
 
             OnlyFound(report);
-            lines.AddRange(book.ApplyRaid(report));
+            lines.AddRange(book.ApplyRaid(report, givers));
             int ready = book.ReadyCount();
             if (ready > 0)
-                lines.Add(ready == 1 ? "A quest is done: claim it at the trader" : $"{ready} quests are done: claim them at the traders");
+            {
+                // good news first: whoever waits for the player shows his face
+                QuestDef done = book.Journal(QuestStatus.Ready).Find(q => !q.secret);
+                string more = ready > 1 ? $"  (+{ready - 1} more)" : "";
+                lines.Insert(0, done != null ? $"Done: {done.name}. Turn it in{more}" : "A quest is done: turn it in");
+                givers.Insert(0, done != null ? done.giver : "");
+            }
             LastLines = lines;
+            LastGivers = givers;
 
             foreach (Zone zone in zones)
                 zone.Marker?.Hide();

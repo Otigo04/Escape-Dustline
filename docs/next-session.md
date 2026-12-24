@@ -8,7 +8,7 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 ## 24.12. mittags, Mac: Feedback zu 0.6.1 umgesetzt (Branch `feedback-0.6.1`, hier weitermachen)
 
 - **Stand:** Branch von `harbor`, nicht gepusht, keine Version gebaut. Acht Bereiche zusammengeführt: Inventar, HUD, Quests, Wirtschaft, Bosse, Shop, Welt, Raider. Die Notizen des Testers liegen nur lokal in `Feedback/` (nicht ins Repo).
-- **Entscheidungen von Orhan:** etwa Level 8 nach 20 Raids, wenig Beute; Quests in Wellen (3, die nächste, wenn nur noch eine offen ist); Bosse rufen Hilfe nur ab HARD; Raider kommen mitten im Raid nur auf HARD und VERY HARD; Season Pass 1000 Kristalle; Kristalle 4,99 bis 99,99 €; Pay-to-win ist gewollt.
+- **Entscheidungen von Orhan:** etwa Level 8 nach 20 Raids, wenig Beute; Quests in Linien je Person, höchstens 5 offen (Regeln in `questline-masterplan.md`, Linien in `quests.lines.json`); Bosse rufen Hilfe nur ab HARD; Raider kommen mitten im Raid nur auf HARD und VERY HARD; Season Pass 1000 Kristalle; Kristalle 4,99 bis 99,99 €; Pay-to-win ist gewollt.
 - **Stellschrauben:** `Raid/DifficultyRules.cs` (Lager, Streifen, Nachzügler, Obergrenze), `Enemies/RaidThreat.cs` (Schaden, Zielen), `Economy/LootLevels.cs` (Beute, XP je Karte), `Store/StoreBundles.cs` (Inhalt der Bundles), `Raid/Life/LifePlan.cs` (Dinge zum Benutzen).
 - **Neubauen:** Build Life Content, die Karten, Build Destructibles, Build Raider Specialists, Build Raider Camps, danach `Audit All Maps` und `Audit Container Reach`. Nach `Build Enemy Roster` immer Build Raider Specialists.
 - **Im Play Mode angesehen:** alle Fenster im Camp, alle zehn Karten mit Lagern, Nacht in Suburbs, Rand des Tutorials, Teich in Valeria. Ein alter Spielstand lädt mit gleichem Level.

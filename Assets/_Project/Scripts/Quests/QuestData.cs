@@ -109,6 +109,17 @@ namespace Dustline.Quests
         public string text = "";
     }
 
+    // A story one person tells quest by quest (quests.lines.json): a finished step opens the next one. The order here is the
+    // link, QuestPack.Merge writes it into "after"; only a wait for a quest of another line stands in the quest itself.
+    [Serializable]
+    public class Storyline
+    {
+        public string id = "";
+        public string giver = "";
+        public string name = "";
+        public List<string> quests = new List<string>();
+    }
+
     [Serializable]
     public class QuestDef
     {

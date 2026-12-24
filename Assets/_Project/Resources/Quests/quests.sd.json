@@ -3,7 +3,7 @@
   "id": "quests.sd",
   "quests": [
     {
-      "id": "Q-SD-01-01", "giver": "scrap_dealer", "chapter": 1, "name": "Sample Pack", "type": "HANDIN",
+      "id": "Q-SD-01-01", "giver": "scrap_dealer", "chapter": 1, "name": "Sample Pack", "type": "HANDIN", "after": [ "Q-WD-01-03" ],
       "offer": "The Weapon Dealer sends you? Then you are either honest or stupid. We will find out. Bring me small things, child. Let us see whether you can count.",
       "turnin": "All there, nothing pinched. Hm. Honest then. Pity, the stupid ones earn more.",
       "objectives": [
@@ -53,7 +53,7 @@
 
     {
       "id": "Q-SD-02-01", "giver": "scrap_dealer", "chapter": 2, "name": "Owl Path", "type": "VISIT", "level": 4, "maps": [ "suburbs" ],
-      "offer": "There is a path past the raiders to the exits. Whoever knows it gets out. Whoever does not runs into their arms. Follow the owls.",
+      "offer": "There is a path past the raiders to the exits. My husband marked it for me, with owls. Whoever knows it gets out. Whoever does not runs into their arms. Follow the owls.",
       "turnin": "Four owls. Now you know my path. Here, the barn key, and a map of what lies along the way in the valley.",
       "objectives": [
         { "kind": "VISIT", "place": "s_owl_entrance", "hold": 2 },
@@ -132,7 +132,7 @@
     },
     {
       "id": "Q-SD-03-03", "giver": "scrap_dealer", "chapter": 3, "name": "Data Leak", "type": "HANDIN",
-      "offer": "Their orders and one of their phones. What they say to each other is worth more than what they carry.",
+      "offer": "The raiders talk to each other all day, child, and I want to listen. Bring me their orders and one of their phones. What they say to each other is worth more than what they carry.",
       "turnin": "Chatty people, raiders. Good for business.",
       "objectives": [
         { "kind": "HANDIN", "item": "raider_orders", "count": 3 },
@@ -163,7 +163,7 @@
     },
     {
       "id": "Q-SD-04-02", "giver": "scrap_dealer", "chapter": 4, "name": "The Fence List", "type": "FETCH", "level": 10, "maps": [ "industrial" ],
-      "offer": "In the smelter sits the man who buys everything the raiders steal and sells it on. He keeps books. I want that book. I have to know how much of it went through my hands.",
+      "offer": "Now that I hear them, child, one man comes up every night. In the smelter sits the man who buys everything the raiders steal and sells it on. He keeps books. I want that book. I have to know how much of it went through my hands.",
       "turnin": "(reads the list, for a long time) Three hundred and fourteen entries.",
       "objectives": [
         { "kind": "FETCH", "item": "q_stolen_list", "maps": [ "industrial" ], "places": [ "i_foreman_office" ] }
@@ -203,8 +203,8 @@
       "reward": { "coins": 80, "xp_tier": "L", "items": [ { "item": "scav_goggles", "count": 1 } ] }
     },
     {
-      "id": "Q-SD-05-02", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 7, "name": "The Needle", "type": "HANDIN", "after": [ "Q-SD-05-01" ],
-      "offer": "My husband and I had a road of our own. No raider knows it. I know it by heart, but my heart is old. Bring me a map case and compasses, then I draw it for you.",
+      "id": "Q-SD-05-02", "giver": "scrap_dealer", "chapter": 5, "rank": 3, "level": 7, "name": "The Needle", "type": "HANDIN",
+      "offer": "The owls are only the beginning, child. My husband and I had a road of our own. No raider knows it. I know it by heart, but my heart is old. Bring me a map case and compasses, then I draw it for you.",
       "turnin": "Left at the dead pine, right at the well. It all comes back. We walked it hand in hand, with forty cartons of cigarettes.",
       "objectives": [
         { "kind": "HANDIN", "item": "brass_compass", "count": 2 },
@@ -255,7 +255,7 @@
 
     {
       "id": "Q-SD-06-01", "giver": "scrap_dealer", "chapter": 6, "rank": 4, "level": 14, "name": "Shelf One: Sundays", "type": "HANDIN", "after": [ "Q-SD-05-05" ],
-      "offer": "I want to open a museum. Do not laugh. Somebody has to remember that we once had Sundays. Perfume, coins, a gold tooth. Things from people who dressed up.",
+      "offer": "I cannot bring myself to sell that snow globe, child. So I want to open a museum. Do not laugh. Somebody has to remember that we once had Sundays. Perfume, coins, a gold tooth. Things from people who dressed up.",
       "turnin": "The first shelf. A boy asked me what perfume is for. For nothing, I said. That was the beautiful thing about it.",
       "objectives": [
         { "kind": "HANDIN", "item": "perfume_bottle", "count": 2 },

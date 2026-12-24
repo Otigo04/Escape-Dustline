@@ -489,14 +489,25 @@ namespace Dustline.UI
             {
                 string mastery = MasteryLine();
                 List<string> quests = Quests.QuestRaidDirector.LastLines;
-                List<string> lines = quests.GetRange(0, Mathf.Min(mastery != null ? 2 : 3, quests.Count));
-                if (mastery != null)
-                    lines.Add($"<color=#8CD2FF>{mastery}</color>");
-                if (lines.Count > 0)
+                List<string> givers = Quests.QuestRaidDirector.LastGivers;
+                int shown = Mathf.Min(mastery != null ? 2 : 3, quests.Count);
+                for (int i = 0; i < shown; i++)
                 {
-                    var progress = UiKit.Text(string.Join("\n", lines), "result-quests");
-                    show.Middle.Add(progress);
+                    // whose quest it is: his face in front of the line
+                    var row = UiKit.Div("result-quest-row");
+                    row.style.flexDirection = FlexDirection.Row;
+                    row.style.alignItems = Align.Center;
+                    row.style.justifyContent = Justify.Center;
+                    if (i < givers.Count && givers[i].Length > 0)
+                        row.Add(Portraits.Round(givers[i], 52f));
+                    var line = UiKit.Text(quests[i], "result-quests");
+                    line.style.marginLeft = 12f;
+                    line.style.flexShrink = 1f;
+                    row.Add(line);
+                    show.Middle.Add(row);
                 }
+                if (mastery != null)
+                    show.Middle.Add(UiKit.Text($"<color=#8CD2FF>{mastery}</color>", "result-quests"));
             }
             if (!manager.TutorialRun)
                 AddNextGoal(show.FootLeft);

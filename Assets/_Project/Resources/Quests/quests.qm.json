@@ -14,7 +14,7 @@
     },
     {
       "id": "Q-QM-01-02", "giver": "quartermaster", "chapter": 1, "name": "The Logbook", "type": "FETCH", "maps": [ "valeria" ],
-      "offer": "The night it all broke, I left my shift. And my logbook. The names are in it. All of them. I do not want to forget them. I left it in the farmhouse when we ran.",
+      "offer": "You count well, runner, so I will tell you about a count that came out wrong. The night it all broke, I left my shift. And my logbook. The names are in it. All of them. I do not want to forget them. I left it in the farmhouse when we ran.",
       "turnin": "Nine beds in the gym. I only had two hands. Thank you. Go, please, I need a moment. Here, the key to the chapel. My first depot is there.",
       "objectives": [
         { "kind": "FETCH", "item": "q_nurse_logbook", "maps": [ "valeria" ], "places": [ "v_farmhouse" ] }
@@ -53,7 +53,7 @@
     },
     {
       "id": "Q-QM-02-02", "giver": "quartermaster", "chapter": 2, "name": "Cold Gold", "type": "SEARCH",
-      "offer": "The dead wear lockets they no longer need. The pharmacy only opens its back room for silver. I know how that sounds. The living come first.",
+      "offer": "Eight wounded, and my shelf is empty again. The dead wear lockets they no longer need. The pharmacy only opens its back room for silver. I know how that sounds. The living come first.",
       "turnin": "Four lockets. I will not ask whose. Here, the key to the pharmacy in the suburbs.",
       "objectives": [
         { "kind": "SEARCH", "count": 8, "container": "body" },
@@ -105,7 +105,7 @@
     },
     {
       "id": "Q-QM-03-02", "giver": "quartermaster", "chapter": 3, "name": "Steady Hand", "type": "KILL", "level": 4, "maps": [ "suburbs" ],
-      "offer": "Night work in the suburbs, with a pistol. Short, quiet, no spray. A steady hand keeps you alive longer than a big gun.",
+      "offer": "You rang the bells, and at every second corner there was a rifle. So: night work in the suburbs, with a pistol. Short, quiet, no spray. A steady hand keeps you alive longer than a big gun.",
       "turnin": "Steady. Good. You would have made a decent surgeon. Try these, they help the eyes.",
       "objectives": [
         { "kind": "KILL", "count": 8, "maps": [ "suburbs" ], "cond": [ "night", "pistol" ] }
@@ -114,7 +114,7 @@
     },
     {
       "id": "Q-QM-03-03", "giver": "quartermaster", "chapter": 3, "name": "The Medical Case", "type": "FETCH", "level": 4, "maps": [ "suburbs" ],
-      "offer": "In the Captain's villa there is a case with a red cross. My reserve, from the first days. Bring it back.",
+      "offer": "The marks point at the villas, and up there one man keeps everything he takes. In the Captain's villa there is a case with a red cross. My reserve, from the first days. Bring it back.",
       "turnin": "The sign. It is my handwriting. I labelled these crates myself. Sit down, please.",
       "objectives": [
         { "kind": "FETCH", "item": "q_medical_reserve", "maps": [ "suburbs" ], "places": [ "s_villa_safe" ] }
@@ -154,7 +154,7 @@
       "reward": { "coins": 250, "crystals": 5, "xp_tier": "Boss", "title": "Night Shift" }
     },
     {
-      "id": "Q-QM-04-02", "giver": "quartermaster", "chapter": 4, "name": "Bulk Order", "type": "HANDIN",
+      "id": "Q-QM-04-02", "giver": "quartermaster", "chapter": 4, "name": "Bulk Order", "type": "HANDIN", "after": [ "Q-MAIN-3-02" ],
       "offer": "With the Captain gone the suburbs need a real infirmary. I need the heavy things: a defibrillator, kits, fluids, and stethoscopes for the helpers.",
       "turnin": "A real infirmary. I did not think I would say that again in my life.",
       "objectives": [
@@ -176,7 +176,7 @@
     },
     {
       "id": "Q-QM-04-04", "giver": "quartermaster", "chapter": 4, "name": "Nine Beds", "type": "HANDIN", "final": true,
-      "offer": "I want to make up beds. Nine, like back then, each with what a sick person needs. Not for the dead. So there is a place again where someone is allowed to get well.",
+      "offer": "I slept. Six hours. Now I want to make up beds. Nine, like back then, each with what a sick person needs. Not for the dead. So there is a place again where someone is allowed to get well.",
       "turnin": "It stands. That is all that counts. What was between us counts less.",
       "turnin_if": [
         { "flag": "FLAG_QM_VERGEBEN", "text": "You forgave me once, when I did not deserve it. Today perhaps I do. Thank you, runner." }
@@ -197,7 +197,7 @@
 
     {
       "id": "Q-QM-05-01", "giver": "quartermaster", "chapter": 5, "rank": 3, "level": 7, "name": "First Fever", "type": "HANDIN",
-      "offer": "Four people in the camp run a fever. Four since Monday. I need pill bottles, something that keeps tea hot, a clock to count a pulse, and a stethoscope. Mine is still in the gym.",
+      "offer": "The gauge was right. Four people in the camp run a fever. Four since Monday. I need pill bottles, something that keeps tea hot, a clock to count a pulse, and a stethoscope. Mine is still in the gym.",
       "turnin": "(listens to her own heart first) It works. So do I. Now I can hear who is really sick, and who just wants a day off.",
       "objectives": [
         { "kind": "HANDIN", "item": "pill_bottle", "count": 2 },
