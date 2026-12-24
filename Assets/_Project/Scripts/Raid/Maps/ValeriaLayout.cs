@@ -176,8 +176,10 @@ namespace Dustline.Raid
             public readonly float X, Z, Yaw;
             // only in raids that roll this variant (RaidVariety), null = always there
             public readonly string Variant;
+            // the storey it stands on: 1 is upstairs in one of the houses with a real upper floor
+            public readonly int Level;
 
-            public ContainerSpot(string model, ValeriaZone zone, float x, float z, float yaw = 0f, string variant = null)
+            public ContainerSpot(string model, ValeriaZone zone, float x, float z, float yaw = 0f, string variant = null, int level = 0)
             {
                 Model = model;
                 Zone = zone;
@@ -185,9 +187,10 @@ namespace Dustline.Raid
                 Z = z;
                 Yaw = yaw;
                 Variant = variant;
+                Level = level;
             }
 
-            public Vector3 Position => new Vector3(X, 0f, Z);
+            public Vector3 Position => new Vector3(X, Level * World.Storeys.Height, Z);
         }
 
         // a prop placed by hand (story spots); the dressing adds the rest (ValeriaDressing)
@@ -222,10 +225,10 @@ namespace Dustline.Raid
             // across the street, a low house in the south-east corner (the camera looks from the south-west)
             Structure.Landmark("chapel", ValeriaZone.Village, BuildingKind.Church, -21f, 2.5f, 90f, 14f, 10f, true),
             Structure.HouseAt("store", ValeriaZone.Village, HouseType.Shop, 1, -6f, 21.5f, 180f),
-            Structure.HouseAt("house_well", ValeriaZone.Village, HouseType.Townhouse, 2, -14f, 21.5f, 180f),
+            Structure.HouseAt("house_well", ValeriaZone.Village, HouseType.TwoStorey, 2, -14f, 21.5f, 180f),
             Structure.HouseAt("house_square", ValeriaZone.Village, HouseType.Single, 3, -5f, -5.5f, 90f),
-            Structure.HouseAt("townhouse_e1", ValeriaZone.Village, HouseType.Townhouse, 0, 13f, 2f, 270f),
-            Structure.HouseAt("townhouse_e2", ValeriaZone.Village, HouseType.Townhouse, 3, 13f, 10f, 270f),
+            Structure.HouseAt("townhouse_e1", ValeriaZone.Village, HouseType.TwoStorey, 0, 13f, 2f, 270f),
+            Structure.HouseAt("townhouse_e2", ValeriaZone.Village, HouseType.TwoStorey, 3, 13f, 10f, 270f),
 
             // the village street north of the square, two storeys only on its east side
             Structure.HouseAt("cottage", ValeriaZone.Village, HouseType.BungalowGarage, 1, 12.5f, 22f, 270f),
@@ -384,7 +387,7 @@ namespace Dustline.Raid
 
             // village: chapel, houses, store, ruin and its cellar
             new ContainerSpot("Suitcase", ValeriaZone.Village, -22f, -1.5f), new ContainerSpot("MedicalBox", ValeriaZone.Village, -20f, 6.5f),
-            new ContainerSpot("DuffelBag", ValeriaZone.Village, -12.34f, 17.86f, 0f), new ContainerSpot("Toolbox", ValeriaZone.Village, -21.75f, 17.86f, 0f),
+            new ContainerSpot("DuffelBag", ValeriaZone.Village, -11.36f, 18.09f, 270f, null, 1), new ContainerSpot("Toolbox", ValeriaZone.Village, -21.75f, 17.86f, 0f),
             new ContainerSpot("MedicalBox", ValeriaZone.Village, -9.14f, 18.55f, 90f), new ContainerSpot("SupplyCrate", ValeriaZone.Village, -42.01f, 33.97f, 70f),
             new ContainerSpot("Suitcase", ValeriaZone.Village, -37.54f, 33.7f, 340f), new ContainerSpot("DuffelBag", ValeriaZone.Village, -3.5f, 9f),
 
@@ -410,14 +413,14 @@ namespace Dustline.Raid
             new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 23.34f, -43.36f, 180f), new ContainerSpot("ScrapPile", ValeriaZone.Farmstead, 29.64f, -44.22f, 270f),
             new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 47.42f, -1.15f, 245f), new ContainerSpot("MedicalBox", ValeriaZone.GuardPost, 45.14f, -2.53f, 335f),
             new ContainerSpot("SupplyCrate", ValeriaZone.Farmstead, 34f, -11.5f), new ContainerSpot("Toolbox", ValeriaZone.Farmstead, 32f, -14.5f),
-            new ContainerSpot("Footlocker", ValeriaZone.Village, -11.36f, 24.14f, 270f), new ContainerSpot("Footlocker", ValeriaZone.Village, -26.03f, 21.76f, 270f),
+            new ContainerSpot("Footlocker", ValeriaZone.Village, -11.36f, 24.92f, 270f), new ContainerSpot("Footlocker", ValeriaZone.Village, -26.03f, 21.76f, 270f),
             new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -2.5f, -42.5f), new ContainerSpot("ScrapPile", ValeriaZone.Roadside, -5f, -47.5f),
             new ContainerSpot("AmmoCan", ValeriaZone.Farmstead, 19.5f, -9.5f), new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 35f, 6f),
             new ContainerSpot("AmmoCan", ValeriaZone.Village, -44f, 0f), new ContainerSpot("ScrapPile", ValeriaZone.Village, -22.3f, 47f),
 
-            // layout B: the new houses (both town houses, the terrace, the smithy, the house at the crossing)
-            new ContainerSpot("Suitcase", ValeriaZone.Village, 10.07f, -0.64f, 0f), new ContainerSpot("Footlocker", ValeriaZone.Village, 14.55f, -0.64f, 0f),
-            new ContainerSpot("MedicalBox", ValeriaZone.Village, 15.79f, 12.64f, 180f), new ContainerSpot("Footlocker", ValeriaZone.Village, 9.59f, 12.64f, 180f),
+            // layout B: the new houses (both town houses with one of the two upstairs, the terrace, the smithy, the house at the crossing)
+            new ContainerSpot("Suitcase", ValeriaZone.Village, 9.36f, 4.27f, 90f, null, 1), new ContainerSpot("Footlocker", ValeriaZone.Village, 14.45f, -0.64f, 0f),
+            new ContainerSpot("MedicalBox", ValeriaZone.Village, 9.36f, 7.73f, 90f, null, 1), new ContainerSpot("Footlocker", ValeriaZone.Village, 14.6f, 7.36f, 0f),
             new ContainerSpot("DuffelBag", ValeriaZone.Village, 6.3f, 35.12f, 248f), new ContainerSpot("Footlocker", ValeriaZone.Village, 1.85f, 46.27f, 248f),
             new ContainerSpot("Toolbox", ValeriaZone.GuardPost, 20.86f, 4.21f, 90f), new ContainerSpot("AmmoCan", ValeriaZone.GuardPost, 27.16f, 3.36f, 0f),
             new ContainerSpot("Suitcase", ValeriaZone.Roadside, 10.32f, -17.58f, 297f), new ContainerSpot("Footlocker", ValeriaZone.Roadside, 8.75f, -15.32f, 27f),

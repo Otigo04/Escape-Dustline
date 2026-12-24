@@ -89,6 +89,12 @@ MORE = {
 
 # what a room gets, in the order it is set; a piece that finds no place is left out. The ones before "|" have to fit.
 FURNITURE = {
+    # beside a stair there is no place for a container as well
+    "LivingStair": "Sofa Tv | Bookshelf Armchair Table Plant",
+    "BathTub": "Toilet Sink Tub | Washer Bin Plant",
+    "Landing": "| Dresser Plant",
+    "BedroomWide": "Bed Wardrobe Spot | Nightstand Nightstand Dresser Armchair Bookshelf Plant",
+    "Study": "Desk Bookshelf Spot | Files Armchair Plant",
     "Hall": "| Coats ShoeBench Spot Plant",
     "Living": "Sofa Tv Spot | Bookshelf Dining Armchair Plant Dresser",
     "LivingWide": "Sofa Tv SpotWide | Bookshelf Armchair Plant Dresser",
@@ -125,7 +131,7 @@ KIND = {
     "Stock": "Storeroom", "LivingWide": "Living", "OfficeWide": "Office",
 
     "LivingFire": "Living", "KitchenSmall": "Kitchen", "LivingKitchen": "Living", "BedroomSmall": "Bedroom", "Shower": "Bathroom", "Toilet": "Bathroom",
-    "Washroom": "Bathroom", "Stores": "Storeroom", "Class": "Classroom", "Market": "SalesRoom",
+    "Landing": "Hall", "LivingStair": "Living", "BathTub": "Bathroom", "BedroomWide": "Bedroom", "Study": "Office", "Washroom": "Bathroom", "Stores": "Storeroom", "Class": "Classroom", "Market": "SalesRoom",
     "Pantry": "Storeroom", "Lockers": "Storeroom", "Bakehouse": "Workshop", "Cold": "Storeroom", "Plain": "Hall",
 }
 
@@ -139,6 +145,7 @@ class Room:
         self.style, self.kind = style, kind or KIND.get(style, style)
         self.x0, self.z0, self.x1, self.z1 = x0, z0, x1, z1
         self.door, self.lock, self.fixed, self.preset = door, lock, list(fixed), list(preset)
+        self.by_stair = False   # entered by the stair, not through a wall
         self.pieces = []        # (name, x, z, back) of the middle; back = the side its back is to
 
     @property
@@ -159,11 +166,20 @@ class Room:
 class Plan:
     """rooms, inner walls as (axis, at, from, to) with axis x (runs along x at z = at) or z, fronts = front doors (x, w),
     blocks = closed-off boxes (x, z, size x, size z) up to the ceiling, extra = openings that no room is entered by
-    (x, z, width, axis of the wall)."""
+    (x, z, width, axis of the wall), stair = (x, z of the foot, z of the head, width) of a flight along z to upper, the
+    plan of the storey above. A plan with a stair is not mirrored."""
 
-    def __init__(self, rooms, walls, fronts, front_z, blocks=(), extra=()):
+    def __init__(self, rooms, walls, fronts, front_z, blocks=(), extra=(), stair=None, upper=None):
         self.rooms, self.walls, self.fronts, self.front_z = rooms, walls, fronts, front_z
         self.blocks, self.extra = list(blocks), list(extra)
+        self.stair, self.upper = stair, upper
+        # where the stair ends on this storey: the free floor before it as x, z, width, depth
+        self.landing = self.head = None
+        if stair:
+            x, foot, head, w = stair
+            self.landing = (x, foot + 0.7, w, 1.4)
+            upper.landing = (x, head - 0.7, w, 1.4)
+            upper.head = (x, head, w)
 
     def mirrored(self):
         flip = {"n": "n", "s": "s", "e": "w", "w": "e"}
@@ -182,6 +198,8 @@ class Plan:
         out = list(self.extra)
         for r in self.rooms:
             x, z = r.door_at
+            if r.by_stair:
+                continue
             if z < self.front_z - 0.3 or r.door[0] in "ew":
                 out.append((x, z, r.door[2], "x" if r.door[0] in "ns" else "z"))
         return out
@@ -227,6 +245,10 @@ def _overlap(a, b, gap=0.0):
 def _doorways(plan, room):
     """Openings on the edge of the room, as the keep-out in front of each and the point one steps in at."""
     out = []
+    if plan.landing:
+        x, z, w, d = plan.landing
+        if room.x0 < x < room.x1 and room.z0 < z < room.z1:
+            out.append(((x, z, w, d), (x, z)))
     ops = [(x, z, w, axis, 1.05) for x, z, w, axis in plan.openings()]
     ops += [(x, plan.front_z, w, "x", LEAF) for x, w in plan.fronts]
     for x, z, w, axis, deep in ops:
@@ -511,6 +533,29 @@ def townhouse():
         blocks=[(2.7, 1.25, 1.1, 1.5)])
 
 
+STAIR_W = 1.6       # between the wall and the railing, wide enough for the NavMesh
+STOREY = 4.0        # World/Storeys.Height
+
+
+def two_storey():
+    # a townhouse one can go up in: the flight climbs along the right wall from beside the front door to a landing at the
+    # back. Living room, kitchen, toilet and a store below; bedroom, study and bathroom above
+    foot, head, x = 2.85, -2.65, 2.45
+    upper = Plan([
+        Room("Landing", 0.0, -4.25, 3.25, 1.2, ("n", x, STAIR_W), fixed=[(2.39, (head + 1.2) / 2, 1.72, 1.2 - head, 1.0)]),
+        Room("BedroomWide", -3.25, 1.32, 3.25, 4.25, ("s", 0.77, DOOR)),
+        Room("Study", -3.25, -1.9, -0.12, 1.2, ("e", -0.3, DOOR)),
+        Room("BathTub", -3.25, -4.25, -0.12, -2.02, ("e", -3.2, DOOR)),
+    ], _w(("x", 1.26, -3.25, 3.25), ("z", -0.06, -4.25, 1.26), ("x", -1.96, -3.25, -0.06)), [], 4.5)
+    upper.rooms[0].by_stair = True
+    return Plan([
+        Room("LivingStair", -3.25, 0.72, 3.25, 4.25, ("n", -0.9, 1.8), fixed=[(2.39, (foot + 0.72) / 2, 1.72, foot - 0.72, 2.4)]),
+        Room("KitchenSmall", -3.25, -4.25, -0.45, 0.6, ("n", -1.95, DOOR)),
+        Room("Toilet", -0.33, -1.64, 1.53, 0.6, ("n", 0.6, DOOR)),
+        Room("Storeroom", -0.33, -4.25, 3.25, -1.76, ("w", -3.1, DOOR), lock=True, fixed=[(2.39, (head - 1.76) / 2, 1.72, -1.76 - head, 2.4)]),
+    ], _w(("x", 0.66, -3.25, 1.53), ("z", -0.39, -4.25, 0.66), ("x", -1.7, -0.39, 1.53)), [(-0.9, 1.8)], 4.5, stair=(x, foot, head, STAIR_W), upper=upper)
+
+
 def terrace():
     # three narrow homes side by side, each with its own front door and nothing between them
     rooms, walls = [], [("z", -3.0, -3.75, 3.75), ("z", 3.0, -3.75, 3.75)]
@@ -646,7 +691,7 @@ def gas_station():
 
 TWO = {"Single": (single_a, single_b), "SingleUpper": (single_b, single_a), "Double": (double_a, double_b), "DoubleUpper": (double_b, double_a),
        "Bungalow": (bungalow_a, bungalow_b)}
-ONE = {"Townhouse": townhouse, "Terrace": terrace, "Shop": shop, "Farmhouse": farmhouse, "BungalowGarage": bungalow_garage}
+ONE = {"Townhouse": townhouse, "TwoStorey": two_storey, "Terrace": terrace, "Shop": shop, "Farmhouse": farmhouse, "BungalowGarage": bungalow_garage}
 LANDMARKS = {"Villa": villa, "VillaLarge": villa_large, "Supermarket": supermarket, "School": school, "Gym": gym, "Pub": pub, "Bakery": bakery,
              "GasStation": gas_station}
 _done = {}
@@ -665,18 +710,19 @@ def plan_of(model):
             plan = plan.mirrored() if p >= 2 else plan
         elif kind in ONE:
             plan = ONE[kind]()
-            plan = plan.mirrored() if p % 2 and kind != "BungalowGarage" else plan
+            plan = plan.mirrored() if p % 2 and kind not in ("BungalowGarage", "TwoStorey") else plan
     elif model in LANDMARKS:
         plan = LANDMARKS[model]()
     if plan is not None:
         seed = zlib.crc32(model.encode())
-        for i, r in enumerate(plan.rooms):
+        both = [(plan, r) for r in plan.rooms] + ([(plan.upper, r) for r in plan.upper.rooms] if plan.upper else [])
+        for i, (part, r) in enumerate(both):
             error = None
             # the order decides what fits: a few tries, the first that sets everything needed
             for attempt in range(1 if r.preset else 160):
                 r.pieces = []
                 try:
-                    furnish(plan, r, random.Random(seed + i * 101 + attempt * 7919), attempt // 40)
+                    furnish(part, r, random.Random(seed + i * 101 + attempt * 7919), attempt // 40)
                     error = None
                     break
                 except RuntimeError as e:
@@ -698,6 +744,29 @@ def _f(v):
     return ("0" if s in ("-0", "") else s) + "f"
 
 
+def rooms_of(out, plan, end):
+    out.append("                new[]")
+    out.append("                {")
+    for r in plan.rooms:
+        x, z = plan.head[:2] if r.by_stair else r.door_at
+        if r.door[0] == "n" and abs(r.z1 + T - plan.front_z) < 0.02:
+            z = plan.front_z
+        s = r.spot()
+        spot = f", new Vector3({_f(s[1])}, {_f({'n': 180, 's': 0, 'e': 270, 'w': 90}[s[3]])}, {_f(s[2])})" if s else ""
+        lock = f", {'true' if r.lock else 'false'}" if r.lock or spot else ""
+        out.append(f"                    new HousePlan.Room(RoomKind.{r.kind}, {_f(r.x0)}, {_f(r.z0)}, {_f(r.x1)}, {_f(r.z1)}, {_f(x)}, {_f(z)}, {_f(r.door[2])}, {r.yaw}f{lock}{spot}),")
+    out.append("                }" + end)
+
+
+def solids_of(out, m, plan, end):
+    solids = list(plan.solids())
+    if m.startswith("House_BungalowGarage"):
+        # the outer wall between house and garage stands inside the plan, the model builds it with the shell
+        solids += [(3.375, -1.875, 0.21, 2.75, 2.4), (3.375, 2.075, 0.21, 2.35, 2.4)]
+    nums = ", ".join(", ".join(_f(v) for v in s) for s in solids)
+    out.append(f"                new[] {{ {nums} }}{end}")
+
+
 def write_cs(path):
     out = ["namespace Dustline.Raid", "{",
            "    // Written by tools/blender/kit2/rooms.py, do not edit: the floor plans the walls and the furniture of the models are built from.",
@@ -705,23 +774,12 @@ def write_cs(path):
     for m in models():
         plan = plan_of(m)
         out.append(f'            byModel["{m}"] = new HousePlan(')
-        out.append("                new[]")
-        out.append("                {")
-        for r in plan.rooms:
-            x, z = r.door_at
-            if r.door[0] == "n" and abs(r.z1 + T - plan.front_z) < 0.02:
-                z = plan.front_z
-            s = r.spot()
-            spot = f", new Vector3({_f(s[1])}, {_f({'n': 180, 's': 0, 'e': 270, 'w': 90}[s[3]])}, {_f(s[2])})" if s else ""
-            lock = f", {'true' if r.lock else 'false'}" if r.lock or spot else ""
-            out.append(f"                    new HousePlan.Room(RoomKind.{r.kind}, {_f(r.x0)}, {_f(r.z0)}, {_f(r.x1)}, {_f(r.z1)}, {_f(x)}, {_f(z)}, {_f(r.door[2])}, {r.yaw}f{lock}{spot}),")
-        out.append("                },")
-        solids = list(plan.solids())
-        if m.startswith("House_BungalowGarage"):
-            # the outer wall between house and garage stands inside the plan, the model builds it with the shell
-            solids += [(3.375, -1.875, 0.21, 2.75, 2.4), (3.375, 2.075, 0.21, 2.35, 2.4)]
-        nums = ", ".join(", ".join(_f(v) for v in s) for s in solids)
-        out.append(f"                new[] {{ {nums} }});")
+        rooms_of(out, plan, ",")
+        solids_of(out, m, plan, "," if plan.upper else ");")
+        if plan.upper:
+            out.append(f"                new HousePlan.Flight({', '.join(_f(v) for v in plan.stair)}),")
+            rooms_of(out, plan.upper, ",")
+            solids_of(out, m, plan.upper, ");")
     out += ["        }", "    }", "}", ""]
     out.insert(0, "using UnityEngine;\n")
     with open(path, "w") as f:

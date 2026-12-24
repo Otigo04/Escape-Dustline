@@ -9,8 +9,10 @@ namespace Dustline.Raid
 
     // Single/Double/Bungalow are one storey. SingleUpper, DoubleUpper, Townhouse, Terrace, Shop and Farmhouse carry a
     // facade upper floor (it fades with the roof, the room stays one storey). BungalowGarage: bungalow plus garage.
+    // TwoStorey: a town house with stairs and rooms on a real upper floor (World.StoreyBuilding), only for maps whose
+    // builder puts it together (TwoStoreyHouse) and which have a FloorTracker.
     // New values only at the end (the order is the number in old data).
-    public enum HouseType { Single, Double, Bungalow, SingleUpper, DoubleUpper, Townhouse, Terrace, Shop, BungalowGarage, Farmhouse }
+    public enum HouseType { Single, Double, Bungalow, SingleUpper, DoubleUpper, Townhouse, Terrace, Shop, BungalowGarage, Farmhouse, TwoStorey }
 
     public enum DoorSide { North, South, East, West }
 
@@ -451,7 +453,8 @@ namespace Dustline.Raid
                 case HouseType.Double:
                 case HouseType.DoubleUpper: return new Vector2(13f, 8f);
                 case HouseType.Bungalow: return new Vector2(11f, 7f);
-                case HouseType.Townhouse: return new Vector2(7f, 9f);
+                case HouseType.Townhouse:
+                case HouseType.TwoStorey: return new Vector2(7f, 9f);
                 case HouseType.Terrace: return new Vector2(18f, 8f);
                 case HouseType.Shop: return new Vector2(8f, 9f);
                 // bungalow 11 x 7 (centre x -2) and the garage 4 x 6 at the east end (x 3.5 .. 7.5)
@@ -464,6 +467,7 @@ namespace Dustline.Raid
         static readonly HouseDoor[] OneDoor = { new HouseDoor(0f, 2f) };
         static readonly HouseDoor[] NarrowDoor = { new HouseDoor(0f, 1.8f) };
         static readonly HouseDoor[] TerraceDoors = { new HouseDoor(-6f, 1.6f), new HouseDoor(0f, 1.6f), new HouseDoor(6f, 1.6f) };
+        static readonly HouseDoor[] TwoStoreyDoor = { new HouseDoor(-0.9f, 1.8f) };
         static readonly HouseDoor[] BungalowGarageDoor = { new HouseDoor(-2f, 2f) };
 
         // the door openings in the front wall, west to east (tools/blender/kit2/houses.py, DOORS)
@@ -475,6 +479,7 @@ namespace Dustline.Raid
                 case HouseType.Shop: return NarrowDoor;
                 case HouseType.Terrace: return TerraceDoors;
                 case HouseType.BungalowGarage: return BungalowGarageDoor;
+                case HouseType.TwoStorey: return TwoStoreyDoor;
                 default: return OneDoor;
             }
         }
@@ -493,10 +498,10 @@ namespace Dustline.Raid
             return best;
         }
 
-        // two storeys to look at (the upper one only a facade): by the camera rule only on the north and east side of a way
+        // two storeys to look at (the upper one only a facade, but for TwoStorey): by the camera rule only on the north and east side of a way
         public static bool HasUpperFloor(HouseType house) =>
             house == HouseType.SingleUpper || house == HouseType.DoubleUpper || house == HouseType.Townhouse ||
-            house == HouseType.Terrace || house == HouseType.Shop || house == HouseType.Farmhouse;
+            house == HouseType.Terrace || house == HouseType.Shop || house == HouseType.Farmhouse || house == HouseType.TwoStorey;
 
         // True if the point lies on a raised sidewalk of a Suburbs street (things there stand SidewalkTop higher)
         public static bool OnSidewalk(Vector2 p) => RoadEnds.OnSidewalk(Roads, Patches, p);

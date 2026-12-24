@@ -31,6 +31,12 @@ namespace Dustline.Tests
         public static List<HousePlan.Room> FrontDoors(HousePlan plan)
         {
             var list = new List<HousePlan.Room>();
+            // upstairs one comes from the flight onto the landing
+            if (plan.IsUpper)
+            {
+                list.Add(plan.Rooms[0]);
+                return list;
+            }
             foreach (HousePlan.Room r in plan.Rooms)
             {
                 Vector2 before = new Vector2(r.DoorX, r.DoorZ) - In(r.DoorYaw) * 0.6f;
@@ -109,7 +115,7 @@ namespace Dustline.Tests
         {
             var list = new List<HousePlan.Solid>();
             foreach (HousePlan.Room r in FrontDoors(plan))
-                if (Mathf.Abs(Mathf.DeltaAngle(r.DoorYaw, 180f)) < 1f && r.DoorWidth < 2.5f)
+                if (!plan.IsUpper && Mathf.Abs(Mathf.DeltaAngle(r.DoorYaw, 180f)) < 1f && r.DoorWidth < 2.5f)
                     foreach (float side in new[] { -1f, 1f })
                         list.Add(new HousePlan.Solid(r.DoorX + side * (r.DoorWidth * 0.5f - 0.05f), r.Area.yMax - r.DoorWidth * 0.25f, 0.08f, r.DoorWidth * 0.5f, 2.2f));
             return list;

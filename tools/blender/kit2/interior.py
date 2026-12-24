@@ -11,6 +11,7 @@ import bmesh
 
 import make_suburbs_kit as kit
 from kit2.bev import box, cyl, blob, mat
+from kit2.bev import box as _box
 from kit2 import rooms
 
 LOW = 1.15          # what one sees of an inner wall
@@ -39,7 +40,9 @@ def open_below(o):
 class Piece:
     """Puts boxes down in the frame of one piece: u along the wall, v out of the wall into the room, y up."""
 
-    def __init__(self, root, name, x, z, back, seed):
+    def __init__(self, root, name, x, z, back, seed, base=0.0, pre=""):
+        # base = the height of its floor, pre = what the names of its storey begin with
+        self.base, self.pre = base, pre
         self.root, self.name, self.back, self.seed = root, name, back, seed
         self.w, self.d, self.h = rooms.PIECES[name][:3]
         self.x, self.z = x, z
@@ -55,11 +58,11 @@ class Piece:
         """sx along the wall, sy up from y, sz out of the wall; u, v = its middle, y = its foot."""
         x, z = self.at(u, v)
         size = (sx, sy, sz) if self.back in "ns" else (sz, sy, sx)
-        return open_below(box("Room_" + self.name + part, size, (x, y + sy / 2, z), M(colour), self.root, bevel=0))
+        return open_below(box(self.pre + "Room_" + self.name + part, size, (x, self.base + y + sy / 2, z), M(colour), self.root, bevel=0))
 
     def cyl(self, r, h, u, y, v, colour, verts=8, r2=None):
         x, z = self.at(u, v)
-        return cyl("Room_" + self.name, r, h, (x, y + h / 2, z), M(colour), self.root, verts=verts, r2=r2)
+        return cyl(self.pre + "Room_" + self.name, r, h, (x, self.base + y + h / 2, z), M(colour), self.root, verts=verts, r2=r2)
 
     def chair(self, u, v, toward):
         """toward: which way it looks, +1 out of the wall, -1 to the wall."""
@@ -132,8 +135,8 @@ def _fireplace(p):
 
 def _plant(p):
     x, z = p.at(0, p.d / 2)
-    cyl("Room_Pot", 0.13, 0.32, (x, 0.16, z), M("#8A4F3B"), p.root, verts=7, r2=0.18)
-    blob("Room_Plant", (0.24, 0.3, 0.24), (x, 0.6, z), [M("#344F24"), M("#4F7A30"), M("#7A9E40")], p.root, seed=p.seed % 50, subdiv=1)
+    cyl(p.pre + "Room_Pot", 0.13, 0.32, (x, p.base + 0.16, z), M("#8A4F3B"), p.root, verts=7, r2=0.18)
+    blob(p.pre + "Room_Plant", (0.24, 0.3, 0.24), (x, p.base + 0.6, z), [M("#344F24"), M("#4F7A30"), M("#7A9E40")], p.root, seed=p.seed % 50, subdiv=1)
 
 
 def _kitchen(p):
@@ -499,12 +502,32 @@ def build(root, model, wall_hex, door_hex="#4A3424"):
     plan = rooms.plan_of(model)
     if plan is None:
         raise KeyError("no floor plan for " + model)
+    _storey(root, plan, model, wall_hex, door_hex)
+    if plan.upper:
+        _storey(root, plan.upper, model, wall_hex, door_hex, rooms.STOREY, UP)
+    return plan
+
+
+# what is called so belongs to the storey above (the editor sorts by it: TwoStoreyHouse)
+UP = "Up_"
+
+
+def _storey(root, plan, model, wall_hex, door_hex, base=0.0, pre=""):
+    """The inner walls and the furniture of one storey, on a floor at height base."""
     wall, cap, post = M(wall_hex), M("#5E5248"), M(door_hex)
+    # the slab of the ground floor is modelled 10 cm thick and lowered in Unity, the floor above is where it belongs
+    lie = base if base else 0.1
+
+    def box(name, size, at, m, parent, bevel=0, **k):
+        return _box(pre + name, size, (at[0], at[1] + base, at[2]), m, parent, bevel=bevel, **k)
+
+    def col(name, size, at, parent):
+        kit.col(pre + name, size, (at[0], at[1] + base, at[2]), parent)
     for x, z, sx, sz in plan.wall_parts():
         # ends stay out of the outer walls and of each other: two faces in one plane would flicker
         box("Wall_Partition", (sx, LOW, sz), (x, LOW / 2, z), wall, root, bevel=0)
         box("Wall_PartitionCap", (sx + 0.03, 0.05, sz + 0.03), (x, LOW + 0.025, z), cap, root, bevel=0)
-        kit.col("Partition", (sx, CEILING, sz), (x, CEILING / 2, z), root)
+        col("Partition", (sx, CEILING, sz), (x, CEILING / 2, z), root)
     for x, z, w, axis in plan.openings():
         for s in (-1, 1):
             size = (0.08, LOW + 0.12, rooms.TI + 0.07) if axis == "x" else (rooms.TI + 0.07, LOW + 0.12, 0.08)
@@ -513,32 +536,31 @@ def build(root, model, wall_hex, door_hex="#4A3424"):
     for i, r in enumerate(plan.rooms):
         cx, cz, w, d = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.x1 - r.x0, r.z1 - r.z0
         if r.kind in TILES and r.style != "Cold":
-            box("Deco_Rug_Tiles", (w - 0.04, 0.016, d - 0.04), (cx, 0.108, cz), M(TILES[r.kind]), root, bevel=0)
+            box("Deco_Rug_Tiles", (w - 0.04, 0.016, d - 0.04), (cx, lie - base + 0.008, cz), M(TILES[r.kind]), root, bevel=0)
         elif r.kind in RUGS:
             rw, rd = min(w * 0.45, 2.4), min(d * 0.45, 1.7)
             # the border lies around the middle, not under it: Unity lays all of a rug flat at one height (MapFloor.DropFor)
             border = M(CLOTH[(i * 2 + len(model)) % len(CLOTH)])
-            open_below(box("Deco_Rug", (rw - 0.3, 0.02, rd - 0.3), (cx, 0.11, cz), M("#C9B48F"), root, bevel=0))
+            open_below(box("Deco_Rug", (rw - 0.3, 0.02, rd - 0.3), (cx, lie - base + 0.01, cz), M("#C9B48F"), root, bevel=0))
             for s in (-1, 1):
-                open_below(box("Deco_Rug", (rw, 0.02, 0.15), (cx, 0.11, cz + s * (rd / 2 - 0.075)), border, root, bevel=0))
-                open_below(box("Deco_Rug", (0.15, 0.02, rd - 0.3), (cx + s * (rw / 2 - 0.075), 0.11, cz), border, root, bevel=0))
+                open_below(box("Deco_Rug", (rw, 0.02, 0.15), (cx, lie - base + 0.01, cz + s * (rd / 2 - 0.075)), border, root, bevel=0))
+                open_below(box("Deco_Rug", (0.15, 0.02, rd - 0.3), (cx + s * (rw / 2 - 0.075), lie - base + 0.01, cz), border, root, bevel=0))
         for k, (name, x, z, back) in enumerate(r.pieces):
             if name.startswith("Spot"):
                 continue
             seed = int(abs(x) * 100) + int(abs(z) * 37) + k
-            BUILD[name](Piece(root, name, x, z, back, seed))
+            BUILD[name](Piece(root, name, x, z, back, seed, base, pre))
             sx, sz = rooms.footprint(name, back)
-            kit.col(name, (sx, rooms.PIECES[name][2], sz), (x, rooms.PIECES[name][2] / 2, z), root)
-    _pictures(root, plan)
+            col(name, (sx, rooms.PIECES[name][2], sz), (x, rooms.PIECES[name][2] / 2, z), root)
+    _pictures(root, plan, base, pre)
     for x, z, sx, sz in plan.blocks:
         _boarded_stairs(root, x, z, sx, sz, wall, cap)
-    return plan
 
 
 HUNG = {"Living": 3, "Bedroom": 2, "Hall": 2, "Office": 2, "Classroom": 4, "Bar": 4, "Kitchen": 1, "Gym": 3}
 
 
-def _pictures(root, plan):
+def _pictures(root, plan, base=0.0, pre=""):
     """Pictures, maps and notices on the outer walls, where nothing tall stands before them. Inner walls are drawn too low."""
     x0, x1 = min(r.x0 for r in plan.rooms), max(r.x1 for r in plan.rooms)
     z0, z1 = min(r.z0 for r in plan.rooms), max(r.z1 for r in plan.rooms)
@@ -561,7 +583,7 @@ def _pictures(root, plan):
             dx, dz = {"s": (0, 1), "n": (0, -1), "w": (1, 0), "e": (-1, 0)}[side]
             for grow, off, colour in ((0.08, 0.02, "#4A3424"), (0.0, 0.035, CLOTH[(i + k * 2) % len(CLOTH)] if k % 2 else "#C9B48F")):
                 size = (w + grow, h + grow, 0.03) if side in "ns" else (0.03, h + grow, w + grow)
-                box("Deco_Picture", size, (x + dx * off, 1.62, z + dz * off), M(colour), root, bevel=0)
+                box(pre + "Deco_Picture", size, (x + dx * off, base + 1.62, z + dz * off), M(colour), root, bevel=0)
 
 
 def _boarded_stairs(root, x, z, sx, sz, wall, cap):
