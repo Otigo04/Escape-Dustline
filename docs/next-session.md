@@ -18,7 +18,9 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 ## 24.12. nachmittags, Mac: zweite Runde nach Orhans Test (Branch `feedback-0.6.1`)
 
 - **Stand:** zusammengeführt sind Oberfläche, Questreihen je Person, Balance und Season Pass, Schlüssel, Raider in Häusern und Festungen, Zimmer, Kartenränder, Sounds. Nicht gepusht; Push und Handy-Version erst, wenn Orhan getestet und freigegeben hat.
-- **Noch in Arbeit:** `fb2/houses` (mehr Möbel, Obergeschosse in Valeria, Zimmer in Checkpoint und Harbor), `fb2/gadgets` (Rauch- und Blendgranate, weitere Wurfwaffen und Visiere, Schalldämpfer).
+- **Noch in Arbeit:** `fb2/houses` (Obergeschosse in Valeria, Zimmer in Checkpoint und Harbor). Möbel und `fb2/gadgets` sind drin.
+- **Voller EditMode-Lauf** vor den letzten Korrekturen: 2890 von 2900 grün. Danach noch einmal laufen lassen.
+- **Plünderer:** `Enemy_Ranged` hat keine Figur, die Karten-Bauer ziehen ihn an. Für alle, die erst im Raid kommen, gibt es `Enemy_Scavenger` (`Build Raider Specialists`).
 - **Entscheidungen von Orhan:** Season Pass mit dauerhaften Vorteilen (`Profile/Perks.cs`: Bauzeit -25 %, +10 % XP und mehr), starkes Teil um Raid 25; Raider Supply 500 Kristalle, einmal je Spieler; Starter Bundle 350; Extraction 8,5 s (`ExitRules.Hold`).
 - **Neu beim Bauen:** `Build Keys` und `Build Raider Camps` sind nötig. `Plant Forest Around Raid Map` nicht mehr ausführen, es holt den alten Wald zurück. `Audit All Maps` meldet jetzt auch ROOM, DOOR, STAIR und INWALL.
 - **Porträts** von Mara, Quartermaster und Scrap Dealer sind gezeichnet; `Render NPC Portraits` lässt sie in Ruhe.
@@ -36,7 +38,7 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Stand:** 5 Wurfwaffen, 4 Visiere, 3 Schalldämpfer, neuer Platz `EquipSlot.Muzzle` (Nummer 7, am Ende). Alle Zahlen in `Economy/GadgetPlan.cs`, Rezepte in `ForgeRecipes.cs`.
 - **Regeln:** Rauch in `Combat/SmokeCloud.cs`, Blenden in `FlashStatus.cs`. Bosse sind nach jedem Festhalten (Blitz oder Strom) 10 s immun. Was auf welche Waffe passt: `Loot/WeaponFit.cs`. Was nicht passt, bleibt dran und wirkt nicht.
 - **Bauen:** `Dustline/Build Gadgets`. Ohne diesen Lauf gibt es die Items nicht. Die Quest „Terminals“ (Level 4) gibt jetzt das 2x Scope statt des Thermal Scope: Episches kommt erst ab Level 14.
-- **Noch nicht in Unity angesehen**, die Tests mit Unity-Objekten sind noch nicht gelaufen. Zehn Sounds fehlen (`SOUND-LISTE.md`), bis dahin bleiben sie still oder nehmen eine leise Ersatzaufnahme.
+- **In Unity gebaut**, zehn Sounds aus eigenen Aufnahmen (`recipes.py`). Rauch und Blendgranate angesehen; Lärmdose, Haftbombe, Mine, Visiere und Schalldämpfer noch nicht.
 
 ## 24.12. nachts, PC: Rust Harbor steht in Unity (Branch `harbor`)
 
