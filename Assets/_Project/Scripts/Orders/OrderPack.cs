@@ -44,8 +44,8 @@ namespace Dustline.Orders
         };
 
         // Design floors (masterplan 11.1/11.2, analyse-progression F9) and the weekly crystal cap (liveops 3.5).
-        public const int MinDailyXp = 400;
-        public const int MinWeeklyXp = 2000;
+        public const int MinDailyXp = 50;
+        public const int MinWeeklyXp = 300;
         public const int WeeklyCrystalCap = 8;
 
         public int schema = 1;
