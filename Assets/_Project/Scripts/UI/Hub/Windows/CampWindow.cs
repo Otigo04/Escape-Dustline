@@ -140,9 +140,9 @@ namespace Dustline.UI
             card.Add(pips);
             card.Add(UiKit.Text(max ? $"Level {level}  |  max" : $"Level {level}", "item-card-sub", "camp-level"));
 
-            card.Add(UiKit.Text(BuildingLevels.Effect(id, level), "item-card-sub", "camp-effect"));
+            card.Add(UiKit.Text(state.BuildingEffect(id, level), "item-card-sub", "camp-effect"));
             if (!max)
-                card.Add(UiKit.Text("Next: " + BuildingLevels.Effect(id, next), "item-card-sub", "camp-next"));
+                card.Add(UiKit.Text("Next: " + state.BuildingEffect(id, next), "item-card-sub", "camp-next"));
 
             var foot = UiKit.Div("item-card-foot");
             if (state.Buildings.IsUpgrading(id))
@@ -163,7 +163,7 @@ namespace Dustline.UI
             foot.Add(needs);
 
             UpgradeResult check = BuildingService.Check(state, id);
-            var go = IconButton($"Upgrade  {Duration(BuildingLevels.Seconds(next))}", "ui_upgrade", () => Upgrade(id), "btn-primary");
+            var go = IconButton($"Upgrade  {Duration(state.UpgradeSeconds(next))}", "ui_upgrade", () => Upgrade(id), "btn-primary");
             go.name = "upgrade-" + id;
             go.SetEnabled(check == UpgradeResult.Ok);
             foot.Add(go);

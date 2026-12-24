@@ -1,6 +1,6 @@
 // Fortschritt mit den ECHTEN Zahlen aus dem Projekt: node tools/economy/sim/real.js [Git-Stand für "vorher"] [Läufe]
 // Spielt einen Raid nach dem anderen (Kisten der Karten-Szenen, Leichen, Bosse, Tagesaufträge, Reparatur, Munition, Forge, Ausbau)
-// und druckt Level, Münzen, Metall und Ausrüstung nach 5/10/20/50/100 Raids. Vorher = Git-Stand, nachher = Arbeitsstand. Dauer: Sekunden.
+// und druckt Level, Münzen, Metall und Ausrüstung nach 5/10/20/25/30/50/100 Raids. Vorher = Git-Stand, nachher = Arbeitsstand. Dauer: Sekunden.
 // "Vorher" trifft das Level des Testers (0.6.1: 20 Raids, 17 Bosse, Level 20, 52.000 Loot-Wert, 31.766 Münzen in der Hand).
 const { load } = require('./assets.js');
 
@@ -17,7 +17,7 @@ const ASSUME = {
   after: { crates: 7, kills: 8, boss: 0.5, death: 0.08, quests: 1.5, questXp: l => l < 10 ? 265 : l < 15 ? 460 : l < 22 ? 500 : 740,
     questCoins: l => l < 5 ? 127 : l < 10 ? 141 : l < 15 ? 320 : l < 22 ? 358 : 678, orders: 0.5, sellLeft: 0.75 },
 };
-const RAIDS_PER_DAY = 7, MARKS = [5, 10, 20, 50, 100], R = ['C', 'U', 'R', 'E', 'L', 'X'];
+const RAIDS_PER_DAY = 7, MARKS = [5, 10, 20, 25, 30, 50, 100], R = ['C', 'U', 'R', 'E', 'L', 'X'];
 
 function rules(d) {
   const get = (text, name, dflt) => { const m = text.match(new RegExp(`${name} = ([\\d.]+)f?;`)); return m ? +m[1] : dflt; };
@@ -78,7 +78,7 @@ function play(d, r, A, rnd, out, only) {
     return kept.length || kind !== 'crate' ? kept : mat();
   };
 
-  const s = { level: 1, xp: 0, coins: 150, metal: 0, elec: 0, cloth: 0, scrap: 0, earned: 0, spent: 0, builds: Array(9).fill(1), forge: 1, gear: {}, rounds: 60 };
+  const s = { level: 1, xp: 0, coins: 150, metal: 0, elec: 0, cloth: 0, scrap: 0, earned: 0, spent: 0, builds: Array(9).fill(1), forge: 1, gear: {}, rounds: 60, perks: new Set() }; // perks: Profile/Perks.cs, nur mit Premium
   out.trophies = new Set(only ? MAPS.map(m => d.containers[m[2]].trophy.id) : []);
   if (only) s.gear[5] = d.items.pack_big;
   const addXp = n => { s.xp += n; const need = () => { const k = s.level - 1; return r.curve[0] + r.curve[1] * k + r.curve[2] * k * k; }; while (s.level < 50 && s.xp >= need()) { s.xp -= need(); s.level++; } };
@@ -113,7 +113,7 @@ function play(d, r, A, rnd, out, only) {
     out.need += need; out.found += found; out.raids++;
     s.rounds += (dead ? 0 : found) - need;
     if (s.rounds < 0) { pay(Math.min(s.coins, -s.rounds * 2)); s.rounds = 0; }
-    pay(Math.min(s.coins, whole * (dead ? r.wearDeath : r.wearRun)));
+    pay(Math.min(s.coins, whole * (s.perks.has('repair') ? 0.75 : 1) * (dead ? r.wearDeath : r.wearRun)));
 
     let xp = (kills * r.killXp + (boss ? r.bossXp : 0)) * (level ? level.xp : 1), value = 0;
     if (!dead) {
@@ -122,14 +122,14 @@ function play(d, r, A, rnd, out, only) {
         if (item.slot) out.finds[item.rarity]++;
         if (item.id === 'metal') { s.metal += n; out.metal += n; } else if (item.id === 'electronics') s.elec += n; else if (item.id === 'cloth') s.cloth += n; else if (item.id === 'scrap') s.scrap += n;
         else if (item.slot > 0 && item.slot < 6 && better(item, item.slot)) { if (s.gear[item.slot]) earn(s.gear[item.slot].sell); s.gear[item.slot] = item; }
-        else if (item.category !== 0 && item.category !== 4 && item.category !== 5) earn(Math.round(item.sell * n * A.sellLeft));
+        else if (item.category !== 0 && item.category !== 4 && item.category !== 5) earn(Math.round(item.sell * n * A.sellLeft * (s.perks.has('trader') ? 1.05 : 1)));
       }
       xp += r.extractXp * (level ? level.xp : 1) + value / r.lootDiv;
       const v = out.value[level ? level.n : idx] ||= [0, 0]; v[0] += value; v[1]++;
     }
     addXp(xp);
     for (let q = many(A.quests); q > 0; q--) { addXp(A.questXp(s.level)); earn(A.questCoins(s.level)); }
-    if (raid % RAIDS_PER_DAY === 0) { addXp(r.day.xp * A.orders); earn(r.day.coins * A.orders + 125); }
+    if (raid % RAIDS_PER_DAY === 0) { addXp(r.day.xp * A.orders); earn(r.day.coins * A.orders + 125 * (s.perks.has('gift') ? 1.5 : 1)); }
     if (raid % (RAIDS_PER_DAY * 7) === 0) { addXp(r.week.xp * A.orders); earn(r.week.coins * A.orders); }
 
     if (A.afterRaid) A.afterRaid(s, raid, { earn, better });

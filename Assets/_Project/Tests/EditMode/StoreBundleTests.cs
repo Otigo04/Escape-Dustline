@@ -156,10 +156,19 @@ namespace Dustline.Tests
         [Test]
         public void StarterBundle_Gives350CrystalsOnce_LessThanTheSmallestPack()
         {
-            StoreBundle starter = StoreBundles.Get("starter");
+            StoreBundle starter = System.Array.Find(StoreBundles.All, b => b.Name == "Starter Bundle");
             Assert.AreEqual(350, starter.Crystals);
             Assert.IsTrue(starter.OncePerSave);
             Assert.Less(starter.Crystals, CrystalPacks.All[0].CrystalTotal);
+        }
+
+        // Decided by Orhan (24.12.2026): the crystals of the pack for the same price, the supplies come on top.
+        [Test]
+        public void RaiderSupply_GivesAsManyCrystalsAsThePackForItsPrice()
+        {
+            StoreBundle raider = System.Array.Find(StoreBundles.All, b => b.Name == "Raider Supply");
+            Assert.AreEqual(500, raider.Crystals);
+            Assert.AreEqual(CrystalPacks.All[0].CrystalTotal, raider.Crystals);
         }
 
         [Test]

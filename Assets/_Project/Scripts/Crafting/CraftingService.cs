@@ -54,7 +54,7 @@ namespace Dustline.Crafting
         // How long a recipe takes in this camp's forge. In a batch every piece after the first takes half the time.
         public static int Seconds(GameState state, CraftingRecipe recipe, int batch = 1)
         {
-            int one = BaseBuilding.BuildingLevels.CraftSeconds(recipe.Seconds, state.Buildings.Level(BuildingId(recipe.Workshop)));
+            int one = BaseBuilding.BuildingLevels.CraftSeconds(recipe.Seconds, state.CraftTimeFactor(state.Buildings.Level(BuildingId(recipe.Workshop))));
             return (one * (batch + 1) + 1) / 2;
         }
 

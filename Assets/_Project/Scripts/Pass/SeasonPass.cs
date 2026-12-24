@@ -172,6 +172,11 @@ namespace Dustline.Pass
                 case "CRATE":
                     state.StoreSave.AddCrates(r.id, r.count);
                     break;
+                case "PERK":
+                    // owned from an earlier season: a crate instead, a perk never counts twice
+                    if (!state.GrantPerk(r.id))
+                        state.StoreSave.AddCrates(Profile.Perks.ReplacementCrate, 1);
+                    break;
                 case "CASE":
                     if (!state.GrowCase(r.id))
                         state.Wallet.Add(Currency.Coins, FullCaseCoins);

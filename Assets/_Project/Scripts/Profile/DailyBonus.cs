@@ -28,17 +28,18 @@ namespace Dustline.Profile
             return next > CycleLength ? 1 : next;
         }
 
-        public static int CoinsFor(int day) => 50 + 25 * (day - 1);
+        // extraPercent: what a perk adds (GameState.DailyExtraPercent)
+        public static int CoinsFor(int day, int extraPercent = 0) => (50 + 25 * (day - 1)) * (100 + extraPercent) / 100;
         public static int CrystalsFor(int day) => day == CycleLength ? 10 : 0;
 
         // Pays today's reward. Returns the streak day that was paid, or 0 if it was already claimed today.
-        public int Claim(int today, Wallet wallet)
+        public int Claim(int today, Wallet wallet, int extraPercent = 0)
         {
             if (!CanClaim(today))
                 return 0;
 
             int day = NextDay(today);
-            wallet.Add(Currency.Coins, CoinsFor(day));
+            wallet.Add(Currency.Coins, CoinsFor(day, extraPercent));
             wallet.Add(Currency.Crystals, CrystalsFor(day));
             Streak = day;
             LastClaimDay = today;

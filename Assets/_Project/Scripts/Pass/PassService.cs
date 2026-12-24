@@ -168,6 +168,8 @@ namespace Dustline.Pass
                 dirty = true;
             }
 
+            dirty |= PayInstant();
+
             PassPhase phase = Phase;
             if (phase == PassPhase.Active)
                 dirty |= DrawTasks();
@@ -179,6 +181,17 @@ namespace Dustline.Pass
 
             if (dirty)
                 changed?.Invoke();
+        }
+
+        // What premium gives at once. Also for passes bought before there was such a thing, on the next load.
+        bool PayInstant()
+        {
+            if (!Save.premium || Save.instantPaid)
+                return false;
+            // marked before it is paid: paying tells the windows, and they come back here
+            Save.instantPaid = true;
+            Pay(P.premium.instant, null);
+            return true;
         }
 
         bool DrawTasks()
@@ -472,6 +485,7 @@ namespace Dustline.Pass
 
             Save.premium = true;
             Save.premiumSource = purchase.Source;
+            PayInstant();
             if (P.premium.retroactive)
                 for (int tier = 1; tier <= Tier; tier++)
                     if (!Claimed(tier, true) && LevelMet(tier))

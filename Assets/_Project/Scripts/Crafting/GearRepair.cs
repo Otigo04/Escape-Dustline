@@ -27,7 +27,8 @@ namespace Dustline.Crafting
             public GridInventory.Entry Entry;
 
             public bool IsWorn => Entry == null;
-            public int Cost => GearWear.RepairCost(Item, Wear);
+            // what this camp pays (GameState.RepairCost)
+            public int Cost;
         }
 
         public static bool Repairs(Workshop workshop, ItemDefinition item)
@@ -45,19 +46,19 @@ namespace Dustline.Crafting
             {
                 float wear = state.Equipment.WearOf(pair.Key);
                 if (wear > 0f && Repairs(workshop, pair.Value))
-                    list.Add(new Piece { Item = pair.Value, Wear = wear, WornIn = pair.Key });
+                    list.Add(new Piece { Item = pair.Value, Wear = wear, WornIn = pair.Key, Cost = state.RepairCost(pair.Value, wear) });
             }
 
-            AddFrom(state.Backpack, workshop, list);
-            AddFrom(state.Storage, workshop, list);
+            AddFrom(state, state.Backpack, workshop, list);
+            AddFrom(state, state.Storage, workshop, list);
             return list;
         }
 
-        static void AddFrom(GridInventory grid, Workshop workshop, List<Piece> list)
+        static void AddFrom(GameState state, GridInventory grid, Workshop workshop, List<Piece> list)
         {
             foreach (GridInventory.Entry e in grid.Entries)
                 if (!e.Hidden && e.Wear > 0f && Repairs(workshop, e.Item))
-                    list.Add(new Piece { Item = e.Item, Wear = e.Wear, Grid = grid, Entry = e });
+                    list.Add(new Piece { Item = e.Item, Wear = e.Wear, Grid = grid, Entry = e, Cost = state.RepairCost(e.Item, e.Wear) });
         }
 
         public static RepairResult Repair(GameState state, Piece piece)
@@ -70,7 +71,7 @@ namespace Dustline.Crafting
             if (!there || wear <= 0f)
                 return RepairResult.NothingToRepair;
 
-            int cost = GearWear.RepairCost(piece.Item, wear);
+            int cost = state.RepairCost(piece.Item, wear);
             if (!state.Wallet.TrySpend(Currency.Coins, cost))
                 return RepairResult.NotEnoughCoins;
 

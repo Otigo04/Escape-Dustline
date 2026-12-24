@@ -115,7 +115,7 @@ namespace Dustline.Store
             {
                 About = "Rounds, meds and grenades for many raids.",
                 Icon = "crate_armory",
-                Crystals = 250,
+                Crystals = 500,
                 Parcels = new[]
                 {
                     new BundleParcel("Raider Supply: rounds", ("ammo_rifle", 280), ("ammo_pistol", 300)),

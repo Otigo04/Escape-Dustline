@@ -172,7 +172,7 @@ namespace Dustline.UI
 
                 card.Add(UiKit.Text($"Day {day}", "day-title"));
                 card.Add(UiKit.Icon(UiKit.UiIcon(DailyBonus.CrystalsFor(day) > 0 ? "ui_crystal" : "ui_coin"), "day-icon"));
-                card.Add(UiKit.Text(DailyBonus.CoinsFor(day).ToString(), "day-value"));
+                card.Add(UiKit.Text(DailyBonus.CoinsFor(day, Ctx.State.DailyExtraPercent).ToString(), "day-value"));
                 if (DailyBonus.CrystalsFor(day) > 0)
                     card.Add(UiKit.Text($"+{DailyBonus.CrystalsFor(day)} crystals", "day-bonus"));
                 if (done)
@@ -199,12 +199,13 @@ namespace Dustline.UI
 
         void ClaimDaily()
         {
-            int day = Ctx.State.Daily.Claim(Today, Ctx.State.Wallet);
+            int extra = Ctx.State.DailyExtraPercent;
+            int day = Ctx.State.Daily.Claim(Today, Ctx.State.Wallet, extra);
             if (day <= 0)
                 return;
 
             int crystals = DailyBonus.CrystalsFor(day);
-            Ctx.Toast(crystals > 0 ? $"Day {day}: +{DailyBonus.CoinsFor(day)} coins and +{crystals} crystals" : $"Day {day}: +{DailyBonus.CoinsFor(day)} coins");
+            Ctx.Toast(crystals > 0 ? $"Day {day}: +{DailyBonus.CoinsFor(day, extra)} coins and +{crystals} crystals" : $"Day {day}: +{DailyBonus.CoinsFor(day, extra)} coins");
             Progress.Emit("daily_claim");
             Ctx.State.NotifySettingsChanged();
         }
@@ -253,7 +254,11 @@ namespace Dustline.UI
                 buttons.Add(unlock);
             }
             else
-                buttons.Add(Chip("ui_check", "PREMIUM", "pass-premium-on"));
+            {
+                VisualElement on = Chip("ui_check", "PREMIUM", "pass-premium-on");
+                on.RegisterCallback<ClickEvent>(_ => ShowPremium(pass));
+                buttons.Add(on);
+            }
 
             var skip = IconBtn($"Skip tier  {pass.SkipPrice}", "ui_crystal", () => ShowSkip(pass), "btn-small");
             skip.name = "pass-skip";
@@ -310,7 +315,11 @@ namespace Dustline.UI
             all.name = "pass-claim-all";
             all.SetEnabled(pending > 0);
             foot.Add(all);
-            foot.Add(UiKit.Text(phase == PassPhase.Active ? "Daily limit resets at 04:00. Rewards you reach are never lost." : "Everything reached is paid out when the season closes.", "pass-hint"));
+            var hints = UiKit.Div("pass-hints");
+            hints.Add(UiKit.Text(phase == PassPhase.Active ? "Daily limit resets at 04:00. Rewards you reach are never lost." : "Everything reached is paid out when the season closes.", "pass-hint"));
+            if (Ctx.State.OwnedPerks.Count > 0)
+                hints.Add(UiKit.Text("Active perks: " + PerkNames(Ctx.State), "pass-hint", "pass-perks-on"));
+            foot.Add(hints);
             body.Add(foot);
         }
 
@@ -343,7 +352,7 @@ namespace Dustline.UI
 
             var rewardRow = UiKit.Div("pass-rewards");
             foreach (PassReward r in rewards)
-                rewardRow.Add(RewardView(r));
+                rewardRow.Add(RewardView(claimed ? r : Paid(r)));
             cell.Add(rewardRow);
 
             var state = UiKit.Div("pass-cell-state");
@@ -365,7 +374,8 @@ namespace Dustline.UI
                 state.Add(UiKit.Text($"Level {pass.PremiumLevel(t)}", "pass-level"));
             }
 
-            if (locked)
+            // a perk says what it does; not while the claim button is there, its tap would open the card as well
+            if (locked || rewards.Exists(r => r.kind == "PERK") && !pass.Claimable(t, premium))
                 cell.RegisterCallback<ClickEvent>(_ => ShowPremium(pass));
             return cell;
         }
@@ -425,6 +435,12 @@ namespace Dustline.UI
                     text = "x" + r.count;
                     rarity = Rarity.Epic;
                     break;
+                case "PERK":
+                    view.AddToClassList("perk");
+                    icon = UiKit.UiIcon(Perks.Get(r.id)?.Icon);
+                    text = "Forever";
+                    rarity = Rarity.Legendary;
+                    break;
                 case "CASE":
                     icon = UiKit.UiIcon(Case(r.id)?.Icon);
                     text = Case(r.id)?.Name ?? r.id;
@@ -442,6 +458,51 @@ namespace Dustline.UI
 
         static StorageCaseDefinition Case(string id) => System.Array.Find(StorageCases.All, c => c.Id == id);
 
+        // What a reward pays this player: a perk he owns already comes as a crate.
+        PassReward Paid(PassReward r) =>
+            r.kind == "PERK" && Ctx.State.HasPerk(r.id) ? new PassReward { kind = "CRATE", id = Perks.ReplacementCrate, count = 1 } : r;
+
+        // "Master Builder, Night Shift"
+        public static string PerkNames(Save.GameState state)
+        {
+            var names = new List<string>();
+            foreach (Perk perk in Perks.All)
+                if (state.HasPerk(perk.Id))
+                    names.Add(perk.Name);
+            return string.Join(", ", names);
+        }
+
+        // Everything premium gives forever, with the tier it comes at.
+        VisualElement ForeverBlock(PassService pass)
+        {
+            var block = UiKit.Div("pass-forever");
+            block.Add(UiKit.Text("YOURS FOREVER, ALSO AFTER THE SEASON", "pass-forever-title"));
+            var list = UiKit.Div("pass-forever-list");
+            foreach (PassReward r in pass.Pack.season_pass.premium.instant)
+                AddPerk(list, r, "at once");
+            foreach (PassTier t in pass.Pack.season_pass.tiers)
+                foreach (PassReward r in t.premium)
+                    AddPerk(list, r, "tier " + t.tier);
+            block.Add(list);
+            return block;
+        }
+
+        void AddPerk(VisualElement list, PassReward r, string when)
+        {
+            Perk perk = r.kind == "PERK" ? Perks.Get(r.id) : null;
+            if (perk == null)
+                return;
+            bool active = Ctx.State.HasPerk(perk.Id);
+            var row = UiKit.Div("pass-perk");
+            row.EnableInClassList("active", active);
+            row.Add(UiKit.Icon(UiKit.UiIcon(perk.Icon), "pass-perk-icon"));
+            var texts = UiKit.Div("pass-perk-texts");
+            texts.Add(UiKit.Text($"{perk.Name}  |  {(active ? "active" : when)}", "pass-perk-name"));
+            texts.Add(UiKit.Text(perk.Effect, "pass-perk-effect"));
+            row.Add(texts);
+            list.Add(row);
+        }
+
         string Describe(PassReward r)
         {
             switch (r.kind)
@@ -452,6 +513,7 @@ namespace Dustline.UI
                 case "COSMETIC": return CosmeticName(r.id);
                 case "WEAPON_SKIN": return Mastery.WeaponSkins.Find(r.id)?.Name + " skin for all weapons";
                 case "CRATE": return $"{r.count} {Economy.Crates.Get(r.id)?.Name}";
+                case "PERK": return $"{Perks.Get(r.id)?.Name} forever";
                 case "CASE": return "bigger " + Case(r.id)?.Name;
                 default: return r.id;
             }
@@ -469,7 +531,9 @@ namespace Dustline.UI
         void ClaimTier(PassService pass, int t, bool premium)
         {
             List<PassReward> rewards = premium ? pass.Pack.season_pass.tiers[t - 1].premium : pass.Pack.season_pass.tiers[t - 1].free;
-            Report(pass.Claim(t, premium), "Tier " + t + ": " + string.Join(", ", rewards.ConvertAll(Describe)), rewards);
+            // read before claiming: afterwards a new perk looks like one that was owned already
+            string got = string.Join(", ", rewards.ConvertAll(r => Describe(Paid(r))));
+            Report(pass.Claim(t, premium), "Tier " + t + ": " + got, rewards);
         }
 
         void ClaimAll(PassService pass)
@@ -502,8 +566,9 @@ namespace Dustline.UI
 
         void ShowPremium(PassService pass)
         {
-            var panel = UiKit.Div("popup-card", "pass-popup");
+            var panel = UiKit.Div("popup-card", "pass-popup", "pass-popup-wide");
             panel.Add(UiKit.Text("Season Pass Premium", "popup-name"));
+            panel.Add(ForeverBlock(pass));
             if (pass.Save.premium)
             {
                 panel.Add(UiKit.Text("Premium is unlocked for this season.", "popup-text"));
@@ -518,9 +583,9 @@ namespace Dustline.UI
                 foreach (PassReward r in t.premium)
                     if (r.kind == "CRYSTALS")
                         total += r.count;
-            panel.Add(UiKit.Text($"A second reward on every tier: epic gear, a legendary rifle on the last one, crates, the Glacier outfit, a skin for all weapons and {total} crystals back. Paid when you reach the tier. The strongest gear also needs a player level, shown on its card.", "popup-text"));
+            panel.Add(UiKit.Text($"At once: {string.Join(", ", pass.Pack.season_pass.premium.instant.ConvertAll(r => Describe(Paid(r))))}. Then a second reward on every tier: an epic Battle Rifle on tier 5, more epic gear, a legendary rifle on the last one, crates, the Glacier outfit and {total} crystals back. Strong gear also needs a player level, shown on its card.", "popup-text"));
             panel.Add(UiKit.Text(back > 0 ? $"You get {back} crystals back right away for the tiers you already reached." : "Tiers you reach later pay out as you go.", "popup-sub"));
-            panel.Add(UiKit.Text($"Price {pass.PremiumPrice} crystals, for this season only. It ends in {Duration(pass.TimeLeft)}.", "popup-sub"));
+            panel.Add(UiKit.Text($"Price {pass.PremiumPrice} crystals for the rewards of this season. It ends in {Duration(pass.TimeLeft)}.", "popup-sub"));
 
             int crystals = Ctx.State.Wallet.Crystals;
             var buttons = UiKit.Div("pass-popup-buttons");

@@ -158,6 +158,8 @@ namespace Dustline.UI
             PlayerSkills skills = Ctx.State.Skills;
             body = FullPage(body);
             body.Add(UiKit.Text("These grow by doing. Skill points go into the skill tree.", "practice-hint"));
+            if (Ctx.State.OwnedPerks.Count > 0)
+                body.Add(UiKit.Text("Active perks: " + GiftWindow.PerkNames(Ctx.State), "practice-hint"));
             var row = UiKit.Div("practice-row");
             body.Add(row);
             SkillRow(row, skills, Skill.Searching, "Searching", "Search crates and bodies, find items.",

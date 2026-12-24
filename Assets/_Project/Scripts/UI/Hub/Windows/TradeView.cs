@@ -248,11 +248,14 @@ namespace Dustline.UI
         static string PlaceName(GoodsPlace place) =>
             place == GoodsPlace.Backpack ? "Backpack" : place == GoodsPlace.Safe ? "Safe container" : "Storage";
 
-        // "+0.9 % Renown" when the camp's renown raises the price.
+        // "+0.9 % Renown, +5 % Perk": what raises the price.
         public static string SellHint(GameState state, ItemDefinition item, int count, GoodsPlace place = GoodsPlace.Storage)
         {
             int permille = state.Renown.SellBonus;
+            int perk = state.SellBonus - permille;
             string renown = permille > 0 ? $"+{permille / 10f:0.#} % Renown" : null;
+            if (perk > 0)
+                renown = (renown != null ? renown + ", " : "") + $"+{perk / 10f:0.#} % Perk";
             float wear = WornWear(state, item, place);
             if (wear <= 0f)
                 return renown;

@@ -22,6 +22,8 @@ namespace Dustline.Tests
             public readonly Dictionary<string, int> items = new Dictionary<string, int>();
             public readonly List<string> cosmetics = new List<string>();
 
+            public readonly List<string> perks = new List<string>();
+
             public int level = 50;
             public int Level => level;
             public int Crystals => crystals;
@@ -42,6 +44,7 @@ namespace Dustline.Tests
                 if (r.kind == "CRYSTALS") crystals += r.count;
                 if (r.kind == "ITEM") items[r.id] = (items.TryGetValue(r.id, out int n) ? n : 0) + r.count;
                 if (r.kind == "COSMETIC") cosmetics.Add(r.id);
+                if (r.kind == "PERK") perks.Add(r.id);
             }
         }
 
@@ -250,10 +253,10 @@ namespace Dustline.Tests
             Assert.AreEqual(11, save.claimedPremium.Count, "the epic gear of tier 10 waits for level 12");
             Assert.Contains("glacier_hat", rewards.cosmetics);
             Assert.AreEqual(PassResult.NeedsLevel, pass.Claim(10, true));
-            Assert.IsFalse(rewards.items.ContainsKey("drumbeat_smg"));
+            Assert.IsFalse(rewards.items.ContainsKey("assault_rig"));
             rewards.level = 12;
             Assert.AreEqual(PassResult.Ok, pass.Claim(10, true));
-            Assert.AreEqual(1, rewards.items["drumbeat_smg"]);
+            Assert.AreEqual(1, rewards.items["assault_rig"]);
             Assert.AreEqual(PassResult.AlreadyPremium, pass.BuyPremium(new CrystalPurchase()));
             Assert.AreEqual(PassResult.AlreadyClaimed, pass.Claim(1, true));
         }
@@ -326,6 +329,63 @@ namespace Dustline.Tests
             Assert.AreEqual(PassResult.Ok, pass.Claim(1, true));
             Make();
             Assert.IsTrue(save.claimedPremium.Contains(1), "only once");
+        }
+
+        // The first perk comes with the purchase, the others at their tiers.
+        [Test]
+        public void Premium_GivesTheFirstPerkAtOnce_AndOnlyOnce()
+        {
+            PassService pass = Make();
+            rewards.crystals = 1000;
+            Assert.AreEqual(PassResult.Ok, pass.BuyPremium(new CrystalPurchase()));
+            CollectionAssert.AreEqual(new[] { "builder" }, rewards.perks);
+            pass.Refresh();
+            Make();
+            Assert.AreEqual(1, rewards.perks.Count);
+
+            save.sp = PassMath.SpAtTierStart(pack, 4); // tier 3
+            pass = Make();
+            Assert.AreEqual(PassResult.Ok, pass.Claim(3, true));
+            CollectionAssert.AreEqual(new[] { "builder", "forge" }, rewards.perks);
+        }
+
+        // Premium was bought before there were perks: the file has no instantPaid.
+        [Test]
+        public void RunningPremium_FromBeforeThePerks_GetsThemOnce()
+        {
+            Make();
+            save.sp = PassMath.SpAtTierStart(pack, 8); // tier 7
+            save.premium = true;
+            save.packVersion = "2.0.0";
+            save.claimedPremium.AddRange(new[] { 1, 2, 3, 4, 5, 6, 7 });
+
+            PassService pass = Make();
+            CollectionAssert.AreEqual(new[] { "builder" }, rewards.perks);
+            pass.ClaimAll();
+            CollectionAssert.AreEqual(new[] { "builder", "forge", "shelves" }, rewards.perks);
+            Make().ClaimAll();
+            Assert.AreEqual(3, rewards.perks.Count);
+        }
+
+        [Test]
+        public void EveryPerkIsInTheSeasonOnce_ThreeOfThemEarly_NoneFree()
+        {
+            var at = new Dictionary<string, int>();
+            foreach (PassReward r in pack.season_pass.premium.instant)
+                if (r.kind == "PERK")
+                    at.Add(r.id, 0);
+            foreach (PassTier t in pack.season_pass.tiers)
+                foreach (PassReward r in t.premium)
+                    if (r.kind == "PERK")
+                        at.Add(r.id, t.tier);
+            CollectionAssert.AreEquivalent(Array.ConvertAll(Profile.Perks.All, p => p.Id), at.Keys);
+            Assert.AreEqual(0, at[Profile.Perks.Builder]);
+            Assert.LessOrEqual(at[Profile.Perks.Forge], 7);
+            Assert.LessOrEqual(at[Profile.Perks.Shelves], 7);
+
+            var perk = new PassReward { kind = "PERK", id = "gift", count = 1 };
+            Assert.That(Errors(Mutate(p => p.season_pass.tiers[1].free[0] = perk)), Has.Some.Contains("belongs to premium"));
+            Assert.That(Errors(Mutate(p => p.season_pass.tiers[1].premium[0] = perk)), Has.Some.Contains("twice"));
         }
 
         [Test]

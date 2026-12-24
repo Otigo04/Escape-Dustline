@@ -20,11 +20,11 @@ const byId = GAME.items;
 const errs = [], warns = [];
 const err = m => errs.push(m), warn = m => warns.push(m);
 const KNOWN_EVENTS = ["raid_extract", "raid_death", "daily_claim", "quest_daily", "quest_story", "quest_weekly", "kill", "search", "boss_kill", "handin_tag", "handin_cat", "sell_coins", "craft", "raid_extract_night", "raid_extract_value", "raid_extract_streak"];
-const KNOWN_KINDS = ["ITEM", "COINS", "CRYSTALS", "COSMETIC", "DECO", "TITLE", "FRAME", "WEAPON_SKIN", "CRATE", "CASE", "PROSPERITY"];
+const KNOWN_KINDS = ["ITEM", "COINS", "CRYSTALS", "COSMETIC", "DECO", "TITLE", "FRAME", "WEAPON_SKIN", "CRATE", "CASE", "PERK", "PROSPERITY"];
 const SHORTCUT_KINDS = ["XP_BOOST", "SP_BOOST", "TIMER_SKIP"]; // dürfen nie in einer Spur stehen (Entscheidung Orhan 24.12.: Stärke ja, Abkürzung nein)
 const ALLOWED_ITEM_CATS = [0, 1, 4, 5, 6, 7]; // Verbrauch, Material, Munition, Granate, Tauschware, Komponente; Ausrüstung nur nach GEAR
 // Ausrüstung: nur Premium, frühestens ab Tier und Spieler-Level je Seltenheit (wie PassValidator), höchstens zwei legendäre
-const GEAR = [[1, 1], [1, 1], [1, 3], [10, 12], [28, 22]]; let legendaries = 0;
+const GEAR = [[1, 1], [1, 1], [1, 3], [5, 8], [28, 22]]; let legendaries = 0;
 const MAX_ITEM_RARITY = 2; // r: 0 Common .. 5; Spur-Items höchstens Rare (r=2: Adrenaline, Electronics)
 
 const tiers = P.tiers;
@@ -67,6 +67,13 @@ for (const t of tiers) {
     }
   }
   maxTierCrystals = Math.max(maxTierCrystals, tc);
+}
+// Dauerhafte Vorteile (Profile/Perks.cs): nur Premium, jeder höchstens einmal, dazu was es sofort beim Kauf gibt
+const PERKS = [...GAME.code("Profile/Perks.cs").matchAll(/new Perk\((\w+), "/g)].map(m => m[1].toLowerCase()), seen = new Set();
+for (const [where, r] of [...(P.premium.instant || []).map(r => ["sofort", r]), ...tiers.flatMap(t => t.premium.map(r => ["Tier " + t.tier, r])), ...tiers.flatMap(t => t.free.map(r => ["gratis", r]))]) {
+  if (r.kind !== "PERK") { if (where === "sofort" && r.kind !== "CRATE") err(`sofort: ${r.kind} hier nicht vorgesehen`); continue; }
+  if (where === "gratis" || !PERKS.includes(r.id) || seen.has(r.id)) err(`${where}: Vorteil ${r.id} unbekannt, doppelt oder in der Gratis-Spur`);
+  seen.add(r.id);
 }
 const spTotal = sum(tiers, t => t.sp);
 const ov = P.overflow, ovCoins = sum(ov.reward.filter(r => r.kind === "COINS"), r => r.count) * ov.max;
