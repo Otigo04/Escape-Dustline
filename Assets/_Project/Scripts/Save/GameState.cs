@@ -546,6 +546,8 @@ namespace Dustline.Save
             data.mastery = MasterySave;
             data.unlockedMaps.AddRange(unlockedMaps);
             data.mapsVersion = MapsVersion;
+            data.blueprints.AddRange(blueprints);
+            data.blueprintsVersion = BlueprintsVersion;
             data.quests = QuestsSave;
             data.mail = MailSave;
             data.store = StoreSave;
@@ -749,6 +751,7 @@ namespace Dustline.Save
             if (data.loadoutVersion < LoadoutVersion)
                 state.AddStarterSupplies(items);
             state.HangUpKeys();
+            state.RestoreBlueprints(data);
             return state;
         }
 

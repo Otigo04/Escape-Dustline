@@ -50,7 +50,7 @@
     // ---- Throwables and traps ----
     I("noise_maker", "Noise Maker", "Throwable", 0, ["Household"], "1x1", 5, 4, 15, X("Lockt Gegner 8 s lang an, 19 m Lärm", "A tin can, a battery and a bad idea.", "Lärm")),
     I("smoke_grenade", "Smoke Grenade", "Throwable", 1, ["Chemical"], "1x1", 5, 10, 40, X("Sichtschutz 11 s, Radius 3,5 m", "Now you see me.", "Granate")),
-    I("fire_bottle", "Fire Bottle", "Throwable", 1, ["Fuel"], "1x1", 5, 11, 44, X("12 Schaden, Feuerfläche 2,5 m, 5 s, 8 Schaden/s", "Diesel, a rag, a prayer. Leaves a burning patch.", "Granate")),
+    I("fire_bottle", "Molotov", "Throwable", 1, ["Fuel"], "1x1", 5, 11, 44, X("12 Schaden, Feuerfläche 2,5 m, 5 s, 8 Schaden/s", "Diesel, a rag, a prayer. Leaves a burning patch.", "Granate")),
     I("bear_trap", "Bear Trap", "Throwable", 1, ["Tools"], "2x1", 3, 10, 40, X("Hält 4 s fest, 30 Schaden", "Set it, walk away, wait.", "Falle")),
     I("flashbang", "Flashbang", "Throwable", 1, ["Chemical"], "1x1", 5, 12, 48, X("Blendet 3,5 s, 7 m, Bosse 1 s", "Very bright. Very loud.", "Granate")),
     I("shock_grenade", "Shock Grenade", "Throwable", 2, ["Electric"], "1x1", 3, 18, 72, X("8 Schaden, betäubt 2,5 s im Umkreis von 4 m", "A coil, a cell and a very bad mood. Stuns everyone close by.", "Granate")),
@@ -132,15 +132,16 @@
     I("smelter_vault_card", "Smelter Vault Keycard", "Key", 4, ["Electric"], "1x1", 1, 500, 0, X("Tresor in der Schmelze · 5/5 Nutzungen", "Gold stripe. Warm to the touch.", "Schlüssel")),
 
     // ---- Blueprints (learn once, recipe stays) ----
-    I("bp_molotov", "Blueprint: Molotov", "Blueprint", 1, ["Intel"], "1x1", 1, 22, 0, X("Schaltet Fire Bottle in der Werkbank frei", "", "Bauplan")),
-    I("bp_crossbow", "Blueprint: Scrap Crossbow", "Blueprint", 1, ["Intel"], "1x1", 1, 24, 0, X("Schaltet Scrap Crossbow frei", "", "Bauplan")),
-    I("bp_tripwire", "Blueprint: Tripwire Mine", "Blueprint", 2, ["Intel"], "1x1", 1, 60, 0, X("Schaltet Tripwire Mine frei", "", "Bauplan")),
-    I("bp_suppressor", "Blueprint: Suppressor", "Blueprint", 2, ["Intel"], "1x1", 1, 66, 0, X("Schaltet Suppressor frei", "", "Bauplan")),
-    I("bp_ghillie", "Blueprint: Ghillie Poncho", "Blueprint", 2, ["Intel"], "1x1", 1, 70, 0, X("Schaltet Ghillie Poncho frei", "", "Bauplan")),
-    I("bp_drum_mag", "Blueprint: Drum Mag", "Blueprint", 3, ["Intel"], "1x1", 1, 190, 0, X("Schaltet Drum Mag frei", "", "Bauplan")),
-    I("bp_assault_rig", "Blueprint: Assault Rig", "Blueprint", 3, ["Intel"], "1x1", 1, 200, 0, X("Schaltet Assault Rig frei", "", "Bauplan")),
-    I("bp_mule_frame", "Blueprint: Mule Frame", "Blueprint", 4, ["Intel"], "1x1", 1, 560, 0, X("Schaltet Mule Frame frei", "", "Bauplan")),
-    I("bp_longshot", "Blueprint: Longshot .50", "Blueprint", 4, ["Intel"], "1x1", 1, 580, 0, X("Schaltet Longshot .50 frei", "", "Bauplan")),
+    I("bp_molotov", "Blueprint: Molotov", "Blueprint", 1, ["Intel"], "1x1", 1, 22, 0, X("Lehrt Molotov, Weapon Forge 2", "", "Bauplan")),
+    I("bp_crossbow", "Blueprint: Scrap Crossbow", "Blueprint", 1, ["Intel"], "1x1", 1, 24, 0, X("Lehrt Scrap Crossbow, Weapon Forge 1", "", "Bauplan")),
+    I("bp_tripwire", "Blueprint: Tripwire Mine", "Blueprint", 2, ["Intel"], "1x1", 1, 60, 0, X("Lehrt Tripwire Mine, Weapon Forge 2", "", "Bauplan")),
+    I("bp_suppressor", "Blueprint: Suppressor", "Blueprint", 2, ["Intel"], "1x1", 1, 66, 0, X("Lehrt Suppressor, Weapon Forge 3", "", "Bauplan")),
+    I("bp_ghillie", "Blueprint: Ghillie Poncho", "Blueprint", 2, ["Intel"], "1x1", 1, 70, 450, X("Lehrt Ghillie Poncho, Armor Forge 3", "", "Bauplan")),
+    I("bp_drum_mag", "Blueprint: Drumbeat SMG", "Blueprint", 3, ["Intel"], "1x1", 1, 190, 0, X("Lehrt Drumbeat SMG, Weapon Forge 6", "", "Bauplan")),
+    I("bp_assault_rig", "Blueprint: Assault Rig", "Blueprint", 3, ["Intel"], "1x1", 1, 200, 0, X("Lehrt Assault Rig, Armor Forge 6", "", "Bauplan")),
+    I("bp_thermal", "Blueprint: Thermal Scope", "Blueprint", 3, ["Intel"], "1x1", 1, 210, 0, X("Lehrt Thermal Scope, Weapon Forge 7", "", "Bauplan")),
+    I("bp_mule_frame", "Blueprint: Mule Frame", "Blueprint", 4, ["Intel"], "1x1", 1, 560, 0, X("Lehrt Mule Frame, Armor Forge 9", "", "Bauplan")),
+    I("bp_longshot", "Blueprint: Longshot .50", "Blueprint", 4, ["Intel"], "1x1", 1, 580, 0, X("Lehrt Longshot .50, Weapon Forge 8", "", "Bauplan")),
 
     // ---- Ammo ----
     I("ammo_nail", "Nails", "Ammo", 0, [], "1x1", 60, 0, 1, X("Nail Gun", "")),
@@ -253,8 +254,8 @@
     R("speed_loader", 1, "Weapon Forge", 3, [["gun_parts", 2], ["metal_plate", 2]], 40, 8),
     R("scope_4x", 1, "Weapon Forge", 3, [["optic_lens", 1], ["metal_plate", 2]], 60, 10),
     R("suppressor", 1, "Weapon Forge", 3, [["metal_plate", 2], ["gun_parts", 1], ["hand_drill", 1]], 60, 10, "bp_suppressor"),
-    R("drum_mag", 1, "Weapon Forge", 4, [["precision_parts", 1], ["metal_plate", 3], ["gun_parts", 1]], 150, 30, "bp_drum_mag"),
-    R("scope_thermal", 1, "Weapon Forge", 5, [["optic_lens", 2], ["nv_tube", 1], ["circuit_board", 1]], 200, 45),
+    R("drum_mag", 1, "Weapon Forge", 4, [["precision_parts", 1], ["metal_plate", 3], ["gun_parts", 1]], 150, 30),
+    R("scope_thermal", 1, "Weapon Forge", 5, [["optic_lens", 2], ["nv_tube", 1], ["circuit_board", 1]], 200, 45, "bp_thermal"),
     R("gyro_stabilizer", 1, "Weapon Forge", 5, [["power_core", 1], ["precision_parts", 1]], 500, 90),
     R("energy_cell_ap", 20, "Weapon Forge", 3, [["charge_coil", 1], ["battery_pack", 1]], 20, 3),
     R("nail_gun", 1, "Weapon Forge", 1, [["gun_parts", 1], ["battery_pack", 1]], 30, 3),
@@ -356,6 +357,8 @@
   // Built by Dustline > Build Gadgets with the numbers of Assets/_Project/Scripts/Economy/GadgetPlan.cs (same prices as here).
   E.gadgets = ["noise_maker", "smoke_grenade", "flashbang", "sticky_bomb", "tripwire_mine", "soda_suppressor", "suppressor", "suppressor_long",
     "scope_holo", "scope_3x", "scope_6x", "scope_thermal"];
+  // Built by Dustline > Build Blueprints with the numbers of Assets/_Project/Scripts/Economy/BlueprintPlan.cs (same prices as here).
+  E.blueprints = E.items.filter(i => i.cat === "Blueprint").map(i => i.id);
   // Loot tables that hold this gear: [table, item, percent of the table's ordinary weight]. The loot tiers find it by rarity.
   E.gearLoot = [
     ["Loot_Toolbox", "nail_gun", 4], ["Loot_WeaponCase", "nail_gun", 8],
@@ -403,7 +406,7 @@
     { name: "Neue Munitionsarten", state: "teilweise", need: "Nails, Bolts, Shells, Flares, Fuel, .50", note: "AmmoType um 6 Werte erweitern, am Ende anhängen." },
     { name: "Schlüssel und Schlösser", state: "fehlt", need: "9 Schlüssel, Lockpick", note: "Verschlossene Türen und Container mit Schloss-Stufe. Schlüssel zeigen ihre Nutzungen (z. B. 20/20) und verschwinden bei 0. Nutzungen nach Seltenheit: Common und Uncommon 20, Rare 15, Epic 10, Legendary 5, Lockpick 10. Stash-Karten bleiben einmalig." },
     { name: "Stash-Karten", state: "fehlt", need: "3 Karten", note: "Merkt sich im Spielstand ein verstecktes Lager für den nächsten Raid auf der Map." },
-    { name: "Baupläne", state: "fehlt", need: "9 Baupläne", note: "Lernen verbraucht das Item, das Rezept bleibt im Spielstand. Händler-Ränge schalten weiter normal frei." },
+    { name: "Baupläne", state: "da", need: "10 Baupläne", note: "Lernen verbraucht das Item, das Rezept bleibt im Spielstand. Händler-Ränge schalten weiter normal frei." },
     { name: "Fallen und Lärm-Items", state: "teilweise", need: "Noise Maker, Bear Trap, Tripwire", note: "NoiseBus ist da. Fallen sind abgelegte Objekte mit Auslöser." },
     { name: "Feuer, Rauch, Blenden", state: "teilweise", need: "Molotov, Smoke, Flashbang, Flare, Dust Torch", note: "Granaten-System ist da, braucht Flächeneffekte." },
     { name: "Tarnung und Lärm an Rüstung", state: "teilweise", need: "Ghillie, Silent Soles, Shadow Stim", note: "Haken `RangedEnemy.DetectionScale` ist da." },

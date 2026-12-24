@@ -121,12 +121,15 @@ namespace Dustline.Trading
             return goods;
         }
 
-        // Sells everything the dealer takes, except what is packed for the next raid (Goods.Packed). Returns the coins paid.
+        // "Sell everything" leaves what is packed for the next raid, and blueprints that can still be learned.
+        public static bool SoldWithAll(GameState state, Goods goods) => !goods.Packed && !Crafting.Blueprints.WorthKeeping(state, goods.Item);
+
+        // Sells everything the dealer takes, except what stays (SoldWithAll). Returns the coins paid.
         public static int SellAll(GameState state, Dealer dealer)
         {
             int total = 0;
             foreach (Goods goods in GoodsFor(state, dealer))
-                if (!goods.Packed)
+                if (SoldWithAll(state, goods))
                     total += state.Sell(goods.Item, goods.Count, goods.Place);
             return total;
         }
@@ -136,7 +139,7 @@ namespace Dustline.Trading
         {
             long total = 0;
             foreach (Goods goods in GoodsFor(state, dealer))
-                if (!goods.Packed)
+                if (SoldWithAll(state, goods))
                     total += state.SalePrice(goods.Item, goods.Count, goods.Place);
             return (int)Math.Min(total, int.MaxValue);
         }

@@ -78,9 +78,9 @@ const questItems = E.items.filter(i => i.cat === "Quest");
 const questLook = i => i.size === "1x1" ? (i.tags.includes("Intel") ? "raider_orders" : "old_watch") : "electronics";
 const questLines = questItems.map(i => itemLine(i, questLook(i)));
 
-// Everything else of the economy catalog that is not in the game yet (keys, blueprints, mods, new medicine ...): quest
+// Everything else of the economy catalog that is not in the game yet (keys, mods, new medicine ...): quest
 // rewards that wait for these items name and price them from here.
-const planned = E.items.filter(i => i.status === "neu" && !builtIds.has(i.id) && !gearIds.has(i.id) && !wearIds.has(i.id) && !E.gadgets.includes(i.id) && i.cat !== "Quest");
+const planned = E.items.filter(i => i.status === "neu" && !builtIds.has(i.id) && !gearIds.has(i.id) && !wearIds.has(i.id) && !E.gadgets.includes(i.id) && !E.blueprints.includes(i.id) && i.cat !== "Quest");
 const plannedLines = planned.map(i => `            (${str(i.id)}, ${str(i.name)}, ${str(i.cat)}, ${i.sell}),`);
 
 const stockOf = { quartermaster: "Quartermaster", weapon_dealer: "WeaponDealer", armor_dealer: "ArmorDealer", scrap_dealer: "ScrapDealer" };

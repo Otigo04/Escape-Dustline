@@ -7,7 +7,7 @@ using UnityEditor;
 namespace Dustline.EditorTools
 {
     // Mixes the economy's goods into the container and body loot tables (EconomyContent.Loot) and gives the boss bodies
-    // their trophies, and adds the gear of EconomyContent.GearLoot, WearLoot and GadgetPlan.Loot (if their builders made it). Safe to run again: it first takes out its own entries. Loot_Tier1-3 are left alone, the combat
+    // their trophies, and adds the gear of EconomyContent.GearLoot, WearLoot, GadgetPlan.Loot and BlueprintPlan.Loot (if their builders made it). Safe to run again: it first takes out its own entries. Loot_Tier1-3 are left alone, the combat
     // builder fills them by rarity. Build Combat Content and Build Suburbs Content call it at the end.
     public static class EconomyLoot
     {
@@ -21,7 +21,7 @@ namespace Dustline.EditorTools
             WeaponPack2Builder.AddLoot();
             var own = new HashSet<string>(EconomyContent.Items.Select(i => i.Id));
             var goods = new List<ItemDefinition>();
-            var gearIds = new HashSet<string>(EconomyContent.Gear.Concat(EconomyContent.WearAndSupplies).Concat(GadgetPlan.Items).Select(i => i.Id));
+            var gearIds = new HashSet<string>(EconomyContent.Gear.Concat(EconomyContent.WearAndSupplies).Concat(GadgetPlan.Items).Concat(BlueprintPlan.Items).Select(i => i.Id));
             var gear = new Dictionary<string, ItemDefinition>();
             foreach (string guid in AssetDatabase.FindAssets("t:ItemDefinition", new[] { ItemFolder }))
             {
@@ -40,7 +40,7 @@ namespace Dustline.EditorTools
                 if (table == null)
                     continue;
 
-                var additions = EconomyContent.GearLoot.Concat(EconomyContent.WearLoot).Concat(GadgetPlan.Loot).Where(g => g.table == share.Table && gear.ContainsKey(g.item)).Select(g => (gear[g.item], g.percent)).ToList();
+                var additions = EconomyContent.GearLoot.Concat(EconomyContent.WearLoot).Concat(GadgetPlan.Loot).Concat(BlueprintPlan.Loot).Where(g => g.table == share.Table && gear.ContainsKey(g.item)).Select(g => (gear[g.item], g.percent)).ToList();
                 LootEntry[] entries = LootShares.Mix(LootShares.WithGear(table.Entries, own, gearIds, additions), own, goods, share);
                 var so = new SerializedObject(table);
                 SerializedProperty list = so.FindProperty("entries");

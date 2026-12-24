@@ -81,7 +81,7 @@ namespace Dustline.Economy
         // Only things that are worth something by their rarity. Material, medicine, food, ammunition and quest items never change.
         public static bool Graded(ItemDefinition item) =>
             item.IsEquipment || item.Category == ItemCategory.Equipment || item.Category == ItemCategory.Valuable
-            || item.Category == ItemCategory.Barter || item.Category == ItemCategory.Component;
+            || item.Category == ItemCategory.Barter || item.Category == ItemCategory.Component || item.Category == ItemCategory.Blueprint;
 
         // Brings a rolled container down to the map's level: swaps what is too good, then leaves stacks out. The first sure
         // stacks of a boss body (its guaranteed loot) are only swapped when the map does not have their rarity.

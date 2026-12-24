@@ -146,6 +146,11 @@ namespace Dustline.Save
         // Purchases for real money, by store transaction (Dustline.Store). Older files lack it: nothing bought yet.
         public Store.SavedStore store = new Store.SavedStore();
 
+        // Learned blueprints by item id (GameState.Blueprints). blueprintsVersion 0 = a file from before there were any: what it
+        // could already make stays open.
+        public List<string> blueprints = new List<string>();
+        public int blueprintsVersion;
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

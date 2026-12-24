@@ -97,6 +97,10 @@ namespace Dustline.Quests
             foreach (var p in EconomyContent.Planned)
                 if (p.id == id)
                     return (p.name, p.category, p.sell);
+            // until Dustline > Build Blueprints has run
+            foreach (EconomyContent.Item b in BlueprintPlan.Items)
+                if (b.Id == id)
+                    return (b.Name, b.Category.ToString(), b.Sell);
             return null;
         }
 
