@@ -57,6 +57,16 @@ Die alten, selbst erzeugten Sounds sind gelöscht. Das Spiel ist jetzt **stumm**
 | `casing_concrete` | 3 | P3 | Hülse fällt auf Beton |
 | `casing_dirt` | 3 | P3 | Hülse fällt auf Erde |
 | `casing_grass` | 3 | P3 | Hülse fällt ins Gras, fast nichts |
+| `shot_pistol_suppressed` | 3 | P1 | Pistole mit Schalldämpfer: trockenes, kurzes Pffft mit Klacken des Schlittens |
+| `shot_smg_suppressed` | 3 | P1 | Maschinenpistole mit Schalldämpfer, ein einzelner Schuss, dünn und schnell |
+| `shot_rifle_suppressed` | 3 | P1 | Gewehr mit Schalldämpfer: gedämpfter Schlag, etwas mehr Druck als die Pistole |
+| `shot_sniper_suppressed` | 2 | P2 | Scharfschützengewehr mit langem Schalldämpfer: tiefer, dumpfer Stoß, langer Luftzug |
+| `smoke_hiss` | 2 | P1 | Rauchgranate öffnet sich: Plopp, dann 2 bis 3 s ausströmender Rauch |
+| `flashbang_bang` | 2 | P1 | Blendgranate: ein harter, heller Knall, kein Pfeifton danach |
+| `decoy_ring` | 3 | P1 | Lärmdose: blecherne Weckerklingel, knapp 1 s, wird jede Sekunde wiederholt |
+| `mine_arm` | 1 | P2 | Mine wird scharf: Klicken, dann zwei steigende Piepser |
+| `charge_beep` | 1 | P2 | Haftbombe piept, ein sehr kurzer Ton, wird immer schneller wiederholt |
+| `sticky_attach` | 2 | P2 | Haftbombe klatscht fest: klebriger, satter Aufschlag |
 
 ## Einschläge (`Assets/_Project/Audio/Sfx/Impacts/`)
 

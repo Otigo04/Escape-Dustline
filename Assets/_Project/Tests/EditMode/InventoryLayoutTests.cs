@@ -166,7 +166,7 @@ namespace Dustline.Tests
         [Test]
         public void EmptySlots_AllHaveTheirOwnBlueOutline()
         {
-            foreach (Loot.EquipSlot slot in new[] { Loot.EquipSlot.Weapon, Loot.EquipSlot.Optic, Loot.EquipSlot.Head, Loot.EquipSlot.Body, Loot.EquipSlot.Feet, Loot.EquipSlot.Backpack })
+            foreach (Loot.EquipSlot slot in new[] { Loot.EquipSlot.Weapon, Loot.EquipSlot.Optic, Loot.EquipSlot.Muzzle, Loot.EquipSlot.Head, Loot.EquipSlot.Body, Loot.EquipSlot.Feet, Loot.EquipSlot.Backpack })
             {
                 string icon = StorageWindow.SlotIconName(slot);
                 StringAssert.StartsWith("slot_", icon, slot.ToString());

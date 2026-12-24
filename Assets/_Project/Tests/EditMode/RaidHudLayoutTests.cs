@@ -146,7 +146,7 @@ namespace Dustline.Tests
             [Values(2400f, 2340f, 2346f, 1920f)] float width, [Values(0f, 100f, 200f)] float notch)
         {
             Vector2 safe = Safe(width, 1080f, notch);
-            Vector2 size = RaidHudLayout.FlyoutSize(5);
+            Vector2 size = RaidHudLayout.FlyoutSize(3 + Dustline.Economy.GadgetPlan.Throwables.Length);
             Rect flyout = Right(safe, RaidHudLayout.GrenadeFlyoutRight, RaidHudLayout.GrenadeBottom, size.x, size.y);
             Rect chip = Right(safe, RaidHudLayout.GrenadeRight - RaidHudLayout.ChipOut, RaidHudLayout.GrenadeBottom - RaidHudLayout.ChipDown,
                 RaidHudLayout.ChipSize, RaidHudLayout.ChipSize);

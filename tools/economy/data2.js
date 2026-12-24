@@ -48,14 +48,14 @@
     I("warlord_moonshine", "Warlord's Moonshine", "Consumable", 5, ["Household", "Trophy"], "1x2", 1, 840, 0, X("Volle LP und +20 % Schaden, 60 s", "Brewed in an engine block. Burns twice.", "Boss"), { boss: "Scrap Warlord (Valeria)" }),
 
     // ---- Throwables and traps ----
-    I("noise_maker", "Noise Maker", "Throwable", 0, ["Household"], "1x1", 5, 4, 15, X("Lockt Gegner an, 22 m Lärm", "A tin can, a battery and a bad idea.", "Lärm")),
-    I("smoke_grenade", "Smoke Grenade", "Throwable", 1, ["Chemical"], "1x1", 5, 10, 40, X("Sichtschutz 12 s, 6 m", "Now you see me.", "Granate")),
+    I("noise_maker", "Noise Maker", "Throwable", 0, ["Household"], "1x1", 5, 4, 15, X("Lockt Gegner 8 s lang an, 19 m Lärm", "A tin can, a battery and a bad idea.", "Lärm")),
+    I("smoke_grenade", "Smoke Grenade", "Throwable", 1, ["Chemical"], "1x1", 5, 10, 40, X("Sichtschutz 11 s, Radius 3,5 m", "Now you see me.", "Granate")),
     I("fire_bottle", "Fire Bottle", "Throwable", 1, ["Fuel"], "1x1", 5, 11, 44, X("12 Schaden, Feuerfläche 2,5 m, 5 s, 8 Schaden/s", "Diesel, a rag, a prayer. Leaves a burning patch.", "Granate")),
     I("bear_trap", "Bear Trap", "Throwable", 1, ["Tools"], "2x1", 3, 10, 40, X("Hält 4 s fest, 30 Schaden", "Set it, walk away, wait.", "Falle")),
-    I("flashbang", "Flashbang", "Throwable", 1, ["Chemical"], "1x1", 5, 12, 48, X("Blendet 3 s, 8 m", "Very bright. Very loud.", "Granate")),
+    I("flashbang", "Flashbang", "Throwable", 1, ["Chemical"], "1x1", 5, 12, 48, X("Blendet 3,5 s, 7 m, Bosse 1 s", "Very bright. Very loud.", "Granate")),
     I("shock_grenade", "Shock Grenade", "Throwable", 2, ["Electric"], "1x1", 3, 18, 72, X("8 Schaden, betäubt 2,5 s im Umkreis von 4 m", "A coil, a cell and a very bad mood. Stuns everyone close by.", "Granate")),
-    I("sticky_bomb", "Sticky Bomb", "Throwable", 2, ["Chemical"], "1x1", 3, 20, 80, X("Klebt, 60 Schaden nach 2 s", "Duct tape makes everything better.", "Granate")),
-    I("tripwire_mine", "Tripwire Mine", "Throwable", 2, ["Chemical", "Tools"], "1x1", 3, 22, 90, X("Mine mit Draht, 80 Schaden", "Watch your step. They won't.", "Falle")),
+    I("sticky_bomb", "Sticky Bomb", "Throwable", 2, ["Chemical"], "1x1", 3, 20, 80, X("Klebt, 110 Schaden nach 2,2 s", "Duct tape makes everything better.", "Granate")),
+    I("tripwire_mine", "Tripwire Mine", "Throwable", 2, ["Chemical", "Tools"], "1x1", 3, 22, 90, X("Mine, 85 Schaden, höchstens 3 zugleich", "Watch your step. They won't.", "Falle")),
     I("cluster_grenade", "Cluster Grenade", "Throwable", 3, ["Chemical"], "1x1", 2, 60, 0, X("5 kleine Explosionen, 4 × 40 Schaden", "One pin, five problems.", "Granate")),
     I("mortar_beacon", "Mortar Beacon", "Throwable", 4, ["Electric", "Intel"], "1x1", 1, 180, 0, X("3 Granaten fallen nach 3 s", "Someone out there still answers the radio.", "Granate")),
 
@@ -98,7 +98,7 @@
     I("mule_frame", "Mule Frame", "Equipment", 4, [], "4x4", 1, 1500, 0, P("Rucksack 7 × 7 · −5 % Tempo", "Carry the whole town home.")),
 
     // ---- Weapon mods (slots: Optik, Mündung, Magazin, Laser/Licht, Schaft) ----
-    I("soda_suppressor", "Soda Can Suppressor", "Mod", 0, ["Household"], "1x1", 1, 8, 30, X("Mündung · Lärm −30 % · Schaden −10 %", "It works. Barely. Twice.", "Mündung")),
+    I("soda_suppressor", "Soda Can Suppressor", "Mod", 0, ["Household"], "1x1", 1, 8, 30, X("Mündung · Lärm −45 % · Schaden −10 %", "It works. Barely.", "Mündung")),
     I("tactical_light", "Tactical Light", "Mod", 0, ["Electric"], "1x1", 1, 8, 30, X("Licht · Taschenlampe am Lauf, Hände frei", "Point, shoot, see.", "Licht")),
     I("padded_stock", "Padded Stock", "Mod", 0, [], "1x1", 1, 9, 36, X("Schaft · Streuung −5 %", "Comfier shoulder, steadier shot.", "Schaft")),
     I("laser_sight", "Laser Sight", "Mod", 1, ["Electric"], "1x1", 1, 24, 96, X("Licht · Streuung −15 % beim Zielen", "Red line, red result.", "Licht")),
@@ -108,7 +108,11 @@
     I("scope_2x", "2x Scope", "Mod", 1, [], "1x1", 1, 30, 120, X("Optik · Reichweite +20 %, Kamera weiter", "A little closer.", "Optik")),
     I("speed_loader", "Speed Loader", "Mod", 2, [], "1x1", 1, 75, 300, X("Magazin · Nachladen −35 %", "Reload like you mean it.", "Magazin")),
     I("scope_4x", "4x Scope", "Mod", 2, [], "1x1", 1, 85, 340, X("Optik · Reichweite +35 %, Kamera weiter", "See them before they see you.", "Optik")),
-    I("suppressor", "Suppressor", "Mod", 2, [], "2x1", 1, 90, 360, X("Mündung · Lärm −60 % · Schaden −5 %", "Pfft.", "Mündung")),
+    I("suppressor", "Suppressor", "Mod", 2, [], "2x1", 1, 90, 360, X("Mündung · Lärm −60 % · Schaden −7 %", "Pfft.", "Mündung")),
+    I("suppressor_long", "Long Suppressor", "Mod", 3, [], "2x1", 1, 190, 760, X("Mündung · Gewehre, Scharfschütze · Lärm −70 % · Schaden −6 %", "As long as your arm.", "Mündung")),
+    I("scope_holo", "Holo Sight", "Mod", 2, [], "1x1", 1, 45, 180, X("Optik · Streuung −22 %, Reichweite +6 %", "A ring of light that is always where you want it.", "Optik")),
+    I("scope_3x", "3x Prism Sight", "Mod", 2, [], "1x1", 1, 60, 240, X("Optik · Reichweite +27 %, Kamera weiter", "A thick little brick of glass.", "Optik")),
+    I("scope_6x", "6x Long Scope", "Mod", 3, [], "1x1", 1, 170, 680, X("Optik · Gewehre, Scharfschütze · Reichweite +45 %, Tempo −5 %", "Count their buttons.", "Optik")),
     I("drum_mag", "Drum Mag", "Mod", 3, [], "1x1", 1, 230, 900, X("Magazin · +150 % Kapazität · Nachladen +20 %", "Hold the trigger. Keep holding.", "Magazin")),
     I("scope_thermal", "Thermal Scope", "Mod", 3, ["Electric"], "1x1", 1, 260, 0, X("Optik · Gegner leuchten nachts · Reichweite +25 %", "Warm bodies glow.", "Optik")),
     I("gyro_stabilizer", "Gyro Stabilizer", "Mod", 4, ["Electric"], "1x1", 1, 700, 0, X("Schaft · keine Streuung im Stand", "Pre-war gimbal, post-war precision.", "Schaft")),
@@ -349,6 +353,9 @@
     ["nail_gun", "hand_cannon"], ["dust_torch", "grinder_lmg"], ["rivet_cannon", "rail_gun"], ["storm_coil", "tesla_scatter"],
     ["scrap_launcher", "sawed_off"], ["welding_mask", "work_helmet"], ["fire_bottle", "frag_grenade"], ["shock_grenade", "frag_grenade"]
   ];
+  // Built by Dustline > Build Gadgets with the numbers of Assets/_Project/Scripts/Economy/GadgetPlan.cs (same prices as here).
+  E.gadgets = ["noise_maker", "smoke_grenade", "flashbang", "sticky_bomb", "tripwire_mine", "soda_suppressor", "suppressor", "suppressor_long",
+    "scope_holo", "scope_3x", "scope_6x", "scope_thermal"];
   // Loot tables that hold this gear: [table, item, percent of the table's ordinary weight]. The loot tiers find it by rarity.
   E.gearLoot = [
     ["Loot_Toolbox", "nail_gun", 4], ["Loot_WeaponCase", "nail_gun", 8],

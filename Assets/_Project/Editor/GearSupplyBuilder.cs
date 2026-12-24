@@ -82,7 +82,7 @@ namespace Dustline.EditorTools
             Dictionary<string, ItemDefinition> items = LoadItems();
             if (items.TryGetValue("scrap_pistol", out ItemDefinition pistol) && pistol.BuyPrice != ScrapPistolPrice)
                 Set(pistol, so => so.FindProperty("buyPrice").intValue = ScrapPistolPrice);
-            foreach (var (stockName, level, id) in EconomyContent.Shelves.Concat(ScopeBuilder.Shelves).Concat(Basics))
+            foreach (var (stockName, level, id) in EconomyContent.Shelves.Concat(ScopeBuilder.Shelves).Concat(GadgetPlan.Shelves).Concat(Basics))
             {
                 var stock = AssetDatabase.LoadAssetAtPath<TraderStock>($"{Root}/Trading/Stock_{stockName}.asset");
                 if (stock == null || !items.TryGetValue(id, out ItemDefinition item) || stock.Ranks.Length < level || stock.Items.Contains(item))
@@ -97,7 +97,7 @@ namespace Dustline.EditorTools
             }
         }
 
-        // for ScopeBuilder
+        // for ScopeBuilder and GadgetBuilder
         internal static ItemDefinition Make(EconomyContent.Item data, GearModifiers mods, EquipSlot slot)
         {
             var missing = new List<string>();
