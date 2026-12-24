@@ -141,6 +141,37 @@ namespace Dustline.Raid
         {
             Course = course;
             body = moving;
+            // barrels scattered on the road would blow up under it: they are not there today
+            for (int i = Destructible.Active.Count - 1; i >= 0; i--)
+            {
+                Destructible one = Destructible.Active[i];
+                if (one != null && one.Kind == DestructibleKind.Explosive && OnTheWay(one.transform.position))
+                    one.gameObject.SetActive(false);
+            }
+        }
+
+        bool OnTheWay(Vector3 p)
+        {
+            for (float d = 0f; d < Course.Length; d += 1f)
+            {
+                Vector3 to = p - Course.Point(d);
+                if (Mathf.Abs(to.y) < 2f && to.x * to.x + to.z * to.z < (Course.HalfWidth + 0.8f) * (Course.HalfWidth + 0.8f))
+                    return true;
+            }
+            return false;
+        }
+
+        // Runs over the planks and sandbags that were scattered on the road (DestructibleScatter): they are no wall.
+        public void Smash(float ahead)
+        {
+            Vector3 way = Way, middle = Point + way * (Course.HalfLength + ahead * 0.5f) + Vector3.up * 0.8f;
+            int count = Physics.OverlapBoxNonAlloc(middle, new Vector3(Course.HalfWidth, 0.7f, ahead * 0.5f), hits, Quaternion.LookRotation(way), ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Destructible one = hits[i].GetComponentInParent<Destructible>();
+                if (one != null && one.Kind != DestructibleKind.Explosive)
+                    one.Break();
+            }
         }
 
         public void Move(float meters)

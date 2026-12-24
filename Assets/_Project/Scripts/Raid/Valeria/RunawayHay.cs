@@ -62,6 +62,7 @@ namespace Dustline.Raid
             speed = Mathf.MoveTowards(speed, Speed, dt * 2.5f);
             ride.Move(speed * dt);
             Hit();
+            ride.Smash(1.2f);
             if (t >= nextRoll)
             {
                 nextRoll = t + RollEvery;

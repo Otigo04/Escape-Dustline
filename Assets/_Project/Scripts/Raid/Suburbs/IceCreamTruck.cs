@@ -90,6 +90,7 @@ namespace Dustline.Raid
             float most = held ? 0f : Mathf.Min(Speed, Mathf.Sqrt(2f * Brake * Mathf.Max(0.02f, goal - ride.At)));
             speed = Mathf.MoveTowards(speed, most, dt * Brake * (held ? 4f : 1f));
             ride.Move(speed * dt);
+            ride.Smash(1.6f);
             waits = held ? waits + dt : 0f;
             if (held && t >= nextHonk)
             {
