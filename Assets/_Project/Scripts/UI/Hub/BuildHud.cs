@@ -16,7 +16,7 @@ namespace Dustline.UI
         readonly VisualElement root;
         readonly VisualElement selectionBar, placingBar;
         readonly VisualElement tidyBox, tidyBar, maraLine;
-        readonly Label selectionName, placingName, placingPrice, maraText;
+        readonly Label selectionName, selectionHint, placingName, placingPrice, maraText;
         readonly Button rotate, store, resetPlace, tidyButton, tidyUndo, shop;
         readonly Button confirm;
         readonly GameState state;
@@ -59,7 +59,11 @@ namespace Dustline.UI
 
             selectionBar = UiKit.Div("selection-bar");
             selectionName = UiKit.Text("", "selection-name");
-            selectionBar.Add(selectionName);
+            var selectionText = UiKit.Div("selection-text");
+            selectionText.Add(selectionName);
+            selectionHint = UiKit.Text("", "selection-hint");
+            selectionText.Add(selectionHint);
+            selectionBar.Add(selectionText);
             rotate = UiKit.Btn("Rotate", placement.RotateSelected, "btn-small");
             store = UiKit.Btn("Store", placement.StoreSelected, "btn-small");
             resetPlace = UiKit.Btn("First place", placement.ResetQuarter, "btn-small");
@@ -170,7 +174,8 @@ namespace Dustline.UI
             if (quarter.HasValue)
             {
                 selectionBar.EnableInClassList("open", true);
-                selectionName.text = CampQuarters.Of(quarter.Value).Name + "  -  drag its ground to move it";
+                selectionName.text = CampQuarters.Of(quarter.Value).Name;
+                selectionHint.text = "Drag its ground to move it";
                 return;
             }
 
@@ -178,7 +183,10 @@ namespace Dustline.UI
             bool selected = placement.SelectedUid != 0 && definition != null;
             selectionBar.EnableInClassList("open", selected);
             if (selected)
-                selectionName.text = definition.DisplayName + "  -  drag to move";
+            {
+                selectionName.text = definition.DisplayName;
+                selectionHint.text = "Drag to move";
+            }
         }
 
         void RefreshPlacing()

@@ -298,14 +298,17 @@
 .build-done { position: absolute; right: 0; top: 0; }
 .shop-toggle { position: absolute; right: 0; bottom: 0; }
 .selection-bar {
-    position: absolute; left: 300px; right: 300px; bottom: 20px; flex-direction: row; justify-content: center; align-items: center;
+    position: absolute; left: 50%; bottom: 20px; flex-direction: row; justify-content: center; align-items: center;
     padding: 12px 26px; border-radius: 34px; background-color: rgba(31, 27, 23, 0.95);
     border-width: 2px; border-color: rgb(255, 214, 90);
-    opacity: 0; translate: 0 40px; display: none;
+    opacity: 0; translate: -50% 40px; display: none;
     transition-property: opacity, translate; transition-duration: 0.2s;
 }
-.selection-bar.open { opacity: 1; translate: 0 0; display: flex; }
-.selection-name { font-size: 36px; -unity-font-style: bold; margin-right: 20px; min-width: 200px; }
+/* as wide as what is in it: a fixed width let long names and four buttons stick out of the frame */
+.selection-bar.open { opacity: 1; translate: -50% 0; display: flex; }
+.selection-bar .btn, .selection-bar .selection-text { flex-shrink: 0; }
+.selection-name { font-size: 36px; -unity-font-style: bold; margin-right: 20px; min-width: 200px; white-space: nowrap; }
+.selection-hint { font-size: 24px; color: rgb(202, 192, 175); margin: 0 20px 0 0; white-space: nowrap; }
 
 /* ===== Skin: 9-Slice-Grafiken aus Resources/UI (tools/make_ui_skin.py, oder eigene aus Icon Dump/ui) ===== */
 .window { background-image: resource("UI/panel_window"); -unity-slice-left: 72; -unity-slice-right: 72; -unity-slice-top: 72; -unity-slice-bottom: 72; background-color: rgba(0,0,0,0); border-width: 0; border-radius: 0; padding: 34px 42px 38px 42px; }
@@ -351,7 +354,7 @@
 .toast { background-image: resource("UI/panel_tooltip"); -unity-slice-left: 30; -unity-slice-right: 30; -unity-slice-top: 30; -unity-slice-bottom: 30; background-color: rgba(0,0,0,0); border-width: 0; border-radius: 0; padding: 14px 38px; }
 .shop, .selection-bar, .build-banner { background-image: resource("UI/panel_window"); -unity-slice-left: 72; -unity-slice-right: 72; -unity-slice-top: 72; -unity-slice-bottom: 72; background-color: rgba(0,0,0,0); border-width: 0; border-radius: 0; }
 .shop { padding: 22px 34px 26px 34px; }
-.selection-bar { padding: 20px 40px 26px 40px; }
+.selection-bar { padding: 20px 64px 26px 64px; }
 .build-banner { padding: 16px 44px 20px 24px; }
 .need { background-image: resource("UI/panel_inset"); -unity-slice-left: 36; -unity-slice-right: 36; -unity-slice-top: 36; -unity-slice-bottom: 36; background-color: rgba(0,0,0,0); }
 .need.missing { -unity-background-image-tint-color: rgb(255, 150, 140); }
@@ -1184,6 +1187,9 @@
 .gv-detail.below .gv-detail-sub { font-size: 24px; margin: 0; padding: 0; }
 .gv-detail.below .gv-detail-about { font-size: 23px; margin: 0; padding: 0; }
 .gv-detail.below .gv-hint { font-size: 27px; }
+/* the hint gives way, the bug report button next to it stays whole */
+.gv-detail.idle .gv-hint { flex-shrink: 1; min-width: 0; }
+.gv-detail.idle.below .gv-hint { flex-basis: 0; }
 .raid-interact { min-width: 0; padding: 4px 18px 12px 16px; }
 .raid-interact .interact-icon { width: 84px; height: 84px; margin-right: 10px; flex-shrink: 0; }
 .raid-interact .interact-text { flex-grow: 1; min-width: 0; }

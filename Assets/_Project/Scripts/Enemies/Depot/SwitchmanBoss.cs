@@ -38,7 +38,7 @@ namespace Dustline.Enemies
         public const float ExhaustedSeconds = 4f;
         public const float ExhaustedFactor = 1.5f;
 
-        const float RunSpeed = 4.3f;
+        const float RunSpeed = 4.3f * Dustline.World.Pace.Walk;
 
         static readonly string[] Clear = Lines("STAND CLEAR OF TRACK ", "!");
         static readonly int[] NoStalls = new int[0];

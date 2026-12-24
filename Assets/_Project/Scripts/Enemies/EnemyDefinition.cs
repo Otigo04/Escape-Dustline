@@ -69,7 +69,7 @@ namespace Dustline.Enemies
         public string DisplayName => displayName;
         public EnemyRank Rank => rank;
         public float MaxHealth => maxHealth;
-        public float MoveSpeed => moveSpeed;
+        public float MoveSpeed => moveSpeed * Dustline.World.Pace.Walk;
         public float DetectionRange => detectionRange;
         public float PreferredMinDistance => preferredMinDistance;
         public float PreferredMaxDistance => Mathf.Max(preferredMinDistance, preferredMaxDistance);

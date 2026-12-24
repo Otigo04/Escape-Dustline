@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace Dustline.Raid
 {
     // The luggage belt from the customs hall through the scanner in the wall out to the strip. Carries everybody who stands
-    // on it, friend or foe, and hurts nobody: he may walk on it, against it and off it (4 m/s against 2.5). Suitcases ride
+    // on it, friend or foe, and hurts nobody: he may walk on it, against it and off it (3.5 m/s against 2.5). Suitcases ride
     // along, each can be shot open once. In the scanner a screen shows what is in the player's backpack.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class LuggageBelt : MonoBehaviour

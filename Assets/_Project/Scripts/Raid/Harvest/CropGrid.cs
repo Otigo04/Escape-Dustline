@@ -301,8 +301,8 @@ namespace Dustline.Raid
     {
         public const float StillRange = 7f, RunningRange = 14f;
         public const float ShotSeconds = 1.5f;
-        // the player runs 4 m/s with the stick pushed all the way
-        public const float RunSpeed = 2.6f;
+        // the player runs 3.5 m/s with the stick pushed all the way
+        public const float RunSpeed = 2.6f * Dustline.World.Pace.Walk;
         // the life bar of an enemy in the crop
         public const float BarRange = 9f;
 

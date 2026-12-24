@@ -34,7 +34,8 @@ namespace Dustline.Raid
         // a prey beside a fire counts as this much further away
         const float FireShyness = 12f;
 
-        public const float WalkSpeed = 1.5f, TrotSpeed = 3.4f, RunSpeed = 6.8f, StalkSpeed = 1.5f;
+        public const float WalkSpeed = 1.5f * Dustline.World.Pace.Walk, TrotSpeed = 3.4f * Dustline.World.Pace.Walk,
+            RunSpeed = 6.8f * Dustline.World.Pace.Walk, StalkSpeed = 1.5f * Dustline.World.Pace.Walk;
 
         public const float RingRadius = 5.2f;
 

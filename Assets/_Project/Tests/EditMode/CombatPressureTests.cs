@@ -15,7 +15,7 @@ namespace Dustline.Tests
     {
         const string EnemyFolder = "Assets/_Project/ScriptableObjects/Enemies";
         const string WeaponFolder = "Assets/_Project/ScriptableObjects/Weapons";
-        const float PlayerSpeed = 4f;
+        const float PlayerSpeed = 4f * Dustline.World.Pace.Walk;
         const float HitRadius = 0.55f;   // bullet radius 0.15 + player body
 
         static EnemyDefinition Def(string name) => AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{EnemyFolder}/{name}.asset");

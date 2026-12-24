@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Dustline.Raid
 {
-    // A running belt: pushes whoever stands on it along its length, without damage. The player walks 4 m/s, so he gets
+    // A running belt: pushes whoever stands on it along its length, without damage. The player walks 3.5 m/s, so he gets
     // anywhere against it. Arrows show the way it runs; without power it stands still.
     [RequireComponent(typeof(HazardZone))]
     public sealed class ConveyorBelt : MonoBehaviour

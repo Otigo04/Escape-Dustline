@@ -27,7 +27,7 @@ namespace Dustline.Enemies
 
         const float ShotEnd = 1.9f, ButtEnd = 1.45f, SnareEnd = 1.2f, WhistleEnd = 1.5f;
         const float ShotHeight = 1f, TracerSeconds = 0.14f;
-        const float HiddenSpeed = 5.2f;
+        const float HiddenSpeed = 5.2f * Dustline.World.Pace.Walk;
         // he circles in the clearing, hunts a little beyond it, and turns off the lamps of all of it
         const float ArenaReach = 19f, HuntReach = 25f, LampReach = 34f;
         const float Far = 13f, StepIn = 5.5f;

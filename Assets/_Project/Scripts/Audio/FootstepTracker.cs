@@ -10,7 +10,7 @@ namespace Dustline.Audio
     // RunSpeed on the run variation. The surface comes from SurfaceMap. Enemies are quieter and only heard up close.
     public sealed class FootstepTracker
     {
-        public const float RunSpeed = 2.8f;
+        public const float RunSpeed = 2.8f * Dustline.World.Pace.Walk;
         public const float EnemyHearing = 16f;
 
         sealed class Walker

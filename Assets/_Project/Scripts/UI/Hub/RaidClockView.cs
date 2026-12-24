@@ -6,6 +6,7 @@ namespace Dustline.UI
 {
     // The raid clock in the HUD: a small pill left of the minimap (top right) with the time to the storm, turning orange
     // in the last two minutes and red in the storm, and a short banner under the top edge for what the clock brings.
+    // An event of the map only gets a small notice under the clock, out of the way of the fight.
     // Fixed sizes, inline styles. Hidden when the raid has no clock (tutorial, arena).
     public sealed class RaidClockView
     {
@@ -15,7 +16,7 @@ namespace Dustline.UI
         internal const float LineTop = 58f, LineTopTown = 106f;
         // under the health bar (108 high, top left) and the toast line (top 110, 40 px): a long banner reaches the bar
         const float BannerTop = 170f;
-        const float BannerSeconds = 3.5f, EventSeconds = 6f;
+        const float BannerSeconds = 3.5f, EventSeconds = 6f, FadeSeconds = 0.35f, EventGap = 8f;
         // a soft bell: something happens on the map
         const string EventSound = "harbor_buoy_bell";
 
@@ -28,7 +29,7 @@ namespace Dustline.UI
         readonly Label banner;
         // one line of the map under the clock: the next trains (Tungelheim Depot), what is about to end (Old Tungelheim, Checkpoint Zero, Rust Harbor)
         readonly Label trains;
-        // the big banner of an event: what happens, and that the maps show where
+        // the small notice of an event: what happens, and that the maps show where
         readonly VisualElement eventBanner;
         readonly Label eventText, eventHint;
         readonly VisualElement eventIcon;
@@ -99,31 +100,28 @@ namespace Dustline.UI
             eventBanner = new VisualElement { name = "raid-event-banner", pickingMode = PickingMode.Ignore };
             IStyle e = eventBanner.style;
             e.position = Position.Absolute;
-            e.top = BannerTop;
-            e.left = new Length(50f, LengthUnit.Percent);
-            e.translate = new Translate(new Length(-50f, LengthUnit.Percent), 0f);
-            e.maxWidth = 860f;
+            e.right = Right;
+            e.top = LineTop;
+            e.maxWidth = 460f;
             e.flexDirection = FlexDirection.Row;
             e.alignItems = Align.Center;
-            e.backgroundColor = new Color(0.08f, 0.06f, 0.05f, 0.88f);
-            e.paddingLeft = 20f;
-            e.paddingRight = 34f;
-            e.paddingTop = e.paddingBottom = 10f;
-            SetRadius(e, 18f);
-            SetBorder(e, 4f, Warm);
-            eventText = BannerLabel(44f, Warm);
+            e.backgroundColor = new Color(0.1f, 0.09f, 0.08f, 0.78f);
+            e.paddingLeft = 8f;
+            e.paddingRight = 14f;
+            e.paddingTop = e.paddingBottom = 5f;
+            SetRadius(e, 12f);
             eventIcon = UiKit.Icon(null);
-            eventIcon.style.width = eventIcon.style.height = 104f;
-            eventIcon.style.marginRight = 18f;
+            eventIcon.style.width = eventIcon.style.height = 48f;
+            eventIcon.style.marginRight = 10f;
             eventIcon.style.flexShrink = 0f;
             eventIcon.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit;
             eventBanner.Add(eventIcon);
             var words = new VisualElement { pickingMode = PickingMode.Ignore };
             words.style.flexShrink = 1f;
-            words.style.alignItems = Align.Center;
             eventBanner.Add(words);
+            eventText = BannerLabel(24f, Warm);
             words.Add(eventText);
-            eventHint = BannerLabel(24f, Calm);
+            eventHint = BannerLabel(20f, Calm, "Follow the ! on the map");
             words.Add(eventHint);
             e.display = DisplayStyle.None;
             parent.Add(eventBanner);
@@ -138,7 +136,7 @@ namespace Dustline.UI
             label.style.fontSize = size;
             label.style.unityFontStyleAndWeight = FontStyle.Bold;
             label.style.color = color;
-            label.style.unityTextAlign = TextAnchor.MiddleCenter;
+            label.style.unityTextAlign = TextAnchor.MiddleLeft;
             label.style.whiteSpace = WhiteSpace.Normal;
             label.style.marginLeft = label.style.marginRight = label.style.marginTop = label.style.marginBottom = 0f;
             label.style.paddingLeft = label.style.paddingRight = label.style.paddingTop = label.style.paddingBottom = 0f;
@@ -170,8 +168,7 @@ namespace Dustline.UI
             eventIcon.style.backgroundImage = new StyleBackground(picture);
             eventIcon.style.display = picture != null ? DisplayStyle.Flex : DisplayStyle.None;
             eventBanner.style.display = DisplayStyle.Flex;
-            // both banners have the same place
-            banner.style.display = DisplayStyle.None;
+            eventBanner.style.opacity = 0f;
             eventUntil = Time.unscaledTime + EventSeconds;
             Audio.Sfx.PlayFlat(EventSound, 0.5f);
         }
@@ -179,7 +176,6 @@ namespace Dustline.UI
         public void Show(string text)
         {
             banner.text = text;
-            eventBanner.style.display = DisplayStyle.None;
             banner.style.display = DisplayStyle.Flex;
             bannerUntil = Time.unscaledTime + BannerSeconds;
         }
@@ -225,10 +221,25 @@ namespace Dustline.UI
 
             if (banner.style.display == DisplayStyle.Flex && (Time.unscaledTime > bannerUntil || !visible))
                 banner.style.display = DisplayStyle.None;
-            // a storm or a blackout is everywhere: there is no mark to follow
-            eventHint.text = EventLine != "" ? "MAP EVENT, FOLLOW THE ! ON THE MAP" : "MAP EVENT";
-            if (eventBanner.style.display == DisplayStyle.Flex && (Time.unscaledTime > eventUntil || !visible))
+            if (eventBanner.style.display == DisplayStyle.Flex)
+                TickEvent(visible, timetable);
+        }
+
+        void TickEvent(bool visible, bool timetable)
+        {
+            float left = eventUntil - Time.unscaledTime;
+            if (left <= 0f || !visible)
+            {
                 eventBanner.style.display = DisplayStyle.None;
+                return;
+            }
+
+            // a storm or a blackout is everywhere: there is no mark to follow
+            eventHint.style.display = EventLine != "" ? DisplayStyle.Flex : DisplayStyle.None;
+            // below the line of the map, which has one or two rows
+            float line = trains.resolvedStyle.height;
+            eventBanner.style.top = (OldTownDirector.Current != null ? LineTopTown : LineTop) + (timetable && line > 0f ? line + EventGap : 0f);
+            eventBanner.style.opacity = Mathf.Clamp01(Mathf.Min(left, EventSeconds - left) / FadeSeconds);
         }
 
         static void SetRadius(IStyle s, float r) => s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius = r;
