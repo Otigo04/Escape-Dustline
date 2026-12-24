@@ -101,6 +101,7 @@ namespace Dustline.Hub
             BuildStructures();
             BuildBorder();
             life = gameObject.AddComponent<CampLife>();
+            life.Player = player;
             life.Init(state.Layout, state.Quarters, config.CharacterModel, cosmetics);
             state.Layout.Changed += OnLayoutChanged;
             placement.QuarterDragged += life.PreviewQuarter;
