@@ -76,12 +76,12 @@
     {
       "id": "Q-WD-02-04", "giver": "weapon_dealer", "chapter": 2, "name": "Family Silver", "type": "HANDIN",
       "offer": "Silverware and lighters. Do not ask, just bring.",
-      "turnin": "(long pause) This cutlery was my grandfather's, see the dent? ... Thank you. Take the picks. Time someone young enough knows how to open a lock.",
+      "turnin": "(long pause) This cutlery was my grandfather's, see the dent? ... Thank you. Take these two. My grandfather opened doors with a key. You are in more of a hurry.",
       "objectives": [
         { "kind": "HANDIN", "item": "silver_cutlery", "count": 1 },
         { "kind": "HANDIN", "item": "brass_lighter", "count": 2 }
       ],
-      "reward": { "coins": 45, "xp_tier": "M", "items": [ { "item": "lockpick_set", "count": 1 } ] }
+      "reward": { "coins": 45, "xp_tier": "M", "items": [ { "item": "flashbang", "count": 2 } ] }
     },
 
     {
@@ -150,7 +150,7 @@
       "objectives": [
         { "kind": "FETCH", "item": "q_red_notebook", "maps": [ "suburbs" ], "places": [ "s_villa_safe" ] }
       ],
-      "reward": { "coins": 200, "xp_tier": "XL", "items": [ { "item": "stash_map_industrial", "count": 1 } ] }
+      "reward": { "coins": 390, "xp_tier": "XL" }
     },
     {
       "id": "Q-WD-04-03", "giver": "weapon_dealer", "chapter": 4, "name": "Last Call", "type": "BOSS", "level": 4, "maps": [ "suburbs" ],
@@ -164,7 +164,7 @@
     {
       "id": "Q-WD-04-04", "giver": "weapon_dealer", "chapter": 4, "name": "Regular", "type": "STREAK", "level": 4, "maps": [ "suburbs" ],
       "offer": "Five raids in a row, and you walk back in through my door every time. Then you are a regular.",
-      "turnin": "Five for five. Pull up a chair, regular. Here, the drum. You have earned the long sips.",
+      "turnin": "Five for five. Pull up a chair, regular. Here, the plans for the drum gun. You have earned the long sips.",
       "objectives": [
         { "kind": "STREAK", "count": 5, "maps": [ "suburbs", "industrial" ] }
       ],

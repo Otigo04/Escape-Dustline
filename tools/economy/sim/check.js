@@ -14,6 +14,20 @@ for (const r of d.recipes) {
   const cost = r.coins + r.parts.reduce((s, p) => s + Math.max(p.item.buy, p.item.sell) * p.count, 0);
   if (r.out.slot && r.out.rarity >= 2 && r.out.buy && cost > r.out.buy * 0.8) problems.push(`Rezept lohnt nicht: ${r.name} ${cost} von ${r.out.buy}`);
 }
+// Die Rezepte der Baupläne aus dem Code, auch bevor der Builder gelaufen ist (BlueprintPlan, ForgeRecipes, Preis aus GadgetPlan)
+const forge = {}, plans = [...d.code('Economy/BlueprintPlan.cs').matchAll(/Plan\("(\w+)", "\w+", "(\w+)", "[^"]*", Rarity\.\w+, (\d+), (\d+), Workshop\.(\w+), (\d+)/g)];
+for (const [, shop, out, n, coins, , parts] of d.code('Economy/ForgeRecipes.cs').matchAll(/new Recipe\("\w+", Workshop\.(\w+), "(\w+)", (\d+), (\d+), (\d+), (.*)\),/g))
+  forge[out] = { shop, n: +n, coins: +coins, parts: [...parts.matchAll(/\("(\w+)", (\d+)\)/g)].map(m => ({ item: d.items[m[1]], id: m[1], count: +m[2] })) };
+for (const [, id, out, sell, buy, shop] of plans) {
+  const r = forge[out], item = d.items[out];
+  if (!item || !r || r.shop !== shop || r.parts.some(p => !p.item)) { problems.push(`Bauplan ${id}: kein Gegenstand oder kein Rezept in der ${shop} für ${out}`); continue; }
+  const price = (d.code('Economy/GadgetPlan.cs').match(new RegExp(`"${out}", "\\w+", "[^"]*", Rarity\\.\\w+, \\d+, (\\d+), (\\d+)`)) || [0, item.sell, item.buy]).slice(1).map(Number);
+  const low = worth(r.parts) + r.coins, high = r.coins + r.parts.reduce((s, p) => s + Math.max(p.item.buy, p.item.sell) * p.count, 0);
+  if (price[0] * r.n > low) problems.push(`Bauplan ${id} druckt Geld: ${price[0] * r.n} aus ${low}`);
+  const cost = item.slot && item.rarity >= 2 ? high : low, most = price[1] * r.n * (item.slot && item.rarity >= 2 ? 0.8 : 1);
+  if (price[1] && cost > most) problems.push(`Bauplan ${id} lohnt nicht: ${cost} von ${most}`);
+  if (+buy && +buy < +sell * sellMax / (1 - num('MaxRankBuyDiscount'))) problems.push(`Aufschlag ${id} ${sell}/${buy}`);
+}
 for (const cat of new Set(items.map(i => i.category))) {
   let last = 0;
   for (let r = 0; r < 6; r++) {
@@ -39,6 +53,6 @@ for (const [, t, p] of eco.matchAll(/new Share\("(\w+)", (\d+)/g)) {
   const e = d.tables[t].entries, s = e.filter(x => goods.has(x.item.id)).reduce((n, x) => n + x.weight, 0) / e.reduce((n, x) => n + x.weight, 0);
   if (Math.abs(s - p / 100) > 0.0099) problems.push(`Warenanteil ${t} ${s.toFixed(3)} statt ${p} %`);
 }
-console.log(`${items.length} Items, ${d.recipes.length} Rezepte, ${deals} Tauschgeschäfte geprüft`);
+console.log(`${items.length} Items, ${d.recipes.length} Rezepte, ${plans.length} Baupläne, ${deals} Tauschgeschäfte geprüft`);
 console.log(problems.length ? problems.join('\n') : 'alles in Ordnung');
 process.exitCode = problems.length ? 1 : 0;

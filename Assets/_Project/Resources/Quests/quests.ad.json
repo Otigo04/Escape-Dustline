@@ -147,14 +147,14 @@
           "reply": "Quiet. Then hold the switch until the gate opens, and get out.",
           "turnin": "You did it differently than I would have ordered. It worked. I hate it when people are right who do not listen to me.",
           "objectives": [ { "kind": "VISIT", "place": "s_gatehouse", "action": "operate", "thing": "the gate switch" } ],
-          "reward": { "flags": [ "FLAG_AD_TOR_LEISE" ], "items": [ { "item": "lockpick_set", "count": 1 } ] } }
+          "reward": { "flags": [ "FLAG_AD_TOR_LEISE" ], "items": [ { "item": "smoke_grenade", "count": 2 } ] } }
       ],
       "reward": { "coins": 250, "crystals": 5, "xp_tier": "XL" }
     },
     {
       "id": "Q-AD-04-04", "giver": "armor_dealer", "chapter": 4, "name": "Clean-Up", "type": "KILL", "level": 4, "maps": [ "suburbs" ], "after": [ "Q-AD-04-03" ],
       "offer": "The gate is down, and so is the Captain. Now the elite he left behind. Ten of their best, inside Sunset Heights.",
-      "turnin": "The heights are quiet. Take this frame. It carries what a mule would refuse.",
+      "turnin": "The heights are quiet. These are the plans for our old carrying frame. It carries what a mule would refuse.",
       "objectives": [
         { "kind": "KILL", "count": 10, "target": "elite", "maps": [ "suburbs" ], "place": "s_sunset_heights" }
       ],
