@@ -97,7 +97,8 @@ namespace Dustline.EditorTools
                 bool inRoom = Mathf.Abs(local.x) < hx - 0.6f && Mathf.Abs(local.z) < hz - 0.6f;
                 if (inRoom && !n.StartsWith("Floor") && r.bounds.max.y - center.y > Dustline.Raid.CutawayMath.RoomMaxHeight)
                     return "Deco_Roof";
-                if (n.StartsWith("Floor") || inRoom)
+                // furniture right at a wall stays when the camera takes the wall away, one still bumps into it
+                if (n.StartsWith("Floor") || n.StartsWith("Room_") || inRoom)
                     return "Inside";
                 if (Mathf.Abs(local.z) / hz >= Mathf.Abs(local.x) / hx)
                     return local.z > 0f ? "Wall_Front" : "Wall_Back";

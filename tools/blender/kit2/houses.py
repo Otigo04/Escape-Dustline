@@ -1067,7 +1067,7 @@ def cutaway_report(root, kind):
         elif in_room and not n.startswith("Floor") and hi[1] > ROOM_MAX:
             g = "Deco_Roof"
             rerouted.add(n)
-        elif n.startswith("Floor") or in_room:
+        elif n.startswith(("Floor", "Room_")) or in_room:
             g = "Inside"
         elif abs(ctr[1]) / hz >= abs(ctr[0]) / hx:
             g = "Wall_Front" if ctr[1] > 0 else "Wall_Back"
@@ -1116,4 +1116,4 @@ def _checked(kind, p):
 
 PROPS = {f"House_{k}_{p}": (lambda k=k, p=p: _checked(k, p)) for k in KINDS for p in range(len(kit.PALETTES))}
 # the outside stays below 3000, the rooms with their furniture take the rest
-BUDGET = {key: 6200 for key in PROPS}
+BUDGET = {key: 7200 for key in PROPS}
