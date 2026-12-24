@@ -856,8 +856,9 @@ def build(fn):
 
 # ---------------------------------------------------------------- icons
 
-def icon(fn, size=512):
-    """Rendered icon in the look of the painted set: fills the frame, bright facets, dark outline."""
+def icon(fn, size=512, view=None):
+    """Rendered icon in the look of the painted set: fills the frame, bright facets, dark outline.
+    view: where the camera stands (Blender axes), None = the usual place."""
     import numpy as np
     lp.reset()
     root = build(fn)
@@ -886,6 +887,8 @@ def icon(fn, size=512):
     gun = fn in WEAPONS
     # guns: side view, barrel up right. The rest: front, a little from the side and above
     d = Vector((-1.0, -0.4, 0.42)) if gun else Vector((-0.42, -1.0, 0.45))
+    if view is not None:
+        d = Vector(view)
     q = (-d).normalized().to_track_quat('-Z', 'Y').to_matrix()
     if gun:
         from mathutils import Matrix
