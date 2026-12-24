@@ -1174,6 +1174,17 @@
 .raid-interact .interact-text { flex-grow: 1; min-width: 0; }
 .raid-interact .interact-title { max-width: 100%; margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .raid-interact .interact-action { font-size: 48px; margin: -4px 0 0 0; padding: 0; }
+/* work for a quest (QuestInteraction): small and dark, it stands there as long as one is in the place */
+.quest-act { position: absolute; display: none; flex-direction: row; align-items: center; margin: 0; padding: 0 12px 0 8px; overflow: hidden; border-width: 2px; border-radius: 14px; border-color: rgba(255, 204, 90, 0.75); background-color: rgba(22, 18, 14, 0.62); background-image: none; }
+.quest-act.visible { display: flex; }
+.quest-act:active { scale: 0.95 0.95; }
+.quest-act.missing { border-color: rgba(200, 200, 200, 0.3); opacity: 0.75; }
+.quest-act-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background-color: rgba(255, 204, 90, 0.38); }
+.quest-act-icon { width: 50px; height: 50px; margin-right: 10px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.quest-act-text { flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: flex-start; }
+.quest-act-title { font-size: 21px; margin: 0; padding: 0; max-width: 100%; color: rgb(214, 200, 176); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quest-act-action { font-size: 31px; margin: -5px 0 0 0; padding: 0; max-width: 100%; -unity-font-style: bold; color: rgb(255, 246, 228); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quest-act.missing .quest-act-action { font-size: 25px; }
 .setting { min-height: 76px; margin: 5px 0; padding: 6px 18px; }
 
 /* --- Wide windows use the whole screen --- */

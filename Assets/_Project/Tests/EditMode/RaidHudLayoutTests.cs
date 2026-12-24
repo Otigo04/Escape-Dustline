@@ -108,13 +108,12 @@ namespace Dustline.Tests
             if (width < 1600f)
                 notch = 0f;
             Vector2 safe = Safe(width, 1080f, notch);
-            Rect lifted = Right(safe, RaidHudLayout.PromptRight, RaidHudLayout.ActionLifted, RaidHudLayout.PromptWidth, RaidHudLayout.PromptHeight);
+            Rect lifted = Right(safe, RaidHudLayout.PromptRight, RaidHudLayout.ActionLifted, RaidHudLayout.ActionWidth, RaidHudLayout.ActionHeight);
             Assert.IsFalse(lifted.Overlaps(Prompt(safe)), "over SEARCH");
             foreach (KeyValuePair<string, Rect> part in Fixed(safe))
                 Assert.IsFalse(lifted.Overlaps(part.Value), "over " + part.Key);
             Assert.GreaterOrEqual(RaidHudLayout.ExtractAboveAction, lifted.yMax, "the extraction bar gives way");
-            // .search-box: starts 300 above the edge, a line of text and a bar
-            Assert.GreaterOrEqual(RaidHudLayout.ExtractAboveAction, 300f + 90f, "and does not lie on the bar of the action");
+            Assert.GreaterOrEqual(RaidHudLayout.ExtractAboveSoleAction, RaidHudLayout.PromptBottom + RaidHudLayout.ActionHeight, "also over the button alone");
         }
 
         // The result of a raid: title, all three rows of loot and the buttons fit into the smallest room.

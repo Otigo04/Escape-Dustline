@@ -23,7 +23,10 @@ namespace Dustline.UI
 
         // The button of a quest action (QuestInteraction) sits at the same spot. While SEARCH or a door shows there it moves one
         // row up, so both can be pressed. The extraction bar then goes over it, and over the bar of a running action.
-        public const float ActionLifted = PromptBottom + PromptHeight + 12f, ExtractAboveAction = ActionLifted + PromptHeight + 12f;
+        // Small and dark (Orhan: "viel zu gross, sollen dezenter sein"): it shows as long as one stands in the place.
+        public const float ActionWidth = 270f, ActionHeight = 74f;
+        public const float ActionLifted = PromptBottom + PromptHeight + 10f;
+        public const float ExtractAboveSoleAction = PromptBottom + ActionHeight + 30f, ExtractAboveAction = ActionLifted + ActionHeight + 10f;
 
         // left hand: offsets from the left and the bottom edge, right of the move stick
         public const float HealSize = 124f, HealLeft = 400f, HealBottom = 36f;

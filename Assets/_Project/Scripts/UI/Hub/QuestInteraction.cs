@@ -30,12 +30,11 @@ namespace Dustline.UI
         Button prompt;
         VisualElement icon;
         Label title, action;
-        VisualElement box, fill;
-        Label boxLabel;
+        VisualElement fill;
 
         readonly QuestActionRun run = new QuestActionRun();
         QuestRaidDirector.Job job, shown;
-        bool visible, cancelShown, hit;
+        bool visible, cancelShown, hit, working;
         float nextRustle;
 
         public bool Working => run.Running;
@@ -68,34 +67,26 @@ namespace Dustline.UI
         void BuildUi(VisualElement safe)
         {
             prompt = new Button(Press) { name = "quest-prompt" };
-            prompt.AddToClassList("interact");
-            prompt.AddToClassList("raid-interact");
-            icon = UiKit.Div("interact-icon");
+            prompt.AddToClassList("quest-act");
+            // how far the work is: the button fills up from the left
+            fill = UiKit.Div("quest-act-fill");
+            fill.pickingMode = PickingMode.Ignore;
+            prompt.Add(fill);
+            icon = UiKit.Div("quest-act-icon");
             icon.pickingMode = PickingMode.Ignore;
-            var text = UiKit.Div("interact-text");
+            var text = UiKit.Div("quest-act-text");
             text.pickingMode = PickingMode.Ignore;
-            title = UiKit.Text("", "interact-title");
-            action = UiKit.Text("", "interact-action");
+            title = UiKit.Text("", "quest-act-title");
+            action = UiKit.Text("", "quest-act-action");
             text.Add(title);
             text.Add(action);
             prompt.Add(icon);
             prompt.Add(text);
             prompt.style.right = RaidHudLayout.PromptRight;
             prompt.style.bottom = RaidHudLayout.PromptBottom;
-            prompt.style.width = RaidHudLayout.PromptWidth;
-            prompt.style.height = RaidHudLayout.PromptHeight;
+            prompt.style.width = RaidHudLayout.ActionWidth;
+            prompt.style.height = RaidHudLayout.ActionHeight;
             safe.Add(prompt);
-
-            box = UiKit.Div("search-box");
-            box.pickingMode = PickingMode.Ignore;
-            boxLabel = UiKit.Text("", "search-label");
-            var track = UiKit.Div("bar-track", "tall");
-            fill = UiKit.Div("bar-fill", "search-fill");
-            track.Add(fill);
-            box.Add(boxLabel);
-            box.Add(track);
-            box.style.display = DisplayStyle.None;
-            safe.Add(box);
         }
 
         // After ContainerInteraction.Update, which decides first.
@@ -125,7 +116,7 @@ namespace Dustline.UI
             Show(job, run.Running);
             prompt.style.bottom = other ? RaidHudLayout.ActionLifted : RaidHudLayout.PromptBottom;
             if (screen.Hud != null)
-                screen.Hud.ExtractRoom = run.Running || visible && other ? RaidHudLayout.ExtractAboveAction : visible ? RaidHudLayout.ExtractAbovePrompt : 0f;
+                screen.Hud.ExtractRoom = visible && other ? RaidHudLayout.ExtractAboveAction : visible ? RaidHudLayout.ExtractAboveSoleAction : 0f;
 
             // the key belongs to SEARCH and the doors first
             Keyboard keyboard = Keyboard.current;
@@ -133,36 +124,37 @@ namespace Dustline.UI
                 Press();
         }
 
-        void Show(QuestRaidDirector.Job next, bool working)
+        void Show(QuestRaidDirector.Job next, bool cancel)
         {
             bool was = visible;
             visible = next.Exists;
             if (was != visible)
                 prompt.EnableInClassList("visible", visible);
-            if (!visible || was && working == cancelShown && next.Same(shown))
+            if (!visible || was && cancel == cancelShown && next.Same(shown))
             {
                 shown = next;
                 return;
             }
             shown = next;
-            cancelShown = working;
+            cancelShown = cancel;
 
             string thing = Capital(next.Thing);
             if (next.Ready)
             {
                 title.text = thing;
-                action.text = working ? "Cancel" : next.Verb.Button;
+                action.text = cancel ? "Cancel" : next.Verb.Button;
             }
             else
             {
                 title.text = "You need";
                 action.text = next.Item == null ? "?" : (next.Left > 1 ? next.Left + "x " : "") + next.Item.DisplayName;
             }
-            action.style.fontSize = next.Ready ? 48f : 30f;
             Sprite picture = next.Item != null ? next.Item.Icon : null;
             icon.style.backgroundImage = new StyleBackground(picture != null ? picture : UiKit.UiIcon("act_search"));
-            prompt.style.unityBackgroundImageTintColor = next.Ready ? Color.white : new Color(0.62f, 0.62f, 0.66f);
-            if (!working)
+            prompt.EnableInClassList("missing", !next.Ready);
+            if (!cancel)
+                fill.style.width = 0f;
+            if (!cancel)
                 UiKit.Bump(prompt);
         }
 
@@ -192,8 +184,7 @@ namespace Dustline.UI
             nextRustle = 0f;
             if (avatar != null && avatar.Visual != null)
                 avatar.Visual.SetSearching(true);
-            fill.style.width = Length.Percent(0f);
-            box.style.display = DisplayStyle.Flex;
+            working = true;
         }
 
         void Work(QuestRaidDirector director)
@@ -216,7 +207,7 @@ namespace Dustline.UI
             }
 
             fill.style.width = Length.Percent(run.Progress * 100f);
-            boxLabel.text = $"{job.Verb.Doing} {job.Thing}  {Mathf.CeilToInt(run.SecondsLeft)}s";
+            title.text = $"{job.Verb.Doing}  {Mathf.CeilToInt(run.SecondsLeft)}s";
             if (Time.time >= nextRustle)
             {
                 nextRustle = Time.time + 0.9f;
@@ -237,10 +228,10 @@ namespace Dustline.UI
 
         void End(bool tell)
         {
-            if (box.style.display == DisplayStyle.None)
+            if (!working)
                 return;
+            working = false;
             run.Stop();
-            box.style.display = DisplayStyle.None;
             // a heal kneels as well and stands up by itself
             if (avatar != null && avatar.Visual != null && !(healer != null && healer.IsHealing))
                 avatar.Visual.SetSearching(false);
