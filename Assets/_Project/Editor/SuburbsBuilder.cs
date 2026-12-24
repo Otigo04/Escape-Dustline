@@ -67,6 +67,7 @@ namespace Dustline.EditorTools
             PlaceBuildings(level.transform);
             Transform dressing = PlaceDressing(level.transform);
             DressingGuard.Clear(dressing);
+            DressingGuard.Indoors(dressing, (room, chunk) => SuburbsMeshMerge.Merge(room, _ => chunk, false));
             SuburbsChunkMerger.Merge(dressing, level.transform);
             PlaceVariantProps(level.transform);
             GroundDetailBuilder.Build(level.transform, GroundDetail.Generate(GroundDetail.Suburbs(), SuburbsDressing.Seed), false, SuburbsMeshMerge.Store);

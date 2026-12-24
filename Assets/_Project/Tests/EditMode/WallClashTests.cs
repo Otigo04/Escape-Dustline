@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Dustline.Tests
 {
-    public class WallCutTests
+    public class WallClashTests
     {
         // a wall 6 m long, 2.8 high, 0.2 thick, with its middle at x = 0, running along z
         static WallCut.Wall Wall(float yaw = 0f) =>

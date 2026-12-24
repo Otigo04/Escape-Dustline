@@ -22,6 +22,9 @@ namespace Dustline.Raid
         // more pieces of the roof (its lit windows), they go with it
         [SerializeField] Renderer[] roofParts = new Renderer[0];
 
+        // the closed rooms of the building, if its floor plan is known: one he cannot see into stays dark
+        [SerializeField] RoomArea[] rooms = new RoomArea[0];
+
         static Transform player;
         static OcclusionFader fader;
         static Camera cam;
@@ -42,6 +45,11 @@ namespace Dustline.Raid
             inside = room;
             roofParts = moreRoof;
         }
+
+        // Called by the builder of a map after Setup, for buildings with inner walls.
+        public void SetRooms(params RoomArea[] closedRooms) => rooms = closedRooms ?? new RoomArea[0];
+
+        public System.Collections.Generic.IReadOnlyList<RoomArea> Rooms => rooms;
 
         // true while the player stands inside and the roof is gone (SuburbsLife hides the window glow then)
         public bool IsOpen => open;

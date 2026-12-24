@@ -9,14 +9,14 @@ namespace Dustline.CameraRig
 {
     // Buildings the player walks behind. They used to turn see-through as a whole, which showed him who and what was in
     // there. Now a building keeps its walls and gets a round hole around the player: in the hole the shell is faint and the
-    // rooms are not drawn at all. Whoever stands in the building shows in the hole only if the player could really see him,
-    // through a door or a window. Standing in the building is another matter, see BuildingCutaway and StoreyBuilding.
+    // rooms are a plain dark (OcclusionFader.Shades). Whoever stands in a building shows only if the player could really
+    // see him, through a door or a window. Standing in the building is another matter, see BuildingCutaway and StoreyBuilding.
     public partial class OcclusionFader
     {
         public const float HoleRadius = 2.5f;
         const float HouseRange = 45f;
         const float HoleSpeed = 5f;
-        const float SightSeconds = 0.1f;
+        const float SightSeconds = 0.1f, SightKept = 0.3f;
         static readonly int HoleId = Shader.PropertyToID("_Hole");
         static readonly int GlowId = Shader.PropertyToID("_Glow");
         static readonly int UnlitId = Shader.PropertyToID("_Unlit");
@@ -44,22 +44,31 @@ namespace Dustline.CameraRig
             public float LastBlocking = float.NegativeInfinity;
             // found when the building first gives way (OcclusionFader.Entrances)
             public List<Doorway> Doorways;
+            // the dark in the hole, and the rooms of its floor plan (OcclusionFader.Shades)
+            public float Top;
+            public Shade Shade;
+            public bool ShadeTried, SeesInside;
+            public Shade[] RoomShades;
+            public bool[] RoomSeen;
 
             public bool Alive => Cutaway != null || Storeys != null;
             public bool Contains(Vector3 point) => Cutaway != null ? Cutaway.Contains(point) : Storeys != null && Storeys.Contains(point);
         }
 
-        sealed class Unseen
+        struct Sighting
         {
-            public Renderer[] Renderers;
-            public Canvas[] Canvases;
+            public float Next, Until;
         }
 
         readonly List<House> houses = new List<House>();
         readonly Dictionary<Renderer, House> houseOf = new Dictionary<Renderer, House>();
         readonly HashSet<Component> knownHouses = new HashSet<Component>();
         readonly Dictionary<Material, Material> holed = new Dictionary<Material, Material>();
-        readonly Dictionary<GameObject, Unseen> unseen = new Dictionary<GameObject, Unseen>();
+        // those within reach, renewed every frame
+        readonly List<House> nearHouses = new List<House>();
+        readonly Dictionary<GameObject, Sighting> sightings = new Dictionary<GameObject, Sighting>();
+        readonly HashSet<GameObject> unseen = new HashSet<GameObject>();
+        readonly HashSet<GameObject> stillUnseen = new HashSet<GameObject>();
         readonly List<GameObject> seenAgain = new List<GameObject>();
         readonly RaycastHit[] sight = new RaycastHit[24];
         float nextSight;
@@ -91,8 +100,10 @@ namespace Dustline.CameraRig
                 houseOf[r] = house;
             }
 
-            if (house.Parts.Count > 0)
-                houses.Add(house);
+            if (house.Parts.Count == 0)
+                return;
+            house.Top = TopOf(house);
+            houses.Add(house);
         }
 
         static bool IsShell(Renderer r, House house)
@@ -118,22 +129,24 @@ namespace Dustline.CameraRig
             float height = cam.orthographic ? cam.orthographicSize * 2f : 2f * middle.z * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             Shader.SetGlobalVector(ScreenHoleId, new Vector4(middle.x, middle.y, HoleRadius / Mathf.Max(0.1f, height), 0f));
 
-            bool anyOpen = false;
             House around = null;
+            nearHouses.Clear();
             foreach (House house in houses)
             {
                 if (!house.Alive)
                     continue;
                 bool near = house.Bounds.SqrDistance(target.position) < HouseRange * HouseRange;
-                if (!near && house.Open <= 0f)
+                if (!near && house.Open <= 0f && !house.PlayerInside)
                     continue;
 
+                nearHouses.Add(house);
                 house.PlayerInside = house.Contains(target.position);
                 if (house.PlayerInside)
                 {
                     around = house;
                     // from here on the cutaway decides
                     Close(house);
+                    UpdateShade(house);
                     continue;
                 }
 
@@ -142,17 +155,22 @@ namespace Dustline.CameraRig
                 bool wanted = Time.time - house.LastBlocking <= ReleaseDelay;
                 house.Open = Mathf.MoveTowards(house.Open, wanted ? 1f : 0f, HoleSpeed * Time.unscaledDeltaTime);
                 if (house.Open <= 0f)
-                {
                     Close(house);
+                UpdateShade(house);
+                if (house.Open <= 0f)
                     continue;
-                }
 
-                anyOpen = true;
                 around ??= house;
                 foreach (HousePart part in house.Parts)
                 {
-                    if (part.Renderer == null || part.Door)
+                    if (part.Renderer == null)
                         continue;
+                    if (part.Door)
+                    {
+                        // before the dark
+                        part.Renderer.sortingOrder = SeenOrder;
+                        continue;
+                    }
                     bool inHole = InHole(part.Bounds, centre, right, up) && !IsHeld(part.Renderer);
                     if (inHole && part.Solid == null)
                         OpenPart(part);
@@ -171,15 +189,11 @@ namespace Dustline.CameraRig
 
             ShowEntrances(around);
 
-            if (Storeys.Active)
-                return;
-            // on maps with storeys the FloorTracker does this together with its own rules
-            if (Time.time < nextSight && anyOpen == (unseen.Count > 0))
+            if (Time.time < nextSight)
                 return;
             nextSight = Time.time + SightSeconds;
-            if (!anyOpen && unseen.Count == 0)
-                return;
-            ViewInside();
+            if (nearHouses.Count > 0 || unseen.Count > 0 || raised.Count > 0)
+                ViewInside();
         }
 
         // Stands the building between the camera and the player?
@@ -242,7 +256,11 @@ namespace Dustline.CameraRig
         {
             house.Open = 0f;
             foreach (HousePart part in house.Parts)
+            {
                 ClosePart(part);
+                if (part.Door && part.Renderer != null && part.Renderer.sortingOrder != 0)
+                    part.Renderer.sortingOrder = 0;
+            }
         }
 
         void CloseHouses()
@@ -250,9 +268,14 @@ namespace Dustline.CameraRig
             HideEntrances();
             foreach (House house in houses)
                 Close(house);
-            foreach (var pair in unseen)
-                Show(pair.Value);
+            foreach (Shade s in shades)
+                if (s.Root != null)
+                    Set(s, 0f, true);
+            foreach (GameObject go in unseen)
+                Unseen.Show(go);
             unseen.Clear();
+            stillRaised.Clear();
+            LowerOthers();
         }
 
         // Somebody else takes over these renderers: they get their own materials back first.
@@ -285,29 +308,76 @@ namespace Dustline.CameraRig
 
         // ----- who and what is in there -----
 
-        // True while this stands in a building the player looks at from outside, with a hole in it, and he has no line to it.
+        // the building this stands in, below its roof; whoever is on top of it is outside
+        House HouseAround(Vector3 at)
+        {
+            foreach (House house in nearHouses)
+                if (house.Alive && house.Contains(at) && at.y < house.Top && at.y > GroundOf(house) - 1.5f)
+                    return house;
+            return null;
+        }
+
+        // True while this stands in a building and the player has no line to it, whether there is a hole in the building or
+        // not: a ruin has no roof, and an open door shows more to the camera than to him. In his own building that goes for
+        // people, and with a floor plan for everything in the rooms he cannot see into.
         public bool HidesInside(GameObject go)
         {
-            if (target == null || go == null)
+            if (target == null || go == null || nearHouses.Count == 0)
                 return false;
             Vector3 at = go.transform.position;
-            foreach (House house in houses)
-                if (house.Open > 0f && house.Alive && !house.PlayerInside && house.Contains(at))
-                    return !CanSee(go, at);
-            return false;
+            House house = HouseAround(at);
+            // where the way out is, is no secret
+            if (house == null || go.TryGetComponent(out ExtractionZone _))
+                return false;
+            if (!house.PlayerInside)
+                return !Sees(go, at);
+            int room = RoomAt(house, at, 0.1f);
+            if (room >= 0 && house.RoomSeen != null)
+            {
+                if (!house.RoomSeen[room])
+                    return true;
+                if (RoomsOf(house)[room].Contains(target.position))
+                    return false;
+            }
+            return go.TryGetComponent(out CharacterController _) && !Sees(go, at);
+        }
+
+        // Looked up ten times a second, and whoever was seen a moment ago still is: nobody flickers behind a window bar.
+        bool Sees(GameObject go, Vector3 at)
+        {
+            sightings.TryGetValue(go, out Sighting s);
+            if (Time.time >= s.Next)
+            {
+                s.Next = Time.time + SightSeconds;
+                if (CanSee(go, at))
+                    s.Until = Time.time + SightKept;
+                sightings[go] = s;
+            }
+            return Time.time < s.Until;
         }
 
         bool CanSee(GameObject go, Vector3 at)
         {
+            // a character's position is its middle: head, middle, both shoulders. Everything else stands on the ground.
+            if (go.TryGetComponent(out CharacterController _))
+            {
+                Vector3 side = Vector3.Cross(Vector3.up, at - target.position).normalized * 0.3f;
+                return LineIsFree(at + Vector3.up * 0.5f, go.transform) || LineIsFree(at, go.transform) ||
+                       LineIsFree(at + side + Vector3.up * 0.3f, go.transform) || LineIsFree(at - side + Vector3.up * 0.3f, go.transform);
+            }
+            return LineIsFree(at + Vector3.up * 0.4f, go.transform) || LineIsFree(at + Vector3.up * 1.1f, go.transform);
+        }
+
+        // From the eyes of the player to a point; people are not in the way, nor is the thing itself.
+        bool LineIsFree(Vector3 to, Transform self)
+        {
             Vector3 eye = target.position + Vector3.up * 0.5f;
-            // a character's position is its middle, a container stands on the ground
-            Vector3 to = go.GetComponent<CharacterController>() != null ? at + Vector3.up * 0.5f : at + Vector3.up * 0.4f;
             Vector3 way = to - eye;
             int count = Physics.RaycastNonAlloc(eye, way.normalized, sight, way.magnitude, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
                 Transform hit = sight[i].transform;
-                if (hit.IsChildOf(go.transform) || hit.IsChildOf(target) || sight[i].collider is CharacterController)
+                if (self != null && hit.IsChildOf(self) || hit.IsChildOf(target) || sight[i].collider is CharacterController)
                     continue;
                 return false;
             }
@@ -317,44 +387,65 @@ namespace Dustline.CameraRig
 
         void ViewInside()
         {
+            foreach (House house in nearHouses)
+            {
+                house.SeesInside = false;
+                if (house.PlayerInside && house.RoomSeen != null)
+                    LookIntoRooms(house);
+            }
+            // on maps with storeys the FloorTracker hides, together with its own rules
+            bool hide = !Storeys.Active;
             for (int i = 0; i < RangedEnemy.Active.Count; i++)
-                View(RangedEnemy.Active[i].gameObject);
+                View(RangedEnemy.Active[i].gameObject, hide);
             for (int i = 0; i < LootContainer.Active.Count; i++)
-                View(LootContainer.Active[i].gameObject);
+                View(LootContainer.Active[i].gameObject, hide);
             for (int i = 0; i < LootPickup.Active.Count; i++)
-                View(LootPickup.Active[i].gameObject);
+                View(LootPickup.Active[i].gameObject, hide);
+            for (int i = 0; i < Combat.Destructible.Active.Count; i++)
+                View(Combat.Destructible.Active[i].gameObject, hide);
+            LowerOthers();
 
             seenAgain.Clear();
-            foreach (var pair in unseen)
-                if (pair.Key == null || !HidesInside(pair.Key))
-                    seenAgain.Add(pair.Key);
+            foreach (GameObject go in unseen)
+                if (!stillUnseen.Contains(go))
+                    seenAgain.Add(go);
             foreach (GameObject go in seenAgain)
             {
-                Show(unseen[go]);
+                Unseen.Show(go);
                 unseen.Remove(go);
+            }
+            stillUnseen.Clear();
+        }
+
+        void View(GameObject go, bool hide)
+        {
+            House house = HouseAround(go.transform.position);
+            if (house == null)
+                return;
+            if (HidesInside(go))
+            {
+                if (!hide)
+                    return;
+                Unseen.Hide(go);
+                unseen.Add(go);
+                stillUnseen.Add(go);
+                return;
+            }
+            if (!house.PlayerInside && house.Open > 0f)
+            {
+                Raise(go);
+                house.SeesInside = true;
             }
         }
 
-        void View(GameObject go)
+        void ForgetSightings()
         {
-            if (unseen.ContainsKey(go) || !HidesInside(go))
-                return;
-            var u = new Unseen { Renderers = go.GetComponentsInChildren<Renderer>(true), Canvases = go.GetComponentsInChildren<Canvas>() };
-            foreach (Renderer r in u.Renderers)
-                r.forceRenderingOff = true;
-            foreach (Canvas c in u.Canvases)
-                c.enabled = false;
-            unseen[go] = u;
-        }
-
-        static void Show(Unseen u)
-        {
-            foreach (Renderer r in u.Renderers)
-                if (r != null)
-                    r.forceRenderingOff = false;
-            foreach (Canvas c in u.Canvases)
-                if (c != null)
-                    c.enabled = true;
+            seenAgain.Clear();
+            foreach (var pair in sightings)
+                if (pair.Key == null)
+                    seenAgain.Add(pair.Key);
+            foreach (GameObject go in seenAgain)
+                sightings.Remove(go);
         }
     }
 

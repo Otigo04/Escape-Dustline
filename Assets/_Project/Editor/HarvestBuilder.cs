@@ -871,6 +871,7 @@ namespace Dustline.EditorTools
                 if (r.bounds.size.y < 1.4f)
                     r.shadowCastingMode = ShadowCastingMode.Off;
             DressingGuard.Clear(root);
+            DressingGuard.Indoors(root, (room, chunk) => Merge(room, _ => chunk));
             ClipScan.NoteChildren("prop", root);
             MergeDressing(root, level);
             PlaceVariantProps(level);

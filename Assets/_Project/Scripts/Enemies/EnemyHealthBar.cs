@@ -64,7 +64,7 @@ namespace Dustline.Enemies
                 cameraTransform = Camera.main.transform;
             }
 
-            bool shown = !Concealed(health);
+            bool shown = !Concealed(health) && !World.Unseen.Is(gameObject);
             if (canvas.enabled != shown)
                 canvas.enabled = shown;
             if (!shown)

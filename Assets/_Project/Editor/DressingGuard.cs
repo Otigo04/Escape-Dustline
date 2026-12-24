@@ -47,7 +47,7 @@ namespace Dustline.EditorTools
             return false;
         }
 
-        public static bool IsDressing(Transform t) => Under(t, Dressing) && !Under(t, NotDressing);
+        public static bool IsDressing(Transform t) => t.name.StartsWith("Chunk Inside") || Under(t, Dressing) && !Under(t, NotDressing);
 
         // The walls of buildings: those of a prop (a bus stop, a stall) are drawn by the same chunk as the prop.
         public static List<(BoxCollider box, WallCut.Wall wall)> BuildingWalls()
@@ -123,6 +123,36 @@ namespace Dustline.EditorTools
             }
             if (said.Count > 0)
                 Debug.Log($"{dressing.name}: {said.Count} props stood in a wall\n" + string.Join("\n", said));
+        }
+
+        // What stands in a building the player can enter belongs to the building, not to the chunk of the ground around it:
+        // it has to go with the hole the OcclusionFader opens (OcclusionFader.Houses: "Interior"). Moves it there; merge
+        // folds what came together in one building into one renderer of this name. Call after Clear, before the chunks.
+        public static void Indoors(Transform dressing, System.Action<GameObject, string> merge)
+        {
+            BuildingCutaway[] buildings = Object.FindObjectsByType<BuildingCutaway>(FindObjectsInactive.Exclude);
+            var rooms = new Dictionary<BuildingCutaway, Transform>();
+            for (int i = dressing.childCount - 1; i >= 0; i--)
+            {
+                Transform piece = dressing.GetChild(i);
+                BuildingCutaway house = System.Array.Find(buildings, b => CutawayMath.Inside(b.Center, b.Yaw, b.Size, piece.position, -0.1f));
+                if (house == null || LinePiece.IsMatch(piece.name) || piece.position.y > house.transform.position.y + CutawayMath.RoomMaxHeight)
+                    continue;
+                if (UnityEditor.PrefabUtility.IsPartOfPrefabInstance(piece.gameObject))
+                    UnityEditor.PrefabUtility.UnpackPrefabInstance(piece.gameObject, UnityEditor.PrefabUnpackMode.Completely, UnityEditor.InteractionMode.AutomatedAction);
+                if (!rooms.TryGetValue(house, out Transform room))
+                {
+                    rooms[house] = room = new GameObject("Interior").transform;
+                    room.SetParent(house.transform, false);
+                }
+                piece.SetParent(room, true);
+            }
+            foreach (var pair in rooms)
+            {
+                merge(pair.Value.gameObject, "Chunk Inside " + pair.Key.name);
+                foreach (Renderer r in pair.Value.GetComponentsInChildren<Renderer>(true))
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
 
         static List<Vector3> Corners(Transform piece, out Bounds bounds)

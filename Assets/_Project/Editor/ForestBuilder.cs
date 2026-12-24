@@ -392,6 +392,11 @@ namespace Dustline.EditorTools
             var chunks = new Dictionary<(int x, int z, bool shadows), Dictionary<Material, List<CombineInstance>>>();
             PlantTrees(level, chunks);
             DressingGuard.Clear(root);
+            DressingGuard.Indoors(root, (room, chunk) =>
+            {
+                DepotFold.Movers(room, StorePiece);
+                DepotFold.Merge(room, _ => chunk, StorePiece);
+            });
             ClipScan.NoteChildren("prop", root);
             MergeDressing(root, level, chunks);
             PlaceVariantProps(level);
