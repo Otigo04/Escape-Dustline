@@ -67,8 +67,10 @@ namespace Dustline.EditorTools
             Collider[] solids = Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude).Where(c => c.enabled && !c.isTrigger && !(c is CharacterController)).ToArray();
             Physics.SyncTransforms();
 
-            var spots = Walk(player.transform.position, SlimRadius);
+            var spots = new Dictionary<Vector3Int, Spot>();
+            Walk(player.transform.position, SlimRadius, spots);
             HashSet<Vector3Int> wide = Reach(player.transform.position, spots);
+            Cross(sceneName, spots, wide, text);
             text.AppendLine($"{sceneName}: {wide.Count * Cell * Cell:0} m2 to walk on, {clock.ElapsedMilliseconds} ms");
 
             Containers(solids, wide, spots, text);
@@ -104,9 +106,66 @@ namespace Dustline.EditorTools
             return !Physics.CheckCapsule(low, high, radius, ~(1 << DrawnLayer), QueryTriggerInteraction.Ignore);
         }
 
-        static Dictionary<Vector3Int, Spot> Walk(Vector3 from, float radius)
+        // Ways that are no floor: the stairs into the tunnel and the leaps over the alleys (Old Tungelheim), the boats (Rust
+        // Harbor). The mechanics build them when the raid starts.
+        static IEnumerable<(string name, Vector3 from, Vector3 to)> Crossings(string sceneName)
         {
-            var spots = new Dictionary<Vector3Int, Spot>();
+            if (sceneName == Raid.OldTownPlan.SceneName)
+            {
+                foreach (Raid.OldTownPlan.TunnelStair s in Raid.OldTownPlan.Stairs)
+                    yield return ("the stair " + s.Id, s.Town, s.Below);
+                foreach (Raid.OldTownPlan.Link link in Raid.OldTownPlan.Links)
+                    if (link.Kind == Raid.OldTownPlan.LinkKind.Jump)
+                    {
+                        yield return ("the leap " + link.Id, link.From, link.To);
+                        yield return ("the leap " + link.Id, link.To, link.From);
+                    }
+            }
+            else if (sceneName == Core.SceneNames.RaidHarbor)
+            {
+                foreach (Raid.HarborPlan.Landing l in Raid.HarborPlan.Landings)
+                    foreach (Raid.HarborPlan.Landing other in Raid.HarborPlan.Landings)
+                        if (l.Id != other.Id)
+                            yield return ($"the boat from {l.Id} to {other.Id}", l.Land, other.Land);
+            }
+        }
+
+        // Walks on behind every crossing whose near side he gets to, until nothing new turns up.
+        static void Cross(string sceneName, Dictionary<Vector3Int, Spot> spots, HashSet<Vector3Int> wide, StringBuilder text)
+        {
+            var left = Crossings(sceneName).ToList();
+            for (int i = 0; i < left.Count; i++)
+            {
+                var (name, from, to) = left[i];
+                if (!Stands(from, wide))
+                    continue;
+                left.RemoveAt(i);
+                // also the ones before may be within reach now
+                i = -1;
+                if (Stands(to, wide))
+                    continue;
+                int before = wide.Count;
+                Walk(to, SlimRadius, spots);
+                wide.UnionWith(Reach(to, spots));
+                text.AppendLine($"walked on over {name}: {(wide.Count - before) * Cell * Cell:0} m2 more");
+            }
+        }
+
+        // is there a spot he gets to within a meter?
+        static bool Stands(Vector3 at, HashSet<Vector3Int> wide)
+        {
+            const int Near = 5;
+            Vector3Int middle = Key(at);
+            for (int x = -Near; x <= Near; x++)
+                for (int z = -Near; z <= Near; z++)
+                    if (x * x + z * z <= Near * Near && wide.Contains(middle + new Vector3Int(x, 0, z)))
+                        return true;
+            return false;
+        }
+
+        // adds to the spots what can be walked to from here
+        static void Walk(Vector3 from, float radius, Dictionary<Vector3Int, Spot> spots)
+        {
             var open = new Queue<Vector3Int>();
             Vector3 start = from;
             start.y = Ground(from + Vector3.up * 0.5f, out float y) ? y : 0f;
@@ -130,8 +189,6 @@ namespace Dustline.EditorTools
                     open.Enqueue(next);
                 }
             }
-
-            return spots;
         }
 
         static bool Ground(Vector3 from, out float y)
@@ -354,6 +411,8 @@ namespace Dustline.EditorTools
         }
 
         // The ground from above in small cells: the two upper surfaces of different color must be a millimeter apart.
+        // Looked at beside the grid (differently in x and z, or edges at 45 degrees are hit too): the maps are drawn in whole
+        // and half meters, and two sheets that only meet along an edge would both lie at a point on it.
         static void Layers(StringBuilder text)
         {
             const float Fine = 0.25f, Apart = 0.0009f, Highest = 0.6f, BesideX = 0.0371f, BesideZ = 0.0793f;
