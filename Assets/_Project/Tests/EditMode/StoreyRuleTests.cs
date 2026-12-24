@@ -125,6 +125,31 @@ namespace Dustline.Tests
             Object.DestroyImmediate(wall);
         }
 
+        // a garage front that is set back 1 m and touches the wall of the house: no slab from one to the other
+        [Test]
+        public void ACutWall_ClosesEveryPieceForItself()
+        {
+            GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Mesh box = cube.GetComponent<MeshFilter>().sharedMesh;
+            var wall = new Mesh();
+            wall.CombineMeshes(new[]
+            {
+                new CombineInstance { mesh = box, transform = Matrix4x4.TRS(new Vector3(-2f, 1.5f, 0f), Quaternion.identity, new Vector3(4f, 3f, 0.25f)) },
+                new CombineInstance { mesh = box, transform = Matrix4x4.TRS(new Vector3(1.5f, 1.5f, -1f), Quaternion.identity, new Vector3(3f, 3f, 0.25f)) }
+            });
+            Mesh cut = WallCut.Below(wall, Matrix4x4.identity, 0.8f, true);
+            Object.DestroyImmediate(cube);
+            Vector3[] v = cut.vertices;
+            int[] t = cut.triangles;
+            float top = 0f;
+            for (int i = 0; i < t.Length; i += 3)
+                if (Mathf.Min(v[t[i]].y, Mathf.Min(v[t[i + 1]].y, v[t[i + 2]].y)) > 0.799f)
+                    top += Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]).magnitude * 0.5f;
+            Assert.AreEqual((4f + 3f) * 0.25f, top, 1e-3f);
+            Object.DestroyImmediate(cut);
+            Object.DestroyImmediate(wall);
+        }
+
         [TestCase(false, true, 44f, false)]
         [TestCase(false, true, 46f, true)]
         [TestCase(true, true, 42f, true)]

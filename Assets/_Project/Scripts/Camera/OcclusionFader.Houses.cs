@@ -31,6 +31,8 @@ namespace Dustline.CameraRig
             public bool Door;
             public Bounds Bounds;
             public Material[] Solid;
+            // as built
+            public UnityEngine.Rendering.ShadowCastingMode Shadows;
         }
 
         sealed class House
@@ -41,6 +43,9 @@ namespace Dustline.CameraRig
             public readonly List<HousePart> Parts = new List<HousePart>();
             public bool PlayerInside;
             public float Open;
+            // out of the way as a whole, because the player is in the building behind it (OcclusionFader.Neighbours)
+            public bool Aside;
+            public Shade Cover;
             public float LastBlocking = float.NegativeInfinity;
             // found when the building first gives way (OcclusionFader.Entrances)
             public List<Doorway> Doorways;
@@ -62,6 +67,7 @@ namespace Dustline.CameraRig
 
         readonly List<House> houses = new List<House>();
         readonly Dictionary<Renderer, House> houseOf = new Dictionary<Renderer, House>();
+        readonly HashSet<Transform> houseRoots = new HashSet<Transform>();
         readonly HashSet<Component> knownHouses = new HashSet<Component>();
         readonly Dictionary<Material, Material> holed = new Dictionary<Material, Material>();
         // those within reach, renewed every frame
@@ -86,12 +92,13 @@ namespace Dustline.CameraRig
 
         void AddHouse(House house, Transform root)
         {
+            houseRoots.Add(root);
             foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (r.name.StartsWith("COL_") || r.GetComponentInParent<Combat.Health>() != null || r.GetComponentInParent<LootContainer>() != null ||
+                if (r.name.StartsWith("COL_") || r.GetComponentInParent<StaysSolid>() != null || r.GetComponentInParent<Combat.Health>() != null || r.GetComponentInParent<LootContainer>() != null ||
                     r.GetComponentInParent<LootPickup>() != null || r.GetComponentInParent<Combat.Destructible>() != null || r.GetComponent<TextMesh>() != null)
                     continue;
-                var part = new HousePart { Renderer = r, Inside = !IsShell(r, house), Door = r.GetComponentInParent<SwingDoor>() != null, Bounds = r.bounds };
+                var part = new HousePart { Renderer = r, Inside = !IsShell(r, house), Door = r.GetComponentInParent<SwingDoor>() != null, Bounds = r.bounds, Shadows = r.shadowCastingMode };
                 if (house.Parts.Count == 0)
                     house.Bounds = part.Bounds;
                 else
@@ -140,15 +147,33 @@ namespace Dustline.CameraRig
                     continue;
 
                 nearHouses.Add(house);
+                bool wasInside = house.PlayerInside;
                 house.PlayerInside = house.Contains(target.position);
                 if (house.PlayerInside)
                 {
-                    around = house;
+                    // two houses can touch: one is enough
+                    around ??= house;
                     // from here on the cutaway decides
                     Close(house);
                     UpdateShade(house);
                     continue;
                 }
+                // he steps out behind it: the hole is there at once, not the whole wall for a moment
+                if (wasInside && Covers(house, centre + Vector3.up * 0.7f, back, right))
+                    house.Open = 1f;
+            }
+
+            StandBack(around);
+            foreach (House house in nearHouses)
+            {
+                if (house.PlayerInside)
+                    continue;
+                if (house.Aside)
+                {
+                    UpdateShade(house);
+                    continue;
+                }
+                bool near = house.Bounds.SqrDistance(target.position) < HouseRange * HouseRange;
 
                 if (near && Covers(house, centre + Vector3.up * 0.7f, back, right))
                     house.LastBlocking = Time.time;
@@ -233,7 +258,7 @@ namespace Dustline.CameraRig
 
         void OpenPart(HousePart part)
         {
-            part.Solid = part.Renderer.sharedMaterials;
+            part.Solid = SolidMaterials(part.Renderer);
             var swapped = new Material[part.Solid.Length];
             for (int i = 0; i < swapped.Length; i++)
                 swapped[i] = HoledOf(part.Solid[i]);
@@ -303,6 +328,7 @@ namespace Dustline.CameraRig
             if (source.HasProperty(EmissionId) && source.IsKeywordEnabled("_EMISSION"))
                 m.SetColor(GlowId, source.GetColor(EmissionId));
             m.SetFloat(UnlitId, source.shader.name.EndsWith("Unlit") ? 1f : 0f);
+            solidOf[m] = source;
             return holed[source] = m;
         }
 
@@ -431,7 +457,7 @@ namespace Dustline.CameraRig
                 stillUnseen.Add(go);
                 return;
             }
-            if (!house.PlayerInside && house.Open > 0f)
+            if (!house.PlayerInside && (house.Open > 0f || house.Aside))
             {
                 Raise(go);
                 house.SeesInside = true;

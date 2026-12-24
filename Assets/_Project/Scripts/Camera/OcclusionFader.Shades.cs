@@ -21,6 +21,11 @@ namespace Dustline.CameraRig
         const float ShadeSpeed = 6f;
         static readonly int RoundId = Shader.PropertyToID("_Round");
         static readonly int ShutId = Shader.PropertyToID("_Shut");
+        static readonly int ColorId = Shader.PropertyToID("_Color");
+        // A room he cannot see into is an unlit room, not a hole in the house: the boards still show a little through a
+        // dark that goes with the time of day. Who and what is in there is hidden by itself (HidesInside).
+        public const float RoomDark = 0.85f;
+        static readonly Color RoomByDay = new Color(0.115f, 0.12f, 0.14f), RoomByNight = new Color(0.035f, 0.04f, 0.055f);
 
         sealed class Shade
         {
@@ -125,6 +130,13 @@ namespace Dustline.CameraRig
             s.Fill.SetFloat(ShutId, shut ? 1f : 0f);
         }
 
+        static void SetRoom(Shade s, float amount, bool shut)
+        {
+            Set(s, amount, shut);
+            if (s != null && amount > 0f)
+                s.Fill.SetColor(ColorId, Color.Lerp(RoomByDay, RoomByNight, DayNightCycle.CurrentDarkness));
+        }
+
         // Every frame, for each building near the player.
         void UpdateShade(House house)
         {
@@ -151,6 +163,7 @@ namespace Dustline.CameraRig
             }
             // while he sees somebody or something in there the box stays open: it is drawn into it, with bar and warnings
             Set(house.Shade, outside ? house.Open : 0f, !house.SeesInside);
+            SetRoom(house.Cover, house.Aside ? RoomDark : 0f, !house.SeesInside);
 
             IReadOnlyList<RoomArea> rooms = RoomsOf(house);
             if (rooms.Count == 0 || !house.PlayerInside && house.RoomShades == null)
@@ -165,7 +178,7 @@ namespace Dustline.CameraRig
             }
             for (int i = 0; i < house.RoomShades.Length; i++)
                 if (house.RoomShades[i] != null)
-                    Set(house.RoomShades[i], house.PlayerInside ? Mathf.MoveTowards(house.RoomShades[i].Amount, house.RoomSeen[i] ? 0f : 1f, ShadeSpeed * Time.unscaledDeltaTime) : 0f, true);
+                    SetRoom(house.RoomShades[i], house.PlayerInside ? Mathf.MoveTowards(house.RoomShades[i].Amount, house.RoomSeen[i] ? 0f : RoomDark, ShadeSpeed * Time.unscaledDeltaTime) : 0f, true);
         }
 
         static readonly RoomArea[] noRooms = new RoomArea[0];

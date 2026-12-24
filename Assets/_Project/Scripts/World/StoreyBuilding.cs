@@ -329,7 +329,9 @@ namespace Dustline.World
             go.transform.SetParent(transform, true);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = go.AddComponent<MeshRenderer>();
-            renderer.sharedMaterials = part.Renderer.sharedMaterials;
+            renderer.sharedMaterials = fader.SolidMaterials(part.Renderer);
+            // the night light of the world reaches it as it does the wall (NightFill)
+            renderer.renderingLayerMask = part.Renderer.renderingLayerMask;
             part.Plinth = go;
         }
 
@@ -369,10 +371,13 @@ namespace Dustline.World
             public Color C;
         }
 
-        // A piece of the cut along the wall: from A to B, between the depths Low and High.
+        // A piece of the cut along the wall: from A to B, between the depths Low and High. First it is one line of an outline
+        // from (A, Low) to (B, High), in any direction, after Merge a rectangle.
         struct Span
         {
             public float A, B, Low, High;
+            // stands this many caps above the bottom one, so two at one height do not flicker
+            public int Step;
             public Vector2 Uv;
             public Color C;
         }
@@ -458,7 +463,7 @@ namespace Dustline.World
                         continue;
                     float a0 = alongX ? first.P.x : first.P.z, a1 = alongX ? second.P.x : second.P.z;
                     float d0 = alongX ? first.P.z : first.P.x, d1 = alongX ? second.P.z : second.P.x;
-                    spans.Add(new Span { A = Mathf.Min(a0, a1), B = Mathf.Max(a0, a1), Low = Mathf.Min(d0, d1), High = Mathf.Max(d0, d1), Uv = first.Uv, C = first.C });
+                    spans.Add(new Span { A = a0, B = a1, Low = d0, High = d1, Uv = first.Uv, C = first.C });
                 }
 
                 foreach (Span s in Merge(spans))
@@ -466,10 +471,10 @@ namespace Dustline.World
                     int start = outP.Count;
                     for (int k = 0; k < 4; k++)
                     {
-                        float along = k < 2 ? s.A : s.B, depth = k == 0 || k == 3 ? s.Low : s.High;
+                        float along = k < 2 ? s.A : s.B, depth = k == 0 || k == 3 ? s.Low : s.High, top = height + s.Step * CapStep;
                         Add(new Corner
                         {
-                            P = alongX ? new Vector3(along, height, depth) : new Vector3(depth, height, along), N = Vector3.up, Uv = s.Uv, C = s.C
+                            P = alongX ? new Vector3(along, top, depth) : new Vector3(depth, top, along), N = Vector3.up, Uv = s.Uv, C = s.C
                         });
                     }
 
@@ -497,34 +502,72 @@ namespace Dustline.World
             return mesh;
         }
 
-        // Overlapping pieces become one top; a gap (a door) stays open.
-        static List<Span> Merge(List<Span> spans)
-        {
-            var merged = new List<Span>();
-            spans.Sort((a, b) => a.A.CompareTo(b.A));
-            foreach (Span s in spans)
-            {
-                if (merged.Count > 0 && s.A <= merged[merged.Count - 1].B + 0.02f)
-                {
-                    Span last = merged[merged.Count - 1];
-                    if (s.B - s.A > last.B - last.A)
-                    {
-                        last.Uv = s.Uv;
-                        last.C = s.C;
-                    }
+        const float CapStep = 0.002f;
 
-                    last.B = Mathf.Max(last.B, s.B);
-                    last.Low = Mathf.Min(last.Low, s.Low);
-                    last.High = Mathf.Max(last.High, s.High);
-                    merged[merged.Count - 1] = last;
-                }
-                else
-                {
-                    merged.Add(s);
-                }
+        // Every closed outline becomes one top. The pieces of a wall are boxes, so its rectangle is the top; what belongs to
+        // another box (a rail before the wall, a garage set back) gets its own, and a gap (a door) stays open.
+        static List<Span> Merge(List<Span> lines)
+        {
+            var group = new int[lines.Count];
+            for (int i = 0; i < group.Length; i++)
+                group[i] = i;
+            int Root(int i)
+            {
+                while (group[i] != i)
+                    i = group[i] = group[group[i]];
+                return i;
             }
 
+            // lines that share an end belong together
+            const float Grid = 0.004f;
+            var ends = new Dictionary<(int, int), int>();
+            for (int i = 0; i < lines.Count; i++)
+                for (int end = 0; end < 2; end++)
+                {
+                    float a = end == 0 ? lines[i].A : lines[i].B, d = end == 0 ? lines[i].Low : lines[i].High;
+                    int x = Mathf.RoundToInt(a / Grid), y = Mathf.RoundToInt(d / Grid);
+                    for (int dx = -1; dx <= 1; dx++)
+                        for (int dy = -1; dy <= 1; dy++)
+                            if (ends.TryGetValue((x + dx, y + dy), out int other))
+                                group[Root(i)] = Root(other);
+                    ends[(x, y)] = i;
+                }
+
+            var caps = new Dictionary<int, Span>();
+            var longest = new Dictionary<int, float>();
+            for (int i = 0; i < lines.Count; i++)
+            {
+                Span line = lines[i];
+                float length = Mathf.Abs(line.B - line.A);
+                int root = Root(i);
+                bool known = caps.TryGetValue(root, out Span cap);
+                if (!known || length > longest[root])
+                {
+                    cap.Uv = line.Uv;
+                    cap.C = line.C;
+                    longest[root] = length;
+                }
+
+                float a = Mathf.Min(line.A, line.B), b = Mathf.Max(line.A, line.B), low = Mathf.Min(line.Low, line.High), high = Mathf.Max(line.Low, line.High);
+                cap.A = known ? Mathf.Min(cap.A, a) : a;
+                cap.B = known ? Mathf.Max(cap.B, b) : b;
+                cap.Low = known ? Mathf.Min(cap.Low, low) : low;
+                cap.High = known ? Mathf.Max(cap.High, high) : high;
+                caps[root] = cap;
+            }
+
+            var merged = new List<Span>(caps.Values);
             merged.RemoveAll(s => s.B - s.A < 0.02f || s.High - s.Low < 0.02f);
+            merged.Sort((s, t) => ((t.B - t.A) * (t.High - t.Low)).CompareTo((s.B - s.A) * (s.High - s.Low)));
+            for (int i = 1; i < merged.Count; i++)
+            {
+                Span s = merged[i];
+                for (int k = 0; k < i; k++)
+                    if (s.A < merged[k].B && s.B > merged[k].A && s.Low < merged[k].High && s.High > merged[k].Low)
+                        s.Step = Mathf.Min(5, Mathf.Max(s.Step, merged[k].Step + 1));
+                merged[i] = s;
+            }
+
             return merged;
         }
     }
