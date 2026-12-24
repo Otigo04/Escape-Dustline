@@ -212,7 +212,15 @@ namespace Dustline.Tests
             var skills = new PlayerSkills();
             for (int crate = 0; crate < 137; crate++)
                 skills.AddSearchingXp(PlayerSkills.XpForOpening + 2 * PlayerSkills.XpForFind(Rarity.Common) + PlayerSkills.XpForFind(Rarity.Uncommon));
-            Assert.That(skills.SearchingLevel, Is.InRange(3, 5));
+            Assert.That(skills.SearchingLevel, Is.InRange(2, 4));
+        }
+
+        [Test]
+        public void PracticeSkills_GetSlowerWithEveryRank()
+        {
+            foreach (Skill skill in System.Enum.GetValues(typeof(Skill)))
+                for (int level = 2; level < PlayerSkills.MaxLevel; level++)
+                    Assert.Greater(PlayerSkills.XpForLevel(skill, level), PlayerSkills.XpForLevel(skill, level - 1), $"{skill} {level}");
         }
     }
 }

@@ -307,8 +307,11 @@ namespace Dustline.Player
                 return;
 
             reloadEnd = 0f;
+            int before = rounds.Count;
             FillMagazine();
-            state?.Skills.AddXp(Skill.Reloading, PlayerSkills.XpForReload);
+            // topping up after every shot is no practice
+            if ((rounds.Count - before) * 2 >= weapon.MagazineSize)
+                state?.Skills.AddXp(Skill.Reloading, PlayerSkills.XpForReload);
         }
 
         void FillMagazine()
@@ -444,8 +447,9 @@ namespace Dustline.Player
             // a shot with several pellets counts as one hit
             if (!hitCounted)
                 state.Stats.shotsHit++;
+            if (target.IsDead || !hitCounted)
+                state.Skills.AddXp(Skill.Marksmanship, target.IsDead ? PlayerSkills.XpForKill : PlayerSkills.XpForHit);
             hitCounted = true;
-            state.Skills.AddXp(Skill.Marksmanship, target.IsDead ? PlayerSkills.XpForKill : PlayerSkills.XpForHit);
         }
 
         // ----- Grenades -----

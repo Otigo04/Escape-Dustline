@@ -213,7 +213,7 @@ namespace Dustline.Tests
         public void XP_LevelsUp_AndSpeedsSearchingUp()
         {
             var skills = new PlayerSkills();
-            int gained = skills.AddSearchingXp(PlayerSkills.XpForLevel(1));
+            int gained = skills.AddSearchingXp(PlayerSkills.XpForLevel(Skill.Searching, 1));
             Assert.AreEqual(1, gained);
             Assert.AreEqual(2, skills.SearchingLevel);
             Assert.AreEqual(1f - PlayerSkills.SpeedBonusPerLevel, skills.SearchTimeMultiplier, 0.0001f);
@@ -224,7 +224,7 @@ namespace Dustline.Tests
         public void ABigXpGain_CanSkipSeveralLevels()
         {
             var skills = new PlayerSkills();
-            int need = PlayerSkills.XpForLevel(1) + PlayerSkills.XpForLevel(2) + PlayerSkills.XpForLevel(3) + 5;
+            int need = PlayerSkills.XpForLevel(Skill.Searching, 1) + PlayerSkills.XpForLevel(Skill.Searching, 2) + PlayerSkills.XpForLevel(Skill.Searching, 3) + 5;
             Assert.AreEqual(3, skills.AddSearchingXp(need));
             Assert.AreEqual(4, skills.SearchingLevel);
             Assert.AreEqual(5, skills.SearchingXpInLevel);
@@ -256,9 +256,10 @@ namespace Dustline.Tests
             Assert.AreEqual(0, skills.AddSearchingXp(-20));
             Assert.AreEqual(0, skills.SearchingTotalXp);
 
-            skills.RestoreSearching(300);
-            Assert.AreEqual(300, skills.SearchingTotalXp);
-            Assert.AreEqual(PlayerSkills.LevelFor(300), skills.SearchingLevel);
+            int second = PlayerSkills.XpForLevel(Skill.Searching, 1);
+            skills.RestoreSearching(second);
+            Assert.AreEqual(second, skills.SearchingTotalXp);
+            Assert.AreEqual(2, skills.SearchingLevel);
         }
     }
 }

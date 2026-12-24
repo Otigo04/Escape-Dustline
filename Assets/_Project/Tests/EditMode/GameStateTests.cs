@@ -68,13 +68,27 @@ namespace Dustline.Tests
         public void SearchingSkill_SurvivesSaveRoundTrip_AndOldFilesStartAtLevelOne()
         {
             GameState state = new GameState(10, 1);
-            state.Skills.AddSearchingXp(300);
+            state.Skills.AddSearchingXp(700);
             int level = state.Skills.SearchingLevel;
             Assert.Greater(level, 1);
 
             GameState copy = GameState.FromSaveData(state.ToSaveData(), catalog);
-            Assert.AreEqual(300, copy.Skills.SearchingTotalXp);
+            Assert.AreEqual(700, copy.Skills.SearchingTotalXp);
             Assert.AreEqual(level, copy.Skills.SearchingLevel);
+
+            // a file from before the slower curve keeps every level and the way to the next one
+            SaveData fast = state.ToSaveData();
+            fast.skillCurve = 0;
+            fast.searchingXp = 300 + 560 + 470;
+            fast.marksmanshipXp = 300;
+            fast.reloadingXp = 1_000_000;
+            fast.throwingXp = 299;
+            Dustline.Profile.PlayerSkills kept = GameState.FromSaveData(fast, catalog).Skills;
+            Assert.AreEqual(3, kept.Level(Dustline.Profile.Skill.Searching));
+            Assert.AreEqual(0.5f, kept.SearchingProgress, 0.01f);
+            Assert.AreEqual(2, kept.Level(Dustline.Profile.Skill.Marksmanship));
+            Assert.AreEqual(10, kept.Level(Dustline.Profile.Skill.Reloading));
+            Assert.AreEqual(1, kept.Level(Dustline.Profile.Skill.Throwing));
 
             // a file from before the skill existed has no value (0) and must not break
             SaveData old = SaveData.CreateEmpty();
