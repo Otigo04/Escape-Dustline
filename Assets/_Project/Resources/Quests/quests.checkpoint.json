@@ -58,7 +58,7 @@
       "issue": [ { "item": "q_morning_tape", "count": 1 } ],
       "objectives": [
         { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "checkpoint" ] },
-        { "kind": "PLACE", "item": "q_morning_tape", "place": "c_signals", "hold": 5 },
+        { "kind": "PLACE", "item": "q_morning_tape", "place": "c_signals" },
         { "kind": "EXTRACT", "maps": [ "checkpoint" ], "place": "c_exit_border", "cond": [ "crossed_line" ] }
       ],
       "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "plasma_rifle", "count": 1 } ], "title": "Number One" }
@@ -88,7 +88,7 @@
       "offer": "Mara let me read that class register. Between fractions and rivers it says every day: 'Hands.' Ida Kreider had a song for it, twenty seconds long, because soap needs twenty seconds. No doctor can make children do that. She had twenty-six of them, and no running water. Put four pieces of soap in her bus. And stay for the length of the song. You may sing. I will not ask.",
       "turnin": "You did sing. (she does not look up) I can tell by your hands. ... There is a child in this camp who hums when he washes. I asked him where he has that from. He said: from the bus. He was four. He does not remember the bus. He remembers the song.",
       "objectives": [
-        { "kind": "PLACE", "item": "soap", "count": 4, "place": "c_school", "hold": 5 },
+        { "kind": "PLACE", "item": "soap", "count": 4, "place": "c_school" },
         { "kind": "VISIT", "place": "c_school", "hold": 20 }
       ],
       "reward": { "coins": 440, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
@@ -107,7 +107,7 @@
       "offer": "In the guest house on the far side the beds are made, you say. Corners folded, a jug of water on every table. That is not a hotel, runner. Somebody expected people who had not slept lying down for a year. Put two packs of antibiotics on the night table there, that is what was missing. Stay with the beds for fifteen seconds. And take eight raiders off the road that leads there. People should arrive in peace.",
       "turnin": "Nine beds. You counted them? Nine, like mine? (she straightens a blanket that is already straight) The Deckers and I never met. But if they had told me 'nine', I would have known the whole house. ... I always thought that I keep these beds for the sick. Perhaps I just keep them for whoever comes.",
       "objectives": [
-        { "kind": "PLACE", "item": "antibiotics", "count": 2, "place": "c_guest", "hold": 5 },
+        { "kind": "PLACE", "item": "antibiotics", "count": 2, "place": "c_guest" },
         { "kind": "VISIT", "place": "c_guest", "hold": 15 },
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "checkpoint" ] }
       ],
@@ -249,7 +249,7 @@
       "offer": "One winter the Flicks came to me from the queue. Father, mother, four children. They bought forty yellow raincoats. I thought: that is a very careful family. ... They sewed a balloon, child! Bedsheets and raincoats, at night, behind the field kitchen. Put four rolls of fabric there, in case somebody else wants to start. And then look at the chapel on the far side for fifteen seconds. That is where the wind goes.",
       "turnin": "A bit of yellow in the hedge? With a double seam? (she has to sit down) Then they came over. All six, child! In my raincoats! ... I gave them a bad price, you know. I have been ashamed of it for years. If they come back, I will buy it all again. For what they paid, and a bit more. Not much more.",
       "objectives": [
-        { "kind": "PLACE", "item": "fabric_roll", "count": 4, "place": "c_kitchen", "hold": 5 },
+        { "kind": "PLACE", "item": "fabric_roll", "count": 4, "place": "c_kitchen" },
         { "kind": "VISIT", "place": "c_chapel", "hold": 15 }
       ],
       "reward": { "coins": 450, "xp_tier": "XL", "items": [ { "item": "ruby_brooch", "count": 1 } ] }

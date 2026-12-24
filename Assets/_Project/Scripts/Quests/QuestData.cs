@@ -44,14 +44,21 @@ namespace Dustline.Quests
         // tank broke in that raid), lamp_lit (the lighthouse was lit), landed:<id> (got out of the boat there, HarborPlan.Landings)
         // these and VISIT, SEARCH, EXTRACT, RAIDS, STREAK: wear:<item id>, all of them at once; the raid kinds know night and day too
         public List<string> cond = new List<string>();
-        // VISIT and PLACE: seconds to stay inside the place
+        // VISIT: seconds to stay inside the place (not with an action, that always takes QuestActions.Seconds)
         public float hold;
+        // VISIT: work to do there with a button instead of only being there (a word of QuestActions: read, hack ...), and on what
+        // ("the terminal"; empty = the place itself). PLACE always has a button, here another word for it (hang, light ...).
+        public string action = "";
+        public string thing = "";
         // STREAK and RAIDS: kills a raid needs to count (with target and place as for KILL)
         public int min_kills;
         // SEARCH: kind of container (a ContainerDefinition id part like WeaponCase, MedicalBox) or "body"
         public string container = "";
         // FETCH: seconds after the pickup until the item is spoiled (0 = never)
         public int spoil;
+
+        // The player has to press a button and do something, being there is not enough.
+        public bool ByHand => kind == QuestKinds.Place || kind == QuestKinds.Visit && !string.IsNullOrEmpty(action);
     }
 
     [Serializable]

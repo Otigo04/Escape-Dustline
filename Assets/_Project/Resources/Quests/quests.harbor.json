@@ -58,7 +58,7 @@
       "issue": [ { "item": "q_song_list", "count": 1 } ],
       "objectives": [
         { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "harbor" ] },
-        { "kind": "PLACE", "item": "q_song_list", "place": "b_karaoke", "hold": 5 },
+        { "kind": "PLACE", "item": "q_song_list", "place": "b_karaoke" },
         { "kind": "EXTRACT", "maps": [ "harbor" ], "place": "b_exit_pilot", "cond": [ "lamp_lit" ] }
       ],
       "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "battle_rifle", "count": 1 } ], "title": "Harbor Light" }
@@ -98,7 +98,7 @@
       "offer": "There is a penguin at the aquarium. One. The others left with the keepers, he was in the bath and missed it. He is healthy, he steals from the fish market. But a penguin on fresh water needs salt, or he gets sick. No, I am not joking, I looked it up. Put three packs of salt into the aquarium. And stay with him for twenty seconds. You do not have to say anything. He is a good listener, they say.",
       "turnin": "He stood next to you? The whole time? (she writes: 'weight good, plumage good, social') And then he brought you a pebble. ... You do not know what that means. Penguins do not give pebbles to everybody, runner. (she clears her throat) Congratulations. You are engaged. Keep the feet warm.",
       "objectives": [
-        { "kind": "PLACE", "item": "salt", "count": 3, "place": "b_aquarium", "hold": 5 },
+        { "kind": "PLACE", "item": "salt", "count": 3, "place": "b_aquarium" },
         { "kind": "VISIT", "place": "b_aquarium", "hold": 20 }
       ],
       "reward": { "coins": 310, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
@@ -115,11 +115,11 @@
     },
     {
       "id": "Q-QM-16-05", "giver": "quartermaster", "chapter": 16, "rank": 4, "level": 23, "name": "Who Waters Them Now?", "type": "MULTI", "maps": [ "harbor" ], "after": [ "Q-QM-16-04", "Q-MAIN-13-07" ],
-      "offer": "Mara told me what he asked. I know this illness. You think that if you sleep one night, everything dies. I had it for two years. There is only one medicine: somebody else does it once, and in the morning it is all still there. Take six bottles of water to the tree house, that is where he sleeps. Water something. Twenty seconds, slowly, at the root, not on the leaves. He will be watching. Let him watch.",
+      "offer": "Mara told me what he asked. I know this illness. You think that if you sleep one night, everything dies. I had it for two years. There is only one medicine: somebody else does it once, and in the morning it is all still there. Take six bottles of water to the tree house, that is where he sleeps. Water something. Take your time, slowly, at the root, not on the leaves. He will be watching. Let him watch.",
       "turnin": "Nothing died? No. Nothing ever does. (she pins a sheet to the tent pole) 'Watering, Rust Harbor. Monday: Quartermaster. Tuesday: the Gatekeeper. Wednesday: whoever complains.' There are seven names on it, runner, and the seventh day is his. So he does not think that we want to take it away from him. ... And you know what the parrot said? 'Day off! Day off!' He must have learned that word somewhere long ago.",
       "objectives": [
-        { "kind": "PLACE", "item": "water_bottle", "count": 6, "place": "b_treehouse", "hold": 5 },
-        { "kind": "VISIT", "place": "b_treehouse", "hold": 20 }
+        { "kind": "PLACE", "item": "water_bottle", "count": 6, "place": "b_treehouse" },
+        { "kind": "VISIT", "place": "b_treehouse", "action": "water", "thing": "the plants" }
       ],
       "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
     },
@@ -149,7 +149,7 @@
         {
           "id": "A", "label": "\"An honest one.\" Two silver coins on seventeen", "reply": "Ha! That is how I started. Put them down nicely, not thrown.",
           "turnin": "And seventeen came? (you shake your head) Of course not. In thirty years it came one time, and I was in the toilet. ... But you paid like a gentleman. Here. A man who loses politely gets credit at my counter.",
-          "objectives": [ { "kind": "PLACE", "item": "silver_coins", "count": 2, "place": "b_casino", "hold": 4 } ],
+          "objectives": [ { "kind": "PLACE", "item": "silver_coins", "count": 2, "place": "b_casino" } ],
           "reward": { "items": [ { "item": "whiskey", "count": 2 } ] }
         },
         {
@@ -169,7 +169,7 @@
       "offer": "There is a ship in that yard which was never finished, my regular. Half the ribs, no name, nothing. She never touched the water. And do you know why? They had ordered the champagne for the christening, and the workers drank it on the evening before. Then nobody dared to say it. For years! Take a bottle of whiskey to the slipway. But do not smash it. Whoever smashes a full bottle has never carried a crate. You pour. Slowly. And say a name.",
       "turnin": "What name? (you tell him) ... Hm. (he turns round and sorts bottles that are already sorted) That is a good name for a ship. ... I do not cry, I have hops in my eye. You could have taken any name, you know. The harbor is full of women's names. And you take my dog.",
       "objectives": [
-        { "kind": "PLACE", "item": "whiskey", "place": "b_helling", "hold": 6 },
+        { "kind": "PLACE", "item": "whiskey", "place": "b_helling", "action": "pour" },
         { "kind": "VISIT", "place": "b_helling", "hold": 10 }
       ],
       "reward": { "coins": 320, "xp_tier": "XL", "items": [ { "item": "scope_4x", "count": 1 } ] }
@@ -257,7 +257,7 @@
       "offer": "Our honeymoon was one night in the seamen's hotel, child. Dry Land, room two. 'With sea view', it said. There was a wall. My husband took a piece of chalk and drew the sea on it, with a little boat, and two people in it. And through the window came the music from the bar down the street, until four. Bring a record there, and stay for twenty seconds in the night. If the chalk is still there, do not touch it. It rubs off.",
       "turnin": "Still there? The boat too? (she says nothing for a while, and that costs her something) ... Three people? No, child, there were two. (she counts on her fingers, and then she starts to laugh and cannot stop) That old fool. He went back! He went back there without me, and drew our daughter into it.",
       "objectives": [
-        { "kind": "PLACE", "item": "vinyl_record", "place": "b_hotel", "hold": 5 },
+        { "kind": "PLACE", "item": "vinyl_record", "place": "b_hotel" },
         { "kind": "VISIT", "place": "b_hotel", "hold": 20, "cond": [ "night" ] }
       ],
       "reward": { "coins": 240, "xp_tier": "XL", "items": [ { "item": "gold_ring", "count": 1 } ] }

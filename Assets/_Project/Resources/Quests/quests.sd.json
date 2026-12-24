@@ -78,8 +78,8 @@
       "turnin": "Both picked up. You did not open them. I checked.",
       "issue": [ { "item": "q_dispatch_crate", "count": 2 } ],
       "objectives": [
-        { "kind": "PLACE", "item": "q_dispatch_crate", "place": "s_rail_crossing", "hold": 3 },
-        { "kind": "PLACE", "item": "q_dispatch_crate", "place": "s_drain", "hold": 3 }
+        { "kind": "PLACE", "item": "q_dispatch_crate", "place": "s_rail_crossing" },
+        { "kind": "PLACE", "item": "q_dispatch_crate", "place": "s_drain" }
       ],
       "reward": { "coins": 80, "xp_tier": "L" }
     },
@@ -113,9 +113,9 @@
       "offer": "Three high points, three transmitters, one net. Then I see who moves where in a raid and can pay you better. And before you ask: a gunman sits on the church tower. Not my problem.",
       "turnin": "The signal stands. Now I know where the crates are before the raiders find them. Child, I must invite you more often.",
       "objectives": [
-        { "kind": "PLACE", "item": "transmitter", "place": "s_church_tower", "hold": 4 },
-        { "kind": "PLACE", "item": "transmitter", "place": "s_market_roof", "hold": 4 },
-        { "kind": "PLACE", "item": "transmitter", "place": "s_school_roof", "hold": 4 }
+        { "kind": "PLACE", "item": "transmitter", "place": "s_church_tower", "action": "install" },
+        { "kind": "PLACE", "item": "transmitter", "place": "s_market_roof", "action": "install" },
+        { "kind": "PLACE", "item": "transmitter", "place": "s_school_roof", "action": "install" }
       ],
       "reward": { "coins": 110, "xp_tier": "XL", "items": [ { "item": "stash_map_suburbs", "count": 1 } ] }
     },
@@ -142,12 +142,12 @@
     },
     {
       "id": "Q-SD-03-04", "giver": "scrap_dealer", "chapter": 3, "name": "Terminals", "type": "MULTI", "level": 4, "maps": [ "suburbs" ], "one_raid": true, "raid_minutes": 6,
-      "offer": "The raiders have radio terminals for their orders. Three of them, twenty seconds each. If you are quick, it is all over before they get it. Six minutes, child, in one raid.",
+      "offer": "The raiders have radio terminals for their orders. Three of them, a quarter of a minute each. If you are quick, it is all over before they get it. Six minutes, child, in one raid.",
       "turnin": "Their net is mine now. Take the scope, then you see them before they see you.",
       "objectives": [
-        { "kind": "VISIT", "place": "s_market_office", "hold": 20 },
-        { "kind": "VISIT", "place": "s_school_office", "hold": 20 },
-        { "kind": "VISIT", "place": "s_pub", "hold": 20 }
+        { "kind": "VISIT", "place": "s_market_office", "action": "hack", "thing": "the terminal" },
+        { "kind": "VISIT", "place": "s_school_office", "action": "hack", "thing": "the terminal" },
+        { "kind": "VISIT", "place": "s_pub", "action": "hack", "thing": "the terminal" }
       ],
       "reward": { "coins": 160, "xp_tier": "XL", "items": [ { "item": "scope_2x", "count": 1 } ] }
     },

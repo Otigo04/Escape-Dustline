@@ -85,9 +85,9 @@
       "offer": "Runners talk about chalk marks: a circle with a cross in it. That is how we marked the crates in the gym. Someone is using my sign. Find it.",
       "turnin": "Three marks, all pointing north. To the villas. That cannot be chance.",
       "objectives": [
-        { "kind": "VISIT", "place": "s_gym", "hold": 3 },
-        { "kind": "VISIT", "place": "s_church", "hold": 3 },
-        { "kind": "VISIT", "place": "s_fence", "hold": 3 }
+        { "kind": "VISIT", "place": "s_gym", "action": "inspect", "thing": "the chalk mark" },
+        { "kind": "VISIT", "place": "s_church", "action": "inspect", "thing": "the chalk mark" },
+        { "kind": "VISIT", "place": "s_fence", "action": "inspect", "thing": "the chalk mark" }
       ],
       "reward": { "coins": 100, "crystals": 3, "xp_tier": "L", "items": [ { "item": "bp_tripwire", "count": 1 } ] }
     },
@@ -223,7 +223,7 @@
       "offer": "All the sick ones drink from the same pipe. It comes from the Drain Outlet in the suburbs. Stand there, look at the water, smell it. And open the medical boxes on the way. I am running low.",
       "turnin": "Yellow, you say. And it smells of metal. That is no germ, runner. That is somebody's waste. It comes from upstream. From the factories.",
       "objectives": [
-        { "kind": "VISIT", "place": "s_drain", "hold": 20 },
+        { "kind": "VISIT", "place": "s_drain", "action": "inspect", "thing": "the water" },
         { "kind": "SEARCH", "count": 3, "maps": [ "suburbs" ], "container": "MedicalBox" }
       ],
       "reward": { "coins": 120, "xp_tier": "L", "items": [ { "item": "antibiotics", "count": 2 } ] }

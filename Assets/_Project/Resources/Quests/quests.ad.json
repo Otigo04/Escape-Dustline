@@ -105,7 +105,7 @@
       "offer": "The gatehouse of Sunset Heights. Get inside, look at the switch, get out alive.",
       "turnin": "The switch is still there. My switch. Good.",
       "objectives": [
-        { "kind": "VISIT", "place": "s_gatehouse", "hold": 5 }
+        { "kind": "VISIT", "place": "s_gatehouse", "action": "inspect", "thing": "the gate switch" }
       ],
       "reward": { "coins": 140, "xp_tier": "XL" }
     },
@@ -141,12 +141,12 @@
         { "id": "A", "label": "Loud: three grenades on the gate pillar",
           "reply": "Loud it is. Bring three grenades to the pillar and let it go.",
           "turnin": "It gave way in four seconds. I heard the gate from here. It stood as long as I built it to. Good.",
-          "objectives": [ { "kind": "PLACE", "item": "frag_grenade", "count": 3, "place": "s_gate_pillar", "hold": 4 } ],
+          "objectives": [ { "kind": "PLACE", "item": "frag_grenade", "count": 3, "place": "s_gate_pillar", "action": "plant" } ],
           "reward": { "flags": [ "FLAG_AD_TOR_LAUT" ], "items": [ { "item": "frag_grenade", "count": 3 } ] } },
         { "id": "B", "label": "Quiet: open it with the switch in the gatehouse",
           "reply": "Quiet. Then hold the switch until the gate opens, and get out.",
           "turnin": "You did it differently than I would have ordered. It worked. I hate it when people are right who do not listen to me.",
-          "objectives": [ { "kind": "VISIT", "place": "s_gatehouse", "hold": 12 } ],
+          "objectives": [ { "kind": "VISIT", "place": "s_gatehouse", "action": "operate", "thing": "the gate switch" } ],
           "reward": { "flags": [ "FLAG_AD_TOR_LEISE" ], "items": [ { "item": "lockpick_set", "count": 1 } ] } }
       ],
       "reward": { "coins": 250, "crystals": 5, "xp_tier": "XL" }
