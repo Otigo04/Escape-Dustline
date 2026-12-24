@@ -180,14 +180,18 @@ namespace Dustline.UI
                 var tile = Tile(picked.Item, "x" + picked.Count, i == chosen, false);
                 tile.name = "sale-" + picked.Item.Id + (picked.Place == GoodsPlace.Storage ? "" : "-" + picked.Place.ToString().ToLowerInvariant());
                 VisualElement info = tile.Q(className: "trade-info");
-                info.Add(WindowParts.Price(ctx.State.SalePrice(picked.Item, 1, picked.Place)));
+                int single = ctx.State.SalePrice(picked.Item, 1, picked.Place);
+                // one round is worth less than a coin: the price of all of them, not a zero
+                if (single == 0 && picked.Count > 1)
+                    info.Add(UiKit.Text($"All {picked.Count}", "trade-place"));
+                info.Add(WindowParts.Price(single > 0 ? single : ctx.State.SalePrice(picked.Item, picked.Count, picked.Place)));
                 if (picked.Place != GoodsPlace.Storage)
                     info.Add(UiKit.Text(PlaceName(picked.Place), "trade-place"));
                 tile.RegisterCallback<ClickEvent>(e =>
                 {
                     selectedSale = picked.Item;
                     selectedPlace = picked.Place;
-                    quantity = 1;
+                    quantity = single > 0 ? 1 : picked.Count;
                     ctx.Host.Rebuild();
                 });
                 tiles.Add(tile);
