@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb1d59a223b0f4d20b97f20f1a087a5e, type: 3}
+  m_Name: LifeContent
+  m_EditorClassIdentifier: Dustline::Dustline.Raid.LifeContent
+  prefabs:
+  - {fileID: 1870734230024581706, guid: 89cebe13179144d73b21d30f286f0977, type: 3}
+  - {fileID: 3199669521496445066, guid: e4fae652c6d564f958e6c612e9c875ca, type: 3}
+  - {fileID: 840086133790244023, guid: 8d8de5c45a9f6480286c9a7344128469, type: 3}
+  - {fileID: 7264219025775593862, guid: 2e1664a8b21ca4e768774cc11b2adb04, type: 3}
+  - {fileID: 5344468591435477610, guid: 1236af180b7534701908f622fe95e5f4, type: 3}
+  cat: {fileID: 919132149155446097, guid: d6a798a2b255242abaf27dd2d6f15902, type: 3}
+  dog: {fileID: 919132149155446097, guid: b33060245eb2d468399196224e13cfd8, type: 3}
+  crow: {fileID: 919132149155446097, guid: f649411735d944d98bdfd864fc0b555d, type: 3}
+  hen: {fileID: 919132149155446097, guid: 22b9694fd7bcb3b498fcaf5d06353a3f, type: 3}

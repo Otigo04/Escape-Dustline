@@ -23,5 +23,15 @@ MonoBehaviour:
   ammoType: 0
   magazineSize: 12
   reloadSeconds: 1.6
+  pellets: 1
+  beamColor: {r: 0, g: 0, b: 0, a: 0}
   burstCount: 1
   burstInterval: 0.12
+  pierce: 0
+  burnDamage: 0
+  burnSeconds: 0
+  chainTargets: 0
+  chainRange: 0
+  chainFactor: 0
+  blastRadius: 0
+  noiseScale: 1
