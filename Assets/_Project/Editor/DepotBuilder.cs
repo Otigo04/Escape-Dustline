@@ -203,6 +203,7 @@ namespace Dustline.EditorTools
                     else
                         DepotFold.Merge(placed, SuburbsMeshMerge.BuildingGroups(s.Center, s.Yaw, s.Size), StorePiece);
                     AddCutaway(placed, s);
+                    HouseShade.Rooms(placed, Layout.MapId, s.Id);
                 }
                 else
                     DepotFold.Merge(placed, _ => "Piece", StorePiece);

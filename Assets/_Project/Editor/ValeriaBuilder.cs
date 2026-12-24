@@ -251,6 +251,7 @@ namespace Dustline.EditorTools
                 placed.AddComponent<CameraRig.FadeGroup>();
                 if (s.Enterable)
                     AddCutaway(placed, s);
+                    HouseShade.Rooms(placed, "valeria", s.Id);
             }
         }
 

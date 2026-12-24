@@ -134,6 +134,7 @@ namespace Dustline.EditorTools
                     placed.AddComponent<CameraRig.FadeGroup>();
                     if (b.Enterable)
                         AddCutaway(placed, roomCenter, b.Yaw, roomSize);
+                        HouseShade.Rooms(placed, "suburbs", b.Id);
                 }
                 else if (b.Enterable)
                     SuburbsGeometry.BuildHollow(root, b.Id, b.Center, b.LocalSize, b.Yaw, Height(b.Kind), DoorWidth(b.Kind));
@@ -166,6 +167,7 @@ namespace Dustline.EditorTools
                     }
                     placed.AddComponent<CameraRig.FadeGroup>();
                     AddCutaway(placed, p.Center, p.Yaw, p.HouseSize);
+                    HouseShade.Rooms(placed, "suburbs", p.Id);
                 }
                 else
                     SuburbsGeometry.BuildHollow(root, p.Id, p.Center, p.HouseSize, p.Yaw, 3f, 2f);

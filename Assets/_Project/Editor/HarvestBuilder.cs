@@ -541,6 +541,7 @@ namespace Dustline.EditorTools
                     else
                         Merge(placed, SuburbsMeshMerge.BuildingGroups(s.Center, s.Yaw, s.Size));
                     AddCutaway(placed, s);
+                    HouseShade.Rooms(placed, Layout.MapId, s.Id);
                 }
                 else
                     Merge(placed, _ => "Piece");
