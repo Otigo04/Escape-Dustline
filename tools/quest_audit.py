@@ -212,6 +212,13 @@ KINDS, CONDS, TARGETS, BOSSES, STATES, GIVERS = (table(n) for n in ("All", "Cond
 XP = dict((a, int(b)) for a, b in re.findall(r'case "(\w+)": return (\d+);', data))
 RAID = [k for k in KINDS if k not in ("HANDIN", "DELIVER", "STATE")]
 
+# work with a button (QuestActions): the words, and the longest that fits on it
+ACTIONS = re.findall(r'\{ (?:"(\w+)"|Put), new Verb\("(\w+)"', read("Scripts", "Quests", "QuestActions.cs"))
+ACTIONS = {word or "place": button for word, button in ACTIONS}
+for word, button in ACTIONS.items():
+    if len(button) > 10:
+        bad(f"action {word}", "too long for the button")
+
 LANDINGS = re.findall(r'new Landing\("(\w+)"', read("Scripts", "Raid", "Harbor", "HarborPlan.cs"))
 # where a condition can come true, and what the raid director asks for it
 ONLY = dict(in_wheat="fields", storm="fields", ring_stands="fields", on_train="depot", the_415="depot", on_sled="forest", last_gondola="forest",
@@ -396,8 +403,17 @@ def check_objective(q, o, w):
         bad(w, "count below 1")
     if o.get("min_kills") and kind not in ("STREAK", "RAIDS"):
         bad(w, "min_kills is only looked at for STREAK and RAIDS")
-    if o.get("hold") and kind not in ("VISIT", "PLACE"):
-        bad(w, "hold is only looked at for VISIT and PLACE")
+    by_hand = kind == "PLACE" or kind == "VISIT" and o.get("action")
+    if o.get("hold") and (kind != "VISIT" or by_hand):
+        bad(w, "hold is only looked at for VISIT without an action")
+    if o.get("action") and (kind not in ("VISIT", "PLACE") or o["action"] not in ACTIONS):
+        bad(w, f"action '{o['action']}' is unknown (QuestActions) or not looked at")
+    if o.get("thing") and (kind != "VISIT" or not o.get("action")):
+        bad(w, "thing is only looked at for VISIT with an action")
+    if by_hand and {"on_train", "on_sled", "on_ropeway", "on_boat", "bell_rings"} & set(cond):
+        bad(w, "15 seconds of work do not fit on something that moves or into the stroke of the clock")
+    if by_hand and q.get("secret"):
+        bad(w, "a button would give the secret away")
     if o.get("place") and kind not in ("VISIT", "PLACE", "SEARCH", "KILL", "STREAK", "RAIDS", "EXTRACT"):
         bad(w, "place is not looked at")
     if o.get("places") and kind not in ("FETCH", "SEARCH"):

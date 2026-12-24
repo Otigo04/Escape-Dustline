@@ -123,6 +123,8 @@ namespace Dustline.Quests
             o.maps ??= new List<string>();
             o.places ??= new List<string>();
             o.cond ??= new List<string>();
+            o.action ??= "";
+            o.thing ??= "";
         }
 
         static QuestReward Heal(QuestReward r)
@@ -327,6 +329,17 @@ namespace Dustline.Quests
                 errors.Add($"{where}: unknown trader '{o.to}'");
             if ((o.kind == QuestKinds.Visit || o.kind == QuestKinds.Place) && string.IsNullOrEmpty(o.place))
                 errors.Add($"{where}: place missing");
+            if (o.action != "" && (!QuestActions.Known(o.action) || o.kind != QuestKinds.Visit && o.kind != QuestKinds.Place))
+                errors.Add($"{where}: action '{o.action}' is unknown or never looked at");
+            if (o.thing != "" && (o.kind != QuestKinds.Visit || o.action == ""))
+                errors.Add($"{where}: thing is only looked at for a VISIT with an action");
+            if (o.hold > 0f && (o.ByHand || o.kind != QuestKinds.Visit))
+                errors.Add($"{where}: hold is only looked at for a VISIT without an action");
+            // nobody works for 15 seconds on something that moves, or while the clock strikes for 14
+            if (o.ByHand)
+                foreach (string c in o.cond)
+                    if (c == QuestKinds.OnTrain || c == QuestKinds.OnSled || c == QuestKinds.OnRopeway || c == QuestKinds.OnBoat || c == QuestKinds.BellRings)
+                        errors.Add($"{where}: an action does not go with '{c}'");
             if (o.kind == QuestKinds.State && Array.IndexOf(QuestKinds.States, o.item) < 0)
                 errors.Add($"{where}: unknown state '{o.item}'");
             if (o.kind == QuestKinds.Boss && Array.IndexOf(QuestKinds.Bosses, o.target) < 0)

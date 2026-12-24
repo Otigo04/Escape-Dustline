@@ -91,9 +91,9 @@
       "offer": "Gate lodge, locker room, control room. One key leads to the next.",
       "turnin": "The vault card. Now only the Foreman stands between us and the vault.",
       "objectives": [
-        { "kind": "VISIT", "place": "i_gate_lodge", "hold": 3 },
-        { "kind": "VISIT", "place": "i_locker_room", "hold": 3 },
-        { "kind": "VISIT", "place": "i_control_room", "hold": 3 }
+        { "kind": "VISIT", "place": "i_gate_lodge", "action": "search" },
+        { "kind": "VISIT", "place": "i_locker_room", "action": "search" },
+        { "kind": "VISIT", "place": "i_control_room", "action": "search" }
       ],
       "reward": { "coins": 300, "xp_tier": "XL" }
     },
@@ -112,7 +112,7 @@
       "offer": "Open the smelter vault and bring out what is inside.",
       "turnin": "Gold, a core, a drive full of maps. And everything else he kept.",
       "objectives": [
-        { "kind": "VISIT", "place": "i_vault", "hold": 10 }
+        { "kind": "VISIT", "place": "i_vault", "action": "search" }
       ],
       "reward": { "items": [ { "item": "gold_ring", "count": 1 }, { "item": "power_core", "count": 1 }, { "item": "survey_drive", "count": 1 } ] }
     },
@@ -143,9 +143,9 @@
       "offer": "I want to know where the voice comes from. Take my radio up high, at night, when he talks. The church tower, the school roof, the control room at the factory. Stay until the needle stands still.",
       "turnin": "I drew three lines on the map. They meet far up north, on a mountain with a mast. Signal Mountain, my father called it. We cannot get there. Not yet.",
       "objectives": [
-        { "kind": "VISIT", "place": "s_church_tower", "hold": 15, "cond": [ "night" ] },
-        { "kind": "VISIT", "place": "s_school_roof", "hold": 15, "cond": [ "night" ] },
-        { "kind": "VISIT", "place": "i_control_room", "hold": 15, "cond": [ "night" ] }
+        { "kind": "VISIT", "place": "s_church_tower", "cond": [ "night" ], "action": "tune", "thing": "the radio" },
+        { "kind": "VISIT", "place": "s_school_roof", "cond": [ "night" ], "action": "tune", "thing": "the radio" },
+        { "kind": "VISIT", "place": "i_control_room", "cond": [ "night" ], "action": "tune", "thing": "the radio" }
       ],
       "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
     },

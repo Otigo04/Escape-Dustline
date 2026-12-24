@@ -58,7 +58,7 @@
       "objectives": [
         { "kind": "KILL", "count": 10, "target": "elite", "maps": [ "quarry" ] },
         { "kind": "BOSS", "target": "the_powderman", "cond": [ "night" ] },
-        { "kind": "PLACE", "item": "q_evac_order", "place": "k_statue", "hold": 5 },
+        { "kind": "PLACE", "item": "q_evac_order", "place": "k_statue" },
         { "kind": "EXTRACT", "maps": [ "quarry" ], "place": "k_exit_rim" }
       ],
       "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "harvester_lmg", "count": 1 } ], "title": "All Clear" }
@@ -88,7 +88,7 @@
       "offer": "They have a whistle up there for lunch. When it blows, those raiders put down their work and queue for soup. Queue, runner. I have not seen a queue in years. Put six tins of beans on the counter of that canteen and stay for a moment. No, they are not poisoned. I thought about it, and then I thought about who washes the pot.",
       "turnin": "Did somebody say thank you? ... No. But they ate it. One of them scratched a line into the counter, for each tin? Then he is keeping a list. People who keep lists can be talked to. Not today. But I write it down.",
       "objectives": [
-        { "kind": "PLACE", "item": "canned_beans", "count": 6, "place": "k_canteen", "hold": 5 },
+        { "kind": "PLACE", "item": "canned_beans", "count": 6, "place": "k_canteen" },
         { "kind": "VISIT", "place": "k_canteen", "hold": 20 }
       ],
       "reward": { "coins": 280, "xp_tier": "XL", "items": [ { "item": "shadow_stim", "count": 1 } ] }
@@ -98,7 +98,7 @@
       "offer": "I told a patient that nothing could be done. I was tired and there were thirty others. It was half true. His ears are gone, but bone still hears. Put a stethoscope against stone, and the stone against your forehead. Falcons nest in that statue. Leave him one at its foot. And take eight raiders off his hill. The patient needs quiet.",
       "turnin": "He stood there until it was dark? With his forehead on the rock? (she turns away and folds a towel that was folded) So. There are chicks in the left wing. That is what he hears. ... I correct the file. 'Hearing: some.'",
       "objectives": [
-        { "kind": "PLACE", "item": "stethoscope", "place": "k_statue", "hold": 5 },
+        { "kind": "PLACE", "item": "stethoscope", "place": "k_statue" },
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "quarry" ] }
       ],
       "reward": { "coins": 500, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
@@ -197,7 +197,7 @@
       "offer": "Sit down, soldier. Once a year the chief of police inspected the siren at the quarry. That was me. The last time it rained, so I signed the paper at my desk. 'Tested. In order.' Four weeks later was number 2207. ... I cannot inspect it any more. You can. The drill field, five of their best, then him, and out by the Rim Trail. One raid. No desk.",
       "turnin": "(He has the old form in front of him. He crosses out one line, writes the date of today, and signs it.) 'Tested. Not in order.' It took me long enough. ... This suit was made for people who go first. I always sent somebody. Take it.",
       "objectives": [
-        { "kind": "VISIT", "place": "k_drill", "hold": 10 },
+        { "kind": "VISIT", "place": "k_drill", "action": "inspect", "thing": "the siren" },
         { "kind": "KILL", "count": 5, "target": "elite", "maps": [ "quarry" ] },
         { "kind": "BOSS", "target": "the_powderman" },
         { "kind": "EXTRACT", "maps": [ "quarry" ], "place": "k_exit_rim" }
@@ -226,10 +226,10 @@
     },
     {
       "id": "Q-SD-12-03", "giver": "scrap_dealer", "chapter": 12, "rank": 4, "level": 20, "name": "Fool's Gold", "type": "MULTI", "maps": [ "quarry" ], "after": [ "Q-SD-12-02" ],
-      "offer": "There is a gorge behind the north wall, child, and a yellow vein in it. The workers said fool's gold and laughed. But one of them bought a house. It is shut until the charge goes off, so wait for the bang or help it along. Stand in front of it for twenty seconds and scratch it with a knife. And look into ten boxes. The one who laughs always hides something.",
+      "offer": "There is a gorge behind the north wall, child, and a yellow vein in it. The workers said fool's gold and laughed. But one of them bought a house. It is shut until the charge goes off, so wait for the bang or help it along. Stand in front of it, take your time and scratch it with a knife. And look into ten boxes. The one who laughs always hides something.",
       "turnin": "It is soft? It bends? (she bites it, and is quiet for a while) Fool's gold breaks, child. Close the curtain. ... So he told everybody it was worthless, and then he bought a house. I wish I had married into that family. Here, this is your half. Do not ask about the other half.",
       "objectives": [
-        { "kind": "VISIT", "place": "k_vein", "hold": 20 },
+        { "kind": "VISIT", "place": "k_vein", "action": "scratch" },
         { "kind": "SEARCH", "count": 10, "maps": [ "quarry" ] }
       ],
       "reward": { "coins": 350, "xp_tier": "XL", "items": [ { "item": "gold_bar", "count": 1 } ] }

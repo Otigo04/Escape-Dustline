@@ -57,7 +57,7 @@
       "objectives": [
         { "kind": "KILL", "count": 10, "target": "elite", "maps": [ "forest" ] },
         { "kind": "BOSS", "target": "the_poacher", "cond": [ "night" ] },
-        { "kind": "PLACE", "item": "q_gondola_ticket", "place": "f_lodge", "hold": 5 },
+        { "kind": "PLACE", "item": "q_gondola_ticket", "place": "f_lodge" },
         { "kind": "EXTRACT", "maps": [ "forest" ], "cond": [ "last_gondola" ] }
       ],
       "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "longshot", "count": 1 } ], "title": "Last One Out" }
@@ -175,7 +175,7 @@
       "offer": "Nobody took the lights off that tree, child. They only took the power. Bring a car battery and put it down under the branches. The rest is my husband's wiring, and that man wired for eternity. Then stand by the carousel for a while. And look around. You will not be the only one who likes lights.",
       "turnin": "It played? The slow one, with the wrong note in the middle? ... We danced to that wrong note, child. Every year. (wipes the counter, where nothing is) Here. It is the same song. Only smaller.",
       "objectives": [
-        { "kind": "PLACE", "item": "car_battery", "place": "f_market_tree", "hold": 5 },
+        { "kind": "PLACE", "item": "car_battery", "place": "f_market_tree", "action": "connect" },
         { "kind": "VISIT", "place": "f_carousel", "hold": 20 }
       ],
       "reward": { "coins": 350, "xp_tier": "XL", "items": [ { "item": "music_box", "count": 1 } ] }
@@ -195,7 +195,7 @@
       "offer": "Old custom, child. Whoever gets through the forest alive leaves a coin at the stones. That winter sixty-three got through, and nobody had time to pay. A debt is a debt. Three rolls of silver, twenty-one in each. Then stay there for half a minute, at night. It is rude to pay and run.",
       "turnin": "And in the morning there was one coin in your glove. Cold as a key. (she does not touch it) No, child, the forest did not miscount. It gave back what was too much. That is his. He is not through yet. ... Put it away. We keep it for him.",
       "objectives": [
-        { "kind": "PLACE", "item": "silver_coins", "count": 3, "place": "f_stone_circle", "hold": 5 },
+        { "kind": "PLACE", "item": "silver_coins", "count": 3, "place": "f_stone_circle" },
         { "kind": "VISIT", "place": "f_stone_circle", "hold": 30, "cond": [ "night" ] }
       ],
       "reward": { "coins": 320, "xp_tier": "XL", "items": [ { "item": "ruby_brooch", "count": 1 } ] }

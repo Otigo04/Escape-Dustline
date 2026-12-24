@@ -272,7 +272,7 @@ Die Arten, die das Spiel schon zählt (`QuestKind` in `TraderRanks.cs`), und die
 | `BOSS` | Boss besiegen | ja (`DefeatBoss`) | welcher Boss, Tageszeit |
 | `EXTRACT` | Raid überleben und extrahieren | ja (`Extract`) | Serie ohne Tod (`STREAK`) |
 | `FETCH` | Questitem finden und herausbringen | nein | Questitem-Kategorie, Fundort-Spawn, Wiederkehr bei Tod |
-| `PLACE` | Questitem an einem Ort ablegen | nein | Interaktionspunkt im Raid |
+| `PLACE` | Questitem an einem Ort ablegen: Knopf drücken, 15 s dabei bleiben (`QuestActions`); `VISIT` mit `action` genauso | nein | Interaktionspunkt im Raid |
 | `VISIT` | Ort betreten oder beobachten | nein | Trigger-Zonen, Haltezeit |
 | `MULTI` | mehrere Teilziele | nein | Ziel-Liste je Quest |
 | `CHOICE` | Entscheidung im Dialog | nein | Dialogbaum und Flags |

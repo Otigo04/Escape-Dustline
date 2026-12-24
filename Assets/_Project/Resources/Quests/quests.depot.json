@@ -7,7 +7,7 @@
       "offer": "You hear the whistle at night too? Good. Then it is not only me. Nobody has sold a ticket at the Depot for years, and the trains still run. On time. They never ran on time when we had a government. Go into the big hall, stand under the board, and read it to me when you are back. All of it.",
       "turnin": "Freight, express, freight. Yes. And the last line? '4:15. Expected.' ... Expected. (she puts the cup down very carefully) That train left, runner. I stood on the platform and waved.",
       "objectives": [
-        { "kind": "VISIT", "place": "d_board", "hold": 10 },
+        { "kind": "VISIT", "place": "d_board", "action": "read" },
         { "kind": "EXTRACT", "maps": [ "depot" ] }
       ],
       "reward": { "coins": 150, "xp_tier": "L" }
@@ -48,7 +48,7 @@
       "objectives": [
         { "kind": "RAIDS", "count": 4, "maps": [ "depot" ], "min_kills": 8 },
         { "kind": "BOSS", "target": "the_switchman", "cond": [ "night" ] },
-        { "kind": "PLACE", "item": "q_arrived_flap", "place": "d_board", "hold": 5 },
+        { "kind": "PLACE", "item": "q_arrived_flap", "place": "d_board", "action": "hang" },
         { "kind": "EXTRACT", "maps": [ "depot" ], "cond": [ "the_415" ] }
       ],
       "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "drumbeat_smg", "count": 1 } ], "title": "Stationmaster" }
@@ -78,8 +78,8 @@
       "offer": "Three burns this week, all from steam. Steam means a boiler, and a boiler means that somebody shovels coal and somebody fills the water. So who? Look at the heap in the coal yard, and at the tower. And use the salve out there. I want to know if it is any good on people who do not hold still.",
       "turnin": "The heap gets smaller, there is a shovel, and the handle is warm. And the tower is full to the brim, in a dry year. And no footprints but yours. (turns the page) The salve works. That is what I am going to write down. Only that.",
       "objectives": [
-        { "kind": "VISIT", "place": "d_coal_yard", "hold": 15 },
-        { "kind": "VISIT", "place": "d_water_tower", "hold": 10 },
+        { "kind": "VISIT", "place": "d_coal_yard", "action": "inspect", "thing": "the coal heap" },
+        { "kind": "VISIT", "place": "d_water_tower", "action": "inspect" },
         { "kind": "USE", "item": "healing_salve", "count": 3 }
       ],
       "reward": { "coins": 250, "xp_tier": "XL", "items": [ { "item": "trauma_kit", "count": 2 } ] }
@@ -158,7 +158,7 @@
       "offer": "The first 4:15 of the raid, soldier. Not the next one. You go in, you read the board, you put six of them down, and when the doors close you are on the right side of them. All in one go. Punctuality is not politeness. That night it was the whole difference.",
       "turnin": "On the first one. (looks at his own watch, then at you) I had a seat too, you know. Chief of police, second coach, by the window. I was at the gate with a megaphone and I missed it. ... I have never been late since. Dismissed, soldier.",
       "objectives": [
-        { "kind": "VISIT", "place": "d_board", "hold": 5 },
+        { "kind": "VISIT", "place": "d_board", "action": "read" },
         { "kind": "KILL", "count": 6, "maps": [ "depot" ] },
         { "kind": "EXTRACT", "maps": [ "depot" ], "cond": [ "the_415" ] }
       ],
@@ -199,7 +199,7 @@
       "turnin": "You sat there, and then the telephone rang? Once? (she says nothing for a long time) It has no cable, child. I sold that cable myself. ... Two old men who each thought it was his fault. Let them talk. Come, we close early today.",
       "issue": [ { "item": "q_pocket_watch", "count": 1 } ],
       "objectives": [
-        { "kind": "PLACE", "item": "q_pocket_watch", "place": "d_signal_box", "hold": 5 },
+        { "kind": "PLACE", "item": "q_pocket_watch", "place": "d_signal_box" },
         { "kind": "VISIT", "place": "d_signal_box", "hold": 30, "cond": [ "night" ] }
       ],
       "reward": { "coins": 300, "xp_tier": "XL" }

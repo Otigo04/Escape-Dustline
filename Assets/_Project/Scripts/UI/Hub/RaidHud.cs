@@ -63,6 +63,8 @@ namespace Dustline.UI
         public bool ChoiceOpen => healPicker.IsOpen || (grenadePicker != null && grenadePicker.IsOpen);
         // The world prompt shows (ContainerInteraction): the extraction bar makes room for it.
         public bool PromptShown { get; set; }
+        // How far up the extraction bar has to go for the button of a quest action (QuestInteraction), 0 = no need.
+        public float ExtractRoom { private get; set; }
         public bool Tutorial { get; set; }
 
         public RaidHud(VisualElement safeArea, RaidManager raid, System.Action<string> showToast, System.Action onReportBug = null)
@@ -395,7 +397,7 @@ namespace Dustline.UI
             if (!show)
                 return;
 
-            extractBox.style.bottom = PromptShown ? RaidHudLayout.ExtractAbovePrompt : RaidHudLayout.ExtractBottom;
+            extractBox.style.bottom = Mathf.Max(ExtractRoom, PromptShown ? RaidHudLayout.ExtractAbovePrompt : RaidHudLayout.ExtractBottom);
             extractFill.style.width = Length.Percent(active.Progress01 * 100f);
             // a closed exit says when it opens, a call-in warns that it is loud
             if (!active.IsOpen)

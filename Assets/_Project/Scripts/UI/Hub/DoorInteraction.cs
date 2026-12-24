@@ -36,6 +36,7 @@ namespace Dustline.UI
 
         // the hint stands where the SEARCH button stands, the HUD makes room for it
         public bool Showing => shown != null;
+        public bool Turning => turning != null;
 
         LockedDoor nearest, shown, turning;
         KeyPlace key, shownKey;

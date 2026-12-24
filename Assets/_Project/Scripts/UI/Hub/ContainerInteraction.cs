@@ -41,7 +41,10 @@ namespace Dustline.UI
 
         // SEARCH shows or runs: the doors wait (DoorInteraction)
         public DoorInteraction Doors { private get; set; }
-        public bool Busy => searching != null || nearest != null;
+        // a quest action runs: nothing else is offered (QuestInteraction)
+        public QuestInteraction Quests { private get; set; }
+        public bool Searching => searching != null;
+        public bool Busy => searching != null || nearest != null || Quests != null && Quests.Working;
 
         InventoryWindow window;
         LootContainer windowContainer;
@@ -128,7 +131,7 @@ namespace Dustline.UI
             }
 
             // the choice of a grenade or a bandage opens over the same place and goes first
-            nearest = screen.WindowOpen || screen.Hud != null && screen.Hud.ChoiceOpen ? null : FindNearest();
+            nearest = Quests != null && Quests.Working || screen.WindowOpen || screen.Hud != null && screen.Hud.ChoiceOpen ? null : FindNearest();
             bool show = nearest != null;
             bool was = prompt.ClassListContains("visible");
             if (show)

@@ -45,7 +45,7 @@
       "turnin": "He looked at the stone? And then he waited until you were ready? ... That is him. That is Lindner. Somewhere under that sack he still holds the door open for people.",
       "issue": [ { "item": "q_whetstone", "count": 1 } ],
       "objectives": [
-        { "kind": "PLACE", "item": "q_whetstone", "place": "h_threshing_floor", "hold": 5 },
+        { "kind": "PLACE", "item": "q_whetstone", "place": "h_threshing_floor" },
         { "kind": "BOSS", "target": "the_reaper", "cond": [ "night" ] }
       ],
       "reward": { "coins": 500, "xp_tier": "Boss" }
@@ -88,7 +88,7 @@
       "offer": "Mara told me about the eleven in the wheat. I know what it is to count people and come out wrong. There is a circle in the middle of that field where nothing grows. Put candles there. Eleven. Not ten because your bag was full.",
       "turnin": "Eleven. Did they burn? ... In that wind? All of them? (closes her book) I will not write that down. Some things you do not measure.",
       "objectives": [
-        { "kind": "PLACE", "item": "candle", "count": 11, "place": "h_crop_circle", "hold": 5 }
+        { "kind": "PLACE", "item": "candle", "count": 11, "place": "h_crop_circle", "action": "light" }
       ],
       "reward": { "coins": 220, "xp_tier": "XL", "items": [ { "item": "trauma_kit", "count": 2 } ] }
     },

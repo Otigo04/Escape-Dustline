@@ -27,8 +27,10 @@ namespace Dustline.Quests
                 case QuestKinds.Fetch: return $"Find {item}{FetchAt(pack, o)} and extract{on}";
                 case QuestKinds.HandIn: return $"Hand in {item}";
                 case QuestKinds.Deliver: return $"Bring {item} to the {QuestKinds.GiverName(o.to)}";
+                case QuestKinds.Visit when o.ByHand:
+                    return $"{QuestActions.Of(o).Button} {(string.IsNullOrEmpty(o.thing) ? place : o.thing + at)}{cond}, extract";
                 case QuestKinds.Visit: return (o.hold > 0 ? $"Hold {place} for {o.hold:0} s" : $"Reach {place}") + cond + ", extract";
-                case QuestKinds.Place: return $"Place {item}{at}";
+                case QuestKinds.Place: return $"{QuestActions.Of(o).Button} {item}{at}";
                 case QuestKinds.Streak: return $"Extract {n} raids in a row{on}" + (o.min_kills > 0 ? $", {o.min_kills}+ kills{at} each" : "") + also;
                 case QuestKinds.Raids: return $"Extract {n} raids{on} with {o.min_kills}+ {KillGroup(o.target)}{at}{also}";
                 case QuestKinds.Heal: return $"Heal {n} times in raids";

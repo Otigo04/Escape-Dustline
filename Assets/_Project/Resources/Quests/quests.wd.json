@@ -109,7 +109,7 @@
       "turnin": "He has read it by now. Good. Let him sweat for once.",
       "issue": [ { "item": "q_final_notice", "count": 1 } ],
       "objectives": [
-        { "kind": "PLACE", "item": "q_final_notice", "place": "s_villa_desk", "hold": 3 },
+        { "kind": "PLACE", "item": "q_final_notice", "place": "s_villa_desk" },
         { "kind": "KILL", "count": 3, "target": "raider", "maps": [ "suburbs" ], "place": "s_sunset_heights" }
       ],
       "reward": { "coins": 130, "xp_tier": "XL" }

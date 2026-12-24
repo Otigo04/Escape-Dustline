@@ -26,7 +26,7 @@
       "offer": "Ferdinand Blei printed every poster in that town. He never threw one away, his flat upstairs is papered with them. Stand in there for a moment and look for a man with a bull's head. And then look at the stage of the theatre. He was up there every autumn, for the festival. I was in row nine. I want to know if you see what I remember.",
       "turnin": "'Bruno Nussbaum. The strongest man in Haldenmark. Cracks walnuts in the bend of his arm.' Yes! In that terrible bronze helmet. The children called him Bullnuss, and Blei printed it by mistake, two hundred times. Bruno bought them all, he was so proud. ... The rest of the year he was the doorman at the town hall. He held the door for me once. I had a pram.",
       "objectives": [
-        { "kind": "VISIT", "place": "t_printer", "hold": 15 },
+        { "kind": "VISIT", "place": "t_printer", "action": "inspect", "thing": "the posters" },
         { "kind": "VISIT", "place": "t_stage", "hold": 10 }
       ],
       "reward": { "coins": 290, "xp_tier": "XL" }
@@ -58,7 +58,7 @@
       "objectives": [
         { "kind": "KILL", "count": 8, "target": "elite", "maps": [ "oldtown" ] },
         { "kind": "BOSS", "target": "the_bullnuss", "cond": [ "night" ] },
-        { "kind": "PLACE", "item": "q_mayor_chain", "place": "t_hall", "hold": 5 },
+        { "kind": "PLACE", "item": "q_mayor_chain", "place": "t_hall", "action": "hang" },
         { "kind": "EXTRACT", "maps": [ "oldtown" ], "place": "t_exit_gate" }
       ],
       "reward": { "coins": 1200, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "tesla_scatter", "count": 1 } ], "title": "The Mayor" }
@@ -79,7 +79,7 @@
       "offer": "I did not learn to stitch at the hospital. I learned it from Adele Finck, first floor, Linden Row. She repaired dolls. 'Small stitches,' she said. 'Nobody should see that it hurt.' The children left their patients with her that winter, and nobody came to collect them. Put three sewing kits on her table. And sit with them for a while. A ward should not be empty.",
       "turnin": "Every one has a ticket on the wrist? Name, complaint, and the day it goes home? (she looks at the board over the beds in our tent, where it is written just like that) ... Yes. I got that from her too.",
       "objectives": [
-        { "kind": "PLACE", "item": "sewing_kit", "count": 3, "place": "t_dolls", "hold": 5 },
+        { "kind": "PLACE", "item": "sewing_kit", "count": 3, "place": "t_dolls" },
         { "kind": "VISIT", "place": "t_dolls", "hold": 20 }
       ],
       "reward": { "coins": 300, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] }
@@ -98,7 +98,7 @@
       "offer": "A man of that weight, on a stone floor, for years. I do not need to see his knees, I can hear them from here. He will not come to me, he cannot leave the door. So the visit goes to him. Leave three rolls of medical tape in the hall. Around the knee, not over it. And eight raiders fewer in that town, please. Every one of them makes him get up.",
       "turnin": "He put it on? On the outside, over the trousers? (she closes her eyes for a moment) Well. It is a start. ... And he left something for you to bring? Two walnuts. Cracked, clean, not one broken. That is what I call a steady hand. I write: 'Patient cooperative.'",
       "objectives": [
-        { "kind": "PLACE", "item": "medical_tape", "count": 3, "place": "t_hall", "hold": 5 },
+        { "kind": "PLACE", "item": "medical_tape", "count": 3, "place": "t_hall" },
         { "kind": "KILL", "count": 8, "target": "raider", "maps": [ "oldtown" ] }
       ],
       "reward": { "coins": 520, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }

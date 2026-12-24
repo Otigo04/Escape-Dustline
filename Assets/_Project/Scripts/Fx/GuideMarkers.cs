@@ -60,7 +60,7 @@ namespace Dustline.Fx
         // the screen, but grass, kerbs, gravel and road edges no longer cut into the ring.
         const float Lift = 0.75f;
 
-        static Vector3 OnGround(Vector3 point)
+        internal static Vector3 OnGround(Vector3 point)
         {
             Camera cam = Camera.main;
             return cam != null && cam.orthographic ? point + Vector3.up * 0.05f - cam.transform.forward * Lift : point + Vector3.up * 0.12f;
@@ -68,18 +68,6 @@ namespace Dustline.Fx
 
         // Always the ground at 0, except on a map with storeys: there the target's own height is its floor.
         static float Ground(Vector3 target) => Storeys.Active ? target.y : 0f;
-
-        // Only the pulsing ring on the ground: where to stand, without pointing the way (quest places in a raid).
-        public void ShowArea(Vector3 target, float radius)
-        {
-            arrow.gameObject.SetActive(false);
-            foreach (Transform t in trail)
-                t.gameObject.SetActive(false);
-            target.y = Ground(target);
-            ring.gameObject.SetActive(true);
-            ring.position = OnGround(target);
-            ring.localScale = Vector3.one * (radius * (1f + 0.15f * Mathf.Sin(Time.unscaledTime * 5f)));
-        }
 
         // target is on the ground; height is where the arrow hangs; from is the player (no trail without it).
         public void Show(Vector3 target, float height, float radius, Vector3? from)
@@ -165,7 +153,7 @@ namespace Dustline.Fx
             return MakeMesh(points, triangles);
         }
 
-        static Mesh RingMesh(float outer, float inner, int segments)
+        internal static Mesh RingMesh(float outer, float inner, int segments)
         {
             var points = new List<Vector3>();
             var triangles = new List<int>();

@@ -21,6 +21,10 @@ namespace Dustline.UI
         // the extraction bar in the middle (.hud-extract), and where it goes while the prompt shows
         public const float ExtractBottom = 190f, ExtractAbovePrompt = PromptBottom + PromptHeight + 12f;
 
+        // The button of a quest action (QuestInteraction) sits at the same spot. While SEARCH or a door shows there it moves one
+        // row up, so both can be pressed. The extraction bar then goes over it, and over the bar of a running action.
+        public const float ActionLifted = PromptBottom + PromptHeight + 12f, ExtractAboveAction = ActionLifted + PromptHeight + 12f;
+
         // left hand: offsets from the left and the bottom edge, right of the move stick
         public const float HealSize = 124f, HealLeft = 400f, HealBottom = 36f;
         // The chip with the chosen item sticks out of the button's lower right corner.

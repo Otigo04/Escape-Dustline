@@ -7,7 +7,7 @@
       "offer": "Old Emmerich was our postman, child. Yellow bicycle, terrible singer. The day they cleared the towns he left his bag with me: 'Back on Monday.' That was a lot of Mondays ago. Six letters are still in it, and I have a bad conscience and a good runner. The first one goes to the farmhouse in Valeria.",
       "turnin": "You put it on the kitchen table? Good. It was the electricity bill. ... Do not look at me like that. A letter is a letter.",
       "objectives": [
-        {"kind": "PLACE", "item": "q_letter", "place": "v_farmhouse", "hold": 4}
+        {"kind": "PLACE", "item": "q_letter", "place": "v_farmhouse"}
       ],
       "reward": {"coins": 70, "xp_tier": "M", "items": [{"item": "bandage", "count": 3}]}
     },
@@ -16,7 +16,7 @@
       "offer": "The second one, child. 'To the bell ringer, church tower, please do not bend.' Forty years Emmerich carried the post up there, and forty years the man opened the window and said: just throw it next time. Carry it up. And look into a few boxes on the way, a postman has to live from something.",
       "turnin": "Did you bend it? Show me your hands. ... It was a photograph. Two boys, one bell rope. One of them has a post bag.",
       "objectives": [
-        {"kind": "PLACE", "item": "q_letter", "place": "s_church_tower", "hold": 4},
+        {"kind": "PLACE", "item": "q_letter", "place": "s_church_tower"},
         {"kind": "SEARCH", "count": 4, "maps": ["suburbs"]}
       ],
       "reward": {"coins": 210, "xp_tier": "L", "items": [{"item": "scav_stim", "count": 1}]}
@@ -26,7 +26,7 @@
       "offer": "Number three has no name on it, child, only: 'To the gentleman with the hat, fruit stand, Harvest Fields.' That is a scarecrow. Somebody wrote to a scarecrow. Put it down at the fruit stand, and then sit in the wheat for a moment and see who picks up his post.",
       "turnin": "Nobody came? Of course nobody came, he is made of straw. ... Emmerich told me once that a little girl writes to him every summer, and that he answers. Emmerich, I mean. Not the scarecrow.",
       "objectives": [
-        {"kind": "PLACE", "item": "q_letter", "place": "h_fruit_stand", "hold": 4},
+        {"kind": "PLACE", "item": "q_letter", "place": "h_fruit_stand"},
         {"kind": "VISIT", "place": "h_deep_wheat", "hold": 15, "cond": ["in_wheat"]}
       ],
       "reward": {"coins": 210, "xp_tier": "L", "items": [{"item": "focus_stim", "count": 1}]}
@@ -36,7 +36,7 @@
       "offer": "Now it gets warm, child. 'Smelter, locker seventeen, private.' Written with a fountain pen, and it smells of violets, after all these years! The foreman read the men's post aloud at lunch. So be quiet in the locker room, be quick, and come home alive. In this order.",
       "turnin": "Seventeen was the only locker with a mirror in it? And a comb? ... Then he got the first letter too. That makes me happy, child. I do not know why.",
       "objectives": [
-        {"kind": "PLACE", "item": "q_letter", "place": "i_locker_room", "hold": 4},
+        {"kind": "PLACE", "item": "q_letter", "place": "i_locker_room"},
         {"kind": "EXTRACT", "count": 1, "maps": ["industrial"]}
       ],
       "reward": {"coins": 550, "xp_tier": "XL", "items": [{"item": "gold_ring", "count": 1}]}
@@ -46,7 +46,7 @@
       "offer": "'To the passenger in carriage three, seat forty, the 4:15.' Emmerich missed that train by two minutes, child. He stood on the platform with this in his hand and saw the lights go round the bend. Put it down on the platform. And then take the 4:15 yourself, so that somebody sits in that seat.",
       "turnin": "Was it cold, seat forty? ... It is from his sister. 'I kept a place for you. Bring a coat.' He never opens other people's letters, he said. So he did not know that this one was his.",
       "objectives": [
-        {"kind": "PLACE", "item": "q_letter", "place": "d_platform", "hold": 4},
+        {"kind": "PLACE", "item": "q_letter", "place": "d_platform"},
         {"kind": "EXTRACT", "count": 1, "maps": ["depot"], "cond": ["the_415"]}
       ],
       "reward": {"coins": 300, "xp_tier": "XL", "items": [{"item": "silver_coins", "count": 1}]}
@@ -56,7 +56,7 @@
       "offer": "The last one, child. No stamp, no sender. 'Blackpine, the big tree, up where the snow stays.' His own handwriting. He wrote a letter to himself and never delivered it. Go up at night, when the lamps burn. Lay it under the tree, wait a moment, and take the gondola home. That is how he would have done it.",
       "turnin": "Come here, look. This was at my stall this morning. His bicycle bell. And in the snow behind the tents, one thin track, one wheel after the other. It goes OUT, child. ... The bag is empty. So take the frame he carried it on. A bag like that wants to be used.",
       "objectives": [
-        {"kind": "PLACE", "item": "q_letter", "place": "f_market_tree", "hold": 6},
+        {"kind": "PLACE", "item": "q_letter", "place": "f_market_tree"},
         {"kind": "VISIT", "place": "f_market_tree", "hold": 25, "cond": ["night"]},
         {"kind": "EXTRACT", "count": 1, "maps": ["forest"], "cond": ["last_gondola"]}
       ],

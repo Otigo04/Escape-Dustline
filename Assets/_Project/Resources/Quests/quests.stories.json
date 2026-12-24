@@ -6,7 +6,7 @@
       "offer": "The nights are quieter now, so I can ask you something. There is a chapel in Valeria with half a roof. My first patient is buried behind it. I had no doctor's bag then, only a kitchen knife and hot water. I promised him a light, and then I was busy for years. Take two candles there, at night. Stay until your eyes get used to it.",
       "turnin": "Did the wind blow them out? No? ... He was afraid of the dark, you know. A big man with hands like shovels. He told nobody but me. And now you. Keep it for yourself, runner.",
       "objectives": [
-        { "kind": "PLACE", "item": "candle", "count": 2, "place": "v_chapel", "hold": 4 },
+        { "kind": "PLACE", "item": "candle", "count": 2, "place": "v_chapel", "action": "light" },
         { "kind": "VISIT", "place": "v_chapel", "hold": 20, "cond": [ "night" ] }
       ],
       "reward": { "coins": 90, "xp_tier": "M", "items": [ { "item": "healing_salve", "count": 1 } ] } },
@@ -14,7 +14,7 @@
       "offer": "The Warlord in Valeria has a tent, and in the tent there is a table, and on the table there is a bottle. I think that it is my bottle. I want to know. You can go in and ask him, loudly. Or you go in at night and read the label. How do you like to visit people, youngster?",
       "choices": [
         { "id": "A", "label": "\"I will go in and drink with him.\" Beat the Warlord", "reply": "In by the front. Good. Then do not sit down, my friend, he moves the chairs.", "turnin": "He threw a chair? (the dealer nods, very pleased) He always throws the same chair. I sold him six. Five of them were good.", "objectives": [ { "kind": "BOSS", "target": "scrap_warlord", "count": 1, "maps": [ "valeria" ] } ], "reward": { "coins": 80 } },
-        { "id": "B", "label": "\"I only look at the label.\" Go into his tent at night and get out", "reply": "A quiet guest. Look at the bottles, touch nothing, and come home the same evening.", "turnin": "Mine! With my stamp! And he puts ice in it? ... My friend, I have forgiven that man a lot. But not ice.", "objectives": [ { "kind": "VISIT", "place": "v_warlord_tent", "hold": 8, "cond": [ "night" ] }, { "kind": "EXTRACT", "count": 1, "maps": [ "valeria" ] } ], "reward": { "coins": 50 } }
+        { "id": "B", "label": "\"I only look at the label.\" Go into his tent at night and get out", "reply": "A quiet guest. Look at the bottles, touch nothing, and come home the same evening.", "turnin": "Mine! With my stamp! And he puts ice in it? ... My friend, I have forgiven that man a lot. But not ice.", "objectives": [ { "kind": "VISIT", "place": "v_warlord_tent", "cond": [ "night" ], "action": "read", "thing": "the label" }, { "kind": "EXTRACT", "count": 1, "maps": [ "valeria" ] } ], "reward": { "coins": 50 } }
       ],
       "reward": { "coins": 80, "xp_tier": "L" } },
     { "id": "Q-AD-16-01", "giver": "armor_dealer", "chapter": 16, "rank": 1, "level": 2, "name": "The Morning Round", "type": "MULTI", "maps": [ "valeria" ], "one_raid": true,
@@ -72,7 +72,7 @@
       "offer": "The masks help. Rain would help more. In the Harvest Fields there is a long iron arm that walks in a circle and makes rain. It is so rusty that you hear it scream from the road. And I have nine people with a cough from that dust by now. Put an oil can down at the pivot, somebody out there still turns it. And stay a bit. I want to know if it smells of rain.",
       "turnin": "It does? ... (she opens the tent flap, although there is nothing to see) My mother said rain has no smell, it is only the ground saying thank you. She was not a scientist. But she was never wrong about laundry.",
       "objectives": [
-        { "kind": "PLACE", "item": "oil_can", "count": 1, "place": "h_pivot", "hold": 4 },
+        { "kind": "PLACE", "item": "oil_can", "count": 1, "place": "h_pivot" },
         { "kind": "VISIT", "place": "h_pivot", "hold": 20 }
       ],
       "reward": { "coins": 210, "xp_tier": "L", "items": [ { "item": "focus_stim", "count": 1 } ] } },
@@ -88,7 +88,7 @@
       "offer": "At the road in the Harvest Fields there is a fruit stand with a tin box. No seller, only a sign: 'One coin, please.' As a girl I took a melon there and paid with a button. A button, child! It has bothered me for sixty years. Put a real silver coin in and walk home by the road, like a customer.",
       "turnin": "You paid? And nobody saw you? ... That is what it is for, child. (she laughs quietly) I have robbed customs, banks and one bishop, and I slept like a stone. But that melon! It was not even ripe.",
       "objectives": [
-        { "kind": "PLACE", "item": "silver_coins", "count": 1, "place": "h_fruit_stand", "hold": 5 },
+        { "kind": "PLACE", "item": "silver_coins", "count": 1, "place": "h_fruit_stand" },
         { "kind": "EXTRACT", "count": 1, "maps": [ "fields" ], "place": "h_exit_road" }
       ],
       "reward": { "coins": 200, "xp_tier": "L", "items": [ { "item": "gold_tooth", "count": 1 } ] } },
@@ -97,7 +97,7 @@
       "turnin": "Three hundred and twelve? ... Oh. (she calculates, and then she stops) Yes. That is right. Since nobody works there any more. (she writes it down anyway) Then she has her record after all. She would have baked a cake.",
       "objectives": [
         { "kind": "SEARCH", "count": 3, "maps": [ "industrial" ], "container": "MedicalBox" },
-        { "kind": "VISIT", "place": "i_locker_room", "hold": 15 }
+        { "kind": "VISIT", "place": "i_locker_room", "action": "read", "thing": "the board" }
       ],
       "reward": { "coins": 500, "xp_tier": "L", "items": [ { "item": "medkit", "count": 1 } ] } },
     { "id": "Q-WD-16-03", "giver": "weapon_dealer", "chapter": 16, "rank": 3, "level": 16, "name": "Liquid Courage", "type": "MULTI", "maps": [ "industrial" ],
@@ -128,7 +128,7 @@
       "offer": "I read Ahlers' report about the hedgehog. Four pages. Weight, condition, direction of travel. He stopped an express for it, and then he looked after the family for years, behind the coal yard. It is in the notes: 'No milk. Never milk.' A correct man. Leave two pieces of jerky there and be quiet for a while.",
       "turnin": "Something rustled? How many legs? ... (she takes a fresh card and writes: 'Hedgehog, depot, good appetite') Do not look at me like that. I keep a card for everybody I cannot go and see. This is the first one that I like to read.",
       "objectives": [
-        { "kind": "PLACE", "item": "jerky", "count": 2, "place": "d_coal_yard", "hold": 4 },
+        { "kind": "PLACE", "item": "jerky", "count": 2, "place": "d_coal_yard" },
         { "kind": "VISIT", "place": "d_coal_yard", "hold": 25 }
       ],
       "reward": { "coins": 210, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 1 } ] } },
@@ -152,7 +152,7 @@
       "offer": "Powder is like beer, my friend. It wants a cool cellar, no light, and nobody who fiddles with it. Up on the third floor of the quarry there is a powder magazine. Go in, put your hand on the wall and tell me if it is damp. And three ammunition cans, if you pass some. Do not smoke. I mean it. Not even in thought.",
       "turnin": "Dry as a sermon! And swept? Somebody sweeps there? ... With a broom, in rows, like in a church. (he scratches his beard) You know, a man who blows up a mountain every few minutes, and in between he sweeps the floor. I would have liked to have him in my cellar.",
       "objectives": [
-        { "kind": "VISIT", "place": "k_magazine", "hold": 15 },
+        { "kind": "VISIT", "place": "k_magazine", "action": "inspect", "thing": "the wall" },
         { "kind": "SEARCH", "count": 3, "maps": [ "quarry" ], "container": "AmmoCan" }
       ],
       "reward": { "coins": 320, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 30 } ] } },
@@ -160,8 +160,8 @@
       "offer": "I stopped a truck from that quarry once, soldier. No lights, no plates, one door. The driver said: 'The brakes are good, that is why I still have the door.' I let him go. I think about that. Look into the truck garage, then at the scale on the weighbridge. Then you ride out on a stone truck yourself and tell me about the brakes.",
       "turnin": "There were none. (he nods slowly, as if at a grave) And you still got out? Then the driver knows the road. ... I wrote one ticket in that whole valley. For parking. He paid it in small change, and he had counted it twice.",
       "objectives": [
-        { "kind": "VISIT", "place": "k_garage", "hold": 15 },
-        { "kind": "VISIT", "place": "k_weigh", "hold": 5 },
+        { "kind": "VISIT", "place": "k_garage", "action": "inspect", "thing": "the trucks" },
+        { "kind": "VISIT", "place": "k_weigh", "action": "read", "thing": "the scale" },
         { "kind": "EXTRACT", "count": 1, "maps": [ "quarry" ], "place": "k_exit_truck" }
       ],
       "reward": { "coins": 380, "xp_tier": "XL", "items": [ { "item": "assault_rig", "count": 1 } ] } },
@@ -176,7 +176,7 @@
       "offer": "Hannes Semmel baked for the whole town, and for my ward for nothing. He put a bag at the back door at five in the morning and ran away, so that I could not thank him. A baker of a hundred and twenty kilos, running! Put two bags of sugar on his counter. And then you run away too. That is the tradition.",
       "turnin": "You ran? How far? (she laughs, and it surprises her) ... I caught him once, you know. I had taken off my shoes. He stood there, red as a tomato, and said: 'They were left over.' They were still hot, runner. Nothing that hot is left over.",
       "objectives": [
-        { "kind": "PLACE", "item": "sugar", "count": 2, "place": "t_bakery", "hold": 4 },
+        { "kind": "PLACE", "item": "sugar", "count": 2, "place": "t_bakery" },
         { "kind": "EXTRACT", "count": 1, "maps": [ "oldtown" ] }
       ],
       "reward": { "coins": 350, "xp_tier": "XL", "items": [ { "item": "healing_salve", "count": 2 } ] } },
@@ -184,7 +184,7 @@
       "offer": "This is my alarm clock, soldier. No, not this one, this one works. You need one that does not. Valentin Uhl repaired every clock in that town and never sent a bill, he only asked: 'And what were you late for?' Put an alarm clock on his bench. Then wait until the tower has struck twice, and come home on time.",
       "turnin": "He had a drawer with my name? (he opens the little envelope, there is a wheel in it, as big as a lentil) '1 wheel, police clock. Customer did not come back.' ... I was late for my daughter's birthday. I never told him that. I said it was a traffic accident. I think that he knew.",
       "objectives": [
-        { "kind": "PLACE", "item": "alarm_clock", "count": 1, "place": "t_clockmaker", "hold": 5 },
+        { "kind": "PLACE", "item": "alarm_clock", "count": 1, "place": "t_clockmaker" },
         { "kind": "EXTRACT", "count": 1, "maps": [ "oldtown" ], "cond": [ "bells:2" ] }
       ],
       "reward": { "coins": 400, "xp_tier": "XL", "items": [ { "item": "riot_helmet", "count": 1 } ] } },
@@ -193,14 +193,14 @@
       "turnin": "One glove. A child's glove. (she puts it on the shelf, in front, where one sees it) That is not for sale. ... I have eleven single gloves here. People ask why I do not throw them away. But child, what if somebody comes with the other one?",
       "objectives": [
         { "kind": "SEARCH", "count": 4, "maps": [ "oldtown" ], "container": "Suitcase" },
-        { "kind": "VISIT", "place": "t_tram", "hold": 10 }
+        { "kind": "VISIT", "place": "t_tram", "action": "search" }
       ],
       "reward": { "coins": 390, "xp_tier": "XL", "items": [ { "item": "pearl_necklace", "count": 1 } ] } },
     { "id": "Q-QM-15-07", "giver": "quartermaster", "chapter": 15, "rank": 4, "level": 21, "name": "Old Number Three", "type": "MULTI", "maps": [ "forest" ], "after": [ "Q-QM-09-02" ], "one_raid": true,
       "offer": "I kept the collar. 'Blackpine Rescue, dog number three.' I have looked it up, she found eleven people in the snow. Eleven! And today she is somebody's angry grandmother. Take three pieces of jerky up to the den. Do not wait until she says thank you. And then go home, I will not sew you up for a good deed.",
       "turnin": "She did not growl? She only looked? ... (she hangs the collar on the nail beside her own keys) They learn that, runner. First you look if the man is breathing. Then you get help. She checked you. You passed.",
       "objectives": [
-        { "kind": "PLACE", "item": "jerky", "count": 3, "place": "f_wolf_den", "hold": 4 },
+        { "kind": "PLACE", "item": "jerky", "count": 3, "place": "f_wolf_den" },
         { "kind": "EXTRACT", "count": 1, "maps": [ "forest" ] }
       ],
       "reward": { "coins": 390, "xp_tier": "XL", "items": [ { "item": "trauma_kit", "count": 1 } ] } },
@@ -226,7 +226,7 @@
       "objectives": [
         { "kind": "VISIT", "place": "c_line", "hold": 4, "cond": [ "day" ] },
         { "kind": "VISIT", "place": "c_cafe", "hold": 8, "cond": [ "day" ] },
-        { "kind": "PLACE", "item": "jerky", "count": 1, "place": "c_guest", "hold": 4 }
+        { "kind": "PLACE", "item": "jerky", "count": 1, "place": "c_guest" }
       ],
       "reward": { "coins": 450, "xp_tier": "XL", "items": [ { "item": "focus_stim", "count": 2 } ] } },
     { "id": "Q-WD-16-07", "giver": "weapon_dealer", "chapter": 16, "rank": 4, "level": 25, "name": "Other People's Tools", "type": "MULTI", "maps": [ "checkpoint" ], "after": [ "Q-MAIN-4-03" ],
