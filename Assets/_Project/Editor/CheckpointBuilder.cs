@@ -107,6 +107,7 @@ namespace Dustline.EditorTools
                 Step("dressing", () => PlaceDressing(level.transform));
                 Step("small things", () => PlaceSmallThings(level.transform));
                 Step("backdrop", () => PlaceBackdrop(level.transform));
+                Step("edge", () => MapBorderBuilder.Build(level.transform, Core.SceneNames.RaidCheckpoint));
                 Step("containers", () => PlaceContainers(scene));
             }
             finally

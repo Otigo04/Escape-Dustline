@@ -19,7 +19,8 @@ namespace Dustline.EditorTools
 
         public static void BuildGround(Transform level)
         {
-            float size = SuburbsLayout.Half * 2f + 4f;
+            // the ground beyond it begins right at the edge (MapBorder)
+            float size = SuburbsLayout.Half * 2f;
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "Ground";
             go.transform.SetParent(level, false);
@@ -58,6 +59,8 @@ namespace Dustline.EditorTools
             var skip = System.Array.ConvertAll(patches, x => x.Area);
             foreach (SuburbsLayout.Road road in roads)
             {
+                // out of the map they run on as far as the camera sees
+                Vector2[] line = MapBorder.Onward(road.Points, half, half);
                 bool roundStart = Inside(road.Points[0]), roundEnd = Inside(road.Points[road.Points.Length - 1]);
                 if (road.Kind == RoadKind.Street)
                 {
@@ -65,13 +68,13 @@ namespace Dustline.EditorTools
                     if (!road.HasRaisedSidewalk)
                     {
                         float around = road.Edge == RoadEdge.Verge && road.Sidewalk > 0f ? road.Sidewalk * 2f : frame;
-                        Band(level, $"Ground {frameName} {road.Id}", road.Points, road.Width + around, 0.012f, curb, roundStart, roundEnd);
+                        Band(level, $"Ground {frameName} {road.Id}", line, road.Width + around, 0.012f, curb, roundStart, roundEnd);
                     }
-                    Band(level, $"Ground Road {road.Id}", road.Points, road.Width, 0.016f, asphalt, roundStart, roundEnd);
+                    Band(level, $"Ground Road {road.Id}", line, road.Width, 0.016f, asphalt, roundStart, roundEnd);
                 }
                 else
                 {
-                    Band(level, $"Ground Path {road.Id}", road.Points, road.Width, 0.014f, dirt, roundStart, roundEnd);
+                    Band(level, $"Ground Path {road.Id}", line, road.Width, 0.014f, dirt, roundStart, roundEnd);
                 }
 
                 for (int e = 0; e < 2; e++)
@@ -252,101 +255,6 @@ namespace Dustline.EditorTools
             var sides = new[] { ("N", 0f, h + 0.5f, span, 1f), ("S", 0f, -h - 0.5f, span, 1f), ("E", h + 0.5f, 0f, 1f, span), ("W", -h - 0.5f, 0f, 1f, span) };
             foreach (var (name, x, z, sx, sz) in sides)
                 Slab(level, "Boundary_" + name, x, z, sx, sz, 4f, Material("Greybox_Wall", Color.grey)).GetComponent<Renderer>().enabled = false;
-        }
-
-        // ----- forest around the map -----
-
-        const string ForestMeshAsset = "Assets/_Project/Art/Models/Suburbs/Generated/SuburbsForest.asset";
-        const string ForestFloorPath = "Assets/_Project/Art/Materials/ForestFloor.mat";
-        const float ForestEnd = 98f, TreeSpacing = 2.8f, ForestChunk = 16f;
-
-        // A dense pine wood beyond the edge, merged per patch into one palette-colored mesh, without shadows. On the camera side (-x/-z) the trees stay
-        // low next to the edge, so they never hide the player, as in Valeria.
-        public static void PlantForest(Transform level)
-        {
-            var pine = AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf("Tree_Pine"));
-            if (pine == null)
-            {
-                Debug.LogWarning("Forest: Tree_Pine.fbx is missing, no forest around the suburbs.");
-                return;
-            }
-
-            // every submesh with its own material (kit2 parts carry several materials in one mesh)
-            var parts = new System.Collections.Generic.List<(Mesh mesh, int sub, Matrix4x4 local, Material material)>();
-            foreach (MeshFilter filter in pine.GetComponentsInChildren<MeshFilter>(true))
-            {
-                if (filter.name.StartsWith("COL_"))
-                    continue;
-                Material[] own = filter.GetComponent<MeshRenderer>().sharedMaterials;
-                for (int sub = 0; sub < filter.sharedMesh.subMeshCount; sub++)
-                    parts.Add((filter.sharedMesh, sub, pine.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix,
-                        own[Mathf.Min(sub, own.Length - 1)]));
-            }
-            if (parts.Count == 0)
-                return;
-
-            float start = SuburbsLayout.Half + 1.2f;
-            var chunks = new System.Collections.Generic.Dictionary<(int, int), System.Collections.Generic.Dictionary<Material, System.Collections.Generic.List<CombineInstance>>>();
-            var random = new System.Random(41);
-            float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            int steps = Mathf.CeilToInt(2f * ForestEnd / TreeSpacing);
-            for (int i = 0; i <= steps; i++)
-            {
-                for (int j = 0; j <= steps; j++)
-                {
-                    float x = -ForestEnd + i * TreeSpacing + Next(-0.7f, 0.7f);
-                    float z = -ForestEnd + j * TreeSpacing + Next(-0.7f, 0.7f);
-                    if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) < start)
-                        continue;
-
-                    float height = Next(5f, 8f);
-                    float nearSide = Mathf.Max(-x, -z) - start;
-                    if (nearSide > 0f && Mathf.Max(x, z) < start)
-                        height = Mathf.Min(height, 1.2f + nearSide * 0.9f);
-                    float scale = height / 6.5f;
-                    Matrix4x4 place = Matrix4x4.TRS(new Vector3(x, 0f, z), Quaternion.Euler(0f, Next(0f, 360f), 0f), Vector3.one * scale) *
-                                      Matrix4x4.Rotate(pine.transform.rotation);
-                    var key = (Mathf.FloorToInt(x / ForestChunk), Mathf.FloorToInt(z / ForestChunk));
-                    if (!chunks.TryGetValue(key, out var byMaterial))
-                        chunks[key] = byMaterial = new System.Collections.Generic.Dictionary<Material, System.Collections.Generic.List<CombineInstance>>();
-                    foreach (var (mesh, sub, local, material) in parts)
-                    {
-                        if (!byMaterial.TryGetValue(material, out var list))
-                            byMaterial[material] = list = new System.Collections.Generic.List<CombineInstance>();
-                        list.Add(new CombineInstance { mesh = mesh, subMeshIndex = sub, transform = place * local });
-                    }
-                }
-            }
-
-            var root = new GameObject("Forest").transform;
-            root.SetParent(level, false);
-            var store = SuburbsAssetStore.Create(ForestMeshAsset);
-            foreach (var pair in chunks)
-            {
-                string name = $"Forest {pair.Key.Item1} {pair.Key.Item2}";
-                Mesh mesh = SuburbsPalette.Flatten(name, pair.Value);
-                SuburbsAssetStore.Add(store, mesh);
-
-                var go = new GameObject(name);
-                go.transform.SetParent(root, false);
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var renderer = go.AddComponent<MeshRenderer>();
-                renderer.sharedMaterial = SuburbsPalette.Material;
-                renderer.shadowCastingMode = ShadowCastingMode.Off;
-                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
-            }
-
-            var floor = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            floor.name = "Forest Floor";
-            Object.DestroyImmediate(floor.GetComponent<Collider>());
-            floor.transform.SetParent(root, false);
-            floor.transform.SetPositionAndRotation(new Vector3(0f, -0.05f, 0f), Quaternion.Euler(90f, 0f, 0f));
-            floor.transform.localScale = new Vector3(ForestEnd * 2f + 60f, ForestEnd * 2f + 60f, 1f);
-            var floorMaterial = AssetDatabase.LoadAssetAtPath<Material>(ForestFloorPath);
-            if (floorMaterial != null)
-                floor.GetComponent<MeshRenderer>().sharedMaterial = floorMaterial;
-            floor.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-            AssetDatabase.SaveAssets();
         }
 
         // ----- greybox pieces -----

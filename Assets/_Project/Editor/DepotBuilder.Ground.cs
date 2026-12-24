@@ -21,7 +21,8 @@ namespace Dustline.EditorTools
 
         static void BuildGround(Transform level)
         {
-            float size = Layout.Half * 2f + 4f;
+            // the ground beyond it begins right at the edge (MapBorder)
+            float size = Layout.Half * 2f;
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "Ground";
             go.transform.SetParent(level, false);
@@ -473,64 +474,6 @@ namespace Dustline.EditorTools
                 case GroundMark.Mud: return field ? 0.0117f : 0.024f;
                 default: return 0.024f;
             }
-        }
-
-        const float ForestEnd = 118f, TreeSpacing = 3.6f, ForestChunk = 20f;
-
-        // Woods around the depot, merged per patch, without shadows; low on the camera side.
-        static void PlantForest(Transform level)
-        {
-            var pine = AssetDatabase.LoadAssetAtPath<GameObject>(SuburbsKit.PathOf("Tree_Pine"));
-            if (pine == null)
-            {
-                notes.Add("no model for Tree_Pine, no forest");
-                return;
-            }
-            MeshRenderer[] parts = pine.GetComponentsInChildren<MeshRenderer>(true).Where(r => !r.name.StartsWith("COL_")).ToArray();
-
-            float start = Layout.Half + 1.6f;
-            var chunks = new Dictionary<(int, int), Dictionary<Material, List<CombineInstance>>>();
-            var random = new System.Random(DepotDressing.Seed);
-            float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            int steps = Mathf.CeilToInt(2f * ForestEnd / TreeSpacing);
-            for (int i = 0; i <= steps; i++)
-            for (int j = 0; j <= steps; j++)
-            {
-                float x = -ForestEnd + i * TreeSpacing + Next(-0.9f, 0.9f), z = -ForestEnd + j * TreeSpacing + Next(-0.9f, 0.9f);
-                var flat = new Vector2(x, z);
-                // roads and rails run on through the trees
-                if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) < start || Layout.Roads.Any(r => r.DistanceTo(flat) < r.HalfWidth + 3f) || Layout.Tracks.Any(l => l.DistanceTo(flat) < 3.4f))
-                    continue;
-                float height = Next(5f, 8.5f), nearSide = Mathf.Max(-x, -z) - start;
-                if (nearSide > 0f && Mathf.Max(x, z) < start)
-                    height = Mathf.Min(height, 1.2f + nearSide * 0.9f);
-                Matrix4x4 place = Matrix4x4.TRS(new Vector3(x, 0f, z), Quaternion.Euler(0f, Next(0f, 360f), 0f), Vector3.one * (height / 6.5f)) *
-                                  Matrix4x4.Rotate(pine.transform.rotation);
-                var key = (Mathf.FloorToInt(x / ForestChunk), Mathf.FloorToInt(z / ForestChunk));
-                if (!chunks.TryGetValue(key, out var byMaterial))
-                    chunks[key] = byMaterial = new Dictionary<Material, List<CombineInstance>>();
-                foreach (MeshRenderer part in parts)
-                    DepotFold.Collect(byMaterial, part, part.GetComponent<MeshFilter>().sharedMesh, place * pine.transform.worldToLocalMatrix * part.transform.localToWorldMatrix);
-            }
-
-            Transform root = Group(level, "Forest");
-            foreach (var pair in chunks)
-            {
-                Mesh mesh = SuburbsPalette.Flatten($"Forest {pair.Key.Item1} {pair.Key.Item2}", pair.Value);
-                StoreGround(mesh);
-                DepotFold.Show(root, mesh, SuburbsPalette.Material, ShadowCastingMode.Off);
-            }
-
-            var floor = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            floor.name = "Forest Floor";
-            Object.DestroyImmediate(floor.GetComponent<Collider>());
-            floor.transform.SetParent(root, false);
-            floor.transform.SetPositionAndRotation(new Vector3(0f, -0.05f, 0f), Quaternion.Euler(90f, 0f, 0f));
-            floor.transform.localScale = new Vector3(ForestEnd * 2f + 60f, ForestEnd * 2f + 60f, 1f);
-            var material = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/ForestFloor.mat");
-            if (material != null)
-                floor.GetComponent<MeshRenderer>().sharedMaterial = material;
-            floor.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
     }
 }

@@ -98,6 +98,7 @@ namespace Dustline.EditorTools
                 Step("arena", () => PlaceArena(level.transform));
                 Step("facades", () => PlaceFacades(level.transform));
                 Step("tunnel", () => PlaceTunnel(level.transform));
+                Step("edge", () => MapBorderBuilder.Build(level.transform, Core.SceneNames.RaidOldTown));
                 Step("dressing", () => PlaceDressing(level.transform));
                 Step("containers", () => PlaceContainers(scene));
             }

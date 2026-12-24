@@ -25,6 +25,7 @@ namespace Dustline.EditorTools
         const string SourceScene = "Assets/_Project/Scenes/Raid.unity";
         const string TutorialScene = "Assets/_Project/Scenes/Raid_Tutorial.unity";
         const string TargetScene = "Assets/_Project/Scenes/Raid_Industrial.unity";
+        const string EdgeTexture = "Assets/_Project/Art/Materials/Industrial/IndustrialEdge.png", EdgeMaterial = "Assets/_Project/Art/Materials/Industrial/IndustrialEdge.mat";
         const string NavMeshAsset = "Assets/_Project/Scenes/Raid_Industrial_NavMesh.asset";
         const string ContainerFolder = "Assets/_Project/Prefabs/Containers";
         const string EnemyFolder = "Assets/_Project/Prefabs/Enemies";
@@ -118,6 +119,11 @@ namespace Dustline.EditorTools
                 misfits = IndustrialKit.Misfits.ToArray();
                 IndustrialKit.End();
             }
+
+            // the waste land around the wall, with a palette of its own
+            SuburbsPalette.Begin(EdgeTexture, EdgeMaterial);
+            MapBorderBuilder.Build(level.transform, Core.SceneNames.RaidIndustrial);
+            SuburbsPalette.End();
 
             level.AddComponent<RaidVariants>().Setup(Layout.Variants);
             new GameObject("Floor Tracker").AddComponent<FloorTracker>().transform.SetParent(level.transform, false);

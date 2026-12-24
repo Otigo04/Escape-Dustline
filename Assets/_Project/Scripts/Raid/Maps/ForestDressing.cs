@@ -502,7 +502,7 @@ namespace Dustline.Raid
         static Body[] standing;
 
         // What the layout puts there, for all that grows or was blown there: the roofs, the props, the crates of every variant,
-        // the cabin on its cable and the cliffs behind the edge. Walls are kept free by Stands.
+        // the cabin on its cable. Walls are kept free by Stands.
         public static Body[] Standing()
         {
             if (standing != null)
@@ -514,8 +514,6 @@ namespace Dustline.Raid
                 list.Add(new Body(new PropSpot(p.Piece, p.Position, p.Yaw)));
             foreach (ForestLayout.ContainerSpot c in ForestLayout.Containers)
                 list.Add(new Body($"container {c.Model} at {c.X:0.#},{c.Z:0.#}", c.At, Crate(c.Model), c.Yaw, 0f, 0.8f));
-            foreach (PropSpot cliff in Rim())
-                list.Add(new Body(cliff));
             list.Add(new Body("the way of the gondola", ForestLayout.GondolaWay.center, ForestLayout.GondolaWay.size, 0f, 0f, 12f));
             return standing = list.ToArray();
         }
@@ -581,28 +579,6 @@ namespace Dustline.Raid
             int n = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(from, to) / length));
             for (int i = 0; i < n; i++)
                 spots.Add(new PropSpot(piece, ForestLayout.On(Vector2.Lerp(from, to, (i + 0.5f) / n)), yaw));
-        }
-
-        // Cliffs behind the north and the east edge, where no way leaves the map: outside, so they are only to be seen; their face is -z.
-        public static List<PropSpot> Rim()
-        {
-            var random = new System.Random(Seed + 3);
-            var rim = new List<PropSpot>();
-            float deep = ForestKit.Info("Forest_Cliff_A").Size.z, width = ForestKit.Info("Forest_Cliff_A").Size.x, line = ForestLayout.Half + 1.2f + deep * 0.5f;
-            for (int side = 0; side < 2; side++)
-                for (float d = -ForestLayout.Half + width * 0.5f; d < ForestLayout.Half; d += width - 0.3f)
-                {
-                    Vector2 at = side == 0 ? new Vector2(d, line) : new Vector2(line, d);
-                    // rock and wood take turns
-                    if (Noise(at + new Vector2(31f, 7f), 26f) < 0.3f || side == 1 && Mathf.Abs(at.y - ForestPlan.GondolaStop.z) < 14f)
-                        continue;
-                    bool way = false;
-                    foreach (SuburbsLayout.Road road in ForestLayout.Roads)
-                        way |= road.DistanceTo(at) < road.HalfWidth + width * 0.5f + 1f;
-                    if (!way)
-                        rim.Add(new PropSpot(random.Next(2) == 0 ? "Forest_Cliff_A" : "Forest_Cliff_B", ForestLayout.On(at), side == 0 ? 0f : 90f));
-                }
-            return rim;
         }
     }
 }
