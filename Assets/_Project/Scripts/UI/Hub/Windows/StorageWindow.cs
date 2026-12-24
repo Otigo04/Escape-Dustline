@@ -148,15 +148,16 @@ namespace Dustline.UI
             return rows;
         }
 
-        internal static string SlotIconName(EquipSlot slot)
+        // The painted outline (Resources/Icons) of an empty slot: every one of them blue and dashed, never the icon of an item.
+        public static string SlotIconName(EquipSlot slot)
         {
             switch (slot)
             {
                 case EquipSlot.Weapon: return "slot_weapon";
-                case EquipSlot.Optic: return "scope_reddot";
+                case EquipSlot.Optic: return "slot_optic";
                 case EquipSlot.Head: return "slot_head";
                 case EquipSlot.Body: return "slot_body";
-                case EquipSlot.Backpack: return "tab_backpack";
+                case EquipSlot.Backpack: return "slot_backpack";
                 default: return "slot_feet";
             }
         }

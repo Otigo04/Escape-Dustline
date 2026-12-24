@@ -910,9 +910,9 @@ Der Anzug für den schlimmsten Tag: Die Polizei hatte genau einen Juggernaut. De
 | `Q-AD-07-02` | Under Load | 24 | 4 Raids mit 8+ Raider mit Assault Rig am Körper (Industrial) | 2200 Coins, XP Boss, Military Ruck | `Q-AD-07-01` |
 | `Q-AD-07-03` | Steel for One Man | 26 | 2× Composite Plate abgeben; 3× Metal Plate abgeben; 2× Charge Coil abgeben | 800 Coins, XP Boss | `Q-AD-07-02` |
 | `Q-AD-07-04` | Foundation | 28 | 3 Raids in Folge mit 8+ Raider mit Heavy Boots am Körper (Industrial) | 1500 Coins, XP Boss, Juggernaut Boots | `Q-AD-07-03` |
-| `Q-AD-07-05` | Head Held High | 31 | The Foreman besiegen nachts, mit Juggernaut Boots am Körper | 750 Coins, XP Boss, Juggernaut Helm | `Q-AD-07-04` |
-| `Q-AD-07-06` | The Worst Day | 35 | The Dynamo besiegen mit Juggernaut Boots + Juggernaut Helm am Körper; The Compactor besiegen mit Juggernaut Boots + Juggernaut Helm am Körper; 10 Veteranen oder Champions mit Juggernaut Boots + Juggernaut Helm am Körper (Industrial) | 4000 Coins, XP Boss + 4000, Juggernaut Suit, Titel „Juggernaut“ | `Q-AD-07-05` |
-| `Q-AD-07-07` | The Wall | 38 | 5 Raids in Folge mit 10+ Kills mit Juggernaut Suit + Juggernaut Helm + Juggernaut Boots am Körper (Industrial) | 6500 Coins, XP Boss + 8000, 5× Iron Stim, Titel „The Wall“ | `Q-AD-07-06` |
+| `Q-AD-07-05` | Head Held High | 31 | The Foreman besiegen nachts, mit Juggernaut Boots am Körper | 750 Coins, XP Boss, Juggernaut Helmet | `Q-AD-07-04` |
+| `Q-AD-07-06` | The Worst Day | 35 | The Dynamo besiegen mit Juggernaut Boots + Juggernaut Helmet am Körper; The Compactor besiegen mit Juggernaut Boots + Juggernaut Helmet am Körper; 10 Veteranen oder Champions mit Juggernaut Boots + Juggernaut Helmet am Körper (Industrial) | 4000 Coins, XP Boss + 4000, Juggernaut Suit, Titel „Juggernaut“ | `Q-AD-07-05` |
+| `Q-AD-07-07` | The Wall | 38 | 5 Raids in Folge mit 10+ Kills mit Juggernaut Suit + Juggernaut Helmet + Juggernaut Boots am Körper (Industrial) | 6500 Coins, XP Boss + 8000, 5× Iron Stim, Titel „The Wall“ | `Q-AD-07-06` |
 
 ### 8.8 Kapitel 8 – „Im Korn“ (Rang 2 bis 3, Level 8 bis 20, Harvest Fields)
 

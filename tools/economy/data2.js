@@ -86,7 +86,7 @@
     I("silent_soles", "Silent Soles", "Equipment", 2, [], "2x2", 1, 180, 720, A("Füße · 4 % Schutz · Schritte −40 % Lärm", "Felt-wrapped and smug about it.")),
     I("night_ops_helmet", "Night Ops Helmet", "Equipment", 3, ["Electric"], "2x2", 1, 520, 2000, A("Kopf · 18 % Schutz · Nachtsicht eingebaut", "Own the dark.")),
     I("assault_rig", "Assault Rig", "Equipment", 3, [], "2x3", 1, 580, 2300, A("Körper · 26 % Schutz · +2 Schnellplätze", "Plates, pouches, purpose.")),
-    I("juggernaut_helm", "Juggernaut Helm", "Equipment", 4, [], "2x2", 1, 1500, 0, A("Kopf · 25 % Schutz · −5 % Tempo", "Visibility: optional.")),
+    I("juggernaut_helm", "Juggernaut Helmet", "Equipment", 4, [], "2x2", 1, 1500, 0, A("Kopf · 25 % Schutz · −5 % Tempo", "Visibility: optional.")),
     I("juggernaut_suit", "Juggernaut Suit", "Equipment", 4, [], "3x3", 1, 1600, 0, A("Körper · 40 % Schutz · −12 % Tempo", "Walk slowly. Carry nothing small.")),
     I("exo_greaves", "Exo Greaves", "Equipment", 4, ["Electric"], "2x2", 1, 1500, 0, A("Füße · 10 % Schutz · Ausweichen −1 s Abklingzeit", "Pre-war servos. Post-war attitude.")),
     I("welding_mask", "Foreman's Welding Mask", "Equipment", 5, ["Trophy"], "2x2", 1, 4800, 0, A("Kopf · 30 % Schutz · immun gegen Blenden und Feuer", "The last thing many workers saw."), { boss: "The Foreman (Industrial)" }),

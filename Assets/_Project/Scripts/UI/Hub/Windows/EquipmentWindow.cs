@@ -58,7 +58,7 @@ namespace Dustline.UI
             if (item == null)
             {
                 card.AddToClassList("empty");
-                Sprite outline = UiKit.UiIcon(SlotIconName(slot));
+                Sprite outline = UiKit.UiIcon(StorageWindow.SlotIconName(slot));
                 if (outline != null)
                     card.Add(UiKit.Icon(outline, "slot-icon", "outline"));
                 card.Add(UiKit.Text("Empty", "slot-empty"));
@@ -93,19 +93,6 @@ namespace Dustline.UI
             stats.Add(Stat("Range", $"{w.Range * (1f + equipment.Modifiers.Capped.Range):0} m"));
         }
 
-        static string SlotIconName(EquipSlot slot)
-        {
-            switch (slot)
-            {
-                case EquipSlot.Weapon: return "slot_weapon";
-                case EquipSlot.Optic: return "scope_reddot";
-                case EquipSlot.Head: return "slot_head";
-                case EquipSlot.Body: return "slot_body";
-                case EquipSlot.Backpack: return "tab_backpack";
-                default: return "slot_feet";
-            }
-        }
-
         static string StatIconName(string label)
         {
             switch (label)
@@ -135,19 +122,21 @@ namespace Dustline.UI
         {
             if (item.EquipSlot == EquipSlot.Backpack && !Ctx.State.CanSwitchBackpack(item))
             {
-                Ctx.Toast("Empty your backpack first");
+                Ctx.Toast("No room: empty your backpack or your storage first");
                 return;
             }
 
+            ItemDefinition old = Ctx.State.Equipment.Get(item.EquipSlot);
             EquipResult result = Ctx.State.Equipment.Equip(item, Ctx.State.Storage);
-            Ctx.Toast(result == EquipResult.Ok ? $"Equipped {item.DisplayName}" : Equipment.Describe(result));
+            Ctx.Toast(result != EquipResult.Ok ? Equipment.Describe(result)
+                : old != null ? $"Equipped {item.DisplayName}, {old.DisplayName} is in your storage" : $"Equipped {item.DisplayName}");
         }
 
         void Unequip(EquipSlot slot)
         {
             if (slot == EquipSlot.Backpack && !Ctx.State.CanSwitchBackpack(null))
             {
-                Ctx.Toast("Empty your backpack first");
+                Ctx.Toast("No room: empty your backpack or your storage first");
                 return;
             }
 

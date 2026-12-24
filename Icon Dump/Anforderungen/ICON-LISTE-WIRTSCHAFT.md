@@ -268,7 +268,7 @@ Wie die bisherigen Rüstungs-Icons.
 | `military_ruck.png` | Military Ruck | Epic | Großer Militärrucksack mit Außentaschen, Schlafsack obenauf geschnallt. | |
 | `night_ops_helmet.png` | Night Ops Helmet | Epic | Taktischer Helm mit hochgeklapptem Nachtsichtgerät, Linsen leuchten grün. | |
 | `exo_greaves.png` | Exo Greaves | Legendary | Mechanische Beinschienen mit Servos, Kolben und kleinen blauen Lichtern. | |
-| `juggernaut_helm.png` | Juggernaut Helm | Legendary | Massiver geschlossener Stahlhelm mit schmalem Sehschlitz und Nieten. | |
+| `juggernaut_helm.png` | Juggernaut Helmet | Legendary | Massiver geschlossener Stahlhelm mit schmalem Sehschlitz und Nieten. | |
 | `juggernaut_suit.png` | Juggernaut Suit | Legendary | Sehr schwerer Schutzanzug aus dicken Stahlplatten über Stoff, wuchtige Schultern. | |
 | `mule_frame.png` | Mule Frame | Legendary | Tragegestell aus Metallrohr, beladen mit Kisten und Säcken, festgezurrt. | |
 

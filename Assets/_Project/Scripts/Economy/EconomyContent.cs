@@ -382,7 +382,7 @@ namespace Dustline.Economy
                 EquipSlot.Head, 0.08f, "Gear_Helm_Gas", "#4E5A3C", 0, 0, new GearModifiers { Healing = 0.15f }),
             new Wearable(new Item("night_ops_helmet", "Item_NightOpsHelmet", "Night Ops Helmet", ItemCategory.Equipment, Rarity.Epic, ItemTag.Electric, 2, 2, 1, 520, 2000, "work_helmet", "Own the dark."),
                 EquipSlot.Head, 0.18f, "Gear_Helm_Night", "#39423A", 0, 0, new GearModifiers { Spread = 0.12f, Noise = 0.1f }),
-            new Wearable(new Item("juggernaut_helm", "Item_JuggernautHelm", "Juggernaut Helm", ItemCategory.Equipment, Rarity.Legendary, ItemTag.None, 2, 2, 1, 1500, 0, "work_helmet", "Visibility: optional."),
+            new Wearable(new Item("juggernaut_helm", "Item_JuggernautHelm", "Juggernaut Helmet", ItemCategory.Equipment, Rarity.Legendary, ItemTag.None, 2, 2, 1, 1500, 0, "work_helmet", "Visibility: optional."),
                 EquipSlot.Head, 0.25f, "Gear_Helm_Jugg", "#7A5A2E", 0, 0, new GearModifiers { MoveSpeed = -0.05f, Search = -0.1f }),
             new Wearable(new Item("sneakers", "Item_Sneakers", "Sneakers", ItemCategory.Equipment, Rarity.Common, ItemTag.None, 2, 2, 1, 12, 48, "trail_boots", "Laces optional. Running is not."),
                 EquipSlot.Feet, 0.02f, "Gear_Boots_Runner", "#B8443A", 0, 0, new GearModifiers { MoveSpeed = 0.05f }),

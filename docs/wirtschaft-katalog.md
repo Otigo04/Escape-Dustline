@@ -186,7 +186,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 | Night Ops Helmet | `night_ops_helmet` | Epic | Elektrik | Kopf · 18 % Schutz · Nachtsicht eingebaut | 2x2 | 1 | 520 | 2000 | **neu** |
 | Assault Rig | `assault_rig` | Epic | – | Körper · 26 % Schutz · +2 Schnellplätze | 2x3 | 1 | 580 | 2300 | **neu** |
 | Warlord Plate | `warlord_plate` | Epic | – | – | 2x3 | 1 | 600 | 3800 → 2400 | **geändert** |
-| Juggernaut Helm | `juggernaut_helm` | Legendary | – | Kopf · 25 % Schutz · −5 % Tempo | 2x2 | 1 | 1500 | – | **neu** |
+| Juggernaut Helmet | `juggernaut_helm` | Legendary | – | Kopf · 25 % Schutz · −5 % Tempo | 2x2 | 1 | 1500 | – | **neu** |
 | Exo Greaves | `exo_greaves` | Legendary | Elektrik | Füße · 10 % Schutz · Ausweichen −1 s Abklingzeit | 2x2 | 1 | 1500 | – | **neu** |
 | Juggernaut Suit | `juggernaut_suit` | Legendary | – | Körper · 40 % Schutz · −12 % Tempo | 3x3 | 1 | 1600 | – | **neu** |
 | Foreman's Welding Mask | `welding_mask` | Unique | Trophäe | Kopf · 30 % Schutz · immun gegen Blenden und Feuer | 2x2 | 1 | 4800 | – | **neu** |
@@ -200,7 +200,7 @@ Tags: Werkzeug (`Tools`), Elektrik (`Electric`), Chemie (`Chemical`), Medizin (`
 - *Ghillie Poncho:* „You are a bush now.“
 - *Night Ops Helmet:* „Own the dark.“
 - *Assault Rig:* „Plates, pouches, purpose.“
-- *Juggernaut Helm:* „Visibility: optional.“
+- *Juggernaut Helmet:* „Visibility: optional.“
 - *Exo Greaves:* „Pre-war servos. Post-war attitude.“
 - *Juggernaut Suit:* „Walk slowly. Carry nothing small.“
 - *Foreman's Welding Mask:* „The last thing many workers saw.“
@@ -835,7 +835,7 @@ Erlaubt: Warenwert zwischen 1,1× Verkaufswert des Ergebnisses und 0,7× Münzpr
 | – | Fusion Cell | 1 Survey Drive, 1 Night Vision Tube | 720 | 572–∞ | 1 je Nachschub | ok | neu |
 | – | 20× Kristalle | 1 Survey Drive | 480 | – | 1 je Nachschub | ok | neu |
 | – | Kosmetik: Caravan Duster | 2 Raider Ledger | 300 | – | 1 je Nachschub | ok | neu |
-| – | Juggernaut Helm | 1 Captain's Signet, 2 Composite Plate | 1760 | 1651–∞ | 1 je Nachschub | ok | neu |
+| – | Juggernaut Helmet | 1 Captain's Signet, 2 Composite Plate | 1760 | 1651–∞ | 1 je Nachschub | ok | neu |
 | – | Juggernaut Suit | 1 Warlord's Crown, 1 Composite Plate, 1 Mechanic Toolkit | 1850 | 1761–∞ | 1 je Nachschub | ok | neu |
 | – | Stash Map: Industrial | 1 Raider Ledger, 1 Encrypted Phone | 220 | 210–∞ | 1 je Nachschub | ok | neu |
 | – | Blueprint: Longshot .50 | 1 Survey Drive, 1 Encrypted Phone, 1 Raider Ledger | 700 | 638–∞ | 1 je Nachschub | ok | neu |

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_JuggernautHelm
   m_EditorClassIdentifier: Dustline::Dustline.Loot.ItemDefinition
   id: juggernaut_helm
-  displayName: Juggernaut Helm
+  displayName: Juggernaut Helmet
   category: 3
   rarity: 4
   tags: 0
