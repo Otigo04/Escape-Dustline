@@ -74,7 +74,7 @@ namespace Dustline.Raid
                 d.Chess(0f, 0.6f, 0f, 0f);
                 d.Solid(0f, 0f, 0.6f, 0.6f, 0.7f);
             });
-            yield return new Scene("in_stilt_10", Zone.StiltVillage, -82.8f, 81.6f, "The other board. Black has thought about it since June.", (s, d) =>
+            yield return new Scene("in_stilt_10", Zone.StiltVillage, -80.85f, 83.7f, "The other board. Black has thought about it since June.", (s, d) =>
             {
                 d.Drum(0f, 0f, 0f, 0.3f, 0.62f, "buoy", 10);
                 d.Chess(0f, 0.62f, 0f, 45f);

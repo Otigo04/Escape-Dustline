@@ -74,8 +74,8 @@ namespace Dustline.Raid
         public static ContainerSpot[] Containers => ownContainers ??= new ContainerSpot[]
         {
             // the village on stilts: one thing in each hut, and what stands on the walks
-            C("Suitcase", -102.6f, 52f, 180f), C("MedicalBox", -86.2f, 50.6f, 180f), C("Footlocker", -74f, 52f, 90f), C("Toolbox", -103f, 61.8f, 270f), C("SupplyCrate", -102.2f, 69f, 270f),
-            C("Suitcase", -72f, 60.8f, 270f), C("AmmoCan", -74f, 66.95f, 0f), C("Footlocker", -84.4f, 72.2f, 180f), C("DuffelBag", -99.6f, 82.6f, 180f), C("WeaponCase", -81.5f, 83.6f, 180f), C("Toolbox", -73.4f, 84f, 180f),
+            C("Suitcase", -102.6f, 52f, 180f), C("MedicalBox", -86.2f, 50.6f, 180f), C("Footlocker", -74f, 52f, 90f), C("Toolbox", -103f, 61.8f, 270f), C("SupplyCrate", -104.95f, 71.7f, 180f),
+            C("Suitcase", -72f, 60.8f, 270f), C("AmmoCan", -74f, 66.95f, 0f), C("Footlocker", -84.4f, 72.2f, 180f), C("DuffelBag", -99.6f, 82.6f, 180f), C("WeaponCase", -84.42f, 81f, 90f), C("Toolbox", -73.4f, 84f, 180f),
             C("Toolbox", -109.4f, 91.4f, 180f), C("Suitcase", -85.2f, 87f, 270f), C("Footlocker", -109.3f, 55f, 90f), C("ScrapPile", -77.8f, 73f, 270f), C("DuffelBag", -84.1f, 62.3f, 270f),
             // the mole and the lighthouse
             C("Toolbox", -73.4f, 22.8f, 180f), C("AmmoCan", -67.4f, 15.4f), C("Footlocker", -105.1f, 20.9f, 90f), C("SupplyCrate", -104.7f, 20.9f, 90f, 1), C("WeaponCase", -101.1f, 21.7f, 270f, 2),
