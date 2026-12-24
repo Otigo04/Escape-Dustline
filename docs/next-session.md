@@ -27,8 +27,11 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Neu beim Bauen:** `Build Keys` und `Build Raider Camps` sind nötig. `Plant Forest Around Raid Map` nicht mehr ausführen, es holt den alten Wald zurück. `Audit All Maps` meldet jetzt auch ROOM, DOOR, STAIR und INWALL.
 - **Porträts** von Mara, Quartermaster und Scrap Dealer sind gezeichnet; `Render NPC Portraits` lässt sie in Ruhe.
 
-## 24.12. abends: vierte Runde (Branch `feedback-0.6.1`, nicht gepusht)
+## 24.12. abends: vierte Runde (Branch `feedback-0.6.1`, gepusht, hier weitermachen)
 
+- **Als Nächstes:** alle EditMode-Tests laufen lassen (zuletzt 3075 grün, das war vor den Events; danach nur Event- und Cheat-Tests, 33 grün, und danach kam noch die Bretter-Korrektur), Suburbs-Events im Spiel ansehen, Heuwagen bis zum Ende rollen lassen (Kiste am Schluss), dann Handy-Version bauen und die Bildrate messen. Merge nach `main` erst auf Orhans Ansage.
+- **Events in Valeria und Suburbs:** je 5, zwei pro Raid (`Raid/Valeria`, `Raid/Suburbs`, `Raid/Places`). Alle fünf in Valeria liefen im Spiel, die in Suburbs hat noch niemand gesehen. Heuwagen und Eiswagen fahren verstreute Bretter um (`PlaceRide.Smash`). Zum Testen: Cheat-Menü, Reiter Events.
+- **Beobachten:** ob das Knacken beim Laden noch einmal kommt, und wenn ja, wann genau.
 - **Baupläne** (`Economy/BlueprintPlan.cs`, `Build Blueprints`): 10 Stück, lernen im Lager, Rezept braucht Schmiede-Level. `EconomyContent.cs` nicht neu erzeugen, der Generator kennt den Stand nicht mehr. Wer noch auf Dietrich oder Schatzkarte wartet, bekommt Rauch- oder Blendgranate (`QuestBook.Instead`).
 - **Leute in Häusern:** Anteil je Schwierigkeit in `DifficultyRules.Homes`; Valeria gemessen 10 von 24 Häusern, Suburbs 22 von 54. Wer weiter als 30 m weg ist, schläft.
 - **Tiere** prüfen Boden und Weg gegen Dinge ohne Collider (`Raid/Maps/AnimalGround.cs`).
