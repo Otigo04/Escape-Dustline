@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEngine;
 using Box = Dustline.Raid.DepotCheck.Box;
@@ -432,4 +431,3 @@ namespace Dustline.Raid
         }
     }
 }
-#endif

@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -263,4 +262,3 @@ namespace Dustline.Raid
         }
     }
 }
-#endif
