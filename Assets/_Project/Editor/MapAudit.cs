@@ -356,7 +356,7 @@ namespace Dustline.EditorTools
         // The ground from above in small cells: the two upper surfaces of different color must be a millimeter apart.
         static void Layers(StringBuilder text)
         {
-            const float Fine = 0.25f, Apart = 0.0009f, Highest = 0.6f;
+            const float Fine = 0.25f, Apart = 0.0009f, Highest = 0.6f, BesideX = 0.0371f, BesideZ = 0.0793f;
             var top = new Dictionary<Vector2Int, (float y, int look, string name)>();
             var below = new Dictionary<Vector2Int, (float y, int look, string name)>();
             foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
@@ -392,12 +392,12 @@ namespace Dustline.EditorTools
                             int look = material == null ? 0 : material.GetHashCode();
                             if (palette)
                                 look = look * 31 + Mathf.FloorToInt(uv[part[t]].x * 32f) + 32 * Mathf.FloorToInt(uv[part[t]].y * 32f);
-                            int x0 = Mathf.CeilToInt(Mathf.Min(a.x, b.x, c.x) / Fine), x1 = Mathf.FloorToInt(Mathf.Max(a.x, b.x, c.x) / Fine);
-                            int z0 = Mathf.CeilToInt(Mathf.Min(a.z, b.z, c.z) / Fine), z1 = Mathf.FloorToInt(Mathf.Max(a.z, b.z, c.z) / Fine);
+                            int x0 = Mathf.CeilToInt((Mathf.Min(a.x, b.x, c.x) - BesideX) / Fine), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x, c.x) - BesideX) / Fine);
+                            int z0 = Mathf.CeilToInt((Mathf.Min(a.z, b.z, c.z) - BesideZ) / Fine), z1 = Mathf.FloorToInt((Mathf.Max(a.z, b.z, c.z) - BesideZ) / Fine);
                             for (int x = x0; x <= x1; x++)
                                 for (int z = z0; z <= z1; z++)
                                 {
-                                    float px = x * Fine, pz = z * Fine;
+                                    float px = x * Fine + BesideX, pz = z * Fine + BesideZ;
                                     float Edge(Vector3 p, Vector3 q) => (q.z - p.z) * (px - p.x) - (q.x - p.x) * (pz - p.z);
                                     if (Edge(a, b) < 0f || Edge(b, c) < 0f || Edge(c, a) < 0f)
                                         continue;
@@ -433,7 +433,7 @@ namespace Dustline.EditorTools
             foreach (List<Vector3Int> group in Clusters(close.Keys, 1).Where(g => g.Count >= 3).OrderByDescending(g => g.Count))
             {
                 Vector3Int middle = group[group.Count / 2];
-                text.AppendLine($"LAYERS\t{Say(new Vector3(middle.x * Fine, 0f, middle.z * Fine))}\t{group.Count * Fine * Fine:0.0} m2\t{string.Join(" | ", group.Select(k => close[k]).Distinct().Take(3))}");
+                text.AppendLine($"LAYERS\t{Say(new Vector3(middle.x * Fine + BesideX, 0f, middle.z * Fine + BesideZ))}\t{group.Count * Fine * Fine:0.0} m2\t{string.Join(" | ", group.Select(k => close[k]).Distinct().Take(3))}");
             }
         }
 
