@@ -89,13 +89,42 @@ namespace Dustline.Tests
             var state = new GameState(0, 0);
             state.Renown.Restore(10, 200, 50_000);
             state.Storage.Add(gold, 1);
+            state.SetRenownIntro(RenownIntroStep.Read);
             Assert.AreEqual(1030, state.SellFromStorage(gold, 1));
 
             GameState loaded = GameState.FromSaveData(JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(state.ToSaveData())), null);
             Assert.AreEqual(10, loaded.Renown.Level);
             Assert.AreEqual(200, loaded.Renown.Progress);
             Assert.AreEqual(50_000, loaded.Renown.TotalDonated);
+            Assert.AreEqual(RenownIntroStep.Read, loaded.RenownIntro);
             Object.DestroyImmediate(gold);
+        }
+
+        [Test]
+        public void Intro_ComesAtLevelFive_Once()
+        {
+            var none = new Renown();
+            Assert.IsFalse(RenownIntro.Open(4, none));
+            Assert.IsFalse(RenownIntro.Mention(RenownIntroStep.Hint, 4, none));
+            Assert.IsTrue(RenownIntro.Open(5, none));
+            Assert.IsTrue(RenownIntro.Mention(RenownIntroStep.Hint, 5, none));
+            // the line is gone, the dot stays until the page was read
+            Assert.IsFalse(RenownIntro.Mention(RenownIntroStep.Read, 5, none));
+            Assert.IsTrue(RenownIntro.Waiting(RenownIntroStep.Read, 5, none));
+            Assert.IsFalse(RenownIntro.Waiting(RenownIntroStep.Over, 5, none));
+            Assert.IsFalse(RenownIntro.Explain(RenownIntroStep.Over));
+            Assert.AreEqual(RenownIntroStep.Over, RenownIntro.Read(99));
+        }
+
+        [Test]
+        public void Intro_TakesNothingFromWhoeverGaveBefore()
+        {
+            var renown = new Renown();
+            renown.Restore(0, 100, 100);
+            Assert.IsTrue(RenownIntro.Open(1, renown));
+            Assert.IsFalse(RenownIntro.Mention(RenownIntroStep.Hint, 9, renown));
+            Assert.IsFalse(RenownIntro.Waiting(RenownIntroStep.Hint, 9, renown));
+            Assert.IsTrue(RenownIntro.Explain(RenownIntroStep.Hint), "the page still explains itself once");
         }
     }
 }

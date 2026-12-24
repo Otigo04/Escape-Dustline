@@ -860,7 +860,7 @@ namespace Dustline.UI
             shownLevel = profile.Level;
 
             RefreshCarried();
-            campDot.style.display = CampWindow.AnyUpgradeReady(state) ? DisplayStyle.Flex : DisplayStyle.None;
+            campDot.style.display = CampWindow.AnyUpgradeReady(state) || CampWindow.RenownWaiting(state) ? DisplayStyle.Flex : DisplayStyle.None;
             bool waiting = state.TutorialDone && state.CampStep >= (int)CampStep.Done &&
                 (ProfileWindow.JournalWaiting() || ProfileWindow.CodexWaiting(state));
             profileDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;

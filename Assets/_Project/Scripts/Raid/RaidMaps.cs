@@ -17,6 +17,7 @@ namespace Dustline.Raid
         // the name on the signpost of the world map, at most 14 letters
         public string Short;
         public string Tagline;
+        // at most RaidPanelLayout.LongestDescription letters, so it is whole on every phone
         public string Description;
         public RaidDifficulty Difficulty;
         public string Enemies;
@@ -60,8 +61,7 @@ namespace Dustline.Raid
             {
                 Id = "valeria", Name = "Valeria Village", Short = "Valeria", EnemiesMin = 8, EnemiesMax = 14, UnlockLevel = 1, Pin = new UnityEngine.Vector2(0.0907f, 0.6651f),
                 Tagline = "A farm, a chapel and an old guard post",
-                Description = "A farming village in the valley, where your truck went off the road. Scavengers by the crash, a farm and a chapel, " +
-                              "the ruin with its cellar and an old guard post. The Scrap Warlord keeps a camp at the far end.",
+                Description = "A farming village where your truck went off the road. Scavengers by the crash, a farm, a chapel, a ruin with a cellar. The Scrap Warlord camps at the far end.",
                 Difficulty = RaidDifficulty.Easy, Enemies = "Scavengers and a few raiders", Boss = "Scrap Warlord",
                 Scene = Dustline.Core.SceneNames.Raid,
                 Clock = new RaidClockSettings { Minutes = 12f, WaveEvery = 90f, WaveSize = 2, OvertimeEvery = 30f, OvertimeWaveSize = 3, MaxAlive = 8 },
@@ -73,8 +73,7 @@ namespace Dustline.Raid
             {
                 Id = "suburbs", Name = "Tungelheim Suburbs", Short = "Suburbs", EnemiesMin = 12, EnemiesMax = 18, UnlockLevel = 4, Pin = new UnityEngine.Vector2(0.2551f, 0.7259f),
                 Tagline = "Rows of houses, cars and crossfire",
-                Description = "Streets and gardens, a lot of cover and a lot of raiders. Houses you can walk into, a supermarket, a school and a gated block at the far end where the Block Captain sits. " +
-                              "Better crates, tougher fights.",
+                Description = "Streets, gardens, a supermarket, a school, and houses you can walk into. Better crates, tougher fights. The Block Captain sits in the gated block at the far end.",
                 Difficulty = RaidDifficulty.Medium, Enemies = "Raiders in squads", Boss = "Block Captain",
                 Scene = Dustline.Core.SceneNames.RaidSuburbs,
                 Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
@@ -103,8 +102,7 @@ namespace Dustline.Raid
             {
                 Id = "industrial", Name = "Tungelheim Industrial Zone", Short = "Industrial", EnemiesMin = 16, EnemiesMax = 24, UnlockLevel = 10, Pin = new UnityEngine.Vector2(0.4063f, 0.9012f),
                 Tagline = "Factories, rails and rich crates",
-                Description = "Rusted factories, a rail yard, a power plant and a smelter that never goes cold. Halls with upper floors, machines that still run " +
-                              "and three bosses. Only the best geared come back from here.",
+                Description = "Rusted factories, a rail yard, a power plant and a smelter that never goes cold. Upper floors, machines that still run and three bosses. Bring your best gear.",
                 Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, heavy armor",
                 Boss = "The Foreman, The Dynamo, The Compactor",
                 Scene = Dustline.Core.SceneNames.RaidIndustrial,
@@ -141,8 +139,7 @@ namespace Dustline.Raid
             {
                 Id = "harbor", Name = "Rust Harbor", Short = "Harbor", EnemiesMin = 18, EnemiesMax = 26, UnlockLevel = 15, Pin = new UnityEngine.Vector2(0.5733f, 0.6675f),
                 Tagline = "Take the boat, mind the jungle",
-                Description = "A harbor around its basin, and the quickest way across is the boat you steer yourself. A freighter with its lamps still on, a street of neon, a village on stilts, a casino that floats. " +
-                              "And a forest that came with the bananas. Do not feel safe because it got quiet.",
+                Description = "The quickest way across the basin is the boat you steer yourself. A freighter, a neon street, a floating casino and a jungle. Do not feel safe because it got quiet.",
                 Difficulty = RaidDifficulty.Hard, Enemies = "Raiders and elite guards", Boss = "The Dschungelmungel",
                 Scene = Dustline.Core.SceneNames.RaidHarbor,
                 // no waves, not even when the time is up
@@ -153,8 +150,7 @@ namespace Dustline.Raid
             {
                 Id = "oldtown", Name = "Old Tungelheim", Short = "Old Town", EnemiesMin = 18, EnemiesMax = 26, UnlockLevel = 17, Pin = new UnityEngine.Vector2(0.4155f, 0.4688f),
                 Tagline = "House to house below the town hall",
-                Description = "Three towns on top of each other: roofs with bridges and long jumps, flats somebody left in a hurry, a tram tunnel below. " +
-                              "While the clock of the town hall strikes, nobody hears your shots. Do not feel safe because it got quiet.",
+                Description = "Roofs with bridges, flats left in a hurry, a tram tunnel below. While the town hall clock strikes, nobody hears your shots. Do not feel safe because it got quiet.",
                 Difficulty = RaidDifficulty.Hard, Enemies = "Elite raiders, snipers on the roofs", Boss = "The Bullnuss",
                 Scene = Dustline.Core.SceneNames.RaidOldTown,
                 // no waves, not even when the time is up: the storm is all that pushes (StormToll)
@@ -165,7 +161,7 @@ namespace Dustline.Raid
             {
                 Id = "forest", Name = "Blackpine Forest", Short = "Blackpine", EnemiesMin = 17, EnemiesMax = 25, UnlockLevel = 18, Pin = new UnityEngine.Vector2(0.2551f, 0.4523f),
                 Tagline = "High in the north, where the winter stayed",
-                Description = "A cold plateau above the old town, in the shadow of the mountains. Down in the valley the wheat is ripe, up here the snow never left. Footprints show who passed and how long ago. The hunting lodge in the clearing belongs to a man who does not like guests.",
+                Description = "A cold plateau where the snow never left. Footprints show who passed and how long ago. The hunting lodge belongs to a man who does not like guests.",
                 LootLevel = 6, Difficulty = RaidDifficulty.VeryHard, Enemies = "Hunters, traps, few but deadly", Boss = "The Poacher",
                 Scene = Dustline.Core.SceneNames.RaidForest,
                 Clock = new RaidClockSettings { Minutes = 20f, WaveEvery = 90f, WaveSize = 3, OvertimeEvery = 30f, OvertimeWaveSize = 4, MaxAlive = 12 },
@@ -184,8 +180,7 @@ namespace Dustline.Raid
             {
                 Id = "checkpoint", Name = "Checkpoint Zero", Short = "Checkpoint 0", EnemiesMin = 20, EnemiesMax = 28, UnlockLevel = 22, UnlockQuest = "Q-MAIN-4-03", Pin = new UnityEngine.Vector2(0.2091f, 0.2631f),
                 Tagline = "The wall across the Dustline",
-                Description = "The old border crossing, now the fortress of the raiders. A walk on top of the wall, searchlights below it, an alarm that locks the gate, and five ways through for whoever looks. " +
-                              "Do not feel safe because it got quiet.",
+                Description = "The old border crossing, now a raider fortress. Searchlights, an alarm that locks the gate, and five ways through. Do not feel safe because it got quiet.",
                 LootLevel = Economy.LootLevels.VeryHard, Difficulty = RaidDifficulty.VeryHard, Enemies = "Elite raiders, turrets, heavy armor", Boss = "Paulingo",
                 Scene = Dustline.Core.SceneNames.RaidCheckpoint,
                 // no waves, not even when the time is up

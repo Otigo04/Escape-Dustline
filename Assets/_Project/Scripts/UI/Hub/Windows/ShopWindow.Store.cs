@@ -66,6 +66,8 @@ namespace Dustline.UI
             once.Add(UiKit.Text("Supplies", "odds-title"));
             var list = new ScrollView(ScrollViewMode.Vertical);
             list.AddToClassList("odds-list");
+            list.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(list);
             if (bundle.Crystals > 0)
                 list.Add(PartRow(UiKit.UiIcon("ui_crystal"), "Crystals", bundle.Crystals, new Color(0.47f, 0.84f, 1f)));
             foreach (BundlePart crate in bundle.Crates)
@@ -336,6 +338,8 @@ namespace Dustline.UI
             column.Add(UiKit.Text(title, "odds-title"));
             var list = new ScrollView(ScrollViewMode.Vertical);
             list.AddToClassList("odds-list");
+            list.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(list);
             foreach (var (drop, chance) in CrateOdds.PerReward(crate, atLeast))
             {
                 var row = UiKit.Div("odds-row");

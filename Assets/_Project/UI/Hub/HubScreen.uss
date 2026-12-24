@@ -882,8 +882,6 @@
 .item-card-foot .needs { margin-top: 0; margin-bottom: 0; }
 .item-card-foot .need { margin: 0 6px 6px 0; padding: 2px 10px 2px 4px; min-height: 52px; }
 .need-icon { width: 46px; height: 46px; }
-.deal { flex-direction: row; align-items: center; justify-content: center; }
-.deal .price { margin-right: 16px; }
 .job { min-height: 120px; padding: 4px 14px; }
 .job-icon { width: 104px; height: 104px; margin-right: 12px; }
 .jobs-bar { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 4px; }
@@ -893,7 +891,7 @@
 .job.locked { opacity: 0.55; border-color: rgba(240, 206, 160, 0.06); }
 .job.locked.next { opacity: 1; width: 420px; border-color: rgba(255, 214, 120, 0.5); }
 .job-lock { width: 60px; height: 60px; margin-right: 10px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
-.jobs-side { width: 270px; flex-shrink: 0; margin-left: 14px; align-items: stretch; }
+.jobs-side { width: 290px; flex-shrink: 0; margin-left: 14px; align-items: stretch; }
 .jobs-side .btn { margin: 4px 0 0 0; }
 .jobs-count { font-size: 28px; color: rgb(208, 198, 181); -unity-text-align: middle-center; }
 .craft-qty { flex-direction: row; align-items: center; justify-content: center; margin: 4px 0; }
@@ -951,7 +949,7 @@
 .trade-name-big { font-size: 52px; -unity-font-style: bold; color: rgb(255, 214, 120); margin-right: 26px; }
 .trade-greeting { font-size: 26px; color: rgb(208, 198, 181); white-space: normal; flex-shrink: 1; max-width: 900px; }
 .trade { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; }
-.trade-list { flex-grow: 1; flex-shrink: 1; min-height: 0; padding-right: 8px; }
+.trade-list { flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .trade-flow { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
 .trade-tile.selected { border-width: 5px; border-color: rgb(255, 222, 80); }
 .trade-tile.locked { opacity: 0.45; }
@@ -969,7 +967,7 @@
 .trade-note { font-size: 24px; color: rgb(202, 192, 175); white-space: normal; -unity-text-align: middle-center; margin: 6px 0 0 0; }
 .trade-place { font-size: 24px; color: rgb(150, 214, 255); -unity-text-align: middle-center; white-space: normal; margin: 0; padding: 0; }
 /* what an item does and its description, in a side panel (WindowParts.About): scrolls instead of being cut */
-.about { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; padding-right: 12px; }
+.about { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
 .about-stats { color: rgb(255, 238, 205); }
 .trade-pick { flex-direction: row; align-items: center; align-self: stretch; }
 .trade-pick-text { flex-grow: 1; flex-shrink: 1; margin-left: 14px; }
@@ -1183,7 +1181,6 @@
 .trade-head { min-height: 92px; margin-bottom: 4px; }
 .trade-face { width: 92px; height: 92px; }
 .trade-rank { margin-right: 20px; }
-.trade-list { padding-right: 16px; }
 .trade-tile { width: 24.2%; height: 210px; margin: 5px 0.4%; padding: 46px 12px 18px 12px; flex-direction: row; align-items: center; border-radius: 18px; background-color: rgba(196, 146, 96, 0.09); }
 .trade-look { width: 104px; flex-shrink: 0; align-items: center; }
 .trade-icon { width: 96px; height: 96px; flex-shrink: 1; -unity-background-scale-mode: scale-to-fit; }
@@ -1195,8 +1192,6 @@
 .trade-tile .trade-pay { width: 60px; height: 60px; margin: 2px; padding: 3px; align-items: center; justify-content: center; }
 .trade-tile .trade-pay-icon { width: 54px; height: 54px; flex-shrink: 0; }
 .trade-tile .trade-pay-count { position: absolute; right: 3px; bottom: -3px; margin: 0; padding: 0; font-size: 26px; text-shadow: 1px 2px 0 rgb(0, 0, 0); }
-.trade-bar { position: absolute; right: 2px; top: 5px; bottom: 5px; width: 6px; border-radius: 3px; background-color: rgba(0, 0, 0, 0.35); }
-.trade-bar-thumb { position: absolute; left: 0; right: 0; border-radius: 3px; background-color: rgb(236, 150, 52); }
 .post-page { align-self: stretch; flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .post-page .post-story { font-size: 26px; -unity-text-align: middle-center; margin: 6px 0 10px 0; }
 .post-list { flex-shrink: 0; }
@@ -1206,7 +1201,9 @@
 .trade-tile .price-icon { width: 46px; height: 46px; flex-shrink: 0; }
 .trade-tile .price-value { font-size: 40px; }
 .trade-side { width: 430px; }
-.trade-side.deal { width: 480px; }
+.trade-side.picked { width: 480px; }
+.trade-pick .trade-title.long { font-size: 32px; }
+.trade-pick .trade-label { white-space: normal; }
 .trade-tile .trade-name.long { left: 40px; right: 40px; top: 7px; height: 50px; font-size: 22px; white-space: normal; }
 .trade-tile .trade-cost { align-self: stretch; }
 
@@ -1269,7 +1266,7 @@
 .odds-column { flex-grow: 1; flex-basis: 0; margin: 0 14px; }
 .odds-title { font-size: 32px; color: rgb(255, 214, 120); -unity-font-style: bold; margin-bottom: 6px; }
 .odds-list { height: 520px; }
-.odds-row { flex-direction: row; justify-content: space-between; padding-right: 16px; }
+.odds-row { flex-direction: row; justify-content: space-between; }
 .odds-name { font-size: 28px; flex-shrink: 1; white-space: normal; }
 .odds-chance { font-size: 28px; color: rgb(238, 229, 216); }
 .store-restore { margin-left: auto; }
@@ -1277,11 +1274,25 @@
 .bundle-card.founder { border-color: rgb(255, 120, 26); border-width: 5px; }
 .bundle-icon { width: 230px; height: 200px; -unity-background-scale-mode: scale-to-fit; }
 .bundle-price { font-size: 46px; color: rgb(255, 236, 200); -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 2px; }
-.bundle-view .odds-list { height: 460px; }
-.bundle-stage { height: 170px; border-radius: 18px; margin-bottom: 8px; background-color: rgba(0, 0, 0, 0.25); -unity-background-scale-mode: scale-to-fit; }
+.bundle-view .odds-list { height: 400px; }
+.bundle-stage { height: 130px; border-radius: 18px; margin-bottom: 8px; background-color: rgba(0, 0, 0, 0.25); -unity-background-scale-mode: scale-to-fit; }
 .bundle-row { justify-content: flex-start; align-items: center; min-height: 62px; }
 .bundle-part-icon { width: 56px; height: 56px; margin-right: 14px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
 .bundle-part-name { flex-grow: 1; }
 .bundle-rules { margin: 10px 14px 0 14px; }
 .popup-buttons .bundle-buy { min-height: 96px; min-width: 420px; font-size: 42px; }
 .bundle-limit { font-size: 28px; min-height: 36px; color: rgb(255, 214, 120); }
+
+/* ===== Settings: name and choices share one row, also on a tablet ===== */
+.setting.choice .setting-name { min-width: 130px; flex-shrink: 0; }
+.setting.choice .segment { padding: 8px 18px 12px 18px; font-size: 32px; flex-shrink: 0; }
+
+/* ===== Windows with little width: 16:9, tablets, a wide notch (ModalHost.SlimBelow) ===== */
+.window.slim .trade-head .trade-face { width: 76px; height: 76px; }
+.window.slim .trade-head .trade-name-big { font-size: 42px; }
+.window.slim .trade-head .tab { padding-left: 12px; padding-right: 12px; }
+.window.slim .trade-head .trade-restock { width: 130px; min-width: 130px; margin-right: 14px; font-size: 28px; white-space: normal; }
+.window.slim .shop-tabs .tab { padding-left: 14px; padding-right: 14px; }
+.window.slim .mastery-skin { margin: 0 2px; padding-left: 2px; padding-right: 2px; }
+.window.slim .mastery-skin-name { font-size: 25px; letter-spacing: 0; }
+.window.slim .mastery-skin-state { font-size: 22px; letter-spacing: 0; }

@@ -26,8 +26,10 @@ namespace Dustline.UI
             target = view;
         }
 
+        // Every ScrollView of the game goes through here, so all of them look alike (ScrollLook).
         public static void Enable(ScrollView view)
         {
+            ScrollLook.Apply(view);
             view.AddManipulator(new DragScroll(view));
         }
 

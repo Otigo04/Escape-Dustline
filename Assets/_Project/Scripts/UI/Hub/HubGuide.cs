@@ -149,8 +149,39 @@ namespace Dustline.UI
 
             if (step != CampStep.Done)
                 Show(step, hub, placement, shopButton, build, interactButton);
-            else
-                TickQuestIntro(hub);
+            else if (!TickQuestIntro(hub))
+                TickRenown(hub);
+        }
+
+        // ----- Renown -----
+
+        const float RenownSeconds = 15f;
+        float renownUntil;
+
+        // Once, when the page has opened: one line for a while, then only the red dot is left (CampWindow explains the rest).
+        void TickRenown(HubController hub)
+        {
+            Profile.RenownIntroStep step = state.RenownIntro;
+            if (step != Profile.RenownIntroStep.Hint || goodbye != null || QuestIntro.Read(state.QuestIntro) != QuestIntroStep.Over)
+                return;
+            bool calm = hub.Mode == HubMode.Explore && !modal.IsOpen && Time.unscaledTime - busyAt >= CalmSeconds;
+            if (!calm || !Profile.RenownIntro.Mention(step, state.Profile.Level, state.Renown))
+                return;
+
+            void Told() => state.SetRenownIntro(Profile.RenownIntroStep.Read);
+            if (renownUntil <= 0f)
+                renownUntil = Time.unscaledTime + RenownSeconds;
+            if (Time.unscaledTime >= renownUntil)
+            {
+                Told();
+                return;
+            }
+            banner.style.top = QuestBannerTop;
+            banner.Show("Coins to spare? The camp remembers who helps", "RENOWN", () =>
+            {
+                Told();
+                modal.Open(new CampWindow(CampWindow.Page.Renown));
+            }, Told);
         }
 
         void Enter(CampStep step)

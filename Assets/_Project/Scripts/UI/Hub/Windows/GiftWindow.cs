@@ -612,8 +612,11 @@ namespace Dustline.UI
             var fill = UiKit.Div("bar-fill", "ch-fill");
             fill.style.width = Length.Percent(Mathf.Clamp01(task.count / (float)Mathf.Max(1, c.count)) * 100f);
             track.Add(fill);
-            info.Add(track);
-            info.Add(UiKit.Text(count, "ch-count"));
+            // bar and count in one line: a long task may take two
+            var foot = UiKit.Div("ch-foot");
+            foot.Add(track);
+            foot.Add(UiKit.Text(count, "ch-count"));
+            info.Add(foot);
             row.Add(info);
 
             var right = UiKit.Div("ch-right");
@@ -730,8 +733,10 @@ namespace Dustline.UI
             var fill = UiKit.Div("bar-fill", "ch-fill");
             fill.style.width = Length.Percent(days * 100f / OrderBoard.LoyaltyGoal);
             track.Add(fill);
-            info.Add(track);
-            info.Add(UiKit.Text($"{days} / {OrderBoard.LoyaltyGoal} days", "ch-count"));
+            var foot = UiKit.Div("ch-foot");
+            foot.Add(track);
+            foot.Add(UiKit.Text($"{days} / {OrderBoard.LoyaltyGoal} days", "ch-count"));
+            info.Add(foot);
             row.Add(info);
 
             var right = UiKit.Div("ch-right");

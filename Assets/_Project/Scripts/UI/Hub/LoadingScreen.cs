@@ -61,6 +61,19 @@ namespace Dustline.UI
             spark.style.scale = new Scale(new Vector3(pulse, pulse, 1f));
         }
 
+        static void PlaceArt(VisualElement art, Vector2 room)
+        {
+            if (!(room.x > 0f) || !(room.y > 0f) || Screen.width <= 0)
+                return;
+            float k = room.x / Screen.width;
+            ScreenInsets i = ScreenInsets.Current();
+            Rect at = LoadingLayout.Art(room, i.Top * k, Mathf.Max(i.Left, i.Right) * k);
+            art.style.left = at.x;
+            art.style.top = at.y;
+            art.style.width = at.width;
+            art.style.height = at.height;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Forget()
         {
@@ -102,6 +115,7 @@ namespace Dustline.UI
             page.Add(art);
             page.Add(bottom);
             root.Add(page);
+            page.RegisterCallback<GeometryChangedEvent>(e => PlaceArt(art, e.newRect.size));
 
             page.style.opacity = 0f;
             for (float t = 0f; t < FadeSeconds; t += Time.unscaledDeltaTime)

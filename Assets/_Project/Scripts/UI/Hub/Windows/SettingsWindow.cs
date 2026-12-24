@@ -125,7 +125,7 @@ namespace Dustline.UI
 
         VisualElement ChoiceRow(string label, string[] options, int selected, Action<int> set)
         {
-            var row = UiKit.Div("setting");
+            var row = UiKit.Div("setting", "choice");
             row.Add(UiKit.Text(label, "setting-name"));
             row.Add(UiKit.Div("spacer"));
             var group = UiKit.Div("segments");

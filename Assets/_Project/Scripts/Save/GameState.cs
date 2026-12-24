@@ -238,6 +238,10 @@ namespace Dustline.Save
         public int QuestIntro { get; private set; }
         public void SetQuestIntro(int step) { QuestIntro = step; RaiseChanged(); }
 
+        // How far renown was explained (Profile.RenownIntroStep).
+        public RenownIntroStep RenownIntro { get; private set; }
+        public void SetRenownIntro(RenownIntroStep step) { RenownIntro = step; RaiseChanged(); }
+
         // Where the player stands with each trader.
         readonly List<Trading.TraderProgress> traders = new List<Trading.TraderProgress>();
 
@@ -525,6 +529,7 @@ namespace Dustline.Save
             data.trophiesDropped.AddRange(trophiesDropped);
             data.buildings = Buildings.ToSave();
             data.builders = Buildings.Builders;
+            data.renownIntro = (int)RenownIntro;
             data.renownLevel = Renown.Level;
             data.renownProgress = Renown.Progress;
             data.renownDonated = Renown.TotalDonated;
@@ -690,6 +695,7 @@ namespace Dustline.Save
             state.CampTold = data.campTold;
             state.FirstRaidDone = Quests.QuestIntro.RaidDone(data.firstRaidDone, data.stats != null ? data.stats.extractions : 0);
             state.QuestIntro = data.questIntro;
+            state.RenownIntro = Dustline.Profile.RenownIntro.Read(data.renownIntro);
             if (data.traders != null)
                 state.traders.AddRange(data.traders);
             if (data.trophiesDropped != null)
