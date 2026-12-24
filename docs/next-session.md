@@ -15,6 +15,14 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Noch nicht gespielt:** Bosskämpfe von Hand, Alarm und Nachzügler im Verlauf, Reaktion auf Tote, Türen im Kampf, Kauf eines Bundles, Tierbewegung, Bildrate am Handy (vor allem Checkpoint und Forest).
 - **Vor dem Verkauf nötig:** Produkte in App Store und Play Store anlegen, Verträge und Steuern, Altersfreigabe, Kisten in Belgien und den Niederlanden, rechtliche Prüfung. Empfohlen: Cloud-Spielstand, sonst sind gekaufte Kristalle beim Löschen der App weg.
 
+## 24.12. nachmittags, Mac: zweite Runde nach Orhans Test (Branch `feedback-0.6.1`)
+
+- **Stand:** zusammengeführt sind Oberfläche, Questreihen je Person, Balance und Season Pass, Schlüssel, Raider in Häusern und Festungen, Zimmer, Kartenränder, Sounds. Nicht gepusht; Push und Handy-Version erst, wenn Orhan getestet und freigegeben hat.
+- **Noch in Arbeit:** `fb2/houses` (mehr Möbel, Obergeschosse in Valeria, Zimmer in Checkpoint und Harbor), `fb2/gadgets` (Rauch- und Blendgranate, weitere Wurfwaffen und Visiere, Schalldämpfer).
+- **Entscheidungen von Orhan:** Season Pass mit dauerhaften Vorteilen (`Profile/Perks.cs`: Bauzeit -25 %, +10 % XP und mehr), starkes Teil um Raid 25; Raider Supply 500 Kristalle, einmal je Spieler; Starter Bundle 350; Extraction 8,5 s (`ExitRules.Hold`).
+- **Neu beim Bauen:** `Build Keys` und `Build Raider Camps` sind nötig. `Plant Forest Around Raid Map` nicht mehr ausführen, es holt den alten Wald zurück. `Audit All Maps` meldet jetzt auch ROOM, DOOR, STAIR und INWALL.
+- **Porträts** von Mara, Quartermaster und Scrap Dealer sind gezeichnet; `Render NPC Portraits` lässt sie in Ruhe.
+
 ## 24.12. nachmittags: Schlüssel und verschlossene Räume (Branch `fb2/keys`)
 
 - **Stand:** 25 Räume auf 10 Karten, je ein Schlüssel. Plan mit Räumen, Preisen und Chancen: `Raid/Keys/KeyPlan.cs`. Die Türen stehen nicht in den Szenen, `KeyDirector` misst beim Start des Raids die Öffnung und hängt sie ein. Steinbruch, Altstadt, Wald und der Schuppen hinter der Kapelle in Valeria bekommen dafür eine kleine Hütte.

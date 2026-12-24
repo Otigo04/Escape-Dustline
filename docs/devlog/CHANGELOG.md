@@ -15,11 +15,19 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 - **Du bist nicht allein.** Auf HARD und VERY HARD kommen ab und zu Raider von außen dazu. Findet einer seinen toten Kameraden, sucht der ganze Trupp nach dir.
 - **Bosse sind echte Kämpfe.** Sie taumeln nicht mehr dauernd, bewegen sich mehr, haben Wachen und auf HARD rufen sie Hilfe. Jeder Boss hat eigene Musik.
 - **Weniger Beute, mehr Freude daran.** Seltenes ist wieder selten, das Level steigt langsamer, etwa Level 8 nach 20 Raids.
-- **Quests kommen in kleinen Wellen.** Höchstens drei neue auf einmal, sortiert nach Karte. Im Raid siehst du nur, was hier zu tun ist.
+- **Jede Person hat ihre eigene Questreihe.** 66 Reihen, höchstens fünf Quests offen, mit neuen Porträts. Im Raid siehst du nur, was hier zu tun ist.
 - **Inventar:** Stapel teilen, Rucksack sortieren, direkt aus Rucksack und Safe verkaufen, ein eigener Platz für das Visier. Beim Wechsel des Rucksacks geht nichts mehr verloren.
 - **Truhen gehen nicht mehr durch Wände auf**, und der Knopf SEARCH liegt besser für den Daumen.
 - **Die Welt fühlt sich echter an:** dichter Waldrand statt unsichtbarer Wand, runde Teiche mit Schilf, Türen, die aufschwingen, Tiere mit richtigen Beinen, dunklere Nächte und eine Taschenlampe, die etwas bringt.
 - **Dinge zum Benutzen:** Funkgerät (ruft ein Versorgungsflugzeug), Wasserpumpe, Plattenspieler, Lagerfeuer.
+- **Häuser mit echten Zimmern.** Wohnzimmer, Schlafzimmer, Bad, Küche. Und Leute darin: einer durchsucht Schränke, einer schläft, zwei spielen Karten.
+- **Raider-Festungen.** In vielen Raids wird ein Gebäude zur Festung mit Mauer, Tor, Wachen und Anführer. Ihr Radio hörst du, bevor du sie siehst.
+- **Schlüssel.** 25 verschlossene Räume auf 10 Karten, jeder mit eigenem Schlüssel und Beute dahinter.
+- **Kartenränder, die aussehen wie eine Landschaft:** Wald, Felsen, Mauern, Zäune, Felder, gesperrte Straßen.
+- **Kein Blick mehr durch Hauswände.** Im runden Loch ist das Innere dunkel, Gegner und Kisten siehst du nur mit freier Sicht.
+- **Munition mit Sinn.** HP gegen Ungepanzerte, AP gegen Panzerung und Bosse.
+- **Der Season Pass lohnt sich:** Waffen, Rüstung und Vorteile, die für immer bleiben.
+- **Neue Musik und Sounds** beim ersten Start, bei einer geschafften Extraction und an Schlössern.
 - **Neuer Shop** mit Build, SHOP und Trading, dazu Bundles. Das Founder Bundle hat einen Skin für alle Waffen, den es sonst nicht gibt.
 
 ---
