@@ -15,7 +15,7 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 - **Du bist nicht allein.** Auf HARD und VERY HARD kommen ab und zu Raider von außen dazu. Findet einer seinen toten Kameraden, sucht der ganze Trupp nach dir.
 - **Bosse sind echte Kämpfe.** Sie taumeln nicht mehr dauernd, bewegen sich mehr, haben Wachen und auf HARD rufen sie Hilfe. Jeder Boss hat eigene Musik.
 - **Weniger Beute, mehr Freude daran.** Seltenes ist wieder selten, das Level steigt langsamer, etwa Level 8 nach 20 Raids.
-- **Jede Person hat ihre eigene Questreihe.** 66 Reihen, höchstens fünf Quests offen, mit neuen Porträts. Im Raid siehst du nur, was hier zu tun ist.
+- **Jede Person hat ihre eigene Questreihe.** 68 Reihen, höchstens fünf Quests offen, mit neuen Porträts. Im Raid siehst du nur, was hier zu tun ist.
 - **Inventar:** Stapel teilen, Rucksack sortieren, direkt aus Rucksack und Safe verkaufen, ein eigener Platz für das Visier. Beim Wechsel des Rucksacks geht nichts mehr verloren.
 - **Truhen gehen nicht mehr durch Wände auf**, und der Knopf SEARCH liegt besser für den Daumen.
 - **Die Welt fühlt sich echter an:** dichter Waldrand statt unsichtbarer Wand, runde Teiche mit Schilf, Türen, die aufschwingen, Tiere mit richtigen Beinen, dunklere Nächte und eine Taschenlampe, die etwas bringt.

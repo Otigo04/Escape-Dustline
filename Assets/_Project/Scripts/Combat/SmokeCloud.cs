@@ -62,7 +62,7 @@ namespace Dustline.Combat
     {
         // more than this at once and the oldest clears
         public const int Most = 3;
-        const float PuffEvery = 0.16f;
+        const float PuffEvery = 0.1f;
 
         static readonly List<SmokeCloud> active = new List<SmokeCloud>();
 

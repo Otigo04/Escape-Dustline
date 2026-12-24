@@ -148,8 +148,8 @@ namespace Dustline.Fx
             Fade(scorch, 0.7f);
             Shrink(scorch, 1f, 1f);
 
-            // smoke grenades: few, big and soft, so a cloud costs little fill rate (about 14 puffs alive in one)
-            cloud = MakeSystem("Cloud", assets.smoke, ParticleSystemRenderMode.Billboard, 48, 0f);
+            // smoke grenades: few, big and soft, so a cloud costs little fill rate (about 22 puffs alive in one)
+            cloud = MakeSystem("Cloud", assets.smoke, ParticleSystemRenderMode.Billboard, 72, 0f);
             Swell(cloud);
             Shrink(cloud, 0.55f, 1.15f);
 
@@ -877,11 +877,11 @@ namespace Dustline.Fx
         {
             if (assets == null)
                 return;
-            // the particles are unlit: at night the cloud is as dark as everything around it
-            float light = Mathf.Lerp(1f, 0.32f, Raid.DayNightCycle.CurrentDarkness);
+            // the particles are unlit: darker at night, but still clearly lighter than the ground, or nobody sees the cloud
+            float light = Mathf.Lerp(1f, 0.62f, Raid.DayNightCycle.CurrentDarkness);
             float shade = Random.Range(0.72f, 0.84f) * light;
             Vector3 drift = new Vector3(Random.Range(-0.25f, 0.25f), Random.Range(0.02f, 0.12f), Random.Range(-0.25f, 0.25f));
-            Emit(cloud, position, drift, size * Random.Range(0.85f, 1.15f), new Color(shade, shade, shade * 1.02f, 0.62f), Random.Range(2f, 2.6f),
+            Emit(cloud, position, drift, size * Random.Range(0.85f, 1.15f), new Color(shade, shade, shade * 1.02f, 0.9f), Random.Range(2f, 2.6f),
                 Random.Range(0f, 360f), Random.Range(-14f, 14f));
         }
 
