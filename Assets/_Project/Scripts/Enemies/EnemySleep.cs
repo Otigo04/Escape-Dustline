@@ -11,6 +11,9 @@ namespace Dustline.Enemies
     {
         public const float SleepFrom = 45f;
         public const float WakeWithin = 40f;
+        // The people in the houses: nobody sees them from farther away than the picture reaches, and there are many.
+        public const float HomeSleepFrom = 30f;
+        public const float HomeWakeWithin = 26f;
         const float CheckSeconds = 0.5f;
 
         float nextCheck;
@@ -18,8 +21,8 @@ namespace Dustline.Enemies
         public int Sleeping { get; private set; }
 
         // The rule: whoever has something to do is awake; between the two distances it stays as it is.
-        public static bool ShouldSleep(bool asleep, bool idle, float distance) =>
-            idle && distance > (asleep ? WakeWithin : SleepFrom);
+        public static bool ShouldSleep(bool asleep, bool idle, float distance, bool atHome = false) =>
+            idle && distance > (atHome ? asleep ? HomeWakeWithin : HomeSleepFrom : asleep ? WakeWithin : SleepFrom);
 
         void Update()
         {
@@ -41,7 +44,7 @@ namespace Dustline.Enemies
                     continue;
                 Vector3 offset = enemy.transform.position - player;
                 offset.y = 0f;
-                enemy.Asleep = ShouldSleep(enemy.Asleep, enemy.Mind.IsIdle && !enemy.IsEngaged && !enemy.StaysAwake, offset.magnitude);
+                enemy.Asleep = ShouldSleep(enemy.Asleep, enemy.Mind.IsIdle && !enemy.IsEngaged && !enemy.StaysAwake, offset.magnitude, enemy.AtHome);
                 if (enemy.Asleep)
                     Sleeping++;
             }

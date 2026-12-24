@@ -25,7 +25,8 @@ namespace Dustline.Raid
         PlayerWeapon weapon;
         Mood mood;
         Vector3 way;
-        float ends, ran, looks;
+        float ends, ran, runs, looks;
+        static readonly RaycastHit[] ahead = new RaycastHit[8];
         bool shot;
 
         public Vector3 Place { get; private set; }
@@ -183,8 +184,8 @@ namespace Dustline.Raid
                 // in leaps, and smaller and smaller: it goes up in glitter
                 root.position += way * (RunSpeed * dt);
                 body.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(ran * 7f)) * 0.7f, 0f);
-                root.localScale = Vector3.one * Mathf.Clamp01((RunSeconds - ran) / 0.8f);
-                if (ran >= RunSeconds)
+                root.localScale = Vector3.one * Mathf.Clamp01((runs - ran) / 0.8f);
+                if (ran >= runs)
                     Stop();
             }
             shot = false;
@@ -194,10 +195,33 @@ namespace Dustline.Raid
         {
             mood = Mood.Runs;
             ran = 0f;
-            way = -Flat(toPlayer);
+            // away from him, through a gap between the trees; where there is none it is gone sooner
+            Vector3 away = -Flat(toPlayer);
+            float free = 0f;
+            for (int i = 0; i < 11 && free < RunSeconds * RunSpeed; i++)
+            {
+                Vector3 look = Quaternion.Euler(0f, (i % 2 == 0 ? 1f : -1f) * ((i + 1) / 2) * 16f, 0f) * away;
+                float far = Free(look, RunSeconds * RunSpeed);
+                if (i > 0 && far <= free)
+                    continue;
+                free = far;
+                way = look;
+            }
+            runs = Mathf.Max(0.8f, free / RunSpeed);
             root.rotation = Quaternion.LookRotation(way);
             ForestSounds.Play("stag_call", Place, 0.8f, 1.2f);
             ForestPuffs.Burst(Place, 1f, ForestPuffs.Glow, 14, 1.3f);
+        }
+
+        // How far it gets this way before something stands there; people do not count.
+        float Free(Vector3 look, float far)
+        {
+            const float Body = 0.5f;
+            int count = Physics.SphereCastNonAlloc(Place + Vector3.up * 1.1f, Body, look, ahead, far, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (!(ahead[i].collider is CharacterController) && ahead[i].normal.y < 0.6f)
+                    far = Mathf.Min(far, ahead[i].distance);
+            return far;
         }
 
         void OnFired() => shot = true;

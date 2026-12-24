@@ -28,7 +28,7 @@ namespace Dustline.Tests
             {
                 ("sent away", r => -r.SentAway), ("extra member", r => r.ExtraMember),
                 ("patrolmen", r => r.Patrols * r.PatrolSize), ("camps", r => r.CampsMin + r.CampsMax), ("specialists", r => r.Specialists),
-                ("alarm time", r => -r.AlarmSeconds), ("alarm reach", r => r.AlarmReach), ("stronghold", r => r.FortMen), ("at home", r => r.Indoors), ("most", r => r.Most)
+                ("alarm time", r => -r.AlarmSeconds), ("alarm reach", r => r.AlarmReach), ("stronghold", r => r.FortMen), ("at home", r => r.Indoors), ("lived in", r => r.Homes), ("men at home", r => r.HomeMen), ("most", r => r.Most)
             };
             foreach (var column in columns)
                 for (int i = 1; i < All.Length; i++)

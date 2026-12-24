@@ -30,7 +30,7 @@ namespace Dustline.Raid
         public const int Most = 13;
 
         // How many of the scene's enemies stand on the map at the start, the Warlord included. On top of them come the people in
-        // the houses (IndoorPlan.EasyMen), from level 2 on a raider and a scavenger who are after each other, from level 5 on two such pairs (RaiderCamps.PlaceQuarrels)
+        // the houses (IndoorPlan.Homes), from level 2 on a raider and a scavenger who are after each other, from level 5 on two such pairs (RaiderCamps.PlaceQuarrels)
         // and from level 4 on a small stronghold one can walk around (FortPlan.EasyMen).
         public static int MostEnemies(int level) => level <= LastFirstLevel ? MostAtFirst : Most;
         public static int FewestEnemies(int level) => level <= LastFirstLevel ? FewestAtFirst : Fewest;

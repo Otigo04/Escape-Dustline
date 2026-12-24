@@ -155,6 +155,31 @@ namespace Dustline.Raid
         // Nothing solid where a man would stand: crates and loose things are not part of the NavMesh.
         public static bool IsClear(Vector3 feet) => !Physics.CheckCapsule(feet + Vector3.up * 0.6f, feet + Vector3.up * 1.5f, 0.4f, ~0, QueryTriggerInteraction.Ignore);
 
+        // narrower than this (of ground to walk on, a man's width less than the opening) it is a doorway or a gap
+        const float Narrow = 0.75f, Beyond = 0.8f;
+
+        // In or right beside an inner doorway or another narrow way: whoever stands there is in everybody's way.
+        public static bool InPassage(House house, Vector3 at)
+        {
+            Quaternion turn = Quaternion.Euler(0f, house.Yaw, 0f);
+            Vector3 x = turn * Vector3.right, z = turn * Vector3.forward;
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 p = at + (i == 0 ? Vector3.zero : i == 1 ? x : i == 2 ? -x : i == 3 ? z : -z) * 0.5f;
+                if (i > 0 && NavMesh.Raycast(at, p, out NavMeshHit _, NavMesh.AllAreas))
+                    continue;
+                if (Narrows(p, x, z) || Narrows(p, z, x))
+                    return true;
+            }
+            return false;
+        }
+
+        static bool Narrows(Vector3 at, Vector3 across, Vector3 along) =>
+            Room(at, across) + Room(at, -across) < Narrow && Room(at, along) >= Beyond && Room(at, -along) >= Beyond;
+
+        // ground to walk on in this direction, up to a metre
+        static float Room(Vector3 at, Vector3 way) => NavMesh.Raycast(at, at + way, out NavMeshHit edge, NavMesh.AllAreas) ? ArrivalPlan.Flat(at, edge.position) : 1f;
+
         static NavMeshPath path;
 
         // Can the player walk there?

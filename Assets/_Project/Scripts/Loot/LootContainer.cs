@@ -76,6 +76,9 @@ namespace Dustline.Loot
         // It stands in a locked room (Raid.KeyDirector): better filled than the same crate outside.
         public bool BehindLock { get; set; }
 
+        // The body of somebody who was at home in a house (RangedEnemy.AtHome).
+        public bool AtHome { get; set; }
+
         // Still worth walking to: closed, or open with something left in it.
         public bool HasLootLeft => !opened || (loot != null && !loot.IsEmpty);
 
@@ -153,7 +156,7 @@ namespace Dustline.Loot
         }
 
         // Only boss bodies have a trophy.
-        Economy.LootSource Source => definition.Trophy != null ? Economy.LootSource.Boss : isCorpse ? Economy.LootSource.Body
+        Economy.LootSource Source => definition.Trophy != null ? Economy.LootSource.Boss : isCorpse ? AtHome ? Economy.LootSource.Home : Economy.LootSource.Body
             : BehindLock ? Economy.LootSource.Locked : Economy.LootSource.Crate;
 
         // One extra item with the given chance (capped at 50 %). Draws no random number without a chance, so seeds stay the same.

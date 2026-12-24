@@ -42,6 +42,11 @@ namespace Dustline.Enemies
         // on top of RestRules.Startle, for beginners
         float patience;
 
+        // hides: notices nobody as long as this is true (the player is not in his house yet)
+        public System.Func<bool> Unaware { get; set; }
+        // share of his sight on top of the pose: talks to somebody
+        public float Attention { get; set; } = 1f;
+
         public RestPose Pose => pose;
         public bool Resting => !up;
         // still getting up
@@ -60,7 +65,7 @@ namespace Dustline.Enemies
         }
 
         // How far he sees with normal eyes reaching this far.
-        public float Sight(float range) => up ? range : pose == RestPose.Sleep ? Mathf.Min(range, RestRules.WakesAt) : range * RestRules.Sight(pose);
+        public float Sight(float range) => up ? range : Unaware != null && Unaware() ? 0f : pose == RestPose.Sleep ? Mathf.Min(range, RestRules.WakesAt) : range * RestRules.Sight(pose) * Attention;
 
         public void Rise() => up = true;
 

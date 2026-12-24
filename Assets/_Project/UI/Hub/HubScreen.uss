@@ -277,6 +277,7 @@
 .profile-info { margin-left: 30px; flex-grow: 1; }
 .name-field { margin: 6px 0 12px 0; }
 .name-field TextElement { font-size: 38px; padding: 10px 16px; }
+.name-field .unity-base-text-field__input--placeholder, .name-field .unity-text-element--placeholder { color: rgba(255, 255, 255, 0.35); }
 .name-field .unity-base-text-field__input { background-color: rgb(31, 27, 23); border-radius: 16px; border-width: 2px; border-color: rgb(236, 150, 52); color: rgb(255, 255, 255); }
 
 /* --- Daily --- */
