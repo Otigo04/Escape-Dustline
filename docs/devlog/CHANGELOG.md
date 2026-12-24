@@ -10,6 +10,11 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 **Thema: Ein Freund hat 0.6.1 rund dreieinhalb Stunden gespielt, und wir haben fast alles umgebaut, was ihn gestört hat**
 
 - **Mehr los in Valeria.** 22 neue kleine Orte zwischen den Häusern: Fußballplatz, Spielplatz, Markt, Feldlazarett, Gewächshaus, Autofriedhof und mehr. Dazu drei neue Patrouillen, mehr Tiere und manchmal zwei Schießereien, die ohne dich anfangen.
+- **Quests zum Anpacken.** Wer etwas platzieren, lesen, hacken oder untersuchen soll, drückt einen Knopf und arbeitet 15 Sekunden. Wer dabei läuft, zielt oder getroffen wird, muss neu anfangen.
+- **Freie Sicht im Haus.** Bist du drin, treten Nachbarhäuser ganz zur Seite, und Wände und Möbel bleiben fest.
+- **Die Taschenlampe endet an der Wand.** Kein Licht mehr durch Mauern und Türen.
+- **Körper durchsuchen dauert.** Drei Sekunden für einen Raider, vier für einen Boss, auch mit guten Skills nie im Vorbeigehen.
+- **Sauberer Ton beim Start.** Das Knacken beim Laden sollte weg sein.
 - **Zäune hängen zusammen.** Auf allen Karten teilen sich die Zaunstücke ihre Pfosten, Lücken sind jetzt nur noch echte Durchgänge.
 - **Raider-Lager.** Auf den Karten stehen jetzt Lager mit Zelten, Feuer, Wachturm und Sirene, jedes Mal an anderen Stellen. Wer die Sirene hört, sollte sie zerschießen.
 - **Sechs neue Raider:** Medic, Grenadier, Hornblower, Machine Gunner, Trapper und Camp Chief. Jeder hat eine Schwäche.

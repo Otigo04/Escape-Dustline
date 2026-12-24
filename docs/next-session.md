@@ -18,7 +18,9 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 ## 24.12. nachmittags, Mac: zweite Runde nach Orhans Test (Branch `feedback-0.6.1`)
 
 - **Stand:** zusammengeführt sind Oberfläche, Questreihen je Person, Balance und Season Pass, Schlüssel, Raider in Häusern und Festungen, Zimmer, Kartenränder, Sounds. Nicht gepusht; Push und Handy-Version erst, wenn Orhan getestet und freigegeben hat.
-- **Noch in Arbeit:** `fb2/houses` (Zimmer in Checkpoint und Harbor). Möbel, drei Häuser mit Obergeschoss in Valeria und `fb2/gadgets` sind drin.
+- **Zimmer in Checkpoint und Harbor sind drin.** Runde drei (Branches `fb3/quests`, `fb3/view`, `fb3/valeria`) ist gemergt: Quest-Knopf (`UI/Hub/QuestInteraction.cs`, 15 s), Nachbarhäuser treten zur Seite (`OcclusionFader.Neighbours.cs`), Taschenlampe mit Schatten (`LightBlockers.cs`), Zäune (`FenceRun.cs`), 22 neue Orte in Valeria.
+- **Ton beim Laden:** Das Aufräumen des Speichers hält den Audio-Thread 100 bis 140 ms an, sobald `OnAudioFilterRead` einmal lief (gemessen). Deshalb läuft der Start an `AudioOutput` vorbei (`Direct`), und bei Ladebildschirmen blendet der Limiter aus.
+- **Am Handy messen:** Nacht mit Taschenlampe an und aus (neue Schattenkarte), Valeria am Platz und beim Warlord.
 - **Voller EditMode-Lauf:** 2955 von 2956 grün. `BossFightTests.Threat_...` war rot, weil vorher ein Raid im Play Mode lief; nach dem Neuladen der Skripte ist er grün.
 - **Plünderer:** `Enemy_Ranged` hat keine Figur, die Karten-Bauer ziehen ihn an. Für alle, die erst im Raid kommen, gibt es `Enemy_Scavenger` (`Build Raider Specialists`).
 - **Entscheidungen von Orhan:** Season Pass mit dauerhaften Vorteilen (`Profile/Perks.cs`: Bauzeit -25 %, +10 % XP und mehr), starkes Teil um Raid 25; Raider Supply 500 Kristalle, einmal je Spieler; Starter Bundle 350; Extraction 8,5 s (`ExitRules.Hold`).
