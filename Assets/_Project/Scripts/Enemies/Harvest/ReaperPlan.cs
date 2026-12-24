@@ -48,6 +48,10 @@ namespace Dustline.Enemies
         int harvests, handsPhase, phaseNow;
         bool begun;
 
+        // No men come to him on this map: from the second phase on rows, sickle and the hunt through the wheat come sooner.
+        public bool Furious;
+        const float FuriousEvery = 0.75f;
+
         public ReaperAttack Last { get; private set; }
 
         // wheatNear: tall wheat he can reach. ring: share of the wheat ring that still stands, 0 to 1.
@@ -100,12 +104,13 @@ namespace Dustline.Enemies
                 return;
             Last = attack;
             nextAny = now + Breather(phaseNow);
+            float pace = phaseNow > 0 && Furious ? FuriousEvery : 1f;
             switch (attack)
             {
                 case ReaperAttack.Sweep: nextSweep = now + SweepEvery; break;
-                case ReaperAttack.Sickle: nextSickle = now + SickleEvery; break;
-                case ReaperAttack.Stalk: nextStalk = now + StalkEvery; break;
-                case ReaperAttack.Rows: nextRows = now + RowsEvery; break;
+                case ReaperAttack.Sickle: nextSickle = now + SickleEvery * pace; break;
+                case ReaperAttack.Stalk: nextStalk = now + StalkEvery * pace; break;
+                case ReaperAttack.Rows: nextRows = now + RowsEvery * pace; break;
                 case ReaperAttack.Hands: handsPhase = phaseNow; break;
                 case ReaperAttack.Harvest:
                     harvests++;

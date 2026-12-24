@@ -10,7 +10,7 @@ namespace Dustline.Enemies
     // not the other side of the border. The bottle glows when he winds up: shot out of his hand, it burns him instead. Four
     // hydrants on his plaza put out whatever burns, him too. The less health he has, the faster and harder he gets. What he
     // does is in PaulingoBoss.Attacks, what comes next in PaulingoPlan, all shapes and times in PaulingoMath, all that burns
-    // in PaulingoFire. His crew is the one help a boss may have: PaulingoCrew says how many.
+    // in PaulingoFire. His crew comes when he whistles (PaulingoCrew says how many), only where bosses call help at all.
     public sealed partial class PaulingoBoss : BossBase, IDamageModifier
     {
         [SerializeField] GameObject crewPrefab;
@@ -115,7 +115,7 @@ namespace Dustline.Enemies
                 return true;
             }
             if (!Busy && MayAttack)
-                Begin(plan.Next(now, Phase, new PaulingoSight { Distance = distance, Missing = Missing, RingRuns = fire.RingRuns, HasLane = arena.IsPlaza && !car.Runs, CrewRoom = crewPrefab != null ? crew.Room(Alive) : 0 }), target);
+                Begin(plan.Next(now, Phase, new PaulingoSight { Distance = distance, Missing = Missing, RingRuns = fire.RingRuns, HasLane = arena.IsPlaza && !car.Runs, CrewRoom = crewPrefab != null && CallsHelp ? crew.Room(Alive) : 0 }), target);
             if (!Busy)
                 return false;
             Attack(target, now - start, dt);

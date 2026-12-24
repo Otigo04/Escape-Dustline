@@ -146,7 +146,9 @@ function bossFight(b, style, old) {
       nextShot = time + w.fireInterval;
       if (mag <= 0) { mag = w.magazineSize; nextShot = time + w.reloadSeconds; }
     } else if (time >= nextShot) nextShot = time + w.fireInterval;
-    const pace = (old ? 1 : 1 + 0.12 * phase);
+    // no men on Easy and Medium: there these three attack more often instead (BossBase.Furious)
+    const furious = !old && phase > 0 && ['Warlord', 'Captain', 'Reaper'].includes(b.id);
+    const pace = (old ? 1 : (1 + 0.12 * phase) / (furious ? 0.8 : 1));
     if (run && time >= run.at) {
       const a = run.a;
       if (a.closes) d = Math.max(1.5, d - 7);
@@ -159,7 +161,7 @@ function bossFight(b, style, old) {
       else {
         // walks up to the distance he likes, if the bullets let him; the player backs off
         const like = b.gun ? (e.preferredMinDistance + e.preferredMaxDistance) / 2 : 2.2;
-        if (d > like) d -= e.moveSpeed * pace * DT;
+        if (d > like) d -= e.moveSpeed * (old ? 1 : 1 + 0.12 * phase) * DT;
         if (d < p.keeps) d += p.legs * DT;
         hurt += gunDps * t.boss * (1 - armor) * DT;
       }

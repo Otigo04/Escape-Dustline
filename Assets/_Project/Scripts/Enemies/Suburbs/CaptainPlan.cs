@@ -6,8 +6,8 @@ namespace Dustline.Enemies
 
     // What the Block Captain does next, as plain C#. A soldier: he keeps his distance and changes his position. His answer
     // to a player who stands behind a bin or in the open is the mortar, which follows him in steps; his answer to one who
-    // stands and shoots is a quick dash to the side and a wide volley with gaps. At 60 % he calls his guard, at 25 % he
-    // stops waiting between the attacks.
+    // stands and shoots is a quick dash to the side and a wide volley with gaps. At 60 % he calls his guard, where bosses
+    // do that (Calls); where not, the mortar speaks at once and more often. At 25 % he stops waiting between the attacks.
     public sealed class CaptainPlan
     {
         public const float FanWarn = 0.8f, FanLock = 0.25f, MortarCall = 0.7f, RallyWarn = 1.2f;
@@ -28,7 +28,11 @@ namespace Dustline.Enemies
         static readonly float[] dashEvery = { 4.5f, 3.5f, 2.5f };
 
         float nextFan, nextMortar, nextDash;
-        bool begun, rallied;
+        bool begun, enraged;
+
+        // Set when a phase begins: do men come to him on this map, and if not, does he make up for it himself?
+        public bool Calls, Furious;
+        const float FuriousEvery = 0.8f;
 
         public static int Bullets(int phase) => bullets[Mathf.Clamp(phase, 0, 2)];
         public static int Shells(int phase) => shells[Mathf.Clamp(phase, 0, 2)];
@@ -44,8 +48,14 @@ namespace Dustline.Enemies
                 nextFan = now + 2f;
                 nextMortar = now + 4.5f;
             }
-            if (phase > 0 && !rallied)
-                return CaptainMove.Rally;
+            if (phase > 0 && !enraged)
+            {
+                if (Calls)
+                    return CaptainMove.Rally;
+                enraged = true;
+                if (Furious)
+                    nextMortar = Mathf.Min(nextMortar, now + 0.8f);
+            }
             // over a wall as well: cover is no place to rest
             if (now >= nextMortar)
                 return CaptainMove.Mortar;
@@ -59,16 +69,17 @@ namespace Dustline.Enemies
         public void Done(CaptainMove move, float now, int phase)
         {
             int p = Mathf.Clamp(phase, 0, 2);
+            float pace = p > 0 && Furious ? FuriousEvery : 1f;
             switch (move)
             {
-                case CaptainMove.Fan: nextFan = now + fanEvery[p]; break;
-                case CaptainMove.Mortar: nextMortar = now + mortarEvery[p]; break;
+                case CaptainMove.Fan: nextFan = now + fanEvery[p] * pace; break;
+                case CaptainMove.Mortar: nextMortar = now + mortarEvery[p] * pace; break;
                 case CaptainMove.Dash:
                     nextDash = now + dashEvery[p];
                     // out of the line of fire, and straight back at the player
                     nextFan = Mathf.Min(nextFan, now + 0.6f);
                     break;
-                case CaptainMove.Rally: rallied = true; break;
+                case CaptainMove.Rally: enraged = true; break;
             }
         }
 

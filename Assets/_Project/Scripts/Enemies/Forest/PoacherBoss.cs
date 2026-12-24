@@ -104,7 +104,8 @@ namespace Dustline.Enemies
 
             if (!Busy)
             {
-                PoacherAttack next = plan.Next(now, Phase, distance, clearShot, pack != null && pack.Alive > 0);
+                // his dogs are help too: no whistle where bosses call nobody
+                PoacherAttack next = plan.Next(now, Phase, distance, clearShot, pack != null && pack.Alive > 0 || !CallsHelp);
                 if (next != PoacherAttack.None && MayAttack)
                     Begin(next, target);
             }

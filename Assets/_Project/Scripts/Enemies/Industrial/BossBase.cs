@@ -57,6 +57,18 @@ namespace Dustline.Enemies
         protected virtual string VaultLine => "";
         // The clip of the jump. A boss without one of his own borrows an attack: its blow lands when he does.
         protected virtual BossMove VaultMove => BossMove.Leap;
+
+        // Who comes when he calls, by the difficulty of the map (BossGuards.CallsHelp): nobody on Easy and Medium.
+        string[] reserve;
+        string[] Reserve => reserve ??= BossGuards.Reserve(Kind, Dustline.Raid.RaidMaps.ForScene(gameObject.scene.name));
+        protected bool CallsHelp => Reserve.Length > 0;
+        // He calls with an attack of his own; the others get their men when their first phase is over.
+        protected virtual bool AnnouncesHelp => false;
+        // From the second phase on where nobody comes: he makes up for it himself, with shorter breathers and a jump at
+        // once. Not against a beginner in Valeria.
+        protected bool Furious => Phase > 0 && !CallsHelp && !Dustline.Raid.BeginnerValeria.ActiveIn(gameObject.scene.name);
+        const float FuriousRest = 0.8f;
+        float RestNow => Furious ? Rest * FuriousRest : Rest;
         float showVaultAt;
         public bool IsVaulting => jumping;
         // Where the warning lies for a landing here, and what the landing does to the ground.
@@ -125,9 +137,10 @@ namespace Dustline.Enemies
             {
                 PhaseStarted(gate.Phase);
                 Show(BossMove.Rage);
-                string[] reserve = BossGuards.Reserve(Kind, gate.Phase);
-                if (reserve.Length > 0 && Self.TargetIsPlayer)
-                    CallReserve(target, reserve);
+                if (gate.Phase == 1 && CallsHelp && !AnnouncesHelp && Self.TargetIsPlayer)
+                    CallReserve(target);
+                if (Furious)
+                    patience.Enrage(Time.time);
             }
 
             if (Leashed)
@@ -332,7 +345,7 @@ namespace Dustline.Enemies
 
         protected void AttackEnds()
         {
-            nextAttack = Time.time + Rest;
+            nextAttack = Time.time + RestNow;
             // the blow has landed: its follow-through belongs to it
             landed = true;
             Break();
@@ -343,7 +356,7 @@ namespace Dustline.Enemies
 
         protected override void Interrupt()
         {
-            nextAttack = Mathf.Max(nextAttack, Time.time + Rest);
+            nextAttack = Mathf.Max(nextAttack, Time.time + RestNow);
             if (jumping)
             {
                 TouchDown();
@@ -383,8 +396,10 @@ namespace Dustline.Enemies
         }
 
         // Help from out of sight, behind him: nobody appears in the picture. With no such place nobody comes.
-        protected void CallReserve(Health target, params string[] prefabs)
+        protected void CallReserve(Health target)
         {
+            if (!CallsHelp)
+                return;
             Vector3 player = target.transform.position, away = transform.position - player;
             away.y = 0f;
             away = away.sqrMagnitude > 0.01f ? away.normalized : -transform.forward;
@@ -401,7 +416,7 @@ namespace Dustline.Enemies
                     continue;
                 if (!UnityEngine.AI.NavMesh.CalculatePath(here, door, UnityEngine.AI.NavMesh.AllAreas, wayIn) || wayIn.status != UnityEngine.AI.NavMeshPathStatus.PathComplete)
                     continue;
-                CallSquad(door, player, prefabs);
+                CallSquad(door, player);
                 return;
             }
         }
@@ -410,8 +425,11 @@ namespace Dustline.Enemies
 
         // Calls help: a small squad at a point near by that walks to the player. They are taken
         // from the far ends of the map (EnemyRange.MakeRoom): when it is cleared, nobody comes.
-        protected void CallSquad(Vector3 at, Vector3 lookAt, params string[] prefabs)
+        protected void CallSquad(Vector3 at, Vector3 lookAt)
         {
+            string[] prefabs = Reserve;
+            if (prefabs.Length == 0)
+                return;
             float feet = Storeys.Feet(transform);
             if (!Storeys.Sample(new Vector3(at.x, transform.position.y, at.z), feet, 6f, out Vector3 door))
                 door = transform.position - transform.forward * 3f;

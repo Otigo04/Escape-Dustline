@@ -10,6 +10,7 @@ using UnityEngine;
 namespace Dustline.Tests
 {
     // Nobody new comes, on no map: what is cleared stays cleared, so there is time to loot. And what comes instead, the storm.
+    // The one exception are the men a boss calls on a hard map (BossGuards.CallsHelp, tested in BossFightTests).
     public class NoReinforcementsTests
     {
         static List<RaidClockEvent> Run(RaidClock clock, float seconds, float step = 0.5f)
@@ -70,7 +71,7 @@ namespace Dustline.Tests
         }
 
         // Nothing that belongs to Old Tungelheim may make an enemy or send for one. Reads the code itself, because an event
-        // that did it would only show in a raid.
+        // that did it would only show in a raid. Its boss does not either: his men come from BossBase, by the difficulty.
         [Test]
         public void OldTown_HasNoCodeThatMakesEnemiesOrCallsThem() => CallsNobody("Raid/OldTown", "Enemies/OldTown");
 

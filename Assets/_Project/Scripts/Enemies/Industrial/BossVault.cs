@@ -26,6 +26,13 @@ namespace Dustline.Enemies
         // Nowhere to land, or something too high in the way: he looks again in a moment.
         public void Failed() => spent = 0.6f;
 
+        // Now, if the player is out of reach.
+        public void Enrage(float now)
+        {
+            spent = 1f;
+            nextJump = Mathf.Min(nextJump, now);
+        }
+
         public void Jumped(float now, int phase)
         {
             spent = 0f;

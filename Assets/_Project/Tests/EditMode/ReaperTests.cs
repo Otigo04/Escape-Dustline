@@ -14,9 +14,9 @@ namespace Dustline.Tests
             plan.Next(now, phase, distance, clear, wheat, ring);
 
         // Seconds, attack: what he does while nothing around him changes. Every attack takes this long.
-        static List<(float at, ReaperAttack attack)> Fight(int phase, float seconds, float distance, bool wheat, float ring = 1f, float takes = 2f)
+        static List<(float at, ReaperAttack attack)> Fight(int phase, float seconds, float distance, bool wheat, float ring = 1f, float takes = 2f, bool furious = false)
         {
-            var plan = new ReaperPlan();
+            var plan = new ReaperPlan { Furious = furious };
             var done = new List<(float, ReaperAttack)>();
             for (float now = 0f; now < seconds; now += 0.1f)
             {
@@ -66,6 +66,13 @@ namespace Dustline.Tests
             }
             Assert.IsFalse(seen.Contains(ReaperAttack.Sickle));
             Assert.GreaterOrEqual(seen.FindAll(a => a == ReaperAttack.Rows).Count, 5);
+        }
+
+        [Test]
+        public void Furious_AttacksMoreOften_FromTheSecondPhaseOn([Values(1, 2)] int phase)
+        {
+            Assert.AreEqual(Fight(0, 90f, Far, false).Count, Fight(0, 90f, Far, false, furious: true).Count);
+            Assert.Greater(Fight(phase, 90f, Far, false, takes: 1f, furious: true).Count, Fight(phase, 90f, Far, false, takes: 1f).Count);
         }
 
         [Test]

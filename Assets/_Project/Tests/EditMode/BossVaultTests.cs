@@ -19,6 +19,17 @@ namespace Dustline.Tests
             return float.PositiveInfinity;
         }
 
+        [Test]
+        public void Enraged_JumpsAtOnce_ButOnlyAfterAPlayerOutOfReach()
+        {
+            ChasePatience patience = Fresh();
+            patience.Enrage(1f);
+            Assert.That(FirstJump(patience, 1f, _ => false, true), Is.LessThan(1.1f));
+            patience = Fresh();
+            patience.Enrage(1f);
+            Assert.IsFalse(patience.Tick(1f, Dt, false, false));
+        }
+
         static ChasePatience Fresh()
         {
             var patience = new ChasePatience();

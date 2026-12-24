@@ -140,7 +140,7 @@ namespace Dustline.Enemies
         }
     }
 
-    // How many of the crew may come. This is all the help Paulingo ever gets.
+    // How many of the crew may come, besides the men every boss gets on a hard map (BossGuards.Reserve).
     public sealed class PaulingoCrew
     {
         public const int MostAlive = 3, MostPerFight = 8, PerCall = 2;

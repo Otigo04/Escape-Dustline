@@ -10,7 +10,7 @@ namespace Dustline.Enemies
     // The Dschungelmungel. Manfred Ungel, cook of the Queen of Bananas, "M. Ungel" on the payroll, stayed when the ship was
     // given up: somebody had to water the plants. The jungle thanked him for it. His parrot calls every attack; the ground
     // shows it too, and the ground never lies. What he does is in DschungelmungelBoss.Attacks and .Green, what comes next in
-    // DschungelmungelPlan, all shapes and times in MungelMath. Nobody helps him.
+    // DschungelmungelPlan, all shapes and times in MungelMath. Men come to him like to every boss (BossBase).
     public sealed partial class DschungelmungelBoss : BossBase, IDamageModifier
     {
         [Header("Models")]

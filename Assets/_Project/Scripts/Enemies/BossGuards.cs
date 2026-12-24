@@ -11,8 +11,10 @@ namespace Dustline.Enemies
     // here, fitting the map: some that keep the player busy, some that come close. They are part of the number of enemies a
     // map may have (EnemyRange leaves room for them), stand on free floor around him and are at least veterans, like
     // everybody in a boss's squad. For beginners in Valeria (BeginnerValeria) there is none at first, then one.
-    // Reserve: who comes to help when his first phase is over. They come out of sight and are swapped for enemies far
-    // away (EnemyRange.MakeRoom). Not in Old Tungelheim, at Checkpoint Zero and in the harbor: nobody comes there.
+    // Whether a boss calls men during the fight goes by the difficulty of the map alone (CallsHelp, the one place for it):
+    // from Hard on every boss does, on Easy and Medium none. They come out of sight and are swapped for enemies far away
+    // (EnemyRange.MakeRoom). Where he calls nobody, one more guard stands beside him from the start, and he himself gets
+    // wilder (BossBase.Furious).
     public static class BossGuards
     {
         static readonly string[] none = new string[0];
@@ -42,21 +44,53 @@ namespace Dustline.Enemies
             }
         }
 
-        // Warlord, Captain and Foreman call their men themselves, with an announcement of their own.
-        public static string[] Reserve(BossKind boss, int phase)
+        // Do bosses get help on this map while they fight? A scene that is no map: no.
+        public static bool CallsHelp(RaidMap map) => map != null && map.Difficulty >= RaidDifficulty.Hard;
+
+        // How many come with one call: two on Hard, three on everything above.
+        public static int PerCall(RaidMap map) => !CallsHelp(map) ? 0 : map.Difficulty > RaidDifficulty.Hard ? 3 : 2;
+
+        // Who comes to this boss on this map when he calls; empty where he calls nobody.
+        public static string[] Reserve(BossKind boss, RaidMap map)
         {
-            if (phase != 1)
+            string[] men = Men(boss);
+            int count = Mathf.Min(PerCall(map), men.Length);
+            if (count == 0)
                 return none;
+            System.Array.Resize(ref men, count);
+            return men;
+        }
+
+        // The first ones come first.
+        static string[] Men(BossKind boss)
+        {
             switch (boss)
             {
-                case BossKind.Reaper: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer };
-                case BossKind.Dynamo: return new[] { EnemyRoster.Electrician, EnemyRoster.Riveter };
-                case BossKind.Compactor: return new[] { EnemyRoster.Ripper, EnemyRoster.Ripper };
-                case BossKind.Switchman: return new[] { EnemyRoster.Raider, EnemyRoster.Shotgunner };
-                case BossKind.Powderman: return new[] { EnemyRoster.Raider, EnemyRoster.Bomber };
-                case BossKind.Poacher: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer };
+                case BossKind.Warlord: return new[] { EnemyRoster.Raider, EnemyRoster.Raider, EnemyRoster.Shotgunner };
+                case BossKind.Captain: return new[] { EnemyRoster.Raider, EnemyRoster.Shotgunner, EnemyRoster.Stormer };
+                case BossKind.Reaper: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Rifleman };
+                case BossKind.Foreman: return new[] { EnemyRoster.Riveter, EnemyRoster.Loader, EnemyRoster.Riveter };
+                case BossKind.Dynamo: return new[] { EnemyRoster.Electrician, EnemyRoster.Riveter, EnemyRoster.Ripper };
+                case BossKind.Compactor: return new[] { EnemyRoster.Ripper, EnemyRoster.Ripper, EnemyRoster.Loader };
+                case BossKind.Switchman: return new[] { EnemyRoster.Raider, EnemyRoster.Shotgunner, EnemyRoster.Stormer };
+                case BossKind.Powderman: return new[] { EnemyRoster.Raider, EnemyRoster.Bomber, EnemyRoster.Shotgunner };
+                case BossKind.Poacher: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Marksman };
+                case BossKind.Bullnuss: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Shotgunner };
+                case BossKind.Paulingo: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Shotgunner };
+                case BossKind.Dschungelmungel: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Raider };
                 default: return none;
             }
+        }
+
+        // Who stands beside him when the raid starts: his guards, and one more where nobody comes later.
+        public static string[] AtStart(BossKind boss, RaidMap map)
+        {
+            string[] guards = Of(boss), men = Men(boss);
+            if (map == null || CallsHelp(map) || guards.Length == 0 || men.Length == 0)
+                return guards;
+            System.Array.Resize(ref guards, guards.Length + 1);
+            guards[guards.Length - 1] = men[0];
+            return guards;
         }
 
         static readonly Dictionary<string, BossKind[]> bosses = new Dictionary<string, BossKind[]>
@@ -76,19 +110,19 @@ namespace Dustline.Enemies
         public static IReadOnlyList<BossKind> On(string mapId) => mapId != null && bosses.TryGetValue(mapId, out BossKind[] list) ? list : System.Array.Empty<BossKind>();
 
         // How many guards join the bosses of this map: so many places EnemyRange keeps free.
-        public static int Extra(string mapId)
+        public static int Extra(RaidMap map)
         {
             int count = 0;
-            foreach (BossKind boss in On(mapId))
-                count += Of(boss).Length;
+            foreach (BossKind boss in On(map?.Id))
+                count += AtStart(boss, map).Length;
             return count;
         }
 
         // The guards of one raid; level counts in Valeria only.
-        public static string[] For(BossKind boss, string mapId, int playerLevel)
+        public static string[] For(BossKind boss, RaidMap map, int playerLevel)
         {
-            if (!BeginnerValeria.AppliesTo(mapId, playerLevel))
-                return Of(boss);
+            if (map == null || !BeginnerValeria.AppliesTo(map.Id, playerLevel))
+                return AtStart(boss, map);
             return playerLevel <= BeginnerValeria.LastFirstLevel ? none : new[] { EnemyRoster.Raider };
         }
 
@@ -123,7 +157,7 @@ namespace Dustline.Enemies
             {
                 BossBase boss = Boss(brain);
                 if (boss != null)
-                    Join(brain, boss, For(boss.Kind, map.Id, level), BeginnerValeria.AppliesTo(map.Id, level), player, random);
+                    Join(brain, boss, For(boss.Kind, map, level), BeginnerValeria.AppliesTo(map.Id, level), player, random);
             }
         }
 
