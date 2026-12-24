@@ -49,7 +49,16 @@ namespace Dustline.Enemies
         // Rust Harbor (Enemies/Harbor, built by Dustline > Build Harbor Enemies)
         public const string Dschungelmungel = "Enemy_Dschungelmungel";
 
-        // the map (RaidMaps id) that uses them
+        // the raiders' specialists, on every map (Enemies/Raiders, built by Dustline > Build Raider Specialists)
+        public const string Medic = "Enemy_Medic";
+        public const string Grenadier = "Enemy_Grenadier";
+        public const string Hornblower = "Enemy_Hornblower";
+        public const string MachineGunner = "Enemy_MachineGunner";
+        public const string Trapper = "Enemy_Trapper";
+        // leads a camp (Raid/Camps), never picked for a squad
+        public const string CampChief = "Enemy_CampChief";
+
+        // the map (RaidMaps id) that uses the industrial ones
         public const string IndustrialMap = "industrial";
 
         public const string PrefabFolder = "Assets/_Project/Prefabs/Enemies";
@@ -58,6 +67,7 @@ namespace Dustline.Enemies
         public static readonly string[] Bosses = { Warlord, Captain };
         public static readonly string[] Industrial = { Riveter, Welder, Loader, Ripper, Electrician, Gasser, Engineer, Overseer, Slagger, Drone };
         public static readonly string[] IndustrialBosses = { Foreman, Dynamo, Compactor };
+        public static readonly string[] Specialists = { Hornblower, Medic, Trapper, Grenadier, MachineGunner };
         // who comes in the Industrial Zone when nobody is hand-picked: its own types and two old hands
         static readonly string[] industrialMix = { Riveter, Raider, Ripper, Welder, Loader, Electrician, Gasser, Slagger, Engineer, Overseer, Drone, Rifleman };
 
@@ -99,6 +109,45 @@ namespace Dustline.Enemies
                 case Rifleman: return 1f;
                 default: return 0f;
             }
+        }
+
+        // The same for the specialists: first those who help their mates, then those who hurt.
+        public static float SpecialistWeight(string prefab, float difficulty)
+        {
+            float d = Mathf.Clamp01(difficulty);
+            switch (prefab)
+            {
+                case Hornblower: return 2f;
+                case Medic: return d >= 0.15f ? 2f : 0f;
+                case Trapper: return d >= 0.25f ? 2f : 0f;
+                case Grenadier: return d >= 0.4f ? Mathf.Lerp(1f, 2.5f, d) : 0f;
+                case MachineGunner: return d >= 0.5f ? Mathf.Lerp(1f, 2.5f, d) : 0f;
+                default: return 0f;
+            }
+        }
+
+        // One of them that is not in the group yet; null when it has everybody who comes at this difficulty.
+        public static string PickSpecialist(float difficulty, System.Collections.Generic.ICollection<string> group, System.Random random)
+        {
+            float total = 0f;
+            foreach (string prefab in Specialists)
+                if (!group.Contains(prefab))
+                    total += SpecialistWeight(prefab, difficulty);
+            if (total <= 0f)
+                return null;
+            double roll = random.NextDouble() * total;
+            string last = null;
+            foreach (string prefab in Specialists)
+            {
+                float weight = group.Contains(prefab) ? 0f : SpecialistWeight(prefab, difficulty);
+                if (weight <= 0f)
+                    continue;
+                last = prefab;
+                roll -= weight;
+                if (roll < 0)
+                    break;
+            }
+            return last;
         }
 
         // One enemy for a spawn on this map (RaidMaps id): the Industrial Zone has its own mix, every other map the old one.

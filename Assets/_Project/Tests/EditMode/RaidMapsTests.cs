@@ -38,7 +38,7 @@ namespace Dustline.Tests
             Assert.AreEqual("Raid_Depot", map.Scene);
             Assert.AreEqual(DepotPlan.SceneName, map.Scene);
             Assert.AreSame(map, RaidMaps.ForScene(SceneNames.RaidDepot));
-            Assert.AreEqual(RaidDifficulty.Medium, map.Difficulty);
+            Assert.AreEqual(RaidDifficulty.Hard, map.Difficulty);
             Assert.AreEqual(12, map.UnlockLevel);
             Assert.AreEqual(18f, map.Clock.Minutes);
             Assert.GreaterOrEqual(map.ReinforcementSpots.Length, 4);
@@ -53,7 +53,7 @@ namespace Dustline.Tests
             Assert.AreEqual("Raid_Forest", map.Scene);
             Assert.AreEqual(ForestPlan.SceneName, map.Scene);
             Assert.AreSame(map, RaidMaps.ForScene(SceneNames.RaidForest));
-            Assert.AreEqual(RaidDifficulty.Hard, map.Difficulty);
+            Assert.AreEqual(RaidDifficulty.VeryHard, map.Difficulty);
             Assert.AreEqual(18, map.UnlockLevel);
             Assert.AreEqual(20f, map.Clock.Minutes);
             Assert.GreaterOrEqual(map.ReinforcementSpots.Length, 4);
@@ -68,7 +68,7 @@ namespace Dustline.Tests
             Assert.AreEqual("Raid_Quarry", map.Scene);
             Assert.AreEqual(QuarryPlan.SceneName, map.Scene);
             Assert.AreSame(map, RaidMaps.ForScene(SceneNames.RaidQuarry));
-            Assert.AreEqual(RaidDifficulty.Medium, map.Difficulty);
+            Assert.AreEqual(RaidDifficulty.Hard, map.Difficulty);
             Assert.AreEqual(14, map.UnlockLevel);
             Assert.AreEqual(20f, map.Clock.Minutes);
             Assert.GreaterOrEqual(map.ReinforcementSpots.Length, 4);
@@ -99,7 +99,7 @@ namespace Dustline.Tests
             Assert.AreEqual("Raid_Checkpoint", map.Scene);
             Assert.AreEqual(CheckpointPlan.SceneName, map.Scene);
             Assert.AreSame(map, RaidMaps.ForScene(SceneNames.RaidCheckpoint));
-            Assert.AreEqual(RaidDifficulty.Hard, map.Difficulty);
+            Assert.AreEqual(RaidDifficulty.VeryHard, map.Difficulty);
             Assert.AreEqual(22, map.UnlockLevel);
             Assert.AreEqual(24f, map.Clock.Minutes);
             Assert.IsFalse(map.Clock.Reinforcements);

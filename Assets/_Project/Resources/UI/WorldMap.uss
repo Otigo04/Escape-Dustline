@@ -39,6 +39,7 @@
 .wm-easy .wm-badge { background-color: rgb(94, 217, 123); }
 .wm-medium .wm-badge { background-color: rgb(242, 163, 58); }
 .wm-hard .wm-badge { background-color: rgb(226, 98, 90); }
+.wm-veryhard .wm-badge { background-color: rgb(196, 124, 226); }
 
 .wm-pin.locked .wm-badge, .wm-pin.soon .wm-badge { background-color: rgb(82, 67, 54); }
 .wm-pin.locked .wm-state, .wm-pin.soon .wm-state { color: rgb(232, 222, 206); }

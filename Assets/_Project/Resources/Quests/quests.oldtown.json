@@ -166,7 +166,7 @@
     },
     {
       "id": "Q-AD-14-02", "giver": "armor_dealer", "chapter": 14, "rank": 3, "level": 18, "name": "Clear Is Clear", "type": "MULTI", "maps": [ "oldtown" ], "after": [ "Q-AD-14-01" ],
-      "offer": "The raiders in Old Tungelheim have a weakness, soldier. They are too lazy to send anybody after. A house you have cleared stays cleared. So do it once and do it properly. Ten of them in Linden Row, house by house. And then do what no recruit of mine ever did: take your time. Search ten boxes, and do not run between them.",
+      "offer": "The raiders in Old Tungelheim have a weakness, soldier. They are too lazy to look after their houses. Now and then a few of them wander in from outside, but a house you have cleared mostly stays cleared. So do it once and do it properly. Ten of them in Linden Row, house by house. And then do what no recruit of mine ever did: take your time. Search ten boxes, and do not run between them.",
       "turnin": "You sat down? On a bench? Under the lime trees? (long pause) ... Good. That is what it is for, soldier. I cleared streets for twenty years, and I never once sat down in one afterwards.",
       "objectives": [
         { "kind": "KILL", "count": 10, "maps": [ "oldtown" ], "place": "t_linden" },

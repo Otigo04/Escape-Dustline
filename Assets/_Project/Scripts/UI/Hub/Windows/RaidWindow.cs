@@ -127,7 +127,7 @@ namespace Dustline.UI
             RaidMapStatus status = RaidMapAccess.Of(Ctx.State, place);
             var pin = new Button(() => Select(place)) { name = "map-" + place.Id };
             pin.AddToClassList("wm-pin");
-            pin.AddToClassList("wm-" + place.Difficulty.ToString().ToLowerInvariant());
+            pin.AddToClassList("wm-" + place.Difficulty.Css());
             pin.EnableInClassList("locked", !status.Open && place.Available);
             pin.EnableInClassList("soon", !place.Available);
             PlaceAt(pin, place.Pin);
@@ -139,7 +139,7 @@ namespace Dustline.UI
             var badge = UiKit.Div("wm-badge");
             badge.pickingMode = PickingMode.Ignore;
             badge.Add(UiKit.Icon(UiKit.UiIcon(status.Open ? "raid_skull" : place.Available ? "ui_lock" : "ui_build_time"), "wm-badge-icon"));
-            badge.Add(UiKit.Text(status.Open ? place.Difficulty.ToString() : status.Short, "wm-state"));
+            badge.Add(UiKit.Text(status.Open ? place.Difficulty.Label() : status.Short, "wm-state"));
             sign.Add(badge);
             pin.Add(sign);
 
@@ -269,8 +269,7 @@ namespace Dustline.UI
             title.style.fontSize = TitleSize(place);
             banner.Add(title);
             var line = UiKit.Div("wm-banner-line");
-            string difficulty = place.Difficulty.ToString();
-            line.Add(UiKit.Text(difficulty.ToUpperInvariant(), "rs-diff", "rs-diff-" + difficulty.ToLowerInvariant()));
+            line.Add(UiKit.Text(place.Difficulty.Label().ToUpperInvariant(), "rs-diff", "rs-diff-" + place.Difficulty.Css()));
             line.Add(UiKit.Text(place.Tagline, "wm-tagline"));
             banner.Add(line);
             return banner;
