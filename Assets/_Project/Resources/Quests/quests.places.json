@@ -8,6 +8,7 @@
     { "id": "v_guard_post", "map": "valeria", "name": "the old guard post", "x": 43, "z": 16.5, "r": 4 },
     { "id": "v_barn", "map": "valeria", "name": "the barn", "x": 40.5, "z": -39.5, "r": 4 },
     { "id": "v_chapel", "map": "valeria", "name": "the chapel", "x": -21, "z": 2.5, "r": 8 },
+    { "id": "v_chapel_shed", "map": "valeria", "name": "the shed behind the chapel", "x": -34, "z": -15, "r": 4 },
     { "id": "v_chapel_box", "map": "valeria", "name": "the chapel", "x": -22, "z": -1.5, "r": 3 },
     { "id": "v_warlord_tent", "map": "valeria", "name": "the Warlord's tent", "x": 28, "z": 39, "r": 3 },
     { "id": "v_warlord_lookout", "map": "valeria", "name": "the lookout over the Warlord's camp", "x": 25, "z": 30.5, "r": 4 },

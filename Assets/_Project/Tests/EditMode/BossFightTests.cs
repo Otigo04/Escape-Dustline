@@ -223,6 +223,8 @@ namespace Dustline.Tests
         [Test]
         public void Threat_CountsForEnemiesAgainstThePlayer_AndNeverKillsAtOnce()
         {
+            // as at the start of the game: the editor keeps the factor of the last map that was played
+            typeof(RaidThreat).GetMethod("Hook", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).Invoke(null, null);
             Assert.AreEqual(20f, RaidThreat.Raise(10f, 2f, 100f), 1e-4f);
             Assert.AreEqual(70f, RaidThreat.Raise(60f, 2f, 100f), 1e-4f, "one blow takes 70 % at most because of the map");
             Assert.AreEqual(85f, RaidThreat.Raise(85f, 2f, 100f), 1e-4f, "what was more before stays");

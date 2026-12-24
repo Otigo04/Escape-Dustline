@@ -23,7 +23,7 @@
     },
     {
       "id": "Q-MAIN-9-03", "giver": "mara", "act": 9, "level": 20, "name": "Good Ice, Bad Ice", "type": "FETCH", "maps": [ "forest" ], "after": [ "Q-MAIN-9-02" ],
-      "offer": "There is a red plane in the lake. I remember it. It came over the camp that night, very low, with a light on. A pilot writes everything down, they have to. So go across the ice and get me the log. Do not run out there. And if it cracks, do not stop to listen.",
+      "offer": "There is a red plane in the lake. I remember it. It came over the station that night, very low, with a light on. A pilot writes everything down, they have to. So go across the ice and get me the log. Do not run out there. And if it cracks, do not stop to listen.",
       "turnin": "'Landed on the lake to fetch people. Ice: good. Ice: not good.' Ha. '... The ranger pulled me out. He walked in last, behind everybody, so that nobody stays behind. He says sixty-four tracks. We count sixty-three heads. He went back out to look for one more.'",
       "objectives": [
         { "kind": "FETCH", "item": "q_pilot_log", "maps": [ "forest" ], "places": [ "f_plane" ] }

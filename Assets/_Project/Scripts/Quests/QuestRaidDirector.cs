@@ -204,6 +204,22 @@ namespace Dustline.Quests
 
         readonly List<Find> finds = new List<Find>();
 
+        // Where something is to be searched or fought, or the exit to leave by: nothing to stand on, only a mark on the maps.
+        sealed class Area
+        {
+            public QuestDef Quest;
+            public int Objective;
+            public QuestObjective Data;
+            public QuestPlace Place;
+            public bool Done;
+
+            public bool IsExit => Data.kind == QuestKinds.Extract;
+        }
+
+        readonly List<Area> areas = new List<Area>();
+        // more places than this are a riddle (the falcon caches, the hour doors), the quest text says how to find them
+        const int MostSearchPlaces = 2;
+
         // A spot the HUD marks on the minimap and the big map: a quest item to find or a place to reach.
         public readonly struct Waypoint
         {
@@ -237,6 +253,9 @@ namespace Dustline.Quests
                     foreach (Zone zone in zones)
                         if (zone.Quest == quest && !zone.Done)
                             list.Add(new Waypoint(new Vector3(zone.Place.x, zone.Place.Height, zone.Place.z), quest.name, quest == marked[0]));
+                    foreach (Area area in areas)
+                        if (area.Quest == quest && IsOpen(area) && !IsInside(area))
+                            list.Add(new Waypoint(new Vector3(area.Place.x, area.Place.Height, area.Place.z), quest.name, quest == marked[0]));
                 }
 
                 // of the first quest only the nearest spot leads
@@ -272,8 +291,54 @@ namespace Dustline.Quests
             }
         }
 
+        // The exit is shown when the rest of the quest is done, before that it would lead the player home too early.
+        bool IsOpen(Area area)
+        {
+            if (area.Done || !area.IsExit)
+                return !area.Done;
+            foreach (Find find in finds)
+                if (find.Quest == area.Quest && !find.Done)
+                    return false;
+            foreach (Zone zone in zones)
+                if (zone.Quest == area.Quest && !zone.Done)
+                    return false;
+            foreach (Area other in areas)
+                if (other.Quest == area.Quest && !other.IsExit && !other.Done)
+                    return false;
+            return true;
+        }
+
+        // who is there needs no mark
+        bool IsInside(Area area)
+        {
+            if (manager == null || manager.Player == null)
+                return false;
+            Transform player = manager.Player.transform;
+            return area.Place.Contains(player.position.x, player.position.z) && area.Place.OnFloor(Storeys.Feet(player));
+        }
+
+        void UpdateAreas()
+        {
+            RaidReport live = null;
+            foreach (Area area in areas)
+            {
+                if (area.Done || area.IsExit)
+                    continue;
+                live ??= LiveReport();
+                List<int> now = book.Preview(area.Quest, live);
+                if (area.Objective >= now.Count)
+                    continue;
+                // a series and a number of raids want only one raid's work today
+                bool perRaid = area.Data.kind == QuestKinds.Streak || area.Data.kind == QuestKinds.Raids;
+                area.Done = perRaid ? now[area.Objective] > book.Progress(area.Quest, area.Objective) : now[area.Objective] >= area.Data.count;
+            }
+        }
+
         bool HasOpenSpot(QuestDef quest)
         {
+            foreach (Area area in areas)
+                if (area.Quest == quest && IsOpen(area))
+                    return true;
             foreach (Find find in finds)
                 if (find.Quest == quest && !find.Done)
                     return true;
@@ -473,6 +538,15 @@ namespace Dustline.Quests
                         finds.Add(new Find { Quest = quest, Item = item, At = at });
                     }
                 }
+                else if (o.kind == QuestKinds.Search || o.kind == QuestKinds.Kill || o.kind == QuestKinds.Streak || o.kind == QuestKinds.Raids || o.kind == QuestKinds.Extract)
+                {
+                    if ((o.cond.Contains("night") && !report.Night) || (o.cond.Contains("day") && report.Night))
+                        continue;
+                    AddArea(quest, index, o, o.place);
+                    if (o.places.Count <= MostSearchPlaces)
+                        foreach (string placeId in o.places)
+                            AddArea(quest, index, o, placeId);
+                }
                 else if (o.kind == QuestKinds.Visit || o.kind == QuestKinds.Place)
                 {
                     // a night visit only counts in a night raid
@@ -492,6 +566,13 @@ namespace Dustline.Quests
                     zones.Add(zone);
                 }
             }
+        }
+
+        void AddArea(QuestDef quest, int index, QuestObjective o, string placeId)
+        {
+            QuestPlace place = string.IsNullOrEmpty(placeId) ? null : book.Pack.Place(placeId);
+            if (place != null && place.map == mapId)
+                areas.Add(new Area { Quest = quest, Objective = index, Data = o, Place = place });
         }
 
         // Into the nearest closed container around the place, else on the ground at the place. Returns where it is.
@@ -551,6 +632,7 @@ namespace Dustline.Quests
             {
                 nextScan = Time.time + 0.5f;
                 NoteSpoilers();
+                UpdateAreas();
                 MarkQuests();
                 if (OnFields && ringAtStart <= 0f)
                     ringAtStart = Wheat.Cover(HarvestLayout.BossHome, RingRadius);

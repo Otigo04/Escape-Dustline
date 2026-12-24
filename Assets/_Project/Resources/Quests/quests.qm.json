@@ -32,10 +32,10 @@
     },
     {
       "id": "Q-QM-01-04", "giver": "quartermaster", "chapter": 1, "name": "The Chapel Depot", "type": "MULTI", "maps": [ "valeria" ], "after": [ "Q-QM-01-02" ],
-      "offer": "Bandages, syringes, a few ampoules. The raiders broke the door, but they did not find everything. Look. And be quiet.",
+      "offer": "Bandages, syringes, a few ampoules. The raiders broke the chapel door, but they did not find everything. The shed behind it is still locked, and you have the key. Look. And be quiet.",
       "turnin": "You brought back more than supplies. You brought back that it was worth hiding them. Take this, I wrote it down myself.",
       "objectives": [
-        { "kind": "SEARCH", "count": 2, "maps": [ "valeria" ], "place": "v_chapel" },
+        { "kind": "SEARCH", "count": 2, "maps": [ "valeria" ], "places": [ "v_chapel", "v_chapel_shed" ], "text": "Search 2 containers in the Valeria chapel or in the shed behind it" },
         { "kind": "EXTRACT", "maps": [ "valeria" ] }
       ],
       "reward": { "coins": 40, "crystals": 3, "xp_tier": "L", "items": [ { "item": "bp_molotov", "count": 1 } ] }

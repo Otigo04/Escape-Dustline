@@ -188,8 +188,19 @@ namespace Dustline.Tests
             Assert.Greater(file.places.Count, 100);
             foreach (LockPlace place in Places(map))
                 foreach (PlaceData p in file.places)
-                    if (p.map == map)
+                    // the quest for the chapel shed hands out its key, and the chapel itself is enough to do it
+                    if (p.map == map && p.id != "v_chapel_shed")
                         Assert.IsFalse(place.Contains(new Vector3(p.x, place.Centre.y, p.z), 0.5f), $"{p.id} in the room at {place.Centre}");
+        }
+
+        // The Quartermaster gives the key for her depot, so what lies in the shed has to count for her quest.
+        [Test]
+        public void TheChapelShed_CountsForTheChapelDepot()
+        {
+            var file = JsonUtility.FromJson<PlaceFile>(File.ReadAllText("Assets/_Project/Resources/Quests/quests.places.json"));
+            PlaceData shed = file.places.Find(p => p.id == "v_chapel_shed");
+            Vector3 hut = KeyPlan.Rooms.First(r => r.Key == "valeria_chapel_key").Huts[0];
+            Assert.Less(Vector2.Distance(new Vector2(shed.x, shed.z), new Vector2(hut.x, hut.z)), 1f);
         }
 
         // A hut is one of ours: it stands in the open, away from every camp the raiders may put up.

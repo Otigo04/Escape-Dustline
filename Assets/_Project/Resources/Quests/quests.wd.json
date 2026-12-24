@@ -119,7 +119,7 @@
       "offer": "While he sweats, we count. Weapon cases in the suburbs. Open them. If the serial numbers start with 44, I want to know.",
       "turnin": "All of them. Four-four, four-four, four-four. My rifles. Every single one.",
       "objectives": [
-        { "kind": "SEARCH", "count": 4, "maps": [ "suburbs" ], "container": "WeaponCase" }
+        { "kind": "SEARCH", "count": 3, "maps": [ "suburbs" ], "container": "WeaponCase" }
       ],
       "reward": { "coins": 100, "xp_tier": "L", "items": [ { "item": "ammo_rifle_ap", "count": 20 } ] }
     },
@@ -192,7 +192,7 @@
     },
     {
       "id": "Q-WD-05-03", "giver": "weapon_dealer", "chapter": 5, "name": "Closing Round", "type": "BOSS", "level": 10, "maps": [ "industrial" ],
-      "offer": "The man behind the Captain, behind the Warlord, behind everything. Take his key off him, and the Rail Gun no longer hangs on my wall but on you. That is my pension. Make it come true.",
+      "offer": "The man behind the Captain, behind the Warlord, behind everything. See the Rail Gun on my wall? That is my pension. But as long as that man gives the orders, nobody out here gets old enough for a pension. Take his key off him. Then I hang up the sign: closing round.",
       "turnin": "Closing time. The best round I ever poured.",
       "objectives": [
         { "kind": "BOSS", "target": "the_foreman" }

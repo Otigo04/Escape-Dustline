@@ -166,7 +166,7 @@
       ],
       "reward": { "coins": 380, "xp_tier": "XL", "items": [ { "item": "assault_rig", "count": 1 } ] } },
     { "id": "Q-SD-15-06", "giver": "scrap_dealer", "chapter": 15, "rank": 4, "level": 18, "name": "The Bird Does Not Blink", "type": "VISIT", "maps": [ "quarry" ],
-      "offer": "The brothers up there cut a falcon out of the rock. Three times taller than a man, and they say it does not even shake when they blast. I do not believe it, child. Everything shakes. I shake when somebody shuts a door! Wait until three charges have gone off. Then stand in front of it and look it in the eye.",
+      "offer": "The brothers up there cut a falcon out of the rock. Eight times taller than a man, and they say it does not even shake when they blast. I do not believe it, child. Everything shakes. I shake when somebody shuts a door! Wait until three charges have gone off. Then stand in front of it and look it in the eye.",
       "turnin": "Not a crack? And clean? With no dust on the head? ... Then somebody climbs up there after every blast and wipes it, child. (she takes off her glasses and wipes them too) I know that. You break the whole house, and one cup you carry out in your hands.",
       "objectives": [
         { "kind": "VISIT", "place": "k_statue", "hold": 20, "cond": [ "blasts:3" ] }
