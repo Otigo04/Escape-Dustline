@@ -7,7 +7,7 @@ namespace Dustline.Raid
     public enum LifeThing { Radio, Pump, Music, Fire }
 
     // What MapLife brings to a raid: the things to use, the unasked supply drop and the animals. Same seed, same plan. The
-    // first two maps have no events of their own and get all of it, the others only a little on top of theirs.
+    // first two maps get all of it on top of their two events, the others only a little on top of theirs.
     public sealed class LifePlan
     {
         public const float DropFrom = 0.35f, DropTo = 0.6f;

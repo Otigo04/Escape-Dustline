@@ -56,6 +56,8 @@ namespace Dustline.Cheats
                 list.Add(Checkpoint(kind));
             foreach (HarborEvent kind in Enum.GetValues(typeof(HarborEvent)))
                 list.Add(Harbor(kind));
+            foreach (ValeriaEvent kind in Enum.GetValues(typeof(ValeriaEvent)))
+                list.Add(Valeria(kind));
             return list;
         }
 
@@ -203,6 +205,20 @@ namespace Dustline.Cheats
             {
                 HarborDirector director = HarborDirector.Current;
                 return Force(HarborPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
+            }
+        };
+
+        // Only one at a time, like at Checkpoint Zero.
+        static Entry Valeria(ValeriaEvent kind) => new Entry
+        {
+            Map = ValeriaEventPlan.MapId, Name = NameOf(kind), Hint = HintOf(kind),
+            Running = () => ValeriaDirector.Current != null && ValeriaDirector.Current.IsRunning(kind),
+            Place = () => ValeriaDirector.Current != null ? ValeriaDirector.Current.PlaceOf((int)kind) : Vector3.zero,
+            Beside = () => ValeriaDirector.Current.BesideOf((int)kind),
+            Start = () =>
+            {
+                ValeriaDirector director = ValeriaDirector.Current;
+                return Force(ValeriaEventPlan.MapId, NameOf(kind), director != null, () => director.IsRunning(kind), () => director.Force(kind));
             }
         };
 
@@ -424,6 +440,30 @@ namespace Dustline.Cheats
                 case HarborEvent.FireBarge: return "Put the fire out for 3 crates, or she blows up";
                 case HarborEvent.ShoreLeave: return "45 s neon, enemies dance 30 s, safe opens";
                 default: return "80 s blossoms: mangos heal, coconuts blow up";
+            }
+        }
+
+        static string NameOf(ValeriaEvent kind)
+        {
+            switch (kind)
+            {
+                case ValeriaEvent.ChapelBell: return "Chapel bell";
+                case ValeriaEvent.RunawayHay: return "Runaway hay cart";
+                case ValeriaEvent.StuckTrader: return "Stuck trader";
+                case ValeriaEvent.HenRun: return "Hen run";
+                default: return "Pond fog";
+            }
+        }
+
+        static string HintOf(ValeriaEvent kind)
+        {
+            switch (kind)
+            {
+                case ValeriaEvent.ChapelBell: return "45 s, up to 3 squads go to the square, crate in the churchyard";
+                case ValeriaEvent.RunawayHay: return "Rolls down the main road, shoves, crate at the end";
+                case ValeriaEvent.StuckTrader: return "Hold the wheel for 8 s, he pays with a crate";
+                case ValeriaEvent.HenRun: return "8 hens cross the village, 4 carry something";
+                default: return "76 s, enemies see 55 %, crate at the lantern";
             }
         }
     }

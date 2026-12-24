@@ -89,7 +89,8 @@ namespace Dustline.Raid
             for (int i = 0; i < things.Count; i++)
                 things[i].Tick(Time.deltaTime, player);
 
-            if (RaidEscalation.Elapsed >= dropAt)
+            // not into an event of Valeria or the Suburbs: they come one after another
+            if (RaidEscalation.Elapsed >= dropAt && (PlaceDirector.Current == null || !PlaceDirector.Current.Busy))
             {
                 // no place just now: a little later
                 dropAt = Drop(player.transform.position) ? float.PositiveInfinity : RaidEscalation.Elapsed + 10f;

@@ -57,6 +57,7 @@ namespace Dustline.Tests
             int checkpoint = Enum.GetValues(typeof(Dustline.Raid.CheckpointEvent)).Length, onCheckpoint = 0;
             int harbor = Enum.GetValues(typeof(Dustline.Raid.HarborEvent)).Length, onHarbor = 0;
             int depot = Enum.GetValues(typeof(Dustline.Raid.DepotEvent)).Length, forest = Enum.GetValues(typeof(Dustline.Raid.ForestEvent)).Length;
+            int valeria = Enum.GetValues(typeof(Dustline.Raid.ValeriaEvent)).Length, onValeria = 0;
             var names = new System.Collections.Generic.HashSet<string>();
             int onIndustrial = 0, onHarvest = 0, onDepot = 0, onForest = 0;
             foreach (CheatEvents.Entry entry in CheatEvents.All)
@@ -73,6 +74,7 @@ namespace Dustline.Tests
                 onOldTown += entry.Map == Dustline.Raid.OldTownPlan.MapId ? 1 : 0;
                 onCheckpoint += entry.Map == Dustline.Raid.CheckpointPlan.MapId ? 1 : 0;
                 onHarbor += entry.Map == Dustline.Raid.HarborPlan.MapId ? 1 : 0;
+                onValeria += entry.Map == Dustline.Raid.ValeriaEventPlan.MapId ? 1 : 0;
             }
             Assert.AreEqual(industrial, onIndustrial);
             Assert.AreEqual(harvest, onHarvest);
@@ -84,6 +86,7 @@ namespace Dustline.Tests
             Assert.AreEqual(oldTown + 1, onOldTown);
             Assert.AreEqual(checkpoint, onCheckpoint);
             Assert.AreEqual(harbor, onHarbor);
+            Assert.AreEqual(valeria, onValeria);
         }
 
         [Test]

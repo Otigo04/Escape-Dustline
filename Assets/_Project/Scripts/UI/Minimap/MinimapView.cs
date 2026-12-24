@@ -511,6 +511,14 @@ namespace Dustline.UI
                 foreach (Vector3 desk in CheckpointPlan.VisaDesks)
                     marks.Add(new EventMark("Exit visa" + BorderStorey(desk), () => !VisaDesk.Granted, () => desk, true));
             }
+            // Valeria and the Suburbs
+            PlaceDirector place = PlaceDirector.Current;
+            if (place != null)
+                for (int i = 0; i < place.Count; i++)
+                {
+                    int kind = i;
+                    marks.Add(new EventMark(place.MapLabel(kind), () => place.IsRunning(kind), () => place.PlaceOf(kind)));
+                }
             HarborDirector docks = HarborDirector.Current;
             if (docks != null)
             {
@@ -540,7 +548,7 @@ namespace Dustline.UI
             if (events == null)
             {
                 // the directors create themselves when the scene has loaded, maybe after this view
-                if (HarvestDirector.Current == null && IndustrialDirector.Current == null && DepotDirector.Current == null && ForestDirector.Current == null &&
+                if ((PlaceDirector.Current == null || PlaceDirector.Current.Count == 0) && HarvestDirector.Current == null && IndustrialDirector.Current == null && DepotDirector.Current == null && ForestDirector.Current == null &&
                     (QuarryDirector.Current == null || QuarryDirector.Current.Blasts == null) &&
                     CheckpointDirector.Current == null && (HarborDirector.Current == null || HarborPaths.Current == null) &&
                     (OldTownDirector.Current == null || OldTownPaths.Current == null || OldTownPaths.Current.Doors.Count == 0))
