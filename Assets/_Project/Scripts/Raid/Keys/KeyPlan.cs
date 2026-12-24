@@ -55,7 +55,7 @@ namespace Dustline.Raid
                 Sell = 20, Buy = 500, Dealer = "ScrapDealer", DealerLevel = 2, FromQuest = true },
             new LockedRoom { Map = "valeria", Key = "valeria_chapel_key", Rarity = Rarity.Common, KeyName = "Chapel Key",
                 Place = "the sexton's shed behind the chapel", About = "Brass, polished by a hundred years of pockets.",
-                Sell = 10, FromQuest = true, Huts = new[] { H(-30.1f, 2.6f, 180f), H(-35.9f, -11.9f, 180f) } },
+                Sell = 10, FromQuest = true, Huts = new[] { H(-34f, -15f, 180f), H(-45f, -16f, 180f) } },
 
             // ----- Suburbs -----
             new LockedRoom { Map = "suburbs", Key = "suburbs_office_key", Rarity = Rarity.Uncommon, Building = "m02", KeyName = "Corner Shop Key", InnerRoom = true,

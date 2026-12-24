@@ -225,8 +225,11 @@ namespace Dustline.Raid
 
             float reach = door.Width * 0.5f + 1f, best = float.MaxValue;
             // from the middle of the wall outwards; a narrower place only counts if it is clearly narrower
-            for (int i = 0; i < 11; i++)
+            for (int i = 0; i < 17; i++)
             {
+                // a house on stilts has its wall a whole step behind its outline: only look there if nothing is nearer
+                if (i == 11 && best < float.MaxValue)
+                    break;
                 float depth = (i + 1) / 2 * 0.15f * (i % 2 == 0 ? -1f : 1f);
                 Vector3 from = floor + into * depth + Vector3.up * 1.25f;
                 if (!Wall(from, right, reach, out float a) || !Wall(from, -right, reach, out float b))
@@ -303,7 +306,11 @@ namespace Dustline.Raid
                         return false;
                 }
             int count = Physics.OverlapBoxNonAlloc(place.Centre + Vector3.up * 1.6f, new Vector3(x - 0.6f, 1.2f, z - 0.6f), touched, Quaternion.Euler(0f, place.Yaw, 0f), ~0, QueryTriggerInteraction.Ignore);
-            return count == 0;
+            // people walk away or are sent away (Evict)
+            for (int i = 0; i < count; i++)
+                if (touched[i].GetComponentInParent<RangedEnemy>() == null)
+                    return false;
+            return true;
         }
 
         static void BuildHut(Transform root, LockPlace place, Rarity rarity)
@@ -345,15 +352,23 @@ namespace Dustline.Raid
         {
             if (content == null)
                 return;
-            var spots = Spots(room, doors);
+            List<string> kinds = KeyPlan.Strongboxes(room.Room);
+            var spots = Spots(room, doors, kinds.Count);
             LootTable tier = content.Tier(KeyPlan.Tier(room.Room.Rarity));
             int extra = KeyPlan.Extra(room.Room);
-            foreach (string kind in KeyPlan.Strongboxes(room.Room))
+            var placed = new List<LootContainer>();
+            var without = new List<LootContainer>();
+            foreach (string kind in kinds)
             {
                 GameObject prefab = content.Container(kind);
-                if (prefab == null || spots.Count == 0)
+                if (prefab == null)
                 {
-                    Debug.LogWarning($"[Keys] {map.Id}: no {(prefab == null ? "prefab" : "place")} for {kind} in {room.Room.Key}");
+                    Debug.LogWarning($"[Keys] {map.Id}: no prefab for {kind} in {room.Room.Key}");
+                    continue;
+                }
+                if (spots.Count == 0)
+                {
+                    without.Add(prefab.GetComponent<LootContainer>());
                     continue;
                 }
                 (Vector3 at, float yaw) = spots[0];
@@ -367,49 +382,89 @@ namespace Dustline.Raid
                     container.SetBonus(tier, extra, extra);
                 room.Things.Add(box);
                 box.SetActive(false);
+                placed.Add(container);
             }
+
+            // A small back room has no ground for all of them: what the others would hold lies in the ones that stand there.
+            if (placed.Count == 0)
+                foreach (GameObject thing in room.Things)
+                    if (thing != null && thing.TryGetComponent(out LootContainer standing))
+                        placed.Add(standing);
+            if (without.Count > 0 && placed.Count == 0)
+                Debug.LogWarning($"[Keys] {map.Id}: no place for any strongbox in {room.Room.Key}");
+            else
+                for (int i = 0; i < without.Count; i++)
+                    foreach (GridInventory.Entry e in ContainerLoot.Roll(without[i].Definition.Table, without[i].Definition.MinItems, without[i].Definition.MaxItems, random,
+                        bonus: tier != null ? new LootBonus(tier, extra, extra) : default, level: Economy.LootLevels.Current, source: Economy.LootSource.Locked).Items)
+                        placed[i % placed.Count].AddExtra(e.Stack);
         }
 
         // Free places along the walls, the ones far from the doors first, not too close to each other. The box looks into the room.
-        static List<(Vector3, float)> Spots(Closed room, List<Hole> doors)
+        // A furnished house has few of them: then also those with an inner wall or a piece of furniture at their back.
+        static List<(Vector3, float)> Spots(Closed room, List<Hole> doors, int wanted)
         {
-            const float FromWall = 0.75f, Apart = 1.35f, FromDoor = 1.5f;
+            const float FromWall = 0.75f, Apart = 1.35f, FromDoor = 1.5f, Step = 0.4f, Free = 1.2f;
             var found = new List<(Vector3 at, float yaw, float far)>();
+            var spots = new List<(Vector3, float)>();
             LockPlace place = room.Place;
             Vector2 half = place.Hut ? new Vector2(LockPlan.HutWidth, LockPlan.HutDepth) * 0.5f : place.Size * 0.5f - Vector2.one * 0.3f;
+
+            void Try(Vector3 at, float yaw, bool inside)
+            {
+                if (!NavMesh.SamplePosition(at, out NavMeshHit hit, 0.35f, NavMesh.AllAreas) || Mathf.Abs(hit.position.y - doors[0].Position.y) > LevelWithin)
+                    return;
+                at.y = hit.position.y;
+                float far = float.MaxValue;
+                foreach (Hole door in doors)
+                    far = Mathf.Min(far, ArrivalPlan.Flat(at, door.Position));
+                if (far < FromDoor)
+                    return;
+                Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+                if (Physics.CheckBox(at + Vector3.up * 0.65f, new Vector3(0.5f, 0.45f, 0.35f), turn, ~0, QueryTriggerInteraction.Ignore))
+                    return;
+                if (inside)
+                {
+                    // never in the way: something behind it, and the ground before it stays free to walk on
+                    Vector3 front = turn * Vector3.forward, middle = at + Vector3.up * 0.5f;
+                    if (!Wall(middle, -front, 0.8f, out float _) || Wall(middle, front, 0.35f + Free, out float _)
+                        || !NavMesh.SamplePosition(at + front * 1f, out NavMeshHit _, 0.3f, NavMesh.AllAreas))
+                        return;
+                }
+                foreach (GameObject thing in room.Things)
+                    if (thing != null && ArrivalPlan.Flat(thing.transform.position, at) < Apart)
+                        return;
+                found.Add((at, yaw, far));
+            }
+
+            void Pick()
+            {
+                found.Sort((a, b) => b.far.CompareTo(a.far));
+                foreach (var (at, yaw, _) in found)
+                    if (!spots.Exists(s => ArrivalPlan.Flat(s.Item1, at) < Apart))
+                        spots.Add((at, yaw));
+                found.Clear();
+            }
+
             for (int side = 0; side < 4; side++)
             {
                 bool alongX = side < 2;
                 float sign = side % 2 == 0 ? 1f : -1f, length = (alongX ? half.x : half.y) - FromWall, off = (alongX ? half.y : half.x) - FromWall;
                 if (length < 0f || off < 0f)
                     continue;
-                for (float t = -length; t <= length + 0.01f; t += 0.4f)
-                {
-                    Vector3 at = alongX ? place.At(t, sign * off) : place.At(sign * off, t);
-                    // looks away from its wall
-                    float yaw = place.Yaw + (alongX ? sign > 0f ? 180f : 0f : sign > 0f ? 270f : 90f);
-                    if (!NavMesh.SamplePosition(at, out NavMeshHit hit, 0.35f, NavMesh.AllAreas) || Mathf.Abs(hit.position.y - doors[0].Position.y) > LevelWithin)
-                        continue;
-                    at.y = hit.position.y;
-                    float far = float.MaxValue;
-                    foreach (Hole door in doors)
-                        far = Mathf.Min(far, ArrivalPlan.Flat(at, door.Position));
-                    if (far < FromDoor)
-                        continue;
-                    if (Physics.CheckBox(at + Vector3.up * 0.65f, new Vector3(0.5f, 0.45f, 0.35f), Quaternion.Euler(0f, yaw, 0f), ~0, QueryTriggerInteraction.Ignore))
-                        continue;
-                    bool taken = false;
-                    foreach (GameObject thing in room.Things)
-                        taken |= thing != null && ArrivalPlan.Flat(thing.transform.position, at) < Apart;
-                    if (!taken)
-                        found.Add((at, yaw, far));
-                }
+                // looks away from its wall
+                float yaw = place.Yaw + (alongX ? sign > 0f ? 180f : 0f : sign > 0f ? 270f : 90f);
+                for (float t = -length; t <= length + 0.01f; t += Step)
+                    Try(alongX ? place.At(t, sign * off) : place.At(sign * off, t), yaw, false);
             }
-            found.Sort((a, b) => b.far.CompareTo(a.far));
-            var spots = new List<(Vector3, float)>();
-            foreach (var (at, yaw, _) in found)
-                if (!spots.Exists(s => ArrivalPlan.Flat(s.Item1, at) < Apart))
-                    spots.Add((at, yaw));
+            Pick();
+            if (spots.Count >= wanted)
+                return spots;
+
+            for (float x = FromWall - half.x; x <= half.x - FromWall; x += Step)
+                for (float z = FromWall - half.y; z <= half.y - FromWall; z += Step)
+                    for (int side = 0; side < 4; side++)
+                        Try(place.At(x, z), place.Yaw + side * 90f, true);
+            Pick();
             return spots;
         }
 
@@ -424,7 +479,8 @@ namespace Dustline.Raid
             foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
                 foreach (Closed room in closed)
                 {
-                    if (!room.Place.Contains(enemy.transform.position, 0.2f))
+                    // (a hut is put up around whoever stands there, also in the middle of its walls)
+                    if (!room.Place.Contains(enemy.transform.position, room.Place.Hut ? LockPlan.HutWall + 0.5f : 0.2f))
                         continue;
                     Transform door = room.Doors[0].transform;
                     bool placed = false;

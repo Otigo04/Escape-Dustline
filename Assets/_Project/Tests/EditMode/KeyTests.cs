@@ -205,6 +205,20 @@ namespace Dustline.Tests
                     }
         }
 
+        // The pump or the campfire once stood where the hut goes, and the room stayed open for the whole raid.
+        [Test]
+        public void NothingUseful_IsSetDown_WhereAHutGoes()
+        {
+            foreach (LockedRoom room in KeyPlan.Rooms.Where(r => r.IsHut))
+                foreach (Vector3 spot in room.Huts)
+                {
+                    var at = new Vector2(spot.x, spot.z);
+                    Assert.IsTrue(LockPlan.KeptForHut(room.Map, at, 1f), room.Key);
+                    Assert.IsFalse(LifePlan.Fits(room.Map, at + Vector2.right * 3f, 1f), room.Key);
+                    Assert.IsFalse(LockPlan.KeptForHut(room.Map, at + Vector2.right * 60f, 1f) && room.Huts.Length == 1, room.Key);
+                }
+        }
+
         // ----- the door -----
 
         [Test]

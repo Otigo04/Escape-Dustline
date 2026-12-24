@@ -63,6 +63,20 @@ namespace Dustline.Raid
             return list;
         }
 
+        // Ground where a hut may be put up when the raid starts: nothing else is set down there before.
+        public static bool KeptForHut(string map, Vector2 at, float radius)
+        {
+            foreach (LockedRoom room in KeyPlan.On(map))
+                if (room.IsHut)
+                    foreach (Vector3 spot in room.Huts)
+                        if (Vector2.Distance(at, new Vector2(spot.x, spot.z)) < HutKept + radius)
+                            return true;
+            return false;
+        }
+
+        // from its middle to the corner of the ground it needs
+        const float HutKept = 4.2f;
+
         public static LockPlace Hut(string map, Vector3 spot)
         {
             float ground = map == "quarry" ? QuarryLayout.On(spot.x, spot.z).y : map == "oldtown" ? OldTownLayout.At(spot.x, spot.z).y : 0f;

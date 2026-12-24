@@ -80,6 +80,8 @@ namespace Dustline.Raid
         // else stands there only the scene knows (LifePlaces).
         public static bool Fits(string mapId, Vector2 p, float radius)
         {
+            if (LockPlan.KeptForHut(mapId, p, radius))
+                return false;
             var at = new Vector3(p.x, 0f, p.y);
             switch (mapId)
             {
