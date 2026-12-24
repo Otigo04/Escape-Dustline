@@ -169,6 +169,7 @@ namespace Dustline.Tests
             Assert.AreEqual(1f, RaidThreat.For(null, 20).Damage);
             Assert.AreEqual(1f, RaidThreat.For("valeria", 1).Damage, "the very first raids stay as they were");
             Assert.AreEqual(1f, RaidThreat.For("valeria", 1).Pace);
+            Assert.AreEqual(1f, RaidThreat.For("valeria", 1).Boss);
             Assert.Greater(RaidThreat.For("valeria", 5).Damage, 1f);
             float before = 0f;
             foreach (RaidMap map in RaidMaps.All.Where(m => m.EnemiesMax > 0).OrderBy(m => m.UnlockLevel))

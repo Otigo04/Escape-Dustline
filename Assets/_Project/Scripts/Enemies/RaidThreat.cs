@@ -39,23 +39,23 @@ namespace Dustline.Enemies
         }
 
         public static readonly Level Neutral = new Level(1f, 1f, 1f, 1f, 0f, 0f);
-        // Valeria for beginners: the first three levels as it was, then a little more. The Warlord is dangerous from the start.
-        static readonly Level firstRaids = new Level(1f, 1.1f, 1f, 1f, 0f, 0f);
-        static readonly Level beginner = new Level(1.25f, 1.25f, 1f, 1f, 0f, 0f);
+        // Valeria for beginners: the first three levels as it was (the Warlord is dangerous enough by himself), then a little more.
+        static readonly Level firstRaids = new Level(1f, 1f, 1f, 1f, 0f, 0f);
+        static readonly Level beginner = new Level(1.2f, 1.15f, 1f, 1f, 0f, 0f);
 
         // tuned with tools/combat/threat-sim.js against the armor that fits the map
         static readonly Dictionary<string, Level> maps = new Dictionary<string, Level>
         {
-            { "valeria", new Level(1.5f, 1.4f, 0.95f, 1.05f, 0.05f, 0.05f) },
-            { "suburbs", new Level(1.6f, 1.6f, 0.92f, 1.1f, 0.08f, 0.05f) },
-            { "fields", new Level(1.75f, 1.6f, 0.9f, 1.12f, 0.1f, 0.08f) },
-            { "industrial", new Level(1.9f, 1.7f, 0.88f, 1.15f, 0.12f, 0.1f) },
-            { "depot", new Level(2f, 1.75f, 0.86f, 1.18f, 0.14f, 0.12f) },
-            { "quarry", new Level(2.1f, 1.8f, 0.85f, 1.2f, 0.16f, 0.14f) },
-            { "harbor", new Level(2.2f, 1.9f, 0.84f, 1.22f, 0.18f, 0.16f) },
-            { "oldtown", new Level(2.3f, 1.95f, 0.83f, 1.24f, 0.19f, 0.18f) },
-            { "forest", new Level(2.35f, 2f, 0.82f, 1.25f, 0.2f, 0.2f) },
-            { "checkpoint", new Level(2.5f, 2.1f, 0.8f, 1.3f, 0.22f, 0.22f) }
+            { "valeria", new Level(1.3f, 1.25f, 0.95f, 1.05f, 0.04f, 0.05f) },
+            { "suburbs", new Level(1.35f, 1.35f, 0.93f, 1.08f, 0.06f, 0.05f) },
+            { "fields", new Level(1.4f, 1.6f, 0.92f, 1.1f, 0.07f, 0.08f) },
+            { "industrial", new Level(1.5f, 1.65f, 0.9f, 1.12f, 0.08f, 0.1f) },
+            { "depot", new Level(1.55f, 1.9f, 0.89f, 1.14f, 0.09f, 0.12f) },
+            { "quarry", new Level(1.65f, 2f, 0.88f, 1.15f, 0.1f, 0.14f) },
+            { "harbor", new Level(1.7f, 2.1f, 0.87f, 1.16f, 0.11f, 0.16f) },
+            { "oldtown", new Level(1.75f, 2.2f, 0.86f, 1.17f, 0.12f, 0.18f) },
+            { "forest", new Level(1.85f, 2.3f, 0.85f, 1.18f, 0.13f, 0.2f) },
+            { "checkpoint", new Level(2f, 2.4f, 0.83f, 1.2f, 0.15f, 0.22f) }
         };
 
         public const float ShortestWindup = 0.3f;
