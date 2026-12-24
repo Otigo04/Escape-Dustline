@@ -179,28 +179,78 @@ namespace Dustline.Quests
         {
             public readonly Vector3 Position;
             public readonly string Label;
+            // where to go first: the nearest open spot of the first marked quest
+            public readonly bool Main;
 
-            public Waypoint(Vector3 position, string label)
+            public Waypoint(Vector3 position, string label, bool main = false)
             {
                 Position = position;
                 Label = label;
+                Main = main;
             }
         }
 
-        // The open quest spots of this raid (secret quests are found, not shown).
+        // The quests whose spots are marked (MarkQuests), the main one first.
+        readonly List<QuestDef> marked = new List<QuestDef>();
+
+        // The open spots of the marked quests (secret quests are found, not shown).
         public List<Waypoint> Waypoints
         {
             get
             {
                 var list = new List<Waypoint>();
-                foreach (Find find in finds)
-                    if (!find.Done && !find.Quest.secret)
-                        list.Add(new Waypoint(find.At, find.Quest.name));
-                foreach (Zone zone in zones)
-                    if (!zone.Done && !zone.Quest.secret)
-                        list.Add(new Waypoint(new Vector3(zone.Place.x, zone.Place.Height, zone.Place.z), zone.Quest.name));
+                foreach (QuestDef quest in marked)
+                {
+                    foreach (Find find in finds)
+                        if (find.Quest == quest && !find.Done)
+                            list.Add(new Waypoint(find.At, quest.name, quest == marked[0]));
+                    foreach (Zone zone in zones)
+                        if (zone.Quest == quest && !zone.Done)
+                            list.Add(new Waypoint(new Vector3(zone.Place.x, zone.Place.Height, zone.Place.z), quest.name, quest == marked[0]));
+                }
+
+                // of the first quest only the nearest spot leads
+                Vector3 player = manager != null && manager.Player != null ? manager.Player.transform.position : Vector3.zero;
+                int main = -1;
+                for (int i = 0; i < list.Count; i++)
+                    if (list[i].Main && (main < 0 || (list[i].Position - player).sqrMagnitude < (list[main].Position - player).sqrMagnitude))
+                        main = i;
+                for (int i = 0; i < list.Count; i++)
+                    if (list[i].Main && i != main)
+                        list[i] = new Waypoint(list[i].Position, list[i].Label);
                 return list;
             }
+        }
+
+        // Only the tracked quests are marked, so the map never fills with "!" (feedback 0.6.1). If none of them has an open
+        // spot on this map, the first running quest that has one.
+        void MarkQuests()
+        {
+            marked.Clear();
+            foreach (QuestDef quest in book.TrackedOrRunning())
+                if (HasOpenSpot(quest) && !marked.Contains(quest))
+                    marked.Add(quest);
+            if (marked.Count > 0)
+                return;
+            foreach (SavedQuest saved in book.Save.quests)
+            {
+                QuestDef quest = saved.state == QuestState.Active ? book.Def(saved.id) : null;
+                if (quest == null || quest.secret || !HasOpenSpot(quest))
+                    continue;
+                marked.Add(quest);
+                return;
+            }
+        }
+
+        bool HasOpenSpot(QuestDef quest)
+        {
+            foreach (Find find in finds)
+                if (find.Quest == quest && !find.Done)
+                    return true;
+            foreach (Zone zone in zones)
+                if (zone.Quest == quest && !zone.Done)
+                    return true;
+            return false;
         }
 
         void Begin(RaidManager raid, string map)
@@ -248,6 +298,7 @@ namespace Dustline.Quests
                     if (e.Item != null && e.Item.Category == ItemCategory.Quest)
                         carriedIn.Add(e.Item.Id, e.Count);
             PlaceWork();
+            MarkQuests();
         }
 
         float Now => Time.time - startTime;
@@ -465,6 +516,7 @@ namespace Dustline.Quests
             {
                 nextScan = Time.time + 0.5f;
                 NoteSpoilers();
+                MarkQuests();
                 if (OnFields && ringAtStart <= 0f)
                     ringAtStart = Wheat.Cover(HarvestLayout.BossHome, RingRadius);
             }
@@ -534,7 +586,10 @@ namespace Dustline.Quests
                     continue;
                 var center = new Vector3(zone.Place.x, zone.Place.Height, zone.Place.z);
                 float radius = zone.Place.w > 0f ? Mathf.Max(zone.Place.w, zone.Place.d) * 0.5f : zone.Place.r;
-                zone.Marker?.ShowArea(center, Mathf.Min(radius, 6f));
+                if (marked.Contains(zone.Quest))
+                    zone.Marker?.ShowArea(center, Mathf.Min(radius, 6f));
+                else
+                    zone.Marker?.Hide();
 
                 bool inside = zone.Place.Contains(player.x, player.z) && zone.Place.OnFloor(Storeys.Feet(manager.Player.transform));
                 if (inside && zone.Data.cond.Count > 0 && !ReadyFor(zone.Data))
@@ -819,10 +874,7 @@ namespace Dustline.Quests
 
             OnlyFound(report);
             lines.AddRange(book.ApplyRaid(report));
-            int ready = 0;
-            foreach (QuestDef q in book.Pack.quests)
-                if (book.Status(q) == QuestStatus.Ready)
-                    ready++;
+            int ready = book.ReadyCount();
             if (ready > 0)
                 lines.Add(ready == 1 ? "A quest is done: claim it at the trader" : $"{ready} quests are done: claim them at the traders");
             LastLines = lines;

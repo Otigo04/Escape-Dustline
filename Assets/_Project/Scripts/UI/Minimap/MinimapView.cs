@@ -8,7 +8,7 @@ namespace Dustline.UI
 {
     // The raid minimap (UI Toolkit, styles in code): a small player-centered window at the top right and, on a tap,
     // the whole map large in the middle. Shows the player, where he looks, the exits (grey while closed) and where the
-    // bosses live (a red skull at their home while they are alive, MapBosses) and the open quest spots (a yellow "!",
+    // bosses live (a red skull at their home while they are alive, MapBosses) and the open spots of the tracked quests (a yellow "!",
     // QuestRaidDirector.Waypoints); never other enemies or loot.
     // The picture is baked in the editor (Dustline > Bake Minimaps), so the map costs no extra camera at runtime.
     public class MinimapView
@@ -31,6 +31,8 @@ namespace Dustline.UI
         // quest spots: a yellow "!" like a quest giver, refreshed a few times a second
         static readonly Color QuestColor = new Color(1f, 0.82f, 0.1f);
         const float QuestMark = 30f;
+        // the one to go to first is bigger, the others step back
+        const float MainQuestScale = 1.45f, OtherQuestScale = 0.8f, OtherQuestOpacity = 0.6f;
         const float QuestScanSeconds = 0.25f;
 
         readonly MinimapData data;
@@ -398,7 +400,7 @@ namespace Dustline.UI
             return badge;
         }
 
-        // The yellow "!" marks of the open quest spots, on both maps (the big one with the quest name).
+        // The yellow "!" marks of the tracked quests' open spots, on both maps (the big one with the quest name).
         void TickQuests(Vector2 p, float half)
         {
             if (Time.unscaledTime >= nextQuestScan)
@@ -415,6 +417,12 @@ namespace Dustline.UI
                     bigQuests.Add(mark);
                     bigQuestLabels.Add(label);
                 }
+                for (int i = 0; i < quests.Count; i++)
+                {
+                    float scale = quests[i].Main ? MainQuestScale : OtherQuestScale;
+                    smallQuests[i].style.scale = bigQuests[i].style.scale = new Scale(new Vector2(scale, scale));
+                    bigQuests[i].style.opacity = quests[i].Main ? 1f : OtherQuestOpacity;
+                }
             }
 
             for (int i = 0; i < smallQuests.Count; i++)
@@ -428,10 +436,11 @@ namespace Dustline.UI
                 MarkAt(quests[i].Position, true, out Vector3 questAt);
                 Vector2 q = MinimapMath.WorldToMap(questAt, center, size, data.Yaw);
                 var offset = new Vector2((q.x - p.x) * smallMapPx, -(q.y - p.y) * smallMapPx);
-                offset = MinimapMath.ClampToSquare(offset, half - QuestMark * 0.5f - 2f, out bool clamped);
+                offset = MinimapMath.ClampToSquare(offset, half - QuestMark * 0.5f * (quests[i].Main ? MainQuestScale : 1f) - 2f, out bool clamped);
                 smallQuests[i].style.translate = new Translate(half + offset.x - QuestMark * 0.5f, half + offset.y - QuestMark * 0.5f);
                 // pulses at the edge, so the way out of the small window is easy to spot
-                smallQuests[i].style.opacity = clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : StoreyOpacity(questAt);
+                smallQuests[i].style.opacity = !quests[i].Main ? OtherQuestOpacity
+                    : clamped ? 0.65f + 0.35f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f)) : StoreyOpacity(questAt);
 
                 if (BigOpen)
                 {
