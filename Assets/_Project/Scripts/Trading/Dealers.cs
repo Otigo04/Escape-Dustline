@@ -78,29 +78,66 @@ namespace Dustline.Trading
         public static bool Accepts(Dealer dealer, ItemDefinition item) =>
             dealer != null && item != null && (dealer.Buys & KindOf(item)) != 0;
 
-        // Sells up to count pieces from storage. Returns the coins paid, 0 if the dealer does not take it.
-        public static int Sell(GameState state, Dealer dealer, ItemDefinition item, int count) =>
-            Accepts(dealer, item) ? state.SellFromStorage(item, count) : 0;
+        // Sells up to count pieces from one place. Returns the coins paid, 0 if the dealer does not take it.
+        public static int Sell(GameState state, Dealer dealer, ItemDefinition item, int count, GoodsPlace place = GoodsPlace.Storage) =>
+            Accepts(dealer, item) ? state.Sell(item, count, place) : 0;
 
-        // Sells everything the dealer takes. Returns the coins paid.
+        static readonly GoodsPlace[] Places = { GoodsPlace.Storage, GoodsPlace.Backpack, GoodsPlace.Safe };
+
+        // Something the dealer buys, how many of it lie at one place.
+        public readonly struct Goods
+        {
+            public readonly ItemDefinition Item;
+            public readonly GoodsPlace Place;
+            public readonly int Count;
+
+            public Goods(ItemDefinition item, GoodsPlace place, int count)
+            {
+                Item = item;
+                Place = place;
+                Count = count;
+            }
+
+            // Packed for the next raid (supplies and spare gear in the backpack or the safe container): only sold one by one,
+            // never with "Sell everything". Loot that is still in there goes with the rest.
+            public bool Packed => Place != GoodsPlace.Storage && (Item.IsSupply || Item.IsEquipment);
+        }
+
+        // Everything the player can sell to this dealer, one entry per item and place: the storage with its cases, the backpack
+        // and the safe container. Quest items and worn gear are never in it.
+        public static System.Collections.Generic.List<Goods> GoodsFor(GameState state, Dealer dealer)
+        {
+            var goods = new System.Collections.Generic.List<Goods>();
+            var seen = new System.Collections.Generic.HashSet<ItemDefinition>();
+            foreach (GoodsPlace place in Places)
+            {
+                OwnedGrids grids = state.GoodsAt(place);
+                seen.Clear();
+                foreach (ItemStack stack in grids.Snapshot())
+                    if (Accepts(dealer, stack.Item) && seen.Add(stack.Item))
+                        goods.Add(new Goods(stack.Item, place, grids.Count(stack.Item)));
+            }
+
+            return goods;
+        }
+
+        // Sells everything the dealer takes, except what is packed for the next raid (Goods.Packed). Returns the coins paid.
         public static int SellAll(GameState state, Dealer dealer)
         {
             int total = 0;
-            var sold = new System.Collections.Generic.HashSet<ItemDefinition>();
-            foreach (ItemStack stack in state.Owned.Snapshot())
-                if (Accepts(dealer, stack.Item) && sold.Add(stack.Item))
-                    total += state.SellFromStorage(stack.Item, int.MaxValue);
+            foreach (Goods goods in GoodsFor(state, dealer))
+                if (!goods.Packed)
+                    total += state.Sell(goods.Item, goods.Count, goods.Place);
             return total;
         }
 
-        // What the dealer would pay for everything he takes from storage.
+        // What the dealer would pay for all of that.
         public static int ValueOfAll(GameState state, Dealer dealer)
         {
             long total = 0;
-            var counted = new System.Collections.Generic.HashSet<ItemDefinition>();
-            foreach (ItemStack stack in state.Owned.Snapshot())
-                if (Accepts(dealer, stack.Item) && counted.Add(stack.Item))
-                    total += state.SalePrice(stack.Item, int.MaxValue);
+            foreach (Goods goods in GoodsFor(state, dealer))
+                if (!goods.Packed)
+                    total += state.SalePrice(goods.Item, goods.Count, goods.Place);
             return (int)Math.Min(total, int.MaxValue);
         }
 

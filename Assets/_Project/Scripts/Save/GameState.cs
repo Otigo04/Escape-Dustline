@@ -300,7 +300,7 @@ namespace Dustline.Save
             int slots = Math.Max(SafeSlotsWanted, 1);
             if (SafeBox.Width > slots)
                 foreach (ItemStack stack in SafeBox.Resize(slots, Loot.SafeBox.Rows))
-                    StoreItem(stack);
+                    KeepItem(stack);
             return true;
         }
 
@@ -331,14 +331,40 @@ namespace Dustline.Save
         {
             Vector2Int size = Loadout.SizeFor(Equipment.Get(EquipSlot.Backpack));
             foreach (ItemStack stack in Backpack.Resize(size.x, size.y))
-                StoreItem(stack);
+                KeepItem(stack);
         }
 
-        // True if everything packed still fits (backpack or stash) after changing to this backpack (null = none).
+        // Puts a stack the player owns away without ever losing a piece: into the cases and the storage, else into the
+        // backpack. If that is full as well it gets extra rows, they go again with the next change of gear once there is room.
+        // Returns the number of pieces that found no room in the storage.
+        public int KeepItem(ItemStack stack)
+        {
+            if (stack.IsEmpty)
+                return 0;
+
+            int notStored = StoreItem(stack);
+            int left = notStored;
+            while (left > 0)
+            {
+                left = Backpack.Add(new ItemStack(stack.Item, left, stack.Wear));
+                if (left > 0)
+                    Backpack.Resize(Mathf.Max(Backpack.Width, stack.Item.Width), Backpack.Height + 1);
+            }
+
+            return notStored;
+        }
+
+        // True if everything still fits (backpack or stash) after changing to this backpack from the storage (null = none):
+        // the old pack goes into the storage first, then what the new one cannot hold.
         public bool CanSwitchBackpack(ItemDefinition next)
         {
             Vector2Int size = Loadout.SizeFor(next);
             OwnedGrids scratch = Owned.Clone();
+            scratch.Take(next, 1);
+            ItemDefinition worn = Equipment.Get(EquipSlot.Backpack);
+            if (worn != null && scratch.Store(worn, 1) > 0)
+                return false;
+
             foreach (ItemStack stack in Backpack.Clone().Resize(size.x, size.y))
                 if (scratch.Store(stack) > 0)
                     return false;
@@ -397,8 +423,12 @@ namespace Dustline.Save
             return notStored;
         }
 
+        // The goods that can be sold at one place. What is worn is at none of them, so it is never sold.
+        public OwnedGrids GoodsAt(GoodsPlace place) =>
+            place == GoodsPlace.Backpack ? new OwnedGrids(new[] { Backpack }) : place == GoodsPlace.Safe ? new OwnedGrids(new[] { SafeBox }) : Owned;
+
         // The one place that prices a sale: base value of up to count owned pieces, with the renown bonus (once).
-        public int SalePrice(ItemDefinition item, int count)
+        public int SalePrice(ItemDefinition item, int count, GoodsPlace place = GoodsPlace.Storage)
         {
             if (item == null || count <= 0)
                 return 0;
@@ -406,7 +436,7 @@ namespace Dustline.Save
             // pieces go in the order TakeOwned takes them (cases first, last ones first); worn gear is worth less (GearWear.SellFactor)
             double worth = 0;
             int left = count;
-            foreach (GridInventory.Entry e in Owned.InTakeOrder())
+            foreach (GridInventory.Entry e in GoodsAt(place).InTakeOrder())
             {
                 if (left <= 0)
                     break;
@@ -423,13 +453,16 @@ namespace Dustline.Save
         }
 
         // Sells up to count pieces from the cases and the storage. Returns the coins that were paid.
-        public int SellFromStorage(ItemDefinition item, int count)
+        public int SellFromStorage(ItemDefinition item, int count) => Sell(item, count, GoodsPlace.Storage);
+
+        // The same from any place, only from that one.
+        public int Sell(ItemDefinition item, int count, GoodsPlace place)
         {
             if (item == null || count <= 0)
                 return 0;
 
-            int paid = SalePrice(item, count);
-            TakeOwned(item, count);
+            int paid = SalePrice(item, count, place);
+            GoodsAt(place).Take(item, count);
             Wallet.Add(Currency.Coins, paid);
             // the season pass counts sales (sell_coins) and goods given to traders (handin)
             Pass.Progress.Emit("sell_coins", paid);
@@ -582,14 +615,11 @@ namespace Dustline.Save
                     continue;
                 }
 
-                GridInventory.Entry placed = state.Storage.Place(item, saved.count, saved.x, saved.y, saved.rotated);
-                if (placed != null)
-                    placed.Wear = GearWear.Clamp(saved.wear);
-                else
+                int left = state.Storage.Add(PlaceSaved(state.Storage, item, saved));
+                if (left > 0)
                 {
-                    int left = state.Storage.Add(new ItemStack(item, saved.count, GearWear.Clamp(saved.wear)));
-                    if (left > 0)
-                        problems?.Add($"Storage is full, {left} of '{saved.itemId}' did not fit.");
+                    state.KeepItem(new ItemStack(item, left, GearWear.Clamp(saved.wear)));
+                    problems?.Add($"Storage is full, {left} of '{saved.itemId}' moved into the backpack.");
                 }
             }
 
@@ -607,7 +637,10 @@ namespace Dustline.Save
 
                 int leftover = state.Storage.Add(item, saved.count);
                 if (leftover > 0)
-                    problems?.Add($"Storage is full, {leftover} of '{saved.itemId}' did not fit.");
+                {
+                    state.KeepItem(new ItemStack(item, leftover));
+                    problems?.Add($"Storage is full, {leftover} of '{saved.itemId}' moved into the backpack.");
+                }
             }
 
             state.RestoreCases(data.cases, items, problems);
@@ -680,16 +713,8 @@ namespace Dustline.Save
                         continue;
                     }
 
-                    var stack = new ItemStack(item, cell.count, GearWear.Clamp(cell.wear));
-                    GridInventory.Entry packed = state.Backpack.Place(item, cell.count, cell.x, cell.y, cell.rotated);
-                    if (packed != null)
-                        packed.Wear = stack.Wear;
-                    else
-                    {
-                        int left = state.Backpack.Add(stack);
-                        if (left > 0)
-                            state.StoreItem(new ItemStack(item, left, stack.Wear));
-                    }
+                    int left = state.Backpack.Add(PlaceSaved(state.Backpack, item, cell));
+                    state.KeepItem(new ItemStack(item, left, GearWear.Clamp(cell.wear)));
                 }
             }
 
@@ -698,6 +723,17 @@ namespace Dustline.Save
             if (data.loadoutVersion < LoadoutVersion)
                 state.AddStarterSupplies(items);
             return state;
+        }
+
+        // Puts a saved stack back on its place. Returns what did not go there: all of it if the place is taken, or what is above
+        // the stack size of today.
+        static ItemStack PlaceSaved(GridInventory grid, ItemDefinition item, SavedCell cell)
+        {
+            float wear = GearWear.Clamp(cell.wear);
+            GridInventory.Entry placed = grid.Place(item, cell.count, cell.x, cell.y, cell.rotated);
+            if (placed != null)
+                placed.Wear = wear;
+            return new ItemStack(item, cell.count - (placed?.Count ?? 0), wear);
         }
 
         // The safe container keeps the places of its items. It is at least as wide as the saved content (a bigger container
@@ -722,12 +758,8 @@ namespace Dustline.Save
                     continue;
                 }
 
-                var stack = new ItemStack(item, cell.count, GearWear.Clamp(cell.wear));
-                GridInventory.Entry placed = SafeBox.Place(item, cell.count, cell.x, cell.y, cell.rotated);
-                if (placed != null)
-                    placed.Wear = stack.Wear;
-                else if (SafeBox.Add(stack) > 0)
-                    StoreItem(stack);
+                int left = SafeBox.Add(PlaceSaved(SafeBox, item, cell));
+                KeepItem(new ItemStack(item, left, GearWear.Clamp(cell.wear)));
             }
         }
     }

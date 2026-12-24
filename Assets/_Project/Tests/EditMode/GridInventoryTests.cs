@@ -27,6 +27,83 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Split_PutsAPartOnItsOwnPlace()
+        {
+            var grid = new GridInventory(2, 1);
+            ItemDefinition ammo = Item("ammo", stack: 60);
+            grid.Add(ammo, 40);
+
+            GridInventory.Entry part = grid.Split(grid.Entries[0], 15);
+
+            Assert.IsNotNull(part);
+            Assert.AreEqual(15, part.Count);
+            Assert.AreEqual(25, grid.Entries[0].Count);
+            Assert.AreEqual(40, grid.CountOf(ammo));
+            Assert.IsNull(grid.Split(part, 5), "no free cell is left");
+            Assert.AreEqual(15, part.Count);
+        }
+
+        [TestCase(0)]
+        [TestCase(-3)]
+        [TestCase(40)]
+        [TestCase(99)]
+        public void Split_NothingOrEverything_ChangesNothing(int count)
+        {
+            var grid = new GridInventory(4, 1);
+            ItemDefinition ammo = Item("ammo", stack: 60);
+            grid.Add(ammo, 40);
+
+            Assert.IsNull(grid.Split(grid.Entries[0], count));
+            Assert.AreEqual(1, grid.UsedSlots);
+            Assert.AreEqual(40, grid.CountOf(ammo));
+        }
+
+        [Test]
+        public void MoveTo_PartOfAStack_LeavesTheRest()
+        {
+            var bag = new GridInventory(3, 1);
+            var box = new GridInventory(1, 1);
+            ItemDefinition ammo = Item("ammo", stack: 60);
+            bag.Add(ammo, 40);
+            box.Add(ammo, 50);
+            GridInventory.Entry entry = bag.Entries[0];
+
+            Assert.AreEqual(7, bag.MoveTo(entry, box, 7));
+            Assert.AreEqual(33, entry.Count);
+            Assert.AreEqual(3, bag.MoveTo(entry, box, 20), "only three more fit on the stack");
+            Assert.AreEqual(30, entry.Count);
+            Assert.AreEqual(60, box.CountOf(ammo));
+        }
+
+        [Test]
+        public void Sort_BigThingsFirst_MergesStacks_AndKeepsWear()
+        {
+            var bag = new GridInventory(5, 4);
+            ItemDefinition ammo = Item("ammo", stack: 60), vest = Item("vest", 2, 2), knife = Item("knife");
+            bag.Place(ammo, 20, 0, 0, false);
+            bag.Place(ammo, 30, 4, 3, false);
+            bag.Place(knife, 1, 2, 2, false).Wear = 0.4f;
+            bag.Place(vest, 1, 3, 0, false);
+
+            Assert.IsTrue(bag.Sort());
+
+            Assert.AreSame(vest, bag.EntryAt(0, 0).Item);
+            Assert.AreEqual(3, bag.UsedSlots);
+            Assert.AreEqual(50, bag.CountOf(ammo));
+            Assert.AreEqual(0.4f, bag.Find(i => i == knife).Wear, 1e-5f);
+        }
+
+        [Test]
+        public void Sort_LeavesACrateAloneThatIsNotSearchedYet()
+        {
+            var box = new GridInventory(3, 1);
+            box.Place(Item("knife"), 1, 2, 0, false, hidden: true);
+
+            Assert.IsFalse(box.Sort());
+            Assert.IsTrue(box.EntryAt(2, 0).Hidden);
+        }
+
+        [Test]
         public void Items_TakeTheirCells_AndCannotOverlap()
         {
             var grid = new GridInventory(4, 3);

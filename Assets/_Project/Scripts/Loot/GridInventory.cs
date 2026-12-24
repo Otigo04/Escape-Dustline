@@ -420,22 +420,39 @@ namespace Dustline.Loot
         }
 
         // Quick move to another grid: merges into equal stacks, then takes free space. Returns the number of pieces moved.
-        public int MoveTo(Entry entry, GridInventory target)
+        public int MoveTo(Entry entry, GridInventory target) => MoveTo(entry, target, int.MaxValue);
+
+        // The same with only a part of the stack.
+        public int MoveTo(Entry entry, GridInventory target, int count)
         {
-            if (!Contains(entry) || entry.Hidden || target == null || target == this)
+            if (!Contains(entry) || entry.Hidden || target == null || target == this || count <= 0 || !target.Allows(entry.Item))
                 return 0;
 
-            int before = entry.Count;
-            int left = target.Add(entry.Stack);
-            int moved = before - left;
+            int wanted = Mathf.Min(entry.Count, count);
+            int moved = wanted - target.Add(new ItemStack(entry.Item, wanted, entry.Wear));
             if (moved <= 0)
                 return 0;
 
-            entry.Count = left;
-            if (left <= 0)
+            entry.Count -= moved;
+            if (entry.Count <= 0)
                 entries.Remove(entry);
             Changed?.Invoke();
             return moved;
+        }
+
+        // Puts count pieces of a stack on a free place of this grid, as a stack of their own. Null if there is no free place,
+        // or if nothing would stay behind.
+        public Entry Split(Entry entry, int count)
+        {
+            if (!Contains(entry) || entry.Hidden || count <= 0 || count >= entry.Count
+                || !TryFindSpace(entry.Item, out int x, out int y, out bool rotated))
+                return null;
+
+            var part = new Entry { Item = entry.Item, Count = count, X = x, Y = y, Rotated = rotated, Wear = entry.Wear };
+            entry.Count -= count;
+            entries.Add(part);
+            Changed?.Invoke();
+            return part;
         }
 
         // Turns an item by a quarter where it lies, or at the next free place.
@@ -504,6 +521,40 @@ namespace Dustline.Loot
             foreach (Entry e in source.entries)
                 entries.Add(new Entry { Item = e.Item, Count = e.Count, X = e.X, Y = e.Y, Rotated = e.Rotated, Hidden = e.Hidden, Wear = e.Wear });
             Changed?.Invoke();
+        }
+
+        // Packs everything again: big things first, then by kind, rarity and name. Stacks that fit together merge.
+        // Tried on a copy first: a nearly full grid may not pack again in the new order, and nothing may get lost.
+        // False (and nothing changed) if it does not fit, or while something in here is not searched yet.
+        public bool Sort()
+        {
+            foreach (Entry e in entries)
+                if (e.Hidden)
+                    return false;
+
+            GridInventory sorted = Clone();
+            List<ItemStack> stacks = sorted.TakeAll();
+            stacks.Sort((a, b) =>
+            {
+                int byArea = (b.Item.Width * b.Item.Height).CompareTo(a.Item.Width * a.Item.Height);
+                if (byArea != 0)
+                    return byArea;
+                int byKind = a.Item.Category.CompareTo(b.Item.Category);
+                if (byKind != 0)
+                    return byKind;
+                int byRarity = b.Item.Rarity.CompareTo(a.Item.Rarity);
+                if (byRarity != 0)
+                    return byRarity;
+                int byName = string.Compare(a.Item.DisplayName, b.Item.DisplayName, StringComparison.Ordinal);
+                return byName != 0 ? byName : a.Wear.CompareTo(b.Wear);
+            });
+
+            foreach (ItemStack stack in stacks)
+                if (sorted.Add(stack) > 0)
+                    return false;
+
+            CopyFrom(sorted);
+            return true;
         }
 
         // Changes the size (another backpack). Items that stay inside keep their place, the rest moves to free space.

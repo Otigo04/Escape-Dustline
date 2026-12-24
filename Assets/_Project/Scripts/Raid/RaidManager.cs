@@ -259,8 +259,12 @@ namespace Dustline.Raid
             {
                 // the loaded rounds go back into the backpack, else to the other side (the weapon left a place free there)
                 ItemStack rounds = weapon.ChangeWeapon(Gear.Weapon);
-                if (!rounds.IsEmpty && pack.Add(rounds.Item, rounds.Count) > 0)
-                    other.Add(rounds.Item, rounds.Count);
+                int left = rounds.IsEmpty ? 0 : pack.Add(rounds.Item, rounds.Count);
+                if (left > 0)
+                    left = other.Add(rounds.Item, left);
+                // both sides are full: they lie on the ground
+                if (left > 0)
+                    LootPickup.SpawnDropped(rounds.Item, left, player.transform.position);
             }
         }
 
@@ -280,6 +284,7 @@ namespace Dustline.Raid
             // the rounds in the magazine count as carried
             ItemStack rounds = player != null && player.TryGetComponent(out PlayerWeapon weapon) ? weapon.Unload() : default;
 
+            int notStored = 0, roundsLeft = 0;
             var items = new List<ItemStack>();
             var loot = new List<ItemStack>();
             var kept = new GridInventory(state.Backpack.Width, state.Backpack.Height);
@@ -292,13 +297,16 @@ namespace Dustline.Raid
                         continue;
 
                     loot.Add(e.Stack);
-                    kept.RemoveEntry(e);
+                    // loot goes into the storage; what finds no room there stays on its place in the backpack, so nothing
+                    // that was carried out is ever left behind
+                    int left = extracted ? state.StoreItem(e.Stack) : 0;
+                    notStored += left;
+                    kept.TakeFrom(e, e.Count - left);
                 }
 
                 items = carried.TakeAll();
             }
 
-            int notStored = 0, lost = 0;
             // loot put into the safe stays there, but still counts for this extraction (state.SafeBox is the content from before the raid)
             List<ItemStack> inSafe = extracted && safe != null ? SafeBox.Gained(state.SafeBox, safe) : new List<ItemStack>();
             if (extracted)
@@ -307,23 +315,11 @@ namespace Dustline.Raid
                     state.Stats.lootValue += stack.Item.SellValue * stack.Count;
 
                 foreach (ItemStack stack in loot)
-                {
                     state.Stats.lootValue += stack.Item.SellValue * stack.Count;
-                    int left = state.StoreItem(stack);
-                    // a full storage keeps the rest packed, and what does not fit there either is left behind
-                    if (left > 0)
-                    {
-                        int behind = kept.Add(new ItemStack(stack.Item, left, stack.Wear));
-                        notStored += left;
-                        lost += behind;
-                    }
-                }
 
                 if (!rounds.IsEmpty)
                 {
-                    int left = kept.Add(rounds.Item, rounds.Count);
-                    if (left > 0)
-                        lost += state.StoreItem(rounds.Item, left);
+                    roundsLeft = kept.Add(rounds.Item, rounds.Count);
                 }
 
                 // The gear worn at the end is the saved gear now. Everything packed is in kept already and the size of the
@@ -351,6 +347,8 @@ namespace Dustline.Raid
             }
 
             state.Backpack.CopyFrom(kept);
+            if (roundsLeft > 0)
+                state.KeepItem(new ItemStack(rounds.Item, roundsLeft));
             // the safe container keeps everything, whatever the outcome
             if (safe != null)
                 state.SafeBox.CopyFrom(safe);
@@ -379,7 +377,7 @@ namespace Dustline.Raid
 
             state.Profile.AddXp(xp);
             state.NotifyStatsChanged();
-            Result = new RaidResult(outcome, items, notStored, Kills, xp, lost)
+            Result = new RaidResult(outcome, items, notStored, Kills, xp)
             {
                 LootValue = value,
                 LootRecord = lootRecord,

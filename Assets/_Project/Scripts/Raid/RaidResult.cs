@@ -35,10 +35,10 @@ namespace Dustline.Raid
         // Everything that was in the raid inventory at the end.
         public IReadOnlyList<ItemStack> Items { get; }
 
-        // Items that did not fit into storage (only after extraction). They stay in the backpack if it has room.
+        // Items that did not fit into storage (only after extraction). They stay in the backpack.
         public int ItemsNotStored { get; }
 
-        // The part of those that did not fit into the backpack either and was left behind.
+        // The part of those that was left behind. Always 0 since the backpack keeps everything (RaidManager.EndRaid).
         public int ItemsLost { get; }
     }
 }

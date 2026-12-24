@@ -164,6 +164,77 @@ namespace Dustline.Tests
             Assert.AreEqual(30, state.SalePrice(scrap, 100), "never more than owned");
         }
 
+        // ----- Selling out of the backpack and the safe container -----
+
+        [Test]
+        public void Sell_FromTheBackpack_TakesOnlyFromThere()
+        {
+            state.Backpack.Add(scrap, 5);
+
+            Assert.AreEqual(9, Dealers.Sell(state, Dealers.For("scrap_dealer"), scrap, 3, GoodsPlace.Backpack));
+            Assert.AreEqual(2, state.Backpack.CountOf(scrap));
+            Assert.AreEqual(10, state.Storage.CountOf(scrap));
+            Assert.AreEqual(6, Dealers.Sell(state, Dealers.For("scrap_dealer"), scrap, 99, GoodsPlace.Backpack), "never more than lie there");
+            Assert.AreEqual(10, state.Storage.CountOf(scrap));
+        }
+
+        [Test]
+        public void GoodsFor_ListsEveryPlaceOnItsOwn()
+        {
+            state.Backpack.Add(scrap, 5);
+            state.SafeBox.Add(watch, 1);
+
+            var goods = Dealers.GoodsFor(state, Dealers.For("scrap_dealer"));
+
+            Assert.AreEqual(4, goods.Count);
+            Assert.AreEqual(10, goods.Find(g => g.Item == scrap && g.Place == GoodsPlace.Storage).Count);
+            Assert.AreEqual(5, goods.Find(g => g.Item == scrap && g.Place == GoodsPlace.Backpack).Count);
+            Assert.AreEqual(1, goods.Find(g => g.Item == watch && g.Place == GoodsPlace.Safe).Count);
+        }
+
+        [Test]
+        public void SellAll_SellsLootFromEverywhere_ButKeepsWhatIsPacked()
+        {
+            state.Backpack.Add(scrap, 5);
+            state.SafeBox.Add(watch, 1);
+            state.Backpack.Add(ammo, 60);
+            state.SafeBox.Add(bandage, 2);
+            state.Backpack.Add(pistol, 1);
+
+            foreach (Dealer dealer in Dealers.All)
+            {
+                int worth = Dealers.ValueOfAll(state, dealer);
+                Assert.AreEqual(worth, Dealers.SellAll(state, dealer), dealer.Name);
+            }
+
+            Assert.AreEqual(0, state.Backpack.CountOf(scrap));
+            Assert.AreEqual(0, state.SafeBox.CountOf(watch));
+            Assert.AreEqual(0, state.Storage.CountOf(ammo), "the storage is sold as before");
+            Assert.AreEqual(60, state.Backpack.CountOf(ammo), "packed supplies stay");
+            Assert.AreEqual(2, state.SafeBox.CountOf(bandage));
+            Assert.AreEqual(1, state.Backpack.CountOf(pistol), "a packed spare weapon stays");
+        }
+
+        [Test]
+        public void QuestItemsAndWornGear_AreNeverForSale()
+        {
+            var letter = ItemDefinition.CreateRuntime("Letter", ItemCategory.Quest, Rarity.Common, 1, id: "letter", sellValue: 5);
+            state.Storage.TakeAll();
+            state.Backpack.Add(letter, 1);
+            state.Equipment.Set(EquipSlot.Body, vest);
+
+            foreach (Dealer dealer in Dealers.All)
+            {
+                Assert.AreEqual(0, Dealers.GoodsFor(state, dealer).Count, dealer.Name);
+                Assert.AreEqual(0, Dealers.Sell(state, dealer, letter, 1, GoodsPlace.Backpack));
+                Assert.AreEqual(0, Dealers.Sell(state, dealer, vest, 1));
+            }
+
+            Assert.AreEqual(1, state.Backpack.CountOf(letter));
+            Assert.AreSame(vest, state.Equipment.Get(EquipSlot.Body));
+            Object.DestroyImmediate(letter);
+        }
+
         [Test]
         public void ForAndIsDealer_KnowTheBuildings()
         {

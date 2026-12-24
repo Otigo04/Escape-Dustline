@@ -15,6 +15,15 @@ namespace Dustline.Save
         MissingMaterials
     }
 
+    // Where goods lie that a trader can buy.
+    public enum GoodsPlace
+    {
+        // the storage and its cases
+        Storage,
+        Backpack,
+        Safe
+    }
+
     // Storage cases (docs/storage-cases.md) and the one way to ask "do I own it", "take it" and "put it away" at home.
     // What lies in a case counts as owned everywhere, so nothing but the storage screen should look at Storage for goods.
     public partial class GameState
@@ -216,9 +225,9 @@ namespace Dustline.Save
                         placed.Wear = wear;
 
                     int rest = cell.count - (placed?.Count ?? 0);
-                    int left = rest > 0 ? StoreItem(new ItemStack(item, rest, wear)) : 0;
+                    int left = KeepItem(new ItemStack(item, rest, wear));
                     if (left > 0)
-                        problems?.Add($"Storage is full, {left} of '{cell.itemId}' did not fit.");
+                        problems?.Add($"Storage is full, {left} of '{cell.itemId}' moved into the backpack.");
                 }
             }
         }
