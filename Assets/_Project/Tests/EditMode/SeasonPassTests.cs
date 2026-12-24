@@ -348,6 +348,21 @@ namespace Dustline.Tests
             Assert.AreEqual(coins + GameStateRewards.FullCaseCoins, state.Wallet.Coins);
         }
 
+        // Buying premium late or the end of the season pays without asking for room: nothing may be sold off.
+        [Test]
+        public void GameRewards_GearWithoutRoom_WaitsInTheMailbox()
+        {
+            GameState state = GameState.CreateNew();
+            var items = Resources.Load<ItemCatalog>("ItemCatalog");
+            Assert.IsTrue(items.TryGet("battle_rifle", out ItemDefinition rifle));
+            for (int i = 0; i < 1000 && state.StoreItem(rifle, 1) == 0; i++) { }
+            int coins = state.Wallet.Coins, letters = state.MailSave.inbox.Count;
+
+            new GameStateRewards(state).Grant(new PassReward { kind = "ITEM", id = "battle_rifle", count = 1 });
+            Assert.AreEqual(coins, state.Wallet.Coins);
+            Assert.AreEqual(letters + 1, state.MailSave.inbox.Count);
+        }
+
         [Test]
         public void OverflowClaimsEachLevelOnce()
         {

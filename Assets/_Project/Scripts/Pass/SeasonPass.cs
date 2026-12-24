@@ -112,7 +112,7 @@ namespace Dustline.Pass
         }
     }
 
-    // Pays pass rewards into the game state. Items that do not fit are paid as coins at their sell value.
+    // Pays pass rewards into the game state. Items that do not fit wait in the mailbox.
     public class GameStateRewards : IPassRewards
     {
         // for a storage case that has its biggest size already
@@ -158,7 +158,7 @@ namespace Dustline.Pass
                     {
                         int left = state.StoreItem(item, r.count);
                         if (left > 0)
-                            state.Wallet.Add(Currency.Coins, left * item.SellValue);
+                            Store.StoreGoods.SendRest(state, "Season pass", r.id, left);
                     }
                     break;
                 case "COSMETIC":
