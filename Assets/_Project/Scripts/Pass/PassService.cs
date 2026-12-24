@@ -159,7 +159,6 @@ namespace Dustline.Pass
                 Save.Reset(Pack.id, Pack.version);
                 dirty = true;
             }
-
             else if (Save.packVersion != Pack.version)
             {
                 // a new version of the running season: tiers, SP and premium stay
