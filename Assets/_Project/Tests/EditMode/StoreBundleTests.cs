@@ -152,6 +152,16 @@ namespace Dustline.Tests
             Assert.AreEqual(1, state.Owned.Count(Item("battle_rifle")));
         }
 
+        // Better than the crystal pack for its price, but only because nobody can buy it twice.
+        [Test]
+        public void StarterBundle_Gives350CrystalsOnce_LessThanTheSmallestPack()
+        {
+            StoreBundle starter = StoreBundles.Get("starter");
+            Assert.AreEqual(350, starter.Crystals);
+            Assert.IsTrue(starter.OncePerSave);
+            Assert.Less(starter.Crystals, CrystalPacks.All[0].CrystalTotal);
+        }
+
         [Test]
         public void PaidCrate_IsUsedBeforeCrystals()
         {
