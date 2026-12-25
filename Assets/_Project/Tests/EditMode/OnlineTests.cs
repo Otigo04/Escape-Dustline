@@ -232,12 +232,59 @@ namespace Dustline.Tests
             Assert.AreEqual(2, server.Find(again.Session.UserId).Save.rev);
         }
 
+        [Test]
+        public void WhatAFriendDoes_IsSaidInWords()
+        {
+            string Of(bool online, string state, string map, long seen = 0) =>
+                OnlineText.Doing(new Friend { online = online, lastSeen = seen, presence = new Presence { state = state, map = map } }, 100000);
+            Assert.AreEqual("in camp", Of(true, Presence.Camp, ""));
+            Assert.AreEqual("in a raid: Valeria Village", Of(true, Presence.Raid, "valeria"));
+            // a map of a newer version
+            Assert.AreEqual("in a raid", Of(true, Presence.Raid, "moon"));
+            Assert.AreEqual("online", Of(true, "", ""));
+            Assert.AreEqual("last seen 2h ago", Of(false, "", "", 100000 - 7300));
+            Assert.AreEqual("last seen just now", Of(false, "", "", 100050));
+            // requests carry no time
+            Assert.AreEqual("", Of(false, "", ""));
+        }
+
+        [Test]
+        public void EveryScene_IsAPlaceFriendsUnderstand()
+        {
+            Assert.AreEqual(Presence.Camp, OnlineService.Place(Dustline.Core.SceneNames.Base).state);
+            foreach (Dustline.Raid.RaidMap map in Dustline.Raid.RaidMaps.All)
+                if (map.Available)
+                {
+                    Presence place = OnlineService.Place(map.Scene);
+                    Assert.AreEqual(Presence.Raid, place.state);
+                    Assert.AreEqual(map.Id, place.map);
+                }
+            Assert.AreEqual("", OnlineService.Place("Boot").state);
+        }
+
         // the game keeps the time of its server in the save
         [Test]
         public void FakeServerForPlaying_HasTheRealTime()
         {
             long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             Assert.That(new FakeServer(true).Now, Is.InRange(now - 5, now + 60));
+        }
+
+        // a server that was set up again, while the phone remembers the old one
+        [Test]
+        public void ServerWithoutASave_TakesTheOneOfThePhone()
+        {
+            Phone phone = Connect("a");
+            Assert.IsTrue(phone.Cloud.Upload(Json(5), Version).Result);
+            Assert.IsTrue(phone.Cloud.Upload(Json(6), Version).Result);
+            Assert.AreEqual(2, phone.Cloud.Mark.rev);
+            server = new FakeServer();
+
+            Phone again = Connect("a");
+            Assert.AreEqual(CloudChoice.Upload, again.Cloud.Compare(true, true, Version).Result);
+            Assert.IsTrue(again.Cloud.Upload(Json(7), Version).Result);
+            Assert.IsFalse(again.Cloud.InConflict);
+            Assert.AreEqual(Json(7), server.Find(again.Session.UserId).Save.json);
         }
 
         [Test]

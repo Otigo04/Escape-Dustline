@@ -47,8 +47,30 @@ namespace Dustline.Online
                 id = "user-" + (Accounts.Count + 1);
                 Devices[deviceId] = id;
                 Accounts[id] = new Account { Id = id, Code = CodeFor(Accounts.Count) };
+                if (realTime && Accounts.Count == 1)
+                    People(Accounts[id]);
             }
             return Accounts[id];
+        }
+
+        // Somebody to see in the friends window when one plays against this server.
+        void People(Account me)
+        {
+            Account Make(string name, int level, bool online, string state, string map)
+            {
+                Account a = SignIn("fake-" + name, out _);
+                a.Name = name;
+                a.Level = level;
+                a.Online = online;
+                a.Presence = new Presence { state = state, map = map, since = Now };
+                return a;
+            }
+            foreach (Account friend in new[] { Make("Test Raider", 23, true, Presence.Raid, "valeria"), Make("Test Camper", 8, true, Presence.Camp, ""), Make("Test Sleeper", 41, false, "", "") })
+            {
+                me.Friends.Add(friend.Id);
+                friend.Friends.Add(me.Id);
+            }
+            Make("Test Stranger", 5, true, Presence.Camp, "").Asked.Add(me.Id);
         }
 
         static string CodeFor(int number)

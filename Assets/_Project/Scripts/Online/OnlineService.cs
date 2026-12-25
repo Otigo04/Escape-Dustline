@@ -81,6 +81,16 @@ namespace Dustline.Online
 
             if (Cloud.Due(time))
                 _ = Upload();
+            if (Session.IsOnline && time >= nextTell)
+            {
+                nextTell = time + 1f;
+                _ = Tell();
+                if (InCamp && time >= nextFriends)
+                {
+                    nextFriends = time + FriendsEvery;
+                    _ = Friends.Load();
+                }
+            }
             offlineSince = Session.IsOnline ? -1f : offlineSince < 0f ? time : offlineSince;
             bool cover = InCamp && (Session.Closed || offlineSince >= 0f && time - offlineSince > Patience);
             if (!screen.Asking)
@@ -91,6 +101,56 @@ namespace Dustline.Online
                     screen.Hide();
             }
         }
+
+        // requests of others show up in the camp without opening the window
+        const float FriendsEvery = 60f;
+        // the server takes a player for gone after 150 s of silence
+        const float PlaceEvery = 60f;
+        float nextTell, nextFriends, placeAgain;
+        bool telling;
+        string toldName, toldPlace;
+
+        // The server learns the name of the player and where they are: each time it changes, the place also once a minute.
+        async Task Tell()
+        {
+            if (telling || !GameSession.IsLoaded)
+                return;
+            telling = true;
+            try
+            {
+                string name = GameSession.Current.Profile.Name;
+                if (name != (toldName ?? Session.Hello.name))
+                {
+                    // a refused name is not sent again, friends keep seeing the last good one
+                    RpcResult<NameOut> named = await Session.Send<NameIn, NameOut>(Rpc.SetName, new NameIn { name = name });
+                    if (named.Code != Codes.NoConnection)
+                        toldName = name;
+                }
+                Presence place = Place(SceneManager.GetActiveScene().name);
+                string key = place.state + "/" + place.map;
+                float time = Time.realtimeSinceStartup;
+                if (place.state.Length > 0 && (key != toldPlace || time >= placeAgain) && (await Session.Send<Presence, Nothing>(Rpc.Presence, place)).Ok)
+                {
+                    toldPlace = key;
+                    placeAgain = time + PlaceEvery;
+                }
+            }
+            finally
+            {
+                telling = false;
+            }
+        }
+
+        public static Presence Place(string scene)
+        {
+            if (scene == Core.SceneNames.Base)
+                return new Presence { state = Presence.Camp };
+            Raid.RaidMap map = Raid.RaidMaps.ForScene(scene);
+            return map != null ? new Presence { state = Presence.Raid, map = map.Id } : new Presence();
+        }
+
+        // unix seconds of the server
+        public long Now => serverTime + (long)(Time.realtimeSinceStartup - serverTimeAt);
 
         static bool InCamp => SceneManager.GetActiveScene().name == Core.SceneNames.Base;
 
@@ -111,7 +171,7 @@ namespace Dustline.Online
                         screen.UpdateNeeded();
                         return;
                     case CloudChoice.Ask:
-                        screen.Ask(local, JsonUtility.FromJson<SaveData>(Cloud.Server.json), Cloud.Server.savedAt, mine => _ = Chosen(mine, local));
+                        AskPlayer(local);
                         return;
                     case CloudChoice.TakeServer:
                         Cloud.TakeServer();
@@ -119,7 +179,11 @@ namespace Dustline.Online
                     case CloudChoice.Upload:
                         await Cloud.Upload(JsonUtility.ToJson(local, true), SaveData.CurrentVersion);
                         if (Cloud.InConflict)
+                        {
+                            // refused after all: another device was faster, or this save holds far less than the server's
+                            AskPlayer(local);
                             return;
+                        }
                         break;
                 }
                 StartGame();
@@ -166,6 +230,8 @@ namespace Dustline.Online
 
         void OnGreeted(HelloOut hello, long time)
         {
+            // a new session on the server knows no place
+            toldPlace = null;
             serverTime = time;
             serverTimeAt = Time.realtimeSinceStartup;
             if (playing)
@@ -176,7 +242,7 @@ namespace Dustline.Online
         {
             if (state == null)
                 return;
-            state.CorrectClock(serverTime + (long)(Time.realtimeSinceStartup - serverTimeAt));
+            state.CorrectClock(Now);
             state.SetPlayerCode(Session.Hello.playerCode);
         }
 
@@ -207,8 +273,11 @@ namespace Dustline.Online
             SaveData local = new SaveService(Application.persistentDataPath).Load(out _);
             if (local == null || await Cloud.Compare(true, true, SaveData.CurrentVersion) == null || Cloud.Server.rev <= 0)
                 return;
-            screen.Ask(local, JsonUtility.FromJson<SaveData>(Cloud.Server.json), Cloud.Server.savedAt, mine => _ = Chosen(mine, local));
+            AskPlayer(local);
         }
+
+        void AskPlayer(SaveData local) =>
+            screen.Ask(local, JsonUtility.FromJson<SaveData>(Cloud.Server.json), Cloud.Server.savedAt, mine => _ = Chosen(mine, local));
 
         // Phones end apps in the background quickly: GameSessionRunner writes the file first, then it goes up.
         void OnApplicationPause(bool paused)

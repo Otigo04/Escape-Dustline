@@ -29,6 +29,28 @@ namespace Dustline.Online
             }
         }
 
+        // What a friend does right now, or when they were last seen. now: unix seconds of the server.
+        public static string Doing(Friend f, long now)
+        {
+            if (!f.online)
+            {
+                if (f.lastSeen <= 0)
+                    return "";
+                long away = System.Math.Max(0, now - f.lastSeen);
+                return "last seen " + (away < 60 ? "just now" : away < 3600 ? $"{away / 60}m ago" : away < 86400 ? $"{away / 3600}h ago" : $"{away / 86400}d ago");
+            }
+            switch (f.presence.state)
+            {
+                case Presence.Camp: return "in camp";
+                case Presence.Shop: return "in the shop";
+                case Presence.Raid:
+                    // a map this version does not know yet has no name
+                    Raid.RaidMap map = System.Array.Find(Raid.RaidMaps.All, m => m.Id == f.presence.map);
+                    return map != null ? "in a raid: " + map.Name : "in a raid";
+                default: return "online";
+            }
+        }
+
         // A code of the server, for a toast.
         public static string Of(string code)
         {

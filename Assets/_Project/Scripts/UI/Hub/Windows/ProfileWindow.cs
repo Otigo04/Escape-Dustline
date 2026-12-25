@@ -146,6 +146,14 @@ namespace Dustline.UI
                 });
                 nameHead.Add(codeLabel);
             }
+            if (FriendsWindow.Available)
+            {
+                var friends = UiKit.Btn("Friends", () => Ctx.Host.Open(new FriendsWindow()), "btn-small");
+                friends.name = "open-friends";
+                if (FriendsWindow.Waiting())
+                    UiKit.AddDot(friends, "tab-dot");
+                nameHead.Add(friends);
+            }
             info.Add(nameHead);
             var nameRow = UiKit.Div("profile-name-row");
             nameRow.Add(field);

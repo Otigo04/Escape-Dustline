@@ -91,7 +91,14 @@ namespace Dustline.Online
                 return null;
             Server = answer.Data;
             CloudChoice choice = Decide(Mark, session.UserId, Server, hasLocal, hasProgress, knownVersion);
-            if (Mark.userId == session.UserId && IsOwn(Mark, Server))
+            // An upload follows on what the server holds now, not on what this device remembers: the server may have none
+            // (another account, a server that was set up again).
+            if (choice == CloudChoice.Upload)
+            {
+                Remember(Server.rev, true);
+                InConflict = false;
+            }
+            else if (Mark.userId == session.UserId && IsOwn(Mark, Server))
                 Remember(Server.rev, Mark.pending);
             return choice;
         }
