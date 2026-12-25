@@ -107,7 +107,7 @@ namespace Dustline.Tests
 
             Assert.LessOrEqual(Top("maps"), RaidMaps.All.Count(m => m.Available));
             Assert.IsTrue(RaidMaps.All.Any(m => m.Available && m.Difficulty == RaidDifficulty.VeryHard));
-            // three on every one of the ten maps, four in the Industrial Zone
+            // three on every one of the eleven maps, four in the Industrial Zone
             Assert.LessOrEqual(Top("exits"), RaidMaps.All.Count(m => m.Available) * 3);
             Assert.IsNotEmpty(KeyPlan.Rooms);
             Assert.LessOrEqual(Top("level"), PlayerProfile.MaxLevel);
@@ -126,7 +126,7 @@ namespace Dustline.Tests
             Assert.LessOrEqual(Top("codex_items"), codex.Pages.Where(p => !p.Enemies).Sum(p => p.Entries.Count));
         }
 
-        // The twelve names are the ones the codex enters, and there is no thirteenth boss.
+        // The thirteen names are the ones the codex enters, and there is no fourteenth boss.
         [Test]
         public void Bosses_AreTheOnesInTheCodex()
         {

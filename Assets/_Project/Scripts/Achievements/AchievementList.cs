@@ -60,7 +60,7 @@ namespace Dustline.Achievements
         public static readonly string[] Bosses =
         {
             "Enemy_Warlord", "Enemy_Captain", "Enemy_Reaper", "Enemy_Foreman", "Enemy_Dynamo", "Enemy_Compactor", "Enemy_Switchman",
-            "Enemy_Powderman", "Enemy_Dschungelmungel", "Enemy_Bullnuss", "Enemy_Poacher", "Enemy_Paulingo"
+            "Enemy_Powderman", "Enemy_Dschungelmungel", "Enemy_Bullnuss", "Enemy_Poacher", "Enemy_Lampman", "Enemy_Paulingo"
         };
 
         static Achievement A(string id, AchievementGroup group, string icon, string name, string text, Func<GameState, int> value, int[] goals, int crystals = 0, string one = null) =>
@@ -89,12 +89,12 @@ namespace Dustline.Achievements
 
             // ----- Bosses -----
             A("boss_kills", AchievementGroup.Bosses, "quest_boss", "Boss Hunter", "Defeat {0} bosses", s => Since(s, p => p.bossKills), G(1, 10, 40), one: "Defeat a boss"),
-            A("boss_types", AchievementGroup.Bosses, "boss_paulingo", "The Whole Dozen", "Defeat {0} different bosses", BossTypes, G(3, 7, 12), 10),
+            A("boss_types", AchievementGroup.Bosses, "boss_paulingo", "A Baker's Dozen", "Defeat {0} different bosses", BossTypes, G(3, 7, 13), 10),
             A("boss_home", AchievementGroup.Bosses, "boss_warlord", "Out Alive", "Defeat a boss and extract, {0} times", s => s.AchievementsSave.bossRuns, G(1, 10, 30), one: "Defeat a boss and extract"),
             A("boss_double", AchievementGroup.Bosses, "boss_foreman", "Double Trouble", "Defeat 2 bosses in one raid", s => s.AchievementsSave.doubleBosses, G(1)),
 
             // ----- Exploration -----
-            A("maps", AchievementGroup.Exploration, "quest_visit", "Cartographer", "Extract from {0} different maps", s => s.AchievementsSave.maps.Count, G(3, 6, 10), 10),
+            A("maps", AchievementGroup.Exploration, "quest_visit", "Cartographer", "Extract from {0} different maps", s => s.AchievementsSave.maps.Count, G(3, 6, 11), 10),
             A("exits", AchievementGroup.Exploration, "quest_extract", "Many Ways Out", "Use {0} different exits", s => s.AchievementsSave.exits.Count, G(5, 12, 22)),
             A("doors", AchievementGroup.Exploration, "ui_keyring", "Locksmith", "Open {0} locked rooms with a key", s => s.AchievementsSave.doorsOpened, G(1, 8, 25), one: "Open a locked room with a key"),
             A("crates", AchievementGroup.Exploration, "act_search", "Look Everywhere", "Search {0} crates", s => Since(s, p => p.containersSearched), G(50, 300, 1200)),

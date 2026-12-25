@@ -54,7 +54,7 @@ namespace Dustline.Economy
             Plan("bp_mule_frame", "Item_BpMuleFrame", "mule_frame", "Mule Frame", Rarity.Legendary, 560, 0, Workshop.ArmorForge, 9, 0,
                 "From the Armor Dealer's quests", "Drawn by a mule, says a note in the margin."),
             Plan("bp_longshot", "Item_BpLongshot", "longshot", "Longshot .50", Rarity.Legendary, 580, 0, Workshop.WeaponForge, 8, 8,
-                "From the Weapon Dealer's quests", "One gun, eleven pages."),
+                "From the Weapon Dealer's quests, rarely on the Lampman", "One gun, eleven pages."),
         };
 
         public static IEnumerable<EconomyContent.Item> Items => All.Select(b => b.Item);
@@ -71,7 +71,8 @@ namespace Dustline.Economy
         {
             ("Loot_Toolbox", "bp_molotov", 1), ("Loot_WeaponCase", "bp_molotov", 1), ("Loot_Toolbox", "bp_crossbow", 1),
             ("Loot_WeaponCase", "bp_tripwire", 1), ("Loot_WeaponCase", "bp_suppressor", 1), ("Loot_CorpsePoacher", "bp_ghillie", 4),
-            ("Loot_CorpsePowderman", "bp_drum_mag", 3), ("Loot_CorpseBullnuss", "bp_assault_rig", 3), ("Loot_CorpsePaulingo", "bp_thermal", 3)
+            ("Loot_CorpsePowderman", "bp_drum_mag", 3), ("Loot_CorpseBullnuss", "bp_assault_rig", 3), ("Loot_CorpsePaulingo", "bp_thermal", 3),
+            ("Loot_CorpseLampman", "bp_longshot", 2)
         };
     }
 }

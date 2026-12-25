@@ -91,7 +91,7 @@ for block in re.split(r"new RaidMap\s*\{", read("Scripts", "Raid", "RaidMaps.cs"
         bosses=[b.strip().lower().replace(" ", "_") for b in boss.split(",")])
 
 LAYOUT = dict(valeria="Valeria", suburbs="Suburbs", fields="Harvest", industrial="Industrial", depot="Depot", quarry="Quarry",
-              oldtown="OldTown", forest="Forest", checkpoint="Checkpoint", harbor="Harbor")
+              oldtown="OldTown", forest="Forest", checkpoint="Checkpoint", harbor="Harbor", mine="Mine")
 houses = {m[0]: (float(m[1]) + float(m[3]) / 2, float(m[2]) + 7) for m in
           re.findall(rf'new House\("(\w+)", {NUM}, {NUM}, {NUM}', read("Scripts", "Raid", "OldTown", "OldTownPlan.cs"))}
 doors = [tuple(map(float, m)) for m in re.findall(rf"Vector3\({NUM}, {NUM}, {NUM}\)",
@@ -110,6 +110,8 @@ marks = {m[0]: tuple(map(float, m[1:])) for m in
 
 def containers(map_id):
     """kind, x, z, level of every container that is there in each raid"""
+    if not layout(map_id):  # not built yet
+        return []
     body = re.search(r"\bContainers\s*=(?!>).*?\n        \};|\bContainers =>.*?\n        \};", layout(map_id), re.S).group(0)
     found = []
     if map_id == "industrial":
@@ -292,7 +294,7 @@ for line in lines:
     if not line.get("name") or len(line["name"]) > 24:
         bad(w, "no name, or one that does not fit beside the dots (24 letters)")
     # the detour to a boss is a line of its own
-    if not 3 <= len(line.get("quests", [])) <= 12 and line["id"] not in ("mara_mungel", "mara_paulingo"):
+    if not 3 <= len(line.get("quests", [])) <= 12 and line["id"] not in ("mara_mungel", "mara_paulingo", "mara_lampman"):
         bad(w, f"{len(line.get('quests', []))} quests, a story has 3 to 12")
     for i, step in enumerate(line.get("quests", [])):
         q = quests.get(step)
@@ -529,7 +531,7 @@ def check_objective(q, o, w):
                     bad(w, f"{count} in one raid, there are {len(fit)}")
 
 
-INCOME = dict(industrial=1500, checkpoint=1200, forest=1000, oldtown=900, harbor=850, quarry=800, suburbs=650, fields=650, depot=650, valeria=250)
+INCOME = dict(industrial=1500, checkpoint=1200, mine=1100, forest=1000, oldtown=900, harbor=850, quarry=800, suburbs=650, fields=650, depot=650, valeria=250)
 
 
 def raids(o):  # QuestContentTests.Raids

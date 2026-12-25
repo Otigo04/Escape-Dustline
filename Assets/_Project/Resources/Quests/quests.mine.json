@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "id": "quests.mine",
+  "quests": [
+    {
+      "id": "Q-MAIN-14-01", "giver": "mara", "act": 14, "level": 20, "name": "Sign Here for a Lamp", "type": "MULTI", "maps": [ "mine" ], "after": [ "Q-MAIN-1-02" ],
+      "offer": "You have eyes like a cat by now, runner, so I can send you down there. West of here, below the old headframe, is Hollow Mine. A man called Osric Hale stood at the counter of the lamp room for thirty years. In the morning every miner got a lamp and a brass tag from him, in the evening he counted them back in. Stand at his counter for ten seconds. And bring me his shift book, he wrote everything down.",
+      "turnin": "What a hand he had. Like printed. 'No. 17, late, says it was the donkey.' 'No. 30, lamp dirty again.' (she turns to the last page and stops laughing) Forty-one down. And in the other column, where he wrote when they came up, there is nothing. Forty-one times nothing. ... And below it, very small: 'Going down to fetch them. Back for supper. O. Hale.'",
+      "objectives": [
+        { "kind": "VISIT", "place": "m_lamp", "hold": 10 },
+        { "kind": "FETCH", "item": "q_shift_book", "maps": [ "mine" ], "places": [ "m_lamp" ] }
+      ],
+      "reward": { "coins": 340, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-14-02", "giver": "mara", "act": 14, "level": 21, "name": "Forty-One Hooks", "type": "FETCH", "maps": [ "mine" ], "after": [ "Q-MAIN-14-01" ],
+      "offer": "I could not sleep. Forty-one people do not simply disappear, runner, not even in a mountain. Each of them had a brass tag. Look where they worked: at the black lake, in the chapel, in the bone gallery, at the ore mill. If they are still down there, their tags are too. I would rather know it than think it.",
+      "turnin": "(she lays them on the table in rows, and counts, and counts again) Ten, ten, ten and eleven. All forty-one. ... And you found no miners with them? No boots, no jackets, no lunch tins? (she sits up) Runner. They hung in bundles, tied with fuse wire, tidy, on a nail? Dead people do not tidy up. Somebody took these off, because they rattle when you run.",
+      "objectives": [
+        { "kind": "FETCH", "item": "q_miner_tags", "count": 4, "maps": [ "mine" ], "places": [ "m_lake", "m_chapel", "m_bones", "m_mill" ] }
+      ],
+      "reward": { "coins": 420, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-14-03", "giver": "mara", "act": 14, "level": 22, "name": "The Other Way Out", "type": "MULTI", "maps": [ "mine" ], "after": [ "Q-MAIN-14-02" ],
+      "offer": "I asked the old people at the fire. The lift stopped that afternoon, they say, on the day the town was cleared. But a mine always has a second hole. The oldest one down there is an adit, behind the crystals, so low that nobody used it any more. If I had forty friends and no lift, I would go there. See if somebody wrote on the wall. Miners always write on the wall. And then come home that way yourself.",
+      "turnin": "'41 of 41. All out. Somebody tell Osric.' (she reads it aloud, and then she has to hold on to the wagon) All out. They were all out, runner. They came up in the sunshine behind the hill, and every single one of them thought that another one would go and tell him. ... And he was already on his way down with a lamp. He still counts. Nobody ever told him that he can stop.",
+      "objectives": [
+        { "kind": "VISIT", "place": "m_adit", "action": "read", "thing": "the chalk on the wall" },
+        { "kind": "EXTRACT", "maps": [ "mine" ], "place": "m_exit_adit" }
+      ],
+      "reward": { "coins": 480, "xp_tier": "XL" }
+    },
+    {
+      "id": "Q-MAIN-14-04", "giver": "mara", "act": 14, "level": 25, "name": "Somebody Tell Osric", "type": "MULTI", "final": true, "maps": [ "mine" ], "after": [ "Q-MAIN-14-03" ],
+      "offer": "Then we tell him. Here are the forty-one, I polished them, do not laugh. And this one is new, the Scrap Dealer punched it for me. Number one. He gave everybody a tag, but he never had one himself, so nobody could ever notice that he was missing. Hang them on his board, all of them. Then ring for the lift and ride up like a decent person. If he hears that bell once in his life, it should be somebody coming home.",
+      "turnin": "All the hooks full? (she nods for a long time) Good. ... You know what the guard at the gate says? Last night a light stood up at the headframe. It did not move, it did not look for anybody. It just stood there, as if somebody needed fresh air. And in the morning it was gone again. (she blows her nose) Of course he went back down, runner. Thirty years of habit. But he took his break.",
+      "issue": [ { "item": "q_miner_tags", "count": 4 }, { "item": "q_tag_one", "count": 1 } ],
+      "objectives": [
+        { "kind": "PLACE", "item": "q_miner_tags", "count": 4, "place": "m_lamp", "action": "hang" },
+        { "kind": "PLACE", "item": "q_tag_one", "place": "m_lamp", "action": "hang" },
+        { "kind": "EXTRACT", "maps": [ "mine" ], "place": "m_exit_lift" }
+      ],
+      "reward": { "coins": 1100, "xp_tier": "Boss", "xp": 1000, "items": [ { "item": "grinder_lmg", "count": 1 } ], "title": "Number Forty-Two" }
+    },
+    {
+      "id": "Q-MAIN-14-05", "giver": "mara", "act": 14, "level": 23, "name": "The Lampman", "type": "BOSS", "maps": [ "mine" ], "after": [ "Q-MAIN-14-02" ],
+      "offer": "There is one more thing, and I did not want to say it. The raiders do not go into the big hall in the northeast. They call it the Great Dark. Something stands in there, as tall as a door and a half, with a hood and a mask, and in place of one hand it has a lamp. If you carry a light, you are one of his who has not come up yet. If you have no tag, you are a thief. You have a light and no tag, runner. Stay behind the rocks. When he takes aim for a long time, stand behind a stone, whatever happens.",
+      "turnin": "He put the lamp down? (she says nothing for a while) And he asked you for your number. ... What did you say? 'Forty-two.' (she laughs and wipes her eyes) That is the best answer anybody could give him. Now he has one more to look after. He will stand there again tomorrow, runner. But I think he counts a little more slowly now.",
+      "objectives": [
+        { "kind": "BOSS", "target": "the_lampman" }
+      ],
+      "reward": { "coins": 620, "xp_tier": "Boss" }
+    },
+    {
+      "id": "Q-QM-17-01", "giver": "quartermaster", "chapter": 17, "rank": 4, "level": 20, "name": "Bad Air", "type": "MULTI", "maps": [ "mine" ],
+      "offer": "Two of my patients were in Hollow Mine for one night, and they cough like old men. I need to know if it is the dust or the water. Go to the black lake, stand on the shore for fifteen seconds and breathe normally. If you see small lights that sing, come back at once. If you see small lights that only glow, those are mushrooms. Do not eat them. And look into ten boxes, miners always hid their good medicine.",
+      "turnin": "Say ah. Longer. ... Hm. Lungs clean, tongue normal, and you smell like a cellar. So it is the dust, and not the water. Good, dust I can treat. (she looks at your sleeve) Is that a mushroom? Did you eat one? Runner, look at me. How many fingers? ... Three is correct. Take these anyway.",
+      "objectives": [
+        { "kind": "VISIT", "place": "m_lake", "hold": 15 },
+        { "kind": "SEARCH", "count": 10, "maps": [ "mine" ] }
+      ],
+      "reward": { "coins": 380, "xp_tier": "XL", "items": [ { "item": "healing_salve", "count": 4 } ] }
+    },
+    {
+      "id": "Q-QM-17-02", "giver": "quartermaster", "chapter": 17, "rank": 4, "level": 22, "name": "Three Candles", "type": "MULTI", "maps": [ "mine" ],
+      "offer": "There is a chapel down in that mine, for Saint Barbara. She looks after people who work with explosives, and after everybody who does not get a doctor in time. I do not pray, I have no time for it. But I had nine beds once, and I left. Take three candles with you and light them there. Then sit down for twenty seconds. That is not for her. That is for your pulse.",
+      "turnin": "Did they burn straight? Then there is no draught, and the air in there is good. That is a medical result. (she writes it down, and does not look up) ... There were already candles, you say? Fresh ones? In a mine full of raiders? (she puts the pen away) Then somebody else down there is sorry about something. Good. Sorry people shoot worse.",
+      "objectives": [
+        { "kind": "PLACE", "item": "candle", "count": 3, "place": "m_chapel", "action": "light" },
+        { "kind": "VISIT", "place": "m_chapel", "hold": 20 }
+      ],
+      "reward": { "coins": 340, "xp_tier": "XL", "items": [ { "item": "iron_stim", "count": 2 } ] }
+    },
+    {
+      "id": "Q-WD-18-01", "giver": "weapon_dealer", "chapter": 18, "rank": 4, "level": 20, "name": "Dark Beer", "type": "KILL", "maps": [ "mine" ],
+      "offer": "Youngster! You know what a good dark beer needs? Darkness! Twelve weeks, cold, no light, no shaking. I found the perfect cellar for it, and then I heard who lives there. Hollow Mine. Raiders everywhere, and all of them with a lamp on the head, so they look right into my barrels. Send eight of them home. You see them before they see you, that is the nice thing about people with lamps.",
+      "turnin": "Eight lamps out! Ha! (he pours something black into two mugs) First barrel, it only lay there for four days, but I could not wait. Drink. ... And? Tastes of coal? Yes. That is not the beer, that is the cellar. (he drinks yours as well) Twelve weeks, youngster. I always say twelve weeks, and nobody listens to me. Least of all me.",
+      "objectives": [
+        { "kind": "KILL", "count": 8, "maps": [ "mine" ] }
+      ],
+      "reward": { "coins": 420, "xp_tier": "XL", "items": [ { "item": "ammo_rifle_ap", "count": 30 } ] }
+    },
+    {
+      "id": "Q-WD-18-02", "giver": "weapon_dealer", "chapter": 18, "rank": 4, "level": 23, "name": "Going Up", "type": "MULTI", "one_raid": true, "maps": [ "mine" ],
+      "offer": "I want my barrels back up, but the lift makes a noise like a church on Sunday. You ring, the basket comes, and everybody down there looks at the clock and thinks: ah, visitors. So we do it like in a good bar. First you throw out the four worst ones. Then you ring. In one evening, not in two, otherwise they are back at the counter.",
+      "turnin": "I heard the bell up to here! And nobody shot at the end? That is how you leave a bar, youngster, upright and through the front door. (he puts something long on the counter) This one is from an old regular. He paid with it, he could never lift it. For barrels it is too loud. For you, I think, it is just right.",
+      "objectives": [
+        { "kind": "KILL", "count": 4, "target": "elite", "maps": [ "mine" ] },
+        { "kind": "EXTRACT", "maps": [ "mine" ], "place": "m_exit_lift" }
+      ],
+      "reward": { "coins": 60, "xp_tier": "XL", "items": [ { "item": "harvester_lmg", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-18-01", "giver": "armor_dealer", "chapter": 18, "rank": 4, "level": 20, "name": "What Holds the Roof", "type": "MULTI", "maps": [ "mine" ],
+      "offer": "Hollow Mine. Before I send people below ground, I want to know what holds the roof. Two places. The bone gallery, there are old frames there. And the ore mill, there was a machine there that shook everything for sixty years. Ten seconds each. Look up, not ahead. If it creaks, that is good. Wood warns you. Stone does not.",
+      "turnin": "The frames stand. Good carpenters. (he makes two ticks) In the bone gallery there are ribs in the wall, you say. Nine metres. (a long pause) Then that roof has held for a few million years longer than my plan needs. ... Behind that gallery is the powder store. The blasting foreman gave his key to the police when he left. That was me. Sign here.",
+      "objectives": [
+        { "kind": "VISIT", "place": "m_bones", "hold": 10 },
+        { "kind": "VISIT", "place": "m_mill", "hold": 10 }
+      ],
+      "reward": { "coins": 340, "xp_tier": "XL", "items": [ { "item": "mine_powder_key", "count": 1 } ] }
+    },
+    {
+      "id": "Q-AD-18-02", "giver": "armor_dealer", "chapter": 18, "rank": 4, "level": 23, "name": "Hold the Hall", "type": "KILL", "maps": [ "mine" ],
+      "offer": "All ways down there lead through the lift hall. Whoever holds it, holds the mine. The raiders know that. Six of them, in the hall itself. Not in the tunnels, a tunnel proves nothing. Stand with your back to the winch and not to an opening. There are more openings than you think. Count them first.",
+      "turnin": "Six. In the hall. (he waits) And how many openings? ... Correct. Most people say four, and those come home on a board. (he takes a helmet from the shelf and turns it once) I was in there for one night, in the last week. We had one lamp for eleven men. I told them to switch it off. It was the best order I ever gave, and nobody thanked me for it.",
+      "objectives": [
+        { "kind": "KILL", "count": 6, "target": "raider", "maps": [ "mine" ], "place": "m_hall" }
+      ],
+      "reward": { "coins": 260, "xp_tier": "XL", "items": [ { "item": "night_ops_helmet", "count": 1 } ] }
+    },
+    {
+      "id": "Q-SD-17-01", "giver": "scrap_dealer", "chapter": 17, "rank": 4, "level": 20, "name": "It Only Knows One Note", "type": "MULTI", "maps": [ "mine" ],
+      "offer": "Come closer, child, not so loud. My museum has things that tick, things that shine, and one thing that quacks. But nothing that sings. In Hollow Mine there is a grotto full of crystals, and they hum, my grandmother swore on it. Look at the biggest one, properly, with both hands. Then look into eight boxes down there. What sings is worth money, and what is worth money, a miner puts in his lunch box.",
+      "turnin": "(she holds her ear to it and closes her eyes) Mmmmh. An A. A little flat. My husband sang exactly like that, always one note, always the wrong one, and always happy. ... You know what, child? Take it. Yes, really! I already have it in my head now, and there nobody can steal it. As my grandmother says: what you can hum, you do not have to dust.",
+      "objectives": [
+        { "kind": "VISIT", "place": "m_grotto", "action": "inspect", "thing": "the biggest crystal" },
+        { "kind": "SEARCH", "count": 8, "maps": [ "mine" ] }
+      ],
+      "reward": { "coins": 180, "xp_tier": "XL", "items": [ { "item": "singing_crystal", "count": 1 } ] }
+    }
+  ]
+}

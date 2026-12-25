@@ -190,6 +190,17 @@
     { "id": "i_control_room", "map": "industrial", "name": "the control room", "x": -86, "z": 32, "r": 4, "floor": 2 },
     { "id": "i_rail_yard", "map": "industrial", "name": "the signal box at the rail yard", "x": 104, "z": -73, "r": 4, "floor": 0 },
     { "id": "i_foreman_office", "map": "industrial", "name": "the Foreman's office", "x": 97, "z": 97, "r": 4, "floor": 2 },
-    { "id": "i_vault", "map": "industrial", "name": "the smelter vault", "x": 89, "z": 87.5, "r": 2.5, "floor": 0 }
+    { "id": "i_vault", "map": "industrial", "name": "the smelter vault", "x": 89, "z": 87.5, "r": 2.5, "floor": 0 },
+
+    { "id": "m_lamp", "map": "mine", "name": "the lamp room", "x": -56, "z": -46, "r": 8, "floor": 0 },
+    { "id": "m_grotto", "map": "mine", "name": "the crystal grotto", "x": 50, "z": -47, "r": 7, "floor": 0 },
+    { "id": "m_adit", "map": "mine", "name": "the Old Adit", "x": 60, "z": -48, "r": 6, "floor": 0 },
+    { "id": "m_lake", "map": "mine", "name": "the shore of the black lake", "x": -41, "z": -3, "r": 6, "floor": 0 },
+    { "id": "m_chapel", "map": "mine", "name": "the chapel of Saint Barbara", "x": 50, "z": -6, "r": 7, "floor": 0 },
+    { "id": "m_bones", "map": "mine", "name": "the bone gallery", "x": -14, "z": 40, "r": 8, "floor": 0 },
+    { "id": "m_mill", "map": "mine", "name": "the ore mill", "x": -52, "z": 50, "r": 8, "floor": 0 },
+    { "id": "m_hall", "map": "mine", "name": "the lift hall", "x": 0, "z": 2, "r": 13, "floor": 0 },
+    { "id": "m_exit_lift", "map": "mine", "name": "the Lift", "x": 2, "z": 8, "r": 8, "floor": 0 },
+    { "id": "m_exit_adit", "map": "mine", "name": "the Old Adit", "x": 62, "z": -48, "r": 8, "floor": 0 }
   ]
 }
