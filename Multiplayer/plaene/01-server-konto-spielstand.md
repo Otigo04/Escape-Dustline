@@ -42,9 +42,12 @@ Felder stehen in `Assets/_Project/Scripts/Online/Messages.cs`, das Verhalten zei
 | `save_put` | `baseRev, saveVersion, json, replace` | `rev` | `CONFLICT`, `PROGRESS_LOST`, `TOO_BIG`, `BAD_INPUT` |
 | `profile_set_name` | `name` | `name` | `NAME_REJECTED` |
 | `presence_set` | `state (camp, shop, raid), map` | – | |
+| `mail_list` | – | `mails[]` (`MailMessage`: `id, from, subject, body, sentUtc, expiresUtc, announcement, attachments[]`), höchstens 50 | |
 | `account_delete` | Bestätigung | Löschtermin | noch nicht im Spiel |
 
-- `hello` macht das Gerät zum aktiven. Jeder andere Aufruf von einem früheren Gerät bekommt `OTHER_DEVICE`.
+- `hello` macht das Gerät zum aktiven. Jeder andere Aufruf von einem früheren Gerät bekommt `OTHER_DEVICE`. Im Spiel erscheint dann "Playing elsewhere" mit dem Knopf "Play here": neues `hello`, danach `save_get`. Hat das Gerät keine offenen Änderungen, übernimmt es den Serverstand still, sonst fragt es.
+- Nach jedem `hello` vergleicht das Spiel die Stände neu, sobald der Spieler im Camp ist. So kommt auch ein im Portal wiederhergestellter Stand an.
+- `mail_list` ruft das Spiel nach dem Start und jede Minute im Camp auf. Jede Brief-`id` kommt nur einmal in den Briefkasten und steht danach in `mail.delivered` im Spielstand. Daran erkennt der Server die Zustellung.
 - In der Wartung antwortet `hello` normal, mit Text in `maintenance`. Alles andere bekommt `MAINTENANCE`.
 - `replace: true` heißt: Der Spieler hat sich bewusst für den Stand auf dem Gerät entschieden. Dann entfällt `PROGRESS_LOST`. `baseRev` muss trotzdem stimmen, der alte Stand geht in den Verlauf.
 - Kommt eine Antwort nicht an, erkennt das Spiel seinen eigenen Stand an einem Fingerabdruck (`CloudMark.unanswered`) und meldet keinen falschen Konflikt.

@@ -24,6 +24,11 @@ namespace Dustline.Online
         Action ready;
         // the game has loaded its save, the server's side is settled
         bool playing, comparing;
+        // the line was gone or the app away: another device may have played, or the server holds a save from the portal
+        bool recheck;
+        // a server that refuses to answer is not asked again at once
+        const float ComparePause = 5f;
+        float compareAt;
         float offlineSince = -1f;
 
         // Calls ready once the game may start. Without a server at once.
@@ -51,7 +56,7 @@ namespace Dustline.Online
             Session.Greeted += OnGreeted;
             Cloud.Conflict += OnConflict;
             GameSession.Written += OnWritten;
-            screen = ConnectScreen.Make(transform, () => _ = Session.Connect());
+            screen = ConnectScreen.Make(transform, () => _ = Session.TakeBack());
         }
 
         void OnDestroy()
@@ -73,13 +78,15 @@ namespace Dustline.Online
 
             if (!playing)
             {
-                if (Session.IsOnline && !comparing && !screen.Asking)
+                if (Session.IsOnline && !comparing && !screen.Asking && time >= compareAt)
                     _ = Settle();
                 screen.Show(Session);
                 return;
             }
 
-            if (Cloud.Due(time))
+            if (recheck && time >= compareAt && Session.IsOnline && InCamp && !comparing && !screen.Asking && !UI.LoadingScreen.Showing)
+                _ = Recheck();
+            if (!recheck && !comparing && Cloud.Due(time))
                 _ = Upload();
             if (Session.IsOnline && time >= nextTell)
             {
@@ -89,6 +96,7 @@ namespace Dustline.Online
                 {
                     nextFriends = time + FriendsEvery;
                     _ = Friends.Load();
+                    _ = FetchMail();
                 }
             }
             offlineSince = Session.IsOnline ? -1f : offlineSince < 0f ? time : offlineSince;
@@ -141,6 +149,19 @@ namespace Dustline.Online
             }
         }
 
+        // Letters of the server. The mailbox keeps each id once and the save tells the server what arrived.
+        async Task FetchMail()
+        {
+            if (recheck || comparing)
+                return;
+            RpcResult<Mail.MailFile> post = await Session.Send<Nothing, Mail.MailFile>(Rpc.MailList, new Nothing());
+            // the save may have changed hands meanwhile, or a raid began: the letters come again in a minute
+            if (!post.Ok || post.Data.mails == null || recheck || comparing || !InCamp)
+                return;
+            foreach (Mail.MailMessage letter in post.Data.mails)
+                Mail.GameMail.Send(letter);
+        }
+
         public static Presence Place(string scene)
         {
             if (scene == Core.SceneNames.Base)
@@ -166,6 +187,7 @@ namespace Dustline.Online
                 switch (choice)
                 {
                     case null:
+                        compareAt = Time.realtimeSinceStartup + ComparePause;
                         return;
                     case CloudChoice.UpdateGame:
                         screen.UpdateNeeded();
@@ -199,21 +221,76 @@ namespace Dustline.Online
             if (mine)
             {
                 if (!await Cloud.KeepLocal(JsonUtility.ToJson(local, true), SaveData.CurrentVersion))
+                {
                     // the line broke or the server moved on: ask again
+                    recheck = playing;
                     return;
+                }
             }
             else
                 Cloud.TakeServer();
 
             if (!playing)
-            {
                 StartGame();
-                return;
-            }
-            // the camp runs already: load it again with the save that counts now
+            else if (mine)
+                Greet(GameSession.Current);
+            else
+                LoadAgain();
+        }
+
+        // The camp runs already: start it again with the save that counts now.
+        void LoadAgain()
+        {
             GameSession.Reset();
             Greet(GameSession.Current);
             UI.LoadingScreen.Load(Core.SceneNames.Base);
+        }
+
+        // Which side counts, asked again while the game runs. Without own changes the save of the server is taken in silence.
+        async Task Recheck()
+        {
+            comparing = true;
+            try
+            {
+                // what the game holds and has not written yet counts as a change too
+                GameSession.Flush();
+                CloudChoice? choice = await Cloud.Compare(true, true, SaveData.CurrentVersion);
+                if (choice == null)
+                    compareAt = Time.realtimeSinceStartup + ComparePause;
+                if (choice == null || !InCamp)
+                    return;
+                recheck = false;
+                switch (choice)
+                {
+                    case CloudChoice.UpdateGame:
+                        screen.UpdateNeeded();
+                        return;
+                    case CloudChoice.TakeServer when !GameSession.IsDirty && !Cloud.Mark.pending:
+                        Cloud.TakeServer();
+                        LoadAgain();
+                        return;
+                    // changed while the answer was on its way
+                    case CloudChoice.TakeServer:
+                    case CloudChoice.Ask:
+                        GameSession.Flush();
+                        AskPlayer(new SaveService(Application.persistentDataPath).Load(out _));
+                        return;
+                    case CloudChoice.Upload:
+                        await Upload();
+                        if (Cloud.InConflict)
+                        {
+                            recheck = false;
+                            AskPlayer(new SaveService(Application.persistentDataPath).Load(out _));
+                            return;
+                        }
+                        break;
+                }
+                Greet(GameSession.Current);
+            }
+            finally
+            {
+                comparing = false;
+            }
         }
 
         void StartGame()
@@ -234,8 +311,8 @@ namespace Dustline.Online
             toldPlace = null;
             serverTime = time;
             serverTimeAt = Time.realtimeSinceStartup;
-            if (playing)
-                Greet(GameSession.Current);
+            // clock and code go in after the comparison: they change the save, and that would look like progress
+            recheck = playing;
         }
 
         void Greet(GameState state)
@@ -259,22 +336,8 @@ namespace Dustline.Online
             return saved == null ? Task.FromResult(false) : Cloud.Upload(JsonUtility.ToJson(saved, true), SaveData.CurrentVersion);
         }
 
-        void OnConflict()
-        {
-            // settled at the start of the next camp when a raid runs
-            if (playing)
-                _ = AskAgain();
-        }
-
-        async Task AskAgain()
-        {
-            while (!InCamp)
-                await Task.Yield();
-            SaveData local = new SaveService(Application.persistentDataPath).Load(out _);
-            if (local == null || await Cloud.Compare(true, true, SaveData.CurrentVersion) == null || Cloud.Server.rev <= 0)
-                return;
-            AskPlayer(local);
-        }
+        // settled in the camp, a raid goes on
+        void OnConflict() => recheck = playing;
 
         void AskPlayer(SaveData local) =>
             screen.Ask(local, JsonUtility.FromJson<SaveData>(Cloud.Server.json), Cloud.Server.savedAt, mine => _ = Chosen(mine, local));

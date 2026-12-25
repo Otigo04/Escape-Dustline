@@ -96,6 +96,7 @@ namespace Dustline.Tests
         [TestCase(500, Codes.NoConnection)]
         [TestCase(502, Codes.NoConnection)]
         [TestCase(413, Codes.TooBig)]
+        [TestCase(404, Codes.Unknown)]
         public void TroubleOnTheLine_IsNoAnswer(int status, string code)
         {
             backend.SignIn("abc").Wait();

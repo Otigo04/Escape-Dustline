@@ -9,6 +9,8 @@ namespace Dustline.Online
     {
         public const string Hello = "hello", SaveGet = "save_get", SavePut = "save_put", SetName = "profile_set_name";
         public const string Presence = "presence_set";
+        // answers with Mail.MailFile, the same shape as the mail files of the game
+        public const string MailList = "mail_list";
         public const string FriendsList = "friends_list", FriendAdd = "friend_add", FriendAnswer = "friend_answer";
         public const string FriendRemove = "friend_remove", FriendBlock = "friend_block", FriendUnblock = "friend_unblock";
     }

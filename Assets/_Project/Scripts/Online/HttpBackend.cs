@@ -131,7 +131,7 @@ namespace Dustline.Online
         }
 
         // Too many calls, a broken server and no answer are all the same for the player: try again later.
-        static string CodeOf(long status) => status == 413 ? Codes.TooBig : Codes.NoConnection;
+        static string CodeOf(long status) => status == 413 ? Codes.TooBig : status == 404 ? Codes.Unknown : Codes.NoConnection;
 
         // Nakama wants the request as a text inside of json.
         static string Quote(string json)

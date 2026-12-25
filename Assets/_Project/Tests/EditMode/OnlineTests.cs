@@ -121,7 +121,15 @@ namespace Dustline.Tests
         {
             Phone phone = Connect("a");
             server.Find(phone.Session.UserId).Banned = true;
-            Assert.AreEqual(OnlineState.Banned, Connect("a").Session.State);
+            Phone locked = Connect("a");
+            Assert.AreEqual(OnlineState.Banned, locked.Session.State);
+            locked.Session.TakeBack().Wait();
+            Assert.AreEqual(OnlineState.Banned, locked.Session.State);
+
+            // the lock is over: no new start of the app needed
+            server.Find(phone.Session.UserId).Banned = false;
+            locked.Session.TakeBack().Wait();
+            Assert.IsTrue(locked.Session.IsOnline);
         }
 
         [Test]
@@ -260,6 +268,46 @@ namespace Dustline.Tests
                     Assert.AreEqual(map.Id, place.map);
                 }
             Assert.AreEqual("", OnlineService.Place("Boot").state);
+        }
+
+        // the portal put an older save back and sent the player away
+        [Test]
+        public void SaveFromThePortal_IsTakenInSilence_WhenNothingIsOpen()
+        {
+            Phone phone = Connect("a");
+            Assert.IsTrue(phone.Cloud.Upload(Json(500), Version).Result);
+            FakeServer.Account me = server.Find(phone.Session.UserId);
+            me.Save = new SaveOut { rev = 9, saveVersion = Version, json = Json(400) };
+            me.DeviceNow = "";
+            Assert.AreEqual(Codes.OtherDevice, phone.Session.Send<Nothing, SaveOut>(Rpc.SaveGet, new Nothing()).Result.Code);
+            Assert.AreEqual(OnlineState.OtherDevice, phone.Session.State);
+            // nothing happens by itself
+            phone.Session.Connect().Wait();
+            Assert.AreEqual(OnlineState.OtherDevice, phone.Session.State);
+
+            phone.Session.TakeBack().Wait();
+            Assert.IsTrue(phone.Session.IsOnline);
+            Assert.AreEqual(CloudChoice.TakeServer, phone.Cloud.Compare(true, true, Version).Result);
+            phone.Cloud.TakeServer();
+            Assert.AreEqual(9, phone.Cloud.Mark.rev);
+
+            // with own changes the player is asked
+            me.Save = new SaveOut { rev = 12, saveVersion = Version, json = Json(300) };
+            phone.Cloud.Changed(0f);
+            Assert.AreEqual(CloudChoice.Ask, phone.Cloud.Compare(true, true, Version).Result);
+        }
+
+        [Test]
+        public void LettersOfTheServer_KeepTheirGift()
+        {
+            Phone phone = Connect("a");
+            server.Find(phone.Session.UserId).Mails.Add(new Dustline.Mail.MailMessage
+            {
+                id = "m1", subject = "Sorry", attachments = new System.Collections.Generic.List<Dustline.Pass.PassReward> { new Dustline.Pass.PassReward { kind = "COINS", count = 50 } }
+            });
+            var letters = phone.Session.Send<Nothing, Dustline.Mail.MailFile>(Rpc.MailList, new Nothing()).Result.Data.mails;
+            Assert.AreEqual(1, letters.Count);
+            Assert.AreEqual(50, letters[0].attachments[0].count);
         }
 
         // the game keeps the time of its server in the save

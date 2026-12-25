@@ -17,6 +17,7 @@ namespace Dustline.Online
             public SaveOut Save = new SaveOut();
             public Presence Presence = new Presence();
             public bool Banned, Online;
+            public List<Mail.MailMessage> Mails = new List<Mail.MailMessage>();
             public readonly HashSet<string> Friends = new HashSet<string>(), Asked = new HashSet<string>(), Blocked = new HashSet<string>();
         }
 
@@ -70,6 +71,7 @@ namespace Dustline.Online
                 me.Friends.Add(friend.Id);
                 friend.Friends.Add(me.Id);
             }
+            me.Mails.Add(new Mail.MailMessage { id = "fake_server_letter", from = "Test Server", subject = "A letter from the server", body = "It came over the line.", sentUtc = Now });
             Make("Test Stranger", 5, true, Presence.Camp, "").Asked.Add(me.Id);
         }
 
@@ -131,6 +133,8 @@ namespace Dustline.Online
                     me.Presence = (Presence)data;
                     me.Presence.since = Now;
                     return new Nothing();
+                case Rpc.MailList:
+                    return new Mail.MailFile { mails = new List<Mail.MailMessage>(me.Mails) };
                 case Rpc.FriendsList:
                     return ListOf(me);
                 case Rpc.FriendAdd:

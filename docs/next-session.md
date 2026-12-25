@@ -3,18 +3,21 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
-## 25.12. nachts, PC: Konten und Freunde gegen einen Testserver, Spieltest (hier weitermachen)
+## 25.12. nachts, PC: Konten, Freunde und Post am echten Server (hier weitermachen)
 
-- **Online-Grundlage** (`Scripts/Online/`): Anmelden, Spielstand auf dem Server, Freunde, Verbindungsbild beim Start. Läuft bisher nur gegen einen Server im Speicher (`FakeServer`). Ohne Adresse in `ServerConfig` spielt sich alles wie vorher. Die Felder und Fehlercodes aller RPCs stehen in Plan 1 und Plan 5, der Überblick in Plan 0.
-- **Ausprobieren:** Menü Dustline > Online > Play with a fake server, dann die Szene `Boot` starten. Danach stehen ein erfundener Spielercode im Spielstand (der echte Server überschreibt ihn) sowie `cloud.json` und nach einem Konflikt `save.before-online.json` daneben. Beide Dateien löschen.
-- **Offen:** `NakamaBackend` (braucht den echten Server), Freunde-Fenster, Geräte-ID in Keychain und Keystore. `ConnectScreen` und `OnlineService` haben keinen eigenen Test, der Ablauf wurde aber im Editor durchgespielt: Start, kurze Lücke, keine Verbindung, Wartung, Konflikt mit Wahl "This device". Nicht gesehen: Update nötig, gesperrt, anderes Gerät, Wahl "Your account".
-- **Admin-Portal:** kompletter Plan in `Multiplayer/plaene/03-admin-portal.md` mit 03a bis 03c. Gebaut wird es, wenn der Server steht.
+- **Das Spiel braucht beim Start über `Boot` jetzt eine Verbindung.** Adresse und `server_key` stehen in `Resources/ServerConfig.asset` (von Orhan freigegeben). Das ist der Entwicklungsserver. Eine Domain kommt erst kurz vor dem Release, dann nur das Feld `host` ändern.
+- **Fertig in `Scripts/Online/`:** Anmelden, Spielstand auf dem Server, Name und Ort, Freunde (Fenster im Profil), Post vom Server (`mail_list`, nach dem Start und jede Minute im Camp), Verbindungsbilder im Stil des Spiels. `HttpBackend` spricht mit Nakama über HTTPS, ohne Paket. Felder und Fehlercodes stehen in Plan 1 und Plan 5, der Überblick in Plan 0.
+- **Konto auf einem anderen Gerät offen, abgemeldet oder Stand im Portal wiederhergestellt:** Das Bild "Playing elsewhere" hat den Knopf "Play here". Danach vergleicht das Spiel die Stände neu (`OnlineService.Recheck`), genauso nach jeder Wiederverbindung. Ohne eigene offene Änderungen übernimmt es den Serverstand still und lädt das Camp neu, sonst fragt es. Ein laufender Raid geht immer zu Ende.
+- **Ohne echten Server testen:** Menü Dustline > Online > Play with a fake server, dann `Boot` starten. Danach `cloud.json` und `save.before-online.json` neben dem Spielstand löschen, sonst hält das Spiel den nächsten Start für ein fremdes Konto und fragt nach.
+- **Geprüft:** alle Aufrufe am echten Server mit Testkonten, zweimal Start bis ins Camp mit Orhans Stand, und mit dem Testserver "Play here", stille Übernahme, Konflikt mit der Wahl "Your account", Sperre und Ankunft eines Briefs. Die Bilder in 20:9, 16:9 und 4:3 angesehen und gemessen. Nicht gesehen: das Bild "Update needed" und eine Übernahme mitten im Raid.
+- **Offen:** Geräte-ID in Keychain und Keystore (bis dahin ist das Konto nach einer Neuinstallation weg), ein Handy-Build gegen den Server. `ConnectScreen` und `OnlineService` haben keinen eigenen Test.
+- **Admin-Portal:** kompletter Plan in `Multiplayer/plaene/03-admin-portal.md` mit 03a bis 03c. Den Bau macht die Server-Session auf dem Branch `online-server`.
 - **Loot-Knopf:** im Kampf aus, 1,25 s nach dem letzten Schuss wieder da (`FightPause`).
 - **Credits:** Einstellungen > Credits. Namen trägt Orhan in `Assets/_Project/Resources/Credits.txt` ein.
 - **Regen:** zog in Häusern über den aufgeschnittenen Raum, behoben (`WeatherDirector.SeenBehind`). Nach der Änderung noch nicht im Spiel angesehen.
 - **Große Karte:** Namen der Schlossräume weichen jetzt auch den Schlüssel-Symbolen anderer Räume aus. Ebenfalls noch nicht nachgesehen.
 - **Spieltest im Editor:** Hollow Mine (alle Kisten und Ausgänge erreichbar, vier Events starten, 58 bis 60 fps), Signal Mountain (zehn Orte, 59 bis 60 fps, zwei Punkte im Hotel ohne Laufweg, vermutlich weil sie im verschlossenen Raum liegen, nicht einzeln geprüft), Blackpine im Schneesturm (60 fps, Kartenschrift lesbar). Keine Fehler im Log. Kleinigkeit in Hollow Mine: Eine Event-Kiste kann bei (-2,4 | -10,5) im Laufweg der Gegner stehen.
-- **Tests:** voller Lauf 3568 von 3571, rot nur die drei bekannten von Signal Mountain.
+- **Tests:** voller Lauf 3586 von 3589, rot nur die drei bekannten von Signal Mountain.
 - **Ton** von Schneesturm, Regen und Donner hat noch niemand mit dem Ohr geprüft.
 
 ## 25.12. spätabends, PC: Loot, Boss-Chance, Schneesturm, Kartenschrift (Branch `signal/map`)

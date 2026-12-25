@@ -9,7 +9,7 @@ namespace Dustline.Online
             {
                 case OnlineState.UpdateRequired: return "UPDATE NEEDED";
                 case OnlineState.Maintenance: return "BACK SOON";
-                case OnlineState.Banned: return "ACCOUNT CLOSED";
+                case OnlineState.Banned: return "ACCOUNT LOCKED";
                 case OnlineState.OtherDevice: return "PLAYING ELSEWHERE";
                 case OnlineState.Offline: return "NO CONNECTION";
                 default: return "CONNECTING";
@@ -22,8 +22,8 @@ namespace Dustline.Online
             {
                 case OnlineState.UpdateRequired: return "This version is too old. Update Dustline to play on. Nothing is lost.";
                 case OnlineState.Maintenance: return string.IsNullOrEmpty(maintenance) ? "The server is being looked after." : maintenance;
-                case OnlineState.Banned: return "This account cannot play any more. Write to us if you think that is wrong.";
-                case OnlineState.OtherDevice: return "Your account was opened on another device. Only one can play at a time.";
+                case OnlineState.Banned: return "This account cannot play right now. Write to us if you think that is wrong.";
+                case OnlineState.OtherDevice: return "Your account is open on another device. Only one can play at a time.";
                 case OnlineState.Offline: return "Dustline needs the internet. Your progress on this device is safe.";
                 default: return "Looking for the camp...";
             }

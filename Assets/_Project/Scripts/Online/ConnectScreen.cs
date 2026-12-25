@@ -35,11 +35,20 @@ namespace Dustline.Online
             page.style.backgroundColor = Ground;
             page.style.alignItems = Align.Center;
             page.style.justifyContent = Justify.Center;
-            page.Add(title = Line(110f, Gold));
-            page.Add(words = Line(46f, Paper));
-            page.Add(cards = new VisualElement());
+            var frame = new VisualElement();
+            Art(frame, "UI/panel_window", 72);
+            frame.style.alignItems = Align.Center;
+            frame.style.minWidth = 900f;
+            frame.style.maxWidth = Length.Percent(96f);
+            frame.style.paddingLeft = frame.style.paddingRight = 60f;
+            frame.style.paddingTop = 44f;
+            frame.style.paddingBottom = 52f;
+            page.Add(frame);
+            frame.Add(title = Line(88f, Gold));
+            frame.Add(words = Line(42f, Paper));
+            frame.Add(cards = new VisualElement());
             cards.style.flexDirection = FlexDirection.Row;
-            page.Add(again = Knob("TRY AGAIN", retry));
+            frame.Add(again = Knob("TRY AGAIN", retry));
             page.style.display = DisplayStyle.None;
             document.rootVisualElement.Add(page);
         }
@@ -50,10 +59,11 @@ namespace Dustline.Online
                 return;
             title.text = OnlineText.Title(session.State);
             words.text = OnlineText.Words(session.State, session.Hello.maintenance);
-            bool waits = session.State == OnlineState.Offline || session.State == OnlineState.Maintenance;
+            bool elsewhere = session.State == OnlineState.OtherDevice;
+            bool waits = elsewhere || session.State == OnlineState.Banned || session.State == OnlineState.Offline || session.State == OnlineState.Maintenance;
             again.style.display = waits ? DisplayStyle.Flex : DisplayStyle.None;
             int seconds = Mathf.CeilToInt(session.RetryIn);
-            again.text = seconds > 0 ? $"TRY AGAIN ({seconds})" : "TRY AGAIN";
+            again.text = elsewhere ? "PLAY HERE" : seconds > 0 ? $"TRY AGAIN ({seconds})" : "TRY AGAIN";
             page.style.display = DisplayStyle.Flex;
         }
 
@@ -78,7 +88,7 @@ namespace Dustline.Online
         {
             Asking = true;
             title.text = "TWO CAMPS";
-            words.text = "This device and your account hold different progress. Which one do you want to play on?";
+            words.text = "This device and your account hold different progress. Which one counts?";
             again.style.display = DisplayStyle.None;
             cards.Clear();
             void Pick(bool mine)
@@ -95,30 +105,46 @@ namespace Dustline.Online
         static VisualElement Card(string head, SaveData save, string when, Action pick)
         {
             var card = new VisualElement();
-            card.style.width = 620f;
-            card.style.marginLeft = card.style.marginRight = 24f;
-            card.style.paddingLeft = card.style.paddingRight = card.style.paddingTop = card.style.paddingBottom = 28f;
-            card.style.backgroundColor = new Color(0.2f, 0.175f, 0.15f);
+            Art(card, "UI/panel_card", 36);
+            card.style.width = 560f;
+            card.style.marginLeft = card.style.marginRight = 14f;
+            card.style.paddingLeft = card.style.paddingRight = 26f;
+            card.style.paddingTop = card.style.paddingBottom = 24f;
             card.style.alignItems = Align.Center;
-            card.Add(Line(60f, Gold, head));
-            card.Add(Line(44f, Paper, $"Level {LevelOf(save)}, {save.coins} coins, {save.crystals} crystals"));
-            card.Add(Line(40f, Paper, $"{save.stats?.raids ?? 0} raids{(when.Length > 0 ? ", " + when : "")}"));
+            card.Add(Line(52f, Gold, head));
+            card.Add(Line(44f, Paper, $"Level {LevelOf(save)}"));
+            card.Add(Line(36f, Paper, $"{UI.ProfileWindow.Short(save.coins)} coins, {UI.ProfileWindow.Short(save.crystals)} crystals"));
+            card.Add(Line(36f, Paper, $"{save.stats?.raids ?? 0} raids{(when.Length > 0 ? ", " + when : "")}"));
             card.Add(Knob("PLAY THIS", pick));
             return card;
         }
 
-        static int LevelOf(SaveData save) => new PlayerProfile(save.playerName, save.totalXp).Level;
+        static int LevelOf(SaveData save) =>
+            new PlayerProfile(save.playerName, save.xpCurve < PlayerProfile.Curve ? PlayerProfile.FromOldCurve(save.totalXp) : save.totalXp).Level;
+
+        // The painted frames of the other windows. This page has its own document without their style sheet.
+        static void Art(VisualElement e, string picture, int slice)
+        {
+            e.style.backgroundImage = new StyleBackground(Resources.Load<Texture2D>(picture));
+            e.style.backgroundColor = Color.clear;
+            e.style.unitySliceLeft = e.style.unitySliceRight = e.style.unitySliceTop = e.style.unitySliceBottom = slice;
+        }
 
         static Button Knob(string text, Action click)
         {
             var button = new Button(click) { text = text };
-            button.style.fontSize = 52f;
-            button.style.color = Ground;
-            button.style.backgroundColor = Gold;
-            button.style.paddingLeft = button.style.paddingRight = 44f;
-            button.style.paddingTop = button.style.paddingBottom = 16f;
-            button.style.marginTop = 20f;
+            Art(button, "UI/btn_primary", 30);
+            button.style.fontSize = 46f;
+            button.style.color = Color.white;
+            button.style.textShadow = new TextShadow { offset = new Vector2(0f, 2f), color = new Color(0f, 0f, 0f, 0.45f) };
+            button.style.height = 96f;
+            button.style.minWidth = 300f;
+            button.style.paddingLeft = button.style.paddingRight = 48f;
+            button.style.paddingTop = 4f;
+            button.style.paddingBottom = 12f;
+            button.style.marginTop = 14f;
             button.style.borderTopWidth = button.style.borderBottomWidth = button.style.borderLeftWidth = button.style.borderRightWidth = 0f;
+            button.style.unityTextAlign = TextAnchor.MiddleCenter;
             button.style.unityFontDefinition = Bebas;
             return button;
         }
@@ -130,7 +156,7 @@ namespace Dustline.Online
             var label = new Label(text);
             label.style.fontSize = size;
             label.style.color = color;
-            label.style.marginBottom = 24f;
+            label.style.marginBottom = 14f;
             label.style.maxWidth = 1500f;
             label.style.whiteSpace = WhiteSpace.Normal;
             label.style.unityTextAlign = TextAnchor.MiddleCenter;

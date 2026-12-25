@@ -1042,7 +1042,7 @@
 
 /* Profile card: small, name and level only (the experience bar is on the Character screen) */
 /* A plain bar whose border is the renown ring (Camp.uss); the shield is taller than the bar and stands over its left end. */
-.profile-card { background-image: none; height: 68px; margin: 18px 0 14px 34px; padding: 0 28px 0 0; border-width: 3px; border-radius: 34px; border-color: rgba(255, 214, 120, 0.45); background-color: rgba(25, 22, 19, 0.88); }
+.profile-card { background-image: none; height: 68px; margin: 18px 0 14px 34px; padding: 0 40px 0 0; border-width: 3px; border-radius: 34px; border-color: rgba(255, 214, 120, 0.45); background-color: rgba(25, 22, 19, 0.88); }
 .level-badge.has-art { width: 108px; height: 108px; margin: -22px 0 -22px -38px; flex-shrink: 0; }
 .level-badge.has-art .level-number { top: 25px; font-size: 48px; }
 /* news: the dot sits on the corner of the bar, outside its text */

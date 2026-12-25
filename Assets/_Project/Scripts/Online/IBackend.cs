@@ -30,6 +30,8 @@ namespace Dustline.Online
     {
         // made by the game itself, everything else comes from the server
         public const string NoConnection = "NO_CONNECTION";
+        // the server is older than the game and does not know this request; the line is fine
+        public const string Unknown = "UNKNOWN_REQUEST";
 
         public const string Conflict = "CONFLICT", TooOld = "UPDATE_REQUIRED", Maintenance = "MAINTENANCE", Banned = "BANNED";
         public const string OtherDevice = "OTHER_DEVICE", BadInput = "BAD_INPUT", TooBig = "TOO_BIG", ProgressLost = "PROGRESS_LOST";

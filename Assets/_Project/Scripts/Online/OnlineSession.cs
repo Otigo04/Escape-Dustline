@@ -6,7 +6,7 @@ namespace Dustline.Online
     public enum OnlineState { Offline, Connecting, Online, UpdateRequired, Maintenance, Banned, OtherDevice }
 
     // The connection of this player: signs in, says hello, notices when the line is gone and tries again with growing pauses.
-    // Pure C#: OnlineRunner calls Tick, the time comes in from outside.
+    // Pure C#: OnlineService calls Tick, the time comes in from outside.
     public sealed class OnlineSession
     {
         // pause before the next try, in seconds; the last one stays
@@ -65,6 +65,14 @@ namespace Dustline.Online
             }
             UserId = account.Data.userId;
             await Greet();
+        }
+
+        // "Play here" takes the account back from the other device. A locked account asks whether the lock is over.
+        public Task TakeBack()
+        {
+            if (State == OnlineState.OtherDevice || State == OnlineState.Banned)
+                Set(OnlineState.Offline);
+            return Connect();
         }
 
         // Asks for the time and the switches again, e.g. when the app comes back to the front.
