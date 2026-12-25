@@ -178,6 +178,7 @@ namespace Dustline.Raid
             if (rank == EnemyRank.Boss)
             {
                 stats.bossKills++;
+                Haptics.Play(Haptics.Moment.BossDown);
                 bossKills++;
             }
             else if (rank == EnemyRank.Raider)
@@ -200,14 +201,20 @@ namespace Dustline.Raid
             Instance = this;
             Buffs.Changed += ApplyArmor;
             if (player != null)
+            {
                 player.Died += OnPlayerDied;
+                player.Damaged += OnPlayerDamaged;
+            }
         }
 
         void OnDisable()
         {
             Buffs.Changed -= ApplyArmor;
             if (player != null)
+            {
                 player.Died -= OnPlayerDied;
+                player.Damaged -= OnPlayerDamaged;
+            }
             if (Instance == this)
                 Instance = null;
         }
@@ -420,7 +427,17 @@ namespace Dustline.Raid
 
         public void ReturnToBase() => Dustline.UI.LoadingScreen.Load(SceneNames.Base);
 
-        void OnPlayerDied(Health source) => EndRaid(RaidState.Died);
+        void OnPlayerDied(Health source)
+        {
+            Haptics.Play(Haptics.Moment.Death);
+            EndRaid(RaidState.Died);
+        }
+
+        void OnPlayerDamaged(Health source, DamageInfo info)
+        {
+            if (Haptics.IsHeavy(source.LastTaken, source.Max))
+                Haptics.Play(Haptics.Moment.HeavyHit);
+        }
 
         // Nothing may move, shoot or hurt the player while the result is shown.
         void FreezePlayer()
