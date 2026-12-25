@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 namespace Dustline.Online
@@ -15,15 +14,6 @@ namespace Dustline.Online
 
         public bool IsSet => !string.IsNullOrWhiteSpace(host);
 
-        // The assembly with the network code puts its backend here, so the game itself knows no network package.
-        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-        static class Holder
-        {
-            public static Func<ServerConfig, IBackend> Make;
-        }
-
-        public static void Register(Func<ServerConfig, IBackend> make) => Holder.Make = make;
-
         // Null: no server.
         public static IBackend Backend()
         {
@@ -32,7 +22,7 @@ namespace Dustline.Online
                 return new FakeBackend(new FakeServer(true));
 #endif
             var config = Resources.Load<ServerConfig>("ServerConfig");
-            return config != null && config.IsSet && Holder.Make != null ? Holder.Make(config) : null;
+            return config != null && config.IsSet ? new HttpBackend(config.host, config.port, config.serverKey, Application.version) : null;
         }
 
         // editor only: play against the server in memory (menu Dustline > Online)

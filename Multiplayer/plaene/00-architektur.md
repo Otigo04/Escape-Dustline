@@ -94,11 +94,11 @@ public interface IBackend            // Einzige Tür zum Server, trägt nur Nach
 | `Friends` | Freunde, Anfragen, Blockieren | gebaut, Fenster fehlt |
 | `OnlineService`, `ConnectScreen` | hängt alles ins Spiel: Start, Camp, Hintergrund | gebaut |
 | `ServerConfig` | Adresse. Ohne Adresse läuft das Spiel wie bisher ohne Server | gebaut |
-| `NakamaBackend` | echte Verbindung in `Dustline.OnlineSdk`, meldet sich über `ServerConfig.Register` an | fehlt, braucht den Server |
+| `HttpBackend` | echte Verbindung: Nakama über HTTPS mit `UnityWebRequest`, ohne Nakama-Paket. Anmelden per Geräte-ID und RPC, mehr lässt der Server nicht zu | gebaut, am echten Server noch nicht geprüft |
 
 Zum Ausprobieren im Editor: Menü **Dustline > Online > Play with a fake server**.
 
-- Nakama-Paket in eine **eigene Assembly** (`Dustline.OnlineSdk`), so wie `Dustline.StoreSdk` heute den Store kapselt.
+- Kein Nakama-Paket im Spiel. Braucht der Koop später den Socket (Phase 6), bekommt er eine eigene Assembly, so wie `Dustline.StoreSdk` heute den Store kapselt.
 - Knöpfe, die auf den Server warten, sperren sich und zeigen einen Zustand. Ein zweiter Tipp darf nichts auslösen.
 - Wiederholen mit wachsender Pause und **derselben** `opId`.
 
