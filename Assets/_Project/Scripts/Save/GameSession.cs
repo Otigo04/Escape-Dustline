@@ -31,6 +31,9 @@ namespace Dustline.Save
 
         public static bool IsDirty => dirty;
 
+        // The save file was written (Online.OnlineService brings it to the server).
+        public static event Action<SaveData> Written;
+
         // True once there is a game (asking does not load it).
         public static bool IsLoaded => current != null;
 
@@ -73,8 +76,10 @@ namespace Dustline.Save
 
             try
             {
-                service.Write(current.ToSaveData());
+                SaveData data = current.ToSaveData();
+                service.Write(data);
                 dirty = false;
+                Written?.Invoke(data);
             }
             catch (Exception exception)
             {

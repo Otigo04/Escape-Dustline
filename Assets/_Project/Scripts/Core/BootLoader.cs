@@ -18,7 +18,8 @@ namespace Dustline.Core
 
         void Start()
         {
-            StudioIntro.Play(() =>
+            // with a server the account comes first (OnlineService), without one the game starts at once
+            StudioIntro.Play(() => Dustline.Online.OnlineService.Begin(() =>
             {
                 // asking for the state loads the save file
                 if (Dustline.Save.GameSession.Current != null && Dustline.Save.GameSession.UpdateRequired)
@@ -28,7 +29,7 @@ namespace Dustline.Core
                 }
                 Dustline.UI.LoadingScreen.Load(SceneNames.Base);
                 Dustline.Audio.StartSting.Play();
-            });
+            }));
         }
     }
 }

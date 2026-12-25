@@ -1,0 +1,39 @@
+using System.Threading.Tasks;
+
+namespace Dustline.Online
+{
+    // The only door to the server (Multiplayer/plaene/00-architektur.md, 5 and 6). It only carries messages: who is signed
+    // in, what waits and what comes next is decided by OnlineSession. FakeBackend plays the server in tests and in the editor.
+    public interface IBackend
+    {
+        // Signs in with the id of this installation and creates the account the first time.
+        Task<RpcResult<AccountInfo>> SignIn(string deviceId);
+
+        // The same opId twice has the effect of once: the server answers with the stored result.
+        Task<RpcResult<TOut>> Call<TIn, TOut>(string rpc, TIn data, string opId) where TOut : class;
+    }
+
+    // What came back. Fails with a code, the text for the player is made in the game (OnlineText).
+    public sealed class RpcResult<T>
+    {
+        public bool Ok;
+        public string Code = "";
+        // unix seconds, 0 without an answer
+        public long ServerTime;
+        public T Data;
+
+        public static RpcResult<T> Good(T data, long serverTime) => new RpcResult<T> { Ok = true, Data = data, ServerTime = serverTime };
+        public static RpcResult<T> Bad(string code, long serverTime = 0) => new RpcResult<T> { Code = code, ServerTime = serverTime };
+    }
+
+    public static class Codes
+    {
+        // made by the game itself, everything else comes from the server
+        public const string NoConnection = "NO_CONNECTION";
+
+        public const string Conflict = "CONFLICT", TooOld = "UPDATE_REQUIRED", Maintenance = "MAINTENANCE", Banned = "BANNED";
+        public const string OtherDevice = "OTHER_DEVICE", BadInput = "BAD_INPUT", TooBig = "TOO_BIG", ProgressLost = "PROGRESS_LOST";
+        public const string NameRejected = "NAME_REJECTED";
+        public const string NotFound = "NOT_FOUND", Self = "SELF", Already = "ALREADY", Blocked = "BLOCKED", Full = "FULL";
+    }
+}

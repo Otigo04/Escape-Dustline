@@ -78,27 +78,25 @@ Alle RPCs heißen `bereich_aktion`, z. B. `save_put`. JSON rein, JSON raus.
 Neuer Ordner `Assets/_Project/Scripts/Online/`. Spielregeln bleiben reines C# und kennen Nakama nicht.
 
 ```csharp
-namespace Dustline.Online
+public interface IBackend            // Einzige Tür zum Server, trägt nur Nachrichten
 {
-    public enum OnlineState { Offline, Connecting, Online, UpdateRequired, Maintenance }
-
-    // Einzige Tür zum Server. Echt: NakamaBackend. In Tests: FakeBackend.
-    public interface IBackend
-    {
-        OnlineState State { get; }
-        event System.Action<OnlineState> StateChanged;
-        System.Threading.Tasks.Task<RpcResult<TOut>> Call<TIn, TOut>(string rpc, TIn data, string opId = null);
-    }
-
-    public sealed class RpcResult<T>
-    {
-        public bool Ok;
-        public string Code;      // Fehlercode des Servers oder "NO_CONNECTION"
-        public long ServerTime;
-        public T Data;
-    }
+    Task<RpcResult<AccountInfo>> SignIn(string deviceId);
+    Task<RpcResult<TOut>> Call<TIn, TOut>(string rpc, TIn data, string opId) where TOut : class;
 }
 ```
+
+| Klasse | Aufgabe | Stand |
+|---|---|---|
+| `IBackend`, `Messages`, `Codes` | Schnittstelle, Felder und Fehlercodes aller RPCs | gebaut |
+| `FakeServer`, `FakeBackend` | Server im Speicher **mit den Regeln, die der echte erfüllen muss**. Vorlage für die Serverseite | gebaut |
+| `OnlineSession` | Anmelden, `hello`, Zustand, Wiederholen mit derselben `opId`, wachsende Pausen | gebaut |
+| `CloudSave` | Welcher Spielstand gilt, Hochladen, Konflikt | gebaut |
+| `Friends` | Freunde, Anfragen, Blockieren | gebaut, Fenster fehlt |
+| `OnlineService`, `ConnectScreen` | hängt alles ins Spiel: Start, Camp, Hintergrund | gebaut |
+| `ServerConfig` | Adresse. Ohne Adresse läuft das Spiel wie bisher ohne Server | gebaut |
+| `NakamaBackend` | echte Verbindung in `Dustline.OnlineSdk`, meldet sich über `ServerConfig.Register` an | fehlt, braucht den Server |
+
+Zum Ausprobieren im Editor: Menü **Dustline > Online > Play with a fake server**.
 
 - Nakama-Paket in eine **eigene Assembly** (`Dustline.OnlineSdk`), so wie `Dustline.StoreSdk` heute den Store kapselt.
 - Knöpfe, die auf den Server warten, sperren sich und zeigen einen Zustand. Ein zweiter Tipp darf nichts auslösen.

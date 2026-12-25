@@ -1,0 +1,360 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
+using Dustline.Online;
+using Dustline.Save;
+using NUnit.Framework;
+
+namespace Dustline.Tests
+{
+    // The account, the save on the server and the friends, played against the server in memory (FakeServer).
+    public class OnlineTests
+    {
+        const int Version = SaveData.CurrentVersion;
+
+        FakeServer server;
+        string folder;
+
+        [SetUp]
+        public void SetUp()
+        {
+            server = new FakeServer();
+            folder = Path.Combine(Path.GetTempPath(), "dustline-online-" + Guid.NewGuid().ToString("N"));
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (Directory.Exists(folder))
+                Directory.Delete(folder, true);
+        }
+
+        sealed class Phone
+        {
+            public FakeBackend Line;
+            public OnlineSession Session;
+            public CloudSave Cloud;
+            public Friends Friends;
+        }
+
+        Phone Connect(string device, bool connect = true, string version = "0.7.0")
+        {
+            var phone = new Phone { Line = new FakeBackend(server) };
+            phone.Session = new OnlineSession(phone.Line, device, version, "test", _ => Task.CompletedTask);
+            phone.Cloud = new CloudSave(phone.Session, Path.Combine(folder, device));
+            phone.Friends = new Friends(phone.Session);
+            if (connect)
+                phone.Session.Connect().Wait();
+            return phone;
+        }
+
+        static string Json(int xp) => $"{{\"version\":1,\"totalXp\":{xp}}}";
+
+        // ----- Connection -----
+
+        [Test]
+        public void FirstStart_MakesOneAccount_AndTheSameDeviceFindsItAgain()
+        {
+            Phone first = Connect("a");
+            Assert.AreEqual(OnlineState.Online, first.Session.State);
+            Assert.IsNotNull(Dustline.Profile.PlayerCode.Clean(first.Session.Hello.playerCode));
+            Assert.AreEqual(first.Session.UserId, Connect("a").Session.UserId);
+            Assert.AreNotEqual(first.Session.UserId, Connect("b").Session.UserId);
+            Assert.AreEqual(2, server.Accounts.Count);
+        }
+
+        [Test]
+        public void WithoutALine_ItTriesAgain_WithGrowingPauses()
+        {
+            Phone phone = Connect("a", false);
+            phone.Line.Down = true;
+            phone.Session.Tick(0f);
+            Assert.AreEqual(OnlineState.Offline, phone.Session.State);
+            Assert.AreEqual(1f, phone.Session.RetryIn);
+            phone.Session.Tick(1f);
+            Assert.AreEqual(2f, phone.Session.RetryIn);
+            phone.Session.Tick(3f);
+            Assert.AreEqual(4f, phone.Session.RetryIn);
+            phone.Line.Down = false;
+            phone.Session.Tick(6.9f);
+            Assert.AreEqual(OnlineState.Offline, phone.Session.State);
+            phone.Session.Tick(7f);
+            Assert.AreEqual(OnlineState.Online, phone.Session.State);
+        }
+
+        [Test]
+        public void OldApp_HasToUpdate_AndStopsTrying()
+        {
+            server.MinVersion = "0.10.0";
+            Phone phone = Connect("a", version: "0.9.5");
+            Assert.AreEqual(OnlineState.UpdateRequired, phone.Session.State);
+            int calls = phone.Line.Calls;
+            phone.Session.Tick(1000f);
+            Assert.AreEqual(calls, phone.Line.Calls);
+        }
+
+        [Test]
+        public void Maintenance_KeepsPlayersOut_UntilItIsOver()
+        {
+            server.Maintenance = "Back in ten minutes.";
+            Phone phone = Connect("a");
+            Assert.AreEqual(OnlineState.Maintenance, phone.Session.State);
+            Assert.AreEqual(1, server.Accounts.Count);
+            server.Maintenance = "";
+            phone.Session.Tick(1000f);
+            Assert.AreEqual(OnlineState.Online, phone.Session.State);
+        }
+
+        [Test]
+        public void SecondDevice_TakesOver_TheFirstIsTold()
+        {
+            Phone old = Connect("a");
+            server.Devices["b"] = old.Session.UserId;
+            Connect("b");
+            Assert.AreEqual(Codes.OtherDevice, old.Friends.Load().Result);
+            Assert.AreEqual(OnlineState.OtherDevice, old.Session.State);
+        }
+
+        [Test]
+        public void BannedPlayer_StaysOut()
+        {
+            Phone phone = Connect("a");
+            server.Find(phone.Session.UserId).Banned = true;
+            Assert.AreEqual(OnlineState.Banned, Connect("a").Session.State);
+        }
+
+        [Test]
+        public void LostAnswer_IsAskedAgain_WithoutCountingTwice()
+        {
+            Phone phone = Connect("a");
+            phone.Line.LoseAnswers = 2;
+            Assert.IsTrue(phone.Cloud.Upload(Json(10), Version).Result);
+            Assert.AreEqual(1, server.Find(phone.Session.UserId).Save.rev);
+            Assert.AreEqual(1, phone.Cloud.Mark.rev);
+        }
+
+        [TestCase("0.7.0", "0.7.0", false)]
+        [TestCase("0.7", "0.7.0", false)]
+        [TestCase("0.9.9", "0.10", true)]
+        [TestCase("1.0", "0.99.9", false)]
+        [TestCase("", "0.1", true)]
+        [TestCase("0.7.0", "", false)]
+        public void Versions_AreComparedByNumber(string version, string than, bool older) => Assert.AreEqual(older, AppVersion.IsOlder(version, than));
+
+        // ----- Save -----
+
+        static SaveOut OnServer(int rev, string json = "x", int version = Version) => new SaveOut { rev = rev, json = json, saveVersion = version };
+        static CloudMark Known(int rev, bool pending) => new CloudMark { userId = "me", rev = rev, pending = pending };
+
+        [Test]
+        public void Start_PicksTheRightSide()
+        {
+            CloudChoice Pick(CloudMark mark, SaveOut there, bool local, bool progress) => CloudSave.Decide(mark, "me", there, local, progress, Version);
+
+            Assert.AreEqual(CloudChoice.KeepLocal, Pick(null, OnServer(0), false, false), "new player");
+            Assert.AreEqual(CloudChoice.Upload, Pick(null, OnServer(0), true, true), "player from before the accounts");
+            Assert.AreEqual(CloudChoice.TakeServer, Pick(null, OnServer(4), false, false), "new phone");
+            Assert.AreEqual(CloudChoice.TakeServer, Pick(null, OnServer(4), true, false), "new phone, game just begun");
+            Assert.AreEqual(CloudChoice.Ask, Pick(null, OnServer(4), true, true), "two games with progress");
+            Assert.AreEqual(CloudChoice.KeepLocal, Pick(Known(4, false), OnServer(4), true, true), "nothing happened");
+            Assert.AreEqual(CloudChoice.Upload, Pick(Known(4, true), OnServer(4), true, true), "played without a line");
+            Assert.AreEqual(CloudChoice.TakeServer, Pick(Known(4, false), OnServer(5), true, true), "played on another phone");
+            Assert.AreEqual(CloudChoice.Ask, Pick(Known(4, true), OnServer(5), true, true), "played on both");
+            Assert.AreEqual(CloudChoice.UpdateGame, Pick(Known(4, false), OnServer(5, "x", Version + 1), true, true), "save of a newer game");
+        }
+
+        [Test]
+        public void AnotherAccount_OnTheSamePhone_IsAsked()
+        {
+            var mark = new CloudMark { userId = "somebody", rev = 4 };
+            Assert.AreEqual(CloudChoice.Ask, CloudSave.Decide(mark, "me", OnServer(4), true, true, Version));
+        }
+
+        [Test]
+        public void ChangesGoUp_AfterAWhile_AndOnlyWhenThereAreSome()
+        {
+            Phone phone = Connect("a");
+            Assert.IsFalse(phone.Cloud.Due(100f));
+            phone.Cloud.Changed(100f);
+            Assert.IsFalse(phone.Cloud.Due(100f + CloudSave.UploadAfter - 0.1f));
+            Assert.IsTrue(phone.Cloud.Due(100f + CloudSave.UploadAfter));
+            Assert.IsTrue(phone.Cloud.Upload(Json(5), Version).Result);
+            Assert.IsFalse(phone.Cloud.Mark.pending);
+            Assert.IsFalse(phone.Cloud.Due(1000f));
+        }
+
+        [Test]
+        public void PlayedOffline_ComesUpAtTheNextStart()
+        {
+            Phone phone = Connect("a");
+            Assert.IsTrue(phone.Cloud.Upload(Json(5), Version).Result);
+            phone.Line.Down = true;
+            phone.Cloud.Changed(0f);
+            Assert.IsFalse(phone.Cloud.Upload(Json(9), Version).Result);
+            Assert.IsTrue(phone.Cloud.Mark.pending);
+
+            Phone again = Connect("a");
+            Assert.AreEqual(CloudChoice.Upload, again.Cloud.Compare(true, true, Version).Result);
+            Assert.IsTrue(again.Cloud.Upload(Json(9), Version).Result);
+            Assert.AreEqual(Json(9), server.Find(again.Session.UserId).Save.json);
+        }
+
+        [Test]
+        public void SaveThatArrived_ButWasNeverAnswered_IsNoConflict()
+        {
+            Phone phone = Connect("a");
+            phone.Cloud.Changed(0f);
+            phone.Line.LoseAnswers = 99;
+            Assert.IsFalse(phone.Cloud.Upload(Json(5), Version).Result);
+            Assert.AreEqual(1, server.Find(phone.Session.UserId).Save.rev);
+
+            // the app was closed, the player went on, the server is one revision ahead
+            Phone again = Connect("a");
+            Assert.AreEqual(CloudChoice.Upload, again.Cloud.Compare(true, true, Version).Result);
+            Assert.IsTrue(again.Cloud.Upload(Json(7), Version).Result);
+            Assert.AreEqual(Json(7), server.Find(again.Session.UserId).Save.json);
+            Assert.IsFalse(again.Cloud.InConflict);
+        }
+
+        [Test]
+        public void SameWithoutARestart_IsNoConflictEither()
+        {
+            Phone phone = Connect("a");
+            phone.Cloud.Changed(0f);
+            phone.Line.LoseAnswers = 3;
+            Assert.IsFalse(phone.Cloud.Upload(Json(5), Version).Result);
+            phone.Session.Tick(5f);
+            Assert.IsTrue(phone.Session.IsOnline);
+            Assert.IsTrue(phone.Cloud.Upload(Json(7), Version).Result);
+            Assert.AreEqual(2, server.Find(phone.Session.UserId).Save.rev);
+        }
+
+        [Test]
+        public void TwoPhones_NothingIsOverwrittenInSilence()
+        {
+            Phone a = Connect("a");
+            Assert.IsTrue(a.Cloud.Upload(Json(100), Version).Result);
+            server.Devices["b"] = a.Session.UserId;
+            Phone b = Connect("b");
+            Assert.AreEqual(CloudChoice.TakeServer, b.Cloud.Compare(false, false, Version).Result);
+            b.Cloud.TakeServer();
+            Assert.AreEqual(Json(100), File.ReadAllText(Path.Combine(folder, "b", SaveService.FileName)));
+            Assert.IsTrue(b.Cloud.Upload(Json(150), Version).Result);
+
+            // back on the first phone, which had something open
+            a = Connect("a");
+            a.Cloud.Changed(0f);
+            bool told = false;
+            a.Cloud.Conflict += () => told = true;
+            Assert.IsFalse(a.Cloud.Upload(Json(110), Version).Result);
+            Assert.IsTrue(told);
+            Assert.IsTrue(a.Cloud.InConflict);
+            Assert.AreEqual(Json(150), server.Find(a.Session.UserId).Save.json);
+
+            Assert.AreEqual(CloudChoice.Ask, a.Cloud.Compare(true, true, Version).Result);
+            Assert.IsTrue(a.Cloud.KeepLocal(Json(110), Version).Result);
+            Assert.AreEqual(Json(110), server.Find(a.Session.UserId).Save.json);
+            Assert.IsFalse(a.Cloud.InConflict);
+        }
+
+        [Test]
+        public void EmptyGame_DoesNotReplaceAFullOne()
+        {
+            Phone phone = Connect("a");
+            Assert.IsTrue(phone.Cloud.Upload(Json(5000), Version).Result);
+            Assert.IsFalse(phone.Cloud.Upload(Json(0), Version).Result);
+            Assert.AreEqual(Json(5000), server.Find(phone.Session.UserId).Save.json);
+        }
+
+        [Test]
+        public void TakingTheServersSave_KeepsTheOldFile()
+        {
+            Phone phone = Connect("a");
+            string dir = Path.Combine(folder, "a");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, SaveService.FileName), Json(3));
+            server.Find(phone.Session.UserId).Save = OnServer(2, Json(80));
+            Assert.AreEqual(CloudChoice.Ask, phone.Cloud.Compare(true, true, Version).Result);
+            phone.Cloud.TakeServer();
+            Assert.AreEqual(Json(80), File.ReadAllText(Path.Combine(dir, SaveService.FileName)));
+            Assert.AreEqual(Json(3), File.ReadAllText(Path.Combine(dir, CloudSave.BeforeOnline)));
+            Assert.AreEqual(2, phone.Cloud.Mark.rev);
+        }
+
+        // ----- Friends -----
+
+        [Test]
+        public void AskAndAccept_MakesFriendsOnBothSides()
+        {
+            Phone a = Connect("a"), b = Connect("b");
+            Assert.IsNull(a.Friends.Add(" " + b.Session.Hello.playerCode.ToLowerInvariant()).Result);
+            Assert.AreEqual(1, a.Friends.List.outgoing.Count);
+            Assert.IsNull(b.Friends.Load().Result);
+            Assert.AreEqual(1, b.Friends.Requests);
+            Assert.IsNull(b.Friends.Answer(a.Session.UserId, true).Result);
+            Assert.AreEqual(1, b.Friends.List.friends.Count);
+            Assert.IsNull(a.Friends.Load().Result);
+            Assert.AreEqual(1, a.Friends.List.friends.Count);
+            Assert.IsEmpty(a.Friends.List.outgoing);
+        }
+
+        [Test]
+        public void BothAsk_IsAYes()
+        {
+            Phone a = Connect("a"), b = Connect("b");
+            Assert.IsNull(a.Friends.Add(b.Session.Hello.playerCode).Result);
+            Assert.IsNull(b.Friends.Add(a.Session.Hello.playerCode).Result);
+            Assert.AreEqual(1, b.Friends.List.friends.Count);
+        }
+
+        [Test]
+        public void WrongRequests_AreRefused()
+        {
+            Phone a = Connect("a"), b = Connect("b");
+            Assert.AreEqual(Codes.BadInput, a.Friends.Add("hello").Result);
+            Assert.AreEqual(Codes.Self, a.Friends.Add(a.Session.Hello.playerCode).Result);
+            Assert.AreEqual(Codes.NotFound, a.Friends.Add("#ZZZZZZ").Result);
+            Assert.IsNull(a.Friends.Add(b.Session.Hello.playerCode).Result);
+            Assert.AreEqual(Codes.Already, a.Friends.Add(b.Session.Hello.playerCode).Result);
+            Assert.AreEqual(Codes.NotFound, a.Friends.Answer(b.Session.UserId, true).Result, "nobody can accept for the other side");
+        }
+
+        [Test]
+        public void Blocking_EndsTheFriendship_AndTellsNothing()
+        {
+            Phone a = Connect("a"), b = Connect("b");
+            a.Friends.Add(b.Session.Hello.playerCode).Wait();
+            b.Friends.Answer(a.Session.UserId, true).Wait();
+            Assert.IsNull(b.Friends.Block(a.Session.UserId).Result);
+            Assert.IsEmpty(b.Friends.List.friends);
+            a.Friends.Load().Wait();
+            Assert.IsEmpty(a.Friends.List.friends);
+            Assert.AreEqual(Codes.NotFound, a.Friends.Add(b.Session.Hello.playerCode).Result);
+        }
+
+        [Test]
+        public void OnlyFriendsSee_WhatSomebodyDoes()
+        {
+            Phone a = Connect("a"), b = Connect("b");
+            b.Session.Send<Presence, Nothing>(Rpc.Presence, new Presence { state = Presence.Raid, map = "mine" }).Wait();
+            a.Friends.Add(b.Session.Hello.playerCode).Wait();
+            Assert.AreEqual("", a.Friends.List.outgoing[0].presence.map);
+            b.Friends.Answer(a.Session.UserId, true).Wait();
+            a.Friends.Load().Wait();
+            Assert.AreEqual("mine", a.Friends.List.friends[0].presence.map);
+        }
+
+        [Test]
+        public void TooManyRequests_AreStopped()
+        {
+            Phone a = Connect("a");
+            var codes = new List<string>();
+            for (int i = 0; i <= Friends.MaxRequests; i++)
+                codes.Add(Connect("other" + i).Session.Hello.playerCode);
+            for (int i = 0; i < Friends.MaxRequests; i++)
+                Assert.IsNull(a.Friends.Add(codes[i]).Result);
+            Assert.AreEqual(Codes.Full, a.Friends.Add(codes[Friends.MaxRequests]).Result);
+        }
+    }
+}

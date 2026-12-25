@@ -33,13 +33,21 @@
 
 **RPCs**
 
-| RPC | rein | raus |
-|---|---|---|
-| `hello` | Version, Plattform, Gerät | Serverzeit, `minVersion`, Wartungstext, Schalter für Funktionen |
-| `save_get` | – | `rev`, `json` |
-| `save_put` | `baseRev`, `json` | neue `rev` oder `CONFLICT` |
-| `profile_set_name` | Name | Name oder `NAME_REJECTED` |
-| `account_delete` | Bestätigung | Löschtermin |
+Felder stehen in `Assets/_Project/Scripts/Online/Messages.cs`, das Verhalten zeigt `FakeServer` in `FakeBackend.cs`, die Tests dazu sind `OnlineTests`.
+
+| RPC | rein | raus | Fehler |
+|---|---|---|---|
+| `hello` | `version, platform, deviceId` | `minVersion, maintenance, playerCode, name, features[]` | `BANNED` |
+| `save_get` | – | `rev, saveVersion, savedAt, json` (`rev` 0 = noch keiner) | |
+| `save_put` | `baseRev, saveVersion, json, replace` | `rev` | `CONFLICT`, `PROGRESS_LOST`, `TOO_BIG`, `BAD_INPUT` |
+| `profile_set_name` | `name` | `name` | `NAME_REJECTED` |
+| `presence_set` | `state (camp, shop, raid), map` | – | |
+| `account_delete` | Bestätigung | Löschtermin | noch nicht im Spiel |
+
+- `hello` macht das Gerät zum aktiven. Jeder andere Aufruf von einem früheren Gerät bekommt `OTHER_DEVICE`.
+- In der Wartung antwortet `hello` normal, mit Text in `maintenance`. Alles andere bekommt `MAINTENANCE`.
+- `replace: true` heißt: Der Spieler hat sich bewusst für den Stand auf dem Gerät entschieden. Dann entfällt `PROGRESS_LOST`. `baseRev` muss trotzdem stimmen, der alte Stand geht in den Verlauf.
+- Kommt eine Antwort nicht an, erkennt das Spiel seinen eigenen Stand an einem Fingerabdruck (`CloudMark.unanswered`) und meldet keinen falschen Konflikt.
 
 ## Verhalten ohne Netz (Annahme Mischform)
 
@@ -56,9 +64,9 @@
 - [ ] **1. Server in der Cloud:** `Multiplayer/server/` mit Nakama auf **fester Version**, PostgreSQL, TypeScript-Modul, Testlauf. *Fertig, wenn* ein Befehl alles startet und `hello` antwortet.
 - [ ] **2. Absichern:** alle Standard-Schlüssel ersetzt (`server_key`, `session.encryption_key`, `session.refresh_encryption_key`, `runtime.http_key`, Konsolen-Passwort), direkte Client-Schreibzugriffe gesperrt. *Fertig, wenn* ein Test zeigt, dass ein normaler Client weder Speicher noch Geldbörse direkt ändern kann.
 - [ ] **3. `save_get` / `save_put`** mit `rev`, Größenlimit (Start 512 KB), Verlauf. *Tests:* erster Stand, normaler Stand, veraltete `baseRev`, zwei gleichzeitige, kaputtes JSON, doppelte `opId`.
-- [ ] **4. Unity-Grundlage:** `IBackend`, `FakeBackend`, `NakamaBackend` in eigener Assembly, Verbindungszustand, Wiederholen.
-- [ ] **5. Gast-Anmeldung** und Startablauf in der Szene `Boot`.
-- [ ] **6. Cloud-Spielstand:** neue Klasse `CloudSave` neben `SaveService`, `GameSession` bleibt die einzige Tür für das Spiel. *Tests:* offline geändert und später hochgeladen, Konflikt, Absturz zwischen lokal und Server.
+- [ ] **4. Unity-Grundlage:** `IBackend`, `FakeBackend`, Verbindungszustand und Wiederholen sind gebaut (Tests in `OnlineTests`). Es fehlt `NakamaBackend` in eigener Assembly.
+- [ ] **5. Gast-Anmeldung** und Startablauf in der Szene `Boot`. Gebaut gegen den Testserver. Offen: Geräte-ID aus `PlayerPrefs` in Keychain bzw. Keystore legen.
+- [ ] **6. Cloud-Spielstand:** gebaut gegen den Testserver, am echten Server zu prüfen. Klasse `CloudSave` neben `SaveService`, `GameSession` bleibt die einzige Tür für das Spiel. *Tests:* offline geändert und später hochgeladen, Konflikt, Absturz zwischen lokal und Server.
 - [ ] **7. Übernahme alter Spielstände:** Server leer und lokal vorhanden: hochladen, lokale Kopie als `save.before-online.json` behalten. *Test* mit echten Ständen alter Testversionen.
 - [ ] **8. Serverzeit:** nach `hello` und bei jeder Rückkehr in die App `GameState.CorrectClock` aufrufen. Dann alle Stellen umstellen, die heute die Geräteuhr lesen: `BuildingService.Now`, `CraftingService.Now`, `TraderRestock.DeviceNow`, `HubScreen`, `GiftWindow`, `MailWindow`, `UpgradeBars`, `StoreGoods`. Zwischen zwei Abfragen mit `Time.realtimeSinceStartup` weiterzählen. *Fertig, wenn* Uhr vorstellen nichts beschleunigt.
 - [ ] **9. Apple und Google verknüpfen**, Konflikt-Fenster, Erinnerungen.

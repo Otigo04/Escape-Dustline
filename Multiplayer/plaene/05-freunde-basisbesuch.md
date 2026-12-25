@@ -11,6 +11,21 @@
 - Liste: Name, Level, Bild der Figur, online, „im Raid“, zuletzt gesehen. Knöpfe: Besuchen, später Einladen.
 - Einstellung „Online-Status zeigen“. Blockieren wirkt überall: Anfragen, Chat, Besuch, Einladung.
 
+### RPCs
+
+Jeder antwortet mit der ganzen Liste `friends[], incoming[], outgoing[], blocked[]`. Ein Eintrag: `userId, name, code, level, online, presence, lastSeen`. Gebaut in `Online/Friends.cs`, Regeln in `FakeServer`.
+
+| RPC | rein | Fehler |
+|---|---|---|
+| `friends_list` | – | |
+| `friend_add` | `code` (`#K7M2XP`) | `NOT_FOUND`, `SELF`, `ALREADY`, `BLOCKED`, `FULL` |
+| `friend_answer` | `userId, accept` | `NOT_FOUND`, `FULL` |
+| `friend_remove`, `friend_block`, `friend_unblock` | `userId` | `NOT_FOUND`, `SELF` |
+
+- Haben beide einander angefragt, sind sie sofort Freunde.
+- Wer blockiert ist, bekommt `NOT_FOUND`, nicht `BLOCKED`. So erfährt niemand, dass er blockiert wurde.
+- Online-Status, Ort und „zuletzt gesehen“ stehen nur bei Freunden, nicht bei Anfragen.
+
 ## Basisbesuch
 
 ### Daten
@@ -41,7 +56,7 @@ Damit müssen `BaseWorld`, `HubController` und die anderen Leser von `GameSessio
 
 ## Aufgaben
 
-- [ ] **1.** Freunde-RPCs und Grenzen. *Tests:* doppelte Anfrage, sich selbst, blockiert, Limit.
+- [ ] **1.** Freunde-RPCs und Grenzen (Spielseite und Testserver gebaut, echter Server fehlt). *Tests:* doppelte Anfrage, sich selbst, blockiert, Limit.
 - [ ] **2.** Freunde-Fenster im bestehenden Hub-Stil, Anzeige offener Anfragen.
 - [ ] **3.** `base_public` und `base_get`. *Test:* Antwort enthält kein einziges Feld außerhalb der Liste oben.
 - [ ] **4.** `VisitSession` nach dem Muster von `ArenaSession`. *Tests:* Während des Besuchs wird nichts gespeichert und nichts hochgeladen, danach ist der eigene Stand unverändert.
