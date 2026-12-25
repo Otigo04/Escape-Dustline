@@ -399,7 +399,7 @@ namespace Dustline.UI
             if (far < 0.01f)
                 return true;
             Camera camera = Camera.main;
-            if (camera == null || !Dustline.Enemies.RangedEnemy.IsOnScreen(camera, boss.transform.position))
+            if (camera == null || !boss.InPicture(camera))
                 return false;
             int count = Physics.RaycastNonAlloc(player.position, way / far, sightHits, far, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)

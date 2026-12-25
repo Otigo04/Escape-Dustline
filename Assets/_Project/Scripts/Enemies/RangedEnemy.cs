@@ -555,7 +555,7 @@ namespace Dustline.Enemies
                 // only what the player can see may notice, shoot or throw at him; a fight with the other faction goes on
                 // anywhere (that is how the player comes across one)
                 bool level = SameStorey(target);
-                bool seen = level && (!targetIsPlayer || IsOnScreen(Camera.main, transform.position));
+                bool seen = level && (!targetIsPlayer || InPicture(Camera.main));
                 if (mind == null && !engaged && seen && distance <= SightTo(target) && NoWallBefore())
                     engaged = true;
 
@@ -763,7 +763,7 @@ namespace Dustline.Enemies
                 offset.y = 0f;
                 // a rival was only picked in range and in line of sight (FindTarget)
                 sense.SeesPlayer = SameStorey(target) && (targetIsPlayer
-                    ? KeepsTrack || Relentless && engaged && offset.sqrMagnitude < RelentlessWithin * RelentlessWithin || IsOnScreen(Camera.main, transform.position) && offset.magnitude <= SightTo(target) && NoWallBefore()
+                    ? KeepsTrack || Relentless && engaged && offset.sqrMagnitude < RelentlessWithin * RelentlessWithin || InPicture(Camera.main) && offset.magnitude <= SightTo(target) && NoWallBefore()
                     : offset.magnitude <= SightTo(target));
             }
 
@@ -953,6 +953,14 @@ namespace Dustline.Enemies
 
             Quaternion wanted = Quaternion.Euler(0f, lookYaw, 0f);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, wanted, definition.TurnSpeed * 0.35f * Time.deltaTime);
+        }
+
+        // Of somebody as tall as a boss the feet are enough: the player has him before his eyes long before his middle is there.
+        public bool InPicture(Camera camera)
+        {
+            Vector3 at = transform.position;
+            float tall = transform.lossyScale.y;
+            return IsOnScreen(camera, at) || tall > 1.25f && IsOnScreen(camera, at + Vector3.down * (Storeys.CentreHeight * tall * 0.9f));
         }
 
         // True if the position is inside the picture of this camera, a little away from the edge. Without a camera: true.
