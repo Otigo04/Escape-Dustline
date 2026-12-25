@@ -229,7 +229,7 @@ namespace Dustline.Save
         public bool ArrivalSeen { get; private set; }
         public bool SkillTipSeen { get; private set; }
 
-        public void FinishTutorial() { TutorialDone = true; RaiseChanged(); }
+        public void FinishTutorial() { LeaveTutorialOutOfAchievements(); TutorialDone = true; RaiseChanged(); }
         public void MarkArrivalSeen() { ArrivalSeen = true; RaiseChanged(); }
         public void MarkSkillTipSeen() { SkillTipSeen = true; RaiseChanged(); }
 
@@ -555,6 +555,7 @@ namespace Dustline.Save
             data.orders = OrdersSave;
             data.codex = CodexSave;
             data.mastery = MasterySave;
+            data.achievements = AchievementsSave;
             data.unlockedMaps.AddRange(unlockedMaps);
             data.mapsVersion = MapsVersion;
             data.blueprints.AddRange(blueprints);
@@ -740,6 +741,7 @@ namespace Dustline.Save
             }
             if (data.stats != null)
                 state.Stats = data.stats.Copy();
+            state.RestoreAchievements(data);
 
             // after the equipment, so the grid already has the size of the backpack
             if (data.backpack != null)

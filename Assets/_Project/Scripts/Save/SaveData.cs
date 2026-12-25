@@ -144,6 +144,9 @@ namespace Dustline.Save
         // Kills and skins per weapon (Dustline.Mastery). Older files lack it: every weapon starts at zero.
         public Mastery.SavedMastery mastery = new Mastery.SavedMastery();
 
+        // Achievements (Dustline.Achievements). Older files lack it: what the rest of the file proves counts at once.
+        public Achievements.SavedAchievements achievements = new Achievements.SavedAchievements();
+
         // Raid maps that stay open whatever level they ask for (Raid.RaidMapAccess). mapsVersion 0 = a file from before maps had
         // levels: if it already has raids, the maps of that time are entered once (GameState.KeepOldMapsOpen).
         public List<string> unlockedMaps = new List<string>();
