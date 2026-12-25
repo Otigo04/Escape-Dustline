@@ -4,6 +4,7 @@ using UnityEngine;
 namespace Dustline.Raid
 {
     // The way out. The player has to stand inside for a while (ExitRules.Hold), leaving resets the progress.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class ExtractionZone : MonoBehaviour
     {
         [SerializeField, Min(0.5f)] float radius = 2.5f;
@@ -53,6 +54,12 @@ namespace Dustline.Raid
 
         public bool PlayerInside { get; private set; }
 
+        // The player holds a loud exit right now: the enemies hear it (IsLoud), and so does he (ExitSiren, MusicPlayer).
+        public bool IsSignalling { get; private set; }
+        static ExtractionZone signalling;
+        public static bool AnySignalling => signalling != null && signalling.isActiveAndEnabled && signalling.IsSignalling;
+        Audio.ExitSiren siren;
+
         // 0 to 1, how far the extraction has come.
         public float Progress01 => Mathf.Clamp01(heldFor / HoldSeconds);
 
@@ -65,7 +72,7 @@ namespace Dustline.Raid
             RaidManager manager = RaidManager.Instance;
             if (manager == null || manager.State != RaidState.Running || manager.Player == null || manager.Player.IsDead || Locked)
             {
-                PlayerInside = false;
+                PlayerInside = IsSignalling = false;
                 heldFor = 0f;
                 return;
             }
@@ -76,12 +83,14 @@ namespace Dustline.Raid
 
             if (!PlayerInside || !IsOpen)
             {
+                IsSignalling = false;
                 heldFor = 0f;
                 return;
             }
 
             // a call-in is loud: whoever is near comes to have a look
-            if (rule == ExitRule.CallIn && !RaidEscalation.ExitsForced && Time.time >= nextNoise)
+            Signal(ExitRules.IsLoud(rule, RaidEscalation.ExitsForced));
+            if (IsSignalling && Time.time >= nextNoise)
             {
                 nextNoise = Time.time + ExitRules.CallInNoiseEvery;
                 Combat.NoiseBus.Emit(transform.position, ExitRules.CallInNoiseRadius);
@@ -93,6 +102,16 @@ namespace Dustline.Raid
                 heldFor = HoldSeconds;
                 manager.Extract();
             }
+        }
+
+        void Signal(bool loud)
+        {
+            IsSignalling = loud;
+            if (!loud)
+                return;
+            signalling = this;
+            if (siren == null)
+                siren = Audio.ExitSiren.On(this);
         }
 
         void ApplyVisualScale()

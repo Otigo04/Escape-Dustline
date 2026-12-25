@@ -129,6 +129,16 @@ namespace Dustline.Tests
             Assert.AreEqual(ExitRules.Hold, ExitRules.HoldSeconds(ExitRule.CallIn, true));
         }
 
+        [Test]
+        public void ExitRules_OnlyACallInIsLoud_UntilTheStorm()
+        {
+            foreach (ExitRule rule in System.Enum.GetValues(typeof(ExitRule)))
+            {
+                Assert.AreEqual(rule == ExitRule.CallIn, ExitRules.IsLoud(rule, false), rule.ToString());
+                Assert.IsFalse(ExitRules.IsLoud(rule, true), rule.ToString());
+            }
+        }
+
         // 8 to 9 seconds on every exit; the full skill saves a little, nothing gets it below 7.
         [Test]
         public void ExitRules_EveryExitTakesEightToNineSeconds_AndNeverLessThanSeven()

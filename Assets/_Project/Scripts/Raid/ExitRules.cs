@@ -35,6 +35,9 @@ namespace Dustline.Raid
         // the Tower Rope of Old Tungelheim
         public const int BellsNeeded = 2;
 
+        // Holding this exit is heard by the enemies: a call-in, until the storm opens every exit.
+        public static bool IsLoud(ExitRule rule, bool forcedOpen) => rule == ExitRule.CallIn && !forcedOpen;
+
         // The storm of the raid clock (RaidClock, last call) opens every exit.
         // heldBackUntil: shut until this raid time whatever the rule says, 0 = not held back (RaidSpawns).
         // blasts: how many ways are blasted free so far (TwoBlasts), how often the clock has struck (TwoBells), or how many

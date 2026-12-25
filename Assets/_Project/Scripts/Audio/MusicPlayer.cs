@@ -75,7 +75,7 @@ namespace Dustline.Audio
         void Check()
         {
             float darkness = DayNightCycle.CurrentDarkness;
-            MusicMood wanted = MusicDirector.Mood(scene, Time.time - RangedEnemy.PlayerEngagedAt, Time.time - RangedEnemy.BossEngagedAt, darkness);
+            MusicMood wanted = MusicDirector.Mood(scene, Time.time - RangedEnemy.PlayerEngagedAt, Time.time - RangedEnemy.BossEngagedAt, darkness, ExtractionZone.AnySignalling);
             if (wanted != mood || newScene)
             {
                 newScene = false;
