@@ -3,9 +3,9 @@
 
 const FOREVER = 253402300799;
 const ROLES: { [role: string]: string[] } = {
-    owner: ["view", "restore", "ban", "banLong", "logout", "tester", "service", "log", "mail", "mailAll", "gift"],
-    support: ["view", "restore", "ban", "logout", "log", "mail"],
-    moderation: ["view", "ban", "mail"],
+    owner: ["view", "restore", "ban", "banLong", "logout", "tester", "service", "log", "mail", "mailAll", "gift", "chat", "clan"],
+    support: ["view", "restore", "ban", "logout", "log", "mail", "chat"],
+    moderation: ["view", "ban", "mail", "chat"],
     read: ["view"]
 };
 
@@ -93,7 +93,7 @@ function rpcAdminOverview(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     });
     return success({
         online: online.length, states: states, maps: maps, players: Number(n.players), newToday: Number(n.fresh), activeToday: Number(n.active),
-        activeWeek: Number(n.week), databaseBytes: Number(n.bytes), service: serviceOf(nk)
+        activeWeek: Number(n.week), databaseBytes: Number(n.bytes), openReports: openReports(nk), service: serviceOf(nk)
     });
 }
 
@@ -142,7 +142,7 @@ function rpcAdminPlayerGet(ctx: nkruntime.Context, logger: nkruntime.Logger, nk:
     return success({
         player: showPlayer(nk)(rows[0]), flags: flagsFrom((readOne(nk, "flags", "main", id) || { value: null }).value),
         save: save ? { rev: save.rev, saveVersion: save.saveVersion, clientVersion: save.clientVersion, savedAt: save.savedAt, json: save.json } : null,
-        copies: copies,
+        copies: copies, clan: clanState(nk, id).clan,
         friends: friendsOf(nk, id), log: may(call.role, "log") ? logRows(nk, id, 50, 0) : []
     });
 }
@@ -199,6 +199,15 @@ function rpcAdminAccountFlag(ctx: nkruntime.Context, logger: nkruntime.Logger, n
             return failure("NOT_ALLOWED");
         after.bannedUntil = days === 0 ? 0 : days === -1 || days > 3650 ? FOREVER : serverTime() + days * 86400;
         after.banText = days === 0 ? "" : String(call.data.text || "").trim().substring(0, 200);
+    }
+    if (call.data.muteHours !== undefined) {
+        const hours = call.data.muteHours;
+        if (!isCount(hours) && hours !== -1)
+            return failure("BAD_INPUT");
+        if (!may(call.role, "chat"))
+            return failure("NOT_ALLOWED");
+        after.mutedUntil = hours === 0 ? 0 : hours === -1 || hours > 87600 ? FOREVER : serverTime() + hours * 3600;
+        after.muteText = hours === 0 ? "" : String(call.data.text || "").trim().substring(0, 200);
     }
     if (call.data.tester !== undefined) {
         if (!may(call.role, "tester"))

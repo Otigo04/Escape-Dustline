@@ -12,3 +12,6 @@ docker compose exec -T postgres pg_dump -U nakama -Fc nakama > "$file.part"
 docker compose exec -T postgres pg_restore --list < "$file.part" > /dev/null
 mv "$file.part" "$file"
 find backups -name '*.dump*' -mtime +14 -delete
+
+# Chat is not kept for long: the clan's 30 days, the global one 24 hours. Reported messages lie in the report as well.
+docker compose exec -T postgres psql -q -U nakama -c "delete from message where create_time < now() - case when stream_mode = 3 then interval '30 days' else interval '24 hours' end" < /dev/null

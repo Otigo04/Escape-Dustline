@@ -40,8 +40,12 @@ interface Flags {
     // what the player reads
     banText: string;
     tester: boolean;
+    // may read the chat, but not write
+    mutedUntil: number;
+    muteText: string;
 }
 
 function flagsFrom(value: any): Flags {
-    return { bannedUntil: (value && value.bannedUntil) || 0, banText: (value && value.banText) || "", tester: !!(value && value.tester) };
+    return { bannedUntil: (value && value.bannedUntil) || 0, banText: (value && value.banText) || "", tester: !!(value && value.tester),
+        mutedUntil: (value && value.mutedUntil) || 0, muteText: (value && value.muteText) || "" };
 }

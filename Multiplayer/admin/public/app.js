@@ -14,6 +14,7 @@ const ERRORS = {
     NOT_ALLOWED: "Dafür fehlt dir das Recht.", REASON_MISSING: "Bitte einen Grund angeben (mindestens 3 Zeichen).", BAD_INPUT: "Eine Eingabe ist ungültig.",
     NOT_FOUND: "Nicht gefunden.", BUSY: "Der Spieler hat gerade gespeichert. Seite neu laden und noch einmal versuchen.",
     BAD_ID: "Dieses Item gibt es nicht. Bitte aus der Liste wählen.", LIMIT: "Zu viel auf einmal. Grenzen je Brief: 500.000 Coins, 5.000 Kristalle, 1.000 je Item; an alle 50.000, 500 und 100.",
+    NAME_TAKEN: "Diesen Namen hat schon ein Clan.",
     COUNT_CHANGED: "Die Zahl der Empfänger stimmt nicht. Bitte die aktuelle Zahl eintippen.",
     WRONG: "Name, Passwort oder Code stimmt nicht. Jeder Code gilt nur einmal.", TOO_MANY: "Zu viele Versuche. In 10 Minuten geht es wieder.", SERVER_ERROR: "Der Spielserver antwortet nicht."
 };
@@ -113,13 +114,14 @@ function signIn() {
 }
 
 const pages = {
-    "": () => overview(), async live() { return live(); }, async spieler(id) { return id ? player(id) : players(); }, async post() { return post(); }, async betrieb() { return service(); }, async protokoll() { return log(); }
+    "": () => overview(), async live() { return live(); }, async spieler(id) { return id ? player(id) : players(); }, async post() { return post(); }, async meldungen() { return reports(); }, async clans(id) { return id ? clan(id) : clans(); }, async betrieb() { return service(); }, async protokoll() { return log(); }
 };
 
 async function overview() {
     const o = await get("admin_overview");
     const warnings = [];
     if (o.service.maintenance) warnings.push(`Wartung ist an: „${o.service.maintenance}“`);
+    if (o.openReports) warnings.push(h("a", { href: "#/meldungen" }, `${num(o.openReports)} offene Meldungen`));
     if (!o.lastBackup) warnings.push("Es gibt noch keine Sicherung.");
     else if (Date.now() / 1000 - o.lastBackup > 26 * 3600) warnings.push("Die letzte Sicherung ist älter als ein Tag: " + date(o.lastBackup));
     return [h("h1", {}, "Übersicht"), warnings.map((w) => h("p", { className: "note" }, w)),
@@ -173,13 +175,16 @@ async function player(id) {
     const friends = d.friends;
     return [h("h1", {}, p.name || "Ohne Namen", " ", h("span", { className: "code" }, p.code)),
         isBanned(p) && h("p", { className: "note" }, `Dieses Konto ist ${banText(p.bannedUntil)}.`, d.flags.banText && ` Text: „${d.flags.banText}“`),
+        isMuted(d.flags) && h("p", { className: "note" }, `Im Chat stumm: ${until(d.flags.mutedUntil)}.`, d.flags.muteText && ` Text: „${d.flags.muteText}“`),
         h("div", { className: "row" },
             isBanned(p) ? h("button", { onclick: () => flag("Entsperren", () => ({ banDays: 0 }), [], "", false) }, "Entsperren") : h("button", { className: "danger", onclick: ban }, "Sperren"),
             me.role !== "read" && h("button", { className: "main", onclick: () => write([id], p.name || p.code) }, "Nachricht oder Geschenk"),
+            me.role !== "read" && (isMuted(d.flags) ? h("button", { onclick: () => flag("Stummschaltung aufheben", () => ({ muteHours: 0 }), [], "", false) }, "Stumm aufheben") : h("button", { onclick: () => mute(id) }, "Stummschalten")),
+            me.role !== "read" && h("button", { onclick: () => act("Name zurücksetzen", [], "Der Spieler heißt danach „Survivor“ mit einer Zahl und darf sich einen neuen Namen geben.", true, (reason) => api("admin_account_name", { reason, data: { userId: id } })) }, "Name zurücksetzen"),
             h("button", { onclick: () => act("Abmelden erzwingen", [], "Das Spiel muss sich neu verbinden. Was noch nicht hochgeladen ist, klärt das Spiel beim nächsten Start.", false, (reason) => api("admin_account_logout", { reason, data: { userId: id } })) }, "Abmelden"),
             h("button", { onclick: () => flag(p.tester ? "Tester-Marke entfernen" : "Als Tester markieren", () => ({ tester: !p.tester }), [], "Tester dürfen während der Wartung spielen und sehen Funktionen, die nur für Tester an sind.", false) }, p.tester ? "Kein Tester mehr" : "Als Tester markieren")),
         figures([["Status", doing(p)], ["Level", p.level], ["Coins", save ? num(save.coins ?? 0) : "–"], ["Kristalle", save ? num(save.crystals ?? 0) : "–"], ["XP", save ? num(save.totalXp ?? 0) : "–"]]),
-        h("h2", {}, "Konto"), table(["", ""], [["Konto-ID", h("span", { className: "code" }, id)], ["Dabei seit", date(p.created)], ["Version", `${p.version || "–"} ${p.platform}`], ["Spielstand", d.save ? `Fassung ${d.save.rev}, gespeichert ${date(d.save.savedAt)}` : "noch keiner"]], ""),
+        h("h2", {}, "Konto"), table(["", ""], [["Konto-ID", h("span", { className: "code" }, id)], ["Dabei seit", date(p.created)], ["Version", `${p.version || "–"} ${p.platform}`], ["Clan", d.clan.id ? h("a", { href: "#/clans/" + d.clan.id }, `${d.clan.name} [${d.clan.tag}]`) : "keiner"], ["Spielstand", d.save ? `Fassung ${d.save.rev}, gespeichert ${date(d.save.savedAt)}` : "noch keiner"]], ""),
         h("h2", {}, "Kopien des Spielstands"), table(["Vom", "Coins", "XP", "Version", ""], d.copies.map((c) => [date(c.savedAt), c.coins, c.totalXp, c.clientVersion, h("button", { onclick: () => restore(c) }, "Wiederherstellen")]), "Noch keine Kopie. Eine entsteht jeden Tag, an dem gespielt wird."),
         h("h2", {}, "Freunde"), table(["Spieler", "Level", ""], [...friends.friends.map((f) => [playerLink(f), f.level, "Freund"]), ...friends.incoming.map((f) => [playerLink(f), f.level, "fragt an"]), ...friends.outgoing.map((f) => [playerLink(f), f.level, "angefragt"]), ...friends.blocked.map((f) => [playerLink(f), f.level, "blockiert"])], "Keine Freunde."),
         h("h2", {}, "Ganzer Spielstand (nur lesen)"), save ? h("div", { className: "tree" }, Object.entries(save).map(([k, v]) => tree(k, v))) : h("p", { className: "dim" }, "Kein lesbarer Spielstand."),
@@ -223,11 +228,62 @@ async function post() {
             giftText(l.attachments, items), l.delivered, l.read, l.claimed, state(l), me.role === "owner" && !l.recalled && l.expiresUtc > now ? h("button", { className: "danger", onclick: () => act("Zurückziehen", [], "Wer den Brief schon hat, behält ihn. Niemand bekommt ihn neu.", true, (reason) => api("admin_mail_recall", { reason, data: { id: l.id } })) }, "Zurückziehen") : ""]), "Noch keine Post.")];
 }
 
+const isMuted = (f) => f.mutedUntil > Date.now() / 1000;
+const until = (t) => t > 32503680000 ? "dauerhaft" : "bis " + date(t);
+function mute(id) {
+    const hours = h("select", {}, h("option", { value: "1" }, "1 Stunde"), h("option", { value: "24" }, "24 Stunden"), h("option", { value: "168" }, "7 Tage"), h("option", { value: "-1" }, "dauerhaft"));
+    const text = h("input", { maxLength: 200 });
+    act("Stummschalten", [["Dauer", hours], ["Text für den Spieler (Englisch)", text]], "Der Spieler kann weiter mitlesen, aber nicht schreiben.", true,
+        (reason) => api("admin_account_flag", { reason, data: { userId: id, muteHours: Number(hours.value), text: text.value } }));
+}
+
+const REASONS = { threat: "Drohung", sexual: "Sexuell", hate: "Hass", insult: "Beleidigung", contact: "Kontaktdaten", cheating: "Schummeln", spam: "Spam", other: "Anderes" };
+const REPORTED = { message: "Nachricht", player: "Spielername", clan: "Clan" };
+async function reports() {
+    const { reports: list } = await get("admin_report_list");
+    const close = (r, action, title, text) => act(title, [], text, action === "remove", (reason) => api("admin_report_close", { reason, data: { key: r.key, action } }));
+    return [h("h1", {}, `Meldungen: ${list.length} offen`), !list.length && h("p", { className: "dim" }, "Nichts zu prüfen."), list.map((r) => {
+        const count = {};
+        for (const x of r.reports) count[x.reason] = (count[x.reason] ?? 0) + 1;
+        return h("section", { className: "report" }, h("h2", {}, `${REPORTED[r.kind]}: ${Object.entries(count).map(([k, n]) => `${REASONS[k]} (${n})`).join(", ")}`),
+            h("p", { className: "dim" }, "Von ", h("a", { href: "#/spieler/" + r.offender }, r.offenderName || "Ohne Namen"), ` ${r.offenderCode} · ${ago(r.last)} gemeldet`, isMuted(r) && ` · schon stumm ${until(r.mutedUntil)}`),
+            r.context.length ? h("div", { className: "talk" }, r.context.map((m) => h("p", { className: m.kind === "reported" ? "bad" : "" }, h("span", { className: "dim" }, `${date(m.at)} ${m.name || m.code}: `), m.kind === "text" || m.kind === "reported" ? m.text || "(entfernt)" : `(${m.kind})`))) : h("p", { className: "talk" }, r.text),
+            h("div", { className: "row" }, h("button", { onclick: () => close(r, "ok", "In Ordnung", "Die Meldung wird geschlossen. Eine versteckte Nachricht erscheint wieder.") }, "In Ordnung"),
+                h("button", { className: "danger", onclick: () => close(r, "remove", "Entfernen", { message: "Die Nachricht verschwindet für alle.", player: "Der Name wird zurückgesetzt.", clan: "Die Beschreibung wird geleert. Den Namen änderst du auf der Clan-Seite." }[r.kind]) }, "Entfernen"),
+                h("button", { onclick: () => mute(r.offender) }, "Stummschalten"), r.clan && h("a", { href: "#/clans/" + r.clan }, "Zum Clan")));
+    })];
+}
+
+const JOINS = { open: "offen", request: "auf Anfrage", invite: "nur Einladung" }, CLAN_ROLES = { leader: "Leader", co: "Co-Leader", member: "Mitglied" };
+async function clans() {
+    const box = h("div"), search = h("input", { type: "search", placeholder: "Name, Kürzel oder ID", "aria-label": "Clan suchen" });
+    const load = async () => {
+        try {
+            const { clans: list } = await get("admin_clan_find", { text: search.value });
+            box.replaceChildren(table(["Clan", "Mitglieder", "Beitritt", "Sprache"], list.map((c) => [[h("a", { href: "#/clans/" + c.id }, c.name), " ", h("span", { className: "code" }, c.tag)], `${c.members} / ${c.maxMembers}`, JOINS[c.join], c.language]), "Kein Clan gefunden."));
+        } catch (x) { box.replaceChildren(h("p", { className: "bad" }, x.message)); }
+    };
+    await load();
+    return [h("h1", {}, "Clans"), h("form", { className: "row", onsubmit: (e) => { e.preventDefault(); load(); } }, search, h("button", { className: "main" }, "Suchen")), box];
+}
+async function clan(id) {
+    const d = await get("admin_clan_get", { id }), c = d.clan;
+    const set = (title, data, fields, text) => act(title, fields, text, true, (reason) => api("admin_clan_set", { reason, data: { id, ...data() } }));
+    const rename = () => { const name = h("input", { value: c.name, minLength: 3, maxLength: 20, required: true }); set("Umbenennen", () => ({ name: name.value }), [["Neuer Name", name]], ""); };
+    const leader = () => { const who = h("select", {}, d.members.filter((m) => m.role !== "leader").map((m) => h("option", { value: m.userId }, `${m.name} ${m.code}`))); set("Leitung übertragen", () => ({ leader: who.value }), [["Neuer Leader", who]], ""); };
+    return [h("h1", {}, c.name, " ", h("span", { className: "code" }, c.tag)), h("p", {}, c.description || h("span", { className: "dim" }, "Keine Beschreibung.")),
+        h("p", { className: "dim" }, `${c.members} von ${c.maxMembers} Mitgliedern · ${JOINS[c.join]} · ab Level ${c.minLevel} · gegründet ${date(d.created)}`),
+        me.role === "owner" && h("div", { className: "row" }, h("button", { onclick: rename }, "Umbenennen"), h("button", { onclick: () => set("Beschreibung leeren", () => ({ clear: true }), [], "") }, "Beschreibung leeren"),
+            d.members.length > 1 && h("button", { onclick: leader }, "Leitung übertragen"), h("button", { className: "danger", onclick: () => set("Auflösen", () => ({ dissolve: true }), [], "Der Clan und sein Chat verschwinden für immer. Das lässt sich nicht zurücknehmen.") }, "Auflösen")),
+        table(["Spieler", "Rolle", "Level", "Zuletzt"], d.members.map((m) => [playerLink(m), CLAN_ROLES[m.role], m.level, m.online ? h("span", { className: "good" }, "online") : ago(m.lastSeen)]), ""),
+        h("h2", {}, "Admin-Verlauf"), logTable(d.log)];
+}
+
 async function service() {
     const { service: s } = await get("admin_overview");
     const maintenance = h("input", { value: s.maintenance, maxLength: 200, placeholder: "leer = keine Wartung" });
     const version = h("input", { value: s.minVersion, pattern: "\\d+(\\.\\d+){1,3}", required: true });
-    const features = h("textarea", { rows: 5, value: Object.entries(s.features).map(([k, v]) => `${k} = ${v}`).join("\n"), placeholder: "coop = tester" });
+    const features = h("textarea", { rows: 5, value: Object.entries(s.features).map(([k, v]) => `${k} = ${v}`).join("\n"), placeholder: "global_chat = tester\nclan_chat = off" });
     return [h("h1", {}, "Betrieb"), h("form", { onsubmit: (e) => {
         e.preventDefault();
         const list = Object.fromEntries(features.value.split("\n").map((l) => l.split("=").map((x) => x.trim())).filter(([k]) => k));
@@ -238,14 +294,15 @@ async function service() {
         h("label", {}, h("span", {}, "Funktionsschalter, einer je Zeile: name = on, off oder tester"), features), h("button", { className: "main" }, "Prüfen und übernehmen"))];
 }
 
-const ACTIONS = { save_restore: "Spielstand wiederhergestellt", account_flag: "Konto-Marken geändert", account_logout: "Abgemeldet", service: "Betrieb geändert", admin_user: "Admin-Zugang geändert", mail_send: "Post geschickt", mail_recall: "Post zurückgezogen" };
+const ACTIONS = { save_restore: "Spielstand wiederhergestellt", account_flag: "Konto-Marken geändert", account_logout: "Abgemeldet", service: "Betrieb geändert", admin_user: "Admin-Zugang geändert", mail_send: "Post geschickt", mail_recall: "Post zurückgezogen",
+    report_ok: "Meldung: in Ordnung", report_remove: "Meldung: entfernt", account_name: "Name zurückgesetzt", clan_set: "Clan geändert" };
 const logTable = (lines) => table(["Wann", "Wer", "Was", "Konto", "Grund", "Vorher → nachher"], lines.map((l) => [date(l.at), l.admin, ACTIONS[l.action] ?? l.action,
     /^[0-9a-f-]{36}$/.test(l.target) ? h("a", { href: "#/spieler/" + l.target }, l.target.slice(0, 8)) : l.target || "–", l.reason, h("span", { className: "dim" }, `${JSON.stringify(l.before)} → ${JSON.stringify(l.after)}`)]), "Noch keine Einträge.");
 async function log() {
     return [h("h1", {}, "Protokoll"), logTable((await get("admin_log")).lines)];
 }
 
-const NAV = [["", "Übersicht"], ["live", "Live"], ["spieler", "Spieler"], ["post", "Post"], ["betrieb", "Betrieb", "owner"], ["protokoll", "Protokoll", "owner support"]];
+const NAV = [["", "Übersicht"], ["live", "Live"], ["spieler", "Spieler"], ["clans", "Clans"], ["meldungen", "Meldungen", "owner support moderation"], ["post", "Post"], ["betrieb", "Betrieb", "owner"], ["protokoll", "Protokoll", "owner support"]];
 async function route() {
     if (!me) return;
     clearInterval(timer);

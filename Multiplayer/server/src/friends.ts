@@ -24,16 +24,12 @@ function usersWith(nk: nkruntime.Nakama, user: string, state: number, max: numbe
     return (nk.friendsList(user, max, state).friends || []).map(function (f) { return f.user as nkruntime.User; });
 }
 
-function friendsOf(nk: nkruntime.Nakama, user: string): any {
-    const friends = usersWith(nk, user, FRIEND, MAX_FRIENDS);
-    const incoming = usersWith(nk, user, INVITED, 100);
-    const outgoing = usersWith(nk, user, ASKED, MAX_REQUESTS);
-    const blocked = usersWith(nk, user, BLOCKED, 100);
-
+// Players as others see them, in the order of users. What somebody is doing and when they were here is only for those who are close to them.
+function peopleOf(nk: nkruntime.Nakama, users: nkruntime.User[], close: (id: string) => boolean): any[] {
     const cards: { [id: string]: any } = {};
     const signedIn: { [id: string]: number } = {};
-    const wanted = friends.concat(incoming, outgoing, blocked).map(function (u) { return { collection: "card", key: "main", userId: u.userId }; })
-        .concat(friends.map(function (u) { return { collection: "session", key: "device", userId: u.userId }; }));
+    const wanted = users.map(function (u) { return { collection: "card", key: "main", userId: u.userId }; })
+        .concat(users.filter(function (u) { return close(u.userId); }).map(function (u) { return { collection: "session", key: "device", userId: u.userId }; }));
     if (wanted.length > 0)
         nk.storageRead(wanted).forEach(function (o) {
             if (o.collection === "card")
@@ -41,19 +37,24 @@ function friendsOf(nk: nkruntime.Nakama, user: string): any {
             else
                 signedIn[o.userId] = o.value.since;
         });
-
-    // Only friends see what somebody is doing and when they were here.
-    const show = function (friend: boolean) {
-        return function (u: nkruntime.User): any {
-            const card = cards[u.userId] || { level: 1, lastSeen: 0 };
-            const presence = friend ? presenceOf(nk, u.userId) : null;
-            return {
-                userId: u.userId, name: u.displayName || "", code: "#" + u.username, level: card.level, online: presence !== null,
-                presence: presence || { state: "", map: "", since: 0 }, lastSeen: !friend ? 0 : presence !== null ? serverTime() : Math.max(card.lastSeen, signedIn[u.userId] || 0)
-            };
+    return users.map(function (u) {
+        const card = cards[u.userId] || { level: 1, lastSeen: 0 };
+        const near = close(u.userId);
+        const presence = near ? presenceOf(nk, u.userId) : null;
+        return {
+            userId: u.userId, name: u.displayName || "", code: "#" + u.username, level: card.level, online: presence !== null,
+            presence: presence || { state: "", map: "", since: 0 }, lastSeen: !near ? 0 : presence !== null ? serverTime() : Math.max(card.lastSeen, signedIn[u.userId] || 0)
         };
-    };
-    return { friends: friends.map(show(true)), incoming: incoming.map(show(false)), outgoing: outgoing.map(show(false)), blocked: blocked.map(show(false)) };
+    });
+}
+
+function friendsOf(nk: nkruntime.Nakama, user: string): any {
+    const lists = [usersWith(nk, user, FRIEND, MAX_FRIENDS), usersWith(nk, user, INVITED, 100), usersWith(nk, user, ASKED, MAX_REQUESTS), usersWith(nk, user, BLOCKED, 100)];
+    const friends: { [id: string]: boolean } = {};
+    lists[0].forEach(function (u) { friends[u.userId] = true; });
+    const people = peopleOf(nk, lists[0].concat(lists[1], lists[2], lists[3]), function (id) { return friends[id] === true; });
+    const next = function (list: nkruntime.User[]): any[] { return people.splice(0, list.length); };
+    return { friends: next(lists[0]), incoming: next(lists[1]), outgoing: next(lists[2]), blocked: next(lists[3]) };
 }
 
 // Runs one change and answers with the whole list. A request that is repeated because its answer got lost changes nothing.

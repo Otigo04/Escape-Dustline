@@ -131,13 +131,13 @@ Dieses Portal kann das ganze Spiel zerstören. Es ist das lohnendste Ziel für e
 
 **Teil A: sehen und helfen (nach Phase 1 und 2)**
 - [ ] **1.** Export aus Unity (`tools/`): Items mit Bild, Karten, Events, Kisten, Quests, Gebäude, Kosmetik, Regeln mit Standardwert und Grenzen. *Test:* jede ID aus den Katalogen steht im Export.
-- [ ] **2.** Admin-RPCs mit Rechteprüfung, Grenzen und Protokoll. *Test:* jede Rolle gegen jede Aktion, Aufruf vom Spielerkonto abgelehnt.
-- [ ] **3.** Anmeldung mit zweitem Faktor, privater Zugang.
+- [x] **2.** Admin-RPCs mit Rechteprüfung, Grenzen und Protokoll. *Test:* jede Rolle gegen jede Aktion, Aufruf vom Spielerkonto abgelehnt.
+- [x] **3.** Anmeldung mit zweitem Faktor, privater Zugang.
 - [ ] **4.** `presence_set` im Spiel (Camp, Raid mit Karte, Shop) und Live-Seite. *Test:* App abschießen, Spieler verschwindet nach kurzer Zeit.
 - [ ] **5.** Suche und Spielerseite, nur lesen: Überblick, Inventar, Fortschritt, Käufe, Verlauf.
 - [ ] **6.** Post an einen Spieler, dann an Gruppe und alle, mit Vorschau und Rückzug.
 - [ ] **7.** Wartungsmodus, Mindestversion, Funktionsschalter, Durchsage.
-- [ ] **8.** Spielstand wiederherstellen.
+- [x] **8.** Spielstand wiederherstellen.
 
 **Teil B: steuern**
 - [ ] **9.** `GameRules` im Spiel: eine Klasse, aus der alle Stellen ihre Zahl lesen (Liste in 03b). Ohne Server gelten die heutigen Werte. *Test:* ohne Regeln verhält sich das Spiel genau wie vorher.

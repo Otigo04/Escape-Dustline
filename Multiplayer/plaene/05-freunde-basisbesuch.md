@@ -38,7 +38,9 @@ updatedAt
 ```
 **Nie dabei:** Lager, Geld, Käufe, Einstellungen, Quests.
 
-RPC `base_get { userId }`: erlaubt für Freunde und Clan-Mitglieder, nicht für Blockierte.
+RPC `base_get { userId }`: erlaubt für Freunde und Clan-Mitglieder, nicht für Blockierte. Sonst `NOT_FOUND`.
+Antwort: `{ userId, name, code, level, updatedAt, json }`. `json` ist ein `SaveData`, in dem nur `version, placed, buildings (id, level), quarters, equipment (slot, itemId), appearance` stehen.
+**Gebaut** in `src/base.ts`, etwas einfacher als oben: Der Server nimmt die Felder beim Abruf aus dem Spielstand, eine zweite Kopie `base_public` gibt es nicht.
 
 ### Im Spiel
 Es gibt schon ein Vorbild: `Cheats/ArenaSession.cs` tauscht den Spielstand gegen eine Wegwerf-Kopie, indem `GameSession.Use(copy)` **ohne** `SaveService` aufgerufen wird. Dann wird garantiert nichts gespeichert. Genauso funktioniert der Besuch:
@@ -56,9 +58,9 @@ Damit müssen `BaseWorld`, `HubController` und die anderen Leser von `GameSessio
 
 ## Aufgaben
 
-- [ ] **1.** Freunde-RPCs und Grenzen (Spielseite und Testserver gebaut, echter Server fehlt). *Tests:* doppelte Anfrage, sich selbst, blockiert, Limit.
+- [x] **1.** Freunde-RPCs und Grenzen. *Tests:* doppelte Anfrage, sich selbst, blockiert, Limit.
 - [ ] **2.** Freunde-Fenster im bestehenden Hub-Stil, Anzeige offener Anfragen.
-- [ ] **3.** `base_public` und `base_get`. *Test:* Antwort enthält kein einziges Feld außerhalb der Liste oben.
+- [x] **3.** `base_public` und `base_get`. *Test:* Antwort enthält kein einziges Feld außerhalb der Liste oben.
 - [ ] **4.** `VisitSession` nach dem Muster von `ArenaSession`. *Tests:* Während des Besuchs wird nichts gespeichert und nichts hochgeladen, danach ist der eigene Stand unverändert.
 - [ ] **5.** Besuchsmodus der Szene `Base`: alle Fenster und Knöpfe einzeln durchgehen.
 - [ ] **6.** Gruß (feste Auswahl, kein freier Text), einmal am Tag je Freund, keine Belohnung mit Geldwert.

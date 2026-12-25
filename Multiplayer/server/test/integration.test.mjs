@@ -229,7 +229,9 @@ test("admin: every role against every action, and never a player", async () => {
         ["admin_save_restore", { userId: NOBODY, copy: "x" }, "owner support"], ["admin_account_logout", { userId: NOBODY }, "owner support"],
         ["admin_account_flag", { userId: id, banDays: 0 }, "owner support moderation"], ["admin_account_flag", { userId: id, tester: false }, "owner"],
         ["admin_service", service, "owner"], ["admin_log", {}, "owner support"], ["admin_mail_list", {}, "owner support moderation read"],
-        ["admin_mail_recall", { id: "srv-000000000000" }, "owner"], ["admin_mail_send", letterTo([NOBODY]), "owner support moderation"],
+        ["admin_report_list", {}, "owner support moderation"], ["admin_report_close", { key: "x", action: "ok" }, "owner support moderation"], ["admin_account_name", { userId: NOBODY }, "owner support moderation"],
+        ["admin_account_flag", { userId: id, muteHours: 0 }, "owner support moderation"], ["admin_clan_find", {}, "owner support moderation read"], ["admin_clan_get", { id: NOBODY }, "owner support moderation read"],
+        ["admin_clan_set", { id: NOBODY }, "owner"], ["admin_mail_recall", { id: "srv-000000000000" }, "owner"], ["admin_mail_send", letterTo([NOBODY]), "owner support moderation"],
         ["admin_mail_send", letterTo([NOBODY], { attachments: [{ kind: "COINS", id: "", count: 1 }] }), "owner"], ["admin_mail_send", letterTo("all", { receivers: -1 }), "owner"]];
     try {
         for (const [name, data, allowed] of actions) {

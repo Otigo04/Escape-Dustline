@@ -13,10 +13,35 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRpc("friend_unblock", rpcFriendUnblock);
 
     initializer.registerRpc("mail_list", rpcMailList);
+    initializer.registerRpc("base_get", rpcBaseGet);
+    initializer.registerRpc("clan_get", rpcClanGet);
+    initializer.registerRpc("clan_find", rpcClanFind);
+    initializer.registerRpc("clan_show", rpcClanShow);
+    initializer.registerRpc("clan_create", rpcClanCreate);
+    initializer.registerRpc("clan_join", rpcClanJoin);
+    initializer.registerRpc("clan_cancel", rpcClanCancel);
+    initializer.registerRpc("clan_answer", rpcClanAnswer);
+    initializer.registerRpc("clan_invite", rpcClanInvite);
+    initializer.registerRpc("clan_role", rpcClanRole);
+    initializer.registerRpc("clan_kick", rpcClanKick);
+    initializer.registerRpc("clan_edit", rpcClanEdit);
+    initializer.registerRpc("clan_leave", rpcClanLeave);
+    initializer.registerRpc("clan_dissolve", rpcClanDissolve);
+    initializer.registerRpc("clan_claim", rpcClanClaim);
+    initializer.registerRpc("chat_list", rpcChatList);
+    initializer.registerRpc("chat_send", rpcChatSend);
+    initializer.registerRpc("chat_rules", rpcChatRules);
+    initializer.registerRpc("report", rpcReport);
 
     initializer.registerRpc("admin_mail_send", rpcAdminMailSend);
     initializer.registerRpc("admin_mail_list", rpcAdminMailList);
     initializer.registerRpc("admin_mail_recall", rpcAdminMailRecall);
+    initializer.registerRpc("admin_report_list", rpcAdminReportList);
+    initializer.registerRpc("admin_report_close", rpcAdminReportClose);
+    initializer.registerRpc("admin_account_name", rpcAdminAccountName);
+    initializer.registerRpc("admin_clan_find", rpcAdminClanFind);
+    initializer.registerRpc("admin_clan_get", rpcAdminClanGet);
+    initializer.registerRpc("admin_clan_set", rpcAdminClanSet);
     initializer.registerRpc("admin_overview", rpcAdminOverview);
     initializer.registerRpc("admin_live_list", rpcAdminLiveList);
     initializer.registerRpc("admin_player_find", rpcAdminPlayerFind);

@@ -15,6 +15,9 @@ Nakama 3.43.1 und PostgreSQL 17.12 in Docker, dazu eigene Module in TypeScript. 
 | `setup.sh` | legt auf dem Server einmalig `.env` mit frischen Schlüsseln an |
 | `deploy.sh` | vom Entwicklungsrechner: übertragen, bauen, starten, testen |
 | `src/admin.ts`, `src/service.ts` | RPCs des Admin-Portals mit Rechten und Protokoll; Wartung, Mindestversion, Schalter |
+| `src/clans.ts`, `src/chat.ts`, `src/words.ts` | Clans, Chat, Meldungen und Wortfilter (Vertrag in Plan 6) |
+| `src/moderation.ts` | Meldungen, Stummschalten, Clans im Portal |
+| `src/base.ts` | was ein Besucher vom Camp sieht |
 | `src/mail.ts` | Post an Spieler. Zugestellt und abgeholt steht nur im Spielstand, der Server liest es dort ab |
 | `items.sh` | schreibt `src/items.ts` aus den Item-Dateien von Unity; nach neuen Items laufen lassen, z. B. `bash items.sh origin/signal/map` |
 | `backup.sh` | nächtliche Sicherung auf demselben Server, 14 Tage |
@@ -25,7 +28,7 @@ Nakama 3.43.1 und PostgreSQL 17.12 in Docker, dazu eigene Module in TypeScript. 
 SSH-Ziel `dustline` in `~/.ssh/config` anlegen, dann:
 
 - Regeln testen: `npm ci --ignore-scripts && npm test`
-- Ausliefern: `./deploy.sh dev`
+- Ausliefern: `./deploy.sh dev`. Das spielt alles zuerst in die eigene Umgebung `test` und führt dort alle Tests aus. Nur wenn sie grün sind, kommt es nach `dev`, wo Freunde mit echten Spielständen spielen; davor wird die Datenbank gesichert. `./deploy.sh test` lässt `dev` in Ruhe.
 - Logs: `ssh dustline "cd /opt/dustline/dev && docker compose logs -f nakama"`
 - Konsole und API vom eigenen Rechner: `ssh -N -L 7350:127.0.0.1:7350 -L 7351:127.0.0.1:7351 dustline`, dann `http://localhost:7351`. Zugang steht in `/opt/dustline/dev/.env`.
 

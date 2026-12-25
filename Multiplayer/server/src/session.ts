@@ -7,10 +7,11 @@ interface Call {
     clientVersion: string;
     device: string;
     data: any;
+    flags: Flags;
 }
 
 function refuse(code: string): Call {
-    return { error: code, user: "", opId: "", clientVersion: "", device: "", data: {} };
+    return { error: code, user: "", opId: "", clientVersion: "", device: "", data: {}, flags: flagsFrom(null) };
 }
 
 // The device this session was signed in with. beforeAuthenticateDevice put it into the token, a client cannot change it.
@@ -46,7 +47,7 @@ function enter(ctx: nkruntime.Context, nk: nkruntime.Nakama, payload: string): C
     const request = parseRequest(payload);
     if (request === null)
         return refuse("BAD_INPUT");
-    return { error: "", user: ctx.userId, opId: request.opId, clientVersion: request.clientVersion, device: device, data: request.data };
+    return { error: "", user: ctx.userId, opId: request.opId, clientVersion: request.clientVersion, device: device, data: request.data, flags: state.flags };
 }
 
 // At most so many a minute, then HTTP 429. Counts in memory: a restart forgets it, which does no harm.
