@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: c24585649634493999d3d62ef8219aa9
+guid: d4a2d53e9b8574937aaabd35d0490fc2
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7844885883996685580
-    second: signal_lantern_0
+      213: -4180159446587376066
+    second: lampman_lantern_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,7 +113,7 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 4
     buildTarget: iOS
-    maxTextureSize: 256
+    maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -128,7 +128,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: signal_lantern_0
+      name: lampman_lantern_0
       rect:
         serializedVersion: 2
         x: 0
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c054913c522aedc60800000000000000
-      internalID: 7844885883996685580
+      spriteID: e3e7aa971271df5c0800000000000000
+      internalID: -4180159446587376066
       vertices: []
       indices: 
       edges: []
