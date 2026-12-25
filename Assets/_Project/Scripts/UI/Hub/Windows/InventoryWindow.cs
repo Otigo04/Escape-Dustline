@@ -919,12 +919,16 @@ namespace Dustline.UI
                 element.Add(CreateItem(entry));
         }
 
+        const int FirstRows = 3;
+
         // The storage: band under band, as high as the window has room for.
         void PaintFolded(VisualElement element, GridInventory grid)
         {
             bands = StorageFold.Bands(grid, stashColumns);
             float all = StorageFold.Height(bands.Count, grid.Height, cell) + 4f;
-            float room = stashHeight > 0f ? Mathf.Min(all, stashHeight) : all;
+            // The very first time the window does not know its size yet. All bands at once would be far too tall, and the
+            // window (ModalHost.Fit) would shrink the page to fit and leave it that small.
+            float room = Mathf.Min(all, stashHeight > 0f ? stashHeight : FirstRows * cell);
             // the thumb stands in the gap beside the cells, as with a backpack that is cut
             bool more = all > room + 0.5f;
             stashScroll.EnableInClassList("cut", more);
@@ -1135,7 +1139,8 @@ namespace Dustline.UI
 
             // a line of text above or below them takes the second row
             int columns = Mathf.Max(note ? 2 : 1, note ? count : (count + 1) / 2);
-            buttons.style.width = columns * StripButton;
+            // a little room: rounded to whole pixels the row can come out a hair too narrow and would break
+            buttons.style.width = columns * StripButton + 3f;
             Button close = UiKit.Btn("X", () =>
             {
                 selected = null;
