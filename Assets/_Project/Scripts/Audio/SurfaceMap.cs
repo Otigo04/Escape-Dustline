@@ -210,7 +210,7 @@ namespace Dustline.Audio
             buildings.Clear();
             buildings.AddRange(Object.FindObjectsByType<BuildingCutaway>(FindObjectsSortMode.None));
             bool snow = scene.name.Contains("Forest");
-            fallback = scene.name.Contains("Base") ? Surface.Dirt : snow ? Surface.Snow : scene.name.Contains("Quarry") ? Surface.Gravel
+            fallback = scene.name.Contains("Base") ? Surface.Dirt : snow ? Surface.Snow : scene.name.Contains("Quarry") || scene.name.Contains("Mine") ? Surface.Gravel
                 : Storeys.Active && scene.name != Core.SceneNames.Raid ? Surface.Concrete : Surface.Grass;
             BuildGrid(snow);
         }

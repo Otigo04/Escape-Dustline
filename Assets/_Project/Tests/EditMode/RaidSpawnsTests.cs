@@ -29,6 +29,7 @@ namespace Dustline.Tests
                 case "quarry": return QuarryLayout.Exits.Select(e => (QuarryLayout.ExitPosition(e), e.Rule)).ToArray();
                 case "oldtown": return OldTownLayout.Exits.Select(e => (OldTownLayout.ExitPosition(e), e.Rule)).ToArray();
                 case "checkpoint": return CheckpointLayout.Exits.Select(e => (e.Position, e.Rule)).ToArray();
+                case "mine": return MineLayout.Exits.Select(e => (e.Position, e.Rule)).ToArray();
                 case "harbor": return HarborLayout.Exits.Select(e => (e.Position, e.Rule)).ToArray();
                 default: return null;
             }
@@ -65,7 +66,7 @@ namespace Dustline.Tests
         [Test]
         public void EveryStart_IsOnFreeGround_AwayFromTheBoss()
         {
-            var meshes = new Dictionary<string, string> { ["valeria"] = "Raid", ["suburbs"] = "Raid_Suburbs", ["industrial"] = "Raid_Industrial", ["fields"] = "Raid_Harvest", ["depot"] = "Raid_Depot", ["forest"] = "Raid_Forest", ["quarry"] = "Raid_Quarry", ["oldtown"] = "Raid_OldTown", ["checkpoint"] = "Raid_Checkpoint", ["harbor"] = "Raid_Harbor" };
+            var meshes = new Dictionary<string, string> { ["valeria"] = "Raid", ["suburbs"] = "Raid_Suburbs", ["industrial"] = "Raid_Industrial", ["fields"] = "Raid_Harvest", ["depot"] = "Raid_Depot", ["forest"] = "Raid_Forest", ["quarry"] = "Raid_Quarry", ["oldtown"] = "Raid_OldTown", ["checkpoint"] = "Raid_Checkpoint", ["harbor"] = "Raid_Harbor", ["mine"] = "Raid_Mine" };
             // each map far away from the others and from the open scene, whose NavMesh is loaded as well
             Vector3 shift = Vector3.zero;
             foreach (RaidMap map in Playable)

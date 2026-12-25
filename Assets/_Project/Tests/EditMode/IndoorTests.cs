@@ -245,7 +245,8 @@ namespace Dustline.Tests
             }
         }
 
-        static readonly string[] MapIds = RaidMaps.All.Where(m => m.Available).Select(m => m.Id).ToArray();
+        // there are no houses under the ground
+        static readonly string[] MapIds = RaidMaps.All.Where(m => m.Available && m.Id != MinePlan.MapId).Select(m => m.Id).ToArray();
 
         // In the scene and on the NavMesh as they were built last: from every start there are enough houses with room in them.
         [Test]

@@ -30,7 +30,7 @@ namespace Dustline.EditorTools
     {
         public static readonly string[] Scenes =
         {
-            "Raid_Tutorial", "Raid", "Raid_Suburbs", "Raid_Harvest", "Raid_Industrial", "Raid_Depot", "Raid_Quarry",
+            "Raid_Tutorial", "Raid", "Raid_Suburbs", "Raid_Harvest", "Raid_Industrial", "Raid_Depot", "Raid_Quarry", "Raid_Mine",
             "Raid_OldTown", "Raid_Forest", "Raid_Checkpoint", "Raid_Harbor"
         };
 

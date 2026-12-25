@@ -150,6 +150,13 @@ namespace Dustline.Raid
                         if (p.Level == 0)
                             ground.Add(CheckpointKit.Info(p.Piece), p.Position, p.Yaw);
                     break;
+                case "mine":
+                    foreach (MineSpot s in MineDressing.Generate())
+                        if (MineKit.Info(s.Piece).Solid)
+                            ground.Add(MineKit.Info(s.Piece), s.Position, s.Yaw);
+                    foreach (var p in MineLayout.Props)
+                        ground.Add(MineKit.Info(p.Piece), p.Position, p.Yaw);
+                    break;
                 case "harbor":
                     foreach (HarborLayout.Prop p in HarborLayout.Props)
                         if (p.Level == 0)

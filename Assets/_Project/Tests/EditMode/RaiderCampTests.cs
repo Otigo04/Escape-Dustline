@@ -22,7 +22,7 @@ namespace Dustline.Tests
         {
             { "valeria", typeof(ValeriaLayout) }, { "suburbs", typeof(SuburbsLayout) }, { "fields", typeof(HarvestLayout) }, { "industrial", typeof(IndustrialLayout) },
             { "depot", typeof(DepotLayout) }, { "quarry", typeof(QuarryLayout) }, { "harbor", typeof(HarborLayout) }, { "oldtown", typeof(OldTownLayout) },
-            { "forest", typeof(ForestLayout) }, { "checkpoint", typeof(CheckpointLayout) }
+            { "forest", typeof(ForestLayout) }, { "checkpoint", typeof(CheckpointLayout) }, { "mine", typeof(MineLayout) }
         };
 
         // The layouts have no common type: read what they all have by name.
@@ -97,7 +97,9 @@ namespace Dustline.Tests
         [Test]
         public void EveryMap_HasPlacesForItsCampsAndPatrols_FromEveryStart()
         {
-            foreach (string id in MapIds)
+            // nobody camps in the tunnels of the mine, its chambers are full
+            Assert.IsEmpty(CampPlan.Sites(MinePlan.MapId));
+            foreach (string id in MapIds.Where(m => m != MinePlan.MapId))
             {
                 RaidMap map = RaidMaps.Get(id);
                 DifficultyRules.Row rules = DifficultyRules.Of(map);

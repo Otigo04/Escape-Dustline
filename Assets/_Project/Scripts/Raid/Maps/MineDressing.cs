@@ -405,6 +405,10 @@ namespace Dustline.Raid
             }
         }
 
+        // Where something of the raid may stand (LifePlan): open, dry, off the rails, not before the boss and not where others are.
+        public static bool Fits(Vector2 p, float radius) =>
+            MinePlan.IsOpen(p.x, p.y, radius + 0.4f) && ToRails(p) > 1.4f + radius && !InArena(p, radius) && !Near(p, radius);
+
         // the way from a wall into the open
         public static Vector2 Inwards(Vector2 p)
         {

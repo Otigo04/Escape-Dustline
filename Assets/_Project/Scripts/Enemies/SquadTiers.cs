@@ -35,6 +35,8 @@ namespace Dustline.Enemies
                 AssignOldTown(scene);
             if (scene.name == CheckpointPlan.SceneName)
                 AssignCheckpoint(scene);
+            if (scene.name == Core.SceneNames.RaidMine)
+                AssignMine(scene);
             if (scene.name == HarborPlan.SceneName)
                 AssignHarbor(scene);
             if (scene.name != SuburbsScene)
@@ -112,6 +114,19 @@ namespace Dustline.Enemies
                     QuarryLayout.Squad squad = QuarryLayout.FindSquad(brain.name);
                     if (squad != null)
                         AssignSquad(brain, QuarryLayout.Difficulty(squad.Zone), squad.Boss, random);
+                }
+        }
+
+        // Hollow Mine: by the zone of each squad (MineLayout).
+        static void AssignMine(Scene scene)
+        {
+            var random = new System.Random(System.Environment.TickCount);
+            foreach (GameObject root in scene.GetRootGameObjects())
+                foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
+                {
+                    MineLayout.Squad squad = MineLayout.FindSquad(brain.name);
+                    if (squad != null)
+                        AssignSquad(brain, MineLayout.Difficulty(squad.Zone), squad.Boss, random);
                 }
         }
 
@@ -241,6 +256,15 @@ namespace Dustline.Enemies
                 {
                     bossSquad = squad.Boss;
                     return QuarryLayout.Difficulty(squad.Zone);
+                }
+            }
+            else if (scene == Core.SceneNames.RaidMine)
+            {
+                MineLayout.Squad squad = MineLayout.FindSquad(brain.name);
+                if (squad != null)
+                {
+                    bossSquad = squad.Boss;
+                    return MineLayout.Difficulty(squad.Zone);
                 }
             }
             else if (scene == OldTownPlan.SceneName)
