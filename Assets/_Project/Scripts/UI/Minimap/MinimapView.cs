@@ -306,6 +306,11 @@ namespace Dustline.UI
             Vector2 p = MinimapMath.WorldToMap(player.position, center, size, data.Yaw);
             float heading = MinimapMath.Heading(player.forward, data.Yaw);
 
+            // the relay hall of Signal Mountain jams it: hardly anything to see, and it flickers
+            SignalDirector signal = SignalDirector.Current;
+            if (signal != null)
+                small.style.opacity = signal.Jams ? 0.16f + 0.14f * Mathf.PerlinNoise(Time.unscaledTime * 7f, 0.3f) : 1f;
+
             // the map slides under the arrow in the middle of the small window
             float half = SmallInner * 0.5f;
             (below ? smallTunnel : smallMap).style.translate = new Translate(half - p.x * smallMapPx, half - (1f - p.y) * smallMapPx);

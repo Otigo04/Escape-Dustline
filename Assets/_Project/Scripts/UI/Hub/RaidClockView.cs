@@ -203,7 +203,8 @@ namespace Dustline.UI
             HarborDirector harbor = HarborDirector.Current;
             MineDirector mine = MineDirector.Current;
             PlaceDirector place = PlaceDirector.Current;
-            string line = depot != null ? depot.HudLine : forest != null ? forest.HudLine : quarry != null ? quarry.HudLine : town != null ? town.HudLine : checkpoint != null ? checkpoint.HudLine : harbor != null ? harbor.HudLine : mine != null ? mine.HudLine : place != null ? place.HudLine : "";
+            SignalDirector signal = SignalDirector.Current;
+            string line = signal != null ? signal.HudLine : depot != null ? depot.HudLine : forest != null ? forest.HudLine : quarry != null ? quarry.HudLine : town != null ? town.HudLine : checkpoint != null ? checkpoint.HudLine : harbor != null ? harbor.HudLine : mine != null ? mine.HudLine : place != null ? place.HudLine : "";
             // when the storm takes health nothing else matters
             string storm = StormToll.Current != null ? StormToll.Current.Line : "";
             if (storm != "")
