@@ -21,6 +21,31 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void ANameGoesWhereNoOtherNameIs()
+        {
+            var at = new Vector2(100f, 100f);
+            var name = new Vector2(80f, 20f);
+            var taken = new System.Collections.Generic.List<Rect>();
+            Assert.AreEqual(0, MinimapMath.FreeSide(at, 30f, name, false, taken, out Rect right));
+            Assert.Greater(right.xMin, 130f);
+            Assert.AreEqual(0, MinimapMath.FreeSide(at, 30f, name, true, taken, out Rect left));
+            Assert.Less(left.xMax, 100f);
+
+            // both sides taken: above, then below, then not at all
+            taken.Add(right);
+            Assert.AreEqual(1, MinimapMath.FreeSide(at, 30f, name, false, taken, out Rect turned));
+            Near(left.position, turned.position);
+            taken.Add(left);
+            Assert.AreEqual(2, MinimapMath.FreeSide(at, 30f, name, false, taken, out Rect above));
+            Assert.LessOrEqual(above.yMax, 100f);
+            taken.Add(above);
+            Assert.AreEqual(3, MinimapMath.FreeSide(at, 30f, name, false, taken, out Rect below));
+            Assert.GreaterOrEqual(below.yMin, 130f);
+            taken.Add(below);
+            Assert.AreEqual(-1, MinimapMath.FreeSide(at, 30f, name, false, taken, out _));
+        }
+
+        [Test]
         public void WithoutYawNorthIsUpAndEastIsRight()
         {
             Near(new Vector2(0.75f, 0.5f), MinimapMath.WorldToMap(new Vector3(25f, 0f, 0f), Vector2.zero, 100f, 0f));

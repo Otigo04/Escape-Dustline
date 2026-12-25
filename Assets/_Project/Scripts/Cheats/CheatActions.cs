@@ -530,7 +530,10 @@ namespace Dustline.Cheats
             var controller = player.GetComponent<CharacterController>();
             if (controller != null)
                 controller.enabled = false;
-            player.transform.position = Ground(position) + Vector3.up * 0.1f;
+            // the pivot is not at the feet everywhere: with half the body in the ground the player falls through it
+            float feet = controller != null ? (controller.height * 0.5f - controller.center.y) * player.transform.lossyScale.y : 0f;
+            player.transform.position = Ground(position) + Vector3.up * (0.1f + feet);
+            Physics.SyncTransforms();
             if (controller != null)
                 controller.enabled = true;
         }

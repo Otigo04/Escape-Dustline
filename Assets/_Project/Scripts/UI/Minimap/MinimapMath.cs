@@ -6,6 +6,29 @@ namespace Dustline.UI
     // like the game camera, so up on the map is up on the screen. Map coordinates run 0..1, (0, 0) bottom left.
     public static class MinimapMath
     {
+        // Where the name of a mark goes without lying on another name: beside it (left first if asked), then above, then below.
+        // -1: nowhere. at: the upper left corner of the mark.
+        public static int FreeSide(Vector2 at, float mark, Vector2 name, bool leftFirst, System.Collections.Generic.IReadOnlyList<Rect> taken, out Rect rect)
+        {
+            const float Gap = 4f;
+            float middle = at.y + (mark - name.y) * 0.5f, across = at.x + (mark - name.x) * 0.5f;
+            for (int side = 0; side < 4; side++)
+            {
+                bool left = side == 0 == leftFirst;
+                Vector2 corner = side < 2 ? new Vector2(left ? at.x - Gap - name.x : at.x + mark + Gap, middle)
+                    : new Vector2(across, side == 2 ? at.y - name.y : at.y + mark);
+                rect = new Rect(corner, name);
+                bool free = true;
+                foreach (Rect other in taken)
+                    free &= !rect.Overlaps(other);
+                if (free)
+                    return side;
+            }
+
+            rect = default;
+            return -1;
+        }
+
         // The map's right and up directions on the ground, for a top-down camera with Euler(90, yaw, 0).
         public static Vector2 Right(float yaw)
         {

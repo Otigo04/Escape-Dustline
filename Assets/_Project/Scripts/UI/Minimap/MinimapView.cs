@@ -508,6 +508,47 @@ namespace Dustline.UI
                 place.Small.Show(near);
                 place.Big.Show(LockMark.For(shut, place.Key, true));
             }
+
+            if (BigOpen)
+                PlaceLockNames();
+        }
+
+        readonly List<Rect> taken = new List<Rect>();
+
+        // The names of the rooms are the least important words on the map: they go where no other name is, or stay away.
+        void PlaceLockNames()
+        {
+            taken.Clear();
+            Take(bigLabels);
+            Take(bigQuestLabels);
+            Take(bigEventLabels);
+            foreach (LockedPlace place in locks)
+            {
+                Rect name = place.Name.layout, mark = place.Big.layout;
+                if (place.Big.style.display == DisplayStyle.None || float.IsNaN(name.width) || name.width <= 0f || float.IsNaN(mark.width))
+                    continue;
+                Translate moved = place.Big.style.translate.value;
+                var at = new Vector2(moved.x.value, moved.y.value);
+                bool left = place.Name.style.right.keyword != StyleKeyword.Auto;
+                int side = MinimapMath.FreeSide(at, LockMark.Size, name.size, left, taken, out Rect rect);
+                place.Name.style.visibility = side < 0 ? Visibility.Hidden : Visibility.Visible;
+                if (side < 0)
+                    continue;
+                place.Name.style.right = StyleKeyword.Auto;
+                place.Name.style.left = rect.x - at.x;
+                place.Name.style.top = rect.y - at.y;
+                taken.Add(rect);
+            }
+        }
+
+        void Take(List<Label> labels)
+        {
+            foreach (Label label in labels)
+            {
+                Rect world = label.worldBound;
+                if (label.text.Length > 0 && world.width > 1f && label.parent.resolvedStyle.display != DisplayStyle.None && label.resolvedStyle.display != DisplayStyle.None)
+                    taken.Add(bigLocks.WorldToLocal(world));
+            }
         }
 
         void ScanLocks()
