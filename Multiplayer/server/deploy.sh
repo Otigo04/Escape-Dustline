@@ -20,4 +20,4 @@ dir="/opt/dustline/$env"
 git ls-files -co --exclude-standard | tar c -T - | ssh -o BatchMode=yes dustline "mkdir -p $dir && cd $dir && rm -rf src test admin && tar x"
 (cd ../admin && git ls-files -co --exclude-standard | tar c -T -) | ssh -o BatchMode=yes dustline "mkdir -p $dir/admin && tar x -C $dir/admin"
 # dev: a copy of the database before anything changes
-ssh -o BatchMode=yes dustline "set -o pipefail; cd $dir && bash setup.sh $env $ports && { [ $env = test ] || bash backup.sh; } && docker compose up -d --build --wait --quiet-pull 2>&1 | tail -15 && bash test.sh || { docker compose logs --no-log-prefix --tail 5 nakama; exit 1; }"
+ssh -o BatchMode=yes dustline "set -o pipefail; cd $dir && bash setup.sh $env $ports && { [ $env = test ] || bash backup.sh copy; } && docker compose up -d --build --wait --quiet-pull 2>&1 | tail -15 && bash test.sh || { docker compose logs --no-log-prefix --tail 5 nakama; exit 1; }"
