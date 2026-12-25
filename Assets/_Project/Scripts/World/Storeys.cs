@@ -18,7 +18,7 @@ namespace Dustline.World
         public const float SameWithin = 2.2f;
         // how far the middle of a character stands over its feet, at scale 1
         public const float CentreHeight = 1.1f;
-        public const int MaxFloor = 2;
+        public const int MaxFloor = 4;
 
         // from here up the search for the ground starts, and how far down it goes (from a gallery into the hall)
         const float ProbeUp = 0.3f;
@@ -46,7 +46,7 @@ namespace Dustline.World
         // The same storey for two characters of any size: compares where their feet are.
         public static bool SameFeet(Transform a, Transform b) => !Active || Same(Feet(a), Feet(b));
 
-        // 0, 1 or 2
+        // 0 to MaxFloor
         public static int FloorOf(float feetY) => Mathf.Clamp(Mathf.RoundToInt(feetY / Height), 0, MaxFloor);
 
         // The feet of a character from its middle (transform.position). 0 on flat maps.

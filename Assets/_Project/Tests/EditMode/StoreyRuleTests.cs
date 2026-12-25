@@ -21,7 +21,7 @@ namespace Dustline.Tests
         [TestCase(2, 5.6f, 1)]
         [TestCase(2, 0f, 0)]
         [TestCase(0, 8f, 2)]
-        [TestCase(2, 20f, 2)]
+        [TestCase(2, 40f, Storeys.MaxFloor)]
         public void FloorChangesWithSlack(int current, float feet, int expected) =>
             Assert.AreEqual(expected, StoreyMath.NextFloor(current, feet));
 

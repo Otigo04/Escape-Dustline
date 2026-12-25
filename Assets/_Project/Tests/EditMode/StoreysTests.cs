@@ -95,7 +95,8 @@ namespace Dustline.Tests
             Assert.AreEqual(0, Storeys.FloorOf(1.1f));
             Assert.AreEqual(1, Storeys.FloorOf(4f));
             Assert.AreEqual(2, Storeys.FloorOf(9.1f));
-            Assert.AreEqual(2, Storeys.FloorOf(40f));
+            Assert.AreEqual(4, Storeys.FloorOf(16.2f));
+            Assert.AreEqual(Storeys.MaxFloor, Storeys.FloorOf(40f));
         }
 
         [Test]

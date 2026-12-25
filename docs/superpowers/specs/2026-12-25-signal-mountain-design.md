@@ -6,7 +6,7 @@ Stand 25.12.2026. Map-ID `signal`, Szene `Raid_Signal`, Level 25, nach `Q-MAIN-5
 
 **Ein ganzer Berg, der zuhört. Man steigt drei Stufen hinauf, und eine Stimme liest vor, was man gerade tut.**
 
-1. **Aufstieg:** Start unten im Südwesten, Gipfel im Nordosten. Drei Stufen: Fuß (0 m), Schulter (8 m), Gipfel (16 m). Die Kamera schaut aus Südwesten, das Höhere liegt also immer hinter dem Spieler und verdeckt ihn nie. Unter der Kante liegt das **Wolkenmeer**.
+1. **Aufstieg:** Start unten im Südwesten, Gipfel im Nordosten. Fünf Stufen zu je 4 m, vom Fuß (0 m) über Wiese, Schulter und Grat bis zum Gipfel (16 m). Die Kamera schaut aus Südwesten, das Höhere liegt also immer hinter dem Spieler und verdeckt ihn nie. Unter der Kante liegt das **Wolkenmeer**.
 2. **Die Stimme:** Lautsprecher auf der ganzen Karte. Sie meldet echte Taten: „Somebody opened the archive.“ „Shots at the west dish.“ Trupps in der Nähe gehen nachsehen. Lautsprecher lassen sich zerschießen, dann ist dieser Bereich taub.
 3. **Drei Sender**, jeder gibt dem Berg eine Fähigkeit, die nach dem Abschalten weg ist: Suchscheinwerfer (West), Wetter (Ost), Störsender auf der Minimap (Relay Hall). Reihenfolge frei. Die Lichter am Mast zeigen den Stand von überall.
 4. **Sind alle drei aus, öffnet sich das Studio.** Dort wartet The Announcer.
@@ -40,6 +40,8 @@ Stand 25.12.2026. Map-ID `signal`, Szene `Raid_Signal`, Level 25, nach `Q-MAIN-5
 **Wege:** Von jeder Stufe führen mindestens drei Wege zur nächsten: Straße, Treppe, Klettersteig oder Brücke. Nichts endet einfach.
 
 **Farben:** Fels blaugrau, Gras blass, Beton hell, Mast rot-weiß, Schüsseln creme, Warnlicht rot, Sonne warm und tief. Kein Schnee, der gehört Blackpine.
+
+**Es gelten die Zahlen in `Scripts/Raid/Signal/SignalPlan.cs`** (Kanten, Orte, Rampen), Bild: `docs/devlog/signal/grundriss.png`. Vom Start zum Gipfel sind es rund 300 m, ohne Kampf 100 Sekunden. Klettersteig, Hängebrücke und Seilbahn kommen als Abkürzungen dazu.
 
 ## 3. Die drei Bosse
 
