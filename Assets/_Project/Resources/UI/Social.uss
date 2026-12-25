@@ -1,0 +1,19 @@
+/* Friends, clan and chat in the camp: the buttons beside the quests (HubScreen) and the pop-up (AskCard.cs). */
+
+.social-row { position: absolute; left: 0; top: 143px; flex-direction: row; align-items: flex-start; }
+.social-row > .round, .social-row > .round.quests-button { position: relative; left: 0; top: 0; width: 116px; height: 116px; margin: 0 10px 0 0; padding: 12px 12px 20px 12px; align-items: stretch; }
+.social-row .quests-label { font-size: 22px; }
+.hud > .next-goal { left: 0; top: 268px; }
+
+.ask-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(11, 10, 8, 0.55); }
+.ask-holder { align-items: center; }
+.ask-card { width: 860px; padding: 34px 48px 40px 48px; }
+.ask-title { font-size: 44px; color: rgb(255, 204, 90); margin: 0 0 18px 0; padding: 0; -unity-text-align: middle-center; }
+.ask-who { flex-direction: row; align-items: center; justify-content: center; align-self: stretch; margin-bottom: 26px; }
+.ask-who > .clan-badge { width: 110px; height: 110px; flex-shrink: 0; }
+.ask-who > .level-badge { flex-shrink: 0; }
+.ask-text { flex-shrink: 1; min-width: 0; margin-left: 24px; }
+.ask-name { font-size: 42px; color: rgb(255, 255, 255); margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ask-sub { font-size: 28px; color: rgb(208, 198, 181); margin: 4px 0 0 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ask-buttons { flex-direction: row; justify-content: center; align-self: stretch; }
+.ask-buttons .btn { height: 88px; min-width: 200px; margin: 0 10px; padding: 4px 34px 10px 34px; font-size: 36px; flex-shrink: 0; }

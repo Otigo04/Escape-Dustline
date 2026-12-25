@@ -15,7 +15,8 @@ namespace Dustline.Hub
         WeaponDealer,
         ArmorDealer,
         ScrapDealer,
-        Trophies
+        Trophies,
+        ClanPost
     }
 
     public static class HubPlaceInfo
@@ -36,6 +37,7 @@ namespace Dustline.Hub
                 case HubPlace.ArmorDealer: return "Armor Dealer";
                 case HubPlace.ScrapDealer: return "Scrap Dealer";
                 case HubPlace.Trophies: return "Trophy Wall";
+                case HubPlace.ClanPost: return "Clan Post";
                 default: return string.Empty;
             }
         }
@@ -60,6 +62,7 @@ namespace Dustline.Hub
                 case HubPlace.ArmorDealer:
                 case HubPlace.ScrapDealer: return "Sell";
                 case HubPlace.Trophies: return "Look";
+                case HubPlace.ClanPost: return "Clan";
                 default: return string.Empty;
             }
         }
@@ -78,6 +81,7 @@ namespace Dustline.Hub
                 case "weapon_dealer": return HubPlace.WeaponDealer;
                 case "armor_dealer": return HubPlace.ArmorDealer;
                 case "scrap_dealer": return HubPlace.ScrapDealer;
+                case "clan_post": return HubPlace.ClanPost;
                 default: return HubPlace.None;
             }
         }

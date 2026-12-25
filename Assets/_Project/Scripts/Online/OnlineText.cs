@@ -97,6 +97,7 @@ namespace Dustline.Online
                 case Codes.ChatOff: return "The chat is switched off right now";
                 case Codes.BadInput: return "This message is empty or too long";
                 case Codes.NotFound: return "You are in no clan";
+                case Codes.Level: return "Your level is too low to write here";
                 default: return Of(code);
             }
         }
@@ -125,6 +126,9 @@ namespace Dustline.Online
             }
         }
 
+        // About a player in the list, not about a typed code.
+        public static string OfFriend(string code) => code == Codes.NotFound ? "This is no longer open" : Of(code);
+
         // A code of the server, for a toast.
         public static string Of(string code)
         {
@@ -137,7 +141,8 @@ namespace Dustline.Online
                 case Codes.NotFound: return "Nobody has this code";
                 case Codes.Already: return "Already asked, or already friends";
                 case Codes.Blocked: return "You blocked this player";
-                case Codes.Full: return "The list is full";
+                case Codes.Full: return "A friends list is full, yours or theirs";
+                case Codes.Busy: return "Too much at once. Try again in a moment";
                 case Codes.NameRejected: return "This name does not work, try another";
                 default: return "That did not work";
             }

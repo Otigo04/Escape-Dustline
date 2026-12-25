@@ -49,6 +49,7 @@ namespace Dustline.Hub
                 case "storage": return "In the Workyard, so the forges have it close.";
                 case "weapon_forge": return "By the trough. A forge needs water at hand.";
                 case "armor_forge": return "Next to the workshop, all the tools are there.";
+                case "clan_post": return "On the way from the fire to the gate, so nobody walks past it.";
                 case "container": return "By the gate, so you gear up on the way out.";
                 default: return $"It would fit well in the {s.Quarter.Name}.";
             }

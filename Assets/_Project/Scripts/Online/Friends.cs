@@ -36,6 +36,8 @@ namespace Dustline.Online
         public Task<string> Block(string userId) => Do(Rpc.FriendBlock, new UserIn { userId = userId });
         public Task<string> Unblock(string userId) => Do(Rpc.FriendUnblock, new UserIn { userId = userId });
 
+        public bool Has(string userId) => List.friends.Exists(f => f.userId == userId);
+
         // online first, then by name
         public List<Friend> Sorted()
         {

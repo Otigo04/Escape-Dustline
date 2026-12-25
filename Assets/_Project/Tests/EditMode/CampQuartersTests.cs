@@ -11,7 +11,7 @@ namespace Dustline.Tests
     // The quarters of the camp: their data, moving them, Mara's suggestions and tidying up.
     public class CampQuartersTests
     {
-        static readonly string[] Buildings = { "trader_post", "weapon_dealer", "scrap_dealer", "armor_dealer", "tailor_tent", "storage", "weapon_forge", "armor_forge", "container" };
+        static readonly string[] Buildings = { "trader_post", "weapon_dealer", "scrap_dealer", "armor_dealer", "tailor_tent", "storage", "weapon_forge", "armor_forge", "container", "clan_post" };
 
         PlaceableCatalog catalog;
 

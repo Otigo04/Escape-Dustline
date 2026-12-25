@@ -21,6 +21,7 @@ namespace Dustline.Online
         public Friends Friends { get; private set; }
         public Clans Clans { get; private set; }
         public Chat Chat { get; private set; }
+        public SocialNews News { get; private set; }
         public BugUpload Bugs { get; private set; }
         public AccountDeletion Deletion { get; private set; }
 
@@ -68,6 +69,7 @@ namespace Dustline.Online
             Clans = new Clans(Session);
             Chat = new Chat(Session, () => PlayerPrefs.GetString(ChatSeen, ""), seen => PlayerPrefs.SetString(ChatSeen, seen));
             Clans.Changed += () => Chat.Enter(Clans.State.clan.id);
+            News = new SocialNews(Friends, Clans, Chat);
             Bugs = new BugUpload(Session, UI.BugReporter.Root);
             Deletion = new AccountDeletion(Session);
             banners = new BannerBox(PlayerPrefs.GetString(BannerClosed, ""), id => PlayerPrefs.SetString(BannerClosed, id));
@@ -119,6 +121,10 @@ namespace Dustline.Online
                     nextFriends = time + FriendsEvery;
                     _ = Friends.Load();
                     _ = Clans.Load();
+                }
+                if (InCamp && time >= nextMail)
+                {
+                    nextMail = time + MailEvery;
                     _ = FetchMail();
                 }
                 if (InCamp && Clans.InClan && ChatOn && time >= nextChat)
@@ -140,15 +146,15 @@ namespace Dustline.Online
                     screen.Hide();
             }
             // an open window needs its whole page
-            bool room = !cover && !screen.Asking && !UI.LoadingScreen.Showing && !UI.ModalHost.AnyOpen && UI.FightPause.Quiet(Time.time, BannerQuiet)
+            bool room = !cover && !screen.Asking && !UI.LoadingScreen.Showing && !UI.ModalHost.AnyOpen && !UI.AskCard.Showing && UI.FightPause.Quiet(Time.time, BannerQuiet)
                 && Time.unscaledTime >= UI.HubScreen.GoalOpenUntil;
             bannerLine.Show(room ? banners.Text(Now) : null);
         }
 
         // requests of others show up in the camp without opening the window
-        const float FriendsEvery = 20f;
+        const float FriendsEvery = 10f, MailEvery = 20f;
         // the red dot for new messages; an open chat asks far more often
-        const float ChatEvery = 30f;
+        const float ChatEvery = 10f;
         const string ChatSeen = "Dustline.ChatSeen";
         float nextChat;
         // a player can switch the chat off for good
@@ -157,7 +163,7 @@ namespace Dustline.Online
         const float PlaceEvery = 60f;
         // in the camp more often: the answer also tells whether somebody changed the save
         const float CampEvery = 20f;
-        float nextTell, nextFriends, placeAgain, nameAgain;
+        float nextTell, nextFriends, nextMail, placeAgain, nameAgain;
         bool telling;
         string toldPlace, notice;
 

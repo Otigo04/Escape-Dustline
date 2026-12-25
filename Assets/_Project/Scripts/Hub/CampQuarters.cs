@@ -170,7 +170,7 @@ namespace Dustline.Hub
                     P("Lamp", -3.4f, -1.4f),
                     P("Lamp", 3.6f, 1.1f, 180f)
                 },
-                Slots = new[] { S("container", -6, 3) }
+                Slots = new[] { S("container", -6, 3), S("clan_post", -5, -3) }
             }
         };
 

@@ -16,7 +16,8 @@ namespace Dustline.Profile
             if (typed == null)
                 return null;
 
-            string code = typed.Trim().ToUpperInvariant();
+            // also "# K7M 2XP", as people write it down
+            string code = typed.Replace(" ", "").Trim().ToUpperInvariant();
             if (code.StartsWith("#", StringComparison.Ordinal))
                 code = code.Substring(1);
             if (code.Length != Length)

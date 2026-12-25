@@ -47,6 +47,8 @@ namespace Dustline.Hub
                 case HubPlace.Tailor: return 8;
                 case HubPlace.RaidGate: return 9;
                 case HubPlace.Elder: return 10;
+                // the marks have 11 to 13
+                case HubPlace.ClanPost: return 14;
                 default: return -1;
             }
         }

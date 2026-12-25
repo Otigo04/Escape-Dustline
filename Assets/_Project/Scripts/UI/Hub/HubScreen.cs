@@ -48,6 +48,10 @@ namespace Dustline.UI
         VisualElement safeArea;
         VirtualJoystick joystick;
         HudButton rollButton;
+        Button friendsButton, clanButton, chatButton;
+        VisualElement friendsDot, clanDot, chatDot;
+        AskCard askCard;
+        float nextSocial;
         Button interactButton;
         Label interactTitle;
         Label interactAction;
@@ -164,6 +168,11 @@ namespace Dustline.UI
             report.Closed += OnModalChanged;
             ctx.ReportBug = () => ReportBug(modal);
 
+            askCard = new AskCard(root, ShowToast);
+            // messages stay above the pop-up
+            toasts.BringToFront();
+            RefreshSocial();
+
             HudFit.Keep(safeArea, root);
 
             active = this;
@@ -214,6 +223,7 @@ namespace Dustline.UI
         void OnDisable()
         {
             GoalOpenUntil = 0f;
+            askCard?.Hide();
             if (state != null)
             {
                 state.Changed -= Refresh;
@@ -363,9 +373,20 @@ namespace Dustline.UI
             questsCount = UiKit.Text("", "dot-count");
             questsDot.Add(questsCount);
             questsButton.Add(questsDot);
-            hud.Add(questsButton);
 
-            // right of them the one next goal, tap to open the window that leads there (MVP check P1-2)
+            // beside them everything with other players, each one tap away
+            var social = Resources.Load<StyleSheet>("UI/Social");
+            if (social != null)
+                hud.styleSheets.Add(social);
+            var people = UiKit.Div("social-row");
+            people.pickingMode = PickingMode.Ignore;
+            people.Add(questsButton);
+            (friendsButton, friendsDot) = SocialButton(people, "ui_friends", "Friends", () => OpenWindow(new FriendsWindow()));
+            (clanButton, clanDot) = SocialButton(people, "ui_clan", "Clan", () => OpenWindow(new ClanWindow()));
+            (chatButton, chatDot) = SocialButton(people, "ui_chat", "Chat", OpenChat);
+            hud.Add(people);
+
+            // below them the one next goal, tap to open the window that leads there (MVP check P1-2)
             goalLine = NextGoalLine(() => OpenGoal(shownGoal), GoalHitPadding);
             hud.Add(goalLine);
 
@@ -483,6 +504,45 @@ namespace Dustline.UI
             return b;
         }
 
+        static (Button, VisualElement) SocialButton(VisualElement row, string icon, string label, System.Action onClick)
+        {
+            Button b = RoundButton(icon, onClick);
+            b.name = label.ToLowerInvariant();
+            b.AddToClassList("quests-button");
+            b.Add(UiKit.Text(label, "menu-label", "quests-label"));
+            var dot = UiKit.Div("dot-badge");
+            dot.pickingMode = PickingMode.Ignore;
+            Label count = UiKit.Text("", "dot-count");
+            dot.Add(count);
+            b.Add(dot);
+            row.Add(b);
+            return (b, dot);
+        }
+
+        static void SetDot(VisualElement dot, int count)
+        {
+            dot.style.display = count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            dot.Q<Label>().text = count > 9 ? "9+" : count > 1 ? count.ToString() : "";
+        }
+
+        void OpenChat()
+        {
+            if (!ClanWindow.InClan)
+                ShowToast("The chat belongs to your clan. Join one or found your own");
+            OpenWindow(ClanWindow.ForChat());
+        }
+
+        // The lists of the server come and go on their own, the save knows nothing about them: looked at twice a second.
+        void RefreshSocial()
+        {
+            bool there = FriendsWindow.Available && state.TutorialDone;
+            friendsButton.style.display = clanButton.style.display = there ? DisplayStyle.Flex : DisplayStyle.None;
+            chatButton.style.display = there && Online.OnlineService.ChatOn ? DisplayStyle.Flex : DisplayStyle.None;
+            SetDot(friendsDot, FriendsWindow.Asking);
+            SetDot(clanDot, ClanWindow.Asking);
+            SetDot(chatDot, ClanWindow.Unread);
+        }
+
         Button MenuButton(string icon, string label, System.Action onClick, bool itemIcon = false)
         {
             var b = new Button(onClick);
@@ -546,7 +606,18 @@ namespace Dustline.UI
                 state.Buildings.Complete(BaseBuilding.BuildingService.Now);
                 Achievements.AchievementTracker.Announce(state, !modal.IsOpen && crateShow == null, ShowToast);
             }
-            bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && !report.IsOpen && crateShow == null;
+            bool free = hub.Mode == HubMode.Explore && !modal.IsOpen && !report.IsOpen && crateShow == null;
+            if (Time.unscaledTime >= nextSocial)
+            {
+                nextSocial = Time.unscaledTime + 0.5f;
+                RefreshSocial();
+                if (free && Online.OnlineService.Current != null && Online.OnlineService.Current.News.TakeWords() is string heard)
+                    ShowToastFrom(null, heard, plain: true);
+            }
+            // it waits until the player stands still, so it never comes under a moving thumb
+            bool still = !walkTo.Active && joystick.Value == Vector2.zero;
+            askCard.Tick(Online.OnlineService.Current, free && still && state.TutorialDone && !UI.LoadingScreen.Showing);
+            bool walking = free && !askCard.IsOpen;
             Vector2 auto = WalkInput(walking);
             // letters typed into a window are no rolls
             hub.Roll.enabled = walking;
@@ -733,7 +804,7 @@ namespace Dustline.UI
 
         void Interact(HubInteractable target)
         {
-            if (target == null || modal.IsOpen)
+            if (target == null || modal.IsOpen || askCard.IsOpen)
                 return;
 
             switch (target.Place)
@@ -750,6 +821,7 @@ namespace Dustline.UI
                 case HubPlace.ScrapDealer: OpenTrader(HubPlaceInfo.DealerAt(target.Place).BuildingId); break;
                 case HubPlace.Elder: TalkToMara(); break;
                 case HubPlace.Trophies: OpenWindow(new TrophyWindow()); break;
+                case HubPlace.ClanPost: OpenWindow(new ClanWindow()); break;
             }
         }
 
@@ -834,6 +906,7 @@ namespace Dustline.UI
                 case HubPlace.ScrapDealer: return "act_sell";
                 case HubPlace.Tailor: return "ui_look";
                 case HubPlace.Elder: return "act_talk";
+                case HubPlace.ClanPost: return "ui_clan";
                 default: return "act_open";
             }
         }
@@ -931,7 +1004,7 @@ namespace Dustline.UI
             RefreshCarried();
             campDot.style.display = CampWindow.AnyUpgradeReady(state) || CampWindow.RenownWaiting(state) ? DisplayStyle.Flex : DisplayStyle.None;
             bool waiting = state.TutorialDone && state.CampStep >= (int)CampStep.Done &&
-                (ProfileWindow.JournalWaiting() || ProfileWindow.CodexWaiting(state) || ProfileWindow.AchievementsWaiting(state) || FriendsWindow.Waiting() || ClanWindow.Waiting());
+                (ProfileWindow.JournalWaiting() || ProfileWindow.CodexWaiting(state) || ProfileWindow.AchievementsWaiting(state));
             profileDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
             characterDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
             int quests = Quests.QuestRuntime.Current?.Waiting() ?? 0;
@@ -1101,12 +1174,16 @@ namespace Dustline.UI
         public void ShowToast(string text) => ShowToastFrom(null, text);
 
         // giver: whose quest it is about, his face stands in front of the message
-        void ShowToastFrom(string giver, string text)
+        void ShowToastFrom(string giver, string text) => ShowToastFrom(giver, text, false);
+
+        // plain: others wrote it, so its tags are only letters
+        void ShowToastFrom(string giver, string text, bool plain)
         {
             if (string.IsNullOrEmpty(text))
                 return;
 
             var toast = UiKit.Text(text, "toast");
+            toast.enableRichText = !plain;
             toast.pickingMode = PickingMode.Ignore;
             // A tap on a message in the camp takes it away and does not reach the stick under it; above an open window it
             // stays see-through for touches, so it never hides a button there. The message is one line high: a clear

@@ -35,6 +35,12 @@ namespace Dustline.UI
         public static bool Waiting() => Clans != null && (Clans.Waiting > 0 || News);
         static bool News => OnlineService.ChatOn && Chat.Unread > 0;
 
+        // Opens on the chat, or on the clans to join when the player is in none.
+        public static ClanWindow ForChat() => new ClanWindow { page = Page.Chat };
+        public static bool InClan => Clans != null && Clans.InClan;
+        public static int Asking => Clans != null ? Clans.Waiting : 0;
+        public static int Unread => Clans != null && OnlineService.ChatOn ? Chat.Unread : 0;
+
         public override string Title => "Clan";
         public override bool Wide => true;
         // typed words must survive
@@ -133,7 +139,7 @@ namespace Dustline.UI
 
         static string Language() => Application.systemLanguage == SystemLanguage.German ? "de" : Application.systemLanguage == SystemLanguage.Turkish ? "tr" : "en";
 
-        async Task<bool> Do(Func<Task<string>> action, string done)
+        async Task<bool> Do(Func<Task<string>> action, string done, Func<string, string> words = null)
         {
             if (busy)
                 return false;
@@ -142,7 +148,7 @@ namespace Dustline.UI
             {
                 string wrong = await action();
                 if (wrong != null || done.Length > 0)
-                    Ctx.Toast(wrong == null ? done : OnlineText.OfClan(wrong));
+                    Ctx.Toast(wrong == null ? done : (words ?? OnlineText.OfClan)(wrong));
                 return wrong == null;
             }
             finally
@@ -178,7 +184,7 @@ namespace Dustline.UI
                 case Page.Invite:
                     head.Add(UiKit.Text("Invite", "friends-label"));
                     head.Add(UiKit.Div("friends-gap"));
-                    TextField code = Field("clan-code", "Player code", 12, "", null);
+                    TextField code = Field("clan-code", "Player code", 16, "", null);
                     head.Add(code);
                     head.Add(Named("clan-send", UiKit.Btn("Send", () => _ = SendTo(code), "btn-small", "btn-primary", "plain")));
                     break;
@@ -440,14 +446,14 @@ namespace Dustline.UI
             panel.Add(UiKit.Text($"{OnlineText.Role(m.role)}  ·  {m.code}", "popup-text"));
             var buttons = UiKit.Div("clan-popup-buttons");
             void Choice(string id, string text, Action action) => buttons.Add(Named(id, UiKit.Btn(text, action, "btn-small", "plain")));
-            void Run(Func<Task<string>> action, string done)
+            void Run(Func<Task<string>> action, string done, Func<string, string> words = null)
             {
                 Ctx.Host.HidePopup();
-                _ = Do(action, done);
+                _ = Do(action, done, words);
             }
 
             if (!OnlineService.Current.Friends.List.friends.Exists(f => f.userId == m.userId))
-                Choice("member-friend", "Add friend", () => Run(() => OnlineService.Current.Friends.Add(m.code), "Request sent"));
+                Choice("member-friend", "Add friend", () => Run(() => OnlineService.Current.Friends.Add(m.code), "Request sent", OnlineText.Of));
             if (Clans.Leads)
             {
                 bool co = m.role == ClanMember.CoLeader;

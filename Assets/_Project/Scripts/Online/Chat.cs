@@ -105,11 +105,18 @@ namespace Dustline.Online
             get
             {
                 int count = 0;
-                foreach (ChatMessage m in Messages)
-                    if (m.created > seen && m.kind == ChatMessage.Text && !m.hidden && !m.gone && m.userId != session.UserId)
-                        count++;
+                foreach (ChatMessage _ in UnreadMessages())
+                    count++;
                 return count;
             }
+        }
+
+        // newest first
+        public IEnumerable<ChatMessage> UnreadMessages()
+        {
+            foreach (ChatMessage m in Messages)
+                if (m.created > seen && m.kind == ChatMessage.Text && !m.hidden && !m.gone && m.userId != session.UserId)
+                    yield return m;
         }
 
         public void MarkRead()

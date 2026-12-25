@@ -9,6 +9,9 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 **Thema: Der erste Abend mit Freunden, und was dabei kaputt ging**
 
+- **Freunde und Clan sind nicht mehr versteckt.** Links oben im Camp stehen jetzt Friends, Clan und Chat. Schickt jemand eine Anfrage oder Einladung, kommt ein Pop-up, und man antwortet direkt darin.
+- **Neues Gebäude: die Clan-Post.** Kostet 50 Münzen und führt direkt zum Clan.
+- **Neue Nachrichten im Clan-Chat** erscheinen kurz oben im Bild.
 - **Rollen im Camp.** Leertaste oder der Knopf neben dem Aktionsknopf.
 - **Geschenktes Gold bleibt.** Änderungen aus dem Admin-Portal gingen beim nächsten Speichern verloren. Jetzt übernimmt das Camp sie von selbst und sagt Bescheid.
 - **Weniger „No connection“.** Ein einzelner Fehler am Server trennt nicht mehr die Verbindung, und eine Anfrage ohne Leitung holt sie erst zurück.

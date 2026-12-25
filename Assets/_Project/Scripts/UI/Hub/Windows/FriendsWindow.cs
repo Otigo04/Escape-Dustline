@@ -25,7 +25,8 @@ namespace Dustline.UI
         public static bool Available => Friends != null;
 
         // Somebody asks to be a friend (the red dot).
-        public static bool Waiting() => Friends != null && Friends.Requests > 0;
+        public static bool Waiting() => Asking > 0;
+        public static int Asking => Friends != null ? Friends.Requests : 0;
 
         public override string Title => "Friends";
         public override bool Wide => true;
@@ -84,11 +85,18 @@ namespace Dustline.UI
             head.Add(copy);
 
             head.Add(UiKit.Div("friends-gap"));
-            var field = new TextField { name = "friends-code", maxLength = 12 };
+            var field = new TextField { name = "friends-code", maxLength = 16 };
             field.AddToClassList("name-field");
             field.textEdition.placeholder = "Code of a friend";
             field.autoCorrection = false;
             KeyboardFit.Attach(field);
+            field.RegisterCallback<KeyDownEvent>(e =>
+            {
+                if (e.keyCode != KeyCode.Return && e.keyCode != KeyCode.KeypadEnter)
+                    return;
+                e.StopPropagation();
+                _ = Add(field);
+            }, TrickleDown.TrickleDown);
             head.Add(field);
             var add = UiKit.Btn("Add", () => _ = Add(field), "btn-small", "btn-primary");
             add.name = "friends-add";
@@ -105,20 +113,27 @@ namespace Dustline.UI
 
         async Task Add(TextField field)
         {
-            if (field.value.Trim().Length == 0 || !await Do(Friends.Add(field.value), "Request sent"))
+            if (field.value.Trim().Length == 0)
+                return;
+            int before = Friends.List.outgoing.Count;
+            if (!await Do(() => Friends.Add(field.value), null, OnlineText.Of))
                 return;
             field.value = "";
+            // who had asked first is a friend at once
+            Ctx.Toast(Friends.List.outgoing.Count > before ? "Request sent" : "You are friends now");
         }
 
-        async Task<bool> Do(Task<string> action, string done)
+        // done: null says nothing when it worked
+        async Task<bool> Do(System.Func<Task<string>> action, string done, System.Func<string, string> words = null)
         {
             if (busy)
                 return false;
             busy = true;
             try
             {
-                string wrong = await action;
-                Ctx.Toast(wrong == null ? done : OnlineText.Of(wrong));
+                string wrong = await action();
+                if (wrong != null || done != null)
+                    Ctx.Toast(wrong == null ? done : (words ?? OnlineText.OfFriend)(wrong));
                 return wrong == null;
             }
             finally
@@ -156,23 +171,23 @@ namespace Dustline.UI
             FriendsOut all = Friends.List;
             Block("Requests", all.incoming, f => new[]
             {
-                Knob("Accept", "accept", f, () => Do(Friends.Answer(f.userId, true), $"{Name(f)} is your friend now"), "btn-primary"),
-                Knob("Decline", "decline", f, () => Do(Friends.Answer(f.userId, false), "Declined")),
-                Knob("Block", "block", f, () => Do(Friends.Block(f.userId), $"{Name(f)} is blocked"))
+                Knob("Accept", "accept", f, () => Do(() => Friends.Answer(f.userId, true), $"{Name(f)} is your friend now"), "btn-primary"),
+                Knob("Decline", "decline", f, () => Do(() => Friends.Answer(f.userId, false), "Declined")),
+                Knob("Block", "block", f, () => Do(() => Friends.Block(f.userId), $"{Name(f)} is blocked"))
             });
             Block($"Friends  {all.friends.Count} / {Friends.MaxFriends}", Friends.Sorted(), f => armed == f.userId
                 ? new[]
                 {
-                    Knob("Remove", "remove", f, () => Do(Friends.Remove(f.userId), $"{Name(f)} removed"), "btn-primary"),
-                    Knob("Block", "block", f, () => Do(Friends.Block(f.userId), $"{Name(f)} is blocked")),
+                    Knob("Remove", "remove", f, () => Do(() => Friends.Remove(f.userId), $"{Name(f)} removed"), "btn-primary"),
+                    Knob("Block", "block", f, () => Do(() => Friends.Block(f.userId), $"{Name(f)} is blocked")),
                     Report(f),
                     Turn("Keep", null)
                 }
                 : new[] { Knob("Visit", "visit", f, () => Visit(f), "btn-primary"), Turn("More", f.userId) });
             if (all.friends.Count == 0)
                 list.Add(WindowParts.Hint("No friends yet. Pass on your code, or type in the code of somebody you know."));
-            Block("Asked", all.outgoing, f => new[] { Knob("Take back", "back", f, () => Do(Friends.Remove(f.userId), "Taken back")) });
-            Block("Blocked", all.blocked, f => new[] { Knob("Unblock", "unblock", f, () => Do(Friends.Unblock(f.userId), $"{Name(f)} is no longer blocked")) });
+            Block("Asked", all.outgoing, f => new[] { Knob("Take back", "back", f, () => Do(() => Friends.Remove(f.userId), "Taken back")) });
+            Block("Blocked", all.blocked, f => new[] { Knob("Unblock", "unblock", f, () => Do(() => Friends.Unblock(f.userId), $"{Name(f)} is no longer blocked")) });
         }
 
         static string Name(Friend f) => f.name.Length > 0 ? f.name : f.code;
