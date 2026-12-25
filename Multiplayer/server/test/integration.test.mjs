@@ -116,7 +116,8 @@ test("a second device takes over", async () => {
     const second = "Bearer " + (await signIn(DEVICE_A2)).json.token;
     assert.equal((await rpc(second, "save_get")).code, "OTHER_DEVICE");
     assert.equal((await hello(second)).body.ok, true);
-    assert.equal((await rpc(token, "save_get")).code, "OTHER_DEVICE");
+    const taken = await rpc(token, "save_get");
+    assert.deepEqual([taken.code, taken.reason], ["OTHER_DEVICE", undefined]);
     assert.ok((await rpc(second, "save_get")).data.rev > 0);
     assert.equal((await hello(token)).body.ok, true);
     assert.equal((await rpc(second, "save_get")).code, "OTHER_DEVICE");
@@ -291,7 +292,8 @@ test("admin: every role against every action, and never a player", async () => {
         await rpc(token, "presence_set", { state: "camp", map: "" });
         const edited = (await edit(rev, [{ do: "set", what: "coins", value: 123 }, { do: "level", value: 5 }])).data;
         assert.equal(edited.rev, rev + 1);
-        assert.equal((await rpc(token, "save_get")).code, "OTHER_DEVICE");
+        const told = await rpc(token, "save_get");
+        assert.deepEqual([told.code, told.reason], ["OTHER_DEVICE", "RELOAD"], "the portal did it, not another device");
         await hello(token);
         assert.equal(JSON.parse((await rpc(token, "save_get")).data.json).coins, 123);
         const after = (await as("read", "admin_player_get", { userId: id })).data;
