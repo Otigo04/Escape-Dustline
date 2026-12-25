@@ -121,6 +121,9 @@ namespace Dustline.UI
             name.style.color = RarityColors.Get(output.Rarity);
             card.Add(name);
             card.Add(UiKit.Text(WindowParts.StatsText(output), "item-card-sub"));
+            VisualElement ammo = WindowParts.AmmoCorner(output, Ctx);
+            if (ammo != null)
+                card.Add(ammo);
             if (check == CraftResult.Blueprint)
             {
                 card.Add(LockedFoot(Blueprints.For(output)));

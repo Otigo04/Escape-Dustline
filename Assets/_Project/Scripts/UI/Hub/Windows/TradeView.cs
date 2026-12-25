@@ -99,7 +99,7 @@ namespace Dustline.UI
                 bool locked = offer.RequiredLevel > level;
                 int max = TradeService.MaxDeals(ctx.State, offer, level);
                 quantity = Mathf.Clamp(quantity, 1, Mathf.Max(1, max));
-                Details(side, offer.Item, $"In your storage: {ctx.State.CountOwned(offer.Item)}");
+                Details(ctx, side, offer.Item, $"In your storage: {ctx.State.CountOwned(offer.Item)}");
                 if (offer.IsBarter)
                     side.Add(UiKit.Text("You hand over", "trade-label"));
                 side.Add(CostLine(ctx, offer, quantity));
@@ -212,7 +212,7 @@ namespace Dustline.UI
             {
                 int have = order[chosen].Count;
                 quantity = Mathf.Clamp(quantity, 1, have);
-                Details(side, selectedSale, $"In your {PlaceName(selectedPlace).ToLowerInvariant()}: {have}");
+                Details(ctx, side, selectedSale, $"In your {PlaceName(selectedPlace).ToLowerInvariant()}: {have}");
                 var get = UiKit.Div("trade-get");
                 get.Add(UiKit.Text("You get", "trade-label"));
                 get.Add(WindowParts.Price(ctx.State.SalePrice(selectedSale, quantity, selectedPlace)));
@@ -354,7 +354,7 @@ namespace Dustline.UI
         }
 
         // The chosen item: picture, name and how many the player has in one row, below it all that is known about it.
-        static void Details(VisualElement side, ItemDefinition item, string owned)
+        static void Details(HubContext ctx, VisualElement side, ItemDefinition item, string owned)
         {
             var head = UiKit.Div("trade-pick");
             head.Add(UiKit.ItemIcon(item, "trade-big-icon"));
@@ -366,7 +366,7 @@ namespace Dustline.UI
             text.Add(UiKit.Text(owned, "trade-label"));
             head.Add(text);
             side.Add(head);
-            side.Add(WindowParts.About(item, "trade-about"));
+            side.Add(WindowParts.About(item, "trade-about", ctx));
         }
 
         // minus, the number of deals, plus and the most that is possible

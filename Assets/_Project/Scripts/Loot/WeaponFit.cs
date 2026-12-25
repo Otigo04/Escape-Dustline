@@ -70,7 +70,7 @@ namespace Dustline.Loot
         public static bool Fits(ItemDefinition attachment, WeaponDefinition weapon) =>
             attachment == null || weapon == null || attachment.Fits == GunKinds.None || (attachment.Fits & KindOf(weapon)) != 0;
 
-        static readonly (GunKinds kind, string name)[] Names =
+        static readonly (GunKinds kind, string name)[] KindNames =
         {
             (GunKinds.Pistol, "pistols"), (GunKinds.Revolver, "revolvers"), (GunKinds.Smg, "SMGs"), (GunKinds.Rifle, "rifles"),
             (GunKinds.Sniper, "sniper rifles"), (GunKinds.Lmg, "LMGs"), (GunKinds.Shotgun, "shotguns"), (GunKinds.Energy, "energy weapons"),
@@ -78,15 +78,16 @@ namespace Dustline.Loot
         };
 
         // "Fits pistols, SMGs"
-        public static string Text(GunKinds fits)
+        public static string Text(GunKinds fits) => fits == GunKinds.None ? "Fits every weapon" : "Fits " + Names(fits);
+
+        // "pistols, SMGs"
+        public static string Names(GunKinds kinds)
         {
-            if (fits == GunKinds.None)
-                return "Fits every weapon";
             var names = new List<string>();
-            foreach (var (kind, name) in Names)
-                if ((fits & kind) != 0)
+            foreach (var (kind, name) in KindNames)
+                if ((kinds & kind) != 0)
                     names.Add(name);
-            return "Fits " + string.Join(", ", names);
+            return string.Join(", ", names);
         }
     }
 }

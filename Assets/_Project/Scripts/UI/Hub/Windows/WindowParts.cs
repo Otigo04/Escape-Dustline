@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Dustline.Combat;
 using Dustline.Loot;
 using UnityEngine;
@@ -120,8 +121,8 @@ namespace Dustline.UI
         }
 
         // What an item does and what is written about it, for a side panel: whole at any length, it scrolls if there is too
-        // little room.
-        public static ScrollView About(ItemDefinition item, string textClass)
+        // little room. Guns and ammunition say first what belongs together (AmmoLine).
+        public static ScrollView About(ItemDefinition item, string textClass, HubContext ctx)
         {
             var view = new ScrollView(ScrollViewMode.Vertical);
             view.AddToClassList("about");
@@ -130,12 +131,56 @@ namespace Dustline.UI
             view.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
             DragScroll.Enable(view);
 
+            VisualElement ammo = AmmoLine(item, ctx);
+            if (ammo != null)
+                view.Add(ammo);
             string stats = StatsText(item);
             if (!string.IsNullOrEmpty(stats) && stats != item.Description)
                 view.Add(UiKit.Text(stats, "about-stats", textClass));
             if (!string.IsNullOrEmpty(item.Description))
                 view.Add(UiKit.Text(item.Description, textClass));
             return view;
+        }
+
+        // A gun: the picture and name of its ammunition. Ammunition: the player's guns that fire it, or the kinds of guns.
+        // Null for everything else.
+        public static VisualElement AmmoLine(ItemDefinition item, HubContext ctx)
+        {
+            if (item == null || ctx == null)
+                return null;
+
+            var line = UiKit.Div("ammo-line");
+            ItemDefinition round = AmmoGuide.RoundFor(ctx.Items, item);
+            if (round != null)
+            {
+                line.Add(UiKit.ItemIcon(round, "ammo-line-icon"));
+                line.Add(UiKit.Text("Uses " + round.DisplayName, "ammo-line-text"));
+                return line;
+            }
+
+            if (item.AmmoType == AmmoType.None)
+                return null;
+            List<ItemDefinition> guns = AmmoGuide.OwnedGuns(ctx.State, item.AmmoType);
+            string text = AmmoGuide.UsersText(guns, AmmoGuide.Users(ctx.Items, item.AmmoType));
+            if (text.Length == 0)
+                return null;
+            for (int i = 0; i < guns.Count && i < 2; i++)
+                line.Add(UiKit.ItemIcon(guns[i], "ammo-line-icon"));
+            line.Add(UiKit.Text(text, "ammo-line-text"));
+            return line;
+        }
+
+        // The ammunition of a gun in the corner of its card: small, on top, so no card grows. Null if it is no gun.
+        public static VisualElement AmmoCorner(ItemDefinition item, HubContext ctx)
+        {
+            ItemDefinition round = AmmoGuide.RoundFor(ctx.Items, item);
+            if (round == null)
+                return null;
+            var corner = UiKit.Div("ammo-corner");
+            corner.pickingMode = PickingMode.Ignore;
+            corner.Add(UiKit.ItemIcon(round, "ammo-corner-icon"));
+            corner.Add(UiKit.Text(round.DisplayName, "ammo-corner-text"));
+            return corner;
         }
 
         // What gear or a stim changes, as the end of a stats line.

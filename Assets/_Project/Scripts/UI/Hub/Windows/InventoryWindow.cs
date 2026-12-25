@@ -1172,7 +1172,7 @@ namespace Dustline.UI
                 info.Add(misfit);
             }
 
-            info.Add(WindowParts.About(item, "gv-detail-about"));
+            info.Add(WindowParts.About(item, "gv-detail-about", Ctx));
         }
 
         // The same in the flat strip: the picture, right of it the name, one line of facts and the description.
@@ -1200,7 +1200,7 @@ namespace Dustline.UI
             Label line = UiKit.Text(facts, "gv-detail-sub");
             line.EnableInClassList("broken", bad);
             info.Add(line);
-            info.Add(WindowParts.About(item, "gv-detail-about"));
+            info.Add(WindowParts.About(item, "gv-detail-about", Ctx));
             detail.Add(info);
         }
 

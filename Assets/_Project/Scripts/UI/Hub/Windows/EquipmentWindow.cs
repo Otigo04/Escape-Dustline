@@ -39,9 +39,13 @@ namespace Dustline.UI
                 if (!item.IsEquipment)
                     continue;
 
-                list.Add(WindowParts.ItemCard(item, WindowParts.StatsText(item),
+                VisualElement card = WindowParts.ItemCard(item, WindowParts.StatsText(item),
                     UiKit.Text(stack.Count > 1 ? $"x{stack.Count}" : "", "row-count"),
-                    UiKit.Btn("Equip", () => Equip(item), "btn-small", "btn-primary")));
+                    UiKit.Btn("Equip", () => Equip(item), "btn-small", "btn-primary"));
+                VisualElement ammo = WindowParts.AmmoCorner(item, Ctx);
+                if (ammo != null)
+                    card.Add(ammo);
+                list.Add(card);
                 count++;
             }
 
@@ -79,7 +83,7 @@ namespace Dustline.UI
             return card;
         }
 
-        static void WeaponDefinitionStats(Equipment equipment, VisualElement stats)
+        void WeaponDefinitionStats(Equipment equipment, VisualElement stats)
         {
             var w = equipment.Weapon;
             if (w == null)
@@ -93,6 +97,9 @@ namespace Dustline.UI
             stats.Add(Stat("Fire rate", $"{rate:0.0}/s"));
             stats.Add(Stat("DPS", (w.Damage * rate).ToString("0")));
             stats.Add(Stat("Range", $"{w.Range * (1f + equipment.Modifiers.Capped.Range):0} m"));
+            ItemDefinition round = AmmoGuide.PlainRound(Ctx.Items, w.AmmoType);
+            if (round != null)
+                stats.Add(Stat("Ammo", round.DisplayName, round.Icon));
         }
 
         static string StatIconName(string label)
@@ -108,11 +115,11 @@ namespace Dustline.UI
             }
         }
 
-        static VisualElement Stat(string label, string value)
+        static VisualElement Stat(string label, string value, Sprite picture = null)
         {
             var e = UiKit.Div("stat");
             string iconName = StatIconName(label);
-            Sprite icon = iconName != null ? UiKit.UiIcon(iconName) : null;
+            Sprite icon = picture != null ? picture : iconName != null ? UiKit.UiIcon(iconName) : null;
             if (icon != null)
                 e.Add(UiKit.Icon(icon, "stat-icon"));
             e.Add(UiKit.Text(value, "stat-value"));
