@@ -55,6 +55,7 @@ namespace Dustline.Enemies
             { "harbor", new Level(1.7f, 2.1f, 0.87f, 1.16f, 0.11f, 0.16f) },
             { "oldtown", new Level(1.75f, 2.2f, 0.86f, 1.17f, 0.12f, 0.18f) },
             { "forest", new Level(1.85f, 2.3f, 0.85f, 1.18f, 0.13f, 0.2f) },
+            { "mine", new Level(1.92f, 2.35f, 0.84f, 1.19f, 0.14f, 0.21f) },
             { "checkpoint", new Level(2f, 2.4f, 0.83f, 1.2f, 0.15f, 0.22f) }
         };
 
