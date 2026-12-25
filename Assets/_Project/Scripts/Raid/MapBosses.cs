@@ -3,6 +3,19 @@ using UnityEngine;
 
 namespace Dustline.Raid
 {
+    // Where the skull of one boss is drawn: at his home until the player has met him, from then on where he is, for the rest
+    // of the raid (also after he let go of the player and walks back).
+    public struct BossMark
+    {
+        public Vector3 Home;
+        public bool Met { get; private set; }
+
+        // engaged: he fights or hunts; hurt: he was shot at, maybe from far away; seen: he is in view with nothing in between
+        public void Notice(bool engaged, bool hurt, bool seen) => Met |= engaged || hurt || seen;
+
+        public Vector3 At(Vector3 boss) => Met ? boss : Home;
+    }
+
     // Where the bosses of a map live, from the layouts' boss squads (for the minimap's boss markers), and which boss of
     // the scene belongs to which home.
     public static class MapBosses

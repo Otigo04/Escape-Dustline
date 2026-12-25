@@ -66,7 +66,8 @@ namespace Dustline.Audio
         static readonly string[] nightMenace = { "music_night_01", "music_night_02", "music_explore_08" };
         static readonly string[] nightForest = { "music_night_01", "music_night_02", "music_explore_14" };
 
-        public static MusicMood Mood(string scene, float sinceCombat, float sinceBoss, float darkness)
+        // signalling: the player holds a loud exit, everybody around is on the way to him.
+        public static MusicMood Mood(string scene, float sinceCombat, float sinceBoss, float darkness, bool signalling = false)
         {
             if (IsCamp(scene))
                 return MusicMood.Base;
@@ -74,7 +75,7 @@ namespace Dustline.Audio
                 return MusicMood.None;
             if (sinceBoss < BossHold)
                 return MusicMood.Boss;
-            if (sinceCombat < CombatHold)
+            if (signalling || sinceCombat < CombatHold)
                 return MusicMood.Combat;
             return darkness > NightDarkness ? MusicMood.Night : MusicMood.Explore;
         }

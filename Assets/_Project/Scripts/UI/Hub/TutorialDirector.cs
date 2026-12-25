@@ -37,6 +37,8 @@ namespace Dustline.UI
         GuideBanner banner;
         string say;
         bool backpackSeen;
+        bool mapOpened, mapDismissed;
+        float mapWaited;
 
         public bool Running => running;
         public TutorialStep Step => step;
@@ -199,6 +201,17 @@ namespace Dustline.UI
                     backpackSeen = true;
                 facts.BackpackClosed = backpackSeen && !screen.Modal.IsOpen;
             }
+
+            MinimapView map = screen.Hud.Minimap;
+            if (map == null)
+                facts.MapSeen = true;
+            else if (step == TutorialStep.Map)
+            {
+                mapOpened |= map.BigOpen;
+                if (!facts.WindowOpen)
+                    mapWaited += Time.deltaTime;
+                facts.MapSeen = TutorialScript.MapDone(mapOpened, map.BigOpen, mapDismissed, mapWaited, exit != null && exit.PlayerInside);
+            }
         }
 
         LootContainer Body => enemy != null && enemy.Health.IsDead ? enemy.GetComponent<LootContainer>() : null;
@@ -233,7 +246,15 @@ namespace Dustline.UI
                     PrepareHeal();
                     break;
 
+                // open already, so its dot is green while the map is explained
+                case TutorialStep.Map:
+                    screen.Hud.MapShown = true;
+                    if (exit != null)
+                        exit.Locked = false;
+                    break;
+
                 case TutorialStep.Exit:
+                    screen.Hud.MapShown = true;
                     if (exit != null)
                         exit.Locked = false;
                     break;
@@ -323,6 +344,15 @@ namespace Dustline.UI
                         pointer.PointAt(screen.Hud.HealButton);
                     break;
 
+                case TutorialStep.Map:
+                    bool large = screen.Hud.Minimap != null && screen.Hud.Minimap.BigOpen;
+                    say = large
+                        ? "The green dot is your way out. Bosses show as red skulls, there is none here. Tap the map to close it"
+                        : "Your map: green dots are exits, red skulls are bosses. Tap it!";
+                    if (!large && screen.Hud.Minimap != null)
+                        pointer.PointAt(screen.Hud.Minimap.Root);
+                    break;
+
                 case TutorialStep.Exit:
                     say = "Follow the green smoke and stand in it to get out!";
                     if (exit != null)
@@ -335,13 +365,15 @@ namespace Dustline.UI
             if (window || step == TutorialStep.Story || say == null)
                 banner.Hide();
             else
-                banner.Show(say, $"STEP {(int)step} / {(int)TutorialStep.Exit}");
+                banner.Show(say, $"STEP {(int)step} / {(int)TutorialStep.Exit}", null, step == TutorialStep.Map ? SkipMap : null);
 
             if (watch == null && markers.gameObject.activeSelf && target.HasValue)
                 watch = ToPanel(target.Value);
             banner.KeepClear(watch);
             target = null;
         }
+
+        void SkipMap() => mapDismissed = true;
 
         void Loot(LootContainer target, string walking, bool canSearch, VisualElement searchButton, bool window)
         {

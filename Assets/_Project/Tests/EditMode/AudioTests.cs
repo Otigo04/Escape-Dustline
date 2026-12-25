@@ -82,6 +82,32 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void Music_ALoudExitSoundsLikeAFight_ButTheBossKeepsHisPiece()
+        {
+            Assert.AreEqual(MusicMood.Combat, MusicDirector.Mood("Raid", 99f, 99f, 0f, true));
+            Assert.AreEqual(MusicMood.Combat, MusicDirector.Mood("Raid_Suburbs", 99f, 99f, 1f, true), "at night too");
+            Assert.AreEqual(MusicMood.Boss, MusicDirector.Mood("Raid", 3f, 3f, 0f, true));
+            Assert.AreEqual(MusicMood.Base, MusicDirector.Mood("Base", 99f, 99f, 0f, true));
+        }
+
+        [Test]
+        public void ExitSiren_HasItsRecordings_AndFades()
+        {
+            var library = Resources.Load<SoundLibrary>(SoundLibrary.ResourcePath);
+            foreach (string id in new[] { ExitSiren.Siren, ExitSiren.Flare })
+                Assert.IsNotEmpty(library.Find(id)?.clips ?? Array.Empty<AudioClip>(), id);
+
+            float mix = 0f;
+            for (int i = 0; i < 10; i++)
+                mix = ExitSiren.Fade(mix, true, 0.1f);
+            Assert.AreEqual(1f, mix);
+            Assert.That(ExitSiren.Fade(mix, false, 0.1f), Is.InRange(0.5f, 0.99f), "no hard cut");
+            for (int i = 0; i < 10; i++)
+                mix = ExitSiren.Fade(mix, false, 0.1f);
+            Assert.AreEqual(0f, mix);
+        }
+
+        [Test]
         public void Music_FallbacksEnd()
         {
             foreach (MusicMood start in (MusicMood[])Enum.GetValues(typeof(MusicMood)))

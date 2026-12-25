@@ -45,8 +45,29 @@ namespace Dustline.Tests
             facts.BackpackClosed = true;
             Expect(TutorialStep.Heal);
             facts.Healed = true;
+            Expect(TutorialStep.Map);
+            Expect(TutorialStep.Map);
+            facts.MapSeen = true;
             Expect(TutorialStep.Exit);
             Expect(TutorialStep.Exit);
+        }
+
+        [Test]
+        public void Tutorial_WithoutAMap_GoesStraightToTheExit()
+        {
+            var facts = new TutorialFacts { Healed = true, MapSeen = true };
+            Assert.AreEqual(TutorialStep.Exit, TutorialScript.Next(TutorialStep.Heal, facts));
+        }
+
+        [Test]
+        public void Tutorial_TheMapStep_AlwaysEnds()
+        {
+            Assert.IsFalse(TutorialScript.MapDone(false, false, false, 0f, false));
+            Assert.IsFalse(TutorialScript.MapDone(true, true, false, 99f, false), "he is reading it");
+            Assert.IsTrue(TutorialScript.MapDone(true, false, false, 1f, false), "looked at and closed");
+            Assert.IsTrue(TutorialScript.MapDone(false, false, true, 1f, false), "sent away");
+            Assert.IsTrue(TutorialScript.MapDone(false, false, false, TutorialScript.MapSeconds, false), "waited out");
+            Assert.IsTrue(TutorialScript.MapDone(true, true, false, 1f, true), "in the exit with the map open");
         }
 
         [Test]

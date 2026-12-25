@@ -9,6 +9,7 @@ namespace Dustline.Raid
         LootBody,
         Backpack,
         Heal,
+        Map,
         Exit
     }
 
@@ -22,6 +23,8 @@ namespace Dustline.Raid
         public bool BodySearched;
         public bool BackpackClosed;
         public bool Healed;
+        // looked at, sent away or waited out (MapDone); also true if there is no map to show
+        public bool MapSeen;
         public bool WindowOpen;
     }
 
@@ -42,9 +45,17 @@ namespace Dustline.Raid
                 case TutorialStep.Fight: return facts.EnemyDown ? TutorialStep.LootBody : step;
                 case TutorialStep.LootBody: return facts.BodySearched && !facts.WindowOpen ? TutorialStep.Backpack : step;
                 case TutorialStep.Backpack: return facts.BackpackClosed ? TutorialStep.Heal : step;
-                case TutorialStep.Heal: return facts.Healed ? TutorialStep.Exit : step;
+                case TutorialStep.Heal: return !facts.Healed ? step : facts.MapSeen ? TutorialStep.Exit : TutorialStep.Map;
+                case TutorialStep.Map: return facts.MapSeen ? TutorialStep.Exit : step;
                 default: return step;
             }
         }
+
+        // The map is explained for at most this long, then the way out follows by itself.
+        public const float MapSeconds = 25f;
+
+        // Nobody has to open the map: the X, the time or walking into the exit end the step as well.
+        public static bool MapDone(bool opened, bool openNow, bool dismissed, float waited, bool atExit) =>
+            dismissed || atExit || !openNow && (opened || waited >= MapSeconds);
     }
 }
