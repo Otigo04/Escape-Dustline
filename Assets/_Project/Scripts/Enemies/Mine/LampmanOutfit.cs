@@ -36,6 +36,9 @@ namespace Dustline.Enemies
         // where the beam comes out
         public Vector3 Lens => lens != null ? lens.position : transform.position + transform.forward * (0.45f * transform.lossyScale.z);
 
+        // the tip of the machine gun in his right hand
+        public Vector3 Muzzle => visual != null && visual.Muzzle != null ? visual.Muzzle.position : transform.position + transform.forward * (0.75f * transform.lossyScale.z);
+
         // Start: the avatar makes the figure in its Awake and moves it in the first Update.
         void Start()
         {

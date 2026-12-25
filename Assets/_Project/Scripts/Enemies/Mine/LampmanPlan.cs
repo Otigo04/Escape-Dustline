@@ -116,7 +116,7 @@ namespace Dustline.Enemies
         // the slow one goes over the player from one side to the other
         public const float SweepWarn = 1.4f, SweepDegrees = 84f, SweepTurn = 23f, SweepSeconds = SweepDegrees / SweepTurn, SweepHurtsAgain = 0.8f;
         // from above: every other shell is meant for him, the rest falls round him
-        public const float BarrageCall = 1.3f, ShellWarn = 1.5f, ShellEvery = 0.4f, ShellRadius = 1.9f, ShellNear = 4.6f, ShellFar = 7.5f;
+        public const float BarrageCall = 1.3f, ShellWarn = 1.15f, ShellEvery = 0.4f, ShellRadius = 1.9f, ShellNear = 4.6f, ShellFar = 7.5f;
         public const int Shells = 8;
         public const float SlamWarn = 1.3f, SlamRadius = 3.4f, SlamEnd = 0.5f;
 
@@ -150,6 +150,18 @@ namespace Dustline.Enemies
 
         // Degrees to the side of the player at which the slow beam is now.
         public static float SweepAngle(float age) => -SweepDegrees * 0.5f + Mathf.Clamp(age * SweepTurn, 0f, SweepDegrees);
+
+        // A shot of the gun: from the barrel to where the shown direction reaches the player, at the height of a body. The
+        // barrel is high and at his side, so the bullet comes down and inwards. Never from behind somebody who stands
+        // closer than the barrel is long. feet: the ground under him, way: level.
+        public static (Vector3 from, Vector3 to) GunShot(Vector3 barrel, Vector3 feet, Vector3 way, float distance)
+        {
+            const float Before = 0.7f;
+            float over = Vector3.Dot(barrel - feet, way) - (distance - Before);
+            if (over > 0f)
+                barrel -= way * over;
+            return (barrel, (feet + way * distance + Vector3.up * GunHeight - barrel).normalized);
+        }
 
         public static Vector3 Turned(Vector3 way, float degrees) => Quaternion.Euler(0f, degrees, 0f) * way;
 

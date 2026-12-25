@@ -169,7 +169,7 @@ namespace Dustline.Enemies
                 Show(BossMove.Shot);
             if (shots < LampmanMath.Shots && age >= warn + shots * LampmanMath.ShotEvery)
             {
-                Fire(shots);
+                Fire(shots, target);
                 shots++;
             }
             if (age < warn + LampmanMath.SalvoSeconds)
@@ -180,19 +180,19 @@ namespace Dustline.Enemies
                 Through();
         }
 
-        void Fire(int i)
+        void Fire(int i, Health target)
         {
             if (gun == null)
                 return;
             // to and fro inside the cone
             float side = Mathf.PingPong(i * 2f, 5f) / 5f * 2f - 1f;
             Vector3 way = LampmanMath.Turned(aim, side * LampmanMath.GunCone * 0.42f);
-            // the bullets fly level: from his chest they would pass over the player's head
-            Vector3 muzzle = transform.position + way * (0.75f * transform.lossyScale.z);
-            muzzle.y = AbilityFx.GroundUnder(transform).y + LampmanMath.GunHeight;
-            Vector3 origin = Projectile.ClearMuzzle(transform.position, muzzle);
-            Projectile.Spawn(gun, Team.Enemy, origin, way, gameObject, bulletFactor, Self.Faction);
-            CombatFx.Muzzle(origin, way, Team.Enemy, gun);
+            Vector3 off = target.transform.position - transform.position;
+            off.y = 0f;
+            (Vector3 barrel, Vector3 to) = LampmanMath.GunShot(outfit != null ? outfit.Muzzle : HandPosition, AbilityFx.GroundUnder(transform), way, off.magnitude);
+            Vector3 origin = Projectile.ClearMuzzle(transform.position, barrel);
+            Projectile.Spawn(gun, Team.Enemy, origin, to, gameObject, bulletFactor, Self.Faction);
+            CombatFx.Muzzle(origin, to, Team.Enemy, gun);
             if (Time.time < nextNoise)
                 return;
             nextNoise = Time.time + 0.5f;

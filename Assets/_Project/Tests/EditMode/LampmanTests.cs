@@ -39,6 +39,22 @@ namespace Dustline.Tests
             Assert.That(LampmanMath.GunHeight, Is.InRange(0.8f, 1.7f), "level bullets of a giant pass over the player");
         }
 
+        // From the barrel at his right side, high over the ground, down to the body of the player in the shown direction.
+        [Test]
+        public void Gun_ShootsFromTheBarrel_AtTheBody([Values(1.5f, 3f, 6f, 9f, 12f)] float distance)
+        {
+            var feet = new Vector3(4f, 2f, -3f);
+            Vector3 way = Vector3.forward, barrel = feet + new Vector3(0.8f, 2.1f, 1.6f);
+            (Vector3 from, Vector3 to) = LampmanMath.GunShot(barrel, feet, way, distance);
+            Assert.AreEqual(barrel.x, from.x, 1e-4f, "not out of his belly");
+            Assert.AreEqual(barrel.y, from.y, 1e-4f);
+            Assert.Less(from.z, feet.z + distance, "nobody stands behind the barrel");
+            float t = (feet.z + distance - from.z) / to.z;
+            Vector3 there = from + to * t;
+            Assert.AreEqual(feet.x, there.x, 0.01f);
+            Assert.AreEqual(feet.y + LampmanMath.GunHeight, there.y, 0.01f);
+        }
+
         [Test]
         public void HeBeginsWithTheGun_AndEverythingComes([Values(0, 1, 2, 3, 4, 5)] int seed)
         {
