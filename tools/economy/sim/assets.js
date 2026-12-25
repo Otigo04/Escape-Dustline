@@ -32,6 +32,24 @@ function source(rev) {
   };
 }
 
+// Loot Control (Dustline > Loot Control, Resources/LootControl.asset), gerechnet wie LootOdds in Economy/LootControl.cs.
+const NO_ODDS = { more: 0, fill: 1, luck: 1, rarity: [1, 1, 1, 1, 1, 1] };
+function lootControl(text, containerGuid) {
+  if (!text) return { odds: () => NO_ODDS, xp: 0 };
+  const knobs = block => {
+    const v = k => { const m = block.match(new RegExp(`^\\s+${k}: ([\\d.e-]+)\\s*$`, 'm')); if (!m) throw new Error(`Loot Control: ${k} fehlt`); return +m[1]; };
+    return { more: v('more'), fill: v('fill'), luck: v('luck'), rarity: ['common', 'uncommon', 'rare', 'epic', 'legendary', 'unique'].map(v) };
+  };
+  const groups = {}, kinds = new Map();
+  for (const g of ['crates', 'locked', 'events', 'bodies', 'home', 'bosses']) groups[g] = knobs(text.match(new RegExp(`^  ${g}:\\n((?:    .*\\n)+)`, 'm'))[1]);
+  for (const m of text.matchAll(/^  - container: \{fileID: \d+, guid: (\w+), type: 2\}\n    tuning:\n((?:      .*(?:\n|$))+)/gm)) kinds.set(containerGuid[m[1]], knobs(m[2]));
+  const odds = (group, box) => {
+    const a = groups[group], b = kinds.get(box) || NO_ODDS;
+    return { more: Math.max(0, a.more + b.more), fill: a.fill * b.fill, luck: a.luck * b.luck, rarity: a.rarity.map((x, i) => x * b.rarity[i]) };
+  };
+  return { odds, xp: num(text, 'extraXpPercent') };
+}
+
 const num = (t, k, d = 0) => { const m = t.match(new RegExp(`^\\s*(?:- )?${k}: (-?[\\d.e-]+)\\s*$`, 'm')); return m ? +m[1] : d; };
 const str = (t, k) => { const m = t.match(new RegExp(`^\\s*${k}: ?(.*)$`, 'm')); return m ? m[1].trim() : ''; };
 const ref = (t, k) => { const m = t.match(new RegExp(`^\\s*(?:- )?${k}: \\{fileID: -?\\d+, guid: (\\w+)`, 'm')); return m ? m[1] : null; };
@@ -118,7 +136,11 @@ function load(rev) {
   };
   const code = file => src.read([`Assets/_Project/Scripts/${file}`])[0];
   const file = name => src.read([name])[0];
-  return { file, items, byGuid, weapons, tables: tableName, tablesByGuid: tables, containers, containerGuid, recipes, enemies, stocks, scene, code, SO };
+  let panel = null;
+  try { panel = file('Assets/_Project/Resources/LootControl.asset') + '\n'; } catch { /* Stand vor Loot Control */ }
+  const control = lootControl(panel, containerGuid);
+  const has = name => { try { file(name); return true; } catch { return false; } };
+  return { control, has, file, items, byGuid, weapons, tables: tableName, tablesByGuid: tables, containers, containerGuid, recipes, enemies, stocks, scene, code, SO };
 }
 
-module.exports = { load, REPO };
+module.exports = { load, REPO, lootControl };

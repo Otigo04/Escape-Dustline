@@ -16,16 +16,18 @@ const rint = (rnd, a, b) => a + Math.floor(rnd() * (b - a + 1));
 const pick = (rnd, list) => { let t = list.reduce((s, e) => s + e.weight, 0) * rnd(); for (const e of list) if ((t -= e.weight) < 0) return e; return list[list.length - 1]; };
 const gear = i => i.slot > 0 || i.category === 3, graded = i => gear(i) || [2, 6, 7].includes(i.category);
 
-function open(rnd, box, level, tier, more, locked, luck) {
-  const list = [], out = [];
-  for (let n = rint(rnd, box.min, box.max); n > 0; n--) { const e = pick(rnd, box.table.entries); list.push([e.item, rint(rnd, e.min, e.max)]); }
-  if (tier) for (let n = more; n > 0; n--) { const e = pick(rnd, tier.entries); list.push([e.item, rint(rnd, e.min, e.max)]); }
+function open(rnd, box, level, tier, more, locked, luck, odds) {
+  const list = [], out = [], chance = l => l.map(e => ({ ...e, weight: e.weight * odds.rarity[e.item.rarity] }));
+  const extra = odds.more ? Math.floor(odds.more) + (rnd() < odds.more % 1 ? 1 : 0) : 0; // aus der besseren Tabelle, wenn es eine gibt
+  for (let n = rint(rnd, box.min, box.max) + (tier ? 0 : extra); n > 0; n--) { const e = pick(rnd, chance(box.table.entries)); list.push([e.item, rint(rnd, e.min, e.max)]); }
+  if (tier) for (let n = more + extra; n > 0; n--) { const e = pick(rnd, chance(tier.entries)); list.push([e.item, rint(rnd, e.min, e.max)]); }
   const mats = box.table.entries.filter(e => e.item.category === 1), mat = () => mats.length ? [[pick(rnd, mats).item, rint(rnd, 1, 2)]] : [];
   for (const [item, n] of list) {
     let stays = locked ? (1 + level.crate) / 2 : level.crate;
+    stays = Math.min(1, stays * odds.fill);
     if (item.category === 4) stays = (1 + stays) / 2;
     if (rnd() >= stays) continue;
-    if (graded(item) && rnd() >= level.rarity[item.rarity] * (locked ? luck : 1)) { out.push(...mat()); continue; }
+    if (graded(item) && rnd() >= level.rarity[item.rarity] * (locked ? luck : 1) * odds.luck) { out.push(...mat()); continue; }
     out.push([item, n]);
   }
   return out.length ? out : mat();
@@ -47,12 +49,12 @@ function rooms(d, r) {
       map, key, rarity, chance: CHANCE[q], uses: USES[q], prize: prizes ? RARITY[prize] : '-',
       open(rnd) {
         const out = [];
-        for (const name of inside) out.push(...open(rnd, d.containers[name], level, null, 0, true, luck));
-        for (const name of strong) out.push(...open(rnd, d.containers[name], level, tier, more, true, luck));
+        for (const name of inside) out.push(...open(rnd, d.containers[name], level, null, 0, true, luck, d.control.odds('locked', d.containers[name])));
+        for (const name of strong) out.push(...open(rnd, d.containers[name], level, tier, more, true, luck, d.control.odds('locked', d.containers[name])));
         if (prizes) out.push([pick(rnd, prizes).item, 1]);
         return out;
       },
-      plain: rnd => inside.flatMap(name => open(rnd, d.containers[name], level, null, 0, false, luck)),
+      plain: rnd => inside.flatMap(name => open(rnd, d.containers[name], level, null, 0, false, luck, d.control.odds('crates', d.containers[name]))),
     };
   });
 }

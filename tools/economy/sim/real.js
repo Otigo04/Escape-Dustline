@@ -1,6 +1,7 @@
 // Fortschritt mit den ECHTEN Zahlen aus dem Projekt: node tools/economy/sim/real.js [Git-Stand für "vorher"] [Läufe]
 // Spielt einen Raid nach dem anderen (Kisten der Karten-Szenen, Leichen, Bosse, Tagesaufträge, Reparatur, Munition, Forge, Ausbau)
 // und druckt Level, Münzen, Metall und Ausrüstung nach 5/10/20/25/30/50/100 Raids. Vorher = Git-Stand, nachher = Arbeitsstand. Dauer: Sekunden.
+// Loot Control (Menü Dustline > Loot Control) zählt mit: Kisten, Körper, Hausbewohner, Bosse, Schlüsselräume und die Extra-XP. Events fehlen.
 // Verlust beim Tod: Zahlen aus Profile/GearLoss.cs. Weitere Tabellen: ohne Verlust, und beides mit 30 % Toden.
 // "Vorher" trifft das Level des Testers (0.6.1: 20 Raids, 17 Bosse, Level 20, 52.000 Loot-Wert, 31.766 Münzen in der Hand).
 const fs = require('fs'), path = require('path');
@@ -70,22 +71,24 @@ function play(d, r, A, rnd, out, only) {
 
   // wie ContainerLoot.Roll und LootLevels.Apply
   const roll = (box, bonus, bMin, bMax, level, kind) => {
-    const list = [];
+    const list = [], odds = d.control.odds({ boss: 'bosses', body: 'bodies', home: 'home' }[kind] || 'crates', box), chance = e => e.weight * odds.rarity[e.item.rarity];
     for (const g of box.guaranteed) if (rnd() <= g.weight) list.push([g.item, rint(g.min, g.max)]);
     if (box.trophy && kind === 'boss' && rnd() < (out.trophies.has(box.trophy.id) ? 0.25 : 1)) { list.push([box.trophy, 1]); out.trophies.add(box.trophy.id); }
     const sure = list.length;
-    if (box.table) for (let n = rint(box.min, box.max); n > 0; n--) { const e = pick(box.table.entries); list.push([e.item, rint(e.min, e.max)]); }
-    const b = bonus || box.bonus;
-    if (b) for (let n = bonus ? rint(bMin, bMax) : rint(box.bonusMin, box.bonusMax); n > 0; n--) { const e = pick(b.entries); list.push([e.item, rint(e.min, e.max)]); }
+    // eins mehr kommt aus der besseren Tabelle, wenn es eine gibt
+    const b = bonus || box.bonus, better = b && (bonus ? bMax : box.bonusMax) > 0, more = odds.more ? many(odds.more) : 0;
+    if (box.table) for (let n = rint(box.min, box.max) + (!better && box.max > 0 ? more : 0); n > 0; n--) { const e = pick(box.table.entries, chance); list.push([e.item, rint(e.min, e.max)]); }
+    if (b) for (let n = (bonus ? rint(bMin, bMax) : rint(box.bonusMin, box.bonusMax)) + (better ? more : 0); n > 0; n--) { const e = pick(b.entries, chance); list.push([e.item, rint(e.min, e.max)]); }
     if (!level) return list;
     const mats = box.table ? box.table.entries.filter(e => e.item.category === 1) : [], mat = () => mats.length ? [[pick(mats).item, rint(1, 2)]] : [];
     let kept = [];
     list.forEach(([item, n], i) => {
       if (item === box.trophy) return kept.push([item, n]);
-      if (kind !== 'boss') { let s = kind === 'crate' ? level.crate : kind === 'home' ? level.body * r.home : level.body; if (item.category === 4) s = (1 + s) / 2; if (rnd() >= s) return; }
+      if (kind !== 'boss') { let s = kind === 'crate' ? level.crate : kind === 'home' ? level.body * r.home : level.body; s = Math.min(1, s * odds.fill); if (item.category === 4) s = (1 + s) / 2; if (rnd() >= s) return; }
       if (graded(item)) {
         let c = level.rarity[item.rarity];
         if (kind === 'boss') c = i < sure && c > 0 ? 1 : c * r.luck;
+        c *= odds.luck;
         if (rnd() >= c) return kept.push(...mat());
       }
       kept.push([item, n]);
@@ -94,14 +97,16 @@ function play(d, r, A, rnd, out, only) {
   };
 
   const s = { level: 1, xp: 0, coins: 150, metal: 0, elec: 0, cloth: 0, scrap: 0, earned: 0, spent: 0, builds: Array(9).fill(1), forge: 1, gear: {}, rounds: 60, keys: {}, perks: new Set() }; // perks: Profile/Perks.cs, nur mit Premium
-  out.trophies = new Set(only ? MAPS.map(m => d.containers[m[2]].trophy.id) : []);
+  // ein alter Git-Stand kennt neuere Karten nur dem Namen nach
+  const maps = out.maps ||= MAPS.filter(m => only || d.has(`Assets/_Project/Scenes/${m[1]}.unity`) && d.containers[m[2]]);
+  out.trophies = new Set(only ? MAPS.filter(m => d.containers[m[2]]).map(m => d.containers[m[2]].trophy.id) : []);
   if (only) s.gear[5] = d.items.pack_big;
-  const addXp = n => { s.xp += s.perks.has('xp') ? n * 1.1 : n; const need = () => { const k = s.level - 1; return r.curve[0] + r.curve[1] * k + r.curve[2] * k * k; }; while (s.level < 50 && s.xp >= need()) { s.xp -= need(); s.level++; } };
+  const addXp = n => { s.xp += n * (1 + ((s.perks.has('xp') ? 10 : 0) + d.control.xp) / 100); const need = () => { const k = s.level - 1; return r.curve[0] + r.curve[1] * k + r.curve[2] * k * k; }; while (s.level < 50 && s.xp >= need()) { s.xp -= need(); s.level++; } };
   const earn = n => { s.coins += n; s.earned += n; }, pay = n => { s.coins -= n; s.spent += n; };
   const better = (i, slot) => { const o = s.gear[slot]; return !o || i.rarity > o.rarity || (i.rarity === o.rarity && i.sell > o.sell); };
 
   for (let raid = 1; raid <= (only ? 1 : 100); raid++) {
-    const open = MAPS.filter(m => r.unlock[m[0]] <= s.level);
+    const open = maps.filter(m => r.unlock[m[0]] <= s.level);
     const map = only ? only.map : open[open.length - 1 - Math.min(open.length - 1, rnd() < 0.6 ? 0 : rnd() < 0.6 ? 1 : 2)];
     const level = levelOf(map[0]), idx = MAPS.indexOf(map), boxes = out.boxes[map[1]] ||= d.scene(map[1]).list, stage = r.unlock[map[0]];
     const loot = [], kills = many(A.kills * (1 + idx * 0.08)), boss = rnd() < A.boss;
@@ -205,7 +210,7 @@ const fresh = () => ({ marks: {}, boxes: {}, finds: [0, 0, 0, 0, 0, 0], value: {
 
 // Was eine Karte im Schnitt bringt (Trophäe schon einmal geholt, großer Rucksack).
 function perMap(rev, kind, runs = 600) {
-  const d = load(rev), r = rules(d), rows = MAPS.map(map => ({ map }));
+  const d = load(rev), r = rules(d), rows = MAPS.filter(m => d.has(`Assets/_Project/Scenes/${m[1]}.unity`) && d.containers[m[2]]).map(map => ({ map }));
   for (const row of rows) {
     const o = fresh();
     for (let i = 0; i < runs; i++) play(d, r, { ...ASSUME[kind], death: 0 }, random(5000 + i), o, row);
