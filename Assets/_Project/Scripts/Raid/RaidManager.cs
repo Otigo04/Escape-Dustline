@@ -383,6 +383,7 @@ namespace Dustline.Raid
                     lootValue += (long)stack.Item.SellValue * stack.Count;
             int value = (int)Math.Min(lootValue, int.MaxValue);
             (bool lootRecord, bool killRecord) = TutorialRun ? (false, false) : RaidShowMath.UpdateRecords(state.Stats, extracted, value, Kills);
+            Achievements.AchievementTracker.RaidEnded(this, extracted, value, bossKills);
             int levelBefore = state.Profile.Level, xpBefore = state.Profile.Xp;
 
             state.Profile.AddXp(xp);

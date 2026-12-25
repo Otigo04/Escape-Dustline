@@ -511,6 +511,7 @@ namespace Dustline.UI
                 // upgrades run on real time, so they also finish while the game was closed
                 nextBuildingTick = Time.unscaledTime + 1f;
                 state.Buildings.Complete(BaseBuilding.BuildingService.Now);
+                Achievements.AchievementTracker.Announce(state, !modal.IsOpen && crateShow == null, ShowToast);
             }
             bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && !report.IsOpen && crateShow == null;
             Vector2 auto = WalkInput(walking);
@@ -890,7 +891,7 @@ namespace Dustline.UI
             RefreshCarried();
             campDot.style.display = CampWindow.AnyUpgradeReady(state) || CampWindow.RenownWaiting(state) ? DisplayStyle.Flex : DisplayStyle.None;
             bool waiting = state.TutorialDone && state.CampStep >= (int)CampStep.Done &&
-                (ProfileWindow.JournalWaiting() || ProfileWindow.CodexWaiting(state));
+                (ProfileWindow.JournalWaiting() || ProfileWindow.CodexWaiting(state) || ProfileWindow.AchievementsWaiting(state));
             profileDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
             characterDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
             int quests = Quests.QuestRuntime.Current?.Waiting() ?? 0;

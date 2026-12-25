@@ -4,19 +4,20 @@ using UnityEngine.UIElements;
 
 namespace Dustline.UI
 {
-    // The character screen: name and level, the quest journal (every open quest and Mara's story, QuestsView), the skill
-    // tree (T9), the codex (CodexView), the weapon mastery (MasteryView), the skills that grow by use, and everything the survivor has done so far. The profile card and the
-    // Character button open it; their red dot means something waits in the journal. Styled in Resources/UI/Profile.uss,
-    // the tree in Resources/UI/SkillTree.uss.
+    // The character screen: name and level, the quest journal (every open quest and Mara's story, QuestsView), the achievements
+    // (AchievementsView), the skill tree (T9), the codex (CodexView), the weapon mastery (MasteryView), the skills that grow by
+    // use, and everything the survivor has done so far. The profile card and the Character button open it; their red dot means
+    // something waits in there. Styled in Resources/UI/Profile.uss, the tree in Resources/UI/SkillTree.uss.
     public class ProfileWindow : HubWindow
     {
-        enum Page { Overview, Quests, Codex, Weapons, Tree, Practice, Statistics }
+        enum Page { Overview, Quests, Achievements, Codex, Weapons, Tree, Practice, Statistics }
 
         Page page;
         bool respecArmed;
         QuestsView journal = QuestsView.Journal();
         readonly CodexView codex = new CodexView();
         readonly MasteryView mastery = new MasteryView();
+        readonly AchievementsView achievements = new AchievementsView();
 
         public ProfileWindow(bool skillsFirst = false) => page = skillsFirst ? Page.Tree : Page.Overview;
 
@@ -38,11 +39,16 @@ namespace Dustline.UI
             return book != null && book.Waiting() > 0;
         }
 
-        // The screen at what is waiting: the journal first, then the codex.
+        // An achievement can be claimed.
+        public static bool AchievementsWaiting(Save.GameState state) => state != null && new Achievements.AchievementBook(state).Waiting() > 0;
+
+        // The screen at what is waiting: the journal first, then the achievements and the codex.
         public static ProfileWindow Open(Save.GameState state)
         {
             if (JournalWaiting())
                 return Journal();
+            if (AchievementsWaiting(state))
+                return new ProfileWindow { page = Page.Achievements };
             return CodexWaiting(state) ? new ProfileWindow { page = Page.Codex } : new ProfileWindow();
         }
 
@@ -69,7 +75,7 @@ namespace Dustline.UI
                 var tab = UiKit.Btn(TabName(value), () => { page = value; respecArmed = false; Ctx.Host.Rebuild(); }, "tab");
                 tab.name = "page-" + value.ToString().ToLowerInvariant();
                 tab.EnableInClassList("selected", value == page);
-                if (value != page && (value == Page.Quests && book.Waiting() > 0 || value == Page.Codex && CodexWaiting(Ctx.State)))
+                if (value != page && (value == Page.Quests && book.Waiting() > 0 || value == Page.Codex && CodexWaiting(Ctx.State) || value == Page.Achievements && AchievementsWaiting(Ctx.State)))
                     UiKit.AddDot(tab, "tab-dot");
                 tabs.Add(tab);
             }
@@ -84,6 +90,7 @@ namespace Dustline.UI
             switch (page)
             {
                 case Page.Quests: journal.Build(body, Ctx, null, book); break;
+                case Page.Achievements: achievements.Build(body, Ctx); break;
                 case Page.Codex: codex.Build(body, Ctx); break;
                 case Page.Weapons: mastery.Build(body, Ctx); break;
                 case Page.Tree: BuildTree(body); break;

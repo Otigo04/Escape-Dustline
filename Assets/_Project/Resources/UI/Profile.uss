@@ -4,7 +4,7 @@
 
 /* ----- tabs over the whole width ----- */
 .profile-tabs { flex-wrap: nowrap; flex-shrink: 0; }
-.profile-tabs .tab { flex-grow: 1; min-height: 72px; padding: 8px 14px 14px 14px; align-items: center; justify-content: center; -unity-text-align: middle-center; white-space: nowrap; }
+.profile-tabs .tab { flex-grow: 1; min-height: 72px; margin-right: 6px; padding: 8px 8px 14px 8px; align-items: center; justify-content: center; -unity-text-align: middle-center; white-space: nowrap; }
 
 .profile-page { flex-direction: column; padding-top: 8px; }
 .profile-panel { border-radius: 22px; background-color: rgba(0, 0, 0, 0.26); border-width: 3px; border-color: rgba(240, 206, 160, 0.12); }

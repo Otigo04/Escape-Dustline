@@ -537,6 +537,7 @@ namespace Dustline.UI
                 if (mastery != null)
                     show.Middle.Add(UiKit.Text($"<color=#8CD2FF>{mastery}</color>", "result-quests"));
             }
+            AchievementsView.AddNews(show.Middle);
             if (!manager.TutorialRun)
                 AddNextGoal(show.FootLeft);
             safe.Add(show);
