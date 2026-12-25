@@ -55,6 +55,7 @@ namespace Dustline.Economy
             { "reaper_sickle", (600, 0) }, { "foreman_key", (680, 0) }, { "dynamo_core", (660, 0) }, { "compactor_plate", (660, 0) },
             { "signal_lantern", (660, 0) }, { "powderman_plunger", (700, 0) }, { "mungel_mask", (720, 0) }, { "bullnuss_helmet", (780, 0) },
             { "poacher_whistle", (800, 0) }, { "lampman_lantern", (850, 0) }, { "paulingo_mask", (900, 0) },
+            { "lineman_spurs", (920, 0) }, { "weatherman_barometer", (940, 0) }, { "announcer_microphone", (980, 0) },
         };
 
         // Tags of the items that already exist. New items get their tags where they are built.

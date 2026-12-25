@@ -113,7 +113,8 @@ namespace Dustline.Enemies
             { "oldtown", new[] { BossKind.Bullnuss } },
             { "forest", new[] { BossKind.Poacher } },
             { "checkpoint", new[] { BossKind.Paulingo } },
-            { "mine", new[] { BossKind.Lampman } }
+            { "mine", new[] { BossKind.Lampman } },
+            { "signal", new[] { BossKind.Lineman, BossKind.Weatherman, BossKind.Announcer } }
         };
 
         public static IReadOnlyList<BossKind> On(string mapId) => mapId != null && bosses.TryGetValue(mapId, out BossKind[] list) ? list : System.Array.Empty<BossKind>();
