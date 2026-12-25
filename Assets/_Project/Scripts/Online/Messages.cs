@@ -62,6 +62,8 @@ namespace Dustline.Online
         // unix seconds
         public long savedAt;
         public string json = "";
+        // the studio wrote it in the portal, no device did
+        public bool byAdmin;
     }
 
     [Serializable]

@@ -51,6 +51,7 @@ namespace Dustline.Hub
         // The place the player stands at, or null.
         public HubInteractable Nearest => nearest;
         public PlayerController Player => player;
+        public DodgeAbility Roll { get; private set; }
 
         public event Action ModeChanged;
         public event Action NearestChanged;
@@ -149,6 +150,8 @@ namespace Dustline.Hub
             controller.stepOffset = 0.3f;
 
             player = go.AddComponent<PlayerController>();
+            // before the avatar, which looks for it
+            Roll = go.AddComponent<DodgeAbility>();
             go.AddComponent<PlayerAvatar>().Configure(config.CharacterModel);
             go.SetActive(true);
         }

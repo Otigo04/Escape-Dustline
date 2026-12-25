@@ -47,6 +47,7 @@ namespace Dustline.UI
         VisualElement hud;
         VisualElement safeArea;
         VirtualJoystick joystick;
+        HudButton rollButton;
         Button interactButton;
         Label interactTitle;
         Label interactAction;
@@ -440,6 +441,13 @@ namespace Dustline.UI
             upgradeHere.Add(upgradeHereText);
             hud.Add(upgradeHere);
 
+            // under the round buttons, over the place of "Upgrade"
+            rollButton = new HudButton(HudIcon.Dodge, 132f, new Color(0.36f, 0.78f, 1f), () => hub.Roll.RequestDodge()) { name = "roll" };
+            rollButton.style.position = Position.Absolute;
+            rollButton.style.right = 4f;
+            rollButton.style.bottom = 500f;
+            hud.Add(rollButton);
+
             var bar = UiKit.Div("menu-bar");
             bar.Add(MenuButton("ui_storage", "Inventory", () => OpenWindow(new StorageWindow(ctx))));
             bar.Add(MenuButton("ui_gear", "Gear", () => OpenWindow(new EquipmentWindow())));
@@ -453,6 +461,8 @@ namespace Dustline.UI
             shopButton = MenuButton("ui_build", "Shop", () => OpenShop(null));
             bar.Add(shopButton);
             hud.Add(bar);
+            // the space key rolls: it must not press the button that was clicked last
+            hud.Query<Button>().ForEach(b => b.focusable = false);
         }
 
         Label AddChip(VisualElement parent, string icon, string cls)
@@ -538,6 +548,10 @@ namespace Dustline.UI
             }
             bool walking = hub.Mode == HubMode.Explore && !modal.IsOpen && !report.IsOpen && crateShow == null;
             Vector2 auto = WalkInput(walking);
+            // letters typed into a window are no rolls
+            hub.Roll.enabled = walking;
+            rollButton.style.display = walking ? DisplayStyle.Flex : DisplayStyle.None;
+            rollButton.SetCooldown(hub.Roll.CooldownRemaining / Mathf.Max(0.1f, hub.Roll.Cooldown));
             // two fingers zoom, the stick lets go meanwhile
             if (cameraController.Pinch.Active)
                 joystick.Cancel();

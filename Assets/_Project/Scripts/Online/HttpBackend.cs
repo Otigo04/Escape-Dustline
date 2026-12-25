@@ -93,6 +93,8 @@ namespace Dustline.Online
                 Url = root + "/v2/account/authenticate/device?create=true", Authorization = basic, Body = JsonUtility.ToJson(new DeviceIn { id = device })
             });
             if (answer.Status != 200)
+                Debug.LogWarning($"[Online] sign in: http {answer.Status}");
+            if (answer.Status != 200)
                 return RpcResult<AccountInfo>.Bad(answer.Status == 403 ? Codes.Banned : CodeOf(answer.Status));
 
             var session = JsonUtility.FromJson<SessionOut>(answer.Body);
@@ -124,7 +126,11 @@ namespace Dustline.Online
                 token = null;
             }
             if (answer.Status != 200)
+            {
+                // for the log of a tester: what failed and how, never who
+                Debug.LogWarning($"[Online] {rpc}: http {answer.Status}");
                 return RpcResult<TOut>.Bad(CodeOf(answer.Status));
+            }
 
             var reply = JsonUtility.FromJson<Reply<TOut>>(JsonUtility.FromJson<Text>(answer.Body).payload);
             if (reply == null || !reply.ok && string.IsNullOrEmpty(reply.code))
@@ -132,8 +138,10 @@ namespace Dustline.Online
             return reply.ok ? RpcResult<TOut>.Good(reply.data, reply.serverTime) : RpcResult<TOut>.Bad(reply.code, reply.serverTime);
         }
 
-        // Too many calls, a broken server and no answer are all the same for the player: try again later.
-        static string CodeOf(long status) => status == 413 ? Codes.TooBig : status == 404 ? Codes.Unknown : Codes.NoConnection;
+        // Only without a server the line counts as lost: no answer, a sign-in that does not hold, a server that starts again
+        // behind its door (502 to 504). One request that fails must not send the player out of the camp.
+        static string CodeOf(long status) => status == 413 ? Codes.TooBig : status == 404 ? Codes.Unknown : status == 429 ? Codes.Busy
+            : status == 0 || status == 401 || status >= 502 && status <= 504 ? Codes.NoConnection : Codes.ServerError;
 
         // Nakama wants the request as a text inside of json.
         static string Quote(string json)

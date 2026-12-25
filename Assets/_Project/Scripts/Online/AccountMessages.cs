@@ -31,5 +31,7 @@ namespace Dustline.Online
     public sealed class PresenceOut
     {
         public Banner banner = new Banner();
+        // the revision of the save on the server, 0: it does not say. Higher than the own one: somebody changed the save.
+        public int saveRev;
     }
 }

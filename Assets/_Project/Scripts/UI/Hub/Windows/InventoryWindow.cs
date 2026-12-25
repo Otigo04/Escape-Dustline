@@ -884,7 +884,9 @@ namespace Dustline.UI
             mineTitle.text = PackName(Gear);
             mineInfo.text = $"{mine.UsedCells} / {mine.Capacity}";
             mineInfo.EnableInClassList("full", mine.UsedCells >= mine.Capacity);
-            otherInfo.text = OtherScrolls ? $"{other.UsedCells} / {other.Capacity}" : Loot != null && !Loot.FullyRevealed ? "Searching..." : "";
+            otherInfo.text = OtherScrolls ? $"{other.UsedCells} / {other.Capacity}" : Loot != null ? "Searching..." : "";
+            // keeps its place when it is done, or "Take all" would jump away under the finger
+            otherInfo.style.visibility = OtherScrolls || Loot != null && !Loot.FullyRevealed ? Visibility.Visible : Visibility.Hidden;
             PaintDetail();
         }
 

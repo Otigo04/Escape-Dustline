@@ -144,7 +144,7 @@ namespace Dustline.Online
                 case Rpc.Presence:
                     me.Presence = (Presence)data;
                     me.Presence.since = Now;
-                    return new PresenceOut { banner = Banner };
+                    return new PresenceOut { banner = Banner, saveRev = me.Save.rev };
                 case Rpc.AccountDelete:
                     if (!((DeleteIn)data).confirm)
                         error = Codes.BadInput;

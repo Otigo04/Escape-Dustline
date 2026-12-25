@@ -32,6 +32,8 @@ namespace Dustline.Online
         public const string NoConnection = "NO_CONNECTION";
         // the server is older than the game and does not know this request; the line is fine
         public const string Unknown = "UNKNOWN_REQUEST";
+        // the server stumbled over this one request; the line is fine
+        public const string ServerError = "SERVER_ERROR";
 
         public const string Conflict = "CONFLICT", TooOld = "UPDATE_REQUIRED", Maintenance = "MAINTENANCE", Banned = "BANNED";
         public const string OtherDevice = "OTHER_DEVICE", BadInput = "BAD_INPUT", TooBig = "TOO_BIG", ProgressLost = "PROGRESS_LOST";

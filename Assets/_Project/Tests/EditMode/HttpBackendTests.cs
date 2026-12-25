@@ -91,9 +91,20 @@ namespace Dustline.Tests
             Assert.AreEqual(5, result.ServerTime);
         }
 
+        // a server from before these two fields
+        [Test]
+        public void MissingFields_MeanNothing()
+        {
+            backend.SignIn("abc").Wait();
+            server = c => Ok("{\"banner\":{\"id\":\"\",\"text\":\"\",\"until\":0}}");
+            Assert.AreEqual(0, backend.Call<Presence, PresenceOut>(Rpc.Presence, new Presence(), "x").Result.Data.saveRev);
+            server = c => Ok("{\"rev\":4}");
+            Assert.IsFalse(backend.Call<Nothing, SaveOut>(Rpc.SaveGet, new Nothing(), "x").Result.Data.byAdmin);
+        }
+
         [TestCase(0, Codes.NoConnection)]
-        [TestCase(429, Codes.NoConnection)]
-        [TestCase(500, Codes.NoConnection)]
+        [TestCase(429, Codes.Busy)]
+        [TestCase(500, Codes.ServerError)]
         [TestCase(502, Codes.NoConnection)]
         [TestCase(413, Codes.TooBig)]
         [TestCase(404, Codes.Unknown)]

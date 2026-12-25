@@ -130,6 +130,7 @@ namespace Dustline.Online
         {
             switch (code)
             {
+                case Codes.ServerError: return "The server had a problem. Try again";
                 case Codes.NoConnection: return "No connection";
                 case Codes.BadInput: return "That is no player code. It looks like #K7M2XP";
                 case Codes.Self: return "That is your own code";

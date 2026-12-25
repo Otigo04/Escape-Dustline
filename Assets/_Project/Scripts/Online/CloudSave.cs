@@ -157,6 +157,9 @@ namespace Dustline.Online
                 dueAt = time + UploadAfter;
         }
 
+        // The server holds a newer save than the last one this device knows of.
+        public bool Behind(int serverRev) => !sending && !InConflict && Mark.userId == session.UserId && serverRev > Mark.rev;
+
         public bool Due(float time) => !sending && !InConflict && Mark.pending && session.IsOnline && time >= dueAt;
 
         // At once: after a raid, after a purchase, when the app goes to the background.
@@ -189,7 +192,7 @@ namespace Dustline.Online
                         answer = await Send(json, saveVersion, there.Data.rev, false);
                     }
                 }
-                if (answer.Code != Codes.NoConnection)
+                if (answer.Code != Codes.NoConnection && answer.Code != Codes.ServerError && answer.Code != Codes.Busy)
                     openOp = openJson = null;
                 if (answer.Ok)
                 {

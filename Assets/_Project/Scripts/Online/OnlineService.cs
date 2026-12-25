@@ -36,6 +36,8 @@ namespace Dustline.Online
         bool playing, comparing;
         // the line was gone or the app away: another device may have played, or the server holds a save from the portal
         bool recheck;
+        // the portal changed the save while the player stood in the camp: nothing worth asking for is lost
+        bool byPortal;
         // a server that refuses to answer is not asked again at once
         const float ComparePause = 5f;
         float compareAt;
@@ -94,6 +96,8 @@ namespace Dustline.Online
             Cloud.Tick(time);
             Bugs.Tick(time);
 
+            campSince = !InCamp || UI.LoadingScreen.Showing ? -1f : campSince < 0f ? time : campSince;
+
             if (!playing)
             {
                 if (Session.IsOnline && !comparing && !screen.Asking && time >= compareAt)
@@ -142,7 +146,7 @@ namespace Dustline.Online
         }
 
         // requests of others show up in the camp without opening the window
-        const float FriendsEvery = 60f;
+        const float FriendsEvery = 20f;
         // the red dot for new messages; an open chat asks far more often
         const float ChatEvery = 30f;
         const string ChatSeen = "Dustline.ChatSeen";
@@ -151,6 +155,8 @@ namespace Dustline.Online
         public static bool ChatOn => GameSession.IsLoaded && GameSession.Current.Settings.clanChat;
         // the server takes a player for gone after 150 s of silence
         const float PlaceEvery = 60f;
+        // in the camp more often: the answer also tells whether somebody changed the save
+        const float CampEvery = 20f;
         float nextTell, nextFriends, placeAgain, nameAgain;
         bool telling;
         string toldPlace, notice;
@@ -189,7 +195,12 @@ namespace Dustline.Online
                 {
                     banners.Take(answer.Data.banner);
                     toldPlace = key;
-                    placeAgain = time + PlaceEvery;
+                    placeAgain = time + (InCamp ? CampEvery : PlaceEvery);
+                    if (!recheck && !comparing && Cloud.Behind(answer.Data.saveRev))
+                    {
+                        recheck = true;
+                        byPortal = AtHome;
+                    }
                 }
             }
             finally
@@ -246,7 +257,7 @@ namespace Dustline.Online
                         AskPlayer(local);
                         return;
                     case CloudChoice.TakeServer:
-                        Cloud.TakeServer();
+                        TakeServer(Cloud);
                         break;
                     case CloudChoice.Upload:
                         await Cloud.Upload(JsonUtility.ToJson(local, true), SaveData.CurrentVersion);
@@ -278,7 +289,7 @@ namespace Dustline.Online
                 }
             }
             else
-                Cloud.TakeServer();
+                TakeServer(Cloud);
 
             if (!playing)
                 StartGame();
@@ -286,6 +297,14 @@ namespace Dustline.Online
                 Greet(GameSession.Current);
             else
                 LoadAgain();
+        }
+
+        // The save of the server counts from now on. Something may have loaded the old one long before (the settings do at the
+        // very start): without forgetting it the game would go on with it and send it up over the new one.
+        public static void TakeServer(CloudSave cloud)
+        {
+            cloud.TakeServer();
+            GameSession.Reset();
         }
 
         // The camp runs already: start it again with the save that counts now.
@@ -310,13 +329,22 @@ namespace Dustline.Online
                 if (choice == null || !InCamp)
                     return;
                 recheck = false;
+                bool silent = byPortal && Cloud.Server.byAdmin && choice != CloudChoice.UpdateGame && choice != CloudChoice.KeepLocal;
+                byPortal = false;
+                if (silent)
+                {
+                    TakeServer(Cloud);
+                    notice = "Your camp was updated by the studio";
+                    LoadAgain();
+                    return;
+                }
                 switch (choice)
                 {
                     case CloudChoice.UpdateGame:
                         screen.UpdateNeeded();
                         return;
                     case CloudChoice.TakeServer when !GameSession.IsDirty && !Cloud.Mark.pending:
-                        Cloud.TakeServer();
+                        TakeServer(Cloud);
                         LoadAgain();
                         return;
                     // changed while the answer was on its way
@@ -389,7 +417,17 @@ namespace Dustline.Online
         }
 
         // settled in the camp, a raid goes on
-        void OnConflict() => recheck = playing;
+        void OnConflict()
+        {
+            if (!recheck)
+                byPortal = AtHome;
+            recheck = playing;
+        }
+
+        // Long enough in the camp that the loot of the last raid has gone up. Before that a change in the portal is asked about.
+        const float Unpacked = 45f;
+        float campSince = -1f;
+        bool AtHome => InCamp && campSince >= 0f && Time.realtimeSinceStartup - campSince >= Unpacked;
 
         void AskPlayer(SaveData local) =>
             screen.Ask(local, JsonUtility.FromJson<SaveData>(Cloud.Server.json), Cloud.Server.savedAt, mine => _ = Chosen(mine, local));

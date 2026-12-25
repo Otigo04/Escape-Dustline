@@ -114,6 +114,9 @@ namespace Dustline.Tests
             Connect("b");
             Assert.AreEqual(Codes.OtherDevice, old.Friends.Load().Result);
             Assert.AreEqual(OnlineState.OtherDevice, old.Session.State);
+            // nothing happens by itself, or two phones would throw each other out for ever
+            old.Session.Connect().Wait();
+            Assert.AreEqual(OnlineState.OtherDevice, old.Session.State);
         }
 
         [Test]
@@ -140,6 +143,55 @@ namespace Dustline.Tests
             Assert.IsTrue(phone.Cloud.Upload(Json(10), Version).Result);
             Assert.AreEqual(1, server.Find(phone.Session.UserId).Save.rev);
             Assert.AreEqual(1, phone.Cloud.Mark.rev);
+        }
+
+        // a tap while the line is down asks at once instead of saying "No connection" until the next try
+        [Test]
+        public void RequestWithoutALine_BringsItBack()
+        {
+            Phone phone = Connect("a");
+            phone.Line.Down = true;
+            Assert.AreEqual(Codes.NoConnection, phone.Friends.Load().Result);
+            Assert.AreEqual(OnlineState.Offline, phone.Session.State);
+            phone.Line.Down = false;
+            Assert.IsNull(phone.Friends.Load().Result);
+            Assert.IsTrue(phone.Session.IsOnline);
+        }
+
+        // gold given in the portal
+        [Test]
+        public void ChangeInThePortal_IsNoticed_OnlyOnce()
+        {
+            Phone phone = Connect("a");
+            Assert.IsTrue(phone.Cloud.Upload(Json(500), Version).Result);
+            int Rev() => phone.Session.Send<Presence, PresenceOut>(Rpc.Presence, new Presence { state = Presence.Camp }).Result.Data.saveRev;
+            Assert.IsFalse(phone.Cloud.Behind(Rev()), "the own save is not news");
+            server.Find(phone.Session.UserId).Save = new SaveOut { rev = 2, saveVersion = Version, json = Json(501), byAdmin = true };
+            Assert.IsTrue(phone.Cloud.Behind(Rev()));
+            Assert.IsFalse(phone.Cloud.Behind(0), "an older server does not say");
+            Assert.AreEqual(CloudChoice.TakeServer, phone.Cloud.Compare(true, true, Version).Result);
+            Assert.IsTrue(phone.Cloud.Server.byAdmin);
+            phone.Cloud.TakeServer();
+            Assert.IsFalse(phone.Cloud.Behind(Rev()));
+        }
+
+        // the settings load the save at the very start, long before the server has answered
+        [Test]
+        public void SaveOfTheServer_ReplacesTheOneInMemory()
+        {
+            Phone phone = Connect("a");
+            Assert.IsTrue(phone.Cloud.Upload(Json(500), Version).Result);
+            GameSession.Use(GameState.CreateNew());
+            try
+            {
+                phone.Cloud.Compare(true, true, Version).Wait();
+                OnlineService.TakeServer(phone.Cloud);
+                Assert.IsFalse(GameSession.IsLoaded);
+            }
+            finally
+            {
+                GameSession.Reset();
+            }
         }
 
         [TestCase("0.7.0", "0.7.0", false)]
@@ -281,10 +333,6 @@ namespace Dustline.Tests
             me.DeviceNow = "";
             Assert.AreEqual(Codes.OtherDevice, phone.Session.Send<Nothing, SaveOut>(Rpc.SaveGet, new Nothing()).Result.Code);
             Assert.AreEqual(OnlineState.OtherDevice, phone.Session.State);
-            // nothing happens by itself
-            phone.Session.Connect().Wait();
-            Assert.AreEqual(OnlineState.OtherDevice, phone.Session.State);
-
             phone.Session.TakeBack().Wait();
             Assert.IsTrue(phone.Session.IsOnline);
             Assert.AreEqual(CloudChoice.TakeServer, phone.Cloud.Compare(true, true, Version).Result);

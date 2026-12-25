@@ -13,6 +13,9 @@ namespace Dustline.Online
         static readonly float[] Pauses = { 1f, 2f, 4f, 8f, 15f, 30f };
         // tries of one request with the same opId before the caller gets the answer NO_CONNECTION
         const int Tries = 3;
+        // a request made while the line is just coming back waits for it: so many looks, so far apart
+        const int Looks = 24;
+        const float LookEvery = 0.25f;
 
         readonly IBackend backend;
         readonly string deviceId, version, platform;
@@ -105,7 +108,7 @@ namespace Dustline.Online
         // One request. Without an answer it is sent again with the same opId, so it never counts twice.
         public async Task<RpcResult<TOut>> Send<TIn, TOut>(string rpc, TIn data, string opId = null) where TOut : class
         {
-            if (!IsOnline)
+            if (!IsOnline && !await LineBack())
                 return RpcResult<TOut>.Bad(Codes.NoConnection);
 
             string op = opId ?? NewOp();
@@ -121,6 +124,16 @@ namespace Dustline.Online
             if (!answer.Ok && ClosesLine(answer.Code))
                 Fail(answer.Code);
             return answer;
+        }
+
+        // Somebody wants something now: no waiting for the next try.
+        async Task<bool> LineBack()
+        {
+            if (State == OnlineState.Offline)
+                await Connect();
+            for (int i = 0; i < Looks && State == OnlineState.Connecting; i++)
+                await wait(LookEvery);
+            return IsOnline;
         }
 
         // For big things nobody waits for (bug reports): one try, and no answer does not count as a lost line.
@@ -148,14 +161,16 @@ namespace Dustline.Online
             {
                 return await call() ?? RpcResult<T>.Bad(Codes.NoConnection);
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                UnityEngine.Debug.LogWarning($"[Online] {typeof(T).Name}: {e.GetType().Name} {e.Message}");
                 return RpcResult<T>.Bad(Codes.NoConnection);
             }
         }
 
         void Fail(string code)
         {
+            UnityEngine.Debug.LogWarning($"[Online] line closed: {code}");
             nextTry = now + Pauses[Math.Min(failed, Pauses.Length - 1)];
             failed++;
             Set(code == Codes.TooOld ? OnlineState.UpdateRequired
