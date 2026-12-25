@@ -10,10 +10,13 @@ const PORT = 7360, HOURS = 12;
 const RPCS = new Set(["admin_overview", "admin_live_list", "admin_player_find", "admin_player_get", "admin_save_restore",
     "admin_account_flag", "admin_account_logout", "admin_service", "admin_log",
     "admin_mail_send", "admin_mail_list", "admin_mail_recall",
-    "admin_report_list", "admin_report_close", "admin_account_name", "admin_account_delete", "admin_clan_find", "admin_clan_get", "admin_clan_set"]);
-const FILES: Record<string, string> = { "/": "index.html", "/app.js": "app.js", "/style.css": "style.css" };
-const TYPES: Record<string, string> = { html: "text/html", js: "text/javascript", css: "text/css" };
-const pages = Object.fromEntries(Object.entries(FILES).map(([path, file]) => [path, { type: TYPES[file.split(".").pop()!], body: readFileSync(new URL("public/" + file, import.meta.url)) }]));
+    "admin_report_list", "admin_report_close", "admin_account_name", "admin_account_delete", "admin_clan_find", "admin_clan_get", "admin_clan_set",
+    "admin_save_edit", "admin_copy_get", "admin_note_set", "admin_account_export", "admin_user_list", "admin_user_change", "admin_banner"]);
+const TYPES: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json; charset=utf-8", webp: "image/webp", woff2: "font/woff2" };
+// Everything in public/, read once at the start. Only what is in here can be asked for, so no path can lead out of the folder.
+const PUBLIC = new URL("public/", import.meta.url);
+const pages = Object.fromEntries((readdirSync(PUBLIC, { recursive: true }) as string[]).map((f) => f.replaceAll("\\", "/")).filter((f) => TYPES[f.split(".").pop()!])
+    .map((f) => ["/" + (f === "index.html" ? "" : f), { type: TYPES[f.split(".").pop()!], body: readFileSync(new URL(f, PUBLIC)), cache: /\.(webp|woff2)$/.test(f) ? "max-age=86400" : "no-cache" }]));
 
 type Session = { name: string, role: string, until: number };
 const sessions = new Map<string, Session>();
@@ -83,7 +86,7 @@ function lastBackup(): number {
 }
 
 createServer(async (req, res) => {
-    res.setHeader("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'");
+    res.setHeader("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'");
     res.setHeader("x-content-type-options", "nosniff");
     res.setHeader("referrer-policy", "no-referrer");
     try {
@@ -92,7 +95,7 @@ createServer(async (req, res) => {
             return answer(res, 421, { ok: false, code: "WRONG_HOST" });
         const path = (req.url ?? "/").split("?")[0];
         if (req.method === "GET" && Object.hasOwn(pages, path)) {
-            res.writeHead(200, { "content-type": pages[path].type + "; charset=utf-8", "cache-control": "no-cache" }).end(pages[path].body);
+            res.writeHead(200, { "content-type": pages[path].type, "cache-control": pages[path].cache }).end(pages[path].body);
             return;
         }
         // Another site can neither set this header nor send the cookie.

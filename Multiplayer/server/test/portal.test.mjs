@@ -43,7 +43,11 @@ test("the page itself is served with a strict policy, other files are not", asyn
     const page = await send("/", { method: "GET" });
     assert.equal(page.status, 200);
     assert.match(page.headers["content-security-policy"], /default-src 'none'; script-src 'self'/);
-    for (const path of ["/server.ts", "/../server.ts", "/constructor", "/api/me"])
+    for (const [path, type] of [["/app.js", "text/javascript"], ["/game/logo.webp", "image/webp"], ["/game/fonts/bebas.woff2", "font/woff2"], ["/game/catalog.json", "application/json"]]) {
+        const file = await send(path, { method: "GET" });
+        assert.ok(file.status === 200 && file.headers["content-type"].startsWith(type), path);
+    }
+    for (const path of ["/game", "/game/", "/game/../../server.ts", "/%2e%2e/server.ts", "/index.html", "/server.ts", "/../server.ts", "/constructor", "/api/me"])
         assert.equal((await send(path, { method: "GET" })).status, 404, path);
 });
 

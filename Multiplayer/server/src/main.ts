@@ -46,6 +46,13 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRpc("admin_clan_find", rpcAdminClanFind);
     initializer.registerRpc("admin_clan_get", rpcAdminClanGet);
     initializer.registerRpc("admin_clan_set", rpcAdminClanSet);
+    initializer.registerRpc("admin_save_edit", rpcAdminSaveEdit);
+    initializer.registerRpc("admin_copy_get", rpcAdminCopyGet);
+    initializer.registerRpc("admin_note_set", rpcAdminNoteSet);
+    initializer.registerRpc("admin_account_export", rpcAdminAccountExport);
+    initializer.registerRpc("admin_user_list", rpcAdminUserList);
+    initializer.registerRpc("admin_user_change", rpcAdminUserChange);
+    initializer.registerRpc("admin_banner", rpcAdminBanner);
     initializer.registerRpc("admin_overview", rpcAdminOverview);
     initializer.registerRpc("admin_live_list", rpcAdminLiveList);
     initializer.registerRpc("admin_player_find", rpcAdminPlayerFind);

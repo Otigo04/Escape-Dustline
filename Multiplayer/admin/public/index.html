@@ -4,16 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dustline Portal</title>
+<link rel="icon" href="/game/app.webp">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header id="top" hidden>
-  <a class="brand" href="#/">DUSTLINE</a>
-  <nav id="nav" aria-label="Bereiche"></nav>
-  <div class="who"><span id="who"></span><button id="out" class="quiet">Abmelden</button></div>
-</header>
-<main id="page"></main>
+<div id="shell" hidden>
+  <aside id="side">
+    <a class="logo" href="#/"><img src="/game/logo.webp" alt="Escape Dustline" width="180" height="109"></a>
+    <nav id="nav" aria-label="Bereiche"></nav>
+    <div class="who"><span id="who"></span><button id="out" class="quiet">Abmelden</button></div>
+  </aside>
+  <div id="work">
+    <form id="find" role="search"><input id="findtext" type="search" placeholder="Spieler suchen: Name oder Code (Taste /)" aria-label="Spieler suchen"></form>
+    <main id="page"></main>
+  </div>
+</div>
+<div id="door" hidden></div>
+<div id="bar" hidden></div>
 <dialog id="dialog"></dialog>
+<dialog id="picker"></dialog>
+<div id="tip" hidden></div>
 <div id="toast" role="status"></div>
 <script type="module" src="/app.js"></script>
 </body>

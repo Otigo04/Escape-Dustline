@@ -5,7 +5,7 @@
   "description": "Nakama modules of Dustline",
   "scripts": {
     "build": "tsc",
-    "test": "tsc && node --test test/unit.test.mjs test/save.test.mjs"
+    "test": "tsc && node --test test/unit.test.mjs test/save.test.mjs test/edits.test.mjs"
   },
   "devDependencies": {
     "nakama-runtime": "https://github.com/heroiclabs/nakama-common/archive/refs/tags/v1.50.0.tar.gz",

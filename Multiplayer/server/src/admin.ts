@@ -3,9 +3,9 @@
 
 const FOREVER = 253402300799;
 const ROLES: { [role: string]: string[] } = {
-    owner: ["view", "restore", "ban", "banLong", "logout", "tester", "service", "log", "mail", "mailAll", "gift", "chat", "clan", "delete"],
-    support: ["view", "restore", "ban", "logout", "log", "mail", "chat"],
-    moderation: ["view", "ban", "mail", "chat"],
+    owner: ["view", "restore", "ban", "banLong", "logout", "tester", "service", "log", "mail", "mailAll", "gift", "chat", "clan", "delete", "edit", "note", "admins"],
+    support: ["view", "restore", "ban", "logout", "log", "mail", "chat", "note"],
+    moderation: ["view", "ban", "mail", "chat", "note"],
     read: ["view"]
 };
 
@@ -51,6 +51,8 @@ function logLine(nk: nkruntime.Nakama, call: { admin: string, reason: string }, 
 const PLAYER_ROWS = "select u.id::text as id, u.username, coalesce(u.display_name, '') as name, extract(epoch from u.create_time)::bigint as created,"
     + " coalesce((c.value->>'level')::int, 1) as level, coalesce(extract(epoch from greatest(c.update_time, d.update_time))::bigint, 0) as seen,"
     + " coalesce(d.value->>'version', '') as version, coalesce(d.value->>'platform', '') as platform,"
+    + " coalesce((c.value->>'coins')::bigint, 0) as coins, coalesce((c.value->>'crystals')::bigint, 0) as crystals, coalesce((c.value->>'raids')::bigint, 0) as raids,"
+    + " coalesce((c.value->>'kills')::bigint, 0) as kills, coalesce((f.value->>'mutedUntil')::bigint, 0) as muted,"
     + " coalesce((f.value->>'bannedUntil')::bigint, 0) as banned, coalesce((f.value->>'tester')::bool, false) as tester"
     + " from users u"
     + " left join storage c on c.collection = 'card' and c.key = 'main' and c.user_id = u.id"
@@ -62,7 +64,8 @@ function showPlayer(nk: nkruntime.Nakama): (row: any) => any {
     return function (r) {
         return {
             userId: r.id, code: "#" + r.username, name: r.name, level: Number(r.level), created: Number(r.created), lastSeen: Number(r.seen), version: r.version,
-            platform: r.platform, bannedUntil: Number(r.banned), tester: !!r.tester, presence: presenceOf(nk, r.id)
+            platform: r.platform, bannedUntil: Number(r.banned), mutedUntil: Number(r.muted), tester: !!r.tester,
+            coins: Number(r.coins), crystals: Number(r.crystals), raids: Number(r.raids), kills: Number(r.kills), presence: presenceOf(nk, r.id)
         };
     };
 }
@@ -93,7 +96,9 @@ function rpcAdminOverview(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     });
     return success({
         online: online.length, states: states, maps: maps, players: Number(n.players), newToday: Number(n.fresh), activeToday: Number(n.active),
-        activeWeek: Number(n.week), databaseBytes: Number(n.bytes), openReports: openReports(nk), service: serviceOf(nk)
+        activeWeek: Number(n.week), databaseBytes: Number(n.bytes), openReports: openReports(nk), banner: bannerOf(nk), days: lastDays(nk),
+        refused: Number(nk.sqlQuery("select count(*) as n from storage where collection = 'save_refused' and update_time > now() - interval '7 days'")[0].n),
+        latest: may(call.role, "log") ? logRows(nk, "", 6, 0) : [], service: serviceOf(nk)
     });
 }
 
@@ -102,7 +107,14 @@ function rpcAdminLiveList(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     return call.error ? failure(call.error) : success({ players: onlinePlayers(nk) });
 }
 
-// By code, account id or part of the name. Empty: who was here last.
+const PLAYER_FILTERS: { [name: string]: string } = {
+    all: "", banned: " and (f.value->>'bannedUntil')::bigint > extract(epoch from now())", muted: " and (f.value->>'mutedUntil')::bigint > extract(epoch from now())",
+    tester: " and (f.value->>'tester')::bool", fresh: " and u.create_time > now() - interval '7 days'", away: " and greatest(c.update_time, d.update_time) < now() - interval '14 days'",
+    refused: " and exists (select 1 from storage x where x.collection = 'save_refused' and x.user_id = u.id)", noted: " and exists (select 1 from storage x where x.collection = 'admin_note' and x.user_id = u.id and x.value->>'text' <> '')"
+};
+const PLAYER_ORDERS = ["seen", "level", "coins", "crystals", "raids", "kills", "created"];
+
+// By code, account id or part of the name, with a filter and an order. Nothing given: who was here last.
 function rpcAdminPlayerFind(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     const call = adminEnter(ctx, nk, payload, "view", false);
     if (call.error)
@@ -110,6 +122,8 @@ function rpcAdminPlayerFind(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
     const text = typeof call.data.text === "string" ? call.data.text.trim().substring(0, 64) : "";
     const page = isCount(call.data.page) ? Math.min(call.data.page, 1000) : 0;
     const code = text.replace(/^#/, "").toUpperCase();
+    const filter = Object.prototype.hasOwnProperty.call(PLAYER_FILTERS, call.data.filter) ? PLAYER_FILTERS[call.data.filter] : "";
+    const order = PLAYER_ORDERS.indexOf(call.data.order) >= 0 ? call.data.order : "seen";
     let where = "", args: any[] = [];
     if (isGuid(text)) {
         where = " and u.id = $1::uuid";
@@ -118,7 +132,7 @@ function rpcAdminPlayerFind(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
         where = " and (u.username = $1 or u.display_name ilike $2)";
         args = [code, "%" + text.replace(/[\\%_]/g, "\\$&") + "%"];
     }
-    const rows = nk.sqlQuery(PLAYER_ROWS + where + " order by seen desc, u.id limit 51 offset " + page * 50, args);
+    const rows = nk.sqlQuery(PLAYER_ROWS + where + filter + " order by " + order + " desc, u.id limit 51 offset " + page * 50, args);
     return success({ players: rows.slice(0, 50).map(showPlayer(nk)), more: rows.length > 50 });
 }
 
@@ -142,9 +156,15 @@ function rpcAdminPlayerGet(ctx: nkruntime.Context, logger: nkruntime.Logger, nk:
     return success({
         player: showPlayer(nk)(rows[0]), flags: flagsFrom((readOne(nk, "flags", "main", id) || { value: null }).value),
         save: save ? { rev: save.rev, saveVersion: save.saveVersion, clientVersion: save.clientVersion, savedAt: save.savedAt, json: save.json } : null,
-        copies: copies, clan: clanState(nk, id).clan, deleteAt: deleteAtOf(nk, id),
+        copies: copies, letters: lettersOf(nk, id, Number(rows[0].created)), note: (readOne(nk, "admin_note", "main", id) || { value: null }).value, refused: refusedOf(nk, id), clan: clanState(nk, id).clan, deleteAt: deleteAtOf(nk, id),
         friends: friendsOf(nk, id), log: may(call.role, "log") ? logRows(nk, id, 50, 0) : []
     });
+}
+
+// The last upload the server did not take because it had lost so much progress.
+function refusedOf(nk: nkruntime.Nakama, id: string): any {
+    const found = readOne(nk, "save_refused", "last", id);
+    return found ? { at: found.value.at, clientVersion: found.value.clientVersion, totalXp: progressOf(found.value.json) || 0 } : null;
 }
 
 // Puts an older copy back. The current save becomes a copy itself, so this can be undone the same way.
@@ -158,26 +178,11 @@ function rpcAdminSaveRestore(ctx: nkruntime.Context, logger: nkruntime.Logger, n
     const found = readOne(nk, "save", "main", id), copy = readOne(nk, "save_history", call.data.copy, id);
     if (!found || !copy)
         return failure("NOT_FOUND");
-    const now = serverTime();
+    if (inRaid(nk, id))
+        return failure("IN_RAID");
     const current = found.value as StoredSave, old = copy.value as StoredSave;
-    const next: StoredSave = { rev: current.rev + 1, saveVersion: old.saveVersion, clientVersion: old.clientVersion, savedAt: now, deviceId: "admin", json: old.json, ops: current.ops };
-    try {
-        nk.storageWrite([
-            secret("save", "main", id, next, found.version),
-            secret("save_history", "admin-" + ("000000000" + current.rev).slice(-10), id, current),
-            cardOf(id, old.json, now),
-            // The game has to sign in again and then finds the new save. Otherwise it would go on with its own.
-            secret("session", "device", id, { id: "", since: now }),
-            logLine(nk, call, "save_restore", id, { rev: current.rev, savedAt: current.savedAt }, { rev: next.rev, copy: call.data.copy, savedAt: old.savedAt })
-        ]);
-    } catch (e) {
-        // the player saved in this very moment
-        const other = readOne(nk, "save", "main", id);
-        if (other && other.version !== found.version)
-            return failure("BUSY");
-        throw e;
-    }
-    return success({ rev: next.rev });
+    const refused = replaceSave(nk, call, id, found, old, "save_restore", { rev: current.rev, savedAt: current.savedAt }, { rev: current.rev + 1, copy: call.data.copy, savedAt: old.savedAt });
+    return refused ? failure(refused) : success({ rev: current.rev + 1 });
 }
 
 function rpcAdminAccountFlag(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {

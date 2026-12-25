@@ -231,7 +231,9 @@ test("admin: every role against every action, and never a player", async () => {
         ["admin_service", service, "owner"], ["admin_log", {}, "owner support"], ["admin_mail_list", {}, "owner support moderation read"],
         ["admin_report_list", {}, "owner support moderation"], ["admin_report_close", { key: "x", action: "ok" }, "owner support moderation"], ["admin_account_name", { userId: NOBODY }, "owner support moderation"],
         ["admin_account_flag", { userId: id, muteHours: 0 }, "owner support moderation"], ["admin_clan_find", {}, "owner support moderation read"], ["admin_clan_get", { id: NOBODY }, "owner support moderation read"],
-        ["admin_clan_set", { id: NOBODY }, "owner"], ["admin_account_delete", { userId: NOBODY, days: 14 }, "owner"], ["admin_mail_recall", { id: "srv-000000000000" }, "owner"], ["admin_mail_send", letterTo([NOBODY]), "owner support moderation"],
+        ["admin_clan_set", { id: NOBODY }, "owner"], ["admin_account_delete", { userId: NOBODY, days: 14 }, "owner"], ["admin_save_edit", { userId: NOBODY, rev: 1, steps: [{ do: "finish" }] }, "owner"],
+        ["admin_copy_get", { userId: NOBODY, copy: "x" }, "owner support moderation read"], ["admin_note_set", { userId: NOBODY, text: "" }, "owner support moderation"], ["admin_account_export", { userId: NOBODY }, "owner"],
+        ["admin_user_list", {}, "owner"], ["admin_user_change", { name: "nobody" }, "owner"], ["admin_banner", { text: "a\nb" }, "owner"], ["admin_mail_recall", { id: "srv-000000000000" }, "owner"], ["admin_mail_send", letterTo([NOBODY]), "owner support moderation"],
         ["admin_mail_send", letterTo([NOBODY], { attachments: [{ kind: "COINS", id: "", count: 1 }] }), "owner"], ["admin_mail_send", letterTo("all", { receivers: -1 }), "owner"]];
     try {
         for (const [name, data, allowed] of actions) {
@@ -271,18 +273,58 @@ test("admin: every role against every action, and never a player", async () => {
         const player = (await as("read", "admin_player_get", { userId: id })).data;
         assert.equal(player.save.json, '{"totalXp":5}');
         const copy = player.copies.find((c) => c.coins === 77);
+        await rpc(token, "presence_set", { state: "camp", map: "" });
         const { rev } = (await as("support", "admin_save_restore", { userId: id, copy: copy.key })).data;
         assert.equal((await rpc(token, "save_get")).code, "OTHER_DEVICE");
         await hello(token);
         const now = (await rpc(token, "save_get")).data;
         assert.deepEqual([now.rev, now.json], [rev, '{"totalXp":1000,"coins":77}']);
 
+        // change a save: only on the state the admin saw, never in a raid, and the game has to take it over
+        const edit = (at, steps) => as("owner", "admin_save_edit", { userId: id, rev: at, steps });
+        assert.equal((await edit(rev - 1, [{ do: "level", value: 5 }])).code, "BUSY");
+        assert.equal((await edit(rev, [{ do: "set", what: "coins", value: 5 }, { do: "nonsense" }])).code, "BAD_INPUT", "all or nothing");
+        await rpc(token, "presence_set", { state: "raid", map: "harbor" });
+        assert.equal((await edit(rev, [{ do: "level", value: 5 }])).code, "IN_RAID");
+        assert.equal((await as("support", "admin_save_restore", { userId: id, copy: copy.key })).code, "IN_RAID");
+        await rpc(token, "presence_set", { state: "camp", map: "" });
+        const edited = (await edit(rev, [{ do: "set", what: "coins", value: 123 }, { do: "level", value: 5 }])).data;
+        assert.equal(edited.rev, rev + 1);
+        assert.equal((await rpc(token, "save_get")).code, "OTHER_DEVICE");
+        await hello(token);
+        assert.equal(JSON.parse((await rpc(token, "save_get")).data.json).coins, 123);
+        const after = (await as("read", "admin_player_get", { userId: id })).data;
+        assert.deepEqual([after.player.level, after.player.coins], [5, 123]);
+        const kept = after.copies.find((c) => c.key.startsWith("admin-") && c.coins === 77);
+        assert.equal(JSON.parse((await as("read", "admin_copy_get", { userId: id, copy: kept.key })).data.json).coins, 77);
+
+        // notes, filters, data export, banner, days
+        assert.ok((await as("moderation", "admin_note_set", { userId: id, text: "watch <this> one" })).ok);
+        assert.equal((await as("read", "admin_player_get", { userId: id })).data.note.text, "watch <this> one");
+        for (const filter of ["all", "noted"]) for (const order of ["seen", "level", "coins", "crystals", "raids", "kills", "created"])
+            assert.ok((await as("read", "admin_player_find", { text: id, filter, order })).data.players.length === 1, filter + order);
+        for (const filter of ["banned", "muted", "tester", "away", "fresh", "refused"]) assert.ok((await as("read", "admin_player_find", { filter })).ok, filter);
+        assert.match((await as("owner", "admin_account_export", { userId: id })).data.json, new RegExp(id));
+        assert.ok((await as("owner", "admin_banner", { text: "Restart soon", minutes: 5 })).ok);
+        assert.equal((await rpc(token, "presence_set", { state: "camp", map: "" })).data.banner.text, "Restart soon");
+        assert.ok((await as("owner", "admin_banner", { text: "" })).ok);
+        assert.equal((await rpc(token, "presence_set", { state: "camp", map: "" })).data.banner.text, "");
+        assert.equal((await as("read", "admin_overview")).data.days.length, 30);
+
+        // admins: change others, never yourself
+        assert.equal((await as("owner", "admin_user_change", { name: "test-owner", role: "read", disabled: false })).code, "SELF");
+        assert.ok((await as("owner", "admin_user_change", { name: "test-read", role: "read", disabled: true })).ok);
+        assert.equal((await as("read", "admin_overview")).code, "NOT_ALLOWED");
+        assert.ok((await as("owner", "admin_user_change", { name: "test-read", role: "read", disabled: false })).ok);
+        const known = (await as("owner", "admin_user_list")).data.admins;
+        assert.ok(known.some((a) => a.name === "test-owner" && a.role === "owner") && !JSON.stringify(known).includes("totp"), "no secrets in the list");
+
         // seen online, and all of it in the log
         await rpc(token, "presence_set", { state: "raid", map: "Rust Harbor" });
         assert.equal((await as("read", "admin_live_list")).data.players.find((p) => p.userId === id).presence.map, "Rust Harbor");
         assert.equal((await as("read", "admin_player_find", { text: "ester Ä" })).data.players.some((p) => p.userId === id), true);
         assert.equal((await as("read", "admin_player_find", { text: "%" })).data.players.length, 0, "% is no wildcard");
-        const lines = (await as("owner", "admin_log")).data.lines;
+        const lines = (await as("owner", "admin_log")).data.lines.filter((l) => l.action === "save_restore");
         assert.deepEqual([lines[0].action, lines[0].admin, lines[0].target, lines[0].reason], ["save_restore", "test-support", id, "automatic test"]);
     } finally {
         for (const role of roles) await set(role, true);
@@ -324,7 +366,7 @@ test("mail: arrives until the save says so, once, and only within the limits", a
 
         const coins = (count) => ({ kind: "COINS", id: "", count });
         for (const [change, code] of [[{ attachments: [coins(500001)] }, "LIMIT"], [{ attachments: [coins(300000), coins(300000)] }, "LIMIT"], [{ attachments: [coins(-1)] }, "BAD_INPUT"],
-            [{ attachments: [{ kind: "ITEM", id: "constructor", count: 1 }] }, "BAD_ID"], [{ attachments: [{ kind: "CASE", id: "x", count: 1 }] }, "BAD_INPUT"],
+            [{ attachments: [{ kind: "ITEM", id: "constructor", count: 1 }] }, "BAD_ID"], [{ attachments: [{ kind: "CASE", id: "x", count: 1 }] }, "BAD_ID"], [{ attachments: [{ kind: "GOLD", id: "x", count: 1 }] }, "BAD_INPUT"],
             [{ subject: "<b>x</b>" }, "BAD_INPUT"], [{ days: 0 }, "BAD_INPUT"], [{ id: "MAIL-WELCOME" }, "BAD_INPUT"], [{ to: [] }, "BAD_INPUT"]])
             assert.equal((await send(letterTo([id], change))).code, code, JSON.stringify(change));
 

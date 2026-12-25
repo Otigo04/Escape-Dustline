@@ -22,7 +22,7 @@ interface Letter {
 }
 
 // Highest amount in one letter: to chosen players, to everybody.
-const GIFT_LIMITS: { [kind: string]: number[] } = { COINS: [500000, 50000], CRYSTALS: [5000, 500], ITEM: [1000, 100] };
+const GIFT_LIMITS: { [kind: string]: number[] } = { COINS: [500000, 50000], CRYSTALS: [5000, 500], ITEM: [1000, 100], CRATE: [20, 3], COSMETIC: [6, 1], CASE: [3, 1], PERK: [6, 1], WEAPON_SKIN: [2, 1] };
 const CANCEL_SECONDS = 300;
 
 function isMailId(id: any): boolean {
@@ -43,13 +43,13 @@ function cleanGifts(list: any, all: boolean): Reward[] | string {
         const g = list[i] || {};
         if (!Object.prototype.hasOwnProperty.call(GIFT_LIMITS, g.kind) || !isCount(g.count) || g.count < 1)
             return "BAD_INPUT";
-        if (g.kind === "ITEM" && !(typeof g.id === "string" && Object.prototype.hasOwnProperty.call(ITEMS, g.id)))
+        if (GOODS[g.kind] && !(typeof g.id === "string" && Object.prototype.hasOwnProperty.call(GOODS[g.kind], g.id)))
             return "BAD_ID";
         // together, so the limit cannot be passed with several entries
         const sum = gifts.filter(function (x) { return x.kind === g.kind; }).reduce(function (n, x) { return n + x.count; }, g.count);
         if (sum > GIFT_LIMITS[g.kind][all ? 1 : 0])
             return "LIMIT";
-        gifts.push({ kind: g.kind, id: g.kind === "ITEM" ? g.id : "", count: g.count });
+        gifts.push({ kind: g.kind, id: GOODS[g.kind] ? g.id : "", count: g.count });
     }
     return gifts;
 }
@@ -160,7 +160,6 @@ function rpcAdminMailList(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
         + " where m.collection = 'mail' and m.user_id = '" + SYSTEM + "' order by (m.value->>'sentUtc')::bigint desc limit 50");
     return success({
         players: countPlayers(nk),
-        items: ITEMS,
         letters: rows.map(function (r) {
             const l = JSON.parse(r.letter);
             l.delivered = Number(r.d);
@@ -169,6 +168,15 @@ function rpcAdminMailList(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
             return l;
         })
     });
+}
+
+// The letters one player got or will get, newest first, with what the save says about them.
+function lettersOf(nk: nkruntime.Nakama, user: string, created: number): any[] {
+    const card = readOne(nk, "card", "main", user), states = (card && card.value.mail) || {};
+    return nk.sqlQuery("select value::text as letter from storage where collection = 'mail' and user_id = '" + SYSTEM + "' and (value->'to' @> jsonb_build_array($1::text) or value->'to' = 'null'::jsonb)"
+        + " order by (value->>'sentUtc')::bigint desc limit 50", [user]).map(function (r) { return JSON.parse(r.letter); })
+        .filter(function (l) { return l.to || l.newAccounts || created <= l.sentUtc; })
+        .map(function (l) { return { id: l.id, subject: l.subject, body: l.body, from: l.from, sentUtc: l.sentUtc, expiresUtc: l.expiresUtc, attachments: l.attachments, recalled: l.recalled, all: !l.to, by: l.by, state: states[l.id] || "" }; });
 }
 
 // Stops further deliveries. What has arrived stays with the players.

@@ -60,6 +60,7 @@ function rpcSystemNightly(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
             logger.error("account %s could not be erased: %s", r.id, String(e));
         }
     });
+    writeDay(nk);
     return success({ erased: erased, failed: failed });
 }
 

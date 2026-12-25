@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "removeComments": true
   },
-  "files": ["src/rules.ts", "src/hooks.ts", "src/service.ts", "src/session.ts", "src/hello.ts", "src/save.ts", "src/profile.ts", "src/presence.ts", "src/friends.ts", "src/words.ts", "src/base.ts", "src/clans.ts", "src/chat.ts", "src/account.ts", "src/admin.ts", "src/moderation.ts", "src/items.ts", "src/mail.ts", "src/main.ts"]
+  "files": ["src/rules.ts", "src/hooks.ts", "src/service.ts", "src/session.ts", "src/hello.ts", "src/save.ts", "src/profile.ts", "src/presence.ts", "src/friends.ts", "src/words.ts", "src/base.ts", "src/clans.ts", "src/chat.ts", "src/account.ts", "src/admin.ts", "src/moderation.ts", "src/edits.ts", "src/items.ts", "src/mail.ts", "src/main.ts"]
 }

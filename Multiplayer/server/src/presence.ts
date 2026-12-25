@@ -37,13 +37,17 @@ function rpcPresenceSet(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nk
     if (at === null)
         return failure("BAD_INPUT");
     setPresence(nk, call.user, at.state, at.map);
-    return success({});
+    return success({ banner: bannerOf(nk) });
 }
 
 // What others may know of a player without reading the whole save: written with every upload.
 function cardOf(user: string, json: string, now: number): nkruntime.StorageWriteRequest {
     const save = JSON.parse(json);
-    return secret("card", "main", user, { level: levelFor(save.totalXp, save.xpCurve), lastSeen: now, mail: mailStates(save) });
+    const stats = save.stats || {}, n = function (x: any): number { return typeof x === "number" && isFinite(x) ? Math.floor(x) : 0; };
+    return secret("card", "main", user, {
+        level: levelFor(save.totalXp, save.xpCurve), lastSeen: now, mail: mailStates(save), coins: n(save.coins), crystals: n(save.crystals),
+        raids: n(stats.raids), kills: n(stats.scavengerKills) + n(stats.raiderKills) + n(stats.bossKills)
+    });
 }
 
 // Same curves as PlayerProfile.XpForLevel and OldXpForLevel (SaveData.xpCurve 0) in the game.

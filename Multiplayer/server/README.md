@@ -20,7 +20,9 @@ Nakama 3.43.1 und PostgreSQL 17.12 in Docker, dazu eigene Module in TypeScript. 
 | `src/account.ts` | Konto löschen: 14 Tage Bedenkzeit, dann räumt der nächtliche Lauf (`backup.sh`) alles weg |
 | `src/base.ts` | was ein Besucher vom Camp sieht |
 | `src/mail.ts` | Post an Spieler. Zugestellt und abgeholt steht nur im Spielstand, der Server liest es dort ab |
-| `items.sh` | schreibt `src/items.ts` aus den Item-Dateien von Unity; nach neuen Items laufen lassen, z. B. `bash items.sh origin/signal/map` |
+| `src/edits.ts` | Spielstand im Portal ändern, Notizen, Admins, Laufband, Tageszahlen |
+| `src/items.ts` | was es im Spiel gibt. Erzeugt von `../admin/export.py`, nach neuen Items oder Karten neu ausführen |
+| `pc/` | tägliche Kopie der Sicherung auf Orhans PC: `einrichten.ps1` legt die Windows-Aufgabe „Dustline Sicherung“ an, sie holt mittags die neueste nach `Dokumente\Dustline-Sicherung` und löscht danach die alte |
 | `backup.sh` | nächtliche Sicherung auf demselben Server, 14 Tage |
 | `test.sh` | Tests gegen die laufende Umgebung, läuft auf dem Server |
 
@@ -46,8 +48,8 @@ SSH-Ziel `dustline` in `~/.ssh/config` anlegen, dann:
 - Hochgeladene Spielstände: die letzten 20 `opId` je Spieler werden gemerkt, statt aller aus 7 Tagen. Eine ältere bekommt `CONFLICT`, zählt also nie doppelt.
 - Online ist, wer sich in den letzten 150 s mit `hello` oder `presence_set` gemeldet hat. Das Spiel wiederholt `presence_set` etwa jede Minute.
 - Tempolimits je Minute: 60 Anmeldungen je IP-Adresse, 240 Aufrufe je Konto. Darüber HTTP 429.
-- `src/presence.ts` rechnet das Level mit derselben Kurve wie `PlayerProfile`. Ändert sich die Kurve im Spiel, dort nachziehen.
+- `src/presence.ts` rechnet das Level mit derselben Kurve wie `PlayerProfile`. `src/edits.ts` kennt dazu die Kurve der Fähigkeiten und die höchsten Händler-Ränge, `../admin/public/player.js` beide Kurven für die Anzeige. Ändert sich das im Spiel, dort nachziehen.
 
 ## Fehlt noch
 
-Eigene Domain, Sicherung bei einem anderen Anbieter, Überwachung, staging, Wortfilter für Namen, Konto verknüpfen und löschen.
+Eigene Domain, Sicherung bei einem anderen Anbieter, Überwachung, staging, Konto verknüpfen.
