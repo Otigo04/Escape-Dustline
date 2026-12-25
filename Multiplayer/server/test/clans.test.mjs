@@ -44,8 +44,10 @@ before(async () => {
     service = (await admin("admin_overview")).data.service;
     [leader, co, member, small] = await Promise.all([1, 2, 3, 4].map((n) => new Player().signIn(n)));
     // left over from a run that broke off
-    for (const p of [leader, co, member, small])
-        if ((await p.ok("clan_get")).clan.id) await p.ok("clan_leave");
+    for (const p of [leader, co, member, small]) {
+        const { id } = (await p.ok("clan_get")).clan;
+        if (id) assert.equal((await admin("admin_clan_set", { id, dissolve: true })).ok, true);
+    }
 });
 after(async () => {
     for (const p of [leader, co, member, small])
