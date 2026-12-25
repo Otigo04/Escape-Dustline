@@ -1,0 +1,37 @@
+/* Achievements (AchievementsView.cs), a page of the Character screen. Loaded by the view itself after HubScreen.uss. */
+
+.achievements { flex-direction: column; }
+
+.achievement-tabs { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 8px; padding-top: 6px; }
+.tab.achievement-tab { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 84px; margin: 0 4px; padding: 2px 4px 10px 4px; flex-direction: column; align-items: center; justify-content: center; }
+.achievement-tab-name { font-size: 33px; margin: 0; padding: 0; white-space: nowrap; }
+.achievement-tab-count { font-size: 29px; margin: -6px 0 0 0; padding: 0; color: rgb(255, 228, 170); }
+.achievement-dot { position: absolute; right: -4px; top: -6px; }
+.btn.achievement-claim-all { width: 240px; height: 84px; flex-shrink: 0; margin: 0 4px 0 10px; padding: 8px 12px 12px 12px; }
+
+.achievement-scroll { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.achievement-grid { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; flex-shrink: 0; padding-bottom: 12px; }
+
+.achievement-card { width: 49%; height: 164px; margin: 5px 0.5%; padding: 8px 14px 8px 14px; flex-shrink: 0; flex-direction: row; align-items: center; border-radius: 22px; background-color: rgba(196, 146, 96, 0.12); border-width: 3px; border-color: rgba(240, 206, 160, 0.14); }
+.achievement-card.ready { border-color: rgb(255, 204, 90); background-color: rgba(255, 204, 90, 0.16); }
+.achievement-card.finished { border-color: rgba(120, 230, 150, 0.4); }
+.achievement-icon { width: 92px; height: 92px; margin-right: 14px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+
+.achievement-info { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; justify-content: center; }
+.achievement-top { flex-direction: row; align-items: center; }
+.achievement-name { font-size: 38px; color: rgb(255, 255, 255); margin: 0 10px 0 0; padding: 0; white-space: nowrap; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 2px; }
+.achievement-medal { width: 20px; height: 20px; margin-right: 8px; flex-shrink: 0; rotate: 45deg; border-radius: 4px; border-width: 2px; border-color: rgba(240, 206, 160, 0.35); background-color: rgba(0, 0, 0, 0.35); }
+.achievement-medal.bronze { background-color: rgb(196, 120, 66); border-color: rgb(236, 170, 116); }
+.achievement-medal.silver { background-color: rgb(178, 190, 202); border-color: rgb(232, 240, 246); }
+.achievement-medal.gold { background-color: rgb(255, 196, 60); border-color: rgb(255, 236, 160); }
+.achievement-text { height: 60px; font-size: 25px; margin: 0; padding: 0; color: rgb(232, 221, 205); white-space: normal; overflow: hidden; -unity-text-align: middle-left; }
+.achievement-way { flex-direction: row; align-items: center; }
+.achievement-track { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.achievement-count { width: 184px; flex-shrink: 0; font-size: 27px; margin: 0; padding: 0 0 0 10px; color: rgb(255, 228, 170); white-space: nowrap; -unity-text-align: middle-right; }
+
+.achievement-side { width: 168px; flex-shrink: 0; margin-left: 12px; align-items: center; justify-content: center; }
+.achievement-reward { flex-direction: row; align-items: center; justify-content: center; }
+.achievement-reward-icon { width: 38px; height: 38px; margin-right: 4px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.achievement-reward-text { font-size: 34px; margin: 0 6px 0 0; padding: 0; color: rgb(255, 236, 200); -unity-font-definition: resource("UI/BebasNeue-Regular"); letter-spacing: 1px; }
+.btn.achievement-claim { width: 160px; height: 76px; margin: 6px 0 0 0; padding: 4px 8px 10px 8px; }
+.achievement-check { width: 72px; height: 72px; -unity-background-scale-mode: scale-to-fit; }
