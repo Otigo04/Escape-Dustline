@@ -5,7 +5,18 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
-## 25.12. mittags, Mac: Pauls Feedback zu 0.7.0 (Branch `feedback-0.6.1`, hier weitermachen)
+## 25.12. nachmittags, Mac: Hollow Mine und The Lampman (Branch `mine/integration`, hier weitermachen)
+
+- **Stand:** Karte 11 ist gebaut und spielbar, lokal auf `mine/integration` (enthält `feedback-0.6.1`), nicht gepusht, keine Version gebaut. Plan und Zahlen: `docs/superpowers/specs/2026-12-25-hollow-mine-design.md`, `MinePlan.cs`.
+- **Boss nach Orhans Beschreibung:** Gewehr, Nachladen (ruhig), Strahl, Schwenk, Artillerie, Lampe kühlt ab (ruhig, 25 % mehr Schaden). Bei 50 % „Eternal Death“: dunkel, sechs Steine, dreimal 5 s Zielen und tödlicher Strahl, der Stein zerbricht. Werte in `LampmanPlan.cs`.
+- **Im Play Mode geprüft:** alle Zonen angesehen, vier Ereignisse einzeln ausgelöst (Cheat-Tab Events), Aufzug gerufen; Boss mit Bot: hinter dem Stein dreimal überlebt, ohne Deckung sofort tot, danach Licht und Felsen wieder da. 58 bis 99 Draw Calls im Editor.
+- **Dabei behoben:** Kristalle leuchteten nicht (URP nimmt `_EMISSION` weg, wenn das Flag `None` ist), Gewehr schoss über den Spieler, harte Lichtkanten am Boden, graue Kästen über den Steinen, große Bosse bemerkten den Spieler erst, wenn ihre Mitte im Bild war (`RangedEnemy.InPicture`, gilt für alle Bosse).
+- **Schädel auf der Karte:** bleibt beim Zuhause des Bosses, rot bei Sichtkontakt, sonst grau (auch vor der ersten Begegnung).
+- **Captain:** Granaten unverändert. Gemessen: Ausweichrolle und weiterlaufen 0 Treffer, stehen bleiben 2 von 3 und 4 von 5.
+- **Neubauen, Reihenfolge:** Build Economy Content, Quest Items, Keys, Blueprints, Mine Enemies, Economy Content noch einmal, Mine Content, Destructibles, Hollow Mine.
+- **Nicht geprüft:** Kampf von Hand mit normaler Ausrüstung (Leben 1700 ist geschätzt), Leibwachen im Kampf, die zwölf Quests im Spiel, Klang der Ereignisse, Bildrate am Handy. In der Arena steht der Boss auf 10 m schon am Bildrand.
+
+## 25.12. mittags, Mac: Pauls Feedback zu 0.7.0 (Branch `feedback-0.6.1`)
 
 - **Stand:** sechs Bereiche zusammengeführt (`fb5/…`), lokal, nicht gepusht, keine Version gebaut. Voller EditMode-Lauf: 3235 von 3235 grün. Pauls Fotos liegen nur lokal in `Feedback/runde4/`.
 - **Tutorial:** lose Hölzer sind fest (`TutorialSolids.cs`), neuer Schritt 7 von 8 erklärt die Karte; bei offener Karte steht der Text auf der Karte (`MinimapView.SetCaption`).
