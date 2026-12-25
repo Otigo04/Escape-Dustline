@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Dustline.Enemies
 {
-    public enum BossKind { Foreman, Dynamo, Compactor, Reaper, Switchman, Poacher, Powderman, Bullnuss, Paulingo, Dschungelmungel, Warlord, Captain }
+    public enum BossKind { Foreman, Dynamo, Compactor, Reaper, Switchman, Poacher, Powderman, Bullnuss, Paulingo, Dschungelmungel, Warlord, Captain, Lampman }
 
     // The clips of the bosses (tools/blender/boss_anim.py). In BossClips a clip is called like the boss and the move:
     // Foreman_Slam.
@@ -69,16 +69,19 @@ namespace Dustline.Enemies
 
         public static bool HasBase(BossKind boss, BossMove move) => HasClips(boss) && IsBase(move) && (move != BossMove.Link || boss == BossKind.Dynamo);
 
+        // Whose clips he moves with: the Lampman has the build and the hands of the Compactor, the lamp where the door is.
+        static BossKind Moves(BossKind boss) => boss == BossKind.Lampman ? BossKind.Compactor : boss;
+
         // The name of the clip, null if this boss has no such move.
         public static string Clip(BossKind boss, BossMove move) =>
-            HasBase(boss, move) || TryGet(boss, move, out _) ? boss + "_" + move : null;
+            HasBase(boss, move) || TryGet(boss, move, out _) ? Moves(boss) + "_" + move : null;
 
         public static bool TryGet(BossKind boss, BossMove move, out BossMoveInfo info)
         {
             info = default;
             if (!HasClips(boss))
                 return false;
-            bool foreman = boss == BossKind.Foreman, dynamo = boss == BossKind.Dynamo, compactor = boss == BossKind.Compactor, reaper = boss == BossKind.Reaper, switchman = boss == BossKind.Switchman, poacher = boss == BossKind.Poacher, powderman = boss == BossKind.Powderman, bullnuss = boss == BossKind.Bullnuss, paulingo = boss == BossKind.Paulingo, mungel = boss == BossKind.Dschungelmungel;
+            bool foreman = boss == BossKind.Foreman, dynamo = boss == BossKind.Dynamo, compactor = Moves(boss) == BossKind.Compactor, reaper = boss == BossKind.Reaper, switchman = boss == BossKind.Switchman, poacher = boss == BossKind.Poacher, powderman = boss == BossKind.Powderman, bullnuss = boss == BossKind.Bullnuss, paulingo = boss == BossKind.Paulingo, mungel = boss == BossKind.Dschungelmungel;
             switch (move)
             {
                 case BossMove.Slam when foreman: info = new BossMoveInfo(0.9f, 1.8f, 4, attack: true); return true;
