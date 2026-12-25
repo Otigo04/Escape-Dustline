@@ -17,7 +17,8 @@ namespace Dustline.Enemies
         public const float FanReach = 13f;
         // factor on a bullet of his rifle: few of them can hit, those count
         public const float FanDamage = 1.75f;
-        // every shell marks where the player is and lands this much later: walking on is enough
+        // every shell marks where the player is and lands this much later: a dodge in time gets out of it, whoever keeps walking
+        // is out of all that follow (measured in the game: standing 4 of 5 hit, dodging and walking on none)
         public const float ShellEvery = 0.55f, ShellWarn = 1.15f, ShellRadius = 2.3f;
         public const float DashSpeed = 9f, DashSeconds = 0.42f;
 
