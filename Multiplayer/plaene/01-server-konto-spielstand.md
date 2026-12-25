@@ -61,8 +61,8 @@ Felder stehen in `Assets/_Project/Scripts/Online/Messages.cs`, das Verhalten zei
 ## Aufgaben
 
 - [x] **0. Vorarbeit im Spiel:** Neuerer Spielstand wird nicht mehr durch das Backup oder ein neues Spiel ersetzt (`SaveService.NewerSave`, `UpdateScreen`). Eine vorgestellte Uhr lässt sich mit Serverzeit zurückholen (`GameState.CorrectClock`). Spielercode vorbereitet, bleibt ohne Server leer.
-- [ ] **1. Server in der Cloud:** `Multiplayer/server/` mit Nakama auf **fester Version**, PostgreSQL, TypeScript-Modul, Testlauf. *Fertig, wenn* ein Befehl alles startet und `hello` antwortet.
-- [ ] **2. Absichern:** alle Standard-Schlüssel ersetzt (`server_key`, `session.encryption_key`, `session.refresh_encryption_key`, `runtime.http_key`, Konsolen-Passwort), direkte Client-Schreibzugriffe gesperrt. *Fertig, wenn* ein Test zeigt, dass ein normaler Client weder Speicher noch Geldbörse direkt ändern kann.
+- [x] **1. Server in der Cloud:** `Multiplayer/server/` mit Nakama auf **fester Version**, PostgreSQL, TypeScript-Modul, Testlauf. *Fertig, wenn* ein Befehl alles startet und `hello` antwortet.
+- [x] **2. Absichern:** alle Standard-Schlüssel ersetzt (`server_key`, `session.encryption_key`, `session.refresh_encryption_key`, `runtime.http_key`, Konsolen-Passwort), direkte Client-Schreibzugriffe gesperrt. *Fertig, wenn* ein Test zeigt, dass ein normaler Client weder Speicher noch Geldbörse direkt ändern kann.
 - [ ] **3. `save_get` / `save_put`** mit `rev`, Größenlimit (Start 512 KB), Verlauf. *Tests:* erster Stand, normaler Stand, veraltete `baseRev`, zwei gleichzeitige, kaputtes JSON, doppelte `opId`.
 - [ ] **4. Unity-Grundlage:** `IBackend`, `FakeBackend`, Verbindungszustand und Wiederholen sind gebaut (Tests in `OnlineTests`). Es fehlt `NakamaBackend` in eigener Assembly.
 - [ ] **5. Gast-Anmeldung** und Startablauf in der Szene `Boot`. Gebaut gegen den Testserver. Offen: Geräte-ID aus `PlayerPrefs` in Keychain bzw. Keystore legen.

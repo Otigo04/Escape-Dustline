@@ -1,0 +1,83 @@
+# One environment. Name, ports and secrets come from .env, which setup.sh creates on the server.
+# Ports are bound to 127.0.0.1 on purpose: Docker bypasses the firewall, and only the TLS proxy may be public.
+name: ${ENV_NAME:?run setup.sh first}
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nakama
+      POSTGRES_USER: nakama
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - db:/var/lib/postgresql/data
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nakama -d nakama"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  nakama:
+    build: .
+    image: ${ENV_NAME}-nakama
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        /nakama/nakama migrate up --config /nakama/config.yml
+        exec /nakama/nakama --config /nakama/config.yml
+    configs:
+      - source: nakama
+        target: /nakama/config.yml
+    ports:
+      - "127.0.0.1:${API_PORT:?}:7350"
+      - "127.0.0.1:${CONSOLE_PORT:?}:7351"
+    healthcheck:
+      test: ["CMD", "/nakama/nakama", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    stop_grace_period: 30s
+
+configs:
+  nakama:
+    content: |
+      name: ${ENV_NAME}
+      shutdown_grace_sec: 15
+      logger:
+        level: INFO
+        format: json
+      database:
+        address:
+          - "nakama:${POSTGRES_PASSWORD}@postgres:5432/nakama"
+      session:
+        encryption_key: "${SESSION_KEY:?}"
+        refresh_encryption_key: "${REFRESH_KEY:?}"
+        token_expiry_sec: 3600
+        refresh_token_expiry_sec: 2592000
+      socket:
+        server_key: "${SERVER_KEY:?}"
+        # a save of 512 KB grows a lot when it is packed as JSON inside JSON
+        max_request_size_bytes: 4194304
+      runtime:
+        http_key: "${HTTP_KEY:?}"
+        js_entrypoint: index.js
+        env:
+          - "MIN_VERSION=${MIN_VERSION:-0.0.0}"
+          - "MAINTENANCE=${MAINTENANCE:-}"
+      console:
+        username: "${CONSOLE_USER:?}"
+        password: "${CONSOLE_PASSWORD:?}"
+        signing_key: "${CONSOLE_SIGNING_KEY:?}"
+      mfa:
+        storage_encryption_key: "${MFA_KEY:?}"
+
+volumes:
+  db:

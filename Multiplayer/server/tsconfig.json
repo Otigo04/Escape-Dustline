@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "es5",
+    "lib": ["es2015"],
+    "module": "none",
+    "outFile": "build/index.js",
+    "types": ["nakama-runtime"],
+    "strict": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": false,
+    "skipLibCheck": true,
+    "removeComments": true
+  },
+  "files": ["src/rules.ts", "src/hooks.ts", "src/session.ts", "src/hello.ts", "src/save.ts", "src/profile.ts", "src/main.ts"]
+}
