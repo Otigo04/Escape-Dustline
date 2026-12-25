@@ -117,6 +117,10 @@ Alle Aufnahmen sind **CC0** oder gemeinfrei: frei nutzbar, auch verändert und k
 | [Frozen Desert (1:12)](https://opengameart.org/content/frozen-desert-112) | Dizzy Crow | CC0 | `music_explore_12` |
 | [Factory ambiance](https://opengameart.org/content/factory-ambiance) | yd | CC0 | `music_explore_13` |
 | [Dark Forest Theme](https://opengameart.org/content/dark-forest-theme) | cynicmusic | CC0 | `music_explore_14` |
+| [Exploration Theme](https://opengameart.org/content/exploration-theme) | Cleyton Kauffman | CC0 | `music_explore_15` |
+| [Merchants and Sea Salt](https://opengameart.org/content/merchants-and-sea-salt) | NBJDLukasAbsolute | CC0 | `music_explore_16` |
+| [Barque sur le lac](https://opengameart.org/content/barque-sur-le-lac) | Loyalty Freak Music | CC0 | `music_explore_17` |
+| [Midnight Sands](https://opengameart.org/content/midnight-sands) | Tsorthan Grove | CC0 | `music_explore_18` |
 | [Machines](https://opengameart.org/content/machines) | Tsorthan Grove | CC0 | `music_combat_02` |
 | [Fight or Flee](https://opengameart.org/content/fight-or-flee) | Tsorthan Grove | CC0 | `music_combat_03` |
 | [The Hunt](https://opengameart.org/content/the-hunt) | Sudocolon | CC0 | `music_combat_04` |

@@ -84,7 +84,7 @@ Stellschrauben (alle in `tools/audio/params.py`):
 
 ## Musik (Stand 23.12.)
 
-46 Stücke in `Assets/_Project/Audio/Music`, alle CC0, Herkunft in `QUELLEN.md`. Stücke 03 und höher (bei Kampf und Boss ab 02)
+50 Stücke in `Assets/_Project/Audio/Music`, alle CC0, Herkunft in `QUELLEN.md`. Stücke 03 und höher (bei Kampf und Boss ab 02)
 liegen bei -16 LUFS. Die acht älteren sind leiser, `MusicDirector.Trim` gleicht das beim Abspielen aus.
 
 | Karte | Tag (`music_explore_NN`) | Nacht (`music_night_01`, `02` und dazu) |
@@ -97,6 +97,7 @@ liegen bei -16 LUFS. Die acht älteren sind leiser, `MusicDirector.Trim` gleicht
 | Forest | 09, 10, 11, 14 | `music_explore_14` |
 | Quarry | 04, 06, 07, 12 | `music_explore_07` |
 | Old Town | 02, 03, 05, 08 | `music_explore_08` |
+| Rust Harbor | 15, 16, 17, 18 (eigene) | siehe `MapSet` |
 
 Camp, Kampf und Boss nehmen alle Stücke ihrer Gruppe. Eine neue Karte ohne Eintrag nimmt alle Explore- bzw. Night-Stücke.
 Die Tabelle steht in `MusicDirector.MapSet`.

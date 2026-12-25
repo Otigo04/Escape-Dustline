@@ -46,7 +46,7 @@ namespace Dustline.Audio
         // placeholders until the map has tracks of its own
         static readonly string[] checkpoint = { "music_explore_05", "music_explore_12", "music_explore_13" };
 
-        static readonly string[] harbor = { "music_explore_03", "music_explore_09", "music_explore_12", "music_explore_14" };
+        static readonly string[] harbor = { "music_explore_15", "music_explore_16", "music_explore_17", "music_explore_18" };
 
         // it is always night down there; these play until the dark sets in and while the crystals shine
         static readonly string[] mine = { "music_explore_07", "music_explore_08", "music_explore_13", "music_explore_14" };

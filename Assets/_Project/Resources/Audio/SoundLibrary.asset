@@ -784,6 +784,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: b0380afba641d4993973ae1475970a2d, type: 3}
     - {fileID: 8300000, guid: 4630dc4adbc824d84afe34f39ea2d2aa, type: 3}
     - {fileID: 8300000, guid: c7177dc3f8b1a4a5d9c9eedab3e2297d, type: 3}
+    - {fileID: 8300000, guid: 21a4477ad8f440deb45700cd86f22b3b, type: 3}
+    - {fileID: 8300000, guid: 97510a42727d4b7382e1c08317b7cf46, type: 3}
+    - {fileID: 8300000, guid: 4c201e20a3f4484ca79fe9f71f98afcc, type: 3}
+    - {fileID: 8300000, guid: 2a4fdd1820944bd2a5b4b18c648d90b9, type: 3}
   - id: music_night
     category: 5
     clips:
