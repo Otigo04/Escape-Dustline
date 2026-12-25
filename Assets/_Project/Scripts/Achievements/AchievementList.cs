@@ -89,7 +89,7 @@ namespace Dustline.Achievements
 
             // ----- Bosses -----
             A("boss_kills", AchievementGroup.Bosses, "quest_boss", "Boss Hunter", "Defeat {0} bosses", s => Since(s, p => p.bossKills), G(1, 10, 40), one: "Defeat a boss"),
-            A("boss_types", AchievementGroup.Bosses, "boss_paulingo", "A Baker's Dozen", "Defeat {0} different bosses", BossTypes, G(3, 7, 13), 10),
+            A("boss_types", AchievementGroup.Bosses, "boss_lampman", "A Baker's Dozen", "Defeat {0} different bosses", BossTypes, G(3, 7, 13), 10),
             A("boss_home", AchievementGroup.Bosses, "boss_warlord", "Out Alive", "Defeat a boss and extract, {0} times", s => s.AchievementsSave.bossRuns, G(1, 10, 30), one: "Defeat a boss and extract"),
             A("boss_double", AchievementGroup.Bosses, "boss_foreman", "Double Trouble", "Defeat 2 bosses in one raid", s => s.AchievementsSave.doubleBosses, G(1)),
 

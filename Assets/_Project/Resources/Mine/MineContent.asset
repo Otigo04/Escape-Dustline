@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1eca476a02e43491281373594841b3de, type: 3}
+  m_Name: MineContent
+  m_EditorClassIdentifier: Dustline::Dustline.Raid.MineContent
+  prefabs:
+  - {fileID: 1631951950069077487, guid: 159a5e3e38a604beebbc522a30a0e28e, type: 3}
+  - {fileID: 65438269687299991, guid: ae4ce1a778c0649b2975fd1358b7e1f6, type: 3}
+  - {fileID: 9187283483805621335, guid: efd79d130090a47e3bbb743bb828eac7, type: 3}
+  - {fileID: 1670662031566633475, guid: 101872ba1bc88495c9ca3ebeed179dca, type: 3}
+  - {fileID: 4907224876438679753, guid: bf238322023584b70a4cf79684890444, type: 3}
+  - {fileID: 1479642316700853197, guid: c01cfaff4555b4ad990d4ffaebea61d2, type: 3}
+  - {fileID: 524309486156117597, guid: 13b0719e0f32f44b9b72a6ac63c9ef40, type: 3}

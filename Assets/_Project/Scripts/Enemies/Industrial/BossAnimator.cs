@@ -415,7 +415,8 @@ namespace Dustline.Enemies
                     CombatFx.Shake(0.4f, 0.15f);
                     break;
                 case BossKind.Compactor:
-                    // three times the door into the ground
+                case BossKind.Lampman:
+                    // three times the door (his lamp) into the ground
                     if (!Due(age, 0, 0.3f) && !Due(age, 1, 0.58f) && !Due(age, 2, 0.86f))
                         return;
                     CombatFx.Splinters(AbilityFx.GroundUnder(transform) + transform.forward * 0.8f + Vector3.up * 0.1f, DestructibleKind.Sandbag, Dust);

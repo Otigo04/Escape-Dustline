@@ -28,6 +28,10 @@ exec(compile(open(ns["__file__"], encoding="utf-8").read(), "char5.py", "exec"),
 arm, lp, ca = ns["arm"], ns["lp"], ns["char_anim"]
 sys.path.insert(0, HERE)
 import boss_anim as ba
+# the Lampman has no clips of his own (BossMoves.Moves): for the pictures only, never exported
+if "export" not in args:
+    for table in (ba.CLIPS, ba.CONTACT, ba.KEYS):
+        table.update({n.replace("Compactor", "Lampman"): v for n, v in table.items() if n.startswith("Compactor_")})
 
 MODELS = os.path.join(ROOT, "Assets", "_Project", "Art", "Models")
 SWITCHED = ("Hair_", "Hat_", "Backpack_", "Extra_", "Gear_")
@@ -62,6 +66,9 @@ BOSSES = {
     # as in HarborEnemyBuilder (dschungelmungel/make_dschungelmungel.py): barefoot, nothing of the ordinary figure is left
     "Dschungelmungel": dict(wear=(), only=("Nothing",), body="Mungel_Body", folder=os.path.join("Harbor", "Enemies"), top="#E7DEC8", pants="#33506B", skin="#CF9670", hair="#8A8378",
                             gun="Acc_MungelCoconut", gear=[], left=None, scale=1.6),
+    # as in MineEnemyBuilder (lampman/make_lampman.py): moves with the clips of the Compactor (BossMoves), the lamp upright where the door is
+    "Lampman": dict(wear=(), only=("Nothing",), body="Lampman_Body", eyes=True, eye=((0.050, -0.172, 1.123), (0.052, 0.020, 0.052), "#FFB45A"), folder=os.path.join("Mine", "Enemies"), top="#7E2020", pants="#33251D",
+                    skin="#D8B48A", hair="#2B1C15", gun="Acc_LampmanGun", gear=[], left="Acc_LampmanLamp", upright=True, scale=1.9),
 }
 HARVEST = os.path.join("Harvest", "Enemies")
 SPARE = Vector((0.150, 0.232, 0.690))
@@ -195,7 +202,7 @@ def outfit(boss):
         out += [("mask_held", "HandL", d, palm @ Matrix.Translation(MASK) @ m, {}) for d, m in imported(os.path.join(enemies, "Mungel_MaskCracked.fbx"))[0]]
         # on the left shoulder (MungelParrot.Seat)
         out += [("bird", "Chest", d, Matrix.Translation(Vector(PARROT)) @ Matrix.Diagonal((0.72, 0.72, 0.72, 1)) @ m, {}) for d, m in imported(os.path.join(enemies, "Captain_Peanut.fbx"))[0]]
-    elif "body" in b:
+    elif "body" in b and not b.get("upright"):
         found = imported(os.path.join(enemies, b["left"] + ".fbx"))[0]
         # ReaperOutfit.Belt: two sickles crossed on his back, tucked into the rope; the grip and where blade and edge point
         for side, depth in ((-1, 0.172), (1, 0.190)):
@@ -216,7 +223,7 @@ def outfit(boss):
     if b["left"]:
         palm = HEAD0["HandL"] + ca.PALM["L"]
         # the door hangs upright by its handle (BossAnimator.DoorGrip), the hammer points along the hand like a gun
-        place = Matrix.Translation(palm - Vector((0, 0.09, 0.68))) if b["left"] == "Acc_CarDoor" else Matrix.Translation(palm) @ (Matrix() if b.get("hangs") or b.get("lamp") else held)
+        place = Matrix.Translation(palm - Vector((0, 0.09, 0.68))) if b["left"] == "Acc_CarDoor" else Matrix.Translation(palm) @ (Matrix() if b.get("hangs") or b.get("lamp") or b.get("upright") else held)
         out += [(d.name.split(".")[0] if d.name.startswith("glow_") else "left", "HandL", d, place @ m, {}) for d, m in imported(os.path.join(enemies, b["left"] + ".fbx"))[0]]
     return out, muzzle
 

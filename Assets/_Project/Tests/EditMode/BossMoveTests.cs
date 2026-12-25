@@ -10,7 +10,7 @@ namespace Dustline.Tests
     // left standing when an attack is broken off.
     public class BossMoveTests
     {
-        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss, BossKind.Paulingo, BossKind.Dschungelmungel };
+        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss, BossKind.Paulingo, BossKind.Dschungelmungel, BossKind.Lampman };
 
         static BossMoveInfo Info(BossKind boss, BossMove move)
         {
@@ -92,6 +92,11 @@ namespace Dustline.Tests
             Assert.AreEqual(PaulingoMath.BurnWarn, Info(BossKind.Paulingo, BossMove.Burst).Contact);
             Assert.AreEqual(PaulingoMath.CrateWarn, Info(BossKind.Paulingo, BossMove.Crate).Contact);
             Assert.AreEqual(PaulingoMath.StunClip, Info(BossKind.Paulingo, BossMove.Stun).Length);
+            // borrowed from the Compactor: the lamp goes into the ground when the rocks are called and when it hits
+            Assert.AreEqual(LampmanMath.BarrageCall, Info(BossKind.Lampman, BossMove.Crane).Contact);
+            Assert.AreEqual(LampmanMath.SlamWarn, Info(BossKind.Lampman, BossMove.Crane).Contact);
+            Assert.LessOrEqual(Info(BossKind.Lampman, BossMove.Warn).Contact, LampmanMath.BeamWarn);
+            Assert.LessOrEqual(Info(BossKind.Lampman, BossMove.Stun).Length, LampmanMath.ReloadSeconds);
             const BossKind mungel = BossKind.Dschungelmungel;
             Assert.AreEqual(MungelMath.NutsWarn, Info(mungel, BossMove.Throw).Contact);
             Assert.AreEqual(MungelMath.PawWarn, Info(mungel, BossMove.Warn).Contact);

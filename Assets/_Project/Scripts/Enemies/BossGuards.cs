@@ -40,6 +40,7 @@ namespace Dustline.Enemies
                 case BossKind.Bullnuss: return new[] { EnemyRoster.Tank, EnemyRoster.Raider, EnemyRoster.Stormer };
                 case BossKind.Paulingo: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Rifleman };
                 case BossKind.Dschungelmungel: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Raider };
+                case BossKind.Lampman: return new[] { EnemyRoster.Raider, EnemyRoster.Shotgunner, EnemyRoster.Stormer };
                 default: return none;
             }
         }
@@ -78,6 +79,7 @@ namespace Dustline.Enemies
                 case BossKind.Bullnuss: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Shotgunner };
                 case BossKind.Paulingo: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Shotgunner };
                 case BossKind.Dschungelmungel: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Raider };
+                case BossKind.Lampman: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Shotgunner };
                 default: return none;
             }
         }
@@ -104,7 +106,8 @@ namespace Dustline.Enemies
             { "harbor", new[] { BossKind.Dschungelmungel } },
             { "oldtown", new[] { BossKind.Bullnuss } },
             { "forest", new[] { BossKind.Poacher } },
-            { "checkpoint", new[] { BossKind.Paulingo } }
+            { "checkpoint", new[] { BossKind.Paulingo } },
+            { "mine", new[] { BossKind.Lampman } }
         };
 
         public static IReadOnlyList<BossKind> On(string mapId) => mapId != null && bosses.TryGetValue(mapId, out BossKind[] list) ? list : System.Array.Empty<BossKind>();
