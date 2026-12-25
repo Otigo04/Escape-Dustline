@@ -182,6 +182,24 @@ namespace Dustline.Raid
 
         static NavMeshPath path;
 
+        // Can one walk from this spot in the house out of it? Looked for from the inside: a room without a door is small and
+        // quickly searched, and the way to the street is short, whereas a way across the whole map would hit the limit of the
+        // path finding.
+        public static bool LeadsOut(House house, Vector3 inside)
+        {
+            path ??= new NavMeshPath();
+            for (int i = 0; i < 12; i++)
+            {
+                float t = (i % 3 - 1) * 0.35f;
+                Vector2 beyond = house.Size * 0.5f + Vector2.one * 1.6f;
+                Vector2 local = i < 6 ? new Vector2(t * house.Size.x, i < 3 ? beyond.y : -beyond.y) : new Vector2(i < 9 ? beyond.x : -beyond.x, t * house.Size.y);
+                if (NavMesh.SamplePosition(house.World(local, 0.1f), out NavMeshHit street, 1.5f, NavMesh.AllAreas) && !house.Contains(street.position, 0.2f)
+                    && NavMesh.CalculatePath(inside, street.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete)
+                    return true;
+            }
+            return false;
+        }
+
         // Can the player walk there?
         public static bool Reaches(Vector3 start, Vector3 at)
         {

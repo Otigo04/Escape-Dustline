@@ -8,7 +8,7 @@ using UnityEngine.AI;
 namespace Dustline.Raid
 {
     // A locked door: shut it stops people, bullets, sight and the path finding. The player turns his key (DoorInteraction), the
-    // leaf swings into the room and stays open for this raid. A room with two doors is unlocked as a whole: the other one then
+    // leaf swings into the room, solid on its way (DoorSweep), and stays open for this raid. A room with two doors is unlocked as a whole: the other one then
     // opens for whoever comes near. Built by KeyDirector into an opening it has measured; the object stands in the middle of the
     // opening on the floor, +z leads into the room.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -36,10 +36,21 @@ namespace Dustline.Raid
         Action unlocked;
         BoxCollider body;
         NavMeshObstacle hole;
-        readonly List<(Transform hinge, float angle)> leaves = new List<(Transform, float)>();
+        sealed class Leaf
+        {
+            public Transform Hinge;
+            // how far it turns, and from the hinge to its free edge while it is shut
+            public float Angle, Swing;
+            public Vector3 Arm;
+            public BoxCollider Solid;
+            public bool Settled;
+            public readonly DoorSweep Sweep = new DoorSweep();
+        }
+
+        readonly List<Leaf> leaves = new List<Leaf>();
         Transform key, handle;
         Renderer red, green;
-        float swing, nextCheck;
+        float nextCheck;
 
         public void Build(LockedRoom room, float width, float height, Action onUnlocked)
         {
@@ -64,7 +75,12 @@ namespace Dustline.Raid
                 // hinged left, the second one right
                 float to = i == 0 ? 1f : -1f;
                 Transform hinge = Empty("Hinge", transform, new Vector3(-to * inside * 0.5f, 0f, 0f));
-                leaves.Add((hinge, -to * LockRules.SwingAngle));
+                // solid from the moment the door opens; until then the whole opening is (body)
+                Transform solid = Empty("Leaf Solid", hinge, new Vector3(to * wide * 0.5f, tall * 0.5f, 0f));
+                var box = solid.gameObject.AddComponent<BoxCollider>();
+                box.size = new Vector3(wide - 0.02f, tall - 0.03f, Thick);
+                box.enabled = false;
+                leaves.Add(new Leaf { Hinge = hinge, Angle = -to * LockRules.SwingAngle, Arm = new Vector3(to * wide, 0f, 0f), Solid = box });
                 HazardParts.Box(hinge, "Leaf", new Vector3(to * wide * 0.5f, tall * 0.5f, 0f), new Vector3(wide - 0.02f, tall - 0.03f, Thick), plate);
                 foreach (float y in new[] { 0.35f, tall - 0.4f })
                     HazardParts.Box(hinge, "Band", new Vector3(to * wide * 0.5f, y, 0f), new Vector3(wide - 0.06f, 0.14f, Thick + 0.03f), dark);
@@ -141,8 +157,10 @@ namespace Dustline.Raid
             if (IsOpen)
                 return;
             IsOpen = true;
-            // free from the first moment on; the open leaf stands at the wall and holds nobody up
+            // from now on only the leaves are in the way, where they are
             body.enabled = false;
+            foreach (Leaf leaf in leaves)
+                leaf.Solid.enabled = true;
             Audio.Sfx.Play("door_open", Place + Vector3.up);
         }
 
@@ -159,13 +177,61 @@ namespace Dustline.Raid
                     Open();
                 return;
             }
-            if (swing >= 1f)
-                return;
-            swing = Mathf.MoveTowards(swing, 1f, Time.deltaTime / LockRules.SwingSeconds);
-            // fast at first, slower at the end
-            float eased = 1f - (1f - swing) * (1f - swing);
             for (int i = 0; i < leaves.Count; i++)
-                leaves[i].hinge.localRotation = Quaternion.Euler(0f, leaves[i].angle * eased, 0f);
+                Swing(leaves[i], Time.deltaTime);
+        }
+
+        void Swing(Leaf leaf, float dt)
+        {
+            if (leaf.Settled)
+                return;
+            Vector3 hinge = leaf.Hinge.position;
+            if (leaf.Swing >= 1f)
+            {
+                // It stays solid like the doors of the houses, unless the room is so small that nobody gets around it.
+                Vector3 edge = EdgeAt(leaf, 1f);
+                bool round = WayRound(hinge, edge);
+                if (round && !leaf.Solid.enabled && InTheWay(hinge, edge))
+                    return;
+                leaf.Solid.enabled = round;
+                leaf.Settled = true;
+                return;
+            }
+            float step = dt / LockRules.SwingSeconds, next = leaf.Swing;
+            bool clear = false;
+            for (int i = 0; i < DoorSweep.Tries && !clear; i++, step *= 0.5f)
+            {
+                next = Mathf.MoveTowards(leaf.Swing, 1f, step);
+                clear = leaf.Sweep.Clear(hinge, EdgeAt(leaf, leaf.Swing), EdgeAt(leaf, next), i == 0 ? dt : 0f);
+            }
+            if (!clear && !leaf.Sweep.Wait(dt))
+                return;
+            leaf.Swing = next;
+            leaf.Hinge.localRotation = At(leaf, next);
+            if (leaf.Sweep.GaveUp)
+                leaf.Solid.enabled = false;
+        }
+
+        // fast at first, slower at the end
+        static Quaternion At(Leaf leaf, float swing) => Quaternion.Euler(0f, leaf.Angle * (1f - (1f - swing) * (1f - swing)), 0f);
+
+        Vector3 EdgeAt(Leaf leaf, float swing) => leaf.Hinge.position + transform.rotation * (At(leaf, swing) * leaf.Arm);
+
+        // Room to walk past the free edge of the open leaf?
+        static bool WayRound(Vector3 hinge, Vector3 edge)
+        {
+            Vector3 past = edge + (edge - hinge).normalized * 0.55f;
+            return NavMesh.SamplePosition(past, out NavMeshHit hit, 0.6f, NavMesh.AllAreas) && Mathf.Abs(hit.position.y - past.y) < 0.5f
+                && new Vector2(hit.position.x - past.x, hit.position.z - past.z).sqrMagnitude < 0.2f * 0.2f;
+        }
+
+        static bool InTheWay(Vector3 hinge, Vector3 edge)
+        {
+            IReadOnlyList<Health> all = Health.Active;
+            for (int i = 0; i < all.Count; i++)
+                if (all[i] != null && !all[i].IsDead && Mathf.Abs(QuarryModels.Feet(all[i]) - hinge.y) < 1.6f && SwingDoorMath.InTheWay(hinge, edge, all[i].transform.position, 0.5f))
+                    return true;
+            return false;
         }
 
         bool SomebodyNear()
@@ -177,7 +243,9 @@ namespace Dustline.Raid
                     continue;
                 Vector3 feet = all[i].transform.position;
                 feet.y = QuarryModels.Feet(all[i]);
-                if (LockRules.Near(Place, feet, SwingDoorMath.OpenAt))
+                // the leaf comes towards whoever is inside: for the player it opens earlier there
+                bool inside = all[i].Team == Team.Player && Vector3.Dot(feet - Place, transform.forward) > 0f;
+                if (LockRules.Near(Place, feet, inside ? SwingDoorMath.OpenInsideAt : SwingDoorMath.OpenAt))
                     return true;
             }
             return false;

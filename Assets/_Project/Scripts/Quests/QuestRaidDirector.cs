@@ -169,29 +169,53 @@ namespace Dustline.Quests
             public ItemDefinition Item;
             public int Put;
             public QuestSpotMarker Marker;
-            // Work in a house is done in the house, not from the street through its wall. Null: no house, or none with room.
+            // What is to be done in a house counts in the house, not from the street through its wall (HouseOf).
             public Houses.House House;
         }
 
         List<Houses.House> houses;
 
-        Houses.House HouseOf(QuestPlace place)
+        // The house a place is in: only being in there counts then. Null: the place is outdoors, or it cannot be told (nobody
+        // can stand in there or get in), then the whole place counts as before, so no quest becomes impossible.
+        internal static Houses.House HouseOf(QuestPlace place, List<Houses.House> houses)
         {
-            houses ??= Houses.Find();
+            // a yard or a street is no room, whatever stands in its middle
+            if (place.w > 0f && place.d > 0f)
+                return null;
             var centre = new Vector3(place.x, 0f, place.z);
             foreach (Houses.House house in houses)
-            {
-                if (!house.Contains(centre, -0.5f))
-                    continue;
-                // somewhere in there one has to be able to stand, else the work could never be done
-                Vector2 half = house.Size * 0.5f - Vector2.one * 0.6f;
-                for (float x = -half.x; x <= half.x; x += 0.75f)
-                    for (float y = -half.y; y <= half.y; y += 0.75f)
-                        if (Houses.Ground(house, new Vector2(x, y), Mathf.Max(0, place.floor), out Vector3 at) && place.Contains(at.x, at.z))
-                            return house;
-            }
+                if (house.Contains(centre, -0.5f) && HasRoom(house, place))
+                    return house;
             return null;
         }
+
+        // Somewhere in there one has to be able to stand and to get to, else it could never be done.
+        static bool HasRoom(Houses.House house, QuestPlace place)
+        {
+            const int Tries = 6;
+            // a house of one floor knows the height of its ground itself (the canteen on the upper terrace)
+            int floor = house.Floors > 1 ? Mathf.Max(0, place.floor) : 0;
+            var spots = new List<Vector3>();
+            Vector2 half = house.Size * 0.5f - Vector2.one * 0.6f;
+            for (float x = -half.x; x <= half.x; x += 0.75f)
+                for (float y = -half.y; y <= half.y; y += 0.75f)
+                    if (Houses.Ground(house, new Vector2(x, y), floor, out Vector3 at) && place.Contains(at.x, at.z) && !Houses.IsLocked(at))
+                        spots.Add(at);
+            var centre = new Vector2(place.x, place.z);
+            spots.Sort((a, b) => (new Vector2(a.x, a.z) - centre).sqrMagnitude.CompareTo((new Vector2(b.x, b.z) - centre).sqrMagnitude));
+            // spread over all of them: a spot on a table leads nowhere
+            for (int i = 0; i < Tries && i < spots.Count; i++)
+                if (Houses.LeadsOut(house, spots[spots.Count <= Tries ? i : i * (spots.Count - 1) / (Tries - 1)]))
+                    return true;
+            return false;
+        }
+
+        // Is somebody here in the place? In a house he has to be past its wall.
+        internal static bool Counts(QuestPlace place, Houses.House house, Vector3 at, float feet) =>
+            place.Contains(at.x, at.z) && place.OnFloor(feet) && (house == null || house.Contains(at, -InsideBy));
+
+        // the middle of a man in a room is further than this from the outside of its wall
+        const float InsideBy = 0.2f;
 
         // A quest item hidden for this raid: where it lies, until it is in the backpack.
         sealed class Find
@@ -558,8 +582,7 @@ namespace Dustline.Quests
                     var zone = new Zone { Place = place, Quest = quest, Objective = index, Data = o };
                     if (o.kind == QuestKinds.Place && items != null && items.TryGet(o.item, out ItemDefinition put))
                         zone.Item = put;
-                    if (o.ByHand)
-                        zone.House = HouseOf(place);
+                    zone.House = HouseOf(place, houses ??= Houses.Find());
                     // secrets are found, not shown
                     if (!quest.secret)
                         zone.Marker = QuestSpotMarker.Create(new Vector3(place.x, place.Height, place.z), place.w > 0f ? Mathf.Max(place.w, place.d) * 0.5f : place.r);
@@ -728,7 +751,7 @@ namespace Dustline.Quests
         bool IsIn(Zone zone)
         {
             Transform player = manager.Player.transform;
-            return zone.Place.Contains(player.position.x, player.position.z) && zone.Place.OnFloor(Storeys.Feet(player)) && (zone.House == null || zone.House.Contains(player.position));
+            return Counts(zone.Place, zone.House, player.position, Storeys.Feet(player));
         }
 
         void Visited(Zone zone)

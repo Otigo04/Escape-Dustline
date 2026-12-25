@@ -29,20 +29,29 @@ namespace Dustline.Raid
 
         // It never shuts on somebody in the doorway, and for whoever is inside it is always open.
         public static bool Open(bool time, bool wasOpen, bool inside, bool inDoorway) => time || inside || wasOpen && inDoorway;
+
+        // a leaf that stands out of the ground no higher than this is a step
+        public const float Step = 0.28f;
+
+        // How much of a leaf of this height stands out of the ground. down: 0 shut, 1 sunk.
+        public static float Standing(float height, float down) => height - (height - 0.05f) * Mathf.SmoothStep(0f, 1f, down);
+
+        // Solid as long as it stands in the way, no matter which way it moves.
+        public static bool Solid(float height, float down) => Standing(height, down) > Step;
     }
 
     // A door that only the town clock opens, with very good loot behind it. It sinks into the ground. The room around it is
     // built with the map (OldTownLayout.HourVaults).
     public sealed class HourDoor
     {
-        const float Height = 3.2f, SinkSeconds = 1.8f, DoorwayDeep = 1.1f;
+        const float Height = 3.2f, SinkSeconds = 1.8f, DoorwayDeep = 1.1f, OnLeaf = 0.55f;
         const float HintWithin = 3.2f, HintEvery = 9f;
 
         readonly int index;
         readonly OldTownLayout.Vault vault;
         readonly Transform root, leaf;
         readonly Vector3 leafRest;
-        readonly Collider body;
+        readonly BoxCollider body;
         readonly NavMeshObstacle obstacle;
         readonly Renderer[] dial;
         readonly GameObject stock;
@@ -95,7 +104,7 @@ namespace Dustline.Raid
         public void Tick(float dt, TownClock clock, Health player)
         {
             InTime = HourDoorRules.Left(index, clock.Strikes, clock.Since) > 0f;
-            Look(out bool inside, out bool doorway);
+            Look(out bool inside, out bool doorway, out bool onLeaf);
             bool open = HourDoorRules.Open(InTime, IsOpen, inside, doorway);
             if (open != IsOpen)
             {
@@ -105,24 +114,30 @@ namespace Dustline.Raid
             }
             Hint(clock, player);
 
-            float target = IsOpen ? 1f : 0f;
+            // it never comes up below somebody: then it goes down again
+            float target = IsOpen || onLeaf && !HourDoorRules.Solid(Height, down) ? 1f : 0f;
             if (down == target)
                 return;
             down = Mathf.MoveTowards(down, target, dt / SinkSeconds);
+            float standing = HourDoorRules.Standing(Height, down);
             if (leaf != null)
-                leaf.position = leaf.parent.TransformPoint(leafRest) + Vector3.down * ((Height - 0.05f) * Mathf.SmoothStep(0f, 1f, down));
-            // free from the first moment on for whoever is inside, shut only when it is nearly up
+                leaf.position = leaf.parent.TransformPoint(leafRest) + Vector3.down * (Height - standing);
+            // the box sinks with the leaf: bullets fly over it, nobody walks through it
+            body.center = new Vector3(0f, standing * 0.5f, 0f);
+            body.size = new Vector3(vault.Width, standing, body.size.z);
+            bool solid = HourDoorRules.Solid(Height, down);
+            if (body.enabled != solid)
+                body.enabled = obstacle.enabled = solid;
+            // the loot shows as soon as one can look in
             bool shut = down < (IsOpen ? 0.35f : 0.65f);
-            if (body.enabled != shut)
-                body.enabled = obstacle.enabled = shut;
             if (stock.activeSelf == shut)
                 stock.SetActive(!shut);
         }
 
         // Anybody counts, also an enemy who ran in after the player.
-        void Look(out bool inside, out bool doorway)
+        void Look(out bool inside, out bool doorway, out bool onLeaf)
         {
-            inside = doorway = false;
+            inside = doorway = onLeaf = false;
             var bodies = Health.Active;
             for (int i = 0; i < bodies.Count; i++)
             {
@@ -133,6 +148,7 @@ namespace Dustline.Raid
                 if (Mathf.Abs(local.x) > vault.Width * 0.5f + 0.1f)
                     continue;
                 doorway |= Mathf.Abs(local.z) <= DoorwayDeep;
+                onLeaf |= Mathf.Abs(local.z) <= OnLeaf;
                 inside |= local.z > 0.3f && local.z < vault.Depth + 0.1f;
             }
         }
