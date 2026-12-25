@@ -17,6 +17,7 @@ Nakama 3.43.1 und PostgreSQL 17.12 in Docker, dazu eigene Module in TypeScript. 
 | `src/admin.ts`, `src/service.ts` | RPCs des Admin-Portals mit Rechten und Protokoll; Wartung, Mindestversion, Schalter |
 | `src/clans.ts`, `src/chat.ts`, `src/words.ts` | Clans, Chat, Meldungen und Wortfilter (Vertrag in Plan 6) |
 | `src/moderation.ts` | Meldungen, Stummschalten, Clans im Portal |
+| `src/account.ts` | Konto löschen: 14 Tage Bedenkzeit, dann räumt der nächtliche Lauf (`backup.sh`) alles weg |
 | `src/base.ts` | was ein Besucher vom Camp sieht |
 | `src/mail.ts` | Post an Spieler. Zugestellt und abgeholt steht nur im Spielstand, der Server liest es dort ab |
 | `items.sh` | schreibt `src/items.ts` aus den Item-Dateien von Unity; nach neuen Items laufen lassen, z. B. `bash items.sh origin/signal/map` |

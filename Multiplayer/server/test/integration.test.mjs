@@ -35,7 +35,7 @@ test("hello answers with time, version and player code", async () => {
     assert.equal(status, 200);
     assert.equal(body.ok, true);
     assert.ok(Math.abs(body.serverTime - Date.now() / 1000) < 5);
-    assert.deepEqual(Object.keys(body.data).sort(), ["features", "maintenance", "minVersion", "name", "playerCode"]);
+    assert.deepEqual(Object.keys(body.data).sort(), ["deleteAt", "features", "maintenance", "minVersion", "name", "playerCode"]);
     assert.deepEqual([body.data.minVersion, body.data.maintenance, body.data.features], ["0.0.0", "", []]);
     assert.match(body.data.playerCode, /^#[BCDFGHJKMNPQRSTVWXYZ2-9]{6}$/);
 });
@@ -231,7 +231,7 @@ test("admin: every role against every action, and never a player", async () => {
         ["admin_service", service, "owner"], ["admin_log", {}, "owner support"], ["admin_mail_list", {}, "owner support moderation read"],
         ["admin_report_list", {}, "owner support moderation"], ["admin_report_close", { key: "x", action: "ok" }, "owner support moderation"], ["admin_account_name", { userId: NOBODY }, "owner support moderation"],
         ["admin_account_flag", { userId: id, muteHours: 0 }, "owner support moderation"], ["admin_clan_find", {}, "owner support moderation read"], ["admin_clan_get", { id: NOBODY }, "owner support moderation read"],
-        ["admin_clan_set", { id: NOBODY }, "owner"], ["admin_mail_recall", { id: "srv-000000000000" }, "owner"], ["admin_mail_send", letterTo([NOBODY]), "owner support moderation"],
+        ["admin_clan_set", { id: NOBODY }, "owner"], ["admin_account_delete", { userId: NOBODY, days: 14 }, "owner"], ["admin_mail_recall", { id: "srv-000000000000" }, "owner"], ["admin_mail_send", letterTo([NOBODY]), "owner support moderation"],
         ["admin_mail_send", letterTo([NOBODY], { attachments: [{ kind: "COINS", id: "", count: 1 }] }), "owner"], ["admin_mail_send", letterTo("all", { receivers: -1 }), "owner"]];
     try {
         for (const [name, data, allowed] of actions) {
@@ -239,7 +239,7 @@ test("admin: every role against every action, and never a player", async () => {
                 assert.equal((await as(role, name, data)).code === "NOT_ALLOWED", !allowed.split(" ").includes(role), `${role} ${name}`);
             assert.equal((await http("POST", "/v2/rpc/" + name, JSON.stringify({ admin: "test-owner", reason: "attack", data }), token)).status, 403, name + " from a player");
         }
-        for (const name of ["admin_user_get", "admin_user_set"])
+        for (const name of ["admin_user_get", "admin_user_set", "system_nightly"])
             assert.equal((await http("POST", "/v2/rpc/" + name, JSON.stringify({ name: "test-owner" }), token)).status, 403, name + " from a player");
         for (const days of [8, -1])
             assert.equal((await as("moderation", "admin_account_flag", { userId: id, banDays: days })).code, "NOT_ALLOWED");

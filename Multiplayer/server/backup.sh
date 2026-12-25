@@ -15,3 +15,8 @@ find backups -name '*.dump*' -mtime +14 -delete
 
 # Chat is not kept for long: the clan's 30 days, the global one 24 hours. Reported messages lie in the report as well.
 docker compose exec -T postgres psql -q -U nakama -c "delete from message where create_time < now() - case when stream_mode = 3 then interval '30 days' else interval '24 hours' end" < /dev/null
+
+# Accounts whose 14 days are over. The key goes in through a pipe, so it does not show up in the list of processes.
+. ./.env
+echo "url = \"http://127.0.0.1:$API_PORT/v2/rpc/system_nightly?http_key=$HTTP_KEY\"" | curl -fsS -K - -d '"{}"'
+echo

@@ -19,6 +19,8 @@ function rpcHello(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntim
         maintenance: flags.tester ? "" : service.maintenance,
         playerCode: "#" + account.user.username,
         name: account.user.displayName || "",
-        features: featuresFor(service, flags.tester)
+        features: featuresFor(service, flags.tester),
+        // 0, or when the account will be deleted as the player asked
+        deleteAt: deleteAtOf(nk, ctx.userId)
     });
 }

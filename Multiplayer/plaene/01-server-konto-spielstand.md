@@ -70,7 +70,7 @@ Felder stehen in `Assets/_Project/Scripts/Online/Messages.cs`, das Verhalten zei
 - [ ] **7. Übernahme alter Spielstände:** Server leer und lokal vorhanden: hochladen, lokale Kopie als `save.before-online.json` behalten. *Test* mit echten Ständen alter Testversionen.
 - [ ] **8. Serverzeit:** nach `hello` und bei jeder Rückkehr in die App `GameState.CorrectClock` aufrufen. Dann alle Stellen umstellen, die heute die Geräteuhr lesen: `BuildingService.Now`, `CraftingService.Now`, `TraderRestock.DeviceNow`, `HubScreen`, `GiftWindow`, `MailWindow`, `UpgradeBars`, `StoreGoods`. Zwischen zwei Abfragen mit `Time.realtimeSinceStartup` weiterzählen. *Fertig, wenn* Uhr vorstellen nichts beschleunigt.
 - [ ] **9. Apple und Google verknüpfen**, Konflikt-Fenster, Erinnerungen.
-- [ ] **10. Konto löschen** im Spiel (Apple und Google verlangen es) und als Webseite (Google). 14 Tage Bedenkzeit, danach endgültig.
+- [ ] **10. Konto löschen** im Spiel (Apple und Google verlangen es) und als Webseite (Google). 14 Tage Bedenkzeit, danach endgültig. **Server gebaut:** `account_delete { confirm: true }` und `account_keep` antworten `{ deleteAt }` (Unix-Sekunden, 0 = keine Löschung). `hello` liefert `deleteAt` mit, das Spiel zeigt dann „Konto wird am … gelöscht“ mit Knopf „Behalten“. Es fehlen Knopf im Spiel und Webseite.
 - [ ] **11. Staging-Server**, Sicherung und **einmal geprobte Wiederherstellung** (Plan 8).
 
 ## Abnahme

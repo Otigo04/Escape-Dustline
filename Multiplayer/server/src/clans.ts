@@ -95,6 +95,11 @@ function clanState(nk: nkruntime.Nakama, user: string): any {
     };
 }
 
+// Out of a clan, or a request taken back. Nakama insists on the name of the account.
+function leaveGroup(nk: nkruntime.Nakama, group: string, user: string): void {
+    nk.groupUserLeave(group, user, nk.usersGetId([user])[0].username);
+}
+
 // One change at a time per player: otherwise two quick joins would end in two clans. The answer of change is a code, "" is fine.
 function lockPlayer(nk: nkruntime.Nakama, user: string, change: (note: ClanNote) => string): string {
     const found = readOne(nk, "clan", "main", user);
@@ -117,7 +122,7 @@ function lockPlayer(nk: nkruntime.Nakama, user: string, change: (note: ClanNote)
 function putIn(nk: nkruntime.Nakama, clan: string, user: string, note: ClanNote): string {
     groupsOf(nk, user).forEach(function (m) {
         if (m.role === APPLICANT && m.group.id !== clan)
-            nk.groupUserLeave(m.group.id, user, "");
+            leaveGroup(nk, m.group.id, user);
     });
     try {
         nk.groupUsersAdd(clan, [user]);
@@ -173,6 +178,20 @@ function heirOf(members: any[], leader: string): any {
     const others = members.filter(function (m) { return m.userId !== leader; });
     others.sort(function (a, b) { return ROLE_NAMES.indexOf(a.role) - ROLE_NAMES.indexOf(b.role) || a.since - b.since; });
     return others[0] || null;
+}
+
+// A member goes. A leader hands over first, and the last one takes the clan along.
+function takeOut(nk: nkruntime.Nakama, mine: Membership, user: string): void {
+    const clan = mine.group.id;
+    if (mine.role === LEADER) {
+        const heir = heirOf(membersOf(nk, clan, true), user);
+        if (heir === null)
+            return dissolve(nk, mine.group);
+        setRole(nk, clan, heir.userId, ROLE_NAMES.indexOf(heir.role), LEADER);
+        noteInChat(nk, clan, "role_leader", heir.userId, "");
+    }
+    leaveGroup(nk, clan, user);
+    noteInChat(nk, clan, "left", user, "");
 }
 
 // Runs one change and answers with the state after it. A repeated request changes nothing.
@@ -263,7 +282,7 @@ function rpcClanCreate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkr
             }
             groupsOf(nk, call.user).forEach(function (m) {
                 if (m.role === APPLICANT)
-                    nk.groupUserLeave(m.group.id, call.user, "");
+                    leaveGroup(nk, m.group.id, call.user);
             });
             note.since = serverTime();
             return "";
@@ -312,7 +331,7 @@ function rpcClanCancel(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkr
         if (!isGuid(call.data.id))
             return "BAD_INPUT";
         if (roleIn(nk, call.data.id, call.user) === APPLICANT)
-            nk.groupUserLeave(call.data.id, call.user, ctx.username || "");
+            leaveGroup(nk, call.data.id, call.user);
         nk.storageDelete([{ collection: "clan_invite", key: call.data.id, userId: call.user }]);
         return "";
     });
@@ -421,17 +440,7 @@ function rpcClanLeave(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkru
         if (!mine)
             return "NOT_FOUND";
         return lockPlayer(nk, call.user, function (note) {
-            const heir = mine.role === LEADER ? heirOf(membersOf(nk, mine.group.id, true), call.user) : null;
-            if (mine.role === LEADER && heir === null)
-                dissolve(nk, mine.group);
-            else {
-                if (heir !== null) {
-                    setRole(nk, mine.group.id, heir.userId, ROLE_NAMES.indexOf(heir.role), LEADER);
-                    noteInChat(nk, mine.group.id, "role_leader", heir.userId, "");
-                }
-                nk.groupUserLeave(mine.group.id, call.user, ctx.username || "");
-                noteInChat(nk, mine.group.id, "left", call.user, "");
-            }
+            takeOut(nk, mine, call.user);
             note.waitUntil = serverTime() + LEAVE_WAIT;
             return "";
         });

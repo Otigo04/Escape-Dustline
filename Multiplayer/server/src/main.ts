@@ -14,6 +14,8 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
 
     initializer.registerRpc("mail_list", rpcMailList);
     initializer.registerRpc("base_get", rpcBaseGet);
+    initializer.registerRpc("account_delete", rpcAccountDelete);
+    initializer.registerRpc("account_keep", rpcAccountKeep);
     initializer.registerRpc("clan_get", rpcClanGet);
     initializer.registerRpc("clan_find", rpcClanFind);
     initializer.registerRpc("clan_show", rpcClanShow);
@@ -36,6 +38,8 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRpc("admin_mail_send", rpcAdminMailSend);
     initializer.registerRpc("admin_mail_list", rpcAdminMailList);
     initializer.registerRpc("admin_mail_recall", rpcAdminMailRecall);
+    initializer.registerRpc("system_nightly", rpcSystemNightly);
+    initializer.registerRpc("admin_account_delete", rpcAdminAccountDelete);
     initializer.registerRpc("admin_report_list", rpcAdminReportList);
     initializer.registerRpc("admin_report_close", rpcAdminReportClose);
     initializer.registerRpc("admin_account_name", rpcAdminAccountName);

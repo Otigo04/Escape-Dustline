@@ -175,12 +175,15 @@ async function player(id) {
     const friends = d.friends;
     return [h("h1", {}, p.name || "Ohne Namen", " ", h("span", { className: "code" }, p.code)),
         isBanned(p) && h("p", { className: "note" }, `Dieses Konto ist ${banText(p.bannedUntil)}.`, d.flags.banText && ` Text: „${d.flags.banText}“`),
+        d.deleteAt > 0 && h("p", { className: "note" }, `Dieses Konto wird in der Nacht nach dem ${date(d.deleteAt)} endgültig gelöscht.`),
         isMuted(d.flags) && h("p", { className: "note" }, `Im Chat stumm: ${until(d.flags.mutedUntil)}.`, d.flags.muteText && ` Text: „${d.flags.muteText}“`),
         h("div", { className: "row" },
             isBanned(p) ? h("button", { onclick: () => flag("Entsperren", () => ({ banDays: 0 }), [], "", false) }, "Entsperren") : h("button", { className: "danger", onclick: ban }, "Sperren"),
             me.role !== "read" && h("button", { className: "main", onclick: () => write([id], p.name || p.code) }, "Nachricht oder Geschenk"),
             me.role !== "read" && (isMuted(d.flags) ? h("button", { onclick: () => flag("Stummschaltung aufheben", () => ({ muteHours: 0 }), [], "", false) }, "Stumm aufheben") : h("button", { onclick: () => mute(id) }, "Stummschalten")),
             me.role !== "read" && h("button", { onclick: () => act("Name zurücksetzen", [], "Der Spieler heißt danach „Survivor“ mit einer Zahl und darf sich einen neuen Namen geben.", true, (reason) => api("admin_account_name", { reason, data: { userId: id } })) }, "Name zurücksetzen"),
+            me.role === "owner" && (d.deleteAt ? h("button", { onclick: () => act("Löschung zurücknehmen", [], "", false, (reason) => api("admin_account_delete", { reason, data: { userId: id, days: -1 } })) }, "Löschung zurücknehmen")
+                : h("button", { className: "danger", onclick: () => act("Konto löschen", [], "In 14 Tagen verschwinden Konto, Spielstand, Freunde und Nachrichten für immer. Bis dahin lässt es sich zurücknehmen, auch vom Spieler.", true, (reason) => api("admin_account_delete", { reason, data: { userId: id, days: 14 } })) }, "Konto löschen")),
             h("button", { onclick: () => act("Abmelden erzwingen", [], "Das Spiel muss sich neu verbinden. Was noch nicht hochgeladen ist, klärt das Spiel beim nächsten Start.", false, (reason) => api("admin_account_logout", { reason, data: { userId: id } })) }, "Abmelden"),
             h("button", { onclick: () => flag(p.tester ? "Tester-Marke entfernen" : "Als Tester markieren", () => ({ tester: !p.tester }), [], "Tester dürfen während der Wartung spielen und sehen Funktionen, die nur für Tester an sind.", false) }, p.tester ? "Kein Tester mehr" : "Als Tester markieren")),
         figures([["Status", doing(p)], ["Level", p.level], ["Coins", save ? num(save.coins ?? 0) : "–"], ["Kristalle", save ? num(save.crystals ?? 0) : "–"], ["XP", save ? num(save.totalXp ?? 0) : "–"]]),
@@ -295,7 +298,7 @@ async function service() {
 }
 
 const ACTIONS = { save_restore: "Spielstand wiederhergestellt", account_flag: "Konto-Marken geändert", account_logout: "Abgemeldet", service: "Betrieb geändert", admin_user: "Admin-Zugang geändert", mail_send: "Post geschickt", mail_recall: "Post zurückgezogen",
-    report_ok: "Meldung: in Ordnung", report_remove: "Meldung: entfernt", account_name: "Name zurückgesetzt", clan_set: "Clan geändert" };
+    report_ok: "Meldung: in Ordnung", report_remove: "Meldung: entfernt", account_name: "Name zurückgesetzt", account_delete: "Konto löschen", clan_set: "Clan geändert" };
 const logTable = (lines) => table(["Wann", "Wer", "Was", "Konto", "Grund", "Vorher → nachher"], lines.map((l) => [date(l.at), l.admin, ACTIONS[l.action] ?? l.action,
     /^[0-9a-f-]{36}$/.test(l.target) ? h("a", { href: "#/spieler/" + l.target }, l.target.slice(0, 8)) : l.target || "–", l.reason, h("span", { className: "dim" }, `${JSON.stringify(l.before)} → ${JSON.stringify(l.after)}`)]), "Noch keine Einträge.");
 async function log() {

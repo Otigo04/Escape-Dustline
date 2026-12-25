@@ -3,7 +3,7 @@
 
 const FOREVER = 253402300799;
 const ROLES: { [role: string]: string[] } = {
-    owner: ["view", "restore", "ban", "banLong", "logout", "tester", "service", "log", "mail", "mailAll", "gift", "chat", "clan"],
+    owner: ["view", "restore", "ban", "banLong", "logout", "tester", "service", "log", "mail", "mailAll", "gift", "chat", "clan", "delete"],
     support: ["view", "restore", "ban", "logout", "log", "mail", "chat"],
     moderation: ["view", "ban", "mail", "chat"],
     read: ["view"]
@@ -142,7 +142,7 @@ function rpcAdminPlayerGet(ctx: nkruntime.Context, logger: nkruntime.Logger, nk:
     return success({
         player: showPlayer(nk)(rows[0]), flags: flagsFrom((readOne(nk, "flags", "main", id) || { value: null }).value),
         save: save ? { rev: save.rev, saveVersion: save.saveVersion, clientVersion: save.clientVersion, savedAt: save.savedAt, json: save.json } : null,
-        copies: copies, clan: clanState(nk, id).clan,
+        copies: copies, clan: clanState(nk, id).clan, deleteAt: deleteAtOf(nk, id),
         friends: friendsOf(nk, id), log: may(call.role, "log") ? logRows(nk, id, 50, 0) : []
     });
 }

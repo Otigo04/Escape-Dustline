@@ -240,3 +240,45 @@ test("clan: a dissolved clan frees its name", async () => {
     assert.equal((await admin("admin_clan_set", { id: again.clan.id, dissolve: true })).ok, true);
     assert.deepEqual([(await small.ok("clan_get")).clan.id, (await small.ok("clan_get")).waitUntil], ["", 0]);
 });
+
+test("account: delete, change your mind, and really gone at the end", async () => {
+    const goner = await new Player().signIn(5), op = guid();
+    await goner.no("BAD_INPUT", "account_delete", {});
+    const { deleteAt } = await goner.ok("account_delete", { confirm: true }, op);
+    assert.ok(Math.abs(deleteAt - Date.now() / 1000 - 14 * 86400) < 10);
+    assert.equal((await goner.ok("hello", { platform: "test" })).deleteAt, deleteAt);
+    assert.equal((await goner.ok("account_delete", { confirm: true })).deleteAt, deleteAt, "asking again does not start over");
+    const night = async () => (await server("system_nightly", {})).data;
+    assert.equal((await night()).failed, 0);
+    assert.equal((await admin("admin_player_find", { text: goner.code })).data.players.length, 1, "not before its time");
+    await goner.ok("account_keep");
+    assert.equal((await goner.ok("hello", { platform: "test" })).deleteAt, 0);
+
+    // leaves as much behind as possible: a clan with an heir, a friend, a message, a report in both directions, a letter
+    const host = await new Player().signIn(6);
+    const old = (await host.ok("clan_get")).clan.id;
+    if (old) await admin("admin_clan_set", { id: old, dissolve: true });
+    const others = (await host.ok("clan_create", plan({ name: "Hosts " + tag, tag: "H" + tag.slice(1) }))).clan.id;
+    assert.equal((await goner.ok("clan_join", { id: others })).asked.length, 1);
+    const made = await goner.ok("clan_create", plan({ name: "Goners " + tag, tag: "G" + tag.slice(1), join: "open" }));
+    assert.equal((await host.ok("clan_get")).requests.length, 0, "who has a clan asks nowhere else");
+    await admin("admin_clan_set", { id: others, dissolve: true });
+    await small.ok("clan_join", { id: made.clan.id });
+    await goner.ok("chat_rules", { accept: true });
+    await goner.ok("chat_send", { channel: "clan", text: "goodbye " + tag });
+    await goner.ok("friend_add", { code: small.code });
+    await small.ok("friend_answer", { userId: goner.id, accept: true });
+    await small.ok("report", { kind: "player", id: goner.id, reason: "spam" });
+    await goner.ok("report", { kind: "player", id: small.id, reason: "spam" });
+    assert.equal((await admin("admin_mail_send", { id: "srv-" + guid().slice(0, 12), to: [goner.id], from: "Automatic test", subject: "x", body: "x", days: 1, attachments: [] })).ok, true);
+
+    assert.equal((await admin("admin_account_delete", { userId: goner.id, days: 0 })).ok, true);
+    assert.deepEqual(await night(), { erased: 1, failed: 0 });
+    assert.equal((await admin("admin_player_get", { userId: goner.id })).code, "NOT_FOUND");
+    const left = await small.ok("clan_get");
+    assert.deepEqual([left.role, left.members.length], ["leader", 1], "the clan goes on");
+    const everything = JSON.stringify([left, await small.ok("friends_list"), await small.ok("chat_list", { channel: "clan" }), await admin("admin_report_list"), await admin("admin_mail_list")]);
+    assert.equal(everything.includes(goner.id), false, "no trace of the account");
+    assert.equal(everything.includes("goodbye " + tag), false);
+    await admin("admin_report_close", { key: "player-" + small.id, action: "ok" });
+});
