@@ -3,7 +3,21 @@
 Wird nach jedem fertigen Block aktualisiert, committet und gepusht (Wunsch von Orhan: bei Session-Limit geht nichts verloren).
 Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`.
 
-## 25.12. spätabends, PC: Loot, Boss-Chance, Schneesturm, Kartenschrift (Branch `signal/map`, hier weitermachen)
+## 25.12. nachts, PC: Konten und Freunde gegen einen Testserver, Spieltest (hier weitermachen)
+
+- **Online-Grundlage** (`Scripts/Online/`): Anmelden, Spielstand auf dem Server, Freunde, Verbindungsbild beim Start. Läuft bisher nur gegen einen Server im Speicher (`FakeServer`). Ohne Adresse in `ServerConfig` spielt sich alles wie vorher. Die Felder und Fehlercodes aller RPCs stehen in Plan 1 und Plan 5, der Überblick in Plan 0.
+- **Ausprobieren:** Menü Dustline > Online > Play with a fake server, dann die Szene `Boot` starten.
+- **Offen:** `NakamaBackend` (braucht den echten Server), Freunde-Fenster, Geräte-ID in Keychain und Keystore. `ConnectScreen` und `OnlineService` haben noch keinen Test und wurden noch nicht im Spiel angesehen.
+- **Admin-Portal:** kompletter Plan in `Multiplayer/plaene/03-admin-portal.md` mit 03a bis 03c. Gebaut wird es, wenn der Server steht.
+- **Loot-Knopf:** im Kampf aus, 1,25 s nach dem letzten Schuss wieder da (`FightPause`).
+- **Credits:** Einstellungen > Credits. Namen trägt Orhan in `Assets/_Project/Resources/Credits.txt` ein.
+- **Regen:** zog in Häusern über den aufgeschnittenen Raum, behoben (`WeatherDirector.SeenBehind`). Nach der Änderung noch nicht im Spiel angesehen.
+- **Große Karte:** Namen der Schlossräume weichen jetzt auch den Schlüssel-Symbolen anderer Räume aus. Ebenfalls noch nicht nachgesehen.
+- **Spieltest im Editor:** Hollow Mine (alle Kisten und Ausgänge erreichbar, vier Events starten, 58 bis 60 fps), Signal Mountain (zehn Orte, 59 bis 60 fps, zwei Punkte im Hotel ohne Laufweg, vermutlich weil sie im verschlossenen Raum liegen, nicht einzeln geprüft), Blackpine im Schneesturm (60 fps, Kartenschrift lesbar). Keine Fehler im Log. Kleinigkeit in Hollow Mine: Eine Event-Kiste kann bei (-2,4 | -10,5) im Laufweg der Gegner stehen.
+- **Tests:** voller Lauf 3568 von 3571, rot nur die drei bekannten von Signal Mountain.
+- **Ton** von Schneesturm, Regen und Donner hat noch niemand mit dem Ohr geprüft.
+
+## 25.12. spätabends, PC: Loot, Boss-Chance, Schneesturm, Kartenschrift (Branch `signal/map`)
 
 - **Boss-Chance (Wunsch von Orhan):** Jeder Boss ist auf jeder Karte in 40 % der Raids da, vorher immer (`BossPresence.Chance`). Gewürfelt wird in `RaidVariants` für jeden Boss einzeln, also in Industrial dreimal. Keine Ausnahme für Boss-Quests und den Boss der Woche. Ist er weg, bleibt sein Trupp ohne ihn, und der Schädel fehlt auf der Karte. Der Tresor des Foreman geht dann nur bei Stromausfall auf.
 - **Signal Mountain:** Die Szene hat noch kein `RaidVariants`. Ohne das gibt es dort keine Boss-Chance, beim Inhalt (Schritt 5) mit einbauen.
@@ -14,7 +28,6 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Schneesturm:** eigene Werte (`WeatherLook.Of(kind, snows)`), eigene Windschleife `blizzard_wind`. **Geschütz** hält die Nebelgrenze ein (`RangedEnemy.HazedFrom`).
 - **Sounds:** Regen und Donner fehlten in `SoundLibrary.asset` und in der Sound-Liste, beides ergänzt.
 - **Tests:** voller Lauf mit allem davon 3506 von 3509, rot nur die drei bekannten von Signal Mountain.
-- **Noch nicht im Spiel angesehen:** Schneesturm (Bild, Ton, Bildrate), Kartenschrift in Blackpine, Raid ohne Boss.
 
 ## Stand 25.12. abends, Mac (Branch `signal/map`)
 

@@ -218,6 +218,21 @@ namespace Dustline.Tests
         }
 
         [Test]
+        public void VeryFirstUpload_WithoutAnAnswer_IsNoConflictAtTheNextStart()
+        {
+            // the first start brings the old save up before the game runs, so nothing has changed yet
+            Phone phone = Connect("a");
+            phone.Line.LoseAnswers = 99;
+            Assert.IsFalse(phone.Cloud.Upload(Json(5), Version).Result);
+
+            Phone again = Connect("a");
+            Assert.AreEqual(CloudChoice.KeepLocal, again.Cloud.Compare(true, true, Version).Result);
+            Assert.AreEqual(1, again.Cloud.Mark.rev);
+            Assert.IsTrue(again.Cloud.Upload(Json(7), Version).Result);
+            Assert.AreEqual(2, server.Find(again.Session.UserId).Save.rev);
+        }
+
+        [Test]
         public void SameWithoutARestart_IsNoConflictEither()
         {
             Phone phone = Connect("a");

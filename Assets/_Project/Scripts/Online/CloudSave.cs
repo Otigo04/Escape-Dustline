@@ -74,10 +74,11 @@ namespace Dustline.Online
             if (!hasLocal)
                 return CloudChoice.TakeServer;
 
-            bool mine = mark != null && mark.userId == userId && mark.rev > 0;
-            if (!mine)
+            // revision 0 with an own save on the server: the answer to the very first upload got lost
+            bool known = mark != null && mark.userId == userId, own = known && IsOwn(mark, server);
+            if (!own && (!known || mark.rev <= 0))
                 return hasProgress ? CloudChoice.Ask : CloudChoice.TakeServer;
-            if (server.rev == mark.rev || IsOwn(mark, server))
+            if (own || server.rev == mark.rev)
                 return mark.pending ? CloudChoice.Upload : CloudChoice.KeepLocal;
             return mark.pending ? CloudChoice.Ask : CloudChoice.TakeServer;
         }
@@ -201,6 +202,9 @@ namespace Dustline.Online
 
         void NoteSent(string json)
         {
+            // a mark of another account says nothing about this one
+            if (Mark.userId != session.UserId)
+                Mark = new CloudMark { userId = session.UserId, pending = Mark.pending };
             string print = Print(json);
             if (Mark.unanswered.Contains(print))
                 return;
