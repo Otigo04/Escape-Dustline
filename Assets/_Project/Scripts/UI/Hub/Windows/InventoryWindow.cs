@@ -509,6 +509,7 @@ namespace Dustline.UI
             safeScroll?.EnableInClassList("right", safeRight);
 
             detail.EnableInClassList("over", detailOver);
+            detail.EnableInClassList("below", detailBelow);
             if (detailOver)
             {
                 // exactly over the tabs and the title line: no cell of the grid is covered, and none moves
@@ -522,7 +523,6 @@ namespace Dustline.UI
 
             // beside: from the top of the right grid, or from below the close button
             float top = OtherTabsHeight > 0f ? OtherTabsHeight + Head : Mathf.Max(DetailTop, Head);
-            detail.EnableInClassList("below", detailBelow);
             detail.style.width = detailBelow ? OtherWidth : detailWidth;
             detail.style.marginTop = detailBelow ? DetailGap : top;
             rightHeadLine.style.paddingRight = detailBelow && tabRow == null ? CloseButtonRoom : 0f;
