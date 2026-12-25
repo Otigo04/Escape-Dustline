@@ -93,7 +93,7 @@ function signIn() {
     clearInterval(timer);
     $("top").hidden = true;
     const error = h("p", { className: "bad", role: "alert" });
-    const name = h("input", { autocomplete: "username", required: true, autocapitalize: "none" });
+    const name = h("input", { autocomplete: "username", required: true, autocapitalize: "none", placeholder: "ein Wort, z. B. orhan" });
     const password = h("input", { type: "password", autocomplete: "current-password", required: true });
     const code = h("input", { autocomplete: "one-time-code", inputMode: "numeric", required: true, maxLength: 7 });
     const go = h("button", { className: "main" }, "Anmelden");

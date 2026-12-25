@@ -54,10 +54,10 @@ for (;;) {
     else console.log("Stimmt nicht überein.");
 }
 const totp = newSecret();
-console.log(`\nIn der Code-App (z. B. Google Authenticator) "Schlüssel eingeben" wählen:\n\n  Konto:      Dustline ${name}\n  Schlüssel:  ${totp.match(/.{4}/g)!.join(" ")}\n  Typ:        zeitbasiert\n`);
+console.log(`\nIn der Code-App (z. B. Google Authenticator) "Schlüssel eingeben" wählen:\n\n  Konto:      Dustline (nur zur Anzeige in der App)\n  Schlüssel:  ${totp.match(/.{4}/g)!.join(" ")}\n  Typ:        zeitbasiert\n`);
 while (!stepOf(totp, (await ask("Code aus der App: ", false)).replace(/\s/g, "")))
     console.log("Passt nicht, nächsten Code versuchen.");
 
 const salt = randomBytes(16).toString("hex");
 const answer = await call("admin_user_set", { name, role, salt, hash: hash(password, salt), totp });
-console.log(answer.ok ? "Fertig, du kannst dich anmelden." : "Fehler: " + answer.code);
+console.log(answer.ok ? `Fertig, du kannst dich anmelden. Name im Portal: ${name}` : "Fehler: " + answer.code);
