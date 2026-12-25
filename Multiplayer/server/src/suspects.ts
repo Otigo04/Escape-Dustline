@@ -1,8 +1,9 @@
 // Plan 4, part A: a save that suddenly holds far more than anybody can earn is marked for the admins. It is never refused and nobody is
 // ever banned by this: the phone may have been offline for long, and a wrong ban is worse than a cheater in a game without PvP.
 
-// More than this between two uploads (usually 10 seconds to one raid apart). Start values, to be set from real data.
-const JUMPS: { [what: string]: number } = { coins: 50000, crystals: 500, totalXp: 5000 };
+// More than this between two uploads (usually 10 seconds to one raid apart). The biggest honest gains: one crystal pack 12,500,
+// a quest 2,000 XP and several can be handed in at once. To be set from real data later; crystals once the server checks purchases.
+const JUMPS: { [what: string]: number } = { coins: 50000, crystals: 13000, totalXp: 10000 };
 const KEEP_JUMPS = 20;
 
 interface Jump {
