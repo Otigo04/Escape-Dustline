@@ -9,7 +9,7 @@ namespace Dustline.UI
     // The raid minimap (UI Toolkit, styles in code): a small player-centered window at the top right and, on a tap,
     // the whole map large in the middle. Shows the player, where he looks, the exits (grey while closed) and where the
     // bosses are (a red skull at their home, once met it goes with them, BossMark) and the open spots of the tracked quests (a yellow "!",
-    // QuestRaidDirector.Waypoints); never other enemies or loot.
+    // QuestRaidDirector.Waypoints) and the locked rooms (LockMark: on the small map only those he has the key for); never other enemies or loot.
     // The picture is baked in the editor (Dustline > Bake Minimaps), so the map costs no extra camera at runtime.
     public class MinimapView
     {
@@ -66,6 +66,21 @@ namespace Dustline.UI
         readonly List<Label> bigQuestLabels = new List<Label>();
         List<Dustline.Quests.QuestRaidDirector.Waypoint> quests = new List<Dustline.Quests.QuestRaidDirector.Waypoint>();
         float nextQuestScan;
+
+        // the locked rooms, one mark each at its first door
+        sealed class LockedPlace
+        {
+            public LockedDoor Door;
+            public KeyPlace Key;
+            public LockMark Small, Big;
+            public Label Name;
+        }
+
+        readonly List<LockedPlace> locks = new List<LockedPlace>();
+        // under all other marks
+        readonly VisualElement smallLocks, bigLocks;
+        const float LockScanSeconds = 0.25f;
+        float nextLockScan;
 
         // the storm is everywhere and has no mark
         // an event with a place: its name on the big map, whether it runs and where
@@ -143,6 +158,7 @@ namespace Dustline.UI
                 smallTunnel.style.display = DisplayStyle.None;
                 small.Add(smallTunnel);
             }
+            small.Add(smallLocks = Sheet());
             foreach (ExtractionZone _ in this.zones)
                 smallDots.Add(AddDot(small));
             foreach (BossMark _ in bossMarks)
@@ -176,6 +192,7 @@ namespace Dustline.UI
                 bigTunnel.style.display = DisplayStyle.None;
                 big.Add(bigTunnel);
             }
+            big.Add(bigLocks = Sheet());
             foreach (ExtractionZone zone in this.zones)
             {
                 VisualElement dot = AddDot(big);
@@ -309,6 +326,7 @@ namespace Dustline.UI
 
             TickQuests(p, half);
             TickEvents(p, half);
+            TickLocks(p, half);
             TickFloor();
 
             if (BigOpen)
@@ -422,11 +440,82 @@ namespace Dustline.UI
 
         void PlaceName(VisualElement label, float x, float mark)
         {
-            if (!border && !harbor)
-                return;
+            if (border || harbor)
+                TurnName(label, x, mark);
+        }
+
+        static void TurnName(VisualElement label, float x, float mark)
+        {
             bool left = x > NamesTurn;
             label.style.left = left ? StyleKeyword.Auto : mark + 4f;
             label.style.right = left ? mark + 4f : StyleKeyword.Auto;
+        }
+
+        // The rooms KeyDirector has really shut. It makes the doors when the scene has loaded, maybe after this view.
+        void TickLocks(Vector2 p, float half)
+        {
+            if (Time.unscaledTime >= nextLockScan)
+            {
+                nextLockScan = Time.unscaledTime + LockScanSeconds;
+                ScanLocks();
+            }
+
+            foreach (LockedPlace place in locks)
+            {
+                bool shut = place.Door != null && place.Door.IsLocked && MarkAt(place.Door.Place, false, out _);
+                LockLook near = LockMark.For(shut, place.Key, false);
+                if (near != LockLook.None || BigOpen && shut)
+                {
+                    Vector3 at = place.Door.Place;
+                    Vector2 q = MinimapMath.WorldToMap(at, center, size, data.Yaw);
+                    // never at the edge of the small map, that belongs to the exits, quests and bosses
+                    var offset = new Vector2((q.x - p.x) * smallMapPx, -(q.y - p.y) * smallMapPx);
+                    MinimapMath.ClampToSquare(offset, half - LockMark.Size * 0.5f, out bool away);
+                    if (away)
+                        near = LockLook.None;
+                    place.Small.style.translate = new Translate(half + offset.x - LockMark.Size * 0.5f, half + offset.y - LockMark.Size * 0.5f);
+                    place.Small.style.opacity = StoreyOpacity(at);
+                    if (BigOpen)
+                    {
+                        place.Big.style.translate = new Translate(q.x * BigInner - LockMark.Size * 0.5f, (1f - q.y) * BigInner - LockMark.Size * 0.5f);
+                        place.Name.style.color = place.Key != KeyPlace.None ? LockMark.KeyColor : LockMark.LockColor;
+                        TurnName(place.Name, q.x, LockMark.Size);
+                    }
+                }
+                place.Small.Show(near);
+                place.Big.Show(LockMark.For(shut, place.Key, true));
+            }
+        }
+
+        void ScanLocks()
+        {
+            foreach (LockedDoor door in LockedDoor.Active)
+            {
+                if (!door.IsLocked || door.Room == null || locks.Exists(l => l.Door != null && l.Door.Room == door.Room))
+                    continue;
+                var place = new LockedPlace { Door = door, Small = new LockMark(), Big = new LockMark(), Name = MarkLabel(door.Room.KeyName + StoreyName(door.Place), LockMark.LockColor) };
+                place.Name.style.fontSize = 18f;
+                place.Big.Add(place.Name);
+                smallLocks.Add(place.Small);
+                bigLocks.Add(place.Big);
+                locks.Add(place);
+            }
+
+            RaidManager manager = RaidManager.Instance;
+            if (locks.Count == 0 || manager == null || manager.PlayerInventory == null || Dustline.Save.GameSession.Current == null)
+                return;
+            foreach (LockedPlace place in locks)
+                if (place.Door != null)
+                    place.Key = LockRules.Find(place.Door.Room.Key, Dustline.Save.GameSession.Current.Keys, manager.PlayerInventory.Inventory, manager.Safe);
+        }
+
+        // An empty layer over the whole map.
+        static VisualElement Sheet()
+        {
+            var sheet = new VisualElement { pickingMode = PickingMode.Ignore };
+            sheet.style.position = Position.Absolute;
+            sheet.style.left = sheet.style.top = sheet.style.right = sheet.style.bottom = 0f;
+            return sheet;
         }
 
         static Label FloorBadge()
