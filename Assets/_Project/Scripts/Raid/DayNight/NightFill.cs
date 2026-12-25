@@ -56,7 +56,7 @@ namespace Dustline.Raid
 
         void Update()
         {
-            float intensity = IntensityAt(DayNightCycle.CurrentDarkness);
+            float intensity = IntensityAt(DayNightCycle.CurrentDarkness) * World.MapSky.Fill;
             fill.intensity = intensity;
             fill.enabled = intensity > 0.01f;
         }

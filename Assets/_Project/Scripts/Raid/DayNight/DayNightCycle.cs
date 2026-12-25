@@ -69,7 +69,7 @@ namespace Dustline.Raid
             Instance = this;
             clock = new TimeOfDay(RaidTimeChoice.StartHour);
             SkyState start = SkyKeyframes.Evaluate(clock.Hour);
-            darkness = start.Darkness;
+            darkness = Dustline.World.MapSky.DarknessOf(start);
             lampDarkness = Dustline.World.MapSky.Apply(start).Darkness;
             Dustline.Enemies.RangedEnemy.DetectionScale = NightDetectionScale;
         }
@@ -120,7 +120,7 @@ namespace Dustline.Raid
         public void SetHour(float hour)
         {
             clock.Set(hour);
-            darkness = SkyKeyframes.Evaluate(clock.Hour).Darkness;
+            darkness = Dustline.World.MapSky.DarknessOf(SkyKeyframes.Evaluate(clock.Hour));
             if (sun != null)
                 Apply(true);
         }
@@ -167,7 +167,7 @@ namespace Dustline.Raid
             applied = clock.Hour;
             SkyState s = SkyKeyframes.Evaluate(clock.Hour);
             // enemy sight keeps the plain darkness, whatever the map does to the light
-            darkness = s.Darkness;
+            darkness = Dustline.World.MapSky.DarknessOf(s);
             s = Dustline.World.MapSky.Apply(s);
 
             sun.color = s.SunColor;
