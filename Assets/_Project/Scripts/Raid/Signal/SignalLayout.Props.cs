@@ -146,8 +146,8 @@ namespace Dustline.Raid
             P("Transmitter", -98f, 96f, 35f);
             P("Rack", -101f, 92.6f, 60f);
             P("Rack", -94.4f, 98.6f, 15f);
-            P("Generator", -65f, 95f, 60f);
-            P("CableDrum", -70f, 100f, 20f);
+            P("Generator", -49.4f, 103f, 90f);
+            P("CableDrum", -84f, 101.4f, 20f);
             P("CableDrum", -61f, 88f, 80f);
             P("Searchlight", -106f, 74f, 120f);
             P("Loudspeaker", -61f, 66f, 20f);
@@ -169,7 +169,7 @@ namespace Dustline.Raid
             P("Lamp", -45.6f, 61.6f, 100f);
             P("Loudspeaker", -29.4f, 63f, 30f);
             P("CrateStack", -52f, 66f, 80f);
-            P("Dish_M", -53.6f, 76f, 30f);
+            P("Dish_M", -61f, 72f, 30f);
 
             // ----- staff village -----
             void Home(float x, float z, int kind)
@@ -349,6 +349,14 @@ namespace Dustline.Raid
             P("CableDrum", 8f, -33f, 30f);
             P("Rack", -7f, -39.4f, 0f);
             P("Laundry", 21f, -73f, 10f);
+            // before Hotel Longwave: the guards made themselves at home between the trunks
+            P("Sandbags", -69.6f, 95.4f, 200f);
+            P("Sandbags", -60.2f, 99.4f, 120f);
+            P("Dish_M", -85.4f, 108f, 40f);
+            P("Loudspeaker", -51.4f, 98f, 160f);
+            P("Lamp", -72.6f, 99.4f, 160f);
+            P("Lamp", -55.6f, 97.4f, 200f);
+            P("CrateStack", -82.4f, 112.4f, 10f);
             // the western meadow
             P("DishWreck", -60f, -12f, 60f);
             P("ConcreteBlock", -56f, -18f, 30f);
@@ -374,15 +382,12 @@ namespace Dustline.Raid
             P("Truck", 80f, -28f, 300f);
             P("Loudspeaker", 74f, -64f, 0f);
             // the shoulder in the west
-            P("WindTurbine", -58f, 60f, 30f);
+            P("WindTurbine", -62.4f, 58.4f, 30f);
             P("WindTurbine", -114f, 56f, 30f);
             P("Cairn", -90f, 112f);
             P("Bench", -112f, 104f, 300f);
             P("Flags", -92f, 108f, 20f);
             P("Fence", -98f, 114f, 180f);
-            P("Dish_M", -62f, 110f, 40f);
-            P("Tent_A", -70f, 112f, 200f);
-            P("Campfire", -66f, 107f);
             P("DishWreck", -46f, 92f, 40f);
             P("Searchlight", -34f, 84f, 180f);
             P("RadioLine", -34f, 52f, 5f);

@@ -161,6 +161,15 @@ namespace Dustline.Raid
             new LockedRoom { Map = "signal", Key = "signal_vault_key", Rarity = Rarity.Legendary, Building = "broadcasting", Room = "record_vault", KeyName = "Record Vault Key",
                 Place = "the record vault, second floor of the Broadcasting House", About = "Every voice of the country, and the only copy of the last one.",
                 Sell = 550 },
+            new LockedRoom { Map = "signal", Key = "signal_kitchen_key", Rarity = Rarity.Uncommon, Building = "hotel", Room = "kitchen_store", KeyName = "Kitchen Store Key",
+                Place = "the store behind the kitchen, ground floor of Hotel Longwave", About = "The cook counted the jars every night.",
+                Sell = 60 },
+            new LockedRoom { Map = "signal", Key = "signal_hotel_safe_key", Rarity = Rarity.Rare, Building = "hotel", Room = "hotel_safe", KeyName = "Hotel Safe Key",
+                Place = "the safe room behind the reception, ground floor of Hotel Longwave", About = "For the valuables of our guests. They left in a hurry.",
+                Sell = 130 },
+            new LockedRoom { Map = "signal", Key = "signal_room_207_key", Rarity = Rarity.Epic, Building = "hotel", Room = "room_207", KeyName = "Key to Room 207",
+                Place = "room 207, second floor of Hotel Longwave", About = "Please do not disturb. The guest is listening.",
+                Sell = 270 },
         };
 
         public static LockedRoom Of(string key)

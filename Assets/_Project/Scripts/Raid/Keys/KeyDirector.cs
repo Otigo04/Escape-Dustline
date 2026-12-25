@@ -415,7 +415,9 @@ namespace Dustline.Raid
         // A furnished house has few of them: then also those with an inner wall or a piece of furniture at their back.
         static List<(Vector3, float)> Spots(Closed room, List<Hole> doors, int wanted)
         {
-            const float FromWall = 0.75f, Apart = 1.35f, FromDoor = 1.5f, Step = 0.4f, Free = 1.2f;
+            const float FromWall = 0.75f, FromDoor = 1.5f, Step = 0.4f, Free = 1.2f;
+            // first with room for the biggest box, then closer together: a small room still gets its boxes
+            float apart = 1.55f, wide = 0.78f, deep = 0.5f;
             var found = new List<(Vector3 at, float yaw, float far)>();
             var spots = new List<(Vector3, float)>();
             LockPlace place = room.Place;
@@ -432,7 +434,7 @@ namespace Dustline.Raid
                 if (far < FromDoor)
                     return;
                 Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
-                if (Physics.CheckBox(at + Vector3.up * 0.65f, new Vector3(0.5f, 0.45f, 0.35f), turn, ~0, QueryTriggerInteraction.Ignore))
+                if (Physics.CheckBox(at + Vector3.up * 0.65f, new Vector3(wide, 0.45f, deep), turn, ~0, QueryTriggerInteraction.Ignore))
                     return;
                 if (inside)
                 {
@@ -443,7 +445,7 @@ namespace Dustline.Raid
                         return;
                 }
                 foreach (GameObject thing in room.Things)
-                    if (thing != null && ArrivalPlan.Flat(thing.transform.position, at) < Apart)
+                    if (thing != null && ArrivalPlan.Flat(thing.transform.position, at) < apart)
                         return;
                 found.Add((at, yaw, far));
             }
@@ -452,25 +454,30 @@ namespace Dustline.Raid
             {
                 found.Sort((a, b) => b.far.CompareTo(a.far));
                 foreach (var (at, yaw, _) in found)
-                    if (!spots.Exists(s => ArrivalPlan.Flat(s.Item1, at) < Apart))
+                    if (!spots.Exists(s => ArrivalPlan.Flat(s.Item1, at) < apart))
                         spots.Add((at, yaw));
                 found.Clear();
             }
 
-            for (int side = 0; side < 4; side++)
+            foreach (bool roomy in new[] { true, false })
             {
-                bool alongX = side < 2;
-                float sign = side % 2 == 0 ? 1f : -1f, length = (alongX ? half.x : half.y) - FromWall, off = (alongX ? half.y : half.x) - FromWall;
-                if (length < 0f || off < 0f)
-                    continue;
-                // looks away from its wall
-                float yaw = place.Yaw + (alongX ? sign > 0f ? 180f : 0f : sign > 0f ? 270f : 90f);
-                for (float t = -length; t <= length + 0.01f; t += Step)
-                    Try(alongX ? place.At(t, sign * off) : place.At(sign * off, t), yaw, false);
+                if (!roomy)
+                    (apart, wide, deep) = (1.35f, 0.5f, 0.35f);
+                for (int side = 0; side < 4; side++)
+                {
+                    bool alongX = side < 2;
+                    float sign = side % 2 == 0 ? 1f : -1f, length = (alongX ? half.x : half.y) - FromWall, off = (alongX ? half.y : half.x) - FromWall;
+                    if (length < 0f || off < 0f)
+                        continue;
+                    // looks away from its wall
+                    float yaw = place.Yaw + (alongX ? sign > 0f ? 180f : 0f : sign > 0f ? 270f : 90f);
+                    for (float t = -length; t <= length + 0.01f; t += Step)
+                        Try(alongX ? place.At(t, sign * off) : place.At(sign * off, t), yaw, false);
+                }
+                Pick();
+                if (spots.Count >= wanted)
+                    return spots;
             }
-            Pick();
-            if (spots.Count >= wanted)
-                return spots;
 
             for (float x = FromWall - half.x; x <= half.x - FromWall; x += Step)
                 for (float z = FromWall - half.y; z <= half.y - FromWall; z += Step)

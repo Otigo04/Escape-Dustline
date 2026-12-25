@@ -193,6 +193,7 @@ namespace Dustline.Raid
             new Road("museum_way", RoadKind.Path, 3.2f, -8f, -80f, -21f, -66f, -20f, -46f, -26f, -30f, -32f, -18f),
             // the shoulder
             new Road("dish_way", RoadKind.Path, 3.4f, -106f, 41f, -104f, 50f, -88f, 51f, -72f, 48f, -56f, 48f, -43f, 54f),
+            new Road("hotel_way", RoadKind.Path, 3.4f, -56f, 48f, -56.6f, 60f, -54f, 76f, -55f, 88f, -60f, 96f),
             new Road("archive_way", RoadKind.Path, 3.2f, -43f, 54f, -43.2f, 63f),
             new Road("bunker_way", RoadKind.Path, 3.2f, -43f, 54f, -30f, 54f, -21f, 60f, -18f, 69f),
             new Road("village_road", RoadKind.Street, 4.4f, -32f, -1f, -29f, 4f, -26.2f, 9f, -25.6f, 20f, -20f, 26f, -4f, 25.4f, 8f, 20f, 14f, 21f, 14f, 25f),
@@ -244,7 +245,7 @@ namespace Dustline.Raid
             new Yard(-20f, 26f, 6.4f, 5.4f, true, 1), new Yard(25f, 50.4f, 10f, 3.6f, true), new Yard(40f, -26.4f, 13f, 4.4f, true),
             new Yard(-43.2f, 61.6f, 6f, 3.4f, true), new Yard(-14f, 107.4f, 7f, 4f, true), new Yard(-61f, -103f, 9f, 3.4f, true),
             new Yard(-39f, -57f, 8f, 3.2f, false), new Yard(21f, -97f, 12.6f, 9.6f, false), new Yard(-98f, -56f, 8f, 7f, false), new Yard(-91f, -88f, 5.6f, 5.6f, false),
-            new Yard(2f, -62.6f, 10f, 3.6f, true), new Yard(103f, 112f, 6.6f, 6.4f, true),
+            new Yard(2f, -62.6f, 10f, 3.6f, true), new Yard(-65f, 97.2f, 9f, 3.4f, true), new Yard(103f, 112f, 6.6f, 6.4f, true),
         };
 
         // ----- buildings -----
@@ -254,6 +255,7 @@ namespace Dustline.Raid
             new Building("station", "ValleyStation", -59.5f, -95f, 3.6f, 4.8f, -3.4f),
             // the big houses with storeys, their rooms are in SignalLayout.Houses.cs
             new Building("broadcasting", "BroadcastingHouse", 2f, -50f, 13f, 8f, 0f, 3),
+            new Building("hotel", "HotelLongwave", -66f, 108f, 14f, 7f, 0f, 3),
             new Building("museum", "Museum", -38f, -49f, 6.8f, 4.5f),
             new Building("archive", "Archive", -40f, 71f, 8f, 5.4f),
             new Building("house_1", "House_A", -33f, 37f, 4f, 3.2f),

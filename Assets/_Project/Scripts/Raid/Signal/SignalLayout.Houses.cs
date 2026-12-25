@@ -6,7 +6,7 @@ using Member = Dustline.Raid.SuburbsLayout.Member;
 namespace Dustline.Raid
 {
     // The inside of the big houses of Signal Mountain: which rooms have a lock and who keeps watch. The walls, doors and flights
-    // are in the models (tools/blender/signalkit/houses.py), the numbers here repeat them: change both.
+    // are in the models (tools/blender/signalkit/houses.py, hotel.py), the numbers here repeat them: change both.
     public static partial class SignalLayout
     {
         // A room behind one door that a key can open. Its house, the storey in it (0 = ground floor) and its walls, seen from the
@@ -44,6 +44,9 @@ namespace Dustline.Raid
             new LockRoom("broadcasting", "newsroom_safe", 1, Rect.MinMaxRect(2.1f, 3.9f, 12.6f, 7.6f), 5f, 3.8f, 1.5f, 0f),
             new LockRoom("broadcasting", "director", 2, Rect.MinMaxRect(-12.6f, -7.6f, -4.7f, -1.3f), -4.6f, -3f, 1.5f, 270f),
             new LockRoom("broadcasting", "record_vault", 2, Rect.MinMaxRect(2.15f, 3.95f, 12.6f, 7.6f), 5f, 3.8f, 1.5f, 0f),
+            new LockRoom("hotel", "kitchen_store", 0, Rect.MinMaxRect(-13.6f, 0.9f, -9.6f, 6.6f), -9.5f, 3.4f, 1.4f, 270f),
+            new LockRoom("hotel", "hotel_safe", 0, Rect.MinMaxRect(5.4f, 3.2f, 13.6f, 6.6f), 7.2f, 3.1f, 1.5f, 0f),
+            new LockRoom("hotel", "room_207", 2, Rect.MinMaxRect(-7.7f, -6.6f, -2.1f, -1.6f), -4.4f, -1.5f, 1.5f, 180f),
         };
 
         public static Building HouseOf(string id) => System.Array.Find(Buildings, b => b.Id == id);
@@ -106,6 +109,11 @@ namespace Dustline.Raid
             new Squad("bh_hall", In("broadcasting", -1.6f, .6f), M(EnemyRoster.Shotgunner), M(EnemyRoster.Rifleman), M(EnemyRoster.Medic)),
             new Squad("bh_newsroom", In("broadcasting", 3.4f, 2.2f, 1), M(EnemyRoster.MachineGunner), M(EnemyRoster.Rifleman), M(EnemyRoster.Grenadier)),
             new Squad("bh_studio", In("broadcasting", -2.2f, 3f, 2), M(EnemyRoster.Captain), M(EnemyRoster.Stormer), M(EnemyRoster.Tank)),
+            // Hotel Longwave: one passage on every upper floor, and somebody at each end of it
+            new Squad("hl_porch", In("hotel", 1f, -10.6f), M(EnemyRoster.Rifleman), M(EnemyRoster.Stormer)),
+            new Squad("hl_lobby", In("hotel", 1.6f, -.8f), M(EnemyRoster.Shotgunner), M(EnemyRoster.Medic), M(EnemyRoster.Rifleman)),
+            new Squad("hl_rooms", In("hotel", 1f, 1.6f, 1), M(EnemyRoster.Stormer), M(EnemyRoster.Grenadier)).Patrol(-60f, 108.2f, -76f, 108.2f),
+            new Squad("hl_suite", In("hotel", 1f, 1.6f, 2), M(EnemyRoster.Captain), M(EnemyRoster.MachineGunner), M(EnemyRoster.Shotgunner)),
         };
     }
 }

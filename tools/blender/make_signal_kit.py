@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_mine_kit as mk  # noqa: E402
 from signalkit import kit  # noqa: E402
 
-MODULES = [q for q in ("rock", "radio", "places", "houses", "props") if os.path.exists(os.path.join(mk.HERE, "signalkit", q + ".py"))]
+MODULES = [q for q in ("rock", "radio", "places", "houses", "hotel", "props") if os.path.exists(os.path.join(mk.HERE, "signalkit", q + ".py"))]
 OF = {}
 for _name in MODULES:
     _before = set(mk.PROPS)

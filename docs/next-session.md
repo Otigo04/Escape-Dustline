@@ -12,6 +12,12 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Schlösser auf der unfertigen Karte:** `RaidMap.Draft` nennt die Szene, solange die Karte zu ist. Mit den Ausgängen wird daraus `Scene`.
 - **Offen beim Haus:** Bildrate auf dem Handy messen.
 - **Danach:** Hotel Longwave, Garrison, Observatory, Power House, Cable Works, dann kleine Gebäude und Inhalt (Schritt 5 im ersten Entwurf).
+- **Danach zuerst (Wunsch von Orhan, 25.12.): Wetter für alle Karten.**
+  - Ein Wetter für die ganze Region, auf jeder Karte dasselbe. Es hält mehrere Raids (etwa 2 bis 4 sonnige, dann Nieselregen, bewölkt, Sturm) und springt nicht nach jedem Raid.
+  - Arten: sonnig, bewölkt, Nieselregen, Regen, Sturm, Nebel. Nebel seltener.
+  - Nebel muss fair sein: Gegner sehen den Spieler nicht weiter, als er sie sieht.
+  - Anzeige bei der Kartenauswahl, dezent, mit Symbol (Wolke, Wolke mit Strichen nach unten, Wolke mit Balken).
+  - Im Raid wirklich zu sehen, dazu angenehme, leise Regen- und Sturmgeräusche.
 - **Beim Testen:** Gegner nicht mit `enabled = false` ruhigstellen. Sie fallen aus `RangedEnemy.Active`, und der FloorTracker versteckt sie nicht mehr.
 
 ## 25.12. nachts, Mac: Signal Mountain, Gelände und drei Bosse (Branch `signal/map`, nicht gepusht)

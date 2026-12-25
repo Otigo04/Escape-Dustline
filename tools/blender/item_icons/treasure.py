@@ -891,6 +891,9 @@ item("mine_lamp_key")(lambda: old_key("steel_l", "yellow", "disc", "gold", "1", 
 item("signal_newsroom_key")(lambda: old_key("steel_l", "teal", "tag", "cream", "NEWS"))
 item("signal_director_key")(lambda: old_key("copper", "ruby", "disc", "gold", "star", True))
 item("signal_vault_key")(lambda: old_key("gold_l", "sapphire", "disc", "black", "REC", True))
+item("signal_kitchen_key")(lambda: old_key("steel", "rust", "disc", "cream", "gear"))
+item("signal_hotel_safe_key")(lambda: old_key("gold", "navy", "tag", "navy", "SAFE"))
+item("signal_room_207_key")(lambda: old_key("copper", "teal", "tag", "red", "207", True))
 
 
 def brass_tag(r, at, rad, sign, rot=(0, 0, 0), col="gold"):

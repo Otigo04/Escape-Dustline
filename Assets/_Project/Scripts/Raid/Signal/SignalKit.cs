@@ -54,6 +54,7 @@ namespace Dustline.Raid
             { "TapeShelf", new Vector3(2.38f, 2.77f, 0.61f) },
             { "TapeMachine", new Vector3(1.4f, 2f, 0.86f) },
             { "OnAirSign", new Vector3(1.9f, 1.05f, 0.25f) },
+            { "HotelLongwave", new Vector3(29.9f, 19.4f, 16.9f) },
             { "BroadcastingHouse", new Vector3(27.42f, 19.96f, 18.69f) },
             { "House_A", new Vector3(9.2f, 6.1f, 7.69f) },
             { "House_B", new Vector3(9.2f, 6.1f, 7.69f) },
