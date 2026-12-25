@@ -66,6 +66,10 @@ namespace Dustline.UI
         // How far up the extraction bar has to go for the button of a quest action (QuestInteraction), 0 = no need.
         public float ExtractRoom { private get; set; }
         public bool Tutorial { get; set; }
+        // The tutorial has come to the map: it shows from then on.
+        public bool MapShown { get; set; }
+        // null on a scene without a baked map
+        public MinimapView Minimap => minimap;
 
         public RaidHud(VisualElement safeArea, RaidManager raid, System.Action<string> showToast, System.Action onReportBug = null)
         {
@@ -339,8 +343,9 @@ namespace Dustline.UI
 
             if (minimap != null)
             {
-                minimap.SetVisible(!Tutorial);
-                if (!Tutorial)
+                bool shown = !Tutorial || MapShown;
+                minimap.SetVisible(shown);
+                if (shown)
                     minimap.Tick();
             }
 
