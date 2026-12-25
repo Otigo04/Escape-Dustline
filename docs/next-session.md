@@ -5,7 +5,15 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
-## 25.12. nachmittags, Mac: Hollow Mine und The Lampman (Branch `mine/integration`, hier weitermachen)
+## 25.12. nachmittags, Mac: Pauls Beute-Wünsche (Branch `feedback-paul-5`, hier weitermachen)
+
+- **Stand:** baut auf `mine/integration` auf, lokal, nicht gepusht, keine Version gebaut.
+- **Beute-Steuerung:** Menü `Dustline > Loot Control`, gespeichert in `Resources/LootControl.asset`. Reiter für Kisten, Schlüsselräume, Events, Gegner, Hausbewohner und Bosse, dazu jede Kistenart einzeln. Regler: Extra-Dinge, Wie voll, Glück, jede Seltenheit. Die Vorschau öffnet jede Kiste 600-mal mit dem Code des Spiels. Kein Builder überschreibt die Werte. Neue Kistenarten kommen beim Öffnen des Fensters dazu.
+- **Grundlage bleibt:** Beute-Tabellen und `LootLevels.cs` (was es auf einer Karte überhaupt gibt). Die Simulation in `tools/economy/sim` kennt die Steuerung noch nicht.
+- **Werte jetzt (Verkaufswert, gerechnet):** Kisten rund +2 bis +7 %, Gegner +6 %, Events +15 bis +31 %, Bosse +5 bis +24 % (mehr auf schweren Karten). 5 % mehr XP überall (`GameState.XpGain`).
+- **Gerufene Abwürfe:** Marke „Your drop“ auf beiden Karten, bis die Kiste leer ist (`SupplyPlane.CalledAt`).
+
+## 25.12. nachmittags, Mac: Hollow Mine und The Lampman (Branch `mine/integration`)
 
 - **Stand:** Karte 11 ist gebaut und spielbar, lokal auf `mine/integration` (enthält `feedback-0.6.1`), nicht gepusht, keine Version gebaut. Plan und Zahlen: `docs/superpowers/specs/2026-12-25-hollow-mine-design.md`, `MinePlan.cs`.
 - **Boss nach Orhans Beschreibung:** Gewehr, Nachladen (ruhig), Strahl, Schwenk, Artillerie, Lampe kühlt ab (ruhig, 25 % mehr Schaden). Bei 50 % „Eternal Death“: dunkel, sechs Steine, dreimal 5 s Zielen und tödlicher Strahl, der Stein zerbricht. Werte in `LampmanPlan.cs`.

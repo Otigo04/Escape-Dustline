@@ -1,6 +1,6 @@
 # Weitermachen (Stand 25.12., nachmittags, Mac)
 
-Branch `mine/integration`. Zuerst `docs/next-session.md`, Abschnitt „25.12. nachmittags, Mac“.
+Branch `feedback-paul-5`. Zuerst `docs/next-session.md`, die beiden Abschnitte „25.12. nachmittags, Mac“.
 
 1. **Orhan spielt Hollow Mine an:** Ist es zu dunkel? Ist The Lampman zu leicht oder zu schwer? Reicht die Zeit bis zum Stein?
 2. **Entscheidungen von Orhan:** Kamera in der Boss-Arena weiter weg? Was meinte Paul mit „NPCs vor Häusern“?
