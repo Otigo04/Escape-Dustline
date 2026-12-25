@@ -10,7 +10,7 @@ namespace Dustline.Tests
     // left standing when an attack is broken off.
     public class BossMoveTests
     {
-        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss, BossKind.Paulingo, BossKind.Dschungelmungel, BossKind.Lampman };
+        static readonly BossKind[] Bosses = { BossKind.Foreman, BossKind.Dynamo, BossKind.Compactor, BossKind.Reaper, BossKind.Switchman, BossKind.Poacher, BossKind.Powderman, BossKind.Bullnuss, BossKind.Paulingo, BossKind.Dschungelmungel, BossKind.Lampman, BossKind.Lineman };
 
         static BossMoveInfo Info(BossKind boss, BossMove move)
         {
@@ -97,6 +97,12 @@ namespace Dustline.Tests
             Assert.AreEqual(LampmanMath.SlamWarn, Info(BossKind.Lampman, BossMove.Crane).Contact);
             Assert.LessOrEqual(Info(BossKind.Lampman, BossMove.Warn).Contact, LampmanMath.BeamWarn);
             Assert.LessOrEqual(Info(BossKind.Lampman, BossMove.Stun).Length, LampmanMath.ReloadSeconds);
+            // borrowed from the Poacher
+            Assert.AreEqual(LinemanMath.BoltWarn, Info(BossKind.Lineman, BossMove.Snipe).Contact);
+            Assert.AreEqual(LinemanMath.CableThrow, Info(BossKind.Lineman, BossMove.Snare).Contact);
+            Assert.AreEqual(LinemanMath.ButtWarn, Info(BossKind.Lineman, BossMove.Butt).Contact);
+            Assert.AreEqual(LinemanMath.OpenSeconds, Info(BossKind.Lineman, BossMove.Stun).Length);
+            Assert.AreEqual(VaultMath.Land, Info(BossKind.Lineman, BossMove.Leap).Contact);
             const BossKind mungel = BossKind.Dschungelmungel;
             Assert.AreEqual(MungelMath.NutsWarn, Info(mungel, BossMove.Throw).Contact);
             Assert.AreEqual(MungelMath.PawWarn, Info(mungel, BossMove.Warn).Contact);

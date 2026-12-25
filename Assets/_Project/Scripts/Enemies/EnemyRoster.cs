@@ -50,6 +50,7 @@ namespace Dustline.Enemies
         public const string Dschungelmungel = "Enemy_Dschungelmungel";
         // Hollow Mine (Enemies/Mine, built by Dustline > Build Mine Enemies)
         public const string Lampman = "Enemy_Lampman";
+        public const string Lineman = "Enemy_Lineman";
 
         // the raiders' specialists, on every map (Enemies/Raiders, built by Dustline > Build Raider Specialists)
         public const string Medic = "Enemy_Medic";

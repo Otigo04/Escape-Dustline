@@ -41,6 +41,7 @@ namespace Dustline.Enemies
                 case BossKind.Paulingo: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Rifleman };
                 case BossKind.Dschungelmungel: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Raider };
                 case BossKind.Lampman: return new[] { EnemyRoster.Raider, EnemyRoster.Shotgunner, EnemyRoster.Stormer };
+                case BossKind.Lineman: return new[] { EnemyRoster.Electrician, EnemyRoster.Raider, EnemyRoster.Shotgunner };
                 default: return none;
             }
         }
@@ -80,6 +81,7 @@ namespace Dustline.Enemies
                 case BossKind.Paulingo: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Shotgunner };
                 case BossKind.Dschungelmungel: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Raider };
                 case BossKind.Lampman: return new[] { EnemyRoster.Raider, EnemyRoster.Stormer, EnemyRoster.Shotgunner };
+                case BossKind.Lineman: return new[] { EnemyRoster.Raider, EnemyRoster.Electrician, EnemyRoster.Stormer };
                 default: return none;
             }
         }

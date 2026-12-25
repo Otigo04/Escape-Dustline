@@ -385,6 +385,14 @@ namespace Dustline.Enemies
                     if (Due(age, 0, 0.36f))
                         CombatFx.Shake(0.15f, 0.05f);
                     break;
+                case BossKind.Lineman:
+                    // the current jumps out of the drum on his back
+                    if (!Due(age, 0, 0.36f))
+                        return;
+                    for (int i = 0; i < 6; i++)
+                        CombatFx.Arc(chest, AbilityFx.GroundUnder(transform) + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 1.8f, AbilityFx.Current);
+                    CombatFx.Shake(0.25f, 0.1f);
+                    break;
                 case BossKind.Powderman:
                     // the box into the rock, and the whole wall answers
                     if (!Due(age, 0, 0.36f))

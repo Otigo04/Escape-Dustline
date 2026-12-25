@@ -313,7 +313,7 @@ namespace Dustline.Enemies
         }
 
         // Only the figure goes up; what can be hit stays where the ring and the shadows say.
-        void Lift(float metres)
+        protected void Lift(float metres)
         {
             if (figure == null)
             {

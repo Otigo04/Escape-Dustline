@@ -276,7 +276,7 @@ namespace Dustline.Player
             assistTargets.Clear();
             foreach (Health other in Health.Active)
             {
-                if (other == null || other.IsDead || other.Team == health.Team || !Storeys.SameFeet(transform, other.transform))
+                if (other == null || other.IsDead || other.IsInvulnerable || other.Team == health.Team || !Storeys.SameFeet(transform, other.transform))
                     continue;
                 if (SmokeCloud.Blocks(transform.position, other.transform.position))
                     continue;

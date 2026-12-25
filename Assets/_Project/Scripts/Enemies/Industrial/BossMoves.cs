@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Dustline.Enemies
 {
-    public enum BossKind { Foreman, Dynamo, Compactor, Reaper, Switchman, Poacher, Powderman, Bullnuss, Paulingo, Dschungelmungel, Warlord, Captain, Lampman }
+    public enum BossKind { Foreman, Dynamo, Compactor, Reaper, Switchman, Poacher, Powderman, Bullnuss, Paulingo, Dschungelmungel, Warlord, Captain, Lampman, Lineman }
 
     // The clips of the bosses (tools/blender/boss_anim.py). In BossClips a clip is called like the boss and the move:
     // Foreman_Slam.
@@ -60,7 +60,7 @@ namespace Dustline.Enemies
 
         // Way of one cycle (two steps) in metres of the model: CYCLES in boss_anim.py. Times the scale of the figure.
         public static float Cycle(BossKind boss, bool charging = false) =>
-            charging ? boss == BossKind.Dschungelmungel ? 1.6667f : 2.4681f : boss == BossKind.Foreman ? 1.06f : boss == BossKind.Dynamo ? 1.1304f : boss == BossKind.Reaper || boss == BossKind.Switchman ? 1f : boss == BossKind.Poacher ? 0.8704f : boss == BossKind.Powderman || boss == BossKind.Bullnuss || boss == BossKind.Paulingo || boss == BossKind.Dschungelmungel ? 1f : 0.9259f;
+            charging ? boss == BossKind.Dschungelmungel ? 1.6667f : 2.4681f : boss == BossKind.Foreman ? 1.06f : boss == BossKind.Dynamo ? 1.1304f : boss == BossKind.Reaper || boss == BossKind.Switchman ? 1f : Moves(boss) == BossKind.Poacher ? 0.8704f : boss == BossKind.Powderman || boss == BossKind.Bullnuss || boss == BossKind.Paulingo || boss == BossKind.Dschungelmungel ? 1f : 0.9259f;
 
         public static bool IsBase(BossMove move) => move >= BossMove.Idle && move <= BossMove.Link;
 
@@ -69,8 +69,9 @@ namespace Dustline.Enemies
 
         public static bool HasBase(BossKind boss, BossMove move) => HasClips(boss) && IsBase(move) && (move != BossMove.Link || boss == BossKind.Dynamo);
 
-        // Whose clips he moves with: the Lampman has the build and the hands of the Compactor, the lamp where the door is.
-        static BossKind Moves(BossKind boss) => boss == BossKind.Lampman ? BossKind.Compactor : boss;
+        // Whose clips he moves with: the Lampman has the build and the hands of the Compactor, the lamp where the door is. The
+        // Lineman holds his long gun like the Poacher.
+        static BossKind Moves(BossKind boss) => boss == BossKind.Lampman ? BossKind.Compactor : boss == BossKind.Lineman ? BossKind.Poacher : boss;
 
         // The name of the clip, null if this boss has no such move.
         public static string Clip(BossKind boss, BossMove move) =>
@@ -81,7 +82,8 @@ namespace Dustline.Enemies
             info = default;
             if (!HasClips(boss))
                 return false;
-            bool foreman = boss == BossKind.Foreman, dynamo = boss == BossKind.Dynamo, compactor = Moves(boss) == BossKind.Compactor, reaper = boss == BossKind.Reaper, switchman = boss == BossKind.Switchman, poacher = boss == BossKind.Poacher, powderman = boss == BossKind.Powderman, bullnuss = boss == BossKind.Bullnuss, paulingo = boss == BossKind.Paulingo, mungel = boss == BossKind.Dschungelmungel;
+            boss = Moves(boss);
+            bool foreman = boss == BossKind.Foreman, dynamo = boss == BossKind.Dynamo, compactor = boss == BossKind.Compactor, reaper = boss == BossKind.Reaper, switchman = boss == BossKind.Switchman, poacher = boss == BossKind.Poacher, powderman = boss == BossKind.Powderman, bullnuss = boss == BossKind.Bullnuss, paulingo = boss == BossKind.Paulingo, mungel = boss == BossKind.Dschungelmungel;
             switch (move)
             {
                 case BossMove.Slam when foreman: info = new BossMoveInfo(0.9f, 1.8f, 4, attack: true); return true;
