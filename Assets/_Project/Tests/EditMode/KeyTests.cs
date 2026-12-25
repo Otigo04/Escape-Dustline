@@ -399,6 +399,46 @@ namespace Dustline.Tests
             }
         }
 
+        // Every key is worth its use: one sure piece the crates of the map seldom have, and never better than the map may give.
+        [Test]
+        public void EveryLockedRoom_HoldsAPrizeThatFitsItsMap()
+        {
+            KeyContent content = KeyContent.Load();
+            foreach (LockedRoom room in KeyPlan.Rooms)
+            {
+                RaidMap map = RaidMaps.Get(room.Map);
+                LootLevel level = LootLevels.For(map);
+                Rarity rarity = KeyPlan.Prize(room);
+                Assert.GreaterOrEqual(rarity, Rarity.Rare, room.Key);
+                Assert.IsTrue(level.Allows(rarity), room.Key);
+                if (map.UnlockLevel < 14)
+                    Assert.Less(rarity, Rarity.Epic, room.Key + ": no epic prize before level 14");
+                else if (room.Rarity >= Rarity.Epic)
+                    Assert.AreEqual(Rarity.Epic, rarity, room.Key);
+
+                var seen = new HashSet<string>();
+                for (int i = 0; i <= 200; i++)
+                {
+                    ItemDefinition prize = KeyPlan.PickPrize(room, content.tiers, i / 200f);
+                    Assert.IsNotNull(prize, room.Key);
+                    Assert.AreEqual(rarity, prize.Rarity, room.Key);
+                    Assert.IsTrue(LootLevels.Graded(prize), prize.Id);
+                    if (room.Rarity == Rarity.Common)
+                        Assert.IsFalse(prize.IsEquipment, room.Key + ": " + prize.Id);
+                    seen.Add(prize.Id);
+                }
+                Assert.Greater(seen.Count, 5, room.Key + " always holds the same");
+            }
+        }
+
+        [Test]
+        public void ARarerKey_NeverHasAWorsePrize([ValueSource(nameof(Maps))] string map)
+        {
+            foreach (LockedRoom a in KeyPlan.On(map))
+                foreach (LockedRoom b in KeyPlan.On(map).Where(r => r.Rarity > a.Rarity))
+                    Assert.GreaterOrEqual(KeyPlan.Prize(b), KeyPlan.Prize(a), b.Key);
+        }
+
         // ----- what Dustline > Build Keys wrote -----
 
         [Test]
@@ -423,7 +463,7 @@ namespace Dustline.Tests
             Assert.IsNotNull(content, "run Dustline > Build Keys");
             foreach (LockedRoom room in KeyPlan.Rooms)
             {
-                Assert.IsNotNull(content.Tier(KeyPlan.Tier(room.Rarity)), room.Key);
+                Assert.IsNotNull(content.Tier(KeyPlan.Tier(room)), room.Key);
                 foreach (string kind in KeyPlan.Strongboxes(room))
                     Assert.IsNotNull(content.Container(kind).GetComponent<LootContainer>(), kind);
             }
