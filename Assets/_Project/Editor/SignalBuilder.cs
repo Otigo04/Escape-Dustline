@@ -415,7 +415,8 @@ namespace Dustline.EditorTools
                     continue;
                 if (piece.name.StartsWith("Pine"))
                     Fold(piece, groves.At(piece.position, GroveSize, true));
-                else if (piece.name != "Bridge" && renderers.Max(r => r.bounds.max.y) - piece.position.y > TallPiece)
+                // nobody hides behind the bridge and its gates, and a pier that fades leaves its planks in the air
+                else if (!piece.name.StartsWith("Bridge") && renderers.Max(r => r.bounds.max.y) - piece.position.y > TallPiece)
                 {
                     DepotFold.Merge(piece.gameObject, r => DepotFold.Under(r.transform, piece, DepotFold.Roof) ? DepotFold.Roof : "Piece", StorePiece);
                     piece.gameObject.AddComponent<CameraRig.FadeGroup>();

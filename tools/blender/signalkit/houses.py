@@ -112,8 +112,8 @@ def newsroom(H, x_, z_):
     shelf(p, L, -12.35, 2.7, -90, 1.9, 2.1, 7, what="file")
     cabinet(p, L, -.9, 7.25, 0), cabinet(p, L, .3, 7.25, 0, key="mustard mustard_l mustard_d")
     plant(p, 1.4, 4.3, 1.0, 5)
-    # the safe room
-    safe(p, L, 11.6, 7.05, 0, 1.0)
+    # the safe room; its eastern corner stays free for the strongboxes of the lock
+    safe(p, L, 9.8, 7.05, 0, 1.0)
     shelf(p, L, 8.0, 7.35, 0, 2.2, 2.1, 9, "iron", "file")
     table(p, L, 8.6, 5.3, 0, 1.6, .8, "wood")
     for i in range(3):

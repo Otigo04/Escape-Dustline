@@ -38,7 +38,7 @@ namespace Dustline.EditorTools
             }
 
             // the storey and the part a piece of the model belongs to
-            (int level, string part) Of(Transform t)
+            (int level, string part) Of(Transform t, float height)
             {
                 string part = null;
                 for (; t != null && t != model.transform; t = t.parent)
@@ -50,8 +50,8 @@ namespace Dustline.EditorTools
                     if (StoreyBuilding.WallNumber(name) >= 0 || name.StartsWith("Inner") || name.StartsWith("Stair"))
                         part = name;
                 }
-                notes.Add($"{b.Id}: a piece of the model belongs to no storey");
-                return (0, "Rooms");
+                // lamps leave their group when they are exported, their height tells
+                return (Mathf.Clamp(Mathf.FloorToInt((height - b.Position.y) / Storeys.Height), 0, b.Storeys), "Rooms");
             }
 
             var rooms = new List<Renderer>();
@@ -59,7 +59,7 @@ namespace Dustline.EditorTools
             {
                 if (r.name.StartsWith("COL_") || !r.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null)
                     continue;
-                var (level, part) = Of(r.transform);
+                var (level, part) = Of(r.transform, r.bounds.center.y);
                 if (DepotFold.Glows(r.transform, model.transform))
                 {
                     r.transform.SetParent(levels[level], true);
@@ -74,7 +74,10 @@ namespace Dustline.EditorTools
             }
             foreach (Collider c in model.GetComponentsInChildren<Collider>(true).ToArray())
             {
-                c.transform.SetParent(levels[Of(c.transform).level], true);
+                c.transform.SetParent(levels[Of(c.transform, c.bounds.center.y).level], true);
+                // nothing to draw is left on them: a storey that comes back switches on every renderer it has
+                if (c.TryGetComponent(out MeshRenderer drawn))
+                    DepotFold.Drop(drawn);
                 if (Walked.Any(c.name.StartsWith) && c.TryGetComponent(out NavMeshModifier shut))
                     Object.DestroyImmediate(shut);
             }

@@ -44,6 +44,8 @@ namespace Dustline.Raid
         // how hard the reinforcements start (EnemyRoster difficulty 0..1), rising with the raid time
         public float ReinforcementDifficulty = 0.3f;
 
+        // The scene of a map that is still being built: everything in it knows its map, but nobody can travel there yet.
+        public string Draft;
         public bool Available => !string.IsNullOrEmpty(Scene);
     }
 
@@ -196,13 +198,14 @@ namespace Dustline.Raid
                 Id = "signal", Name = "Signal Mountain", Short = "Signal Mtn.", UnlockLevel = 25, UnlockQuest = "Q-MAIN-5-02", Pin = new UnityEngine.Vector2(0.526f, 0.2037f),
                 Tagline = "The voice that gives the orders",
                 Description = "A radio station above the clouds. Every order in Haldenmark was read out here. Switch the transmitters off one by one, while the whole mountain hears you do it.",
-                LootLevel = Economy.LootLevels.VeryHard, Difficulty = RaidDifficulty.VeryHard, Enemies = "The best the raiders have left", Boss = "The Announcer"
+                LootLevel = Economy.LootLevels.VeryHard, Difficulty = RaidDifficulty.VeryHard, Enemies = "The best the raiders have left", Boss = "The Announcer",
+                Draft = SignalPlan.SceneName
             },
         };
 
         public static RaidMap Get(string id) => System.Array.Find(All, m => m.Id == id) ?? All[0];
 
         // The map of a scene, null for scenes that are no raid map (the tutorial).
-        public static RaidMap ForScene(string scene) => string.IsNullOrEmpty(scene) ? null : System.Array.Find(All, m => m.Scene == scene);
+        public static RaidMap ForScene(string scene) => string.IsNullOrEmpty(scene) ? null : System.Array.Find(All, m => m.Scene == scene || m.Draft == scene);
     }
 }

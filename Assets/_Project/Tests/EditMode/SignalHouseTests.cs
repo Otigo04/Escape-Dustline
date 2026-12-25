@@ -12,6 +12,16 @@ namespace Dustline.Tests
     {
         static IEnumerable<SignalLayout.Building> Big => SignalLayout.Buildings.Where(b => b.Storeys > 1);
 
+        // The locks and keys ask for the map of the scene; without an answer every locked room of the mountain stands open.
+        [Test]
+        public void TheScene_KnowsItsMap_BeforeAnybodyCanTravelThere()
+        {
+            RaidMap map = RaidMaps.ForScene(SignalPlan.SceneName);
+            Assert.IsNotNull(map);
+            Assert.AreEqual("signal", map.Id);
+            Assert.IsFalse(map.Available, "open it only with its exits, then Draft becomes Scene");
+        }
+
         [Test]
         public void EveryStorey_IsOneTheMapCanTell()
         {

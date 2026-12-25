@@ -97,7 +97,9 @@ namespace Dustline.Raid
         public static Vector3 In(string house, float x, float z, int storey = 0) => HouseOf(house).Position + new Vector3(x, storey * World.Storeys.Height, z);
 
         // two posts before the house, then a crew on every storey, the strongest one before the vault
-        public static readonly Squad[] Squads =
+        // (made when asked for: which file's fields come first is not certain, and these need Buildings)
+        static Squad[] squads;
+        public static Squad[] Squads => squads ??= new[]
         {
             new Squad("bh_gate", In("broadcasting", 0f, -12.6f), M(EnemyRoster.Rifleman), M(EnemyRoster.Shotgunner)),
             new Squad("bh_west", In("broadcasting", -16f, 1f), M(EnemyRoster.Stormer), M(EnemyRoster.Rifleman)),

@@ -339,8 +339,8 @@ namespace Dustline.Raid
             // before the Broadcasting House: breastworks across the drive, a truck that brought them, dishes on the lawns
             P("Sandbags", -3.4f, -64.6f, 180f);
             P("Sandbags", 7.6f, -64.4f, 180f);
-            P("Searchlight", -8.4f, -61.6f, 200f);
-            P("Searchlight", 12.4f, -61.6f, 160f);
+            P("Searchlight", -8.4f, -61.6f, 20f);
+            P("Searchlight", 12.4f, -61.6f, 340f);
             P("Loudspeaker", -5.4f, -68f, 200f);
             P("Dish_M", -12f, -66f, 45f);
             P("Dish_M", -10f, -72f, 45f, 0f, 1.25f);

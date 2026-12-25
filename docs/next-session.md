@@ -5,6 +5,15 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## 25.12., Mac: Signal Mountain dichter, Broadcasting House (Branch `signal/map`, nicht gepusht)
+
+- **Entwurf:** `superpowers/specs/2026-12-25-signal-mountain-dichte-design.md` (sechs große Häuser, 16 Schlossräume, mindestens 40 Gebäude). Von Orhan freigegeben.
+- **Fertig:** kaputte Stellen und Brücke, dazu das Broadcasting House: drei Etagen, zwei Treppen, drei Schlossräume, 13 Wachen. Im Editor gespielt: beide Treppen, alle drei Türen, Tresore, Kämpfe auf jeder Etage.
+- **Schlösser auf der unfertigen Karte:** `RaidMap.Draft` nennt die Szene, solange die Karte zu ist. Mit den Ausgängen wird daraus `Scene`.
+- **Offen beim Haus:** Bildrate auf dem Handy messen.
+- **Danach:** Hotel Longwave, Garrison, Observatory, Power House, Cable Works, dann kleine Gebäude und Inhalt (Schritt 5 im ersten Entwurf).
+- **Beim Testen:** Gegner nicht mit `enabled = false` ruhigstellen. Sie fallen aus `RangedEnemy.Active`, und der FloorTracker versteckt sie nicht mehr.
+
 ## 25.12. nachts, Mac: Signal Mountain, Gelände und drei Bosse (Branch `signal/map`, nicht gepusht)
 
 - **Stand:** Gelände, drei Sender, Stimme und Suchscheinwerfer stehen, dazu The Lineman, The Weatherman und The Announcer mit Modellen, Prefabs, Beute und Trophäen als Items. Entwurf: `superpowers/specs/2026-12-25-signal-mountain-design.md`. Bilder: `~/Dustline/Signal_Mountain_Vorschau/`.

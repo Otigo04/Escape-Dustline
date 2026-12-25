@@ -179,6 +179,9 @@ namespace Dustline.Raid
                 var door = QuarryModels.Empty("Locked Door", root, hole.Position, hole.Yaw).gameObject.AddComponent<LockedDoor>();
                 door.Build(room, hole.Width, hole.Height, () => Open(lockUp));
                 lockUp.Doors.Add(door);
+                // a door on an upper storey comes and goes with its floor, or it hangs in the air over whoever stands below
+                if (StoreyBuilding.At(hole.Position) != null)
+                    FloorTracker.Keep(door.gameObject);
             }
             SwitchOff(lockUp);
             Strongboxes(lockUp, holes);
