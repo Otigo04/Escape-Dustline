@@ -1,9 +1,9 @@
 # Weitermachen (Stand 25.12., nachmittags, Mac)
 
-Branch `feedback-paul-5`. Zuerst `docs/next-session.md`, die beiden Abschnitte „25.12. nachmittags, Mac“.
+Branch `feedback-paul-5`. Zuerst `docs/next-session.md`, die drei Abschnitte „25.12. nachmittags, Mac“.
 
 1. **Orhan spielt Hollow Mine an:** Ist es zu dunkel? Ist The Mori zu leicht oder zu schwer? Reicht die Zeit bis zum Stein?
-2. **Entscheidungen von Orhan:** Kamera in der Boss-Arena weiter weg? Was meinte Paul mit „NPCs vor Häusern“?
+2. **Am Handy prüfen:** Bildrate in Hollow Mine (mehr Lampen pro Bodenplatte), vor allem auf niedriger Grafikstufe.
 3. **Noch prüfen:** Liste „Nicht geprüft“ in der Übergabe.
 4. **Nur auf Ansage von Orhan:** pushen, Version bauen, nach `main` mergen, Multiplayer.
 

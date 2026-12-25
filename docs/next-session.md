@@ -5,7 +5,16 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
-## 25.12. nachmittags, Mac: Pauls Beute-Wünsche (Branch `feedback-paul-5`, hier weitermachen)
+## 25.12. nachmittags, Mac: Orhans Test von The Mori (Branch `feedback-paul-5`, hier weitermachen)
+
+- **Schüsse aus dem Lauf:** `LampmanMath.GunShot`, vom `MuzzlePoint` der Waffe leicht nach unten auf Körperhöhe. Im Play Mode an 21 Schüssen gemessen.
+- **Trümmer schneller:** `ShellWarn` 1,15 statt 1,5 s. Unter 1,11 s kommt man zu Fuß nicht mehr heraus (`LampmanTests`).
+- **Dunkle Bodenplatten in der Mine:** bis zu 7 Lampen trafen eine Platte, 4 waren erlaubt. `MineAmbience` hebt die Grenze nur für diese Karte auf 8 (`GraphicsApplier.MapLights`), Bodenplatten jetzt 4 statt 8 m. **Bildrate am Handy nicht geprüft**, vor allem auf Low (vorher 2 Lampen).
+- **Pfützen, Wege, Vögel:** Pfützen rund mit feuchtem Rand, Wege laufen in der Arena aus, keine Vögel unter Tage (`LifePlan.HasBirds`). Orhan hat nicht gesagt, welche Kartenfehler gemeint waren.
+- **Base:** „QUESTS“ sitzt im runden Knopf.
+- **Entschieden:** Häufigkeit der Events bleibt, NPCs bleiben vorerst, Kamera beim Mori bleibt (so verstanden).
+
+## 25.12. nachmittags, Mac: Pauls Beute-Wünsche (Branch `feedback-paul-5`)
 
 - **Stand:** baut auf `mine/integration` auf, lokal, nicht gepusht, keine Version gebaut.
 - **Beute-Steuerung:** Menü `Dustline > Loot Control`, gespeichert in `Resources/LootControl.asset`. Reiter für Kisten, Schlüsselräume, Events, Gegner, Hausbewohner und Bosse, dazu jede Kistenart einzeln. Regler: Extra-Dinge, Wie voll, Glück, jede Seltenheit. Die Vorschau öffnet jede Kiste 600-mal mit dem Code des Spiels. Kein Builder überschreibt die Werte. Neue Kistenarten kommen beim Öffnen des Fensters dazu.
