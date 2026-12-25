@@ -76,6 +76,9 @@ namespace Dustline.Loot
         // It stands in a locked room (Raid.KeyDirector): better filled than the same crate outside.
         public bool BehindLock { get; set; }
 
+        // An event brought it, or somebody called it (Raid.EventLoot).
+        public bool FromEvent { get; set; }
+
         // The body of somebody who was at home in a house (RangedEnemy.AtHome).
         public bool AtHome { get; set; }
 
@@ -142,7 +145,8 @@ namespace Dustline.Loot
                 ? ContainerLoot.FromStacks(preset)
                 : definition != null
                 ? ContainerLoot.Roll(definition.Table, definition.MinItems + extra, definition.MaxItems + extra, random, GuaranteedWithTrophy(random), Bonus,
-                    level: Economy.LootLevels.Current, source: Source, wishes: Economy.LootWishes.Current())
+                    level: Economy.LootLevels.Current, source: Source, wishes: Economy.LootWishes.Current(),
+                    odds: Economy.LootControl.OddsFor(definition, Source, FromEvent))
                 : new ContainerLoot();
             if (extras != null)
             {

@@ -38,7 +38,12 @@ namespace Dustline.Save
         int ExtraStorageColumns => HasPerk(Perks.Shelves) ? Perks.StorageColumns : 0;
 
         // What an XP reward really gives this player.
-        public int XpGain(int xp) => xp > 0 && HasPerk(Perks.Xp) ? (int)Math.Min(int.MaxValue, ((long)xp * (100 + Perks.XpPercent) + 99) / 100) : xp;
+        // The perk and the general extra of the control panel (Economy.LootControl) add up.
+        public int XpGain(int xp)
+        {
+            int percent = (HasPerk(Perks.Xp) ? Perks.XpPercent : 0) + (Economy.LootControl.Current != null ? Economy.LootControl.Current.ExtraXpPercent : 0);
+            return xp > 0 && percent > 0 ? (int)Math.Min(int.MaxValue, ((long)xp * (100 + percent) + 99) / 100) : xp;
+        }
 
         // How long the upgrade to a level takes in this camp.
         public long UpgradeSeconds(int level)

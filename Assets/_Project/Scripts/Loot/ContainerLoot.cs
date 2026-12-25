@@ -71,11 +71,12 @@ namespace Dustline.Loot
         // (their weight is the chance from 0 to 1), plus between bonus.Min and bonus.Max stacks from the bonus table.
         // Without a bonus the result for a seed is the same as before bonuses existed.
         // With a loot level the result is brought down to what the map gives (Economy.LootLevels);
+        // odds = the control panel (Economy.LootControl), one more thing comes from the better table if there is one;
         // wishes = goods a quest is waiting for (Economy.LootWishes).
         public static ContainerLoot Roll(LootTable table, int minItems, int maxItems, System.Random random,
             IReadOnlyList<LootEntry> guaranteed = null, LootBonus bonus = default, int columns = Columns, int rows = Rows,
             Economy.LootLevel level = null, Economy.LootSource source = Economy.LootSource.Crate,
-            IReadOnlyList<ItemDefinition> wishes = null)
+            IReadOnlyList<ItemDefinition> wishes = null, Economy.LootOdds odds = null)
         {
             var rolled = new List<ItemStack>();
 
@@ -92,6 +93,17 @@ namespace Dustline.Loot
             }
 
             int sure = rolled.Count;
+            if (odds != null)
+            {
+                int more = odds.Extra(random);
+                if (more > 0 && bonus.Active)
+                    bonus = new LootBonus(bonus.Table, bonus.Min + more, bonus.Max + more);
+                else if (more > 0 && maxItems > 0)
+                {
+                    minItems += more;
+                    maxItems += more;
+                }
+            }
             if (table != null && maxItems > 0)
             {
                 minItems = Mathf.Max(0, minItems);
@@ -99,7 +111,7 @@ namespace Dustline.Loot
                 int wanted = rolled.Count + random.Next(minItems, maxItems + 1);
                 int guard = 0;
                 while (rolled.Count < wanted && guard++ < 40)
-                    table.Roll(random, rolled);
+                    table.Roll(random, rolled, odds?.Rarities);
 
                 if (rolled.Count > wanted)
                     rolled.RemoveRange(wanted, rolled.Count - wanted);
@@ -110,12 +122,12 @@ namespace Dustline.Loot
                 int wanted = rolled.Count + random.Next(bonus.Min, bonus.Max + 1);
                 int guard = 0;
                 while (rolled.Count < wanted && guard++ < 40)
-                    bonus.Table.Roll(random, rolled);
+                    bonus.Table.Roll(random, rolled, odds?.Rarities);
                 if (rolled.Count > wanted)
                     rolled.RemoveRange(wanted, rolled.Count - wanted);
             }
 
-            Economy.LootLevels.Apply(rolled, level, source, sure, table, random);
+            Economy.LootLevels.Apply(rolled, level, source, sure, table, random, odds);
             // first, so it always finds its place
             if (Economy.LootWishes.TryRoll(wishes, level, source, random, out ItemStack wish))
                 rolled.Insert(0, wish);

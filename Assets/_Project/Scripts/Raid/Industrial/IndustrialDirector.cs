@@ -450,6 +450,7 @@ namespace Dustline.Raid
                 return null;
             LootContainer made = Object.Instantiate(template, at, rotation);
             made.name = "Event " + id;
+            made.FromEvent = true;
             if (parent != null)
                 made.transform.SetParent(parent, true);
             if (best != null)
@@ -471,7 +472,10 @@ namespace Dustline.Raid
             near.Sort((a, b) => Flat(a, around).CompareTo(Flat(b, around)));
             int raised = Mathf.Min(count, near.Count);
             for (int i = 0; i < raised; i++)
+            {
                 near[i].SetBonus(best, BonusMin, BonusMax);
+                near[i].FromEvent = true;
+            }
             return raised;
         }
 

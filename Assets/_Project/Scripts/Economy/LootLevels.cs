@@ -90,7 +90,7 @@ namespace Dustline.Economy
 
         // Brings a rolled container down to the map's level: swaps what is too good, then leaves stacks out. The first sure
         // stacks of a boss body (its guaranteed loot) are only swapped when the map does not have their rarity.
-        public static void Apply(List<ItemStack> rolled, LootLevel level, LootSource source, int sure, LootTable table, Random random)
+        public static void Apply(List<ItemStack> rolled, LootLevel level, LootSource source, int sure, LootTable table, Random random, LootOdds odds = null)
         {
             if (level == null || rolled.Count == 0)
                 return;
@@ -110,6 +110,7 @@ namespace Dustline.Economy
                 if (source != LootSource.Boss)
                 {
                     float stays = source == LootSource.Crate ? level.Crate : source == LootSource.Locked ? (1f + level.Crate) * 0.5f : source == LootSource.Home ? level.Body * HomeShare : level.Body;
+                    stays = Math.Min(1f, stays * (odds?.Fill ?? 1f));
                     if (stack.Item.Category == ItemCategory.Ammo)
                         stays = (1f + stays) * 0.5f;
                     if (random.NextDouble() >= stays)
@@ -123,6 +124,7 @@ namespace Dustline.Economy
                         chance = i < sure && chance > 0f ? 1f : chance * BossLuck;
                     else if (source == LootSource.Locked)
                         chance *= LockedLuck;
+                    chance *= odds?.Luck ?? 1f;
                     if (random.NextDouble() >= chance)
                     {
                         if (TryMaterial(table, random, out ItemStack material))

@@ -395,7 +395,8 @@ namespace Dustline.Raid
             else
                 for (int i = 0; i < without.Count; i++)
                     foreach (GridInventory.Entry e in ContainerLoot.Roll(without[i].Definition.Table, without[i].Definition.MinItems, without[i].Definition.MaxItems, random,
-                        bonus: tier != null ? new LootBonus(tier, extra, extra) : default, level: Economy.LootLevels.Current, source: Economy.LootSource.Locked).Items)
+                        bonus: tier != null ? new LootBonus(tier, extra, extra) : default, level: Economy.LootLevels.Current, source: Economy.LootSource.Locked,
+                        odds: Economy.LootControl.OddsFor(without[i].Definition, Economy.LootSource.Locked)).Items)
                         placed[i % placed.Count].AddExtra(e.Stack);
 
             // the first box stands farthest from the door

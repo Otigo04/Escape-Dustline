@@ -40,14 +40,16 @@ namespace Dustline.Tests
         [Test]
         public void Xp_GivesTenPercentMore_AlsoFromOrders()
         {
-            Assert.AreEqual(250, With().XpGain(250));
+            int extra = Economy.LootControl.Current.ExtraXpPercent;
+            int Of(int xp, int percent) => (xp * (100 + percent) + 99) / 100;
+            Assert.AreEqual(Of(250, extra), With().XpGain(250));
             GameState state = With(Perks.Xp);
-            Assert.AreEqual(275, state.XpGain(250));
+            Assert.AreEqual(Of(250, 10 + extra), state.XpGain(250));
             Assert.AreEqual(2, state.XpGain(1));
             Assert.AreEqual(0, state.XpGain(0));
             int before = state.Profile.Xp;
             Orders.DailyOrders.Grant(state, new Orders.OrderDef { xp = 20 });
-            Assert.AreEqual(before + 22, state.Profile.Xp);
+            Assert.AreEqual(before + Of(20, 10 + extra), state.Profile.Xp);
         }
 
         [Test]

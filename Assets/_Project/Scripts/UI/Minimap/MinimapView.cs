@@ -102,6 +102,8 @@ namespace Dustline.UI
             }
         }
 
+        // more called crates than this are never full at once
+        const int CalledCrates = 4;
         List<EventMark> events;
         static readonly Color EventColor = new Color(1f, 0.5f, 0.15f), WayColor = new Color(0.9f, 0.86f, 0.76f);
         VisualElement[] smallEvents, bigEvents;
@@ -735,6 +737,12 @@ namespace Dustline.UI
                 }
                 // what brings the pilot boat, as long as it is dark
                 marks.Add(new EventMark("Light the lamp" + HarborStorey(HarborPlan.LampSwitch), () => !LighthouseLamp.Lit, () => HarborPlan.LampSwitch, true));
+            }
+            // crates the player called with a radio, until they are empty
+            for (int i = 0; i < CalledCrates; i++)
+            {
+                int number = i;
+                marks.Add(new EventMark("Your drop", () => SupplyPlane.CalledAt(number, out _), () => SupplyPlane.CalledAt(number, out Vector3 at) ? at : default));
             }
             return marks;
         }

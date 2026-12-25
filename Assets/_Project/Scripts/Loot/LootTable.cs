@@ -35,14 +35,15 @@ namespace Dustline.Loot
         }
 
         // Picks one entry. selector01 chooses the entry by weight, count01 chooses the amount. Both are in [0, 1].
-        public bool TryPick(float selector01, float count01, out ItemStack stack)
+        // byRarity: factors on the weights (Economy.LootControl), null for none.
+        public bool TryPick(float selector01, float count01, out ItemStack stack, float[] byRarity = null)
         {
             stack = default;
 
             float total = 0f;
             foreach (LootEntry entry in entries)
                 if (IsValid(entry))
-                    total += entry.weight;
+                    total += WeightOf(entry, byRarity);
 
             if (total <= 0f)
                 return false;
@@ -54,12 +55,12 @@ namespace Dustline.Loot
 
             foreach (LootEntry entry in entries)
             {
-                if (!IsValid(entry))
+                if (!IsValid(entry) || WeightOf(entry, byRarity) <= 0f)
                     continue;
 
                 chosen = entry;
                 found = true;
-                cumulative += entry.weight;
+                cumulative += WeightOf(entry, byRarity);
                 if (target < cumulative)
                     break;
             }
@@ -76,15 +77,18 @@ namespace Dustline.Loot
         }
 
         // Rolls the whole table and appends the results.
-        public void Roll(System.Random random, List<ItemStack> results)
+        public void Roll(System.Random random, List<ItemStack> results, float[] byRarity = null)
         {
             int rolls = random.Next(MinRolls, MaxRolls + 1);
             for (int i = 0; i < rolls; i++)
             {
-                if (TryPick((float)random.NextDouble(), (float)random.NextDouble(), out ItemStack stack))
+                if (TryPick((float)random.NextDouble(), (float)random.NextDouble(), out ItemStack stack, byRarity))
                     results.Add(stack);
             }
         }
+
+        static float WeightOf(in LootEntry entry, float[] byRarity) =>
+            byRarity == null ? entry.weight : entry.weight * byRarity[Mathf.Min((int)entry.item.Rarity, byRarity.Length - 1)];
 
         static bool IsValid(LootEntry entry) => entry.item != null && entry.weight > 0f;
     }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Dustline.Combat;
 using Dustline.Fx;
 using Dustline.Loot;
@@ -8,6 +9,7 @@ namespace Dustline.Raid
 {
     // The crop duster: flies over the map once and lets a crate go over a field. It comes down on a parachute, flattens the
     // crop under it, and red smoke marks the place for a while.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class SupplyPlane : MonoBehaviour
     {
         public const float FlySpeed = 26f, FlyHeight = 10f;
@@ -16,6 +18,23 @@ namespace Dustline.Raid
         public const float FallSeconds = 4f, SmokeSeconds = 75f;
         public const float FlatRadius = 2.4f;
         const float Noise = 24f;
+
+        // the crates somebody called in this raid; they stay on the map until they are empty (MinimapView)
+        static readonly List<LootContainer> called = new List<LootContainer>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => called.Clear();
+
+        // The place of the called crate with this number, false when there is none or nothing is left in it. Also on its way down.
+        public static bool CalledAt(int number, out Vector3 at)
+        {
+            at = default;
+            if (number >= called.Count || called[number] == null || !called[number].HasLootLeft)
+                return false;
+            at = called[number].transform.position;
+            at.y = 0f;
+            return true;
+        }
 
         Transform plane, propeller, canopy, crate;
         WarnMark mark;
@@ -35,6 +54,11 @@ namespace Dustline.Raid
                 return null;
             if (plain)
                 box.SetBonus(null, 0, 0);
+            if (plain)
+            {
+                called.RemoveAll(old => old == null || !old.HasLootLeft);
+                called.Add(box);
+            }
             var go = new GameObject("Supply Plane");
             var made = go.AddComponent<SupplyPlane>();
             made.target = at;
