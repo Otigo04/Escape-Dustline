@@ -214,9 +214,18 @@ namespace Dustline.UI
         public void Dispose()
         {
             ctx.State.Changed -= OnStateChanged;
+            open.Remove(this);
             current?.OnClose();
             current = null;
         }
+
+        // Some window of some screen is open.
+        public static bool AnyOpen => open.Count > 0;
+        static readonly System.Collections.Generic.HashSet<ModalHost> open = new System.Collections.Generic.HashSet<ModalHost>();
+
+        // Fast enter play mode keeps statics.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetOnPlay() => open.Clear();
 
         public void Open(HubWindow window)
         {
@@ -224,6 +233,7 @@ namespace Dustline.UI
                 current.OnClose();
 
             current = window;
+            open.Add(this);
             popupHost = null;
             ShowPopup(null);
             SetHint(null);
@@ -265,6 +275,7 @@ namespace Dustline.UI
 
             current.OnClose();
             current = null;
+            open.Remove(this);
             popupHost = null;
             ShowPopup(null);
             typing?.Pause();

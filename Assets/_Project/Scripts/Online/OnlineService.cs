@@ -22,6 +22,13 @@ namespace Dustline.Online
         public Clans Clans { get; private set; }
         public Chat Chat { get; private set; }
         public BugUpload Bugs { get; private set; }
+        public AccountDeletion Deletion { get; private set; }
+
+        // the studio speaks to everybody; in a fight it waits
+        const float BannerQuiet = 5f;
+        const string BannerClosed = "Dustline.BannerClosed";
+        BannerBox banners;
+        BannerLine bannerLine;
 
         ConnectScreen screen;
         Action ready;
@@ -60,6 +67,9 @@ namespace Dustline.Online
             Chat = new Chat(Session, () => PlayerPrefs.GetString(ChatSeen, ""), seen => PlayerPrefs.SetString(ChatSeen, seen));
             Clans.Changed += () => Chat.Enter(Clans.State.clan.id);
             Bugs = new BugUpload(Session, UI.BugReporter.Root);
+            Deletion = new AccountDeletion(Session);
+            banners = new BannerBox(PlayerPrefs.GetString(BannerClosed, ""), id => PlayerPrefs.SetString(BannerClosed, id));
+            bannerLine = new BannerLine(transform, () => banners.Close());
             Session.Greeted += OnGreeted;
             Cloud.Conflict += OnConflict;
             GameSession.Written += OnWritten;
@@ -125,6 +135,10 @@ namespace Dustline.Online
                 else
                     screen.Hide();
             }
+            // an open window needs its whole page
+            bool room = !cover && !screen.Asking && !UI.LoadingScreen.Showing && !UI.ModalHost.AnyOpen && UI.FightPause.Quiet(Time.time, BannerQuiet)
+                && Time.unscaledTime >= UI.HubScreen.GoalOpenUntil;
+            bannerLine.Show(room ? banners.Text(Now) : null);
         }
 
         // requests of others show up in the camp without opening the window
@@ -168,8 +182,12 @@ namespace Dustline.Online
                 Presence place = Place(SceneManager.GetActiveScene().name);
                 string key = place.state + "/" + place.map;
                 float time = Time.realtimeSinceStartup;
-                if (place.state.Length > 0 && (key != toldPlace || time >= placeAgain) && (await Session.Send<Presence, Nothing>(Rpc.Presence, place)).Ok)
+                if (place.state.Length == 0 || key == toldPlace && time < placeAgain)
+                    return;
+                RpcResult<PresenceOut> answer = await Session.Send<Presence, PresenceOut>(Rpc.Presence, place);
+                if (answer.Ok)
                 {
+                    banners.Take(answer.Data.banner);
                     toldPlace = key;
                     placeAgain = time + PlaceEvery;
                 }

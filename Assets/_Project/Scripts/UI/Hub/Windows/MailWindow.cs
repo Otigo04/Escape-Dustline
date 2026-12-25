@@ -178,31 +178,8 @@ namespace Dustline.UI
 
         VisualElement Reward(PassReward r)
         {
-            var view = UiKit.Div("pass-reward", "mail-reward");
-            Sprite icon = null;
-            string text = r.count.ToString();
-            Rarity rarity = Rarity.Common;
-            switch (r.kind)
-            {
-                case "COINS": icon = UiKit.UiIcon("ui_coin"); break;
-                case "CRYSTALS": icon = UiKit.UiIcon("ui_crystal"); rarity = Rarity.Rare; break;
-                case "ITEM":
-                    if (Ctx.Items != null && Ctx.Items.TryGet(r.id, out ItemDefinition item))
-                    {
-                        icon = item.Icon;
-                        rarity = item.Rarity;
-                    }
-                    text = "x" + r.count;
-                    break;
-                case "COSMETIC":
-                    icon = UiKit.UiIcon(r.id);
-                    text = Ctx.Cosmetics != null && Ctx.Cosmetics.TryGet(r.id, out CosmeticDefinition c) ? c.DisplayName : r.id;
-                    rarity = Rarity.Epic;
-                    break;
-            }
-            view.AddToClassList("rarity-" + rarity.ToString().ToLowerInvariant());
-            view.Add(UiKit.Icon(icon, "pass-reward-icon"));
-            view.Add(UiKit.Text(text, "pass-reward-text"));
+            VisualElement view = GiftWindow.RewardView(Ctx, r);
+            view.AddToClassList("mail-reward");
             return view;
         }
 

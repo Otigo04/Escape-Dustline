@@ -76,6 +76,13 @@ namespace Dustline.UI
                 report.style.marginTop = 10f;
                 aboutButtons.Add(report);
             }
+            if (Online.OnlineService.Current != null)
+            {
+                var delete = UiKit.Btn("Delete account", () => Ctx.Host.Open(new AccountWindow()), "btn-small", "plain");
+                delete.name = "delete-account";
+                delete.style.marginTop = 10f;
+                aboutButtons.Add(delete);
+            }
             left.Add(aboutButtons);
         }
 

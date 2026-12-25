@@ -511,7 +511,7 @@ namespace Dustline.Tests
         public void OnlyFriendsSee_WhatSomebodyDoes()
         {
             Phone a = Connect("a"), b = Connect("b");
-            b.Session.Send<Presence, Nothing>(Rpc.Presence, new Presence { state = Presence.Raid, map = "mine" }).Wait();
+            b.Session.Send<Presence, PresenceOut>(Rpc.Presence, new Presence { state = Presence.Raid, map = "mine" }).Wait();
             a.Friends.Add(b.Session.Hello.playerCode).Wait();
             Assert.AreEqual("", a.Friends.List.outgoing[0].presence.map);
             b.Friends.Answer(a.Session.UserId, true).Wait();

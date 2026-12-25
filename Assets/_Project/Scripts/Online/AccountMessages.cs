@@ -1,0 +1,35 @@
+using System;
+
+namespace Dustline.Online
+{
+    // account_delete, account_keep. The contract is in Multiplayer/plaene/01-server-konto-spielstand.md.
+    [Serializable]
+    public sealed class DeleteIn
+    {
+        public bool confirm;
+    }
+
+    [Serializable]
+    public sealed class DeleteOut
+    {
+        // unix seconds, 0: the account stays
+        public long deleteAt;
+    }
+
+    // One line of the studio over the running game.
+    [Serializable]
+    public sealed class Banner
+    {
+        public string id = "";
+        // empty: nothing to say
+        public string text = "";
+        // unix seconds
+        public long until;
+    }
+
+    [Serializable]
+    public sealed class PresenceOut
+    {
+        public Banner banner = new Banner();
+    }
+}

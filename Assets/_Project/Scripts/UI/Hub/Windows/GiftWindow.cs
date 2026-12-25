@@ -403,7 +403,10 @@ namespace Dustline.UI
             return col;
         }
 
-        VisualElement RewardView(PassReward r)
+        VisualElement RewardView(PassReward r) => RewardView(Ctx, r);
+
+        // Also for the gifts in letters.
+        internal static VisualElement RewardView(HubContext ctx, PassReward r)
         {
             var view = UiKit.Div("pass-reward");
             Sprite icon = null;
@@ -414,7 +417,7 @@ namespace Dustline.UI
                 case "COINS": icon = UiKit.UiIcon("ui_coin"); break;
                 case "CRYSTALS": icon = UiKit.UiIcon("ui_crystal"); rarity = Rarity.Rare; break;
                 case "ITEM":
-                    if (Ctx.Items != null && Ctx.Items.TryGet(r.id, out ItemDefinition item))
+                    if (ctx.Items != null && ctx.Items.TryGet(r.id, out ItemDefinition item))
                     {
                         icon = item.Icon;
                         rarity = item.Rarity;
@@ -423,7 +426,7 @@ namespace Dustline.UI
                     break;
                 case "COSMETIC":
                     icon = UiKit.UiIcon(r.id);
-                    text = CosmeticName(r.id);
+                    text = CosmeticName(ctx, r.id);
                     rarity = Rarity.Epic;
                     break;
                 case "WEAPON_SKIN":
@@ -454,8 +457,10 @@ namespace Dustline.UI
             return view;
         }
 
-        string CosmeticName(string id) =>
-            Ctx.Cosmetics != null && Ctx.Cosmetics.TryGet(id, out CosmeticDefinition c) ? c.DisplayName : id;
+        string CosmeticName(string id) => CosmeticName(Ctx, id);
+
+        static string CosmeticName(HubContext ctx, string id) =>
+            ctx.Cosmetics != null && ctx.Cosmetics.TryGet(id, out CosmeticDefinition c) ? c.DisplayName : id;
 
         static StorageCaseDefinition Case(string id) => System.Array.Find(StorageCases.All, c => c.Id == id);
 

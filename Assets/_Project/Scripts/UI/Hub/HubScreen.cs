@@ -212,6 +212,7 @@ namespace Dustline.UI
 
         void OnDisable()
         {
+            GoalOpenUntil = 0f;
             if (state != null)
             {
                 state.Changed -= Refresh;
@@ -526,6 +527,8 @@ namespace Dustline.UI
                 ShowToast(notice);
             if (Online.OnlineService.Current != null && Online.OnlineService.Current.TakeNotice() is string words)
                 ShowToast(words);
+            if (hub.Mode == HubMode.Explore && !modal.IsOpen && !report.IsOpen && crateShow == null && Online.OnlineService.Current != null && Online.OnlineService.Current.Deletion.TakeReminder())
+                modal.Open(new AccountWindow());
             if (Time.unscaledTime >= nextBuildingTick)
             {
                 // upgrades run on real time, so they also finish while the game was closed
@@ -1041,12 +1044,16 @@ namespace Dustline.UI
             }
         }
 
+        // The open goal line takes the place of the banner (Online.BannerLine), which waits for this moment.
+        public static float GoalOpenUntil { get; private set; }
+
         // Opens the goal line for a few seconds, then it shrinks to its icon and chevron (still a button).
         void ExpandGoal(bool pulse = false)
         {
             if (goalLine == null)
                 return;
             goalLine.RemoveFromClassList("collapsed");
+            GoalOpenUntil = Time.unscaledTime + GoalOpenMs / 1000f + 0.4f;
             goalCollapse?.Pause();
             goalCollapse = goalLine.schedule.Execute(() => goalLine.AddToClassList("collapsed")).StartingIn(GoalOpenMs);
             if (!pulse || !shownGoal.Fresh)

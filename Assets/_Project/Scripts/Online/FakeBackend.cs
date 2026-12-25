@@ -18,6 +18,7 @@ namespace Dustline.Online
             public Presence Presence = new Presence();
             public bool Banned, Online;
             public List<Mail.MailMessage> Mails = new List<Mail.MailMessage>();
+            public long DeleteAt;
             public readonly HashSet<string> Friends = new HashSet<string>(), Asked = new HashSet<string>(), Blocked = new HashSet<string>();
         }
 
@@ -34,6 +35,7 @@ namespace Dustline.Online
         // realTime: for playing. The game takes over the clock of its server and keeps it in the save, so an invented one does harm.
         public FakeServer(bool realTime = false) => this.realTime = realTime;
         public string MinVersion = "0.0.0", Maintenance = "";
+        public Banner Banner = new Banner();
         public readonly List<BugReportIn> Bugs = new List<BugReportIn>();
         // tests: what the server says to a bug report, null for fine
         public Func<BugReportIn, string> BugAnswer;
@@ -127,7 +129,7 @@ namespace Dustline.Online
             {
                 case Rpc.Hello:
                     me.Online = true;
-                    return new HelloOut { minVersion = MinVersion, maintenance = Maintenance, playerCode = me.Code, name = me.Name, features = new List<string>(Features) };
+                    return new HelloOut { minVersion = MinVersion, maintenance = Maintenance, playerCode = me.Code, name = me.Name, deleteAt = me.DeleteAt, features = new List<string>(Features) };
                 case Rpc.SaveGet:
                     return JsonUtility.FromJson<SaveOut>(JsonUtility.ToJson(me.Save));
                 case Rpc.SavePut:
@@ -142,7 +144,16 @@ namespace Dustline.Online
                 case Rpc.Presence:
                     me.Presence = (Presence)data;
                     me.Presence.since = Now;
-                    return new Nothing();
+                    return new PresenceOut { banner = Banner };
+                case Rpc.AccountDelete:
+                    if (!((DeleteIn)data).confirm)
+                        error = Codes.BadInput;
+                    else if (me.DeleteAt == 0)
+                        me.DeleteAt = Now + AccountDeletion.Days * 86400;
+                    return new DeleteOut { deleteAt = me.DeleteAt };
+                case Rpc.AccountKeep:
+                    me.DeleteAt = 0;
+                    return new DeleteOut();
                 case Rpc.MailList:
                     return new Mail.MailFile { mails = new List<Mail.MailMessage>(me.Mails) };
                 case Rpc.BaseGet:

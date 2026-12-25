@@ -123,7 +123,7 @@ namespace Dustline.Online
             new PlayerProfile(save.playerName, save.xpCurve < PlayerProfile.Curve ? PlayerProfile.FromOldCurve(save.totalXp) : save.totalXp).Level;
 
         // The painted frames of the other windows. This page has its own document without their style sheet.
-        static void Art(VisualElement e, string picture, int slice)
+        internal static void Art(VisualElement e, string picture, int slice)
         {
             e.style.backgroundImage = new StyleBackground(Resources.Load<Texture2D>(picture));
             e.style.backgroundColor = Color.clear;
@@ -151,7 +151,7 @@ namespace Dustline.Online
 
         static StyleFontDefinition Bebas => new StyleFontDefinition(FontDefinition.FromFont(Resources.Load<Font>("UI/BebasNeue-Regular")));
 
-        static Label Line(float size, Color color, string text = "")
+        internal static Label Line(float size, Color color, string text = "")
         {
             var label = new Label(text);
             label.style.fontSize = size;
