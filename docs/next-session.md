@@ -5,7 +5,22 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
-## 25.12. abends, Mac: kleine Baustellen (Branch `feedback-paul-5`, hier weitermachen)
+## 25.12. nachts, Mac: Vibration, Trophäenwand, Kontrakte, Backup (Branch `feedback-paul-5`, hier weitermachen)
+
+Reihenfolge von Orhan freigegeben: 1 Vibration/Trophäen/Story-Orte, 2 Kontrakt-Raids und Boss der Woche, 3 Backup und Absturzberichte, 4 Signal Mountain. 1 bis 3 sind gebaut.
+
+- **Vibration** (`Core/Haptics.cs`): nur schwerer Treffer (ab 30 % Leben), Boss tot, eigener Tod; schwach, höchstens alle 25 s. **Am Handy nicht geprüft.**
+- **Trophäenwand** am Feuer (`Hub/TrophyWall.cs`) und vier Orte im Camp, die nach den Händler-Geschichten erscheinen.
+- **Kontrakt-Raids** (`Raid/Contracts/Contract.cs`, ab Level 10): sechs Regeln, höchstens drei zugleich, Hitze 1 bis 5 je Karte. Je Hitze +10 % Funde und XP. Die nächste Stufe öffnet nach einem Raid mit 5 Kills und Extraktion.
+- **Boss der Woche** (`WantedBoss.cs`): einmal je Woche 500 Coins und 5 Kristalle, Trophäe zu 50 statt 25 %.
+- **Alter Fehler behoben:** +20 % Leben der Gegner bei Nacht kam nie an, `RangedEnemy` setzte den Haken beim Start wieder zurück. **Nacht-Raids sind jetzt spürbar schwerer als bisher getestet.**
+- **Wirtschaft:** `real.js` rechnet Hitze mit. Nach 100 Raids immer mit Hitze 5: 8 % mehr Münzen, 2,7 Level mehr.
+- **Backup:** fünf Tageskopien des Spielstands (`SaveBackups/`). Auf Android gehen nur die Spielstände ins Google-Backup (`Editor/AndroidBackupRules.cs`), die Bilder der Fehlerberichte hätten die Grenze von 25 MB sprengen können. **Greift erst im nächsten APK, dort prüfen.**
+- **Absturzberichte** (`Core/CrashWatch.cs`): bleiben auf dem Gerät, der nächste Start legt den Bericht an. Nur im gebauten Spiel aktiv, im Editor nicht. Es wird nichts verschickt.
+- **Signal Mountain:** Entwurf in `superpowers/specs/2026-12-25-signal-mountain-design.md`, wartet auf Orhans Ja zu Boss und Geschichte.
+- **Musik für Rust Harbor:** zehn CC0-Stücke liegen in `~/Dustline/Musik-Auswahl/hafen/index.html`, Orhan nennt drei bis vier Nummern. Danach APK.
+
+## 25.12. abends, Mac: kleine Baustellen (Branch `feedback-paul-5`)
 
 - **Zielhilfe:** prüfte die Sicht 2 m über dem Boden und zog auf Gegner hinter mannshoher Deckung. Jetzt auf der Höhe der Kugel, 1,4 m (`AimAssist.Reaches`).
 - **Panzer von Bullnuss nachgemessen:** 16,9 s mit Burst Carbine, immer nur von vorn (vorher 33 s, Ziel unter 20). Die anderen Panzer in Old Town: 26,6 s (viele Schüsse daneben) und 28,9 s (Champion, 768 Leben).
