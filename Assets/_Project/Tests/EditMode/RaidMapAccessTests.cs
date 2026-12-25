@@ -133,7 +133,8 @@ namespace Dustline.Tests
             Assert.IsFalse(DailyOrders.For(AtLevel(3), DailyOrders.Pack).NeedsMet(order));
             Assert.IsTrue(DailyOrders.For(AtLevel(4), DailyOrders.Pack).NeedsMet(order));
             order.needs[0] = "map:mine";
-            Assert.IsFalse(DailyOrders.For(AtLevel(50), DailyOrders.Pack).NeedsMet(order), "not built yet");
+            Assert.IsFalse(DailyOrders.For(AtLevel(19), DailyOrders.Pack).NeedsMet(order));
+            Assert.IsTrue(DailyOrders.For(AtLevel(20), DailyOrders.Pack).NeedsMet(order));
         }
 
         [Test]

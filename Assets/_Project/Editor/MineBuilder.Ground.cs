@@ -12,7 +12,7 @@ namespace Dustline.EditorTools
     // Ground, rock and lake of Hollow Mine. All of it is cut into chunks: a mesh takes only four of the lamps at once.
     public static partial class MineBuilder
     {
-        const float Chunk = 24f, Fine = 0.8f;
+        const float Chunk = 8f, Fine = 0.8f;
         const string GroundFolder = MaterialFolder + "/";
 
         // ----- ground -----
@@ -36,7 +36,7 @@ namespace Dustline.EditorTools
                 1.05f + 0.9f * (MineWalls.Noise(x, z, 2.4f) - 0.5f) - ToWay(new Vector2(x, z)));
             Lay(root, "Ground Gravel", Earth("Mine_Gravel", "gravel", 0.72f, 0.7f, 0.74f), 0.022f, (x, z) =>
                 1.15f + 0.6f * (MineWalls.Noise(x, z, 1.6f) - 0.5f) - MineDressing.ToRails(new Vector2(x, z)));
-            Lay(root, "Water Puddle", Earth("Mine_Puddle", "water", 0.3f, 0.36f, 0.42f), 0.028f, (x, z) =>
+            Lay(root, "Water Puddle", Earth("Mine_Puddle", "water", 0.5f, 0.6f, 0.72f), 0.028f, (x, z) =>
                 MinePlan.Depth(x, z) > 0.7f && MineDressing.ToRails(new Vector2(x, z)) > 1.6f && !MinePlan.InLake(x, z, 1f)
                     ? MineWalls.Noise(x + 13f, z + 57f, 3.6f) + 0.1f * Wet(x, z) - 0.86f : -0.3f);
             BuildLake(level, root);

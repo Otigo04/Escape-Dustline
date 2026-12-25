@@ -224,7 +224,7 @@ namespace Dustline.EditorTools
         }
 
         // Taller than this it stays single and fades when the player is behind it.
-        const float DressingChunk = 24f, TallPiece = 2.6f;
+        const float DressingChunk = 12f, TallPiece = 2.6f;
 
         static void PlacePieces(Transform level)
         {

@@ -92,7 +92,7 @@
       "reward": { "coins": 60, "xp_tier": "XL", "items": [ { "item": "harvester_lmg", "count": 1 } ] }
     },
     {
-      "id": "Q-AD-18-01", "giver": "armor_dealer", "chapter": 18, "rank": 4, "level": 20, "name": "What Holds the Roof", "type": "MULTI", "maps": [ "mine" ],
+      "id": "Q-AD-18-01", "giver": "armor_dealer", "chapter": 18, "rank": 3, "level": 20, "name": "What Holds the Roof", "type": "MULTI", "maps": [ "mine" ],
       "offer": "Hollow Mine. Before I send people below ground, I want to know what holds the roof. Two places. The bone gallery, there are old frames there. And the ore mill, there was a machine there that shook everything for sixty years. Ten seconds each. Look up, not ahead. If it creaks, that is good. Wood warns you. Stone does not.",
       "turnin": "The frames stand. Good carpenters. (he makes two ticks) In the bone gallery there are ribs in the wall, you say. Nine metres. (a long pause) Then that roof has held for a few million years longer than my plan needs. ... Behind that gallery is the powder store. The blasting foreman gave his key to the police when he left. That was me. Sign here.",
       "objectives": [

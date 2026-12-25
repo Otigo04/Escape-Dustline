@@ -63,6 +63,13 @@ namespace Dustline.Enemies
                 c.enabled = false;
                 Remove(c);
             }
+            // the boxes of the kit are for colliding only
+            foreach (Renderer r in look.GetComponentsInChildren<Renderer>(true))
+                if (r.name.StartsWith("COL_"))
+                {
+                    r.enabled = false;
+                    Remove(r);
+                }
             if (model == null)
             {
                 look.transform.SetParent(t, false);
