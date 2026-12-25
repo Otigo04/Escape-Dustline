@@ -158,7 +158,7 @@ namespace Dustline.Hub
                 RectInt[] reserved = Reserved(id);
                 layout.TryGetBounds(id, anchor.x + slot.Cell.x, anchor.y + slot.Cell.y, slot.Rotation, out RectInt ideal);
 
-                List<Candidate> inside = new List<Candidate>(), outside = new List<Candidate>(), last = new List<Candidate>();
+                List<Candidate> inside = new List<Candidate>(), outside = new List<Candidate>();
                 // only fronts one can see: 0 opens toward the camera on the left, 1 on the right
                 for (int rotation = 0; rotation < 2; rotation++)
                     for (int z = 0; z < layout.Depth; z++)
@@ -168,17 +168,17 @@ namespace Dustline.Hub
                                 continue;
                             var c = new Candidate { X = x, Z = z, Rotation = rotation, Rect = rect };
                             c.Cost = Vector2.Distance(rect.center, ideal.center) + (rotation == slot.Rotation ? 0f : 1.5f) + Crowding(rect, reserved);
-                            bool core = CoversDressing(rect, rotation, out int pieces);
+                            // nothing is ever put on the fire place, the workshop or the map table (CampRoom)
+                            if (CoversHeart(rect, rotation, out int pieces))
+                                continue;
                             c.Cost += pieces * 0.6f;
-                            if (core)
-                                last.Add(c);
-                            else if (CampQuarters.OnGround(quarter, anchor, rect.center))
+                            if (CampQuarters.OnGround(quarter, anchor, rect.center))
                                 inside.Add(c);
                             else
                                 outside.Add(c);
                         }
 
-                foreach ((List<Candidate> list, Where where) in new[] { (inside, Where.Quarter), (outside, Where.Full), (last, Where.Full) })
+                foreach ((List<Candidate> list, Where where) in new[] { (inside, Where.Quarter), (outside, Where.Full) })
                 {
                     list.Sort(Compare);
                     foreach (Candidate c in list)
@@ -244,20 +244,20 @@ namespace Dustline.Hub
                 return cost;
             }
 
-            // How many dressing pieces that are there now would have to go, and is the heart of a quarter among them?
-            bool CoversDressing(RectInt rect, int rotation, out int pieces)
+            // How many dressing pieces that are there now would have to move, and is the heart of a quarter among them?
+            bool CoversHeart(RectInt rect, int rotation, out int pieces)
             {
                 pieces = 0;
-                bool core = false;
+                bool heart = false;
                 Rect clear = CampDressingPlan.KeepClear(rect, rotation, true);
                 foreach (CampDressingPlan.Entry e in dressing.Entries)
                 {
                     if (!e.Visible || !clear.Overlaps(e.Area))
                         continue;
                     pieces++;
-                    core |= e.Piece.Core;
+                    heart |= CampDressingPlan.IsHeart(e.Piece);
                 }
-                return core;
+                return heart;
             }
 
             bool IsGood(string id, Candidate c, List<int> before)

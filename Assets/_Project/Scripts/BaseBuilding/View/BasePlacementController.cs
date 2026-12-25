@@ -12,6 +12,7 @@ namespace Dustline.BaseBuilding.View
     // - Tap an object to select it. Tap empty ground to deselect.
     // - Drag the selected object to move it. A frame shows green where it fits and red where it does not.
     //   Let go on a free spot to move it there, anywhere else it goes back.
+    // - The heart of a quarter (fire place, workshop, map table) is red as well, loose things move aside: CampRoom.
     // - Tap the ground of a quarter to select the quarter, drag its ground to move it with its dressing. The buildings on it
     //   stay where they are.
     // - A new building starts at the spot Mara suggests; the player can drag it anywhere else.
@@ -60,6 +61,7 @@ namespace Dustline.BaseBuilding.View
         Vector2 grabOffset;
         Vector2Int previewCell;
         PlacementResult previewResult;
+        CampRoom.Change previewChange;
 
         public event Action SelectionChanged;
         public event Action<string> Message;
@@ -73,10 +75,13 @@ namespace Dustline.BaseBuilding.View
 
         public PlaceableDefinition Pending => pending;
         // True while the preview stands on a spot where it fits.
-        public bool CanConfirm => pending != null && layout.Check(pending.Id, pendingCell.x, pendingCell.y, pendingRotation) == PlacementResult.Ok;
+        public bool CanConfirm => pending != null && !pendingChange.IsBlocked && layout.Check(pending.Id, pendingCell.x, pendingCell.y, pendingRotation) == PlacementResult.Ok;
 
-        // Why the preview stands where it stands, in Mara's words. Null as soon as the player has moved it.
-        public string PendingHint { get; private set; }
+        // What the camp's own things do on this spot (they need it, or they move aside), otherwise why the preview stands
+        // where it stands, in Mara's words. The reason is gone as soon as the player has moved it.
+        public string PendingHint => pending == null ? null : pendingChange.Line ?? suggestionHint;
+        string suggestionHint;
+        CampRoom.Change pendingChange;
 
         public QuarterId? SelectedQuarter => selectedQuarter;
 
@@ -158,10 +163,8 @@ namespace Dustline.BaseBuilding.View
         {
             if (!selectedQuarter.HasValue)
                 return;
-            QuarterMoveResult result = quarters.TryReset(selectedQuarter.Value);
+            MoveQuarter(CampQuarters.Of(selectedQuarter.Value).Anchor);
             QuarterShown?.Invoke(selectedQuarter.Value, true);
-            if (result != QuarterMoveResult.Ok)
-                Message?.Invoke(CampQuarterPlaces.Describe(result));
             SelectionChanged?.Invoke();
         }
 
@@ -170,7 +173,13 @@ namespace Dustline.BaseBuilding.View
             if (selectedUid == 0)
                 return;
 
-            RaiseIfFailed(layout.TryRotate(selectedUid));
+            PlacedObject placed = Selected;
+            if (placed == null)
+                return;
+            CampRoom.Change change = ChangeAt(placed.uid, placed.definitionId, placed.x, placed.z, placed.rotation + 1);
+            if (!change.IsBlocked)
+                RaiseIfFailed(layout.TryRotate(selectedUid));
+            Say(change);
         }
 
         public void StoreSelected()
@@ -229,7 +238,7 @@ namespace Dustline.BaseBuilding.View
             pending = definition;
             pendingCell = cell;
             pendingRotation = rotation;
-            PendingHint = hint;
+            suggestionHint = hint;
             ghost = world.CreateGhost(definition);
             ShowGhost();
         }
@@ -240,7 +249,7 @@ namespace Dustline.BaseBuilding.View
                 return;
 
             pendingRotation = BaseLayout.NormalizeRotation(pendingRotation + 1);
-            PendingHint = null;
+            suggestionHint = null;
             ShowGhost();
         }
 
@@ -254,6 +263,11 @@ namespace Dustline.BaseBuilding.View
             if (fits != PlacementResult.Ok)
             {
                 RaiseIfFailed(fits);
+                return;
+            }
+            if (pendingChange.IsBlocked)
+            {
+                Say(pendingChange);
                 return;
             }
 
@@ -285,7 +299,8 @@ namespace Dustline.BaseBuilding.View
                 return;
 
             pending = null;
-            PendingHint = null;
+            suggestionHint = null;
+            pendingChange = default;
             if (ghost != null)
                 Destroy(ghost.gameObject);
             ghost = null;
@@ -304,6 +319,7 @@ namespace Dustline.BaseBuilding.View
         void ShowGhost()
         {
             RectInt bounds = PendingBounds();
+            pendingChange = ChangeAt(0, pending.Id, pendingCell.x, pendingCell.y, pendingRotation);
             ghost.ShowPreview(bounds, pendingRotation, CanConfirm);
             PendingChanged?.Invoke();
         }
@@ -319,8 +335,21 @@ namespace Dustline.BaseBuilding.View
                 return;
 
             pendingCell = cell;
-            PendingHint = null;
+            suggestionHint = null;
             ShowGhost();
+        }
+
+        // ----- The camp's own things -----
+
+        // What they do if this object stood there. Nothing where it does not fit anyway. Uid 0: not on the plot yet.
+        CampRoom.Change ChangeAt(int uid, string id, int x, int z, int rotation) =>
+            layout.Check(id, x, z, rotation, uid) != PlacementResult.Ok ? default
+                : CampRoom.Of(layout, quarters, new PlacedObject { uid = uid, definitionId = id, x = x, z = z, rotation = BaseLayout.NormalizeRotation(rotation) });
+
+        void Say(CampRoom.Change change)
+        {
+            if (change.Line != null)
+                Message?.Invoke(change.Line);
         }
 
         // ----- Pointer -----
@@ -529,6 +558,7 @@ namespace Dustline.BaseBuilding.View
             grabOffset = PlacementMath.CenterOf(bounds) - ground;
             previewCell = new Vector2Int(bounds.x, bounds.y);
             previewResult = PlacementResult.Ok;
+            previewChange = default;
 
             cameraController.InputBlocked = true;
             mode = PointerMode.Dragging;
@@ -550,10 +580,13 @@ namespace Dustline.BaseBuilding.View
 
             RectInt current = layout.GetBounds(placed);
             Vector2 center = ground + grabOffset;
-            previewCell = PlacementMath.SnapToCell(center.x, center.y, current.width, current.height);
-            previewResult = layout.Check(placed.definitionId, previewCell.x, previewCell.y, placed.rotation, placed.uid);
+            Vector2Int cell = PlacementMath.SnapToCell(center.x, center.y, current.width, current.height);
+            previewResult = layout.Check(placed.definitionId, cell.x, cell.y, placed.rotation, placed.uid);
+            if (cell != previewCell)
+                previewChange = ChangeAt(placed.uid, placed.definitionId, cell.x, cell.y, placed.rotation);
+            previewCell = cell;
 
-            view.ShowPreview(new RectInt(previewCell.x, previewCell.y, current.width, current.height), placed.rotation, previewResult == PlacementResult.Ok);
+            view.ShowPreview(new RectInt(previewCell.x, previewCell.y, current.width, current.height), placed.rotation, previewResult == PlacementResult.Ok && !previewChange.IsBlocked);
         }
 
         void FinishDrag()
@@ -568,7 +601,11 @@ namespace Dustline.BaseBuilding.View
             if (placed != null && (previewCell.x != placed.x || previewCell.y != placed.z))
             {
                 if (previewResult == PlacementResult.Ok)
-                    layout.TryMove(placed.uid, previewCell.x, previewCell.y);
+                {
+                    if (!previewChange.IsBlocked)
+                        layout.TryMove(placed.uid, previewCell.x, previewCell.y);
+                    Say(previewChange);
+                }
                 else
                     RaiseIfFailed(previewResult);
             }
@@ -602,16 +639,30 @@ namespace Dustline.BaseBuilding.View
             if (cell == quarterCell)
                 return;
             quarterCell = cell;
-            QuarterDragged?.Invoke(selectedQuarter.Value, cell, quarters.Check(selectedQuarter.Value, cell) == QuarterMoveResult.Ok);
+            QuarterDragged?.Invoke(selectedQuarter.Value, cell, quarters.Check(selectedQuarter.Value, cell) == QuarterMoveResult.Ok
+                && !CampRoom.Of(layout, quarters, selectedQuarter.Value, cell).IsBlocked);
         }
 
         void FinishQuarterDrag()
         {
-            QuarterMoveResult result = quarters.TryMove(selectedQuarter.Value, quarterCell);
+            MoveQuarter(quarterCell);
             EndQuarterDrag();
-            if (result != QuarterMoveResult.Ok)
-                Message?.Invoke(CampQuarterPlaces.Describe(result));
             SelectionChanged?.Invoke();
+        }
+
+        void MoveQuarter(Vector2Int anchor)
+        {
+            QuarterId id = selectedQuarter.Value;
+            QuarterMoveResult result = quarters.Check(id, anchor);
+            if (result != QuarterMoveResult.Ok)
+            {
+                Message?.Invoke(CampQuarterPlaces.Describe(result));
+                return;
+            }
+            CampRoom.Change change = CampRoom.Of(layout, quarters, id, anchor);
+            if (!change.IsBlocked)
+                quarters.TryMove(id, anchor);
+            Say(change);
         }
 
         // Back to the real place, which is the new one if the move went through.
