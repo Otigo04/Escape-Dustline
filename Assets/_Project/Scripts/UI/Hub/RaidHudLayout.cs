@@ -37,6 +37,10 @@ namespace Dustline.UI
         // From the top edge.
         public const float BuffLeft = 572f, BuffTop = 64f, BuffWidth = 360f, BuffHeight = 54f;
 
+        // The tracked items under the backpack button, right of the small map: up to GameState.MaxTracked rows. From the right
+        // and the top edge.
+        public const float TrackedRight = 0f, TrackedTop = 138f, TrackedWidth = 142f, TrackedRow = 44f, TrackedGap = 4f;
+
         // The choice grows upwards from the heal button, the next column starts after four entries.
         public const int FlyoutRows = 4;
         public const float EntryWidth = 144f, EntryHeight = 88f, EntryGap = 8f, FlyoutGap = 12f;

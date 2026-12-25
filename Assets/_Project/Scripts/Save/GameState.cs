@@ -559,6 +559,7 @@ namespace Dustline.Save
             data.mapsVersion = MapsVersion;
             data.blueprints.AddRange(blueprints);
             data.blueprintsVersion = BlueprintsVersion;
+            SaveTracked(data);
             data.quests = QuestsSave;
             data.mail = MailSave;
             data.store = StoreSave;
@@ -768,6 +769,7 @@ namespace Dustline.Save
             state.RestoreBlueprints(data);
             // files without any weapon that works
             state.LendWeapon(items, withRounds: false);
+            state.RestoreTracked(data, items);
             return state;
         }
 

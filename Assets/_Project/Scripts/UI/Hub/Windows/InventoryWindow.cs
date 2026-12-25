@@ -1020,6 +1020,14 @@ namespace Dustline.UI
             if (entry.Item.MaxStack > 1)
                 box.Add(UiKit.Text(entry.Count.ToString(), "gv-count"));
             AddWear(box, entry.Item, entry.Wear);
+            // in a raid: this is one of the things the player looks for
+            if (Health != null && Ctx.State != null && Ctx.State.IsTracked(entry.Item))
+            {
+                VisualElement mark = UiKit.Div("gv-tracked");
+                mark.pickingMode = PickingMode.Ignore;
+                mark.Add(UiKit.Icon(UiKit.UiIcon("ui_flag"), "gv-tracked-icon"));
+                box.Add(mark);
+            }
             if (HasDot(entry.Item))
             {
                 VisualElement dot = UiKit.Div("dot-badge");

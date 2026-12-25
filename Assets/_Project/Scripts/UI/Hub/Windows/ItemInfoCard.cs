@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 namespace Dustline.UI
 {
     // What is this small picture? A tap on a needed item (trader, forge, buildings, storage cases) opens this card: the item in
-    // large, how many there are and where it is found.
+    // large, how many there are, where it is found, and a button to look for it in raids (GameState.Tracking).
     public static class ItemInfoCard
     {
         static LootSources sources;
@@ -50,12 +50,58 @@ namespace Dustline.UI
                 sources = LootSources.Load();
             card.Add(UiKit.Text(FoundText(sources, item), "popup-text", "info-found"));
 
+            if (need > 0)
+                card.Add(TrackedRow(ctx, item, need));
+
             var buttons = UiKit.Div("popup-buttons");
+            if (need > 0)
+                buttons.Add(TrackButton(ctx, item, need));
             var close = UiKit.Btn("Close", () => ctx.Host.HidePopup(), "plain");
             close.name = "info-close";
             buttons.Add(close);
             card.Add(buttons);
             ctx.Host.ShowPopup(card);
+        }
+
+        static Button TrackButton(HubContext ctx, ItemDefinition item, int need)
+        {
+            GameState state = ctx.State;
+            bool on = state.IsTracked(item), enough = state.OwnedAnywhere(item) >= need;
+            Button track = UiKit.Btn(on ? "Stop tracking" : enough ? "You have enough" : "Track", () =>
+            {
+                if (on)
+                    state.Untrack(item);
+                else if (state.Track(item, need) == TrackResult.Full)
+                    ctx.Toast?.Invoke($"You already track {GameState.MaxTracked} items. Tap one of them to stop it");
+                Show(ctx, item, need);
+            }, on ? "btn-accent" : "btn-primary");
+            track.name = "info-track";
+            track.SetEnabled(on || !enough);
+            return track;
+        }
+
+        // What is tracked already, each with its own card behind it, so one can be let go. A line of help while there is none.
+        static VisualElement TrackedRow(HubContext ctx, ItemDefinition shown, int need)
+        {
+            var row = UiKit.Div("info-tracked");
+            if (ctx.State.Tracked.Count == 0)
+            {
+                row.Add(UiKit.Text("Track it: it shows in your raids and is marked in crates", "popup-sub"));
+                return row;
+            }
+
+            row.Add(UiKit.Text($"Tracked {ctx.State.Tracked.Count}/{GameState.MaxTracked}", "popup-sub"));
+            foreach (GameState.TrackedItem tracked in ctx.State.Tracked)
+            {
+                var chip = UiKit.Div("info-tracked-item");
+                chip.EnableInClassList("shown", tracked.Item == shown);
+                chip.Add(UiKit.ItemIcon(tracked.Item, "info-tracked-icon"));
+                if (tracked.Item != shown)
+                    Opens(chip, ctx, tracked.Item, tracked.Need);
+                row.Add(chip);
+            }
+
+            return row;
         }
 
         // "2 of 5 in your storage, 1 in your backpack": what is paid with lies in the storage and its cases.
