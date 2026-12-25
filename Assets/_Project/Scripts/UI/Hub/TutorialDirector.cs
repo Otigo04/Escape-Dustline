@@ -360,9 +360,13 @@ namespace Dustline.UI
                     break;
             }
 
+            // the open map lies over the left edge, so there the words are on the map
+            bool onMap = screen.Hud.Minimap != null && screen.Hud.Minimap.BigOpen;
+            screen.Hud.Minimap?.SetCaption(onMap && !window ? say : null);
+
             // in a window the words move into the window, otherwise they sit at the left edge
             screen.Modal.SetHint(window && step != TutorialStep.Story ? say : null);
-            if (window || step == TutorialStep.Story || say == null)
+            if (window || onMap || step == TutorialStep.Story || say == null)
                 banner.Hide();
             else
                 banner.Show(say, $"STEP {(int)step} / {(int)TutorialStep.Exit}", null, step == TutorialStep.Map ? SkipMap : null);

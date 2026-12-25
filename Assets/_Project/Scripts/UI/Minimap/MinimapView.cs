@@ -110,6 +110,7 @@ namespace Dustline.UI
         // maps with upper floors: marks on another storey are faint, a badge shows the player's own (hidden on the ground)
         const float OtherStorey = 0.35f;
         readonly Label floorBadge;
+        readonly Label caption;
         int shownFloor;
 
         public VisualElement Root => small;
@@ -223,6 +224,7 @@ namespace Dustline.UI
             hint.style.fontSize = 22f;
             hint.style.color = new Color(1f, 1f, 1f, 0.7f);
             big.Add(hint);
+            big.Add(caption = Caption());
             parent.Add(big);
 
             PlaceBigDots();
@@ -259,6 +261,27 @@ namespace Dustline.UI
             townClock?.Tick(visible);
             if (!visible)
                 SetBig(false);
+        }
+
+        // Words on the big map itself, at its lower edge (null: none). It covers the left side of the screen, where the
+        // tutorial talks otherwise.
+        public void SetCaption(string words)
+        {
+            caption.text = words ?? string.Empty;
+            caption.style.display = string.IsNullOrEmpty(words) ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+
+        static Label Caption()
+        {
+            var label = new Label { name = "minimap-caption", pickingMode = PickingMode.Ignore };
+            label.AddToClassList("guide-text-label");
+            label.style.position = Position.Absolute;
+            label.style.left = label.style.right = label.style.bottom = 0f;
+            label.style.paddingLeft = label.style.paddingRight = 20f;
+            label.style.paddingTop = label.style.paddingBottom = 10f;
+            label.style.backgroundColor = new Color(0.08f, 0.07f, 0.06f, 0.94f);
+            label.style.display = DisplayStyle.None;
+            return label;
         }
 
         public void SetBig(bool open)
