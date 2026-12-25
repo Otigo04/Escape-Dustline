@@ -60,11 +60,16 @@ namespace Dustline.World
         static readonly List<GameObject> things = new List<GameObject>();
         public static void Keep(GameObject thing) => things.Add(thing);
 
+        [SerializeField] int maxFloor = Storeys.UsualMaxFloor;
+
+        // Called by the builder of a map with more than three storeys.
+        public void Setup(int highestFloor) => maxFloor = highestFloor;
+
         void OnEnable()
         {
             Current = this;
             if (!registered)
-                Storeys.Register();
+                Storeys.Register(maxFloor);
             registered = true;
         }
 

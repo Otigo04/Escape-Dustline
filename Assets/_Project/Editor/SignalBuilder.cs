@@ -95,7 +95,9 @@ namespace Dustline.EditorTools
             }
 
             // five levels: sight, shots and blasts stay on theirs
-            new GameObject("Floor Tracker").AddComponent<FloorTracker>().transform.SetParent(level.transform, false);
+            var tracker = new GameObject("Floor Tracker").AddComponent<FloorTracker>();
+            tracker.transform.SetParent(level.transform, false);
+            tracker.Setup(SignalPlan.Levels - 1);
             PlaceStart(scene);
             BakeNavMesh(level);
 

@@ -128,7 +128,7 @@ namespace Dustline.EditorTools
                 return new Vector3(middle.x + x * reach, ground, middle.y + z * reach);
             }
 
-            void Rings(string name, List<Vector3[]> rows, Material material)
+            GameObject Rings(string name, List<Vector3[]> rows, Material material)
             {
                 int n = angles.Count;
                 var triangles = new List<int>();
@@ -140,9 +140,12 @@ namespace Dustline.EditorTools
                     }
                 GameObject go = Sheet(level, name, rows.SelectMany(r => r).ToArray(), triangles, 0f, material);
                 go.AddComponent<MeshCollider>().sharedMesh = go.GetComponent<MeshFilter>().sharedMesh;
+                return go;
             }
 
-            Rings("Ground Lake Bed", new[] { 0.01f, 0.3f, 0.55f, Deep, 0.85f, 1f }.Select(s => angles.Select(a => On(a, s)).ToArray()).ToList(), Mat("Signal_Shore", new Color(0.73f, 0.69f, 0.56f)));
+            // nobody gets into the deep, so its bed is no part of the NavMesh
+            SuburbsGeometry.NotWalkable(Rings("Ground Lake Deep", new[] { 0.01f, 0.3f, 0.55f, Deep }.Select(s => angles.Select(a => On(a, s)).ToArray()).ToList(), Mat("Signal_Shore", new Color(0.73f, 0.69f, 0.56f))));
+            Rings("Ground Lake Bed", new[] { Deep, 0.85f, 1f }.Select(s => angles.Select(a => On(a, s)).ToArray()).ToList(), Mat("Signal_Shore", new Color(0.73f, 0.69f, 0.56f)));
             // a strip of sand, then the ground of the level
             Vector3[] Flat(float share) => angles.Select(a => { Vector3 p = On(a, share); return new Vector3(p.x, ground, p.z); }).ToArray();
             Rings("Ground Lake Shore", new List<Vector3[]> { Flat(1f), Flat(Sand) }, Mat("Signal_Shore", new Color(0.73f, 0.69f, 0.56f)));

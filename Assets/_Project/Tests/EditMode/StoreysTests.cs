@@ -95,8 +95,7 @@ namespace Dustline.Tests
             Assert.AreEqual(0, Storeys.FloorOf(1.1f));
             Assert.AreEqual(1, Storeys.FloorOf(4f));
             Assert.AreEqual(2, Storeys.FloorOf(9.1f));
-            Assert.AreEqual(4, Storeys.FloorOf(16.2f));
-            Assert.AreEqual(Storeys.MaxFloor, Storeys.FloorOf(40f));
+            Assert.AreEqual(2, Storeys.FloorOf(40f));
         }
 
         [Test]
@@ -248,6 +247,24 @@ namespace Dustline.Tests
             Assert.AreEqual(1, index);
             PathSteering.Steer(Vector3.zero, corners, ref index, 0.6f, corners[2], 4f);
             Assert.AreEqual(2, index);
+        }
+
+        [Test]
+        public void AMapMayHaveMoreFloors_AndTheNextOneDoesNot()
+        {
+            Storeys.Register(4);
+            try
+            {
+                Assert.AreEqual(4, Storeys.FloorOf(16.2f));
+                Assert.AreEqual(4, Storeys.FloorOf(40f));
+            }
+            finally
+            {
+                Storeys.Unregister();
+            }
+            while (Storeys.Active)
+                Storeys.Unregister();
+            Assert.AreEqual(2, Storeys.FloorOf(40f));
         }
     }
 }

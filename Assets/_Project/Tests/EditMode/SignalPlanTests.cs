@@ -82,6 +82,17 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void TheTopLevel_CountsAsAStoreyOfItsOwn() => Assert.AreEqual(SignalPlan.Levels - 1, Storeys.MaxFloor);
+        public void TheTopLevel_CountsAsAStoreyOfItsOwn()
+        {
+            Storeys.Register(SignalPlan.Levels - 1);
+            try
+            {
+                Assert.AreEqual(SignalPlan.Levels - 1, Storeys.FloorOf(SignalPlan.Of(SignalZone.Studio).Ground.y));
+            }
+            finally
+            {
+                Storeys.Unregister();
+            }
+        }
     }
 }

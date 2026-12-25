@@ -18,7 +18,10 @@ namespace Dustline.World
         public const float SameWithin = 2.2f;
         // how far the middle of a character stands over its feet, at scale 1
         public const float CentreHeight = 1.1f;
-        public const int MaxFloor = 4;
+        // The highest storey of a map: 2, unless its FloorTracker says otherwise (Signal Mountain has five levels). Whatever is
+        // higher still counts as the highest, as the ropeway of the quarry does.
+        public const int UsualMaxFloor = 2;
+        public static int MaxFloor { get; private set; } = UsualMaxFloor;
 
         // from here up the search for the ground starts, and how far down it goes (from a gallery into the hall)
         const float ProbeUp = 0.3f;
@@ -32,12 +35,25 @@ namespace Dustline.World
         public static bool Active => registered > 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => registered = 0;
+        static void ResetStatics()
+        {
+            registered = 0;
+            MaxFloor = UsualMaxFloor;
+        }
 
         // Only for FloorTracker and tests.
-        internal static void Register() => registered++;
+        internal static void Register(int maxFloor = UsualMaxFloor)
+        {
+            registered++;
+            MaxFloor = maxFloor;
+        }
 
-        internal static void Unregister() => registered = Mathf.Max(0, registered - 1);
+        internal static void Unregister()
+        {
+            registered = Mathf.Max(0, registered - 1);
+            if (registered == 0)
+                MaxFloor = UsualMaxFloor;
+        }
 
         public static bool Same(float ya, float yb) => !Active || Mathf.Abs(ya - yb) < SameWithin;
 
