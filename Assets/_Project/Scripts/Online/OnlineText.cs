@@ -68,6 +68,39 @@ namespace Dustline.Online
             return $"{c.members} / {c.maxMembers}  ·  {join}{from}  ·  {c.language.ToUpperInvariant()}";
         }
 
+        // What happened in the clan, for the chat.
+        public static string Happened(ChatMessage m, string name)
+        {
+            switch (m.kind)
+            {
+                case ChatMessage.Joined: return $"{name} joined the clan";
+                case ChatMessage.Left: return $"{name} left the clan";
+                case ChatMessage.Kicked: return m.by.Length > 0 ? $"{m.by} removed {name}" : $"{name} was removed";
+                case "role_leader": return $"{name} leads the clan now";
+                case "role_co": return $"{name} is a co-leader now";
+                case "role_member": return $"{name} is a member now";
+                // something a newer version knows
+                default: return name;
+            }
+        }
+
+        public static string OfChat(string code)
+        {
+            switch (code)
+            {
+                case Codes.Rules: return "Agree to the rules first";
+                case Codes.Muted: return "You are muted";
+                case Codes.Slow: return "Not so fast";
+                case Codes.Repeat: return "You just wrote that";
+                case Codes.Link: return "No links or phone numbers";
+                case Codes.Words: return "Say it in other words";
+                case Codes.ChatOff: return "The chat is switched off right now";
+                case Codes.BadInput: return "This message is empty or too long";
+                case Codes.NotFound: return "You are in no clan";
+                default: return Of(code);
+            }
+        }
+
         // The same codes mean something else around clans.
         public static string OfClan(string code)
         {

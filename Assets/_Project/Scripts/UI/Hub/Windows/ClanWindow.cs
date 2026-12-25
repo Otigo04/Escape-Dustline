@@ -10,9 +10,9 @@ namespace Dustline.UI
     // The clan of the player (Character > Clan, only with a server). Without one: invitations, clans to join and founding.
     // With one: the members, who wants in, inviting and the settings. Style in Resources/UI/Clans.uss, the rows are those
     // of the friends window. Rules in Online.Clans and on the server (plan 6).
-    public sealed class ClanWindow : HubWindow
+    public sealed partial class ClanWindow : HubWindow
     {
-        enum Page { Home, Look, Form, Invite }
+        enum Page { Home, Look, Form, Invite, Chat }
 
         const long RefreshMs = 20000;
         static readonly int[] Levels = { 1, 5, 10, 15, 20, 30, 40, 50 };
@@ -32,7 +32,8 @@ namespace Dustline.UI
         static ClanOut Mine => Clans.State;
 
         // Somebody waits for an answer (the red dot).
-        public static bool Waiting() => Clans != null && Clans.Waiting > 0;
+        public static bool Waiting() => Clans != null && (Clans.Waiting > 0 || News);
+        static bool News => OnlineService.ChatOn && Chat.Unread > 0;
 
         public override string Title => "Clan";
         public override bool Wide => true;
@@ -58,7 +59,7 @@ namespace Dustline.UI
                 return;
             }
 
-            if (page == Page.Look && looked == null || page == Page.Invite && !Clans.InClan)
+            if (page == Page.Look && looked == null || (page == Page.Invite || page == Page.Chat) && !Clans.InClan)
                 page = Page.Home;
             Head(root);
             list = new ScrollView(ScrollViewMode.Vertical) { name = "clan-list" };
@@ -71,20 +72,26 @@ namespace Dustline.UI
 
             Clans.Changed -= OnChanged;
             Clans.Changed += OnChanged;
+            Chat.Changed -= OnChat;
+            Chat.Changed += OnChat;
             Fill();
             root.schedule.Execute(() => _ = Load()).Every(RefreshMs);
+            if (page == Page.Chat)
+                root.schedule.Execute(() => _ = LoadChat()).Every(ChatMs);
         }
 
         public override void OnClose()
         {
-            if (Clans != null)
-                Clans.Changed -= OnChanged;
+            if (Clans == null)
+                return;
+            Clans.Changed -= OnChanged;
+            Chat.Changed -= OnChat;
         }
 
         // The head shows the clan too. A form somebody types in stays as it is.
         void OnChanged()
         {
-            if (page == Page.Home || page == Page.Invite && !Clans.InClan)
+            if (page == Page.Home || (page == Page.Invite || page == Page.Chat) && !Clans.InClan)
                 Ctx.Host.Rebuild();
             else if (page == Page.Invite)
                 Fill();
@@ -134,7 +141,8 @@ namespace Dustline.UI
             try
             {
                 string wrong = await action();
-                Ctx.Toast(wrong == null ? done : OnlineText.OfClan(wrong));
+                if (wrong != null || done.Length > 0)
+                    Ctx.Toast(wrong == null ? done : OnlineText.OfClan(wrong));
                 return wrong == null;
             }
             finally
@@ -166,6 +174,7 @@ namespace Dustline.UI
                     head.Add(UiKit.Div("friends-gap"));
                     head.Add(Named("clan-save", UiKit.Btn(Clans.InClan ? "Save" : $"Found for {Clans.FoundingCost} coins", () => _ = Save(), "btn-small", "btn-primary", "plain")));
                     break;
+                case Page.Chat: ChatHead(head); break;
                 case Page.Invite:
                     head.Add(UiKit.Text("Invite", "friends-label"));
                     head.Add(UiKit.Div("friends-gap"));
@@ -177,7 +186,14 @@ namespace Dustline.UI
                     if (Clans.InClan)
                     {
                         Card(head, Mine.clan);
-                        head.Add(Named("clan-invite", UiKit.Btn("Invite", () => Go(Page.Invite), "btn-small", "btn-primary", "plain")));
+                        if (OnlineService.ChatOn)
+                        {
+                            Button chat = Named("clan-chat", UiKit.Btn("Chat", () => Go(Page.Chat), "btn-small", "btn-primary", "plain"));
+                            if (News)
+                                UiKit.AddDot(chat, "tab-dot");
+                            head.Add(chat);
+                        }
+                        head.Add(Named("clan-invite", UiKit.Btn("Invite", () => Go(Page.Invite), "btn-small", "plain")));
                         if (Clans.Runs)
                             head.Add(Named("clan-edit", UiKit.Btn("Settings", OpenForm, "btn-small", "plain")));
                         head.Add(Named("clan-leave", UiKit.Btn("Leave", AskLeave, "btn-small", "plain")));
@@ -234,6 +250,7 @@ namespace Dustline.UI
                 case Page.Look: FillLook(); break;
                 case Page.Form: FillForm(); break;
                 case Page.Invite: FillInvite(); break;
+                case Page.Chat: FillChat(); break;
                 default:
                     if (Clans.InClan)
                         FillMine();
@@ -313,10 +330,9 @@ namespace Dustline.UI
 
         async Task Join(Clan c)
         {
-            if (!await Do(() => Clans.Join(c.id), $"You asked {c.name}"))
+            if (!await Do(() => Clans.Join(c.id), ""))
                 return;
-            if (Clans.InClan)
-                Ctx.Toast($"Welcome to {c.name}");
+            Ctx.Toast(Clans.InClan ? $"Welcome to {c.name}" : $"You asked {c.name}");
             Go(Page.Home);
         }
 

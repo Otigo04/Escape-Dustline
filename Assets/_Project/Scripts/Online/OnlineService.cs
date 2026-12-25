@@ -20,6 +20,7 @@ namespace Dustline.Online
         public CloudSave Cloud { get; private set; }
         public Friends Friends { get; private set; }
         public Clans Clans { get; private set; }
+        public Chat Chat { get; private set; }
 
         ConnectScreen screen;
         Action ready;
@@ -55,6 +56,8 @@ namespace Dustline.Online
             Cloud = new CloudSave(Session, Application.persistentDataPath);
             Friends = new Friends(Session);
             Clans = new Clans(Session);
+            Chat = new Chat(Session, () => PlayerPrefs.GetString(ChatSeen, ""), seen => PlayerPrefs.SetString(ChatSeen, seen));
+            Clans.Changed += () => Chat.Enter(Clans.State.clan.id);
             Session.Greeted += OnGreeted;
             Cloud.Conflict += OnConflict;
             GameSession.Written += OnWritten;
@@ -101,6 +104,11 @@ namespace Dustline.Online
                     _ = Clans.Load();
                     _ = FetchMail();
                 }
+                if (InCamp && Clans.InClan && ChatOn && time >= nextChat)
+                {
+                    nextChat = time + ChatEvery;
+                    _ = Chat.Load();
+                }
             }
             // a save loaded again (after a visit or the arena) knows neither the clock nor the code
             if (!recheck && !comparing && GameSession.IsLoaded && GameSession.Current != greeted)
@@ -118,6 +126,12 @@ namespace Dustline.Online
 
         // requests of others show up in the camp without opening the window
         const float FriendsEvery = 60f;
+        // the red dot for new messages; an open chat asks far more often
+        const float ChatEvery = 30f;
+        const string ChatSeen = "Dustline.ChatSeen";
+        float nextChat;
+        // a player can switch the chat off for good
+        public static bool ChatOn => GameSession.IsLoaded && GameSession.Current.Settings.clanChat;
         // the server takes a player for gone after 150 s of silence
         const float PlaceEvery = 60f;
         float nextTell, nextFriends, placeAgain, nameAgain;

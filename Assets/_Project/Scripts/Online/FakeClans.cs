@@ -52,6 +52,8 @@ namespace Dustline.Online
             foreach (var key in clanInvites.Keys.Where(k => k.Item1 == userId).ToList())
                 clanInvites.Remove(key);
             clan.Members.Add(new ClanMember { userId = userId, role = role, since = Now });
+            if (clan.Members.Count > 1)
+                Say(clan.Card.id, Find(userId), ChatMessage.Joined, "");
         }
 
         static bool Sound(ClanIn d) => d.description.Length <= Clans.MaxDescription && d.badge.Split('-').Length == 4 && d.minLevel >= 1 && d.minLevel <= 50
@@ -180,6 +182,7 @@ namespace Dustline.Online
                     if (other == self)
                         return Codes.Self;
                     other.role = person.role;
+                    Say(mine.Card.id, Find(other.userId), "role_" + person.role, "", me.Name);
                     // there is one leader: the old one steps down
                     if (person.role == ClanMember.Leader)
                         self.role = ClanMember.CoLeader;
@@ -192,11 +195,13 @@ namespace Dustline.Online
                     if (Clans.Rank(other.role) <= rank)
                         return Codes.NotAllowed;
                     mine.Members.Remove(other);
+                    Say(mine.Card.id, Find(other.userId), ChatMessage.Kicked, "", me.Name);
                     return null;
                 case Rpc.ClanLeave:
                     if (mine == null)
                         return Codes.NotFound;
                     mine.Members.Remove(self);
+                    Say(mine.Card.id, me, ChatMessage.Left, "");
                     if (mine.Members.Count == 0)
                         ClansById.Remove(mine.Card.id);
                     else if (rank == 0)
@@ -267,6 +272,8 @@ namespace Dustline.Online
             me.Level = 20;
             FakeClan open = MakeClan(friends[0], new ClanIn { name = "Dust Devils", tag = "DUST", badge = "0-4-0-9", description = "Raids every evening. Bring your own ammo.", minLevel = 5 });
             PutIn(open, friends[1].Id, ClanMember.CoLeader);
+            Say(open.Card.id, friends[0], ChatMessage.Text, "Who comes along to Valeria tonight?");
+            Say(open.Card.id, friends[1], ChatMessage.Text, "Me! <b>Bring</b> medkits.");
             MakeClan(friends[2], new ClanIn { name = "Night Shift", tag = "NITE", badge = "2-1-5-2", description = "We sleep when it rains.", join = Clan.Request, language = "de" });
             FakeClan closed = MakeClan(stranger, new ClanIn { name = "Old Guard", tag = "OG", badge = "4-5-7-1", description = "By invitation.", join = Clan.Invite });
             clanInvites[(me.Id, closed.Card.id)] = stranger.Name;

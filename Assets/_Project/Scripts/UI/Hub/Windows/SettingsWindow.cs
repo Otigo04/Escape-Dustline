@@ -56,6 +56,9 @@ namespace Dustline.UI
             right.Add(SwitchRow("Screen shake", S.screenShake, v => S.screenShake = v));
             right.Add(SwitchRow("Damage numbers", S.damageNumbers, v => S.damageNumbers = v));
 
+            if (Online.OnlineService.Current != null)
+                left.Add(SwitchRow("Clan chat", S.clanChat, v => S.clanChat = v));
+
             left.Add(WindowParts.Section("About"));
             left.Add(UiKit.Text($"Escape Dustline  |  Alpha {Application.version}  |  Otigo Games, a one-person studio by Orhan", "row-sub"));
             var reset = UiKit.Btn("Reset settings", ResetSettings, "btn-small");

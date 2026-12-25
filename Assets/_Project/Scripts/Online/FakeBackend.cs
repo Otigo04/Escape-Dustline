@@ -118,6 +118,8 @@ namespace Dustline.Online
             error = null;
             if (rpc.StartsWith("clan_"))
                 return RunClan(me, rpc, data, out error);
+            if (rpc.StartsWith("chat_"))
+                return RunChat(me, rpc, data, out error);
             switch (rpc)
             {
                 case Rpc.Hello:

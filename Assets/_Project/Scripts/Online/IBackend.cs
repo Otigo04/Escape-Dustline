@@ -39,6 +39,8 @@ namespace Dustline.Online
         public const string NotFound = "NOT_FOUND", Self = "SELF", Already = "ALREADY", Blocked = "BLOCKED", Full = "FULL";
         public const string Level = "LEVEL", NameTaken = "NAME_TAKEN", TagTaken = "TAG_TAKEN", Wait = "WAIT", Closed = "CLOSED";
         public const string TooMany = "TOO_MANY", NotAllowed = "NOT_ALLOWED", Busy = "BUSY";
+        // chat: agree to the rules first, muted, too fast, the same again, a link or number, a word of the filter, switched off
+        public const string Rules = "RULES", Muted = "MUTED", Slow = "SLOW", Repeat = "REPEAT", Link = "LINK", Words = "WORDS", ChatOff = "CHAT_OFF";
         // the game itself: not enough coins
         public const string NoCoins = "NO_COINS";
     }

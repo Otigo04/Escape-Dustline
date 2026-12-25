@@ -33,6 +33,8 @@ namespace Dustline.Profile
 
         public bool screenShake = true;
         public bool damageNumbers = true;
+        // off: no clan chat at all, not even the red dot
+        public bool clanChat = true;
 
         public static readonly int[] AllowedFps = { 30, 60 };
 
@@ -66,6 +68,7 @@ namespace Dustline.Profile
             musicVolume = other.musicVolume;
             sfxVolume = other.sfxVolume;
             vibration = other.vibration;
+            clanChat = other.clanChat;
             graphicsQuality = other.graphicsQuality;
             graphics = other.graphics;
             targetFps = other.targetFps;
