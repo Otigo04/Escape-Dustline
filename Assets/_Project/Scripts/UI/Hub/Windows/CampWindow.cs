@@ -167,9 +167,9 @@ namespace Dustline.UI
         {
             Save.GameState state = Ctx.State;
             var needs = UiKit.Div("needs");
-            needs.Add(Need(UiKit.UiIcon("ui_coin"), state.Wallet.Coins, BuildingLevels.CoinCost(next), false));
-            needs.Add(Need(MaterialIcon(BuildingLevels.MetalId), BuildingService.CountOf(state, BuildingLevels.MetalId), BuildingLevels.MetalCost(next), true));
-            needs.Add(Need(MaterialIcon(BuildingLevels.ElectronicsId), BuildingService.CountOf(state, BuildingLevels.ElectronicsId), BuildingLevels.ElectronicsCost(next), true));
+            needs.Add(Need(null, state.Wallet.Coins, BuildingLevels.CoinCost(next)));
+            needs.Add(Need(Material(BuildingLevels.MetalId), BuildingService.CountOf(state, BuildingLevels.MetalId), BuildingLevels.MetalCost(next)));
+            needs.Add(Need(Material(BuildingLevels.ElectronicsId), BuildingService.CountOf(state, BuildingLevels.ElectronicsId), BuildingLevels.ElectronicsCost(next)));
             foot.Add(needs);
 
             UpgradeResult check = BuildingService.Check(state, id);
@@ -212,16 +212,18 @@ namespace Dustline.UI
             foot.schedule.Execute(Tick).Every(500);
         }
 
-        VisualElement Need(Sprite icon, int have, int need, bool showHave)
+        // no material = coins
+        VisualElement Need(ItemDefinition material, int have, int need)
         {
             var chip = UiKit.Div("need");
             chip.EnableInClassList("missing", have < need);
-            chip.Add(UiKit.Icon(icon, "need-icon"));
-            chip.Add(UiKit.Text(showHave ? $"{Mathf.Min(have, 9999)}/{need}" : need.ToString(), "need-text"));
+            chip.Add(UiKit.Icon(material != null ? material.Icon : UiKit.UiIcon("ui_coin"), "need-icon"));
+            chip.Add(UiKit.Text(material != null ? $"{Mathf.Min(have, 9999)}/{need}" : need.ToString(), "need-text"));
+            ItemInfoCard.Opens(chip, Ctx, material, need);
             return chip;
         }
 
-        Sprite MaterialIcon(string id) => Ctx.Items != null && Ctx.Items.TryGet(id, out ItemDefinition item) ? item.Icon : null;
+        ItemDefinition Material(string id) => Ctx.Items != null && Ctx.Items.TryGet(id, out ItemDefinition item) ? item : null;
 
         static Button IconButton(string text, string icon, System.Action onClick, params string[] classes)
         {

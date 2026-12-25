@@ -138,6 +138,7 @@ namespace Dustline.UI
                 chip.EnableInClassList("missing", have < ingredient.count * batch);
                 chip.Add(UiKit.ItemIcon(ingredient.item, "need-icon"));
                 chip.Add(UiKit.Text($"{Mathf.Min(have, 999)}/{ingredient.count * batch}", "need-text"));
+                ItemInfoCard.Opens(chip, Ctx, ingredient.item, ingredient.count * batch);
                 needs.Add(chip);
             }
 

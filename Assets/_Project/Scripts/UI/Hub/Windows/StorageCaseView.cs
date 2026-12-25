@@ -23,12 +23,14 @@ namespace Dustline.UI
             public Label Fill;
         }
 
+        readonly HubContext ctx;
         readonly GameState state;
         readonly ItemCatalog items;
         readonly List<Tab> tabs = new List<Tab>();
 
         public StorageCaseView(HubContext ctx)
         {
+            this.ctx = ctx;
             state = ctx.State;
             items = ctx.Items;
         }
@@ -104,7 +106,10 @@ namespace Dustline.UI
             foreach (var (itemId, count) in next.Materials)
             {
                 int have = BuildingService.CountOf(state, itemId);
-                needs.Add(Need(MaterialIcon(itemId), $"{Mathf.Min(have, 999)}/{count}", have >= count));
+                ItemDefinition material = items != null && items.TryGet(itemId, out ItemDefinition item) ? item : null;
+                VisualElement chip = Need(material != null ? material.Icon : null, $"{Mathf.Min(have, 999)}/{count}", have >= count);
+                ItemInfoCard.Opens(chip, ctx, material, count);
+                needs.Add(chip);
             }
 
             page.Add(needs);
@@ -131,7 +136,5 @@ namespace Dustline.UI
             chip.Add(UiKit.Text(text, "need-text"));
             return chip;
         }
-
-        Sprite MaterialIcon(string id) => items != null && items.TryGet(id, out ItemDefinition item) ? item.Icon : null;
     }
 }

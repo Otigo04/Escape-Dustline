@@ -102,7 +102,7 @@ namespace Dustline.UI
                 Details(ctx, side, offer.Item, $"In your storage: {ctx.State.CountOwned(offer.Item)}");
                 if (offer.IsBarter)
                     side.Add(UiKit.Text("You hand over", "trade-label"));
-                side.Add(CostLine(ctx, offer, quantity));
+                side.Add(CostLine(ctx, offer, quantity, true));
                 if (offer.Count > 1)
                     side.Add(UiKit.Text($"{offer.Count * quantity} pieces", "trade-label"));
                 int limit = TraderRestock.LimitOf(offer, level);
@@ -136,7 +136,7 @@ namespace Dustline.UI
         }
 
         // The price of the deals: coins and the goods that are handed over, red where something is missing.
-        static VisualElement CostLine(HubContext ctx, TradeOffer offer, int deals)
+        static VisualElement CostLine(HubContext ctx, TradeOffer offer, int deals, bool named = false)
         {
             var line = UiKit.Div("trade-cost");
             if (offer.Coins > 0 || !offer.IsBarter)
@@ -152,6 +152,13 @@ namespace Dustline.UI
                 chip.EnableInClassList("short", ctx.State.CountOwned(pay.item) < need);
                 chip.Add(UiKit.ItemIcon(pay.item, "trade-pay-icon"));
                 chip.Add(UiKit.Text("x" + need, "trade-pay-count"));
+                // beside the grid there is room for the name, and a tap tells more; in a tile it would take the tap of the tile
+                if (named)
+                {
+                    chip.AddToClassList("named");
+                    chip.Insert(1, UiKit.Text(pay.item.DisplayName, "trade-pay-name"));
+                    ItemInfoCard.Opens(chip, ctx, pay.item, need);
+                }
                 line.Add(chip);
             }
 
