@@ -1,4 +1,5 @@
-// Deleting an account: asked for in the game, done 14 days later by the nightly run. Until then the player can take it back.
+// Deleting an account, at once and for good. Games before that ask without "now": they promise 14 days in which the player can take it
+// back, and get them. The nightly run does those.
 
 const DELETE_DAYS = 14;
 
@@ -13,6 +14,10 @@ function rpcAccountDelete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
         return failure(call.error);
     if (call.data.confirm !== true)
         return failure("BAD_INPUT");
+    if (call.data.now === true) {
+        eraseNow(nk, call.user);
+        return success({ deleted: true, deleteAt: 0 });
+    }
     // asking twice does not start the time again
     const due = deleteAtOf(nk, call.user) || serverTime() + DELETE_DAYS * 86400;
     nk.storageWrite([secret("account_delete", "main", call.user, { due: due })]);
@@ -43,6 +48,18 @@ function eraseAccount(nk: nkruntime.Nakama, user: string): void {
     // letters to this player alone
     nk.sqlExec("delete from storage where collection = 'mail' and user_id = '" + SYSTEM + "' and value->'to' = jsonb_build_array($1::text)", [user]);
     nk.accountDeleteId(user, false);
+    nk.localcacheDelete("presence/" + user);
+}
+
+// Noted first: should it break off halfway, the nightly run finishes it.
+function eraseNow(nk: nkruntime.Nakama, user: string): void {
+    nk.storageWrite([secret("account_delete", "main", user, { due: serverTime() })]);
+    eraseAccount(nk, user);
+}
+
+// Nakama refuses the token of an erased account, but forgets that with a restart.
+function isErased(nk: nkruntime.Nakama, user: string): boolean {
+    return nk.usersGetId([user]).length === 0;
 }
 
 // Called every night by backup.sh with the server's key, after the backup.
@@ -65,7 +82,7 @@ function rpcSystemNightly(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     return success({ erased: erased, failed: failed });
 }
 
-// The portal: days 0 to 14 until the account goes with the next nightly run, -1 takes it back.
+// The portal: 0 erases the account at once, 1 to 14 days leave that to the nightly run after them, -1 takes it back.
 function rpcAdminAccountDelete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     const call = adminEnter(ctx, nk, payload, "delete", true);
     if (call.error)
@@ -80,6 +97,9 @@ function rpcAdminAccountDelete(ctx: nkruntime.Context, logger: nkruntime.Logger,
         nk.storageDelete([{ collection: "account_delete", key: "main", userId: user.userId }]);
     else
         nk.storageWrite([secret("account_delete", "main", user.userId, { due: due })]);
-    nk.storageWrite([logLine(nk, call, "account_delete", user.userId, { deleteAt: before }, { deleteAt: due })]);
-    return success({ deleteAt: due });
+    // before it happens: nothing may be erased without a line in the log
+    nk.storageWrite([logLine(nk, call, "account_delete", user.userId, { deleteAt: before }, { deleteAt: due, code: "#" + user.username })]);
+    if (days === 0)
+        eraseNow(nk, user.userId);
+    return success({ deleteAt: due, deleted: days === 0 });
 }

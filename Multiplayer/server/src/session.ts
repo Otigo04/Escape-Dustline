@@ -40,6 +40,8 @@ function enter(ctx: nkruntime.Context, nk: nkruntime.Nakama, payload: string): C
     const state = stateOf(nk, ctx.userId);
     if (state.flags.bannedUntil > serverTime())
         return refuse("BANNED");
+    if (state.device === "" && isErased(nk, ctx.userId))
+        return refuse("DELETED");
     if (device === "" || state.device !== device)
         return refuse("OTHER_DEVICE");
     if (serviceOf(nk).maintenance !== "" && !state.flags.tester)

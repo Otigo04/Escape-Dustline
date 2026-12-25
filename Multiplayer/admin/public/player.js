@@ -206,7 +206,7 @@ function actions() {
     const p = d.player, id = p.userId, name = p.name || p.code;
     const flag = (title, data, text) => act(title, (reason) => api("admin_account_flag", { reason, data: { userId: id, ...data } }), { text });
     const ban = () => banPlayer(id);
-    const erase = () => act("Konto löschen", (reason) => api("admin_account_delete", { reason, data: { userId: id, days: 14 } }), { danger: true, typed: p.code, done: "Löschung vorgemerkt.", text: "In 14 Tagen verschwinden Konto, Spielstand, Freunde und Nachrichten für immer. Bis dahin lässt es sich zurücknehmen, auch vom Spieler." });
+    const erase = () => act("Konto löschen", (reason) => api("admin_account_delete", { reason, data: { userId: id, days: 0 } }), { danger: true, typed: p.code, done: `${name} ist gelöscht.`, then: () => { location.hash = "#/spieler"; }, text: "Konto, Spielstand, Freunde, Post und Nachrichten verschwinden sofort und für immer. Einen Clan übernimmt das nächste Mitglied, ohne weitere Mitglieder wird er aufgelöst. Das lässt sich nicht zurücknehmen." });
     const all = () => act("Alle Daten herunterladen", async (reason) => { const r = await api("admin_account_export", { reason, data: { userId: id } }); download(`konto-${p.code.slice(1)}.json`, r.data.json); }, { text: "Alles, was der Server über diesen Spieler hat, zum Beispiel für eine Anfrage nach Datenschutzrecht.", done: "Datei gespeichert." });
     const group = (title, ...list) => { const l = clean(list); return l.length > 0 && h("div", { className: "group" }, h("h3", {}, title), l); };
     return h("div", { className: "actions" },
@@ -216,7 +216,7 @@ function actions() {
             can("tester") && button(p.tester ? "Kein Tester mehr" : "Zum Tester machen", () => flag(p.tester ? "Tester-Marke entfernen" : "Als Tester markieren", { tester: !p.tester }, "Tester dürfen während der Wartung spielen und sehen Funktionen, die nur für Tester an sind."), "", "ui_check")),
         group("Strafen", can("chat") && (isMuted(p) ? button("Stumm aufheben", () => flag("Stummschaltung aufheben", { muteHours: 0 }), "", "set_sound") : button("Stummschalten", () => mute(id), "", "set_sound")),
             can("ban") && (isBanned(p) ? button("Entsperren", () => flag("Entsperren", { banDays: 0 }), "", "ui_lock") : button("Sperren", ban, "danger", "ui_lock"))),
-        can("delete") && group("Konto", button("Alle Daten herunterladen", all, "", "ui_profile"), d.deleteAt ? button("Löschung zurücknehmen", () => act("Löschung zurücknehmen", (reason) => api("admin_account_delete", { reason, data: { userId: id, days: -1 } })), "", "act_done") : button("Konto löschen", erase, "danger", "act_reset")));
+        can("delete") && group("Konto", button("Alle Daten herunterladen", all, "", "ui_profile"), d.deleteAt ? button("Löschung zurücknehmen", () => act("Löschung zurücknehmen", (reason) => api("admin_account_delete", { reason, data: { userId: id, days: -1 } })), "", "act_done") : button("Konto löschen", erase, "danger", "act_reset"), d.deleteAt > 0 && button("Sofort löschen", erase, "danger", "act_reset")));
 }
 
 export async function player(id, tab) {

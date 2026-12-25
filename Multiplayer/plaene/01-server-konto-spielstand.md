@@ -42,7 +42,7 @@ Felder stehen in `Assets/_Project/Scripts/Online/Messages.cs`, das Verhalten zei
 | `save_put` | `baseRev, saveVersion, json, replace` | `rev` | `CONFLICT`, `PROGRESS_LOST`, `TOO_BIG`, `BAD_INPUT` |
 | `profile_set_name` | `name` | `name` | `NAME_REJECTED` |
 | `presence_set` | `state (camp, shop, raid), map` | `banner, saveRev` (höher als die eigene `rev`: `save_get` holen) | |
-| `account_delete` | Bestätigung | Löschtermin | noch nicht im Spiel |
+| `account_delete` | `confirm: true, now: true` | `deleted: true, deleteAt: 0`, das Konto ist dann weg. Ohne `now` wie früher: 14 Tage Bedenkzeit | |
 
 - `hello` macht das Gerät zum aktiven. Jeder andere Aufruf von einem früheren Gerät bekommt `OTHER_DEVICE`.
 - In der Wartung antwortet `hello` normal, mit Text in `maintenance`. Alles andere bekommt `MAINTENANCE`.
@@ -70,7 +70,7 @@ Felder stehen in `Assets/_Project/Scripts/Online/Messages.cs`, das Verhalten zei
 - [ ] **7. Übernahme alter Spielstände:** Server leer und lokal vorhanden: hochladen, lokale Kopie als `save.before-online.json` behalten. *Test* mit echten Ständen alter Testversionen.
 - [ ] **8. Serverzeit:** nach `hello` und bei jeder Rückkehr in die App `GameState.CorrectClock` aufrufen. Dann alle Stellen umstellen, die heute die Geräteuhr lesen: `BuildingService.Now`, `CraftingService.Now`, `TraderRestock.DeviceNow`, `HubScreen`, `GiftWindow`, `MailWindow`, `UpgradeBars`, `StoreGoods`. Zwischen zwei Abfragen mit `Time.realtimeSinceStartup` weiterzählen. *Fertig, wenn* Uhr vorstellen nichts beschleunigt.
 - [ ] **9. Apple und Google verknüpfen**, Konflikt-Fenster, Erinnerungen.
-- [ ] **10. Konto löschen** im Spiel (Apple und Google verlangen es) und als Webseite (Google). 14 Tage Bedenkzeit, danach endgültig. **Server gebaut:** `account_delete { confirm: true }` und `account_keep` antworten `{ deleteAt }` (Unix-Sekunden, 0 = keine Löschung). `hello` liefert `deleteAt` mit, das Spiel zeigt dann „Konto wird am … gelöscht“ mit Knopf „Behalten“. Es fehlen Knopf im Spiel und Webseite.
+- [ ] **10. Konto löschen** im Spiel (Apple und Google verlangen es) und als Webseite (Google). 14 Tage Bedenkzeit, danach endgültig. **Server gebaut:** `account_delete { confirm: true }` und `account_keep` antworten `{ deleteAt }` (Unix-Sekunden, 0 = keine Löschung). `hello` liefert `deleteAt` mit, das Spiel zeigt dann „Konto wird am … gelöscht“ mit Knopf „Behalten“. Es fehlen Knopf im Spiel und Webseite. **Seit 26.12.2026 (Wunsch von Orhan) sofort:** `now: true` im Spiel, `days: 0` im Portal. Ein gelöschtes Konto bekommt 401 oder `DELETED`. Die Anmeldung mit `create=false` antwortet dann 404; mit `create=true` entsteht ein neues, leeres Konto.
 - [ ] **11. Staging-Server**, Sicherung und **einmal geprobte Wiederherstellung** (Plan 8).
 
 ## Abnahme

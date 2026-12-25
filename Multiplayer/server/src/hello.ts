@@ -6,6 +6,8 @@ function rpcHello(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntim
     if (request === null)
         return failure("BAD_INPUT");
 
+    if (isErased(nk, ctx.userId))
+        return failure("DELETED");
     const account = nk.accountGetId(ctx.userId);
     const flags = stateOf(nk, ctx.userId).flags;
     if (account.disableTime || flags.bannedUntil > serverTime())

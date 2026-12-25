@@ -245,6 +245,12 @@ test("clan: a dissolved clan frees its name", async () => {
     assert.deepEqual([(await small.ok("clan_get")).clan.id, (await small.ok("clan_get")).waitUntil], ["", 0]);
 });
 
+// Nakama refuses the token of an erased account (401), unless it is from the same second or Nakama was restarted since: then we do.
+const gone = async (p, name, data = {}) => {
+    const r = await post("/v2/rpc/" + name, JSON.stringify({ opId: "", clientVersion: "0.7.0", data }), p.auth);
+    assert.ok(r.status === 401 || JSON.parse(r.json.payload).code === "DELETED", `${name}: ${r.status} ${JSON.stringify(r.json)}`);
+};
+
 test("account: delete, change your mind, and really gone at the end", async () => {
     const goner = await new Player().signIn(5), op = guid();
     await goner.no("BAD_INPUT", "account_delete", {});
@@ -276,8 +282,11 @@ test("account: delete, change your mind, and really gone at the end", async () =
     await goner.ok("report", { kind: "player", id: small.id, reason: "spam" });
     assert.equal((await admin("admin_mail_send", { id: "srv-" + guid().slice(0, 12), to: [goner.id], from: "Automatic test", subject: "x", body: "x", days: 1, attachments: [] })).ok, true);
 
-    assert.equal((await admin("admin_account_delete", { userId: goner.id, days: 0 })).ok, true);
-    assert.deepEqual(await night(), { erased: 1, failed: 0 });
+    assert.equal((await admin("admin_account_delete", { userId: goner.id, days: 0 })).data.deleted, true);
+    await gone(goner, "friends_list");
+    await gone(goner, "hello", { platform: "test" });
+    await gone(goner, "save_put", { baseRev: 0, saveVersion: 1, json: "{}" });
+    assert.deepEqual(await night(), { erased: 0, failed: 0 }, "nothing left to do");
     assert.equal((await admin("admin_player_get", { userId: goner.id })).code, "NOT_FOUND");
     const left = await small.ok("clan_get");
     assert.deepEqual([left.role, left.members.length], ["leader", 1], "the clan goes on");
@@ -285,4 +294,19 @@ test("account: delete, change your mind, and really gone at the end", async () =
     assert.equal(everything.includes(goner.id), false, "no trace of the account");
     assert.equal(everything.includes("goodbye " + tag), false);
     await admin("admin_report_close", { key: "player-" + small.id, action: "ok" });
+
+    // by the player, at once: the last one in the clan takes it along, the friend loses a friend
+    const quick = await new Player().signIn(5);
+    assert.notEqual(quick.id, goner.id, "a new account, nothing comes back");
+    const alone = (await quick.ok("clan_create", plan({ name: "Alone " + tag, tag: "A" + tag.slice(1) }))).clan.id;
+    await quick.ok("friend_add", { code: small.code });
+    await small.ok("friend_answer", { userId: quick.id, accept: true });
+    await quick.no("BAD_INPUT", "account_delete", { now: true });
+    assert.deepEqual(await quick.ok("account_delete", { confirm: true, now: true }), { deleted: true, deleteAt: 0 });
+    await gone(quick, "account_delete", { confirm: true, now: true });
+    await small.no("NOT_FOUND", "clan_show", { id: alone });
+    assert.equal(JSON.stringify(await small.ok("friends_list")).includes(quick.id), false);
+    // asking for the account without making a new one is how the game finds out at its next start
+    const again = await post("/v2/account/authenticate/device?create=false", { id: "000000000000400080000000000000c5" }, "Basic " + Buffer.from(SERVER_KEY + ":").toString("base64"));
+    assert.equal(again.status, 404);
 });

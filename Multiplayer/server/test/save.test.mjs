@@ -28,6 +28,8 @@ class FakeNakama {
     cache = new Map();
     localcacheGet(key, or) { return this.cache.get(key) ?? or; }
     localcachePut(key, value) { assert.equal(typeof value, "string"); this.cache.set(key, value); }
+    erased = false;
+    usersGetId(ids) { return this.erased ? [] : ids.map((userId) => ({ userId })); }
     accountGetId() { return { disableTime: this.disableTime, user: { username: "K7M2XP", displayName: this.name } }; }
     accountUpdateId(user, username, name) { this.name = name; }
 }
@@ -208,4 +210,12 @@ test("level on the card follows the curve of the game", () => {
         assert.equal(s.levelFor(totalXp, curve), level, `${totalXp} on curve ${curve}`);
     put(0, JSON.stringify({ totalXp: 500, xpCurve: 1 }));
     assert.equal(nk.store.get("card/main").value.level, 2);
+});
+
+test("an erased account hears it, whatever it asks", () => {
+    phone("rpcHello");
+    nk.store.clear(); nk.erased = true;
+    for (const rpc of ["rpcHello", "rpcSaveGet", "rpcPresenceSet", "rpcAccountDelete"])
+        assert.equal(phone(rpc, { confirm: true, now: true }).code, "DELETED", rpc);
+    assert.equal(nk.store.size, 0, "and leaves nothing behind");
 });
