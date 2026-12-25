@@ -21,12 +21,16 @@ namespace Dustline.Enemies
         static readonly Vector3 PalmL = new Vector3(-0.003f, -0.05f, 0.012f);
         // the glass from the grip, in metres of the model (LENS in make_lampman.py)
         static readonly Vector3 LensAt = new Vector3(0f, 0f, 0.215f);
-        static readonly Color Warm = new Color(1f, 0.706f, 0.353f), Hot = new Color(1f, 0.231f, 0.141f);
+        // the right eye from the head bone in the axes of the figure (EYE in make_lampman.py)
+        static readonly Vector3 EyeAt = new Vector3(0.05f, 0.128f, 0.17f);
+        static readonly Color Warm = new Color(1f, 0.706f, 0.353f), Hot = new Color(1f, 0.231f, 0.141f), Dim = new Color(0.36f, 0.2f, 0.1f);
 
         CharacterVisual visual;
         Transform lens;
         Light shine;
         ParticleSystem steam;
+        // eyes and glass: the baked body cannot glow
+        readonly List<Renderer> glows = new List<Renderer>();
         Lamp state;
 
         // where the beam comes out
@@ -43,11 +47,27 @@ namespace Dustline.Enemies
                 Dictionary<string, Transform> bones = PaulingoDress.Undress(visual);
                 PaulingoDress.Wear(visual, bones, body);
                 visual.SetExtras();
+                if (bones.TryGetValue("Head", out Transform head))
+                    Eyes(head);
             }
             if (lamp != null)
                 Carry();
             GetComponent<HitFlash>()?.Refresh();
             Show(state);
+        }
+
+        void Eyes(Transform head)
+        {
+            Transform figure = visual.transform;
+            Quaternion stand = figure.rotation * PaulingoDress.Turn("Head");
+            float size = figure.lossyScale.y;
+            foreach (int side in new[] { -1, 1 })
+            {
+                Transform eye = EnemyAccents.Part(figure, side < 0 ? "Glow L" : "Glow R", PrimitiveType.Sphere, Vector3.zero, new Vector3(0.05f, 0.05f, 0.022f), Warm, true);
+                eye.SetPositionAndRotation(head.position + stand * new Vector3(side * EyeAt.x, EyeAt.y, EyeAt.z) * size, stand);
+                eye.SetParent(head, true);
+                glows.Add(eye.GetComponent<Renderer>());
+            }
         }
 
         void Carry()
@@ -62,6 +82,7 @@ namespace Dustline.Enemies
             lens = new GameObject("Lens").transform;
             lens.SetParent(holder, false);
             lens.localPosition = LensAt;
+            glows.Add(EnemyAccents.Part(lens, "Glow Glass", PrimitiveType.Sphere, new Vector3(0f, 0.01f, 0f), new Vector3(0.17f, 0.17f, 0.018f), Warm, true).GetComponent<Renderer>());
             shine = lens.gameObject.AddComponent<Light>();
             shine.type = LightType.Point;
             shine.shadows = LightShadows.None;
@@ -71,6 +92,9 @@ namespace Dustline.Enemies
         public void Show(Lamp next)
         {
             state = next;
+            foreach (Renderer glow in glows)
+                if (glow != null)
+                    glow.sharedMaterial = EnemyAccents.MaterialFor(next == Lamp.Red ? Hot : next == Lamp.Dark ? Dim : Warm);
             if (shine != null)
             {
                 shine.color = next == Lamp.Red ? Hot : Warm;
