@@ -276,7 +276,7 @@ namespace Dustline.Raid
             float most = (loop[to] - loop[from]).magnitude > Longest ? 0f : Off;
             for (int i = from + 1; i < to; i++)
             {
-                float off = MapBorder.Distance(loop[i], loop[from], loop[to]);
+                float off = CheckpointLayout.SegmentDistance(loop[i], loop[from], loop[to]);
                 if (off > most)
                 {
                     most = off;
