@@ -69,6 +69,72 @@ namespace Dustline.Tests
             Assert.IsFalse(SwingDoorMath.InTheWay(hinge, edge, new Vector3(0.5f, 0f, 0.6f), 0.5f));
         }
 
+        // a leaf of 1 m that turns from +x towards +z
+        [Test]
+        public void MovingLeaf_MakesRoom_OnlyWhereItGoes()
+        {
+            Vector3 hinge = Vector3.zero, now = new Vector3(1f, 0f, 0f), next = Quaternion.Euler(0f, -10f, 0f) * now;
+            Assert.Greater(next.z, 0f);
+            float need = SwingDoorMath.GiveWay(hinge, now, next, new Vector3(0.6f, 0f, 0.45f), 0.46f, out Vector3 way);
+            Assert.Greater(need, 0f, "it comes towards him");
+            Assert.Greater(way.z, 0.9f, "he goes ahead of it");
+            Vector3 after = new Vector3(0.6f, 0f, 0.45f) + way * need;
+            Assert.LessOrEqual(SwingDoorMath.GiveWay(hinge, now, next, after, 0.46f, out Vector3 _), 0.001f, "that is enough");
+            Assert.AreEqual(0f, SwingDoorMath.GiveWay(hinge, now, next, new Vector3(0.6f, 0f, -0.3f), 0.46f, out Vector3 _), "it goes away from whoever is behind it");
+            Assert.AreEqual(0f, SwingDoorMath.GiveWay(hinge, now, next, new Vector3(2f, 0f, 0.2f), 0.46f, out Vector3 _), "past its reach");
+            Assert.AreEqual(0f, SwingDoorMath.GiveWay(hinge, now, next, new Vector3(-0.3f, 0f, 0.1f), 0.46f, out Vector3 _), "behind the hinge");
+            // the other way round
+            Assert.Greater(SwingDoorMath.GiveWay(hinge, next, now, new Vector3(0.6f, 0f, -0.3f), 0.46f, out way), 0f);
+            Assert.Less(way.z, -0.9f);
+        }
+
+        // somebody in a corner: the leaf waits, nobody goes through the wall, and after a moment it lets go
+        [Test]
+        public void MovingLeaf_WaitsForSomebodyWhoCannotGetAway()
+        {
+            var wall = new GameObject("Corner");
+            var who = new GameObject("Somebody");
+            try
+            {
+                wall.transform.position = new Vector3(500.6f, 1f, 0.95f);
+                wall.AddComponent<BoxCollider>().size = new Vector3(4f, 4f, 0.2f);
+                // the side he would slide to
+                var side = wall.AddComponent<BoxCollider>();
+                side.center = new Vector3(-0.5f, 0f, -0.5f);
+                side.size = new Vector3(0.2f, 4f, 1f);
+                who.transform.position = new Vector3(500.6f, 1.1f, 0.45f);
+                var body = who.AddComponent<CharacterController>();
+                body.radius = 0.34f;
+                body.skinWidth = 0.04f;
+                var people = new[] { who.AddComponent<Combat.Health>() };
+                Physics.SyncTransforms();
+                Vector3 hinge = new Vector3(500f, 0f, 0f), now = hinge + Vector3.right, next = hinge + Quaternion.Euler(0f, -30f, 0f) * Vector3.right;
+                var sweep = new DoorSweep();
+                for (int i = 0; i < 10; i++)
+                    Assert.IsFalse(sweep.Clear(hinge, now, next, 0.03f, people) || sweep.Wait(0.03f), "step " + i);
+                Assert.Less(who.transform.position.z, 0.55f, "not into the wall");
+                for (int i = 0; i < 10; i++)
+                    sweep.Wait(0.03f);
+                Assert.IsTrue(sweep.GaveUp && sweep.Clear(hinge, now, next, 0.03f, people), "nobody is held for good");
+            }
+            finally
+            {
+                Object.DestroyImmediate(wall);
+                Object.DestroyImmediate(who);
+            }
+        }
+
+        [Test]
+        public void HourDoor_IsSolidUntilOneCanStepOverIt()
+        {
+            Assert.IsTrue(HourDoorRules.Solid(3.2f, 0f));
+            Assert.IsTrue(HourDoorRules.Solid(3.2f, 0.5f), "halfway it still stands chest high");
+            Assert.IsFalse(HourDoorRules.Solid(3.2f, 1f));
+            for (float down = 0f; down <= 1f; down += 0.05f)
+                if (!HourDoorRules.Solid(3.2f, down))
+                    Assert.LessOrEqual(HourDoorRules.Standing(3.2f, down), 0.3f, "the step height of the player");
+        }
+
         [Test]
         public void SomeDoors_StandOpen_ButNotAll()
         {
