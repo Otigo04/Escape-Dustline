@@ -279,7 +279,7 @@ namespace Dustline.UI
             label.style.left = label.style.right = label.style.bottom = 0f;
             label.style.paddingLeft = label.style.paddingRight = 20f;
             label.style.paddingTop = label.style.paddingBottom = 10f;
-            label.style.backgroundColor = new Color(0.08f, 0.07f, 0.06f, 0.94f);
+            label.style.backgroundColor = new Color(0.08f, 0.07f, 0.06f, 1f);
             label.style.display = DisplayStyle.None;
             return label;
         }
