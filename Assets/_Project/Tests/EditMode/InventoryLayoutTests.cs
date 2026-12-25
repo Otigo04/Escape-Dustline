@@ -124,17 +124,18 @@ namespace Dustline.Tests
             Assert.That(l.Head + plan.VisibleRows * plan.Cell + 4f + (plan.SafeRight ? 0f : 42f + plan.Cell), Is.LessThanOrEqualTo(l.Height - 14f + 0.5f));
         }
 
-        // the storage at home: tabs above it, swiped sideways, so more columns can be shown
+        // the storage at home: tabs above it, folded to the width there is (StorageFold)
         static InventoryWindow.Layout Home(float width, float height, int packColumns, int packRows) => new InventoryWindow.Layout
         {
             Width = width, Height = height, Gear = true,
             PackColumns = packColumns, PackRows = packRows, SafeRows = 1, PackMinWidth = 480f,
-            OtherColumns = 6, OtherMaxColumns = 12, OtherRows = 6, OtherTabs = StorageCaseView.TabsHeight,
+            OtherRows = 6, OtherTabs = StorageCaseView.TabsHeight,
         };
 
         [TestCase(1610f, 775f, 5, 3)]    // iPhone, 19.5:9
         [TestCase(1610f, 775f, 7, 8)]
         [TestCase(1736f, 760f, 5, 3)]    // Android, 20:9
+        [TestCase(1736f, 760f, 5, 4)]
         [TestCase(1736f, 760f, 6, 6)]
         [TestCase(1736f, 760f, 7, 8)]
         [TestCase(1600f, 880f, 5, 3)]    // 16:9
@@ -144,23 +145,35 @@ namespace Dustline.Tests
         public void Storage_FillsEveryScreen_AndStaysInside(float width, float height, int columns, int rows)
         {
             InventoryWindow.Layout l = Home(width, height, columns, rows);
-            InventoryWindow.Plan plan = InventoryWindow.Pick(l);
+            InventoryWindow.Plan plan = InventoryWindow.PickStorage(l);
 
             Assert.That(plan.VisibleRows, Is.EqualTo(rows), "rows hidden behind a scroll");
             Assert.That(plan.Cell, Is.GreaterThanOrEqualTo(76f));
 
             float used = 24f + UnityEngine.Mathf.Max(plan.Cell + 8f, 100f) + 14f + UnityEngine.Mathf.Max(columns * plan.Cell, 480f) + 22f
-                + plan.OtherColumns * plan.Cell + 22f + (plan.DetailBelow ? 0f : 22f + plan.DetailWidth);
+                + plan.OtherColumns * plan.Cell + 22f;
             Assert.That(used, Is.LessThanOrEqualTo(width + 0.5f));
-            // no more than one column of cells stays empty, unless the panel is as wide as it gets
-            if (plan.DetailWidth < 459f || plan.DetailBelow)
-                Assert.That(width - used, Is.LessThanOrEqualTo(plan.Cell + 30f));
+            Assert.That(width - used, Is.LessThanOrEqualTo(plan.Cell), "a column of cells stays empty");
 
             float foot = height - 14f;
             float safe = 42f + plan.Cell;
             Assert.That(66f + rows * plan.Cell + 4f + (plan.SafeRight ? 0f : safe), Is.LessThanOrEqualTo(foot + 0.5f));
-            Assert.That(l.OtherTabs + 66f + 6 * plan.Cell + 4f + (plan.SafeRight ? safe : 0f)
+            Assert.That(l.OtherTabs + 66f + plan.OtherHeight + (plan.SafeRight ? safe : 0f)
                 + (plan.DetailBelow ? 12f + InventoryWindow.DetailMinHeight : 0f), Is.LessThanOrEqualTo(foot + 0.5f));
+            Assert.That(plan.OtherHeight, Is.GreaterThanOrEqualTo(4f * plan.Cell));
+            Assert.That(plan.DetailOver, Is.Not.EqualTo(plan.DetailBelow), "the details need a place");
+        }
+
+        [TestCase(1610f, 775f, 10)]
+        [TestCase(1736f, 760f, 12)]
+        [TestCase(1600f, 880f, 10)]
+        [TestCase(1378f, 1024f, 8)]
+        public void Storage_ShowsManyColumns_AndAWholeBand(float width, float height, int columns)
+        {
+            InventoryWindow.Plan plan = InventoryWindow.PickStorage(Home(width, height, 5, 4));
+
+            Assert.That(plan.OtherColumns, Is.GreaterThanOrEqualTo(columns));
+            Assert.That(plan.OtherHeight, Is.GreaterThanOrEqualTo(6f * plan.Cell), "all six rows on screen");
         }
 
         [Test]

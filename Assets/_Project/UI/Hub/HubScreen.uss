@@ -1276,6 +1276,23 @@
 .gv-head .btn { flex-shrink: 0; }
 .btn.take-all { height: 78px; min-width: 250px; margin-left: 12px; padding: 8px 28px 14px 28px; }
 .btn.take-all, .btn.take-all .btn-label { font-size: 46px; }
+/* the storage: bands of cells under each other (StorageFold), the hint in its title line, and the strip with the chosen
+   item, which lies over the tabs and that line only while something is chosen */
+.gv-grid.folded { background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
+.gv-band { position: absolute; left: 0; overflow: hidden; border-radius: 8px; background-color: rgba(11, 10, 8, 0.6); }
+.gv-storage-hint { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-height: 56px; margin: 0 0 0 16px; padding: 0; font-size: 21px; color: rgb(189, 178, 161); white-space: normal; overflow: hidden; -unity-text-align: middle-left; }
+.gv-detail.over { position: absolute; left: 0; top: 0; margin: 0; padding: 4px 8px; flex-direction: row; align-items: center; border-color: rgba(255, 204, 90, 0.55); background-color: rgb(38, 32, 27); }
+.gv-detail.over .gv-detail-icon { width: 88px; height: 88px; margin-right: 10px; }
+.gv-detail.over .gv-detail-info { align-self: stretch; min-width: 0; margin-right: 8px; }
+.gv-detail.over .gv-detail-name { flex-shrink: 0; font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gv-detail.over .gv-detail-sub { font-size: 22px; margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gv-detail.over .gv-detail-about { font-size: 22px; margin: 2px 0 0 0; padding: 0; }
+.gv-detail.over .gv-buttons { justify-content: flex-end; align-content: center; margin-top: 0; }
+.gv-detail.over .gv-buttons .btn, .gv-detail.over .gv-buttons .btn.half { width: 140px; height: 60px; margin: 2px 3px; padding: 2px 6px 6px 6px; font-size: 28px; }
+.gv-detail.over .gv-buttons .btn .btn-label { font-size: 28px; }
+.gv-detail.over .gv-buttons .btn .btn-icon { width: 32px; height: 32px; margin-right: 5px; }
+.gv-detail.over .gv-buttons .gv-detail-sub { width: 100%; white-space: normal; }
+.gv-detail.over .strip-close { width: 68px; height: 68px; margin: 0 0 0 6px; padding: 0 0 4px 0; flex-shrink: 0; }
 .popup-card.split-card { width: 640px; }
 .split-head { flex-direction: row; align-items: center; justify-content: center; align-self: stretch; }
 .split-title { flex-shrink: 1; white-space: normal; margin: 0; }
