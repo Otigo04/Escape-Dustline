@@ -13,6 +13,8 @@ function h(tag, props = {}, ...children) {
 const ERRORS = {
     NOT_ALLOWED: "Dafür fehlt dir das Recht.", REASON_MISSING: "Bitte einen Grund angeben (mindestens 3 Zeichen).", BAD_INPUT: "Eine Eingabe ist ungültig.",
     NOT_FOUND: "Nicht gefunden.", BUSY: "Der Spieler hat gerade gespeichert. Seite neu laden und noch einmal versuchen.",
+    BAD_ID: "Dieses Item gibt es nicht. Bitte aus der Liste wählen.", LIMIT: "Zu viel auf einmal. Grenzen je Brief: 500.000 Coins, 5.000 Kristalle, 1.000 je Item; an alle 50.000, 500 und 100.",
+    COUNT_CHANGED: "Die Zahl der Empfänger stimmt nicht. Bitte die aktuelle Zahl eintippen.",
     WRONG: "Name, Passwort oder Code stimmt nicht. Jeder Code gilt nur einmal.", TOO_MANY: "Zu viele Versuche. In 10 Minuten geht es wieder.", SERVER_ERROR: "Der Spielserver antwortet nicht."
 };
 class Failure extends Error {}
@@ -111,7 +113,7 @@ function signIn() {
 }
 
 const pages = {
-    "": () => overview(), async live() { return live(); }, async spieler(id) { return id ? player(id) : players(); }, async betrieb() { return service(); }, async protokoll() { return log(); }
+    "": () => overview(), async live() { return live(); }, async spieler(id) { return id ? player(id) : players(); }, async post() { return post(); }, async betrieb() { return service(); }, async protokoll() { return log(); }
 };
 
 async function overview() {
@@ -173,6 +175,7 @@ async function player(id) {
         isBanned(p) && h("p", { className: "note" }, `Dieses Konto ist ${banText(p.bannedUntil)}.`, d.flags.banText && ` Text: „${d.flags.banText}“`),
         h("div", { className: "row" },
             isBanned(p) ? h("button", { onclick: () => flag("Entsperren", () => ({ banDays: 0 }), [], "", false) }, "Entsperren") : h("button", { className: "danger", onclick: ban }, "Sperren"),
+            me.role !== "read" && h("button", { className: "main", onclick: () => write([id], p.name || p.code) }, "Nachricht oder Geschenk"),
             h("button", { onclick: () => act("Abmelden erzwingen", [], "Das Spiel muss sich neu verbinden. Was noch nicht hochgeladen ist, klärt das Spiel beim nächsten Start.", false, (reason) => api("admin_account_logout", { reason, data: { userId: id } })) }, "Abmelden"),
             h("button", { onclick: () => flag(p.tester ? "Tester-Marke entfernen" : "Als Tester markieren", () => ({ tester: !p.tester }), [], "Tester dürfen während der Wartung spielen und sehen Funktionen, die nur für Tester an sind.", false) }, p.tester ? "Kein Tester mehr" : "Als Tester markieren")),
         figures([["Status", doing(p)], ["Level", p.level], ["Coins", save ? num(save.coins ?? 0) : "–"], ["Kristalle", save ? num(save.crystals ?? 0) : "–"], ["XP", save ? num(save.totalXp ?? 0) : "–"]]),
@@ -181,6 +184,43 @@ async function player(id) {
         h("h2", {}, "Freunde"), table(["Spieler", "Level", ""], [...friends.friends.map((f) => [playerLink(f), f.level, "Freund"]), ...friends.incoming.map((f) => [playerLink(f), f.level, "fragt an"]), ...friends.outgoing.map((f) => [playerLink(f), f.level, "angefragt"]), ...friends.blocked.map((f) => [playerLink(f), f.level, "blockiert"])], "Keine Freunde."),
         h("h2", {}, "Ganzer Spielstand (nur lesen)"), save ? h("div", { className: "tree" }, Object.entries(save).map(([k, v]) => tree(k, v))) : h("p", { className: "dim" }, "Kein lesbarer Spielstand."),
         h("h2", {}, "Admin-Verlauf"), logTable(d.log)];
+}
+
+const KINDS = { COINS: "Coins", CRYSTALS: "Kristalle", ITEM: "Item" };
+const giftText = (list, items) => list.map((g) => `${num(g.count)} × ${g.kind === "ITEM" ? items[g.id] ?? g.id : KINDS[g.kind]}`).join(", ") || "–";
+
+// to: account ids, or "all"
+async function write(to, name) {
+    const { players: count, items } = await get("admin_mail_list");
+    const all = to === "all", gifts = me.role === "owner";
+    const mailId = "srv-" + [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const from = h("input", { value: "Dustline Team", maxLength: 30, required: true }), subject = h("input", { maxLength: 60, required: true });
+    const body = h("textarea", { rows: 5, maxLength: 1500, required: true }), days = h("input", { type: "number", min: 1, max: 90, value: 30, required: true });
+    const later = h("input", { type: "checkbox" }), typed = h("input", { inputMode: "numeric", required: true, placeholder: String(count) });
+    const options = h("datalist", { id: "items" }, Object.entries(items).map(([id, label]) => h("option", { value: id }, label)));
+    const rows = h("div");
+    const add = () => {
+        const kind = h("select", { "aria-label": "Art" }, Object.entries(KINDS).map(([k, label]) => h("option", { value: k }, label)));
+        const id = h("input", { list: "items", placeholder: "Item suchen", "aria-label": "Item", hidden: true }), amount = h("input", { type: "number", min: 1, value: 1, "aria-label": "Menge", required: true });
+        kind.addEventListener("change", () => { id.hidden = kind.value !== "ITEM"; });
+        const row = h("div", { className: "row gift" }, kind, id, amount, h("button", { type: "button", className: "quiet", onclick: () => row.remove() }, "Entfernen"));
+        row.gift = () => ({ kind: kind.value, id: kind.value === "ITEM" ? id.value.trim() : "", count: Number(amount.value) });
+        rows.append(row);
+    };
+    act(all ? "An alle schicken" : "Schicken", [["Absender", from], ["Betreff", subject], ["Text (Spieler lesen Englisch)", body],
+        ...(gifts ? [["Geschenke", h("div", {}, options, rows, h("button", { type: "button", onclick: () => rows.children.length < 6 && add() }, "Geschenk hinzufügen"))]] : []),
+        ["Gültig für Tage", days], ...(all ? [["Auch für Konten, die später entstehen", later], [`Zur Sicherheit die Zahl der Empfänger eintippen: ${count}`, typed]] : [])],
+        all ? "Geht nach 5 Minuten raus. Bis dahin lässt es sich ohne Folgen zurückziehen." : `An ${name}. Kommt an, sobald das Spiel im Camp nachsieht.`, all,
+        (reason) => api("admin_mail_send", { reason, data: { id: mailId, to, from: from.value, subject: subject.value, body: body.value, days: Number(days.value), newAccounts: later.checked,
+            receivers: Number(typed.value), attachments: [...rows.children].map((r) => r.gift()) } }));
+}
+
+async function post() {
+    const { letters, items } = await get("admin_mail_list"), now = Date.now() / 1000;
+    const state = (l) => l.recalled ? "zurückgezogen" : l.startsUtc > now ? "geht raus um " + date(l.startsUtc) : l.expiresUtc < now ? "abgelaufen" : "läuft bis " + date(l.expiresUtc);
+    return [h("h1", {}, "Post"), h("p", { className: "dim" }, "An einzelne Spieler schreibst du auf ihrer Spielerseite."), me.role === "owner" && h("div", { className: "row" }, h("button", { className: "main", onclick: () => write("all") }, "Brief an alle")),
+        table(["Geschickt", "Betreff", "An", "Geschenk", "Zugestellt", "Gelesen", "Abgeholt", "Stand", ""], letters.map((l) => [date(l.sentUtc), l.subject, l.to ? (l.to.length === 1 ? h("a", { href: "#/spieler/" + l.to[0] }, "1 Spieler") : l.to.length + " Spieler") : "alle",
+            giftText(l.attachments, items), l.delivered, l.read, l.claimed, state(l), me.role === "owner" && !l.recalled && l.expiresUtc > now ? h("button", { className: "danger", onclick: () => act("Zurückziehen", [], "Wer den Brief schon hat, behält ihn. Niemand bekommt ihn neu.", true, (reason) => api("admin_mail_recall", { reason, data: { id: l.id } })) }, "Zurückziehen") : ""]), "Noch keine Post.")];
 }
 
 async function service() {
@@ -198,14 +238,14 @@ async function service() {
         h("label", {}, h("span", {}, "Funktionsschalter, einer je Zeile: name = on, off oder tester"), features), h("button", { className: "main" }, "Prüfen und übernehmen"))];
 }
 
-const ACTIONS = { save_restore: "Spielstand wiederhergestellt", account_flag: "Konto-Marken geändert", account_logout: "Abgemeldet", service: "Betrieb geändert", admin_user: "Admin-Zugang geändert" };
+const ACTIONS = { save_restore: "Spielstand wiederhergestellt", account_flag: "Konto-Marken geändert", account_logout: "Abgemeldet", service: "Betrieb geändert", admin_user: "Admin-Zugang geändert", mail_send: "Post geschickt", mail_recall: "Post zurückgezogen" };
 const logTable = (lines) => table(["Wann", "Wer", "Was", "Konto", "Grund", "Vorher → nachher"], lines.map((l) => [date(l.at), l.admin, ACTIONS[l.action] ?? l.action,
     /^[0-9a-f-]{36}$/.test(l.target) ? h("a", { href: "#/spieler/" + l.target }, l.target.slice(0, 8)) : l.target || "–", l.reason, h("span", { className: "dim" }, `${JSON.stringify(l.before)} → ${JSON.stringify(l.after)}`)]), "Noch keine Einträge.");
 async function log() {
     return [h("h1", {}, "Protokoll"), logTable((await get("admin_log")).lines)];
 }
 
-const NAV = [["", "Übersicht"], ["live", "Live"], ["spieler", "Spieler"], ["betrieb", "Betrieb", "owner"], ["protokoll", "Protokoll", "owner support"]];
+const NAV = [["", "Übersicht"], ["live", "Live"], ["spieler", "Spieler"], ["post", "Post"], ["betrieb", "Betrieb", "owner"], ["protokoll", "Protokoll", "owner support"]];
 async function route() {
     if (!me) return;
     clearInterval(timer);

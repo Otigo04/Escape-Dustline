@@ -8,7 +8,8 @@ import { hash, same, stepOf } from "./auth.ts";
 
 const PORT = 7360, HOURS = 12;
 const RPCS = new Set(["admin_overview", "admin_live_list", "admin_player_find", "admin_player_get", "admin_save_restore",
-    "admin_account_flag", "admin_account_logout", "admin_service", "admin_log"]);
+    "admin_account_flag", "admin_account_logout", "admin_service", "admin_log",
+    "admin_mail_send", "admin_mail_list", "admin_mail_recall"]);
 const FILES: Record<string, string> = { "/": "index.html", "/app.js": "app.js", "/style.css": "style.css" };
 const TYPES: Record<string, string> = { html: "text/html", js: "text/javascript", css: "text/css" };
 const pages = Object.fromEntries(Object.entries(FILES).map(([path, file]) => [path, { type: TYPES[file.split(".").pop()!], body: readFileSync(new URL("public/" + file, import.meta.url)) }]));

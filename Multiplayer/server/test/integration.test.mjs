@@ -212,6 +212,7 @@ const server = async (name, body) => {
     return JSON.parse(r.json.payload);
 };
 const NOBODY = "0b9d3c1e-5f0a-4c57-9a55-0d6f1c2b3a49";
+const letterTo = (to, change = {}) => ({ id: "srv-" + guid().slice(0, 12), to, from: "Automatic test", subject: "Test", body: "First line\nsecond line", days: 1, attachments: [], ...change });
 
 test("admin: every role against every action, and never a player", async () => {
     // password and code are worthless, nobody can sign in to the portal with these
@@ -227,7 +228,9 @@ test("admin: every role against every action, and never a player", async () => {
         ["admin_player_find", {}, "owner support moderation read"], ["admin_player_get", { userId: id }, "owner support moderation read"],
         ["admin_save_restore", { userId: NOBODY, copy: "x" }, "owner support"], ["admin_account_logout", { userId: NOBODY }, "owner support"],
         ["admin_account_flag", { userId: id, banDays: 0 }, "owner support moderation"], ["admin_account_flag", { userId: id, tester: false }, "owner"],
-        ["admin_service", service, "owner"], ["admin_log", {}, "owner support"]];
+        ["admin_service", service, "owner"], ["admin_log", {}, "owner support"], ["admin_mail_list", {}, "owner support moderation read"],
+        ["admin_mail_recall", { id: "srv-000000000000" }, "owner"], ["admin_mail_send", letterTo([NOBODY]), "owner support moderation"],
+        ["admin_mail_send", letterTo([NOBODY], { attachments: [{ kind: "COINS", id: "", count: 1 }] }), "owner"], ["admin_mail_send", letterTo("all", { receivers: -1 }), "owner"]];
     try {
         for (const [name, data, allowed] of actions) {
             for (const role of roles)
@@ -283,6 +286,61 @@ test("admin: every role against every action, and never a player", async () => {
         for (const role of roles) await set(role, true);
     }
     assert.equal((await as("owner", "admin_overview")).code, "NOT_ALLOWED", "a disabled admin is out");
+});
+
+test("mail: arrives until the save says so, once, and only within the limits", async () => {
+    const set = (disabled) => server("admin_user_set", { name: "test-owner", role: "owner", salt: "x", hash: "x", totp: "x", disabled });
+    const as = (name, data = {}) => server(name, { admin: "test-owner", reason: "automatic test", data });
+    const inbox = async (auth) => (await rpc(auth, "mail_list")).data.mails;
+    const sent = [];
+    const send = async (letter) => { const r = await as("admin_mail_send", letter); if (r.ok) sent.push(letter.id); return r; };
+    assert.equal((await set(false)).ok, true);
+    try {
+        const code = (await hello(token)).body.data.playerCode;
+        const id = (await as("admin_player_find", { text: code })).data.players[0].userId;
+        const other = "Bearer " + (await signIn(DEVICE_B)).json.token;
+        await hello(other);
+
+        const gift = letterTo([id], { attachments: [{ kind: "COINS", id: "", count: 5 }, { kind: "ITEM", id: "ammo_pistol", count: 10 }] });
+        assert.equal((await send(gift)).data.receivers, 1);
+        assert.equal((await as("admin_mail_send", gift)).ok, true, "a repeated request is no error");
+        const got = (await inbox(token)).filter((m) => m.id === gift.id);
+        assert.equal(got.length, 1, "and the letter is there once");
+        assert.deepEqual(Object.keys(got[0]).sort(), ["announcement", "attachments", "body", "expiresUtc", "from", "id", "sentUtc", "subject"]);
+        assert.deepEqual([got[0].subject, got[0].announcement, got[0].attachments], [gift.subject, false, gift.attachments]);
+        assert.equal((await inbox(other)).some((m) => m.id === gift.id), false, "nobody else gets it");
+
+        // the save says it arrived and was claimed; an older save without it brings it back
+        const put = async (save) => assert.equal((await rpc(token, "save_put", { baseRev: (await rpc(token, "save_get")).data.rev, saveVersion: 1, json: JSON.stringify(save), replace: true }, guid())).ok, true);
+        const state = async () => { const l = (await as("admin_mail_list")).data.letters.find((x) => x.id === gift.id); return [l.delivered, l.read, l.claimed]; };
+        await put({ totalXp: 1000, mail: { delivered: [gift.id], inbox: [{ id: gift.id, read: true, claimed: true }] } });
+        assert.equal((await inbox(token)).some((m) => m.id === gift.id), false);
+        assert.deepEqual(await state(), [1, 1, 1]);
+        await put({ totalXp: 1000 });
+        assert.equal((await inbox(token)).some((m) => m.id === gift.id), true);
+        assert.deepEqual(await state(), [0, 0, 0]);
+
+        const coins = (count) => ({ kind: "COINS", id: "", count });
+        for (const [change, code] of [[{ attachments: [coins(500001)] }, "LIMIT"], [{ attachments: [coins(300000), coins(300000)] }, "LIMIT"], [{ attachments: [coins(-1)] }, "BAD_INPUT"],
+            [{ attachments: [{ kind: "ITEM", id: "constructor", count: 1 }] }, "BAD_ID"], [{ attachments: [{ kind: "CASE", id: "x", count: 1 }] }, "BAD_INPUT"],
+            [{ subject: "<b>x</b>" }, "BAD_INPUT"], [{ days: 0 }, "BAD_INPUT"], [{ id: "MAIL-WELCOME" }, "BAD_INPUT"], [{ to: [] }, "BAD_INPUT"]])
+            assert.equal((await send(letterTo([id], change))).code, code, JSON.stringify(change));
+
+        // to everybody: only with the right number, and with five minutes to take it back. Real players must never see this one.
+        const count = (await as("admin_mail_list")).data.players;
+        assert.equal((await send(letterTo("all", { receivers: count + 1 }))).code, "COUNT_CHANGED");
+        assert.equal((await send(letterTo("all", { receivers: count, attachments: [coins(50001)] }))).code, "LIMIT");
+        const news = letterTo("all", { receivers: count });
+        const r = await send(news);
+        assert.ok(r.data.startsUtc - r.serverTime >= 299);
+        assert.equal((await inbox(token)).some((m) => m.id === news.id), false, "not before its time");
+        assert.equal((await as("admin_log")).data.lines[0].action, "mail_send");
+    } finally {
+        for (const id of sent) assert.equal((await as("admin_mail_recall", { id })).ok, true, "recall " + id);
+        const left = await inbox(token);
+        await set(true);
+        assert.equal(left.some((m) => sent.includes(m.id)), false, "a recalled letter is not delivered");
+    }
 });
 
 const obj = { collection: "save", key: "main" };

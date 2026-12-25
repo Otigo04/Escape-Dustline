@@ -12,6 +12,11 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRpc("friend_block", rpcFriendBlock);
     initializer.registerRpc("friend_unblock", rpcFriendUnblock);
 
+    initializer.registerRpc("mail_list", rpcMailList);
+
+    initializer.registerRpc("admin_mail_send", rpcAdminMailSend);
+    initializer.registerRpc("admin_mail_list", rpcAdminMailList);
+    initializer.registerRpc("admin_mail_recall", rpcAdminMailRecall);
     initializer.registerRpc("admin_overview", rpcAdminOverview);
     initializer.registerRpc("admin_live_list", rpcAdminLiveList);
     initializer.registerRpc("admin_player_find", rpcAdminPlayerFind);

@@ -1,6 +1,6 @@
 # Admin-Portal
 
-Webseite für Plan 3, bisher Teil A ohne Post und Export: Übersicht, Live, Spieler, Sperren, Spielstand wiederherstellen, Wartung, Protokoll. Node ohne fremde Pakete.
+Webseite für Plan 3, bisher Teil A ohne Export: Übersicht, Live, Spieler, Sperren, Spielstand wiederherstellen, Post mit Geschenken, Wartung, Protokoll. Node ohne fremde Pakete.
 
 **Öffnen:** Doppelklick auf `portal-oeffnen.cmd`. Es baut einen Tunnel zum Server auf (SSH-Ziel `dustline`) und öffnet `http://localhost:7360`. Das Portal ist nie aus dem Internet erreichbar.
 

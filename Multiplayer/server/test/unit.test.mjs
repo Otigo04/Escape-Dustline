@@ -40,3 +40,21 @@ test("answers carry the server time in seconds", () => {
     assert.ok(Math.abs(ok.serverTime - Date.now() / 1000) < 2);
     assert.deepEqual([ok.ok, ok.data, no.ok, no.code], [true, { a: 1 }, false, "X"]);
 });
+
+test("letters: who gets one and when", () => {
+    const letter = { recalled: false, startsUtc: 100, expiresUtc: 200, sentUtc: 90, to: null, newAccounts: false };
+    assert.ok(s.isFor(letter, "a", 50, 100));
+    assert.equal(s.isFor(letter, "a", 50, 99), false, "not started");
+    assert.equal(s.isFor(letter, "a", 50, 200), false, "expired");
+    assert.equal(s.isFor(letter, "a", 95, 150), false, "account made after sending");
+    assert.ok(s.isFor({ ...letter, newAccounts: true }, "a", 95, 150));
+    assert.equal(s.isFor({ ...letter, recalled: true }, "a", 50, 150), false);
+    assert.deepEqual([s.isFor({ ...letter, to: ["a"] }, "a", 95, 150), s.isFor({ ...letter, to: ["a"] }, "b", 50, 150)], [true, false]);
+});
+
+test("letters: a strange save breaks nothing", () => {
+    const id = "srv-0123456789ab";
+    assert.deepEqual(plain(s.mailStates({ mail: { delivered: [id, "MAIL-WELCOME", 5, null], inbox: [{ id, read: true }, null, { id: "__proto__", claimed: true }] } })), { [id]: "r" });
+    for (const bad of [null, {}, { mail: 5 }, { mail: { delivered: "x", inbox: {} } }])
+        assert.deepEqual(plain(s.mailStates(bad)), {});
+});

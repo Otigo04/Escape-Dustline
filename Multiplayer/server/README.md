@@ -15,6 +15,8 @@ Nakama 3.43.1 und PostgreSQL 17.12 in Docker, dazu eigene Module in TypeScript. 
 | `setup.sh` | legt auf dem Server einmalig `.env` mit frischen Schlüsseln an |
 | `deploy.sh` | vom Entwicklungsrechner: übertragen, bauen, starten, testen |
 | `src/admin.ts`, `src/service.ts` | RPCs des Admin-Portals mit Rechten und Protokoll; Wartung, Mindestversion, Schalter |
+| `src/mail.ts` | Post an Spieler. Zugestellt und abgeholt steht nur im Spielstand, der Server liest es dort ab |
+| `items.sh` | schreibt `src/items.ts` aus den Item-Dateien von Unity; nach neuen Items laufen lassen, z. B. `bash items.sh origin/signal/map` |
 | `backup.sh` | nächtliche Sicherung auf demselben Server, 14 Tage |
 | `test.sh` | Tests gegen die laufende Umgebung, läuft auf dem Server |
 
