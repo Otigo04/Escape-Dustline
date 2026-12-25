@@ -117,7 +117,7 @@ test("a second device takes over", async () => {
     assert.equal((await rpc(second, "save_get")).code, "OTHER_DEVICE");
     assert.equal((await hello(second)).body.ok, true);
     const taken = await rpc(token, "save_get");
-    assert.deepEqual([taken.code, taken.reason], ["OTHER_DEVICE", undefined]);
+    assert.equal(taken.code, "OTHER_DEVICE");
     assert.ok((await rpc(second, "save_get")).data.rev > 0);
     assert.equal((await hello(token)).body.ok, true);
     assert.equal((await rpc(second, "save_get")).code, "OTHER_DEVICE");
@@ -233,7 +233,7 @@ test("admin: every role against every action, and never a player", async () => {
         ["admin_report_list", {}, "owner support moderation"], ["admin_report_close", { key: "x", action: "ok" }, "owner support moderation"], ["admin_account_name", { userId: NOBODY }, "owner support moderation"],
         ["admin_account_flag", { userId: id, muteHours: 0 }, "owner support moderation"], ["admin_clan_find", {}, "owner support moderation read"], ["admin_clan_get", { id: NOBODY }, "owner support moderation read"],
         ["admin_clan_set", { id: NOBODY }, "owner"], ["admin_account_delete", { userId: NOBODY, days: 14 }, "owner"], ["admin_save_edit", { userId: NOBODY, rev: 1, steps: [{ do: "finish" }] }, "owner"],
-        ["admin_bug_list", {}, "owner support"], ["admin_bug_get", { userId: NOBODY, id: NOBODY }, "owner support"], ["admin_bug_picture", { userId: NOBODY, id: NOBODY }, "owner support"], ["admin_bug_set", { userId: NOBODY, id: NOBODY, state: "done" }, "owner support"],
+        ["admin_suspect_list", {}, "owner support moderation"], ["admin_suspect_close", { userId: NOBODY }, "owner support moderation"], ["admin_bug_list", {}, "owner support"], ["admin_bug_get", { userId: NOBODY, id: NOBODY }, "owner support"], ["admin_bug_picture", { userId: NOBODY, id: NOBODY }, "owner support"], ["admin_bug_set", { userId: NOBODY, id: NOBODY, state: "done" }, "owner support"],
         ["admin_copy_get", { userId: NOBODY, copy: "x" }, "owner support moderation read"], ["admin_note_set", { userId: NOBODY, text: "" }, "owner support moderation"], ["admin_account_export", { userId: NOBODY }, "owner"],
         ["admin_user_list", {}, "owner"], ["admin_user_change", { name: "nobody" }, "owner"], ["admin_banner", { text: "a\nb" }, "owner"], ["admin_mail_recall", { id: "srv-000000000000" }, "owner"], ["admin_mail_send", letterTo([NOBODY]), "owner support moderation"],
         ["admin_mail_send", letterTo([NOBODY], { attachments: [{ kind: "COINS", id: "", count: 1 }] }), "owner"], ["admin_mail_send", letterTo("all", { receivers: -1 }), "owner"]];
@@ -277,8 +277,6 @@ test("admin: every role against every action, and never a player", async () => {
         const copy = player.copies.find((c) => c.coins === 77);
         await rpc(token, "presence_set", { state: "camp", map: "" });
         const { rev } = (await as("support", "admin_save_restore", { userId: id, copy: copy.key })).data;
-        assert.equal((await rpc(token, "save_get")).code, "OTHER_DEVICE");
-        await hello(token);
         const now = (await rpc(token, "save_get")).data;
         assert.deepEqual([now.rev, now.json], [rev, '{"totalXp":1000,"coins":77}']);
 
@@ -292,9 +290,10 @@ test("admin: every role against every action, and never a player", async () => {
         await rpc(token, "presence_set", { state: "camp", map: "" });
         const edited = (await edit(rev, [{ do: "set", what: "coins", value: 123 }, { do: "level", value: 5 }])).data;
         assert.equal(edited.rev, rev + 1);
-        const told = await rpc(token, "save_get");
-        assert.deepEqual([told.code, told.reason], ["OTHER_DEVICE", "RELOAD"], "the portal did it, not another device");
-        await hello(token);
+        // the game keeps its line, learns the new number and cannot overwrite the new save with its old one
+        assert.equal((await rpc(token, "presence_set", { state: "camp", map: "" })).data.saveRev, rev + 1);
+        assert.equal((await rpc(token, "save_put", { baseRev: rev, saveVersion: 1, json: '{"totalXp":1000,"coins":77}' })).code, "CONFLICT");
+        assert.equal((await rpc(token, "save_get")).data.byAdmin, true);
         assert.equal(JSON.parse((await rpc(token, "save_get")).data.json).coins, 123);
         const after = (await as("read", "admin_player_get", { userId: id })).data;
         assert.deepEqual([after.player.level, after.player.coins], [5, 123]);
@@ -313,6 +312,21 @@ test("admin: every role against every action, and never a player", async () => {
         assert.ok((await as("owner", "admin_banner", { text: "" })).ok);
         assert.equal((await rpc(token, "presence_set", { state: "camp", map: "" })).data.banner.text, "");
         assert.equal((await as("read", "admin_overview")).data.days.length, 30);
+
+        // far too much at once: stored, but marked. A gift from the portal explains itself
+        const marked = async () => (await as("moderation", "admin_suspect_list")).data.players.find((p) => p.userId === id);
+        if (await marked()) await as("moderation", "admin_suspect_close", { userId: id });
+        const more = async (change) => { const old = (await rpc(token, "save_get")).data, save = JSON.parse(old.json); change(save); assert.ok((await rpc(token, "save_put", { baseRev: old.rev, saveVersion: 1, json: JSON.stringify(save) })).ok); };
+        await more((x) => { x.coins += 40000; x.crystals = 400; });
+        const present = letterTo([id], { attachments: [{ kind: "COINS", id: "", count: 90000 }] }), gift = present.id;
+        assert.ok((await as("owner", "admin_mail_send", present)).ok);
+        await more((x) => { x.coins += 90000; x.mail = { delivered: [gift], inbox: [{ id: gift, claimed: true, read: true }] }; });
+        assert.equal(await marked(), undefined, "normal gains and gifts are fine");
+        await more((x) => { x.coins += 90000; });
+        const jump = (await marked()).jumps.at(-1);
+        assert.deepEqual([jump.what, jump.to - jump.from, jump.gifts], ["coins", 90000, 0]);
+        assert.ok((await as("moderation", "admin_suspect_close", { userId: id })).ok);
+        assert.equal(await marked(), undefined);
 
         // bug reports: arrive once, with picture, and are the player's own data
         const bug = { id: guid(), note: "Fell through\u0000 the <floor>", text: "Escape Dustline bug report\nFPS: 60", picture: "/9j/" + "A".repeat(400000), map: "Rust Harbor", crash: false, at: 5 };

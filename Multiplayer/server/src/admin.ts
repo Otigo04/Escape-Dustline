@@ -96,7 +96,7 @@ function rpcAdminOverview(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     });
     return success({
         online: online.length, states: states, maps: maps, players: Number(n.players), newToday: Number(n.fresh), activeToday: Number(n.active),
-        activeWeek: Number(n.week), databaseBytes: Number(n.bytes), openReports: openReports(nk), openBugs: openBugs(nk), banner: bannerOf(nk), days: lastDays(nk),
+        activeWeek: Number(n.week), databaseBytes: Number(n.bytes), openReports: openReports(nk), openBugs: openBugs(nk), openSuspects: openSuspects(nk), banner: bannerOf(nk), days: lastDays(nk),
         refused: Number(nk.sqlQuery("select count(*) as n from storage where collection = 'save_refused' and update_time > now() - interval '7 days'")[0].n),
         latest: may(call.role, "log") ? logRows(nk, "", 6, 0) : [], service: serviceOf(nk)
     });

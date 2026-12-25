@@ -10,6 +10,8 @@ runInNewContext(readFileSync(new URL("../build/index.js", import.meta.url), "utf
 class FakeNakama {
     store = new Map(); count = 0; name = ""; disableTime = 0; beforeWrite = null;
     id = (o) => `${o.collection}/${o.key}`;
+    // only presence_set asks: the number of the save
+    sqlQuery(text, [user]) { const o = this.store.get(this.id({ collection: "save", key: "main", userId: user })); return o ? [{ rev: String(o.value.rev) }] : []; }
     storageRead(keys) { return keys.map((k) => this.store.get(this.id(k))).filter(Boolean).map((o) => structuredClone(o)); }
     storageWrite(writes) {
         const hook = this.beforeWrite; this.beforeWrite = null; hook?.();
@@ -44,7 +46,7 @@ const flag = (value) => nk.store.set("flags/main", { collection: "flags", key: "
 beforeEach(() => { nk = new FakeNakama(); env = {}; phone("rpcHello"); });
 
 test("no save yet, then the first, then the next", () => {
-    assert.deepEqual(phone("rpcSaveGet").data, { rev: 0, saveVersion: 0, savedAt: 0, json: "" });
+    assert.deepEqual(phone("rpcSaveGet").data, { rev: 0, saveVersion: 0, savedAt: 0, json: "", byAdmin: false });
     assert.equal(put(0, xp(5)).data.rev, 1);
     assert.equal(put(1, xp(6), { saveVersion: 3 }).data.rev, 2);
     const got = phone("rpcSaveGet").data;

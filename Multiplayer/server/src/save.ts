@@ -96,9 +96,9 @@ function rpcSaveGet(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
 
     const found = readOne(nk, "save", "main", call.user);
     if (!found)
-        return success({ rev: 0, saveVersion: 0, savedAt: 0, json: "" });
+        return success({ rev: 0, saveVersion: 0, savedAt: 0, json: "", byAdmin: false });
     const save = found.value as StoredSave;
-    return success({ rev: save.rev, saveVersion: save.saveVersion, savedAt: save.savedAt, json: save.json });
+    return success({ rev: save.rev, saveVersion: save.saveVersion, savedAt: save.savedAt, json: save.json, byAdmin: save.deviceId === "admin" });
 }
 
 function rpcSavePut(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
@@ -135,6 +135,9 @@ function rpcSavePut(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     const copy = current ? historyKey(current, now, put.replace === true) : null;
     if (copy !== null)
         writes.push(secret("save_history", copy, call.user, current));
+    const suspect = put.replace === true || !current ? null : suspectOf(nk, call.user, current, put.json, now);
+    if (suspect !== null)
+        writes.push(suspect);
     try {
         nk.storageWrite(writes);
     } catch (e) {

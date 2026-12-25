@@ -38,10 +38,10 @@ Felder stehen in `Assets/_Project/Scripts/Online/Messages.cs`, das Verhalten zei
 | RPC | rein | raus | Fehler |
 |---|---|---|---|
 | `hello` | `version, platform, deviceId` | `minVersion, maintenance, playerCode, name, features[]` | `BANNED` |
-| `save_get` | – | `rev, saveVersion, savedAt, json` (`rev` 0 = noch keiner) | |
+| `save_get` | – | `rev, saveVersion, savedAt, json, byAdmin` (`rev` 0 = noch keiner; `byAdmin`: Stand kommt aus dem Portal, ohne Rückfrage übernehmen) | |
 | `save_put` | `baseRev, saveVersion, json, replace` | `rev` | `CONFLICT`, `PROGRESS_LOST`, `TOO_BIG`, `BAD_INPUT` |
 | `profile_set_name` | `name` | `name` | `NAME_REJECTED` |
-| `presence_set` | `state (camp, shop, raid), map` | – | |
+| `presence_set` | `state (camp, shop, raid), map` | `banner, saveRev` (höher als die eigene `rev`: `save_get` holen) | |
 | `account_delete` | Bestätigung | Löschtermin | noch nicht im Spiel |
 
 - `hello` macht das Gerät zum aktiven. Jeder andere Aufruf von einem früheren Gerät bekommt `OTHER_DEVICE`.

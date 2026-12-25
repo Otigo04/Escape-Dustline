@@ -56,10 +56,6 @@ function success(data: any): string {
     return JSON.stringify({ ok: true, serverTime: serverTime(), data: data });
 }
 
-// RELOAD: no other device plays, the portal changed something. The game says hello again and fetches its save. Older games only know
-// OTHER_DEVICE and ask the player to press "Play here".
 function failure(code: string): string {
-    if (code === "RELOAD")
-        return JSON.stringify({ ok: false, code: "OTHER_DEVICE", reason: "RELOAD", serverTime: serverTime() });
     return JSON.stringify({ ok: false, code: code, serverTime: serverTime() });
 }

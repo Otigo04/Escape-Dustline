@@ -54,6 +54,7 @@ export async function overview() {
         const hint = (text, href, alarm) => hints.push(h("a", { className: "todo" + (alarm ? " alarm" : ""), href }, text));
         if (o.service.maintenance) hint(`Wartung ist an: „${o.service.maintenance}“`, "#/betrieb", true);
         if (o.openBugs && can("bugs")) hint(o.openBugs === 1 ? "1 neuer Bug-Report" : `${num(o.openBugs)} neue Bug-Reports`, "#/meldungen/bugs");
+        if (o.openSuspects && can("ban")) hint(o.openSuspects === 1 ? "1 auffälliger Spieler" : `${num(o.openSuspects)} auffällige Spieler`, "#/meldungen/auffaellig", true);
         if (o.openReports) hint(o.openReports === 1 ? "1 Meldung wartet" : `${num(o.openReports)} Meldungen warten`, "#/meldungen", true);
         if (!o.lastBackup) hint("Es gibt noch keine Sicherung.", "#/betrieb", true);
         else if (now() - o.lastBackup > 26 * 3600) hint(`Letzte Sicherung ${ago(o.lastBackup)}`, "#/betrieb", true);
@@ -70,7 +71,7 @@ export async function overview() {
         h("div", { className: "halves" }, days("Neue Spieler je Tag", o.days, "fresh"), days("Aktive Spieler je Tag", o.days, "active")),
         o.latest.length > 0 && section("Zuletzt im Portal", logTable(o.latest))] };
 }
-export const waitingOf = (o) => (can("chat") ? o.openReports : 0) + (can("bugs") ? o.openBugs : 0);
+export const waitingOf = (o) => (can("chat") ? o.openReports : 0) + (can("bugs") ? o.openBugs : 0) + (can("ban") ? o.openSuspects : 0);
 export function badge(n) {
     const b = $("reports");
     if (b) { b.textContent = n || ""; b.hidden = !n; }
@@ -133,22 +134,32 @@ const REPORTS = {
     chat: ["Chat", "chat", "Gemeldete Nachrichten aus dem Chat, mit dem Gespräch drumherum. Schlimmes steht oben."],
     clans: ["Clans", "chat", "Gemeldete Clans, meist wegen Name oder Beschreibung."],
     bugs: ["Bugs", "bugs", "Fehler, die Spieler im Spiel mit „Report a bug“ geschickt haben, mit Bild und Text."],
+    auffaellig: ["Auffällig", "ban", "Spieler, die auf einmal viel mehr Coins, Kristalle oder XP hatten, als man in der Zeit verdienen kann. Geschenke aus dem Portal sind abgezogen. Das ist nur ein Verdacht, gesperrt wird niemand von selbst."],
     abstuerze: ["Abstürze", "bugs", "Das Spiel ist beim letzten Mal abgestürzt und hat beim nächsten Start von selbst einen Bericht geschickt."]
 };
 const TAB_OF = { player: "spieler", message: "chat", clan: "clans" };
 
 export async function reports(tab) {
-    const mine = Object.keys(REPORTS).filter((k) => can(REPORTS[k][1])), open = can("chat") ? (await get("admin_report_list")).reports : [], bugs = can("bugs") ? (await get("admin_bug_list")).counts : {};
-    const waiting = { spieler: 0, chat: 0, clans: 0, bugs: bugs.bug_open ?? 0, abstuerze: bugs.crash_open ?? 0 };
+    const mine = Object.keys(REPORTS).filter((k) => can(REPORTS[k][1])), open = can("chat") ? (await get("admin_report_list")).reports : [], odd = can("ban") ? (await get("admin_suspect_list")).players : [], bugs = can("bugs") ? (await get("admin_bug_list")).counts : {};
+    const waiting = { spieler: 0, chat: 0, clans: 0, auffaellig: odd.length, bugs: bugs.bug_open ?? 0, abstuerze: bugs.crash_open ?? 0 };
     for (const r of open) waiting[TAB_OF[r.kind]]++;
     badge(Object.values(waiting).reduce((a, b) => a + b, 0));
     const at = mine.includes(tab) ? tab : mine.find((k) => waiting[k]) ?? mine[0];
     if (!at) return h("p", { className: "alarmbox" }, "Dafür fehlt dir das Recht.");
     const tabs = h("div", { className: "tabs" }, mine.map((k) => { const a = h("a", { href: "#/meldungen/" + k }, REPORTS[k][0], waiting[k] > 0 && h("em", {}, num(waiting[k]))); if (k === at) a.setAttribute("aria-current", "page"); return a; }));
-    return [h("h1", {}, "Meldungen"), tabs, h("p", { className: "dim" }, REPORTS[at][2]), REPORTS[at][1] === "bugs" ? await bugList(at === "abstuerze", bugs) : await reportList(at, open)];
+    return [h("h1", {}, "Meldungen"), tabs, h("p", { className: "dim" }, REPORTS[at][2]), at === "auffaellig" ? suspectList(odd) : REPORTS[at][1] === "bugs" ? await bugList(at === "abstuerze", bugs) : await reportList(at, open)];
 }
 
 const chips = (names, chosen, choose) => h("div", { className: "chips", role: "group" }, Object.entries(names).map(([k, label]) => { const b = button(label, () => choose(k), "chip"); b.setAttribute("aria-pressed", k === chosen); return b; }));
+
+const JUMPED = { coins: "Coins", crystals: "Kristalle", totalXp: "XP" };
+const span = (s) => s < 120 ? `${num(s)} Sekunden` : s < 7200 ? `${num(Math.round(s / 60))} Minuten` : `${num(Math.round(s / 3600))} Stunden`;
+function suspectList(list) {
+    if (!list.length) return h("p", { className: "empty" }, "Niemand auffällig.");
+    return list.map((p) => h("section", { className: "report" }, h("h2", {}, playerLink(p)),
+        h("ul", { className: "voices" }, p.jumps.slice().reverse().map((j) => h("li", {}, `${date(j.at)}: ${JUMPED[j.what]} von ${num(j.from)} auf ${num(j.to)} in ${span(j.seconds)}${j.gifts ? `, davon ${num(j.gifts)} geschenkt` : ""}`))),
+        h("div", { className: "row" }, button("In Ordnung", () => act("In Ordnung", (reason) => api("admin_suspect_close", { reason, data: { userId: p.userId } }), { text: "Verschwindet aus der Liste. Beim nächsten Sprung taucht der Spieler wieder auf." }), "main"), button("Sperren", () => banPlayer(p.userId), "danger"))));
+}
 
 async function reportList(tab, open) {
     const box = h("div");

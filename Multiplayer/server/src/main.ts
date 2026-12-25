@@ -35,6 +35,8 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRpc("chat_rules", rpcChatRules);
     initializer.registerRpc("report", rpcReport);
     initializer.registerRpc("bug_report", rpcBugReport);
+    initializer.registerRpc("admin_suspect_list", rpcAdminSuspectList);
+    initializer.registerRpc("admin_suspect_close", rpcAdminSuspectClose);
     initializer.registerRpc("admin_bug_list", rpcAdminBugList);
     initializer.registerRpc("admin_bug_get", rpcAdminBugGet);
     initializer.registerRpc("admin_bug_picture", rpcAdminBugPicture);

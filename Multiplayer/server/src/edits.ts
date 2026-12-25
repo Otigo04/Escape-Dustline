@@ -164,7 +164,8 @@ function editStep(save: any, s: any): string | null {
     return null;
 }
 
-// Puts a new save in place of the current one. The answer is a code, "" is fine.
+// Puts a new save in place of the current one. The game learns of it from saveRev in presence_set and fetches it. Until then it cannot
+// overwrite it: its next upload is based on an old revision and gets CONFLICT. The answer is a code, "" is fine.
 function replaceSave(nk: nkruntime.Nakama, call: AdminCall, id: string, found: nkruntime.StorageObject, from: { json: string, saveVersion: number, clientVersion: string }, action: string, before: any, after: any): string {
     const now = serverTime(), current = found.value as StoredSave;
     const next: StoredSave = { rev: current.rev + 1, saveVersion: from.saveVersion, clientVersion: from.clientVersion, savedAt: now, deviceId: "admin", json: from.json, ops: current.ops };
@@ -173,8 +174,6 @@ function replaceSave(nk: nkruntime.Nakama, call: AdminCall, id: string, found: n
             secret("save", "main", id, next, found.version),
             secret("save_history", "admin-" + ("000000000" + current.rev).slice(-10), id, current),
             cardOf(id, from.json, now),
-            // The game has to say hello again and then finds the new save. Otherwise it would go on with its own.
-            secret("session", "device", id, { id: "", since: now }),
             logLine(nk, call, action, id, before, after)
         ]);
         return "";

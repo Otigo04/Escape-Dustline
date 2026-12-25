@@ -44,7 +44,7 @@ function apply() {
         }
         draft.steps.clear();
         drawBar();
-    }, { text: "Der jetzige Spielstand bleibt als Kopie erhalten. Ist das Spiel gerade offen, muss es sich neu verbinden und holt dann den neuen Stand. Was es noch nicht hochgeladen hat, geht dabei verloren.",
+    }, { text: "Der jetzige Spielstand bleibt als Kopie erhalten. Ist das Spiel gerade offen, holt es sich den neuen Stand im Camp nach etwa 20 Sekunden. Was es noch nicht hochgeladen hat, geht dabei verloren.",
         extra: h("ul", {}, list.map((s) => h("li", {}, s.text))), done: "Spielstand geändert." });
 }
 
@@ -175,7 +175,7 @@ async function compare(copy, title, restore) {
 }
 function copies() {
     const restore = (c) => act("Wiederherstellen", (reason) => api("admin_save_restore", { reason, data: { userId: d.player.userId, copy: c.key } }), { danger: true, done: "Spielstand wiederhergestellt.",
-        text: `Zurück auf den ${date(c.savedAt)}: ${num(c.coins)} Coins, ${num(c.totalXp)} XP. Der jetzige Stand bleibt als Kopie erhalten. Ist das Spiel offen, muss es sich neu verbinden.` });
+        text: `Zurück auf den ${date(c.savedAt)}: ${num(c.coins)} Coins, ${num(c.totalXp)} XP. Der jetzige Stand bleibt als Kopie erhalten. Ist das Spiel offen, holt es sich den Stand im Camp nach etwa 20 Sekunden.` });
     const why = (k) => k.startsWith("admin-") ? "vor einer Änderung im Portal" : k.startsWith("replaced-") ? "vom Spieler ersetzt" : "Tageskopie";
     return section("Kopien des Spielstands", table(["Vom", "Warum", "Coins", "XP", "Version", ""], d.copies.map((c) => [date(c.savedAt), why(c.key), c.coins, c.totalXp, c.clientVersion,
         h("span", { className: "row tight" }, button("Vergleichen", () => compare(c.key, "Kopie", can("restore") && (() => restore(c)))), can("restore") && button("Wiederherstellen", () => restore(c), "danger"))]), "Noch keine Kopie. Eine entsteht jeden Tag, an dem gespielt wird."));

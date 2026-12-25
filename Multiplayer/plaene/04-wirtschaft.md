@@ -17,8 +17,9 @@ Der Server kennt **Mengen**, das Handy die **Anordnung** (Plan 0, Abschnitt 3). 
 ## Teile
 
 ### A. Prüfen, ohne zu sperren
-- [ ] `save_put` vergleicht alten und neuen Stand und meldet Unmögliches: Coins +500.000 in 2 Minuten, Level-Sprung, Item, das es nicht gibt.
-- [ ] Auffällige Konten im Portal markieren. **Nie automatisch sperren.**
+- [x] `save_put` vergleicht alten und neuen Stand und meldet Sprünge zwischen zwei Uploads: mehr als 50.000 Coins, 500 Kristalle oder 5.000 XP, Geschenke aus Briefen abgezogen (`src/suspects.ts`).
+- [ ] Dazu Items, die es nicht gibt.
+- [x] Auffällige Konten im Portal markieren (Meldungen, Auffällig). **Nie automatisch sperren.**
 - [ ] Schwellen aus echten Daten ableiten, mindestens 2 Wochen beobachten.
 
 ### B. Zeiten

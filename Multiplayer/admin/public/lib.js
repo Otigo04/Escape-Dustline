@@ -145,7 +145,7 @@ export function show(content, kind = "") {
 }
 
 const ACTIONS = { save_restore: "Spielstand wiederhergestellt", save_edit: "Spielstand geändert", account_flag: "Konto-Marken geändert", account_logout: "Abgemeldet", account_export: "Daten heruntergeladen", service: "Betrieb geändert", banner: "Laufband geändert",
-    admin_user: "Admin-Zugang geändert", mail_send: "Post geschickt", mail_recall: "Post zurückgezogen", report_ok: "Meldung in Ordnung", report_remove: "Meldung entfernt", account_name: "Name zurückgesetzt", account_delete: "Konto löschen", clan_set: "Clan geändert", bug_state: "Bug bearbeitet" };
+    admin_user: "Admin-Zugang geändert", mail_send: "Post geschickt", mail_recall: "Post zurückgezogen", report_ok: "Meldung in Ordnung", report_remove: "Meldung entfernt", account_name: "Name zurückgesetzt", account_delete: "Konto löschen", clan_set: "Clan geändert", bug_state: "Bug bearbeitet", suspect_ok: "Auffälligkeit geprüft" };
 const FIELDS = { bannedUntil: "Sperre", banText: "Text", mutedUntil: "Stumm", muteText: "Text", tester: "Tester", rev: "Fassung", minVersion: "Mindestversion", maintenance: "Wartung", features: "Schalter", role: "Rolle", disabled: "Gesperrt", state: "Stand", savedAt: "Stand vom", copy: "Kopie" };
 const TIMES = ["bannedUntil", "mutedUntil", "savedAt"];
 function valueText(k, v) {
