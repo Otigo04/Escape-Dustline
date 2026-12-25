@@ -51,6 +51,7 @@ namespace Dustline.UI
         readonly MinimapView minimap;
         readonly RaidClockView clockView;
         readonly QuestTracker questTracker;
+        readonly TrackedList trackedList = new TrackedList();
 
         public PlayerHealer Healer => healer;
 
@@ -134,6 +135,8 @@ namespace Dustline.UI
             // ammunition: bottom row, left of the dodge button. Not a touch target, and below the big map like the rest here.
             ammo = new AmmoDisplay();
             controls.Add(ammo);
+            // the items the player looks for, under the backpack
+            controls.Add(trackedList);
             plainWeaponIcon = UiKit.UiIcon("slot_weapon");
 
             // top right next to the backpack; before the buttons, so they stay on top on very wide screens
@@ -352,6 +355,7 @@ namespace Dustline.UI
             clockView.EventLine = minimap != null ? minimap.EventLine : "";
             clockView.Tick(!Tutorial && manager.State == RaidState.Running);
             questTracker.Tick(!Tutorial && manager.State == RaidState.Running);
+            trackedList.Tick(!Tutorial && manager.State == RaidState.Running, GameSession.Current, manager);
 
             if (dodge != null)
                 dodgeButton.SetCooldown(dodge.CooldownRemaining / Mathf.Max(0.1f, dodge.Cooldown));

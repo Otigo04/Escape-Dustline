@@ -295,9 +295,15 @@ namespace Dustline.Save
                 if (batchDepth == 0 && batchChanged)
                 {
                     batchChanged = false;
-                    Changed?.Invoke();
+                    TellChanged();
                 }
             }
+        }
+
+        void TellChanged()
+        {
+            PruneTracked();
+            Changed?.Invoke();
         }
 
         void RaiseChanged()
@@ -305,7 +311,7 @@ namespace Dustline.Save
             if (batchDepth > 0)
                 batchChanged = true;
             else
-                Changed?.Invoke();
+                TellChanged();
         }
     }
 }

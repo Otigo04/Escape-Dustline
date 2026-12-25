@@ -160,6 +160,9 @@ namespace Dustline.Save
         public List<string> blueprints = new List<string>();
         public int blueprintsVersion;
 
+        // Items the player looks for (GameState.Tracking). Older files lack it: nothing tracked.
+        public List<SavedTracked> tracked = new List<SavedTracked>();
+
         public static SaveData CreateEmpty() => new SaveData { version = CurrentVersion };
     }
 

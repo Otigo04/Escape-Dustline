@@ -130,12 +130,12 @@ namespace Dustline.UI
             foreach (Quest quest in next.quests)
             {
                 int done = TraderService.Done(Ctx.State, stock, quest);
-                needs.Add(Need(quest.kind == QuestKind.HandIn ? quest.item : null, QuestIcon(quest), $"{TraderService.Describe(quest)}  {done}/{quest.count}", done >= quest.count));
+                needs.Add(Need(quest.kind == QuestKind.HandIn ? quest.item : null, QuestIcon(quest), $"{TraderService.Describe(quest)}  {done}/{quest.count}", done >= quest.count, quest.count));
             }
             foreach (Ingredient material in next.materials)
             {
                 int have = Ctx.State.CountOwned(material.item);
-                needs.Add(Need(material.item, null, $"{material.item.DisplayName}  {System.Math.Min(have, material.count)}/{material.count}", have >= material.count));
+                needs.Add(Need(material.item, null, $"{material.item.DisplayName}  {System.Math.Min(have, material.count)}/{material.count}", have >= material.count, material.count));
             }
             post.Add(needs);
 
@@ -166,7 +166,7 @@ namespace Dustline.UI
             }
         }
 
-        static VisualElement Need(Dustline.Loot.ItemDefinition item, string questIcon, string text, bool met)
+        VisualElement Need(Dustline.Loot.ItemDefinition item, string questIcon, string text, bool met, int count = 0)
         {
             var chip = UiKit.Div("need", "quest");
             chip.EnableInClassList("met", met);
@@ -175,6 +175,7 @@ namespace Dustline.UI
             else if (questIcon != null)
                 chip.Add(UiKit.Icon(UiKit.UiIcon(questIcon), "need-icon"));
             chip.Add(UiKit.Text(text, "need-text"));
+            ItemInfoCard.Opens(chip, Ctx, item, count);
             return chip;
         }
 

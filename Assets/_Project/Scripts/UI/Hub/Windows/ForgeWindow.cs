@@ -121,6 +121,9 @@ namespace Dustline.UI
             name.style.color = RarityColors.Get(output.Rarity);
             card.Add(name);
             card.Add(UiKit.Text(WindowParts.StatsText(output), "item-card-sub"));
+            VisualElement ammo = WindowParts.AmmoCorner(output, Ctx);
+            if (ammo != null)
+                card.Add(ammo);
             if (check == CraftResult.Blueprint)
             {
                 card.Add(LockedFoot(Blueprints.For(output)));
@@ -135,6 +138,7 @@ namespace Dustline.UI
                 chip.EnableInClassList("missing", have < ingredient.count * batch);
                 chip.Add(UiKit.ItemIcon(ingredient.item, "need-icon"));
                 chip.Add(UiKit.Text($"{Mathf.Min(have, 999)}/{ingredient.count * batch}", "need-text"));
+                ItemInfoCard.Opens(chip, Ctx, ingredient.item, ingredient.count * batch);
                 needs.Add(chip);
             }
 

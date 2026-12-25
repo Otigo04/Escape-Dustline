@@ -36,6 +36,9 @@ namespace Dustline.Tests
                 ["health"] = new Rect(0f, safe.y - 108f, 560f, 108f),
                 ["backpack"] = Right(safe, 0f, safe.y - 132f, 132f, 132f),
                 ["minimap"] = Right(safe, 150f, safe.y - 180f, 180f, 180f),
+                // as long as it can get
+                ["tracked items"] = Right(safe, RaidHudLayout.TrackedRight, safe.y - RaidHudLayout.TrackedTop - Dustline.Save.GameState.MaxTracked * RaidHudLayout.TrackedRow,
+                    RaidHudLayout.TrackedWidth, Dustline.Save.GameState.MaxTracked * RaidHudLayout.TrackedRow),
             };
             return parts;
         }

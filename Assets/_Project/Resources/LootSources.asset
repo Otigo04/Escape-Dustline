@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59426763a7964292be5a3a5b15bdf2c2, type: 3}
+  m_Name: LootSources
+  m_EditorClassIdentifier: Dustline::Dustline.Loot.LootSources
+  places:
+  - container: {fileID: 11400000, guid: a325472fe143e49b4b7aa8b0dca3f738, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: a2b07e507952e9f4c830cbedf7e513a4, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 4af5748872a367f448841394350eae5d, type: 2}
+    maps: industrial,harbor,checkpoint
+  - container: {fileID: 11400000, guid: 61257431394cc4325bb9169ab665ca08, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 366f82d999ee646d9b64a66e742be704, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 7b464599b4efeb846915e82dcd804d5c, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 41e08ec0250f170499a928ea82b3cd45, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 027107df8c9b57346a46a4d1ba65a864, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: ae78eba5d75999248a73e481629ef7b0, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: d7671b96826684391a3736478df776c7, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: c1e2147550bafaa44be26ff92e9089bf, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 623f2a789bd449949882d60f6441ecca, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 805cb3a228a7e084ab08ff82c3c1a929, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 7d079ea6ee68c5e48bcbe950720adb75, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 7aa25210a6a33a741b9923f02de00560, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: be67b74e5e3934be29bf1768afd39c4c, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: bab56edfb051b434899270baafeaa8c5, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 9780d17d3cf76524aabadf629f9b8f41, type: 2}
+    maps: forest
+  - container: {fileID: 11400000, guid: 58c8e3ada15dfe24b905661d6e6ca543, type: 2}
+    maps: forest
+  - container: {fileID: 11400000, guid: 89cca8e44863d4f0e89a11065f2561d8, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: d26c3d05278ba47c2962ae433c995ce5, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 5775e662062cc6a46ae282f0520e9d18, type: 2}
+    maps: industrial
+  - container: {fileID: 11400000, guid: 5b363710adce24abaa8c186918dfddfd, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: d0130caef6faefa4a8ab8ee3ca05596b, type: 2}
+    maps: industrial
+  - container: {fileID: 11400000, guid: 1d009c12c1b234525af7d0648d3241bb, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 55fa7d01bdd5243af844fc617cfba7c9, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 460c1d6da427d497c84aa0ac3e964c55, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: 90a8a78d26215d845a3d59dafc136db4, type: 2}
+    maps: industrial
+  - container: {fileID: 11400000, guid: 7ed401fb155a74811a1f4668a897db28, type: 2}
+    maps: 
+  - container: {fileID: 11400000, guid: a2f8254cba6534f02bfe682d163249cf, type: 2}
+    maps: 
