@@ -110,6 +110,8 @@ marks = {m[0]: tuple(map(float, m[1:])) for m in
 
 def containers(map_id):
     """kind, x, z, level of every container that is there in each raid"""
+    if not layout(map_id):  # not built yet
+        return []
     body = re.search(r"\bContainers\s*=(?!>).*?\n        \};|\bContainers =>.*?\n        \};", layout(map_id), re.S).group(0)
     found = []
     if map_id == "industrial":
