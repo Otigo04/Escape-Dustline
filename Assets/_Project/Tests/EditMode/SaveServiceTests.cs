@@ -122,8 +122,53 @@ namespace Dustline.Tests
 
             Assert.IsNull(service.Load(out string warning));
             StringAssert.Contains("newer", warning);
-            Assert.IsTrue(File.Exists(PathOf(SaveService.CorruptFileName)));
+            Assert.IsTrue(service.NewerSave);
         }
+
+        [Test]
+        public void Load_NewerVersion_DoesNotFallBackToTheOlderBackup()
+        {
+            service.Write(DataWithCoins(1));
+            service.Write(DataWithCoins(2));
+            File.WriteAllText(PathOf(SaveService.FileName), Newer);
+
+            Assert.IsNull(service.Load(out _));
+            Assert.IsTrue(service.NewerSave);
+        }
+
+        [Test]
+        public void Load_MainMissingAndBackupNewer_IsNewerToo()
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(PathOf(SaveService.BackupFileName), Newer);
+
+            Assert.IsNull(service.Load(out _));
+            Assert.IsTrue(service.NewerSave);
+        }
+
+        [Test]
+        public void Write_NeverOverwritesANewerSave()
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(PathOf(SaveService.FileName), Newer);
+
+            Assert.Throws<InvalidOperationException>(() => service.Write(DataWithCoins(3)));
+            Assert.AreEqual(Newer, File.ReadAllText(PathOf(SaveService.FileName)));
+        }
+
+        [Test]
+        public void Load_AfterTheUpdate_IsNoLongerNewer()
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(PathOf(SaveService.FileName), Newer);
+            service.Load(out _);
+            File.WriteAllText(PathOf(SaveService.FileName), JsonUtility.ToJson(DataWithCoins(5)));
+
+            Assert.AreEqual(5, service.Load(out _).coins);
+            Assert.IsFalse(service.NewerSave);
+        }
+
+        const string Newer = "{\"version\":99,\"coins\":5}";
 
         [Test]
         public void Load_MainMissingButTempComplete_RestoresFromTemp()

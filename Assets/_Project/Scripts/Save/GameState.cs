@@ -92,6 +92,17 @@ namespace Dustline.Save
         public List<Pass.SavedPassResult> PassHistory { get; } = new List<Pass.SavedPassResult>();
         public Pass.LiveClock Clock { get; } = new Pass.LiveClock();
 
+        // Sets the clock to the time of the server and frees what a device clock in the future had blocked.
+        public void CorrectClock(long serverUtc)
+        {
+            if (serverUtc <= 0)
+                return;
+            Clock.Correct(serverUtc);
+            Daily.NotAfter(DailyBonus.DayNumber(Clock.NowUtc));
+            OrdersSave.loyaltyDay = Math.Min(OrdersSave.loyaltyDay, Clock.DayKey);
+            RaiseChanged();
+        }
+
         // Daily and weekly orders (Dustline.Orders.OrderBoard works on this block).
         public Orders.SavedOrders OrdersSave { get; private set; } = new Orders.SavedOrders();
 
@@ -234,6 +245,18 @@ namespace Dustline.Save
         public void FinishTutorial() { LeaveTutorialOutOfAchievements(); TutorialDone = true; RaiseChanged(); }
         public void MarkArrivalSeen() { ArrivalSeen = true; RaiseChanged(); }
         public void MarkSkillTipSeen() { SkillTipSeen = true; RaiseChanged(); }
+
+        // The code behind the name (#K7M2XP) by which friends and support find the player. Only the server gives it out, that is
+        // what makes it unique; empty as long as there is no account.
+        public string PlayerCode { get; private set; } = "";
+        public void SetPlayerCode(string code)
+        {
+            string clean = Dustline.Profile.PlayerCode.Clean(code);
+            if (clean == null || clean == PlayerCode)
+                return;
+            PlayerCode = clean;
+            RaiseChanged();
+        }
 
         // The camp has asked for the player's name (Profile.NameIntro), answered or not.
         public bool NameAsked { get; private set; }
@@ -539,6 +562,7 @@ namespace Dustline.Save
                 data.ownedDecorations.Add(new SavedDecoration { definitionId = pair.Key, count = pair.Value });
 
             data.playerName = Profile.Name;
+            data.playerCode = PlayerCode;
             data.totalXp = Profile.TotalXp;
             data.xpCurve = PlayerProfile.Curve;
             data.safeSlots = SafeBox.Width;
@@ -727,6 +751,7 @@ namespace Dustline.Save
             state.Keys.Restore(data.keyRing);
 
             state.Profile.Rename(data.playerName);
+            state.PlayerCode = Dustline.Profile.PlayerCode.Clean(data.playerCode) ?? "";
             state.Profile.AddXp(data.xpCurve < PlayerProfile.Curve ? PlayerProfile.FromOldCurve(data.totalXp) : data.totalXp, silent: true);
 
             foreach (SavedEquip saved in data.equipment)

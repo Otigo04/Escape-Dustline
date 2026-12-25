@@ -108,16 +108,16 @@ namespace Dustline.Online
 
 | | Zweck | Echtgeld |
 |---|---|---|
-| lokal | Docker auf dem Mac, Unity-Editor | Test-Store |
+| Entwicklung | eigene Umgebung auf dem Cloud-Server, Unity-Editor. Kein Docker auf dem Entwicklungsrechner | Test-Store |
 | staging | TestFlight, interne Testversion, Development-Builds | Sandbox |
 | production | Store-Version | echt |
 
-- Builds mit Cheat-Menü (`Debug.isDebugBuild`) dürfen **nur** zu lokal und staging. Im Build erzwingen, nicht nur verabreden.
+- Builds mit Cheat-Menü (`Debug.isDebugBuild`) dürfen **nur** zu Entwicklung und staging. Im Build erzwingen, nicht nur verabreden.
 - TestFlight-Käufe kosten nichts. Deshalb nie auf production zeigen lassen.
 
 ## 8. Tests
 
-- **Serverregeln:** reine Funktionen, Unit-Tests ohne Nakama. Dazu Integrationstests gegen Docker.
+- **Serverregeln:** reine Funktionen, Unit-Tests ohne Nakama. Dazu Integrationstests gegen die Entwicklungsumgebung.
 - **Unity:** EditMode-Tests mit `FakeBackend`, wie die bestehenden Tests.
 - **Pflichtfälle je Buchung:** doppelte Anfrage, zwei gleichzeitige Anfragen, Abbruch nach Buchung vor Antwort, zu wenig Guthaben, falsche ID, negative und riesige Zahlen.
 - **Netz:** Flugmodus mitten in jeder Aktion, langsames Netz, App im Hintergrund.

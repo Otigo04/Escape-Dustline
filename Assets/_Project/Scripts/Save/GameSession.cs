@@ -37,6 +37,10 @@ namespace Dustline.Save
         // False during a raid and in sessions without a save file.
         public static bool CanSave => current != null && service != null && !held;
 
+        // The save file belongs to a newer version of the game. There is a throwaway state so nothing breaks, but the game must
+        // not start with it (BootLoader shows UpdateScreen instead).
+        public static bool UpdateRequired { get; private set; }
+
         // While a raid runs nothing is written: quitting in the middle of it leaves the save as it was before the raid.
         public static void Hold(bool value) => held = value;
 
@@ -108,6 +112,7 @@ namespace Dustline.Save
             service = null;
             dirty = false;
             held = false;
+            UpdateRequired = false;
         }
 
         static void Detach()
@@ -126,6 +131,13 @@ namespace Dustline.Save
 
             if (warning != null)
                 Debug.LogWarning(warning);
+
+            if (diskService.NewerSave)
+            {
+                UpdateRequired = true;
+                Use(GameState.CreateNew(placeables, catalog, cosmetics));
+                return;
+            }
 
             if (catalog == null || placeables == null)
             {

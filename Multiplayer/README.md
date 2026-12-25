@@ -1,6 +1,6 @@
 # Dustline Online: Übersicht
 
-Stand 2026-12-24. **Nur Planung, nichts davon ist gebaut.** Gestartet wird erst, wenn Orhan sagt, dass das Spiel selbst fertig ist.
+Stand 2026-12-24. **Phase 1 läuft** auf dem Branch `online-phase1`. Vorbereitet sind Schutz neuerer Spielstände, korrigierbare Uhr und Spielercode. Ein Server steht noch nicht.
 
 Ziel: Konto und Spielstand auf dem Server, sichere Käufe, Admin-Portal, Freunde, Basisbesuche, Clans, Chat und Raids zu dritt.
 
@@ -27,10 +27,13 @@ Ziel: Konto und Spielstand auf dem Server, sichere Käufe, Admin-Portal, Freunde
 | Alles läuft über einen Server, auch Käufe | entschieden (Orhan, 24.12.2026) |
 | Eigenes Admin-Portal | entschieden (Orhan, 24.12.2026) |
 | Raids mit höchstens 3 Spielern | entschieden (Orhan, 24.12.2026) |
-| Erst das Spiel fertig, dann Online | entschieden (Orhan, 24.12.2026) |
+| Start mit Phase 1, Reihenfolge: 1, 2, 3 Teil A, 5, 6, 7, 4 | entschieden (Orhan, 24.12.2026) |
+| Server in der Cloud, unabhängig von Mac und PC. Jeder Spieler muss sich verbinden | entschieden (Orhan, 24.12.2026) |
+| Vorerst kein Docker auf dem Entwicklungsrechner | entschieden (Orhan, 24.12.2026) |
+| Spielercode neben dem Namen, Format `#K7M2XP` | entschieden (Orhan, 24.12.2026), Zeichenvorrat von Claude |
 | Nakama als Server | Empfehlung, Orhan hat nicht widersprochen |
-| **Mischform:** Camp und Shop nur online; ein gestarteter Solo-Raid läuft ohne Netz weiter | **Annahme**, von Orhan zu bestätigen |
-| **Koop nur mit Freunden und Clan**, keine Suche nach Fremden | **Annahme**, von Orhan zu bestätigen |
+| **Mischform:** Camp und Shop nur online; ein gestarteter Solo-Raid läuft ohne Netz weiter | entschieden (Orhan, 24.12.2026) |
+| **Koop nur mit Freunden und Clan**, keine Suche nach Fremden | entschieden (Orhan, 24.12.2026) |
 | Clan-Größe 30, Koop-Regeln, alle Zahlen in den Plänen | Platzhalter |
 
 Passt nicht mehr und muss beim Start geändert werden: GDD („Raids laufen offline“) und `docs/liveops-konzept.md` (offline zuerst). „Kein PvP, keine Ranglisten“ bleibt.

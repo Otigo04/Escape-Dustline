@@ -20,6 +20,12 @@ namespace Dustline.Core
         {
             StudioIntro.Play(() =>
             {
+                // asking for the state loads the save file
+                if (Dustline.Save.GameSession.Current != null && Dustline.Save.GameSession.UpdateRequired)
+                {
+                    Dustline.UI.UpdateScreen.Show();
+                    return;
+                }
                 Dustline.UI.LoadingScreen.Load(SceneNames.Base);
                 Dustline.Audio.StartSting.Play();
             });

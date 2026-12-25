@@ -14,6 +14,8 @@
 .profile-who .level-badge.big { width: 140px; height: 140px; border-radius: 70px; flex-shrink: 0; }
 .profile-who .profile-info { flex-shrink: 1; min-width: 0; margin-left: 26px; }
 .profile-who .setting-name { font-size: 34px; color: rgb(208, 198, 181); margin: 0; padding: 0; }
+.profile-name-head { flex-direction: row; align-items: center; justify-content: space-between; }
+.profile-name-head .profile-code { font-size: 44px; -unity-font-style: bold; color: rgb(236, 150, 52); margin: 0; padding: 4px 18px; }
 .profile-name-row { flex-direction: row; align-items: center; }
 .profile-name-row .name-field { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0; }
 .profile-name-row .name-field TextElement { font-size: 48px; }
