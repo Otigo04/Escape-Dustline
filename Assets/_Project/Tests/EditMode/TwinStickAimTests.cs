@@ -94,5 +94,38 @@ namespace Dustline.Tests
             Vector3 aimed = AimAssist.Adjust(Vector3.zero, Dir(0f), new[] { a, b }, 15f);
             Assert.Less(Vector3.Angle(aimed, b), 0.1f);
         }
+
+        // The bullet flies 1.4 m over the ground. The check used to look 2 m up and pulled the aim to enemies behind a tall crate.
+        [TestCase(1.8f, false, TestName = "CoverTallerThanTheBarrel_StopsTheAssist")]
+        [TestCase(1f, true, TestName = "LowCover_DoesNot")]
+        public void AimAssist_LooksAlongTheShot(float height, bool reaches)
+        {
+            var at = new Vector3(500f, 1.1f, 500f);
+            var shooter = new GameObject("Shooter");
+            var target = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            var cover = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                shooter.transform.position = at;
+                target.transform.position = at + Vector3.forward * 6f;
+                cover.transform.localScale = new Vector3(2f, height, 1f);
+                cover.transform.position = new Vector3(at.x, height * 0.5f, at.z + 3f);
+                Physics.SyncTransforms();
+                Assert.AreEqual(reaches, AimAssist.Reaches(shooter.transform, target.transform, 0.3f));
+
+                // a boss: his middle is higher, the shot still goes level into his belly
+                target.transform.localScale = Vector3.one * 1.9f;
+                target.transform.position += Vector3.up;
+                cover.SetActive(false);
+                Physics.SyncTransforms();
+                Assert.IsTrue(AimAssist.Reaches(shooter.transform, target.transform, 0.3f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(shooter);
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(cover);
+            }
+        }
     }
 }

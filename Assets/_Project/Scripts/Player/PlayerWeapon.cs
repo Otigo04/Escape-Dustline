@@ -273,7 +273,6 @@ namespace Dustline.Player
             if (weapon == null)
                 return direction;
 
-            Vector3 eye = transform.position + Vector3.up * 0.9f;
             assistTargets.Clear();
             foreach (Health other in Health.Active)
             {
@@ -281,9 +280,7 @@ namespace Dustline.Player
                     continue;
                 if (SmokeCloud.Blocks(transform.position, other.transform.position))
                     continue;
-                Vector3 target = other.transform.position + Vector3.up * 0.9f;
-                if (Physics.Linecast(eye, target, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)
-                    && hit.transform != other.transform && !hit.transform.IsChildOf(other.transform))
+                if (!AimAssist.Reaches(transform, other.transform, muzzleHeight))
                     continue;
                 assistTargets.Add(other.transform.position);
             }

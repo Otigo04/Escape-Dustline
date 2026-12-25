@@ -61,6 +61,15 @@ namespace Dustline.Player
     {
         public const float MaxAngle = 10f;
 
+        // Can a shot from this height over the shooter's middle get there, with nothing solid in between? On the way of the
+        // bullet, not over the heads: what is taller than the barrel stops it. target may be much bigger (bosses).
+        public static bool Reaches(Transform shooter, Transform target, float muzzleHeight)
+        {
+            Vector3 from = shooter.position + Vector3.up * muzzleHeight, to = target.position;
+            to.y = from.y + World.Storeys.Feet(target) - World.Storeys.Feet(shooter);
+            return !Physics.Linecast(from, to, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore) || hit.transform.IsChildOf(target);
+        }
+
         public static Vector3 Adjust(Vector3 origin, Vector3 direction, IEnumerable<Vector3> targets, float range, float maxAngle = MaxAngle)
         {
             direction.y = 0f;
