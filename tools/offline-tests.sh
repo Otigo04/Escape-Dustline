@@ -99,4 +99,6 @@ C
 { echo "$out"; cat "$out"/*.base | sed -nE 's/^[-/]r(eference)?:"?([^"]*)"?$/\2/p' | tr '\n' '\0' | xargs -0 -n1 dirname | sort -u | sed "s#^\([^/]\)#$main/\1#"; echo "$main/Library/ScriptAssemblies"; } | grep -v '/ref' > "$out/folders.txt"
 run="$(ls "$sdk"/shared/Microsoft.NETCore.App | tail -1)"
 echo "{\"runtimeOptions\":{\"framework\":{\"name\":\"Microsoft.NETCore.App\",\"version\":\"$run\"}}}" > "$out/run.runtimeconfig.json"
+# the tests look for files of their own checkout, which may be another branch than the one with the Library
+cd "$here"
 "$sdk/dotnet" exec "$out/run.dll" "$out/folders.txt" "$out/Dustline.Tests.EditMode.dll" "$@"
