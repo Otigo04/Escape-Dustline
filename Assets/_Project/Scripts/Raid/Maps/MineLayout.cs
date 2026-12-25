@@ -42,14 +42,17 @@ namespace Dustline.Raid
             new Exit(DrainExit, "Drainage Tunnel", -61.4f, -8.6f, ExitRule.OpensAfter, 240f, 0f, 90f),
         };
 
-        // ----- the locked room -----
+        // ----- the locked rooms -----
 
-        // The powder store has one way in, through a wall of planks across the mouth of its tunnel. The key room (LockPlan) takes
-        // these numbers: middle of the opening, the way in, its width, and the room behind it along that way.
-        public static readonly Vector3 PowderDoor = On(1.2f, 59.64f);
-        public const float PowderDoorYaw = 55f, PowderDoorWidth = 2.2f;
-        public static readonly Vector2 PowderSize = V(12f, 11.6f);
-        public static Vector3 PowderCentre => PowderDoor + Quaternion.Euler(0f, PowderDoorYaw, 0f) * Vector3.forward * (PowderSize.y * 0.5f);
+        // The powder store has one way in. LockPlan puts its door across the whole tunnel here.
+        public static readonly Vector3 PowderDoor = On(0.76f, 59.33f);
+
+        // Where the office of the lamp master may stand (KeyPlan, mine_lamp_key), and how much room it needs.
+        public static readonly Vector2[] Huts = { V(-61f, -49f), V(-53f, -42.5f) };
+        public const float HutRoom = 4.2f;
+
+        // CrystalSong.Places again: that class asks the shaders, and the checks here run without Unity. MineLayoutTests compares them.
+        public static readonly Vector3[] Rare = { On(47f, -43f), On(55f, -55f), On(45f, -52f), On(54f, -41f) };
 
         // ----- types -----
 
@@ -119,13 +122,13 @@ namespace Dustline.Raid
         // More than a raid keeps (EnemyRange takes squads away down to 20 to 26). Nobody comes later.
         public static readonly Squad[] Squads =
         {
-            new Squad("lamp_thieves", MineZone.LampRoom, -55f, -46.4f, false, M(EnemyRoster.Scavenger, 2), M(EnemyRoster.Raider)).Camp(),
+            new Squad("lamp_thieves", MineZone.LampRoom, -55.6f, -47.6f, false, M(EnemyRoster.Scavenger, 2), M(EnemyRoster.Raider)).Camp(),
             new Squad("yard_crew", MineZone.CartYard, -11f, -41f, false, M(EnemyRoster.Raider), M(EnemyRoster.Shotgunner)),
-            new Squad("haulage", MineZone.CartYard, -9f, -27f, false, M(EnemyRoster.Rifleman), M(EnemyRoster.Stormer)).Patrol(-9.4f, -29f, -8.4f, -16f, -9.4f, -29f, -6.6f, -37f),
+            new Squad("haulage", MineZone.CartYard, -11f, -27f, false, M(EnemyRoster.Rifleman), M(EnemyRoster.Stormer)).Patrol(-10.8f, -29f, -10f, -16f, -10.8f, -29f, -8.8f, -37f),
             new Squad("crystal_diggers", MineZone.CrystalGrotto, 50f, -48.4f, false, M(EnemyRoster.Tank), M(EnemyRoster.Raider, 2)),
             new Squad("adit_watch", MineZone.CrystalGrotto, 60f, -43f, false, M(EnemyRoster.Marksman)),
             new Squad("lift_guard", MineZone.LiftHall, 6f, -1f, false, M(EnemyRoster.Rifleman, 2), M(EnemyRoster.Tank)),
-            new Squad("bell_ringers", MineZone.LiftHall, -7f, 6.4f, false, M(EnemyRoster.Raider), M(EnemyRoster.Marksman)),
+            new Squad("bell_ringers", MineZone.LiftHall, -7f, 6.4f, false, M(EnemyRoster.Raider, 2), M(EnemyRoster.Marksman)),
             new Squad("lake_fishers", MineZone.BlackLake, -42f, -8f, false, M(EnemyRoster.Scavenger), M(EnemyRoster.Raider)).Camp(),
             new Squad("shore_round", MineZone.BlackLake, -46f, 14.4f, false, M(EnemyRoster.Stormer), M(EnemyRoster.Shotgunner)).Patrol(-46f, 14.4f, -39.6f, 5f, -40.6f, -4f, -39.6f, 5f),
             new Squad("choir", MineZone.Chapel, 53.4f, -4.6f, false, M(EnemyRoster.Raider, 2), M(EnemyRoster.Bomber)).Camp(),
@@ -145,8 +148,8 @@ namespace Dustline.Raid
         public static readonly ContainerSpot[] Containers =
         {
             // what the miners left behind on the last day
-            C("Footlocker", MineZone.LampRoom, -64.6f, -51.6f, 90f), C("Toolbox", MineZone.LampRoom, -59.4f, -55f), C("DuffelBag", MineZone.LampRoom, -54.6f, -49.6f, 20f), C("MedicalBox", MineZone.LampRoom, -48f, -42.6f),
-            C("ScrapPile", MineZone.LampRoom, -50.6f, -53.6f), C("Suitcase", MineZone.LampRoom, -57f, -42.4f),
+            C("Footlocker", MineZone.LampRoom, -64.2f, -53f, 90f), C("Toolbox", MineZone.LampRoom, -59.4f, -55f), C("DuffelBag", MineZone.LampRoom, -54.6f, -49.6f, 20f), C("MedicalBox", MineZone.LampRoom, -48f, -42.6f),
+            C("ScrapPile", MineZone.LampRoom, -50.6f, -53.6f), C("Suitcase", MineZone.LampRoom, -59.8f, -44.2f),
 
             C("Toolbox", MineZone.CartYard, -13f, -50.6f), C("ScrapPile", MineZone.CartYard, 6f, -45.4f), C("SupplyCrate", MineZone.CartYard, -17.6f, -43.6f, 90f), C("AmmoCan", MineZone.CartYard, -1.4f, -51.6f),
             C("Footlocker", MineZone.CartYard, 1f, -47.8f), C("WeaponCase", MineZone.CartYard, -10.4f, -37f, 0f),
@@ -169,13 +172,13 @@ namespace Dustline.Raid
             C("DuffelBag", MineZone.BoneGallery, -4f, 39f), C("SupplyCrate", MineZone.BoneGallery, -24.8f, 40f, 90f),
 
             // behind the locked door
-            C("ArmoredCrate", MineZone.PowderStore, 8.4f, 65.4f, 0f), C("WeaponCase", MineZone.PowderStore, 9f, 62f, 90f), C("WeaponCase", MineZone.PowderStore, 5.6f, 60.4f), C("AmmoCan", MineZone.PowderStore, 3.6f, 63f), C("AmmoCan", MineZone.PowderStore, 4.8f, 65.6f),
+            C("ArmoredCrate", MineZone.PowderStore, 8.4f, 65.4f, 0f), C("WeaponCase", MineZone.PowderStore, 7.8f, 62.4f, 90f), C("WeaponCase", MineZone.PowderStore, 5.6f, 60.4f), C("AmmoCan", MineZone.PowderStore, 3.6f, 63f), C("AmmoCan", MineZone.PowderStore, 4.8f, 65.6f),
 
             C("Toolbox", MineZone.OreMill, -56.6f, 55f), C("ScrapPile", MineZone.OreMill, -48f, 51.6f), C("SupplyCrate", MineZone.OreMill, -61.8f, 50.4f, 90f), C("WeaponCase", MineZone.OreMill, -49f, 41f), C("Footlocker", MineZone.OreMill, -48.8f, 57f, 90f),
             C("AmmoCan", MineZone.OreMill, -58.6f, 47f),
 
             // before the arena, nothing stands in it
-            C("AmmoCan", MineZone.GreatDark, 11f, 23f), C("ArmoredCrate", MineZone.GreatDark, 21f, 24.4f, 55f), C("MedicalBox", MineZone.GreatDark, 53.6f, 8f), C("WeaponCase", MineZone.GreatDark, 57.8f, 14.4f, 90f),
+            C("AmmoCan", MineZone.GreatDark, 12f, 21.8f), C("ArmoredCrate", MineZone.GreatDark, 21f, 26.2f, 55f), C("MedicalBox", MineZone.GreatDark, 53.6f, 8f), C("WeaponCase", MineZone.GreatDark, 56.8f, 14.8f, 90f),
         };
 
         // ----- what stands in the chambers -----
@@ -183,24 +186,24 @@ namespace Dustline.Raid
         public static readonly Prop[] Props =
         {
             // the lamp room: every morning a lamp and a tag for each man, every evening he counted the tags
-            P("TagBoard", -50.6f, -40.8f), P("LampShelf", -53.8f, -39.6f), P("LampShelf", -47f, -45f, 90f), P("Bench", -57f, -48.6f), P("Bench", -58f, -51.4f, 8f), P("Locker", -65.6f, -46f, 270f), P("Locker", -65.8f, -47f, 270f),
-            P("Locker", -65.8f, -48f, 270f), P("Locker", -65.7f, -49f, 270f), P("Tools", -62.4f, -54.4f, 200f), P("Crates", -53.6f, -55.4f), P("LampFloor", -56.8f, -47.6f), P("LampFloor", -53.4f, -41.4f),
+            P("TagBoard", -63.4f, -43f), P("LampShelf", -65.6f, -44.9f, 270f), P("LampShelf", -47f, -45f, 90f), P("Bench", -57.6f, -53.6f), P("Bench", -54.8f, -52.4f, 8f), P("Locker", -66.1f, -46.8f, 270f), P("Locker", -66.2f, -47.8f, 270f),
+            P("Locker", -66.2f, -48.8f, 270f), P("Locker", -66f, -49.8f, 270f), P("Tools", -62.4f, -54.4f, 200f), P("Crates", -53.6f, -55.4f), P("LampFloor", -56.2f, -52.6f), P("LampFloor", -61.2f, -43.6f),
 
             // the yard: carts beside the rails, the winch that pulled them up
-            P("Winch", -14f, -37.6f, 20f), P("CartOre", 0.8f, -36.6f), P("CartOre", 3f, -37f, 6f), P("CartTipped", 9f, -41.4f, 60f), P("Crates", -9.6f, -52f, 10f), P("OrePile", 3.4f, -51.6f), P("Tools", -2f, -35.8f), P("Cart", -17f, -47.6f, 74f),
-            P("RailEnd", MinePlan.Rails[0].x, MinePlan.Rails[0].y, 252f), P("RailEnd", MinePlan.Rails[3].x, MinePlan.Rails[3].y, 21f),
+            P("Winch", -17f, -40.6f, 20f), P("CartOre", 0.8f, -36.6f), P("CartOre", 3f, -37f, 6f), P("CartTipped", 9f, -41.4f, 60f), P("Crates", -9.6f, -52f, 10f), P("OrePile", 3.4f, -51.6f), P("Tools", -2f, -35.8f), P("Cart", 9.8f, -44.6f, 100f),
+            P("RailEnd", -36.86f, -54.27f, 252f), P("RailEnd", -2.67f, -3.16f, 21f),
 
             // the grotto: they followed the light and forgot the coal
-            P("CrystalBig", 43.4f, -41.4f, 20f), P("CrystalBig", 54.4f, -58.4f, 140f), P("CrystalBig", 45f, -57f, 260f), P("CrystalBig", 61.4f, -56f, 75f), P("CrystalBig", 49.6f, -37.6f, 310f),
+            P("CrystalBig", 43.4f, -41.4f, 20f), P("CrystalBig", 54.4f, -58.4f, 140f), P("CrystalBig", 45f, -57f, 260f), P("CrystalBig", 60.6f, -55.4f, 75f), P("CrystalBig", 49.6f, -37.6f, 310f),
             P("CrystalMid", 46.4f, -40f), P("CrystalMid", 42f, -44f, 90f), P("CrystalMid", 57.4f, -59f, 40f), P("CrystalMid", 47.6f, -58.8f, 200f), P("CrystalMid", 63.4f, -53.6f, 130f), P("CrystalMid", 52f, -36.4f, 250f), P("CrystalMid", 54.4f, -48.6f, 60f),
             P("CrystalSmall", 45.4f, -42.6f), P("CrystalSmall", 51.8f, -58.4f), P("CrystalSmall", 59.4f, -57.4f), P("CrystalSmall", 55.4f, -49.8f), P("CrystalSmall", 47f, -56f), P("CrystalSmall", 62.4f, -40.6f),
             P("Tools", 50.4f, -51f, 160f), P("Cart", 55.4f, -52f, 30f), P("AditGate", 65.7f, -48f, 90f),
 
             // the lift hall
-            P("Lift", MinePlan.Lift.x, MinePlan.Lift.z), P("Bell", 5f, 8.4f), P("Winch", -8.4f, -5.4f, 25f), P("Bench", 9f, -6.6f, 40f), P("Crates", 11.4f, 5.4f), P("Tools", -11f, 5.6f, 270f), P("Cart", -1.6f, -8f, 14f),
+            P("Lift", MinePlan.Lift.x, MinePlan.Lift.z), P("Bell", 5f, 8.4f), P("Winch", -8.4f, -5.4f, 25f), P("Bench", 9f, -6.6f, 40f), P("Crates", 11.4f, 5.4f), P("Tools", -11f, 5.6f, 270f), P("Cart", 0.6f, -7.4f, 14f),
 
             // the lake: nobody knows how deep it is, the boat came back alone
-            P("Boat", -44.6f, 3.4f, 12f), P("DrainGate", -65.2f, -7.4f, 270f), P("Pump", -43.4f, -12f, 20f), P("Pipe_4", -46f, -9.2f, 320f), P("LampFloor", -45.4f, 6f), P("RockBig", -62.6f, 11.2f), P("Planks_4", -44.4f, -3.4f, 6f), P("Crates", -39f, 9.4f, 30f),
+            P("Boat", -44.6f, 3.4f, 12f), P("DrainGate", -65.2f, -7.4f, 270f), P("Pump", -43.4f, -12f, 20f), P("Pipe_4", -46f, -9.2f, 320f), P("LampFloor", -45.4f, 6f), P("Planks_4", -44.4f, -3.4f, 6f), P("Crates", -39f, 9.4f, 30f),
 
             // the chapel of Saint Barbara: the candles still burn, and nobody says who lights them
             P("Altar", 48f, 2f), P("Barbara", 48f, 3.7f), P("Candles", 46f, 2.6f), P("Candles", 50f, 2.6f), P("Candles", 46.8f, 0.9f), P("Candles", 49.4f, 0.8f), P("Candles", 48f, -15.4f),

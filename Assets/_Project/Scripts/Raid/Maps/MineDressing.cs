@@ -85,14 +85,20 @@ namespace Dustline.Raid
         {
             switch (piece)
             {
-                case "Mine_LampPost": lights.Add(new MineLight(MineGlow.Lamp, at + Quaternion.Euler(0f, yaw, 0f) * MineKit.PostLight)); break;
+                case "Mine_LampPost": lights.Add(new MineLight(MineGlow.Lamp, Turned(at, MineKit.PostLight, yaw))); break;
                 case "Mine_LampFloor": lights.Add(new MineLight(MineGlow.Lamp, at + Vector3.up * 0.7f)); break;
-                case "Mine_LampShelf": lights.Add(new MineLight(MineGlow.Lamp, at + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 1.6f, -0.9f))); break;
+                case "Mine_LampShelf": lights.Add(new MineLight(MineGlow.Lamp, Turned(at, new Vector3(0f, 1.6f, -0.9f), yaw))); break;
                 case "Mine_CrystalBig": lights.Add(new MineLight(violet ? MineGlow.Violet : MineGlow.Crystal, at + Vector3.up * 1.9f)); break;
                 case "Mine_CrystalMid": lights.Add(new MineLight(MineGlow.Violet, at + Vector3.up * 1.4f)); break;
                 case "Mine_Mushrooms": lights.Add(new MineLight(MineGlow.Fungus, at + Vector3.up * 0.8f)); break;
                 case "Mine_Candles": lights.Add(new MineLight(MineGlow.Flame, at + Vector3.up * 0.9f)); break;
             }
+        }
+
+        static Vector3 Turned(Vector3 at, Vector3 off, float yaw)
+        {
+            Vector2 flat = MineLayout.Turn(new Vector2(off.x, off.z), yaw);
+            return at + new Vector3(flat.x, off.y, flat.y);
         }
 
         static float Yaw(Vector2 way) => Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
@@ -101,22 +107,17 @@ namespace Dustline.Raid
 
         static void Rails(List<MineSpot> made)
         {
-            for (int i = 1; i < MinePlan.Rails.Length; i++)
+            // along the soft bends the ghost train takes
+            int count = Mathf.RoundToInt(GhostCourse.Length / 4f);
+            float length = GhostCourse.Length / count;
+            for (int i = 0; i < count; i++)
             {
-                Vector2 from = MinePlan.Rails[i - 1], way = MinePlan.Rails[i] - from;
-                int count = Mathf.RoundToInt(way.magnitude / 4f);
-                for (int k = 0; k < count; k++)
-                    made.Add(new MineSpot("Mine_Rail_4", MineLayout.On(from + way * ((k + 0.5f) / count)), Yaw(way), new Vector3(1f, 1f, way.magnitude / count / 4f)));
+                Vector2 from = MineLayout.Flat(GhostCourse.Point(i * length)), way = MineLayout.Flat(GhostCourse.Point((i + 1) * length)) - from;
+                made.Add(new MineSpot("Mine_Rail_4", MineLayout.On(from + way * 0.5f), Yaw(way), new Vector3(1f, 1f, way.magnitude / 4f)));
             }
         }
 
-        public static float ToRails(Vector2 p)
-        {
-            float best = float.MaxValue;
-            for (int i = 1; i < MinePlan.Rails.Length; i++)
-                best = Mathf.Min(best, MapBorder.Distance(p, MinePlan.Rails[i - 1], MinePlan.Rails[i]));
-            return best;
-        }
+        public static float ToRails(Vector2 p) => GhostCourse.Beside(p.x, p.y);
 
         // ----- the tunnels -----
 
@@ -162,8 +163,9 @@ namespace Dustline.Raid
             int number = 0;
             foreach (var (at, way, tunnel) in Along(FrameEvery))
             {
-                // the door of the powder store is a frame of its own
-                if (Vector2.Distance(at, MineLayout.Flat(MineLayout.PowderDoor)) < 3f || Near(at, 1.2f))
+                // the door of the powder store is a frame of its own, and every frame has two posts
+                Vector2 post = new Vector2(way.y, -way.x) * (tunnel.Width * 0.5f + 0.05f);
+                if (Taken(at, 0.8f, false) || Kept(at + post, 0.3f) || Kept(at - post, 0.3f))
                     continue;
                 // every ninth has given way
                 string piece = ++number % 9 == 0 ? "Mine_FrameBroken" : "Mine_Frame";
@@ -219,13 +221,13 @@ namespace Dustline.Raid
         // ----- along the walls -----
 
         // Something the layout put there, or somebody who needs the place, within radius of p.
-        public static bool Near(Vector2 p, float radius, bool people = true)
+        public static bool Near(Vector2 p, float radius, bool people = true) => Kept(p, radius) || Taken(p, radius, people);
+
+        static bool Taken(Vector2 p, float radius, bool people)
         {
             foreach (DepotCheck.Box b in Standing())
                 if (b.Distance(p) < radius)
                     return true;
-            if (Vector2.Distance(p, MineLayout.Flat(MineLayout.PowderDoor)) < 3f + radius)
-                return true;
             if (!people)
                 return false;
             foreach (Vector2 start in MineLayout.PlayerStarts)
@@ -240,6 +242,29 @@ namespace Dustline.Raid
                     return true;
                 foreach (Vector3 w in s.Waypoints)
                     if (Vector2.Distance(p, MineLayout.Flat(w)) < 0.8f + radius)
+                        return true;
+            }
+            return false;
+        }
+
+        // Places others need free: the locked rooms, where the roof comes down, the rare crystal, the crate the train loses.
+        public static bool Kept(Vector2 p, float radius)
+        {
+            bool At(Vector3 place, float room) => Vector2.Distance(p, MineLayout.Flat(place)) < room + radius;
+            if (At(MineLayout.PowderDoor, 2.2f) || At(GhostCourse.Drop(), 1.2f))
+                return true;
+            foreach (Vector2 hut in MineLayout.Huts)
+                if (Vector2.Distance(p, hut) < MineLayout.HutRoom + radius)
+                    return true;
+            foreach (Vector3 place in MineLayout.Rare)
+                if (At(place, 1.7f))
+                    return true;
+            foreach (CaveSpots.Spot spot in CaveSpots.All)
+            {
+                if (At(spot.Crate, 1f))
+                    return true;
+                foreach (Vector3 circle in spot.Circles)
+                    if (At(circle, 0.8f))
                         return true;
             }
             return false;

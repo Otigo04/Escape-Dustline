@@ -28,16 +28,7 @@ namespace Dustline.Raid
                 list.AddRange(Of(p.Piece, new Vector2(p.X, p.Z), p.Yaw, Vector3.one));
             for (int i = 0; i < MinePlan.ArenaRocks.Length; i++)
                 list.AddRange(Of("Mine_ArenaRock", Flat(MinePlan.ArenaRocks[i]), 0f, Vector3.one));
-            list.AddRange(PowderWall());
             return list;
-        }
-
-        // The planks to both sides of the powder door, from the opening into the rock.
-        public static IEnumerable<Box> PowderWall()
-        {
-            const float Wide = 2.6f;
-            foreach (float side in new[] { -1f, 1f })
-                yield return new Box("wall of the powder store", Flat(MineLayout.PowderDoor) + MineLayout.Turn(new Vector2(side * (MineLayout.PowderDoorWidth + Wide) * 0.5f, 0f), MineLayout.PowderDoorYaw), Wide, 0.3f, MineLayout.PowderDoorYaw, 2.8f);
         }
 
         public static List<Box> Dressing()
@@ -77,7 +68,7 @@ namespace Dustline.Raid
                         problems.Add($"dressing {d.Name} stands in {s.Name}");
             foreach (Box s in solids)
             {
-                if (System.Array.Exists(InRock, s.Name.StartsWith) || s.Name.StartsWith("wall of"))
+                if (System.Array.Exists(InRock, s.Name.StartsWith))
                     continue;
                 foreach (Vector2 c in s.Corners())
                     if (MinePlan.Depth(c.x, c.y) < -0.05f || MinePlan.InLake(c.x, c.y))
@@ -87,7 +78,7 @@ namespace Dustline.Raid
                     }
                 if (!s.Name.StartsWith("Mine_RailEnd"))
                     foreach (Vector2 c in s.Corners())
-                        if (MineDressing.ToRails(c) < 1f)
+                        if (MineDressing.ToRails(c) < 1.1f)
                         {
                             problems.Add($"{s.Name} stands on the rails");
                             break;
@@ -148,7 +139,20 @@ namespace Dustline.Raid
                 Free("exit " + e.Id, Flat(e.Position), 2f);
             foreach (Vector2 start in MineLayout.PlayerStarts)
                 Free("start", start, 1.5f);
-            Free("powder door", Flat(MineLayout.PowderDoor), 0.9f);
+            Free("powder door", Flat(MineLayout.PowderDoor), 1.6f);
+            foreach (Vector2 hut in MineLayout.Huts)
+                Free("office", hut, 3.8f);
+            foreach (Vector3 place in MineLayout.Rare)
+                Free("rare crystal", Flat(place), 1.6f);
+            foreach (CaveSpots.Spot spot in CaveSpots.All)
+            {
+                Free("crate of a cave-in", Flat(spot.Crate), 0.9f);
+                foreach (Vector3 circle in spot.Circles)
+                    foreach (Box b in all)
+                        if (b.Height > 1f && b.Distance(Flat(circle)) < 0.7f)
+                            problems.Add($"{b.Name} stands where the roof comes down");
+            }
+            Free("crate of the train", Flat(GhostCourse.Drop()), 1f);
         }
 
         // Nothing but the four rocks inside of it, and nothing tall near them or near a stone of Eternal Death.

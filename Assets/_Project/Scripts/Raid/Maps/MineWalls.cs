@@ -192,6 +192,10 @@ namespace Dustline.Raid
                     made.Add(new Face(a, c, b, Tone.Top));
                     made.Add(new Face(a, d, c, Tone.Top));
                 }
+            // where the edge leans back over its neighbour a sliver would lie on its face
+            for (int i = 0; i < made.Count; i++)
+                if (made[i].Tone <= Tone.Rim && Vector3.Cross(made[i].B - made[i].A, made[i].C - made[i].A).y < 0f)
+                    made[i] = new Face(made[i].A, made[i].C, made[i].B, made[i].Tone);
             faces = made;
         }
 
