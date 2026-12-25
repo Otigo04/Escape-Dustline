@@ -25,6 +25,8 @@ namespace Dustline.Raid
                     }
                 }
             Things(found);
+            Rock(found);
+            Apart(found);
             Ground(found);
             return found;
         }
@@ -60,16 +62,85 @@ namespace Dustline.Raid
             {
                 road.Sample(d, out Vector2 end, out _);
                 bool leaves = Mathf.Max(Mathf.Abs(end.x), Mathf.Abs(end.y)) > SignalPlan.Half;
-                bool ramp = SignalPlan.Ramps.Any(r => Near(r.At(0f), end) || Near(r.At(SignalPlan.Ramp.Length), end));
+                bool ramp = SignalLayout.Landings.Any(l => Vector2.Distance(l.Far, end) < 0.1f);
                 bool place = SignalPlan.Places.Any(p => Vector2.Distance(p.Center, end) < p.Radius + 1f);
                 bool joins = SignalLayout.Roads.Any(r => r != road && r.DistanceTo(end) < r.HalfWidth + 0.5f);
-                bool bridge = Vector2.Distance(end, SignalLayout.BridgeFrom) < 2.5f || Vector2.Distance(end, SignalLayout.BridgeTo) < 2.5f;
+                bool bridge = SignalLayout.OnPier(end, 0.8f);
                 if (!leaves && !ramp && !place && !joins && !bridge)
                     found.Add($"way {road.Id} just ends at {end}");
             }
         }
 
-        static bool Near(Vector3 a, Vector2 b) => Vector2.Distance(new Vector2(a.x, a.z), b) < 2.5f;
+        // No two things placed by hand stand in each other. Judged by their boxes, a little smaller than the models; what stands on
+        // or in something on purpose has a lift.
+        static void Apart(List<string> found)
+        {
+            const float Share = 0.42f;
+            var things = SignalLayout.Props.Where(s => s.Lift == 0f && s.Piece != "Jetty" && SignalKit.Sizes.ContainsKey(s.Piece)).ToList();
+            for (int i = 0; i < things.Count; i++)
+                for (int k = i + 1; k < things.Count; k++)
+                    if (Overlap(things[i], things[k], Share))
+                        found.Add($"{things[i].Piece} at {things[i].X}, {things[i].Z} stands in {things[k].Piece} at {things[k].X}, {things[k].Z}");
+        }
+
+        static bool Overlap(SignalLayout.Spot a, SignalLayout.Spot b, float share)
+        {
+            Vector3 sizeA = SignalKit.Sizes[a.Piece] * (a.Scale * share), sizeB = SignalKit.Sizes[b.Piece] * (b.Scale * share);
+            var apart = new Vector2(b.X - a.X, b.Z - a.Z);
+            if (apart.magnitude > new Vector2(sizeA.x, sizeA.z).magnitude + new Vector2(sizeB.x, sizeB.z).magnitude)
+                return false;
+            Vector2 Right(float yaw) => new Vector2(Mathf.Cos(yaw * Mathf.Deg2Rad), -Mathf.Sin(yaw * Mathf.Deg2Rad));
+            Vector2 Ahead(float yaw) => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
+            float Reach(Vector3 half, float yaw, Vector2 axis) => half.x * Mathf.Abs(Vector2.Dot(Right(yaw), axis)) + half.z * Mathf.Abs(Vector2.Dot(Ahead(yaw), axis));
+            foreach (Vector2 axis in new[] { Right(a.Yaw), Ahead(a.Yaw), Right(b.Yaw), Ahead(b.Yaw) })
+                if (Mathf.Abs(Vector2.Dot(apart, axis)) >= Reach(sizeA, a.Yaw, axis) + Reach(sizeB, b.Yaw, axis))
+                    return false;
+            return true;
+        }
+
+        // No rock of the faces stands on a ramp, on what leads to it, on the deck of the bridge or between the parapets of its piers;
+        // and every landing lies whole on its level.
+        static void Rock(List<string> found)
+        {
+            Vector2 step = (SignalLayout.BridgeTo - SignalLayout.BridgeFrom).normalized, side = new Vector2(step.y, -step.x);
+            var walked = new List<(string name, Vector2 at, float height)>();
+            for (float d = -SignalLayout.PierBack; d <= Vector2.Distance(SignalLayout.BridgeFrom, SignalLayout.BridgeTo) + SignalLayout.PierBack; d += 0.5f)
+                foreach (float s in new[] { -1f, 0f, 1f })
+                    walked.Add(("the bridge", SignalLayout.BridgeFrom + step * d + side * (s * SignalLayout.BridgeWidth * 0.5f), SignalGround.BridgeHeight));
+            foreach (SignalPlan.Ramp r in SignalPlan.Ramps)
+                for (float d = -SignalLayout.LandingLength; d <= SignalPlan.Ramp.Length + SignalLayout.LandingLength; d += 0.5f)
+                    foreach (float s in new[] { -1f, 0f, 1f })
+                    {
+                        Vector3 p = r.At(d) + (r.AlongX ? Vector3.forward : Vector3.right) * (s * (r.Width * 0.5f - 0.8f));
+                        walked.Add((r.Id, new Vector2(p.x, p.z), p.y));
+                    }
+            foreach (SignalGround.Placed c in SignalGround.Cliffs())
+            {
+                Vector3 size = Vector3.Scale(SignalKit.Sizes[c.Piece], c.Scale);
+                float top = c.Position.y + size.y, turn = c.Yaw * Mathf.Deg2Rad;
+                Vector2 right = new Vector2(Mathf.Cos(turn), -Mathf.Sin(turn)), ahead = new Vector2(Mathf.Sin(turn), Mathf.Cos(turn)), middle = new Vector2(c.Position.x, c.Position.z);
+                // the tall slabs of a face stand from 1.25 before its line to 0.3 behind it
+                float front = c.Piece == "RampSide" ? -0.35f : -1.25f, back = 0.3f;
+                foreach (var (name, at, height) in walked)
+                {
+                    float x = Vector2.Dot(at - middle, right), z = Vector2.Dot(at - middle, ahead);
+                    if (top < height + 0.02f || c.Position.y > height + 1f || Mathf.Abs(x) > size.x * 0.46f || z < front || z > back)
+                        continue;
+                    found.Add($"{c.Piece} at {c.Position} stands on {name}");
+                    break;
+                }
+            }
+            foreach (SignalLayout.Landing l in SignalLayout.Landings)
+                foreach (Vector2 c in l.Corners(0f))
+                {
+                    Vector2 p = c + l.Out * 0.05f;
+                    if (Mathf.Abs(SignalPlan.GroundAt(p.x, p.y) - l.Height) > 0.05f)
+                    {
+                        found.Add($"the landing at {l.Near} is not level at {p}");
+                        break;
+                    }
+                }
+        }
 
         static Vector2 Inside(Vector2 p) => new Vector2(Mathf.Clamp(p.x, -SignalPlan.Half, SignalPlan.Half), Mathf.Clamp(p.y, -SignalPlan.Half, SignalPlan.Half));
 

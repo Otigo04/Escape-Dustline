@@ -58,6 +58,11 @@ namespace Dustline.Raid
             float border = SignalGround.ToBorder(p);
             if (border > -SignalGround.FaceDepth - radius * 0.6f && border < radius + 0.4f)
                 return false;
+            if (SignalLayout.OnPier(p, radius + (low ? 0.2f : 0.8f)))
+                return false;
+            // nothing tall below the bridge
+            if (!low && SignalLayout.ToBridge(p) < SignalLayout.BridgeWidth * 0.5f + radius + 0.4f)
+                return false;
             if (SignalLayout.LakeShare(p.x, p.y) < 1f + (radius + 0.4f) / SignalLayout.LakeRadius.y)
                 return false;
             foreach (SignalPlan.Ramp r in SignalPlan.Ramps)
@@ -160,8 +165,9 @@ namespace Dustline.Raid
             }
             bool Put(string piece, Vector2 p, float room, float gap)
             {
+                // the needles are as tall as a house and lean
                 float radius = SignalKit.Radius(piece) * (piece == "Pine" ? 0.55f : 0.95f);
-                if (Crowded(p, radius + gap) || !Free(p, radius, room, IsLow(piece)))
+                if (Crowded(p, radius + gap + (piece == "Needle" ? 1.2f : 0f)) || !Free(p, radius, room, IsLow(piece)))
                     return false;
                 spots.Add(new PropSpot(piece, SignalLayout.On(p.x, p.y), Next(0f, 360f)));
                 Take(p, radius);
@@ -172,7 +178,7 @@ namespace Dustline.Raid
             foreach (SignalLayout.Spot s in SignalLayout.Props)
             {
                 Vector3 size = SignalKit.Sizes[s.Piece] * s.Scale;
-                if (s.Piece == "Bridge")
+                if (s.Piece == "Bridge" || s.Piece == "BridgeHead")
                     continue;
                 float thin = Mathf.Max(Mathf.Min(size.x, size.z) * 0.5f, 0.3f), half = Mathf.Max(size.x, size.z) * 0.5f;
                 float turn = (s.Yaw + (size.x >= size.z ? 90f : 0f)) * Mathf.Deg2Rad;

@@ -179,7 +179,7 @@ namespace Dustline.Raid
                 if (kind % 2 == 0)
                     P("Table", x - 0.6f, z - 0.4f, 12f);
                 else
-                    P("Sofa", x - 0.4f, z + 2.1f);
+                    P("Sofa", x - 1.2f, z + 2.1f);
                 if (kind == 1)
                     P("TapeMachine", x + 3.1f, z - 1.4f, 90f);
             }
@@ -187,7 +187,7 @@ namespace Dustline.Raid
             Home(-20f, 39f, 1);
             Home(-7f, 35f, 2);
             Home(-34f, 19.4f, 1);
-            Home(-6f, 16f, 2);
+            Home(-3.6f, 15f, 2);
             Home(57f, 108f, 2);
             Home(4f, 100f, 1);
             Home(2f, -66f, 0);
@@ -432,17 +432,18 @@ namespace Dustline.Raid
             P("ConcreteBlock", 102f, 56f, 80f);
             P("Fence", 100f, 48f, 170f);
 
-            // the bridge, one metre below the way, and its two gates
+            // the bridge, one metre below the way, between its two piers
             Vector2 way = BridgeTo - BridgeFrom;
             float yaw = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
+            Vector2 step = way.normalized;
+            float free = way.magnitude - PierOut * 2f;
             for (int i = 0; i < BridgePieces; i++)
             {
-                Vector2 at = BridgeFrom + way * ((i + 0.5f) / BridgePieces);
-                P("Bridge", at.x, at.y, yaw, 11f - SignalPlan.GroundAt(at.x, at.y), way.magnitude / BridgePieces / 8f);
+                Vector2 at = BridgeFrom + step * (PierOut + free * (i + 0.5f) / BridgePieces);
+                P("Bridge", at.x, at.y, yaw, 11f - SignalPlan.GroundAt(at.x, at.y), free / BridgePieces / 8f);
             }
-            Vector2 step = way.normalized;
-            P("BridgeHead", BridgeFrom.x - step.x * 0.4f, BridgeFrom.y - step.y * 0.4f, yaw);
-            P("BridgeHead", BridgeTo.x + step.x * 0.4f, BridgeTo.y + step.y * 0.4f, yaw + 180f);
+            P("BridgeHead", BridgeFrom.x, BridgeFrom.y, yaw, 8f - SignalPlan.GroundAt(BridgeFrom.x, BridgeFrom.y));
+            P("BridgeHead", BridgeTo.x, BridgeTo.y, yaw + 180f, 8f - SignalPlan.GroundAt(BridgeTo.x, BridgeTo.y));
             return list;
         }
     }

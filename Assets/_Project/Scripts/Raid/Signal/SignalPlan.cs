@@ -66,7 +66,7 @@ namespace Dustline.Raid
         {
             new[] { new Vector2(-120f, -22f), new Vector2(-90f, -28f), new Vector2(-72f, -44f), new Vector2(-56f, -66f), new Vector2(-40f, -72f), new Vector2(-20f, -84f), new Vector2(0f, -104f), new Vector2(6f, -120f) },
             new[] { new Vector2(-120f, 42f), new Vector2(-84f, 38f), new Vector2(-64f, 30f), new Vector2(-46f, 2f), new Vector2(-22f, -6f), new Vector2(4f, -16f), new Vector2(18f, -38f), new Vector2(44f, -48f), new Vector2(58f, -70f), new Vector2(68f, -112f), new Vector2(72f, -120f) },
-            new[] { new Vector2(-52f, 120f), new Vector2(-42f, 96f), new Vector2(-28f, 90f), new Vector2(-8f, 78f), new Vector2(4f, 44f), new Vector2(22f, 38f), new Vector2(44f, 30f), new Vector2(52f, 0f), new Vector2(60f, -8f), new Vector2(84f, -18f), new Vector2(100f, -40f), new Vector2(120f, -44f) },
+            new[] { new Vector2(-52f, 120f), new Vector2(-42f, 96f), new Vector2(-28f, 90f), new Vector2(-8f, 78f), new Vector2(4f, 44f), new Vector2(22f, 38f), new Vector2(50f, 37.5f), new Vector2(54f, 0f), new Vector2(60f, -8f), new Vector2(84f, -18f), new Vector2(100f, -40f), new Vector2(120f, -44f) },
             new[] { new Vector2(30f, 120f), new Vector2(40f, 96f), new Vector2(50f, 72f), new Vector2(58f, 56f), new Vector2(76f, 50f), new Vector2(96f, 40f), new Vector2(120f, 36f) }
         };
 

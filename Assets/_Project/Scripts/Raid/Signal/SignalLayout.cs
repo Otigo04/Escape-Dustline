@@ -71,14 +71,109 @@ namespace Dustline.Raid
 
         // ----- the wind bridge -----
 
-        // From the concert hall to the lake, four metres over the level between them.
-        public static readonly Vector2 BridgeFrom = new Vector2(24f, 38.6f), BridgeTo = new Vector2(51.6f, 4f);
-        public const int BridgePieces = 6;
+        // From the concert hall to the lake, four metres over the level between them. It crosses the border at both ends as steeply as
+        // the bend of the ravine allows; a stone pier carries each end, so no rock of the faces stands in the way.
+        public static readonly Vector2 BridgeFrom = new Vector2(26f, 37.93f), BridgeTo = new Vector2(52.61f, 13f);
+        public const int BridgePieces = 4;
         public const float BridgeWidth = 2.5f;
+        // the pier: half its width, half the way between its parapets, and how far it reaches back and out over the ravine
+        public const float PierHalf = 2.4f, PierOpen = 1.7f, PierBack = 2f, PierOut = 3.6f;
+
+        // metres to the middle line of the bridge
+        public static float ToBridge(Vector2 p)
+        {
+            Vector2 way = BridgeTo - BridgeFrom;
+            return Vector2.Distance(p, BridgeFrom + way * Mathf.Clamp01(Vector2.Dot(p - BridgeFrom, way) / way.sqrMagnitude));
+        }
+
+        // Is this point on one of the two piers, or closer to it than room?
+        public static bool OnPier(Vector2 p, float room = 0f)
+        {
+            Vector2 way = (BridgeTo - BridgeFrom).normalized, side = new Vector2(way.y, -way.x);
+            foreach (var (at, sign) in new[] { (BridgeFrom, 1f), (BridgeTo, -1f) })
+            {
+                float along = Vector2.Dot(p - at, way) * sign;
+                if (along > -PierBack - room && along < PierOut + room && Mathf.Abs(Vector2.Dot(p - at, side)) < PierHalf + room)
+                    return true;
+            }
+            return false;
+        }
 
         // ----- ways -----
 
-        public static readonly Road[] Roads =
+        // From both ends of a ramp straight on for LandingLength: as wide as the ramp there, as wide as the way at the far end. Ways meet
+        // the far end, so none of them crosses the ramp or leaves a wedge of grass before it.
+        public const float LandingLength = 3.4f;
+
+        public readonly struct Landing
+        {
+            public readonly Vector2 Near, Out;
+            public readonly float Width, FarWidth, Height;
+            public readonly bool Street;
+
+            public Landing(Vector2 near, Vector2 way, float width, float farWidth, float height, bool street)
+            {
+                Near = near;
+                Out = way;
+                Width = width;
+                FarWidth = farWidth;
+                Height = height;
+                Street = street;
+            }
+
+            public Vector2 Far => Near + Out * LandingLength;
+
+            // clockwise from above; more: how much wider on each side
+            public Vector2[] Corners(float more)
+            {
+                var side = new Vector2(Out.y, -Out.x);
+                return new[] { Near - side * (Width * 0.5f), Far - side * (FarWidth * 0.5f + more), Far + side * (FarWidth * 0.5f + more), Near + side * (Width * 0.5f) };
+            }
+        }
+
+        static (Vector2 near, Vector2 way, float height)[] Ends(SignalPlan.Ramp r)
+        {
+            Vector2 up = r.AlongX ? Vector2.right : Vector2.up;
+            Vector3 foot = r.At(0f), top = r.At(SignalPlan.Ramp.Length);
+            return new[] { (new Vector2(foot.x, foot.z), -up, foot.y), (new Vector2(top.x, top.z), up, top.y) };
+        }
+
+        static Road[] Meet(Road[] roads)
+        {
+            foreach (Road road in roads)
+                foreach (int i in new[] { 0, road.Points.Length - 1 })
+                    foreach (SignalPlan.Ramp r in SignalPlan.Ramps)
+                        foreach (var (near, way, _) in Ends(r))
+                            if (Vector2.Distance(road.Points[i], near) < 2.5f)
+                                road.Points[i] = near + way * LandingLength;
+            return roads;
+        }
+
+        static List<Landing> landings;
+
+        public static IReadOnlyList<Landing> Landings => landings ??= MakeLandings();
+
+        static List<Landing> MakeLandings()
+        {
+            var list = new List<Landing>();
+            foreach (SignalPlan.Ramp r in SignalPlan.Ramps)
+                foreach (var (near, way, height) in Ends(r))
+                {
+                    float width = 0f;
+                    bool street = false;
+                    foreach (Road road in Roads)
+                        if (Vector2.Distance(road.Points[0], near + way * LandingLength) < 0.1f || Vector2.Distance(road.Points[road.Points.Length - 1], near + way * LandingLength) < 0.1f)
+                        {
+                            width = Mathf.Max(width, road.Width);
+                            street |= road.Kind == RoadKind.Street;
+                        }
+                    if (width > 0f)
+                        list.Add(new Landing(near, way, r.Width - 0.6f, width, height, street));
+                }
+            return list;
+        }
+
+        public static readonly Road[] Roads = Meet(new[]
         {
             // the foot
             new Road("pass", RoadKind.Street, 6f, -152f, -106f, -124f, -104f, -100f, -99f, -91f, -88f, -80f, -72f, -76f, -53f),
@@ -87,7 +182,7 @@ namespace Dustline.Raid
             // the meadow
             new Road("farm_way", RoadKind.Path, 3.2f, -106f, -23f, -110f, -12f, -111f, 4f, -107f, 18f, -106f, 24f),
             new Road("meadow_road", RoadKind.Street, 5.4f, -76f, -36f, -72f, -28f, -60f, -26f, -50f, -31f, -40f, -29f, -32f, -18f),
-            new Road("farm_link", RoadKind.Path, 3f, -72f, -28f, -84f, -25f, -96f, -23f, -106f, -22f),
+            new Road("farm_link", RoadKind.Path, 3f, -72f, -28f, -84f, -25f, -98f, -23f, -107.4f, -17f),
             new Road("park_road", RoadKind.Street, 5f, -12f, -88f, -8f, -80f, 6f, -81f, 20f, -82f, 30f, -72f, 32f, -59f),
             new Road("park_east", RoadKind.Street, 5f, 20f, -82f, 38f, -88f, 42f, -98f, 49f, -100f),
             new Road("museum_way", RoadKind.Path, 3.2f, -8f, -80f, -21f, -66f, -20f, -46f, -26f, -30f, -32f, -18f),
@@ -105,8 +200,8 @@ namespace Dustline.Raid
             new Road("bunker_road", RoadKind.Path, 3.4f, -18f, 86f, -17f, 98f, -14f, 107f),
             new Road("ridge_way", RoadKind.Path, 3.4f, -17f, 94f, 2f, 88f, 20f, 82f, 36f, 80f, 40f, 87f),
             new Road("hall_road", RoadKind.Street, 4.4f, 14f, 42f, 15f, 48f, 25f, 50f, 38f, 49f, 41f, 62f, 40f, 74f, 40f, 87f),
-            new Road("bridge_hall", RoadKind.Path, 2.6f, 25f, 50f, 24f, 40f),
-            new Road("bridge_lake", RoadKind.Path, 2.6f, 52.6f, 2.8f, 58f, 1f, 65f, 0f),
+            new Road("bridge_hall", RoadKind.Path, 2.6f, 25f, 50f, 23.2f, 44f, 24.2f, 39.6f),
+            new Road("bridge_lake", RoadKind.Path, 2.6f, 54.4f, 11.3f, 57f, 11f, 60f, 13f),
             new Road("lake_way", RoadKind.Path, 3.4f, 66f, -8f, 65f, 0f, 60f, 8f, 60f, 22f, 66f, 30f, 70f, 37f),
             new Road("goat_way", RoadKind.Path, 3f, 65f, 0f, 84f, -2f, 98f, -4f, 106f, 8f, 106f, 22f),
             new Road("wind_way", RoadKind.Path, 3f, 108f, -41f, 107f, -26f, 98f, -14f, 98f, -4f),
@@ -114,7 +209,7 @@ namespace Dustline.Raid
             new Road("mast_west", RoadKind.Path, 3.2f, 40f, 104f, 52f, 101f, 62f, 92f, 74f, 88f),
             new Road("mast_road", RoadKind.Street, 5f, 70f, 54f, 73f, 64f, 80f, 74f),
             new Road("mast_east", RoadKind.Path, 3f, 106f, 39f, 107f, 54f, 98f, 68f, 93f, 76f),
-        };
+        });
 
         // ----- yards -----
 
@@ -158,7 +253,7 @@ namespace Dustline.Raid
             new Building("house_2", "House_B", -20f, 39f, 4f, 3.2f),
             new Building("house_3", "House_C", -7f, 35f, 4f, 3.2f),
             new Building("house_4", "House_B", -34f, 19.4f, 4f, 3.2f),
-            new Building("house_5", "House_A", -6f, 16f, 4f, 3.2f),
+            new Building("house_5", "House_A", -3.6f, 15f, 4f, 3.2f),
             new Building("school", "School", -17.4f, 13f, 5.5f, 3.5f),
             new Building("relay", "RelayHall", 40f, -15f, 11f, 7.4f),
             new Building("balloon_hall", "BalloonHall", 108f, -110f, 5.4f, 6f),

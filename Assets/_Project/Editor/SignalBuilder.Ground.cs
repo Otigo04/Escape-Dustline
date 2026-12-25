@@ -49,6 +49,11 @@ namespace Dustline.EditorTools
                 edge.Way(r, width + 1.1f);
                 (r.Kind == RoadKind.Street ? road : path).Way(r, width);
             }
+            foreach (Layout.Landing l in Layout.Landings)
+            {
+                edge.Piece(l.Corners(0.55f));
+                (l.Street ? road : path).Piece(l.Corners(0f));
+            }
             edge.Lay(level, "Ground Way Edge", WayEdge, Mat("Signal_Edge", new Color(0.61f, 0.59f, 0.45f)));
             path.Lay(level, "Ground Paths", PathHeight, Mat("Signal_Path", new Color(0.7f, 0.65f, 0.52f)));
             road.Lay(level, "Ground Road", RoadHeight, Mat("Signal_Road", new Color(0.65f, 0.61f, 0.53f)));
@@ -244,6 +249,9 @@ namespace Dustline.EditorTools
                 foreach (int i in t)
                     triangles.Add(from + i);
             }
+
+            // a convex piece, clockwise seen from above
+            public void Piece(Vector2[] corners) => Add(corners.Select(c => new Vector3(c.x, 0f, c.y)).ToArray(), Enumerable.Range(2, corners.Length - 2).SelectMany(i => new[] { 0, i - 1, i }).ToArray());
 
             // an ellipse with an uneven edge; rough 0.1: up to a tenth in and out
             public void Blob(Vector2 at, Vector2 radius, int corners, float rough, System.Random random)

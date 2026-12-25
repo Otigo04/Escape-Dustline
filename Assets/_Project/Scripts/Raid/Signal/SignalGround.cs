@@ -163,6 +163,9 @@ namespace Dustline.Raid
                 surface.Add(quad.Reverse().ToArray());
             }
 
+            foreach (bool east in new[] { true, false })
+                foreach (var (at, level) in Steps(east).Skip(1))
+                    Wall(east ? new Vector3(H, 0f, at) : new Vector3(at, 0f, H), east ? new Vector3(H + Beyond, 0f, at) : new Vector3(at, 0f, H + Beyond), (level - 1) * Up, (level - 1) * Up, level * Up, level * Up);
             foreach (var run in Runs(0f))
                 Wall(run.a, run.b, run.a.y, run.a.y, run.a.y + Up, run.a.y + Up);
             foreach (SignalPlan.Ramp r in SignalPlan.Ramps)
@@ -193,7 +196,7 @@ namespace Dustline.Raid
                     bool Open(int k)
                     {
                         Vector2 p = Vector2.Lerp(line[i - 1], line[i], (k + 0.5f) / steps);
-                        return SignalPlan.Ramps.Any(r => r.Level == edge && Grown(Below(r), room).Contains(p));
+                        return SignalPlan.Ramps.Any(r => r.Level == edge && Grown(Below(r), room).Contains(p)) || room > 0f && SignalLayout.OnPier(p, room);
                     }
                     int from = -1;
                     for (int k = 0; k <= steps; k++)
@@ -255,7 +258,25 @@ namespace Dustline.Raid
                     list.Add(new Placed("CliffPost", new Vector3(p.x, edge * Up, p.y) + down * 0.45f, YawOf(down), Vector3.one));
                 }
             }
+            foreach (SignalPlan.Ramp r in SignalPlan.Ramps)
+                Sides(r, list);
             return list;
+        }
+
+        // Rock against the bare sides of a ramp: outside where it stands over the ground, in the cut where the ground stands over it.
+        static void Sides(SignalPlan.Ramp r, List<Placed> list)
+        {
+            const float Step = 2f, Least = 0.5f;
+            foreach (float sign in new[] { -1f, 1f })
+                for (float d = Step * 0.5f; d < SignalPlan.Ramp.Length; d += Step)
+                {
+                    Vector3 side = (r.AlongX ? Vector3.forward : Vector3.right) * sign, at = r.At(d) + side * (r.Width * 0.5f + 0.3f), beside = at + side * 0.3f;
+                    float ground = SignalPlan.LevelAt(beside.x, beside.z) * Up, open = Mathf.Abs(at.y - ground);
+                    if (open < Least)
+                        continue;
+                    bool over = at.y > ground;
+                    list.Add(new Placed("RampSide", new Vector3(at.x, Mathf.Min(at.y, ground) - (over ? 0f : 0.2f), at.z), YawOf(over ? side : -side), new Vector3(1f, (open + (over ? 0.1f : 0.3f)) / Up, 1f)));
+                }
         }
 
         public static List<Solid> Solids()
@@ -278,11 +299,25 @@ namespace Dustline.Raid
             Vector2 span = SignalLayout.BridgeTo - SignalLayout.BridgeFrom, side = new Vector2(span.y, -span.x).normalized;
             Vector2 half = (SignalLayout.BridgeFrom + SignalLayout.BridgeTo) * 0.5f;
             float turn = Mathf.Atan2(span.x, span.y) * Mathf.Rad2Deg;
-            list.Add(new Solid(BridgeDeck, new Vector3(half.x, BridgeHeight - 0.1f, half.y), new Vector3(SignalLayout.BridgeWidth, 0.2f, span.magnitude + 1.2f), turn));
+            list.Add(new Solid(BridgeDeck, new Vector3(half.x, BridgeHeight - 0.1f, half.y), new Vector3(SignalLayout.BridgeWidth, 0.2f, span.magnitude - SignalLayout.PierOut * 2f + 0.4f), turn));
+            Vector2 step = span.normalized;
+            foreach (var (at, way) in new[] { (SignalLayout.BridgeFrom, step), (SignalLayout.BridgeTo, -step) })
+            {
+                const float Length = SignalLayout.PierBack + SignalLayout.PierOut, Wall = SignalLayout.PierHalf - SignalLayout.PierOpen;
+                Vector2 middle = at + way * ((SignalLayout.PierOut - SignalLayout.PierBack) * 0.5f), front = at + way * (SignalLayout.PierOut - 0.2f);
+                // walked on, it ends level with the upper ground
+                list.Add(new Solid(BridgeDeck, new Vector3(middle.x, BridgeHeight - Up * 0.5f, middle.y), new Vector3(SignalLayout.PierHalf * 2f, Up, Length), turn));
+                foreach (float sign in new[] { -1f, 1f })
+                {
+                    Vector2 parapet = middle + side * (sign * (SignalLayout.PierOpen + Wall * 0.5f)), gap = front + side * (sign * (SignalLayout.PierOpen + SignalLayout.BridgeWidth * 0.5f) * 0.5f);
+                    list.Add(new Solid("parapet", new Vector3(parapet.x, BridgeHeight + GuardHeight * 0.5f, parapet.y), new Vector3(Wall, GuardHeight, Length), turn));
+                    list.Add(new Solid("gate", new Vector3(gap.x, BridgeHeight + GuardHeight * 0.5f, gap.y), new Vector3(SignalLayout.PierOpen - SignalLayout.BridgeWidth * 0.5f, GuardHeight, 0.4f), turn));
+                }
+            }
             foreach (float sign in new[] { -1f, 1f })
             {
                 Vector2 rope = half + side * (sign * (SignalLayout.BridgeWidth * 0.5f + 0.1f));
-                list.Add(new Solid("rope", new Vector3(rope.x, BridgeHeight + GuardHeight * 0.5f, rope.y), new Vector3(0.2f, GuardHeight, span.magnitude - 1f), turn));
+                list.Add(new Solid("rope", new Vector3(rope.x, BridgeHeight + GuardHeight * 0.5f, rope.y), new Vector3(0.2f, GuardHeight, span.magnitude - SignalLayout.PierOut * 2f), turn));
             }
             return list;
         }
@@ -293,13 +328,13 @@ namespace Dustline.Raid
         // Beside a ramp it goes down to the lower ground or down into the ramp: a thin wall wherever that is more than a step.
         static void Rails(SignalPlan.Ramp r, List<Solid> list)
         {
-            const float Thick = 0.3f;
+            const float Thick = 0.7f;
             Vector3 across = r.AlongX ? Vector3.forward : Vector3.right;
             foreach (float sign in new[] { -1f, 1f })
                 for (float d = 0f; d < SignalPlan.Ramp.Length - 0.01f; d += RailStep)
                 {
                     Vector3 middle = r.At(d + RailStep * 0.5f) + across * (sign * (r.Width * 0.5f + Thick * 0.5f));
-                    Vector3 beside = middle + across * (sign * 0.3f);
+                    Vector3 beside = middle + across * (sign * 0.1f);
                     float ground = SignalPlan.LevelAt(beside.x, beside.z) * Up, from = r.At(d).y, to = r.At(d + RailStep).y;
                     if (Mathf.Max(Mathf.Abs(from - ground), Mathf.Abs(to - ground)) < 0.35f)
                         continue;
@@ -316,7 +351,7 @@ namespace Dustline.Raid
             if (Mathf.Abs(cross) > 0.01f && Mathf.RoundToInt(a.y / Up) == 2)
             {
                 float t = ((p.x - from.x) * way.y - (p.y - from.y) * way.x) / cross, u = ((p.x - from.x) * line.y - (p.y - from.y) * line.x) / cross;
-                if (t > 0f && t < 1f && u > 0f && u < 1f)
+                if (t > 0f && t < 1f && u > -0.02f && u < 1.02f)
                     cuts.Add(t);
             }
             if (cuts.Count == 0)
@@ -325,7 +360,7 @@ namespace Dustline.Raid
                 yield break;
             }
             // the bridge crosses the border at an angle
-            float room = SignalLayout.BridgeWidth * 0.5f / Mathf.Abs(cross / line.magnitude / way.magnitude) / line.magnitude;
+            float room = SignalLayout.PierOpen / Mathf.Abs(cross / line.magnitude / way.magnitude) / line.magnitude;
             if (cuts[0] - room > 0.01f)
                 yield return (a, Vector3.Lerp(a, b, cuts[0] - room));
             if (cuts[0] + room < 0.99f)
@@ -338,6 +373,21 @@ namespace Dustline.Raid
         public static readonly Rect Shelf = new Rect(-154f, -113.5f, 34f, 17f);
         public const float CloudHeight = -7f, Beyond = 34f;
 
+        // Where the levels begin along the eastern (z) and the northern border (x).
+        static List<(float at, int level)> Steps(bool east)
+        {
+            var steps = new List<(float, int)>();
+            int last = -1;
+            for (float d = -H + 0.05f; d < H; d += 0.1f)
+            {
+                int level = east ? SignalPlan.LevelAt(H - 0.01f, d) : SignalPlan.LevelAt(d, H - 0.01f);
+                if (level != last)
+                    steps.Add((last < 0 ? -H : d, level));
+                last = level;
+            }
+            return steps;
+        }
+
         // The ground that goes on behind the northern and the eastern border, and below the pass road.
         public static Surface Outside()
         {
@@ -345,10 +395,18 @@ namespace Dustline.Raid
             void Quad(float x0, float z0, float x1, float z1, float y) =>
                 surface.Add(new[] { new Vector3(x0, y, z0), new Vector3(x0, y, z1), new Vector3(x1, y, z1), new Vector3(x1, y, z0) });
             Quad(Shelf.xMin, Shelf.yMin, Shelf.xMax, Shelf.yMax, 0f);
-            for (float d = -H; d < H; d += 4f)
+            foreach (bool east in new[] { true, false })
             {
-                Quad(H, d, H + Beyond, d + 4f, SignalPlan.LevelAt(H - 0.1f, d + 2f) * Up);
-                Quad(d, H, d + 4f, H + Beyond, SignalPlan.LevelAt(d + 2f, H - 0.1f) * Up);
+                float from = -H, y = 0f;
+                foreach (var (at, level) in Steps(east).Append((H, 0)))
+                {
+                    if (at > from && east)
+                        Quad(H, from, H + Beyond, at, y);
+                    else if (at > from)
+                        Quad(from, H, at, H + Beyond, y);
+                    from = at;
+                    y = level * Up;
+                }
             }
             Quad(H, H, H + Beyond, H + Beyond, (SignalPlan.Levels - 1) * Up);
             return surface;
@@ -378,6 +436,15 @@ namespace Dustline.Raid
             }
             for (float x = Shelf.xMin + 3f; x < Shelf.xMax; x += FaceWidth)
                 Face(new Vector2(x, Shelf.yMin), Vector3.back, 0f, 2);
+
+            // the borders of the levels go on behind the map
+            foreach (bool east in new[] { true, false })
+                foreach (var (at, level) in Steps(east).Skip(1))
+                    for (float far = 3f; far < Beyond; far += FaceWidth)
+                    {
+                        Vector2 middle = east ? new Vector2(H + far, at) : new Vector2(at, H + far);
+                        list.Add(new Placed(SignalDressing.Hash(new Vector3(middle.x, 0f, middle.y)) < 0.5f ? "Cliff_A" : "Cliff_B", new Vector3(middle.x, (level - 1) * Up, middle.y), YawOf(east ? Vector3.back : Vector3.left), Vector3.one));
+                    }
 
             var random = new System.Random(SignalDressing.Seed + 5);
             float Next(float a, float b) => a + (float)random.NextDouble() * (b - a);

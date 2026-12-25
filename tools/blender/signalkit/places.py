@@ -522,20 +522,29 @@ def bridge(r):
         held(s(r, (e * 1.0, .87, -4), (e * 1.0, .87, 4), .1, "iron_d"))
         held(tube(r, [(e * 1.32, 2.15, -4), (e * 1.32, 2.05, 0), (e * 1.32, 2.15, 4)], .045, "steel_l", 5))
         for i in range(5):
-            z = -3.8 + i * 1.9
+            z = -3.72 + i * 1.86
             held(s(r, (e * 1.1, .87, z), (e * 1.32, 2.12, z), .04, "steel"))
         for i in range(6):
             z = -3.4 + i * 1.3 + (.4 if e > 0 else 0)
-            held(bx(r, (.02, .28, .2), (e * 1.33, 1.94, z), ("cloth_r", "cloth_w", "cloth_b", "cloth_g")[i % 4], rot=(g.uniform(-15, 15), 0, 0)))
+            held(bx(r, (.02, .28, .2), (e * 1.352, 1.94, z), ("cloth_r", "cloth_w", "cloth_b", "cloth_g")[i % 4], rot=(g.uniform(-15, 15), 0, 0)))
 
 
-@prop("Signal_BridgeHead", (4.2, 3.24, 1.08), 420, centre=False)
+@prop("Signal_BridgeHead", (4.95, 7.34, 6.06), 1700, centre=False)
 def bridge_head(r):
-    for e in (-1, 1):
-        s(r, (e * 1.5, 0, 0), (e * 1.4, 3.2, 0), .32, "wood_d")
-        rock(r, (e * 1.65, 0, .3), (.9, .8, 1.0), 520 + e, 6)
-        s(r, (e * 1.4, 2.9, 0), (e * 1.5, .1, .85), .06, "steel_l")
-        col(r, "Post", (.5, 3, .5), (e * 1.5, 1.5, 0))
-    beam(r, (-1.9, 3.1, 0), (1.9, 3.1, 0), .26, .28, "wood wood_l wood_d")
-    held(bx(r, (1.6, .5, .08), (0, 2.6, -.05), "wood_l"))
-    text(r, "ONE BY ONE", (0, 2.6, -.1), (0, 0, -1), .09, "red_d")
+    """Stone pier at an end of the wind bridge, z runs out over the ravine. The border of the upper level crosses it at z 0; its top
+    lies 4 m above the foot, level with the upper ground, and the bridge begins at z 3.6."""
+    g = random.Random(12)
+    bx(r, (4.4, 3.9, 5.7), (0, 1.95, .7), "rock_d")
+    for e in (-1, 1):                                # flanks and front of set stone, a parapet on top of the flanks
+        for i in range(4):
+            slab(r, (e * 2.08, 0, -1.45 + i * 1.45), (.8, 4.62 + g.uniform(-.12, .16), 1.6), 540 + i + 8 * e, 6, top=.9, tilt=.04)
+        slab(r, (e * .95, 0, 3.3), (1.9, 3.86, .8), 560 + e, 6, top=.94, tilt=.03)
+    for i in range(14):                              # planks from the path to the first board of the bridge
+        held(bx(r, (3.2 + g.uniform(-.08, .08), .09, .39), (g.uniform(-.04, .04), 4.0, -1.72 + i * .41), g.choice(("wood", "wood_m", "wood_d", "wood_l")), rot_y=g.uniform(-1.5, 1.5)))
+    for e in (-1, 1):                                # the gate
+        s(r, (e * 1.85, 3.78, 2.9), (e * 1.75, 7.3, 2.9), .32, "wood_d")
+        s(r, (e * 1.75, 7.0, 2.9), (e * 1.95, 4.5, -.4), .06, "steel_l")
+        s(r, (e * 1.78, 6.15, 2.95), (e * 1.32, 6.15, 3.62), .05, "steel_l")
+    beam(r, (-2.2, 7.2, 2.9), (2.2, 7.2, 2.9), .26, .28, "wood wood_l wood_d")
+    held(bx(r, (1.6, .5, .08), (0, 6.75, 2.84), "wood_l"))
+    text(r, "ONE BY ONE", (0, 6.75, 2.79), (0, 0, -1), .09, "red_d")

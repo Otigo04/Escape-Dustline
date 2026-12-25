@@ -42,13 +42,14 @@ static class Program
         json.Append(",\"props\":" + List(SignalLayout.Props, s => Piece(s.Piece, s.Position, s.Yaw, Vector3.one * s.Scale)));
         json.Append(",\"dressing\":" + List(SignalDressing.Generate(), s => Piece(s.Piece, s.Position, s.Yaw, Vector3.one * SignalDressing.Scale(s))));
         json.Append(",\"ramps\":" + List(SignalPlan.Ramps, r => $"[\"{r.Id}\",{(r.AlongX ? 1 : 0)},{V(r.At(0f))},{N(r.Width)}]"));
+        json.Append(",\"landings\":" + List(SignalLayout.Landings, l => $"[{(l.Street ? 1 : 0)},{N(l.Height)},{List(l.Corners(0f).Concat(l.Corners(0.55f)), c => $"[{N(c.x)},{N(c.y)}]")}]"));
         json.Append(",\"lake\":[" + string.Join(",", new[] { SignalLayout.LakeCenter.x, SignalLayout.LakeCenter.y, SignalLayout.LakeRadius.x, SignalLayout.LakeRadius.y }.Select(N)) + "]");
         json.Append(",\"roads\":" + List(SignalLayout.Roads, r =>
         {
             var points = new List<Vector3>();
-            for (float d = 0f; d < r.Length; d += 1f)
+            for (float d = 0f; d < r.Length + 0.6f; d += 1f)
             {
-                r.Sample(d, out Vector2 at, out _);
+                r.Sample(Mathf.Min(d, r.Length), out Vector2 at, out _);
                 points.Add(new Vector3(at.x, SignalPlan.GroundAt(at.x, at.y), at.y));
             }
             return $"[\"{r.Id}\",{N(r.Width)},{(r.Kind == RoadKind.Street ? 1 : 0)},{List(points, V)}]";

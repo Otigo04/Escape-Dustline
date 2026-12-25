@@ -1,6 +1,8 @@
 """Draws Signal Mountain from the JSON of tools/signal/dump.sh, without the Unity editor.
 
-    blender -b --factory-startup --python tools/signal/preview.py -- <signal.json> <out.png> [--at=x,z] [--size metres] [--roofs 0] [--res 1600x1000] [--top]
+    blender -b --factory-startup --python tools/signal/preview.py -- <signal.json> <out.png> [--at=x,z] [--size metres] [--roofs 0] [--res 1600x1000] [--top] [--shots=name:x,y,z;...]
+
+--shots draws many places in one go: out.png becomes out_<name>.png, y is the height looked at.
 
 Camera like in the game: from (-x, -z), 50 degrees down. The models are the exported FBX files of Art/Models/Signal.
 """
@@ -53,6 +55,10 @@ def strip(name, pts, width, lift, material):
         if i:
             k = i * 2
             t += [k - 2, k, k - 1, k - 1, k, k + 1]
+    for p in (pts[0], pts[-1]):                      # round ends, as in the game
+        k = len(v)
+        v += [(p[0], p[1] + lift, p[2])] + [(p[0] + math.cos(math.pi * q / 8) * width / 2, p[1] + lift, p[2] + math.sin(math.pi * q / 8) * width / 2) for q in range(16)]
+        t += [z for q in range(16) for z in (k, k + 1 + (q + 1) % 16, k + 1 + q)]
     return mesh(name, v, t, material)
 
 
@@ -66,6 +72,7 @@ def main():
     ap.add_argument("--res", default="1600x1000")
     ap.add_argument("--samples", type=int, default=16)
     ap.add_argument("--top", action="store_true")
+    ap.add_argument("--shots", default="")
     words = sys.argv[sys.argv.index("--") + 1:]
     # argparse takes "-18,26" for an option
     for i in range(len(words) - 1, 0, -1):
@@ -74,7 +81,8 @@ def main():
     a = ap.parse_args(words)
     data = json.load(open(a.data))
     cx, cz = (float(q) for q in a.at.split(","))
-    near = lambda p: abs(p[0] - cx) < a.size * .9 and abs(p[2] - cz) < a.size * .9
+    shots = [(name, *(float(q) for q in at.split(","))) for name, at in (w.split(":") for w in a.shots.split(";") if w)] or [("", cx, 8, cz)]
+    near = lambda p: any(abs(p[0] - x) < a.size * .9 and abs(p[2] - z) < a.size * .9 for _, x, _, z in shots)
     lp.reset()
     for i, level in enumerate(data["levels"]):
         mesh(f"Level{i}", level["v"], level["t"], mat(f"Ground{i}", GROUND[i]))
@@ -96,6 +104,9 @@ def main():
     for i, (name, width, street, pts) in enumerate(data["roads"]):
         strip(name + "_edge", pts, width + 1.1, .02 + .001 * i, mat("RoadEdge", "#9C9674"))
         strip(name, pts, width, .06 + .001 * i, mat("Road", "#A59C88") if street else mat("Path", "#B3A684"))
+    for i, (street, y, c) in enumerate(data["landings"]):
+        for name, pts, lift, m in (("LandingEdge", c[4:], .019, mat("RoadEdge", "#9C9674")), ("Landing", c[:4], .11, mat("Road", "#A59C88") if street else mat("Path", "#B3A684"))):
+            mesh(name, [(p[0], y + lift + .0002 * i, p[1]) for p in pts], [0, 1, 2, 0, 2, 3], m)
     for i, (at, rx, rz, paved, rings) in enumerate(data["yards"]):
         def disc(name, k0, k1, lift, m, n=48):
             pts = [(at[0] + math.cos(2 * math.pi * q / n) * rx * k, at[1] + lift + .001 * i, at[2] + math.sin(2 * math.pi * q / n) * rz * k) for k in (k0, k1) for q in range(n)]
@@ -176,7 +187,6 @@ def main():
     e = math.radians(89.9 if a.top else 50)
     s = 0 if a.top else math.sqrt(.5)
     fwd = Vector(U(s * math.cos(e), -math.sin(e), (1 if a.top else s) * math.cos(e)))
-    cam.location = Vector(U(cx, 8, cz)) - fwd * 700
     cam.rotation_euler = fwd.to_track_quat('-Z', 'Y').to_euler()
     ids = [i.identifier for i in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
     for eng in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
@@ -189,9 +199,11 @@ def main():
     sc.eevee.use_shadows = True
     sc.view_settings.view_transform = 'Standard'
     sc.render.resolution_x, sc.render.resolution_y = (int(q) for q in a.res.split("x"))
-    sc.render.filepath = a.out
-    bpy.ops.render.render(write_still=True)
-    print("PREVIEW", a.out, count, "faces")
+    for name, x, y, z in shots:
+        cam.location = Vector(U(x, y, z)) - fwd * 700
+        sc.render.filepath = a.out[:-4] + "_" + name + ".png" if name else a.out
+        bpy.ops.render.render(write_still=True)
+        print("PREVIEW", sc.render.filepath, count, "faces")
 
 
 main()

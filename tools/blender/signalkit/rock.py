@@ -62,6 +62,14 @@ def cliff_post(r):
     rock(r, (-.2, 0, -1.35), (.7, .45, .5), 204, 5)
 
 
+@prop("Signal_RampSide", (2.35, 4.1, .95), 260, centre=False)
+def ramp_side(r):
+    """Two metres of rock against the bare side of a ramp, front -z. Scaled in height to what is open there."""
+    slab(r, (-.6, 0, -.05), (1.25, 4.1, .72), 211, 6)
+    slab(r, (.55, 0, -.02), (1.2, 3.9, .8), 212, 6)
+    slab(r, (.0, 0, -.3), (.9, 2.3, .5), 213, 5, top=.74, tilt=.12)
+
+
 def curb(r, half, seed, step=1.35):
     """Boulders along both sides of a slope of 4 m over 16 m."""
     g = random.Random(seed)
