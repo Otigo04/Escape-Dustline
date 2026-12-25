@@ -194,3 +194,29 @@ def cairn(r):
         y += h
     s(r, (.0, 1.2, 0), (.05, 1.62, 0), .035, "wood")
     held(bx(r, (.26, .16, .02), (.19, 1.52, 0), "cloth_r"))
+
+
+# ================================================================ around the map
+
+@prop("Signal_Peak_A", (17, 17, 13), 420, centre=False)
+def peak_a(r):
+    """The mountains behind the northern and the eastern border."""
+    slab(r, (0, 0, 1), (11, 17, 9), 701, 8, top=.3, tilt=.4, lean=(1.2, .4))
+    slab(r, (-4.8, 0, -.6), (7.5, 11, 7.5), 702, 7, top=.34, tilt=.4)
+    slab(r, (4.8, 0, -1.2), (7, 8, 7), 703, 7, top=.4, tilt=.4)
+    slab(r, (-.8, 0, -4), (6, 5, 5), 704, 6, top=.5, tilt=.3)
+
+
+@prop("Signal_Peak_B", (18, 12, 12), 420, centre=False)
+def peak_b(r):
+    slab(r, (-2.4, 0, 1), (10, 12, 8), 711, 8, top=.34, tilt=.4)
+    slab(r, (4.4, 0, .3), (8.5, 9, 8), 712, 7, top=.36, tilt=.4, lean=(.6, 0))
+    slab(r, (.8, 0, -3.4), (7, 4.4, 5), 713, 6, top=.5, tilt=.3)
+    slab(r, (-6.6, 0, -1.6), (5, 5.5, 5), 714, 6, top=.45, tilt=.3)
+
+
+@prop("Signal_Cloud", (22, 4, 13), 420, centre=False)
+def cloud(r):
+    """One wave of the sea of clouds."""
+    for i, (x, z, R, h) in enumerate(((0, 0, 5.4, 4.2), (-6, .8, 4.2, 3.0), (6.2, -.4, 4.4, 3.3), (-2.6, -3.6, 3.6, 2.4), (3.4, 3.4, 3.8, 2.7), (-9, -1.2, 2.4, 1.7), (9.4, 1.4, 2.3, 1.6))):
+        rev(r, [(0, R), (h * .45, R * .93), (h * .82, R * .6), (h, 0)], (x, 0, z), "cloud_d cloud", 9, tone=lambda j, k: 0 if j == 0 else 1)

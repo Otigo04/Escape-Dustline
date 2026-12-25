@@ -28,7 +28,7 @@ C = dict(mk.C, rock="#6F7C8A", rock_d="#4A5563", rock_l="#94A1AC", rock_m="#7F8C
          steel="#77828A", steel_d="#4B555D", steel_l="#A5B0B5", iron="#5C6770", iron_d="#363E46", iron_l="#8B979D", rust="#9C5A36", rust_d="#6D3C24", rust_l="#C07C4D", copper="#B5713C", copper_l="#DB9A5C", copper_d="#7D4A25",
          wood="#8A6544", wood_d="#5D432D", wood_l="#B28C60", wood_m="#9C7650", teal="#3F7C7E", teal_d="#29565A", teal_l="#6FA6A3", navy="#33475E", navy_d="#223143", navy_l="#54708C", mustard="#CE9B3A", mustard_d="#946921",
          mustard_l="#E9C26A", cloth_r="#A84A3C", cloth_g="#D3A34B", cloth_b="#4F7390", cloth_w="#E2D9C2", rope="#BFA376", rubber="#33363B", tire="#2B2D31", glass="#7FA9B8", glass_d="#3A5666", glass_l="#B7D6DB", black="#20242A",
-         ceramic="#7B3F2C", ceramic_l="#A85D42", paper="#EDE4CB", water="#4E8CA0", water_l="#9FD0D6", tape="#4A3428", tape_l="#6E5040", bark="#6B5646")
+         ceramic="#7B3F2C", ceramic_l="#A85D42", paper="#EDE4CB", water="#4E8CA0", water_l="#9FD0D6", tape="#4A3428", tape_l="#6E5040", bark="#6B5646", cloud="#F3F4F2", cloud_d="#D3DBE3")
 GLOW = dict(glow_red="#FF4A2E", glow_amber="#FFB24E", glow_white="#FFF3D6", glow_green="#7BE59A", glow_blue="#6FD0FF", lamp="#FFC46B")
 
 

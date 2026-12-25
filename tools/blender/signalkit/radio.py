@@ -41,6 +41,7 @@ def mast(r):
         c(r, .1, 3.0, (math.cos(a) * 1.35, 46.2, math.sin(a) * 1.35), "white" if i % 2 else "red_l", 6)
         s(r, (0, 45.25, 0), (math.cos(a) * 1.35, 45.25, math.sin(a) * 1.35), .1, "steel_d")
     # the needle
+    b(r, (1.9, .14, 1.9), (0, 49.36, 0), ST, bevel=0)
     c(r, .5, 1.0, (0, 49.6, 0), ST, 10)
     for i, (y, h, q) in enumerate(((50, 3.6, .3), (53.6, 3.4, .24), (57, 3.0, .17), (60, 1.9, .09))):
         c(r, q, h, (0, y + h / 2, 0), "white" if i % 2 else "red", 8)
@@ -140,7 +141,7 @@ def dish_m(r):
     b(r, (.6, 1.1, .4), (.0, 1.5, -.55), ST, bevel=0)
     p = grp("set", r, (0, 3.3, 0), rot=(-42, 0, 0))
     b(p, (.9, .9, .9), (0, .1, 0), "steel_d steel steel_l", bevel=0)
-    q = grp("set", p, (0, .75, 0))
+    q = grp("set", p, (0, .6, 0))
     bowl(q, 2.8, 1.0, n=16)
     dish_back(q, 2.8, 1.0, 8)
     feed(q, 2.8, 1.0, 2.0, "navy")
@@ -234,6 +235,7 @@ def searchlight(r):
         s(t, (e * .55, .18, 0), (e * .78, 1.1, 0), .13, "mustard")
     p = pivot(t, "Anim_Tilt", (0, 1.1, 0))
     axle(c(p, .62, 1.0, (0, 0, 0), "steel_d steel_l", 12, "z"))
+    axle(c(p, .1, 1.7, (0, 0, 0), "steel_l", 6, "x"))
     rev(p, [(0, .62), (.1, .7), (.2, .7), (.2, .56)], (0, 0, -.68), "steel_l steel", 12, rot=(90, 0, 0))
     c(p, .3, .3, (0, 0, .6), "steel_d", 8, "z")
     l = group(p, "Light_Beam")

@@ -1,0 +1,117 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Dustline.Raid
+{
+    // The pieces of Signal Mountain (tools/blender/signalkit, one FBX each in Folder) with the sizes measured in the models:
+    // width, height, depth. Written from the report of make_signal_kit.py.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public static class SignalKit
+    {
+        public const string Folder = "Assets/_Project/Art/Models/Signal";
+
+        public static readonly Dictionary<string, Vector3> Sizes = new Dictionary<string, Vector3>
+        {
+            { "Cliff_A", new Vector3(7.26f, 4.16f, 2.61f) },
+            { "Cliff_B", new Vector3(6.7f, 4.16f, 2.6f) },
+            { "Cliff_C", new Vector3(6.81f, 4.12f, 2.59f) },
+            { "CliffPost", new Vector3(3.08f, 4.25f, 2.8f) },
+            { "Ramp", new Vector3(8.24f, 4.41f, 16.35f) },
+            { "Stairs", new Vector3(6.24f, 5.15f, 16.95f) },
+            { "Rock_A", new Vector3(1.4f, 0.9f, 1.2f) },
+            { "Rock_B", new Vector3(2.4f, 1.7f, 1.97f) },
+            { "Rock_C", new Vector3(3.6f, 2.6f, 2.95f) },
+            { "Needle", new Vector3(3.18f, 6.5f, 2.66f) },
+            { "Pine", new Vector3(2.45f, 4.75f, 2.44f) },
+            { "PineDead", new Vector3(2.05f, 3.6f, 0.9f) },
+            { "Heath", new Vector3(1.46f, 0.53f, 1.28f) },
+            { "Grass", new Vector3(0.83f, 0.58f, 0.78f) },
+            { "Flowers", new Vector3(0.71f, 0.37f, 0.58f) },
+            { "Cairn", new Vector3(1.15f, 1.62f, 1.06f) },
+            { "Mast", new Vector3(7.9f, 62.34f, 7.9f) },
+            { "WestDish", new Vector3(18.59f, 18.6f, 17.95f) },
+            { "Dish_M", new Vector3(5.6f, 6.47f, 4.45f) },
+            { "Dish_S", new Vector3(2.4f, 2.8f, 1.7f) },
+            { "DishWreck", new Vector3(4.9f, 2.58f, 4.91f) },
+            { "WireMast", new Vector3(3f, 11.7f, 2.4f) },
+            { "GuyAnchor", new Vector3(1.3f, 1.23f, 1.33f) },
+            { "Loudspeaker", new Vector3(1.89f, 4.93f, 1.89f) },
+            { "Searchlight", new Vector3(2.6f, 5.25f, 2.6f) },
+            { "Transmitter", new Vector3(3.4f, 3.7f, 2.2f) },
+            { "LinePylon", new Vector3(4.4f, 9.4f, 2.4f) },
+            { "LightningRod", new Vector3(1.6f, 7.97f, 1.6f) },
+            { "WeatherHut", new Vector3(1.16f, 2.26f, 1.04f) },
+            { "Anemometer", new Vector3(1.13f, 5.23f, 1.12f) },
+            { "RainGauge", new Vector3(0.6f, 1.28f, 0.6f) },
+            { "BalloonWeather", new Vector3(2.6f, 6.1f, 2.54f) },
+            { "RadarTower", new Vector3(4.1f, 9.31f, 4.1f) },
+            { "CableDrum", new Vector3(1.39f, 1.9f, 1.9f) },
+            { "CableDrum_Side", new Vector3(2.25f, 1f, 1.7f) },
+            { "Generator", new Vector3(3f, 2.17f, 1.64f) },
+            { "Console", new Vector3(2.12f, 1.42f, 0.91f) },
+            { "Rack", new Vector3(1.04f, 2.24f, 0.79f) },
+            { "TapeShelf", new Vector3(2.38f, 2.77f, 0.61f) },
+            { "TapeMachine", new Vector3(1.4f, 2f, 0.86f) },
+            { "OnAirSign", new Vector3(1.9f, 1.05f, 0.25f) },
+            { "House_A", new Vector3(9.2f, 6.1f, 7.69f) },
+            { "House_B", new Vector3(9.2f, 6.1f, 7.69f) },
+            { "House_C", new Vector3(9.2f, 6.1f, 7.69f) },
+            { "School", new Vector3(12.32f, 7.55f, 8.29f) },
+            { "Museum", new Vector3(14.92f, 7.77f, 10.29f) },
+            { "Archive", new Vector3(16.87f, 6.15f, 11.66f) },
+            { "RelayHall", new Vector3(23.44f, 10.95f, 15.66f) },
+            { "ConcertHall", new Vector3(21.44f, 10.64f, 18.06f) },
+            { "BalloonHall", new Vector3(11.3f, 8f, 12.8f) },
+            { "ValleyStation", new Vector3(14.65f, 7.92f, 10.78f) },
+            { "Gondola", new Vector3(2.44f, 5.28f, 3.36f) },
+            { "CablePylon", new Vector3(5f, 10.21f, 2.8f) },
+            { "BunkerDoor", new Vector3(13.38f, 6.3f, 5.05f) },
+            { "StudioWall", new Vector3(7.34f, 3.2f, 1.2f) },
+            { "StudioBooth", new Vector3(7.4f, 5.2f, 7.4f) },
+            { "Bridge", new Vector3(2.72f, 2.19f, 8f) },
+            { "BridgeHead", new Vector3(4.2f, 3.24f, 1.08f) },
+            { "Van_Tipped", new Vector3(5.86f, 2.25f, 3.66f) },
+            { "Truck", new Vector3(2.52f, 2.92f, 7.3f) },
+            { "Barrier", new Vector3(5.48f, 1.3f, 0.5f) },
+            { "GuardRail", new Vector3(4f, 0.8f, 0.22f) },
+            { "Fence", new Vector3(4f, 2.1f, 0.15f) },
+            { "Signpost", new Vector3(1.92f, 2.8f, 0.4f) },
+            { "ConcreteBlock", new Vector3(2.2f, 1.35f, 1.01f) },
+            { "ConcreteTall", new Vector3(2.6f, 2.79f, 1.5f) },
+            { "Sandbags", new Vector3(2.66f, 0.98f, 0.69f) },
+            { "Crate", new Vector3(1.14f, 0.88f, 0.85f) },
+            { "CrateStack", new Vector3(2.24f, 1.59f, 1.15f) },
+            { "Tent_A", new Vector3(3.22f, 2.1f, 3.86f) },
+            { "Tent_B", new Vector3(3.22f, 2.1f, 3.86f) },
+            { "RadioShrine", new Vector3(2.4f, 2.2f, 1.69f) },
+            { "RadioLine", new Vector3(6.3f, 2.9f, 0.5f) },
+            { "Flags", new Vector3(8.1f, 3.5f, 0.32f) },
+            { "Campfire", new Vector3(1.64f, 0.67f, 1.62f) },
+            { "Bench", new Vector3(2.2f, 0.96f, 0.61f) },
+            { "Lamp", new Vector3(1.01f, 4.26f, 0.57f) },
+            { "Laundry", new Vector3(4.29f, 2.05f, 0.4f) },
+            { "WindTurbine", new Vector3(2.69f, 8.5f, 1.6f) },
+            { "Piano", new Vector3(1.53f, 1.87f, 3f) },
+            { "SeatRow", new Vector3(3.12f, 1.06f, 0.63f) },
+            { "MicStand", new Vector3(0.56f, 1.81f, 0.65f) },
+            { "Bed", new Vector3(1.3f, 1.1f, 2.26f) },
+            { "Table", new Vector3(2.19f, 1.04f, 1.97f) },
+            { "Kitchen", new Vector3(3f, 2.25f, 0.7f) },
+            { "Sofa", new Vector3(2.2f, 0.97f, 0.96f) },
+            { "SchoolDesk", new Vector3(1.2f, 0.76f, 1.01f) },
+            { "Showcase", new Vector3(1.62f, 1.65f, 0.83f) },
+            { "BigRadio", new Vector3(1.8f, 2.05f, 0.98f) },
+            { "NoticeBoard", new Vector3(2f, 2.02f, 0.4f) },
+            { "Jetty", new Vector3(2.09f, 0.8f, 5.95f) },
+            { "RowBoat", new Vector3(1.44f, 0.73f, 3.25f) },
+            { "Peak_A", new Vector3(17f, 17f, 13f) },
+            { "Peak_B", new Vector3(18f, 12f, 12f) },
+            { "Cloud", new Vector3(22f, 4f, 13f) },
+        };
+
+        // half of its longer side
+        public static float Radius(string piece) => Mathf.Max(Sizes[piece].x, Sizes[piece].z) * 0.5f;
+
+        public static string PathOf(string piece) => $"{Folder}/Signal_{piece}.fbx";
+    }
+}
