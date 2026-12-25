@@ -212,6 +212,7 @@ function rpcReport(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunti
     const reason = call.data.reason;
     if (REPORT_REASONS.indexOf(reason) < 0)
         return failure("BAD_INPUT");
+    const note = freeText(call.data.note, 300);
     limit(nk, "report/" + call.user, 10);
     const what = reported(nk, call);
     if (what === null)
@@ -230,10 +231,14 @@ function rpcReport(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunti
         }
         if (!report)
             report = { key: key, kind: call.data.kind, id: call.data.id, offender: what.offender, code: what.code, clan: what.clan, text: what.text, context: what.context, first: now, state: "open", reports: [] };
-        if (report.reports.some(function (r: any) { return r.user === call.user; }))
+        // the very same once more: Nakama refuses to write a value that changes nothing
+        if (report.reports.some(function (r: any) { return r.user === call.user && r.reason === reason && r.note === note; }))
             return success({});
-        report.reports.push({ user: call.user, reason: reason, at: now });
-        report.reports = report.reports.slice(0, 50);
+        // Again by the same player: counts once, with what was said last. Built anew, because what filter() makes of a list that comes
+        // from the storage does not keep a push().
+        const others: any[] = [];
+        report.reports.forEach(function (r: any) { if (r.user !== call.user && others.length < 49) others.push(r); });
+        report.reports = others.concat({ user: call.user, reason: reason, note: note, at: now });
         report.last = now;
         report.rank = Math.min.apply(null, report.reports.map(function (r: any) { return REPORT_REASONS.indexOf(r.reason); }));
         try {

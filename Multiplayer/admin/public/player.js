@@ -198,13 +198,14 @@ export function mute(id) {
     const hours = select({ 1: "1 Stunde", 24: "24 Stunden", 168: "7 Tage", "-1": "dauerhaft" }), text = h("input", { maxLength: 200 });
     act("Stummschalten", (reason) => api("admin_account_flag", { reason, data: { userId: id, muteHours: Number(hours.value), text: text.value } }), { danger: true, text: "Der Spieler kann weiter mitlesen, aber nicht schreiben.", fields: [["Dauer", hours], ["Text für den Spieler (Englisch)", text]] });
 }
+export function banPlayer(id) {
+    const days = select({ 1: "1 Tag", 7: "7 Tage", 30: "30 Tage", ...(can("banLong") ? { "-1": "dauerhaft" } : {}) }), text = h("input", { maxLength: 200 });
+    act("Sperren", (reason) => api("admin_account_flag", { reason, data: { userId: id, banDays: Number(days.value), text: text.value } }), { danger: true, text: "Wirkt sofort, auch mitten im Spiel.", fields: [["Dauer", days], ["Text für den Spieler (Englisch)", text]] });
+}
 function actions() {
     const p = d.player, id = p.userId, name = p.name || p.code;
     const flag = (title, data, text) => act(title, (reason) => api("admin_account_flag", { reason, data: { userId: id, ...data } }), { text });
-    const ban = () => {
-        const days = select({ 1: "1 Tag", 7: "7 Tage", 30: "30 Tage", ...(can("banLong") ? { "-1": "dauerhaft" } : {}) }), text = h("input", { maxLength: 200 });
-        act("Sperren", (reason) => api("admin_account_flag", { reason, data: { userId: id, banDays: Number(days.value), text: text.value } }), { danger: true, text: "Wirkt sofort, auch mitten im Spiel.", fields: [["Dauer", days], ["Text für den Spieler (Englisch)", text]] });
-    };
+    const ban = () => banPlayer(id);
     const erase = () => act("Konto löschen", (reason) => api("admin_account_delete", { reason, data: { userId: id, days: 14 } }), { danger: true, typed: p.code, done: "Löschung vorgemerkt.", text: "In 14 Tagen verschwinden Konto, Spielstand, Freunde und Nachrichten für immer. Bis dahin lässt es sich zurücknehmen, auch vom Spieler." });
     const all = () => act("Alle Daten herunterladen", async (reason) => { const r = await api("admin_account_export", { reason, data: { userId: id } }); download(`konto-${p.code.slice(1)}.json`, r.data.json); }, { text: "Alles, was der Server über diesen Spieler hat, zum Beispiel für eine Anfrage nach Datenschutzrecht.", done: "Datei gespeichert." });
     const group = (title, ...list) => { const l = clean(list); return l.length > 0 && h("div", { className: "group" }, h("h3", {}, title), l); };

@@ -25,7 +25,7 @@ export class Failure extends Error { constructor(code) { super(ERRORS[code] ?? c
 export const app = { me: null, game: null, again: () => {}, signedOut: () => {} };
 // The same rights as ROLES in the server's admin.ts. Only decides which buttons are shown, the server checks for itself.
 const RIGHTS = {
-    owner: null, support: ["restore", "ban", "logout", "log", "mail", "chat", "note"], moderation: ["ban", "mail", "chat", "note"], read: []
+    owner: null, support: ["restore", "ban", "logout", "log", "mail", "chat", "note", "bugs"], moderation: ["ban", "mail", "chat", "note"], read: []
 };
 export const can = (right) => app.me.role === "owner" || (RIGHTS[app.me.role] ?? []).includes(right);
 export const ROLE_NAMES = { owner: "Inhaber", support: "Support", moderation: "Moderation", read: "Nur lesen" };
@@ -145,8 +145,8 @@ export function show(content, kind = "") {
 }
 
 const ACTIONS = { save_restore: "Spielstand wiederhergestellt", save_edit: "Spielstand geändert", account_flag: "Konto-Marken geändert", account_logout: "Abgemeldet", account_export: "Daten heruntergeladen", service: "Betrieb geändert", banner: "Laufband geändert",
-    admin_user: "Admin-Zugang geändert", mail_send: "Post geschickt", mail_recall: "Post zurückgezogen", report_ok: "Meldung in Ordnung", report_remove: "Meldung entfernt", account_name: "Name zurückgesetzt", account_delete: "Konto löschen", clan_set: "Clan geändert" };
-const FIELDS = { bannedUntil: "Sperre", banText: "Text", mutedUntil: "Stumm", muteText: "Text", tester: "Tester", rev: "Fassung", minVersion: "Mindestversion", maintenance: "Wartung", features: "Schalter", role: "Rolle", disabled: "Gesperrt", savedAt: "Stand vom", copy: "Kopie" };
+    admin_user: "Admin-Zugang geändert", mail_send: "Post geschickt", mail_recall: "Post zurückgezogen", report_ok: "Meldung in Ordnung", report_remove: "Meldung entfernt", account_name: "Name zurückgesetzt", account_delete: "Konto löschen", clan_set: "Clan geändert", bug_state: "Bug bearbeitet" };
+const FIELDS = { bannedUntil: "Sperre", banText: "Text", mutedUntil: "Stumm", muteText: "Text", tester: "Tester", rev: "Fassung", minVersion: "Mindestversion", maintenance: "Wartung", features: "Schalter", role: "Rolle", disabled: "Gesperrt", state: "Stand", savedAt: "Stand vom", copy: "Kopie" };
 const TIMES = ["bannedUntil", "mutedUntil", "savedAt"];
 function valueText(k, v) {
     if (TIMES.includes(k)) return v ? until(v).replace(/^bis /, "") : "keine";

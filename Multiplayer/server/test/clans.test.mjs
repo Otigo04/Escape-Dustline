@@ -167,8 +167,12 @@ test("chat: report, mute, remove, reset a name", async () => {
     await co.no("SELF", "report", { kind: "message", id: target.id, reason: "insult" });
     await small.no("NOT_FOUND", "report", { kind: "message", id: target.id, reason: "insult" });
     await leader.no("BAD_INPUT", "report", { kind: "message", id: target.id, reason: "x" });
-    for (const p of [leader, leader, member]) await p.ok("report", { kind: "message", id: target.id, reason: "insult" });
+    for (const p of [leader, leader, member]) await p.ok("report", { kind: "message", id: target.id, reason: "insult", note: "<b>he</b> keeps\u0007 doing it" });
+    await member.ok("report", { kind: "message", id: target.id, reason: "hate", note: "worse" });
+    await member.ok("report", { kind: "message", id: target.id, reason: "insult", note: "<b>he</b> keeps\u0007 doing it" });
     const report = (await admin("admin_report_list")).data.reports.find((r) => r.id === target.id);
+    assert.equal(report.reports.length, 2, "twice by the same player counts once");
+    assert.ok(report.reports.every((r) => r.note === "<b>he</b> keeps  doing it" && r.code.startsWith("#")));
     assert.deepEqual([report.reports.length, report.text, report.offenderName, report.context.filter((c) => c.kind === "reported").length], [2, SECOND, "Clan Test 2", 1]);
     assert.ok(report.context.length > 1);
 

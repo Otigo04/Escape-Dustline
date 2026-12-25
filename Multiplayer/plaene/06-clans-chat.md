@@ -94,7 +94,7 @@ Fehlt das Recht: `NOT_ALLOWED`. `BUSY`: gleich noch einmal versuchen. Die Gründ
 | `chat_list` | `channel, after` oder `before` | `CHAT_OFF`, `NOT_FOUND` (kein Clan) |
 | `chat_send` | `channel, text, after` | `RULES`, `MUTED`, `LEVEL` (Global ab 5), `SLOW` (3 s), `REPEAT`, `LINK`, `WORDS`, `BAD_INPUT` |
 | `chat_rules` | `accept: true` | vor der ersten Nachricht |
-| `report` | `kind` (`message`, `player`, `clan`), `id`, `reason` | `SELF`, `NOT_FOUND` |
+| `report` | `kind` (`message`, `player`, `clan`), `id`, `reason`, `note` (Begründung, freiwillig, bis 300 Zeichen) | `SELF`, `NOT_FOUND` |
 
 - Beide Chat-RPCs antworten `{ messages[], cursor, rules, mutedUntil, muteText }`. `cursor` beim nächsten Mal als `after` schicken. Ältere: `before` = `created` der ältesten.
 - Nachricht: `id, at, created, updated, userId, code, name, level, kind, text, by, hidden, gone`. **Nach `id` zusammenführen**: Eine Nachricht kann doppelt kommen oder später `hidden` oder `gone` werden.
@@ -103,6 +103,20 @@ Fehlt das Recht: `NOT_ALLOWED`. `BUSY`: gleich noch einmal versuchen. Die Gründ
 - Abfragen: alle 3 s bei offenem Chat, sonst höchstens alle 30 s. Ein Konto darf 240 Aufrufe je Minute.
 - `reason`: `threat, sexual, hate, insult, contact, cheating, spam, other`.
 - Schalter im Portal: `clan_chat` (Standard an), `global_chat` (Standard aus).
+
+**Bug-Reports.** `bug_report`, geht auch ohne Clan und Chat. Kommt im Portal unter Meldungen an.
+
+| Feld | Inhalt |
+|---|---|
+| `id` | GUID, vom Spiel einmal je Report erzeugt. Beim Nachsenden dieselbe: doppelt kommt nichts an |
+| `note` | was der Spieler schreibt, darf leer sein |
+| `text` | der ganze Text von `BugReportText.Build`, bis 40 000 Zeichen |
+| `picture` | JPEG als Base64, bis 800 000 Zeichen (rund 600 KB), kein PNG. Lange Seite höchstens 1280, Qualität 75. Leer: ohne Bild |
+| `map` | Name der Karte, `Camp` oder leer |
+| `crash` | `true` für den Bericht nach einem Absturz |
+| `at` | Unix-Sekunden, wann er entstand |
+
+Fehler: `BAD_INPUT`, `TOO_BIG` (ohne Bild noch einmal senden), `LIMIT` (20 in 24 Stunden, später noch einmal). Ohne Netz aufheben und beim nächsten Start senden.
 
 ## Aufgaben
 

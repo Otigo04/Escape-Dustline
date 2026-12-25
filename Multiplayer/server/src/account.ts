@@ -38,7 +38,7 @@ function eraseAccount(nk: nkruntime.Nakama, user: string): void {
     });
     nk.sqlExec("delete from user_edge where source_id = $1::uuid or destination_id = $1::uuid", [user]);
     nk.sqlExec("delete from storage where collection = 'report' and user_id = '" + SYSTEM + "' and value->>'offender' = $1", [user]);
-    nk.sqlExec("update storage set value = jsonb_set(value, '{reports}', (select coalesce(jsonb_agg(r || case when r->>'user' = $1 then '{\"user\":\"\"}'::jsonb else '{}'::jsonb end), '[]'::jsonb)"
+    nk.sqlExec("update storage set value = jsonb_set(value, '{reports}', (select coalesce(jsonb_agg(r || case when r->>'user' = $1 then '{\"user\":\"\",\"note\":\"\"}'::jsonb else '{}'::jsonb end), '[]'::jsonb)"
         + " from jsonb_array_elements(value->'reports') r)) where collection = 'report' and user_id = '" + SYSTEM + "' and value->'reports' @> jsonb_build_array(jsonb_build_object('user', $1::text))", [user]);
     // letters to this player alone
     nk.sqlExec("delete from storage where collection = 'mail' and user_id = '" + SYSTEM + "' and value->'to' = jsonb_build_array($1::text)", [user]);
@@ -61,6 +61,7 @@ function rpcSystemNightly(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
         }
     });
     writeDay(nk);
+    dropOldPictures(nk);
     return success({ erased: erased, failed: failed });
 }
 

@@ -232,6 +232,7 @@ test("admin: every role against every action, and never a player", async () => {
         ["admin_report_list", {}, "owner support moderation"], ["admin_report_close", { key: "x", action: "ok" }, "owner support moderation"], ["admin_account_name", { userId: NOBODY }, "owner support moderation"],
         ["admin_account_flag", { userId: id, muteHours: 0 }, "owner support moderation"], ["admin_clan_find", {}, "owner support moderation read"], ["admin_clan_get", { id: NOBODY }, "owner support moderation read"],
         ["admin_clan_set", { id: NOBODY }, "owner"], ["admin_account_delete", { userId: NOBODY, days: 14 }, "owner"], ["admin_save_edit", { userId: NOBODY, rev: 1, steps: [{ do: "finish" }] }, "owner"],
+        ["admin_bug_list", {}, "owner support"], ["admin_bug_get", { userId: NOBODY, id: NOBODY }, "owner support"], ["admin_bug_picture", { userId: NOBODY, id: NOBODY }, "owner support"], ["admin_bug_set", { userId: NOBODY, id: NOBODY, state: "done" }, "owner support"],
         ["admin_copy_get", { userId: NOBODY, copy: "x" }, "owner support moderation read"], ["admin_note_set", { userId: NOBODY, text: "" }, "owner support moderation"], ["admin_account_export", { userId: NOBODY }, "owner"],
         ["admin_user_list", {}, "owner"], ["admin_user_change", { name: "nobody" }, "owner"], ["admin_banner", { text: "a\nb" }, "owner"], ["admin_mail_recall", { id: "srv-000000000000" }, "owner"], ["admin_mail_send", letterTo([NOBODY]), "owner support moderation"],
         ["admin_mail_send", letterTo([NOBODY], { attachments: [{ kind: "COINS", id: "", count: 1 }] }), "owner"], ["admin_mail_send", letterTo("all", { receivers: -1 }), "owner"]];
@@ -310,6 +311,23 @@ test("admin: every role against every action, and never a player", async () => {
         assert.ok((await as("owner", "admin_banner", { text: "" })).ok);
         assert.equal((await rpc(token, "presence_set", { state: "camp", map: "" })).data.banner.text, "");
         assert.equal((await as("read", "admin_overview")).data.days.length, 30);
+
+        // bug reports: arrive once, with picture, and are the player's own data
+        const bug = { id: guid(), note: "Fell through\u0000 the <floor>", text: "Escape Dustline bug report\nFPS: 60", picture: "/9j/" + "A".repeat(400000), map: "Rust Harbor", crash: false, at: 5 };
+        for (const bad of [{ id: "x" }, { text: 5 }, { text: "x".repeat(40001) }, { picture: "iVBORw0" }, { picture: 7 }])
+            assert.equal((await rpc(token, "bug_report", { ...bug, ...bad })).code, "BAD_INPUT", JSON.stringify(bad).slice(0, 40));
+        assert.equal((await rpc(token, "bug_report", { ...bug, picture: "/9j/" + "A".repeat(800000) })).code, "TOO_BIG");
+        for (let i = 0; i < 2; i++) assert.ok((await rpc(token, "bug_report", bug)).ok);
+        const bugs = async (data) => (await as("support", "admin_bug_list", data)).data.bugs.filter((b) => b.id === bug.id);
+        const [seen] = await bugs({});
+        assert.equal((await bugs({})).length, 1, "sent twice, there once");
+        assert.deepEqual([seen.note, seen.userId, seen.map, seen.picture, seen.version, seen.madeAt, "text" in seen], ["Fell through  the <floor>", id, "Rust Harbor", true, "0.7.0", 5, false]);
+        assert.equal((await bugs({ crash: true })).length, 0);
+        assert.equal((await as("support", "admin_bug_get", { userId: id, id: bug.id })).data.text, bug.text);
+        assert.equal((await as("support", "admin_bug_picture", { userId: id, id: bug.id })).data.jpg, bug.picture);
+        assert.equal((await as("support", "admin_bug_set", { userId: id, id: bug.id, state: "eaten" })).code, "BAD_INPUT");
+        for (let i = 0; i < 2; i++) assert.ok((await as("support", "admin_bug_set", { userId: id, id: bug.id, state: "done", answer: "fixed" })).ok);
+        assert.deepEqual([(await bugs({})).length, (await bugs({ state: "done" }))[0].answer], [0, "fixed"]);
 
         // admins: change others, never yourself
         assert.equal((await as("owner", "admin_user_change", { name: "test-owner", role: "read", disabled: false })).code, "SELF");

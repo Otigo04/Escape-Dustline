@@ -1,9 +1,9 @@
 // The frame: sign-in, navigation, which page is shown.
 import { $, h, clean, app, api, get, can, icon, button, ROLE_NAMES } from "./lib.js";
-import { overview, players, post, reports, clans, clan, service, admins, log, badge } from "./pages.js";
+import { overview, players, post, reports, clans, clan, service, admins, log, badge, waitingOf } from "./pages.js";
 import { player, drawBar } from "./player.js";
 
-const PAGES = { "": overview, spieler: (id, more, query) => id ? player(id, more) : players(id, query), clans: (id) => id ? clan(id) : clans(), meldungen: reports, post, betrieb: service, admins, protokoll: log };
+const PAGES = { "": overview, spieler: (id, more, query) => id ? player(id, more) : players(id, query), clans: (id) => id ? clan(id) : clans(), meldungen: (tab) => reports(tab), post, betrieb: service, admins, protokoll: log };
 const NAV = [["", "Übersicht", "ui_flag"], ["spieler", "Spieler", "ui_person"], ["clans", "Clans", "npc_gatekeeper"], ["meldungen", "Meldungen", "event_alarm", "chat"], ["post", "Post", "ui_mail"], ["betrieb", "Betrieb", "ui_settings", "service"], ["admins", "Admins", "ui_lock", "admins"], ["protokoll", "Protokoll", "set_about", "log"]];
 let timer = 0, shown = 0;
 
@@ -60,7 +60,7 @@ async function start() {
     $("shell").hidden = false;
     $("who").replaceChildren(h("b", {}, app.me.name), h("span", { className: "dim" }, ROLE_NAMES[app.me.role]));
     $("nav").replaceChildren(...NAV.filter((n) => !n[3] || can(n[3])).map(([page, label, picture]) => { const a = h("a", { href: "#/" + page }, icon(picture, 26), h("span", {}, label), page === "meldungen" && h("em", { id: "reports", hidden: true })); a.dataset.page = page; return a; }));
-    get("admin_overview").then((o) => badge(o.openReports)).catch(() => {});
+    get("admin_overview").then((o) => badge(waitingOf(o))).catch(() => {});
     route();
 }
 

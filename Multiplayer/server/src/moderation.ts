@@ -13,9 +13,14 @@ function rpcAdminReportList(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
         + " from storage r left join users u on u.id = (r.value->>'offender')::uuid left join storage f on f.collection = 'flags' and f.key = 'main' and f.user_id = u.id"
         + " where r.collection = 'report' and r.user_id = '" + SYSTEM + "' and r.value->>'state' " + (closed ? "<>" : "=") + " 'open'"
         + " order by " + (closed ? "(r.value->>'closedAt')::bigint desc" : "(r.value->>'rank')::int, (r.value->>'last')::bigint desc") + " limit 100", []);
+    const all = rows.map(function (r) { return JSON.parse(r.report); }), names: { [id: string]: any } = {}, ids: string[] = [];
+    all.forEach(function (report) { report.reports.forEach(function (x: any) { if (x.user && ids.indexOf(x.user) < 0) ids.push(x.user); }); });
+    if (ids.length)
+        nk.usersGetId(ids).forEach(function (u) { names[u.userId] = u; });
     return success({
-        reports: rows.map(function (r) {
-            const report = JSON.parse(r.report);
+        reports: rows.map(function (r, i) {
+            const report = all[i];
+            report.reports.forEach(function (x: any) { const u = names[x.user]; x.name = u ? u.displayName || "" : ""; x.code = u ? "#" + u.username : ""; });
             report.offenderName = r.name;
             report.offenderCode = r.code ? "#" + r.code : "";
             report.mutedUntil = Number(r.muted);

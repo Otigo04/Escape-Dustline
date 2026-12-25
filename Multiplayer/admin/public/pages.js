@@ -1,16 +1,17 @@
 // Everything but the player page.
-import { $, h, clean, app, api, act, get, can, button, section, select, now, date, ago, num, isMuted, until, doing, place, icon, gifts, table, facts, playerLink, marks, mark, logTable, actionName, toast, download, ROLE_NAMES } from "./lib.js";
+import { $, h, clean, app, api, act, get, can, button, section, select, now, date, ago, num, isMuted, until, doing, place, icon, gifts, table, facts, show, playerLink, marks, mark, logTable, actionName, toast, download, ROLE_NAMES } from "./lib.js";
 import { write } from "./letters.js";
-import { mute } from "./player.js";
+import { mute, banPlayer } from "./player.js";
 
 // ----- Overview: the world map with the players on it -----
 function pins(list, chosen, choose) {
     const spots = [{ id: "camp", n: "Camp", ...app.game.camp }, ...app.game.maps.filter((m) => m.open)];
     const at = (p) => p.presence?.state === "raid" ? spots.find((s) => s.id === p.presence.map)?.id ?? "camp" : "camp";
     return { at, nodes: spots.map((s) => {
-        const n = list.filter((p) => at(p) === s.id).length, b = button("", () => choose(chosen === s.id ? "" : s.id), "pin" + (n ? " busy" : ""));
-        b.append(h("b", {}, n || ""), h("span", {}, s.s ?? s.n));
+        const n = list.filter((p) => at(p) === s.id).length, b = button("", () => choose(chosen === s.id ? "" : s.id), "pin" + (n ? " busy" : "") + (s.y > .85 ? " up" : ""));
+        b.append(h("i"), h("span", {}, h("em", {}, s.s ?? s.n), h("b", {}, num(n))));
         b.setAttribute("aria-pressed", chosen === s.id);
+        b.title = s.n;
         b.setAttribute("aria-label", `${s.n}: ${n} Spieler`);
         b.style.left = s.x * 100 + "%";
         b.style.top = s.y * 100 + "%";
@@ -52,6 +53,7 @@ export async function overview() {
         const hints = [];
         const hint = (text, href, alarm) => hints.push(h("a", { className: "todo" + (alarm ? " alarm" : ""), href }, text));
         if (o.service.maintenance) hint(`Wartung ist an: „${o.service.maintenance}“`, "#/betrieb", true);
+        if (o.openBugs && can("bugs")) hint(o.openBugs === 1 ? "1 neuer Bug-Report" : `${num(o.openBugs)} neue Bug-Reports`, "#/meldungen/bugs");
         if (o.openReports) hint(o.openReports === 1 ? "1 Meldung wartet" : `${num(o.openReports)} Meldungen warten`, "#/meldungen", true);
         if (!o.lastBackup) hint("Es gibt noch keine Sicherung.", "#/betrieb", true);
         else if (now() - o.lastBackup > 26 * 3600) hint(`Letzte Sicherung ${ago(o.lastBackup)}`, "#/betrieb", true);
@@ -60,7 +62,7 @@ export async function overview() {
         todo.replaceChildren(...(hints.length ? hints : [h("p", { className: "empty" }, "Nichts zu tun. Alles läuft.")]));
         figures.replaceChildren(facts([["Heute aktiv", num(o.activeToday)], ["In 7 Tagen aktiv", num(o.activeWeek)], ["Heute neu", num(o.newToday)], ["Spieler gesamt", num(o.players)], ["Mindestversion", o.service.minVersion], ["Letzte Sicherung", ago(o.lastBackup)], ["Datenbank", num(Math.round(o.databaseBytes / 1048576)) + " MB"]]));
     };
-    const load = async () => { [o, { players: list }] = await Promise.all([get("admin_overview"), get("admin_live_list")]); draw(); badge(o.openReports); };
+    const load = async () => { [o, { players: list }] = await Promise.all([get("admin_overview"), get("admin_live_list")]); draw(); badge(waitingOf(o)); };
     await load();
     return { refresh: load, content: [head, h("div", { className: "front" },
         h("div", {}, h("div", { className: "world" }, h("img", { src: "/game/world.webp", alt: "Karte von Haldenmark", width: 1600, height: 900 }), layer), around),
@@ -68,6 +70,7 @@ export async function overview() {
         h("div", { className: "halves" }, days("Neue Spieler je Tag", o.days, "fresh"), days("Aktive Spieler je Tag", o.days, "active")),
         o.latest.length > 0 && section("Zuletzt im Portal", logTable(o.latest))] };
 }
+export const waitingOf = (o) => (can("chat") ? o.openReports : 0) + (can("bugs") ? o.openBugs : 0);
 export function badge(n) {
     const b = $("reports");
     if (b) { b.textContent = n || ""; b.hidden = !n; }
@@ -123,21 +126,82 @@ export async function post() {
 
 // ----- Reports -----
 const REASONS = { threat: "Drohung", sexual: "Sexuell", hate: "Hass", insult: "Beleidigung", contact: "Kontaktdaten", cheating: "Schummeln", spam: "Spam", other: "Anderes" };
-const REPORTED = { message: "Nachricht", player: "Spielername", clan: "Clan" };
-export async function reports() {
-    const { reports: list } = await get("admin_report_list");
-    badge(list.length);
-    const close = (r, action, title, text) => act(title, (reason) => api("admin_report_close", { reason, data: { key: r.key, action } }), { text, danger: action === "remove" });
-    return [h("h1", {}, list.length === 1 ? "1 offene Meldung" : `${list.length} offene Meldungen`), !list.length && h("p", { className: "empty" }, "Nichts zu prüfen."), list.map((r) => {
-        const count = {};
-        for (const x of r.reports) count[x.reason] = (count[x.reason] ?? 0) + 1;
-        return h("section", { className: "report" }, h("h2", {}, `${REPORTED[r.kind]}: ${Object.entries(count).map(([k, n]) => n > 1 ? `${REASONS[k]} (${n} Mal)` : REASONS[k]).join(", ")}`),
-            h("p", {}, "Von ", playerLink({ userId: r.offender, name: r.offenderName, code: r.offenderCode }), ` gemeldet ${ago(r.last)}`, isMuted(r) && [" ", mark("stumm " + until(r.mutedUntil), "alarm")]),
-            r.context.length ? h("div", { className: "talk" }, r.context.map((m) => h("p", { className: m.kind === "reported" ? "reported" : "" }, h("span", { className: "dim" }, `${date(m.at)} ${m.name || m.code}: `), m.kind === "text" || m.kind === "reported" ? m.text || "(entfernt)" : `(${m.kind})`))) : h("p", { className: "talk" }, r.text),
-            h("div", { className: "row" }, button("In Ordnung", () => close(r, "ok", "In Ordnung", "Die Meldung wird geschlossen. Eine versteckte Nachricht erscheint wieder."), "main"),
-                button("Entfernen", () => close(r, "remove", "Entfernen", { message: "Die Nachricht verschwindet für alle.", player: "Der Name wird zurückgesetzt.", clan: "Die Beschreibung wird geleert. Den Namen änderst du auf der Clan-Seite." }[r.kind]), "danger"),
-                button("Stummschalten", () => mute(r.offender)), r.clan && h("a", { href: "#/clans/" + r.clan }, "Zum Clan")));
-    })];
+const BUG_STATES = { open: "Neu", doing: "In Arbeit", done: "Behoben", none: "Kein Fehler" };
+// tab -> name, right, what is in it
+const REPORTS = {
+    spieler: ["Spieler", "chat", "Ein Spieler hat einen anderen gemeldet. Hier steht, warum. Schlimmes steht oben."],
+    chat: ["Chat", "chat", "Gemeldete Nachrichten aus dem Chat, mit dem Gespräch drumherum. Schlimmes steht oben."],
+    clans: ["Clans", "chat", "Gemeldete Clans, meist wegen Name oder Beschreibung."],
+    bugs: ["Bugs", "bugs", "Fehler, die Spieler im Spiel mit „Report a bug“ geschickt haben, mit Bild und Text."],
+    abstuerze: ["Abstürze", "bugs", "Das Spiel ist beim letzten Mal abgestürzt und hat beim nächsten Start von selbst einen Bericht geschickt."]
+};
+const TAB_OF = { player: "spieler", message: "chat", clan: "clans" };
+
+export async function reports(tab) {
+    const mine = Object.keys(REPORTS).filter((k) => can(REPORTS[k][1])), open = can("chat") ? (await get("admin_report_list")).reports : [], bugs = can("bugs") ? (await get("admin_bug_list")).counts : {};
+    const waiting = { spieler: 0, chat: 0, clans: 0, bugs: bugs.bug_open ?? 0, abstuerze: bugs.crash_open ?? 0 };
+    for (const r of open) waiting[TAB_OF[r.kind]]++;
+    badge(Object.values(waiting).reduce((a, b) => a + b, 0));
+    const at = mine.includes(tab) ? tab : mine.find((k) => waiting[k]) ?? mine[0];
+    if (!at) return h("p", { className: "alarmbox" }, "Dafür fehlt dir das Recht.");
+    const tabs = h("div", { className: "tabs" }, mine.map((k) => { const a = h("a", { href: "#/meldungen/" + k }, REPORTS[k][0], waiting[k] > 0 && h("em", {}, num(waiting[k]))); if (k === at) a.setAttribute("aria-current", "page"); return a; }));
+    return [h("h1", {}, "Meldungen"), tabs, h("p", { className: "dim" }, REPORTS[at][2]), REPORTS[at][1] === "bugs" ? await bugList(at === "abstuerze", bugs) : await reportList(at, open)];
+}
+
+const chips = (names, chosen, choose) => h("div", { className: "chips", role: "group" }, Object.entries(names).map(([k, label]) => { const b = button(label, () => choose(k), "chip"); b.setAttribute("aria-pressed", k === chosen); return b; }));
+
+async function reportList(tab, open) {
+    const box = h("div");
+    const draw = (closed, list) => {
+        const shown = list.filter((r) => TAB_OF[r.kind] === tab);
+        box.replaceChildren(chips({ open: "Offen", closed: "Erledigt" }, closed ? "closed" : "open", async (k) => { try { draw(k === "closed", k === "closed" ? (await get("admin_report_list", { closed: true })).reports : open); } catch (x) { toast(x.message, true); } }),
+            ...(shown.length ? shown.map((r) => reportCard(r, closed)) : [h("p", { className: "empty" }, closed ? "Noch nichts erledigt." : "Nichts offen.")]));
+    };
+    draw(false, open);
+    return box;
+}
+function reportCard(r, closed) {
+    const close = (action, title, text) => act(title, (reason) => api("admin_report_close", { reason, data: { key: r.key, action } }), { text, danger: action === "remove" });
+    const count = {};
+    for (const x of r.reports) count[x.reason] = (count[x.reason] ?? 0) + 1;
+    const remove = { message: ["Nachricht löschen", "Die Nachricht verschwindet für alle."], player: ["Name zurücksetzen", "Der Spieler heißt danach „Survivor“ mit einer Zahl. Die Meldung ist damit erledigt."], clan: ["Beschreibung leeren", "Den Namen änderst du auf der Clan-Seite. Die Meldung ist damit erledigt."] }[r.kind];
+    return h("section", { className: "report" }, h("h2", {}, Object.entries(count).map(([k, n]) => n > 1 ? `${REASONS[k]} (${n} Mal)` : REASONS[k]).join(", ")),
+        h("p", {}, "Gemeldet wurde ", playerLink({ userId: r.offender, name: r.offenderName, code: r.offenderCode }), isMuted(r) && [" ", mark("stumm " + until(r.mutedUntil), "alarm")], r.clan && [" im Clan ", h("a", { href: "#/clans/" + r.clan }, "ansehen")]),
+        r.context.length ? h("div", { className: "talk" }, r.context.map((m) => h("p", { className: m.kind === "reported" ? "reported" : "" }, h("span", { className: "dim" }, `${date(m.at)} ${m.name || m.code}: `), m.kind === "text" || m.kind === "reported" ? m.text || "(entfernt)" : `(${m.kind})`)))
+            : r.kind === "clan" && h("p", { className: "talk" }, r.text),
+        h("ul", { className: "voices" }, r.reports.map((x) => h("li", {}, x.user ? playerLink({ userId: x.user, name: x.name, code: x.code }) : "Gelöschtes Konto", ` ${ago(x.at)}: ${REASONS[x.reason]}`, x.note && h("q", {}, x.note)))),
+        closed ? h("p", { className: "dim" }, `${r.state === "ok" ? "In Ordnung" : "Eingegriffen"}, ${r.closedBy}, ${date(r.closedAt)}`) : h("div", { className: "row" },
+            button(r.kind === "message" ? "In Ordnung" : "Erledigt", () => close("ok", r.kind === "message" ? "In Ordnung" : "Erledigt", r.kind === "message" ? "Die Meldung wird geschlossen. Eine versteckte Nachricht erscheint wieder." : "Die Meldung wird geschlossen."), "main"),
+            button(remove[0], () => close("remove", ...remove), "danger"), button("Stummschalten", () => mute(r.offender)), can("ban") && button("Sperren", () => banPlayer(r.offender), "danger")));
+}
+
+async function bugList(crash, counts) {
+    const box = h("div");
+    let state = "open", page = 0;
+    const load = async () => {
+        try {
+            const r = await get("admin_bug_list", { state, crash, page });
+            counts = r.counts;
+            const names = Object.fromEntries(Object.entries(BUG_STATES).map(([k, label]) => [k, `${label} (${num(counts[(crash ? "crash_" : "bug_") + k])})`]));
+            box.replaceChildren(chips(names, state, (k) => { state = k; page = 0; load(); }), ...(r.bugs.length ? r.bugs.map((b) => bugCard(b, load)) : [h("p", { className: "empty" }, "Nichts hier.")]),
+                h("div", { className: "row" }, ...clean([page > 0 && button("Neuere", () => { page--; load(); }), r.more && button("Ältere", () => { page++; load(); })])));
+        } catch (x) { box.replaceChildren(h("p", { className: "alarmbox" }, x.message)); }
+    };
+    await load();
+    return box;
+}
+function bugCard(b, load) {
+    const src = `/picture/${b.userId}/${b.id}`;
+    const set = async (state, answer) => { try { await api("admin_bug_set", { data: { userId: b.userId, id: b.id, state, answer } }); toast(`${BUG_STATES[state]}.`); load(); get("admin_overview").then((o) => badge(waitingOf(o))).catch(() => {}); } catch (x) { toast(x.message, true); } };
+    const note = h("input", { value: b.answer, maxLength: 1000, placeholder: "Notiz für euch, z. B. Ursache oder Version", "aria-label": "Notiz" });
+    const facts = h("details", {}, h("summary", {}, "Technische Angaben"));
+    facts.addEventListener("toggle", async () => { try { facts.append(h("pre", {}, (await get("admin_bug_get", { userId: b.userId, id: b.id })).text)); } catch (x) { toast(x.message, true); } }, { once: true });
+    const big = () => show(h("div", {}, h("img", { className: "shot", src, alt: "Bild zum Bug" }), h("div", { className: "row" }, h("a", { href: src, download: `bug-${b.id.slice(0, 8)}.jpg` }, "Bild speichern"), button("Schließen", () => $("dialog").close(), "quiet"))), "wide");
+    return h("section", { className: "report bug" }, b.picture ? h("button", { type: "button", className: "thumb", onclick: big, "aria-label": "Bild vergrößern" }, h("img", { src, alt: "", loading: "lazy" })) : h("p", { className: "thumb dim" }, "Kein Bild"),
+        h("div", {}, h("p", { className: "said" }, b.note || (b.crash ? "Spiel abgestürzt" : "Nichts dazu geschrieben")), h("p", {}, "Von ", playerLink(b), ` ${ago(b.madeAt)}`),
+            h("p", { className: "dim" }, [b.map, `Version ${b.version} ${b.platform}`, b.by && `zuletzt bearbeitet von ${b.by}`].filter(Boolean).join(", ")), facts, note,
+            h("div", { className: "row" }, Object.entries({ open: "Wieder öffnen", doing: "In Arbeit", done: "Behoben", none: "Kein Fehler" }).filter(([k]) => k !== b.state && (k !== "open" || b.state !== "open")).map(([k, label]) => button(label, () => set(k, note.value), k === "done" ? "main" : "")),
+                note && button("Notiz speichern", () => set(b.state, note.value), "quiet"), can("mail") && button("Danke schreiben", () => write([b.userId], b.name || b.code, null, "bug"), "", "ui_mail"))));
 }
 
 // ----- Clans -----

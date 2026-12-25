@@ -35,12 +35,14 @@ const TEMPLATES = {
     lost: { name: "Verlorenes ersetzen", subject: "Your items are back", body: "Hey Survivor,\n\nwe looked into it and you are right. Here is what you lost.\n\nThanks for telling us!", gifts: [] },
     welcome: { name: "Willkommen", subject: "Welcome to the Dustline", body: "Hey Survivor,\n\ngood to have you here. This should help with the first raids.\n\nStay low, get out alive.", gifts: [{ kind: "COINS", id: "", count: 500 }, { kind: "ITEM", id: "medkit", count: 2 }, { kind: "CRATE", id: "scrap", count: 1 }] },
     tester: { name: "Dank an Tester", subject: "Thank you for testing", body: "Hey Survivor,\n\nyour feedback makes the game better. Take this as a thank you!", gifts: [{ kind: "CRYSTALS", id: "", count: 200 }, { kind: "CRATE", id: "warlord", count: 1 }] },
+    bug: { name: "Danke für den Bug-Report", subject: "Thanks for your bug report", body: "Hey Survivor,\n\nyour report helped us find a bug, and it is fixed now. This is for you.\n\nKeep them coming!", gifts: [{ kind: "COINS", id: "", count: 1000 }] },
     warning: { name: "Verwarnung", subject: "Please keep it friendly", body: "Hey Survivor,\n\nwe got reports about your messages. Please be fair to other players. If it goes on, we have to mute your chat.", gifts: [] },
     event: { name: "Geschenk an alle", subject: "A gift for everyone", body: "Hey Survivors,\n\nthank you for playing! Here is a gift for all of you.", gifts: [{ kind: "CRATE", id: "raider", count: 1 }] }
 };
 
 // to: account ids, or "all". start: a letter to begin with.
-export async function write(to, name, start = null) {
+export async function write(to, name, start = null, template = "") {
+    if (template) start = { ...TEMPLATES[template], attachments: can("gift") ? TEMPLATES[template].gifts : [] };
     const all = to === "all", count = all ? (await get("admin_mail_list")).players : to.length;
     const mailId = "srv-" + [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("");
     const from = h("input", { value: start?.from ?? "Dustline Team", maxLength: 30, required: true }), subject = h("input", { value: start?.subject ?? "", maxLength: 60, required: true });
@@ -55,9 +57,10 @@ export async function write(to, name, start = null) {
         rows.append(row);
     };
     (start?.attachments ?? []).forEach((g) => add(g.kind, g.id, g.count));
-    const template = select(Object.fromEntries(Object.entries(TEMPLATES).map(([k, t]) => [k, t.name])));
-    template.addEventListener("change", () => {
-        const t = TEMPLATES[template.value];
+    const choice = select(Object.fromEntries(Object.entries(TEMPLATES).map(([k, t]) => [k, t.name])));
+    choice.value = template;
+    choice.addEventListener("change", () => {
+        const t = TEMPLATES[choice.value];
         subject.value = t.subject ?? "";
         body.value = t.body ?? "";
         rows.replaceChildren();
@@ -68,7 +71,7 @@ export async function write(to, name, start = null) {
         id: mailId, to, from: from.value, subject: subject.value, body: body.value, days: Number(days.value), newAccounts: later.checked, receivers: Number(typed.value), attachments: [...rows.children].map((r) => r.gift()) } }), {
         wide: true, danger: all, done: all ? "Der Brief geht in 5 Minuten raus." : "Brief geschickt.",
         text: all ? `An alle ${num(count)} Spieler. Geht nach 5 Minuten raus, bis dahin lässt er sich ohne Folgen zurückziehen.` : `An ${name}. Kommt an, sobald das Spiel im Camp nachsieht.`,
-        fields: [["Vorlage", template], ["Betreff", subject], ["Text (Spieler lesen Englisch)", body]],
+        fields: [["Vorlage", choice], ["Betreff", subject], ["Text (Spieler lesen Englisch)", body]],
         extra: [gift, h("div", { className: "pair" }, h("label", {}, h("span", {}, "Absender"), from), h("label", {}, h("span", {}, "Gültig für Tage"), days)),
             all && h("label", { className: "check" }, later, h("span", {}, "Auch für Konten, die später entstehen")), all && h("label", {}, h("span", {}, `Zur Sicherheit die Zahl der Empfänger eintippen: ${count}`), typed)]
     });

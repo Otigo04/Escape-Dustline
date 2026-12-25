@@ -8,14 +8,14 @@ import { codeAt, hash, newSecret, stepOf } from "/admin/auth.ts";
 const PORT = Number(process.env.ADMIN_PORT ?? 7360), NAME = "test-portal";
 const password = randomBytes(12).toString("hex"), totp = newSecret(), salt = randomBytes(16).toString("hex");
 const nakama = (rpc, body) => fetch(`http://127.0.0.1:${process.env.API_PORT}/v2/rpc/${rpc}?http_key=${process.env.HTTP_KEY}`, { method: "POST", body: JSON.stringify(JSON.stringify(body)) });
-const set = (disabled) => nakama("admin_user_set", { name: NAME, role: "read", salt, hash: hash(password, salt), totp, disabled });
+const set = (disabled, role = "read") => nakama("admin_user_set", { name: NAME, role, salt, hash: hash(password, salt), totp, disabled });
 
 // fetch does not let us forge Host, so plain http
 function send(path, { body = {}, cookie = "", headers = {}, method = "POST" } = {}) {
     return new Promise((ok, no) => {
         const req = request({ host: "127.0.0.1", port: PORT, path, method, headers: { host: "localhost:" + PORT, "x-portal": "1", cookie, ...headers } }, (res) => {
             let text = "";
-            res.on("data", (c) => text += c).on("end", () => { let json = null; try { json = JSON.parse(text); } catch { } ok({ status: res.statusCode, json, text, headers: res.headers }); });
+            res.setEncoding("latin1").on("data", (c) => text += c).on("end", () => { let json = null; try { json = JSON.parse(text); } catch { } ok({ status: res.statusCode, json, text, headers: res.headers }); });
         });
         req.on("error", no);
         req.end(method === "POST" ? JSON.stringify(body) : undefined);
@@ -74,6 +74,19 @@ test("sign in, use it, sign out", async () => {
     assert.equal((await send("/api/admin_service", { cookie, body: { admin: "test-owner", reason: "attack", data: {} } })).json.code, "NOT_ALLOWED");
     for (const rpc of ["admin_user_get", "admin_user_set", "save_get"])
         assert.equal((await send("/api/" + rpc, { cookie, body: { name: NAME } })).status, 404, rpc);
+
+    // the picture of a bug report: a JPEG for those who may see it, nothing for anybody else
+    const api = `http://127.0.0.1:${process.env.API_PORT}/v2/`, post = async (path, auth, body) => (await fetch(api + path, { method: "POST", headers: { authorization: auth }, body: JSON.stringify(body) })).json();
+    const { token } = await post("account/authenticate/device?create=true", "Basic " + btoa(process.env.SERVER_KEY + ":"), { id: "000000000000400080000000000000a1" });
+    const user = JSON.parse(Buffer.from(token.split(".")[1], "base64url")).uid, id = crypto.randomUUID(), shot = `/picture/${user}/${id}`;
+    const sent = JSON.parse((await post("rpc/bug_report", "Bearer " + token, JSON.stringify({ opId: "", clientVersion: "0.7.0", data: { id, text: "x", picture: "/9j/AAAA" } }))).payload);
+    assert.ok(sent.ok, JSON.stringify(sent));
+    assert.equal((await send(shot, { method: "GET", cookie })).status, 404, "read may not see bugs");
+    await set(false, "support");
+    assert.equal((await send(shot, { method: "GET" })).status, 404, "no session");
+    const jpg = await send(shot, { method: "GET", cookie });
+    assert.deepEqual([jpg.status, jpg.headers["content-type"], jpg.headers["x-content-type-options"], Buffer.from(jpg.text, "latin1").toString("base64")], [200, "image/jpeg", "nosniff", "/9j/AAAA"]);
+
     await set(true);
     assert.equal((await send("/api/admin_overview", { cookie })).json.code, "NOT_ALLOWED", "access withdrawn works at once");
     await send("/api/sign-out", { cookie });
