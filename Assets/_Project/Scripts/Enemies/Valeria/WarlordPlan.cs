@@ -12,7 +12,7 @@ namespace Dustline.Enemies
     // where the player is running to and is long enough to get there. The answer stays the same: out of the lane, sideways.
     public sealed class WarlordPlan
     {
-        public const float KickWarn = 0.7f, ChargeWarn = 1.1f, VolleyWarn = 0.8f, RallyWarn = 1.2f;
+        public const float KickWarn = 0.75f, ChargeWarn = 1.1f, VolleyWarn = 0.8f, RallyWarn = 1.2f;
         public const float KickReach = 2.4f, KickRadius = 3f;
         public const float ChargeSpeed = 10f, ChargeLength = 17f, ChargeWidth = 2f, ChargeStun = 2f;
         // from farther off he would not reach somebody who walks away
