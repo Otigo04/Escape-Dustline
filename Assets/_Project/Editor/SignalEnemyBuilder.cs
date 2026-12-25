@@ -98,9 +98,14 @@ namespace Dustline.EditorTools
                 Icon($"{Icons}/{b.Trophy}.png");
                 Corpse(b);
             }
-            // the trophies, their icons and what the bodies hold (EconomyContent)
+            // the trophies, their icons and what the bodies hold (EconomyContent). It gives every item the plain look; the
+            // models other builders have put on their trophies stay.
+            Dictionary<string, GameObject> models = Items().ToDictionary(i => i.Key, i => i.Value.WorldModel);
             EconomyContentBuilder.Build();
             Dictionary<string, ItemDefinition> items = Items();
+            foreach (KeyValuePair<string, GameObject> old in models)
+                if (old.Value != null && items.TryGetValue(old.Key, out ItemDefinition item) && item.WorldModel != old.Value)
+                    Set(item, so => so.FindProperty("worldModel").objectReferenceValue = old.Value);
             foreach (Boss b in bosses)
             {
                 if (items.TryGetValue(b.Trophy, out ItemDefinition trophy))

@@ -161,7 +161,7 @@ namespace Dustline.Raid
             new Building("house_5", "House_A", -6f, 16f, 4f, 3.2f),
             new Building("school", "School", -17.4f, 13f, 5.5f, 3.5f),
             new Building("relay", "RelayHall", 40f, -15f, 11f, 7.4f),
-            new Building("balloon_hall", "BalloonHall", 104f, -104f, 5.4f, 6f),
+            new Building("balloon_hall", "BalloonHall", 108f, -110f, 5.4f, 6f),
             new Building("bunker", "BunkerDoor", -14f, 114f),
             new Building("hall", "ConcertHall", 25f, 63f, 10f, 8.6f),
             new Building("booth", "StudioBooth", 86f, 99f),

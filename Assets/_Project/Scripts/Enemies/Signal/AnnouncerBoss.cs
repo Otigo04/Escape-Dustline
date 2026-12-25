@@ -20,7 +20,7 @@ namespace Dustline.Enemies
         [SerializeField, Min(0f)] float dropDamage = 24f;
 
         static readonly Color OnAir = new Color(1f, 0.32f, 0.26f), Quiet = new Color(0.95f, 0.92f, 0.82f), Pane = new Color(0.6f, 0.86f, 1f, 0.2f);
-        const float GlassWide = 2.2f, GlassHigh = 3f, GlassSpeed = 5f, DarkSpeed = 2.5f, Darkest = 0.8f;
+        const float GlassWide = 2.2f, GlassHigh = 3f, GlassSpeed = 5f, DarkSpeed = 2.5f, Darkest = 0.8f, HeadRoom = 0.86f;
 
         readonly AnnouncerPlan plan = new AnnouncerPlan(n => Random.Range(0, n));
         readonly BossDrops drops = new BossDrops(4, OnAir, AnnouncerMath.DropRadius, AnnouncerMath.DropWarn);
@@ -95,7 +95,7 @@ namespace Dustline.Enemies
                 return false;
             float age = Time.time - start;
             if (AnnouncerMath.Glass(attack))
-                Correct(age);
+                Correct(age, target);
             switch (attack)
             {
                 case AnnouncerAttack.Side: Side(age, dt); break;
@@ -125,36 +125,58 @@ namespace Dustline.Enemies
             {
                 case AnnouncerAttack.Side:
                     right = Random.value < 0.5f;
-                    AttackStarts(Said(SideName()), OnAir, warn);
+                    Announce(Said(SideName()), OnAir, warn, target);
                     Show(BossMove.Points);
                     break;
                 case AnnouncerAttack.Still:
                     wrongFor = 0f;
-                    AttackStarts("Stand still.", Quiet, warn);
+                    Announce("Stand still.", Quiet, warn, target);
                     Show(BossMove.Signal);
                     break;
                 case AnnouncerAttack.Cover:
-                    AttackStarts("Take cover.", AbilityFx.Danger, warn);
+                    Announce("Take cover.", AbilityFx.Danger, warn, target);
                     Show(BossMove.Signal);
                     break;
                 case AnnouncerAttack.DeadAir:
-                    AttackStarts("Dead air.", Quiet, 0.3f);
+                    Announce("Dead air.", Quiet, 0.3f, target);
                     GoesOffAir();
                     break;
                 case AnnouncerAttack.News:
                     string[] lines = AnnouncerMath.Bulletin(raid != null ? raid.Kills : 0, SignalDirector.Current != null ? SignalDirector.Current.State.Off : 0, lineman, weatherman);
-                    AttackStarts(lines[news++ % lines.Length], Quiet, 0.3f);
+                    Announce(lines[news++ % lines.Length], Quiet, 0.3f, target);
                     break;
                 default:
-                    AttackStarts("We will be right back.", Quiet, 0.3f);
+                    Announce("We will be right back.", Quiet, 0.3f, target);
                     break;
             }
             if (AnnouncerMath.Glass(next))
                 Sound("charge_beep", right && next == AnnouncerAttack.Side ? 1.2f : 0.9f, 0.7f);
         }
 
+        void Announce(string words, Color color, float warn, Health target)
+        {
+            AttackStarts("", color, warn);
+            Say(words, color, target);
+        }
+
+        // His words are the fight, so they must be read: over his head, or over the listener when that is out of the picture.
+        void Say(string words, Color color, Health target)
+        {
+            Camera eye = Camera.main;
+            if (eye != null)
+            {
+                Vector3 at = eye.WorldToViewportPoint(transform.position + Vector3.up * (Self.HeadHeight + 0.6f));
+                if (at.x < 0.12f || at.x > 0.88f || at.y < 0.1f || at.y > HeadRoom)
+                {
+                    BarkBubbles.Show(target.transform, 1.5f, words, color, true);
+                    return;
+                }
+            }
+            BarkBubbles.Show(transform, Self.HeadHeight, words, color, true);
+        }
+
         // One in four is wrong: he says so, and there is time for the other thing.
-        void Correct(float age)
+        void Correct(float age, Health target)
         {
             if (!corrects || corrected || age < AnnouncerMath.CorrectAt)
                 return;
@@ -163,7 +185,7 @@ namespace Dustline.Enemies
                 right = !right;
             wrongFor = 0f;
             string words = attack == AnnouncerAttack.Side ? SideName() : attack == AnnouncerAttack.Still ? "keep moving" : "come closer";
-            AbilityFx.Shout(Self, "Correction: " + words + ".", AbilityFx.Current);
+            Say("Correction: " + words + ".", AbilityFx.Current, target);
             Sound("charge_beep", 1.6f);
         }
 

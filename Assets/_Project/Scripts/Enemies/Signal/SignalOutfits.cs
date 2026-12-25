@@ -72,6 +72,8 @@ namespace Dustline.Enemies
 
         public void Hide(bool hide)
         {
+            if (TryGetComponent(out EnemyHealthBar bar))
+                bar.Hidden = hide;
             if (Visual == null)
                 return;
             if (hide)

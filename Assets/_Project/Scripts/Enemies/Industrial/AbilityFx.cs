@@ -104,7 +104,7 @@ namespace Dustline.Enemies
         // A line over the head, for what is about to happen. Not limited like the small talk of Barks: it is a warning.
         public static void Shout(RangedEnemy speaker, string line, Color color)
         {
-            if (speaker != null && OnScreen(speaker.transform.position))
+            if (speaker != null && !string.IsNullOrEmpty(line) && OnScreen(speaker.transform.position))
                 BarkBubbles.Show(speaker.transform, speaker.HeadHeight, line, color, true);
         }
 

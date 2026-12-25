@@ -262,10 +262,10 @@ namespace Dustline.Raid
             P("Anemometer", 72.6f, -84f);
             Row("RainGauge", 79f, -100f, 1.2f, -1.2f, 5, 0f);
             P("BalloonWeather", 96.6f, -110f, 0f);
-            P("BalloonWeather", 104f, -101.6f, 40f);
+            P("BalloonWeather", 108f, -107.6f, 40f);
             P("BalloonWeather", 113.6f, -96f, 10f);
-            P("CrateStack", 107.6f, -106.4f, 90f);
-            P("Crate", 101f, -107.6f, 10f);
+            P("CrateStack", 111.6f, -112.4f, 90f);
+            P("Crate", 105f, -113.6f, 10f);
             P("Transmitter", 88f, -68.6f, 0f);
             P("Rack", 84.6f, -69f, -10f);
             P("Rack", 91.4f, -69f, 10f);

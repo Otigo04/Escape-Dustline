@@ -50,6 +50,9 @@ MonoBehaviour:
   - {fileID: 2457243594205072339, guid: c25676dedbebb4fb98bbe12a30d07104, type: 3}
   - {fileID: 8493536232216147788, guid: db9536d98a29e4b8ca3c7b18fc5a1a3e, type: 3}
   - {fileID: 763234731833176877, guid: 5b9ad1044a2c84d4e94cdc841c6fb287, type: 3}
+  - {fileID: 8250997671917409444, guid: e5c21a46073e14caaae0eb1b30681eb3, type: 3}
+  - {fileID: 6007806438677273000, guid: b31b38a372ff548009455efee750b56c, type: 3}
+  - {fileID: 6786467011317020708, guid: a448435d7168b4f4f8823f5250b09b1d, type: 3}
   scavenger: {fileID: 1959613715496668551, guid: b5faca80faf0445b3b9f3f7604791743, type: 3}
   veteranLoot: {fileID: 11400000, guid: 2892682868c044fcfabbc11ce2bc1a9e, type: 2}
   championLoot: {fileID: 11400000, guid: 1679b3d2c4dc54a5eb753cc4cd353ab3, type: 2}

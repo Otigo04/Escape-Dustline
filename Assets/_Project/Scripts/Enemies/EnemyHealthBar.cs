@@ -25,6 +25,9 @@ namespace Dustline.Enemies
         // Meters above the middle of the body, for things that are taller than a person.
         public float Height { get => height; set => height = value; }
 
+        // While he hides himself (fog, a loudspeaker) his bar must not give him away.
+        public bool Hidden { get; set; }
+
         // Back to showing every bar.
         public static void ShowAll() => Concealed = Never;
 
@@ -64,7 +67,7 @@ namespace Dustline.Enemies
                 cameraTransform = Camera.main.transform;
             }
 
-            bool shown = !Concealed(health) && !World.Unseen.Is(gameObject);
+            bool shown = !Hidden && !Concealed(health) && !World.Unseen.Is(gameObject);
             if (canvas.enabled != shown)
                 canvas.enabled = shown;
             if (!shown)

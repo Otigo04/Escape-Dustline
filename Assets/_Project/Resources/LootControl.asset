@@ -415,3 +415,36 @@ MonoBehaviour:
       epic: 1
       legendary: 1
       unique: 1
+  - container: {fileID: 11400000, guid: ccb2b48b869814091b9441fc4bbdd8ea, type: 2}
+    tuning:
+      more: 0
+      fill: 1
+      luck: 1
+      common: 1
+      uncommon: 1
+      rare: 1
+      epic: 1
+      legendary: 1
+      unique: 1
+  - container: {fileID: 11400000, guid: d9d344bd4fd5642ceb166283817689c8, type: 2}
+    tuning:
+      more: 0
+      fill: 1
+      luck: 1
+      common: 1
+      uncommon: 1
+      rare: 1
+      epic: 1
+      legendary: 1
+      unique: 1
+  - container: {fileID: 11400000, guid: ec2538d0b2cc1462aa24ca55ad3d5370, type: 2}
+    tuning:
+      more: 0
+      fill: 1
+      luck: 1
+      common: 1
+      uncommon: 1
+      rare: 1
+      epic: 1
+      legendary: 1
+      unique: 1
