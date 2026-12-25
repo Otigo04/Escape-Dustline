@@ -135,6 +135,8 @@ namespace Dustline.Online
                     return new Nothing();
                 case Rpc.MailList:
                     return new Mail.MailFile { mails = new List<Mail.MailMessage>(me.Mails) };
+                case Rpc.BaseGet:
+                    return Camp(me, ((UserIn)data).userId, out error);
                 case Rpc.FriendsList:
                     return ListOf(me);
                 case Rpc.FriendAdd:
@@ -157,6 +159,20 @@ namespace Dustline.Online
                 return null;
             me.Save = new SaveOut { rev = me.Save.rev + 1, saveVersion = put.saveVersion, savedAt = Now, json = put.json };
             return new SavePutOut { rev = me.Save.rev };
+        }
+
+        // Only for friends, and only what one may see of a camp.
+        BaseOut Camp(Account me, string userId, out string error)
+        {
+            Account other = Find(userId);
+            error = other == null || !me.Friends.Contains(userId) || other.Save.rev <= 0 ? Codes.NotFound : null;
+            if (error != null)
+                return null;
+            Save.SaveData all = JsonUtility.FromJson<Save.SaveData>(other.Save.json);
+            var seen = new Save.SaveData { version = all.version, placed = all.placed, quarters = all.quarters, equipment = all.equipment, appearance = all.appearance };
+            foreach (BaseBuilding.SavedBuilding b in all.buildings)
+                seen.buildings.Add(new BaseBuilding.SavedBuilding { id = b.id, level = b.level });
+            return new BaseOut { userId = other.Id, name = other.Name, code = other.Code, level = other.Level, updatedAt = other.Save.savedAt, json = JsonUtility.ToJson(seen) };
         }
 
         [Serializable]

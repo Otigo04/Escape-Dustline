@@ -92,6 +92,14 @@ namespace Dustline.UI
 
         void OnEnable()
         {
+            // the camp of a friend has a screen of its own, without anything to buy, build or start
+            if (Online.VisitSession.Active)
+            {
+                enabled = false;
+                gameObject.AddComponent<VisitScreen>().Begin(document, hub, cameraController);
+                return;
+            }
+
             state = GameSession.Current;
             items = Resources.Load<ItemCatalog>("ItemCatalog");
             recipes = Resources.Load<RecipeCatalog>("RecipeCatalog");

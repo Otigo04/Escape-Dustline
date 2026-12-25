@@ -1,5 +1,7 @@
 using Dustline.Characters;
+using Dustline.Loot;
 using Dustline.Profile;
+using Dustline.Save;
 using UnityEngine;
 
 namespace Dustline.Hub
@@ -45,6 +47,15 @@ namespace Dustline.Hub
             capsule.center = new Vector3(0f, 0.88f, 0f);
 
             return npc;
+        }
+
+        // The owner of a camp one visits: their own clothes and gear.
+        public void Dress(GameState owner, CosmeticCatalog cosmetics)
+        {
+            ItemDefinition weapon = owner.Equipment.WeaponItem;
+            visual.SetWeapon(weapon != null ? weapon.WorldModel : null, GearLooks.TwoHanded(weapon), null, GearLooks.MuzzleModel(owner.Equipment));
+            visual.SetGear(owner.Equipment);
+            visual.Apply(owner.Wardrobe.Look, cosmetics);
         }
 
         // Moves the character, for one who belongs to a building that was moved or turned.

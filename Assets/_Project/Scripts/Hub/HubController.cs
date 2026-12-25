@@ -113,7 +113,23 @@ namespace Dustline.Hub
             placement.QuarterDragged += life.PreviewQuarter;
             placement.QuarterShown += life.EndQuarterPreview;
             SetMode(HubMode.Explore);
-            gameObject.AddComponent<CampSigns>().Init(state, this, font);
+            // the signs call to the own traders and quests
+            if (Online.VisitSession.Active)
+                PlaceHost();
+            else
+                gameObject.AddComponent<CampSigns>().Init(state, this, font);
+        }
+
+        // Whoever owns the camp one visits stands in it and turns to the guest.
+        void PlaceHost()
+        {
+            Vector3 p = player.transform.position;
+            var beside = new Vector2Int(Mathf.FloorToInt(p.x) - 2, Mathf.FloorToInt(p.z) + 2);
+            Vector2Int cell = FreeCell(beside);
+            var data = new HubLayout.Npc { Id = "host", DisplayName = Online.VisitSession.Host.name, Place = HubPlace.Elder };
+            HubNpc host = HubNpc.Create(data, new Vector3(cell.x + 0.5f, 0f, cell.y + 0.5f), config.CharacterModel, cosmetics, player.transform);
+            host.transform.SetParent(structures, true);
+            host.Dress(Online.VisitSession.HostState, cosmetics);
         }
 
         // ----- Building the hub -----
@@ -205,6 +221,17 @@ namespace Dustline.Hub
             if (!Occupied(layout, here))
                 return;
 
+            Vector2Int best = FreeCell(here);
+            var body = player.GetComponent<CharacterController>();
+            body.enabled = false;
+            player.transform.position = new Vector3(best.x + 0.5f, 0.1f, best.y + 0.5f);
+            body.enabled = true;
+        }
+
+        // The nearest cell somebody can stand on, with a free one in front of it.
+        Vector2Int FreeCell(Vector2Int here)
+        {
+            BaseLayout layout = state.Layout;
             Vector2Int best = here;
             float bestDistance = float.MaxValue;
             for (int x = 1; x < layout.Width - 1; x++)
@@ -218,11 +245,7 @@ namespace Dustline.Hub
                         bestDistance = d;
                     }
                 }
-
-            var body = player.GetComponent<CharacterController>();
-            body.enabled = false;
-            player.transform.position = new Vector3(best.x + 0.5f, 0.1f, best.y + 0.5f);
-            body.enabled = true;
+            return best;
         }
 
         bool Occupied(BaseLayout layout, Vector2Int cell)

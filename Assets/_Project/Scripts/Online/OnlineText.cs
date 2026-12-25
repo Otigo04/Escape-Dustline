@@ -36,8 +36,7 @@ namespace Dustline.Online
             {
                 if (f.lastSeen <= 0)
                     return "";
-                long away = System.Math.Max(0, now - f.lastSeen);
-                return "last seen " + (away < 60 ? "just now" : away < 3600 ? $"{away / 60}m ago" : away < 86400 ? $"{away / 3600}h ago" : $"{away / 86400}d ago");
+                return "last seen " + Ago(f.lastSeen, now);
             }
             switch (f.presence.state)
             {
@@ -49,6 +48,12 @@ namespace Dustline.Online
                     return map != null ? "in a raid: " + map.Name : "in a raid";
                 default: return "online";
             }
+        }
+
+        public static string Ago(long then, long now)
+        {
+            long away = System.Math.Max(0, now - then);
+            return away < 60 ? "just now" : away < 3600 ? $"{away / 60}m ago" : away < 86400 ? $"{away / 3600}h ago" : $"{away / 86400}d ago";
         }
 
         // A code of the server, for a toast.

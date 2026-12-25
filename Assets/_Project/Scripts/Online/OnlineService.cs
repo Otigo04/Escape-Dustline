@@ -99,6 +99,9 @@ namespace Dustline.Online
                     _ = FetchMail();
                 }
             }
+            // a save loaded again (after a visit or the arena) knows neither the clock nor the code
+            if (!recheck && !comparing && GameSession.IsLoaded && GameSession.Current != greeted)
+                Greet(GameSession.Current);
             offlineSince = Session.IsOnline ? -1f : offlineSince < 0f ? time : offlineSince;
             bool cover = InCamp && (Session.Closed || offlineSince >= 0f && time - offlineSince > Patience);
             if (!screen.Asking)
@@ -181,7 +184,8 @@ namespace Dustline.Online
         // unix seconds of the server
         public long Now => serverTime + (long)(Time.realtimeSinceStartup - serverTimeAt);
 
-        static bool InCamp => SceneManager.GetActiveScene().name == Core.SceneNames.Base;
+        // At home. In the camp of a friend the running save is a copy: no letter, no name and no other save may go in there.
+        static bool InCamp => SceneManager.GetActiveScene().name == Core.SceneNames.Base && !VisitSession.Active;
 
         // Before the first look at the save: which side counts?
         async Task Settle()
@@ -310,6 +314,7 @@ namespace Dustline.Online
             ready = null;
         }
 
+        GameState greeted;
         long serverTime;
         float serverTimeAt;
 
@@ -327,6 +332,7 @@ namespace Dustline.Online
         {
             if (state == null)
                 return;
+            greeted = state;
             state.CorrectClock(Now);
             state.SetPlayerCode(Session.Hello.playerCode);
         }

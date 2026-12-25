@@ -103,3 +103,6 @@
 .profile-card.renown-silver { border-width: 4px; border-color: rgb(226, 217, 203); }
 .profile-card.renown-gold { border-width: 5px; border-color: rgb(255, 205, 70); }
 .profile-card.renown-legend { border-width: 5px; border-color: rgb(200, 120, 255); }
+
+/* the camp of a friend (VisitScreen.cs) */
+.visit-back { position: absolute; right: 0; top: 0; height: 96px; margin: 0; font-size: 38px; }

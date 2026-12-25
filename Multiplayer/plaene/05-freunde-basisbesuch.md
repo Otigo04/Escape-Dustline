@@ -57,10 +57,10 @@ Damit müssen `BaseWorld`, `HubController` und die anderen Leser von `GameSessio
 ## Aufgaben
 
 - [ ] **1.** Freunde-RPCs und Grenzen (Spielseite und Testserver gebaut, echter Server fehlt). *Tests:* doppelte Anfrage, sich selbst, blockiert, Limit.
-- [ ] **2.** Freunde-Fenster im bestehenden Hub-Stil, Anzeige offener Anfragen.
+- [x] **2.** Freunde-Fenster im bestehenden Hub-Stil, Anzeige offener Anfragen.
 - [ ] **3.** `base_public` und `base_get`. *Test:* Antwort enthält kein einziges Feld außerhalb der Liste oben.
-- [ ] **4.** `VisitSession` nach dem Muster von `ArenaSession`. *Tests:* Während des Besuchs wird nichts gespeichert und nichts hochgeladen, danach ist der eigene Stand unverändert.
-- [ ] **5.** Besuchsmodus der Szene `Base`: alle Fenster und Knöpfe einzeln durchgehen.
+- [x] **4.** `VisitSession` nach dem Muster von `ArenaSession`. *Tests:* Während des Besuchs wird nichts gespeichert und nichts hochgeladen, danach ist der eigene Stand unverändert.
+- [x] **5.** Besuchsmodus der Szene `Base`: `VisitScreen` ersetzt den ganzen `HubScreen`, es gibt nur Schild, Stick und „Back to my camp“.
 - [ ] **6.** Gruß (feste Auswahl, kein freier Text), einmal am Tag je Freund, keine Belohnung mit Geldwert.
 
 ## Abnahme

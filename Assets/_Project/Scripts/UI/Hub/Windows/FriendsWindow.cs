@@ -127,6 +127,23 @@ namespace Dustline.UI
             }
         }
 
+        async Task Visit(Friend f)
+        {
+            if (busy)
+                return;
+            busy = true;
+            try
+            {
+                string wrong = await VisitSession.Go(OnlineService.Current.Session, f.userId);
+                if (wrong != null)
+                    Ctx.Toast(wrong == Codes.NotFound ? $"{Name(f)} has no camp to show yet" : OnlineText.Of(wrong == Codes.BadInput ? "" : wrong));
+            }
+            finally
+            {
+                busy = false;
+            }
+        }
+
         void Fill()
         {
             list.Clear();
@@ -150,7 +167,7 @@ namespace Dustline.UI
                     Knob("Block", "block", f, () => Do(Friends.Block(f.userId), $"{Name(f)} is blocked")),
                     Turn("Keep", null)
                 }
-                : new[] { Turn("More", f.userId) });
+                : new[] { Knob("Visit", "visit", f, () => Visit(f), "btn-primary"), Turn("More", f.userId) });
             if (all.friends.Count == 0)
                 list.Add(WindowParts.Hint("No friends yet. Pass on your code, or type in the code of somebody you know."));
             Block("Asked", all.outgoing, f => new[] { Knob("Take back", "back", f, () => Do(Friends.Remove(f.userId), "Taken back")) });

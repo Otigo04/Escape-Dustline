@@ -11,6 +11,7 @@ namespace Dustline.Online
         public const string Presence = "presence_set";
         // answers with Mail.MailFile, the same shape as the mail files of the game
         public const string MailList = "mail_list";
+        public const string BaseGet = "base_get";
         public const string FriendsList = "friends_list", FriendAdd = "friend_add", FriendAnswer = "friend_answer";
         public const string FriendRemove = "friend_remove", FriendBlock = "friend_block", FriendUnblock = "friend_unblock";
     }
@@ -123,6 +124,17 @@ namespace Dustline.Online
     {
         // #K7M2XP
         public string code = "";
+    }
+
+    // The camp of a friend: a SaveData that holds nothing but the buildings and the looks of its owner (plan 5).
+    [Serializable]
+    public sealed class BaseOut
+    {
+        public string userId = "", name = "", code = "";
+        public int level;
+        // unix seconds of the last save
+        public long updatedAt;
+        public string json = "";
     }
 
     [Serializable]
