@@ -48,6 +48,9 @@ namespace Dustline.Audio
 
         static readonly string[] harbor = { "music_explore_03", "music_explore_09", "music_explore_12", "music_explore_14" };
 
+        // it is always night down there; these play until the dark sets in and while the crystals shine
+        static readonly string[] mine = { "music_explore_07", "music_explore_08", "music_explore_13", "music_explore_14" };
+
         // Every boss has his own piece (one or two): whoever hears it knows who is coming. The Industrial Zone has three bosses
         // and three pieces. The first bosses get those that start at full strength; music_boss_01 takes its time.
         static readonly string[] warlord = { "music_boss_03" };
@@ -59,6 +62,7 @@ namespace Dustline.Audio
         static readonly string[] mungel = { "music_boss_08" };
         static readonly string[] bullnuss = { "music_boss_07" };
         static readonly string[] poacher = { "music_boss_06" };
+        static readonly string[] lampman = { "music_boss_01", "music_boss_08" };
         static readonly string[] paulingo = { "music_boss_07", "music_boss_03" };
 
         // The night tracks plus a dark one that suits the map.
@@ -111,6 +115,7 @@ namespace Dustline.Audio
                     case Core.SceneNames.RaidOldTown: return oldTown;
                     case Core.SceneNames.RaidCheckpoint: return checkpoint;
                     case Core.SceneNames.RaidHarbor: return harbor;
+                    case Core.SceneNames.RaidMine: return mine;
                 }
             }
             else if (mood == MusicMood.Night)
@@ -119,6 +124,7 @@ namespace Dustline.Audio
                 {
                     case Core.SceneNames.RaidIndustrial:
                     case Core.SceneNames.RaidQuarry:
+                    case Core.SceneNames.RaidMine:
                     case Core.SceneNames.RaidCheckpoint: return nightDrone;
                     case Core.SceneNames.RaidSuburbs:
                     case Core.SceneNames.RaidDepot:
@@ -142,6 +148,7 @@ namespace Dustline.Audio
                     case Core.SceneNames.RaidHarbor: return mungel;
                     case Core.SceneNames.RaidOldTown: return bullnuss;
                     case Core.SceneNames.RaidForest: return poacher;
+                    case Core.SceneNames.RaidMine: return lampman;
                     case Core.SceneNames.RaidCheckpoint: return paulingo;
                 }
             }
