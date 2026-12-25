@@ -529,6 +529,13 @@ namespace Dustline.UI
             Take(bigLabels);
             Take(bigQuestLabels);
             Take(bigEventLabels);
+            // no name under the key of another room (a little smaller than drawn, so its own name may touch it)
+            foreach (LockedPlace place in locks)
+                if (place.Big.style.display != DisplayStyle.None)
+                {
+                    Translate moved = place.Big.style.translate.value;
+                    taken.Add(new Rect(moved.x.value + 1f, moved.y.value + 1f, LockMark.Size - 2f, LockMark.Size - 2f));
+                }
             foreach (LockedPlace place in locks)
             {
                 Rect name = place.Name.layout, mark = place.Big.layout;

@@ -128,5 +128,14 @@ namespace Dustline.Tests
             Assert.AreEqual((int)WeatherKind.Rain, back.weather.kind);
             Assert.AreEqual(2, back.weather.left);
         }
+
+        // rain beside a house must not be drawn over the room the player stands in
+        [Test]
+        public void ADropInTheAir_IsSeenInFrontOfTheFloorBehindIt()
+        {
+            Vector3 look = new Vector3(0f, -1f, 1f).normalized;
+            Assert.Less((WeatherDirector.SeenBehind(new Vector3(2f, 9f, 0f), look, 1f) - new Vector3(2f, 1f, 8f)).magnitude, 0.001f);
+            Assert.AreEqual(new Vector3(2f, 1f, 3f), WeatherDirector.SeenBehind(new Vector3(2f, 1f, 3f), look, 1f));
+        }
     }
 }

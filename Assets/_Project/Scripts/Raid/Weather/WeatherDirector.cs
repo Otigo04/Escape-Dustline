@@ -208,7 +208,11 @@ namespace Dustline.Raid
                     continue;
                 float speed = fall * Random.Range(0.85f, 1.15f), time = life * Random.Range(0.8f, 1f);
                 var way = new Vector3(wind.x * Random.Range(0.8f, 1.2f), -speed, wind.y * Random.Range(0.8f, 1.2f));
-                falling.Emit(new ParticleSystem.EmitParams { position = land - way * time, velocity = way, startLifetime = time }, 1);
+                Vector3 start = land - way * time;
+                // indoors the roof is cut away: a drop beside the house would still be seen in front of the room
+                if (roofed && (Roofed(Behind(start, hero.y)) || Roofed(Behind((start + land) * 0.5f, hero.y))))
+                    continue;
+                falling.Emit(new ParticleSystem.EmitParams { position = start, velocity = way, startLifetime = time }, 1);
             }
             if (snows)
                 return;
@@ -223,6 +227,12 @@ namespace Dustline.Raid
                 rings.Emit(new ParticleSystem.EmitParams { position = hit.point + Vector3.up * 0.04f }, 1);
             }
         }
+
+        // The spot on the floor that the camera sees behind a point in the air.
+        Vector3 Behind(Vector3 at, float floor) => eye == null ? at : SeenBehind(at, eye.transform.forward, floor);
+
+        public static Vector3 SeenBehind(Vector3 at, Vector3 look, float floor) =>
+            look.y > -0.05f ? at : at + look * ((at.y - floor) / -look.y);
 
         bool Build()
         {
