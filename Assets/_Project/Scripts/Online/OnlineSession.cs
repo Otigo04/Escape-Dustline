@@ -123,6 +123,17 @@ namespace Dustline.Online
             return answer;
         }
 
+        // For big things nobody waits for (bug reports): one try, and no answer does not count as a lost line.
+        public async Task<RpcResult<TOut>> SendQuietly<TIn, TOut>(string rpc, TIn data) where TOut : class
+        {
+            if (!IsOnline)
+                return RpcResult<TOut>.Bad(Codes.NoConnection);
+            RpcResult<TOut> answer = await Safe(() => backend.Call<TIn, TOut>(rpc, data, NewOp()));
+            if (!answer.Ok && answer.Code != Codes.NoConnection && ClosesLine(answer.Code))
+                Fail(answer.Code);
+            return answer;
+        }
+
         public bool Has(string feature) => Hello.features != null && Hello.features.Contains(feature);
 
         public static string NewOp() => Guid.NewGuid().ToString("N");

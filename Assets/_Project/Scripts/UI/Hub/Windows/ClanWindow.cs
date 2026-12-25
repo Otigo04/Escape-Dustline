@@ -616,14 +616,20 @@ namespace Dustline.UI
         {
             VisualElement panel = ReportPopup.Panel();
             panel.Add(UiKit.Text("Report", "popup-name"));
-            panel.Add(UiKit.Text($"What is wrong with {name}?", "popup-text"));
+            panel.Add(UiKit.Text($"What is wrong with {name}? Tap a reason to send it.", "popup-text"));
+            var note = new TextField { name = "report-note", maxLength = ReportIn.MaxNote };
+            note.AddToClassList("name-field");
+            note.textEdition.placeholder = "Say more, if you like";
+            KeyboardFit.Attach(note);
+            panel.Add(note);
             var buttons = UiKit.Div("clan-popup-buttons");
             foreach ((string reason, string text) in Reasons)
             {
                 Button b = UiKit.Btn(text, () =>
                 {
+                    string words = note.value.Trim();
                     ctx.Host.HidePopup();
-                    _ = Send(ctx, new ReportIn { kind = kind, id = id, reason = reason });
+                    _ = Send(ctx, new ReportIn { kind = kind, id = id, reason = reason, note = words });
                 }, "btn-small", "plain");
                 b.name = "report-" + reason;
                 buttons.Add(b);

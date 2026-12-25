@@ -35,6 +35,8 @@ namespace Dustline.Profile
         public bool damageNumbers = true;
         // off: no clan chat at all, not even the red dot
         public bool clanChat = true;
+        // reports about a crash go to the server without a question
+        public bool sendCrashes = false;
 
         public static readonly int[] AllowedFps = { 30, 60 };
 
@@ -69,6 +71,7 @@ namespace Dustline.Profile
             sfxVolume = other.sfxVolume;
             vibration = other.vibration;
             clanChat = other.clanChat;
+            sendCrashes = other.sendCrashes;
             graphicsQuality = other.graphicsQuality;
             graphics = other.graphics;
             targetFps = other.targetFps;

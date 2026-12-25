@@ -112,5 +112,8 @@ namespace Dustline.Online
         public string kind = "", id = "";
         // threat, sexual, hate, insult, contact, cheating, spam, other
         public string reason = "";
+        // what the player adds in their own words, may be empty
+        public const int MaxNote = 300;
+        public string note = "";
     }
 }

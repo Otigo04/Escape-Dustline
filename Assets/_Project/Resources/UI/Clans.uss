@@ -41,3 +41,5 @@
 .clan-page .chat-muted { font-size: 32px; color: rgb(255, 170, 120); white-space: normal; margin: 4px 14px 8px 14px; flex-shrink: 0; }
 .clan-page .chat-agree, .clan-page .chat-older { align-self: center; margin: 14px 0; }
 .clan-popup .popup-text { font-size: 30px; }
+.clan-popup .name-field { width: 780px; margin: 14px 0 0 0; flex-shrink: 0; }
+.clan-popup .name-field TextElement { font-size: 34px; }

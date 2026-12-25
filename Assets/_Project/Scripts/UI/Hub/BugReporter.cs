@@ -12,8 +12,9 @@ using UnityEngine.SceneManagement;
 namespace Dustline.UI
 {
     // Bug reports of the testers: remembers the last warnings and errors from the start of the game, takes the picture and
-    // gathers the facts. Everything stays on the device, nothing is ever sent. The window is BugReportWindow.
-    // After a crash (CrashWatch) the next start turns the last facts into a report by itself.
+    // gathers the facts. The window is BugReportWindow, Online.BugUpload sends what the player saves there.
+    // After a crash (CrashWatch) the next start turns the last facts into a report by itself. That one is only sent when
+    // the player switched it on (GameSettings.sendCrashes).
     public class BugReporter : MonoBehaviour
     {
         const float FpsWindow = 1f;
@@ -32,6 +33,24 @@ namespace Dustline.UI
         public static string LastCrash { get; private set; }
 
         static bool crashNotice;
+        // waits until the settings of the player are there
+        static string crashText;
+
+        static void SendCrash()
+        {
+            string text = crashText;
+            crashText = null;
+            if (!GameSession.Current.Settings.sendCrashes)
+                return;
+            try
+            {
+                Online.BugUpload.Queue(LastCrash, new Online.BugReportIn { text = text, crash = true, at = DateTimeOffset.UtcNow.ToUnixTimeSeconds() }, null);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Crash report not queued: " + e.Message);
+            }
+        }
 
         // True once after a start that found a crash.
         public static bool TakeCrashNotice()
@@ -71,7 +90,9 @@ namespace Dustline.UI
 
             try
             {
-                LastCrash = BugReportStore.Write(Root, DateTime.Now, "The game went down while it was running. The last facts before that:\n\n" + facts, null);
+                string text = "The game went down while it was running. The last facts before that:\n\n" + facts;
+                LastCrash = BugReportStore.Write(Root, DateTime.Now, text, null);
+                crashText = text;
                 crashNotice = true;
                 BugReportStore.Prune(Root);
             }
@@ -109,6 +130,8 @@ namespace Dustline.UI
             fps = frames / passed;
             frames = 0;
             windowStart = Time.unscaledTime;
+            if (crashText != null && GameSession.IsLoaded)
+                SendCrash();
             if (watch == null || Time.unscaledTime < nextWatch)
                 return;
 

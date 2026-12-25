@@ -165,6 +165,7 @@ namespace Dustline.UI
                 {
                     Knob("Remove", "remove", f, () => Do(Friends.Remove(f.userId), $"{Name(f)} removed"), "btn-primary"),
                     Knob("Block", "block", f, () => Do(Friends.Block(f.userId), $"{Name(f)} is blocked")),
+                    Report(f),
                     Turn("Keep", null)
                 }
                 : new[] { Knob("Visit", "visit", f, () => Visit(f), "btn-primary"), Turn("More", f.userId) });
@@ -211,6 +212,13 @@ namespace Dustline.UI
                 _ = action();
             }, "btn-small", look);
             button.name = id + "-" + f.userId;
+            return button;
+        }
+
+        Button Report(Friend f)
+        {
+            Button button = UiKit.Btn("Report", () => ReportPopup.Show(Ctx, ReportIn.OfPlayer, f.userId, Name(f)), "btn-small", "plain");
+            button.name = "report-" + f.userId;
             return button;
         }
 

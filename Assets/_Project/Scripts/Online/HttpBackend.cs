@@ -24,6 +24,8 @@ namespace Dustline.Online
         }
 
         const int TimeoutSeconds = 12;
+        // a picture needs longer on a phone line
+        const int BytesPerSecond = 25000;
 
         readonly string root, basic, version;
         readonly Func<Call, Task<Answer>> send;
@@ -158,7 +160,7 @@ namespace Dustline.Online
             {
                 request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(call.Body));
                 request.downloadHandler = new DownloadHandlerBuffer();
-                request.timeout = TimeoutSeconds;
+                request.timeout = TimeoutSeconds + call.Body.Length / BytesPerSecond;
                 // a redirect could carry the token to somebody else
                 request.redirectLimit = 0;
                 request.SetRequestHeader("Content-Type", "application/json");

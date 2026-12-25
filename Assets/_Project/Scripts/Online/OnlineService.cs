@@ -21,6 +21,7 @@ namespace Dustline.Online
         public Friends Friends { get; private set; }
         public Clans Clans { get; private set; }
         public Chat Chat { get; private set; }
+        public BugUpload Bugs { get; private set; }
 
         ConnectScreen screen;
         Action ready;
@@ -58,6 +59,7 @@ namespace Dustline.Online
             Clans = new Clans(Session);
             Chat = new Chat(Session, () => PlayerPrefs.GetString(ChatSeen, ""), seen => PlayerPrefs.SetString(ChatSeen, seen));
             Clans.Changed += () => Chat.Enter(Clans.State.clan.id);
+            Bugs = new BugUpload(Session, UI.BugReporter.Root);
             Session.Greeted += OnGreeted;
             Cloud.Conflict += OnConflict;
             GameSession.Written += OnWritten;
@@ -80,6 +82,7 @@ namespace Dustline.Online
             float time = Time.realtimeSinceStartup;
             Session.Tick(time);
             Cloud.Tick(time);
+            Bugs.Tick(time);
 
             if (!playing)
             {

@@ -17,7 +17,7 @@ namespace Dustline.Online
         public const string ClanGet = "clan_get", ClanFind = "clan_find", ClanShow = "clan_show", ClanCreate = "clan_create", ClanEdit = "clan_edit";
         public const string ClanJoin = "clan_join", ClanCancel = "clan_cancel", ClanAnswer = "clan_answer", ClanInvite = "clan_invite", ClanRole = "clan_role";
         public const string ClanKick = "clan_kick", ClanLeave = "clan_leave", ClanDissolve = "clan_dissolve", ClanClaim = "clan_claim";
-        public const string ChatList = "chat_list", ChatSend = "chat_send", ChatRules = "chat_rules", Report = "report";
+        public const string ChatList = "chat_list", ChatSend = "chat_send", ChatRules = "chat_rules", Report = "report", BugReport = "bug_report";
     }
 
     [Serializable]

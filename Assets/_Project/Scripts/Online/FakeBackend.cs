@@ -34,6 +34,9 @@ namespace Dustline.Online
         // realTime: for playing. The game takes over the clock of its server and keeps it in the save, so an invented one does harm.
         public FakeServer(bool realTime = false) => this.realTime = realTime;
         public string MinVersion = "0.0.0", Maintenance = "";
+        public readonly List<BugReportIn> Bugs = new List<BugReportIn>();
+        // tests: what the server says to a bug report, null for fine
+        public Func<BugReportIn, string> BugAnswer;
         public readonly List<string> Features = new List<string>();
         // rpcs that had an effect, repeated ones do not count
         public int Handled { get; private set; }
@@ -144,6 +147,12 @@ namespace Dustline.Online
                     return new Mail.MailFile { mails = new List<Mail.MailMessage>(me.Mails) };
                 case Rpc.BaseGet:
                     return Camp(me, ((UserIn)data).userId, out error);
+                case Rpc.BugReport:
+                    var bug = (BugReportIn)data;
+                    error = BugAnswer?.Invoke(bug);
+                    if (error == null && !Bugs.Exists(b => b.id == bug.id))
+                        Bugs.Add(bug);
+                    return new Nothing();
                 case Rpc.Report:
                     Reports.Add((ReportIn)data);
                     return new Nothing();
