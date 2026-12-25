@@ -38,6 +38,7 @@ namespace Dustline.Enemies
         public bool IsLit => !float.IsPositiveInfinity(fuseEnd);
         public bool Detonated { get; private set; }
         public bool CreditsPlayer { get; private set; }
+        public Health Creditor { get; private set; }
 
         void Awake()
         {
@@ -118,6 +119,7 @@ namespace Dustline.Enemies
                 health = GetComponent<Health>();
             // decided before the bomber's own death below, which would point back at this vest
             CreditsPlayer = health.IsDead && KillCredit.IsPlayerKill(health.LastDamage);
+            Creditor = CreditsPlayer ? KillCredit.Killer(health.LastDamage) : null;
             Vector3 at = transform.position;
             Blast(at, damage, radius, gameObject, victims, health);
             if (!health.IsDead)

@@ -46,6 +46,7 @@ namespace Dustline.Raid
         bool driving, wrecked;
 
         public bool CreditsPlayer { get; private set; }
+        public Health Creditor { get; private set; }
         public bool Driving => driving;
         public Vector3 Middle => from + way * (length * 0.5f);
 
@@ -158,7 +159,11 @@ namespace Dustline.Raid
 
         void OnDestroy() => mark?.Destroy();
 
-        void OnDamaged(Health source, DamageInfo info) => CreditsPlayer = KillCredit.IsPlayerKill(info);
+        void OnDamaged(Health source, DamageInfo info)
+        {
+            CreditsPlayer = KillCredit.IsPlayerKill(info);
+            Creditor = KillCredit.Killer(info);
+        }
 
         void Update()
         {

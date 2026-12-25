@@ -30,11 +30,9 @@ namespace Dustline.Enemies
                 return;
             nextCheck = Time.time + CheckSeconds;
 
-            RaidManager manager = RaidManager.Instance;
-            if (manager == null || manager.Player == null)
+            if (RaidManager.Instance == null || RaidPlayers.NearestBody(Vector3.zero) == null)
                 return;
 
-            Vector3 player = manager.Player.transform.position;
             Sleeping = 0;
             for (int i = 0; i < RangedEnemy.Active.Count; i++)
             {
@@ -42,7 +40,8 @@ namespace Dustline.Enemies
                 // no mind: a lone enemy, or the squad has not started yet
                 if (enemy == null || enemy.Mind == null || enemy.Health.IsDead)
                     continue;
-                Vector3 offset = enemy.transform.position - player;
+                // whoever is next to it keeps it awake
+                Vector3 offset = enemy.transform.position - RaidPlayers.NearestBody(enemy.transform.position).transform.position;
                 offset.y = 0f;
                 enemy.Asleep = ShouldSleep(enemy.Asleep, enemy.Mind.IsIdle && !enemy.IsEngaged && !enemy.StaysAwake, offset.magnitude, enemy.AtHome);
                 if (enemy.Asleep)

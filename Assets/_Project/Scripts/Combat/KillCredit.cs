@@ -7,6 +7,8 @@ namespace Dustline.Combat
     public interface IKillCreditRelay
     {
         bool CreditsPlayer { get; }
+        // Which player, null if it does not know: then the player of this device gets it.
+        Health Creditor => null;
     }
 
     // Who brought an enemy down: only the player's own bullets, grenades and the blasts the player set off give kills, XP,
@@ -47,6 +49,14 @@ namespace Dustline.Combat
             if (source.TryGetComponent(out Health health) && health.Team == Team.Player)
                 return Decide(SourceKind.Player, info.SourceTeam, false);
             return Decide(SourceKind.Other, info.SourceTeam, false);
+        }
+
+        // Whose hit it was, null if it was no player's or if nobody knows which.
+        public static Health Killer(in DamageInfo info)
+        {
+            if (info.Source == null || !IsPlayerKill(info))
+                return null;
+            return info.Source.TryGetComponent(out IKillCreditRelay relay) ? relay.Creditor : info.Source.GetComponent<Health>();
         }
 
         public static bool IsPlayerKill(Health victim) => victim != null && IsPlayerKill(victim.LastDamage);

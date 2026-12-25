@@ -32,6 +32,7 @@ namespace Dustline.Combat
         public bool IsLit => !float.IsPositiveInfinity(fuseEnd);
         public bool Detonated { get; private set; }
         public bool CreditsPlayer { get; private set; }
+        public Health Creditor { get; private set; }
 
         // For builders and tests.
         public void Configure(float newDamage, float newRadius, float newFuse, bool isBig)
@@ -64,6 +65,7 @@ namespace Dustline.Combat
                 return;
 
             CreditsPlayer = KillCredit.IsPlayerKill(cause);
+            Creditor = KillCredit.Killer(cause);
             bool byBlast = cause.Has(DamageFlags.Explosive);
             int link = cause.Source != null && cause.Source.TryGetComponent(out ExplosiveProp parent) ? parent.Link + 1 : 0;
             Link = link;

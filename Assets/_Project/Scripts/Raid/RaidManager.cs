@@ -33,10 +33,20 @@ namespace Dustline.Raid
         public Health Player => player;
         public PlayerInventory PlayerInventory => playerInventory;
 
-        public int Kills { get; private set; }
-        int bossKills;
-        // the player's kills of this raid by the weapon that made them
-        public Dictionary<WeaponDefinition, int> WeaponKills { get; } = new Dictionary<WeaponDefinition, int>();
+        // Everybody in this raid. What follows here without a name is always the player of this device.
+        public RaidPlayers Players => players ??= new RaidPlayers(new RaidPlayer(player, playerInventory, CopyGear, () => GameSession.Current.SafeBox.Clone()));
+        RaidPlayers players;
+        RaidPlayer Me => Players.Local;
+
+        static Equipment CopyGear()
+        {
+            var copy = new Equipment();
+            copy.CopyFrom(GameSession.Current.Equipment);
+            return copy;
+        }
+
+        public int Kills => Me.Kills;
+        public Dictionary<WeaponDefinition, int> WeaponKills => Me.WeaponKills;
 
         // The tutorial raid: extracting gives exactly one level and a starting reward.
         public bool TutorialRun { get; set; }
@@ -50,40 +60,10 @@ namespace Dustline.Raid
         // Every enemy that dies, whoever killed it (the second argument: true if it was the player).
         public event Action<RangedEnemy, bool> EnemyDied;
 
-        Equipment gear;
-
-        // What the player wears in this raid: a copy of the saved equipment. The save is not touched while the raid runs,
-        // because a new backpack would push the packed items into storage and so duplicate them. Extraction writes it back.
-        public Equipment Gear
-        {
-            get
-            {
-                if (gear == null)
-                {
-                    gear = new Equipment();
-                    gear.CopyFrom(GameSession.Current.Equipment);
-                }
-
-                return gear;
-            }
-        }
-
-        // The food and stims working in this raid. They end with it.
-        public ActiveBuffs Buffs { get; } = new ActiveBuffs();
-
-        GridInventory safe;
-
-        // The safe container in this raid: a copy of the saved one, written back when the raid ends, on death as on
-        // extraction (T5). A raid left without an end leaves the saved one as it was, so nothing is doubled.
-        public GridInventory Safe
-        {
-            get
-            {
-                if (safe == null)
-                    safe = GameSession.Current.SafeBox.Clone();
-                return safe;
-            }
-        }
+        // Their own of each player, see RaidPlayer.
+        public Equipment Gear => Me.Gear;
+        public ActiveBuffs Buffs => Me.Buffs;
+        public GridInventory Safe => Me.Safe;
 
         // The gear that counts right now: the raid's copy during a raid, the saved one everywhere else.
         public static Equipment Worn => Instance != null ? Instance.Gear : GameSession.Current?.Equipment;
@@ -93,6 +73,8 @@ namespace Dustline.Raid
         {
             player = playerHealth;
             playerInventory = inventory;
+            Me.Body = playerHealth;
+            Me.Inventory = inventory;
         }
 
         void Awake() => Instance = this;
@@ -129,7 +111,7 @@ namespace Dustline.Raid
         public void Register(RangedEnemy enemy)
         {
             if (enemy != null && enemy.TryGetComponent(out Health health))
-                health.Died += h => OnEnemyDied(enemy, h);
+                health.Died += h => Defeated(enemy, h.LastDamage);
         }
 
         void Update() => Buffs.Tick(Time.time);
@@ -164,22 +146,27 @@ namespace Dustline.Raid
                 playerInventory.Inventory.Add(plain, EmergencyRounds);
         }
 
-        void OnEnemyDied(RangedEnemy enemy, Health health)
+        // An enemy went down by this blow.
+        internal void Defeated(RangedEnemy enemy, in DamageInfo blow)
         {
-            bool byPlayer = KillCredit.IsPlayerKill(health);
+            bool byPlayer = KillCredit.IsPlayerKill(blow);
             EnemyDied?.Invoke(enemy, byPlayer);
             // somebody else's kill: no kill, no XP, no quest progress; the body can still be looted
             if (!byPlayer)
                 return;
 
-            Kills++;
-            PlayerStats stats = GameSession.Current.Stats;
             EnemyRank rank = enemy != null && enemy.Definition != null ? enemy.Definition.Rank : EnemyRank.Scavenger;
+            RaidPlayer killer = Players.Of(KillCredit.Killer(blow)) ?? Me;
+            killer.CountKill(rank, blow.Weapon);
+            // XP, statistics and quests of a friend are the business of their device
+            if (killer != Me)
+                return;
+
+            PlayerStats stats = GameSession.Current.Stats;
             if (rank == EnemyRank.Boss)
             {
                 stats.bossKills++;
                 Haptics.Play(Haptics.Moment.BossDown);
-                bossKills++;
                 if (WantedBoss.IsHunted(enemy.Definition))
                 {
                     wantedDown = true;
@@ -192,12 +179,8 @@ namespace Dustline.Raid
                 stats.scavengerKills++;
             if (enemy != null)
                 Codex.CodexTracker.Defeated(enemy.Definition);
-            WeaponDefinition used = health.LastDamage.Weapon;
-            if (used != null)
-            {
-                WeaponKills[used] = WeaponKills.TryGetValue(used, out int n) ? n + 1 : 1;
-                Mastery.MasteryTracker.Killed(used);
-            }
+            if (blow.Weapon != null)
+                Mastery.MasteryTracker.Killed(blow.Weapon);
             EnemyDefeated?.Invoke(enemy);
         }
 
@@ -322,7 +305,7 @@ namespace Dustline.Raid
             }
 
             // loot put into the safe stays there, but still counts for this extraction (state.SafeBox is the content from before the raid)
-            List<ItemStack> inSafe = extracted && safe != null ? SafeBox.Gained(state.SafeBox, safe) : new List<ItemStack>();
+            List<ItemStack> inSafe = extracted && Me.SafeUsed ? SafeBox.Gained(state.SafeBox, Safe) : new List<ItemStack>();
             if (extracted)
             {
                 foreach (ItemStack stack in inSafe)
@@ -340,10 +323,10 @@ namespace Dustline.Raid
 
                 // The gear worn at the end is the saved gear now. Everything packed is in kept already and the size of the
                 // backpack follows the gear, so the old content is cleared first (it would be put into storage a second time).
-                if (gear != null)
+                if (Me.GearUsed)
                 {
                     state.Backpack.TakeAll();
-                    state.Equipment.CopyFrom(gear);
+                    state.Equipment.CopyFrom(Gear);
                 }
 
                 if (!TutorialRun)
@@ -370,8 +353,8 @@ namespace Dustline.Raid
             foreach (ItemStack stack in roundsLeft)
                 state.KeepItem(stack);
             // the safe container keeps everything, whatever the outcome
-            if (safe != null)
-                state.SafeBox.CopyFrom(safe);
+            if (Me.SafeUsed)
+                state.SafeBox.CopyFrom(Safe);
             if (extracted)
                 foreach (ItemStack stack in loot)
                     state.BringTrophyHome(stack.Item.Id);
@@ -383,10 +366,10 @@ namespace Dustline.Raid
             // the raid ended properly: no penalty on the next start (written by the flush below)
             state.MarkRaidEnded();
             if (!TutorialRun)
-                Pass.Progress.RaidEnded(extracted, Kills, bossKills, loot, RaidTimeChoice.Current == RaidTime.Night);
+                Pass.Progress.RaidEnded(extracted, Kills, Me.BossKills, loot, RaidTimeChoice.Current == RaidTime.Night);
 
             int heat = TutorialRun ? 0 : Contract.Heat;
-            int xp = state.XpGain(Contract.Xp(NightRaid.Xp(RaidRewards.Xp(outcome, Kills, extracted ? Concat(loot, inSafe) : loot, bossKills, Economy.LootLevels.Current?.Xp ?? 1f), NightRaid.Active), heat));
+            int xp = state.XpGain(Contract.Xp(NightRaid.Xp(RaidRewards.Xp(outcome, Kills, extracted ? Concat(loot, inSafe) : loot, Me.BossKills, Economy.LootLevels.Current?.Xp ?? 1f), NightRaid.Active), heat));
             if (TutorialRun && extracted && !state.TutorialDone)
             {
                 xp = state.Profile.XpToNext - state.Profile.Xp;
@@ -401,7 +384,7 @@ namespace Dustline.Raid
                     lootValue += (long)stack.Item.SellValue * stack.Count;
             int value = (int)Math.Min(lootValue, int.MaxValue);
             (bool lootRecord, bool killRecord) = TutorialRun ? (false, false) : RaidShowMath.UpdateRecords(state.Stats, extracted, value, Kills);
-            Achievements.AchievementTracker.RaidEnded(this, extracted, value, bossKills);
+            Achievements.AchievementTracker.RaidEnded(this, extracted, value, Me.BossKills);
             int levelBefore = state.Profile.Level, xpBefore = state.Profile.Xp;
 
             state.Profile.AddXp(xp);

@@ -74,6 +74,8 @@ namespace Dustline.Enemies
         bool targetIsPlayer = true;
         // the player hurt this enemy lately: he is the target, whatever else is around
         float playerAggroUntil;
+        // who made it angry: the others are safe for that long
+        Health shotBy;
         const float PlayerAggroSeconds = 6f;
         // the other faction is noticed a little closer than the player (squads camped across a field leave each other
         // alone until a feud or a noise brings them together)
@@ -1462,7 +1464,7 @@ namespace Dustline.Enemies
         // in line of sight; else the player (as before: the squad mind decides whether it is seen).
         Health FindTarget()
         {
-            Health player = FindPlayer();
+            Health player = Time.time < playerAggroUntil && shotBy != null && !shotBy.IsDead ? shotBy : FindPlayer();
             targetIsPlayer = true;
             if (faction == Faction.None)
                 return player;
@@ -1543,28 +1545,7 @@ namespace Dustline.Enemies
             return true;
         }
 
-        Health FindPlayer()
-        {
-            Health best = null;
-            float bestSqr = float.MaxValue;
-            var all = Health.Active;
-
-            for (int i = 0; i < all.Count; i++)
-            {
-                Health candidate = all[i];
-                if (candidate.Team != Team.Player || candidate.IsDead)
-                    continue;
-
-                float sqr = (candidate.transform.position - transform.position).sqrMagnitude;
-                if (sqr < bestSqr)
-                {
-                    bestSqr = sqr;
-                    best = candidate;
-                }
-            }
-
-            return best;
-        }
+        Health FindPlayer() => Raid.RaidPlayers.NearestBody(transform.position);
 
         void OnDamaged(Health source, DamageInfo info)
         {
@@ -1576,7 +1557,8 @@ namespace Dustline.Enemies
             if (KillCredit.IsPlayerKill(info))
             {
                 playerAggroUntil = Time.time + PlayerAggroSeconds;
-                Health player = FindPlayer();
+                shotBy = KillCredit.Killer(info);
+                Health player = shotBy != null && !shotBy.IsDead ? shotBy : FindPlayer();
                 if (player != null)
                 {
                     target = player;

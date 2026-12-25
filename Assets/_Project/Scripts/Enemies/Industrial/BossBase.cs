@@ -386,14 +386,7 @@ namespace Dustline.Enemies
             }
         }
 
-        static Health FindPlayer()
-        {
-            IReadOnlyList<Health> all = Health.Active;
-            for (int i = 0; i < all.Count; i++)
-                if (all[i].Team == Team.Player && !all[i].IsDead)
-                    return all[i];
-            return null;
-        }
+        Health FindPlayer() => Raid.RaidPlayers.NearestBody(transform.position);
 
         // Help from out of sight, behind him: nobody appears in the picture. With no such place nobody comes.
         protected void CallReserve(Health target)

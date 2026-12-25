@@ -27,6 +27,7 @@ namespace Dustline.Enemies
         float blastAt = float.PositiveInfinity;
 
         public bool CreditsPlayer { get; private set; }
+        public Health Creditor { get; private set; }
 
         public float DamageFactor(in DamageInfo info)
         {
@@ -107,6 +108,7 @@ namespace Dustline.Enemies
         protected override void Dead()
         {
             CreditsPlayer = KillCredit.IsPlayerKill(Body.LastDamage);
+            Creditor = KillCredit.Killer(Body.LastDamage);
             blastAt = Time.time + BlastDelay;
             blastMark = Keep(GroundMark.Disc(AbilityFx.Danger));
         }
