@@ -8,7 +8,7 @@ namespace Dustline.Raid
     // A searchlight of Signal Mountain: turns the placed model and lays its light on the ground. Can be shot out.
     public sealed class SignalLamp : MonoBehaviour
     {
-        const float LampHealth = 60f, GlassRadius = 0.5f, Lift = 0.09f, ShowWithin = 60f;
+        const float LampHealth = 60f, GlassRadius = 0.52f, GlassFront = 0.84f, Lift = 0.09f, ShowWithin = 60f;
         const int Around = 28;
 
         BeamSweep sweep;
@@ -50,7 +50,12 @@ namespace Dustline.Raid
                 tiltRest = tilt.rotation;
             Transform beam = HazardParts.Find(transform, "Light_Beam");
             if (beam != null)
+            {
                 glass = beam.GetComponentsInChildren<Renderer>(true);
+                // the builder folds the lights of a piece out of its moving parts: the glass belongs to the head, or it stays behind
+                if (tilt != null)
+                    beam.SetParent(tilt, true);
+            }
 
             var prop = gameObject.AddComponent<Destructible>();
             // what stays is the tower: only the head breaks
@@ -138,7 +143,7 @@ namespace Dustline.Raid
                 turn.rotation = around * turnRest;
             if (tilt != null)
                 tilt.rotation = Quaternion.AngleAxis(Vector3.Angle(flat, way), Vector3.Cross(flat, way).normalized) * around * tiltRest;
-            Vector3 from = Source + way.normalized * 0.9f, side = Vector3.Cross(way, Vector3.up).normalized, up = Vector3.Cross(side, way).normalized;
+            Vector3 from = Source + way.normalized * GlassFront, side = Vector3.Cross(way, Vector3.up).normalized, up = Vector3.Cross(side, way).normalized;
             for (int i = 0; i < Around; i++)
             {
                 float a = i * Mathf.PI * 2f / Around, x = Mathf.Cos(a), z = Mathf.Sin(a);

@@ -33,12 +33,32 @@ namespace Dustline.EditorTools
             BuildLake(level);
 
             var random = new System.Random(SignalDressing.Seed + 7);
-            var stains = new[] { new Shapes(), new Shapes(), new Shapes() };
+            // dry and dark grass: a rim between the colours, and its own tint for the green foot and the pale heights
+            var bare = new Shapes();
+            var grass = new Dictionary<string, Shapes>();
             foreach (SignalDressing.Patch p in SignalDressing.Patches())
-                stains[p.Kind].Blob(new Vector2(p.Center.x, p.Center.z), p.Radius, 16, 0.24f, random);
-            stains[SignalDressing.Bare].Lay(level, "Ground Bare", PatchHeight, Mat("Signal_Bare", new Color(0.6f, 0.6f, 0.56f)));
-            stains[SignalDressing.Dry].Lay(level, "Ground Dry", PatchHeight + 0.002f, Mat("Signal_Dry", new Color(0.7f, 0.69f, 0.48f)));
-            stains[SignalDressing.Dark].Lay(level, "Ground Dark", PatchHeight + 0.004f, Mat("Signal_Dark", new Color(0.5f, 0.57f, 0.37f)));
+            {
+                var at = new Vector2(p.Center.x, p.Center.z);
+                if (p.Kind == SignalDressing.Bare)
+                {
+                    bare.Blob(at, p.Radius, 20, 0.2f, random);
+                    continue;
+                }
+                string name = (p.Kind == SignalDressing.Dry ? "Dry" : "Dark") + (SignalPlan.LevelAt(at.x, at.y) >= 2 ? "High" : "");
+                int shape = random.Next();
+                foreach (bool rim in new[] { true, false })
+                {
+                    string layer = rim ? name + "Rim" : name;
+                    if (!grass.TryGetValue(layer, out Shapes shapes))
+                        grass[layer] = shapes = new Shapes();
+                    // the same outline twice
+                    shapes.Blob(at, p.Radius * (rim ? 1f : 0.7f), 24, 0.16f, new System.Random(shape));
+                }
+            }
+            bare.Lay(level, "Ground Bare", PatchHeight, Mat("Signal_Bare", new Color(0.6f, 0.6f, 0.56f)));
+            foreach (var pair in grass)
+                pair.Value.Lay(level, "Ground " + pair.Key, PatchHeight + (pair.Key.EndsWith("Rim") ? 0.001f : 0.003f) + (pair.Key.StartsWith("Dry") ? 0.001f : 0f),
+                    Mat("Signal_" + pair.Key, new Color(0.6f, 0.63f, 0.44f)));
 
             var edge = new Shapes();
             var path = new Shapes();
