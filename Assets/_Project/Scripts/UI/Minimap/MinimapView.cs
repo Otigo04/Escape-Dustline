@@ -8,7 +8,7 @@ namespace Dustline.UI
 {
     // The raid minimap (UI Toolkit, styles in code): a small player-centered window at the top right and, on a tap,
     // the whole map large in the middle. Shows the player, where he looks, the exits (grey while closed) and where the
-    // bosses live (a red skull at their home while they are alive, MapBosses) and the open spots of the tracked quests (a yellow "!",
+    // bosses are (a red skull at their home, once met it goes with them, BossMark) and the open spots of the tracked quests (a yellow "!",
     // QuestRaidDirector.Waypoints); never other enemies or loot.
     // The picture is baked in the editor (Dustline > Bake Minimaps), so the map costs no extra camera at runtime.
     public class MinimapView
@@ -42,8 +42,11 @@ namespace Dustline.UI
         readonly List<VisualElement> smallDots = new List<VisualElement>();
         readonly List<VisualElement> bigDots = new List<VisualElement>();
         readonly List<Label> bigLabels = new List<Label>();
-        readonly List<Vector3> bossHomes = new List<Vector3>();
-        readonly List<Dustline.Combat.Health> bossHealth = new List<Dustline.Combat.Health>();
+        BossMark[] bossMarks = new BossMark[0];
+        readonly List<Dustline.Enemies.RangedEnemy> bosses = new List<Dustline.Enemies.RangedEnemy>();
+        const float BossScanSeconds = 0.25f;
+        float nextBossScan;
+        static readonly RaycastHit[] sightHits = new RaycastHit[16];
         readonly List<VisualElement> smallBosses = new List<VisualElement>();
         readonly List<VisualElement> bigBosses = new List<VisualElement>();
         // the picture that shows: the baked one, or the tunnel of Old Tungelheim
@@ -142,7 +145,7 @@ namespace Dustline.UI
             }
             foreach (ExtractionZone _ in this.zones)
                 smallDots.Add(AddDot(small));
-            foreach (Vector3 _ in bossHomes)
+            foreach (BossMark _ in bossMarks)
                 smallBosses.Add(AddSkull(small));
             smallArrow = new Arrow(PlayerColor);
             Center(smallArrow, 30f, SmallInner * 0.5f, SmallInner * 0.5f);
@@ -190,7 +193,7 @@ namespace Dustline.UI
                 bigLabels.Add(label);
             }
 
-            foreach (Vector3 _ in bossHomes)
+            foreach (BossMark _ in bossMarks)
                 bigBosses.Add(AddSkull(big));
 
             bigArrow = new Arrow(PlayerColor);
@@ -244,8 +247,11 @@ namespace Dustline.UI
         public void SetBig(bool open)
         {
             big.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
-            if (open)
-                big.BringToFront();
+            if (!open)
+                return;
+            big.BringToFront();
+            // the marks that move are in place from the first frame on
+            Tick();
         }
 
         public void Tick()
@@ -284,18 +290,21 @@ namespace Dustline.UI
                 dot.style.opacity = (clamped ? 0.75f : 1f) * StoreyOpacity(zoneAt);
             }
 
-            for (int i = 0; i < bossHomes.Count; i++)
+            MeetBosses();
+            for (int i = 0; i < bossMarks.Length; i++)
             {
                 VisualElement skull = smallBosses[i];
-                bool alive = BossShown(i);
-                skull.style.display = alive ? DisplayStyle.Flex : DisplayStyle.None;
+                bool alive = BossShown(i, out Vector3 bossAt);
+                skull.style.display = bigBosses[i].style.display = alive ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!alive)
                     continue;
-                Vector2 b = MinimapMath.WorldToMap(bossHomes[i], center, size, data.Yaw);
+                Vector2 b = MinimapMath.WorldToMap(bossAt, center, size, data.Yaw);
                 var offset = new Vector2((b.x - p.x) * smallMapPx, -(b.y - p.y) * smallMapPx);
                 offset = MinimapMath.ClampToSquare(offset, half - Skull * 0.5f - 2f, out bool clamped);
                 skull.style.translate = new Translate(half + offset.x - Skull * 0.5f, half + offset.y - Skull * 0.5f);
-                skull.style.opacity = (clamped ? 0.75f : 1f) * StoreyOpacity(bossHomes[i]);
+                skull.style.opacity = (clamped ? 0.75f : 1f) * StoreyOpacity(bossAt);
+                if (BigOpen)
+                    bigBosses[i].style.translate = new Translate(b.x * BigInner - Skull * 0.5f, (1f - b.y) * BigInner - Skull * 0.5f);
             }
 
             TickQuests(p, half);
@@ -314,13 +323,50 @@ namespace Dustline.UI
                     string status = zones[i].Status;
                     bigLabels[i].text = string.IsNullOrEmpty(status) ? ExitName(zones[i]) : $"{ExitName(zones[i])} ({status})";
                 }
-
-                for (int i = 0; i < bossHomes.Count; i++)
-                    bigBosses[i].style.display = BossShown(i) ? DisplayStyle.Flex : DisplayStyle.None;
             }
         }
 
-        bool BossShown(int i) => bossHealth[i] != null && !bossHealth[i].IsDead && MarkAt(bossHomes[i], false, out _);
+        // His transform is where he really is, also while he jumps, dives or hides: only his looks and his Health switch off.
+        bool BossShown(int i, out Vector3 at)
+        {
+            at = default;
+            Dustline.Enemies.RangedEnemy boss = bosses[i];
+            if (boss == null || boss.Health == null || boss.Health.IsDead)
+                return false;
+            Vector3 feet = boss.transform.position;
+            feet.y = Storeys.Feet(boss.transform);
+            return MarkAt(bossMarks[i].At(feet), false, out at);
+        }
+
+        void MeetBosses()
+        {
+            if (Time.unscaledTime < nextBossScan)
+                return;
+            nextBossScan = Time.unscaledTime + BossScanSeconds;
+            for (int i = 0; i < bossMarks.Length; i++)
+            {
+                Dustline.Enemies.RangedEnemy boss = bosses[i];
+                if (!bossMarks[i].Met && boss != null && boss.Health != null)
+                    bossMarks[i].Notice(boss.IsEngaged, boss.Health.Fraction < 1f, InSight(boss));
+            }
+        }
+
+        // On the screen, and nothing but people between him and the player.
+        bool InSight(Dustline.Enemies.RangedEnemy boss)
+        {
+            Vector3 way = boss.transform.position - player.position;
+            float far = way.magnitude;
+            if (far < 0.01f)
+                return true;
+            Camera camera = Camera.main;
+            if (camera == null || !Dustline.Enemies.RangedEnemy.IsOnScreen(camera, boss.transform.position))
+                return false;
+            int count = Physics.RaycastNonAlloc(player.position, way / far, sightHits, far, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (sightHits[i].collider.GetComponentInParent<Dustline.Combat.Health>() == null)
+                    return false;
+            return true;
+        }
 
         // 1 on the player's storey (and always on flat maps), faint above and below. Marks lie on the ground.
         float StoreyOpacity(Vector3 mark) => Storeys.Same(mark.y, Storeys.Feet(player)) ? 1f : OtherStorey;
@@ -680,34 +726,30 @@ namespace Dustline.UI
                 bigDots[i].style.translate = new Translate(z.x * BigInner - Dot * 0.5f, (1f - z.y) * BigInner - Dot * 0.5f);
                 PlaceName(bigLabels[i], z.x, Dot);
             }
-
-            for (int i = 0; i < bossHomes.Count; i++)
-            {
-                Vector2 b = MinimapMath.WorldToMap(bossHomes[i], center, size, data.Yaw);
-                bigBosses[i].style.translate = new Translate(b.x * BigInner - Skull * 0.5f, (1f - b.y) * BigInner - Skull * 0.5f);
-            }
         }
 
         // The homes from the layout, each with the boss standing there at the start. A home without its boss shows nothing.
         void FindBosses(string sceneName)
         {
-            var bosses = new List<Dustline.Enemies.RangedEnemy>();
+            var found = new List<Dustline.Enemies.RangedEnemy>();
             foreach (var enemy in Object.FindObjectsByType<Dustline.Enemies.RangedEnemy>())
                 if (enemy.Definition != null && enemy.Definition.Rank == Dustline.Enemies.EnemyRank.Boss && enemy.Health != null && !enemy.Health.IsDead)
-                    bosses.Add(enemy);
+                    found.Add(enemy);
             var positions = new List<Vector3>();
-            foreach (var boss in bosses)
+            foreach (var boss in found)
                 positions.Add(boss.transform.position);
 
             List<Vector3> homes = MapBosses.HomesFor(sceneName);
             int[] match = MapBosses.Match(homes, positions);
+            var marks = new List<BossMark>();
             for (int i = 0; i < homes.Count; i++)
             {
                 if (match[i] < 0)
                     continue;
-                bossHomes.Add(homes[i]);
-                bossHealth.Add(bosses[match[i]].Health);
+                marks.Add(new BossMark { Home = homes[i] });
+                bosses.Add(found[match[i]]);
             }
+            bossMarks = marks.ToArray();
         }
 
         static VisualElement AddSkull(VisualElement parent)
