@@ -26,6 +26,7 @@ namespace Dustline.Tests
         [TestCase(typeof(OldTownEvent))]
         [TestCase(typeof(ForestEvent))]
         [TestCase(typeof(CheckpointEvent))]
+        [TestCase(typeof(MineEvent))]
         public void EveryMapEvent_HasAPicture(Type events)
         {
             foreach (Enum kind in Enum.GetValues(events))

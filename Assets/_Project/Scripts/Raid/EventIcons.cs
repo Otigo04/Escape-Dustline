@@ -73,6 +73,11 @@ namespace Dustline.Raid
             { CheckpointEvent.LostLuggage, Loot },
             { CheckpointEvent.Fireworks, Danger },
             { CheckpointEvent.Thunderstorm, Weather },
+
+            { MineEvent.CaveIn, Danger },
+            { MineEvent.GhostTrain, Vehicle },
+            { MineEvent.CrystalSong, Loot },
+            { MineEvent.LampsOut, Mystery },
         };
 
         public static bool Has(Enum kind) => icons.ContainsKey(kind);
