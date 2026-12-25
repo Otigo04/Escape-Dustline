@@ -56,7 +56,7 @@ namespace Dustline.Raid
         {
             map = raidMap;
             rules = DifficultyRules.Of(map);
-            random = new System.Random(System.Environment.TickCount);
+            random = RaidDice.Of(gameObject.scene, "camps");
             enemies = EnemyContent.Load();
             var controller = FindAnyObjectByType<Player.PlayerController>();
             if (enemies == null || controller == null)

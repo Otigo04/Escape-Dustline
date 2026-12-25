@@ -57,7 +57,7 @@ namespace Dustline.Enemies
 
         void Start()
         {
-            random = new System.Random(System.Environment.TickCount);
+            random = RaidDice.Of(gameObject.scene, "feud");
             nextFeud = Time.time + Range(FirstMin, FirstMax);
         }
 

@@ -86,7 +86,7 @@ namespace Dustline.Raid
         void Place(RaidMap raidMap)
         {
             map = raidMap;
-            random = new System.Random(System.Environment.TickCount ^ 0x4B31);
+            random = RaidDice.Of(gameObject.scene, "keys");
             items = Resources.Load<ItemCatalog>("ItemCatalog");
             content = KeyContent.Load();
             var player = FindAnyObjectByType<Player.PlayerController>();

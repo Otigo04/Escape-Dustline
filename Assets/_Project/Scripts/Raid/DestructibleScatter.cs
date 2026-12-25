@@ -65,7 +65,7 @@ namespace Dustline.Raid
             if (plan == null)
                 return;
 
-            int seed = System.Environment.TickCount;
+            int seed = RaidDice.Of(gameObject.scene, "scatter").Next();
             float started = Time.realtimeSinceStartup;
             int placed = Scatter(content, plan, seed, transform);
             LastSeed = seed;

@@ -137,7 +137,7 @@ namespace Dustline.Loot
                 return;
 
             opened = true;
-            random = random ?? new System.Random(Random.Range(int.MinValue, int.MaxValue));
+            random = random ?? Raid.RaidDice.Of(gameObject.scene, "loot");
             int extra = ExtraItems(random, extraItemChance);
             if (definition != null)
                 extra += Raid.NightRaid.ExtraItems(definition.MinItems, definition.MaxItems, Raid.NightRaid.Active, random)

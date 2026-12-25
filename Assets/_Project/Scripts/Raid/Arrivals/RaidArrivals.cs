@@ -60,7 +60,7 @@ namespace Dustline.Raid
         {
             map = raidMap;
             rules = DifficultyRules.Of(raidMap);
-            random = new System.Random();
+            random = RaidDice.Of(gameObject.scene, "arrivals");
             clock = new ArrivalClock(rules, raidMap.Clock.Duration, random);
             path = new NavMeshPath();
         }

@@ -165,7 +165,7 @@ namespace Dustline.Enemies
                 }
             }
 
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "guards");
             foreach (SquadBrain brain in brains)
             {
                 BossBase boss = Boss(brain);

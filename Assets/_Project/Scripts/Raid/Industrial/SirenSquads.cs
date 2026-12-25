@@ -169,7 +169,7 @@ namespace Dustline.Raid
         // Returns null when nobody is left to come; the event goes on without them.
         public static SquadBrain Spawn(string name, string[] prefabs, Vector3 at, float difficulty, SquadRoutine routine, Vector3[] way)
         {
-            var random = new System.Random(System.Environment.TickCount ^ name.GetHashCode());
+            var random = RaidDice.Of(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), name);
             int room = EnemyRange.MakeRoom(prefabs.Length);
             var squad = new List<RangedEnemy>(room);
             for (int i = 0; i < room; i++)

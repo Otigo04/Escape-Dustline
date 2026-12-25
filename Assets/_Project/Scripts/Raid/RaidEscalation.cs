@@ -77,7 +77,7 @@ namespace Dustline.Raid
             easy = BeginnerValeria.ActiveIn(gameObject.scene.name);
             RaidClockSettings settings = Contract.Clock(NightRaid.Active ? NightRaid.Clock(raidMap.Clock) : raidMap.Clock);
             clock = new RaidClock(easy ? BeginnerValeria.Clock(settings) : settings);
-            random = new System.Random();
+            random = RaidDice.Of(gameObject.scene, "waves");
             current = this;
             if (!settings.Reinforcements)
                 gameObject.AddComponent<StormToll>().Init(clock, easy);

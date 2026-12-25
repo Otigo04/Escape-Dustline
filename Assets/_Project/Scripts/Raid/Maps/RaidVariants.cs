@@ -55,7 +55,7 @@ namespace Dustline.Raid
 
         void Awake()
         {
-            LastSeed = ForcedSeed ?? System.Environment.TickCount;
+            LastSeed = ForcedSeed ?? RaidDice.Seed(gameObject.scene);
             HashSet<string> active = RaidVariety.Roll(Variants, LastSeed);
             Active = active;
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())

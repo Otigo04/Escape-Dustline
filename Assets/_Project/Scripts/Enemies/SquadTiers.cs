@@ -42,7 +42,7 @@ namespace Dustline.Enemies
             if (scene.name != SuburbsScene)
                 return;
 
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "tiers");
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
                 {
@@ -55,7 +55,7 @@ namespace Dustline.Enemies
         // Industrial Zone: by the zone of each squad (IndustrialLayout), as in the Suburbs.
         static void AssignIndustrial(Scene scene)
         {
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "tiers");
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
                 {
@@ -68,7 +68,7 @@ namespace Dustline.Enemies
         // Harvest Fields: by the zone of each squad (HarvestLayout).
         static void AssignHarvest(Scene scene)
         {
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "tiers");
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
                 {
@@ -81,7 +81,7 @@ namespace Dustline.Enemies
         // Tungelheim Depot: by the zone of each squad (DepotLayout).
         static void AssignDepot(Scene scene)
         {
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "tiers");
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
                 {
@@ -94,7 +94,7 @@ namespace Dustline.Enemies
         // Blackpine Forest: by the zone of each squad (ForestLayout).
         static void AssignForest(Scene scene)
         {
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "tiers");
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
                 {
@@ -107,7 +107,7 @@ namespace Dustline.Enemies
         // Kestrel Quarry: by the zone of each squad (QuarryLayout).
         static void AssignQuarry(Scene scene)
         {
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "tiers");
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
                 {
@@ -120,7 +120,7 @@ namespace Dustline.Enemies
         // Hollow Mine: by the zone of each squad (MineLayout).
         static void AssignMine(Scene scene)
         {
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "tiers");
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
                 {
@@ -133,7 +133,7 @@ namespace Dustline.Enemies
         // Old Tungelheim: by the zone of each squad (OldTownLayout).
         static void AssignOldTown(Scene scene)
         {
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "tiers");
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (SquadBrain brain in root.GetComponentsInChildren<SquadBrain>(true))
                 {
@@ -150,7 +150,7 @@ namespace Dustline.Enemies
         // Checkpoint Zero: by the zone of each squad (CheckpointLayout).
         static void AssignCheckpoint(Scene scene)
         {
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "tiers");
             var plain = new System.Collections.Generic.List<(RangedEnemy enemy, float difficulty)>();
             int elites = 0;
             foreach (GameObject root in scene.GetRootGameObjects())
@@ -178,7 +178,7 @@ namespace Dustline.Enemies
         // Rust Harbor: by the zone of each squad (HarborLayout).
         static void AssignHarbor(Scene scene)
         {
-            var random = new System.Random(System.Environment.TickCount);
+            var random = RaidDice.Of(scene, "tiers");
             var plain = new System.Collections.Generic.List<(RangedEnemy enemy, float difficulty)>();
             int elites = 0;
             foreach (GameObject root in scene.GetRootGameObjects())
