@@ -13,6 +13,7 @@ namespace Dustline.Raid
         public const float FaceWidth = 6f, FaceDepth = 2f;
         // nobody falls, jumps or is thrown off: a thin wall above the border (sight and shots end at a storey anyway)
         public const float GuardHeight = 3f, GuardDepth = 0.4f;
+        const float CliffTop = World.Storeys.Height - 0.6f, RailStep = 2f;
         const float H = SignalPlan.Half, Up = World.Storeys.Height;
 
         public sealed class Surface
@@ -265,12 +266,46 @@ namespace Dustline.Raid
                 float length = Vector3.Distance(a, b);
                 Vector3 middle = (a + b) * 0.5f, down = Down(a, b);
                 float yaw = YawOf(down);
-                list.Add(new Solid("cliff", middle + down * (FaceDepth * 0.45f) + Vector3.up * (Up * 0.5f), new Vector3(length, Up, FaceDepth * 0.9f), yaw));
+                // ends below the upper ground, or the NavMesh could not leave the bridge over it
+                list.Add(new Solid("cliff", middle + down * (FaceDepth * 0.45f) + Vector3.up * (CliffTop * 0.5f), new Vector3(length, CliffTop, FaceDepth * 0.9f), yaw));
                 // the gates of the bridge stay open
                 foreach (var (from, to) in Guarded(a, b))
                     list.Add(new Solid("guard", (from + to) * 0.5f - down * (GuardDepth * 0.5f) + Vector3.up * (Up + GuardHeight * 0.5f), new Vector3(Vector3.Distance(from, to), GuardHeight, GuardDepth), yaw));
             }
+            foreach (SignalPlan.Ramp r in SignalPlan.Ramps)
+                Rails(r, list);
+            // the deck of the bridge and its two ropes
+            Vector2 span = SignalLayout.BridgeTo - SignalLayout.BridgeFrom, side = new Vector2(span.y, -span.x).normalized;
+            Vector2 half = (SignalLayout.BridgeFrom + SignalLayout.BridgeTo) * 0.5f;
+            float turn = Mathf.Atan2(span.x, span.y) * Mathf.Rad2Deg;
+            list.Add(new Solid(BridgeDeck, new Vector3(half.x, BridgeHeight - 0.1f, half.y), new Vector3(SignalLayout.BridgeWidth, 0.2f, span.magnitude + 1.2f), turn));
+            foreach (float sign in new[] { -1f, 1f })
+            {
+                Vector2 rope = half + side * (sign * (SignalLayout.BridgeWidth * 0.5f + 0.1f));
+                list.Add(new Solid("rope", new Vector3(rope.x, BridgeHeight + GuardHeight * 0.5f, rope.y), new Vector3(0.2f, GuardHeight, span.magnitude - 1f), turn));
+            }
             return list;
+        }
+
+        public const string BridgeDeck = "deck";
+        public const float BridgeHeight = 3f * World.Storeys.Height;
+
+        // Beside a ramp it goes down to the lower ground or down into the ramp: a thin wall wherever that is more than a step.
+        static void Rails(SignalPlan.Ramp r, List<Solid> list)
+        {
+            const float Thick = 0.3f;
+            Vector3 across = r.AlongX ? Vector3.forward : Vector3.right;
+            foreach (float sign in new[] { -1f, 1f })
+                for (float d = 0f; d < SignalPlan.Ramp.Length - 0.01f; d += RailStep)
+                {
+                    Vector3 middle = r.At(d + RailStep * 0.5f) + across * (sign * (r.Width * 0.5f + Thick * 0.5f));
+                    Vector3 beside = middle + across * (sign * 0.3f);
+                    float ground = SignalPlan.LevelAt(beside.x, beside.z) * Up, from = r.At(d).y, to = r.At(d + RailStep).y;
+                    if (Mathf.Max(Mathf.Abs(from - ground), Mathf.Abs(to - ground)) < 0.35f)
+                        continue;
+                    float low = Mathf.Min(from, ground), high = Mathf.Max(to, ground) + GuardHeight;
+                    list.Add(new Solid("rail", new Vector3(middle.x, (low + high) * 0.5f, middle.z), r.AlongX ? new Vector3(RailStep, high - low, Thick) : new Vector3(Thick, high - low, RailStep), 0f));
+                }
         }
 
         static IEnumerable<(Vector3, Vector3)> Guarded(Vector3 a, Vector3 b)

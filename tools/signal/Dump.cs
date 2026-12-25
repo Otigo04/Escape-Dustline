@@ -56,6 +56,24 @@ static class Program
         File.WriteAllText(file, json + "}");
 
         var problems = SignalCheck.Problems();
+        bool Holds(SignalGround.Solid s, Vector3 p)
+        {
+            Vector3 q = p - s.Center;
+            float a = -s.Yaw * Mathf.Deg2Rad, x = q.x * Mathf.Cos(a) + q.z * Mathf.Sin(a), z = -q.x * Mathf.Sin(a) + q.z * Mathf.Cos(a);
+            return Mathf.Abs(x) < s.Size.x * 0.5f && Mathf.Abs(q.y) < s.Size.y * 0.5f && Mathf.Abs(z) < s.Size.z * 0.5f;
+        }
+        List<SignalGround.Solid> solids = SignalGround.Solids();
+        foreach (SignalPlan.Ramp r in SignalPlan.Ramps)
+            for (float d = -1f; d <= SignalPlan.Ramp.Length + 1f; d += 0.5f)
+                foreach (SignalGround.Solid s in solids.Where(s => Holds(s, r.At(d) + Vector3.up)))
+                    problems.Add($"{s.Name} blocks the ramp {r.Id} at {d}");
+        Vector2 from = SignalLayout.BridgeFrom, to = SignalLayout.BridgeTo;
+        for (float d = -1.5f; d <= Vector2.Distance(from, to) + 1.5f; d += 0.25f)
+        {
+            Vector2 at = from + (to - from).normalized * d;
+            foreach (SignalGround.Solid s in solids.Where(s => Holds(s, new Vector3(at.x, SignalGround.BridgeHeight + 1f, at.y))))
+                problems.Add($"{s.Name} blocks the bridge at {d}");
+        }
         foreach (string p in problems)
             Console.WriteLine(p);
         Console.WriteLine($"{SignalGround.Cliffs().Count} cliffs, {SignalLayout.Buildings.Length} buildings, {SignalLayout.Props.Count} props, dressing: " +

@@ -109,8 +109,12 @@ def main():
     n = 40
     ring = [(lx + math.cos(2 * math.pi * i / n) * rx, 11.84, lz + math.sin(2 * math.pi * i / n) * rz) for i in range(n)]
     mesh("Water", ring + [(lx, 11.84, lz)], [q for i in range(n) for q in (n, (i + 1) % n, i)], mat("Water", "#3F8299", .08))
-    box = [(lx + math.copysign(11, math.cos(t)) if abs(math.cos(t)) > .75 else lx + math.cos(t) / .75 * 11, 12, lz + (math.copysign(9, math.sin(t)) if abs(math.sin(t)) > .66 else math.sin(t) / .66 * 9)) for t in (2 * math.pi * i / n for i in range(n))]
-    mesh("Shore", [(x, 12, z) for x, _, z in ring] + box, [q for i in range(n) for q in (i, (i + 1) % n, n + i, (i + 1) % n, n + (i + 1) % n, n + i)], mat("Shore", "#B9AF90"))
+    mesh("Bank", [(64, 11.99, 5), (64, 11.99, 23), (86, 11.99, 23), (86, 11.99, 5)], [0, 1, 2, 0, 2, 3], mat("Ground3", GROUND[3]))
+    sand = [(lx + (x - lx) * 1.13, 11.995, lz + (z - lz) * 1.13) for x, _, z in ring]
+    mesh("Shore", sand, [q for i in range(1, n - 1) for q in (0, i + 1, i)], mat("Shore", "#B9AF90"))
+    for o in bpy.data.objects:
+        if o.name == "Water":
+            o.location.z = .18
 
     kit = {}
 
