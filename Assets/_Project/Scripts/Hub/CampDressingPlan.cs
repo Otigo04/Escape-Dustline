@@ -6,8 +6,10 @@ namespace Dustline.Hub
     // Which dressing pieces of the quarters are there, given what the player has built. Pure logic, shared by the scene
     // (CampDressing), Mara's suggestions (CampPlanner) and the tests.
     //
-    // A piece goes away while something stands on it or right beside it, on the tent or the signpost, outside of the plot,
-    // or on a piece of a quarter before it. It comes back as soon as there is room again.
+    // A piece gives way while something stands on it or right beside it, on the tent or the signpost, outside of the plot,
+    // or on a piece of a quarter before it. Loose things then move aside to the nearest free ground (Shift) and go back as
+    // soon as there is room again. The heart of a quarter (IsHeart) never moves: the build mode does not let anything be put
+    // there (CampRoom). Only a camp from before that rule, or one without any free ground, has pieces that are hidden.
     public class CampDressingPlan
     {
         public struct Entry
@@ -17,12 +19,23 @@ namespace Dustline.Hub
             public Rect Area;
             public RectInt Cells;
             public bool Visible;
+            // how far from its own place it stands right now; Area and Cells are where it stands
+            public Vector2Int Shift;
         }
 
         // the player appears here
         const float SpawnRoom = 1.2f;
 
+        // how far a piece may move aside, in cells
+        const int Reach = 7;
+        // this close to where the ways of a quarter meet nothing moves in
+        const float HubRoom = 1.5f;
+
         readonly Entry[] entries;
+        // the pieces at their own places
+        readonly Entry[] home;
+        readonly Vector2[] hubs;
+        readonly int width, depth;
         // solid pieces that are visible as long as nothing is built there: true if fixed things or another quarter forbid it
         readonly bool[] never;
 
@@ -39,6 +52,12 @@ namespace Dustline.Hub
                 }
 
             entries = list.ToArray();
+            home = list.ToArray();
+            width = places.Width;
+            depth = places.Depth;
+            hubs = new Vector2[CampQuarters.All.Length];
+            foreach (CampQuarters.Quarter quarter in CampQuarters.All)
+                hubs[(int)quarter.Id] = places.At(quarter.Id) + quarter.Hub;
             never = new bool[entries.Length];
             for (int i = 0; i < entries.Length; i++)
                 never[i] = Forbidden(i, places.Width, places.Depth);
@@ -55,7 +74,7 @@ namespace Dustline.Hub
                 if (e.Cells.Overlaps(structure))
                     return true;
             var spawn = new Vector2(HubLayout.SpawnPoint.x, HubLayout.SpawnPoint.z);
-            if (e.Piece.Solid && new Rect(e.Area.x - SpawnRoom, e.Area.y - SpawnRoom, e.Area.width + 2f * SpawnRoom, e.Area.height + 2f * SpawnRoom).Contains(spawn))
+            if (e.Piece.Solid && Wide(e.Area, SpawnRoom).Contains(spawn))
                 return true;
             for (int i = 0; i < index; i++)
                 if (!never[i] && entries[i].Quarter != e.Quarter && (entries[i].Piece.Solid || e.Piece.Solid) && entries[i].Area.Overlaps(e.Area))
@@ -63,23 +82,105 @@ namespace Dustline.Hub
             return false;
         }
 
-        // Updates Visible. Returns true if a piece came or went.
+        // What makes the quarter: the fire with its lights, the coal drum, the workshop, the map table.
+        public static bool IsHeart(CampQuarters.Piece piece) => piece.Core || !piece.Solid;
+
+        // Updates what is visible and where. Returns true if a piece came, went or moved.
         public bool Apply(IReadOnlyList<Rect> taken)
         {
-            bool changed = false;
+            var before = (Entry[])entries.Clone();
+            // first everything that can stand at its own place, then the rest finds a place between
             for (int i = 0; i < entries.Length; i++)
             {
-                bool visible = !never[i];
-                if (visible && taken != null)
-                    for (int t = 0; t < taken.Count && visible; t++)
-                        visible = !taken[t].Overlaps(entries[i].Area);
-                // the piece it belongs to is listed before it
-                if (visible && entries[i].Piece.With != null)
-                    visible = IsVisible(entries[i].Quarter, entries[i].Piece.With, i);
-                changed |= visible != entries[i].Visible;
-                entries[i].Visible = visible;
+                entries[i] = home[i];
+                entries[i].Visible = !never[i] && !Hits(home[i].Area, taken) && HasPartner(i);
             }
-            return changed;
+            for (int i = 0; i < entries.Length; i++)
+                if (!entries[i].Visible && !IsHeart(entries[i].Piece) && HasPartner(i))
+                    MoveAside(i, taken);
+
+            for (int i = 0; i < entries.Length; i++)
+                if (before[i].Visible != entries[i].Visible || before[i].Shift != entries[i].Shift)
+                    return true;
+            return false;
+        }
+
+        static bool Hits(Rect area, IReadOnlyList<Rect> taken)
+        {
+            if (taken != null)
+                for (int t = 0; t < taken.Count; t++)
+                    if (taken[t].Overlaps(area))
+                        return true;
+            return false;
+        }
+
+        // the piece it belongs to is listed before it
+        bool HasPartner(int i) => entries[i].Piece.With == null || IsVisible(entries[i].Quarter, entries[i].Piece.With, i);
+
+        void MoveAside(int index, IReadOnlyList<Rect> taken)
+        {
+            foreach (Vector2Int shift in Shifts)
+            {
+                Entry e = home[index];
+                e.Shift = shift;
+                e.Area.position += shift;
+                e.Cells.position += shift;
+                if (!IsFree(index, e, taken))
+                    continue;
+                e.Visible = true;
+                entries[index] = e;
+                return;
+            }
+        }
+
+        // Room for the piece and one free cell all around it, so it never closes a way.
+        bool IsFree(int index, Entry e, IReadOnlyList<Rect> taken)
+        {
+            if (e.Area.xMin < 0f || e.Area.yMin < 0f || e.Area.xMax > width || e.Area.yMax > depth)
+                return false;
+            // everything else stands on whole cells: a quarter of the next cell is enough to notice it there
+            const float rim = 0.25f;
+            var around = new Rect(e.Cells.x - rim, e.Cells.y - rim, e.Cells.width + 2f * rim, e.Cells.height + 2f * rim);
+            if (Hits(e.Area, taken) || Hits(around, taken))
+                return false;
+            foreach (RectInt structure in HubLayout.Obstacles)
+                if (around.Overlaps(ToRect(structure)))
+                    return false;
+            if (Wide(e.Area, SpawnRoom).Contains(new Vector2(HubLayout.SpawnPoint.x, HubLayout.SpawnPoint.z)))
+                return false;
+            foreach (Vector2 hub in hubs)
+                if (Wide(e.Area, HubRoom).Contains(hub))
+                    return false;
+            for (int i = 0; i < entries.Length; i++)
+            {
+                if (i == index || !entries[i].Visible)
+                    continue;
+                if (entries[i].Area.Overlaps(e.Area) || entries[i].Piece.Solid && around.Overlaps(ToRect(entries[i].Cells)))
+                    return false;
+            }
+            return true;
+        }
+
+        static Rect Wide(Rect r, float by) => new Rect(r.x - by, r.y - by, r.width + 2f * by, r.height + 2f * by);
+
+        static Rect ToRect(RectInt r) => new Rect(r.x, r.y, r.width, r.height);
+
+        // The steps aside, the shortest first and always in the same order.
+        static readonly Vector2Int[] Shifts = BuildShifts();
+
+        static Vector2Int[] BuildShifts()
+        {
+            var list = new List<Vector2Int>();
+            for (int z = -Reach; z <= Reach; z++)
+                for (int x = -Reach; x <= Reach; x++)
+                    if ((x != 0 || z != 0) && x * x + z * z <= Reach * Reach)
+                        list.Add(new Vector2Int(x, z));
+            list.Sort((a, b) =>
+            {
+                int byLength = (a.x * a.x + a.y * a.y).CompareTo(b.x * b.x + b.y * b.y);
+                return byLength != 0 ? byLength : a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x);
+            });
+            return list.ToArray();
         }
 
         bool IsVisible(CampQuarters.Quarter quarter, string model, int before)

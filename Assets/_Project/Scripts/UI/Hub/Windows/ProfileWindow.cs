@@ -123,6 +123,7 @@ namespace Dustline.UI
             var info = UiKit.Div("profile-info");
             var field = new TextField { value = profile.Name, maxLength = PlayerProfile.MaxNameLength };
             field.AddToClassList("name-field");
+            KeyboardFit.Attach(field, body.parent?.Q(className: "profile-tabs"));
             info.Add(UiKit.Text("Name", "setting-name"));
             var nameRow = UiKit.Div("profile-name-row");
             nameRow.Add(field);

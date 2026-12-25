@@ -68,13 +68,17 @@ namespace Dustline.UI
             var field = new TextField { value = info.Note ?? "", maxLength = MaxNote };
             field.AddToClassList("name-field");
             field.RegisterValueChangedCallback(e => info.Note = e.newValue);
-            parent.Add(field);
+            KeyboardFit.Attach(field);
+            // the button beside the line: both stay above the keyboard of a phone
+            var line = UiKit.Div("name-row");
+            line.Add(field);
+            line.Add(UiKit.Btn("Save report", Save, "btn-primary"));
+            parent.Add(line);
             parent.Add(WindowParts.Hint("One line is enough, you can also leave it empty."));
             parent.Add(WindowParts.Hint("The report holds the picture, the map, your position, your quests, the device and the last errors. " +
                                         "It stays on this device, nothing is sent."));
             if (error != null)
                 parent.Add(UiKit.Text(error, "hint", "report-error"));
-            parent.Add(Row(UiKit.Btn("Save report", Save, "btn-primary")));
         }
 
         void BuildSaved(VisualElement parent)

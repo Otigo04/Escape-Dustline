@@ -30,6 +30,8 @@ namespace Dustline.Hub
             // like Entries of the plan, only this quarter
             public readonly List<GameObject> Colliders = new List<GameObject>();
             public readonly List<bool> Shown = new List<bool>();
+            // how far a piece stands aside of its own place
+            public readonly List<Vector2Int> Shifts = new List<Vector2Int>();
         }
 
         readonly List<View> views = new List<View>();
@@ -96,6 +98,7 @@ namespace Dustline.Hub
                 {
                     view.Colliders.Add(piece.Solid ? BuildCollider(view.Root, piece) : null);
                     view.Shown.Add(false);
+                    view.Shifts.Add(Vector2Int.zero);
                 }
                 if (material != null)
                     view.Ground = BuildGround(view.Root, quarter);
@@ -119,7 +122,7 @@ namespace Dustline.Hub
         // Where the quarter is shown right now, also while it is dragged.
         public Vector3 RootOf(QuarterId id) => views[(int)id].Root.position;
 
-        // Takes away what stands in the way of the buildings and puts back the rest, with the quarters at their places.
+        // Moves aside what stands in the way of the buildings and puts back the rest, with the quarters at their places.
         public void Apply(IReadOnlyList<Rect> taken)
         {
             Plan = new CampDressingPlan(places);
@@ -135,8 +138,10 @@ namespace Dustline.Hub
                 for (int i = 0; i < view.Shown.Count; i++, entry++)
                 {
                     bool visible = Plan.Entries[entry].Visible;
-                    changed |= visible != view.Shown[i];
+                    Vector2Int shift = Plan.Entries[entry].Shift;
+                    changed |= visible != view.Shown[i] || shift != view.Shifts[i];
                     view.Shown[i] = visible;
+                    view.Shifts[i] = shift;
                 }
                 if (changed)
                     Rebuild(view);
@@ -215,13 +220,17 @@ namespace Dustline.Hub
             for (int i = 0; i < view.Shown.Count; i++)
             {
                 CampQuarters.Piece piece = view.Quarter.Pieces[i];
+                Vector2 at = piece.At + view.Shifts[i];
                 if (view.Colliders[i] != null)
+                {
+                    view.Colliders[i].transform.localPosition = new Vector3(at.x, 0f, at.y);
                     view.Colliders[i].SetActive(view.Shown[i]);
+                }
                 if (!view.Shown[i] || !kit.TryGetValue(piece.Model, out Transform source))
                     continue;
 
                 Transform copy = Object.Instantiate(source, piece.Roof ? roofs : low);
-                copy.SetPositionAndRotation(view.Root.position + new Vector3(piece.At.x, 0f, piece.At.y), Quaternion.Euler(0f, piece.Yaw, 0f) * source.rotation);
+                copy.SetPositionAndRotation(view.Root.position + new Vector3(at.x, 0f, at.y), Quaternion.Euler(0f, piece.Yaw, 0f) * source.rotation);
             }
 
             // one chunk for the whole quarter: it is about as large as the screen

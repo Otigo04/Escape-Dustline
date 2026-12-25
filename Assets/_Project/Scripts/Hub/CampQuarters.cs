@@ -30,7 +30,7 @@ namespace Dustline.Hub
             public bool Solid = true;
             // a roof to stand under: it fades like a building
             public bool Roof;
-            // the heart of the quarter: Mara does not suggest to build over it
+            // the heart of the quarter: nothing can be built over it (CampRoom)
             public bool Core;
             // makes no sense alone: goes away together with the piece of this model in its quarter
             public string With;

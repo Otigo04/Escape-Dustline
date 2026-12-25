@@ -38,8 +38,9 @@ namespace Dustline.UI
         // the camp has to be quiet this long before Mara starts to talk about quests
         const float CalmSeconds = 1.5f;
         const float GoodbyeSeconds = 8f;
-        // the goal line stands where the banner is during the camp steps, so this banner sits below it
-        const float QuestBannerTop = 320f;
+        // the quests button and the goal line stand where the banner is during the camp steps, so this banner sits below
+        // them; when the arrow points up at the button, below the arrow
+        const float QuestBannerTop = 344f, BelowArrowTop = 472f;
         float busyAt = Time.unscaledTime;
         float nextQuestLook;
         bool questTaken;
@@ -363,11 +364,11 @@ namespace Dustline.UI
                     modal.Open(new StoryWindow("Work for you", "Mara (Camp Elder)", QuestsText, "Got it"));
                     return false;
                 case QuestIntroCue.CharacterButton:
-                    banner.style.top = QuestBannerTop;
-                    banner.Show("Tap Character to see your quests", "QUESTS",
+                    banner.style.top = BelowArrowTop;
+                    banner.Show("Tap here to see your quests", "QUESTS",
                         () => modal.Open(ProfileWindow.Journal(firstQuest.id)),
                         () => state.SetQuestIntro((int)QuestIntroStep.Over));
-                    pointer.PointAt(root.Q("character"));
+                    pointer.PointAt(root.Q("quests"));
                     return false;
                 case QuestIntroCue.QuestsPage:
                     modal.SetHint("Open the Quests page");
@@ -441,8 +442,9 @@ namespace Dustline.UI
             {
                 if (placement.Pending != null)
                 {
-                    message = "Drag it where you like, then tap OK";
-                    pointer.PointAt(build.ConfirmButton);
+                    message = placement.CanConfirm ? "Drag it where you like, then tap OK" : "It does not fit here, drag it to a free spot";
+                    if (placement.CanConfirm)
+                        pointer.PointAt(build.ConfirmButton);
                 }
                 else
                 {

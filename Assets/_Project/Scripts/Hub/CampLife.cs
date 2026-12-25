@@ -124,10 +124,7 @@ namespace Dustline.Hub
             // the camp's own things make room for what is built, the paths lead around the rest
             if (dressing != null)
             {
-                var taken = new List<Rect>();
-                foreach (PlacedObject placed in layout.Objects)
-                    taken.Add(CampDressingPlan.KeepClear(layout.GetBounds(placed), placed.rotation, HubPlaceInfo.ForBuilding(placed.definitionId) != HubPlace.None || placed.definitionId == "tent"));
-                dressing.Apply(taken);
+                dressing.Apply(CampRoom.Taken(layout));
                 occupied.AddRange(dressing.Blocked);
             }
 

@@ -22,7 +22,7 @@ namespace Dustline.Hub
     }
 
     // Where the player has put the quarters of the camp. Plain C#. Buildings do not matter here: a quarter can be moved
-    // under them, and its things give way (CampDressingPlan).
+    // under them, and its things move aside (CampDressingPlan). Its heart has to stay free, the build mode asks CampRoom.
     public class CampQuarterPlaces
     {
         readonly Vector2Int[] anchors = new Vector2Int[CampQuarters.All.Length];

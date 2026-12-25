@@ -61,6 +61,10 @@ namespace Dustline.UI
         Label mailCount;
         VisualElement campDot;
         VisualElement profileCard;
+        // always the way to the quests, whatever the goal line beside it is about
+        Button questsButton;
+        VisualElement questsDot;
+        Label questsCount;
         // something waits in the quest journal (Character screen): a new quest or one to turn in
         VisualElement profileDot;
         VisualElement characterDot;
@@ -329,7 +333,19 @@ namespace Dustline.UI
             hud.Add(topLeft);
             profileCard = profile;
 
-            // under the profile: the one next goal, tap to open the window that leads there (MVP check P1-2)
+            // under the profile: the quests, always in the same place
+            questsButton = RoundButton("quest_visit", () => OpenWindow(ProfileWindow.Journal()));
+            questsButton.name = "quests";
+            questsButton.AddToClassList("quests-button");
+            questsButton.Add(UiKit.Text("Quests", "menu-label", "quests-label"));
+            questsDot = UiKit.Div("dot-badge");
+            questsDot.pickingMode = PickingMode.Ignore;
+            questsCount = UiKit.Text("", "dot-count");
+            questsDot.Add(questsCount);
+            questsButton.Add(questsDot);
+            hud.Add(questsButton);
+
+            // right of them the one next goal, tap to open the window that leads there (MVP check P1-2)
             goalLine = NextGoalLine(() => OpenGoal(shownGoal), GoalHitPadding);
             hud.Add(goalLine);
 
@@ -877,6 +893,9 @@ namespace Dustline.UI
                 (ProfileWindow.JournalWaiting() || ProfileWindow.CodexWaiting(state));
             profileDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
             characterDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
+            int quests = Quests.QuestRuntime.Current?.Waiting() ?? 0;
+            questsDot.style.display = quests > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            questsCount.text = quests > 1 ? quests.ToString() : "";
             foreach (string frame in new[] { "renown-none", "renown-rope", "renown-bronze", "renown-silver", "renown-gold", "renown-legend" })
                 profileCard.RemoveFromClassList(frame);
             profileCard.AddToClassList(CampWindow.FrameClass(state.Renown.Level));
@@ -983,6 +1002,7 @@ namespace Dustline.UI
             // not before the camp tutorial is through: Mara's steps lead the way there
             bool show = state.TutorialDone && state.CampStep >= (int)CampStep.Done;
             goalLine.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            questsButton.style.display = goalLine.style.display;
             if (!show)
                 return;
             shownGoal = CurrentGoal(state, ctx.Config);
