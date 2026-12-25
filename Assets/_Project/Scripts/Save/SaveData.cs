@@ -88,6 +88,9 @@ namespace Dustline.Save
 
         // Ids of the boss trophies that dropped at least once. Older files lack it: no trophy has dropped yet.
         public List<string> trophiesDropped = new List<string>();
+        // Ids of the trophies brought home, for the wall in the camp. Older files lack trophyWall: all that dropped hang there.
+        public bool trophyWall;
+        public List<string> trophiesHome = new List<string>();
 
         // The safe container with the place of every item (T5). Older files lack it: it starts empty.
         public List<SavedCell> safeBox = new List<SavedCell>();

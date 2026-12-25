@@ -66,7 +66,10 @@ namespace Dustline.Hub
         void OnDestroy()
         {
             if (state != null)
+            {
                 state.Layout.Changed -= OnLayoutChanged;
+                state.Changed -= RememberDeeds;
+            }
             if (placement != null && life != null)
             {
                 placement.QuarterDragged -= life.PreviewQuarter;
@@ -102,6 +105,8 @@ namespace Dustline.Hub
             BuildBorder();
             life = gameObject.AddComponent<CampLife>();
             life.Player = player;
+            RememberDeeds();
+            state.Changed += RememberDeeds;
             life.Init(state.Layout, state.Quarters, config.CharacterModel, cosmetics);
             state.Layout.Changed += OnLayoutChanged;
             placement.QuarterDragged += life.PreviewQuarter;
@@ -144,6 +149,8 @@ namespace Dustline.Hub
             if (decor != null)
                 decor.SetActive(false);
         }
+
+        void RememberDeeds() => life.Remember(state.QuestsSave.flags, state.TrophiesHome);
 
         void OnLayoutChanged() => SyncStaff(true);
 

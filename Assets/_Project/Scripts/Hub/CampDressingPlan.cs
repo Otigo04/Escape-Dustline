@@ -38,10 +38,13 @@ namespace Dustline.Hub
         readonly int width, depth;
         // solid pieces that are visible as long as nothing is built there: true if fixed things or another quarter forbid it
         readonly bool[] never;
+        // pieces the story has not brought yet: not even beside their place
+        readonly bool[] absent;
 
         public IReadOnlyList<Entry> Entries => entries;
 
-        public CampDressingPlan(CampQuarterPlaces places)
+        // flags: the story flags that are set, null for none.
+        public CampDressingPlan(CampQuarterPlaces places, ICollection<string> flags = null)
         {
             var list = new List<Entry>();
             foreach (CampQuarters.Quarter quarter in CampQuarters.All)
@@ -59,8 +62,11 @@ namespace Dustline.Hub
             foreach (CampQuarters.Quarter quarter in CampQuarters.All)
                 hubs[(int)quarter.Id] = places.At(quarter.Id) + quarter.Hub;
             never = new bool[entries.Length];
+            absent = new bool[entries.Length];
             for (int i = 0; i < entries.Length; i++)
-                never[i] = Forbidden(i, places.Width, places.Depth);
+                absent[i] = entries[i].Piece.Flag != null && (flags == null || !flags.Contains(entries[i].Piece.Flag));
+            for (int i = 0; i < entries.Length; i++)
+                never[i] = absent[i] || Forbidden(i, places.Width, places.Depth);
             Apply(null);
         }
 
@@ -96,7 +102,7 @@ namespace Dustline.Hub
                 entries[i].Visible = !never[i] && !Hits(home[i].Area, taken) && HasPartner(i);
             }
             for (int i = 0; i < entries.Length; i++)
-                if (!entries[i].Visible && !IsHeart(entries[i].Piece) && HasPartner(i))
+                if (!absent[i] && !entries[i].Visible && !IsHeart(entries[i].Piece) && HasPartner(i))
                     MoveAside(i, taken);
 
             for (int i = 0; i < entries.Length; i++)

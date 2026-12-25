@@ -10,7 +10,7 @@ import re
 
 from camp.common import *  # noqa: F401,F403
 from camp.common import m, ms
-from camp import deco
+from camp import deco, memories
 from kit2 import life, stories
 
 _n = [0]
@@ -319,6 +319,8 @@ def camp_dressing():
     r = lp.empty("Camp_Dressing")
     for f in (fire_place, workshop, supplies, yard, gate_guard, lamp, new_pieces):
         f(r)
+    memories.trophy_wall(piece, r)
+    memories.story_places(piece, r)
     return r
 
 

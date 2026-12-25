@@ -34,6 +34,8 @@ namespace Dustline.Hub
             public bool Core;
             // makes no sense alone: goes away together with the piece of this model in its quarter
             public string With;
+            // only there once the story has set this flag (a choice in Q-MAIN-5-02); belongs to no size of the quarter
+            public string Flag;
         }
 
         // Where a building of this quarter goes: the lower-left cell of its footprint and its quarter turns.
@@ -69,8 +71,8 @@ namespace Dustline.Hub
         // Pixels of the painted ground per meter; with the texture size it gives the places in the atlas.
         public const float GroundPixels = 56f, GroundTexture = 2048f;
 
-        static Piece P(string model, float x, float z, float yaw = 0f, bool solid = true, bool roof = false, bool core = false, string with = null) =>
-            new Piece { Model = model, At = new Vector2(x, z), Yaw = yaw, Solid = solid, Roof = roof, Core = core, With = with };
+        static Piece P(string model, float x, float z, float yaw = 0f, bool solid = true, bool roof = false, bool core = false, string with = null, string flag = null) =>
+            new Piece { Model = model, At = new Vector2(x, z), Yaw = yaw, Solid = solid, Roof = roof, Core = core, With = with, Flag = flag };
 
         static Slot S(string building, int x, int z, int rotation = 0) =>
             new Slot { Building = building, Cell = new Vector2Int(x, z), Rotation = rotation };
@@ -108,7 +110,14 @@ namespace Dustline.Hub
                     P("Washtub", 0.4f, -4.5f, 10f),
                     P("Lamp", -2.4f, 2.9f),
                     P("Lamp", 2.3f, 2.9f, 180f),
-                    P("Lamp", -3.2f, -4f)
+                    P("Lamp", -3.2f, -4f),
+                    // turned to the camera, behind the couch
+                    P(TrophyWall.Piece, 4.04f, 2.08f, 45f),
+                    // whom the loot of the Foreman helped: one of the four, behind the stalls
+                    P("Infirmary", -8f, 10.8f, flag: "FLAG_END_QM"),
+                    P("Smithy", -8f, 10.8f, flag: "FLAG_END_WD"),
+                    P("Watchtower", -8f, 10.8f, flag: "FLAG_END_AD"),
+                    P("Caravan", -8f, 10.8f, flag: "FLAG_END_SD")
                 },
                 Slots = new[]
                 {
@@ -173,6 +182,7 @@ namespace Dustline.Hub
             ["Barrels"] = Rect.MinMaxRect(-0.75f, -0.68f, 0.70f, 0.58f),
             ["Brazier"] = Rect.MinMaxRect(-0.40f, -0.42f, 0.40f, 0.35f),
             ["Cart"] = Rect.MinMaxRect(-1.00f, -1.67f, 1.00f, 0.76f),
+            ["Caravan"] = Rect.MinMaxRect(-1.65f, -1.73f, 1.57f, 1.30f),
             ["ChopBlock"] = Rect.MinMaxRect(-0.68f, -0.72f, 0.78f, 0.53f),
             ["Couch"] = Rect.MinMaxRect(-1.11f, -0.55f, 1.28f, 1.30f),
             ["DummyBlue"] = Rect.MinMaxRect(-0.25f, -0.22f, 0.25f, 0.22f),
@@ -181,6 +191,7 @@ namespace Dustline.Hub
             ["Fire"] = Rect.MinMaxRect(-0.96f, -0.81f, 0.96f, 0.81f),
             ["GateBags"] = Rect.MinMaxRect(-0.95f, -0.22f, 0.94f, 0.24f),
             ["GoodsTable"] = Rect.MinMaxRect(-1.04f, -0.51f, 1.03f, 0.50f),
+            ["Infirmary"] = Rect.MinMaxRect(-1.71f, -1.16f, 1.71f, 1.17f),
             ["Lamp"] = Rect.MinMaxRect(-0.59f, -0.19f, 0.18f, 0.19f),
             ["Laundry"] = Rect.MinMaxRect(-1.86f, -0.05f, 1.96f, 0.05f),
             ["Lights"] = Rect.MinMaxRect(-2.67f, 1.73f, 2.76f, 2.27f),
@@ -193,12 +204,15 @@ namespace Dustline.Hub
             ["SeatLogB"] = Rect.MinMaxRect(-0.86f, -0.27f, 0.86f, 0.26f),
             ["StoolA"] = Rect.MinMaxRect(-0.24f, -0.24f, 0.24f, 0.24f),
             ["StoolB"] = Rect.MinMaxRect(-0.24f, -0.24f, 0.24f, 0.24f),
+            ["Smithy"] = Rect.MinMaxRect(-1.51f, -1.16f, 1.51f, 1.16f),
             ["Stump"] = Rect.MinMaxRect(-0.26f, -0.25f, 0.26f, 0.25f),
             ["Target"] = Rect.MinMaxRect(-0.54f, -0.66f, 0.53f, 0.65f),
             ["TarpStack"] = Rect.MinMaxRect(-0.99f, -0.78f, 1.00f, 0.99f),
             ["Tires"] = Rect.MinMaxRect(-0.37f, -0.39f, 0.75f, 0.44f),
+            ["TrophyWall"] = Rect.MinMaxRect(-1.28f, -0.35f, 1.29f, 0.14f),
             ["Trough"] = Rect.MinMaxRect(-0.78f, -0.37f, 0.79f, 0.37f),
             ["Washtub"] = Rect.MinMaxRect(-0.43f, -0.44f, 0.43f, 0.44f),
+            ["Watchtower"] = Rect.MinMaxRect(-1.29f, -1.16f, 1.51f, 1.16f),
             ["WoodPile"] = Rect.MinMaxRect(-1.23f, -0.45f, 1.23f, 0.45f),
             ["Workbench"] = Rect.MinMaxRect(-1.01f, -0.40f, 1.01f, 0.42f),
             ["WorkshopRoof"] = Rect.MinMaxRect(-2.16f, -1.67f, 2.02f, 1.77f),

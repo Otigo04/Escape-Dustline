@@ -71,6 +71,7 @@ namespace Dustline.Hub
             }
 
             BuildDressing();
+            dressing?.Remember(flags, trophies);
             if (lit != null)
                 BuildPaths(lit);
             if (particleMaterial != null)
@@ -112,6 +113,21 @@ namespace Dustline.Hub
                         count++;
                 return count;
             }
+        }
+
+        List<string> flags = new List<string>();
+        List<string> trophies = new List<string>();
+
+        // Story flags and trophies change what stands in the camp. Cheap when nothing is new, so it can be asked often.
+        public void Remember(ICollection<string> storyFlags, IReadOnlyCollection<string> trophiesHome)
+        {
+            if (storyFlags.Count == flags.Count && trophiesHome.Count == trophies.Count)
+                return;
+            flags = new List<string>(storyFlags);
+            trophies = new List<string>(trophiesHome);
+            dressing?.Remember(flags, trophies);
+            if (layout != null)
+                Refresh();
         }
 
         // Clutter disappears under whatever is built on it, and every building brings somebody along.

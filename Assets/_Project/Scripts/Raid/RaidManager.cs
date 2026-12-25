@@ -367,6 +367,11 @@ namespace Dustline.Raid
             // the safe container keeps everything, whatever the outcome
             if (safe != null)
                 state.SafeBox.CopyFrom(safe);
+            if (extracted)
+                foreach (ItemStack stack in loot)
+                    state.BringTrophyHome(stack.Item.Id);
+            foreach (GridInventory.Entry e in state.SafeBox.Entries)
+                state.BringTrophyHome(e.Item.Id);
             // keys that came home in the safe container go on the key ring
             state.HangUpKeys();
             state.Stats.raids++;

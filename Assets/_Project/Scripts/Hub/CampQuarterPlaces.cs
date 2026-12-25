@@ -59,6 +59,9 @@ namespace Dustline.Hub
             Rect all = CampQuarters.AreaOf(quarter.Pieces[0], anchor);
             foreach (CampQuarters.Piece piece in quarter.Pieces)
             {
+                // what the story adds finds its own place and must not make a saved quarter impossible
+                if (piece.Flag != null)
+                    continue;
                 Rect area = CampQuarters.AreaOf(piece, anchor);
                 all = Rect.MinMaxRect(Mathf.Min(all.xMin, area.xMin), Mathf.Min(all.yMin, area.yMin), Mathf.Max(all.xMax, area.xMax), Mathf.Max(all.yMax, area.yMax));
             }

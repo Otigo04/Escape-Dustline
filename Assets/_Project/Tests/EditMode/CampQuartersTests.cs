@@ -99,7 +99,8 @@ namespace Dustline.Tests
             foreach (CampDressingPlan.Entry e in new CampDressingPlan(new CampQuarterPlaces()).Entries)
             {
                 Assert.Contains(e.Piece.Model, known);
-                Assert.IsTrue(e.Visible, e.Piece.Model);
+                // the story brings those later
+                Assert.AreEqual(e.Piece.Flag == null, e.Visible, e.Piece.Model);
                 foreach (RectInt keep in HubLayout.Obstacles)
                     Assert.IsFalse(e.Cells.Overlaps(keep), e.Piece.Model);
             }
@@ -116,7 +117,7 @@ namespace Dustline.Tests
             var plan = new CampDressingPlan(places);
             plan.Apply(taken);
             foreach (CampDressingPlan.Entry e in plan.Entries)
-                Assert.IsTrue(e.Visible, e.Piece.Model);
+                Assert.AreEqual(e.Piece.Flag == null, e.Visible, e.Piece.Model);
             Assert.IsTrue(CampPlanner.AllDoorsReachable(layout, places));
         }
 
@@ -380,7 +381,8 @@ namespace Dustline.Tests
         public void EveryUsablePlace_HasItsOwnSign()
         {
             foreach (HubPlace place in System.Enum.GetValues(typeof(HubPlace)))
-                Assert.AreEqual(place != HubPlace.None, CampSigns.HasSign(place), place.ToString());
+                // the trophy wall needs none, it is one
+                Assert.AreEqual(place != HubPlace.None && place != HubPlace.Trophies, CampSigns.HasSign(place), place.ToString());
         }
 
         [Test]

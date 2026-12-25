@@ -186,6 +186,9 @@ namespace Dustline.UI
                 if (state.AbandonedLoss?.Lent != null)
                     ShowToast($"The camp lends you a {state.AbandonedLoss.Lent.DisplayName}");
             }
+            foreach (string id in state.TakeNewTrophies())
+                if (items != null && items.TryGet(id, out ItemDefinition trophy))
+                    ShowToast($"{trophy.DisplayName} hangs on the trophy wall by the fire");
             if (OpenOnArrival.HasValue)
             {
                 Progression.Goal goal = OpenOnArrival.Value;
@@ -712,6 +715,7 @@ namespace Dustline.UI
                 case HubPlace.ArmorDealer:
                 case HubPlace.ScrapDealer: OpenTrader(HubPlaceInfo.DealerAt(target.Place).BuildingId); break;
                 case HubPlace.Elder: TalkToMara(); break;
+                case HubPlace.Trophies: OpenWindow(new TrophyWindow()); break;
             }
         }
 

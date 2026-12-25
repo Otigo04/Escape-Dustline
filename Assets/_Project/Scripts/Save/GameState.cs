@@ -278,6 +278,27 @@ namespace Dustline.Save
                 RaiseChanged();
         }
 
+        // Trophies that came home at least once: they hang on the wall in the camp (Hub.TrophyWall).
+        readonly HashSet<string> trophiesHome = new HashSet<string>();
+        public IReadOnlyCollection<string> TrophiesHome => trophiesHome;
+        // since the camp was last entered, for the message there (not saved)
+        readonly List<string> newTrophies = new List<string>();
+
+        public void BringTrophyHome(string itemId)
+        {
+            if (!Hub.TrophyWall.Has(itemId) || !trophiesHome.Add(itemId))
+                return;
+            newTrophies.Add(itemId);
+            RaiseChanged();
+        }
+
+        public List<string> TakeNewTrophies()
+        {
+            var list = new List<string>(newTrophies);
+            newTrophies.Clear();
+            return list;
+        }
+
         // What the forges are working on.
         readonly List<Crafting.CraftJob> craftJobs = new List<Crafting.CraftJob>();
         public IReadOnlyList<Crafting.CraftJob> CraftJobs => craftJobs;
@@ -542,6 +563,8 @@ namespace Dustline.Save
             data.questIntro = QuestIntro;
             data.traders.AddRange(traders);
             data.trophiesDropped.AddRange(trophiesDropped);
+            data.trophyWall = true;
+            data.trophiesHome.AddRange(trophiesHome);
             data.buildings = Buildings.ToSave();
             data.builders = Buildings.Builders;
             data.renownIntro = (int)RenownIntro;
@@ -724,6 +747,11 @@ namespace Dustline.Save
                 state.traders.AddRange(data.traders);
             if (data.trophiesDropped != null)
                 state.trophiesDropped.UnionWith(data.trophiesDropped);
+            IEnumerable<string> home = data.trophyWall ? data.trophiesHome : data.trophiesDropped;
+            if (home != null)
+                foreach (string id in home)
+                    if (Hub.TrophyWall.Has(id))
+                        state.trophiesHome.Add(id);
             state.CraftPlacesBought = Math.Max(0, data.craftPlaces);
             if (data.crafting != null)
             {

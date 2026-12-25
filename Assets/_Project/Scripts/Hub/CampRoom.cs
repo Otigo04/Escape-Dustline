@@ -112,6 +112,7 @@ namespace Dustline.Hub
                 case "Barrels": return "barrel stack";
                 case "Brazier": return "coal fire";
                 case "Cart": return "cart";
+                case "Caravan": return "caravan";
                 case "ChopBlock": return "chopping block";
                 case "Couch": return "couch";
                 case "DummyBlue":
@@ -121,6 +122,7 @@ namespace Dustline.Hub
                 case "Lights": return "camp fire";
                 case "GateBags": return "sandbag wall";
                 case "GoodsTable": return "goods table";
+                case "Infirmary": return "infirmary";
                 case "Lamp": return "lamp";
                 case "Laundry": return "washing line";
                 case "MapTable": return "map table";
@@ -132,12 +134,15 @@ namespace Dustline.Hub
                 case "SeatLogB": return "log seat";
                 case "StoolA":
                 case "StoolB": return "stool";
+                case "Smithy": return "smithy";
                 case "Stump": return "tree stump";
                 case "Target": return "target";
                 case "TarpStack": return "supply stack";
                 case "Tires": return "tire stack";
+                case "TrophyWall": return "trophy wall";
                 case "Trough": return "water trough";
                 case "Washtub": return "washtub";
+                case "Watchtower": return "watchtower";
                 case "WoodPile": return "wood pile";
                 case "Workbench": return "workbench";
                 case "WorkshopRoof": return "workshop";

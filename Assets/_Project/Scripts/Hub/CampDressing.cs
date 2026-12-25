@@ -41,6 +41,10 @@ namespace Dustline.Hub
         readonly Material material;
         readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         bool buildMode;
+        // what the player has done so far: story flags and trophies brought home. Set before Apply.
+        ICollection<string> flags;
+        IReadOnlyCollection<string> trophies;
+        bool wallChanged;
 
         public CampDressingPlan Plan { get; private set; }
 
@@ -122,10 +126,17 @@ namespace Dustline.Hub
         // Where the quarter is shown right now, also while it is dragged.
         public Vector3 RootOf(QuarterId id) => views[(int)id].Root.position;
 
+        public void Remember(ICollection<string> storyFlags, IReadOnlyCollection<string> trophiesHome)
+        {
+            flags = storyFlags;
+            trophies = trophiesHome;
+            wallChanged = true;
+        }
+
         // Moves aside what stands in the way of the buildings and puts back the rest, with the quarters at their places.
         public void Apply(IReadOnlyList<Rect> taken)
         {
-            Plan = new CampDressingPlan(places);
+            Plan = new CampDressingPlan(places, flags);
             Plan.Apply(taken);
             blocked.Clear();
             Plan.Blocked(blocked);
@@ -134,7 +145,7 @@ namespace Dustline.Hub
             foreach (View view in views)
             {
                 view.Root.position = Position(places.At(view.Quarter.Id));
-                bool changed = view.Merged == null;
+                bool changed = view.Merged == null || wallChanged && view.Quarter.Id == QuarterId.Market;
                 for (int i = 0; i < view.Shown.Count; i++, entry++)
                 {
                     bool visible = Plan.Entries[entry].Visible;
@@ -146,6 +157,7 @@ namespace Dustline.Hub
                 if (changed)
                     Rebuild(view);
             }
+            wallChanged = false;
         }
 
         public bool Blocks(Vector2Int cell)
@@ -231,6 +243,8 @@ namespace Dustline.Hub
 
                 Transform copy = Object.Instantiate(source, piece.Roof ? roofs : low);
                 copy.SetPositionAndRotation(view.Root.position + new Vector3(at.x, 0f, at.y), Quaternion.Euler(0f, piece.Yaw, 0f) * source.rotation);
+                if (piece.Model == TrophyWall.Piece)
+                    HangTrophies(copy);
             }
 
             // one chunk for the whole quarter: it is about as large as the screen
@@ -245,6 +259,19 @@ namespace Dustline.Hub
 
             CampMerge.Merge(roofs, roofs, CampMerge.Options.Building);
             roofs.gameObject.AddComponent<Dustline.CameraRig.FadeGroup>();
+        }
+
+        // Leaves either the trophy or its chalk outline on every hook.
+        void HangTrophies(Transform wall)
+        {
+            for (int i = wall.childCount - 1; i >= 0; i--)
+            {
+                Transform part = wall.GetChild(i);
+                if (TrophyWall.Shows(part.name, trophies))
+                    continue;
+                part.SetParent(null, false);
+                Dispose(part.gameObject);
+            }
         }
 
         static Transform Child(View view, string name)
@@ -300,6 +327,14 @@ namespace Dustline.Hub
             var box = go.AddComponent<BoxCollider>();
             box.center = new Vector3(size.center.x, height * 0.5f, size.center.y);
             box.size = new Vector3(size.width, height, size.height);
+            if (piece.Model == TrophyWall.Piece)
+            {
+                // read from the front
+                var stand = new GameObject("Interact").transform;
+                stand.SetParent(go.transform, false);
+                stand.localPosition = new Vector3(0f, 0f, size.yMin - 0.6f);
+                HubInteractable.Attach(go, HubPlace.Trophies, stand).SignOffset = new Vector3(0f, height + 0.1f, 0f);
+            }
             return go;
         }
 

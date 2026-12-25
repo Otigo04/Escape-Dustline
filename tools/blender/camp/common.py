@@ -517,7 +517,7 @@ def compact(objects):
             top = root
             q = o.parent
             while q is not None and q is not root:
-                if q.name.startswith(("Level_", "Until_", "Piece_")):
+                if q.name.startswith(("Level_", "Until_", "Piece_", "Trophy_", "Empty_")):
                     top = q
                     break
                 q = q.parent
@@ -565,7 +565,7 @@ def compact(objects):
         # pivots that lost all their parts
         while True:
             dead = [o for o in root.children_recursive if o.type == 'EMPTY' and not o.children
-                    and not o.name.startswith(("Interact", "Level_", "Until_", "Piece_"))]
+                    and not o.name.startswith(("Interact", "Level_", "Until_", "Piece_", "Trophy_", "Empty_"))]
             if not dead:
                 break
             for o in dead:

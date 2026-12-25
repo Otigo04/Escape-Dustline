@@ -14,7 +14,8 @@ namespace Dustline.Hub
         Elder,
         WeaponDealer,
         ArmorDealer,
-        ScrapDealer
+        ScrapDealer,
+        Trophies
     }
 
     public static class HubPlaceInfo
@@ -34,6 +35,7 @@ namespace Dustline.Hub
                 case HubPlace.WeaponDealer: return "Weapon Dealer";
                 case HubPlace.ArmorDealer: return "Armor Dealer";
                 case HubPlace.ScrapDealer: return "Scrap Dealer";
+                case HubPlace.Trophies: return "Trophy Wall";
                 default: return string.Empty;
             }
         }
@@ -57,6 +59,7 @@ namespace Dustline.Hub
                 case HubPlace.WeaponDealer:
                 case HubPlace.ArmorDealer:
                 case HubPlace.ScrapDealer: return "Sell";
+                case HubPlace.Trophies: return "Look";
                 default: return string.Empty;
             }
         }
