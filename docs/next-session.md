@@ -5,7 +5,16 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
-## 25.12. nachmittags, Mac: Orhans Test von The Mori (Branch `feedback-paul-5`, hier weitermachen)
+## 25.12. abends, Mac: Ragdoll beim Sterben (Branch `feedback-paul-5`, hier weitermachen)
+
+- **Raider und Scavs** werden beim Tod sofort schlaff und fallen in Schussrichtung (Pistole rund 0,5 m, Schrot bis 2 m, Granate rund 5 m). **Bosse** beginnen mit ihrer Todesanimation (0,6 s, Warlord und Captain 0,2 s) und sacken dann zusammen.
+- **Eigene kleine Simulation statt Unity-Physik** (`RagdollSim.cs`, 15 Kugeln): Fast alle Abfragen im Spiel treffen alle Layer, echte Collider an Leichen hätten Schüsse, Sicht und Laufwege blockiert. `CharacterRagdoll.cs` setzt die Knochen, das Objekt folgt der Hüfte, also bleibt die Beute beim Körper.
+- **Kosten:** rund 0,035 ms pro Körper und Schritt im Editor, kein Speichermüll, nach höchstens rund 3 s (im Fallen 6 s) Schluss. Gleichzeitig: Low 1, Medium 3, High 4 (`GraphicsKnobs.Ragdolls`), ein Boss darf einen mehr. Wer keinen Platz bekommt, stirbt mit der alten Animation.
+- **Stellschrauben:** `CharacterRagdoll.Kick` (Wucht der Kugeln), der Faktor 0,75 in `CharacterRagdoll.Blast` (Granaten), `BossDelay`.
+- **Im Play Mode geprüft:** Raider, Scav, Tank, Rifleman, Bomber und alle 13 Bosse, dazu Tod bei angehaltener Zeit.
+- **Nicht geprüft:** Handy, Tod an Wänden, Treppen und in Obergeschossen im Spiel (Wand und Kante nur als Test). Waffen in der Hand haben keine eigene Kollision, lange können in den Boden ragen.
+
+## 25.12. nachmittags, Mac: Orhans Test von The Mori (Branch `feedback-paul-5`)
 
 - **Schüsse aus dem Lauf:** `LampmanMath.GunShot`, vom `MuzzlePoint` der Waffe leicht nach unten auf Körperhöhe. Im Play Mode an 21 Schüssen gemessen.
 - **Trümmer schneller:** `ShellWarn` 1,15 statt 1,5 s. Unter 1,11 s kommt man zu Fuß nicht mehr heraus (`LampmanTests`).
