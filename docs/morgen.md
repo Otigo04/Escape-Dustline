@@ -2,7 +2,7 @@
 
 Branch `feedback-paul-5`. Zuerst `docs/next-session.md`, die Abschnitte „25.12. abends“ und „25.12. nachmittags, Mac“.
 
-0. **Orhan spielt den Ragdoll an:** Wucht von Pistole, Schrot und Granate gut? Fallen die Bosse schwer genug?
+0. **Ragdoll:** gefällt Orhan („klappt super“), gepusht. Noch am Handy ansehen.
 1. **Orhan spielt Hollow Mine an:** Ist es zu dunkel? Ist The Mori zu leicht oder zu schwer? Reicht die Zeit bis zum Stein?
 2. **Am Handy prüfen:** Bildrate in Hollow Mine (mehr Lampen pro Bodenplatte), vor allem auf niedriger Grafikstufe.
 3. **Noch prüfen:** Liste „Nicht geprüft“ in der Übergabe.

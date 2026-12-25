@@ -5,14 +5,22 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
-## 25.12. abends, Mac: Ragdoll beim Sterben (Branch `feedback-paul-5`, hier weitermachen)
+## 25.12. abends, Mac: kleine Baustellen (Branch `feedback-paul-5`, hier weitermachen)
+
+- **Zielhilfe:** prüfte die Sicht 2 m über dem Boden und zog auf Gegner hinter mannshoher Deckung. Jetzt auf der Höhe der Kugel, 1,4 m (`AimAssist.Reaches`).
+- **Panzer von Bullnuss nachgemessen:** 16,9 s mit Burst Carbine, immer nur von vorn (vorher 33 s, Ziel unter 20). Die anderen Panzer in Old Town: 26,6 s (viele Schüsse daneben) und 28,9 s (Champion, 768 Leben).
+- **Ragdoll in Häusern:** 24 Raider auf Treppen, in Obergeschossen und an Wänden in Old Town; einer überlebte die Granate. Von 23 Körpern liegen 22 sauber, bei einem steckt ein Arm in der Deckenkante am Treppenloch (nur Optik, so gelassen).
+- **Wirtschafts-Simulation:** rechnet mit Loot Control und den 5 % XP, `real.js` läuft wieder (brach ab, weil der alte Stand Hollow Mine nicht kennt). Mit dem Spiel verglichen: 14 von 16 Fällen auf rund 3 %, die Leiche von The Mori liegt 5 bis 8 % zu hoch (vermutlich passt im Spiel nicht alles ins Raster). Events fehlen in der Simulation.
+- **Rust Harbor:** Kartenbild und Weltkarte sind fertig. Eigene Musik fehlt weiter, dafür braucht es Aufnahmen von Orhan.
+
+## 25.12. abends, Mac: Ragdoll beim Sterben (Branch `feedback-paul-5`)
 
 - **Raider und Scavs** werden beim Tod sofort schlaff und fallen in Schussrichtung (Pistole rund 0,5 m, Schrot bis 2 m, Granate rund 5 m). **Bosse** beginnen mit ihrer Todesanimation (0,6 s, Warlord und Captain 0,2 s) und sacken dann zusammen.
 - **Eigene kleine Simulation statt Unity-Physik** (`RagdollSim.cs`, 15 Kugeln): Fast alle Abfragen im Spiel treffen alle Layer, echte Collider an Leichen hätten Schüsse, Sicht und Laufwege blockiert. `CharacterRagdoll.cs` setzt die Knochen, das Objekt folgt der Hüfte, also bleibt die Beute beim Körper.
 - **Kosten:** rund 0,035 ms pro Körper und Schritt im Editor, kein Speichermüll, nach höchstens rund 3 s (im Fallen 6 s) Schluss. Gleichzeitig: Low 1, Medium 3, High 4 (`GraphicsKnobs.Ragdolls`), ein Boss darf einen mehr. Wer keinen Platz bekommt, stirbt mit der alten Animation.
 - **Stellschrauben:** `CharacterRagdoll.Kick` (Wucht der Kugeln), der Faktor 0,75 in `CharacterRagdoll.Blast` (Granaten), `BossDelay`.
 - **Im Play Mode geprüft:** Raider, Scav, Tank, Rifleman, Bomber und alle 13 Bosse, dazu Tod bei angehaltener Zeit.
-- **Nicht geprüft:** Handy, Tod an Wänden, Treppen und in Obergeschossen im Spiel (Wand und Kante nur als Test). Waffen in der Hand haben keine eigene Kollision, lange können in den Boden ragen.
+- **Nicht geprüft:** Handy. Waffen in der Hand haben keine eigene Kollision, lange können in den Boden ragen.
 
 ## 25.12. nachmittags, Mac: Orhans Test von The Mori (Branch `feedback-paul-5`)
 
@@ -27,7 +35,7 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 - **Stand:** baut auf `mine/integration` auf, lokal, nicht gepusht, keine Version gebaut.
 - **Beute-Steuerung:** Menü `Dustline > Loot Control`, gespeichert in `Resources/LootControl.asset`. Reiter für Kisten, Schlüsselräume, Events, Gegner, Hausbewohner und Bosse, dazu jede Kistenart einzeln. Regler: Extra-Dinge, Wie voll, Glück, jede Seltenheit. Die Vorschau öffnet jede Kiste 600-mal mit dem Code des Spiels. Kein Builder überschreibt die Werte. Neue Kistenarten kommen beim Öffnen des Fensters dazu.
-- **Grundlage bleibt:** Beute-Tabellen und `LootLevels.cs` (was es auf einer Karte überhaupt gibt). Die Simulation in `tools/economy/sim` kennt die Steuerung noch nicht.
+- **Grundlage bleibt:** Beute-Tabellen und `LootLevels.cs` (was es auf einer Karte überhaupt gibt).
 - **Werte jetzt (Verkaufswert, gerechnet):** Kisten rund +2 bis +7 %, Gegner +6 %, Events +15 bis +31 %, Bosse +5 bis +24 % (mehr auf schweren Karten). 5 % mehr XP überall (`GameState.XpGain`).
 - **Gerufene Abwürfe:** Marke „Your drop“ auf beiden Karten, bis die Kiste leer ist (`SupplyPlane.CalledAt`).
 
@@ -55,7 +63,7 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Achievements:** 31 Stück mit 90 Stufen (`Scripts/Achievements/`), zusammen 14.000 Münzen und 45 Kristalle, zählen auch für alte Spielstände.
 - **Im Play Mode geprüft:** Camp-Fenster in 20:9, Lager, HUD und Achievements auch in 4:3, Lager auch in 16:9; Tutorial (Hölzer, Kartenschritt); Valeria (Karte, Ausgänge, zwölf Türen, Warlord, Figur hinter Haus, Schlüsselraum); Loader in Industrial.
 - **Nicht im Spiel geprüft:** echte Handy-Tastatur, Quest-Ort im Haus (nur Tests), Schlüssel- und Stundentür in Old Town, neue Marken auf den anderen Karten, Panzer von Bullnuss, Bildrate am Handy.
-- **Offen:** Granaten vom Captain (Suburbs) lassen sich im ruhigeren Tempo nicht sicher zu Fuß verlassen (rund 2,3 m Weg bei 2,65 m Radius); `PlayerWeapon` prüft die Sicht der Zielhilfe in etwa 2 m Höhe.
+- **Offen:** Granaten vom Captain (Suburbs) lassen sich im ruhigeren Tempo nicht sicher zu Fuß verlassen (rund 2,3 m Weg bei 2,65 m Radius).
 
 ## 25.12. nachts, PC: Boss-Test, Version 0.7.0 (Branch `feedback-0.6.1`, hier weitermachen)
 
@@ -150,7 +158,7 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Im Play Mode geprüft:** fünf Bootsfahrten (Treppe, Markt, Mole, Südkai, Casino, Treppe), alle sechs Events, zwei Bosskämpfe per Skript bis zum Tod, höchstens 135 Draw Calls an 60 Stellen, keine Fehler aus dem Spiel.
 - **Zuletzt geändert, im Spiel noch nicht angesehen:** sichtbare Flammen auf dem brennenden Kahn (`FireBarge.Kindle`), neuer Boden der Boss-Arena (`litter` in `tools/blender/harbor/wild.py`).
 - **Noch nicht geprüft:** Harpune, Wasserwerfer, Netz, Aquarium, Lampe, Ausgänge, Tod im Boot, Anleger am Strand, steckenbleibende Gegner, Klang der neuen Sounds, Partikel im Monsun, Messung am Handy.
-- **Fehlt:** Bild `Resources/UI/map_harbor.png` (1280x720), Hafen auf der Weltkarte (`build_harbor()` in `make_world_map.py`) prüfen, eigene Musik (jetzt Stücke der anderen Karten).
+- **Fehlt:** eigene Musik (jetzt Stücke der anderen Karten).
 - **Bauen:** Build Harbor Enemies, Build Harbor Content, Build Rust Harbor, danach `Audit All Maps`. Reste im Prüfer: SEALED/START im Casino (Insel, nur per Boot), OPEN im Dschungel (vor allem Pflanzen); einige GAP und POCKET sind noch nicht einzeln angesehen.
 - **`Build Enemy Roster` behält jetzt die Gegner der anderen Karten.** Vorher fielen beim Lauf 19 aus `EnemyContent` heraus.
 - Prüfskripte nur auf dem PC: `.claude/check-scripts/harbor` (enthalten Pfade in den alten Temp-Ordner).
