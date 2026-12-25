@@ -116,7 +116,7 @@ namespace Dustline.UI
 
         static readonly string[] Bosses =
         {
-            "warlord", "captain", "reaper", "foreman", "dynamo", "compactor", "switchman", "powderman", "dschungelmungel", "bullnuss", "poacher", "paulingo"
+            "warlord", "captain", "reaper", "foreman", "dynamo", "compactor", "switchman", "powderman", "dschungelmungel", "bullnuss", "poacher", "lampman", "paulingo"
         };
 
         // The face of a boss. Takes the name of its asset (Enemy_Foreman) as well as the target of a quest (the_foreman).

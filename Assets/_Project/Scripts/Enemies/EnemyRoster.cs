@@ -48,6 +48,8 @@ namespace Dustline.Enemies
         public const string Paulingo = "Enemy_Paulingo";
         // Rust Harbor (Enemies/Harbor, built by Dustline > Build Harbor Enemies)
         public const string Dschungelmungel = "Enemy_Dschungelmungel";
+        // Hollow Mine (Enemies/Mine, built by Dustline > Build Mine Enemies)
+        public const string Lampman = "Enemy_Lampman";
 
         // the raiders' specialists, on every map (Enemies/Raiders, built by Dustline > Build Raider Specialists)
         public const string Medic = "Enemy_Medic";
