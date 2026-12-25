@@ -8,7 +8,7 @@ namespace Dustline.UI
     // and can be changed on the Character page.
     public class NameWindow : StoryWindow
     {
-        VisualElement layer;
+        VisualElement layer, speech;
         bool answered;
 
         public NameWindow() : base("Who are you?", "Mara (Camp Elder)", NameIntro.Question, null) { }
@@ -18,20 +18,18 @@ namespace Dustline.UI
 
         public override void Build(VisualElement body)
         {
-            // the keyboard of a phone covers the lower half of the screen: the dialog stands at the top edge there
-            layer = null;
-            for (VisualElement e = body; e != null && layer == null; e = e.parent)
-                if (e.ClassListContains("modal-layer"))
-                    layer = e;
-            if (layer != null && Application.isMobilePlatform)
+            // the keyboard of a phone covers the lower half of the screen: the dialog stands at the top edge there, and
+            // Mara's words make room for the field while the player types
+            layer = KeyboardFit.Parent(body, "modal-layer");
+            speech = KeyboardFit.Parent(body, "window")?.Q(className: "speech");
+            if (layer != null && KeyboardFit.OnScreen)
                 layer.style.justifyContent = Justify.FlexStart;
 
             var row = UiKit.Div("name-row");
             var field = new TextField { name = "player-name", maxLength = PlayerProfile.MaxNameLength };
             field.AddToClassList("name-field");
             field.textEdition.placeholder = "Your name";
-            // typed right into this field, without the text box of the system above the keyboard
-            field.hideMobileInput = true;
+            KeyboardFit.Attach(field, speech);
             field.autoCorrection = false;
             row.Add(field);
 
@@ -54,7 +52,7 @@ namespace Dustline.UI
             body.Add(later);
 
             // with real keys one can type right away; on a phone the keyboard would jump over Mara's words
-            if (!Application.isMobilePlatform)
+            if (!KeyboardFit.OnScreen)
                 field.schedule.Execute(() => field.Focus()).StartingIn(300);
         }
 
@@ -73,8 +71,12 @@ namespace Dustline.UI
             string words = answered ? NameIntro.Welcome(Ctx.State.Profile.Name) : NameIntro.Skipped;
             Ctx.ToastFrom?.Invoke(Quests.QuestKinds.Mara, words);
             // after the window has faded out, so it does not jump
-            VisualElement top = layer;
-            top?.schedule.Execute(() => top.style.justifyContent = StyleKeyword.Null).StartingIn(240);
+            VisualElement top = layer, said = speech;
+            top?.schedule.Execute(() =>
+            {
+                top.style.justifyContent = StyleKeyword.Null;
+                KeyboardFit.Hide(new[] { said }, false);
+            }).StartingIn(240);
         }
     }
 }
