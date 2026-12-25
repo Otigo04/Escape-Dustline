@@ -26,7 +26,12 @@ namespace Dustline.Online
         public readonly Dictionary<string, string> Devices = new Dictionary<string, string>();
         readonly Dictionary<string, object> answers = new Dictionary<string, object>();
 
-        public long Now = 1_800_000_000;
+        public long Now { get => realTime ? DateTimeOffset.UtcNow.ToUnixTimeSeconds() : now; set => now = value; }
+        long now = 1_800_000_000;
+        readonly bool realTime;
+
+        // realTime: for playing. The game takes over the clock of its server and keeps it in the save, so an invented one does harm.
+        public FakeServer(bool realTime = false) => this.realTime = realTime;
         public string MinVersion = "0.0.0", Maintenance = "";
         public readonly List<string> Features = new List<string>();
         // rpcs that had an effect, repeated ones do not count

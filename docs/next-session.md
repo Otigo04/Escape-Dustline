@@ -6,8 +6,8 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 ## 25.12. nachts, PC: Konten und Freunde gegen einen Testserver, Spieltest (hier weitermachen)
 
 - **Online-Grundlage** (`Scripts/Online/`): Anmelden, Spielstand auf dem Server, Freunde, Verbindungsbild beim Start. Läuft bisher nur gegen einen Server im Speicher (`FakeServer`). Ohne Adresse in `ServerConfig` spielt sich alles wie vorher. Die Felder und Fehlercodes aller RPCs stehen in Plan 1 und Plan 5, der Überblick in Plan 0.
-- **Ausprobieren:** Menü Dustline > Online > Play with a fake server, dann die Szene `Boot` starten.
-- **Offen:** `NakamaBackend` (braucht den echten Server), Freunde-Fenster, Geräte-ID in Keychain und Keystore. `ConnectScreen` und `OnlineService` haben noch keinen Test und wurden noch nicht im Spiel angesehen.
+- **Ausprobieren:** Menü Dustline > Online > Play with a fake server, dann die Szene `Boot` starten. Danach stehen ein erfundener Spielercode im Spielstand (der echte Server überschreibt ihn) sowie `cloud.json` und nach einem Konflikt `save.before-online.json` daneben. Beide Dateien löschen.
+- **Offen:** `NakamaBackend` (braucht den echten Server), Freunde-Fenster, Geräte-ID in Keychain und Keystore. `ConnectScreen` und `OnlineService` haben keinen eigenen Test, der Ablauf wurde aber im Editor durchgespielt: Start, kurze Lücke, keine Verbindung, Wartung, Konflikt mit Wahl "This device". Nicht gesehen: Update nötig, gesperrt, anderes Gerät, Wahl "Your account".
 - **Admin-Portal:** kompletter Plan in `Multiplayer/plaene/03-admin-portal.md` mit 03a bis 03c. Gebaut wird es, wenn der Server steht.
 - **Loot-Knopf:** im Kampf aus, 1,25 s nach dem letzten Schuss wieder da (`FightPause`).
 - **Credits:** Einstellungen > Credits. Namen trägt Orhan in `Assets/_Project/Resources/Credits.txt` ein.

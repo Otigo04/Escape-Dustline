@@ -29,7 +29,7 @@ namespace Dustline.Online
         {
 #if UNITY_EDITOR
             if (UnityEditor.EditorPrefs.GetBool(FakeKey, false))
-                return new FakeBackend(new FakeServer());
+                return new FakeBackend(new FakeServer(true));
 #endif
             var config = Resources.Load<ServerConfig>("ServerConfig");
             return config != null && config.IsSet && Holder.Make != null ? Holder.Make(config) : null;

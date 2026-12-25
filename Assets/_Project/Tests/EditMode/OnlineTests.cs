@@ -232,6 +232,14 @@ namespace Dustline.Tests
             Assert.AreEqual(2, server.Find(again.Session.UserId).Save.rev);
         }
 
+        // the game keeps the time of its server in the save
+        [Test]
+        public void FakeServerForPlaying_HasTheRealTime()
+        {
+            long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            Assert.That(new FakeServer(true).Now, Is.InRange(now - 5, now + 60));
+        }
+
         [Test]
         public void SameWithoutARestart_IsNoConflictEither()
         {
