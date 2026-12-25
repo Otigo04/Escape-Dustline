@@ -278,6 +278,9 @@ namespace Dustline.Save
                 RaiseChanged();
         }
 
+        public Raid.ContractBook Contracts { get; } = new Raid.ContractBook();
+        public Raid.SavedWanted Wanted { get; private set; } = new Raid.SavedWanted();
+
         // Trophies that came home at least once: they hang on the wall in the camp (Hub.TrophyWall).
         readonly HashSet<string> trophiesHome = new HashSet<string>();
         public IReadOnlyCollection<string> TrophiesHome => trophiesHome;
@@ -564,6 +567,8 @@ namespace Dustline.Save
             data.traders.AddRange(traders);
             data.trophiesDropped.AddRange(trophiesDropped);
             data.trophyWall = true;
+            data.heat = Contracts.ToSave();
+            data.wanted = new Raid.SavedWanted { week = Wanted.week, trophy = Wanted.trophy, paid = Wanted.paid };
             data.trophiesHome.AddRange(trophiesHome);
             data.buildings = Buildings.ToSave();
             data.builders = Buildings.Builders;
@@ -747,6 +752,9 @@ namespace Dustline.Save
                 state.traders.AddRange(data.traders);
             if (data.trophiesDropped != null)
                 state.trophiesDropped.UnionWith(data.trophiesDropped);
+            state.Contracts.Restore(data.heat);
+            if (data.wanted != null)
+                state.Wanted = new Raid.SavedWanted { week = data.wanted.week, trophy = data.wanted.trophy ?? "", paid = data.wanted.paid };
             IEnumerable<string> home = data.trophyWall ? data.trophiesHome : data.trophiesDropped;
             if (home != null)
                 foreach (string id in home)

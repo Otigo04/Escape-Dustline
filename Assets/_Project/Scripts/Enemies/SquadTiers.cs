@@ -334,6 +334,8 @@ namespace Dustline.Enemies
         {
             // night raids roll tougher squads
             difficulty += NightRaid.Active ? NightRaid.TierBonus : 0f;
+            // a contract and the guard of the wanted boss as well
+            difficulty += Contract.TierBonus + WantedBoss.GuardBonus(brain);
             // and the later maps have more of them everywhere
             difficulty += RaidThreat.Of(brain.gameObject.scene.name).Elite;
             int elites = 0;

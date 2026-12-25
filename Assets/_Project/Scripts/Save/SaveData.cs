@@ -91,6 +91,9 @@ namespace Dustline.Save
         // Ids of the trophies brought home, for the wall in the camp. Older files lack trophyWall: all that dropped hang there.
         public bool trophyWall;
         public List<string> trophiesHome = new List<string>();
+        // Contract raids: the best heat per map, and this week's wanted boss. Older files lack both.
+        public List<Raid.SavedHeat> heat = new List<Raid.SavedHeat>();
+        public Raid.SavedWanted wanted = new Raid.SavedWanted();
 
         // The safe container with the place of every item (T5). Older files lack it: it starts empty.
         public List<SavedCell> safeBox = new List<SavedCell>();

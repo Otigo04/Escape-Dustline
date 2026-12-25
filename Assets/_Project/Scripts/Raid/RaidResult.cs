@@ -30,6 +30,9 @@ namespace Dustline.Raid
         // What a death did to the worn gear. Null after an extraction, in the tutorial and in the arena.
         public Profile.GearLossReport Gear { get; set; }
 
+        // What the contract and the wanted boss paid, a line each.
+        public List<string> Notes { get; } = new List<string>();
+
         // Experience the player got for the raid (already added to the profile).
         public int XpEarned { get; }
 

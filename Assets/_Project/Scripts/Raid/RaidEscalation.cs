@@ -75,7 +75,7 @@ namespace Dustline.Raid
         {
             map = raidMap;
             easy = BeginnerValeria.ActiveIn(gameObject.scene.name);
-            RaidClockSettings settings = NightRaid.Active ? NightRaid.Clock(raidMap.Clock) : raidMap.Clock;
+            RaidClockSettings settings = Contract.Clock(NightRaid.Active ? NightRaid.Clock(raidMap.Clock) : raidMap.Clock);
             clock = new RaidClock(easy ? BeginnerValeria.Clock(settings) : settings);
             random = new System.Random();
             current = this;

@@ -140,8 +140,8 @@ namespace Dustline.Enemies
 
         // Set by Tag-Nacht part 2 (DayNightCycle): how far enemies see, as a factor on the detection range.
         public static System.Func<float> DetectionScale = () => 1f;
-        // Set by NightRaid: a factor on the health of every enemy, read when its health is set (Awake, SetTier).
-        public static System.Func<float> HealthScale = () => 1f;
+        // Set by NightRaid: a factor on the health of an enemy (night, contract, wanted boss), read when its health is set (Awake, SetTier).
+        public static System.Func<EnemyDefinition, float> HealthScale = _ => 1f;
         // Set by a map (the power cut of the industrial zone): one more factor on how far enemies see.
         public static System.Func<float> SightScale = () => 1f;
         // Set by a map with cover to hide in (the crop of Harvest Fields): from how far this body can be seen at most.
@@ -156,7 +156,7 @@ namespace Dustline.Enemies
         static void ResetStatics()
         {
             DetectionScale = () => 1f;
-            HealthScale = () => 1f;
+            HealthScale = _ => 1f;
             SightScale = () => 1f;
             CoverRange = NoCover;
             PlayerEngagedAt = BossEngagedAt = float.NegativeInfinity;
@@ -385,7 +385,7 @@ namespace Dustline.Enemies
             tierStats = EnemyTiers.For(tier);
 
             if (definition != null)
-                health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health * Mathf.Max(0.1f, HealthScale()));
+                health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health * Mathf.Max(0.1f, HealthScale(definition)));
             health.DamageTakenMultiplier = tierStats.DamageTaken;
             if (definition != null)
                 health.Armor = EnemyArmor.Of(definition.Rank, definition.MaxHealth, tier);
@@ -444,7 +444,7 @@ namespace Dustline.Enemies
             tier = newTier;
             tierStats = EnemyTiers.For(tier);
             if (definition != null)
-                health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health * Mathf.Max(0.1f, HealthScale()));
+                health.Configure(Team.Enemy, definition.MaxHealth * tierStats.Health * Mathf.Max(0.1f, HealthScale(definition)));
             health.DamageTakenMultiplier = tierStats.DamageTaken;
             if (definition != null)
                 health.Armor = EnemyArmor.Of(definition.Rank, definition.MaxHealth, tier);

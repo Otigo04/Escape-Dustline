@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Dustline.Quests;
 using Dustline.Save;
 
@@ -85,11 +86,14 @@ namespace Dustline.Raid
     public static class RaidDeploy
     {
         // False (and nothing happens) without a weapon or if the map is locked.
-        public static bool Start(GameState state, RaidMap map, RaidTime time)
+        public static bool Start(GameState state, RaidMap map, RaidTime time, ICollection<string> contract = null)
         {
             if (!Allowed(state, map))
                 return false;
             RaidTimeChoice.Current = time;
+            // more heat than the map has open does not count
+            Contract.Take(contract != null && Contract.HeatOf(contract) <= state.Contracts.Open(map.Id) ? contract : null);
+            WantedBoss.Take(WantedBoss.Current(state), state.Wanted.week);
             UI.LoadingScreen.Load(map.Scene);
             return true;
         }

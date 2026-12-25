@@ -96,6 +96,7 @@ namespace Dustline.Hub
             {
                 // the tutorial raid is always by day, whatever was picked before
                 Dustline.Raid.RaidTimeChoice.Current = Dustline.Raid.RaidTime.Day;
+                Dustline.Raid.Contract.Take(null);
                 Dustline.UI.LoadingScreen.Load(Core.SceneNames.RaidTutorial);
             }
             font = Dustline.UI.GameFont.Legacy;

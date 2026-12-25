@@ -21,8 +21,14 @@ namespace Dustline.UI
         RaidMap selected;
         // starts from the last pick of this session
         RaidTime time = RaidTimeChoice.Current;
+        // the rules of the contract, kept for the next raid of this session
+        static readonly HashSet<string> rules = new HashSet<string>();
+        static string rulesOf;
+        // the panel shows the contract instead of the map
+        bool choosing;
 
         VisualElement root, map, panel, camp;
+        Hub.TrophyWall.Hook? wanted;
         Vector2 size;
         readonly Dictionary<string, Button> pins = new Dictionary<string, Button>();
 
@@ -52,6 +58,7 @@ namespace Dustline.UI
             root = UiKit.Div("rs-root", "wm-root");
             PageFit.Fill(body, root, 0f, 110f);
 
+            wanted = WantedBoss.Current(Ctx.State);
             map = UiKit.Div("wm-map");
             var picture = Resources.Load<Texture2D>("UI/world_map");
             if (picture != null)
@@ -150,6 +157,8 @@ namespace Dustline.UI
             badge.Add(UiKit.Text(status.Open ? place.Difficulty.Label() : status.Short, "wm-state"));
             sign.Add(badge);
             pin.Add(sign);
+            if (wanted != null && wanted.Value.Map == place.Id)
+                pin.Add(UiKit.Text(Ctx.State.Wanted.paid ? "WANTED: DONE" : "WANTED", "wm-wanted"));
 
             var pole = UiKit.Div("wm-pole");
             pole.pickingMode = PickingMode.Ignore;
@@ -204,12 +213,27 @@ namespace Dustline.UI
         void Select(RaidMap place)
         {
             selected = place;
+            choosing = false;
+            // heat is open per map
+            if (rulesOf != place.Id)
+                rules.Clear();
+            rulesOf = place.Id;
             foreach (KeyValuePair<string, Button> pair in pins)
                 pair.Value.EnableInClassList("selected", pair.Key == place.Id);
 
+            BuildPanel(place);
+        }
+
+        void BuildPanel(RaidMap place)
+        {
             panel.Clear();
             RaidMapStatus status = RaidMapAccess.Of(Ctx.State, place);
             panel.Add(Banner(place));
+            if (choosing)
+            {
+                BuildContract(place);
+                return;
+            }
 
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.AddToClassList("wm-scroll");
@@ -222,6 +246,9 @@ namespace Dustline.UI
             else
                 foreach (string warning in Warnings())
                     scroll.Add(UiKit.Text(warning, "row-warn", "wm-warn"));
+            if (wanted != null && wanted.Value.Map == place.Id)
+                scroll.Add(UiKit.Text(Ctx.State.Wanted.paid ? $"{wanted.Value.Boss} was this week's wanted boss. Paid."
+                    : $"WANTED THIS WEEK: {wanted.Value.Boss}. {WantedBoss.Describe(WantedBoss.VariantOf(Ctx.State.Wanted.week))}. Pays {WantedBoss.Coins} coins and {WantedBoss.Crystals} crystals.", "row-warn", "wm-warn"));
             scroll.Add(UiKit.Text(place.Description, "rs-desc", "wm-desc"));
             scroll.Add(Fact("Enemies", place.Enemies));
             scroll.Add(Fact("Boss", place.Boss));
@@ -288,7 +315,7 @@ namespace Dustline.UI
 
         void Deploy(RaidMap place)
         {
-            if (RaidDeploy.Start(Ctx.State, place, time))
+            if (RaidDeploy.Start(Ctx.State, place, time, rules))
                 lastPick = place.Id;
             else
                 Ctx.Host.Rebuild();
@@ -355,14 +382,67 @@ namespace Dustline.UI
             }
 
             row.Add(group);
+            if (Ctx.State.Profile.Level >= Contract.UnlockLevel)
+            {
+                int heat = Contract.HeatOf(rules);
+                var contract = UiKit.Btn(heat > 0 ? $"Heat {heat}" : "Contract", () => { choosing = true; BuildPanel(selected); }, "segment", "wm-contract");
+                contract.name = "contract";
+                contract.EnableInClassList("selected", heat > 0);
+                group.Add(contract);
+            }
             row.Add(hint);
             return row;
         }
 
-        // the night is the hard way in (NightRaid): say what it pays
-        static string StartsAt(RaidTime option) => option == RaidTime.Night
-            ? $"{RaidTimeChoice.StartHourOf(option):00}:00, tougher enemies, +25% loot and XP"
-            : $"Starts {RaidTimeChoice.StartHourOf(option):00}:00";
+        // night (NightRaid) and heat (Contract) are the hard ways in: say what they pay
+        static string StartsAt(RaidTime option)
+        {
+            int bonus = Contract.BonusPercent(Contract.HeatOf(rules), option == RaidTime.Night);
+            return bonus > 0 ? $"Tougher enemies, +{bonus}% loot and XP" : $"Starts {RaidTimeChoice.StartHourOf(option):00}:00";
+        }
+
+        // Up to three rules for this raid; the whole panel is theirs.
+        void BuildContract(RaidMap place)
+        {
+            int open = Ctx.State.Contracts.Open(place.Id), best = Ctx.State.Contracts.Best(place.Id), heat = Contract.HeatOf(rules);
+            string next = best >= Contract.MaxHeat ? "You have beaten the highest heat here."
+                : $"Open here: heat {open}. Get out with it and {Contract.KillsNeeded} kills to open the next.";
+            panel.Add(UiKit.Text($"Harder rules, more loot and XP. {next}", "wm-desc", "wm-contract-intro"));
+
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.AddToClassList("wm-text");
+            scroll.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            DragScroll.Enable(scroll);
+            DragScroll.Keep(scroll, "contract-rules");
+            foreach (ContractRule rule in Contract.Rules)
+            {
+                ContractRule value = rule;
+                bool on = rules.Contains(rule.Id);
+                var row = UiKit.Btn("", () =>
+                {
+                    if (!rules.Remove(value.Id) && Contract.Fits(rules, value, open))
+                        rules.Add(value.Id);
+                    BuildPanel(place);
+                }, "plain", "wm-rule");
+                row.name = "rule-" + rule.Id;
+                row.EnableInClassList("on", on);
+                row.SetEnabled(on || Contract.Fits(rules, rule, open));
+                var texts = UiKit.Div("wm-rule-texts");
+                texts.Add(UiKit.Text(rule.Name, "wm-rule-name"));
+                texts.Add(UiKit.Text(rule.Text, "wm-rule-text"));
+                row.Add(texts);
+                row.Add(UiKit.Text($"Heat +{rule.Heat}", "wm-rule-heat"));
+                scroll.Add(row);
+            }
+            panel.Add(scroll);
+
+            var actions = UiKit.Div("wm-actions");
+            actions.Add(UiKit.Text(heat > 0 ? $"Heat {heat}\n+{Contract.BonusPercent(heat, false)}% loot and XP" : "No contract", "wm-rule-sum"));
+            var done = UiKit.Btn("Done", () => { choosing = false; BuildPanel(place); }, "btn-primary", "btn-big", "wm-deploy");
+            done.name = "contract-done";
+            actions.Add(done);
+            panel.Add(actions);
+        }
 
         static VisualElement Fact(string label, string value)
         {

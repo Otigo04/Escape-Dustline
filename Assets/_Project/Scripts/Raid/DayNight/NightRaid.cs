@@ -47,10 +47,11 @@ namespace Dustline.Raid
             return night;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        // After SubsystemRegistration: there RangedEnemy puts its hooks back, in an order nobody promises.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Hook()
         {
-            RangedEnemy.HealthScale = () => Active ? EnemyHealth : 1f;
+            RangedEnemy.HealthScale = enemy => (Active ? EnemyHealth : 1f) * Contract.EnemyHealth * WantedBoss.HealthOf(enemy);
         }
     }
 }

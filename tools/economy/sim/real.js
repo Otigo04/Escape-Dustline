@@ -77,7 +77,7 @@ function play(d, r, A, rnd, out, only) {
     const sure = list.length;
     // eins mehr kommt aus der besseren Tabelle, wenn es eine gibt
     const b = bonus || box.bonus, better = b && (bonus ? bMax : box.bonusMax) > 0, more = odds.more ? many(odds.more) : 0;
-    if (box.table) for (let n = rint(box.min, box.max) + (!better && box.max > 0 ? more : 0); n > 0; n--) { const e = pick(box.table.entries, chance); list.push([e.item, rint(e.min, e.max)]); }
+    if (box.table) for (let n = rint(box.min, box.max) + (A.heat ? many((box.min + box.max) / 2 * heat()) : 0) + (!better && box.max > 0 ? more : 0); n > 0; n--) { const e = pick(box.table.entries, chance); list.push([e.item, rint(e.min, e.max)]); }
     if (b) for (let n = (bonus ? rint(bMin, bMax) : rint(box.bonusMin, box.bonusMax)) + (better ? more : 0); n > 0; n--) { const e = pick(b.entries, chance); list.push([e.item, rint(e.min, e.max)]); }
     if (!level) return list;
     const mats = box.table ? box.table.entries.filter(e => e.item.category === 1) : [], mat = () => mats.length ? [[pick(mats).item, rint(1, 2)]] : [];
@@ -96,6 +96,8 @@ function play(d, r, A, rnd, out, only) {
     return kept.length || kind !== 'crate' ? kept : mat();
   };
 
+  // Kontrakt-Raids (Raid/Contracts/Contract.cs): ab Level 10, je Hitze 10 % mehr Funde und XP
+  const heat = () => s.level >= 10 ? (A.heat || 0) * 0.1 : 0;
   const s = { level: 1, xp: 0, coins: 150, metal: 0, elec: 0, cloth: 0, scrap: 0, earned: 0, spent: 0, builds: Array(9).fill(1), forge: 1, gear: {}, rounds: 60, keys: {}, perks: new Set() }; // perks: Profile/Perks.cs, nur mit Premium
   // ein alter Git-Stand kennt neuere Karten nur dem Namen nach
   const maps = out.maps ||= MAPS.filter(m => only || d.has(`Assets/_Project/Scenes/${m[1]}.unity`) && d.containers[m[2]]);
@@ -174,7 +176,7 @@ function play(d, r, A, rnd, out, only) {
       xp += r.extractXp * (level ? level.xp : 1) + value / r.lootDiv;
       const v = out.value[level ? level.n : idx] ||= [0, 0]; v[0] += value; v[1]++;
     }
-    addXp(xp);
+    addXp(xp * (1 + heat()));
     for (let q = many(A.quests); q > 0; q--) { addXp(A.questXp(s.level)); earn(A.questCoins(s.level)); }
     if (raid % RAIDS_PER_DAY === 0) { addXp(r.day.xp * A.orders); earn(r.day.coins * A.orders + 125 * (s.perks.has('gift') ? 1.5 : 1)); }
     if (raid % (RAIDS_PER_DAY * 7) === 0) { addXp(r.week.xp * A.orders); earn(r.week.coins * A.orders); }
@@ -242,6 +244,8 @@ if (require.main === module) {
   print('Nachher (Arbeitsstand)', simulate(undefined, 'after', runs));
   print('Nachher ohne Verlust beim Tod', simulate(undefined, 'after', runs, { noLoss: true }));
   print('Nachher mit Schlüsselräumen (die Hälfte der Schlüssel gefunden)', simulate(undefined, 'after', runs, { keys: 0.5 }));
+  // Kontrakte sind schwerer, also mehr Tode
+  for (const [heat, death] of [[2, 0.12], [5, 0.2]]) print(`Nachher, ab Level 10 immer Hitze ${heat} (${death * 100} % Tode)`, simulate(undefined, 'after', runs, { heat, death }));
   for (const noLoss of [true, false]) print(`Nachher, 30 % Tode, ${noLoss ? 'ohne' : 'mit'} Verlust`, simulate(undefined, 'after', runs, { death: 0.3, noLoss }));
   for (const [title, rev, kind] of [['Vorher', old, 'before'], ['Nachher', undefined, 'after']]) {
     console.log(`\n${title}, je geglücktem Raid\n| Karte | Loot-Wert | Metall | seltene Teile | epische | legendäre |\n|---|---|---|---|---|---|`);

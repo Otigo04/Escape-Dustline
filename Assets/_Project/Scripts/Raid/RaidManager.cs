@@ -180,6 +180,11 @@ namespace Dustline.Raid
                 stats.bossKills++;
                 Haptics.Play(Haptics.Moment.BossDown);
                 bossKills++;
+                if (WantedBoss.IsHunted(enemy.Definition))
+                {
+                    wantedDown = true;
+                    RaidEscalation.Announce($"Wanted: {enemy.Definition.DisplayName} is down. Get out alive to collect");
+                }
             }
             else if (rank == EnemyRank.Raider)
                 stats.raiderKills++;
@@ -250,7 +255,7 @@ namespace Dustline.Raid
         void ApplyArmor()
         {
             if (player != null)
-                player.DamageTakenMultiplier = GearEffects.DamageTaken(Gear, Buffs);
+                player.DamageTakenMultiplier = GearEffects.DamageTaken(Gear, Buffs) * Contract.DamageTaken;
         }
 
         // The player object follows the gear: armor lowers the damage, a new weapon gives its rounds back and loads.
@@ -380,7 +385,8 @@ namespace Dustline.Raid
             if (!TutorialRun)
                 Pass.Progress.RaidEnded(extracted, Kills, bossKills, loot, RaidTimeChoice.Current == RaidTime.Night);
 
-            int xp = state.XpGain(NightRaid.Xp(RaidRewards.Xp(outcome, Kills, extracted ? Concat(loot, inSafe) : loot, bossKills, Economy.LootLevels.Current?.Xp ?? 1f), NightRaid.Active));
+            int heat = TutorialRun ? 0 : Contract.Heat;
+            int xp = state.XpGain(Contract.Xp(NightRaid.Xp(RaidRewards.Xp(outcome, Kills, extracted ? Concat(loot, inSafe) : loot, bossKills, Economy.LootLevels.Current?.Xp ?? 1f), NightRaid.Active), heat));
             if (TutorialRun && extracted && !state.TutorialDone)
             {
                 xp = state.Profile.XpToNext - state.Profile.Xp;
@@ -409,6 +415,8 @@ namespace Dustline.Raid
                 XpBefore = xpBefore,
                 Gear = gearLoss
             };
+            if (extracted && !TutorialRun)
+                PayContracts(state, heat);
             FreezePlayer();
             // The raid result is the biggest change of progress, so save right away, even if a listener fails: a raid that
             // is not written down counts as a death on the next start.
@@ -431,6 +439,36 @@ namespace Dustline.Raid
         }
 
         public void ReturnToBase() => Dustline.UI.LoadingScreen.Load(SceneNames.Base);
+
+        bool wantedDown;
+
+        // The first extraction with this much heat on the map, and the wanted boss of the week.
+        void PayContracts(GameState state, int heat)
+        {
+            string map = RaidMaps.ForScene(gameObject.scene.name)?.Id;
+            if (heat > 0 && Kills < Contract.KillsNeeded)
+                Result.Notes.Add($"Heat {heat} not counted: it takes {Contract.KillsNeeded} kills");
+            else if (heat > 0 && state.Contracts.Cleared(map, heat))
+            {
+                (int coins, int crystals) = Contract.FirstClear(heat);
+                Pay(state, coins, crystals);
+                string next = heat < Contract.MaxHeat ? $", heat {heat + 1} is open" : "";
+                Result.Notes.Add($"Heat {heat} cleared: +{coins} coins, +{crystals} {(crystals == 1 ? "crystal" : "crystals")}{next}");
+            }
+
+            if (wantedDown && !state.Wanted.paid)
+            {
+                state.Wanted.paid = true;
+                Pay(state, WantedBoss.Coins, WantedBoss.Crystals);
+                Result.Notes.Add($"Wanted boss: +{WantedBoss.Coins} coins, +{WantedBoss.Crystals} crystals");
+            }
+        }
+
+        static void Pay(GameState state, int coins, int crystals)
+        {
+            state.Wallet.Add(Economy.Currency.Coins, coins);
+            state.Wallet.Add(Economy.Currency.Crystals, crystals);
+        }
 
         void OnPlayerDied(Health source)
         {

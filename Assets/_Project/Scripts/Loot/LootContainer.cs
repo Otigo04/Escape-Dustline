@@ -140,7 +140,8 @@ namespace Dustline.Loot
             random = random ?? new System.Random(Random.Range(int.MinValue, int.MaxValue));
             int extra = ExtraItems(random, extraItemChance);
             if (definition != null)
-                extra += Raid.NightRaid.ExtraItems(definition.MinItems, definition.MaxItems, Raid.NightRaid.Active, random);
+                extra += Raid.NightRaid.ExtraItems(definition.MinItems, definition.MaxItems, Raid.NightRaid.Active, random)
+                    + Raid.Contract.ExtraItems(definition.MinItems, definition.MaxItems, Raid.Contract.Heat, random);
             loot = preset != null
                 ? ContainerLoot.FromStacks(preset)
                 : definition != null
@@ -175,7 +176,8 @@ namespace Dustline.Loot
                 return definition.Guaranteed;
 
             Save.GameState state = Save.GameSession.Current;
-            if (!Economy.BossTrophies.Roll(trophy, state?.TrophiesDropped, random, out LootEntry entry))
+            if (!Economy.BossTrophies.Roll(trophy, state?.TrophiesDropped, random, out LootEntry entry,
+                    Raid.WantedBoss.IsHuntedTrophy(trophy.Id) ? Raid.WantedBoss.TrophyChance : Economy.BossTrophies.RepeatChance))
                 return definition.Guaranteed;
 
             state?.MarkTrophyDropped(trophy.Id);

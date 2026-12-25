@@ -99,7 +99,7 @@
 .wm-lock-text { font-size: 32px; color: rgb(255, 214, 120); white-space: normal; flex-shrink: 1; margin: 0; padding: 0; }
 
 .wm-time { flex-direction: row; align-items: center; flex-shrink: 0; margin: 6px 0 8px 0; }
-.wm-time .segment { width: 150px; height: 88px; font-size: 42px; margin: 0 8px 0 0; padding: 0 0 6px 0; -unity-text-align: middle-center; }
+.wm-time .segment { width: 112px; height: 88px; font-size: 40px; margin: 0 6px 0 0; padding: 0 0 6px 0; -unity-text-align: middle-center; }
 .wm-time-hint { font-size: 29px; color: rgb(227, 217, 204); white-space: normal; flex-grow: 1; flex-shrink: 1; margin: 0 0 0 6px; padding: 0; }
 
 .wm-actions { flex-direction: row; align-items: center; flex-shrink: 0; }
@@ -112,3 +112,21 @@
 .wm-panel.tight .wm-time .segment { height: 76px; font-size: 38px; }
 .wm-panel.tight .wm-actions .btn.wm-pack { height: 88px; }
 .wm-panel.tight .wm-actions .btn.wm-deploy { height: 92px; font-size: 48px; }
+
+/* contract raids: the button beside day and night, and the rules in the panel */
+.wm-time .segment.wm-contract { width: 176px; }
+.wm-contract-intro { white-space: normal; }
+.wm-rule {
+    flex-direction: row; align-items: center; min-height: 92px; margin: 0 0 8px 0; padding: 8px 16px; border-radius: 14px; flex-shrink: 0;
+    background-color: rgb(58, 46, 37); border-width: 3px; border-color: rgba(240, 206, 160, 0.14);
+}
+.wm-rule.on { background-color: rgb(92, 58, 30); border-color: rgb(255, 176, 72); }
+.wm-rule-texts { flex-grow: 1; flex-shrink: 1; }
+.wm-rule-name { font-size: 34px; margin: 0; padding: 0; color: rgb(255, 214, 120); -unity-text-align: middle-left; }
+.wm-rule-text { font-size: 27px; margin: 0; padding: 0; white-space: normal; color: rgb(227, 217, 204); -unity-text-align: middle-left; }
+.wm-rule-heat { font-size: 30px; margin: 0 0 0 12px; padding: 0; flex-shrink: 0; color: rgb(255, 146, 84); }
+.wm-rule-sum { font-size: 30px; width: 42%; margin: 0; padding: 0; white-space: normal; color: rgb(255, 196, 94); }
+.wm-wanted {
+    font-size: 24px; margin: 2px 0 0 0; padding: 0 10px; border-radius: 8px; color: rgb(255, 240, 224); background-color: rgb(170, 44, 32);
+    -unity-text-align: middle-center;
+}

@@ -28,9 +28,9 @@ namespace Dustline.Raid
 
         // Multipliers, 1 = unchanged.
         public static float MoveSpeed => 1f + Now.MoveSpeed;
-        public static float Healing => 1f + Now.Healing;
+        public static float Healing => (1f + Now.Healing) * Contract.Healing;
         public static float Damage => 1f + Now.Damage;
-        public static float Noise => 1f - Now.Noise;
+        public static float Noise => (1f - Now.Noise) * Contract.Noise;
         public static float WeaponRange => 1f + Now.Range;
 
         // The gear that counts right now: the raid's own, else the saved one.
