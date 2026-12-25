@@ -70,7 +70,7 @@ namespace Dustline.Raid
                     homeless.Enqueue(kind);
             places = new LifePlaces(map.Id, seed);
             loot = new EventLoot(transform);
-            birds = BirdFlight.Create(content, transform);
+            birds = LifePlan.HasBirds(map.Id) ? BirdFlight.Create(content, transform) : null;
             nextBirds = Time.time + 12f + Next() * 25f;
         }
 

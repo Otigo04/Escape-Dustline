@@ -12,6 +12,9 @@ namespace Dustline.Raid
     {
         public const float DropFrom = 0.35f, DropTo = 0.6f;
         public const float BirdsFrom = 45f, BirdsTo = 100f;
+
+        // no birds under the ground
+        public static bool HasBirds(string map) => map != "mine";
         // never more legs than this on a map
         public const int MostWalkers = 8;
         // hens come in fours

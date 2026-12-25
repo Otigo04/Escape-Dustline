@@ -166,5 +166,13 @@ namespace Dustline.Tests
             copy.CopyFrom(new GameSettings { graphics = 0 });
             Assert.AreEqual(0, copy.graphics);
         }
+
+        // Six lamps met on one ground tile of the mine and four were allowed: the tile turned dark with hard edges.
+        [Test]
+        public void TheMine_AllowsEveryLampThatMeets_OnEveryLevel([Values] GraphicsLevel level)
+        {
+            Assert.GreaterOrEqual(GraphicsApplier.LightsFor(GraphicsLevels.For(level), Dustline.Raid.MineAmbience.LightsTogether), 8);
+            Assert.AreEqual(GraphicsLevels.For(level).LightsPerObject, GraphicsApplier.LightsFor(GraphicsLevels.For(level), 0), "other maps stay as they are");
+        }
     }
 }

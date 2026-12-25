@@ -30,7 +30,24 @@ namespace Dustline.Profile
             Level = GraphicsLevel.High;
             Knobs = GraphicsLevels.For(GraphicsLevel.High);
             Changed = null;
+            mapLights = 0;
         }
+
+        // How many lamps may meet on one object of this map (0: what the level says). A mesh with more lamps than URP allows
+        // drops some of them, and a whole ground tile turns dark with hard edges.
+        static int mapLights;
+        public static int MapLights
+        {
+            get => mapLights;
+            set
+            {
+                mapLights = value;
+                if (copy != null)
+                    copy.maxAdditionalLightsCount = LightsFor(Knobs, mapLights);
+            }
+        }
+
+        public static int LightsFor(GraphicsKnobs knobs, int map) => Mathf.Clamp(Mathf.Max(knobs.LightsPerObject, map), 0, 8);
 
         public static void Apply(int setting)
         {
@@ -66,7 +83,7 @@ namespace Dustline.Profile
             copy.mainLightShadowmapResolution = k.ShadowResolution;
             // the player's flashlight is the only lamp with a shadow map
             copy.additionalLightsShadowmapResolution = k.FlashlightShadow;
-            copy.maxAdditionalLightsCount = k.LightsPerObject;
+            copy.maxAdditionalLightsCount = LightsFor(k, mapLights);
             if (QualitySettings.renderPipeline != copy)
                 QualitySettings.renderPipeline = copy;
         }

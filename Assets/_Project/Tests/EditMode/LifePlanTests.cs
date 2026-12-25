@@ -109,5 +109,13 @@ namespace Dustline.Tests
             for (float t = 0f; t < 20f; t += 0.05f)
                 Assert.That(LifePlan.Flap(t, 3), Is.InRange(-40f, 45f));
         }
+
+        [Test]
+        public void NoBirds_UnderTheGround()
+        {
+            Assert.IsNotNull(RaidMaps.ForScene(Core.SceneNames.RaidMine));
+            foreach (RaidMap map in RaidMaps.All)
+                Assert.AreEqual(map.Scene != Core.SceneNames.RaidMine, LifePlan.HasBirds(map.Id), map.Id);
+        }
     }
 }

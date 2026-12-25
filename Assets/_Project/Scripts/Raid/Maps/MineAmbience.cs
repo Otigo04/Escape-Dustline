@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Dustline.Fx;
 using Dustline.Player;
+using Dustline.Profile;
 using Dustline.World;
 using UnityEngine;
 
@@ -14,6 +15,8 @@ namespace Dustline.Raid
     public class MineAmbience : MonoBehaviour
     {
         const int Lights = 7;
+        // its own lamps, the flashlight and the lamp of the Mori meet on one piece of ground: the most URP can do
+        public const int LightsTogether = 8;
         const float PickEvery = 0.35f, FadeSpeed = 3.5f, GloomSpeed = 1.6f, SkyEvery = 0.1f;
         // what is left at full gloom: of the lamps, and of the light that is everywhere (the arena must stay playable)
         const float LampsLeft = 0.08f, AirLeft = 0.3f;
@@ -80,6 +83,7 @@ namespace Dustline.Raid
 
         void OnEnable()
         {
+            GraphicsApplier.MapLights = LightsTogether;
             // another look that is already there stays
             if (MapSky.Modifier != null)
                 return;
@@ -91,6 +95,7 @@ namespace Dustline.Raid
 
         void OnDisable()
         {
+            GraphicsApplier.MapLights = 0;
             if (sky != null && MapSky.Modifier == sky)
             {
                 MapSky.Modifier = null;

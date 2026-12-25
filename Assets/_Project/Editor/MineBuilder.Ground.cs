@@ -12,7 +12,7 @@ namespace Dustline.EditorTools
     // Ground, rock and lake of Hollow Mine. All of it is cut into chunks: a mesh takes only four of the lamps at once.
     public static partial class MineBuilder
     {
-        const float Chunk = 8f, Fine = 0.8f;
+        const float Chunk = 8f, GroundChunk = 4f, Fine = 0.8f;
         const string GroundFolder = MaterialFolder + "/";
 
         // ----- ground -----
@@ -36,9 +36,14 @@ namespace Dustline.EditorTools
                 1.05f + 0.9f * (MineWalls.Noise(x, z, 2.4f) - 0.5f) - ToWay(new Vector2(x, z)));
             Lay(root, "Ground Gravel", Earth("Mine_Gravel", "gravel", 0.72f, 0.7f, 0.74f), 0.022f, (x, z) =>
                 1.15f + 0.6f * (MineWalls.Noise(x, z, 1.6f) - 0.5f) - MineDressing.ToRails(new Vector2(x, z)));
-            Lay(root, "Water Puddle", Earth("Mine_Puddle", "water", 0.5f, 0.6f, 0.72f), 0.028f, (x, z) =>
-                MinePlan.Depth(x, z) > 0.7f && MineDressing.ToRails(new Vector2(x, z)) > 1.6f && !MinePlan.InLake(x, z, 1f)
-                    ? MineWalls.Noise(x + 13f, z + 57f, 3.6f) + 0.1f * Wet(x, z) - 0.86f : -0.3f);
+            // dark water in a damp rim, cut fine: with the coarse grid a puddle was a blue shard
+            float Puddle(float x, float z) =>
+                !MinePlan.InLake(x, z, 1f)
+                    ? Mathf.Min(MineWalls.Noise(x + 13f, z + 57f, 3.6f) + 0.05f * (MineWalls.Noise(x, z, 0.9f) - 0.5f) + 0.1f * Wet(x, z) - 0.86f,
+                        // rounded off at the walls and the rails, not cut
+                        0.2f * (MinePlan.Depth(x, z) - 0.9f), 0.2f * (MineDressing.ToRails(new Vector2(x, z)) - 1.8f)) : -0.3f;
+            Lay(root, "Puddle Rim", Earth("Mine_PuddleRim", "dirt", 0.5f, 0.53f, 0.66f), 0.025f, (x, z) => Puddle(x, z) + 0.05f, Fine / 4f);
+            Lay(root, "Water Puddle", Earth("Mine_Puddle", "water", 0.3f, 0.33f, 0.38f), 0.03f, Puddle, Fine / 4f);
             BuildLake(level, root);
 
             // one box to stand on, everywhere
@@ -81,17 +86,19 @@ namespace Dustline.EditorTools
             foreach (MinePlan.Tunnel t in MinePlan.Tunnels)
                 for (int i = 1; i < t.Points.Length; i++)
                     best = Mathf.Min(best, MapBorder.Distance(p, t.Points[i - 1], t.Points[i]) + (t.Width < 5f ? 0.3f : 0f));
-            return best + Mathf.Clamp01((17f - Vector2.Distance(p, MinePlan.Of(MineZone.GreatDark).Center)) * 0.3f) * 3f;
+            // it thins out over the first steps into the arena instead of ending at once
+            float into = Mathf.Clamp01((22f - Vector2.Distance(p, MinePlan.Of(MineZone.GreatDark).Center)) / 11f);
+            return best + into * (1.1f + 1.6f * MineWalls.Noise(p.x + 31f, p.y, 1.7f));
         }
 
         // One sheet where field is above 0, cut along its outline, a mesh per chunk.
-        static void Lay(Transform root, string name, Material material, float height, System.Func<float, float, float> field)
+        static void Lay(Transform root, string name, Material material, float height, System.Func<float, float, float> field, float grid = Fine)
         {
-            int side = Mathf.CeilToInt((MinePlan.Half + 6f) * 2f / Fine), cells = Mathf.RoundToInt(Chunk / Fine);
-            float from = -side * Fine * 0.5f;
+            int side = Mathf.CeilToInt((MinePlan.Half + 6f) * 2f / grid), cells = Mathf.RoundToInt(GroundChunk / grid);
+            float from = -side * grid * 0.5f;
             var values = new float[(side + 1) * (side + 1)];
             for (int i = 0; i < values.Length; i++)
-                values[i] = field(from + i % (side + 1) * Fine, from + i / (side + 1) * Fine);
+                values[i] = field(from + i % (side + 1) * grid, from + i / (side + 1) * grid);
             var chunks = new SortedDictionary<(int, int), List<Vector3>>();
             var cut = new List<Vector3>();
             for (int z = 0; z < side; z++)
@@ -104,11 +111,11 @@ namespace Dustline.EditorTools
                         (int ax, int az) = Corner(x, z, c);
                         (int bx, int bz) = Corner(x, z, (c + 1) % 4);
                         float a = values[az * (side + 1) + ax], b = values[bz * (side + 1) + bx];
-                        var pa = new Vector3(from + ax * Fine, height, from + az * Fine);
+                        var pa = new Vector3(from + ax * grid, height, from + az * grid);
                         if (a > 0f)
                             cut.Add(pa);
                         if (a > 0f != b > 0f)
-                            cut.Add(Vector3.Lerp(pa, new Vector3(from + bx * Fine, height, from + bz * Fine), a / (a - b)));
+                            cut.Add(Vector3.Lerp(pa, new Vector3(from + bx * grid, height, from + bz * grid), a / (a - b)));
                     }
                     if (cut.Count < 3)
                         continue;
