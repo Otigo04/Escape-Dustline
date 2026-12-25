@@ -187,7 +187,10 @@ namespace Dustline.Enemies
             // to and fro inside the cone
             float side = Mathf.PingPong(i * 2f, 5f) / 5f * 2f - 1f;
             Vector3 way = LampmanMath.Turned(aim, side * LampmanMath.GunCone * 0.42f);
-            Vector3 origin = Projectile.ClearMuzzle(transform.position, transform.position + Vector3.up * 0.2f + way * (0.75f * transform.lossyScale.z));
+            // the bullets fly level: from his chest they would pass over the player's head
+            Vector3 muzzle = transform.position + way * (0.75f * transform.lossyScale.z);
+            muzzle.y = AbilityFx.GroundUnder(transform).y + LampmanMath.GunHeight;
+            Vector3 origin = Projectile.ClearMuzzle(transform.position, muzzle);
             Projectile.Spawn(gun, Team.Enemy, origin, way, gameObject, bulletFactor, Self.Faction);
             CombatFx.Muzzle(origin, way, Team.Enemy, gun);
             if (Time.time < nextNoise)

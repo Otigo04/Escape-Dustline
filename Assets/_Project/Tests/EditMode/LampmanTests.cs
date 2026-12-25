@@ -34,6 +34,12 @@ namespace Dustline.Tests
         // ----- the round -----
 
         [Test]
+        public void Gun_ShootsAtTheHeightOfAPerson()
+        {
+            Assert.That(LampmanMath.GunHeight, Is.InRange(0.8f, 1.7f), "level bullets of a giant pass over the player");
+        }
+
+        [Test]
         public void HeBeginsWithTheGun_AndEverythingComes([Values(0, 1, 2, 3, 4, 5)] int seed)
         {
             var fight = Fight(90f, 8f, seed: seed);

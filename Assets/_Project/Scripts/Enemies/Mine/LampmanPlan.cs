@@ -105,7 +105,7 @@ namespace Dustline.Enemies
     public static class LampmanMath
     {
         // the machine gun: the aim lies still for the last moment before every salvo
-        public const float GunWarn = 0.9f, GunLock = 0.4f, GunAgain = 0.65f, GunCone = 13f, GunRange = 15f, ShotEvery = 0.11f, GunNear = 2.5f;
+        public const float GunWarn = 0.9f, GunLock = 0.4f, GunAgain = 0.65f, GunCone = 13f, GunHeight = 1.3f, GunRange = 15f, ShotEvery = 0.11f, GunNear = 2.5f;
         public const int Salvos = 3, Shots = 7;
         public const float SalvoSeconds = ShotEvery * Shots;
         // quiet times: what he takes meanwhile
