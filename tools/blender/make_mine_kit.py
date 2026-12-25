@@ -42,7 +42,7 @@ C = dict(_h.C, rock="#4A4048", rock_d="#2A242C", rock_l="#6E606A", rock_m="#5A4D
          wax="#E9DDC0", cloth_r="#7C2A2A", cloth_g="#C99A3B", rope="#B89A68", belt="#2B282C", belt_l="#45404A", powder="#A63A2A", powder_d="#6E241C",
          steel="#5C6066", steel_d="#35383D", steel_l="#878D94", black="#17131A", fuse="#EFE6D2", stone="#7A6C74", stone_d="#544850", stone_l="#9C8D92", stone_h="#BDAFAE", loco="#B07A2A",
          loco_d="#7A511C", loco_l="#D7A347", sky="#BFE3EC")
-GLOW = dict(crystal="#4FE3D6", crystal_violet="#B46BFF", fungus="#7CF08A", lamp="#FFB45A", flame="#FFD27A", glow_daylight="#FFE9B8")
+GLOW = dict(crystal="#4FE3D6", crystal_violet="#B46BFF", fungus="#7CF08A", lamp="#FFB45A", flame="#FFBE4A", glow_daylight="#FFE9B8")
 
 
 def m(key):
@@ -81,7 +81,7 @@ _h.C = _qk.C = C
 
 from quarry.props import (art, bx, b, c, s, mesh, rev, tube, hoop, extr, heap, lumps, prism, prismz, col, group, grp, log, skin, splat, polar, keg, dsc, rc, bar, helmet, flat)  # noqa: E402
 _qb.STROKES["X"] = ((0, 0, 1, 1.6), (0, 1.6, 1, 0))
-from quarry.rock import crag, limb, held, shell  # noqa: E402,F401
+from quarry.rock import crag, limb, held  # noqa: E402,F401
 
 PROPS, NOTES = _h.PROPS, _h.NOTES
 prop = _qb.building
@@ -178,22 +178,23 @@ def crate(r, at, size, yaw=0.0, seed=1, tilt=None):
     w, h, d = size
     p = grp("set", r, at, rot_y=yaw, rot=tilt)
     t = min(w, h, d) * .13
-    q = .012
-    bx(p, (w - 8 * q, h - 2 * q, d - 8 * q), (0, h * .5, 0), "wood")
+    q = .012 if t > .05 else .0098
+    deep = 2 * min(.048, t * .7)
+    bx(p, (w - deep, h - .035, d - deep), (0, h * .5 - .0175, 0), "wood")
     for x in (-1, 1):
         for z in (-1, 1):
-            bx(p, (t, h, t), (x * (w - t) / 2, h / 2, z * (d - t) / 2), "wood_l")
-        for y in (t * .5 + .004, h - t * .5 - .004):
-            bx(p, (t, t, d - t), (x * ((w - t) / 2 - q), y, 0), "wood_m")
+            bx(p, (t, h + .036, t), (x * (w - t) / 2, h / 2 + .018, z * (d - t) / 2), "wood_l")
+        for y in (t * .5 + .02, h - t * .5 - .02):
+            bx(p, (t, t, d - 2 * t + .03), (x * ((w - t) / 2 - q), y, 0), "wood_m")
     for z in (-1, 1):
-        for y in (t * .5 + .004, h - t * .5 - .004):
-            bx(p, (w - t, t, t), (0, y, z * ((d - t) / 2 - q)), "wood_m")
+        for y in (t * .5 + .02, h - t * .5 - .02):
+            bx(p, (w - 2 * t + .03, t, t), (0, y, z * ((d - t) / 2 - q)), "wood_m")
     s(p, (-w / 2 + t, t, -d / 2 + t / 2 + 2 * q), (w / 2 - t, h - t, -d / 2 + t / 2 + 2 * q), t, "wood_l", t * .9)
     s(p, (-w / 2 + t / 2 + 2 * q, t, d / 2 - t), (-w / 2 + t / 2 + 2 * q, h - t, -d / 2 + t), t, "wood_l", t * .9)
     for i in range(4):                                           # lid boards, not two of one length
         g = random.Random(seed * 13 + i)
-        bw = (d - .02) / 4
-        bx(p, (w * g.uniform(.96, 1.03), .05, bw * .88), (0, h + .01 + i % 2 * .004, -d / 2 + bw * (i + .5)), g.choice(("wood_m", "wood_l", "wood")))
+        bw = (d - .07) / 4
+        held(bx(p, (w * g.uniform(.96, 1.03), .026, bw * .86), (0, h + .008 + i % 2 * .004, -d / 2 + .035 + bw * (i + .5)), g.choice(("wood_m", "wood_l", "wood"))))
     return p
 
 
@@ -252,11 +253,10 @@ def frame_(r):
         beam(r, (e * 2.72, -.01, 0), (e * 2.5, 2.72, 0), .4, .4)
         rock(r, (e * 2.74, 0, .0), (.5, .2, .48), 11 + e, 5)
         beam(r, (e * 2.6, 1.95, 0), (e * 1.72, 2.76, 0), .2, .2, "wood_m wood_l wood_d")
-        bx(r, (.46, .09, .46), (e * 2.52, 2.74, 0), "wood_l", rot=(0, 0, e * 3))
+        bx(r, (.52, .09, .46), (e * 2.52, 2.74, 0), "wood_l", rot=(0, 0, e * 3))
         beam(r, (e * 2.565, 2.2, -.215), (e * 2.48, 3.1, -.215), .16, .04, IR, up=(1, 0, 0))
         for y in (2.36, 2.94):
             bolt(r, (e * (2.62 - y * .037 + .025), y, -.235), "z", .045, t=.04)
-        prism(r, [(-.2, 2.72), (.2, 2.72), (.2, 2.8), (-.2, 2.74)], .1, (e * 2.05, .06, 0), "wood_l")
         col(r, "Post", (.5, 2.9, .5), (e * 2.62, 1.45, 0))
     beam(r, (-3, 2.94, 0), (3, 2.98, 0), .44, .44)
     for x in (-1.1, .15, 1.2):                                       # boards that hold the roof
@@ -399,7 +399,7 @@ def cart_ore(r):
     col(r, "Cart", (1.3, 1.35, 1.9), (0, .67, 0))
 
 
-@prop("Mine_CartTipped", (2.05, 1.28, 2.0), 1200, centre=False)
+@prop("Mine_CartTipped", (2.35, 1.28, 2.0), 1200, centre=False)
 def cart_tipped(r):
     """On its side, wheels to +x, the load runs out to -x."""
     p = grp("set", r, (.46, .62, 0), rot=(0, 0, 82))
@@ -412,6 +412,7 @@ def cart_tipped(r):
     for x, y, z in ((-.9, .27, -.12), (-.66, .33, -.25), (-1.12, .08, -.08)):
         bx(r, (.16, .14, .15), (x, y, z), "ore_l", rot=(20, 40, 10), taper=.6)
     col(r, "Cart", (1.5, 1.25, 1.9), (.25, .62, 0))
+    _qp.recentre(r)
 
 
 @prop("Mine_Loco", (1.4, 1.9, 3.1), 1500)
@@ -483,7 +484,7 @@ def lift_(r):
     for i, z in enumerate((-1.36, -.95, 1.02, 1.38)):
         plank(r, (3.5 + (i % 2) * .12, .09, .36), (0, 5.14, z), 70 + i)
     for e in (-1, 1):
-        plank(r, (.9, .09, 1.5), (e * 1.2, 5.13, 0), 77 + e)
+        plank(r, (.9, .09, 1.74), (e * 1.2, 5.127, .03), 77 + e)
         beam(r, (e * .32, 5.2, -1.0), (e * .32, 5.2, 1.2), .16, .16, IR)
         s(r, (e * .32, 5.2, -.2), (e * .3, 5.5, .4), .1, "iron")
         s(r, (e * .32, 5.2, 1.0), (e * .3, 5.5, .4), .1, "iron")
@@ -519,7 +520,7 @@ def lift_(r):
         for i in range(4):
             s(k, (x * (1.0 - i * .1), .14, -1.13 - (i % 2) * .05), (x * (1.0 - i * .1), 2.1, -1.13 - (i % 2) * .05), .05, "brass" if i == 3 else "brass_d")
         for y in (.55, 1.25, 1.95):
-            s(k, (x * 1.05, y, -1.15), (x * .68, y, -1.15), .04, "brass_d")
+            s(k, (x * 1.16, y, -1.14), (x * .66, y, -1.14), .05, "brass_d")
     for x in (-.77, -.38, 0, .38, .77):
         s(k, (x, .1, 1.08), (x, 2.4, 1.08), .045, "iron")
     for y in (.62, 1.15):
@@ -623,7 +624,7 @@ def crystal_mid(r):
     col(r, "Crystal", (1.1, 1.3, 1.1), (0, .65, 0))
 
 
-@prop("Mine_CrystalSmall", (.8, .6, .8), 260, centre=False)
+@prop("Mine_CrystalSmall", (.7, .6, .62), 260, centre=False)
 def crystal_small(r):
     rock(r, (0, 0, 0), (.55, .16, .5), 141, 5)
     for i, (x, z, tx, ty, tz, q, v) in enumerate(((0, .03, .05, .6, .06, .11, 0), (-.1, 0, -.34, .42, -.05, .08, 0), (.12, 0, .36, .36, .0, .075, 1), (.02, -.1, .02, .32, -.36, .07, 0))):
@@ -671,7 +672,7 @@ def rock_small(r):
     rock(r, (.2, 0, -.17), (.28, .2, .26), 192, 5)
 
 
-@prop("Mine_Stalagmites", (1.8, 2, 1.8), 520, centre=False)
+@prop("Mine_Stalagmites", (1.65, 2, 1.55), 520, centre=False)
 def stalagmites(r):
     for i, (x, z, h, q) in enumerate(((.1, .2, 2.0, .42), (-.5, -.05, 1.25, .3), (.55, -.25, .95, .27), (-.15, -.55, .62, .22), (.5, .6, .72, .22), (-.6, .58, .5, .19))):
         g = random.Random(200 + i)
@@ -742,6 +743,7 @@ def eternal_stone(r):
     art(r, (0, 0, zf), (0, 0, -1), marks, "bone_l", .02)
     art(r, (0, 0, zf), (0, 0, -1), [[(.62, 2.3), (.72, 2.26), (.5, 1.9), (.56, 1.72), (.42, 1.86)]], "stone_d", .012)
     side = [p for z, y in ((-.02, 1.5), (-.02, .95)) for p in tally(z, y, .46, .38, .05)]
+    side += [bar(z, 1.84, z + .01, 2.04, .05) for z in (-.14, -.02, .1)]                       # 41 in all
     art(r, (-1.0, 0, .05), (-1, -.035, 0), side, "bone_l", .035)
     # the ground it broke through
     for i in range(9):
@@ -770,7 +772,7 @@ def ore_pile(r):
 
 # ================================================================ machines
 
-@prop("Mine_StampMill", (5, 3.8, 2.4), 3000, centre=False)
+@prop("Mine_StampMill", (5, 3.8, 2.7), 3000, centre=False)
 def stamp_mill(r):
     """Five iron stamps, one of them still up. It has crushed nothing for years, and one hears it anyway."""
     for x in (-2.0, .0, 1.62):
@@ -816,8 +818,10 @@ def stamp_mill(r):
     lumps(r, [(-1.2, 1.95, .66), (-.5, 2.0, .7), (.2, 1.94, .66), (-.9, 2.2, .9), (-.2, 2.24, .92)], "rock_l ore rock_m", 8, (.26, .38))
     rock(r, (-2.2, 0, -.75), (.55, .4, .6), 251, 5)
     rock(r, (.3, 0, -.98), (.4, .24, .32), 252, 5)
+    NOTES["Mine_StampMill"] = "moved to the middle of its footprint"
     col(r, "Mill", (4.2, 3.2, 1.8), (-.2, 1.6, 0))
     col(r, "Wheel", (.6, 3, 2.2), (2.2, 1.5, .35))
+    _qp.recentre(r)
 
 
 @prop("Mine_Conveyor", (1.2, 1.4, 5), 1200, centre=False)
@@ -926,7 +930,7 @@ def fossil(r):
     col(r, "Ribs", (4, 1.8, 1.2), (-.2, .9, -.5))
 
 
-@prop("Mine_Bones", (1.6, .5, 1.2), 620, centre=False)
+@prop("Mine_Bones", (1.5, .42, 1.15), 620, centre=False)
 def bones(r):
     def femur(a, e, w):
         a, e = Vector(a), Vector(e)
@@ -977,9 +981,9 @@ def candle(r, at, h, q, n=7):
     rev(r, [(0, .001 + q * .35), (q * .6, q * .55), (q * 2.4, 0)], (x, y + h - .006, z), "flame", 5)
 
 
-@prop("Mine_Candles", (.8, .42, .8), 420, centre=False)
+@prop("Mine_Candles", (.75, .42, .72), 440, centre=False)
 def candles(r):
-    splat(r, 0, 0, .37, "wax", .013, 5, 11)
+    splat(r, 0, 0, .36, "bone_d", .013, 5, 11)
     for i, (x, z, h, q) in enumerate(((0, .08, .28, .06), (-.17, -.03, .19, .055), (.18, -.04, .22, .05), (.03, -.18, .12, .055), (-.2, .2, .1, .05), (.22, .2, .13, .045), (-.12, -.26, .06, .045))):
         rev(r, [(0, q * 1.7), (.03, q)], (x, 0, z), "wax", 7)
         candle(r, (x, 0, z), h, q)
@@ -1010,8 +1014,9 @@ def barbara(r):
     K = "stone_l stone_h stone"
     rev(r, [(0, .34), (.12, .33), (.62, .23), (.98, .19), (1.2, .23), (1.36, .2), (1.44, .09)], (0, .58, 0), "stone_h stone_l stone", 9, tone=lambda j, i: (0, 0, 0, 1, 0, 0)[min(j, 5)] if i % 3 else 2)
     prism(r, [(-.3, .6), (.3, .6), (.2, 1.94), (-.1, 1.94)], (.3, .2, .6, 1.94), (0, 0, .13), "stone", bevel=0)      # cloak
-    rev(r, [(0, .07), (.05, .12), (.18, .14), (.3, .1), (.35, 0)], (0, 1.98, -.03), "stone_h", 8)                   # head
-    rev(r, [(.0, .19), (.2, .19), (.34, .12), (.4, 0)], (0, 1.95, .05), "stone_l stone", 8, tone=lambda j, i: i % 2)     # veil
+    rev(r, [(0, .07), (.05, .12), (.18, .14), (.3, .1), (.35, 0)], (0, 1.97, -.1), "stone_h", 8)                   # head
+    rev(r, [(.0, .19), (.2, .19), (.34, .12), (.4, 0)], (0, 1.95, .04), "stone_d rock_m", 8, tone=lambda j, i: i % 2)     # veil
+    art(r, (0, 2.14, -.232), (0, 0, -1), [bar(-.075, 0, -.025, -.012, .02), bar(.025, -.012, .075, 0, .02), bar(-.03, -.085, .03, -.085, .015)], "rock_d", .014)
     hoop(r, .27, .025, (0, 2.24, .16), "brass_l", 14, 4, "z")                                                       # halo
     for i in range(7):
         a = math.pi * i / 6
@@ -1038,7 +1043,7 @@ def tag_board(r):
         beam(r, (e * 1.36, 0, .02), (e * 1.36, 2.1, .02), .17, .17, up=(0, 0, 1))
         beam(r, (e * 1.36, .06, -.13), (e * 1.36, .06, .15), .22, .12, "wood_d wood wood_d")
     for i in range(6):
-        plank(r, (2.6, .235, .06), (0, .62 + i * .24, .02), 5 + i, ("wood_d", "wood", "wood_d", "wood_d", "wood", "wood_d")[i])
+        plank(r, (2.6, .222, .06), (0, .62 + i * .24, .02), 5 + i, ("wood_d", "wood", "wood_d", "wood_d", "wood", "wood_d")[i])
     beam(r, (-1.5, 2.1, 0), (1.5, 2.1, 0), .3, .16, "wood_m wood_l wood_d")
     beam(r, (-1.44, .46, 0), (1.44, .46, 0), .22, .1, "wood_m wood_l wood_d")
     cells = [(q, i) for q in range(5) for i in range(14)]
@@ -1158,7 +1163,7 @@ def powder_kegs(r):
 def crates(r):
     crate(r, (-.27, 0, .16), (.95, .82, .95), 6, 1)
     crate(r, (.47, 0, -.1), (.6, .52, .66), -14, 2)
-    crate(r, (-.2, .87, .2), (.62, .46, .58), 22, 3)
+    crate(r, (-.2, .833, .2), (.62, .46, .58), 22, 3)
     s(r, (-.62, .02, -.56), (.1, .05, -.62), .06, "iron_l")                                  # crowbar
     s(r, (.1, .05, -.62), (.16, .12, -.63), .06, "iron_l")
     col(r, "Crates", (1.5, .85, 1.2), (0, .42, .05))
@@ -1172,7 +1177,7 @@ def pick(r, foot, top, yaw=0.0, key="wood_l"):
     limb(p, [(-.36, -.15, 0), (-.17, -.03, 0), (0, 0, 0), (.17, -.03, 0), (.36, -.15, 0)], (0, .035, .055, .035, 0), "iron iron_l", 4, tone=lambda k, i: i % 2)
 
 
-@prop("Mine_Tools", (1.2, 1.2, .5), 640, centre=False)
+@prop("Mine_Tools", (1.2, 1.2, .57), 640, centre=False)
 def tools(r):
     crate(r, (0, 0, .06), (.78, .5, .34), 0, 7)
     pick(r, (-.42, 0, -.18), (-.3, 1.1, .12), 0)
@@ -1317,7 +1322,7 @@ def adit_gate(r):
     art(r, (0, 0, zb), (0, 0, -1), [[(-1.6, 1.0), (-1.6, .1), (1.6, .1), (1.6, .8), (.9, 1.15), (.35, .92), (-.4, 1.3), (-1.0, 1.05)]], "bone", .02)
     art(r, (0, 0, zb), (0, 0, -1), [[(-1.6, .55), (-1.6, .02), (1.6, .02), (1.6, .62), (.7, .5), (-.6, .68)]], "ore_l", .035)
     art(r, (0, 0, zb), (0, 0, -1), [[(-.55, .02), (.6, .02), (.2, .52), (.0, .52)]], "bone_l", .05)
-    skin(r, [([(-1.3, .013, -.45), (1.3, .013, -.45), (1.42, .013, zb), (-1.42, .013, zb)], "glow_daylight", (0, 1, 0))])               # light on the floor
+    skin(r, [([(-1.3, .013, -.45), (1.3, .013, -.45), (1.42, .013, zb), (-1.42, .013, zb)], "bone", (0, 1, 0))])               # light on the floor
     bx(r, (1.1, .36, .06), (0, 2.63, -.355), "bone_d", rot=(0, 0, -2))
     text_(r, "EXIT", (0, 2.63, -.385), .13, "rust_d")
     chips(r, [(-1.75, 0, -.42), (1.72, 0, -.45), (1.2, 0, -.42)], 3)
@@ -1366,6 +1371,8 @@ def shoot(jobs, png, tile=(400, 330), cols=6, samples=8):
     import numpy as np
     contract.TILE = tile
     sc = bpy.context.scene
+    for o in [q for q in bpy.data.objects if q.name.startswith("Kit2_")]:
+        bpy.data.objects.remove(o, do_unlink=True)
     cam, sun, gnd = contract.setup_stage(sc, samples)
     gnd.location.z = -.004
     gnd.data.materials[0] = contract._flat_mat("MineFloor", C["ground"])
@@ -1426,6 +1433,138 @@ def make(name, checks=True):
     return r, err
 
 
+def picture(png):
+    """The deploy screen: a hall of the mine from above, lit by nothing but its lamps, crystals and the head lamp of the engine."""
+    g = random.Random(12)
+    kit = {}
+
+    def put(name, x, z, yaw=0.0, y=0.0, k=1.0):
+        name = "Mine_" + name
+        if name not in kit:
+            kit[name] = make(name, False)[0]
+            for o in [q for q in kit[name].children_recursive if q.name.startswith("COL_")]:
+                bpy.data.objects.remove(o, do_unlink=True)
+            kit[name].location = (0, 0, -500)
+        top = lp.empty("at", bev.U(x, y, z))
+        top.rotation_euler = bev.conv((0, yaw, 0))
+        top.scale = (k, k, k)
+        for o in kit[name].children_recursive:
+            if o.type == 'MESH':
+                q = bpy.data.objects.new(o.name, o.data)
+                bpy.context.collection.objects.link(q)
+                q.parent = top
+                q.matrix_local = local(o, kit[name])
+
+    def local(o, root):
+        mx = o.matrix_basis.copy()
+        while o.parent is not root:
+            o = o.parent
+            mx = o.matrix_basis @ mx
+        return mx
+
+    def light(x, y, z, watt, color, size=.25, shadow=True):
+        d = bpy.data.lights.new("L", 'POINT')
+        d.energy, d.color, d.shadow_soft_size, d.use_shadow = watt, lp.hex_color(color)[:3], size, shadow
+        o = bpy.data.objects.new("L", d)
+        o.location = bev.U(x, y, z)
+        bpy.context.collection.objects.link(o)
+
+    WARM, TURQ, VIO, GREEN = "#FFA24A", "#35E0D0", "#A65CFF", "#6CF080"
+    _named(True)
+    r = lp.empty("cave")
+    # floor: broken plates in four earthy tones, a brighter way along the rails
+    n, st, P = 34, 1.5, {}
+    for i in range(n + 1):
+        for j in range(n + 1):
+            P[i, j] = (-25 + i * st + g.uniform(-.45, .45), g.uniform(-.05, .02), -20 + j * st + g.uniform(-.45, .45))
+    faces = []
+    for i in range(n):
+        for j in range(n):
+            a, b_, c_, d = P[i, j], P[i + 1, j], P[i + 1, j + 1], P[i, j + 1]
+            for tri in ((a, b_, c_), (a, c_, d)):
+                x = sum(p[0] for p in tri) / 3
+                faces.append((list(tri), g.choice(("path", "gravel", "path")) if abs(x + 1.2) < 1.9 else g.choice(("ground", "ground", "path")), (0, 1, 0)))
+    skin(r, faces)
+    for i in range(70):
+        rock(r, (g.uniform(-15, 15), -.02, g.uniform(-11, 9)), (g.uniform(.15, .4),) * 3, 900 + i, 5)
+    # the rock around the hall: two rows, the rear one goes up into the dark
+    for row, (rx, rz, h0, h1, m_) in enumerate(((16.5, 13.0, 3.6, 5.6, 26), (20.5, 16.5, 6.5, 9.5, 24))):
+        for i in range(m_):
+            a = TAU * i / m_
+            x, z = math.cos(a) * rx, math.sin(a) * rz
+            if z < -4 or (abs(x + 8.5) < 5.0 and row == 0 and z > 0):
+                continue
+            w = g.uniform(4.4, 5.8)
+            rock(r, (x, -.1, z), (w, g.uniform(h0, h1), w * .9), 700 + row * 50 + i, 6)
+    for x, z, w, h in ((-15, -7, 5, 2.6), (15.5, -6.5, 5, 2.4), (-11.5, -11.5, 4, 1.2), (12, -11, 4, 1.1)):
+        rock(r, (x, -.1, z), (w, h, w), int(x * 7 + 990), 6)
+    _named(False)
+
+    for z in (-18, -14, -10, -6, -2, 2):
+        put("Rail_4", -1.2, z)
+    put("RailEnd", -1.2, 4.6, 0)
+    put("Loco", -1.2, -4.2, 0, .15)
+    for i, k in enumerate(("CartOre", "CartOre", "Cart")):
+        put(k, -1.2, -1.45 + i * 2.15, 0, .15)
+    put("Lift", 4.2, 7.0, 0)
+    put("Winch", 8.9, 7.6, 12)
+    put("Bell", 1.4, 5.0, 0)
+    put("Frame", -8.5, 10.3, 0)
+    put("Frame", -8.5, 13.6, 0)
+    put("LampWall", -11.2, 10.0, 0, 1.6)
+    put("StampMill", -11.6, 5.4, -28)
+    put("OrePile", -7.0, 2.6)
+    put("Conveyor", -6.2, 6.0, -60)
+    put("LampPost", -4.2, 4.0, 20)
+    put("LampPost", -4.0, -4.6, 15)
+    put("LampPost", 2.2, -7.0, -20)
+    put("LampPost", -9.4, -1.6, 20)
+    put("CrystalBig", 11.0, 2.6, 10, 0, 1.25)
+    put("CrystalBig", 13.6, -1.2, 120, 0, .95)
+    put("CrystalMid", 8.6, .6, 60)
+    put("CrystalMid", 11.0, -2.2, 200)
+    put("CrystalSmall", 8.0, -1.6, 20)
+    put("CrystalSmall", 12.6, -4.6, 80)
+    put("Stalagmites", 13.6, 5.6)
+    put("Stalagmites", 9.6, -5.2, 70, 0, .8)
+    put("Mushrooms", 6.0, -7.4, 0, 0, 1.2)
+    put("Mushrooms", -13.0, -3.6, 40, 0, 1.3)
+    put("Crates", -7.4, -2.6, 25)
+    put("PowderKegs", -9.6, .9, 70)
+    put("Tools", -5.6, -1.2, 25)
+    put("LampFloor", -6.2, -3.8)
+    put("LampFloor", 5.2, 1.2)
+    put("Bench", 4.6, 2.2, 10)
+    put("CartTipped", 3.4, -3.2, 25)
+    put("Planks_4", 3.9, 3.0, 0, 0, .9)
+    put("RockMid", -13.4, .8)
+    put("RockBig", 7.2, 3.6, 40, 0, .7)
+    put("Bones", 6.2, -3.4, 30)
+    shine(1.0)
+    for k, q in (("lamp", 4.0), ("crystal", 1.15), ("crystal_violet", 1.3), ("fungus", .9)):
+        mt = bpy.data.materials.get(k)
+        next(o for o in mt.node_tree.nodes if o.type == 'BSDF_PRINCIPLED').inputs['Emission Strength'].default_value = q
+    for x, y, z, w in ((-4.3, 2.0, 3.4, 420), (-4.2, 2.0, -5.2, 360), (2.4, 2.0, -7.6, 300), (-9.6, 2.0, -2.2, 360), (-6.2, .8, -3.9, 60), (5.2, .8, 1.0, 90), (4.2, 3.0, 4.3, 520), (4.2, 1.9, 6.0, 200), (-8.5, 2.2, 12.2, 420),
+                       (-1.2, 1.4, -7.2, 260), (8.6, 3.0, 5.2, 160)):
+        light(x, y, z, w, WARM)
+    for x, y, z, w, c_ in ((10.6, 2.6, .9, 520, TURQ), (13.2, 2.4, -3.2, 330, TURQ), (8.4, 1.6, -.6, 110, TURQ), (12.6, 2.6, 3.4, 200, VIO), (11.0, 1.2, -3.0, 90, VIO), (6.0, 1.3, -7.8, 60, GREEN), (-13, 1.4, -4.0, 70, GREEN)):
+        light(x, y, z, w, c_)
+    sc = bpy.context.scene
+    contract.TILE = (1280, 720)
+    cam, sun, gnd = contract.setup_stage(sc, 64)
+    bpy.data.objects.remove(gnd, do_unlink=True)
+    sun.data.energy, sun.data.color = .22, (.55, .6, 1.0)
+    bg = next(q for q in sc.world.node_tree.nodes if q.type == 'BACKGROUND')
+    bg.inputs[0].default_value, bg.inputs[1].default_value = lp.hex_color("#2A2030"), .55
+    cam.data.type, cam.data.angle = 'PERSP', math.radians(44)
+    cam.location = bev.U(-6.0, 17.0, -27.5)
+    cam.rotation_euler = (Vector(bev.U(.3, .6, 1.9)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    sc.render.image_settings.color_mode = 'RGB'
+    sc.render.filepath = png
+    bpy.ops.render.render(write_still=True)
+    print("picture", png)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
@@ -1451,14 +1590,15 @@ def main():
         for i, ax in enumerate("xyz"):
             if abs(q["size"][i] - p["size"][i]) > max(.12 * p["size"][i], .06):
                 err.append(f"{ax} {q['size'][i]} not {p['size'][i]}")
-        if max(map(abs, q["centre"])) > .06 + .03 * max(p["size"]):
+        if p["centre"] and max(map(abs, q["centre"])) > .06 + .03 * max(p["size"]):
             err.append(f"centre {q['centre']}")
         if abs(q["ground"]) > .03:
             err.append(f"ground {q['ground']}")
         bad += bool(err)
         w, h, d = q["size"]
         mats = sorted({mt.name.replace("Mat_Mine_", "") for o in _h.meshes(r) for mt in o.data.materials})
-        print(f"[{'FAIL' if err else 'OK'}] {name} | {w:.2f} x {d:.2f} x {h:.2f} | {n} | glow {','.join(k for k in mats if k in GLOW) or '-'} | {len(mats)} mats | {time.time() - t:.1f}s")
+        NOTES.get(name) and print("NOTE", name, NOTES[name])
+        print(f"[{'FAIL' if err else 'OK'}] {name} | {w:.2f} x {d:.2f} x {h:.2f} | {n} | centre {q['centre']} | glow {','.join(k for k in mats if k in GLOW) or '-'} | {len(mats)} mats | {time.time() - t:.1f}s")
         for x in err:
             print("     ", x)
         if not a.no_export:
