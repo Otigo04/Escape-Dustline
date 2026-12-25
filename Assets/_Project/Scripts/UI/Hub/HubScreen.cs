@@ -441,11 +441,11 @@ namespace Dustline.UI
             upgradeHere.Add(upgradeHereText);
             hud.Add(upgradeHere);
 
-            // under the round buttons, over the place of "Upgrade"
+            // left of the interact button, the only place that is free on every screen
             rollButton = new HudButton(HudIcon.Dodge, 132f, new Color(0.36f, 0.78f, 1f), () => hub.Roll.RequestDodge()) { name = "roll" };
             rollButton.style.position = Position.Absolute;
-            rollButton.style.right = 4f;
-            rollButton.style.bottom = 500f;
+            rollButton.style.right = 460f;
+            rollButton.style.bottom = 236f;
             hud.Add(rollButton);
 
             var bar = UiKit.Div("menu-bar");

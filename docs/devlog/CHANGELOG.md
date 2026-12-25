@@ -5,6 +5,18 @@ Clips zu den Einträgen liegen in `~/Desktop/Dustline_Clips/` (Dateiname mit Dat
 
 ---
 
+## Alpha 0.7.1 – 26.12.2026 (Windows)
+
+**Thema: Der erste Abend mit Freunden, und was dabei kaputt ging**
+
+- **Rollen im Camp.** Leertaste oder der Knopf neben dem Aktionsknopf.
+- **Geschenktes Gold bleibt.** Änderungen aus dem Admin-Portal gingen beim nächsten Speichern verloren. Jetzt übernimmt das Camp sie von selbst und sagt Bescheid.
+- **Weniger „No connection“.** Ein einzelner Fehler am Server trennt nicht mehr die Verbindung, und eine Anfrage ohne Leitung holt sie erst zurück.
+- **Freunde, Clan und Post melden sich schneller**, alle 20 Sekunden statt jede Minute.
+- **„Take all“ bleibt stehen**, wenn eine Kiste fertig durchsucht ist.
+
+---
+
 ## Alpha 0.7.0 (Build 14) – 25.12.2026 (Android)
 
 **Thema: Boss-Wachen sind keine Kugelschwämme mehr**
