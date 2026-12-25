@@ -990,11 +990,32 @@ namespace Dustline.Enemies
         }
 
         // True if the position is inside the picture of this camera, a little away from the edge. Without a camera: true.
+        // With friends in the raid also inside the picture of one of them: nothing may appear or vanish in front of anybody.
         public static bool IsOnScreen(Camera camera, Vector3 position, float margin = 0.03f)
         {
+            if (camera == null || InPicture(camera, position, margin))
+                return true;
+            Raid.RaidPlayers players = Raid.RaidManager.Instance != null ? Raid.RaidManager.Instance.Players : null;
+            if (players == null)
+                return false;
+            for (int i = 0; i < players.All.Count; i++)
+                if (players.All[i] != players.Local && players.All[i].Alive && InPicture(camera, players.InLocalPicture(position, players.All[i].Body), margin))
+                    return true;
+            return false;
+        }
+
+        // The same for the picture of this one player: an enemy only starts on somebody who can see it.
+        public static bool IsOnScreenOf(Health viewer, Vector3 position, float margin = 0.03f)
+        {
+            Camera camera = Camera.main;
             if (camera == null)
                 return true;
+            Raid.RaidManager raid = Raid.RaidManager.Instance;
+            return InPicture(camera, raid != null ? raid.Players.InLocalPicture(position, viewer) : position, margin);
+        }
 
+        static bool InPicture(Camera camera, Vector3 position, float margin)
+        {
             Vector3 p = camera.WorldToViewportPoint(position);
             return p.z > 0f && p.x > margin && p.x < 1f - margin && p.y > margin && p.y < 1f - margin;
         }
@@ -1475,7 +1496,7 @@ namespace Dustline.Enemies
                 Vector3 d = player.transform.position - transform.position;
                 d.y = 0f;
                 float seen = Mathf.Min(range, CoverTo(player), Haze);
-                if (SameStorey(player) && (Time.time < playerAggroUntil || (d.sqrMagnitude <= seen * seen && IsOnScreen(Camera.main, transform.position))))
+                if (SameStorey(player) && (Time.time < playerAggroUntil || (d.sqrMagnitude <= seen * seen && IsOnScreenOf(player, transform.position))))
                     return player;
             }
 

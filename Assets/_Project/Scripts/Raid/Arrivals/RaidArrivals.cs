@@ -80,13 +80,12 @@ namespace Dustline.Raid
             // first the cheap question
             if (!clock.Due(now, true))
                 return;
-            Vector3 player = manager.Player.transform.position;
             int alive = Bosses();
-            if (!clock.Due(now, ArrivalClock.Quiet(Time.time - RangedEnemy.PlayerEngagedAt, Time.time - RangedEnemy.BossEngagedAt, !ArrivalPlan.ClearOf(player, bosses, ArrivalPlan.FromBoss), InExit())))
+            if (!clock.Due(now, ArrivalClock.Quiet(Time.time - RangedEnemy.PlayerEngagedAt, Time.time - RangedEnemy.BossEngagedAt, !ClearOfBosses(manager), InExit())))
                 return;
 
             int size = ArrivalClock.Size(rules, alive, random);
-            if (size > 0 && FindWayIn(player, out Vector3 at) && Come(size, at) > 0)
+            if (size > 0 && FindWayIn(out Vector3 at) && Come(size, at) > 0)
                 clock.Came(now);
             else
                 clock.NoWayIn(now);
@@ -120,7 +119,15 @@ namespace Dustline.Raid
             return alive + Mathf.Min(home, rules.Indoors);
         }
 
-        bool FindWayIn(Vector3 player, out Vector3 at)
+        bool ClearOfBosses(RaidManager manager)
+        {
+            foreach (RaidPlayer player in manager.Players.All)
+                if (player.Alive && !ArrivalPlan.ClearOf(player.Body.transform.position, bosses, ArrivalPlan.FromBoss))
+                    return false;
+            return true;
+        }
+
+        bool FindWayIn(out Vector3 at)
         {
             ways.Clear();
             foreach (Vector2 spawn in map.Spawns)
@@ -135,7 +142,7 @@ namespace Dustline.Raid
                 int i = random.Next(ways.Count);
                 Vector3 way = ways[i];
                 ways.RemoveAt(i);
-                if (!Floor(way, out at) || !ArrivalPlan.MayEnter(at, player, view != null && RangedEnemy.IsOnScreen(view, at + Vector3.up, 0.1f), bosses))
+                if (!Floor(way, out at) || !ArrivalPlan.MayEnter(at, RaidPlayers.NearestTo(at), view != null && RangedEnemy.IsOnScreen(view, at + Vector3.up, 0.1f), bosses))
                     continue;
                 return true;
             }

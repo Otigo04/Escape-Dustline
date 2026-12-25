@@ -207,6 +207,8 @@ namespace Dustline.Raid
 
         static EnemyRank Rank(RangedEnemy enemy) => enemy.Definition != null ? enemy.Definition.Rank : EnemyRank.Scavenger;
 
+        static float Away(Vector3 at) => Flat(at, RaidPlayers.NearestTo(at));
+
         // Somebody wants to bring in so many enemies (an event, a boss that calls help). As many calm ones, far from the player
         // and out of the picture, leave the map for them, the farthest first. Returns how many may come.
         public static int MakeRoom(int wanted)
@@ -217,7 +219,6 @@ namespace Dustline.Raid
             if (manager.Player == null)
                 return 0;
 
-            Vector3 player = manager.Player.transform.position;
             Camera view = Camera.main;
             var free = new List<RangedEnemy>();
             foreach (RangedEnemy enemy in Object.FindObjectsByType<RangedEnemy>())
@@ -227,10 +228,10 @@ namespace Dustline.Raid
                 if (enemy.Mind == null || enemy.Mind.State != MindState.Routine)
                     continue;
                 Vector3 at = enemy.transform.position;
-                if (Flat(at, player) >= SwapDistance && (view == null || !RangedEnemy.IsOnScreen(view, at, 0.05f)))
+                if (Away(at) >= SwapDistance && (view == null || !RangedEnemy.IsOnScreen(view, at, 0.05f)))
                     free.Add(enemy);
             }
-            free.Sort((a, b) => Flat(b.transform.position, player).CompareTo(Flat(a.transform.position, player)));
+            free.Sort((a, b) => Away(b.transform.position).CompareTo(Away(a.transform.position)));
             int room = Mathf.Min(Mathf.Max(0, wanted), free.Count);
             for (int i = 0; i < room; i++)
             {

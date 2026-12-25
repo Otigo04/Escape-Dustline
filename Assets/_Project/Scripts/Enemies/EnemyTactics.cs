@@ -125,8 +125,20 @@ namespace Dustline.Enemies
             public bool Idle;
         }
 
-        // The pair to send: attacker goes to defender. The pair closest to the player that keeps PlayerClear away.
-        public static bool Pick(IReadOnlyList<Squad> squads, Vector3 player, out int attacker, out int defender)
+        // The distance to the closest of the players.
+        static float Away(Vector3 at, IReadOnlyList<Vector3> players)
+        {
+            float away = float.MaxValue;
+            for (int i = 0; i < players.Count; i++)
+                away = Mathf.Min(away, Flat(at - players[i]).magnitude);
+            return away;
+        }
+
+        public static bool Pick(IReadOnlyList<Squad> squads, Vector3 player, out int attacker, out int defender) =>
+            Pick(squads, new[] { player }, out attacker, out defender);
+
+        // The pair to send: attacker goes to defender. The pair closest to a player that keeps PlayerClear away from all.
+        public static bool Pick(IReadOnlyList<Squad> squads, IReadOnlyList<Vector3> players, out int attacker, out int defender)
         {
             attacker = defender = -1;
             float best = float.MaxValue;
@@ -136,7 +148,7 @@ namespace Dustline.Enemies
                 if (!sa.Idle || sa.Alive == 0 || sa.Faction == Faction.None)
                     continue;
                 // a squad right next to the player stays where it is (he is about to meet it himself)
-                if (Flat(sa.Position - player).magnitude < PlayerClear * 0.6f)
+                if (Away(sa.Position, players) < PlayerClear * 0.6f)
                     continue;
                 for (int b = 0; b < squads.Count; b++)
                 {
@@ -151,8 +163,8 @@ namespace Dustline.Enemies
                     if (apart < MinApart || apart > MaxApart)
                         continue;
                     // where they will meet: at the defender, and the way there should not lead past the player either
-                    float fromPlayer = Flat(sb.Position - player).magnitude;
-                    float midFromPlayer = Flat((sa.Position + sb.Position) * 0.5f - player).magnitude;
+                    float fromPlayer = Away(sb.Position, players);
+                    float midFromPlayer = Away((sa.Position + sb.Position) * 0.5f, players);
                     if (fromPlayer < PlayerClear || midFromPlayer < PlayerClear * 0.6f)
                         continue;
 

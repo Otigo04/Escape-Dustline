@@ -42,6 +42,18 @@ namespace Dustline.Raid
             return null;
         }
 
+        // The cameras of all players look the same way from the same height, so the picture of a friend is the own one
+        // moved over. Gives the place that has to be asked for in the own picture.
+        public Vector3 InLocalPicture(Vector3 at, Health viewer) =>
+            viewer == null || Local.Body == null || viewer == Local.Body ? at : at + Local.Body.transform.position - viewer.transform.position;
+
+        // Where the living player next to this place stands, or the place itself if nobody lives.
+        public static Vector3 NearestTo(Vector3 at)
+        {
+            Health body = NearestBody(at);
+            return body != null ? body.transform.position : at;
+        }
+
         // The living player next to this place, null if there is none. Also without a raid (arena, tests).
         public static Health NearestBody(Vector3 at)
         {

@@ -201,11 +201,11 @@ namespace Dustline.Raid
 
         int SpawnWave(RaidManager manager, int count, bool overtime)
         {
-            if (!clock.Settings.Reinforcements || manager.Player == null || !TryPickSpot(manager.Player.transform.position, out Vector3 at))
+            if (!clock.Settings.Reinforcements || manager.Player == null || !TryPickSpot(out Vector3 at))
                 return 0;
 
             var spawned = new List<RangedEnemy>();
-            Vector3 toPlayer = manager.Player.transform.position - at;
+            Vector3 toPlayer = RaidPlayers.NearestTo(at) - at;
             toPlayer.y = 0f;
             Quaternion look = toPlayer.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toPlayer.normalized) : Quaternion.identity;
             Vector3 side = look * Vector3.right;
@@ -267,8 +267,8 @@ namespace Dustline.Raid
             return (EnemyRoster.Raider, EnemyTiers.Roll(difficulty, random));
         }
 
-        // A spot at the map edge out of the player's sight, as close to the player as allowed, so they arrive soon.
-        bool TryPickSpot(Vector3 player, out Vector3 spot)
+        // A spot at the map edge out of everybody's sight, as close to a player as allowed, so they arrive soon.
+        bool TryPickSpot(out Vector3 spot)
         {
             spot = default;
             float best = float.MaxValue;
@@ -278,7 +278,7 @@ namespace Dustline.Raid
             {
                 if (!SampleSpot(xz, out NavMeshHit hit))
                     continue;
-                float distance = Vector3.Distance(hit.position, player);
+                float distance = Vector3.Distance(hit.position, RaidPlayers.NearestTo(hit.position));
                 if (distance < SpawnMinDistance || (camera != null && RangedEnemy.IsOnScreen(camera, hit.position + Vector3.up, 0.05f)))
                     continue;
                 if (distance < best)
@@ -322,13 +322,13 @@ namespace Dustline.Raid
         {
             if (!clock.Settings.Reinforcements || manager.Player == null)
                 return;
-            Vector3 player = manager.Player.transform.position;
             foreach (RangedEnemy enemy in FindObjectsByType<RangedEnemy>())
             {
                 if (enemy.Mind == null || enemy.Health == null || enemy.Health.IsDead || enemy.Mind.State != MindState.Routine)
                     continue;
                 if (enemy.Definition != null && enemy.Definition.Rank == EnemyRank.Boss)
                     continue;
+                Vector3 player = RaidPlayers.NearestTo(enemy.transform.position);
                 if (Vector3.Distance(enemy.transform.position, player) <= AlertRadius)
                     enemy.Mind.Alarm(player);
             }
@@ -339,10 +339,9 @@ namespace Dustline.Raid
         {
             if (!clock.Settings.Reinforcements || manager.Player == null)
                 return;
-            Vector3 player = manager.Player.transform.position;
             foreach (RangedEnemy enemy in reinforcements)
                 if (enemy.Mind != null && enemy.Mind.State != MindState.Engaged)
-                    enemy.Mind.Alarm(player);
+                    enemy.Mind.Alarm(RaidPlayers.NearestTo(enemy.transform.position));
             // in the storm everybody hunts
             if (clock.Phase == RaidPhase.Overtime && !easy)
                 AlertNearby(manager);

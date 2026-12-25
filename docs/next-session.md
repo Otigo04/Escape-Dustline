@@ -25,7 +25,7 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Regen:** zog in Häusern über den aufgeschnittenen Raum, behoben (`WeatherDirector.SeenBehind`). Im Sturm in neun Häusern gemessen: höchstens ein Tropfen vor dem Raum.
 - **Große Karte:** Alle Namen (Ausgänge, Quests, Events, Schlossräume) teilen sich den Platz über eine gemeinsame Suche (`MinimapView.PlaceNames`, `MinimapMath.FreeSide`). Vorher lagen in Old Tungelheim und Harvest Namen übereinander oder auf einem Schloss. Elf Karten mit allen Bossen gemessen und angesehen: nichts überdeckt, nichts ragt aus der Karte. Signal Mountain hat noch kein Kartenbild.
 - **Spieltest im Editor:** Hollow Mine (alle Kisten und Ausgänge erreichbar, vier Events starten, 58 bis 60 fps), Signal Mountain (zehn Orte, 59 bis 60 fps, zwei Punkte im Hotel ohne Laufweg, vermutlich weil sie im verschlossenen Raum liegen, nicht einzeln geprüft), Blackpine im Schneesturm (60 fps, Kartenschrift lesbar). Keine Fehler im Log. Kleinigkeit in Hollow Mine: Eine Event-Kiste kann bei (-2,4 | -10,5) im Laufweg der Gegner stehen.
-- **Tests:** voller Lauf 3627 von 3630, rot nur die drei bekannten von Signal Mountain.
+- **Tests:** voller Lauf 3632 von 3635, rot nur die drei bekannten von Signal Mountain.
 - **Ton** von Schneesturm, Regen und Donner hat noch niemand mit dem Ohr geprüft.
 
 ## 25.12. spätabends, PC: Loot, Boss-Chance, Schneesturm, Kartenschrift (Branch `signal/map`)

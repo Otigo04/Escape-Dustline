@@ -38,8 +38,12 @@ namespace Dustline.Tests
                 if (o != null)
                     Object.DestroyImmediate(o);
             made.Clear();
+            SetInstance(null);
             GameSession.Reset();
         }
+
+        // edit mode: Awake does not run
+        static void SetInstance(RaidManager to) => typeof(RaidManager).GetProperty("Instance").GetSetMethod(true).Invoke(null, new object[] { to });
 
         GameObject Make(string name)
         {
@@ -87,6 +91,39 @@ namespace Dustline.Tests
             friend.TakeDamage(new DamageInfo(1000f, Team.Enemy));
             Assert.AreSame(me, RaidPlayers.NearestBody(atFriend));
             Assert.AreEqual(RaidState.Running, manager.State, "the raid goes on for the one who is left");
+        }
+
+        [Test]
+        public void Screen_IsTheOneOfWhoeverLooks()
+        {
+            SetInstance(manager);
+            var camera = Make("Camera").AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 5f;
+            camera.aspect = 2f;
+            camera.transform.SetPositionAndRotation(new Vector3(0f, 30f, 0f), Quaternion.Euler(90f, 0f, 0f));
+            Vector3 byFriend = new Vector3(22f, 0f, 1f), nowhere = new Vector3(-22f, 0f, 1f);
+            // the friend stands at 20: next to them is on their picture, not on the own one
+            Assert.IsTrue(RangedEnemy.IsOnScreen(camera, byFriend));
+            Assert.IsFalse(RangedEnemy.IsOnScreen(camera, nowhere));
+            Assert.IsTrue(RangedEnemy.IsOnScreen(camera, Vector3.right));
+            Vector3 moved = manager.Players.InLocalPicture(byFriend, friend);
+            Assert.AreEqual(2f, moved.x, 0.001f);
+            Assert.AreEqual(byFriend, manager.Players.InLocalPicture(byFriend, me));
+            friend.TakeDamage(new DamageInfo(1000f, Team.Enemy));
+            Assert.IsFalse(RangedEnemy.IsOnScreen(camera, byFriend), "a dead friend sees nothing");
+        }
+
+        [Test]
+        public void Feud_KeepsAwayFromEverybody()
+        {
+            var squads = new List<FeudPlanner.Squad>
+            {
+                new FeudPlanner.Squad { Faction = Faction.Raider, Position = new Vector3(60f, 0f, 0f), Alive = 4, Idle = true },
+                new FeudPlanner.Squad { Faction = Faction.Scavenger, Position = new Vector3(60f, 0f, 40f), Alive = 3, Idle = true }
+            };
+            Assert.IsTrue(FeudPlanner.Pick(squads, new[] { Vector3.zero }, out _, out _));
+            Assert.IsFalse(FeudPlanner.Pick(squads, new[] { Vector3.zero, new Vector3(62f, 0f, 38f) }, out _, out _));
         }
 
         [Test]

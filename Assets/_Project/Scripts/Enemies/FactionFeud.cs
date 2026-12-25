@@ -21,6 +21,7 @@ namespace Dustline.Enemies
 
         readonly List<FeudPlanner.Squad> info = new List<FeudPlanner.Squad>();
         readonly List<SquadBrain> squads = new List<SquadBrain>();
+        readonly List<Vector3> players = new List<Vector3>();
         float nextCheck;
         float nextFeud;
         float feudEnds;
@@ -85,7 +86,11 @@ namespace Dustline.Enemies
                 info.Add(new FeudPlanner.Squad { Faction = squad.Faction, Position = squad.Home, Alive = alive, Idle = idle });
             }
 
-            if (!FeudPlanner.Pick(info, manager.Player.transform.position, out int attacker, out int defender))
+            players.Clear();
+            foreach (RaidPlayer player in manager.Players.All)
+                if (player.Alive)
+                    players.Add(player.Body.transform.position);
+            if (!FeudPlanner.Pick(info, players, out int attacker, out int defender))
             {
                 nextFeud = Time.time + 15f;
                 return;
