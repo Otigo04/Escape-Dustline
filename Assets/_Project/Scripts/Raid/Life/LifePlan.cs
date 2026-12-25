@@ -69,6 +69,7 @@ namespace Dustline.Raid
                 case "oldtown": return new[] { ("Cat", 3), ("Rat", 1), ("Pigeon", 3) };
                 case "checkpoint": return new[] { ("Dog", 2), ("Rat", 1), ("Crow", 2) };
                 case "harbor": return new[] { ("Cat", 2), ("Rat", 2) };
+                case "mine": return new[] { ("Rat", 3) };
                 // Valeria and the Suburbs have theirs, the forest has the stag and the wolves
                 default: return new (string, int)[0];
             }
@@ -95,6 +96,7 @@ namespace Dustline.Raid
                     return !OldTownLayout.Indoors(at) && Mathf.Abs(p.y - OldTownLayout.TramNorthZ) > 2.6f + radius && Mathf.Abs(p.y - OldTownLayout.TramSouthZ) > 2.6f + radius;
                 case "checkpoint": return CheckpointPlan.InMap(p.x, p.y) && !CheckpointLayout.Indoors(at) && FromLine(p, CheckpointLayout.TankCourse) > CheckpointLayout.TankLane * 0.5f + 1f + radius;
                 case "harbor": return HarborPlan.InMap(p.x, p.y) && !HarborLayout.Indoors(at) && !HarborLayout.IsWet(p) && !HarborLayout.OnWay(p, radius);
+                case "mine": return MineDressing.Fits(p, radius);
                 case "industrial": return OnIndustrialGround(p, radius);
                 default: return false;
             }
@@ -144,6 +146,7 @@ namespace Dustline.Raid
                 case "oldtown": return OldTownLayout.Half;
                 case "checkpoint": return CheckpointPlan.HalfX;
                 case "harbor": return HarborPlan.HalfX;
+                case "mine": return MineLayout.Half;
                 default: return IndustrialLayout.Half;
             }
         }

@@ -336,6 +336,16 @@ namespace Dustline.EditorTools
                 content.maps = maps.ToArray();
             }
 
+            // and Hollow Mine: powder, lamp oil and crates
+            if (content.For(MinePlan.MapId) == null)
+            {
+                var maps = new List<DestructibleContent.MapScatter>(content.maps)
+                {
+                    Map(MinePlan.MapId, (Barrel, 10), (Canister, 6), (Crate, 12), (Fence, 0), (Sandbags, 3))
+                };
+                content.maps = maps.ToArray();
+            }
+
             EditorUtility.SetDirty(content);
         }
 

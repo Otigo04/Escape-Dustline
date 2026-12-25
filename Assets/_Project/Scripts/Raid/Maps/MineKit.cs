@@ -11,7 +11,7 @@ namespace Dustline.Raid
     {
         public const string Folder = "Assets/_Project/Art/Models/Mine";
         // where the light of a lamp post sits, before its turn
-        public static readonly Vector3 PostLight = new Vector3(0f, 2.1f, -0.3f);
+        public static readonly Vector3 PostLight = new Vector3(0f, 1.95f, -0.45f);
 
         static readonly Dictionary<string, Rect[]> footprints = new Dictionary<string, Rect[]>();
         public static readonly Dictionary<string, SuburbsKit.Piece> Props = Pieces();
@@ -37,8 +37,9 @@ namespace Dustline.Raid
             Add("LampFloor", 0.4f, 0.4f, 0.5f);
             Add("Rail_4", 1.4f, 4f, 0.15f);
             Solid("RailEnd", 1.6f, 1f, 1f);
-            foreach (string cart in new[] { "Cart", "CartOre", "CartTipped" })
+            foreach (string cart in new[] { "Cart", "CartOre" })
                 Solid(cart, 1.3f, 2f, 1.3f);
+            Solid("CartTipped", 2.4f, 2f, 1.3f);
             Solid("Loco", 1.4f, 3f, 1.9f);
             // three sides and a floor, open to -z
             Add("Lift", 4f, 4f, 6f, Box(-1.85f, 0f, 0.3f, 4f), Box(1.85f, 0f, 0.3f, 4f), Box(0f, 1.85f, 4f, 0.3f));
@@ -55,7 +56,7 @@ namespace Dustline.Raid
             Add("ArenaRock", 4f, 4f, MinePlan.ArenaRockHeight, Box(0f, 0f, 3.7f, 2.6f), Box(0f, 0f, 2.6f, 3.7f));
             Rock("EternalStone", 2.6f, MinePlan.StoneHeight);
             Rock("OrePile", 3f, 1.3f);
-            Solid("StampMill", 5f, 2.4f, 3.8f);
+            Solid("StampMill", 5f, 2.8f, 3.8f);
             Solid("Conveyor", 1.2f, 5f, 1.4f);
             Add("Fossil", 9f, 3f, 3f, Box(0f, 0.3f, 8.6f, 2.2f));
             Add("Bones", 1.6f, 1.2f, 0.5f);

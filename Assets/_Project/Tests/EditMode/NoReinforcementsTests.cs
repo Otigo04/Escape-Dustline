@@ -63,10 +63,10 @@ namespace Dustline.Tests
         }
 
         [Test]
-        public void FactionWars_EverywhereButInTheOldTownAtTheBorderAndInTheHarbor()
+        public void FactionWars_EverywhereButInTheOldTownAtTheBorderInTheHarborAndInTheMine()
         {
             foreach (RaidMap map in RaidMaps.All)
-                Assert.AreEqual(map.Id != OldTownPlan.MapId && map.Id != CheckpointPlan.MapId && map.Id != HarborPlan.MapId, FactionFeud.AllowedOn(map), map.Id);
+                Assert.AreEqual(map.Id != OldTownPlan.MapId && map.Id != CheckpointPlan.MapId && map.Id != HarborPlan.MapId && map.Id != MinePlan.MapId, FactionFeud.AllowedOn(map), map.Id);
             Assert.IsTrue(FactionFeud.AllowedOn(null));
         }
 

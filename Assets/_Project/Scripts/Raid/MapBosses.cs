@@ -45,6 +45,8 @@ namespace Dustline.Raid
                 homes.AddRange(CheckpointLayout.BossHomes());
             else if (sceneName == Core.SceneNames.RaidHarbor)
                 homes.AddRange(HarborLayout.BossHomes());
+            else if (sceneName == Core.SceneNames.RaidMine)
+                homes.AddRange(MineLayout.BossHomes());
             return homes;
         }
 

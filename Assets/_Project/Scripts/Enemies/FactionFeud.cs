@@ -38,9 +38,9 @@ namespace Dustline.Enemies
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Create(scene);
 
-        // Not in Old Tungelheim, at Checkpoint Zero or at Rust Harbor: whoever sits in his house, his section of the wall or his
+        // Not in Old Tungelheim, at Checkpoint Zero, at Rust Harbor or in Hollow Mine: whoever sits in his house, his section of the wall or his
         // ship stays in it, so it is quiet there once it is cleared.
-        public static bool AllowedOn(RaidMap map) => map == null || map.Id != OldTownPlan.MapId && map.Id != CheckpointPlan.MapId && map.Id != HarborPlan.MapId;
+        public static bool AllowedOn(RaidMap map) => map == null || map.Id != OldTownPlan.MapId && map.Id != CheckpointPlan.MapId && map.Id != HarborPlan.MapId && map.Id != MinePlan.MapId;
 
         static void Create(Scene scene)
         {

@@ -16,7 +16,8 @@ namespace Dustline.Tests
     {
         static readonly Vector2[] Sizes = { new Vector2(9f, 8f), new Vector2(14f, 10f), new Vector2(28f, 14f), new Vector2(48f, 22f), new Vector2(24f, 30f) };
 
-        static readonly string[] MapIds = RaidMaps.All.Where(m => m.Available).Select(m => m.Id).ToArray();
+        // there are no houses under the ground
+        static readonly string[] MapIds = RaidMaps.All.Where(m => m.Available && m.Id != MinePlan.MapId).Select(m => m.Id).ToArray();
 
         // open ground with a house in the middle that has a door in front, and rubble by the seed
         sealed class Ground
