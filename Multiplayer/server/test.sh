@@ -11,6 +11,10 @@ curl -fsS -o /dev/null -u "$SERVER_KEY:" "http://127.0.0.1:$API_PORT/v2/account/
 run "$link"
 docker run --rm --network host --env-file .env -v "$PWD/test:/test:ro" node:24-alpine node --test /test/integration.test.mjs
 
+# forgets earlier refused sign-ins, the tests cause some on purpose
+docker compose restart -t 2 admin >/dev/null 2>&1 && docker compose up -d --wait admin >/dev/null 2>&1
+docker run --rm --network host --env-file .env -v "$PWD/test:/test:ro" -v "$PWD/admin:/admin:ro" node:24-alpine node --test /test/portal.test.mjs
+
 # Nakama warns at every start about keys that still have their default value.
 if docker compose logs --no-log-prefix nakama | grep '"level":"warn"' | grep -i 'insecure default'; then echo "default keys in use"; exit 1; fi
 echo "no default keys"

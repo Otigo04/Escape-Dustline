@@ -2,20 +2,23 @@
 function rpcHello(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     if (!ctx.userId)
         return failure("NOT_SIGNED_IN");
-    if (parseRequest(payload) === null)
+    const request = parseRequest(payload);
+    if (request === null)
         return failure("BAD_INPUT");
 
     const account = nk.accountGetId(ctx.userId);
-    if (account.disableTime)
+    const flags = stateOf(nk, ctx.userId).flags;
+    if (account.disableTime || flags.bannedUntil > serverTime())
         return failure("BANNED");
-    const user = account.user;
-    takeOver(ctx, nk, ctx.userId);
+    const service = serviceOf(nk);
+    takeOver(ctx, nk, ctx.userId, request);
     setPresence(nk, ctx.userId, "", "");
     return success({
-        minVersion: ctx.env["MIN_VERSION"] || "0.0.0",
-        maintenance: ctx.env["MAINTENANCE"] || "",
-        playerCode: "#" + user.username,
-        name: user.displayName || "",
-        features: []
+        minVersion: service.minVersion,
+        // testers may play while the others wait
+        maintenance: flags.tester ? "" : service.maintenance,
+        playerCode: "#" + account.user.username,
+        name: account.user.displayName || "",
+        features: featuresFor(service, flags.tester)
     });
 }

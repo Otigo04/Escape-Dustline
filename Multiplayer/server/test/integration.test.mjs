@@ -206,6 +206,85 @@ test("too many sign-ins from one address are stopped", async () => {
     assert.ok(seen.includes(429), "never stopped");
 });
 
+const server = async (name, body) => {
+    const r = await http("POST", `/v2/rpc/${name}?http_key=${HTTP_KEY}`, JSON.stringify(body), "");
+    assert.equal(r.status, 200, name + ": " + JSON.stringify(r.json));
+    return JSON.parse(r.json.payload);
+};
+const NOBODY = "0b9d3c1e-5f0a-4c57-9a55-0d6f1c2b3a49";
+
+test("admin: every role against every action, and never a player", async () => {
+    // password and code are worthless, nobody can sign in to the portal with these
+    const set = (role, disabled) => server("admin_user_set", { name: "test-" + role, role, salt: "x", hash: "x", totp: "x", disabled });
+    const roles = ["owner", "support", "moderation", "read"];
+    for (const role of roles) assert.equal((await set(role, false)).ok, true);
+    const as = (role, name, data, reason = "automatic test") => server(name, { admin: "test-" + role, reason, data });
+    const id = (await rpc(token, "friends_list")).ok && (await as("read", "admin_player_find", { text: (await hello(token)).body.data.playerCode })).data.players[0].userId;
+    const service = (await as("read", "admin_overview")).data.service;
+    // the target does not exist, so whoever is allowed gets NOT_FOUND and nothing changes
+    const actions = [
+        ["admin_overview", {}, "owner support moderation read"], ["admin_live_list", {}, "owner support moderation read"],
+        ["admin_player_find", {}, "owner support moderation read"], ["admin_player_get", { userId: id }, "owner support moderation read"],
+        ["admin_save_restore", { userId: NOBODY, copy: "x" }, "owner support"], ["admin_account_logout", { userId: NOBODY }, "owner support"],
+        ["admin_account_flag", { userId: id, banDays: 0 }, "owner support moderation"], ["admin_account_flag", { userId: id, tester: false }, "owner"],
+        ["admin_service", service, "owner"], ["admin_log", {}, "owner support"]];
+    try {
+        for (const [name, data, allowed] of actions) {
+            for (const role of roles)
+                assert.equal((await as(role, name, data)).code === "NOT_ALLOWED", !allowed.split(" ").includes(role), `${role} ${name}`);
+            assert.equal((await http("POST", "/v2/rpc/" + name, JSON.stringify({ admin: "test-owner", reason: "attack", data }), token)).status, 403, name + " from a player");
+        }
+        for (const name of ["admin_user_get", "admin_user_set"])
+            assert.equal((await http("POST", "/v2/rpc/" + name, JSON.stringify({ name: "test-owner" }), token)).status, 403, name + " from a player");
+        for (const days of [8, -1])
+            assert.equal((await as("moderation", "admin_account_flag", { userId: id, banDays: days })).code, "NOT_ALLOWED");
+        assert.equal((await as("owner", "admin_account_flag", { userId: id, banDays: 1 }, "")).code, "REASON_MISSING");
+        assert.equal((await server("admin_overview", { admin: "nobody" })).code, "NOT_ALLOWED");
+
+        // ban, and lift it
+        assert.ok((await as("moderation", "admin_account_flag", { userId: id, banDays: 1, text: "Test" })).data.bannedUntil > 0);
+        assert.equal((await hello(token)).body.code, "BANNED");
+        assert.equal((await rpc(token, "save_get")).code, "BANNED");
+        await as("support", "admin_account_flag", { userId: id, banDays: 0 });
+        assert.equal((await hello(token)).body.ok, true);
+
+        // maintenance
+        try {
+            assert.equal((await as("owner", "admin_service", { ...service, maintenance: "Test" })).ok, true);
+            assert.equal((await hello(token)).body.data.maintenance, "Test");
+            assert.equal((await rpc(token, "save_get")).code, "MAINTENANCE");
+            for (const bad of [{ minVersion: "x" }, { maintenance: 5 }, { features: { "A b": "on" } }, { features: { coop: "yes" } }])
+                assert.equal((await as("owner", "admin_service", { ...service, ...bad })).code, "BAD_INPUT");
+        } finally {
+            await as("owner", "admin_service", service);
+        }
+
+        // restore a copy: the game has to sign in again and finds the old save
+        const put = async (json) => rpc(token, "save_put", { baseRev: (await rpc(token, "save_get")).data.rev, saveVersion: 1, json, replace: true }, guid());
+        await put('{"totalXp":1000,"coins":77}');
+        await put('{"totalXp":5}');
+        const player = (await as("read", "admin_player_get", { userId: id })).data;
+        assert.equal(player.save.json, '{"totalXp":5}');
+        const copy = player.copies.find((c) => c.coins === 77);
+        const { rev } = (await as("support", "admin_save_restore", { userId: id, copy: copy.key })).data;
+        assert.equal((await rpc(token, "save_get")).code, "OTHER_DEVICE");
+        await hello(token);
+        const now = (await rpc(token, "save_get")).data;
+        assert.deepEqual([now.rev, now.json], [rev, '{"totalXp":1000,"coins":77}']);
+
+        // seen online, and all of it in the log
+        await rpc(token, "presence_set", { state: "raid", map: "Rust Harbor" });
+        assert.equal((await as("read", "admin_live_list")).data.players.find((p) => p.userId === id).presence.map, "Rust Harbor");
+        assert.equal((await as("read", "admin_player_find", { text: "ester Ä" })).data.players.some((p) => p.userId === id), true);
+        assert.equal((await as("read", "admin_player_find", { text: "%" })).data.players.length, 0, "% is no wildcard");
+        const lines = (await as("owner", "admin_log")).data.lines;
+        assert.deepEqual([lines[0].action, lines[0].admin, lines[0].target, lines[0].reason], ["save_restore", "test-support", id, "automatic test"]);
+    } finally {
+        for (const role of roles) await set(role, true);
+    }
+    assert.equal((await as("owner", "admin_overview")).code, "NOT_ALLOWED", "a disabled admin is out");
+});
+
 const obj = { collection: "save", key: "main" };
 const DOORS = [
     ["PUT", "/v2/storage", { objects: [{ ...obj, value: "{\"coins\":1}" }] }],

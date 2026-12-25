@@ -11,5 +11,6 @@ if [ "$env" = proxy ]; then
 fi
 [ "$env" = dev ] || { echo "only dev exists so far"; exit 1; }
 dir="/opt/dustline/$env"
-git ls-files -co --exclude-standard | tar c -T - | ssh -o BatchMode=yes dustline "mkdir -p $dir && cd $dir && rm -rf src test && tar x"
+git ls-files -co --exclude-standard | tar c -T - | ssh -o BatchMode=yes dustline "mkdir -p $dir && cd $dir && rm -rf src test admin && tar x"
+(cd ../admin && git ls-files -co --exclude-standard | tar c -T -) | ssh -o BatchMode=yes dustline "mkdir -p $dir/admin && tar x -C $dir/admin"
 ssh -o BatchMode=yes dustline "set -o pipefail; cd $dir && bash setup.sh $env && docker compose up -d --build --wait --quiet-pull 2>&1 | tail -15 && bash test.sh || { docker compose logs --no-log-prefix --tail 5 nakama; exit 1; }"

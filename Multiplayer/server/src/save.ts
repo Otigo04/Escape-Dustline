@@ -4,6 +4,7 @@ const MAX_SAVE = 512 * 1024;
 const KEEP_OPS = 20;
 const KEEP_DAYS = 7;
 const KEEP_REPLACED = 5;
+const KEEP_ADMIN = 20;
 
 interface StoredSave {
     rev: number;
@@ -73,7 +74,7 @@ function outdated(keys: string[]): string[] {
         const own = keys.filter(function (k) { return k.indexOf(prefix) === 0; }).sort();
         return own.slice(0, Math.max(0, own.length - keep));
     };
-    return over("day-", KEEP_DAYS).concat(over("replaced-", KEEP_REPLACED));
+    return over("day-", KEEP_DAYS).concat(over("replaced-", KEEP_REPLACED), over("admin-", KEEP_ADMIN));
 }
 
 function secret(collection: string, key: string, userId: string, value: any, version?: string): nkruntime.StorageWriteRequest {

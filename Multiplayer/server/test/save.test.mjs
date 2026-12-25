@@ -39,6 +39,8 @@ const phone = on("A"), tablet = on("B");
 const put = (baseRev, json, more = {}, opId = "", from = phone) => from("rpcSavePut", { baseRev, saveVersion: 1, json, replace: false, ...more }, opId);
 const keys = (prefix) => [...nk.store.keys()].filter((k) => k.startsWith(prefix)).sort();
 
+const flag = (value) => nk.store.set("flags/main", { collection: "flags", key: "main", version: "x", value });
+
 beforeEach(() => { nk = new FakeNakama(); env = {}; phone("rpcHello"); });
 
 test("no save yet, then the first, then the next", () => {
@@ -139,11 +141,22 @@ test("without hello or without a device nothing works", () => {
 });
 
 test("maintenance: hello tells why, everything else waits", () => {
-    env.MAINTENANCE = "Back at 8";
+    nk.store.set("service/main", { collection: "service", key: "main", version: "x", value: { maintenance: "Back at 8", minVersion: "0.8.0", features: { coop: "on", chat: "off", clans: "tester" } } });
+    nk.cache.clear();
     const hello = phone("rpcHello");
-    assert.deepEqual([hello.ok, hello.data.maintenance], [true, "Back at 8"]);
+    assert.deepEqual([hello.ok, hello.data.maintenance, hello.data.minVersion, hello.data.features], [true, "Back at 8", "0.8.0", ["coop"]]);
     for (const rpc of ["rpcSaveGet", "rpcSavePut", "rpcProfileSetName"])
         assert.equal(phone(rpc).code, "MAINTENANCE");
+    flag({ tester: true });
+    assert.deepEqual([phone("rpcHello").data.maintenance, phone("rpcHello").data.features], ["", ["clans", "coop"]]);
+    assert.equal(phone("rpcSaveGet").ok, true);
+});
+
+test("a ban works at once and ends by itself", () => {
+    flag({ bannedUntil: s.serverTime() + 60 });
+    assert.deepEqual([phone("rpcHello").code, phone("rpcSaveGet").code, put(0, xp(1)).code], ["BANNED", "BANNED", "BANNED"]);
+    flag({ bannedUntil: s.serverTime() - 1 });
+    assert.equal(phone("rpcSaveGet").ok, true);
 });
 
 test("a banned player gets no hello and does not take over", () => {

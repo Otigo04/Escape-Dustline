@@ -18,16 +18,30 @@ function deviceOf(ctx: nkruntime.Context): string {
     return (ctx.vars && ctx.vars["device"]) || "";
 }
 
-// Same order as FakeServer.Handle: device, maintenance, then the request itself. Nakama keeps banned accounts out before that.
+// The active device and the marks of an account, in one read.
+function stateOf(nk: nkruntime.Nakama, user: string): { device: string, flags: Flags } {
+    let device = "", flags: any = null;
+    nk.storageRead([{ collection: "session", key: "device", userId: user }, { collection: "flags", key: "main", userId: user }]).forEach(function (o) {
+        if (o.collection === "session")
+            device = o.value.id;
+        else
+            flags = o.value;
+    });
+    return { device: device, flags: flagsFrom(flags) };
+}
+
+// Same order as FakeServer.Handle: banned, device, maintenance, then the request itself.
 function enter(ctx: nkruntime.Context, nk: nkruntime.Nakama, payload: string): Call {
     if (!ctx.userId)
         return refuse("NOT_SIGNED_IN");
     limit(nk, "calls/" + ctx.userId, 240);
     const device = deviceOf(ctx);
-    const active = readOne(nk, "session", "device", ctx.userId);
-    if (device === "" || !active || active.value.id !== device)
+    const state = stateOf(nk, ctx.userId);
+    if (state.flags.bannedUntil > serverTime())
+        return refuse("BANNED");
+    if (device === "" || state.device !== device)
         return refuse("OTHER_DEVICE");
-    if (ctx.env["MAINTENANCE"])
+    if (serviceOf(nk).maintenance !== "" && !state.flags.tester)
         return refuse("MAINTENANCE");
     const request = parseRequest(payload);
     if (request === null)
@@ -44,10 +58,8 @@ function limit(nk: nkruntime.Nakama, what: string, perMinute: number): void {
         throw { message: "TOO_MANY", code: nkruntime.Codes.RESOURCE_EXHAUSTED } as nkruntime.Error;
 }
 
-// hello: from now on only this device may play.
-function takeOver(ctx: nkruntime.Context, nk: nkruntime.Nakama, user: string): void {
-    const device = deviceOf(ctx);
-    const active = readOne(nk, "session", "device", user);
-    if (!active || active.value.id !== device)
-        nk.storageWrite([secret("session", "device", user, { id: device, since: serverTime() })]);
+// hello: from now on only this device may play. Version and platform are what the portal shows.
+function takeOver(ctx: nkruntime.Context, nk: nkruntime.Nakama, user: string, request: RpcRequest): void {
+    const platform = typeof request.data.platform === "string" ? request.data.platform.substring(0, 40) : "";
+    nk.storageWrite([secret("session", "device", user, { id: deviceOf(ctx), since: serverTime(), version: request.clientVersion, platform: platform })]);
 }

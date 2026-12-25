@@ -46,6 +46,30 @@ services:
       start_period: 20s
     stop_grace_period: 30s
 
+  # The admin portal, source in Multiplayer/admin. deploy.sh puts it next to this file.
+  admin:
+    build: ./admin
+    image: ${ENV_NAME}-admin
+    restart: unless-stopped
+    depends_on:
+      nakama:
+        condition: service_healthy
+    environment:
+      NAKAMA_URL: http://nakama:7350
+      HTTP_KEY: ${HTTP_KEY:?}
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-7360}:7360"
+    volumes:
+      - ./backups:/backups:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7360/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
 configs:
   nakama:
     content: |
@@ -69,9 +93,6 @@ configs:
       runtime:
         http_key: "${HTTP_KEY:?}"
         js_entrypoint: index.js
-        env:
-          - "MIN_VERSION=${MIN_VERSION:-0.0.0}"
-          - "MAINTENANCE=${MAINTENANCE:-}"
       console:
         username: "${CONSOLE_USER:?}"
         password: "${CONSOLE_PASSWORD:?}"

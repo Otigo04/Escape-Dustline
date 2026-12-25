@@ -20,7 +20,5 @@ CONSOLE_USER=dustline
 CONSOLE_PASSWORD=$(key 16)
 CONSOLE_SIGNING_KEY=$(key 32)
 MFA_KEY=$(key 16)
-MIN_VERSION=0.0.0
-MAINTENANCE=
 EOF
 echo ".env created"

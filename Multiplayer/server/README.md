@@ -14,6 +14,7 @@ Nakama 3.43.1 und PostgreSQL 17.12 in Docker, dazu eigene Module in TypeScript. 
 | `src/main.ts` | meldet alles bei Nakama an. Keine Schleifen: Nakama liest die Namen aus dem Quelltext |
 | `setup.sh` | legt auf dem Server einmalig `.env` mit frischen Schlüsseln an |
 | `deploy.sh` | vom Entwicklungsrechner: übertragen, bauen, starten, testen |
+| `src/admin.ts`, `src/service.ts` | RPCs des Admin-Portals mit Rechten und Protokoll; Wartung, Mindestversion, Schalter |
 | `backup.sh` | nächtliche Sicherung auf demselben Server, 14 Tage |
 | `test.sh` | Tests gegen die laufende Umgebung, läuft auf dem Server |
 

@@ -31,9 +31,16 @@ function friendsOf(nk: nkruntime.Nakama, user: string): any {
     const blocked = usersWith(nk, user, BLOCKED, 100);
 
     const cards: { [id: string]: any } = {};
-    const wanted = friends.concat(incoming, outgoing, blocked).map(function (u) { return { collection: "card", key: "main", userId: u.userId }; });
+    const signedIn: { [id: string]: number } = {};
+    const wanted = friends.concat(incoming, outgoing, blocked).map(function (u) { return { collection: "card", key: "main", userId: u.userId }; })
+        .concat(friends.map(function (u) { return { collection: "session", key: "device", userId: u.userId }; }));
     if (wanted.length > 0)
-        nk.storageRead(wanted).forEach(function (o) { cards[o.userId] = o.value; });
+        nk.storageRead(wanted).forEach(function (o) {
+            if (o.collection === "card")
+                cards[o.userId] = o.value;
+            else
+                signedIn[o.userId] = o.value.since;
+        });
 
     // Only friends see what somebody is doing and when they were here.
     const show = function (friend: boolean) {
@@ -42,7 +49,7 @@ function friendsOf(nk: nkruntime.Nakama, user: string): any {
             const presence = friend ? presenceOf(nk, u.userId) : null;
             return {
                 userId: u.userId, name: u.displayName || "", code: "#" + u.username, level: card.level, online: presence !== null,
-                presence: presence || { state: "", map: "", since: 0 }, lastSeen: !friend ? 0 : presence !== null ? serverTime() : card.lastSeen
+                presence: presence || { state: "", map: "", since: 0 }, lastSeen: !friend ? 0 : presence !== null ? serverTime() : Math.max(card.lastSeen, signedIn[u.userId] || 0)
             };
         };
     };

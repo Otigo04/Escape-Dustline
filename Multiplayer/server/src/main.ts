@@ -12,6 +12,18 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRpc("friend_block", rpcFriendBlock);
     initializer.registerRpc("friend_unblock", rpcFriendUnblock);
 
+    initializer.registerRpc("admin_overview", rpcAdminOverview);
+    initializer.registerRpc("admin_live_list", rpcAdminLiveList);
+    initializer.registerRpc("admin_player_find", rpcAdminPlayerFind);
+    initializer.registerRpc("admin_player_get", rpcAdminPlayerGet);
+    initializer.registerRpc("admin_save_restore", rpcAdminSaveRestore);
+    initializer.registerRpc("admin_account_flag", rpcAdminAccountFlag);
+    initializer.registerRpc("admin_account_logout", rpcAdminAccountLogout);
+    initializer.registerRpc("admin_service", rpcAdminService);
+    initializer.registerRpc("admin_log", rpcAdminLog);
+    initializer.registerRpc("admin_user_get", rpcAdminUserGet);
+    initializer.registerRpc("admin_user_set", rpcAdminUserSet);
+
     initializer.registerBeforeAuthenticateDevice(beforeAuthenticateDevice);
 
     initializer.registerBeforeAddFriends(closed);
