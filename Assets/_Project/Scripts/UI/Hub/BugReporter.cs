@@ -13,15 +13,33 @@ namespace Dustline.UI
 {
     // Bug reports of the testers: remembers the last warnings and errors from the start of the game, takes the picture and
     // gathers the facts. Everything stays on the device, nothing is ever sent. The window is BugReportWindow.
+    // After a crash (CrashWatch) the next start turns the last facts into a report by itself.
     public class BugReporter : MonoBehaviour
     {
         const float FpsWindow = 1f;
+        // how old the facts of a crash can be
+        const float WatchEvery = 10f;
 
         static BugReporter instance;
 
         readonly LogTail log = new LogTail();
         float fps, windowStart;
         int frames;
+        CrashWatch watch;
+        float nextWatch;
+
+        // The folder of the report about the crash of the last session, null if it ended normally.
+        public static string LastCrash { get; private set; }
+
+        static bool crashNotice;
+
+        // True once after a start that found a crash.
+        public static bool TakeCrashNotice()
+        {
+            bool notice = crashNotice;
+            crashNotice = false;
+            return notice;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Create()
@@ -29,12 +47,52 @@ namespace Dustline.UI
             var go = new GameObject("Bug Reporter") { hideFlags = HideFlags.HideInHierarchy };
             DontDestroyOnLoad(go);
             instance = go.AddComponent<BugReporter>();
+            instance.StartWatch();
         }
 
         void OnEnable()
         {
             Application.logMessageReceivedThreaded += OnLog;
             windowStart = Time.unscaledTime;
+        }
+
+        // Not in the editor: there every stopped script or closed window would count as a crash.
+        void StartWatch()
+        {
+            LastCrash = null;
+            crashNotice = false;
+            if (Application.isEditor)
+                return;
+
+            watch = new CrashWatch(Application.persistentDataPath);
+            string facts = watch.TakeLast();
+            if (facts == null)
+                return;
+
+            try
+            {
+                LastCrash = BugReportStore.Write(Root, DateTime.Now, "The game went down while it was running. The last facts before that:\n\n" + facts, null);
+                crashNotice = true;
+                BugReportStore.Prune(Root);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Crash report not saved: " + e.Message);
+            }
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                watch?.Left();
+            // back in the game: the next Update writes again
+            nextWatch = 0f;
+        }
+
+        void OnApplicationQuit()
+        {
+            watch?.Left();
+            watch = null;
         }
 
         void OnDisable() => Application.logMessageReceivedThreaded -= OnLog;
@@ -51,6 +109,11 @@ namespace Dustline.UI
             fps = frames / passed;
             frames = 0;
             windowStart = Time.unscaledTime;
+            if (watch == null || Time.unscaledTime < nextWatch)
+                return;
+
+            nextWatch = Time.unscaledTime + WatchEvery;
+            watch.Running(BugReportText.Build(Gather()));
         }
 
         public static string Root => Path.Combine(Application.persistentDataPath, BugReportStore.FolderName);

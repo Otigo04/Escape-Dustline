@@ -186,6 +186,8 @@ namespace Dustline.UI
                 if (state.AbandonedLoss?.Lent != null)
                     ShowToast($"The camp lends you a {state.AbandonedLoss.Lent.DisplayName}");
             }
+            if (BugReporter.TakeCrashNotice())
+                ShowToast("The game crashed last time. A report was saved, see Settings, Report a bug");
             foreach (string id in state.TakeNewTrophies())
                 if (items != null && items.TryGet(id, out ItemDefinition trophy))
                     ShowToast($"{trophy.DisplayName} hangs on the trophy wall by the fire");

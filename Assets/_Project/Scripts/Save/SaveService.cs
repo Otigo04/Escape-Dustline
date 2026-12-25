@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -7,7 +8,8 @@ namespace Dustline.Save
     // Reads and writes the save file in one folder.
     //
     // Writing: JSON goes to save.tmp first, the previous file is kept as save.bak, then the new file takes its place.
-    // Reading: save.json, then save.tmp (a write that was cut off after the old file was removed), then save.bak.
+    // Reading: save.json, then save.tmp (a write that was cut off after the old file was removed), then save.bak, then the daily copies.
+    // On top of that the first write of a day keeps the file as it was before, for the last days (DailyFolder).
     // A file that cannot be read is copied to save.corrupt.json before anything is overwritten, so nothing is lost silently.
     public class SaveService
     {
@@ -16,11 +18,17 @@ namespace Dustline.Save
         public const string BackupFileName = "save.bak";
         public const string CorruptFileName = "save.corrupt.json";
 
-        readonly string directory;
+        public const string DailyFolder = "SaveBackups";
+        public const int DaysKept = 5;
+        const string DailyPrefix = "save_", DailyPattern = "save_????-??-??.json";
 
-        public SaveService(string directory)
+        readonly string directory;
+        readonly Func<DateTime> now;
+
+        public SaveService(string directory, Func<DateTime> now = null)
         {
             this.directory = directory;
+            this.now = now ?? (() => DateTime.Now);
         }
 
         public string MainPath => Path.Combine(directory, FileName);
@@ -41,7 +49,9 @@ namespace Dustline.Save
                     return main;
             }
 
-            foreach (string fallback in new[] { TempPath, BackupPath })
+            var fallbacks = new List<string> { TempPath, BackupPath };
+            fallbacks.AddRange(DailyCopies());
+            foreach (string fallback in fallbacks)
             {
                 if (!File.Exists(fallback))
                     continue;
@@ -80,12 +90,48 @@ namespace Dustline.Save
             {
                 // Only a readable file becomes the backup, so a damaged file never replaces a good backup.
                 if (TryRead(MainPath, out _, out _))
+                {
                     File.Copy(MainPath, BackupPath, true);
+                    KeepDailyCopy();
+                }
 
                 File.Delete(MainPath);
             }
 
             File.Move(TempPath, MainPath);
+        }
+
+        // The daily copies, newest first.
+        public List<string> DailyCopies()
+        {
+            string folder = Path.Combine(directory, DailyFolder);
+            var files = new List<string>();
+            if (Directory.Exists(folder))
+                files.AddRange(Directory.GetFiles(folder, DailyPattern));
+            files.Sort((a, b) => string.CompareOrdinal(Path.GetFileName(b), Path.GetFileName(a)));
+            return files;
+        }
+
+        // Best effort: a copy that fails must not stop the save itself.
+        void KeepDailyCopy()
+        {
+            try
+            {
+                string day = now().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+                string path = Path.Combine(directory, DailyFolder, DailyPrefix + day + ".json");
+                if (File.Exists(path))
+                    return;
+
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.Copy(MainPath, path);
+                List<string> copies = DailyCopies();
+                for (int i = DaysKept; i < copies.Count; i++)
+                    File.Delete(copies[i]);
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("No daily copy of the save: " + exception.Message);
+            }
         }
 
         static bool TryRead(string path, out SaveData data, out string problem)
