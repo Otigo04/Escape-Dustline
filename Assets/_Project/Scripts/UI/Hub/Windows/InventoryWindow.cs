@@ -1048,6 +1048,8 @@ namespace Dustline.UI
             detail.RemoveFromClassList("idle");
             // the strip is only there while something is chosen, the tabs and buttons below it come back afterwards
             detail.style.display = DisplayStyle.Flex;
+            // it is wider than the strip on some screens
+            ShowHint(!detailOver);
             ItemDefinition worn = Gear != null && selectedSlot != EquipSlot.None ? Gear.Get(selectedSlot) : null;
             if (worn != null)
             {
@@ -1068,6 +1070,7 @@ namespace Dustline.UI
                 if (detailOver)
                 {
                     detail.style.display = DisplayStyle.None;
+                    ShowHint(true);
                     return;
                 }
 
@@ -1117,6 +1120,12 @@ namespace Dustline.UI
                 }, "btn-small", "btn-accent"));
             detail.Add(buttons);
             FinishStrip(buttons);
+        }
+
+        void ShowHint(bool show)
+        {
+            if (storageHint != null)
+                storageHint.style.visibility = show ? Visibility.Visible : Visibility.Hidden;
         }
 
         const float StripButton = 146f;   // with its margin (.gv-detail.over .gv-buttons .btn)
