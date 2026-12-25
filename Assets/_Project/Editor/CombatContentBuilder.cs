@@ -422,7 +422,7 @@ namespace Dustline.EditorTools
 
             Enemy("Enemy_Raider", "Raider", EnemyRank.Raider, health: 85f, speed: 3.3f, detection: 13f, min: 5f, max: 8f, windup: 0.45f,
                 weapon: "Weapon_RaiderSmg", corpse: "CorpseRaider", grenade: null, cooldown: 7f);
-            Enemy("Enemy_Warlord", "Scrap Warlord", EnemyRank.Boss, health: 460f, speed: 2.8f, detection: 13f, min: 4f, max: 9f, windup: 0.5f,
+            Enemy("Enemy_Warlord", "Scrap Warlord", EnemyRank.Boss, health: 560f, speed: 2.8f, detection: 13f, min: 4f, max: 9f, windup: 0.5f,
                 weapon: "Weapon_WarlordSmg", corpse: "CorpseWarlord", grenade: "Grenade_Enemy", cooldown: 9f);
 
             EnemyPrefab("Enemy_Raider", "rattler_smg", 1.08f, 1.65f,

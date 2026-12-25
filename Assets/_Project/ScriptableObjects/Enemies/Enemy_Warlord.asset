@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Dustline::Dustline.Enemies.EnemyDefinition
   displayName: Scrap Warlord
   rank: 2
-  maxHealth: 460
+  maxHealth: 560
   moveSpeed: 2.8
   detectionRange: 13
   preferredMinDistance: 4
