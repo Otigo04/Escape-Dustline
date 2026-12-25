@@ -15,14 +15,17 @@ namespace Dustline.Raid
             public readonly float X, Z;
             // the outer faces of its walls around the middle of its room; no walls: nobody walks in
             public readonly Rect Walls;
+            // more than one: its storeys open up around the player (StoreyBuilding)
+            public readonly int Storeys;
 
-            public Building(string id, string model, float x, float z, float halfX = 0f, float halfZ = 0f, float roomX = 0f)
+            public Building(string id, string model, float x, float z, float halfX = 0f, float halfZ = 0f, float roomX = 0f, int storeys = 1)
             {
                 Id = id;
                 Model = model;
                 X = x;
                 Z = z;
                 Walls = new Rect(x + roomX - halfX, z - halfZ, halfX * 2f, halfZ * 2f);
+                Storeys = storeys;
             }
 
             public bool Enterable => Walls.width > 0f;
@@ -185,6 +188,8 @@ namespace Dustline.Raid
             new Road("farm_link", RoadKind.Path, 3f, -72f, -28f, -84f, -25f, -98f, -23f, -107.4f, -17f),
             new Road("park_road", RoadKind.Street, 5f, -12f, -88f, -8f, -80f, 6f, -81f, 20f, -82f, 30f, -72f, 32f, -59f),
             new Road("park_east", RoadKind.Street, 5f, 20f, -82f, 38f, -88f, 42f, -98f, 49f, -100f),
+            new Road("radio_way", RoadKind.Street, 4.6f, 7f, -81f, 3f, -73f, 2f, -61f),
+            new Road("radio_west", RoadKind.Path, 2.8f, -20.4f, -49f, -11.6f, -49f),
             new Road("museum_way", RoadKind.Path, 3.2f, -8f, -80f, -21f, -66f, -20f, -46f, -26f, -30f, -32f, -18f),
             // the shoulder
             new Road("dish_way", RoadKind.Path, 3.4f, -106f, 41f, -104f, 50f, -88f, 51f, -72f, 48f, -56f, 48f, -43f, 54f),
@@ -239,7 +244,7 @@ namespace Dustline.Raid
             new Yard(-20f, 26f, 6.4f, 5.4f, true, 1), new Yard(25f, 50.4f, 10f, 3.6f, true), new Yard(40f, -26.4f, 13f, 4.4f, true),
             new Yard(-43.2f, 61.6f, 6f, 3.4f, true), new Yard(-14f, 107.4f, 7f, 4f, true), new Yard(-61f, -103f, 9f, 3.4f, true),
             new Yard(-39f, -57f, 8f, 3.2f, false), new Yard(21f, -97f, 12.6f, 9.6f, false), new Yard(-98f, -56f, 8f, 7f, false), new Yard(-91f, -88f, 5.6f, 5.6f, false),
-            new Yard(103f, 112f, 6.6f, 6.4f, true),
+            new Yard(2f, -62.6f, 10f, 3.6f, true), new Yard(103f, 112f, 6.6f, 6.4f, true),
         };
 
         // ----- buildings -----
@@ -247,6 +252,8 @@ namespace Dustline.Raid
         public static readonly Building[] Buildings =
         {
             new Building("station", "ValleyStation", -59.5f, -95f, 3.6f, 4.8f, -3.4f),
+            // the big houses with storeys, their rooms are in SignalLayout.Houses.cs
+            new Building("broadcasting", "BroadcastingHouse", 2f, -50f, 13f, 8f, 0f, 3),
             new Building("museum", "Museum", -38f, -49f, 6.8f, 4.5f),
             new Building("archive", "Archive", -40f, 71f, 8f, 5.4f),
             new Building("house_1", "House_A", -33f, 37f, 4f, 3.2f),
@@ -266,7 +273,7 @@ namespace Dustline.Raid
             // on their own along the way
             new Building("hut_summit", "House_C", 57f, 108f, 4f, 3.2f),
             new Building("hut_ridge", "House_B", 4f, 100f, 4f, 3.2f),
-            new Building("hut_meadow", "House_A", 2f, -66f, 4f, 3.2f),
+            new Building("hut_meadow", "House_A", 21f, -66f, 4f, 3.2f),
             new Building("hut_goats", "House_C", -104f, 110f, 4f, 3.2f),
         };
     }

@@ -190,7 +190,7 @@ namespace Dustline.Raid
             Home(-3.6f, 15f, 2);
             Home(57f, 108f, 2);
             Home(4f, 100f, 1);
-            Home(2f, -66f, 0);
+            Home(21f, -66f, 0);
             Home(-104f, 110f, 2);
             P("SchoolDesk", -20.4f, 12.6f);
             P("SchoolDesk", -18.2f, 12.6f);
@@ -336,18 +336,19 @@ namespace Dustline.Raid
             P("TapeMachine", 91.4f, 97.6f, 30f);
 
             // ----- between the places -----
-            // a field of dishes on the meadow
-            P("Dish_M", -2f, -50f, 45f);
-            P("Dish_M", 6f, -46f, 45f);
-            P("Dish_M", 14f, -54f, 45f);
-            P("Dish_M", 4f, -56f, 45f, 0f, 1.25f);
-            P("DishWreck", 12f, -64f, 10f);
-            P("Rack", 0f, -45f, 0f);
-            P("CableDrum", 9f, -60f, 30f);
-            P("Searchlight", 16f, -46f, 180f);
-            P("Loudspeaker", -4f, -58f, 0f);
-            Row("Fence", -8f, -42f, 4f, 0f, 6, 180f);
-            P("Laundry", 8.6f, -68f, 10f);
+            // before the Broadcasting House: breastworks across the drive, a truck that brought them, dishes on the lawns
+            P("Sandbags", -3.4f, -64.6f, 180f);
+            P("Sandbags", 7.6f, -64.4f, 180f);
+            P("Searchlight", -8.4f, -61.6f, 200f);
+            P("Searchlight", 12.4f, -61.6f, 160f);
+            P("Loudspeaker", -5.4f, -68f, 200f);
+            P("Dish_M", -12f, -66f, 45f);
+            P("Dish_M", -10f, -72f, 45f, 0f, 1.25f);
+            P("Dish_M", 11.6f, -72.6f, 45f);
+            P("DishWreck", -1f, -34f, 10f);
+            P("CableDrum", 8f, -33f, 30f);
+            P("Rack", -7f, -39.4f, 0f);
+            P("Laundry", 21f, -73f, 10f);
             // the western meadow
             P("DishWreck", -60f, -12f, 60f);
             P("ConcreteBlock", -56f, -18f, 30f);

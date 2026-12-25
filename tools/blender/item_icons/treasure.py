@@ -888,6 +888,9 @@ for _id, _d, _b in (("bp_molotov", _molotov, "orange"), ("bp_crossbow", _crossbo
 
 item("mine_powder_key")(lambda: old_key("copper", "gold", "tag", "red", "bolt"))
 item("mine_lamp_key")(lambda: old_key("steel_l", "yellow", "disc", "gold", "1", True))
+item("signal_newsroom_key")(lambda: old_key("steel_l", "teal", "tag", "cream", "NEWS"))
+item("signal_director_key")(lambda: old_key("copper", "ruby", "disc", "gold", "star", True))
+item("signal_vault_key")(lambda: old_key("gold_l", "sapphire", "disc", "black", "REC", True))
 
 
 def brass_tag(r, at, rad, sign, rot=(0, 0, 0), col="gold"):

@@ -49,6 +49,14 @@ namespace Dustline.Raid
                 return list;
             }
 
+            if (room.Room != null)
+            {
+                LockPlace own = room.Map == SignalPlan.MapId ? SignalLayout.LockOf(room.Building, room.Room) : null;
+                if (own != null)
+                    list.Add(own);
+                return list;
+            }
+
             if (room.InnerRoom)
                 foreach (HouseRoom inner in HouseRooms.In(room.Map, room.Building))
                     if (inner.Lockable)

@@ -66,7 +66,8 @@ namespace Dustline.Raid
                 bool place = SignalPlan.Places.Any(p => Vector2.Distance(p.Center, end) < p.Radius + 1f);
                 bool joins = SignalLayout.Roads.Any(r => r != road && r.DistanceTo(end) < r.HalfWidth + 0.5f);
                 bool bridge = SignalLayout.OnPier(end, 0.8f);
-                if (!leaves && !ramp && !place && !joins && !bridge)
+                bool house = SignalLayout.Buildings.Any(b => b.Enterable && b.Covers(1f).Contains(end)) || SignalLayout.Yards.Any(y => y.Paved && y.Share(end) < 1f);
+                if (!leaves && !ramp && !place && !joins && !bridge && !house)
                     found.Add($"way {road.Id} just ends at {end}");
             }
         }

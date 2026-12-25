@@ -51,7 +51,8 @@ namespace Dustline.Tests
             CollectionAssert.AllItemsAreUnique(KeyPlan.Rooms.Select(r => r.KeyName));
             foreach (LockedRoom room in KeyPlan.Rooms)
             {
-                CollectionAssert.Contains(Maps, room.Map, room.Key);
+                // Signal Mountain has no exits yet, so it is not in Maps: SignalHouseTests looks at its rooms
+                CollectionAssert.Contains(Maps.Append(SignalPlan.MapId), room.Map, room.Key);
                 string text = KeyPlan.Description(room);
                 StringAssert.Contains(RaidMaps.Get(room.Map).Name, text);
                 StringAssert.Contains(room.Place, text);

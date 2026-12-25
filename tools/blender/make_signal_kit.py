@@ -2,7 +2,7 @@
 
     blender -b --factory-startup --python tools/blender/make_signal_kit.py -- [--only A,B] [--module rock,radio] [--no-export] [--sheet <png>] [--views game,front]
 
-The models are in tools/blender/signalkit (rock, radio, places, props). Matt parts are one mesh "Body" with the materials
+The models are in tools/blender/signalkit (rock, radio, places, houses, props; storeys: parts of the houses). Matt parts are one mesh "Body" with the materials
 Mat_Signal_<colour>, shining ones "Glow_Body". COL_* boxes are collision only, Anim_* are pivots of moving parts.
 """
 import argparse
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_mine_kit as mk  # noqa: E402
 from signalkit import kit  # noqa: E402
 
-MODULES = [q for q in ("rock", "radio", "places", "props") if os.path.exists(os.path.join(mk.HERE, "signalkit", q + ".py"))]
+MODULES = [q for q in ("rock", "radio", "places", "houses", "props") if os.path.exists(os.path.join(mk.HERE, "signalkit", q + ".py"))]
 OF = {}
 for _name in MODULES:
     _before = set(mk.PROPS)

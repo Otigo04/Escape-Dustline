@@ -22,6 +22,8 @@ namespace Dustline.Raid
         public string Building;
         // a room of this building that can be locked is taken instead of the whole house (HouseRooms.Lockable)
         public bool InnerRoom;
+        // one of several locked rooms of this building (SignalLayout.LockRooms); null = as above
+        public string Room;
         // where the hut may stand, the first free place is taken. x, z and the side its door looks to (0 = +z)
         public Vector3[] Huts;
         // coins for the key; who sells it from which loyalty level on (null = nobody)
@@ -148,6 +150,17 @@ namespace Dustline.Raid
             new LockedRoom { Map = "checkpoint", Key = "checkpoint_bunker_card", Rarity = Rarity.Legendary, Building = "bunker", KeyName = "Bunker Keycard",
                 Place = "the bunker on the poppy strip", About = "Black, warm to the touch. Three doors and it burns out.",
                 Sell = 500 },
+
+            // ----- Signal Mountain: many rooms, often several in one house. A key lies near its door, and says where that is -----
+            new LockedRoom { Map = "signal", Key = "signal_newsroom_key", Rarity = Rarity.Rare, Building = "broadcasting", Room = "newsroom_safe", KeyName = "Newsroom Safe Key",
+                Place = "the safe room behind the newsroom, first floor of the Broadcasting House", About = "Stories they were told not to read out.",
+                Sell = 130 },
+            new LockedRoom { Map = "signal", Key = "signal_director_key", Rarity = Rarity.Epic, Building = "broadcasting", Room = "director", KeyName = "Director's Key",
+                Place = "the director's office, second floor of the Broadcasting House", About = "Heavy, like the silence after he had come in.",
+                Sell = 270 },
+            new LockedRoom { Map = "signal", Key = "signal_vault_key", Rarity = Rarity.Legendary, Building = "broadcasting", Room = "record_vault", KeyName = "Record Vault Key",
+                Place = "the record vault, second floor of the Broadcasting House", About = "Every voice of the country, and the only copy of the last one.",
+                Sell = 550 },
         };
 
         public static LockedRoom Of(string key)

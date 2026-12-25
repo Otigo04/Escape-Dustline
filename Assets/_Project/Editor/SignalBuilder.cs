@@ -18,7 +18,7 @@ namespace Dustline.EditorTools
     // Builds Signal Mountain (Raid_Signal.unity) from SignalPlan, SignalGround, SignalLayout and SignalDressing: a fresh copy of
     // Raid.unity every time, emptied of Valeria, then the five levels with their faces and ramps, the buildings, everything
     // that stands around, the clouds and peaks, and the NavMesh. What it finds is in LastReport. Safe to run again.
-    // Still without exits, containers and enemies. The ground: SignalBuilder.Ground.cs.
+    // Still without exits and containers. The ground: SignalBuilder.Ground.cs, houses with storeys and their guards: SignalBuilder.Storeys.cs.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static partial class SignalBuilder
     {
@@ -100,6 +100,7 @@ namespace Dustline.EditorTools
             tracker.Setup(SignalPlan.Levels - 1);
             PlaceStart(scene);
             BakeNavMesh(level);
+            PlaceSquads(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -205,6 +206,11 @@ namespace Dustline.EditorTools
                     continue;
                 placed.name = b.Id;
                 ClipScan.Note("building", placed);
+                if (b.Storeys > 1)
+                {
+                    MakeStoreys(placed, b, root);
+                    continue;
+                }
                 DepotFold.Movers(placed, StorePiece);
                 if (b.Enterable)
                 {
@@ -474,7 +480,10 @@ namespace Dustline.EditorTools
                         goals.Add(($"way {r.Id} at {at}", Layout.On(at.x, at.y), 1.5f));
                 }
             foreach (Layout.Building b in Layout.Buildings.Where(b => b.Enterable))
-                goals.Add(("the room of " + b.Id, RoomCenter(b), 3f));
+                for (int i = 0; i < b.Storeys; i++)
+                    goals.Add(($"storey {i} of {b.Id}", RoomCenter(b) + Vector3.up * (i * Storeys.Height), 3f));
+            foreach (Layout.LockRoom r in Layout.LockRooms)
+                goals.Add(($"{r.Id} in {r.House}", r.At(r.Area.center), 2f));
             Vector2 bridge = (Layout.BridgeFrom + Layout.BridgeTo) * 0.5f;
             goals.Add(("the bridge", new Vector3(bridge.x, SignalGround.BridgeHeight, bridge.y), 0.8f));
 
