@@ -5,6 +5,21 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## 25.12. mittags, Mac: Pauls Feedback zu 0.7.0 (Branch `feedback-0.6.1`, hier weitermachen)
+
+- **Stand:** sechs Bereiche zusammengeführt (`fb5/…`), lokal, nicht gepusht, keine Version gebaut. Voller EditMode-Lauf: 3235 von 3235 grün. Pauls Fotos liegen nur lokal in `Feedback/runde4/`.
+- **Tutorial:** lose Hölzer sind fest (`TutorialSolids.cs`), neuer Schritt 7 von 8 erklärt die Karte; bei offener Karte steht der Text auf der Karte (`MinimapView.SetCaption`).
+- **Camp:** Textfelder bleiben über der Tastatur (`KeyboardFit.cs`, im Editor `KeyboardFit.TestKeyboard = true`), lose Dinge rücken beim Bauen zur Seite (`CampRoom.cs`), Quest-Knopf ist immer da.
+- **Lager:** nutzt die ganze Breite, scrollt nur nach unten (`StorageFold.cs`), Details als Streifen.
+- **Items:** Munition an Waffen und umgekehrt (`AmmoGuide.cs`), Infokarte mit Fundorten (`ItemInfoCard.cs`, `Resources/LootSources.asset` ist von Hand gepflegt), bis zu drei Dinge verfolgen (`GameState.Tracking.cs`).
+- **Karte:** Schädel folgt dem Boss nach der ersten Begegnung, Schloss oder blauer Schlüssel an verschlossenen Räumen (`LockMark.cs`).
+- **Raid:** lauter Ausgang mit Sirene und Kampfmusik (`ExitSiren.cs`), Türen sind beim Öffnen fest (`DoorSweep`), Orte in Häusern zählen nur im Haus (`QuestRaidDirector.HouseOf`), Gegner hinter Häusern als orange Figur bei freier Sicht (`OcclusionFader.People.cs`), ein sicheres gutes Teil je Schlüsselraum (`KeyPlan.PickPrize`).
+- **Warlord:** hält Abstand 6 bis 10 m, 560 Leben, Werte in `WarlordPlan.cs`. **Loader:** stellt sich nicht mehr hinter Maschinen; beim Foreman fiel er einem Bot mit Burst Carbine in 13 s (Ziel unter 20).
+- **Achievements:** 31 Stück mit 90 Stufen (`Scripts/Achievements/`), zusammen 14.000 Münzen und 45 Kristalle, zählen auch für alte Spielstände.
+- **Im Play Mode geprüft:** Camp-Fenster in 20:9, Lager, HUD und Achievements auch in 4:3, Lager auch in 16:9; Tutorial (Hölzer, Kartenschritt); Valeria (Karte, Ausgänge, zwölf Türen, Warlord, Figur hinter Haus, Schlüsselraum); Loader in Industrial.
+- **Nicht im Spiel geprüft:** echte Handy-Tastatur, Quest-Ort im Haus (nur Tests), Schlüssel- und Stundentür in Old Town, neue Marken auf den anderen Karten, Panzer von Bullnuss, Bildrate am Handy.
+- **Offen:** Granaten vom Captain (Suburbs) lassen sich im ruhigeren Tempo nicht sicher zu Fuß verlassen (rund 2,3 m Weg bei 2,65 m Radius); `PlayerWeapon` prüft die Sicht der Zielhilfe in etwa 2 m Höhe.
+
 ## 25.12. nachts, PC: Boss-Test, Version 0.7.0 (Branch `feedback-0.6.1`, hier weitermachen)
 
 - **APK 0.7.0 (Build 14)** liegt in `Builds/Android/Dustline-0.7.0-alpha.apk` (Release, 382 MB, gleiche Signatur wie 0.6.9). Noch auf keinem Handy gestartet. Die Windows-Version ist noch 0.6.9.

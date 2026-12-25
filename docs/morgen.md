@@ -1,3 +1,14 @@
+# Weitermachen (Stand 25.12., mittags, Mac)
+
+Branch `feedback-0.6.1`. Zuerst `docs/next-session.md`, Abschnitt „25.12. mittags, Mac“.
+
+1. **Orhan spielt an:** Warlord rückwärts laufend, Türen, orange Figur hinter Häusern, Sirene am lauten Ausgang.
+2. **Entscheidungen von Orhan:** Schädel auch bei Bossen, die sich verstecken (Reaper, Poacher, Paulingo, Dschungelmungel)? Granaten vom Captain entschärfen? Was meinte Paul mit „NPCs vor Häusern“: Gegner im Raid oder Händler im Camp?
+3. **Noch prüfen:** Liste „Nicht im Spiel geprüft“ in der Übergabe.
+4. **Nur auf Ansage von Orhan:** pushen, Version bauen, nach `main` mergen, Multiplayer.
+
+---
+
 # Weitermachen (Stand 25.12., 1 Uhr nachts, PC)
 
 Branch `feedback-0.6.1`. Zuerst `git pull`, dann in `docs/next-session.md` den Abschnitt „25.12. nachts, PC“.
