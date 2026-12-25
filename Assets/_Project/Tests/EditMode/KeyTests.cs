@@ -15,7 +15,7 @@ namespace Dustline.Tests
     // gets lost on the way home or in a save.
     public class KeyTests
     {
-        static readonly string[] Maps = { "valeria", "suburbs", "fields", "industrial", "depot", "quarry", "harbor", "oldtown", "forest", "checkpoint" };
+        static readonly string[] Maps = { "valeria", "suburbs", "fields", "industrial", "depot", "quarry", "harbor", "oldtown", "forest", "mine", "checkpoint" };
 
         readonly List<Object> made = new List<Object>();
 
@@ -144,6 +144,7 @@ namespace Dustline.Tests
                 case "harbor": return (HarborLayout.Exits.Select(e => e.Position), HarborLayout.PlayerStarts, HarborLayout.Squads.Where(s => s.Boss).Select(s => s.Position));
                 case "oldtown": return (OldTownLayout.Exits.Select(OldTownLayout.ExitPosition), OldTownLayout.PlayerStarts, OldTownLayout.Squads.Where(s => s.Boss).Select(s => s.Position));
                 case "forest": return (ForestLayout.Exits.Select(e => e.Position), ForestLayout.PlayerStarts, ForestLayout.Squads.Where(s => s.Boss).Select(s => s.Position));
+                case "mine": return MineTestLayout.Points();
                 default: return (CheckpointLayout.Exits.Select(e => e.Position), CheckpointLayout.PlayerStarts, CheckpointLayout.Squads.Where(s => s.Boss).Select(s => s.Position));
             }
         }

@@ -190,8 +190,22 @@ namespace Dustline.Raid
                             Inwards(place, d.At, d.Out);
                     return place;
                 }
+                case "mine": return id == "powder_store" ? PowderStore() : null;
                 default: return null;
             }
+        }
+
+        // The powder store of Hollow Mine is a chamber at the end of a tunnel. Its door stands across the tunnel, one step
+        // before the chamber opens; the room is turned so that its +z runs along the tunnel.
+        static LockPlace PowderStore()
+        {
+            MinePlan.Chamber chamber = MinePlan.Of(MineZone.PowderStore);
+            MinePlan.Tunnel tunnel = System.Array.Find(MinePlan.Tunnels, t => t.Id == "bones_powder");
+            Vector2 into = (chamber.Center - tunnel.Points[tunnel.Points.Length - 2]).normalized;
+            float half = Mathf.Max(chamber.Radius.x, chamber.Radius.y) + 0.4f;
+            LockPlace place = Box(new Vector3(chamber.Center.x, 0f, chamber.Center.y), Vector2.one * half * 2f, Mathf.Atan2(into.x, into.y) * Mathf.Rad2Deg);
+            place.Doors.Add(new RoomDoor(place.At(0f, -half), tunnel.Width, place.Yaw));
+            return place;
         }
 
         // the openings of the landmarks (tools/blender/kit2/buildings.py)
