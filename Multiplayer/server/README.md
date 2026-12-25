@@ -6,10 +6,15 @@ Nakama 3.43.1 und PostgreSQL 17.12 in Docker, dazu eigene Module in TypeScript. 
 |---|---|
 | `src/rules.ts` | reine Regeln ohne Nakama |
 | `src/hooks.ts` | Gast-Anmeldung; alles andere ist für Clients gesperrt |
+| `src/session.ts` | wer ruft an: aktives Gerät, Wartung, Tempolimits. Jede RPC beginnt mit `enter()` |
 | `src/hello.ts` | RPC `hello` |
+| `src/save.ts` | `save_get`, `save_put`, Verlauf |
+| `src/profile.ts`, `src/presence.ts`, `src/friends.ts` | Name, Online-Status, Freunde |
+| `proxy/` | Caddy: TLS und die Liste erlaubter Adressen, ausliefern mit `./deploy.sh proxy` |
 | `src/main.ts` | meldet alles bei Nakama an. Keine Schleifen: Nakama liest die Namen aus dem Quelltext |
 | `setup.sh` | legt auf dem Server einmalig `.env` mit frischen Schlüsseln an |
 | `deploy.sh` | vom Entwicklungsrechner: übertragen, bauen, starten, testen |
+| `backup.sh` | nächtliche Sicherung auf demselben Server, 14 Tage |
 | `test.sh` | Tests gegen die laufende Umgebung, läuft auf dem Server |
 
 ## Benutzen
@@ -28,8 +33,14 @@ SSH-Ziel `dustline` in `~/.ssh/config` anlegen, dann:
 - Der Spielercode ist der Nakama-Username (ohne `#`), so ist er in der Datenbank eindeutig.
 - Braucht eine Phase eine gesperrte Funktion, wird sie in `main.ts` bewusst geöffnet und der Test in `integration.test.mjs` angepasst.
 - Bei neuer Nakama-Version die Liste der Hooks mit `server/runtime_javascript_init.go` vergleichen: Die Typen von 1.50.0 weichen vom Server ab.
-- `/v2/iap/purchase/{provider}` und `/v2/iap/subscription/{provider}` haben in 3.43.1 keinen Hook für JavaScript. Ohne Provider-Modul lehnen sie alles ab, der TLS-Proxy soll sie zusätzlich sperren.
+- `/v2/iap/purchase/{provider}` und `/v2/iap/subscription/{provider}` haben in 3.43.1 keinen Hook für JavaScript. Ohne Provider-Modul lehnen sie alles ab, und der Proxy lässt sie nicht durch.
+- Neue öffentliche Adresse gebraucht: in `proxy/Caddyfile` eintragen. Aufrufe mit `http_key` kommen von außen nie durch.
+- Öffentlicher Name steht in `/opt/dustline/proxy/.env`. Bis zur eigenen Domain ist es der Hostname des Anbieters. Mit Domain nur dort ändern, den alten Namen für alte App-Versionen eine Weile mitführen.
+- Hochgeladene Spielstände: die letzten 20 `opId` je Spieler werden gemerkt, statt aller aus 7 Tagen. Eine ältere bekommt `CONFLICT`, zählt also nie doppelt.
+- Online ist, wer sich in den letzten 150 s mit `hello` oder `presence_set` gemeldet hat. Das Spiel wiederholt `presence_set` etwa jede Minute.
+- Tempolimits je Minute: 60 Anmeldungen je IP-Adresse, 240 Aufrufe je Konto. Darüber HTTP 429.
+- `src/presence.ts` rechnet das Level mit derselben Kurve wie `PlayerProfile`. Ändert sich die Kurve im Spiel, dort nachziehen.
 
 ## Fehlt noch
 
-Domain und TLS (Caddy), Sicherung bei einem anderen Anbieter, Überwachung, staging, Tempolimits für die Anmeldung.
+Eigene Domain, Sicherung bei einem anderen Anbieter, Überwachung, staging, Wortfilter für Namen, Konto verknüpfen und löschen.

@@ -22,6 +22,7 @@ function deviceOf(ctx: nkruntime.Context): string {
 function enter(ctx: nkruntime.Context, nk: nkruntime.Nakama, payload: string): Call {
     if (!ctx.userId)
         return refuse("NOT_SIGNED_IN");
+    limit(nk, "calls/" + ctx.userId, 240);
     const device = deviceOf(ctx);
     const active = readOne(nk, "session", "device", ctx.userId);
     if (device === "" || !active || active.value.id !== device)
@@ -32,6 +33,15 @@ function enter(ctx: nkruntime.Context, nk: nkruntime.Nakama, payload: string): C
     if (request === null)
         return refuse("BAD_INPUT");
     return { error: "", user: ctx.userId, opId: request.opId, clientVersion: request.clientVersion, device: device, data: request.data };
+}
+
+// At most so many a minute, then HTTP 429. Counts in memory: a restart forgets it, which does no harm.
+function limit(nk: nkruntime.Nakama, what: string, perMinute: number): void {
+    const key = "limit/" + what + "/" + Math.floor(serverTime() / 60);
+    const count = Number(nk.localcacheGet(key, "0")) + 1;
+    nk.localcachePut(key, String(count), 60);
+    if (count > perMinute)
+        throw { message: "TOO_MANY", code: nkruntime.Codes.RESOURCE_EXHAUSTED } as nkruntime.Error;
 }
 
 // hello: from now on only this device may play.

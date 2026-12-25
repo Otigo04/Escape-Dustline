@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Runs on the server, once per environment: creates .env with fresh secrets. Never touches an existing one.
+# Runs on the server with every deploy: installs the nightly backup and creates .env with fresh secrets once.
+# Never touches an existing .env.
 set -euo pipefail
 cd "$(dirname "$0")"
+echo "17 3 * * * root bash $PWD/backup.sh 2>&1 | logger -t dustline-backup" > "/etc/cron.d/dustline-${1:?usage: setup.sh <dev|staging>}"
 [ -e .env ] && { echo ".env exists, kept"; exit 0; }
 key() { openssl rand -hex "$1"; }
 umask 077

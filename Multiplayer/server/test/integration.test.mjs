@@ -127,6 +127,85 @@ test("a client cannot pretend to be another device", async () => {
     assert.equal((await rpc("Bearer " + r.json.token, "save_get")).code, "OTHER_DEVICE");
 });
 
+test("friends: ask, accept, see, remove, block", async () => {
+    const enter = async (device) => {
+        const auth = "Bearer " + (await signIn(device)).json.token, h = (await hello(auth)).body;
+        return { code: h.data.playerCode, call: (name, data, opId) => rpc(auth, name, data, opId) };
+    };
+    const a = await enter(DEVICE_A), b = await enter(DEVICE_B), ids = {};
+    // clean up what an aborted run may have left
+    for (const [me, other] of [[a, b], [b, a]]) {
+        const all = (await me.call("friends_list")).data;
+        for (const f of all.blocked) await me.call("friend_unblock", { userId: f.userId });
+        for (const f of [...all.friends, ...all.incoming, ...all.outgoing]) await me.call("friend_remove", { userId: f.userId });
+    }
+    const codes = (list) => list.map((f) => f.code);
+    const shape = (d) => [codes(d.friends), codes(d.incoming), codes(d.outgoing), codes(d.blocked)];
+
+    assert.equal((await a.call("friend_add", { code: "hello" })).code, "BAD_INPUT");
+    assert.equal((await a.call("friend_add", { code: a.code })).code, "SELF");
+    const free = ["#ZZZZZZ", "#ZZZZZ9"].find((c) => c !== a.code && c !== b.code);
+    assert.equal((await a.call("friend_add", { code: free })).code, "NOT_FOUND");
+
+    const op = guid();
+    assert.deepEqual(shape((await a.call("friend_add", { code: b.code }, op)).data), [[], [], [b.code], []]);
+    assert.equal((await a.call("friend_add", { code: b.code }, op)).ok, true, "same opId, same answer");
+    assert.equal((await a.call("friend_add", { code: b.code })).code, "ALREADY");
+
+    await a.call("presence_set", { state: "raid", map: "Rust Harbor" });
+    const asked = (await b.call("friends_list")).data;
+    assert.deepEqual(shape(asked), [[], [a.code], [], []]);
+    const seen = asked.incoming[0];
+    assert.deepEqual([seen.online, seen.presence, seen.lastSeen, seen.name], [false, { state: "", map: "", since: 0 }, 0, "Tester Ä"], "no friend yet, sees nothing");
+    ids.a = seen.userId;
+    ids.b = (await a.call("friends_list")).data.outgoing[0].userId;
+    assert.equal((await a.call("friend_answer", { userId: ids.b, accept: true })).code, "NOT_FOUND", "nobody accepts for the other side");
+
+    const now = (await b.call("friend_answer", { userId: ids.a, accept: true })).data;
+    assert.deepEqual(shape(now), [[a.code], [], [], []]);
+    assert.deepEqual([now.friends[0].online, now.friends[0].presence.state, now.friends[0].presence.map], [true, "raid", "Rust Harbor"]);
+    assert.ok(now.friends[0].lastSeen > 0);
+    assert.deepEqual(shape((await a.call("friends_list")).data), [[b.code], [], [], []]);
+    assert.equal((await a.call("friend_add", { code: b.code })).code, "ALREADY");
+
+    assert.deepEqual(shape((await a.call("friend_remove", { userId: ids.b })).data), [[], [], [], []]);
+    assert.deepEqual(shape((await b.call("friends_list")).data), [[], [], [], []]);
+
+    await a.call("friend_add", { code: b.code });
+    assert.deepEqual(shape((await b.call("friend_add", { code: a.code })).data), [[a.code], [], [], []], "both asked");
+
+    assert.equal((await a.call("friend_block", { userId: ids.a })).code, "SELF");
+    assert.deepEqual(shape((await a.call("friend_block", { userId: ids.b })).data), [[], [], [], [b.code]]);
+    assert.deepEqual(shape((await b.call("friends_list")).data), [[], [], [], []]);
+    assert.equal((await b.call("friend_add", { code: a.code })).code, "NOT_FOUND", "learns nothing about the block");
+    assert.equal((await a.call("friend_add", { code: b.code })).code, "BLOCKED");
+    await b.call("friend_remove", { userId: ids.a });
+    await b.call("friend_unblock", { userId: ids.a });
+    assert.deepEqual(shape((await a.call("friends_list")).data), [[], [], [], [b.code]], "the other side cannot lift it");
+    assert.deepEqual(shape((await b.call("friend_block", { userId: ids.a })).data), [[], [], [], [a.code]], "both may block");
+    assert.deepEqual(shape((await a.call("friend_unblock", { userId: ids.b })).data), [[], [], [], []]);
+    assert.equal((await a.call("friend_add", { code: b.code })).code, "NOT_FOUND", "still blocked by the other side");
+    await b.call("friend_unblock", { userId: ids.a });
+
+    await a.call("friend_add", { code: b.code });
+    assert.deepEqual(shape((await b.call("friend_answer", { userId: ids.a, accept: false })).data), [[], [], [], []]);
+    assert.deepEqual(shape((await a.call("friends_list")).data), [[], [], [], []]);
+    for (const userId of ["x", "", null, "0b9d3c1e-5f0a-4c57-9a55-0d6f1c2b3a49"])
+        for (const name of ["friend_answer", "friend_remove", "friend_block", "friend_unblock"])
+            assert.equal((await a.call(name, { userId, accept: true })).code, "NOT_FOUND", name + " " + userId);
+});
+
+test("too many sign-ins from one address are stopped", async () => {
+    // an address nobody else uses, so the other tests and real players are not affected
+    const headers = { authorization: basic(SERVER_KEY), "content-type": "application/json", "x-forwarded-for": "203.0.113." + Math.floor(Math.random() * 250) };
+    const go = async () => (await fetch(BASE + "/v2/account/authenticate/device?create=true", { method: "POST", headers, body: JSON.stringify({ id: DEVICE_B }) })).status;
+    const seen = [];
+    for (let i = 0; i < 130 && !seen.includes(429); i++)
+        seen.push(await go());
+    assert.equal(seen[0], 200);
+    assert.ok(seen.includes(429), "never stopped");
+});
+
 const obj = { collection: "save", key: "main" };
 const DOORS = [
     ["PUT", "/v2/storage", { objects: [{ ...obj, value: "{\"coins\":1}" }] }],

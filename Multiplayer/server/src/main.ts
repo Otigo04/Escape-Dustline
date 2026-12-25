@@ -4,6 +4,13 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     initializer.registerRpc("save_get", rpcSaveGet);
     initializer.registerRpc("save_put", rpcSavePut);
     initializer.registerRpc("profile_set_name", rpcProfileSetName);
+    initializer.registerRpc("presence_set", rpcPresenceSet);
+    initializer.registerRpc("friends_list", rpcFriendsList);
+    initializer.registerRpc("friend_add", rpcFriendAdd);
+    initializer.registerRpc("friend_answer", rpcFriendAnswer);
+    initializer.registerRpc("friend_remove", rpcFriendRemove);
+    initializer.registerRpc("friend_block", rpcFriendBlock);
+    initializer.registerRpc("friend_unblock", rpcFriendUnblock);
 
     initializer.registerBeforeAuthenticateDevice(beforeAuthenticateDevice);
 

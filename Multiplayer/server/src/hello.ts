@@ -10,6 +10,7 @@ function rpcHello(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntim
         return failure("BANNED");
     const user = account.user;
     takeOver(ctx, nk, ctx.userId);
+    setPresence(nk, ctx.userId, "", "");
     return success({
         minVersion: ctx.env["MIN_VERSION"] || "0.0.0",
         maintenance: ctx.env["MAINTENANCE"] || "",

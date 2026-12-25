@@ -15,6 +15,8 @@ function beforeAuthenticateDevice(ctx: nkruntime.Context, logger: nkruntime.Logg
     request: nkruntime.AuthenticateDeviceRequest): nkruntime.AuthenticateDeviceRequest {
     if (!request.account || !isGuid(request.account.id))
         throw { message: "BAD_DEVICE_ID", code: nkruntime.Codes.INVALID_ARGUMENT } as nkruntime.Error;
+    // Several phones behind one address are normal, hundreds of accounts a minute are not.
+    limit(nk, "signin/" + (ctx.clientIp || ""), 60);
 
     let code = drawCode(Math.random);
     for (let i = 0; i < 5 && nk.usersGetUsername([code]).length > 0; i++)

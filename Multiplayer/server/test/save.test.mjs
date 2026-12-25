@@ -23,6 +23,9 @@ class FakeNakama {
     }
     storageList(user, collection) { return { objects: [...this.store.values()].filter((o) => o.collection === collection) }; }
     storageDelete(keys) { keys.forEach((k) => this.store.delete(this.id(k))); }
+    cache = new Map();
+    localcacheGet(key, or) { return this.cache.get(key) ?? or; }
+    localcachePut(key, value) { assert.equal(typeof value, "string"); this.cache.set(key, value); }
     accountGetId() { return { disableTime: this.disableTime, user: { username: "K7M2XP", displayName: this.name } }; }
     accountUpdateId(user, username, name) { this.name = name; }
 }
@@ -155,4 +158,39 @@ test("names", () => {
     for (const name of ["ab", "a".repeat(17), "   ", "a\nbc", "<b>x", "a  bc", "ab\u200bc", "ab\u202ec", null, 5, undefined])
         assert.equal(phone("rpcProfileSetName", { name }).code, "NAME_REJECTED", String(name));
     assert.equal(nk.name, "Örhan 9");
+});
+
+test("too many calls a minute are stopped, the next minute is free again", () => {
+    const now = s.serverTime;
+    try {
+        s.serverTime = () => 1800000000;
+        for (let i = 0; i < 240; i++)
+            assert.equal(phone("rpcSaveGet").ok, true);
+        assert.throws(() => phone("rpcSaveGet"), (e) => e.message === "TOO_MANY" && e.code === 8);
+        assert.equal(on("A")("rpcHello").ok, true, "hello always works");
+        s.serverTime = () => 1800000060;
+        assert.equal(phone("rpcSaveGet").ok, true);
+    } finally { s.serverTime = now; }
+});
+
+test("presence: since stays while nothing changes", () => {
+    const now = s.serverTime;
+    const at = () => JSON.parse(nk.cache.get("presence/u"));
+    try {
+        s.serverTime = () => 100; assert.equal(phone("rpcPresenceSet", { state: "raid", map: "Rust Harbor" }).ok, true);
+        s.serverTime = () => 160; phone("rpcPresenceSet", { state: "raid", map: "Rust Harbor" }); phone("rpcHello");
+        assert.deepEqual(at(), { state: "raid", map: "Rust Harbor", since: 100 });
+        s.serverTime = () => 200; phone("rpcPresenceSet", { state: "camp", map: "x" });
+        assert.deepEqual(at(), { state: "camp", map: "", since: 200 });
+    } finally { s.serverTime = now; }
+    for (const bad of [{}, { state: "x" }, { state: "raid", map: "<b>" }, { state: "raid", map: 5 }, { state: "raid", map: "a".repeat(41) }])
+        assert.equal(phone("rpcPresenceSet", bad).code, "BAD_INPUT", JSON.stringify(bad));
+});
+
+test("level on the card follows the curve of the game", () => {
+    // 500 to level 2, another 922 to level 3; the old curve needed 350 and 528
+    for (const [totalXp, curve, level] of [[0, 1, 1], [499, 1, 1], [500, 1, 2], [1421, 1, 2], [1422, 1, 3], [350, 0, 2], [877, undefined, 2], [878, 0, 3], [1e9, 1, 50], ["x", 1, 1]])
+        assert.equal(s.levelFor(totalXp, curve), level, `${totalXp} on curve ${curve}`);
+    put(0, JSON.stringify({ totalXp: 500, xpCurve: 1 }));
+    assert.equal(nk.store.get("card/main").value.level, 2);
 });

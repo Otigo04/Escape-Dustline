@@ -1,0 +1,26 @@
+# The only public door. Knows exactly what the game needs, everything else ends here.
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$PUBLIC_HOST} {
+	# Server-to-server calls never come from outside.
+	@server query http_key=*
+	handle @server {
+		respond 403
+	}
+
+	@game path /healthcheck /v2/account/authenticate/device /v2/account/session/refresh /v2/session/logout /v2/rpc/* /ws
+	handle @game {
+		request_body {
+			max_size 4MB
+		}
+		reverse_proxy 127.0.0.1:{$API_PORT}
+	}
+	handle {
+		respond 404
+	}
+	header -Server
+}

@@ -1,0 +1,20 @@
+# TLS for all environments of this server. Certificates come from Let's Encrypt by themselves.
+name: dustline-proxy
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    # host network: reaches Nakama on 127.0.0.1 and sees the real address of a caller
+    network_mode: host
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?}
+      API_PORT: ${API_PORT:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - data:/data
+      - config:/config
+
+volumes:
+  data:
+  config:

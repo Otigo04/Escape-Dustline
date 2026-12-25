@@ -130,6 +130,7 @@ function rpcSavePut(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
 
     // One transaction. The version makes sure that nobody else wrote in between, "*" that there is none yet.
     const writes = [secret("save", "main", call.user, next, found ? found.version : "*")];
+    writes.push(cardOf(call.user, put.json, now));
     const copy = current ? historyKey(current, now, put.replace === true) : null;
     if (copy !== null)
         writes.push(secret("save_history", copy, call.user, current));
