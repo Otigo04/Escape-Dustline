@@ -882,3 +882,97 @@ def _longshot(ln, ci):
 for _id, _d, _b in (("bp_molotov", _molotov, "orange"), ("bp_crossbow", _crossbow, "wood_l"), ("bp_tripwire", _tripwire, "red"), ("bp_suppressor", _suppressor, "steel_l"), ("bp_ghillie", _ghillie, "lime"),
                     ("bp_drum_mag", _drum, "yellow"), ("bp_assault_rig", _rig, "teal"), ("bp_thermal", _thermal, "ember"), ("bp_mule_frame", _mule, "gold"), ("bp_longshot", _longshot, "purple")):
     item(_id)(lambda d=_d, b=_b: blueprint(d, b))
+
+
+# ---------------------------------------------------------------- Hollow Mine
+
+item("mine_powder_key")(lambda: old_key("copper", "gold", "tag", "red", "bolt"))
+item("mine_lamp_key")(lambda: old_key("steel_l", "yellow", "disc", "gold", "1", True))
+
+
+def brass_tag(r, at, rad, sign, rot=(0, 0, 0), col="gold"):
+    t = grp(r, at, rot)
+    plate(t, disc(rad), .02, (0, 0, 0), col, .006, holes=[disc(rad * .12, 14, 0, rad * .76)])
+    ring(t, rad * .88, .005, (0, 0, .011), "gold_l", "z")
+    text(t, sign, rad * .95, (0, -rad * .12, .012), "ink")
+    return t
+
+
+@item()
+def q_miner_tags():
+    r = root()
+    ring(grp(r, (0, .2, 0), (0, 20, 0)), .07, .009, (0, 0, 0), "steel_l", "z")
+    brass_tag(r, (-.13, .02, -.05), .105, "9", (0, 0, 24), "copper")
+    brass_tag(r, (.13, .02, -.025), .105, "30", (0, 0, -24), "gold")
+    brass_tag(r, (0, -.03, .02), .125, "17", (0, 0, 4), "gold")
+    return r
+
+
+@item()
+def q_tag_one():
+    r = root()
+    t = grp(r, rot=(-10, 14, -8))
+    plate(t, disc(.19), .03, (0, 0, 0), "gold", .01, holes=[disc(.022, 14, 0, .145)])
+    ring(t, .165, .007, (0, 0, .017), "gold_l", "z")
+    text(t, "1", .22, (0, -.03, .018), "ink", (0, 0, 7))
+    ring(grp(t, (0, .175, 0), (0, 70, 0)), .035, .007, (0, 0, 0), "steel_l", "z")
+    return r
+
+
+@item()
+def q_shift_book():
+    r = root()
+    t = grp(r, rot=(-14, 18, -8))
+    box(t, (.32, .42, .06), (0, 0, 0), "paper", .004)
+    for z in (-1, 1):
+        box(t, (.35, .45, .014), (0, 0, z * .036), "leather", .006)
+    box(t, (.02, .45, .085), (.17, 0, 0), "leather", .006)
+    plate(t, disc(.075), .012, (0, .06, .046), "gold", .004)
+    text(t, "41", .075, (0, .06, .054), "ink")
+    box(t, (.2, .012, .004), (0, -.09, .045), "gold", .001)
+    box(t, (.14, .012, .004), (0, -.13, .045), "gold", .001)
+    return r
+
+
+@item()
+def carbide_lamp():
+    r = root()
+    cyl(r, .1, .15, (0, -.13, 0), "gold")
+    cyl(r, .108, .02, (0, -.05, 0), "copper")
+    cyl(r, .085, .12, (0, .02, 0), "gold_l", r2=.06)
+    cyl(r, .025, .05, (0, .1, 0), "copper")
+    cyl(r, .13, .03, (0, .02, .1), "silver", rot=FWD)
+    ring(r, .125, .012, (0, .02, .118), "steel_l", "z")
+    ball(r, (.03, .045, .03), (0, .03, .14), "yellow")
+    pipe(r, [(-.09, -.1, -.03), (-.16, .06, -.03), (-.1, .24, -.03), (.1, .24, -.03), (.16, .06, -.03), (.09, -.1, -.03)], .009, "steel_l")
+    return r
+
+
+@item()
+def singing_crystal():
+    r = root()
+    for (x, z, h, w, tilt), col in zip(((0, 0, .46, .08, 0), (-.1, .03, .3, .055, 20), (.1, .02, .34, .06, -18), (.03, .09, .2, .045, -6)), ("#4FE3D6", "#B46BFF", "#4FE3D6", "#B46BFF")):
+        t = grp(r, (x, -.2, z), (0, 0, tilt))
+        cyl(t, w, h * .7, (0, h * .35, 0), col, n=6, bv=.002)
+        cyl(t, w, h * .3, (0, h * .85, 0), shade(col, 1.2), r2=.004, n=6, bv=.001)
+    ball(r, (.2, .06, .15), (0, -.21, .01), "#4A4048")
+    return r
+
+
+@item()
+def lampman_lantern():
+    r = root()
+    box(r, (.25, .04, .25), (0, -.2, 0), "#2A242C", .01)
+    box(r, (.19, .27, .19), (0, -.04, 0), "#FFB45A", .02)
+    for x in (-1, 1):
+        for z in (-1, 1):
+            box(r, (.035, .3, .035), (x * .105, -.04, z * .105), "#3A3F45", .006)
+    for z in (-1, 1):
+        box(r, (.2, .018, .012), (0, -.04, z * .112), "#3A3F45", .003)
+        box(r, (.012, .018, .2), (z * .112, -.04, 0), "#3A3F45", .003)
+    box(r, (.26, .04, .26), (0, .12, 0), "#2A242C", .01)
+    cyl(r, .12, .07, (0, .17, 0), "#3A3F45", r2=.05, n=4 * 4)
+    for x in (-1, 1):
+        rivet(r, (x * .1, .12, .132))
+    ring(grp(r, (0, .27, 0), (0, 25, 0)), .06, .012, (0, 0, 0), "steel_l", "z")
+    return r

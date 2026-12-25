@@ -130,6 +130,14 @@ namespace Dustline.Raid
                 Place = "the Poacher's store in the north", About = "Tied to a wolf's tooth.",
                 Sell = 240, Huts = new[] { H(23.9f, 77.4f, 180f), H(40.1f, 30.6f, 180f) } },
 
+            // ----- Hollow Mine -----
+            new LockedRoom { Map = "mine", Key = "mine_powder_key", Rarity = Rarity.Rare, Building = "powder_store", KeyName = "Blasting Store Key",
+                Place = "the powder store behind the bone gallery", About = "Bronze, so it makes no sparks. Somebody thought about this.",
+                Sell = 120, FromQuest = true },
+            new LockedRoom { Map = "mine", Key = "mine_lamp_key", Rarity = Rarity.Epic, KeyName = "Lamp Master's Key",
+                Place = "the lamp master's office in the lamp room", About = "On the tag, in small neat letters: please knock. O. Hale.",
+                Sell = 250, Huts = new[] { H(-61f, -49f, 180f), H(-53f, -42.5f, 180f) } },
+
             // ----- Checkpoint Zero -----
             new LockedRoom { Map = "checkpoint", Key = "checkpoint_hotel_key", Rarity = Rarity.Rare, Building = "caravan_hotel", KeyName = "Caravan Hotel Key",
                 Place = "the caravan hotel in the long queue", About = "Room 1 of 1. Breakfast not included.",

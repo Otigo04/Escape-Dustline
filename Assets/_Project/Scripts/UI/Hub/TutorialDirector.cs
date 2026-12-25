@@ -347,8 +347,8 @@ namespace Dustline.UI
                 case TutorialStep.Map:
                     bool large = screen.Hud.Minimap != null && screen.Hud.Minimap.BigOpen;
                     say = large
-                        ? "The green dot is your way out. Bosses show as red skulls, there is none here. Tap the map to close it"
-                        : "Your map: green dots are exits, red skulls are bosses. Tap it!";
+                        ? "The green dot is your way out. Bosses show as skulls, there is none here. Tap the map to close it"
+                        : "Your map: green dots are exits, skulls are bosses. Tap it!";
                     if (!large && screen.Hud.Minimap != null)
                         pointer.PointAt(screen.Hud.Minimap.Root);
                     break;

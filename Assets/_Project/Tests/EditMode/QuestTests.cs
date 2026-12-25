@@ -1427,6 +1427,11 @@ namespace Dustline.Tests
                     Assert.IsTrue(Dustline.Raid.CheckpointPlan.InMap(p.x, p.z), p.id);
                     continue;
                 }
+                if (p.map == "mine")
+                {
+                    Assert.IsTrue(Dustline.Raid.MinePlan.IsOpen(p.x, p.z, 1f), p.id);
+                    continue;
+                }
                 float half = p.map == "valeria" ? 56f : p.map == "suburbs" ? 80f
                     : p.map == "fields" ? Dustline.Raid.HarvestLayout.Half
                     : p.map == "depot" ? Dustline.Raid.DepotPlan.Half
@@ -1449,6 +1454,7 @@ namespace Dustline.Tests
                                 : place.map == "depot" ? QuestContentTests.DepotContainers().Select(c => c.at)
                                 : place.map == "forest" ? QuestContentTests.ForestContainers().Select(c => c.at)
                                 : place.map == "quarry" ? QuestContentTests.QuarryContainers().Select(c => c.at)
+                                : place.map == "mine" ? QuestContentTests.MineContainers().Select(c => c.at)
                                 : place.map == "harbor" ? Dustline.Raid.HarborLayout.Containers.Where(c => c.Level == place.floor && c.Variant == null).Select(c => new Vector2(c.X, c.Z))
                                 : place.map == "checkpoint" ? Dustline.Raid.CheckpointLayout.Containers.Where(c => c.Level == place.floor && c.Variant == null).Select(c => new Vector2(c.X, c.Z))
                                 : place.map == "oldtown" ? Dustline.Raid.OldTownLayout.Containers.Where(c => c.Level == place.floor && c.Variant == null).Select(c => new Vector2(c.X, c.Z))

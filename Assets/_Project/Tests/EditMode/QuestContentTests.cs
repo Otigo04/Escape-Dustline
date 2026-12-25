@@ -50,6 +50,8 @@ namespace Dustline.Tests
 
         internal static List<(string kind, Vector2 at)> HarborContainers() => ContainersOf("HarborLayout");
 
+        internal static List<(string kind, Vector2 at)> MineContainers() => ContainersOf("MineLayout");
+
         // Kind and place of the containers of a map that are there in every raid. Read by name, so the quests do not care
         // how the layout writes them down (Model or Kind, X and Z or At).
         static List<(string kind, Vector2 at)> ContainersOf(string layout)
@@ -125,6 +127,7 @@ namespace Dustline.Tests
             Drops("oldtown", OldTownContainers().Select(c => c.kind));
             Drops("checkpoint", CheckpointContainers().Select(c => c.kind));
             Drops("harbor", HarborContainers().Select(c => c.kind));
+            Drops("mine", MineContainers().Select(c => c.kind));
             Drops("industrial", IndustrialLayout.Containers.Where(c => string.IsNullOrEmpty(c.Variant)).Select(c => c.Kind));
 
             var config = Resources.Load<HubConfig>("HubConfig");
@@ -220,6 +223,7 @@ namespace Dustline.Tests
                 { "oldtown", OldTownContainers().Select(c => c.kind).ToList() },
                 { "checkpoint", CheckpointContainers().Select(c => c.kind).ToList() },
                 { "harbor", HarborContainers().Select(c => c.kind).ToList() },
+                { "mine", MineContainers().Select(c => c.kind).ToList() },
                 { "industrial", IndustrialLayout.Containers.Select(c => c.Kind).ToList() }
             };
             foreach (QuestDef q in pack.quests)
@@ -253,7 +257,7 @@ namespace Dustline.Tests
         }
 
         // What a good raid brings home (economy spec 13).
-        static int Income(string map) => map == "industrial" ? 1500 : map == "checkpoint" ? 1200 : map == "forest" ? 1000 : map == "oldtown" ? 900 : map == "harbor" ? 850 : map == "quarry" ? 800 : map == "suburbs" || map == "fields" || map == "depot" ? 650 : 250;
+        static int Income(string map) => map == "industrial" ? 1500 : map == "checkpoint" ? 1200 : map == "mine" ? 1100 : map == "forest" ? 1000 : map == "oldtown" ? 900 : map == "harbor" ? 850 : map == "quarry" ? 800 : map == "suburbs" || map == "fields" || map == "depot" ? 650 : 250;
 
         [Test]
         public void NoReward_IsWorthMoreThanTheWork()
@@ -272,7 +276,7 @@ namespace Dustline.Tests
 
                 var maps = all.SelectMany(o => o.maps.Count > 0 || string.IsNullOrEmpty(o.place) ? o.maps : new List<string> { pack.Place(o.place).map }).ToList();
                 if (maps.Count == 0)
-                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor" };
+                    maps = new List<string> { "valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor", "mine" };
                 int income = maps.Where(m => Map(m).UnlockLevel <= OfferedAt(q)).Max(Income);
                 int paid = q.reward.coins + (q.choices.Count > 0 ? q.choices.Max(c => c.reward.coins) : 0) + q.reward.items.Sum(i => Sell(i.item) * i.count);
                 float worth = goods * 1.5f + (raids > 0f ? Mathf.Max(1f, raids) * income : 0f);
@@ -695,6 +699,62 @@ namespace Dustline.Tests
             Assert.IsTrue(pack.Place("b_lamp").Contains(HarborPlan.LampSwitch.x, HarborPlan.LampSwitch.z));
         }
 
+        [Test]
+        public void Mine_GivesEveryTraderWork_AndTheLampmanIsADetour()
+        {
+            List<QuestDef> mine = pack.quests.Where(q => q.maps.Contains("mine")).ToList();
+            Assert.AreEqual(12, mine.Count);
+            foreach (string giver in QuestKinds.Givers)
+                Assert.IsTrue(mine.Exists(q => q.giver == giver && OfferedAt(q) == 20), $"{giver} has nothing there when the map opens");
+            foreach (QuestDef q in mine)
+            {
+                CollectionAssert.AreEqual(new[] { "mine" }, q.maps, q.id);
+                Assert.AreEqual(0, q.reward.crystals, q.id);
+                Assert.LessOrEqual(OfferedAt(q), 26, q.id);
+                foreach (QuestObjective o in All(q))
+                {
+                    if (o.kind == QuestKinds.Boss)
+                        Assert.AreEqual("the_lampman", o.target, q.id);
+                    if (o.kind == QuestKinds.Kill || o.kind == QuestKinds.Search || o.kind == QuestKinds.Extract || o.kind == QuestKinds.Fetch)
+                        CollectionAssert.AreEqual(new[] { "mine" }, o.maps, q.id);
+                    // 20 to 26 enemies, and none come later
+                    if (o.kind == QuestKinds.Kill)
+                        Assert.LessOrEqual(o.count, q.one_raid ? 6 : 8, q.id);
+                    // it is always night down there, so asking for it would only confuse
+                    Assert.IsFalse(o.cond.Contains("night") || o.cond.Contains("day"), q.id);
+                }
+            }
+            QuestDef last = mine.Find(q => q.id == "Q-MAIN-14-04");
+            Assert.IsFalse(WaitsFor(last, "Q-MAIN-14-05"));
+            Assert.IsFalse(All(last).Any(o => o.kind == QuestKinds.Boss));
+        }
+
+        [Test]
+        public void MinePlaces_AreOpenGround_InTheirChamber()
+        {
+            var zones = new Dictionary<string, MineZone>
+            {
+                { "m_lamp", MineZone.LampRoom }, { "m_grotto", MineZone.CrystalGrotto }, { "m_adit", MineZone.CrystalGrotto }, { "m_lake", MineZone.BlackLake },
+                { "m_chapel", MineZone.Chapel }, { "m_bones", MineZone.BoneGallery }, { "m_mill", MineZone.OreMill }, { "m_hall", MineZone.LiftHall },
+                { "m_exit_lift", MineZone.LiftHall }, { "m_exit_adit", MineZone.CrystalGrotto }
+            };
+            List<QuestPlace> places = pack.places.Where(p => p.map == "mine").ToList();
+            CollectionAssert.AreEquivalent(zones.Keys, places.Select(p => p.id));
+            foreach (QuestPlace p in places)
+            {
+                Assert.AreEqual(0, p.floor, p.id);
+                Assert.IsTrue(MinePlan.IsOpen(p.x, p.z, 1f), p.id);
+                MinePlan.Chamber c = MinePlan.Of(zones[p.id]);
+                Assert.Less(new Vector2((p.x - c.Center.x) / c.Radius.x, (p.z - c.Center.y) / c.Radius.y).magnitude, 1f, p.id);
+                // the Great Dark belongs to the Lampman
+                Assert.Greater(Vector2.Distance(new Vector2(p.x, p.z), new Vector2(MinePlan.BossHome.x, MinePlan.BossHome.z)), MinePlan.ArenaRadius + p.r, p.id);
+            }
+
+            Dictionary<string, Vector3> exits = MineTestLayout.Exits();
+            foreach (var (place, exit) in new[] { ("m_exit_lift", "mine_lift"), ("m_exit_adit", "mine_adit") })
+                Assert.IsTrue(pack.Place(place).Contains(exits[exit].x, exits[exit].z), $"{place} misses {exit} at {exits[exit]}");
+        }
+
         // Feedback 0.6.1: after three hours the player had the best guns and far too much money. Good gear comes late, a quest
         // hands out a few magazines and not a crate, and the coins are a help and no income.
         [Test]
@@ -722,7 +782,7 @@ namespace Dustline.Tests
         // Orhan's wish: on every map a few quests that are worth it for the reward alone (230 = the cheapest epic gun,
         // found gear sells for less since the feedback on 0.6.1). On the first map a rare gun: nothing epic before level 14.
         [Test]
-        public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor")] string map)
+        public void EveryMap_HasQuestsWithAPrize([Values("valeria", "suburbs", "fields", "industrial", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor", "mine")] string map)
         {
             int Prize(QuestDef q) => q.reward.items.Select(i => items.TryGet(i.item, out ItemDefinition item) ? item.SellValue : 0).DefaultIfEmpty(0).Max();
             List<string> prizes = pack.quests.Where(q => q.maps.Count == 1 && q.maps[0] == map && Prize(q) >= (map == "valeria" ? 100 : 230)).Select(q => q.id).ToList();
@@ -758,9 +818,9 @@ namespace Dustline.Tests
         [Test]
         public void PlacesWithAContainerToSearch_HaveOne()
         {
-            foreach (string map in new[] { "fields", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor" })
+            foreach (string map in new[] { "fields", "depot", "forest", "quarry", "oldtown", "checkpoint", "harbor", "mine" })
             {
-                List<(string kind, Vector2 at)> containers = map == "fields" ? FieldsContainers() : map == "depot" ? DepotContainers() : map == "forest" ? ForestContainers() : map == "quarry" ? QuarryContainers() : map == "oldtown" ? OldTownContainers() : map == "harbor" ? HarborContainers() : CheckpointContainers();
+                List<(string kind, Vector2 at)> containers = map == "fields" ? FieldsContainers() : map == "depot" ? DepotContainers() : map == "forest" ? ForestContainers() : map == "quarry" ? QuarryContainers() : map == "oldtown" ? OldTownContainers() : map == "harbor" ? HarborContainers() : map == "mine" ? MineContainers() : CheckpointContainers();
                 foreach (QuestDef q in pack.quests.Where(q => q.maps.Contains(map)))
                     foreach (QuestObjective o in All(q).Where(o => o.kind == QuestKinds.Search && !string.IsNullOrEmpty(o.place)))
                         Assert.IsTrue(containers.Exists(c => pack.Place(o.place).Contains(c.at.x, c.at.y)), $"{q.id}: no container in {o.place}");

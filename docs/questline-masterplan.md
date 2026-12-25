@@ -8,7 +8,7 @@ Dieser Plan beschreibt die Händler-Questlines, die Hauptstory und die wiederhol
 
 Diese Regeln gelten vor allem, was weiter unten steht. Coins, Items und XP in den Quest-Tabellen unten sind die alten Werte, es zählen die JSON-Dateien.
 
-- **Questlinien je Person.** Jeder Geber erzählt Geschichten, jede ist eine Linie aus 3 bis 11 Quests mit eigenem Namen (`Resources/Quests/quests.lines.json`, 68 Linien, davon zwei Abzweige zu einem Boss mit nur einer Quest; dort steht die Reihenfolge, `QuestPack.Link` macht daraus die `after`-Verbindungen). Wer eine Quest abgibt, bekommt von derselben Person sofort die nächste. Manche Quests öffnen dazu die Linie einer anderen Person; das steht als `after` an der ersten Quest dieser Linie.
+- **Questlinien je Person.** Jeder Geber erzählt Geschichten, jede ist eine Linie aus 3 bis 11 Quests mit eigenem Namen (`Resources/Quests/quests.lines.json`, 70 Linien, davon drei Abzweige zu einem Boss mit nur einer Quest; dort steht die Reihenfolge, `QuestPack.Link` macht daraus die `after`-Verbindungen). Wer eine Quest abgibt, bekommt von derselben Person sofort die nächste. Manche Quests öffnen dazu die Linie einer anderen Person; das steht als `after` an der ersten Quest dieser Linie.
 - **Was offen ist** (`QuestBook.UpdateOpen`). Höchstens 5 Quests insgesamt (`MaxOpen`), 2 je Person (`MaxPerGiver`), 1 je Linie. Mara hat immer einen Schritt der Hauptstory offen, wenn es einen gibt. Fehlt für den nächsten Schritt Level, Rang oder die Quest eines anderen, pausiert die Linie, sagt das in einer Zeile und geht von selbst weiter. Neue Linien beginnen nur, wenn höchstens eine Quest übrig ist, dann bis 3 offen sind (`WaveSize`): Das ist die alte Wellenregel als Sicherheit. Alte Spielstände behalten jede angebotene, laufende und fertige Quest; Neues kommt erst, wenn Platz ist. Probelauf über 60 Raids: `QuestPaceTests`.
 - **Reihenfolge.** `QuestLines` sortiert alle Quests nach Map-Freischaltung, Map, Level und Kapitel. `after`, Rang und Level gelten weiter, und keine Quest schickt auf eine gesperrte Map. Neue Quests müssen in eine Linie eingetragen werden; geheime stehen in keiner. `python3 tools/quest_audit.py` prüft das, `--lines` zeigt alle Linien mit Leveln.
 - **Markierungen im Raid** nur für verfolgte Quests, die erste davon groß.
@@ -87,7 +87,7 @@ Der Plan umfasst **4 Händler mit 248 Story-Quests in 58 Kapiteln, 56 Hauptstory
 | Objekt | Schema | Beispiel |
 | --- | --- | --- |
 | Händler | Stock-ID aus dem Spiel, Kürzel `QM`, `WD`, `AD`, `SD` (später `ZEI`, `FOR`) | `weapon_dealer`, `WD` |
-| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `fields`, `industrial`, `depot`, `forest`, `quarry`, `oldtown`, `checkpoint` |
+| Map | ID aus `RaidMaps` | `valeria`, `suburbs`, `fields`, `industrial`, `depot`, `forest`, `quarry`, `oldtown`, `checkpoint`, `harbor`, `mine` |
 | Quest | `Q-<KÜRZEL>-<KAPITEL>-<NR>` | `Q-WD-02-02` |
 | Hauptstory-Quest | `Q-MAIN-<AKT>-<NR>` | `Q-MAIN-3-02` |
 | Wiederholbare Quest | `R-<KÜRZEL>-<NR>`, `R-WEEK-<NR>` | `R-QM-01` |
@@ -145,8 +145,9 @@ Quests benutzen nur Orte, die es in den Map-Specs gibt.
 | `oldtown` | Old Tungelheim | schwer | Stadttor, Stierbrunnen, Bäckerei, Puppendoktor, Taubenschläge, Uhrmacher, Druckerei, Kräutergarten auf dem Dach, alte Tram, Theater, Bahnsteig im Tunnel, Ratssaal, drei Stundentüren (Liste mit Punkten in 10.13), Ausgänge City Gate, Last Line, Tower Rope | im Bau (`docs/superpowers/specs/2026-12-23-old-tungelheim-design.md`) |
 | `checkpoint` | Checkpoint Zero | schwer | die Schlange, Schulbus, Feldküche, Zollhalle, Abschlepphof mit Gepäckkarussell, Zellen, Funkraum und Wehrgang in der Mauer, Panzerwrack im Mohn, The Eye, weiße Linie, Café, Gästehaus, Kapelle (Liste mit Punkten in 10.14), Ausgänge The Way Back, River Boat, Border House (nur mit Visum) | im Bau (`docs/superpowers/specs/2026-12-23-checkpoint-zero-design.md`) |
 | `harbor` | Rust Harbor | schwer | Fischmarkt, Pfahldorf, Leuchtturm, Karaokebar, Hotel, Seemannskirche, Aquarium, Boxtown, Laderaum und Brücke der MS Halden, Kasino, Helling, Wracks, Sardinenfabrik, Obsthalle, Baumhaus (Liste mit Punkten in 10.16), Ausgänge Harbor Road, Night Submarine, Pilot Boat (nur bei brennendem Leuchtturm) | im Bau (`docs/superpowers/specs/2026-12-23-rust-harbor-design.md`) |
+| `mine` | Hollow Mine | sehr schwer | Lampenraum, Kristallgrotte mit altem Stollen, schwarzer See, Kapelle der heiligen Barbara, Knochengalerie, Pochwerk, Aufzughalle (Liste mit Punkten in 10.17), eine Ebene; Ausgänge The Lift (laut), Old Adit, Drainage Tunnel | spielbar (`docs/superpowers/specs/2026-12-25-hollow-mine-design.md`) |
 
-Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10, Depot 12, Kestrel Quarry 14, Rust Harbor 15, Old Tungelheim 17, Blackpine Forest 18, Checkpoint Zero 22 (dazu `Q-MAIN-4-03`). Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die zwei übrigen Maps (Hollow Mine, Signal Mountain) haben noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Signal Mountain in Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
+Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsichtbar, bis die Map spielbar ist. Seit der Weltkarte (`RaidMaps.cs`, `docs/karten-plan.md`) **öffnen die Maps nach Level**: Valeria 1, Suburbs 4, Harvest Fields 7, Industrial 10, Depot 12, Kestrel Quarry 14, Rust Harbor 15, Old Tungelheim 17, Blackpine Forest 18, Hollow Mine 20, Checkpoint Zero 22 (dazu `Q-MAIN-4-03`). Jede Quest mit einer Map trägt deshalb mindestens deren Level als `level`; `QuestContentTests` prüft das. Die letzte übrige Map (Signal Mountain) hat noch keine Szene: Keine Quest darf sie verlangen, Texte dürfen auf sie hinweisen (Akt VI). `UNLOCK_ZONE` gibt es weiterhin nicht.
 
 ### 2.4 Bosse
 
@@ -161,6 +162,7 @@ Quests, die Industrial brauchen, tragen das Zeichen **[IND]** und bleiben unsich
 | **The Bullnuss** (eiserne Nuss an der Ankerkette, rennt in Säulen und ist dann benommen, schlägt die gefallene Glocke, wirft Leute hinaus) | Old Tungelheim, Ratssaal | keins, er ruft nie Hilfe | The Bullnuss Helmet | Akt XI, Weapon Dealer und Armor Dealer Kapitel 14; war Kraftmensch und Türsteher Bruno Nussbaum (10.13) |
 | **Paulingo** (1750 LP, Phasen bei 65 % und 30 %; wirft Molotows, legt Benzinspuren, schwingt den Beutesack, ruft den Fluchtwagen; je weniger Leben, desto schneller und stärker; Flasche aus der Hand schießen, vier Hydranten löschen) | Checkpoint Zero, Zero Plaza | kleine Maskierte (`matchstick`), höchstens drei zugleich und acht im Kampf | Paulingo's Mask | Akt XII (Abzweig `Q-MAIN-12-07`), Weapon Dealer Kapitel 15; ein Bankräuber (10.14) |
 | **The Dschungelmungel** (1550 LP, Phasen bei 66 % und 33 %; Kokosnüsse, Sturmlauf, Lianen, Wurzeln, Bananenschalen; sein Papagei sagt jeden Angriff an und lügt zuletzt manchmal; die Riesenblume Old Gertrude verschluckt ihn, wenn man ihn hineinlockt) | Rust Harbor, Lichtung im Dschungel | keins | The Mungel Mask | Akt XIII (Abzweig `Q-MAIN-13-07`), Weapon Dealer Kapitel 17; war der Schiffskoch Manfred Ungel (10.16) |
+| **The Lampman** (Salven aus dem Maschinengewehr mit ruhigen Phasen dazwischen, Laser aus der großen Lampe, Artillerie von oben; bei 50 % ETERNAL DEATH: es wird dunkel, dreimal zielt er 5 Sekunden, nur hinter einem Stein überlebt man) | Hollow Mine, The Great Dark | keins | The Lampman's Lantern | Akt XIV (Abzweig `Q-MAIN-14-05`); war der Lampenmeister Osric Hale (10.17) |
 | **The Foreman** (Phasen, ruft Verstärkung, Ofen als Gefahrenzone) | Industrial, Schmelze | Elite-Raider | Foreman's Master Key, Rivet Cannon und Welding Mask (5 %) | Akt IV, Weapon Dealer Kapitel 5 |
 
 ### 2.5 Weltzustands-Flags
@@ -414,7 +416,7 @@ Die Wirtschaft hat Vorrang. Dieses Kapitel sagt nur, welches Katalog-Item welche
 | Markierungsspray, Funkmarker, Bolzenschneider, Dosimeter, Gasmaske | entfällt | `PLACE` und `VISIT` brauchen kein Werkzeug; `lockpick_set` übernimmt Schlösser |
 | Händler-Abzeichen | Kosmetik und Titel | über den Tailor |
 
-### 5.2 Neue Questitems (36)
+### 5.2 Neue Questitems (39)
 
 Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`), im Katalog und in der Icon-Liste. Seltenheit gibt die Farbe des Rahmens an, hat aber keinen Wert.
 
@@ -456,6 +458,9 @@ Diese Items sind neu und stehen in `tools/economy/data2.js` (Kategorie `Quest`),
 | `q_class_register` | Class Register | 1x1 | Uncommon | Checkpoint Zero, Schulbus | `Q-MAIN-12-02` |
 | `q_name_book` | Albin's Name Book | 1x1 | Rare | Checkpoint Zero, Zollhalle | `Q-MAIN-12-03` |
 | `q_morning_tape` | Morning Tape | 1x1 | Rare | Checkpoint Zero, Funkraum in der Mauer; in `Q-MAIN-12-06` ausgegeben | `Q-MAIN-12-04`, `Q-MAIN-12-06` |
+| `q_shift_book` | Shift Book | 1x1 | Uncommon | Hollow Mine, Lampenraum | `Q-MAIN-14-01` |
+| `q_miner_tags` | Bundle of Miner's Tags | 1x1, 4 je Stapel | Rare | Hollow Mine, See, Kapelle, Knochengalerie, Pochwerk; in `Q-MAIN-14-04` ausgegeben | `Q-MAIN-14-02`, `Q-MAIN-14-04` |
+| `q_tag_one` | Tag Number One | 1x1 | Rare | wird nur ausgegeben | `Q-MAIN-14-04` |
 
 Die Gemini-Motive stehen in `tools/economy/motifs.js`, die Liste in `Icon Dump/Anforderungen/ICON-LISTE-WIRTSCHAFT.md` (Paket P5).
 
@@ -1175,7 +1180,7 @@ Kapitel 15 gehört den kleinen Geschichten (10.15). Münzen im Aquariumbecken, d
 | `Q-SD-16-04` | The Fourth Sardine | 21 | `b_factory` 10 s halten; 4 Container durchsuchen in `b_cannery` | 200 Coins, XP XL, Gold Bar | `Q-SD-16-03` |
 | `Q-SD-16-05` | Thursday, Ten O'Clock | 24 | `b_church` 10 s halten nachts; 4 Veteranen oder Champions; extrahieren bei brennendem Leuchtturm – alles in einem Raid | 900 Coins, XP Boss + 2000, Jeweled Egg, Pearl Necklace, Titel „Keeper of the Light“ | `Q-SD-16-04`, `Q-MAIN-13-05` |
 
-## 10. Hauptstory – „Die Dustline“ (13 Akte, 63 Quests)
+## 10. Hauptstory – „Die Dustline“ (14 Akte, 68 Quests)
 
 Die Hauptstory verbindet die vier Händler-Linien mit Mara und den drei Bossen. Der rote Faden: Die Raider sind keine zufälligen Banden. Auf Befehlsblättern mit einem Nietenkopf-Stempel steht eine Hand, die den Scrap Warlord, den Block Captain und alles dahinter führt. Der Läufer folgt den Blättern von Map zu Map bis zur Schmelze. Am Ende entscheidet er, wem die Beute des Foreman nützen soll.
 
@@ -1709,6 +1714,57 @@ Ein Nebenakt wie VII bis XI: Er hängt nur an `Q-MAIN-1-02`. Er erzählt von ein
 | `b_exit_pilot` | the Pilot Boat | (-92; 20) r 8 | 0 | `Q-MAIN-13-06` |
 | `b_exit_sub` | the Night Submarine | (-107; -48) r 8 | 0 | `Q-AD-17-04` |
 
+### 10.17 Akt XIV – „Einundvierzig“ (Hollow Mine, Level 20 bis 25)
+
+Ein Nebenakt wie VII bis XIII: Er hängt nur an `Q-MAIN-1-02`. Er erzählt von einer Nachricht, die niemand überbracht hat, weil jeder dachte, ein anderer tut es. Daten: `Resources/Quests/quests.mine.json`.
+
+**Was war.** Osric Hale war dreißig Jahre lang Lampenmeister. Am Tag der Räumung blieb der Aufzug stehen. In seinem Schichtbuch stehen einundvierzig Leute unter „hinunter“, in der Spalte „herauf“ steht nichts, und darunter: „Going down to fetch them. Back for supper. O. Hale.“ Die Marken der einundvierzig hängen in vier ordentlichen Bündeln in den Kammern: Sie klappern beim Laufen. An der Wand des alten Stollens steht mit Kreide: „41 of 41. All out. Somebody tell Osric.“ Alle waren draußen. Gesagt hat es ihm niemand.
+
+**Der Schluss.** Mara poliert die Marken und lässt eine neue stanzen, die Nummer eins: Osric gab jedem eine und hatte selbst nie eine, darum fiel nie auf, dass er fehlt. Der Läufer hängt sie an sein Brett und läutet den Aufzug. In der Nacht steht ein Licht oben am Förderturm und geht am Morgen wieder hinunter. „Thirty years of habit. But he took his break.“
+
+**The Lampman** ist Osric Hale. Er ist kein Böser, er macht Feierabend-Zählung. Wer eine Lampe trägt, gehört zu seinen Leuten; wer keine Marke hat, ist ein Dieb. Nach dem Kampf fragt er den Läufer nach seiner Nummer: „Forty-two.“ Er kommt wieder, darum darf man ihn mehrmals besiegen.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-MAIN-14-01` | Sign Here for a Lamp | 20 | `m_lamp` 10 s halten; `q_shift_book` in `m_lamp` bergen | 340 Coins, XP XL | `Q-MAIN-1-02` |
+| `Q-MAIN-14-02` | Forty-One Hooks | 21 | 4× `q_miner_tags` in `m_lake`, `m_chapel`, `m_bones`, `m_mill` bergen | 420 Coins, XP XL | `Q-MAIN-14-01` |
+| `Q-MAIN-14-03` | The Other Way Out | 22 | in `m_adit` die Kreide an der Wand lesen; extrahieren über `m_exit_adit` | 480 Coins, XP XL | `Q-MAIN-14-02` |
+| `Q-MAIN-14-04` | Somebody Tell Osric | 25 | 4× `q_miner_tags` und 1× `q_tag_one` in `m_lamp` aufhängen; extrahieren über `m_exit_lift` | 1100 Coins, XP Boss + 1000, Grinder LMG, Titel „Number Forty-Two“ | `Q-MAIN-14-03` |
+| `Q-MAIN-14-05` | The Lampman | 23 | The Lampman besiegen | 620 Coins, XP Boss | `Q-MAIN-14-02` |
+
+`Q-MAIN-14-05` ist ein Abzweig nach `Q-MAIN-14-02` mit eigener Linie (`mara_lampman`). Das Finale (`Q-MAIN-14-04`) hängt nicht daran.
+
+**Händler.** Die sieben Händler-Quests stehen nicht in eigenen Linien, sondern in den langen Linien ab Level 14 bis 22, die über mehrere Karten laufen (`qm_vest`, `wd_strong`, `ad_wall`, `sd_museum`). So bleibt es bei einer Quest je Linie und höchstens zwei je Person.
+
+| Quest | Name | ab Level | Aufgabe | Belohnung | nach |
+| --- | --- | --- | --- | --- | --- |
+| `Q-QM-17-01` | Bad Air | 20 | `m_lake` 15 s halten; 10 Behälter durchsuchen | 380 Coins, XP XL, 4× Healing Salve | `Q-QM-06-03` |
+| `Q-QM-17-02` | Three Candles | 22 | 3× Candle in `m_chapel` anzünden; dort 20 s halten | 340 Coins, XP XL, 2× Iron Stim | `Q-QM-17-01` |
+| `Q-WD-18-01` | Dark Beer | 20 | 8 Gegner | 420 Coins, XP XL, 30× Ammo Rifle AP | `Q-WD-07-01` |
+| `Q-WD-18-02` | Going Up | 23 | **ein Raid:** 4 Veteranen oder Champions, extrahieren über `m_exit_lift` | 60 Coins, XP XL, Harvester LMG | `Q-WD-07-02` |
+| `Q-AD-18-01` | What Holds the Roof | 20 | `m_bones` und `m_mill` je 10 s halten | 340 Coins, XP XL, Blasting Store Key | – |
+| `Q-AD-18-02` | Hold the Hall | 23 | 6 Raider in `m_hall` | 260 Coins, XP XL, Night Ops Helmet | `Q-AD-07-01` |
+| `Q-SD-17-01` | It Only Knows One Note | 20 | den größten Kristall in `m_grotto` ansehen; 8 Behälter durchsuchen | 180 Coins, XP XL, Singing Crystal | `Q-SD-06-02` |
+
+**Regeln hier.** Es ist immer Nacht: Keine Quest fragt nach `night` oder `day`. Ereignisse sind gewürfelt, darum verlangt keine Quest eines. Es gibt keine neuen Bedingungen. Der Kampfplatz (Great Dark) und die zwei verschlossenen Räume haben keinen Quest-Ort.
+
+**Neu im Kanon:** der Armor Dealer hat den Schlüssel zum Pulverlager, weil der Sprengmeister ihn bei der Polizei abgab (`Q-AD-18-01`), und saß in der letzten Woche mit elf Mann und einer Lampe in der Mine (`Q-AD-18-02`); in der Kapelle brennen frische Kerzen, von wem, bleibt offen (`Q-QM-17-02`).
+
+**Quest-Orte in der Hollow Mine** (`quests.places.json`, alle Ebene 0; `QuestContentTests` prüft gegen `MinePlan`):
+
+| ID | Ort | Punkt (x; z) | Benutzt von |
+| --- | --- | --- | --- |
+| `m_lamp` | the lamp room | (-56; -46) r 8 | `Q-MAIN-14-01`, `Q-MAIN-14-04` |
+| `m_grotto` | the crystal grotto | (50; -47) r 7 | `Q-SD-17-01` |
+| `m_adit` | the Old Adit | (60; -48) r 6 | `Q-MAIN-14-03` |
+| `m_lake` | the shore of the black lake | (-41; -3) r 6 | `Q-MAIN-14-02`, `Q-QM-17-01` |
+| `m_chapel` | the chapel of Saint Barbara | (50; -6) r 7 | `Q-MAIN-14-02`, `Q-QM-17-02` |
+| `m_bones` | the bone gallery | (-14; 40) r 8 | `Q-MAIN-14-02`, `Q-AD-18-01` |
+| `m_mill` | the ore mill | (-52; 50) r 8 | `Q-MAIN-14-02`, `Q-AD-18-01` |
+| `m_hall` | the lift hall | (0; 2) r 13 | `Q-AD-18-02` |
+| `m_exit_lift` | the Lift | (2; 8) r 8 | `Q-MAIN-14-04`, `Q-WD-18-02` |
+| `m_exit_adit` | the Old Adit | (62; -48) r 8 | `Q-MAIN-14-03` |
+
 ## 11. Wiederholbare Quests und Events
 
 Wiederholbare Aufträge halten das Spiel nach den Questlines am Laufen. Sie sind kein Ersatz für das Tagesgesuch der Händler (Spec 8.3): Das Tagesgesuch ist ein besserer Preis, die Aufträge hier sind Aufgaben. Alles wird offline mit dem Datum als Seed gewürfelt.
@@ -1877,7 +1933,7 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 | 20 bis 29 | 750 bis 4000 | XL bis Boss (Finale + 4000) | Epic, ab Level 28 Legendary |
 | 30 bis 38 | 750 bis 6500 | Boss (Finale + 4000 oder + 8000) | Legendary und Titel |
 
-- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields und Depot wie Suburbs 650, Kestrel Quarry 800, Rust Harbor 850, Old Tungelheim 900, Blackpine Forest 1000, Checkpoint Zero 1200). Ein Falkenversteck oder ein Container hinter einer Stundentür zählt als ein ganzer Raid.
+- Eine Belohnung (Coins plus Verkaufswert der Items) ist nie mehr wert als die Arbeit: Abgaben mal 1,5, dazu geschätzte Raids mal Raid-Ertrag der Map (250 / 650 / 1500, Harvest Fields und Depot wie Suburbs 650, Kestrel Quarry 800, Rust Harbor 850, Hollow Mine 1100, Old Tungelheim 900, Blackpine Forest 1000, Checkpoint Zero 1200). Ein Falkenversteck oder ein Container hinter einer Stundentür zählt als ein ganzer Raid.
 - Keine Kristalle: Die 110 sind mit 108 praktisch vergeben.
 - Jedes verlangte Item fällt auf einer offenen Map oder steht bei einem Händler, dessen Rang mit dem Level der Quest erreichbar ist.
 
@@ -1885,14 +1941,14 @@ Zum Vergleich: Ein Raid bringt auf Valeria 120 bis 250 Coins, auf den Suburbs 30
 
 | Bereich | Quests |
 | --- | --- |
-| Quartermaster | 68 (18 + 10 + 3 + 4 + 3 + 4 + 4 + 4 + 5 + 5 Runden + 8 Geschichten) |
-| Weapon Dealer | 78 (20 + 12 + 3 + 3 + 3 + 5 + 5 + 6 + 6 + 8 Runden + 7 Geschichten) |
-| Armor Dealer | 76 (17 + 13 + 4 + 4 + 4 + 5 + 5 + 5 + 5 + 7 Runden + 7 Geschichten) |
-| Scrap Dealer | 77 (18 + 11 + 4 + 4 + 4 + 4 + 4 + 4 + 5 + 11 Runden + 8 Geschichten) |
-| Hauptstory | 63 (14 + 6 + 6 + 5 + 6 + 6 + 6 + 7 + 7) |
+| Quartermaster | 70 (18 + 10 + 3 + 4 + 3 + 4 + 4 + 4 + 5 + 5 Runden + 8 Geschichten + 2 Mine) |
+| Weapon Dealer | 80 (20 + 12 + 3 + 3 + 3 + 5 + 5 + 6 + 6 + 8 Runden + 7 Geschichten + 2 Mine) |
+| Armor Dealer | 78 (17 + 13 + 4 + 4 + 4 + 5 + 5 + 5 + 5 + 7 Runden + 7 Geschichten + 2 Mine) |
+| Scrap Dealer | 78 (18 + 11 + 4 + 4 + 4 + 4 + 4 + 4 + 5 + 11 Runden + 8 Geschichten + 1 Mine) |
+| Hauptstory | 68 (14 + 6 + 6 + 5 + 6 + 6 + 6 + 7 + 7 + 5) |
 | Boss-Aufträge `Q-IND` | 3 |
 | Geheimquests | 3 |
-| **Summe fest** | **368** |
+| **Summe fest** | **380** |
 | Tägliche Aufträge (Pool) | 9 |
 | Wöchentliche Aufträge (Pool) | 5 |
 | Events (Vorlagen) | 3 |
@@ -1920,6 +1976,7 @@ Von den alten Quests brauchen die Industrial Zone: `Q-WD-05-01` bis `05-03`, `Q-
 ### 14.4 Stand der Items in der Wirtschaft
 
 - Je drei Questitems der Harvest Fields, des Depots, des Blackpine Forest, der Kestrel Quarry, von Old Tungelheim, von Checkpoint Zero und von Rust Harbor kommen mit ihrer Map dazu. Die von Depot, Forest, Quarry, Old Tungelheim, Checkpoint Zero und Rust Harbor stehen samt den Boss-Trophäen bisher nur in `EconomyContent.cs`, noch nicht in `tools/economy/data.js` und `data2.js`: Vor dem nächsten Lauf von `gen-cs.js` müssen sie dort nachgetragen werden, sonst gehen sie verloren.
+- Hollow Mine: drei Questitems, die Trophäe `lampman_lantern` und zwei Waren (`carbide_lamp`, `singing_crystal`) stehen ebenfalls nur in `EconomyContent.cs`.
 - Die ersten 18 Questitems (5.2) stehen in `tools/economy/data2.js` (Kategorie `Quest`, Status „neu“), im Katalog (`docs/wirtschaft-katalog.md`) und in der Icon-Liste (Paket P5, 18 neue Motive in `motifs.js`).
 - Alles andere sind Katalog-Items. Es wurden keine Items der Wirtschaft verändert.
 - Die Wirtschafts-Invarianten bleiben grün (`node tools/economy/validate.js`): Questitems haben Preis 0 und fallen aus den Preisprüfungen.

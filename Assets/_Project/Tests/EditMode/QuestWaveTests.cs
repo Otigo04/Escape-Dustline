@@ -446,7 +446,7 @@ namespace Dustline.Tests
             foreach (Storyline line in pack.lines)
             {
                 // the detour to a boss is a line of its own
-                if (line.id != "mara_mungel" && line.id != "mara_paulingo")
+                if (line.id != "mara_mungel" && line.id != "mara_paulingo" && line.id != "mara_lampman")
                     Assert.That(line.quests.Count, Is.InRange(3, 12), line.id);
                 Assert.LessOrEqual(line.name.Length, 24, line.id + ": the name has to fit beside the dots");
             }

@@ -8,7 +8,7 @@ namespace Dustline.UI
 {
     // The raid minimap (UI Toolkit, styles in code): a small player-centered window at the top right and, on a tap,
     // the whole map large in the middle. Shows the player, where he looks, the exits (grey while closed) and where the
-    // bosses are (a red skull at their home, once met it goes with them, BossMark) and the open spots of the tracked quests (a yellow "!",
+    // bosses are (a skull at their home, red while the player sees the boss, grey otherwise, BossMark) and the open spots of the tracked quests (a yellow "!",
     // QuestRaidDirector.Waypoints) and the locked rooms (LockMark: on the small map only those he has the key for); never other enemies or loot.
     // The picture is baked in the editor (Dustline > Bake Minimaps), so the map costs no extra camera at runtime.
     public class MinimapView
@@ -330,7 +330,7 @@ namespace Dustline.UI
                 dot.style.opacity = (clamped ? 0.75f : 1f) * StoreyOpacity(zoneAt);
             }
 
-            MeetBosses();
+            LookForBosses();
             for (int i = 0; i < bossMarks.Length; i++)
             {
                 VisualElement skull = smallBosses[i];
@@ -338,6 +338,8 @@ namespace Dustline.UI
                 skull.style.display = bigBosses[i].style.display = alive ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!alive)
                     continue;
+                ((SkullMark)skull).Show(bossMarks[i].Seen);
+                ((SkullMark)bigBosses[i]).Show(bossMarks[i].Seen);
                 Vector2 b = MinimapMath.WorldToMap(bossAt, center, size, data.Yaw);
                 var offset = new Vector2((b.x - p.x) * smallMapPx, -(b.y - p.y) * smallMapPx);
                 offset = MinimapMath.ClampToSquare(offset, half - Skull * 0.5f - 2f, out bool clamped);
@@ -367,19 +369,16 @@ namespace Dustline.UI
             }
         }
 
-        // His transform is where he really is, also while he jumps, dives or hides: only his looks and his Health switch off.
         bool BossShown(int i, out Vector3 at)
         {
             at = default;
             Dustline.Enemies.RangedEnemy boss = bosses[i];
             if (boss == null || boss.Health == null || boss.Health.IsDead)
                 return false;
-            Vector3 feet = boss.transform.position;
-            feet.y = Storeys.Feet(boss.transform);
-            return MarkAt(bossMarks[i].At(feet), false, out at);
+            return MarkAt(bossMarks[i].Home, false, out at);
         }
 
-        void MeetBosses()
+        void LookForBosses()
         {
             if (Time.unscaledTime < nextBossScan)
                 return;
@@ -387,8 +386,8 @@ namespace Dustline.UI
             for (int i = 0; i < bossMarks.Length; i++)
             {
                 Dustline.Enemies.RangedEnemy boss = bosses[i];
-                if (!bossMarks[i].Met && boss != null && boss.Health != null)
-                    bossMarks[i].Notice(boss.IsEngaged, boss.Health.Fraction < 1f, InSight(boss));
+                // whoever has dived or vanished switches his Health off
+                bossMarks[i].Seen = boss != null && boss.Health != null && boss.Health.enabled && !boss.Health.IsDead && InSight(boss);
             }
         }
 
@@ -710,6 +709,11 @@ namespace Dustline.UI
                 foreach (Vector3 desk in CheckpointPlan.VisaDesks)
                     marks.Add(new EventMark("Exit visa" + BorderStorey(desk), () => !VisaDesk.Granted, () => desk, true));
             }
+            MineDirector mine = MineDirector.Current;
+            if (mine != null)
+                foreach (MineEvent kind in System.Enum.GetValues(typeof(MineEvent)))
+                    if (MineEventPlan.MapLabel(kind) != "")
+                        marks.Add(new EventMark(MineEventPlan.MapLabel(kind), () => mine.IsRunning(kind), () => mine.PlaceOf(kind)));
             // Valeria and the Suburbs
             PlaceDirector place = PlaceDirector.Current;
             if (place != null)
@@ -780,7 +784,7 @@ namespace Dustline.UI
                 // the directors create themselves when the scene has loaded, maybe after this view
                 if ((PlaceDirector.Current == null || PlaceDirector.Current.Count == 0) && HarvestDirector.Current == null && IndustrialDirector.Current == null && DepotDirector.Current == null && ForestDirector.Current == null &&
                     (QuarryDirector.Current == null || QuarryDirector.Current.Blasts == null) &&
-                    CheckpointDirector.Current == null && (HarborDirector.Current == null || HarborPaths.Current == null) &&
+                    CheckpointDirector.Current == null && MineDirector.Current == null && (HarborDirector.Current == null || HarborPaths.Current == null) &&
                     (OldTownDirector.Current == null || OldTownPaths.Current == null || OldTownPaths.Current.Doors.Count == 0))
                     return;
                 events = EventsHere();
@@ -986,17 +990,31 @@ namespace Dustline.UI
             e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = radius;
         }
 
-        // A small red skull: round head, jaw, two dark eyes.
+        static readonly Color BossUnseen = new Color(0.68f, 0.68f, 0.7f);
+
+        public static Color SkullColor(bool seen) => seen ? BossColor : BossUnseen;
+
+        // A small skull: round head, jaw, two dark eyes. Red while the player has the boss in view, grey otherwise.
         sealed class SkullMark : VisualElement
         {
+            bool seen;
+
             public SkullMark() => generateVisualContent += Draw;
+
+            public void Show(bool inView)
+            {
+                if (inView == seen)
+                    return;
+                seen = inView;
+                MarkDirtyRepaint();
+            }
 
             void Draw(MeshGenerationContext ctx)
             {
                 Rect r = contentRect;
                 float w = r.width, h = r.height;
                 Painter2D p = ctx.painter2D;
-                p.fillColor = BossColor;
+                p.fillColor = SkullColor(seen);
                 p.strokeColor = new Color(0.15f, 0.02f, 0.02f);
                 p.lineWidth = 2f;
                 p.BeginPath();

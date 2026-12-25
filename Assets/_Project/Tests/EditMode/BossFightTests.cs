@@ -194,8 +194,12 @@ namespace Dustline.Tests
         [Test]
         public void Captain_LeavesGapsAndTime()
         {
-            // walking on is enough to leave a shell's ring, and the gaps of the volley fit a body at 8 m
-            Assert.Greater((CaptainPlan.ShellWarn - 0.4f) * 4f, CaptainPlan.ShellRadius + 0.35f);
+            // a dodge (6 m/s for 0.6 s) after 0.4 s leaves a shell's ring, and so does whoever is walking already; the gaps of
+            // the volley fit a body at 8 m
+            float outside = CaptainPlan.ShellRadius + 0.35f;
+            Assert.Less(0.4f + 0.6f, CaptainPlan.ShellWarn);
+            Assert.Greater(0.6f * 6f, outside);
+            Assert.Greater(CaptainPlan.ShellWarn * 4f * World.Pace.Walk, outside);
             for (int phase = 0; phase < 3; phase++)
                 Assert.Greater(8f * CaptainPlan.HalfGap(CaptainPlan.Bullets(phase)) * 2f * Mathf.Deg2Rad, 0.85f, $"phase {phase}");
         }

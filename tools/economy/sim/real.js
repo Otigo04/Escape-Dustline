@@ -3,12 +3,16 @@
 // und druckt Level, Münzen, Metall und Ausrüstung nach 5/10/20/25/30/50/100 Raids. Vorher = Git-Stand, nachher = Arbeitsstand. Dauer: Sekunden.
 // Verlust beim Tod: Zahlen aus Profile/GearLoss.cs. Weitere Tabellen: ohne Verlust, und beides mit 30 % Toden.
 // "Vorher" trifft das Level des Testers (0.6.1: 20 Raids, 17 Bosse, Level 20, 52.000 Loot-Wert, 31.766 Münzen in der Hand).
-const { load } = require('./assets.js');
+const fs = require('fs'), path = require('path');
+const { load, REPO } = require('./assets.js');
 
 const MAPS = [['valeria', 'Raid', 'CorpseWarlord'], ['suburbs', 'Raid_Suburbs', 'CorpseCaptain'], ['fields', 'Raid_Harvest', 'CorpseReaper'],
   ['industrial', 'Raid_Industrial', 'CorpseForeman'], ['depot', 'Raid_Depot', 'CorpseSwitchman'], ['quarry', 'Raid_Quarry', 'CorpsePowderman'],
   ['harbor', 'Raid_Harbor', 'CorpseDschungelmungel'], ['oldtown', 'Raid_OldTown', 'CorpseBullnuss'], ['forest', 'Raid_Forest', 'CorpsePoacher'],
-  ['checkpoint', 'Raid_Checkpoint', 'CorpsePaulingo']];
+  ['mine', 'Raid_Mine', 'CorpseLampman'],
+  ['checkpoint', 'Raid_Checkpoint', 'CorpsePaulingo']]
+  // eine Karte, deren Szene oder Boss-Leiche noch nicht gebaut ist, zählt nicht mit
+  .filter(m => fs.existsSync(path.join(REPO, `Assets/_Project/Scenes/${m[1]}.unity`)) && fs.existsSync(path.join(REPO, `Assets/_Project/ScriptableObjects/Containers/Container_${m[2]}.asset`)));
 
 // ----- Annahmen (alles andere kommt aus dem Projekt) -----
 const ASSUME = {
