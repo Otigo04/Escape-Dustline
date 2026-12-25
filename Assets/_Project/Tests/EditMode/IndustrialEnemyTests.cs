@@ -21,6 +21,22 @@ namespace Dustline.Tests
 
         static char Code((string prefab, EnemyTier tier) pick) => (char)('A' + Array.IndexOf(EnemyRoster.Regular, pick.prefab) * 3 + (int)pick.tier);
 
+        // The bot at the Foreman hit the Loader with 70 of 306 rounds: he stood behind the casting line and shot over it.
+        [Test]
+        public void ABigEnemy_ShootsOnlyOverWhatThePlayerCanShootOver()
+        {
+            const float castingLine = 1.1f, player = 1.08f;
+            foreach (string name in new[] { EnemyRoster.Loader, EnemyRoster.Tank })
+            {
+                float scale = AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyRoster.PrefabFolder}/{name}.prefab").transform.localScale.y;
+                Vector3 middle = Vector3.up * (player * scale);
+                Assert.Greater(middle.y, castingLine, name + " looks over it");
+                Assert.Less(EnemyAim.ShotFrom(middle, scale).y, castingLine, name);
+                Assert.Greater(EnemyAim.ShotFrom(middle, scale).y, 0.9f, name + ": low things stay no obstacle");
+            }
+            Assert.AreEqual(Vector3.up * player, EnemyAim.ShotFrom(Vector3.up * player, 1f), "the ordinary ones as before");
+        }
+
         [Test]
         public void OldMaps_KeepTheirEnemies()
         {
