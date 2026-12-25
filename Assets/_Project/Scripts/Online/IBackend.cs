@@ -37,5 +37,9 @@ namespace Dustline.Online
         public const string OtherDevice = "OTHER_DEVICE", BadInput = "BAD_INPUT", TooBig = "TOO_BIG", ProgressLost = "PROGRESS_LOST";
         public const string NameRejected = "NAME_REJECTED";
         public const string NotFound = "NOT_FOUND", Self = "SELF", Already = "ALREADY", Blocked = "BLOCKED", Full = "FULL";
+        public const string Level = "LEVEL", NameTaken = "NAME_TAKEN", TagTaken = "TAG_TAKEN", Wait = "WAIT", Closed = "CLOSED";
+        public const string TooMany = "TOO_MANY", NotAllowed = "NOT_ALLOWED", Busy = "BUSY";
+        // the game itself: not enough coins
+        public const string NoCoins = "NO_COINS";
     }
 }

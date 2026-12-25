@@ -914,7 +914,7 @@ namespace Dustline.UI
             RefreshCarried();
             campDot.style.display = CampWindow.AnyUpgradeReady(state) || CampWindow.RenownWaiting(state) ? DisplayStyle.Flex : DisplayStyle.None;
             bool waiting = state.TutorialDone && state.CampStep >= (int)CampStep.Done &&
-                (ProfileWindow.JournalWaiting() || ProfileWindow.CodexWaiting(state) || ProfileWindow.AchievementsWaiting(state) || FriendsWindow.Waiting());
+                (ProfileWindow.JournalWaiting() || ProfileWindow.CodexWaiting(state) || ProfileWindow.AchievementsWaiting(state) || FriendsWindow.Waiting() || ClanWindow.Waiting());
             profileDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
             characterDot.style.display = waiting ? DisplayStyle.Flex : DisplayStyle.None;
             int quests = Quests.QuestRuntime.Current?.Waiting() ?? 0;

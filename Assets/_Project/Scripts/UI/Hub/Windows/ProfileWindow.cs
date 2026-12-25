@@ -153,6 +153,11 @@ namespace Dustline.UI
                 if (FriendsWindow.Waiting())
                     UiKit.AddDot(friends, "tab-dot");
                 nameHead.Add(friends);
+                var clan = UiKit.Btn("Clan", () => Ctx.Host.Open(new ClanWindow()), "btn-small", "plain");
+                clan.name = "open-clan";
+                if (ClanWindow.Waiting())
+                    UiKit.AddDot(clan, "tab-dot");
+                nameHead.Add(clan);
             }
             info.Add(nameHead);
             var nameRow = UiKit.Div("profile-name-row");

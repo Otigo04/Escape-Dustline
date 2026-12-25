@@ -19,6 +19,7 @@ namespace Dustline.Online
         public OnlineSession Session { get; private set; }
         public CloudSave Cloud { get; private set; }
         public Friends Friends { get; private set; }
+        public Clans Clans { get; private set; }
 
         ConnectScreen screen;
         Action ready;
@@ -53,6 +54,7 @@ namespace Dustline.Online
             Session = new OnlineSession(backend, DeviceId.Get(), Application.version, Application.platform.ToString());
             Cloud = new CloudSave(Session, Application.persistentDataPath);
             Friends = new Friends(Session);
+            Clans = new Clans(Session);
             Session.Greeted += OnGreeted;
             Cloud.Conflict += OnConflict;
             GameSession.Written += OnWritten;
@@ -96,6 +98,7 @@ namespace Dustline.Online
                 {
                     nextFriends = time + FriendsEvery;
                     _ = Friends.Load();
+                    _ = Clans.Load();
                     _ = FetchMail();
                 }
             }

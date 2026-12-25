@@ -8,7 +8,7 @@ namespace Dustline.Online
 {
     // The server in memory, with the rules the real one has to follow. Several FakeBackends on one FakeServer are several
     // phones. For tests, and to try the screens without a server.
-    public sealed class FakeServer
+    public sealed partial class FakeServer
     {
         public sealed class Account
         {
@@ -66,13 +66,16 @@ namespace Dustline.Online
                 a.Presence = new Presence { state = state, map = map, since = Now };
                 return a;
             }
-            foreach (Account friend in new[] { Make("Test Raider", 23, true, Presence.Raid, "valeria"), Make("Test Camper", 8, true, Presence.Camp, ""), Make("Test Sleeper", 41, false, "", "") })
+            Account[] friends = { Make("Test Raider", 23, true, Presence.Raid, "valeria"), Make("Test Camper", 8, true, Presence.Camp, ""), Make("Test Sleeper", 41, false, "", "") };
+            foreach (Account friend in friends)
             {
                 me.Friends.Add(friend.Id);
                 friend.Friends.Add(me.Id);
             }
             me.Mails.Add(new Mail.MailMessage { id = "fake_server_letter", from = "Test Server", subject = "A letter from the server", body = "It came over the line.", sentUtc = Now });
-            Make("Test Stranger", 5, true, Presence.Camp, "").Asked.Add(me.Id);
+            Account stranger = Make("Test Stranger", 5, true, Presence.Camp, "");
+            stranger.Asked.Add(me.Id);
+            SomeClans(me, new List<Account>(friends), stranger);
         }
 
         static string CodeFor(int number)
@@ -113,6 +116,8 @@ namespace Dustline.Online
         object Run(Account me, string rpc, object data, out string error)
         {
             error = null;
+            if (rpc.StartsWith("clan_"))
+                return RunClan(me, rpc, data, out error);
             switch (rpc)
             {
                 case Rpc.Hello:
@@ -137,6 +142,9 @@ namespace Dustline.Online
                     return new Mail.MailFile { mails = new List<Mail.MailMessage>(me.Mails) };
                 case Rpc.BaseGet:
                     return Camp(me, ((UserIn)data).userId, out error);
+                case Rpc.Report:
+                    Reports.Add((ReportIn)data);
+                    return new Nothing();
                 case Rpc.FriendsList:
                     return ListOf(me);
                 case Rpc.FriendAdd:
@@ -165,7 +173,7 @@ namespace Dustline.Online
         BaseOut Camp(Account me, string userId, out string error)
         {
             Account other = Find(userId);
-            error = other == null || !me.Friends.Contains(userId) || other.Save.rev <= 0 ? Codes.NotFound : null;
+            error = other == null || (!me.Friends.Contains(userId) && (ClanOf(userId) == null || ClanOf(userId) != ClanOf(me.Id))) || other.Save.rev <= 0 ? Codes.NotFound : null;
             if (error != null)
                 return null;
             Save.SaveData all = JsonUtility.FromJson<Save.SaveData>(other.Save.json);

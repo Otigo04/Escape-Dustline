@@ -56,6 +56,42 @@ namespace Dustline.Online
             return away < 60 ? "just now" : away < 3600 ? $"{away / 60}m ago" : away < 86400 ? $"{away / 3600}h ago" : $"{away / 86400}d ago";
         }
 
+        public static string Name(Friend f) => f.name.Length > 0 ? f.name : f.code;
+
+        public static string Role(string role) => role == ClanMember.Leader ? "Leader" : role == ClanMember.CoLeader ? "Co-leader" : "Member";
+
+        // A clan in one line: how full, who gets in.
+        public static string About(Clan c)
+        {
+            string join = c.join == Clan.Open ? "open" : c.join == Clan.Request ? "on request" : "by invitation";
+            string from = c.minLevel > 1 ? $"  ·  from level {c.minLevel}" : "";
+            return $"{c.members} / {c.maxMembers}  ·  {join}{from}  ·  {c.language.ToUpperInvariant()}";
+        }
+
+        // The same codes mean something else around clans.
+        public static string OfClan(string code)
+        {
+            switch (code)
+            {
+                case Codes.NotFound: return "Nobody there. The clan or player is gone";
+                case Codes.Already: return "Already in a clan";
+                case Codes.Full: return "The clan is full";
+                case Codes.Level: return "Your level is too low for this clan";
+                case Codes.NameRejected: return "This name or text does not work, try another";
+                case Codes.NameTaken: return "Another clan has this name";
+                case Codes.TagTaken: return "Another clan has this tag";
+                case Codes.Wait: return "Not yet, try again later";
+                case Codes.Closed: return "Only with an invitation";
+                case Codes.TooMany: return "Too many open requests";
+                case Codes.NotAllowed: return "Your rank does not allow this";
+                case Codes.Busy: return "Try again in a moment";
+                case Codes.NoCoins: return "Not enough coins";
+                case Codes.BadInput: return "Something is missing. Check what you typed";
+                case Codes.Self: return "That is you";
+                default: return Of(code);
+            }
+        }
+
         // A code of the server, for a toast.
         public static string Of(string code)
         {
