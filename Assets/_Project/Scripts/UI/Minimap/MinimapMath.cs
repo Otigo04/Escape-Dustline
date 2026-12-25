@@ -6,27 +6,48 @@ namespace Dustline.UI
     // like the game camera, so up on the map is up on the screen. Map coordinates run 0..1, (0, 0) bottom left.
     public static class MinimapMath
     {
-        // Where the name of a mark goes without lying on another name: beside it (left first if asked), then above, then below.
-        // -1: nowhere. at: the upper left corner of the mark.
-        public static int FreeSide(Vector2 at, float mark, Vector2 name, bool leftFirst, System.Collections.Generic.IReadOnlyList<Rect> taken, out Rect rect)
+        // The places of a name around its mark.
+        public const int RightSide = 0, LeftSide = 1, Above = 2, Below = 3, Sides = 8;
+
+        // Where the name of a mark goes without lying on anything taken: on the side asked for, then beside it, above, below and
+        // at the corners. Places inside the frame come first. -1: nowhere. at: the upper left corner of the mark.
+        public static int FreeSide(Vector2 at, float mark, Vector2 name, int first, System.Collections.Generic.IReadOnlyList<Rect> taken, Rect frame, out Rect rect)
         {
-            const float Gap = 4f;
-            float middle = at.y + (mark - name.y) * 0.5f, across = at.x + (mark - name.x) * 0.5f;
-            for (int side = 0; side < 4; side++)
-            {
-                bool left = side == 0 == leftFirst;
-                Vector2 corner = side < 2 ? new Vector2(left ? at.x - Gap - name.x : at.x + mark + Gap, middle)
-                    : new Vector2(across, side == 2 ? at.y - name.y : at.y + mark);
-                rect = new Rect(corner, name);
-                bool free = true;
-                foreach (Rect other in taken)
-                    free &= !rect.Overlaps(other);
-                if (free)
-                    return side;
-            }
+            for (int round = 0; round < 2; round++)
+                for (int i = -1; i < Sides; i++)
+                {
+                    int side = i < 0 ? first : i;
+                    rect = new Rect(Corner(at, mark, name, side), name);
+                    // above and below it can slide along the edge and still belongs to its mark
+                    if (side == Above || side == Below)
+                        rect.x = Mathf.Max(frame.xMin, Mathf.Min(rect.x, frame.xMax - name.x));
+                    bool free = round == 1 || rect.xMin >= frame.xMin && rect.xMax <= frame.xMax && rect.yMin >= frame.yMin && rect.yMax <= frame.yMax;
+                    for (int k = 0; free && k < taken.Count; k++)
+                        free = !rect.Overlaps(taken[k]);
+                    if (free)
+                        return side;
+                }
 
             rect = default;
             return -1;
+        }
+
+        // The upper left corner of a name on one side of its mark. 4 to 7: right above, right below, left above, left below.
+        public static Vector2 Corner(Vector2 at, float mark, Vector2 name, int side)
+        {
+            const float Gap = 4f;
+            float right = at.x + mark + Gap, left = at.x - Gap - name.x, over = at.y - name.y, under = at.y + mark;
+            switch (side)
+            {
+                case RightSide: return new Vector2(right, at.y + (mark - name.y) * 0.5f);
+                case LeftSide: return new Vector2(left, at.y + (mark - name.y) * 0.5f);
+                case Above: return new Vector2(at.x + (mark - name.x) * 0.5f, over);
+                case Below: return new Vector2(at.x + (mark - name.x) * 0.5f, under);
+                case 4: return new Vector2(right, over);
+                case 5: return new Vector2(right, under);
+                case 6: return new Vector2(left, over);
+                default: return new Vector2(left, under);
+            }
         }
 
         // The map's right and up directions on the ground, for a top-down camera with Euler(90, yaw, 0).

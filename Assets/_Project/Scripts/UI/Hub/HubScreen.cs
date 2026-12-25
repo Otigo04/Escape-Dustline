@@ -516,6 +516,8 @@ namespace Dustline.UI
             // also purchases that were finished later: approved by a parent, or cut off by a crash
             for (string notice = Store.GameStore.Current.TakeNotice(); notice != null; notice = Store.GameStore.Current.TakeNotice())
                 ShowToast(notice);
+            if (Online.OnlineService.Current != null && Online.OnlineService.Current.TakeNotice() is string words)
+                ShowToast(words);
             if (Time.unscaledTime >= nextBuildingTick)
             {
                 // upgrades run on real time, so they also finish while the game was closed

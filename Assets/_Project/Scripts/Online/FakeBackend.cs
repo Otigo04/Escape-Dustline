@@ -124,7 +124,7 @@ namespace Dustline.Online
                     return PutSave(me, (SavePutIn)data, out error);
                 case Rpc.SetName:
                     string name = (((NameIn)data).name ?? "").Trim();
-                    if (name.Length < 3 || name.Length > PlayerProfile.MaxNameLength)
+                    if (name.Length < 3 || name.Length > PlayerProfile.MaxNameLength || name.Contains("badword"))
                         error = Codes.NameRejected;
                     else
                         me.Name = name;

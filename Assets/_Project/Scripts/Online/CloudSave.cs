@@ -32,6 +32,8 @@ namespace Dustline.Online
         // Fingerprints of saves that went out without an answer. If the server holds one of them, the line broke after it
         // was stored: that is this device's own save and no conflict.
         public List<string> unanswered = new List<string>();
+        // the player's name both sides had last (NameSync)
+        public string name = "";
     }
 
     // The save of the player on the server. save.json stays the copy the game works with; this class decides at the start
@@ -126,7 +128,16 @@ namespace Dustline.Online
                 File.Delete(path);
             File.Move(fresh, path);
             Remember(Server.rev, false);
+            // the name in that save was not typed here: when the server has another one by now, that one counts
+            NameSettled(JsonUtility.FromJson<Save.SaveData>(Server.json)?.playerName ?? "");
             InConflict = false;
+        }
+
+        public void NameSettled(string name)
+        {
+            OwnMark();
+            Mark.name = name;
+            WriteMark();
         }
 
         // The player keeps what is on this device, also over the save of the server (which the server keeps in its history).
@@ -207,11 +218,16 @@ namespace Dustline.Online
 
         const int SentKept = 8;
 
-        void NoteSent(string json)
+        // a mark of another account says nothing about this one
+        void OwnMark()
         {
-            // a mark of another account says nothing about this one
             if (Mark.userId != session.UserId)
                 Mark = new CloudMark { userId = session.UserId, pending = Mark.pending };
+        }
+
+        void NoteSent(string json)
+        {
+            OwnMark();
             string print = Print(json);
             if (Mark.unanswered.Contains(print))
                 return;
@@ -226,7 +242,8 @@ namespace Dustline.Online
 
         void Remember(int rev, bool pending)
         {
-            Mark = new CloudMark { userId = session.UserId.Length > 0 ? session.UserId : Mark.userId, rev = rev, pending = pending };
+            string user = session.UserId.Length > 0 ? session.UserId : Mark.userId;
+            Mark = new CloudMark { userId = user, rev = rev, pending = pending, name = user == Mark.userId ? Mark.name : "" };
             WriteMark();
         }
 

@@ -297,6 +297,62 @@ namespace Dustline.Tests
             Assert.AreEqual(CloudChoice.Ask, phone.Cloud.Compare(true, true, Version).Result);
         }
 
+        [TestCase("Ann", "Ann", "Ann", NameStep.Same)]
+        [TestCase("Ann", "", "", NameStep.Send)]
+        [TestCase("Bob", "Ann", "Ann", NameStep.Send)]
+        [TestCase("Ann", "Ann", "Survivor 4821", NameStep.TakeServer)]
+        [TestCase("Bob", "Ann", "Survivor 4821", NameStep.Send)]
+        [TestCase("Al", "Al", "", NameStep.Same)]
+        public void Names_KnowWhoChangedThem(string local, string synced, string onServer, NameStep step) =>
+            Assert.AreEqual(step, NameSync.Decide(local, synced, onServer));
+
+        [Test]
+        public void NameTakenAwayByAnAdmin_StaysAway()
+        {
+            Phone phone = Connect("a");
+            var profile = new Dustline.Profile.PlayerProfile("Ann", 0);
+            Assert.IsNull(NameSync.Run(phone.Session, phone.Cloud, profile).Result.words);
+            FakeServer.Account me = server.Find(phone.Session.UserId);
+            Assert.AreEqual("Ann", me.Name);
+            Assert.IsTrue(phone.Cloud.Upload("{\"version\":1,\"totalXp\":10,\"playerName\":\"Ann\"}", Version).Result);
+
+            me.Name = "Survivor 4821";
+            // the next start of the app: a new session, the mark comes from the file
+            phone = Connect("a");
+            Assert.IsNotNull(NameSync.Run(phone.Session, phone.Cloud, profile).Result.words);
+            Assert.AreEqual("Survivor 4821", profile.Name);
+            Assert.AreEqual("Survivor 4821", me.Name);
+            Assert.IsNull(NameSync.Run(phone.Session, phone.Cloud, profile).Result.words);
+
+            // a new phone gets the save with the old name in it
+            Phone second = Connect("a");
+            second.Cloud.Compare(false, false, Version).Wait();
+            second.Cloud.TakeServer();
+            var old = new Dustline.Profile.PlayerProfile("Ann", 0);
+            NameSync.Run(second.Session, second.Cloud, old).Wait();
+            Assert.AreEqual("Survivor 4821", old.Name);
+            Assert.AreEqual("Survivor 4821", me.Name);
+
+            // the player may choose a new one
+            old.Rename("Bob");
+            NameSync.Run(second.Session, second.Cloud, old).Wait();
+            Assert.AreEqual("Bob", me.Name);
+        }
+
+        [Test]
+        public void RefusedName_GoesBackToTheLastGoodOne()
+        {
+            Phone phone = Connect("a");
+            var profile = new Dustline.Profile.PlayerProfile("Ann", 0);
+            NameSync.Run(phone.Session, phone.Cloud, profile).Wait();
+            profile.Rename("badword");
+            StringAssert.Contains("not allowed", NameSync.Run(phone.Session, phone.Cloud, profile).Result.words);
+            Assert.AreEqual("Ann", profile.Name);
+            int calls = phone.Line.Calls;
+            NameSync.Run(phone.Session, phone.Cloud, profile).Wait();
+            Assert.AreEqual(calls, phone.Line.Calls);
+        }
+
         [Test]
         public void LettersOfTheServer_KeepTheirGift()
         {

@@ -112,7 +112,7 @@ namespace Dustline.UI
         // maps with upper floors: marks on another storey are faint, a badge shows the player's own (hidden on the ground)
         const float OtherStorey = 0.35f;
         readonly Label floorBadge;
-        readonly Label caption;
+        readonly Label caption, hint;
         int shownFloor;
 
         public VisualElement Root => small;
@@ -220,7 +220,7 @@ namespace Dustline.UI
             bigArrow = new Arrow(PlayerColor);
             Center(bigArrow, 34f, 0f, 0f);
             big.Add(bigArrow);
-            var hint = new Label("Tap to close") { pickingMode = PickingMode.Ignore };
+            hint = new Label("Tap to close") { pickingMode = PickingMode.Ignore };
             hint.style.position = Position.Absolute;
             hint.style.bottom = 8f;
             hint.style.right = 14f;
@@ -374,6 +374,7 @@ namespace Dustline.UI
                     string status = zones[i].Status;
                     bigLabels[i].text = string.IsNullOrEmpty(status) ? ExitName(zones[i]) : $"{ExitName(zones[i])} ({status})";
                 }
+                PlaceNames();
             }
         }
 
@@ -464,22 +465,8 @@ namespace Dustline.UI
 
         string StoreyName(Vector3 mark) => border ? BorderStorey(mark) : harbor ? HarborStorey(mark) : "";
 
-        // Checkpoint Zero and Rust Harbor have exits at both far ends: a name beside a mark on the right goes to its left, or it would run
-        // off the screen. x: the mark on the map, 0 to 1.
+        // A name beside a mark on the right half of the map starts on its left. x: the mark on the map, 0 to 1.
         const float NamesTurn = 0.6f;
-
-        void PlaceName(VisualElement label, float x, float mark)
-        {
-            if (border || harbor)
-                TurnName(label, x, mark);
-        }
-
-        static void TurnName(VisualElement label, float x, float mark)
-        {
-            bool left = x > NamesTurn;
-            label.style.left = left ? StyleKeyword.Auto : mark + 4f;
-            label.style.right = left ? mark + 4f : StyleKeyword.Auto;
-        }
 
         // The rooms KeyDirector has really shut. It makes the doors when the scene has loaded, maybe after this view.
         void TickLocks(Vector2 p, float half)
@@ -509,60 +496,107 @@ namespace Dustline.UI
                     {
                         place.Big.style.translate = new Translate(q.x * BigInner - LockMark.Size * 0.5f, (1f - q.y) * BigInner - LockMark.Size * 0.5f);
                         place.Name.style.color = place.Key != KeyPlace.None ? LockMark.KeyColor : LockMark.LockColor;
-                        TurnName(place.Name, q.x, LockMark.Size);
                     }
                 }
                 place.Small.Show(near);
                 place.Big.Show(LockMark.For(shut, place.Key, true));
             }
 
-            if (BigOpen)
-                PlaceLockNames();
         }
 
-        readonly List<Rect> taken = new List<Rect>();
+        // what no name may lie on: names that have their place, and with them the marks
+        readonly List<Rect> names = new List<Rect>(), taken = new List<Rect>();
+        readonly Dictionary<Label, int> sides = new Dictionary<Label, int>();
 
-        // The names of the rooms are the least important words on the map: they go where no other name is, or stay away.
-        void PlaceLockNames()
+        // All names of the big map share the room. The exits choose first, then quests, events and the locked rooms. A name
+        // stays on its side as long as that is free, so nothing jumps while a countdown runs.
+        void PlaceNames()
         {
+            names.Clear();
             taken.Clear();
-            Take(bigLabels);
-            Take(bigQuestLabels);
-            Take(bigEventLabels);
-            // no name under the key of another room (a little smaller than drawn, so its own name may touch it)
+            Block(hint);
+            Block(caption);
+            for (int i = 0; i < zones.Length; i++)
+                if (zones[i] != null)
+                    TakeMark(bigDots[i], Dot);
+            foreach (VisualElement mark in bigQuests)
+                TakeMark(mark, QuestMark);
+            if (bigEvents != null)
+                foreach (VisualElement mark in bigEvents)
+                    TakeMark(mark, QuestMark);
+            foreach (VisualElement mark in bigBosses)
+                TakeMark(mark, Skull);
             foreach (LockedPlace place in locks)
-                if (place.Big.style.display != DisplayStyle.None)
-                {
-                    Translate moved = place.Big.style.translate.value;
-                    taken.Add(new Rect(moved.x.value + 1f, moved.y.value + 1f, LockMark.Size - 2f, LockMark.Size - 2f));
-                }
+                TakeMark(place.Big, LockMark.Size);
+
+            for (int i = 0; i < zones.Length; i++)
+                if (zones[i] != null)
+                    PlaceName(bigLabels[i], bigDots[i], Dot, true);
+            for (int i = 0; i < bigQuests.Count; i++)
+                PlaceName(bigQuestLabels[i], bigQuests[i], QuestMark, true);
+            if (bigEvents != null)
+                for (int i = 0; i < bigEvents.Length; i++)
+                    PlaceName(bigEventLabels[i], bigEvents[i], QuestMark, true);
             foreach (LockedPlace place in locks)
-            {
-                Rect name = place.Name.layout, mark = place.Big.layout;
-                if (place.Big.style.display == DisplayStyle.None || float.IsNaN(name.width) || name.width <= 0f || float.IsNaN(mark.width))
-                    continue;
-                Translate moved = place.Big.style.translate.value;
-                var at = new Vector2(moved.x.value, moved.y.value);
-                bool left = place.Name.style.right.keyword != StyleKeyword.Auto;
-                int side = MinimapMath.FreeSide(at, LockMark.Size, name.size, left, taken, out Rect rect);
-                place.Name.style.visibility = side < 0 ? Visibility.Hidden : Visibility.Visible;
-                if (side < 0)
-                    continue;
-                place.Name.style.right = StyleKeyword.Auto;
-                place.Name.style.left = rect.x - at.x;
-                place.Name.style.top = rect.y - at.y;
-                taken.Add(rect);
-            }
+                PlaceName(place.Name, place.Big, LockMark.Size, false);
         }
 
-        void Take(List<Label> labels)
+        void Block(VisualElement words)
         {
-            foreach (Label label in labels)
-            {
-                Rect world = label.worldBound;
-                if (label.text.Length > 0 && world.width > 1f && label.parent.resolvedStyle.display != DisplayStyle.None && label.resolvedStyle.display != DisplayStyle.None)
-                    taken.Add(bigLocks.WorldToLocal(world));
-            }
+            Rect at = words.layout;
+            if (words.style.display == DisplayStyle.None || float.IsNaN(at.width) || at.width <= 0f)
+                return;
+            names.Add(at);
+            taken.Add(at);
+        }
+
+        static bool Shown(VisualElement mark) => mark.style.display != DisplayStyle.None;
+
+        // The square of a mark on the map, its scale included.
+        static Rect SquareOf(VisualElement mark, float size, out float scale)
+        {
+            Translate moved = mark.style.translate.value;
+            scale = mark.style.scale.keyword == StyleKeyword.Undefined ? mark.style.scale.value.value.x : 1f;
+            float side = size * scale;
+            return new Rect(moved.x.value + (size - side) * 0.5f, moved.y.value + (size - side) * 0.5f, side, side);
+        }
+
+        void TakeMark(VisualElement mark, float size)
+        {
+            if (!Shown(mark))
+                return;
+            Rect at = SquareOf(mark, size, out _);
+            // a little smaller than drawn, so its own name may touch it
+            taken.Add(new Rect(at.x + 1f, at.y + 1f, at.width - 2f, at.height - 2f));
+        }
+
+        // must: the name shows even where there is no room, the others stay away then.
+        void PlaceName(Label label, VisualElement mark, float size, bool must)
+        {
+            Rect layout = label.layout;
+            if (!Shown(mark) || label.text.Length == 0 || float.IsNaN(layout.width) || layout.width <= 0f)
+                return;
+            Rect at = SquareOf(mark, size, out float scale);
+            // as wide as the widest mark: an exit and a stair can share one spot
+            float around = Mathf.Max(at.width, QuestMark);
+            Vector2 corner = at.center - new Vector2(around, around) * 0.5f, words = layout.size * scale;
+            if (!sides.TryGetValue(label, out int side))
+                side = at.center.x > NamesTurn * BigInner ? MinimapMath.LeftSide : MinimapMath.RightSide;
+            var frame = new Rect(0f, 0f, BigInner, BigInner);
+            int free = MinimapMath.FreeSide(corner, around, words, side, taken, frame, out Rect rect);
+            // rather on a mark than on another name
+            if (free < 0 && must)
+                free = MinimapMath.FreeSide(corner, around, words, side, names, frame, out rect);
+            label.style.visibility = free < 0 && !must ? Visibility.Hidden : Visibility.Visible;
+            if (free < 0 && !must)
+                return;
+            if (free < 0)
+                rect = new Rect(MinimapMath.Corner(corner, around, words, free = side), words);
+            sides[label] = free;
+            label.style.left = (rect.x - at.x) / scale;
+            label.style.top = (rect.y - at.y) / scale;
+            names.Add(rect);
+            taken.Add(rect);
         }
 
         void ScanLocks()
@@ -659,7 +693,6 @@ namespace Dustline.UI
                 {
                     bigQuests[i].style.translate = new Translate(q.x * BigInner - QuestMark * 0.5f, (1f - q.y) * BigInner - QuestMark * 0.5f);
                     bigQuestLabels[i].text = quests[i].Label + StoreyName(questAt);
-                    PlaceName(bigQuestLabels[i], q.x, QuestMark);
                 }
             }
         }
@@ -841,7 +874,6 @@ namespace Dustline.UI
                 if (BigOpen)
                 {
                     bigEvents[i].style.translate = new Translate(q.x * BigInner - QuestMark * 0.5f, (1f - q.y) * BigInner - QuestMark * 0.5f);
-                    PlaceName(bigEventLabels[i], q.x, QuestMark);
                 }
             }
         }
@@ -916,7 +948,6 @@ namespace Dustline.UI
                     bigDots[i].style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
                 Vector2 z = MinimapMath.WorldToMap(at, center, size, data.Yaw);
                 bigDots[i].style.translate = new Translate(z.x * BigInner - Dot * 0.5f, (1f - z.y) * BigInner - Dot * 0.5f);
-                PlaceName(bigLabels[i], z.x, Dot);
             }
         }
 

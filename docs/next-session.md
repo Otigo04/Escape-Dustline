@@ -10,14 +10,16 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 - **Konto auf einem anderen Gerät offen, abgemeldet oder Stand im Portal wiederhergestellt:** Das Bild "Playing elsewhere" hat den Knopf "Play here". Danach vergleicht das Spiel die Stände neu (`OnlineService.Recheck`), genauso nach jeder Wiederverbindung. Ohne eigene offene Änderungen übernimmt es den Serverstand still und lädt das Camp neu, sonst fragt es. Ein laufender Raid geht immer zu Ende.
 - **Ohne echten Server testen:** Menü Dustline > Online > Play with a fake server, dann `Boot` starten. Danach `cloud.json` und `save.before-online.json` neben dem Spielstand löschen, sonst hält das Spiel den nächsten Start für ein fremdes Konto und fragt nach.
 - **Geprüft:** alle Aufrufe am echten Server mit Testkonten, zweimal Start bis ins Camp mit Orhans Stand, und mit dem Testserver "Play here", stille Übernahme, Konflikt mit der Wahl "Your account", Sperre und Ankunft eines Briefs. Die Bilder in 20:9, 16:9 und 4:3 angesehen und gemessen. Nicht gesehen: das Bild "Update needed" und eine Übernahme mitten im Raid.
+- **Name:** Lehnt der Server einen Namen ab oder setzt ein Admin ihn zurück, übernimmt das Spiel den Namen des Servers und sagt es dem Spieler (`NameSync`). Nur mit Tests geprüft, die Meldung im Camp ist noch nicht angesehen.
+- **Als Nächstes:** Der Server kann schon Basisbesuch, Clans, Clan-Chat und Melden. Die Verträge stehen auf dem Branch `online-server` in Plan 5 (Abschnitt "Daten") und Plan 6 (Abschnitt "Vertrag"). Im Spiel fehlen `VisitSession` und Besuchsmodus, dann Clan-Fenster, dann Chat.
 - **Offen:** Geräte-ID in Keychain und Keystore (bis dahin ist das Konto nach einer Neuinstallation weg), ein Handy-Build gegen den Server. `ConnectScreen` und `OnlineService` haben keinen eigenen Test.
 - **Admin-Portal:** kompletter Plan in `Multiplayer/plaene/03-admin-portal.md` mit 03a bis 03c. Den Bau macht die Server-Session auf dem Branch `online-server`.
 - **Loot-Knopf:** im Kampf aus, 1,25 s nach dem letzten Schuss wieder da (`FightPause`).
 - **Credits:** Einstellungen > Credits. Namen trägt Orhan in `Assets/_Project/Resources/Credits.txt` ein.
-- **Regen:** zog in Häusern über den aufgeschnittenen Raum, behoben (`WeatherDirector.SeenBehind`). Nach der Änderung noch nicht im Spiel angesehen.
-- **Große Karte:** Namen der Schlossräume weichen jetzt auch den Schlüssel-Symbolen anderer Räume aus. Ebenfalls noch nicht nachgesehen.
+- **Regen:** zog in Häusern über den aufgeschnittenen Raum, behoben (`WeatherDirector.SeenBehind`). Im Sturm in neun Häusern gemessen: höchstens ein Tropfen vor dem Raum.
+- **Große Karte:** Alle Namen (Ausgänge, Quests, Events, Schlossräume) teilen sich den Platz über eine gemeinsame Suche (`MinimapView.PlaceNames`, `MinimapMath.FreeSide`). Vorher lagen in Old Tungelheim und Harvest Namen übereinander oder auf einem Schloss. Elf Karten mit allen Bossen gemessen und angesehen: nichts überdeckt, nichts ragt aus der Karte. Signal Mountain hat noch kein Kartenbild.
 - **Spieltest im Editor:** Hollow Mine (alle Kisten und Ausgänge erreichbar, vier Events starten, 58 bis 60 fps), Signal Mountain (zehn Orte, 59 bis 60 fps, zwei Punkte im Hotel ohne Laufweg, vermutlich weil sie im verschlossenen Raum liegen, nicht einzeln geprüft), Blackpine im Schneesturm (60 fps, Kartenschrift lesbar). Keine Fehler im Log. Kleinigkeit in Hollow Mine: Eine Event-Kiste kann bei (-2,4 | -10,5) im Laufweg der Gegner stehen.
-- **Tests:** voller Lauf 3586 von 3589, rot nur die drei bekannten von Signal Mountain.
+- **Tests:** voller Lauf 3594 von 3597, rot nur die drei bekannten von Signal Mountain.
 - **Ton** von Schneesturm, Regen und Donner hat noch niemand mit dem Ohr geprüft.
 
 ## 25.12. spätabends, PC: Loot, Boss-Chance, Schneesturm, Kartenschrift (Branch `signal/map`)

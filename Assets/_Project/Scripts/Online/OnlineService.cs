@@ -114,9 +114,17 @@ namespace Dustline.Online
         const float FriendsEvery = 60f;
         // the server takes a player for gone after 150 s of silence
         const float PlaceEvery = 60f;
-        float nextTell, nextFriends, placeAgain;
+        float nextTell, nextFriends, placeAgain, nameAgain;
         bool telling;
-        string toldName, toldPlace;
+        string toldPlace, notice;
+
+        // Something the player should read, once. The camp shows it.
+        public string TakeNotice()
+        {
+            string words = notice;
+            notice = null;
+            return words;
+        }
 
         // The server learns the name of the player and where they are: each time it changes, the place also once a minute.
         async Task Tell()
@@ -126,13 +134,13 @@ namespace Dustline.Online
             telling = true;
             try
             {
-                string name = GameSession.Current.Profile.Name;
-                if (name != (toldName ?? Session.Hello.name))
+                // not before it is clear which save counts, and only where the player sees what happens to the name
+                if (InCamp && !recheck && !comparing && Time.realtimeSinceStartup >= nameAgain)
                 {
-                    // a refused name is not sent again, friends keep seeing the last good one
-                    RpcResult<NameOut> named = await Session.Send<NameIn, NameOut>(Rpc.SetName, new NameIn { name = name });
-                    if (named.Code != Codes.NoConnection)
-                        toldName = name;
+                    (string words, bool retry) = await NameSync.Run(Session, Cloud, GameSession.Current.Profile);
+                    if (retry)
+                        nameAgain = Time.realtimeSinceStartup + PlaceEvery;
+                    notice = words ?? notice;
                 }
                 Presence place = Place(SceneManager.GetActiveScene().name);
                 string key = place.state + "/" + place.map;

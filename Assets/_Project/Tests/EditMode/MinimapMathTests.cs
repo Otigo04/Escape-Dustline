@@ -26,23 +26,39 @@ namespace Dustline.Tests
             var at = new Vector2(100f, 100f);
             var name = new Vector2(80f, 20f);
             var taken = new System.Collections.Generic.List<Rect>();
-            Assert.AreEqual(0, MinimapMath.FreeSide(at, 30f, name, false, taken, out Rect right));
+            var frame = new Rect(0f, 0f, 600f, 600f);
+            int Side(int first, out Rect rect) => MinimapMath.FreeSide(at, 30f, name, first, taken, frame, out rect);
+            Assert.AreEqual(MinimapMath.RightSide, Side(MinimapMath.RightSide, out Rect right));
             Assert.Greater(right.xMin, 130f);
-            Assert.AreEqual(0, MinimapMath.FreeSide(at, 30f, name, true, taken, out Rect left));
+            Assert.AreEqual(MinimapMath.LeftSide, Side(MinimapMath.LeftSide, out Rect left));
             Assert.Less(left.xMax, 100f);
 
-            // both sides taken: above, then below, then not at all
-            taken.Add(right);
-            Assert.AreEqual(1, MinimapMath.FreeSide(at, 30f, name, false, taken, out Rect turned));
-            Near(left.position, turned.position);
-            taken.Add(left);
-            Assert.AreEqual(2, MinimapMath.FreeSide(at, 30f, name, false, taken, out Rect above));
-            Assert.LessOrEqual(above.yMax, 100f);
-            taken.Add(above);
-            Assert.AreEqual(3, MinimapMath.FreeSide(at, 30f, name, false, taken, out Rect below));
-            Assert.GreaterOrEqual(below.yMin, 130f);
-            taken.Add(below);
-            Assert.AreEqual(-1, MinimapMath.FreeSide(at, 30f, name, false, taken, out _));
+            // right, left, above, below, none on another, then not at all
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.AreEqual(i, Side(MinimapMath.RightSide, out Rect next));
+                Assert.IsFalse(next.Overlaps(new Rect(101f, 101f, 28f, 28f)), "side " + i + " lies on the mark");
+                taken.Add(next);
+            }
+            Assert.AreEqual(-1, Side(MinimapMath.RightSide, out _));
+
+            // a corner is left when something small sits on every side
+            taken.Clear();
+            foreach (var spot in new[] { new Vector2(140f, 112f), new Vector2(80f, 112f), new Vector2(110f, 90f), new Vector2(110f, 140f) })
+                taken.Add(new Rect(spot, new Vector2(5f, 5f)));
+            Assert.AreEqual(4, Side(MinimapMath.RightSide, out _));
+
+            // near the edge with its right side taken: it slides along the edge instead of leaving the map
+            frame = new Rect(90f, 0f, 600f, 600f);
+            Assert.AreEqual(MinimapMath.Below, MinimapMath.FreeSide(at, 30f, new Vector2(60f, 20f), MinimapMath.RightSide, new[] { new Rect(134f, 110f, 5f, 5f), new Rect(110f, 85f, 5f, 5f) }, frame, out Rect slid));
+            Assert.AreEqual(90f, slid.xMin);
+
+            // at the edge of the map the name turns inwards, and leaves the map only when nothing else is left
+            taken.Clear();
+            frame = new Rect(0f, 0f, 200f, 600f);
+            Assert.AreEqual(MinimapMath.LeftSide, Side(MinimapMath.RightSide, out _));
+            frame = new Rect(0f, 0f, 1f, 1f);
+            Assert.AreEqual(MinimapMath.RightSide, Side(MinimapMath.RightSide, out _));
         }
 
         [Test]
