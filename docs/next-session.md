@@ -5,6 +5,15 @@ Start in einer neuen Session: pullen, diese Datei lesen, dann `session-notes.md`
 
 **Morgen weitermachen: `docs/morgen.md` (Aufgabenliste, Prüfliste, Stolperfallen).**
 
+## 25.12. nachts, Mac: Signal Mountain, Gelände und drei Bosse (Branch `signal/map`, nicht gepusht)
+
+- **Stand:** Gelände, drei Sender, Stimme und Suchscheinwerfer stehen, dazu The Lineman, The Weatherman und The Announcer mit Modellen, Prefabs, Beute und Trophäen als Items. Entwurf: `superpowers/specs/2026-12-25-signal-mountain-design.md`. Bilder: `~/Dustline/Signal_Mountain_Vorschau/`.
+- **Im Play Mode gesehen (Editor, unverwundbarer Spieler):** Lineman mit Sicherung, Absturz und Schüssel-Strahl; Weatherman mit Blitzableiter, Ballonseil und Nebel; Announcer mit Ansagen, Dead Air und Final Bulletin; Tod aller drei.
+- **Danach geändert, noch nicht im Spiel nachgesehen:** Ansagen erscheinen über dem Spieler, wenn der Announcer außerhalb des Bildes steht (`AnnouncerBoss.Say`); Lebensbalken versteckter Bosse ist aus (`EnemyHealthBar.Hidden`); Ballonhalle weiter weg von den Blitzableitern.
+- **Karte ist noch nicht registriert** (`RaidMaps`). Bis dahin schlägt `BossFightTests.EveryBoss_HasGuards_AndEveryMapRoomForThem` erwartet fehl.
+- **Offen (Schritt 5):** Gegner, Kisten, Ausgänge, besondere Items, Trophäenwand und Erfolge, Quests, Schlüsselraum, sechs Events, Wetter, Bosse auf die Karte setzen. **Schritt 6:** Minimap, Handy-Messung. Schwierigkeit und Bildrate sind nicht geprüft (Editor im Hintergrund zeigte 5 bis 10 Bilder pro Sekunde, Ursache offen).
+- **Kleinigkeit:** `Acc_AnnouncerPapers.fbx` einmal neu aus `tools/blender/signalboss/announcer.py` exportieren.
+
 ## 25.12. nachts, Mac: Vibration, Trophäenwand, Kontrakte, Backup (Branch `feedback-paul-5`, hier weitermachen)
 
 Reihenfolge von Orhan freigegeben: 1 Vibration/Trophäen/Story-Orte, 2 Kontrakt-Raids und Boss der Woche, 3 Backup und Absturzberichte, 4 Signal Mountain. 1 bis 3 sind gebaut.
