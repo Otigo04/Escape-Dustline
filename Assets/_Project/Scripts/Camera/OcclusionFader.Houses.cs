@@ -219,6 +219,7 @@ namespace Dustline.CameraRig
             nextSight = Time.time + SightSeconds;
             if (nearHouses.Count > 0 || unseen.Count > 0 || raised.Count > 0)
                 ViewInside();
+            ViewPeople();
         }
 
         // Stands the building between the camera and the player?

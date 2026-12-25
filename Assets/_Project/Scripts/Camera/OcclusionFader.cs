@@ -58,6 +58,7 @@ namespace Dustline.CameraRig
         {
             StandBack(null);
             CloseHouses();
+            DropPeople();
             foreach (var pair in faded)
                 Restore(pair.Value);
             faded.Clear();
@@ -310,6 +311,7 @@ namespace Dustline.CameraRig
 
             UpdateHeld();
             UpdateHouses(right);
+            FadePeople();
 
             blocking.Clear();
             foreach (Renderer r in candidates)
