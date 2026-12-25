@@ -24,6 +24,7 @@ namespace Dustline.Profile
         public int MaxEffectLights;      // simultaneous muzzle/impact/explosion lights
         public float ParticleDensity;    // 0..1, scales sparks, smoke and debris counts
         public bool Debris;              // shell casings and chunks (mesh particles with collision)
+        public int Ragdolls;             // bodies that fall limp at the same time, the others use the clip
         public bool TelegraphLight;      // the red light while an enemy winds up a shot
     }
 
@@ -80,19 +81,19 @@ namespace Dustline.Profile
                     return new GraphicsKnobs
                     {
                         RenderScale = 0.7f, Msaa = 1, Hdr = false, ShadowDistance = 20f, ShadowResolution = 1024, FlashlightShadow = 256, LightsPerObject = 2,
-                        EffectLights = EffectLights.None, MaxEffectLights = 0, ParticleDensity = 0.4f, Debris = false, TelegraphLight = false
+                        EffectLights = EffectLights.None, MaxEffectLights = 0, ParticleDensity = 0.4f, Ragdolls = 1, Debris = false, TelegraphLight = false
                     };
                 case GraphicsLevel.Medium:
                     return new GraphicsKnobs
                     {
                         RenderScale = 0.85f, Msaa = 2, Hdr = true, ShadowDistance = 24f, ShadowResolution = 1024, FlashlightShadow = 512, LightsPerObject = 4,
-                        EffectLights = EffectLights.Important, MaxEffectLights = 1, ParticleDensity = 0.7f, Debris = true, TelegraphLight = false
+                        EffectLights = EffectLights.Important, MaxEffectLights = 1, ParticleDensity = 0.7f, Ragdolls = 3, Debris = true, TelegraphLight = false
                     };
                 default:
                     return new GraphicsKnobs
                     {
                         RenderScale = 1f, Msaa = 4, Hdr = true, ShadowDistance = 24f, ShadowResolution = 2048, FlashlightShadow = 1024, LightsPerObject = 4,
-                        EffectLights = EffectLights.All, MaxEffectLights = 2, ParticleDensity = 1f, Debris = true, TelegraphLight = true
+                        EffectLights = EffectLights.All, MaxEffectLights = 2, ParticleDensity = 1f, Ragdolls = 4, Debris = true, TelegraphLight = true
                     };
             }
         }

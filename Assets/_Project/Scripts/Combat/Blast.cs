@@ -162,6 +162,8 @@ namespace Dustline.Combat
         public static void Throw(Vector3 at, float radius, IReadOnlyList<Health> bodies)
         {
             float ground = Storeys.GroundAt(at, 0f);
+            // whom it has just killed
+            Characters.CharacterRagdoll.Blast(at, radius);
             for (int i = 0; i < bodies.Count; i++)
             {
                 Health body = bodies[i];

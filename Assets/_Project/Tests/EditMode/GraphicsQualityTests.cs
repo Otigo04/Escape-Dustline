@@ -67,6 +67,8 @@ namespace Dustline.Tests
             Assert.Less(low.ParticleDensity, mid.ParticleDensity);
             Assert.Less(mid.ParticleDensity, high.ParticleDensity);
             Assert.LessOrEqual(low.LightsPerObject, mid.LightsPerObject);
+            Assert.Less(low.Ragdolls, mid.Ragdolls);
+            Assert.LessOrEqual(mid.Ragdolls, high.Ragdolls);
             Assert.LessOrEqual(mid.ShadowResolution, high.ShadowResolution);
             Assert.IsFalse(low.Debris);
         }

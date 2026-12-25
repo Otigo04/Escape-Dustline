@@ -761,7 +761,7 @@ namespace Dustline.Characters
             float reload = TickReload(dt, armed && !dead && !rolling && !searching) * rest;
 
             // the clips write the shoulders again, but only where they are keyed
-            if (armsShifted)
+            if (armsShifted && !Limp)
             {
                 armL.localPosition = armLRest;
                 armR.localPosition = armRRest;
@@ -769,7 +769,8 @@ namespace Dustline.Characters
             }
 
             moves?.Write(dt);
-            graph.Evaluate(0f);
+            if (!Limp)
+                graph.Evaluate(0f);
 
             recoil.Step(dt);
             flinch.Step(dt);
@@ -953,6 +954,12 @@ namespace Dustline.Characters
         }
 
         public bool IsSearching => searching;
+
+        // The clips let go of the bones, CharacterRagdoll moves them. What else belongs to the figure goes on.
+        public bool Limp { get; set; }
+
+        // clips of its own (AddMoves)
+        public bool HasMoves => moves != null;
 
         public void SetDead(bool value)
         {

@@ -19,6 +19,8 @@ namespace Dustline.Characters
 
         CharacterController controller;
         CharacterVisual visual;
+        // he falls limp instead of with the clip, null while he lives
+        CharacterRagdoll ragdoll;
         Health health;
         // off duty when the raid starts, null for most
         Enemies.EnemyRest rest;
@@ -45,16 +47,30 @@ namespace Dustline.Characters
             visual.Apply(wear, Resources.Load<CosmeticCatalog>("CosmeticCatalog"));
             GetComponent<HitFlash>()?.Refresh();
             if (health != null)
+            {
                 health.Damaged += OnDamaged;
+                health.Died += OnDied;
+            }
         }
 
         void OnDestroy()
         {
             if (health != null)
+            {
                 health.Damaged -= OnDamaged;
+                health.Died -= OnDied;
+            }
+            ragdoll?.End();
         }
 
         void OnDamaged(Health h, DamageInfo info) => visual.Flinch();
+
+        // At once and not in the next frame: the blast that killed him throws him right after this.
+        void OnDied(Health h)
+        {
+            bool boss = TryGetComponent(out Enemies.RangedEnemy enemy) && enemy.Definition != null && enemy.Definition.Rank == Enemies.EnemyRank.Boss;
+            ragdoll = CharacterRagdoll.Begin(transform, visual, controller.velocity, h.LastDamage, Enemies.HitWeight.Of(gameObject), boss);
+        }
 
         void Update()
         {
@@ -63,6 +79,12 @@ namespace Dustline.Characters
             float speed01 = Mathf.Clamp01(v.magnitude / runSpeed);
             bool dead = health != null && health.IsDead;
             visual.SetDead(dead);
+            if (!dead && ragdoll != null)
+            {
+                ragdoll.End();
+                ragdoll = null;
+            }
+            visual.Limp = ragdoll != null && ragdoll.Limp;
             bool resting = rest != null && !dead;
             if (resting)
                 rest.Before(visual);
@@ -72,6 +94,8 @@ namespace Dustline.Characters
             visual.Tick(Time.deltaTime, speed01, speed01 < 0.15f && !idle, weaponModel != null && !idle);
             if (resting)
                 rest.After(visual, Time.deltaTime);
+            // unscaled like the clip: the raid freezes time on the death screen
+            ragdoll?.Tick(Mathf.Max(Time.deltaTime, Time.unscaledDeltaTime));
         }
     }
 }
